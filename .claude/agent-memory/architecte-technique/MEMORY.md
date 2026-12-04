@@ -134,3 +134,9 @@ Apprentissages durables et vérifiés. Ni avancement ni secret.
 - `outils/tableau-de-bord/outils/publier-cartes.mjs` réécrit `cartes/` (suivi par git, souvent en retard sur les sources): après un essai, `git checkout -- outils/tableau-de-bord/cartes`.
 - Un contrôle Python qui a besoin d'une donnée calculée par le jeu (faits écrits, par exemple) la demande au code du jeu par un petit script Node (`outils/faits-connus.ts`, crochets de `analyse/crochets.ts`), jamais par une liste recopiée; si le chargeur du jeu refuse ses données, le script sort en 1 avec ses messages et le contrôle Python les relaie.
 - Après `git merge` en conflit dans la copie isolée, `cd` puis `git` dans la même commande est refusé par le garde: lancer git depuis la racine de la copie, une commande simple à la fois.
+
+## Atelier de La Petite Ligne (vérifié le 2026-12-04)
+
+- La session de l'Atelier garde en mémoire les modules Node d'`outils/` et des schémas: après une modification de `src/donnees/schemas/` ou d'`outils/lieu/`, `pnpm atelier arreter`, puis rouvrir l'espace (`pnpm atelier page <intérieur>` ou un `voir`) avant toute opération, sinon `comparer` et `enregistrer` valident avec l'ancien schéma.
+- Le contrôle Python `docs/jeux/jeu-1/refonte/carte-aubrune/controler_plan.py` (lancé par `pnpm lieu --verifier`) a ses propres règles sur les cases (meuble « à cheval »): une famille de pose nouvelle doit y être prise en compte aussi.
+- Le modèle `bell` contient déjà un levier et une corde qui descend au plancher (`_cloche`, `mobilier.py`): lire le générateur d'un modèle voisin avant de poser un objet qui le complète.

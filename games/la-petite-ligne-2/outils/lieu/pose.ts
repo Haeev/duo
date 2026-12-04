@@ -51,6 +51,7 @@ export const REGLES = [
   'cloison',
   'chevauchement',
   'appui',
+  'suspendu',
   'sur-plateau',
   'degagement',
   'degagement-encombre',
@@ -143,6 +144,13 @@ export const ReglesSchema = v.strictObject({
     /** Appuis qui peuvent s'étendre sur deux pièces sans cloison entre elles (un tapis). */
     sauf: v.array(Texte),
   }),
+  suspendu: v.strictObject({
+    /** Hauteur du bas d'un objet pendu dont on se sert (une brique): à portée de main (m). */
+    main: v.pipe(
+      v.tuple([Metres, Metres]),
+      v.check(([a, b]) => a <= b, 'main: [bas, haut]'),
+    ),
+  }),
   place_libre: v.strictObject({
     /** Cases libres au moins dans une pièce où le joueur pose ses meubles. */
     cases: v.pipe(v.number(), v.integer(), v.minValue(0)),
@@ -160,12 +168,27 @@ export const ReglesSchema = v.strictObject({
 });
 export type Regles = v.InferOutput<typeof ReglesSchema>;
 
+/**
+ * Les hauteurs que le plan ne dit pas, pour les objets pendus au plafond: celles du rendu (styles
+ * des pièces, `src/rendu/lieu/reglages-pieces.ts`) et des modèles livrés (`decors.json`).
+ */
+export interface HauteursPose {
+  /** Hauteur sous plafond de chaque style de pièce (m). */
+  readonly plafonds: Readonly<Record<string, number>>;
+  /** Style d'un intérieur qui n'en nomme pas (ou un inconnu). */
+  readonly styleParDefaut: string;
+  /** Longueur pendante du modèle de chaque fiche (m, de son haut à son bas); absente: pas de modèle livré. */
+  readonly longueurs: ReadonlyMap<string, number>;
+}
+
 /** Tout ce dont le contrôle a besoin, hors du plan: fiches, familles, fonctions, réglages. */
 export interface DonneesPose {
   readonly fiches: ReadonlyMap<string, FichePose>;
   readonly familles: Familles;
   readonly fonctions: Fonctions;
   readonly regles: Regles;
+  /** Absentes: les hauteurs des objets pendus ne se contrôlent pas (le reste de la règle, si). */
+  readonly hauteurs?: HauteursPose;
 }
 
 /** Fautes de cohérence entre les données de pose elles-mêmes (familles et fiches citées, gabarits). */

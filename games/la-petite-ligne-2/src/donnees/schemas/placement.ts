@@ -16,7 +16,8 @@ import * as v from 'valibot';
  * L'appui: `back` dos au mur; `side` dos ou un flanc au mur; `against` un côté contre un mur ou
  * contre un meuble plein (le petit mobilier d'appoint); `centre` loin des murs; `free` n'importe
  * où; `wall` accroché au mur (ne prend pas le sol); `surface` posé sur le plateau d'un porteur;
- * `rug` à plat au sol, sous les meubles.
+ * `rug` à plat au sol, sous les meubles; `ceiling` pendu au plafond, sans mur (son emprise au sol,
+ * `extent` sur `depth`, reste libre de meubles; le rendu accroche le haut du modèle au plafond).
  */
 export const PLACEMENT_SUPPORTS = [
   'back',
@@ -27,6 +28,7 @@ export const PLACEMENT_SUPPORTS = [
   'wall',
   'surface',
   'rug',
+  'ceiling',
 ] as const;
 export type PlacementSupport = (typeof PLACEMENT_SUPPORTS)[number];
 
@@ -82,8 +84,9 @@ export const PLACEMENT_FIELDS = {
     }),
   ),
   /**
-   * Encombrement réel d'un objet posé sur un plateau ou accroché au mur (m): `extent` sa largeur
-   * le long de sa façade, `depth` sa profondeur du dos à la façade (à défaut: `extent`).
+   * Encombrement réel d'un objet posé sur un plateau, accroché au mur ou pendu au plafond (m):
+   * `extent` sa largeur le long de sa façade, `depth` sa profondeur du dos à la façade (à défaut:
+   * `extent`). Pendu au plafond, c'est l'emprise au sol qu'il garde libre.
    */
   extent: v.exactOptional(Metres),
   depth: v.exactOptional(Metres),

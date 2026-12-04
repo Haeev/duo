@@ -228,7 +228,8 @@ function arrondi(n: number): number {
 
 // ---- L'espace contrôlé
 
-type Couche = 'sol' | 'tapis' | 'mur' | 'surface';
+/** `plafond`: pendu au plafond (appui `ceiling`); son emprise au sol est celle de son encombrement. */
+type Couche = 'sol' | 'tapis' | 'mur' | 'surface' | 'plafond';
 
 interface PieceEspace {
   readonly nom: string;
@@ -280,6 +281,8 @@ interface Espace {
   readonly hauteur: number;
   /** Entouré de murs (un intérieur); sinon une zone du dehors, sans marche ni appui au mur. */
   readonly clos: boolean;
+  /** Hauteur sous plafond (m); `null`: pas de plafond (le dehors) ou hauteurs inconnues. */
+  readonly plafond: number | null;
   readonly cloisons: readonly Boite[];
   readonly pieces: readonly PieceEspace[];
   readonly portes: readonly Porte[];
@@ -302,6 +305,7 @@ function coucheDe(pose: PoseResolue, on: string | null): Couche {
   if (on !== null) return 'surface';
   if (pose.appui === 'wall') return 'mur';
   if (pose.appui === 'rug') return 'tapis';
+  if (pose.appui === 'ceiling') return 'plafond';
   return 'sol';
 }
 
@@ -311,7 +315,7 @@ function boiteElement(
   couche: Couche,
   at: { readonly x: number; readonly y: number; readonly rotation: Quart },
 ): Boite {
-  if (couche === 'surface')
+  if (couche === 'surface' || couche === 'plafond')
     return boite(at.x, at.y, pose.encombrement, pose.profondeur, at.rotation);
   return boite(at.x, at.y, fiche.w, fiche.h, at.rotation);
 }
@@ -447,6 +451,16 @@ function passagesDe(
   return out;
 }
 
+/** La hauteur sous plafond d'un intérieur: celle du style qu'il nomme (`jeu.style`), comme au rendu. */
+function plafondDe(it: Interieur, donnees: DonneesPose): number | null {
+  const h = donnees.hauteurs;
+  if (h === undefined) return null;
+  const style = it.jeu?.style;
+  const nom =
+    typeof style === 'string' && Object.hasOwn(h.plafonds, style) ? style : h.styleParDefaut;
+  return h.plafonds[nom] ?? null;
+}
+
 function espaceInterieur(it: Interieur, donnees: DonneesPose, c: Complements): Espace {
   const bruts: Brut[] = [
     ...it.meubles.map((m): Brut => ({
@@ -490,6 +504,7 @@ function espaceInterieur(it: Interieur, donnees: DonneesPose, c: Complements): E
     largeur: it.largeur,
     hauteur: it.hauteur,
     clos: true,
+    plafond: plafondDe(it, donnees),
     cloisons: it.cloisons.map(rectBoite),
     pieces: it.pieces.map(([nom, rect]) => ({
       nom,
@@ -1267,6 +1282,59 @@ class Controle {
     }
   }
 
+  /**
+   * Un objet pendu au plafond: son emprise au sol est libre de meubles (un lit d'abord: on ne dort
+   * pas sous une corde), il ne pend ni sur le seuil d'une porte ni devant elle ni dans le passage
+   * d'une cloison, il tient sous le plafond, et s'il sert (une brique) son bas est à portée de main.
+   */
+  private suspendus(): void {
+    const { esp, r } = this;
+    const portee = r.donnees.regles.suspendu.main;
+    for (const el of esp.elements) {
+      if (el.couche !== 'plafond') continue;
+      const dire = (message: string, autres: readonly string[] = []): void => {
+        this.direMeuble('suspendu', el, message, { autres, proposer: false });
+      };
+      for (const o of esp.elements) {
+        if (o.id === el.id || exclusifs(o, el) || !chevauche(o.boite, el.boite)) continue;
+        if (o.couche === 'sol')
+          dire(
+            o.pose.famille === 'lit'
+              ? `il pend au-dessus du lit « ${o.id} »`
+              : `il pend au-dessus de « ${o.id} » (${String(o.type)}): son emprise au sol reste libre de meubles`,
+            [o.id],
+          );
+        else if (o.couche === 'plafond' && o.id > el.id)
+          dire(`il pend au même endroit que « ${o.id} » (${String(o.type)})`, [o.id]);
+      }
+      if (esp.clos)
+        for (const p of esp.portes) {
+          const { depart, devant } = seuil(esp, r, p);
+          if (chevauche(el.boite, depart)) dire(`il pend sur le seuil de ${p.dit}`);
+          else if (chevauche(el.boite, devant))
+            dire(
+              `il pend devant ${p.dit}, à moins de ${fr(r.donnees.regles.portes.degagement)} m du seuil: on s'y cogne en entrant`,
+            );
+        }
+      for (const passage of esp.passages)
+        if (chevauche(el.boite, passage))
+          dire(
+            `il pend dans le passage entre deux pièces, à l'ouverture de la cloison vers (${fr(passage.x0)}; ${fr(passage.y0)})`,
+          );
+      const longueur = r.donnees.hauteurs?.longueurs.get(el.fiche.id);
+      if (esp.plafond === null || longueur === undefined) continue;
+      const bas = esp.plafond - longueur;
+      if (bas < 0)
+        dire(
+          `son modèle pend sur ${fr(longueur)} m pour un plafond à ${fr(esp.plafond)} m: il traîne au sol`,
+        );
+      else if (el.fiche.briques.length > 0 && (bas < portee[0] - EPS || bas > portee[1] + EPS))
+        dire(
+          `on s'en sert, mais son bas est à ${fr(bas)} m du sol (plafond à ${fr(esp.plafond)} m, modèle de ${fr(longueur)} m): hors de portée de main (de ${fr(portee[0])} à ${fr(portee[1])} m)`,
+        );
+    }
+  }
+
   private plateaux(): void {
     const { esp, r } = this;
     const tolerance = r.donnees.regles.plateau.tolerance;
@@ -1783,6 +1851,7 @@ class Controle {
     this.dansLesMurs();
     this.chevauchements();
     this.appuis();
+    this.suspendus();
     this.plateaux();
     this.degagements();
     if (esp.clos) {
@@ -1880,6 +1949,7 @@ export function controlerDehors(
     largeur: plan.lieu.taille.largeur,
     hauteur: plan.lieu.taille.hauteur,
     clos: false,
+    plafond: null,
     cloisons: [],
     pieces: [
       {

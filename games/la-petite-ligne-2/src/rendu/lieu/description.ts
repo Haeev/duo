@@ -21,6 +21,8 @@ import { roomStyle } from './reglages-pieces';
 import { TILE_SETTINGS } from './reglages-tuiles';
 import { placeGroundField } from './terrain-rendu';
 import { propsOnTop } from '../../simulation/logement/pose';
+import { poseRuleOf } from '../../simulation/logement/familles';
+import type { PropDef } from '../../donnees/schemas/meuble';
 import { DECO_VIEW } from '../deco/reglages';
 
 /**
@@ -240,7 +242,10 @@ export function describePlace(
       w: prop.size.w,
       h: prop.size.h,
       rotation: object.rotation,
-      base: poseHeight(content.props, byId, object) ?? 0,
+      base:
+        hungBase(prop, roomAt(object.x, object.y)?.style) ??
+        poseHeight(content.props, byId, object) ??
+        0,
       // Hauteur du modèle livré quand il y en a un: une paroi de 2,15 m doit s'effacer devant
       // le joueur qu'elle cache, pas seulement sur 0,9 m.
       height: DECOR_MANIFEST.models[prop.model]?.size.h ?? settings.propHeight,
@@ -258,6 +263,17 @@ export function describePlace(
   volumes.push(...extras);
   const { width, height, floor } = place.map;
   return { id: place.def.id, width, height, volumes, ...(floor === undefined ? {} : { floor }) };
+}
+
+/**
+ * Bas d'un objet pendu au plafond (appui `ceiling` de sa famille de pose: une corde de cloche, un
+ * lustre): le haut de son modèle touche le plafond de la pièce où il est, quelle que soit sa
+ * hauteur. `null`: il n'est pas pendu, ou pas de modèle livré pour le mesurer.
+ */
+export function hungBase(prop: PropDef, roomStyleId: string | undefined): number | null {
+  if (prop.placement === undefined || poseRuleOf(prop).appui !== 'ceiling') return null;
+  const top = DECOR_MANIFEST.models[prop.model]?.size.h;
+  return top === undefined ? null : Math.max(0, roomStyle(roomStyleId).height - top);
 }
 
 /**

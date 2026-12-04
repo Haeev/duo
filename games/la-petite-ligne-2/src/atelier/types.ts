@@ -162,7 +162,7 @@ export interface ObjectSheet {
   readonly emprise: { readonly l: number; readonly p: number };
   readonly solide: boolean;
   /** Couche de pose: `sol`, `tapis`, `dessus` (sur un meuble), `mur`. */
-  readonly couche: 'sol' | 'tapis' | 'dessus' | 'mur';
+  readonly couche: 'sol' | 'tapis' | 'dessus' | 'mur' | 'plafond';
   readonly briques: readonly string[];
   /** Posé sur ce meuble, ou à cette hauteur (m). */
   readonly sur?: string | number;

@@ -11143,10 +11143,10 @@
           "id": "clocher-corde",
           "type": "corde-de-cloche",
           "modele": "bell-rope",
-          "x": 4.5,
-          "y": 2.5,
-          "rotation": 3,
-          "pourquoi": "la corde de cloche pendue au mur est, dans l'axe de la cloche: le sonneur la tire depuis la chambre sans passer derrière l'axe"
+          "x": 2.83,
+          "y": 3.3,
+          "rotation": 0,
+          "pourquoi": "la corde du sonneur pend du plafond à 0,3 m du bâti de la cloche, côté sud où sort le levier du joug, dans son alignement (0,33 m à l'est de l'axe): le sonneur la tire debout au sud, où la chambre est libre jusqu'au mur, sans passer sous la cloche ni barrer l'escalier à l'ouest"
         },
         {
           "id": "clocher-caisse-outils",
