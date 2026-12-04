@@ -4,7 +4,7 @@ Demande du client du 2026-12-04: « développe-toi tous les outils [...] pour av
 
 ## Le constat
 
-- Aubrune entière (320 x 208 m, 28 bâtiments, 20 intérieurs, 260 meubles de lieu) est composée **en code**, dans `docs/jeux/jeu-1/refonte/carte-aubrune/construire_plan.py` (2 600 lignes de coordonnées tapées à la main). Personne ne voit ce qu'il pose avant d'avoir relancé toute la chaîne et fait une capture.
+- Aubrune entière (320 x 208 m, 28 bâtiments, 20 intérieurs, 260 meubles de lieu) est composée **en code**, dans `docs/jeux/jeu-1/refonte/carte-aubrune/construire_plan.py` (2 600 lignes de coordonnées tapées à la main; retiré le 4 décembre, voir B1). Personne ne voit ce qu'il pose avant d'avoir relancé toute la chaîne et fait une capture.
 - Résultats constatés en séance par le client: un baquet posé au milieu de la seule pièce, un personnage assis à côté de son tabouret, un objectif de quête qui envoie au mauvais endroit, une étape infranchissable au printemps. Chaque fois la donnée était « valide » et fausse à l'œil ou en jeu.
 - Les tests prouvaient les règles, pas la partie: ils offraient les objets au lieu de les faire gagner.
 
@@ -39,3 +39,4 @@ Aucune pose ni réglage visuel n'est rendu sans: la planche de l'endroit (dessus
 ## Avancement
 
 - 2026-12-04, 08 h 18: vision écrite. Premiers chantiers lancés: A1 et A2 (la vue et le pilote), B1 (le plan en données), D1 et D2 (le robot de l'histoire et les instantanés).
+- 2026-12-04, 09 h 12: **B1 livré** (ADR 0024). La source du plan d'Aubrune est `games/la-petite-ligne-2/donnees-src/lieux/aubrune/plan/` (un fichier par intérieur, un élément par ligne, « pourquoi » obligatoire). `pnpm lieu aubrune` refabrique le lieu en une seconde (`--verifier`, `--dessins`, `--creer`); opérations `poser`, `deplacer`, `tourner`, `retirer` et `enregistrer()` dans `outils/lieu/`. Le script de composition est retiré; Python ne garde que les dessins et les contrôles. Lancé ensuite: C1 (règles de pose, contrôle de cohérence, ensembles).
