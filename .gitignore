@@ -20,3 +20,6 @@ meshy_output/
 
 # Copies d'écoute M4A des musiques (`generer.py --ecoute`): hors jeu, jamais versionnées.
 games/la-petite-ligne-2/assets-src/son/musique/ecoute/
+
+# Session et images de l'Atelier (`pnpm atelier`, outils/atelier/): état local d'un worktree.
+.atelier/

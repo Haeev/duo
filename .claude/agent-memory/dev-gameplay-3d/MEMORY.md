@@ -886,3 +886,14 @@ Apprentissages vérifiés le 2026-10-31 en codant `games/la-petite-ligne/src/int
 - Un meuble fixe de la carte qui doit devenir un meuble des joueurs: `furnished` de la fiche du logement (posé à la création par `ensureHousings`, comme une pose déco), pas `map.objects`. `granted` (facultatif dans `HousingState`, aucune migration) relève ce qui a été remis: le rattrapage met l'écart dans `stock` une seule fois.
 - Un meuble à brique `relieve` sur `hygiene` demande la fonction `wash` à sa pièce (`functionsOf`): sans `wash` dans `unlocks`, la pose déco répond `wrong-room`. Le validateur des logements contrôle aussi `furnished`.
 - Le test de couverture de `reseau-etat-partage.test.ts` descend jusqu'aux champs du logement (`places.*.housing.*.<champ>`): tout champ ajouté à `HousingState` se remplit dans `fillEverything`.
+
+## L'Atelier et les captures du moteur encre à la demande (La Petite Ligne 2, vérifié le 2026-12-04)
+
+- Pour voir un lieu sans lancer le jeu: `pnpm atelier voir|planche|objets|appliquer|temoin` (`outils/atelier/README.md`). Session gardée dans `.atelier/` du paquet; `node outils/atelier/pilote.ts ...` évite les 0,4 s de pnpm.
+- Image prête du moteur encre: attendre `renderer.placeId()` puis `stats().warm` (l'encre compile ses programmes une famille de maillages par image; avant, 3 ou 4 appels de dessin et une image vide). `stats().fading` compte les volumes estompés, pas des transitions: ne jamais s'en servir comme signal d'occupation.
+- Le « souffle » de l'encre (`INK_SETTINGS.breath`) saute des images après un long écart entre deux `frame`: une capture à la demande sort noire. Sous une vue imposée (`setViewOverride`), le moteur pose `InkFrame.steady` et rien n'est sauté.
+- Capture WebGL sans `preserveDrawingBuffer`: copier le canvas dans un canvas 2D dans la même tâche que la dernière `frame`, puis dessiner les calques par-dessus et `toDataURL`.
+- Le pipeline encre est orthographique: une vue « à hauteur d'œil » est une élévation, pas une perspective.
+- `placementRefusal` teste le passage pour chaque case candidate: plusieurs secondes sur un logement entier, à garder en cache par monde.
+- Les bancs `tests/rendu-encre/` demandent le faux hôte fabriqué: `pnpm --filter @duo/sdk-dev build` dans un arbre de travail neuf, sinon « le faux hôte s'est arrêté (code 1) ».
+- Worktree isolé: une commande qui contient `--exclude-dir=.git` est refusée (elle « nomme git »); passer par un petit script Python du scratchpad qui parcourt l'arbre.

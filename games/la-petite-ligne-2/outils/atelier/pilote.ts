@@ -1,0 +1,793 @@
+/**
+ * L'Atelier, outil A2: le pilote en ligne de commande (`pnpm atelier <commande>`, ou plus vite
+ * `node outils/atelier/pilote.ts <commande>`). Une commande, une image et un diagnostic en retour.
+ *
+ * Il traduit la commande en appels de `window.atelier` (page `atelier.html`, types dans
+ * `src/atelier/types.ts`) et les envoie à la session (`serveur.ts`), qu'il lance au besoin et qui
+ * reste ouverte: Vite et Chromium ne démarrent qu'une fois. État de la session dans
+ * `<paquet>/.atelier/` (ignoré par git): un worktree, une session, un port libre.
+ *
+ * Sorties: une ligne de JSON compact sur la sortie standard (chemins d'images absolus), les
+ * erreurs sur la sortie d'erreur. Codes de sortie: 0 réussi, 1 commande refusée par l'Atelier,
+ * 2 commande mal écrite, 3 session en panne.
+ *
+ * Lancé par Node tel quel (types effacés): aucun import d'un autre fichier TypeScript.
+ */
+import { spawn } from 'node:child_process';
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
+import { request as httpRequest } from 'node:http';
+import path from 'node:path';
+import type {
+  CameraOptions,
+  LayerParams,
+  MomentOptions,
+  ObjectSheet,
+  Operation,
+  PlancheOptions,
+  ViewOptions,
+  WitnessOptions,
+} from '../../src/atelier/types';
+
+const HERE = import.meta.dirname;
+const PACKAGE = path.resolve(HERE, '..', '..');
+/** État de la session; `ATELIER_DOSSIER` en ouvre une autre à côté (l'essai de l'outil). */
+const STATE = path.resolve(PACKAGE, process.env.ATELIER_DOSSIER ?? '.atelier');
+const SESSION = path.join(STATE, 'session.json');
+const LOCK = path.join(STATE, 'demarrage.verrou');
+const SERVER = path.join(HERE, 'serveur.ts');
+/** Dossier d'où la commande a été tapée (`pnpm` se place dans le paquet). */
+const CALLER = process.env.INIT_CWD ?? process.cwd();
+
+const PILOT = {
+  startTimeoutMs: 120_000,
+  pingTimeoutMs: 2000,
+  callTimeoutMs: 200_000,
+  size: { largeur: 960, hauteur: 540 },
+  layers: ['cartouche'],
+} as const;
+
+const HELP = `L'Atelier: voir le jeu en vrai pour placer juste. Une commande, une image, un diagnostic.
+
+  pnpm atelier voir <lieu|intérieur> [options]      une image et son diagnostic
+      --vue jeu|dessus|libre|oeil    caméra du jeu (défaut), plan à l'échelle, orbite, hauteur d'œil
+      --cible x,y | --objet id       point visé (repère ouvert) ou objet visé
+      --largeur m  --lacet deg  --hauteur deg       largeur de vue, cap (0: nord en haut), plongée
+      --temoin 0|1                   vue oeil: le regard de ce témoin
+      --heure hh:mm --jour n --saison printemps|ete|automne|hiver --meteo clair|couvert|pluie|brume|neige|orage
+      --acte n --pieces toutes|a,b --verrous tous|a,b --faits cle=valeur,cle=valeur
+      --calques a,b,c                calques par-dessus (défaut: cartouche; « aucun »: image nue)
+      --pose type[:rotation]         meuble essayé par le calque pose (défaut: chaise)
+      --selection id                 objet entouré par le calque selection
+      --taille 960x540  --sortie chemin.png|.webp
+  pnpm atelier planche <intérieur>                   plan à l'échelle, caméra du jeu, quatre trois quarts
+  pnpm atelier planche <lieu> --cible x,y --rayon r  la même pour un endroit du dehors
+  pnpm atelier objets <lieu|intérieur> [--pres x,y,r] [--json]   liste des objets posés
+  pnpm atelier fiche <lieu|intérieur> <id>           la fiche d'un objet
+  pnpm atelier appliquer <fichier.json | '[{...}]' | op id cle=valeur...> [--lieu <lieu|intérieur>]
+      ops: poser <id> <type> x=.. y=.. [rotation=0..3] [pourquoi="..."]
+           deplacer <id> [x=.. y=..] [dx=.. dy=..] [rotation=..]
+           tourner <id> [quarts=1 | rotation=..]     retirer <id>
+      En mémoire seulement: rien n'est écrit dans donnees/. Les coordonnées sont celles de
+      l'espace ouvert (--lieu, sinon le dernier ouvert).
+  pnpm atelier operations                            les opérations en mémoire, résolues par fichier
+  pnpm atelier reinitialiser                         oublie toutes les opérations
+  pnpm atelier temoin <lieu|intérieur> debout x,y [cap] | assis <objet> [place] | couche <objet> [place] | range
+      [--temoin 0|1]                                 pose un personnage témoin (il reste jusqu'à « range »)
+  pnpm atelier etat                                  session, lieux, intérieurs et calques connus
+  pnpm atelier page [lieu|intérieur]                 l'adresse de la page à ouvrir dans un navigateur
+  pnpm atelier arreter                               ferme la session (Vite et Chromium)
+  pnpm atelier aide
+
+Repère: un intérieur ouvert se lit dans ses propres coordonnées (celles de son fichier), un lieu
+dans celles de sa carte. x vers l'est, y vers le sud, en mètres. Rotation: 0 façade au sud, 1 à
+l'est, 2 au nord, 3 à l'ouest. Détails et exemples: outils/atelier/README.md
+`;
+
+class UsageError extends Error {}
+class SessionError extends Error {}
+class CommandError extends Error {}
+
+// ---------------------------------------------------------------------------------------------
+// Lecture de la commande
+
+interface Parsed {
+  readonly words: readonly string[];
+  readonly options: ReadonlyMap<string, string>;
+}
+
+const FLAGS = new Set(['json']);
+
+function parse(argv: readonly string[]): Parsed {
+  const words: string[] = [];
+  const options = new Map<string, string>();
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i] ?? '';
+    if (!arg.startsWith('--')) {
+      words.push(arg);
+      continue;
+    }
+    const equals = arg.indexOf('=');
+    const name = equals < 0 ? arg.slice(2) : arg.slice(2, equals);
+    if (FLAGS.has(name)) {
+      options.set(name, 'oui');
+      continue;
+    }
+    const value = equals < 0 ? argv[i + 1] : arg.slice(equals + 1);
+    if (value === undefined) throw new UsageError(`option --${name}: valeur attendue`);
+    if (equals < 0) i += 1;
+    options.set(name, value);
+  }
+  return { words, options };
+}
+
+function allow(parsed: Parsed, command: string, names: readonly string[]): void {
+  for (const name of parsed.options.keys())
+    if (!names.includes(name))
+      throw new UsageError(
+        `${command}: option inconnue --${name} (admises: ${names.map((n) => `--${n}`).join(' ')})`,
+      );
+}
+
+function number(text: string, what: string): number {
+  const value = Number(text.replace(',', '.'));
+  if (text.trim() === '' || !Number.isFinite(value))
+    throw new UsageError(`${what}: nombre attendu, reçu « ${text} »`);
+  return value;
+}
+
+function numbers(text: string, count: number, what: string): number[] {
+  const parts = text.split(/[,;x]/);
+  if (parts.length !== count)
+    throw new UsageError(
+      `${what}: ${String(count)} nombres séparés par des virgules, reçu « ${text} »`,
+    );
+  return parts.map((part) => number(part, what));
+}
+
+function list(text: string): string[] {
+  return text
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item !== '');
+}
+
+function pickOne<T extends string>(text: string, values: readonly T[], what: string): T {
+  const found = values.find((value) => value === text);
+  if (found === undefined)
+    throw new UsageError(`${what}: « ${text} » inconnu (${values.join(', ')})`);
+  return found;
+}
+
+function witnessIndex(text: string | undefined): 0 | 1 {
+  if (text === undefined || text === '0') return 0;
+  if (text === '1') return 1;
+  throw new UsageError(`--temoin: 0 ou 1, reçu « ${text} »`);
+}
+
+const MOMENT_OPTIONS = ['heure', 'jour', 'saison', 'meteo', 'acte', 'pieces', 'verrous', 'faits'];
+
+function momentOf(options: ReadonlyMap<string, string>): MomentOptions {
+  const hour = options.get('heure');
+  const day = options.get('jour');
+  const season = options.get('saison');
+  const weather = options.get('meteo');
+  const act = options.get('acte');
+  const rooms = options.get('pieces');
+  const locks = options.get('verrous');
+  const facts = options.get('faits');
+  const parsedFacts: Record<string, string | number | boolean> = {};
+  for (const pair of facts === undefined ? [] : list(facts)) {
+    const at = pair.indexOf('=');
+    if (at <= 0) throw new UsageError(`--faits: cle=valeur attendu, reçu « ${pair} »`);
+    const raw = pair.slice(at + 1);
+    parsedFacts[pair.slice(0, at)] =
+      raw === 'true'
+        ? true
+        : raw === 'false'
+          ? false
+          : /^-?\d+(\.\d+)?$/.test(raw)
+            ? Number(raw)
+            : raw;
+  }
+  return {
+    ...(hour === undefined ? {} : { heure: hour }),
+    ...(day === undefined ? {} : { jour: number(day, '--jour') }),
+    ...(season === undefined
+      ? {}
+      : { saison: pickOne(season, ['printemps', 'ete', 'automne', 'hiver'], '--saison') }),
+    ...(weather === undefined
+      ? {}
+      : {
+          meteo: pickOne(
+            weather,
+            ['clair', 'couvert', 'pluie', 'brume', 'neige', 'orage'],
+            '--meteo',
+          ),
+        }),
+    ...(act === undefined ? {} : { acte: number(act, '--acte') }),
+    ...(rooms === undefined ? {} : { pieces: rooms === 'toutes' ? 'toutes' : list(rooms) }),
+    ...(locks === undefined ? {} : { verrous: locks === 'tous' ? 'tous' : list(locks) }),
+    ...(facts === undefined ? {} : { faits: parsedFacts }),
+  };
+}
+
+function cameraOf(options: ReadonlyMap<string, string>): CameraOptions {
+  const view = options.get('vue');
+  const target = options.get('cible');
+  const object = options.get('objet');
+  const width = options.get('largeur');
+  const yaw = options.get('lacet');
+  const pitch = options.get('hauteur');
+  const witness = options.get('temoin');
+  if (target !== undefined && object !== undefined)
+    throw new UsageError('--cible et --objet: l’un ou l’autre');
+  const [x, y] = target === undefined ? [] : numbers(target, 2, '--cible');
+  return {
+    vue: view === undefined ? 'jeu' : pickOne(view, ['jeu', 'dessus', 'libre', 'oeil'], '--vue'),
+    ...(x === undefined || y === undefined ? {} : { cible: { x, y } }),
+    ...(object === undefined ? {} : { objet: object }),
+    ...(width === undefined ? {} : { largeur: number(width, '--largeur') }),
+    ...(yaw === undefined ? {} : { lacet: number(yaw, '--lacet') }),
+    ...(pitch === undefined ? {} : { hauteur: number(pitch, '--hauteur') }),
+    ...(witness === undefined ? {} : { temoin: witnessIndex(witness) }),
+  };
+}
+
+function place(parsed: Parsed, command: string): string {
+  const id = parsed.words[1];
+  if (id === undefined)
+    throw new UsageError(
+      `${command}: il manque le lieu ou l'intérieur (pnpm atelier etat les liste)`,
+    );
+  return id;
+}
+
+/** Où écrire l'image: le chemin demandé (depuis le dossier d'appel), sinon `.atelier/images/`. */
+function outputOf(parsed: Parsed, name: string): { file: string; format: 'png' | 'webp' } {
+  const asked = parsed.options.get('sortie');
+  const file =
+    asked === undefined
+      ? path.join(STATE, 'images', `${name.replace(/[^a-z0-9-]+/gi, '-')}.png`)
+      : path.resolve(CALLER, asked);
+  const ext = path.extname(file).toLowerCase();
+  if (ext !== '.png' && ext !== '.webp')
+    throw new UsageError(`--sortie: une image .png ou .webp, reçu « ${file} »`);
+  return { file, format: ext === '.webp' ? 'webp' : 'png' };
+}
+
+interface Call {
+  readonly methode: string;
+  readonly args: readonly unknown[];
+}
+
+interface Plan {
+  readonly appels: readonly Call[];
+  readonly sortie: string | null;
+  /** Mise en forme de la réponse pour la sortie standard. */
+  readonly print: (result: unknown, image: string | null, ms: number) => string;
+}
+
+function compact(result: unknown, image: string | null, ms: number): string {
+  const base =
+    typeof result === 'object' && result !== null && !Array.isArray(result)
+      ? result
+      : { resultat: result };
+  return JSON.stringify({ ...(image === null ? {} : { image }), ...base, ms });
+}
+
+function quartersOf(value: string, what: string): 0 | 1 | 2 | 3 {
+  const n = number(value, what);
+  if (n !== 0 && n !== 1 && n !== 2 && n !== 3)
+    throw new UsageError(`${what}: 0, 1, 2 ou 3, reçu « ${value} »`);
+  return n;
+}
+
+/** Une opération tapée en ligne: `deplacer chaise-1 dx=0.5`, `poser id type x=1 y=2 rotation=1`. */
+function inlineOperation(words: readonly string[]): Operation {
+  const [kind, id, ...rest] = words;
+  if (kind === undefined || id === undefined)
+    throw new UsageError('appliquer: opération et identifiant attendus');
+  const fields = new Map<string, string>();
+  const bare: string[] = [];
+  for (const word of rest) {
+    const at = word.indexOf('=');
+    if (at <= 0) bare.push(word);
+    else fields.set(word.slice(0, at), word.slice(at + 1));
+  }
+  const num = (name: string): number | undefined => {
+    const value = fields.get(name);
+    return value === undefined ? undefined : number(value, `${kind} ${name}`);
+  };
+  const rotation = fields.get('rotation');
+  const turn = rotation === undefined ? {} : { rotation: quartersOf(rotation, 'rotation') };
+  if (kind === 'retirer') return { op: 'retirer', id };
+  if (kind === 'tourner') {
+    const quarters = num('quarts');
+    return { op: 'tourner', id, ...turn, ...(quarters === undefined ? {} : { quarts: quarters }) };
+  }
+  if (kind === 'deplacer') {
+    const out: Record<string, number> = {};
+    for (const name of ['x', 'y', 'dx', 'dy']) {
+      const value = num(name);
+      if (value !== undefined) out[name] = value;
+    }
+    return { op: 'deplacer', id, ...out, ...turn };
+  }
+  if (kind === 'poser') {
+    const type = bare[0] ?? fields.get('type');
+    const x = num('x');
+    const y = num('y');
+    if (type === undefined || x === undefined || y === undefined)
+      throw new UsageError('poser: attendu « poser <id> <type> x=.. y=.. [rotation=..] »');
+    const why = fields.get('pourquoi');
+    const on = fields.get('sur');
+    const group = fields.get('groupe');
+    const room = fields.get('interieur');
+    return {
+      op: 'poser',
+      id,
+      type,
+      x,
+      y,
+      ...turn,
+      ...(why === undefined ? {} : { pourquoi: why }),
+      ...(on === undefined ? {} : { sur: /^-?\d+(\.\d+)?$/.test(on) ? Number(on) : on }),
+      ...(group === undefined ? {} : { groupe: group }),
+      ...(room === undefined ? {} : { interieur: room }),
+    };
+  }
+  throw new UsageError(
+    `appliquer: opération inconnue « ${kind} » (poser, deplacer, tourner, retirer)`,
+  );
+}
+
+function operationsOf(words: readonly string[]): unknown {
+  const first = words[0];
+  if (first === undefined)
+    throw new UsageError('appliquer: un fichier .json, du JSON, ou une opération');
+  const inlineJson = first.trimStart().startsWith('[') || first.trimStart().startsWith('{');
+  const file = path.resolve(CALLER, first);
+  if (!inlineJson && !(first.endsWith('.json') && existsSync(file))) {
+    if (first.endsWith('.json')) throw new UsageError(`appliquer: fichier introuvable: ${file}`);
+    return [inlineOperation(words)];
+  }
+  let data: unknown;
+  try {
+    data = JSON.parse(inlineJson ? words.join(' ') : readFileSync(file, 'utf8'));
+  } catch (error) {
+    throw new UsageError(
+      `appliquer: JSON illisible (${error instanceof Error ? error.message : String(error)})`,
+    );
+  }
+  return Array.isArray(data) ? data : [data];
+}
+
+function sheetLine(sheet: ObjectSheet): string {
+  const where = `${String(sheet.x)},${String(sheet.y)}`;
+  const size = `${String(sheet.emprise.l)}x${String(sheet.emprise.p)}`;
+  const flags = [
+    sheet.present ? '' : 'absent',
+    sheet.sur === undefined ? '' : `sur ${String(sheet.sur)}`,
+    sheet.source === null ? 'déduit' : '',
+  ]
+    .filter((flag) => flag !== '')
+    .join(', ');
+  return [
+    sheet.id,
+    sheet.type,
+    where,
+    `rot ${String(sheet.rotation)}`,
+    size,
+    sheet.couche,
+    flags,
+    sheet.pourquoi ?? '',
+  ].join('\t');
+}
+
+function plan(parsed: Parsed): Plan {
+  const command = parsed.words[0] ?? 'aide';
+  switch (command) {
+    case 'voir': {
+      allow(parsed, command, [
+        'vue',
+        'cible',
+        'objet',
+        'largeur',
+        'lacet',
+        'hauteur',
+        'temoin',
+        ...MOMENT_OPTIONS,
+        'calques',
+        'pose',
+        'selection',
+        'taille',
+        'sortie',
+      ]);
+      const id = place(parsed, command);
+      const camera = cameraOf(parsed.options);
+      const layers = parsed.options.get('calques');
+      const pose = parsed.options.get('pose');
+      const selection = parsed.options.get('selection');
+      const size = parsed.options.get('taille');
+      const [width, height] = size === undefined ? [] : numbers(size, 2, '--taille');
+      const [poseType, poseRotation] = pose === undefined ? [] : pose.split(':');
+      const settings: LayerParams = {
+        ...(poseType === undefined ? {} : { poseType }),
+        ...(poseRotation === undefined ? {} : { poseRotation: quartersOf(poseRotation, '--pose') }),
+      };
+      const names =
+        layers === undefined ? [...PILOT.layers] : layers === 'aucun' ? [] : list(layers);
+      const view: ViewOptions = {
+        camera,
+        calques:
+          selection === undefined || names.includes('selection') ? names : [...names, 'selection'],
+        reglages: settings,
+        taille:
+          width === undefined || height === undefined
+            ? PILOT.size
+            : { largeur: width, hauteur: height },
+      };
+      const out = outputOf(parsed, `voir-${id}-${camera.vue ?? 'jeu'}`);
+      return {
+        appels: [
+          { methode: 'ouvrir', args: [id, momentOf(parsed.options)] },
+          { methode: 'selection', args: [selection ?? null] },
+          { methode: 'voir', args: [view, out.format] },
+        ],
+        sortie: out.file,
+        print: compact,
+      };
+    }
+    case 'planche': {
+      allow(parsed, command, ['cible', 'rayon', ...MOMENT_OPTIONS, 'sortie']);
+      const id = place(parsed, command);
+      const target = parsed.options.get('cible');
+      const radius = parsed.options.get('rayon');
+      const [x, y] = target === undefined ? [] : numbers(target, 2, '--cible');
+      const options: PlancheOptions = {
+        ...(x === undefined || y === undefined ? {} : { cible: { x, y } }),
+        ...(radius === undefined ? {} : { rayon: number(radius, '--rayon') }),
+      };
+      const out = outputOf(parsed, `planche-${id}`);
+      return {
+        appels: [
+          { methode: 'ouvrir', args: [id, momentOf(parsed.options)] },
+          { methode: 'planche', args: [options, out.format] },
+        ],
+        sortie: out.file,
+        print: compact,
+      };
+    }
+    case 'objets': {
+      allow(parsed, command, ['pres', 'json', ...MOMENT_OPTIONS]);
+      const id = place(parsed, command);
+      const near = parsed.options.get('pres');
+      const [x, y, r] = near === undefined ? [] : numbers(near, 3, '--pres');
+      const filter =
+        x === undefined || y === undefined || r === undefined ? {} : { pres: { x, y, r } };
+      const json = parsed.options.has('json');
+      return {
+        appels: [
+          { methode: 'ouvrir', args: [id, momentOf(parsed.options)] },
+          { methode: 'objets', args: [filter] },
+        ],
+        sortie: null,
+        print: (result) => {
+          const sheets = result as readonly ObjectSheet[];
+          if (json) return JSON.stringify(sheets);
+          return [
+            `# ${String(sheets.length)} objet(s) dans ${id}: id, type, x,y, rotation, emprise (l x p), couche, remarques, pourquoi`,
+            ...sheets.map(sheetLine),
+          ].join('\n');
+        },
+      };
+    }
+    case 'fiche': {
+      allow(parsed, command, MOMENT_OPTIONS);
+      const id = place(parsed, command);
+      const object = parsed.words[2];
+      if (object === undefined) throw new UsageError('fiche: il manque l’identifiant de l’objet');
+      return {
+        appels: [
+          { methode: 'ouvrir', args: [id, momentOf(parsed.options)] },
+          { methode: 'selection', args: [object] },
+        ],
+        sortie: null,
+        print: (result) => JSON.stringify(result),
+      };
+    }
+    case 'appliquer': {
+      allow(parsed, command, ['lieu']);
+      const where = parsed.options.get('lieu');
+      return {
+        appels: [
+          ...(where === undefined ? [] : [{ methode: 'ouvrir', args: [where] }]),
+          { methode: 'appliquer', args: [operationsOf(parsed.words.slice(1))] },
+        ],
+        sortie: null,
+        print: compact,
+      };
+    }
+    case 'operations':
+      allow(parsed, command, []);
+      return {
+        appels: [{ methode: 'operations', args: [] }],
+        sortie: null,
+        print: (result) => JSON.stringify(result),
+      };
+    case 'reinitialiser':
+      allow(parsed, command, []);
+      return {
+        appels: [{ methode: 'reinitialiser', args: [] }],
+        sortie: null,
+        print: (result) => {
+          const state = result as { operations: number };
+          return JSON.stringify({ operations: state.operations });
+        },
+      };
+    case 'temoin': {
+      allow(parsed, command, ['temoin']);
+      const id = place(parsed, command);
+      const index = witnessIndex(parsed.options.get('temoin'));
+      const [pose, first, second] = parsed.words.slice(2);
+      let options: WitnessOptions;
+      if (pose === 'range') options = { temoin: index, pose: 'range' };
+      else if (pose === 'debout') {
+        const [x, y] = numbers(first ?? '', 2, 'temoin debout');
+        if (x === undefined || y === undefined) throw new UsageError('temoin debout: x,y attendu');
+        options = {
+          temoin: index,
+          pose: 'debout',
+          x,
+          y,
+          ...(second === undefined ? {} : { cap: number(second, 'cap') }),
+        };
+      } else if (pose === 'assis' || pose === 'couche') {
+        if (first === undefined) throw new UsageError(`temoin ${pose}: il manque l'objet`);
+        options = {
+          temoin: index,
+          pose,
+          objet: first,
+          ...(second === undefined ? {} : { place: number(second, 'place') }),
+        };
+      } else
+        throw new UsageError(
+          'temoin: pose attendue parmi debout x,y [cap], assis <objet>, couche <objet>, range',
+        );
+      return {
+        // Le lieu n'est rouvert que s'il a changé: les témoins déjà posés restent.
+        appels: [
+          { methode: 'ouvrir', args: [id] },
+          { methode: 'temoin', args: [options] },
+        ],
+        sortie: null,
+        print: (result) => JSON.stringify(result),
+      };
+    }
+    case 'etat':
+      allow(parsed, command, []);
+      return { appels: [{ methode: 'etat', args: [] }], sortie: null, print: compact };
+    default:
+      throw new UsageError(`commande inconnue: « ${command} » (pnpm atelier aide)`);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Session
+
+interface SessionInfo {
+  readonly port: number;
+  readonly pid: number;
+  readonly empreinte: string;
+}
+
+function stampOfTools(): string {
+  return [SERVER, path.join(HERE, 'pilote.ts')]
+    .map((file) => String(Math.round(statSync(file).mtimeMs)))
+    .join('-');
+}
+
+function readSession(): SessionInfo | null {
+  try {
+    const data: unknown = JSON.parse(readFileSync(SESSION, 'utf8'));
+    if (typeof data !== 'object' || data === null) return null;
+    const { port, pid, empreinte } = data as Record<string, unknown>;
+    if (typeof port !== 'number' || typeof pid !== 'number' || typeof empreinte !== 'string')
+      return null;
+    return { port, pid, empreinte };
+  } catch {
+    return null;
+  }
+}
+
+function send(port: number, route: string, payload: unknown, timeoutMs: number): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const text = payload === null ? '' : JSON.stringify(payload);
+    const request = httpRequest(
+      {
+        host: '127.0.0.1',
+        port,
+        path: route,
+        method: payload === null ? 'GET' : 'POST',
+        headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(text) },
+        timeout: timeoutMs,
+      },
+      (response) => {
+        const chunks: Buffer[] = [];
+        response.on('data', (chunk: Buffer) => chunks.push(chunk));
+        response.on('end', () => {
+          try {
+            resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+          } catch (error) {
+            reject(error instanceof Error ? error : new Error(String(error)));
+          }
+        });
+      },
+    );
+    request.on('timeout', () => {
+      request.destroy(new Error('délai dépassé'));
+    });
+    request.on('error', reject);
+    request.end(text);
+  });
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+async function alive(session: SessionInfo): Promise<boolean> {
+  try {
+    const answer = await send(session.port, '/ping', null, PILOT.pingTimeoutMs);
+    return (
+      typeof answer === 'object' && answer !== null && (answer as { ok?: unknown }).ok === true
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function stop(): Promise<boolean> {
+  const session = readSession();
+  if (session === null) return false;
+  const was = await alive(session);
+  if (was) {
+    await send(session.port, '/arreter', {}, PILOT.pingTimeoutMs).catch(() => undefined);
+    for (let i = 0; i < 100 && existsSync(SESSION); i += 1) await sleep(50);
+  }
+  rmSync(SESSION, { force: true });
+  return was;
+}
+
+function serverLog(): string {
+  try {
+    return readFileSync(path.join(STATE, 'serveur.log'), 'utf8')
+      .trim()
+      .split('\n')
+      .slice(-6)
+      .join('\n');
+  } catch {
+    return '';
+  }
+}
+
+/** La session vivante de ce worktree, lancée si besoin (ou relancée si l'outil a changé). */
+async function ensureSession(): Promise<{ session: SessionInfo; started: boolean }> {
+  const stamp = stampOfTools();
+  const known = readSession();
+  if (known !== null && (await alive(known))) {
+    if (known.empreinte === stamp) return { session: known, started: false };
+    await stop();
+  } else if (known !== null) rmSync(SESSION, { force: true });
+
+  mkdirSync(STATE, { recursive: true });
+  // Un seul lanceur à la fois: deux commandes en même temps ne lancent pas deux sessions.
+  let owner = false;
+  try {
+    closeSync(openSync(LOCK, 'wx'));
+    owner = true;
+  } catch {
+    const age = Date.now() - (existsSync(LOCK) ? statSync(LOCK).mtimeMs : 0);
+    if (age > PILOT.startTimeoutMs) {
+      rmSync(LOCK, { force: true });
+      return ensureSession();
+    }
+  }
+  try {
+    if (owner) {
+      const log = openSync(path.join(STATE, 'serveur.log'), 'w');
+      const child = spawn(process.execPath, [SERVER, '--dossier', STATE, '--empreinte', stamp], {
+        cwd: PACKAGE,
+        detached: true,
+        stdio: ['ignore', log, log],
+      });
+      child.unref();
+      closeSync(log);
+    }
+    const until = Date.now() + PILOT.startTimeoutMs;
+    while (Date.now() < until) {
+      const session = readSession();
+      if (session !== null && (await alive(session))) return { session, started: true };
+      await sleep(150);
+    }
+    throw new SessionError(
+      `la session de l'Atelier ne démarre pas (journal: ${path.join(STATE, 'serveur.log')})\n${serverLog()}`,
+    );
+  } finally {
+    if (owner) rmSync(LOCK, { force: true });
+  }
+}
+
+async function main(): Promise<number> {
+  const parsed = parse(process.argv.slice(2));
+  const command = parsed.words[0] ?? 'aide';
+  if (command === 'aide' || command === '--help' || command === '-h') {
+    process.stdout.write(HELP);
+    return 0;
+  }
+  if (command === 'arreter') {
+    const was = await stop();
+    process.stdout.write(`${JSON.stringify({ arretee: was })}\n`);
+    return 0;
+  }
+  if (command === 'page') {
+    allow(parsed, command, []);
+    const { session } = await ensureSession();
+    const ping = (await send(session.port, '/ping', null, PILOT.pingTimeoutMs)) as {
+      page?: unknown;
+    };
+    const where = parsed.words[1];
+    const query = where === undefined ? '' : `?lieu=${encodeURIComponent(where)}`;
+    process.stdout.write(`${typeof ping.page === 'string' ? ping.page : ''}${query}\n`);
+    return 0;
+  }
+  const todo = plan(parsed);
+  const started = Date.now();
+  const { session, started: fresh } = await ensureSession();
+  let answer: unknown;
+  try {
+    answer = await send(
+      session.port,
+      '/appel',
+      { appels: todo.appels, sortie: todo.sortie },
+      PILOT.callTimeoutMs,
+    );
+  } catch (error) {
+    throw new SessionError(
+      `la session ne répond pas (${error instanceof Error ? error.message : String(error)}); relance après « pnpm atelier arreter »`,
+    );
+  }
+  const reply = answer as {
+    ok?: boolean;
+    erreur?: string;
+    resultat?: unknown;
+    image?: string | null;
+  };
+  if (reply.ok !== true) throw new CommandError(reply.erreur ?? 'réponse illisible de la session');
+  const ms = Date.now() - started;
+  process.stdout.write(`${todo.print(reply.resultat, reply.image ?? null, ms)}\n`);
+  if (fresh)
+    process.stderr.write(`session de l'Atelier lancée (${String(ms)} ms, démarrage compris)\n`);
+  return 0;
+}
+
+main().then(
+  (code) => {
+    process.exitCode = code;
+  },
+  (error: unknown) => {
+    const message = error instanceof Error ? error.message : String(error);
+    process.stderr.write(`atelier: ${message}\n`);
+    process.exitCode = error instanceof UsageError ? 2 : error instanceof CommandError ? 1 : 3;
+  },
+);

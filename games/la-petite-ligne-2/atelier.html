@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>La Petite Ligne (refonte): l'Atelier</title>
+    <link rel="icon" href="data:," />
+    <!-- Page de développement (outil A1): servie par `vite`, jamais fabriquée ni livrée. -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #1d2433;
+        color: #f3ead8;
+        font:
+          13px/1.45 system-ui,
+          sans-serif;
+      }
+      body {
+        display: flex;
+      }
+      #cadre {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+      }
+      #scene,
+      #calques {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #calques {
+        cursor: crosshair;
+      }
+      #panneau {
+        width: 300px;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        overflow-y: auto;
+        background: #161a28;
+      }
+      #panneau h2 {
+        margin: 12px 0 6px;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #b9ae96;
+      }
+      #panneau select,
+      #panneau input {
+        width: 100%;
+      }
+      #panneau button {
+        margin: 0 4px 4px 0;
+        padding: 3px 8px;
+        border: 1px solid #47506a;
+        border-radius: 4px;
+        background: #232a3d;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      #panneau button[data-actif='oui'] {
+        background: #f3ead8;
+        color: #161a28;
+      }
+      #panneau pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 12px;
+      }
+      #panneau pre.erreur {
+        margin-top: 10px;
+        color: #ffb3a7;
+      }
+      /* Piloté: le cadre a la taille demandée, au point près, et rien d'autre à l'écran. */
+      body[data-pilote='oui'] {
+        display: block;
+      }
+      body[data-pilote='oui'] #cadre {
+        flex: none;
+      }
+      body[data-pilote='oui'] #panneau {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="cadre">
+      <canvas id="scene"></canvas>
+      <canvas id="calques"></canvas>
+    </div>
+    <aside id="panneau"></aside>
+    <script type="module" src="/src/atelier/main.ts"></script>
+  </body>
+</html>
