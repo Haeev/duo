@@ -9,6 +9,7 @@ Auteur: game-designer, 2026-12-04. Vingt-cinq habitants écrits en fiche complè
 - **Journée**: heures de jeu, lundi au samedi puis dimanche. Un habitant « part se coucher » dans son logement (intérieur à écrire par le level-designer); ceux qui veillent la nuit sont signalés.
 - **Cadeaux** (cahier 4.9): adoré (30 points), aimé (15), détesté (rien, une réplique). Les goûts sont des **objets existants ou prévus** (fichier 08).
 - **Secret**: première confidence à 2 cœurs, seconde à 4 cœurs, comme à Aubrune (`ecriture-habitants.md` 1 et 10); jamais une monnaie d'échange.
+- **Secret et histoire.** Un secret qui touche à l'histoire attend l'étape qui le révèle: le palier de cœurs ne suffit pas, la confidence porte une condition de fait (`hautefonte.acte<n>.<étape>` fait). Avant cela, l'habitant dit une réplique d'esquive, dans sa voix, et la confidence vient à la première rencontre une fois l'étape faite. Conditions de ce fichier: Corbière (2 et 4 cœurs) et Cyprien (2 cœurs) après `nuit-9bis`; Nanou (4 cœurs) après `trois-guichets`; Éléonore (4 cœurs) après `lecture`.
 - **Arc sur les saisons**: ce que fait l'habitant à chaque saison, en une ligne; il devient visible aux fêtes (fichier 08).
 - Les **liens avec Aubrune** sont indiqués quand ils existent déjà dans les données (lettres, répliques) ou quand je les propose.
 
@@ -60,9 +61,9 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 **2. Anselme Corbière, 63 ans, archiviste en chef** (bureau 511, archives).
 - **Caractère.** Obligeant jusqu'à la gêne, effacé, il s'excuse avant de parler, griffonne des marginales drôles sur chaque document. Il a l'air de n'avoir jamais rien fait de mal et passe sa vie à réparer. Il est le meilleur ami que les gardes aient à Hautefonte, et le voleur.
 - **Répliques types.** « Excusez-moi, je ne voudrais pas vous déranger... mais vous dérangez très peu. Entrez. » / « Une marginale ? Oui. C'est ma seule fantaisie. Les cotes ne s'en plaignent pas. » / « Les archives regrettent de n'avoir plus rien à archiver depuis 1990. Elles ont de la place. »
-- **Journée.** 5 h 12 échange le sac postal par la fenêtre du 512 (côté voie 9 bis), dans les deux sens, avec Anatole resté sur le marchepied; vers 6 h 55 poste une lettre à la boîte jaune de la place de la Gare (levée de 8 h), puis entre au siège; 7 h descend aux archives; 9 h à 17 h archives et salle de lecture; 12 h déjeuner d'un sandwich dans la salle Ouest (« la lecture ne s'arrête pas »); 17 h à 19 h bureau 511 (il dit qu'il range); 19 h à 20 h tram (Ceinture) jusqu'aux Hauteurs, pavillon n° 3; le soir il poste une lettre à la boîte jaune du coin de la rue des Glycines; 23 h 30 dernière rame de la Ceinture aux Hauteurs, 23 h 40 à la Gare, puis il entre au siège sur la pointe des pieds par la fenêtre du 512 (escalier de secours en fonte depuis la voie 9 bis) et tape à la machine toute la nuit, ce que personne ne sait. Dimanche: jardinage à son pavillon.
+- **Journée.** 5 h 12 échange le sac postal par la fenêtre du 512 (côté voie 9 bis), dans les deux sens, avec Anatole resté sur le marchepied; vers 6 h 55 poste une lettre à la boîte jaune de la place de la Gare (levée de 8 h), puis entre au siège; 7 h descend aux archives; 9 h à 17 h archives et salle de lecture; 12 h déjeuner d'un sandwich dans la salle Ouest; 14 h à 15 h il somnole dans la salle Ouest, la tête sur une cote (« la lecture ne s'arrête pas, moi si »); 17 h à 19 h bureau 511 (il dit qu'il range); 19 h à 20 h tram (Ceinture) jusqu'aux Hauteurs, pavillon n° 3; le soir il poste une lettre à la boîte jaune du coin de la rue des Glycines; 23 h 30 dernière rame de la Ceinture aux Hauteurs, 23 h 40 à la Gare, puis il entre au siège sur la pointe des pieds par la fenêtre du 512 (escalier de secours en fonte depuis la voie 9 bis) et tape à la machine jusque vers 2 h, ce que personne ne sait, puis dort dans le fauteuil du 512 jusqu'au sac de 5 h 12. Dimanche: jardinage à son pavillon.
 - **Adore:** une plume de héron (il écrit à la plume); aime: thé noir, soupe aux herbes, carte postale d'Aubrune; déteste: le goujon (« trop d'arêtes pour un homme poli »).
-- **Secret.** (2 cœurs) Il a été comptable: il a écrit l'ordre de suppression du train de nuit, la veille de la fermeture. (4 cœurs) Depuis trente ans il poste les lettres d'Émile et paie l'annonce du recrutement chaque mars par un ordre permanent, qu'il a « oublié » d'annuler.
+- **Secret.** (2 cœurs, après `nuit-9bis`) Il a été comptable: il a écrit l'ordre de suppression du train de nuit, la veille de la fermeture. (4 cœurs, après `nuit-9bis`) Depuis trente ans il poste les lettres d'Émile et paie l'annonce du recrutement chaque mars par un ordre permanent, qu'il a « oublié » d'annuler. Esquive avant `nuit-9bis`: « Un secret ? J'en ai un, poli et bien rangé. Pas encore. Excusez-moi. »
 - **Liens.** Respecte Valcourt, qu'il a connu stagiaire; Prudence l'adore; Aubier l'a toujours trouvé « louche et charmant ». **Avec Aubrune:** il connaît Firmin par ses lettres; c'est lui qui tape les lettres d'Émile (voir le fichier 09, ponts).
 - **Arc.** Printemps: serviable, tendu. Été: il se confesse. Automne: chef du bureau 512, plus léger. Hiver: il invite les gardes à lire les 403 lettres revenues au coin du poêle du 512.
 
@@ -98,7 +99,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 - **Répliques types.** « Un plan ? Un euro. Les gardes ne paient pas le premier plan. Et un conseil gratuit: ne demandez jamais le chemin à un cheminot. » / « Hein ? Ah, vous cherchez Aubier ! Elle est aux Quais, avec son perroquet. Il parle mieux qu'elle. » / « Je garde tout. Les annonces depuis trente ans. Chaque mars, la même. Regardez. »
 - **Journée.** 5 h 30 ouvre, trie les journaux; 7 h à 10 h pointe; 10 h à 12 h lit; 12 h déjeuner (sandwich de Léonce); 14 h à 18 h; 18 h à 21 h dernière pointe; 21 h ferme, rentre rue du Port; dimanche 6 h à 13 h.
 - **Adore:** les plumes; aime: carte postale, tarte, œuf; déteste: le bruit d'un klaxon.
-- **Secret.** (2 cœurs) Elle garde un exemplaire de chaque annonce de recrutement de la Compagnie depuis trente ans, le même texte chaque 15 mars. (4 cœurs) Elle sait qui paie: elle a suivi l'homme qui apporte l'ordre, un mardi, et elle l'a laissé faire. « On ne dérange pas un homme qui espère. »
+- **Secret.** (2 cœurs) Elle garde un exemplaire de chaque annonce de recrutement de la Compagnie depuis trente ans, le même texte chaque 15 mars. (4 cœurs, après `trois-guichets`) Elle sait qui paie: elle a vu, un matin de mars, l'homme poli poster une enveloppe à la boîte jaune de la place, puis l'ordre arriver chez Hector; elle l'a laissé faire. « On ne dérange pas un homme qui espère. » Esquive avant `trois-guichets`: « Hein ? Qui paie ? Je n'entends pas de ce côté-là. »
 - **Liens.** Hector (rédac chef) la tient en grande estime; Oscar lui laisse ses journaux; Corbière lui sourit toujours. **Avec Aubrune:** elle vend des cartes postales d'Aubrune qu'elle n'a jamais vues.
 - **Arc.** Printemps: affable. Été: elle danse au Bal des quais (c'est un secret). Automne: son kiosque devient une loge pour le Salon. Hiver: elle vend des vœux.
 
@@ -126,7 +127,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 - **Journée.** 8 h école (rue du Port); midi déjeuner aux Bains; 16 h dépôt des trams (on le trouve aux Bains à midi ou au dépôt à 16 h); 17 h tram avec Jo; 18 h Bains; samedi: toute la Ceinture, deux fois; dimanche: les Puces (il cherche des Indicateurs).
 - **Adore:** un vieil Indicateur; aime: ticket ancien, pain; déteste: l'école (« c'est mal horodaté »).
 - **Histoire (pas un secret).** Dans sa malle: l'**Indicateur de 1987**, avec une ligne N (nuit) qui n'existe nulle part ailleurs: « 5 h 12. Hautefonte. S'il est à l'heure. » Il l'a lue à huit ans; personne ne croit un enfant. Il le prête aux gardes et le veut de retour après le conseil: il ne le donne plus.
-- **Secret.** (2 cœurs) Il sait que sa famille a un grand-père cheminot. (4 cœurs) Il chante faux, et il le sait: il récite les horaires à mi-voix, sur l'air de la cloche de Jo, pour ne pas avoir peur dans le tunnel du canal. « Un enfant qui récite n'a pas peur. En fait, si. Mais moins. »
+- **Secret.** (2 cœurs) Il sait que sa famille a un grand-père cheminot. (4 cœurs) Il chante faux, et il le sait: il récite les horaires à mi-voix, sur l'air de la cloche de Jo, pour ne pas avoir peur sur le pont de la Mirande, quand la Rapide penche. « Un enfant qui récite n'a pas peur. En fait, si. Mais moins. »
 - **Liens.** Mamadou (père), Jo, Prudence (qui lui prête un Indicateur), Oscar. **Avec Aubrune:** Armand lui écrirait comme à un ancien élève (il a le même tic).
 - **Arc.** Printemps: autoritaire. Été: assistant de l'enquête. Automne: il lit les horaires à la radio. Hiver: il prend la Ceinture seul pour la première fois.
 
@@ -171,9 +172,9 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 **14. Oscar Delbecque, 26 ans, chef des porteurs de la Gazette.**
 - **Caractère.** Énergique, siffle les adresses comme des noms de chiens, ne marche jamais. Roule à toute allure, ralentit pour les vieilles dames.
 - **Répliques types.** « Allez, la boîte jaune, deux rues ! » / « Mon triporteur a des opinions. Je les respecte, surtout dans les virages. » / « Tu veux de l'élan ? Je te prête mon dos. » (en parlant du triporteur)
-- **Journée.** 5 h imprimerie; 6 h à 8 h tournée (créneau unique: départ du garage des triporteurs de l'imprimerie des Quais, chemin de halage, boîte jaune de la place de la Gare vers 6 h 55); 9 h à 12 h livraison de la brasserie; 14 h à 17 h entraînement du Circuit; samedi 16 h course; dimanche: Puces.
+- **Journée.** 5 h imprimerie; 6 h à 8 h tournée (créneau unique: départ du garage des triporteurs de l'imprimerie des Quais, chemin de halage, boîte jaune de la place de la Gare vers 6 h 55, retour par le halage); 8 h 10 Ceinture au Port jusqu'aux Hauteurs (8 h 30), l'exemplaire d'Édith; 8 h 42 Ceinture aux Hauteurs, à la Gare à 8 h 52; 9 h à 12 h livraison de la brasserie; 14 h à 17 h entraînement du Circuit; samedi 16 h course; dimanche: Puces.
 - **Adore:** un gâteau; aime: friture, œuf; déteste: la pluie sur ses chaussures.
-- **Secret.** (2 cœurs) Il porte chaque matin un exemplaire de la Gazette à une adresse qui n'est pas abonnée. (4 cœurs) C'est chez Édith Sauvage, la voix de la radio autrefois: « Elle n'entend plus. Elle lit le journal à voix haute chaque matin. »
+- **Secret.** (2 cœurs) Chaque matin, après sa tournée, il monte par la Ceinture porter un exemplaire de la Gazette à une adresse qui n'est pas abonnée. (4 cœurs) C'est chez Édith Sauvage, aux Hauteurs, la voix de la radio autrefois: « Elle n'entend plus. Elle lit le journal à voix haute chaque matin. »
 - **Liens.** Hector, Nanou, Édith. **Avec Aubrune:** Lucie la factrice l'admire.
 - **Arc.** Printemps: course. Été: il emmène le Bal. Automne: il devient reporter. Hiver: lâcher de noël.
 
@@ -209,7 +210,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 **18. Philibert Moineau, 72 ans, étalagiste retraité.**
 - **Caractère.** Grand seigneur, parle comme un metteur en scène (« Lumière ! », « Plus de silence ! »), a quitté Galtier le jour où l'on a remplacé sa vitrine par un mur blanc avec un prix.
 - **Répliques types.** « Une vitrine, mon enfant, est une scène. Il faut un début, une péripétie et une fin. Le reste est du rayonnage. » / « Lumière ! Plus de lumière sur le canard. Il a un rôle. » / « J'ai juré de ne plus toucher une vitrine. Une statue n'est pas une vitrine. »
-- **Journée.** 9 h bar de la place; 10 h à 12 h chez lui; du mardi au samedi, 14 h à 18 h il chine à la brocante de Marcel (accessoires); le dimanche, aux Puces; lundi: parc; 18 h bar; 23 h au square du Chardon, il pose sa « statue ».
+- **Journée.** 9 h bar de la place; 10 h à 12 h chez lui, quai aux Ormes (Quais); du mardi au samedi, 14 h à 18 h il chine à la brocante de Marcel (accessoires); le dimanche, aux Puces; lundi: parc; 18 h bar; 19 h dîne chez lui, quai aux Ormes; 21 h 58 prend la Ceinture au Port avec son sac de poses, descend aux Arcades à 22 h 08; 23 h au square du Chardon, il pose sa « statue ».
 - **Adore:** un vieux mannequin; aime: tarte, café; déteste: les murs blancs.
 - **Secret.** (2 cœurs) Il change la pose de la Gantière chaque nuit. (4 cœurs) Il le fait pour les passagers de la dernière rame de nuit: Jo en est le public.
 - **Liens.** Odile (amie), Hortense (rancune), Marcel (fournisseur d'accessoires), Jo. **Avec Aubrune:** Solange (théâtre, ancienne collègue de couloirs).
@@ -267,7 +268,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 - **Répliques types.** « Je dors. Je n'écoute pas moins. » / « On a supprimé un train. On ne supprime pas ceux qui le prennent. » / « Mon mari ne payait pas son billet. Il disait: je suis attendu. »
 - **Journée.** 8 h petit déjeuner; 10 h à 12 h dans son jardin, rue des Glycines; 14 h sieste; 16 h à 18 h salon; dimanche: parc, un banc, une canne.
 - **Adore:** un gâteau de riz; aime: thé, glycine; déteste: les graphiques.
-- **Secret.** (2 cœurs) Son mari est parti par le 5 h 12. (4 cœurs) Elle dormait pendant la séance de 1987 et s'est crue coupable pendant trente ans; elle se tait par honte. Le registre la délivre au conseil.
+- **Secret.** (2 cœurs) Son mari est parti par le 5 h 12. (4 cœurs, après `lecture`) Elle dormait pendant la séance de 1987 et s'est crue coupable pendant trente ans; elle se tait par honte. Le registre la délivre au conseil. Esquive avant `lecture`: « Je dors. Revenez quand vous aurez lu ce qu'il faut lire. »
 - **Liens.** Valcourt (qui la respecte), Corbière (qui l'évite), Cyprien (voisin). **Avec Aubrune:** elle connaît Honorine par rumeur.
 - **Arc.** Printemps: sommeil. Été: veille. Automne: elle s'éveille. Hiver: vote.
 
@@ -276,7 +277,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 - **Répliques types.** « Celui-ci s'appelle Mercredi. Il revient le jeudi. C'est une question de caractère. » / « Mon pigeon bagué a une adresse, comme un monsieur. » / « Je n'ai rien vu. J'ai vu un manteau gris. C'est plus précis. »
 - **Journée.** 6 h parc; 8 h à 12 h; 14 h à 17 h; 18 h pigeonnier; dimanche: tout le jour.
 - **Adore:** une plume de pigeon; aime: pain, graines; déteste: les chats.
-- **Secret.** (2 cœurs) Il a reconnu Corbière sous le manteau gris, qui poste sa lettre au coin de la rue des Glycines, et s'est tu par amitié. (4 cœurs) Un pigeon de 1987 revient chaque année à la date de la fermeture avec une bague de la Compagnie.
+- **Secret.** (2 cœurs, après `nuit-9bis`) Il a reconnu Corbière sous le manteau gris, qui poste sa lettre au coin de la rue des Glycines, et s'est tu par amitié. Esquive avant `nuit-9bis`: « Mercredi sait des choses. Moi, j'attends qu'on me les demande gentiment. » (4 cœurs) Un pigeon de 1987 revient chaque année à la date de la fermeture avec une bague de la Compagnie.
 - **Liens.** Éléonore, Corbière (qui vit à deux rues), Aubier. **Avec Aubrune:** les pigeons de la halte, qu'il n'a jamais vus.
 - **Arc.** Printemps: couvées. Été: lâcher. Automne: migration. Hiver: abri.
 

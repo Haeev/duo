@@ -1,6 +1,6 @@
 # Combe-Veilleuse: gameplay exclusif
 
-Ce que ce lieu fait que les deux autres ne font pas. Sept mécaniques, classées de la plus sûre à la plus ambitieuse. Toutes se jouent **à deux, avec une moitié chacun**, au clavier AZERTY (Z Q S D, Espace, A et E, G, B, Tab), la souris seulement pour le mode déco (mécanique 6). Aucune n'exige plus de 4 lumières réelles par vue ni de foule: la brume et les halos sont des effets de style, les silhouettes des esprits sont des aplats plats, trois à quatre au plus autour de la Veilleuse. À l'embarquement du premier départ (05 A5.5), les voyageurs entrent dans la flaque un à la fois. Le budget de halos (nombre et surface à l'écran) est à chiffrer par le tech-artist sur le PC de référence, où le coût se compte d'abord en pixels.
+Ce que ce lieu fait que les deux autres ne font pas. Sept mécaniques, classées de la plus sûre à la plus ambitieuse. Toutes se jouent **à deux, avec une moitié chacun**, au clavier AZERTY (Z Q S D, Espace, A et E, G, B, Tab, X; Q S D F dans les mini-jeux, comme au cahier 5), la souris seulement pour le mode déco (mécanique 6). Aucune n'exige plus de 4 lumières réelles par vue ni de foule: la brume et les halos sont des effets de style, les silhouettes des esprits sont des aplats plats, trois à quatre au plus autour de la Veilleuse. À l'embarquement du premier départ (05 A5.5), les voyageurs entrent dans la flaque un à la fois. Le budget de halos (nombre et surface à l'écran) est à chiffrer par le tech-artist sur le PC de référence, où le coût se compte d'abord en pixels.
 
 ## 0. La règle de la maison: « la Veilleuse ne montre qu'à deux »
 
@@ -17,7 +17,7 @@ Règles communes:
 - **Aucun des deux rôles n'est un rôle d'observateur**: chacun détient une information que l'autre n'a pas, et chaque scène importante demande les deux.
 - **Perception et objet en main.** La perception du rôle est passive et active de nuit tant que l'objet est dans la barre; seules les actions (lever la lumière, tendre l'oreille) demandent l'objet en main. Le porteur du Cornet qui tient l'allumoir ou le maillet entend donc les voix et les chuchotements; le porteur de la Veilleuse qui tient un plateau garde sa flaque de 6 m. Seule exception: la Veilleuse voilée du cache-cache (mécanique 3, règle 6).
 - **Distance entre les deux porteurs.** La perception exige que l'autre porteur soit à moins de 30 m; un joueur ne peut pas tenir les deux objets. Au-delà de 30 m, aucun des deux ne perçoit un esprit, et chacun reçoit: « Rien. Un silence qui attend. »
-- **Passer les rôles**: l'autre joueur devient une cible quand on lui fait face à moins de 2 m (bulle « Échanger »). Un appui de chacun sur Espace, à moins de 3 secondes d'écart, échange les objets; un appui seul ne fait rien (l'autre voit la bulle « Échanger? » pendant 3 secondes, puis elle s'efface). L'échange est désactivé pendant un mini-jeu (veilleuses de la Grand-Rue, cache-cache, jour rejoué, musique, mini-jeux de fête) et pendant un tour de Veillée; il reste permis entre deux tours, à la frise et dans la pièce comme avant hors mode déco. Aucune touche de plus (cahier, R18). Le jour, la Veilleuse dort (voir 1). Les deux objets ne peuvent être ni jetés ni vendus.
+- **Passer les rôles**: l'autre joueur devient une cible quand on lui fait face à moins de 2 m (bulle « Échanger »). Un appui de chacun sur Espace, à moins de 3 secondes d'écart, échange les objets; un appui seul ne fait rien (l'autre voit la bulle « Échanger? » pendant 3 secondes, puis elle s'efface). L'échange est désactivé pendant un mini-jeu (veilleuses de la Grand-Rue, cache-cache, jour rejoué, musique, mini-jeux de fête, sauf à leur moment d'échange marqué) et pendant un tour de Veillée; il reste permis entre deux tours, à la frise et dans la pièce comme avant hors mode déco. Aucune touche de plus (cahier, R18). Le jour, la Veilleuse dort (voir 1). Les deux objets ne peuvent être ni jetés ni vendus.
 - **Chaque ligne de dialogue d'un esprit porte une étiquette de canal** (donnée): `parole` (lue par les deux), `chuchoté` (lue seulement par qui tient le Cornet), `mime` (décrite seulement à qui tient la Veilleuse: « (il tape du pied) »). Un auteur de fiche n'écrit rien d'autre. Le bandeau suit le canal de la ligne (écart au cahier 2.2, proposé au client en 09).
 - **Pas de solo**: si un joueur se déconnecte, le jeu se met en pause pour l'autre (règle du cahier 4.11); au retour, les objets reviennent à leur détenteur.
 - **Un joueur seul, l'autre occupé ailleurs** (exception propre à Combe-Veilleuse, proposée au client en 09): tout ce qui demande de percevoir un esprit (scènes d'histoire avec un esprit, témoignages, Veillées, cache-cache, calque de souvenir, jour rejoué) ne se fait qu'à deux, c'est le sens du lieu. Tout le reste se fait seul: le jour, les chantiers, la cueillette, les objets de mémoire, et les mini-jeux de fête, qui sont « plus rapides à deux » (section 8).
@@ -101,25 +101,25 @@ Règles communes:
 **Intention.** Retrouver la joie d'un jeu d'enfants avec deux enfants qui trichent, et apprendre sans le dire à guider quelqu'un par la voix.
 
 **Règles pas à pas.**
-1. Au kiosque, à la tombée de la nuit, Titouan et Mélie crient « On joue ! ». On compte jusqu'à 20, **à deux, en alternant** (le premier dit 1, le second dit 2, etc. à voix haute: le jeu ne compte que si on appuie Espace en cadence). Les enfants se cachent dans un quartier (4 cachettes tirées sur 10 par quartier, en données).
+1. Au kiosque, à la tombée de la nuit, Titouan et Mélie crient « On joue ! ». On compte jusqu'à 20, **à deux, en alternant** (le premier dit 1, le second dit 2, etc. à voix haute; chaque chiffre est un appui sur Espace, le pilier du kiosque pour cible, bulle « Compter »). **Cadence**: un chiffre par seconde, tolérance de 0,4 s de part et d'autre (fenêtre partagée: 0,5 s au Coup de pouce, 0,6 s au Grand coup de pouce). Un faux pas (trop tôt, trop tard, ou deux fois le même joueur) ne fait pas recommencer: Mélie fait redire le chiffre (« Dix-sept, j'ai dit! ») et le compte reprend à ce chiffre.
 2. **Le Cornet** entend les rires, les « chut », un pied qui frotte; une flèche donne la direction, jamais la distance. **La Veilleuse** voit les empreintes de buée (vert d'eau, 10 s de durée) et, à 6 m, la silhouette cachée.
-3. Trouver demande **un duo en 1,5 s**: le porteur de la Veilleuse lève la lumière (Espace) vers la cachette **et** le porteur du Cornet crie « Trouvé! » (Espace), les deux dans 1,5 s. Sinon l'enfant rit et change de cachette (une seule fois par partie, de 4 à 8 m).
+3. **Trouver.** La cachette (tonneau, porte, banc: un objet visible) devient la cible des deux joueurs à moins de 3 m (bulle « Trouvé! »). Il faut **un appui de chacun dans 1,5 s**, la cachette pour cible: le porteur de la Veilleuse lève la lumière vers elle, le porteur du Cornet crie « Trouvé! ». Cachette vide: un rire au loin, rien de perdu. Bonne cachette mais appuis décalés: l'enfant rit et change de cachette (une seule fois par manche, de 4 à 8 m).
 4. Les enfants **trichent** (c'est leur droit): Titouan imite le rire de sa sœur à l'autre bout de la rue, Mélie se cache derrière un esprit adulte qui fait semblant de ne rien voir (Oscar, Zénaïde). Les tricheries sont des petits événements de décor (un « rire fantôme » est une flèche qui ne mène à rien: on apprend vite à demander « de quel côté vient la buée? »).
-5. Quatre cachettes par partie, une par enfant au début, puis deux enfants par cachette; on est « trouvé » en tout si on a retrouvé les quatre en 4 minutes. Pas de défaite: au bout de 6 minutes, les enfants sortent en chahutant et on a un score « trouvé 2 sur 4 ».
-6. **Inversion.** Une partie sur trois, on se cache et ce sont les enfants qui cherchent: les deux joueurs choisissent leur cachette; **le porteur de la Veilleuse doit éteindre sa flaque** (Espace maintenu, la lanterne se voile) tandis que le porteur du Cornet **retient son souffle** (ne pas appuyer pendant 6 s quand les enfants passent). Titouan cherche mal, Mélie fait semblant de ne pas voir.
-7. **Aide réglable**: Coup de pouce: la flèche donne aussi une distance en trois paliers (loin, près, brûlant); Grand coup de pouce: la fenêtre du duo passe à 2,5 s et la buée dure 20 s.
+5. **Une partie = deux manches.** À chaque manche, Titouan et Mélie se cachent chacun dans une cachette (deux par manche, quatre par partie, tirées parmi les 10 du quartier). Une manche dure au plus 3 minutes; l'enfant pas trouvé sort alors en chahutant. Pas de défaite: le score de la partie est « trouvés: 0 à 4 sur 4 ».
+6. **Inversion.** Une partie sur trois, on se cache et ce sont les enfants qui cherchent (une manche de 60 s). Chaque joueur choisit sa cachette (une cachette libre pour cible, bulle « Se cacher »). **Le porteur de la Veilleuse la voile** avec X (ranger l'outil): la flaque s'éteint et il ne voit plus d'esprit jusqu'à ce qu'il reprenne la Veilleuse en main. **Le porteur du Cornet retient son souffle**: il entend les pas approcher et ne doit toucher à aucune touche de déplacement pendant les 6 s où un enfant passe à moins de 4 m. Titouan cherche mal, Mélie fait semblant de ne pas voir. Au bout de 60 s, trouvé ou non, la manche finit sans perte, sur une réplique des enfants (une pour « trouvé », une pour « pas trouvé »).
+7. **Aide réglable** (barème de la section 0): la fenêtre du « Trouvé! » passe à 1,9 s puis 2,25 s, la buée dure 12,5 s puis 15 s, la tolérance de cadence 0,5 puis 0,6 s. Indice en plus au Grand coup de pouce: la flèche du Cornet donne aussi une distance en trois paliers (loin, près, brûlant).
 
-**Touches.** Z Q S D, Espace (compter, lever, crier), E et A, X (ranger l'objet: éteindre la flaque).
+**Touches.** Z Q S D, Espace (compter, lever vers la cachette, crier « Trouvé! », se cacher), E et A, X (inversion seulement: voiler la Veilleuse).
 
 **Durée.** 3 à 6 minutes par partie.
 
-**Progression.** 10 cachettes par quartier au total, débloquées en parcourant le village (on ne peut se cacher que là où on est allé). La grande cachette de 1991 (voir 06, « Le dernier cache-cache ») est la 41e et dernière.
+**Progression.** 10 cachettes dans chacun des quatre quartiers du jeu (le Terminus, la Grand-Rue, les Écailles, les Tilleuls), soit 40, débloquées en parcourant le village (on ne peut se cacher que là où on est allé). La grande cachette de 1991 (sous l'escalier de l'école; voir 06, « Le dernier cache-cache ») est la 41e et dernière.
 
 **Récompenses.** Billes de verre (objet de collection, 6 couleurs), de la ficelle, un jeton de bal retrouvé (trésor), l'amitié des enfants, et le geste final: « Trouvé! » à Roland (06).
 
 **Tendre et drôle.** Mélie compte jusqu'à 20 avec des sauts (« 1, 2, 3, 17, 18, 20 »); Titouan se vexe si on dit « tu es là » avant 20; les enfants connaissent tous les secrets des adultes (« Oscar cache un as dans la botte »).
 
-**Briques de données.** `cachette` (position, quartier, `visible_par: lanterne|oreille|les deux`), `joueur_cache_cache` (esprit: `tricheries`, `rire`), `partie` (compte, nombre de cachettes, durée max). Ajouter une cachette = une position et un surnom.
+**Briques de données.** `cachette` (position, quartier, `visible_par: lanterne|oreille|les deux`), `joueur_cache_cache` (esprit: `tricheries`, `rire`), `partie` (compte jusqu'à 20, cadence, 2 manches de 2 cachettes, durée max d'une manche 3 min, inversion de 60 s). Ajouter une cachette = une position et un surnom.
 
 ---
 
@@ -132,52 +132,52 @@ Règles communes:
 **Règles pas à pas.**
 1. Une scène d'interprète s'ouvre quand un vivant et un esprit se tiennent à moins de 4 m des deux joueurs, de nuit. Une **Veillée** dure 3 à 5 tours.
 2. À chaque tour, l'esprit « dit » quelque chose: le porteur du Cornet lit une phrase **à trous** (« Dis-lui que je n'ai jamais ... sa tarte, mais que je ... en secret »); le porteur de la Veilleuse voit **des images** (pictogrammes mimés par l'esprit: une main sur la poitrine, un doigt vers l'horloge, un chapeau qu'on enlève).
-3. Les deux se parlent à voix haute pour **reconstituer le message**. Puis le joueur dont c'est le tour de parler (le rôle s'alterne à chaque tour) choisit parmi **trois formulations** affichées sur les deux écrans.
+3. Les deux se parlent à voix haute pour **reconstituer le message**. Puis le joueur dont c'est le tour de parler (le rôle s'alterne à chaque tour) choisit parmi **trois formulations** affichées sur les deux écrans. **Règle d'écriture des options**: trois options plausibles par tour; la bonne s'accorde avec les deux indices; chacune des deux autres est contredite par un seul des deux indices (l'une par le mot caché, l'autre par le pictogramme). Aucun joueur ne peut donc trouver seul: il faut croiser. Le gabarit `relais` refuse un tour à moins de trois options. Les options ne recopient pas la phrase à trous.
 4. **Bonne formulation**: le vivant sourit, répond, et l'esprit réagit (le porteur de la Veilleuse voit sa réaction, le porteur du Cornet entend son murmure). **Mauvaise formulation**: le vivant comprend de travers (« Il dit qu'il aime ma tarte... à la lune? ») et l'esprit proteste d'un geste; on recommence ce tour, sans coût. Chaque contresens est écrit pour être drôle, jamais humiliant.
-5. Le dernier tour est **le message de l'esprit au vivant**: une phrase en deux moitiés. Le porteur de la Veilleuse voit le geste final (un mouchoir, une main tendue), le porteur du Cornet entend le mot. Ils les assemblent et les disent ensemble.
-6. **Coup de pouce** (réglage par joueur): après une erreur, une mauvaise formulation est grisée; **Grand coup de pouce**: la première lettre du mot manquant apparaît.
+5. Le dernier tour est **le message de l'esprit au vivant**: une phrase en deux moitiés. Le porteur de la Veilleuse voit le geste final (un mouchoir, une main tendue), le porteur du Cornet entend le mot. Ils les assemblent et les disent ensemble, à voix haute, puis chacun appuie sur « C'est dit. » (appui commun, sans fenêtre de temps). Ce tour `message` n'a pas d'options; la règle des trois options vaut pour tous les autres tours (`reconstitution`).
+6. **Coup de pouce** (réglage par joueur; ici un indice, pas une fenêtre): après deux erreurs sur le même tour, une mauvaise formulation est grisée, jamais avant (l'erreur reste gratuite et drôle); **Grand coup de pouce**: en plus, la première lettre du mot manquant apparaît.
 7. À la fin d'une Veillée, une ligne est ajoutée à la page « Ce qui s'est dit » du carnet, commune aux deux joueurs, avec la formulation retenue.
 
 **Touches.** Z S (choisir une formulation), Espace (valider), Tab (changer de tour si on préfère parler à l'autre), A (relire la phrase).
 
 **Durée.** 3 à 6 minutes par Veillée.
 
-**Progression.** 14 Veillées dans le jeu (liste en 05 et 06): la première, Émile et les voyageurs (acte 3), la dernière, Lucie et son père (Grande Veillée). Les premières sont longues à comprendre (trois indices par tour), les dernières plus subtiles (un seul indice, une ambiguïté de sens).
+**Progression.** 14 Veillées dans le jeu (liste en 05 et 06): la première, Émile et les voyageurs (acte 3), la dernière, Lucie et son père (Grande Veillée). Les premières donnent un indice de plus par tour (un second pictogramme qui confirme), les dernières s'en tiennent au strict croisement (un mot caché, un pictogramme, une ambiguïté de sens); toutes suivent la règle des trois options (règle 3).
 
 **Récompenses.** Le dénouement d'une suite (un billet), l'amitié des deux côtés, la page du carnet, parfois un objet (la montre d'Émile remontée, l'« h » au crayon de Marthe). Aucune monnaie.
 
 **Tendre et drôle.** Chaque scène d'interprète écrit **deux** contresens drôles et **un** vrai message touchant. Les vivants sont aimables avec les « médiums »: « Vous êtes très gentils de me servir de téléphone. »
 
-**Briques de données.** `relais`: `vivant`, `esprit`, `tours: [ {gestes: [picto...], phrase_a_trous: "...", mots_caches: [...], options: [ {texte, bonne: bool, reaction_vivant, reaction_esprit} x3 ]} ]`, `fait_a_la_fin`. Une Veillée = une fiche de 30 à 60 lignes.
+**Briques de données.** `relais`: `vivant`, `esprit`, `tours: [ {type: reconstitution|message, gestes: [picto...], phrase_a_trous: "...", mots_caches: [...], options: [ {texte, bonne: bool, contredite_par: mot|picto|aucun, reaction_vivant, reaction_esprit} x3 ]} ]`, `fait_a_la_fin`. Le validateur refuse un tour `reconstitution` qui n'a pas exactement une option `bonne` (`aucun`), une contredite par `mot` et une par `picto`. Une Veillée = une fiche de 30 à 60 lignes.
 
 ---
 
 ## 5. Le jour retrouvé (reconstituer une journée avec des objets et des témoignages)
 
-**Rang: 5.** C'est le moteur d'enquête du lieu: la plupart des esprits sont retenus par une journée mal terminée, qu'on rend entière.
+**Rang: 5.** L'outil d'enquête de trois suites (`les-deux-bancs` du bal, `les-temoins` de la donne, `la-classe` du cache-cache) et de la frise tutorielle de l'acte 2 (05 A2.2): une journée mal terminée, qu'on rend entière. Le gabarit en permet sept au plus dans le lieu.
 
 **Intention.** Remplacer « va chercher dix objets » par une enquête tendre où chaque pièce a une voix et où personne ne raconte sa propre journée (« le dernier jour, on ne le regarde pas: on était occupé à le vivre »). Chaque esprit est raconté par les autres.
 
 **Règles pas à pas.**
 1. **Les objets de mémoire** sont de vrais petits objets (une montre arrêtée, un ticket poinçonné, une tasse ébréchée, une partition à moitié écrite), **trouvés de jour** dans les maisons, les ruines, les bords de voie. Un objet de mémoire porte un **fil**: de nuit, à la Veilleuse, un fil vert d'eau le relie à son esprit.
-2. **Les témoignages** se **récoltent de nuit** auprès des *autres* esprits (ou des vivants qui reviennent) sur l'esprit étudié. Chaque témoin dit une version: `exacte`, `enjolivée` (il ment pour embellir) ou `à trous` (il oublie). La fiabilité est une donnée.
-3. **La frise du jour**: pour chaque esprit, une frise de **6 moments** (matin, fin de matinée, midi, après-midi, soir, nuit) s'ouvre à la Table de veille de son lieu (une table à poser, que l'on trouve dans chaque lieu d'attache). Chaque moment a **deux cases**: une case « **vu** » (réservée au porteur de la Veilleuse: on y place un objet de mémoire) et une case « **entendu** » (réservée au porteur du Cornet: on y place un témoignage).
-4. On range les fragments. La frise ne se complète que si les deux cases d'un moment **se répondent**: l'objet dit « midi » (une assiette encore pleine) et le témoignage dit « avant que la cloche sonne deux heures ». Les deux joueurs doivent se lire à voix haute ce qu'ils tiennent, parce qu'aucun des deux ne voit le fragment de l'autre.
-5. Une erreur de place fait « tinter » la case, le fragment revient dans le carnet, et l'esprit hésite d'une main (le porteur de la Veilleuse le voit). On ne perd rien, mais on gagne un **indice** de plus (« ce n'était pas l'après-midi: il y avait encore du jour »).
-6. **Le jour rejoué.** Quand la frise est complète, la nuit suivante les six moments se rejouent en silhouettes dans le quartier, en 90 secondes. À la fin manque **un geste** (fermer une fenêtre, sonner, dire au revoir, signer, siffler): le « **geste manquant** ». Le porteur de la Veilleuse voit le moment où il manque; le porteur du Cornet entend le « top » (une phrase, une note). Ils agissent **ensemble** (Espace dans la même demi-seconde, aide réglable à 1 s ou 1,5 s).
-7. L'esprit est **apaisé**: ses couleurs reviennent, un billet de voyageur s'ajoute au carnet, le quartier passe à l'état Éveil.
+2. **Les témoignages** se **récoltent de nuit** auprès des *autres* esprits (ou des vivants qui reviennent) sur l'esprit étudié, toujours sur le canal `chuchoté`: seul le porteur du Cornet les reçoit. Chaque témoin dit une version: `exacte`, `enjolivée` (il ment pour embellir) ou `à trous` (il oublie). La fiabilité est une donnée.
+3. **La frise du jour**: une frise de **3 ou 4 moments** (le gabarit en accepte jusqu'à 6), chacun à une heure donnée, s'ouvre à la Table de veille du lieu d'attache (une table à poser). Chaque moment a **deux cases**: une case « **vu** » (réservée au porteur de la Veilleuse: on y place un objet de mémoire) et une case « **entendu** » (réservée au porteur du Cornet: on y place un ou deux témoignages). La liste des objets « vu » ne s'affiche qu'au porteur de la Veilleuse, la liste des témoignages « entendu » qu'au porteur du Cornet; la page commune du carnet ne montre que les moments validés.
+4. On range les fragments. Un moment ne se valide que **complet**, ses deux cases remplies, et que si elles **se répondent**: l'objet dit « midi » (une assiette encore pleine) et le témoignage dit « avant que la cloche sonne deux heures ». Les deux joueurs doivent se lire à voix haute ce qu'ils tiennent, parce qu'aucun des deux ne voit le fragment de l'autre. Selon la fiabilité: un témoignage `exacte` suffit seul; un `à trous` posé seul laisse le moment incomplet (ni tintement ni validation: « il manque quelque chose ») jusqu'à ce qu'un second témoignage du même moment le rejoigne dans la case; un `enjolivée` posé seul fait tinter le moment et donne un indice, mais posé avec un `à trous` du même moment, les deux se complètent et le moment se valide.
+5. Un moment complet qui ne tient pas « tinte »: ses fragments reviennent dans la liste de leur porteur, et l'esprit hésite d'une main (le porteur de la Veilleuse le voit). On ne perd rien, mais on gagne un **indice** de plus (« ce n'était pas l'après-midi: il y avait encore du jour »). Une case seule ne tinte jamais: on ne peut pas essayer case par case sans se parler.
+6. **Le jour rejoué.** Quand la frise est complète, les moments se rejouent aussitôt en silhouettes dans le quartier, en 90 secondes (passable dès la deuxième vue). À la fin manque **un geste**, pris dans une liste fermée: `fermer`, `sonner`, `saluer`, `signer`, `siffler`, `tendre la main`. C'est le « **geste manquant** ». Le porteur de la Veilleuse voit le moment où il manque; le porteur du Cornet entend le « top » (une phrase, une note). Ils agissent **ensemble**: un appui de chacun sur Espace dans la même seconde (fenêtre partagée: 1,25 s au Coup de pouce, 1,5 s au Grand coup de pouce).
+7. L'étape de frise est franchie: la vérité s'écrit au carnet (page « Jours retrouvés ») et l'étape suivante de la suite s'ouvre. Le billet et l'Éveil du quartier viennent avec la fin de la suite (06), pas avec la frise.
 
 **Touches.** Z Q S D (se déplacer dans la frise), Espace (poser un fragment, valider le geste), A et E (changer de moment), G (coup d'œil: le fragment le plus utile à ranger).
 
-**Durée.** 20 à 40 minutes par esprit, entre le premier objet trouvé et le geste manquant; le jour rejoué dure 90 s.
+**Durée.** 15 à 25 minutes par frise, entre le premier objet trouvé et le geste manquant (tutoriel: environ 10); le jour rejoué dure 90 s.
 
-**Progression.** Frise de 3 moments pour le premier esprit (tutoriel), 4, puis 5, puis 6 pour les suivants. Les témoignages `enjolivés` apparaissent à partir du 4e esprit (il faut en croiser deux pour démêler).
+**Progression.** Frise tutorielle de 3 moments en acte 2 (05 A2.2: un objet trouvé de jour, des témoignages `exacte` seulement), puis les trois frises des suites, à 4 moments chacune, où les témoignages `enjolivée` et `à trous` apparaissent (il faut en croiser deux pour démêler).
 
-**Récompenses.** Billet de voyageur, couleur du quartier, un récit lisible au carnet (la page « Jours retrouvés »), parfois un plan ou une recette.
+**Récompenses.** La vérité de la suite, un récit lisible au carnet (la page « Jours retrouvés »), parfois un plan ou une recette.
 
 **Tendre et drôle.** Les témoins adorent se contredire: « Il portait une veste! Mais non, il n'a jamais porté de veste! Il portait *ma* veste. » Un témoignage enjolivé est reconnaissable à ses superlatifs.
 
-**Briques de données.** `jour`: `esprit`, `moments: [ { heure, vu: { objet }, entendu: { temoin, texte, fiabilite } } x6 ]`, `geste: { type, moment, lieu }`, `indices_ordre`. `objet_de_memoire` (objet: `esprit`, `moment`, `lieu`, `phrase_au_toucher`). `table_de_veille` (meuble: `esprit`).
+**Briques de données.** `jour`: `esprit`, `moments: [ { heure, vu: { objet }, entendu: [ { temoin, texte, fiabilite } ] } x3 à 6 ]` (`entendu` est une liste), `geste: { type (liste fermée de la règle 6), moment, lieu }`, `indices_ordre`. `objet_de_memoire` (objet: `esprit`, `moment`, `lieu`, `phrase_au_toucher`). `table_de_veille` (meuble: `esprit`).
 
 ---
 
@@ -188,25 +188,25 @@ Règles communes:
 **Intention.** Utiliser le mode déco pour **raconter**: remettre une pièce comme le fantôme la voit encore. Les deux joueurs ont des écrans différents et doivent se guider.
 
 **Règles pas à pas.**
-1. Quelques lieux d'attache (le bureau du chef de gare, la salle des Barral, la cabine d'aiguillage, la classe) sont des **pièces vides** ou presque. Un esprit s'y tient, immobile, regardant des murs nus.
-2. De nuit, à la Veilleuse, le **calque de souvenir** apparaît: contours vert d'eau au sol de chaque meuble, avec une flèche d'orientation, comme un plan tracé à la craie. **Seul le porteur de la Veilleuse le voit.**
-3. L'autre joueur, **en mode déco** (touche B, vue du dessus, souris), place les vrais meubles de la pièce (meubles trouvés ou fabriqués de jour, voir 8). Une pièce posée au bon endroit **ne s'affiche pas en vert pour lui**: il n'a qu'un petit « tic » sonore quand il est à moins de 20 cm du bon emplacement, et les deux se disent: « plus à gauche », « tourne le fauteuil ».
+1. Deux lieux d'attache sont des **pièces vides** ou presque: le **bureau du chef de gare** (T3, suite « Le coup de sifflet », 4 meubles) et le **salon des Barral** (L4, suite « Le dernier bal », 6 meubles, variante querelleuse de la règle 6). Un esprit s'y tient, immobile, regardant des murs nus.
+2. De nuit, à la Veilleuse, le **calque de souvenir** apparaît: contours vert d'eau au sol de chaque meuble, avec une flèche d'orientation, comme un plan tracé à la craie. **Seul le porteur de la Veilleuse le voit.** Les murs portent un nom, le même sur les deux écrans et dans les consignes (« côté fenêtre », « côté porte », « côté poêle », « côté rue »), pour qu'on se guide avec les mêmes mots.
+3. L'autre joueur, **en mode déco** (touche B, vue du dessus, souris), place les vrais meubles de la pièce (meubles trouvés ou fabriqués de jour, voir 8). **Un meuble est bien placé à moins de 30 cm de sa place et au quart de tour exact.** Une pièce posée au bon endroit **ne s'affiche pas en vert pour lui**: il n'a qu'un petit « tic » sonore quand le meuble entre dans les 30 cm (la position seulement, jamais l'orientation), et les deux se disent: « plus à gauche », « tourne le fauteuil vers le côté fenêtre ».
 4. Quand un meuble est bien placé, le porteur de la Veilleuse le voit se remplir d'un halo ambre, et l'esprit change de pose (un geste de satisfaction). Les rôles s'échangent quand on veut.
 5. Quand toute la pièce est posée, **un moment de grâce** (6 secondes): l'esprit s'assoit, ouvre un livre, remet sa montre; la pièce garde ses meubles.
 6. **Variante querelleuse** (les Barral): le calque comporte **deux jeux de contours** de deux couleurs (Joseph en vert, Léontine en rose pâle, la seule autre couleur surnaturelle tolérée dans cette scène) qui se contredisent sur le fauteuil, la lampe, la table. On les concilie par **un meuble sur roulettes** trouvé dans une autre pièce, ou en posant le fauteuil au milieu: le seul endroit qui plaît aux deux (indice en chuchoté).
-7. **Aide réglable**: Coup de pouce: le « tic » sonore porte à 40 cm; Grand coup de pouce: un meuble placé à moins de 60 cm « s'aimante » vers la bonne place.
+7. **Aide réglable** (barème de la section 0; la tolérance est partagée, donc au cran le plus généreux des deux): Coup de pouce: tolérance et « tic » à 38 cm (+25 %); Grand coup de pouce: 45 cm (+50 %), et un meuble lâché dans cette tolérance « s'aimante » à sa place et au bon quart de tour.
 
 **Touches.** B (mode déco), souris (saisir, glisser), molette (tourner par quarts de tour), Espace (reposer), G.
 
 **Durée.** 8 à 15 minutes par pièce.
 
-**Progression.** 5 pièces dans le jeu (bureau du chef de gare, cabine d'aiguillage, salle des Barral, classe de Clothilde, salle de l'auberge). Les premières ont 4 meubles, les dernières 9.
+**Progression.** 2 pièces dans le jeu, dans l'ordre où le duo ouvre les suites: le bureau du chef de gare (4 meubles: bureau, fauteuil à roulettes, armoire à registres, horloge murale) et le salon des Barral (6 meubles, deux calques). Le gabarit `piece_memoire` permet d'en ajouter sans code.
 
-**Récompenses.** La pièce **devient habitable** pour un vivant qui revient (elle sert de logement ou de commerce); la maison du chef de gare s'agrandit par ce moyen (voir 03, 08). Amitié.
+**Récompenses.** La pièce **reprend vie**: le bureau T3 redevient un bureau (celui d'Émile après l'acte 3, voir 04 3.10), le salon des Barral la pièce où Fabrice vient s'asseoir. Amitié.
 
-**Tendre et drôle.** Les esprits sont sensibles aux détails: un vase déplacé de 10 cm déclenche une plainte polie; un fauteuil pivoté de 90 degrés fait « Ah! » d'émotion. Joseph et Léontine, côte à côte, finissent par s'asseoir dans le même fauteuil.
+**Tendre et drôle.** Les esprits sont sensibles aux détails: un meuble posé contre le mauvais mur déclenche une plainte polie; un fauteuil pivoté de 90 degrés fait « Ah! » d'émotion. Joseph et Léontine, côte à côte, finissent par s'asseoir dans le même fauteuil.
 
-**Briques de données.** `piece_memoire`: `lieu`, `meubles: [ {id, position, rotation, source: trouve|fabrique|achete} ]`, `variantes: [ {pour: esprit, couleur, meubles} ]`, `solution`. Compatible avec le mode déco existant (cahier 4.2).
+**Briques de données.** `piece_memoire`: `lieu`, `meubles: [ {id, position, rotation, source: trouve|fabrique|achete} ]`, `variantes: [ {pour: esprit, couleur, meubles} ]`, `solution`, `murs: [ {id, nom} ]`, `tolerance_cm` (30). Compatible avec le mode déco existant (cahier 4.2).
 
 ---
 
@@ -218,29 +218,63 @@ Règles communes:
 
 **Les trois états d'un quartier.** `Brume` (gris-vert, seulement l'ambre des lanternes), `Éveil` (esprit apaisé: palette chaude, fenêtres allumées en ambre la nuit), `Habité` (un vivant est revenu: fleurs aux fenêtres, fumée, son de poêle, sons de jour). Les six quartiers (étages): le Terminus, la Grand-Rue, Les Écailles, Les Tilleuls, Les Bains, Le Col.
 
-**Le Murmure.** Chaque esprit a un **bruit** (0 à 2), la somme par quartier est son **murmure** (0 à 6). À 2 ou moins, un vivant peut dormir dans ce quartier: c'est le seuil de retour. Chaque suite dénouée baisse le murmure de l'esprit à 0. Le murmure du Terminus influence aussi le sommeil du wagon: au début, un esprit vous réveille à 2 h avec une annonce; les **bouchons de cire** fournis par Émile règlent ce détail (voir 08).
+**Le Murmure.** Chaque esprit a un **bruit** (0 à 2), la somme par quartier est son **murmure** (au départ: Terminus 5, Grand-Rue 4, Écailles 3, Tilleuls 5, Bains 0, Col 0; poids en 04, section 1). À 2 ou moins, un vivant peut dormir dans ce quartier: c'est le seuil d'installation. Un esprit qui reçoit son billet passe à bruit 0 (qu'il parte ou qu'il reste). Les cinq billets obligatoires et celui d'Aglaé (A4.5) suffisent à mettre chaque quartier à 2 ou moins avant le premier départ (calcul en 04, section 1). Les Bains, à murmure 0 dès le départ, passent en Éveil quand la suite d'Ernestine est finie (`combe.ordonnance.bain`). Le murmure du Terminus influence aussi le sommeil du wagon: au début, un esprit vous réveille à 2 h avec une annonce; les **bouchons de cire** fournis par Émile règlent ce détail (voir 08).
 
 **Le jour répare.**
 1. **Ruines à démonter** (vides de souvenirs, signalées au « registre foncier » du bureau du chef de gare, que l'on trouve au premier jour): chaque démontage donne ardoises, planches grises, verre, clous, serrures, une fois par ruine. Un esprit n'y tient pas: la ruine est une carrière de matériaux.
 2. **Ruines à garder** (lieux d'attache): on ne les démonte pas, on les **relève** en trois étapes (mise hors d'eau, mise en état, aménagement), avec des matériaux récupérés.
 3. **Chantiers de jour** (à deux, 3 à 8 minutes chacun): poser une ardoise (l'un tient l'échelle et dit « un peu plus à droite », l'autre pose), tirer un câble, redresser une poutre. Le marteau de fabrication du cahier est le même outil.
-4. **Les retours**: quand le murmure d'un quartier est à 2 ou moins, un vivant venu de Pied-de-Combe (le hameau en contrebas où ont fini les 31 familles qui ont quitté la combe) monte au village un soir voir « qui a rallumé » (8.2), puis revient s'installer.
+4. **Les retours** (règle unique, détail en 04, section 3): un vivant venu de Pied-de-Combe (le hameau en contrebas où ont fini les 31 familles qui ont quitté la combe) monte au village voir « qui a rallumé » au crépuscule qui suit un fait d'étape de sa suite, toujours antérieur à l'étape où on a besoin de lui. Il s'installe pour de bon quand le murmure de son quartier est à 2 ou moins.
 
 **La nuit apaise.** Chaque suite dénouée (4 et 5 en particulier) ramène la couleur du quartier.
 
-**La crémaillère.** Un funiculaire à crémaillère des ardoisiers (voir 03) relie le Terminus aux Écailles puis aux Tilleuls; le **remettre en état est un chantier de jour de 40 minutes**, utile mais jamais obligatoire.
+**La crémaillère.** Un funiculaire à crémaillère des ardoisiers (voir 03) relie le Terminus aux Écailles puis aux Tilleuls; le **remettre en état est un chantier de jour de 15 minutes**, utile mais jamais obligatoire.
 
 **Touches.** Espace (démonter, poser), B (déco); le carnet (C) a un onglet « Village » (état de chaque quartier, murmure, vivants).
 
 **Durée.** Étalée sur tout le jeu.
 
-**Progression.** Acte 1: tout en Brume. Acte 2: Grand-Rue Éveil. Acte 3: Terminus Éveil. Acte 4: les cinq quartiers; trois vivants reviennent. Acte 5: les neuf. Après: les saisons changent les décors (neige, fleurs), les vivants ouvrent des comptoirs (8.4).
+**Progression.** Acte 1: tout en Brume. Acte 2: Grand-Rue Éveil. Acte 3: Terminus Éveil. Actes 3 et 4: chaque suite amène ses vivants, qui s'installent dès que leur quartier est à 2 ou moins. Acte 5: les vivants des suites pas encore jouées montent un par matin après le premier départ (05 A5.6). Après: les saisons changent les décors (neige, fleurs), les vivants ouvrent des comptoirs (8.4).
 
 **Récompenses.** Commerces qui rouvrent (8.4), logement agrandi, crémaillère, séries de meubles de montagne, collection trophée.
 
 **Tendre et drôle.** Quand un vivant s'installe, **l'esprit voisin soupire de joie et se tait**: le murmure baisse de lui-même. Les vivants sont de bonne foi: « Je ne sens rien... Mais le poêle tire mieux. »
 
-**Briques de données.** `quartier` (états, palette par état, murmure, conditions de passage), `ruine` (état, étapes, matériaux, `garder: bool`), `retour` (vivant, condition, scène d'arrivée), `chantier` (étapes à deux).
+**Briques de données.** `quartier` (états, palette par état, murmure, conditions de passage), `ruine` (état, étapes, matériaux, `garder: bool`), `retour` (vivant, `fait_de_premiere_visite`, quartier, scène d'arrivée), `chantier` (étapes à deux).
+
+---
+
+## 8. Les quatre mini-jeux des fêtes (règles chiffrées)
+
+Les fêtes sont décrites en 08 §5. Leurs mini-jeux ne sont jamais obligatoires à deux: seul, on les joue plus lentement; à deux, ils vont plus vite et rapportent davantage (règle « plus rapide à deux », section 0). Aide au barème de la section 0. Chacun a un moment d'échange marqué, où la bulle « Échanger » se rallume.
+
+**8.1 « Appel et réponse » (Réveil du lac, nuit, ponton, environ 5 minutes).**
+1. Le lac montre un motif de halos sur quatre points de l'eau (gauche, milieu gauche, milieu droit, droite), visible seulement à la Veilleuse. Cinq manches: 3, 4, 5, 6 puis 7 lumières.
+2. Le porteur de la Veilleuse refait le motif en levant la lumière vers les quatre points, une touche par point (Q, S, D, F), au rythme qu'il a vu; ses levers ne sont pas jugés.
+3. Le porteur du Cornet entend une note par lever et rejoue la suite au Cornet sur Q, S, D, F, une note par touche, en rythme: chaque note à 0,4 s au plus de la cadence (fenêtre partagée: 0,5 s puis 0,6 s avec l'aide).
+4. Juste: le lac répond d'un halo, manche suivante. Faux (même si l'erreur vient du motif mal refait): le lac se tait, on rejoue la manche, rien de perdu. Échange marqué après la troisième manche.
+5. Seul: le lac joue lui-même ses notes, deux fois plus lentement, et le joueur les rejoue sur Q, S, D, F.
+
+**8.2 Le rondo et la valse d'ouverture (Bal du kiosque, nuit, environ 4 minutes).**
+1. Le rondo est le mini-jeu de musique à deux du cahier (rythme à quatre touches): l'un tient Q et S, l'autre D et F, pendant 3 minutes, aux fenêtres du cahier.
+2. La baguette d'Amédée, visible à la Veilleuse, donne le tempo; les ralentis s'annoncent au Cornet (« rall... »).
+3. La valse d'ouverture (celle que Zita a apprise aux joueurs, ou Simone à défaut, 06): quatre mesures à trois temps; le porteur de la Veilleuse appuie sur Espace au premier temps, le porteur du Cornet aux deux suivants; un pas manqué fait reprendre la mesure, rien de plus.
+4. Échange marqué entre le rondo et la valse. Si la fanfare d'Aubrune est venue, elle ajoute des instruments au son, sans touche de plus.
+5. Seul: la Lyre tient la seconde moitié du rondo, et le joueur fait les trois temps de la valse.
+
+**8.3 « La chaîne de flamme » (Nuit des veilleuses, de 20 h 30 à 5 h, toute la pente).**
+1. 60 veilleuses du col au quai, jamais plus de 20 visibles ensemble; six braseros, un toutes les dix veilleuses.
+2. Le **porte-flamme** (Cornet dans la barre, allumoir en main) prend la flamme au brasero et allume; l'allumoir garde la flamme 40 s (50 s puis 60 s avec l'aide). Le **gardien** (Veilleuse) voit les soupirs et les leurre; le porte-flamme peut abriter, comme à la Grand-Rue (mécanique 2).
+3. Nuit de grand vent: les soupirs sont deux fois plus nombreux qu'à la Grand-Rue (8 à 16 par minute).
+4. À chaque brasero, l'échange est proposé (c'est la tradition, Barthélemy le rappelle), jamais imposé. À 5 h, Barthélemy fait allumer celle du col, quel que soit le compte; pas d'échec, paliers de lumière à 20, 40 et 60.
+5. Seul: on porte la flamme sans gardien, sans leurre ni avertissement; la chaîne avance moins loin.
+
+**8.4 « La chasse aux bruits » (Grand silence, de 3 h à 4 h, la combe entière).**
+1. Pendant le mini-jeu, l'horloge suit son heure propre: 6 minutes réelles pour l'heure de 3 h à 4 h.
+2. Neuf sources de bruit: le porteur du Cornet a une flèche vers la plus proche; le porteur de la Veilleuse voit la source (certaines sont des esprits: le rire d'enfant est Titouan, le pas de bois Théophile qui fait sa ronde).
+3. Calmer: Espace, la source pour cible, à moins de 2 m (bulle « Calmer »): un geste nommé (couvrir d'un linge, poser un coussin, souffler sur une flamme), sans objet à apporter. On marche à demi-vitesse, la course est coupée.
+4. Pas de fenêtre de temps, donc rien à régler; pas d'échec: à 4 h, chaque source calmée ajoute un vrai silence à la scène de clôture. Échange marqué à 3 h 30.
+5. Seul: les sources qui sont des objets (marmite, fil, lit, volet) se trouvent à l'œil, parce qu'elles tremblent, et se calment seul; les sources qui sont des esprits attendent les deux joueurs.
 
 ---
 
@@ -252,7 +286,7 @@ Règles communes:
 | 2 | Veilleuses de la Grand-Rue | sûre | une rue qui s'allume, tension douce | oui | 1 |
 | 3 | Cache-cache à deux oreilles | assez sûre | ouïe et vue partagées, enfance | oui | 1 |
 | 4 | Interprètes | moyenne | le cœur émotionnel | quasi dialogues | 1 |
-| 5 | Jour retrouvé | moyenne | l'enquête de chaque esprit | puzzle doux | 1 |
+| 5 | Jour retrouvé | moyenne | l'enquête de trois suites et le tutoriel de l'acte 2 | puzzle doux | 1 |
 | 6 | Pièce comme avant | ambitieuse | déco narrative asymétrique | oui, souris | 1, 5 |
 | 7 | Village qui se rallume | ambitieuse | la lecture de la progression | non | 1, 5 |
 
@@ -260,7 +294,7 @@ Règles communes:
 
 1. **La Veilleuse et le Cornet (1)**: sans elle, le lieu n'est qu'un village abandonné de plus. À prototyper en une nuit: un esprit (Théophile), deux rôles, un échange.
 2. **Les interprètes (4)**: le prototype le plus économique du plaisir (une fiche, trois tours) et la preuve que l'asymétrie est tendre et drôle; elle dit si le public rit et pleure.
-3. **Le jour retrouvé (5)**: c'est la structure répétée par la majorité des esprits; elle doit tenir debout avant d'écrire la quinzaine de fiches. Les veilleuses (2) viennent juste après: elles sont l'activité de départ et se testent en une journée.
+3. **Les veilleuses de la Grand-Rue (2)**: elles arrivent dès la première nuit (A1.7), sont l'activité de départ, se testent en une journée et éprouvent la règle de perception en jeu réel (perception passive, 30 m, leurre). Le jour retrouvé (5) vient juste après: trois frises et un tutoriel, à faire tenir debout avant d'écrire leurs fiches.
 
 À écarter en l'état (avec la raison):
 - **Un système de demandes quotidiennes par esprit** (un esprit demande un objet par jour): c'est le mécanisme à éviter (cahier 14.2, signalement d'originalité). Remplacé par les affaires, qui sont des histoires et non des commandes.

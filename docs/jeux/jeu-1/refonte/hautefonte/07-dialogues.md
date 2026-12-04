@@ -84,7 +84,7 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 - ISMA: En fait, tu n'as pas le droit d'être là. Moi non plus. Alors on ne se connaît pas.
 - ISMA: Le 7 est une motrice de 1953. Elle s'appelle Gisèle. En fait, c'est Jo qui l'a baptisée.
 - ISMA (aux deux): Je redescends si vous me promettez trois choses: prendre la Ceinture, regarder le canal, ne rien dire à mon père.
-- ISMA: Vous voyez ? Le 7 est arrivé à l'heure. Neuf secondes d'avance. Je note.
+- ISMA: Vous voyez ? Le 7 est arrivé à l'heure. Neuf secondes d'avance. Le jeudi, c'est neuf de retard. Je note.
 
 **`odile-visa`** (Bazar)
 - ODILE: Une vitrine ? Nous sommes en inventaire permanent. Papa disait: une vitrine est une promesse.
@@ -172,21 +172,22 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 **`corbiere-alibi`** (5e, 511)
 - CORBIÈRE: Hier soir ? J'ai pris la Ceinture de 21 h 12. Je suis rentré chez moi, aux Hauteurs, à 21 h 42. Juste.
 - CORBIÈRE: Je ne mens pas. Je veux dire, je ne mens presque jamais. Je corrige simplement mon emploi du temps.
-- AUBIER (après): Il a dit « 21 h 12 » avec une précision de gare. Les gens qui disent la vérité arrondissent.
 
 **`valcourt-alibi`** (9e)
-- VALCOURT: Je suis parti à 21 h 15. Le veilleur me salue chaque soir. La Rapide de 21 h 20, puis la Ceinture. M'enfin, c'est faisable.
+- VALCOURT: Je suis parti vers 21 h 15. Le veilleur faisait sa ronde, il ne m'a pas vu. La Rapide de 21 h 20, puis la Ceinture. M'enfin, c'est faisable.
 - VALCOURT: Je vous le demande franchement: si j'avais voulu perdre ce registre, je l'aurais mis à la poubelle, pas dans une poche.
 
 **`casimir-alibi`** (3e)
-- CASIMIR: Le service était au bureau. Le service est toujours au bureau. Le veilleur l'atteste: pas quitté le 3e de 21 h à 22 h.
+- CASIMIR: Le service était au bureau. Puis le service a pris la Ceinture de 21 h 12, comme chaque soir. Le service aime l'eau, le soir.
+- AUBIER (après): Le veilleur a vu sa lampe allumée au 3e jusqu'à neuf heures passées. Il le croit monté. Il ne l'a pas vu sortir.
 - CASIMIR: Le service a demandé la clé 17 pour une halte. Le service n'a jamais rendu visite à une halte. Il aurait aimé.
 
 ### `isma-indicateur` (étape `indicateur`)
 
 - ISMA: En fait, l'Indicateur se lit comme une partition. La Ceinture, c'est la mélodie. La Rapide, la basse.
 - ISMA: La Ceinture ne tourne que dans un sens. Alors, si tu veux aller aux Quais depuis les Hauteurs, tu fais le tour de la ville.
-- ISMA: Tu vois en petit, en bas ? « Ceinture de 21 h 12: supprimée jusqu'à nouvel ordre (travaux du pont). » Personne ne lit ça. Moi si.
+- ISMA: Tu vois en petit, en bas ? « Ceinture de 21 h 12: supprimée jusqu'à nouvel ordre. »
+- ISMA: « Le pont tournant s'ouvre à 21 h 20 pour la péniche de nuit. » Personne ne lit ça. Moi si.
 - {joueur}: (choix) « Et si on rate la correspondance ? » / « Tu connais tous les horaires par cœur ? »
   - ISMA: Si tu la rates, tu attends la suivante. Oui, tous. Sauf ceux de la nuit. La nuit, il y a des surprises.
 
@@ -245,22 +246,21 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 - HECTOR: L'annonce de la Compagnie ? Je l'imprime, je la facture, je ne la lis pas. Un journal ne lit pas ses petites annonces.
 - HECTOR: Ordre permanent. Caisse 512/D. Paraphe: A. C. Chaque mars, depuis trente ans. Jamais un retard.
 - {joueur}: (choix) « A. C., c'est qui ? » / « Il vient la porter ? »
-  - HECTOR: A. C. ? Un homme qui paie. Je n'ai jamais cherché plus loin. ... Il porte des lunettes drôles. J'y pense, maintenant.
+  - HECTOR: A. C. ? Un homme qui paie. Je n'ai jamais cherché plus loin.
 - HECTOR: L'ordre arrive par la poste, chaque mars. Oscar passe tous les matins devant la boîte jaune de la Gare. Demandez-lui.
 
-### `la-tournee` (scène, triporteur, entre 6 h et 8 h; étape `tournee`)
+### `la-tournee` (scène, triporteur, entre 6 h et 8 h; étape `tournee`; variante scène)
 
-- OSCAR: Allez, la boîte jaune, deux rues ! Toi, tu pédales. Toi, tu lis. Aucun de vous deux ne regarde l'autre.
-- OSCAR (au lanceur): Maison jaune, à droite, perron en pierre. Pas le balcon. Le perron. Là ! Beau lancer.
-- OSCAR (au pilote): Ralentis, pigeons ! Ils savent lire un ticket de tram, pas un panneau de rue.
+- OSCAR: Allez, la boîte jaune, deux rues ! Accrochez-vous, je pédale. Toi, tu regardes à droite. Toi, à gauche.
+- OSCAR: Je ralentis: pigeons ! Ils savent lire un ticket de tram, pas un panneau de rue.
 - NARRATION: 6 h 55, place de la Gare. Un homme en manteau gris glisse une enveloppe dans la boîte jaune. Il remonte ses lunettes.
-- {lanceur}: Il a des lunettes à une seule branche. Il repart à pied, sans se retourner.
-- {pilote}: Moi, je ne vois que le caniveau. Tu me dis qui c'est.
+- {celui qui regarde du côté de la boîte}: Il a des lunettes à une seule branche. Il repart à pied, sans se retourner.
+- {l'autre}: Moi, de mon côté, je ne vois que le caniveau. Tu me dis qui c'est.
 - OSCAR: Celui-là ? Je ne l'ai jamais vu de face. Toujours de dos, toujours poli.
 
 ### `aubier-manteau` (commissariat; étape `defaut-du-e`, début)
 
-- AUBIER: Quinze manteaux gris dans mes dossiers. Neuf paires de lunettes à une branche. Je n'ai pas de suspect, j'ai une mode.
+- AUBIER: Trois noms, quinze manteaux gris, neuf paires de lunettes à une branche. Ce n'est plus une piste, c'est une mode.
 - AUBIER: Autre piste: le voleur a écrit des bons au crayon. Comparez avec toutes les écritures que vous avez. Regardez les lettres elles-mêmes.
 - {joueur}: (choix) « Et si c'était un ami ? » / « On compare les écritures tout de suite ? »
   - AUBIER: Les amis aussi ont une écriture. C'est même à ça qu'on les reconnaît.
@@ -401,7 +401,9 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 **Manche 3: la Compagnie l'a-t-elle rouverte ?**
 - VALCOURT: Troisième question. Troisième pièce.
 - {joueur}: « Une lettre du Service des haltes: « la halte d'Aubrune figure de nouveau au tableau des arrêts. » »
-- {moitié}: « Et les deux autres en appui: la gratification, contresignée par le directeur, et la mise à l'heure d'hiver. »
+- TARRIDE: Un service peut se tromper. Une lettre n'engage pas toute une Compagnie.
+- {moitié}: « Et la gratification, contresignée par le directeur: la Compagnie a payé une halte qu'elle a rouverte. »
+- {moitié}: « La mise à l'heure d'hiver, en appui. »
 - VALCOURT (il lit): « Le service rappelle que les gardes ne sont pas autorisés à donner un prénom aux locomotives. Le service sait qu'il est trop tard. »
 - CASIMIR (debout dans la galerie): Le service n'a pas d'avis. Le service a signé. Il signe encore.
 - NARRATION: Valcourt a changé de couleur. Il regarde Casimir. Il le regarde comme on regarde quelqu'un qu'on avait oublié d'avoir.
@@ -427,6 +429,13 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 - VALCOURT: Une ligne en service a des recettes. Les trois cent douze toucheront moins vite, mais ils toucheront. Mon carnet a une ligne de plus.
 - TARRIDE (sans cravate): Vous voulez voir la locomotive de plus près ? Elle est à moi. Je veux dire, elle est à vous.
 - CORBIÈRE: Venez. Au cinquième. Je dois vous ouvrir une porte.
+
+### `tarride-locomotive` (bureau de Belair Promotion, Arcades, lundi au vendredi 9 h à 17 h; facultative, après `apres-vote`)
+
+- NARRATION: Un premier étage sur la place. Sous une cloche de verre, tout le quartier des Terrasses du Rail, à l'échelle.
+- TARRIDE: La maquette entière. Quarante logements, un parking. Le rond-point, je l'ai retiré cette nuit. Il ne menait nulle part.
+- TARRIDE: La petite locomotive, je la garde: je l'ai dit au conseil. Celle-ci est sa jumelle. Je l'ai faite pour votre cinquième.
+- TARRIDE: Elle ne rapporte rien. C'est ce que je préfère chez elle.
 
 ### `le-classeur` (scène à deux, bureau 511; étape `classeur`)
 
@@ -477,7 +486,7 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 ### Les affaires de l'inspectrice
 
 **`aubier-consultant`**
-- AUBIER: Voici votre carte. Elle ne donne droit à rien, mais elle fait très bien dans un portefeuille.
+- AUBIER: Votre carte, vous l'avez déjà. Elle ne donne droit à rien, mais elle fait très bien dans un portefeuille.
 - AUBIER: Trois affaires en attente: des chaussures gauches, une statue, un perroquet. Classées « sans suite ». Par pudeur.
 - AUBIER (en regardant son carnet fermé): Ne l'ouvrez pas. C'est un registre de choses que je ne dois pas dire. Ni écrire, d'ailleurs.
 
@@ -489,7 +498,7 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 **`philibert-avoue`** (enquête 2)
 - PHILIBERT: Une statue n'est pas une vitrine. J'ai juré de ne plus toucher une vitrine. Je touche seulement des statues.
 - PHILIBERT: La Gantière est un panneau articulé en bois. Chaque nuit, je lui donne une autre pose. Pour la dernière rame.
-- JO (venue en civil): Elle ralentit pour la voir, chaque nuit. Je n'ai jamais osé le lui dire. Ding.
+- JO (depuis sa motrice, à l'arrêt des Arcades, 23 h 20): Elle ralentit pour la voir, chaque nuit. Je n'ai jamais osé le lui dire. Ding.
 - AUBIER: Je ne classe pas. J'inscris. La Gantière est une curiosité de la ville. Philibert, gardien.
 
 **`marcel-demande`** (enquête 3; Colonel)
@@ -567,7 +576,8 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 **`edith`** (scène)
 - NARRATION: Une petite villa sous les glycines. Une dame à la fenêtre, un journal ouvert devant elle, une bouche qui bouge.
-- OSCAR: Elle n'entend plus. Elle lit à voix haute, chaque matin, la Gazette. Pour elle seule. Je lui apporte un exemplaire.
+- OSCAR: Elle n'entend plus. Elle lit à voix haute, chaque matin, la Gazette. Pour elle seule.
+- OSCAR: Après ma tournée, je monte par la Ceinture de 8 h 10 au Port. Le triporteur ne passe pas le canal; moi, si.
 - ÉDITH: Je ne suis pas abonnée. Je n'ai pas de monnaie. Je lis ce qu'on me donne, c'est tout.
 - ÉDITH (en lisant sur les lèvres): Vous êtes les nouveaux gardes. Je vous lis dans le journal. Vous parlez beaucoup. C'est bien.
 

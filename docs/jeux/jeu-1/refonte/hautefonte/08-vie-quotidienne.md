@@ -10,7 +10,7 @@ Règles communes (cahier 4.7): une touche; une prise nouvelle est fêtée; une p
 |---|---|---|---|---|---|
 | **Midi pile** (service du midi) | brasserie, 12 h à 14 h; soir 19 h à 21 h en semaine | étape `visa-brasserie`, puis jeu libre | fichier 02, section 3 | salle et cuisine | 6 à 14 € par service pour un duo |
 | **La Tournée** (lâcher de journaux), **mécanique à repenser** | garage des triporteurs de l'imprimerie des Quais, 6 h à 8 h (créneau unique) | fin de l'étape `tournee`; en attendant, l'étape se joue en variante scène | fichier 02, section 8 (vues et cibles à reprendre avant tout prototype) | pilote et lanceur | 5 à 9 € (valeur de départ, à confirmer avec la mécanique repensée) |
-| **Course de triporteurs** | Circuit des Tanneurs, samedi 16 h (et entraînement libre) | fin de la suite 6, « Le dernier numéro » (elle-même ouverte à la fin de `tournee`) | un tour de 300 m, trois tours; l'un pédale en rythme (Z à la cadence d'une barre qui bat), l'autre dirige et freine (Q, D, S); contre le temps d'Oscar | pédale et guide | 4 à 12 € selon le temps, un fanion |
+| **Course de triporteurs** | Circuit des Tanneurs, samedi 16 h (et entraînement libre) | s'ouvre quand la Tournée repensée est livrée (fichier 02, section 8); en attendant, pas de course | un tour de 300 m, trois tours; l'un pédale en alternant Q et D en rythme (Maj pour le sprint), l'autre dirige (Q, D), freine (S) et sonne (Espace); contre le temps d'Oscar | pédale et guide | 4 à 12 € selon le temps, un fanion |
 | **Tir à la ficelle** | esplanade de la foire, 14 h à 22 h | `visas-complets` (les fêtes sont alors annoncées) | une baraque de lots suspendus à des ficelles: on tire avec une arbalète à bouchon pour couper la bonne ficelle; trois manches de six bouchons; **à deux**: l'un tire, l'autre manœuvre le tourniquet qui présente les lots (Z, S) et souffle la bonne ficelle | tireur et tourniquet | 1 € la partie; lots: fanions, badges, entrées de collection de cartes postales |
 | **Pêche du canal et du port** | canal (écluse, pont tournant), port; la nuit surtout pour le sandre et le silure | dès l'arrivée (la canne d'Aubrune suffit) | mini-jeu d'Aubrune (`peche.md`): ombres, ferrage, tension. **À deux**: l'autre tend l'épuisette (prise de qualité supérieure) | chacun sa ligne | table 3.1 |
 | **Chine aux Puces** | cour des Anciens Abattoirs, dimanche 8 h à 18 h; brocante en semaine | dès l'arrivée | fouilles sans pelle: on feuillette des caisses (même mini-jeu que les fouilles, sans la bêche); on trouve des objets de la collection des trouvailles; chaque caisse se renouvelle chaque dimanche | l'un feuillette, l'autre regarde la liste de Marcel (il sait ce qui manque) | trouvailles, 1 à 9 € |
@@ -248,7 +248,7 @@ Chaque meuble existe en trois couleurs (cahier 4.2, R57). Galtier **n'achète ri
 
 ### 5.2 Bazar Pivoine (Odile)
 
-Quincaillerie fine, jouets (canard à roulettes 3,00), rubans, parapluies, cartes postales, loupes à manche (4,00), plumes, curiosités. Série **« Pivoine »** (8 meubles: papiers fleuris 6, vitrine à gradins 48, comptoir à tiroirs 55, tapis 20, présentoir à rubans 25, guéridon 30, lampe à franges 16, fauteuil crapaud 52) à l'étage, après la 5e étoile. Odile **achète** les curiosités (plumes, coquilles, fossiles): 0,80 à 4,00 €. Plafond 25 €.
+Quincaillerie fine, jouets (canard à roulettes 3,00), rubans, parapluies, cartes postales, loupes à manche (4,00), plumes, curiosités. Série **« Pivoine »** (8 meubles: papiers fleuris 6, vitrine à gradins 48, comptoir à tiroirs 55, tapis 20, présentoir à rubans 25, guéridon 30, lampe à franges 16, fauteuil crapaud 52) à l'étage, à la fin de la suite « Au Bazar Pivoine » (3e étoile). Odile **achète** les curiosités (plumes, coquilles, fossiles): 0,80 à 4,00 €. Plafond 25 €.
 
 ### 5.3 Halles (Raymonde)
 
@@ -256,7 +256,7 @@ Quincaillerie fine, jouets (canard à roulettes 3,00), rubans, parapluies, carte
 
 ### 5.4 Kiosque de Nanou
 
-Journal 0,50, ticket de tram 0,50, plan 1,00 (le premier est offert aux gardes: « Les gardes ne paient pas le premier plan. »), Indicateur 1,00, carte postale 0,40, harmonica 8,00. **Achète** les cartes postales photographiées (1,20) et les photos développées. Plafond 15 €.
+Journal 0,50, ticket de tram 0,50, plan 1,00 (le premier est offert aux gardes: « Les gardes ne paient pas le premier plan. »), Indicateur 1,00, carte postale 0,40, harmonica 8,00. **Achète** les cartes postales photographiées (1,20) et les photos du carnet. Plafond 15 €.
 
 ### 5.5 Poissonnerie du port (halle au poisson)
 
@@ -287,7 +287,7 @@ Elles arrivent à l'appartement (boîte aux lettres du palier), au plus deux par
 | 1 | Firmin | trois jours après l'arrivée | « Ligne en service. Horaire respecté. Radis arrosés. Ambroise a regardé la minute de loin. Firmin L. » |
 | 2 | Odette | après `paie` | « Je n'ai pas de nouvelles de vous. J'en invente. Elles sont bonnes. Votre soupe se garde au chaud. Odette. » |
 | 3 | Solange | après `ecriture-de-nuit` | « À Hautefonte, une amie tient un cabaret: Zita Marchetti, au Moineau Gris. Allez la voir de ma part. Elle vous fera rire, puis pleurer. » |
-| 4 | Lucie | trois jours après la demande de photo | « Ha ! Ma photo est partie. Je ris, mais bon. Dites-moi que c'était une fenêtre. Lucie. » |
+| 4 | Lucie | après `appartement` | « Ha ! Une adresse au cinquième. Je ne monterai pas: je suis factrice, pas alpiniste. Ici, tout va. Écrivez. Lucie. » |
 | 5 | Rosalie | un samedi sur deux | « Georgette a pris un caillou, elle va bien. J'ai un tournevis dans la poche et vous dans le cœur. Rosalie. » |
 | 6 | Armand | après Midi pile | « Enfin... je corrige des devoirs. Léon a écrit « la ligne de 5 h 12 est en retard, comme moi ». Dix sur dix. Armand. » |
 | 7 | Service des haltes | chaque lundi | « Le service informe que la commande de la semaine est jointe. Le service n'a pas d'avis. Le service est content. » |
@@ -320,7 +320,7 @@ Elles arrivent à l'appartement (boîte aux lettres du palier), au plus deux par
 
 | Météo | À Hautefonte |
 |---|---|
-| Beau | terrasses pleines, ablette, papillons; le tram rapide (Isma: « neuf secondes d'avance ») |
+| Beau | terrasses pleines, ablette, papillons; le tram rapide (Isma: « neuf secondes d'avance, sauf le jeudi ») |
 | Couvert | tout est plus gris; carpe, perche; peu de passants aux Hauteurs |
 | Pluie | trams bondés et sonnettes plus fortes; les jardinières s'arrosent seules; Puces sous bâches (rares trouvailles ×1,5); cabaret plein |
 | Brume | la tour de l'Horloge disparaît (on se repère à sa lueur); canal silencieux; carpe et brochet |
@@ -349,7 +349,7 @@ Un rendez-vous par jour, jamais une obligation (01, section 3). Valeurs de dépa
 | Lundi | la paie de 30 € et la commande du service des haltes (section 7) | 8 à 14 € par commande, lettre du service |
 | Mardi | le cabaret rouvre et la brocante de Marcel (mardi à samedi, 14 h à 18 h) | premier set de la semaine: 12 € et un air demandé de plus à l'ardoise |
 | Mercredi | arrivage à la halle au poisson: une prise rare est « besoin du jour » (+50 %) | le prix rare ×1,5 sur la première prise de la journée |
-| Jeudi | Hector tire la Gazette à 11 h (Casimir reçoit à la même heure) | un article sur les gardes et une carte postale d'abonné (1,20 €) |
+| Jeudi | l'édition du jeudi publie un article sur les gardes (tirage de 11 h) | un article sur les gardes et une carte postale d'abonné (1,20 €) |
 | Vendredi | service du soir de Midi pile, 19 h à 21 h, avec une grande table | pourboires doublés sur la grande table (jusqu'à 14 €) |
-| Samedi | course de triporteurs, 16 h | 4 à 12 € selon le temps et un fanion |
+| Samedi | le bain de minuit des Bains du Port, 22 h à 23 h 30 (la course de triporteurs, samedi 16 h, s'y ajoutera quand la Tournée repensée sera livrée) | un savon parfumé offert par Mamadou et l'hygiène à 100 au réveil (bonus Soigné) |
 | Dimanche | les Puces, 8 h à 18 h (les fêtes tombent le dimanche 14) | une caisse neuve et ses trouvailles, 1 à 9 € |

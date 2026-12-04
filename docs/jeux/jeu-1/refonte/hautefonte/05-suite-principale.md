@@ -46,7 +46,7 @@ Ces documents alimentent les **Rapprochements** (fichier 02, section 6). Chacun 
 |---|---|---|---|
 | D01 | fiche de paie des gardes | signature « É. Lacombe », tampon « Caisse 512/D », rubrique « Divers » | acte 1 |
 | D02 | lettre d'embauche d'Aubrune | signature « É. Lacombe », main de l'écriture | acte 1 (déjà dans le sac) |
-| D03 | livre des sorties de salle | noms, heures (entrée 21 h 20, sortie 21 h 45), cotes | acte 2 |
+| D03 | livre des sorties de salle | noms (l'entrée de 21 h 20 n'en porte pas, seulement la clé 17), heures (entrée 21 h 20, sortie 21 h 45), cotes | acte 2 |
 | D04 | bons pneumatiques de la soirée | numéros de cote, heures, écriture au crayon | acte 2 |
 | D05 | registre des clés | clé n° 17: trois porteurs (Corbière, Valcourt, Casimir Lebon) | acte 2 |
 | D06 | plan de la salle de lecture | porte du sous-sol, tube, deux pupitres | acte 2 |
@@ -225,7 +225,7 @@ Chaque visa est un **tutoriel** d'une mécanique de la ville, dans l'ordre qu'on
 **21. `suspects`: La clé 17 et trois alibis** (22 min)
 - *Déclencheur:* `scene-du-vol`.
 - *Objectif:* « Demande à Prudence, au guichet des badges, qui avait la clé 17, puis interroge ses trois porteurs au siège: Corbière, Valcourt, Casimir Lebon. »
-- *Faire:* d'abord le registre des clés (D05, dialogue `prudence-cles`): trois porteurs, Corbière (archiviste, c'est normal), Valcourt (inventaire), Casimir (le Service des haltes, pour une halte). Puis trois courts interrogatoires (dialogues `corbiere-alibi`, `valcourt-alibi`, `casimir-alibi`). Corbière dit: « J'ai pris la Ceinture de 21 h 12 et j'étais chez moi, aux Hauteurs, à 21 h 42. » Valcourt: « Je suis parti à 21 h 15, j'ai pris la Rapide de 21 h 20, puis la Ceinture, et j'étais chez moi avant 22 h. » Casimir: « Le service était au bureau. Le service est toujours au bureau. » Les deux premiers alibis dépendent d'un tramway: il faut les vérifier à l'étape `alibis`. Le troisième ne dépend d'aucun tram: le veilleur de nuit atteste que Casimir n'a pas quitté le 3e étage entre 21 h et 22 h.
+- *Faire:* d'abord le registre des clés (D05, dialogue `prudence-cles`): trois porteurs, Corbière (archiviste, c'est normal), Valcourt (inventaire), Casimir (le Service des haltes, pour une halte). Puis trois courts interrogatoires (dialogues `corbiere-alibi`, `valcourt-alibi`, `casimir-alibi`). Corbière dit: « J'ai pris la Ceinture de 21 h 12 et j'étais chez moi, aux Hauteurs, à 21 h 42. » Valcourt: « Je suis parti vers 21 h 15, j'ai pris la Rapide de 21 h 20, puis la Ceinture, et j'étais chez moi avant 22 h. » Casimir: « Le service était au bureau. Puis le service a pris la Ceinture de 21 h 12, comme chaque soir. » Les trois alibis dépendent d'un tramway: il faut les vérifier à l'étape `alibis`. Le veilleur de nuit n'en tranche aucun: il faisait sa ronde quand Valcourt est parti et ne l'a pas vu; il a vu la lampe de Casimir allumée au 3e jusqu'à neuf heures passées et le croit monté là-haut, sans l'avoir vu sortir.
 - *Chaque joueur:* l'un interroge l'un, l'autre un autre: ils se partagent.
 - *Récompense:* D05, amitié de Casimir (+20). *Rattrapage:* si on rate un interrogatoire, Aubier le refait.
 
@@ -240,15 +240,15 @@ Chaque visa est un **tutoriel** d'une mécanique de la ville, dans l'ordre qu'on
 **23. `indicateur`: Lire l'Indicateur** [M: les correspondances] (8 min)
 - *Déclencheur:* `talon`.
 - *Objectif:* « Isma t'attend aux Bains à midi ou au dépôt des trams à 16 h: demande-lui de t'apprendre à lire l'Indicateur, les deux lignes. »
-- *Faire:* dialogue `isma-indicateur`: Isma explique la Ceinture à sens unique, la Rapide, les correspondances aux Arcades, et montre la ligne imprimée en petit au bas de l'Indicateur: « La Ceinture de 21 h 12 est supprimée jusqu'à nouvel ordre (travaux du pont). » Un petit quiz à deux (qui arrive le premier ?). Isma est fier.
+- *Faire:* dialogue `isma-indicateur`: Isma explique la Ceinture à sens unique, la Rapide, les correspondances aux Arcades, et montre la ligne imprimée en petit au bas de l'Indicateur: « La Ceinture de 21 h 12 est supprimée jusqu'à nouvel ordre (le pont tournant s'ouvre à 21 h 20 pour la péniche de nuit). » Un petit quiz à deux (qui arrive le premier ?). Isma est fier.
 - *Récompense:* amitié d'Isma (+20), l'Indicateur complet (page « Carte » du carnet). *Rattrapage:* variante scène.
 
 **24. `alibis`: Qui était dans quel tram ?** [M: les correspondances] (17 min)
 - *Déclencheur:* `indicateur`.
 - *Objectif:* « Vérifie les alibis: l'un refait le trajet de Valcourt, l'autre lit le tableau de service au dépôt des trams. »
-- *Faire:* **rendez-vous séparés**: l'un refait le trajet de Valcourt: la Rapide de 21 h 20 à la Gare, arrivée aux Arcades à 21 h 28; la Ceinture de 21 h 32 ne passe pas (c'est celle de 21 h 12 au départ de la Gare); il prend la Ceinture de 21 h 44 aux Arcades, arrivée aux Hauteurs à 21 h 54: le trajet tient, avec 16 minutes d'attente aux Arcades. L'autre va au dépôt et lit le tableau de service: **la Ceinture de 21 h 12 est supprimée jusqu'à nouvel ordre (travaux du pont)**, comme l'imprime le bas de l'Indicateur qu'Isma avait montré. Ils se le disent: Valcourt dit vrai; l'un des trois a cité un tram qui n'existe pas. Aubier ne nomme personne: « Une erreur d'horaire ou un mensonge. Je garde mes trois noms. » (La reconstitution se joue à n'importe quelle heure: Isma la simule avec l'horaire du soir.)
+- *Faire:* **rendez-vous séparés**: l'un refait le trajet de Valcourt: la Rapide de 21 h 20 à la Gare, arrivée aux Arcades à 21 h 28; la Ceinture de 21 h 32 ne passe pas (c'est celle de 21 h 12 au départ de la Gare); il prend la Ceinture de 21 h 44 aux Arcades, arrivée aux Hauteurs à 21 h 54: le trajet tient, avec 16 minutes d'attente aux Arcades. L'autre va au dépôt et lit le tableau de service: **la Ceinture de 21 h 12 est supprimée jusqu'à nouvel ordre (le pont tournant s'ouvre à 21 h 20 pour la péniche de nuit)**, comme l'imprime le bas de l'Indicateur qu'Isma avait montré. Ils se le disent: le trajet de Valcourt tient, sans témoin; deux des trois alibis citent la rame supprimée, celui de Corbière et celui de Casimir. Aubier ne nomme personne: « Une erreur d'horaire ou un mensonge, peut-être les deux. Je garde mes trois noms. » (Note pour l'écriture: Casimir s'est trompé de bonne foi; il prend depuis des semaines la rame de 21 h 24 sans avoir lu le bas de l'Indicateur. Rien ne le dit avant le dénouement.) (La reconstitution se joue à n'importe quelle heure: Isma la simule avec l'horaire du soir.)
 - *Chaque joueur:* l'un voit le tram et ses voyageurs, l'autre voit l'arrêt et ses horaires.
-- *Récompense:* 6 €, conclusion « L'un des trois a cité un tram qui n'existe pas ». *Rattrapage:* **variante scène**: Jo raconte le trajet.
+- *Récompense:* 6 €, conclusion « Deux des trois alibis citent un tram qui n'existe pas ». *Rattrapage:* **variante scène**: Jo raconte le trajet.
 
 **25. `poincon-7`: Le monsieur poli** [M: les correspondances] (14 min)
 - *Déclencheur:* `alibis`.
@@ -303,7 +303,7 @@ Chaque visa est un **tutoriel** d'une mécanique de la ville, dans l'ordre qu'on
 
 **31. `bureau-511`: « Rendez-vous à 5 h 12 »** (15 min)
 - *Déclencheur:* `fenetre-en-trop`.
-- *Objectif:* « Va voir Corbière au bureau 511: il y a une fenêtre en trop. »
+- *Objectif:* « Va voir Corbière au bureau 511 (17 h à 19 h): il y a une fenêtre en trop. »
 - *Faire:* dialogue `corbiere-fenetre` (07): Corbière devine, ne nie rien, écoute l'argument de la lettre « e », et dit enfin: « Je dois vous montrer quelque chose, et vous présenter quelqu'un. Voie 9 bis, cette nuit, à 5 h 12. Il y a une règle: je ne peux pas vous le dire ici. » Il est serein et terrifié. Aubier, prévenue, accepte de ne pas l'arrêter.
 - *Récompense:* amitié de Corbière (+30). *Débloque:* l'acte 4. *Rattrapage:* si un joueur ne veut pas y aller, l'autre y va; la scène de nuit se joue aussi seul (voir `nuit-9bis`).
 
@@ -344,7 +344,7 @@ Chaque visa est un **tutoriel** d'une mécanique de la ville, dans l'ordre qu'on
 
 **36. `piece-photo`: La photo de Lucie** (14 min)
 - *Déclencheur:* `dossier`.
-- *Objectif:* « Écris à Lucie, à Aubrune: il te faut sa photo de la lueur. Remets ta lettre à Corbière, au bureau 511: elle part dans le sac du 5 h 12. »
+- *Objectif:* « Écris à Lucie, à Aubrune: il te faut sa photo de la lueur. Remets ta lettre à Corbière, au bureau 511 (17 h à 19 h): elle part dans le sac du 5 h 12. »
 - *Faire:* deux voies au choix. **Par le sac du 5 h 12**: la lettre part la nuit suivante par la fenêtre du 512; l'autorail est à 5 h 12 partout où il s'arrête, sans durée de trajet. Le jour même, Firmin répond par **télégramme** (texte au fichier 07); le carnet affiche alors « La photo arrive demain par le 5 h 12 ». Firmin renvoie par l'autorail de 5 h 12 suivant la **photo de Lucie** (la traînée claire, les carrés réguliers, D18) et un mot de Lucie (« Je ris, mais bon. »), que Corbière remonte par la fenêtre du 512 et remet au bureau 511. **Par le train**: l'autorail de 5 h 12, départ de la voie 9 bis, les deux sur le marchepied (règle du train); Lucie remet la photo sur le quai d'Aubrune (scène rapide); retour par le 5 h 12 suivant. Le dépôt du dossier (`depot`) attend la photo dans les deux cas; `piece-indicateur` se joue pendant l'attente.
 - *Objets:* photo (D18), télégramme de Firmin (un seul, lu au conseil). *Récompense:* amitié de Lucie (+20). *Rattrapage:* aucun.
 
@@ -401,7 +401,7 @@ Chaque visa est un **tutoriel** d'une mécanique de la ville, dans l'ordre qu'on
 - *Faire:* scène `le-conseil`, en trois manches. **Chaque manche est un rapprochement en audience** (règle 4 de 02 §6): le conseil pose la question, Tarride objecte, chacun choisit une pièce de son dossier et un champ, les deux valident ensemble; le rapprochement juste réfute l'objection, puis chacun lit sa pièce.
   1. **« La ligne a-t-elle été fermée régulièrement ? »** Tarride objecte: « Un registre, ce n'est pas un vote. » Rapprochement: le registre (D15, page 211, « Suppression ordonnée, non votée ») et les procès-verbaux de 1987 (D16, aucun vote): concorde.
   2. **« La ligne circule-t-elle encore ? »** Tarride: « Un reflet sur l'objectif. » Rapprochement: la photo (D18, la traînée claire à 5 h 12) et l'Indicateur de 1987 (D17, « 5 h 12. Hautefonte. S'il est à l'heure. »): concorde sur l'heure; les cartes poinçonnées et le dernier mot d'Émile en appui. Isma, dans la galerie: « En fait, c'est l'horaire. » Silence.
-  3. **« La Compagnie l'a-t-elle rouverte ? »** Rapprochement: la lettre de réouverture (« la halte figure de nouveau au tableau des arrêts ») et la lettre de gratification, contresignée par le directeur (D11): concorde, la Compagnie a signé jusqu'à sa direction; la troisième lettre en appui. Valcourt les relit à voix haute, change de couleur. Casimir se lève: « Le service n'a pas d'avis. Le service a signé. »
+  3. **« La Compagnie l'a-t-elle rouverte ? »** Tarride: « Un service peut se tromper. » Rapprochement: la lettre de réouverture (« la halte figure de nouveau au tableau des arrêts ») et la lettre de gratification, contresignée par le directeur (D11): concorde, la Compagnie a signé jusqu'à sa direction; la troisième lettre en appui. Valcourt les relit à voix haute, change de couleur. Casimir se lève: « Le service n'a pas d'avis. Le service a signé. »
   Entre deux manches: le **témoignage de Corbière** (selon `decision-corbiere`: sa voix ou la vôtre); les amis dans la galerie réagissent (voir ci-dessous). À la fin: **Valcourt demande la parole** (« Je me suis trompé de ligne »), vote contre la fermeture, puis le conseil vote le **classement de la Petite Ligne comme ligne en service**. Éléonore se réveille: « Classée. »
 - *Chaque joueur:* chacun tient son dossier d'audience (voir plus haut) et lit ses pièces. Un rapprochement faux ne fait rien perdre: la présidente se rendort, un conseiller tousse, on ressaie.
 - *Dans la galerie* (si les suites secondaires ont été jouées): Odile et Hortense côte à côte (« Au Bazar »), Colombe qui diffuse la séance en direct (« Le feuilleton de minuit »), Lazare à la porte (« Le voisin du dessous »), Zita (« La danseuse du dernier bal »), Oscar et Hector (« Le dernier numéro »), Aubier qui prend des notes (« Les affaires »). Si une suite n'est pas jouée, la place reste vide, sans manque. Le télégramme de Firmin (le seul, reçu à `piece-photo`) est lu par Casimir.
@@ -410,8 +410,8 @@ Chaque visa est un **tutoriel** d'une mécanique de la ville, dans l'ordre qu'on
 **44. `apres-vote`: Le couloir** (5 min)
 - *Déclencheur:* fin de `conseil`.
 - *Objectif:* « Suis Corbière au cinquième: il a une porte à t'ouvrir. »
-- *Faire:* dans le couloir du 10e, poignées de main, Tarride ôte sa cravate, Valcourt avoue pour son père et règle les 312 retraites (« Une ligne en service a des recettes »). Corbière chuchote: « Venez. »
-- *Récompense:* aucune.
+- *Faire:* dans le couloir du 10e, poignées de main, Tarride ôte sa cravate, Valcourt avoue pour son père et règle les 312 retraites (« Une ligne en service a des recettes »). Tarride invite les gardes à son bureau de Belair Promotion voir la maquette entière. Corbière chuchote: « Venez. »
+- *Récompense:* aucune. *Débloque:* la scène facultative `tarride-locomotive` (07), au bureau de Belair Promotion (Arcades, lundi au vendredi, 9 h à 17 h): Tarride montre la maquette entière, sans rond-point, et offre aux gardes la jumelle de sa petite locomotive (meuble « locomotive miniature »).
 
 ### Chapitre 3, « Derrière le classeur » (20 min)
 
@@ -447,7 +447,7 @@ Chaque visa est un **tutoriel** d'une mécanique de la ville, dans l'ordre qu'on
 | Le logement, le balcon, les coffres, le mode déco | `appartement` |
 | La paie du lundi | `paie` |
 | Les archives et l'inspectrice | `inventaire`, `ecriture-de-nuit` |
-| Les suites secondaires: Bazar (après `visa-bazar`), Aubier (`ecriture-de-nuit`), feuilleton (`visa-radio`), voisin (premier concert après 22 h), danseuse (lettre de Solange après `ecriture-de-nuit`), Gazette (fin de `tournee`) | voir fichier 06 |
+| Les suites secondaires: Bazar (après `visa-bazar`), Aubier (`ecriture-de-nuit`), feuilleton (`visa-radio`), voisin (fin d'`appartement`, mot de Lazare), danseuse (lettre de Solange après `ecriture-de-nuit`), Gazette (fin de `tournee`) | voir fichier 06 |
 | La Tournée (mécanique à repenser) | `tournee` |
 | La voie 9 bis de nuit | `rendez-vous-de-nuit` |
 | Le conseil, le classement | `conseil` |
