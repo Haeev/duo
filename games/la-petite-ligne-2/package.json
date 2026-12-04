@@ -15,6 +15,7 @@
     "nouveau": "node outils/nouveau.ts",
     "lieu": "node outils/lieu.ts",
     "coherence": "node outils/coherence.ts",
+    "analyser": "node outils/analyser.ts",
     "pourquoi": "node outils/controle-pourquoi.ts",
     "partition": "node outils/partition-air.ts",
     "verifier-carnet": "node outils/verifier-carnet.ts",
