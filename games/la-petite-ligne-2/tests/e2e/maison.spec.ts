@@ -131,8 +131,10 @@ test('M1 maison: devis chez Basile, cuisine payée au coffre, escalier fermé', 
   const spot = standSpots(MAP, { x: basile.x, y: basile.y + 1 }, 1)[0] ?? basile;
   await walk(duo, journal, MAP, [spot, null], 'devant Basile', { tolerance: 0.35 });
   // Il a d'abord son souvenir de la cuisine (priorité 30), puis le devis (25): un joueur lui
-  // reparle jusqu'à entendre le prix.
+  // reparle jusqu'à entendre le prix. Le souvenir finit sur son étal (« Je regarde ton bois. »,
+  // le choix proposé en premier): on en ressort par Retour arrière avant de lui reparler.
   const heardText = (): string => ctx.lines.map((l) => l.text).join(' | ');
+  const shop = host.game().locator('.lpl-ui .shop');
   for (let talk = 0; talk < 3 && !heardText().includes('Cent cinquante'); talk++) {
     expect(await aimAtVillager(duo, h, 'basile', MAP, journal), 'Basile visé').toBe(true);
     for (let i = 0; i < 4 && (await uiText(host, '.lpl-ui .dialogue')) === ''; i++) {
@@ -141,6 +143,11 @@ test('M1 maison: devis chez Basile, cuisine payée au coffre, escalier fermé', 
     }
     if (talk > 0 || heardText() === '') await shot(host, `1-basile-${String(talk + 1)}`);
     await waitDialoguesClosed(duo, ctx);
+    for (let i = 0; i < 4 && (await shop.isVisible()); i++) {
+      await host.press('Backspace');
+      await host.page.waitForTimeout(800);
+    }
+    await expect(shop, 'étal de Basile refermé').toBeHidden();
   }
   journal.log(`répliques entendues: ${heardText()}`);
   expect(heardText(), 'le devis de la cuisine').toContain('Cent cinquante euros');

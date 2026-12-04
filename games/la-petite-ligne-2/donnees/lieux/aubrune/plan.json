@@ -9875,10 +9875,10 @@
           "id": "atelier-basile-tabouret",
           "type": "tabouret-de-ferme",
           "modele": "stool-farm",
-          "x": 3.5,
-          "y": 1.5,
-          "rotation": 2,
-          "pourquoi": "le tabouret de l'établi, devant lui à côté de la place de Basile: il s'assoit pour les finitions, le coin de l'eau reste ouvert"
+          "x": 2.5,
+          "y": 0.5,
+          "rotation": 1,
+          "pourquoi": "le tabouret de l'établi, rangé à son bout ouest contre le mur, sous les serre-joints: Basile le tire pour les finitions; devant l'établi, sa place et celle d'un visiteur qui vient lui parler restent libres"
         },
         {
           "id": "atelier-basile-buches",

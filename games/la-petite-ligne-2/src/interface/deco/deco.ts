@@ -36,6 +36,7 @@ import { HOUSING_TUNING } from '../../simulation/logement/reglages';
 import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import {
+  catchUpHand,
   frameRooms,
   groundPoint,
   pickAlong,
@@ -232,6 +233,8 @@ export function createDecoMode(options: DecoOptions): DecoMode {
   let stowed: string[] = [];
   /** Après un geste qui lâche le meuble (annuler, ranger), l'état d'avant ne le remet pas en main. */
   let releasedUntil = 0;
+  /** La main suit l'état de l'hôte (reprise après une saisie restée sans réponse): rien à lui renvoyer. */
+  let following = false;
 
   function housing(): { def: HousingDef; world: ReadonlyWorld; me: PlayerIndex } | null {
     const world = options.world();
@@ -353,6 +356,7 @@ export function createDecoMode(options: DecoOptions): DecoMode {
     const at = snapCandidate(content, c);
     const held: Hold = { prop, type: at.type, x: at.x, y: at.y, rotation: at.rotation };
     local = held;
+    following = false;
     return held;
   }
 
@@ -413,6 +417,7 @@ export function createDecoMode(options: DecoOptions): DecoMode {
     send({ type: 'deco_grab', housing: housingId, prop: id });
     handTurned = false;
     local = { prop: id, type: p.type, x: p.x, y: p.y, rotation: p.rotation };
+    following = false;
     releasedUntil = 0;
     pendingUntil = performance.now() + DECO_UI.pendingMs;
     keyFocus = id;
@@ -751,10 +756,9 @@ export function createDecoMode(options: DecoOptions): DecoMode {
     const mine = hs?.held[me] ?? null;
     // L'état rattrape la main: saisie confirmée, ou relâchée (posé, rangé, refusé chez l'hôte).
     if (mine !== null) pendingUntil = 0;
-    if (mine === null && local !== null && now > pendingUntil) local = null;
-    if (mine !== null && now > releasedUntil) {
-      if (mine.prop !== local?.prop) local = { ...mine };
-    }
+    const synced = catchUpHand(mine, { local, following }, now, pendingUntil, releasedUntil);
+    local = synced.local;
+    following = synced.following;
 
     // Le pointeur: le meuble tenu suit le sol sous la souris; sinon, le meuble pointé.
     const ray = render !== null && pointer.inside ? render.pointerRay(pointer.x, pointer.y) : null;
@@ -768,7 +772,7 @@ export function createDecoMode(options: DecoOptions): DecoMode {
     }
     pointer.moved = false;
     // La dernière place d'un glissé, retenue par la cadence d'envoi, part dès qu'elle le peut.
-    if (local !== null && (mine !== null || now > pendingUntil)) sendMove(false);
+    if (local !== null && !following && (mine !== null || now > pendingUntil)) sendMove(false);
     mouseHover = local === null && ray !== null ? pickAlong(ray, pickables(world)) : null;
     const hover = local !== null ? null : byKeyboard ? keyFocus : (mouseHover ?? null);
 

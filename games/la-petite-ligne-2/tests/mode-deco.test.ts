@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import {
+  catchUpHand,
   frameRooms,
   groundPoint,
   pickAlong,
@@ -328,6 +329,25 @@ describe('modèle de l’interface du mode déco', () => {
     expect(pickAlong(ray, [])).toBeNull();
     expect(groundPoint(ray)).toEqual({ x: 10.5, y: 10 });
     expect(groundPoint({ ...ray, dz: 0.2 })).toBeNull();
+  });
+
+  it('saisie confirmée en retard: la main reprend la place de l’hôte et la suit, sans la lui renvoyer', () => {
+    const grabbed = { prop: 'pose-1', type: 'chaise', x: 21.5, y: 213.5, rotation: 1 as const };
+    const pushed = { ...grabbed, x: 21 };
+    // Saisie partie, poussée d'une case: l'hôte n'a rien dit avant `pendingUntil`, la main tombe.
+    let hand = catchUpHand(null, { local: pushed, following: false }, 2000, 1500, 0);
+    expect(hand).toEqual({ local: null, following: false });
+    // La confirmation arrive, encore d'avant la poussée: la main la montre et la suit.
+    hand = catchUpHand(grabbed, hand, 2100, 0, 0);
+    expect(hand).toEqual({ local: grabbed, following: true });
+    hand = catchUpHand(pushed, hand, 2200, 0, 0);
+    expect(hand).toEqual({ local: pushed, following: true });
+    // Une main menée par le joueur ne recule pas devant un état de l'hôte en retard.
+    const mine = { local: pushed, following: false };
+    expect(catchUpHand(grabbed, mine, 2300, 0, 0)).toBe(mine);
+    // Juste après avoir lâché, l'état d'avant ne remet rien en main.
+    const empty = { local: null, following: false };
+    expect(catchUpHand(grabbed, empty, 2300, 0, 2500)).toBe(empty);
   });
 
   it('la pièce tient dans la partie libre de l’écran, les flèches poussent droit à l’écran', () => {
