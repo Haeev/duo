@@ -25,7 +25,7 @@
  ],
  "meubles": [
   {"id": "halte-banc", "type": "banc", "x": 1, "y": 0.5, "rotation": 0, "pourquoi": "le banc de la salle des pas perdus, contre le mur nord: on y attend le train au chaud, face à la porte"},
-  {"id": "halte-guichet", "type": null, "modele": "comptoir", "x": 5.5, "y": 2, "rotation": 1, "pourquoi": "le guichet sépare la salle des pas perdus du bureau: Firmin vend les billets d'un côté, les voyageurs restent de l'autre"},
+  {"id": "halte-guichet", "type": "guichet-de-halte", "x": 5.5, "y": 2, "rotation": 3, "pourquoi": "le guichet sépare la salle des pas perdus du bureau: Firmin vend les billets à l'est, côté bureau; la façade (le dessus de zinc, côté client) regarde donc l'ouest, vers les voyageurs"},
   {"id": "halte-bureau", "type": "table-a-manger", "x": 8, "y": 0.5, "rotation": 0, "pourquoi": "le bureau de Firmin contre le mur nord de son bureau, sous la fenêtre qui donne sur le quai"},
   {"id": "halte-chaise", "type": "chaise", "x": 7.5, "y": 1.5, "rotation": 2, "pourquoi": "la chaise de Firmin, devant son bureau, face au nord"},
   {"id": "halte-consigne", "type": "coffre", "x": 8.5, "y": 4.5, "rotation": 2, "pourquoi": "la consigne, au fond de sa pièce: le coffre commun des deux joueurs, ouvert par le nord depuis le bureau, hors du couloir de la consigne"},

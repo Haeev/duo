@@ -20,6 +20,11 @@
   },
   "placement": {
     "family": "mural",
-    "extent": 0.85
+    "extent": 0.85,
+    "tabletop": {
+      "width": 0.84,
+      "depth": 0.22,
+      "shift": -0.39
+    }
   }
 }

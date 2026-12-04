@@ -26,23 +26,23 @@ Relevé du 2026-12-04, outil C1 de l'Atelier (`docs/production/atelier.md`). Il 
 
 <!-- relevé produit par pnpm coherence: début (ne pas retoucher à la main) -->
 
-Relevé produit par `pnpm coherence aubrune --releve`: 20 intérieurs, **0 erreurs**, **15 alertes**, 7 exception(s) acceptée(s).
+Relevé produit par `pnpm coherence aubrune --releve`: 20 intérieurs, **0 erreurs**, **13 alertes**, 5 exception(s) acceptée(s).
 
 ### Par règle
 
 | Règle | Ce qu’elle vérifie | Erreurs | Alertes |
 |---|---|---|---|
-| `sans-regle` | un meuble sans fiche, ou une fiche sans règle de pose, n'est pas contrôlé | 0 | 6 |
-| `fonction` | une pièce déclare sa fonction et contient ce que cette fonction attend | 0 | 2 |
 | `degagement-encombre` | la bande à garder libre devant un meuble n'est pas encombrée d'un objet au sol | 0 | 1 |
 | `place-libre` | dans une pièce où le joueur pose ses meubles, il reste des cases libres et de quoi poser ce qu'elle débloque | 0 | 4 |
 | `recoin` | aucune case libre n'est coupée des portes | 0 | 2 |
+| `sans-regle` | un meuble sans fiche, ou une fiche sans règle de pose, n'est pas contrôlé | 0 | 5 |
+| `fonction` | une pièce déclare sa fonction et contient ce que cette fonction attend | 0 | 1 |
 
 ### Par intérieur
 
 | Intérieur | Erreurs | Alertes |
 |---|---|---|
-| `halte` (la halte) | 0 | 2 |
+| `halte` (la halte) | 0 | 0 |
 | `maison-rdc` (la maison du garde, rez-de-chaussée) | 0 | 5 |
 | `maison-etage` (la maison du garde, étage) | 0 | 0 |
 | `maison-cave` (la cave de la maison) | 0 | 0 |
@@ -65,31 +65,26 @@ Relevé produit par `pnpm coherence aubrune --releve`: 20 intérieurs, **0 erreu
 
 ### `halte`: la halte
 
-Pièces: « salle des pas perdus » (salle-d-attente; 18 cases libres sur 25); « guichet » (guichet; 5 cases libres sur 5); « bureau de Firmin » (bureau; 6 cases libres sur 9); « consigne » (reserve; 0 cases libres sur 4).
+Pièces: « salle des pas perdus » (salle-d-attente; 18 cases libres sur 25); « guichet » (guichet; 3 cases libres sur 5); « bureau de Firmin » (bureau; 6 cases libres sur 9); « consigne » (reserve; 0 cases libres sur 4).
 
-**Alertes (2)**
-
-- `sans-regle`: « halte-guichet »: pas de fiche de meuble (modèle « comptoir » à créer): emprise inconnue, il n'est pas contrôlé.
-- `fonction`: « guichet » (guichet): il manque un comptoir (non comptés, sans fiche: « halte-guichet »).
+Rien à signaler.
 
 ### `maison-rdc`: la maison du garde, rez-de-chaussée
 
-Pièces: « salle commune et cuisine » (salle-commune, cuisine, chambre; 9 cases libres sur 31); « chambre » (chambre; 13 cases libres sur 20); « troisième pièce » (libre; 13 cases libres sur 15).
+Pièces: « salle commune et cuisine » (salle-commune, cuisine, chambre; 10 cases libres sur 31); « chambre » (chambre; 13 cases libres sur 20); « troisième pièce » (libre; 13 cases libres sur 15).
 
-Pièces où le joueur pose ses meubles: « Salle commune » (débloque sleep, store, wash; 6 cases libres sur 20); « Cuisine » (débloque cook, store; 3 cases libres sur 8); « Chambre » (débloque sleep, store; 13 cases libres sur 20); « Troisième pièce » (débloque wash, store; 13 cases libres sur 15).
+Pièces où le joueur pose ses meubles: « Salle commune » (débloque sleep, store, wash; 7 cases libres sur 20); « Cuisine » (débloque cook, store; 3 cases libres sur 8); « Chambre » (débloque sleep, store; 13 cases libres sur 20); « Troisième pièce » (débloque wash, store; 13 cases libres sur 15).
 
 **Alertes (5)**
 
 - `degagement-encombre`: « maison-cuisiniere » (cuisiniere, présent sous condition): il lui faut 1 m libres devant; il y a « maison-rdc-seau ». **Proposé**: déplacer « maison-rdc-seau » en (8,5; 5,5), rotation 0 (façade au sud).
-- `place-libre`: « Salle commune », où le joueur pose ses meubles: 6 case(s) libre(s) sur 20 (il en faut 7), 6 meuble(s) déjà au sol.
+- `place-libre`: « Salle commune » débloque des meubles qu'on ne peut plus y poser correctement (store: aucune pose correcte pour un « coffre »).
 - `place-libre`: « Cuisine », où le joueur pose ses meubles: 3 case(s) libre(s) sur 8 (il en faut 6), 5 meuble(s) déjà au sol.
 - `place-libre`: « Cuisine » débloque des meubles qu'on ne peut plus y poser correctement (store: aucune pose correcte pour un « coffre »).
 - `place-libre`: « Chambre » débloque des meubles qu'on ne peut plus y poser correctement (sleep: aucune pose correcte pour un « lit-double »).
 
-**Acceptés (4)**
+**Acceptés (2)**
 
-- `appui`: « maison-du-garde.pose-1 » (baquet, posé d’office chez le joueur): ni son dos ni un flanc ne touche un mur. Raison: le baquet de départ est au milieu de la salle: c'est la seule place où la règle de pose du jeu (porte à 1,25 m, meubles fixes) lui permet d'être remis après avoir été rangé; son modèle va devenir un baquet rond d'une case, à replacer alors contre un mur.
-- `portes`: « maison-du-garde.pose-1 » (baquet, posé d’office chez le joueur): il est devant l'escalier vers « maison-etage », à moins de 1 m du seuil. Raison: même raison: la seule place de remise du baquet touche le mètre devant l'escalier de l'étage; le passage de 2 m reste libre de part et d'autre.
 - `portes`: « maison-chantier-salle » (ardoise-de-chantier, présent sous condition): il est dans le passage entre deux pièces, à l'ouverture de la cloison vers (5; 5). Raison: l'ouverture de 1 m au sud de l'escalier n'est que le second passage entre la salle et la chambre: la route de la porte à la chambre, à la cave et à l'étage est l'ouverture de 2 m au nord, restée libre; l'ardoise part quand la salle est faite.
 - `fonction`: « chambre » (chambre): il manque un lit. Raison: la chambre est en ruine au début: son lit est celui que les joueurs posent après l'avoir restaurée; en attendant, on dort dans la salle commune.
 

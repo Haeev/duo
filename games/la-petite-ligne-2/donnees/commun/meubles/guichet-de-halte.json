@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "guichet-de-halte",
+  "name": "Guichet de la halte",
+  "model": "comptoir",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "gare",
+  "top": 0.98,
+  "bricks": [],
+  "placement": {
+    "family": "comptoir",
+    "tabletop": {
+      "width": 1.9,
+      "depth": 0.68,
+      "shift": -0.09
+    }
+  }
+}

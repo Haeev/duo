@@ -15,7 +15,7 @@ import { idleInput } from '../src/simulation/noyau/entrees';
 import { createSim, type Sim } from '../src/simulation/noyau/pas';
 import { MEMBERS, newSim } from './aides';
 import { act, contentWith, wait } from './aides-l3';
-import { put } from './aides-noyau';
+import { NORTH, put } from './aides-noyau';
 import { createVirtualLink, memoryLog } from './aides-reseau';
 
 const HOUSE = 'maison-du-garde';
@@ -46,11 +46,11 @@ function aubrune(restored: readonly string[] = []): Sim {
   return sim;
 }
 
-/** Toilette au baquet posé: debout à l'ouest de lui, tourné vers l'est. */
+/** Toilette au baquet posé: debout devant lui (il fait face au sud), tourné vers le nord. */
 function wash(sim: Sim, player: PlayerIndex): void {
   const tub = tubs(sim)[0];
   if (tub === undefined) throw new Error('baquet non posé');
-  put(sim, player, tub.x - 1, tub.y, 0);
+  put(sim, player, tub.x, tub.y + 1, NORTH);
   sim.world.players[player].needs.hygiene = 12;
   expect(act(sim, player, { type: 'act' })).toContainEqual({
     type: 'gesture_started',
@@ -73,15 +73,15 @@ function stool(sim: Sim): string | null {
     state,
     world: sim.world,
     housing: def,
-    candidate: { type: 'tabouret-miel', x: 21.5, y: 213.5, rotation: 0 },
+    candidate: { type: 'tabouret-miel', x: 20.5, y: 210.5, rotation: 0 },
     exclude: new Set(),
   });
 }
 
 describe('baquet de la maison du garde', () => {
-  it('partie neuve: déjà posé au pied du lit, il lave à 100, et l’invité le voit', () => {
+  it('partie neuve: déjà posé dans l’angle nord-ouest de la salle, il lave à 100, et l’invité le voit', () => {
     const sim = aubrune();
-    expect(tubs(sim)).toEqual([expect.objectContaining({ x: 21.5, y: 214, rotation: 3 })]);
+    expect(tubs(sim)).toEqual([expect.objectContaining({ x: 20.5, y: 210.5, rotation: 0 })]);
     expect(housing(sim).stock.baquet).toBeUndefined();
     expect(housing(sim).granted?.baquet).toBe(1);
     expect(stowedWasher(sim.content, sim.world)).toBeNull();
@@ -127,13 +127,13 @@ describe('baquet de la maison du garde', () => {
       type: 'deco_take',
       housing: HOUSE,
       prop: 'baquet',
-      x: 21.5,
-      y: 214,
-      rotation: 3,
+      x: 20.5,
+      y: 210.5,
+      rotation: 0,
     });
     act(sim, 0, { type: 'deco_drop', housing: HOUSE });
     act(sim, 0, { type: 'deco_mode', housing: HOUSE, on: false });
-    expect(tubs(sim)).toEqual([expect.objectContaining({ x: 21.5, y: 214, rotation: 3 })]);
+    expect(tubs(sim)).toEqual([expect.objectContaining({ x: 20.5, y: 210.5, rotation: 0 })]);
     expect(housing(sim).stock.baquet).toBeUndefined();
     expect(stowedWasher(sim.content, sim.world)).toBeNull();
     wash(sim, 1);
@@ -171,9 +171,9 @@ describe('baquet de la maison du garde', () => {
       type: 'deco_take',
       housing: HOUSE,
       prop: 'baquet',
-      x: 21.5,
-      y: 214,
-      rotation: 3,
+      x: 20.5,
+      y: 210.5,
+      rotation: 0,
     });
     act(again, 0, { type: 'deco_drop', housing: HOUSE });
     act(again, 0, { type: 'deco_mode', housing: HOUSE, on: false });
