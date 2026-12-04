@@ -13,6 +13,9 @@
  * lente tirée de sa place. Un noeud qui touche un sol au bord droit (dallage, bâtiment, voie) ne
  * bouge pas, ni un noeud où trois natures se rejoignent.
  *
+ * Deux champs se partagent les noeuds (limites adoucies, puis chemins lissés posés dessus): chaque
+ * noeud bouge dans l'un au plus, et le fil du second s'attache aux noeuds déjà posés par le premier.
+ *
  * Logique pure et déterministe (hachage des coordonnées, aucun hasard): l'hôte et l'invité
  * voient la même ligne, continue d'une tuile à l'autre puisque le champ est celui du lieu.
  * Données: `reglages-lisieres.ts`.
@@ -31,6 +34,20 @@ export interface EdgeSource {
   readonly cells: Uint8Array;
   /** La case garde ses bords droits (sol rigide, emprise de bâtiment, nature cachée). */
   straight(index: number): boolean;
+  /**
+   * Le bord de la case revient à un autre champ (chemins lissés): un noeud qui la touche ne bouge
+   * pas ici, sauf s'il touche aussi une case que cet autre champ laisse en place (`kept`). Sans
+   * cette reprise, le noeud entre un chemin et le bord de l'eau ne bougerait dans aucun des deux,
+   * et le bord du chemin s'y pincerait sur la grille.
+   */
+  readonly elsewhere?: (index: number) => boolean;
+  readonly kept?: (index: number) => boolean;
+  /**
+   * Champ posé avant celui-ci sur le même treillis (limites adoucies sous les chemins lissés): ses
+   * noeuds déplacés servent d'attaches au fil, et le contrôle des replis compte les deux champs
+   * ensemble. Seuls les noeuds de ce champ-ci bougent.
+   */
+  readonly base?: EdgeField;
 }
 
 const INSIDE = 0;
@@ -125,6 +142,9 @@ export class EdgeField {
     const first = new Int32Array(vw * vh).fill(-1);
     const second = new Int32Array(vw * vh).fill(-1);
     const free: number[] = [];
+    // Noeuds repris à l'autre champ (bord d'un chemin près de l'eau): ils gardent le trait tendu du
+    // chemin, sans l'ondulation des limites adoucies.
+    const reclaimed = new Uint8Array(vw * vh);
     for (let vy = 0; vy < vh; vy++)
       for (let vx = 0; vx < vw; vx++) {
         const vi = vy * vw + vx;
@@ -145,6 +165,23 @@ export class EdgeField {
         ) {
           state[vi] = FIXED;
           continue;
+        }
+        const { elsewhere, kept } = source;
+        if (
+          elsewhere !== undefined &&
+          (elsewhere(north + west) ||
+            elsewhere(north + east) ||
+            elsewhere(south + west) ||
+            elsewhere(south + east))
+        ) {
+          if (
+            kept === undefined ||
+            !(kept(north + west) || kept(north + east) || kept(south + west) || kept(south + east))
+          ) {
+            state[vi] = FIXED;
+            continue;
+          }
+          reclaimed[vi] = 1;
         }
         const nw = cells[north + west] ?? 0;
         const ne = cells[north + east] ?? 0;
@@ -171,6 +208,19 @@ export class EdgeField {
         }
       }
 
+    // Déplacement des noeuds du champ de dessous (aucun s'il n'y en a pas, ou s'il n'a pas le
+    // même treillis).
+    const bx = new Float32Array(vw * vh);
+    const by = new Float32Array(vw * vh);
+    const base = source.base;
+    if (base?.columns === vw && base.rows === vh) {
+      const k = base.span / 127;
+      for (let vi = 0; vi < vw * vh; vi++) {
+        bx[vi] = -((base.bytes[vi * 2] ?? 128) - 128) * k;
+        by[vi] = -((base.bytes[vi * 2 + 1] ?? 128) - 128) * k;
+      }
+    }
+
     // Lissage: filtre (1, 2, 1) / 4 le long de la frontière, borné à `reach` autour du noeud.
     const dx = new Float32Array(vw * vh);
     const dy = new Float32Array(vw * vh);
@@ -187,17 +237,17 @@ export class EdgeField {
           const vx = vi % vw;
           const vy = Math.floor(vi / vw);
           // Places des deux voisins (noeud plus décalage), relatives au noeud, en mètres.
-          const ax = ((a % vw) - vx) * unit + (dx[a] ?? 0);
-          const ay = (Math.floor(a / vw) - vy) * unit + (dy[a] ?? 0);
-          const bx = ((b % vw) - vx) * unit + (dx[b] ?? 0);
-          const by = (Math.floor(b / vw) - vy) * unit + (dy[b] ?? 0);
-          let x = (dx[vi] ?? 0) * 0.5 + (ax + bx) * 0.25;
-          let y = (dy[vi] ?? 0) * 0.5 + (ay + by) * 0.25;
+          const ax = ((a % vw) - vx) * unit + (dx[a] ?? 0) + (bx[a] ?? 0);
+          const ay = (Math.floor(a / vw) - vy) * unit + (dy[a] ?? 0) + (by[a] ?? 0);
+          const cx = ((b % vw) - vx) * unit + (dx[b] ?? 0) + (bx[b] ?? 0);
+          const cy = (Math.floor(b / vw) - vy) * unit + (dy[b] ?? 0) + (by[b] ?? 0);
+          let x = (dx[vi] ?? 0) * 0.5 + (ax + cx) * 0.25;
+          let y = (dy[vi] ?? 0) * 0.5 + (ay + cy) * 0.25;
           if (settings.across === true) {
             // Le noeud ne bouge qu'en travers du fil (de son voisin a vers b): il ne glisse pas
             // le long de la frontière, tout son écart sert à la redresser.
-            const tx = bx - ax;
-            const ty = by - ay;
+            const tx = cx - ax;
+            const ty = cy - ay;
             const t2 = tx * tx + ty * ty;
             if (t2 > 1e-9) {
               const along = ((x - (dx[vi] ?? 0)) * tx + (y - (dy[vi] ?? 0)) * ty) / t2;
@@ -225,6 +275,7 @@ export class EdgeField {
     // Ondulation lente, en travers d'une frontière droite (dans les deux sens à un coin), puis
     // quelques passes qui lui rendent sa rondeur.
     for (const vi of free) {
+      if (reclaimed[vi] === 1) continue;
       const a = first[vi] ?? vi;
       const b = second[vi] ?? vi;
       const vx = vi % vw;
@@ -306,6 +357,9 @@ export class EdgeField {
             const d = c + 1;
             const corners = [a, b, c, d] as const;
             if (corners.every((vi) => (dx[vi] ?? 0) === 0 && (dy[vi] ?? 0) === 0)) continue;
+            // Les deux champs ensemble: c'est leur somme que lit le sol.
+            const ux = (vi: number): number => (dx[vi] ?? 0) + (bx[vi] ?? 0);
+            const uy = (vi: number): number => (dy[vi] ?? 0) + (by[vi] ?? 0);
             let least = Infinity;
             // Pentes du déplacement sur les côtés nord et sud (le long de x), ouest et est (de y).
             for (const [h, w] of [
@@ -326,10 +380,10 @@ export class EdgeField {
                 [b, d],
               ],
             ] as const) {
-              const xx = ((dx[h[1]] ?? 0) - (dx[h[0]] ?? 0)) * steps;
-              const yx = ((dy[h[1]] ?? 0) - (dy[h[0]] ?? 0)) * steps;
-              const xy = ((dx[w[1]] ?? 0) - (dx[w[0]] ?? 0)) * steps;
-              const yy = ((dy[w[1]] ?? 0) - (dy[w[0]] ?? 0)) * steps;
+              const xx = (ux(h[1]) - ux(h[0])) * steps;
+              const yx = (uy(h[1]) - uy(h[0])) * steps;
+              const xy = (ux(w[1]) - ux(w[0])) * steps;
+              const yy = (uy(w[1]) - uy(w[0])) * steps;
               least = Math.min(least, (1 - xx) * (1 - yy) - xy * yx);
             }
             if (least >= unfold) continue;

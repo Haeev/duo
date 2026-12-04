@@ -86,6 +86,31 @@ describe('chemins lissés (N4)', () => {
     expect(Math.max(...edges.map((y) => Math.abs(y - mean)))).toBeLessThan(0.25);
   });
 
+  it('le sentier de l’Île en biais raide ne se pince pas sur la grille près de l’eau', () => {
+    // Bord nord de x = 118 à 126: marches d'un mètre tous les 1 à 2 m (rangées 139 à 133), droite
+    // par le milieu des contremarches extrêmes. Écarts mesurés en travers de cette droite.
+    // Jusqu'au 2026-12-04, les noeuds entre le chemin et les cases qui touchent l'eau (x = 124 à
+    // 125, rangée 134) ne bougeaient dans aucun des deux champs: 0,63 m au pire. La demi-case
+    // borne le reste: aucune droite ne passe à moins de 0,60 m de tous les coins de cet escalier,
+    // plus que la portée (0,45 m); le bord garde une dent juste après chaque contremarche
+    // (0,48 m au pire, en x = 119,15).
+    const cos = Math.cos(Math.atan(0.625));
+    const line = (x: number): number => 138.5 - 0.625 * (x - 118);
+    const sentier = field.looks[field.names.indexOf('sentier')];
+    let grid = 0;
+    let shown = 0;
+    for (let x = 118; x <= 126.001; x += 0.05) {
+      let g = 130;
+      while (g < 141 && nameAt(x, g + 0.5) !== 'sentier') g += 1;
+      let y = 130;
+      while (y < 141 && relief.shownLookAt(x, y) !== sentier) y += 0.01;
+      grid = Math.max(grid, Math.abs(g - line(x)) * cos);
+      shown = Math.max(shown, Math.abs(y - line(x)) * cos);
+    }
+    expect(grid).toBeGreaterThan(0.45);
+    expect(shown).toBeLessThan(0.52);
+  });
+
   it('reste à moins d’une demi-case des cases, immobile près de l’eau, sans repli', () => {
     const paths = relief.paths;
     let worst = 0;
