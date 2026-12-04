@@ -113,6 +113,22 @@ export interface Lamp {
   readonly flickerPhase?: number;
   /** Son feu brûle aussi le jour (feux de fête); sinon il suit l'allumage de la lampe. */
   readonly burnsByDay?: boolean;
+  /**
+   * Flaque douce: ses deux tons se fondent au lieu de se couper net. Les appliques d'une pièce:
+   * plusieurs cœurs à bord net, qui se chevauchent à moitié, dessinaient au sol de grands lobes
+   * sombres lus comme des ombres portées sans objet (revue visuelle du 2026-12-04, défaut 1).
+   */
+  readonly soft?: boolean;
+  /**
+   * Lampe qui ne suit pas l'allumage du bourg (flaque d'un foyer): sa part `share` seule, de jour
+   * comme de nuit, à sa force propre.
+   */
+  readonly always?: boolean;
+  /**
+   * Flaque d'un foyer: elle respire avec sa braise (`INK_SETTINGS.fire.emberPeriod` et
+   * `emberPulse`), à cette phase, la même que celle du nuanceur pour les faces `braise`.
+   */
+  readonly emberPhase?: number;
 }
 
 /**
@@ -122,10 +138,11 @@ export interface Lamp {
  */
 export function lampPower(
   amount: number,
-  lamp: Pick<Lamp, 'phase' | 'share'>,
+  lamp: Pick<Lamp, 'phase' | 'share' | 'always'>,
   settings: typeof INK_SETTINGS.lamps = INK_SETTINGS.lamps,
 ): number {
   const share = lamp.share ?? 1;
+  if (lamp.always === true) return share;
   if (amount <= 0) return 0;
   if (lamp.phase === undefined) return share;
   const start = settings.from + lamp.phase * settings.spread;
@@ -342,6 +359,19 @@ export function applyOutdoorShare(uniforms: InkUniforms, outdoor: number): void 
   uniforms.uSeason.value.w = outdoor;
 }
 
+/**
+ * Force d'une lampe qui brûle à toute heure (flaque d'un foyer) selon l'allumage du bourg: en
+ * plein soleil sa lueur se lit à peine (`INK_SETTINGS.fire.hearthPool.day`), pleine dès que les
+ * lampes du soir atteignent `full`.
+ */
+export function dayShare(
+  lamps: number,
+  settings: typeof INK_SETTINGS.fire.hearthPool = INK_SETTINGS.fire.hearthPool,
+): number {
+  const t = Math.min(1, Math.max(0, lamps / settings.full));
+  return settings.day + (1 - settings.day) * t * t * (3 - 2 * t);
+}
+
 /** Pose une ambiance, les lampes et les fenêtres proches dans les uniformes communs. */
 export function applyAmbiance(
   uniforms: InkUniforms,
@@ -367,20 +397,34 @@ export function applyAmbiance(
   uniforms.uLampPos.value.forEach((slot, i) => {
     const lamp = lamps[i];
     const tint = uniforms.uLampTint.value[i];
-    const power = lamp === undefined || !lit ? 0 : lampPower(ambiance.lamps, lamp);
+    const always = lamp?.always === true;
+    const power = lamp === undefined || (!lit && !always) ? 0 : lampPower(ambiance.lamps, lamp);
     if (lamp === undefined || power <= 0) {
       slot.set(0, 0, 0, 0);
       tint?.set(0, 0, 0, 0);
       return;
     }
-    // Lampe d'un objet à flamme: elle vacille avec son feu (intensité, et un peu le rayon).
+    // Lampe d'un objet à flamme: elle vacille avec son feu (intensité, et un peu le rayon);
+    // flaque d'un foyer: elle respire avec sa braise, à la phase du nuanceur.
     const wave =
-      (lamp.flicker ?? 0) *
-      uniforms.uFire.value.y *
-      fireBeat(uniforms.uTime.value, lamp.flickerPhase ?? 0);
-    slot.set(lamp.x, lamp.y, lamp.z, lamp.radius * (1 + wave * 0.4));
+      lamp.emberPhase === undefined
+        ? (lamp.flicker ?? 0) *
+          uniforms.uFire.value.y *
+          fireBeat(uniforms.uTime.value, lamp.flickerPhase ?? 0)
+        : INK_SETTINGS.fire.emberPulse *
+          Math.sin(
+            (uniforms.uTime.value * Math.PI * 2) / INK_SETTINGS.fire.emberPeriod + lamp.emberPhase,
+          );
+    // Le signe du rayon dit au nuanceur la forme de la flaque (aucun uniforme de plus).
+    slot.set(
+      lamp.x,
+      lamp.y,
+      lamp.z,
+      (lamp.soft === true ? -1 : 1) * lamp.radius * (1 + wave * 0.4),
+    );
     const color = lamp.color ?? ambiance.lampColor;
-    const force = ambiance.lamps * power * (lamp.gain ?? 1) * (1 + wave);
+    const force =
+      (always ? dayShare(ambiance.lamps) : ambiance.lamps) * power * (lamp.gain ?? 1) * (1 + wave);
     tint?.set(color[0] * force, color[1] * force, color[2] * force, power);
   });
   const spill = ambiance.windowAmount > 0 && ambiance.spill > 0;
@@ -615,24 +659,39 @@ vec3 inkLight(vec3 base, vec3 wp, vec3 flatN, vec3 N, float foot, float inkGain,
   // Chaque lampe ajoute sa couleur dans sa flaque; la plus forte l'emporte là où deux se croisent.
   float pool = 0.0;
   vec3 lampLight = vec3(0.0);
+  // Flaques douces: parts mêlées en « écran » (a + b - ab) et non par le plus fort, qui laissait
+  // un pli sombre et net entre deux appliques.
+  float softShare = 0.0;
+  vec3 softTint = vec3(0.0);
   float casterSeen = uLampCaster >= 0.0 ? lampSeen(wp, flatN, tremble * 0.6) : 1.0;
   for (int i = 0; i < ${String(MAX_LAMPS)}; i++) {
-    float radius = uLampPos[i].w;
+    // Rayon négatif: flaque douce (applique d'une pièce, voir Lamp.soft).
+    float radius = abs(uLampPos[i].w);
     if (radius > 0.0) {
       vec3 d = uLampPos[i].xyz - wp;
       vec3 dn = normalize(d);
       // Portée comptée à plat, sur le cercle que la sphère de la lampe découpe à cette hauteur:
       // le cœur de la flaque couvre le pied de la lampe, pas seulement le dessus de sa cage.
       float disc = sqrt(max(radius * radius - d.y * d.y, 1e-4));
-      float reach = length(d.xz) / disc + (nz.g - 0.5) * 0.12 + (fine.g - 0.5) * 0.05;
+      float span = length(d.xz) / disc;
+      float reach = span + (nz.g - 0.5) * 0.12 + (fine.g - 0.5) * 0.05;
       float lampFacing = smoothstep(0.0, 0.08, dot(N, dn));
-      float ring = (1.0 - smoothstep(0.97, 1.0, reach)) * 0.45 + (1.0 - smoothstep(0.56, 0.59, reach)) * 0.55;
+      // Flaque douce: un seul dégradé, sans palier ni tremblé, qui s'éteint en douceur au-delà du
+      // rayon. Dans une pièce, le bord net du cœur (puis celui de la flaque) de plusieurs
+      // appliques dessinait au sol des lobes et des coins sombres pris pour des ombres sans objet.
+      float ring = uLampPos[i].w < 0.0
+        ? mix(1.0, 0.4, smoothstep(0.0, 1.0, span)) * (1.0 - smoothstep(1.0, 1.6, span))
+        : (1.0 - smoothstep(0.97, 1.0, reach)) * 0.45 + (1.0 - smoothstep(0.56, 0.59, reach)) * 0.55;
       float visible = abs(float(i) - uLampCaster) < 0.5 ? casterSeen : 1.0;
       float amount = ring * lampFacing * visible;
       pool = max(pool, amount * uLampTint[i].w);
-      lampLight = max(lampLight, uLampTint[i].rgb * amount);
+      if (uLampPos[i].w < 0.0) {
+        softShare = softShare + amount - softShare * amount;
+        softTint = max(softTint, uLampTint[i].rgb);
+      } else lampLight = max(lampLight, uLampTint[i].rgb * amount);
     }
   }
+  lampLight = max(lampLight, softTint * softShare);
   float spill = uWinColor.a > 0.0 ? windowSpill(wp, N, tremble * 0.5) : 0.0;
   light += lampLight + uWinColor.rgb * uWinColor.a * spill;
   float glow = max(pool, spill);
@@ -811,7 +870,9 @@ void main() {
   float fireOn = uInner.x > 1.5 ? uInner.w : 1.0;
   bool tongue = aInk.z > ${String(KIND.fire - 0.5)} && aInk.z < ${String(KIND.fire + 0.5)};
   float seat = model[3].x * 2.37 + model[3].z * 3.53;
-  vFire = vec2(0.0, seat + aInk.w * 2.399);
+  // Foyer d'un bâtiment (uInner.x à 1): une seule phase, celle de sa place, que la flaque posée
+  // devant sa baie reprend côté processeur (Lamp.emberPhase).
+  vFire = vec2(0.0, seat + (uInner.x > 0.5 && uInner.x < 1.5 ? 0.0 : aInk.w * 2.399));
   if (tongue) {
     float tall = floor(aInk.x) * 0.01;
     float along = fract(aInk.x);
@@ -1231,6 +1292,9 @@ void main() {
       inkGain = 0.0;
       drawn = vec4(0.0, 0.0, 0.5, 0.5);
     }
+    // Volume effacé devant le joueur: ni hachures ni noirs, sinon ils restent dessinés en gris
+    // par-dessus le toit transparent (revue du 2026-12-04, défaut 6).
+    inkGain *= 1.0 - step(0.5, uFaded);
     color = inkLight(base, vWorld, N, bent, flatGround > 0.5 ? 100.0 : vFoot, inkGain, joint * ${INK_SETTINGS.ground.jointLift.toFixed(2)});
     // Noir plein sous les touffes, du côté détourné du soleil: il détache une masse de la suivante.
     float under = leafy * smoothstep(0.0, -0.16, N.y) * smoothstep(0.3, -0.05, dot(N, uSunDir));

@@ -154,6 +154,13 @@ export const RENDER_SETTINGS = {
      * il ne s'efface que si le rayon du personnage vers la caméra passe sous son dessus.
      */
     profile: { minSpan: 8, cell: 0.5 },
+    /**
+     * Poteaux: ces modèles (un fût mince qui porte une plaque ou des bras) ne s'effacent jamais.
+     * Ils ne cachent qu'une tranche du personnage, et effacés ils se lisaient en fantôme au
+     * milieu du pré (revue du 2026-12-04, défaut 10: `panneau-6`). Les lampes sur fût en sont
+     * déjà exemptées par leur lumière (`description.ts`).
+     */
+    slender: ['fingerpost', 'platform-sign', 'lampion-pole'] as readonly string[],
   },
 
   target: {

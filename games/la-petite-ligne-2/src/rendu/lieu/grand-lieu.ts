@@ -54,7 +54,7 @@ import {
 import { RENDER_SETTINGS } from '../reglages';
 import { ResourceTracker } from '../ressources';
 import { DECOR_MANIFEST } from './decors-manifeste';
-import { type BuildingLight, gameLightSheets } from './eclairage';
+import { type BuildingLight, gameLightSheets, type HearthLamp, hearthLamp } from './eclairage';
 import { type Footprint, KeepOut } from './emprises';
 import { type LandmarkPose, landmarkPoses, layRuns, sortAvailable } from './files';
 import { layTrackBeds } from './lits-de-voie';
@@ -194,6 +194,8 @@ interface LitBuilding {
   state: string | null;
   /** L'état montré n'éclaire pas (maison vide): la vie du bourg ne l'allume pas. */
   dark: boolean;
+  /** Flaques de son foyer (`lumieres.flaque` de la fiche): elles suivent `hearth`. */
+  readonly pools: readonly HearthLamp[];
 }
 
 /** Ouvertures du manifeste, du repère du bâtiment à celui du lieu. */
@@ -383,15 +385,27 @@ export class TiledPlace {
           };
           tileModels.push(modeled);
           models.set(tile, tileModels);
+          const windows = placeWindows(model.windows, rect);
+          // Flaque du foyer devant sa baie, déclarée par la fiche: une lampe du dehors de plus,
+          // éteinte tant qu'on n'y travaille pas (aucun emplacement de lampe pris).
+          const pool = sheets?.get(shape.id)?.pool ?? null;
+          const pools =
+            pool === null
+              ? []
+              : windows
+                  .filter((w) => w.hearth === true)
+                  .map((w) => hearthLamp(w, pool, rect.x + rect.w / 2, rect.y + rect.h / 2));
+          this.outdoorLamps.push(...pools);
           this.lit.set(shape.id, {
             inner,
             hearth,
-            windows: placeWindows(model.windows, rect),
+            windows,
             model,
             modeled,
             wall: `${shape.id}-murs`,
             state: null,
             dark: false,
+            pools,
           });
         }
         buildings.set(tile, kept);
@@ -906,6 +920,7 @@ export class TiledPlace {
       inner.z = toward(inner.z, goal.upper);
       entry.hearth.value = toward(entry.hearth.value, goal.hearth ?? 0);
       for (const w of entry.windows) w.power = w.hearth === true ? entry.hearth.value : inner.y;
+      for (const pool of entry.pools) pool.share = entry.hearth.value;
     }
   }
 

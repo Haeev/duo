@@ -18,7 +18,7 @@
  */
 import * as v from 'valibot';
 import type { PlaceContent } from '../../donnees/charger';
-import type { LIT_BY_ACTIVITY, LIT_LEVELS } from '../../donnees/schemas/batiment';
+import type { HearthPool, LIT_BY_ACTIVITY, LIT_LEVELS } from '../../donnees/schemas/batiment';
 import {
   BuildingLightingSchema,
   BuildingLightsSchema,
@@ -26,6 +26,8 @@ import {
 } from '../../donnees/schemas/batiment';
 import { isTrading } from '../../simulation/commerces/prix';
 import { currentEntry, goalOf, inRange, type Look } from '../../simulation/habitants/planning';
+import { firePhase, hex } from '../encre/couches';
+import type { Lamp, WindowLight } from '../encre/matiere';
 import { INK_SETTINGS } from '../encre/reglages';
 import { keyDraw } from './decors-manifeste';
 import { buildingStates } from './presents';
@@ -53,6 +55,8 @@ export interface LightSheet {
   readonly activities: ReadonlyMap<string, LitByActivity>;
   /** États où rien n'éclaire (`etats.<nom>.eteint`). */
   readonly darkStates: ReadonlySet<string>;
+  /** Flaque posée au sol devant la baie du foyer quand on y travaille (`lumieres.flaque`). */
+  readonly pool: HearthPool | null;
 }
 
 export type LightSheets = ReadonlyMap<string, LightSheet>;
@@ -87,6 +91,7 @@ export function lightSheets(
       lighting: sheet.eclairage ?? [],
       rooms: new Map(Object.entries(sheet.lumieres?.interieurs ?? {})),
       activities: new Map((sheet.lumieres?.activites ?? []).map((a) => [a.activite, a.allume])),
+      pool: sheet.lumieres?.flaque ?? null,
       darkStates: new Set(
         Object.entries(sheet.etats ?? {}).flatMap(([name, s]) => (s.eteint === true ? [name] : [])),
       ),
@@ -274,4 +279,35 @@ export function buildingLights(
   for (const [id, shown] of states)
     if (sheets.get(id)?.darkStates.has(shown) === true) out.delete(id);
   return out;
+}
+
+/** Flaque d'un foyer: une lampe dont on règle la part (`share`) d'après le travail au foyer. */
+export interface HearthLamp extends Lamp {
+  share: number;
+}
+
+/**
+ * La flaque d'un foyer (`lumieres.flaque` de la fiche), posée devant sa baie (`window`, repère du
+ * lieu, normale vers le dehors). `seatX`, `seatZ`: place du maillage du bâtiment (milieu de son
+ * emprise), d'où le nuanceur tire la phase de sa braise. Éteinte (`share` nul) jusqu'à ce que
+ * `lightBuildings` lui donne la part du foyer: elle n'existe que pendant le travail.
+ */
+export function hearthLamp(
+  window: WindowLight,
+  pool: HearthPool,
+  seatX: number,
+  seatZ: number,
+): HearthLamp {
+  return {
+    x: window.x + window.nx * pool.recul,
+    y: pool.hauteur,
+    z: window.z + window.nz * pool.recul,
+    radius: pool.rayon,
+    shadow: false,
+    color: hex(pool.couleur),
+    gain: pool.force,
+    always: true,
+    emberPhase: firePhase(seatX, seatZ),
+    share: 0,
+  };
 }

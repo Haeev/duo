@@ -551,6 +551,11 @@ export const INK_SETTINGS = {
      */
     hearthFade: [0.2, 2.5] as const,
     /**
+     * Flaque posée devant la baie d'un foyer (`lumieres.flaque` de la fiche): part de sa force en
+     * plein jour (le soleil l'écrase), pleine quand les lampes du soir atteignent `full`.
+     */
+    hearthPool: { day: 0.4, full: 0.4 },
+    /**
      * Lampe portée par un objet à flamme, par famille de modèle: `flicker`, part de l'intensité qui
      * vacille (la flaque respire aussi un peu: 40 % de cette part sur son rayon); `day`: le feu
      * brûle aussi le jour (feux de fête), sinon il suit l'allumage de la lampe. Une famille

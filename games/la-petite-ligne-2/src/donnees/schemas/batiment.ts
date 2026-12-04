@@ -236,8 +236,33 @@ export const BuildingLightsSchema = v.strictObject({
       v.maxLength(8),
     ),
   ),
+  /**
+   * Flaque chaude que le foyer pose au sol devant sa baie (celle des `lueurs` à `foyer` du
+   * manifeste) tant qu'on y travaille, et qui respire avec sa braise. Une flaque de lumière comme
+   * celles des réverbères (aucune lumière de plus), allumée de jour comme de nuit.
+   */
+  flaque: v.exactOptional(
+    v.strictObject({
+      /** Rayon de la flaque (m). */
+      rayon: v.pipe(FiniteSchema, v.minValue(0.5), v.maxValue(6)),
+      /**
+       * Place du foyer de la lampe le long de la normale de la baie, depuis le nu du mur (m).
+       * Négatif: dans la baie, derrière le nu; la façade autour ne s'éclaire pas alors (elle
+       * tourne le dos à la lampe), seul le sol devant reçoit la flaque.
+       */
+      recul: v.pipe(FiniteSchema, v.minValue(-2), v.maxValue(3)),
+      /** Hauteur du foyer de la lampe au-dessus du sol (m). */
+      hauteur: v.pipe(FiniteSchema, v.minValue(0.2), v.maxValue(4)),
+      /** Force de la teinte ajoutée (1: celle d'un réverbère allumé). */
+      force: v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(2)),
+      /** Teinte de la flaque, `#rrggbb` (couleur d'écran). */
+      couleur: v.pipe(v.string(), v.regex(/^#[0-9a-f]{6}$/)),
+      pourquoi: v.pipe(v.string(), v.minLength(10), v.maxLength(200)),
+    }),
+  ),
 });
 export type BuildingLights = v.InferOutput<typeof BuildingLightsSchema>;
+export type HearthPool = NonNullable<BuildingLights['flaque']>;
 
 export const BuildingSheetSchema = v.strictObject({
   schema: FileVersionSchema,

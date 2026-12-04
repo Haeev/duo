@@ -49,6 +49,48 @@ export function lightDirection(azimuthDeg: number, elevationDeg: number, out: Ve
   );
 }
 
+/**
+ * Lumière qui entre par les fenêtres d'une pièce (unitaire, vers la lumière, dans `out`). Elle ne
+ * monte pas plus haut que `maxElevationDeg`. Entre deux repères dont les azimuts s'opposent (le
+ * soleil couchant à l'ouest, puis la lune à l'est-sud-est), mêler les deux directions faisait
+ * passer la lumière par le zénith puis par d'autres fenêtres après le coucher: ici le soleil
+ * descend jusqu'à l'horizon sur son azimut, puis la lune monte sur le sien. Au ras de l'horizon
+ * le sol ne reçoit plus rien (rien ne tombe au sol par les fenêtres au crépuscule).
+ */
+export function roomLightDirection(
+  minutes: number,
+  keys: readonly LightKey[],
+  maxElevationDeg: number,
+  out: Vector3,
+): Vector3 {
+  const { from, to, t } = keySpan(minutes, keys);
+  const turn = Math.abs(((((to.azimuthDeg - from.azimuthDeg) % 360) + 540) % 360) - 180);
+  if (turn > ROOM_TURN_DEG) {
+    const setting = t < 0.5;
+    const elevation = setting ? from.elevationDeg * (1 - 2 * t) : to.elevationDeg * (2 * t - 1);
+    return lightDirection(
+      setting ? from.azimuthDeg : to.azimuthDeg,
+      Math.min(elevation, maxElevationDeg),
+      out,
+    );
+  }
+  // La course ordinaire du soleil: les deux directions mêlées, comme dehors.
+  lightDirection(from.azimuthDeg, from.elevationDeg, out);
+  lightDirection(to.azimuthDeg, to.elevationDeg, roomScratch);
+  out.lerp(roomScratch, t).normalize();
+  // Le soleil garde son azimut mais ne monte pas plus haut que le réglage.
+  const top = Math.sin(maxElevationDeg * DEG);
+  if (out.y <= top) return out;
+  const flat = Math.hypot(out.x, out.z) || 1;
+  const reach = Math.sqrt(1 - top * top) / flat;
+  return out.set(out.x * reach, top, out.z * reach);
+}
+
+const roomScratch = new Vector3();
+
+/** Écart d'azimut (degrés) au-delà duquel deux repères sont deux astres et non une course. */
+const ROOM_TURN_DEG = 100;
+
 /** Part de nuit de 0 (plein jour) à 1 (nuit), d'après la force de la lumière principale. */
 export function nightShare(minutes: number, keys: readonly LightKey[]): number {
   const { from, to, t } = keySpan(minutes, keys);

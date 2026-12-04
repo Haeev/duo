@@ -23,6 +23,7 @@ import {
   type WebGLRenderer,
   WebGLRenderTarget,
 } from 'three';
+import { FADED_SHADOWLESS } from '../fondu';
 import type { InkUniforms, Lamp } from './matiere';
 import { INK_SETTINGS } from './reglages';
 
@@ -56,7 +57,7 @@ export interface ViewCull {
 }
 
 interface Caster {
-  userData: { [SHADOW_ONLY]?: unknown };
+  userData: { [SHADOW_ONLY]?: unknown; [FADED_SHADOWLESS]?: unknown };
   isMesh?: boolean;
   isInstancedMesh?: boolean;
   isSkinnedMesh?: boolean;
@@ -159,7 +160,8 @@ export class StageSort {
         object.layers.disable(0);
         if (!shown) pending = true;
       }
-      let casts = shown && mesh.castShadow;
+      // Un volume effacé devant le joueur (`Fadable`) ne porte plus d'ombre.
+      let casts = shown && mesh.castShadow && mesh.userData[FADED_SHADOWLESS] !== true;
       if (casts && !this.depth.has(shape)) {
         if (admitted) {
           casts = false;
