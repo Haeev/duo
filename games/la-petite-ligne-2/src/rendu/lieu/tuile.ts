@@ -359,13 +359,50 @@ function waterOf(kit: TileKit, tile: number): BufferGeometry | null {
     x >= 0 && y >= 0 && x < width && y < height && looks[cells[y * width + x] ?? 0]?.water === true;
   // Sol en relief: la nappe déborde d'une case sur la terre. La ligne d'eau est alors là où la
   // berge passe sous la surface (limites adoucies comprises), plus au bord des cases.
+  // Un gué (`ford`) est sous la nappe: l'eau passe entre ses dalles.
   const covered = (x: number, y: number): boolean => {
     if (wet(x, y)) return true;
     if (relief === null) return false;
+    if (looks[cells[y * width + x] ?? 0]?.ford === true) return true;
     for (let dy = -1; dy <= 1; dy++)
       for (let dx = -1; dx <= 1; dx++) if (wet(x + dx, y + dy)) return true;
     return false;
   };
+  // Frange claire le long des rives (rendu encré): près de la terre, la nappe est serrée et
+  // chaque sommet porte sa distance à la rive affichée (le nuanceur n'a plus à lire la carte du
+  // sol); plus loin, des bandes d'un seul tenant, à distance pleine.
+  const near = (x: number, y: number): boolean => {
+    if (relief === null) return false;
+    for (let dy = -2; dy <= 2; dy++)
+      for (let dx = -2; dx <= 2; dx++) if (!wet(x + dx, y + dy)) return true;
+    return false;
+  };
+  const steps = relief?.shore.steps ?? 1;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  const shores: number[] = [];
+  const fine = (x: number, y: number): void => {
+    if (relief === null) return;
+    positions.length = 0;
+    normals.length = 0;
+    indices.length = 0;
+    shores.length = 0;
+    for (let j = 0; j <= steps; j++)
+      for (let i = 0; i <= steps; i++) {
+        positions.push(x + i / steps, level, y + j / steps);
+        normals.push(0, 1, 0);
+        shores.push(relief.shoreDistance(x + i / steps, y + j / steps));
+      }
+    for (let j = 0; j < steps; j++)
+      for (let i = 0; i < steps; i++) {
+        const a = j * (steps + 1) + i;
+        const b = a + steps + 1;
+        indices.push(a, b, b + 1, a, b + 1, a + 1);
+      }
+    builder.sheet(positions, normals, indices, white[0] ?? color, shores);
+  };
+  if (relief !== null) builder.shore(2);
   for (let y = y0; y < y1; y++) {
     let x = x0;
     while (x < x1) {
@@ -373,8 +410,13 @@ function waterOf(kit: TileKit, tile: number): BufferGeometry | null {
         x++;
         continue;
       }
+      if (near(x, y)) {
+        fine(x, y);
+        x++;
+        continue;
+      }
       let end = x + 1;
-      while (end < x1 && covered(end, y)) end++;
+      while (end < x1 && covered(end, y) && !near(end, y)) end++;
       builder.quad(
         [
           [x, level, y],

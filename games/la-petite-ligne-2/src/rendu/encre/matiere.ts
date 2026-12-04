@@ -1270,7 +1270,14 @@ void main() {
       float glint = step(abs(wave - 1.17), 0.012) * step(0.62, texture(uNoise, g * 0.07 + 0.5).b);
       float shallow = 0.0;
       float shore = 0.0;
-      if (uGroundRect.z > 0.0) {
+      if (vShore > 0.5) {
+        // Nappe d'un grand lieu en relief: chaque sommet porte sa distance à la rive affichée
+        // (rive arrondie comprise), la frange suit une courbe et non les marches de la grille.
+        float wob = texture(uNoise, g * 0.21 + vec2(t * 0.02, 0.0)).b;
+        float d = vShore - 1.0;
+        shore = step(d, ${INK_SETTINGS.water.shore[0].toFixed(2)} * (0.75 + wob * 0.5));
+        shallow = step(d, ${INK_SETTINGS.water.shore[1].toFixed(2)} * (0.75 + wob * 0.5));
+      } else if (uGroundRect.z > 0.0) {
         vec2 gs = groundPoint(g);
         float wob = texture(uNoise, g * 0.21 + vec2(t * 0.02, 0.0)).b;
         float r1 = ${INK_SETTINGS.water.shore[0].toFixed(2)} * (0.75 + wob * 0.5);

@@ -138,9 +138,21 @@ export const EauRailSchema = v.strictObject({
       raison: v.exactOptional(Pourquoi),
     }),
   ),
-  /** Franchissements (pont, gué, passage à niveau...). */
+  /**
+   * Franchissements (pont, gué, passage à niveau...). `tablier`: nature de sol des cases d'eau
+   * qu'il couvre (une entrée de `GROUND_LOOKS` du rendu, `gue` pour des dalles affleurantes);
+   * absent: `ouvrage`, un tablier de planches.
+   */
   ouvrages: v.array(
-    v.strictObject({ id: Id, nature: Texte, x: Num, y: Num, r: Num, raison: Pourquoi }),
+    v.strictObject({
+      id: Id,
+      nature: Texte,
+      tablier: v.exactOptional(Id),
+      x: Num,
+      y: Num,
+      r: Num,
+      raison: Pourquoi,
+    }),
   ),
 });
 

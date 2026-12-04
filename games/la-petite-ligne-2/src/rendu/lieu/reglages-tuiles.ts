@@ -17,6 +17,21 @@ export interface GroundLook {
   readonly hidden?: boolean;
   /** Case d'eau: surface animée à `waterLevel`, berges verticales autour. */
   readonly water?: boolean;
+  /**
+   * Gué: la nappe de l'eau passe sur la case (son tablier est posé au fond, à fleur d'eau), mais
+   * elle n'est pas de l'eau pour le reste du rendu (aucune berge ne descend vers elle).
+   */
+  readonly ford?: boolean;
+  /**
+   * Abords d'un tablier: les cases des natures `over` qui y mènent tout droit, sur `cells` cases
+   * au plus, prennent la nature `nature` (la route qui descend au gué en rampe de terre au lieu
+   * de tomber dans l'eau). Rendu seulement: la marche et les collisions restent sur la grille.
+   */
+  readonly approach?: {
+    readonly nature: string;
+    readonly cells: number;
+    readonly over: readonly string[];
+  };
   /** Bord assombri là où elle touche une autre nature (bas-côté d'un chemin). */
   readonly verge?: number;
   /**
@@ -145,7 +160,18 @@ export const GROUND_LOOKS: Readonly<Record<string, GroundLook>> = {
   chemin: { color: '#c7a676', surface: 'terre', verge: 0.9 },
   sentier: { color: '#b4a06c', surface: 'terre', verge: 0.94 },
   voie: { color: '#857c72', surface: 'gravier' },
+  // Tablier d'un ouvrage sur l'eau. `ouvrage`: des planches (ponton, passerelle), tablier par
+  // défaut; un ouvrage du plan en choisit un autre par sa clé `tablier` (recette dans le README).
   ouvrage: { color: '#8a6748', surface: 'bois' },
+  // Le gué de dalles: grosses pierres plates au fond, l'eau passe entre elles (profil `gue` de
+  // `reglages-relief.ts`); la route y descend par une rampe de terre de deux mètres.
+  gue: {
+    color: '#b5ad99',
+    surface: 'pave',
+    ford: true,
+    approach: { nature: 'rampe-de-gue', cells: 2, over: ['route', 'rue', 'chemin', 'sentier'] },
+  },
+  'rampe-de-gue': { color: '#a5865f', surface: 'terre', verge: 0.9 },
   eau: { color: '#4d8aa0', surface: 'eau', water: true },
   batiment: { color: '#a59b8c', surface: 'pave' },
   quai: { color: '#cfc4b0', surface: 'pave' },

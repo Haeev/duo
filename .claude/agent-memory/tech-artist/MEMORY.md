@@ -345,3 +345,11 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Un commentaire avec des accents graves dans un nuanceur écrit en gabarit TypeScript ferme le gabarit: page blanche de l'Atelier (« ne démarre pas: aucune erreur relevée »), `tsc` le dit tout de suite.
 - Atelier, vue `jeu`: le point visé est le sujet de l'occultation, comme le joueur en jeu: un meuble haut au milieu d'une pièce cadrée sur son centre est fondu (meules du moulin), ce n'est pas un défaut.
 - Phase de braise d'un bâtiment: `seat` (place du maillage = milieu de l'emprise) seul, sans le numéro de morceau, pour que le processeur la reprenne (`firePhase`).
+
+## Gué, rives et nappe d'eau (2026-12-04, `src/rendu/lieu/rives.ts`)
+
+- Les tests du relief lient hauteur et teinte (`lisieres.test.ts`, « pose la berge »): sous une teinte de terre pas plus de 12 cm sous l'eau, une teinte d'eau sur une case de terre reste sous la surface. Une ligne d'eau indépendante des limites adoucies doit borner le fond par des planchers et plafonds continus (distance signée exacte au bord des cases, pente `sink`), pondérés par le décalage: sinon marche dans `relief.test.ts` et fente contre l'assise d'un bâtiment (`apron`).
+- Flouter la distance signée (pas le masque d'eau): une rive droite ne bouge pas, une rigole d'une case reste ouverte si l'on interdit au flou de rendre terre une case étroite.
+- Frange claire de l'eau: distance à la rive portée par les sommets de la nappe (`aInk.w`, nappe 2 x 2 près de la terre) au lieu de 8 lectures de la carte du sol par point: moins cher par pixel, et plus de marches.
+- Un code de légende ajouté par l'outil du plan casse `plan-vers-lieu.test.ts` (« ancien export », 14 codes): ajouter une nature dans l'assembleur, après les sols (`outils/lieu/assembler.ts`).
+- Fond des joints d'un dallage en bandes par rang: 944 triangles de moins sur la tuile de la place, sans rien changer à l'image.
