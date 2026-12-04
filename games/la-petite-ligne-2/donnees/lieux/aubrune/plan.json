@@ -247,13 +247,14 @@
       "largeur": 3,
       "pts": [
         [140, 127.5],
+        [142, 128.4],
         [146, 131],
         [150.5, 133.3],
         [153, 135]
       ],
       "source": { "type": "eau", "id": "bief" },
       "exutoire": { "type": "eau", "id": "aubrune" },
-      "raison": "l'eau qui a fait tourner la roue retourne à la rivière: le canal passe sous les madriers (planches_fuite) puis reste ouvert sur 5 m à l'est du passage, en eau libre, jusqu'à la rive de l'Aubrune; il ne s'arrête plus sur la berge (revue visuelle 2, N2)"
+      "raison": "l'eau qui a fait tourner la roue retourne à la rivière: le canal passe sous les madriers (planches_fuite) puis reste ouvert sur 5 m à l'est du passage, en eau libre, jusqu'à la rive de l'Aubrune; il ne s'arrête plus sur la berge (revue visuelle 2, N2); il ne s'ouvre vers le sud-est qu'après le bout du coursier (x 140,5), pour que la berge sud du bief file droit jusqu'à la joue de pierre au droit de la roue (revue visuelle 3, L1)"
     },
     {
       "id": "ru",
@@ -3228,6 +3229,11 @@
         "pourquoi": "le jardin des cheminots: un carré bêché contre le pignon ouest du logement cheminot-o, entre la maison et la haie de la lisière qui l'abrite du vent; à deux pas de la porte et du tonneau de la gouttière (149.5, 110.5); l'allée d'un mètre (x 149) longe le pignon"
       },
       {
+        "sol": "batiment",
+        "rect": [135, 129, 6, 1],
+        "pourquoi": "la berge sud du bief maçonnée au droit de la roue (revue visuelle 3, L1): l'assise de pierre du moulin, plane et à bord franc, prolonge la joue sud du coursier jusqu'à la terre, sans filet d'eau entre les deux; elle court sur la longueur du coursier (x 135,5 à 140,5). Nature batiment: la seule assise de pierre à bord droit du même ton que la joue"
+      },
+      {
         "sol": "galets",
         "rect": [184, 128, 8, 2],
         "pourquoi": "la grève aux coquillages, au pied du chemin de la berge"
@@ -3446,10 +3452,10 @@
       "id": "reverbere-parvis",
       "type": "reverbere",
       "modele": "street-lantern",
-      "x": 257.5,
+      "x": 256.5,
       "y": 81,
       "rotation": 0,
-      "pourquoi": "sur le parvis, à gauche du portail en sortant: on trouve la rue de l'Église en quittant l'office du soir",
+      "pourquoi": "sur le parvis, à gauche du portail en sortant, à 3 m de son axe (revue 3, N17): il éclaire la sortie sans se dresser devant le portail à la caméra du jeu; on trouve la rue de l'Église en quittant l'office du soir",
       "regarde": null,
       "acte": 1
     },
@@ -7796,9 +7802,9 @@
       "type": "roseaux",
       "modele": "reeds",
       "x": 232.5,
-      "y": 33.5,
+      "y": 34,
       "rotation": 0,
-      "pourquoi": "touffe de roseaux au pied de la rive nord, là où le ru entre: l'eau y est basse et le sol détrempé",
+      "pourquoi": "touffe de roseaux sur la ligne de rive nord, les pieds dans l'eau basse, à l'ouest de l'entrée du ru: l'eau y est calme et peu profonde",
       "regarde": null,
       "acte": 3
     },
@@ -7807,9 +7813,9 @@
       "type": "roseaux",
       "modele": "reeds",
       "x": 233.5,
-      "y": 33.5,
+      "y": 34,
       "rotation": 1,
-      "pourquoi": "deuxième touffe, collée à la première et tournée d'un quart: ils poussent en bande le long de la rive nord, au pied de la bonde du ru",
+      "pourquoi": "deuxième touffe, collée à la première sur la même ligne de rive et tournée d'un quart: les roseaux poussent en bande le long de la rive nord",
       "regarde": null,
       "acte": 3
     },
@@ -7818,9 +7824,9 @@
       "type": "roseaux",
       "modele": "reeds",
       "x": 241.5,
-      "y": 33.5,
+      "y": 34.5,
       "rotation": 2,
-      "pourquoi": "touffe de roseaux de l'autre côté de l'entrée du ru, pour fermer la bande de la rive nord",
+      "pourquoi": "touffe de l'autre côté de l'entrée du ru, sur la ligne de rive (elle était sur l'herbe, revue 3, L4), les pieds dans l'eau",
       "regarde": null,
       "acte": 3
     },
@@ -7828,10 +7834,10 @@
       "id": "etang-roseaux-4",
       "type": "roseaux",
       "modele": "reeds",
-      "x": 244.5,
+      "x": 243.8,
       "y": 36.5,
       "rotation": 3,
-      "pourquoi": "dernière touffe sur la rive est, côté sentier de la digue: le sol y reste humide",
+      "pourquoi": "dernière touffe sur la ligne de rive est, côté sentier de la digue, les pieds dans l'eau (elle était sur l'herbe, revue 3, L4)",
       "regarde": null,
       "acte": 3
     },
@@ -7894,10 +7900,10 @@
       "id": "etang-nenuphars-1",
       "type": "nenuphars",
       "modele": "water-lilies",
-      "x": 240.5,
-      "y": 39.5,
+      "x": 243.5,
+      "y": 38.5,
       "rotation": 0,
-      "pourquoi": "tache de nénuphars dans l'eau calme et basse de l'est de l'étang, loin du coin de pêche (ouest): les lignes ne s'y prennent pas",
+      "pourquoi": "tache moyenne au pied de la rive est, sous la touffe de roseaux 4, entre la grande tache et les feuilles seules: eau calme et basse, loin du coin de pêche (ouest)",
       "regarde": null,
       "acte": 3
     },
@@ -7905,10 +7911,10 @@
       "id": "etang-nenuphars-2",
       "type": "nenuphars",
       "modele": "water-lilies",
-      "x": 241.5,
-      "y": 40.5,
+      "x": 232.5,
+      "y": 35.5,
       "rotation": 1,
-      "pourquoi": "deuxième plaque collée à la première et tournée d'un quart: les nénuphars s'étendent en tache, pas en carré",
+      "pourquoi": "tache moyenne devant les roseaux de la rive nord, à l'ouest de l'entrée du ru: hors du courant, à 6 m du coin de pêche",
       "regarde": null,
       "acte": 3
     },
@@ -7919,7 +7925,62 @@
       "x": 237.5,
       "y": 43.5,
       "rotation": 2,
-      "pourquoi": "petite tache au sud-est, dans le fond bas près de la pierre qui affleure: les nénuphars prennent racine où l'eau est peu profonde",
+      "pourquoi": "petite tache au sud, dans le fond bas, à côté de la grande tache de la pierre qui affleure: les nénuphars prennent racine où l'eau est peu profonde",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "enseigne-forge",
+      "type": "enseigne-de-forge",
+      "modele": "forge-sign",
+      "x": 263.6,
+      "y": 106.5,
+      "rotation": 0,
+      "pourquoi": "l'enseigne de fer de Mado au pignon sud, sur la Grand-Route, entre l'angle ouest et la baie: la potence avance au-dessus de la rue, on lit le fer à cheval de profil en venant de la halte comme de la place",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "etang-nenuphars-larges-1",
+      "type": "nenuphars-larges",
+      "modele": "water-lilies-large",
+      "x": 241,
+      "y": 37,
+      "rotation": 0,
+      "pourquoi": "la grande tache de l'étang, dans l'anse calme du nord-est entre les roseaux 3 et 4, à l'écart du courant du ru",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "etang-nenuphars-larges-2",
+      "type": "nenuphars-larges",
+      "modele": "water-lilies-large",
+      "x": 240,
+      "y": 43,
+      "rotation": 1,
+      "pourquoi": "tache de 2 m au sud-est, au-dessus de la pierre qui affleure: le fond y remonte, l'eau est basse et calme",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "etang-nenuphars-petits-1",
+      "type": "nenuphars-petits",
+      "modele": "water-lilies-small",
+      "x": 243.5,
+      "y": 40.5,
+      "rotation": 1,
+      "pourquoi": "quelques feuilles seules contre la rive est, au bout de la tache du nord-est: la colonie s'étend le long du bord",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "etang-nenuphars-petits-2",
+      "type": "nenuphars-petits",
+      "modele": "water-lilies-small",
+      "x": 234.5,
+      "y": 34.5,
+      "rotation": 2,
+      "pourquoi": "feuilles seules au pied de la touffe de roseaux 2, avant le courant du ru: le bord de la colonie de la rive nord",
       "regarde": null,
       "acte": 3
     },
@@ -10093,12 +10154,12 @@
       "meubles": [
         {
           "id": "forge-foyer",
-          "type": "four",
-          "modele": "four",
+          "type": "foyer-de-forge",
+          "modele": "forge-hearth",
           "x": 2.5,
           "y": 0.5,
           "rotation": 0,
-          "pourquoi": "le foyer contre le mur nord, sous la hotte et la cheminée de forge"
+          "pourquoi": "le foyer de forge (aire de brique ouverte, et non plus un four à pain: revue 3, L2) contre le mur nord, sous la hotte et la cheminée de forge; sa tuyère, au flanc ouest, reçoit la buse du soufflet posé juste à l'ouest"
         },
         {
           "id": "forge-haches",
@@ -10182,15 +10243,6 @@
           "pourquoi": "l'eau de pluie où l'on remplit le seau de trempe, dans le coin sud-ouest près de la porte: le seau se remplit en deux pas"
         },
         {
-          "id": "forge-tabouret",
-          "type": "tabouret-de-ferme",
-          "modele": "stool-farm",
-          "x": 1.5,
-          "y": 2.5,
-          "rotation": 3,
-          "pourquoi": "le tabouret bas de Mado à côté de l'établi: elle s'y assied pour ferrer et pour limer les petites pièces, hors de l'allée de la porte au foyer"
-        },
-        {
           "id": "forge-lampe",
           "type": "lampe-a-petrole",
           "modele": "oil-lamp",
@@ -10246,6 +10298,15 @@
           "pourquoi": "la hotte coiffe le foyer contre le mur nord: son bord bas à 1,80 m est au-dessus du feu, elle avale la fumée vers le conduit de la cheminée de forge"
         },
         {
+          "id": "forge-enclume",
+          "type": "enclume-de-travail",
+          "modele": "enclume",
+          "x": 1.5,
+          "y": 2.5,
+          "rotation": 0,
+          "pourquoi": "l'enclume de travail sur son billot, entre le foyer et la porte, à la place du tabouret: au poste de l'établi, Mado a le feu au nord-est, l'étau à l'ouest et l'enclume au sud; l'axe porte-foyer et le passage vers l'escalier restent libres; bigorne à l'est. Celle de l'auvent reste le poste des clients"
+        },
+        {
           "id": "forge-clous",
           "type": "boites-a-provisions",
           "modele": "tin-canisters",
@@ -10262,7 +10323,7 @@
       ],
       "porte": [2.5, 4.5, 2],
       "escaliers": [{ "x": 4.5, "y": 4.5, "vers": "forge-etage", "regard": 3 }],
-      "note": "foyer au nord sous la hotte; l'enclume est dehors, sous l'auvent; l'établi sous la fenêtre ouest; la porte de l'escalier de Mado au mur est, côté sud: la volée droite monte vers le nord dans une cage d'un mètre accolée au pignon est, sous l'appentis du bâtiment à deux niveaux (modèle fait le 2026-12-04)"
+      "note": "foyer au nord sous la hotte; l'enclume de travail entre le foyer et la porte, celle des clients dehors, sous l'auvent; l'établi sous la fenêtre ouest; la porte de l'escalier de Mado au mur est, côté sud: la volée droite monte vers le nord dans une cage d'un mètre accolée au pignon est, sous l'appentis du bâtiment à deux niveaux (modèle fait le 2026-12-04)"
     },
     {
       "id": "forge-etage",

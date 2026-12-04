@@ -23,11 +23,11 @@
   "objects": [
     {
       "id": "forge-foyer",
-      "type": "four",
+      "type": "foyer-de-forge",
       "x": 2.5,
       "y": 0.5,
       "rotation": 0,
-      "pourquoi": "le foyer contre le mur nord, sous la hotte et la cheminée de forge"
+      "pourquoi": "le foyer de forge (aire de brique ouverte, et non plus un four à pain: revue 3, L2) contre le mur nord, sous la hotte et la cheminée de forge; sa tuyère, au flanc ouest, reçoit la buse du soufflet posé juste à l'ouest"
     },
     {
       "id": "forge-haches",
@@ -102,14 +102,6 @@
       "pourquoi": "l'eau de pluie où l'on remplit le seau de trempe, dans le coin sud-ouest près de la porte: le seau se remplit en deux pas"
     },
     {
-      "id": "forge-tabouret",
-      "type": "tabouret-de-ferme",
-      "x": 1.5,
-      "y": 2.5,
-      "rotation": 3,
-      "pourquoi": "le tabouret bas de Mado à côté de l'établi: elle s'y assied pour ferrer et pour limer les petites pièces, hors de l'allée de la porte au foyer"
-    },
-    {
       "id": "forge-lampe",
       "type": "lampe-a-petrole",
       "x": 0.5,
@@ -159,6 +151,14 @@
       "pourquoi": "la hotte coiffe le foyer contre le mur nord: son bord bas à 1,80 m est au-dessus du feu, elle avale la fumée vers le conduit de la cheminée de forge"
     },
     {
+      "id": "forge-enclume",
+      "type": "enclume-de-travail",
+      "x": 1.5,
+      "y": 2.5,
+      "rotation": 0,
+      "pourquoi": "l'enclume de travail sur son billot, entre le foyer et la porte, à la place du tabouret: au poste de l'établi, Mado a le feu au nord-est, l'étau à l'ouest et l'enclume au sud; l'axe porte-foyer et le passage vers l'escalier restent libres; bigorne à l'est. Celle de l'auvent reste le poste des clients"
+    },
+    {
       "id": "forge-clous",
       "type": "boites-a-provisions",
       "x": 0.5,
@@ -182,7 +182,7 @@
       "to": "forge-etage-esc-forge"
     }
   },
-  "pourquoi": "foyer au nord sous la hotte; l'enclume est dehors, sous l'auvent; l'établi sous la fenêtre ouest; la porte de l'escalier de Mado au mur est, côté sud: la volée droite monte vers le nord dans une cage d'un mètre accolée au pignon est, sous l'appentis du bâtiment à deux niveaux (modèle fait le 2026-12-04)",
+  "pourquoi": "foyer au nord sous la hotte; l'enclume de travail entre le foyer et la porte, celle des clients dehors, sous l'auvent; l'établi sous la fenêtre ouest; la porte de l'escalier de Mado au mur est, côté sud: la volée droite monte vers le nord dans une cage d'un mètre accolée au pignon est, sous l'appentis du bâtiment à deux niveaux (modèle fait le 2026-12-04)",
   "windows": [
     {
       "side": "ouest",

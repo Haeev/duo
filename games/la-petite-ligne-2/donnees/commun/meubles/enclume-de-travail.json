@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "enclume-de-travail",
+  "name": "Enclume",
+  "model": "enclume",
+  "pourquoi": "L'enclume sur billot de l'atelier (revue 3, L2), où l'on bat le fer sorti du feu: même modèle que l'enclume du dehors, sans service. Le poste d'amélioration et de réparation reste l'enclume de l'auvent (fiche enclume), où les clients apportent leurs outils.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "poste"
+  }
+}

@@ -149,7 +149,7 @@
     { "x": 227, "y": 128, "w": 2, "h": 1 },
     { "x": 40, "y": 129, "w": 79, "h": 1 },
     { "x": 123, "y": 129, "w": 9, "h": 1 },
-    { "x": 140, "y": 129, "w": 6, "h": 1 },
+    { "x": 141, "y": 129, "w": 5, "h": 1 },
     { "x": 206, "y": 129, "w": 42, "h": 1 },
     { "x": 40, "y": 130, "w": 76, "h": 1 },
     { "x": 121, "y": 130, "w": 8, "h": 1 },
@@ -549,10 +549,10 @@
     {
       "id": "reverbere-parvis",
       "type": "reverbere",
-      "x": 257.5,
+      "x": 256.5,
       "y": 81,
       "rotation": 0,
-      "pourquoi": "sur le parvis, à gauche du portail en sortant: on trouve la rue de l'Église en quittant l'office du soir"
+      "pourquoi": "sur le parvis, à gauche du portail en sortant, à 3 m de son axe (revue 3, N17): il éclaire la sortie sans se dresser devant le portail à la caméra du jeu; on trouve la rue de l'Église en quittant l'office du soir"
     },
     {
       "id": "lanterne-halte",
@@ -3695,33 +3695,33 @@
       "id": "etang-roseaux-1",
       "type": "roseaux",
       "x": 232.5,
-      "y": 33.5,
+      "y": 34,
       "rotation": 0,
-      "pourquoi": "touffe de roseaux au pied de la rive nord, là où le ru entre: l'eau y est basse et le sol détrempé"
+      "pourquoi": "touffe de roseaux sur la ligne de rive nord, les pieds dans l'eau basse, à l'ouest de l'entrée du ru: l'eau y est calme et peu profonde"
     },
     {
       "id": "etang-roseaux-2",
       "type": "roseaux",
       "x": 233.5,
-      "y": 33.5,
+      "y": 34,
       "rotation": 1,
-      "pourquoi": "deuxième touffe, collée à la première et tournée d'un quart: ils poussent en bande le long de la rive nord, au pied de la bonde du ru"
+      "pourquoi": "deuxième touffe, collée à la première sur la même ligne de rive et tournée d'un quart: les roseaux poussent en bande le long de la rive nord"
     },
     {
       "id": "etang-roseaux-3",
       "type": "roseaux",
       "x": 241.5,
-      "y": 33.5,
+      "y": 34.5,
       "rotation": 2,
-      "pourquoi": "touffe de roseaux de l'autre côté de l'entrée du ru, pour fermer la bande de la rive nord"
+      "pourquoi": "touffe de l'autre côté de l'entrée du ru, sur la ligne de rive (elle était sur l'herbe, revue 3, L4), les pieds dans l'eau"
     },
     {
       "id": "etang-roseaux-4",
       "type": "roseaux",
-      "x": 244.5,
+      "x": 243.8,
       "y": 36.5,
       "rotation": 3,
-      "pourquoi": "dernière touffe sur la rive est, côté sentier de la digue: le sol y reste humide"
+      "pourquoi": "dernière touffe sur la ligne de rive est, côté sentier de la digue, les pieds dans l'eau (elle était sur l'herbe, revue 3, L4)"
     },
     {
       "id": "bois-flotte-1",
@@ -3766,18 +3766,18 @@
     {
       "id": "etang-nenuphars-1",
       "type": "nenuphars",
-      "x": 240.5,
-      "y": 39.5,
+      "x": 243.5,
+      "y": 38.5,
       "rotation": 0,
-      "pourquoi": "tache de nénuphars dans l'eau calme et basse de l'est de l'étang, loin du coin de pêche (ouest): les lignes ne s'y prennent pas"
+      "pourquoi": "tache moyenne au pied de la rive est, sous la touffe de roseaux 4, entre la grande tache et les feuilles seules: eau calme et basse, loin du coin de pêche (ouest)"
     },
     {
       "id": "etang-nenuphars-2",
       "type": "nenuphars",
-      "x": 241.5,
-      "y": 40.5,
+      "x": 232.5,
+      "y": 35.5,
       "rotation": 1,
-      "pourquoi": "deuxième plaque collée à la première et tournée d'un quart: les nénuphars s'étendent en tache, pas en carré"
+      "pourquoi": "tache moyenne devant les roseaux de la rive nord, à l'ouest de l'entrée du ru: hors du courant, à 6 m du coin de pêche"
     },
     {
       "id": "etang-nenuphars-3",
@@ -3785,7 +3785,47 @@
       "x": 237.5,
       "y": 43.5,
       "rotation": 2,
-      "pourquoi": "petite tache au sud-est, dans le fond bas près de la pierre qui affleure: les nénuphars prennent racine où l'eau est peu profonde"
+      "pourquoi": "petite tache au sud, dans le fond bas, à côté de la grande tache de la pierre qui affleure: les nénuphars prennent racine où l'eau est peu profonde"
+    },
+    {
+      "id": "enseigne-forge",
+      "type": "enseigne-de-forge",
+      "x": 263.6,
+      "y": 106.5,
+      "rotation": 0,
+      "pourquoi": "l'enseigne de fer de Mado au pignon sud, sur la Grand-Route, entre l'angle ouest et la baie: la potence avance au-dessus de la rue, on lit le fer à cheval de profil en venant de la halte comme de la place"
+    },
+    {
+      "id": "etang-nenuphars-larges-1",
+      "type": "nenuphars-larges",
+      "x": 241,
+      "y": 37,
+      "rotation": 0,
+      "pourquoi": "la grande tache de l'étang, dans l'anse calme du nord-est entre les roseaux 3 et 4, à l'écart du courant du ru"
+    },
+    {
+      "id": "etang-nenuphars-larges-2",
+      "type": "nenuphars-larges",
+      "x": 240,
+      "y": 43,
+      "rotation": 1,
+      "pourquoi": "tache de 2 m au sud-est, au-dessus de la pierre qui affleure: le fond y remonte, l'eau est basse et calme"
+    },
+    {
+      "id": "etang-nenuphars-petits-1",
+      "type": "nenuphars-petits",
+      "x": 243.5,
+      "y": 40.5,
+      "rotation": 1,
+      "pourquoi": "quelques feuilles seules contre la rive est, au bout de la tache du nord-est: la colonie s'étend le long du bord"
+    },
+    {
+      "id": "etang-nenuphars-petits-2",
+      "type": "nenuphars-petits",
+      "x": 234.5,
+      "y": 34.5,
+      "rotation": 2,
+      "pourquoi": "feuilles seules au pied de la touffe de roseaux 2, avant le courant du ru: le bord de la colonie de la rive nord"
     },
     {
       "id": "panneau-commande",
@@ -4226,14 +4266,14 @@
       5, 6, 25, 10, 6, 4, 5, 17, 3, 5, 5, 42, 8, 2, 5, 53, 23, 20, 16, 12, 5, 3, 23, 1, 0, 93, 24,
       6, 6, 2, 24, 5, 0, 75, 15, 4, 12, 3, 25, 4, 9, 18, 8, 1, 5, 5, 6, 13, 5, 13, 23, 4, 3, 5, 27,
       7, 23, 11, 5, 3, 23, 21, 9, 2, 23, 33, 5, 27, 23, 25, 5, 3, 23, 1, 0, 93, 24, 6, 6, 2, 24, 5,
-      0, 76, 12, 3, 25, 4, 9, 9, 25, 8, 9, 6, 5, 5, 6, 8, 25, 15, 23, 6, 3, 5, 27, 7, 23, 11, 5, 1,
-      8, 2, 9, 42, 23, 26, 5, 22, 23, 18, 5, 3, 23, 1, 0, 93, 24, 6, 6, 2, 24, 5, 0, 76, 25, 5, 9,
-      8, 25, 13, 9, 3, 8, 3, 5, 2, 25, 24, 12, 4, 23, 2, 3, 5, 23, 1, 9, 17, 8, 3, 9, 55, 23, 21, 5,
-      19, 23, 13, 5, 3, 23, 1, 0, 93, 24, 6, 6, 2, 24, 5, 0, 63, 25, 15, 9, 9, 25, 17, 8, 4, 9, 2,
-      25, 10, 9, 20, 29, 5, 9, 18, 8, 3, 9, 68, 23, 15, 5, 18, 23, 7, 5, 3, 23, 1, 0, 93, 24, 6, 6,
-      2, 24, 5, 0, 51, 25, 17, 9, 16, 25, 18, 6, 4, 9, 6, 25, 3, 9, 25, 29, 5, 9, 101, 23, 10, 5,
-      16, 23, 2, 5, 3, 23, 1, 0, 92, 24, 6, 6, 2, 24, 6, 0, 38, 25, 19, 9, 24, 25, 5, 6, 18, 25, 4,
-      9, 32, 29, 5, 9, 107, 23, 9, 5, 16, 23, 1, 0, 92, 24, 6, 6, 2, 24, 5, 0, 27, 25, 21, 9, 31,
+      0, 76, 12, 3, 25, 4, 9, 9, 25, 3, 10, 6, 9, 5, 5, 5, 6, 8, 25, 15, 23, 6, 3, 5, 27, 7, 23, 11,
+      5, 1, 8, 2, 9, 42, 23, 26, 5, 22, 23, 18, 5, 3, 23, 1, 0, 93, 24, 6, 6, 2, 24, 5, 0, 76, 25,
+      5, 9, 8, 25, 13, 9, 3, 8, 3, 5, 2, 25, 24, 12, 4, 23, 2, 3, 5, 23, 1, 9, 17, 8, 3, 9, 55, 23,
+      21, 5, 19, 23, 13, 5, 3, 23, 1, 0, 93, 24, 6, 6, 2, 24, 5, 0, 63, 25, 15, 9, 9, 25, 17, 8, 4,
+      9, 2, 25, 10, 9, 20, 29, 5, 9, 18, 8, 3, 9, 68, 23, 15, 5, 18, 23, 7, 5, 3, 23, 1, 0, 93, 24,
+      6, 6, 2, 24, 5, 0, 51, 25, 17, 9, 16, 25, 18, 6, 4, 9, 6, 25, 3, 9, 25, 29, 5, 9, 101, 23, 10,
+      5, 16, 23, 2, 5, 3, 23, 1, 0, 92, 24, 6, 6, 2, 24, 6, 0, 38, 25, 19, 9, 24, 25, 5, 6, 18, 25,
+      4, 9, 32, 29, 5, 9, 107, 23, 9, 5, 16, 23, 1, 0, 92, 24, 6, 6, 2, 24, 5, 0, 27, 25, 21, 9, 31,
       25, 6, 6, 19, 25, 4, 9, 33, 29, 5, 9, 111, 0, 1, 23, 9, 5, 11, 23, 1, 0, 92, 24, 6, 6, 2, 24,
       3, 0, 16, 25, 24, 9, 31, 25, 15, 6, 18, 25, 1, 9, 38, 29, 5, 9, 116, 0, 1, 23, 10, 5, 6, 0,
       89, 25, 7, 24, 2, 6, 2, 24, 1, 0, 5, 25, 27, 9, 31, 25, 23, 6, 4, 25, 13, 9, 42, 29, 5, 9,
