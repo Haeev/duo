@@ -54,6 +54,7 @@ describe('gabarits', () => {
         'dialogue',
         'entree-de-collection',
         'evenement',
+        'geste',
         'guichet-de-commande',
         'habitant',
         'interieur',
@@ -84,6 +85,15 @@ describe('gabarits', () => {
         expect(() => JSON.parse(stripComments(text)) as unknown, file.from).not.toThrow();
       }
     }
+  });
+
+  it("geste: un geste d'activité tiré du gabarit se charge et passe devant le geste général", () => {
+    const content = withNew('geste', 'geste-factice', null);
+    expect(content.gestures['geste-factice']).toMatchObject({
+      activity: 'cook',
+      match: { station: 'oven' },
+      tool: { model: 'held-spoon', hand: 'right' },
+    });
   });
 
   it('objet: une poire ajoutée par un seul fichier est connue du jeu', () => {

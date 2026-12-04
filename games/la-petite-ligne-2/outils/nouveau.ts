@@ -89,6 +89,11 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
     folder: 'commun/airs',
     inPlace: false,
   },
+  geste: {
+    files: [{ from: 'geste.jsonc', to: '<id>.json' }],
+    folder: 'commun/gestes',
+    inPlace: false,
+  },
   'entree-de-collection': {
     files: [{ from: 'entree-de-collection.jsonc', to: '<id>.json' }],
     folder: 'commun/carnet',

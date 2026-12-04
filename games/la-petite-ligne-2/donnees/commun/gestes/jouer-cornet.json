@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "jouer-cornet",
+  "pourquoi": "Un air au cornet: l'embouchure aux lèvres, le pavillon vers le bas devant soi, la main droite sur les pistons, la gauche autour de la branche. Même geste que la clarinette, l'instrument change.",
+  "activity": "perform",
+  "match": { "item": "cornet" },
+  "clip": "play-wind",
+  "tool": { "model": "held-cornet" }
+}

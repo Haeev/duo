@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "pomper-eau",
+  "pourquoi": "Se débarbouiller à la pompe à eau: penché sur la pompe, la main droite actionne le levier, la gauche en coupe sous le bec, deux coups puis l'eau au visage. Le baquet garde le geste de la brique (puiser et se laver).",
+  "activity": "gesture",
+  "match": { "clip": "wash", "prop": "pompe" },
+  "clip": "pump",
+  "tool": null
+}

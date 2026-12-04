@@ -4,12 +4,15 @@ Le jeu ne lit des clips que les rotations des os et la translation de `Hips` (`c
 src/rendu/personnages/assemblage.ts). L'export de Blender écrit en plus, pour chaque clip, la translation et
 l'échelle constantes des 24 os: une centaine de canaux par clip, surtout du JSON. Ici:
 
-- clips d'avant (`run`, `walk`, `idle`, `sit`, `carry`): mêmes instants et mêmes valeurs, au flottant près;
-  seuls sont retirés les canaux qui valent en tout point la pose de repos du nœud (un lecteur glTF quelconque
-  montre donc la même chose);
+- clips d'avant (`run`, `walk`, `idle`, `sit`, `carry`): sont retirés les canaux qui valent en tout point la
+  pose de repos du nœud (un lecteur glTF quelconque montre donc la même chose); les canaux qui partagent leurs
+  instants perdent ensemble les images superflues (même tolérance que les gestes) et leurs rotations passent
+  sur 16 bits: la respiration de `idle` (91 images) tient en une dizaine. Gain mesuré: une trentaine de Ko,
+  la place des gestes d'activité (pêche, cuisine, pompe, scie, draisine, instrument);
 - gestes (exportés à part par Blender, toutes images clés): images superflues retirées tant que l'écart reste
   sous la tolérance (angle, déplacement des hanches), rotations en entiers normalisés sur 16 bits (permis par
-  glTF 2.0 pour les sorties d'animation, lu par GLTFLoader).
+  glTF 2.0 pour les sorties d'animation, lu par GLTFLoader). Un geste lent (`steps`, boucle d'activité) ne
+  garde d'abord qu'une image sur `n` avant ce tri.
 
 Maillage, peau, squelette et cibles de morphose ne sont pas touchés (mêmes octets, réindexés).
 Usage: depuis construire_catalogue.py, `rewrite(body.glb, gestes.glb, noms des gestes)`.
@@ -117,7 +120,32 @@ def reduce_keys(times, chans):
         keep.add(at)
 
 
-def rewrite(body_path, gestes_path, gesture_names):
+def reduce_studio(chans):
+    """Canaux d'un clip d'avant: ceux qui partagent leurs instants (et une interpolation linéaire) perdent
+    ensemble leurs images superflues. Renvoie [(nœud, chemin, instants, valeurs, interp, quantifié)]."""
+    groups = {}
+    for i, (node, path, t, v, interp) in enumerate(chans):
+        groups.setdefault((t.tobytes(), interp), []).append(i)
+    out = [None] * len(chans)
+    for (_, interp), members in groups.items():
+        t = chans[members[0]][2]
+        if interp == "LINEAR" and len(t) > 2:
+            vals = []
+            for i in members:
+                node, path, _, v, _ = chans[i]
+                vals.append((path, v / np.linalg.norm(v, axis=1, keepdims=True) if path == "rotation" else v))
+            idx = reduce_keys(t, vals)
+        else:
+            idx = np.arange(len(t))
+        for i in members:
+            node, path, _, v, _ = chans[i]
+            if path == "rotation":
+                v = v / np.linalg.norm(v, axis=1, keepdims=True)
+            out[i] = (node, path, t[idx], v[idx], interp, path == "rotation")
+    return out
+
+
+def rewrite(body_path, gestes_path, gesture_names, steps=None):
     g, binary = read_glb(body_path)
     names = {n["name"]: i for i, n in enumerate(g["nodes"])}
     clips = decode_animations(g, binary)
@@ -131,14 +159,14 @@ def rewrite(body_path, gestes_path, gesture_names):
         kept = []
         for node, path, t, v, interp in chans:
             if path == "rotation" or (path == "translation" and node == "Hips"):
-                kept.append((node, path, t, v, interp, False))
+                kept.append((node, path, t, v, interp))
                 continue
             dev = np.max(np.abs(v - node_rest(g["nodes"][names[node]], path)))
             if dev > 1e-4:  # le jeu l'ignore, mais un lecteur glTF quelconque le jouerait: on le garde
-                kept.append((node, path, t, v, interp, False))
+                kept.append((node, path, t, v, interp))
                 continue
             report["retires"] += 1
-        plan.append((name, kept))
+        plan.append((name, reduce_studio(kept)))
     for name in gesture_names:
         chans = [c for c in extra[name] if c[1] == "rotation" or (c[1] == "translation" and c[0] == "Hips")]
         times = chans[0][2]
@@ -154,7 +182,10 @@ def rewrite(body_path, gestes_path, gesture_names):
             elif np.max(np.abs(v - rest)) < TOL_M / 4:
                 continue
             moving.append((node, path, v))
-        idx = reduce_keys(times, [(p, v) for _, p, v in moving])
+        # Geste lent: une image sur n d'abord (la dernière toujours), puis le tri habituel sur ce qui reste.
+        n = (steps or {}).get(name, 1)
+        sub = np.unique(np.append(np.arange(0, len(times), n), len(times) - 1))
+        idx = sub[reduce_keys(times[sub], [(p, v[sub]) for _, p, v in moving])]
         report["images"][name] = (len(times), len(idx), len(moving))
         plan.append((name, [(node, path, times[idx], v[idx], "LINEAR", path == "rotation") for node, path, v in moving]))
 

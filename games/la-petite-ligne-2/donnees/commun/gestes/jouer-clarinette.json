@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "jouer-clarinette",
+  "pourquoi": "Un air à la clarinette: le bec aux lèvres, l'instrument file vers le bas devant soi, main gauche en haut, droite en bas (comme on la tient), le corps se balance en mesure.",
+  "activity": "perform",
+  "match": { "item": "clarinette" },
+  "clip": "play-wind",
+  "tool": { "model": "held-clarinet" }
+}

@@ -44,7 +44,16 @@
     "reach-up": 0.833,
     "sow": 0.8,
     "water": 1.233,
-    "hammer": 0.6
+    "hammer": 0.6,
+    "fish-wait": 2.0,
+    "fish-cast": 1.0,
+    "fish-fight": 1.2,
+    "fish-net": 1.6,
+    "cook-stir": 1.2,
+    "saw": 1.0,
+    "pump-lever": 1.0,
+    "play-wind": 2.0,
+    "pump": 2.4
   },
   "flat_suffix": "--flat",
   "shapes": {
@@ -146,7 +155,7 @@
     "accessory-apron": [0, 0]
   },
   "files": {
-    "body": 307380,
+    "body": 313816,
     "top": 472240,
     "accessory": 235048,
     "bottom": 413800,

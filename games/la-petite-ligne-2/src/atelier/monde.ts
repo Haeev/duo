@@ -21,6 +21,9 @@ import { SIM_DT } from '../simulation/noyau/constantes';
 import { idleInput } from '../simulation/noyau/entrees';
 import { createPlaceState, createWorld } from '../simulation/noyau/monde';
 import { findProp } from '../simulation/noyau/obstacles';
+import type { VehiclePose } from '../simulation/monde/trains';
+import { ensureVehicle } from '../simulation/vehicules/etat';
+import { lineOf, poseVehicle, seatPlace } from '../simulation/vehicules/voie';
 import type { SimContext } from '../simulation/noyau/systemes';
 import { seasonOf } from '../simulation/outils/saison';
 import { markLookRevealed } from '../simulation/regles/apparence';
@@ -153,6 +156,12 @@ export type Witness =
       readonly object: string;
       /** Place demandée; `null`: la première libre. */
       readonly seat: number | null;
+    }
+  | {
+      /** À bord d'un véhicule de voie sorti à son point de départ, le dernier coup donné de sa place. */
+      readonly pose: 'a-bord';
+      readonly vehicle: string;
+      readonly seat: 0 | 1;
     };
 
 export type Witnesses = readonly [Witness, Witness];
@@ -312,6 +321,31 @@ function poseWitness(
         until: Number.MAX_SAFE_INTEGER,
         long: true,
       };
+    return;
+  }
+  if (witness.pose === 'a-bord') {
+    const vehicle = place.vehicles[witness.vehicle];
+    const line = vehicle === undefined ? null : lineOf(place, vehicle);
+    const seatDef = vehicle?.seats[witness.seat];
+    if (vehicle === undefined || line === null || seatDef === undefined) {
+      alerts.push(`témoin ${String(index)}: véhicule ou place inconnu « ${witness.vehicle} »`);
+      return;
+    }
+    const v = ensureVehicle(state, vehicle.id, line.launch);
+    v.out = true;
+    v.riders[witness.seat] = index;
+    // Le dernier coup de balancier vient de cette place: la poignée est en bas de son côté.
+    v.lever.seat = witness.seat;
+    v.lever.tick = sim.world.tick;
+    // Le corps suit sa place: la caméra et les calques le cherchent là.
+    const pose: VehiclePose = { model: '', x: 0, y: 0, yaw: 0, front: 0, back: 0 };
+    const spot = { x: 0, y: 0, facing: 0 };
+    if (poseVehicle(place, vehicle, v, pose)) {
+      seatPlace(pose, seatDef, spot);
+      body.x = spot.x;
+      body.y = spot.y;
+      body.facing = spot.facing;
+    }
     return;
   }
   const prop = findProp(place, state, witness.object);

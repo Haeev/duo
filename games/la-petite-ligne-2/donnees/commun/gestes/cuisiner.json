@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "id": "cuisiner",
+  "pourquoi": "Toute préparation à un poste de cuisine: la cuillère de bois dans la main droite, on remue la marmite posée sur le feu, la main gauche tient l'anse. Un geste plus précis (couper au plan de travail) se déclare à côté avec \"match\": { \"step\": \"chop\" } et son clip.",
+  "activity": "cook",
+  "clip": "cook-stir",
+  "tool": { "model": "held-spoon" }
+}

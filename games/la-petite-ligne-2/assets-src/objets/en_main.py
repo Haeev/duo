@@ -166,7 +166,83 @@ def pouch(c):
     return p
 
 
-FORMES = {"beche": spade, "hache": axe, "marteau": hammer, "arrosoir": can, "sachet": pouch}
+def rod(c):
+    """Canne à pêche au coup: poing sur la poignée de liège, talon 0,30 m sous le poing, scion à 1,9 m côté
+    pouce; un anneau au bout (d'où part la ligne)."""
+    p = Part()
+    p.tube([V(0, 0, -0.30), V(0, 0, -0.18), V(0, 0, 0.12), V(0, 0, 0.14)], [0.019, 0.021, 0.019, 0.013], 6, c["poignee"], phase=math.pi / 6)
+    p.tube([V(0, 0, 0.14), V(0, 0, 0.9), V(0, 0, 1.9)], [0.012, 0.008, 0.004], 4, c["brin"], cap0=False, phase=math.pi / 4)
+    p.tube([V(0, 0, 1.88), V(0, -0.02, 1.9)], 0.006, 4, c["anneau"], up=Z, phase=math.pi / 4)
+    return p
+
+
+def net(c):
+    """Épuisette: poing au bout du manche, le cercle (rayon 0,17) à 1,05 m côté pouce, la poche de filet
+    pend sous le cercle (côté des doigts du poing droit tourné vers le sol)."""
+    p = Part()
+    p.tube([V(0, 0, -0.06), V(0, 0, 0.88)], [0.016, 0.014], 6, c["manche"], phase=math.pi / 6)
+    centre, r = V(0, 0, 1.05), 0.17
+    ring = [centre + V(r * math.sin(2 * math.pi * i / 10), 0, -r * math.cos(2 * math.pi * i / 10)) for i in range(11)]
+    p.tube(ring, 0.009, 4, c["cercle"], up=Y, cap0=False, cap1=False, phase=math.pi / 4)
+    rings = [p.ring(centre + V(0, -d, 0), Z, X, rr, rr, 8, math.pi / 8) for d, rr in ((0.0, r * 0.97), (0.12, r * 0.75), (0.22, r * 0.3))]
+    p.loft(rings, c["filet"], cap0=False, cap1=True)
+    return p
+
+
+def spoon(c):
+    """Cuillère de bois tenue en poignard: le manche dans le poing, le cuilleron 0,25 m sous le poing (côté
+    petit doigt), son creux tourné vers les doigts."""
+    p = Part()
+    p.tube([V(0, 0, 0.05), V(0, 0, -0.19)], [0.011, 0.009], 5, c["bois"], phase=math.pi / 5)
+    rings = [p.ring(V(0, 0, z), X, Y, w, t, 6, math.pi / 6) for z, w, t in ((-0.19, 0.012, 0.006), (-0.215, 0.026, 0.012), (-0.255, 0.024, 0.011), (-0.275, 0.010, 0.006))]
+    p.loft(rings, c["bois"])
+    return p
+
+
+def saw(c):
+    """Scie égoïne: la poignée dans le poing, la lame file dans le prolongement de la main (côté des doigts,
+    -Y), dents côté petit doigt (-Z); 0,46 m de lame, plus haute près de la poignée."""
+    p = Part()
+    # Poignée fermée: un cadre de bois autour du poing.
+    p.tube([V(0, 0.03, -0.07), V(0, 0.03, 0.08), V(0, -0.04, 0.09), V(0, -0.06, -0.08), V(0, 0.03, -0.07)], 0.014, 4, c["poignee"], up=X,
+           cap0=False, cap1=False, phase=math.pi / 4)
+    t = 0.003
+    blade = [V(t, -0.06, -0.09), V(t, -0.06, 0.04), V(t, -0.52, -0.03), V(t, -0.52, -0.09)]
+    a = p.points(blade)
+    b = p.points([V(-t, v.y, v.z) for v in blade])
+    p.faces += [tuple(a), tuple(reversed(b)), (a[0], b[0], b[1], a[1]), (a[1], b[1], b[2], a[2]), (a[2], b[2], b[3], a[3]), (a[3], b[3], b[0], a[0])]
+    p.colors += [c["lame"]] * 4 + [c["dents"]] * 2
+    return p
+
+
+def clarinet(c):
+    """Clarinette: le corps passe dans le poing droit le long du pouce; le bec à 0,30 m côté pouce (aux
+    lèvres), le pavillon à 0,32 m de l'autre côté."""
+    p = Part()
+    p.tube([V(0, 0, 0.32), V(0, 0, 0.28), V(0, 0, 0.26)], [0.006, 0.012, 0.014], 6, c["bec"], phase=math.pi / 6)
+    p.tube([V(0, 0, 0.26), V(0, 0, -0.24)], [0.015, 0.016], 6, c["corps"], cap0=False, phase=math.pi / 6)
+    p.tube([V(0, 0, 0.05), V(0, 0, 0.035)], 0.018, 6, c["bagues"], phase=math.pi / 6)
+    p.tube([V(0, 0, -0.24), V(0, 0, -0.30), V(0, 0, -0.33)], [0.017, 0.026, 0.04], 6, c["corps"], cap0=False, cap1=False, phase=math.pi / 6)
+    return p
+
+
+def cornet(c):
+    """Cornet à pistons tenu d'une main: l'embouchure à 0,30 m côté pouce (aux lèvres), la branche descend
+    vers le poing, les trois pistons au-dessus du poing côté doigts, le pavillon s'ouvre au bout."""
+    p = Part()
+    p.tube([V(0, 0, 0.33), V(0, 0, 0.30), V(0, 0, 0.27)], [0.005, 0.011, 0.007], 4, c["embouchure"], phase=math.pi / 4)
+    p.tube([V(0, 0, 0.27), V(0, 0, 0.10), V(0, -0.03, 0.04), V(0, -0.05, -0.08)], [0.009, 0.011, 0.013, 0.015], 5, c["cuivre"], cap0=False, cap1=False)
+    p.loft([p.ring(V(0, -0.05, -0.08), X, Y, 0.015, 0.015, 7), p.ring(V(0, -0.055, -0.14), X, Y, 0.035, 0.035, 7), p.ring(V(0, -0.06, -0.18), X, Y, 0.066, 0.066, 7)],
+           c["cuivre"], cap0=False, cap1=False)
+    # Bloc des pistons sous les doigts, et la boucle de la coulisse de l'autre côté de la branche.
+    p.tube([V(0, -0.075, 0.0), V(0, -0.075, 0.11)], 0.024, 6, c["pistons"], phase=math.pi / 6)
+    loop = [V(0.0, -0.075 + 0.05 * math.sin(a), 0.055 + 0.07 * math.cos(a)) for a in (math.radians(d) for d in range(0, 361, 60))]
+    p.tube(loop, 0.009, 4, c["cuivre"], up=X, cap0=False, cap1=False, phase=math.pi / 4)
+    return p
+
+
+FORMES = {"beche": spade, "hache": axe, "marteau": hammer, "arrosoir": can, "sachet": pouch,
+          "canne": rod, "epuisette": net, "cuillere": spoon, "scie": saw, "clarinette": clarinet, "cornet": cornet}
 
 
 def srgb(hexa):

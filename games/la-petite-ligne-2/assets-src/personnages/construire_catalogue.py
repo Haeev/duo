@@ -1512,7 +1512,7 @@ make_clip("carry", [(0, CARRY, 0.0), (30, {**CARRY, "Spine": [("X", -1)]}, 0.003
 # Gestes des données (bêcher, couper, se laver...): gestes.py, à la suite des clips ci-dessus.
 import gestes  # noqa: E402
 gesture_clips = {}
-print("GESTES", json.dumps(gestes.make_all(rig, gesture_clips, REST, set_pose)))
+print("GESTES", json.dumps(gestes.make_all(rig, gesture_clips, REST, set_pose, seated=(SIT, sit_dz))))
 
 # ---------------------------------------------------------------- pièces
 BUILDS = {"slim": G["corpulences"]["slim"], "round": G["corpulences"]["round"]}
@@ -1631,7 +1631,7 @@ with tempfile.TemporaryDirectory() as tmp:
     bpy.ops.export_scene.gltf(filepath=tmp_glb, export_format="GLB", use_selection=True, export_yup=True, export_skins=False, export_animations=True,
                               export_animation_mode="NLA_TRACKS", export_optimize_animation_size=False, export_materials="NONE")
     body_glb = os.path.join(OUT_GLB, "body.glb")
-    print("CLIPS", json.dumps(clips_glb.rewrite(body_glb, tmp_glb, list(gesture_clips))))
+    print("CLIPS", json.dumps(clips_glb.rewrite(body_glb, tmp_glb, list(gesture_clips), gestes.steps())))
     sizes["body"] = os.path.getsize(body_glb)
 clips.update(gesture_clips)
 

@@ -112,6 +112,36 @@
         "slide": 0.0,
         "swing": 0.6
       }
+    },
+    "held-rod": {
+      "node": "held-rod",
+      "triangles": 74,
+      "size": [0.0364, 2.203, 0.044]
+    },
+    "held-net": {
+      "node": "held-net",
+      "triangles": 138,
+      "size": [0.3355, 1.2864, 0.236]
+    },
+    "held-spoon": {
+      "node": "held-spoon",
+      "triangles": 60,
+      "size": [0.045, 0.325, 0.024]
+    },
+    "held-saw": {
+      "node": "held-saw",
+      "triangles": 44,
+      "size": [0.0198, 0.1849, 0.5599]
+    },
+    "held-clarinet": {
+      "node": "held-clarinet",
+      "triangles": 92,
+      "size": [0.0693, 0.65, 0.08]
+    },
+    "held-cornet": {
+      "node": "held-cornet",
+      "triangles": 146,
+      "size": [0.1255, 0.51, 0.1347]
     }
   }
 }

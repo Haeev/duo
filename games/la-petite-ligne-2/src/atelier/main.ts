@@ -155,7 +155,7 @@ const ATELIER = {
 } as const;
 
 const RANGED: Witness = { pose: 'range' };
-const WITNESS_POSES: readonly string[] = ['debout', 'assis', 'couche', 'range'];
+const WITNESS_POSES: readonly string[] = ['debout', 'assis', 'couche', 'a-bord', 'range'];
 const DEG = Math.PI / 180;
 
 const params = new URLSearchParams(window.location.search);
@@ -820,7 +820,9 @@ function setWitness(options: WitnessOptions): WitnessReport {
         );
       heldGesture = at;
     }
-  } else next = { pose: options.pose, object: options.objet, seat: options.place ?? null };
+  } else if (options.pose === 'a-bord')
+    next = { pose: 'a-bord', vehicle: options.objet, seat: options.place === 1 ? 1 : 0 };
+  else next = { pose: options.pose, object: options.objet, seat: options.place ?? null };
   const before = witnesses;
   witnesses = index === 0 ? [next, witnesses[1]] : [witnesses[0], next];
   worldStale = true;

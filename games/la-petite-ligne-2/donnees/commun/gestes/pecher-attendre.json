@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "pecher-attendre",
+  "pourquoi": "La ligne à l'eau, avant la touche: la canne tenue de la main droite devant soi, le scion relevé vers le bouchon, le regard dessus. Le partenaire voit qu'on pêche sans voir l'écran de l'autre.",
+  "activity": "fish",
+  "match": { "phase": "wait" },
+  "clip": "fish-wait",
+  "tool": { "model": "held-rod" }
+}

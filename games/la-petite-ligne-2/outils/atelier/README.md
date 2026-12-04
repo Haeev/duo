@@ -22,7 +22,7 @@ pnpm atelier objets <lieu|intérieur> [--pres x,y,r] [--json]
 pnpm atelier fiche <lieu|intérieur> <id>
 pnpm atelier appliquer <fichier.json | '[{...}]' | op id cle=valeur...> [--lieu <espace>]
 pnpm atelier operations | reinitialiser
-pnpm atelier temoin <espace> debout x,y [cap] [--geste <clip> --instant s] | assis <objet> [place] | couche <objet> [place] | range
+pnpm atelier temoin <espace> debout x,y [cap] [--geste <clip> --instant s] | assis <objet> [place] | couche <objet> [place] | a-bord <véhicule> [place] | range
 pnpm atelier poser <id> <type> --dans <intérieur> --pourquoi "..." [place] [--quand <condition>]
 pnpm atelier deplacer <id> [place] [--pourquoi "..."] [--quand <condition>] | tourner <id> ... | retirer <id>
 pnpm atelier places <type> --dans <intérieur> [--piece nom] [--pour id]
