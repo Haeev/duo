@@ -167,6 +167,14 @@
       "pourquoi": "la miche de la ferme"
     },
     {
+      "id": "logis-huche",
+      "type": "coffre",
+      "x": 2.5,
+      "y": 4.5,
+      "rotation": 2,
+      "pourquoi": "la huche à pain de Margot (coffre de chêne à couvercle), dos au mur sud entre le tonnelet et la porte: farine et pâte se serrent loin du feu, et elle la rejoint par la salle sans croiser la table"
+    },
+    {
       "id": "ferme-logis-pots",
       "type": "pots-de-gres",
       "x": 1.23,

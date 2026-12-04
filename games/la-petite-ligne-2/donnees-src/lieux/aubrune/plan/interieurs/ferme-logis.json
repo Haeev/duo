@@ -34,6 +34,7 @@
   {"id": "ferme-logis-tapis-de-sol", "type": "tapis-rond", "x": 6, "y": 3, "rotation": 0, "pourquoi": "sous la table"},
   {"id": "ferme-logis-lampe", "type": "lampe-a-petrole", "x": 6.4, "y": 2.35, "rotation": 0, "on": "logis-table", "pourquoi": "la lampe de la veillée, au bout de la table"},
   {"id": "ferme-logis-pain", "type": "corbeille-de-pain", "x": 5.85, "y": 2.55, "rotation": 0, "on": "logis-table", "pourquoi": "la miche de la ferme"},
+  {"id": "logis-huche", "type": "coffre", "x": 2.5, "y": 4.5, "rotation": 2, "pourquoi": "la huche à pain de Margot (coffre de chêne à couvercle), dos au mur sud entre le tonnelet et la porte: farine et pâte se serrent loin du feu, et elle la rejoint par la salle sans croiser la table"},
   {"id": "ferme-logis-pots", "type": "pots-de-gres", "x": 1.23, "y": 0.4, "rotation": 1, "on": "logis-plan", "pourquoi": "les pots de grès du lard et du cidre, au bout du plan près de la cuisinière"}
  ],
  "points": [

@@ -11,7 +11,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | Identifiant | Nom | Famille | Modèle (m) | Emprise | Briques | Poses | Constats |
 |---|---|---|---|---|---|---|---|
 | `banquette-de-train` | Banquette de train | siege | 1 x 0,64 x 1,22 | 1 x 1 | sit | 0 | 0 |
-| `chaise` | Chaise | siege | 0,43 x 0,42 x 0,92 | 1 x 1 | sit | 18 | 0 |
+| `chaise` | Chaise | siege | 0,43 x 0,42 x 0,92 | 1 x 1 | sit | 20 | 0 |
 | `chaise-essai` | Chaise paillée | siege | sans modèle | 1 x 1 | sit | 0 | 2 |
 | `tabouret-de-ferme` | Tabouret de ferme | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 7 | 0 |
 | `tabouret-miel` | Tabouret miel | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
@@ -22,15 +22,15 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `table-a-manger` | Table à manger | table | 1,41 x 0,8 x 0,75 | 2 x 1 | - | 9 | 0 |
 | `table-de-banquet` | Table du banquet | table | 2,88 x 0,89 x 0,97 | 3 x 1 | - | 2 | 0 |
 | `table-essai` | Table de ferme | table | sans modèle | 2 x 1 | - | 0 | 1 |
-| `tablette` | Tablette | table | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
+| `tablette` | Tablette | table | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 1 | 0 |
 | `table-de-chevet-miel` | Table de chevet miel | chevet | 0,48 x 0,61 x 0,75 | 1 x 1 | - | 1 | 0 |
 | `table-de-chevet-sauge` | Table de chevet sauge | chevet | 0,48 x 0,61 x 0,75 | 1 x 1 | - | 0 | 0 |
-| `armoire` | Armoire | armoire | 0,99 x 0,61 x 1,95 | 1 x 1 | store | 6 | 0 |
+| `armoire` | Armoire | armoire | 0,99 x 0,61 x 1,95 | 1 x 1 | store | 7 | 0 |
 | `etagere-miel` | Étagère miel | armoire | 0,88 x 0,35 x 1,45 | 1 x 1 | - | 0 | 0 |
 | `etagere-sauge` | Étagère sauge | armoire | 0,88 x 0,35 x 1,45 | 1 x 1 | - | 0 | 0 |
 | `vaisselier` | Vaisselier | armoire | 1,38 x 0,5 x 2,1 | 2 x 1 | - | 1 | 1 |
 | `buffet-essai` | Buffet bas | coffre | sans modèle | 2 x 1 | - | 0 | 1 |
-| `coffre` | Coffre | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 7 | 0 |
+| `coffre` | Coffre | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 10 | 0 |
 | `coffre-a-linge-miel` | Coffre à linge miel | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 0 | 0 |
 | `coffre-a-linge-sauge` | Coffre à linge sauge | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 0 | 0 |
 | `coffre-deco-essai` | Coffre de chêne | coffre | sans modèle | 1 x 1 | store | 0 | 1 |
@@ -95,7 +95,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `lampe-essai` | Lampe à pétrole | objet-pose | sans modèle | 1 x 1 | - | 0 | 1 |
 | `pendule` | Pendule | objet-pose | 0,41 x 0,17 x 0,41 | 1 x 1 | - | 1 | 0 |
 | `pile-de-livres` | Pile de livres | objet-pose | 0,26 x 0,2 x 0,19 | 1 x 1 | - | 8 | 0 |
-| `pots-de-gres` | Pots de grès | objet-pose | 0,38 x 0,28 x 0,24 | 1 x 1 | - | 3 | 0 |
+| `pots-de-gres` | Pots de grès | objet-pose | 0,38 x 0,28 x 0,24 | 1 x 1 | - | 4 | 0 |
 | `quille-d-honneur` | Quille d'honneur | objet-pose | 0,3 x 0,2 x 0,43 | 1 x 1 | - | 0 | 0 |
 | `tronc-des-quilles` | Tronc des quilles | objet-pose | 0,45 x 0,3 x 0,17 | 1 x 1 | - | 1 | 0 |
 | `trophee-fleurs` | Vase des quatre saisons | objet-pose | 0,25 x 0,21 x 0,43 | 1 x 1 | - | 0 | 0 |
@@ -106,7 +106,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tapis-rond` | Tapis rond tressé | tapis | 1,8 x 1,8 x 0,01 | 2 x 2 | - | 5 | 0 |
 | `balai` | Balai | appoint | 0,24 x 0,24 x 1,4 | 1 x 1 | - | 13 | 0 |
 | `buches-d-interieur` | Bûches rangées | appoint | 0,5 x 0,6 x 0,31 | 1 x 1 | - | 15 | 0 |
-| `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 11 | 0 |
+| `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 14 | 0 |
 | `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,27 | 1 x 1 | - | 13 | 0 |
 | `panier-a-linge` | Panier à linge | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | - | 14 | 0 |
 | `porte-serviette` | Porte-serviette | appoint | 0,49 x 0,28 x 1 | 1 x 1 | - | 1 | 0 |

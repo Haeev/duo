@@ -8353,6 +8353,15 @@
           "pourquoi": "la consigne, au fond de sa pièce: le coffre commun des deux joueurs, ouvert par le nord depuis le bureau, hors du couloir de la consigne"
         },
         {
+          "id": "halte-malle",
+          "type": "coffre",
+          "modele": "chest",
+          "x": 0.5,
+          "y": 4.5,
+          "rotation": 1,
+          "pourquoi": "la malle d'un voyageur dans le coin sud-ouest, près de la porte: on la dépose en entrant le temps d'acheter son billet; elle ne gêne ni la porte ni le balai"
+        },
+        {
           "id": "halte-horloge",
           "type": "horloge-murale",
           "modele": "wall-clock",
@@ -8452,6 +8461,15 @@
           "rotation": 0,
           "on": "halte-bureau",
           "pourquoi": "les registres de la halte (billets, colis, retards)"
+        },
+        {
+          "id": "halte-valise",
+          "type": "caisse",
+          "modele": "crate",
+          "x": 3.5,
+          "y": 4.5,
+          "rotation": 2,
+          "pourquoi": "la caisse d'un voyageur en attente, contre le mur sud à l'est de la porte, hors de son dégagement: les colis de la consigne sont à l'autre bout"
         },
         {
           "id": "halte-journal",
@@ -10672,6 +10690,51 @@
           "pourquoi": "Marthe range son balai dans la base du clocher"
         },
         {
+          "id": "eglise-sacristie",
+          "type": "armoire",
+          "modele": "wardrobe",
+          "x": 6.5,
+          "y": 0.5,
+          "rotation": 0,
+          "pourquoi": "l'armoire de sacristie (aubes, nappes d'autel, missel) dans l'angle nord-ouest de la nef, contre le mur nord: le sacristain la ouvre sans passer par l'allée et elle reste loin des bancs"
+        },
+        {
+          "id": "eglise-chaises-1",
+          "type": "chaise",
+          "modele": "chair-farm",
+          "x": 6.5,
+          "y": 10.5,
+          "rotation": 2,
+          "pourquoi": "chaises de renfort rangées au fond de la nef, contre le mur sud à l'ouest du portail: on les sort pour les grands offices (fête, mariage), hors de l'allée et du dégagement du portail"
+        },
+        {
+          "id": "eglise-chaises-2",
+          "type": "chaise",
+          "modele": "chair-farm",
+          "x": 7.5,
+          "y": 10.5,
+          "rotation": 2,
+          "pourquoi": "deuxième chaise de renfort, rangée contre la première"
+        },
+        {
+          "id": "eglise-tronc",
+          "type": "coffre",
+          "modele": "chest",
+          "x": 12.5,
+          "y": 10.5,
+          "rotation": 2,
+          "pourquoi": "le tronc des pauvres (coffre à fente), contre le mur sud à l'est du portail: on y glisse son obole en sortant, sans entrer dans la rangée des bancs"
+        },
+        {
+          "id": "eglise-cierges",
+          "type": "tablette",
+          "modele": "train-table",
+          "x": 17.5,
+          "y": 0.5,
+          "rotation": 0,
+          "pourquoi": "la tablette des intentions, contre le mur nord près du chœur: on y dépose le cahier où les fidèles notent leurs prières avant de passer devant l'autel (le porte-cierges manque au catalogue)"
+        },
+        {
           "id": "eglise-seau",
           "type": "seau",
           "modele": "bucket",
@@ -10708,6 +10771,34 @@
           "y": 2.5,
           "rotation": 0,
           "pourquoi": "la cloche au milieu de la chambre des cloches, sous la charpente: sa corde descend à la base du clocher"
+        },
+        {
+          "id": "clocher-graisse",
+          "type": "pots-de-gres",
+          "modele": "stoneware-pots",
+          "x": 4.5,
+          "y": 4.5,
+          "rotation": 3,
+          "on": "clocher-caisse-outils",
+          "pourquoi": "le pot de graisse pour l'axe de la cloche, sur la caisse d'outils du sonneur, à portée de main"
+        },
+        {
+          "id": "clocher-caisse-2",
+          "type": "caisse",
+          "modele": "crate",
+          "x": 2.5,
+          "y": 0.5,
+          "rotation": 0,
+          "pourquoi": "la caisse de sable et de chiffons du sonneur, contre le mur nord entre les deux fenêtres: la chambre des cloches s'entretient, le plus loin de l'escalier"
+        },
+        {
+          "id": "clocher-caisse-outils",
+          "type": "caisse",
+          "modele": "crate",
+          "x": 4.5,
+          "y": 4.5,
+          "rotation": 3,
+          "pourquoi": "la caisse d'outils du sonneur (marteau, graisse pour l'axe, cordes de rechange), contre le mur est loin de l'escalier et de la cloche: on la prend sans traverser la chambre"
         }
       ],
       "points": [{ "id": "clocher-vue", "x": 2.5, "y": 4.5, "role": "poste", "qui": null }],
@@ -11237,6 +11328,15 @@
           "rotation": 0,
           "on": "logis-table",
           "pourquoi": "la miche de la ferme"
+        },
+        {
+          "id": "logis-huche",
+          "type": "coffre",
+          "modele": "chest",
+          "x": 2.5,
+          "y": 4.5,
+          "rotation": 2,
+          "pourquoi": "la huche à pain de Margot (coffre de chêne à couvercle), dos au mur sud entre le tonnelet et la porte: farine et pâte se serrent loin du feu, et elle la rejoint par la salle sans croiser la table"
         },
         {
           "id": "ferme-logis-pots",
