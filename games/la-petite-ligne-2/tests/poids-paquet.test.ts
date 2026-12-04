@@ -75,7 +75,9 @@ const FAMILIES: readonly Family[] = [
     ext: '.ogg',
     skip: ['assets/commun/son/musique'],
     maxBytes: 1.8 * MO,
-    maxFiles: 120,
+    // Plafond du nombre relevé de 120 à 150 par le manager (2026-12-04): les quilles et les gestes
+    // ajoutent des effets courts; le poids, lui, garde son plafond.
+    maxFiles: 150,
   },
 ];
 
