@@ -99,6 +99,16 @@ Jeux originaux uniquement. S'inspirer d'un genre ou d'une mécanique est normal;
 - Chaque livrable visuel est regardé de près, pas seulement à distance de jeu: rien qui dépasse, flotte ou se traverse.
 - Le plan avant le volume (demande du client, 2026-11-10): tout lieu se conçoit d'abord en plan vu du dessus, à l'échelle, avec ses zones, ses chemins, ses bâtiments, ses repères et le trajet des quêtes; le plan est relu (cohérence, distances, raisons d'être) et montré au client avant toute construction en 3D. La carte 3D est générée à partir de ce plan, jamais l'inverse.
 
+### L'Atelier: voir avant de poser (demande du client, 2026-12-04)
+
+Le client veut que l'on conçoive « comme des game dev normaux qui placent au visuel des choses sans deviner ni calculer ». Le studio a ses outils pour cela (vision et état: `docs/production/atelier.md`; mode d'emploi: `games/la-petite-ligne-2/outils/atelier/README.md`). Commandes depuis `games/la-petite-ligne-2`:
+
+- **Regarder**: `pnpm atelier planche <lieu ou intérieur> --sortie <png>` (dessus à l'échelle, quatre angles, caméra du jeu) et `pnpm atelier voir <lieu> --vue jeu|dessus|libre|oeil --cible x,y --largeur m --heure HH:MM --calques ...`. C'est le vrai rendu du jeu, une image en une seconde.
+- **Poser**: `pnpm atelier poser|deplacer|tourner|retirer` avec une place dite en relation (`--contre-mur`, `--a-cote-de`, `--face-a`, `--sur`, `--coin`), `places` pour savoir où un meuble peut aller, `comparer` pour voir avant et après, `enregistrer` pour écrire dans le plan. Personne ne tape de coordonnées dans un fichier de lieu, et personne ne modifie à la main les fichiers fabriqués (`donnees/lieux/<lieu>/carte.json`, `interieurs/`).
+- **La source du plan** est `donnees-src/lieux/<lieu>/plan/` (ADR 0024); `pnpm lieu <lieu>` refabrique le lieu, `--verifier` le contrôle.
+- **Contrôler**: `pnpm coherence <lieu> [intérieur]` (règles de pose, fonction des pièces, passages). Une incohérence voulue s'accepte par une exception écrite avec sa raison, jamais en coupant la règle.
+- **Règle de rendu**: aucune pose ni réglage visuel n'est rendu au manager sans la planche de l'endroit regardée de près, le contrôle de cohérence sans erreur nouvelle, et le « pourquoi » de chaque élément posé. Le compte rendu cite les images examinées.
+
 ### Gabarits: ajouter du contenu sans repartir de zéro (demande du client, 2026-11-10)
 
 - Question à se poser pour chaque système conçu: « si demain je veux ajouter une chaise (un habitant, un vêtement, une recette, un poisson, une quête, un lieu), est-ce que je repars de zéro ? ». La réponse doit être non: on duplique un gabarit et on remplit des champs.

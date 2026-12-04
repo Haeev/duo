@@ -2,6 +2,11 @@
 
 Apprentissages durables et vérifiés. Ni avancement ni secret.
 
+## Plan d'un lieu et Atelier (2026-12-04, remplace ce qui est dit plus bas de `construire_plan.py` et `assembler_lieu.py`)
+
+- Les scripts Python de composition sont retirés (ADR 0024). Source du plan: `games/la-petite-ligne-2/donnees-src/lieux/<lieu>/plan/`; `pnpm lieu <lieu>` refabrique le lieu (`--verifier`, `--dessins`, `--creer`). On ne modifie jamais à la main `donnees/lieux/<lieu>/carte.json` ni les intérieurs fabriqués.
+- Regarder et poser: `pnpm atelier` (mode d'emploi `outils/atelier/README.md`); contrôler: `pnpm coherence <lieu> [intérieur]`. Règle du manuel: pas de pose rendue sans planche regardée, contrôle sans erreur nouvelle et « pourquoi ».
+
 ## Three.js 0.187 (vérifié le 2026-10-31)
 
 - `PCFSoftShadowMap` est retiré (avertissement en console, repli sur `PCFShadowMap`): prendre `PCFShadowMap`, dont `shadow.radius` règle la douceur (5 échantillons Vogel). `shadow.intensity` existe (ombres légères sans toucher aux lumières).
