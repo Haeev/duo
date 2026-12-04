@@ -5,6 +5,7 @@
  */
 import type { Content } from '../../donnees/charger';
 import type { HousingDef } from '../../donnees/schemas/logement';
+import type { Hold } from '../../etat/logement';
 import type { PropDef } from '../../donnees/schemas/meuble';
 import { poseRuleOf } from '../../simulation/logement/familles';
 import {
@@ -78,6 +79,45 @@ export function pickHeights(def: PropDef, height: number | null): { z0: number; 
   if (layer === 'top') return { z0: h.top[0], z1: h.top[1] };
   if (layer === 'rug') return { z0: 0, z1: 0.05 };
   return { z0: 0, z1: height ?? h.floorDefault };
+}
+
+/**
+ * La main de l'interface (`local`) et sa source: `following`, la main a été reprise de l'état
+ * de l'hôte et le joueur n'y a pas touché depuis.
+ */
+export interface HandSync {
+  readonly local: Hold | null;
+  readonly following: boolean;
+}
+
+/**
+ * L'état de l'hôte rattrape la main: saisie confirmée, ou relâchée (posé, rangé, refusé). Une
+ * saisie sans réponse après `pendingUntil` est abandonnée; si sa confirmation arrive ensuite (image
+ * lente, accroc), la main reprend la place de l'hôte et la suit, sans la lui renvoyer: cet état
+ * peut précéder un geste déjà parti (la chaise poussée d'une case revenait à sa place).
+ */
+export function catchUpHand(
+  mine: Hold | null,
+  hand: HandSync,
+  now: number,
+  pendingUntil: number,
+  releasedUntil: number,
+): HandSync {
+  const { local } = hand;
+  if (mine === null) {
+    return local !== null && now > pendingUntil ? { local: null, following: false } : hand;
+  }
+  if (now <= releasedUntil) return hand;
+  const same =
+    local !== null &&
+    mine.prop === local.prop &&
+    mine.type === local.type &&
+    mine.x === local.x &&
+    mine.y === local.y &&
+    mine.rotation === local.rotation;
+  if (mine.prop !== local?.prop || (hand.following && !same))
+    return { local: { ...mine }, following: true };
+  return hand;
 }
 
 /** Le point du sol (hauteur `floor`) sous le rayon, `null` s'il ne descend pas. */

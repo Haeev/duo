@@ -25,7 +25,7 @@
   {"id": "atelier-basile-planches", "type": "etagere-murale", "x": 8.5, "y": 5.5, "rotation": 3, "pourquoi": "les petites planches choisies, au mur est"},
   {"id": "atelier-basile-balai", "type": "balai", "x": 8.5, "y": 6.5, "rotation": 0, "pourquoi": "les copeaux se balaient vers le coin"},
   {"id": "atelier-basile-seau", "type": "seau", "x": 5.5, "y": 0.5, "rotation": 0, "pourquoi": "l'eau de la pierre à affûter, à côté de l'établi"},
-  {"id": "atelier-basile-tabouret", "type": "tabouret-de-ferme", "x": 3.5, "y": 1.5, "rotation": 2, "pourquoi": "le tabouret de l'établi, devant lui à côté de la place de Basile: il s'assoit pour les finitions, le coin de l'eau reste ouvert"},
+  {"id": "atelier-basile-tabouret", "type": "tabouret-de-ferme", "x": 2.5, "y": 0.5, "rotation": 1, "pourquoi": "le tabouret de l'établi, rangé à son bout ouest contre le mur, sous les serre-joints: Basile le tire pour les finitions; devant l'établi, sa place et celle d'un visiteur qui vient lui parler restent libres"},
   {"id": "atelier-basile-buches", "type": "buches-d-interieur", "x": 2.5, "y": 6.5, "rotation": 0, "pourquoi": "les chutes de bois, près du tas (une case libre entre eux: on y prend le bois)"},
   {"id": "atelier-basile-tonnelet", "type": "tonnelet", "x": 0.5, "y": 5.5, "rotation": 0, "pourquoi": "la colle et l'huile de lin"},
   {"id": "atelier-basile-chevilles", "type": "caisse", "x": 6.5, "y": 0.5, "rotation": 0, "pourquoi": "la caisse des chevilles et des clous, au bout de l'établi"},
