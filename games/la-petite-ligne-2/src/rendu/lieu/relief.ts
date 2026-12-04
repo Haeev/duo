@@ -396,7 +396,12 @@ export class Relief {
       cells: lookOf,
     };
     this.edges = new EdgeField(
-      { ...source, straight: (index) => rigid(index) || smoothedPath(index) },
+      {
+        ...source,
+        straight: rigid,
+        elsewhere: smoothedPath,
+        kept: (index) => nearWater[index] === 1,
+      },
       edges,
     );
     this.paths = new EdgeField(
@@ -404,6 +409,7 @@ export class Relief {
         ...source,
         straight: (index) =>
           rigid(index) || nearWater[index] === 1 || looks[lookOf[index] ?? 0]?.hidden === true,
+        base: this.edges,
       },
       pathEdges.settings,
     );
