@@ -69,6 +69,7 @@ const METHODS = [
   'pret',
   'voir',
   'planche',
+  'catalogue',
   'etat',
   'annuler',
   'places',

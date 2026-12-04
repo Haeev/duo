@@ -488,6 +488,98 @@ export interface StateReport {
   readonly calquesConnus: readonly { readonly id: string; readonly titre: string }[];
 }
 
+// ---------------------------------------------------------------------------------------------
+// Catalogue des meubles (outil C2): les fiches lues et mesurées sous Node
+// (`outils/atelier/catalogue.ts`), puis montrées par la page à la même échelle.
+
+export type CatalogueSide = 'front' | 'back' | 'left' | 'right';
+
+/** Un constat du contrôle des fiches: la règle (`donnees-src/pose/mesures.json`), sa gravité. */
+export interface CatalogueFinding {
+  readonly regle: string;
+  readonly gravite: 'erreur' | 'alerte';
+  readonly message: string;
+}
+
+/** Un meuble du catalogue: sa fiche, son modèle mesuré, ses ancres et ses constats. */
+export interface CatalogueEntry {
+  readonly type: string;
+  readonly nom: string;
+  /** Famille de pose (`donnees-src/pose/familles.json`), `null`: fiche sans règle de pose. */
+  readonly famille: string | null;
+  readonly modele: string;
+  /** Mesures du modèle livré (m: largeur le long de la façade, profondeur, hauteur); `null`: absent. */
+  readonly dims: { readonly l: number; readonly p: number; readonly h: number } | null;
+  /** Emprise déclarée en cases de 1 m, façade au sud (`size` de la fiche). */
+  readonly emprise: { readonly l: number; readonly p: number };
+  readonly solide: boolean;
+  readonly briques: readonly string[];
+  /** Assise réelle (dessus, bord avant depuis le milieu, places) et d'où vient sa hauteur. */
+  readonly assise: {
+    readonly hauteur: number;
+    readonly avant: number;
+    readonly places: number;
+    readonly source: 'fiche' | 'modele' | 'dessus' | 'provisoire';
+  } | null;
+  readonly couchage: { readonly places: number } | null;
+  /** Plateau résolu (m): hauteur, largeur le long de la façade, profondeur, décalage vers la façade. */
+  readonly plateau: {
+    readonly hauteur: number;
+    readonly largeur: number;
+    readonly profondeur: number;
+    readonly decalage: number;
+  } | null;
+  readonly appui: string;
+  readonly usage: readonly CatalogueSide[] | null;
+  readonly degagement: Readonly<Record<CatalogueSide, number>>;
+  readonly haut: boolean;
+  /** Exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements). */
+  readonly poses: number;
+  readonly constats: readonly CatalogueFinding[];
+}
+
+/** Une planche du catalogue à rendre: une famille (ou un tri), ou la fiche d'un seul meuble. */
+export interface CatalogueRequest {
+  readonly mode: 'planche' | 'fiche';
+  readonly titre: string;
+  readonly entrees: readonly CatalogueEntry[];
+  /** Taille de l'humain témoin, rappelée sur l'image (m). */
+  readonly humain: number;
+}
+
+/** Ce qu'une planche montre et où (points de l'image), pour la relire sans l'image. */
+export interface CatalogueReport {
+  readonly titre: string;
+  readonly mode: 'planche' | 'fiche';
+  /** Échelle commune: points par mètre au sol, en largeur (les hauteurs suivent la règle dessinée). */
+  readonly pxParMetre: number;
+  readonly vue: { readonly lacet: number; readonly hauteur: number };
+  readonly taille: { readonly largeur: number; readonly hauteur: number };
+  readonly cases: readonly {
+    readonly type: string;
+    readonly vue: string;
+    readonly cadre: {
+      readonly x: number;
+      readonly y: number;
+      readonly w: number;
+      readonly h: number;
+    };
+    /** Boîte du modèle à l'écran (points), `null` sans modèle. */
+    readonly modele: {
+      readonly x0: number;
+      readonly y0: number;
+      readonly x1: number;
+      readonly y1: number;
+    } | null;
+    readonly temoins: readonly string[];
+    readonly ancres: readonly string[];
+    readonly constats: number;
+  }[];
+  readonly alertes: readonly string[];
+  readonly images: number;
+  readonly duree: number;
+}
+
 /** `window.atelier`: tout ce que le pilote et le panneau savent faire. */
 export interface AtelierApi {
   readonly version: 1;
@@ -537,6 +629,11 @@ export interface AtelierApi {
     options: PlancheOptions,
     format?: ImageFormat,
   ): Promise<{ readonly diagnostic: Diagnostic; readonly image: string }>;
+  /** Une planche du catalogue des meubles (outil C2), dans une salle d'exposition éphémère. */
+  catalogue(
+    demande: CatalogueRequest,
+    format?: ImageFormat,
+  ): Promise<{ readonly diagnostic: CatalogueReport; readonly image: string }>;
   etat(): StateReport;
 }
 

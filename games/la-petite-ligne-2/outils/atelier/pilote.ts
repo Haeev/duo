@@ -11,7 +11,8 @@
  * erreurs sur la sortie d'erreur. Codes de sortie: 0 réussi, 1 commande refusée par l'Atelier,
  * 2 commande mal écrite, 3 session en panne.
  *
- * Lancé par Node tel quel (types effacés): aucun import d'un autre fichier TypeScript.
+ * Lancé par Node tel quel (types effacés): aucun import d'un autre fichier TypeScript, sauf le
+ * module du catalogue (`catalogue.ts`), chargé à la demande par la seule commande `catalogue`.
  */
 import { spawn } from 'node:child_process';
 import {
@@ -22,6 +23,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import path from 'node:path';
@@ -76,6 +78,16 @@ const HELP = `L'Atelier: voir le jeu en vrai pour placer juste. Une commande, un
   pnpm atelier planche <lieu> --cible x,y --rayon r  la même pour un endroit du dehors
   pnpm atelier objets <lieu|intérieur> [--pres x,y,r] [--json]   liste des objets posés
   pnpm atelier fiche <lieu|intérieur> <id>           la fiche d'un objet
+  pnpm atelier fiche <type>                          la fiche d'un meuble du catalogue (comme catalogue --fiche)
+
+  Catalogue des meubles (outil C2): tous à la même échelle, à côté des témoins.
+  pnpm atelier catalogue [--famille f] [--cherche mot] [--types a,b] [--par 12] [--sortie dossier] [--webp]
+      des planches par famille dans le rendu encré (défaut: .atelier/catalogue/), un JSON par planche
+  pnpm atelier catalogue --fiche <type> [--sortie chemin.png|.webp]   un meuble: dessus, face, profil, jeu
+  pnpm atelier catalogue --index                     réécrit docs/production/atelier/catalogue.md
+  pnpm atelier catalogue --controle [--json] [--releve] [--famille f] [--cherche mot] [--types a,b]
+      contrôle des fiches (plages: donnees-src/pose/mesures.json); --releve réécrit le relevé
+      docs/jeux/jeu-1/refonte/controle-meubles.md
   pnpm atelier appliquer <fichier.json | '[{...}]' | op id cle=valeur...> [--lieu <lieu|intérieur>]
       ops: poser <id> <type> x=.. y=.. [rotation=0..3] [pourquoi="..."]
            deplacer <id> [x=.. y=..] [dx=.. dy=..] [rotation=..]
@@ -130,7 +142,7 @@ interface Parsed {
   readonly options: ReadonlyMap<string, string>;
 }
 
-const FLAGS = new Set(['json', 'libre', 'sans-image']);
+const FLAGS = new Set(['json', 'libre', 'sans-image', 'index', 'controle', 'releve', 'webp']);
 
 function parse(argv: readonly string[]): Parsed {
   const words: string[] = [];
@@ -1040,6 +1052,200 @@ async function ensureSession(): Promise<{ session: SessionInfo; started: boolean
   }
 }
 
+// ---------------------------------------------------------------------------------------------
+// Catalogue des meubles (outil C2)
+
+const CATALOGUE_OPTIONS = [
+  'famille',
+  'cherche',
+  'types',
+  'par',
+  'sortie',
+  'fiche',
+  'index',
+  'controle',
+  'json',
+  'releve',
+  'webp',
+];
+
+/** Un appel de la page qui rend une image, écrite à `sortie` par la session. */
+async function render(
+  session: SessionInfo,
+  appel: Call,
+  sortie: string,
+): Promise<{ resultat: unknown; image: string | null }> {
+  let answer: unknown;
+  try {
+    answer = await send(session.port, '/appel', { appels: [appel], sortie }, PILOT.callTimeoutMs);
+  } catch (error) {
+    throw new SessionError(
+      `la session ne répond pas (${error instanceof Error ? error.message : String(error)}); relance après « pnpm atelier arreter »`,
+    );
+  }
+  const reply = answer as { ok?: boolean; erreur?: string; resultat?: unknown; image?: string };
+  if (reply.ok !== true) throw new CommandError(reply.erreur ?? 'réponse illisible de la session');
+  return { resultat: reply.resultat, image: reply.image ?? null };
+}
+
+/** Le diagnostic d'une planche (l'image est déjà écrite par la session). */
+function diagnosticOf(result: unknown): unknown {
+  return typeof result === 'object' && result !== null && 'diagnostic' in result
+    ? result.diagnostic
+    : result;
+}
+
+/**
+ * `pnpm atelier catalogue`: l'index et le contrôle se calculent ici (Node, sans session); les
+ * planches et les fiches se rendent dans la page, une demande par image.
+ */
+async function catalogue(parsed: Parsed): Promise<number> {
+  const command = parsed.words[0] ?? 'catalogue';
+  allow(parsed, command, CATALOGUE_OPTIONS);
+  const started = Date.now();
+  const mod = await import('./catalogue.ts');
+  let entries;
+  try {
+    entries = mod.entreesCatalogue(mod.lireDonneesCatalogue());
+  } catch (error) {
+    if (error instanceof mod.ErreurCatalogue) throw new CommandError(error.message);
+    throw error;
+  }
+  const o = parsed.options;
+  const types = o.get('types');
+  const filtre = {
+    ...(o.has('famille') ? { famille: o.get('famille') ?? '' } : {}),
+    ...(o.has('cherche') ? { cherche: o.get('cherche') ?? '' } : {}),
+    ...(types === undefined ? {} : { types: list(types) }),
+  };
+  const choose = (): typeof entries => {
+    try {
+      return mod.filtrer(entries, filtre);
+    } catch (error) {
+      if (error instanceof mod.ErreurCatalogue) throw new UsageError(error.message);
+      throw error;
+    }
+  };
+  const writeText = (file: string, text: string): void => {
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  };
+
+  if (o.has('index')) {
+    writeText(mod.INDEX, mod.indexMarkdown(entries));
+    process.stdout.write(
+      `${JSON.stringify({ index: mod.INDEX, meubles: entries.length, ms: Date.now() - started })}\n`,
+    );
+    return 0;
+  }
+  if (o.has('controle') || o.has('releve')) {
+    const chosen = choose();
+    if (o.has('releve')) {
+      const data = mod.lireDonneesCatalogue();
+      const before = existsSync(mod.RELEVE) ? readFileSync(mod.RELEVE, 'utf8') : null;
+      writeText(mod.RELEVE, mod.remplacerReleve(before, mod.releveMarkdown(entries, data.mesures)));
+    }
+    const summary = mod.bilan(chosen);
+    if (o.has('json'))
+      process.stdout.write(
+        `${JSON.stringify({
+          ...summary,
+          ...(o.has('releve') ? { releve: mod.RELEVE } : {}),
+          fiches: chosen
+            .filter((e) => e.constats.length > 0)
+            .map((e) => ({ type: e.type, famille: e.famille, constats: e.constats })),
+          ms: Date.now() - started,
+        })}\n`,
+      );
+    else
+      process.stdout.write(
+        `${mod.texteControle(chosen)}${o.has('releve') ? `\n\nrelevé écrit: ${mod.RELEVE}` : ''}\n`,
+      );
+    return 0;
+  }
+
+  const humain = mod.lireDonneesCatalogue().mesures.humain;
+  const one = command === 'fiche' ? parsed.words[1] : o.get('fiche');
+  const { session, started: fresh } = await ensureSession();
+  if (fresh)
+    process.stderr.write(`session de l'Atelier lancée (${String(Date.now() - started)} ms)\n`);
+  if (one !== undefined) {
+    const entry = entries.find((e) => e.type === one);
+    if (entry === undefined)
+      throw new UsageError(
+        `fiche: meuble inconnu « ${one} » (pnpm atelier catalogue --index les liste)`,
+      );
+    const asked = o.get('sortie');
+    const file =
+      asked === undefined
+        ? path.join(STATE, 'catalogue', `fiche-${one}.${o.has('webp') ? 'webp' : 'png'}`)
+        : path.resolve(CALLER, asked);
+    const ext = path.extname(file).toLowerCase();
+    if (ext !== '.png' && ext !== '.webp')
+      throw new UsageError(`--sortie: une image .png ou .webp, reçu « ${file} »`);
+    const t0 = Date.now();
+    const done = await render(
+      session,
+      {
+        methode: 'catalogue',
+        args: [
+          { mode: 'fiche', titre: entry.nom, entrees: [entry], humain },
+          ext === '.webp' ? 'webp' : 'png',
+        ],
+      },
+      file,
+    );
+    const diag = file.replace(/\.(png|webp)$/i, '.json');
+    writeText(diag, `${JSON.stringify(diagnosticOf(done.resultat), null, 1)}\n`);
+    process.stdout.write(
+      `${JSON.stringify({ image: done.image, diagnostic: diag, constats: entry.constats, ms: Date.now() - t0 })}\n`,
+    );
+    return 0;
+  }
+
+  const chosen = choose();
+  if (chosen.length === 0) throw new UsageError('catalogue: aucun meuble ne répond à ce filtre');
+  const par = o.has('par') ? number(o.get('par') ?? '', '--par') : 12;
+  if (!Number.isInteger(par) || par < 1 || par > 24)
+    throw new UsageError('--par: un entier de 1 à 24');
+  const dir = path.resolve(CALLER, o.get('sortie') ?? path.join(STATE, 'catalogue'));
+  const ext = o.has('webp') ? 'webp' : 'png';
+  const picked =
+    types !== undefined
+      ? `meubles choisis (${list(types).join(', ')})`
+      : o.has('cherche')
+        ? `meubles où figure « ${o.get('cherche') ?? ''} »`
+        : null;
+  const sheets = mod.planches(chosen, par, picked);
+  const out: { image: string | null; diagnostic: string; meubles: number; ms: number }[] = [];
+  for (const [index, sheet] of sheets.entries()) {
+    const t0 = Date.now();
+    const label = picked === null ? (sheet.entrees[0]?.famille ?? 'sans-famille') : 'choix';
+    const name = `${String(index + 1).padStart(2, '0')}-${label.replace(/[^a-z0-9-]+/g, '-')}`;
+    const file = path.join(dir, `${name}.${ext}`);
+    const done = await render(
+      session,
+      {
+        methode: 'catalogue',
+        args: [{ mode: 'planche', titre: sheet.titre, entrees: sheet.entrees, humain }, ext],
+      },
+      file,
+    );
+    const diag = file.replace(/\.(png|webp)$/i, '.json');
+    writeText(diag, `${JSON.stringify(diagnosticOf(done.resultat), null, 1)}\n`);
+    out.push({
+      image: done.image,
+      diagnostic: diag,
+      meubles: sheet.entrees.length,
+      ms: Date.now() - t0,
+    });
+  }
+  process.stdout.write(
+    `${JSON.stringify({ planches: out, meubles: chosen.length, ms: Date.now() - started })}\n`,
+  );
+  return 0;
+}
+
 async function main(): Promise<number> {
   const parsed = parse(process.argv.slice(2));
   const command = parsed.words[0] ?? 'aide';
@@ -1063,6 +1269,8 @@ async function main(): Promise<number> {
     process.stdout.write(`${typeof ping.page === 'string' ? ping.page : ''}${query}\n`);
     return 0;
   }
+  if (command === 'catalogue' || (command === 'fiche' && parsed.words.length === 2))
+    return catalogue(parsed);
   const todo = plan(parsed);
   const started = Date.now();
   const { session, started: fresh } = await ensureSession();

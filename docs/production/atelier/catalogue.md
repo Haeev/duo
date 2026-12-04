@@ -1,0 +1,158 @@
+# Catalogue des meubles de La Petite Ligne
+
+Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
+
+- 146 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
+- Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
+- Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
+- Constats: nombre de constats du contrôle des fiches (`pnpm atelier catalogue --controle`).
+
+| Identifiant | Nom | Famille | Modèle (m) | Emprise | Briques | Poses | Constats |
+|---|---|---|---|---|---|---|---|
+| `banquette-de-train` | Banquette de train | siege | 1 x 0,64 x 1,22 | 1 x 1 | sit | 0 | 0 |
+| `chaise` | Chaise | siege | 0,43 x 0,42 x 0,92 | 1 x 1 | sit | 14 | 0 |
+| `chaise-essai` | Chaise paillée | siege | sans modèle | 1 x 1 | sit | 0 | 2 |
+| `tabouret-de-ferme` | Tabouret de ferme | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 7 | 0 |
+| `tabouret-miel` | Tabouret miel | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
+| `tabouret-sauge` | Tabouret sauge | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
+| `banc` | Banc | banc | 1,7 x 0,53 x 0,88 | 2 x 1 | perform, sit | 19 | 0 |
+| `banc-de-ferme` | Banc de ferme | banc | 1,86 x 0,36 x 0,45 | 2 x 1 | sit | 2 | 0 |
+| `banc-de-table` | Banc de table | banc | 1,6 x 0,32 x 0,46 | 2 x 1 | sit | 4 | 0 |
+| `table-a-manger` | Table à manger | table | 1,41 x 0,8 x 0,75 | 2 x 1 | sit | 9 | 2 |
+| `table-de-banquet` | Table du banquet | table | 2,88 x 0,89 x 0,97 | 3 x 1 | - | 2 | 0 |
+| `table-essai` | Table de ferme | table | sans modèle | 2 x 1 | - | 0 | 1 |
+| `tablette` | Tablette | table | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
+| `table-de-chevet-miel` | Table de chevet miel | chevet | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
+| `table-de-chevet-sauge` | Table de chevet sauge | chevet | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
+| `armoire` | Armoire | armoire | 0,99 x 0,61 x 1,95 | 1 x 1 | store | 4 | 0 |
+| `etagere-miel` | Étagère miel | armoire | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 0 | 1 |
+| `etagere-sauge` | Étagère sauge | armoire | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 0 | 1 |
+| `vaisselier` | Vaisselier | armoire | 1,38 x 0,5 x 2,1 | 2 x 1 | - | 1 | 1 |
+| `buffet-essai` | Buffet bas | coffre | sans modèle | 2 x 1 | - | 0 | 1 |
+| `coffre` | Coffre | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 7 | 0 |
+| `coffre-a-linge-miel` | Coffre à linge miel | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 0 | 0 |
+| `coffre-a-linge-sauge` | Coffre à linge sauge | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 0 | 0 |
+| `coffre-deco-essai` | Coffre de chêne | coffre | sans modèle | 1 x 1 | store | 0 | 1 |
+| `cuisiniere` | Cuisinière | cuisson | 0,86 x 0,62 x 1,9 | 1 x 1 | cook | 4 | 0 |
+| `four` | Four | cuisson | 0,92 x 0,94 x 1,95 | 1 x 1 | cook | 2 | 0 |
+| `rechaud` | Réchaud | cuisson | 0,66 x 0,58 x 0,9 | 1 x 1 | cook | 1 | 0 |
+| `poele` | Poêle à bois | chauffage | 0,56 x 0,77 x 2,42 | 1 x 1 | - | 3 | 1 |
+| `etabli` | Établi | plan-de-travail | 1,91 x 0,82 x 0,97 | 2 x 1 | craft | 0 | 0 |
+| `plan-de-travail` | Plan de travail | plan-de-travail | 1,87 x 0,62 x 1 | 2 x 1 | cook | 5 | 0 |
+| `enclume` | Forge | poste | 0,68 x 0,67 x 0,86 | 1 x 1 | craft | 1 | 0 |
+| `meule` | Meule | poste | 0,6 x 0,75 x 1,04 | 1 x 1 | craft | 0 | 0 |
+| `pupitre` | Pupitre de musique | poste | 0,5 x 0,41 x 1,26 | 1 x 1 | perform | 0 | 0 |
+| `comptoir-buvette` | Comptoir de buvette | comptoir | 1,9 x 0,69 x 1,28 | 2 x 1 | shop | 0 | 0 |
+| `comptoir-cafe` | Comptoir du café | comptoir | 0,92 x 0,63 x 1,25 | 1 x 1 | shop | 1 | 0 |
+| `comptoir-epicerie` | Comptoir de l'épicerie | comptoir | 1,9 x 0,68 x 1,23 | 2 x 1 | shop | 1 | 0 |
+| `comptoir-fournil` | Comptoir du fournil | comptoir | 1,91 x 0,68 x 1,19 | 2 x 1 | shop | 1 | 0 |
+| `comptoir-mercerie` | Comptoir de la mercerie | comptoir | 1,9 x 0,68 x 1,08 | 2 x 1 | shop | 1 | 0 |
+| `etal-de-haches` | Râtelier de haches | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 2 | 0 |
+| `etal-de-haches-forgees` | Râtelier de haches forgées | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 0 | 0 |
+| `etal-de-soupe` | Marmite de soupe | etal | 0,69 x 0,66 x 0,87 | 1 x 1 | gather | 0 | 0 |
+| `etal-de-tourte` | Étal de tourte | etal | 0,84 x 0,65 x 0,99 | 1 x 1 | gather | 0 | 0 |
+| `ratelier-de-la-forge` | Râtelier de la forge | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | shop | 1 | 0 |
+| `banquette` | Couchette | lit | 1 x 2 x 1,15 | 1 x 2 | sleep | 0 | 0 |
+| `lit-double` | Lit double | lit | 1,51 x 2 x 0,95 | 2 x 2 | sleep | 1 | 0 |
+| `lit-double-essai` | Lit double | lit | sans modèle | 2 x 2 | sleep | 0 | 1 |
+| `lit-simple` | Lit simple | lit | 1 x 2,01 x 0,95 | 1 x 2 | sleep | 5 | 0 |
+| `baignoire` | Baignoire sur pieds | toilette | 1,5 x 0,72 x 0,81 | 2 x 1 | relieve | 0 | 0 |
+| `baquet` | Baquet | toilette | 1,5 x 0,72 x 0,81 | 2 x 1 | relieve | 1 | 1 |
+| `baquet-de-lessive` | Baquet de lessive | toilette | 1,5 x 0,72 x 0,81 | 2 x 1 | - | 1 | 1 |
+| `baquet-essai` | Baquet | toilette | sans modèle | 1 x 1 | relieve | 0 | 1 |
+| `miroir` | Miroir sur pied | miroir | 0,85 x 0,47 x 1,64 | 1 x 1 | mirror | 1 | 0 |
+| `applique` | Applique | mural | 0,14 x 0,17 x 1,66 | 1 x 1 | - | 0 | 0 |
+| `cadre-essai` | Cadre du quai | mural | sans modèle | 1 x 1 | - | 0 | 1 |
+| `cadre-ovale` | Médaillon ovale | mural | 0,38 x 0,06 x 1,88 | 1 x 1 | - | 2 | 0 |
+| `cadre-paysage` | Paysage encadré | mural | 0,67 x 0,04 x 1,81 | 1 x 1 | - | 5 | 0 |
+| `cadre-portrait` | Portrait encadré | mural | 0,37 x 0,04 x 1,86 | 1 x 1 | - | 6 | 0 |
+| `etagere-murale` | Étagère garnie | mural | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 18 | 1 |
+| `horloge-murale` | Horloge murale | mural | 0,36 x 0,13 x 2,25 | 1 x 1 | - | 8 | 0 |
+| `lanterne-de-porte` | Lanterne de porte | mural | 0,38 x 0,53 x 2,62 | 1 x 1 | - | 3 | 0 |
+| `patere` | Patère et manteaux | mural | 0,94 x 0,32 x 1,75 | 1 x 1 | - | 12 | 0 |
+| `porte-bagages` | Porte-bagages | mural | 2,6 x 0,4 x 2,02 | 3 x 1 | - | 0 | 0 |
+| `porte-bagages-vide` | Porte-bagages | mural | 2,6 x 0,4 x 2,02 | 3 x 1 | - | 0 | 0 |
+| `rideau-de-porte` | Rideau de passage | mural | 0,96 x 0,09 x 2,13 | 1 x 1 | - | 0 | 0 |
+| `bocaux-de-confiture` | Confitures | objet-pose | 0,36 x 0,23 x 0,15 | 1 x 1 | - | 3 | 0 |
+| `boites-a-provisions` | Boîtes à provisions | objet-pose | 0,33 x 0,11 x 0,2 | 1 x 1 | - | 5 | 0 |
+| `bouquet` | Bouquet des champs | objet-pose | 0,26 x 0,23 x 0,53 | 1 x 1 | - | 5 | 0 |
+| `corbeille-de-pain` | Corbeille de pain | objet-pose | 0,43 x 0,32 x 0,17 | 1 x 1 | - | 5 | 0 |
+| `journal` | Journal | objet-pose | 0,34 x 0,27 x 0,01 | 1 x 1 | - | 6 | 0 |
+| `lampe-a-petrole` | Lampe à pétrole | objet-pose | 0,17 x 0,14 x 0,38 | 1 x 1 | - | 9 | 0 |
+| `lampe-de-table` | Lampe de table | objet-pose | 0,32 x 0,32 x 0,44 | 1 x 1 | - | 4 | 0 |
+| `lampe-essai` | Lampe à pétrole | objet-pose | sans modèle | 1 x 1 | - | 0 | 1 |
+| `pendule` | Pendule | objet-pose | 0,41 x 0,17 x 0,41 | 1 x 1 | - | 1 | 0 |
+| `pile-de-livres` | Pile de livres | objet-pose | 0,26 x 0,2 x 0,19 | 1 x 1 | - | 8 | 0 |
+| `pots-de-gres` | Pots de grès | objet-pose | 0,38 x 0,28 x 0,24 | 1 x 1 | - | 3 | 0 |
+| `tapis-essai` | Tapis tressé | tapis | sans modèle | 2 x 2 | - | 0 | 1 |
+| `tapis-long` | Chemin de couloir | tapis | 2,72 x 0,72 x 0,01 | 3 x 1 | - | 7 | 0 |
+| `tapis-rond` | Tapis rond tressé | tapis | 1,8 x 1,76 x 0,01 | 2 x 2 | - | 5 | 0 |
+| `balai` | Balai | appoint | 0,24 x 0,24 x 1,4 | 1 x 1 | - | 13 | 0 |
+| `buches-d-interieur` | Bûches rangées | appoint | 0,63 x 0,58 x 0,56 | 1 x 1 | - | 14 | 0 |
+| `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 10 | 0 |
+| `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,36 | 1 x 1 | - | 11 | 0 |
+| `panier-a-linge` | Panier à linge | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | - | 13 | 0 |
+| `seau` | Seau | appoint | 0,31 x 0,3 x 0,41 | 1 x 1 | - | 21 | 0 |
+| `tas-de-bois` | Tas de bois | appoint | 0,88 x 0,5 x 0,79 | 1 x 1 | gather | 3 | 0 |
+| `tas-de-buches` | Tas de bûches | appoint | 0,74 x 0,86 x 0,54 | 1 x 1 | - | 2 | 0 |
+| `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 6 | 0 |
+| `tonnelet` | Tonnelet | appoint | 0,48 x 0,49 x 0,48 | 1 x 1 | - | 13 | 0 |
+| `ardoise-a-craie` | Ardoise à craie | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | - | 1 | 0 |
+| `ardoise-de-chantier` | Ardoise de chantier | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | worksite | 6 | 0 |
+| `panneau-d-affichage` | Panneau d'affichage | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | - | 1 | 0 |
+| `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
+| `paroi-a-fenetre` | Paroi à fenêtre | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
+| `paroi-au-plan-de-ligne` | Paroi au plan de la ligne | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
+| `paroi-de-voiture` | Paroi de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
+| `porte` | Porte | structure | sans modèle | 1 x 1 | passage | 0 | 1 |
+| `porte-de-voiture` | Porte de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
+| `abreuvoir-de-pierre` | Abreuvoir de pierre | exterieur | 0,96 x 0,81 x 1,17 | 1 x 1 | - | 0 | 0 |
+| `cloture` | Clôture | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | - | 10 | 0 |
+| `lanterne-de-quai` | Lanterne de quai | exterieur | 0,53 x 0,96 x 3 | 1 x 1 | - | 3 | 0 |
+| `lisse-de-passage-a-niveau` | Lisse de passage à niveau | exterieur | 4,4 x 0,46 x 1,68 | 5 x 1 | barrier | 2 | 0 |
+| `nichoir` | Nichoir | exterieur | sans modèle | 1 x 1 | - | 0 | 1 |
+| `pompe` | Pompe à eau | exterieur | 0,81 x 0,95 x 1,25 | 1 x 1 | relieve | 3 | 0 |
+| `pot-de-fleurs-essai` | Pot de fleurs | exterieur | sans modèle | 1 x 1 | - | 0 | 1 |
+| `poteau-de-quai` | Poteau de quai | exterieur | 0,98 x 0,17 x 2,79 | 1 x 1 | travel | 1 | 0 |
+| `poulailler` | Poulailler | exterieur | 2,97 x 1,95 x 1,52 | 3 x 2 | shelter | 1 | 0 |
+| `poulailler-d-essai` | Poulailler d'essai | exterieur | 2,97 x 1,95 x 1,52 | 3 x 2 | shelter | 0 | 0 |
+| `puits` | Puits | exterieur | 1,64 x 1,52 x 2,36 | 2 x 2 | - | 0 | 0 |
+| `reverbere` | Réverbère | exterieur | 0,6 x 0,44 x 3,28 | 1 x 1 | - | 10 | 0 |
+| `terre-cultivable` | Terre cultivable | exterieur | 5,99 x 3,98 x 0,28 | 6 x 4 | field | 1 | 0 |
+| `banderole` | Banderole | fete | 3,93 x 0,13 x 3,2 | 4 x 1 | - | 2 | 0 |
+| `brasero` | Brasero | fete | 0,79 x 0,8 x 1,1 | 1 x 1 | - | 1 | 0 |
+| `estrade-de-fanfare` | Estrade de la fanfare | fete | 3,81 x 2,99 x 2,55 | 4 x 3 | perform | 1 | 0 |
+| `grande-marmite` | Grande marmite | fete | 1,69 x 1,66 x 2,46 | 2 x 2 | - | 2 | 0 |
+| `guirlande-de-lampions` | Guirlande de lampions | fete | 3,96 x 0,2 x 3,05 | 4 x 1 | - | 3 | 0 |
+| `lisse-fleurie` | Lisse fleurie | fete | 4,88 x 0,49 x 1,14 | 5 x 1 | - | 2 | 0 |
+| `lumignon` | Lumignon | fete | 0,19 x 0,19 x 0,16 | 1 x 1 | - | 42 | 0 |
+| `poteau-de-guirlande` | Poteau de guirlande | fete | 0,09 x 0,13 x 3,05 | 1 x 1 | - | 1 | 0 |
+| `tonneau-en-perce` | Tonneau en perce | fete | 0,69 x 0,81 x 1,11 | 1 x 1 | - | 2 | 0 |
+| `bouleau` | Bouleau | nature | 3,72 x 3,35 x 5,91 | 1 x 1 | harvest | 0 | 0 |
+| `branches` | Branches mortes | nature | 0,89 x 0,95 x 0,26 | 1 x 1 | harvest | 2 | 0 |
+| `buisson` | Buisson | nature | 1 x 1,04 x 0,78 | 1 x 1 | - | 14 | 0 |
+| `caillou` | Caillou | nature | 0,73 x 0,7 x 0,19 | 1 x 1 | harvest | 10 | 0 |
+| `chene` | Chêne | nature | 4,03 x 4,19 x 5,15 | 1 x 1 | harvest | 13 | 0 |
+| `coquelicots` | Coquelicots | nature | 0,59 x 0,68 x 0,54 | 1 x 1 | harvest | 2 | 0 |
+| `coquilles-de-greve` | Coquilles sur la grève | nature | 0,73 x 0,64 x 0,22 | 1 x 1 | harvest | 3 | 0 |
+| `frene` | Frêne | nature | 3,92 x 3,8 x 6,3 | 1 x 1 | harvest | 0 | 0 |
+| `fruitier` | Arbre fruitier | nature | 4,56 x 4,13 x 3,07 | 1 x 1 | harvest | 0 | 0 |
+| `galets-veines` | Galets veinés | nature | 0,53 x 0,57 x 0,24 | 1 x 1 | harvest | 2 | 0 |
+| `girolles` | Girolles | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | harvest | 2 | 0 |
+| `gros-chene` | Gros chêne | nature | 6,5 x 6,54 x 6,68 | 2 x 2 | harvest | 2 | 0 |
+| `gros-rocher` | Gros rocher | nature | 1,42 x 1,42 x 0,96 | 2 x 2 | - | 0 | 0 |
+| `gros-rocher-moussu` | Gros rocher moussu | nature | 1,45 x 1,43 x 1,03 | 2 x 2 | - | 3 | 0 |
+| `herbes-hautes` | Herbes hautes | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | - | 33 | 0 |
+| `laisse-de-crue` | Laisse de crue | nature | 0,91 x 0,81 x 0,26 | 1 x 1 | harvest | 3 | 0 |
+| `limnees-de-l-etang` | Escargots d'eau vides | nature | 0,73 x 0,64 x 0,22 | 1 x 1 | harvest | 2 | 0 |
+| `mulettes-du-bief` | Mulettes de l'anse | nature | 0,73 x 0,64 x 0,22 | 1 x 1 | harvest | 2 | 0 |
+| `plumes-de-heron` | Plumes au bord de l'eau | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | harvest | 3 | 0 |
+| `point-de-fouille` | Sol qui scintille | nature | 0,71 x 0,73 x 0,26 | 1 x 1 | harvest | 6 | 0 |
+| `pommier` | Pommier | nature | 4,56 x 4,13 x 3,07 | 1 x 1 | gather | 0 | 0 |
+| `pommier-d-automne` | Pommier | nature | 4,56 x 4,13 x 3,07 | 1 x 1 | harvest | 1 | 0 |
+| `rocher` | Rocher | nature | 0,93 x 0,7 x 0,48 | 1 x 1 | - | 6 | 0 |
+| `rocher-moussu` | Rocher moussu | nature | 0,96 x 0,88 x 0,56 | 1 x 1 | - | 4 | 0 |
+| `ronces` | Ronces à mûres | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 3 | 0 |
+| `ronces-maison` | Ronces | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 2 | 0 |
+| `tessons-du-lavoir` | Tessons au fond de la rigole | nature | 0,73 x 0,64 x 0,22 | 1 x 1 | harvest | 2 | 0 |
