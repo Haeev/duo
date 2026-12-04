@@ -213,8 +213,8 @@ Objectif: rencontrer Émile, comprendre la règle des deux et la vérité sur le
 - **Objectif**: « Frappe à la porte du château d'eau et sers d'interprète: l'homme qui est derrière n'entend personne. »
 - **Ce qu'on fait**: interprètes (02, mécanique 4) entre **Émile** (vivant, derrière la porte, qui entend les joueurs et personne d'autre) et les voyageurs (qui entendent tout). Quatre tours. Les trois premiers sont des tours de **reconstitution**: trois options plausibles chacun, la bonne d'accord avec les deux indices, chacune des deux autres contredite par un seul indice (le mot caché ou le picto); comme c'est la première Veillée, un second picto confirme le premier.
   1. « Qui est là? »: le Cornet entend Aglaé (« Dites-lui que ce sont ... qui frappent »; mot caché: « les gardes »), la Veilleuse la voit balayer du bras les voyageurs assis. Options: « Les gardes, et tous les voyageurs avec nous. » (bonne); « Les gardes, seuls. » (contredite par le picto); « Le comité des voyageurs, au complet. » (contredite par le mot).
-  2. « Les voyageurs demandent pourquoi le train n'est pas venu » (le message d'Aglaé).
-  3. « Il répond qu'il ne les a jamais vus » (le geste de Théophile: il enlève sa casquette).
+  2. « Les voyageurs demandent pourquoi le train n'est pas venu » (le message d'Aglaé; le geste: elle tapote sa montre, le pied impatient).
+  3. « Il ne les a jamais vus, et il a préparé le thé quand même » (le geste de Zénaïde: elle essuie une larme).
   4. Tour **message**, sans options: ce que les voyageurs veulent qu'il entende, en deux moitiés (le mot au Cornet, le geste à la Veilleuse); on le dit ensemble à voix haute, puis chacun appuie sur « C'est dit. ». La porte s'ouvre; Émile leur demande pardon.
 - **Chacun**: la Veilleuse voit les gestes des voyageurs, le Cornet lit les mots (chuchotés par Aglaé); aucun tour ne se résout seul, il faut croiser. Coup de pouce: une option grisée seulement après deux erreurs sur le même tour.
 - **Récompense**: **la porte du château d'eau**. Amitié d'Émile. **Rattrapage**: autant de tours que nécessaire; Coup de pouce, Grand coup de pouce.

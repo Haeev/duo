@@ -644,7 +644,7 @@ MARTHE: C'est lui? Le monsieur à la casquette?
 => CÉLESTIN: ... Le h. Elle a mis le h.
 => [mauvaise: point, contredite par le mot] MARTHE: Un point? Il en avait déjà un, de point. C'est le h qui manquait.
 => [mauvaise: fait la tête, contredite par le picto] MARTHE: Il fait la tête? Pour un h? Ce ne serait pas son genre. Il n'a jamais su faire la tête.
-**Tour 2** (Célestin à Marthe) (C lit: « Dites-lui qu'on n'épouse pas une ..., il le sait. »; mot caché: **faute d'orthographe**; V voit: Célestin se tape le front du plat de la main, puis sourit)
+**Tour 2** (Célestin à Marthe) (C lit: « Dites-lui que je le sais: on n'épouse pas une ... »; mot caché: **faute d'orthographe**; V voit: Célestin se tape le front du plat de la main, puis sourit)
 > « Il sait qu'on n'épouse pas une faute d'orthographe, et il en rit le premier. »
 > « Il sait qu'on n'épouse pas un aiguilleur, et il en rit le premier. »
 > « Il sait qu'on n'épouse pas une faute d'orthographe, et il ne s'en est jamais remis. »
@@ -762,6 +762,24 @@ NARRATION: Joseph et Léontine entrent dans le kiosque en se tenant par la main,
 NARRATION: Elle les fredonne, tout bas, puis plus fort. Les joueurs les reprennent.
 (la valse finale: la partition de Zita en donne la fin; sans elle, les trois dernières mesures chantées par Simone)
 AMÉDÉE: ... Voilà. Ce n'était pas si long. Trente ans, trois mesures.
+
+### D-53 `la-baguette-baissee` (L1, kiosque, nuit, après le bal) Veillée n° 5 (Amédée à Simone; Simone veille jusqu'à la fin)
+NARRATION: Le kiosque, après le bal. Les pupitres sont rangés par ordre de taille. Simone a posé sa clarinette sur ses genoux. Sur le pupitre du chef, une baguette, en travers.
+SIMONE: Papa? On m'a dit que tu étais là. Je ne vois personne. Mais quelqu'un a rangé les pupitres par ordre de taille. C'est toi.
+**Tour 1** (Amédée à Simone) (C lit: « Dites-lui que la baguette est à ... maintenant. », mot caché: **elle**; V voit: Amédée pose la baguette dans la main ouverte de sa fille et lui referme les doigts dessus, la pointe vers le sol)
+> « La baguette est à vous, maintenant. Tenez-la basse: pas besoin de la lever. »
+> « La baguette est à la Lyre, maintenant. Tenez-la basse: pas besoin de la lever. »
+> « La baguette est à vous, maintenant. Levez-la bien haut, que tout le monde s'arrête. »
+=> [bonne] SIMONE: Basse. Je la tiens basse depuis le dernier bal. J'ai appris à ne jamais la lever.
+=> AMÉDÉE (mime): Il laisse tomber les épaules, soulagé, comme après un dernier accord.
+=> [mauvaise: la Lyre, contredite par le mot] SIMONE: À la Lyre? Il n'y a plus de Lyre, papa. Il y a moi.
+=> [mauvaise: levez-la, contredite par le picto] SIMONE: La lever? C'est en la levant qu'il a tout arrêté. Il ne dirait jamais ça.
+**Tour 2** (tour message d'Amédée, sans options)
+NARRATION (C): Amédée dit, tout bas: « Dites-lui: dirige à ma ... »
+NARRATION (V): Amédée descend du kiosque et s'assoit au premier rang, les bras croisés, comme un spectateur.
+(chacun dit sa moitié à voix haute, puis appui commun sur « C'est dit. »: « Dirige à ma place. »)
+=> SIMONE: À sa place? Non. À la mienne. Mais je lui garde un banc, au premier rang.
+NARRATION (V): Amédée hoche la tête en mesure. Pour la première fois, il n'a rien à diriger.
 
 ### D-54 `fabrice` (L1, kiosque, nuit) Veillée n° 6 (Joseph et Léontine à Fabrice; Fabrice veille jusqu'à la fin)
 NARRATION: Au kiosque, la nuit du bal. Un homme de cinquante-cinq ans, les mains dans les poches, regarde deux bancs vides.
@@ -942,7 +960,7 @@ NARRATION: Tu lis le contre-ordre à voix haute, pour Théophile: « RETIREZ SUS
 > « Le contre-ordre est levé: il peut siffler, et il préfère être seul pour ça. »
 => [bonne] JACQUELINE: Papa... le télégramme est levé. Tu peux siffler. Je suis là.
 => [mauvaise: signé, contredite par le mot] JACQUELINE: Signé? Avec lui, signé ne suffit pas. Il faut que ce soit levé, en toutes lettres.
-=> [mauvaise: seul, contredite par le picto] JACQUELINE: Seul? Il a été seul trente ans sur ce quai. Regardez mieux: je suis sûre qu'il m'appelle.
+=> [mauvaise: seul, contredite par le picto] JACQUELINE: Seul? Il a été seul assez longtemps sur ce quai. Regardez mieux: je suis sûre qu'il m'appelle.
 THÉOPHILE: ... Mademoiselle Mercier.
 JACQUELINE: Papa. C'est Jacqueline.
 **Tour 2** (tour message de Théophile, sans options)
@@ -958,7 +976,7 @@ NARRATION: Sur le carnet: « Billet de Théophile Mercier: gare. » Éveil du Te
 
 D-11 comité (A1.6); D-12 première veillée (A1.7); D-13 à D-16 pièces du dossier (A2.2 à A2.5); D-17 la rue allumée (A2.6); D-18 la grève (A3.1); D-19 rencontres d'en haut et D-19b on-joue (A3.5); D-20 maison du chef de gare (A3.6); D-21 pendule (A4.3); D-22 cloche (A4.4); D-23 réclamation classée (A4.5); D-24 le thé des voyageurs (A5.2); D-25 répétition (A5.3).
 
-Identifiants ajoutés à la relecture du 2026-12-04: D-26 la plaque (A4.2); D-31b lucie-signe (A4.1a); D-41a 5h11 (A5.4); D-43b arrivée du matin (A5.6); D-49 firmin-theophile (Veillée n° 13); D-51a simone-accueil (étape `simone`, 06.1); D-54 fabrice (Veillée n° 6); D-69 roland-accueil (06.5); D-71 la-craie (Veillée n° 9); D-74 la-nuit-calme (Veillée n° 2); D-84 jacqueline-accueil (04, section 3).
+Identifiants ajoutés à la relecture du 2026-12-04: D-26 la plaque (A4.2); D-31b lucie-signe (A4.1a); D-41a 5h11 (A5.4); D-43b arrivée du matin (A5.6); D-49 firmin-theophile (Veillée n° 13); D-51a simone-accueil (étape `simone`, 06.1); D-53 la-baguette-baissee (Veillée n° 5); D-54 fabrice (Veillée n° 6); D-69 roland-accueil (06.5); D-71 la-craie (Veillée n° 9); D-74 la-nuit-calme (Veillée n° 2); D-84 jacqueline-accueil (04, section 3).
 
 ## Contrôles à prévoir (hors de ce fichier)
 
