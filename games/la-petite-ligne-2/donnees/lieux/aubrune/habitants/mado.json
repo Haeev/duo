@@ -183,7 +183,7 @@
       },
       {
         "from": 1200,
-        "to": 1260,
+        "to": 1230,
         "at": {
           "point": "pl"
         },
@@ -191,7 +191,17 @@
         "gesture": null
       },
       {
-        "from": 1260,
+        "from": 1230,
+        "to": 1275,
+        "at": {
+          "object": "forge-etage-baquet",
+          "side": "front"
+        },
+        "activity": "se-debarbouiller",
+        "gesture": null
+      },
+      {
+        "from": 1275,
         "to": 420,
         "at": {
           "bed": "forge-etage-lit"

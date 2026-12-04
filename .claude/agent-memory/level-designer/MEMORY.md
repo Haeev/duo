@@ -234,3 +234,9 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Barnabé est le mari de Mado dans les textes (`barnabe-arrivee`): toute décision de logis les concernant touche l'écriture.
 - Lit à deux places pour deux habitants (vérifié le 2026-12-04): le moteur donne la première place libre (index 0, côté gauche vu de la façade) au premier arrivé; au chargement d'une partie la nuit, il installe dans l'ordre alphabétique des id. Faire coucher le premier par l'ordre alphabétique le plus tôt (15 min d'écart au moins), sinon les côtés s'inversent selon le moment. Les positions par habitant ne sortent que de `calculerJournee` (le JSON de `journee` ne donne que les plages): les lire par un test vitest jetable.
 - `pnpm atelier retirer` refuse un meuble cité par un planning (`bed`, `seat`, `object`), et retirer puis reposer le même id dans un lot donne « identifiant en double »: prendre un id neuf, repointer le planning à la fin. Un point (`points`) sous l'emprise d'un meuble refuse le lot: déplacer le point (à la main, la source) avant ou après selon l'état.
+
+## Routines et lumières (Aubrune, vérifié le 2026-12-04)
+
+- Une fenêtre d'étage ne s'allume que si un habitant ÉVEILLÉ se tient dans un intérieur `niveau: 1` (plus une lueur de coucher tirée par habitant, 40 min environ): une routine qui va de la place au lit ne l'allume presque pas. Un poste `indoors: <bâtiment>` éclaire le rez-de-chaussée seulement.
+- Mesurer l'heure exacte: sonde vitest jetable hors du dépôt (`npx vitest run --root . --dir <dossier>`, imports absolus) qui appelle `buildWorld` (src/atelier/monde) puis `buildingLights` minute par minute; `console.info` est muet sous la config du jeu, écrire dans un fichier. `pnpm atelier journee --json` ne donne pas les positions.
+- Vue `voir aubrune` en caméra `jeu` ciblée sur un bâtiment: il est estompé; pour une façade la nuit, `--vue libre --lacet 0 --hauteur 20 --largeur 12` et la cible devant la façade.
