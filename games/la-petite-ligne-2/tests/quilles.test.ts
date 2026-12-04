@@ -75,6 +75,23 @@ describe('quilles: le modèle (paragraphe 6)', () => {
     expect(roll(0, 0, 950).fallenMask).toBe(0);
   });
 
+  it('la marque `out` sort une fois quand la boule quitte la planche sans rien coucher, pas sinon', () => {
+    // Frôle une quille puis sort, rien ne tombe.
+    const brushed = roll(0, 3, 250, -3);
+    expect(brushed.outcome).toBe('out');
+    expect(brushed.fallenMask).toBe(0);
+    const marks = scoreBall(game, brushed, -1).special;
+    expect(marks.filter((m) => m === 'out')).toHaveLength(1);
+    expect(marks).not.toContain('gutter');
+    // Sort aussi, mais couche des quilles: le bruit des quilles suffit.
+    const knocked = roll(-100, -4, 500, 3);
+    expect(knocked.outcome).toBe('out');
+    expect(knocked.fallenMask).not.toBe(0);
+    expect(scoreBall(game, knocked, -1).special).not.toContain('out');
+    // Sort sans rien toucher: c'est la rigole, déjà marquée.
+    expect(scoreBall(game, roll(-100, -4, 700), -1).special).not.toContain('out');
+  });
+
   it('1 000 boules tirées au hasard donnent deux fois le même résultat', () => {
     const run = (): number[] => {
       const random = createRandom(42);

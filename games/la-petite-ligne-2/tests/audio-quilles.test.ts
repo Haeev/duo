@@ -1,5 +1,7 @@
 // Sons des quilles: la boule jouée choisit son roulement par la force, ses chocs par les marques,
 // et les chocs arrivent à l'heure de la course (même calcul que le modèle: friction constante).
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { soundsForEvent } from '../src/audio/regles';
 import { loadTables } from '../src/audio/table';
@@ -70,6 +72,20 @@ describe('sons des quilles', () => {
     expect(names(rolled({ points: 9, special: ['butt', 'big'], forceMilli: 800 }))).toContain(
       'quilles-butee',
     );
+  });
+
+  it('la boule sortie dans la terre a sa règle, tardive, et son fichier existe', () => {
+    const hits = soundsForEvent(tables.events, rolled({ special: ['out'], forceMilli: 300 }), 0);
+    const out = hits.find((hit) => hit.sound === 'quilles-hors');
+    expect(out?.delay).toBeGreaterThan(0.3);
+    expect(names(rolled({ special: ['out'] }))).toContain('quilles-hors');
+    expect(names(rolled({ special: [] }))).not.toContain('quilles-hors');
+    const files = tables.sounds['quilles-hors']?.files ?? [];
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files)
+      expect(
+        existsSync(fileURLToPath(new URL(`../assets/commun/son/${file}`, import.meta.url))),
+      ).toBe(true);
   });
 
   it("tronc à la mise (sauf pour l'honneur), lot, record et lâcher", () => {

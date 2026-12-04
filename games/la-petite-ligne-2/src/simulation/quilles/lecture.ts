@@ -125,6 +125,8 @@ export function scoreBall(
     special.push('announced');
   }
   if (roll.outcome === 'gutter') special.push('gutter');
+  // Sortie après un frôlement: aucune quille couchée, la boule file quand même dans la terre.
+  if (roll.outcome === 'out' && roll.fallenMask === 0) special.push('out');
   if (roll.outcome === 'soft') special.push('soft');
   if (roll.outcome === 'jump') special.push('jump');
   if (roll.outcome === 'butt') special.push('butt');
