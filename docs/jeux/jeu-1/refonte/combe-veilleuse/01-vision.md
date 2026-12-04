@@ -4,11 +4,11 @@ Auteur: game-designer, 2026-12-04. Écriture seule (aucun code, aucune donnée, 
 
 ## 1. En une phrase
 
-**Dans un village de montagne où plus personne ne dort depuis trente ans parce que tout le monde attend poliment le même train, vous êtes les deux seuls qui voient et entendent à la fois: l'un tient la Veilleuse, l'autre le Cornet, et c'est en vous racontant ce que vous percevez chacun que vous rendez aux morts leur départ et aux vivants leur sommeil.**
+**Dans un village de montagne où plus personne ne dort depuis trente ans parce que tout le monde attend poliment le même train, vous êtes les deux seuls qui, ensemble, voient et entendent: l'un tient la Veilleuse, l'autre le Cornet, et c'est en vous racontant ce que vous percevez chacun que vous rendez aux morts leur départ et aux vivants leur sommeil.**
 
 ## 2. Le fantasme du joueur
 
-« Ce soir, on pose la lanterne sur le crochet du wagon, on souffle sur le thé, et à minuit on descend allumer la Grand-Rue pendant que ma moitié me souffle où se cachent les enfants fantômes. À 5 h 12, on guette ensemble, sur le quai, le train qui ne s'arrête jamais. Et un soir, il s'arrête. »
+« Ce soir, on pose la lanterne sur le crochet du wagon, on souffle sur le thé, et à minuit on descend allumer la Grand-Rue pendant que ma moitié, au Cornet, me dit d'où viennent les soupirs. Un autre soir, c'est elle qui me souffle où se cachent les enfants fantômes. À 5 h 12, on guette ensemble, sur le quai, le train qui ne s'arrête jamais. Et un soir, il s'arrête. »
 
 Ce qu'on ressent: la douceur d'un lieu qu'on répare, le plaisir complice de **se décrire le monde** (je vois, tu entends), la tendresse un peu taquine envers des gens vexés de tout et touchants, et à la fin la fierté d'avoir rendu la nuit à un village.
 
@@ -53,17 +53,21 @@ Chaque nuit, tout le terminus se range sur le quai avant 5 h 12. Les rails pâle
 2. **Une manière de jouer qui n'existe qu'ici.** À deux, on ne perçoit pas la même chose, et chacun a une vraie moitié du monde. Les scènes d'interprète (un vivant parle à un mort par votre bouche) sont drôles quand on se trompe et bouleversantes quand on réussit.
 3. **Des enquêtes tendres.** Personne n'est méchant, tout le monde est coincé par une petite chose (un coup de sifflet jamais donné, une partie de cartes à finir, un cache-cache sans « trouvé »). On reconstitue des journées à partir d'objets et de témoignages croisés.
 4. **Un mystère qui se dénoue pour de bon.** C'est ici que tout le jeu s'éclaire: pourquoi ces lettres, pourquoi ce train, pourquoi vous. Aubrune et Hautefonte reviennent: on y retourne chercher des mots, des flammes, des signatures, et ces gens-là montent à leur tour au terminus.
-5. **Une fin qui ne ferme rien.** Le premier 5 h 12 à l'arrêt n'est pas une fin de partie: il en reste de nouveaux chaque nuit, des suites facultatives, des fêtes qui reviennent, des retardataires qui arrivent.
+5. **Une fin qui ne ferme rien.** Le premier 5 h 12 à l'arrêt n'est pas une fin de partie: il en reste de nouveaux chaque nuit, des suites facultatives, des fêtes qui reviennent, des retardataires qui arrivent par arcs.
 
-### 4.3 Durée visée (détail en 05 et 06)
+### 4.3 Durée visée: le tableau unique
 
-| Bloc | Heures |
-|---|---|
-| Suite principale: actes 1 à 3, tournée des trois gares, acte 5 | 6 à 7 |
-| Cinq suites obligatoires (une par quartier, au choix quand il y a deux ou trois propositions) | 4 à 5 |
-| Trois suites facultatives (les non choisies) | 2 à 3 |
-| Fêtes, veilleuses, cache-cache, cartes, collections, déco de la maison | 2 à 4 (sans limite ensuite) |
-| **Total avant la Grande Veillée finale** | **15 à 19** |
+Repris de 05 §0.1, découpé comme la question 9 du cahier (cible: 15 h). Les sommes sont refaites étape par étape; les doubles comptes sont retirés (A4.2 comptée dans la suite du Coup de sifflet, le coup de sifflet compté une seule fois en A5.5, les visites d'Aubrune et de Hautefonte comptées en A4.1). Le détail par étape est en 05 (suite principale) et 06 (suites).
+
+| Bloc | Détail | Durée |
+|---|---|---|
+| Histoire (prologue, cinq actes, Grande Veillée) | prologue 6 min; acte 1: 80; acte 2: 95; acte 3: 55; acte 4: 86; acte 5: 58; Grande Veillée 60 | **7 h 20** (440 min) |
+| Cinq suites obligatoires | Coup de sifflet 50 + Dernier bal 85 + Ordonnance 46 + une suite de la Grand-Rue (27, 42 ou 45) + une suite des Écailles (55 ou 67) | **4 h 23 à 4 h 53** |
+| Trois suites facultatives | les trois non choisies | **2 h 04 à 2 h 34** |
+| **Total des étapes** | 440 + 417 minutes (les huit suites) | **14 h 17** (14 h 22 avec `la-reine`) |
+| Hors total | fêtes, veilleuses rejouées, cache-cache libre, cartes, collections, déco; les trajets entre étapes, les repas, le sommeil et l'attente de la nuit ne sont pas comptés | à mesurer au prototype |
+
+La cible de 15 h du cahier est tenue (14 h 17 à 14 h 22 d'étapes, plus la vie quotidienne hors total). Les trois suites facultatives sont comprises dans le total; un duo qui ne fait que l'obligatoire joue environ 11 h 45 à 12 h 15 avant la Grande Veillée.
 
 ## 5. Une journée et une nuit types à deux (séance de 75 minutes, au milieu du jeu)
 
@@ -71,7 +75,7 @@ Chaque nuit, tout le terminus se range sur le quai avant 5 h 12. Les rails pâle
 |---|---|
 | 0 à 3 | Réveil au wagon, 6 h. Le mot d'Émile sous la porte (« Le thé est sur le quai. Le sucre est à la consigne. Ne pas confondre. »), la soupe de brume sur le marchepied. Toilette à la fontaine. |
 | 3 à 12 | Jour, chacun de son côté. L'un démonte une ruine vide de souvenirs pour des ardoises (Les Écailles), l'autre fouille la maison des Barral et rapporte une montre sans aiguilles. On se dit ce qu'on a trouvé. |
-| 12 à 28 | Jour, ensemble: rencontre d'un vivant venu voir la fumée (Perrine, au bas de la Grand-Rue). Chantier léger. Potager de la gare, une toile cirée coupée pour la future malle. |
+| 12 à 28 | Jour, ensemble: chantier léger, potager de la gare, une toile cirée coupée pour la future malle. Au crépuscule qui suit une étape de suite, un vivant monte voir la fumée (Perrine, par exemple, après la fondue). |
 | 28 à 30 | 20 h 30: la fenêtre du haut s'allume. On prend la Veilleuse et le Cornet. |
 | 30 à 55 | Nuit, 20 minutes de jeu: la Grand-Rue à allumer avant minuit (l'un lève la lanterne pour détourner les soupirs, l'autre allume), puis la table de Zénaïde: l'un voit qu'elle tape du pied, l'autre l'entend marmonner « trop de sel »; on goûte la fondue, on lui dit ce qu'on goûte. |
 | 55 à 70 | Nuit, suite: l'un tient le Cornet et entend Anselme chuchoter l'adresse d'une boîte qu'il n'a jamais osé ouvrir; l'autre, à la Veilleuse, voit où elle se trouve. On échange les rôles à 2 h. |
@@ -81,10 +85,10 @@ Chaque nuit, tout le terminus se range sur le quai avant 5 h 12. Les rails pâle
 
 La fin de Combe-Veilleuse est **la fin du fil rouge des trois lieux**:
 
-- **Pourquoi les lettres**: Émile a écrit 417 lettres en 30 ans à qui pouvait avoir le sens de l'heure; vous avez répondu. La vérité tient en une règle de la Compagnie: *la Veilleuse ne montre qu'à deux, l'un la lanterne, l'autre le cornet*. Seul, Émile n'a jamais vu ni entendu un seul de ses voyageurs; il leur a quand même préparé le thé tous les soirs, par foi.
+- **Pourquoi les lettres**: Émile a écrit 417 lettres en trente ans à qui pouvait avoir le sens de l'heure; 416 sont revenues, polies, et la dernière, la petite annonce, a trouvé vos deux réponses. La vérité tient en une règle de la Compagnie: *la Veilleuse ne montre qu'à deux, l'un la lanterne, l'autre le cornet*. Seul, Émile n'a jamais vu ni entendu un seul de ses voyageurs; il leur a quand même préparé le thé tous les soirs, par foi.
 - **Pourquoi vous**: vous avez répondu ensemble, et ces deux-là ne se lâchent pas.
-- **La fin du jeu récompense les trois lieux**: le premier 5 h 12 à l'arrêt est suivi d'une **Grande Veillée du terminus** où Aubrune (Firmin et Émile, la montre remontée; Marthe et son « h »; Lucie et son père; Ambroise et la pendule; Honorine et un tricheur) et Hautefonte (l'archiviste qui répare, l'inspectrice, la danseuse du dernier bal) montent sur le même quai. On y rallume, avec la flamme des trois gares, la Veilleuse de pierre du col.
-- **La partie continue**: l'autorail s'arrête désormais chaque nuit pour qui est prêt; les suites non faites restent ouvertes; les retardataires arrivent; quatre fêtes reviennent; le village continue de se repeupler; le mot du matin d'Émile change.
+- **La fin du jeu récompense les trois lieux**: le premier 5 h 12 à l'arrêt est suivi d'une **Grande Veillée du terminus** où Aubrune (Firmin et Émile, la montre remontée; Marthe et son « h »; Lucie et son père; Ambroise et la pendule; Honorine et un tricheur) et Hautefonte (Alphonse Corbière, l'archiviste qui répare; Clémence Aubier, l'inspectrice; Zita Marchetti, la danseuse du dernier bal, si elle a promis de venir) montent sur le même quai. On y rallume, avec la flamme des trois gares, la Veilleuse de pierre du col.
+- **La partie continue**: l'autorail s'arrête désormais chaque nuit pour qui est prêt; les suites non faites restent ouvertes; les retardataires arrivent par petits arcs, liés aux fêtes, aux saisons et aux suites finies; quatre fêtes reviennent, plus rapides à deux; le village continue de se repeupler; le mot du matin d'Émile change.
 
 Le client le retrouvera comme promis par `cahier-des-charges.md` 6.1: « *Ceux qui partent* », Émile vivant, un ton tendre, un jeu qui garde la partie ouverte après le dernier acte.
 

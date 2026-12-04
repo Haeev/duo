@@ -20,30 +20,30 @@ Pas de carte dessinée: une liste raisonnée que le level designer mettra en pla
 **Circulation.**
 - **La route en lacets** (la « Route haute ») relie les étages 0 à 5 par une pente douce en épingles: 3 à 4 minutes à pied à marche normale, du quai au lac. Ouverte dès qu'un étage est accessible. Jamais bloquée par un mur: la progression se fait en actes (voir 05), pas par des obstacles artificiels.
 - **Les escaliers des ardoisiers**: trois escaliers de pierre raides qui coupent les lacets (A: du Terminus à la placette G1; B: du haut de la Grand-Rue à la rue des Écailles E3; C: du bassin aux mulets E5 au jardin des tilleuls L3). Raccourcis à 40 % de la durée de la route.
-- **La crémaillère des ardoisiers** (E6): un funiculaire à voie unique avec deux bennes qui relie T6 (remise du Terminus) à E1 (carreau) puis à L1 (kiosque). **Ruine au départ**, chantier de jour de 40 minutes (05, acte 3). Utile (trajet de 20 secondes) mais jamais obligatoire.
+- **La crémaillère des ardoisiers** (E6): un funiculaire à voie unique avec deux bennes qui relie T6 (remise du Terminus) à E1 (carreau) puis à L1 (kiosque). **Ruine au départ**, chantier de jour de 15 minutes (05, A3.6; Hugo le termine de lui-même si la suite de la fente est finie). Utile (trajet de 20 secondes) mais jamais obligatoire.
 - **Le sentier du col**: un sentier à marche (B6) qui part des Bains vers le col. Fermé tant que l'acte 4 n'est pas commencé.
-- **La route de la vallée** (T13, la « Porte basse »): chemin carrossable qui descend du Terminus vers **Pied-de-Combe** (hors carte), le hameau où se sont installées 31 familles après le départ de Combe. Les vivants montent par là.
+- **La route de la vallée** (T13, la « Porte basse »): chemin carrossable qui descend du Terminus vers **Pied-de-Combe** (hors carte), le hameau où se sont installées 31 familles après le départ de Combe (une plainte de bruit par famille partie, de 1987 à 2004). Les vivants montent par là.
 
 **Règle d'exploration.** Les zones s'ouvrent par les actes, mais **aucun obstacle ne déplace le joueur**: un portillon fermé, un écriteau, une brume épaisse sur une marche (voir 5.3) sont des barrières douces lisibles et expliquées.
 
 ## 2. Le Terminus (étage 0)
 
-**Pourquoi un terminus ici.** La ligne s'arrête là où la montagne la bloque: un cul-de-sac au fond de la combe, un heurtoir de fonte. Le quai est assez long pour deux voitures. À l'origine, le terminus servait à trois choses: charger l'ardoise, descendre les curistes, tourner les locomotives (plaque tournante). La brume s'y accumule la nuit.
+**Pourquoi un terminus ici.** La ligne s'arrête là où la montagne la bloque: un cul-de-sac au fond de la combe, un heurtoir à bascule. Le quai est assez long pour deux voitures. À l'origine, le terminus servait à trois choses: charger l'ardoise, descendre les curistes, tourner les locomotives (plaque tournante). La brume s'y accumule la nuit.
 
 | Code | Lieu | Raison d'être | État au début | Ce qui se relève |
 |---|---|---|---|---|
-| **T1** | **Quai en impasse et heurtoir** | l'arrivée et le départ; douze lanternes (vitres astiquées, flamme éteinte le jour) sur des potences de fonte; un samovar sur une table de service; deux tasses; au bout, le **heurtoir de fonte** (butée de fin de voie) | entretenu: les lanternes sont comptées (36 de la combe en tout, 12 au quai) | rien: c'est la scène des 5 h 12 chaque nuit |
-| **T2** | **Halle des voyageurs** | guichet, salle d'attente (le comité de réclamation s'y tient), buffet, la **pendule** (arrêtée à 5 h 11) | volets fermés, poussière, bancs, le Livre de réclamations sur le guichet (vide de jour) | pendule remise en marche (acte 4); buffet rouvert par Jacqueline (vivante) |
-| **T3** | **Bureau du chef de gare** | le bureau de Théophile: carte au mur, registres, plan cadastral du village, un télégramme sous verre | meubles empilés, deux murs nus; le télégramme sous verre ne se lit qu'à la deuxième visite | pièce comme avant (06, Le coup de sifflet); sert de bureau d'Émile |
+| **T1** | **Quai en impasse et heurtoir à bascule** | l'arrivée et le départ; douze lanternes (vitres astiquées, flamme éteinte le jour) sur des potences de fonte; un samovar sur une table de service; deux tasses; au bout, le **heurtoir à bascule** (butée de fin de voie, que 05 A5.3 fait tourner) | entretenu: les lanternes sont comptées (36 de la combe en tout, 12 au quai) | rien: c'est la scène des 5 h 12 chaque nuit |
+| **T2** | **Halle des voyageurs** | guichet, salle d'attente (le comité de réclamation s'y tient), buffet, la **pendule** (arrêtée à 5 h 11, le jour où Émile est arrivé) | volets fermés, poussière, bancs, le Livre de réclamations sur le guichet (vide de jour) | pendule remise en marche (acte 4, A4.3); buffet rouvert par Jacqueline (vivante) dès son installation, c'est-à-dire avant le premier départ (08 §4.2) |
+| **T3** | **Bureau du chef de gare** | le bureau de Théophile: carte au mur, registres, plan cadastral du village, un télégramme sous verre | meubles empilés, deux murs nus; le télégramme sous verre (copie reçue à Combe de l'ordre de service 87/512) ne se lit qu'une fois la pièce remise | **pièce comme avant** à 4 meubles (bureau, fauteuil à roulettes, armoire à registres, horloge murale; 06, Le coup de sifflet, `le-bureau`); sert de bureau d'Émile; la fumée de son poêle fait monter Jacqueline |
 | **T4** | **Consigne et coffre** | consigne à bagages; **coffre commun** des joueurs (cahier 4.1); ardoise de service d'Émile; armoire de dépannage (gamelles, bougies, bouchons) | cadenassée mais ouverte pour les gardes; la clé est au crochet | rien |
-| **T5** | **Plaque tournante** | pour tourner les locomotives à vapeur; fosse circulaire de pierre; la manivelle manque | rouillée, bloquée | remise en service (acte 4, avec Célestin) |
+| **T5** | **Plaque tournante** | pour tourner les locomotives à vapeur; fosse circulaire de pierre; la manivelle manque | rouillée, bloquée | remise en service (acte 4, A4.2 `la-plaque`, avec Célestin) |
 | **T6** | **Remise aux machines** | atelier de la Compagnie; **établi** pour les plans anciens (lanternes, malle); câbles, graisse, outils; départ de la crémaillère | grande halle, toit troué, carcasse d'un tender | l'établi se débloque dès l'acte 1; le toit est un chantier |
 | **T7** | **Voie de garage et wagon de service** | **le logement des joueurs** (voir 2.1) | wagon propre, aménagé *a minima* par Émile, lanterne et cornet sur la table | aménagement par le joueur (08) |
 | **T8** | **Bout de quai** | le « devant de porte » du wagon: bancs, caisse, potager de 8 cases en bacs (T11), table de la plateforme | dallé, quelques mauvaises herbes | déco libre (cahier 4.2) |
 | **T9** | **Château d'eau et guérite** | la citerne de fonte sur piliers qui remplissait les locomotives; une guérite de bois en haut (lit de camp, longue-vue, vieux poêle): **le repaire d'Émile**; escalier de fonte en spirale | fermé tant qu'Émile n'est pas descendu (porte cadenassée de l'intérieur) | l'escalier reste ouvert après l'acte 3: belvédère sur tout le Terminus |
 | **T10** | **Maison du chef de gare** | une maison de pierre accolée au bureau (T3): cuisine, salle, deux chambres à l'étage; **second logement** des joueurs (voir 2.2) | ruine: toit crevé, plancher effondré à moitié, jardin en friche | remise en état par étapes (acte 3 et 4) |
 | **T11** | **Potager de la gare** | 8 bacs en pierre le long du quai (les légumes de brume); le potager d'Émile | cultivé par Émile, simples bacs | agrandi à 12 puis 24 cases (cahier 4.7) |
-| **T12** | **Cabine d'aiguillage** | cabine à leviers: Célestin y est de nuit | porte close, leviers sans étiquettes | pièce comme avant (acte 4) |
+| **T12** | **Cabine d'aiguillage** | cabine à leviers: Célestin y est de nuit (aiguilleur à Aubrune jusqu'en 1969, puis à Hautefonte de 1969 à 1987; aucun lien avec le bras de signal de Mado) | porte close, leviers sans étiquettes | leviers étiquetés par Célestin pendant `la-plaque` (A4.2); Veillée n° 11 (Célestin et Marthe) à la Grande Veillée |
 | **T13** | **Porte basse** | barrière en bois au bas du Terminus, où la route de la vallée entre | grille tordue, un portillon | un lampadaire neuf (acte 4) |
 
 ### 2.1 Le terminus et ses lanternes
@@ -63,15 +63,15 @@ Pas de carte dessinée: une liste raisonnée que le level designer mettra en pla
 
 ### 2.3 La maison du chef de gare (logement n°2)
 
-**Pourquoi une maison de plus.** Le cahier veut que « la maison du chef de gare s'ajoute au fil de l'histoire ». C'est la maison de **Théophile Mercier**, chef de gare de 1961 à 1987: il y vivait avec sa femme (partie en 1983) puis seul, et sa fille Jacqueline y a grandi. Il y a donc un esprit qui y tient: on ne s'y installe pas sans lui demander (04, 06).
+**Pourquoi une maison de plus.** Le cahier veut que « la maison du chef de gare s'ajoute au fil de l'histoire ». C'est la maison de **Théophile Mercier**, chef de gare de 1961 à 1987: il y vivait avec sa femme (partie en 1983) puis seul, et sa fille Jacqueline y a grandi. Il y a donc un esprit qui y tient: on ne s'y installe pas sans lui demander (04, 06). Émile ne remet que la clé de la porte d'entrée; la clé de la chambre d'enfant de Jacqueline, qui ouvre l'étage, est à elle.
 
 | Étape | Quand | Ce qui se fait |
 |---|---|---|
-| 1. Mise hors d'eau | acte 3 | on referme le toit: 14 ardoises de récupération (Écailles), 6 poutres de la remise; chantier à deux, 12 minutes |
-| 2. Rez-de-chaussée | acte 4, suite de Théophile | la pièce comme avant: la cuisine et la salle; quatre meubles; on peut y cuisiner (cuisinière à bois) |
-| 3. Étage | après la Grande Veillée | deux chambres; **un lit double ou deux lits**; coin toilette |
+| 1. Mise hors d'eau | acte 3 (A3.6) | on referme le toit: 14 ardoises et 6 poutres de récupération (2 à 3 poutres par ruine, §9; Émile en apporte de plus si on bloque); chantier de jour à deux, 15 minutes |
+| 2. Rez-de-chaussée | A5.6, le matin après le premier départ (récompense du coup de sifflet) | la cuisine et la salle deviennent habitables, sans mini-jeu (la pièce comme avant de cette suite est le bureau T3); on peut y cuisiner (cuisinière à bois) |
+| 3. Étage | A5.6, ouvert par la clé de Jacqueline (sa chambre d'enfant) | deux chambres; **un lit double ou deux lits**; coin toilette |
 
-Superficie finale: 60 m² au sol plus l'étage de 35 m². Le wagon reste le logement de rattachement (le coffre commun y est aussi): les deux sont habitables en parallèle.
+Superficie finale: 60 m² au sol plus l'étage de 35 m². Le wagon reste le logement de rattachement; le coffre commun reste à la consigne T4 seulement: les deux logements sont habitables en parallèle.
 
 ## 3. La Grand-Rue (étage 1)
 
@@ -80,10 +80,10 @@ Superficie finale: 60 m² au sol plus l'étage de 35 m². Le wagon reste le loge
 | Code | Lieu | Raison d'être (qui, quoi) | État au début | Ce qui se relève |
 |---|---|---|---|---|
 | **G1** | **Placette de la Fontaine** | bas de la rue: une fontaine de pierre (où l'on se débarbouille), des bancs, un tilleul, le premier brasero | fontaine qui coule, bancs moussus | fêtes d'été et d'automne |
-| **G2** | **Auberge du Relais** | **Zénaïde Calvet** tenait l'auberge: salle de 40 couverts, cuisine, cave voûtée, salle des cartes à l'arrière | volets fermés, marmite sur le feu (en esprit), vaisselle empilée | pièce comme avant (salle); Perrine (vivante) y rouvre; **repas spécial** à deux postes |
-| **G3** | **La poste** | **Anselme Arnaud**, facteur; 31 casiers numérotés; une boîte aux lettres de cuivre; le registre de réexpédition | guichet vitré, casiers vides sauf un | rouvre au retour (Roland ou Lucie): le courrier se remet à circuler |
-| **G4** | **Le dispensaire** | **Ernestine Maury**, docteure; salle de consultation, deux lits, armoire à tisanes, rapport de salubrité de 1987 | tisanes séchées, un squelette en carton sur un fil (blague de Titouan) | Julien (vivant) y installe sa kiné; « tisane de brume » vendue |
-| **G5** | **Tabac-café du Terminus** | **Oscar Bastide**, buraliste; comptoir en zinc, arrière-salle de cartes | stores rouillés, jeu de cartes figé sur une table (la dernière donne) | reste la salle de cartes (activité 08.2), sans commerce |
+| **G2** | **Auberge du Relais** | **Zénaïde Calvet** tenait l'auberge: salle de 40 couverts, cuisine, cave voûtée, salle des cartes à l'arrière | volets fermés, marmite sur le feu (en esprit), vaisselle empilée | Perrine (vivante) y rouvre quand sa suite et celle d'Ernestine sont finies; **repas spécial** à deux postes |
+| **G3** | **La poste** | **Anselme Arnaud**, facteur; 31 casiers numérotés; une boîte aux lettres de cuivre; le registre de réexpédition (dans le tiroir du comptoir); la clé du casier n° 31 au crochet derrière le comptoir | guichet vitré, casiers vides sauf un | rouvre au retour (Roland ou Lucie): le courrier se remet à circuler |
+| **G4** | **Le dispensaire** | **Ernestine Maury**, docteure; salle de consultation, deux lits, armoire à tisanes, rapport de salubrité signé en septembre 1991 (Ernestine vivante, neuf plaintes reçues depuis 1987) | tisanes séchées, un squelette en carton sur un fil (blague de Titouan) | reste à Ernestine; la « tisane de brume » s'y prépare (06, la tournée); Julien (vivant) s'installe aux Bains (B4), pas ici |
+| **G5** | **Tabac-café de la Combe** | **Oscar Bastide**, buraliste; comptoir en zinc, arrière-salle de cartes | stores rouillés, jeu de cartes figé sur une table (la dernière donne) | reste la salle de cartes (activité 08.2), sans commerce |
 | **G6** | **Fruitière** | coopérative à fromage: cuve en cuivre, cave d'affinage où dorment **les tommes de trente ans** (la fondue des veilleurs) | porte entrouverte, cave fraîche | production relancée (Perrine) |
 | **G7** | **Fournil** | boulangerie du bas; four à bois; **pas d'esprit**, c'est une ruine à relever (à démonter ou à relever selon le choix du joueur) | four noir, toit crevé | à relever (ardoises, poutres): un point d'attention pour le chantier |
 | **G8** | **Maisons de la rue (6)** | maisons de famille, 6 dont 3 sont des **ruines à démonter** (vides de souvenirs: matériaux), 3 des **maisons de souvenirs** (objets de mémoire pour Anselme, Zénaïde, Oscar) | portes ouvertes, meubles couverts de draps | les maisons de souvenirs se relèvent à la fin de leur suite |
@@ -97,11 +97,11 @@ Superficie finale: 60 m² au sol plus l'étage de 35 m². Le wagon reste le loge
 | Code | Lieu | Raison d'être | État au début | Ce qui se relève |
 |---|---|---|---|---|
 | **E1** | **Carreau de la carrière** | la place plate devant l'entrée de la carrière: tas d'ardoises, chevalets de fente, wagonnets sur rails | tas d'ardoises moussues, wagonnets rouillés | atelier de Hugo (vivant) |
-| **E2** | **Cabane du contremaître** | **Gaétan Roche**: bureau, pointage, un mur de fusains (les « ardoises de fente », dessins à la craie des épreuves) | porte bloquée, lampe à pétrole | pièce comme avant (06, La dernière fente) |
+| **E2** | **Cabane du contremaître** | **Gaétan Roche**: bureau, pointage, un mur de fusains (les « ardoises de fente », dessins à la craie des épreuves) | porte bloquée, lampe à pétrole | Gaétan y est de nuit; sa suite (06, La dernière fente) part de là |
 | **E3** | **Rue des Écailles** | six cottages mitoyens, une rue pavée de rebuts d'ardoise, des cabanes d'enfants dans les jardins | trois cottages encore meublés (maisons de souvenirs), trois effondrés (matériaux) | jeu de cache-cache (02, 3) |
-| **E4** | **Forge de la carrière** | affûtage des ciseaux, réparation des chevilles: outils de fente | foyer froid, soufflet crevé | Hugo y fabrique le **marteau de fendeur** (outil) |
+| **E4** | **Forge de la carrière** | affûtage des ciseaux, réparation des chevilles: outils de fente | foyer froid, soufflet crevé | le soufflet se répare en jour (06, `la-forge`); Hugo (installé) y **vend** le marteau de fendeur (08 §4.2) |
 | **E5** | **Bassin aux mulets** | un grand bassin de pierre alimenté par un ruisseau; auge; chemin de halage | eau claire, chemin envahi | pêche aux chabots; escalier vers L3 |
-| **E6** | **La crémaillère** | gare basse (T6, au Terminus), gare haute (E1), deux bennes; câble | bennes immobiles, câble rouillé, cabine de treuil à demi effondrée | chantier de jour (40 min, 05) |
+| **E6** | **La crémaillère** | gare basse (T6, au Terminus), gare haute (E1), deux bennes; câble | bennes immobiles, câble rouillé, cabine de treuil à demi effondrée | chantier de jour (15 min, 05 A3.6) |
 | **E7** | **L'atelier de la grande fente** | un hangar ouvert où repose, sur deux tréteaux, **la reine**: la grande ardoise de 2 m à fendre, destinée au toit du clocheton du col | grande dalle fendue à moitié, ciseau resté planté | la dernière fente (06) |
 
 ## 5. Les Tilleuls (étage 3)
@@ -110,11 +110,11 @@ Superficie finale: 60 m² au sol plus l'étage de 35 m². Le wagon reste le loge
 
 | Code | Lieu | Raison d'être | État au début | Ce qui se relève |
 |---|---|---|---|---|
-| **L1** | **Le kiosque** | un kiosque octogonal à colonnes de fonte, sur une terrasse de pierre: **la Lyre de Combe** y jouait; une scène pour 9 musiciens; pupitres | pupitres renversés, partitions éparses (dans tout le village) | pièce comme avant (06); bal; musique à deux (cahier 4.7) |
+| **L1** | **Le kiosque** | un kiosque octogonal à colonnes de fonte, sur une terrasse de pierre: **la Lyre de Combe** y jouait; une scène pour 9 musiciens; pupitres | pupitres renversés, partitions éparses (dans tout le village) | bal; musique à deux (cahier 4.7) |
 | **L2** | **Salle des Tilleuls** | salle des fêtes: parquet de bal, estrade, buffet, loges | parquet gondolé, lustres éteints | bal; **Simone (vivante)** la rouvre |
 | **L3** | **Jardin des tilleuls** | allées sablées, bancs (**les deux bancs de Joseph et Léontine**, face à face), tonnelle | allées moussues, bancs de fonte | fêtes d'été et de printemps |
-| **L4** | **Maison Barral** | la maison des Barral, au bord du jardin: salon, salle à manger, chambre; cuisine; **la querelle des meubles** | meubles absents ou déplacés par les ans | pièce comme avant (06, Le dernier bal); habitée par Fabrice |
-| **L5** | **L'école** | classe unique: pupitres, tableau noir, poêle, cahier d'appel; **Clothilde** | ardoises d'écolier sur les pupitres, craie intacte | pièce comme avant (classe); **Margaux (vivante)** y enseigne |
+| **L4** | **Maison Barral** | la maison des Barral, au bord du jardin: salon, salle à manger, chambre; cuisine; **la querelle des meubles** | meubles absents ou déplacés par les ans | **pièce comme avant** à 6 meubles (06, Le dernier bal, `le-salon`); habitée par Fabrice |
+| **L5** | **L'école** | classe unique: pupitres, tableau noir, poêle, cahier d'appel; **Clothilde** | ardoises d'écolier sur les pupitres, craie intacte | **Margaux (vivante)** y enseigne |
 | **L6** | **La brocante future** | une ancienne boutique de souvenirs (bibelots de cure, cartes postales) | vitrine brisée, présentoirs | Fabrice y installe sa brocante (08) |
 | **L7** | **Belvédère des Tilleuls** | un garde-corps sur la combe: on voit le quai en bas et le lac en haut | banc de pierre | point de vue pour photo |
 
@@ -125,11 +125,11 @@ Superficie finale: 60 m² au sol plus l'étage de 35 m². Le wagon reste le loge
 | Code | Lieu | Raison d'être | État au début | Ce qui se relève |
 |---|---|---|---|---|
 | **B1** | **Lac de brume** | un lac de 80 m de long, rives de rochers; **pêche** de nuit surtout (poissons de lac, 8.3) | brume toute la nuit; l'hiver, glace (pêche au trou) | fête du **Réveil du lac** (printemps) |
-| **B2** | **Ponton** | un ponton de bois gris qui avance de 12 m dans le lac | planches branlantes mais praticables | pêche, fête, scène finale d'Ernestine |
-| **B3** | **Source chaude** | un bassin de pierre en plein air, 4 m sur 3, fumant (règle de **la toilette à 100**, cahier 4.4), un trop-plein dans le lac | chaude, claire, propre: elle **n'a jamais cessé de couler** | rien: toujours prête (hygiène à 100, bonus Soigné) |
-| **B4** | **Vestiaires et bains** | quatre cabines de bois, un vestiaire commun, un petit bâtiment de repos; **ce n'est pas un chantier de restauration** (écart assumé, 09): la partie utile est le bassin | cabines déglinguées, linge de coton séché | le vivant Julien y installe un comptoir de savons |
+| **B2** | **Ponton** | un ponton de bois gris qui avance de 12 m dans le lac | planches branlantes mais praticables | pêche, fête |
+| **B3** | **Source chaude** | un bassin de pierre en plein air, 4 m sur 3, fumant (règle de **la toilette à 100**, cahier 4.4), un trop-plein dans le lac | chaude, claire, propre: elle **n'a jamais cessé de couler** | rien: toujours prête (hygiène à 100, bonus Soigné); scène finale d'Ernestine (06, `le-bain`), quand les Bains sont ouverts |
+| **B4** | **Vestiaires et bains** | quatre cabines de bois, un vestiaire commun, un petit bâtiment de repos; **ce n'est pas un chantier de restauration** (écart assumé, 09): la partie utile est le bassin | cabines déglinguées, linge de coton séché | le vivant Julien y dort et y installe un comptoir de savons, dès que les Bains sont ouverts; l'Éveil des Bains est la fin de la suite d'Ernestine (`combe.ordonnance.bain`) |
 | **B5** | **Cabane de pêche** | casiers, cannes, appâts; une table | porte ouverte | l'amorce de la pêche (cahier 4.7) |
-| **B6** | **Départ du sentier du col** | un sentier à marche vers l'étage 5 | un panneau « Veilleuse ». Fermé par une chaîne tant que l'acte 4 n'est pas commencé | ouvert à l'acte 4 |
+| **B6** | **Départ du sentier du col** | un sentier à marche vers l'étage 5 | un panneau « Veilleuse ». Fermé par une chaîne tant que l'acte 4 n'est pas commencé | ouvert à l'acte 4 (les étapes de suite qui y mènent, comme `la-porter`, attendent cette ouverture) |
 
 ## 7. Le Col (étage 5)
 
@@ -137,14 +137,14 @@ Superficie finale: 60 m² au sol plus l'étage de 35 m². Le wagon reste le loge
 
 | Code | Lieu | Raison d'être | État au début | Ce qui se relève |
 |---|---|---|---|---|
-| **C1** | **La Veilleuse du col** | une lanterne de pierre sculptée, grosse comme un homme, dans une niche à ciel ouvert; elle a trois chambres, une par flamme | **éteinte depuis 1993**, comme le raconte Barthélemy | rallumée à la fin (acte 5, la flamme des trois gares) |
+| **C1** | **La Veilleuse du col** | une lanterne de pierre sculptée, grosse comme un homme, dans une niche à ciel ouvert; elle a trois chambres, une par flamme | **éteinte depuis 1993**, comme le raconte Barthélemy | scène d'A5.1 dès 20 h 30 (Émile, Barthélemy); rallumée à la fin (acte 5, la flamme des trois gares) |
 | **C2** | **Clocheton de la cloche des brumes** | un petit clocher de ardoise, une cloche de bronze, une corde pourrie | corde pourrie, battant manquant, toit à demi ouvert | cloche remise en service (acte 4); la **reine** (E7) en couvre le toit |
-| **C3** | **Replat du belvédère** | un plateau d'herbe d'altitude avec un banc et une longue-vue; on voit les trois lieux de la ligne par grand temps | herbes folles | scène du dénouement (acte 5) |
+| **C3** | **Replat du belvédère** | un plateau d'herbe d'altitude avec un banc et une longue-vue; on voit les trois lieux de la ligne par grand temps | herbes folles | aucune étape de 05 ne s'y joue: décor, point de vue pour la photo « les trois lieux depuis le col » (08 §3.6) |
 | **C4** | **Départ de la voie de brume** | le point où les rails pâles de la voie de brume entrent dans le brouillard du col | visible seulement à la Veilleuse, de nuit | la voie de brume du 5 h 12 |
 
 ## 8. Pied-de-Combe (hors carte)
 
-Un hameau à 5 km en contrebas, sur la route de la vallée: 31 familles s'y sont réinstallées au fil des départs (1987 à 2004). On n'y va pas; les vivants en montent chaque fois que de la fumée ou des lumières se montrent. Sa présence explique pourquoi les habitants reviennent vite, par la route, sans train.
+Un hameau à 5 km en contrebas, sur la route de la vallée: 31 familles s'y sont réinstallées au fil des départs (1987 à 2004, une plainte de bruit par famille partie, « une de plus à chaque arrivée » d'esprit). Elles sont parties par la route, jamais par un train du soir. On n'y va pas; les vivants en montent chaque fois que de la fumée ou des lumières se montrent. Sa présence explique pourquoi les habitants reviennent vite, par la route, sans train.
 
 ## 9. Ruines à démonter, ruines à garder
 
@@ -152,7 +152,7 @@ Registre foncier (une page du carnet, trouvée au bureau du chef de gare, T3), c
 
 | Catégorie | Nombre | Exemples | Règle |
 |---|---|---|---|
-| Ruines à démonter (vides de souvenirs) | 9 | trois maisons de la Grand-Rue (G8), trois cottages des Écailles (E3), l'ancienne boulangerie annexe, la remise du jardin, un hangar de la carrière | donnent chacune 6 à 14 ardoises, 4 à 8 planches grises, du verre, des clous, une serrure; une seule fois |
+| Ruines à démonter (vides de souvenirs) | 9 | trois maisons de la Grand-Rue (G8), trois cottages des Écailles (E3), l'ancienne boulangerie annexe, la remise du jardin, un hangar de la carrière | donnent chacune 6 à 14 ardoises, 2 à 3 poutres, 4 à 8 planches grises, du verre, des clous, une serrure; une seule fois |
 | Lieux d'attache (à garder, à relever) | 12 | T3, T10, T12, G2, G3, G4, G5, E2, E7, L1, L4, L5 | on ne les démonte pas: ils sont signalés au registre par un écusson vert d'eau; la Veilleuse montre de nuit leur fil |
 | Lieux neutres (restaurables) | 4 | G7, L6, B4, T6 | peuvent être relevés ou non, au choix |
 
