@@ -30,6 +30,7 @@ import numpy as np
 
 from amenagements import _modele, _table, barre, boite, colonne, glace_reflet, orientees, prisme
 from formes import Atelier, at, entre, penche, ton
+from quilles import QUILLES
 from trophees import TROPHEES
 
 
@@ -1334,6 +1335,8 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
         _meules(s, ctx)
     elif sorte in TROPHEES:
         TROPHEES[sorte](s, ctx)
+    elif sorte in QUILLES:
+        QUILLES[sorte](s, ctx)
     else:
         raise SystemExit(f"{entree['id']}: sorte de mobilier inconnue « {sorte} »")
     return s, notice
