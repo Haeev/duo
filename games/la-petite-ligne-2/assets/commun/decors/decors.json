@@ -4032,6 +4032,24 @@
         "tige": 45
       }
     },
+    "fingerpost": {
+      "bottom": 0.0,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "poteau indicateur de carrefour (2,3 m): les bras se lisent à hauteur d'yeux, le plus long en haut, pointus vers la route qu'ils nomment",
+      "size": {
+        "d": 0.16,
+        "h": 2.39,
+        "w": 0.97
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 78,
+      "trianglesParMateriau": {
+        "bois": 66,
+        "etoffe": 12
+      }
+    },
     "fishing-spot": {
       "bottom": 0.0,
       "budget": 200,
@@ -4350,6 +4368,24 @@
         "feuillage": 60
       }
     },
+    "heron-feathers": {
+      "bottom": 0.0,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "trois plumes de héron gris dans l'herbe de la berge (ramassables à la touche d'action)",
+      "size": {
+        "d": 0.828,
+        "h": 0.35,
+        "w": 0.829
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 74,
+      "trianglesParMateriau": {
+        "fleur": 24,
+        "tige": 50
+      }
+    },
     "indoor-logs": {
       "bottom": 0.0,
       "budget": 150,
@@ -4465,6 +4501,42 @@
       "trianglesParMateriau": {
         "bois": 62,
         "etoffe": 12
+      }
+    },
+    "laundry-shards": {
+      "bottom": 0.0,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "tessons de faïence blanche à filet bleu, au fond de la rigole du lavoir",
+      "size": {
+        "d": 0.58,
+        "h": 0.016,
+        "w": 0.78
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 67,
+      "trianglesParMateriau": {
+        "pierre": 67
+      }
+    },
+    "letter-box": {
+      "bottom": 0.0,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "boîte aux lettres jaune sur son piquet: fente à 1,10 m (la main du facteur et celle d'un enfant), plaque du nom au-dessus",
+      "size": {
+        "d": 0.23,
+        "h": 1.395,
+        "w": 0.34
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 54,
+      "trianglesParMateriau": {
+        "bois": 34,
+        "etoffe": 6,
+        "metal": 14
       }
     },
     "log-pile": {
@@ -4661,6 +4733,23 @@
       "triangles": 18,
       "trianglesParMateriau": {
         "etoffe": 18
+      }
+    },
+    "nichoir": {
+      "bottom": 0.0,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "nichoir de planches sur son piquet (1,64 m): hors de portée des chats, toit à deux pentes qui jette l'eau, trou d'envol sur le pignon",
+      "size": {
+        "d": 0.32,
+        "h": 1.66,
+        "w": 0.36
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 80,
+      "trianglesParMateriau": {
+        "bois": 80
       }
     },
     "oak-tree": {
@@ -5065,6 +5154,23 @@
         "metal": 122
       }
     },
+    "pond-snails": {
+      "bottom": 0.0,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "limnées de l'étang: petites coquilles en spirale, ambrées, sur le flanc dans la vase",
+      "size": {
+        "d": 0.592,
+        "h": 0.109,
+        "w": 0.673
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 324,
+      "trianglesParMateriau": {
+        "pierre": 324
+      }
+    },
     "poppies": {
       "bottom": 0.0,
       "budget": 200,
@@ -5287,6 +5393,23 @@
         "metal": 154
       }
     },
+    "river-mussels": {
+      "bottom": 0.0,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "mulettes du bief: moules d'eau douce sombres dehors et nacrées dedans, valves entrouvertes",
+      "size": {
+        "d": 0.498,
+        "h": 0.047,
+        "w": 0.49
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 58,
+      "trianglesParMateriau": {
+        "pierre": 58
+      }
+    },
     "rock": {
       "bottom": 0.0,
       "budget": 300,
@@ -5438,6 +5561,23 @@
         "metal": 104,
         "pierre": 10,
         "vitre": 28
+      }
+    },
+    "shore-shells": {
+      "bottom": 0.0,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "coquilles de la grève: peignes striés et coquillages enroulés sur un lit de gravier clair",
+      "size": {
+        "d": 0.524,
+        "h": 0.088,
+        "w": 0.662
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 123,
+      "trianglesParMateriau": {
+        "pierre": 123
       }
     },
     "sink-stone": {
@@ -5979,6 +6119,23 @@
         "tige": 6
       }
     },
+    "veined-pebbles": {
+      "bottom": 0.0,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "galets gris traversés d'une veine de quartz, ramassés dans le lit de la rivière",
+      "size": {
+        "d": 0.559,
+        "h": 0.119,
+        "w": 0.709
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 89,
+      "trianglesParMateriau": {
+        "pierre": 89
+      }
+    },
     "wall-clock": {
       "bottom": 1.2561,
       "budget": 150,
@@ -6055,6 +6212,24 @@
       "trianglesParMateriau": {
         "bois": 130,
         "metal": 16
+      }
+    },
+    "wash-tub": {
+      "bottom": 0.0,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "baquet de bois cerclé de fer (80 cm, 45 cm de haut, une case): on se lave à genoux ou debout, il reste sous le genou; l'eau à 11 cm sous la lèvre",
+      "size": {
+        "d": 0.816,
+        "h": 0.45,
+        "w": 0.9
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 470,
+      "trianglesParMateriau": {
+        "bois": 218,
+        "metal": 252
       }
     },
     "water-crane": {

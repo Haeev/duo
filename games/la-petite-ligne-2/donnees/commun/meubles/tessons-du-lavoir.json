@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "tessons-du-lavoir",
   "name": "Tessons au fond de la rigole",
-  "model": "stone-b",
+  "model": "laundry-shards",
   "size": {
     "w": 1,
     "h": 1

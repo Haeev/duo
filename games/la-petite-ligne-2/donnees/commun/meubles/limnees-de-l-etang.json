@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "limnees-de-l-etang",
   "name": "Escargots d'eau vides",
-  "model": "stone-b",
+  "model": "pond-snails",
   "size": {
     "w": 1,
     "h": 1

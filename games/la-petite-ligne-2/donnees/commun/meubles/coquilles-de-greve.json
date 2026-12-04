@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "coquilles-de-greve",
   "name": "Coquilles sur la grève",
-  "model": "stone-b",
+  "model": "shore-shells",
   "size": {
     "w": 1,
     "h": 1
