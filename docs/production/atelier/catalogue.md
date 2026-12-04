@@ -43,7 +43,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `enclume` | Forge | poste | 0,68 x 0,67 x 0,86 | 1 x 1 | craft | 1 | 0 |
 | `meule` | Meule | poste | 0,6 x 0,75 x 1,04 | 1 x 1 | craft | 0 | 0 |
 | `pupitre` | Pupitre de musique | poste | 0,5 x 0,41 x 1,26 | 1 x 1 | perform | 0 | 0 |
-| `trophee-recettes` | Pupitre de recettes | poste | 0,5 x 0,41 x 1,26 | 1 x 1 | - | 0 | 0 |
+| `trophee-recettes` | Pupitre de recettes | poste | 0,5 x 0,4 x 1,17 | 1 x 1 | - | 0 | 0 |
 | `comptoir-buvette` | Comptoir de buvette | comptoir | 1,9 x 0,69 x 1,28 | 2 x 1 | shop | 0 | 0 |
 | `comptoir-cafe` | Comptoir du café | comptoir | 0,92 x 0,63 x 1,25 | 1 x 1 | shop | 1 | 0 |
 | `comptoir-epicerie` | Comptoir de l'épicerie | comptoir | 1,9 x 0,68 x 1,23 | 2 x 1 | shop | 1 | 0 |
@@ -77,9 +77,9 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `porte-bagages-vide` | Porte-bagages | mural | 2,6 x 0,4 x 2,02 | 3 x 1 | - | 0 | 0 |
 | `rideau-de-porte` | Rideau de passage | mural | 0,96 x 0,09 x 2,13 | 1 x 1 | - | 0 | 0 |
 | `tableau-noir` | Tableau noir | mural | 1,9 x 0,13 x 2 | 2 x 1 | - | 1 | 0 |
-| `trophee-cartes-postales` | Cadre de cartes postales | mural | 0,67 x 0,04 x 1,81 | 1 x 1 | - | 0 | 0 |
-| `trophee-insectes` | Boîte à papillons | mural | 0,37 x 0,04 x 1,86 | 1 x 1 | - | 0 | 0 |
-| `trophee-poissons` | Truite sur planchette | mural | 0,38 x 0,06 x 1,88 | 1 x 1 | - | 0 | 0 |
+| `trophee-cartes-postales` | Cadre de cartes postales | mural | 0,7 x 0,04 x 1,85 | 1 x 1 | - | 0 | 0 |
+| `trophee-insectes` | Boîte à papillons | mural | 0,4 x 0,06 x 1,75 | 1 x 1 | - | 0 | 0 |
+| `trophee-poissons` | Truite sur planchette | mural | 0,5 x 0,05 x 1,73 | 1 x 1 | - | 0 | 0 |
 | `bocaux-de-confiture` | Confitures | objet-pose | 0,36 x 0,23 x 0,15 | 1 x 1 | - | 3 | 0 |
 | `boites-a-provisions` | Boîtes à provisions | objet-pose | 0,33 x 0,11 x 0,2 | 1 x 1 | - | 5 | 0 |
 | `bouquet` | Bouquet des champs | objet-pose | 0,26 x 0,23 x 0,53 | 1 x 1 | - | 5 | 0 |
@@ -91,9 +91,9 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `pendule` | Pendule | objet-pose | 0,41 x 0,17 x 0,41 | 1 x 1 | - | 1 | 0 |
 | `pile-de-livres` | Pile de livres | objet-pose | 0,26 x 0,2 x 0,19 | 1 x 1 | - | 8 | 0 |
 | `pots-de-gres` | Pots de grès | objet-pose | 0,38 x 0,28 x 0,24 | 1 x 1 | - | 3 | 0 |
-| `trophee-fleurs` | Vase des quatre saisons | objet-pose | 0,26 x 0,23 x 0,53 | 1 x 1 | - | 0 | 0 |
-| `trophee-musiques` | Boîte à musique | objet-pose | 0,41 x 0,17 x 0,41 | 1 x 1 | - | 0 | 0 |
-| `trophee-tresors` | Vitrine de fossiles | objet-pose | 0,38 x 0,28 x 0,24 | 1 x 1 | - | 0 | 0 |
+| `trophee-fleurs` | Vase des quatre saisons | objet-pose | 0,24 x 0,2 x 0,44 | 1 x 1 | - | 0 | 0 |
+| `trophee-musiques` | Boîte à musique | objet-pose | 0,26 x 0,21 x 0,15 | 1 x 1 | - | 0 | 0 |
+| `trophee-tresors` | Vitrine de fossiles | objet-pose | 0,4 x 0,25 x 0,2 | 1 x 1 | - | 0 | 0 |
 | `tapis-essai` | Tapis tressé | tapis | sans modèle | 2 x 2 | - | 0 | 1 |
 | `tapis-long` | Chemin de couloir | tapis | 2,72 x 0,72 x 0,01 | 3 x 1 | - | 7 | 0 |
 | `tapis-rond` | Tapis rond tressé | tapis | 1,8 x 1,76 x 0,01 | 2 x 2 | - | 5 | 0 |
@@ -110,7 +110,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `ardoise-a-craie` | Ardoise à craie | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | - | 1 | 0 |
 | `ardoise-de-chantier` | Ardoise de chantier | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | worksite | 6 | 0 |
 | `panneau-d-affichage` | Panneau d'affichage | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | - | 1 | 0 |
-| `trophee-tenues` | Mannequin de couture | panneau | 0,94 x 0,32 x 1,75 | 1 x 1 | - | 0 | 0 |
+| `trophee-tenues` | Mannequin de couture | panneau | 0,5 x 0,5 x 1,6 | 1 x 1 | - | 0 | 0 |
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `cloche` | Cloche | structure | 1 x 1 x 1,74 | 1 x 1 | - | 1 | 0 |
 | `paroi-a-fenetre` | Paroi à fenêtre | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |

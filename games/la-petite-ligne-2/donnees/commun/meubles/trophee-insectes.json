@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "trophee-insectes",
   "name": "Boîte à papillons",
-  "model": "picture-portrait",
-  "pourquoi": "Boîte vitrée d'insectes épinglés (paon-du-jour, lucane, coccinelle) avec ses étiquettes, comme celle d'une salle de l'école-mairie d'Aubrune. Modèle à faire: trophee-insectes, 0,4 x 0,06 x 0,3 m (accrochage).",
+  "model": "trophee-insectes",
+  "pourquoi": "Boîte vitrée d'insectes épinglés (paon-du-jour, lucane, coccinelle) avec ses étiquettes, comme celle d'une salle de l'école-mairie d'Aubrune.",
   "size": {
     "w": 1,
     "h": 1
