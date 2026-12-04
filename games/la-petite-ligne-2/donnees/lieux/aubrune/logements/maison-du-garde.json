@@ -265,9 +265,9 @@
   "furnished": [
     {
       "prop": "baquet",
-      "x": 20.5,
-      "y": 210.5,
-      "rotation": 0
+      "x": 23.5,
+      "y": 212.5,
+      "rotation": 3
     }
   ]
 }

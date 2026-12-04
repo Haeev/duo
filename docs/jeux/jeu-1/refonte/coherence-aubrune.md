@@ -11,7 +11,7 @@ Relevé du 2026-12-04, outil C1 de l'Atelier (`docs/production/atelier.md`). Il 
 
 ## Ce qu'il faut retenir
 
-- **La maison du garde** (`maison-rdc`): le baquet posé d'office chez le joueur (`furnished` de `logements/maison-du-garde.json`) est au milieu de la salle commune, aucun côté au mur, et dans le mètre à garder libre devant l'escalier de l'étage. La salle commune, seule pièce habitable au début, n'a plus que 6 cases libres sur 20; la cuisine 3 sur 8, et l'on ne peut plus y poser un coffre correctement. C'est le cas signalé par le client: il sort bien du contrôle, par trois règles (`appui`, `portes`, `place-libre`).
+- **La maison du garde** (`maison-rdc`): le cas signalé par le client (baquet posé d'office au milieu de la salle commune) est corrigé depuis le 2026-12-04: baquet au mur est entre la porte et le lit, table à deux places dans l'angle nord-ouest, salle à 7 cases libres sur 20 avec une pose correcte pour un coffre (voir la limite connue plus bas). La cuisine reste à 3 cases libres sur 8.
 - **Le bois devant le feu** (`ecole`, `poste-cabine`, `epicerie-rdc`): les bûches sont posées devant la porte du poêle ou de la cuisinière. Même cause, même correction dans les trois pièces: le bois à côté, pas devant (ensemble `poele-et-buches`).
 - **Des meubles qu'on ne peut pas ouvrir**: l'armoire de la mercerie regarde le mur, l'armoire aux archives de l'école est enfermée derrière une caisse et un banc, le vaisselier de l'épicerie a la table contre sa façade, la consigne de la halte (le coffre commun des deux joueurs) a un cageot devant sa façade, les sacs du moulin une caisse.
 - **Six meubles sans fiche** (guichet, tableau noir, autel, cloche, leviers, meules) ne sont pas contrôlés: leur emprise est inconnue tant que leur modèle n'existe pas.
@@ -22,18 +22,19 @@ Relevé du 2026-12-04, outil C1 de l'Atelier (`docs/production/atelier.md`). Il 
 - **Plateaux**: l'emprise d'un plateau et l'encombrement d'un objet posé viennent de la boîte englobante des modèles. Un comptoir dont le dessus est plus petit que sa boîte (une étagère au dos) laisse passer un objet posé trop près du bord.
 - **Meubles sous condition** (`when`): ils sont contrôlés comme présents. Deux meubles dont les conditions diffèrent sont supposés ne jamais se voir ensemble et ne sont pas comparés entre eux.
 - **Place libre chez le joueur**: une pièce où le joueur pose ses meubles doit garder 6 cases libres et un tiers de sa surface (réglage « place_libre » des règles). Le tiers a été calé sur le cas signalé par le client (la salle commune, 6 cases sur 20): c'est un seuil à confirmer par le game designer, pas une mesure.
+- **Baquet de la maison du garde** (limite connue, acceptée par le manager le 2026-12-04): posé d'office au mur est entre la porte et le lit (logement 23,5; 212,5), près de la porte pour y verser l'eau de la pompe sans traverser la maison. Cette place est dans le carré de 1,25 m que la règle de pose du jeu garde autour de la porte: le contrôle de cohérence l'accepte (seuil plus 1 m), mais un joueur qui range le baquet ne peut plus l'y reposer, seulement au milieu de la salle. Aucun autre agencement ne tient à la fois le lit, la table à deux places, le baquet au mur et le passage de 2 m de `controler_plan.py` (recherche exhaustive sur la grille de la salle).
 - **Fonctions des pièces**: attribuées à la lecture du plan et des notes de chaque intérieur. Elles sont à relire par le level designer: une alerte `fonction` peut venir d'une fonction mal choisie plutôt que d'un meuble qui manque.
 
 <!-- relevé produit par pnpm coherence: début (ne pas retoucher à la main) -->
 
-Relevé produit par `pnpm coherence aubrune --releve`: 20 intérieurs, **0 erreurs**, **13 alertes**, 5 exception(s) acceptée(s).
+Relevé produit par `pnpm coherence aubrune --releve`: 20 intérieurs, **0 erreurs**, **12 alertes**, 5 exception(s) acceptée(s).
 
 ### Par règle
 
 | Règle | Ce qu’elle vérifie | Erreurs | Alertes |
 |---|---|---|---|
 | `degagement-encombre` | la bande à garder libre devant un meuble n'est pas encombrée d'un objet au sol | 0 | 1 |
-| `place-libre` | dans une pièce où le joueur pose ses meubles, il reste des cases libres et de quoi poser ce qu'elle débloque | 0 | 4 |
+| `place-libre` | dans une pièce où le joueur pose ses meubles, il reste des cases libres et de quoi poser ce qu'elle débloque | 0 | 3 |
 | `recoin` | aucune case libre n'est coupée des portes | 0 | 2 |
 | `sans-regle` | un meuble sans fiche, ou une fiche sans règle de pose, n'est pas contrôlé | 0 | 5 |
 | `fonction` | une pièce déclare sa fonction et contient ce que cette fonction attend | 0 | 1 |
@@ -43,7 +44,7 @@ Relevé produit par `pnpm coherence aubrune --releve`: 20 intérieurs, **0 erreu
 | Intérieur | Erreurs | Alertes |
 |---|---|---|
 | `halte` (la halte) | 0 | 0 |
-| `maison-rdc` (la maison du garde, rez-de-chaussée) | 0 | 5 |
+| `maison-rdc` (la maison du garde, rez-de-chaussée) | 0 | 4 |
 | `maison-etage` (la maison du garde, étage) | 0 | 0 |
 | `maison-cave` (la cave de la maison) | 0 | 0 |
 | `epicerie-rdc` (l'épicerie Ferrand) | 0 | 1 |
@@ -75,10 +76,9 @@ Pièces: « salle commune et cuisine » (salle-commune, cuisine, chambre; 10 cas
 
 Pièces où le joueur pose ses meubles: « Salle commune » (débloque sleep, store, wash; 7 cases libres sur 20); « Cuisine » (débloque cook, store; 3 cases libres sur 8); « Chambre » (débloque sleep, store; 13 cases libres sur 20); « Troisième pièce » (débloque wash, store; 13 cases libres sur 15).
 
-**Alertes (5)**
+**Alertes (4)**
 
 - `degagement-encombre`: « maison-cuisiniere » (cuisiniere, présent sous condition): il lui faut 1 m libres devant; il y a « maison-rdc-seau ». **Proposé**: déplacer « maison-rdc-seau » en (8,5; 5,5), rotation 0 (façade au sud).
-- `place-libre`: « Salle commune » débloque des meubles qu'on ne peut plus y poser correctement (store: aucune pose correcte pour un « coffre »).
 - `place-libre`: « Cuisine », où le joueur pose ses meubles: 3 case(s) libre(s) sur 8 (il en faut 6), 5 meuble(s) déjà au sol.
 - `place-libre`: « Cuisine » débloque des meubles qu'on ne peut plus y poser correctement (store: aucune pose correcte pour un « coffre »).
 - `place-libre`: « Chambre » débloque des meubles qu'on ne peut plus y poser correctement (sleep: aucune pose correcte pour un « lit-double »).
@@ -148,7 +148,7 @@ Rien à signaler.
 
 ### `atelier-basile`: l'atelier de Basile
 
-Pièces: « atelier » (atelier; 51 cases libres sur 63).
+Pièces: « atelier » (atelier, chambre; 49 cases libres sur 63).
 
 Rien à signaler.
 

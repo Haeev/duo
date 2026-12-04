@@ -643,10 +643,10 @@ describe('contrôle de cohérence: Aubrune', () => {
 
   it('le baquet de départ de la maison du garde tient dans un angle de la salle: aucune exception, aucun diagnostic', () => {
     const maison = releve.rapports.find((r) => r.id === 'maison-rdc');
-    // La salle, pleine, reste signalée: il n'y a plus de place pour un coffre (zone, pas le baquet).
+    // La salle garde une pose correcte pour un coffre: sa zone n'est plus signalée.
     expect(
       (maison?.diagnostics ?? []).filter((d) => d.sujet.startsWith('zone:maison-du-garde.salle')),
-    ).not.toEqual([]);
+    ).toEqual([]);
     const baquet = (l: readonly { sujet: string }[]): unknown[] =>
       l.filter((d) => d.sujet === 'maison-du-garde.pose-1');
     expect(baquet(maison?.diagnostics ?? [])).toEqual([]);

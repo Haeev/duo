@@ -74,18 +74,26 @@
     {
       "id": "maison-table",
       "type": "table-a-manger",
-      "x": 9,
+      "x": 7,
       "y": 0.5,
       "rotation": 0,
-      "pourquoi": "la table contre le mur nord, bout est près de la porte, bout ouest à un mètre du baquet: au milieu de la salle, 2 m libres de la porte au refend"
+      "pourquoi": "la table du repas dans l'angle nord-ouest de la salle, contre le mur nord, sous la fenêtre: hors du passage de la porte vers la chambre et les escaliers, et à l'autre bout de la salle que le baquet"
     },
     {
       "id": "maison-chaise-1",
       "type": "chaise",
-      "x": 7.5,
+      "x": 6.5,
+      "y": 1.5,
+      "rotation": 2,
+      "pourquoi": "la première place, sur le long côté de la table, face au mur nord, contre la cloison de la chambre: à 2 m de l'arrivée de la porte, hors des deux cases devant elle"
+    },
+    {
+      "id": "maison-chaise-2",
+      "type": "chaise",
+      "x": 8.5,
       "y": 0.5,
-      "rotation": 1,
-      "pourquoi": "la chaise du bout de table, côté refend, face à la table; la place du bout côté porte est dans le dégagement de la porte"
+      "rotation": 3,
+      "pourquoi": "la seconde place, au bout est de la table: les deux joueurs mangent en équerre; dans l'angle du mur nord, à côté de l'arrivée de la porte et non devant elle"
     },
     {
       "id": "lit-de-la-maison",
@@ -93,7 +101,7 @@
       "x": 9,
       "y": 4,
       "rotation": 3,
-      "pourquoi": "le lit double contre le mur est, tête au mur, entre la table et les feux: au début on dort dans la salle, la chambre est en ruine"
+      "pourquoi": "le lit double contre le mur est, tête au mur, au sud-est de la salle, entre le baquet et les feux: au début on dort dans la salle, la chambre est en ruine; on s'y couche par ses deux flancs"
     },
     {
       "id": "maison-armoire",
@@ -116,8 +124,8 @@
       "type": "patere",
       "x": 9.5,
       "y": 0.5,
-      "rotation": 0,
-      "pourquoi": "contre le mur nord, à côté de la porte d'entrée: on y prend sa veste en sortant"
+      "rotation": 3,
+      "pourquoi": "au mur est, juste au nord de la porte d'entrée: on y prend sa veste en sortant; derrière le dossier de la chaise du bout est"
     },
     {
       "id": "maison-rdc-horloge",
@@ -125,7 +133,7 @@
       "x": 8.5,
       "y": 0.5,
       "rotation": 0,
-      "pourquoi": "au-dessus du bout de table: on la lit de la table, du lit et de la porte"
+      "pourquoi": "au mur nord, au-dessus du bout de table: on la lit de la table, du lit et de la porte"
     },
     {
       "id": "maison-rdc-portrait",
@@ -134,14 +142,6 @@
       "y": 3.5,
       "rotation": 3,
       "pourquoi": "au mur est, au-dessus de la tête du lit"
-    },
-    {
-      "id": "maison-rdc-panier",
-      "type": "panier-a-linge",
-      "x": 9.5,
-      "y": 2.5,
-      "rotation": 0,
-      "pourquoi": "au pied du lit, contre le mur est, hors du passage de la porte"
     },
     {
       "id": "maison-rdc-seau",
@@ -157,7 +157,7 @@
       "x": 7.5,
       "y": 2.5,
       "rotation": 0,
-      "pourquoi": "le passage de la porte vers la cuisine et le lit, là où l'on marche le plus"
+      "pourquoi": "le passage de la porte vers la chambre, la cuisine et le lit, là où l'on marche le plus"
     },
     {
       "id": "maison-rdc-balai",
@@ -178,7 +178,7 @@
     {
       "id": "maison-rdc-lampe",
       "type": "lampe-a-petrole",
-      "x": 9.42,
+      "x": 7.42,
       "y": 0.3,
       "rotation": 0,
       "on": "maison-table",
@@ -187,7 +187,7 @@
     {
       "id": "maison-rdc-pain",
       "type": "corbeille-de-pain",
-      "x": 8.95,
+      "x": 6.95,
       "y": 0.38,
       "rotation": 0,
       "on": "maison-table",
@@ -196,7 +196,7 @@
     {
       "id": "maison-rdc-journal",
       "type": "journal",
-      "x": 8.55,
+      "x": 6.55,
       "y": 0.68,
       "rotation": 2,
       "on": "maison-table",
@@ -318,7 +318,7 @@
       "x": 9.5,
       "y": 2.5,
       "rotation": 3,
-      "pourquoi": "l'étagère de la salle où l'on range ses affaires, au mur est près de la porte: la salle sert de chambre tant que la chambre est en ruine"
+      "pourquoi": "l'étagère de toilette au mur est, au-dessus du baquet (posé là, près de la porte, pour y verser l'eau de la pompe sans traverser la maison): le savon, les serviettes et les affaires de chacun"
     },
     {
       "id": "maison-chantier-cave",

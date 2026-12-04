@@ -63,15 +63,15 @@ describe('pose dans la maison du garde', () => {
 
   it('un meuble solide se pose dans la salle: les autres morceaux et les meubles à venir ne comptent pas', () => {
     const sim = aubrune();
-    // Le baquet de départ tient l'angle nord-ouest de la salle (4 x 5 m), la seule place au mur que
-    // les portes laissent libre: rangé, il la rend.
+    // Le baquet de départ tient le mur est entre la porte et le lit, dans le dégagement de la porte
+    // (limite connue: le joueur n'y repose rien). Le milieu de la salle, lui, reste libre pour le reposer.
     const state = sim.world.places.aubrune;
     if (state === undefined) throw new Error('lieu');
-    expect(refusalOf(sim, { type: 'tabouret-miel', x: 20.5, y: 210.5, rotation: 0 })).toBe(
+    expect(refusalOf(sim, { type: 'tabouret-miel', x: 23.5, y: 212.5, rotation: 0 })).toBe(
       'overlap',
     );
     state.placed = state.placed.filter((p) => p.type !== 'baquet');
-    expect(refusalOf(sim, { type: 'tabouret-miel', x: 20.5, y: 210.5, rotation: 0 })).toBeNull();
+    expect(refusalOf(sim, { type: 'tabouret-miel', x: 23.5, y: 212.5, rotation: 0 })).toBe('door');
     // Au milieu de la salle, loin des portes: rien ne s'y oppose non plus.
     expect(refusalOf(sim, { type: 'tabouret-miel', x: 21.5, y: 213.5, rotation: 0 })).toBeNull();
     // À la place de la future cuisinière (absente tant que la cuisine n'est pas faite): la pièce

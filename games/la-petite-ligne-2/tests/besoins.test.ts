@@ -178,8 +178,8 @@ describe('besoins', () => {
     wait(sim, 1 / 30);
     const tub = sim.world.places.aubrune.placed.find((p) => p.type === 'baquet');
     if (tub === undefined) throw new Error('baquet absent de la maison');
-    // Dans l'angle nord-ouest de la salle, façade au sud (rotation 0): on se tient devant lui, tourné vers le nord.
-    put(sim, 0, tub.x, tub.y + 1, NORTH);
+    // Entre la porte et le lit, dos au mur est (rotation 3): on se tient devant lui, tourné vers l'est (cap 0).
+    put(sim, 0, tub.x - 1, tub.y, 0);
     sim.world.players[0].needs.hygiene = 12;
     expect(act(sim, 0, { type: 'act' })).toContainEqual({
       type: 'gesture_started',
