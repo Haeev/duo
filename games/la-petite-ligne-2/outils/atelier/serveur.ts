@@ -344,7 +344,12 @@ class Session {
       result.enregistre || result.raison !== 'source'
         ? []
         : result.fautes.map((message) => ({ niveau: 'erreur', message: `source: ${message}` }));
-    return [...refused, ...result.controle];
+    // Ce que les opérations viennent de casser d'abord; ce qui était déjà là ensuite, dit comme tel.
+    const fresh = result.controle.filter((d) => d.ancien !== true);
+    const old = result.controle
+      .filter((d) => d.ancien === true)
+      .map((d) => ({ ...d, message: `déjà là avant: ${d.message}` }));
+    return [...refused, ...fresh, ...old];
   }
 
   private async saveFromPage(request: IncomingMessage, response: ServerResponse): Promise<void> {

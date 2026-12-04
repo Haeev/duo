@@ -108,10 +108,15 @@ export function chargerLogements(lieu: string, paquet: string = PAQUET): Logemen
   const dossier = path.join(dossierLieu(lieu, paquet), 'logements');
   return fichiersJson(dossier).map((name) => {
     const chemin = `donnees/lieux/${lieu}/logements/${name}`;
-    const lu = v.safeParse(Logement, lireJson(path.join(dossier, name), chemin));
-    if (!lu.success) throw new ErreurPlan([`${chemin}: logement illisible`]);
-    return lu.output;
+    return lireLogement(lireJson(path.join(dossier, name), chemin), chemin);
   });
+}
+
+/** Un logement déjà lu (l'Atelier le tient en mémoire, tel qu'il serait après ses opérations). */
+export function lireLogement(data: unknown, chemin: string): LogementLu {
+  const lu = v.safeParse(Logement, data);
+  if (!lu.success) throw new ErreurPlan([`${chemin}: logement illisible`]);
+  return lu.output;
 }
 
 /**

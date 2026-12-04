@@ -288,6 +288,37 @@ function ciblesDuControle(plan: PlanSource, traduction: Traduction): CibleContro
   return cibles;
 }
 
+/**
+ * Le contrôle après les opérations, comparé au même contrôle avant elles: un diagnostic qui
+ * existait déjà est marqué `ancien`. On ne bloque pas quelqu'un qui range une pièce parce qu'un
+ * autre meuble y était déjà mal posé; on bloque ce qu'il vient de casser.
+ */
+function controleDesChangements(
+  controle: ControleCoherence,
+  avant: PlanSource,
+  apres: PlanSource,
+  traduction: Traduction,
+  paquet: string,
+): DiagnosticControle[] {
+  const fiches = chargerFiches(paquet);
+  const lieu = traduction.lieu;
+  const cle = (d: DiagnosticControle): string => `${d.niveau}|${d.meuble ?? ''}|${d.message}`;
+  const connus = new Set(
+    lancerControle(controle, ciblesDuControle(avant, traduction), fiches, {
+      paquet,
+      lieu,
+      plan: avant,
+      logements: new Map(),
+    }).map(cle),
+  );
+  return lancerControle(controle, ciblesDuControle(apres, traduction), fiches, {
+    paquet,
+    lieu,
+    plan: apres,
+    logements: traduction.logements,
+  }).map((d) => (connus.has(cle(d)) ? { ...d, ancien: true } : d));
+}
+
 /** Texte d'un fichier de données du jeu, dans le style du dépôt (Prettier, sa configuration). */
 async function texteJson(paquet: string, fichier: string, data: unknown): Promise<string> {
   const file = path.join(paquet, fichier);
@@ -350,12 +381,13 @@ export async function enregistrerOperations(
   const premier = operations[0];
   if (premier === undefined) return refus(['aucune opération en attente']);
   let traduction: Traduction;
+  let avant: PlanSource;
   let apres: PlanSource;
   try {
     const lieuVise = cibleDe(premier.fichier).lieu;
-    const plan = lirePlan(dossierPlan(lieuVise, paquet));
-    traduction = traduire(operations, plan, paquet);
-    apres = appliquerOperations(plan, traduction.plan, chargerContexte(lieuVise, paquet));
+    avant = lirePlan(dossierPlan(lieuVise, paquet));
+    traduction = traduire(operations, avant, paquet);
+    apres = appliquerOperations(avant, traduction.plan, chargerContexte(lieuVise, paquet));
   } catch (error) {
     if (error instanceof RefusEnregistrement || error instanceof ErreurPlan)
       return refus(error.fautes);
@@ -364,19 +396,15 @@ export async function enregistrerOperations(
   const controle =
     options.controle === undefined || options.controle === null
       ? []
-      : lancerControle(
-          options.controle,
-          ciblesDuControle(apres, traduction),
-          chargerFiches(paquet),
-        );
-  const erreurs = controle.filter((d) => d.niveau === 'erreur');
+      : controleDesChangements(options.controle, avant, apres, traduction, paquet);
+  const erreurs = controle.filter((d) => d.niveau === 'erreur' && d.ancien !== true);
   const malgre = options.malgre?.trim() ?? '';
   if (erreurs.length > 0 && malgre === '')
     return {
       enregistre: false,
       raison: 'controle',
       fautes: [
-        `${String(erreurs.length)} erreur(s) du contrôle de cohérence: corrige, ou enregistre avec --malgre "raison"`,
+        `${String(erreurs.length)} erreur(s) nouvelle(s) du contrôle de cohérence: corrige, ou enregistre avec --malgre "raison"`,
       ],
       controle,
       ms: ms(),

@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { enregistrerOperations, traduire } from '../outils/atelier/enregistrement';
 import { lancerControle, type ControleCoherence } from '../outils/atelier/controle';
+import { controleAtelier } from '../outils/atelier/controle-coherence';
 import { fabriquer } from '../outils/lieu/chaine';
 import { appliquerOperations } from '../outils/lieu/operations';
 import { chargerContexte, dossierPlan, lirePlan } from '../outils/lieu/source';
@@ -243,8 +244,51 @@ describe('atelier: le contrôle de cohérence, branché par un point d’appel',
   it('un contrôle qui rend n’importe quoi est une panne, pas un feu vert', () => {
     const broken = (() => [{ niveau: 'peut-etre' }]) as unknown as ControleCoherence;
     expect(() =>
-      lancerControle(broken, [{ genre: 'dehors', meubles: [], touches: [] }], new Map()),
+      lancerControle(broken, [{ genre: 'dehors', meubles: [], touches: [] }], new Map(), {
+        paquet: '.',
+        lieu: 'aubrune',
+        plan: lirePlan(dossierPlan('aubrune')),
+        logements: new Map(),
+      }),
     ).toThrow(/illisible/);
+  });
+
+  it('le vrai contrôle bloque ce que l’on casse: une table sur le seuil du café', async () => {
+    const move: SourceOperation = {
+      op: 'deplacer',
+      fichier: FILE,
+      liste: 'objects',
+      id: 'cafe-table-2',
+      index: 0,
+      x: 3.5,
+      y: 4.5,
+      rotation: 0,
+    };
+    const result = await enregistrerOperations([move], {
+      controle: controleAtelier,
+      ecrire: false,
+    });
+    expect(result).toMatchObject({ enregistre: false, raison: 'controle' });
+    const fresh = result.enregistre ? [] : result.controle.filter((d) => d.ancien !== true);
+    expect(fresh.some((d) => d.niveau === 'erreur' && d.message.includes('[portes]'))).toBe(true);
+  });
+
+  it('une erreur déjà là avant les opérations s’affiche mais ne bloque pas', async () => {
+    // Factice: une erreur que la pièce a déjà, quoi que l'on y fasse.
+    const old: ControleCoherence = () => [{ niveau: 'erreur', message: 'déjà là avant' }];
+    const tidy: SourceOperation = {
+      op: 'deplacer',
+      fichier: FILE,
+      liste: 'objects',
+      id: 'cafe-balai',
+      index: 0,
+      x: 5.5,
+      y: 0.5,
+      rotation: 0,
+    };
+    const result = await enregistrerOperations([tidy], { controle: old, ecrire: false });
+    expect(result).toMatchObject({ enregistre: false, raison: 'essai' });
+    expect(result.enregistre ? [] : result.controle).toMatchObject([{ ancien: true }]);
   });
 });
 

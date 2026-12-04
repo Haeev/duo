@@ -4,15 +4,19 @@
  * plan tel qu'il serait après elles. Ses erreurs bloquent l'enregistrement (sauf `--malgre`), ses
  * alertes s'affichent seulement.
  *
- * Le contrôle est facultatif: s'il n'existe pas, tout passe. Il est cherché dans cet ordre:
+ * Une erreur déjà présente avant les opérations ne bloque pas: seul ce que l'on vient de casser
+ * arrête l'enregistrement (`ancien` sur le diagnostic, voir `enregistrement.ts`).
+ *
+ * Le contrôle est cherché dans cet ordre:
  *   1. le module nommé par `ATELIER_CONTROLE` (chemin d'un fichier .ts, relatif au paquet): essais;
- *   2. `outils/lieu/coherence.ts`, s'il existe et exporte `controleAtelier` (forme ci-dessous).
- * Brancher le vrai contrôle = exporter `controleAtelier` de `coherence.ts`. Rien d'autre.
+ *   2. `outils/atelier/controle-coherence.ts`, l'adaptateur du contrôle de cohérence du plan
+ *      (`outils/lieu/coherence.ts`), qui exporte `controleAtelier` (forme ci-dessous).
+ * Un module absent ou sans cet export: tout passe.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { Interieur, MeubleDehors } from '../lieu/schema.ts';
+import type { Interieur, MeubleDehors, PlanSource } from '../lieu/schema.ts';
 
 /** Ce que l'on contrôle: un intérieur entier, ou le mobilier du dehors (meubles touchés nommés). */
 export type CibleControle =
@@ -32,12 +36,24 @@ export interface DiagnosticControle {
   readonly message: string;
   /** Le meuble en cause, s'il y en a un. */
   readonly meuble?: string;
+  /** Le même diagnostic existait avant les opérations: il s'affiche mais ne bloque pas. */
+  readonly ancien?: boolean;
 }
 
-/** La forme attendue: pure, synchrone, sans écrire. */
+/** Ce dont un contrôle a besoin au-delà de sa cible: le lieu entier, dans l'état contrôlé. */
+export interface ContexteControle {
+  readonly paquet: string;
+  readonly lieu: string;
+  readonly plan: PlanSource;
+  /** Logements modifiés par les opérations (chemin relatif au paquet) et leur contenu contrôlé. */
+  readonly logements: ReadonlyMap<string, Readonly<Record<string, unknown>>>;
+}
+
+/** La forme attendue: synchrone, sans écrire. */
 export type ControleCoherence = (
   cible: CibleControle,
   fiches: FichesMeubles,
+  contexte: ContexteControle,
 ) => readonly DiagnosticControle[];
 
 const EXPORT = 'controleAtelier';
@@ -52,7 +68,7 @@ export async function chargerControle(paquet: string): Promise<ControleCoherence
   const file =
     asked !== undefined && asked !== ''
       ? path.resolve(paquet, asked)
-      : path.join(paquet, 'outils', 'lieu', 'coherence.ts');
+      : path.join(paquet, 'outils', 'atelier', 'controle-coherence.ts');
   if (!existsSync(file)) {
     if (asked !== undefined && asked !== '')
       throw new Error(`ATELIER_CONTROLE: fichier introuvable: ${file}`);
@@ -82,10 +98,11 @@ export function lancerControle(
   controle: ControleCoherence,
   cibles: readonly CibleControle[],
   fiches: FichesMeubles,
+  contexte: ContexteControle,
 ): DiagnosticControle[] {
   const out: DiagnosticControle[] = [];
   for (const cible of cibles) {
-    const rendu: unknown = controle(cible, fiches);
+    const rendu: unknown = controle(cible, fiches, contexte);
     if (!Array.isArray(rendu)) throw new Error(`${EXPORT}: une liste de diagnostics est attendue`);
     const ou = cible.genre === 'interieur' ? cible.id : 'dehors';
     for (const item of rendu as unknown[]) {
