@@ -11,12 +11,12 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | Identifiant | Nom | Famille | Modèle (m) | Emprise | Briques | Poses | Constats |
 |---|---|---|---|---|---|---|---|
 | `banquette-de-train` | Banquette de train | siege | 1 x 0,64 x 1,22 | 1 x 1 | sit | 0 | 0 |
-| `chaise` | Chaise | siege | 0,43 x 0,42 x 0,92 | 1 x 1 | sit | 16 | 0 |
+| `chaise` | Chaise | siege | 0,43 x 0,42 x 0,92 | 1 x 1 | sit | 18 | 0 |
 | `chaise-essai` | Chaise paillée | siege | sans modèle | 1 x 1 | sit | 0 | 2 |
 | `tabouret-de-ferme` | Tabouret de ferme | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 7 | 0 |
 | `tabouret-miel` | Tabouret miel | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
 | `tabouret-sauge` | Tabouret sauge | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
-| `banc` | Banc | banc | 1,7 x 0,53 x 0,88 | 2 x 1 | perform, sit | 19 | 0 |
+| `banc` | Banc | banc | 1,7 x 0,53 x 0,88 | 2 x 1 | perform, sit | 21 | 0 |
 | `banc-de-ferme` | Banc de ferme | banc | 1,86 x 0,36 x 0,45 | 2 x 1 | sit | 2 | 0 |
 | `banc-de-table` | Banc de table | banc | 1,6 x 0,32 x 0,46 | 2 x 1 | sit | 4 | 0 |
 | `table-a-manger` | Table à manger | table | 1,41 x 0,8 x 0,75 | 2 x 1 | - | 9 | 0 |
@@ -61,7 +61,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `lit-simple` | Lit simple | lit | 1 x 2,01 x 0,95 | 1 x 2 | sleep | 6 | 0 |
 | `baignoire` | Baignoire sur pieds | toilette | 1,5 x 0,72 x 0,81 | 2 x 1 | relieve | 0 | 0 |
 | `baquet` | Baquet | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | relieve | 1 | 0 |
-| `baquet-de-lessive` | Baquet de lessive | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | - | 1 | 0 |
+| `baquet-de-lessive` | Baquet de lessive | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | - | 3 | 0 |
 | `baquet-essai` | Baquet | toilette | sans modèle | 1 x 1 | relieve | 0 | 1 |
 | `miroir` | Miroir sur pied | miroir | 0,85 x 0,47 x 1,64 | 1 x 1 | mirror | 2 | 0 |
 | `applique` | Applique | mural | 0,14 x 0,17 x 1,66 | 1 x 1 | - | 0 | 0 |
@@ -99,17 +99,17 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tapis-rond` | Tapis rond tressé | tapis | 1,8 x 1,76 x 0,01 | 2 x 2 | - | 5 | 0 |
 | `balai` | Balai | appoint | 0,24 x 0,24 x 1,4 | 1 x 1 | - | 13 | 0 |
 | `buches-d-interieur` | Bûches rangées | appoint | 0,63 x 0,58 x 0,56 | 1 x 1 | - | 15 | 0 |
-| `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 10 | 0 |
+| `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 12 | 0 |
 | `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,36 | 1 x 1 | - | 11 | 0 |
-| `panier-a-linge` | Panier à linge | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | - | 12 | 0 |
+| `panier-a-linge` | Panier à linge | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | - | 14 | 0 |
 | `seau` | Seau | appoint | 0,31 x 0,3 x 0,41 | 1 x 1 | - | 21 | 0 |
 | `tas-de-bois` | Tas de bois | appoint | 0,88 x 0,5 x 0,79 | 1 x 1 | gather | 3 | 0 |
 | `tas-de-buches` | Tas de bûches | appoint | 0,74 x 0,86 x 0,54 | 1 x 1 | - | 2 | 0 |
 | `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 6 | 0 |
-| `tonnelet` | Tonnelet | appoint | 0,48 x 0,49 x 0,48 | 1 x 1 | - | 13 | 0 |
-| `ardoise-a-craie` | Ardoise à craie | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | - | 1 | 0 |
+| `tonnelet` | Tonnelet | appoint | 0,48 x 0,49 x 0,48 | 1 x 1 | - | 14 | 0 |
+| `ardoise-a-craie` | Ardoise à craie | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | - | 3 | 0 |
 | `ardoise-de-chantier` | Ardoise de chantier | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | worksite | 6 | 0 |
-| `panneau-d-affichage` | Panneau d'affichage | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | - | 1 | 0 |
+| `panneau-d-affichage` | Panneau d'affichage | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | - | 2 | 0 |
 | `trophee-tenues` | Mannequin de couture | panneau | 0,5 x 0,5 x 1,6 | 1 x 1 | - | 0 | 0 |
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `cloche` | Cloche | structure | 1 x 1 x 1,74 | 1 x 1 | - | 1 | 0 |
@@ -156,7 +156,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `gros-chene` | Gros chêne | nature | 6,5 x 6,54 x 6,68 | 2 x 2 | harvest | 2 | 0 |
 | `gros-rocher` | Gros rocher | nature | 1,42 x 1,42 x 0,96 | 2 x 2 | - | 0 | 0 |
 | `gros-rocher-moussu` | Gros rocher moussu | nature | 1,45 x 1,43 x 1,03 | 2 x 2 | - | 3 | 0 |
-| `herbes-hautes` | Herbes hautes | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | - | 33 | 0 |
+| `herbes-hautes` | Herbes hautes | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | - | 42 | 0 |
 | `laisse-de-crue` | Laisse de crue | nature | 0,91 x 0,81 x 0,26 | 1 x 1 | harvest | 3 | 0 |
 | `limnees-de-l-etang` | Escargots d'eau vides | nature | 0,67 x 0,59 x 0,11 | 1 x 1 | harvest | 2 | 0 |
 | `mulettes-du-bief` | Mulettes de l'anse | nature | 0,49 x 0,5 x 0,05 | 1 x 1 | harvest | 2 | 0 |

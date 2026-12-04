@@ -215,3 +215,10 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - La façade d'un poteau indicateur (rotation 0) regarde le sud: la tourner vers qui arrive (rotation 2 pour qui descend une route vers le sud). L'ombre dit s'il est sur l'herbe ou sur le pavé.
 - Le plateau d'un meuble mural se déclare avec `tabletop` (largeur et profondeur du modèle, `shift` négatif jusqu'au dos): `shift = -(1 - profondeur) / 2` pour une case.
 - Les tests nomment des meubles de la maison (`maison-chaise-2`, `baquet-maison`, `pose-maison`, `lieu-plan`): lancer toute la suite vitest après un déplacement, pas seulement les fichiers cités.
+
+## Décor du dehors conditionné par l'histoire (bourg qui change, 2026-12-04)
+
+- `pnpm atelier poser` n'écrit ni `quand` ni `when`: poser par l'Atelier, puis ajouter `"quand": "<condition>"` sur la ligne de `plan/dehors/mobilier.json` (script qui compte ses remplacements); `enregistrer` et `deplacer` le conservent ensuite.
+- `controler_plan.py` (`controler_fetes`) tient tout objet du dehors à `when` pour un décor de fête: il exige un événement et interdit points (`insectes-*` compris), nœuds, portes et leurs deux cases devant, bâtiment. `tests/meubles-conditionnes.test.ts` compte les absents d'un jour ordinaire (filtre `fete-`).
+- `--acte 3` de `voir` pose les faits des actes 1 et 2 (`playPastActs`); `--acte 4` ceux de l'acte 3. Les fenêtres du café et de l'école sont éclairées le soir dès l'acte 1: l'éclairage ne suit pas l'arrivée des habitants.
+- Le contrôle de cohérence du dehors ne sait pas que deux meubles à conditions contraires ne coexistent pas (alerte de dégagement): décaler la touffe plutôt que de l'accepter.
