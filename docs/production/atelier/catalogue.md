@@ -16,8 +16,8 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tabouret-de-ferme` | Tabouret de ferme | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 7 | 0 |
 | `tabouret-miel` | Tabouret miel | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
 | `tabouret-sauge` | Tabouret sauge | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
-| `banc` | Banc | banc | 1,7 x 0,53 x 0,88 | 2 x 1 | perform, sit | 22 | 0 |
-| `banc-d-eglise` | Banc d'église | banc | 2 x 0,86 x 0,97 | 2 x 1 | sit | 0 | 0 |
+| `banc` | Banc | banc | 1,7 x 0,53 x 0,88 | 2 x 1 | perform, sit | 16 | 0 |
+| `banc-d-eglise` | Banc d'église | banc | 2 x 0,86 x 0,97 | 2 x 1 | sit | 9 | 0 |
 | `banc-de-ferme` | Banc de ferme | banc | 1,86 x 0,36 x 0,45 | 2 x 1 | sit | 2 | 0 |
 | `banc-de-table` | Banc de table | banc | 1,6 x 0,32 x 0,46 | 2 x 1 | sit | 4 | 0 |
 | `table-a-manger` | Table à manger | table | 1,41 x 0,8 x 0,75 | 2 x 1 | - | 11 | 0 |
@@ -50,7 +50,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `fonts-baptismaux` | Fonts baptismaux | poste | 0,8 x 0,8 x 1 | 1 x 1 | - | 1 | 0 |
 | `meule` | Meule | poste | 0,6 x 0,75 x 1,04 | 1 x 1 | craft | 0 | 0 |
 | `pupitre` | Pupitre de musique | poste | 0,5 x 0,41 x 1,26 | 1 x 1 | perform | 0 | 0 |
-| `soufflet-de-forge` | Soufflet de forge | poste | 1 x 0,54 x 1,28 | 1 x 1 | - | 0 | 0 |
+| `soufflet-de-forge` | Soufflet de forge | poste | 1 x 0,54 x 1,28 | 1 x 1 | - | 1 | 0 |
 | `trophee-recettes` | Pupitre de recettes | poste | 0,5 x 0,4 x 1,17 | 1 x 1 | - | 0 | 0 |
 | `autel` | Autel | installation | 1,97 x 0,97 x 1,31 | 2 x 1 | - | 1 | 0 |
 | `leviers-d-aiguillage` | Leviers d'aiguillage | installation | 1,88 x 0,8 x 1,3 | 2 x 1 | - | 1 | 0 |
@@ -113,7 +113,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `trophee-musiques` | Boîte à musique | objet-pose | 0,26 x 0,2 x 0,15 | 1 x 1 | - | 0 | 0 |
 | `trophee-tresors` | Vitrine de fossiles | objet-pose | 0,4 x 0,25 x 0,2 | 1 x 1 | - | 0 | 0 |
 | `tapis-essai` | Tapis tressé | tapis | sans modèle | 2 x 2 | - | 0 | 1 |
-| `tapis-long` | Chemin de couloir | tapis | 2,72 x 0,72 x 0,01 | 3 x 1 | - | 7 | 0 |
+| `tapis-long` | Chemin de couloir | tapis | 2,72 x 0,72 x 0,01 | 3 x 1 | - | 4 | 0 |
 | `tapis-rond` | Tapis rond tressé | tapis | 1,8 x 1,8 x 0,01 | 2 x 2 | - | 5 | 0 |
 | `balai` | Balai | appoint | 0,24 x 0,24 x 1,4 | 1 x 1 | - | 13 | 0 |
 | `baratte-a-beurre` | Baratte à beurre | appoint | 0,38 x 0,39 x 0,9 | 1 x 1 | - | 1 | 0 |
@@ -152,12 +152,12 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `corde-a-linge` | Corde à linge | exterieur | 3,08 x 0,09 x 1,85 | 4 x 1 | - | 1 | 0 |
 | `epouvantail` | Épouvantail | exterieur | 0,99 x 0,42 x 1,7 | 1 x 1 | - | 1 | 0 |
 | `lanterne-de-quai` | Lanterne de quai | exterieur | 0,53 x 0,96 x 3 | 1 x 1 | - | 3 | 0 |
-| `levier-d-aiguille` | Levier d'aiguille | exterieur | 0,78 x 0,44 x 1,67 | 1 x 1 | - | 0 | 0 |
+| `levier-d-aiguille` | Levier d'aiguille | exterieur | 0,78 x 0,44 x 1,67 | 1 x 1 | - | 1 | 0 |
 | `lisse-de-passage-a-niveau` | Lisse de passage à niveau | exterieur | 4,4 x 0,46 x 1,68 | 5 x 1 | barrier | 2 | 0 |
 | `nichoir` | Nichoir | exterieur | 0,36 x 0,32 x 1,66 | 1 x 1 | - | 0 | 0 |
 | `pompe` | Pompe à eau | exterieur | 0,81 x 0,95 x 1,25 | 1 x 1 | relieve | 3 | 0 |
-| `portillon-a-deux-vantaux` | Portillon à deux vantaux | exterieur | 1,99 x 0,52 x 1,1 | 2 x 1 | - | 0 | 0 |
-| `portillon-de-jardin` | Portillon de jardin | exterieur | 1 x 0,1 x 1 | 1 x 1 | - | 6 | 0 |
+| `portillon-a-deux-vantaux` | Portillon à deux vantaux | exterieur | 1,99 x 0,52 x 1,1 | 2 x 1 | - | 2 | 0 |
+| `portillon-de-jardin` | Portillon de jardin | exterieur | 1 x 0,1 x 1 | 1 x 1 | - | 2 | 0 |
 | `pot-de-fleurs` | Pot de fleurs | exterieur | 0,36 x 0,34 x 0,61 | 1 x 1 | - | 2 | 0 |
 | `pot-de-fleurs-essai` | Pot de fleurs | exterieur | sans modèle | 1 x 1 | - | 0 | 1 |
 | `poteau-de-quai` | Poteau de quai | exterieur | 0,98 x 0,17 x 2,79 | 1 x 1 | travel | 1 | 0 |

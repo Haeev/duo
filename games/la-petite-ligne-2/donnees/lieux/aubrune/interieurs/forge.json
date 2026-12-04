@@ -70,22 +70,6 @@
       "pourquoi": "les pinces et les marteaux au mur est, dans le coin nord-est à portée du foyer; plus au sud, le râtelier (1,45 m) les cacherait"
     },
     {
-      "id": "forge-seau",
-      "type": "seau",
-      "x": 1.5,
-      "y": 0.5,
-      "rotation": 0,
-      "pourquoi": "le seau de trempe à côté du foyer"
-    },
-    {
-      "id": "forge-buches",
-      "type": "buches-d-interieur",
-      "x": 3.5,
-      "y": 0.5,
-      "rotation": 0,
-      "pourquoi": "le bois du foyer, de l'autre côté"
-    },
-    {
       "id": "forge-tonnelet",
       "type": "tonnelet",
       "x": 0.5,
@@ -141,6 +125,30 @@
       "y": 2,
       "rotation": 1,
       "pourquoi": "l'établi sous la fenêtre ouest: la lumière du jour tombe sur l'étau et la lime; à 1,5 m du foyer et du seau de trempe, dos au mur derrière lequel est l'enclume, hors de l'allée de la porte au foyer"
+    },
+    {
+      "id": "forge-soufflet",
+      "type": "soufflet-de-forge",
+      "x": 1.5,
+      "y": 0.5,
+      "rotation": 2,
+      "pourquoi": "le soufflet à l'ouest du foyer, contre le mur nord, buse (tournée vers l'est) braquée sur la tuyère: le forgeron l'actionne d'une main sans quitter le feu"
+    },
+    {
+      "id": "forge-buches",
+      "type": "buches-d-interieur",
+      "x": 3.5,
+      "y": 0.5,
+      "rotation": 0,
+      "pourquoi": "le bois du foyer, de l'autre côté du feu"
+    },
+    {
+      "id": "forge-seau",
+      "type": "seau",
+      "x": 4.5,
+      "y": 2.5,
+      "rotation": 0,
+      "pourquoi": "le seau de trempe contre le mur est, sous le râtelier: on y plonge les fers sortis du foyer et on le remplit au tonneau d'eau de pluie, sans le mettre dans l'axe du soufflet (sa place d'avant, à côté du foyer, est prise par le soufflet)"
     },
     {
       "id": "forge-clous",
