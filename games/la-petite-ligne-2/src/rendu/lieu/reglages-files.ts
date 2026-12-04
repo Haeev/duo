@@ -239,9 +239,7 @@ export const LANDMARK_LOOKS: Readonly<Record<string, LandmarkLook>> = {
     model: 'mill-wheel',
     facing: { rule: 'along-water', radius: 6 },
     snap: true,
-    // Le bas des jantes est à 0,52 m dans le modèle et l'eau du bief à 0,32 m: sans cet
-    // enfoncement, les aubes tournent au-dessus du courant.
-    sink: 0.3,
+    sink: 0,
   },
   portail: {
     pourquoi: 'la voie entre dans l’arc: la bouche regarde la ligne qui arrive',
