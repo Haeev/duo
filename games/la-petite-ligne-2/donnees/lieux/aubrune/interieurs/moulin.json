@@ -34,6 +34,14 @@
       "pourquoi": "le coffre aux sacs de farine dans le coin sud-est, tourné vers le nord: on l'aborde par le nord, la caisse du son reste à côté de lui"
     },
     {
+      "id": "moulin-tamis-coffre",
+      "type": "coffre",
+      "x": 6.5,
+      "y": 2.5,
+      "rotation": 3,
+      "pourquoi": "le coffre à farine et à tamis: la mouture se blute à côté de la meule, puis se range avant d'être ensachée"
+    },
+    {
       "id": "moulin-portrait",
       "type": "cadre-portrait",
       "x": 6.5,
@@ -74,6 +82,14 @@
       "pourquoi": "la caisse du son, à côté du coffre aux sacs"
     },
     {
+      "id": "moulin-caisse-ouest",
+      "type": "caisse",
+      "x": 0.5,
+      "y": 3.5,
+      "rotation": 1,
+      "pourquoi": "la caisse des ferrures de rechange pour l'arbre, au mur ouest côté roue"
+    },
+    {
       "id": "moulin-tonneau",
       "type": "tonneau",
       "x": 6.5,
@@ -89,6 +105,46 @@
       "rotation": 2,
       "on": "moulin-sacs",
       "pourquoi": "la lampe de Berthe, sur le coffre aux sacs"
+    },
+    {
+      "id": "moulin-sacs-nord-1",
+      "type": "sacs-de-farine",
+      "x": 6.5,
+      "y": 0.5,
+      "rotation": 0,
+      "pourquoi": "les sacs de farine du jour, en pile près de la porte pour le charroi de Berthe, loin de la meule qui poudre"
+    },
+    {
+      "id": "moulin-sacs-nord-2",
+      "type": "sacs-de-farine",
+      "x": 6.5,
+      "y": 1.5,
+      "rotation": 3,
+      "pourquoi": "la suite de la pile de sacs de farine, au mur est"
+    },
+    {
+      "id": "moulin-sacs-ouest",
+      "type": "sacs-de-farine",
+      "x": 0.5,
+      "y": 1.5,
+      "rotation": 1,
+      "pourquoi": "le grain à moudre demain, empilé sur la route du charroi côté ouest"
+    },
+    {
+      "id": "moulin-etagere-outils",
+      "type": "etagere-murale",
+      "x": 1.5,
+      "y": 0.5,
+      "rotation": 0,
+      "pourquoi": "les outils du meunier (marteau à rhabiller les meules, tamis, pelles), au mur près de la porte"
+    },
+    {
+      "id": "moulin-tonnelet-ouest",
+      "type": "tonnelet",
+      "x": 0.5,
+      "y": 2.5,
+      "rotation": 1,
+      "pourquoi": "le tonnelet d'huile pour l'arbre de la roue, du côté du pignon qu'il graisse"
     },
     {
       "id": "moulin-moutures",
