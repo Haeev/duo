@@ -149,5 +149,5 @@ Ordre conseillé, souvenirs d'abord (c'est ce que le joueur rencontre le plus so
 
 - Aucun tiret cadratin (U+2014) ni demi-cadratin (U+2013) dans le dossier (contrôle mécanique, résultat dans le compte rendu).
 - Toutes les répliques du fichier 07 font 150 caractères au plus (contrôle mécanique).
-- Aucun fichier existant modifié: le dossier `docs/jeux/jeu-1/refonte/hautefonte/` est nouveau.
+- Dossier corrigé le 2026-12-04 d'après `relecture-2026-12-04.md`; aucun fichier hors du dossier modifié.
 - Simulation d'économie: `simulation-economie-hautefonte.py`, résultats au fichier 08, section 9.
