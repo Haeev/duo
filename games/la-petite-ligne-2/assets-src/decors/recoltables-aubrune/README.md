@@ -66,7 +66,7 @@ Feux (`feu.py`, remarques du client du 2026-11-11: « le feu est mal fait, il do
 - Une branche finit dans sa masse; une ronce retombe sur son fourré; les fruits sont posés sur le dessus des masses, là où la caméra les voit.
 - Une case bêchée est une planche de terre relevée de 7 cm (plus haute que les bosses de la friche qu'elle recouvre) qui porte trois billons; les plants poussent sur les crêtes; l'eau brille au fond des sillons d'une case arrosée; une plante à arroser a les feuilles tombantes et jaunies, sur une terre claire.
 - Le piquet d'un pied de tomate est planté dès la première vraie feuille et dépasse toujours la plante.
-- Repères: la fouille se voit à ses éclats clairs sur une motte, la pêche à son bouchon rouge et blanc pendu au piquet, le coin à insectes à ses ombelles blanches.
+- Repères: la fouille se voit à ses éclats clairs sur une motte, la pêche à son bouchon rouge et blanc pendu au piquet, le coin à insectes à ses ombelles blanches, en touffe de fleurs des champs de 30 à 40 cm (une ombelle de 12 à 17 cm, pas plus: à 18 m de vue des ombelles de 30 cm se lisaient en « fleurs blanches géantes »).
 
 ## Fichiers
 
@@ -193,3 +193,17 @@ Dans `mobilier.py` (sortes `tableau-noir`, `autel`, `cloche`, `leviers`, `meules
 
 Dans `decor_bourg.py` (sortes `pot-de-fleurs`, `jardiniere-de-fenetre`, `corde-a-linge`, `sacs-de-farine`, famille `mobilier`), pour le bourg qui change (`docs/jeux/jeu-1/refonte/bourg-qui-change.md`). Fiches non posables par les joueurs: `pot-de-fleurs` (`flower-pot`, 0,36 x 0,34 x 0,61 m, famille `exterieur`), `jardiniere-de-fenetre` (`window-box`, 0,9 m de large, fond à 1,0 m, murale, non solide, dos en z = -0,5), `corde-a-linge` (`clothesline`, 4 x 1 cases, poteaux de 1,85 m à 3 m d'écart, corde à 1,78 m, trois draps de 0,9 x 1,2 m), `sacs-de-farine` (`flour-sacks`, pile de trois sacs de 50 kg couchés, famille `appoint`). Le modèle d'essai `pot-de-fleurs-essai` est intact. Piège: une touffe (`s.touffe`) est inclinée au hasard: poser le feuillage au-dessus de la terre avec `laches=0` et essayer quelques `graine` jusqu'à ce que le contrôle des volumes soit net (`verifier.py ... --seuls <ids>`, 5 s au lieu de plusieurs minutes).
 
+## Jardins de la Rive (2026-12-04): portillon, cabane, épouvantail, bordure
+
+Famille `meuble` (`aubrune-meubles.glb`), sortes `portillon`, `cabane-outils`, `epouvantail`, `bordure-carre` (fonctions `_portillon`... de `amenagements.py`, table `OUVRAGES_JARDIN`). Fiches dans `donnees/commun/meubles/`, famille de pose `exterieur` (`structure` pour la bordure (basse de 15 cm et mince, elle sort des plages de `pose-au-sol`)). Rien n'est posé sur le plan.
+
+| Modèle        | Fiche                 | Emprise | Mesures (le pourquoi)                                                                                              |
+| ------------- | --------------------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| `garden-gate` | `portillon-de-jardin` | 1 x 1   | 1,00 m de haut; 90 cm entre les poteaux (un adulte passe de face avec un panier); non solide (on le franchit)     |
+| `tool-shed`   | `cabane-a-outils`     | 2 x 2   | 1,5 x 1,2 m au sol, 2 m au faîte, porte de 1,55 m face au sud; l'emprise est plus large que la cabane (toit, pas) |
+| `scarecrow`   | `epouvantail`         | 1 x 1   | 1,70 m (un homme), envergure de 1 m, face au sud                                                                   |
+| `bed-border`  | `bordure-de-carre`    | 1 x 1   | module de 1 m, 15 cm de haut (18 avec les piquets, du côté -z: le côté terre); non solide, on l'enjambe            |
+
+Tilleul (`linden-tree`, essence `tilleul`): 5,6 m, houppier de 5,8 m de large (le chêne: 4,6 m et 4,5 m), fût droit de 3 m. Mêmes états que le chêne (`stump`, `winter`, `far`, `shade`). Planche: `bash planche/jardins.sh` (captures WEBP dans `docs/jeux/jeu-1/refonte/captures/modeles-jardins-2026-12-04/`).
+
+Pièges vus: un module de file (haie) a 60 triangles au plus, corps compris: une masse fermée à N pans en coûte 4 x N (un rang). Deux tubes de haie qui se croisent font une percée: l'angle est un seul corps coudé en onglet (`_haie_corps_angle`). Un manche, un poteau ou une traverse qui en traverse un autre fait « traverse »: les finir dans la pièce voisine (tunique, tête), pas à travers.

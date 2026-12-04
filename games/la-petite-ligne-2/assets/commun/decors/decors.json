@@ -909,6 +909,23 @@
     "metal": 288
    }
   },
+  "bed-border": {
+   "bottom": 0.0,
+   "budget": 120,
+   "family": "meuble",
+   "file": "aubrune-meubles.glb",
+   "pourquoi": "bordure d'un carré de légumes: une planche de 1 m sur 15 cm, tenue par deux piquets côté terre; on les pose bout à bout autour du carré, elle retient la terre sans gêner le pas",
+   "size": {
+    "d": 0.068,
+    "h": 0.18,
+    "w": 1.0
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 30,
+   "trianglesParMateriau": {
+    "bois": 30
+   }
+  },
   "bed-double": {
    "bed": {
     "height": 0.5,
@@ -4712,6 +4729,24 @@
     "terre": 202
    }
   },
+  "garden-gate": {
+   "bottom": 0.0,
+   "budget": 400,
+   "family": "meuble",
+   "file": "aubrune-meubles.glb",
+   "pourquoi": "portillon de jardin (1 x 1 case): deux poteaux à 90 cm l'un de l'autre (un adulte passe de face avec un panier), battant à lattes pointues, charnières à gauche, loquet à droite; 1 m de haut, comme une clôture de jardin",
+   "size": {
+    "d": 0.095,
+    "h": 1.0,
+    "w": 1.004
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 236,
+   "trianglesParMateriau": {
+    "bois": 206,
+    "metal": 30
+   }
+  },
   "great-oak-tree": {
    "bottom": 0.0,
    "budget": 1200,
@@ -4855,9 +4890,9 @@
    "file": "aubrune-lisieres.glb",
    "pourquoi": "angle de haie: de l'ouest vers le nord (tourné par le rendu pour les trois autres)",
    "size": {
-    "d": 0.972,
-    "h": 1.46,
-    "w": 0.901
+    "d": 0.942,
+    "h": 1.1,
+    "w": 0.886
    },
    "source": "recoltables-aubrune",
    "triangles": 60,
@@ -4872,14 +4907,14 @@
    "file": "aubrune-lisieres.glb",
    "pourquoi": "bout de la file de haie, fermé vers l'est (tourné par le rendu pour les autres côtés)",
    "size": {
-    "d": 0.761,
-    "h": 1.4,
-    "w": 0.955
+    "d": 0.824,
+    "h": 1.1,
+    "w": 0.86
    },
    "source": "recoltables-aubrune",
-   "triangles": 60,
+   "triangles": 58,
    "trianglesParMateriau": {
-    "feuillage": 60
+    "feuillage": 58
    }
   },
   "heron-feathers": {
@@ -4931,15 +4966,15 @@
     "yaw": true
    },
    "size": {
-    "d": 0.588,
-    "h": 0.791,
-    "w": 0.555
+    "d": 0.302,
+    "h": 0.394,
+    "w": 0.285
    },
    "source": "recoltables-aubrune",
-   "triangles": 86,
+   "triangles": 104,
    "trianglesParMateriau": {
-    "fleur": 48,
-    "tige": 38
+    "fleur": 60,
+    "tige": 44
    }
   },
   "jam-jars": {
@@ -5079,6 +5114,254 @@
    "trianglesParMateriau": {
     "etoffe": 20,
     "metal": 190
+   }
+  },
+  "linden-tree": {
+   "bottom": 0.0,
+   "budget": 1200,
+   "collision": {
+    "r": 0.24,
+    "shape": "cylinder"
+   },
+   "family": "arbre",
+   "file": "aubrune-arbres.glb",
+   "jitter": {
+    "scale": [
+     0.94,
+     1.06
+    ],
+    "yaw": true
+   },
+   "pourquoi": "l'arbre de la place du village: fût droit et clair, houppier large, rond et dense qui fait une vraie ombre en été; de 5 à 6 m, plus haut que le chêne",
+   "size": {
+    "d": 5.742,
+    "h": 5.565,
+    "w": 5.813
+   },
+   "source": "recoltables-aubrune",
+   "states": {
+    "far": "linden-tree-far",
+    "shade": "linden-tree-shade",
+    "stump": "linden-tree-stump",
+    "winter": "linden-tree-winter"
+   },
+   "triangles": 1057,
+   "trianglesParMateriau": {
+    "ecorce": 355,
+    "feuillage": 702
+   },
+   "variants": [
+    "linden-tree-b"
+   ]
+  },
+  "linden-tree-b": {
+   "bottom": 0.0,
+   "budget": 1200,
+   "collision": {
+    "r": 0.223,
+    "shape": "cylinder"
+   },
+   "family": "arbre",
+   "file": "aubrune-arbres.glb",
+   "jitter": {
+    "scale": [
+     0.94,
+     1.06
+    ],
+    "yaw": true
+   },
+   "pourquoi": "l'arbre de la place du village: fût droit et clair, houppier large, rond et dense qui fait une vraie ombre en été; de 5 à 6 m, plus haut que le chêne",
+   "size": {
+    "d": 5.745,
+    "h": 5.124,
+    "w": 5.393
+   },
+   "source": "recoltables-aubrune",
+   "states": {
+    "far": "linden-tree-b-far",
+    "shade": "linden-tree-b-shade",
+    "stump": "linden-tree-stump",
+    "winter": "linden-tree-b-winter"
+   },
+   "triangles": 1057,
+   "trianglesParMateriau": {
+    "ecorce": 355,
+    "feuillage": 702
+   },
+   "variants": [
+    "linden-tree"
+   ]
+  },
+  "linden-tree-b-far": {
+   "bottom": 0.0,
+   "budget": 520,
+   "collision": {
+    "r": 0.223,
+    "shape": "cylinder"
+   },
+   "family": "arbre",
+   "file": "aubrune-arbres.glb",
+   "size": {
+    "d": 5.627,
+    "h": 5.124,
+    "w": 5.541
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "linden-tree-b",
+    "state": "far"
+   },
+   "triangles": 474,
+   "trianglesParMateriau": {
+    "ecorce": 42,
+    "feuillage": 432
+   }
+  },
+  "linden-tree-b-shade": {
+   "bottom": 0.0,
+   "budget": 220,
+   "collision": {
+    "r": 0.223,
+    "shape": "cylinder"
+   },
+   "family": "arbre",
+   "file": "aubrune-arbres.glb",
+   "size": {
+    "d": 5.95,
+    "h": 5.265,
+    "w": 5.86
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "linden-tree-b",
+    "state": "shade"
+   },
+   "triangles": 211,
+   "trianglesParMateriau": {
+    "ecorce": 31,
+    "feuillage": 180
+   }
+  },
+  "linden-tree-b-winter": {
+   "bottom": 0.0,
+   "budget": 1200,
+   "collision": {
+    "r": 0.223,
+    "shape": "cylinder"
+   },
+   "family": "arbre",
+   "file": "aubrune-arbres.glb",
+   "size": {
+    "d": 3.921,
+    "h": 5.233,
+    "w": 3.727
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "linden-tree-b",
+    "state": "winter"
+   },
+   "triangles": 544,
+   "trianglesParMateriau": {
+    "ecorce": 544
+   }
+  },
+  "linden-tree-far": {
+   "bottom": 0.0,
+   "budget": 520,
+   "collision": {
+    "r": 0.24,
+    "shape": "cylinder"
+   },
+   "family": "arbre",
+   "file": "aubrune-arbres.glb",
+   "size": {
+    "d": 5.784,
+    "h": 5.565,
+    "w": 5.6
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "linden-tree",
+    "state": "far"
+   },
+   "triangles": 474,
+   "trianglesParMateriau": {
+    "ecorce": 42,
+    "feuillage": 432
+   }
+  },
+  "linden-tree-shade": {
+   "bottom": 0.0,
+   "budget": 220,
+   "collision": {
+    "r": 0.24,
+    "shape": "cylinder"
+   },
+   "family": "arbre",
+   "file": "aubrune-arbres.glb",
+   "size": {
+    "d": 5.874,
+    "h": 5.724,
+    "w": 6.106
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "linden-tree",
+    "state": "shade"
+   },
+   "triangles": 211,
+   "trianglesParMateriau": {
+    "ecorce": 31,
+    "feuillage": 180
+   }
+  },
+  "linden-tree-stump": {
+   "bottom": 0.0,
+   "budget": 1200,
+   "collision": {
+    "r": 0.24,
+    "shape": "cylinder"
+   },
+   "family": "arbre",
+   "file": "aubrune-arbres.glb",
+   "size": {
+    "d": 1.038,
+    "h": 0.44,
+    "w": 0.94
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "linden-tree",
+    "state": "stump"
+   },
+   "triangles": 167,
+   "trianglesParMateriau": {
+    "bois": 167
+   }
+  },
+  "linden-tree-winter": {
+   "bottom": 0.0,
+   "budget": 1200,
+   "collision": {
+    "r": 0.24,
+    "shape": "cylinder"
+   },
+   "family": "arbre",
+   "file": "aubrune-arbres.glb",
+   "size": {
+    "d": 3.94,
+    "h": 5.801,
+    "w": 3.959
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "linden-tree",
+    "state": "winter"
+   },
+   "triangles": 544,
+   "trianglesParMateriau": {
+    "ecorce": 544
    }
   },
   "log-pile": {
@@ -6235,6 +6518,25 @@
     "etoffe": 130
    }
   },
+  "scarecrow": {
+   "bottom": 0.0,
+   "budget": 600,
+   "family": "meuble",
+   "file": "aubrune-meubles.glb",
+   "pourquoi": "épouvantail de 1,70 m (un homme) planté dans un carré de légumes: bras ouverts à 1,19 m du sol (envergure de 1 m), tunique de toile rapiécée, tête de sac, chapeau de paille; il fait face au sud, côté d'où l'on vient",
+   "size": {
+    "d": 0.42,
+    "h": 1.7,
+    "w": 0.99
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 272,
+   "trianglesParMateriau": {
+    "bois": 16,
+    "etoffe": 212,
+    "tige": 44
+   }
+  },
   "semaphore": {
    "bottom": 0.0,
    "budget": 2500,
@@ -6618,6 +6920,27 @@
    "trianglesParMateriau": {
     "etoffe": 36,
     "metal": 48
+   }
+  },
+  "tool-shed": {
+   "bottom": 0.0,
+   "budget": 1200,
+   "family": "meuble",
+   "file": "aubrune-meubles.glb",
+   "pourquoi": "cabane à outils (1,5 x 1,2 m, dans 2 x 2 cases): porte à barres et à Z de 1,55 m, face au sud, petite fenêtre, toit à deux pentes de 2 m au faîte; la bêche et la binette y rentrent le soir, une binette est appuyée contre le mur",
+   "size": {
+    "d": 1.683,
+    "h": 1.995,
+    "w": 1.7
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 336,
+   "trianglesParMateriau": {
+    "bardage": 52,
+    "bois": 208,
+    "metal": 56,
+    "pierre": 10,
+    "vitre": 10
    }
   },
   "train-berth": {

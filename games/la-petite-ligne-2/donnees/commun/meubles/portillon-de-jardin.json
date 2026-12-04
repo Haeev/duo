@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "portillon-de-jardin",
+  "name": "Portillon de jardin",
+  "model": "garden-gate",
+  "pourquoi": "Portillon de bois de 1 m de haut, 90 cm de passage entre ses poteaux: on le pousse de face avec un panier. Posé dans la clôture d'un jardin, battant tourné vers le chemin; non solide, car on le franchit.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}
