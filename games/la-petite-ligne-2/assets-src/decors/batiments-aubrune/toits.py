@@ -93,8 +93,14 @@ def gouttiere(s: Atelier, T, longueur, graine=0):
 def toit(s: Atelier, T, forme, long, portee, haut, pente_deg, debord, graine, large=1.0, gouttieres=True):
     """Toit posé sur des murs arasés à `haut`. Repère du toit: faîtage le long de x (`long`),
     `portee` le long de z; l'appentis descend vers +z. Rend la hauteur du faîte et la liste des
-    descentes d'eau à poser: (côté du repère du toit "+z" ou "-z", x le long du mur, hauteur)."""
+    descentes d'eau à poser: (côté du repère du toit "+z" ou "-z", x le long du mur, hauteur).
+    `gouttieres`: toutes, aucune, ou l'ensemble des égouts qui en ont ("+z", "-z")."""
     p = math.radians(pente_deg)
+    sous = {"+z", "-z"} if gouttieres is True else (set() if gouttieres is False else set(gouttieres))
+
+    def gouttiere_sous(cote):
+        return ("+z" if cote > 0 else "-z") in sous
+
     y_bord = haut + RELEVE - debord * math.tan(p)
     descentes = []
     if forme == "deux-pans":
@@ -107,7 +113,7 @@ def toit(s: Atelier, T, forme, long, portee, haut, pente_deg, debord, graine, la
                 pan(s, T, [(-demi, 0), (demi, 0), (demi, s_max), (-demi, s_max)], lambda sc: (-demi, demi), s_max, graine + k * 500, (0, 1, 3), large, (-long / 2, long / 2))
                 for c in (-1, 1):
                     rive(s, T, c * demi, s_max, c, graine + k + c)
-            if gouttieres:
+            if gouttiere_sous(cote):
                 with s.groupe(at(0, y_bord, cote * (portee / 2 + debord), 0 if cote > 0 else math.pi)):
                     gouttiere(s, T, 2 * demi + 0.1, graine)
                 descentes.append(("+z" if cote > 0 else "-z", long / 2 - 0.14, y_bord - 0.08))
@@ -122,7 +128,7 @@ def toit(s: Atelier, T, forme, long, portee, haut, pente_deg, debord, graine, la
             poly = [(-dl, 0), (dl, 0), (crete, s_max), (-crete, s_max)] if crete > 0.05 else [(-dl, 0), (dl, 0), (0, s_max)]
             with s.groupe(at(0, y_bord, cote * dp, 0 if cote > 0 else math.pi, p)):
                 pan(s, T, poly, lambda sc: (-(dl - sc * math.cos(p)), dl - sc * math.cos(p)), s_max, graine + k * 500, (0,), large, (-long / 2, long / 2))
-            if gouttieres:
+            if gouttiere_sous(cote):
                 with s.groupe(at(0, y_bord, cote * dp, 0 if cote > 0 else math.pi)):
                     gouttiere(s, T, 2 * dl + 0.1, graine)
                 descentes.append(("+z" if cote > 0 else "-z", long / 2 - 0.14, y_bord - 0.08))
@@ -145,7 +151,7 @@ def toit(s: Atelier, T, forme, long, portee, haut, pente_deg, debord, graine, la
             pan(s, T, [(-demi, 0), (demi, 0), (demi, s_max), (-demi, s_max)], lambda sc: (-demi, demi), s_max, graine, (0, 1, 2, 3), large, (-long / 2, long / 2))
             for c in (-1, 1):
                 rive(s, T, c * demi, s_max, c, graine + c)
-        if gouttieres:
+        if gouttiere_sous(1):
             with s.groupe(at(0, y_bord, portee / 2 + debord)):
                 gouttiere(s, T, 2 * demi + 0.1, graine)
             descentes.append(("+z", long / 2 - 0.14, y_bord - 0.08))

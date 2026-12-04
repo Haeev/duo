@@ -70,7 +70,8 @@ const Roof = v.strictObject({
   /** Côté bas d'un appentis. */
   basVers: v.exactOptional(Side),
   debord: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(1))),
-  gouttieres: v.exactOptional(v.boolean()),
+  /** Toutes, aucune, ou les seules façades d'égout qui en ont (pas sous un égout qu'un appentis prolonge). */
+  gouttieres: v.exactOptional(v.union([v.boolean(), v.array(Side)])),
 });
 
 const Colours = v.strictObject({
@@ -160,6 +161,8 @@ const body = {
   niveaux: v.pipe(IntSchema, v.minValue(1), v.maxValue(3)),
   /** Hauteur des murs sous l'égout; absente: 0,4 + 2,3 m par niveau. */
   hauteurMurs: v.exactOptional(v.pipe(FiniteSchema, v.minValue(2), v.maxValue(20))),
+  /** Hauteur du plancher du premier étage (rez-de-chaussée d'atelier plus haut); absente: 2,3 m. */
+  hauteurRdc: v.exactOptional(v.pipe(FiniteSchema, v.minValue(2.3), v.maxValue(5))),
   /** `poteaux`: corps ouvert, toit porté par des poteaux (lavoir, halle). */
   murs: v.exactOptional(v.picklist(['pleins', 'poteaux'])),
   finition: v.picklist(['crepi', 'pierre', 'bardage']),

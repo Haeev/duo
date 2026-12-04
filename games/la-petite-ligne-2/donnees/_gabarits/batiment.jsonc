@@ -14,6 +14,8 @@
   // Emprise du plan, en cases de 1 m: largeur d'ouest en est, profondeur du nord au sud.
   "emprise": { "largeur": 7, "profondeur": 6 },
   // 1 à 3 niveaux. Hauteur des murs: 0,4 + 2,3 m par niveau, ou "hauteurMurs" pour l'imposer.
+  // Un rez-de-chaussée plus haut (atelier, forge): "hauteurRdc", hauteur du plancher du premier
+  // étage (2,3 m par défaut), où se posent les ouvertures de l'étage; la forge: 3,2.
   "niveaux": 2,
   // "crepi" (enduit sur soubassement de pierre), "pierre" (pierre apparente) ou "bardage" (planches).
   "finition": "crepi",
@@ -25,6 +27,8 @@
   "couleurs": { "murs": "enduit", "toit": "tuile", "volets": "sauge", "porte": "sauge" },
   // forme: "deux-pans" (faitage "est-ouest" ou "nord-sud", par défaut le long du grand côté),
   //   "croupe" (quatre pans), "appentis" ("basVers": le côté bas). pente en degrés, debord en mètres.
+  //   "gouttieres": true, false ou la liste des façades d'égout qui en ont (["ouest"]: l'égout est
+  //   prolongé par l'appentis d'une annexe, une gouttière y flotterait au-dessus de son toit).
   "toit": { "forme": "deux-pans", "pente": 40 },
   // La porte d'entrée, donnée sur l'emprise comme dans le plan: façade, place de 0 à 1 depuis la
   // gauche vue de dehors. modele: "pleine", "vitree", "grange" ou "cochere" (charretières, avec
@@ -50,6 +54,9 @@
   },
   // Options (toutes facultatives). "facade" et "position" comme pour la porte, "hauteur" en mètres:
   //   { "piece": "cheminee", "forme": "souche", "position": 0.15 }   le long du faîtage, au-dessus d'un foyer
+  //     "ecart" (m depuis le faîtage, 0,55 par défaut; 0: à cheval sur le faîtage), "largeur" le long
+  //     du faîtage et "profondeur" en travers (0,66), "sommet" (haut de la maçonnerie, en m depuis
+  //     le sol; par défaut 0,9 m au-dessus du faîte): une forge tire plus haut et plus large
   //   { "piece": "cheminee", "forme": "four", "facade": "est", "position": 0.5 }   adossée à un pignon, depuis le sol
   //   { "piece": "lucarne", "facade": "sud", "position": 0.5 }       côté égout seulement
   //   { "piece": "enseigne", "forme": "potence", "facade": "sud", "position": 0.5, "hauteur": 3.9 }   ou "bandeau"
@@ -73,5 +80,7 @@
   // Un second corps (clocher, aile): "annexes": [{ "nom": "...", "place": { "x", "y", "largeur",
   // "profondeur" } dans l'emprise, puis les mêmes champs que ci-dessus }]; le corps principal
   // reçoit alors lui aussi sa "place". "murs": "poteaux" fait un corps ouvert (lavoir, halle).
+  // Une annexe accolée (cage d'escalier, appentis) n'a pas de mur du côté du corps principal:
+  // "sansMur": ["ouest"]; l'angle contre ce mur n'a pas de chaîne de pierre.
   "options": [{ "piece": "cheminee", "forme": "souche", "position": 0.15 }],
 }

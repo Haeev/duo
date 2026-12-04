@@ -70,10 +70,12 @@ Budget: un état ne coûte aucun appel de dessin (la géométrie du maillage est
 
 ## Conventions des pièces
 
-- Pas de la grille: 1 m. Pans de mur de 1, 2, 3 ou 4 m; niveau de 2,70 m au rez-de-chaussée, 2,30 m à l'étage.
+- Pas de la grille: 1 m. Pans de mur de 1, 2, 3 ou 4 m; niveau de 2,70 m au rez-de-chaussée, 2,30 m à l'étage. Un rez-de-chaussée d'atelier plus haut se donne par `hauteurRdc` (plancher de l'étage; la forge: 3,20 m, 16 marches de 20 cm), et les ouvertures de l'étage s'y posent.
+- Annexe accolée (la cage d'escalier de la forge): `sansMur` du côté du corps principal, pas de chaîne d'angle contre ce mur; un appentis qui prolonge l'égout du corps se pose 30 cm sous le plan du grand toit (ses tuiles passent sous le débord, sous les chevrons), et cet égout n'a pas de gouttière (`"gouttieres": ["ouest"]`, liste des égouts qui en ont).
 - Repère d'une pièce de façade: origine au pied du mur, au milieu; x vers la droite vu de dehors; +z vers le dehors; le nu du mur est le plan z = 0.
 - Cotes humaines: porte de 2,06 x 1,00 m sur une marche de 17 cm; appui de fenêtre à 1 m; marches de 17 cm pour 28 à 32 cm de giron.
 - Couronnement des cheminées (souche et cheminée de four): un chapeau de tôle à deux pans sur quatre pieds de fer, qui déborde le conduit de 13 cm (`chapeau_de_cheminee`); plus de tuiles en V.
+- Souche: 0,66 x 0,66 m, 0,9 m au-dessus du faîte pour un foyer de maison. Un foyer qui tire fort la veut plus large et plus haute (`largeur` le long du faîtage, `profondeur` en travers, `sommet` en m depuis le sol): la forge, 0,90 x 1,20 m à cheval sur le faîtage (`ecart: 0`) au pignon nord, à l'aplomb du conduit de la chambre de Mado, sommet à 9,60 m (1,6 m au-dessus du faîte).
 - Horloge (`horloge`): cadran rond de tôle émaillée dans un œil-de-bœuf de douze claveaux, lunette de laiton, douze repères, aiguilles de longueurs différentes sur une heure de jour tirée de la graine. Murale (`pendule`), ou dans un fronton au-dessus de l'égout (`"forme": "fronton"`, mairie), sur l'axe de la porte.
 - Escalier extérieur (`escalier`): il dessert une porte d'étage (`porte-service` à `etage`, même position); palier de 1,35 m devant la porte, volée qui descend vers la gauche, contremarches de 19 cm au plus pour un giron de 25 cm, garde-corps (main courante, lisse, poteaux) le long du vide et au bout du palier.
 - Crépi: soubassement de trois assises, reprises d'enduit en léger relief, une lézarde qui part de l'angle haut d'une ouverture. Lauze: pierres de tailles inégales, plus épaisses et un peu de biais, cinq tons.

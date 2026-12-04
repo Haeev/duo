@@ -1015,13 +1015,13 @@
     },
     "forge": {
       "boite": [
-        [-3.689, -0.012, -3.701],
-        [3.696, 7.268, 3.453]
+        [-4.802, -0.013, -3.419],
+        [4.234, 10.488, 3.461]
       ],
       "budget": 6000,
       "economie": 0,
       "emprise": {
-        "largeur": 6,
+        "largeur": 7,
         "profondeur": 6
       },
       "fenetres": [
@@ -1029,49 +1029,50 @@
           "appui": 1.0,
           "hauteur": 1.25,
           "largeur": 0.95,
-          "nx": 1.0,
+          "nx": -1.0,
           "nz": 0.0,
-          "x": 3.0,
+          "x": -3.5,
           "z": 0.0
         },
         {
-          "appui": 1.0,
-          "hauteur": 1.25,
-          "largeur": 0.95,
-          "nx": -1.0,
+          "appui": 3.0,
+          "hauteur": 0.7,
+          "largeur": 0.6,
+          "nx": 1.0,
           "nz": 0.0,
-          "x": -3.0,
-          "z": 0.0
+          "x": 3.5,
+          "z": -0.72
         }
       ],
       "fichier": "forge.glb",
       "fumees": [
         {
-          "x": 0.0,
-          "y": 6.711,
-          "z": -3.28
+          "x": -0.5,
+          "y": 9.75,
+          "z": -2.34
         }
       ],
-      "hauteur": 7.268,
+      "hauteur": 10.488,
       "lueurs": [],
-      "morceaux": 432,
+      "morceaux": 661,
       "noeud": "forge",
       "nom": "la forge",
-      "octets": 262776,
+      "octets": 416860,
       "porte": {
         "facade": "sud",
-        "position": 0.5,
-        "x": 0.0,
+        "position": 0.4286,
+        "x": -0.5,
         "z": 3.0
       },
-      "triangles": 2732,
+      "triangles": 4360,
       "trianglesParMateriau": {
-        "bois": 166,
-        "metal": 206,
-        "moellon": 56,
-        "pierre": 1202,
-        "tuile": 1098,
-        "vitre": 4
+        "bois": 314,
+        "metal": 262,
+        "moellon": 82,
+        "pierre": 2278,
+        "tuile": 1376,
+        "vitre": 6,
+        "volet": 42
       }
     },
     "fournil": {
