@@ -26,6 +26,6 @@ export const KNOWN_BLOCKERS: Readonly<Record<string, KnownBlocker>> = {
     kind: 'jeu',
     severity: 'gênant',
     why: 'L’étape demande une truite fario. Elle ne mord qu’au coin aval, par temps de pluie, couvert ou brume (donnees/commun/prises/truite.json: temps rain, overcast, mist; rareté rare). Avec la cuisine à 150 €, l’épargne repousse la suite de deux à trois jours: elle tombe sur des jours clairs ou d’orage (jours 15 à 17 de la passe du 2026-12-04) et le robot attend sans prise. Un joueur attend de même un temps gris, que l’objectif annonce. L’analyse des quêtes le signale déjà (alerte saison-variable).',
-    fix: 'Donnée: une source de toute saison et de tout temps (truite au rayon de l’épicerie, en vente fumée, ou don de Colette au bout de deux jours sans prise), ou accepter un autre poisson de l’aval.',
+    fix: 'Recours ajouté (2026-12-04): après deux jours sans truite, Colette renvoie à Achille (colette-truite-patience), qui lui donne une truite, une seule fois (achille-truite-secours; sans prix: la truite se revend 26,20 € et le test d’économie des commerces interdit de la vendre moins). Entrée à retirer au prochain passage du robot, une fois le long test relancé.',
   },
 };
