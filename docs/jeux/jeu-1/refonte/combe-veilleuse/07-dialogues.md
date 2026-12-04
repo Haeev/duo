@@ -825,7 +825,7 @@ NARRATION: Tu répètes la recette à voix haute, pour Zénaïde.
 > « Votre grand-mère n'a jamais envoyé sa recette, mais vous avez le même croûton, et ça la vexe un peu. »
 => [bonne] PERRINE: ... Elle non plus, elle ne l'a jamais envoyée. Fière? De moi?
 => [mauvaise: goûté, contredite par le mot] PERRINE: Goûté? Elle ne pouvait pas goûter, justement. Mais ce n'est pas ce qu'elle voulait dire.
-=> [mauvaise: vexe, contredite par le picto] PERRINE: Vexée? Ma grand-mère? Ça lui ressemblerait. Mais vous n'avez pas l'air sûrs.
+=> [mauvaise: vexe, contredite par le picto] PERRINE: Vexée? Ma grand-mère? Ça lui ressemblerait. Mais ça ne se lit pas sur vos visages.
 **Tour 2** (tour message de Zénaïde, sans options)
 NARRATION (C): Zénaïde murmure: « Dites-lui: la sienne est ... que la mienne. »
 NARRATION (V): Zénaïde essuie son tablier, puis tend une cuillère à la ronde.
@@ -884,7 +884,7 @@ NARRATION (V): Titouan tend la main à Roland.
 ### D-71 `la-craie` (L5, école, nuit) Veillée n° 9 (Clothilde à Margaux; Margaux veille jusqu'à la fin)
 MARGAUX: Tante Clothilde? Je ne vous vois pas. Maman me parlait de vous: vous corrigiez même le facteur.
 PAUL: Maman, la dame a rayé « tante » au tableau. Elle dit que ça manque de précision.
-**Tour 1** (Clothilde à Margaux) (C lit: « Dites-lui qu'une dictée se finit toujours par un ... », mot caché: **point**; V voit: Clothilde trace un petit rond dans l'air, du bout de la craie, très doucement, sans appuyer)
+**Tour 1** (Clothilde à Margaux) (C lit: « Dites-lui qu'une dictée se finit toujours par un ... », mot caché: **point**; V voit: Clothilde pose la craie au bout de la ligne, très doucement, sans appuyer, puis la relève)
 > « Une dictée finit toujours par un point, posé doucement. »
 > « Une dictée finit toujours par une virgule, posée doucement. »
 > « Une dictée finit toujours par un point, appuyé fort, pour qu'on l'entende. »

@@ -38,8 +38,8 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 - PRUDENCE: Bonjour. Ordre de mission ? Je le tamponne, je le range, je le perds. Je plaisante. Je ne perds rien.
 - PRUDENCE: ... Lacombe, Émile. Garde de ligne. Chef de ligne. Hm. Pas à l'effectif. Pas à l'effectif depuis 1987.
-- {joueur}: (choix) « Il nous a écrit. » / « Il signe nos fiches de paie. »
-  - PRUDENCE: Ah. Une signature sans employé. C'est rare. Je vais devoir consulter le règlement 14 bis.
+- {joueur}: (choix) « Il nous a écrit. » / « Il nous attend au bureau 512. »
+  - PRUDENCE: Ah. Un bureau sans employé. C'est rare. Je vais devoir consulter le règlement 14 bis.
 - PRUDENCE: Règlement 14 bis, alinéa 3: une personne inconnue du personnel reçoit un badge provisoire. Vous êtes inconnus. Félicitations.
 - PRUDENCE: Le badge porte le numéro 511. Le 512 n'existe pas: j'ai rayé. Vous voyez ? Je rature avec élégance.
 - PRUDENCE: Pour le valider: quatre visas de voisinage. La brasserie, les bains, le bazar, la radio. C'est écrit, je n'y suis pour rien.
@@ -93,7 +93,8 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 **`colombe-visa`** (radio)
 - COLOMBE: Mesdames, messieurs, bonsoir. ... Pardon. Vous êtes deux. Bonsoir, mesdames, messieurs.
-- COLOMBE: Un visa de radio se gagne au micro. Une voix, une main. Pour le bulletin météo, demain, sept heures.
+- COLOMBE: Un visa de radio se gagne au micro. Une voix, une main. Le bulletin météo, c'est à sept heures pile.
+- COLOMBE (après 7 h): Trop tard pour la météo. Demain, sept heures.
 - COLOMBE: Il pleuvra. Lisez-le comme si c'était un malheur. Et vous, derrière, faites la pluie.
 - COLOMBE (après): Ma foi... c'était presque une prière. Voici votre visa. Revenez pour le feuilleton.
 
@@ -477,7 +478,7 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 **`les-deux-soeurs`** (scène à deux, salon de thé; étape `les-deux-soeurs`)
 - HORTENSE: Divin ! Odile ! ... Vous ici ? Une table pour deux. Elle est toujours réservée. C'est mon seul luxe.
-- ODILE: Tu as acheté mes rubans pendant trente ans. J'ai cru que c'était la Providence.
+- ODILE: Tu as acheté mes rubans pendant vingt ans. J'ai cru que c'était la Providence.
 - HORTENSE: C'était moi. La Providence a mauvais goût, je suis meilleure.
 - > Choix [À DEUX]: « Un rayon Pivoine chez Galtier. » / « Deux vitrines qui se saluent. »
   - ODILE (rayon): Mon nom sous le sien ? ... Oui. À condition que ce soit la vitrine du fond.
