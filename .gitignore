@@ -20,3 +20,7 @@ meshy_output/
 
 # Copies d'écoute M4A des musiques (`generer.py --ecoute`): hors jeu, jamais versionnées.
 games/la-petite-ligne-2/assets-src/son/musique/ecoute/
+
+# Sorties du robot de l'histoire et instantanés de l'Atelier (`pnpm instantanes`): régénérés à la demande.
+games/la-petite-ligne-2/.atelier/instantanes/
+games/la-petite-ligne-2/.atelier/robot/
