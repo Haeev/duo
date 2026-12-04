@@ -42,5 +42,5 @@
  "escaliers": [
   {"x": 0.5, "y": 6.5, "vers": "moulin", "regard": 2}
  ],
- "jeu": {"style": "atelier"}
+ "jeu": {"style": "aubrune"}
 }
