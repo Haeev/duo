@@ -15,6 +15,8 @@ Statut: règle proposée et appliquée par le dev gameplay 3D (senior), 2026-12-
 5. Abandon sans rien perdre: quelqu'un descend, un train arrive (la draisine est rangée d'office), ou 3 minutes passent. Entrée avant le départ annule la course préparée.
 6. La première fois que le duo bat le temps d'Émile, un fait est retenu (`aubrune.draisine.temps-d-emile`) que les dialogues pourront lire; rien d'autre (aucun argent: l'économie d'Aubrune n'est pas touchée).
 
+**Pourquoi le record porte le nom d'Émile** (vérifié dans l'histoire, 2026-12-04): Émile Lacombe, ancien chef de halte, oncle de Firmin, est parti à pied (ordre de la Compagnie, 1987) et sa cachette est au fond du tunnel (acte 3); la draisine est la sienne, et inspecter la ligne morte jusqu'au portail était sa ronde. Son temps est écrit à la craie sur une planche de la remise, que Firmin garde: rien n'y dit s'il est vivant, donc rien n'est révélé trop tôt. Firmin en parle: `firmin-record-draisine` avant la première victoire (dès la grille ouverte, `aubrune.verrou.v8`), puis `firmin-record-battu` une fois le fait `aubrune.draisine.temps-d-emile` retenu. Il est le seul qui connaisse la craie et la voie; Marthe n'a aucun lien avec la draisine.
+
 **Valeurs** (fiche `donnees/lieux/aubrune/courses/course-du-portail.json`; communes dans `src/simulation/courses/reglages.ts`)
 
 | Valeur | Chiffre | Pourquoi |
