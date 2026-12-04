@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 188 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 195 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -17,6 +17,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tabouret-miel` | Tabouret miel | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
 | `tabouret-sauge` | Tabouret sauge | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
 | `banc` | Banc | banc | 1,7 x 0,53 x 0,88 | 2 x 1 | perform, sit | 22 | 0 |
+| `banc-d-eglise` | Banc d'église | banc | 2 x 0,86 x 0,97 | 2 x 1 | sit | 0 | 0 |
 | `banc-de-ferme` | Banc de ferme | banc | 1,86 x 0,36 x 0,45 | 2 x 1 | sit | 2 | 0 |
 | `banc-de-table` | Banc de table | banc | 1,6 x 0,32 x 0,46 | 2 x 1 | sit | 4 | 0 |
 | `table-a-manger` | Table à manger | table | 1,41 x 0,8 x 0,75 | 2 x 1 | - | 11 | 0 |
@@ -49,6 +50,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `fonts-baptismaux` | Fonts baptismaux | poste | 0,8 x 0,8 x 1 | 1 x 1 | - | 1 | 0 |
 | `meule` | Meule | poste | 0,6 x 0,75 x 1,04 | 1 x 1 | craft | 0 | 0 |
 | `pupitre` | Pupitre de musique | poste | 0,5 x 0,41 x 1,26 | 1 x 1 | perform | 0 | 0 |
+| `soufflet-de-forge` | Soufflet de forge | poste | 1 x 0,54 x 1,28 | 1 x 1 | - | 0 | 0 |
 | `trophee-recettes` | Pupitre de recettes | poste | 0,5 x 0,4 x 1,17 | 1 x 1 | - | 0 | 0 |
 | `autel` | Autel | installation | 1,97 x 0,97 x 1,31 | 2 x 1 | - | 1 | 0 |
 | `leviers-d-aiguillage` | Leviers d'aiguillage | installation | 1,88 x 0,8 x 1,3 | 2 x 1 | - | 1 | 0 |
@@ -83,6 +85,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `echelle-de-meunier` | Échelle de meunier | mural | 0,54 x 0,52 x 2,5 | 1 x 1 | - | 1 | 0 |
 | `etagere-murale` | Étagère garnie | mural | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 20 | 0 |
 | `horloge-murale` | Horloge murale | mural | 0,36 x 0,13 x 2,25 | 1 x 1 | - | 8 | 0 |
+| `hotte-de-forge` | Hotte de forge | mural | 1,5 x 0,8 x 2,55 | 2 x 1 | - | 0 | 0 |
 | `jardiniere-de-fenetre` | Jardinière de fenêtre | mural | 0,9 x 0,26 x 1,46 | 1 x 1 | - | 4 | 0 |
 | `lanterne-de-porte` | Lanterne de porte | mural | 0,38 x 0,53 x 2,62 | 1 x 1 | - | 3 | 0 |
 | `patere` | Patère et manteaux | mural | 0,94 x 0,32 x 1,75 | 1 x 1 | - | 13 | 0 |
@@ -132,8 +135,10 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `panneau-d-affichage` | Panneau d'affichage | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 2 | 0 |
 | `trophee-tenues` | Mannequin de couture | panneau | 0,5 x 0,5 x 1,6 | 1 x 1 | - | 0 | 0 |
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
+| `arbre-de-roue` | Arbre de roue | structure | 0,5 x 1,95 x 2,38 | 1 x 2 | - | 0 | 0 |
 | `bordure-de-carre` | Bordure de carré | structure | 1 x 0,07 x 0,18 | 1 x 1 | - | 9 | 0 |
 | `cloche` | Cloche | structure | 1 x 1 x 1,74 | 1 x 1 | - | 1 | 0 |
+| `goulotte-du-moulin` | Goulotte du moulin | structure | 5,49 x 2,5 x 7,58 | 6 x 3 | - | 0 | 0 |
 | `paroi-a-fenetre` | Paroi à fenêtre | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `paroi-au-plan-de-ligne` | Paroi au plan de la ligne | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `paroi-de-voiture` | Paroi de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
@@ -147,9 +152,11 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `corde-a-linge` | Corde à linge | exterieur | 3,08 x 0,09 x 1,85 | 4 x 1 | - | 1 | 0 |
 | `epouvantail` | Épouvantail | exterieur | 0,99 x 0,42 x 1,7 | 1 x 1 | - | 1 | 0 |
 | `lanterne-de-quai` | Lanterne de quai | exterieur | 0,53 x 0,96 x 3 | 1 x 1 | - | 3 | 0 |
+| `levier-d-aiguille` | Levier d'aiguille | exterieur | 0,78 x 0,44 x 1,67 | 1 x 1 | - | 0 | 0 |
 | `lisse-de-passage-a-niveau` | Lisse de passage à niveau | exterieur | 4,4 x 0,46 x 1,68 | 5 x 1 | barrier | 2 | 0 |
 | `nichoir` | Nichoir | exterieur | 0,36 x 0,32 x 1,66 | 1 x 1 | - | 0 | 0 |
 | `pompe` | Pompe à eau | exterieur | 0,81 x 0,95 x 1,25 | 1 x 1 | relieve | 3 | 0 |
+| `portillon-a-deux-vantaux` | Portillon à deux vantaux | exterieur | 1,99 x 0,52 x 1,1 | 2 x 1 | - | 0 | 0 |
 | `portillon-de-jardin` | Portillon de jardin | exterieur | 1 x 0,1 x 1 | 1 x 1 | - | 6 | 0 |
 | `pot-de-fleurs` | Pot de fleurs | exterieur | 0,36 x 0,34 x 0,61 | 1 x 1 | - | 2 | 0 |
 | `pot-de-fleurs-essai` | Pot de fleurs | exterieur | sans modèle | 1 x 1 | - | 0 | 1 |

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "portillon-a-deux-vantaux",
+  "name": "Portillon à deux vantaux",
+  "model": "garden-gate-double",
+  "pourquoi": "Portillon de jardin à claire-voie de 2 m (l'allée des jardins de la Rive), 1,10 m de haut comme la clôture et ses lisses aux mêmes hauteurs; deux vantaux de 90 cm (1,8 m entre les poteaux: la brouette passe), le vantail ouest entrouvert de 24 degrés vers +z (le chemin). Non solide: on le franchit.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

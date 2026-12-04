@@ -1911,6 +1911,28 @@
     "metal": 194
    }
   },
+  "church-pew": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "banc d'église de chêne (2 m, 0,75 m de profondeur): assise à 0,45 m, dossier à 0,95 m, porte-livres au dos pour le rang de derrière, agenouilloir de velours devant",
+   "seat": {
+    "front": 0.2,
+    "height": 0.45
+   },
+   "size": {
+    "d": 0.86,
+    "h": 0.97,
+    "w": 2.0
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 202,
+   "trianglesParMateriau": {
+    "bois": 192,
+    "etoffe": 10
+   }
+  },
   "clothesline": {
    "bottom": 0.0,
    "budget": 900,
@@ -4689,6 +4711,42 @@
     "vitre": 40
    }
   },
+  "forge-bellows": {
+   "bottom": 0.0,
+   "budget": 400,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "soufflet de forge en poire (0,78 m) sur son bâti, buse de fer vers -x à 0,81 m, levier à contrepoids de bras à 1,28 m",
+   "size": {
+    "d": 0.54,
+    "h": 1.28,
+    "w": 1.005
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 257,
+   "trianglesParMateriau": {
+    "bois": 185,
+    "etoffe": 40,
+    "metal": 32
+   }
+  },
+  "forge-hood": {
+   "bottom": 1.5311,
+   "budget": 200,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "hotte de tôle (1,5 m de large, 0,8 m de saillie), bord bas à 1,80 m au-dessus du foyer, tuyau jusqu'à 2,55 m, deux équerres scellées au mur",
+   "size": {
+    "d": 0.8,
+    "h": 2.55,
+    "w": 1.5
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 140,
+   "trianglesParMateriau": {
+    "metal": 140
+   }
+  },
   "four": {
    "bottom": 0.0,
    "budget": 600,
@@ -4817,6 +4875,24 @@
    "trianglesParMateriau": {
     "bois": 206,
     "metal": 30
+   }
+  },
+  "garden-gate-double": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "portillon de jardin à deux vantaux à claire-voie (2 x 1 cases), 1,10 m comme la clôture, lisses aux hauteurs de ses lisses, vantail ouest entrouvert",
+   "size": {
+    "d": 0.519,
+    "h": 1.1,
+    "w": 1.99
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 332,
+   "trianglesParMateriau": {
+    "bois": 272,
+    "metal": 60
    }
   },
   "great-oak-tree": {
@@ -5557,6 +5633,44 @@
     "bois": 76,
     "metal": 28,
     "pierre": 44
+   }
+  },
+  "mill-flume": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "goulotte de bois (60 cm de large, 5,35 m) qui verse l'eau au sommet de la roue, fond à 7,12 m, sur deux portiques qui enjambent la roue",
+   "size": {
+    "d": 2.5,
+    "h": 7.58,
+    "w": 5.49
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 230,
+   "trianglesParMateriau": {
+    "bois": 214,
+    "metal": 12,
+    "vitre": 4
+   }
+  },
+  "mill-shaft": {
+   "bottom": 0.0,
+   "budget": 250,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "arbre de roue de chêne (34 cm, axe à 2,20 m) qui sort du mur sud du moulin vers les meules, deux frettes de fer, pilier de chêne et coussinet",
+   "size": {
+    "d": 1.95,
+    "h": 2.381,
+    "w": 0.5
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 238,
+   "trianglesParMateriau": {
+    "bois": 72,
+    "metal": 156,
+    "pierre": 10
    }
   },
   "mill-wheel": {
@@ -6940,6 +7054,24 @@
    "trianglesParMateriau": {
     "flamme": 8,
     "metal": 130
+   }
+  },
+  "switch-lever": {
+   "bottom": 0.0,
+   "budget": 250,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "levier d'aiguille à contrepoids sur son socle de chêne: bras de 62 cm (poignée à 1,33 m), contrepoids de fonte, cible rouge à barre blanche à 1,46 m",
+   "size": {
+    "d": 0.435,
+    "h": 1.67,
+    "w": 0.779
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 126,
+   "trianglesParMateriau": {
+    "bois": 10,
+    "metal": 116
    }
   },
   "table-bench": {

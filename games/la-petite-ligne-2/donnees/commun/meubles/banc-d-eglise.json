@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "banc-d-eglise",
+  "name": "Banc d'église",
+  "model": "church-pew",
+  "pourquoi": "Banc de chêne de 2 m sur 0,75 m: assise à 0,45 m (bord avant à 0,20 m), dossier à 0,95 m, porte-livres au dos pour le rang de derrière, agenouilloir de velours de 22 cm devant. On les range au pas d'un mètre, tournés vers le chœur: huit à dix rangs de chaque côté de l'allée tiennent dans la nef.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [
+    {
+      "brick": "sit",
+      "seats": 2,
+      "restPerMinute": 6
+    }
+  ],
+  "placement": {
+    "family": "banc",
+    "faces": null
+  }
+}
