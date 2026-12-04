@@ -9239,6 +9239,7 @@
       "niveau": 1,
       "pieces": [["chambre", [0, 0, 5, 5]]],
       "cloisons": [[2, 0, 1, 1]],
+      "massifs": [[2, 0, 1, 1]],
       "meubles": [
         {
           "id": "forge-etage-lampe",

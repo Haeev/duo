@@ -48,6 +48,13 @@ export interface RoomDef extends InteriorRect {
   /** Fenêtres imposées: elles remplacent celles déduites des façades (liste vide: aucune). */
   readonly windows?: readonly RoomWindowDef[];
   readonly rugs?: readonly RoomRugDef[];
+  /** Cloisons maçonnées: rectangles de `blocked` dessinés en massif (`InteriorDef.masonry`). */
+  readonly masonry?: readonly {
+    readonly x: number;
+    readonly y: number;
+    readonly w: number;
+    readonly h: number;
+  }[];
 }
 
 /** Fenêtre d'une façade, dans le repère du bâtiment (m depuis le milieu de l'emprise). */
@@ -115,6 +122,16 @@ export interface RoomRect {
   readonly z1: number;
 }
 
+/**
+ * Une cloison du plan. `masonry`: un massif maçonné (conduit, pile), dessiné en pierre sur toute
+ * sa case; `against`: le mur qu'il touche, dont il suit la forme (jusqu'au plafond quand ce mur
+ * est entier, coupé avec lui sinon), `null` s'il est isolé.
+ */
+export interface RoomPartition extends RoomRect {
+  readonly masonry: boolean;
+  readonly against: RoomSide | null;
+}
+
 export interface RoomPlan {
   readonly id: string;
   readonly style: RoomStyle;
@@ -126,8 +143,8 @@ export interface RoomPlan {
   /** Épaisseur des murs (m). */
   readonly thickness: number;
   readonly walls: readonly RoomWallPlan[];
-  /** Cloisons coupées (emprises au sol). */
-  readonly partitions: readonly RoomRect[];
+  /** Cloisons (emprises au sol): murs de refend coupés bas, ou massifs maçonnés. */
+  readonly partitions: readonly RoomPartition[];
   readonly rugs: readonly (RoomRect & { readonly color: string })[];
   /** Foyers des appliques, pour la lumière encrée. */
   readonly lamps: readonly Lamp[];
@@ -267,19 +284,35 @@ export function roomPlan(
 
   // Cloisons: chaque rectangle plein de la pièce, aminci en travers de sa rangée. Une case seule
   // suit la rangée (colonne ou ligne) qui porte le plus de cloisons; un massif garde son emprise.
+  // Une maçonnerie (conduit de cheminée) garde toujours son emprise: c'est un bloc, pas un mur.
   const blocked = room.blocked ?? [];
+  const masonry = room.masonry ?? [];
   const inColumn = (x: number): number =>
     blocked.reduce((n, r) => n + (x >= r.x && x < r.x + r.w ? r.h : 0), 0);
   const inRow = (y: number): number =>
     blocked.reduce((n, r) => n + (y >= r.y && y < r.y + r.h ? r.w : 0), 0);
   const thin = Math.min(1, settings.partitionThickness);
-  const partitions: RoomRect[] = blocked.map((r) => {
-    const vertical = r.h > r.w || (r.h === r.w && inColumn(r.x) >= inRow(r.y));
+  const partitions: RoomPartition[] = blocked.map((r) => {
     const cx = x0 + r.x + r.w / 2;
     const cz = z0 + r.y + r.h / 2;
+    const massive = masonry.some((m) => m.x === r.x && m.y === r.y && m.w === r.w && m.h === r.h);
+    if (massive) {
+      const box = { x0: x0 + r.x, z0: z0 + r.y, x1: x0 + r.x + r.w, z1: z0 + r.y + r.h };
+      // Le premier mur touché, dans l'ordre nord, est, sud, ouest: un massif d'angle en suit un seul.
+      const against = ROOM_SIDES.find((side) => spanAlong(rect, side, box, 0.05) !== null) ?? null;
+      return { ...box, masonry: true, against };
+    }
+    const vertical = r.h > r.w || (r.h === r.w && inColumn(r.x) >= inRow(r.y));
     const w = vertical && r.w === 1 ? thin : r.w;
     const d = !vertical && r.h === 1 ? thin : r.h;
-    return { x0: cx - w / 2, z0: cz - d / 2, x1: cx + w / 2, z1: cz + d / 2 };
+    return {
+      x0: cx - w / 2,
+      z0: cz - d / 2,
+      x1: cx + w / 2,
+      z1: cz + d / 2,
+      masonry: false,
+      against: null,
+    };
   });
 
   const wanted = wantedWindows(room, style, facade);

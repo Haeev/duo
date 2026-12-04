@@ -15,7 +15,7 @@
   "chambre": ["chambre", "salle-d-eau"]
  },
  "cloisons": [
-  [2, 0, 1, 1]
+  [2, 0, 1, 1, "massif"]
  ],
  "meubles": [
   {"id": "forge-etage-lampe", "type": "lampe-a-petrole", "x": 0.5, "y": 1.5, "rotation": 1, "on": "forge-etage-chevet", "pourquoi": "la lampe de chevet de Mado"},

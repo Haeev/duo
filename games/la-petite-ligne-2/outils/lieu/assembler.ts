@@ -361,6 +361,14 @@ export function assembler(
       ...(it.niveau === 0 ? {} : { level: it.niveau }),
       at,
       blocked: it.cloisons.map(([x, y, w, h]) => ({ x, y, w, h })),
+      // Les cloisons maçonnées: pleines comme les autres pour la simulation, dessinées en massif.
+      ...(it.cloisons.some((c) => c[4] === 'massif')
+        ? {
+            masonry: it.cloisons
+              .filter((c) => c[4] === 'massif')
+              .map(([x, y, w, h]) => ({ x, y, w, h })),
+          }
+        : {}),
       points: {},
       objects: [],
       doors: {},
