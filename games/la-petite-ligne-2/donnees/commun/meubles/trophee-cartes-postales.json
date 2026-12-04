@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "trophee-cartes-postales",
   "name": "Cadre de cartes postales",
-  "model": "picture-landscape",
-  "pourquoi": "Cadre de bois et de liège où sont punaisées six cartes postales (clocher, moulin, quai de la halte), les vues d'Aubrune du duo. Modèle à faire: trophee-cartes-postales, 0,7 x 0,04 x 0,5 m (accrochage).",
+  "model": "trophee-cartes-postales",
+  "pourquoi": "Cadre de bois et de liège où sont punaisées six cartes postales (clocher, moulin, quai de la halte), les vues d'Aubrune du duo.",
   "size": {
     "w": 1,
     "h": 1

@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "trophee-fleurs",
   "name": "Vase des quatre saisons",
-  "model": "flower-vase",
-  "pourquoi": "Vase de grès garni de fleurs séchées (bleuet, souci, muguet, rose des Lacombe), noué d'un ruban: le bouquet des jardins d'Aubrune qui ne fane plus. Modèle à faire: trophee-fleurs, 0,25 x 0,25 x 0,45 m (posé sur un plateau).",
+  "model": "trophee-fleurs",
+  "pourquoi": "Vase de grès garni de fleurs séchées (bleuet, souci, muguet, rose des Lacombe), noué d'un ruban: le bouquet des jardins d'Aubrune qui ne fane plus.",
   "size": {
     "w": 1,
     "h": 1

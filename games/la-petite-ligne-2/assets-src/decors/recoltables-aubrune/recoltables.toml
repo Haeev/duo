@@ -167,6 +167,9 @@ nuit = ["#22303F", "#3A4E66"]
 
 cendre = ["#9A938B", "#B1AAA1"]
 
+# Trophées de collection (2026-12-04).
+noyer = ["#6B4A32", "#5E3F2B", "#7A5638"]
+
 peint_vert = ["#557C69"]
 peint_rouge = ["#B0604C"]
 peint_bleu = ["#7C9DB0"]
@@ -1748,3 +1751,72 @@ famille = "mobilier"
 sorte = "meules"
 graine = 1613
 pourquoi = "meules du moulin de la Vanne (2 x 2 cases, 1,88 m): archure cerclée sur un socle de madriers, courante vue de dessus, trémie sur son cadre à l'aplomb de l'oeillard"
+
+# Trophées de collection (2026-12-04): fiches `trophee-*`, 400 triangles au plus chacun.
+[[modeles]]
+id = "trophee-poissons"
+famille = "mobilier"
+sorte = "trophee-poissons"
+appui = "mur"
+budget = 400
+graine = 1701
+pourquoi = "truite en relief sur sa planchette de chêne, plaque de laiton dessous (0,5 x 0,05 x 0,25 m, centre à 1,60 m)"
+
+[[modeles]]
+id = "trophee-insectes"
+famille = "mobilier"
+sorte = "trophee-insectes"
+appui = "mur"
+budget = 400
+graine = 1703
+pourquoi = "boîte vitrée de papillons, lucane et coccinelle épinglés, étiquettes (0,4 x 0,06 x 0,3 m, centre à 1,60 m)"
+
+[[modeles]]
+id = "trophee-tresors"
+famille = "mobilier"
+sorte = "trophee-tresors"
+budget = 400
+graine = 1705
+pourquoi = "présentoir de bois à feutre rouge incliné: ammonite, dent de requin, clou de voie daté (0,4 x 0,25 x 0,2 m, à poser)"
+
+[[modeles]]
+id = "trophee-fleurs"
+famille = "mobilier"
+sorte = "trophee-fleurs"
+budget = 400
+graine = 1707
+pourquoi = "vase de grès, bleuets, soucis, rose et muguet séchés, ruban crème (0,25 x 0,25 x 0,45 m, à poser)"
+
+[[modeles]]
+id = "trophee-tenues"
+famille = "mobilier"
+sorte = "trophee-tenues"
+budget = 400
+graine = 1709
+pourquoi = "buste de couturière sur pied de bois, veste verte et ruban rose épinglés (0,5 x 0,5 x 1,6 m, au sol)"
+
+[[modeles]]
+id = "trophee-recettes"
+famille = "mobilier"
+sorte = "trophee-recettes"
+budget = 400
+graine = 1711
+pourquoi = "pupitre de bois, cahier de recettes ouvert taché de beurre et de confiture (0,5 x 0,4 x 1,2 m, au sol)"
+
+[[modeles]]
+id = "trophee-cartes-postales"
+famille = "mobilier"
+sorte = "trophee-cartes-postales"
+appui = "mur"
+budget = 400
+graine = 1713
+pourquoi = "cadre de bois et de liège, six cartes d'Aubrune punaisées (0,7 x 0,04 x 0,5 m, centre à 1,60 m)"
+
+[[modeles]]
+id = "trophee-musiques"
+famille = "mobilier"
+sorte = "trophee-musiques"
+budget = 400
+graine = 1715
+pourquoi = "boîte à musique de noyer, étoile de marqueterie, manivelle de laiton (0,3 x 0,2 x 0,15 m, à poser)"
+

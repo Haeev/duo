@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "trophee-tresors",
   "name": "Vitrine de fossiles",
-  "model": "stoneware-pots",
-  "pourquoi": "Petit présentoir de bois où reposent une ammonite, une dent de requin et un clou de voie daté, ramassés dans le talus de la halte d'Aubrune. Modèle à faire: trophee-tresors, 0,4 x 0,25 x 0,2 m (posé sur un plateau).",
+  "model": "trophee-tresors",
+  "pourquoi": "Petit présentoir de bois où reposent une ammonite, une dent de requin et un clou de voie daté, ramassés dans le talus de la halte d'Aubrune.",
   "size": {
     "w": 1,
     "h": 1
