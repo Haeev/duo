@@ -16,7 +16,10 @@
  },
  "cloisons": [],
  "meubles": [
-  {"id": "clocher-cloche", "type": "cloche", "x": 2.5, "y": 2.5, "rotation": 0, "pourquoi": "la cloche au milieu de la chambre des cloches, sous la charpente: sa corde descend à la base du clocher"}
+  {"id": "clocher-cloche", "type": "cloche", "x": 2.5, "y": 2.5, "rotation": 0, "pourquoi": "la cloche au milieu de la chambre des cloches, sous la charpente: sa corde descend à la base du clocher"},
+  {"id": "clocher-graisse", "type": "pots-de-gres", "x": 4.5, "y": 4.5, "rotation": 3, "on": "clocher-caisse-outils", "pourquoi": "le pot de graisse pour l'axe de la cloche, sur la caisse d'outils du sonneur, à portée de main"},
+  {"id": "clocher-caisse-2", "type": "caisse", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "la caisse de sable et de chiffons du sonneur, contre le mur nord entre les deux fenêtres: la chambre des cloches s'entretient, le plus loin de l'escalier"},
+  {"id": "clocher-caisse-outils", "type": "caisse", "x": 4.5, "y": 4.5, "rotation": 3, "pourquoi": "la caisse d'outils du sonneur (marteau, graisse pour l'axe, cordes de rechange), contre le mur est loin de l'escalier et de la cloche: on la prend sans traverser la chambre"}
  ],
  "points": [
   {"id": "clocher-vue", "x": 2.5, "y": 4.5, "role": "poste", "qui": null}
