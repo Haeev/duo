@@ -25,11 +25,11 @@ Relevé du 2026-12-04, outil C2 de l'Atelier (`docs/production/atelier.md`). Il 
 
 <!-- relevé produit par pnpm atelier catalogue --releve: début (ne pas retoucher à la main) -->
 
-Relevé produit par `pnpm atelier catalogue --releve`: 159 fiches, **12 erreurs**, **4 alertes**, sur 15 meubles.
+Relevé produit par `pnpm atelier catalogue --releve`: 164 fiches, **15 erreurs**, **4 alertes**, sur 18 meubles.
 
 | Règle | Gravité | Constats | Ce qu’elle vérifie |
 |---|---|---|---|
-| `sans-modele` | erreur | 11 | la fiche nomme un modèle absent du manifeste des décors: le jeu dessine une forme provisoire |
+| `sans-modele` | erreur | 14 | la fiche nomme un modèle absent du manifeste des décors: le jeu dessine une forme provisoire |
 | `deborde-emprise` | erreur | 0 | le modèle dépasse son emprise déclarée (on le traverse ou il chevauche ses voisins) |
 | `emprise-vide` | alerte | 0 | sur un côté de deux cases ou plus, le modèle occupe moins que la part « remplissage » de l'emprise |
 | `assise-hauteur` | erreur | 1 | la hauteur d'assise est hors de la plage humaine |
@@ -53,6 +53,24 @@ Famille siege, modèle `chaise-essai` (sans modèle), emprise 1 x 1, 0 pose(s) d
 
 - erreur `sans-modele`: modèle « chaise-essai » absent du manifeste des décors: forme provisoire en jeu (fiche d’essai)
 - erreur `assise-hauteur`: assise à 0,9 m (provisoire), hors de 0,35 à 0,6 m
+
+### `tronc-des-quilles` (Tronc des quilles)
+
+Famille objet-pose, modèle `tronc-des-quilles` (sans modèle), emprise 1 x 1, 1 pose(s) dans Aubrune.
+
+- erreur `sans-modele`: modèle « tronc-des-quilles » absent du manifeste des décors: forme provisoire en jeu
+
+### `butee-de-quilles` (Fond de piste des quilles)
+
+Famille exterieur, modèle `butee-de-quilles` (sans modèle), emprise 1 x 2, 1 pose(s) dans Aubrune.
+
+- erreur `sans-modele`: modèle « butee-de-quilles » absent du manifeste des décors: forme provisoire en jeu
+
+### `planche-de-quilles` (Planche de quilles)
+
+Famille exterieur, modèle `planche-de-quilles` (sans modèle), emprise 5 x 2, 1 pose(s) dans Aubrune.
+
+- erreur `sans-modele`: modèle « planche-de-quilles » absent du manifeste des décors: forme provisoire en jeu
 
 ### `table-essai` (Table de ferme)
 
