@@ -21,6 +21,19 @@ Sorties: `assets/commun/personnages/<emplacement>.glb` (un nœud par pièce, squ
 9. Les sections du corps masquées (`covers`) se déduisent des longueurs; les corpulences et silhouettes s'appliquent d'office à la nouvelle pièce.
 10. Preuve du 2026-11-10: le gilet `accessory-vest` a été ajouté par sa seule entrée (12 lignes), 2 s de script.
 
+## Ajouter un geste (clip de body.glb, aucun code)
+
+Les gestes des données (`"clip": "dig"` d'une ressource ou d'un meuble, `pickupClip` des réglages, clips des outils et des travaux) sont écrits dans `gestes.py` (liste `GESTES`), résolus par cinématique inverse (pieds plantés, mains où on les envoie) et ajoutés à `body.glb` en clips compacts par `clips_glb.py`, sans toucher aux cinq clips d'avant.
+
+1. Dans `gestes.py`, copie une entrée de `GESTES` proche (une main, deux mains, accroupi, pointe des pieds) sous le nom du clip.
+2. Garde la première et la dernière pose à `REPOS` (le geste s'enchaîne avec `idle`), 0,6 à 1,2 s à 30 i/s: anticipation, temps fort, retour.
+3. Règle les poses clés: `W` (poignets visés, en m), `P` (direction des coudes), `hips` (bassin), `rot` (buste en degrés), `A`/`toe`/`K` (pieds, pointe, genoux). `LPL_GESTES_DEBUG=1` affiche ce qui reste hors d'atteinte.
+4. Lance `construire.sh` (ligne `GESTES`: durée, reste des bras et des jambes), puis `bash planche-encre/planche_gestes.sh <dossier> <clip>` et regarde la planche (jupe et pantalon, trois quarts d'en haut et profil).
+5. Dans le jeu: `pnpm atelier temoin aubrune debout 204,104 170 --geste <clip> --instant 0.5`, puis `pnpm atelier voir aubrune --cible 204,104`.
+6. `tests/rendu/gestes-personnages.test.ts` vérifie que chaque clip nommé par les données existe dans `body.glb`, dure 0,6 à 1,3 s et part du repos de `idle`.
+
+Budget: un geste coûte 1,5 à 2,5 Ko (rotations sur 16 bits); la famille des personnages a 2,2 Mio au plus (`tests/poids-paquet.test.ts`).
+
 ## Garde-robe d'Aubrune (2026-11-11)
 
 Douze pièces à gagner (étiquette `a-gagner`), toutes faites par le script, aucun crédit Meshy:
@@ -63,6 +76,8 @@ Toutes les pièces de la garde-robe, le gilet et le débardeur ont été reprise
 |---|---|
 | `gabarits.toml` | corpulences, silhouettes, morphologies, pièces: la seule chose à modifier pour ajouter du contenu |
 | `construire_catalogue.py` | lit les gabarits, fabrique corps, vêtements, têtes, coiffures, clips du studio (`idle`, `sit`, `carry`), exporte |
+| `gestes.py` | gestes des données (bêcher, couper, se laver, ramasser, cueillir, secouer, tendre le bras, semer, arroser, marteler): poses clés, cinématique inverse, une clé par image |
+| `clips_glb.py` | réécrit les animations de `body.glb`: gestes compacts, clips d'avant inchangés (canaux au repos retirés) |
 | `figurine.py` | volumes balayés, bords épais, zones de couleur, sections, cibles de morphose |
 | `verifier_catalogue.py` | contrôle rapide (nœuds, attributs, un matériau, triangles, identifiants), sans Blender |
 | `sonde.py` | sonde des traversées: triangles d'une pièce qui coupent le corps ou une autre pièce, clip par clip (`LPL_SONDE`) |
@@ -70,6 +85,7 @@ Toutes les pièces de la garde-robe, le gilet et le débardeur ont été reprise
 | `nuancier.json` | copie de `docs/jeux/jeu-1/refonte/planches/source/nuancier.json` (à recopier si la bible change) |
 | `source/squelette-meshy.glb` | squelette de 24 os et clips `walk` et `run` du rig de Meshy (tâche `01a1c4e7-6e4d-754d-884c-8c8d594ec9ad`), par `extraire_squelette.py` |
 | `meshy/` | pièces rigides générées par Meshy et leurs fiches |
+| `planche-encre/planche_gestes.sh` | planches de contact des gestes (poses clés, jupe et pantalon, WebP); `planche.mjs` accepte `plongee` (degrés) et `sonde` (positions des os) |
 | `planche-encre/` | planches des tenues dans l'aperçu encré du jeu (`planche.sh`: modes `planche`, `essai`, `etude`, `mariages`, `controle`, `avant`, `ourlet-avant` et `ourlet` (course de près avant et après, planche `tenues-ourlet-genou.png`); page servie par un Vite sans rechargement, `planche_tenues.py` pour la liste des vues et le montage, `avant/` pour les vues d'avant reprise que la planche relit) |
 
 ## Conventions lues par l'assemblage (L6)

@@ -120,6 +120,7 @@ const HELP = `L'Atelier: voir le jeu en vrai pour placer juste. Une commande, un
   pnpm atelier enregistrer [--malgre "raison"]       écrit dans la source du plan, refabrique, recharge
   pnpm atelier temoin <lieu|intérieur> debout x,y [cap] | assis <objet> [place] | couche <objet> [place] | range
       [--temoin 0|1]                                 pose un personnage témoin (il reste jusqu'à « range »)
+      [--geste <clip> [--instant s]]                 debout: joue ce geste, figé à cet instant (0 par défaut)
   pnpm atelier etat                                  session, lieux, intérieurs et calques connus
   pnpm atelier page [lieu|intérieur]                 l'adresse de la page à ouvrir dans un navigateur
   pnpm atelier arreter                               ferme la session (Vite et Chromium)
@@ -176,6 +177,17 @@ function parse(argv: readonly string[]): Parsed {
     options.set(name, value);
   }
   return { words, options };
+}
+
+/** `--geste <clip> [--instant s]` d'un témoin debout. */
+function gestureOptions(parsed: Parsed): { geste?: string; instant?: number } {
+  const clip = parsed.options.get('geste');
+  const at = parsed.options.get('instant');
+  if (clip === undefined) {
+    if (at !== undefined) throw new UsageError('temoin: --instant va avec --geste');
+    return {};
+  }
+  return { geste: clip, ...(at === undefined ? {} : { instant: number(at, 'instant') }) };
 }
 
 function allow(parsed: Parsed, command: string, names: readonly string[]): void {
@@ -707,7 +719,7 @@ function plan(parsed: Parsed): Plan {
         },
       };
     case 'temoin': {
-      allow(parsed, command, ['temoin']);
+      allow(parsed, command, ['temoin', 'geste', 'instant']);
       const id = place(parsed, command);
       const index = witnessIndex(parsed.options.get('temoin'));
       const [pose, first, second] = parsed.words.slice(2);
@@ -722,6 +734,7 @@ function plan(parsed: Parsed): Plan {
           x,
           y,
           ...(second === undefined ? {} : { cap: number(second, 'cap') }),
+          ...gestureOptions(parsed),
         };
       } else if (pose === 'assis' || pose === 'couche') {
         if (first === undefined) throw new UsageError(`temoin ${pose}: il manque l'objet`);

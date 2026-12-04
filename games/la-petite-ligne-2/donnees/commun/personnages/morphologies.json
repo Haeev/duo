@@ -33,7 +33,18 @@
     "walk": 1.0,
     "idle": 3.0,
     "sit": 3.0,
-    "carry": 2.0
+    "carry": 2.0,
+    "pickup": 0.833,
+    "pick-low": 0.833,
+    "dig": 1.033,
+    "chop": 1.0,
+    "wash": 1.2,
+    "shake": 0.933,
+    "reach": 0.8,
+    "reach-up": 0.833,
+    "sow": 0.8,
+    "water": 1.233,
+    "hammer": 0.6
   },
   "flat_suffix": "--flat",
   "shapes": {
@@ -135,7 +146,7 @@
     "accessory-apron": [0, 0]
   },
   "files": {
-    "body": 285328,
+    "body": 304920,
     "top": 472240,
     "accessory": 235048,
     "bottom": 413800,
