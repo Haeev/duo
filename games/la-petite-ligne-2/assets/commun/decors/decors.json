@@ -953,6 +953,44 @@
     "etoffe": 42
    }
   },
+  "bedside-miel": {
+   "bottom": 0.0,
+   "budget": 900,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "table de chevet miel (plateau à 75 cm): quatre pieds courts, tiroir à bouton de laiton, niche ouverte dessous",
+   "size": {
+    "d": 0.606,
+    "h": 0.75,
+    "w": 0.48
+   },
+   "source": "recoltables-aubrune",
+   "top": 0.75,
+   "triangles": 152,
+   "trianglesParMateriau": {
+    "bois": 144,
+    "metal": 8
+   }
+  },
+  "bedside-sauge": {
+   "bottom": 0.0,
+   "budget": 900,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "table de chevet sauge (plateau à 75 cm): quatre pieds courts, tiroir à bouton de laiton, niche ouverte dessous",
+   "size": {
+    "d": 0.606,
+    "h": 0.75,
+    "w": 0.48
+   },
+   "source": "recoltables-aubrune",
+   "top": 0.75,
+   "triangles": 152,
+   "trianglesParMateriau": {
+    "bois": 144,
+    "metal": 8
+   }
+  },
   "bell": {
    "bottom": 0.0,
    "budget": 900,
@@ -1348,6 +1386,48 @@
     "etoffe": 40
    }
   },
+  "bookcase-miel": {
+   "bottom": 0.0,
+   "budget": 900,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "bibliothèque basse miel (1,45 m, trois rayons garnis, dos au mur): livres, coffret, bocal, pot de plante, linge plié",
+   "size": {
+    "d": 0.35,
+    "h": 1.45,
+    "w": 0.88
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 446,
+   "trianglesParMateriau": {
+    "bois": 120,
+    "etoffe": 252,
+    "metal": 12,
+    "tige": 24,
+    "vitre": 38
+   }
+  },
+  "bookcase-sauge": {
+   "bottom": 0.0,
+   "budget": 900,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "bibliothèque basse sauge (1,45 m, trois rayons garnis, dos au mur): livres, coffret, bocal, pot de plante, linge plié",
+   "size": {
+    "d": 0.35,
+    "h": 1.45,
+    "w": 0.88
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 446,
+   "trianglesParMateriau": {
+    "bois": 120,
+    "etoffe": 252,
+    "metal": 12,
+    "tige": 24,
+    "vitre": 38
+   }
+  },
   "boulder": {
    "bottom": 0.0,
    "budget": 300,
@@ -1695,15 +1775,16 @@
    "file": "aubrune-fetes.glb",
    "pourquoi": "ardoise à craie sur chevalet: la devise de la veillée, le menu du banquet; penchée pour se lire debout",
    "size": {
-    "d": 0.621,
-    "h": 1.504,
-    "w": 0.767
+    "d": 0.686,
+    "h": 1.474,
+    "w": 0.76
    },
    "source": "recoltables-aubrune",
-   "triangles": 150,
+   "triangles": 235,
    "trianglesParMateriau": {
-    "bois": 90,
-    "etoffe": 60
+    "bois": 99,
+    "etoffe": 124,
+    "pierre": 12
    }
   },
   "chest": {
@@ -1712,6 +1793,42 @@
    "family": "mobilier",
    "file": "aubrune-mobilier.glb",
    "pourquoi": "coffre à couvercle bombé cerclé de fer (le coffre commun de la halte, le coffre de la maison)",
+   "size": {
+    "d": 0.483,
+    "h": 0.572,
+    "w": 0.86
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 228,
+   "trianglesParMateriau": {
+    "bois": 34,
+    "metal": 194
+   }
+  },
+  "chest-miel": {
+   "bottom": 0.0,
+   "budget": 900,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "coffre à couvercle bombé miel: même forme que le coffre commun, bois peint",
+   "size": {
+    "d": 0.483,
+    "h": 0.572,
+    "w": 0.86
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 228,
+   "trianglesParMateriau": {
+    "bois": 34,
+    "metal": 194
+   }
+  },
+  "chest-sauge": {
+   "bottom": 0.0,
+   "budget": 900,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "coffre à couvercle bombé sauge: même forme que le coffre commun, bois peint",
    "size": {
     "d": 0.483,
     "h": 0.572,
@@ -4367,17 +4484,19 @@
    "budget": 900,
    "family": "mobilier",
    "file": "aubrune-mobilier.glb",
-   "pourquoi": "poteau indicateur de carrefour (2,3 m): les bras se lisent à hauteur d'yeux, le plus long en haut, pointus vers la route qu'ils nomment",
+   "pourquoi": "poteau indicateur de carrefour (2,55 m): trois bras de planche entre 1,78 et 2,30 m, au-dessus des têtes, pour se lire de loin; le plus long en haut, pointus vers la route qu'ils nomment, un nom de lieu à l'encre sur chaque face; piquet calé de cailloux",
    "size": {
-    "d": 0.16,
-    "h": 2.39,
-    "w": 0.97
+    "d": 0.35,
+    "h": 2.615,
+    "w": 0.922
    },
    "source": "recoltables-aubrune",
-   "triangles": 78,
+   "triangles": 384,
    "trianglesParMateriau": {
     "bois": 66,
-    "etoffe": 12
+    "etoffe": 92,
+    "metal": 144,
+    "pierre": 82
    }
   },
   "fishing-spot": {
@@ -4751,15 +4870,16 @@
    "file": "aubrune-mobilier.glb",
    "pourquoi": "trois plumes de héron gris dans l'herbe de la berge (ramassables à la touche d'action)",
    "size": {
-    "d": 0.828,
+    "d": 0.816,
     "h": 0.35,
-    "w": 0.829
+    "w": 0.875
    },
    "source": "recoltables-aubrune",
-   "triangles": 74,
+   "triangles": 127,
    "trianglesParMateriau": {
-    "fleur": 24,
-    "tige": 50
+    "fleur": 40,
+    "terre": 13,
+    "tige": 74
    }
   },
   "indoor-logs": {
@@ -4894,13 +5014,14 @@
    "pourquoi": "tessons de faïence blanche à filet bleu, au fond de la rigole du lavoir",
    "size": {
     "d": 0.58,
-    "h": 0.016,
+    "h": 0.028,
     "w": 0.78
    },
    "source": "recoltables-aubrune",
-   "triangles": 67,
+   "triangles": 79,
    "trianglesParMateriau": {
-    "pierre": 67
+    "pierre": 67,
+    "terre": 12
    }
   },
   "letter-box": {
@@ -4908,18 +5029,19 @@
    "budget": 900,
    "family": "mobilier",
    "file": "aubrune-mobilier.glb",
-   "pourquoi": "boîte aux lettres jaune sur son piquet: fente à 1,10 m (la main du facteur et celle d'un enfant), plaque du nom au-dessus",
+   "pourquoi": "boîte aux lettres jaune sur son piquet (1,39 m): fente à 1,25 m (la main du facteur et celle d'un enfant), auvent de zinc, porte de relève à loquet, drapeau levé et lettre qui dépasse; piquet calé de cailloux",
    "size": {
-    "d": 0.23,
-    "h": 1.395,
-    "w": 0.34
+    "d": 0.336,
+    "h": 1.39,
+    "w": 0.382
    },
    "source": "recoltables-aubrune",
-   "triangles": 54,
+   "triangles": 228,
    "trianglesParMateriau": {
-    "bois": 34,
-    "etoffe": 6,
-    "metal": 14
+    "bois": 59,
+    "etoffe": 42,
+    "metal": 70,
+    "pierre": 57
    }
   },
   "lever-frame": {
@@ -5621,14 +5743,15 @@
    "file": "aubrune-mobilier.glb",
    "pourquoi": "limnées de l'étang: petites coquilles en spirale, ambrées, sur le flanc dans la vase",
    "size": {
-    "d": 0.592,
-    "h": 0.109,
-    "w": 0.673
+    "d": 0.644,
+    "h": 0.116,
+    "w": 0.677
    },
    "source": "recoltables-aubrune",
-   "triangles": 324,
+   "triangles": 456,
    "trianglesParMateriau": {
-    "pierre": 324
+    "pierre": 448,
+    "tige": 8
    }
   },
   "poppies": {
@@ -5933,14 +6056,14 @@
    "file": "aubrune-mobilier.glb",
    "pourquoi": "mulettes du bief: moules d'eau douce sombres dehors et nacrées dedans, valves entrouvertes",
    "size": {
-    "d": 0.498,
-    "h": 0.047,
-    "w": 0.49
+    "d": 0.606,
+    "h": 0.061,
+    "w": 0.62
    },
    "source": "recoltables-aubrune",
-   "triangles": 58,
+   "triangles": 90,
    "trianglesParMateriau": {
-    "pierre": 58
+    "pierre": 90
    }
   },
   "rock": {
@@ -6113,14 +6236,14 @@
    "file": "aubrune-mobilier.glb",
    "pourquoi": "coquilles de la grève: peignes striés et coquillages enroulés sur un lit de gravier clair",
    "size": {
-    "d": 0.524,
+    "d": 0.631,
     "h": 0.088,
-    "w": 0.662
+    "w": 0.682
    },
    "source": "recoltables-aubrune",
-   "triangles": 123,
+   "triangles": 233,
    "trianglesParMateriau": {
-    "pierre": 123
+    "pierre": 233
    }
   },
   "sink-stone": {
@@ -6265,6 +6388,42 @@
    "family": "objet",
    "file": "aubrune-objets.glb",
    "pourquoi": "tabouret à trois pieds: on s'assied près du poêle ou au comptoir",
+   "size": {
+    "d": 0.362,
+    "h": 0.46,
+    "w": 0.341
+   },
+   "source": "recoltables-aubrune",
+   "top": 0.46,
+   "triangles": 46,
+   "trianglesParMateriau": {
+    "bois": 46
+   }
+  },
+  "stool-farm-miel": {
+   "bottom": 0.0,
+   "budget": 150,
+   "family": "objet",
+   "file": "aubrune-objets.glb",
+   "pourquoi": "tabouret à trois pieds miel: la même forme que le tabouret de ferme, bois peint",
+   "size": {
+    "d": 0.362,
+    "h": 0.46,
+    "w": 0.341
+   },
+   "source": "recoltables-aubrune",
+   "top": 0.46,
+   "triangles": 46,
+   "trianglesParMateriau": {
+    "bois": 46
+   }
+  },
+  "stool-farm-sauge": {
+   "bottom": 0.0,
+   "budget": 150,
+   "family": "objet",
+   "file": "aubrune-objets.glb",
+   "pourquoi": "tabouret à trois pieds sauge: la même forme que le tabouret de ferme, bois peint",
    "size": {
     "d": 0.362,
     "h": 0.46,
@@ -6866,14 +7025,15 @@
    "file": "aubrune-mobilier.glb",
    "pourquoi": "galets gris traversés d'une veine de quartz, ramassés dans le lit de la rivière",
    "size": {
-    "d": 0.559,
+    "d": 0.591,
     "h": 0.119,
-    "w": 0.709
+    "w": 0.756
    },
    "source": "recoltables-aubrune",
-   "triangles": 89,
+   "triangles": 124,
    "trianglesParMateriau": {
-    "pierre": 89
+    "pierre": 107,
+    "terre": 17
    }
   },
   "wall-clock": {

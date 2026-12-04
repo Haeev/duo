@@ -829,6 +829,83 @@ def _pupitre(s, ctx):
                     s.morceau([(xn - 0.007, yn - 0.004, 0.0098), (xn + 0.007, yn - 0.004, 0.0098), (xn + 0.007, yn + 0.004, 0.0098), (xn - 0.007, yn + 0.004, 0.0098)], [(0, 1, 2, 3)], "etoffe", encre, coeur=(xn, yn, -1.0))
 
 
+def _bibliotheque(s, ctx):
+    """Bibliothèque basse à trois rayons (86 x 33 cm, 1,45 m: on voit le dessus et on atteint le
+    rayon du haut), les montants à plat sur le sol, le dos contre le mur (z le plus bas) comme
+    l'armoire. Rayon du bas: livres debout et un coffret; du milieu: un bocal, un pot de plante,
+    des livres couchés; du haut: du linge plié et des livres. Les planches sont des volumes
+    fermés, le dos aussi: on tourne autour sans voir à travers."""
+    bois = ctx.tons("bois_meuble")
+    clair = ctx.tons("bois_clair")
+    w, z0, z1, h = 0.86, -0.3, 0.03, 1.45
+    e = 0.03
+    for sx in (-1, 1):
+        boite(s, sx * (w / 2 - e / 2) - e / 2, sx * (w / 2 - e / 2) + e / 2, 0.0, h - 0.03, z0, z1, "bois", bois[1], tremble=0.002, sans="")
+    boite(s, -w / 2 + e - 0.002, w / 2 - e + 0.002, 0.1, h - 0.02, z0, z0 + 0.016, "bois", bois[2], tremble=0.0, sans="")
+    boite(s, -w / 2 - 0.01, w / 2 + 0.01, h - 0.035, h, z0 - 0.0, z1 + 0.02, "bois", bois[0], tremble=0.0, dessus=clair[0], sans="")
+    boite(s, -w / 2 + e - 0.002, w / 2 - e + 0.002, 0.0, 0.1, z1 - 0.025, z1 - 0.002, "bois", ctx.un("bois_sombre"), tremble=0.0, sans="")
+    rayons = (0.1, 0.55, 1.0)
+    for y in rayons:
+        boite(s, -w / 2 + e - 0.002, w / 2 - e + 0.002, y, y + 0.03, z0 + 0.014, z1, "bois", bois[0], tremble=0.0, dessus=clair[1], sans="")
+    livres = ctx.tons("etoffes")
+    def pile(x0, y0, kinds):
+        """Livres debout côte à côte à partir de x0: (épaisseur, hauteur) de chacun."""
+        x = x0
+        for k, (ep, ha) in enumerate(kinds):
+            boite(s, x, x + ep, y0, y0 + ha, z0 + 0.05, z0 + 0.25, "etoffe", livres[(k + int(10 * x)) % len(livres)], tremble=0.0, sans="")
+            x += ep + 0.002
+        return x
+    y1 = rayons[0] + 0.03
+    fin = pile(-0.38, y1, ((0.035, 0.3), (0.045, 0.34), (0.03, 0.28), (0.04, 0.32), (0.05, 0.36), (0.032, 0.3), (0.04, 0.33)))
+    # Coffret de bois clair posé à côté des livres, couvercle et fermoir.
+    boite(s, 0.12, 0.36, y1, y1 + 0.17, z0 + 0.06, z0 + 0.26, "bois", clair[2], tremble=0.0, sans="")
+    boite(s, 0.115, 0.365, y1 + 0.17, y1 + 0.2, z0 + 0.055, z0 + 0.265, "bois", bois[1], tremble=0.0, sans="")
+    boite(s, 0.2, 0.28, y1 + 0.1, y1 + 0.14, z0 + 0.26, z0 + 0.268, "metal", ctx.un("laiton"), tremble=0.0, sans="")
+    y2 = rayons[1] + 0.03
+    # Bocal de confiture, pot de plante (feuilles sur une tige courte), livres couchés en pile.
+    colonne(s, -0.3, z0 + 0.16, y2, y2 + 0.17, 0.065, 7, "vitre", ctx.un("confiture"), dessus=ctx.un("etoffes", 2))
+    colonne(s, -0.12, z0 + 0.16, y2, y2 + 0.12, 0.055, 7, "vitre", ctx.un("gres", 1), dessus=ctx.un("terre_mouillee"))
+    for k, (a, rr) in enumerate(((0.3, 0.1), (2.2, 0.09), (4.0, 0.085))):
+        s.feuille((-0.12, y2 + 0.11, z0 + 0.16), (math.cos(a), 0.9, math.sin(a)), rr * 2.2, 0.06, "tige", ctx.un("tige", k), cambre=0.3)
+    haut_pile = y2
+    for k, (ep, larg) in enumerate(((0.05, 0.28), (0.045, 0.25), (0.04, 0.22))):
+        boite(s, 0.05, 0.05 + larg, haut_pile, haut_pile + ep, z0 + 0.04, z0 + 0.26, "etoffe", livres[(k + 1) % len(livres)], tremble=0.0, sans="")
+        haut_pile += ep
+    boite(s, 0.18, 0.4, haut_pile, haut_pile + 0.05, z0 + 0.05, z0 + 0.25, "etoffe", ctx.un("craie"), tremble=0.0, sans="")
+    y3 = rayons[2] + 0.03
+    # Linge plié: trois piles de couleurs, puis des livres debout à droite.
+    for k, (x, ha, col) in enumerate(((-0.36, 0.2, ctx.un("craie")), (-0.18, 0.15, ctx.un("etoffes", 1)), (0.0, 0.22, ctx.un("craie")))):
+        boite(s, x, x + 0.15, y3, y3 + ha * 0.5, z0 + 0.05, z0 + 0.25, "etoffe", col, tremble=0.0, sans="")
+        boite(s, x, x + 0.15, y3 + ha * 0.5, y3 + ha, z0 + 0.05, z0 + 0.25, "etoffe", ton(col, 0.9), tremble=0.0, sans="")
+    pile(0.19, y3, ((0.04, 0.3), (0.035, 0.26), (0.045, 0.32), (0.04, 0.28)))
+
+
+def _chevet(s, ctx):
+    """Table de chevet (46 x 55 cm, plateau à 75 cm, pour la fiche): quatre pieds courts, un tiroir
+    à bouton de laiton sous le plateau, une niche ouverte dessous (on y range un livre ou des
+    pantoufles), le fond plus sombre. Tout en volumes fermés; le côté ouvert est vers +z."""
+    bois = ctx.tons("bois_meuble")
+    clair = ctx.tons("bois_clair")
+    w, z0, z1 = 0.46, -0.275, 0.275
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            boite(s, sx * 0.2 - 0.02, sx * 0.2 + 0.02, 0.0, 0.13, sz * 0.235 - 0.02, sz * 0.235 + 0.02, "bois", bois[1], tremble=0.0, sans="")
+    c0, c1 = 0.12, 0.725
+    # Corps: deux flancs pleins, fond, tablette du bas et tablette du milieu.
+    for sx in (-1, 1):
+        xa, xb = sorted((sx * (w / 2 - 0.03), sx * w / 2))
+        boite(s, xa, xb, c0, c1, z0 + 0.01, z1 - 0.01, "bois", bois[1], tremble=0.0, sans="")
+    boite(s, -w / 2 + 0.028, w / 2 - 0.028, c0 + 0.02, c1, z0 + 0.01, z0 + 0.03, "bois", ton(bois[2], 0.62), tremble=0.0, sans="")
+    boite(s, -w / 2 + 0.028, w / 2 - 0.028, c0, c0 + 0.03, z0 + 0.012, z1 - 0.01, "bois", bois[0], tremble=0.0, sans="", dessus=clair[1])
+    boite(s, -w / 2 + 0.028, w / 2 - 0.028, 0.4, 0.43, z0 + 0.012, z1 - 0.01, "bois", bois[0], tremble=0.0, sans="", dessus=clair[1])
+    # Tiroir: façade en léger relief, deux filets, bouton de laiton.
+    boite(s, -0.2, 0.2, 0.44, 0.69, z1 - 0.012, z1 + 0.012, "bois", clair[1], tremble=0.0, sans="")
+    boite(s, -0.165, 0.165, 0.475, 0.655, z1 + 0.011, z1 + 0.018, "bois", clair[2], tremble=0.0, sans="")
+    s.octa(0.018, 0.018, 0.016, at(0, 0.565, z1 + 0.03), "metal", ctx.un("laiton"))
+    # Plateau qui déborde de 1 cm sur les quatre côtés.
+    boite(s, -w / 2 - 0.01, w / 2 + 0.01, 0.72, 0.75, z0 - 0.01, z1 + 0.01, "bois", bois[0], tremble=0.0, dessus=clair[0], sans="")
+
+
 # ---------------------------------------------------------------------- baquet, nichoir, poteau, boîte, trouvailles
 def _cuve_ronde(s: Atelier, r_haut, r_eau, y_haut, y_eau, pans, couleur_levre, couleur_dedans, couleur_eau, phase=0.5):
     """Lèvre plate, paroi de dedans et nappe d'eau d'une cuve ronde ouverte (un seul morceau). Le
@@ -889,87 +966,210 @@ def _nichoir(s, ctx):
     barre(s, (0, 1.33, 0.09), (0, 1.33, 0.17), 0.012, 5, "bois", bois[1])
 
 
+def _caillou_de_pied(s, ctx, x, z, rx, ry, rz, cap, graine):
+    """Pierre calée au pied d'un piquet (un piquet planté tient par ses cailloux)."""
+    pierre = ctx.tons("pierre")
+    s.galet(rx, ry, rz, at(x, 0, z, ry=cap), "pierre", pierre[int(graine) % len(pierre)], graine, points=10, pose=0.35)
+
+
+def _mot(s, ctx, x0, x1, y, z, sens, graine):
+    """Un nom de lieu à l'encre sur une planche: des lettres de largeurs inégales (blocs de 3,6 à
+    5 cm de haut sur 1,3 à 2,5 cm de large), du bord x0 au bord x1; `sens` +1 tourné vers +z, -1
+    vers -z."""
+    x = min(x0, x1) + 0.012
+    fin = max(x0, x1) - 0.012
+    k = 0
+    while True:
+        larg = 0.013 + 0.012 * ((k * 5 + graine * 3) % 3) / 2
+        if x + larg > fin:
+            break
+        haut = 0.05 if (k + graine) % 4 else 0.036
+        s.morceau([(x, y - 0.025, z), (x + larg, y - 0.025, z), (x + larg, y - 0.025 + haut, z), (x, y - 0.025 + haut, z)], [(0, 1, 2, 3)], "etoffe", ctx.un("cafe"),
+                  coeur=(x + larg / 2, y, z - sens * 1.0))
+        x += larg + 0.011 + 0.008 * ((k + graine) % 2)
+        k += 1
+
+
 def _poteau_indicateur(s, ctx):
-    """Poteau indicateur de carrefour: un piquet de 2,3 m et trois bras de planche à bout pointu,
-    deux vers l'est et un vers l'ouest, lisibles à hauteur d'yeux (1,5 à 2 m); chaque bras porte
-    son nom de lieu (un filet d'encre) des deux côtés."""
+    """Poteau indicateur de carrefour (2,55 m): un piquet carré calé de cailloux, deux colliers de
+    fer, un chapeau, et trois bras de planche à bout pointu à 2,30, 2,04 et 1,78 m (le plus bas
+    passe au-dessus d'une tête de 1,70 m: on le lit de loin, sans lever le bras). Deux bras vont
+    vers l'est, un vers l'ouest; chacun porte son nom de lieu à l'encre des deux côtés. Largeur
+    hors tout inférieure à 1 m: il tient dans sa case."""
     clair = ctx.tons("bois_clair")
-    boite(s, -0.055, 0.055, 0, 2.3, -0.055, 0.055, "bois", ctx.un("bois_grise"), tremble=0.003, dessus=ctx.un("bois_coupe"))
-    s.octa(0.07, 0.06, 0.07, at(0, 2.33, 0), "bois", ctx.un("bois_grise", 1))
-    for k, (y, sens, long) in enumerate(((2.0, 1, 0.38), (1.74, -1, 0.36), (1.48, 1, 0.3))):
-        h = 0.13
-        o = 0.055
-        profil = [(sens * o, y - h / 2), (sens * (o + long), y - h / 2), (sens * (o + long + 0.06), y), (sens * (o + long), y + h / 2), (sens * o, y + h / 2)]
-        # Bras: planche de 3 cm collée devant le piquet, bout pointu.
-        prisme(s, "z", 0.055, 0.088, profil, "bois", clair[k % len(clair)], dessus=ctx.un("bois_clair", 2))
-        for z, sg in ((0.0885, 1), (0.0545, -1)):
-            xa, xb = sorted((sens * (o + 0.025), sens * (o + long - 0.03)))
-            s.morceau([(xa, y - 0.02, z + sg * 0.001), (xb, y - 0.02, z + sg * 0.001), (xb, y + 0.02, z + sg * 0.001), (xa, y + 0.02, z + sg * 0.001)],
-                      [(0, 1, 2, 3)], "etoffe", ctx.un("cafe"), coeur=((xa + xb) / 2, y, 0.0715 - sg * 1.0))
+    fer = ctx.tons("fer")
+    haut = 2.55
+    boite(s, -0.06, 0.06, 0, haut, -0.06, 0.06, "bois", ctx.un("bois_grise"), tremble=0.003, dessus=ctx.un("bois_coupe"), sans="y-")
+    # Chapeau à quatre pans, un peu plus large que le piquet: il jette l'eau.
+    s.octa(0.085, 0.055, 0.085, at(0, haut + 0.01, 0), "bois", ctx.un("bois_grise", 1), dessus=ctx.un("bois_coupe", 1))
+    for y in (0.34, 1.5):
+        # Collier: quatre plaques fermées autour du piquet (celle de devant et celle de derrière
+        # prennent les coins), collées à ses faces.
+        for z0, z1 in ((0.06, 0.066), (-0.066, -0.06)):
+            boite(s, -0.066, 0.066, y, y + 0.035, z0, z1, "metal", fer[0], tremble=0.0, sans="")
+        for x0, x1 in ((0.06, 0.066), (-0.066, -0.06)):
+            boite(s, x0, x1, y, y + 0.035, -0.06, 0.06, "metal", fer[0], tremble=0.0, sans="")
+    # Cailloux de calage au pied (la fouille du piquet), du côté des bras comme du côté du dos.
+    for k, (x, z, rx, rz, cap) in enumerate(((0.12, 0.05, 0.07, 0.06, 0.4), (-0.11, 0.07, 0.065, 0.055, 1.1), (0.03, 0.14, 0.06, 0.05, 0.2),
+                                              (-0.02, -0.13, 0.07, 0.06, 2.0), (0.13, -0.08, 0.06, 0.05, 0.9), (-0.14, -0.05, 0.055, 0.05, 1.7))):
+        _caillou_de_pied(s, ctx, x, z, rx, 0.05 + 0.01 * (k % 2), rz, cap, 31 + k)
+    o = 0.056
+    for k, (y, sens, long) in enumerate(((2.3, 1, 0.37), (2.04, -1, 0.3), (1.78, 1, 0.25))):
+        h = 0.15
+        pointe = 0.07
+        profil = [(sens * o, y - h / 2), (sens * (o + long), y - h / 2), (sens * (o + long + pointe), y), (sens * (o + long), y + h / 2), (sens * o, y + h / 2)]
+        # Bras: planche de 3,5 cm vissée devant le piquet (enfoncée de 4 mm), bout pointu.
+        prisme(s, "z", 0.052, 0.087, profil, "bois", clair[k % len(clair)], dessus=ctx.un("bois_clair", 2))
+        for z, sg in ((0.0875, 1), (0.0515, -1)):
+            _mot(s, ctx, sens * (o + 0.012), sens * (o + long - 0.004), y, z + sg * 0.0012, sg, k)
+        # Deux clous à tête ronde sur le bras, près du piquet.
+        for dy in (-0.045, 0.045):
+            s.octa(0.007, 0.007, 0.004, at(sens * (o + 0.034), y + dy, 0.0885), "metal", fer[1])
 
 
 def _boite_aux_lettres(s, ctx):
-    """Boîte aux lettres jaune sur un piquet: caisse à toit arrondi, fente à 1,10 m, plaque du nom
-    au-dessus, tournée vers la rue (avant vers +z)."""
+    """Boîte aux lettres jaune sur son piquet, tournée vers la rue (avant vers +z): caisse à toit
+    arrondi (35 x 20 cm, 30 cm de haut) dont le fond est à 1,00 m; la fente est à 1,25 m (une main
+    d'adulte l'atteint sans lever le coude, un enfant de dix ans aussi), surmontée d'un auvent de
+    zinc contre la pluie; la porte de relève se rabat sur deux gonds, fermée par un loquet; un
+    drapeau rouge se lève sur le côté quand il y a du courrier; une lettre dépasse de la fente. Le
+    piquet est calé de cailloux et soutenu par une jambe de force."""
     jaune = ctx.un("peint_jaune")
-    boite(s, -0.045, 0.045, 0, 1.06, -0.045, 0.045, "bois", ctx.un("bois_grise"), tremble=0.003, dessus=ctx.un("bois_coupe"))
-    boite(s, -0.17, 0.17, 1.03, 1.33, -0.1, 0.1, "bois", jaune, tremble=0.0, sans="y- y+")
-    prisme(s, "x", -0.17, 0.17, [(-0.1, 1.33), (0.1, 1.33), (0.085, 1.37), (0.0, 1.395), (-0.085, 1.37)], "bois", jaune, dessus=ctx.un("peint_jaune", 1))
-    # Fente (1,10 m): rectangle sombre sur la face avant, surmonté d'un auvent de zinc.
-    plaque(s, -0.1, 0.1, 1.085, 1.115, 0.1005, "metal", ctx.un("noir"))
-    boite(s, -0.12, 0.12, 1.125, 1.135, 0.1, 0.13, "metal", ctx.un("zinc"), tremble=0.0, sans="")
-    # Plaque de l'étiquette (nom) au-dessus, deux filets d'encre.
-    plaque(s, -0.1, 0.1, 1.2, 1.29, 0.1005, "etoffe", ctx.un("papier"))
-    for y in (1.265, 1.225):
-        plaque(s, -0.075, 0.075, y, y + 0.012, 0.1012, "etoffe", ctx.un("cafe"))
+    jaune2 = ctx.un("peint_jaune", 1)
+    fer = ctx.tons("fer")
+    gris = ctx.un("bois_grise")
+    boite(s, -0.045, 0.045, 0, 1.03, -0.045, 0.045, "bois", gris, tremble=0.003, dessus=ctx.un("bois_coupe"), sans="y-")
+    # Jambe de force: du piquet vers l'arrière, sous la caisse.
+    barre(s, (0, 0.55, -0.04), (0, 1.0, -0.17), 0.015, 5, "bois", gris, bouts=(False, True))
+    for k, (x, z, rx, rz, cap) in enumerate(((0.1, 0.04, 0.06, 0.05, 0.3), (-0.1, 0.05, 0.055, 0.05, 1.2), (0.0, 0.11, 0.05, 0.045, 0.7), (-0.03, -0.1, 0.06, 0.05, 2.1))):
+        _caillou_de_pied(s, ctx, x, z, rx, 0.045, rz, cap, 51 + k)
+    # Caisse: corps de 1,00 à 1,30 m, toit en berceau jusqu'à 1,39 m.
+    boite(s, -0.175, 0.175, 1.0, 1.3, -0.1, 0.1, "bois", jaune, tremble=0.0, sans="y-")
+    prisme(s, "x", -0.18, 0.18, [(-0.105, 1.3), (0.105, 1.3), (0.092, 1.345), (0.0, 1.39), (-0.092, 1.345)], "bois", jaune, dessus=jaune2)
+    # Porte de relève sur la face avant: panneau en léger relief, deux gonds à gauche, loquet à droite.
+    boite(s, -0.15, 0.15, 1.03, 1.2, 0.1, 0.108, "bois", jaune2, tremble=0.0, sans="y-")
+    for y in (1.055, 1.175):
+        boite(s, -0.152, -0.09, y - 0.009, y + 0.009, 0.108, 0.113, "metal", fer[0], tremble=0.0, sans="")
+    boite(s, 0.1, 0.13, 1.09, 1.13, 0.108, 0.114, "metal", fer[0], tremble=0.0, sans="")
+    # Fente (1,25 m): trait sombre sur la face avant, auvent de zinc en saillie dessus.
+    plaque(s, -0.11, 0.11, 1.238, 1.262, 0.1002, "metal", ctx.un("noir"))
+    boite(s, -0.125, 0.125, 1.268, 1.282, 0.1, 0.14, "metal", ctx.un("zinc"), tremble=0.0, sans="")
+    # Lettre engagée dans la fente: l'enveloppe sort de 5 cm, son timbre rouge dans le coin.
+    boite(s, -0.045, 0.045, 1.246, 1.252, 0.092, 0.152, "etoffe", ctx.un("papier"), tremble=0.0, sans="")
+    boite(s, 0.02, 0.04, 1.2461, 1.2519, 0.13, 0.15, "etoffe", ctx.un("coquelicot"), tremble=0.0, sans="")
+    # Plaque du nom sur la porte: étiquette et deux filets d'encre.
+    plaque(s, -0.08, 0.08, 1.1, 1.17, 0.1085, "etoffe", ctx.un("papier"))
+    for y in (1.145, 1.115):
+        plaque(s, -0.06, 0.06, y, y + 0.011, 0.1088, "etoffe", ctx.un("cafe"))
+    # Drapeau levé sur le flanc droit: tige verticale sur un pivot, fanion rouge tourné vers l'avant.
+    boite(s, 0.175, 0.19, 1.07, 1.26, -0.02, 0.012, "metal", fer[1], tremble=0.0, sans="")
+    boite(s, 0.175, 0.19, 1.2, 1.26, 0.012, 0.09, "etoffe", ctx.un("coquelicot"), tremble=0.0, sans="")
+    s.octa(0.012, 0.012, 0.012, at(0.19, 1.085, -0.004), "metal", fer[0])
+
+
+def _lit_de_berge(s, ctx, rx, rz, ton_sol, graine, mat="terre", dessus=None, decale=(0.0, 0.0)):
+    """Lit de la trouvaille: une plaque irrégulière de terre mouillée ou de gravier de 2 cm,
+    enfoncée dans le sol. Les trouvailles y sont posées: rien ne flotte, et la tache se lit de
+    loin (le reste du sol est plus clair)."""
+    s.galet(rx, 0.014, rz, at(decale[0], 0, decale[1], ry=graine * 0.7), mat, ton_sol, graine, points=12, pose=0.5, dessus=dessus)
 
 
 def _plumes_heron(s, ctx):
-    """Trois plumes de héron couchées dans l'herbe de la berge, quelques brins de roseau autour."""
+    """Cinq plumes de héron couchées sur un lit de boue de berge, entre des brins de roseau: trois
+    grises, deux presque blanches (les couvertures), chacune sur son tuyau."""
     plume = ctx.tons("plume_heron")
-    for k, (x, z, cap, long) in enumerate(((-0.1, 0.08, 0.6, 0.36), (0.12, -0.06, -0.5, 0.3), (0.0, 0.2, 2.3, 0.26))):
-        d = (math.cos(cap), 0.1, math.sin(cap))
-        s.feuille((x, 0.012, z), d, long, 0.1, "fleur", plume[k % len(plume)], envers=plume[(k + 1) % len(plume)], cambre=0.12)
-        barre(s, (x, 0.012, z), (x + d[0] * long * 0.97, 0.03, z + d[2] * long * 0.97), 0.006, 4, "tige", ctx.un("os_plume"), bouts=(True, True))
+    boue = ctx.tons("terre_mouillee")
+    _lit_de_berge(s, ctx, 0.3, 0.24, boue[0], 81, dessus=ctx.un("terre_mouillee_dessus"))
+    y = 0.012
+    for k, (x, z, cap, long, clair) in enumerate(((-0.12, 0.07, 0.6, 0.38, False), (0.1, -0.08, -0.5, 0.32, False), (0.0, 0.17, 2.3, 0.28, True),
+                                                   (-0.05, -0.13, 3.6, 0.3, False), (0.16, 0.12, 1.4, 0.24, True))):
+        d = (math.cos(cap), 0.06, math.sin(cap))
+        haut = ctx.un("os_plume") if clair else plume[k % len(plume)]
+        s.feuille((x, y, z), d, long, 0.1, "fleur", haut, envers=plume[(k + 1) % len(plume)], cambre=0.1)
+        barre(s, (x, y, z), (x + d[0] * long * 0.97, y + 0.012, z + d[2] * long * 0.97), 0.006, 4, "tige", ctx.un("os_plume"), bouts=(True, True))
     herbe = ctx.tons("herbe_berge")
     for k in range(7):
         a = k * 0.9
-        s.brin((-0.28 + 0.07 * k, 0.0, -0.22 + 0.03 * math.sin(k)), (-0.28 + 0.07 * k + 0.05 * math.cos(a), 0.2 + 0.04 * (k % 3), -0.22 + 0.05 * math.sin(a)), 0.035, "tige", herbe[k % len(herbe)])
+        x0 = -0.26 + 0.07 * k
+        z0 = -0.2 + 0.05 * math.sin(k * 1.7)
+        s.brin((x0, 0.0, z0), (x0 + 0.05 * math.cos(a), 0.2 + 0.04 * (k % 3), z0 + 0.05 * math.sin(a)), 0.035, "tige", herbe[k % len(herbe)])
+
+
+def _peigne(s, x, z, cap, r, clair, sombre):
+    """Coquille striée (peigne) couchée, charnière à l'origine, éventail ouvert vers +x: sept
+    côtes en relief, une sur deux plus claire, bord festonné. Solide fermé, posé au sol."""
+    n = 7
+    angles = [math.radians(-68 + 136 * i / n) for i in range(n + 1)]
+    v = [(0.0, 0.018, 0.0)]
+    for i, a in enumerate(angles):
+        v.append((r * math.cos(a), 0.03 if i % 2 == 0 else 0.016, r * math.sin(a)))
+    v.append((0.0, 0.0, 0.0))
+    v.extend((r * math.cos(a), 0.0, r * math.sin(a)) for a in angles)
+    m = n + 1
+    faces, vers, teintes = [], [], []
+    for i in range(n):
+        faces.append((0, 1 + i, 2 + i))
+        vers.append(np.array((0.0, 1.0, 0.0)))
+        teintes.append(clair if i % 2 == 0 else sombre)
+    for i in range(n):
+        a = (angles[i] + angles[i + 1]) / 2
+        faces.append((1 + i, 2 + i, m + 2 + i + 1, m + 2 + i))
+        vers.append(np.array((math.cos(a), 0.0, math.sin(a))))
+        teintes.append(sombre if i % 2 == 0 else clair)
+    for j, (h, b0) in enumerate(((1, m + 2), (n + 1, m + 2 + n))):
+        faces.append((0, h, b0, m + 1))
+        a = angles[0] if j == 0 else angles[-1]
+        vers.append(np.array((-math.sin(a), 0.0, math.cos(a))) * (-1.0 if j == 0 else 1.0))
+        teintes.append(sombre)
+    s.morceau(v, orientees(v, faces, vers), "pierre", teintes, at(x, 0, z, ry=cap), garde=True)
 
 
 def _coquilles_greve(s, ctx):
-    """Coquilles de la grève: quatre peignes striés couchés sur le gravier, deux coquillages
-    enroulés, un lit de gravier clair."""
+    """Coquilles de la grève: cinq peignes striés couchés sur un lit de gravier clair, deux
+    coquillages enroulés, un galet de la rivière."""
     co = ctx.tons("coquille_greve")
     grav = ctx.tons("gravier_berge")
-    s.galet(0.3, 0.025, 0.24, at(0, 0, 0), "pierre", grav[0], 41, points=10, pose=0.3)
-    for k, (x, z, cap) in enumerate(((-0.12, -0.06, 0.4), (0.11, -0.1, 2.0), (0.02, 0.1, -0.8), (-0.14, 0.12, 1.3))):
-        s.octa(0.06, 0.018, 0.05, at(x, 0.022, z, ry=cap, rx=0.12), "pierre", co[k % len(co)], dessus=co[(k + 1) % len(co)])
-    for x, z, cap in ((0.14, 0.1, 0.2), (-0.02, -0.14, 2.6)):
+    _lit_de_berge(s, ctx, 0.3, 0.25, grav[0], 41, mat="pierre", dessus=grav[1])
+    for k, (x, z, cap, r) in enumerate(((-0.16, -0.06, 0.4, 0.1), (0.07, -0.13, 2.0, 0.085), (0.0, 0.1, -0.8, 0.095), (-0.15, 0.13, 1.3, 0.08), (0.17, 0.08, 3.4, 0.075))):
+        _peigne(s, x, z, cap, r, co[k % 2], co[2])
+    for x, z, cap in ((0.12, 0.17, 0.2), (-0.03, -0.18, 2.6)):
         s.tube([(-0.05, 0.036, 0, 0.0), (-0.02, 0.04, 0, 0.026), (0.02, 0.042, 0, 0.034), (0.06, 0.04, 0, 0.03)], 7, "pierre", co[-1], matrice=at(x, -0.01, z, ry=cap), bouts=(False, True), coupe=ctx.un("fond"))
+    s.galet(0.06, 0.04, 0.05, at(0.22, 0, -0.1, ry=0.5), "pierre", ctx.un("galet_veine"), 47, points=10, pose=0.3)
 
 
 def _mulettes(s, ctx):
-    """Mulettes du bief: quatre moules d'eau douce, sombres dehors, nacrées dedans, valves entrouvertes."""
+    """Mulettes du bief: cinq moules d'eau douce, sombres dehors, nacrées dedans, valves
+    entrouvertes, sur un lit de gravier clair du bord de l'eau (le gris sombre des valves s'y lit)."""
     moule = ctx.tons("moule")
     nacre = ctx.un("nacre")
-    for k, (x, z, cap) in enumerate(((-0.14, -0.04, 0.3), (0.1, -0.12, 2.5), (0.12, 0.12, 1.1), (-0.1, 0.14, 3.7))):
-        s.galet(0.1, 0.045, 0.058, at(x, 0.0, z, ry=cap), "pierre", moule[k % len(moule)], 53 + k, points=10, pose=0.2,
+    grav = ctx.tons("gravier_berge")
+    _lit_de_berge(s, ctx, 0.31, 0.25, grav[0], 62, mat="pierre", dessus=grav[1])
+    for k, (x, z, cap, e) in enumerate(((-0.15, -0.05, 0.3, 1.0), (0.1, -0.13, 2.5, 0.95), (0.13, 0.12, 1.1, 1.0), (-0.1, 0.14, 3.7, 0.9), (0.0, 0.0, 5.2, 0.7))):
+        s.galet(0.1 * e, 0.045 * e, 0.058 * e, at(x, 0.01, z, ry=cap), "pierre", moule[k % len(moule)], 53 + k, points=10, pose=0.2,
                 coupe=((0, 0.15, 0), (0, 1, 0)), frais=nacre)
 
 
 def _limnees(s, ctx):
-    """Limnées de l'étang: six coquilles en spirale, ambrées, posées sur le flanc dans la vase."""
+    """Limnées de l'étang: huit coquilles en spirale, ambrées, sur le flanc, sur un lit de gravier
+    clair (l'ambre s'y lit), avec une feuille de nénuphar échouée."""
     amb = ctx.tons("limnee")
-    for k, (x, z, cap, e) in enumerate(((-0.15, -0.08, 0.5, 1.0), (0.04, -0.15, 2.0, 0.85), (0.16, 0.0, -0.4, 1.0), (-0.04, 0.06, 3.3, 0.9), (0.1, 0.16, 1.2, 0.8), (-0.18, 0.15, 2.7, 0.75))):
-        s.tube([(-0.06 * e, 0.04 * e, 0, 0.0), (-0.035 * e, 0.04 * e, 0, 0.028 * e), (0.0, 0.04 * e, 0, 0.04 * e), (0.045 * e, 0.04 * e, 0, 0.042 * e), (0.075 * e, 0.04 * e, 0, 0.03 * e)],
+    grav = ctx.tons("gravier_berge")
+    _lit_de_berge(s, ctx, 0.3, 0.25, grav[1], 66, mat="pierre", dessus=grav[0])
+    for k, (x, z, cap, e) in enumerate(((-0.15, -0.08, 0.5, 1.0), (0.04, -0.15, 2.0, 0.85), (0.16, 0.0, -0.4, 1.0), (-0.04, 0.06, 3.3, 0.9), (0.1, 0.16, 1.2, 0.8),
+                                        (-0.18, 0.15, 2.7, 0.75), (0.2, -0.12, 4.4, 0.7), (-0.08, -0.2, 5.5, 0.65))):
+        s.tube([(-0.06 * e, 0.045 * e, 0, 0.0), (-0.035 * e, 0.045 * e, 0, 0.028 * e), (0.0, 0.045 * e, 0, 0.04 * e), (0.045 * e, 0.045 * e, 0, 0.042 * e), (0.075 * e, 0.045 * e, 0, 0.03 * e)],
                7, "pierre", amb[k % len(amb)], matrice=at(x, 0.0, z, ry=cap), bouts=(False, True), coupe=ctx.un("fond"))
+    herbe = ctx.tons("herbe_berge")
+    s.feuille((-0.1, 0.02, 0.0), (0.4, 0.05, 0.9), 0.2, 0.2, "tige", herbe[1], envers=herbe[0], cambre=0.05)
 
 
 def _tessons(s, ctx):
-    """Tessons du lavoir: sept éclats de faïence blanche à filet bleu, éparpillés au fond de la rigole."""
+    """Tessons du lavoir: sept éclats de faïence blanche à filet bleu, éparpillés sur la pierre
+    mouillée de la rigole, et le bord d'une assiette (un arc de rebord bleu)."""
     blanc = ctx.un("email")
     bleu = ctx.un("peint_bleu")
+    boue = ctx.tons("terre_mouillee")
+    _lit_de_berge(s, ctx, 0.36, 0.3, boue[0], 91, dessus=ctx.un("terre_mouillee_dessus"))
     formes = (
         ((-0.2, -0.1), (0.0, -0.14), (0.12, -0.02), (0.02, 0.1), (-0.16, 0.05)),
         ((0.04, 0.0), (0.16, -0.06), (0.2, 0.06), (0.1, 0.12)),
@@ -983,18 +1183,22 @@ def _tessons(s, ctx):
     for k, (poly, (ox, oz)) in enumerate(zip(formes, places)):
         pts = [(x + ox, z + oz) for x, z in poly]
         n = len(pts)
-        v = [(x, 0.0, z) for x, z in pts] + [(x, 0.012 + 0.002 * (k % 3), z) for x, z in pts]
+        base = 0.0
+        v = [(x, base, z) for x, z in pts] + [(x, base + 0.024 + 0.002 * (k % 3), z) for x, z in pts]
         faces = [tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
         cx = sum(p[0] for p in pts) / n
         cz = sum(p[1] for p in pts) / n
-        s.morceau(v, faces, "pierre", blanc, coeur=(cx, 0.005, cz), dessus=bleu if k % 3 == 0 else None)
+        s.morceau(v, faces, "pierre", blanc, coeur=(cx, base + 0.005, cz), dessus=bleu if k % 3 == 0 else None)
 
 
 def _galets_veines(s, ctx):
-    """Galets veinés: cinq galets gris, chacun traversé d'une veine de quartz blanc."""
+    """Galets veinés: six galets gris, chacun traversé d'une veine de quartz blanc, sur un lit de
+    gravier de rivière."""
     gris = ctx.tons("galet_veine")
     veine = ctx.un("quartz")
-    for k, (x, z, cap, e) in enumerate(((-0.16, -0.08, 0.3, 1.0), (0.1, -0.14, 1.4, 0.8), (0.14, 0.08, 2.2, 0.95), (-0.06, 0.14, 0.9, 0.75), (-0.24, 0.12, 2.9, 0.6))):
+    boue = ctx.tons("terre_mouillee")
+    _lit_de_berge(s, ctx, 0.32, 0.26, boue[2], 77, dessus=ctx.un("terre_mouillee_dessus"))
+    for k, (x, z, cap, e) in enumerate(((-0.16, -0.08, 0.3, 1.0), (0.1, -0.14, 1.4, 0.8), (0.14, 0.08, 2.2, 0.95), (-0.06, 0.14, 0.9, 0.75), (-0.24, 0.12, 2.9, 0.6), (0.02, -0.01, 1.9, 0.65))):
         s.galet(0.12 * e, 0.07 * e, 0.09 * e, at(x, 0.0, z, ry=cap), "pierre", gris[k % len(gris)], 71 + k, points=12, pose=0.3, veine=(veine, 0.22))
 
 
@@ -1295,6 +1499,11 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
     elif sorte == "tonneau":
         _tonneau(s, ctx)
         notice["top"] = 0.85
+    elif sorte == "table-de-chevet":
+        _chevet(s, ctx)
+        notice["top"] = 0.75
+    elif sorte == "bibliotheque":
+        _bibliotheque(s, ctx)
     elif sorte == "baquet-rond":
         _baquet_rond(s, ctx)
     elif sorte == "nichoir":

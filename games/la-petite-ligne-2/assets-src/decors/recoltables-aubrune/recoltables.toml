@@ -149,6 +149,17 @@ bois_meuble = ["#A87A46", "#9C7040", "#B4854F"]
 bois_clair = ["#D7A86A", "#CC9C60", "#DDB277", "#E1BC85"]
 bois_sombre = ["#8A6444"]
 bois_grise = ["#A99E8E", "#9F9484", "#B3A898"]
+# Série campagne en deux teintes (meubles miel et sauge): écartées en VALEUR autant qu'en teinte
+# (sur un écran Intel UHD en sRGB, deux bois clairs voisins se confondent). Miel: jaune de moutarde du
+# nuancier (#D4A33E), clair. Sauge: la sauge du nuancier (#96A98C) pour les dessus, le vert de fonte
+# (#5E8A72) pour les corps, la bouteille (#3F6453) à l'ombre: vert profond, foncé. Luminance du
+# corps: miel 0,45, sauge 0,22.
+miel_bois = ["#DDAA48", "#D4A33E", "#E4B455"]
+miel_clair = ["#F2CB6E", "#EEC262", "#F6D480", "#F8DB90"]
+miel_sombre = ["#A97E2C"]
+sauge_bois = ["#5E8A72", "#56806A", "#689478"]
+sauge_clair = ["#96A98C", "#8DA284", "#9FB295", "#A8BA9E"]
+sauge_sombre = ["#3F6453"]
 fer = ["#4A4D52", "#3F4247"]
 fer_clair = ["#6A6E74"]
 tole = ["#5E7A78", "#4E6866"]
@@ -1484,14 +1495,14 @@ id = "fingerpost"
 famille = "mobilier"
 sorte = "poteau-indicateur"
 graine = 1517
-pourquoi = "poteau indicateur de carrefour (2,3 m): les bras se lisent à hauteur d'yeux, le plus long en haut, pointus vers la route qu'ils nomment"
+pourquoi = "poteau indicateur de carrefour (2,55 m): trois bras de planche entre 1,78 et 2,30 m, au-dessus des têtes, pour se lire de loin; le plus long en haut, pointus vers la route qu'ils nomment, un nom de lieu à l'encre sur chaque face; piquet calé de cailloux"
 
 [[modeles]]
 id = "letter-box"
 famille = "mobilier"
 sorte = "boite-aux-lettres"
 graine = 1519
-pourquoi = "boîte aux lettres jaune sur son piquet: fente à 1,10 m (la main du facteur et celle d'un enfant), plaque du nom au-dessus"
+pourquoi = "boîte aux lettres jaune sur son piquet (1,39 m): fente à 1,25 m (la main du facteur et celle d'un enfant), auvent de zinc, porte de relève à loquet, drapeau levé et lettre qui dépasse; piquet calé de cailloux"
 
 [[modeles]]
 id = "heron-feathers"
@@ -1694,6 +1705,73 @@ sorte = "couchette"
 graine = 1471
 pourquoi = "couchette (1 x 2 cases): couchage à 48 cm, oreiller, couverture pliée"
 
+# Série campagne: la forme et la graine de l'original, deux bois peints (voir [teintes] miel_* et
+# sauge_*). Les fiches *-miel et *-sauge de donnees/commun/meubles/ les nomment chacune.
+
+[[modeles]]
+id = "stool-farm-miel"
+famille = "objet"
+sorte = "tabouret"
+graine = 829
+repeint = { bois_meuble = "miel_bois", bois_clair = "miel_clair", bois_sombre = "miel_sombre", livree_teck = "miel_bois" }
+pourquoi = "tabouret à trois pieds miel: la même forme que le tabouret de ferme, bois peint"
+
+[[modeles]]
+id = "stool-farm-sauge"
+famille = "objet"
+sorte = "tabouret"
+graine = 829
+repeint = { bois_meuble = "sauge_bois", bois_clair = "sauge_clair", bois_sombre = "sauge_sombre", livree_teck = "sauge_bois" }
+pourquoi = "tabouret à trois pieds sauge: la même forme que le tabouret de ferme, bois peint"
+
+[[modeles]]
+id = "bookcase-miel"
+famille = "mobilier"
+sorte = "bibliotheque"
+graine = 1541
+repeint = { bois_meuble = "miel_bois", bois_clair = "miel_clair", bois_sombre = "miel_sombre", livree_teck = "miel_bois" }
+pourquoi = "bibliothèque basse miel (1,45 m, trois rayons garnis, dos au mur): livres, coffret, bocal, pot de plante, linge plié"
+
+[[modeles]]
+id = "bookcase-sauge"
+famille = "mobilier"
+sorte = "bibliotheque"
+graine = 1541
+repeint = { bois_meuble = "sauge_bois", bois_clair = "sauge_clair", bois_sombre = "sauge_sombre", livree_teck = "sauge_bois" }
+pourquoi = "bibliothèque basse sauge (1,45 m, trois rayons garnis, dos au mur): livres, coffret, bocal, pot de plante, linge plié"
+
+[[modeles]]
+id = "chest-miel"
+famille = "mobilier"
+sorte = "coffre"
+graine = 1327
+repeint = { bois_meuble = "miel_bois", bois_clair = "miel_clair", bois_sombre = "miel_sombre", livree_teck = "miel_bois" }
+pourquoi = "coffre à couvercle bombé miel: même forme que le coffre commun, bois peint"
+
+[[modeles]]
+id = "chest-sauge"
+famille = "mobilier"
+sorte = "coffre"
+graine = 1327
+repeint = { bois_meuble = "sauge_bois", bois_clair = "sauge_clair", bois_sombre = "sauge_sombre", livree_teck = "sauge_bois" }
+pourquoi = "coffre à couvercle bombé sauge: même forme que le coffre commun, bois peint"
+
+[[modeles]]
+id = "bedside-miel"
+famille = "mobilier"
+sorte = "table-de-chevet"
+graine = 1543
+repeint = { bois_meuble = "miel_bois", bois_clair = "miel_clair", bois_sombre = "miel_sombre", livree_teck = "miel_bois" }
+pourquoi = "table de chevet miel (plateau à 75 cm): quatre pieds courts, tiroir à bouton de laiton, niche ouverte dessous"
+
+[[modeles]]
+id = "bedside-sauge"
+famille = "mobilier"
+sorte = "table-de-chevet"
+graine = 1543
+repeint = { bois_meuble = "sauge_bois", bois_clair = "sauge_clair", bois_sombre = "sauge_sombre", livree_teck = "sauge_bois" }
+pourquoi = "table de chevet sauge (plateau à 75 cm): quatre pieds courts, tiroir à bouton de laiton, niche ouverte dessous"
+
 # ---------------------------------------------------------------- volumes (contrôle de verifier.py)
 # Modèles dont le contrôle des volumes (controle_volumes.py: trous vus de dos, pièces qui flottent,
 # pièces qui en traversent une autre) trouve encore des défauts, relevés le 2026-11-11 et pas encore
@@ -1707,7 +1785,7 @@ a_reprendre = [
     "ash-tree-winter", "bandstand", "banquet-table", "berry-bush", "berry-bush-bare", "birch-tree",
     "birch-tree-b", "birch-tree-b-far", "birch-tree-b-shade", "birch-tree-b-winter",
     "birch-tree-far", "birch-tree-shade", "birch-tree-stump", "birch-tree-winter", "book-stack",
-    "boulder-mossy", "boulder-mossy-chipped", "bucket", "chalk-board", "coat-rack", "comptoir",
+    "boulder-mossy", "boulder-mossy-chipped", "bucket", "coat-rack", "comptoir",
     "comptoir-epicerie", "comptoir-fournil", "crop-capucine-1", "crop-capucine-1-thirsty",
     "crop-capucine-2", "crop-carotte-1-thirsty", "crop-giroflee-1-thirsty", "crop-giroflee-2",
     "crop-marguerite-2", "crop-muguet-1", "crop-muguet-1-thirsty", "crop-muguet-2",

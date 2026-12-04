@@ -23,11 +23,11 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `table-de-banquet` | Table du banquet | table | 2,88 x 0,89 x 0,97 | 3 x 1 | - | 2 | 0 |
 | `table-essai` | Table de ferme | table | sans modèle | 2 x 1 | - | 0 | 1 |
 | `tablette` | Tablette | table | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
-| `table-de-chevet-miel` | Table de chevet miel | chevet | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 1 | 0 |
-| `table-de-chevet-sauge` | Table de chevet sauge | chevet | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
+| `table-de-chevet-miel` | Table de chevet miel | chevet | 0,48 x 0,61 x 0,75 | 1 x 1 | - | 1 | 0 |
+| `table-de-chevet-sauge` | Table de chevet sauge | chevet | 0,48 x 0,61 x 0,75 | 1 x 1 | - | 0 | 0 |
 | `armoire` | Armoire | armoire | 0,99 x 0,61 x 1,95 | 1 x 1 | store | 6 | 0 |
-| `etagere-miel` | Étagère miel | armoire | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 0 | 1 |
-| `etagere-sauge` | Étagère sauge | armoire | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 0 | 1 |
+| `etagere-miel` | Étagère miel | armoire | 0,88 x 0,35 x 1,45 | 1 x 1 | - | 0 | 0 |
+| `etagere-sauge` | Étagère sauge | armoire | 0,88 x 0,35 x 1,45 | 1 x 1 | - | 0 | 0 |
 | `vaisselier` | Vaisselier | armoire | 1,38 x 0,5 x 2,1 | 2 x 1 | - | 1 | 1 |
 | `buffet-essai` | Buffet bas | coffre | sans modèle | 2 x 1 | - | 0 | 1 |
 | `coffre` | Coffre | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 7 | 0 |
@@ -115,9 +115,9 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 5 | 0 |
 | `tonneau-des-quilles` | Tonneau des quilles | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | skittles | 1 | 0 |
 | `tonnelet` | Tonnelet | appoint | 0,48 x 0,49 x 0,48 | 1 x 1 | - | 14 | 0 |
-| `ardoise-a-craie` | Ardoise à craie | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | - | 3 | 0 |
-| `ardoise-de-chantier` | Ardoise de chantier | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | worksite | 6 | 0 |
-| `panneau-d-affichage` | Panneau d'affichage | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | - | 2 | 0 |
+| `ardoise-a-craie` | Ardoise à craie | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 3 | 0 |
+| `ardoise-de-chantier` | Ardoise de chantier | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | worksite | 6 | 0 |
+| `panneau-d-affichage` | Panneau d'affichage | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 2 | 0 |
 | `trophee-tenues` | Mannequin de couture | panneau | 0,5 x 0,5 x 1,6 | 1 x 1 | - | 0 | 0 |
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `cloche` | Cloche | structure | 1 x 1 x 1,74 | 1 x 1 | - | 1 | 0 |
@@ -127,7 +127,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `porte` | Porte | structure | sans modèle | 1 x 1 | passage | 0 | 1 |
 | `porte-de-voiture` | Porte de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `abreuvoir-de-pierre` | Abreuvoir de pierre | exterieur | 0,96 x 0,81 x 1,17 | 1 x 1 | - | 0 | 0 |
-| `boite-aux-lettres` | Boîte aux lettres | exterieur | 0,34 x 0,23 x 1,4 | 1 x 1 | - | 2 | 0 |
+| `boite-aux-lettres` | Boîte aux lettres | exterieur | 0,38 x 0,34 x 1,39 | 1 x 1 | - | 2 | 0 |
 | `butee-de-quilles` | Fond de piste des quilles | exterieur | 1 x 1,5 x 0,33 | 1 x 2 | - | 1 | 0 |
 | `cloture` | Clôture | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | - | 10 | 0 |
 | `corde-a-linge` | Corde à linge | exterieur | 3,08 x 0,09 x 1,85 | 4 x 1 | - | 1 | 0 |
@@ -138,7 +138,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `pot-de-fleurs` | Pot de fleurs | exterieur | 0,36 x 0,34 x 0,61 | 1 x 1 | - | 2 | 0 |
 | `pot-de-fleurs-essai` | Pot de fleurs | exterieur | sans modèle | 1 x 1 | - | 0 | 1 |
 | `poteau-de-quai` | Poteau de quai | exterieur | 0,98 x 0,17 x 2,79 | 1 x 1 | travel | 1 | 0 |
-| `poteau-indicateur` | Poteau indicateur | exterieur | 0,97 x 0,16 x 2,39 | 1 x 1 | - | 6 | 0 |
+| `poteau-indicateur` | Poteau indicateur | exterieur | 0,92 x 0,35 x 2,62 | 1 x 1 | - | 6 | 0 |
 | `poulailler` | Poulailler | exterieur | 2,97 x 1,95 x 1,52 | 3 x 2 | shelter | 1 | 0 |
 | `poulailler-d-essai` | Poulailler d'essai | exterieur | 2,97 x 1,95 x 1,52 | 3 x 2 | shelter | 0 | 0 |
 | `puits` | Puits | exterieur | 1,64 x 1,52 x 2,36 | 2 x 2 | - | 0 | 0 |
@@ -160,19 +160,19 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `caillou` | Caillou | nature | 0,73 x 0,7 x 0,19 | 1 x 1 | harvest | 10 | 0 |
 | `chene` | Chêne | nature | 4,03 x 4,19 x 5,15 | 1 x 1 | harvest | 13 | 0 |
 | `coquelicots` | Coquelicots | nature | 0,59 x 0,68 x 0,54 | 1 x 1 | harvest | 2 | 0 |
-| `coquilles-de-greve` | Coquilles sur la grève | nature | 0,66 x 0,52 x 0,09 | 1 x 1 | harvest | 3 | 0 |
+| `coquilles-de-greve` | Coquilles sur la grève | nature | 0,68 x 0,63 x 0,09 | 1 x 1 | harvest | 3 | 0 |
 | `frene` | Frêne | nature | 3,92 x 3,8 x 6,3 | 1 x 1 | harvest | 0 | 0 |
 | `fruitier` | Arbre fruitier | nature | 4,56 x 4,13 x 3,07 | 1 x 1 | harvest | 0 | 0 |
-| `galets-veines` | Galets veinés | nature | 0,71 x 0,56 x 0,12 | 1 x 1 | harvest | 2 | 0 |
+| `galets-veines` | Galets veinés | nature | 0,76 x 0,59 x 0,12 | 1 x 1 | harvest | 2 | 0 |
 | `girolles` | Girolles | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | harvest | 2 | 0 |
 | `gros-chene` | Gros chêne | nature | 6,5 x 6,54 x 6,68 | 2 x 2 | harvest | 2 | 0 |
 | `gros-rocher` | Gros rocher | nature | 1,42 x 1,42 x 0,96 | 2 x 2 | - | 0 | 0 |
 | `gros-rocher-moussu` | Gros rocher moussu | nature | 1,45 x 1,43 x 1,03 | 2 x 2 | - | 3 | 0 |
 | `herbes-hautes` | Herbes hautes | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | - | 42 | 0 |
 | `laisse-de-crue` | Laisse de crue | nature | 0,91 x 0,81 x 0,26 | 1 x 1 | harvest | 3 | 0 |
-| `limnees-de-l-etang` | Escargots d'eau vides | nature | 0,67 x 0,59 x 0,11 | 1 x 1 | harvest | 2 | 0 |
-| `mulettes-du-bief` | Mulettes de l'anse | nature | 0,49 x 0,5 x 0,05 | 1 x 1 | harvest | 2 | 0 |
-| `plumes-de-heron` | Plumes au bord de l'eau | nature | 0,83 x 0,83 x 0,35 | 1 x 1 | harvest | 3 | 0 |
+| `limnees-de-l-etang` | Escargots d'eau vides | nature | 0,68 x 0,64 x 0,12 | 1 x 1 | harvest | 2 | 0 |
+| `mulettes-du-bief` | Mulettes de l'anse | nature | 0,62 x 0,61 x 0,06 | 1 x 1 | harvest | 2 | 0 |
+| `plumes-de-heron` | Plumes au bord de l'eau | nature | 0,88 x 0,82 x 0,35 | 1 x 1 | harvest | 3 | 0 |
 | `point-de-fouille` | Sol qui scintille | nature | 0,71 x 0,73 x 0,26 | 1 x 1 | harvest | 6 | 0 |
 | `pommier` | Pommier | nature | 4,56 x 4,13 x 3,07 | 1 x 1 | gather | 0 | 0 |
 | `pommier-d-automne` | Pommier | nature | 4,56 x 4,13 x 3,07 | 1 x 1 | harvest | 1 | 0 |
@@ -180,4 +180,4 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `rocher-moussu` | Rocher moussu | nature | 0,96 x 0,88 x 0,56 | 1 x 1 | - | 4 | 0 |
 | `ronces` | Ronces à mûres | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 3 | 0 |
 | `ronces-maison` | Ronces | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 2 | 0 |
-| `tessons-du-lavoir` | Tessons au fond de la rigole | nature | 0,78 x 0,58 x 0,02 | 1 x 1 | harvest | 2 | 0 |
+| `tessons-du-lavoir` | Tessons au fond de la rigole | nature | 0,78 x 0,58 x 0,03 | 1 x 1 | harvest | 2 | 0 |

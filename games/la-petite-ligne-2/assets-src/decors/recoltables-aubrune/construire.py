@@ -141,7 +141,7 @@ def batir(gabarits: dict, cultures: dict[str, dict]):
         famille = entree["famille"]
         if famille not in FAMILLES:
             raise SystemExit(f"{entree['id']}: famille inconnue « {famille} »")
-        for m in FAMILLES[famille](entree, ctx):
+        for m in FAMILLES[famille](entree, ctx.repeint(entree["repeint"]) if "repeint" in entree else ctx):
             if "culture" in m:
                 recoltes[m["culture"]] = {"crop": m["fiche"], "stages": m["stages"], "thirsty": m["thirsty"]}
                 continue

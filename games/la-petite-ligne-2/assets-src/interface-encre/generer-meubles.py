@@ -19,8 +19,11 @@ HEAD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-trait="
 BOIS = ('#D7A86A', '#A87A46', '#6E4B30')
 CHENE = ('#A87A46', '#8C5A35', '#4F3626')
 NOYER = ('#96704C', '#5E4233', '#4F3626')
+# Les deux séries sont écartées en valeur autant qu'en teinte (deux bois clairs voisins se confondent
+# sur l'écran du PC): miel clair et chaud (moutarde du nuancier), sauge foncée et froide (sauge, vert
+# de fonte et bouteille du nuancier). Luminance du corps: miel 0,40, sauge 0,22. Mêmes tons que les modèles 3D (`miel_*` et `sauge_*` de recoltables.toml).
 MIEL = ('#F2C55C', '#D4A33E', '#8E6A26')
-SAUGE = ('#D2DCD8', '#96A98C', '#727B6E')
+SAUGE = ('#96A98C', '#5E8A72', '#3F6453')
 FER = ('#8C8E91', '#4A4D52', '#26282E')
 FONTE = ('#5E8A72', '#3F6453', '#25392F')
 BRIQUE = ('#C67A5E', '#A35A44', '#6C3A2E')

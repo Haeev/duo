@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "tabouret-miel",
   "name": "Tabouret miel",
-  "model": "stool-farm",
+  "model": "stool-farm-miel",
   "size": {
     "w": 1,
     "h": 1

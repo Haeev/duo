@@ -2,6 +2,7 @@
   "schema": 1,
   "id": "diapason",
   "name": "Diapason",
+  "model": "diapason",
   "family": "supply",
   "stack": 1,
   "food": null,

@@ -73,6 +73,10 @@ Feux (`feu.py`, remarques du client du 2026-11-11: « le feu est mal fait, il do
 | `feu.py`                         | foyer commun: bûches, braises, langues de flamme                              |
 | `mobilier.py`                    | mobilier repris de l'ancienne chaîne (lits, armoire, pompe, voiture du train) |
 
+## Une même forme en deux teintes (`repeint`)
+
+Série campagne (meubles `-miel` et `-sauge`): copie l'entrée `[[modeles]]` de la forme, change `id`, et ajoute `repeint = { bois_meuble = "sauge_bois", bois_clair = "sauge_clair", bois_sombre = "sauge_sombre" }` (teinte que la forme demande = teinte du nuancier qui la remplace; `construire.py` lit le champ, `Contexte.repeint`). Les deux séries sont écartées en valeur autant qu'en teinte (`miel_*` clair et chaud, `sauge_*` foncé et froid, luminance du corps 0,45 contre 0,22): sur l'écran du PC, deux bois clairs voisins se confondent. Les vignettes des mêmes meubles (`assets-src/interface-encre/generer-meubles.py`, `MIEL` et `SAUGE`) prennent les mêmes tons, tirés du nuancier 0.2. Formes: `bibliotheque` (bibliothèque basse, dos au mur), `table-de-chevet`, tabouret et coffre de leurs entrées d'origine.
+
 ## Contrôle des volumes (ce que le client voit en tournant autour)
 
 Le client regarde chaque modèle dans une visionneuse, de tous les côtés et de près. `verifier.py` lit chaque GLB et cherche (`controle_volumes.py`, numpy seul, deux processus):

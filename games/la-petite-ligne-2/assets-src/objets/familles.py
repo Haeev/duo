@@ -610,6 +610,19 @@ def instrument(spec, c):
         # Anche de roseau sous le bec (côté +Y).
         parts.append(box(0.011, 0.003, 0.05, bouton, e=0.4, segs=6, rings=4).move(0, 0.0095, 0.665))
         return parts, (0.0, 0.0, 0.3)
+    if f == "diapason":
+        # Diapason de poche (La 440), couché à plat: fourche vers l'avant (-Y), tige et bouton vers
+        # l'arrière. Les deux dents sont parallèles, jointes par un coude en U.
+        r, e, l_dent, l_tige = 0.0042, 0.0085, 0.098, 0.062
+        z = r
+        coude = [(e * math.cos(math.pi * i / 8), e * math.sin(math.pi * i / 8)) for i in range(9)]  # de +x à -x par +y
+        chemin = [(e, -l_dent, z)] + [(x, y, z) for x, y in coude] + [(-e, -l_dent, z)]
+        parts = [sweep(chemin, r, corps, segs=8)]
+        parts.append(sweep([(0.0, e + 0.003, z), (0.0, e + l_tige, z)], 0.0052, corps, segs=8))
+        # Collier de laiton sur la tige, petite boule d'acier au bout.
+        parts.append(sweep([(0.0, e + 0.034, z), (0.0, e + 0.041, z)], 0.0068, cle, segs=8, caps=False))
+        parts.append(blob(0.0075, 0.0075, 0.0075, corps, segs=10, rings=6).move(0.0, e + l_tige + 0.005, z))
+        return parts, (0.0, e + 0.03, z)
     raise ValueError(f"forme d'instrument inconnue: {f}")
 
 

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "etagere-miel",
   "name": "Étagère miel",
-  "model": "wall-shelf",
+  "model": "bookcase-miel",
   "size": {
     "w": 1,
     "h": 1

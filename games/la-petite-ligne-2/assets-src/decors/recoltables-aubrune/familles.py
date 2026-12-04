@@ -14,6 +14,7 @@ Raisons d'être tenues ici:
 
 from __future__ import annotations
 
+import copy
 import math
 
 import numpy as np
@@ -44,6 +45,15 @@ class Contexte:
 
     def un(self, nom: str, graine: float = 0.0):
         return choix(self.tons(nom), graine)
+
+    def repeint(self, correspondances: dict[str, str]) -> "Contexte":
+        """Copie où chaque teinte `ancien` prend les tons de la teinte `nouveau` (champ `repeint`
+        d'une entrée): la même forme, tirée de la même graine, dans une autre couleur de bois."""
+        copie = copy.copy(self)
+        copie.teintes = dict(self.teintes)
+        for ancien, nouveau in correspondances.items():
+            copie.teintes[ancien] = self.tons(nouveau)
+        return copie
 
 
 def _modele(ident: str, s: Atelier, **notice) -> dict:

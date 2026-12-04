@@ -314,22 +314,40 @@ def _une_fete(sorte: str, entree: dict, ctx, graine: float, vide: bool):
         for x in (-0.1, 0.12):
             _pot(s, x, y1, -0.05 + x * 0.3, 0.04, 0.09, ctx.un("gres", 2), contenu=ctx.un("cidre"))
     elif sorte == "ardoise":
-        # Chevalet de bois et son ardoise à craie, penchée vers l'arrière, lisible debout (+z).
+        # Chevalet de bois et son ardoise à craie (le panneau de la commande de la semaine, le menu
+        # du banquet), penchée vers l'arrière, lisible debout (+z). Les deux pieds avant passent
+        # derrière le cadre (2 mm d'appui, rien ne le traverse), la béquille arrière s'appuie au
+        # milieu du dos; tout est en volumes fermés, on tourne autour sans voir à travers.
         clair = ctx.un("bois_clair")
-        inc = -0.22
+        sombre = ctx.un("bois_sombre")
+        a = 0.22
+        sa, ca = math.sin(a), math.cos(a)
+        d = 0.047  # axe des pieds derrière le plan de l'ardoise (le dos du cadre est à 0,025)
+        t_bas = (d * sa - 1.02) / ca
         for sx in (-1, 1):
-            barre(s, (sx * 0.3, 0, 0.16), (sx * 0.26, 1.5, -0.12), 0.022, 4, "bois", bois[0], bouts=(False, True))
-        barre(s, (0, 0, -0.42), (0, 1.42, -0.12), 0.02, 4, "bois", bois[1], bouts=(False, True))
-        with s.groupe(at(0, 0.98, 0.0, 0, inc)):
-            boite(s, -0.34, 0.34, -0.42, 0.42, -0.01, 0.01, "bois", ctx.un("ardoise"), tremble=0.0, sans="z-")
-            for x0, x1, y0, y1 in ((-0.38, -0.34, -0.46, 0.46), (0.34, 0.38, -0.46, 0.46), (-0.38, 0.38, -0.46, -0.42), (-0.38, 0.38, 0.42, 0.46)):
-                boite(s, x0, x1, y0, y1, -0.025, 0.025, "bois", clair, sans="z-")
+            barre(s, (sx * 0.27, 1.02 + t_bas * ca - d * sa, t_bas * -sa - d * ca), (sx * 0.27, 1.02 + 0.4 * ca - d * sa, -0.4 * sa - d * ca), 0.022, 5, "bois", bois[0], bouts=(False, True))
+        t_h = 0.3
+        haut = (0.0, 1.02 + t_h * ca - 0.02 * sa, -t_h * sa - 0.02 * ca)
+        barre(s, (0, 0, -0.47), haut, 0.02, 5, "bois", bois[1], bouts=(False, True))
+        with s.groupe(at(0, 1.02, 0.0, 0, -a)):
+            # Ardoise pleine, cadre de quatre pièces qui s'emboîtent, goutte de craie dessous.
+            boite(s, -0.342, 0.342, -0.422, 0.422, -0.012, 0.01, "pierre", ctx.un("ardoise"), tremble=0.0, sans="")
+            for x0, x1 in ((-0.38, -0.34), (0.34, 0.38)):
+                boite(s, x0, x1, -0.46, 0.46, -0.025, 0.025, "bois", clair, tremble=0.0, sans="")
+            for y0, y1 in ((-0.46, -0.42), (0.42, 0.46)):
+                boite(s, -0.338, 0.338, y0, y1, -0.025, 0.025, "bois", clair, tremble=0.0, sans="")
             craie = ctx.un("craie")
-            for k, (x0, larg) in enumerate(((-0.24, 0.42), (-0.24, 0.3), (-0.24, 0.46), (-0.16, 0.26), (-0.24, 0.36))):
-                y = 0.28 - k * 0.13
-                boite(s, x0, x0 + larg, y, y + 0.025 + (0.01 if k == 0 else 0.0), 0.011, 0.015, "etoffe", craie, tremble=0.0, sans="z-")
-            boite(s, -0.36, 0.36, -0.5, -0.47, 0.0, 0.07, "bois", clair)
-            boite(s, 0.1, 0.17, -0.47, -0.45, 0.02, 0.04, "etoffe", craie, tremble=0.0)
+            # Titre souligné, puis quatre lignes de commande: coches de craie devant chaque ligne.
+            boite(s, -0.26, 0.04, 0.3, 0.33, 0.01, 0.0145, "etoffe", craie, tremble=0.0, sans="z-")
+            boite(s, -0.28, 0.12, 0.26, 0.272, 0.01, 0.0142, "etoffe", craie, tremble=0.0, sans="z-")
+            for k, (x0, larg) in enumerate(((-0.17, 0.4), (-0.17, 0.28), (-0.17, 0.44), (-0.17, 0.22))):
+                y = 0.15 - k * 0.14
+                boite(s, x0, x0 + larg, y, y + 0.026, 0.01, 0.0145, "etoffe", craie, tremble=0.0, sans="z-")
+                boite(s, -0.27, -0.21, y, y + 0.014, 0.01, 0.0143, "etoffe", craie, tremble=0.0, sans="z-")
+            # Rigole à craie sous le cadre, en avant: une craie et un chiffon.
+            boite(s, -0.36, 0.36, -0.5, -0.455, -0.025, 0.075, "bois", sombre, tremble=0.0, sans="")
+            boite(s, 0.1, 0.17, -0.455, -0.441, 0.02, 0.04, "etoffe", craie, tremble=0.0, sans="")
+            boite(s, -0.2, -0.1, -0.455, -0.435, 0.015, 0.06, "etoffe", ctx.un("feutre"), tremble=0.0, sans="")
     else:
         raise SystemExit(f"{entree['id']}: sorte de décor de fête inconnue « {sorte} »")
     if foyer is not None:

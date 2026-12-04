@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "coffre-a-linge-sauge",
   "name": "Coffre à linge sauge",
-  "model": "chest",
+  "model": "chest-sauge",
   "size": {
     "w": 1,
     "h": 1
