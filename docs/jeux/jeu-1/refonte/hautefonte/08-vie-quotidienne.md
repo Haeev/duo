@@ -6,23 +6,23 @@ Auteur: game-designer, 2026-12-04. Ce qu'on fait entre deux étapes d'histoire: 
 
 Règles communes (cahier 4.7): une touche; une prise nouvelle est fêtée; une prise connue va vite; rien ne bloque plus de 1,5 s; chaque activité s'adapte au lieu.
 
-| Activité | Où et quand | Règles en bref | Ce que fait chacun | Gain |
-|---|---|---|---|---|
-| **Midi pile** (service du midi) | brasserie, 12 h à 14 h; soir 19 h à 21 h en semaine | fichier 02, section 3 | salle et cuisine | 6 à 14 € par service pour un duo |
-| **La Tournée** (lâcher de journaux à vélo) | imprimerie des Quais, 6 h à 8 h | fichier 02, section 8 | pilote et lanceur | 5 à 9 € |
-| **Course de triporteurs** | Circuit des Tanneurs, samedi 16 h (et entraînement libre) | un tour de 300 m, trois tours; l'un pédale en rythme (Z à la cadence d'une barre qui bat), l'autre dirige et freine (Q, D, S); contre le temps d'Oscar | pédale et guide | 4 à 12 € selon le temps, un fanion |
-| **Tir à la ficelle** | esplanade de la foire, 14 h à 22 h | une baraque de lots suspendus à des ficelles: on tire avec une arbalète à bouchon pour couper la bonne ficelle; trois manches de six bouchons; **à deux**: l'un tire, l'autre manœuvre le tourniquet qui présente les lots (Z, S) et souffle la bonne ficelle | tireur et tourniquet | 1 € la partie; lots: fanions, badges, entrées de collection de cartes postales |
-| **Pêche du canal et du port** | canal (écluse, pont tournant), port; la nuit surtout pour le sandre et le silure | mini-jeu d'Aubrune (`peche.md`): ombres, ferrage, tension. **À deux**: l'autre tend l'épuisette (prise de qualité supérieure) | chacun sa ligne | table 4.1 |
-| **Chine aux Puces** | cour des Anciens Abattoirs, dimanche 8 h à 18 h; brocante en semaine | fouilles sans pelle: on feuillette des caisses (même mini-jeu que les fouilles, sans la bêche); on trouve des objets de la collection des trouvailles; chaque caisse se renouvelle chaque dimanche | l'un feuillette, l'autre regarde la liste de Marcel (il sait ce qui manque) | trouvailles, 1 à 9 € |
-| **Photo de rue** | partout; 12 cartes postales | cadrer un sujet à la bonne heure, à la bonne météo | l'un cadre, l'autre guette le bon moment | 1,20 € la carte au kiosque |
-| **Cabaret** | Moineau Gris, mardi à samedi 20 h à 1 h | un set: 3 airs à deux instruments; l'ardoise de Zita donne les airs demandés par la salle; applaudissements mesurés | deux instruments | 12 € le set (duo) |
-| **Bains** | Bains du Port | hygiène à 100 en 3 s; **bain tonique** 1,50 €: plus **Soigné 1,3** jusqu'à ce que la jauge repasse sous 50 | | 0,80 € la douche, 1,50 € le bain |
-| **Jardinières du balcon** | appartement | 4 cases; capucine 3 jours, géranium 4, pensée 2, basilic 3, ciboulette 2, fraisier 6; rien ne meurt; la pluie arrose | | graines 1 à 3 € au parc |
-| **Papillons du parc** | parc de la Colline | approche lente, coup de filet; six espèces; les pigeons bagués se **photographient** (ne s'attrapent pas) | | 1,50 à 6 € chez Cyprien |
-| **Tramway** | partout | rendez-vous et filatures (02, section 4); carnet des records d'Isma (chaque trajet sans attente) | | collection de tickets |
-| **La Vitrine** | commerces en déclin (Bazar) | fichier 02, section 5 | accueil et réserve | part des ventes |
+| Activité | Où et quand | S'ouvre quand | Règles en bref | Ce que fait chacun | Gain |
+|---|---|---|---|---|---|
+| **Midi pile** (service du midi) | brasserie, 12 h à 14 h; soir 19 h à 21 h en semaine | étape `visa-brasserie`, puis jeu libre | fichier 02, section 3 | salle et cuisine | 6 à 14 € par service pour un duo |
+| **La Tournée** (lâcher de journaux), **mécanique à repenser** | garage des triporteurs de l'imprimerie des Quais, 6 h à 8 h (créneau unique) | fin de l'étape `tournee`; en attendant, l'étape se joue en variante scène | fichier 02, section 8 (vues et cibles à reprendre avant tout prototype) | pilote et lanceur | 5 à 9 € (valeur de départ, à confirmer avec la mécanique repensée) |
+| **Course de triporteurs** | Circuit des Tanneurs, samedi 16 h (et entraînement libre) | fin de la suite 6, « Le dernier numéro » (elle-même ouverte à la fin de `tournee`) | un tour de 300 m, trois tours; l'un pédale en rythme (Z à la cadence d'une barre qui bat), l'autre dirige et freine (Q, D, S); contre le temps d'Oscar | pédale et guide | 4 à 12 € selon le temps, un fanion |
+| **Tir à la ficelle** | esplanade de la foire, 14 h à 22 h | `visas-complets` (les fêtes sont alors annoncées) | une baraque de lots suspendus à des ficelles: on tire avec une arbalète à bouchon pour couper la bonne ficelle; trois manches de six bouchons; **à deux**: l'un tire, l'autre manœuvre le tourniquet qui présente les lots (Z, S) et souffle la bonne ficelle | tireur et tourniquet | 1 € la partie; lots: fanions, badges, entrées de collection de cartes postales |
+| **Pêche du canal et du port** | canal (écluse, pont tournant), port; la nuit surtout pour le sandre et le silure | dès l'arrivée (la canne d'Aubrune suffit) | mini-jeu d'Aubrune (`peche.md`): ombres, ferrage, tension. **À deux**: l'autre tend l'épuisette (prise de qualité supérieure) | chacun sa ligne | table 3.1 |
+| **Chine aux Puces** | cour des Anciens Abattoirs, dimanche 8 h à 18 h; brocante en semaine | dès l'arrivée | fouilles sans pelle: on feuillette des caisses (même mini-jeu que les fouilles, sans la bêche); on trouve des objets de la collection des trouvailles; chaque caisse se renouvelle chaque dimanche | l'un feuillette, l'autre regarde la liste de Marcel (il sait ce qui manque) | trouvailles, 1 à 9 € |
+| **Photo de rue** | partout; 12 cartes postales | dès l'arrivée | cadrer un sujet à la bonne heure, à la bonne météo | l'un cadre, l'autre guette le bon moment | 1,20 € la carte au kiosque |
+| **Cabaret** | Moineau Gris, mardi à samedi 20 h à 1 h | après `ecriture-de-nuit` (lettre de Solange) | un set: 3 airs à deux instruments; l'ardoise de Zita donne les airs demandés par la salle; applaudissements mesurés | deux instruments | 12 € le set (duo) |
+| **Bains** | Bains du Port | dès l'arrivée | hygiène à 100 en 3 s; **bain tonique** 1,50 €: plus **Soigné 1,3** jusqu'à ce que la jauge repasse sous 50 | | 0,80 € la douche, 1,50 € le bain |
+| **Jardinières du balcon** | appartement | dès l'appartement | 4 cases; capucine 3 jours, géranium 4, pensée 2, basilic 3, ciboulette 2, fraisier 6; rien ne meurt; la pluie arrose | | graines 1 à 3 € au parc |
+| **Papillons du parc** | parc de la Colline | dès l'arrivée | approche lente, coup de filet; six espèces; les pigeons bagués se **photographient** (ne s'attrapent pas) | | 1,50 à 6 € chez Cyprien |
+| **Tramway** | partout | la Ceinture (0,50 €) dès `kiosque`; la Rapide et la gratuité dès `visas-complets` | rendez-vous et filatures (02, section 4); carnet des records d'Isma (chaque trajet sans attente) | | collection de tickets (3.8) |
+| **La Vitrine** | commerces en déclin (Bazar) | étape `visa-bazar` | fichier 02, section 5 | accueil et réserve | part des ventes (environ 20 € pour 6 minutes) |
 
-**Pourquoi un tarif modeste.** À Hautefonte, on gagne surtout en **variété**: aucun petit métier ne rapporte plus de 14 € à un duo pour 5 minutes; c'est la pêche qui paie le mieux (jusqu'à 70 € par joueur et par jour au poissonnier). Les petits métiers donnent des objets uniques, des recettes, des amitiés.
+**Pourquoi un tarif modeste.** À Hautefonte, on gagne surtout en **variété**: un petit métier de duo rapporte de 6 à 20 € pour 4 à 6 minutes (Midi pile 10 € en 4,2 minutes en moyenne, la Vitrine 20 € en 6 minutes), soit 2,4 à 3,3 € la minute pour le duo; la pêche garde le plafond le plus haut (jusqu'à 70 € par joueur et par jour au poissonnier). Les petits métiers donnent surtout des objets uniques, des recettes, des amitiés.
 
 ## 2. Les quatre fêtes (dimanche 14 de chaque saison)
 
@@ -74,7 +74,7 @@ Sur l'esplanade des péniches, des lampions, des tables, un orchestre. Les garde
   - THUY: Quatre euros. Sans sauce. Ce soir, la sauce est à la maison. Je vous l'offre.
   - ÉLOI: L'écluse monte. Le bal aussi. Aucun des deux ne sait où il va.
   - PHILIBERT: Lumière ! Sur les lampions ! Plus bas ! Vous êtes en lumière, mesdames, c'est un cadeau.
-  - JO: Ding ! Dernier tram à 22 h ! Après, c'est à pied. Ou à valse. Ding !
+  - JO: Ding ! Dernière rame à 23 h ! Après, c'est à pied. Ou à valse. Ding !
   - MAMADOU: Pas de course au bord du canal ! ... Pardon. Une valse, vous dites ? Je danse très mal, mais avec sérieux.
   - COLOMBE: Mesdames, messieurs, bonsoir. Je vous parle du bal. Je suis en retard, je danse.
 
@@ -120,11 +120,22 @@ Dernier jour de l'année: la ville allume ses vitrines. Concours des plus belles
   - VALCOURT: M'enfin, pour être tout à fait transparent, la ville est belle. Je ne dis jamais ça. Notez-le.
   - HORTENSE: Divin ! Absolument divin ! Ma vitrine a gagné. Non, celle d'Odile. Non, les deux. Divin !
   - ODILE: Papa disait: une vitrine est une promesse. Cette année, je la tiens à deux.
-  - JO: Ding ! Ce soir, je roule toute la nuit. C'est la plus belle nuit pour rouler.
+  - JO: Ding ! Ce soir, je roule jusqu'à la dernière rame. C'est la plus belle soirée pour rouler.
   - ÉLÉONORE: Une année de plus. Je les compte en vitrines, c'est plus doux.
   - CORBIÈRE: Excusez-moi. Je voudrais vous dire merci. Je n'ai pas de formule. La fête est la mienne.
   - OSCAR: Le dernier lâcher de l'année ! Vingt-quatre adresses ! Le douzième journal est pour vous.
   - ISMA: En fait, minuit, c'est une heure comme les autres. Mais on y fait plus attention. Je note.
+
+### 2.5 Replis et nouveauté de l'an 2
+
+Une fête ne dépend jamais d'une mécanique que les joueurs n'ont pas ouverte (Vitrine, Poste) ou qu'ils n'aiment pas: chaque fête a un repli sans rythme ni minuterie, et une nouveauté qui l'attend la deuxième année.
+
+| Fête | Repli si la Vitrine ou le Poste manquent | Nouveauté de l'an 2 |
+|---|---|---|
+| Grande braderie | **Le stand à deux**: l'un aligne les articles sur la table, l'autre écrit les prix à la craie et rend la monnaie, sans clients pressés; mêmes récompenses | une table des enfants (jouets d'occasion à 0,50 €) et une nouvelle étiquette « prix d'ami » |
+| Bal des quais | pas de repli: la friture, la danse et la musique n'utilisent ni la Vitrine ni le Poste | un air de bal choisi par la salle (la Marche de la Ceinture) |
+| Salon de la radio | **Le Poste en direct** devient une visite guidée de la tour (scène); le jeu radiophonique reste sans minuterie: on répond quand on veut, chacun à ses questions | une voix invitée à l'ouverture (Édouard, s'il a rencontré Édith) et une troisième série de questions |
+| Vitrines de fin d'année | **Concours sans clients**: à deux, on pose six articles dans une vitrine (l'un choisit, l'autre place), jugés sur l'harmonie par trois passants | un thème imposé par les juges (« la lumière », « le bleu ») |
 
 ## 3. Collections propres à la ville
 
@@ -161,32 +172,36 @@ Capucine (été), Géranium (printemps, été), Pensée (hiver, printemps), Œil
 
 ### 3.5 Recettes (14)
 
-| # | Recette | Source | Poste | Remarque |
-|---|---|---|---|---|
-| 1 | Sandre meunière | Léonce (visa) | plan, plaque | Midi pile |
-| 2 | Croque du Terminus | Léonce | plaque | Midi pile |
-| 3 | Soupe de poissons du port | Thuy | marmite | |
-| 4 | **Friture du canal** (repas spécial) | Thuy, 3 cœurs | friteuse et plan, à deux | **Beau parleur** (+10 % chez les commerçants) |
-| 5 | Gratin du primeur | Raymonde (braderie) | four | |
-| 6 | Fromage chaud aux noix | Raymonde | four | hiver (noix en bocal le reste de l'année) |
-| 7 | Pissaladière de Marius | suite 5 | four | |
-| 8 | Œufs en gelée du Terminus | Fernand | plan | |
-| 9 | Salade du jardin des simples | Cyprien | plan | |
-| 10 | Tarte aux mirabelles | Hortense | four | mirabelles en bocal hors été |
-| 11 | Chocolat de Hortense | fête d'hiver | plaque | |
-| 12 | Sablés du feuilleton | Colombe (salon) | four | |
-| 13 | Galette de l'imprimerie | Hector | plaque | |
-| 14 | Bouillon du Tram des Lumières | fête d'hiver | marmite | |
+| # | Recette | Source | Comment on l'obtient | Poste | Remarque |
+|---|---|---|---|---|---|
+| 1 | Sandre meunière | Léonce (visa) | étape `visa-brasserie`, au moins 6 clients servis | plan, plaque | Midi pile |
+| 2 | Croque du Terminus | Léonce | après le troisième service de midi en jeu libre | plaque | Midi pile |
+| 3 | Soupe de poissons du port | Thuy | amitié 1 cœur, en lui apportant un poisson du port | marmite | |
+| 4 | **Friture du canal** (repas spécial) | Thuy, 3 cœurs | amitié 3 cœurs (dialogue de 4.1) | friteuse et plan, à deux | **Beau parleur** (+10 % chez les commerçants) |
+| 5 | Gratin du primeur | Raymonde (braderie) | première Grande braderie (2.1) | four | |
+| 6 | Fromage chaud aux noix | Raymonde | amitié 2 cœurs | four | hiver (noix en bocal le reste de l'année) |
+| 7 | Pissaladière de Marius | suite 5 | lettre de Marius, après la suite 5 | four | |
+| 8 | Œufs en gelée du Terminus | Fernand | amitié 2 cœurs | plan | |
+| 9 | Salade du jardin des simples | Cyprien | amitié 1 cœur, en lui rapportant un papillon | plan | |
+| 10 | Tarte aux mirabelles | Hortense | invitation au salon de thé (lettre 9 de la section 6) | four | mirabelles en bocal hors été |
+| 11 | Chocolat de Hortense | fête d'hiver | première fête des Vitrines (2.4) | plaque | |
+| 12 | Sablés du feuilleton | Colombe (salon) | première fête du Salon (2.3) | four | |
+| 13 | Galette de l'imprimerie | Hector | fin de la suite 6 | plaque | |
+| 14 | Bouillon du Tram des Lumières | fête d'hiver | Jo la donne à bord du Tram des Lumières, la deuxième année (2.5) | marmite | |
 
 Trophée: le livre de recettes du Terminus.
 
 ### 3.6 Cartes postales et photos (12)
 
-Tour de l'Horloge (de la place; jour, beau), Hall aux douze horloges (matin), Voie 9 bis (5 h à 6 h), Canal du pont tournant (soir), Péniche *Marguerite* (aube), Place des Arcades (pluie), Vitrine du Bazar (la nuit, éclairée), La Gantière (23 h), Belvédère (panorama, brume), Tour hertzienne (vent), Tram n° 7 Gisèle (matin), Balcon du cinquième (coucher de soleil). Chaque carte se vend 1,20 € au kiosque; trophée: le présentoir de cartes de Nanou.
+Tour de l'Horloge (de la place; jour, beau), Hall aux douze horloges (matin), Voie 9 bis (5 h à 6 h), Canal du pont tournant (soir), Péniche *Marguerite* (aube), Place des Arcades (pluie), Vitrine du Bazar (la nuit, éclairée), La Gantière (23 h), Belvédère (panorama, brume), Tour hertzienne (vent), Tram n° 7 Gisèle (matin), Balcon du cinquième (coucher de soleil). Chaque carte se vend 1,20 € au kiosque; trophée: le présentoir de cartes de Nanou. **Comment on l'obtient:** par la photo de rue, une carte par sujet cadré à son heure et par sa météo; chaque carte reçoit un **tampon** d'Aubier quand on a résolu l'enquête du quartier qu'elle montre (12 tampons pour 12 cartes, collection de 02 §6).
 
 ### 3.7 Musiques (8)
 
-Générique du feuilleton, La Dernière, trois airs de Marius, Marche de la Ceinture, Chanson du pont tournant, Valse du Salon. Obtenus par suites, fêtes et partitions; trophée: le phonographe de la tour.
+Générique du feuilleton, La Dernière, trois airs de Marius, Marche de la Ceinture, Chanson du pont tournant, Valse du Salon. Trophée: le phonographe de la tour. **Comment on l'obtient:** Générique du feuilleton (fin de la suite du feuilleton), La Dernière (suite 4), les trois airs de Marius (suite 5; leurs partitions se vendent aussi chez Marcel, 3 à 8 €), Marche de la Ceinture (dixième ticket d'époque, voir 3.8), Chanson du pont tournant (première fête du Bal), Valse du Salon (première fête du Salon).
+
+### 3.8 Tickets d'époque (10)
+
+Remis par Isma (et glissés dans le carnet) à chaque nouveau record du carnet des records, c'est-à-dire chaque fois qu'un trajet jamais fait sans attente est accompli sur la Ceinture ou la Rapide: les dix premiers records donnent chacun un ticket d'époque (le premier est l'Indicateur de 1951; l'Indicateur de poche d'Isma n'en fait pas partie). Un ticket se rachète 2,50 € chez Marcel si on l'a en double. Le dixième ouvre la Marche de la Ceinture.
 
 ## 4. Cuisine et plats
 
@@ -198,7 +213,7 @@ L'appartement a une **vraie cuisine** dès le départ (cahier 4.2): plaque, four
 
 | Étape | Poste | Geste | Ce qu'on fait |
 |---|---|---|---|
-| 1 | plan | couper en rythme | vider et fariner quatre poissons (gardon, ablette, brème: achetables toute l'année à la halte) |
+| 1 | plan | couper en rythme | vider et fariner quatre poissons (gardon et brème toute l'année, ablette au printemps et en été, à la halle au poisson) |
 | 2 | friteuse | cuire (zone dorée) | chauffer l'huile jusqu'à la zone dorée |
 | 3 | friteuse | tenir et retourner | plonger, retourner, retirer à l'heure |
 | 4 | plan | assaisonner, dresser | sel de Thuy, citron, serviette |
@@ -220,28 +235,32 @@ Tous les prix sont des multiples de 0,10 € (cahier 4.6). Chaque commerçant a 
 | Sacs | sac de voyage (15 cases) | 250 € (reprise du sac précédent à moitié prix) |
 | Outils fins | hache, bêche, arrosoir, canne, filet, marteau (fins) | 120 € chacun |
 | Tenues | chemises, gilets, robes, manteaux, chapeaux | 6 à 40 € |
-| Meubles, série « Lampisterie » (atelier, fonte verte) | lampe d'atelier 12, étagère de fer 18, fauteuil de cuir 55, établi décoratif 40 | 12 à 55 € |
-| Meubles, série « Arcades » (pierre blonde, laiton) | console 40, miroir 35, rideau 14, tapis 20 | 14 à 60 € |
+| Meubles, série « Lampisterie » (atelier, fonte verte; 8) | lampe d'atelier 12, étagère de fer 18, fauteuil de cuir 55, établi décoratif 40, tabouret d'atelier 14, casier à outils 30, poêle de fonte 48, horloge d'atelier 26 | 12 à 55 € |
+| Meubles, série « Arcades » (pierre blonde, laiton; 8) | console 40, miroir 35, rideau 14, tapis 20, buffet 60, lustre à pampilles 45, banquette 50, paravent 38 | 14 à 60 € |
+| Meubles, série « Quais » (bois flotté, cordage, laiton marin; 7) | banc de péniche 28, table de pont 44, hublot lumineux 22, bouée suspendue 10, coffre de marin 42, hamac 24, lanterne de proue 18 | 10 à 44 € |
+| Meubles, série « Hauteurs » (noyer, laiton, radio; 7) | poste à lampes 60, bureau de noyer 55, lampe de bureau 20, étagère à disques 32, fauteuil d'écoute 50, rideau de studio 18, micro de décor 24 | 18 à 60 € |
 | Papiers peints et sols | rouleau 6, parquet (le m²) 4 | 4 à 8 € |
 | Salon de thé | thé 2,00, gâteau 3,00, chocolat 3,50 | |
 
 Chaque meuble existe en trois couleurs (cahier 4.2, R57). Galtier **n'achète rien aux joueurs** (c'est un magasin d'achat seulement, comme le cahier le dit pour les meubles).
 
+**Quarante-cinq meubles en six séries** (le décor est le plaisir principal de la ville, 01): Lampisterie 8 et Arcades 8 (ici), Quais 7 et Hauteurs 7 (ici), Pivoine 8 (5.2), Terminus 7 (5.7), soit 135 variantes de couleur. Chaque meuble est une fiche à copier (gabarit: nom, série, prix, trois couleurs, brique de comportement éventuelle: s'asseoir, ranger, éclairer); ajouter un meuble ne touche pas au code.
+
 ### 5.2 Bazar Pivoine (Odile)
 
-Quincaillerie fine, jouets (canard à roulettes 3,00), rubans, parapluies, cartes postales, pellicules (3,00), loupes à manche (4,00), plumes, curiosités. Série **« Pivoine »** (papiers fleuris 6, vitrine à gradins 48, comptoir à tiroirs 55, tapis 20) à l'étage, après la 5e étoile. Odile **achète** les curiosités (plumes, coquilles, fossiles): 0,80 à 4,00 €. Plafond 25 €.
+Quincaillerie fine, jouets (canard à roulettes 3,00), rubans, parapluies, cartes postales, loupes à manche (4,00), plumes, curiosités. Série **« Pivoine »** (8 meubles: papiers fleuris 6, vitrine à gradins 48, comptoir à tiroirs 55, tapis 20, présentoir à rubans 25, guéridon 30, lampe à franges 16, fauteuil crapaud 52) à l'étage, après la 5e étoile. Odile **achète** les curiosités (plumes, coquilles, fossiles): 0,80 à 4,00 €. Plafond 25 €.
 
 ### 5.3 Halles (Raymonde)
 
-Œufs 1,40 € (les œufs d'Aubrune sont mieux payés ici qu'à Aubrune: 1,00 maximum là-bas), œufs roux 2,00, beurre 2,50, fromages 3 à 8, légumes de saison 0,60 à 1,80. **Achète**: œufs, légumes, fruits (Aubrune: pommes 0,90), au prix le plus haut de la ville. Plafond 40 €.
+Œufs 1,40 € (les œufs d'Aubrune sont mieux payés ici qu'à Aubrune: 1,00 maximum là-bas), œufs roux 2,00, beurre 2,50, fromages 3 à 8, légumes de saison 0,60 à 1,80, pain de sucre 1,20 (pour la commande du service des haltes, section 7). **Achète**: œufs, légumes, fruits (Aubrune: pommes 0,90), au prix le plus haut de la ville. Plafond 40 €.
 
 ### 5.4 Kiosque de Nanou
 
-Journal 0,50, ticket de tram 0,50, plan 1,00, Indicateur 1,00, carte postale 0,40, pellicule 3,50, harmonica 8,00. **Achète** les cartes postales photographiées (1,20) et les photos développées. Plafond 15 €.
+Journal 0,50, ticket de tram 0,50, plan 1,00 (le premier est offert aux gardes: « Les gardes ne paient pas le premier plan. »), Indicateur 1,00, carte postale 0,40, harmonica 8,00. **Achète** les cartes postales photographiées (1,20) et les photos développées. Plafond 15 €.
 
 ### 5.5 Poissonnerie du port (halle au poisson)
 
-**Achète** tous les poissons de 3.1 aux prix de la table; plafond 70 € par joueur et par jour. Vend gardon, ablette, brème à 2,00 (garantit l'approvisionnement des étapes de toute saison).
+**Achète** tous les poissons de 3.1 aux prix de la table; plafond 70 € par joueur et par jour. Vend gardon à 3,00, ablette à 3,00 (printemps et été seulement) et brème à 5,00, toujours au-dessus du prix de rachat (2,40, 2,10 et 4,20): acheter pour revendre fait perdre de l'argent. Gardon et brème garantissent l'approvisionnement des étapes de toute saison.
 
 ### 5.6 Friterie du Pont-Tournant (Thuy)
 
@@ -249,7 +268,7 @@ Friture du jour 4,00 (faim +50), soupe de poissons 3,00. **Achète** les poisson
 
 ### 5.7 Brocante de Marcel et Puces
 
-**Achète** les trouvailles (table 3.3), les objets d'Aubrune (vieilles pièces à 3,00), les livres, disques et partitions. Plafond 30 €. **Vend** disques et partitions (3 à 8 €).
+**Achète** les trouvailles (table 3.3), les objets d'Aubrune (vieilles pièces à 3,00), les livres, disques et partitions. Plafond 30 €. **Vend** disques et partitions (3 à 8 €) et la série **« Terminus »** (gare et horloges, meubles reconditionnés, 7): banc de quai 30, horloge de hall 45, valise de cuir 15, casier de consigne 35, lampe de quai 22, tableau des départs 40, chariot à bagages 28.
 
 ### 5.8 Herboristerie du parc (Cyprien)
 
@@ -282,8 +301,8 @@ Elles arrivent à l'appartement (boîte aux lettres du palier), au plus deux par
 
 **Intention.** Aubrune a sa commande du train du samedi (cahier 4.1). La Q8 recommande « un équivalent par lieu ». Celui de Hautefonte est **la commande du service des haltes**, qui lie les deux lieux.
 
-- **Quand**: chaque lundi, à la paie, Casimir remet un bon de 3 à 5 lignes: ce dont les haltes de la Petite Ligne manquent (Aubrune d'abord, puis d'autres): 2 rubans, 1 pellicule, 6 pains de sucre, 1 parapluie de service, 3 cartes postales.
-- **Où se procurer**: **uniquement dans les boutiques de Hautefonte** (toutes en stock, toute saison, voir section 5); jamais un objet de saison.
+- **Quand**: chaque lundi, à la paie, Casimir remet un bon de 3 à 5 lignes: ce dont les haltes de la Petite Ligne manquent (Aubrune d'abord, puis d'autres): 2 rubans, 1 loupe à manche, 6 pains de sucre, 1 parapluie de service, 3 cartes postales. **Chaque ligne est nommée pour un habitant d'Aubrune** (« 2 rubans pour Odette », « 6 pains de sucre pour Firmin »), et celui-ci a une réplique en la recevant.
+- **Où se procurer**: **uniquement dans les boutiques de Hautefonte** (toutes en stock, toute saison, voir section 5: rubans et parapluies au Bazar, pains de sucre aux Halles, cartes postales au kiosque); jamais un objet de saison.
 - **Livraison**: par le train à Aubrune (gratuit), remise à Firmin qui signe; **ce qui manque est reporté sans pénalité** (la semaine suivante), comme à Aubrune.
 - **Récompense**: 8 à 14 € par commande, un petit plus à chaque cinquième (un meuble de bureau pour la halte), et une ligne dans la Gazette (« La halte d'Aubrune est ravitaillée »).
 - **Pourquoi**: elle donne une raison de **retourner à Aubrune** sans qu'Aubrune manque. Firmin, Odette et Solange ont des répliques du lundi. L'histoire n'en dépend jamais.
@@ -295,7 +314,7 @@ Elles arrivent à l'appartement (boîte aux lettres du palier), au plus deux par
 | Saison | Ce qu'on voit | Ce qui change |
 |---|---|---|
 | Printemps | marronniers en fleurs, stores relevés, la Grande braderie | tanche et ablette; pivoines au Bazar |
-| Été | terrasses, canal bleu, Bal des quais, le parc plein de papillons | silure et carpe; tram bondé; glaces aux Escaliers |
+| Été | terrasses, canal bleu, Bal des quais, le parc plein de papillons | silure et carpe; tram bondé; glaciers sur les Escaliers (décor) |
 | Automne | brouillard sur les quais, feuilles d'or sur les Hauteurs, Salon de la radio | sandre et anguille; mirabelles en fin d'été; brume |
 | Hiver | neige légère, enseignes allumées dès 16 h, vitrines illuminées | brochet; chocolat; le canal gèle (pêche au trou aux Quais) |
 
@@ -303,15 +322,15 @@ Elles arrivent à l'appartement (boîte aux lettres du palier), au plus deux par
 |---|---|
 | Beau | terrasses pleines, ablette, papillons; le tram rapide (Isma: « neuf secondes d'avance ») |
 | Couvert | tout est plus gris; carpe, perche; peu de passants aux Hauteurs |
-| Pluie | trams bondés et sonnettes plus fortes; les jardinières s'arrosent seules; Puces sous bâches (rares trouvailles ×1,5); cabaret plein; la Tournée est glissante |
+| Pluie | trams bondés et sonnettes plus fortes; les jardinières s'arrosent seules; Puces sous bâches (rares trouvailles ×1,5); cabaret plein |
 | Brume | la tour de l'Horloge disparaît (on se repère à sa lueur); canal silencieux; carpe et brochet |
-| Neige | le canal gèle, le tram de nuit est gratuit (Jo: « Ding, pour la neige »); pêche au trou; boules de neige aux Escaliers |
+| Neige | le canal gèle, le dernier tram est gratuit (Jo: « Ding, pour la neige »); **pêche au trou** aux Quais (même mini-jeu, un seul poste: le trou; l'autre tend l'épuisette; brochet seulement; mêmes prix, table 3.1) |
 
 **Objets d'histoire**: aucun ne dépend de la saison ni de la météo (fichier 05, section 1).
 
 ## 9. Ordres de grandeur d'argent (simulation par script)
 
-Script: `docs/jeux/jeu-1/refonte/hautefonte/simulation-economie-hautefonte.py` (graine fixe 512, 5 000 jours par profil). Hypothèses: 25 %, 40 % ou 55 % de la journée à gagner de l'argent; la moitié aux petits métiers de duo (Vitrine 20 € en 6 minutes, Midi pile 10 € en 4,2 minutes, Tournée 7 € en 5 minutes), l'autre à la pêche du canal (0,75 prise par minute, prix du tableau 3.1, plafond de 70 €); paie du lundi 30 € par semaine.
+Script: `docs/jeux/jeu-1/refonte/hautefonte/simulation-economie-hautefonte.py` (graine fixe 512, 5 000 jours par profil). Hypothèses: 25 %, 40 % ou 55 % de la journée à gagner de l'argent; la moitié aux petits métiers de duo (Vitrine 20 € en 6 minutes, Midi pile 10 € en 4,2 minutes, Tournée 7 € en 5 minutes, mécanique à repenser), l'autre à la pêche du canal (0,75 prise par minute, prix du tableau 3.1, plafond de 70 €); paie du lundi 30 € par semaine.
 
 | Profil | Euros par jour et par joueur (moyenne, de 5 % à 95 %) | Jours pour un sac de voyage (250 €) | Jours pour 3 outils fins (360 €) | Jours pour 600 € de décor |
 |---|---|---|---|---|
@@ -320,3 +339,17 @@ Script: `docs/jeux/jeu-1/refonte/hautefonte/simulation-economie-hautefonte.py` (
 | Appliqué (55 %) | 39,7 (30 à 52) | 5,7 | 8,2 | 13,7 |
 
 Lecture: les revenus sont du même ordre qu'à Aubrune (21,8 à 41,1 €), mais les prix de Hautefonte sont plus élevés: le sac et les outils fins s'obtiennent en 6 à 14 jours, la décoration complète du cinquième reste un but de plusieurs semaines. Rien n'est requis par l'histoire. Le modèle est grossier (ni fêtes, ni commandes, ni ventes des produits d'Aubrune); à recaler au jalon J4 (Métropole).
+
+## 10. Les sept jours de la semaine
+
+Un rendez-vous par jour, jamais une obligation (01, section 3). Valeurs de départ, réglables.
+
+| Jour | Rendez-vous | Récompense |
+|---|---|---|
+| Lundi | la paie de 30 € et la commande du service des haltes (section 7) | 8 à 14 € par commande, lettre du service |
+| Mardi | le cabaret rouvre et la brocante de Marcel (mardi à samedi, 14 h à 18 h) | premier set de la semaine: 12 € et un air demandé de plus à l'ardoise |
+| Mercredi | arrivage à la halle au poisson: une prise rare est « besoin du jour » (+50 %) | le prix rare ×1,5 sur la première prise de la journée |
+| Jeudi | Hector tire la Gazette à 11 h (Casimir reçoit à la même heure) | un article sur les gardes et une carte postale d'abonné (1,20 €) |
+| Vendredi | service du soir de Midi pile, 19 h à 21 h, avec une grande table | pourboires doublés sur la grande table (jusqu'à 14 €) |
+| Samedi | course de triporteurs, 16 h | 4 à 12 € selon le temps et un fanion |
+| Dimanche | les Puces, 8 h à 18 h (les fêtes tombent le dimanche 14) | une caisse neuve et ses trouvailles, 1 à 9 € |

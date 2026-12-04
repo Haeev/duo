@@ -5,9 +5,9 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 ## 1. Principes communs aux six mécaniques
 
 - **Deux joueurs toujours, jamais un spectateur.** Chaque mécanique donne à chacun un poste actif et une information que l'autre n'a pas; la parole est l'outil. Aucun signal ni émote entre joueurs (R14): on se parle.
-- **Un seul des deux présent dans le lieu** (l'autre est ailleurs, en train de pêcher à Aubrune par exemple): le poste vide est tenu par un habitant, plus lentement, avec des gains réduits à 60 %; l'autre peut prendre la place à tout moment (CA-31: tout se fait seul, sauf les trois scènes de dénouement).
+- **Un seul des deux présent dans le lieu** (l'autre est ailleurs dans Hautefonte, ou à Aubrune): seul, le joueur passe d'un poste à l'autre avec un temps de trajet, comme à Aubrune (cahier 6.3). Seuls Midi pile et la Vitrine acceptent un habitant suppléant au poste vide, à 60 % des gains; aucun habitant ne tient le pupitre des Rapprochements, la régie du Poste ni le triporteur, car il annulerait l'asymétrie. CA-31 ne vise qu'Aubrune: à Hautefonte, le seul dénouement qui exige les deux joueurs est le conseil suivi du classeur (comptés comme un seul dénouement), en plus du train et du repas spécial (cahier 2.1). L'étape `nuit-9bis` se joue seul.
 - **Jamais d'échec qui coûte un objet rare ou un lieu de l'histoire.** Une mécanique ratée donne moins (pourboire, étoile, indice), jamais rien de perdu (cahier 2.4).
-- **Aide réglable** (0, 25, 50 %): elle élargit les fenêtres de temps (rythme de la radio, accueil du coup de feu, freinage du triporteur) et ralentit les clients, jamais plus de 50 %. Chaque mécanique dit ce qu'elle élargit.
+- **Aide réglable par joueur** (0, 25, 50 %): elle ne touche que les fenêtres et les indices du poste de ce joueur (accueil du coup de feu, freinage du triporteur, champs qui clignotent), jamais plus de 50 %. Ce qui est partagé (patience des clients, attentes aux arrêts, repères du Poste) suit le réglage le plus haut des deux joueurs, et l'écran le dit (« Aide partagée: 50 % »). Chaque mécanique dit ce qu'elle élargit.
 - **Déconnexion d'un joueur**: le jeu se met en pause pour l'autre (cahier 4.11), la mécanique reprend à l'état exact.
 - **Touches** (cahier 5, lues par `KeyboardEvent.code`): Z, Q, S, D pour se déplacer ou viser, Espace pour l'action, Maj pour l'effort, A et E (ou flèches) pour tourner la caméra, C carnet, G coup d'œil, X ranger, Échap pause. **Tout se joue au clavier**; la souris est un complément (indiqué pour chaque mécanique).
 - **Tout est donnée.** Chaque mécanique est un nouveau type de contenu: un schéma, un gabarit commenté, une recette d'ajout de dix lignes, un test « exemplaire factice » (CLAUDE.md, gabarits). Les briques sont nommées en fin de section.
@@ -17,22 +17,21 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 
 | Rang | Mécanique | Ce qu'elle apporte | Risque de développement | Dépend de |
 |---|---|---|---|---|
-| 1 | **Midi pile**: le service du midi à la brasserie | un coup de feu à deux postes, drôle, immédiat | faible (réutilise cuisine et déplacements) | cuisine (`cuisine.md`), commerces |
-| 2 | **Les correspondances**: le tramway et ses rendez-vous | se retrouver à distance, filature | faible à moyen (un horaire, deux lignes, des événements de calendrier) | horloge, lieux chargés par quartier |
-| 3 | **La Vitrine**: relancer un commerce en déclin | un petit commerce qui grossit, déco utile | moyen (réutilise mode déco, vente, passants composés) | mode déco, passants composés |
-| 4 | **Les Rapprochements**: l'enquête dans les archives | croiser des papiers à deux, le cœur de l'enquête | moyen (interface de documents, aucune physique) | carnet, dialogues |
-| 5 | **Le Poste**: la radio en direct à deux | rythme coordonné (voix et bruitages) | moyen à élevé (mini-jeu de rythme à deux, scénario ramifié) | musique à deux (Aubrune), dialogues à choix |
-| 6 | **La Tournée**: le triporteur et les journaux | conduite et lancer à deux sur un seul véhicule | élevé (véhicule libre, lancer, obstacles, réseau) | brique « véhicule » (draisine d'Aubrune) |
+| 1 | **Les Rapprochements**: l'enquête dans les archives | croiser des papiers à deux, le cœur de l'enquête | moyen (interface de documents, aucune physique) | carnet, dialogues |
+| 2 | **Les correspondances**: le tramway et ses rendez-vous | se retrouver à distance, filature | faible à moyen (un horaire, deux lignes, des événements de calendrier) | horloge, zones d'un seul lieu (ADR 0022) |
+| 3 | **Midi pile**: le service du midi à la brasserie | un coup de feu à deux postes, drôle, immédiat | faible (réutilise cuisine et déplacements) | cuisine (`cuisine.md`), commerces |
+| 4 | **La Vitrine**: relancer un commerce en déclin | un petit commerce qui grossit, déco utile | moyen (réutilise mode déco, vente, passants composés) | mode déco, passants composés |
+| 5 | **Le Poste**: la radio en direct à deux | une émission lue à deux, voix et bruitages | moyen à élevé (rail de repères à reprendre avant prototype) | musique à deux (Aubrune), dialogues à choix |
+| 6 | **La Tournée**: le triporteur et les journaux | conduite et lancer à deux sur un seul véhicule | élevé, **à repenser** (vues, cibles) | brique « véhicule » (draisine d'Aubrune) |
 
-### Ma recommandation: les trois à faire en premier
+### Ordre de production recommandé
 
-1. **Les Rapprochements** (rang 4): c'est le cœur de l'histoire (le bureau 512, le registre, le comptable). Aucun jeu de physique, une interface de papiers et une logique de données: peu de risque, grande singularité. Sans elle, la suite principale perd son identité.
-2. **Les correspondances** (rang 2): elles font de la ville un réseau et servent partout (rendez-vous, filature, alibis, trajets). Peu de code (un horaire et des événements), et la sensation « on est séparés, on se parle » est tout de suite là.
-3. **La Vitrine** (rang 3): elle porte la deuxième grande suite (le Bazar Pivoine), le repeuplement exigé par le cahier (« la clientèle du commerce aidé grossit »), et c'est un gabarit réutilisable (une auberge à Combe-Veilleuse).
+1. **Les Rapprochements**: c'est le cœur de l'histoire (le bureau 512, le registre, le comptable). Aucun jeu de physique, une interface de papiers et une logique de données: peu de risque, grande singularité. Sans elle, la suite principale perd son identité.
+2. **Les correspondances**: elles font de la ville un réseau et servent partout (rendez-vous, filature, alibis, trajets). Peu de code (un horaire et des événements), et la sensation « on est séparés, on se parle » est tout de suite là. Deux points sont tranchés ici: Hautefonte est un seul lieu dont les quartiers sont des zones (ADR 0022), et sauter un voyage raccourcit la scène sans changer l'heure d'arrivée (section 4).
+3. **Midi pile**: la moins risquée, déjà presque écrite (réutilise la cuisine, la fiche d'un client, le comptoir). Elle sert de tutoriel de poste à deux dès l'acte 1.
+4. **La Vitrine**: après correction, le second joueur a son poste (le fournisseur) et ses coups de feu ne chevauchent plus Midi pile. Elle porte la deuxième grande suite (le Bazar Pivoine), le repeuplement exigé par le cahier (« la clientèle du commerce aidé grossit »), et c'est un gabarit réutilisable (une auberge à Combe-Veilleuse).
 
-**Quatrième de remplacement, presque gratuite:** Midi pile (réutilise la cuisine, la fiche d'un client, le comptoir). Elle sert de tutoriel de poste à deux dès l'acte 1.
-
-**À garder pour après:** le Poste et la Tournée. Elles sont les plus spectaculaires, mais leurs risques (rythme à deux en réseau, véhicule libre) justifient un prototype séparé. Leurs étapes dans l'histoire ont une version « scène » (fichier 05).
+**À garder pour après, en prototype séparé:** le Poste (le rail est à reprendre avant prototype) et la Tournée (« à repenser »). Leurs étapes dans l'histoire ont une version « scène » (fichier 05).
 
 ### Pistes écartées, et pourquoi
 
@@ -54,11 +53,11 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 **Règles pas à pas.**
 
 1. À l'ouverture, Léonce donne l'**ardoise du jour**: 3 plats parmi les recettes que le duo connaît (au moins 2 simples, 1 plat « brasserie »), plus un plat imposé.
-2. 10 à 24 clients arrivent par vagues, assis à 8 tables. Chaque client est un **type** (un pressé, un gourmand, une dame au chapeau, deux amoureux, un critique, un enfant): il a une patience (90 à 180 secondes de jeu) et un tic (une réplique).
-3. **Poste Salle** (Z Q S D pour se déplacer, Espace pour prendre une commande ou servir une table): il voit les clients, leur humeur (onomatopée au-dessus de la tête), leur table, leur plat quand il est servi, mais la commande n'apparaît que comme une **vignette** (« un poisson, sans sauce, pour la dame au chapeau »).
+2. 10 à 24 clients arrivent par vagues, assis à 8 tables. Chaque client est un **type** (un pressé, un gourmand, une dame au chapeau, deux amoureux, un critique, un enfant): il a une patience de 30 à 60 secondes réelles (le service entier dure 4 min 10 réelles) et un tic (une réplique).
+3. **Poste Salle** (Z Q S D pour se déplacer, Espace pour prendre une commande ou servir une table): il voit les clients, leur humeur (onomatopée au-dessus de la tête), leur table, leur plat quand il est servi, mais la commande n'apparaît que comme une **vignette** (« un poisson, sans citron, pour la dame au chapeau »), qui correspond au ticket de la Cuisine (« Sandre meunière, sans citron »).
 4. **Poste Cuisine** (Z Q S D pour se déplacer entre le gril, la plonge et le plan de travail, Espace pour agir): il voit les **tickets** (le texte exact: « Sandre meunière, sans citron »), le temps de cuisson, les assiettes prêtes, mais pas les tables ni les clients. Chaque plat utilise un geste de cuisine (couper en rythme, retourner à l'heure, dresser, voir `cuisine.md`) réduit à 3 à 6 secondes.
-5. Le **passe-plat** relie les deux: le cuisinier pose l'assiette (« ticket 5 prêt ! », cloche), le serveur la prend à l'appui d'Espace. Les numéros de ticket et les numéros de table sont différents: il faut se les dire (« le 5 c'est la dame au chapeau, table des fenêtres »).
-6. **Échange de postes**: au crochet à tabliers, Espace pour passer sa casquette; l'autre joueur doit le faire aussi dans les 5 secondes, les deux changent ensemble.
+5. Le **passe-plat** relie les deux: le cuisinier pose l'assiette (« ticket 5 prêt ! », cloche), le serveur la prend à l'appui d'Espace. Les numéros de ticket et les numéros de table sont différents: il faut se les dire (« le 5 c'est la dame au chapeau, table des fenêtres »). La Salle ne voit une assiette au passe que par son numéro seul (« 5 »), jamais son contenu: elle l'attribue à une table en écoutant la Cuisine.
+6. **Échange de postes**: au crochet à tabliers, Espace pour passer sa casquette; l'autre joueur doit le faire aussi dans les 5 secondes, les deux changent ensemble; sans réponse dans les 5 secondes, l'échange est annulé et chacun garde son poste. Aucun coup de feu de la Vitrine ne tombe sur ce créneau (voir section 5).
 7. Fin à 14 h: Léonce compte les **pourboires** (0,20 à 1 € par table servie, plus un petit bonus par tranche de 5 clients sans attente). Un client parti sans manger ne rapporte rien et n'est pas puni; une assiette froide est un pourboire réduit, jamais une amende.
 
 **Touches.** Z Q S D, Espace, Maj pour courir (endurance), X pour lâcher ce qu'on porte. Souris: aucune.
@@ -76,11 +75,11 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 | Après la première suite secondaire | 3 | 20 clients, le critique de la Gazette, plat imposé |
 | Pendant la suite | 4 à 5 | 24 clients, service du soir, « soirée spéciale » aux fêtes |
 
-**Récompenses.** Pourboires (6 à 14 € par service pour un duo), recettes de la brasserie (4 des 14 recettes du lieu, 08 section 5), tablier de brasserie (tenue), amitié de Léonce.
+**Récompenses.** Pourboires (6 à 14 € par service pour un duo), les 2 recettes de brasserie de Léonce (sandre meunière et croque du Terminus, 08 section 3.5), tablier de brasserie (tenue), amitié de Léonce.
 
 **Ce qui est drôle.** Les types de clients ont des tics écrits (le critique note tout sur une serviette; un enfant commande « la même chose que la dame, mais sans la dame »); Léonce hurle les ordres en vieux français de cuisine; une assiette oubliée sous la cloche sort deux services plus tard, à un client qui n'a rien commandé et qui la mange quand même; le tablier est trop grand pour l'un des deux.
 
-**Aide.** Patience des clients +25 % ou +50 %.
+**Aide.** Patience des clients +25 % ou +50 % (état partagé: le réglage le plus haut des deux joueurs).
 
 **Briques de données.**
 - `service` (lieu, créneau, ardoise de base, nombre de tables, plafond de clients, pourboire par table).
@@ -92,38 +91,39 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 
 **Intention.** Faire de la ville un réseau où l'on est séparés par des minutes et réunis par la parole. Ce n'est pas un jeu de conduite: les joueurs sont des voyageurs. Les rendez-vous et les filatures sont des énigmes d'horaires.
 
-**Le réseau** (détails au fichier 03): une ligne circulaire à sens unique, **la Ceinture** (ligne A: Gare, Quais, Arcades, Hauteurs, Gare), et une ligne droite **la Rapide** (ligne B: Gare et Arcades, dans les deux sens). Quatre arrêts principaux, un seul sens sur la Ceinture: aller de la Gare aux Hauteurs prend 30 minutes par la Ceinture, 18 en changeant aux Arcades; revenir des Hauteurs à la Gare prend 10 minutes. Ce sens unique rend les correspondances intéressantes.
+**Le réseau** (détails au fichier 03): une ligne circulaire à sens unique, **la Ceinture** (ligne A: Gare, Quais, Arcades, Hauteurs, Gare), et une ligne droite **la Rapide** (ligne B: Gare et Arcades, dans les deux sens). Quatre arrêts principaux, un seul sens sur la Ceinture: aller de la Gare aux Hauteurs prend 30 minutes par la Ceinture, 21 en changeant aux Arcades (8 de Rapide, 3 de correspondance, 10 de Ceinture), hors attente; revenir des Hauteurs à la Gare prend 10 minutes. Ce sens unique rend les correspondances intéressantes. Hautefonte est un seul lieu dont les quartiers sont des zones (ADR 0022): le tram relie des zones, il ne charge pas des lieux séparés. La grille complète (départs, correspondance, rame supprimée) est au fichier 03, section 3.
 
 **Règles pas à pas.**
 
-1. Chaque arrêt a un **panneau d'horaire** lu au monde (Espace) et un **Indicateur** dans le carnet (page de l'onglet « Carte »): le prochain tramway de chaque ligne, avec l'heure exacte (au moins 12 minutes d'écart sur la Ceinture, 20 sur la Rapide, de 6 h à 22 h; un petit service de nuit de 22 h à 24 h chaque heure).
-2. On monte en appuyant sur Espace devant la portière quand le tram est à quai; le **ticket** (0,50 €, ou gratuit avec le badge de service dès l'acte 1) est poinçonné par la conductrice. On descend à l'arrêt de son choix (une courte scène de 15 à 25 secondes, pendant laquelle les deux joueurs peuvent parler avec les voyageurs et la conductrice, ou rester à regarder la ville défiler par les vitres).
+1. Chaque arrêt a un **panneau d'horaire** lu au monde (Espace) et un **Indicateur** dans le carnet (page de l'onglet « Carte »): le prochain tramway de chaque ligne, avec l'heure exacte (Ceinture: départs de la Gare à h 00, h 12, h 24, h 36 et h 48 de 6 h à 22 h, puis une dernière rame à 23 h; Rapide: départs de la Gare et des Arcades à h 00, h 20 et h 40 de 6 h à 22 h, derniers départs à 21 h 40; correspondance minimale de 3 minutes aux Arcades), et la ligne imprimée au bas de la page (règle 6).
+2. On monte en appuyant sur Espace devant la portière quand le tram est à quai; le **ticket** (0,50 €, ou gratuit avec le badge de service à partir de `visas-complets`) est poinçonné par la conductrice. On descend à l'arrêt de son choix (une courte scène de 15 à 25 secondes, pendant laquelle les deux joueurs peuvent parler avec les voyageurs et la conductrice, ou rester à regarder la ville défiler par les vitres).
 3. Le trajet coûte du **temps de jeu**: 10 minutes par arrêt sur la Ceinture, 8 minutes sur la Rapide, plus l'attente à l'arrêt. Une horloge, jamais deux.
-4. **Les rendez-vous** (type `rendez-vous`): un habitant a besoin que deux personnes soient à deux endroits en même temps. Chaque joueur reçoit sa **moitié de l'énoncé** (une note manuscrite avec ses contraintes: « tu ne dois pas être vu avant 15 h 20 », « le 7 est en retard le jeudi »). Il faut se les dire, composer un trajet, puis chacun prend son tram. On vérifie au moment où les deux sont à leur place.
-5. **Les filatures** (type `filature`): un suspect suit un itinéraire fixe; chaque arrêt a une **fenêtre d'observation** (on voit celui qui monte ou descend si on est sur le quai ou dans le tram qui passe). Un joueur est dans le tram, l'autre guette à un arrêt: ils déduisent où va le suspect avant qu'il y arrive. Aucun échec: le suspect part, on reprend sa trace à l'arrêt suivant (un indice de moins sur la photo).
-6. **Alibis**: un suspect dit « j'ai pris la Ceinture de 21 h 12 » et les joueurs vérifient dans l'Indicateur si c'est possible (en petit, au bas de la page: « le mardi, la Ceinture de 21 h 12 ne circule pas »).
+4. **Les rendez-vous** (type `rendez-vous`): un habitant a besoin que deux personnes soient à deux endroits en même temps. Chaque joueur reçoit sa **moitié de l'énoncé** (une note manuscrite avec ses contraintes: « tu ne dois pas être vu avant 15 h 20 », « le 7 est en retard le jeudi »). Il faut se les dire, composer un trajet, puis chacun prend son tram. On vérifie au moment où les deux sont à leur place, avec une tolérance d'une minute de jeu avant ou après l'heure dite; en retard, le rendez-vous est reporté (« demain, même heure ») et rien n'est perdu.
+5. **Les filatures** (type `filature`): un suspect suit un itinéraire fixe; chaque arrêt a une **fenêtre d'observation** (on voit celui qui monte ou descend si on est sur le quai ou dans le tram qui passe). Un joueur est dans le tram, l'autre guette à un arrêt: ils déduisent où va le suspect avant qu'il y arrive. Aucun échec: le suspect part, on reprend sa trace à l'arrêt suivant (un indice de moins sur la photo). Une filature rapporte une conclusion au carnet (où va le suspect et à quelle heure): complète si les deux arrêts clés sont observés, partielle sinon, auquel cas la filature se rejoue.
+6. **Alibis**: un suspect dit « j'ai pris la Ceinture de 21 h 12 » et les joueurs vérifient dans l'Indicateur si c'est possible (en petit, au bas de la page, sans jour de semaine: « La Ceinture de 21 h 12 est supprimée jusqu'à nouvel ordre (travaux du pont). »).
 
 **Touches.** Z Q S D pour marcher, Espace pour monter, descendre, lire un panneau, G (coup d'œil) pour voir « le prochain tram » en flèche, C pour l'Indicateur. Souris: clic sur les arrêts de la page de carte pour choisir sa destination.
 
 **Ce que fait chaque joueur.** Chacun a son trajet et sa moitié de consigne; l'un est souvent en retard sur l'autre, ils comparent leurs montres en riant.
 
-**Durée.** Un trajet: 15 à 25 secondes réelles plus l'attente. Un rendez-vous: 6 à 10 minutes. Une filature: 10 à 15 minutes. Les voyages ordinaires peuvent être sautés d'un appui (la scène du tram est une option de charme, jamais obligatoire).
+**Durée.** Un trajet: 15 à 25 secondes réelles plus l'attente. Un rendez-vous: 6 à 10 minutes. Une filature: 10 à 15 minutes. Sauter la scène d'un voyage la raccourcit seulement: il n'y a qu'une horloge, donc le joueur arrive à l'heure réelle d'arrivée du trajet, et les rendez-vous et les alibis tiennent (la scène du tram est une option de charme, jamais obligatoire).
 
 **Progression sur 15 heures.**
 
 | Moment | Ce qui s'ouvre |
 |---|---|
-| Acte 1 (visa des Bains) | la Ceinture; le premier rendez-vous (Isma au dépôt) |
-| Fin de l'acte 1 | la Rapide, le badge de service gratuit |
+| Acte 1 (étape `kiosque`) | la Ceinture, payante (0,50 €) |
+| Acte 1 (visa des Bains) | le premier rendez-vous: Isma t'attend aux Bains à midi ou au dépôt des trams à 16 h |
+| Fin de l'acte 1 (`visas-complets`) | la Rapide, le badge de service gratuit |
 | Acte 2 (les alibis) | la première filature, l'Indicateur complet |
-| Acte 3 | le service de nuit, les « rendez-vous doubles » (trois lieux) |
+| Acte 3 | la dernière rame de 23 h, les « rendez-vous doubles » (un lieu par joueur, à la même heure: Casimir reçoit à 11 h et Hector tire la Gazette à 11 h) |
 | Suites secondaires | filatures de l'inspectrice, rendez-vous du Bazar et du cabaret |
 
 **Récompenses.** Collection de **tickets** (10 tickets d'époque pour la collection « cartes postales et photos »: l'Indicateur de 1951, le ticket du premier tram, etc.), casquette de conductrice (tenue), amitié de Jo et d'Isma, le record d'Isma (chaque trajet sans attente est noté dans un petit carnet).
 
 **Ce qui est drôle.** Jo annonce les arrêts avec une petite phrase différente chaque fois; Isma sait que « le 7 est en retard le jeudi » et le jeudi le 7 est en retard, l'annonce dit « le 7 est en retard, conformément à ce qu'Isma avait prévu »; les voyageurs commentent la dernière affaire de l'inspectrice; une correspondance manquée de justesse fait applaudir tout le tram.
 
-**Aide.** Les attentes aux arrêts sont réduites de 25 % ou 50 % pour les rendez-vous seulement (jamais les horaires lus).
+**Aide.** Les attentes aux arrêts sont réduites de 25 % ou 50 % pour les rendez-vous seulement (jamais les horaires lus); état partagé: le réglage le plus haut des deux joueurs.
 
 **Briques de données.**
 - `ligne-de-tram` (id, arrêts dans l'ordre, sens, durées entre arrêts, fréquence, plage horaire).
@@ -140,28 +140,31 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 
 **Règles pas à pas.**
 
-1. **Le matin** (au plus 3 minutes réelles, avant l'ouverture à 9 h): un des deux compose la vitrine à la souris dans une vue du dessus limitée à la vitrine (cadre de 2 m sur 1,5 m): on pose des articles du magasin (ou des objets du sac) sur des gradins, un fond de couleur, une affichette. Le thème choisi (« Rentrée », « Voyage », « Fête », « Cadeau ») donne un bonus de passage à certains passants.
+1. **Le matin** (au plus 3 minutes réelles, avant l'ouverture à 9 h), deux postes. Le **compositeur** compose la vitrine à la souris dans une vue du dessus limitée à la vitrine (cadre de 2 m sur 1,5 m): il pose sur des gradins les articles qu'on lui passe, un fond de couleur, une affichette. Le **fournisseur** voit le stock des rayons et de la réserve (articles, quantités, objets du sac) et les **envies du jour** (3 à 5 étiquettes que la rue cherche aujourd'hui); il passe les articles au compositeur (Espace), qui ne voit que le nom de ce qu'on lui passe: il faut se dire « je te passe le canard ? ». Le thème choisi (« Rentrée », « Voyage », « Fête », « Cadeau ») donne un bonus de passage à certains passants.
 2. **La journée** (de 9 h à 18 h): des **passants composés** (type de passant, une envie en une ligne) défilent devant la vitrine, 5 à 60 par jour selon les étoiles. Un passant s'arrête si la vitrine montre un article qui répond à son **envie** (une étiquette: « cadeau », « utile », « curieux », « enfant », « fête »). Un passant arrêté entre ou passe.
-3. **Deux coups de feu par jour** (12 h et 16 h, 90 secondes réelles chacun): quand une cloche sonne, les joueurs passent derrière le comptoir. L'un fait l'**accueil**: il parle aux clients (Espace), voit l'envie (« un cadeau pour mon beau-frère qui a tout, sauf de l'humour ») et propose un article parmi trois. L'autre est à la **réserve** (Z Q S D, Espace): il voit les étiquettes des articles en rayon (il sait ce qui existe) mais pas le client; il rapporte l'article demandé et fait le paquet. Il faut dire « un cadeau humoristique ? j'ai le canard à roulettes ».
+3. **Deux coups de feu par jour** (10 h 30 et 16 h, jamais à 12 h où la brasserie fait son service, 90 secondes réelles chacun, 4 à 8 clients chacun): quand une cloche sonne, les joueurs passent derrière le comptoir. L'un fait l'**accueil**: il parle aux clients (Espace), voit l'envie (« un cadeau pour mon beau-frère qui a tout, sauf de l'humour ») et propose un article parmi trois. L'autre est à la **réserve** (Z Q S D, Espace): il voit les étiquettes des articles en rayon (il sait ce qui existe) mais pas le client; il rapporte l'article demandé et fait le paquet. Il faut dire « un cadeau humoristique ? j'ai le canard à roulettes ».
 4. Un client satisfait donne un **point de rumeur**. Les points de rumeur atteignent des **relais** (8 habitants du quartier), qui racontent à d'autres: le lendemain, la file grandit. Un client mal conseillé repart sans amertume; aucun point n'est retiré.
 5. À chaque étoile: de nouveaux thèmes de vitrine, de nouveaux rayons (papeterie, jouets, parapluies), une personne de plus en boutique (l'apprentie Aglaé, qui tient le comptoir quand les joueurs n'y sont pas et gagne un peu moins).
 6. Un duo qui n'est pas là le jour: le magasin tourne seul, avec des gains à 60 %, jamais de perte.
+7. **Hors coup de feu**, la **caisse automatique** vend à 60 % des gains: personne n'a besoin d'être au comptoir avant l'arrivée d'Aglaé. Si un seul joueur est présent au coup de feu, Odile tient l'autre poste, à 60 %.
 
 **Touches.** Z Q S D, Espace; la composition de vitrine se fait à la souris (comme le mode déco, B pour entrer et sortir du cadre) et **aussi au clavier** (Tab pour choisir un article, Z Q S D pour le déplacer par pas de 10 cm, E pour le tourner, Entrée pour le poser).
 
-**Ce que fait chaque joueur.** L'un compose et accueille, l'autre prépare et emballe; ils échangent à chaque coup de feu. Une vitrine peut être refaite par les deux en même temps: chacun tient un article.
+**Ce que fait chaque joueur.** Le matin, l'un compose et l'autre fournit; au coup de feu, l'un accueille et l'autre prépare et emballe. Ils échangent leurs postes à chaque coup de feu; personne n'attend jamais l'autre sans rien à faire.
 
 **Durée.** 3 minutes le matin, 90 secondes par coup de feu: 6 minutes par jour de boutique.
 
 **Progression sur 15 heures.**
 
-| Étoiles | Passants par jour | Ce qui s'ouvre |
-|---|---|---|
-| 1 | 5 | la vitrine nettoyée, un thème |
-| 2 | 12 | 2 thèmes, rayon papeterie (fournisseur trouvé) |
-| 3 | 22 | rayon jouets, Aglaé au comptoir |
-| 4 | 38 | rayon parapluies et curiosités, affichette personnalisée |
-| 5 | 60 | file dehors, la grande braderie du Bazar (fête), mobilier du Bazar en vente à l'étage |
+| Étoiles | Rumeur cumulée pour l'atteindre | Passants par jour | Ce qui s'ouvre |
+|---|---|---|---|
+| 1 | 0 | 5 | la vitrine nettoyée, un thème |
+| 2 | 10 | 12 | 2 thèmes, rayon papeterie (fournisseur trouvé) |
+| 3 | 30 | 22 | rayon jouets, Aglaé au comptoir |
+| 4 | 70 | 38 | rayon parapluies et curiosités, affichette personnalisée |
+| 5 | 130 | 60 | file dehors, la grande braderie du Bazar (fête), mobilier du Bazar en vente à l'étage |
+
+Seuils de rumeur: un client satisfait donne 1 point, soit environ 9 points par jour (12 clients, trois quarts de satisfaits): la 3e étoile vient en 3 à 4 jours de boutique, la 5e en 14. Ordre de grandeur à vérifier par simulation avant prototype.
 
 **Récompenses.** Part des ventes (15 % versés au coffre commun, jamais plus de 40 € par jour), meubles de la série du Bazar, clientèle visible dans le quartier (c'est le repeuplement), amitié d'Odile, de Philibert et d'Aglaé.
 
@@ -194,14 +197,24 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 1. Chaque joueur a **un pupitre** et reçoit des documents (ceux de son dossier de lecture). Il voit les siens en entier, pas ceux de l'autre.
 2. Il lit un document (Espace), en choisit un **champ** (Z et S pour descendre, Q et D pour passer d'un champ à l'autre, Espace pour le sélectionner). La **loupe** (touche E) grossit un détail: un tampon, la forme d'une lettre.
 3. Il dit à l'autre ce qu'il voit (« chez moi, le tampon est du 14 mars »). L'autre cherche sur ses documents.
-4. Quand les deux ont **sélectionné un champ**, chacun appuie sur Entrée: le jeu compare. Si les deux champs sont liés, un trait relie les documents sur le Tableau (« Rapprochement établi: la signature de la fiche de paie est de la même main que la lettre d'embauche »). Sinon, une marginale de l'archiviste commente, drôle et sans punition (« Rien à signaler. Tentative louable. »). Aucun essai ne se compte.
+4. Quand les deux ont **sélectionné un champ**, chacun voit que l'autre a sélectionné (un voyant sur son pupitre), jamais quoi. Chacun appuie sur Entrée: le premier met son pupitre en attente; le second **nomme la relation** (Q concorde, S contredit, D manque) à voix haute et à l'écran, et le jeu compare. Un rapprochement « manque » se valide par un champ contre un document entier (l'un sélectionne un champ, l'autre le titre de son document avec Tab). Si les deux champs sont liés et la relation nommée est la bonne, un trait relie les documents sur le Tableau (« Rapprochement établi: la signature de la fiche de paie est de la même main que la lettre d'embauche »). Sinon (champs sans lien ou relation fausse), une marginale de l'archiviste commente, drôle et sans punition (« Rien à signaler. Tentative louable. »). Aucun essai ne se compte.
 5. Un document marqué **consultation sur place** ne quitte pas son pupitre. Les autres peuvent être envoyés dans le tube (Espace sur le tube, 8 secondes de trajet): l'autre le voit alors en entier. Chaque pupitre ne tient que **deux documents** à la fois: il faut en rendre pour en recevoir.
 6. Quand une affaire est complète, la conclusion s'affiche; le dossier suivant arrive par le tube.
 7. Des **documents trompeurs** existent (une fausse date, une signature imitée): un rapprochement « contredit » les démasque; l'enquête est plus drôle quand on se fait avoir une fois.
 
-**Touches.** Z Q S D (déplacer la sélection), Espace (lire, sélectionner, envoyer), E (loupe), Entrée (valider un rapprochement), Retour arrière (poser un document), C (carnet, onglet « Enquête »). Souris: cliquer un champ, glisser un document dans le tube.
+**Touches.** Z Q S D (déplacer la sélection), Espace (lire, sélectionner, envoyer), E (loupe), Entrée (valider un rapprochement, puis Q, S ou D pour nommer la relation), Tab (sélectionner un document entier), Retour arrière (poser un document), C (carnet, onglet « Enquête »). Souris: cliquer un champ, glisser un document dans le tube.
 
-**Ce que fait chaque joueur.** Chacun lit; ni l'un ni l'autre ne peut résoudre seul sans se parler. Les rôles s'échangent librement (au tube).
+**Ce que fait chaque joueur.** Chacun lit; ni l'un ni l'autre ne peut résoudre seul sans se parler. Les rôles s'échangent librement (au tube). Seul, le joueur passe d'un pupitre à l'autre par le couloir (20 secondes de jeu) et lit les deux dossiers à tour de rôle.
+
+**L'audience (étape `conseil`, acte 5).** Chaque manche du conseil est un rapprochement entre une pièce de chacun (règle 4), joué à voix haute devant le conseil: chacun lit sa pièce, le second nomme la relation. Une manche manquée se rejoue aussitôt (aucun essai ne compte) et l'aide du pupitre s'applique. Le dossier de {joueur}: registre D15 (p. 211), photo D18, lettre de réouverture. Le dossier de {moitié}: procès-verbaux D16, cartes poinçonnées et Indicateur D17, lettre de gratification.
+
+| Manche | Pièce de {joueur} | Pièce de {moitié} |
+|---|---|---|
+| 1 | D15, registre | D16, procès-verbaux |
+| 2 | D18, photo | D17, cartes et Indicateur (l'heure, 5 h 12) |
+| 3 | lettre de réouverture | lettre de gratification |
+
+Le conseil se tient le lendemain du dépôt, à 10 h (le lundi si le lendemain est un dimanche); la répétition peut se jouer le matin du conseil, avant la séance. Variante scène: les trois manches deviennent trois répliques à choix où chacun cite la pièce de son dossier.
 
 **Durée.** Une affaire: 8 à 15 minutes.
 
@@ -213,7 +226,7 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 | Acte 2 | 12 documents, tube pneumatique, loupe, 3 affaires (la salle, les clés, les alibis) |
 | Acte 3 | plans et photos comme documents; l'affaire « le comptable » |
 | Acte 4 | l'affaire des fenêtres (mesure à deux dans l'immeuble) |
-| Acte 5 | le conseil: les rapprochements deviennent des **objections à réfuter en audience** |
+| Acte 5 | le conseil: trois manches de rapprochement en **audience** (règle ci-dessus) |
 | Suites secondaires | les trois enquêtes de l'inspectrice |
 
 **Récompenses.** La loupe (objet de l'enquêteur), la carte de consultant de l'inspectrice, des tampons de collection (12 cartes postales de la collection), l'amitié de Corbière et d'Aubier, des marginales à lire, des conclusions qui changent le monde (un bureau se rouvre, un habitant avoue).
@@ -237,14 +250,14 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 
 **Règles pas à pas.**
 
-1. Une **émission** a un script de 12 à 30 répliques, des **repères sonores** attachés aux répliques (une porte, des pas, de la pluie, un orgue, un rire, un coup de gong), et des **choix de ton** à quelques répliques (joyeux, grave, mystérieux).
-2. **Au micro** (Z S pour parcourir, Espace pour lire la réplique et avancer): le joueur voit le texte et peut choisir le ton (Q, S ou D) quand le choix apparaît. La réplique passe quand il appuie sur Espace: c'est lui qui donne le tempo.
-3. **À la régie** (Q S D F et Espace): le joueur voit un **rail de repères** qui défile au rythme de la lecture de l'autre: des icônes (porte, pas, orage, orgue, rire) qui arrivent sur une ligne. Il appuie sur la bonne touche quand l'icône croise la ligne. Il ne voit pas le texte: il doit demander « tu en es où ? ».
+1. Une **émission** a un script de 12 à 30 répliques, des **repères sonores** attachés aux répliques (une porte, des pas, de la pluie, un orgue, un rire, un coup de gong), et des **choix de ton** à quelques répliques (joyeux, grave, mystérieux). Une émission compte au plus **quatre repères différents** (une touche chacun).
+2. **Au micro** (Espace pour lire la réplique et avancer, Z pour revenir à la précédente): le joueur voit le texte et choisit le ton (Q, S ou D) seulement quand le choix est affiché. La réplique passe quand il appuie sur Espace: c'est lui qui donne le tempo.
+3. **À la régie** (Q, S, D, F: une touche par repère): le joueur ne voit que **le prochain repère** (une icône: porte, pas, orage, orgue, rire, et sa touche), sans minutage. Le rail ne défile jamais tout seul et s'arrête quand le lecteur s'arrête. Il joue le repère pendant la réplique concernée, qu'il ne voit pas: il doit demander « tu en es où ? » et suivre la voix de l'autre.
 4. L'**audience** (5 fenêtres lumineuses sur un petit paysage de ville) s'allume au fil de l'émission selon les tons choisis et les bruitages justes; l'indice d'écoute final donne 1 à 5 plumes. Aucune émission n'échoue: moins de plumes veut dire moins de courrier de remerciement.
 5. On peut échanger les postes à la fin de chaque émission.
 6. Les **cartes d'intrigue**: avant un feuilleton libre, on tire 3 cartes parmi celles qu'on possède (un lieu, un personnage, une péripétie); le script se compose de fragments liés à chaque carte. Le même épisode ne revient jamais deux fois à l'identique.
 
-**Touches.** Z S, Espace, Q S D F; la souris sert à choisir une carte d'intrigue.
+**Touches.** Au micro: Espace, Z, Q S D (ton). À la régie: Q S D F. La souris sert à choisir une carte d'intrigue.
 
 **Ce que fait chaque joueur.** Les deux sont obligatoirement actifs, l'un aux mots, l'autre aux sons, et la parole est ce qui les tient ensemble (« attends, il n'est pas encore à la porte »).
 
@@ -254,7 +267,7 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 
 | Moment | Émissions |
 |---|---|
-| Acte 1 (visa de Colombe) | le bulletin météo du matin (5 répliques) |
+| Acte 1 (visa de Colombe) | le bulletin météo de 7 h (5 répliques) |
 | Suite « Le feuilleton de minuit » | 3 émissions de répétition, le direct de la fin (30 répliques) |
 | Après | le journal de 19 h, le jeu radiophonique, 4 feuilletons à cartes |
 | Fête d'automne (Salon de la radio) | une émission publique en direct dans la tour |
@@ -263,7 +276,9 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 
 **Ce qui est drôle.** Les bruitages mal placés (une porte qui claque pendant une déclaration d'amour), les phrases au mauvais ton, le feuilleton où une chaise devient un personnage secondaire; Colombe qui coupe à la pub pour vendre du savon.
 
-**Aide.** Les repères défilent 25 % ou 50 % plus lentement; la fenêtre de la touche est plus large.
+**Aide.** Le repère est accepté aussi pendant la réplique suivante (25 %), puis aussi pendant la précédente (50 %); l'aide du poste de la régie suit le réglage le plus haut des deux joueurs (état partagé).
+
+**Sans le Poste** (mécanique non développée, ou un seul joueur): le journal de 19 h, le jeu radiophonique et les feuilletons se jouent en scènes à choix (le joueur seul lit puis pose les repères à tour de rôle). Les Hauteurs gardent le jardin des simples et le pigeonnier de Cyprien, le belvédère, la lecture d'Édith chaque matin. **Jeu radiophonique sans rythme**: un joueur lit une carte d'intrigue, l'autre pose les repères dans l'ordre d'une liste, quand il veut; seul compte qu'ils tombent dans la bonne réplique, sans cadence à tenir.
 
 **Briques de données.**
 - `emission` (id, titre, durée visée, répliques avec repères, choix de ton, plumes finales).
@@ -271,21 +286,24 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 - `carte-d-intrigue` (type, nom, fragments de script, condition).
 - `public` (5 fenêtres, affinités de ton).
 
-## 8. La Tournée: le triporteur et les journaux
+## 8. La Tournée: le triporteur et les journaux (à repenser)
 
 **Intention.** Le seul moment de Hautefonte où l'on va **vite**: un petit véhicule à deux, un pilote qui sent la rue et un lanceur qui lit les adresses. Un geste physique à deux, drôle, immédiat.
+
+**Statut.** Mécanique **à repenser avant tout prototype**: risque technique élevé, et la combinaison rue, abonnés, journaux lancés et obstacles est trop proche d'un jeu d'arcade connu. L'histoire la joue en **variante scène** (étape `tournee`, fichier 05): créneau unique de 6 h à 8 h, départ du garage des triporteurs de l'imprimerie des Quais, chemin de halage, boîte jaune de la place de la Gare à 6 h 55 (parcours lieu par lieu au fichier 03). Hors créneau, Oscar: « Demain, six heures, au garage des triporteurs. » Le texte ci-dessous est la base de la reprise.
 
 **Lieu.** Les rues de la ville (3 parcours de 10 à 14 adresses chacun) partant de l'imprimerie de la Gazette (Quais), le matin de 6 h à 8 h. Le **Circuit des Tanneurs** (course de triporteurs) est le même véhicule sur un parcours fermé, le samedi après-midi.
 
 **Règles pas à pas.**
 
 1. Un **triporteur** a un siège de pilote et une caisse à l'avant où prend place le lanceur.
-2. **Pilote** (Z pour pédaler, S pour freiner, Q et D pour diriger, Maj pour l'effort; la vitesse grimpe, l'endurance baisse): il voit la rue, les obstacles, les piétons, les passages de tramway; il ne voit pas les adresses.
-3. **Lanceur** (Q et D pour viser un côté de la rue, Z et S pour la portée, Espace pour lancer): il voit la **feuille de tournée**: l'ordre des adresses, le type (porche, boîte, balcon, paillasson), et un cadre qui montre le lancer à venir. Il ne voit pas les obstacles venant devant.
-4. Chaque adresse atteinte demande de **lancer au bon moment**: le pilote crie « à droite, la maison jaune ! », le lanceur lance. Un lancer réussi donne 0,30 €, un balcon 0,50 €; un journal dans la fontaine ne rapporte rien, mais fait rire le passant.
+2. **Pilote** (Z pour pédaler, S pour freiner, Q et D pour diriger, Maj pour l'effort; la vitesse grimpe, l'endurance baisse): il a la **vue de face** (la rue devant le triporteur): obstacles, piétons, passages de tramway; il ne voit ni les adresses ni les cibles.
+3. **Lanceur** (Q et D pour viser un côté de la rue, Z et S pour la portée, Espace pour lancer): il a la **vue latérale** (façades et cibles qui défilent sur le côté) et la **feuille de tournée** (l'ordre des adresses). Il ne voit pas les obstacles venant devant.
+4. Chaque adresse a une **cible variée** qui demande un lancer différent: fenêtre ouverte (en cloche), main tendue (tendu), pince à linge sur un fil (visée fine), panier descendu au bout d'une corde (attendre qu'il se pose). Le lanceur voit venir la cible et dit « ralentis, fenêtre ouverte à gauche dans deux maisons »; le pilote règle la vitesse et se place. Un lancer réussi donne 0,30 €, un balcon 0,50 €; un journal dans la fontaine ne rapporte rien, mais fait rire le passant.
 5. **Obstacles**: pigeons (il faut ralentir), flaques (la pluie rend les virages glissants), passages de tram (regarder l'horaire), marchands (un coup de sonnette), enfants.
 6. Un obstacle touché fait **trébucher** le triporteur pendant 2 secondes: aucun dommage, le lanceur a juste ses journaux dispersés (il en perd 1). Aucune amende.
-7. La **Course** (Circuit des Tanneurs): les deux sont aussi sur le véhicule; l'un pédale en rythme, l'autre dirige et freine; ils jouent contre le temps d'Oscar et de son équipe.
+7. La **Course** (Circuit des Tanneurs): le pédaleur alterne Q et D en rythme (Maj pour le sprint), le barreur dirige (Q et D), freine (S) et sonne (Espace); ils jouent contre le temps d'Oscar et de son équipe.
+8. **Fin de tournée**: elle s'arrête à la dernière adresse; les journaux restants sont rendus à Oscar sans pénalité.
 
 **Touches.** Pilote: Z, Q, S, D, Maj. Lanceur: Q, D, Z, S, Espace. Souris: le lanceur peut viser à la souris (optionnel). Les deux ont chacun leur clavier: aucun conflit.
 
@@ -297,15 +315,15 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 
 | Moment | Parcours |
 |---|---|
-| Acte 3 (la boîte jaune) | tournée de 6 adresses, scène de découverte |
-| Suite « Le dernier numéro » | les 3 tournées; la tournée spéciale |
-| Ensuite | les circuits du samedi, les livraisons de la brasserie (5 adresses) |
+| Acte 3 (la boîte jaune, `tournee`) | variante scène seule (6 adresses jouées en scène) |
+| Suite « Le dernier numéro » (s'ouvre à la fin de `tournee`) | en scène tant que la mécanique repensée n'existe pas; ensuite les 3 tournées et la tournée spéciale |
+| Ensuite | les circuits du samedi, les livraisons de la brasserie (5 adresses), si la mécanique repensée est livrée |
 
 **Récompenses.** 5 à 9 € par tournée, casquette de porteur (tenue), un triporteur décoratif (meuble), amitié d'Oscar, record de course.
 
 **Ce qui est drôle.** Oscar siffle les adresses comme des noms de chiens; un journal qui atterrit toujours chez la même dame; la boîte jaune; une tournée sous la pluie, à deux sur un engin prévu pour un seul et demi.
 
-**Aide.** Les adresses surlignées, le lancer avec une visée plus tolérante (25 %, 50 %), le freinage plus doux.
+**Aide.** Les adresses surlignées, le lancer avec une visée plus tolérante (25 %, 50 %), le freinage plus doux (chacun pour son poste).
 
 **Briques de données.**
 - `tournee` (id, départ, créneau, parcours, adresses dans l'ordre, obstacles, gain par adresse).

@@ -1,6 +1,6 @@
 # Combe-Veilleuse: gameplay exclusif
 
-Ce que ce lieu fait que les deux autres ne font pas. Sept mécaniques, classées de la plus sûre à la plus ambitieuse. Toutes se jouent **à deux, avec une moitié chacun**, au clavier AZERTY (Z Q S D, Espace, A et E, G, B, Tab), la souris seulement pour le mode déco (mécanique 6). Aucune n'exige plus de 4 lumières réelles par vue ni de foule: la brume et les halos sont des effets de style, les silhouettes des esprits sont des aplats plats, trois à quatre au plus autour de la Veilleuse.
+Ce que ce lieu fait que les deux autres ne font pas. Sept mécaniques, classées de la plus sûre à la plus ambitieuse. Toutes se jouent **à deux, avec une moitié chacun**, au clavier AZERTY (Z Q S D, Espace, A et E, G, B, Tab), la souris seulement pour le mode déco (mécanique 6). Aucune n'exige plus de 4 lumières réelles par vue ni de foule: la brume et les halos sont des effets de style, les silhouettes des esprits sont des aplats plats, trois à quatre au plus autour de la Veilleuse. À l'embarquement du premier départ (05 A5.5), les voyageurs entrent dans la flaque un à la fois. Le budget de halos (nombre et surface à l'écran) est à chiffrer par le tech-artist sur le PC de référence, où le coût se compte d'abord en pixels.
 
 ## 0. La règle de la maison: « la Veilleuse ne montre qu'à deux »
 
@@ -9,15 +9,20 @@ Lore (révélé à l'acte 3): article 1 du service de nuit de la Compagnie, jama
 | | **La Veilleuse** (lanterne de laiton et de verre) | **Le Cornet** (cornet acoustique de laiton) |
 |---|---|---|
 | Voit | les esprits dans sa flaque d'ambre (6 m), leurs gestes, leurs expressions, leurs objets de mémoire, les soupirs, la voie de brume, les calques de souvenir | rien d'un esprit à l'œil nu: seulement un léger souffle de buée au sol quand l'un passe à moins de 2 m |
-| Entend | les paroles à voix haute (bandeau de dialogue, babil), mais **pas** les chuchotements | tout, plus loin (tout le quartier), avec une flèche de direction au bord de l'écran quand un esprit parle; **les chuchotements** (confidences, indices dits à l'ombre), qui n'apparaissent que dans son bandeau |
-| Agit | lève la lumière (attire les soupirs, éclaire une cible), montre, pointe | tend l'oreille (maintenir Espace: zoom sonore, flèches plus précises, marche à demi-vitesse), répond en chuchotant |
+| Entend | les paroles à voix haute (bandeau de dialogue, babil), mais **pas** les chuchotements | tout, plus loin (30 m alentour), avec une flèche de direction au bord de l'écran quand un esprit parle; **les chuchotements** (confidences, indices dits à l'ombre), qui n'apparaissent que dans son bandeau |
+| Agit | lève la lumière (Espace sans cible: attire les soupirs, éclaire), montre, pointe | tend l'oreille (Espace maintenu sans cible: zoom sonore, flèches plus précises, marche à demi-vitesse), répond en chuchotant |
 | Porte | un objet de la barre: `veilleuse` | un objet de la barre: `cornet` |
 
 Règles communes:
 - **Aucun des deux rôles n'est un rôle d'observateur**: chacun détient une information que l'autre n'a pas, et chaque scène importante demande les deux.
-- **Passer les rôles**: face à face à moins de 2 m, les deux joueurs maintiennent Espace une seconde (« Échanger »). Possible à tout moment de nuit; le jour, la Veilleuse dort (voir 1). Les deux objets ne peuvent être ni jetés ni vendus.
-- **Chaque ligne de dialogue d'un esprit porte une étiquette de canal** (donnée): `parole` (lue par les deux), `chuchoté` (lue seulement par qui tient le Cornet), `mime` (décrite seulement à qui tient la Veilleuse: « (il tape du pied) »). Un auteur de fiche n'écrit rien d'autre.
+- **Perception et objet en main.** La perception du rôle est passive et active de nuit tant que l'objet est dans la barre; seules les actions (lever la lumière, tendre l'oreille) demandent l'objet en main. Le porteur du Cornet qui tient l'allumoir ou le maillet entend donc les voix et les chuchotements; le porteur de la Veilleuse qui tient un plateau garde sa flaque de 6 m. Seule exception: la Veilleuse voilée du cache-cache (mécanique 3, règle 6).
+- **Distance entre les deux porteurs.** La perception exige que l'autre porteur soit à moins de 30 m; un joueur ne peut pas tenir les deux objets. Au-delà de 30 m, aucun des deux ne perçoit un esprit, et chacun reçoit: « Rien. Un silence qui attend. »
+- **Passer les rôles**: l'autre joueur devient une cible quand on lui fait face à moins de 2 m (bulle « Échanger »). Un appui de chacun sur Espace, à moins de 3 secondes d'écart, échange les objets; un appui seul ne fait rien (l'autre voit la bulle « Échanger? » pendant 3 secondes, puis elle s'efface). L'échange est désactivé pendant un mini-jeu (veilleuses de la Grand-Rue, cache-cache, jour rejoué, musique, mini-jeux de fête) et pendant un tour de Veillée; il reste permis entre deux tours, à la frise et dans la pièce comme avant hors mode déco. Aucune touche de plus (cahier, R18). Le jour, la Veilleuse dort (voir 1). Les deux objets ne peuvent être ni jetés ni vendus.
+- **Chaque ligne de dialogue d'un esprit porte une étiquette de canal** (donnée): `parole` (lue par les deux), `chuchoté` (lue seulement par qui tient le Cornet), `mime` (décrite seulement à qui tient la Veilleuse: « (il tape du pied) »). Un auteur de fiche n'écrit rien d'autre. Le bandeau suit le canal de la ligne (écart au cahier 2.2, proposé au client en 09).
 - **Pas de solo**: si un joueur se déconnecte, le jeu se met en pause pour l'autre (règle du cahier 4.11); au retour, les objets reviennent à leur détenteur.
+- **Un joueur seul, l'autre occupé ailleurs** (exception propre à Combe-Veilleuse, proposée au client en 09): tout ce qui demande de percevoir un esprit (scènes d'histoire avec un esprit, témoignages, Veillées, cache-cache, calque de souvenir, jour rejoué) ne se fait qu'à deux, c'est le sens du lieu. Tout le reste se fait seul: le jour, les chantiers, la cueillette, les objets de mémoire, et les mini-jeux de fête, qui sont « plus rapides à deux » (section 8).
+- **Mini-jeu de rôle.** Un mini-jeu qui demande les deux rôles ne démarre que si les deux joueurs sont hors menu et éveillés; il se suspend (horloge du mini-jeu figée, rien de perdu) dès que l'un ouvre un menu, et reprend quand les deux sont revenus.
+- **Aide réglable** (cahier 2.4): les trois crans (Normal, Coup de pouce, Grand coup de pouce) élargissent de 0, 25 et 50 % la fenêtre ou la tolérance de chaque mini-jeu de ce fichier. **Une fenêtre partagée** (appui commun, cadence à deux, tolérance de pose) **prend le cran le plus généreux des deux joueurs.** Aucune aide ne change autre chose qu'une fenêtre, une tolérance ou une durée de flamme, sauf les indices écrits mécanique par mécanique.
 - **Rien n'est jamais raté**: une erreur de perception coûte du temps, pas un objet rare.
 
 ---
@@ -32,28 +37,28 @@ Règles communes:
 1. Au premier matin, le wagon contient `veilleuse` et `cornet` (mot d'Émile: « Ne pas les séparer. »). Chaque joueur en prend un.
 2. De 6 h à 20 h 30 (jour), ils ne servent à rien d'autre qu'à se montrer: la Veilleuse n'a pas de verre actif, le Cornet capte le vent. Seuls les **objets de mémoire** (mécanique 5) se voient à l'œil nu.
 3. À partir de 20 h 30, la Veilleuse éclaire: flaque d'ambre de 6 m, plus lumineuse que la flaque normale du joueur. Dans cette flaque, les esprits deviennent visibles (silhouette vert d'eau pâle, mimiques, objets).
-4. Le Cornet, de nuit, révèle les voix à toute distance et, seul, les chuchotements. **Maintenir Espace** (tendre l'oreille): zoom sonore, une flèche pâle donne la direction de chaque voix, et la ligne chuchotée s'écrit dans le bandeau du porteur du Cornet.
+4. Le Cornet, de nuit, révèle les voix jusqu'à 30 m et, seul, les chuchotements. **Tendre l'oreille** (Espace maintenu, Cornet en main, sans cible): zoom sonore, une flèche pâle donne la direction de chaque voix, et la ligne chuchotée s'écrit dans le bandeau du porteur du Cornet.
 5. **Lever la Veilleuse** (Espace une fois, Veilleuse en main, sans cible): la flaque passe à 9 m pendant 3 secondes puis revient; les soupirs (mécanique 2) se tournent vers elle; un esprit timide se laisse voir (un indice, jamais obligatoire).
-6. **Échanger**: maintenir Espace face à face (1 s). Une ligne de retour: « Tu as la Veilleuse. »
-7. **L'appareil photo** est un troisième regard, réservé au porteur du Cornet: dans le viseur, les esprits sont visibles à 25 m sans lanterne, en cadre seulement. Il remplit les portraits de veille (8.3).
-8. Les **chuchotements ne sont dits que si le porteur du Cornet est sans Veilleuse** (« gênés par la lumière »). Si les deux joueurs sont en un seul endroit avec une seule lanterne, tout se passe; si l'un est parti seul loin de l'autre, il ne perçoit rien d'un esprit et reçoit « Rien. Un silence qui attend. » (règle de l'article 1).
+6. **Échanger**: l'autre joueur pour cible, un appui de chacun (section 0). Une ligne de retour chez chacun: « Tu as la Veilleuse. » ou « Tu as le Cornet. »
+7. **L'appareil photo** (outil depuis Aubrune) est un troisième regard, réservé au porteur du Cornet, et jamais en direct: le viseur ne montre aucun esprit. Sur la photo prise, et seulement sur elle, apparaît la silhouette figée de chaque esprit qui se tenait à moins de 6 m de l'objectif, même sans Veilleuse proche. Elle remplit les portraits de veille (8.3). La règle des 30 m (section 0) vaut aussi pour elle.
+8. **La règle de l'article 1.** Les chuchotements se taisent près de la lumière (« gênés par la lumière »): c'est pourquoi celui qui tient le Cornet ne peut pas tenir aussi la Veilleuse. Si les deux porteurs sont à moins de 30 m l'un de l'autre, tout se passe; si l'un est parti seul plus loin, il ne perçoit rien d'un esprit et reçoit « Rien. Un silence qui attend. »
 
-**Touches.** Z Q S D marcher; Maj courir; Espace: lever la lumière / tendre l'oreille (selon l'objet en main); Espace maintenu face à l'autre: échanger; G: coup d'œil (flèche vers l'objectif, qui dit aussi « qui tient quoi »); Tab: changer d'objet de la barre.
+**Touches.** Z Q S D marcher; Maj courir; Espace: lever la lumière / tendre l'oreille (selon l'objet en main, sans cible); Espace sur l'autre joueur (bulle « Échanger »): échanger; G: coup d'œil (flèche vers l'objectif, qui dit aussi « qui tient quoi »); Tab: changer d'objet de la barre.
 
 **Ce que fait chaque joueur.** Le porteur de la Veilleuse décrit ce qu'il voit (« il montre l'horloge », « il a l'air vexé », « il y a une valise »); le porteur du Cornet décrit ce qu'il entend (« il dit qu'il attend quelqu'un », « il murmure un nom »). On se parle toute la nuit. C'est voulu: un couple dans la même pièce.
 
 **Durée.** Toute nuit, 20 minutes de jeu; l'échange de rôles se fait environ toutes les 8 à 10 minutes.
 
-**Progression sur 15 heures.** Acte 1: tutoriel (voir, entendre, échanger). Acte 2: les chuchotements deviennent des indices. Acte 3: la règle des deux est révélée; Émile prête sa main (voir 5). Acte 4: porter un esprit « à la lumière » (calques de souvenir, 6). Ensuite: usage libre. Fêtes: chaque fête a un moment où il faut échanger les rôles en mouvement.
+**Progression sur 15 heures.** Acte 1: tutoriel (voir, entendre, échanger). Acte 2: les chuchotements deviennent des indices. Acte 3: la règle des deux est révélée; Émile prête sa main (voir 5). Acte 4: porter un esprit « à la lumière » (calques de souvenir, 6). Ensuite: usage libre. Fêtes: chaque mini-jeu de fête a un moment d'échange marqué, où la bulle « Échanger » se rallume (section 8).
 
 **Récompenses.** Aucun butin: la récompense est l'information. Collection « Portraits de veille » (photos), carnet des chuchotements (la page « Ce qui s'est dit à voix basse », en commun).
 
-**Tendre et drôle.** Quand le porteur du Cornet répète à voix haute un chuchotement, l'esprit rougit (onomatopée). Un esprit qui n'aime pas la lumière « boude de dos »: on le voit de dos. Un esprit très poli salue systématiquement le porteur du Cornet, qu'il ne voit pas: « Et bonsoir à votre ami, ou amie, que je ne vois pas! » (formule neutre en genre: « à votre moitié »).
+**Tendre et drôle.** Quand le porteur du Cornet répète à voix haute un chuchotement, l'esprit rougit (onomatopée). Un esprit qui n'aime pas la lumière « boude de dos »: on le voit de dos. Un esprit très poli salue systématiquement le porteur du Cornet, qu'il ne voit pas: « Et bonsoir à votre moitié, que je ne vois pas! » (formule neutre en genre).
 
 **Briques de données.**
 - `role_object`: `veilleuse` | `cornet` (objets de barre, non vendables, non posables), `reveals: [sight|hearing|whisper]`.
 - `line.channel`: `parole` | `chuchote` | `mime` sur toute ligne d'un habitant esprit.
-- `esprit.visible_radius` et `esprit.voice_range` (par défaut 6 m et 30 m).
+- `esprit.visible_radius` et `esprit.voice_range` (par défaut 6 m et 30 m); `role_pair_range` (30 m, distance maximale entre les deux porteurs); `photo_spirit_range` (6 m).
 - `scene.roles`: une scène peut déclarer « une réplique par rôle » (déjà en usage à Aubrune: scènes à deux rôles).
 
 ---
