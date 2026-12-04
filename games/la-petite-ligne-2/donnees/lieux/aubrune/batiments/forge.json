@@ -72,7 +72,15 @@
         "allume": "foyer",
         "pourquoi": "Mado au foyer: la braise rougeoie au fond de la grande baie ouverte sur la route, de jour comme le soir"
       }
-    ]
+    ],
+    "flaque": {
+      "rayon": 3,
+      "recul": -0.4,
+      "hauteur": 1,
+      "force": 0.8,
+      "couleur": "#ff9448",
+      "pourquoi": "la lueur du foyer sort par la grande baie et rougit les pavés devant la forge: on voit de la rue que Mado travaille"
+    }
   },
   "annexes": [
     {

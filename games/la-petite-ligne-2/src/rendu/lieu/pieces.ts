@@ -403,6 +403,9 @@ export function roomPlan(
           // Une applique au mur ne porte pas d'ombre: à hauteur d'homme, celle d'une armoire ou
           // d'une porte barrerait toute la pièce. Une lampe posée sur un meuble en porte une.
           shadow: false,
+          // Flaque douce: les cœurs nets de plusieurs appliques dessinaient au sol de grands
+          // lobes sombres, pris pour des ombres sans objet (revue du 2026-12-04, défaut 1).
+          soft: true,
         });
       }
     }

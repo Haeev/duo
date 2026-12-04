@@ -19,7 +19,7 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
-import { keySpan, lightDirection } from '../lumiere';
+import { keySpan, lightDirection, roomLightDirection } from '../lumiere';
 import { RENDER_SETTINGS } from '../reglages';
 import {
   type Ambiance,
@@ -534,17 +534,15 @@ export class InkKit {
       return;
     }
     const m = ((minutes % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+    if (room) {
+      // Dans une pièce: plafond de hauteur, et ni zénith ni autre fenêtre après le coucher.
+      roomLightDirection(m, RENDER_SETTINGS.lightKeys, INK_SETTINGS.roomSun.maxElevationDeg, out);
+      return;
+    }
     const { from, to, t } = keySpan(m, RENDER_SETTINGS.lightKeys);
     lightDirection(from.azimuthDeg, from.elevationDeg, this.dirA);
     lightDirection(to.azimuthDeg, to.elevationDeg, this.dirB);
     out.copy(this.dirA).lerp(this.dirB, t).normalize();
-    if (!room) return;
-    // Dans une pièce, le soleil garde son azimut mais ne monte pas plus haut que le réglage.
-    const top = Math.sin((INK_SETTINGS.roomSun.maxElevationDeg * Math.PI) / 180);
-    if (out.y <= top) return;
-    const flat = Math.hypot(out.x, out.z) || 1;
-    const reach = Math.sqrt(1 - top * top) / flat;
-    out.set(out.x * reach, top, out.z * reach);
   }
 
   /** Caméra de la vue et soleil: ce que les passes écartent (personnages hors champ, ombres inutiles). */

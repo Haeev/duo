@@ -72,6 +72,16 @@ Ajouter une sorte de lit (aucun code): son module au manifeste (un mètre le lon
 
 Clôtures de la voie: les cases de lisière qui longent une voie reçoivent le modèle livré `decor.fenceModel` (`fenceRuns`, `fenceVolumes`), resserré pour tomber juste; sans ce modèle, les piquets en boîtes restent. Repères (`landmarks`): un repère qui a déjà son volume (un meuble de la carte à moins de `landmark.sameAs`, un bâtiment livré) n'a plus de volume provisoire.
 
+## Flaque d'un foyer (forge, four)
+
+Un foyer qui travaille (activité `allume: "foyer"` de la fiche) pose au sol devant sa baie une flaque chaude qui respire avec sa braise: une lampe du dehors de plus (`hearthLamp`, `eclairage.ts`), sans ombre, qui ne prend un emplacement de lampe que pendant le travail, de jour (atténuée, `INK_SETTINGS.fire.hearthPool`) comme de nuit. Aucun appel de dessin ni lecture de texture de plus.
+
+Ajouter un foyer (le four du fournil), aucun code:
+
+1. Le modèle du bâtiment a une baie de foyer (`lueurs` à `foyer` du manifeste, faite par l'assembleur quand la fiche déclare l'activité).
+2. Dans `donnees/lieux/<lieu>/batiments/<id>.json`, sous `lumieres`: l'activité (`{ "activite": "cuire", "allume": "foyer", "pourquoi": "..." }`) et `flaque` (`rayon`, `recul` le long de la normale de la baie, négatif dans la baie, `hauteur`, `force`, `couleur`, `pourquoi`). Copier celle de `forge.json`.
+3. `pnpm exec vitest run tests/rendu/corrections-revue.test.ts` (un fournil factice y déclare sa flaque).
+
 ## Récoltables: états, potager, repères, objets au sol
 
 `recoltes.ts` (logique pure) lit l'état déjà transmis (rien de plus sur le réseau) et `lieu.ts` le montre:
@@ -81,7 +91,7 @@ Clôtures de la voie: les cases de lisière qui longent une voie reçoivent le m
 - **Potager** (`fieldVolumes`): une case bêchée ou arrosée (états `tilled`, `watered` du modèle du meuble) par parcelle, et le plant de la culture à son stade, mûr ou à arroser (`cropModel`), sur la grille de la simulation, à la hauteur du potager (`foot`).
 - **Repères** (`markerVolumes`): un repère de pêche sur la berge de chaque coin de `lieu.json` (tourné vers l'eau), des touffes à insectes dans les zones de `nature.json`.
 - **Objets au sol**: le modèle du meuble qui EST l'objet (ressource qui disparaît et ne donne que lui: pierre, bûche, coquelicot), réduit (`ground.modelScale`); sinon un ballot encré commun (`ballot.ts`), jamais un cube. Un objet dont la place tombe dans l'emprise d'un meuble plus haut que `ground.hideHeight` (sous un banc) est affiché au bord de ce meuble (`hidingFootprints`, `clearOf`); sa place dans l'état ne change pas.
-- **Effacement**: la boîte d'occultation d'un volume à modèle est celle du modèle posé (houppier compris), plus son emprise; une souche ne cache plus rien.
+- **Effacement**: la boîte d'occultation d'un volume à modèle est celle du modèle posé (houppier compris), plus son emprise; une souche ne cache plus rien. Effacé au-delà du milieu du fondu (`FADED_SHADOWLESS` de `fondu.ts`), un volume ne porte plus d'ombre et ne dessine plus ni hachures ni noirs (sinon un fantôme gris sous le toit d'un bâtiment fondu). Les poteaux (`RENDER_SETTINGS.occlusion.slender`: poteau indicateur, poteau de quai, mât à lampions) ne s'effacent jamais.
 
 Ajouter une culture ou un état: aucune ligne de code. Une culture: sa fiche (`model`) et ses modèles (`assets-src/decors/recoltables-aubrune/README.md`). Un état: le modèle sous `states` du manifeste, et le nom d'état dans la fiche (`after` d'une ressource) ou dans `reglages-recoltes.ts`. Test court: `pnpm exec vitest run tests/rendu/recoltes.test.ts` (ressource, meuble, culture et zone factices). Captures: `pnpm exec playwright test --config tests/rendu-encre/playwright.config.ts recoltes`.
 
@@ -113,7 +123,7 @@ Une pièce se construit à sa première visite, en deux temps:
 
 - Murs: les deux murs qui tournent le dos à la caméra sont entiers, les deux autres coupés à `cut` (`TiledPlace.viewRoom`, à chaque image); une porte se coupe avec son mur (`PlaceScene.cutDoors`), elle reste la cible de la touche d'action.
 - Cloisons: un mur de refend est aminci à `partitionThickness` et coupé à `cut`. Une maçonnerie (`masonry` de l'intérieur, terme `"massif"` d'une cloison du plan: conduit de cheminée, pile) garde toute sa case, dans la pierre du soubassement du style; sa part haute appartient au maillage du mur qu'elle touche: jusqu'au plafond quand ce mur est entier, coupée avec lui sinon (aucun appel de dessin de plus).
-- Lumière: la coque d'ombre (plafond et murs pleins, jamais dessinés, `SHADOW_ONLY`) ne laisse entrer le soleil que par les fenêtres, croisillon compris; la nappe de lumière suit l'heure (ambiances `piece`, `INK_SETTINGS.roomSun`). Le soir, les appliques. Une pièce sans fenêtre (cave) garde l'ambiance de la nuit à toute heure. Dans une pièce, seules ses lampes éclairent.
+- Lumière: la coque d'ombre (plafond et murs pleins, jamais dessinés, `SHADOW_ONLY`) ne laisse entrer le soleil que par les fenêtres, croisillon compris; la nappe de lumière suit l'heure (ambiances `piece`, `INK_SETTINGS.roomSun`). Le soir, les appliques, en flaques douces (`Lamp.soft`: un seul dégradé qui s'éteint au-delà du rayon, parts mêlées sans pli): des flaques à bord net dessinaient au sol des lobes pris pour des ombres sans objet (revue du 2026-12-04). Entre le soleil couchant et la lune, la lumière des fenêtres descend à l'horizon puis remonte (`roomLightDirection`): rien n'entre par une autre fenêtre après le coucher. Une pièce sans fenêtre (cave) garde l'ambiance de la nuit à toute heure. Dans une pièce, seules ses lampes éclairent.
 - Budget (maison de 10 x 7 m, toutes passes): 40 appels, 25 000 triangles; une pièce seule: 7 appels, 3 000 à 8 000 triangles.
 
 ### Ajouter un style de pièce, ou en changer (aucun code)

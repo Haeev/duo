@@ -248,13 +248,27 @@ export function describePlace(
       // Une lampe sur son fût ne cache personne: effacée, elle éteindrait sa lanterne à l'écran.
       // Un objet posé sur un meuble (champ `on`) est du décor: il ne cache personne et ne se vise
       // pas, la cible de la touche d'action reste celle de son porteur.
-      occludes: !isPosed(object) && DECOR_MANIFEST.models[prop.model]?.light === undefined,
+      occludes:
+        !isPosed(object) &&
+        DECOR_MANIFEST.models[prop.model]?.light === undefined &&
+        !slenderModel(prop.model),
       aimable: !isPosed(object),
     });
   }
   volumes.push(...extras);
   const { width, height, floor } = place.map;
   return { id: place.def.id, width, height, volumes, ...(floor === undefined ? {} : { floor }) };
+}
+
+/**
+ * Un poteau (fût mince, plaque ou bras en haut) ne s'efface jamais devant le joueur: voir
+ * `RENDER_SETTINGS.occlusion.slender`.
+ */
+export function slenderModel(
+  model: string,
+  settings: typeof RENDER_SETTINGS.occlusion.slender = RENDER_SETTINGS.occlusion.slender,
+): boolean {
+  return settings.includes(model);
 }
 
 /**

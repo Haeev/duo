@@ -25,6 +25,15 @@ export function isMesh(object: Object3D): object is Mesh {
   return (object as Partial<Mesh>).isMesh === true;
 }
 
+/**
+ * `userData` d'un maillage effacé au-delà de `SHADOWLESS_BELOW`: il ne porte plus d'ombre (rendu
+ * encré, `StageSort`). Sans cela, l'ombre d'un bâtiment fondu restait au sol sous son toit
+ * transparent et se lisait en fantôme gris (revue du 2026-12-04, défaut 6).
+ */
+export const FADED_SHADOWLESS = 'fadedShadowless';
+/** Opacité sous laquelle un volume effacé ne porte plus d'ombre: au milieu du fondu. */
+export const SHADOWLESS_BELOW = 0.6;
+
 export class Fadable {
   private readonly parts: Part[] = [];
   private opacity = 1;
@@ -48,7 +57,9 @@ export class Fadable {
     this.opacity = opacity;
     this.glow = glow;
     const plain = opacity >= 1 && glow <= 0;
+    const shadowless = opacity < SHADOWLESS_BELOW;
     for (const part of this.parts) {
+      part.mesh.userData[FADED_SHADOWLESS] = shadowless;
       if (plain) {
         if (part.copy !== null) {
           part.mesh.material = part.original;

@@ -336,3 +336,12 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Le plan composé (`plan.json`) est lu par des contrôles Python qui déballent `cloisons` en quatre termes: un terme de plus dans la source se redit à part (`massifs`), jamais dans `cloisons`.
 - Appels de dessin d'un intérieur: page de `pnpm atelier page` ouverte par Playwright (`@playwright/test` du paquet), `atelier.voir({lieu, camera: {vue: 'jeu'}})` puis `atelierPilote.mesures()`.
 - Une tête de dormeur qui dépasse d'une tête de lit tournée vers la caméra peut être juste (tête sur l'oreiller, vue par-dessus): vérifier en vue de dessus (`--vue libre --hauteur 89`) avant de toucher à la pose.
+
+## Revue du 2026-12-04: ombres fantômes, fondu, foyer (vérifié le 2026-12-04)
+
+- Une « ombre sans objet » dans un intérieur le soir n'était pas une ombre: c'était le bord net du cœur des flaques d'appliques (deux tons, tremblé à grande échelle), et le bord de leur rayon. Méthode qui tranche: page de l'Atelier par Playwright, puis retirer une lampe à la fois (`renderer.lights`, `refreshLights` neutralisé) ou vider la carte d'ombre (`setRenderTarget` + `clear`), et mesurer un point de la tache contre un point voisin. Couper `castShadow` un projeteur à la fois n'avait rien changé.
+- Espionner une passe: envelopper `renderer.renderBufferDirect` et noter `object.name` selon la caméra (`ink.sun.camera`, `ink.lamp.camera`); le moteur expose `scene`, `ink`, `lights` (propriétés privées TypeScript lisibles en JavaScript).
+- Flaques mêlées par `max`: pli net entre deux lampes. Pour des flaques douces, mêler en écran (`a + b - ab`).
+- Un commentaire avec des accents graves dans un nuanceur écrit en gabarit TypeScript ferme le gabarit: page blanche de l'Atelier (« ne démarre pas: aucune erreur relevée »), `tsc` le dit tout de suite.
+- Atelier, vue `jeu`: le point visé est le sujet de l'occultation, comme le joueur en jeu: un meuble haut au milieu d'une pièce cadrée sur son centre est fondu (meules du moulin), ce n'est pas un défaut.
+- Phase de braise d'un bâtiment: `seat` (place du maillage = milieu de l'emprise) seul, sans le numéro de morceau, pour que le processeur la reprenne (`firePhase`).
