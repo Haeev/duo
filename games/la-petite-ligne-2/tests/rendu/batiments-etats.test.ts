@@ -4,10 +4,15 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
-import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { BoxGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial } from 'three';
+import { readdirSync, readFileSync } from 'node:fs';
+import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
-import { PlaceBuildings } from '../../src/rendu/lieu/batiments';
+import type { MapDef } from '../../src/donnees/schemas/lieu';
+import type { InkKit } from '../../src/rendu/encre/index';
+import { composeState, PlaceBuildings, spliceGeometry } from '../../src/rendu/lieu/batiments';
+import { TiledPlace } from '../../src/rendu/lieu/grand-lieu';
+import { TILE_SETTINGS } from '../../src/rendu/lieu/reglages-tuiles';
 import { columnArea, isSmoking, smokeBudget, smokeSources } from '../../src/rendu/lieu/fumees';
 import { buildingStates, mapSignature } from '../../src/rendu/lieu/presents';
 import { SMOKE_SETTINGS } from '../../src/rendu/lieu/reglages-fumees';
@@ -38,6 +43,19 @@ function content(
       },
     };
   });
+}
+
+/** Un cube de 2 m centré en `x`, au matériau nommé (12 triangles, couleurs de sommets). */
+function box(name: string, x: number): Mesh {
+  const geometry = new BoxGeometry(2, 2, 2).translate(x, 1, 0);
+  const count = geometry.getAttribute('position').count;
+  geometry.setAttribute(
+    'color',
+    new Float32BufferAttribute(new Float32Array(count * 3).fill(0.5), 3),
+  );
+  const material = new MeshStandardMaterial();
+  material.name = name;
+  return new Mesh(geometry, material);
 }
 
 function house(): Group {
@@ -101,6 +119,168 @@ describe('bâtiment à états', () => {
     expect(asleep?.windows).toEqual([]);
     expect(asleep?.geometry).not.toBe(model?.geometry);
     expect(model?.chimneys).toEqual([{ x: -1, y: 7.5, z: -0.5 }]);
+  });
+
+  it('recompose un état depuis la base, sa surcouche et ses retouches, à la place de l’habillage', () => {
+    // Base: un mur (pierre) et un volet ouvert (volet, boîte à x = 4); l'état remplace le volet
+    // par un volet clos (boîte à x = 8) et ajoute une penture (métal, matériau absent de la base).
+    const base = new Group();
+    base.name = 'maison-factice';
+    base.add(box('pierre', 0), box('volet', 4));
+    const overlay = new Group();
+    overlay.name = 'maison-factice';
+    overlay.add(box('volet', 8), box('metal', 12));
+    const state = composeState(base, overlay, { volet: [[0, 12, 0, 12]], metal: [[0, 0, 0, 12]] }, [
+      'pierre',
+      'volet',
+      'metal',
+    ]);
+    const meshes = state.children.filter((c): c is Mesh => c instanceof Mesh);
+    expect(meshes.map((m) => (m.material as MeshStandardMaterial).name)).toEqual([
+      'pierre',
+      'volet',
+      'metal',
+    ]);
+    const centre = (m: Mesh | undefined): number => {
+      m?.geometry.computeBoundingBox();
+      const b = m?.geometry.boundingBox;
+      return b === null || b === undefined ? NaN : (b.min.x + b.max.x) / 2;
+    };
+    expect(centre(meshes[0])).toBeCloseTo(0);
+    expect(centre(meshes[1])).toBeCloseTo(8);
+    expect(centre(meshes[2])).toBeCloseTo(12);
+    // Un état qui ne fait que retirer (sans surcouche): le volet disparaît, le mur reste.
+    const bare = composeState(base, null, { volet: [[0, 12, 0, 0]] }, ['pierre', 'volet']);
+    expect(bare.children).toHaveLength(1);
+    // Retouche au milieu d'une tranche: les triangles avant et après restent à leur place.
+    const two = box('volet', 0).geometry;
+    const spliced = spliceGeometry(two, box('volet', 20).geometry, [[2, 4, 0, 2]]);
+    expect(spliced?.index?.count).toBe(36);
+    const x = (triangle: number): number =>
+      spliced?.getAttribute('position').getX(spliced.index?.getX(triangle * 3) ?? 0) ?? NaN;
+    expect(Math.abs(x(1))).toBeLessThan(2);
+    expect(x(2)).toBeGreaterThan(18);
+    expect(x(3)).toBeGreaterThan(18);
+    expect(Math.abs(x(4))).toBeLessThan(2);
+  });
+
+  it('recompose les états livrés d’Aubrune au nombre de triangles du manifeste', async () => {
+    const folder = join(ROOT, 'assets', 'lieux', 'aubrune', 'batiments');
+    const raw = JSON.parse(readFileSync(join(folder, 'batiments.json'), 'utf8')) as {
+      batiments: Record<
+        string,
+        { etats?: Record<string, { fichier: string | null; triangles: number }> }
+      >;
+    };
+    const urls: Record<string, string> = {};
+    for (const name of readdirSync(folder))
+      if (name.endsWith('.glb')) urls[`/x/aubrune/batiments/${name}`] = join(folder, name);
+    const source = new PlaceBuildings(
+      { '/x/aubrune/batiments/batiments.json': raw },
+      async (file) => {
+        const data = readFileSync(file);
+        return new GLTFLoader().parseAsync(
+          data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
+          '',
+        );
+      },
+      urls,
+    );
+    await source.ready;
+    const triangles = (g: { index: { count: number } | null } | undefined): number =>
+      (g?.index?.count ?? 0) / 3;
+    let checked = 0;
+    for (const [id, entry] of Object.entries(raw.batiments))
+      for (const [name, state] of Object.entries(entry.etats ?? {})) {
+        const model = source.model('aubrune', id);
+        const look = model?.states.get(name);
+        expect(look, `${id} (${name})`).toBeDefined();
+        expect(triangles(look?.geometry), `${id} (${name})`).toBe(state.triangles);
+        expect(look?.geometry).not.toBe(model?.geometry);
+        checked += 1;
+      }
+    expect(checked).toBeGreaterThanOrEqual(5);
+  }, 30_000);
+
+  it('le changement d’état change ce que la tuile dessine, et le retour aussi', async () => {
+    const game = content();
+    const place = game.places['essai-gare'];
+    if (place === undefined) throw new Error('lieu absent');
+    const map = {
+      ...place.map,
+      buildings: {
+        'maison-factice': {
+          ...(place.map.buildings?.['maison-factice'] ?? { name: 'la maison factice' }),
+          rect: { x: 30, y: 30, w: 6, h: 4 },
+          door: { x: 33, y: 34 },
+        },
+      },
+    } as MapDef;
+    const base = new Group();
+    base.name = 'maison-factice';
+    base.add(box('pierre', 0), box('volet', 2));
+    const overlay = new Group();
+    overlay.name = 'maison-factice';
+    overlay.add(box('volet', -2));
+    const source = new PlaceBuildings(
+      {
+        '/x/lieu-factice/batiments/batiments.json': {
+          ...manifest,
+          batiments: {
+            'maison-factice': {
+              ...manifest.batiments['maison-factice'],
+              etats: {
+                endormi: {
+                  ...manifest.batiments['maison-factice'].etats.endormi,
+                  retouches: { volet: [[0, 12, 0, 12]] },
+                },
+              },
+            },
+          },
+        },
+      },
+      (url) =>
+        Promise.resolve({ scene: url === 'endormi.glb' ? overlay : base } as unknown as GLTF),
+      {
+        '/x/lieu-factice/batiments/maison-factice.glb': 'base.glb',
+        '/x/lieu-factice/batiments/maison-factice--endormi.glb': 'endormi.glb',
+      },
+    );
+    await source.ready;
+    const model = source.model('lieu-factice', 'maison-factice');
+    const asleep = model?.states.get('endormi');
+    if (model === null || asleep === undefined) throw new Error('modèle absent');
+    // Encre réduite au nécessaire: la tuile ne lit que ses matériaux.
+    const ink = {
+      material: () => new MeshStandardMaterial(),
+      backdrop: new MeshStandardMaterial(),
+    } as unknown as InkKit;
+    const tiled = new TiledPlace(map, TILE_SETTINGS, ink, [], {
+      place: 'lieu-factice',
+      source,
+    });
+    const shown = (): Mesh | undefined => {
+      const found = tiled.root.getObjectByName('maison-factice');
+      return found instanceof Mesh ? found : undefined;
+    };
+    for (let i = 0; i < 400 && shown() === undefined; i++)
+      tiled.update(0.016, 33, 32, 12, 0, [], { x: 0, y: 1, z: 0 });
+    const mesh = shown();
+    if (mesh === undefined) throw new Error('bâtiment absent de la tuile');
+    const before = tiled.revision;
+    expect(mesh.geometry).toBe(model.geometry);
+    expect(tiled.setBuildingStates(new Map([['maison-factice', 'endormi']]))).toBe(true);
+    expect(mesh.geometry).toBe(asleep.geometry);
+    expect(mesh.geometry).not.toBe(model.geometry);
+    // Le volet clos est à x = -2, l'ouvert à x = 2 (repère du bâtiment): la tuile dessine l'un, puis l'autre.
+    asleep.geometry.computeBoundingBox();
+    expect(asleep.geometry.boundingBox?.min.x).toBeCloseTo(-3);
+    expect(tiled.revision).toBeGreaterThan(before);
+    // Rien ne change si l'état demandé est déjà montré; le retour remet le modèle de base.
+    expect(tiled.setBuildingStates(new Map([['maison-factice', 'endormi']]))).toBe(false);
+    expect(tiled.setBuildingStates(new Map())).toBe(true);
+    expect(mesh.geometry).toBe(model.geometry);
+    tiled.dispose();
   });
 
   it('montre le premier état dont la condition est vraie, puis le modèle de base', () => {

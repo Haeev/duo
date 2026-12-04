@@ -18,6 +18,7 @@ export const BUILDING_OPENINGS = [
   'fenetre-etroite',
   'fenetre-close',
   'fenetre-nue',
+  'fenetre-clouee',
   'petite-fenetre',
   'vitrail',
   'abat-sons',
@@ -274,12 +275,33 @@ export const BuildingManifestSchema = v.object({
        * éclairées, elles jettent aussi leur lumière dehors; les pièces n'en font pas des fenêtres.
        */
       lueurs: v.optional(v.array(Glazing)),
-      /** Variantes du modèle par état: fichier et baies qui éclairent (elles changent avec les volets). */
+      /**
+       * Variantes du modèle par état: ce qui diffère du modèle de base et les baies qui éclairent
+       * (elles changent avec les volets). Un état ne livre que son habillage (`etats_legers.py`):
+       * une surcouche `fichier` (absente quand il ne fait que retirer) et ses `retouches`.
+       */
       etats: v.optional(
         v.record(
           IdSchema,
           v.object({
-            fichier: v.string(),
+            fichier: v.nullable(v.string()),
+            /**
+             * Par matériau, `[début, fin, ajoutDébut, ajoutFin]` en triangles, dans l'ordre: les
+             * triangles `début..fin` du modèle de base cèdent la place aux triangles
+             * `ajoutDébut..ajoutFin` de la surcouche (même matériau).
+             */
+            retouches: v.optional(
+              v.record(
+                v.string(),
+                v.array(
+                  v.pipe(
+                    v.tuple([IntSchema, IntSchema, IntSchema, IntSchema]),
+                    v.check(([b0, b1, a0, a1]) => b0 >= 0 && b1 >= b0 && a0 >= 0 && a1 >= a0),
+                  ),
+                ),
+              ),
+            ),
+            octets: v.optional(IntSchema),
             triangles: IntSchema,
             fenetres: v.array(Glazing),
             lueurs: v.optional(v.array(Glazing)),

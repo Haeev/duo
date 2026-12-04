@@ -21,6 +21,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
 import assembleur  # noqa: E402
+import etats_legers  # noqa: E402
 from atelier import MATERIAUX, Atelier  # noqa: E402
 
 BUDGET_DEFAUT = 6000
@@ -119,10 +120,12 @@ def batir(fiche: dict, nuancier: dict):
     return s, notice
 
 
-def batir_etats(fiche: dict, nuancier: dict, economie: int, sortie: str):
+def batir_etats(fiche: dict, nuancier: dict, economie: int, sortie: str, base_glb: str):
     """Les variantes `etats` d'une fiche, à la même économie que le modèle de base (mêmes tuiles,
-    mêmes pierres: seul l'habillage des baies change). Rend leurs entrées du manifeste et le
-    nombre de variantes hors budget."""
+    mêmes pierres, même tremblé: seul l'habillage des baies change). Chaque état est écrit en
+    entier dans un fichier de travail, comparé au modèle de base, et seule la différence est
+    livrée (`etats_legers.py`: surcouche `<id>--<état>.glb` et `retouches`). Rend les entrées du
+    manifeste et le nombre de variantes hors budget."""
     entrees, hors = {}, 0
     budget = fiche.get("budget", BUDGET_DEFAUT)
     for etat in fiche.get("etats", {}):
@@ -130,18 +133,28 @@ def batir_etats(fiche: dict, nuancier: dict, economie: int, sortie: str):
         vider()
         nom = f"{fiche['id']}--{etat}"
         ob = objet(s, fiche["id"])
-        chemin = os.path.join(sortie, f"{nom}.glb")
-        exporter([ob], chemin)
+        complet = os.path.join(sortie, f".{nom}.complet.glb")
+        surcouche = os.path.join(sortie, f"{nom}.glb")
+        exporter([ob], complet)
+        if os.path.exists(surcouche):
+            os.remove(surcouche)
+        try:
+            leger = etats_legers.alleger(base_glb, complet, surcouche, fiche["id"])
+        finally:
+            os.remove(complet)
+        octets = os.path.getsize(surcouche) if os.path.exists(surcouche) else 0
         entrees[etat] = {
-            "fichier": f"{nom}.glb",
-            "triangles": s.triangles,
-            "octets": os.path.getsize(chemin),
+            # Pas de surcouche quand l'état ne fait que retirer (une enseigne déposée).
+            "fichier": f"{nom}.glb" if octets else None,
+            "retouches": leger["retouches"],
+            "triangles": leger["triangles"],
+            "octets": octets,
             "fenetres": notice["fenetres"],
             "lueurs": notice["lueurs"],
             "eteint": bool(fiche["etats"][etat].get("eteint", False)),
         }
-        print(f"BATIMENT {fiche['id']} ({etat}): {s.triangles} triangles (budget {budget}), {os.path.getsize(chemin) // 1024} Ko, {'ok' if s.triangles <= budget else 'HORS BUDGET'}")
-        hors += s.triangles > budget
+        print(f"BATIMENT {fiche['id']} ({etat}): {leger['triangles']} triangles (budget {budget}), {leger['ajoutes']} livrés en surcouche, {octets // 1024} Ko, {'ok' if leger['triangles'] <= budget else 'HORS BUDGET'}")
+        hors += leger["triangles"] > budget
     return entrees, hors
 
 
@@ -207,7 +220,7 @@ def main():
         }
         if fiche.get("etats"):
             try:
-                variantes, hors = batir_etats(fiche, nuancier, notice["economie"], sortie)
+                variantes, hors = batir_etats(fiche, nuancier, notice["economie"], sortie, chemin)
             except assembleur.FicheInvalide as erreur:
                 print(f"BATIMENT {ident}: FICHE INVALIDE: {erreur}")
                 erreurs += 1

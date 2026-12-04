@@ -7,8 +7,9 @@
    éteint n'a aucune baie éclairée.
 2. Une fiche factice montre la règle: l'état ferme les volets sans déplacer une baie; il est
    refusé s'il change une baie (fenêtre en vitrine), s'il n'en donne pas autant que la fiche, s'il
-   retire une option que la fiche n'a pas ou s'il a un champ inconnu. Écrit `ok` à la fin, ou la
-   liste des fautes.
+   retire une option que la fiche n'a pas ou s'il a un champ inconnu, s'il pose des volets sur
+   une baie qui n'en a pas ou des planches sur une baie à volets; l'état garde les faces de la
+   base hors habillage (même tremblé). Écrit `ok` à la fin, ou la liste des fautes.
 """
 
 from __future__ import annotations
@@ -17,6 +18,9 @@ import copy
 import json
 import os
 import sys
+from collections import Counter
+
+import numpy as np
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
@@ -46,6 +50,10 @@ def baies(fiche: dict, nuancier: dict, etat: str | None):
     finally:
         P.trou_fenetre, P.trou_vitrine, P.trou_porte = originaux
     return trous, notice, s
+
+
+def nb_triangles(fiche: dict, nuancier: dict) -> int:
+    return A.assembler(fiche, nuancier, 0, None)[0].triangles
 
 
 def refuse(fiche: dict, nuancier: dict, etat: str, motif: str, quoi: str) -> None:
@@ -108,6 +116,28 @@ def main() -> None:
         FAUTES.append("factice: la base doit éclairer, l'état endormi jamais")
     if se.triangles >= sb.triangles:
         FAUTES.append("factice: volets clos et enseigne retirée devraient coûter moins de triangles")
+    # Un état ne diffère de la base que par son habillage (mêmes tremblés ailleurs): c'est ce qui
+    # rend sa surcouche légère (`etats_legers.py`).
+    def cles(atelier):
+        return Counter((f[0], f[1], np.round(f[2], 6).tobytes()) for f in atelier.faces)
+
+    cb, ce = cles(sb), cles(se)
+    communes = sum((cb & ce).values())
+    if communes < 0.85 * sum(cb.values()):
+        FAUTES.append(f"factice: l'état ne garde que {communes} faces sur {sum(cb.values())} de la base (tremblé décalé?)")
+    mauvais = copy.deepcopy(factice)
+    mauvais["facades"]["sud"]["rdc"] = ["fenetre-nue", "porte", "fenetre"]
+    refuse(mauvais, nuancier, "endormi", "une baie sans volets se cloue", "volets clos sur une baie sans volets")
+    mauvais["etats"]["endormi"]["ouvertures"]["sud"]["rdc"] = ["fenetre-clouee", "porte", "fenetre-clouee"]
+    refuse(mauvais, nuancier, "endormi", "une baie à volets se ferme", "planches sur une baie à volets")
+    cloue = copy.deepcopy(mauvais)
+    cloue["etats"]["endormi"] = {"pourquoi": "baie nue condamnée", "ouvertures": {"sud": {"rdc": ["fenetre-clouee", "porte", "fenetre"]}}}
+    try:
+        _t, nc, sc = baies(cloue, nuancier, "endormi")
+        if len(nc["fenetres"]) != 1 or sc.triangles <= nb_triangles(cloue, nuancier):
+            FAUTES.append("factice: une baie clouée doit ajouter ses planches et ne plus éclairer")
+    except A.FicheInvalide as erreur:
+        FAUTES.append(f"factice: baie nue clouée refusée à tort: {erreur}")
     mauvais = copy.deepcopy(factice)
     mauvais["etats"]["endormi"]["ouvertures"]["sud"]["rdc"] = ["vitrine", "porte", "fenetre-close"]
     refuse(mauvais, nuancier, "endormi", "ne peut pas devenir", "baie changée")

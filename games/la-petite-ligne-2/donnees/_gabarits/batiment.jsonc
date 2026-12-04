@@ -68,6 +68,8 @@
   //   "etats": { "endormi": { "pourquoi": "...", "ouvertures": { "sud": { "rdc": ["fenetre-close", "porte", "fenetre-close"] } },
   //              "sans": ["enseigne"], "eteint": true } }
   //   mêmes baies que la fiche, dans le même ordre: seul l'habillage change (volets clos, "vitrine-close").
+  //   Une baie à volets se ferme par ses volets ("fenetre-close"); une baie sans volets n'en reçoit
+  //   pas: condamnée, elle est clouée de planches ("fenetre-clouee"), sinon elle reste telle quelle.
   // Un second corps (clocher, aile): "annexes": [{ "nom": "...", "place": { "x", "y", "largeur",
   // "profondeur" } dans l'emprise, puis les mêmes champs que ci-dessus }]; le corps principal
   // reçoit alors lui aussi sa "place". "murs": "poteaux" fait un corps ouvert (lavoir, halle).
