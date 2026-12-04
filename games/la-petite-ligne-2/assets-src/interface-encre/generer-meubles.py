@@ -1168,20 +1168,21 @@ GRES = ('#D9A887', '#A9744D', '#6B432E')
 
 
 def trophee_fleurs():
-    """Vase de grès garni de fleurs séchées (bleuet, souci, muguet, rose), noué d'un ruban rouge."""
-    s = '<g data-w="0.5" fill="none" stroke="#000"><path d="M46 56 Q38 40 30 28 M48 56 Q50 34 52 16 M50 56 Q62 44 70 32 M47 56 Q36 50 24 50 M50 56 Q62 54 74 54"/></g>'
-    s += '<g data-w="0.4" fill="#F3EDE0"><circle cx="24" cy="48" r="2.8"/><circle cx="30" cy="52" r="2.8"/><circle cx="35" cy="57" r="2.6"/></g>'
-    s += '<g data-w="0.4" fill="#44618A"><circle cx="30" cy="22" r="3.4"/><circle cx="36" cy="28" r="3.4"/><circle cx="26" cy="29" r="3.4"/><circle cx="31" cy="33" r="3.4"/></g><circle cx="31" cy="28" r="2.2" fill="#2C3B57" data-w="0"/>'
-    s += '<circle cx="52" cy="17" r="9" fill="#D9822E" data-w="0.5"/><circle cx="52" cy="17" r="5" fill="#F2C55C" data-w="0.4"/><circle cx="52" cy="17" r="1.8" fill="#8C4A2E" data-w="0"/>'
-    s += '<circle cx="70" cy="32" r="8" fill="#E58E84" data-w="0.5"/><path d="M64 32 Q70 24 76 32 Q70 40 64 32 Z" fill="#C5443D" data-w="0.4"/><path d="M67 32 Q70 28 73 32 Q70 36 67 32 Z" fill="#A2473F" data-w="0"/>'
-    s += '<path d="M42 62 Q50 50 56 62 Q50 66 42 62 Z" fill="#6E9241" data-w="0.5"/>'
+    """Vase de grès garni d'un bouquet en dôme, comme le modèle: rose au sommet, deux soucis, trois bleuets,
+    un brin de muguet qui retombe à gauche, tiges courtes; ruban crème noué au col."""
+    s = '<g data-w="0.5" fill="none" stroke="#000"><path d="M47 56 Q40 46 32 34 M49 56 Q49 36 48 22 M51 56 Q60 46 66 34 M46 56 Q38 54 30 46 M52 56 Q62 56 70 48 M49 56 Q50 50 50 44"/></g>'
+    s += '<path d="M42 60 Q36 50 28 54 Q34 62 42 60 Z M56 60 Q64 50 72 56 Q64 64 56 60 Z" fill="#6E9241" data-w="0.5"/>'
+    s += '<g data-w="0.4" fill="#F3EDE0"><circle cx="15" cy="40" r="2.8"/><circle cx="15" cy="47" r="2.6"/><circle cx="17" cy="53" r="2.4"/></g>'
+    s += '<g data-w="0.4" fill="#44618A"><circle cx="30" cy="46" r="6.5"/><circle cx="71" cy="48" r="6.5"/><circle cx="50" cy="44" r="6.5"/></g><g data-w="0" fill="#2C3B57"><circle cx="30" cy="46" r="2.2"/><circle cx="71" cy="48" r="2.2"/><circle cx="50" cy="44" r="2.2"/></g>'
+    s += '<g data-w="0.5" fill="#F2C55C"><circle cx="30" cy="30" r="8.5"/><circle cx="67" cy="31" r="8.5"/></g><g data-w="0" fill="#8C4A2E"><circle cx="30" cy="30" r="3"/><circle cx="67" cy="31" r="3"/></g>'
+    s += '<circle cx="48" cy="17" r="11" fill="#E58E84" data-w="0.5"/><path d="M40 17 Q48 6 56 17 Q48 28 40 17 Z" fill="#C5443D" data-w="0.4"/><path d="M44 17 Q48 11 52 17 Q48 23 44 17 Z" fill="#A2473F" data-w="0"/>'
     s += f'<path id="vase" d="M36 92 Q26 78 33 68 Q38 62 38 56 L58 56 Q58 62 63 68 Q70 78 60 92 Z" fill="{GRES[1]}"/>'
     s += shade_clip('vase', 'M52 52 Q72 76 54 96 L82 96 L82 52 Z', GRES[2])
     s += shade_clip('vase', 'M36 74 Q38 66 43 63 Q40 70 40 82 Z', GRES[0])
     s += f'<ellipse cx="48" cy="56" rx="10.5" ry="2.8" fill="{GRES[0]}" data-w="0.45"/>'
-    s += '<path d="M37 64 Q48 70 60 64 L61 72 Q48 78 35 72 Z" fill="#C5443D" data-w="0.5"/>'
-    s += '<path d="M47 70 Q38 78 34 90 L40 86 L42 92 Q46 82 49 74 Z M49 72 Q58 76 62 88 L56 85 L54 91 Q52 80 49 74 Z" fill="#A2473F" data-w="0.45"/>'
-    s += '<circle cx="48" cy="71" r="3" fill="#C5443D" data-w="0.45"/>'
+    s += '<path d="M37 64 Q48 70 60 64 L61 72 Q48 78 35 72 Z" fill="#F3EDE0" data-w="0.5"/>'
+    s += '<path d="M47 70 Q38 78 34 90 L40 86 L42 92 Q46 82 49 74 Z M49 72 Q58 76 62 88 L56 85 L54 91 Q52 80 49 74 Z" fill="#D9CAAE" data-w="0.45"/>'
+    s += '<circle cx="48" cy="71" r="3" fill="#F3EDE0" data-w="0.45"/>'
     return s
 
 
@@ -1332,6 +1333,33 @@ def trophee_tresors():
     return s
 
 
+def trophee_quille():
+    """Quille d'honneur: le chef de gare de Colette (képi rouge à galon blanc, veste bleue à boutons de
+    laiton, écharpe rouge, ruban de laiton au col) sur un socle de chêne à plaque de laiton. Peu de
+    détails: à 48 px le contour de la plume noircit tout ce qui est fin."""
+    s = box(12, 80, 58, 11, CHENE, 'socle', d=(8, -5), grain='M18 86 Q30 84 42 86 M50 88 Q58 86 64 88')
+    s += '<path d="M30 83 L52 83 L52 88 L30 88 Z" fill="#C8A150" data-w="0.4"/>'
+    s += '<path id="pant" d="M31 81 L31 62 L53 62 L53 81 Z" fill="#2C3B57" data-w="0.8"/>'
+    s += shade_clip('pant', 'M46 58 L58 58 L58 84 L46 84 Z', '#1B2238')
+    s += '<path d="M30 64 L54 64 L54 58 L30 58 Z" fill="#C5443D" data-w="0.6"/>'
+    s += '<path id="veste" d="M30 59 L54 59 L52 35 L32 35 Z" fill="#44618A" data-w="0.8"/>'
+    s += shade_clip('veste', 'M46 32 L58 32 L58 62 L47 62 Z', '#2C3B57')
+    s += '<path data-clip="veste" data-w="0" d="M33 36 Q32 44 31 54 L35 54 Q35 44 36 36 Z" fill="#587F8E"/>'
+    s += '<g data-w="0.3" fill="#F2C55C"><circle cx="38" cy="44" r="2"/><circle cx="46" cy="44" r="2"/><circle cx="38" cy="52" r="2"/><circle cx="46" cy="52" r="2"/></g>'
+    s += '<path d="M32 38 L52 38 L52 33 L32 33 Z" fill="#F2C55C" data-w="0.5"/>'
+    s += '<path id="tete" d="M33 33 L33 19 L51 19 L51 33 Z" fill="#D9A887" data-w="0.7"/>'
+    s += shade_clip('tete', 'M46 16 L56 16 L56 36 L44 36 Z', '#A9744D')
+    s += '<g data-w="0" fill="#231A17"><circle cx="38" cy="24" r="1.5"/><circle cx="46" cy="24" r="1.5"/></g>'
+    s += '<path d="M37 28 L47 28 L47 31 L37 31 Z" fill="#4F3626" data-w="0.4"/>'
+    s += '<path d="M32 19 L52 19 L52 14 L32 14 Z" fill="#F7F3EA" data-w="0.5"/>'
+    s += '<path id="kepi" d="M32 15 L52 15 L56 3 L28 3 Z" fill="#C5443D" data-w="0.8"/>'
+    s += shade_clip('kepi', 'M46 0 L60 0 L60 16 L44 16 Z', '#A2473F')
+    s += '<path d="M52 16 L62 17 L62 19 L52 19 Z" fill="#8C5A35" data-w="0.45"/>'
+    s += '<circle cx="42" cy="9" r="2.2" fill="#F2C55C" data-w="0.3"/>'
+    s += hatch(60, 88, 2, 4, 4)
+    return s
+
+
 TROPHEES = {
     'trophee-fleurs': ('Vase des quatre saisons: vase de grès, bleuet, souci, muguet et rose séchés, ruban rouge noué.', trophee_fleurs),
     'trophee-musiques': ('Boîte à musique: noyer, couvercle relevé, cylindre à picots de laiton, peigne d\'acier, manivelle.', trophee_musiques),
@@ -1340,6 +1368,7 @@ TROPHEES = {
     'trophee-poissons': ('Truite sur planchette: planchette de chêne, truite sculptée, plaque de laiton gravée.', trophee_poissons),
     'trophee-recettes': ('Pupitre de recettes: pupitre de bois incliné, cahier ouvert, taches de beurre et de confiture, signet.', trophee_recettes),
     'trophee-tenues': ('Mannequin de couture: buste de toile, pied en trépied, veste bleue épinglée, ruban rouge.', trophee_tenues),
+    'quille-d-honneur': ('Quille d\'honneur: le chef de gare de Colette (képi rouge, veste bleue à boutons de laiton, ruban de laiton au col) sur un socle de chêne à plaque de laiton.', trophee_quille),
     'trophee-tresors': ('Vitrine de fossiles: présentoir de bois à feutre vert, ammonite, dent de requin, clou de voie, étiquette.', trophee_tresors),
 }
 ALL |= TROPHEES

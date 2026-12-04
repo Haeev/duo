@@ -66,10 +66,6 @@ const WITHOUT_THUMB: ReadonlyMap<string, string> = new Map<string, string>([
     'prise unique qui reste à l’épuisette (`toBag: false`): elle ne passe jamais par le sac ni la boutique',
   ],
   [
-    'quille-d-honneur',
-    'meuble neuf des quilles (2026-12-04): modèle et vignette provisoires en attendant ceux de l’artiste',
-  ],
-  [
     'diapason',
     'objet neuf de l’accordage (2026-11-11): vignette à dessiner par l’art (`vignettes/diapason.svg`), vignette générique provisoire en attendant',
   ],
