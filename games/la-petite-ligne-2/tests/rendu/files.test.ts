@@ -43,9 +43,11 @@ describe('files de modules', () => {
     // 233 haies et 144 talus en boîtes: la lisière qui ne touche l'eau que par un coin est
     // devenue l'angle rentrant de sa berge. Le talus n'a plus de module: ses cases sont
     // réservées (ni boîte ni haie), le relief du sol y descend en berge.
-    expect(count('haie')).toBe(232);
+    // 230 depuis le 2026-12-04: les deux haies de lisière semées sur le tablier du gué sont parties.
+    expect(count('haie')).toBe(230);
     expect(count('talus')).toBe(0);
-    expect(layout.reserved.size).toBe(145);
+    // 141 depuis le même jour: le tablier du gué est un rectangle net, quatre cases de berge en moins.
+    expect(layout.reserved.size).toBe(141);
     for (const i of layout.reserved) {
       expect(layout.cells.has(i)).toBe(false);
       expect(layout.covers(i % field.width, Math.floor(i / field.width))).toBe(true);

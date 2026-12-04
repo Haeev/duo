@@ -57,6 +57,7 @@ describe('décors livrés', () => {
       'aubrune-ouvrages.glb',
       'aubrune-potager.glb',
       'aubrune-recoltes.glb',
+      'aubrune-salle-d-eau.glb',
       'aubrune-trains.glb',
     ]);
   });
