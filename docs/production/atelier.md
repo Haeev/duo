@@ -38,4 +38,4 @@ Aucune pose ni réglage visuel n'est rendu sans: la planche de l'endroit (dessus
 
 ## Avancement
 
-- 2026-12-04, 08 h 22: vision écrite. Premiers chantiers lancés: A1 et A2 (la vue et le pilote), B1 (le plan en données).
+- 2026-12-04, 08 h 18: vision écrite. Premiers chantiers lancés: A1 et A2 (la vue et le pilote), B1 (le plan en données), D1 et D2 (le robot de l'histoire et les instantanés).
