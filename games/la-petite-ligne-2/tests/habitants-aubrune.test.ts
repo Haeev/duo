@@ -83,7 +83,8 @@ function factKeyFor(c: { key: string; of?: 'actor' | 'other' }): string {
 function writable(): (key: string) => boolean {
   const p = place();
   const written = new Set<string>();
-  for (const source of [p.dialogues, p.quests, p.scenes])
+  // Les courses écrivent aussi des faits (record battu), que des répliques relisent.
+  for (const source of [p.dialogues, p.quests, p.scenes, p.races])
     for (const effect of typed(source, 'remember')) {
       written.add(String(effect.key));
       // Fait attaché à qui agit (`of: "actor"`): la clé reçoit `.j0` ou `.j1`.
