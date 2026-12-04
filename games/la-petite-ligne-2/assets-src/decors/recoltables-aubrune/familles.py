@@ -1128,20 +1128,22 @@ def repere(entree: dict, ctx: Contexte) -> list[dict]:
         s.octa(0.08, 0.085, 0.08, at(0.26, 0.82, 0.07), "fleur", ctx.un("coquelicot"))
         return [_modele(entree["id"], s, states={}, variants=[])]
     if sorte == "insectes":
-        # Coin à insectes: de grandes ombelles blanches, là où butinent les papillons.
+        # Coin à insectes: une touffe de fleurs des champs de 30 à 40 cm (genou d'un adulte),
+        # ombelles blanches de 12 à 17 cm de large au bout de tiges fines, là où butinent les
+        # papillons. Une corolle est posée sur le bout de sa tige (la tige y entre de 1 cm).
         tige = ctx.tons("tige")
         blanc = ctx.tons("ombelle")
-        _touffe_d_herbe(s, ctx, 0, 0, graine, 0.3, 7)
-        for i in range(4):
+        _touffe_d_herbe(s, ctx, 0, 0, graine, 0.17, 7)
+        for i in range(5):
             a = graine + i * 1.9
-            d = entre(0.08, 0.26, graine + i * 3.3)
+            d = entre(0.04, 0.13, graine + i * 3.3)
             x, z = math.cos(a) * d, math.sin(a) * d
-            h = entre(0.5, 0.82, graine + i * 1.3)
-            tx, tz = x + penche(graine + i, 0.08), z + penche(graine + i + 1, 0.08)
-            s.tube([(x, 0, z, 0.012), (tx, h, tz, 0.009)], 3, "tige", tige[i % len(tige)], rond=True)
-            ro = entre(0.12, 0.16, graine + i * 2.2)
-            pts = [(0, 0.03, 0)] + [(math.cos(k / 6 * math.tau) * ro, -0.012 if k % 2 else 0.0, math.sin(k / 6 * math.tau) * ro) for k in range(6)]
-            s.morceau(pts, [(0, k + 1, (k + 1) % 6 + 1) for k in range(6)], "fleur", blanc[i % len(blanc)], at(tx, h, tz, a, penche(graine + i, 0.25), penche(graine + i + 5, 0.25)), coeur=(0, -1, 0), double=True, envers=ton(blanc[1], 0.85))
+            h = entre(0.3, 0.4, graine + i * 1.3)
+            tx, tz = x + penche(graine + i, 0.04), z + penche(graine + i + 1, 0.04)
+            s.tube([(x, 0, z, 0.007), (tx, h + 0.012, tz, 0.005)], 3, "tige", tige[i % len(tige)], rond=True)
+            ro = entre(0.06, 0.085, graine + i * 2.2)
+            pts = [(0, 0.012, 0)] + [(math.cos(k / 6 * math.tau) * ro, -0.008 if k % 2 else 0.0, math.sin(k / 6 * math.tau) * ro) for k in range(6)]
+            s.morceau(pts, [(0, k + 1, (k + 1) % 6 + 1) for k in range(6)], "fleur", blanc[i % len(blanc)], at(tx, h, tz, a, penche(graine + i, 0.2), penche(graine + i + 5, 0.2)), coeur=(0, -1, 0), double=True, envers=ton(blanc[1], 0.85))
         return [_modele(entree["id"], s, states={}, variants=[], jitter={"yaw": True, "scale": [0.92, 1.08]})]
     raise SystemExit(f"{entree['id']}: sorte de repère inconnue « {sorte} »")
 

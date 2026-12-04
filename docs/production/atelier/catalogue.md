@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 173 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 177 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -122,6 +122,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `panneau-d-affichage` | Panneau d'affichage | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 2 | 0 |
 | `trophee-tenues` | Mannequin de couture | panneau | 0,5 x 0,5 x 1,6 | 1 x 1 | - | 0 | 0 |
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
+| `bordure-de-carre` | Bordure de carré | structure | 1 x 0,07 x 0,18 | 1 x 1 | - | 0 | 0 |
 | `cloche` | Cloche | structure | 1 x 1 x 1,74 | 1 x 1 | - | 1 | 0 |
 | `paroi-a-fenetre` | Paroi à fenêtre | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `paroi-au-plan-de-ligne` | Paroi au plan de la ligne | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
@@ -131,12 +132,15 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `abreuvoir-de-pierre` | Abreuvoir de pierre | exterieur | 0,96 x 0,81 x 1,17 | 1 x 1 | - | 0 | 0 |
 | `boite-aux-lettres` | Boîte aux lettres | exterieur | 0,38 x 0,34 x 1,39 | 1 x 1 | - | 2 | 0 |
 | `butee-de-quilles` | Fond de piste des quilles | exterieur | 1 x 1,5 x 0,33 | 1 x 2 | - | 1 | 0 |
+| `cabane-a-outils` | Cabane à outils | exterieur | 1,7 x 1,68 x 2 | 2 x 2 | - | 0 | 0 |
 | `cloture` | Clôture | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | - | 39 | 0 |
 | `corde-a-linge` | Corde à linge | exterieur | 3,08 x 0,09 x 1,85 | 4 x 1 | - | 1 | 0 |
+| `epouvantail` | Épouvantail | exterieur | 0,99 x 0,42 x 1,7 | 1 x 1 | - | 0 | 0 |
 | `lanterne-de-quai` | Lanterne de quai | exterieur | 0,53 x 0,96 x 3 | 1 x 1 | - | 3 | 0 |
 | `lisse-de-passage-a-niveau` | Lisse de passage à niveau | exterieur | 4,4 x 0,46 x 1,68 | 5 x 1 | barrier | 2 | 0 |
 | `nichoir` | Nichoir | exterieur | 0,36 x 0,32 x 1,66 | 1 x 1 | - | 0 | 0 |
 | `pompe` | Pompe à eau | exterieur | 0,81 x 0,95 x 1,25 | 1 x 1 | relieve | 3 | 0 |
+| `portillon-de-jardin` | Portillon de jardin | exterieur | 1 x 0,1 x 1 | 1 x 1 | - | 0 | 0 |
 | `pot-de-fleurs` | Pot de fleurs | exterieur | 0,36 x 0,34 x 0,61 | 1 x 1 | - | 2 | 0 |
 | `pot-de-fleurs-essai` | Pot de fleurs | exterieur | sans modèle | 1 x 1 | - | 0 | 1 |
 | `poteau-de-quai` | Poteau de quai | exterieur | 0,98 x 0,17 x 2,79 | 1 x 1 | travel | 1 | 0 |

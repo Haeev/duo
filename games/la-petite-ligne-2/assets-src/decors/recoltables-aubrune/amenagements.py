@@ -34,7 +34,7 @@ import math
 import numpy as np
 
 from feu import foyer as foyer_bois
-from formes import Atelier, at, choix, entre, penche, tirage, ton
+from formes import Atelier, at, choix, entre, masse_fermee, penche, tirage, ton
 
 
 def _modele(ident: str, s: Atelier, **notice) -> dict:
@@ -337,6 +337,31 @@ def _haie_corps(s: Atelier, stations, couleur_flanc, couleur_dessus, axe="x"):
     return v
 
 
+def _haie_corps_angle(s: Atelier, couleur_flanc, couleur_dessus):
+    """Corps de l'angle: le profil de la haie tiré de l'ouest (x = -0,5) jusqu'à l'onglet de
+    l'angle, puis vers le nord (z = -0,5). Chaque point du profil, à l'écart w de l'axe, tourne
+    en (w, y, w): le flanc sud devient le flanc est. Mêmes profils que le module droit aux deux bouts."""
+    P = len(HAIE_PROFIL)
+    v, n = [], []
+    for z, y in HAIE_PROFIL:
+        v.append((-0.5, y, z))
+        n.append(_haie_normale((0.0, y, z)))
+    for z, y in HAIE_PROFIL:
+        v.append((z, y, z))
+        q = _haie_normale((0.0, y, z))
+        n.append(np.array((q[2], q[1], q[2])))
+    for z, y in HAIE_PROFIL:
+        v.append((z, y, -0.5))
+        q = _haie_normale((0.0, y, z))
+        n.append(np.array((q[2], q[1], 0.0)))
+    faces, couleurs = [], []
+    for i in range(2):
+        for k in range(P - 1):
+            faces.append((i * P + k, i * P + k + 1, (i + 1) * P + k + 1, (i + 1) * P + k))
+            couleurs.append(couleur_dessus if min(HAIE_PROFIL[k][1], HAIE_PROFIL[k + 1][1]) > 1.0 else couleur_flanc)
+    nappe(s, v, faces, n, "feuillage", couleurs)
+
+
 def _haie_bout(s: Atelier, x, kz, ky, couleur, vers=1.0):
     """Bout de haie: le profil fermé (éventail), tourné vers l'extérieur de la file."""
     v = [(x, y * ky, z * kz) for z, y in HAIE_PROFIL]
@@ -346,6 +371,25 @@ def _haie_bout(s: Atelier, x, kz, ky, couleur, vers=1.0):
     faces = [(c, k, k + 1) for k in range(len(HAIE_PROFIL) - 1)]
     normales = [np.array((vers * 0.9, p[1] - HAIE_AXE_Y, p[2])) for p in v]
     nappe(s, v, faces, normales, "feuillage", [couleur] * len(faces))
+
+
+def _masses_fermees(s: Atelier, tons, graine: float, masses, dome=0.95, dents=0.24):
+    """Masses de feuillage fermées (`Atelier.masse`, un rang) d'un bout ou d'un angle de haie:
+    (x, bord, z, rayon, pans). Le budget d'un module de file est de 60 triangles, corps compris: une
+    masse à N pans en coûte 4 x N. Une masse qui en perce une autre change de tirage, puis s'écarte
+    un peu (même méthode que le buisson): jamais deux pièces à travers l'une de l'autre."""
+    from familles import _traverse  # import tardif: familles charge ce module en dernier
+
+    posees: list = []
+    for i, (x, y, z, r, pans) in enumerate(masses):
+        for essai in range(24):
+            g = graine * 7 + i * 3.1 + essai * 0.173
+            dx = x + 0.012 * essai * (1 if i % 2 else -1)
+            geo = masse_fermee(dx, y, z, r, g, pans, dome, dents, 1)[:2]
+            if not any(_traverse(geo, o) for o in posees):
+                break
+        posees.append(geo)
+        s.masse(dx, y, z, r, g, tons[(i + 1) % len(tons)], segments=pans, dome=dome, dents=dents, rangs=1)
 
 
 def haie(entree: dict, ctx: Contexte) -> list[dict]:
@@ -375,20 +419,15 @@ def haie(entree: dict, ctx: Contexte) -> list[dict]:
         # La file s'arrête à l'est: le corps se resserre et se ferme avant le bord de la case.
         _haie_corps(s, [(-0.5, 1, 1, 0), (0.3, 0.85, 0.86, 0.0)], sourd, ton(sourd, 1.1))
         _haie_bout(s, 0.3, 0.85, 0.86, ton(sourd, 0.94))
-        masse(-0.2, 0.14, 0.17, 0.32, 0.27, 0.8, g, 0)
-        masse(0.04, 0.78, -0.03, 0.34, 0.38, 0.62, g, 1)
-        masse(0.26, 0.3, 0.12, 0.2, 0.24, 0.68, g, 2, pans=4)
+        _masses_fermees(s, tons, g, [(-0.14, 0.14, 0.16, 0.27, 5), (-0.05, 0.76, -0.02, 0.28, 5)])
         out.append(_modele(entree["bout"], s, states={}, variants=[], pourquoi="bout de la file de haie, fermé vers l'est (tourné par le rendu pour les autres côtés)"))
     if entree.get("angle"):
         g = entree["graine"] + 23
         s = Atelier(g)
-        # Angle: la file vient de l'ouest et repart vers le nord. Chaque bras dépasse un peu dans
-        # l'autre, ses bouts ouverts restent cachés dedans; une grosse masse couvre la jonction.
-        _haie_corps(s, [(-0.5, 1, 1, 0), (0.3, 1.0, 0.98, 0.0)], sourd, ton(sourd, 1.1))
-        _haie_corps(s, [(-0.5, 1, 1, 0), (0.3, 1.0, 0.98, 0.0)], sourd, ton(sourd, 1.1), axe="z")
-        masse(0.02, 0.76, 0.02, 0.4, 0.4, 0.7, g, 1)
-        masse(-0.26, 0.14, 0.2, 0.24, 0.26, 0.86, g, 0, pans=4)
-        masse(0.2, 0.18, -0.26, 0.26, 0.24, 0.8, g, 2, pans=3)
+        # Angle: la file vient de l'ouest et repart vers le nord. Un seul corps coudé (deux bras qui
+        # se rejoignent en onglet): aucune pièce n'en traverse une autre. Deux masses fermées.
+        _haie_corps_angle(s, sourd, ton(sourd, 1.1))
+        _masses_fermees(s, tons, g, [(0.04, 0.76, 0.0, 0.28, 5), (-0.22, 0.14, 0.2, 0.24, 4)])
         out.append(_modele(entree["angle"], s, states={}, variants=[], pourquoi="angle de haie: de l'ouest vers le nord (tourné par le rendu pour les trois autres)"))
     return out
 
@@ -589,6 +628,151 @@ def _comptoir_corps(s, ctx, w, d, h, z0, peinture, dessus_mat="bois", dessus_tei
         x0 = -w / 2 + 0.05 + k * larg
         boite(s, x0 + 0.06, x0 + larg - 0.06, 0.2, h - 0.17, z0 + d / 2 - 0.045, z0 + d / 2 - 0.02, "bois", ton(corps, 1.1), sans="y- z-")
     s.box(w, 0.05, d + 0.06, at(0, h - 0.025, z0 + 0.01), dessus_mat, ctx.un(dessus_teinte), tremble=0.003, dessus=ctx.un(dessus_teinte, 1))
+
+
+# ====================================================================== ouvrages de jardin
+# Petits ouvrages à taille humaine des jardins de la Rive. Chaque pièce touche la suivante par un
+# joint de 1 à 2 mm ou s'y enfonce sans la traverser (jamais deux faces confondues): le contrôle des
+# volumes les juge alors reliées et non percées. Origine au centre de l'emprise, façade (là où l'on
+# se tient) vers +z.
+def _planche_inclinee(s: Atelier, a, b, epaisseur, z0, z1, mat, couleur):
+    """Planche droite d'un point (x, y) à un autre, de `z0` à `z1`: une boîte tournée autour de z."""
+    cx, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    long = math.hypot(b[0] - a[0], b[1] - a[1])
+    ang = math.atan2(b[1] - a[1], b[0] - a[0])
+    boite(s, cx - long / 2, cx + long / 2, cy - epaisseur / 2, cy + epaisseur / 2, z0, z1, mat, couleur, tremble=0.0, sans="", rz=ang)
+
+
+def _portillon(s: Atelier, ctx: Contexte) -> dict:
+    """Portillon: deux poteaux de 8 cm laissant 90 cm de passage, battant de lattes pointues
+    sur trois traverses et une écharpe, charnières à gauche, loquet à droite. 1 m au plus haut."""
+    bois = ctx.tons("bois_meuble")
+    clair = ctx.tons("bois_clair")
+    fer = ctx.tons("fer")
+    PX, PZ, PASSAGE, HP = 0.025, 0.045, 0.9, 0.96
+    xp = PASSAGE / 2 + PX
+    for sx in (-1, 1):
+        boite(s, sx * xp - PX, sx * xp + PX, 0, HP, -PZ, PZ, "bois", bois[1], tremble=0.002)
+        # Chapeau de poteau: pyramide basse, un peu plus étroite que le poteau, enfoncée de 1 cm dedans.
+        prisme(s, "z", -PZ + 0.004, PZ - 0.004, [(sx * xp - PX + 0.004, HP - 0.01), (sx * xp + PX - 0.004, HP - 0.01), (sx * xp, HP + 0.04)], "bois", bois[2])
+    # Battant: 88 cm de large (1 cm de jeu de chaque côté), de 12 à 92 cm. Trois traverses au
+    # milieu, l'écharpe derrière (2 mm de joint), les lattes devant (2 mm de joint).
+    xa, xb, yb, yh = -0.44, 0.44, 0.12, 0.92
+    for y in (yb, 0.46, yh - 0.07):
+        boite(s, xa, xb, y, y + 0.07, -0.014, 0.014, "bois", clair[1], tremble=0.0)
+    _planche_inclinee(s, (xa + 0.07, yb + 0.07), (xb - 0.07, yh - 0.07), 0.05, -0.0345, -0.0165, "bois", clair[2])
+    n = 8
+    pas = (xb - xa - 0.05) / (n - 1)
+    for k in range(n):
+        x = xa + 0.025 + k * pas
+        prisme(s, "z", 0.016, 0.036, [(x - 0.025, yb - 0.02), (x + 0.025, yb - 0.02), (x + 0.025, yh - 0.04), (x, yh), (x - 0.025, yh - 0.04)], "bois", clair[k % len(clair)])
+    # Charnières à gauche, loquet à droite: pattes de fer sur le devant des poteaux et du battant.
+    for y in (0.22, 0.78):
+        boite(s, xa - 0.045, xa + 0.07, y, y + 0.025, 0.0385, 0.0485, "metal", fer[0], tremble=0.0)
+    boite(s, xb - 0.07, xb + 0.045, 0.58, 0.6, 0.0385, 0.0455, "metal", fer[1], tremble=0.0)
+    return {}
+
+
+def _cabane_outils(s: Atelier, ctx: Contexte) -> dict:
+    """Cabane à outils de 1,5 x 1,2 m (x, z) sous un toit à deux pentes de 2 m au faîte, porte
+    de 70 x 1,55 m sur la façade sud (+z), petite fenêtre, binette appuyée contre le mur."""
+    bard = ctx.tons("bois_grise")
+    clair = ctx.tons("bois_clair")
+    bois = ctx.tons("bois_meuble")
+    fer = ctx.tons("fer")
+    XA, XB, ZA, ZB, SOL, EP = -0.75, 0.75, -0.6, 0.6, 0.08, 0.025
+    HM = 1.61  # haut des murs: il rentre de 1 à 2 cm dans le dessous du toit
+    # Soubassement: un socle de madriers qui garde le bas des planches au sec.
+    boite(s, XA + 0.02, XB - 0.02, 0, SOL + 0.01, ZA + 0.02, ZB - 0.02, "bois", bois[0], tremble=0.002)
+    # Murs: façade et dos d'un seul tenant, pignons en pentagone que les pentes du toit coiffent.
+    boite(s, XA, XB, SOL, HM, ZB - EP, ZB, "bardage", bard[0], tremble=0.0)
+    boite(s, XA, XB, SOL, HM, ZA, ZA + EP, "bardage", bard[1], tremble=0.0)
+    zi = ZB - EP - 0.0015
+    for xa, xb in ((XA + 0.0015, XA + 0.0015 + EP), (XB - 0.0015 - EP, XB - 0.0015)):
+        prisme(s, "x", xa, xb, [(-zi, SOL), (zi, SOL), (zi, HM), (0.0, 1.935), (-zi, HM)], "bardage", bard[2 % len(bard)])
+    # Couvre-joints (planches posées sur les murs): devant, autour de la porte et de la fenêtre;
+    # derrière, tous les 25 cm.
+    for i, x in enumerate((-0.72, -0.55, 0.72)):
+        boite(s, x - 0.02, x + 0.02, SOL, HM - 0.02, ZB, ZB + 0.012, "bois", bard[i % 3], tremble=0.0)
+    for k in range(-2, 3):
+        boite(s, k * 0.25 - 0.02, k * 0.25 + 0.02, SOL, HM - 0.02, ZA - 0.012, ZA, "bois", bard[(k + 2) % 3], tremble=0.0)
+    # Porte: vantail clair (c'est le repère de la façade), deux barres et un Z, penture, poignée.
+    DX0, DX1, DY0, DY1 = -0.43, 0.27, 0.1, 1.55
+    boite(s, DX0, DX1, DY0, DY1, ZB, ZB + 0.022, "bois", clair[0], tremble=0.0)
+    for y in (0.3, 1.32):
+        boite(s, DX0 + 0.03, DX1 - 0.03, y, y + 0.1, ZB + 0.0215, ZB + 0.0335, "bois", clair[2], tremble=0.0)
+    _planche_inclinee(s, (DX0 + 0.22, 0.4), (DX1 - 0.1, 1.32), 0.08, ZB + 0.0355, ZB + 0.0455, "bois", clair[3])
+    for y in (0.3, 1.32):
+        boite(s, DX0 - 0.04, DX0 + 0.12, y + 0.03, y + 0.07, ZB + 0.0355, ZB + 0.0415, "metal", fer[0], tremble=0.0)
+    barre(s, (DX1 - 0.09, 0.82, ZB + 0.0225), (DX1 - 0.09, 0.82, ZB + 0.075), 0.012, 5, "metal", fer[1])
+    boite(s, DX1 - 0.15, DX1 - 0.03, 0.8, 0.84, ZB + 0.0735, ZB + 0.0795, "metal", fer[1], tremble=0.0)
+    # Fenêtre: carreau sombre dans un cadre clair, avec son appui.
+    FX, FY = 0.5, 1.0
+    boite(s, FX - 0.17, FX + 0.17, FY - 0.17, FY + 0.17, ZB, ZB + 0.012, "bois", clair[1], tremble=0.0)
+    boite(s, FX - 0.12, FX + 0.12, FY - 0.12, FY + 0.12, ZB + 0.0105, ZB + 0.0135, "vitre", fer[1], tremble=0.0)
+    boite(s, FX - 0.19, FX + 0.19, FY - 0.2, FY - 0.17, ZB, ZB + 0.04, "bois", clair[2], tremble=0.0)
+    # Toit à deux pentes: deux planches épaisses (2 mm de joint au faîte) et la lisse de faîte qui
+    # les enjambe; débord de 14 cm devant et derrière, 8 cm sur les côtés.
+    dz, ye, yf, ep = 0.74, 1.505, 1.97, 0.045
+    for sg in (1, -1):
+        profil = [(sg * 0.0015, yf - ep), (sg * dz, ye), (sg * dz, ye + ep), (sg * 0.0015, yf)]
+        prisme(s, "x", XA - 0.08, XB + 0.08, profil, "bois", bois[0 if sg > 0 else 2])
+    prisme(s, "x", XA - 0.1, XB + 0.1, [(-0.07, 1.925), (0.07, 1.925), (0.07, 1.945), (0.0, 1.995), (-0.07, 1.945)], "bois", bois[1])
+    # Binette appuyée à gauche de la porte: le manche touche le mur, le fer est au sol.
+    xm, zb = -0.62, ZB + 0.075
+    barre(s, (xm, 0.0, zb), (xm, 1.4, ZB + 0.0035), 0.012, 5, "bois", bois[2])
+    boite(s, xm - 0.07, xm + 0.07, 0.0, 0.07, zb - 0.015, zb + 0.02, "metal", fer[0], tremble=0.0)
+    # Pas de porte: une dalle de pierre.
+    boite(s, DX0 + 0.05, DX1 - 0.05, 0.0, 0.05, ZB + 0.03, ZB + 0.34, "pierre", ctx.un("pierre", 1), tremble=0.004)
+    return {}
+
+
+def _epouvantail(s: Atelier, ctx: Contexte) -> dict:
+    """Épouvantail de 1,70 m: un poteau, une tunique de toile qui couvre la traverse, des manches
+    farcies de paille, une tête de sac et un chapeau de paille."""
+    bois = ctx.tons("bois_mort")
+    tunique = ctx.tons("etoffes")[1]
+    toile = ctx.tons("toile")
+    paille = ctx.tons("paille")
+    # Poteau: du sol jusque dans la tunique (il s'y arrête, on ne le voit pas ressortir).
+    s.tube([(0, 0, 0, 0.034), (0.006, 1.05, 0.0, 0.03)], 6, "bois", bois[0], bouts=(False, True))
+    # Tunique (sans dessous: on ne la voit pas d'en bas), manches (bouts clos au dehors).
+    boite(s, -0.15, 0.15, 0.74, 1.3, -0.09, 0.09, "etoffe", tunique, tremble=0.004, sans="")
+    for sx in (-1, 1):
+        s.tube([(sx * 0.1, 1.19, 0.0, 0.048), (sx * 0.44, 1.19, 0.0, 0.042)], 7, "etoffe", ton(tunique, 0.93), bouts=(False, True))
+    # Pièce de toile cousue sur la poitrine (4 mm dans la tunique).
+    boite(s, 0.02, 0.12, 0.96, 1.07, 0.086, 0.099, "etoffe", ctx.tons("etoffes")[0], tremble=0.0)
+    # Tête de sac, deux boutons pour yeux, chapeau de paille: bord plat et calotte, enfoncé sur la tête.
+    s.tube([(0.0, 1.29, 0.01, 0.06), (0.0, 1.34, 0.01, 0.105), (0.0, 1.43, 0.01, 0.125), (0.0, 1.51, 0.01, 0.105), (0.0, 1.565, 0.01, 0.055)], 8, "etoffe", toile[0], bouts=(True, True))
+    for sx in (-1, 1):
+        s.octa(0.014, 0.014, 0.01, at(sx * 0.045, 1.45, 0.092), "etoffe", ctx.un("fer", 1))
+    s.tube([(0, 1.525, 0.01, 0.21), (0, 1.54, 0.01, 0.21), (0, 1.555, 0.01, 0.105), (0, 1.68, 0.01, 0.095)], 8, "etoffe", paille[1], bouts=(True, True))
+    # Paille qui dépasse: au bout des manches, sous la tunique, au sommet du chapeau (pied dans la pièce).
+    for sx in (-1, 1):
+        for k in range(4):
+            dz = (k - 1.5) * 0.02
+            s.brin((sx * 0.43, 1.19 + (k % 2) * 0.01, dz), (sx * (0.485 + 0.01 * (k % 2)), 1.12 - 0.02 * k, dz * 2.2), 0.026, "tige", paille[k % len(paille)], envers=ton(paille[0], 0.82))
+    for k in range(10):
+        a = k / 10 * math.tau
+        s.brin((math.cos(a) * 0.1, 0.75, math.sin(a) * 0.06), (math.cos(a) * 0.135, 0.58 - 0.03 * (k % 3), math.sin(a) * 0.09), 0.03, "tige", paille[k % len(paille)], envers=ton(paille[0], 0.82))
+    for k in range(4):
+        a = k / 4 * math.tau + 0.4
+        s.brin((0.0, 1.66, 0.01), (math.cos(a) * 0.05, 1.70, 0.01 + math.sin(a) * 0.05), 0.022, "tige", paille[k % len(paille)], envers=ton(paille[0], 0.82))
+    return {}
+
+
+def _bordure_carre(s: Atelier, ctx: Contexte) -> dict:
+    """Bordure de carré de légumes: une planche de 1 m sur 15 cm de haut (2,4 cm d'épaisseur),
+    deux piquets côté terre (au nord, -z) qui dépassent de 3 cm; bout à bout, elle fait le tour."""
+    bois = ctx.tons("bois_meuble")
+    clair = ctx.tons("bois_clair")
+    boite(s, -0.5, 0.5, 0.0, 0.15, -0.012, 0.012, "bois", clair[0], tremble=0.002)
+    for sx in (-1, 1):
+        boite(s, sx * 0.38 - 0.02, sx * 0.38 + 0.02, 0.0, 0.18, -0.0555, -0.0135, "bois", bois[1], tremble=0.0)
+    return {}
+
+
+OUVRAGES_JARDIN = {"portillon": _portillon, "cabane-outils": _cabane_outils, "epouvantail": _epouvantail, "bordure-carre": _bordure_carre}
 
 
 def _meuble(sorte: str, entree: dict, ctx: Contexte, graine: float, vide: bool) -> tuple[Atelier, dict]:
@@ -1006,6 +1190,8 @@ def _meuble(sorte: str, entree: dict, ctx: Contexte, graine: float, vide: bool) 
         # Tuyau: il monte de la plaque, tourne et entre dans le mur du fond (le conduit est dans la maçonnerie).
         s.tube([(0.26, 0.86, -0.33, 0.07), (0.26, 1.9, -0.33, 0.07), (0.26, 2.0, -0.4, 0.07), (0.26, 2.0, -0.49, 0.07)], 7, "metal", fer[0], bouts=(True, True))
         notice["top"] = 0.84
+    elif sorte in OUVRAGES_JARDIN:
+        notice.update(OUVRAGES_JARDIN[sorte](s, ctx))
     else:
         raise SystemExit(f"{entree['id']}: sorte de meuble inconnue « {sorte} »")
     return s, notice

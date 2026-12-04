@@ -107,6 +107,9 @@ ecorce_chene = ["#8C6F4E", "#80654A", "#977A58"]
 ecorce_frene = ["#A39683", "#978A78", "#AEA290"]
 ecorce_bouleau = ["#E9E3D2", "#DFD8C6", "#F0EBDD"]
 ecorce_pommier = ["#7A6248", "#6F5942", "#866C50"]
+# Tilleul de place: feuilles en coeur, d'un vert plus clair et plus jaune que le chêne; écorce grise.
+feuille_tilleul = ["#9DBB5C", "#8BAB50", "#B0CA6C"]
+ecorce_tilleul = ["#7E6F5C", "#726452", "#8A7B67"]
 marque = ["#3A302B"]
 bois_coupe = ["#D7A86A", "#CC9C60", "#DDB277"]
 bois_mort = ["#A38B6C", "#978062", "#AE9777"]
@@ -337,6 +340,13 @@ fut = { hauteur = 2.7, rayon = 0.15, pans = 6, sinuosite = 0.1, penche = 0.35 }
 houppier = { rayon = 1.05, hauteur = 3.5, festons = 2, segments = 6, rangs = 3, dome = 0.8, dents = 0.5, tete = { haut = 0.84, rayon = 0.46 }, etages = [{ masses = 3, haut = [0.04, 0.14], ecart = 0.78, rayon = [0.36, 0.42] }, { masses = 2, haut = [0.34, 0.44], ecart = 0.7, rayon = [0.34, 0.4], tour = 0.25 }, { masses = 1, haut = [0.58, 0.64], ecart = 0.6, rayon = [0.32, 0.36], tour = 0.6 }] }
 pourquoi = "l'arbre des lisières humides: fût blanc taché de noir, mince et penché, houppier étroit en petites touffes claires étagées, aux dents longues qui pendent"
 
+[essences.tilleul]
+feuillage = "feuille_tilleul"
+ecorce = "ecorce_tilleul"
+fut = { hauteur = 3.0, rayon = 0.24, pans = 7, sinuosite = 0.04 }
+houppier = { rayon = 2.2, hauteur = 3.1, festons = 1, segments = 6, segments_festons = 5, rangs = 3, dome = 0.74, dents = 0.28, tete = { haut = 0.46, rayon = 0.68 }, etages = [{ masses = 5, haut = [0.0, 0.1], ecart = 0.64, rayon = [0.46, 0.52] }, { masses = 3, haut = [0.22, 0.3], ecart = 0.4, rayon = [0.44, 0.5], tour = 0.5 }] }
+pourquoi = "l'arbre de la place du village: fût droit et clair, houppier large, rond et dense qui fait une vraie ombre en été; de 5 à 6 m, plus haut que le chêne"
+
 [essences.pommier]
 feuillage = "feuille_pommier"
 ecorce = "ecorce_pommier"
@@ -405,6 +415,14 @@ famille = "arbre"
 essence = "bouleau"
 graine = 71
 variantes = [{ suffixe = "b", graine = 83, taille = 0.9 }]
+etats = ["stump", "winter", "far", "shade"]
+
+[[modeles]]
+id = "linden-tree"
+famille = "arbre"
+essence = "tilleul"
+graine = 1211
+variantes = [{ suffixe = "b", graine = 1217, taille = 0.93 }]
 etats = ["stump", "winter", "far", "shade"]
 
 [[modeles]]
@@ -967,6 +985,40 @@ famille = "meuble"
 sorte = "meule"
 graine = 523
 pourquoi = "meule à aiguiser à manivelle, l'auge d'eau sous la pierre"
+
+# ---------------------------------------------------------------- jardins de la Rive (2026-12-04)
+# Petits ouvrages de jardin, à taille humaine; fiches `donnees/commun/meubles/` (famille de pose
+# `exterieur`, `structure` pour la bordure (basse de 15 cm et mince, elle sort des plages de `pose-au-sol`)). Rien n'est posé sur le plan: c'est au level designer.
+[[modeles]]
+id = "garden-gate"
+famille = "meuble"
+sorte = "portillon"
+graine = 1221
+budget = 400
+pourquoi = "portillon de jardin (1 x 1 case): deux poteaux à 90 cm l'un de l'autre (un adulte passe de face avec un panier), battant à lattes pointues, charnières à gauche, loquet à droite; 1 m de haut, comme une clôture de jardin"
+
+[[modeles]]
+id = "tool-shed"
+famille = "meuble"
+sorte = "cabane-outils"
+graine = 1223
+budget = 1200
+pourquoi = "cabane à outils (1,5 x 1,2 m, dans 2 x 2 cases): porte à barres et à Z de 1,55 m, face au sud, petite fenêtre, toit à deux pentes de 2 m au faîte; la bêche et la binette y rentrent le soir, une binette est appuyée contre le mur"
+
+[[modeles]]
+id = "scarecrow"
+famille = "meuble"
+sorte = "epouvantail"
+graine = 1229
+pourquoi = "épouvantail de 1,70 m (un homme) planté dans un carré de légumes: bras ouverts à 1,19 m du sol (envergure de 1 m), tunique de toile rapiécée, tête de sac, chapeau de paille; il fait face au sud, côté d'où l'on vient"
+
+[[modeles]]
+id = "bed-border"
+famille = "meuble"
+sorte = "bordure-carre"
+graine = 1231
+budget = 120
+pourquoi = "bordure d'un carré de légumes: une planche de 1 m sur 15 cm, tenue par deux piquets côté terre; on les pose bout à bout autour du carré, elle retient la terre sans gêner le pas"
 
 [[modeles]]
 id = "poulailler"
@@ -1804,7 +1856,7 @@ a_reprendre = [
     "crop-tomate-1", "crop-tomate-1-thirsty", "crop-tomate-2", "crop-tomate-2-thirsty",
     "crop-tomate-3", "crop-tournesol-1", "crop-tournesol-1-thirsty", "crop-tournesol-2",
     "crossing-gate-flowered", "dovecote", "dresser", "fishing-spot", "garden-bed",
-    "garden-bed-watered", "hedge-corner", "hedge-end", "insect-spot", "luggage-van", "meule",
+    "garden-bed-watered", "luggage-van", "meule",
     "mill-wheel", "passenger-coach", "rail-cutting", "rail-cutting-b", "railcar", "semaphore",
     "street-lantern", "tank-engine", "water-tower"
 ]
