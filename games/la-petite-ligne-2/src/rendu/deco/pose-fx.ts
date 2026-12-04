@@ -258,9 +258,12 @@ export class PoseEffects {
     }
     this.points.visible = n > 0;
     this.points.geometry.setDrawRange(0, n);
-    this.position.needsUpdate = true;
-    this.size.needsUpdate = true;
-    this.alpha.needsUpdate = true;
+    // Sans poussière les points sont cachés: rien à renvoyer au GPU.
+    if (n > 0) {
+      this.position.needsUpdate = true;
+      this.size.needsUpdate = true;
+      this.alpha.needsUpdate = true;
+    }
     if (this.fallback !== null && n > 0) {
       this.fallback.opacity = lastAlpha;
       this.fallback.size = lastSize;

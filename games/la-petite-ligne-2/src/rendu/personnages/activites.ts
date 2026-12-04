@@ -125,6 +125,7 @@ export class ActivityWatch {
 
   /** Oublie tout (changement de lieu, reprise): les activités repartent de l'état. */
   reset(): void {
+    this.propTypes.clear();
     for (const p of PLAYERS) {
       this.cook[p].since = -1;
       this.craft[p].since = -1;
@@ -163,7 +164,7 @@ export class ActivityWatch {
               ? null
               : findProp(placeContent, place, target);
           type = prop?.type ?? '';
-          this.propTypes.set(target, type);
+          if (type !== '') this.propTypes.set(target, type);
         }
         if (type !== '') params.set('prop', type);
       }

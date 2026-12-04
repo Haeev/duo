@@ -214,9 +214,11 @@ export function createVehicleGauge(
 
   /** La partie « course » du panneau: proposée, préparée, en cours, ou rien. */
   function drawRace(world: ReadonlyWorld, local: PlayerIndex): void {
-    const offered = raceOffered(content, world, local);
+    const running = raceView(content, world, local);
+    // Une course préparée ou en cours exclut l'offre (`raceOffered` rend `null` si `state.race`).
+    const offered = running === null ? raceOffered(content, world, local) : null;
     const view: RaceView | null =
-      raceView(content, world, local) ??
+      running ??
       (offered === null
         ? null
         : {
@@ -228,13 +230,14 @@ export function createVehicleGauge(
             best: raceRecord(world, offered.id),
           });
     const proposed = offered !== null;
-    const lines = view === null ? null : raceLines(view);
-    const signature =
-      view === null || lines === null
+    // Clé bon marché de ce qui fait changer les phrases: les chaînes ne se refont qu'à son changement.
+    const key =
+      view === null
         ? ''
-        : `${proposed ? 'offre' : view.phase}|${String(Math.floor(view.time / 10))}|${lines.now}|${lines.times}`;
-    if (signature === raceDrawn) return;
-    raceDrawn = signature;
+        : `${proposed ? 'offre' : view.phase}|${String(Math.floor(view.time / 10))}|${view.race.id}|${view.next}|${view.finish ? 1 : 0}|${String(view.best)}`;
+    if (key === raceDrawn) return;
+    raceDrawn = key;
+    const lines = view === null ? null : raceLines(view);
     show(race, view !== null);
     show(raceButton, view !== null && view.phase === 'ready');
     toggle(node, 'rail--racing', view !== null && view.phase === 'running');

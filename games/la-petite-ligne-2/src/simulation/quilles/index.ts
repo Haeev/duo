@@ -554,7 +554,12 @@ function finish(sim: SimContext, match: Match, game: CafeGameDef): void {
       .map((p) => sim.world.players[p].name)
       .join(' et ');
     remember(sim, key(which === 'pair' ? m.pairRecord : m.soloRecord), match.total, 'duo');
-    remember(sim, key(which === 'pair' ? m.pairNames : m.soloNames), names.slice(0, 80), 'duo');
+    remember(
+      sim,
+      key(which === 'pair' ? m.pairNames : m.soloNames),
+      names.slice(0, m.namesMax),
+      'duo',
+    );
     const prop = game.reward.firstHouseRecord;
     if (
       which === 'pair' &&

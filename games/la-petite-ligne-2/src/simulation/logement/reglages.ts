@@ -11,6 +11,8 @@ export interface HousingTuning {
   readonly doorClearance: number;
   /** Distance (m) à la pièce pour y apporter, payer ou travailler. */
   readonly reach: number;
+  /** Pas (m) du contrôle d'un trajet droit (`clearPath`): plus fin que le rayon du corps. */
+  readonly pathStep: number;
   /** Vitesse du travail à deux (1 = un joueur seul). */
   readonly duoWorkRate: number;
   /** Au-delà de cette vitesse au sol (m/s), le joueur a quitté le chantier. */
@@ -87,6 +89,7 @@ export const HOUSING_TUNING: HousingTuning = {
   gridStep: 0.5,
   doorClearance: reglesPose.portes.degagement,
   reach: 2,
+  pathStep: 0.25,
   duoWorkRate: 2.5,
   workStopSpeed: 0.2,
   workClip: 'hammer',

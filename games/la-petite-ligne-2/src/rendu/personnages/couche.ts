@@ -57,6 +57,7 @@ import {
   strideRate,
   targetWeights,
   standingPosture,
+  newPostureScratch,
 } from './animation';
 import {
   composeLook,
@@ -144,6 +145,27 @@ const target = new Map<string, number>();
 const ADULT_HEIGHT = 1.7;
 const STILL: Posture = { kind: 'stand', speed: 0 };
 const SIT: Posture = { kind: 'sit' };
+const postureScratch = newPostureScratch();
+/** Outils déclarés par un geste, une seule fois chacun (la clé est l'objet de données). */
+const declaredTools = new WeakMap<object, HeldTool>();
+
+function clipPosture(clip: string, at: number | null): Posture {
+  postureScratch.clip.clip = clip;
+  postureScratch.clip.at = at;
+  return postureScratch.clip;
+}
+
+function declaredTool(declared: {
+  readonly model: string;
+  readonly hand: HeldTool['hand'];
+}): HeldTool {
+  let tool = declaredTools.get(declared);
+  if (tool === undefined) {
+    tool = { model: declared.model, hand: declared.hand, carry: null };
+    declaredTools.set(declared, tool);
+  }
+  return tool;
+}
 const size = new Vector2();
 const cameraPoint = new Vector3();
 const blobPoint = new Vector3();
@@ -872,7 +894,7 @@ export class AssembledCharacters implements CharacterLayer {
       declared !== undefined
         ? declared === null
           ? null
-          : { model: declared.model, hand: declared.hand, carry: null }
+          : declaredTool(declared)
         : this.tools === null || posture.kind === 'sit'
           ? null
           : this.toolFor(posture.kind === 'clip' ? posture.clip : null, inHand);
@@ -902,6 +924,7 @@ export class AssembledCharacters implements CharacterLayer {
       clip ?? player.gesture?.clip ?? null,
       this.settings,
       at,
+      postureScratch,
     );
   }
 
@@ -913,7 +936,7 @@ export class AssembledCharacters implements CharacterLayer {
     const tool = heldToolFor(this.view.content.items, clip, inHand);
     if (tool !== null || clip === null) return tool;
     const declared = this.gestures.byClipWithTool(clip, inHand)?.tool ?? null;
-    return declared === null ? null : { model: declared.model, hand: declared.hand, carry: null };
+    return declared === null ? null : declaredTool(declared);
   }
 
   reset(): void {
@@ -1003,7 +1026,7 @@ export class AssembledCharacters implements CharacterLayer {
         ride !== null
           ? gesture === null
             ? SIT
-            : { kind: 'clip', clip: gesture.clip, at: doing?.at ?? null }
+            : clipPosture(gesture.clip, doing?.at ?? null)
           : this.playerPosture(player, seat !== null, gesture?.clip ?? null, doing?.at ?? null);
       if (lies !== null) this.lie(figure, lies, frame.dt);
       else if (ride !== null) this.follow(figure, ride, posture, ride, frame.dt, ride.floor);

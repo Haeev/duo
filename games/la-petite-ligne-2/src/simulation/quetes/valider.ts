@@ -450,7 +450,7 @@ function checkQuest(env: Env, line: QuestLineDef): void {
       for (const problem of checkAgreementTags(step.objective))
         problems.push(`${where}: ${problem}`);
       for (const { raw, name, arg } of objectiveTokens(step.objective)) {
-        const token = OBJECTIVE_TOKENS[name];
+        const token = Object.hasOwn(OBJECTIVE_TOKENS, name) ? OBJECTIVE_TOKENS[name] : undefined;
         if (token === undefined)
           problems.push(`${where}: mot à remplacer inconnu « ${raw} » dans l'objectif`);
         else if (!token.check(place, arg))
