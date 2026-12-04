@@ -58,7 +58,7 @@ Relevé produit par `pnpm coherence aubrune --releve`: 21 intérieurs, **0 erreu
 | `fournil` (le fournil d'Achille) | 0 | 0 |
 | `mercerie` (la mercerie-coiffure) | 0 | 1 |
 | `forge` (la forge) | 0 | 0 |
-| `forge-etage` (la chambre de Mado (étage de la forge)) | 0 | 0 |
+| `forge-etage` (la chambre de Mado et Barnabé) | 0 | 0 |
 | `atelier-basile` (l'atelier de Basile) | 0 | 0 |
 | `cafe` (le café de la Halte) | 0 | 0 |
 | `ecole` (l'école-mairie) | 0 | 0 |
@@ -149,9 +149,9 @@ Pièces: « forge » (forge; 9 cases libres sur 25).
 
 Rien à signaler.
 
-### `forge-etage`: la chambre de Mado (étage de la forge)
+### `forge-etage`: la chambre de Mado et Barnabé
 
-Pièces: « chambre » (chambre, salle-d-eau; 17 cases libres sur 24).
+Pièces: « chambre » (chambre, salle-d-eau; 14 cases libres sur 24).
 
 Rien à signaler.
 

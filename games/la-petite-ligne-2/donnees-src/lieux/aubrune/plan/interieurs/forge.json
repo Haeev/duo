@@ -7,7 +7,7 @@
  "hauteur": 5,
  "niveau": 0,
  "annexe": {"x": 86, "y": 210},
- "note": "foyer au nord sous la hotte; l'enclume est dehors, sous l'auvent; l'établi sous la fenêtre ouest; la porte de l'escalier de Mado au mur est, côté sud: la volée droite monte vers le nord dans une cage d'un mètre accolée au pignon est (à construire au modèle)",
+ "note": "foyer au nord sous la hotte; l'enclume est dehors, sous l'auvent; l'établi sous la fenêtre ouest; la porte de l'escalier de Mado au mur est, côté sud: la volée droite monte vers le nord dans une cage d'un mètre accolée au pignon est, sous l'appentis du bâtiment à deux niveaux (modèle fait le 2026-12-04)",
  "pieces": [
   ["forge", [0, 0, 5, 5]]
  ],

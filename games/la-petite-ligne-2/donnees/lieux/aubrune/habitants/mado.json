@@ -194,7 +194,7 @@
         "from": 1260,
         "to": 420,
         "at": {
-          "bed": "mado-lit"
+          "bed": "forge-etage-lit"
         },
         "activity": "dormir",
         "gesture": null
