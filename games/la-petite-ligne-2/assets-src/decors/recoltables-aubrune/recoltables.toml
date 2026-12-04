@@ -1436,6 +1436,95 @@ sorte = "tonnelet"
 graine = 883
 pourquoi = "tonnelet de cidre couché sur son chantier, robinet vers la pièce"
 
+# Relevé du 2026-12-04 (huit intérieurs meublés): église, clocher, halte, ferme, moulin, atelier de Basile.
+[[modeles]]
+id = "baptismal-font"
+famille = "objet"
+sorte = "fonts-baptismaux"
+graine = 1801
+budget = 300
+pourquoi = "fonts baptismaux de l'église (1 x 1 case, 1 m): cuve de pierre à huit pans sur un pied court, eau bénite à 10 cm sous la margelle; près du portail, on en fait le tour"
+
+[[modeles]]
+id = "confessional"
+famille = "objet"
+sorte = "confessionnal"
+graine = 1803
+appui = "mur"
+budget = 300
+pourquoi = "confessionnal de bois sombre (1,2 x 0,9 m, 2 m), dos au mur de la nef: loge du prêtre au milieu sous son fronton, un compartiment à rideau de chaque côté, agenouilloirs devant"
+
+[[modeles]]
+id = "votive-stand"
+famille = "objet"
+sorte = "porte-cierges"
+graine = 1805
+budget = 300
+pourquoi = "porte-cierges de fer (1,1 m): trois jambes, un fût et un plateau de sept petits cierges dont cinq brûlent; contre un mur de la nef, devant un saint"
+
+[[modeles]]
+id = "miller-ladder"
+famille = "objet"
+sorte = "echelle-de-meunier"
+graine = 1807
+appui = "mur"
+pourquoi = "échelle de meunier adossée (2,5 m): le haut contre le mur du clocher, le pied à 50 cm, huit échelons; elle mène à l'étage"
+
+[[modeles]]
+id = "bell-rope"
+budget = 200
+famille = "objet"
+sorte = "corde-de-cloche"
+graine = 1809
+appui = "mur"
+pourquoi = "corde du sonneur lovée sur un crochet de fer scellé à 1,75 m dans le mur du clocher, le bout pendant"
+
+[[modeles]]
+id = "travel-trunk"
+famille = "objet"
+sorte = "malle-de-voyage"
+graine = 1811
+budget = 300
+pourquoi = "malle de voyage de la halte (0,9 x 0,5 m, 0,5 m): couvercle bombé, trois bandes de fer, serrure devant, deux poignées; on la pose dos au mur"
+
+[[modeles]]
+id = "butter-churn"
+budget = 200
+famille = "objet"
+sorte = "baratte"
+graine = 1813
+pourquoi = "baratte à piston de la ferme (0,9 m): douelles et deux cercles de fer, couvercle percé, batteur à traverse"
+
+[[modeles]]
+id = "miller-scale"
+famille = "objet"
+sorte = "bascule"
+graine = 1815
+pourquoi = "bascule de meunier (plateau au sol, 1,2 m): le sac se pose sur le plateau, le fléau et son poids sont derrière"
+
+[[modeles]]
+id = "sawhorse"
+famille = "objet"
+sorte = "chevalet-de-sciage"
+graine = 1817
+pourquoi = "chevalet de sciage de l'atelier de Basile (1 m): deux croix de bois et une bille de chêne dans la fourche"
+
+[[modeles]]
+id = "plank-stack"
+famille = "objet"
+sorte = "pile-de-planches"
+graine = 1819
+budget = 300
+pourquoi = "pile de planches de chêne qui sèchent (2 x 0,6 m, 0,4 m): cinq rangs séparés par des lattes, sur trois cales"
+
+[[modeles]]
+id = "unfinished-cabinet"
+famille = "objet"
+sorte = "meuble-en-chantier"
+graine = 1821
+appui = "mur"
+pourquoi = "carcasse de buffet en chantier (1 x 0,5 m, 0,9 m), sans portes ni plateau: deux flancs, deux tablettes, planche de fond et contreventement; dos au mur"
+
 # ---------------------------------------------------------------- trains vus du dehors
 # Origine au centre du véhicule, au niveau du ballast, dans l'axe de la voie; longueur le long de z,
 # avant vers +z. Voie et quai du jeu: rails à 0,72 m de l'axe (dessus à 0,26 m), quai de 12 cm dont

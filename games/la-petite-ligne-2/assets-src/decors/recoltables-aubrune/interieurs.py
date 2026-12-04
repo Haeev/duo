@@ -19,6 +19,7 @@ import math
 from amenagements import _lumiere, _modele, _pot, barre, boite, bosse, colonne
 from feu import langue
 from formes import Atelier, at, penche, ton
+from interieurs_suite import SUITE
 from mobilier import revolution
 
 MUR = -0.5
@@ -410,6 +411,8 @@ def _objet(sorte: str, entree: dict, ctx, g: float) -> tuple[Atelier, dict]:
             s.tube([(0, 0, 0, 0.13), (0, 0.08, 0, 0.16)], 8, "bois", ctx.un("osier"), bouts=(False, True), coupe=ton(ctx.un("osier"), 0.7))
         s.galet(0.12, 0.08, 0.1, at(-0.06, 0.06, 0, 0.3), "fruit", ctx.un("pain"), g, points=9, pose=0.2)
         barre(s, (0.0, 0.12, 0.06), (0.2, 0.1, -0.04), 0.03, 5, "fruit", ctx.un("pain", 1), coupe=ctx.un("farine"))
+    elif sorte in SUITE:
+        SUITE[sorte](s, ctx)
     else:
         raise SystemExit(f"{entree['id']}: sorte d'objet inconnue « {sorte} »")
     if foyer is not None:

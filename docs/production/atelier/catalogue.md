@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 178 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 188 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -26,6 +26,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `table-de-chevet-miel` | Table de chevet miel | chevet | 0,48 x 0,61 x 0,75 | 1 x 1 | - | 1 | 0 |
 | `table-de-chevet-sauge` | Table de chevet sauge | chevet | 0,48 x 0,61 x 0,75 | 1 x 1 | - | 0 | 0 |
 | `armoire` | Armoire | armoire | 0,99 x 0,61 x 1,95 | 1 x 1 | store | 7 | 0 |
+| `confessionnal` | Confessionnal | armoire | 1,2 x 0,93 x 1,99 | 2 x 1 | - | 0 | 0 |
 | `etagere-miel` | Étagère miel | armoire | 0,88 x 0,35 x 1,45 | 1 x 1 | - | 0 | 0 |
 | `etagere-sauge` | Étagère sauge | armoire | 0,88 x 0,35 x 1,45 | 1 x 1 | - | 1 | 0 |
 | `vaisselier` | Vaisselier | armoire | 1,38 x 0,5 x 2,1 | 2 x 1 | - | 1 | 1 |
@@ -34,13 +35,18 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `coffre-a-linge-miel` | Coffre à linge miel | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 0 | 0 |
 | `coffre-a-linge-sauge` | Coffre à linge sauge | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 0 | 0 |
 | `coffre-deco-essai` | Coffre de chêne | coffre | sans modèle | 1 x 1 | store | 0 | 1 |
+| `malle-de-voyage` | Malle de voyage | coffre | 0,97 x 0,55 x 0,51 | 1 x 1 | store | 0 | 0 |
+| `meuble-en-chantier` | Meuble en chantier | coffre | 1 x 0,53 x 0,9 | 1 x 1 | - | 0 | 0 |
 | `cuisiniere` | Cuisinière | cuisson | 0,86 x 0,68 x 2,06 | 1 x 1 | cook | 4 | 0 |
 | `four` | Four | cuisson | 0,92 x 0,94 x 1,95 | 1 x 1 | cook | 2 | 0 |
 | `rechaud` | Réchaud | cuisson | 0,66 x 0,58 x 0,9 | 1 x 1 | cook | 2 | 0 |
 | `poele` | Poêle à bois | chauffage | 0,56 x 0,77 x 2,42 | 1 x 1 | - | 4 | 1 |
 | `etabli` | Établi | plan-de-travail | 1,91 x 0,82 x 0,97 | 2 x 1 | craft | 1 | 0 |
 | `plan-de-travail` | Plan de travail | plan-de-travail | 1,87 x 0,62 x 0,98 | 2 x 1 | cook | 5 | 0 |
+| `bascule-de-meunier` | Bascule de meunier | poste | 0,92 x 0,64 x 1,2 | 1 x 1 | - | 0 | 0 |
+| `chevalet-de-sciage` | Chevalet de sciage | poste | 1 x 0,54 x 0,76 | 1 x 1 | - | 0 | 0 |
 | `enclume` | Forge | poste | 0,68 x 0,67 x 0,86 | 1 x 1 | craft | 1 | 0 |
+| `fonts-baptismaux` | Fonts baptismaux | poste | 0,8 x 0,8 x 1 | 1 x 1 | - | 0 | 0 |
 | `meule` | Meule | poste | 0,6 x 0,75 x 1,04 | 1 x 1 | craft | 0 | 0 |
 | `pupitre` | Pupitre de musique | poste | 0,5 x 0,41 x 1,26 | 1 x 1 | perform | 0 | 0 |
 | `trophee-recettes` | Pupitre de recettes | poste | 0,5 x 0,4 x 1,17 | 1 x 1 | - | 0 | 0 |
@@ -73,6 +79,8 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `cadre-ovale` | Médaillon ovale | mural | 0,38 x 0,06 x 1,88 | 1 x 1 | - | 2 | 0 |
 | `cadre-paysage` | Paysage encadré | mural | 0,67 x 0,04 x 1,81 | 1 x 1 | - | 5 | 0 |
 | `cadre-portrait` | Portrait encadré | mural | 0,37 x 0,04 x 1,86 | 1 x 1 | - | 6 | 0 |
+| `corde-de-cloche` | Corde de cloche | mural | 0,26 x 0,34 x 1,81 | 1 x 1 | - | 0 | 0 |
+| `echelle-de-meunier` | Échelle de meunier | mural | 0,54 x 0,52 x 2,5 | 1 x 1 | - | 0 | 0 |
 | `etagere-murale` | Étagère garnie | mural | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 20 | 0 |
 | `horloge-murale` | Horloge murale | mural | 0,36 x 0,13 x 2,25 | 1 x 1 | - | 8 | 0 |
 | `jardiniere-de-fenetre` | Jardinière de fenêtre | mural | 0,9 x 0,26 x 1,46 | 1 x 1 | - | 4 | 0 |
@@ -105,10 +113,12 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tapis-long` | Chemin de couloir | tapis | 2,72 x 0,72 x 0,01 | 3 x 1 | - | 7 | 0 |
 | `tapis-rond` | Tapis rond tressé | tapis | 1,8 x 1,8 x 0,01 | 2 x 2 | - | 5 | 0 |
 | `balai` | Balai | appoint | 0,24 x 0,24 x 1,4 | 1 x 1 | - | 13 | 0 |
+| `baratte-a-beurre` | Baratte à beurre | appoint | 0,38 x 0,39 x 0,9 | 1 x 1 | - | 0 | 0 |
 | `buches-d-interieur` | Bûches rangées | appoint | 0,5 x 0,6 x 0,31 | 1 x 1 | - | 15 | 0 |
 | `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 17 | 0 |
 | `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,27 | 1 x 1 | - | 13 | 0 |
 | `panier-a-linge` | Panier à linge | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | - | 14 | 0 |
+| `porte-cierges` | Porte-cierges | appoint | 0,52 x 0,55 x 1,11 | 1 x 1 | - | 0 | 0 |
 | `porte-serviette` | Porte-serviette | appoint | 0,49 x 0,28 x 1 | 1 x 1 | - | 1 | 0 |
 | `sacs-de-farine` | Sacs de farine | appoint | 0,87 x 0,75 x 0,4 | 1 x 1 | - | 10 | 0 |
 | `seau` | Seau | appoint | 0,31 x 0,3 x 0,41 | 1 x 1 | - | 23 | 0 |

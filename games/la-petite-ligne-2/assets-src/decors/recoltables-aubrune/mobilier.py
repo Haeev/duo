@@ -907,7 +907,7 @@ def _chevet(s, ctx):
 
 
 # ---------------------------------------------------------------------- baquet, nichoir, poteau, boîte, trouvailles
-def _cuve_ronde(s: Atelier, r_haut, r_eau, y_haut, y_eau, pans, couleur_levre, couleur_dedans, couleur_eau, phase=0.5):
+def _cuve_ronde(s: Atelier, r_haut, r_eau, y_haut, y_eau, pans, couleur_levre, couleur_dedans, couleur_eau, phase=0.5, mat="bois"):
     """Lèvre plate, paroi de dedans et nappe d'eau d'une cuve ronde ouverte (un seul morceau). Le
     dehors est fait à part (`revolution`, sans fond du haut): les deux se rejoignent à la lèvre.
     `r_eau` = (rayon du dedans en haut, rayon de la nappe)."""
@@ -932,7 +932,7 @@ def _cuve_ronde(s: Atelier, r_haut, r_eau, y_haut, y_eau, pans, couleur_levre, c
         faces.append((2 * pans + k, 2 * pans + (k + 1) % pans, c))
         vers.append(np.array((0.0, 1.0, 0.0)))
         teintes.append(couleur_eau)
-    s.morceau(v, orientees(v, faces, vers), "bois", teintes, garde=True)
+    s.morceau(v, orientees(v, faces, vers), mat, teintes, garde=True)
 
 
 def _baquet_rond(s, ctx):

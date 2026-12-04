@@ -890,6 +890,23 @@
     "vitre": 264
    }
   },
+  "baptismal-font": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "objet",
+   "file": "aubrune-objets.glb",
+   "pourquoi": "fonts baptismaux de l'église (1 x 1 case, 1 m): cuve de pierre à huit pans sur un pied court, eau bénite à 10 cm sous la margelle; près du portail, on en fait le tour",
+   "size": {
+    "d": 0.8,
+    "h": 1.0,
+    "w": 0.8
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 158,
+   "trianglesParMateriau": {
+    "pierre": 158
+   }
+  },
   "barrel": {
    "bottom": 0.0,
    "budget": 900,
@@ -1025,6 +1042,24 @@
     "bois": 68,
     "etoffe": 20,
     "metal": 600
+   }
+  },
+  "bell-rope": {
+   "bottom": 1.1,
+   "budget": 200,
+   "family": "objet",
+   "file": "aubrune-objets.glb",
+   "pourquoi": "corde du sonneur lovée sur un crochet de fer scellé à 1,75 m dans le mur du clocher, le bout pendant",
+   "size": {
+    "d": 0.336,
+    "h": 1.81,
+    "w": 0.263
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 172,
+   "trianglesParMateriau": {
+    "etoffe": 134,
+    "metal": 38
    }
   },
   "bench-farm": {
@@ -1764,6 +1799,24 @@
     "bois": 88
    }
   },
+  "butter-churn": {
+   "bottom": 0.0,
+   "budget": 200,
+   "family": "objet",
+   "file": "aubrune-objets.glb",
+   "pourquoi": "baratte à piston de la ferme (0,9 m): douelles et deux cercles de fer, couvercle percé, batteur à traverse",
+   "size": {
+    "d": 0.387,
+    "h": 0.9,
+    "w": 0.378
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 183,
+   "trianglesParMateriau": {
+    "bois": 99,
+    "metal": 84
+   }
+  },
   "chair-farm": {
    "bottom": 0.0,
    "budget": 900,
@@ -1994,6 +2047,25 @@
    "trianglesParMateriau": {
     "bois": 62,
     "etoffe": 124
+   }
+  },
+  "confessional": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "objet",
+   "file": "aubrune-objets.glb",
+   "pourquoi": "confessionnal de bois sombre (1,2 x 0,9 m, 2 m), dos au mur de la nef: loge du prêtre au milieu sous son fronton, un compartiment à rideau de chaque côté, agenouilloirs devant",
+   "size": {
+    "d": 0.934,
+    "h": 1.99,
+    "w": 1.2
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 98,
+   "trianglesParMateriau": {
+    "bois": 74,
+    "etoffe": 16,
+    "metal": 8
    }
   },
   "crate": {
@@ -5506,6 +5578,41 @@
     "moellon": 20
    }
   },
+  "miller-ladder": {
+   "bottom": 0.0,
+   "budget": 150,
+   "family": "objet",
+   "file": "aubrune-objets.glb",
+   "pourquoi": "échelle de meunier adossée (2,5 m): le haut contre le mur du clocher, le pied à 50 cm, huit échelons; elle mène à l'étage",
+   "size": {
+    "d": 0.515,
+    "h": 2.503,
+    "w": 0.54
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 120,
+   "trianglesParMateriau": {
+    "bois": 120
+   }
+  },
+  "miller-scale": {
+   "bottom": 0.0,
+   "budget": 150,
+   "family": "objet",
+   "file": "aubrune-objets.glb",
+   "pourquoi": "bascule de meunier (plateau au sol, 1,2 m): le sac se pose sur le plateau, le fléau et son poids sont derrière",
+   "size": {
+    "d": 0.64,
+    "h": 1.2,
+    "w": 0.92
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 80,
+   "trianglesParMateriau": {
+    "bois": 10,
+    "metal": 70
+   }
+  },
   "millstones": {
    "bottom": 0.0,
    "budget": 900,
@@ -5991,6 +6098,23 @@
    "triangles": 66,
    "trianglesParMateriau": {
     "bois": 66
+   }
+  },
+  "plank-stack": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "objet",
+   "file": "aubrune-objets.glb",
+   "pourquoi": "pile de planches de chêne qui sèchent (2 x 0,6 m, 0,4 m): cinq rangs séparés par des lattes, sur trois cales",
+   "size": {
+    "d": 0.6,
+    "h": 0.39,
+    "w": 2.0
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 200,
+   "trianglesParMateriau": {
+    "bois": 200
    }
   },
   "platform-lantern": {
@@ -6516,6 +6640,23 @@
    "triangles": 130,
    "trianglesParMateriau": {
     "etoffe": 130
+   }
+  },
+  "sawhorse": {
+   "bottom": 0.0023,
+   "budget": 150,
+   "family": "objet",
+   "file": "aubrune-objets.glb",
+   "pourquoi": "chevalet de sciage de l'atelier de Basile (1 m): deux croix de bois et une bille de chêne dans la fourche",
+   "size": {
+    "d": 0.538,
+    "h": 0.762,
+    "w": 1.0
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 76,
+   "trianglesParMateriau": {
+    "bois": 76
    }
   },
   "scarecrow": {
@@ -7149,6 +7290,24 @@
     "vitre": 4
    }
   },
+  "travel-trunk": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "objet",
+   "file": "aubrune-objets.glb",
+   "pourquoi": "malle de voyage de la halte (0,9 x 0,5 m, 0,5 m): couvercle bombé, trois bandes de fer, serrure devant, deux poignées; on la pose dos au mur",
+   "size": {
+    "d": 0.552,
+    "h": 0.508,
+    "w": 0.974
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 272,
+   "trianglesParMateriau": {
+    "bois": 66,
+    "metal": 206
+   }
+  },
   "tronc-des-quilles": {
    "bottom": 0.0,
    "budget": 400,
@@ -7359,6 +7518,23 @@
     "terre": 6
    }
   },
+  "unfinished-cabinet": {
+   "bottom": 0.0,
+   "budget": 150,
+   "family": "objet",
+   "file": "aubrune-objets.glb",
+   "pourquoi": "carcasse de buffet en chantier (1 x 0,5 m, 0,9 m), sans portes ni plateau: deux flancs, deux tablettes, planche de fond et contreventement; dos au mur",
+   "size": {
+    "d": 0.525,
+    "h": 0.9,
+    "w": 1.0
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 80,
+   "trianglesParMateriau": {
+    "bois": 80
+   }
+  },
   "vegetable-crate": {
    "bottom": 0.0,
    "budget": 300,
@@ -7394,6 +7570,25 @@
    "trianglesParMateriau": {
     "pierre": 107,
     "terre": 17
+   }
+  },
+  "votive-stand": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "objet",
+   "file": "aubrune-objets.glb",
+   "pourquoi": "porte-cierges de fer (1,1 m): trois jambes, un fût et un plateau de sept petits cierges dont cinq brûlent; contre un mur de la nef, devant un saint",
+   "size": {
+    "d": 0.545,
+    "h": 1.112,
+    "w": 0.52
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 218,
+   "trianglesParMateriau": {
+    "etoffe": 70,
+    "flamme": 48,
+    "metal": 100
    }
   },
   "wall-clock": {
