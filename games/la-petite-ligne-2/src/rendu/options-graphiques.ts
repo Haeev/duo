@@ -27,6 +27,8 @@ export interface RenderProfile {
   readonly precipitationShare: number;
   /** Fumée des cheminées dessinée (faux: effets réduits). */
   readonly smoke: boolean;
+  /** Rebond et poussière à la pose d'un meuble dessinés (faux: effets réduits). */
+  readonly placeFx: boolean;
   /** `adaptive`: Auto (`qualite.ts`); `safety`: filet d'un cran; `none`: aucun repli. */
   readonly guard: 'adaptive' | 'safety' | 'none';
 }
@@ -43,6 +45,7 @@ export function resolveProfile(options: GraphicsOptions): RenderProfile {
     effectsShare: GRAPHICS_RENDER_SETTINGS.effects[levels.effects],
     precipitationShare: GRAPHICS_RENDER_SETTINGS.precipitation[levels.effects],
     smoke: GRAPHICS_RENDER_SETTINGS.smoke[levels.effects],
+    placeFx: GRAPHICS_RENDER_SETTINGS.placeFx[levels.effects],
     guard,
   };
 }

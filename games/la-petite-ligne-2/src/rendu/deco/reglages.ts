@@ -55,6 +55,50 @@ export interface DecoViewSettings {
   };
 }
 
+/**
+ * Petit effet à la pose d'un meuble (maquette 4.1: « rebond et petite poussière, 200 ms »): un
+ * rebond bref du meuble et un souffle de poussière. Budget du PC de référence: une seule série de
+ * points (un appel de dessin), aucune passe, coupé par l'option basse des effets.
+ */
+export interface PlaceFxSettings {
+  /** Rebond: durée (s, 0,2 au plus) et hauteur du saut (m). */
+  readonly bounce: { readonly seconds: number; readonly height: number };
+  readonly dust: {
+    /** Durée du souffle (s). */
+    readonly seconds: number;
+    /** Points par pose (au plus `maxBursts` poses à la fois). */
+    readonly puffs: number;
+    readonly maxBursts: number;
+    /** Dérive vers l'extérieur de l'emprise (m) et montée (m) sur la durée. */
+    readonly spread: number;
+    readonly rise: number;
+    /** Diamètre d'un point (m), au début puis à la fin; opacité de départ; couleur. */
+    readonly size: readonly [number, number];
+    readonly opacity: number;
+    readonly color: string;
+    /** Au-dessus du sol (m). */
+    readonly lift: number;
+  };
+  /** Un meuble posé dont l'état n'arrive pas (rangé aussitôt): l'effet est abandonné après (s). */
+  readonly waitSeconds: number;
+}
+
+export const PLACE_FX: PlaceFxSettings = {
+  bounce: { seconds: 0.18, height: 0.06 },
+  dust: {
+    seconds: 0.4,
+    puffs: 7,
+    maxBursts: 4,
+    spread: 0.35,
+    rise: 0.12,
+    size: [0.08, 0.2],
+    opacity: 0.5,
+    color: '#efe6d2',
+    lift: 0.05,
+  },
+  waitSeconds: 1,
+};
+
 export const DECO_VIEW: DecoViewSettings = {
   pitchDeg: 64,
   blendSeconds: 0.6,

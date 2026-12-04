@@ -12,9 +12,16 @@ import {
   rayHitsBox,
   refusalBubble,
   screenAxis,
+  stockInTab,
+  stockTabOf,
+  stockTabs,
 } from '../src/interface/deco/modele';
+import { thumbUrl } from '../src/interface/pictos';
+import { DECO_UI } from '../src/interface/deco/reglages';
+import { DECO_TEXTS } from '../src/interface/deco/textes';
 import { buildGrid, flatBuffer, pushMark } from '../src/rendu/deco/geometrie';
-import { DECO_VIEW } from '../src/rendu/deco/reglages';
+import { PoseEffects } from '../src/rendu/deco/pose-fx';
+import { DECO_VIEW, PLACE_FX } from '../src/rendu/deco/reglages';
 import { familyOf } from '../src/simulation/logement/familles';
 import {
   placementVerdict,
@@ -250,6 +257,67 @@ describe('gestes du mode déco à deux', () => {
   });
 });
 
+describe('sièges tournés vers la table à la pose', () => {
+  /** Sort une chaise, l'amène à (x, y) (avec la rotation voulue du joueur, ou aucune) et la pose. */
+  function seat(sim: Sim, x: number, y: number, byHand: 0 | 1 | 2 | 3 | null): number | undefined {
+    act(sim, 0, { type: 'deco_mode', housing: HOUSE, on: true });
+    act(sim, 0, { type: 'deco_take', housing: HOUSE, prop: 'chaise-essai', x, y, rotation: 0 });
+    // Un déplacement sans rotation n'est pas un choix du joueur.
+    act(sim, 0, { type: 'deco_move', housing: HOUSE, x, y, rotation: byHand ?? 0 });
+    act(sim, 0, { type: 'deco_drop', housing: HOUSE });
+    return placed(sim).find((p) => p.type === 'chaise-essai')?.rotation;
+  }
+
+  it('la chaise se tourne seule vers la table qu’elle touche, de chaque côté', () => {
+    // Table de 2 x 1 en (30, 7.5): une chaise au sud la regarde (nord), à l'ouest (est), à l'est (ouest).
+    for (const [x, y, rotation] of [
+      [30.5, 8.5, 2],
+      [28.5, 7.5, 1],
+      [31.5, 7.5, 3],
+    ] as const) {
+      const sim = restoredSim();
+      put(sim, 'table-essai', 30, 7.5);
+      expect(seat(sim, x, y, null)).toBe(rotation);
+      expect(housing(sim).held[0]).toBeNull();
+    }
+  });
+
+  it('sans table à côté, ou si le joueur l’a tournée lui-même, rien ne bouge', () => {
+    const alone = restoredSim();
+    expect(seat(alone, 30.5, 10.5, null)).toBe(0);
+    // Le joueur tourne la chaise à l'est, dos à la table: son choix fait foi.
+    const chosen = restoredSim();
+    put(chosen, 'table-essai', 30, 7.5);
+    expect(seat(chosen, 30.5, 8.5, 1)).toBe(1);
+  });
+
+  it('une chaise posée se tourne aussi quand on la déplace, et reste si elle regarde déjà la table', () => {
+    const sim = restoredSim();
+    put(sim, 'table-essai', 30, 7.5);
+    const id = put(sim, 'chaise-essai', 30.5, 9.5, 0);
+    act(sim, 0, { type: 'deco_mode', housing: HOUSE, on: true });
+    act(sim, 0, { type: 'deco_grab', housing: HOUSE, prop: id });
+    act(sim, 0, { type: 'deco_move', housing: HOUSE, x: 30.5, y: 8.5, rotation: 0 });
+    act(sim, 0, { type: 'deco_drop', housing: HOUSE });
+    expect(placed(sim).find((p) => p.id === id)?.rotation).toBe(2);
+    // Déjà face à la table: déplacée d'un pas le long du plateau, elle ne tourne pas.
+    act(sim, 0, { type: 'deco_grab', housing: HOUSE, prop: id });
+    act(sim, 0, { type: 'deco_move', housing: HOUSE, x: 29.5, y: 8.5, rotation: 2 });
+    act(sim, 0, { type: 'deco_drop', housing: HOUSE });
+    expect(placed(sim).find((p) => p.id === id)?.rotation).toBe(2);
+  });
+
+  it('déterministe: deux simulations identiques posent la même chaise', () => {
+    const run = (): unknown => {
+      const sim = restoredSim();
+      put(sim, 'table-essai', 30, 7.5);
+      seat(sim, 28.5, 7.5, null);
+      return placed(sim);
+    };
+    expect(run()).toEqual(run());
+  });
+});
+
 describe('modèle de l’interface du mode déco', () => {
   it('le rayon de la souris pointe le meuble le plus proche de l’œil, puis le sol', () => {
     const ray = { x: 10.5, y: 5, z: 10, dx: 0, dy: 0.5, dz: -1 };
@@ -317,6 +385,84 @@ describe('modèle de l’interface du mode déco', () => {
         const z = band.positions[i * 3 + 2] ?? 0;
         expect(Math.hypot(x, z)).toBeLessThanOrEqual(radius + DECO_VIEW.grid.strongWidth);
       }
+  });
+
+  it('onglets par famille: seulement au-delà d’une dizaine de types, jamais un onglet vide', () => {
+    const sim = restoredSim();
+    const types = Object.values(sim.content.props)
+      .filter((p) => p.placeable)
+      .map((p) => p.id);
+    expect(types.length).toBeGreaterThan(DECO_UI.tabs.minTypes);
+    expect(stockTabs(sim.content, types.slice(0, DECO_UI.tabs.minTypes))).toEqual([]);
+    const tabs = stockTabs(sim.content, types);
+    expect(tabs[0]).toBe('all');
+    expect(tabs).toContain('seats');
+    expect(tabs.length).toBeGreaterThan(2);
+    // Chaque onglet montre au moins un type, et chaque type est sous exactement un onglet.
+    const stock = types.map((t): [string, number] => [t, 1]);
+    const shown = tabs.slice(1).map((tab) => stockInTab(sim.content, stock, tab).map(([t]) => t));
+    for (const list of shown) expect(list.length).toBeGreaterThan(0);
+    expect(shown.flat().sort()).toEqual([...types].sort());
+    expect(stockInTab(sim.content, stock, 'all')).toHaveLength(types.length);
+    expect(stockTabOf(sim.content.props.chaise)).toBe('seats');
+    expect(stockTabOf(sim.content.props['table-a-manger'])).toBe('tables');
+    // Chaque onglet a son libellé en français.
+    for (const tab of tabs) expect(DECO_TEXTS.tabs[tab]).toBeTruthy();
+  });
+
+  it('la vignette dessinée existe pour les meubles de la maison, sinon l’initiale reste', () => {
+    expect(thumbUrl('chaise')).not.toBeNull();
+    expect(thumbUrl('un-meuble-sans-dessin')).toBeNull();
+  });
+});
+
+describe('effet de pose: rebond bref et poussière, coupés par l’option basse', () => {
+  const spot = { x: 30, y: 8, halfW: 0.5, halfH: 0.5, dust: true };
+  const floor = (): number => 0;
+
+  it('rebond de 0,2 s au plus, poussière qui s’éteint, rien après', () => {
+    expect(PLACE_FX.bounce.seconds).toBeLessThanOrEqual(0.2);
+    const fx = new PoseEffects(false);
+    fx.begin('pose-1');
+    let peak = 0;
+    let t = 0;
+    for (; t < 1; t += 1 / 60) {
+      fx.update(1 / 60, (id) => (id === 'pose-1' ? spot : null), 40, floor);
+      peak = Math.max(peak, fx.bounceOf('pose-1'));
+      if (t > PLACE_FX.bounce.seconds + 0.02) expect(fx.bounceOf('pose-1')).toBe(0);
+    }
+    expect(peak).toBeGreaterThan(0);
+    expect(peak).toBeLessThanOrEqual(PLACE_FX.bounce.height + 1e-9);
+    // Fini: plus de point, plus de signature qui relance la scène.
+    expect(fx.points.visible).toBe(false);
+    expect(fx.signature()).toBe(0);
+    fx.dispose();
+  });
+
+  it('l’option basse des effets le coupe; un meuble jamais vu dans l’état est abandonné', () => {
+    const off = new PoseEffects(false);
+    off.setEnabled(false);
+    off.begin('pose-1');
+    off.update(1 / 60, () => spot, 40, floor);
+    expect(off.bounceOf('pose-1')).toBe(0);
+    expect(off.points.visible).toBe(false);
+    off.dispose();
+    const lost = new PoseEffects(false);
+    lost.begin('pose-9');
+    for (let t = 0; t < PLACE_FX.waitSeconds + 0.2; t += 1 / 30)
+      lost.update(1 / 30, () => null, 40, floor);
+    lost.update(1 / 30, () => spot, 40, floor);
+    expect(lost.points.visible).toBe(false);
+    lost.dispose();
+  });
+
+  it('un cadre au mur rebondit sans poussière', () => {
+    const fx = new PoseEffects(false);
+    fx.begin('pose-2');
+    for (let i = 0; i < 3; i += 1) fx.update(0.03, () => ({ ...spot, dust: false }), 40, floor);
+    expect(fx.bounceOf('pose-2')).toBeGreaterThan(0);
+    expect(fx.points.visible).toBe(false);
+    fx.dispose();
   });
 });
 

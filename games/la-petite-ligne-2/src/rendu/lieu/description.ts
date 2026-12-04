@@ -384,6 +384,8 @@ function carriedPoses(
   return out;
 }
 
+const noBounce = (): number => 0;
+
 /** Empreinte des meubles tenus, sans allocation (s'ajoute à `dynamicSignature`). */
 export function heldSignature(held: readonly HeldDraw[]): number {
   let sum = 0;
@@ -409,6 +411,8 @@ export function describeDynamic(
   settings: StandInSettings = RENDER_SETTINGS.standIn,
   place?: PlaceContent,
   held: readonly HeldDraw[] = [],
+  /** Hauteur (m) du rebond d'un meuble qui vient d'être posé (`rendu/deco/pose-fx.ts`). */
+  bounce: (id: string) => number = noBounce,
 ): SceneVolume[] {
   const volumes: SceneVolume[] = [];
   const hiding = state.ground.length === 0 ? [] : hidingFootprints(content, place, state, settings);
@@ -428,7 +432,7 @@ export function describeDynamic(
       rotation: at?.rotation ?? placed.rotation,
       // Une lampe posée sur la table se dessine sur son plateau, et sa lumière part de là
       // (`encre/lumieres.ts` lit `base`). Un meuble tenu au mode déco se soulève.
-      base: base + (at === undefined ? 0 : DECO_VIEW.lift),
+      base: base + (at === undefined ? 0 : DECO_VIEW.lift) + bounce(placed.id),
       height: settings.propHeight,
       shape: 'box',
       // Posé sur un meuble, comme un objet de carte posé (`on`): du décor qui ne cache personne.

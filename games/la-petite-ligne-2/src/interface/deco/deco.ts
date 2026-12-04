@@ -21,6 +21,7 @@ import { DECO_VIEW } from '../../rendu/deco/reglages';
 import { DECOR_MANIFEST } from '../../rendu/lieu/decors-manifeste';
 import { housingAt } from '../../simulation/logement/etat';
 import {
+  autoFacing,
   boxOf,
   housingPart,
   placementVerdict,
@@ -41,9 +42,12 @@ import {
   pickHeights,
   refusalBubble,
   screenAxis,
+  stockInTab,
+  stockTabs,
   type Pickable,
   type Ray,
 } from './modele';
+import { itemThumb, thumbUrl } from '../pictos';
 import { decoPicto } from './pictos';
 import { DECO_UI } from './reglages';
 import { DECO_TEXTS } from './textes';
@@ -139,6 +143,8 @@ export function createDecoMode(options: DecoOptions): DecoMode {
     <header class="lpl-deco__banner">${decoPicto('house')}<div><b></b><span class="lpl-deco__comfort"></span></div></header>
     <aside class="lpl-deco__stock" aria-label="${DECO_TEXTS.stock}">
       <div class="lpl-deco__stock-head"><h2>${DECO_TEXTS.stock}</h2><span class="lpl-deco__count"></span></div>
+      <div class="lpl-deco__tabs" role="tablist" aria-label="${DECO_TEXTS.tabsLabel}" hidden></div>
+      <p class="lpl-deco__tabhint" hidden></p>
       <div class="lpl-deco__tiles" role="listbox" aria-label="${DECO_TEXTS.stock}"></div>
       <p class="lpl-deco__help"></p>
       <p class="lpl-deco__stowed" role="status" hidden></p>
@@ -164,6 +170,8 @@ export function createDecoMode(options: DecoOptions): DecoMode {
   const pointerLayer = q('.lpl-deco__pointer', HTMLDivElement);
   const stockEl = q('.lpl-deco__stock', HTMLElement);
   const tilesEl = q('.lpl-deco__tiles', HTMLDivElement);
+  const tabsEl = q('.lpl-deco__tabs', HTMLDivElement);
+  const tabHintEl = q('.lpl-deco__tabhint', HTMLParagraphElement);
   const countEl = q('.lpl-deco__count', HTMLSpanElement);
   const helpEl = q('.lpl-deco__help', HTMLParagraphElement);
   const stowedEl = q('.lpl-deco__stowed', HTMLParagraphElement);
@@ -187,6 +195,8 @@ export function createDecoMode(options: DecoOptions): DecoMode {
   let sentKey = '';
   let stockIndex = 0;
   let stockKey = '';
+  /** Onglet de l'inventaire (`all` ou un groupe de `DECO_UI.tabs`), remis à « Tout » à l'ouverture. */
+  let stockTab = 'all';
   /** Morceau du logement montré (fixé à l'ouverture) et lacet de la vue (quart de tour). */
   let zone: readonly Rect[] = [];
   let yaw = 0;
@@ -213,6 +223,10 @@ export function createDecoMode(options: DecoOptions): DecoMode {
   /** Verdict du fantôme, gardé tant que sa place et le lieu ne changent pas. */
   let verdictKey = '';
   let verdict: PlacementVerdict | null = null;
+  /** Le meuble tel qu'il sera posé: tourné vers sa table si c'est un siège, sinon comme tenu. */
+  let shownHold: Hold | null = null;
+  /** Le joueur a tourné le meuble en main lui-même: la pose respecte son choix. */
+  let handTurned = false;
   let marksKey = '';
   let lastBubble = '';
   let stowed: string[] = [];
@@ -244,6 +258,32 @@ export function createDecoMode(options: DecoOptions): DecoMode {
       const nb = content.props[b]?.name ?? b;
       return na.localeCompare(nb, 'fr');
     });
+  }
+
+  /** L'inventaire tel que l'écran le montre: onglets présents, onglet actif, types sous cet onglet. */
+  function stockView(
+    world: ReadonlyWorld,
+    def: HousingDef,
+  ): { tabs: string[]; tab: string; shown: [string, number][] } {
+    const all = stockTypes(world, def);
+    const tabs = stockTabs(
+      content,
+      all.map(([t]) => t),
+    );
+    const tab = tabs.includes(stockTab) ? stockTab : 'all';
+    return { tabs, tab, shown: tabs.length === 0 ? all : stockInTab(content, all, tab) };
+  }
+
+  /** Change d'onglet (`step`: précédent ou suivant, en boucle) ou saute à `id`. */
+  function selectTab(id: string | number): void {
+    const h = housing();
+    if (h === null) return;
+    const { tabs, tab } = stockView(h.world, h.def);
+    if (tabs.length === 0) return;
+    const i = tabs.indexOf(tab);
+    stockTab = typeof id === 'string' ? id : (tabs[(i + id + tabs.length) % tabs.length] ?? 'all');
+    stockIndex = 0;
+    stockKey = '';
   }
 
   function inZone(b: Box): boolean {
@@ -345,6 +385,7 @@ export function createDecoMode(options: DecoOptions): DecoMode {
   function rotate(step: 1 | -1): void {
     if (local === null) return;
     closeWelcome();
+    handTurned = true;
     setLocal(
       { ...local, rotation: ((local.rotation + step + 4) % 4) as 0 | 1 | 2 | 3 },
       local.prop,
@@ -370,6 +411,7 @@ export function createDecoMode(options: DecoOptions): DecoMode {
       return false;
     }
     send({ type: 'deco_grab', housing: housingId, prop: id });
+    handTurned = false;
     local = { prop: id, type: p.type, x: p.x, y: p.y, rotation: p.rotation };
     releasedUntil = 0;
     pendingUntil = performance.now() + DECO_UI.pendingMs;
@@ -392,6 +434,7 @@ export function createDecoMode(options: DecoOptions): DecoMode {
     if (housingId === null || local !== null || myHold() !== null) return;
     closeWelcome();
     const at = viewCentre();
+    handTurned = false;
     const held = setLocal({ type, x: at.x, y: at.y, rotation: 0 }, null);
     send({ type: 'deco_take', housing: housingId, prop: type, x: held.x, y: held.y, rotation: 0 });
     releasedUntil = 0;
@@ -503,8 +546,12 @@ export function createDecoMode(options: DecoOptions): DecoMode {
   root.addEventListener('click', (ev) => {
     const target =
       ev.target instanceof Element
-        ? ev.target.closest<HTMLElement>('[data-act],[data-prop]')
+        ? ev.target.closest<HTMLElement>('[data-act],[data-prop],[data-tab]')
         : null;
+    if (target?.dataset.tab !== undefined) {
+      selectTab(target.dataset.tab);
+      return;
+    }
     if (target === null) {
       // Un clic sur le panneau, meuble en main: il y est rangé.
       if (local !== null && ev.target instanceof Node && stockEl.contains(ev.target) && !dragging)
@@ -524,20 +571,43 @@ export function createDecoMode(options: DecoOptions): DecoMode {
   // --- Image ---
 
   function renderStock(world: ReadonlyWorld, def: HousingDef): void {
-    const types = stockTypes(world, def);
+    const { tabs, tab, shown } = stockView(world, def);
+    const types = shown;
     if (stockIndex >= types.length) stockIndex = Math.max(0, types.length - 1);
-    const key = `${types.map(([t, n]) => `${t}:${String(n)}`).join(',')}|${String(stockIndex)}`;
+    const key = `${types.map(([t, n]) => `${t}:${String(n)}`).join(',')}|${String(stockIndex)}|${tab}|${tabs.join(',')}`;
     if (key === stockKey) return;
     stockKey = key;
-    const total = types.reduce((sum, [, n]) => sum + n, 0);
+    const total = stockTypes(world, def).reduce((sum, [, n]) => sum + n, 0);
     countEl.textContent = String(total);
+    tabsEl.hidden = tabs.length === 0;
+    tabHintEl.hidden = tabs.length === 0;
+    tabsEl.innerHTML = tabs
+      .map(
+        (id) =>
+          `<button type="button" role="tab" class="lpl-deco__tab" data-tab="${id}" aria-selected="${String(id === tab)}" tabindex="${id === tab ? '0' : '-1'}">${escapeHtml(DECO_TEXTS.tabs[id] ?? id)}</button>`,
+      )
+      .join('');
+    if (tabs.length > 0) {
+      const k = (action: GameAction): string =>
+        `<kbd class="lpl-deco__key">${escapeHtml(firstKey(action))}</kbd>`;
+      tabHintEl.innerHTML = fill(DECO_TEXTS.tabsHint, {
+        maj: `<kbd class="lpl-deco__key">${DECO_TEXTS.keys.maj}</kbd>`,
+        a: k('camera-left'),
+        e: k('camera-right'),
+      });
+    }
     tilesEl.innerHTML =
       types.length === 0
         ? `<p class="lpl-deco__empty">${DECO_TEXTS.empty}</p>`
         : types
             .map(([type, n], i) => {
               const name = escapeHtml(content.props[type]?.name ?? type);
-              return `<button type="button" role="option" class="lpl-deco__tile" data-prop="${type}" aria-selected="${String(i === stockIndex)}"><span class="lpl-deco__glyph" aria-hidden="true">${escapeHtml(name.slice(0, 1))}</span><span>${name}</span><b class="lpl-deco__nb">${String(n)}</b></button>`;
+              // La vignette dessinée du meuble (celle du sac et du carnet); sans elle, son initiale.
+              const picture =
+                thumbUrl(type) === null
+                  ? `<span class="lpl-deco__glyph" aria-hidden="true">${escapeHtml(name.slice(0, 1))}</span>`
+                  : `<span class="lpl-deco__thumb" aria-hidden="true">${itemThumb(type, name)}</span>`;
+              return `<button type="button" role="option" class="lpl-deco__tile" data-prop="${type}" aria-selected="${String(i === stockIndex)}">${picture}<span>${name}</span><b class="lpl-deco__nb">${String(n)}</b></button>`;
             })
             .join('');
   }
@@ -639,8 +709,11 @@ export function createDecoMode(options: DecoOptions): DecoMode {
   ): PlacementVerdict | null {
     const place = content.places[world.common.place];
     const state = placeState(world);
-    if (place === undefined || state === undefined) return { code: 'outside', blocker: null };
-    const key = `${hold.type},${String(hold.x)},${String(hold.y)},${String(hold.rotation)},${hold.prop ?? ''}|${String(state.placed.length)},${String(state.nextPlacedId)}`;
+    if (place === undefined || state === undefined) {
+      shownHold = hold;
+      return { code: 'outside', blocker: null };
+    }
+    const key = `${hold.type},${String(hold.x)},${String(hold.y)},${String(hold.rotation)},${hold.prop ?? ''},${String(handTurned || hold.turned === true)}|${String(state.placed.length)},${String(state.nextPlacedId)}`;
     if (key === verdictKey) return verdict;
     verdictKey = key;
     const exclude = new Set<string>();
@@ -649,15 +722,13 @@ export function createDecoMode(options: DecoOptions): DecoMode {
       const p = state.placed.find((x) => x.id === hold.prop);
       if (p !== undefined) for (const t of propsOnTop(content, state, p)) exclude.add(t.id);
     }
-    return placementVerdict({
-      content,
-      place,
-      state,
-      world,
-      housing: def,
-      candidate: hold,
-      exclude,
-    });
+    const query = { content, place, state, world, housing: def, exclude };
+    // Même règle que la pose chez l'hôte: le fantôme se montre déjà tourné vers la table.
+    shownHold =
+      handTurned || hold.turned === true
+        ? hold
+        : { ...hold, ...autoFacing({ ...query, candidate: hold }) };
+    return placementVerdict({ ...query, candidate: shownHold });
   }
 
   function bubbleHtml(
@@ -701,18 +772,19 @@ export function createDecoMode(options: DecoOptions): DecoMode {
     const hover = local !== null ? null : byKeyboard ? keyFocus : (mouseHover ?? null);
 
     verdict = local === null ? null : computeVerdict(world, def, local);
+    const shown = local === null ? null : (shownHold ?? local);
     const other = otherIndex(me);
     const theirs = hs?.held[other] ?? null;
     const otherName = world.players[other].name;
 
     // Contours au sol: mon fantôme, ce qui le gêne, le meuble tenu par l'autre.
     const marks: DecoMark[] = [];
-    const localDef = local === null ? undefined : content.props[local.type];
-    const localBox = local === null || localDef === undefined ? null : boxOf(localDef, local);
-    if (local !== null && localBox !== null)
+    const localDef = shown === null ? undefined : content.props[shown.type];
+    const localBox = shown === null || localDef === undefined ? null : boxOf(localDef, shown);
+    if (shown !== null && localBox !== null)
       marks.push({
         box: localBox,
-        rotation: local.rotation,
+        rotation: shown.rotation,
         look: verdict === null ? 'ok' : 'refused',
       });
     const blocker = verdict?.blocker ?? null;
@@ -738,8 +810,8 @@ export function createDecoMode(options: DecoOptions): DecoMode {
       marksKey = key;
       scene.marks = marks;
     }
-    scene.ghost = local;
-    scene.grid = local === null ? null : { x: local.x, y: local.y };
+    scene.ghost = shown;
+    scene.grid = shown === null ? null : { x: shown.x, y: shown.y };
     scene.hover = hover;
     render?.setDeco(scene);
     root.classList.toggle('is-holding', local !== null);
@@ -861,6 +933,8 @@ export function createDecoMode(options: DecoOptions): DecoMode {
       housingId = id;
       root.hidden = false;
       stockKey = '';
+      stockTab = 'all';
+      stockIndex = 0;
       frameKey = '';
       zone = [];
       local = null;
@@ -907,7 +981,7 @@ export function createDecoMode(options: DecoOptions): DecoMode {
       }
       const h = housing();
       if (h === null) return false;
-      const types = stockTypes(h.world, h.def);
+      const types = stockView(h.world, h.def).shown;
       if (is('back', code) || is('deco', code)) {
         if (local !== null) cancel();
         else mode.close();
@@ -922,6 +996,11 @@ export function createDecoMode(options: DecoOptions): DecoMode {
         return true;
       }
       if (is('camera-left', code) || is('camera-right', code)) {
+        // Maj + A ou E: la famille d'avant ou d'après (l'inventaire n'a des onglets qu'au-delà d'une dizaine de types).
+        if (event.shiftKey === true) {
+          selectTab(is('camera-left', code) ? -1 : 1);
+          return true;
+        }
         const n = Math.max(1, types.length);
         stockIndex = (stockIndex + (is('camera-left', code) ? n - 1 : 1)) % n;
         return true;

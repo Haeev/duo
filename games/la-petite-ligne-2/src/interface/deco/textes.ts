@@ -13,6 +13,18 @@ export const DECO_TEXTS = {
   empty: 'Tout est posé. Clique droit sur un meuble pour le ranger ici.',
   stockHelp:
     'Clique sur une vignette pour sortir le meuble, ou clique droit sur un meuble pour le ranger ici.',
+  /** Onglets de l'inventaire (au-delà d'une dizaine de types de meubles), par identifiant d'onglet. */
+  tabs: {
+    all: 'Tout',
+    seats: 'Sièges',
+    tables: 'Tables',
+    storage: 'Rangements',
+    room: 'Chambre',
+    decor: 'Décor',
+    other: 'Divers',
+  } as Readonly<Record<string, string>>,
+  tabsLabel: 'Familles de meubles',
+  tabsHint: 'Famille : {maj} + {a} ou {e}',
   exit: 'Sortir du mode déco',
   help: 'Aide',
   presence: '{nom} décore aussi',
@@ -44,7 +56,7 @@ export const DECO_TEXTS = {
       ['{retour}', 'Le remettre où il était'],
     ],
   } as const,
-  keys: { clic: 'Clic', clicDroit: 'Clic droit', molette: 'Molette' },
+  keys: { clic: 'Clic', clicDroit: 'Clic droit', molette: 'Molette', maj: 'Maj' },
   welcome: {
     title: 'Tu peux tout déplacer',
     take: 'Clique sur un meuble pour le prendre, clique ailleurs pour le poser.',

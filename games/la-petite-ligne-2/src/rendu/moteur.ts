@@ -47,6 +47,7 @@ import {
 } from './camera';
 import { type Aimable, TargetHighlight } from './cible';
 import { DecoLayer } from './deco/couche';
+import { PoseEffects, type PoseSpot } from './deco/pose-fx';
 import type { DecoMark } from './deco/geometrie';
 import { DECO_VIEW } from './deco/reglages';
 import { jumped, PassageFade } from './passage';
@@ -470,6 +471,32 @@ class Engine implements GameRenderer {
   private readonly decoGoal: Mutable<CameraPose> = { x: 0, y: 0, yaw: 0, pitch: 0, width: 1 };
   private readonly decoPose: Mutable<CameraPose> = { x: 0, y: 0, yaw: 0, pitch: 0, width: 1 };
   private readonly decoLayer: DecoLayer;
+  /** Rebond et poussière à la pose d'un meuble (événement `deco_changed`), chez les deux joueurs. */
+  private readonly poseFx: PoseEffects;
+  private readonly poseSpot: { -readonly [K in keyof PoseSpot]: PoseSpot[K] } = {
+    x: 0,
+    y: 0,
+    halfW: 0,
+    halfH: 0,
+    dust: false,
+  };
+  private poseState: DeepReadonly<PlaceState> | null = null;
+  private pixelsPerMetre = 1;
+  /** Où est ce meuble posé, pour l'effet de pose (`null` tant que l'état ne le montre pas). */
+  private readonly poseSpotOf = (id: string): PoseSpot | null => {
+    const placed = this.poseState?.placed.find((p) => p.id === id);
+    const def = placed === undefined ? undefined : this.options.view.content.props[placed.type];
+    if (placed === undefined || def === undefined) return null;
+    const size = placed.rotation % 2 === 0 ? def.size : { w: def.size.h, h: def.size.w };
+    const spot = this.poseSpot;
+    spot.x = placed.x;
+    spot.y = placed.y;
+    spot.halfW = size.w / 2;
+    spot.halfH = size.h / 2;
+    spot.dust = (def.deco?.layer ?? 'floor') === 'floor' || def.deco?.layer === 'rug';
+    return spot;
+  };
+  private readonly poseBounce = (id: string): number => this.poseFx.bounceOf(id);
   /** Meubles tenus au mode déco, tels qu'on les dessine (relus à chaque image, sans allocation). */
   private readonly decoHeld: HeldSlot[] = [heldSlot(0), heldSlot(1)];
   private readonly heldShown: HeldSlot[] = [];
@@ -632,6 +659,8 @@ class Engine implements GameRenderer {
     );
     this.decoLayer = new DecoLayer(this.ink);
     this.scene.add(this.decoLayer.root);
+    this.poseFx = new PoseEffects(this.ink !== null);
+    this.scene.add(this.poseFx.points);
     this.characters = (options.characters ?? createStandInCharacters)({
       root: this.scene,
       playerColors: options.playerColors,
@@ -651,7 +680,9 @@ class Engine implements GameRenderer {
         // Le balancier bascule au pas même du coup, sans attendre l'état du lieu.
         if (event.kind === 'push' || event.kind === 'jam')
           this.vehicles?.stroke(event.vehicle, event.player);
-      } else if (event.type === 'day_started' && event.slept)
+      } else if (event.type === 'deco_changed' && event.action === 'drop' && event.prop !== null)
+        this.poseFx.begin(event.prop);
+      else if (event.type === 'day_started' && event.slept)
         this.sleepFade = RENDER_SETTINGS.sleepFade.seconds;
     });
   }
@@ -865,6 +896,8 @@ class Engine implements GameRenderer {
     this.ink?.setPrecipitationShare(profile.precipitationShare);
     this.smokeOn = profile.smoke;
     this.smoke?.setEnabled(profile.smoke);
+    // Le rebond du meuble est un mouvement: l'option « animations réduites » le coupe aussi.
+    this.poseFx.setEnabled(profile.placeFx && this.options.reducedMotion !== true);
     // La taille du tampon est recalculée à la prochaine image.
     this.bufferWidth = 0;
   }
@@ -1189,7 +1222,10 @@ class Engine implements GameRenderer {
     this.table.visible = true;
 
     this.collectHeld(state, view.localIndex());
-    const signature = dynamicSignature(state) + heldSignature(this.heldShown);
+    this.poseState = state;
+    this.poseFx.update(dt, this.poseSpotOf, this.pixelsPerMetre, this.groundAt);
+    const signature =
+      dynamicSignature(state) + heldSignature(this.heldShown) + this.poseFx.signature();
     const placeContent = view.content.places[place.description.id];
     const look = (this.harvestLook ??= { content: view.content, world });
     look.world = world;
@@ -1212,7 +1248,14 @@ class Engine implements GameRenderer {
         this.smoke?.refresh();
       }
       place.setDynamic([
-        ...describeDynamic(view.content, state, undefined, placeContent, this.heldShown),
+        ...describeDynamic(
+          view.content,
+          state,
+          undefined,
+          placeContent,
+          this.heldShown,
+          this.poseBounce,
+        ),
         ...(placeContent === undefined ? [] : fieldVolumes(view.content, placeContent, state)),
       ]);
       // Seuls les volumes qui changent sont refaits: la cible garde son liseré, sauf si c'est elle.
@@ -1330,6 +1373,7 @@ class Engine implements GameRenderer {
     }
     if (this.vehicles !== null && room === null)
       this.vehicles.occlude(dt, subjects, this.toCamera, this.vehicles.carrying(local));
+    this.pixelsPerMetre = this.bufferWidth / Math.max(1, pose.width);
     // Fumée: les cheminées en vue qui fument, dans le budget de points du zoom (points du tampon).
     this.smoke?.update(
       look,
@@ -1652,6 +1696,7 @@ class Engine implements GameRenderer {
     this.offEvent();
     this.highlight.dispose();
     this.decoLayer.dispose();
+    this.poseFx.dispose();
     this.trip?.dispose();
     this.trip = null;
     this.place?.dispose();

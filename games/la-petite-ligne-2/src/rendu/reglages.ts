@@ -345,4 +345,6 @@ export const GRAPHICS_RENDER_SETTINGS = {
   precipitation: { reduced: 0, full: 1 } satisfies Record<'reduced' | 'full', number>,
   /** Fumée des cheminées (`lieu/fumees.ts`): coupée par l'option basse des effets. */
   smoke: { reduced: false, full: true } satisfies Record<'reduced' | 'full', boolean>,
+  /** Rebond et poussière à la pose d'un meuble (mode déco): coupés par l'option basse des effets. */
+  placeFx: { reduced: false, full: true } satisfies Record<'reduced' | 'full', boolean>,
 } as const;
