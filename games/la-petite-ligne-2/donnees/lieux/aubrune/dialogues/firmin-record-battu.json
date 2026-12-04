@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "firmin-record-battu",
+  "villager": "firmin",
+  "priority": 50,
+  "when": [
+    { "type": "remembered", "key": "aubrune.draisine.temps-d-emile", "equals": true }
+  ],
+  "once": "player",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Moins de 1 min 02. J'ai vérifié deux fois. Il le chronométrait debout sur le quai, sans jamais le dire.",
+      "emote": "surprise",
+      "next": "fin"
+    },
+    "fin": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Je n'effacerai pas la craie. J'écrirai votre temps dessous. Bien droit.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}
