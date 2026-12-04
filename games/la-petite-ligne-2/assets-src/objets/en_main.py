@@ -222,6 +222,10 @@ def main():
         if spec["id"] in models:
             errors.append(f"{spec['id']}: identifiant en double")
         o, entry = build(spec, mat)
+        # Port hors geste de la forme ([ports.<forme>] du toml), recopié tel quel pour le rendu.
+        port = SPEC.get("ports", {}).get(spec["forme"])
+        if port is not None:
+            entry["carry"] = {k: port[k] for k in ("thumb", "fingers", "slide", "swing")}
         models[spec["id"]] = entry
         if entry["triangles"] > MAX_TRIANGLES:
             errors.append(f"{spec['id']}: {entry['triangles']} triangles (plus de {MAX_TRIANGLES})")

@@ -9,6 +9,7 @@ import {
   otherDirection,
   paginate,
   promptModel,
+  requestBubbleBottom,
   shortName,
   slotModel,
   ToolbarFold,
@@ -133,5 +134,20 @@ describe('interface: modèles de vue', () => {
     const east = otherDirection({ x: 0, y: 0 }, { x: 5, y: 0 }, 0);
     expect(east.angle).toBeCloseTo(Math.PI / 2);
     expect(east.distance).toBe(5);
+  });
+
+  it('bulle d’une demande: au-dessus de la tête, et au-dessus de « Parler » quand les deux se croisent', () => {
+    const gap = UI_TUNING.requestBubble.stackGap;
+    const request = { x: 600, y: 300, width: 120, height: 44 };
+    // Seule, ou la bulle d'action loin d'elle: à son ancre.
+    expect(requestBubbleBottom(request, null, gap)).toBe(300);
+    expect(requestBubbleBottom(request, { x: 900, y: 340, width: 110, height: 44 }, gap)).toBe(300);
+    // L'habitant visé porte les deux: la demande monte au-dessus, sans la toucher.
+    const prompt = { x: 605, y: 330, width: 110, height: 44 };
+    const bottom = requestBubbleBottom(request, prompt, gap);
+    expect(bottom).toBe(330 - 44 - gap);
+    expect(bottom).toBeLessThan(prompt.y - prompt.height);
+    // Ancre déjà plus haute que la bulle d'action: elle ne bouge pas.
+    expect(requestBubbleBottom({ ...request, y: 200 }, prompt, gap)).toBe(200);
   });
 });

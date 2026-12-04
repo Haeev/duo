@@ -14,12 +14,22 @@ import { postureOf } from '../briques/postures';
 import { SIM_HZ } from '../noyau/constantes';
 import type { Intent } from '../noyau/entrees';
 import { endGestureOf, startGesture } from '../noyau/gestes';
-import { findProp } from '../noyau/obstacles';
+import { bodyCollides } from '../noyau/grille';
+import { currentBlockers, findProp } from '../noyau/obstacles';
 import type { GameSystem, Interruption, SimContext } from '../noyau/systemes';
 import { remember } from '../regles/memoire';
 import type { SlotRef } from '../sac/cases';
 import { areaSlots, countItem, removeItem, setStack, stackAt } from '../sac/inventaire';
-import { currentStage, nearRoom, stageReady, stageRefusal as stageRefusalOf } from './chantier';
+import {
+  currentStage,
+  inFrontOf,
+  nearRoom,
+  stageReady,
+  stageRefusal as stageRefusalOf,
+  standFree,
+  workStand,
+  type WorkStand,
+} from './chantier';
 import { comfortLevel, comfortOf, ensureHousings, housingAt } from './etat';
 import { comfortFactDetail, housingFactKey, RESTORED } from './faits';
 import { placementRefusal, propsOnTop, snapCandidate } from './pose';
@@ -228,6 +238,92 @@ function readyToWork(ctx: Ctx, room: RoomDef): boolean {
   return current !== null && stageReady(current.stage, current.progress);
 }
 
+const stand: WorkStand = {
+  x: 0,
+  y: 0,
+  facing: 0,
+  approachX: 0,
+  approachY: 0,
+  frontX: 0,
+  frontY: 0,
+  siteX: 0,
+  siteY: 0,
+  halfAcross: 0,
+  halfAlong: 0,
+};
+
+/** Le trajet droit d'un point à un autre passe-t-il sans mur ni meuble (pas de 0,25 m) ? */
+function clearPath(sim: SimContext, x0: number, y0: number, x1: number, y1: number): boolean {
+  const b = currentBlockers(sim.content, sim.world);
+  if (b === null) return false;
+  const radius = sim.content.settings.movement.radius;
+  if (bodyCollides(b, x1, y1, radius)) return false;
+  const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.25);
+  // Le corps peut frôler un meuble au départ: on contrôle un disque réduit le long du trajet.
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    if (bodyCollides(b, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, radius / 2)) return false;
+  }
+  return true;
+}
+
+/**
+ * Qui travaille se tient devant l'ouvrage, tourné vers lui (`workStand`): il y glisse au pas, par
+ * le point d'abord s'il arrive de côté, jamais à travers un mur ou un meuble (sinon il reste où il
+ * est, tourné vers le chantier). Hôte seul; la position part comme toute autre par l'état.
+ */
+function settleWorker(
+  sim: SimContext,
+  ctx: Ctx,
+  p: PlayerIndex,
+  room: RoomDef,
+  side: -1 | 0 | 1,
+): void {
+  const radius = sim.content.settings.movement.radius;
+  const b = currentBlockers(sim.content, sim.world);
+  if (b === null) return;
+  // Son côté s'il est libre, sinon le milieu (un lit ou un mur contre l'ardoise); rien de libre:
+  // il reste où il est, tourné vers l'ouvrage.
+  let found = false;
+  for (const candidate of side === 0 ? [0 as const] : [side, 0 as const]) {
+    if (!workStand(sim, ctx.place, room, candidate, radius, stand)) return;
+    if (standFree(b, stand, radius)) {
+      found = true;
+      break;
+    }
+  }
+  const body = sim.world.players[p].body;
+  body.facing = stand.facing;
+  if (!found) return;
+  const tuning = HOUSING_TUNING.workStand;
+  let tx = stand.x;
+  let ty = stand.y;
+  if (Math.hypot(body.x - tx, body.y - ty) <= tuning.tolerance) {
+    body.x = tx;
+    body.y = ty;
+    return;
+  }
+  // Devant l'ouvrage, droit vers la place; de côté, d'abord le point d'abord. Au-delà du point
+  // d'abord, le trajet jusqu'à lui doit être libre (une table entre deux, un mur).
+  const alongOf = (x: number, y: number): number =>
+    (x - stand.siteX) * stand.frontX + (y - stand.siteY) * stand.frontY;
+  const ahead = inFrontOf(stand, body.x, body.y, alongOf(tx, ty) - tuning.tolerance);
+  const beyond =
+    alongOf(body.x, body.y) > alongOf(stand.approachX, stand.approachY) + tuning.tolerance;
+  if (!ahead) {
+    tx = stand.approachX;
+    ty = stand.approachY;
+  }
+  if ((beyond || !ahead) && !clearPath(sim, body.x, body.y, stand.approachX, stand.approachY))
+    return;
+  const dx = tx - body.x;
+  const dy = ty - body.y;
+  const distance = Math.hypot(dx, dy);
+  const step = Math.min(distance, tuning.approachSpeed * sim.dt);
+  body.x += (dx / distance) * step;
+  body.y += (dy / distance) * step;
+}
+
 function stepWork(sim: SimContext, ctx: Ctx): void {
   const working = ctx.state.working;
   for (const p of [0, 1] as const) {
@@ -250,6 +346,13 @@ function stepWork(sim: SimContext, ctx: Ctx): void {
       working[p] = null;
       sim.touch('place');
     }
+  }
+  for (const p of [0, 1] as const) {
+    const room = ctx.def.rooms.find((r) => r.id === working[p]);
+    if (room === undefined) continue;
+    // À deux au même chantier, chacun de son côté; seul, au milieu.
+    const side = working[0] === working[1] ? (p === 0 ? -1 : 1) : 0;
+    settleWorker(sim, ctx, p, room, side);
   }
   const rooms = new Set([working[0], working[1]]);
   for (const roomId of rooms) {

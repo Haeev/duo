@@ -13,12 +13,13 @@ import {
   Matrix4,
   type Material,
   Mesh,
+  Quaternion,
   type Object3D,
   Vector3,
 } from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import manifestJson from '../../../assets/commun/objets/en-main.json';
-import type { ItemDef } from '../../donnees/schemas/objets';
+import { HeldCarrySchema, type HeldCarry, type ItemDef } from '../../donnees/schemas/objets';
 import { inkTag } from '../encre/conversion';
 
 const Vec3 = v.tuple([v.number(), v.number(), v.number()]);
@@ -29,17 +30,27 @@ export const HeldManifestSchema = v.object({
   file: v.string(),
   /** Prise de chaque main, dans le repère de son os: milieu du poing et axe du pouce. */
   hands: v.object({ right: HandSchema, left: HandSchema }),
-  models: v.record(v.string(), v.object({ node: v.string(), triangles: v.number(), size: Vec3 })),
+  /** `carry`: port hors geste de la forme (`[ports]` de `en_main.toml`); une fiche d'objet peut le remplacer. */
+  models: v.record(
+    v.string(),
+    v.object({
+      node: v.string(),
+      triangles: v.number(),
+      size: Vec3,
+      carry: v.exactOptional(HeldCarrySchema),
+    }),
+  ),
 });
 export type HeldManifest = v.InferOutput<typeof HeldManifestSchema>;
 export type Hand = keyof HeldManifest['hands'];
 
 export const HELD_MANIFEST: HeldManifest = v.parse(HeldManifestSchema, manifestJson);
 
-/** Ce qu'une main montre: le modèle et la main. */
+/** Ce qu'une main montre: le modèle, la main, et le port hors geste (`null`: prise du geste). */
 export interface HeldTool {
   readonly model: string;
   readonly hand: Hand;
+  readonly carry: HeldCarry | null;
 }
 
 /**
@@ -51,20 +62,29 @@ export function heldToolFor(
   items: Readonly<Record<string, ItemDef>>,
   clip: string | null,
   inHand: string | null,
+  manifest: HeldManifest = HELD_MANIFEST,
 ): HeldTool | null {
-  const toolOf = (item: ItemDef | undefined): HeldTool | null =>
+  // Dans un de ses gestes, l'outil garde la prise du geste; ailleurs, son port: celui de sa fiche,
+  // sinon celui de son modèle au manifeste, sinon la prise du geste.
+  const toolOf = (item: ItemDef | undefined, gesture: boolean): HeldTool | null =>
     item?.held === undefined
       ? null
-      : { model: item.held.model, hand: item.held.hand ?? 'right' };
+      : {
+          model: item.held.model,
+          hand: item.held.hand ?? 'right',
+          carry: gesture
+            ? null
+            : (item.held.carry ?? manifest.models[item.held.model]?.carry ?? null),
+        };
   const mine = inHand === null ? undefined : items[inHand];
   // Un objet sans `held` (une pomme) ne montre rien, geste ou non.
-  if (clip === null || (mine !== undefined && mine.held === undefined)) return toolOf(mine);
+  if (clip === null || (mine !== undefined && mine.held === undefined)) return toolOf(mine, false);
   // Le geste que l'outil en main ne déclare pas (marteler une ardoise, la hache choisie) prend l'outil
   // déclaré d'office pour ce geste; un geste que personne ne déclare (cueillir) laisse la main telle quelle.
-  if (mine?.held?.clips.includes(clip) === true) return toolOf(mine);
+  if (mine?.held?.clips.includes(clip) === true) return toolOf(mine, true);
   for (const item of Object.values(items))
-    if (item.held?.fallback === true && item.held.clips.includes(clip)) return toolOf(item);
-  return toolOf(mine);
+    if (item.held?.fallback === true && item.held.clips.includes(clip)) return toolOf(item, true);
+  return toolOf(mine, false);
 }
 
 /**
@@ -77,6 +97,68 @@ export function gripMatrix(hand: HeldManifest['hands'][Hand], out = new Matrix4(
   const z = along.sub(y.clone().multiplyScalar(along.dot(y))).normalize();
   const x = new Vector3().crossVectors(y, z);
   return out.makeBasis(x, y, z).setPosition(new Vector3(...hand.grip));
+}
+
+// Temporaires du port, préalloués: aucune allocation par image.
+const toRoot = new Matrix4();
+const handInRoot = new Matrix4();
+const fromHand = new Matrix4();
+const fist = new Vector3();
+const shoulder = new Vector3();
+const arm = new Vector3();
+const column = new Vector3();
+const axisX = new Vector3();
+const axisY = new Vector3();
+const axisZ = new Vector3();
+const DOWN = new Vector3(0, -1, 0);
+const swingTurn = new Quaternion();
+const noTurn = new Quaternion();
+const armTurn = new Quaternion();
+
+/**
+ * Port hors geste, dans le repère de l'os de la main (`out`): le modèle orienté dans le repère du
+ * corps (x vers l'extérieur, y en haut, z vers l'avant du personnage, +Z de la racine), son poing
+ * au poing de la main, puis incliné d'une part du balancement du bras (épaule vers poing). L'épaule
+ * est l'origine du grand-parent de l'os de la main (bras, avant-bras, main), le côté se lit au
+ * signe de sa position: aucune main ni aucun outil nommé.
+ */
+export function carryMatrix(
+  root: Object3D,
+  hand: Object3D,
+  grip: Matrix4,
+  carry: HeldCarry,
+  out: Matrix4,
+): Matrix4 {
+  root.updateWorldMatrix(false, true);
+  toRoot.copy(root.matrixWorld).invert();
+  handInRoot.multiplyMatrices(toRoot, hand.matrixWorld);
+  fist.setFromMatrixPosition(grip).applyMatrix4(handInRoot);
+  const upper = hand.parent?.parent ?? hand;
+  shoulder.setFromMatrixPosition(upper.matrixWorld).applyMatrix4(toRoot);
+  const side = shoulder.x < 0 ? -1 : 1;
+  // Échelle de la main (taille du personnage): l'outil garde la taille qu'il a pendant le geste.
+  const scale = column.setFromMatrixColumn(handInRoot, 0).length();
+  axisY.set(carry.thumb[0] * side, carry.thumb[1], carry.thumb[2]).normalize();
+  axisZ.set(carry.fingers[0] * side, carry.fingers[1], carry.fingers[2]);
+  axisZ.addScaledVector(axisY, -axisZ.dot(axisY)).normalize();
+  axisX.crossVectors(axisY, axisZ);
+  arm.subVectors(fist, shoulder);
+  if (arm.lengthSq() > 1e-8) {
+    // Une part du balancement: de l'identité au tour complet (le quaternion ne doit pas être aussi la source).
+    swingTurn.copy(noTurn).slerp(armTurn.setFromUnitVectors(DOWN, arm.normalize()), carry.swing);
+    axisX.applyQuaternion(swingTurn);
+    axisY.applyQuaternion(swingTurn);
+    axisZ.applyQuaternion(swingTurn);
+  }
+  fist.addScaledVector(axisY, carry.slide * scale);
+  out.makeBasis(
+    axisX.multiplyScalar(scale),
+    axisY.multiplyScalar(scale),
+    axisZ.multiplyScalar(scale),
+  );
+  out.setPosition(fist);
+  fromHand.copy(handInRoot).invert();
+  return out.premultiply(fromHand);
 }
 
 /**
@@ -134,6 +216,19 @@ export class HeldToolLibrary {
     mesh.frustumCulled = false;
     bone.add(mesh);
     return mesh;
+  }
+
+  /**
+   * Pose le modèle accroché par `attach` pour l'image en cours: la prise du geste, ou le port hors
+   * geste (`carry`). À appeler après la mise à jour de l'animation.
+   */
+  pose(root: Object3D, mesh: Mesh, tool: HeldTool): void {
+    const bone = root.getObjectByName(this.manifest.hands[tool.hand].bone);
+    if (tool.carry === null || bone === undefined) {
+      mesh.matrix.copy(this.grips[tool.hand]);
+      return;
+    }
+    carryMatrix(root, bone, this.grips[tool.hand], tool.carry, mesh.matrix);
   }
 
   dispose(): void {

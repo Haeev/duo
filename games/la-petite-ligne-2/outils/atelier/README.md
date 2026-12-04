@@ -47,6 +47,17 @@ pnpm atelier etat | page [espace] | arreter | aide
 
 Le rendu encre est orthographique: la vue `oeil` est une élévation, pas une perspective.
 
+### L'interface du jeu par-dessus (`--interface`)
+
+`voir --interface` pose la vraie interface du jeu (HUD, bulle d'action du témoin 0, bulle de la petite demande du jour) sur l'image, et pose les habitants à leur poste de l'heure. L'interface est du HTML: l'image est alors une capture de la page, toujours en PNG. Pour forcer une demande du jour, ses trois faits:
+
+```bash
+pnpm atelier temoin aubrune debout 291.5,109.1 270          # le témoin 0 vise Honorine
+pnpm atelier voir aubrune --interface --cible 291.5,108.5 --acte 3 --jour 5 --heure 15:00 \
+  --faits demandes.aubrune.jour=5,demandes.aubrune.du-jour=honorine-girolles,demandes.aubrune.etat=open \
+  --taille 1536x864 --calques aucun --sortie /tmp/bulle.png
+```
+
 ### Calques (`--calques a,b,c`)
 
 `grille` (1 m, coordonnées), `emprises` (identifiant et flèche vers la façade), `collisions`, `marche` (cases où l'on arrive à pied), `pose` (cases où `placementRefusal` accepte le meuble de `--pose`, raison du refus sinon), `portes` (et leur dégagement), `assises` (sièges et lits, hauteur d'assise), `portees` (portée des actions), `points` (points nommés), `reperes` (marqueurs de quête), `zones`, `chemins`, `verrous`, `batiments`, `habitants` (à l'heure choisie), `echelle` (silhouette de 1,75 m), `selection`, `cartouche` (lieu, moment, vue, barre d'échelle). Chaque calque rend aussi ses compteurs et ses alertes dans `diagnostic.calques`. Défaut: `cartouche`; `--calques aucun` pour l'image nue.

@@ -253,6 +253,31 @@ export function promptModel(
   return null;
 }
 
+// ---------- Bulle d'une petite demande ----------
+
+/** Une bulle posée à l'écran (px CSS): son ancre (bas, au milieu) et sa taille. */
+export interface ScreenBubble {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
+ * Bas de la bulle d'une demande (px): à son ancre, ou juste au-dessus de la bulle d'action quand
+ * les deux se croisent (l'habitant visé de près porte les deux), `gap` d'air et de queue entre elles.
+ */
+export function requestBubbleBottom(
+  request: ScreenBubble,
+  prompt: ScreenBubble | null,
+  gap: number,
+): number {
+  if (prompt === null) return request.y;
+  const apart = Math.abs(prompt.x - request.x) < (prompt.width + request.width) / 2;
+  const promptTop = prompt.y - prompt.height;
+  return apart && request.y > promptTop - gap ? promptTop - gap : request.y;
+}
+
 // ---------- Dialogue ----------
 
 /** Coupe un texte en pages de `lines` lignes de `width` caractères au plus, aux espaces. */

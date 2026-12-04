@@ -3,10 +3,20 @@
 // outil factice ajouté par les seules données paraît dans la main sans toucher au moteur.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { Bone, BoxGeometry, Group, Mesh, MeshBasicMaterial, Object3D, Vector3 } from 'three';
+import {
+  Bone,
+  BoxGeometry,
+  Group,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  Object3D,
+  Vector3,
+} from 'three';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
 import {
+  carryMatrix,
   gripMatrix,
   HELD_MANIFEST,
   heldToolFor,
@@ -81,6 +91,7 @@ describe('outils en main', () => {
     expect(heldToolFor(content.items, 'dig', 'beche-forgee')).toEqual({
       model: 'held-spade-forged',
       hand: 'right',
+      carry: null,
     });
     expect(heldToolFor(content.items, 'dig', null)?.model).toBe('held-spade');
     expect(heldToolFor(content.items, 'sow', 'graines-carotte')?.hand).toBe('left');
@@ -131,7 +142,7 @@ describe('outils en main', () => {
       };
     });
     const tool = heldToolFor(fake.items, 'dig', 'pelle-factice');
-    expect(tool).toEqual({ model: 'held-shovel-fake', hand: 'left' });
+    expect(tool).toEqual({ model: 'held-shovel-fake', hand: 'left', carry: null });
     const manifest = {
       ...HELD_MANIFEST,
       models: {
@@ -150,6 +161,48 @@ describe('outils en main', () => {
     expect(mesh?.parent?.name).toBe('LeftHand');
     expect(mesh?.geometry.getAttribute('aInk')).toBeDefined();
     library.dispose();
+  });
+
+  it('porte l’outil hors geste selon son port: hache tête en bas, écartée de la jambe, qui suit le bras', () => {
+    // Chaque outil tenu a un port (les sachets compris), tiré de sa forme dans `en_main.toml`.
+    for (const item of Object.values(content.items)) {
+      if (item.held === undefined) continue;
+      expect(heldToolFor(content.items, null, item.id)?.carry, item.id).not.toBeNull();
+      // Pendant un de ses gestes, la prise du geste: pas de port.
+      const clip = item.held.clips[0] ?? '';
+      expect(heldToolFor(content.items, clip, item.id)?.carry, item.id).toBeNull();
+    }
+    const tool = heldToolFor(content.items, null, 'hache');
+    const carry = tool?.carry ?? null;
+    if (carry === null) throw new Error('hache sans port');
+    // Un bras droit pendant (personnage tourné vers +Z, sa droite vers -X): épaule, coude, main.
+    const root = new Object3D();
+    const shoulder = new Bone();
+    shoulder.position.set(-0.2, 1.33, 0);
+    const elbow = new Bone();
+    elbow.position.set(0, -0.28, 0);
+    const hand = new Bone();
+    hand.name = 'RightHand';
+    hand.position.set(0, -0.27, 0);
+    root.add(shoulder);
+    shoulder.add(elbow);
+    elbow.add(hand);
+    const grip = gripMatrix(HELD_MANIFEST.hands.right);
+    const local = carryMatrix(root, hand, grip, carry, new Matrix4());
+    root.updateWorldMatrix(false, true);
+    const world = new Matrix4().multiplyMatrices(hand.matrixWorld, local);
+    // Manche vers le bas (tête en bas), et vers l'extérieur: la tête passe hors de la jupe.
+    const head = new Vector3(0, 1, 0).transformDirection(world);
+    expect(head.y).toBeLessThan(-0.9);
+    expect(head.x).toBeLessThan(0);
+    // Tranchant devant.
+    expect(new Vector3(0, 0, 1).transformDirection(world).z).toBeGreaterThan(0.9);
+    // Le bras part en avant (la marche): la hache le suit, à moitié (`swing` 0,5: elle pend).
+    shoulder.rotation.x = -0.5;
+    carryMatrix(root, hand, grip, carry, local);
+    root.updateWorldMatrix(false, true);
+    world.multiplyMatrices(hand.matrixWorld, local);
+    expect(new Vector3(0, 1, 0).transformDirection(world).z).toBeGreaterThan(0.15);
   });
 
   it('refuse deux objets montrés d’office pour le même geste', () => {

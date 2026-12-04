@@ -915,3 +915,10 @@ Apprentissages vérifiés le 2026-10-31 en codant `games/la-petite-ligne/src/int
 - Capture après un rechargement ou un changement de lieu: attendre aussi que les tuiles soient chargées (`tiles.pending === 0`) et quelques images; ne jamais céder la main (`await`) entre la dernière `frame` et la copie du canvas, sinon l'image sort noire.
 - Deux vues successives d'une même session encre diffèrent de quelques dizaines de pixels: comparer des captures avec un seuil (l'essai de l'Atelier décode le PNG par `zlib.inflateSync`), jamais octet pour octet.
 - Worktree isolé: un heredoc ou une commande composée dont le texte contient « git » est refusé; écrire le script avec l'outil d'écriture, lancer les commandes git seules.
+
+## Finitions chantier, port des outils, bulle de demande (La Petite Ligne 2, vérifié le 2026-12-04)
+
+- Three.js: `q.slerpQuaternions(a, q, t)` avec `q` source et cible copie `a` dans `q` avant de lire `q`: le résultat est `a`. Toujours une cible distincte (`out.copy(a).slerp(b, t)`).
+- Le marteau du clip `hammer` frappe à 0,3 m devant le corps, à hauteur de poitrine: devant l'ardoise sur chevalet (`chalk-board`), le corps doit mordre l'emprise solide (0,45 m du centre). `moveBody` laisse sortir d'un obstacle (tout pas qui ne s'enfonce pas): poser un corps en recouvrement voulu est sûr.
+- Atelier: les habitants ne sont posés dans le monde qu'avec le calque `habitants` ou `voir --interface`; une demande du jour se force par ses trois faits (`demandes.<lieu>.jour|du-jour|etat`). Beaucoup d'habitants sont absents même à l'acte 3 (arrivées écrites par des scènes): Honorine et Ambroise sont dehors l'après-midi.
+- Port d'un outil hors geste: `[ports.<forme>]` de `assets-src/objets/en_main.toml`, recopié dans `carry` du manifeste par `en_main.py` (sans Blender: recopier les mêmes champs dans `en-main.json`, puis `verifier_en_main.py`); régler avec `temoin ... --en-main <objet> --vitesse 1.5`, caméra fixe et témoin tourné (cap 90, 180, 0, 270): les orbites basses sont masquées par les maisons.

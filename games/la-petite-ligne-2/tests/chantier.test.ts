@@ -10,8 +10,11 @@ import { SITE_TEXTS } from '../src/interface/chantier/textes';
 import { UI_TUNING } from '../src/interface/reglages';
 import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { aimOf } from '../src/simulation/briques/visee';
+import { standFree, workStand, type WorkStand } from '../src/simulation/logement/chantier';
 import { HOUSING_TUNING } from '../src/simulation/logement/reglages';
-import type { Intent } from '../src/simulation/noyau/entrees';
+import { createPlaceState } from '../src/simulation/noyau/monde';
+import { currentBlockers } from '../src/simulation/noyau/obstacles';
+import { idleInput, type Intent } from '../src/simulation/noyau/entrees';
 import { createSim, type Sim } from '../src/simulation/noyau/pas';
 import { addItem } from '../src/simulation/sac/inventaire';
 import { absentObjects } from '../src/simulation/lieux/index';
@@ -25,6 +28,20 @@ const SLATE = { id: 'chantier-salle', x: 28.5, y: 6.5 };
 const FAR_SLATE = { id: 'chantier-chambre', x: 27.5, y: 11.5 };
 
 type Json = Record<string, unknown>;
+
+const emptyStand: WorkStand = {
+  x: 0,
+  y: 0,
+  facing: 0,
+  approachX: 0,
+  approachY: 0,
+  frontX: 0,
+  frontY: 0,
+  siteX: 0,
+  siteY: 0,
+  halfAcross: 0,
+  halfAlong: 0,
+};
 
 /** L'élément `index` d'une liste de fiches, qui doit exister. */
 function nth(list: Json[], index: number): Json {
@@ -207,7 +224,10 @@ describe('chantier', () => {
       clip: HOUSING_TUNING.workClip,
       target: null,
     });
-    expect(sim.world.players[0].gesture).toMatchObject({ clip: HOUSING_TUNING.workClip, long: true });
+    expect(sim.world.players[0].gesture).toMatchObject({
+      clip: HOUSING_TUNING.workClip,
+      long: true,
+    });
     wait(sim, 1);
     expect(sim.world.players[0].gesture?.clip).toBe(HOUSING_TUNING.workClip);
     act(sim, 0, { ...work, on: false });
@@ -355,6 +375,76 @@ describe('chantier', () => {
         nth(rooms, 0).site = 'etabli-de-gare';
       }),
     ).toMatch(/n'a pas la brique worksite/);
+  });
+
+  it('qui travaille se tient devant l’ardoise, tourné vers elle; à deux, chacun de son côté', () => {
+    const sim = newSim(siteContent());
+    wait(sim, 1 / 30);
+    const { distance, side } = HOUSING_TUNING.workStand;
+    // Ardoise tournée au sud (rotation 0): on travaille au sud de son centre, regard au nord.
+    at(sim, 0, SLATE.x - 0.4, SLATE.y + 1.3);
+    act(sim, 0, work);
+    wait(sim, 1);
+    const body = sim.world.players[0].body;
+    expect(body.x).toBeCloseTo(SLATE.x, 5);
+    expect(body.y).toBeCloseTo(SLATE.y + distance, 5);
+    expect(body.facing).toBeCloseTo(-Math.PI / 2, 5);
+    expect(housing(sim).working[0]).toBe('salle');
+    // Le second arrive: chacun se range de son côté, sans se gêner.
+    at(sim, 1, SLATE.x + 0.6, SLATE.y + 1.4);
+    act(sim, 1, work);
+    wait(sim, 1);
+    const [a, b] = [sim.world.players[0].body, sim.world.players[1].body];
+    expect(Math.abs(a.x - SLATE.x)).toBeCloseTo(side, 5);
+    expect(b.x - SLATE.x).toBeCloseTo(SLATE.x - a.x, 5);
+    expect(a.y).toBeCloseTo(SLATE.y + distance, 5);
+    expect(b.y).toBeCloseTo(SLATE.y + distance, 5);
+    expect(housing(sim).working).toEqual(['salle', 'salle']);
+    // Une direction le libère: il quitte l'emprise qu'il mordait sans être retenu.
+    const before = b.y;
+    wait(sim, 0.6, [idleInput(0), { ...idleInput(0), moveY: 1 }]);
+    expect(housing(sim).working).toEqual(['salle', null]);
+    expect(sim.world.players[1].body.y).toBeGreaterThan(before + 0.3);
+  });
+
+  it('maison du garde: chaque chantier a sa place de travail libre devant lui, tournée vers lui', () => {
+    const content = gameContent();
+    const place = content.places.aubrune;
+    const house = place?.housings['maison-du-garde'];
+    if (place === undefined || house === undefined) throw new Error('maison absente');
+    const sim = newSim(content);
+    sim.world.common.place = 'aubrune';
+    // Meubles de départ compris (`furnished`, posés au premier pas): ils gênent comme les autres.
+    sim.world.places.aubrune = createPlaceState(content, place);
+    sim.world.progress.memory['aubrune.maison-du-garde.salle'] = {
+      v: 'restored',
+      by: 'duo',
+      day: 3,
+    };
+    wait(sim, 1 / 30);
+    const blockers = currentBlockers(sim.content, sim.world);
+    if (blockers === null) throw new Error('obstacles absents');
+    const radius = content.settings.movement.radius;
+    const out = { ...emptyStand };
+    const crowded: string[] = [];
+    for (const id of ['salle', 'cuisine', 'chambre', 'cave', 'troisieme-piece', 'etage']) {
+      const room = house.rooms.find((r) => r.id === id);
+      if (room === undefined) throw new Error(`${id} absente`);
+      for (const side of [-1, 0, 1] as const) {
+        expect(workStand(sim, place, room, side, radius, out), id).toBe(true);
+        // On arrive au point d'abord sans toucher mur ni meuble, et la place ne mord que l'ardoise.
+        // Au milieu, toujours; un côté gêné (lit, escalier) renvoie au milieu (`settleWorker`).
+        const free = standFree(blockers, out, radius);
+        if (side === 0) expect(free, id).toBe(true);
+        else if (!free) crowded.push(`${id} ${String(side)}`);
+        // Devant la façade de l'ardoise, le regard droit sur elle (contre sa façade).
+        const ahead = (out.x - out.siteX) * out.frontX + (out.y - out.siteY) * out.frontY;
+        expect(ahead, id).toBeCloseTo(HOUSING_TUNING.workStand.distance, 5);
+        expect(Math.cos(out.facing), id).toBeCloseTo(-out.frontX, 5);
+        expect(Math.sin(out.facing), id).toBeCloseTo(-out.frontY, 5);
+      }
+    }
+    expect(crowded).toEqual([]);
   });
 
   it('l’écran dit le travail restant en mots, pas en secondes (la règle reste en secondes)', () => {
