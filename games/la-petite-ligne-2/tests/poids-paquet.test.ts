@@ -24,7 +24,8 @@ interface Family {
 
 /** Relevé du 2026-11-11 entre parenthèses (Mo de 1 048 576 octets, fichiers). */
 const FAMILIES: readonly Family[] = [
-  // (2,28 Mo, 1 383): fiches de données et manifestes, embarqués dans le lot principal.
+  // (2,28 Mo, 1 383): fiches de données (lot « fichiers », `src/donnees/fichiers.ts`) et
+  // manifestes (lot principal), tous embarqués.
   { id: 'données', dirs: ['donnees', 'assets'], ext: '.json', maxBytes: 3.2 * MO, maxFiles: 2000 },
   // (2,20 Mo, 26): lot à part (`src/interface/portraits-dessins.ts`).
   {

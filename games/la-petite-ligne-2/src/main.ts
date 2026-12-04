@@ -7,7 +7,6 @@ import { connect } from '@duo/sdk';
 import manifest from '../duo-game.json';
 import type { GameAction } from './actions';
 import { loadContent } from './donnees/charger';
-import { DATA_FILES } from './donnees/fichiers';
 import { createControls } from './entrees/commandes';
 import { drawTestMarkers } from './entrees/repere-essai';
 import { showNetAlert } from './plateforme/alerte-reseau';
@@ -28,7 +27,6 @@ import { shakeSecondsFor, shakeWanted } from './interface/secousse';
 import { requestCameraShake } from './rendu/camera';
 import { parsePlan } from './interface/carnet/plan';
 import { DEFAULT_GRAPHICS_OPTIONS } from './rendu/options';
-import planAubrune from '../donnees/lieux/aubrune/plan.json';
 import { SIM_HZ } from './simulation/noyau/constantes';
 import { createSkittlesTable } from './simulation/quilles/table';
 
@@ -43,6 +41,8 @@ const duo = await connect<GameAction>({ manifest });
 // Portraits dessinés: lot à part, chargé pendant la lecture des données et des modèles.
 const portraitsLoaded = loadPortraits();
 duo.reportLoading(0.2);
+// Fiches de données: lot à part (`vite.config.ts`), embarqué, lu en entier avant le contenu.
+const { DATA_FILES } = await import('./donnees/fichiers');
 const content = loadContent(DATA_FILES);
 const session = createSession({ duo, content });
 // Jeux incompatibles ou message refusé: dit au joueur, au-dessus de tout (ADR 0006).
@@ -108,7 +108,7 @@ const stageSound = createGameStage({
 // (les lieux d'essai n'en ont pas: l'onglet Carte le dit).
 // Vignettes 3D des objets dans les menus (sac, barre, boutique).
 const objectViewer = createGameObjectViewer(content.items, { reducedMotion: duo.ui.reducedMotion });
-const aubrunePlan = parsePlan(planAubrune);
+const aubrunePlan = parsePlan(DATA_FILES['lieux/aubrune/plan.json']);
 if (aubrunePlan === null) duo.log.warn('plan d’Aubrune illisible: onglet Carte vide');
 const plans = aubrunePlan === null ? {} : { aubrune: aubrunePlan };
 const storage = typeof localStorage === 'undefined' ? null : localStorage;

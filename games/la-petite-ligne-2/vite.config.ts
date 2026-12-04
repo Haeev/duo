@@ -30,16 +30,21 @@ function buildFingerprint(root: string, entries: readonly string[]): string {
 }
 
 /**
- * Budget du code fabriqué par lot (octets après minification): relevé du 2026-11-11 plus environ
- * 15 %. Le lot principal porte aussi les fiches de données (1,4 Mo); les portraits dessinés ont
- * leur lot, chargé à part. Dépasser arrête la fabrication: on décide (découper, charger à la
- * demande) ou on relève le budget en le disant. Les autres familles: `tests/poids-paquet.test.ts`.
+ * Budget du code fabriqué par lot (octets après minification): relevé plus environ 15 %. Les
+ * fiches de données (`donnees/**`, plan d'Aubrune compris) ont leur lot « fichiers », lu en entier
+ * au chargement avant le contenu (`src/main.ts`, découpage du 2026-12-04); les portraits dessinés
+ * ont le leur. Dépasser arrête la fabrication: on décide (découper, charger à la demande) ou on
+ * relève le budget en le disant. Les autres familles: `tests/poids-paquet.test.ts`.
  */
 const CODE_BUDGET: Readonly<Record<string, number>> = {
-  index: 3_650_000, // relevé: 3 168 730
+  index: 3_650_000, // relevé: 3 168 730 (2026-11-11), 2 201 760 sans les fiches (2026-12-04)
+  fichiers: 1_840_000, // relevé: 1 599 660 (2026-12-04)
   'portraits-dessins': 2_650_000, // relevé: 2 308 720
 };
-/** Tout autre lot (sonde d'essai, mémoire): petit par construction. */
+/**
+ * Tout autre lot (sonde d'essai, mémoire, fiches partagées entre le lot principal et « fichiers »,
+ * nommé par Rolldown d'après son premier module): petit par construction.
+ */
 const OTHER_CHUNK_BUDGET = 256 * 1024;
 
 function codeBudget(): Plugin {
