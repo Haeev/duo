@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "pot-de-fleurs",
+  "name": "Pot de fleurs",
+  "model": "flower-pot",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

@@ -258,6 +258,8 @@ coeur_rose = ["#D98A96"]
 feuille_rosier = ["#4E6E3A", "#5A7A42", "#46663A"]
 # Fêtes.
 terre_cuite = ["#C26E4A", "#B5603E"]
+# Géraniums du bourg: rouge, rose, blanc crème.
+geranium = ["#C4443B", "#D4647A", "#EADFD2"]
 coquille = ["#F3EAD8"]
 cire = ["#F0E2B0"]
 lampions = ["#D2523F", "#E3B24A", "#E8963A", "#F3EDE0"]
@@ -1889,3 +1891,34 @@ sorte = "quille-d-honneur"
 budget = 500
 graine = 1807
 pourquoi = "le chef de gare de Colette sur un socle de chêne à deux degrés, ruban de laiton au col, plaque de laiton devant (0,3 x 0,2 m, à poser)"
+
+# Décor du bourg qui change (2026-12-04, `decor_bourg.py`): fiches `pot-de-fleurs`, `jardiniere-de-fenetre`,
+# `corde-a-linge`, `sacs-de-farine`. Le modèle `pot-de-fleurs-essai` des tests n'est pas touché.
+[[modeles]]
+id = "flower-pot"
+famille = "mobilier"
+sorte = "pot-de-fleurs"
+graine = 1701
+pourquoi = "pot de terre cuite de 26 cm (lèvre de 35 cm) et son géranium, 55 cm en tout: le pot d'un seuil habité"
+
+[[modeles]]
+id = "window-box"
+famille = "mobilier"
+sorte = "jardiniere-de-fenetre"
+appui = "mur"
+graine = 1703
+pourquoi = "jardinière de 0,9 x 0,2 x 0,22 m, fond à 1,0 m (appui d'une fenêtre du rez-de-chaussée), deux équerres de fer, géraniums et feuilles qui retombent; dos contre le mur"
+
+[[modeles]]
+id = "clothesline"
+famille = "mobilier"
+sorte = "corde-a-linge"
+graine = 1705
+pourquoi = "corde à linge (4 x 1 cases): deux poteaux de 1,85 m à 3 m d'écart, corde à 1,78 m (fléchie de 6 cm), trois draps de 0,9 x 1,2 m tenus par des pinces"
+
+[[modeles]]
+id = "flour-sacks"
+famille = "mobilier"
+sorte = "sacs-de-farine"
+graine = 1707
+pourquoi = "pile de trois sacs de farine de 50 kg couchés (deux dessous, un en travers), cols liés, bande peinte"

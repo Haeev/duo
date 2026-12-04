@@ -1724,6 +1724,25 @@
     "metal": 194
    }
   },
+  "clothesline": {
+   "bottom": 0.0,
+   "budget": 900,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "corde à linge (4 x 1 cases): deux poteaux de 1,85 m à 3 m d'écart, corde à 1,78 m (fléchie de 6 cm), trois draps de 0,9 x 1,2 m tenus par des pinces",
+   "size": {
+    "d": 0.09,
+    "h": 1.85,
+    "w": 3.078
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 262,
+   "trianglesParMateriau": {
+    "bois": 104,
+    "etoffe": 72,
+    "metal": 86
+   }
+  },
   "coat-rack": {
    "bottom": 0.62,
    "budget": 300,
@@ -4386,6 +4405,43 @@
     "tige": 74
    }
   },
+  "flour-sacks": {
+   "bottom": 0.0,
+   "budget": 900,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "pile de trois sacs de farine de 50 kg couchés (deux dessous, un en travers), cols liés, bande peinte",
+   "size": {
+    "d": 0.75,
+    "h": 0.396,
+    "w": 0.865
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 528,
+   "trianglesParMateriau": {
+    "etoffe": 528
+   }
+  },
+  "flower-pot": {
+   "bottom": 0.0,
+   "budget": 900,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "pot de terre cuite de 26 cm (lèvre de 35 cm) et son géranium, 55 cm en tout: le pot d'un seuil habité",
+   "size": {
+    "d": 0.344,
+    "h": 0.606,
+    "w": 0.36
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 361,
+   "trianglesParMateriau": {
+    "feuillage": 149,
+    "fleur": 32,
+    "terre": 140,
+    "tige": 40
+   }
+  },
   "flower-vase": {
    "bottom": 0.0,
    "budget": 150,
@@ -7021,6 +7077,28 @@
    "trianglesParMateriau": {
     "fleur": 40,
     "tige": 144
+   }
+  },
+  "window-box": {
+   "bottom": 0.9,
+   "budget": 900,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "jardinière de 0,9 x 0,2 x 0,22 m, fond à 1,0 m (appui d'une fenêtre du rez-de-chaussée), deux équerres de fer, géraniums et feuilles qui retombent; dos contre le mur",
+   "size": {
+    "d": 0.255,
+    "h": 1.464,
+    "w": 0.9
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 446,
+   "trianglesParMateriau": {
+    "bois": 12,
+    "feuillage": 350,
+    "fleur": 24,
+    "metal": 20,
+    "terre": 10,
+    "tige": 30
    }
   },
   "wood-stove": {

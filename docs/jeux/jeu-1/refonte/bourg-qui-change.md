@@ -41,10 +41,10 @@ Deux retouches de l'existant, par la seule condition: `tonneau-cafe` ne paraît 
 | Variante « endormie » des façades (aucun modèle neuf: gabarits de l'assembleur) | fenêtre 0,95 x 1,25, volets clos | café, école, maison de Lucie, logis de la ferme, moulin |
 | Fond de vitrine garnie (bouteilles, tasses, bocaux) et fond vide (rideau tiré) | 1,6 x 0,25 x 1,2, derrière la vitre de 1,7 | deux vitrines du café |
 | Fumée de cheminée (planche de sprites) | colonne de 0,4 de diamètre, 2,5 de haut | toutes les cheminées des maisons rouvertes |
-| Pot de fleurs d'extérieur (la fiche `pot-de-fleurs-essai` n'a pas de modèle) | pot 0,35 x 0,35, géraniums jusqu'à 0,6 | seuils de Lucie, du café, de la maison du garde |
-| Jardinière d'appui de fenêtre | 0,9 x 0,2 x 0,25, posée à 1,0 | fenêtres du rez-de-chaussée rouvertes |
-| Corde à linge avec draps | deux poteaux de 1,8 à 3 d'écart, draps 0,9 x 1,2; emprise 4 x 1 | jardin de la maison du garde (remplacerait le baquet seul) |
-| Sacs de farine en pile | sac 0,45 x 0,3 x 0,7, pile de trois | cour du moulin (les caisses en tiennent lieu) |
+| Pot de fleurs d'extérieur (la fiche `pot-de-fleurs-essai` n'a pas de modèle) | pot 0,35 x 0,35, géraniums jusqu'à 0,6 | seuils de Lucie, du café, de la maison du garde. Fait 2026-12-04 (`flower-pot`, fiche `pot-de-fleurs`, 361 triangles, 0,36 x 0,34 x 0,61): posés au café (à gauche de la porte, `cafe-ouvert`), chez Lucie (au pied de la façade sud: sa porte est au nord, hors de vue de la caméra) et chez le garde (au pied du mur sud: sa porte est à l'est, hors de vue), la caméra ne voyant que les façades sud et ouest |
+| Jardinière d'appui de fenêtre | 0,9 x 0,2 x 0,25, posée à 1,0 | fenêtres du rez-de-chaussée rouvertes. Fait 2026-12-04 (`window-box`, fiche `jardiniere-de-fenetre`, 446 triangles, murale, fond à 1,0 m): posées à l'école (fenêtre ouest, façade sud), chez Lucie (fenêtre ouest, façade sud) et chez le garde (fenêtre du milieu, façade sud); pas au café (vitrines au sud, pignon est hors de vue, pignon ouest contre l'école), pas au moulin (un moulin au travail n'a pas de fleurs aux fenêtres) |
+| Corde à linge avec draps | deux poteaux de 1,8 à 3 d'écart, draps 0,9 x 1,2; emprise 4 x 1 | jardin de la maison du garde (remplacerait le baquet seul). Fait 2026-12-04 (`clothesline`, fiche `corde-a-linge`, 262 triangles, poteaux de 1,85 m, corde à 1,78 m, trois draps): posée au sud du potager (`chambre-du-garde`); le baquet reste sous la pompe, la corde est le linge qui sèche |
+| Sacs de farine en pile | sac 0,45 x 0,3 x 0,7, pile de trois | cour du moulin (les caisses en tiennent lieu). Fait 2026-12-04 (`flour-sacks`, fiche `sacs-de-farine`, 528 triangles, 0,87 x 0,75 x 0,40): deux piles contre la façade nord à la place des deux caisses (`moulin-tourne`), le tonnelet de son reste |
 
 ## Captures (`captures/bourg-qui-change-2026-12-04/`)
 
