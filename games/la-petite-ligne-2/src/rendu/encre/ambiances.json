@@ -285,12 +285,15 @@
         "crepuscule": {
           "sun": null,
           "sunShadow": 1,
+          "shade": [0.62, 0.48, 0.42],
           "hatchOwn": 0.4,
           "blackFill": 0.2
         },
         "nuit": {
           "sun": null,
           "sunShadow": 1,
+          "shade": [0.58, 0.46, 0.42],
+          "lampColor": [0.56, 0.4, 0.16],
           "hatchOwn": 0.4,
           "blackFill": 0.4
         },

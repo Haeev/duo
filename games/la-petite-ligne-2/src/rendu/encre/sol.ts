@@ -86,7 +86,8 @@ function textureOf(data: Uint8Array, width: number, height: number): DataTexture
 
 /**
  * La texture des limites adoucies d'un grand lieu: le décalage de chaque sommet de la grille
- * (`EdgeField.bytes`), lu en filtrage linéaire. L'appelant la suit et la libère avec le lieu.
+ * (`Relief.groundShiftBytes`: limites adoucies et chemins lissés), lu en filtrage linéaire.
+ * L'appelant la suit et la libère avec le lieu.
  */
 export function createEdgeMap(bytes: Uint8Array, columns: number, rows: number): DataTexture {
   const texture = new DataTexture(bytes, columns, rows, RGFormat, UnsignedByteType);

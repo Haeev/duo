@@ -6,13 +6,11 @@
  * étapes (`yield`): le moteur étale le travail sur plusieurs images.
  */
 import { type BufferGeometry, Color } from 'three';
-import { inkCode, KEEP_INK, KIND, LAYER } from '../encre/couches';
+import { inkCode, KEEP_INK, KIND, LAYER, PAVING_PIECE } from '../encre/couches';
 import { GeometryBuilder } from './geometrie';
+import type { PavingProfile } from './reglages-relief';
 import { type Relief, SIDES, type SideIndex, sidePoint, type Slab } from './relief';
 import { hash01 } from './terrain-rendu';
-
-/** Pièce du dallage, la même dans toutes les tuiles (grande: son bord prend le trait fort). */
-const PAVING_PIECE = inkCode(0, 99);
 /** Taille nominale d'une pierre de bordure pour son trait (m): joints au trait fin. */
 const KERB_DIAGONAL = 1.2;
 /**
@@ -447,11 +445,21 @@ function roughStone(
   }
 }
 
-/** Dallage d'une tuile: fond des joints, dalles, bordures; une pièce, un morceau par pierre. */
+/** Pièce des dalles d'un sol (grande: son bord prend le trait fort). */
+const STONE_PIECE = inkCode(0, 99);
+
+/** Pièce d'un dallage: celle des pavés des rues (joints à mi-encre) ou celle des autres dalles. */
+function pieceOf(paving: PavingProfile | undefined): number {
+  return paving?.halfInk === true ? PAVING_PIECE : STONE_PIECE;
+}
+
+/**
+ * Dallage d'une tuile: fond des joints, dalles, bordures; une pièce par appareil (la même d'une
+ * tuile à l'autre), un morceau par pierre.
+ */
 function* paving(builder: GeometryBuilder, relief: Relief, rect: Rect): Generator<void, void> {
   const mesh = relief.settings.mesh;
   const color = new Color();
-  builder.piece(PAVING_PIECE);
   builder.part(null);
   builder.setInk(LAYER.plain, KIND.joint);
   // Fond des joints: une bande par suite de cases de même nature dans un rang (il est plat et
@@ -473,6 +481,7 @@ function* paving(builder: GeometryBuilder, relief: Relief, rect: Rect): Generato
       )
         end++;
       const y = profile.level - profile.paving.depth;
+      builder.piece(pieceOf(profile.paving));
       tint.set(look.color).multiplyScalar(mesh.jointShade);
       builder.quad(
         [
@@ -497,6 +506,7 @@ function* paving(builder: GeometryBuilder, relief: Relief, rect: Rect): Generato
     const [cx, cy] = cellOf(slab);
     const paving = relief.profileAt(cx, cy)?.paving;
     color.set(relief.lookAt(cx, cy)?.color ?? '#ffffff');
+    builder.piece(pieceOf(paving));
     builder.setInk(LAYER[paving?.layer ?? 'face'] + KEEP_INK);
     stone(builder, slab, color, {
       chamfer: paving?.chamfer ?? 0,
@@ -516,7 +526,9 @@ function* paving(builder: GeometryBuilder, relief: Relief, rect: Rect): Generato
   };
   for (const kerb of relief.kerbStones(rect)) {
     const [cx, cy] = cellOf(kerb);
-    const own = relief.profileAt(cx, cy)?.kerb;
+    const profile = relief.profileAt(cx, cy);
+    const own = profile?.kerb;
+    builder.piece(pieceOf(profile?.paving));
     if (own?.color !== undefined) color.set(own.color);
     else color.set(relief.lookAt(cx, cy)?.color ?? '#ffffff').multiplyScalar(1.08);
     stone(builder, kerb, color, kerbLook);

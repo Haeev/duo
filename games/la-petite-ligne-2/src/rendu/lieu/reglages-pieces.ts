@@ -105,7 +105,7 @@ const base: RoomStyle = {
     glassColor: '#6f8e97',
     curtains: ['#c9574a', '#e9dfc8'],
   },
-  lamps: { every: 4.2, height: 1.78, radius: 5 },
+  lamps: { every: 4.2, height: 1.78, radius: 3.2 },
 };
 
 /** Style des pièces d'Aubrune sans champ `style`. */
@@ -162,7 +162,7 @@ export const ROOM_STYLES: Readonly<Record<string, RoomStyle>> = {
       jointColor: '#3c352e',
     },
     windows: { ...base.windows, rule: 'aucune' },
-    lamps: { every: 6, height: 1.7, radius: 4.2 },
+    lamps: { every: 6, height: 1.7, radius: 3.4 },
   },
   eglise: {
     ...base,
@@ -189,7 +189,7 @@ export const ROOM_STYLES: Readonly<Record<string, RoomStyle>> = {
       frameColor: '#8d8474',
       curtains: null,
     },
-    lamps: { every: 7, height: 2.1, radius: 6.5 },
+    lamps: { every: 7, height: 2.1, radius: 4.6 },
   },
 };
 

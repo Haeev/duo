@@ -193,6 +193,18 @@ export class EdgeField {
           const by = (Math.floor(b / vw) - vy) * unit + (dy[b] ?? 0);
           let x = (dx[vi] ?? 0) * 0.5 + (ax + bx) * 0.25;
           let y = (dy[vi] ?? 0) * 0.5 + (ay + by) * 0.25;
+          if (settings.across === true) {
+            // Le noeud ne bouge qu'en travers du fil (de son voisin a vers b): il ne glisse pas
+            // le long de la frontière, tout son écart sert à la redresser.
+            const tx = bx - ax;
+            const ty = by - ay;
+            const t2 = tx * tx + ty * ty;
+            if (t2 > 1e-9) {
+              const along = ((x - (dx[vi] ?? 0)) * tx + (y - (dy[vi] ?? 0)) * ty) / t2;
+              x -= along * tx;
+              y -= along * ty;
+            }
+          }
           const length = Math.hypot(x, y);
           if (length > reach) {
             x *= reach / length;
@@ -278,6 +290,57 @@ export class EdgeField {
       ring = next;
       previous = share;
     }
+
+    // Aucun repli: dans chaque maille du treillis, le jacobien du point lu (p - déplacement(p),
+    // bilinéaire) est le plus faible à l'un des quatre coins; tant qu'un coin passe sous le seuil,
+    // les quatre noeuds de la maille rendent une part de leur déplacement.
+    const unfold = settings.unfold;
+    if (unfold !== undefined)
+      for (let round = 0; round < 40; round++) {
+        let shrunk = false;
+        for (let vy = 0; vy < vh - 1; vy++)
+          for (let vx = 0; vx < vw - 1; vx++) {
+            const a = vy * vw + vx;
+            const b = a + 1;
+            const c = a + vw;
+            const d = c + 1;
+            const corners = [a, b, c, d] as const;
+            if (corners.every((vi) => (dx[vi] ?? 0) === 0 && (dy[vi] ?? 0) === 0)) continue;
+            let least = Infinity;
+            // Pentes du déplacement sur les côtés nord et sud (le long de x), ouest et est (de y).
+            for (const [h, w] of [
+              [
+                [a, b],
+                [a, c],
+              ],
+              [
+                [a, b],
+                [b, d],
+              ],
+              [
+                [c, d],
+                [a, c],
+              ],
+              [
+                [c, d],
+                [b, d],
+              ],
+            ] as const) {
+              const xx = ((dx[h[1]] ?? 0) - (dx[h[0]] ?? 0)) * steps;
+              const yx = ((dy[h[1]] ?? 0) - (dy[h[0]] ?? 0)) * steps;
+              const xy = ((dx[w[1]] ?? 0) - (dx[w[0]] ?? 0)) * steps;
+              const yy = ((dy[w[1]] ?? 0) - (dy[w[0]] ?? 0)) * steps;
+              least = Math.min(least, (1 - xx) * (1 - yy) - xy * yx);
+            }
+            if (least >= unfold) continue;
+            shrunk = true;
+            for (const vi of corners) {
+              dx[vi] = (dx[vi] ?? 0) * 0.8;
+              dy[vi] = (dy[vi] ?? 0) * 0.8;
+            }
+          }
+        if (!shrunk) break;
+      }
 
     // Un noeud de frontière paraît en v + d si le point affiché en v + d lit la grille en v: le
     // décalage du point lu est donc l'opposé du déplacement du noeud.

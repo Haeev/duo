@@ -343,7 +343,7 @@ export class TiledPlace {
         ? null
         : t.track(
             createEdgeMap(
-              this.relief.edges.bytes,
+              this.relief.groundShiftBytes(),
               this.relief.edges.columns,
               this.relief.edges.rows,
             ),

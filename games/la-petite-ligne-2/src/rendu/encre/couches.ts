@@ -77,6 +77,13 @@ export const SWAP = 8;
 /** Numéro de morceau « peau lisse »: la passe de contour n'y trace aucune arête (visage). */
 export const SLEEK_PART = 63;
 
+/**
+ * Code de pièce du dallage des rues (numéro 63, que `inkCode` ne donne jamais, grande classe):
+ * le nuanceur ne le fait pas tourner, et la passe de contour y trace les joints à mi-encre
+ * (`INK_SETTINGS.outline.jointInk`). Son bord sur un autre sol reste au trait plein.
+ */
+export const PAVING_PIECE = 63;
+
 /** Classe de taille d'un objet ou d'un morceau, d'après la diagonale de sa boîte (m). */
 export function sizeClass(diagonal: number): number {
   if (diagonal >= 2.5) return 0;
