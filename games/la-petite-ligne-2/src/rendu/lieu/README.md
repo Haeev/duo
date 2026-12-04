@@ -72,6 +72,20 @@ Ajouter une sorte de lit (aucun code): son module au manifeste (un mètre le lon
 
 Clôtures de la voie: les cases de lisière qui longent une voie reçoivent le modèle livré `decor.fenceModel` (`fenceRuns`, `fenceVolumes`), resserré pour tomber juste; sans ce modèle, les piquets en boîtes restent. Repères (`landmarks`): un repère qui a déjà son volume (un meuble de la carte à moins de `landmark.sameAs`, un bâtiment livré) n'a plus de volume provisoire.
 
+## Ouvrages sur l'eau: la nature du tablier
+
+Un ouvrage franchissable du plan (`ouvrages` de `dehors/eau-et-rail.json`) peint les cases d'eau qu'il couvre de la nature de son tablier: `ouvrage` (planches d'un ponton ou d'une passerelle) par défaut, ou celle de sa clé `tablier` (posée par l'assemblage, `outils/lieu/assembler.ts`, à la fin de la légende). Le gué d'Aubrune a `"tablier": "gue"`: de grosses pierres plates et brutes posées au fond, 4 cm au-dessus de l'eau (profil `gue`: dallage `rough`, `open`), la nappe passe entre elles (`ford` de `GROUND_LOOKS`), et la route y descend par deux mètres de terre (`approach`: nature `rampe-de-gue`, profil souple qui rejoint la route et le gué). La marche et les collisions ne changent pas: le tablier est une nature de sol, pas un obstacle. Le fond des joints d'un dallage est une bande par suite de cases de même nature (la tuile de la place: 29 386 triangles avant, 28 442 après).
+
+### Ajouter une nature d'ouvrage (aucun code)
+
+1. Dans `donnees-src/lieux/<lieu>/plan/dehors/eau-et-rail.json`, donne à l'ouvrage `"tablier": "<nature>"`.
+2. Dans `GROUND_LOOKS` (`reglages-tuiles.ts`), une entrée du même nom: `color`, `surface` (son des pas); `ford: true` si l'eau passe entre ses pierres; `approach` (`nature`, `cells`, `over`) pour des abords qui ne sont pas la route.
+3. Dans `profiles` de `reglages-relief.ts`, son profil: copie `gue` (pierres sous l'eau) ou `ouvrage` (tablier plan), `pourquoi` compris.
+4. Abords: une entrée de `GROUND_LOOKS` et un profil souple du nom de `approach.nature` (copie `rampe-de-gue`, `joins` vers la route et le tablier).
+5. `pnpm lieu <lieu>` puis `pnpm lieu <lieu> --verifier`.
+6. `pnpm exec vitest run tests/rendu/gue-et-rives.test.ts` (un tablier factice et ses abords y sont posés par données).
+7. Regarde-le: `pnpm atelier voir <lieu> --vue jeu --cible x,y --largeur 14`.
+
 ## Flaque d'un foyer (forge, four)
 
 Un foyer qui travaille (activité `allume: "foyer"` de la fiche) pose au sol devant sa baie une flaque chaude qui respire avec sa braise: une lampe du dehors de plus (`hearthLamp`, `eclairage.ts`), sans ombre, qui ne prend un emplacement de lampe que pendant le travail, de jour (atténuée, `INK_SETTINGS.fire.hearthPool`) comme de nuit. Aucun appel de dessin ni lecture de texture de plus.
@@ -174,6 +188,8 @@ La frontière entre deux natures de sol ne suit plus les arêtes des cases. `lis
 - Berge (`bank` de `reglages-relief.ts`): pente régulière d'un mètre vers l'eau, ourlet d'herbe en haut, terre à moins de 80 cm de l'eau, terre mouillée et liseré d'eau claire au pied, pierres (instances des cailloux) et racines (dans le maillage du sol, là où des arbres ou une haie les expliquent). L'eau (`water.level`) déborde d'une case sous la terre: sa ligne est là où la berge passe dessous. Frange claire le long des rives: `INK_SETTINGS.water`.
 - Labour (`furrows` du profil `labour`): billons nord-sud d'un mètre dans le maillage (une bande par quart de mètre en travers, un seul pas le long), un rang de culture sur une crête sur deux.
 - Coût: une texture de plus (769 x 513, deux octets par noeud), une lecture filtrée par point de sol, quatre à huit lectures par point d'eau; 60 à 90 ms de calcul à l'entrée du lieu. Triangles et appels au banc `ensemble.spec.ts` (1366 x 768, avant puis après): moulin 232 112 et 131, 235 394 et 130; talus 212 647 et 107, 213 709 et 103; ferme 246 376 et 91, 250 970 et 89; orée 298 903 et 173, 298 963 et 173. L'ancien rendu (`?rendu=aplats`) n'en lit rien.
+
+- Rives arrondies (`rives.ts`, réglages `bank.round` de `reglages-relief.ts`): la grille dessine des marches le long d'une eau en biais ou ronde (revue du 2026-12-04). Le relief pose la berge sur la distance à l'eau floutée (`blur`), à `reach` (0,45 m) au plus du bord des cases: le point lu près de l'eau glisse encore, après les limites adoucies, de ce que le flou retire aux marches. Une rigole d'une case garde sa largeur; rien ne bouge contre un sol rigide (pont, gué, quai). Sous la surface, le fond reste d'accord avec la teinte (bornes `floor`, `under`, `sink`). La frange claire de l'eau suit la même rive: la nappe est serrée (2 x 2 par case) à moins de deux cases de la terre et chaque sommet porte sa distance à la rive (`Relief.shoreDistance`, quatrième nombre de `aInk`); le nuanceur n'y lit plus la carte du sol (neuf lectures de texture de moins par point d'eau). Coût mesuré à 1366 x 768 (avant puis après, appels inchangés): gué 60 206 et 63 186 triangles, étang 72 739 et 75 195, moulin 80 641 et 86 591; 30 à 90 ms de calcul de plus à l'entrée du lieu.
 
 ### Ajouter un couple de natures à lisser (aucun code)
 

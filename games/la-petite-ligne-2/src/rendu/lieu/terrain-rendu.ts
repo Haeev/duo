@@ -21,6 +21,13 @@ import { tileRect } from './tuiles';
 
 /** Natures déduites par le rendu, ajoutées après celles de la légende. */
 const DERIVED = ['pre', 'cour', 'labour', 'greve'] as const;
+/** Les quatre directions de la grille. */
+const STRAIGHT = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+] as const;
 /** Ce qui compte comme « aménagé »: le bois s'épaissit loin de tout cela. */
 const BUILT = new Set([
   'route',
@@ -119,6 +126,36 @@ export function groundField(
     for (let i = 0; i < n; i++)
       if (cells[i] === herbe && neighbours4(i, width, height, near).some((j) => cells[j] === water))
         cells[i] = greve;
+
+  // Abords des tabliers (`approach`): la route qui mène tout droit au gué devient sa rampe. La
+  // nature des abords s'ajoute au bout des noms si la légende ne l'a pas.
+  const tablier = looks.length;
+  for (let code = 0; code < tablier; code++) {
+    const approach = looks[code]?.approach;
+    if (approach === undefined) continue;
+    let target = index(approach.nature);
+    if (target < 0) {
+      target = names.length;
+      names.push(approach.nature);
+      looks.push(table[approach.nature] ?? DEFAULT_LOOK);
+    }
+    const over = new Set(approach.over.map(index).filter((i) => i >= 0));
+    const marked: number[] = [];
+    for (let i = 0; i < n; i++) {
+      if (cells[i] !== code) continue;
+      const x = i % width;
+      const y = Math.floor(i / width);
+      for (const [dx, dy] of STRAIGHT)
+        for (let k = 1; k <= approach.cells; k++) {
+          const ax = x + dx * k;
+          const ay = y + dy * k;
+          const j = ay * width + ax;
+          if (ax < 0 || ay < 0 || ax >= width || ay >= height || !over.has(cells[j] ?? -1)) break;
+          marked.push(j);
+        }
+    }
+    for (const j of marked) cells[j] = target;
+  }
 
   // Distance à l'aménagé, par vagues depuis toutes les cases aménagées.
   const wild = waves(cells, width, height, (code) => BUILT.has(names[code] ?? ''));

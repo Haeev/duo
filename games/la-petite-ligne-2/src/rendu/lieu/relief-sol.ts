@@ -312,6 +312,10 @@ function stone(builder: GeometryBuilder, item: Slab, color: Color, look: StoneLo
   builder.part(look.stroke);
   tint.copy(color).multiplyScalar(item.tone);
   side.copy(tint).multiplyScalar(sideShade);
+  if (item.outline !== undefined) {
+    roughStone(builder, item, item.outline, flanks ? look.chamfer : 0);
+    return;
+  }
   // Normale du dessus d'après ses coins: une dalle penchée prend un autre ton que sa voisine.
   const ax = 0;
   const ay = sw - nw;
@@ -381,6 +385,68 @@ function stone(builder: GeometryBuilder, item: Slab, color: Color, look: StoneLo
   );
 }
 
+/**
+ * Pierre brute (gué): le même volume qu'une dalle, sur le quadrilatère irrégulier de son pied.
+ * Dessus rentré de l'arête abattue vers le centre, quatre flancs en fruit (teintes `tint`, `side`
+ * déjà posées). `chamfer` nul: le dessus seul.
+ */
+function roughStone(
+  builder: GeometryBuilder,
+  item: Slab,
+  outline: NonNullable<Slab['outline']>,
+  chamfer: number,
+): void {
+  const mx = (outline[0] + outline[2] + outline[4] + outline[6]) / 4;
+  const mz = (outline[1] + outline[3] + outline[5] + outline[7]) / 4;
+  const foot: [number, number, number][] = [];
+  const top: [number, number, number][] = [];
+  for (let i = 0; i < 4; i++) {
+    const x = outline[i * 2] ?? mx;
+    const z = outline[i * 2 + 1] ?? mz;
+    const d = Math.hypot(x - mx, z - mz) || 1;
+    const k = Math.min(chamfer, d / 3) / d;
+    foot.push([x, item.bottom, z]);
+    top.push([x + (mx - x) * k, item.tops[i] ?? item.bottom, z + (mz - z) * k]);
+  }
+  const corner = (i: number): [number, number, number] => top[i] ?? [mx, item.bottom, mz];
+  const t0 = corner(0);
+  const t1 = corner(1);
+  const t2 = corner(2);
+  const t3 = corner(3);
+  // Normale du dessus: produit des diagonales (vers le haut dans le sens nw, sw, se, ne).
+  const ux = t2[0] - t0[0];
+  const uy = t2[1] - t0[1];
+  const uz = t2[2] - t0[2];
+  const vx = t3[0] - t1[0];
+  const vy = t3[1] - t1[1];
+  const vz = t3[2] - t1[2];
+  const nx = uy * vz - uz * vy;
+  const ny = uz * vx - ux * vz;
+  const nz = ux * vy - uy * vx;
+  const nk = (ny < 0 ? -1 : 1) / (Math.hypot(nx, ny, nz) || 1);
+  builder.quad([t0, t1, t2, t3], [nx * nk, ny * nk, nz * nk], [tint]);
+  if (chamfer <= 0) return;
+  const sides = [side];
+  const rise = Math.max(
+    0.001,
+    (item.tops[0] + item.tops[1] + item.tops[2] + item.tops[3]) / 4 - item.bottom,
+  );
+  const k = 1 / Math.hypot(rise, chamfer);
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    const a = foot[i];
+    const b = foot[j];
+    const ta = top[i];
+    const tb = top[j];
+    if (a === undefined || b === undefined || ta === undefined || tb === undefined) continue;
+    // Côté de i vers j, dans le sens du tour: le dehors est à sa gauche vue du dessus.
+    const ex = b[0] - a[0];
+    const ez = b[2] - a[2];
+    const el = Math.hypot(ex, ez) || 1;
+    builder.quad([ta, a, b, tb], [(-ez / el) * rise * k, chamfer * k, (ex / el) * rise * k], sides);
+  }
+}
+
 /** Dallage d'une tuile: fond des joints, dalles, bordures; une pièce, un morceau par pierre. */
 function* paving(builder: GeometryBuilder, relief: Relief, rect: Rect): Generator<void, void> {
   const mesh = relief.settings.mesh;
@@ -388,24 +454,39 @@ function* paving(builder: GeometryBuilder, relief: Relief, rect: Rect): Generato
   builder.piece(PAVING_PIECE);
   builder.part(null);
   builder.setInk(LAYER.plain, KIND.joint);
-  for (let cy = rect.y0; cy < rect.y1; cy++)
-    for (let cx = rect.x0; cx < rect.x1; cx++) {
+  // Fond des joints: une bande par suite de cases de même nature dans un rang (il est plat et
+  // d'une seule teinte), au lieu d'un carré par case.
+  for (let cy = rect.y0; cy < rect.y1; cy++) {
+    let cx = rect.x0;
+    while (cx < rect.x1) {
       const profile = relief.profileAt(cx, cy);
       const look = relief.lookAt(cx, cy);
-      if (profile?.paving === undefined || look === null) continue;
+      if (profile?.paving === undefined || look === null) {
+        cx++;
+        continue;
+      }
+      let end = cx + 1;
+      while (
+        end < rect.x1 &&
+        relief.profileAt(end, cy) === profile &&
+        relief.lookAt(end, cy) === look
+      )
+        end++;
       const y = profile.level - profile.paving.depth;
       tint.set(look.color).multiplyScalar(mesh.jointShade);
       builder.quad(
         [
           [cx, y, cy],
           [cx, y, cy + 1],
-          [cx + 1, y, cy + 1],
-          [cx + 1, y, cy],
+          [end, y, cy + 1],
+          [end, y, cy],
         ],
         [0, 1, 0],
         [tint],
       );
+      cx = end;
     }
+  }
   const cellOf = (item: Slab): [number, number] => [
     Math.floor(Math.max(rect.x0, (item.x0 + item.x1) / 2)),
     Math.floor((item.z0 + item.z1) / 2),

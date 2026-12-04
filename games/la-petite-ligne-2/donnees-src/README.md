@@ -20,20 +20,20 @@ Le « pourquoi » est obligatoire (`pourquoi`, `raison` ou `note` selon l'élém
 
 ### Les fichiers
 
-| Fichier | Contenu |
-|---|---|
-| `lieu.json` | identité, taille, vitesses, hauteur de l'annexe, ordre des intérieurs, scripts du lieu (`outils`: documents, contrôles, dessins) |
-| `dehors/zones.json` | zones jouables (acte, contour) et habillage des lisières (règle par paire de voisins, exceptions) |
-| `dehors/eau-et-rail.json` | eaux, plans d'eau, rails, ouvrages (pont, gué, passage à niveau) |
-| `dehors/chemins.json` | nœuds, arêtes (classe, nom, verrou), verrous d'histoire |
-| `dehors/batiments.json` | emprise, porte, nœud, habitant, raison, gabarit |
-| `dehors/sols.json` | parcelles, sol par zone, par classe de chemin, par parcelle, rectangles particuliers |
-| `dehors/reperes.json` | repères visibles de loin, points d'intérêt, points nommés (postes et sièges des habitants) |
-| `dehors/nature.json` | végétation par zone, arbres singuliers, ressources, coins de pêche |
-| `dehors/conditions.json` | conditions de présence nommées (une fête, une plage d'heures) |
-| `dehors/mobilier.json` | les meubles du dehors, un par ligne, dans l'ordre des objets de `carte.json` |
-| `histoire.json` | sentiers de quête, points clés et paires de distances, ordre réel de l'histoire, antichambres, manques |
-| `interieurs/<id>.json` | une pièce ou un niveau: taille, place dans l'annexe, pièces, fonctions des pièces, cloisons, meubles, points, porte, escaliers, exceptions de cohérence |
+| Fichier                   | Contenu                                                                                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lieu.json`               | identité, taille, vitesses, hauteur de l'annexe, ordre des intérieurs, scripts du lieu (`outils`: documents, contrôles, dessins)                        |
+| `dehors/zones.json`       | zones jouables (acte, contour) et habillage des lisières (règle par paire de voisins, exceptions)                                                       |
+| `dehors/eau-et-rail.json` | eaux, plans d'eau, rails, ouvrages (pont, gué, passage à niveau; `tablier`: nature de leur sol, planches par défaut, voir `src/rendu/lieu/README.md`)   |
+| `dehors/chemins.json`     | nœuds, arêtes (classe, nom, verrou), verrous d'histoire                                                                                                 |
+| `dehors/batiments.json`   | emprise, porte, nœud, habitant, raison, gabarit                                                                                                         |
+| `dehors/sols.json`        | parcelles, sol par zone, par classe de chemin, par parcelle, rectangles particuliers                                                                    |
+| `dehors/reperes.json`     | repères visibles de loin, points d'intérêt, points nommés (postes et sièges des habitants)                                                              |
+| `dehors/nature.json`      | végétation par zone, arbres singuliers, ressources, coins de pêche                                                                                      |
+| `dehors/conditions.json`  | conditions de présence nommées (une fête, une plage d'heures)                                                                                           |
+| `dehors/mobilier.json`    | les meubles du dehors, un par ligne, dans l'ordre des objets de `carte.json`                                                                            |
+| `histoire.json`           | sentiers de quête, points clés et paires de distances, ordre réel de l'histoire, antichambres, manques                                                  |
+| `interieurs/<id>.json`    | une pièce ou un niveau: taille, place dans l'annexe, pièces, fonctions des pièces, cloisons, meubles, points, porte, escaliers, exceptions de cohérence |
 
 Rien de calculé ne s'écrit ici (surfaces, distances, lisières, gabarit d'une emprise, modèle d'un meuble typé). Les champs de chaque fichier sont décrits dans `outils/lieu/schema.ts`. Mise en forme: un élément par ligne, tenue par l'outil (`pnpm lieu` ne réécrit pas le plan; l'Atelier, si).
 
@@ -74,12 +74,12 @@ Un ensemble se pose d'un coup: `{"op": "poser-ensemble", "dans": "marthe", "ense
 
 Les meubles se posent avec sens: dos au mur, de la place devant, sièges vers leur table, tout se rejoint à pied, la pièce a ce que sa fonction attend. `pnpm coherence <lieu> [intérieur | dehors:<zone>]` le contrôle (`--json`, `--releve`, `--strict`); `pnpm lieu <lieu>` en affiche le bilan sans jamais s'arrêter dessus. Rien de ce dossier n'entre dans le jeu.
 
-| Fichier | Contenu |
-|---|---|
-| `pose/familles.json` | les familles de meubles et leur règle de pose par défaut (la fiche d'un meuble nomme sa famille: champ `placement`, voir `donnees/commun/meubles/README.md`) |
-| `pose/fonctions.json` | ce qu'une fonction de pièce attend (une chambre: un lit, un rangement) |
-| `pose/regles.json` | chaque règle du contrôle: active ou non, gravité, phrase; et les réglages (largeur de passage, dégagement des portes, place libre) |
-| `ensembles/<id>.json` | un groupe de meubles réutilisable |
+| Fichier               | Contenu                                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pose/familles.json`  | les familles de meubles et leur règle de pose par défaut (la fiche d'un meuble nomme sa famille: champ `placement`, voir `donnees/commun/meubles/README.md`) |
+| `pose/fonctions.json` | ce qu'une fonction de pièce attend (une chambre: un lit, un rangement)                                                                                       |
+| `pose/regles.json`    | chaque règle du contrôle: active ou non, gravité, phrase; et les réglages (largeur de passage, dégagement des portes, place libre)                           |
+| `ensembles/<id>.json` | un groupe de meubles réutilisable                                                                                                                            |
 
 ### Recette: la fonction d'une pièce, une exception acceptée
 

@@ -40,6 +40,17 @@ export interface PavingProfile {
   readonly tone: number;
   /** Arête abattue: retrait du dessus par rapport au pied de la dalle (m). */
   readonly chamfer: number;
+  /**
+   * Pierres brutes: chaque coin d'une dalle rentre d'un tirage jusqu'à tant (m, 0,25 au plus) le
+   * long de chaque axe; le dessus devient un quadrilatère irrégulier, sans un triangle de plus.
+   */
+  readonly rough?: number;
+  /**
+   * Dalles posées sur un fond (un gué): le sol de la case est le fond des joints, et le bord
+   * du dallage n'a pas de marche, ce sont les flancs des dalles qui la font. Sans cela, un mur
+   * droit relierait le dessus des dalles au sol voisin et fermerait l'eau qui passe entre elles.
+   */
+  readonly open?: boolean;
 }
 
 /** Bordure de pierre posée au bord d'un sol rigide, dans sa propre case. */
@@ -98,6 +109,18 @@ export interface ReliefProfile {
     readonly axis: 'x' | 'y';
     readonly crest: number;
   };
+}
+
+/** Rive arrondie: réglages de `bank.round` (voir là). */
+export interface BankRound {
+  readonly steps: number;
+  readonly blur: number;
+  readonly reach: number;
+  readonly fade: readonly [number, number];
+  readonly floor: number;
+  readonly under: number;
+  readonly sink: number;
+  readonly blend: number;
 }
 
 const GRASS: ReliefProfile = {
@@ -305,6 +328,35 @@ export const RELIEF_SETTINGS = {
       edge: 'rigide',
       apron: 0.7,
     },
+    gue: {
+      pourquoi:
+        'gué de dalles: de grosses pierres plates et brutes posées au fond de la rivière, leur dessus 4 cm au-dessus de l’eau, l’eau passe entre elles; on y marche de pierre en pierre',
+      level: -0.26,
+      edge: 'rigide',
+      paving: {
+        length: 1.05,
+        jitter: 0.3,
+        rows: 1,
+        stroke: 0.9,
+        layer: 'face',
+        joint: 0.12,
+        depth: 0.22,
+        uneven: 0.012,
+        tone: 0.12,
+        chamfer: 0.035,
+        rough: 0.17,
+        open: true,
+      },
+    },
+    'rampe-de-gue': {
+      pourquoi:
+        'la route quitte ses pavés et descend au gué en terre battue: 26 cm sur deux mètres, sans marche ni pavé qui tombe dans l’eau',
+      level: -0.13,
+      edge: 'souple',
+      bumps: 0.008,
+      spread: 0.5,
+      joins: ['route', 'rue', 'gue'],
+    },
   } as Readonly<Record<string, ReliefProfile>>,
 
   /** Profil par défaut d'une nature, d'après ce qu'on entend sous ses pas. */
@@ -405,6 +457,27 @@ export const RELIEF_SETTINGS = {
     rootWidth: 0.045,
     rootLift: 0.05,
     rootColor: '#5a4330',
+    /**
+     * Rive arrondie (`rives.ts`): la grille dessine des marches le long d'une eau en biais ou
+     * ronde; le relief pose la berge sur la distance à l'eau floutée de `blur` m, à `reach` m au
+     * plus du bord des cases (la simulation n'en sait rien: on ne marche toujours que sur les
+     * cases de terre). `steps`: noeuds par mètre; `fade`: distance au bord (m) où l'effet
+     * s'éteint (assez lentement pour que le sol ne se replie pas). Relief et teinte restent
+     * d'accord: le fond ne descend à plus de `floor` sous l'eau que sous une teinte d'eau, et une
+     * teinte d'eau sur une case de terre reste `under` sous la surface; au-delà, ces bornes
+     * s'écartent de `sink` m par mètre (aucune marche, l'eau cache ces pentes), et ne valent
+     * pleinement que là où la rive a bougé d'au moins `blend` m. La frange claire de l'eau suit la même rive (`Relief.shoreDistance`).
+     */
+    round: {
+      steps: 2,
+      blur: 0.6,
+      reach: 0.45,
+      fade: [0.8, 1.5],
+      floor: 0.105,
+      under: 0.002,
+      sink: 2,
+      blend: 0.05,
+    } as BankRound,
   },
 
   /** Distance sur laquelle un chemin monte au niveau du sol rigide qu'il rejoint (m, 1 au plus). */

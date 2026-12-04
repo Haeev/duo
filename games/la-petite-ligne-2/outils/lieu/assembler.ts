@@ -53,6 +53,7 @@ const PlanLu = v.looseObject({
     }),
   ),
   parcelles: v.array(v.looseObject({ nature: v.optional(v.string()) })),
+  ouvrages: v.array(v.looseObject({ tablier: v.optional(v.string()), x: Num, y: Num, r: Num })),
   sols: v.looseObject({
     par_zone: v.record(v.string(), v.string()),
     rects: v.array(v.looseObject({ sol: v.string(), rect: v.tuple([Num, Num, Num, Num]) })),
@@ -239,6 +240,26 @@ export function assembler(
           modifiables.has(codes[y * W + x] ?? -1)
         )
           codes[y * W + x] = code(sol);
+  }
+  // Tablier des ouvrages (`tablier` du plan): leurs cases d'eau franchissables, que l'outil du
+  // plan peint en `ouvrage` (des planches), prennent la nature choisie (le gué de dalles). Seule
+  // la nature du sol change: la marche et les collisions restent celles de l'outil.
+  const planches = legende.indexOf('ouvrage');
+  for (const o of plan.ouvrages) {
+    if (o.tablier === undefined || planches < 0) continue;
+    const tablier = code(idJeu(o.tablier));
+    for (
+      let y = Math.max(0, Math.floor(o.y - o.r));
+      y <= Math.min(H - 1, Math.ceil(o.y + o.r));
+      y++
+    )
+      for (
+        let x = Math.max(0, Math.floor(o.x - o.r));
+        x <= Math.min(W - 1, Math.ceil(o.x + o.r));
+        x++
+      )
+        if (Math.hypot(x + 0.5 - o.x, y + 0.5 - o.y) <= o.r && codes[y * W + x] === planches)
+          codes[y * W + x] = tablier;
   }
   const runs: number[] = [];
   for (const c of codes) {

@@ -18,6 +18,7 @@
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { EdgeField } from './lisieres';
 import { EDGE_SETTINGS, type EdgeSettings } from './reglages-lisieres';
+import { ShoreField } from './rives';
 import type { GroundLook } from './reglages-tuiles';
 import {
   type KerbProfile,
@@ -66,6 +67,11 @@ export interface Slab {
   readonly z1: number;
   /** Coins dans l'ordre (x0, z0), (x0, z1), (x1, z1), (x1, z0). */
   readonly tops: readonly [number, number, number, number];
+  /**
+   * Pierre brute (`rough`): le pied réel de ses quatre coins, dans le même ordre, en (x, z), dans
+   * le rectangle. Absent: le rectangle.
+   */
+  readonly outline?: readonly [number, number, number, number, number, number, number, number];
   readonly bottom: number;
   readonly tone: number;
 }
@@ -109,6 +115,8 @@ function check(name: string, profile: ReliefProfile): void {
     if (!(paving.length >= 0.2) || paving.jitter < 0 || paving.jitter > 0.4)
       fail('dalle hors bornes');
     if (!(paving.stroke > 0)) fail('taille de trait des dalles hors bornes');
+    if (paving.rough !== undefined && !(paving.rough >= 0 && paving.rough <= 0.25))
+      fail('rough de 0 à 0,25');
     // Les rangs se partagent ce que les deux bordures laissent de la case.
     if (profile.kerb !== undefined && (1 - 2 * profile.kerb.width) / paving.rows < 0.08)
       fail('rangs de dalles trop étroits entre les bordures');
@@ -120,6 +128,56 @@ function check(name: string, profile: ReliefProfile): void {
     if (profile.edge !== 'souple') fail('des sillons demandent un sol souple');
     if (!(furrows.pitch >= 0.5) || !(Math.abs(furrows.height) <= 0.2)) fail('sillons hors bornes');
   }
+}
+
+/**
+ * Pied d'une pierre brute dans le rectangle de sa dalle: chaque coin rentre d'un tirage le long de
+ * chaque axe (au plus un quart de la dalle: une pierre, pas un éclat), puis la pierre tourne un
+ * peu sur elle-même (rangs moins alignés). Elle peut mordre sur sa moitié du joint (`gap`),
+ * jamais sur celle de sa voisine: deux pierres ne se chevauchent pas.
+ */
+function roughOutline(
+  x0: number,
+  z0: number,
+  x1: number,
+  z1: number,
+  rough: number,
+  gap: number,
+  key: number,
+  row: number,
+): NonNullable<Slab['outline']> {
+  const r = Math.min(rough, (x1 - x0) / 4, (z1 - z0) / 4);
+  const pull = (c: number, salt: number): number => hash01(key + c, row, salt) * r;
+  const raw = [
+    [x0 + pull(1, 105), z0 + pull(1, 106)],
+    [x0 + pull(2, 105), z1 - pull(2, 106)],
+    [x1 - pull(3, 105), z1 - pull(3, 106)],
+    [x1 - pull(4, 105), z0 + pull(4, 106)],
+  ] as const;
+  const mx = (x0 + x1) / 2;
+  const mz = (z0 + z1) / 2;
+  const turn = (hash01(key, row, 107) - 0.5) * 2 * ROUGH_TURN;
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  const out: number[] = [];
+  for (const [x, z] of raw) {
+    const dx = x - mx;
+    const dz = z - mz;
+    out.push(
+      Math.min(x1 + gap, Math.max(x0 - gap, mx + dx * cos - dz * sin)),
+      Math.min(z1 + gap, Math.max(z0 - gap, mz + dx * sin + dz * cos)),
+    );
+  }
+  const [a = mx, b = mz, c = mx, d = mz, e = mx, f = mz, g = mx, h = mz] = out;
+  return [a, b, c, d, e, f, g, h];
+}
+
+/** Rotation la plus forte d'une pierre brute sur elle-même (radians, environ 14 degrés). */
+const ROUGH_TURN = 0.25;
+
+/** Sol d'une case rigide: son niveau, ou le fond des joints d'un dallage ouvert (le gué). */
+function floorOf(profile: ReliefProfile): number {
+  return profile.paving?.open === true ? profile.level - profile.paving.depth : profile.level;
 }
 
 /** Hauteur des sillons d'un profil au point (x, y): crêtes le long de `axis`, 0 sans sillons. */
@@ -148,6 +206,8 @@ export class Relief {
   private readonly modes: Uint8Array;
   /** Limites de sol adoucies: le décalage du point lu, partagé avec la teinte du sol. */
   readonly edges: EdgeField;
+  /** Rives arrondies: décalage de plus du point lu près de l'eau, pour le relief seul. */
+  readonly shore: ShoreField;
   private readonly flats: Flat[] = [];
   private readonly flatCells = new Map<number, number[]>();
   private readonly spans: readonly { span: number; weight: number }[];
@@ -303,6 +363,23 @@ export class Relief {
       },
       edges,
     );
+
+    // Rives arrondies: la berge se pose sur une rive lissée, pas sur les marches de la grille.
+    this.shore = new ShoreField(
+      {
+        width: this.width,
+        height: this.height,
+        water: (index) => looks[lookOf[index] ?? 0]?.water === true,
+        fixed: (index) =>
+          distinct[kinds[index] ?? 0]?.edge !== 'souple' ||
+          looks[lookOf[index] ?? 0]?.hidden === true,
+        shift: (x, y) => {
+          this.edges.sample(x, y);
+          return [this.edges.sx, this.edges.sy];
+        },
+      },
+      settings.bank.round,
+    );
   }
 
   private addFlat(flat: Flat): void {
@@ -361,8 +438,9 @@ export class Relief {
    */
   waterDistance(x: number, y: number): number {
     this.edges.sample(x, y);
-    const wx = x + this.edges.sx;
-    const wy = y + this.edges.sy;
+    this.shore.sample(x, y);
+    const wx = x + this.edges.sx + this.shore.ox;
+    const wy = y + this.edges.sy + this.shore.oy;
     const cx = Math.floor(wx);
     const cy = Math.floor(wy);
     let least = 2;
@@ -374,6 +452,20 @@ export class Relief {
         least = Math.min(least, Math.hypot(px, py));
       }
     return least;
+  }
+
+  /**
+   * Distance (m, de 0 à 2) d'un point de la surface de l'eau à la rive affichée, rive arrondie
+   * comprise: la frange claire de l'eau la suit (sommets de la nappe, aucune lecture de texture).
+   */
+  shoreDistance(x: number, y: number): number {
+    this.edges.sample(x, y);
+    this.shore.sample(x, y);
+    const s = this.shore.signedAt(
+      x + this.edges.sx + this.shore.ox,
+      y + this.edges.sy + this.shore.oy,
+    );
+    return Math.min(2, Math.max(0, -s));
   }
 
   isSoft(cx: number, cy: number): boolean {
@@ -524,18 +616,64 @@ export class Relief {
   }
 
   /**
-   * Hauteur du sol souple au point (x, y) de la case souple (cx, cy), limites adoucies comprises:
-   * la hauteur de la grille au point décalé. Le décalage s'annule contre un sol rigide: le point
+   * Hauteur du sol souple au point (x, y) de la case souple (cx, cy), limites adoucies et rive
+   * arrondie comprises: la hauteur de la grille au point décalé. Les décalages s'annulent contre
+   * un sol rigide: le point
    * décalé reste sur un sol souple.
    */
   private shiftedAt(cx: number, cy: number, x: number, y: number): number {
     const edges = this.edges;
-    if (!edges.sample(x, y)) return this.softAt(cx, cy, x, y);
-    const wx = x + edges.sx;
-    const wy = y + edges.sy;
+    const shore = this.shore;
+    // Près de l'eau, la rive arrondie déplace encore le point lu: la berge suit la rive lissée.
+    const moved = edges.sample(x, y);
+    const bent = shore.sample(x, y);
+    if (!bent && !moved) return this.softAt(cx, cy, x, y);
+    const wx = x + edges.sx + shore.ox;
+    const wy = y + edges.sy + shore.oy;
     const px = Math.floor(wx);
     const py = Math.floor(wy);
-    return this.isSoft(px, py) ? this.softAt(px, py, wx, wy) : this.softAt(cx, cy, wx, wy);
+    const h = this.isSoft(px, py) ? this.softAt(px, py, wx, wy) : this.softAt(cx, cy, wx, wy);
+    if (!bent) return h;
+    // Relief et teinte (celle des limites adoucies) restent d'accord, sans marche: sous une
+    // teinte de terre, le fond ne se creuse pas franchement (son plancher descend avec la
+    // distance à la teinte d'eau); une teinte d'eau posée sur une case de terre reste sous la
+    // surface (son plafond monte avec la distance à la terre). L'eau cache ces pentes.
+    const round = this.settings.bank.round;
+    const level = this.settings.water.level;
+    const shown = this.shownSigned(x + edges.sx, y + edges.sy);
+    const floor = level - round.floor - round.sink * Math.max(0, -shown);
+    const ceiling =
+      level -
+      round.under +
+      round.sink * (Math.max(0, shown) + Math.max(0, -this.shownSigned(x, y)));
+    const held = Math.min(Math.max(h, floor), Math.max(ceiling, floor));
+    // Les bornes ne valent que là où la rive a bougé: elles s'effacent avec le décalage (contre
+    // un sol rigide, le sol rejoint sa marche comme avant).
+    const weight = Math.min(1, Math.hypot(shore.ox, shore.oy) / round.blend);
+    return h + (held - h) * weight;
+  }
+
+  /**
+   * Distance signée (m, positive sur la terre) du point (x, y) au bord de l'eau des cases, bornée
+   * à 2: exacte, sur les cases voisines.
+   */
+  private shownSigned(x: number, y: number): number {
+    const cx = Math.floor(x);
+    const cy = Math.floor(y);
+    let wet = 2;
+    let dry = 2;
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const look = this.lookAt(cx + dx, cy + dy);
+        if (look === null) continue;
+        const d = Math.hypot(
+          Math.max(cx + dx - x, 0, x - (cx + dx + 1)),
+          Math.max(cy + dy - y, 0, y - (cy + dy + 1)),
+        );
+        if (look.water === true) wet = Math.min(wet, d);
+        else dry = Math.min(dry, d);
+      }
+    return wet - dry;
   }
 
   /** Ce côté de la case porte-t-il une bordure de pierre ? */
@@ -606,10 +744,13 @@ export class Relief {
     if (own === null || own.edge === 'souple' || other === null) return null;
     if (this.lookAt(nx, ny)?.hidden === true || this.kerbOn(cx, cy, side) !== null) return null;
     const flush = this.settings.mesh.flush;
+    // Un dallage ouvert (le gué) part du fond de ses joints: ses dalles font elles-mêmes le bord.
+    const near = floorOf(own);
     if (other.edge !== 'souple') {
       // Entre deux sols rigides: la plus haute dessine la marche (sauf sous la bordure de l'autre).
-      if (other.level >= own.level - flush) return null;
-      return { near: own.level, far: [other.level, other.level], count: 1 };
+      const below = floorOf(other);
+      if (below >= near - flush) return null;
+      return { near, far: [below, below], count: 1 };
     }
     const count = this.edgeResolution(nx, ny, OPPOSITE[side] ?? 0);
     const far: number[] = [];
@@ -618,9 +759,9 @@ export class Relief {
       const [x, y] = sidePoint(cx, cy, side, k / count);
       const h = this.softAt(nx, ny, x, y);
       far.push(h);
-      if (Math.abs(h - own.level) > flush) differs = true;
+      if (Math.abs(h - near) > flush) differs = true;
     }
-    return differs ? { near: own.level, far, count } : null;
+    return differs ? { near, far, count } : null;
   }
 
   /** Fin (exclue) du rang de cases de même profil et de mêmes bordures nord et sud, vers l'est ou l'ouest. */
@@ -688,7 +829,8 @@ export class Relief {
     // Joint numéro m du rang: décalé d'une demi-dalle un rang sur deux, puis d'un tirage.
     const joint = (m: number): number =>
       (m + (row % 2 === 0 ? 0 : 0.5) + (hash01(m, row, 101) - 0.5) * 2 * paving.jitter) * L;
-    const least = L * 0.3;
+    // Plus petit morceau d'un rang; une pierre brute ne se coupe pas en éclat au bout du rang.
+    const least = L * ((paving.rough ?? 0) > 0 ? 0.6 : 0.3);
     // Coupes utiles à cette tuile: du début du rang (ou de deux dalles avant la tuile) à la
     // première coupe au-delà de la tuile.
     const first = Math.max(xa, from - 2 * L);
@@ -713,12 +855,18 @@ export class Relief {
       const lift = (hash01(key, row, 102) - 0.5) * 2 * paving.uneven;
       const corner = (c: number): number =>
         level + lift + (hash01(key + c, row, 103) - 0.5) * paving.uneven;
+      const x0 = a + g;
+      const z0 = za + g;
+      const x1 = b - g;
+      const z1 = zb - g;
+      const rough = paving.rough ?? 0;
       out.push({
-        x0: a + g,
-        z0: za + g,
-        x1: b - g,
-        z1: zb - g,
+        x0,
+        z0,
+        x1,
+        z1,
         tops: [corner(1), corner(2), corner(3), corner(4)],
+        ...(rough > 0 ? { outline: roughOutline(x0, z0, x1, z1, rough, g, key, row) } : {}),
         bottom: level - paving.depth,
         tone: 1 + (hash01(key, row, 104) - 0.5) * 2 * paving.tone,
       });
