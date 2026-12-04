@@ -18,6 +18,7 @@ import {
   type TileSettings,
 } from './reglages-tuiles';
 import { tileRect } from './tuiles';
+import { laidTracks, subtract, trackLayout, TrackPath, type TrackWork } from './aiguillages';
 
 /** Natures déduites par le rendu, ajoutées après celles de la légende. */
 const DERIVED = ['pre', 'cour', 'labour', 'greve'] as const;
@@ -279,10 +280,11 @@ export function railSegments(
   map: Pick<MapDef, 'graph' | 'rails'>,
   settings: TileSettings = TILE_SETTINGS,
 ): [number, number, number, number][] {
-  // Voies tracées par le plan: elles font foi (schéma de la carte); sinon, les arêtes du graphe.
+  // Voies tracées par le plan: elles font foi (schéma de la carte), posées par le rendu
+  // (branchements arrondis, `aiguillages.ts`); sinon, les arêtes du graphe.
   if (map.rails !== undefined) {
     const traced: [number, number, number, number][] = [];
-    for (const track of map.rails)
+    for (const track of laidTracks(map, settings))
       for (let i = 0; i + 1 < track.points.length; i++) {
         const a = track.points[i];
         const b = track.points[i + 1];
@@ -290,6 +292,13 @@ export function railSegments(
       }
     return traced;
   }
+  return graphRails(map, settings);
+}
+
+function graphRails(
+  map: Pick<MapDef, 'graph'>,
+  settings: TileSettings,
+): [number, number, number, number][] {
   const graph = map.graph;
   if (graph === undefined) return [];
   const kinds: readonly string[] = settings.rail.kinds;
@@ -303,6 +312,25 @@ export function railSegments(
   return out;
 }
 
+/** Les voies à poser (une par arête du graphe sans tracé du plan) et ce qu'y changent les branchements. */
+function railTracks(
+  map: Pick<MapDef, 'graph' | 'rails'>,
+  settings: TileSettings,
+): { paths: readonly TrackPath[]; work: TrackWork | null } {
+  if (map.rails !== undefined) {
+    const layout = trackLayout(map, settings);
+    return { paths: layout.paths, work: layout.work };
+  }
+  const paths = graphRails(map, settings).map(
+    ([ax, ay, bx, by]) =>
+      new TrackPath([
+        [ax, ay],
+        [bx, by],
+      ]),
+  );
+  return { paths, work: null };
+}
+
 function pick<T>(list: readonly T[], t: number): T {
   const item = list[Math.min(list.length - 1, Math.floor(t * list.length))];
   if (item === undefined) throw new Error('liste vide');
@@ -312,7 +340,7 @@ function pick<T>(list: readonly T[], t: number): T {
 /** Le décor provisoire d'une tuile (sans bâtiments ni rails, construits à part). */
 export function tileDecor(
   field: GroundField,
-  map: Pick<MapDef, 'width' | 'height' | 'graph'>,
+  map: Pick<MapDef, 'width' | 'height' | 'graph' | 'rails'>,
   tile: number,
   settings: TileSettings = TILE_SETTINGS,
   /** Emprises du lieu: aucun arbre ni buisson dans un meuble, un bâtiment, au bord d'un chemin. */
@@ -513,74 +541,110 @@ export function fenceRuns(field: GroundField): FenceRun[] {
   return runs;
 }
 
-/** Traverses de la tuile, tous les `sleeperStep` m le long des rails. */
+/**
+ * Traverses de la tuile, tous les `sleeperStep` m le long de chaque voie (le pas continue d'un
+ * segment à l'autre); traverses longues communes sous un branchement.
+ */
 function sleepersOf(
-  map: Pick<MapDef, 'width' | 'height' | 'graph'>,
+  map: Pick<MapDef, 'width' | 'height' | 'graph' | 'rails'>,
   tile: number,
   settings: TileSettings,
   out: BoxItem[],
 ): void {
   const rail = settings.rail;
   const { x0, y0, x1, y1 } = tileRect(map, tile);
-  for (const [ax, ay, bx, by] of railSegments(map, settings)) {
-    const length = Math.hypot(bx - ax, by - ay);
-    if (length === 0) continue;
-    const yaw = Math.atan2(-(by - ay), bx - ax) + Math.PI / 2;
-    const steps = Math.floor(length / rail.sleeperStep);
+  const { paths, work } = railTracks(map, settings);
+  const point = { x: 0, y: 0 };
+  const dir = { x: 0, y: 0 };
+  paths.forEach((path, track) => {
+    if (path.length === 0) return;
+    const skip = work?.skip.get(track);
+    const long = work?.long.get(track);
+    const steps = Math.floor(path.length / rail.sleeperStep + 1e-9);
     for (let k = 0; k <= steps; k++) {
-      const t = (k * rail.sleeperStep) / length;
-      const x = ax + (bx - ax) * t;
-      const z = ay + (by - ay) * t;
+      const s = k * rail.sleeperStep;
+      if (skip?.some(([a, b]) => s >= a && s <= b) === true) continue;
+      path.point(s, point);
+      path.dir(s, dir);
+      const zone = long?.find((z) => s >= z.s0 && s <= z.s1);
+      const extra = zone === undefined ? 0 : zone.offset(s);
+      const shift = zone === undefined ? 0 : (extra / 2) * zone.side;
+      const x = point.x - dir.y * shift;
+      const z = point.y + dir.x * shift;
       if (x < x0 || x >= x1 || z < y0 || z >= y1) continue;
       out.push({
         x,
         z,
         base: 0,
-        w: rail.sleeper.w,
+        w: rail.sleeper.w + extra,
         h: rail.sleeper.h,
         d: rail.sleeper.d,
-        yaw,
+        yaw: Math.atan2(-dir.y, dir.x) + Math.PI / 2,
         color: rail.sleeperColor,
       });
     }
-  }
+  });
 }
 
-/** Morceaux de rail (deux files) dont le milieu tombe dans la tuile. */
+/**
+ * Morceaux de rail (deux files) dont le milieu tombe dans la tuile, segment par segment; aux
+ * branchements, les lames, le cœur et les contre-rails (`aiguillages.ts`).
+ */
 export function railPieces(
-  map: Pick<MapDef, 'width' | 'height' | 'graph'>,
+  map: Pick<MapDef, 'width' | 'height' | 'graph' | 'rails'>,
   tile: number,
   settings: TileSettings = TILE_SETTINGS,
 ): BoxItem[] {
   const rail = settings.rail;
   const { x0, y0, x1, y1 } = tileRect(map, tile);
   const out: BoxItem[] = [];
-  for (const [ax, ay, bx, by] of railSegments(map, settings)) {
-    const length = Math.hypot(bx - ax, by - ay);
-    if (length === 0) continue;
-    const ux = (bx - ax) / length;
-    const uy = (by - ay) / length;
-    const pieces = Math.ceil(length / rail.pieceLength);
-    const piece = length / pieces;
-    const yaw = Math.atan2(-uy, ux);
-    for (let k = 0; k < pieces; k++) {
-      const mx = ax + ux * piece * (k + 0.5);
-      const my = ay + uy * piece * (k + 0.5);
-      if (mx < x0 || mx >= x1 || my < y0 || my >= y1) continue;
-      for (const side of [-1, 1])
-        out.push({
-          x: mx - uy * rail.halfGauge * side,
-          z: my + ux * rail.halfGauge * side,
-          base: rail.sleeper.h,
-          // Un rien plus long: pas de jour entre deux morceaux dans une courbe.
-          w: piece + 0.06,
-          h: rail.railHeight,
-          d: rail.railWidth,
-          yaw,
-          color: rail.railColor,
-        });
+  const { paths, work } = railTracks(map, settings);
+  paths.forEach((path, track) => {
+    for (let i = 0; i + 1 < path.xs.length; i++) {
+      const ax = path.xs[i] ?? 0;
+      const ay = path.ys[i] ?? 0;
+      const bx = path.xs[i + 1] ?? ax;
+      const by = path.ys[i + 1] ?? ay;
+      const at = path.at[i] ?? 0;
+      const length = Math.hypot(bx - ax, by - ay);
+      if (length === 0) continue;
+      const ux = (bx - ax) / length;
+      const uy = (by - ay) / length;
+      const yaw = Math.atan2(-uy, ux);
+      for (const side of [-1, 1]) {
+        const cut = work?.gaps.get(`${String(track)}:${String(side)}`);
+        // Hors branchement: le segment entier, comme avant les branchements.
+        const parts: [number, number][] =
+          cut === undefined
+            ? [[0, length]]
+            : subtract(at, at + length, cut).map(([a, b]): [number, number] => [a - at, b - at]);
+        for (const [p0, p1] of parts) {
+          const span = p1 - p0;
+          const pieces = Math.max(1, Math.ceil(span / rail.pieceLength - 1e-9));
+          const piece = span / pieces;
+          for (let k = 0; k < pieces; k++) {
+            const mid = p0 + piece * (k + 0.5);
+            const mx = ax + ux * mid;
+            const my = ay + uy * mid;
+            if (mx < x0 || mx >= x1 || my < y0 || my >= y1) continue;
+            out.push({
+              x: mx - uy * rail.halfGauge * side,
+              z: my + ux * rail.halfGauge * side,
+              base: rail.sleeper.h,
+              // Un rien plus long: pas de jour entre deux morceaux dans une courbe.
+              w: piece + 0.06,
+              h: rail.railHeight,
+              d: rail.railWidth,
+              yaw,
+              color: rail.railColor,
+            });
+          }
+        }
+      }
     }
-  }
+  });
+  for (const piece of work?.pieces ?? [])
+    if (piece.x >= x0 && piece.x < x1 && piece.z >= y0 && piece.z < y1) out.push({ ...piece });
   return out;
 }
 

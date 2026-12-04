@@ -396,6 +396,15 @@ export class TiledPlace {
                   .filter((w) => w.hearth === true)
                   .map((w) => hearthLamp(w, pool, rect.x + rect.w / 2, rect.y + rect.h / 2));
           this.outdoorLamps.push(...pools);
+          // La baie du foyer: le nuanceur peint l'atelier derrière elle (`hearthRoom`).
+          const bay = windows.find((w) => w.hearth === true);
+          if (bay !== undefined)
+            hearth.bay = {
+              x: bay.x,
+              z: bay.z,
+              halfWidth: bay.width / 2,
+              sill: bay.sill,
+            };
           this.lit.set(shape.id, {
             inner,
             hearth,

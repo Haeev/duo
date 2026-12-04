@@ -19,6 +19,7 @@ import {
 } from './reglages-files';
 import { type GroundField, hash01 } from './terrain-rendu';
 import { tileRect } from './tuiles';
+import { laidTracks } from './aiguillages';
 
 /** Une case de file: le module posé, tourné de `quarter` quarts de tour, et sa file. */
 export interface RunCell {
@@ -314,8 +315,8 @@ interface Segment {
 /** Segments des voies à ciel ouvert (les tunnels ne comptent pas: on ne s'oriente pas sur eux). */
 function openRails(map: Pick<MapDef, 'rails'>): Segment[] {
   const out: Segment[] = [];
-  for (const track of map.rails ?? []) {
-    if (track.tunnel === true) continue;
+  for (const track of laidTracks(map)) {
+    if (track.tunnel) continue;
     for (let i = 0; i + 1 < track.points.length; i++) {
       const a = track.points[i];
       const b = track.points[i + 1];

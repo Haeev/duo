@@ -69,6 +69,12 @@ export const INK_INNER = 'inkInner';
 export const INK_HEARTH = 'inkHearth';
 export interface InkHearth {
   value: number;
+  /**
+   * Sa baie (repère du lieu): milieu sur le nu extérieur du mur, demi-largeur et appui.
+   * Connue, le nuanceur peint derrière elle l'atelier et le foyer (`hearthRoom`); absente, le fond
+   * rougeoie en dégradé.
+   */
+  bay?: { x: number; z: number; halfWidth: number; sill: number };
 }
 
 /**
@@ -815,6 +821,86 @@ function snowEdgeGlsl(c: string): string {
   return `(0.5 + (${c} - 0.5) * ${S.snowSpread.toFixed(3)} + step(0.999, ${c}))`;
 }
 
+const R = INK_SETTINGS.fire.hearthRoom;
+const vec3Of = (color: string): string =>
+  `vec3(${hex(color)
+    .map((c) => c.toFixed(4))
+    .join(', ')})`;
+
+/**
+ * L'atelier derrière la baie d'un foyer, peint sur le fond plat de la baie sans texture ni passe
+ * (quelques dizaines d'opérations, sur les seuls points de ce fond). Le rayon de vue (caméra
+ * orthographique: `-uViewDir` partout) part du fond, file dans l'embrasure (piédroits, seuil)
+ * puis dans la pièce jusqu'au sol, à un mur, au plafond ou au fond; chaque surface prend
+ * le jour qui entre par la baie (le ton d'ombre de l'ambiance, éteint en profondeur) et la lueur du
+ * foyer, posé au fond face à la baie. Les braises du fond rougissent toujours un peu (feu couvert).
+ */
+const HEARTH_ROOM = /* glsl */ `
+vec3 hearthRoom(vec3 p, vec3 N, vec3 glow, float on) {
+  vec2 n = normalize(N.xz + vec2(1e-5, 0.0));
+  vec2 t = vec2(-n.y, n.x);
+  vec3 r = -uViewDir;
+  // Profondeur gagnée par mètre de rayon; pentes latérale et verticale par mètre de profondeur.
+  float k = max(-dot(r.xz, n), 0.05);
+  float du = dot(r.xz, t) / k;
+  float dy = r.y / k;
+  float u0 = dot(p.xz - uBay.xy, t);
+  float y0 = max(p.y - uBay.w, 0.0);
+  float hw = uBay.z;
+  float E = ${R.reveal.toFixed(3)};
+  float dSide = du > 1e-4 ? (hw - u0) / du : (du < -1e-4 ? (-hw - u0) / du : 1e3);
+  float dFloor = dy < -1e-4 ? -y0 / dy : 1e3;
+  // Les vues du jeu plongent toujours: aucun rayon ne monte au linteau.
+  float dT = min(dSide, dFloor);
+  vec3 albedo;
+  float d;
+  float face;
+  float coal = 0.0;
+  if (dT < E) {
+    // Embrasure: pierre de taille, le seuil plus clair (usé) que les piédroits.
+    d = dT;
+    albedo = ${vec3Of(R.stone)};
+    face = dT == dFloor ? 1.1 : 0.75;
+  } else {
+    float W = ${R.halfWidth.toFixed(3)};
+    float dWall = du > 1e-4 ? (W - u0) / du : (du < -1e-4 ? (-W - u0) / du : 1e3);
+    float dCeil = dy > 1e-4 ? (${R.ceiling.toFixed(3)} - y0) / dy : 1e3;
+    float dBack = E + ${R.depth.toFixed(3)};
+    d = min(min(dWall, dFloor), min(dCeil, dBack));
+    if (d == dFloor) {
+      albedo = ${vec3Of(R.floor)};
+      face = 1.0;
+    } else if (d == dCeil) {
+      albedo = ${vec3Of(R.ceilingColor)};
+      face = 0.3;
+    } else {
+      albedo = ${vec3Of(R.wall)};
+      face = 0.6;
+    }
+    if (d == dBack) {
+      vec2 c = (vec2(u0 + du * d, y0 + dy * d) - vec2(0.0, ${R.hearthHeight.toFixed(3)}))
+        / vec2(${R.coal[0].toFixed(3)}, ${R.coal[1].toFixed(3)});
+      coal = 1.0 - smoothstep(0.6, 1.0, length(c));
+    }
+  }
+  vec3 q = vec3(u0 + du * d, y0 + dy * d, d);
+  vec3 hearth = vec3(0.0, ${R.hearthHeight.toFixed(3)}, E + ${(R.depth - R.hearthOut).toFixed(3)});
+  // Le foyer est large: sa lumière tient d'un mur à l'autre et ne faiblit qu'en venant vers la baie
+  // (la vue du jeu, de biais, file le long de la pièce: c'est ce dégradé qu'elle doit lire).
+  vec3 off = (q - hearth) * vec3(${R.spread.toFixed(3)}, 1.0, 1.0);
+  float fall = exp(-length(off) / ${R.reach.toFixed(3)});
+  vec3 day = uShade * (face * ${R.day.toFixed(3)}) * exp(-max(d - 0.1, 0.0) * ${R.dayFall.toFixed(3)});
+  // Saturation douce vers le plafond: le dégradé se lit encore près du feu.
+  float heat = ${R.cap.toFixed(3)} * (1.0 - exp(-on * fall * ${(R.gain / R.cap).toFixed(3)}));
+  vec3 color = albedo * (day + glow * heat);
+  // Le trait de l'arête où l'embrasure débouche dans l'atelier.
+  color = mix(color, uInk, (1.0 - smoothstep(0.0, 0.03, abs(dT - E))) * 0.8);
+  float burn = max(on, ${R.banked.toFixed(3)});
+  vec3 hot = mix(glow, ${vec3Of(R.coalCore)}, smoothstep(0.75, 1.0, coal) * burn);
+  return mix(clamp(color, 0.0, 1.0), clamp(hot, 0.0, 1.0), coal * burn);
+}
+`;
+
 const VOLUME_VERTEX = /* glsl */ `
 in vec4 aInk;
 uniform vec3 uTint;
@@ -973,6 +1059,7 @@ uniform float uFaded;
 uniform float uPixel;
 uniform vec4 uGlow;
 uniform vec4 uOwn;
+uniform vec4 uBay;
 uniform vec4 uGrassTint;
 uniform vec4 uLeafTintA;
 uniform vec4 uLeafTintB;
@@ -1023,6 +1110,7 @@ uniform vec4 uSeason;
 #endif
 ${LIGHTING}
 ${FIRE}
+${HEARTH_ROOM}
 // Teintes un peu poussées: de haut et de loin, chaque personnage se lit à sa couleur.
 vec3 pushed(vec3 c) {
   return clamp(mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, uCharacter.z) * uCharacter.w, 0.0, 1.0);
@@ -1362,10 +1450,15 @@ void main() {
         // Foyer d'un bâtiment: il rougeoie quand on y travaille (part dans uOwn.w), sans lumière
         // reçue, de plus en plus sombre en montant (le bâtiment est posé à y = 0); la hauteur
         // chaude respire avec le battement.
-        float top = ${INK_SETTINGS.fire.hearthFade[1].toFixed(3)} * (1.0 + 0.12 * wave);
-        float heat = 1.0 - smoothstep(${INK_SETTINGS.fire.hearthFade[0].toFixed(3)}, top, vWorld.y);
         vec3 glow = emberHue * (1.0 + ${INK_SETTINGS.fire.emberPulse.toFixed(3)} * wave);
-        color = mix(color, clamp(glow, 0.0, 1.0), uOwn.w * heat * heat);
+        if (uBay.z > 0.0) {
+          // Baie connue: l'atelier sombre derrière elle, le foyer rougeoyant au fond.
+          color = hearthRoom(vWorld, N, glow, uOwn.w);
+        } else {
+          float top = ${INK_SETTINGS.fire.hearthFade[1].toFixed(3)} * (1.0 + 0.12 * wave);
+          float heat = 1.0 - smoothstep(${INK_SETTINGS.fire.hearthFade[0].toFixed(3)}, top, vWorld.y);
+          color = mix(color, clamp(glow, 0.0, 1.0), uOwn.w * heat * heat);
+        }
       } else {
         float on = uInner.x > 1.5 ? uInner.w : 1.0;
         vec3 hot = mix(base, emberHue, 0.5) * (1.0 + ${INK_SETTINGS.fire.emberPulse.toFixed(3)} * wave);
@@ -1519,6 +1612,8 @@ interface OwnUniforms {
   uGlow: IUniform<Vector4>;
   uOwn: IUniform<Vector4>;
   uInner: IUniform<Vector4>;
+  /** Baie d'un foyer (`InkHearth.bay`): milieu (x, z) sur le nu du mur, demi-largeur, appui. */
+  uBay: IUniform<Vector4>;
 }
 
 const NO_INNER = new Vector4(0, 0, 0, 0);
@@ -1561,6 +1656,7 @@ export class InkMaterial extends ShaderMaterial {
       uGlow: { value: new Vector4() },
       uOwn: { value: new Vector4(inkOptions.piece ?? 0, inkOptions.sleek === true ? 1 : 0, 0, 0) },
       uInner: { value: NO_INNER },
+      uBay: { value: new Vector4() },
     };
     const variant = inkOptions.variant ?? 'volume';
     super({
@@ -1597,6 +1693,9 @@ export class InkMaterial extends ShaderMaterial {
     own.uOwn.value.z = object?.userData[INK_SEASONLESS] === true ? 1 : 0;
     const hearth = object?.userData[INK_HEARTH] as Partial<InkHearth> | undefined;
     own.uOwn.value.w = typeof hearth?.value === 'number' ? hearth.value : 0;
+    const bay = hearth?.bay;
+    if (bay === undefined) own.uBay.value.z = 0;
+    else own.uBay.value.set(bay.x, bay.z, bay.halfWidth, bay.sill);
     own.uOpacity.value = this.opacity;
     own.uFaded.value = this.transparent ? 1 : 0;
     own.uGlow.value.set(this.emissive.r, this.emissive.g, this.emissive.b, this.emissiveIntensity);
