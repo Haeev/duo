@@ -96,6 +96,8 @@ export interface Legend {
   readonly alertes: readonly string[];
   /** Ce qui s'écrit quand il n'y a aucune alerte. */
   readonly vide?: string;
+  /** Ce que comptent les alertes (« alerte(s) » par défaut, « constat(s) » au catalogue). */
+  readonly intitule?: string;
 }
 
 /** Le cartouche de texte: ce que l'image ne dit pas (mesures, moment, alertes). */
@@ -130,7 +132,7 @@ export function drawLegend(
     legend.alertes.length === 0
       ? [legend.vide ?? 'Aucune alerte des calques du plan.']
       : [
-          `${String(legend.alertes.length)} alerte(s):`,
+          `${String(legend.alertes.length)} ${legend.intitule ?? 'alerte(s)'}:`,
           ...shown.map((alert) => `- ${alert}`),
           ...(legend.alertes.length > shown.length ? ['- (suite dans le diagnostic)'] : []),
         ];

@@ -61,12 +61,29 @@ import {
   momentReport,
   type Witness,
 } from './monde';
+import {
+  CATALOGUE,
+  cellAim,
+  COLORS,
+  commonScale,
+  describe,
+  drawCaption,
+  drawHeaderRuler,
+  drawKey,
+  drawMarks,
+  extentOf,
+  type ShowSlot,
+  showroom,
+  standingSpot,
+} from './catalogue';
 import { findPlaces } from './places';
-import { drawLegend, drawTitle, PLANCHE, plancheViews } from './planche';
+import { drawLegend, drawTitle, PLANCHE, plancheViews, type Slot } from './planche';
 import {
   type ApplyReport,
   type AtelierApi,
   type CameraOptions,
+  type CatalogueReport,
+  type CatalogueRequest,
   type ChangeLine,
   type CoherenceNote,
   type CompareReport,
@@ -185,6 +202,8 @@ let witnesses: [Witness, Witness] = [RANGED, RANGED];
 let camera: CameraOptions = { vue: 'jeu' };
 /** Cadrage imposé (planche d'un endroit du dehors): remplace celui de l'espace ouvert. */
 let framing: Framing | null = null;
+/** Hauteur de visée imposée (m, catalogue): le milieu du meuble au milieu de l'image. */
+let focusOverride: number | null = null;
 let layers: string[] = ['cartouche'];
 let layerParams: LayerParams = {};
 let selected: string | null = null;
@@ -401,8 +420,9 @@ function currentPose(scene: Scene): { pose: ViewOverride; kind: ViewKind; target
     settings,
     hidePlayers: [witnesses[0].pose === 'range', witnesses[1].pose === 'range'],
   });
+  const focus = eyeHeight ?? (kind === 'jeu' ? null : focusOverride);
   return {
-    pose: eyeHeight === null ? pose : { ...pose, focusHeight: eyeHeight },
+    pose: focus === null ? pose : { ...pose, focusHeight: focus },
     kind,
     target,
   };
@@ -1319,6 +1339,332 @@ async function sheetOfPlace(
   }
 }
 
+// ---------------------------------------------------------------------------------------------
+// Catalogue des meubles (outil C2)
+
+type CatalogueCell = CatalogueReport['cases'][number];
+
+interface CellView {
+  readonly titre: string;
+  readonly slot: Slot;
+  readonly camera: CameraOptions;
+  readonly focus: number | null;
+  readonly top: boolean;
+  readonly profile: boolean;
+  /** Repères réduits (caméra du jeu: emprise, façade, assise), sans règles ni étiquettes. */
+  readonly light?: boolean;
+  /** Où se tient le témoin debout (carte du lieu éphémère); défaut: à l'est du meuble. */
+  readonly stand?: Point;
+}
+
+/** Rend une vue d'un meuble exposé, la colle sur la planche et y trace ses repères. */
+async function catalogueCell(
+  g: CanvasRenderingContext2D,
+  show: ShowSlot,
+  view: CellView,
+): Promise<{ cell: CatalogueCell; frames: number; alerts: readonly string[] }> {
+  const { entry } = show;
+  const seatKind = entry.assise !== null ? 'assis' : entry.couchage !== null ? 'couche' : null;
+  const stand = view.stand ?? standingSpot(entry, show);
+  witnesses = [
+    seatKind === null ? RANGED : { pose: seatKind, object: show.id, seat: null },
+    { pose: 'debout', x: stand.x, y: stand.y, facing: Math.PI / 2 },
+  ];
+  worldStale = true;
+  size = { largeur: view.slot.w, hauteur: view.slot.h };
+  camera = view.camera;
+  focusOverride = view.focus;
+  dirty = true;
+  const diagnostic = await ready();
+  const proj = lastProjection;
+  if (proj === null) throw new Error('catalogue: vue sans projection');
+  const { slot } = view;
+  g.drawImage(snapshot, slot.x, slot.y);
+  g.save();
+  g.beginPath();
+  g.rect(slot.x, slot.y, slot.w, slot.h);
+  g.clip();
+  g.translate(slot.x, slot.y);
+  const marks = drawMarks(g, proj, entry, show, {
+    top: view.top,
+    taken: [],
+    profile: view.profile,
+    light: view.light === true,
+  });
+  g.restore();
+  drawTitle(g, slot, view.titre);
+  const shown = diagnostic.temoins.map(
+    (w) => `${String(w.temoin)}: ${w.pose}${w.assise === null ? '' : ` à ${String(w.assise)} m`}`,
+  );
+  return {
+    cell: {
+      type: entry.type,
+      vue: view.titre,
+      cadre: slot,
+      modele:
+        marks.modele === null
+          ? null
+          : {
+              x0: round(marks.modele.x0 + slot.x),
+              y0: round(marks.modele.y0 + slot.y),
+              x1: round(marks.modele.x1 + slot.x),
+              y1: round(marks.modele.y1 + slot.y),
+            },
+      temoins: shown,
+      ancres: marks.ancres,
+      constats: entry.constats.length,
+    },
+    frames: diagnostic.images,
+    alerts: [
+      ...diagnostic.alertes.map((a) => `${entry.type}: ${a}`),
+      ...diagnostic.temoins.flatMap((w) => w.alertes.map((a) => `${entry.type}: ${a}`)),
+      ...(seatKind !== null && !diagnostic.temoins.some((w) => w.objet === show.id)
+        ? [`${entry.type}: le témoin ne s'est pas ${seatKind === 'assis' ? 'assis' : 'couché'}`]
+        : []),
+    ],
+  };
+}
+
+/** Une planche du catalogue: les meubles d'une famille côte à côte, ou la fiche d'un seul. */
+async function catalogueView(
+  demande: CatalogueRequest,
+  format?: ImageFormat,
+): Promise<{ diagnostic: CatalogueReport; image: string }> {
+  const started = performance.now();
+  const given: unknown = demande;
+  if (
+    typeof given !== 'object' ||
+    given === null ||
+    !Array.isArray(demande.entrees) ||
+    demande.entrees.length === 0
+  )
+    throw new AtelierError('catalogue: { mode, titre, entrees: [...], humain } attendu');
+  if (demande.mode === 'fiche' && demande.entrees.length !== 1)
+    throw new AtelierError('catalogue: une fiche montre un seul meuble');
+  const kept = {
+    files,
+    space,
+    moment,
+    witnesses,
+    camera,
+    layers,
+    layerParams,
+    selected,
+    size,
+    framing,
+  };
+  const human = demande.humain;
+  const show = showroom(demande.entrees, kept.files);
+  const sheetCanvas = document.createElement('canvas');
+  const g = context2d(sheetCanvas);
+  const cells: CatalogueCell[] = [];
+  const alerts: string[] = [];
+  let frames = 0;
+  try {
+    files = { ...kept.files, ...show.files };
+    content = loadContent(files);
+    space = resolveSpace(content, CATALOGUE.place);
+    moment = DEFAULT_MOMENT;
+    selected = null;
+    framing = null;
+    contentChanged();
+    setLayers([]);
+    const run = async (cell: ShowSlot, view: CellView): Promise<void> => {
+      const done = await catalogueCell(g, cell, view);
+      cells.push(done.cell);
+      frames += done.frames;
+      alerts.push(...done.alerts);
+    };
+    let px: number;
+    let viewAngles: { lacet: number; hauteur: number };
+    if (demande.mode === 'planche') {
+      const L = CATALOGUE.sheet;
+      const { yaw, pitch } = CATALOGUE.view;
+      viewAngles = { lacet: yaw, hauteur: pitch };
+      px = commonScale(demande.entrees, { w: L.cell, h: L.render }, pitch, human);
+      const rows = Math.ceil(show.slots.length / L.columns);
+      // Toujours la pleine largeur: l'en-tête tient, et deux planches se comparent case à case.
+      sheetCanvas.width = L.columns * L.cell;
+      sheetCanvas.height = L.header + rows * (L.render + L.caption);
+      g.fillStyle = COLORS.dark;
+      g.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+      for (const [index, cell] of show.slots.entries()) {
+        const x = (index % L.columns) * L.cell;
+        const y = L.header + Math.floor(index / L.columns) * (L.render + L.caption);
+        const aim = cellAim(cell.entry, cell, human, yaw);
+        await run(cell, {
+          titre: cell.entry.nom,
+          slot: { x, y, w: L.cell, h: L.render },
+          camera: {
+            vue: 'libre',
+            lacet: yaw,
+            hauteur: pitch,
+            largeur: L.cell / px,
+            cible: aim.target,
+          },
+          focus: aim.focus,
+          top: false,
+          profile: false,
+        });
+        drawCaption(g, { x, y: y + L.render, w: L.cell, h: L.caption }, cell.entry);
+      }
+      drawCatalogueHeader(g, sheetCanvas.width, demande, px, viewAngles);
+    } else {
+      const [cell] = show.slots;
+      if (cell === undefined) throw new Error('fiche sans meuble');
+      const C = CATALOGUE.card;
+      sheetCanvas.width = C.width;
+      sheetCanvas.height = C.height;
+      g.fillStyle = COLORS.dark;
+      g.fillRect(0, 0, C.width, C.height);
+      const e = extentOf(cell.entry);
+      const clear = cell.entry.degagement;
+      const across = e.w + CATALOGUE.rulerGap + CATALOGUE.labels + CATALOGUE.witnessGap + 0.7;
+      const tall = Math.max(e.h, human + 0.15, CATALOGUE.minHeight) + 0.5;
+      const deep = e.d + clear.front + clear.back + 1.6;
+      const wide = e.w + clear.left + clear.right + 1.6;
+      const best = Math.min(
+        780 / Math.max(across, wide),
+        520 / Math.max(tall, deep),
+        520 / (e.d + 1.6),
+      );
+      px = CATALOGUE.ladder.find((step) => step <= best) ?? CATALOGUE.ladder.at(-1) ?? 16;
+      viewAngles = { lacet: 0, hauteur: 5 };
+      const focus = Math.max(e.h, human + 0.15, CATALOGUE.minHeight) / 2;
+      const views: CellView[] = [
+        {
+          titre: `dessus à l’échelle (nord en haut), 1 m = ${String(px)} points`,
+          slot: { x: 0, y: 0, w: 780, h: 520 },
+          camera: {
+            vue: 'dessus',
+            lacet: 0,
+            largeur: 780 / px,
+            cible: { x: cell.x, y: cell.y + (clear.front - clear.back) / 2 },
+          },
+          focus: null,
+          top: true,
+          profile: false,
+        },
+        {
+          titre: 'face (depuis le sud)',
+          slot: { x: 780, y: 0, w: 780, h: 520 },
+          camera: {
+            vue: 'libre',
+            lacet: 0,
+            hauteur: 5,
+            largeur: 780 / px,
+            cible: cellAim(cell.entry, cell, human, 0).target,
+          },
+          focus,
+          top: false,
+          profile: false,
+        },
+        {
+          titre: 'profil (depuis l’ouest, façade à droite)',
+          slot: { x: 0, y: 520, w: 520, h: 520 },
+          camera: {
+            vue: 'libre',
+            lacet: 90,
+            hauteur: 5,
+            largeur: 520 / px,
+            cible: { x: cell.x, y: cell.y },
+          },
+          focus,
+          top: false,
+          profile: true,
+          // De profil, le témoin se tient devant la façade (à droite), pas derrière le meuble.
+          stand: { x: cell.x, y: cell.y + e.d / 2 + Math.max(clear.front, 0.3) + 0.4 },
+        },
+        {
+          titre: 'trois quarts, caméra du jeu',
+          slot: { x: 520, y: 520, w: 520, h: 520 },
+          // Le zoom le plus serré du jeu: ce que voient les joueurs au plus près.
+          camera: {
+            vue: 'jeu',
+            cible: { x: cell.x, y: cell.y },
+            largeur: gameCameraSettings('encre').minWidth,
+          },
+          focus: null,
+          top: false,
+          profile: false,
+          light: true,
+        },
+      ];
+      for (const view of views) await run(cell, view);
+      const entry = cell.entry;
+      drawLegend(
+        g,
+        {
+          titre: `${entry.nom} (${entry.type})`,
+          lignes: [
+            ...describe(entry),
+            `Dessus, face et profil à la même échelle: 1 m = ${String(px)} points au sol; règles graduées tous les 10 cm. Témoins: personnages du jeu, debout à l’est du meuble${entry.assise !== null ? ', assis par la brique du jeu' : entry.couchage !== null ? ', couché par la brique du jeu' : ''}.`,
+            'Repères: emprise orange, boîte du modèle en tirets blancs, façade jaune, assise verte, plateau doré, côtés d’usage bleus, dégagement rouge.',
+          ],
+          alertes: entry.constats.map((c) => `${c.gravite} ${c.regle}: ${c.message}`),
+          vide: 'Aucun constat du contrôle des fiches.',
+          intitule: 'constat(s) du contrôle des fiches',
+        },
+        { x: 1040, y: 520, w: 520, h: 520 },
+      );
+    }
+    return {
+      diagnostic: {
+        titre: demande.titre,
+        mode: demande.mode,
+        pxParMetre: px,
+        vue: viewAngles,
+        taille: { largeur: sheetCanvas.width, hauteur: sheetCanvas.height },
+        cases: cells,
+        alertes: alerts,
+        images: frames,
+        duree: Math.round(performance.now() - started),
+      },
+      image: encode(sheetCanvas, format),
+    };
+  } finally {
+    ({ space, moment, witnesses, camera, layerParams, selected, size, framing } = kept);
+    files = kept.files;
+    layers = kept.layers;
+    focusOverride = null;
+    // Le contenu de la salle a quitté le moteur: on relit les fichiers à neuf.
+    content = loadContent(kept.files);
+    contentChanged();
+  }
+}
+
+/** L'en-tête d'une planche: titre, échelle, vue, légende des couleurs, règle graduée. */
+function drawCatalogueHeader(
+  g: CanvasRenderingContext2D,
+  width: number,
+  demande: CatalogueRequest,
+  px: number,
+  view: { lacet: number; hauteur: number },
+): void {
+  const H = CATALOGUE.sheet.header;
+  g.fillStyle = COLORS.dark;
+  g.fillRect(0, 0, width, H);
+  g.textAlign = 'left';
+  g.textBaseline = 'top';
+  g.fillStyle = COLORS.paper;
+  g.font = '700 18px system-ui, "DejaVu Sans", sans-serif';
+  g.fillText(`Catalogue des meubles: ${demande.titre}`, 12, 8);
+  g.font = '12px system-ui, "DejaVu Sans", sans-serif';
+  g.fillText(
+    `Tous à la même échelle: 1 m = ${String(px)} points en travers de l’image. Vue de biais (lacet ${String(view.lacet)}°, plongée ${String(view.hauteur)}°), rendu encré du jeu, midi.`,
+    12,
+    34,
+  );
+  g.fillText(
+    `Règles graduées tous les 10 cm dans chaque case. Témoins: personnages du jeu, debout à droite; assis sur un siège, couché sur un lit (brique du jeu). Humain de référence: ${String(demande.humain).replace('.', ',')} m.`,
+    12,
+    50,
+  );
+  drawKey(g, 12, 75, width - 260);
+  const metresLong = px >= 100 ? 2 : px >= 40 ? 4 : 8;
+  drawHeaderRuler(g, width - 24 - metresLong * px, 66, px, metresLong);
+}
+
 const api: AtelierApi = {
   version: 1,
   ouvrir: open,
@@ -1361,6 +1707,7 @@ const api: AtelierApi = {
   capturer: capture,
   voir: see,
   planche: sheetOfPlace,
+  catalogue: catalogueView,
   etat: stateReport,
 };
 window.atelier = api;

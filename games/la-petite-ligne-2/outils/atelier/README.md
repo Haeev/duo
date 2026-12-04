@@ -225,3 +225,36 @@ Lancer par `pnpm` ajoute environ 0,4 s (`node outils/atelier/pilote.ts ...` l'é
 - Les habitants ne sont dans la scène qu'avec le calque `habitants`.
 - Dehors, les vues `oeil` et les vues libres très basses ne chargent le sol qu'à 28 m.
 - Le calque `pose` coûte plusieurs secondes la première fois dans un logement (il essaie chaque case avec la vraie règle du jeu), puis il est gardé tant que la pièce et le moment ne changent pas.
+
+## Catalogue (C2): tous les meubles à la même échelle
+
+Outil C2 de `docs/production/atelier.md`. Personne ne choisit un meuble à l'œil quand il tape un identifiant: le catalogue montre chaque fiche de `donnees/commun/meubles/` dans le **vrai rendu encré**, à la même échelle que ses voisines, à côté des témoins (debout à droite; assis dessus pour un siège, couché dessus pour un lit, par la vraie brique du jeu), avec ses repères. Un contrôle attrape les fiches fausses à l'œil sans les regarder une par une.
+
+```text
+pnpm atelier catalogue [--famille f] [--cherche mot] [--types a,b,c] [--par 12] [--sortie dossier] [--webp]
+pnpm atelier catalogue --fiche <type> [--sortie chemin.png|.webp]      (ou: pnpm atelier fiche <type>)
+pnpm atelier catalogue --index                     réécrit docs/production/atelier/catalogue.md
+pnpm atelier catalogue --controle [--json] [--releve] [--famille f] [--cherche mot] [--types a,b]
+```
+
+- **Planches** (défaut: tout le catalogue, une famille de pose par planche, coupée par paquets de `--par`; avec `--types` ou `--cherche`, les meubles retenus à la suite): images et diagnostics JSON dans `.atelier/catalogue/` (non versionné), `01-siege.png` et `01-siege.json`. Chaque case: le meuble, façade au sud, vu de biais (lacet 18°, plongée 24°, midi), à l'échelle commune de la planche (« 1 m = N points », règle graduée dans l'en-tête), et sous l'image son nom, son identifiant, sa famille, ses poses dans Aubrune, les mesures du modèle, son emprise, ses ancres et ses constats.
+- **Repères**, tracés par la même projection que la caméra: emprise déclarée (orange), boîte du modèle (tirets blancs), façade (flèche jaune), côtés d'usage (chevrons bleus), dégagement de la règle de pose (bande rouge), plateau (contour doré à sa hauteur), assise (point vert à sa hauteur, trait au bord avant), règle verticale à mi-profondeur du meuble (graduée tous les 10 cm, avec les hauteurs d'assise, de plateau et du modèle) et règle au sol le long de la façade.
+- **Fiche** d'un meuble: dessus à l'échelle, face et profil (tous trois à la même échelle), trois quarts dans la caméra du jeu au zoom le plus serré, et le cartouche (mesures, ancres, constats). `pnpm atelier fiche <type>` (un seul mot) y mène aussi; `fiche <lieu> <id>` reste la fiche d'un objet posé.
+- **Diagnostic** d'une planche (`CatalogueReport`, `src/atelier/types.ts`): l'échelle, la vue, et pour chaque case son cadre dans l'image, la boîte du modèle à l'écran, les témoins (posture, hauteur d'assise), les ancres tracées et le nombre de constats; les alertes (témoin qui n'a pas pu s'asseoir, image pas stabilisée).
+- **Index** cherchable versionné: `docs/production/atelier/catalogue.md` (identifiant, nom, famille, mesures du modèle, emprise, briques, poses dans Aubrune, constats). `tests/atelier-catalogue.test.ts` échoue s'il n'est pas à jour: après un changement de fiche ou de modèle, `pnpm atelier catalogue --index`.
+- **Contrôle des fiches**: des constats à identifiant de règle et gravité (`sans-modele`, `deborde-emprise`, `emprise-vide`, `assise-hauteur`, `assise-hors-modele`, `assise-famille`, `siege-sans-assise`, `couchage-famille`, `plateau-trop-haut`, `plateau-trop-grand`, `taille-famille`, `taille-nom`, `haut-porte`, `sous-plafond`, `haut-non-declare`). Plages, gravités et exemptions dans `donnees-src/pose/mesures.json` (humain de 1,7 m, porte de 2,1 m, plafond de 2,6 m, assise de 0,35 à 0,6 m, mesures par famille et par mot du nom): une plage se règle là, jamais dans le code. `--releve` réécrit la partie produite de `docs/jeux/jeu-1/refonte/controle-meubles.md` (le reste du document s'écrit à la main). Le contrôle ne corrige rien.
+
+| Morceau           | Où                                                   | Rôle                                                                  |
+| ----------------- | ---------------------------------------------------- | --------------------------------------------------------------------- |
+| Lecture, contrôle | `outils/atelier/catalogue.ts` (Node, pur)            | fiches, mesures des modèles, assise du rendu, constats, index, relevé |
+| Page              | `src/atelier/catalogue.ts`, `catalogue` de `main.ts` | salle d'exposition éphémère, échelle commune, repères, mise en page   |
+
+La salle d'exposition est un lieu fabriqué en mémoire (`atelier-catalogue`), jamais écrit: les meubles y sont posés sur une seule rangée, assez écartés pour qu'aucun voisin n'entre dans le cadre d'un autre. Chacun y est une copie de sa fiche (`vitrine-<type>`) qui ne garde que les briques des témoins (`sit`, `sleep`): les autres renvoient à un lieu précis (le commerce d'un comptoir) et ne changent pas le modèle dessiné.
+
+**Ajouter un meuble au catalogue**: rien à faire. Une fiche de plus dans `donnees/commun/meubles/` y entre d'elle-même, rangée par sa famille de pose; relancer `pnpm atelier catalogue --index` et regarder sa fiche (`pnpm atelier catalogue --fiche <type>`). **Ajouter une plage**: une ligne dans `familles` ou `noms` de `mesures.json` (un mot du nom: `baquet` vaut pour `baquet-de-lessive`).
+
+Exemples (`docs/production/atelier/exemples/`): `catalogue-sieges.webp` (la famille des sièges) et `catalogue-fiche-baquet.webp` (le baquet, sur le modèle de la baignoire, à côté du témoin).
+
+Latences mesurées (session chaude, rendu logiciel, commande entière): planche de 12 meubles 1,6 à 2,3 s; fiche d'un meuble 1,7 s; catalogue entier (146 fiches, 27 planches) 27 s; `--controle` et `--index` 0,15 s (sans session). La première planche après un changement des sources ajoute le rechargement de la page (5 à 6 s).
+
+Limites: la place du bassin d'un personnage assis n'est pas recalculée par le contrôle (la planche le montre); les modèles d'arbres, de murs et d'objets posés débordent de leur case par nature et ne passent pas par `deborde-emprise`; les mesures sont celles de la boîte englobante du modèle (un tuyau de poêle, un robinet comptent).
