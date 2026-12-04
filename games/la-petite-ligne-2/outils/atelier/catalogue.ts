@@ -53,6 +53,7 @@ export const REGLES_FICHES = [
   'plateau-trop-grand',
   'taille-famille',
   'taille-nom',
+  'fixe-deplacable',
   'haut-porte',
   'sous-plafond',
   'haut-non-declare',
@@ -61,7 +62,12 @@ export type RegleFiche = (typeof REGLES_FICHES)[number];
 
 const RegleSchema = v.strictObject({ gravite: v.picklist(['erreur', 'alerte']), dit: Texte });
 
-const Mesures = v.strictObject({ h: v.exactOptional(Plage), long: v.exactOptional(Plage) });
+const Mesures = v.strictObject({
+  h: v.exactOptional(Plage),
+  long: v.exactOptional(Plage),
+  /** Le plus petit côté du modèle au sol. */
+  larg: v.exactOptional(Plage),
+});
 
 export const MesuresSchema = v.strictObject({
   schema: v.literal(1),
@@ -78,6 +84,8 @@ export const MesuresSchema = v.strictObject({
   debordAdmis: v.array(Nom),
   dehors: v.array(Nom),
   hautExempte: v.array(Nom),
+  /** Familles réservées aux meubles que le joueur ne déplace pas (`placeable: false`). */
+  famillesFixes: v.array(Nom),
   regles: v.strictObject(
     Object.fromEntries(REGLES_FICHES.map((id) => [id, RegleSchema])) as Record<
       RegleFiche,
@@ -109,6 +117,8 @@ export interface FicheCatalogue {
   } | null;
   readonly couchage: { readonly places: number } | null;
   readonly tabletop: Readonly<Record<string, number>> | null;
+  /** `placeable` de la fiche: le joueur le pose et le déplace en mode déco. */
+  readonly deplacable: boolean;
 }
 
 export interface DonneesCatalogue {
@@ -123,6 +133,7 @@ export interface DonneesCatalogue {
 const FicheBrute = v.object({
   name: v.string(),
   model: v.string(),
+  placeable: v.optional(v.boolean()),
   bricks: v.optional(
     v.array(
       v.looseObject({
@@ -206,6 +217,7 @@ export function lireFicheCatalogue(id: string, data: unknown): FicheCatalogue {
           },
     couchage: sleep === undefined ? null : { places: num(sleep.places) ?? 1 },
     tabletop: tabletop ?? null,
+    deplacable: brute.placeable === true,
   };
 }
 
@@ -310,6 +322,7 @@ export function entreeDe(id: string, d: DonneesCatalogue): Omit<CatalogueEntry, 
         : { l: arrondi(modele.w), p: arrondi(modele.d), h: arrondi(modele.h) },
     emprise: { l: fiche.pose.w, p: fiche.pose.h },
     solide: fiche.pose.solid,
+    deplacable: fiche.deplacable,
     briques: fiche.pose.briques,
     assise: assiseDe(fiche, modele),
     couchage: fiche.couchage,
@@ -420,6 +433,12 @@ export function controlerEntree(
       `famille « ${famille} » sans brique « sit »: on ne peut pas s'y asseoir`,
     );
 
+  if (e.deplacable && mesures.famillesFixes.includes(famille))
+    dire(
+      'fixe-deplacable',
+      `famille « ${famille} » réservée aux meubles que le joueur ne déplace pas, mais la fiche est « placeable »`,
+    );
+
   const lit = mesures.famillesCouchage.includes(famille);
   if (e.couchage !== null && !lit)
     dire(
@@ -442,9 +461,14 @@ export function controlerEntree(
 
   if (d !== null) {
     const long = Math.max(d.l, d.p);
+    const larg = Math.min(d.l, d.p);
     const verifier = (
       regle: 'taille-famille' | 'taille-nom',
-      plages: { readonly h?: readonly [number, number]; readonly long?: readonly [number, number] },
+      plages: {
+        readonly h?: readonly [number, number];
+        readonly long?: readonly [number, number];
+        readonly larg?: readonly [number, number];
+      },
       quoi: string,
     ): void => {
       const fautes: string[] = [];
@@ -452,6 +476,8 @@ export function controlerEntree(
         fautes.push(`haut de ${m(d.h)} (${humain(d.h)}) pour ${plageTexte(plages.h)}`);
       if (plages.long !== undefined && hors(long, plages.long))
         fautes.push(`long de ${m(long)} pour ${plageTexte(plages.long)}`);
+      if (plages.larg !== undefined && hors(larg, plages.larg))
+        fautes.push(`large de ${m(larg)} pour ${plageTexte(plages.larg)}`);
       if (fautes.length > 0) dire(regle, `${quoi}: ${fautes.join(', ')}`);
     };
     const plagesFamille = Object.hasOwn(mesures.familles, famille)
