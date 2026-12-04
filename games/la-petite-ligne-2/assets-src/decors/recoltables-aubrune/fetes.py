@@ -28,6 +28,7 @@ from amenagements import _lumiere, _pot, _table, barre, boite, colonne, orientee
 from feu import flamme_de_bougie
 from feu import foyer as foyer_bois
 from formes import Atelier, at, entre, penche, ton
+from mobilier import revolution
 
 
 def _poteau(s, ctx, x, z, haut, couleur=None):
@@ -256,13 +257,14 @@ def _une_fete(sorte: str, entree: dict, ctx, graine: float, vide: bool):
         # nom de la fête peint en lettres sombres.
         for x in (-1.92, 1.92):
             _poteau(s, ctx, x, 0.0, 3.2)
+        # La toile est cousue aux perches: ses bouts entrent de 2 cm dans leur bois (elle ne flotte pas).
         n = 8
         haut, bas = 2.95, 2.45
         creme, rouge, encre = ctx.un("creme"), ctx.un("peint_rouge"), ctx.un("fond")
         v, f, c = [], [], []
         for k in range(n + 1):
             t = k / n
-            x = -1.85 + 3.7 * t
+            x = -1.895 + 3.79 * t
             sag = 0.12 * 4 * t * (1 - t)
             for yy in (haut - sag, haut - sag - 0.08, bas - sag + 0.08, bas - sag):
                 v.append((x, yy, 0.0))
@@ -276,7 +278,7 @@ def _une_fete(sorte: str, entree: dict, ctx, graine: float, vide: bool):
         for k in range(11):
             t = (k + 0.5) / 11
             x = -1.6 + 3.2 * t
-            sag = 0.12 * 4 * ((x + 1.85) / 3.7) * (1 - (x + 1.85) / 3.7)
+            sag = 0.12 * 4 * ((x + 1.895) / 3.79) * (1 - (x + 1.895) / 3.79)
             hh = 0.2 if k % 4 else 0.24
             boite(s, x - 0.07, x + 0.07, 2.6 - sag, 2.6 - sag + hh, 0.004, 0.012, "etoffe", encre, tremble=0.0, sans="y- z-")
     elif sorte == "table-banquet":
@@ -286,7 +288,7 @@ def _une_fete(sorte: str, entree: dict, ctx, graine: float, vide: bool):
         creme = ctx.un("creme")
         boite(s, -1.44, 1.44, 0.76, 0.768, -0.44, 0.44, "etoffe", creme, tremble=0.0, sans="y-")
         for sz in (-1, 1):
-            boite(s, -1.44, 1.44, 0.6, 0.768, sz * 0.44 - 0.004, sz * 0.44 + 0.004, "etoffe", ton(creme, 0.95), tremble=0.0, sans="y- y+")
+            boite(s, -1.44, 1.44, 0.6, 0.768, sz * 0.44 - 0.004, sz * 0.44 + 0.004, "etoffe", ton(creme, 0.95), tremble=0.0, sans="")
         y = 0.768
         for k in range(6):
             x = -1.15 + k * 0.46
@@ -305,10 +307,12 @@ def _une_fete(sorte: str, entree: dict, ctx, graine: float, vide: bool):
         boite(s, -0.34, 0.34, 0, 0.16, -0.28, -0.18, "bois", bois[1])
         boite(s, -0.34, 0.34, 0, 0.16, 0.18, 0.28, "bois", bois[1])
         y0, y1 = 0.16, 1.02
-        s.tube([(0, y0, 0, 0.26), (0, y0 + 0.22, 0, 0.31), (0, (y0 + y1) / 2, 0, 0.325), (0, y1 - 0.22, 0, 0.31), (0, y1, 0, 0.26)], 10, "bois", bois[0], bouts=(False, True), coupe=ctx.un("bois_clair"))
-        for yy, rr in ((y0 + 0.08, 0.285), (y0 + 0.28, 0.318), (y1 - 0.28, 0.318), (y1 - 0.08, 0.285)):
-            s.tube([(0, yy - 0.025, 0, rr), (0, yy + 0.025, 0, rr)], 10, "metal", fer[0], bouts=(False, False))
-        barre(s, (0, y0 + 0.22, 0.3), (0, y0 + 0.22, 0.4), 0.025, 5, "metal", ctx.un("laiton"))
+        # Douelles et cercles de fer dans un seul volume fermé (un cercle posé à part, ouvert, laisserait
+        # voir son dedans), fonds de bois clair en haut et en bas.
+        revolution(s, [(y0, 0.26), (y0 + 0.22, 0.31), ((y0 + y1) / 2, 0.325), (y1 - 0.22, 0.31), (y1, 0.26)], 8, "bois", [bois[0], bois[2 % len(bois)]],
+                   haut=ctx.un("bois_clair"), bas=bois[1], cercles=((y0 + 0.055, y0 + 0.105), (y0 + 0.255, y0 + 0.305), (y1 - 0.305, y1 - 0.255), (y1 - 0.105, y1 - 0.055)),
+                   cercle_couleur=fer[0])
+        barre(s, (0, y0 + 0.22, 0.28), (0, y0 + 0.22, 0.4), 0.025, 5, "metal", ctx.un("laiton"))
         barre(s, (0, y0 + 0.22, 0.38), (0, y0 + 0.31, 0.38), 0.012, 4, "metal", ctx.un("laiton"))
         _pot(s, 0.0, 0, 0.42, 0.075, 0.2, ctx.un("gres", 1), contenu=ctx.un("cidre"))
         for x in (-0.1, 0.12):

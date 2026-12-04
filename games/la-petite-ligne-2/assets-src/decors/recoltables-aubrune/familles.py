@@ -564,7 +564,7 @@ def _un_rocher(entree: dict, ctx: Contexte, graine: float, entame: bool) -> Atel
             a = 0.75 + (i - 2) * 0.42
             d = R * entre(1.02, 1.3, graine + i * 2.2)
             rr = entre(0.05, 0.09, graine + i * 5.1)
-            s.galet(rr, rr * 0.6, rr * 0.8, at(math.cos(a) * d, 0, math.sin(a) * d, a * 2), "pierre", frais if i % 2 else tons[i % len(tons)], graine + 9 + i, points=7, pose=0.2)
+            s.galet(rr, rr * 0.6, rr * 0.8, at(math.cos(a) * d, 0.0, math.sin(a) * d, a * 2), "pierre", frais if i % 2 else tons[i % len(tons)], graine + 9 + i, points=7, pose=0.2)
     if entree.get("mousse"):
         vert = ctx.tons("mousse")
         for i in range(4 if grand else 3):
@@ -695,21 +695,28 @@ def _un_bois(entree: dict, ctx: Contexte, graine: float, vide: bool) -> Atelier:
             b = a + (1.0 if i % 2 else -1.0)
             s.tube([(*p1, r * 0.6), (p1[0] + math.cos(b) * 0.22, p1[1] + 0.08, p1[2] + math.sin(b) * 0.22, r * 0.3)], 4, "bois", tons[(i + 1) % len(tons)], bouts=(False, True))
         return s
-    # Tas de bois: deux piquets de chaque côté, les bûches rangées en travers, en trois rangs.
+    # Tas de bois: deux piquets de chaque côté, les bûches rangées en pyramide (4, 3, 2) entre eux.
+    # Chaque bûche repose sur les deux du rang dessous (rang du bas: un pan à plat sur le sol).
+    from mobilier import rondin_z
+
     piquet = ctx.tons("piquet")
-    for cx in (-0.4, 0.4):
+    for cx in (-0.39, 0.39):
         for cz in (-0.17, 0.17):
-            s.box(0.06, 0.78, 0.06, at(cx, 0.39, cz, 0.1, penche(graine + cx + cz, 0.03), penche(graine + cx, 0.03)), "bois", piquet[int(cx > 0)], tremble=0.008)
-    rangs = [(0.085, 4), (0.24, 4), (0.39, 3), (0.53, 2)] if not vide else [(0.085, 2)]
+            s.box(0.06, 0.78, 0.06, at(cx, 0.39, cz, 0.1), "bois", piquet[int(cx > 0)], tremble=0.004)
+    ecorce = ctx.tons("ecorce_chene")
+    coupe = ctx.tons("bois_coupe")
+    rc, pans = 0.09, 5
+    ri = rc * math.cos(math.pi / pans)
+    pas = 2 * ri + 0.006
+    rangs = (4, 3, 2) if not vide else (2,)
     k = 0
-    for y, nombre in rangs:
+    for rang, nombre in enumerate(rangs):
+        y = ri + rang * pas * math.sqrt(3) / 2
         for i in range(nombre):
-            pas = 0.72 / max(4, nombre)
-            x = (i - (nombre - 1) / 2) * pas + penche(graine + k, 0.012)
+            x = (i - (nombre - 1) / 2) * pas
             if vide:
                 x = -0.2 + i * 0.19
-            r = entre(0.07, 0.086, graine + k * 1.9)
-            _buche(s, ctx, x, y, penche(graine + k * 3, 0.03), math.pi / 2 + penche(graine + k, 0.08), 0.44, r, graine + k)
+            rondin_z(s, x, y, -0.21 + penche(graine + k * 1.7, 0.02), 0.21 + penche(graine + k * 2.9, 0.02), rc, pans, ecorce[k % len(ecorce)], coupe[k % len(coupe)], phase=0.0)
             k += 1
     if vide:
         for i in range(3):
@@ -749,15 +756,15 @@ def repere(entree: dict, ctx: Contexte) -> list[dict]:
         quartz = ctx.tons("quartz")
         for i in range(4):
             a = graine * 1.3 + i * 1.7
-            d = 0.0 if i == 0 else entre(0.1, 0.2, graine + i * 3.1)
+            d = 0.0 if i == 0 else entre(0.36, 0.42, graine + i * 3.1)
             h = entre(0.13, 0.18, graine + i * 1.9) * (1.15 if i == 0 else 0.8)
             # Éclat dressé: un cristal à quatre pans, penché.
             s.morceau(
                 [(-0.045, 0, -0.035), (0.045, 0, -0.035), (0.035, 0, 0.042), (-0.038, 0, 0.038), (0.006, h, 0.0)],
-                [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)],
+                [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4), (0, 3, 2, 1)],
                 "pierre",
                 quartz[i % len(quartz)],
-                at(math.cos(a) * d, 0.05, math.sin(a) * d, a, penche(graine + i, 0.4), penche(graine + i + 1, 0.4)),
+                at(math.cos(a) * d, 0.0, math.sin(a) * d, a, penche(graine + i, 0.3), penche(graine + i + 1, 0.3)),
             )
         return [_modele(entree["id"], s, states={}, variants=[], jitter={"yaw": True, "scale": [0.95, 1.05]})]
     if sorte == "peche":

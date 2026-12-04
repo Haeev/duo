@@ -604,7 +604,7 @@ def _meuble(sorte: str, entree: dict, ctx: Contexte, graine: float, vide: bool) 
             _pot(s, x, 0.195, -0.16, 0.11, 0.24, ctx.un("gres", k), contenu=ton(ctx.un("gres", k), 0.8))
         s.box(0.42, 0.03, 0.28, at(0.35, 0.895, -0.12, 0.08), "bois", ctx.un("bois_clair", 3), tremble=0.002)
         _pot(s, -0.4, 0.88, -0.2, 0.15, 0.1, ctx.un("gres", 1), contenu=ctx.un("farine"))
-        s.galet(0.1, 0.06, 0.08, at(0.32, 0.92, -0.1, 0.4), "fruit", ctx.un("pain"), graine, points=9, pose=0.2)
+        s.galet(0.1, 0.06, 0.08, at(0.32, 0.905, -0.1, 0.4), "fruit", ctx.un("pain"), graine, points=9, pose=0.2)
         barre(s, (0.62, 0.895, -0.05), (0.84, 0.895, -0.02), 0.012, 4, "metal", fer[0])
         notice["top"] = 0.88
     elif sorte == "rechaud":
@@ -692,7 +692,7 @@ def _meuble(sorte: str, entree: dict, ctx: Contexte, graine: float, vide: bool) 
             for x in (-w / 2 + 0.04, 0.0, w / 2 - 0.04):
                 boite(s, x - 0.025, x + 0.025, y0, y1, zb - 0.02, zb + 0.03, "bois", clair, sans="y-")
                 a = math.atan2(zf - zh, y1 - y0 - 0.06)
-                s.box(0.05, math.hypot(zf - zh, y1 - y0 - 0.06), 0.05, at(x, (y0 + 0.06 + y1) / 2, (zf + zh) / 2, 0, -a), "bois", clair, tremble=0.002)
+                s.box(0.05, math.hypot(zf - zh, y1 - y0 - 0.06), 0.05, at(x, (y0 + 0.06 + y1) / 2, (zf + zh) / 2, 0, -a), "bois", clair, tremble=0.002, sans="")
             boite(s, -w / 2 + 0.02, w / 2 - 0.02, y0, y0 + 0.06, zf - 0.04, zf + 0.01, "bois", clair, sans="y-")
             # Traverses du dessus (arrière et avant): entre elles, le verre.
             boite(s, -w / 2 + 0.02, w / 2 - 0.02, y1 - 0.04, y1, zb - 0.02, zb + 0.05, "bois", clair, sans="y-")
@@ -703,16 +703,17 @@ def _meuble(sorte: str, entree: dict, ctx: Contexte, graine: float, vide: bool) 
             for k in range(3):
                 a = k * 2.1 + graine
                 s.galet(0.12, 0.085, 0.1, at(-0.55 + k * 0.22, y0 + 0.01, z0 - 0.02 + 0.06 * (k % 2), a), "fruit", ctx.un("pain", k), graine + k, points=9, pose=0.15)
-            s.tube([(0.18 + 0.14 * math.cos(t / 8 * math.tau), y0 + 0.04, z0 + 0.14 * math.sin(t / 8 * math.tau), 0.04) for t in range(9)], 5, "fruit", ctx.un("pain", 1))
+            s.tube([(0.18 + 0.14 * math.cos(t / 8 * math.tau), y0 + 0.04, z0 + 0.14 * math.sin(t / 8 * math.tau), 0.04) for t in range(9)], 5, "fruit", ctx.un("pain", 1), bouts=(True, True))
             for k in range(3):
-                barre(s, (0.42, y0 + 0.04 + 0.05 * k, z0 - 0.18 + 0.12 * k), (0.86, y0 + 0.04 + 0.05 * k, z0 - 0.12 + 0.12 * k), 0.03, 5, "fruit", ctx.un("pain", k + 1), coupe=ctx.un("pain", 2))
+                # Baguettes côte à côte sur le plateau (pas empilées en l'air).
+                barre(s, (0.42, y0 + 0.029, z0 - 0.18 + 0.12 * k), (0.86, y0 + 0.029, z0 - 0.12 + 0.12 * k), 0.03, 5, "fruit", ctx.un("pain", k + 1), coupe=ctx.un("pain", 2))
             # Reflets du verre: deux bandes claires obliques sur le dessus et sur le pan avant.
             glace = ctx.tons("glace")
             for k, x in enumerate((-0.62, -0.5, 0.3)):
                 larg = 0.07 if k != 1 else 0.035
-                s.morceau([(x, y1 + 0.004, zb + 0.04), (x + larg, y1 + 0.004, zb + 0.04), (x + larg + 0.12, y1 + 0.004, zh - 0.01), (x + 0.12, y1 + 0.004, zh - 0.01)], [(0, 1, 2, 3)], "vitre", glace[k % len(glace)], coeur=(x, y1 - 1, 0))
+                s.morceau([(x, y1 + 0.004, zb + 0.04), (x + larg, y1 + 0.004, zb + 0.04), (x + larg + 0.12, y1 + 0.004, zh - 0.01), (x + 0.12, y1 + 0.004, zh - 0.01)], [(0, 1, 2, 3)], "vitre", glace[k % len(glace)], coeur=(x, y1 - 1, 0), double=True, envers=glace[k % len(glace)])
                 pa, pb = (zh, y1 - 0.03), (zf - 0.02, y0 + 0.07)
-                s.morceau([(x + 0.12, pa[1], pa[0] + 0.006), (x + 0.12 + larg, pa[1], pa[0] + 0.006), (x + 0.2 + larg, pb[1], pb[0] + 0.006), (x + 0.2, pb[1], pb[0] + 0.006)], [(0, 1, 2, 3)], "vitre", glace[(k + 1) % len(glace)], coeur=(x, y0, z0 - 1))
+                s.morceau([(x + 0.12, pa[1], pa[0] + 0.006), (x + 0.12 + larg, pa[1], pa[0] + 0.006), (x + 0.2 + larg, pb[1], pb[0] + 0.006), (x + 0.2, pb[1], pb[0] + 0.006)], [(0, 1, 2, 3)], "vitre", glace[(k + 1) % len(glace)], coeur=(x, y0, z0 - 1), double=True, envers=glace[(k + 1) % len(glace)])
             notice["top"] = round(y1, 3)
         else:
             # Comptoirs peints aux tons du bourg (nuancier-v02, aubrune_jour): le vert des volets
@@ -728,9 +729,11 @@ def _meuble(sorte: str, entree: dict, ctx: Contexte, graine: float, vide: bool) 
                 barre(s, (-0.66, y + 0.24, -0.09), (-0.28, y + 0.24, -0.09), 0.01, 4, "metal", laiton)
                 for x in (-0.64, -0.3):
                     colonne(s, x, -0.09, y + 0.13, y + 0.15, 0.08, 7, "metal", laiton)
+                    # Chaînette du plateau au fléau (le plateau pend, il ne flotte pas).
+                    barre(s, (x, y + 0.14, -0.09), (x, y + 0.24, -0.09), 0.006, 3, "metal", laiton)
                 for k, x in enumerate((0.1, 0.3, 0.5)):
                     colonne(s, x, -0.22, y, y + 0.22, 0.075, 7, "vitre", ctx.un("bonbons", k), dessus=ctx.un("fer_clair"))
-                s.tube([(0.72, y + 0.01, -0.02, 0.01), (0.72, y + 0.2, -0.02, 0.07)], 5, "etoffe", ctx.un("papier"), bouts=(False, True))
+                s.tube([(0.72, y - 0.005, -0.02, 0.01), (0.72, y + 0.2, -0.02, 0.07)], 5, "etoffe", ctx.un("papier"), bouts=(True, True))
             elif garniture == "mercerie":
                 # Coupons de tissu roulés, mètre de bois, bobines.
                 for k in range(3):
@@ -747,7 +750,7 @@ def _meuble(sorte: str, entree: dict, ctx: Contexte, graine: float, vide: bool) 
                     colonne(s, x, -0.22, y + 0.22, y + 0.3, 0.015, 4, "vitre", ctx.un("verre_bouteille", k), dessus=ctx.un("liege"))
                 for x in (-0.2, -0.05):
                     colonne(s, x, -0.05, y, y + 0.1, 0.035, 6, "vitre", ctx.un("vitre"), dessus=ctx.un("cidre"))
-                s.box(0.34, 0.28, 0.03, at(0.55, y + 0.14, -0.28, 0, -0.25), "bois", ctx.un("ardoise"), tremble=0.002)
+                s.box(0.34, 0.28, 0.03, at(0.55, y + 0.14, -0.28, 0, -0.25), "bois", ctx.un("ardoise"), tremble=0.002, sans="")
                 _pot(s, 0.2, y, -0.2, 0.1, 0.16, ctx.un("gres"), contenu=ctx.un("cidre"))
             notice["top"] = 0.98
     elif sorte == "ratelier":
@@ -765,17 +768,17 @@ def _meuble(sorte: str, entree: dict, ctx: Contexte, graine: float, vide: bool) 
                 if forge and k == 1:
                     # Tenailles: deux branches croisées.
                     for sgn in (-1, 1):
-                        barre(s, (x - 0.05 * sgn, 0.55, -0.14), (x + 0.04 * sgn, 1.3, -0.15), 0.014, 4, "metal", fer[0])
+                        # Accrochées à la traverse haute et appuyées sur la basse (z de la face avant).
+                        barre(s, (x - 0.05 * sgn, 0.55, -0.172), (x + 0.04 * sgn, 1.3, -0.172), 0.014, 4, "metal", fer[0])
                     continue
                 barre(s, (x, 0.5, -0.14), (x + penche(graine + k, 0.03), 1.33, -0.15), 0.022, 5, "bois", ctx.un("bois_clair", k))
                 if forge:
                     boite(s, x - 0.08, x + 0.08, 0.42, 0.52, -0.18, -0.1, "metal", fer[k % 2])
                 else:
-                    # Fer de hache: lame claire du côté de l'avant.
-                    s.morceau([(x - 0.03, 0.44, -0.18), (x + 0.03, 0.44, -0.18), (x + 0.12, 0.36, -0.15), (x + 0.12, 0.6, -0.15), (x - 0.03, 0.58, -0.18), (x + 0.03, 0.58, -0.18),
-                               (x - 0.03, 0.44, -0.11), (x + 0.03, 0.44, -0.11), (x + 0.12, 0.36, -0.13), (x + 0.12, 0.6, -0.13), (x - 0.03, 0.58, -0.11), (x + 0.03, 0.58, -0.11)],
-                              [(0, 1, 2, 3, 5, 4), (6, 7, 8, 9, 11, 10), (2, 3, 9, 8), (0, 1, 7, 6), (4, 5, 11, 10), (1, 2, 8, 7), (5, 3, 9, 11), (0, 4, 10, 6)],
-                              "metal", fer[1], dessus=ctx.un("fer_clair"))
+                    # Fer de hache: une tête carrée sur le manche et une lame évasée qui la prolonge, en
+                    # deux solides fermés qui se touchent (la lame est sur le plan de la tête).
+                    boite(s, x - 0.03, x + 0.03, 0.44, 0.58, -0.18, -0.11, "metal", fer[1], dessus=ctx.un("fer_clair"))
+                    prisme(s, "z", -0.18, -0.11, [(x + 0.03, 0.44), (x + 0.12, 0.36), (x + 0.12, 0.6), (x + 0.03, 0.58)], "metal", fer[1], dessus=ctx.un("fer_clair"))
     elif sorte == "enclume":
         # Enclume sur son billot; la bigorne pointe vers l'est, le forgeron se tient devant (+z).
         colonne(s, 0, 0, 0, 0.5, 0.24, 8, "bois", bois[1], dessus=ctx.un("bois_coupe"), tremble=0.008)
@@ -942,11 +945,11 @@ def _meuble(sorte: str, entree: dict, ctx: Contexte, graine: float, vide: bool) 
         for i in range(4):
             for j in range(3):
                 boite(s, -0.42 + i * 0.21, -0.42 + (i + 1) * 0.21, 0.8, 0.808, -0.37 + j * 0.213, -0.37 + (j + 1) * 0.213, "etoffe", nappe_c[(i + j) % 2], tremble=0.0, sans="y-")
-        boite(s, -0.42, 0.42, 0.62, 0.808, 0.27, 0.275, "etoffe", nappe_c[0], tremble=0.0, sans="y- y+ z-")
+        boite(s, -0.42, 0.42, 0.62, 0.808, 0.27, 0.275, "etoffe", nappe_c[0], tremble=0.0, sans="")
         s.box(0.42, 0.03, 0.42, at(-0.05, 0.823, -0.05, 0.3), "bois", ctx.un("bois_clair"), tremble=0.002)
         if not vide:
             s.tube([(-0.05, 0.838, -0.05, 0.17), (-0.05, 0.89, -0.05, 0.18), (-0.05, 0.915, -0.05, 0.14)], 10, "fruit", ctx.un("tourte"), bouts=(False, True), coupe=ctx.un("tourte", 1))
-        s.box(0.22, 0.17, 0.02, at(0.26, 0.9, -0.22, -0.3, -0.25), "bois", ctx.un("ardoise"), tremble=0.002)
+        s.box(0.22, 0.17, 0.02, at(0.26, 0.9, -0.22, -0.3, -0.25), "bois", ctx.un("ardoise"), tremble=0.002, sans="")
         notice["top"] = 0.8
     elif sorte == "miroir":
         # Psyché: deux montants sur patins tenus par une traverse basse, la glace dans son cadre,
@@ -993,11 +996,15 @@ def _meuble(sorte: str, entree: dict, ctx: Contexte, graine: float, vide: bool) 
             boite(s, sx * 0.36 - 0.04, sx * 0.36 + 0.04, 0, 0.12, -0.32, -0.24, "metal", fer[1], sans="y- y+")
         boite(s, -0.34, -0.04, 0.42, 0.74, 0.12, 0.14, "metal", fer[0], sans="y- z-")
         boite(s, 0.02, 0.34, 0.2, 0.74, 0.12, 0.14, "metal", fer[0], sans="y- z-")
+        # Barre de laiton devant le four, tenue à la façade par deux pattes.
         barre(s, (-0.38, 0.78, 0.18), (0.38, 0.78, 0.18), 0.012, 4, "metal", laiton)
+        for sx in (-1, 1):
+            barre(s, (sx * 0.38, 0.78, 0.115), (sx * 0.38, 0.78, 0.18), 0.012, 4, "metal", laiton)
         for x in (-0.18, 0.18):
             colonne(s, x, -0.14, 0.86, 0.875, 0.12, 8, "metal", ctx.un("fer_clair"))
         s.tube([(-0.18, 0.875, -0.14, 0.11), (-0.18, 1.0, -0.14, 0.12)], 8, "metal", ctx.un("email", 1), bouts=(False, True), coupe=ctx.un("fer"))
-        colonne(s, 0.26, -0.33, 0.86, 1.9, 0.07, 7, "metal", fer[0])
+        # Tuyau: il monte de la plaque, tourne et entre dans le mur du fond (le conduit est dans la maçonnerie).
+        s.tube([(0.26, 0.86, -0.33, 0.07), (0.26, 1.9, -0.33, 0.07), (0.26, 2.0, -0.4, 0.07), (0.26, 2.0, -0.49, 0.07)], 7, "metal", fer[0], bouts=(True, True))
         notice["top"] = 0.84
     else:
         raise SystemExit(f"{entree['id']}: sorte de meuble inconnue « {sorte} »")
@@ -1080,12 +1087,15 @@ def luminaire(entree: dict, ctx: Contexte) -> list[dict]:
         s.tube([(0, 2.62, 0.55, 0.07), (0, 2.5, 0.55, 0.15), (0, 2.32, 0.55, 0.17), (0, 2.18, 0.55, 0.12), (0, 2.12, 0.55, 0.04)], 8, "flamme", ctx.un("verre_lampe"), bouts=(False, True))
         # Lèvre de l'abat-jour éclairée par en dessous: un liseré qui luit tout autour du bord, vu
         # de n'importe quel côté (le globe, lui, peut être caché par le poteau).
-        s.tube([(0, 2.6, 0.55, 0.265), (0, 2.555, 0.55, 0.255)], 8, "flamme", ctx.un("verre_lampe"), bouts=(False, False))
+        # Une bande à deux faces (jamais vue de dos), pas un tube ouvert dont on verrait le dedans.
+        lip = ctx.un("verre_lampe")
+        v = [(math.cos(i / 8 * math.tau) * r, y, 0.55 + math.sin(i / 8 * math.tau) * r) for y, r in ((2.6, 0.265), (2.555, 0.255)) for i in range(8)]
+        s.morceau(v, [(i, (i + 1) % 8, 8 + (i + 1) % 8, 8 + i) for i in range(8)], "flamme", lip, coeur=(0, 2.58, 0.55), double=True, envers=lip)
         foyer = [0.0, 2.36, 0.55]
     elif sorte == "lanterne-murale":
         # Lanterne de porte: platine vissée au mur (le mur est derrière, en -z), potence en col de
         # cygne, lanterne à quatre vitres à 2,3 m: au-dessus d'une tête, sous le linteau de l'étage.
-        boite(s, -0.07, 0.07, 2.08, 2.52, 0.0, 0.03, "metal", fer[0], tremble=0.0, sans="y- z-")
+        boite(s, -0.07, 0.07, 2.08, 2.52, 0.0, 0.03, "metal", fer[0], tremble=0.0, sans="")
         barre(s, (0, 2.46, 0.03), (0, 2.6, 0.34), 0.016, 4, "metal", fer[1], bouts=(False, False))
         barre(s, (0, 2.14, 0.03), (0, 2.56, 0.26), 0.012, 3, "metal", fer[1], bouts=(False, False))
         barre(s, (0, 2.6, 0.34), (0, 2.52, 0.34), 0.012, 3, "metal", fer[1], bouts=(False, False))

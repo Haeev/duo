@@ -882,10 +882,10 @@
    },
    "source": "recoltables-aubrune",
    "top": 0.76,
-   "triangles": 414,
+   "triangles": 422,
    "trianglesParMateriau": {
     "bois": 50,
-    "etoffe": 26,
+    "etoffe": 34,
     "fruit": 74,
     "vitre": 264
    }
@@ -1377,8 +1377,8 @@
    "pourquoi": "pile de livres sur la table de chevet ou le buffet",
    "size": {
     "d": 0.199,
-    "h": 0.187,
-    "w": 0.263
+    "h": 0.19,
+    "w": 0.26
    },
    "source": "recoltables-aubrune",
    "triangles": 40,
@@ -1720,14 +1720,14 @@
    "file": "aubrune-objets.glb",
    "pourquoi": "seau de zinc à anse, l'eau de la pompe pour la cuisine",
    "size": {
-    "d": 0.304,
+    "d": 0.297,
     "h": 0.405,
     "w": 0.313
    },
    "source": "recoltables-aubrune",
-   "triangles": 56,
+   "triangles": 112,
    "trianglesParMateriau": {
-    "metal": 56
+    "metal": 112
    }
   },
   "butee-de-quilles": {
@@ -1872,10 +1872,10 @@
     "w": 0.94
    },
    "source": "recoltables-aubrune",
-   "triangles": 124,
+   "triangles": 144,
    "trianglesParMateriau": {
-    "bois": 10,
-    "etoffe": 74,
+    "bois": 12,
+    "etoffe": 92,
     "metal": 40
    }
   },
@@ -1892,9 +1892,9 @@
    },
    "source": "recoltables-aubrune",
    "top": 0.98,
-   "triangles": 205,
+   "triangles": 207,
    "trianglesParMateriau": {
-    "bois": 52,
+    "bois": 54,
     "metal": 10,
     "vitre": 143
    }
@@ -1932,11 +1932,11 @@
    },
    "source": "recoltables-aubrune",
    "top": 0.98,
-   "triangles": 194,
+   "triangles": 213,
    "trianglesParMateriau": {
     "bois": 52,
-    "etoffe": 13,
-    "metal": 72,
+    "etoffe": 16,
+    "metal": 88,
     "vitre": 57
    }
   },
@@ -1953,11 +1953,11 @@
    },
    "source": "recoltables-aubrune",
    "top": 1.18,
-   "triangles": 354,
+   "triangles": 378,
    "trianglesParMateriau": {
-    "bois": 172,
-    "fruit": 170,
-    "vitre": 12
+    "bois": 178,
+    "fruit": 176,
+    "vitre": 24
    }
   },
   "comptoir-mercerie": {
@@ -4030,15 +4030,15 @@
    "file": "aubrune-meubles.glb",
    "pourquoi": "cuisinière de fonte émaillée contre le mur: foyer, four, tuyau qui monte derrière",
    "size": {
-    "d": 0.624,
-    "h": 1.9,
+    "d": 0.682,
+    "h": 2.063,
     "w": 0.861
    },
    "source": "recoltables-aubrune",
    "top": 0.84,
-   "triangles": 165,
+   "triangles": 222,
    "trianglesParMateriau": {
-    "metal": 165
+    "metal": 222
    }
   },
   "dead-branches": {
@@ -4106,14 +4106,14 @@
     "yaw": true
    },
    "size": {
-    "d": 0.731,
-    "h": 0.255,
-    "w": 0.708
+    "d": 0.778,
+    "h": 0.206,
+    "w": 0.723
    },
    "source": "recoltables-aubrune",
-   "triangles": 72,
+   "triangles": 80,
    "trianglesParMateriau": {
-    "pierre": 16,
+    "pierre": 24,
     "terre": 56
    }
   },
@@ -4129,9 +4129,9 @@
     "w": 0.96
    },
    "source": "recoltables-aubrune",
-   "triangles": 52,
+   "triangles": 80,
    "trianglesParMateriau": {
-    "etoffe": 40,
+    "etoffe": 68,
     "metal": 12
    }
   },
@@ -4278,10 +4278,10 @@
     "bare": "etal-bare"
    },
    "top": 0.8,
-   "triangles": 244,
+   "triangles": 252,
    "trianglesParMateriau": {
-    "bois": 70,
-    "etoffe": 126,
+    "bois": 72,
+    "etoffe": 132,
     "fruit": 48
    }
   },
@@ -4301,10 +4301,10 @@
     "state": "bare"
    },
    "top": 0.8,
-   "triangles": 196,
+   "triangles": 204,
    "trianglesParMateriau": {
-    "bois": 70,
-    "etoffe": 126
+    "bois": 72,
+    "etoffe": 132
    }
   },
   "fence": {
@@ -4889,14 +4889,14 @@
    "file": "aubrune-objets.glb",
    "pourquoi": "bûches rangées à côté du poêle, sections vers la pièce: on se sert sans aller au bûcher",
    "size": {
-    "d": 0.583,
-    "h": 0.56,
-    "w": 0.626
+    "d": 0.596,
+    "h": 0.31,
+    "w": 0.5
    },
    "source": "recoltables-aubrune",
-   "triangles": 120,
+   "triangles": 130,
    "trianglesParMateriau": {
-    "bois": 120
+    "bois": 130
    }
   },
   "insect-spot": {
@@ -5564,11 +5564,11 @@
     "w": 0.173
    },
    "source": "recoltables-aubrune",
-   "triangles": 135,
+   "triangles": 149,
    "trianglesParMateriau": {
     "flamme": 47,
-    "metal": 60,
-    "vitre": 28
+    "metal": 64,
+    "vitre": 38
    }
   },
   "passenger-coach": {
@@ -5611,9 +5611,9 @@
     "w": 0.667
    },
    "source": "recoltables-aubrune",
-   "triangles": 14,
+   "triangles": 18,
    "trianglesParMateriau": {
-    "bois": 8,
+    "bois": 12,
     "etoffe": 6
    }
   },
@@ -5624,15 +5624,15 @@
    "file": "aubrune-objets.glb",
    "pourquoi": "médaillon ovale doré: la photographie de mariage, dans la chambre",
    "size": {
-    "d": 0.056,
+    "d": 0.061,
     "h": 1.88,
     "w": 0.38
    },
    "source": "recoltables-aubrune",
-   "triangles": 77,
+   "triangles": 95,
    "trianglesParMateriau": {
-    "etoffe": 49,
-    "metal": 28
+    "etoffe": 59,
+    "metal": 36
    }
   },
   "picture-portrait": {
@@ -5647,9 +5647,9 @@
     "w": 0.367
    },
    "source": "recoltables-aubrune",
-   "triangles": 15,
+   "triangles": 19,
    "trianglesParMateriau": {
-    "bois": 8,
+    "bois": 12,
     "etoffe": 7
    }
   },
@@ -5661,7 +5661,7 @@
    "pourquoi": "plan de travail contre le mur, à 88 cm: on y pétrit et on y coupe, les pots dessous",
    "size": {
     "d": 0.624,
-    "h": 0.995,
+    "h": 0.98,
     "w": 1.867
    },
    "source": "recoltables-aubrune",
@@ -5711,10 +5711,10 @@
     "w": 0.53
    },
    "source": "recoltables-aubrune",
-   "triangles": 166,
+   "triangles": 182,
    "trianglesParMateriau": {
     "bois": 10,
-    "flamme": 86,
+    "flamme": 102,
     "metal": 60,
     "pierre": 10
    }
@@ -5987,10 +5987,10 @@
    "states": {
     "bare": "ratelier-bare"
    },
-   "triangles": 168,
+   "triangles": 174,
    "trianglesParMateriau": {
     "bois": 108,
-    "metal": 60
+    "metal": 66
    }
   },
   "ratelier-bare": {
@@ -6165,24 +6165,24 @@
    }
   },
   "rug-round": {
-   "bottom": 0.012,
+   "bottom": 0.0,
    "budget": 150,
    "family": "objet",
    "file": "aubrune-objets.glb",
    "pourquoi": "tapis rond tressé de chiffons, sous la table ou devant le lit (2 x 2 cases)",
    "size": {
-    "d": 1.755,
+    "d": 1.8,
     "h": 0.012,
     "w": 1.8
    },
    "source": "recoltables-aubrune",
-   "triangles": 126,
+   "triangles": 132,
    "trianglesParMateriau": {
-    "etoffe": 126
+    "etoffe": 132
    }
   },
   "rug-runner": {
-   "bottom": 0.012,
+   "bottom": 0.0,
    "budget": 150,
    "family": "objet",
    "file": "aubrune-objets.glb",
@@ -6193,9 +6193,9 @@
     "w": 2.72
    },
    "source": "recoltables-aubrune",
-   "triangles": 26,
+   "triangles": 130,
    "trianglesParMateriau": {
-    "etoffe": 26
+    "etoffe": 130
    }
   },
   "semaphore": {
@@ -6274,14 +6274,14 @@
    "pourquoi": "tonnelet de cidre couché sur son chantier, robinet vers la pièce",
    "size": {
     "d": 0.494,
-    "h": 0.48,
+    "h": 0.46,
     "w": 0.48
    },
    "source": "recoltables-aubrune",
-   "triangles": 122,
+   "triangles": 148,
    "trianglesParMateriau": {
-    "bois": 80,
-    "metal": 42
+    "bois": 64,
+    "metal": 84
    }
   },
   "stone": {
@@ -6553,15 +6553,15 @@
    "file": "aubrune-fetes.glb",
    "pourquoi": "tonneau de cidre du café mis en perce sur la route: debout sur son chantier, robinet devant, cruche dessous",
    "size": {
-    "d": 0.813,
+    "d": 0.79,
     "h": 1.11,
     "w": 0.688
    },
    "source": "recoltables-aubrune",
-   "triangles": 315,
+   "triangles": 479,
    "trianglesParMateriau": {
-    "bois": 108,
-    "metal": 108,
+    "bois": 160,
+    "metal": 220,
     "vitre": 99
    }
   },
@@ -6572,14 +6572,14 @@
    "file": "aubrune-objets.glb",
    "pourquoi": "boîtes de fer peintes: sucre, café, farine",
    "size": {
-    "d": 0.111,
+    "d": 0.11,
     "h": 0.2,
     "w": 0.325
    },
    "source": "recoltables-aubrune",
-   "triangles": 54,
+   "triangles": 84,
    "trianglesParMateriau": {
-    "etoffe": 6,
+    "etoffe": 36,
     "metal": 48
    }
   },
@@ -7007,15 +7007,15 @@
    "pourquoi": "cagette de la récolte au sol de la cuisine ou devant l'épicerie: choux, pommes de terre, carottes",
    "size": {
     "d": 0.431,
-    "h": 0.36,
+    "h": 0.274,
     "w": 0.63
    },
    "source": "recoltables-aubrune",
-   "triangles": 209,
+   "triangles": 221,
    "trianglesParMateriau": {
-    "bois": 120,
-    "fruit": 83,
-    "tige": 6
+    "bois": 132,
+    "fruit": 85,
+    "tige": 4
    }
   },
   "veined-pebbles": {
@@ -7048,9 +7048,9 @@
     "w": 0.361
    },
    "source": "recoltables-aubrune",
-   "triangles": 103,
+   "triangles": 115,
    "trianglesParMateriau": {
-    "bois": 46,
+    "bois": 58,
     "metal": 55,
     "vitre": 2
    }
@@ -7075,28 +7075,28 @@
     "w": 0.38
    },
    "source": "recoltables-aubrune",
-   "triangles": 82,
+   "triangles": 86,
    "trianglesParMateriau": {
     "flamme": 8,
-    "metal": 74
+    "metal": 78
    }
   },
   "wall-shelf": {
-   "bottom": 1.28,
+   "bottom": 1.2973,
    "budget": 150,
    "family": "objet",
    "file": "aubrune-objets.glb",
    "pourquoi": "étagère à 1,5 m sur deux consoles: confitures, livres, pichet, à portée de main",
    "size": {
     "d": 0.223,
-    "h": 1.724,
+    "h": 1.723,
     "w": 0.842
    },
    "source": "recoltables-aubrune",
-   "triangles": 104,
+   "triangles": 148,
    "trianglesParMateriau": {
-    "bois": 12,
-    "etoffe": 16,
+    "bois": 52,
+    "etoffe": 20,
     "vitre": 76
    }
   },
@@ -7297,17 +7297,17 @@
    "family": "bois",
    "file": "aubrune-recoltes.glb",
    "size": {
-    "d": 0.503,
-    "h": 0.786,
-    "w": 0.877
+    "d": 0.456,
+    "h": 0.783,
+    "w": 0.849
    },
    "source": "recoltables-aubrune",
    "states": {
     "bare": "woodpile-bare"
    },
-   "triangles": 300,
+   "triangles": 274,
    "trianglesParMateriau": {
-    "bois": 300
+    "bois": 274
    }
   },
   "woodpile-bare": {
@@ -7316,18 +7316,18 @@
    "family": "bois",
    "file": "aubrune-recoltes.glb",
    "size": {
-    "d": 0.468,
-    "h": 0.786,
-    "w": 0.877
+    "d": 0.423,
+    "h": 0.783,
+    "w": 0.849
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "woodpile",
     "state": "bare"
    },
-   "triangles": 110,
+   "triangles": 122,
    "trianglesParMateriau": {
-    "bois": 110
+    "bois": 122
    }
   }
  }
