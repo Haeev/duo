@@ -641,3 +641,9 @@ Urgence 2, le jeu n'est pas au niveau:
 - **Hygiène**: plafonnée à 60 à Aubrune (pompes seulement; ni baquet posé dans la maison ni salle d'eau).
 
 Le client, à 22 h 20: « la version pc tourne fluide aussi du coup ». La fluidité sur le PC n'est plus un blocage (pas de chiffre F9 pour l'instant). Plan de fin d'Aubrune demandé par le client à 22 h 12, rangé du plus petit effort au plus gros: `plan-fin-aubrune.md`.
+
+## Reprise du 4 décembre
+
+- Le client reprend le projet après trois semaines. Journée consacrée aux outils de conception du studio: `docs/production/atelier.md`.
+- Corrections du 11 novembre au soir (17 commits, jamais publiés): « retien ce contenue, on va l'integrer aussi a d'autres avancé ». Pas de 0.22.1 à part: elles partiront avec les avancées suivantes.
+- Ordre fixé par le client: 1. les outils pour mieux développer le jeu; 2. une revue de l'état actuel du jeu (avec ces outils); 3. la suite.
