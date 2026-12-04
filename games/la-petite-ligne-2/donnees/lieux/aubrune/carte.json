@@ -670,20 +670,20 @@
     {
       "id": "cafe-terrasse-chaise-o",
       "type": "chaise",
-      "x": 255.5,
-      "y": 111.5,
-      "rotation": 1,
+      "x": 249.5,
+      "y": 112.5,
+      "rotation": 2,
       "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }],
-      "pourquoi": "la terrasse du café: une chaise à l'ouest du tonneau qui sert de table, face à lui, sur l'herbe rase en face de la porte"
+      "pourquoi": "la terrasse du café: faute de place au tonneau (nord = route où rien de solide ne se pose, est = poteau indicateur, sud = autre chaise, ouest = piste), la chaise passe au bout ouest de la terrasse, sous l'ardoise du plat du jour, tournée vers elle: on s'y assoit pour lire le menu et attendre sa place; hors de la piste, des rigoles et de la butée"
     },
     {
       "id": "cafe-terrasse-chaise-s",
       "type": "chaise",
-      "x": 256.5,
+      "x": 256.6,
       "y": 112.5,
       "rotation": 2,
       "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }],
-      "pourquoi": "la terrasse du café: une seconde chaise au sud du tonneau, face à lui et à la porte du café, à la lisière des jardins de la Rive"
+      "pourquoi": "la terrasse du café: une seconde chaise au sud du tonneau, face à lui et à la porte du café, à la lisière des jardins de la Rive; hors de la piste (qui s'arrête à x 256) et de ses rigoles, le panneau du carrefour fermant l'est"
     },
     {
       "id": "banc-ponton",
@@ -1815,7 +1815,7 @@
     {
       "id": "cafe-friche-1",
       "type": "herbes-hautes",
-      "x": 252.5,
+      "x": 256.6,
       "y": 112.5,
       "rotation": 0,
       "when": [
@@ -1824,13 +1824,13 @@
           "condition": { "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }
         }
       ],
-      "pourquoi": "la terrasse du café en friche tant qu'il est fermé: l'herbe a poussé là où Colette remettra ses chaises"
+      "pourquoi": "la terrasse du café en friche tant qu'il est fermé: la touffe pousse à la place de la chaise sud de Colette, sous le tonneau-table, hors de la piste de quilles"
     },
     {
       "id": "cafe-friche-2",
       "type": "herbes-hautes",
-      "x": 254.5,
-      "y": 111.5,
+      "x": 249.5,
+      "y": 112.5,
       "rotation": 0,
       "when": [
         {
@@ -1838,7 +1838,7 @@
           "condition": { "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }
         }
       ],
-      "pourquoi": "la terrasse du café en friche tant qu'il est fermé: une seconde touffe en face de la porte close"
+      "pourquoi": "la terrasse du café en friche tant qu'il est fermé: la touffe pousse à la place de la chaise de Colette, au pied de l'ardoise, sur l'herbe, hors de la piste de quilles"
     },
     {
       "id": "ecole-friche-1",
@@ -2585,11 +2585,11 @@
     {
       "id": "cafe-ardoise",
       "type": "ardoise-a-craie",
-      "x": 253.5,
+      "x": 249.5,
       "y": 111.5,
       "rotation": 2,
       "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }],
-      "pourquoi": "l'ardoise du plat du jour, sur l'herbe de la terrasse, face au nord: on la lit depuis la Grand-Route et depuis la porte du café, à 5 m"
+      "pourquoi": "l'ardoise du plat du jour, sur l'herbe en face du café, au bout ouest de la terrasse, face au nord: on la lit depuis la Grand-Route et depuis la porte du café; hors de la piste (elle s'arrête à x 250,2) et de l'élan des joueurs (à l'est); la façade du café est bordée par la route où rien de solide ne peut se poser"
     },
     {
       "id": "tableau-horaires",
