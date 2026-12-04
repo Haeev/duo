@@ -41,6 +41,9 @@
   {"id": "eglise-chaises-2", "type": "chaise", "x": 7.5, "y": 10.5, "rotation": 2, "pourquoi": "deuxième chaise de renfort, rangée contre la première"},
   {"id": "eglise-tronc", "type": "coffre", "x": 12.5, "y": 10.5, "rotation": 2, "pourquoi": "le tronc des pauvres (coffre à fente), contre le mur sud à l'est du portail: on y glisse son obole en sortant, sans entrer dans la rangée des bancs"},
   {"id": "eglise-cierges", "type": "tablette", "x": 17.5, "y": 0.5, "rotation": 0, "pourquoi": "la tablette des intentions, contre le mur nord près du chœur: on y dépose le cahier où les fidèles notent leurs prières avant de passer devant l'autel (le porte-cierges manque au catalogue)"},
+  {"id": "eglise-fonts", "type": "fonts-baptismaux", "x": 8.5, "y": 10.5, "rotation": 2, "pourquoi": "les fonts baptismaux près du portail, contre le mur sud: on baptise à l'entrée de l'église, et ils ferment la rangée de chaises sans entrer dans le dégagement de la porte"},
+  {"id": "eglise-porte-cierges", "type": "porte-cierges", "x": 16.5, "y": 0.5, "rotation": 0, "pourquoi": "le porte-cierges à côté de la tablette des intentions: on allume un cierge en déposant sa prière, avant de passer devant l'autel"},
+  {"id": "eglise-confessionnal", "type": "confessionnal", "x": 10, "y": 0.5, "rotation": 0, "pourquoi": "le confessionnal dos au mur nord, entre deux bancs: on s'y confie à l'écart de l'allée et du portail, sans gêner l'accès au chœur"},
   {"id": "eglise-seau", "type": "seau", "x": 4.5, "y": 7.5, "rotation": 0, "pourquoi": "et son seau, de l'autre côté de l'arc"}
  ],
  "points": [

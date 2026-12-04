@@ -44,6 +44,22 @@
       "pourquoi": "la caisse de sable et de chiffons du sonneur, contre le mur nord entre les deux fenêtres: la chambre des cloches s'entretient, le plus loin de l'escalier"
     },
     {
+      "id": "clocher-echelle",
+      "type": "echelle-de-meunier",
+      "x": 3.5,
+      "y": 0.5,
+      "rotation": 0,
+      "pourquoi": "l'échelle de meunier dressée contre le mur nord à l'est de la caisse de sable: elle monte aux abat-sons, loin de l'escalier et sans traverser la chambre"
+    },
+    {
+      "id": "clocher-corde",
+      "type": "corde-de-cloche",
+      "x": 4.5,
+      "y": 2.5,
+      "rotation": 3,
+      "pourquoi": "la corde de cloche pendue au mur est, dans l'axe de la cloche: le sonneur la tire depuis la chambre sans passer derrière l'axe"
+    },
+    {
       "id": "clocher-caisse-outils",
       "type": "caisse",
       "x": 4.5,

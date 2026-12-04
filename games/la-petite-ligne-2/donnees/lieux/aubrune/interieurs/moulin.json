@@ -147,6 +147,14 @@
       "pourquoi": "le tonnelet d'huile pour l'arbre de la roue, du côté du pignon qu'il graisse"
     },
     {
+      "id": "moulin-bascule",
+      "type": "bascule-de-meunier",
+      "x": 5.5,
+      "y": 1.5,
+      "rotation": 3,
+      "pourquoi": "la bascule de meunier près de la pile de sacs de farine du jour, à côté de la porte: on pèse les sacs avant de les charger pour la livraison de Berthe; elle est hors de l'allée de la porte, du passage vers l'escalier et des cases de Berthe"
+    },
+    {
       "id": "moulin-moutures",
       "type": "pile-de-livres",
       "x": 6.3,

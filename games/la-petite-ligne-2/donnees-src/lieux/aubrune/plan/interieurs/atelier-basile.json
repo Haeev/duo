@@ -34,6 +34,8 @@
   {"id": "atelier-basile-etagere-en-cours", "type": "etagere-sauge", "x": 5.5, "y": 6.5, "rotation": 2, "pourquoi": "l'étagère commandée, montée à sec contre le mur sud en attendant ses tablettes: les côtés sont collés, elle sèche loin du feu"},
   {"id": "atelier-basile-grumes", "type": "tas-de-buches", "x": 6.5, "y": 4.5, "rotation": 0, "pourquoi": "les billes de chêne en attente de sciage, à portée du second établi, hors de la route de la porte"},
   {"id": "atelier-basile-table-travail", "type": "table-a-manger", "x": 5, "y": 4.5, "rotation": 0, "pourquoi": "la table de débit au centre de l'atelier: Basile y trace et assemble les pièces, on peut en faire le tour pour tenir les grandes planches; hors du passage de la porte à son poste"},
+  {"id": "basile-chevalet", "type": "chevalet-de-sciage", "x": 6.5, "y": 5.5, "rotation": 0, "pourquoi": "le chevalet de sciage juste au sud des billes de chêne: on y couche une bille pour la scier, sans l'écarter du tas; il est hors des rangées devant l'établi, de la porte, de l'étal et de l'ardoise"},
+  {"id": "basile-meuble-en-chantier", "type": "meuble-en-chantier", "x": 4.5, "y": 6.5, "rotation": 2, "pourquoi": "le meuble en chantier dos au mur sud, face à la table de débit: Basile y assemble les pièces tracées sur la table, à deux pas; il reste hors des rangées 1 à 3 devant l'établi et loin de la porte, de l'étal et de l'ardoise"},
   {"id": "atelier-basile-lampe", "type": "lampe-a-petrole", "x": 3.23, "y": 0.35, "rotation": 0, "on": "basile-etabli", "pourquoi": "la lampe de l'établi, au bout, loin des copeaux du rabot"}
  ],
  "points": [
