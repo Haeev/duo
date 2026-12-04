@@ -569,14 +569,18 @@ const PAINTERS: Record<number, Painter> = {
     for (let i = 0; i < 4; i += 1) {
       const x = ink.random() * SIZE;
       const y = ink.random() * SIZE;
-      const r = 6 + ink.random() * 7;
+      // Noeud en oeil étiré le long du fil, petit et ouvert: un losange fermé de 15 à 30 cm se
+      // lisait comme un caillou du sol peint sur une porte ou une aube (revue n° 4, N4).
+      const r = 3 + ink.random() * 4;
       const knot: Point[] = [
-        [x - r * 1.5, y],
-        [x - r * 0.4, y - r * 0.7],
-        [x + r * 1.4, y],
-        [x - r * 0.3, y + r * 0.7],
+        [x - r * 1.7, y],
+        [x - r * 0.6, y - r * 0.5],
+        [x + r * 0.6, y - r * 0.5],
+        [x + r * 1.7, y],
+        [x + r * 0.6, y + r * 0.5],
+        [x - r * 0.6, y + r * 0.5],
       ];
-      outline(ink, knot, 2.2, 0);
+      outline(ink, knot, 2, 0.35);
       raise(relief, knot, 0.2);
     }
     for (let i = 0; i < 5; i += 1)
@@ -588,15 +592,14 @@ const PAINTERS: Record<number, Painter> = {
     for (let i = 0; i < 12; i += 1) {
       const x = ink.random() * SIZE;
       const y = ink.random() * SIZE;
-      const r = 7 + ink.random() * 14;
-      const chip: Point[] = [
-        [x - r, y],
-        [x, y - r * 0.6],
-        [x + r, y + r * 0.1],
-        [x + r * 0.2, y + r * 0.7],
-      ];
-      raise(relief, chip, 0.05);
-      outline(ink, chip, 2.2, 0.45);
+      // Éclat: deux côtés seulement, de 3 à 8 cm. Fermé et grand (jusqu'à 30 cm), il dessinait
+      // au pied des murs un losange pris pour un caillou du sol (revue n° 4, N4).
+      const r = 4 + ink.random() * 6;
+      const left: Point = [x - r, y];
+      const top: Point = [x, y - r * 0.6];
+      const low: Point = [x + r * 0.2, y + r * 0.7];
+      raise(relief, [left, top, [x + r, y + r * 0.1], low], 0.05);
+      stroke(ink, [low, left, top], 2.2, 1.4);
     }
     for (let i = 0; i < 5; i += 1) {
       let x = ink.random() * SIZE;
