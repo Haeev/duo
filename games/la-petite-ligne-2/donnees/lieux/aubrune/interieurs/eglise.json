@@ -199,6 +199,22 @@
       "pourquoi": "deuxième rang du côté nord, tourné vers l'autel à l'est: le côté nord garde ses cinq rangs au pas de 2 m; le côté sud n'a que quatre rangs car le portail et son dégagement de 1,5 m coupent le deuxième"
     },
     {
+      "id": "eglise-banc-nord-0",
+      "type": "banc-d-eglise",
+      "x": 6.5,
+      "y": 3,
+      "rotation": 1,
+      "pourquoi": "premier banc du côté nord de l'allée, au fond de la nef contre la cloison du clocher: rangs au pas de 2 m, le plus serré que permettent les cases d'un mètre et le passage de 0,75 m devant chaque banc; il tient la nef pleine jusqu'au clocher sans gêner l'arcade de la base du clocher (y 5 à 7)"
+    },
+    {
+      "id": "eglise-banc-sud-0",
+      "type": "banc-d-eglise",
+      "x": 6.5,
+      "y": 8,
+      "rotation": 1,
+      "pourquoi": "premier banc du côté sud de l'allée, contre la cloison du clocher, au pas de 2 m comme les autres; il reste à 3 m du portail sud (x 10,5) dont le dégagement est libre, et les chaises de renfort sont derrière lui contre le mur sud"
+    },
+    {
       "id": "eglise-seau",
       "type": "seau",
       "x": 4.5,
