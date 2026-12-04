@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "nenuphars-larges",
+  "name": "Tache de nénuphars",
+  "model": "water-lilies-large",
+  "pourquoi": "Tache de nénuphars de 2 m (revue visuelle 3, défaut L4): neuf feuilles de 24 à 64 cm qui ne se chevauchent pas (l'eau se voit entre elles, le bord est découpé) et une fleur ouverte de 20 cm. À plat sur l'eau, dessinée à y = 0; flottante: posée sur des cases d'eau, le rendu la met à la surface de la nappe. Décor inerte, non solide.",
+  "size": {
+    "w": 2,
+    "h": 2
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "nature",
+    "floats": true
+  }
+}

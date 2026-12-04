@@ -298,6 +298,13 @@ buis = ["#E4C57C", "#CDA55C"]
 peint_volet = ["#638784"]
 peint_tuile = ["#AD6244"]
 ballast = ["#9C958A", "#8A8378", "#ABA498"]
+# Revue n° 3 (2026-12-04): moellons du coursier pris aux pierres des berges du relief
+# (`RELIEF_SETTINGS.bank.stoneColors`); brique sombre et charbon du foyer de forge; chemin de couloir
+# brique et ocre (le bleu et la sauge se lisaient comme une plaque de verre sous la lampe du café).
+pierre_berge = ["#B9B2A0", "#9C9484", "#CFC8B4", "#8F8A7C"]
+brique_forge = ["#7A3E2C", "#6A3526", "#874632"]
+charbon = ["#2E2A28", "#3A3430"]
+tresse_chemin = ["#A8553F", "#E6D6B2", "#D09A4A", "#B86A3C"]
 
 # ---------------------------------------------------------------- essences d'arbres
 # Une essence = des champs, aucun code (recette: README, « Ajouter une essence d'arbre »).
@@ -1994,7 +2001,7 @@ id = "douche"
 famille = "salle-d-eau"
 sorte = "douche"
 graine = 1801
-pourquoi = "cabine de douche d'une case, dos au mur: bac de zinc de 0,88 m et son caillebotis, tuyau de cuivre derrière le bac, robinet à 1,05 m, pomme d'arrosoir à 1,91 m au-dessus du milieu du bac; tringle en L à 2,05 m sur les deux côtés libres (sous une porte de 2,10 m), rideau de toile crème tiré aux trois quarts, ouverture de 36 cm côté cloison, on entre par devant"
+pourquoi = "cabine de douche d'une case, dos au mur: bac de zinc de 0,88 m et son caillebotis, tuyau de cuivre derrière le bac, robinet à 1,05 m, pomme d'arrosoir à 1,91 m au-dessus du milieu du bac; tringle en L à 2,05 m sur les deux côtés libres (sous une porte de 2,10 m); rideau de toile bleu de lin plissé à ourlet crème (revue n° 3, L7: la cabine crème à plis droits se lisait comme une armoire), tiré sur le flanc libre et le tiers de la façade, bas à 32 cm: bac et pomme se voient de la caméra"
 
 [[modeles]]
 id = "porte-serviette"
@@ -2199,18 +2206,18 @@ pourquoi = "tronçon d'arbre de roue en chêne (34 cm, 90 cm de long, axe à 2,2
 [[modeles]]
 id = "mill-flume"
 famille = "mobilier"
-sorte = "coursier-du-moulin"
+sorte = "coursier-encastre"
 graine = 2109
-budget = 500
-pourquoi = "coursier bas du moulin (remplace la goulotte haute, sans source d'eau au plan): auge de bois de 1,32 m sur 4,2 m posée au sol sous la roue, eau à 57 cm (le bas des aubes est à 45 cm), vanne à crémaillère levée de 30 cm, manivelle à 1,12 m; origine au pied de l'axe de la roue"
+budget = 700
+pourquoi = "coursier encastré du moulin (revue n° 3, L1: l'auge de planches se lisait posée sur l'eau): deux joues basses de moellons gris des berges, arasées au niveau du pré, qui resserrent le canal de 2,24 m à 1,40 m sous la roue; aucun fond ni plan d'eau, l'eau est celle du bief; vanne de chêne levée en amont, crémaillère et treuil à manivelle; origine au pied de l'axe de la roue, sur le fond du bief"
 
 [[modeles]]
 id = "switch-lever"
 famille = "mobilier"
-sorte = "levier-d-aiguille"
+sorte = "levier-a-contrepoids"
 graine = 2111
-budget = 250
-pourquoi = "levier d'aiguille à contrepoids sur son socle de chêne: bras de 62 cm (poignée à 1,33 m), contrepoids de fonte, cible rouge à barre blanche à 1,46 m"
+budget = 300
+pourquoi = "levier d'aiguille à contrepoids (revue n° 3, L3: plus de disque rouge barré ni de fût en parcmètre): deux bouts de traverse, chaise de fonte, bras de fonte bas (axe à 30 cm), boule de 16 cm peinte en blanc posée sur les traverses, tringle vers les lames, petite palette blanche à bord noir à 0,6 m"
 
 [[modeles]]
 id = "garden-gate-double"
@@ -2225,10 +2232,10 @@ pourquoi = "portillon de jardin à deux vantaux à claire-voie (2 x 1 cases), 1,
 [[modeles]]
 id = "reeds"
 famille = "mobilier"
-sorte = "roseaux"
+sorte = "roseaux-en-lames"
 graine = 2301
-budget = 450
-pourquoi = "touffe de roseaux et de massettes de 1,6 à 2 m sur une motte de vase: feuilles en lames de 1 à 1,5 m, cinq tiges de massette, têtes brunes de 26 cm"
+budget = 550
+pourquoi = "touffe de roseaux (revue n° 3, L4: les massettes nues se lisaient comme des branches mortes): douze lames vert-jaune de 0,75 à 1,15 m qui s'arquent vers le dehors, quatre tiges de massette de 6 mm, épis bruns de 22 cm au-dessus des feuilles (1,5 à 1,75 m)"
 
 [[modeles]]
 id = "water-lilies"
@@ -2237,6 +2244,22 @@ sorte = "nenuphars"
 graine = 2303
 budget = 250
 pourquoi = "plaque de quatre feuilles de nénuphar (46 à 55 cm) et d'une fleur de 20 cm, à plat sur l'eau: origine au ras de l'eau, à poser sur une case d'eau"
+
+[[modeles]]
+id = "water-lilies-small"
+famille = "mobilier"
+sorte = "nenuphars-petits"
+graine = 2311
+budget = 120
+pourquoi = "trois feuilles de nénuphar seules (30 à 50 cm), écartées, sans fleur, à plat sur l'eau (revue n° 3, L4: des taches de tailles variées)"
+
+[[modeles]]
+id = "water-lilies-large"
+famille = "mobilier"
+sorte = "nenuphars-larges"
+graine = 2313
+budget = 300
+pourquoi = "tache de nénuphars de 2 m (2 x 2 cases): neuf feuilles de 24 à 64 cm qui ne se chevauchent pas et une fleur de 20 cm, à plat sur l'eau"
 
 [[modeles]]
 id = "driftwood"
@@ -2261,3 +2284,22 @@ sorte = "arrosoir-de-zinc"
 graine = 2309
 budget = 250
 pourquoi = "arrosoir de zinc de dix litres (25 cm de diamètre, 26 cm de haut), long bec à pomme qui monte à 40 cm, anse arrière et anse de transport"
+
+# Revue n° 3 (2026-12-04, `decors_revue3.py`): fiches `foyer-de-forge` (remplace `four` à la forge)
+# et `enseigne-de-forge`. Rien n'est posé sur le plan.
+[[modeles]]
+id = "forge-hearth"
+famille = "mobilier"
+sorte = "foyer-de-forge"
+graine = 2401
+budget = 400
+pourquoi = "foyer de forge (revue n° 3, L2: le four à pain sous la hotte): aire de brique sombre de 0,96 x 0,88 m, rebord à 0,82 m, ouverte dessus sur un lit de braise rouge orangé cerné de charbon, contrecoeur à 1,30 m, tuyère au flanc ouest à 0,81 m (buse du soufflet)"
+
+[[modeles]]
+id = "forge-sign"
+famille = "mobilier"
+sorte = "enseigne-de-forge"
+appui = "mur"
+graine = 2403
+budget = 300
+pourquoi = "enseigne de forge en fer: platine au mur, potence de 0,95 m à 2,78 m et sa jambe de force, fer à cheval forgé de 50 cm pendu par un anneau, branches en bas, bas à 2,12 m"

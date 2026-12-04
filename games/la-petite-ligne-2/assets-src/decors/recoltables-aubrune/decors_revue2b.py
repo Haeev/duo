@@ -1,14 +1,11 @@
-"""Modèles du lot « revue 2b » (2026-12-04): roseaux, nénuphars, bois échoué, bêche plantée, arrosoir de
-zinc, coursier bas du moulin (remplace la goulotte haute). Cahier: `docs/jeux/jeu-1/refonte/revue-visuelle-2-2026-12-04.md`.
+"""Modèles du lot « revue 2b » (2026-12-04): nénuphars, bois échoué, bêche plantée, arrosoir de zinc.
+Cahier: `docs/jeux/jeu-1/refonte/revue-visuelle-2-2026-12-04.md`. Les roseaux et le coursier de ce lot
+ont été refaits par `decors_revue3.py` (revue n° 3: branches mortes, auge posée sur l'eau).
 
 Repères: origine au centre de l'emprise, au sol, x vers l'est, +z vers l'avant (rotation 0), comme
-`decors_revue2.py`. Le coursier a pour origine le pied de l'axe de la roue (`mill-wheel`): les deux
-modèles se posent au même point.
+`decors_revue2.py`.
 
 Raisons d'être (cotes):
-- roseaux: touffe de 1,6 à 2 m (massettes à 1,55 à 1,95 m, plus hautes que le mannequin de 1,80 m
-  pour les plus grandes, comme en vrai au bord d'une eau), feuilles en lames de 1 à 1,5 m, tête
-  de massette de 4,6 cm sur 26 cm (les vraies: 2,5 sur 15 cm, grossies pour se lire à 18 m);
 - nénuphars: quatre feuilles de 46 à 55 cm de large et une fleur de 20 cm sur 1 m: posées SUR l'eau,
   donc à plat (3,5 cm de bombé), une entaille radiale à chaque feuille, la fleur au ras de l'eau;
 - bois échoué: branche grise de 1,25 m, grosse comme une cuisse d'enfant (14 cm au gros bout), tordue
@@ -19,18 +16,14 @@ Raisons d'être (cotes):
   penchée (5 degrés), motte de terre fraîche autour;
 - arrosoir: corps de zinc de 25 cm de diamètre sur 26 cm (dix litres), long bec de 40 cm qui
   monte à 40 cm du sol avec sa pomme, anse arrière et anse de transport (haut à 40 cm);
-- coursier: auge de bois de 1,32 m de large (la roue fait 1,2 m entre jantes), bajoyers de 78 cm,
-  4,2 m de long, eau à 57 cm sous la roue (le bas des aubes est à 45 cm: elles y trempent de 12
-  cm) et à 66 cm devant la vanne; vanne de 80 cm levée de 30 cm, manoeuvrée par une crémaillère
-  et un pignon, manivelle à 1,12 m (une main, coude plié).
 """
 
 from __future__ import annotations
 
 import math
 
-from amenagements import barre, boite, colonne
-from formes import Atelier, at, entre, penche, ton
+from amenagements import boite, colonne
+from formes import Atelier, at, ton
 
 
 def _feuille_plate(s: Atelier, cx, cz, r, graine, mat, couleur, envers, entaille, bombe=0.035, pans=10):
@@ -44,30 +37,6 @@ def _feuille_plate(s: Atelier, cx, cz, r, graine, mat, couleur, envers, entaille
     for k in range(pans):
         faces.append((0, k + 1, k + 2))
     s.morceau(v, faces, mat, couleur, coeur=(cx, -0.5, cz), double=True, envers=envers, sol=True)
-
-
-# ---------------------------------------------------------------------- roseaux
-def _roseaux_brut(s: Atelier, ctx):
-    roseau = ctx.tons("roseau")
-    massette = ctx.un("massette")
-    g = 31.0
-    # Feuilles en lames, en gerbe: elles montent puis retombent vers le dehors.
-    for i in range(14):
-        a = g + i * 2.3
-        d = entre(0.02, 0.2, g + i * 1.7)
-        x, z = math.cos(a) * d, math.sin(a) * d
-        h = entre(1.1, 1.7, g + i * 2.9)
-        s.feuille((x, 0.0, z), (math.cos(a) * 0.17, 1.0, math.sin(a) * 0.17), h, 0.12, "tige", roseau[i % len(roseau)], envers=ton(roseau[0], 0.97), cambre=0.34, pli=0.008)
-    # Tiges de massette: droites, un peu penchées, de 1,55 à 1,95 m, la tête brune au bout.
-    hauteurs = (1.95, 1.8, 1.7, 1.6, 1.88)
-    for i, h in enumerate(hauteurs):
-        a = g + i * 1.26
-        d = 0.1 + 0.13 * (i % 3)
-        x, z = math.cos(a) * d, math.sin(a) * d
-        dx, dz = penche(g + i, 0.06), penche(g + i * 3, 0.06)
-        s.tube([(x, 0.0, z, 0.016), (x + dx * 0.5, h * 0.5, z + dz * 0.5, 0.013), (x + dx, h - 0.28, z + dz, 0.011)], 4, "tige", roseau[(i + 1) % len(roseau)], rond=True)
-        s.tube([(x + dx, h - 0.29, z + dz, 0.024), (x + dx, h - 0.18, z + dz, 0.046), (x + dx, h - 0.04, z + dz, 0.042), (x + dx, h, z + dz, 0.012)], 5, "fleur", massette, bouts=(True, True))
-    return {"jitter": {"yaw": True, "scale": [0.9, 1.1]}}
 
 
 # ---------------------------------------------------------------------- nénuphars
@@ -178,68 +147,8 @@ def _arrosoir_brut(s: Atelier, ctx):
     return {}
 
 
-# ---------------------------------------------------------------------- coursier bas du moulin
-def _coursier(s: Atelier, ctx):
-    bois = ctx.tons("bois_grise")
-    sombre = ctx.un("bois_sombre")
-    clair = ctx.un("bois_clair")
-    fer = ctx.tons("fer")
-    eau = ctx.un("eau_sombre")
-    X0, X1 = -2.4, 1.8
-    XV = -1.6  # vanne
-    W, WE = 0.66, 0.74  # demi-largeur intérieure, extérieure
-    # Fond: plancher de madriers de 6 cm, sur le sol.
-    boite(s, X0, X1, 0.0, 0.06, -WE, WE, "bois", bois[0], tremble=0.0, sans="y-")
-    # Bajoyers: deux planches jointes (31 cm chacune) de chaque côté, 78 cm de haut.
-    for sz in (-1, 1):
-        za, zb = sorted((sz * W, sz * WE))
-        boite(s, X0, X1, 0.002, 0.39, za, zb, "bois", bois[1], tremble=0.0, sans="")
-        boite(s, X0, X1, 0.392, 0.78, za, zb, "bois", bois[2 % len(bois)], tremble=0.0, sans="", dessus=clair)
-    # Entretoises qui tiennent les bajoyers, hors de la course de la roue (aubes à 92 cm en x = 1,7).
-    for x in (-2.2, 1.72):
-        boite(s, x - 0.05, x + 0.05, 0.768, 0.83, -WE, WE, "bois", sombre, tremble=0.0, sans="", dessus=clair)
-    # Eau: 66 cm devant la vanne, 57 cm derrière et sous la roue; fermée pour ne laisser aucun jour.
-    teinte = ton(eau, 1.15)
-    boite(s, X0 + 0.02, XV - 0.1, 0.062, 0.66, -W + 0.004, W - 0.004, "vitre", eau, tremble=0.0, sans="", dessus=teinte)
-    boite(s, XV - 0.098, XV + 0.098, 0.062, 0.6, -W + 0.004, W - 0.004, "vitre", eau, tremble=0.0, sans="", dessus=teinte)
-    boite(s, XV + 0.1, X1 - 0.02, 0.062, 0.57, -W + 0.004, W - 0.004, "vitre", eau, tremble=0.0, sans="", dessus=teinte)
-    # Vanne: planches jointes de 74 cm, levée de 30 cm, deux traverses de fer; les bouts sont pris
-    # dans les bajoyers (2 mm) et touchent les montants (4 mm).
-    for k, (za, zb) in enumerate(((-0.738, -0.37), (-0.368, 0.0), (0.002, 0.368), (0.37, 0.738))):
-        boite(s, XV - 0.035, XV + 0.035, 0.30, 1.12, za, zb, "bois", bois[(k + 1) % len(bois)], tremble=0.0, sans="")
-    for y in (0.42, 0.96):
-        boite(s, XV + 0.034, XV + 0.05, y, y + 0.07, -0.73, 0.73, "metal", fer[0], tremble=0.0, sans="")
-    # Montants de la vanne (12 cm, hors des bajoyers) et leur chapeau.
-    for sz in (-1, 1):
-        za, zb = sorted((sz * 0.742, sz * 0.862))
-        boite(s, XV - 0.07, XV + 0.07, 0.0, 1.72, za, zb, "bois", sombre, tremble=0.0, sans="", dessus=clair)
-    boite(s, XV - 0.08, XV + 0.08, 1.70, 1.80, -0.9, 0.9, "bois", bois[0], tremble=0.0, sans="", dessus=clair)
-    # Crémaillère: barre de chêne sur la vanne, dents du côté aval; pignon sur un arbre porté par
-    # deux consoles, manivelle à 1,12 m du sol.
-    boite(s, XV - 0.025, XV + 0.025, 1.10, 1.62, -0.03, 0.03, "bois", bois[1], tremble=0.0, sans="")
-    for k in range(7):
-        y = 1.20 + k * 0.06
-        boite(s, XV + 0.025, XV + 0.05, y, y + 0.03, -0.03, 0.03, "bois", sombre, tremble=0.0, sans="")
-    XA, YA = XV + 0.13, 1.33
-    for sz in (-1, 1):
-        za, zb = sorted((sz * 0.742, sz * 0.862))
-        boite(s, XV + 0.06, XA + 0.04, YA - 0.06, YA + 0.06, za, zb, "bois", bois[0], tremble=0.0, sans="")
-    # Arbre et pignon (axe z): le pignon est entre les consoles, les dents touchent celles de la barre.
-    s.tube([(XA, YA, -0.8, 0.018), (XA, YA, 0.98, 0.018)], 6, "metal", fer[1], bouts=(True, True))
-    s.tube([(XA, YA, -0.04, 0.08), (XA, YA, 0.04, 0.08)], 8, "metal", fer[0], bouts=(True, True))
-    # Manivelle: bras vers le bas puis poignée, à 1,12 m.
-    s.tube([(XA, YA, 0.96, 0.014), (XA, YA - 0.21, 0.96, 0.014)], 5, "metal", fer[1], bouts=(True, True))
-    s.tube([(XA, YA - 0.21, 0.94, 0.022), (XA, YA - 0.21, 1.1, 0.022)], 6, "bois", clair, bouts=(True, True))
-    return {}
-
-
-# Les touffes et le bec de l'arrosoir sont dessinés à leur taille, puis recadrés dans la case de 1 m
-# de leur fiche (le contrôle refuse un modèle qui en sort).
-def _roseaux(s: Atelier, ctx):
-    with s.groupe(at(-0.045, 0.0, 0.045, echelle=(0.88, 1.0, 0.88))):
-        return _roseaux_brut(s, ctx)
-
-
+# La plaque de nénuphars et le bec de l'arrosoir sont dessinés à leur taille, puis recadrés dans la
+# case de 1 m de leur fiche (le contrôle refuse un modèle qui en sort).
 def _nenuphars(s: Atelier, ctx):
     with s.groupe(at(echelle=0.91)):
         return _nenuphars_brut(s, ctx)
@@ -251,10 +160,8 @@ def _arrosoir(s: Atelier, ctx):
 
 
 DECORS_REVUE2B = {
-    "roseaux": _roseaux,
     "nenuphars": _nenuphars,
     "bois-echoue": _bois_echoue,
     "beche-plantee": _beche,
     "arrosoir-de-zinc": _arrosoir,
-    "coursier-du-moulin": _coursier,
 }

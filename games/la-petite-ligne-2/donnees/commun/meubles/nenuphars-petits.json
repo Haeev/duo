@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "nenuphars-petits",
+  "name": "Nénuphars épars",
+  "model": "water-lilies-small",
+  "pourquoi": "Trois feuilles de nénuphar seules, de 30 à 50 cm, écartées, sans fleur (revue visuelle 3, défaut L4: des taches de tailles variées, certaines feuilles seules, plutôt que la même grappe répétée). À plat sur l'eau, dessinées à y = 0; flottantes: posées sur une case d'eau, le rendu les met à la surface de la nappe. Décor inerte, non solide.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "nature",
+    "floats": true
+  }
+}
