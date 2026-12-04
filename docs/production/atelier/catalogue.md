@@ -124,7 +124,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `porte-cierges` | Porte-cierges | appoint | 0,52 x 0,55 x 1,11 | 1 x 1 | - | 1 | 0 |
 | `porte-serviette` | Porte-serviette | appoint | 0,49 x 0,28 x 1 | 1 x 1 | - | 1 | 0 |
 | `sacs-de-farine` | Sacs de farine | appoint | 0,87 x 0,75 x 0,4 | 1 x 1 | - | 10 | 0 |
-| `seau` | Seau | appoint | 0,31 x 0,3 x 0,41 | 1 x 1 | - | 23 | 0 |
+| `seau` | Seau | appoint | 0,31 x 0,3 x 0,41 | 1 x 1 | - | 24 | 0 |
 | `tas-de-bois` | Tas de bois | appoint | 0,85 x 0,46 x 0,78 | 1 x 1 | gather | 3 | 0 |
 | `tas-de-buches` | Tas de bûches | appoint | 0,74 x 0,86 x 0,54 | 1 x 1 | - | 3 | 0 |
 | `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 7 | 0 |
@@ -136,7 +136,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `trophee-tenues` | Mannequin de couture | panneau | 0,5 x 0,5 x 1,6 | 1 x 1 | - | 0 | 0 |
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `arbre-de-roue` | Arbre de roue | structure | 0,5 x 1,95 x 2,38 | 1 x 2 | - | 0 | 0 |
-| `bordure-de-carre` | Bordure de carré | structure | 1 x 0,07 x 0,18 | 1 x 1 | - | 9 | 0 |
+| `bordure-de-carre` | Bordure de carré | structure | 1 x 0,07 x 0,18 | 1 x 1 | - | 23 | 0 |
 | `cloche` | Cloche | structure | 1 x 1 x 1,74 | 1 x 1 | - | 1 | 0 |
 | `goulotte-du-moulin` | Goulotte du moulin | structure | 5,49 x 2,5 x 7,58 | 6 x 3 | - | 0 | 0 |
 | `paroi-a-fenetre` | Paroi à fenêtre | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
@@ -191,7 +191,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `gros-chene` | Gros chêne | nature | 6,29 x 6,59 x 5,81 | 2 x 2 | harvest | 2 | 0 |
 | `gros-rocher` | Gros rocher | nature | 1,42 x 1,42 x 0,96 | 2 x 2 | - | 0 | 0 |
 | `gros-rocher-moussu` | Gros rocher moussu | nature | 1,45 x 1,43 x 0,86 | 2 x 2 | - | 3 | 0 |
-| `herbes-hautes` | Herbes hautes | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | - | 42 | 0 |
+| `herbes-hautes` | Herbes hautes | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | - | 46 | 0 |
 | `laisse-de-crue` | Laisse de crue | nature | 0,91 x 0,81 x 0,26 | 1 x 1 | harvest | 3 | 0 |
 | `limnees-de-l-etang` | Escargots d'eau vides | nature | 0,68 x 0,64 x 0,12 | 1 x 1 | harvest | 2 | 0 |
 | `mulettes-du-bief` | Mulettes de l'anse | nature | 0,62 x 0,61 x 0,06 | 1 x 1 | harvest | 2 | 0 |
@@ -200,7 +200,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `pommier` | Pommier | nature | 4,26 x 4,3 x 3,17 | 1 x 1 | gather | 0 | 0 |
 | `pommier-d-automne` | Pommier | nature | 4,26 x 4,3 x 3,17 | 1 x 1 | harvest | 1 | 0 |
 | `rocher` | Rocher | nature | 0,93 x 0,7 x 0,48 | 1 x 1 | - | 6 | 0 |
-| `rocher-moussu` | Rocher moussu | nature | 0,96 x 0,88 x 0,5 | 1 x 1 | - | 4 | 0 |
+| `rocher-moussu` | Rocher moussu | nature | 0,96 x 0,88 x 0,5 | 1 x 1 | - | 5 | 0 |
 | `ronces` | Ronces à mûres | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 3 | 0 |
 | `ronces-maison` | Ronces | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 2 | 0 |
 | `tessons-du-lavoir` | Tessons au fond de la rigole | nature | 0,78 x 0,58 x 0,03 | 1 x 1 | harvest | 2 | 0 |
