@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "id": "colette-truite-patience",
+  "villager": "colette",
+  "priority": 54,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.soupe.truite",
+      "equals": "ouvert"
+    },
+    {
+      "type": "days_since",
+      "key": "aubrune.soupe.truite",
+      "atLeast": 2
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "item_in_bag",
+        "item": "truite",
+        "count": 1
+      }
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.soupe.truite-achille"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "colette",
+      "text": "Toujours pas de truite ? Le ciel fait son soleil, il n'y peut rien. Ma marmite, elle, ne veut pas attendre la pluie.",
+      "emote": null,
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "colette",
+      "text": "Va voir Achille, au fournil. Il pêche en dormant, et il dort beaucoup. Il lui en reste forcément une. Ne dis pas que c'est moi.",
+      "emote": "idea",
+      "next": null
+    }
+  }
+}

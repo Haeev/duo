@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "id": "achille-truite-secours",
+  "villager": "achille",
+  "priority": 56,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.soupe.truite",
+      "equals": "ouvert"
+    },
+    {
+      "type": "days_since",
+      "key": "aubrune.soupe.truite",
+      "atLeast": 2
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "item_in_bag",
+        "item": "truite",
+        "count": 1
+      }
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.soupe.truite-achille"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Mmh. Colette cherche une truite et le ciel ne s'y prête pas ? J'en ai une au frais, prise hier en dormant. Ça arrive.",
+      "emote": "idea",
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Une truite, ça se mérite, et le mauvais temps te la ferait gratuite. Mais deux jours de soleil, c'est assez. Prends celle-ci, une seule.",
+      "emote": null,
+      "next": "choix"
+    },
+    "choix": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "prendre",
+          "text": "Merci, Achille. Je te revaudrai ça.",
+          "when": [],
+          "effects": [],
+          "next": "don"
+        },
+        {
+          "id": "plus-tard",
+          "text": "Je guette encore le ciel gris.",
+          "when": [],
+          "effects": [],
+          "next": "plus-tard-1"
+        }
+      ]
+    },
+    "merci": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Mmh. Tu me la revaudras en pain mangé chez moi. Porte-la à Colette avant qu'elle ne se réveille, la truite.",
+      "emote": null,
+      "next": null
+    },
+    "plus-tard-1": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Bonne idée, le ciel. Je la garde au frais. Elle, au moins, ne s'impatiente pas.",
+      "emote": null,
+      "next": null
+    },
+    "don": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "truite",
+          "count": 1
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.soupe.truite-achille",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "merci"
+    }
+  }
+}

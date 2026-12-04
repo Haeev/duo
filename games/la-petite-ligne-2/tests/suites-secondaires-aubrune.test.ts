@@ -406,6 +406,31 @@ describe('écriture des suites secondaires d’Aubrune', () => {
     expect(talk(sim, 0, 'honorine')[0]).toBe('honorine-souvenir-sel#souvenir');
   });
 
+  it('« La guerre de la soupe »: par beau temps, Achille dépanne en truite après deux jours', () => {
+    const Q = 'la-guerre-de-la-soupe';
+    const sim = aubrune(Q);
+    expect(talk(sim, 0, 'odette', 'colette')).toContain('odette-vexee#fin');
+    expect(talk(sim, 1, 'colette', 'meres')).toContain('colette-defi#fin');
+    sim.world.common.weather = 'clear';
+    carry(sim, 0, {});
+    carry(sim, 1, {});
+
+    // Avant deux jours: ni Colette ni Achille ne parlent de recours.
+    expect(talk(sim, 1, 'colette')).not.toContain('colette-truite-patience#n1');
+    expect(talk(sim, 0, 'achille')).not.toContain('achille-truite-secours#n1');
+
+    // Deux jours passés sans truite: Colette renvoie à Achille, qui en donne une, une seule fois.
+    sim.world.common.day += 2;
+    expect(talk(sim, 1, 'colette')[0]).toBe('colette-truite-patience#n1');
+    expect(talk(sim, 0, 'achille', 'plus-tard')).toContain('achille-truite-secours#plus-tard-1');
+    expect(held(sim, 0, 'truite')).toBe(false);
+    expect(talk(sim, 0, 'achille', 'prendre')).toContain('achille-truite-secours#merci');
+    expect(held(sim, 0, 'truite')).toBe(true);
+    expect(fact(sim, 'aubrune.soupe.truite-achille')).toBe(true);
+    expect(talk(sim, 0, 'colette')[0]).toBe('colette-truite-merci#a1');
+    expect(passed(sim, Q)).toContain('truite');
+  });
+
   it('« La Baronne »: l’heure, l’appât, la touche à deux, la décision', () => {
     const Q = 'la-baronne';
     const sim = aubrune(Q);
