@@ -11856,6 +11856,24 @@
           "pourquoi": "le tonnelet d'huile pour graisser les engrenages, à la suite du tonneau de son"
         },
         {
+          "id": "moulin-etage-tremie",
+          "type": "tremie-du-moulin",
+          "modele": "grain-hopper",
+          "x": 2.5,
+          "y": 4.5,
+          "rotation": 0,
+          "pourquoi": "la trémie où l'on verse le grain, à l'aplomb des meules du rez-de-chaussée: sa goulotte tombe sur l'oeillard"
+        },
+        {
+          "id": "moulin-etage-trappe",
+          "type": "trappe-a-sacs",
+          "modele": "sack-trapdoor",
+          "x": 4.5,
+          "y": 1.5,
+          "rotation": 0,
+          "pourquoi": "la trappe par où les sacs montent du rez-de-chaussée au palan, près de la bascule et de la porte nord d'en bas"
+        },
+        {
           "id": "moulin-etage-lampe",
           "type": "lampe-a-petrole",
           "modele": "oil-lamp",

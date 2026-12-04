@@ -32,6 +32,8 @@
   {"id": "moulin-etage-sacs-4", "type": "sacs-de-farine", "x": 5.5, "y": 5.5, "rotation": 0, "pourquoi": "une deuxième rangée de sacs derrière la première: le grain de la récolte attend la trémie, assez loin du poste du grenier"},
   {"id": "moulin-etage-sacs-5", "type": "sacs-de-farine", "x": 4.5, "y": 5.5, "rotation": 0, "pourquoi": "la pile voisine, même rangée: les sacs se montent par piles de deux"},
   {"id": "moulin-etage-tonnelet", "type": "tonnelet", "x": 6.5, "y": 5.5, "rotation": 3, "pourquoi": "le tonnelet d'huile pour graisser les engrenages, à la suite du tonneau de son"},
+  {"id": "moulin-etage-tremie", "type": "tremie-du-moulin", "x": 2.5, "y": 4.5, "rotation": 0, "pourquoi": "la trémie où l'on verse le grain, à l'aplomb des meules du rez-de-chaussée: sa goulotte tombe sur l'oeillard"},
+  {"id": "moulin-etage-trappe", "type": "trappe-a-sacs", "x": 4.5, "y": 1.5, "rotation": 0, "pourquoi": "la trappe par où les sacs montent du rez-de-chaussée au palan, près de la bascule et de la porte nord d'en bas"},
   {"id": "moulin-etage-lampe", "type": "lampe-a-petrole", "x": 6.5, "y": 0.5, "rotation": 3, "on": "moulin-grain-1", "pourquoi": "la lampe du grenier, posée sur le coffre à grain"}
  ],
  "points": [
