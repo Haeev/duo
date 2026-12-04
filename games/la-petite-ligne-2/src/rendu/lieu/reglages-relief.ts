@@ -31,6 +31,11 @@ export interface PavingProfile {
    * `tile` (quelques piqûres, sans tache: une tache à cheval sur dix pavés ferait un rond sale).
    */
   readonly layer: 'face' | 'tile';
+  /**
+   * Joints tracés à mi-encre, plus clairs que les contours des bâtiments (pavés des rues): le
+   * dallage prend alors la pièce `PAVING_PIECE`. Absent: trait plein (dalles du quai, du gué).
+   */
+  readonly halfInk?: boolean;
   /** Joint: largeur et profondeur (m). */
   readonly joint: number;
   readonly depth: number;
@@ -45,6 +50,13 @@ export interface PavingProfile {
    * long de chaque axe; le dessus devient un quadrilatère irrégulier, sans un triangle de plus.
    */
   readonly rough?: number;
+  /**
+   * Pierres posées à la main, pas en dallage (le gué): chaque pierre perd jusqu'à `shrink` de la
+   * profondeur de son rang, partagée au hasard entre ses deux bords (rangs décalés, tailles
+   * variées), et manque avec la chance `missing` (l'eau passe par le trou). Tirages fixés par la
+   * place de la pierre: l'hôte et l'invité voient les mêmes.
+   */
+  readonly scatter?: { readonly shrink: number; readonly missing: number };
   /**
    * Dalles posées sur un fond (un gué): le sol de la case est le fond des joints, et le bord
    * du dallage n'a pas de marche, ce sont les flancs des dalles qui la font. Sans cela, un mur
@@ -156,6 +168,28 @@ const BUILT: ReliefProfile = {
   edge: 'rigide',
 };
 
+/**
+ * Pavés de grès de la rue, de la route, de la place et du parvis: un seul appareil pour tout le
+ * bourg (revue n° 2 du 2026-12-04, défauts N1 et N12, décision du directeur artistique). 4 rangs
+ * par mètre (25 cm, une vingtaine de points par rang à la caméra du jeu sur le PC): le sol porte
+ * moins de traits que les toits de lauzes et ne brouille plus les personnages. Le même objet
+ * partout: une suite de cases de ces natures se pave d'un seul tenant, sans joint droit à leur
+ * frontière (`Relief.slabs`). Joints à mi-encre: `INK_SETTINGS.outline.jointInk`.
+ */
+const STREET_PAVING: PavingProfile = {
+  length: 0.32,
+  jitter: 0.25,
+  rows: 4,
+  stroke: 0.45,
+  layer: 'tile',
+  halfInk: true,
+  joint: 0.02,
+  depth: 0.02,
+  uneven: 0.006,
+  tone: 0.09,
+  chamfer: 0.008,
+};
+
 export const RELIEF_SETTINGS = {
   /**
    * Profil d'une nature de sol, par son nom (légende de la carte ou nature déduite par le rendu).
@@ -200,21 +234,10 @@ export const RELIEF_SETTINGS = {
     },
     place: {
       pourquoi:
-        'la place et le parvis: de gros pavés de grès (40 x 33 cm), comme devant une église, assez pour que la place se distingue de la rue qui la traverse',
+        'la place et le parvis: les pavés de la rue qui les traverse (un pavage posé à la main n’a qu’un appareil: revue n° 2 du 2026-12-04, défaut N1)',
       level: 0,
       edge: 'rigide',
-      paving: {
-        length: 0.4,
-        jitter: 0.2,
-        rows: 3,
-        stroke: 0.45,
-        layer: 'tile',
-        joint: 0.018,
-        depth: 0.02,
-        uneven: 0.006,
-        tone: 0.09,
-        chamfer: 0.008,
-      },
+      paving: STREET_PAVING,
       kerb: { width: 0.14, length: 0.5, height: 0.025 },
     },
     chemin: {
@@ -261,40 +284,17 @@ export const RELIEF_SETTINGS = {
     },
     route: {
       pourquoi:
-        'la Grand-Route dans le bourg: pavés de grès de 28 x 20 cm (un passant en couvre plusieurs de haut), bordée de pierres qui retiennent la terre',
+        'la Grand-Route dans le bourg: les pavés de la rue, d’un grès plus gris, bordée de pierres qui retiennent la terre',
       level: 0,
       edge: 'rigide',
-      paving: {
-        length: 0.28,
-        jitter: 0.25,
-        rows: 5,
-        stroke: 0.45,
-        layer: 'tile',
-        joint: 0.02,
-        depth: 0.02,
-        uneven: 0.006,
-        tone: 0.08,
-        chamfer: 0.008,
-      },
+      paving: STREET_PAVING,
       kerb: { width: 0.15, length: 0.5, height: 0.03 },
     },
     rue: {
-      pourquoi:
-        'la rue du bourg: petits pavés de 25 x 15 cm environ, plus serrés que ceux de la route, même bordure',
+      pourquoi: 'la rue du bourg: pavés de grès de 25 cm de large, même bordure que la route',
       level: 0,
       edge: 'rigide',
-      paving: {
-        length: 0.25,
-        jitter: 0.25,
-        rows: 6,
-        stroke: 0.45,
-        layer: 'tile',
-        joint: 0.018,
-        depth: 0.02,
-        uneven: 0.006,
-        tone: 0.09,
-        chamfer: 0.008,
-      },
+      paving: STREET_PAVING,
       kerb: { width: 0.14, length: 0.5, height: 0.025 },
     },
     quai: {
@@ -330,21 +330,22 @@ export const RELIEF_SETTINGS = {
     },
     gue: {
       pourquoi:
-        'gué de dalles: de grosses pierres plates et brutes posées au fond de la rivière, leur dessus 4 cm au-dessus de l’eau, l’eau passe entre elles; on y marche de pierre en pierre',
+        'gué de dalles: de grosses pierres plates et brutes posées au fond de la rivière, leur dessus 4 cm au-dessus de l’eau, l’eau passe entre elles; on y marche de pierre en pierre. Posées une à une (revue n° 2 du 2026-12-04, défaut N13): de 0,4 à 0,9 m, rangs décalés, quelques manques, tons variés',
       level: -0.26,
       edge: 'rigide',
       paving: {
-        length: 1.05,
-        jitter: 0.3,
+        length: 0.78,
+        jitter: 0.22,
         rows: 1,
         stroke: 0.9,
         layer: 'face',
-        joint: 0.12,
+        joint: 0.09,
         depth: 0.22,
         uneven: 0.012,
-        tone: 0.12,
+        tone: 0.28,
         chamfer: 0.035,
-        rough: 0.17,
+        rough: 0.13,
+        scatter: { shrink: 0.45, missing: 0.035 },
         open: true,
       },
     },

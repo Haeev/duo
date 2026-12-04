@@ -41,6 +41,7 @@ import {
   WebGLRenderTarget,
 } from 'three';
 import type { Ambiance } from './ambiances';
+import { PAVING_PIECE } from './couches';
 import { INK_SETTINGS } from './reglages';
 
 /**
@@ -263,9 +264,10 @@ void probe(int k, vec2 uv, float radius, float depth0, float piece0, float part0
       if (!differs && part > 0.5 && mod(part, 64.0) < 62.5)
         differs = dot(normalOf(aux.r - part * ${String(AUX_PACKING.high)}.0), normal0) < 0.35;
       if (differs) {
-        // Trait intérieur: un rang sous celui du plus petit des deux morceaux.
+        // Trait intérieur: un rang sous celui du plus petit des deux morceaux. Les joints du
+        // dallage des rues sont à mi-encre: le sol ne porte pas plus de traits que les façades.
         rank = min(4, max(sizeOf(part), sizeOf(part0)) + 1);
-        hit = 1.0;
+        hit = abs(piece0 - ${String(PAVING_PIECE)}.0) < 0.5 ? ${OUTLINE.jointInk.toFixed(3)} : 1.0;
       }
     }
     float weight = hit * uRankWeight[rank];

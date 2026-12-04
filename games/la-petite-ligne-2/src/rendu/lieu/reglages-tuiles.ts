@@ -150,8 +150,9 @@ export const GROUND_LOOKS: Readonly<Record<string, GroundLook>> = {
     surface: 'herbe',
     cover: { tufts: 0.45, tuftColors: ['#8fa44e', '#9fb35a', '#74863f'], tuftSize: [1, 1.2] },
   },
-  // La place et le parvis: pavés comme la rue (profil `place` de `reglages-relief.ts`).
-  place: { color: '#c4b496', surface: 'pave', verge: 0.88 },
+  // La place et le parvis: les pavés de la rue, du même grès (profil `place` de
+  // `reglages-relief.ts`): une autre teinte dessinait des carrés de 4 m là où la rue les traverse.
+  place: { color: '#bfae92', surface: 'pave', verge: 0.88 },
   cour: { color: '#c9b48c', surface: 'terre' },
   labour: { color: '#9a7b55', surface: 'terre' },
   champ: { color: '#c9b48c', surface: 'terre' },

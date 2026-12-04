@@ -17,7 +17,13 @@
  */
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { EdgeField } from './lisieres';
-import { EDGE_SETTINGS, type EdgeSettings } from './reglages-lisieres';
+import {
+  EDGE_SETTINGS,
+  type EdgeSettings,
+  GROUND_SHIFT_SPAN,
+  PATH_EDGES,
+  type PathEdges,
+} from './reglages-lisieres';
 import { ShoreField } from './rives';
 import type { GroundLook } from './reglages-tuiles';
 import {
@@ -115,6 +121,17 @@ function check(name: string, profile: ReliefProfile): void {
     if (!(paving.length >= 0.2) || paving.jitter < 0 || paving.jitter > 0.4)
       fail('dalle hors bornes');
     if (!(paving.stroke > 0)) fail('taille de trait des dalles hors bornes');
+    const scatter = paving.scatter;
+    if (
+      scatter !== undefined &&
+      !(
+        scatter.shrink >= 0 &&
+        scatter.shrink <= 0.6 &&
+        scatter.missing >= 0 &&
+        scatter.missing < 0.2
+      )
+    )
+      fail('pierres éparses (`scatter`) hors bornes');
     if (paving.rough !== undefined && !(paving.rough >= 0 && paving.rough <= 0.25))
       fail('rough de 0 à 0,25');
     // Les rangs se partagent ce que les deux bordures laissent de la case.
@@ -208,6 +225,8 @@ export class Relief {
   readonly edges: EdgeField;
   /** Rives arrondies: décalage de plus du point lu près de l'eau, pour le relief seul. */
   readonly shore: ShoreField;
+  /** Chemins lissés: décalage de plus du point lu au bord d'un chemin, relief et teinte. */
+  readonly paths: EdgeField;
   private readonly flats: Flat[] = [];
   private readonly flatCells = new Map<number, number[]>();
   private readonly spans: readonly { span: number; weight: number }[];
@@ -219,6 +238,7 @@ export class Relief {
     map: ReliefMap,
     readonly settings: ReliefSettings = RELIEF_SETTINGS,
     edges: EdgeSettings = EDGE_SETTINGS,
+    pathEdges: PathEdges = PATH_EDGES,
   ) {
     this.width = field.width;
     this.height = field.height;
@@ -350,18 +370,42 @@ export class Relief {
         this.modes[i] = shaped ? SHAPED : PLAIN;
       }
 
+    // Chemins lissés (`PATH_EDGES`): leur bord a son propre champ; les limites adoucies n'y
+    // touchent pas (les deux champs ne bougent jamais le même noeud). Loin de l'eau seulement.
+    const pathNames = new Set(pathEdges.natures);
+    const onPath = (index: number): boolean => pathNames.has(names[lookOf[index] ?? 0] ?? '');
+    const nearWater = new Uint8Array(n);
+    const gap = pathEdges.waterGap;
+    for (let y = 0; y < this.height; y++)
+      for (let x = 0; x < this.width; x++) {
+        if (looks[lookOf[y * this.width + x] ?? 0]?.water !== true) continue;
+        for (let qy = Math.max(0, y - gap); qy <= Math.min(this.height - 1, y + gap); qy++)
+          for (let qx = Math.max(0, x - gap); qx <= Math.min(this.width - 1, x + gap); qx++)
+            nearWater[qy * this.width + qx] = 1;
+      }
+    const smoothedPath = (index: number): boolean => onPath(index) && nearWater[index] !== 1;
+
     // Limites adoucies: tout sol qui n'est pas souple garde ses bords droits.
     const kinds = this.kinds;
+    const rigid = (index: number): boolean => distinct[kinds[index] ?? 0]?.edge !== 'souple';
+    const source = {
+      width: this.width,
+      height: this.height,
+      names,
+      looks,
+      cells: lookOf,
+    };
     this.edges = new EdgeField(
-      {
-        width: this.width,
-        height: this.height,
-        names,
-        looks,
-        cells: lookOf,
-        straight: (index) => distinct[kinds[index] ?? 0]?.edge !== 'souple',
-      },
+      { ...source, straight: (index) => rigid(index) || smoothedPath(index) },
       edges,
+    );
+    this.paths = new EdgeField(
+      {
+        ...source,
+        straight: (index) =>
+          rigid(index) || nearWater[index] === 1 || looks[lookOf[index] ?? 0]?.hidden === true,
+      },
+      pathEdges.settings,
     );
 
     // Rives arrondies: la berge se pose sur une rive lissée, pas sur les marches de la grille.
@@ -370,15 +414,49 @@ export class Relief {
         width: this.width,
         height: this.height,
         water: (index) => looks[lookOf[index] ?? 0]?.water === true,
-        fixed: (index) =>
-          distinct[kinds[index] ?? 0]?.edge !== 'souple' ||
-          looks[lookOf[index] ?? 0]?.hidden === true,
+        fixed: (index) => rigid(index) || looks[lookOf[index] ?? 0]?.hidden === true,
         shift: (x, y) => {
           this.edges.sample(x, y);
           return [this.edges.sx, this.edges.sy];
         },
       },
       settings.bank.round,
+    );
+  }
+
+  /**
+   * Décalage total du point lu par la teinte du sol (limites adoucies et chemins lissés), noeud
+   * par noeud du treillis, rangé sur deux octets à la pleine échelle de `GROUND_SHIFT_SPAN`: la
+   * texture que le nuanceur lit (une seule lecture, comme avant).
+   */
+  groundShiftBytes(): Uint8Array {
+    const { edges, paths } = this;
+    const count = edges.columns * edges.rows;
+    const out = new Uint8Array(count * 2);
+    const same = paths.columns === edges.columns && paths.rows === edges.rows;
+    const ke = edges.span / 127;
+    const kp = paths.span / 127;
+    const encode = (value: number): number =>
+      Math.min(255, Math.max(1, Math.round((value / GROUND_SHIFT_SPAN) * 127) + 128));
+    for (let vi = 0; vi < count * 2; vi++) {
+      const own = ((edges.bytes[vi] ?? 128) - 128) * ke;
+      const path = same ? ((paths.bytes[vi] ?? 128) - 128) * kp : 0;
+      out[vi] = encode(own + path);
+    }
+    return out;
+  }
+
+  /**
+   * Nature montrée au point (x, y) (numéro de rendu, `lookAt`): celle de la grille au point que
+   * lit la teinte du sol. Un caillou ou une touffe tirés dans une case ne se posent que là où sa
+   * nature se montre (pas d'herbe au milieu du chemin lissé).
+   */
+  shownLookAt(x: number, y: number): GroundLook | null {
+    this.edges.sample(x, y);
+    this.paths.sample(x, y);
+    return this.lookAt(
+      Math.floor(x + this.edges.sx + this.paths.sx),
+      Math.floor(y + this.edges.sy + this.paths.sy),
     );
   }
 
@@ -627,9 +705,12 @@ export class Relief {
     // Près de l'eau, la rive arrondie déplace encore le point lu: la berge suit la rive lissée.
     const moved = edges.sample(x, y);
     const bent = shore.sample(x, y);
-    if (!bent && !moved) return this.softAt(cx, cy, x, y);
-    const wx = x + edges.sx + shore.ox;
-    const wy = y + edges.sy + shore.oy;
+    // Au bord d'un chemin lissé, de même (immobile dans les cases qui touchent l'eau).
+    const paths = this.paths;
+    const walked = paths.sample(x, y);
+    if (!bent && !moved && !walked) return this.softAt(cx, cy, x, y);
+    const wx = x + edges.sx + shore.ox + paths.sx;
+    const wy = y + edges.sy + shore.oy + paths.sy;
     const px = Math.floor(wx);
     const py = Math.floor(wy);
     const h = this.isSoft(px, py) ? this.softAt(px, py, wx, wy) : this.softAt(cx, cy, wx, wy);
@@ -764,14 +845,28 @@ export class Relief {
     return differs ? { near, far, count } : null;
   }
 
-  /** Fin (exclue) du rang de cases de même profil et de mêmes bordures nord et sud, vers l'est ou l'ouest. */
+  /**
+   * Fin (exclue) du rang de cases de même dallage (même appareil au même niveau: la rue et la
+   * place se pavent d'un seul tenant) et de mêmes bordures nord et sud, vers l'est ou l'ouest.
+   */
   private runLimit(cx: number, cy: number, step: 1 | -1): number {
-    const id = this.kindAt(cx, cy);
+    const own = this.profileAt(cx, cy);
     const north = this.kerbOn(cx, cy, 0) !== null;
     const south = this.kerbOn(cx, cy, 1) !== null;
+    const same = (x: number): boolean => {
+      const other = this.profileAt(x, cy);
+      return (
+        other === own ||
+        (other !== null &&
+          own !== null &&
+          other.paving !== undefined &&
+          other.paving === own.paving &&
+          other.level === own.level)
+      );
+    };
     let at = cx;
     while (
-      this.kindAt(at + step, cy) === id &&
+      same(at + step) &&
       (this.kerbOn(at + step, cy, 0) !== null) === north &&
       (this.kerbOn(at + step, cy, 1) !== null) === south
     )
@@ -830,7 +925,7 @@ export class Relief {
     const joint = (m: number): number =>
       (m + (row % 2 === 0 ? 0 : 0.5) + (hash01(m, row, 101) - 0.5) * 2 * paving.jitter) * L;
     // Plus petit morceau d'un rang; une pierre brute ne se coupe pas en éclat au bout du rang.
-    const least = L * ((paving.rough ?? 0) > 0 ? 0.6 : 0.3);
+    const least = L * ((paving.rough ?? 0) > 0 ? (paving.scatter !== undefined ? 0.75 : 0.6) : 0.3);
     // Coupes utiles à cette tuile: du début du rang (ou de deux dalles avant la tuile) à la
     // première coupe au-delà de la tuile.
     const first = Math.max(xa, from - 2 * L);
@@ -845,6 +940,13 @@ export class Relief {
       cuts.push(at);
       if (at >= to) break;
     }
+    // Pierres posées une à une: un bout de rang trop long se partage en deux pierres.
+    if (paving.scatter !== undefined)
+      for (let k = cuts.length - 2; k >= 0; k--) {
+        const a = cuts[k] ?? xa;
+        const b = cuts[k + 1] ?? xb;
+        if (b - a > 1.4 * L) cuts.splice(k + 1, 0, (a + b) / 2);
+      }
     const g = paving.joint / 2;
     for (let k = 0; k + 1 < cuts.length; k++) {
       const a = cuts[k] ?? xa;
@@ -856,9 +958,21 @@ export class Relief {
       const corner = (c: number): number =>
         level + lift + (hash01(key + c, row, 103) - 0.5) * paving.uneven;
       const x0 = a + g;
-      const z0 = za + g;
+      let z0 = za + g;
       const x1 = b - g;
-      const z1 = zb - g;
+      let z1 = zb - g;
+      const scatter = paving.scatter;
+      if (scatter !== undefined) {
+        // Tirés sur la place de la pierre (et non sur `key`, `row`, déjà pris par les tirages
+        // précédents: ils se suivraient).
+        const px = Math.round(a * 37.3) + 11;
+        const pz = Math.round(za * 53.7) + 7;
+        if (hash01(px, pz, 108) < scatter.missing) continue;
+        const cut = hash01(pz, px, 109) * scatter.shrink * (z1 - z0);
+        const top = cut * hash01(px + 3, pz + 5, 110);
+        z0 += top;
+        z1 -= cut - top;
+      }
       const rough = paving.rough ?? 0;
       out.push({
         x0,
@@ -952,6 +1066,7 @@ export function createRelief(
   map: ReliefMap,
   settings: ReliefSettings = RELIEF_SETTINGS,
   edges: EdgeSettings = EDGE_SETTINGS,
+  pathEdges: PathEdges = PATH_EDGES,
 ): Relief {
-  return new Relief(field, map, settings, edges);
+  return new Relief(field, map, settings, edges, pathEdges);
 }

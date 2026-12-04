@@ -87,6 +87,12 @@ export const INK_SETTINGS = {
     fadeTo: 28,
     /** Taille représentative de chaque rang (m): de la maison au bouton de porte. */
     rankMetres: [4, 1.6, 0.6, 0.25, 0.14] as const,
+    /**
+     * Part d'encre des joints du dallage des rues (`PAVING_PIECE`): à mi-encre, plus clairs que
+     * les contours des bâtiments (revue n° 2 du 2026-12-04, défaut N12). Un produit de plus par
+     * prise, aucune lecture.
+     */
+    jointInk: 0.5,
   },
 
   /**

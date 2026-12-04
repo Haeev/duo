@@ -35,7 +35,7 @@ import {
 } from 'three';
 import type { Ambiance, Surfaces } from './ambiances';
 import { AUX_GLSL } from './contour';
-import { EDGE_SETTINGS } from '../lieu/reglages-lisieres';
+import { GROUND_SHIFT_SPAN } from '../lieu/reglages-lisieres';
 import { RELIEF_SETTINGS } from '../lieu/reglages-relief';
 import {
   fireBeat,
@@ -44,6 +44,7 @@ import {
   KIND,
   LAYER,
   type LayerName,
+  PAVING_PIECE,
   type Rgb,
   SLEEK_PART,
   TILE_METRES,
@@ -679,8 +680,10 @@ vec3 inkLight(vec3 base, vec3 wp, vec3 flatN, vec3 N, float foot, float inkGain,
       // Flaque douce: un seul dégradé, sans palier ni tremblé, qui s'éteint en douceur au-delà du
       // rayon. Dans une pièce, le bord net du cœur (puis celui de la flaque) de plusieurs
       // appliques dessinait au sol des lobes et des coins sombres pris pour des ombres sans objet.
+      // Le cœur reste plus clair que le bord: la flaque se lit sous chaque lampe (revue n° 2,
+      // défaut N11), les coins loin des lampes restent dans le ton du soir.
       float ring = uLampPos[i].w < 0.0
-        ? mix(1.0, 0.4, smoothstep(0.0, 1.0, span)) * (1.0 - smoothstep(1.0, 1.6, span))
+        ? mix(1.0, 0.3, smoothstep(0.0, 1.0, span)) * (1.0 - smoothstep(0.9, 1.5, span))
         : (1.0 - smoothstep(0.97, 1.0, reach)) * 0.45 + (1.0 - smoothstep(0.56, 0.59, reach)) * 0.55;
       float visible = abs(float(i) - uLampCaster) < 0.5 ? casterSeen : 1.0;
       float amount = ring * lampFacing * visible;
@@ -905,7 +908,8 @@ void main() {
   // Le numéro tourne d'une place à l'autre: deux exemplaires voisins du même modèle ont chacun
   // leur contour.
   float turn = fract(sin(dot(origin.xz, vec2(12.9898, 78.233)) + origin.y * 37.719) * 43758.5453);
-  number = mod(number + floor(turn * 61.0), 62.0) + 1.0;
+  // Le dallage des rues (numéro 63) garde le sien: la passe de contour le reconnaît.
+  if (number < ${String(PAVING_PIECE)}.0 - 0.5) number = mod(number + floor(turn * 61.0), 62.0) + 1.0;
   float piece = uOwn.x > 0.5 ? uOwn.x : sizeBits * 64.0 + number;
   if (uOwn.y > 0.5) part = ${String(SLEEK_PART + 64)}.0;
   vShore = 0.0;
@@ -992,12 +996,13 @@ uniform vec4 uSeason;
   uniform vec4 uGroundFallback;
   uniform vec4 uGroundTones;
   uniform vec3 uWater;
-  // Limites de sol adoucies: le sol affiché en g est celui de la grille en g + décalage(g). Le
-  // décalage est rangé par noeud d'un treillis (octet 128: nul), lu en filtrage linéaire.
+  // Limites de sol adoucies et chemins lissés: le sol affiché en g est celui de la grille en
+  // g + décalage(g). Le décalage est rangé par noeud d'un treillis (octet 128: nul), lu en
+  // filtrage linéaire (Relief.groundShiftBytes).
   vec2 groundPoint(vec2 g) {
     if (uGroundShift.x <= 0.0) return g;
     vec2 d = texture(uGroundShiftMap, g * uGroundShift.xy + uGroundShift.zw).rg * 255.0 - 128.0;
-    return g + d * ${(EDGE_SETTINGS.span / 127).toFixed(6)};
+    return g + d * ${(GROUND_SHIFT_SPAN / 127).toFixed(6)};
   }
   // Deux points (m) tombent-ils dans la même case de la carte du sol ? La carte se lit au plus
   // proche: une seule lecture vaut alors pour les deux. À moins d'un centième de case d'un bord,

@@ -353,3 +353,12 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Frange claire de l'eau: distance à la rive portée par les sommets de la nappe (`aInk.w`, nappe 2 x 2 près de la terre) au lieu de 8 lectures de la carte du sol par point: moins cher par pixel, et plus de marches.
 - Un code de légende ajouté par l'outil du plan casse `plan-vers-lieu.test.ts` (« ancien export », 14 codes): ajouter une nature dans l'assembleur, après les sols (`outils/lieu/assembler.ts`).
 - Fond des joints d'un dallage en bandes par rang: 944 triangles de moins sur la tuile de la place, sans rien changer à l'image.
+
+## Revue n° 2 d'Aubrune (vérifié le 2026-12-04)
+
+- Damier de pavés: deux natures voisines (place, rue) à appareils différents. Un seul `PavingProfile` partagé, et `Relief.slabs` qui prolonge un rang tant que l'appareil et le niveau sont les mêmes: plus de joint droit au bord des cases. 4 rangs de 32 cm: 4 064 triangles de moins sur la tuile de la place.
+- Trait propre à une pièce dans la passe de contour: le numéro de pièce tourne dans le nuanceur (`mod(number + turn, 62) + 1`); le numéro 63 n'est jamais donné par `inkCode` et peut être réservé (`PAVING_PIECE`) si le nuanceur ne le fait pas tourner.
+- Chemin en marches: un flou de distance (`rives.ts`) ne suffit pas sur des paliers de 3 à 6 m (sigma borné à 1 m, et il amincit un chemin de deux cases). Un second `EdgeField` (fil tendu) à 0,45 m: les noeuds glissent le long du bord et gâchent leur écart; ne les bouger qu'en travers (`across`). À 0,45 m le champ se replie (jacobien négatif): réduire les mailles fautives (`unfold`), le minimum est aux coins d'une maille bilinéaire.
+- `waterGap` de 2 cases immobilisait presque tout le chemin du moulin (la rivière court à 2 ou 3 cases): vérifier quels noeuds sont libres avant d'accuser l'algorithme.
+- Commentaire avec des accents graves dans un nuanceur écrit en gabarit TypeScript: il ferme le gabarit (erreur TS1005).
+- Pièces du soir: le fond (`shade` de l'ambiance `piece`) héritait du bleu du dehors; un fond chaud plus bas et des flaques plus petites donnent des coins environ 20 % plus sombres en L*.

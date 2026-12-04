@@ -659,6 +659,12 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
     const semis = tileSemis(kit.field, kit.map, tile, kit.settings, kit.keepOut ?? null);
     yield;
     if (relief !== null) {
+      // Une touffe ou un caillou tiré dans une case ne pousse que là où sa nature se montre: pas
+      // d'herbe sur un chemin dont le bord lissé a gagné sur le pré, ni l'inverse.
+      const shown = (x: number, z: number): boolean =>
+        relief.shownLookAt(x, z) === relief.lookAt(Math.floor(x), Math.floor(z));
+      semis.pebbles = semis.pebbles.filter((p) => shown(p.x, p.z));
+      semis.tufts = semis.tufts.filter((t) => shown(t.x, t.z));
       for (const pebble of semis.pebbles) pebble.y += relief.heightAt(pebble.x, pebble.z);
       yield;
       for (const tuft of semis.tufts) settle(relief, tuft);
