@@ -7,7 +7,7 @@ import reglesPose from '../../../donnees-src/pose/regles.json';
 export interface HousingTuning {
   /** Pas de la grille de pose (m): la position d'un meuble s'aimante à ce pas. */
   readonly gridStep: number;
-  /** Carré laissé libre autour du point de chaque porte (demi-côté, m): le mètre du contrôle de cohérence (`portes.degagement` de `donnees-src/pose/regles.json`), lu à la même source. */
+  /** Profondeur (m) de la bande laissée libre devant la case d'arrivée d'une porte (`doorKeepClear` de `pose.ts`): le mètre du contrôle de cohérence (`portes.degagement` de `donnees-src/pose/regles.json`), lu à la même source. */
   readonly doorClearance: number;
   /** Distance (m) à la pièce pour y apporter, payer ou travailler. */
   readonly reach: number;

@@ -22,6 +22,7 @@ import { isLockOpen } from '../simulation/lieux/verrous';
 import {
   boxOf,
   decoOf,
+  doorKeepClear,
   overlaps,
   placementRefusal,
   type PlacementRefusal,
@@ -605,12 +606,14 @@ const doors: Layer = {
       );
       g.lineWidth = 1.6;
       arrow(ctx, sill.x, sill.y, spot.x + sill.nx * 0.35, spot.y + sill.ny * 0.35);
-      // Dégagement: le carré que le mode déco garde libre devant chaque porte d'un logement.
-      const d = HOUSING_TUNING.doorClearance;
+      // Dégagement: ce que le mode déco garde libre (case d'arrivée et bande devant), la forme
+      // du contrôle de cohérence.
       g.setLineDash([5, 4]);
       g.lineWidth = 1.2;
-      rect(ctx, { x0: door.x - d, y0: door.y - d, x1: door.x + d, y1: door.y + d });
-      g.stroke();
+      for (const clear of doorKeepClear(place, null, door)) {
+        rect(ctx, clear);
+        g.stroke();
+      }
       g.setLineDash([]);
       const blocked = bodyCollides(b, spot.x, spot.y, radius);
       if (blocked)
