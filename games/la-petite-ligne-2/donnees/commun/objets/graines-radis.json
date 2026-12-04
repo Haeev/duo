@@ -6,5 +6,11 @@
   "family": "seed",
   "stack": 20,
   "food": null,
-  "tool": null
+  "tool": null,
+  "held": {
+    "model": "held-seed-pouch",
+    "clips": ["sow"],
+    "hand": "left",
+    "fallback": true
+  }
 }

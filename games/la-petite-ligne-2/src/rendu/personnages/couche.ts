@@ -75,6 +75,7 @@ import {
   headMorphs,
 } from './assemblage';
 import { CHARACTER_SETTINGS, type CharacterSettings } from './reglages';
+import { heldToolFor, type HeldToolLibrary, loadHeldTools } from './outils-en-main';
 import { villagerView } from '../../simulation/habitants/lecture';
 import { lookRevealed } from '../../simulation/regles/apparence';
 
@@ -132,6 +133,8 @@ interface Figure extends Aimable {
   readonly last: { x: number; y: number; seen: boolean };
   /** Pixels par mètre à l'écran, relevés au dernier rendu de son ombre de contact. */
   pixelsPerMeter: number;
+  /** Outil montré dans la main pendant le geste en cours (`outils-en-main.ts`), `null`: mains nues. */
+  tool: { readonly key: string; readonly mesh: Mesh } | null;
 }
 
 const target = new Map<string, number>();
@@ -226,6 +229,8 @@ export class AssembledCharacters implements CharacterLayer {
   private ground: ((x: number, y: number) => number) | null = null;
   private readonly unsubscribe: () => void;
   private library: CharacterLibrary | null = null;
+  /** Modèles des outils tenus pendant les gestes; `null` tant qu'ils ne sont pas chargés (ou absents). */
+  private tools: HeldToolLibrary | null = null;
   private fallback: CharacterLayer | null;
   private disposed = false;
   /** Assemblages faits depuis la création (mesure et tests). */
@@ -237,6 +242,7 @@ export class AssembledCharacters implements CharacterLayer {
     library: Promise<CharacterLibrary> | CharacterLibrary,
     private readonly settings: CharacterSettings = CHARACTER_SETTINGS,
     private readonly gestureTime: (() => number | null) | null = null,
+    tools: Promise<HeldToolLibrary> | HeldToolLibrary | null = null,
   ) {
     this.material = new MeshStandardMaterial({
       vertexColors: true,
@@ -290,6 +296,17 @@ export class AssembledCharacters implements CharacterLayer {
       this.fallback = null;
       this.library = library;
     }
+    if (tools instanceof Promise)
+      tools.then(
+        (ready) => {
+          if (this.disposed) ready.dispose();
+          else this.tools = ready;
+        },
+        () => {
+          // Outils absents ou illisibles: les gestes se jouent mains nues.
+        },
+      );
+    else this.tools = tools;
   }
 
   /** Bibliothèque chargée (les bonshommes provisoires ont cédé la place). */
@@ -451,6 +468,7 @@ export class AssembledCharacters implements CharacterLayer {
       far: false,
       last: { x: 0, y: 0, seen: false },
       pixelsPerMeter: 0,
+      tool: null,
       setGlow: (glow) => {
         fadable.apply(1, glow);
         rim.visible = glow > 0;
@@ -824,6 +842,24 @@ export class AssembledCharacters implements CharacterLayer {
     }
   }
 
+  /**
+   * L'outil du geste en cours dans la main (`held` de l'objet tenu, ou l'objet montré d'office mains
+   * vides), retiré dès que le geste finit. `inHand`: l'objet de la case choisie de la barre.
+   */
+  private hold(figure: Figure, posture: Posture, inHand: string | null): void {
+    const tool =
+      this.tools === null || posture.kind !== 'clip'
+        ? null
+        : heldToolFor(this.view.content.items, posture.clip, inHand);
+    const key = tool === null ? null : `${tool.model}:${tool.hand}`;
+    if ((figure.tool?.key ?? null) === key) return;
+    figure.tool?.mesh.removeFromParent();
+    figure.tool = null;
+    if (tool === null || key === null || this.tools === null) return;
+    const mesh = this.tools.attach(figure.root, tool, figure.owned[0] ?? this.material);
+    if (mesh !== null) figure.tool = { key, mesh };
+  }
+
   private playerPosture(player: DeepReadonly<PlayerState>, seated: boolean): Posture {
     if (seated) return { kind: 'sit' };
     return standingPosture(player.body.speed, player.gesture?.clip ?? null, this.settings);
@@ -904,11 +940,13 @@ export class AssembledCharacters implements CharacterLayer {
       this.players[index] = figure;
       figure.face.hold(lies === null ? held : this.settings.lie.expression);
       const ride = frame.riders?.[index] ?? null;
+      const posture = this.playerPosture(player, seat !== null);
       if (lies !== null) this.lie(figure, lies, frame.dt);
       else if (ride !== null)
         this.follow(figure, ride, { kind: 'sit' }, ride, frame.dt, ride.floor);
-      else
-        this.follow(figure, player.body, this.playerPosture(player, seat !== null), seat, frame.dt);
+      else this.follow(figure, player.body, posture, seat, frame.dt);
+      const slot = player.selected === null ? null : (player.toolbar[player.selected] ?? null);
+      this.hold(figure, lies === null && ride === null ? posture : STILL, slot?.item ?? null);
       figure.object.visible =
         frame.hidden?.[index] !== true && (frame.visibleAt?.(player.body.x, player.body.y) ?? true);
     }
@@ -958,6 +996,7 @@ export class AssembledCharacters implements CharacterLayer {
       figure.face.hold(lies === null ? null : this.settings.lie.expression);
       if (lies !== null) {
         this.lie(figure, lies, frame.dt);
+        this.hold(figure, STILL, null);
         continue;
       }
       const seated = life?.pose === 'sit' && seatId !== null;
@@ -966,6 +1005,7 @@ export class AssembledCharacters implements CharacterLayer {
         : standingPosture(state.body.speed, life?.gesture ?? null, this.settings);
       const seat = seated ? this.seatOfObject(frame, seatId) : null;
       this.follow(figure, state.body, posture, seat, frame.dt);
+      this.hold(figure, posture, null);
     }
     if (this.villagers.size > Object.keys(frame.place.villagers).length) {
       for (const [id, figure] of this.villagers) {
@@ -1047,6 +1087,8 @@ export class AssembledCharacters implements CharacterLayer {
     this.blobTexture.dispose();
     this.library?.dispose();
     this.library = null;
+    this.tools?.dispose();
+    this.tools = null;
   }
 }
 
@@ -1056,6 +1098,8 @@ export interface AssembledCharactersOptions {
   readonly library: () => Promise<CharacterLibrary> | CharacterLibrary;
   /** Outil seulement (Atelier): instant (s) où figer le geste en cours, `null` pour le jouer. */
   readonly gestureTime?: () => number | null;
+  /** Outils tenus pendant les gestes; absent: le GLB livré (`loadHeldTools`), `null`: aucun. */
+  readonly tools?: () => Promise<HeldToolLibrary> | HeldToolLibrary | null;
 }
 
 /** Fabrique de la couche, à donner au moteur par `RenderOptions.characters`. */
@@ -1067,5 +1111,6 @@ export function assembledCharacters(options: AssembledCharactersOptions): Charac
       options.library(),
       CHARACTER_SETTINGS,
       options.gestureTime ?? null,
+      options.tools === undefined ? loadHeldTools() : options.tools(),
     );
 }

@@ -793,6 +793,19 @@ export function validateContent(content: Content): string[] {
       if (item.stack !== 1) problems.push(`${at}: un sac ne s'empile pas`);
     }
   }
+  // Objet tenu montré d'office pendant un geste: un seul par geste, sinon le choix dépendrait de l'ordre.
+  const fallbacks = new Map<string, string>();
+  for (const item of Object.values(content.items)) {
+    if (item.held?.fallback !== true) continue;
+    for (const clip of item.held.clips) {
+      const other = fallbacks.get(clip);
+      if (other !== undefined)
+        problems.push(
+          `commun/objets/${item.id}.json: geste « ${clip} » déjà montré d'office avec « ${other} »`,
+        );
+      else fallbacks.set(clip, item.id);
+    }
+  }
   for (const prop of Object.values(content.props)) checkBricks(content, prop, problems);
   problems.push(...checkRecipes(content));
   problems.push(...checkPlans(content));

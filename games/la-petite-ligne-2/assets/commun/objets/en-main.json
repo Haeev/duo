@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "file": "en-main.glb",
+  "hands": {
+    "right": {
+      "bone": "RightHand",
+      "grip": [0.0, 0.05, 0.005],
+      "thumb": [0.615, 0.129, 0.778]
+    },
+    "left": {
+      "bone": "LeftHand",
+      "grip": [0.0, 0.05, 0.005],
+      "thumb": [-0.643, 0.116, 0.757]
+    }
+  },
+  "models": {
+    "held-spade": {
+      "node": "held-spade",
+      "triangles": 92,
+      "size": [0.19, 1.0821, 0.0329]
+    },
+    "held-spade-forged": {
+      "node": "held-spade-forged",
+      "triangles": 92,
+      "size": [0.19, 1.0821, 0.0329]
+    },
+    "held-axe": {
+      "node": "held-axe",
+      "triangles": 60,
+      "size": [0.04, 0.662, 0.17]
+    },
+    "held-axe-forged": {
+      "node": "held-axe-forged",
+      "triangles": 60,
+      "size": [0.04, 0.662, 0.17]
+    },
+    "held-hammer": {
+      "node": "held-hammer",
+      "triangles": 64,
+      "size": [0.038, 0.3265, 0.107]
+    },
+    "held-hammer-forged": {
+      "node": "held-hammer-forged",
+      "triangles": 64,
+      "size": [0.038, 0.3265, 0.107]
+    },
+    "held-can": {
+      "node": "held-can",
+      "triangles": 91,
+      "size": [0.1626, 0.4083, 0.3213]
+    },
+    "held-can-copper": {
+      "node": "held-can-copper",
+      "triangles": 91,
+      "size": [0.1626, 0.4083, 0.3213]
+    },
+    "held-seed-pouch": {
+      "node": "held-seed-pouch",
+      "triangles": 68,
+      "size": [0.1005, 0.268, 0.1044]
+    }
+  }
+}

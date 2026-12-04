@@ -23,5 +23,9 @@
         "items": []
       }
     }
+  },
+  "held": {
+    "model": "held-can-copper",
+    "clips": ["water"]
   }
 }

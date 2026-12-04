@@ -23,5 +23,9 @@
         "items": []
       }
     }
+  },
+  "held": {
+    "model": "held-spade-forged",
+    "clips": ["dig"]
   }
 }

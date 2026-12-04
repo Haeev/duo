@@ -31,5 +31,10 @@
       },
       "repair": null
     }
+  },
+  "held": {
+    "model": "held-spade",
+    "clips": ["dig"],
+    "fallback": true
   }
 }
