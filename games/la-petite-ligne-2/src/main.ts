@@ -30,6 +30,7 @@ import { parsePlan } from './interface/carnet/plan';
 import { DEFAULT_GRAPHICS_OPTIONS } from './rendu/options';
 import planAubrune from '../donnees/lieux/aubrune/plan.json';
 import { SIM_HZ } from './simulation/noyau/constantes';
+import { createSkittlesTable } from './simulation/quilles/table';
 
 /** Attente du premier état chez l'invité avant de se déclarer prêt (ms), et pas de l'attente. */
 const GUEST_WORLD_WAIT_MS = 5000;
@@ -66,7 +67,14 @@ const probed = new URLSearchParams(location.search).get('sonde') === '1';
 // Décors chargés avant le premier lieu: sinon il garderait ses formes provisoires.
 // Portraits attendus aussi: l'interface ne montre jamais de substitut à la place d'un dessin.
 await Promise.all([gameDecorModels().ready, portraitsLoaded]);
-const renderer = createRenderer({ canvas, view: session.view, playerColors: colors });
+// Quilles: la partie vue de cette machine, partagée par le rendu et l'interface.
+const skittles = createSkittlesTable(content, () => session.view.localIndex());
+const renderer = createRenderer({
+  canvas,
+  view: session.view,
+  playerColors: colors,
+  skittles,
+});
 if (renderer === null) duo.log.warn('WebGL2 indisponible: plan 2D de repli');
 // Son et musique: nés des événements de l'hôte et de l'état, entendus chez les deux joueurs.
 const sound = createGameAudio({
@@ -173,6 +181,7 @@ const ui =
         objectViewer,
         stage: { sound: stageSound, sessionNow: () => duo.net.sessionTimeMs() },
         editorAtStart: !probed,
+        skittles: { table: skittles, input: duo.input },
       });
 // Reprise de partie: ce que la sauvegarde a donné à dire (partie neuve, invité remplacé).
 if (session.notice !== null) ui?.notice(session.notice.message);

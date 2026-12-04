@@ -129,6 +129,15 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
     folder: 'lieux/<lieu>/commerces',
     inPlace: true,
   },
+  // Jeu de café (src/simulation/quilles/): sa fiche et ses répliques, du même identifiant.
+  'jeu-de-cafe': {
+    files: [
+      { from: 'jeu-de-cafe.jsonc', to: '<id>.json' },
+      { from: 'repliques-de-cafe.jsonc', to: 'repliques/<id>.json' },
+    ],
+    folder: 'lieux/<lieu>/jeux',
+    inPlace: true,
+  },
   logement: {
     files: [{ from: 'logement.jsonc', to: '<id>.json' }],
     folder: 'lieux/<lieu>/logements',

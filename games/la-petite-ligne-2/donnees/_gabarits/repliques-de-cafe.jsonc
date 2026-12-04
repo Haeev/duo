@@ -1,0 +1,17 @@
+// GABARIT: les répliques d'un jeu de café (créé avec lui par: pnpm nouveau jeu-de-cafe <id> <lieu>).
+// Fichier: donnees/lieux/<lieu>/jeux/repliques/<id>.json (même identifiant que le jeu).
+// Une réplique au plus par boule. « on »: start (lancement, tout habitué), start-pair, start-solo,
+// chief (le chef touché en premier), record (record de la maison battu), gutter (rigole),
+// big (7 quilles et plus: suit le « start » du même habitué, comme un pari), jump (boule qui
+// saute), butt (boule franche sur la butée), end-under-record (fin sous le record, à deux).
+// Un habitué ne parle que s'il est à moins de 12 m de la planche; sinon le tenancier dit sa
+// réplique du même moment, s'il en a une. 150 caractères au plus.
+{
+  "schema": 1,
+  "id": "exemple-quilles",
+  "lines": [
+    { "speaker": "cheffe-de-gare", "on": "start-pair", "text": "Six boules à vous deux. Écoutez-vous." },
+    { "speaker": "cheffe-de-gare", "on": "start-solo", "text": "Six boules. Fais mieux que moi." },
+    { "speaker": "cheffe-de-gare", "on": "gutter", "text": "Dans l'herbe !" }
+  ]
+}

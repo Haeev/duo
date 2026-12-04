@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "planche-de-quilles",
+  "name": "Planche de quilles",
+  "model": "planche-de-quilles",
+  "pourquoi": "Planche de chêne de 5,6 m sur 1 m, posée à plat dans l'herbe avec ses deux rigoles: on y fait rouler la boule vers les neuf quilles. Basse (5 cm), elle ne gêne pas la marche. Son emprise s'arrête au fond de piste: les quilles et la butée sont sur la case voisine (fiche « butee-de-quilles »), où la planche se prolonge.",
+  "size": {
+    "w": 5,
+    "h": 2
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "quilles-de-la-halte",
+  "name": "Les quilles de la Halte",
+  "kind": "skittles",
+  "keeper": "colette",
+  "keeperActivity": "tenir-le-cafe",
+  "hours": { "from": 600, "to": 1260 },
+  "closedWeather": ["rain", "storm", "snow"],
+  "when": [{ "type": "remembered", "key": "aubrune.acte2.train" }],
+  "place": { "start": "quilles-tronc", "origin": [255.6, 112.0], "facing": "west" },
+  "lane": {
+    "length": 5.4,
+    "halfWidth": 0.5,
+    "gutter": 0.2,
+    "friction": 0.55,
+    "stepSeconds": 0.01,
+    "joint": 2.8
+  },
+  "slope": { "stepPerNotch": 0.04, "weights": [1, 2, 2, 2, 2, 2, 1] },
+  "ball": {
+    "radius": 0.07,
+    "speedMin": 1.6,
+    "speedSpan": 2.8,
+    "jumpAbove": 0.9,
+    "aimMaxDeg": 5,
+    "model": "boule-de-buis"
+  },
+  "spin": { "levels": 2, "gain": 0.05, "ref": 2.0, "floor": 0.6 },
+  "pins": {
+    "radius": 0.045,
+    "height": 0.35,
+    "fallEnergy": 0.45,
+    "chainKeep": 0.8,
+    "reach": 0.44,
+    "cone": { "minDeg": 20, "gainDeg": 30, "energyRef": 1.5 },
+    "layout": [
+      { "id": "1", "u": 4.5, "v": 0, "model": "quille-cheminot" },
+      { "id": "2", "u": 4.726, "v": -0.226, "model": "quille-cheminot" },
+      { "id": "3", "u": 4.726, "v": 0.226, "model": "quille-cheminot" },
+      { "id": "4", "u": 4.953, "v": -0.453, "model": "quille-cheminot" },
+      { "id": "5", "u": 4.953, "v": 0, "model": "quille-chef-de-gare", "role": "chief" },
+      { "id": "6", "u": 4.953, "v": 0.453, "model": "quille-cheminot" },
+      { "id": "7", "u": 5.179, "v": -0.226, "model": "quille-cheminot" },
+      { "id": "8", "u": 5.179, "v": 0.226, "model": "quille-cheminot" },
+      { "id": "9", "u": 5.405, "v": 0, "model": "quille-cheminot" }
+    ]
+  },
+  "balls": 6,
+  "pairTurns": "alternate",
+  "scoring": {
+    "perPin": 1,
+    "allDown": 3,
+    "chiefFirst": 10,
+    "announced": 3,
+    "announceable": ["2", "3", "4", "6", "7", "8"]
+  },
+  "stakes": {
+    "entryCents": 200,
+    "splitPair": true,
+    "tiers": [
+      [24, 200],
+      [36, 400],
+      [46, 600]
+    ],
+    "tillCents": 1000,
+    "tillRefill": 360
+  },
+  "records": {
+    "pair": { "score": 54, "by": "Firmin et Ambroise", "when": "été 1979" },
+    "solo": { "score": 50, "by": "Colette" }
+  },
+  "help": { "failStreak": 3, "slopeFactor": 0.5, "traceMeters": 1.5 },
+  "reward": { "firstHouseRecord": "quille-d-honneur" },
+  "lines": "quilles-de-la-halte",
+  "boardModel": "planche-de-quilles",
+  "pourquoi": "Le jeu de quilles du café, sur la bande d'herbe en face de la porte de Colette: elle le tient de sa porte, le tronc des lots est sur le tonneau de la terrasse, et l'on lance vers l'ouest, contre le pignon aveugle de Lucie, pour ne barrer ni la route ni la boîte aux lettres."
+}

@@ -30,6 +30,7 @@ import { musicSystem } from '../musique/index';
 import { orderSystem } from '../commandes/index';
 import { requestSystem } from '../demandes/index';
 import { assistSystem } from '../aide/index';
+import { skittlesSystem } from '../quilles/index';
 import type { Intent, StepInput } from './entrees';
 import type { GameEvent } from './evenements';
 
@@ -102,6 +103,7 @@ export const SYSTEMS: readonly GameSystem[] = [
   farmSystem,
   assistSystem,
   musicSystem,
+  skittlesSystem,
   // Après les quêtes et les scènes: elle lit la scène du pas pour ne pas déranger un habitant.
   requestSystem,
   // Après tous les autres: il lit les objets reçus pendant le pas (`item_gained`).

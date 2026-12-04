@@ -42,6 +42,8 @@ import { createDecisionBanner } from './rappel-decision';
 import { createAgendaHud } from './annonce';
 import { fitScale, promptModel } from './modeles';
 import { createFishingOverlay } from './peche/index';
+import { createSkittlesOverlay, type SkittlesInput } from './quilles/index';
+import type { SkittlesTable } from '../simulation/quilles/table';
 import { createStage, type StageSoundPort } from './musique/index';
 import { spriteMarkup } from './pictos';
 import { UI_TUNING } from './reglages';
@@ -112,6 +114,11 @@ export interface InterfaceOptions {
     readonly sound: StageSoundPort;
     readonly sessionNow: () => number;
   };
+  /**
+   * Quilles: la partie vue de cette machine (partagée avec le rendu) et les actions du manifeste
+   * (`duo.input`), lues par l'écran des quilles. Absentes: pas d'écran des quilles.
+   */
+  readonly skittles?: { readonly table: SkittlesTable; readonly input: SkittlesInput | null };
 }
 
 export interface GameInterface {
@@ -609,6 +616,14 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'map_object_changed':
       case 'music_opened':
       case 'music_started':
+      case 'skittles_invited':
+      case 'skittles_started':
+      case 'skittles_aimed':
+      case 'skittles_announced':
+      case 'skittles_rolled':
+      case 'skittles_left':
+      case 'skittles_ended':
+      case 'skittles_line':
       case 'music_note':
       case 'music_finished':
       case 'music_closed':
@@ -702,8 +717,27 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     },
     ...(options.projectToScreen === undefined ? {} : { projectToScreen: options.projectToScreen }),
   });
+  const skittles =
+    options.skittles === undefined
+      ? null
+      : createSkittlesOverlay({
+          layer,
+          content: view.content,
+          world: view.world,
+          local,
+          table: options.skittles.table,
+          input: options.skittles.input,
+          send,
+          keyLabel,
+          ...(options.projectToScreen === undefined
+            ? {}
+            : { projectToScreen: options.projectToScreen }),
+          onCue: (cue: string) => options.onCue?.(cue),
+        });
   const offEvents = view.onEvent((event) => {
     fishing.onEvent(event);
+    options.skittles?.table.onEvent(event);
+    skittles?.onEvent(event);
     onEvent(event);
   });
 
@@ -715,6 +749,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       return;
     }
     if (kitchen.isOpen() || coop.isOpen() || stage.isOpen()) return;
+    // Les quilles lisent leurs touches par les actions du manifeste: rien d'autre ne s'ouvre.
+    if (skittles?.capturing() === true) return;
     if (raw.repeat && (raw.code === 'Space' || raw.code === 'Enter')) return;
     let used = false;
     if (editor.isOpen()) used = editor.key(raw);
@@ -775,6 +811,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       editor.frame(dt, world, me);
       dialogueScreens.frame();
       fishing.frame(dtMs / 1000);
+      skittles?.frame(dtMs / 1000);
       dialogue.sync(
         talkView(view.content, world, me),
         now,
@@ -799,7 +836,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       sceneLine.frame(world, me, now, dtMs);
       const shopOpen =
         shop.isOpen() || workshop.isOpen() || orderScreen.isOpen() || worksite.isOpen();
-      const menu = notebook.isOpen() || dialogue.isOpen() || shopOpen;
+      const menu =
+        notebook.isOpen() || dialogue.isOpen() || shopOpen || skittles?.capturing() === true;
       // Pendant une scène (hors attente) ou un geste de scène, la touche d'action sert à la
       // scène: pas de bulle d'action.
       const prompt =
@@ -847,6 +885,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         stage.isOpen() ||
         deco.isOpen() ||
         fishing.capturing() ||
+        skittles?.capturing() === true ||
         coop.isOpen() ||
         chapterEnd.isOpen() ||
         sceneLine.capturing()
@@ -856,6 +895,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       thumbs?.disconnect();
       offEvents();
       fishing.dispose();
+      skittles?.dispose();
       keyTarget.removeEventListener('keydown', onKey);
       hud.dispose();
       vehicleGauge.dispose();

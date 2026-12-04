@@ -1,0 +1,113 @@
+// GABARIT: un jeu de café d'un lieu (les quilles de la Halte: docs/jeux/jeu-1/refonte/quilles-du-cafe.md).
+// Créer: pnpm nouveau jeu-de-cafe <id> <lieu>
+//   -> donnees/lieux/<lieu>/jeux/<id>.json et donnees/lieux/<lieu>/jeux/repliques/<id>.json
+// Schéma: src/donnees/schemas/jeu-de-cafe.ts. Moteur: src/simulation/quilles/ (rien à y toucher).
+// Pour le jouer en jeu: un meuble avec la brique { "brick": "skittles", "game": "<id>" } (un
+// tonneau, un comptoir de terrasse), posé dans le plan du lieu par l'Atelier, et une planche
+// (« planche-de-quilles » et « butee-de-quilles ») posée là où « place.origin » le dit.
+// Toutes les longueurs en mètres, les prix en CENTIMES, les heures en minutes depuis minuit.
+{
+  "schema": 1,
+  "id": "exemple-quilles",
+  "name": "Les quilles d'exemple",
+  // Sorte de jeu: « skittles » (quilles). Un geste différent (palets) demande une nouvelle sorte.
+  "kind": "skittles",
+  // L'habitant qui tient le jeu (dossier habitants/ du même lieu), et facultatif: l'activité de
+  // son planning pendant laquelle il le tient (sans elle: dès qu'il est dans le lieu).
+  "keeper": "cheffe-de-gare",
+  // "keeperActivity": "tenir-le-cafe",
+  // Ouvert de 10 h à 21 h; fermé sous ces temps (« la planche est bâchée »).
+  "hours": { "from": 600, "to": 1260 },
+  "closedWeather": ["rain", "storm", "snow"],
+  // Conditions d'histoire (comme les dialogues); vide: toujours là.
+  "when": [],
+  // start: l'objet du plan qui porte la brique skittles (on y paie et lance la partie).
+  // origin: milieu de la ligne de lancer (repère de la carte); facing: sens du lancer.
+  // board (facultatif): l'objet de l'ardoise du record.
+  "place": { "start": "tonneau-essai", "origin": [21, 20.6], "facing": "east" },
+  // La planche: longueur jusqu'à la butée, demi-largeur (au-delà: la rigole), freinage (m/s²),
+  // pas du calcul (s), joint où saute une boule trop forte.
+  "lane": {
+    "length": 5.4,
+    "halfWidth": 0.5,
+    "gutter": 0.2,
+    "friction": 0.55,
+    "stepSeconds": 0.01,
+    "joint": 2.8
+  },
+  // Le pli (la planche penche, autrement à chaque partie): poussée par cran (m/s²), poids des
+  // crans de -3 à +3.
+  "slope": { "stepPerNotch": 0.04, "weights": [1, 2, 2, 2, 2, 2, 1] },
+  // La boule: rayon, vitesse de départ = speedMin + speedSpan x force, force au-dessus de laquelle
+  // elle saute au joint, angle de visée maximal (degrés), modèle.
+  "ball": {
+    "radius": 0.07,
+    "speedMin": 1.6,
+    "speedSpan": 2.8,
+    "jumpAbove": 0.9,
+    "aimMaxDeg": 5,
+    "model": "boule-de-buis"
+  },
+  // L'effet: crans de chaque côté, poussée gain x effet x ref / max(vitesse, floor).
+  "spin": { "levels": 2, "gain": 0.05, "ref": 2.0, "floor": 0.6 },
+  // Les quilles: rayon, hauteur, énergie qui fait tomber, part gardée d'une quille à l'autre,
+  // portée de la chute, cône de chute; puis chaque quille (u le long de la piste, v à droite du
+  // lanceur, modèle, « role »: « chief » pour celle qui vaut gros touchée en premier).
+  "pins": {
+    "radius": 0.045,
+    "height": 0.35,
+    "fallEnergy": 0.45,
+    "chainKeep": 0.8,
+    "reach": 0.44,
+    "cone": { "minDeg": 20, "gainDeg": 30, "energyRef": 1.5 },
+    "layout": [
+      { "id": "1", "u": 4.5, "v": 0, "model": "quille-cheminot" },
+      { "id": "2", "u": 4.726, "v": -0.226, "model": "quille-cheminot" },
+      { "id": "3", "u": 4.726, "v": 0.226, "model": "quille-cheminot" },
+      { "id": "4", "u": 4.953, "v": -0.453, "model": "quille-cheminot" },
+      { "id": "5", "u": 4.953, "v": 0, "model": "quille-chef-de-gare", "role": "chief" },
+      { "id": "6", "u": 4.953, "v": 0.453, "model": "quille-cheminot" },
+      { "id": "7", "u": 5.179, "v": -0.226, "model": "quille-cheminot" },
+      { "id": "8", "u": 5.179, "v": 0.226, "model": "quille-cheminot" },
+      { "id": "9", "u": 5.405, "v": 0, "model": "quille-cheminot" }
+    ]
+  },
+  // Boules par partie; à deux, chacun son tour.
+  "balls": 6,
+  "pairTurns": "alternate",
+  // Points: par quille, toutes couchées, chef touché en premier, quille annoncée touchée en
+  // premier (parmi « announceable »).
+  "scoring": {
+    "perPin": 1,
+    "allDown": 3,
+    "chiefFirst": 10,
+    "announced": 3,
+    "announceable": ["2", "3", "4", "6", "7", "8"]
+  },
+  // Mise (à deux: moitié chacun si splitPair), paliers de lot [total, centimes], tronc du jour
+  // (regarni chaque matin à tillRefill): il paie ce qu'il a, jamais plus.
+  "stakes": {
+    "entryCents": 200,
+    "splitPair": true,
+    "tiers": [
+      [24, 200],
+      [36, 400],
+      [46, 600]
+    ],
+    "tillCents": 1000,
+    "tillRefill": 360
+  },
+  // Records de la maison (à deux) et seul, tels qu'écrits sur l'ardoise au départ.
+  "records": {
+    "pair": { "score": 54, "by": "Les anciens", "when": "autrefois" },
+    "solo": { "score": 50, "by": "La patronne" }
+  },
+  // Coup de pouce: après failStreak parties ratées, pli multiplié par slopeFactor et, seul,
+  // traceMeters de trace visibles, jusqu'à une partie à lot.
+  "help": { "failStreak": 3, "slopeFactor": 0.5, "traceMeters": 1.5 },
+  // Meuble offert au premier record de la maison battu (une fois), null: rien.
+  "reward": { "firstHouseRecord": "quille-d-honneur" },
+  // Répliques: jeux/repliques/<id>.json du même lieu.
+  "lines": "<id>",
+  "boardModel": "planche-de-quilles"
+}

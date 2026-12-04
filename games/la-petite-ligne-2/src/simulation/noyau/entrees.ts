@@ -20,6 +20,7 @@ import { FARM_INTENTS } from '../elevage/intentions';
 import { MUSIC_INTENTS } from '../musique/intentions';
 import { ORDER_INTENTS } from '../commandes/intentions';
 import { ASSIST_INTENTS } from '../aide/intentions';
+import { SKITTLES_INTENTS } from '../quilles/intentions';
 import { CORE_INTENTS } from './intentions';
 
 const Unit = v.pipe(FiniteSchema, v.minValue(-1), v.maxValue(1));
@@ -65,5 +66,6 @@ export const IntentSchema = v.variant('type', [
   ...MUSIC_INTENTS,
   ...ORDER_INTENTS,
   ...ASSIST_INTENTS,
+  ...SKITTLES_INTENTS,
 ]);
 export type Intent = v.InferOutput<typeof IntentSchema>;

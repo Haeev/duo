@@ -137,6 +137,11 @@ export const BRICK_SCHEMAS = [
    */
   v.strictObject({ brick: v.literal('perform') }),
   /**
+   * Jeu de café (les quilles): l'objet où l'on paie et lance une partie, ou qu'on rejoint
+   * (`simulation/quilles/`). `game`: la fiche `jeux/<id>.json` du lieu, qui décrit tout le reste.
+   */
+  v.strictObject({ brick: v.literal('skittles'), game: IdSchema }),
+  /**
    * Chantier d'une pièce de logement: l'objet visible (une ardoise de devis) devant lequel on
    * apporte, paie et travaille. La pièce est celle qui le nomme (`site` de la pièce, dans
    * `logements/<id>.json`); sans pièce, ou pièce finie, il est inerte (`simulation/logement/chantier.ts`).

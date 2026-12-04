@@ -780,14 +780,6 @@
       "pourquoi": "cageots de légumes devant la vitrine d'Odette"
     },
     {
-      "id": "tonneau-cafe",
-      "type": "tonneau",
-      "x": 256.5,
-      "y": 111.5,
-      "rotation": 0,
-      "pourquoi": "le tonneau qui sert de table à la terrasse du café, en face de la porte, de l'autre côté de la Grand-Route (herbe rase, côté soleil, au bout du jeu de quilles): il ne barre plus la route"
-    },
-    {
       "id": "caillou-greve-1",
       "type": "caillou",
       "x": 185,
@@ -2771,6 +2763,39 @@
       "y": 113.4,
       "rotation": 1,
       "pourquoi": "la boîte de la maison du garde, contre son mur est, à 2 m au nord de la porte, tournée vers la route: les lettres des habitants"
+    },
+    {
+      "id": "tonneau-cafe",
+      "type": "tonneau-des-quilles",
+      "x": 256.5,
+      "y": 111.5,
+      "rotation": 0,
+      "pourquoi": "le tonneau qui sert de table à la terrasse du café, en face de la porte, de l'autre côté de la Grand-Route (herbe rase, côté soleil): au bout du jeu de quilles, juste derrière la ligne de lancer, il porte le tronc des lots et les boules; c'est là qu'on paie et qu'on lance la partie; il ne barre pas la route"
+    },
+    {
+      "id": "quilles-tronc",
+      "type": "tronc-des-quilles",
+      "x": 256.5,
+      "y": 111.5,
+      "rotation": 0,
+      "on": "tonneau-cafe",
+      "pourquoi": "le tronc des lots du jeu de quilles et son plateau à boules, posés sur le tonneau au bout de la piste: on y glisse la mise avant de lancer"
+    },
+    {
+      "id": "quilles-planche",
+      "type": "planche-de-quilles",
+      "x": 253.5,
+      "y": 112,
+      "rotation": 0,
+      "pourquoi": "la planche du jeu de quilles du café, à plat dans la bande d'herbe en face de la porte de Colette: ligne de lancer à l'est (x 255,6) près du tonneau, butée à l'ouest (x 250,2) contre le pignon aveugle de Lucie; on lance vers le mur, jamais vers la route ni la boîte aux lettres; 5 cm de haut, elle ne gêne pas la marche"
+    },
+    {
+      "id": "quilles-butee",
+      "type": "butee-de-quilles",
+      "x": 250.5,
+      "y": 112,
+      "rotation": 0,
+      "pourquoi": "la butée du jeu de quilles, planche basse plantée en travers au bout ouest de la piste (x 250,2): elle arrête la boule et les quilles avant le pignon de Lucie"
     },
     {
       "id": "panneau-commande",

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "butee-de-quilles",
+  "name": "Fond de piste des quilles",
+  "model": "butee-de-quilles",
+  "pourquoi": "Le fond de la piste de quilles: le carré où se dressent les quilles et la planche basse plantée en travers qui arrête la boule. Solide: on ne marche ni sur les quilles ni sur la butée.",
+  "size": {
+    "w": 1,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

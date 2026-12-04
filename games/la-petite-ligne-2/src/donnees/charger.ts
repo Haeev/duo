@@ -53,6 +53,12 @@ import { RecipeSchema, type RecipeDef } from './schemas/recette';
 import { CropSchema, ResourceSchema, type CropDef, type ResourceDef } from './schemas/recolte';
 import { SceneSchema, type SceneDef } from './schemas/scene';
 import { RailVehicleSchema, type RailVehicleDef } from './schemas/vehicule';
+import {
+  CafeGameSchema,
+  CafeLinesSchema,
+  type CafeGameDef,
+  type CafeLinesDef,
+} from './schemas/jeu-de-cafe';
 import { SpeciesSchema, type SpeciesDef } from './schemas/elevage';
 import { SettingsSchema, type Settings } from './schemas/reglages';
 import { BagsFileSchema, type BagsFile } from './schemas/sacs';
@@ -84,6 +90,9 @@ export interface PlaceContent {
   readonly housings: ById<HousingDef>;
   /** Véhicules de voie du lieu (`vehicules/<id>.json`): la draisine. */
   readonly vehicles: ById<RailVehicleDef>;
+  /** Jeux de café du lieu (`jeux/<id>.json`: les quilles) et leurs répliques (`jeux/repliques/`). */
+  readonly games: ById<CafeGameDef>;
+  readonly gameLines: ById<CafeLinesDef>;
   /**
    * Commande de la semaine et courrier (`commande.json`, `commandes/`, `lettres/`), `null` si le
    * lieu n'a pas de guichet (`simulation/commandes/`).
@@ -236,6 +245,8 @@ export function loadContent(files: Files): Content {
     const scenes = parseFolder(SceneSchema, files, `${base}/scenes`, problems);
     const housings = parseFolder(HousingSchema, files, `${base}/logements`, problems);
     const vehicles = parseFolder(RailVehicleSchema, files, `${base}/vehicules`, problems);
+    const games = parseFolder(CafeGameSchema, files, `${base}/jeux`, problems);
+    const gameLines = parseFolder(CafeLinesSchema, files, `${base}/jeux/repliques`, problems);
     const deskPath = `${base}/commande.json`;
     const desk = deskPath in files ? parse(OrderDeskSchema, files, deskPath, problems) : null;
     const tables = Object.values(
@@ -282,6 +293,8 @@ export function loadContent(files: Files): Content {
       scenes,
       housings,
       vehicles,
+      games,
+      gameLines,
       orders: desk === null ? null : { desk, tables, letters },
       requests: requestSettings === null ? null : { settings: requestSettings, list: requestList },
     };
