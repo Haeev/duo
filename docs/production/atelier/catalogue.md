@@ -16,7 +16,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tabouret-de-ferme` | Tabouret de ferme | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 7 | 0 |
 | `tabouret-miel` | Tabouret miel | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
 | `tabouret-sauge` | Tabouret sauge | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
-| `banc` | Banc | banc | 1,7 x 0,53 x 0,88 | 2 x 1 | perform, sit | 21 | 0 |
+| `banc` | Banc | banc | 1,7 x 0,53 x 0,88 | 2 x 1 | perform, sit | 22 | 0 |
 | `banc-de-ferme` | Banc de ferme | banc | 1,86 x 0,36 x 0,45 | 2 x 1 | sit | 2 | 0 |
 | `banc-de-table` | Banc de table | banc | 1,6 x 0,32 x 0,46 | 2 x 1 | sit | 4 | 0 |
 | `table-a-manger` | Table à manger | table | 1,41 x 0,8 x 0,75 | 2 x 1 | - | 9 | 0 |
@@ -107,14 +107,14 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `balai` | Balai | appoint | 0,24 x 0,24 x 1,4 | 1 x 1 | - | 13 | 0 |
 | `buches-d-interieur` | Bûches rangées | appoint | 0,5 x 0,6 x 0,31 | 1 x 1 | - | 15 | 0 |
 | `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 11 | 0 |
-| `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,27 | 1 x 1 | - | 11 | 0 |
+| `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,27 | 1 x 1 | - | 13 | 0 |
 | `panier-a-linge` | Panier à linge | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | - | 14 | 0 |
 | `porte-serviette` | Porte-serviette | appoint | 0,49 x 0,28 x 1 | 1 x 1 | - | 1 | 0 |
 | `sacs-de-farine` | Sacs de farine | appoint | 0,87 x 0,75 x 0,4 | 1 x 1 | - | 2 | 0 |
-| `seau` | Seau | appoint | 0,31 x 0,3 x 0,41 | 1 x 1 | - | 21 | 0 |
+| `seau` | Seau | appoint | 0,31 x 0,3 x 0,41 | 1 x 1 | - | 23 | 0 |
 | `tas-de-bois` | Tas de bois | appoint | 0,85 x 0,46 x 0,78 | 1 x 1 | gather | 3 | 0 |
 | `tas-de-buches` | Tas de bûches | appoint | 0,74 x 0,86 x 0,54 | 1 x 1 | - | 2 | 0 |
-| `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 5 | 0 |
+| `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 6 | 0 |
 | `tonneau-des-quilles` | Tonneau des quilles | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | skittles | 1 | 0 |
 | `tonnelet` | Tonnelet | appoint | 0,48 x 0,49 x 0,46 | 1 x 1 | - | 14 | 0 |
 | `ardoise-a-craie` | Ardoise à craie | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 3 | 0 |
@@ -131,7 +131,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `abreuvoir-de-pierre` | Abreuvoir de pierre | exterieur | 0,96 x 0,81 x 1,17 | 1 x 1 | - | 0 | 0 |
 | `boite-aux-lettres` | Boîte aux lettres | exterieur | 0,38 x 0,34 x 1,39 | 1 x 1 | - | 2 | 0 |
 | `butee-de-quilles` | Fond de piste des quilles | exterieur | 1 x 1,5 x 0,33 | 1 x 2 | - | 1 | 0 |
-| `cloture` | Clôture | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | - | 10 | 0 |
+| `cloture` | Clôture | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | - | 39 | 0 |
 | `corde-a-linge` | Corde à linge | exterieur | 3,08 x 0,09 x 1,85 | 4 x 1 | - | 1 | 0 |
 | `lanterne-de-quai` | Lanterne de quai | exterieur | 0,53 x 0,96 x 3 | 1 x 1 | - | 3 | 0 |
 | `lisse-de-passage-a-niveau` | Lisse de passage à niveau | exterieur | 4,4 x 0,46 x 1,68 | 5 x 1 | barrier | 2 | 0 |
@@ -160,7 +160,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `branches` | Branches mortes | nature | 0,89 x 0,95 x 0,26 | 1 x 1 | harvest | 2 | 0 |
 | `buisson` | Buisson | nature | 1 x 1,04 x 0,78 | 1 x 1 | - | 14 | 0 |
 | `caillou` | Caillou | nature | 0,73 x 0,7 x 0,19 | 1 x 1 | harvest | 10 | 0 |
-| `chene` | Chêne | nature | 4,03 x 4,19 x 5,15 | 1 x 1 | harvest | 13 | 0 |
+| `chene` | Chêne | nature | 4,03 x 4,19 x 5,15 | 1 x 1 | harvest | 14 | 0 |
 | `coquelicots` | Coquelicots | nature | 0,59 x 0,68 x 0,54 | 1 x 1 | harvest | 2 | 0 |
 | `coquilles-de-greve` | Coquilles sur la grève | nature | 0,68 x 0,63 x 0,09 | 1 x 1 | harvest | 3 | 0 |
 | `frene` | Frêne | nature | 3,92 x 3,8 x 6,3 | 1 x 1 | harvest | 0 | 0 |

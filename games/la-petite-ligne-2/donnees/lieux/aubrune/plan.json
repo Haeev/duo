@@ -40,11 +40,15 @@
         [206.5, 132],
         [201.5, 132],
         [201.5, 129.5],
+        [187, 130.03],
+        [187, 133],
+        [178, 133],
+        [178, 130.35],
         [174, 130.5],
         [174, 125],
         [146, 126.5]
       ],
-      "surface_m2": 8759
+      "surface_m2": 8785
     },
     "R": {
       "nom": "La rivière et le bief",
@@ -61,6 +65,10 @@
         [146, 126.5],
         [174, 125],
         [174, 130.5],
+        [178, 130.35],
+        [178, 133],
+        [187, 133],
+        [187, 130.03],
         [201.5, 129.5],
         [201.5, 132],
         [206.5, 132],
@@ -83,7 +91,7 @@
         [36, 156.5],
         [0, 160.5]
       ],
-      "surface_m2": 5377
+      "surface_m2": 5351
     },
     "V": {
       "nom": "La voie jusqu'au poste d'aiguillage",
@@ -206,6 +214,7 @@
         [118, 146.5],
         [130, 143],
         [160, 136],
+        [182.5, 135.2],
         [204, 134],
         [248, 134],
         [286, 137],
@@ -355,6 +364,7 @@
     "gr9": { "x": 314, "y": 108, "zone": "B" },
     "pl": { "x": 204, "y": 116, "zone": "B" },
     "pl_o": { "x": 197, "y": 116, "zone": "B" },
+    "pl_e": { "x": 211, "y": 116.5, "zone": "B" },
     "lv": { "x": 218, "y": 117, "zone": "B" },
     "bp": { "x": 204, "y": 126, "zone": "B" },
     "bl": { "x": 220, "y": 126, "zone": "B" },
@@ -521,7 +531,8 @@
     { "a": "pl", "b": "bp", "classe": "rue", "nom": "la place", "verrou": null },
     { "a": "bp", "b": "ponton", "classe": "rue", "nom": "la place", "verrou": null },
     { "a": "pl_o", "b": "pl", "classe": "rue", "nom": null, "verrou": null },
-    { "a": "pl", "b": "lv", "classe": "chemin", "nom": "chemin du Lavoir", "verrou": null },
+    { "a": "pl", "b": "pl_e", "classe": "rue", "nom": "la place", "verrou": null },
+    { "a": "pl_e", "b": "lv", "classe": "chemin", "nom": "chemin du Lavoir", "verrou": null },
     { "a": "lv", "b": "bl", "classe": "chemin", "nom": "chemin du Lavoir", "verrou": null },
     { "a": "lv", "b": "gr2", "classe": "chemin", "nom": "chemin du Lavoir", "verrou": null },
     { "a": "bg", "b": "bp", "classe": "chemin", "nom": "chemin de la Berge", "verrou": null },
@@ -858,7 +869,7 @@
       "x": 182.5,
       "y": 135,
       "r": 6,
-      "raison": "dans l'axe de la route du passage à niveau: la vieille route passait là avant tout pont"
+      "raison": "dans l'axe de la route du passage à niveau: la vieille route passait là avant tout pont. Un gué de dalles: une chaussée de pierres plates posée au fond, à fleur d'eau, sur toute la largeur de la route (5 m) et d'une berge à l'autre (9 m, rangées 131 à 139); rien n'y pousse. La rive nord de l'Aubrune est tenue droite au droit du gué (sommet 182.5, 135.2) pour que le tablier commence et finisse sur une même rangée, sans marche en L; la limite du bourg (zone B) descend jusqu'à la rangée 132, au bord du verrou V3 (rangées 133 à 141), pour qu'aucune lisière (haie) ne pousse sur les dalles"
     },
     {
       "id": "planches_fuite",
@@ -2503,12 +2514,6 @@
     { "nom": "champs", "rect": [214, 164, 48, 26], "couleur": "#D8C36A", "nature": "labour" },
     { "nom": "pâture", "rect": [150, 156, 26, 22], "couleur": "#A9C777", "nature": "pre" },
     { "nom": "pré bas", "rect": [270, 160, 44, 22], "couleur": "#A9C777", "nature": "pre" },
-    {
-      "nom": "jardins de la Rive",
-      "rect": [250, 113, 20, 11],
-      "couleur": "#B7C98A",
-      "nature": "potager"
-    },
     { "nom": "verger", "rect": [302, 112, 12, 16], "couleur": "#B7C98A", "nature": "verger" },
     { "nom": "cimetière", "rect": [272, 67, 18, 13], "couleur": "#C9CDB8", "nature": "cimetiere" },
     { "nom": "place", "rect": [195, 110, 18, 12], "couleur": "#D9CBB4", "nature": "place" },
@@ -2672,6 +2677,7 @@
         "gr3",
         "gr2",
         "lv",
+        "pl_e",
         "pl",
         "bp",
         "bg",
@@ -2989,7 +2995,11 @@
       { "de": [206.5, 129.5], "a": [206.5, 132], "voisin": "R", "habillage": "riviere" },
       { "de": [206.5, 132], "a": [201.5, 132], "voisin": "R", "habillage": "riviere" },
       { "de": [201.5, 132], "a": [201.5, 129.5], "voisin": "R", "habillage": "riviere" },
-      { "de": [201.5, 129.5], "a": [174, 130.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [201.5, 129.5], "a": [187, 130.03], "voisin": "R", "habillage": "riviere" },
+      { "de": [187, 130.03], "a": [187, 133], "voisin": "R", "habillage": "riviere" },
+      { "de": [187, 133], "a": [178, 133], "voisin": "R", "habillage": "riviere" },
+      { "de": [178, 133], "a": [178, 130.35], "voisin": "R", "habillage": "riviere" },
+      { "de": [178, 130.35], "a": [174, 130.5], "voisin": "R", "habillage": "riviere" },
       { "de": [174, 130.5], "a": [174, 125], "voisin": "R", "habillage": "riviere" },
       { "de": [174, 125], "a": [146, 126.5], "voisin": "R", "habillage": "riviere" },
       { "de": [146, 126.5], "a": [146, 100.5], "voisin": "M", "habillage": "cloture" }
@@ -3005,7 +3015,11 @@
       { "de": [142, 126], "a": [146, 126.5], "voisin": "M", "habillage": "cloture" },
       { "de": [146, 126.5], "a": [174, 125], "voisin": "B", "habillage": "haie" },
       { "de": [174, 125], "a": [174, 130.5], "voisin": "B", "habillage": "haie" },
-      { "de": [174, 130.5], "a": [201.5, 129.5], "voisin": "B", "habillage": "haie" },
+      { "de": [174, 130.5], "a": [178, 130.35], "voisin": "B", "habillage": "haie" },
+      { "de": [178, 130.35], "a": [178, 133], "voisin": "B", "habillage": "haie" },
+      { "de": [178, 133], "a": [187, 133], "voisin": "B", "habillage": "haie" },
+      { "de": [187, 133], "a": [187, 130.03], "voisin": "B", "habillage": "haie" },
+      { "de": [187, 130.03], "a": [201.5, 129.5], "voisin": "B", "habillage": "haie" },
       { "de": [201.5, 129.5], "a": [201.5, 132], "voisin": "B", "habillage": "haie" },
       { "de": [201.5, 132], "a": [206.5, 132], "voisin": "B", "habillage": "haie" },
       { "de": [206.5, 132], "a": [206.5, 129.5], "voisin": "B", "habillage": "haie" },
@@ -3142,7 +3156,6 @@
       "champs": "labour",
       "pâture": "pre",
       "pré bas": "prairie-humide",
-      "jardins de la Rive": "terre-de-jardin",
       "verger": "herbe-haute",
       "cimetière": "herbe-rase",
       "place": "paves",
@@ -3171,6 +3184,31 @@
         "pourquoi": "les prés du Haut, au-dessus de la source"
       },
       { "sol": "pre", "rect": [176, 44, 14, 12], "pourquoi": "la clairière du Vieux Chêne" },
+      {
+        "sol": "labour",
+        "rect": [251, 114, 6, 4],
+        "pourquoi": "jardins de la Rive (jardins ouvriers du bourg), carré de Lucie: au nord-ouest, contre le pignon est de sa maison, d'où part son portillon (250, 114); bêché en planches nord-sud d'un mètre"
+      },
+      {
+        "sol": "labour",
+        "rect": [251, 120, 6, 3],
+        "pourquoi": "jardins de la Rive, carré de Colette: elle le bêche le mardi, café fermé; on y entre par l'allée, depuis la venelle des Jardins qui part en face de son café; c'est là qu'elle vous laisse prendre des légumes (point legumes-jardins)"
+      },
+      {
+        "sol": "labour",
+        "rect": [262, 114, 5, 4],
+        "pourquoi": "jardins de la Rive, carré de Mado et Barnabé: en face de la forge, de l'autre côté de la Grand-Route; leur portillon (267 et 268, 113) est dans l'axe de la porte de la forge, le sentier d'un mètre (x 267) mène à l'allée"
+      },
+      {
+        "sol": "labour",
+        "rect": [262, 120, 6, 3],
+        "pourquoi": "jardins de la Rive, carré d'Odette: les cageots de légumes devant sa vitrine en viennent; on y entre par l'allée, depuis la venelle"
+      },
+      {
+        "sol": "labour",
+        "rect": [146, 111, 3, 4],
+        "pourquoi": "le jardin des cheminots: un carré bêché contre le pignon ouest du logement cheminot-o, entre la maison et la haie de la lisière qui l'abrite du vent; à deux pas de la porte et du tonneau de la gouttière (149.5, 110.5); l'allée d'un mètre (x 149) longe le pignon"
+      },
       {
         "sol": "galets",
         "rect": [184, 128, 8, 2],
@@ -3746,10 +3784,10 @@
       "id": "caillou-greve-1",
       "type": "caillou",
       "modele": "stone",
-      "x": 185,
+      "x": 185.5,
       "y": 129.4,
       "rotation": 0,
-      "pourquoi": "pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres)",
+      "pourquoi": "pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres); celle-ci tenue sur la grève, hors des pavés de la route du Gué",
       "regarde": null,
       "acte": 1
     },
@@ -3801,10 +3839,10 @@
       "id": "caillou-greve-6",
       "type": "caillou",
       "modele": "stone",
-      "x": 184,
-      "y": 129.6,
+      "x": 190.5,
+      "y": 128.4,
       "rotation": 0,
-      "pourquoi": "pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres)",
+      "pourquoi": "pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres); celle-ci reculée du bord de la route du Gué (elle était posée sur les pavés) au haut de la grève",
       "regarde": null,
       "acte": 1
     },
@@ -4145,6 +4183,17 @@
       "when": [{ "type": "remembered", "key": "aubrune.acte2.train", "equals": true }]
     },
     {
+      "id": "banc-tilleul",
+      "type": "banc",
+      "modele": "bench-platform",
+      "x": 201,
+      "y": 121.5,
+      "rotation": 0,
+      "pourquoi": "le banc adossé au tilleul, tourné vers la rivière et le ponton (le banc circulaire autour du tronc est à créer); hors de la rue de la place (x 202 à 205)",
+      "regarde": null,
+      "acte": 1
+    },
+    {
       "id": "bois-cheminots-1",
       "type": "buches-d-interieur",
       "modele": "indoor-logs",
@@ -4173,21 +4222,43 @@
       "type": "caisse-de-legumes",
       "modele": "vegetable-crate",
       "x": 147.5,
-      "y": 104.5,
+      "y": 115.5,
       "rotation": 0,
-      "pourquoi": "un cageot du jardin des cheminots, au bord de leur chemin",
+      "pourquoi": "un cageot du jardin des cheminots, à côté de la caisse, au bout du carré",
       "regarde": null,
       "acte": 1,
       "vue": "cloture"
+    },
+    {
+      "id": "cageot-colette-1",
+      "type": "caisse-de-legumes",
+      "modele": "vegetable-crate",
+      "x": 255.5,
+      "y": 119.5,
+      "rotation": 0,
+      "pourquoi": "la récolte de Colette, posée au bout de l'allée près de l'entrée: elle traverse la Grand-Route et la porte au café d'en face; la rangée 118 reste libre pour passer",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cageot-colette-2",
+      "type": "caisse-de-legumes",
+      "modele": "vegetable-crate",
+      "x": 256.5,
+      "y": 119.5,
+      "rotation": 0,
+      "pourquoi": "second cageot de Colette, à côté du premier",
+      "regarde": null,
+      "acte": 1
     },
     {
       "id": "seau-cheminots",
       "type": "seau",
       "modele": "bucket",
       "x": 148.5,
-      "y": 104.5,
+      "y": 110.5,
       "rotation": 0,
-      "pourquoi": "le seau d'arrosage du jardin des cheminots",
+      "pourquoi": "le seau d'arrosage du jardin des cheminots, à côté du tonneau où on le remplit",
       "regarde": null,
       "acte": 1,
       "vue": "cloture"
@@ -4361,6 +4432,28 @@
       "vue": "oree"
     },
     {
+      "id": "seau-colette",
+      "type": "seau",
+      "modele": "bucket",
+      "x": 251.5,
+      "y": 119.5,
+      "rotation": 0,
+      "pourquoi": "le seau d'arrosage de Colette au bout ouest de l'allée, au pied de son carré: on le remplit à la rivière par le passage sud",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "seau-odette",
+      "type": "seau",
+      "modele": "bucket",
+      "x": 266.5,
+      "y": 119.5,
+      "rotation": 0,
+      "pourquoi": "le seau d'arrosage d'Odette, dans l'allée au bord de son carré, à deux pas du passage vers la rivière",
+      "regarde": null,
+      "acte": 1
+    },
+    {
       "id": "cloture-potager-n1",
       "type": "cloture",
       "modele": "fence",
@@ -4479,6 +4572,325 @@
       "regarde": null,
       "acte": 3,
       "vue": "ferme"
+    },
+    {
+      "id": "cloture-jardins-o-n1",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 251,
+      "y": 113.5,
+      "rotation": 0,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture basse côté Grand-Route, derrière la piste de quilles (la boule ne file pas dans les rangs); pleine, on n'entre pas par la terrasse du café",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-o-n2",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 253,
+      "y": 113.5,
+      "rotation": 0,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture basse côté Grand-Route, derrière la piste de quilles (la boule ne file pas dans les rangs); pleine, on n'entre pas par la terrasse du café",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-o-n3",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 255,
+      "y": 113.5,
+      "rotation": 0,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture basse côté Grand-Route, derrière la piste de quilles (la boule ne file pas dans les rangs); pleine, on n'entre pas par la terrasse du café",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-o-n4",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 257,
+      "y": 113.5,
+      "rotation": 0,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture basse côté Grand-Route, derrière la piste de quilles (la boule ne file pas dans les rangs); pleine, on n'entre pas par la terrasse du café",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-o-o1",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 250.5,
+      "y": 116,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture côté maison de Lucie; le portillon de Lucie est le jour laissé au nord (250, 114), à deux pas du pignon de sa maison",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-o-o2",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 250.5,
+      "y": 118,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture côté maison de Lucie; le portillon de Lucie est le jour laissé au nord (250, 114), à deux pas du pignon de sa maison",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-o-o3",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 250.5,
+      "y": 120,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture côté maison de Lucie; le portillon de Lucie est le jour laissé au nord (250, 114), à deux pas du pignon de sa maison",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-o-o4",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 250.5,
+      "y": 122,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture côté maison de Lucie; le portillon de Lucie est le jour laissé au nord (250, 114), à deux pas du pignon de sa maison",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-o-e1",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 257.5,
+      "y": 115,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos est",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-o-e2",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 257.5,
+      "y": 117,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos est",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-o-e3",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 257.5,
+      "y": 121,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos est",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-o-e4",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 257.5,
+      "y": 123,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos est",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-o-s1",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 251,
+      "y": 123.5,
+      "rotation": 0,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture côté chemin de la Berge; le jour laissé au coin (256, 123) est le passage vers la rivière, où l'on remplit les seaux",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-o-s2",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 253,
+      "y": 123.5,
+      "rotation": 0,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture côté chemin de la Berge; le jour laissé au coin (256, 123) est le passage vers la rivière, où l'on remplit les seaux",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-o-s3",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 255,
+      "y": 123.5,
+      "rotation": 0,
+      "pourquoi": "jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture côté chemin de la Berge; le jour laissé au coin (256, 123) est le passage vers la rivière, où l'on remplit les seaux",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-e-o1",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 261.5,
+      "y": 115,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos ouest",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-e-o2",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 261.5,
+      "y": 117,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos ouest",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-e-o3",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 261.5,
+      "y": 121,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos ouest",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-e-o4",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 261.5,
+      "y": 123,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos ouest",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-e-n1",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 262,
+      "y": 113.5,
+      "rotation": 0,
+      "pourquoi": "jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture côté Grand-Route; le portillon de Mado et Barnabé est le jour laissé au bout est (267 et 268, 113), dans l'axe de la porte de la forge",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-e-n2",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 264,
+      "y": 113.5,
+      "rotation": 0,
+      "pourquoi": "jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture côté Grand-Route; le portillon de Mado et Barnabé est le jour laissé au bout est (267 et 268, 113), dans l'axe de la porte de la forge",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-e-n3",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 266,
+      "y": 113.5,
+      "rotation": 0,
+      "pourquoi": "jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture côté Grand-Route; le portillon de Mado et Barnabé est le jour laissé au bout est (267 et 268, 113), dans l'axe de la porte de la forge",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-e-e1",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 268.5,
+      "y": 115,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture du bout est des jardins, côté pré",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-e-e2",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 268.5,
+      "y": 117,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture du bout est des jardins, côté pré",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-e-e3",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 268.5,
+      "y": 119,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture du bout est des jardins, côté pré",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-e-e4",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 268.5,
+      "y": 121,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture du bout est des jardins, côté pré",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-e-e5",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 268.5,
+      "y": 123,
+      "rotation": 1,
+      "pourquoi": "jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture du bout est des jardins, côté pré",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-e-s1",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 263,
+      "y": 123.5,
+      "rotation": 0,
+      "pourquoi": "jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture côté chemin de la Berge; le jour laissé (266 et 267, 123) est le passage vers la rivière, où l'on remplit les seaux",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cloture-jardins-e-s2",
+      "type": "cloture",
+      "modele": "fence",
+      "x": 265,
+      "y": 123.5,
+      "rotation": 0,
+      "pourquoi": "jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture côté chemin de la Berge; le jour laissé (266 et 267, 123) est le passage vers la rivière, où l'on remplit les seaux",
+      "regarde": null,
+      "acte": 1
     },
     {
       "id": "herbes-pre-1",
@@ -4868,13 +5280,24 @@
       "id": "tonneau-cheminots",
       "type": "tonneau",
       "modele": "barrel",
-      "x": 147.5,
-      "y": 102.5,
+      "x": 149.5,
+      "y": 110.5,
       "rotation": 0,
-      "pourquoi": "le tonneau d'eau de pluie du jardin des cheminots",
+      "pourquoi": "le tonneau d'eau de pluie du jardin des cheminots, sous la descente de gouttière au coin nord-ouest du logement cheminot-o (bout du chéneau nord), au bord du carré bêché",
       "regarde": null,
       "acte": 1,
       "vue": "cloture"
+    },
+    {
+      "id": "tonneau-lucie",
+      "type": "tonneau",
+      "modele": "barrel",
+      "x": 249.5,
+      "y": 116.5,
+      "rotation": 0,
+      "pourquoi": "le tonneau d'eau de pluie de Lucie, sous la descente de gouttière au coin sud-est de sa maison, à trois pas de son portillon: l'eau de son carré",
+      "regarde": null,
+      "acte": 1
     },
     {
       "id": "herbes-voie-1",
@@ -4940,10 +5363,10 @@
       "id": "caisse-cheminots",
       "type": "caisse",
       "modele": "crate",
-      "x": 150.5,
-      "y": 103.5,
+      "x": 146.5,
+      "y": 115.5,
       "rotation": 0,
-      "pourquoi": "une caisse de la Compagnie qui sert de table au jardin",
+      "pourquoi": "une caisse de la Compagnie qui sert de table au jardin, au bout sud du carré bêché, contre la haie",
       "regarde": null,
       "acte": 1,
       "vue": "cloture"
@@ -7120,16 +7543,23 @@
     {
       "id": "tilleul-place-no",
       "type": "chene",
-      "x": 196,
-      "y": 110.6,
-      "pourquoi": "tilleul à l'angle nord-ouest de la place (modèle tilleul à créer)"
+      "x": 196.5,
+      "y": 111.5,
+      "pourquoi": "tilleul à l'angle nord-ouest de la place (modèle tilleul à créer), le tronc sur la place et non sur la chaussée de la Grand-Route"
     },
     {
       "id": "tilleul-place-ne",
       "type": "chene",
-      "x": 212.4,
-      "y": 110.6,
-      "pourquoi": "tilleul à l'angle nord-est de la place"
+      "x": 211.5,
+      "y": 111.5,
+      "pourquoi": "tilleul à l'angle nord-est de la place, le tronc sur la place et non sur la chaussée de la Grand-Route"
+    },
+    {
+      "id": "tilleul-place-tonnelle",
+      "type": "chene",
+      "x": 200.5,
+      "y": 119.5,
+      "pourquoi": "le tilleul de la tonnelle d'Odette (modèle tilleul à créer, chêne en attendant comme ses deux voisins): il donne l'ombre au souper des pensionnaires et habite la moitié ouest de la place, hors de la rue et de la venelle de la pension; son houppier ne cache que la croisée des rues, et s'efface devant un joueur"
     },
     {
       "id": "saule-berge-1",
