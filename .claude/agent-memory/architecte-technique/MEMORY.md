@@ -119,3 +119,14 @@ Apprentissages durables et vérifiés. Ni avancement ni secret.
 - Un script d'outil en TypeScript lancé par `node fichier.ts` (types effacés) peut être importé par un test Vitest; le garde `fileURLToPath(import.meta.url) === process.argv[1]` sépare l'usage en ligne de commande.
 - Le manager committe en cours de mission (`wip`) et d'autres membres lisent aussitôt les contrats: un schéma changé après coup casse leur livrable (catalogue des personnages). Figer tôt les contrats lus par d'autres, ou prévenir.
 - Un heredoc qui contient du JavaScript avec des accolades peut être refusé par le garde des suppressions: écrire le script par l'outil Write.
+
+## Plan d'un lieu en données, port d'une chaîne Python en TypeScript (vérifié le 2026-12-04)
+
+- Porter un calcul Python au bit près: `round()` arrondit au pair les milieux exacts (tester l'égalité sur `toFixed(60)`), `sum()` est compensée (Neumaier) depuis Python 3.12, `heapq` de couples départage par le second terme, `int()` tronque. JSON relu par JavaScript perd `3.0` (devient `3`): l'écart est de forme, à prouver par `JSON.stringify(JSON.parse())` égal, ordre des clés compris.
+- Prouver une migration de données: garder l'état de départ par `git archive HEAD <dossiers>` dans le scratchpad, y rejouer l'ancien contrôle, puis comparer fichier par fichier (octets, sinon valeurs et ordre des clés, sinon écarts nommés). Un contrôle qui passait avant et casse après dit souvent une règle cachée (ici: « porte un pourquoi » servait à reconnaître le décor).
+- Avant de retirer un champ « ignoré du moteur » d'un fichier fabriqué, chercher qui le lit quand même: `tests/chantier.test.ts` exige le `pourquoi` des ardoises, `pnpm pourquoi` le compte.
+- `donnees/**/*.json` de La Petite Ligne est embarqué en entier (`src/donnees/fichiers.ts`): une source qui ne doit pas peser va dans `donnees-src/` (comme `assets-src`), hors de Prettier si elle a sa propre mise en forme.
+- Outils du jeu en TypeScript lancés par Node: les imports relatifs portent l'extension `.ts` (`allowImportingTsExtensions` dans le tsconfig du jeu); Vitest les importe sans souci. Prettier s'appelle par son API (`resolveConfig` puis `format`), à déclarer dans les `devDependencies` du paquet (`catalog:`).
+- Valibot: valider puis garder la donnée lue (les schémas ne transforment rien) conserve l'ordre des clés du fichier; un `v.variant` dont une branche contient un objet à valider selon un autre champ se valide en deux temps (forme large, puis schéma précis) pour garder des messages lisibles.
+- Le garde de la copie isolée refuse certains heredocs Python sans raison apparente: écrire le script dans le scratchpad et le lancer seul. `pnpm exec` relance une installation quand `package.json` a changé (le lockfile bouge).
+- `outils/tableau-de-bord/outils/publier-cartes.mjs` réécrit `cartes/` (suivi par git, souvent en retard sur les sources): après un essai, `git checkout -- outils/tableau-de-bord/cartes`.

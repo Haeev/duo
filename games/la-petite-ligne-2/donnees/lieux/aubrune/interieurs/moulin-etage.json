@@ -26,49 +26,56 @@
       "type": "coffre",
       "x": 6.5,
       "y": 0.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "un coffre à grain contre le mur est du grenier, à l'opposé de l'escalier"
     },
     {
       "id": "moulin-grain-2",
       "type": "coffre",
       "x": 6.5,
       "y": 1.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "le second coffre à grain, à la suite du premier"
     },
     {
       "id": "berthe-lit",
       "type": "lit-simple",
       "x": 0.5,
       "y": 1,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le lit de Berthe dans le coin nord-ouest du grenier, loin de l'escalier et des sacs: le meunier dort au moulin, il entend la meule et la vanne"
     },
     {
       "id": "moulin-etage-patere",
       "type": "patere",
       "x": 3.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "la veste du meunier, près du lit, entre les deux fenêtres"
     },
     {
       "id": "moulin-etage-panier",
       "type": "panier-a-linge",
       "x": 1.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le linge de Berthe, à la tête du lit"
     },
     {
       "id": "moulin-etage-caisse",
       "type": "caisse",
       "x": 6.5,
       "y": 2.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "une caisse de grain, à la suite des coffres"
     },
     {
       "id": "moulin-etage-tonneau",
       "type": "tonneau",
       "x": 6.5,
       "y": 3.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le tonneau de son du grenier"
     },
     {
       "id": "moulin-etage-lampe",
@@ -76,7 +83,8 @@
       "x": 6.5,
       "y": 0.5,
       "rotation": 3,
-      "on": "moulin-grain-1"
+      "on": "moulin-grain-1",
+      "pourquoi": "la lampe du grenier, posée sur le coffre à grain"
     }
   ],
   "doors": {

@@ -4,7 +4,7 @@
       "id": "aubrune",
       "nom": "Aubrune",
       "dossier": "docs/jeux/jeu-1/refonte/carte-aubrune",
-      "plan": "plan.json",
+      "plan": "games/la-petite-ligne-2/donnees/lieux/aubrune/plan.json",
       "cartes": [
         { "fichier": "plan-ensemble.svg", "titre": "Ensemble" },
         { "fichier": "quetes-acte-1.svg", "titre": "Quêtes de l'acte 1" },

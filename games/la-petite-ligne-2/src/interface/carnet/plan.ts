@@ -1,5 +1,5 @@
 /**
- * Données de plan d'un lieu (format `plan-de-lieu` de `docs/jeux/jeu-1/refonte/carte-aubrune/plan.json`),
+ * Données de plan d'un lieu (format `plan-de-lieu` de `donnees/lieux/aubrune/plan.json`),
  * réduites à ce que la carte du carnet dessine. Données externes: lues avec un schéma, jamais
  * prises telles quelles. Unité: le mètre, x vers l'est, y vers le sud.
  */

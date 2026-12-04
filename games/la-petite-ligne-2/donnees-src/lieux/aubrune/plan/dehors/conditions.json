@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "conditions": {
+  "lisses-fleuries-baissees": {"pourquoi": "fête des barrières fleuries, entre la scène d'ouverture qui baisse les lisses et la clôture qui les relève: relevées, elles ne se dessinent pas", "when": [{"type": "event_is", "events": ["fete-des-barrieres-fleuries"], "when": "begun"}, {"type": "remembered", "key": "aubrune.barrieres.lisses", "equals": "baissees"}]},
+  "hors-lisses-fleuries": {"pourquoi": "tout le temps sauf quand la lisse fleurie, qui la remplace, est baissée", "when": [{"type": "not", "condition": {"type": "all", "conditions": [{"type": "event_is", "events": ["fete-des-barrieres-fleuries"], "when": "begun"}, {"type": "remembered", "key": "aubrune.barrieres.lisses", "equals": "baissees"}]}}]},
+  "fete-des-barrieres": {"pourquoi": "du début de la fête des barrières fleuries à l'aube suivante: le décor paraît quand la fête commence et disparaît quand le bourg range", "when": [{"type": "event_is", "events": ["fete-des-barrieres-fleuries"], "when": "begun"}]},
+  "lumignons-jour": {"pourquoi": "nuit des lumignons, de 10 h à 20 h 30: les lumignons coulés refroidissent sur le parvis", "when": [{"type": "event_is", "events": ["nuit-des-lumignons"], "when": "begun"}, {"type": "time_is", "from": 600, "to": 1230}]},
+  "lumignons-nuit": {"pourquoi": "nuit des lumignons, de 20 h 30 à l'aube: chacun a posé le sien là où il compte", "when": [{"type": "event_is", "events": ["nuit-des-lumignons"], "when": "begun"}, {"type": "time_is", "from": 1230, "to": 360}]},
+  "lumignons-jusqu-a-22-h": {"pourquoi": "nuit des lumignons, de 20 h 30 à 22 h: Rosalie repart avec le train de 22 h", "when": [{"type": "event_is", "events": ["nuit-des-lumignons"], "when": "begun"}, {"type": "time_is", "from": 1230, "to": 1320}]},
+  "concours-de-la-soupe": {"pourquoi": "du début du concours de la soupe à l'aube suivante", "when": [{"type": "event_is", "events": ["concours-de-la-soupe"], "when": "begun"}]},
+  "veillees-et-barrieres": {"pourquoi": "commune aux veillées du quai, à la veillée du premier train et à la fête des barrières: la file de guirlandes au sud du quai", "when": [{"type": "event_is", "events": ["fete-des-barrieres-fleuries", "veillee-du-premier-train", "veillee-du-quai-printemps", "veillee-du-quai-ete", "veillee-du-quai-automne", "veillee-du-quai-hiver", "premiere-veillee-du-quai"], "when": "begun"}]},
+  "veillees": {"pourquoi": "les veillées du quai et la veillée du premier train: le brasero et ses bancs", "when": [{"type": "event_is", "events": ["veillee-du-premier-train", "veillee-du-quai-printemps", "veillee-du-quai-ete", "veillee-du-quai-automne", "veillee-du-quai-hiver", "premiere-veillee-du-quai"], "when": "begun"}]},
+  "veillee-du-premier-train": {"pourquoi": "la veillée du premier train seulement (hiver)", "when": [{"type": "event_is", "events": ["veillee-du-premier-train"], "when": "begun"}]}
+ }
+}

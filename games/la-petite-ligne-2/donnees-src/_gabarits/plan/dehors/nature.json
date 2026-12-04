@@ -1,0 +1,8 @@
+{
+ "schema": 1,
+ "vegetation": [],
+ "arbres": [],
+ "ressources": [],
+ "type_ressource": {"fouille": "point-de-fouille", "bois": "branches"},
+ "peche_lieu": []
+}

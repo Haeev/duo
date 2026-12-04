@@ -3,7 +3,9 @@
   "extends": "@duo/config/tsconfig.browser.json",
   "compilerOptions": {
     // vite/client: import.meta.glob; node: les tests lisent les fichiers de données.
-    "types": ["vite/client", "node"]
+    "types": ["vite/client", "node"],
+    // Les outils se lancent tels quels sous Node (types retirés à la volée): leurs imports relatifs portent l'extension.
+    "allowImportingTsExtensions": true
   },
   "include": ["src", "tests", "outils", "*.ts"]
 }

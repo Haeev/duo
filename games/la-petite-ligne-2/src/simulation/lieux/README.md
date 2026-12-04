@@ -31,6 +31,6 @@ Rien ici. Verrou: une entrée `locks` dans `carte.json` (produite par `outils/pl
 3. Condition courante: une pièce de logement restaurée, `{ "type": "remembered", "key": "<lieu>.<logement>.<pièce>" }`, ou un fait d'histoire.
 4. Aucun état: tout se déduit de la progression, chez l'hôte comme chez l'invité. Événement `map_object_changed` quand un meuble paraît ou disparaît; un joueur qui se tenait là est dégagé (`unstuck`).
 5. Rendu: fait, sans code par meuble (`src/rendu/lieu/presents.ts`: meuble absent non dessiné, porte fermée montrée fermée).
-6. `assembler_lieu.py` conserve ces champs d'une passe à l'autre. Test court: `tests/meubles-conditionnes.test.ts`.
+6. Dans un lieu qui a son plan en données (Aubrune), ces champs s'écrivent dans le plan, sous `jeu` du meuble, de la porte ou de l'escalier (`donnees-src/README.md`): `pnpm lieu` les recopie tels quels. Test court: `tests/meubles-conditionnes.test.ts`.
 
 `traversee.ts`: `doorChain(place, fx, fy, tx, ty)`, les portes à franchir d'une pièce à l'autre (habitants, scènes, coup d'œil).

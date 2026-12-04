@@ -49,6 +49,7 @@
       "x": 9.5,
       "y": 6.5,
       "rotation": 2,
+      "pourquoi": "contre le mur sud, façade vers la pièce: les feux au fond de la salle commune, loin de la porte; elle remplace le réchaud quand la cuisine est refaite",
       "when": [
         {
           "type": "remembered",
@@ -62,6 +63,7 @@
       "x": 8,
       "y": 6.5,
       "rotation": 2,
+      "pourquoi": "le plan de travail à côté de la cuisinière, contre le mur sud, façade vers la pièce",
       "when": [
         {
           "type": "remembered",
@@ -74,98 +76,112 @@
       "type": "table-a-manger",
       "x": 7,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "la table contre le mur nord, près de la porte: une chaise au bout, une devant; au milieu de la salle, 2 m libres de la porte au refend"
     },
     {
       "id": "maison-chaise-1",
       "type": "chaise",
       "x": 8.5,
       "y": 0.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "la chaise du bout de table, côté porte"
     },
     {
       "id": "maison-chaise-2",
       "type": "chaise",
       "x": 6.5,
       "y": 1.5,
-      "rotation": 2
+      "rotation": 2,
+      "pourquoi": "la chaise devant la table, dos à la salle"
     },
     {
       "id": "lit-de-la-maison",
       "type": "lit-double",
       "x": 9,
       "y": 4,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "le lit double contre le mur est, tête au mur, entre la table et les feux: au début on dort dans la salle, la chambre est en ruine"
     },
     {
       "id": "maison-armoire",
       "type": "armoire",
       "x": 4.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "l'armoire de la chambre, contre le mur nord, près du refend: on la trouve en entrant dans la chambre"
     },
     {
       "id": "maison-rechaud",
       "type": "rechaud",
       "x": 6.5,
       "y": 6.5,
-      "rotation": 2
+      "rotation": 2,
+      "pourquoi": "le réchaud de l'œuf au plat, contre le mur sud, façade vers la pièce: le premier feu de la maison, avant la cuisinière"
     },
     {
       "id": "maison-rdc-patere",
       "type": "patere",
       "x": 9.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "contre le mur nord, à côté de la porte d'entrée: on y prend sa veste en sortant"
     },
     {
       "id": "maison-rdc-horloge",
       "type": "horloge-murale",
       "x": 8.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "au-dessus du bout de table: on la lit de la table, du lit et de la porte"
     },
     {
       "id": "maison-rdc-portrait",
       "type": "cadre-ovale",
       "x": 9.5,
       "y": 3.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "au mur est, au-dessus de la tête du lit"
     },
     {
       "id": "maison-rdc-panier",
       "type": "panier-a-linge",
       "x": 9.5,
       "y": 2.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "au pied du lit, contre le mur est, hors du passage de la porte"
     },
     {
       "id": "maison-rdc-seau",
       "type": "seau",
       "x": 9.5,
       "y": 5.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "l'eau tirée à la pompe du jardin, posée à côté de la cuisinière"
     },
     {
       "id": "maison-rdc-tapis-de-sol",
       "type": "tapis-long",
       "x": 7.5,
       "y": 2.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le passage de la porte vers la cuisine et le lit, là où l'on marche le plus"
     },
     {
       "id": "maison-rdc-balai",
       "type": "balai",
       "x": 3.5,
       "y": 1.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le balai du déblayage, laissé dans la chambre en ruine"
     },
     {
       "id": "maison-rdc-seau-gravats",
       "type": "seau",
       "x": 2.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le seau des gravats de la chambre en ruine"
     },
     {
       "id": "maison-rdc-lampe",
@@ -173,7 +189,8 @@
       "x": 7.42,
       "y": 0.3,
       "rotation": 0,
-      "on": "maison-table"
+      "on": "maison-table",
+      "pourquoi": "la lampe du repas, au bout de la table côté mur: on y mange et on y lit le soir"
     },
     {
       "id": "maison-rdc-pain",
@@ -181,7 +198,8 @@
       "x": 6.95,
       "y": 0.38,
       "rotation": 0,
-      "on": "maison-table"
+      "on": "maison-table",
+      "pourquoi": "la miche du jour au milieu de la table"
     },
     {
       "id": "maison-rdc-journal",
@@ -189,7 +207,8 @@
       "x": 6.55,
       "y": 0.68,
       "rotation": 2,
-      "on": "maison-table"
+      "on": "maison-table",
+      "pourquoi": "le journal du matin, déplié devant la chaise"
     },
     {
       "id": "maison-rdc-pots",
@@ -197,7 +216,8 @@
       "x": 8.77,
       "y": 6.65,
       "rotation": 3,
-      "on": "maison-plan"
+      "on": "maison-plan",
+      "pourquoi": "la saumure et le cidre, au bout du plan de travail près de la cuisinière"
     },
     {
       "id": "maison-chantier-salle",

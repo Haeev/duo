@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "eaux": [
+  {"id": "aubrune", "nom": "l'Aubrune", "largeur": 9, "pts": [[0, 156], [36, 152], [84, 149.5], [118, 146.5], [130, 143], [160, 136], [204, 134], [248, 134], [286, 137], [322, 144], [354, 156], [384, 162]], "source": {"type": "bord"}, "exutoire": {"type": "bord"}, "raison": "la rivière entre par l'ouest (amont) et sort par l'est; sa rive nord porte le chemin de la berge"},
+  {"id": "bief", "nom": "le bief du moulin", "largeur": 3, "pts": [[20, 149.5], [36, 141], [118, 133], [132, 128], [140, 127.5]], "source": {"type": "eau", "id": "aubrune"}, "exutoire": {"type": "eau", "id": "fuite"}, "raison": "canal pris sur l'Aubrune à la vanne, tenu plus haut que la rivière pour donner sa chute à la roue"},
+  {"id": "fuite", "nom": "le canal de fuite", "largeur": 3, "pts": [[140, 127.5], [146, 131], [150, 135.5]], "source": {"type": "eau", "id": "bief"}, "exutoire": {"type": "eau", "id": "aubrune"}, "raison": "l'eau qui a fait tourner la roue retourne à la rivière"},
+  {"id": "ru", "nom": "le ru de la Côte", "largeur": 2, "pts": [[240, 22], [238, 32], [236, 40], [232, 48], [228, 60], [228, 110], [228, 131]], "source": {"type": "source", "poi": "source"}, "exutoire": {"type": "eau", "id": "aubrune"}, "raison": "né à la source de la Côte, il remplit l'étang, passe sous la voie par un ponceau et se jette dans l'Aubrune"},
+  {"id": "rigole", "nom": "la rigole du lavoir", "largeur": 1, "pts": [[228, 111], [226.5, 113.2], [226.5, 118.8], [228, 121]], "source": {"type": "eau", "id": "ru"}, "exutoire": {"type": "eau", "id": "ru"}, "raison": "dérivation du ru: eau claire qui entre en haut du bassin et ressort en bas, jamais l'eau de la rivière"}
+ ],
+ "plans_eau": [
+  {"id": "etang", "nom": "l'étang de la Côte", "cx": 236, "cy": 40, "rx": 9, "ry": 7, "alimente_par": "ru", "raison": "retenue du ru derrière une petite digue (au sud), faite pour abreuver les bêtes du Haut; le ru en ressort par la bonde"}
+ ],
+ "rails": [
+  {"id": "ligne", "nom": "la Petite Ligne", "pts": [[0, 97.5], [304, 97.5], [326, 94], [344, 84], [356, 70], [362, 52]]},
+  {"id": "ligne_tunnel", "nom": "la ligne sous la Côte", "tunnel": true, "pts": [[362, 52], [363.5, 36], [364, 30], [364, 18], [364, 0]]},
+  {"id": "garage", "nom": "la voie de garage du poste", "pts": [[56, 97.5], [64, 93.5], [92, 93.5]], "raison": "l'aiguille est à 13 m du poste, après l'étranglement: la voie de garage longe la plaine et finit sur un heurtoir"},
+  {"id": "remise", "nom": "la voie de la remise", "pts": [[202, 97.5], [214, 94.5], [220, 92.5]]}
+ ],
+ "ouvrages": [
+  {"id": "pn_garde", "nature": "passage à niveau", "x": 182.5, "y": 97.5, "r": 3, "raison": "gardé: deux lisses qui barrent la route (et non la voie), manoeuvrées depuis la maison du garde"},
+  {"id": "trav_service", "nature": "traversée", "x": 214, "y": 96, "r": 4, "raison": "platelage de planches au bout du quai: Firmin traverse là chaque matin"},
+  {"id": "pn_eglise", "nature": "passage à niveau", "x": 259.5, "y": 97.5, "r": 3, "raison": "la rue de l'Église existait avant la voie: simple croix de Saint-André"},
+  {"id": "pn_hameaux", "nature": "passage à niveau", "x": 291.5, "y": 97.5, "r": 3, "raison": "accès de service à la voie, dernier point avant la grille de la Compagnie"},
+  {"id": "ponceau", "nature": "ponceau", "x": 228, "y": 97.5, "r": 3, "raison": "voûte de pierre: le ru passe sous le remblai de la voie"},
+  {"id": "pont_ru", "nature": "pont", "x": 228, "y": 108, "r": 3, "raison": "pont de pierre de la Grand-Route, 3 m entre parapets"},
+  {"id": "passerelle_ru", "nature": "passerelle", "x": 228, "y": 126, "r": 3, "raison": "planches du chemin de la Berge sur le ru, juste avant son embouchure"},
+  {"id": "ponton", "nature": "ponton", "x": 204, "y": 130.2, "r": 3, "raison": "dans l'axe de la place: on le voit depuis le puits"},
+  {"id": "gue", "nature": "gué", "x": 182.5, "y": 135, "r": 6, "raison": "dans l'axe de la route du passage à niveau: la vieille route passait là avant tout pont"},
+  {"id": "planches_fuite", "nature": "planches", "x": 146, "y": 131, "r": 3, "raison": "deux madriers sur le canal de fuite: le seul accès à pied sec à l'île du Bief"},
+  {"id": "passerelle_vanne", "nature": "passerelle", "x": 34.5, "y": 142, "r": 3, "raison": "passerelle du meunier pour aller manoeuvrer la vanne"},
+  {"id": "bonde", "nature": "digue", "x": 231.5, "y": 49.7, "r": 3, "raison": "on passe sur la digue de l'étang, au-dessus de la bonde"},
+  {"id": "passerelle_jardins", "nature": "passerelle", "x": 316, "y": 142.8, "r": 6, "raison": "relie les champs de la ferme au bout de la Grand-Route: le raccourci du retour"},
+  {"id": "deversoir", "nature": "déversoir", "x": 20, "y": 152, "r": 3, "raison": "seuil de pierre en travers de l'Aubrune, qui relève l'eau pour le bief (non franchissable)"}
+ ]
+}

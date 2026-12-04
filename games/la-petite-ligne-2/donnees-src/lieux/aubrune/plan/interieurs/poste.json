@@ -1,0 +1,32 @@
+{
+ "schema": 1,
+ "id": "poste",
+ "batiment": "poste",
+ "nom": "le poste d'aiguillage, rez-de-chaussée",
+ "largeur": 5,
+ "hauteur": 3,
+ "niveau": 0,
+ "annexe": {"x": 155, "y": 210},
+ "note": "les tringles des leviers descendent vers la voie; l'escalier monte à la cabine",
+ "pieces": [
+  ["salle des transmissions", [0, 0, 5, 3]]
+ ],
+ "cloisons": [],
+ "meubles": [
+  {"id": "poste-coffre", "type": "coffre", "x": 0.5, "y": 2.5, "rotation": 1, "pourquoi": "le coffre du poste dans le coin sud-ouest, loin de la porte et de l'escalier"},
+  {"id": "poste-horloge", "type": "horloge-murale", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "l'heure exacte des trains, au mur nord"},
+  {"id": "poste-patere", "type": "patere", "x": 4.5, "y": 0.5, "rotation": 0, "pourquoi": "la veste de l'aiguilleur, au pied de l'escalier"},
+  {"id": "poste-plan-voies", "type": "cadre-paysage", "x": 4.5, "y": 1.5, "rotation": 3, "pourquoi": "le tableau des circulations au mur est"},
+  {"id": "poste-balai", "type": "balai", "x": 3.5, "y": 2.5, "rotation": 0, "pourquoi": "à côté de l'escalier, hors de son arrivée"},
+  {"id": "poste-lampe", "type": "lampe-de-table", "x": 0.5, "y": 2.3, "rotation": 1, "on": "poste-coffre", "pourquoi": "la lampe de l'aiguilleur, sur le coffre"},
+  {"id": "poste-registre", "type": "journal", "x": 0.5, "y": 2.7, "rotation": 1, "on": "poste-coffre", "pourquoi": "le registre des circulations, ouvert à la page du jour"}
+ ],
+ "points": [
+  {"id": "poste-bas", "x": 2.5, "y": 1.5, "role": "poste", "qui": null}
+ ],
+ "porte": {"x": 2.5, "y": 0.5, "regard": 0},
+ "escaliers": [
+  {"x": 4.5, "y": 2.5, "vers": "poste-cabine", "regard": 2}
+ ],
+ "jeu": {"style": "commerce"}
+}

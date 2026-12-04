@@ -5,6 +5,8 @@ design/
 .claude/
 **/*.md
 **/assets-src/
+# Plans des lieux (ADR 0024): mis en forme par leur propre écrivain, un élément par ligne.
+**/donnees-src/
 pnpm-lock.yaml
 **/node_modules/
 **/dist/

@@ -1,0 +1,29 @@
+{
+ "schema": 1,
+ "id": "poste-cabine",
+ "batiment": "poste",
+ "nom": "la cabine des leviers",
+ "largeur": 5,
+ "hauteur": 3,
+ "niveau": 1,
+ "annexe": {"x": 163, "y": 210},
+ "note": "les leviers face à la voie (nord), la vitre donne sur le sémaphore: celui du dedans lit les étiquettes, celui du dehors voit le bras",
+ "pieces": [
+  ["cabine vitrée", [0, 0, 5, 3]]
+ ],
+ "cloisons": [],
+ "meubles": [
+  {"id": "poste-leviers", "type": null, "modele": "lever-frame", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "les leviers contre la vitre nord, face à la voie: on lit les étiquettes dedans, on voit le bras du sémaphore dehors"},
+  {"id": "poste-chaise", "type": "chaise", "x": 0.5, "y": 2.5, "rotation": 1, "pourquoi": "la chaise de l'aiguilleur dans le coin sud-ouest, tournée vers les leviers"},
+  {"id": "poste-cabine-poele", "type": "poele", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "le poêle de la cabine, dans le coin, loin des leviers"},
+  {"id": "poste-cabine-buches", "type": "buches-d-interieur", "x": 0.5, "y": 1.5, "rotation": 0, "pourquoi": "son bois"},
+  {"id": "poste-cabine-plan-voies", "type": "cadre-paysage", "x": 4.5, "y": 0.5, "rotation": 3, "pourquoi": "le plan des voies, au mur est, au bout des leviers"}
+ ],
+ "points": [
+  {"id": "poste-cabine-leviers", "x": 2.5, "y": 1.5, "role": "poste", "qui": null}
+ ],
+ "porte": null,
+ "escaliers": [
+  {"x": 4.5, "y": 2.5, "vers": "poste", "regard": 2}
+ ]
+}

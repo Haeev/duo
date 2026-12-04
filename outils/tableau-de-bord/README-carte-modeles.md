@@ -27,7 +27,7 @@ Recette, ajouter une vue ou un lieu (le plan doit être au format `plan-de-lieu`
 
 1. Ouvrir `outils/cartes-sources.json`.
 2. Pour une vue de plus: ajouter `{ "fichier": "x.svg", "titre": "…" }` dans `cartes` du lieu.
-3. Pour un lieu de plus: copier le bloc d'Aubrune, changer `id`, `nom`, `dossier`, la liste des vues (la première sert de vue d'ensemble).
+3. Pour un lieu de plus: copier le bloc d'Aubrune, changer `id`, `nom`, `dossier` (les images), `plan` (le plan composé du lieu dans le jeu, chemin depuis la racine du dépôt: `games/.../donnees/lieux/<lieu>/plan.json`, fabriqué par `pnpm lieu <lieu>`), la liste des vues (la première sert de vue d'ensemble).
 4. `node outils/tableau-de-bord/outils/publier-cartes.mjs` (réécrit tout `cartes/`).
 5. `node outils/tableau-de-bord/outils/essai-inventaire.mjs` (cadres cohérents), puis publier `cartes/` avec la page.
 

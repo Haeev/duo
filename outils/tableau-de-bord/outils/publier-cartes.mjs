@@ -194,7 +194,8 @@ function main() {
   };
   for (const lieu of sources.lieux) {
     const dossier = path.join(RACINE, lieu.dossier);
-    const plan = JSON.parse(readFileSync(path.join(dossier, lieu.plan), 'utf8'));
+    // Le plan composé vit dans le jeu (ADR 0024): son chemin part de la racine du dépôt.
+    const plan = JSON.parse(readFileSync(path.join(RACINE, lieu.plan), 'utf8'));
     const donnees = `${lieu.id}/lieu.json`;
     ecrire(donnees, JSON.stringify(extraireLieu(plan)));
     index.lieux.push({

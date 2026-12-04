@@ -1,0 +1,39 @@
+{
+ "schema": 1,
+ "id": "ecole",
+ "batiment": "ecole",
+ "nom": "l'école-mairie",
+ "largeur": 6,
+ "hauteur": 5,
+ "niveau": 0,
+ "annexe": {"x": 115, "y": 210},
+ "note": "une seule salle: l'instituteur est aussi secrétaire de mairie (armoire des archives, table du registre); les bancs regardent le tableau, au nord",
+ "pieces": [
+  ["classe et secrétariat de mairie", [0, 0, 6, 5]]
+ ],
+ "cloisons": [],
+ "meubles": [
+  {"id": "ecole-tableau", "type": null, "modele": "blackboard", "x": 3, "y": 0.5, "rotation": 0, "pourquoi": "le tableau noir au mur nord: les bancs le regardent, la porte est dans le dos des élèves"},
+  {"id": "ecole-archives", "type": "armoire", "x": 5.5, "y": 0.5, "rotation": 0, "pourquoi": "l'armoire des archives de la mairie, dans le coin nord-est: l'instituteur est aussi secrétaire de mairie"},
+  {"id": "ecole-banc-1", "type": "banc", "x": 1, "y": 2.5, "rotation": 2, "pourquoi": "le banc des élèves, côté ouest, face au tableau"},
+  {"id": "ecole-banc-2", "type": "banc", "x": 5, "y": 2.5, "rotation": 2, "pourquoi": "le banc des élèves, côté est, face au tableau; l'allée du milieu mène de la porte au tableau"},
+  {"id": "ecole-table-mairie", "type": "table-a-manger", "x": 1, "y": 3.5, "rotation": 0, "pourquoi": "la table du registre de la mairie, derrière le banc ouest, à l'écart de la classe"},
+  {"id": "ecole-patere", "type": "patere", "x": 5.5, "y": 4.5, "rotation": 3, "pourquoi": "les blouses et les cartables, près de la porte"},
+  {"id": "ecole-poele", "type": "poele", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "le poêle de la classe, dans le coin nord-ouest"},
+  {"id": "ecole-buches", "type": "buches-d-interieur", "x": 0.5, "y": 1.5, "rotation": 0, "pourquoi": "le bois du poêle, à côté de lui"},
+  {"id": "ecole-balai", "type": "balai", "x": 4.5, "y": 4.5, "rotation": 0, "pourquoi": "la classe se balaie le soir; appuyé à côté de la porte, au mur sud ouvert par la porte"},
+  {"id": "ecole-seau", "type": "seau", "x": 1.5, "y": 4.5, "rotation": 0, "pourquoi": "l'eau de l'éponge du tableau"},
+  {"id": "ecole-caisse", "type": "caisse", "x": 4.5, "y": 1.5, "rotation": 0, "pourquoi": "la caisse des ardoises et des craies, au pied de l'armoire"},
+  {"id": "ecole-tabouret", "type": "tabouret-de-ferme", "x": 2.5, "y": 1.5, "rotation": 0, "pourquoi": "le tabouret du maître, à côté du tableau"},
+  {"id": "ecole-registres", "type": "pile-de-livres", "x": 0.6, "y": 3.5, "rotation": 0, "on": "ecole-table-mairie", "pourquoi": "les registres de l'état civil, sur la table de la mairie"},
+  {"id": "ecole-lampe", "type": "lampe-de-table", "x": 1.45, "y": 3.35, "rotation": 0, "on": "ecole-table-mairie", "pourquoi": "la lampe du secrétaire de mairie: Armand écrit le soir"},
+  {"id": "ecole-journal", "type": "journal", "x": 1.05, "y": 3.65, "rotation": 0, "on": "ecole-table-mairie", "pourquoi": "le journal officiel, à afficher à la porte"},
+  {"id": "ecole-bouquet", "type": "bouquet", "x": 0.95, "y": 3.3, "rotation": 0, "on": "ecole-table-mairie", "pourquoi": "le bouquet que les enfants cueillent pour le maître"},
+  {"id": "ecole-cahiers", "type": "pile-de-livres", "x": 4.5, "y": 1.5, "rotation": 0, "on": "ecole-caisse", "pourquoi": "les cahiers ramassés, à corriger"}
+ ],
+ "points": [
+  {"id": "armand-tableau", "x": 3.5, "y": 1.5, "role": "poste", "qui": "Armand"}
+ ],
+ "porte": {"x": 3.5, "y": 4.5, "regard": 2},
+ "escaliers": []
+}

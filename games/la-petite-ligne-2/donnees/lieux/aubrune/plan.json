@@ -7,7 +7,7 @@
   "nom": "Aubrune",
   "echelle": "1 unité = 1 m; x vers l’est, y vers le sud",
   "taille": { "largeur": 384, "hauteur": 208 },
-  "vitesses": { "marche": 1.5, "course": 3.2, "draisine": 8.0 },
+  "vitesses": { "marche": 1.5, "course": 3.2, "draisine": 8 },
   "ancien_repere": {
     "note": "coeur du bourg: ancien (x, y) de halte.json = nouveau (x - 164, y - 84), à 1 ou 2 m près (version 2: tout ce qui est à l'est de x 44,5 a glissé de 64 m)",
     "dx": 164,
@@ -1228,7 +1228,7 @@
         "etages": 2,
         "toit": "deux-pans",
         "pente": 40,
-        "devanture": { "facade": "sud", "largeur": 4.0, "position": 0.5 },
+        "devanture": { "facade": "sud", "largeur": 4, "position": 0.5 },
         "couleurs": {
           "murs": "enduit_ocre",
           "toit": "tuile",
@@ -1283,7 +1283,7 @@
       "gabarit": {
         "base": "batiments/horloger.json",
         "etages": 2,
-        "devanture": { "facade": "sud", "largeur": 3.0, "position": 0.5 },
+        "devanture": { "facade": "sud", "largeur": 3, "position": 0.5 },
         "couleurs": {
           "murs": "pierre_claire",
           "toit": "tuile",
@@ -1621,7 +1621,7 @@
       "gabarit": {
         "base": "batiments/grange.json",
         "etages": 1,
-        "hauteur_etage": 5.0,
+        "hauteur_etage": 5,
         "toit": "deux-pans",
         "pente": 40,
         "couleurs": { "murs": "bois_gris", "toit": "tuile", "porte": "bois_brut" },
@@ -2403,7 +2403,7 @@
       ],
       "retour": [],
       "guidage": "chaque étape se voit depuis la précédente (le château d'eau, l'enseigne d'Odette, l'auvent de Basile); tout tient dans 100 m autour de la place",
-      "aller_m": 336.0,
+      "aller_m": 336,
       "aller_noeuds": [
         "quai",
         "gr1",
@@ -2441,7 +2441,7 @@
         "gr0",
         "hd"
       ],
-      "retour_m": 0.0,
+      "retour_m": 0,
       "retour_noeuds": []
     },
     {
@@ -2538,7 +2538,7 @@
         "i1",
         "i2"
       ],
-      "retour_m": 0.0,
+      "retour_m": 0,
       "retour_noeuds": []
     },
     {
@@ -2652,7 +2652,7 @@
         "gr5",
         "gr6"
       ],
-      "retour_m": 0.0,
+      "retour_m": 0,
       "retour_noeuds": []
     },
     {
@@ -2685,7 +2685,7 @@
         "te4",
         "portail"
       ],
-      "retour_m": 0.0,
+      "retour_m": 0,
       "retour_noeuds": []
     }
   ],
@@ -2813,7 +2813,7 @@
     }
   ],
   "densite": {
-    "pire_m": 28.0,
+    "pire_m": 28,
     "pire_arete": ["trav", "pne"],
     "moyenne_m": 6.9,
     "longueur_reseau_m": 2141,
@@ -2830,152 +2830,152 @@
   },
   "bordures": {
     "B": [
-      { "de": [146.0, 100.5], "a": [164.0, 100.5], "voisin": "V", "habillage": "haie" },
-      { "de": [164.0, 100.5], "a": [164.0, 93.5], "voisin": "V", "habillage": "haie" },
-      { "de": [164.0, 93.5], "a": [164.0, 90.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [164.0, 90.0], "a": [162.0, 82.0], "voisin": "C", "habillage": "haie" },
-      { "de": [162.0, 82.0], "a": [236.0, 82.0], "voisin": "C", "habillage": "haie" },
-      { "de": [236.0, 82.0], "a": [236.0, 63.0], "voisin": "C", "habillage": "haie" },
-      { "de": [236.0, 63.0], "a": [296.0, 63.0], "voisin": "C", "habillage": "haie" },
-      { "de": [296.0, 63.0], "a": [296.0, 66.7], "voisin": "hors", "habillage": "haie" },
-      { "de": [296.0, 66.7], "a": [296.0, 100.0], "voisin": "T", "habillage": "cloture" },
-      { "de": [296.0, 100.0], "a": [318.0, 100.0], "voisin": "T", "habillage": "cloture" },
-      { "de": [318.0, 100.0], "a": [318.0, 138.5], "voisin": "hors", "habillage": "haie" },
-      { "de": [318.0, 138.5], "a": [286.0, 132.5], "voisin": "R", "habillage": "riviere" },
-      { "de": [286.0, 132.5], "a": [248.0, 129.5], "voisin": "R", "habillage": "riviere" },
-      { "de": [248.0, 129.5], "a": [206.5, 129.5], "voisin": "R", "habillage": "riviere" },
-      { "de": [206.5, 129.5], "a": [206.5, 132.0], "voisin": "R", "habillage": "riviere" },
-      { "de": [206.5, 132.0], "a": [201.5, 132.0], "voisin": "R", "habillage": "riviere" },
-      { "de": [201.5, 132.0], "a": [201.5, 129.5], "voisin": "R", "habillage": "riviere" },
-      { "de": [201.5, 129.5], "a": [174.0, 130.5], "voisin": "R", "habillage": "riviere" },
-      { "de": [174.0, 130.5], "a": [174.0, 125.0], "voisin": "R", "habillage": "riviere" },
-      { "de": [174.0, 125.0], "a": [146.0, 126.5], "voisin": "R", "habillage": "riviere" },
-      { "de": [146.0, 126.5], "a": [146.0, 100.5], "voisin": "M", "habillage": "cloture" }
+      { "de": [146, 100.5], "a": [164, 100.5], "voisin": "V", "habillage": "haie" },
+      { "de": [164, 100.5], "a": [164, 93.5], "voisin": "V", "habillage": "haie" },
+      { "de": [164, 93.5], "a": [164, 90], "voisin": "hors", "habillage": "haie" },
+      { "de": [164, 90], "a": [162, 82], "voisin": "C", "habillage": "haie" },
+      { "de": [162, 82], "a": [236, 82], "voisin": "C", "habillage": "haie" },
+      { "de": [236, 82], "a": [236, 63], "voisin": "C", "habillage": "haie" },
+      { "de": [236, 63], "a": [296, 63], "voisin": "C", "habillage": "haie" },
+      { "de": [296, 63], "a": [296, 66.7], "voisin": "hors", "habillage": "haie" },
+      { "de": [296, 66.7], "a": [296, 100], "voisin": "T", "habillage": "cloture" },
+      { "de": [296, 100], "a": [318, 100], "voisin": "T", "habillage": "cloture" },
+      { "de": [318, 100], "a": [318, 138.5], "voisin": "hors", "habillage": "haie" },
+      { "de": [318, 138.5], "a": [286, 132.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [286, 132.5], "a": [248, 129.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [248, 129.5], "a": [206.5, 129.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [206.5, 129.5], "a": [206.5, 132], "voisin": "R", "habillage": "riviere" },
+      { "de": [206.5, 132], "a": [201.5, 132], "voisin": "R", "habillage": "riviere" },
+      { "de": [201.5, 132], "a": [201.5, 129.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [201.5, 129.5], "a": [174, 130.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [174, 130.5], "a": [174, 125], "voisin": "R", "habillage": "riviere" },
+      { "de": [174, 125], "a": [146, 126.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [146, 126.5], "a": [146, 100.5], "voisin": "M", "habillage": "cloture" }
     ],
     "R": [
-      { "de": [0.0, 140.0], "a": [26.0, 136.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [26.0, 136.0], "a": [34.0, 137.0], "voisin": "V", "habillage": "haie" },
-      { "de": [34.0, 137.0], "a": [37.9, 136.69], "voisin": "V", "habillage": "haie" },
-      { "de": [37.9, 136.69], "a": [116.0, 130.5], "voisin": "hors", "habillage": "haie" },
-      { "de": [116.0, 130.5], "a": [130.0, 125.5], "voisin": "M", "habillage": "cloture" },
-      { "de": [130.0, 125.5], "a": [134.0, 126.0], "voisin": "M", "habillage": "cloture" },
-      { "de": [134.0, 126.0], "a": [142.0, 126.0], "voisin": "M", "habillage": "cloture" },
-      { "de": [142.0, 126.0], "a": [146.0, 126.5], "voisin": "M", "habillage": "cloture" },
-      { "de": [146.0, 126.5], "a": [174.0, 125.0], "voisin": "B", "habillage": "haie" },
-      { "de": [174.0, 125.0], "a": [174.0, 130.5], "voisin": "B", "habillage": "haie" },
-      { "de": [174.0, 130.5], "a": [201.5, 129.5], "voisin": "B", "habillage": "haie" },
-      { "de": [201.5, 129.5], "a": [201.5, 132.0], "voisin": "B", "habillage": "haie" },
-      { "de": [201.5, 132.0], "a": [206.5, 132.0], "voisin": "B", "habillage": "haie" },
-      { "de": [206.5, 132.0], "a": [206.5, 129.5], "voisin": "B", "habillage": "haie" },
-      { "de": [206.5, 129.5], "a": [248.0, 129.5], "voisin": "B", "habillage": "haie" },
-      { "de": [248.0, 129.5], "a": [286.0, 132.5], "voisin": "B", "habillage": "haie" },
-      { "de": [286.0, 132.5], "a": [318.4, 138.8], "voisin": "B", "habillage": "haie" },
-      { "de": [318.4, 138.8], "a": [322.0, 139.5], "voisin": "hors", "habillage": "haie" },
-      { "de": [322.0, 139.5], "a": [354.0, 151.5], "voisin": "hors", "habillage": "haie" },
-      { "de": [354.0, 151.5], "a": [384.0, 157.5], "voisin": "hors", "habillage": "haie" },
-      { "de": [384.0, 157.5], "a": [384.0, 166.5], "voisin": "bord", "habillage": "riviere" },
-      { "de": [384.0, 166.5], "a": [354.0, 160.5], "voisin": "hors", "habillage": "haie" },
-      { "de": [354.0, 160.5], "a": [336.22, 153.83], "voisin": "hors", "habillage": "haie" },
-      { "de": [336.22, 153.83], "a": [322.0, 148.5], "voisin": "F", "habillage": "riviere" },
-      { "de": [322.0, 148.5], "a": [286.0, 141.5], "voisin": "F", "habillage": "riviere" },
-      { "de": [286.0, 141.5], "a": [248.0, 138.5], "voisin": "F", "habillage": "riviere" },
-      { "de": [248.0, 138.5], "a": [204.0, 138.5], "voisin": "F", "habillage": "riviere" },
-      { "de": [204.0, 138.5], "a": [160.0, 140.5], "voisin": "F", "habillage": "riviere" },
-      { "de": [160.0, 140.5], "a": [130.0, 147.5], "voisin": "F", "habillage": "riviere" },
-      { "de": [130.0, 147.5], "a": [118.0, 151.5], "voisin": "hors", "habillage": "haie" },
-      { "de": [118.0, 151.5], "a": [84.0, 155.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [84.0, 155.0], "a": [36.0, 156.5], "voisin": "hors", "habillage": "haie" },
-      { "de": [36.0, 156.5], "a": [0.0, 160.5], "voisin": "hors", "habillage": "haie" },
-      { "de": [0.0, 160.5], "a": [0.0, 140.0], "voisin": "bord", "habillage": "riviere" }
+      { "de": [0, 140], "a": [26, 136], "voisin": "hors", "habillage": "haie" },
+      { "de": [26, 136], "a": [34, 137], "voisin": "V", "habillage": "haie" },
+      { "de": [34, 137], "a": [37.9, 136.69], "voisin": "V", "habillage": "haie" },
+      { "de": [37.9, 136.69], "a": [116, 130.5], "voisin": "hors", "habillage": "haie" },
+      { "de": [116, 130.5], "a": [130, 125.5], "voisin": "M", "habillage": "cloture" },
+      { "de": [130, 125.5], "a": [134, 126], "voisin": "M", "habillage": "cloture" },
+      { "de": [134, 126], "a": [142, 126], "voisin": "M", "habillage": "cloture" },
+      { "de": [142, 126], "a": [146, 126.5], "voisin": "M", "habillage": "cloture" },
+      { "de": [146, 126.5], "a": [174, 125], "voisin": "B", "habillage": "haie" },
+      { "de": [174, 125], "a": [174, 130.5], "voisin": "B", "habillage": "haie" },
+      { "de": [174, 130.5], "a": [201.5, 129.5], "voisin": "B", "habillage": "haie" },
+      { "de": [201.5, 129.5], "a": [201.5, 132], "voisin": "B", "habillage": "haie" },
+      { "de": [201.5, 132], "a": [206.5, 132], "voisin": "B", "habillage": "haie" },
+      { "de": [206.5, 132], "a": [206.5, 129.5], "voisin": "B", "habillage": "haie" },
+      { "de": [206.5, 129.5], "a": [248, 129.5], "voisin": "B", "habillage": "haie" },
+      { "de": [248, 129.5], "a": [286, 132.5], "voisin": "B", "habillage": "haie" },
+      { "de": [286, 132.5], "a": [318.4, 138.8], "voisin": "B", "habillage": "haie" },
+      { "de": [318.4, 138.8], "a": [322, 139.5], "voisin": "hors", "habillage": "haie" },
+      { "de": [322, 139.5], "a": [354, 151.5], "voisin": "hors", "habillage": "haie" },
+      { "de": [354, 151.5], "a": [384, 157.5], "voisin": "hors", "habillage": "haie" },
+      { "de": [384, 157.5], "a": [384, 166.5], "voisin": "bord", "habillage": "riviere" },
+      { "de": [384, 166.5], "a": [354, 160.5], "voisin": "hors", "habillage": "haie" },
+      { "de": [354, 160.5], "a": [336.22, 153.83], "voisin": "hors", "habillage": "haie" },
+      { "de": [336.22, 153.83], "a": [322, 148.5], "voisin": "F", "habillage": "riviere" },
+      { "de": [322, 148.5], "a": [286, 141.5], "voisin": "F", "habillage": "riviere" },
+      { "de": [286, 141.5], "a": [248, 138.5], "voisin": "F", "habillage": "riviere" },
+      { "de": [248, 138.5], "a": [204, 138.5], "voisin": "F", "habillage": "riviere" },
+      { "de": [204, 138.5], "a": [160, 140.5], "voisin": "F", "habillage": "riviere" },
+      { "de": [160, 140.5], "a": [130, 147.5], "voisin": "F", "habillage": "riviere" },
+      { "de": [130, 147.5], "a": [118, 151.5], "voisin": "hors", "habillage": "haie" },
+      { "de": [118, 151.5], "a": [84, 155], "voisin": "hors", "habillage": "haie" },
+      { "de": [84, 155], "a": [36, 156.5], "voisin": "hors", "habillage": "haie" },
+      { "de": [36, 156.5], "a": [0, 160.5], "voisin": "hors", "habillage": "haie" },
+      { "de": [0, 160.5], "a": [0, 140], "voisin": "bord", "habillage": "riviere" }
     ],
     "V": [
-      { "de": [20.0, 88.0], "a": [47.0, 88.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [47.0, 88.0], "a": [47.0, 94.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [47.0, 94.0], "a": [55.0, 94.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [55.0, 94.0], "a": [55.0, 84.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [55.0, 84.0], "a": [96.25, 84.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [96.25, 84.0], "a": [100.0, 84.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [100.0, 84.0], "a": [100.0, 91.0], "voisin": "C", "habillage": "talus" },
-      { "de": [100.0, 91.0], "a": [100.0, 94.5], "voisin": "hors", "habillage": "talus" },
-      { "de": [100.0, 94.5], "a": [164.0, 94.5], "voisin": "hors", "habillage": "talus" },
-      { "de": [164.0, 94.5], "a": [164.0, 100.5], "voisin": "B", "habillage": "haie" },
-      { "de": [164.0, 100.5], "a": [144.0, 100.5], "voisin": "B", "habillage": "haie" },
-      { "de": [144.0, 100.5], "a": [120.0, 100.5], "voisin": "M", "habillage": "haie" },
-      { "de": [120.0, 100.5], "a": [100.0, 100.5], "voisin": "hors", "habillage": "talus" },
-      { "de": [100.0, 100.5], "a": [100.0, 104.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [100.0, 104.0], "a": [96.25, 104.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [96.25, 104.0], "a": [55.0, 104.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [55.0, 104.0], "a": [55.0, 100.5], "voisin": "hors", "habillage": "haie" },
-      { "de": [55.0, 100.5], "a": [47.0, 100.5], "voisin": "hors", "habillage": "haie" },
-      { "de": [47.0, 100.5], "a": [47.0, 104.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [47.0, 104.0], "a": [34.0, 104.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [34.0, 104.0], "a": [34.0, 110.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [34.0, 110.0], "a": [40.0, 118.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [40.0, 118.0], "a": [40.0, 134.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [40.0, 134.0], "a": [37.0, 135.5], "voisin": "hors", "habillage": "haie" },
-      { "de": [37.0, 135.5], "a": [34.0, 137.0], "voisin": "R", "habillage": "haie" },
-      { "de": [34.0, 137.0], "a": [26.0, 136.0], "voisin": "R", "habillage": "haie" },
-      { "de": [26.0, 136.0], "a": [30.0, 110.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [30.0, 110.0], "a": [30.0, 104.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [30.0, 104.0], "a": [20.0, 104.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [20.0, 104.0], "a": [20.0, 88.0], "voisin": "hors", "habillage": "haie" }
+      { "de": [20, 88], "a": [47, 88], "voisin": "hors", "habillage": "haie" },
+      { "de": [47, 88], "a": [47, 94], "voisin": "hors", "habillage": "haie" },
+      { "de": [47, 94], "a": [55, 94], "voisin": "hors", "habillage": "haie" },
+      { "de": [55, 94], "a": [55, 84], "voisin": "hors", "habillage": "haie" },
+      { "de": [55, 84], "a": [96.25, 84], "voisin": "hors", "habillage": "haie" },
+      { "de": [96.25, 84], "a": [100, 84], "voisin": "hors", "habillage": "talus" },
+      { "de": [100, 84], "a": [100, 91], "voisin": "C", "habillage": "talus" },
+      { "de": [100, 91], "a": [100, 94.5], "voisin": "hors", "habillage": "talus" },
+      { "de": [100, 94.5], "a": [164, 94.5], "voisin": "hors", "habillage": "talus" },
+      { "de": [164, 94.5], "a": [164, 100.5], "voisin": "B", "habillage": "haie" },
+      { "de": [164, 100.5], "a": [144, 100.5], "voisin": "B", "habillage": "haie" },
+      { "de": [144, 100.5], "a": [120, 100.5], "voisin": "M", "habillage": "haie" },
+      { "de": [120, 100.5], "a": [100, 100.5], "voisin": "hors", "habillage": "talus" },
+      { "de": [100, 100.5], "a": [100, 104], "voisin": "hors", "habillage": "talus" },
+      { "de": [100, 104], "a": [96.25, 104], "voisin": "hors", "habillage": "talus" },
+      { "de": [96.25, 104], "a": [55, 104], "voisin": "hors", "habillage": "haie" },
+      { "de": [55, 104], "a": [55, 100.5], "voisin": "hors", "habillage": "haie" },
+      { "de": [55, 100.5], "a": [47, 100.5], "voisin": "hors", "habillage": "haie" },
+      { "de": [47, 100.5], "a": [47, 104], "voisin": "hors", "habillage": "haie" },
+      { "de": [47, 104], "a": [34, 104], "voisin": "hors", "habillage": "haie" },
+      { "de": [34, 104], "a": [34, 110], "voisin": "hors", "habillage": "haie" },
+      { "de": [34, 110], "a": [40, 118], "voisin": "hors", "habillage": "haie" },
+      { "de": [40, 118], "a": [40, 134], "voisin": "hors", "habillage": "haie" },
+      { "de": [40, 134], "a": [37, 135.5], "voisin": "hors", "habillage": "haie" },
+      { "de": [37, 135.5], "a": [34, 137], "voisin": "R", "habillage": "haie" },
+      { "de": [34, 137], "a": [26, 136], "voisin": "R", "habillage": "haie" },
+      { "de": [26, 136], "a": [30, 110], "voisin": "hors", "habillage": "haie" },
+      { "de": [30, 110], "a": [30, 104], "voisin": "hors", "habillage": "haie" },
+      { "de": [30, 104], "a": [20, 104], "voisin": "hors", "habillage": "haie" },
+      { "de": [20, 104], "a": [20, 88], "voisin": "hors", "habillage": "haie" }
     ],
     "C": [
-      { "de": [100.0, 0.0], "a": [314.0, 0.0], "voisin": "bord", "habillage": "bois" },
-      { "de": [314.0, 0.0], "a": [314.0, 19.69], "voisin": "hors", "habillage": "bois" },
-      { "de": [314.0, 19.69], "a": [314.0, 39.38], "voisin": "T", "habillage": "bois" },
-      { "de": [314.0, 39.38], "a": [314.0, 63.0], "voisin": "hors", "habillage": "bois" },
-      { "de": [314.0, 63.0], "a": [294.5, 63.0], "voisin": "hors", "habillage": "bois" },
-      { "de": [294.5, 63.0], "a": [236.0, 63.0], "voisin": "B", "habillage": "haie" },
-      { "de": [236.0, 63.0], "a": [236.0, 82.0], "voisin": "B", "habillage": "haie" },
-      { "de": [236.0, 82.0], "a": [162.0, 82.0], "voisin": "B", "habillage": "haie" },
-      { "de": [162.0, 82.0], "a": [164.0, 90.0], "voisin": "B", "habillage": "haie" },
-      { "de": [164.0, 90.0], "a": [100.0, 89.4], "voisin": "hors", "habillage": "bois" },
-      { "de": [100.0, 89.4], "a": [100.0, 85.51], "voisin": "V", "habillage": "talus" },
-      { "de": [100.0, 85.51], "a": [100.0, 0.0], "voisin": "hors", "habillage": "bois" }
+      { "de": [100, 0], "a": [314, 0], "voisin": "bord", "habillage": "bois" },
+      { "de": [314, 0], "a": [314, 19.69], "voisin": "hors", "habillage": "bois" },
+      { "de": [314, 19.69], "a": [314, 39.38], "voisin": "T", "habillage": "bois" },
+      { "de": [314, 39.38], "a": [314, 63], "voisin": "hors", "habillage": "bois" },
+      { "de": [314, 63], "a": [294.5, 63], "voisin": "hors", "habillage": "bois" },
+      { "de": [294.5, 63], "a": [236, 63], "voisin": "B", "habillage": "haie" },
+      { "de": [236, 63], "a": [236, 82], "voisin": "B", "habillage": "haie" },
+      { "de": [236, 82], "a": [162, 82], "voisin": "B", "habillage": "haie" },
+      { "de": [162, 82], "a": [164, 90], "voisin": "B", "habillage": "haie" },
+      { "de": [164, 90], "a": [100, 89.4], "voisin": "hors", "habillage": "bois" },
+      { "de": [100, 89.4], "a": [100, 85.51], "voisin": "V", "habillage": "talus" },
+      { "de": [100, 85.51], "a": [100, 0], "voisin": "hors", "habillage": "bois" }
     ],
     "M": [
-      { "de": [122.0, 102.0], "a": [146.0, 100.5], "voisin": "V", "habillage": "cloture" },
-      { "de": [146.0, 100.5], "a": [146.0, 126.5], "voisin": "B", "habillage": "cloture" },
-      { "de": [146.0, 126.5], "a": [142.0, 126.0], "voisin": "R", "habillage": "cloture" },
-      { "de": [142.0, 126.0], "a": [134.0, 126.0], "voisin": "R", "habillage": "cloture" },
-      { "de": [134.0, 126.0], "a": [130.0, 125.5], "voisin": "R", "habillage": "cloture" },
-      { "de": [130.0, 125.5], "a": [116.0, 130.5], "voisin": "R", "habillage": "cloture" },
-      { "de": [116.0, 130.5], "a": [110.0, 110.0], "voisin": "hors", "habillage": "cloture" },
-      { "de": [110.0, 110.0], "a": [122.0, 102.0], "voisin": "hors", "habillage": "cloture" }
+      { "de": [122, 102], "a": [146, 100.5], "voisin": "V", "habillage": "cloture" },
+      { "de": [146, 100.5], "a": [146, 126.5], "voisin": "B", "habillage": "cloture" },
+      { "de": [146, 126.5], "a": [142, 126], "voisin": "R", "habillage": "cloture" },
+      { "de": [142, 126], "a": [134, 126], "voisin": "R", "habillage": "cloture" },
+      { "de": [134, 126], "a": [130, 125.5], "voisin": "R", "habillage": "cloture" },
+      { "de": [130, 125.5], "a": [116, 130.5], "voisin": "R", "habillage": "cloture" },
+      { "de": [116, 130.5], "a": [110, 110], "voisin": "hors", "habillage": "cloture" },
+      { "de": [110, 110], "a": [122, 102], "voisin": "hors", "habillage": "cloture" }
     ],
     "F": [
-      { "de": [130.0, 147.5], "a": [160.0, 140.5], "voisin": "R", "habillage": "riviere" },
-      { "de": [160.0, 140.5], "a": [204.0, 138.5], "voisin": "R", "habillage": "riviere" },
-      { "de": [204.0, 138.5], "a": [248.0, 138.5], "voisin": "R", "habillage": "riviere" },
-      { "de": [248.0, 138.5], "a": [286.0, 141.5], "voisin": "R", "habillage": "riviere" },
-      { "de": [286.0, 141.5], "a": [322.0, 148.5], "voisin": "R", "habillage": "riviere" },
-      { "de": [322.0, 148.5], "a": [334.0, 153.0], "voisin": "R", "habillage": "riviere" },
-      { "de": [334.0, 153.0], "a": [334.0, 204.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [334.0, 204.0], "a": [130.0, 204.0], "voisin": "hors", "habillage": "haie" },
-      { "de": [130.0, 204.0], "a": [130.0, 147.5], "voisin": "hors", "habillage": "haie" }
+      { "de": [130, 147.5], "a": [160, 140.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [160, 140.5], "a": [204, 138.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [204, 138.5], "a": [248, 138.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [248, 138.5], "a": [286, 141.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [286, 141.5], "a": [322, 148.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [322, 148.5], "a": [334, 153], "voisin": "R", "habillage": "riviere" },
+      { "de": [334, 153], "a": [334, 204], "voisin": "hors", "habillage": "haie" },
+      { "de": [334, 204], "a": [130, 204], "voisin": "hors", "habillage": "haie" },
+      { "de": [130, 204], "a": [130, 147.5], "voisin": "hors", "habillage": "haie" }
     ],
     "T": [
-      { "de": [296.0, 66.0], "a": [336.0, 66.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [336.0, 66.0], "a": [350.0, 56.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [350.0, 56.0], "a": [360.0, 50.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [360.0, 50.0], "a": [360.0, 32.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [360.0, 32.0], "a": [352.0, 32.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [352.0, 32.0], "a": [352.0, 40.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [352.0, 40.0], "a": [314.0, 40.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [314.0, 40.0], "a": [314.0, 18.0], "voisin": "C", "habillage": "bois" },
-      { "de": [314.0, 18.0], "a": [352.0, 18.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [352.0, 18.0], "a": [352.0, 28.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [352.0, 28.0], "a": [360.0, 28.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [360.0, 28.0], "a": [360.0, 12.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [360.0, 12.0], "a": [368.0, 12.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [368.0, 12.0], "a": [368.0, 52.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [368.0, 52.0], "a": [376.0, 60.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [376.0, 60.0], "a": [384.0, 62.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [384.0, 62.0], "a": [384.0, 100.0], "voisin": "bord", "habillage": "bois" },
-      { "de": [384.0, 100.0], "a": [316.0, 100.0], "voisin": "hors", "habillage": "talus" },
-      { "de": [316.0, 100.0], "a": [296.0, 100.0], "voisin": "B", "habillage": "cloture" },
-      { "de": [296.0, 100.0], "a": [296.0, 66.0], "voisin": "B", "habillage": "cloture" }
+      { "de": [296, 66], "a": [336, 66], "voisin": "hors", "habillage": "talus" },
+      { "de": [336, 66], "a": [350, 56], "voisin": "hors", "habillage": "talus" },
+      { "de": [350, 56], "a": [360, 50], "voisin": "hors", "habillage": "talus" },
+      { "de": [360, 50], "a": [360, 32], "voisin": "hors", "habillage": "talus" },
+      { "de": [360, 32], "a": [352, 32], "voisin": "hors", "habillage": "talus" },
+      { "de": [352, 32], "a": [352, 40], "voisin": "hors", "habillage": "talus" },
+      { "de": [352, 40], "a": [314, 40], "voisin": "hors", "habillage": "talus" },
+      { "de": [314, 40], "a": [314, 18], "voisin": "C", "habillage": "bois" },
+      { "de": [314, 18], "a": [352, 18], "voisin": "hors", "habillage": "talus" },
+      { "de": [352, 18], "a": [352, 28], "voisin": "hors", "habillage": "talus" },
+      { "de": [352, 28], "a": [360, 28], "voisin": "hors", "habillage": "talus" },
+      { "de": [360, 28], "a": [360, 12], "voisin": "hors", "habillage": "talus" },
+      { "de": [360, 12], "a": [368, 12], "voisin": "hors", "habillage": "talus" },
+      { "de": [368, 12], "a": [368, 52], "voisin": "hors", "habillage": "talus" },
+      { "de": [368, 52], "a": [376, 60], "voisin": "hors", "habillage": "talus" },
+      { "de": [376, 60], "a": [384, 62], "voisin": "hors", "habillage": "talus" },
+      { "de": [384, 62], "a": [384, 100], "voisin": "bord", "habillage": "bois" },
+      { "de": [384, 100], "a": [316, 100], "voisin": "hors", "habillage": "talus" },
+      { "de": [316, 100], "a": [296, 100], "voisin": "B", "habillage": "cloture" },
+      { "de": [296, 100], "a": [296, 66], "voisin": "B", "habillage": "cloture" }
     ]
   },
   "sols": {
@@ -6401,7 +6401,7 @@
   "vegetation": [
     {
       "zone": "C",
-      "densite": 4.0,
+      "densite": 4,
       "essences": ["chêne", "hêtre", "châtaignier", "charme"],
       "sous_etage": ["noisetier", "houx", "fougère"],
       "modeles": ["tree-round", "tree-fir", "bush-round", "grass-tuft"],
@@ -6414,7 +6414,7 @@
       "essences": ["pin sylvestre", "bouleau"],
       "sous_etage": ["genêt", "ronce"],
       "modeles": ["tree-fir", "bush-flowering"],
-      "recul_chemins": 3.0,
+      "recul_chemins": 3,
       "pourquoi": "friche rocheuse au-dessus de la ligne morte: rien n'est entretenu depuis la fermeture"
     },
     {
@@ -6423,7 +6423,7 @@
       "essences": ["frêne", "sureau"],
       "sous_etage": ["ronce", "églantier"],
       "modeles": ["bush-round", "bush-flowering"],
-      "recul_chemins": 2.0,
+      "recul_chemins": 2,
       "pourquoi": "sur les talus de la tranchée seulement, rien dans le couloir des rails"
     },
     {
@@ -6432,7 +6432,7 @@
       "essences": ["saule blanc", "aulne", "peuplier"],
       "sous_etage": ["roseau", "iris des marais"],
       "modeles": ["tree-round", "grass-tuft"],
-      "recul_chemins": 2.0,
+      "recul_chemins": 2,
       "pourquoi": "ripisylve: arbres en rang le long des berges, roseaux sur les grèves"
     },
     {
@@ -6441,7 +6441,7 @@
       "essences": ["noyer", "saule têtard"],
       "sous_etage": ["ortie"],
       "modeles": ["tree-round", "bush-round"],
-      "recul_chemins": 3.0,
+      "recul_chemins": 3,
       "pourquoi": "deux noyers dans le pré du meunier, saules têtards le long du bief"
     },
     {
@@ -6450,7 +6450,7 @@
       "essences": ["chêne isolé", "pommier", "noyer"],
       "sous_etage": ["aubépine", "charme (haies)"],
       "modeles": ["tree-round", "tree-apple", "bush-round"],
-      "recul_chemins": 3.0,
+      "recul_chemins": 3,
       "pourquoi": "bocage: arbres dans les haies entre les champs, jamais au milieu d'un champ"
     },
     {
@@ -7068,7 +7068,8 @@
           "modele": "bench-platform",
           "x": 1,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le banc de la salle des pas perdus, contre le mur nord: on y attend le train au chaud, face à la porte"
         },
         {
           "id": "halte-guichet",
@@ -7076,7 +7077,8 @@
           "modele": "comptoir",
           "x": 5.5,
           "y": 2,
-          "rotation": 1
+          "rotation": 1,
+          "pourquoi": "le guichet sépare la salle des pas perdus du bureau: Firmin vend les billets d'un côté, les voyageurs restent de l'autre"
         },
         {
           "id": "halte-bureau",
@@ -7084,7 +7086,8 @@
           "modele": "table-farm",
           "x": 8,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le bureau de Firmin contre le mur nord de son bureau, sous la fenêtre qui donne sur le quai"
         },
         {
           "id": "halte-chaise",
@@ -7092,7 +7095,8 @@
           "modele": "chair-farm",
           "x": 7.5,
           "y": 1.5,
-          "rotation": 2
+          "rotation": 2,
+          "pourquoi": "la chaise de Firmin, devant son bureau, face au nord"
         },
         {
           "id": "halte-consigne",
@@ -7100,7 +7104,8 @@
           "modele": "chest",
           "x": 8.5,
           "y": 4.5,
-          "rotation": 3
+          "rotation": 3,
+          "pourquoi": "la consigne, au fond de sa pièce: le coffre commun des deux joueurs, hors du passage du guichet"
         },
         {
           "id": "halte-horloge",
@@ -7248,7 +7253,8 @@
           "modele": "cuisiniere",
           "x": 9.5,
           "y": 6.5,
-          "rotation": 2
+          "rotation": 2,
+          "pourquoi": "contre le mur sud, façade vers la pièce: les feux au fond de la salle commune, loin de la porte; elle remplace le réchaud quand la cuisine est refaite"
         },
         {
           "id": "maison-plan",
@@ -7256,7 +7262,8 @@
           "modele": "plan-de-travail",
           "x": 8,
           "y": 6.5,
-          "rotation": 2
+          "rotation": 2,
+          "pourquoi": "le plan de travail à côté de la cuisinière, contre le mur sud, façade vers la pièce"
         },
         {
           "id": "maison-table",
@@ -7264,7 +7271,8 @@
           "modele": "table-farm",
           "x": 7,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "la table contre le mur nord, près de la porte: une chaise au bout, une devant; au milieu de la salle, 2 m libres de la porte au refend"
         },
         {
           "id": "maison-chaise-1",
@@ -7272,7 +7280,8 @@
           "modele": "chair-farm",
           "x": 8.5,
           "y": 0.5,
-          "rotation": 3
+          "rotation": 3,
+          "pourquoi": "la chaise du bout de table, côté porte"
         },
         {
           "id": "maison-chaise-2",
@@ -7280,7 +7289,8 @@
           "modele": "chair-farm",
           "x": 6.5,
           "y": 1.5,
-          "rotation": 2
+          "rotation": 2,
+          "pourquoi": "la chaise devant la table, dos à la salle"
         },
         {
           "id": "lit-de-la-maison",
@@ -7288,7 +7298,8 @@
           "modele": "bed-double",
           "x": 9,
           "y": 4,
-          "rotation": 3
+          "rotation": 3,
+          "pourquoi": "le lit double contre le mur est, tête au mur, entre la table et les feux: au début on dort dans la salle, la chambre est en ruine"
         },
         {
           "id": "maison-armoire",
@@ -7296,7 +7307,8 @@
           "modele": "wardrobe",
           "x": 4.5,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "l'armoire de la chambre, contre le mur nord, près du refend: on la trouve en entrant dans la chambre"
         },
         {
           "id": "maison-rechaud",
@@ -7304,7 +7316,8 @@
           "modele": "rechaud",
           "x": 6.5,
           "y": 6.5,
-          "rotation": 2
+          "rotation": 2,
+          "pourquoi": "le réchaud de l'œuf au plat, contre le mur sud, façade vers la pièce: le premier feu de la maison, avant la cuisinière"
         },
         {
           "id": "maison-rdc-patere",
@@ -7431,7 +7444,7 @@
               "condition": { "type": "remembered", "key": "aubrune.maison-du-garde.salle" }
             }
           ],
-          "pourquoi": "ardoise du chantier: salle"
+          "pourquoi": "contre la cloison ouest de la salle, au sud de l'escalier de l'étage, tournée vers l'est: on lit le devis depuis toute la salle, et le passage de 2 m reste libre de la porte au lit et aux escaliers (au milieu, elle le coupait); elle part quand la salle est faite"
         },
         {
           "id": "maison-chantier-cuisine",
@@ -7447,7 +7460,7 @@
               "condition": { "type": "remembered", "key": "aubrune.maison-du-garde.cuisine" }
             }
           ],
-          "pourquoi": "ardoise du chantier: cuisine"
+          "pourquoi": "contre le mur sud, là où Basile montera le plan de travail: elle marque l'emplacement de la cuisine et lui laisse la place une fois l'ouvrage fini"
         },
         {
           "id": "maison-chantier-chambre",
@@ -7463,7 +7476,7 @@
               "condition": { "type": "remembered", "key": "aubrune.maison-du-garde.chambre" }
             }
           ],
-          "pourquoi": "ardoise du chantier: chambre"
+          "pourquoi": "contre le mur nord de la chambre, sous la future fenêtre que l'étape pose"
         },
         {
           "id": "maison-chantier-troisieme-piece",
@@ -7482,7 +7495,7 @@
               }
             }
           ],
-          "pourquoi": "ardoise du chantier: troisieme-piece"
+          "pourquoi": "contre le mur sud de la troisième pièce, hors de l'axe du passage vers la cuisine"
         },
         {
           "id": "maison-chantier-etage",
@@ -7498,7 +7511,7 @@
               "condition": { "type": "remembered", "key": "aubrune.maison-du-garde.etage" }
             }
           ],
-          "pourquoi": "ardoise du chantier: etage"
+          "pourquoi": "au pied de l'escalier, côté troisième pièce: l'étage se bâtit après elle, on lit le devis en levant les yeux vers les trois marches"
         },
         {
           "id": "maison-chantier-cave",
@@ -7514,7 +7527,7 @@
               "condition": { "type": "remembered", "key": "aubrune.maison-du-garde.cave" }
             }
           ],
-          "pourquoi": "ardoise du chantier: cave"
+          "pourquoi": "à côté de la trappe de la cave, dos aux gravats: on déblaie là où l'on descendra"
         }
       ],
       "points": [
@@ -7562,7 +7575,8 @@
           "modele": "chest",
           "x": 4.5,
           "y": 3.5,
-          "rotation": 3
+          "rotation": 3,
+          "pourquoi": "le coffre de la cave, dans le coin sud-est, loin de l'escalier: la réserve au frais"
         },
         {
           "id": "maison-cave-etagere",
@@ -7640,7 +7654,17 @@
           "modele": "comptoir-epicerie",
           "x": 2.5,
           "y": 3,
-          "rotation": 1
+          "rotation": 1,
+          "pourquoi": "le comptoir d'Odette en travers de la boutique, face à la porte de la place: elle sert derrière, à l'ouest"
+        },
+        {
+          "id": "epicerie-rdc-caisse-4",
+          "type": "caisse-de-legumes",
+          "modele": "vegetable-crate",
+          "x": 5.5,
+          "y": 0.5,
+          "rotation": 0,
+          "pourquoi": "un cageot à la place de l'ancien étal: la tourte ne se donne plus, elle se vend en rayon"
         },
         {
           "id": "epicerie-cuisiniere",
@@ -7648,7 +7672,8 @@
           "modele": "cuisiniere",
           "x": 0.5,
           "y": 8.5,
-          "rotation": 2
+          "rotation": 2,
+          "pourquoi": "le fourneau de la pension dans le coin sud-ouest de la cuisine, façade vers la pièce, hors du passage de la baie à l'escalier"
         },
         {
           "id": "epicerie-table",
@@ -7656,7 +7681,8 @@
           "modele": "table-farm",
           "x": 2,
           "y": 7.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "la table du souper à l'ouest de la cuisine, près du fourneau, hors du passage des pensionnaires qui montent"
         },
         {
           "id": "epicerie-rdc-etagere-1",
@@ -7702,15 +7728,6 @@
           "y": 0.5,
           "rotation": 0,
           "pourquoi": "un cageot de pommes contre le mur du fond"
-        },
-        {
-          "id": "epicerie-rdc-caisse-4",
-          "type": "caisse-de-legumes",
-          "modele": "vegetable-crate",
-          "x": 5.5,
-          "y": 0.5,
-          "rotation": 0,
-          "pourquoi": "un cageot à la place de l'ancien étal: la tourte ne se donne plus, elle se vend en rayon"
         },
         {
           "id": "epicerie-rdc-tonnelet",
@@ -7884,7 +7901,8 @@
           "modele": "bed-single",
           "x": 0.5,
           "y": 1,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le premier lit de la pension, contre le mur ouest: la chambre du premier soir"
         },
         {
           "id": "lit-pension-2",
@@ -7892,7 +7910,8 @@
           "modele": "bed-single",
           "x": 2.5,
           "y": 1,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le second lit de la pension, à côté du premier: les deux joueurs dorment dans la même chambre"
         },
         {
           "id": "odette-lit",
@@ -7900,7 +7919,8 @@
           "modele": "bed-single",
           "x": 0.5,
           "y": 7,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le lit d'Odette dans sa chambre, contre le mur ouest, à l'écart du palier"
         },
         {
           "id": "epicerie-etage-gravure",
@@ -8061,7 +8081,8 @@
           "modele": "four",
           "x": 5.5,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le four contre le pignon est, côté ru: sa cheminée sort sur ce pignon"
         },
         {
           "id": "fournil-petrin",
@@ -8069,7 +8090,8 @@
           "modele": "plan-de-travail",
           "x": 2,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le pétrin contre le mur nord, à l'ouest du four: Achille pétrit dos à la boutique"
         },
         {
           "id": "fournil-comptoir",
@@ -8077,7 +8099,8 @@
           "modele": "comptoir-fournil",
           "x": 5,
           "y": 2.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le comptoir du fournil entre le fournil et la boutique, face à la porte de la rue"
         },
         {
           "id": "fournil-etagere",
@@ -8228,7 +8251,8 @@
           "modele": "comptoir-mercerie",
           "x": 2,
           "y": 1.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le comptoir de Solange face à la porte du nord: on le voit en entrant"
         },
         {
           "id": "mercerie-fauteuil",
@@ -8236,7 +8260,8 @@
           "modele": "chair-farm",
           "x": 1.5,
           "y": 4.5,
-          "rotation": 2
+          "rotation": 2,
+          "pourquoi": "le fauteuil de coiffure au milieu du salon, face au nord: Jeanne coiffe à côté"
         },
         {
           "id": "mercerie-armoire",
@@ -8244,7 +8269,8 @@
           "modele": "wardrobe",
           "x": 5.5,
           "y": 5.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "l'armoire aux tenues au fond de la cabine: on essaie devant"
         },
         {
           "id": "mercerie-miroir",
@@ -8252,7 +8278,8 @@
           "modele": "miroir",
           "x": 5.5,
           "y": 4.5,
-          "rotation": 2
+          "rotation": 2,
+          "pourquoi": "la psyché au fond de la cabine, face au nord: on entre par la boutique et on se voit en face"
         },
         {
           "id": "mercerie-rubans",
@@ -8349,7 +8376,7 @@
           "id": "mercerie-bouquet",
           "type": "bouquet",
           "modele": "flower-vase",
-          "x": 2.0,
+          "x": 2,
           "y": 1.6,
           "rotation": 0,
           "on": "mercerie-comptoir",
@@ -8392,7 +8419,8 @@
           "modele": "four",
           "x": 2.5,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le foyer contre le mur nord, sous la hotte et la cheminée de forge"
         },
         {
           "id": "forge-haches",
@@ -8400,7 +8428,8 @@
           "modele": "ratelier-forge",
           "x": 4.5,
           "y": 2.5,
-          "rotation": 3
+          "rotation": 3,
+          "pourquoi": "le râtelier des outils forgés contre le mur est, face à la pièce: on choisit sans passer derrière le foyer"
         },
         {
           "id": "forge-coffre",
@@ -8408,7 +8437,8 @@
           "modele": "chest",
           "x": 0.5,
           "y": 2.5,
-          "rotation": 1
+          "rotation": 1,
+          "pourquoi": "le coffre de Mado contre le mur ouest, à mi-pièce, hors du passage de la porte au foyer"
         },
         {
           "id": "forge-fers",
@@ -8546,7 +8576,8 @@
           "modele": "plan-de-travail",
           "x": 4,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "l'établi contre le mur nord, au milieu: la lumière de la fenêtre tombe dessus"
         },
         {
           "id": "basile-bois",
@@ -8554,7 +8585,8 @@
           "modele": "woodpile",
           "x": 0.5,
           "y": 6.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le bois d'œuvre empilé dans le coin sud-ouest, au fond, loin de la porte"
         },
         {
           "id": "basile-haches",
@@ -8562,7 +8594,8 @@
           "modele": "ratelier",
           "x": 8.5,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le râtelier des haches dans le coin nord-est, à côté de la porte de l'auvent: Basile prête ses outils en sortant"
         },
         {
           "id": "atelier-basile-rabots",
@@ -8700,7 +8733,8 @@
           "modele": "cuisiniere",
           "x": 0.5,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le fourneau du café dans le coin nord-ouest, derrière le comptoir, sans cloison: Colette cuisine et sert d'un même pas"
         },
         {
           "id": "cafe-plan",
@@ -8708,7 +8742,8 @@
           "modele": "plan-de-travail",
           "x": 2,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le plan de travail à côté du fourneau, contre le mur nord"
         },
         {
           "id": "cafe-comptoir",
@@ -8716,7 +8751,8 @@
           "modele": "comptoir-cafe",
           "x": 4.5,
           "y": 1.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le zinc au nord de la salle, face à la porte: l'allée de 2 m y mène tout droit, on passe derrière par l'est"
         },
         {
           "id": "cafe-table-1",
@@ -8724,7 +8760,8 @@
           "modele": "table-farm",
           "x": 0.5,
           "y": 3,
-          "rotation": 1
+          "rotation": 1,
+          "pourquoi": "la table de l'ouest, contre le mur: elle laisse l'allée de la porte au comptoir"
         },
         {
           "id": "cafe-chaise-1",
@@ -8732,7 +8769,8 @@
           "modele": "chair-farm",
           "x": 1.5,
           "y": 2.5,
-          "rotation": 3
+          "rotation": 3,
+          "pourquoi": "une chaise de la table de l'ouest, tournée vers elle"
         },
         {
           "id": "cafe-chaise-2",
@@ -8740,7 +8778,8 @@
           "modele": "chair-farm",
           "x": 1.5,
           "y": 3.5,
-          "rotation": 3
+          "rotation": 3,
+          "pourquoi": "la seconde chaise de la table de l'ouest, tournée vers elle"
         },
         {
           "id": "cafe-table-2",
@@ -8748,7 +8787,8 @@
           "modele": "table-farm",
           "x": 5.5,
           "y": 4,
-          "rotation": 3
+          "rotation": 3,
+          "pourquoi": "la table de l'est, contre le mur: elle laisse l'allée de la porte au comptoir"
         },
         {
           "id": "cafe-chaise-3",
@@ -8756,7 +8796,8 @@
           "modele": "chair-farm",
           "x": 4.5,
           "y": 4.5,
-          "rotation": 1
+          "rotation": 1,
+          "pourquoi": "une chaise de la table de l'est, tournée vers elle"
         },
         {
           "id": "cafe-chaise-4",
@@ -8764,7 +8805,8 @@
           "modele": "chair-farm",
           "x": 5.5,
           "y": 2.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "la seconde chaise de la table de l'est, tournée vers elle"
         },
         {
           "id": "cafe-etagere-1",
@@ -8873,7 +8915,7 @@
           "type": "bouquet",
           "modele": "flower-vase",
           "x": 0.28,
-          "y": 3.0,
+          "y": 3,
           "rotation": 1,
           "on": "cafe-table-1",
           "pourquoi": "un bouquet du pré, côté mur: on ne le renverse pas en s'asseyant"
@@ -8933,7 +8975,8 @@
           "modele": "blackboard",
           "x": 3,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le tableau noir au mur nord: les bancs le regardent, la porte est dans le dos des élèves"
         },
         {
           "id": "ecole-archives",
@@ -8941,7 +8984,8 @@
           "modele": "wardrobe",
           "x": 5.5,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "l'armoire des archives de la mairie, dans le coin nord-est: l'instituteur est aussi secrétaire de mairie"
         },
         {
           "id": "ecole-banc-1",
@@ -8949,7 +8993,8 @@
           "modele": "bench-platform",
           "x": 1,
           "y": 2.5,
-          "rotation": 2
+          "rotation": 2,
+          "pourquoi": "le banc des élèves, côté ouest, face au tableau"
         },
         {
           "id": "ecole-banc-2",
@@ -8957,7 +9002,8 @@
           "modele": "bench-platform",
           "x": 5,
           "y": 2.5,
-          "rotation": 2
+          "rotation": 2,
+          "pourquoi": "le banc des élèves, côté est, face au tableau; l'allée du milieu mène de la porte au tableau"
         },
         {
           "id": "ecole-table-mairie",
@@ -8965,7 +9011,8 @@
           "modele": "table-farm",
           "x": 1,
           "y": 3.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "la table du registre de la mairie, derrière le banc ouest, à l'écart de la classe"
         },
         {
           "id": "ecole-patere",
@@ -9112,7 +9159,8 @@
           "modele": "altar",
           "x": 18.5,
           "y": 5.5,
-          "rotation": 3
+          "rotation": 3,
+          "pourquoi": "l'autel dans le chœur, à l'est, face à la nef"
         },
         {
           "id": "eglise-banc-1",
@@ -9120,7 +9168,8 @@
           "modele": "bench-platform",
           "x": 8.5,
           "y": 2,
-          "rotation": 1
+          "rotation": 1,
+          "pourquoi": "un banc de la nef, côté nord de l'allée centrale, tourné vers le chœur"
         },
         {
           "id": "eglise-banc-2",
@@ -9128,7 +9177,8 @@
           "modele": "bench-platform",
           "x": 12.5,
           "y": 2,
-          "rotation": 1
+          "rotation": 1,
+          "pourquoi": "un banc de la nef, côté nord de l'allée centrale, tourné vers le chœur"
         },
         {
           "id": "eglise-banc-3",
@@ -9136,7 +9186,8 @@
           "modele": "bench-platform",
           "x": 14.5,
           "y": 2,
-          "rotation": 1
+          "rotation": 1,
+          "pourquoi": "un banc de la nef, côté nord, le plus près du chœur"
         },
         {
           "id": "eglise-banc-4",
@@ -9144,7 +9195,8 @@
           "modele": "bench-platform",
           "x": 8.5,
           "y": 8,
-          "rotation": 1
+          "rotation": 1,
+          "pourquoi": "un banc de la nef, côté sud de l'allée centrale, tourné vers le chœur; le portail s'ouvre entre les bancs"
         },
         {
           "id": "eglise-banc-5",
@@ -9152,7 +9204,8 @@
           "modele": "bench-platform",
           "x": 12.5,
           "y": 8,
-          "rotation": 1
+          "rotation": 1,
+          "pourquoi": "un banc de la nef, côté sud de l'allée centrale, tourné vers le chœur"
         },
         {
           "id": "eglise-banc-6",
@@ -9160,7 +9213,8 @@
           "modele": "bench-platform",
           "x": 14.5,
           "y": 8,
-          "rotation": 1
+          "rotation": 1,
+          "pourquoi": "un banc de la nef, côté sud, le plus près du chœur"
         },
         {
           "id": "eglise-tapis-1",
@@ -9233,7 +9287,8 @@
           "modele": "bell",
           "x": 2.5,
           "y": 2.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "la cloche au milieu de la chambre des cloches, sous la charpente: sa corde descend à la base du clocher"
         }
       ],
       "points": [{ "id": "clocher-vue", "x": 2.5, "y": 4.5, "role": "poste", "qui": null }],
@@ -9258,7 +9313,8 @@
           "modele": "chest",
           "x": 0.5,
           "y": 2.5,
-          "rotation": 1
+          "rotation": 1,
+          "pourquoi": "le coffre du poste dans le coin sud-ouest, loin de la porte et de l'escalier"
         },
         {
           "id": "poste-horloge",
@@ -9339,7 +9395,8 @@
           "modele": "lever-frame",
           "x": 2.5,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "les leviers contre la vitre nord, face à la voie: on lit les étiquettes dedans, on voit le bras du sémaphore dehors"
         },
         {
           "id": "poste-chaise",
@@ -9347,7 +9404,8 @@
           "modele": "chair-farm",
           "x": 0.5,
           "y": 2.5,
-          "rotation": 1
+          "rotation": 1,
+          "pourquoi": "la chaise de l'aiguilleur dans le coin sud-ouest, tournée vers les leviers"
         },
         {
           "id": "poste-cabine-poele",
@@ -9401,7 +9459,8 @@
           "modele": "millstones",
           "x": 3,
           "y": 4,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "les meules au milieu de la salle, à l'aplomb de la trémie: l'arbre de la roue entre par le pignon sud"
         },
         {
           "id": "moulin-sacs",
@@ -9409,7 +9468,8 @@
           "modele": "chest",
           "x": 6.5,
           "y": 6.5,
-          "rotation": 3
+          "rotation": 3,
+          "pourquoi": "le coffre aux sacs de farine dans le coin sud-est, abordable par le nord"
         },
         {
           "id": "moulin-portrait",
@@ -9508,7 +9568,8 @@
           "modele": "chest",
           "x": 6.5,
           "y": 0.5,
-          "rotation": 3
+          "rotation": 3,
+          "pourquoi": "un coffre à grain contre le mur est du grenier, à l'opposé de l'escalier"
         },
         {
           "id": "moulin-grain-2",
@@ -9516,7 +9577,8 @@
           "modele": "chest",
           "x": 6.5,
           "y": 1.5,
-          "rotation": 3
+          "rotation": 3,
+          "pourquoi": "le second coffre à grain, à la suite du premier"
         },
         {
           "id": "berthe-lit",
@@ -9524,7 +9586,8 @@
           "modele": "bed-single",
           "x": 0.5,
           "y": 1,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le lit de Berthe dans le coin nord-ouest du grenier, loin de l'escalier et des sacs: le meunier dort au moulin, il entend la meule et la vanne"
         },
         {
           "id": "moulin-etage-patere",
@@ -9598,7 +9661,8 @@
           "modele": "cuisiniere",
           "x": 0.5,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "la cuisinière dans le coin nord-ouest de la salle commune: Margot y cuisine"
         },
         {
           "id": "logis-plan",
@@ -9606,7 +9670,8 @@
           "modele": "plan-de-travail",
           "x": 2,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le plan de travail à côté de la cuisinière, contre le mur nord"
         },
         {
           "id": "logis-table",
@@ -9614,7 +9679,8 @@
           "modele": "table-farm",
           "x": 6,
           "y": 2.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "la grande table à l'est de l'allée de la porte: placée en diagonale, elle fermait la salle et l'armoire n'était plus atteignable"
         },
         {
           "id": "logis-chaise-1",
@@ -9622,7 +9688,8 @@
           "modele": "chair-farm",
           "x": 5.5,
           "y": 1.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "une chaise de la grande table, côté nord"
         },
         {
           "id": "logis-chaise-2",
@@ -9630,7 +9697,8 @@
           "modele": "chair-farm",
           "x": 6.5,
           "y": 3.5,
-          "rotation": 2
+          "rotation": 2,
+          "pourquoi": "une chaise de la grande table, côté sud, hors de l'entrée"
         },
         {
           "id": "logis-armoire",
@@ -9638,7 +9706,8 @@
           "modele": "wardrobe",
           "x": 7.5,
           "y": 0.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "l'armoire dans le coin nord-est, au bout de la table"
         },
         {
           "id": "ferme-logis-etagere",
@@ -9786,7 +9855,8 @@
           "modele": "bed-single",
           "x": 0.5,
           "y": 1,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "le lit de Marthe contre le mur ouest, au fond, loin de la rue"
         },
         {
           "id": "marthe-table",
@@ -9794,7 +9864,8 @@
           "modele": "table-farm",
           "x": 1,
           "y": 4.5,
-          "rotation": 2
+          "rotation": 2,
+          "pourquoi": "la table contre le mur sud, sous la fenêtre au soleil"
         },
         {
           "id": "marthe-chaise",
@@ -9802,7 +9873,8 @@
           "modele": "chair-farm",
           "x": 1.5,
           "y": 3.5,
-          "rotation": 0
+          "rotation": 0,
+          "pourquoi": "la chaise de Marthe devant sa table"
         },
         {
           "id": "marthe-soeur",

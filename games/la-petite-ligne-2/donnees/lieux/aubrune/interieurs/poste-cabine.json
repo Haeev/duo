@@ -21,28 +21,32 @@
       "type": "chaise",
       "x": 0.5,
       "y": 2.5,
-      "rotation": 1
+      "rotation": 1,
+      "pourquoi": "la chaise de l'aiguilleur dans le coin sud-ouest, tournée vers les leviers"
     },
     {
       "id": "poste-cabine-poele",
       "type": "poele",
       "x": 0.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le poêle de la cabine, dans le coin, loin des leviers"
     },
     {
       "id": "poste-cabine-buches",
       "type": "buches-d-interieur",
       "x": 0.5,
       "y": 1.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "son bois"
     },
     {
       "id": "poste-cabine-plan-voies",
       "type": "cadre-paysage",
       "x": 4.5,
       "y": 0.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "le plan des voies, au mur est, au bout des leviers"
     }
   ],
   "doors": {

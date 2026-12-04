@@ -1,0 +1,198 @@
+/**
+ * Lire et écrire le dossier de plan d'un lieu (`donnees-src/lieux/<lieu>/plan/`, ADR 0024), et
+ * ce que la chaîne lit des données du jeu (fiches de meubles, fiches de bâtiments).
+ */
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type * as v from 'valibot';
+import { mettreEnForme } from './format.ts';
+import {
+  cheminInterieur,
+  ErreurPlan,
+  FICHIERS,
+  InterieurSchema,
+  validerFichier,
+  type CleFichier,
+  type Interieur,
+  type PlanSource,
+} from './schema.ts';
+
+/** Le paquet du jeu (`games/la-petite-ligne-2`). */
+export const PAQUET = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+/** Dossier de plan d'un lieu. */
+export function dossierPlan(lieu: string, paquet: string = PAQUET): string {
+  return path.join(paquet, 'donnees-src', 'lieux', lieu, 'plan');
+}
+
+/** Dossier des données du jeu d'un lieu (les fichiers fabriqués y vont). */
+export function dossierLieu(lieu: string, paquet: string = PAQUET): string {
+  return path.join(paquet, 'donnees', 'lieux', lieu);
+}
+
+function lireJson(file: string, chemin: string): unknown {
+  if (!existsSync(file)) throw new ErreurPlan([`${chemin}: fichier absent`]);
+  try {
+    return JSON.parse(readFileSync(file, 'utf8')) as unknown;
+  } catch (error) {
+    throw new ErreurPlan([`${chemin}: JSON illisible (${String(error)})`]);
+  }
+}
+
+/** Lit et valide la forme de tous les fichiers du plan. Les fautes de fond: `validerPlan`. */
+export function lirePlan(dossier: string): PlanSource {
+  const lire = <const TSchema extends v.GenericSchema>(fichier: {
+    readonly chemin: string;
+    readonly schema: TSchema;
+  }): v.InferOutput<TSchema> =>
+    validerFichier(
+      fichier.schema,
+      lireJson(path.join(dossier, fichier.chemin), fichier.chemin),
+      fichier.chemin,
+    );
+  const lieu = lire(FICHIERS.lieu);
+  const interieurs: Record<string, Interieur> = {};
+  for (const id of lieu.interieurs) {
+    const chemin = cheminInterieur(id);
+    interieurs[id] = validerFichier(
+      InterieurSchema,
+      lireJson(path.join(dossier, chemin), chemin),
+      chemin,
+    );
+  }
+  const dossierInterieurs = path.join(dossier, 'interieurs');
+  const orphelins = existsSync(dossierInterieurs)
+    ? readdirSync(dossierInterieurs)
+        .filter((name) => name.endsWith('.json'))
+        .map((name) => name.slice(0, -'.json'.length))
+        .filter((id) => !lieu.interieurs.includes(id))
+    : [];
+  if (orphelins.length > 0)
+    throw new ErreurPlan(
+      orphelins.map(
+        (id) =>
+          `${cheminInterieur(id)}: intérieur absent de la liste « interieurs » de lieu.json (ajoute-le, ou retire le fichier)`,
+      ),
+    );
+  return {
+    lieu,
+    zones: lire(FICHIERS.zones),
+    eauRail: lire(FICHIERS.eauRail),
+    chemins: lire(FICHIERS.chemins),
+    batiments: lire(FICHIERS.batiments),
+    sols: lire(FICHIERS.sols),
+    reperes: lire(FICHIERS.reperes),
+    nature: lire(FICHIERS.nature),
+    conditions: lire(FICHIERS.conditions),
+    mobilier: lire(FICHIERS.mobilier),
+    histoire: lire(FICHIERS.histoire),
+    interieurs,
+  };
+}
+
+/** Le texte de chaque fichier du plan, par chemin relatif au dossier (mise en forme stable). */
+export function textesDuPlan(plan: PlanSource): Map<string, string> {
+  const textes = new Map<string, string>();
+  for (const cle of Object.keys(FICHIERS) as CleFichier[])
+    textes.set(FICHIERS[cle].chemin, mettreEnForme(plan[cle]));
+  for (const [id, interieur] of Object.entries(plan.interieurs))
+    textes.set(cheminInterieur(id), mettreEnForme(interieur));
+  return textes;
+}
+
+/**
+ * Écrit les fichiers du plan dont le texte a changé et rend leurs chemins (relatifs au dossier).
+ * Un fichier intact n'est pas réécrit: sa date ne bouge pas, le diff ne montre que l'objet touché.
+ */
+export function ecrirePlan(dossier: string, plan: PlanSource): string[] {
+  const ecrits: string[] = [];
+  for (const [chemin, texte] of textesDuPlan(plan)) {
+    const file = path.join(dossier, chemin);
+    if (existsSync(file) && readFileSync(file, 'utf8') === texte) continue;
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, texte);
+    ecrits.push(chemin);
+  }
+  return ecrits;
+}
+
+/** Dossier du gabarit: un plan vide et valide (une zone, un quai), le départ de tout lieu neuf. */
+export function dossierGabarit(paquet: string = PAQUET): string {
+  return path.join(paquet, 'donnees-src', '_gabarits', 'plan');
+}
+
+/**
+ * Crée le dossier de plan d'un lieu neuf depuis le gabarit et rend les fichiers écrits. Le plan
+ * obtenu se fabrique tel quel: on le remplit ensuite, fichier par fichier.
+ */
+export function creerPlan(lieu: string, paquet: string = PAQUET): string[] {
+  if (!/^[a-z][a-z0-9-]{0,39}$/.test(lieu))
+    throw new ErreurPlan([
+      `identifiant de lieu « ${lieu} »: minuscules, chiffres et traits d'union, 40 caractères au plus`,
+    ]);
+  const dossier = dossierPlan(lieu, paquet);
+  if (existsSync(dossier))
+    throw new ErreurPlan([`le plan du lieu « ${lieu} » existe déjà (${dossier})`]);
+  const gabarit = lirePlan(dossierGabarit(paquet));
+  return ecrirePlan(dossier, { ...gabarit, lieu: { ...gabarit.lieu, id: lieu, nom: lieu } });
+}
+
+/** Ce que la chaîne lit d'une fiche de meuble du jeu (`donnees/commun/meubles/<type>.json`). */
+export interface FicheMeuble {
+  /** Modèle dessiné par le rendu. */
+  readonly model: string;
+  /** Emprise en cases, façade au sud. */
+  readonly w: number;
+  readonly h: number;
+  /** Vrai s'il bloque la marche. */
+  readonly solid: boolean;
+}
+
+/** Les données du jeu dont dépend la fabrication d'un lieu. */
+export interface Contexte {
+  readonly meubles: ReadonlyMap<string, FicheMeuble>;
+  /** Identifiants des fiches de bâtiments du lieu (`donnees/lieux/<lieu>/batiments/<id>.json`). */
+  readonly fichesBatiments: ReadonlySet<string>;
+}
+
+function champ(data: unknown, key: string): unknown {
+  return typeof data === 'object' && data !== null
+    ? (data as Readonly<Record<string, unknown>>)[key]
+    : undefined;
+}
+
+function fichiersJson(dossier: string): string[] {
+  return existsSync(dossier)
+    ? readdirSync(dossier)
+        .filter((name) => name.endsWith('.json'))
+        .sort()
+    : [];
+}
+
+export function chargerContexte(lieu: string, paquet: string = PAQUET): Contexte {
+  const meubles = new Map<string, FicheMeuble>();
+  const dossier = path.join(paquet, 'donnees', 'commun', 'meubles');
+  for (const name of fichiersJson(dossier)) {
+    const fiche = JSON.parse(readFileSync(path.join(dossier, name), 'utf8')) as unknown;
+    const model = champ(fiche, 'model');
+    const w = champ(champ(fiche, 'size'), 'w');
+    const h = champ(champ(fiche, 'size'), 'h');
+    if (typeof model !== 'string' || typeof w !== 'number' || typeof h !== 'number')
+      throw new ErreurPlan([
+        `donnees/commun/meubles/${name}: fiche sans « model » ou sans « size »`,
+      ]);
+    meubles.set(name.slice(0, -'.json'.length), {
+      model,
+      w,
+      h,
+      solid: champ(fiche, 'solid') === true,
+    });
+  }
+  const fichesBatiments = new Set(
+    fichiersJson(path.join(dossierLieu(lieu, paquet), 'batiments')).map((name) =>
+      name.slice(0, -'.json'.length),
+    ),
+  );
+  return { meubles, fichesBatiments };
+}

@@ -1,0 +1,23 @@
+{
+ "schema": 1,
+ "id": "maison-etage",
+ "batiment": "maison",
+ "nom": "la maison du garde, étage",
+ "largeur": 10,
+ "hauteur": 7,
+ "niveau": 1,
+ "annexe": {"x": 27, "y": 210},
+ "note": "sous le toit, ouvert à l'acte 2 (chambre d'amis, atelier)",
+ "pieces": [
+  ["grenier aménageable", [0, 0, 10, 7]]
+ ],
+ "cloisons": [],
+ "meubles": [],
+ "points": [
+  {"id": "maison-etage-milieu", "x": 5, "y": 3.5, "role": "poste", "qui": null}
+ ],
+ "porte": null,
+ "escaliers": [
+  {"x": 5.5, "y": 4.5, "vers": "maison-rdc", "regard": 2}
+ ]
+}

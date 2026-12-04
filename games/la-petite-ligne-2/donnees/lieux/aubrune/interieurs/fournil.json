@@ -33,98 +33,112 @@
       "type": "four",
       "x": 5.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le four contre le pignon est, côté ru: sa cheminée sort sur ce pignon"
     },
     {
       "id": "fournil-petrin",
       "type": "plan-de-travail",
       "x": 2,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le pétrin contre le mur nord, à l'ouest du four: Achille pétrit dos à la boutique"
     },
     {
       "id": "fournil-comptoir",
       "type": "comptoir-fournil",
       "x": 5,
       "y": 2.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le comptoir du fournil entre le fournil et la boutique, face à la porte de la rue"
     },
     {
       "id": "fournil-etagere",
       "type": "etagere-murale",
       "x": 0.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "les moules et les bannetons au-dessus du pétrin"
     },
     {
       "id": "fournil-buches",
       "type": "buches-d-interieur",
       "x": 4.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le bois du four rangé contre lui, côté pétrin, hors de sa gueule"
     },
     {
       "id": "fournil-affiche",
       "type": "cadre-paysage",
       "x": 5.5,
       "y": 1.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "au mur est, face au comptoir"
     },
     {
       "id": "fournil-etagere-pains",
       "type": "etagere-murale",
       "x": 5.5,
       "y": 2.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "les pains rangés derrière le comptoir"
     },
     {
       "id": "fournil-horloge",
       "type": "horloge-murale",
       "x": 5.5,
       "y": 3.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "l'heure des fournées, lue du comptoir"
     },
     {
       "id": "fournil-patere",
       "type": "patere",
       "x": 5.5,
       "y": 4.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "le tablier et la veste d'Achille, près de la porte"
     },
     {
       "id": "fournil-seau",
       "type": "seau",
       "x": 0.5,
       "y": 1.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "l'eau du pétrin, à côté de lui"
     },
     {
       "id": "fournil-balai",
       "type": "balai",
       "x": 2.5,
       "y": 1.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "la farine se balaie devant le pétrin"
     },
     {
       "id": "fournil-tabouret",
       "type": "tabouret-de-ferme",
       "x": 0.5,
       "y": 3.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le tabouret où Achille somnole entre deux fournées"
     },
     {
       "id": "fournil-panier",
       "type": "panier-a-linge",
       "x": 0.5,
       "y": 4.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "les toiles à pâtons propres, revenues de la lessive"
     },
     {
       "id": "fournil-tapis-de-sol",
       "type": "tapis-long",
       "x": 3.5,
       "y": 2.5,
-      "rotation": 1
+      "rotation": 1,
+      "pourquoi": "l'allée de la porte au comptoir"
     },
     {
       "id": "fournil-pain",
@@ -132,7 +146,8 @@
       "x": 5.15,
       "y": 2.58,
       "rotation": 0,
-      "on": "fournil-comptoir"
+      "on": "fournil-comptoir",
+      "pourquoi": "la corbeille des pains du jour, devant les miches, côté client"
     },
     {
       "id": "fournil-boites",
@@ -140,7 +155,8 @@
       "x": 1.93,
       "y": 0.3,
       "rotation": 0,
-      "on": "fournil-petrin"
+      "on": "fournil-petrin",
+      "pourquoi": "le sel, le sucre et le levain, au milieu du pétrin"
     }
   ],
   "doors": {

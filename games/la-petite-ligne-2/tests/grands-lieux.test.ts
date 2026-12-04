@@ -54,7 +54,7 @@ describe('plan vers lieu (Aubrune)', () => {
   it('se charge comme un lieu du jeu (contrôles de cohérence compris)', () => {
     const files = dataFiles();
     // La grille brute de l'outil, avec les points, les meubles et les portes de l'assemblage
-    // (`assembler_lieu.py` du plan): les intérieurs et les fiches livrés s'y chargent tels quels.
+    // (`pnpm lieu aubrune`, ADR 0024): les intérieurs et les fiches livrés s'y chargent tels quels.
     files['lieux/aubrune/carte.json'] = v.parse(
       MapSchema,
       withAssembly(map, files['lieux/aubrune/carte.json']),
