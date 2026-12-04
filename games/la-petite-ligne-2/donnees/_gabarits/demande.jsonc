@@ -1,0 +1,37 @@
+// GABARIT: une petite demande d'habitant (apporter un objet courant, deux minutes de service).
+// Créer: pnpm nouveau demande <id> <lieu>   -> donnees/lieux/<lieu>/demandes/<id>.json
+// Schéma: src/donnees/schemas/demande.ts. Moteur: src/simulation/demandes/ (rien à y toucher).
+// Le lieu doit avoir ses règles (demandes.json, gabarit regles-de-demandes.jsonc). Chaque jour, le
+// moteur tire au plus UNE demande parmi celles dont "when" est vrai, jamais le même habitant que
+// la veille, jamais un habitant que l'histoire mobilise. Le dialogue est fabriqué depuis cette fiche.
+{
+  "schema": 1,
+  // Unique dans le lieu, égal au nom du fichier. Convention: <habitant>-<objet>.
+  "id": "exemple-demande",
+  // L'habitant du lieu qui demande (fichier du dossier habitants/).
+  "villager": "cheffe-de-gare",
+  // Titre court (40 caractères au plus).
+  "title": "Des pommes pour la route",
+  // L'objet demandé et la quantité (1 à 9). Pas d'outil ni de sac. Il doit s'obtenir à toutes les
+  // saisons où la demande peut sortir: vendu sans déverrouillage, pêché ou cueilli sur la carte.
+  // Le validateur le vérifie et nomme la saison qui pose problème.
+  "item": "pomme",
+  "count": 3,
+  // Quand elle peut sortir (toutes vraies; mêmes conditions que les dialogues). [] = toute l'année.
+  // Une saison: { "type": "season_is", "seasons": ["summer", "autumn"] }.
+  // Une source qui se déverrouille par l'histoire (une boutique): reprendre ici sa condition,
+  // par exemple { "type": "remembered", "key": "aubrune.acte2.train" }.
+  "when": [],
+  // Une à deux répliques de l'habitant (150 caractères au plus chacune), avec un détail concret du
+  // bourg. Elles se disent au "Parler" de l'habitant tant que la demande du jour est ouverte.
+  "ask": ["Trois pommes pour la route ? Le train du matin ne s'arrête que deux minutes."],
+  // Émotion de la première réplique: surprise, question, joy, anger, sad, idea, ou null.
+  "emote": "question",
+  // Remerciement, dit quand l'objet est remis (150 caractères au plus).
+  "thanks": "Merci ! Elles sentent le verger. Le contrôleur n'aura rien à dire.",
+  // Récompense modeste: "money" en centimes (0 permis), "items" (0 à 2 objets), "bond" en points
+  // d'amitié (100 = un cœur). Au moins de l'argent ou un objet. Plafonds: demandes.json.
+  "reward": { "money": 200, "items": [], "bond": 6 },
+  // Obligatoire: pourquoi cet habitant, pourquoi cet objet, d'où il vient, ce que ça rapporte.
+  "pourquoi": "La cheffe de gare a des minutes de train, pas le temps de cueillir. Les pommes se vendent à l'épicerie toute l'année."
+}

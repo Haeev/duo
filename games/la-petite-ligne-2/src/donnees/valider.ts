@@ -31,6 +31,7 @@ import { validatePassages } from '../simulation/lieux/valider';
 import { checkPlans } from '../simulation/fabrication/valider';
 import { validateMusic } from '../simulation/musique/valider';
 import { validateOrders } from '../simulation/commandes/valider';
+import { validateRequests } from '../simulation/demandes/valider';
 
 /** Décision à deux citée par une condition ou un effet: déclarée par une étape, option connue. */
 function checkDecision(
@@ -856,6 +857,7 @@ export function validateContent(content: Content): string[] {
   problems.push(...validateStory(content, { condition: checkCondition, effect: checkEffect }));
   problems.push(...validateHousings(content));
   problems.push(...validateOrders(content, { condition: checkCondition, effect: checkEffect }));
+  problems.push(...validateRequests(content, { condition: checkCondition }));
   problems.push(...validatePassages(content));
   problems.push(...validateMusic(content));
   return problems;

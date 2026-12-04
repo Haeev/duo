@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "honorine-girolles",
+  "villager": "honorine",
+  "title": "Des girolles pour l'omelette",
+  "item": "girolle",
+  "count": 2,
+  "when": [
+    {
+      "type": "season_is",
+      "seasons": ["summer", "autumn"]
+    }
+  ],
+  "ask": [
+    "Mes cent douze ans demandent une omelette aux girolles. Deux suffisent. C'est la poêle qui cuisine, moi, je regarde."
+  ],
+  "emote": "idea",
+  "thanks": "Deux belles ! Tu cueilles mieux qu'un préfet ne valse. Viens goûter demain, si je ne les ai pas toutes mangées.",
+  "reward": {
+    "money": 300,
+    "items": [],
+    "bond": 6
+  },
+  "pourquoi": "Honorine est la doyenne: une omelette aux champignons est un plaisir d'ancienne. Les girolles ne sortent qu'en été et en automne, le matin (ressource girolles, deux places): c'est la demande qui oblige à se lever tôt. 3,00 €, le plafond: la plus exigeante en effort (heure, saison)."
+}

@@ -217,6 +217,10 @@ export const TEXTS = {
     then: '{ici}, puis {suite}',
     end: 'le bout de la voie',
   },
+  /** Bulle d'une petite demande d'habitant (`{n}` exemplaires de `{objet}`). */
+  request: {
+    bubble: '{n} × {objet} ?',
+  },
   glance: {
     other: '{nom}, à {n} m',
     questSoon: 'Quête : bientôt',

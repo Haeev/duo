@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "chance": 0.6,
+  "firstDay": 3,
+  "villagerGapDays": 2,
+  "repeatAfterDays": 28,
+  "priority": 27,
+  "maxMoneyCents": 300,
+  "maxBond": 12,
+  "giveText": "Tiens, c'est pour toi.",
+  "laterText": "Je m'en occupe.",
+  "pourquoi": "Chance 0,6: six jours sur dix portent une demande, les autres restent calmes, pour que la demande reste une surprise et jamais une corvée. Premier jour: le 3 (le temps d'arriver et de connaître les visages). Deux jours d'écart minimum pour un même habitant: jamais deux jours de suite. Une demande ressort au plus tous les 28 jours (deux saisons), honorée ou non: dix demandes font une année sans lassitude. Priorité 27: au-dessus du quotidien et du comptoir (25 et 26), sous toute réplique d'histoire (30 et plus): l'histoire passe toujours avant. Plafonds: 3,00 € et 12 points de lien, moins qu'un cadeau aimé (15 points): la demande donne une raison de passer voir quelqu'un, elle ne remplace ni le potager ni la pêche."
+}

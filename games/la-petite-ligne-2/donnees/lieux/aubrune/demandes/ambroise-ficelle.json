@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "ambroise-ficelle",
+  "villager": "ambroise",
+  "title": "Une ficelle pour le contrepoids",
+  "item": "ficelle",
+  "count": 1,
+  "when": [],
+  "ask": [
+    "Le contrepoids de la pendule du clocher retarde d'une seconde par jour. Il lui faut une ficelle neuve, de chez Mérigot. Pas du chanvre fatigué."
+  ],
+  "emote": "idea",
+  "thanks": "Hm. Droite, serrée, sans nœud. Tu as le goût de la ficelle. Ne le répète pas, j'ai une réputation.",
+  "reward": {
+    "money": 150,
+    "items": [],
+    "bond": 5
+  },
+  "pourquoi": "Ambroise est l'horloger: sa seconde de retard est son drame, et une ficelle de contrepoids est la plus petite pièce qu'il ne fabrique pas. La mercerie Mérigot la vend toute l'année (1,00 €). Lien modeste (5 points): il est grincheux, il apprécie en silence."
+}

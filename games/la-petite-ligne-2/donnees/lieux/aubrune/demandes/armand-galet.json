@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "armand-galet",
+  "villager": "armand",
+  "title": "Un galet veiné pour la classe",
+  "item": "galet-veine",
+  "count": 1,
+  "when": [],
+  "ask": [
+    "Oh... Pardon. Je cherche un galet veiné, pour le bocal de la classe. Un seul. Au bord de l'eau, il paraît. Si ça ne te dérange pas."
+  ],
+  "emote": "question",
+  "thanks": "Il est... parfait. Regarde la veine, elle fait presque un fleuve. Merci. Je le montre aux enfants demain. De loin.",
+  "reward": {
+    "money": 150,
+    "items": [],
+    "bond": 10
+  },
+  "pourquoi": "Armand est l'instituteur timide qui trouve des fossiles dans les talus: un bocal de curiosités est son décor naturel. Le galet veiné se ramasse sur la carte toute l'année (ressource galets-veines, deux gisements, sans outil). Lien plus fort (10 points) parce que demander lui coûte: le remercier compte double."
+}

@@ -1,0 +1,24 @@
+// GABARIT: les règles des petites demandes d'un lieu (une par lieu, facultatif).
+// Créer: pnpm nouveau regles-de-demandes demandes <lieu>   -> donnees/lieux/<lieu>/demandes.json
+// Schéma: src/donnees/schemas/demande.ts. Les demandes elles-mêmes: gabarit demande.jsonc.
+{
+  "schema": 1,
+  // Chance (0 à 1) qu'un jour donné porte une demande. Jamais plus d'une par jour, quoi qu'il arrive.
+  "chance": 0.6,
+  // Premier jour de jeu qui peut porter une demande.
+  "firstDay": 3,
+  // Jours d'écart minimum entre deux demandes d'un même habitant (2: jamais deux jours de suite).
+  "villagerGapDays": 2,
+  // Jours avant qu'une même demande puisse ressortir, honorée ou non.
+  "repeatAfterDays": 28,
+  // Priorité du dialogue: de 10 (bulle « a quelque chose pour toi ») à 29, sous l'histoire (30).
+  "priority": 27,
+  // Plafonds contrôlés sur chaque fiche: argent (centimes) et lien (points, 100 = un cœur).
+  "maxMoneyCents": 300,
+  "maxBond": 12,
+  // Les deux boutons du joueur (40 caractères au plus): remettre l'objet, remettre à plus tard.
+  "giveText": "Tiens, c'est pour toi.",
+  "laterText": "Je m'en occupe.",
+  // Pourquoi ces réglages (facultatif).
+  "pourquoi": "Six jours sur dix, pour que la demande reste une surprise."
+}

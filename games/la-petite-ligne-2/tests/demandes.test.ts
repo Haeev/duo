@@ -1,0 +1,266 @@
+// Petites demandes d'habitants (plan de fin d'Aubrune, 3.5): sur 14 jours simulés, jamais deux
+// demandes le même jour ni le même habitant deux jours de suite; une demande factice ajoutée par
+// les données seules sort sans autre changement; une demande honorée donne sa récompense; une
+// scène d'histoire qui mobilise l'habitant écarte ou suspend sa demande; les gabarits sont à jour.
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { ContentError, loadContent, type Content } from '../src/donnees/charger';
+import { bondOf } from '../src/simulation/dialogues/amitie';
+import { pickDialogue, startTalk, talkView } from '../src/simulation/dialogues/conversation';
+import { requestKey } from '../src/simulation/demandes/reglages';
+import { openRequest, sceneCast, todaysRequest } from '../src/simulation/demandes/lecture';
+import { allowedSeasons } from '../src/simulation/demandes/valider';
+import type { Sim } from '../src/simulation/noyau/pas';
+import { recall } from '../src/simulation/regles/memoire';
+import { addItem, countItem } from '../src/simulation/sac/inventaire';
+import { plan } from '../outils/nouveau';
+import { act, contentWith, contextOf, wait } from './aides-l3';
+import { dataFiles, newSim } from './aides';
+
+type Json = Record<string, unknown>;
+
+const AUBRUNE = 'aubrune';
+const TEMPLATE_DIR = fileURLToPath(new URL('../donnees/_gabarits/', import.meta.url));
+
+function aubrune(files: Record<string, Json>): void {
+  const settings = files['commun/reglages.json'] as { start: Json };
+  settings.start = { ...settings.start, place: AUBRUNE, minute: 600 };
+}
+
+const content = contentWith(aubrune);
+
+/** Une partie à Aubrune sans scène en cours, au jour et à l'heure dits (puis un contrôle d'une seconde). */
+function simAt(c: Content, seed: number, day: number): Sim {
+  const sim = newSim(c, seed);
+  wait(sim, 0.2);
+  clearStory(sim);
+  goTo(sim, day);
+  return sim;
+}
+
+function clearStory(sim: Sim): void {
+  const story = sim.world.common.story;
+  if (story === undefined) return;
+  story.scene = null;
+  story.queue = [];
+}
+
+function goTo(sim: Sim, day: number): void {
+  sim.world.common.day = day;
+  sim.world.minutes = 600;
+  wait(sim, 1.1);
+}
+
+/** Demande du jour (identifiant, habitant) ou `null`. */
+function today(sim: Sim): { id: string; villager: string } | null {
+  const found = todaysRequest(sim.content, sim.world);
+  if (found === null || found.state === 'none') return null;
+  return { id: found.request.id, villager: found.request.villager };
+}
+
+/** Un habitant que l'une des scènes d'Aubrune met en jeu, et cette scène. */
+function castMember(c: Content): { villager: string; scene: string } {
+  for (const scene of Object.values(c.places[AUBRUNE]?.scenes ?? {}))
+    for (const villager of sceneCast(scene))
+      if (c.places[AUBRUNE]?.villagers.some((v) => v.id === villager) === true)
+        return { villager, scene: scene.id };
+  throw new Error('aucune scène avec un habitant');
+}
+
+/** Contenu où une seule demande factice existe, chance 1, dès le jour 1, pour cet habitant. */
+function onlyFake(villager: string, extra: Partial<Json> = {}): Content {
+  return contentWith((files) => {
+    aubrune(files);
+    for (const path of Object.keys(files))
+      if (path.startsWith('lieux/aubrune/demandes/')) Reflect.deleteProperty(files, path);
+    const rules = files['lieux/aubrune/demandes.json'] as Json;
+    files['lieux/aubrune/demandes.json'] = { ...rules, chance: 1, firstDay: 1 };
+    files['lieux/aubrune/demandes/factice.json'] = {
+      schema: 1,
+      id: 'factice',
+      villager,
+      title: 'Une pomme factice',
+      item: 'pomme',
+      count: 1,
+      when: [],
+      ask: ['Une pomme, vite.'],
+      emote: null,
+      thanks: 'Merci.',
+      reward: { money: 100, items: [{ item: 'oeuf', count: 1 }], bond: 4 },
+      pourquoi: 'Demande de test.',
+      ...extra,
+    };
+  });
+}
+
+describe('tirage sur quatorze jours', () => {
+  it('jamais deux demandes le même jour, jamais le même habitant deux jours de suite', () => {
+    let total = 0;
+    for (const seed of [1, 7, 42, 99]) {
+      const sim = simAt(content, seed, 3);
+      let previous: { day: number; villager: string } | null = null;
+      for (let day = 3; day < 17; day++) {
+        goTo(sim, day);
+        const asked = today(sim);
+        if (asked === null) continue;
+        total++;
+        if (previous !== null && day - previous.day === 1)
+          expect(asked.villager, `graine ${String(seed)}, jour ${String(day)}`).not.toBe(
+            previous.villager,
+          );
+        previous = { day, villager: asked.villager };
+      }
+    }
+    // Six jours sur dix: sur quatre parties de quatorze jours, il y en a.
+    expect(total).toBeGreaterThan(10);
+  });
+
+  it('une demande est la même toute la journée et ne change pas au contrôle suivant', () => {
+    const sim = simAt(content, 7, 5);
+    const first = today(sim);
+    wait(sim, 3);
+    expect(today(sim)).toEqual(first);
+  });
+
+  it('respecte les saisons de ses fiches (printemps: pas de mûres, pas de girolles)', () => {
+    const list = content.places[AUBRUNE]?.requests?.list ?? [];
+    const spring = list.filter((r) => allowedSeasons(r).includes('spring')).map((r) => r.id);
+    expect(spring).not.toContain('martial-mures');
+    expect(spring).not.toContain('honorine-girolles');
+    expect(list.length).toBeGreaterThanOrEqual(8);
+    expect(list.length).toBeLessThanOrEqual(10);
+  });
+});
+
+describe('une demande factice', () => {
+  it('sort par les données seules, avec son dialogue', () => {
+    const c = onlyFake('colette');
+    const sim = simAt(c, 7, 4);
+    expect(today(sim)).toEqual({ id: 'factice', villager: 'colette' });
+    expect(pickDialogue(sim, 0, 'colette')?.id).toBe('demande-factice');
+    // Un habitant qui n'a pas de demande garde son quotidien.
+    expect(pickDialogue(sim, 0, 'mado')?.id).not.toBe('demande-factice');
+    expect(openRequest(sim.content, sim.world)?.villager ?? 'colette').toBe('colette');
+  });
+
+  it('une demande honorée donne argent, objet et lien, et ne se redemande pas ce jour', () => {
+    const sim = simAt(onlyFake('colette'), 7, 4);
+    const me = sim.world.players[0];
+    expect(addItem(sim.content, me, 'pomme', 1)).toBe(0);
+    const money = me.money;
+    const bond = bondOf(sim, 'colette', 0);
+    const eggs = countItem(me, 'oeuf');
+    expect(startTalk(contextOf(sim), 0, 'colette')).toBe(true);
+    for (let i = 0; i < 6 && talkView(sim.content, sim.world, 0)?.options.length === 0; i++)
+      act(sim, 0, { type: 'talk_next' });
+    const view = talkView(sim.content, sim.world, 0);
+    expect(view?.options.map((o) => o.id)).toEqual(['donner', 'plus-tard']);
+    act(sim, 0, { type: 'talk_choose', option: 'donner' });
+    expect(countItem(me, 'pomme')).toBe(0);
+    expect(countItem(me, 'oeuf')).toBe(eggs + 1);
+    expect(me.money).toBe(money + 100);
+    expect(bondOf(sim, 'colette', 0)).toBeGreaterThanOrEqual(bond + 4);
+    expect(recall(sim.world, requestKey(AUBRUNE, 'etat'))?.v).toBe('done');
+    expect(recall(sim.world, requestKey(AUBRUNE, 'faites'))?.v).toBe(1);
+    for (let i = 0; i < 6 && sim.world.players[0].talk !== null; i++)
+      act(sim, 0, { type: 'talk_next' });
+    expect(pickDialogue(sim, 0, 'colette')?.id).not.toBe('demande-factice');
+    wait(sim, 3);
+    expect(recall(sim.world, requestKey(AUBRUNE, 'etat'))?.v).toBe('done');
+  });
+
+  it("sans l'objet en main, on ne peut que remettre à plus tard, et la demande reste ouverte", () => {
+    const sim = simAt(onlyFake('colette'), 7, 4);
+    expect(countItem(sim.world.players[0], 'pomme')).toBe(0);
+    expect(startTalk(contextOf(sim), 0, 'colette')).toBe(true);
+    for (let i = 0; i < 6 && talkView(sim.content, sim.world, 0)?.options.length === 0; i++)
+      act(sim, 0, { type: 'talk_next' });
+    expect(talkView(sim.content, sim.world, 0)?.options.map((o) => o.id)).toEqual(['plus-tard']);
+    act(sim, 0, { type: 'talk_choose', option: 'plus-tard' });
+    expect(recall(sim.world, requestKey(AUBRUNE, 'etat'))?.v).toBe('open');
+  });
+
+  it("n'a pas d'argent à donner ni de lien à perdre: récompense vide refusée par le validateur", () => {
+    const files = dataFiles() as Record<string, Json>;
+    aubrune(files);
+    const fake = {
+      schema: 1,
+      id: 'vide',
+      villager: 'colette',
+      title: 'Vide',
+      item: 'pomme',
+      count: 1,
+      when: [],
+      ask: ['Une pomme.'],
+      emote: null,
+      thanks: 'Merci.',
+      reward: { money: 0, items: [], bond: 3 },
+      pourquoi: 'Test.',
+    };
+    files['lieux/aubrune/demandes/vide.json'] = fake;
+    expect(() => loadContent(files)).toThrow(ContentError);
+    files['lieux/aubrune/demandes/vide.json'] = {
+      ...fake,
+      item: 'graines-radis',
+      reward: { money: 100, items: [], bond: 3 },
+      when: [{ type: 'season_is', seasons: ['spring'] }],
+    };
+    expect(() => loadContent(files)).not.toThrow();
+    files['lieux/aubrune/demandes/vide.json'] = {
+      ...fake,
+      item: 'armoire',
+      reward: { money: 100, items: [], bond: 3 },
+    };
+    expect(() => loadContent(files)).toThrow(/ne s'obtient pas/);
+  });
+});
+
+describe("l'histoire passe avant les demandes", () => {
+  it("jamais l'habitant d'une scène en file, ni en cours", () => {
+    const { villager, scene } = castMember(content);
+    for (const seed of [1, 7, 42, 99]) {
+      const sim = newSim(content, seed);
+      wait(sim, 0.2);
+      for (let day = 3; day < 17; day++) {
+        clearStory(sim);
+        const story = sim.world.common.story;
+        if (story === undefined) throw new Error('pas d’histoire');
+        story.queue = [scene];
+        sim.world.common.day = day;
+        sim.world.minutes = 600;
+        // Un seul pas de contrôle suffit au tirage; la scène en file n'a pas encore démarré.
+        wait(sim, 1.05);
+        expect(today(sim)?.villager, `graine ${String(seed)}, jour ${String(day)}`).not.toBe(
+          villager,
+        );
+      }
+    }
+  });
+
+  it("une scène qui prend l'habitant suspend sa demande, la fin de scène la rouvre", () => {
+    const { villager, scene } = castMember(content);
+    const sim = simAt(onlyFake(villager), 7, 4);
+    expect(recall(sim.world, requestKey(AUBRUNE, 'etat'))?.v).toBe('open');
+    const story = sim.world.common.story;
+    if (story === undefined) throw new Error('pas d’histoire');
+    story.queue = [scene];
+    wait(sim, 1.1);
+    expect(recall(sim.world, requestKey(AUBRUNE, 'etat'))?.v).toBe('paused');
+    expect(pickDialogue(sim, 0, villager)?.id).not.toBe('demande-factice');
+    clearStory(sim);
+    wait(sim, 1.1);
+    expect(recall(sim.world, requestKey(AUBRUNE, 'etat'))?.v).toBe('open');
+  });
+});
+
+describe('gabarits des demandes', () => {
+  it('les gabarits ont leurs fichiers et se copient', () => {
+    for (const [type, id] of [
+      ['demande', 'exemple'],
+      ['regles-de-demandes', 'demandes'],
+    ] as const) {
+      const files = plan(TEMPLATE_DIR, type, id, 'essai-gare');
+      expect(files.length).toBe(1);
+    }
+  });
+});

@@ -5,6 +5,7 @@
 import type { Content } from '../donnees/charger';
 import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../etat/monde';
+import { openRequest } from '../simulation/demandes/lecture';
 import { lookRevealed } from '../simulation/regles/apparence';
 import { el, icon, setAttr, setText, show, toggle } from './dom';
 import { createStaminaGauge } from './endurance';
@@ -39,6 +40,10 @@ const PROMPT_HEIGHT = 1.1;
 const TOKEN_HEIGHT = 2.2;
 /** Hauteur (m) du jeton posé au-dessus d'une silhouette (apparence pas encore révélée). */
 const SHADOW_TOKEN_HEIGHT = 2.05;
+/** Hauteur (m) de la bulle d'une petite demande, au-dessus de la tête de l'habitant. */
+const REQUEST_HEIGHT = 2.35;
+/** Distance (m) au-delà de laquelle la bulle d'une demande se tait (pas de bulle à l'autre bout du bourg). */
+const REQUEST_RANGE = 14;
 
 export type ProjectToScreen = (
   x: number,
@@ -146,8 +151,11 @@ export function createHud(
     ]),
   ] as const;
   for (const token of shadowTokens) token.hidden = true;
+  // Bulle d'une petite demande: l'objet attendu, au-dessus de l'habitant qui la fait.
+  const requestBubble = el('div', { class: 'demande-bulle', role: 'status' });
+  requestBubble.hidden = true;
 
-  root.append(...shadowTokens, clock, needs, toolbar, prompt, notice, glanceLayer);
+  root.append(...shadowTokens, requestBubble, clock, needs, toolbar, prompt, notice, glanceLayer);
   // Endurance: sous l'horloge, la sienne seulement (`endurance.ts`).
   const stamina = createStaminaGauge(root, content);
 
@@ -232,6 +240,23 @@ export function createHud(
         token.style.left = `${String(Math.round(at.x))}px`;
         token.style.top = `${String(Math.round(at.y))}px`;
       });
+      // Petite demande du jour: une bulle sur l'habitant, tant qu'elle est ouverte et à portée de vue.
+      const asked = menu ? null : openRequest(content, world);
+      const asker =
+        asked === null ? undefined : world.places[world.common.place]?.villagers[asked.villager];
+      const bubbleAt =
+        asked === null || asker === undefined || project === undefined
+          ? null
+          : Math.hypot(asker.body.x - me.body.x, asker.body.y - me.body.y) > REQUEST_RANGE
+            ? null
+            : project(asker.body.x, asker.body.y, REQUEST_HEIGHT);
+      show(requestBubble, bubbleAt !== null);
+      if (asked !== null && bubbleAt !== null) {
+        const name = content.items[asked.request.item]?.name ?? asked.request.item;
+        setText(requestBubble, fill(TEXTS.request.bubble, { n: asked.request.count, objet: name }));
+        requestBubble.style.left = `${String(Math.round(bubbleAt.x))}px`;
+        requestBubble.style.top = `${String(Math.round(bubbleAt.y))}px`;
+      }
       const list = watcher.update(now, me.needs, me.tiers, glancing || menu || needsAlways);
       list.forEach((n, i) => {
         const node = medallions[i];
@@ -349,6 +374,7 @@ export function createHud(
     },
     dispose() {
       for (const token of shadowTokens) token.remove();
+      requestBubble.remove();
       clock.remove();
       needs.remove();
       stamina.dispose();

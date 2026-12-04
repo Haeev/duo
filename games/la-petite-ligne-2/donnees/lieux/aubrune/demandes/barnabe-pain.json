@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "barnabe-pain",
+  "villager": "barnabe",
+  "title": "Un pain pour le casse-croûte",
+  "item": "pain",
+  "count": 1,
+  "when": [],
+  "ask": [
+    "Un geai a volé mon casse-croûte à la lisière. Un pain de chez Pradel, s'il te plaît: je chantais trop fort pour le surveiller."
+  ],
+  "emote": "surprise",
+  "thanks": "Encore tiède ! Prends ces bûches, elles chantent mieux que moi quand elles brûlent. Je te dois un couplet.",
+  "reward": {
+    "money": 0,
+    "items": [
+      {
+        "item": "buche",
+        "count": 2
+      }
+    ],
+    "bond": 5
+  },
+  "pourquoi": "Barnabé est le bûcheron, il vit loin du fournil: un pain oublié dans la forêt est un souci plausible. Le pain se vend au fournil Pradel toute l'année (1,20 €). Il paie en bûches (deux): ce qu'un bûcheron donne, et un service entre voisins."
+}
