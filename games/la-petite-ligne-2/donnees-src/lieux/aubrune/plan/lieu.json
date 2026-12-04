@@ -12,6 +12,6 @@
   "ancien_repere": {"note": "coeur du bourg: ancien (x, y) de halte.json = nouveau (x - 164, y - 84), à 1 ou 2 m près (version 2: tout ce qui est à l'est de x 44,5 a glissé de 64 m)", "dx": 164, "dy": 84},
   "allongement_ouest": {"metres": 64, "coupe_x": 44.5, "raison": "décision du client: le sentier de l'acte 2 (la voie jusqu'au poste) prend la longueur de celui de l'acte 3"}
  },
- "interieurs": ["halte", "maison-rdc", "maison-etage", "maison-cave", "epicerie-rdc", "epicerie-etage", "fournil", "mercerie", "forge", "atelier-basile", "cafe", "ecole", "eglise", "eglise-clocher", "poste", "poste-cabine", "moulin", "moulin-etage", "ferme-logis", "marthe"],
+ "interieurs": ["halte", "maison-rdc", "maison-etage", "maison-cave", "epicerie-rdc", "epicerie-etage", "fournil", "mercerie", "forge", "forge-etage", "atelier-basile", "cafe", "ecole", "eglise", "eglise-clocher", "poste", "poste-cabine", "moulin", "moulin-etage", "ferme-logis", "marthe"],
  "outils": {"documents": "docs/jeux/jeu-1/refonte/carte-aubrune", "controles": ["docs/jeux/jeu-1/refonte/carte-aubrune/controler_plan.py", "docs/jeux/jeu-1/refonte/carte-aubrune/controler_trouvailles.py"], "dessins": "docs/jeux/jeu-1/refonte/carte-aubrune/dessiner_plan.py"}
 }

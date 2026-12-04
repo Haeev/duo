@@ -135,12 +135,12 @@ describe('journée des habitants', () => {
 
   it('signale un habitant dans un intérieur dont la porte est fermée, et se tait quand elle est ouverte', () => {
     const ferme = contenuRetouche((place) => {
-      const porte = place.map.doors?.['porte-forge'];
-      if (porte === undefined) throw new Error('porte-forge absente');
+      const porte = place.map.doors?.['porte-fournil'];
+      if (porte === undefined) throw new Error('porte-fournil absente');
       porte.opens = [{ type: 'remembered', key: 'essai.jamais' }];
     });
     const dedans = (j: Journee): boolean =>
-      j.constats.some((x) => x.regle === 'porte-fermee' && x.habitant === 'mado');
+      j.constats.some((x) => x.regle === 'porte-fermee' && x.habitant === 'achille');
     expect(dedans(journee(ferme))).toBe(true);
     expect(dedans(journee(content))).toBe(false);
   });

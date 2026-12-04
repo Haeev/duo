@@ -633,8 +633,8 @@ describe('ensembles de meubles', () => {
 describe('contrôle de cohérence: Aubrune', () => {
   const releve = controlerLieu('aubrune');
 
-  it('contrôle les vingt intérieurs, et chaque pièce déclare sa fonction', () => {
-    expect(releve.rapports).toHaveLength(20);
+  it('contrôle les vingt et un intérieurs, et chaque pièce déclare sa fonction', () => {
+    expect(releve.rapports).toHaveLength(21);
     const sansFonction = releve.rapports.flatMap((r) =>
       r.pieces.filter((p) => p.fonctions.length === 0).map((p) => `${r.id}: ${p.nom}`),
     );
@@ -658,7 +658,7 @@ describe('contrôle de cohérence: Aubrune', () => {
       rapports: unknown[];
       total: { erreurs: number };
     };
-    expect(json.rapports).toHaveLength(20);
+    expect(json.rapports).toHaveLength(21);
     expect(json.total.erreurs).toBe(0);
     expect(markdownReleve(releve)).toContain('### `maison-rdc`');
   });

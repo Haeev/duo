@@ -47,7 +47,7 @@
   "stands": "gr6",
   "voice": "medium",
   "life": {
-    "home": "forge",
+    "home": "mado-lit-p",
     "schedule": [
       {
         "from": 600,
@@ -194,7 +194,7 @@
         "from": 1260,
         "to": 420,
         "at": {
-          "indoors": "forge"
+          "bed": "mado-lit"
         },
         "activity": "dormir",
         "gesture": null

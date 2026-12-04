@@ -24,7 +24,7 @@
  ],
  "meubles": [
   {"id": "lit-pension-1", "type": "lit-simple", "x": 0.5, "y": 1, "rotation": 0, "pourquoi": "le premier lit de la pension, contre le mur ouest: la chambre du premier soir"},
-  {"id": "lit-pension-2", "type": "lit-simple", "x": 2.5, "y": 1, "rotation": 0, "pourquoi": "le second lit de la pension, à côté du premier: les deux joueurs dorment dans la même chambre"},
+  {"id": "lit-pension-2", "type": "lit-simple", "x": 2.5, "y": 1, "rotation": 0, "pourquoi": "le second lit de la pension, à côté du premier: les deux joueurs y dorment le premier soir; dès l'acte 3, Barnabé le loue à Odette (décision du client: il loge chez un voisin, Mado a l'étage de la forge)"},
   {"id": "odette-lit", "type": "lit-simple", "x": 0.5, "y": 7, "rotation": 0, "pourquoi": "le lit d'Odette dans sa chambre, contre le mur ouest, à l'écart du palier"},
   {"id": "epicerie-etage-gravure", "type": "cadre-paysage", "x": 3.5, "y": 0.5, "rotation": 0, "pourquoi": "une gravure entre les deux lits, au-dessus de la place de la table de nuit"},
   {"id": "epicerie-etage-patere", "type": "patere", "x": 6.5, "y": 0.5, "rotation": 0, "pourquoi": "la patère des pensionnaires, dans le coin le plus proche du palier"},

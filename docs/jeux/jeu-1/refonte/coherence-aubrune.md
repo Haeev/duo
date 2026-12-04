@@ -35,7 +35,7 @@ Relevé du 2026-12-04, outil C1 de l'Atelier (`docs/production/atelier.md`). Il 
 
 <!-- relevé produit par pnpm coherence: début (ne pas retoucher à la main) -->
 
-Relevé produit par `pnpm coherence aubrune --releve`: 20 intérieurs, **0 erreurs**, **12 alertes**, 5 exception(s) acceptée(s).
+Relevé produit par `pnpm coherence aubrune --releve`: 21 intérieurs, **0 erreurs**, **6 alertes**, 4 exception(s) acceptée(s).
 
 ### Par règle
 
@@ -44,8 +44,6 @@ Relevé produit par `pnpm coherence aubrune --releve`: 20 intérieurs, **0 erreu
 | `degagement-encombre` | la bande à garder libre devant un meuble n'est pas encombrée d'un objet au sol | 0 | 1 |
 | `place-libre` | dans une pièce où le joueur pose ses meubles, il reste des cases libres et de quoi poser ce qu'elle débloque | 0 | 3 |
 | `recoin` | aucune case libre n'est coupée des portes | 0 | 2 |
-| `sans-regle` | un meuble sans fiche, ou une fiche sans règle de pose, n'est pas contrôlé | 0 | 5 |
-| `fonction` | une pièce déclare sa fonction et contient ce que cette fonction attend | 0 | 1 |
 
 ### Par intérieur
 
@@ -60,14 +58,15 @@ Relevé produit par `pnpm coherence aubrune --releve`: 20 intérieurs, **0 erreu
 | `fournil` (le fournil d'Achille) | 0 | 0 |
 | `mercerie` (la mercerie-coiffure) | 0 | 1 |
 | `forge` (la forge) | 0 | 0 |
+| `forge-etage` (la chambre de Mado (étage de la forge)) | 0 | 0 |
 | `atelier-basile` (l'atelier de Basile) | 0 | 0 |
 | `cafe` (le café de la Halte) | 0 | 0 |
-| `ecole` (l'école-mairie) | 0 | 1 |
-| `eglise` (l'église Saint-Aubin) | 0 | 1 |
-| `eglise-clocher` (la chambre des cloches) | 0 | 1 |
+| `ecole` (l'école-mairie) | 0 | 0 |
+| `eglise` (l'église Saint-Aubin) | 0 | 0 |
+| `eglise-clocher` (la chambre des cloches) | 0 | 0 |
 | `poste` (le poste d'aiguillage, rez-de-chaussée) | 0 | 0 |
-| `poste-cabine` (la cabine des leviers) | 0 | 1 |
-| `moulin` (le moulin de la Vanne, salle des meules) | 0 | 2 |
+| `poste-cabine` (la cabine des leviers) | 0 | 0 |
+| `moulin` (le moulin de la Vanne, salle des meules) | 0 | 0 |
 | `moulin-etage` (le grenier du moulin) | 0 | 0 |
 | `ferme-logis` (le logis de la ferme Delmas) | 0 | 0 |
 | `marthe` (la maison de Marthe) | 0 | 0 |
@@ -146,13 +145,15 @@ Pièces: « boutique » (boutique; 14 cases libres sur 18); « salon de coiffure
 
 ### `forge`: la forge
 
-Pièces: « forge » (forge; 13 cases libres sur 25).
+Pièces: « forge » (forge; 9 cases libres sur 25).
 
 Rien à signaler.
 
-**Acceptés (1)**
+### `forge-etage`: la chambre de Mado (étage de la forge)
 
-- `fonction`: « forge » (forge): il manque une enclume ou un établi. Raison: l'enclume de Mado est dehors, sous l'auvent, au bord de la rue (mado-enclume, amélioration et réparation des outils); dedans, on chauffe le fer au foyer.
+Pièces: « chambre » (chambre, salle-d-eau; 17 cases libres sur 24).
+
+Rien à signaler.
 
 ### `atelier-basile`: l'atelier de Basile
 
@@ -170,9 +171,7 @@ Rien à signaler.
 
 Pièces: « classe et secrétariat de mairie » (salle-de-classe, bureau; 15 cases libres sur 30).
 
-**Alertes (1)**
-
-- `sans-regle`: « ecole-tableau »: pas de fiche de meuble (modèle « blackboard » à créer): emprise inconnue, il n'est pas contrôlé.
+Rien à signaler.
 
 **Acceptés (1)**
 
@@ -180,19 +179,15 @@ Pièces: « classe et secrétariat de mairie » (salle-de-classe, bureau; 15 cas
 
 ### `eglise`: l'église Saint-Aubin
 
-Pièces: « base du clocher » (local-technique; 21 cases libres sur 25); « nef » (lieu-de-culte; 118 cases libres sur 132); « chœur » (choeur; 22 cases libres sur 22).
+Pièces: « base du clocher » (local-technique; 21 cases libres sur 25); « nef » (lieu-de-culte; 118 cases libres sur 132); « chœur » (choeur; 20 cases libres sur 22).
 
-**Alertes (1)**
-
-- `sans-regle`: « eglise-autel »: pas de fiche de meuble (modèle « altar » à créer): emprise inconnue, il n'est pas contrôlé.
+Rien à signaler.
 
 ### `eglise-clocher`: la chambre des cloches
 
-Pièces: « chambre des cloches » (local-technique; 23 cases libres sur 25).
+Pièces: « chambre des cloches » (local-technique; 22 cases libres sur 25).
 
-**Alertes (1)**
-
-- `sans-regle`: « clocher-cloche »: pas de fiche de meuble (modèle « bell » à créer): emprise inconnue, il n'est pas contrôlé.
+Rien à signaler.
 
 ### `poste`: le poste d'aiguillage, rez-de-chaussée
 
@@ -202,20 +197,15 @@ Rien à signaler.
 
 ### `poste-cabine`: la cabine des leviers
 
-Pièces: « cabine vitrée » (local-technique; 10 cases libres sur 15).
+Pièces: « cabine vitrée » (local-technique; 8 cases libres sur 15).
 
-**Alertes (1)**
-
-- `sans-regle`: « poste-leviers »: pas de fiche de meuble (modèle « lever-frame » à créer): emprise inconnue, il n'est pas contrôlé.
+Rien à signaler.
 
 ### `moulin`: le moulin de la Vanne, salle des meules
 
-Pièces: « salle des meules » (atelier; 39 cases libres sur 49).
+Pièces: « salle des meules » (atelier; 35 cases libres sur 49).
 
-**Alertes (2)**
-
-- `sans-regle`: « moulin-meules »: pas de fiche de meuble (modèle « millstones » à créer): emprise inconnue, il n'est pas contrôlé.
-- `fonction`: « salle des meules » (atelier): il manque un établi ou un poste de travail (non comptés, sans fiche: « moulin-meules »).
+Rien à signaler.
 
 ### `moulin-etage`: le grenier du moulin
 
