@@ -11,7 +11,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | Identifiant | Nom | Famille | Modèle (m) | Emprise | Briques | Poses | Constats |
 |---|---|---|---|---|---|---|---|
 | `banquette-de-train` | Banquette de train | siege | 1 x 0,64 x 1,22 | 1 x 1 | sit | 0 | 0 |
-| `chaise` | Chaise | siege | 0,43 x 0,42 x 0,92 | 1 x 1 | sit | 15 | 0 |
+| `chaise` | Chaise | siege | 0,43 x 0,42 x 0,92 | 1 x 1 | sit | 16 | 0 |
 | `chaise-essai` | Chaise paillée | siege | sans modèle | 1 x 1 | sit | 0 | 2 |
 | `tabouret-de-ferme` | Tabouret de ferme | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 7 | 0 |
 | `tabouret-miel` | Tabouret miel | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
@@ -94,7 +94,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `buches-d-interieur` | Bûches rangées | appoint | 0,63 x 0,58 x 0,56 | 1 x 1 | - | 15 | 0 |
 | `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 10 | 0 |
 | `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,36 | 1 x 1 | - | 11 | 0 |
-| `panier-a-linge` | Panier à linge | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | - | 13 | 0 |
+| `panier-a-linge` | Panier à linge | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | - | 12 | 0 |
 | `seau` | Seau | appoint | 0,31 x 0,3 x 0,41 | 1 x 1 | - | 21 | 0 |
 | `tas-de-bois` | Tas de bois | appoint | 0,88 x 0,5 x 0,79 | 1 x 1 | gather | 3 | 0 |
 | `tas-de-buches` | Tas de bûches | appoint | 0,74 x 0,86 x 0,54 | 1 x 1 | - | 2 | 0 |
