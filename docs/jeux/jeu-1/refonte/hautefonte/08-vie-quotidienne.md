@@ -10,7 +10,7 @@ Règles communes (cahier 4.7): une touche; une prise nouvelle est fêtée; une p
 |---|---|---|---|---|---|
 | **Midi pile** (service du midi) | brasserie, 12 h à 14 h; soir 19 h à 21 h en semaine | étape `visa-brasserie`, puis jeu libre | fichier 02, section 3 | salle et cuisine | 6 à 14 € par service pour un duo |
 | **La Tournée** (lâcher de journaux), **mécanique à repenser** | garage des triporteurs de l'imprimerie des Quais, 6 h à 8 h (créneau unique) | fin de l'étape `tournee`; en attendant, l'étape se joue en variante scène | fichier 02, section 8 (vues et cibles à reprendre avant tout prototype) | pilote et lanceur | 5 à 9 € (valeur de départ, à confirmer avec la mécanique repensée) |
-| **Course de triporteurs** | Circuit des Tanneurs, samedi 16 h (et entraînement libre) | s'ouvre quand la Tournée repensée est livrée (fichier 02, section 8); en attendant, pas de course | un tour de 300 m, trois tours; l'un pédale en alternant Q et D en rythme (Maj pour le sprint), l'autre dirige (Q, D), freine (S) et sonne (Espace); contre le temps d'Oscar | pédale et guide | 4 à 12 € selon le temps, un fanion |
+| **Course de triporteurs** | Circuit des Tanneurs, samedi 16 h (et entraînement libre) | s'ouvre quand la Tournée repensée est livrée (fichier 02, section 8); en attendant, pas de course | un tour de 300 m, trois tours; l'un pédale en alternant Q et D en rythme (Maj pour le sprint), l'autre dirige (Q, D), freine (S) et sonne (Espace); contre le temps de Clovis | pédale et guide | 4 à 12 € selon le temps, un fanion |
 | **Tir à la ficelle** | esplanade de la foire, 14 h à 22 h | `visas-complets` (les fêtes sont alors annoncées) | une baraque de lots suspendus à des ficelles: on tire avec une arbalète à bouchon pour couper la bonne ficelle; trois manches de six bouchons; **à deux**: l'un tire, l'autre manœuvre le tourniquet qui présente les lots (Z, S) et souffle la bonne ficelle | tireur et tourniquet | 1 € la partie; lots: fanions, badges, entrées de collection de cartes postales |
 | **Pêche du canal et du port** | canal (écluse, pont tournant), port; la nuit surtout pour le sandre et le silure | dès l'arrivée (la canne d'Aubrune suffit) | mini-jeu d'Aubrune (`peche.md`): ombres, ferrage, tension. **À deux**: l'autre tend l'épuisette (prise de qualité supérieure) | chacun sa ligne | table 3.1 |
 | **Chine aux Puces** | cour des Anciens Abattoirs, dimanche 8 h à 18 h; brocante en semaine | dès l'arrivée | fouilles sans pelle: on feuillette des caisses (même mini-jeu que les fouilles, sans la bêche); on trouve des objets de la collection des trouvailles; chaque caisse se renouvelle chaque dimanche | l'un feuillette, l'autre regarde la liste de Marcel (il sait ce qui manque) | trouvailles, 1 à 9 € |
@@ -61,7 +61,7 @@ Sur l'esplanade des péniches, des lampions, des tables, un orchestre. Les garde
 | Moment | Ce qui se passe | Mini-jeu et rôles |
 |---|---|---|
 | 10 h, ouverture | scène `les-lampions`: on accroche les lampions de la péniche à la tour de l'écluse | l'un tient l'échelle, l'autre accroche (sans voir l'écluse) |
-| Après-midi | **Tir à la ficelle de la fête**: tournoi par équipes (les gardes contre Oscar et Isma) | tireur et tourniquet |
+| Après-midi | **Tir à la ficelle de la fête**: tournoi par équipes (les gardes contre Clovis et Isma) | tireur et tourniquet |
 | 18 h | **Friture du canal**: Thuy sert la grande friture; **repas spécial** si on l'a préparé à deux (voir 5.1) | cuisine à deux |
 | Décision (Zita) | **la première danse**: Zita et Lazare, ou « les gardes »: le bal s'ouvre sur un air choisi (valse, polka, ou « La Dernière » si la suite 4 est faite) | à deux |
 | 20 h à 2 h, clôture | **Le Bal**: musique à deux (un air de bal avec orchestre), puis danse des habitants; si Marius est invité (suite 5), il joue le dernier air | deux instruments, puis une valse (Q et D alternés) |
@@ -123,7 +123,7 @@ Dernier jour de l'année: la ville allume ses vitrines. Concours des plus belles
   - JO: Ding ! Ce soir, je roule jusqu'à la dernière rame. C'est la plus belle soirée pour rouler.
   - ÉLÉONORE: Une année de plus. Je les compte en vitrines, c'est plus doux.
   - CORBIÈRE: Excusez-moi. Je voudrais vous dire merci. Je n'ai pas de formule. La fête est la mienne.
-  - OSCAR: Le dernier lâcher de l'année ! Vingt-quatre adresses ! Le douzième journal est pour vous.
+  - CLOVIS: Le dernier lâcher de l'année ! Vingt-quatre adresses ! Le douzième journal est pour vous.
   - ISMA: En fait, minuit, c'est une heure comme les autres. Mais on y fait plus attention. Je note.
 
 ### 2.5 Replis et nouveauté de l'an 2

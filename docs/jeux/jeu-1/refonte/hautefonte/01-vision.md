@@ -51,7 +51,7 @@ Un duo médian, au milieu de l'histoire, un jeudi. Chaque ligne dit ce que fait 
 | Heure de jeu | Les deux joueurs |
 |---|---|
 | 6 h | Réveil au cinquième. Sur le balcon, le tramway n° 1 passe sous la fenêtre, on arrose les jardinières (pluie: elles sont déjà arrosées). Petit déjeuner |
-| 6 h 20 | **La Tournée du matin** (après `tournee`, créneau unique de 6 h à 8 h, mécanique encore à repenser): Oscar prête son triporteur au garage des Quais. L'un pédale et guide, l'autre lit les adresses et lance les journaux. 5 minutes, environ 7 euros |
+| 6 h 20 | **La Tournée du matin** (après `tournee`, créneau unique de 6 h à 8 h, mécanique encore à repenser): Clovis prête son triporteur au garage des Quais. L'un pédale et guide, l'autre lit les adresses et lance les journaux. 5 minutes, environ 7 euros |
 | 7 h 30 | Les deux séparent leurs routes: l'un va aux Bains du Port (hygiène à 100, pour le bonus Soigné), l'autre à la crémerie des Halles vendre les œufs d'Aubrune à un bon prix (rendez-vous convenu: « on se retrouve devant le Bazar à 8 h 45, je prends la Ceinture de 8 h 34 au Port ») |
 | 8 h 45 | Les deux se retrouvent sur la place des Arcades: la Ceinture avait neuf secondes de retard, comme chaque jeudi (Isma a noté). Au Bazar Pivoine, avant l'ouverture, l'un compose la vitrine, l'autre fournit les articles |
 | 10 h 30 | **Coup de feu de la Vitrine** (90 secondes réelles, 4 à 8 clients): l'un fait l'accueil, l'autre court à la réserve. « Un cadeau humoristique ? J'ai le canard à roulettes » |

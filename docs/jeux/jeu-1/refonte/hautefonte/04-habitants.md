@@ -18,7 +18,7 @@ Auteur: game-designer, 2026-12-04. Vingt-cinq habitants écrits en fiche complè
 | # | Habitant | Âge | Métier | Quartier | Voix (babil) | Rôle dans l'histoire |
 |---|---|---|---|---|---|---|
 | 1 | Maurice Valcourt | 58 | directeur général de la Compagnie | Gare | `medium` (clarinette) | veut vendre la ligne |
-| 2 | Anselme Corbière | 63 | archiviste en chef | Gare | `shy` (flûte à bec) | le voleur, le comptable |
+| 2 | Alphonse Corbière | 63 | archiviste en chef | Gare | `shy` (flûte à bec) | le voleur, le comptable |
 | 3 | Prudence Lagrange | 49 | chef du personnel, guichet des badges | Gare | `bright` (xylophone) | donne le badge, les visas |
 | 4 | Casimir Lebon | 52 | Service des haltes | Gare | `soft` (célesta) | les lettres d'Aubrune |
 | 5 | Léonce Bardet | 56 | patron de la brasserie du Terminus | Gare | `grumpy` (tuba) | Midi pile, la table des oubliés |
@@ -30,7 +30,7 @@ Auteur: game-designer, 2026-12-04. Vingt-cinq habitants écrits en fiche complè
 | 11 | Éloi Baratier | 67 | éclusier, secrétaire des pêcheurs | Quais | `low` (cor) | la pêche, le chat |
 | 12 | Thuy Trần | 60 | friterie du Pont-Tournant | Quais | `soft` (cithare) | la friture du canal |
 | 13 | Mamadou Keïta | 51 | directeur des Bains du Port | Quais | `bouncy` (trompette bouchée) | l'hygiène, le visa |
-| 14 | Oscar Delbecque | 26 | chef des porteurs de la Gazette | Quais | `high` (sifflet) | la Tournée |
+| 14 | Clovis Delbecque | 26 | chef des porteurs de la Gazette | Quais | `high` (sifflet) | la Tournée |
 | 15 | Hector Brunet | 59 | rédacteur en chef et imprimeur | Quais | `grumpy` (trombone) | la Gazette |
 | 16 | Odile Pivoine | 63 | patronne du Bazar | Arcades | `soft` (harpe) | le commerce en déclin |
 | 17 | Hortense Galtier | 60 | présidente des Grands Magasins | Arcades | `bright` (célesta) | la sœur |
@@ -43,7 +43,7 @@ Auteur: game-designer, 2026-12-04. Vingt-cinq habitants écrits en fiche complè
 | 24 | Éléonore de Saint-Vallier | 87 | présidente honoraire du conseil | Hauteurs | `shy` (clavecin) | la voix décisive |
 | 25 | Cyprien Aubépin | 58 | jardinier du parc et colombophile | Hauteurs | `soft` (pipeau grave) | le parc, les pigeons |
 
-Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze (61, maître d'hôtel de la brasserie), Édith Sauvage (80, comédienne retraitée), Édouard Lamy (69, auteur du feuilleton). Voir la section 3.
+Habitants secondaires: Philomène Rousselot (19, apprentie du Bazar), Fernand Lacaze (61, maître d'hôtel de la brasserie), Édith Sauvage (80, comédienne retraitée), Édouard Lamy (69, auteur du feuilleton). Voir la section 3.
 
 ## 2. Les 25 habitants
 
@@ -58,14 +58,14 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 - **Liens.** Voisin de loin de Corbière (même quartier des Hauteurs, pas la même rue: ils se saluent sans se parler); le promoteur le met mal à l'aise; Éléonore de Saint-Vallier l'impressionne. **Avec Aubrune:** il a contresigné, sans le lire, le mandat de gratification du Service des haltes.
 - **Arc.** Printemps: déterminé. Été: ébranlé. Automne: il écoute. Hiver: il devient le protecteur discret de la ligne et monte la déco de la tour de l'Horloge aux Vitrines.
 
-**2. Anselme Corbière, 63 ans, archiviste en chef** (bureau 511, archives).
+**2. Alphonse Corbière, 63 ans, archiviste en chef** (bureau 511, archives).
 - **Caractère.** Obligeant jusqu'à la gêne, effacé, il s'excuse avant de parler, griffonne des marginales drôles sur chaque document. Il a l'air de n'avoir jamais rien fait de mal et passe sa vie à réparer. Il est le meilleur ami que les gardes aient à Hautefonte, et le voleur.
 - **Répliques types.** « Excusez-moi, je ne voudrais pas vous déranger... mais vous dérangez très peu. Entrez. » / « Une marginale ? Oui. C'est ma seule fantaisie. Les cotes ne s'en plaignent pas. » / « Les archives regrettent de n'avoir plus rien à archiver depuis 1990. Elles ont de la place. »
 - **Journée.** 5 h 12 échange le sac postal par la fenêtre du 512 (côté voie 9 bis), dans les deux sens, avec Anatole resté sur le marchepied; vers 6 h 55 poste une lettre à la boîte jaune de la place de la Gare (levée de 8 h), puis entre au siège; 7 h descend aux archives; 9 h à 17 h archives et salle de lecture; 12 h déjeuner d'un sandwich dans la salle Ouest; 14 h à 15 h il somnole dans la salle Ouest, la tête sur une cote (« la lecture ne s'arrête pas, moi si »); 17 h à 19 h bureau 511 (il dit qu'il range); 19 h à 20 h tram (Ceinture) jusqu'aux Hauteurs, pavillon n° 3; le soir il poste une lettre à la boîte jaune du coin de la rue des Glycines; 23 h 30 dernière rame de la Ceinture aux Hauteurs, 23 h 40 à la Gare, puis il entre au siège sur la pointe des pieds par la fenêtre du 512 (escalier de secours en fonte depuis la voie 9 bis) et tape à la machine jusque vers 2 h, ce que personne ne sait, puis dort dans le fauteuil du 512 jusqu'au sac de 5 h 12. Dimanche: jardinage à son pavillon.
 - **Adore:** une plume de héron (il écrit à la plume); aime: thé noir, soupe aux herbes, carte postale d'Aubrune; déteste: le goujon (« trop d'arêtes pour un homme poli »).
-- **Secret.** (2 cœurs, après `nuit-9bis`) Il a été comptable: il a écrit l'ordre de suppression du train de nuit, la veille de la fermeture. (4 cœurs, après `nuit-9bis`) Depuis trente ans il poste les lettres d'Émile et paie l'annonce du recrutement chaque mars par un ordre permanent, qu'il a « oublié » d'annuler. Esquive avant `nuit-9bis`: « Un secret ? J'en ai un, poli et bien rangé. Pas encore. Excusez-moi. »
-- **Liens.** Respecte Valcourt, qu'il a connu stagiaire; Prudence l'adore; Aubier l'a toujours trouvé « louche et charmant ». **Avec Aubrune:** il connaît Firmin par ses lettres; c'est lui qui tape les lettres d'Émile (voir le fichier 09, ponts).
-- **Arc.** Printemps: serviable, tendu. Été: il se confesse. Automne: chef du bureau 512, plus léger. Hiver: il invite les gardes à lire les 403 lettres revenues au coin du poêle du 512.
+- **Secret.** (2 cœurs, après `nuit-9bis`) Il a été comptable: il a écrit l'ordre de suppression du train de nuit, la veille de la fermeture. (4 cœurs, après `nuit-9bis`) Depuis trente ans il tape et poste des lettres manuscrites de la main du chef de ligne, sans savoir qui les écrit, et paie l'annonce du recrutement chaque mars par un ordre permanent, qu'il a « oublié » d'annuler. Esquive avant `nuit-9bis`: « Un secret ? J'en ai un, poli et bien rangé. Pas encore. Excusez-moi. »
+- **Liens.** Respecte Valcourt, qu'il a connu stagiaire; Prudence l'adore; Aubier l'a toujours trouvé « louche et charmant ». **Avec Aubrune:** il connaît Firmin par ses lettres; c'est lui qui tape les lettres manuscrites d'Émile, sans savoir qui les écrit; il n'a jamais parlé à Émile (voir le fichier 09, ponts).
+- **Arc.** Printemps: serviable, tendu. Été: il se confesse. Automne: chef du bureau 512, plus léger. Hiver: il invite les gardes à lire les 416 lettres revenues au coin du poêle du 512.
 
 **3. Prudence Lagrange, 49 ans, chef du personnel, guichet des badges** (hall du siège).
 - **Caractère.** Rigoriste adorable. Chaque situation a un règlement; elle est heureuse quand il y en a un, et plus encore quand il y en a deux qui se contredisent. Parle en articles, sourit à contretemps.
@@ -100,7 +100,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 - **Journée.** 5 h 30 ouvre, trie les journaux; 7 h à 10 h pointe; 10 h à 12 h lit; 12 h déjeuner (sandwich de Léonce); 14 h à 18 h; 18 h à 21 h dernière pointe; 21 h ferme, rentre rue du Port; dimanche 6 h à 13 h.
 - **Adore:** les plumes; aime: carte postale, tarte, œuf; déteste: le bruit d'un klaxon.
 - **Secret.** (2 cœurs) Elle garde un exemplaire de chaque annonce de recrutement de la Compagnie depuis trente ans, le même texte chaque 15 mars. (4 cœurs, après `trois-guichets`) Elle sait qui paie: elle a vu, un matin de mars, l'homme poli poster une enveloppe à la boîte jaune de la place, puis l'ordre arriver chez Hector; elle l'a laissé faire. « On ne dérange pas un homme qui espère. » Esquive avant `trois-guichets`: « Hein ? Qui paie ? Je n'entends pas de ce côté-là. »
-- **Liens.** Hector (rédac chef) la tient en grande estime; Oscar lui laisse ses journaux; Corbière lui sourit toujours. **Avec Aubrune:** elle vend des cartes postales d'Aubrune qu'elle n'a jamais vues.
+- **Liens.** Hector (rédac chef) la tient en grande estime; Clovis lui laisse ses journaux; Corbière lui sourit toujours. **Avec Aubrune:** elle vend des cartes postales d'Aubrune qu'elle n'a jamais vues.
 - **Arc.** Printemps: affable. Été: elle danse au Bal des quais (c'est un secret). Automne: son kiosque devient une loge pour le Salon. Hiver: elle vend des vœux.
 
 **7. Lazare Pinsard, 71 ans, voisin du dessous** (`gare-cite`, 4e étage).
@@ -128,7 +128,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 - **Adore:** un vieil Indicateur; aime: ticket ancien, pain; déteste: l'école (« c'est mal horodaté »).
 - **Histoire (pas un secret).** Dans sa malle: l'**Indicateur de 1987**, avec une ligne N (nuit) qui n'existe nulle part ailleurs: « 5 h 12. Hautefonte. S'il est à l'heure. » Il l'a lue à huit ans; personne ne croit un enfant. Il le prête aux gardes et le veut de retour après le conseil: il ne le donne plus.
 - **Secret.** (2 cœurs) Il sait que sa famille a un grand-père cheminot. (4 cœurs) Il chante faux, et il le sait: il récite les horaires à mi-voix, sur l'air de la cloche de Jo, pour ne pas avoir peur sur le pont de la Mirande, quand la Rapide penche. « Un enfant qui récite n'a pas peur. En fait, si. Mais moins. »
-- **Liens.** Mamadou (père), Jo, Prudence (qui lui prête un Indicateur), Oscar. **Avec Aubrune:** Armand lui écrirait comme à un ancien élève (il a le même tic).
+- **Liens.** Mamadou (père), Jo, Prudence (qui lui prête un Indicateur), Clovis. **Avec Aubrune:** Armand lui écrirait comme à un ancien élève (il a le même tic).
 - **Arc.** Printemps: autoritaire. Été: assistant de l'enquête. Automne: il lit les horaires à la radio. Hiver: il prend la Ceinture seul pour la première fois.
 
 ### 2.2 Les Quais
@@ -169,7 +169,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 - **Liens.** Isma, Jo (beau-frère officieux), Éloi. **Avec Aubrune:** un vieux savon d'Aubrune sur son bureau.
 - **Arc.** Printemps: sifflet. Été: il nage. Automne: il enseigne. Hiver: bain chaud des Vitrines.
 
-**14. Oscar Delbecque, 26 ans, chef des porteurs de la Gazette.**
+**14. Clovis Delbecque, 26 ans, chef des porteurs de la Gazette.**
 - **Caractère.** Énergique, siffle les adresses comme des noms de chiens, ne marche jamais. Roule à toute allure, ralentit pour les vieilles dames.
 - **Répliques types.** « Allez, la boîte jaune, deux rues ! » / « Mon triporteur a des opinions. Je les respecte, surtout dans les virages. » / « Tu veux de l'élan ? Je te prête mon dos. » (en parlant du triporteur)
 - **Journée.** 5 h imprimerie; 6 h à 8 h tournée (créneau unique: départ du garage des triporteurs de l'imprimerie des Quais, chemin de halage, boîte jaune de la place de la Gare vers 6 h 55, retour par le halage); 8 h 10 Ceinture au Port jusqu'aux Hauteurs (8 h 30), l'exemplaire d'Édith; 8 h 42 Ceinture aux Hauteurs, à la Gare à 8 h 52; 9 h à 12 h livraison de la brasserie; 14 h à 17 h entraînement du Circuit; samedi 16 h course; dimanche: Puces.
@@ -184,7 +184,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 - **Journée.** 4 h 30 rotative; 6 h départ des porteurs; 8 h à 12 h rédaction (11 h: il tire la Gazette); 14 h à 18 h bouclage; 19 h café; dimanche: relit.
 - **Adore:** une carte postale d'ailleurs; aime: tarte, café; déteste: la faute d'orthographe.
 - **Secret.** (2 cœurs) La Gazette perd de l'argent, il pense fermer. (4 cœurs) Chaque mars il imprime la même petite annonce de la Compagnie, payée par la même caisse, et il ne l'a jamais lue.
-- **Liens.** Nanou, Oscar, Colombe (rivale amicale). **Avec Aubrune:** il a publié le brochet des pêcheurs.
+- **Liens.** Nanou, Clovis, Colombe (rivale amicale). **Avec Aubrune:** il a publié le brochet des pêcheurs.
 - **Arc.** Printemps: bouclage. Été: numéro spécial. Automne: il passe à la radio. Hiver: dernier numéro (ou le premier d'une série).
 
 ### 2.3 Les Arcades
@@ -195,7 +195,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 - **Journée.** 8 h ouvre; 9 h à 12 h; 12 h déjeuner derrière le comptoir; 13 h à 18 h; 18 h ferme; soir: lit au-dessus du magasin; dimanche: pas ouverte, elle regarde la vitrine du dedans.
 - **Adore:** une pivoine; aime: tarte, ruban; déteste: la remarque « c'est joli, mais c'est vieux ».
 - **Secret.** (2 cœurs) La vitrine n'a pas changé depuis trente ans. (4 cœurs) Elle attend sa sœur Hortense, avec qui elle faisait la vitrine chaque saison. Elle ne la changera qu'à deux.
-- **Liens.** Hortense (sœur), Philibert, Aglaé. **Avec Aubrune:** Solange lui écrit pour une réédition de rubans.
+- **Liens.** Hortense (sœur), Philibert, Philomène. **Avec Aubrune:** Solange lui écrit pour une réédition de rubans.
 - **Arc.** Printemps: braderie. Été: vitrine du voyage. Automne: elle reçoit sa sœur. Hiver: les Vitrines.
 
 **17. Hortense Galtier, 60 ans, présidente des Grands Magasins Galtier.**
@@ -239,7 +239,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 - **Répliques types.** « Mes chéris, ici on se trompe en public, c'est la maison qui veut ça. Bienvenue. » / « La scène est à vous. Elle ne mord pas. Elle a juste des clous. » / « Une valse ? Pas celle-là. Celle-là, je la connais trop pour la danser. »
 - **Journée.** 11 h marché; 14 h répétitions; 17 h préparation; 20 h à 1 h cabaret; mardi à samedi; dimanche: repos.
 - **Adore:** une valse qu'elle ne connaît pas; aime: gâteau, fleur; déteste: le silence avant le rideau.
-- **Secret.** (2 cœurs) Elle a grandi « là-haut, dans la montagne, à la Combe ». (4 cœurs) Elle devait danser la dernière valse d'un bal, à seize ans, avec un garçon: le train est parti avant la valse. Elle n'a plus jamais dansé en couple.
+- **Secret.** (2 cœurs) Elle a grandi « là-haut, dans la montagne, à la Combe ». (4 cœurs) Elle devait danser la dernière valse d'un bal, à seize ans, avec un garçon: sa famille est partie avant la valse, par la route de la vallée. Elle n'a plus jamais dansé en couple.
 - **Liens.** Lazare, Solange (amie de théâtre, d'Aubrune), Philibert. **Avec Aubrune:** la lettre de Solange. **Prépare Combe-Veilleuse** (voir 06, suite 4).
 - **Arc.** Printemps: affiches. Été: Bal des quais. Automne: elle ouvre pour la radio. Hiver: Vitrines.
 
@@ -285,7 +285,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 
 | Habitant | Rôle | Écriture |
 |---|---|---|
-| **Aglaé Rousselot**, 19 ans | apprentie du Bazar, tient le comptoir dès la 3e étoile, tic: « bref » | 4 bonjours, 3 répliques de vitrine, une confidence |
+| **Philomène Rousselot**, 19 ans | apprentie du Bazar, tient le comptoir dès la 3e étoile, tic: « bref » | 4 bonjours, 3 répliques de vitrine, une confidence |
 | **Fernand Lacaze**, 61 ans | maître d'hôtel de la brasserie, majestueux (« le service est servi ») | 4 bonjours, 6 répliques de service |
 | **Édith Sauvage**, 80 ans | ancienne voix de Mme Valentine du feuilleton, connue d'Édouard, sourde, lit le journal à voix haute; elle habite sous les glycines, à deux maisons de chez Édouard (Hauteurs) | 2 scènes, une dernière réplique enregistrée |
 | **Édouard Lamy**, 69 ans | auteur du feuilleton de minuit, se cache; il écrit la nuit à Édith « pour la réentendre lire » | 3 scènes, un manuscrit |
@@ -305,7 +305,7 @@ Types de passants (une réplique chacun, jamais deux fois la même à l'écran),
 
 - **Famille**: Mamadou et Isma; Odile et Hortense (sœurs brouillées depuis trente ans).
 - **Voisinage**: Aubier et Éloi (péniches); Valcourt et Corbière (mêmes Hauteurs, rues différentes: ils se saluent sans se parler); Lazare et les gardes (étages).
-- **Métier**: Prudence, Casimir, Valcourt, Corbière (le siège); Hector, Oscar, Nanou (la presse); Colombe, Édouard, Édith (la radio); Philibert, Marcel, Odile, Aglaé (la vitrine).
+- **Métier**: Prudence, Casimir, Valcourt, Corbière (le siège); Hector, Clovis, Nanou (la presse); Colombe, Édouard, Édith (la radio); Philibert, Marcel, Odile, Philomène (la vitrine).
 - **Tendre sans le dire**: Marcel et Raymonde; Thuy et Minh (cartes postales); Lazare et Marius (airs); Zita et un bal (valse).
 - **Ceux qui ne se parlent pas**: Odile et Hortense.
 - **Ceux qui attendent**: Éléonore (son mari), Prudence (une ligne), Casimir (une halte), Léonce (un retardataire), Cyprien (un pigeon).

@@ -144,9 +144,9 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 2. **La journée** (de 9 h à 18 h): des **passants composés** (type de passant, une envie en une ligne) défilent devant la vitrine, 5 à 60 par jour selon les étoiles. Un passant s'arrête si la vitrine montre un article qui répond à son **envie** (une étiquette: « cadeau », « utile », « curieux », « enfant », « fête »). Un passant arrêté entre ou passe.
 3. **Deux coups de feu par jour** (10 h 30 et 16 h, jamais à 12 h où la brasserie fait son service, 90 secondes réelles chacun, 4 à 8 clients chacun): quand une cloche sonne, les joueurs passent derrière le comptoir. L'un fait l'**accueil**: il parle aux clients (Espace), voit l'envie (« un cadeau pour mon beau-frère qui a tout, sauf de l'humour ») et propose un article parmi trois. L'autre est à la **réserve** (Z Q S D, Espace): il voit les étiquettes des articles en rayon (il sait ce qui existe) mais pas le client; il rapporte l'article demandé et fait le paquet. Il faut dire « un cadeau humoristique ? j'ai le canard à roulettes ».
 4. Un client satisfait donne un **point de rumeur**. Les points de rumeur atteignent des **relais** (8 habitants du quartier), qui racontent à d'autres: le lendemain, la file grandit. Un client mal conseillé repart sans amertume; aucun point n'est retiré.
-5. À chaque étoile: de nouveaux thèmes de vitrine, de nouveaux rayons (papeterie, jouets, parapluies), une personne de plus en boutique (l'apprentie Aglaé, qui tient le comptoir quand les joueurs n'y sont pas et gagne un peu moins).
+5. À chaque étoile: de nouveaux thèmes de vitrine, de nouveaux rayons (papeterie, jouets, parapluies), une personne de plus en boutique (l'apprentie Philomène, qui tient le comptoir quand les joueurs n'y sont pas et gagne un peu moins).
 6. Un duo qui n'est pas là le jour: le magasin tourne seul, avec des gains à 60 %, jamais de perte.
-7. **Hors coup de feu**, la **caisse automatique** vend à 60 % des gains: personne n'a besoin d'être au comptoir avant l'arrivée d'Aglaé. Si un seul joueur est présent au coup de feu, Odile tient l'autre poste, à 60 %.
+7. **Hors coup de feu**, la **caisse automatique** vend à 60 % des gains: personne n'a besoin d'être au comptoir avant l'arrivée de Philomène. Si un seul joueur est présent au coup de feu, Odile tient l'autre poste, à 60 %.
 
 **Touches.** Z Q S D, Espace; la composition de vitrine se fait à la souris (comme le mode déco, B pour entrer et sortir du cadre) et **aussi au clavier** (Tab pour choisir un article, Z Q S D pour le déplacer par pas de 10 cm, E pour le tourner, Entrée pour le poser).
 
@@ -160,13 +160,13 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 |---|---|---|---|
 | 1 | 0 | 5 | la vitrine nettoyée, un thème |
 | 2 | 10 | 12 | 2 thèmes, rayon papeterie (fournisseur trouvé) |
-| 3 | 30 | 22 | rayon jouets, Aglaé au comptoir |
+| 3 | 30 | 22 | rayon jouets, Philomène au comptoir |
 | 4 | 70 | 38 | rayon parapluies et curiosités, affichette personnalisée |
 | 5 | 130 | 60 | file dehors, la grande braderie du Bazar (fête), mobilier du Bazar en vente à l'étage |
 
 Seuils de rumeur: un client satisfait donne 1 point, soit environ 9 points par jour (12 clients, trois quarts de satisfaits): la 3e étoile vient en 3 à 4 jours de boutique, la 5e en 14. Ordre de grandeur à vérifier par simulation avant prototype.
 
-**Récompenses.** Part des ventes (15 % versés au coffre commun, jamais plus de 40 € par jour), meubles de la série du Bazar, clientèle visible dans le quartier (c'est le repeuplement), amitié d'Odile, de Philibert et d'Aglaé.
+**Récompenses.** Part des ventes (15 % versés au coffre commun, jamais plus de 40 € par jour), meubles de la série du Bazar, clientèle visible dans le quartier (c'est le repeuplement), amitié d'Odile, de Philibert et de Philomène.
 
 **Ce qui est drôle.** Les envies sont des phrases (« un cadeau pour ma tante qui n'aime que les chats, mais pas ceux en peluche »); le canard à roulettes devient un objet culte; la vitrine « Voyage » avec un seul valise et douze cartes postales fait pleurer une dame qui rentre acheter un timbre; Odile commente chaque thème en parlant de son père.
 
@@ -290,7 +290,7 @@ Le conseil se tient le lendemain du dépôt, à 10 h (le lundi si le lendemain e
 
 **Intention.** Le seul moment de Hautefonte où l'on va **vite**: un petit véhicule à deux, un pilote qui sent la rue et un lanceur qui lit les adresses. Un geste physique à deux, drôle, immédiat.
 
-**Statut.** Mécanique **à repenser avant tout prototype**: risque technique élevé, et la combinaison rue, abonnés, journaux lancés et obstacles est trop proche d'un jeu d'arcade connu. L'histoire la joue en **variante scène** (étape `tournee`, fichier 05): créneau unique de 6 h à 8 h, départ du garage des triporteurs de l'imprimerie des Quais, chemin de halage, boîte jaune de la place de la Gare à 6 h 55 (parcours lieu par lieu au fichier 03). Hors créneau, Oscar: « Demain, six heures, au garage des triporteurs. » Le texte ci-dessous est la base de la reprise.
+**Statut.** Mécanique **à repenser avant tout prototype**: risque technique élevé, et la combinaison rue, abonnés, journaux lancés et obstacles est trop proche d'un jeu d'arcade connu. L'histoire la joue en **variante scène** (étape `tournee`, fichier 05): créneau unique de 6 h à 8 h, départ du garage des triporteurs de l'imprimerie des Quais, chemin de halage, boîte jaune de la place de la Gare à 6 h 55 (parcours lieu par lieu au fichier 03). Hors créneau, Clovis: « Demain, six heures, au garage des triporteurs. » Le texte ci-dessous est la base de la reprise.
 
 **Lieu.** Les rues de la ville (3 parcours de 10 à 14 adresses chacun) partant de l'imprimerie de la Gazette (Quais), le matin de 6 h à 8 h. Le **Circuit des Tanneurs** (course de triporteurs) est le même véhicule sur un parcours fermé, le samedi après-midi.
 
@@ -302,8 +302,8 @@ Le conseil se tient le lendemain du dépôt, à 10 h (le lundi si le lendemain e
 4. Chaque adresse a une **cible variée** qui demande un lancer différent: fenêtre ouverte (en cloche), main tendue (tendu), pince à linge sur un fil (visée fine), panier descendu au bout d'une corde (attendre qu'il se pose). Le lanceur voit venir la cible et dit « ralentis, fenêtre ouverte à gauche dans deux maisons »; le pilote règle la vitesse et se place. Un lancer réussi donne 0,30 €; un journal dans la fontaine ne rapporte rien, mais fait rire le passant.
 5. **Obstacles**: pigeons (il faut ralentir), flaques (la pluie rend les virages glissants), passages de tram (regarder l'horaire), marchands (un coup de sonnette), enfants.
 6. Un obstacle touché fait **trébucher** le triporteur pendant 2 secondes: aucun dommage, le lanceur a juste ses journaux dispersés (il en perd 1). Aucune amende.
-7. La **Course** (Circuit des Tanneurs): le pédaleur alterne Q et D en rythme (Maj pour le sprint), le barreur dirige (Q et D), freine (S) et sonne (Espace); ils jouent contre le temps d'Oscar et de son équipe.
-8. **Fin de tournée**: elle s'arrête à la dernière adresse; les journaux restants sont rendus à Oscar sans pénalité.
+7. La **Course** (Circuit des Tanneurs): le pédaleur alterne Q et D en rythme (Maj pour le sprint), le barreur dirige (Q et D), freine (S) et sonne (Espace); ils jouent contre le temps de Clovis et de son équipe.
+8. **Fin de tournée**: elle s'arrête à la dernière adresse; les journaux restants sont rendus à Clovis sans pénalité.
 
 **Touches.** Pilote: Z, Q, S, D, Maj. Lanceur: Q, D, Z, S, Espace. Souris: le lanceur peut viser à la souris (optionnel). Les deux ont chacun leur clavier: aucun conflit.
 
@@ -319,9 +319,9 @@ Le conseil se tient le lendemain du dépôt, à 10 h (le lundi si le lendemain e
 | Suite « Le dernier numéro » (s'ouvre à la fin de `tournee`) | en scène tant que la mécanique repensée n'existe pas; ensuite les 3 tournées et la tournée spéciale |
 | Ensuite | les circuits du samedi, les livraisons de la brasserie (5 adresses), si la mécanique repensée est livrée |
 
-**Récompenses.** 5 à 9 € par tournée, casquette de porteur (tenue), un triporteur décoratif (meuble), amitié d'Oscar, record de course.
+**Récompenses.** 5 à 9 € par tournée, casquette de porteur (tenue), un triporteur décoratif (meuble), amitié de Clovis, record de course.
 
-**Ce qui est drôle.** Oscar siffle les adresses comme des noms de chiens; un journal qui atterrit toujours chez la même dame; la boîte jaune; une tournée sous la pluie, à deux sur un engin prévu pour un seul et demi.
+**Ce qui est drôle.** Clovis siffle les adresses comme des noms de chiens; un journal qui atterrit toujours chez la même dame; la boîte jaune; une tournée sous la pluie, à deux sur un engin prévu pour un seul et demi.
 
 **Aide.** Les adresses surlignées, le lancer avec une visée plus tolérante (25 %, 50 %), le freinage plus doux (chacun pour son poste).
 

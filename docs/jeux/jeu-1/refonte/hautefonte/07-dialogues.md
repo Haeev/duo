@@ -51,7 +51,7 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 - NARRATION: L'étage 5. Onze portes, une poussière dorée, le bruit d'une horloge qui hésite. À la dernière, une lumière.
 - CORBIÈRE: Excusez-moi. Je ne vous attendais pas. Ou plutôt si, mais pas ce jour-là. Entrez, je vous en prie.
-- CORBIÈRE: Anselme Corbière, archiviste. Je suis le dernier à cet étage. Les autres sont partis en 1990. Je les ai regrettés poliment.
+- CORBIÈRE: Alphonse Corbière, archiviste. Je suis le dernier à cet étage. Les autres sont partis en 1990. Je les ai regrettés poliment.
 - {joueur}: (choix) « On cherche le bureau 512. » / « Il n'y a que le 511 ? »
   - CORBIÈRE: Le 511. C'est mon bureau. Pour le reste... je n'ai plus grand-chose à archiver. J'archive la poussière, par ordre alphabétique.
 - CORBIÈRE: Le bureau 512 n'est pas au plan. Je veux dire, il n'y est plus. Peut-être qu'il n'y a jamais été. Un thé ?
@@ -247,16 +247,16 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 - HECTOR: Ordre permanent. Caisse 512/D. Paraphe: A. C. Chaque mars, depuis trente ans. Jamais un retard.
 - {joueur}: (choix) « A. C., c'est qui ? » / « Il vient la porter ? »
   - HECTOR: A. C. ? Un homme qui paie. Je n'ai jamais cherché plus loin.
-- HECTOR: L'ordre arrive par la poste, chaque mars. Oscar passe tous les matins devant la boîte jaune de la Gare. Demandez-lui.
+- HECTOR: L'ordre arrive par la poste, chaque mars. Clovis passe tous les matins devant la boîte jaune de la Gare. Demandez-lui.
 
 ### `la-tournee` (scène, triporteur, entre 6 h et 8 h; étape `tournee`; variante scène)
 
-- OSCAR: Allez, la boîte jaune, deux rues ! Accrochez-vous, je pédale. Toi, tu regardes à droite. Toi, à gauche.
-- OSCAR: Je ralentis: pigeons ! Ils savent lire un ticket de tram, pas un panneau de rue.
+- CLOVIS: Allez, la boîte jaune, deux rues ! Accrochez-vous, je pédale. Toi, tu regardes à droite. Toi, à gauche.
+- CLOVIS: Je ralentis: pigeons ! Ils savent lire un ticket de tram, pas un panneau de rue.
 - NARRATION: 6 h 55, place de la Gare. Un homme en manteau gris glisse une enveloppe dans la boîte jaune. Il remonte ses lunettes.
 - {celui qui regarde du côté de la boîte}: Il a des lunettes à une seule branche. Il repart à pied, sans se retourner.
 - {l'autre}: Moi, de mon côté, je ne vois que le caniveau. Tu me dis qui c'est.
-- OSCAR: Celui-là ? Je ne l'ai jamais vu de face. Toujours de dos, toujours poli.
+- CLOVIS: Celui-là ? Je ne l'ai jamais vu de face. Toujours de dos, toujours poli.
 
 ### `aubier-manteau` (commissariat; étape `defaut-du-e`, début)
 
@@ -286,10 +286,10 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 - CORBIÈRE: Ils ne payaient pas, alors je les ai rayés. Je n'avais pas demandé où ils allaient. Émile, si. Il est parti à pied.
 - CORBIÈRE: C'était la nuit même, sur la voie, à Aubrune. Le Contrôleur m'a rapporté sa dernière page. Je l'ai reliée au registre: cote 17.
 - {joueur}: (choix) « Qui étaient les voyageurs ? » / « Et le registre ? »
-  - CORBIÈRE (voyageurs): Je ne sais pas. Ils ne payaient pas. Ils étaient ponctuels. Ils disaient « merci » en descendant.
+  - CORBIÈRE (voyageurs): Je ne sais pas. Ils ne payaient pas. Ils étaient ponctuels. Ils disaient « merci » en montant.
   - CORBIÈRE (registre): Je l'ai pris pour qu'on ne le détruise pas. Je l'ai confié au Contrôleur. C'est le seul que je connaisse qui ne perde rien.
 - CORBIÈRE: Depuis, je tape et je poste des lettres. Le Contrôleur me les passe la nuit, par la fenêtre du 512. Moi, je suis la boîte.
-- CORBIÈRE: Je ne demande pas qui les dicte. Le Contrôleur dit: article 9.
+- CORBIÈRE: Elles arrivent écrites à la main. C'est l'écriture du chef de ligne, je la reconnais. Qui tient la plume, je ne le demande pas. Le Contrôleur dit: article 9.
 - NARRATION: 5 h 12. Deux coups de sonnette, venus de nulle part. Les douze horloges se taisent. Dans la brume, un autorail crème.
 - ANATOLE (sur le marchepied): Hautefonte. Voie 9 bis. Quatre minutes de retard. On va encore dire que c'est ma faute.
 - ANATOLE (à Corbière): Vous êtes venu. C'est rare. D'habitude, vous m'envoyez le sac par la fenêtre.
@@ -409,7 +409,7 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 - NARRATION: Valcourt a changé de couleur. Il regarde Casimir. Il le regarde comme on regarde quelqu'un qu'on avait oublié d'avoir.
 
 **Le témoignage de Corbière** (selon `hautefonte.corbiere.parle`)
-- *(« soi »)* CORBIÈRE: Excusez-moi. Je suis Anselme Corbière. J'ai supprimé le train de nuit en 1987. Je l'ai écrit. C'était un ordre sans vote.
+- *(« soi »)* CORBIÈRE: Excusez-moi. Je suis Alphonse Corbière. J'ai supprimé le train de nuit en 1987. Je l'ai écrit. C'était un ordre sans vote.
 - CORBIÈRE: J'ai posté des lettres pendant trente ans. Elles sont revenues.
 - CORBIÈRE: Je ne demande pas pardon. Je demande que la ligne reste ouverte. C'est la seule chose que j'aie jamais voulue.
 - *(« nous »)* {joueur}: « M. Corbière a supprimé le train en 1987, par un ordre sans vote. Il l'a réparé trente ans durant. »
@@ -451,9 +451,9 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 - NARRATION: Quatre mètres sur quatre. Un bureau, une lampe verte, une fenêtre sur la voie 9 bis. Une machine à écrire, tiède.
 - NARRATION: Une pendule arrêtée sur 5 h 12. Au mur, des enveloppes par centaines, rangées par année: « N'habite pas à l'adresse indiquée. »
-- CORBIÈRE: Quatre cent trois lettres. Je les ai gardées. C'était mon métier de comptable: ne jeter aucun chiffre.
+- CORBIÈRE: Quatre cent seize lettres. Je les ai gardées. C'était mon métier de comptable: ne jeter aucun chiffre.
 - NARRATION: Sur le bureau, deux billets cartonnés, à vos noms. « Combe-Veilleuse. Aller simple. Valable la nuit. »
-- CORBIÈRE: On vous attend là-haut. Je l'ai su dès la première lettre. Je n'ai pas osé le dire.
+- CORBIÈRE: Ces billets sont venus par le sac, comme les lettres. Je ne sais pas qui écrit. Je reconnais l'écriture du chef de ligne, c'est tout.
 - NARRATION: Par la fenêtre, la voie 9 bis vide en plein soleil; la douzième horloge, arrêtée.
 
 ### `en-voiture-2` (scène, 5 h 12, voie 9 bis; étape `billets`)
@@ -472,7 +472,7 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 **`odile-1998`** (révélation, étape `lettre-galtier`)
 - ODILE: Une lettre de ma sœur. Elle veut « acquérir » le Bazar. Je n'ai pas de sœur. Je veux dire, je n'en ai plus.
-- AGLAÉ: Bref, madame Odile, regardez: Mme Pétunia paie en pièces de 2 euros, enveloppe au tilleul. Comme la lettre.
+- PHILOMÈNE: Bref, madame Odile, regardez: Mme Pétunia paie en pièces de 2 euros, enveloppe au tilleul. Comme la lettre.
 - ODILE: ... Pétunia. Hortense. C'est le prénom de ma sœur et le nom de sa fleur préférée. ... Trente ans.
 
 **`les-deux-soeurs`** (scène à deux, salon de thé; étape `les-deux-soeurs`)
@@ -548,7 +548,7 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 **`zita-promesse`** (clôture)
 - ZITA: La Dernière. Voilà son nom. Le dernier air du kiosque, là-haut, dans la montagne. Chez moi.
-- ZITA: J'avais seize ans. Je devais danser le dernier tour avec un garçon qui ne savait pas valser. Le train est parti avant.
+- ZITA: J'avais seize ans. Je devais danser le dernier tour avec un garçon qui ne savait pas valser. On est partis avant, par la route de la vallée.
 - ZITA: Je n'ai plus dansé à deux depuis. Trente ans. Je fais danser les autres. C'est plus sûr.
 - ZITA: Gardez le carnet de bal. Douze noms. Dites au chef de la fanfare que j'ai trente ans de retard. Dites-lui que je viendrai.
 - {joueur}: (choix) « On lui dira. » / « Viens avec nous. »
@@ -576,15 +576,15 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 **`edith`** (scène)
 - NARRATION: Une petite villa sous les glycines. Une dame à la fenêtre, un journal ouvert devant elle, une bouche qui bouge.
-- OSCAR: Elle n'entend plus. Elle lit à voix haute, chaque matin, la Gazette. Pour elle seule.
-- OSCAR: Après ma tournée, je monte par la Ceinture de 8 h 10 au Port. Le triporteur ne passe pas le canal; moi, si.
+- CLOVIS: Elle n'entend plus. Elle lit à voix haute, chaque matin, la Gazette. Pour elle seule.
+- CLOVIS: Après ma tournée, je monte par la Ceinture de 8 h 10 au Port. Le triporteur ne passe pas le canal; moi, si.
 - ÉDITH: Je ne suis pas abonnée. Je n'ai pas de monnaie. Je lis ce qu'on me donne, c'est tout.
 - ÉDITH (en lisant sur les lèvres): Vous êtes les nouveaux gardes. Je vous lis dans le journal. Vous parlez beaucoup. C'est bien.
 
 **`les-abonnes`** (clôture)
 - HECTOR: Épuisé. En une heure. Je vous dis un chiffre, je n'ose pas. ... Quatre mille.
 - HECTOR: La Gazette devient hebdomadaire. Un dernier numéro est toujours le premier d'une série. Titre suivant.
-- OSCAR (casquette à la main): Madame Édith a lu votre une à voix haute, dans la cour. Toute la cour a écouté. Personne n'est parti.
+- CLOVIS (casquette à la main): Madame Édith a lu votre une à voix haute, dans la cour. Toute la cour a écouté. Personne n'est parti.
 - ÉDITH (de loin, lue sur ses lèvres): Merci d'avoir écouté.
 
 ## 7. Vérifications
