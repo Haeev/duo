@@ -162,9 +162,11 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 | 2 | 10 | 12 | 2 thèmes, rayon papeterie (fournisseur trouvé) |
 | 3 | 30 | 22 | rayon jouets, Philomène au comptoir |
 | 4 | 70 | 38 | rayon parapluies et curiosités, affichette personnalisée |
-| 5 | 130 | 60 | file dehors, la grande braderie du Bazar (fête), mobilier du Bazar en vente à l'étage |
+| 5 | 130 | 60 | file dehors, la grande braderie du Bazar (fête) |
 
 Seuils de rumeur: un client satisfait donne 1 point, soit environ 9 points par jour (12 clients, trois quarts de satisfaits): la 3e étoile vient en 3 à 4 jours de boutique, la 5e en 14. Ordre de grandeur à vérifier par simulation avant prototype.
+
+Les 4e et 5e étoiles se gagnent dans un deuxième commerce en déclin (l'atelier de passementerie, rouvert par la suite 1); ses seuils sont à écrire.
 
 **Récompenses.** Part des ventes (15 % versés au coffre commun, jamais plus de 40 € par jour), meubles de la série du Bazar, clientèle visible dans le quartier (c'est le repeuplement), amitié d'Odile, de Philibert et de Philomène.
 
