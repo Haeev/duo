@@ -227,3 +227,10 @@ Principe: Hautefonte est déjà écrit et se joue avant. Combe plie par défaut.
 | « La Tournée » | étape A4.1, tournée de la tisane, `la-tournee` | mécanique du triporteur (02 §8) | **Combe**: « Le tour des trois gares ». |
 | Trajet d'Émile | marche « de Hautefonte à Combe » (04 l.417) | Hautefonte propose une halte entre Aubrune et Combe | **Combe**: départ d'Aubrune (cahier 6.3); passage par Hautefonte seulement si la géographie le permet. |
 | Célestin | aiguilleur d'Aubrune 27 ans (04 2.2) | muté à Hautefonte en 1969 (donnée d'Aubrune) | **Combe**: Aubrune jusqu'en 1969, puis Hautefonte. |
+
+## 9. Suivi des corrections (2026-12-04)
+
+- **Appliqué** (deuxième passe, après contrôle): 02 (seuils et Éveil de la Grand-Rue, mot caché entendu par le seul Cornet, patron des options, Veillées de 2 à 5 tours, quatre quartiers de cache-cache, fauteuil de Joseph, Terminus en Éveil à l'acte 4); 07 (tous les tours de reconstitution réécrits sur le patron, D-46 et D-45 t2 passés au geste d'un esprit, D-53 `la-baguette-baissee` écrite, D-10, D-11, D-13, D-14, D-23, D-31, D-38, D-43, D-43b, D-48, D-70); 05 (`combe.reglement.remis` en A3.4, prérequis d'A4.1, registre de 1999 à 2004, A1.8 vue à deux, étape `l-atelier`); 09 (sections 5 et 9 remises à jour, prérequis alignés sur 05 A4.1); 04, 06, 08, 03, 01 (détails listés par le contrôle).
+- **Reste à écrire plus tard**: dialogues de transition des huit suites (environ 1 100 lignes), quotidien des esprits, vivants, lettres d'adieu, retardataires, textes d'interface (09 §5).
+- **Décisions du manager en attente d'avis du client** (09 §6, questions 12 à 16 et 7): (a) scènes d'histoire avec un esprit à deux, fêtes plus rapides à deux; (b) bandeau qui suit le canal; (c) aides à +25 % et +50 %, fenêtre commune au cran le plus généreux; (d) Zita Marchetti; (e) retardataires en petits arcs; (f) cible de 15 h.
+- **À reporter dans Hautefonte** (09 §8, Combe n'y touche pas): partenaire de valse « un garçon de Combe »; « par la route de la vallée »; Corbière ignore qui écrit; lettres manuscrites; 416 lettres revenues; « en montant »; Alphonse Corbière; Oscar et Aglaé renommés côté Hautefonte.

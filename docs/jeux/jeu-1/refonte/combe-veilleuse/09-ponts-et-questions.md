@@ -16,10 +16,10 @@ Pour que le manager raccorde cette écriture avec l'autre auteur (Hautefonte, en
 Retiré de ce tableau (relecture du 2026-12-04, faits non écrits à Aubrune): un sac daté « 14 octobre 1987, 21 h 40, six plis » et une décharge signée par Lucie cette nuit-là; le bras de signal forgé par Mado en 1987 comme poste de Célestin. Voir 1.2, points 1 et 2.
 
 ### 1.2 Ajouts demandés à Aubrune (**PROPOSITIONS**, dans l'ordre de l'importance)
-1. **Lucie Arnaud est la fille d'Anselme Arnaud, facteur de Combe-Veilleuse.** Elle a passé son enfance à Combe jusqu'à 11 ans (1987), puis Hautefonte avec sa mère Josette; elle est devenue factrice « parce que mon père était facteur ». Son « Ha! » est celui de son père. Aucun texte d'Aubrune ne le dément (son origine est « Hautefonte »; ses secrets: « elle s'écrit une lettre par mois »). **La décharge** ne porte pas sur le sac des six plis d'Aubrune: c'est la décharge d'**un autre sac, celui de Combe**, remis au train le 14 octobre 1987 et jamais déchargé. Lucie, adulte, l'a retrouvé à la consigne d'Aubrune pendant « Les lettres en retard » et l'a signé (« L. A. ») sans savoir qu'on l'attendait; Anselme attend que quelqu'un, n'importe qui, en accuse réception. Il faut: un dialogue `lucie-decharge` conditionné par un fait de Combe (`combe.facteur.carte`) où elle donne la copie carbone de la décharge et un post-scriptum (texte en section 9); un dialogue d'invitation à la Grande Veillée.
-2. **Marthe connaît le nom de l'aiguilleur: Célestin Roux**, du poste d'Aubrune jusqu'en 1969, puis muté à Hautefonte (donnée d'Aubrune). Aucun lien avec le bras de signal de Mado. Il faut: un dialogue `marthe-carte-celestin` (fait `combe.celestin.vu`); la méthode de la cloche des brumes (« un coup, trois respirations, un coup »); l'invitation à la Grande Veillée où elle sonne.
-3. **Firmin a fait un stage d'été chez Théophile Mercier, de 1966 à 1969**; il garde dans le poêle de son bureau une **veilleuse qui n'a jamais été éteinte** (c'est « son horaire ») qu'il met dans une coquille pour la **flamme d'Aubrune** (fait `aubrune.firmin.veilleuse`); il donne deux coquilles, une par joueur. Il faut: un dialogue `firmin-flamme` (fait `combe.emile.descend`); l'invitation.
-4. **Ambroise a fabriqué en 1971 un cran d'arrêt de laiton pour la grande pendule de Combe-Veilleuse et ne l'a jamais livré** (objet `cran-d-arret`). Dialogue `ambroise-cran` (fait `combe.pendule.5h11`).
+1. **Lucie Arnaud est la fille d'Anselme Arnaud, facteur de Combe-Veilleuse.** Elle a passé son enfance à Combe jusqu'à 11 ans (1987), puis Hautefonte avec sa mère Josette; elle est devenue factrice « parce que mon père était facteur ». Son « Ha! » est celui de son père. Aucun texte d'Aubrune ne le dément (son origine est « Hautefonte »; ses secrets: « elle s'écrit une lettre par mois »). **La décharge** ne porte pas sur le sac des six plis d'Aubrune: c'est la décharge d'**un autre sac, celui de Combe**, remis au train le 14 octobre 1987 et jamais déchargé. Lucie, adulte, l'a retrouvé à la consigne d'Aubrune pendant « Les lettres en retard » et l'a signé (« L. A. ») sans savoir qu'on l'attendait; Anselme attend que quelqu'un, n'importe qui, en accuse réception. Il faut: un dialogue `lucie-decharge` conditionné par un fait de Combe (`combe.facteur.carte`) où elle donne la copie carbone de la décharge et un post-scriptum (texte en 07, D-31 et D-31b); un dialogue d'invitation à la Grande Veillée.
+2. **Marthe connaît le nom de l'aiguilleur: Célestin Roux**, du poste d'Aubrune jusqu'en 1969, puis muté à Hautefonte (donnée d'Aubrune). Aucun lien avec le bras de signal de Mado. Il faut: un dialogue `marthe-carte` pour la réponse à Célestin, conditionné par `combe.sifflet.plaque` (Célestin rencontré, 05 A4.2); la méthode de la cloche des brumes (« un coup, trois respirations, un coup »), conditionnée par `combe.reglement.remis` (05 A3.4); l'invitation à la Grande Veillée où elle sonne.
+3. **Firmin a fait un stage d'été chez Théophile Mercier, de 1966 à 1969**; il garde dans le poêle de son bureau une **veilleuse qui n'a jamais été éteinte** (c'est « son horaire ») qu'il met dans une coquille pour la **flamme d'Aubrune** (fait `aubrune.firmin.veilleuse`); il donne deux coquilles, une par joueur. Il faut: un dialogue `firmin-flamme` (fait `combe.reglement.remis`, 05 A3.4); l'invitation.
+4. **Ambroise a fabriqué en 1971 un cran d'arrêt de laiton pour la grande pendule de Combe-Veilleuse et ne l'a jamais livré** (objet `cran-d-arret`). Dialogue `ambroise-cran` (fait `combe.reglement.remis`, 05 A3.4); la pose du cran (A4.3) vient après.
 5. **Gaétan Roche, d'ardoisière de Combe, a fendu en 1972 les lauzes du toit de l'église d'Aubrune.** Clin d'œil, aucun besoin de dialogue (Hugo ou Marthe peuvent le dire).
 6. **Colette et Odette** viennent à la Grande Veillée goûter la fondue des veilleurs (réplique d'ambiance); **Armand et Clothilde** (la craie); **Honorine et Oscar** (cartes); **Jeanne et Léon** voient les esprits sans lanterne. Ce sont des **répliques de fête** à ajouter à leurs fiches (conditionnées par `combe.fin.veillee`).
 7. **Le Contrôleur** passe à Combe chaque nuit à 5 h 12 **sans s'arrêter** tant que la halte n'est pas en service (comme à Aubrune avant la Veillée): le registre d'Émile (« 5 h 12, passé ») se lit alors comme **un train qui passe**, ce qui est cohérent. Le même autorail est donc à 5 h 12 à chaque halte (« un train de conte: on ne demande pas comment »). Il descend déjà à Aubrune et au premier départ de Combe; à la Grande Veillée, pour la première fois, il reste après le départ et demande un thé.
@@ -46,12 +46,12 @@ Hautefonte est écrit et se joue avant Combe: **Combe plie par défaut**, Hautef
 | **Zita Marchetti**, 46 ans, 16 ans en 1987, patronne du cabaret Le Moineau Gris, qui a ouvert le dernier bal de Combe avec Joseph et devait danser « La Dernière » avec Hugo (14 ans, « le garçon qui ne savait pas valser »); sa famille est partie avant la valse, par la route | `la-reine` (reconnaissance conditionnée par `hautefonte.zita.promesse`); la partition de « La Dernière » remplace la fin chantée par Simone; invitée à la Grande Veillée si elle a promis | « musiciens de rue, cabaret »; Zita a promis de venir; Simone lui a donné ses premières leçons de solfège |
 | **Le train de nuit Hautefonte à Combe** (billets du bureau 512, voie 9 bis, départ 5 h 12, arrivée 6 h 30) | prologue de Combe (D-01, qui commence après le poinçon d'`en-voiture-2`), et venue des invités de Hautefonte le matin de la Grande Veillée | « deux billets pour Combe-Veilleuse » |
 | **Le feuilleton radio de minuit** | **crossover facultatif**: la radio de l'auberge capte le feuilleton, les esprits le suivent depuis 20 ans et réclament la fin; payoff quand Hautefonte la joue (une réplique de Zénaïde et d'Oscar). | « le feuilleton de minuit » |
-| **Anatole et Gaspard de Saint-Vallier** | une ligne d'Anatole à Combe (section 9) | Hautefonte: Gaspard « peut être l'un de ceux qui attendent »; pas de retardataire de plus |
+| **Anatole et Gaspard de Saint-Vallier** | une ligne d'Anatole à Combe (07, D-42) | Hautefonte: Gaspard « peut être l'un de ceux qui attendent »; pas de retardataire de plus |
 
 ### 2.2 Ce que Combe tient pour acquis (PROPOSITIONS d'accord, à confirmer à la relecture de Hautefonte)
 1. **Qui écrit les lettres d'Émile?** Il les écrit **à la main** au château d'eau; le Contrôleur les emporte **au crochet du quai** au passage de 5 h 12; elles arrivent au bureau 512 et en reviennent (« n'habite pas à l'adresse indiquée »). **416 sont revenues**; Émile en apprend le compte par Anatole. Corbière ne sait pas qui écrit; il reconnaît l'écriture du chef de ligne. Il n'a jamais parlé à Émile (« complice épistolaire » est retiré partout).
-2. **L'archiviste rédige, à la demande des joueurs, un contre-ordre** (« RETIREZ SUSPENSION STOP DÉPART AUTORISÉ STOP »), signé de son vrai nom. Le moment: **après le conseil de la Compagnie**, lors du tour des trois gares (A4.1b). Il faut un dialogue conditionné par `combe.reglement.ouvert`.
-3. **Le directeur signe une lettre de regrets** pour une réclamation de 1987 (la réclamation n° 1 d'Aglaé, « Le thé était froid », datée de sa première nuit avec Émile, fin octobre 1987), de bonne humeur parce que la ligne est classée.
+2. **L'archiviste rédige, à la demande des joueurs, un contre-ordre** (« RETIREZ SUSPENSION STOP DÉPART AUTORISÉ STOP »), signé de son vrai nom. Le moment: **après le conseil de la Compagnie**, lors du tour des trois gares (A4.1b). Il faut un dialogue conditionné par `combe.sifflet.bureau` (le télégramme lu au bureau T3, 05 A4.1).
+3. **Le directeur signe une lettre de regrets** pour une réclamation de 1987 (la réclamation n° 1 d'Aglaé, « Le thé était froid », datée de sa première nuit avec Émile, fin octobre 1987), de bonne humeur parce que la ligne est classée. Dialogue conditionné par `combe.reglement.remis` (05 A3.4).
 4. **Zita Marchetti** est à Hautefonte, patronne du Moineau Gris (un personnage de quelques répliques et une **leçon d'ouverture de 3 minutes**).
 5. **Le bureau 512 contient une lampe verte allumée** dont on peut tirer une flamme dans une coquille d'œuf (même objet qu'Aubrune: la coquille de la Nuit des lumignons).
 6. **Les invités de Hautefonte** (Alphonse Corbière, Clémence Aubier et, si elle a promis, Zita) viennent le matin de la Grande Veillée par l'autorail de nuit de la voie 9 bis (6 h 30), sur invitation d'Émile (A4.1b); ils passent la journée au buffet de Jacqueline.
@@ -107,13 +107,13 @@ Dans l'ordre de priorité. Les lignes estimées sont des ordres de grandeur pour
 
 | # | À écrire | Lignes estimées |
 |---|---|---|
-| 1 | **Les dialogues complets des huit suites** (seuls les moments forts sont en 07: manquent les échanges de transition et les souvenirs), dont les quatre **Veillées sans aucune ligne**: n° 2 (Ernestine et Julien, dispensaire G4, la nuit de la tournée de la tisane), n° 6 (Joseph et Léontine, par la bouche de Fabrice, kiosque), n° 9 (Clothilde et Margaux, la craie, école L5), n° 13 (Firmin et Théophile, Grande Veillée, seulement si Théophile a été retenu) | 1 200, dont 100 pour les quatre Veillées |
+| 1 | **Les dialogues complets des huit suites** (seuls les moments forts sont en 07: manquent les échanges de transition et les souvenirs). Les quatorze Veillées ont toutes leurs répliques en 07 | 1 100 |
 | 2 | **Le quotidien de chaque esprit**: 6 bonjours, 4 répliques par heure de nuit, 12 souvenirs (dont 4 sur l'autre joueur), secrets (2 cœurs et 4 cœurs, déjà résumés en 04), répliques de météo (brume, pluie, neige) avec une variante de nuit par saison sans nouveau système, « présence » de chaque fête (3 par fête et par habitant), comme à Aubrune | 1 900 |
-| 3 | **Les neuf vivants**: bonjours, souvenirs, goûts, répliques de comptoir; un petit défaut, une réplique, un secret pour Margaux | 300 |
+| 3 | **Les neuf vivants**: bonjours, souvenirs, goûts, répliques de comptoir | 300 |
 | 4 | **Les 50 excuses d'Oscar**; **les 80 mots d'Émile** (24 en 08.7); **les 24 caractères de veilleuses** (phrases au toucher); **les 12 réclamations d'Aglaé** (textes complets) | 230 |
 | 5 | **Les 12 fiches de retardataires** (dialogues et micro-affaires, dans les six types existants) | 300 |
 | 6 | **Les textes d'interface** propres à Combe: objectifs des 8 suites (déjà phrasés), page « Voyageurs », page « Village », « Ce qui s'est dit », page « Courses » du tour des trois gares | 150 |
-| 7 | **Les scènes d'arrivée du matin (A5.6)**, le mot d'Émile qui compte les jours jusqu'au samedi, la règle de départ des esprits au soir du 5 h 12 et la **lettre d'adieu** qui garde leurs secrets | 150 |
+| 7 | **La lettre d'adieu** de chaque esprit, qui garde ses secrets non lus (05 A5.2) | 50 |
 | 8 | **La passe de relecture** (tiret, accord, 150 caractères par page) avec l'outil de validation d'Aubrune | 0 (outil) |
 
 ## 6. Questions pour le client (chacune avec ma recommandation)
@@ -164,35 +164,4 @@ Lignes de la table de raccords de la relecture (section 8) où **Hautefonte plie
 
 ## 9. Textes écrits à verser dans 07
 
-Écrits ici par manque (relecture, section 4), car 07 n'est pas dans ce lot. Même format que 07 (canaux entre parenthèses, `>` choix des joueurs, `=>` réponse). À copier tels quels par le propriétaire de 07, avec l'identifiant libre `D-39` pour la plaque. Non écrits ici: les ouvertures de Titouan, Mélie et Clothilde (à écrire avec 07).
-
-### D-31 `lucie-decharge` (Aubrune, place) ⚑ (remplace la version de 07)
-LUCIE (parole): Ha! Une lettre pour moi? Une vraie? Je dis ça pour la forme. J'en reçois si peu.
-> Anselme Arnaud, ça te dit quelque chose?
-=> LUCIE: ... Ha. Ha!
-=> LUCIE: Mon père. Il était facteur, à Combe. Maman disait qu'il nous rejoindrait. Il n'est jamais venu.
-> Il est resté. Il attend la décharge de son dernier sac.
-=> LUCIE: Un sac de Combe. Il dormait à la consigne, pendant les lettres en retard, à côté du sac des six plis. J'ai signé ce qu'il y avait à signer: « Reçu, en bon état. » Je ne savais pas qu'on l'attendait.
-NARRATION: Elle sort de sa sacoche une feuille carbone froissée. En bas, une signature serrée: « L. A. »
-LUCIE: Il y en a deux exemplaires. J'ai gardé la copie. Je suis un très mauvais facteur: je rends des lettres à tout le monde et je n'ai jamais cherché la mienne.
-NARRATION: Elle écrit quelque chose au dos, en s'appliquant.
-LUCIE: Voilà. Le post-scriptum. Dites-lui que je viens samedi. Dites-lui... que j'ai 15 en dictée.
-
-### D-39 `la-plaque` (T12 puis T5, nuit puis jour) ⚑ activité (05 A4.2, étape `la-plaque`)
-CÉLESTIN (parole): Pardon. Je ne voudrais pas déranger l'aiguillage.
-NARRATION: Il tient sa casquette à deux mains. Elle a pris la forme de sa tête, et d'un papier plié en quatre.
-CÉLESTIN (parole): Vous venez pour la plaque? Elle ne tourne plus depuis 1987. Ce n'est pas de ma faute. Enfin si, un peu: je n'ai jamais osé la tourner.
-> On la dégrippe avec toi.
-=> CÉLESTIN (parole): Avec moi? Voie libre... non, attendez, il y a quelqu'un sur la voie. Oh, c'est moi.
-CÉLESTIN (chuchoté): Les leviers n'ont plus d'étiquette. Celui de gauche, c'est « Quai ». Le suivant, « Remise ». Le troisième, on disait « Dimanche ». Ne le répétez pas trop fort.
-CÉLESTIN (mime): il pointe la fosse, puis le contrepoids, puis baisse le doigt, confus d'avoir montré.
-> « Remise. » (le Cornet nomme le levier, la Veilleuse pose les mains)
-=> CÉLESTIN (parole): ... Voie libre pour la remise. Merci. Je n'ai pas l'habitude qu'on m'écoute jusqu'au bout.
-> (le dernier contrepoids d'ardoise est calé)
-=> CÉLESTIN (parole): Un quart de tour. Pardon, j'avais oublié qu'elle était tournante.
-NARRATION: La plaque tourne, lourde et lente. Les rails pâles du Terminus se rangent dans l'axe de la voie de brume.
-CÉLESTIN (parole): Je suis très en retard sur une lettre. Quarante-huit ans. Excusez-moi. Mais la plaque, au moins, est à l'heure.
-
-### Ligne d'Anatole sur Gaspard de Saint-Vallier (D-42, 5 h 15, ou D-24)
-> Tu as vu passer un certain Gaspard de Saint-Vallier?
-=> ANATOLE (parole): Monté sans billet. Il disait qu'on l'attendait. ... On l'attendait, je crois.
+Section close: les textes qu'elle portait sont dans 07 et y font foi (D-26 `la-plaque`, D-31 `lucie-decharge`, D-31b `lucie-signe`, la ligne d'Anatole sur Gaspard de Saint-Vallier en D-42, l'ouverture de Titouan, Mélie et Clothilde en D-19b).

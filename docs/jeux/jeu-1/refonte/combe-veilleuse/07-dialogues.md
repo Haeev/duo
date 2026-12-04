@@ -16,7 +16,7 @@ Les conversations écrites, réplique par réplique: toute la suite principale (
 - Étapes sans identifiant dans 05: D-11 à D-29 (liste en fin de fichier).
 - **Perception** (02, section 0): passive et active de nuit tant que l'objet est dans la barre; seules les actions (lever la lumière, tendre l'oreille) demandent l'objet en main. Quand l'autre porteur est à plus de 30 m, le jeu n'écrit que: « Rien. Un silence qui attend. »
 - **Gestes** (02, section 0): **Échanger** = bulle « Échanger » sur l'autre joueur, face à face à moins de 2 m, un appui de chacun à moins de 3 s d'écart (coupé pendant les tours de Veillée). **Tendre l'oreille** = Espace maintenu sans cible, Cornet en main. **Abriter** = Espace maintenu sur une veilleuse allumée.
-- **Veillées d'interprète** (02, mécanique 4): chaque tour de reconstitution propose **trois options plausibles**, la bonne d'accord avec les deux indices (le mot caché au Cornet, le picto à la Veilleuse), chacune des deux autres contredite par un seul indice (`[mauvaise: mot]` ou `[mauvaise: picto]`). L'erreur est gratuite et drôle; Coup de pouce: une option grisée seulement après deux erreurs sur le même tour. **Le dernier tour** est un tour **message**, sans options: chacun dit sa moitié à voix haute, puis un appui commun sur « C'est dit. ».
+- **Veillées d'interprète** (02, mécanique 4): chaque tour de reconstitution propose **trois options plausibles**, la bonne d'accord avec les deux indices (le mot caché au Cornet, le picto à la Veilleuse), chacune des deux autres contredite par un seul indice (`[mauvaise: mot]` ou `[mauvaise: picto]`). L'option « picto » garde la partie lisible et le mot caché, et ne diffère que par ce que seul le geste tranche; les trois options sont des reformulations, jamais la phrase à trous recopiée (patron en 02, mécanique 4, règle 3). L'erreur est gratuite et drôle; Coup de pouce: une option grisée seulement après deux erreurs sur le même tour. **Le dernier tour** est un tour **message**, sans options: chacun dit sa moitié à voix haute, puis un appui commun sur « C'est dit. ».
 - **À deux**: les scènes d'histoire avec un esprit se jouent à deux (exception propre à ce lieu, décision a, question au client en 09).
 
 ---
@@ -905,9 +905,9 @@ JULIEN: Tante Ernestine? ... Je ne vois rien. Mais ça sent le thym.
 > « Son ordonnance: quitter la combe, dormir, et revenir à deux. »
 > « Son ordonnance: soigner la combe, dormir, et revenir à deux. »
 > « Son ordonnance: quitter la combe, dormir, et revenir seul. »
-=> [bonne] JULIEN: L'ordonnance de 1991. Je l'ai gardée dans mon portefeuille. « À deux »: je suis revenu seul. Elle va me gronder.
+=> [bonne] JULIEN: L'ordonnance de 1991. Je l'ai gardée dans mon portefeuille. « À deux », elle ne l'avait pas écrit. Je suis revenu seul: elle va me gronder.
 => [mauvaise: soigner, contredite par le mot] JULIEN: Soigner? Elle disait ça à tout le monde. À moi, c'était autre chose.
-=> [mauvaise: seul, contredite par le picto] JULIEN: Seul? Non. Elle avait souligné quelque chose, en bas. Je ne me souviens plus quoi.
+=> [mauvaise: seul, contredite par le picto] JULIEN: Seul? C'est ce que j'ai fait. Mais à votre air, ce n'est pas ce qu'elle dit.
 JULIEN: Tante, personne ne t'en veut. Ni pour le rapport, ni pour le reste. J'en suis sûr.
 ERNESTINE (chuchoté): ... Il a raison. C'est ennuyeux.
 **Tour 2** (tour message d'Ernestine, sans options)
