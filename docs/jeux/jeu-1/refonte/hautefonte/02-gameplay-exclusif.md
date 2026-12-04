@@ -229,7 +229,7 @@ Le conseil se tient le lendemain du dépôt, à 10 h (le lundi si le lendemain e
 | Acte 5 | le conseil: trois manches de rapprochement en **audience** (règle ci-dessus) |
 | Suites secondaires | les trois enquêtes de l'inspectrice |
 
-**Récompenses.** La loupe (objet de l'enquêteur), la carte de consultant de l'inspectrice, des tampons de collection (12 cartes postales de la collection), l'amitié de Corbière et d'Aubier, des marginales à lire, des conclusions qui changent le monde (un bureau se rouvre, un habitant avoue).
+**Récompenses.** La loupe (objet de l'enquêteur), la carte de consultant de l'inspectrice, des tampons d'Aubier sur les cartes postales (08, 3.6), l'amitié de Corbière et d'Aubier, des marginales à lire, des conclusions qui changent le monde (un bureau se rouvre, un habitant avoue).
 
 **Ce qui est drôle.** Les marginales de Corbière (« Le service des cotes regrette de ne plus avoir de cotes »), les fiches d'un autre siècle, les erreurs sérieuses (un mot de passe écrit sur la couverture), l'inspectrice qui note « tentative louable » même quand on réussit.
 

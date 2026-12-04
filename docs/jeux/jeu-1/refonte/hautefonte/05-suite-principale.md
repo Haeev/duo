@@ -316,8 +316,8 @@ Chaque visa est un **tutoriel** d'une mécanique de la ville, dans l'ordre qu'on
 **32. `rendez-vous-de-nuit`: La nuit avant** (6 min)
 - *Déclencheur:* `bureau-511`.
 - *Objectif:* « Sois à la voie 9 bis à 5 h 12: Corbière t'y attend. »
-- *Faire:* le temps de préparer la nuit: dormir tôt, ou veiller sur le balcon. On peut jouer de la musique; Lazare tape deux coups (la mesure). À 4 h 50, les deux descendent à pied à la gare par la rue de la Lampisterie.
-- *Rattrapage:* si la nuit est ratée (réveil à 6 h), l'étape est rattrapée la nuit suivante: Corbière écrit « Je vous attendrai tous les soirs ». Aucune perte.
+- *Faire:* le temps de préparer la nuit: dormir tôt, ou veiller sur le balcon. On peut jouer de la musique; Lazare tape deux coups (la mesure). Si les deux se couchent pendant l'étape, le sommeil s'arrête à 4 h 45 (un mot de Corbière glissé sous la porte: « Je vous réveille, excusez-moi »); à 4 h 50, les deux descendent à pied à la gare par la rue de la Lampisterie.
+- *Rattrapage:* se coucher ne fait jamais manquer 5 h 12 pendant cette étape. Si le duo n'est pas à la voie 9 bis à 5 h 12 (resté ailleurs en ville), l'étape est rattrapée la nuit suivante: Corbière écrit « Je vous attendrai tous les soirs ». Aucune perte.
 
 **33. `nuit-9bis`: Voie gardée** (20 min) [à deux]
 - *Déclencheur:* arrivée à la voie 9 bis à 5 h 12.
@@ -345,7 +345,7 @@ Chaque visa est un **tutoriel** d'une mécanique de la ville, dans l'ordre qu'on
 **36. `piece-photo`: La photo de Lucie** (14 min)
 - *Déclencheur:* `dossier`.
 - *Objectif:* « Écris à Lucie, à Aubrune: il te faut sa photo de la lueur. Remets ta lettre à Corbière, au bureau 511 (17 h à 19 h): elle part dans le sac du 5 h 12. »
-- *Faire:* deux voies au choix. **Par le sac du 5 h 12**: la lettre part la nuit suivante par la fenêtre du 512; l'autorail est à 5 h 12 partout où il s'arrête, sans durée de trajet. Le jour même, Firmin répond par **télégramme** (texte au fichier 07); le carnet affiche alors « La photo arrive demain par le 5 h 12 ». Firmin renvoie par l'autorail de 5 h 12 suivant la **photo de Lucie** (la traînée claire, les carrés réguliers, D18) et un mot de Lucie (« Je ris, mais bon. »), que Corbière remonte par la fenêtre du 512 et remet au bureau 511. **Par le train**: l'autorail de 5 h 12, départ de la voie 9 bis, les deux sur le marchepied (règle du train); Lucie remet la photo sur le quai d'Aubrune (scène rapide); retour par le 5 h 12 suivant. Le dépôt du dossier (`depot`) attend la photo dans les deux cas; `piece-indicateur` se joue pendant l'attente.
+- *Faire:* deux voies au choix. **Par le sac du 5 h 12**: la lettre part la nuit suivante par la fenêtre du 512; l'autorail passe à 5 h 12 à Hautefonte comme à Aubrune. Le jour même, Firmin répond par **télégramme** (texte au fichier 07); le carnet affiche alors « La photo arrive demain par le 5 h 12 ». Firmin renvoie par l'autorail de 5 h 12 suivant la **photo de Lucie** (la traînée claire, les carrés réguliers, D18) et un mot de Lucie (« Je ris, mais bon. »), que Corbière remonte par la fenêtre du 512 et remet au bureau 511. **Par le train**: l'autorail de 5 h 12, départ de la voie 9 bis, les deux sur le marchepied (règle du train); même règle de sommeil qu'à l'étape `rendez-vous-de-nuit` (si les deux se couchent, réveil à 4 h 45 par le mot de Corbière, descente à pied à 4 h 50: se coucher ne fait jamais manquer 5 h 12); Lucie remet la photo sur le quai d'Aubrune (scène rapide); retour par le 5 h 12 suivant. Le dépôt du dossier (`depot`) attend la photo dans les deux cas; `piece-indicateur` se joue pendant l'attente.
 - *Objets:* photo (D18), télégramme de Firmin (un seul, lu au conseil). *Récompense:* amitié de Lucie (+20). *Rattrapage:* aucun.
 
 **37. `piece-indicateur`: L'Indicateur et le banc** (16 min)
@@ -432,7 +432,7 @@ Chaque visa est un **tutoriel** d'une mécanique de la ville, dans l'ordre qu'on
 **47. `billets`: Voie 9 bis, 5 h 12** (2 min, scène finale)
 - *Déclencheur:* après `bureau-512`.
 - *Objectif:* « Passe la nuit suivante à la voie 9 bis: l'autorail de 5 h 12 t'attend. »
-- *Faire:* scène `en-voiture-2`: l'autorail, Anatole qui lève sa casquette depuis le marchepied, le poinçon sur les billets: « Combe-Veilleuse. Complet. » Les deux montent; la ville s'éteint dans la vitre; les douze horloges sonnent à l'unisson, y compris la douzième. Fin de l'histoire de Hautefonte: le voyage est un choix, on peut rester dans la ville et finir les suites avant (comme à Aubrune: « quand on veut »).
+- *Faire:* même règle de sommeil qu'à l'étape `rendez-vous-de-nuit`: si les deux se couchent, le sommeil s'arrête à 4 h 45 (le mot de Corbière glissé sous la porte), à 4 h 50 ils descendent à pied à la gare par la rue de la Lampisterie; se coucher ne fait jamais manquer 5 h 12. Scène `en-voiture-2`: l'autorail, Anatole qui lève sa casquette depuis le marchepied, le poinçon sur les billets: « Combe-Veilleuse. Complet. » Les deux montent; la ville s'éteint dans la vitre; les douze horloges sonnent à l'unisson, y compris la douzième. Fin de l'histoire de Hautefonte: le voyage est un choix, on peut rester dans la ville et finir les suites avant (comme à Aubrune: « quand on veut »).
 - *Récompense:* la carte de la ligne complétée. *Rattrapage:* départ possible à toute nuit.
 
 ## 8. Ce que débloque la suite

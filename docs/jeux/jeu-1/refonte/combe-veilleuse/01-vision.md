@@ -78,7 +78,7 @@ La cible de 15 h du cahier est tenue (14 h 17 à 14 h 22 d'étapes, plus la vie 
 | 12 à 28 | Jour, ensemble: chantier léger, potager de la gare, une toile cirée coupée pour la future malle. Au crépuscule qui suit une étape de suite, un vivant monte voir la fumée (Perrine, par exemple, après la fondue). |
 | 28 à 30 | 20 h 30: la fenêtre du haut s'allume. On prend la Veilleuse et le Cornet. |
 | 30 à 55 | Nuit, 20 minutes de jeu: la Grand-Rue à allumer avant minuit (l'un lève la lanterne pour détourner les soupirs, l'autre allume), puis la table de Zénaïde: l'un voit qu'elle tape du pied, l'autre l'entend marmonner « trop de sel »; on goûte la fondue, on lui dit ce qu'on goûte. |
-| 55 à 70 | Nuit, suite: l'un tient le Cornet et entend Anselme chuchoter l'adresse d'une boîte qu'il n'a jamais osé ouvrir; l'autre, à la Veilleuse, voit où elle se trouve. On échange les rôles à 2 h. |
+| 55 à 70 | Nuit, suite: l'un tient le Cornet et entend Aurèle chuchoter l'adresse d'une boîte qu'il n'a jamais osé ouvrir; l'autre, à la Veilleuse, voit où elle se trouve. On échange les rôles à 2 h. |
 | 70 à 75 | 5 h 12: tous sur le quai, l'autorail passe, on le suit des yeux. Sauvegarde au coucher. |
 
 ## 6. Ce que le lieu apporte comme fin au jeu

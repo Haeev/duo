@@ -258,7 +258,7 @@ Les fêtes sont décrites en 08 §5. Leurs mini-jeux ne sont jamais obligatoires
 **8.2 Le rondo et la valse d'ouverture (Bal du kiosque, nuit, environ 4 minutes).**
 1. Le rondo est le mini-jeu de musique à deux du cahier (rythme à quatre touches): l'un tient Q et S, l'autre D et F, pendant 3 minutes, aux fenêtres du cahier.
 2. La baguette d'Amédée, visible à la Veilleuse, donne le tempo; les ralentis s'annoncent au Cornet (« rall... »).
-3. La valse d'ouverture (celle que Zita a apprise aux joueurs, ou Simone à défaut, 06): quatre mesures à trois temps; le porteur de la Veilleuse appuie sur Espace au premier temps, le porteur du Cornet aux deux suivants; un pas manqué fait reprendre la mesure, rien de plus.
+3. La valse d'ouverture (celle que Zita a apprise aux joueurs, ou Sidonie à défaut, 06): quatre mesures à trois temps; le porteur de la Veilleuse appuie sur Espace au premier temps, le porteur du Cornet aux deux suivants; un pas manqué fait reprendre la mesure, rien de plus.
 4. Échange marqué entre le rondo et la valse. Si la fanfare d'Aubrune est venue, elle ajoute des instruments au son, sans touche de plus.
 5. Seul: la Lyre tient la seconde moitié du rondo, et le joueur fait les trois temps de la valse.
 

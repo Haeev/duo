@@ -181,7 +181,7 @@ Capucine (été), Géranium (printemps, été), Pensée (hiver, printemps), Œil
 | 5 | Gratin du primeur | Raymonde (braderie) | première Grande braderie (2.1) | four | |
 | 6 | Fromage chaud aux noix | Raymonde | amitié 2 cœurs | four | hiver (noix en bocal le reste de l'année) |
 | 7 | Pissaladière de Marius | suite 5 | lettre de Marius, après la suite 5 | four | |
-| 8 | Œufs en gelée du Terminus | Fernand | amitié 2 cœurs | plan | |
+| 8 | Œufs en gelée du Terminus | Hippolyte | amitié 2 cœurs | plan | |
 | 9 | Salade du jardin des simples | Cyprien | amitié 1 cœur, en lui rapportant un papillon | plan | |
 | 10 | Tarte aux mirabelles | Hortense | invitation au salon de thé (lettre 9 de la section 6) | four | mirabelles en bocal hors été |
 | 11 | Chocolat de Hortense | fête d'hiver | première fête des Vitrines (2.4) | plaque | |
@@ -193,7 +193,7 @@ Trophée: le livre de recettes du Terminus.
 
 ### 3.6 Cartes postales et photos (12)
 
-Tour de l'Horloge (de la place; jour, beau), Hall aux douze horloges (matin), Voie 9 bis (5 h à 6 h), Canal du pont tournant (soir), Péniche *Marguerite* (aube), Place des Arcades (pluie), Vitrine du Bazar (la nuit, éclairée), La Gantière (23 h), Belvédère (panorama, brume), Tour hertzienne (vent), Tram n° 7 Gisèle (matin), Balcon du cinquième (coucher de soleil). Chaque carte se vend 1,20 € au kiosque; trophée: le présentoir de cartes de Nanou. **Comment on l'obtient:** par la photo de rue, une carte par sujet cadré à son heure et par sa météo; chaque carte reçoit un **tampon** d'Aubier quand on a résolu l'enquête du quartier qu'elle montre (12 tampons pour 12 cartes, collection de 02 §6).
+Tour de l'Horloge (de la place; jour, beau), Hall aux douze horloges (matin), Voie 9 bis (5 h à 6 h), Canal du pont tournant (soir), Péniche *Marguerite* (aube), Place des Arcades (pluie), Vitrine du Bazar (la nuit, éclairée), La Gantière (23 h), Belvédère (panorama, brume), Tour hertzienne (vent), Tram n° 7 Gisèle (matin), Balcon du cinquième (coucher de soleil). Chaque carte se vend 1,20 € au kiosque; trophée: le présentoir de cartes de Nanou. **Comment on l'obtient:** par la photo de rue, une carte par sujet cadré à son heure et par sa météo; chaque carte reçoit un **tampon** d'Aubier à la clôture de sa suite (`le-carnet` de la suite 2), si elle est déjà au carnet; chaque carte prise ensuite est tamponnée quand on la montre au commissariat des Quais (8 h à 20 h) (12 tampons pour 12 cartes, collection de 02 §6).
 
 ### 3.7 Musiques (8)
 

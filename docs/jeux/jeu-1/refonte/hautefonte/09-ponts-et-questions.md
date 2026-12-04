@@ -19,13 +19,13 @@ Tout ce qui suit **existe déjà** dans les données et les écritures d'Aubrune
 | Firmin voulait une mutation à Hautefonte (« douze voies, une horloge par quai ») | `firmin-mutation` | le hall aux douze horloges (la douzième arrêtée sur 5 h 12) |
 | Colette a fait son pensionnat à Hautefonte (« Mlle Colette Lafon, pensionnat de Hautefonte ») | `colette-recette` | une carte postale du pensionnat chez Hortense (clin d'œil possible) |
 | Marthe: l'aiguilleur muté à Hautefonte en 1969 | `marthe-secret-lettre` | un bureau du siège porte son nom (clin d'œil possible, non écrit) |
-| Honorine a « dansé avec un préfet à Hautefonte » (mensonge) | `honorine-absence` | **Éléonore** peut en rire (« Il s'appelait Préfet. ») |
+| Honorine a « dansé avec un préfet à Hautefonte » (mensonge) | `honorine-absence` | **Éléonore** peut en rire (« Un préfet qui valse, ça se remarque. ») |
 | Solange, ancienne du théâtre | `ecriture-habitants.md` | **Zita Marchetti**, son amie de coulisses (lettre de Solange) |
 | Lucie, photo de la lueur (traînée claire, carrés réguliers) | `la-pose-longue`, `des-fenetres` | photo D18 (manche 2 du conseil, avec l'Indicateur D17); mot de Lucie « Je ris, mais bon. » |
 | Les « douze lignes livrées » de la halte d'Aubrune, la gratification de 20 € | `compagnie-gratification` | tableau de commande du service des haltes (08, section 7) |
 | Le sac à dos (10 cases) donné par Solange; tout le sac persiste | `solange-sac-a-dos` | sacs de 15 à Galtier |
 | Le train gratuit avec la carte de ligne, 2 h | cahier 4.1 | commande des haltes, voyage d'Aubrune |
-| Le Contrôleur arrive à Aubrune chaque nuit de 5 h 12 à 5 h 45 | `autorail-de-5h12` | Anatole à la voie 9 bis à la même heure; **c'est le même autorail**. L'autorail est à 5 h 12 partout où il s'arrête, sans durée de trajet; il n'obéit pas à la règle des 2 heures |
+| Le Contrôleur arrive à Aubrune chaque nuit de 5 h 12 à 5 h 45 | `autorail-de-5h12` | Anatole à la voie 9 bis à la même heure; **c'est le même autorail**. L'autorail passe à 5 h 12 à Hautefonte comme à Aubrune, sans durée entre les deux; il arrive à Combe-Veilleuse à 6 h 30; il n'obéit pas à la règle des 2 heures |
 
 **Ce que Hautefonte ajoute à Aubrune sans le modifier** (à valider par le manager): une réplique d'Aubrune pour que Lucie et Firmin répondent à la lettre de Hautefonte (étape `piece-photo`: la lettre de Lucie part par le sac du 5 h 12, remise à Corbière au bureau 511; la photo revient « demain par le 5 h 12 »), le télégramme unique de Firmin (« Lettre reçue. Stop. Photo suit par le 5 h 12. Stop. J'ai tenu ce registre six semaines. Même écriture. Stop. Firmin. »; la lettre 1 de Firmin, au fichier 08, garde « Ligne en service. Horaire respecté. Radis arrosés... »), la lettre de Solange présentant Zita. Ce sont des **ajouts** d'écriture, pas des corrections.
 
@@ -35,7 +35,7 @@ Tout ce qui suit **existe déjà** dans les données et les écritures d'Aubrune
 
 ### 2.1 Noms et lieux
 
-- **Combe-Veilleuse** n'est nommé qu'à la fin de la suite principale (étape `bureau-512`: les deux billets). Avant, on dit « là-haut, dans la montagne », « la Combe », « le kiosque » (la danseuse), et le tampon des partitions est délavé: « Fanfare de la ...be-V...use, 1987 ».
+- **Combe-Veilleuse** n'est nommé qu'à la fin de la suite principale (étape `bureau-512`: les deux billets). Avant, on dit « là-haut, dans la montagne », « la Combe », « le kiosque » (la danseuse), et le tampon des partitions est délavé: « Lyre de ...be-V...use, 1987 » (lisible ensuite « Lyre de Combe-Veilleuse »).
 - **La voie 9 bis** est l'unique quai de départ de nuit à Hautefonte. L'autorail de 5 h 12 s'y arrête; les billets de Combe-Veilleuse s'y poinçonnent. La fenêtre du bureau 512 donne sur cette voie (côté cour du siège); un escalier de secours en fonte descend de la fenêtre au petit quai. Pour le voyage: autorail de 5 h 12 depuis la voie 9 bis, retour au 5 h 12 suivant.
 - **Zita Marchetti** (46 ans, Hautefonte) a grandi à Combe-Veilleuse, partie à seize ans avec sa famille « par la route de la vallée », avant la fin du bal. Elle devait danser **la dernière valse** du bal de la fanfare avec **un garçon qui ne savait pas valser** (nom non donné: à choisir par l'auteur de Combe). Son nom de famille est celui de sa mère.
 - **Valcourt (le directeur)**: son père était garde-barrière d'**une halte de la Petite Ligne « que la Compagnie a rayée de ses cartes »**; il propose à l'auteur de Combe de la situer entre Aubrune et Combe-Veilleuse (nom suggéré: la **halte des Genêts**), avec un lumignon à la barrière comme à Aubrune.
@@ -46,15 +46,13 @@ Tout ce qui suit **existe déjà** dans les données et les écritures d'Aubrune
 | Objet | Où il est né | À utiliser à Combe |
 |---|---|---|
 | **Deux billets de Combe-Veilleuse**, nominatifs, « aller simple, valable la nuit » | bureau 512 | à poinçonner au 5 h 12; le Contrôleur compte « Complet » |
-| **Le carnet de bal** de la mère de Zita: **douze noms** (quatre sont écrits par Hautefonte, huit sont laissés à l'auteur de Combe) | suite 4, étape `le-carnet` | les danseurs du bal; les noms de Hautefonte à confirmer par l'auteur de Combe (liste ci-dessous) |
+| **Le programme du dernier bal** | suite 4, étape `le-carnet` | le carnet de bal et ses noms sont à Combe (`les-deux-bancs`) |
 | **La valse « La Dernière »** (partition reconstituée, collection musiques) | suite 4 | la musique du dernier bal; le chef de la fanfare doit la reconnaître |
-| **Le tampon délavé** « Fanfare de la ...be-V...use, 1987 » | suite 4 | la fanfare du kiosque |
+| **Le tampon délavé** « Lyre de ...be-V...use, 1987 » (lisible ensuite « Lyre de Combe-Veilleuse ») | suite 4 | la fanfare du kiosque |
 | **Une chaussure de bal**, gauche, ancienne, trouvée sous la péniche (si l'enquête 1 est faite) | suite 2, enquête 1 | une des chaussures du bal: la droite est à Combe (clin d'œil) |
-| **Le sac postal** de nuit: échangé chaque nuit à 5 h 12 **par la fenêtre du bureau 512**, dans les deux sens, entre Corbière (dans le 512) et Anatole (resté sur le marchepied); Corbière ne remet rien sur le quai et ne prend pas de tram à l'aube; **416 lettres retournées** dans le bureau 512 | acte 4 et acte 5 | Émile écrit toujours, à la main; ses lettres partent de Combe par le même autorail; Corbière les tape et les poste sans savoir qui les écrit; Émile apprend le compte des lettres revenues par Anatole |
+| **Le sac postal** de nuit: échangé chaque nuit à 5 h 12 **par la fenêtre du bureau 512**, dans les deux sens, entre Corbière (dans le 512) et Anatole (resté sur le marchepied): le sac descend et remonte au bout d'une corde à poulie fixée sous la fenêtre du 512: Corbière la manœuvre d'en haut, Anatole décroche et raccroche le sac depuis le marchepied; Corbière ne remet rien sur le quai et ne prend pas de tram à l'aube; **416 lettres retournées** dans le bureau 512 | acte 4 et acte 5 | Émile écrit toujours, à la main; ses lettres partent de Combe par le même autorail; Corbière les tape et les poste sans savoir qui les écrit; Émile apprend le compte des lettres revenues par Anatole |
 | **La classification de la ligne**: fait `hautefonte.ligne.classee` | conseil | la Petite Ligne est classée en service: Combe-Veilleuse est de nouveau un **terminus officiel** |
 | **La carte de la ligne complétée** (Hautefonte, Aubrune, Combe, avec un trait en pointillé vers « la halte des Genêts ») | `billets` | l'itinéraire du voyage |
-
-Noms proposés pour le carnet de bal (à valider ou à remplacer): **Léopold** (clarinette), **Mme Gérandine**, **un garçon de Combe** (celui qui ne sait pas valser; Combe le nomme: Hugo Roche), **Zélie Brunet**. Les huit autres sont à écrire par l'auteur de Combe. Le carnet est déjà lisible: Hautefonte n'écrit que l'idée et quatre noms.
 
 ### 2.3 Faits à lire
 
@@ -70,7 +68,7 @@ Noms proposés pour le carnet de bal (à valider ou à remplacer): **Léopold** 
 
 - **Le soir**: il poste une lettre à la boîte jaune de la rue des Glycines (Cyprien voit le manteau gris y poster après 22 h 18). Il habite le pavillon n° 3, rue des Glycines (Hauteurs); Valcourt habite aux Hauteurs, à l'orée du parc, côté arrêt; ils se saluent sans se parler.
 - **La nuit**: dernière rame de la Ceinture (23 h 30 aux Hauteurs, 23 h 40 à la Gare), puis entrée par la fenêtre du 512 et l'escalier de secours en fonte.
-- **5 h 12**: échange du sac postal par la fenêtre, avec Anatole sur le marchepied.
+- **5 h 12**: échange du sac postal par la fenêtre, avec Anatole sur le marchepied: le sac descend et remonte au bout d'une corde à poulie fixée sous la fenêtre du 512: Corbière la manœuvre d'en haut, Anatole décroche et raccroche le sac depuis le marchepied.
 - **Vers 6 h 55**: boîte jaune de la place de la Gare (levée de 8 h), puis il entre au siège. **7 h**: il est aux archives.
 
 ## 3. Écarts avec le cahier: des PROPOSITIONS
@@ -79,7 +77,7 @@ Chacun est signalé comme **proposition** au client; en attendant sa réponse, l
 
 | # | Écart | Passage du cahier | Proposition | Raison |
 |---|---|---|---|---|
-| P1 | **Corbière relaie les lettres d'Émile** (manuscrites, il les tape sans savoir qui les écrit, il poste, il paie l'annonce chaque mars par un ordre permanent) | 6.5 (« Quelqu'un écrit encore au nom d'Émile ») et 6.6 (Émile a envoyé plus de 400 lettres d'embauche) | l'archiviste est le relais à Hautefonte; le sac postal s'échange la nuit par la fenêtre du 512, avec Anatole resté sur le marchepied | donne un auteur humain aux lettres et un sens au « Il répare depuis trente ans » |
+| P1 | **Corbière relaie les lettres d'Émile** (manuscrites, il les tape sans savoir qui les écrit, il poste, il paie l'annonce chaque mars par un ordre permanent) | 6.5 (« Quelqu'un écrit encore au nom d'Émile ») et 6.6 (Émile a envoyé plus de 400 lettres d'embauche) | l'archiviste est le relais à Hautefonte; le sac postal s'échange la nuit par la fenêtre du 512, avec Anatole resté sur le marchepied (le sac descend et remonte au bout d'une corde à poulie fixée sous la fenêtre du 512: Corbière la manœuvre d'en haut, Anatole décroche et raccroche le sac depuis le marchepied) | donne un auteur humain aux lettres et un sens au « Il répare depuis trente ans » |
 | P2 | **25 habitants écrits** au lieu de 20 | 4.9 et décision du 10 novembre (« 20 habitants écrits par lieu ») | 25 écrits plus 4 secondaires | une métropole, six mécaniques et six suites en demandent chacune 2 ou 3; chaque habitant a sa raison d'être (fichier 04, section 5) |
 | P3 | **Le bureau 512 devient une pièce** accessible et décorable | 4.2 (appartement: aucun agrandissement) | une petite pièce de la Compagnie (16 m²), après le conseil, décorable, avec la collection « Lettres de la ligne » (56 lettres écrites, une par jour de l'année du jeu; 416 lettres sont revenues dans la pièce) | il manquait un lieu de mémoire pour les lettres revenues; ce n'est pas un agrandissement du logement |
 | P4 | **Fêtes le dimanche 14** de chaque saison | 4.7 (fêtes nommées, sans date) | dimanche 14 (jours 14, 28, 42, 56), 10 h à 22 h ou 2 h | Aubrune a ses fêtes le samedi 13; Hautefonte le dimanche, jour de fermeture des commerces |
@@ -92,7 +90,7 @@ Chacun est signalé comme **proposition** au client; en attendant sa réponse, l
 | P11 | **Six mécaniques propres à la ville** | demande du client du 2026-12-04 | fichier 02; ordre de production: Rapprochements, correspondances, Midi pile, puis la Vitrine; Poste et Tournée en prototypes séparés (la Tournée, « à repenser », se joue en variante scène dans l'histoire) | nouveauté du lieu |
 | P12 | **Les « visas » comme tutoriel** | 6.5 (« badge provisoire ») | quatre visas, quatre tutoriels de mécaniques | l'attente administrative devient un parcours |
 | P13 | **Une chaussure de bal** (enquête 1) et un **tampon délavé** (suite 4) comme indices pour Combe | 6.6 (« Le dernier bal ») | clins d'œil, jamais obligatoires | prépare Combe sans l'imposer |
-| P14 | **La friture du canal** (repas spécial de Hautefonte) et **« friture de la Baronne »** (Aubrune: « recette de la friture ») | 4.4 et 6.4 | **renommer la recette d'Aubrune** en « friture de la Baronne » (une friture de perche) pour qu'elle ne fasse pas doublon | éviter deux plats du même nom |
+| P14 | **La friture du canal** (repas spécial de Hautefonte) | 4.4 et 6.4 | La friture du canal (Hautefonte) ne fait pas doublon avec la Friture d'ablettes d'Aubrune (autre poisson, autre nom): rien à renommer. | les données d'Aubrune font foi |
 | P15 | **Le siège est voisin de la gare, pas dans la gare** | 6.5 (écart signalé) | le siège est à 40 m du hall, sur la place; la fenêtre du 512 donne sur la voie 9 bis, côté cour; Corbière est aux archives dès 7 h | permet la boîte jaune du matin place de la Gare et l'entrée nocturne par la fenêtre |
 
 ## 4. Contraintes respectées, à relire

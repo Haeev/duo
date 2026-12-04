@@ -43,7 +43,7 @@ Auteur: game-designer, 2026-12-04. Vingt-cinq habitants écrits en fiche complè
 | 24 | Éléonore de Saint-Vallier | 87 | présidente honoraire du conseil | Hauteurs | `shy` (clavecin) | la voix décisive |
 | 25 | Cyprien Aubépin | 58 | jardinier du parc et colombophile | Hauteurs | `soft` (pipeau grave) | le parc, les pigeons |
 
-Habitants secondaires: Philomène Rousselot (19, apprentie du Bazar), Fernand Lacaze (61, maître d'hôtel de la brasserie), Édith Sauvage (80, comédienne retraitée), Édouard Lamy (69, auteur du feuilleton). Voir la section 3.
+Habitants secondaires: Philomène Rousselot (19, apprentie du Bazar), Hippolyte Lacaze (61, maître d'hôtel de la brasserie), Édith Sauvage (80, comédienne retraitée), Édouard Lamy (69, auteur du feuilleton). Voir la section 3.
 
 ## 2. Les 25 habitants
 
@@ -61,7 +61,7 @@ Habitants secondaires: Philomène Rousselot (19, apprentie du Bazar), Fernand La
 **2. Alphonse Corbière, 63 ans, archiviste en chef** (bureau 511, archives).
 - **Caractère.** Obligeant jusqu'à la gêne, effacé, il s'excuse avant de parler, griffonne des marginales drôles sur chaque document. Il a l'air de n'avoir jamais rien fait de mal et passe sa vie à réparer. Il est le meilleur ami que les gardes aient à Hautefonte, et le voleur.
 - **Répliques types.** « Excusez-moi, je ne voudrais pas vous déranger... mais vous dérangez très peu. Entrez. » / « Une marginale ? Oui. C'est ma seule fantaisie. Les cotes ne s'en plaignent pas. » / « Les archives regrettent de n'avoir plus rien à archiver depuis 1990. Elles ont de la place. »
-- **Journée.** 5 h 12 échange le sac postal par la fenêtre du 512 (côté voie 9 bis), dans les deux sens, avec Anatole resté sur le marchepied; vers 6 h 55 poste une lettre à la boîte jaune de la place de la Gare (levée de 8 h), puis entre au siège; 7 h descend aux archives; 9 h à 17 h archives et salle de lecture; 12 h déjeuner d'un sandwich dans la salle Ouest; 14 h à 15 h il somnole dans la salle Ouest, la tête sur une cote (« la lecture ne s'arrête pas, moi si »); 17 h à 19 h bureau 511 (il dit qu'il range); 19 h à 20 h tram (Ceinture) jusqu'aux Hauteurs, pavillon n° 3; le soir il poste une lettre à la boîte jaune du coin de la rue des Glycines; 23 h 30 dernière rame de la Ceinture aux Hauteurs, 23 h 40 à la Gare, puis il entre au siège sur la pointe des pieds par la fenêtre du 512 (escalier de secours en fonte depuis la voie 9 bis) et tape à la machine jusque vers 2 h, ce que personne ne sait, puis dort dans le fauteuil du 512 jusqu'au sac de 5 h 12. Dimanche: jardinage à son pavillon.
+- **Journée.** 5 h 12 échange le sac postal par la fenêtre du 512 (côté voie 9 bis), dans les deux sens, avec Anatole resté sur le marchepied (le sac descend et remonte au bout d'une corde à poulie fixée sous la fenêtre du 512: Corbière la manœuvre d'en haut, Anatole décroche et raccroche le sac depuis le marchepied); vers 6 h 55 poste une lettre à la boîte jaune de la place de la Gare (levée de 8 h), puis entre au siège; 7 h descend aux archives; 9 h à 17 h archives et salle de lecture; 12 h déjeuner d'un sandwich dans la salle Ouest; 14 h à 15 h il somnole dans la salle Ouest, la tête sur une cote (« la lecture ne s'arrête pas, moi si »); 17 h à 19 h bureau 511 (il dit qu'il range); 19 h à 20 h tram (Ceinture) jusqu'aux Hauteurs, pavillon n° 3; le soir il poste une lettre à la boîte jaune du coin de la rue des Glycines; 23 h 30 dernière rame de la Ceinture aux Hauteurs, 23 h 40 à la Gare, puis il entre au siège sur la pointe des pieds par la fenêtre du 512 (escalier de secours en fonte depuis la voie 9 bis) et tape à la machine jusque vers 2 h, ce que personne ne sait, puis dort dans le fauteuil du 512 jusqu'au sac de 5 h 12. Dimanche: jardinage à son pavillon.
 - **Adore:** une plume de héron (il écrit à la plume); aime: thé noir, soupe aux herbes, carte postale d'Aubrune; déteste: le goujon (« trop d'arêtes pour un homme poli »).
 - **Secret.** (2 cœurs, après `nuit-9bis`) Il a été comptable: il a écrit l'ordre de suppression du train de nuit, la veille de la fermeture. (4 cœurs, après `nuit-9bis`) Depuis trente ans il tape et poste des lettres manuscrites de la main du chef de ligne, sans savoir qui les écrit, et paie l'annonce du recrutement chaque mars par un ordre permanent, qu'il a « oublié » d'annuler. Esquive avant `nuit-9bis`: « Un secret ? J'en ai un, poli et bien rangé. Pas encore. Excusez-moi. »
 - **Liens.** Respecte Valcourt, qu'il a connu stagiaire; Prudence l'adore; Aubier l'a toujours trouvé « louche et charmant ». **Avec Aubrune:** il connaît Firmin par ses lettres; c'est lui qui tape les lettres manuscrites d'Émile, sans savoir qui les écrit; il n'a jamais parlé à Émile (voir le fichier 09, ponts).
@@ -91,7 +91,7 @@ Habitants secondaires: Philomène Rousselot (19, apprentie du Bazar), Fernand La
 - **Journée.** 6 h marché aux Halles; 7 h ouvre; 9 h à 11 h 30 préparation; 12 h à 14 h coup de feu (**Midi pile**); 14 h à 18 h cuisine tranquille; 19 h à 21 h service du soir (semaine); 22 h ferme; dimanche: messe de la gare (il n'y va pas, il y livre).
 - **Adore:** le sandre; aime: tarte aux pommes, œuf roux; déteste: une assiette qui revient en cuisine.
 - **Secret.** (2 cœurs) Il ne sait pas lire les recettes: il les connaît par cœur. (4 cœurs) Chaque nuit il laisse sur la table du fond un couvert et une assiette: « Pour qui arrive en retard. » La table des oubliés; l'assiette est vide chaque matin.
-- **Liens.** Fernand (maître d'hôtel) l'adore; Valcourt est son client le plus fidèle; Corbière déjeune à la salle Ouest, pas chez lui. **Avec Aubrune:** il connaît le Contrôleur (« un homme qui ne mange jamais et qui paie toujours »).
+- **Liens.** Hippolyte (maître d'hôtel) l'adore; Valcourt est son client le plus fidèle; Corbière déjeune à la salle Ouest, pas chez lui. **Avec Aubrune:** il connaît le Contrôleur (« un homme qui ne mange jamais et qui paie toujours »).
 - **Arc.** Printemps: bruyant. Été: il s'invite au Bal des quais. Automne: il cuisine en direct au Salon de la radio. Hiver: sa table des oubliés est la table de tout le monde aux Vitrines.
 
 **6. Nanou Quinton, 78 ans, kiosquière** (`gare-kiosque`).
@@ -157,7 +157,7 @@ Habitants secondaires: Philomène Rousselot (19, apprentie du Bazar), Fernand La
 - **Journée.** 9 h pêche (marché); 10 h à 11 h 30 préparation; 11 h 30 à 14 h coup de feu; 15 h à 17 h repos; 17 h à 21 h service du soir; lundi fermé; dimanche pleine.
 - **Adore:** le goujon frais; aime: sandre, citron; déteste: la précipitation.
 - **Secret.** (2 cœurs) Sa pâte garde un sel envoyé par sa sœur qui vit à la mer. (4 cœurs) Son mari Minh est parti ouvrir un restaurant au sud: ils s'écrivent chaque jour sur des cartes postales, dont on voit l'étagère. Elle ne dira jamais « il me manque ».
-- **Liens.** Éloi (fournisseur), Léonce (rival cordial), Aubier. **Avec Aubrune:** la recette de la **friture du canal** n'est pas celle de la Baronne (Aubrune): la sienne est à deux postes.
+- **Liens.** Éloi (fournisseur), Léonce (rival cordial), Aubier. **Avec Aubrune:** la recette de la **friture du canal** n'est pas la friture d'ablettes d'Aubrune: la sienne est à deux postes.
 - **Arc.** Printemps: affairée. Été: friture du Bal. Automne: bouillon. Hiver: friture « chaude » sur les quais.
 
 **13. Mamadou Keïta, 51 ans, directeur des Bains du Port.**
@@ -286,7 +286,7 @@ Habitants secondaires: Philomène Rousselot (19, apprentie du Bazar), Fernand La
 | Habitant | Rôle | Écriture |
 |---|---|---|
 | **Philomène Rousselot**, 19 ans | apprentie du Bazar, tient le comptoir dès la 3e étoile, tic: « bref » | 4 bonjours, 3 répliques de vitrine, une confidence |
-| **Fernand Lacaze**, 61 ans | maître d'hôtel de la brasserie, majestueux (« le service est servi ») | 4 bonjours, 6 répliques de service |
+| **Hippolyte Lacaze**, 61 ans | maître d'hôtel de la brasserie, majestueux (« le service est servi ») | 4 bonjours, 6 répliques de service |
 | **Édith Sauvage**, 80 ans | ancienne voix de Mme Valentine du feuilleton, connue d'Édouard, sourde, lit le journal à voix haute; elle habite sous les glycines, à deux maisons de chez Édouard (Hauteurs) | 2 scènes, une dernière réplique enregistrée |
 | **Édouard Lamy**, 69 ans | auteur du feuilleton de minuit, se cache; il écrit la nuit à Édith « pour la réentendre lire » | 3 scènes, un manuscrit |
 

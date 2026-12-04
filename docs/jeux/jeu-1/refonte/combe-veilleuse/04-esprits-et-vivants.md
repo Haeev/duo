@@ -5,7 +5,7 @@ Quinze esprits, neuf vivants qui reviennent, Émile, plus le Contrôleur et douz
 ## 0. Règles communes aux esprits
 
 - **Âge**: l'âge où ils se montrent (la forme qu'ils portent). « Au terminus depuis »: l'année où ils y sont arrivés (jamais « mort », toujours « arrivé »). Tous sont arrivés **après la fermeture du 14 octobre 1987** (un esprit qui part en voyage avant cette date prend le 5 h 12).
-- **Chronologie du bruit** (référence pour 03, 05 et 07). Le 14 octobre 1987, la ligne ferme; Aglaé arrive la nuit même, seule: le bruit commence par une dame qui réclame du thé sur le quai. Les autres arrivent un à un (tableau de la section 1): Oscar en 1990; Titouan, Mélie et Clothilde en janvier 1991, Théophile à l'hiver 1991, Ernestine à la fin de 1991; Barthélemy en 1993, Amédée en 1995, Zénaïde en 1996, Anselme en 1999, Joseph en 2001, Célestin et Léontine en 2003, Gaétan en 2006. **Les plaintes de bruit s'étalent de 1987 à 2004 et grossissent à chaque arrivée** (« une de plus à chaque arrivée »): 31 plaintes en tout, une par famille partie, la dernière en 2004. Ernestine, encore vivante, signe en septembre 1991 le rapport de salubrité (« le village inhabitable la nuit »), qui compte les neuf plaintes reçues depuis 1987. Aucune phrase ne met en 1987 un village bruyant ni une vague de plaintes: en 1987, il n'y a qu'une voix et les premiers départs. « Trente ans » n'appartient qu'à Aglaé et aux phrases collectives (« trente ans de retard », le 5 h 12); chaque autre esprit compte depuis son arrivée.
+- **Chronologie du bruit** (référence pour 03, 05 et 07). Le 14 octobre 1987, la ligne ferme; Aglaé arrive la nuit même, seule: le bruit commence par une dame qui réclame du thé sur le quai. Les autres arrivent un à un (tableau de la section 1): Oscar en 1990; Titouan, Mélie et Clothilde en janvier 1991, Théophile à l'hiver 1991, Ernestine à la fin de 1991; Barthélemy en 1993, Amédée en 1995, Zénaïde en 1996, Aurèle en 1999, Joseph en 2001, Célestin et Léontine en 2003, Gaétan en 2006. **Les plaintes de bruit s'étalent de 1987 à 2004 et grossissent à chaque arrivée** (« une de plus à chaque arrivée »): 31 plaintes en tout, une par famille partie, la dernière en 2004. Ernestine, encore vivante, signe en septembre 1991 le rapport de salubrité (« le village inhabitable la nuit »), qui compte les neuf plaintes reçues depuis 1987. Aucune phrase ne met en 1987 un village bruyant ni une vague de plaintes: en 1987, il n'y a qu'une voix et les premiers départs. « Trente ans » n'appartient qu'à Aglaé et aux phrases collectives (« trente ans de retard », le 5 h 12); chaque autre esprit compte depuis son arrivée.
 - **Pourquoi ils sont là.** Selon la vieille coutume de la ligne, « ceux qui partent » se rendent au terminus pour le 5 h 12. Depuis 1987, l'autorail ne s'arrête plus: ils attendent. Certains viennent de Combe, d'autres de villages de la ligne.
 - **Apparence**: aplats plats vert d'eau pâle, contour d'encre `#10181A`, une pièce signature visible, une expression lisible (onomatopée au-dessus de la tête). Ils ne projettent aucune ombre; leurs pas ne font pas de bruit; leurs voix sont un babil d'instrument.
 - **Voix**: classe de babil d'Aubrune (low, bouncy, grumpy, soft, medium, shy, bright, high) plus un instrument propre.
@@ -24,7 +24,7 @@ Quinze esprits, neuf vivants qui reviennent, Émile, plus le Contrôleur et douz
 | 1 | Théophile Mercier | 71 | 1991 | chef de gare | Terminus | le coup de sifflet jamais donné | cor, grumpy |
 | 2 | Célestin Roux | 58 | 2003 | aiguilleur (d'Aubrune) | Terminus | une lettre sans « h » | clarinette basse, shy |
 | 3 | Aglaé Montrevel | 80 | 1987 | voyageuse de première classe | Terminus | le Livre de réclamations | clavecin, bright |
-| 4 | Anselme Arnaud | 61 | 1999 | facteur | Grand-Rue | la décharge d'un sac | flûte à bec, medium |
+| 4 | Aurèle Arnaud | 61 | 1999 | facteur | Grand-Rue | la décharge d'un sac | flûte à bec, medium |
 | 5 | Zénaïde Calvet | 66 | 1996 | cuisinière de l'auberge | Grand-Rue | la fondue que personne n'a goûtée | tuba, bouncy |
 | 6 | Oscar Bastide | 59 | 1990 | buraliste | Grand-Rue | la dernière donne | trombone, grumpy |
 | 7 | Barthélemy Gouin | 60 | 1993 | veilleur de nuit | Grand-Rue | allumer encore | carillon, soft |
@@ -37,11 +37,11 @@ Quinze esprits, neuf vivants qui reviennent, Émile, plus le Contrôleur et douz
 | 14 | Joseph Barral | 82 | 2001 | valseur, accordéoniste | Tilleuls | le dernier pas | accordéon, bouncy |
 | 15 | Léontine Barral | 79 | 2003 | couturière | Tilleuls | idem | violon, bright |
 
-Poids de bruit: Théophile 2, Aglaé 2, Célestin 1, Anselme 1, Zénaïde 1, Oscar 1, Barthélemy 0, Ernestine 1, Gaétan 1, Titouan 1, Mélie 1, Clothilde 1, Amédée 2, Joseph 1, Léontine 1 (total 17). Murmure initial, égal à la somme des poids: Terminus 5 (Théophile 2, Aglaé 2, Célestin 1), Grand-Rue 4 (Anselme 1, Zénaïde 1, Oscar 1, Barthélemy 0, Ernestine 1, qui n'y compte qu'une fois), Écailles 3 (Gaétan, Titouan, Mélie), Tilleuls 5 (Clothilde 1, Amédée 2, Joseph 1, Léontine 1), Bains 0, Col 0.
+Poids de bruit: Théophile 2, Aglaé 2, Célestin 1, Aurèle 1, Zénaïde 1, Oscar 1, Barthélemy 0, Ernestine 1, Gaétan 1, Titouan 1, Mélie 1, Clothilde 1, Amédée 2, Joseph 1, Léontine 1 (total 17). Murmure initial, égal à la somme des poids: Terminus 5 (Théophile 2, Aglaé 2, Célestin 1), Grand-Rue 4 (Aurèle 1, Zénaïde 1, Oscar 1, Barthélemy 0, Ernestine 1, qui n'y compte qu'une fois), Écailles 3 (Gaétan, Titouan, Mélie), Tilleuls 5 (Clothilde 1, Amédée 2, Joseph 1, Léontine 1), Bains 0, Col 0.
 
 **Seuils recomptés** (un billet met le bruit de l'esprit à 0; seuil d'installation: 2 ou moins). Avec les billets qu'exige le premier départ (Théophile, Aglaé en A4.5, une suite de la Grand-Rue, une suite des Écailles, le bal, Ernestine):
 - Terminus: 5 - 2 (Théophile) - 2 (Aglaé) = **1**.
-- Grand-Rue: 4 - 1 (Ernestine) - 1 (Zénaïde, Anselme ou Oscar, au choix) = **2**: Perrine (auberge) et Roland (poste) peuvent s'y installer. Tant que l'une des deux suites manque (celle d'Ernestine ou celle de la Grand-Rue), le murmure reste à 3: le vivant visite mais ne s'installe pas encore.
+- Grand-Rue: 4 - 1 (Ernestine) - 1 (Zénaïde, Aurèle ou Oscar, au choix) = **2**: Perrine (auberge) et Roland (poste) peuvent s'y installer. Tant que l'une des deux suites manque (celle d'Ernestine ou celle de la Grand-Rue), le murmure reste à 3: le vivant visite mais ne s'installe pas encore.
 - Écailles: 3 - 1 (Gaétan) = **2**, ou 3 - 2 (Titouan et Mélie) = **1**.
 - Tilleuls: 5 - 4 (Amédée, Joseph, Léontine) = **1**; - 1 de plus (Clothilde) si le cache-cache est fait.
 - Bains: **0** dès le départ; les Bains passent en **Éveil** quand la suite d'Ernestine est finie (`combe.ordonnance.bain`), non au murmure.
@@ -107,7 +107,7 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 - **Hautefonte**: le directeur de la Compagnie, la lettre de regrets.
 - **Cadeau**: thé chaud, **vapeur adorée**. **Billet**: ticket de première classe en poche (la seule à en avoir un).
 
-### 2.4 Anselme Arnaud, facteur
+### 2.4 Aurèle Arnaud, facteur
 
 - **Âge**: 61 ans. **Au terminus depuis**: 1999. **Ce qu'il était**: facteur de Combe-Veilleuse de 1963 à 1999.
 - **Caractère**: affable, ponctuel, bavard, **rit en « Ha! »** (un petit éclat de rire en une syllabe, que vous avez déjà entendu quelque part). Il distribue chaque nuit le même courrier (31 plis du 14 octobre 1987) à des boîtes vides, et s'étonne que personne ne réponde. Il le sait, très bien.
@@ -118,8 +118,8 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
   3. « Je ne suis pas inquiet. Je suis en cours de livraison. »
 - **Où et quand**: poste G3 de 20 h 30 à 22 h; Grand-Rue (distribution) de 22 h à 3 h; placette de 3 h à 5 h.
 - **Ce qui le retient**: le dernier sac de Combe, remis au train le 14 octobre 1987, n'a jamais reçu de **décharge**: personne n'en a accusé réception. Il ne peut pas clôturer sa tournée tant que quelqu'un, n'importe qui, n'a pas signé. Il veut aussi, sans l'avouer, un mot de sa fille.
-- **Ce qui l'apaise**: la décharge de ce sac, signée par Lucie Arnaud, factrice d'Aubrune, adulte: elle a retrouvé le sac de Combe à la consigne d'Aubrune pendant « Les lettres en retard » (un sac distinct de tout autre pli d'Aubrune) et l'a signé sans savoir qu'il était attendu; avec un mot de sa main (05 A4.1a, 07 D-31); une Veillée avec Lucie à la Grande Veillée.
-- **Secrets**: *2 cœurs*: « Les trente et un plis ne pèsent rien. J'ai mis une pierre au fond de la sacoche, pour le poids. Un facteur qui marche léger, on croit qu'il n'a rien à dire. Ha! » *4 cœurs*: « La factrice d'Aubrune signe L.A. sur ses décharges. Je l'ai vu sur un papier qui passait: L comme Lucie, A comme Arnaud. J'ai fait semblant de ne pas comprendre. »
+- **Ce qui l'apaise**: la décharge de ce sac, signée par Lucie Arnaud, factrice d'Aubrune, adulte: pendant « Les lettres en retard », en épluchant le registre de la Poste, elle a trouvé sous l'année 1987 la ligne du dernier sac de Combe, sans décharge, et l'a signée sans savoir qu'elle était attendue (elle n'a jamais vu le sac lui-même; le sac des six plis de la consigne d'Aubrune est une autre affaire, déchargé par Firmin); avec un mot de sa main (05 A4.1a, 07 D-31); une Veillée avec Lucie à la Grande Veillée.
+- **Secrets**: *2 cœurs*: « Les trente et un plis ne pèsent rien. J'ai mis une pierre au fond de la sacoche, pour le poids. Un facteur qui marche léger, on croit qu'il n'a rien à dire. Ha! » *4 cœurs*: « J'ai lu le courrier de tout le village. Jamais le mien. Un facteur qui lit ses propres lettres, c'est un homme qui n'attend plus rien. Ha. »
 - **Liens**: Zénaïde (qui lui offre des repas imaginaires), Ernestine (son médecin), Lucie (sa fille, vivante, Aubrune), Josette (sa femme, n'apparaît pas).
 - **Aubrune**: Lucie Arnaud, factrice (voir 09: PROPOSITION).
 - **Hautefonte**: aucun.
@@ -138,7 +138,7 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 - **Ce qui la retient**: elle mijote la **fondue des veilleurs** depuis son arrivée, en 1996, sans pouvoir y goûter. Tant que quelqu'un ne goûte pas pour elle, elle ne sait pas ce qui manque.
 - **Ce qui l'apaise**: le repas à deux postes (repas spécial) que vous cuisinez sous ses ordres et que vous mangez pour elle; la **dernière assiette** rendue vide par Perrine, sa petite-fille.
 - **Secrets**: *2 cœurs*: « Cuisinière, je mangeais debout, les restes du service. Je n'ai jamais eu une table. » *4 cœurs*: « Ma petite-fille cuisine. Je n'ose pas lui demander comment. »
-- **Liens**: Perrine (petite-fille, vivante), Oscar (son plus mauvais perdant et son meilleur client), Aglaé (son thé), Anselme (convive imaginaire).
+- **Liens**: Perrine (petite-fille, vivante), Oscar (son plus mauvais perdant et son meilleur client), Aglaé (son thé), Aurèle (convive imaginaire).
 - **Aubrune**: Odette et Colette (cuisinières): « Elles s'entendraient. Elles se disputeraient. C'est pareil. »
 - **Hautefonte**: la brasserie (service du midi): aucun lien direct.
 - **Cadeau**: soupe ou plat chaud (**vapeur adorée**), **un nez fin**: un plat servi sous son nez. **Billet**: gare.
@@ -193,7 +193,7 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 - **Ce qui la retient**: elle a signé en septembre 1991, encore vivante, le **rapport de salubrité** qui déclarait « le village inhabitable la nuit » (neuf plaintes de bruit reçues depuis 1987): elle pense avoir fait partir tout le monde. Et elle ne peut pas dormir.
 - **Ce qui l'apaise**: la **tournée de la tisane** (cinq esprits à calmer, voir 06); entendre de la bouche de Julien, son neveu, que personne ne lui en veut; **dormir** dans le bain chaud (c'est son apaisement; elle peut ensuite monter au 5 h 12).
 - **Secrets**: *2 cœurs*: « J'écrivais mes ordonnances illisibles exprès. Les gens revenaient me demander ce que c'était, et j'en profitais pour les ausculter. » *4 cœurs*: « La nuit où j'ai signé, je suis allée m'asseoir sur la margelle du bassin et j'ai pleuré dedans. C'est pour ça que l'eau est salée. Non, c'est la roche. Mais je l'ai cru. »
-- **Liens**: Julien (neveu, vivant), Clothilde (amie, parties de dominos), Anselme (il portait les lettres de ceux qui partaient), Théophile (sa fièvre d'horaires).
+- **Liens**: Julien (neveu, vivant), Clothilde (amie, parties de dominos), Aurèle (il portait les lettres de ceux qui partaient), Théophile (sa fièvre d'horaires).
 - **Aubrune**: Nour Belkacem, vétérinaire: « une collègue »; Odette (soupe prescrite à tout âge).
 - **Hautefonte**: les bains publics (Julien y a travaillé en kiné, 09).
 - **Cadeau**: tisane (**vapeur adorée**), **posé**: un coussin. **Billet**: gare, au bain.
@@ -212,7 +212,7 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 - **Ce qui l'apaise**: finir la fente à deux (une main sur le ciseau, une au maillet) et dire « bien fendu » à son fils vivant (scène d'interprète).
 - **Secrets**: *2 cœurs*: « J'ai le vertige. Un contremaître d'ardoisière qui a le vertige, c'est un secret de Polichinelle. Seulement les autres s'en fichent: moi, non. » *4 cœurs*: « Je n'ai jamais dit à Hugo qu'il fendait bien. Je lui disais: mieux. »
 - **Liens**: Hugo (fils, vivant), Théophile (sa production, son train), Clothilde (qui a eu Hugo en classe).
-- **Aubrune**: les lauzes du toit de l'église d'Aubrune (celles de Marthe) viennent de ses fentes de 1972.
+- **Aubrune**: les lauzes du toit de l'église d'Aubrune (celles de Marthe) viennent de ses fentes de 1972 (à créer côté Aubrune, non bloquant: 09, 1.2, point 5).
 - **Hautefonte**: aucun.
 - **Cadeau**: **posé**: un ciseau bien aiguisé (adoré), un morceau d'ardoise. **Billet**: gare.
 
@@ -282,10 +282,10 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 - **Où et quand**: kiosque L1 de 20 h 30 à 2 h; salle des Tilleuls L2 de 2 h à 5 h.
 - **Ce qui le retient**: le dernier bal du 14 octobre 1987 s'est interrompu à la dernière valse parce que **lui a levé la baguette** en entendant l'annonce du télégramme.
 - **Ce qui l'apaise**: retrouver les partitions (éparpillées), réconcilier **Joseph et Léontine** (les danseurs), trouver la danseuse manquante, et jouer « La Dernière » en entier (musique à deux).
-- **Secrets**: *2 cœurs*: « J'ai levé la baguette. L'orchestre obéit à la baguette. Si j'avais continué, ils auraient fini. » *4 cœurs*: « Simone est la seule à connaître le final. Elle l'a entendu à vingt-deux ans, derrière la porte de la loge. Elle ne me l'a jamais dit. »
-- **Liens**: Joseph et Léontine (ses danseurs), Simone (fille, vivante), Zita Marchetti (la danseuse manquante: seize ans en 1987, partie avec sa famille avant la dernière valse; aujourd'hui à Hautefonte).
+- **Secrets**: *2 cœurs*: « J'ai levé la baguette. L'orchestre obéit à la baguette. Si j'avais continué, ils auraient fini. » *4 cœurs*: « Sidonie est la seule à connaître le final. Elle l'a entendu à vingt-deux ans, derrière la porte de la loge. Elle ne me l'a jamais dit. »
+- **Liens**: Joseph et Léontine (ses danseurs), Sidonie (fille, vivante), Zita Marchetti (la danseuse manquante: seize ans en 1987, partie avec sa famille avant la dernière valse; aujourd'hui à Hautefonte).
 - **Aubrune**: la fanfare de la halte (Armand, Solange, Barnabé, Martial à la grosse caisse): elle vient jouer à la fête.
-- **Hautefonte**: Zita Marchetti, 46 ans, patronne du cabaret Le Moineau Gris, qui a promis de venir (fait `hautefonte.zita.promesse`); sa partition reconstituée de « La Dernière » remplace la fin chantée par Simone.
+- **Hautefonte**: Zita Marchetti, 46 ans, patronne du cabaret Le Moineau Gris, qui a promis de venir (fait `hautefonte.zita.promesse`); sa partition reconstituée de « La Dernière » remplace la fin chantée par Sidonie.
 - **Cadeau**: **posé**: une baguette neuve, une partition. **Billet**: gare.
 
 ### 2.14 Joseph Barral, valseur
@@ -343,7 +343,7 @@ Le reste: ils vivent à **Pied-de-Combe** (hameau à 5 km). Ils ne perçoivent n
 | V2 | Perrine Calvet | 36 | cuisinière en brasserie | petite-fille de Zénaïde | `combe.recette.fondue` (la fumée de l'auberge) | `la-recette-de-perrine`, Veillée n° 3; `l-assiette-vide` | auberge G2 (Grand-Rue) |
 | V3 | Roland Gouin | 38 | électricien, chasseur de lumières | fils de Barthélemy; **le chercheur de 1991** | `combe.cachecache.classe` (la dictée finie) | `le-chercheur`; `la-grande-cachette`, Veillée n° 8 | allumeur, poste G3 (Grand-Rue) |
 | V4 | Hugo Roche | 44 | ardoisier, ferronnier | fils de Gaétan | `combe.fente.forge` (le son de la forge) | `bien-fendu`, Veillée n° 4 | carreau E1, forge E4 (Écailles) |
-| V5 | Simone Clairet | 52 | professeure de musique | fille d'Amédée | `combe.bal.partitions` (la musique du kiosque); étape d'accueil `simone` (nouvelle, 06) | `le-bal`; `la-baguette-baissee`, Veillée n° 5 | salle des Tilleuls L2 (Tilleuls) |
+| V5 | Sidonie Clairet | 52 | professeure de musique | fille d'Amédée | `combe.bal.partitions` (la musique du kiosque); étape d'accueil `sidonie` (nouvelle, 06) | `le-bal`; `la-baguette-baissee`, Veillée n° 5 | salle des Tilleuls L2 (Tilleuls) |
 | V6 | Fabrice Barral | 55 | brocanteur | fils de Joseph et Léontine | `combe.bal.salon` (la lumière chez ses parents) | `la-baguette-baissee`, Veillée n° 6 | brocante L6 (Tilleuls) |
 | V7 | Julien Maury | 44 | kinésithérapeute | neveu d'Ernestine | `combe.ordonnance.tournee` (la nuit calme) | `la-nuit-calme`, Veillée n° 2 | bains B4, où il dort (Bains) |
 | V8 | Margaux Rey | 30 | institutrice | petite-nièce de Clothilde | `combe.cachecache.grande-cachette` (la craie de la classe) | `la-craie`, Veillée n° 9 | école L5 (Tilleuls) |
@@ -391,7 +391,7 @@ Le reste: ils vivent à **Pied-de-Combe** (hameau à 5 km). Ils ne perçoivent n
 - **Secret**: il a gardé le ciseau de son père, qu'il porte sans l'avouer.
 - **Hautefonte**: Zita Marchetti l'attendait pour la dernière valse; elle parle du « garçon qui ne savait pas valser », sans le nommer. Il ne sait pas qu'elle s'en souvient.
 
-### 3.5 V5 Simone Clairet, 52 ans (fille d'Amédée)
+### 3.5 V5 Sidonie Clairet, 52 ans (fille d'Amédée)
 
 - **Ce qu'elle était**: professeure de musique à Hautefonte, clarinette. Elle avait 22 ans au dernier bal.
 - **Caractère**: élégante, ironique, joue de la baguette comme d'un sceptre.
@@ -459,7 +459,7 @@ Voir `ecriture-habitants.md`. À Combe: il passe chaque nuit à 5 h 12 en trombe
 | Théophile | Firmin (stagiaire d'été de 1966 à 1969) | le contre-ordre signé par l'archiviste, Alphonse Corbière |
 | Célestin | Marthe, le poste d'aiguillage (jusqu'en 1969) | le poste d'aiguillage (de 1969 à 1987) |
 | Aglaé | la Veillée (« présent! ») | le directeur de la Compagnie, Valcourt (lettre de regrets) |
-| Anselme | Lucie Arnaud, factrice | |
+| Aurèle | Lucie Arnaud, factrice | |
 | Zénaïde | Odette, Colette | |
 | Oscar | Honorine | |
 | Barthélemy | la coutume du lumignon | |

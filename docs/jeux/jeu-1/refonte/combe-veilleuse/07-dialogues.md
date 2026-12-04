@@ -106,7 +106,7 @@ AGLAÉ: Le Livre de réclamations est ouvert. Vous allez inscrire la vôtre. Une
 => AGLAÉ: Admirable. Réclamation consignée. Le comité compte désormais deux membres actifs de plus.
 OSCAR (chuchoté): Ne signe pas! Elle note tout. Même les soupirs. Moi, je signe de la main gauche.
 ZÉNAÏDE: Mes poulets, vous avez mangé? Non. Ça se voit. Revenez à l'auberge, je vous fais une fondue.
-ANSELME: Ha! Du courrier pour le comité. Le même qu'hier. Mais avec de nouveaux visages.
+AURÈLE: Ha! Du courrier pour le comité. Le même qu'hier. Mais avec de nouveaux visages.
 
 ### D-12 `premiere-veilleuse` (G1, nuit) ⚑
 NARRATION (V): Sur la placette, un vieil homme tient un fil de flamme invisible entre ses doigts. Il ne bouge pas. Autour de lui, huit petites niches de pierre vides.
@@ -154,7 +154,7 @@ ERNESTINE: Un pouls. Ça faisait longtemps que je n'en avais pas senti un. Garde
 ERNESTINE (mime): Elle croise les bras, puis détourne la tête vers l'armoire.
 NARRATION: Elle ne cédera pas sans preuve. Il faut retrouver le jour où elle a signé: septembre 1991, trois moments. Chacun place son objet (V) et écoute son témoin (C); un moment ne tinte que complet.
 (frise tutorielle: trois moments, témoignages tous `exacte`, sur le canal chuchoté)
-ANSELME (chuchoté): Je lui ai porté la neuvième plainte, le matin. Elle l'a lue debout.
+AURÈLE (chuchoté): Je lui ai porté la neuvième plainte, le matin. Elle l'a lue debout.
 ZÉNAÏDE (chuchoté): Elle a commandé un café noir, à deux heures. Elle n'y a pas touché. Elle écrivait.
 BARTHÉLEMY (chuchoté): À dix heures, sa lampe brûlait encore. Je l'ai réveillée deux fois, la lampe.
 NARRATION: Les trois moments se valident. Le jour se rejoue aussitôt, en 90 secondes: le matin, l'après-midi, le soir. Une plume se lève, et un geste manque.
@@ -168,11 +168,11 @@ ERNESTINE (chuchoté): Neuf plaintes de bruit depuis 1987, une par famille parti
 ERNESTINE: Un diagnostic, voilà tout. Je me suis mal fait comprendre.
 
 ### D-14 `registre` (G3, nuit)
-ANSELME: Courrier du jour: rien pour vous. Rien pour personne. C'est régulier. Ha!
+AURÈLE: Courrier du jour: rien pour vous. Rien pour personne. C'est régulier. Ha!
 NARRATION: Il ne regarde pas le casier 31, tout au bout du comptoir: un casier de bois, étiqueté ARNAUD, fermé d'un cadenas de laiton. La clé pend au crochet, derrière le comptoir.
-ANSELME: Le registre de réexpédition? Il est dans le tiroir. Trente et une familles. Le dernier départ date de 2004. Ce n'est pas mon écriture. Ha.
-ANSELME (chuchoté): Je n'ai jamais ouvert mon casier. Tant qu'on n'ouvre pas, il peut y avoir quelque chose.
-ANSELME: Ne dites rien. Je n'ai rien dit.
+AURÈLE: Le registre de réexpédition? Il est dans le tiroir. Trente et une familles. Le dernier départ date de 2004. Ce n'est pas mon écriture. Ha.
+AURÈLE (chuchoté): Je n'ai jamais ouvert mon casier. Tant qu'on n'ouvre pas, il peut y avoir quelque chose.
+AURÈLE: Ne dites rien. Je n'ai rien dit.
 NARRATION: Dans le registre, la dernière ligne: « Merci pour votre accueil. Désolés pour le bruit. » Et une ligne plus haut: « Arnaud, Mme Josette, et la petite Lucie, 11 ans: réexpédier à Hautefonte. »
 NARRATION: De 1999 à 2004, les dernières lignes sont d'une autre écriture: celle du facteur de Pied-de-Combe, qui montait deux fois par semaine.
 
@@ -346,7 +346,7 @@ THÉOPHILE (si demandé de nuit): Chez moi? Vous louez? Je vous la prête pendan
 
 ## Acte 4: le tour des trois gares et les conditions
 
-### D-30 `firmin-flamme` (Aubrune, quai) ⚑
+### D-30 `firmin-flamme` (Aubrune, quai; fait existant `aubrune.lanterne.allumee`) ⚑
 FIRMIN: Vous voilà. Vous avez... une mine de gens qui ont des nouvelles.
 > Émile est vivant.
 => FIRMIN: ... Je sais. Je ne l'ai dit à personne. J'ai reconnu l'écriture.
@@ -355,31 +355,28 @@ FIRMIN: Il va bien?
 => FIRMIN: Il l'a toujours fait. Il s'excusait en les servant. « Pardon, c'est tiède. »
 FIRMIN: Dites-lui... non. Dites-lui que le quai est tenu. Que la barrière est repeinte. Que j'ai remonté sa montre.
 FIRMIN: Et que j'attends le train du samedi. Je serai à l'heure.
-NARRATION: Il ouvre le poêle du bureau. Au fond, une petite flamme dans une coquille d'œuf. À côté, sur le rebord, une seconde coquille, vide.
-FIRMIN: Ma veilleuse. Elle n'a jamais été éteinte. C'est mon horaire. J'en ai deux, de coquilles: une pour chacun. La seconde attend la flamme de Hautefonte. Ne la perdez pas.
+NARRATION: Il vous mène au bout du quai, à la lanterne que vous avez levée. Il allume un lumignon à sa flamme et le couche dans une coquille d'œuf. Dans sa poche, une seconde coquille, vide.
+FIRMIN: La lanterne de mon oncle. Elle tient depuis que vous l'avez levée. C'est son horaire, maintenant. J'en ai deux, de coquilles: une pour chacun. La seconde attend la flamme de Hautefonte. Ne la perdez pas.
 NARRATION: La première coquille s'éclaire dans ta main. Elle ne brûle pas. Elle voyage. La seconde, vide, passe dans celle de ta moitié.
 
 ### D-31 `lucie-decharge` (Aubrune, place) ⚑ (si `combe.facteur.carte`)
 LUCIE: Ha! Vous avez une lettre pour moi? Une vraie? Je dis ça pour la forme. J'en reçois si peu.
-> Anselme Arnaud, ça vous dit quelque chose?
+> Aurèle Arnaud, ça vous dit quelque chose?
 => LUCIE: ... Ha. Ha!
 => LUCIE: Mon père. Il était facteur, à Combe. Maman m'a dit qu'il nous rejoindrait.
 > Il est resté. Il attend que quelqu'un accuse réception de son dernier sac.
-=> LUCIE: Un sac de Combe? ... J'en ai signé un. À la consigne, pendant les lettres en retard.
+=> LUCIE: Un sac de Combe? ... J'en ai signé un. Dans le registre de la Poste, pendant les lettres en retard.
 NARRATION: Elle sort de sa sacoche une feuille carbone, un peu froissée.
-LUCIE: La décharge. Il y en a deux exemplaires. J'ai gardé la copie.
+LUCIE: La décharge. Je signe toujours le registre sur un carbone: j'ai gardé le double.
 LUCIE: Je ne savais pas qu'il attendait. Je rends des lettres à tout le monde, et celle-là, je l'ai signée comme les autres. Je suis un très mauvais facteur.
 NARRATION: Elle écrit quelque chose au dos, en s'appliquant.
 LUCIE: Voilà. Le post-scriptum. Dites-lui que je viens samedi. Dites-lui... que j'ai toujours 15 en dictée.
 
-### D-31b `lucie-signe` (Aubrune, consigne, souvenir de Lucie; pont avec « Les lettres en retard »; priorité souvenir 30)
-NARRATION: Elle vous mène à la consigne et soulève une toile cirée. Sous les valises oubliées, un sac de cuir gris, la sangle rongée par le temps.
-LUCIE: Le voilà. Ce jour-là, pendant les lettres en retard, j'ai tout sorti, tout rangé. Et lui, tout au fond. Une étiquette: COMBE-VEILLEUSE. Remis au train le 14 octobre 1987. Décharge: néant.
-LUCIE: Un sac sans décharge, c'est une lettre qui n'est pas finie. Je ne supporte pas.
-NARRATION: Elle lit le papier collé à l'intérieur, puis sort son stylo.
-LUCIE: « Reçu à Aubrune, en bon état, avec un retard que je ne sais pas écrire. » Le règlement n'a pas de case pour ça.
-NARRATION: Elle signe, d'une écriture ronde et appliquée. Le tampon fait un bruit mat.
-LUCIE: Voilà. Fini. Je ne savais pas à qui ça servait. Je ne savais pas que quelqu'un attendait.
+### D-31b `lucie-signe` (Aubrune, place, souvenir de Lucie; pont avec « Les lettres en retard »; priorité souvenir 30)
+LUCIE: Ce jour-là, pendant les lettres en retard, j'ai épluché le registre de la Poste. L'année 1987 porte une ligne sans décharge, juste sous celle de notre consigne: « Combe-Veilleuse, dernier sac. Remis au train le 14 octobre 1987. Décharge: néant. »
+LUCIE: Un sac sans décharge, c'est une lettre qui n'est pas finie. Je ne supporte pas. Le sac, je ne l'ai jamais vu. La ligne, elle, était là.
+LUCIE: Alors je l'ai signée. « Réception accusée à Aubrune, avec un retard que je ne sais pas écrire. » Le règlement n'a pas de case pour ça.
+LUCIE: Je ne savais pas à qui ça servait. Je ne savais pas que quelqu'un attendait.
 
 ### D-32 `marthe-carte` (Aubrune, parvis)
 MARTHE: Célestin? ... L'aiguilleur du poste?
@@ -392,7 +389,7 @@ MARTHE: « Cher Célestin, avec le h. Marthe. » C'est exact. C'est complet.
 MARTHE: Pour la cloche des brumes: un coup, trois respirations, un coup. Jamais à la volée. On ne presse pas une cloche qui appelle des égarés.
 MARTHE: Je viens samedi. Je sonnerai.
 
-### D-33 `ambroise-cran` (Aubrune, grande horloge)
+### D-33 `ambroise-cran` (Aubrune, grande horloge; à créer côté Aubrune, non bloquant: sans ce dialogue, le cran vient du Contrôleur, 05 A4.3)
 AMBROISE: Lacombe? 5 h 11? Il est un génie ou un fou. L'un n'empêche pas l'autre.
 AMBROISE: On ne remet pas une grande pendule à l'heure. On la remet en marche à l'heure d'un événement vrai. Le premier train. La première lettre. Le premier souffle.
 NARRATION: Il fouille dans sa poche, en sort un petit cran de laiton enveloppé dans un mouchoir.
@@ -432,7 +429,7 @@ ZITA: Vous revenez. Pas encore l'heure d'ouvrir. Mais pour vous...
 NARRATION: Tu poses sur le comptoir le carnet de bal du kiosque, ouvert à la dernière valse: « Zita M. et Hugo R. » Jamais rayé.
 ZITA: ... Zita M. C'est moi. J'avais seize ans. J'ai ouvert le bal avec un vieux monsieur qui sentait le savon: Joseph.
 ZITA: Et pour la dernière valse, il y avait un garçon. Hugo. Quatorze ans, le garçon qui ne savait pas valser. On est partis avant. Par la route de la vallée.
-ZITA: J'ai appris à lire la musique là-haut, avec une jeune femme qui tapait la mesure sur mon genou. Simone. Elle devait être bonne professeure.
+ZITA: J'ai appris à lire la musique là-haut, avec une jeune femme qui tapait la mesure sur mon genou. Sidonie. Elle devait être bonne professeure.
 ZITA: Je monterai samedi. D'ici là, je peux vous apprendre l'ouverture. Trois pas, un tour, un pas à faire croire qu'on tombe.
 (leçon de pas à deux: Q et D alternés en cadence, puis S et F; trois minutes)
 ZITA: Et ça, c'est ma partition. « La Dernière ». Je l'ai reconstituée morceau par morceau. Il y a la fin.
@@ -455,7 +452,7 @@ CÉLESTIN: Elle a tourné. Je suis très en retard sur une lettre. Quarante-huit
 ### D-21 `la-pendule` (T2, jour)
 ÉMILE: Le jour où je suis arrivé, j'ai arrêté cette pendule à 5 h 11. Tant qu'elle dit 5 h 11, le 5 h 12 n'est pas en retard.
 ÉMILE: Je me suis trompé. Un retard peut être en avance. Il suffit d'attendre.
-(on pose le cran d'Ambroise: les rouages cliquettent)
+(on pose le cran, celui d'Ambroise ou, à défaut, celui que le Contrôleur a laissé à la consigne: les rouages cliquettent)
 THÉOPHILE (nuit, si présent): C'est ma pendule. Vous la touchez. ... Merci.
 
 ### D-22 `cloche-des-brumes` (C2, jour)
@@ -488,13 +485,16 @@ BARTHÉLEMY: ... Elle s'est éteinte la nuit où je suis arrivé.
 => [bonne] ÉMILE: Elle n'était pas éteinte, Barthélemy. Elle attendait.
 => [mauvaise: le vent, contredite par le mot] ÉMILE: Le vent? Le vent n'a jamais éteint qui que ce soit. Il fait semblant.
 => [mauvaise: tomber, contredite par le picto] ÉMILE: Tomber? Elle est en pierre, Barthélemy.
-**Tour 2** (C lit: « Elle ne s'allume qu'avec ... flammes d'ici et d'ailleurs. », mot caché: **trois**; V voit: Barthélemy écarte les mains, puis les rapproche d'un coup jusqu'à les joindre)
-> « Il faut trois flammes, d'ici et d'ailleurs, posées ensemble. »
-> « Il faut deux flammes, d'ici et d'ailleurs, posées ensemble. »
-> « Il faut trois flammes, d'ici et d'ailleurs, posées l'une après l'autre. »
-=> [bonne] BARTHÉLEMY: Une d'Aubrune. Une de Hautefonte. Une d'ici. Dans la même seconde.
-=> [mauvaise: deux, contredite par le mot] BARTHÉLEMY: Deux? Il y a trois chambres, tout de même.
+**Tour 2** (C lit: « Elle ne s'allume qu'avec des flammes portées par des mains ... », mot caché: **vivantes**; V voit: Barthélemy écarte les mains, puis les rapproche d'un coup jusqu'à les joindre)
+> « Des flammes portées par des mains vivantes, posées ensemble. »
+> « Des flammes portées par des mains d'esprit, posées ensemble. »
+> « Des flammes portées par des mains vivantes, l'une après l'autre. »
+=> [bonne] BARTHÉLEMY: Les vôtres. Et celle d'Émile. Une d'Aubrune, une de Hautefonte, une d'ici. Dans la même seconde.
+=> [bonne] ÉMILE: Alors ma pipe sert enfin à quelque chose.
+=> [mauvaise: mains d'esprit, contredite par le mot] BARTHÉLEMY: Les miennes? Elles passent à travers la flamme. J'ai essayé, va. Trente fois par nuit.
+=> [mauvaise: mains d'esprit, contredite par le mot] ÉMILE: Il serait temps que quelqu'un d'autre que toi s'en occupe, Barthélemy.
 => [mauvaise: l'une après l'autre, contredite par le picto] BARTHÉLEMY: L'une après l'autre? Je joignais les mains, pourtant. D'un coup.
+=> [mauvaise: l'une après l'autre, contredite par le picto] ÉMILE: Ensemble, alors. Comme au départ d'un train: tout le monde sur le quai en même temps.
 **Tour 3** (tour message, sans options)
 NARRATION (C): Barthélemy dit, très bas: « Dites-lui: allumez-la avec moi. »
 NARRATION (V): Barthélemy tend sa main vide vers la pipe d'Émile.
@@ -509,7 +509,7 @@ AGLAÉ: Un thé chaud. Enfin.
 OSCAR: Je précise: je ne triche pas pendant le thé.
 ZÉNAÏDE: Prenez-moi une fondue, mes poulets. Dernier service.
 CLOTHILDE: À la santé de ceux qui partent. Et de ceux qui restent. Et de la grammaire.
-NARRATION: Pendant le thé, la page « Voyageurs » du carnet propose chaque esprit qui a un billet, coché « monte » par défaut. Barthélemy, Titouan et Mélie ne sont pas cochés. Vous pouvez en retenir: c'est la même page pour vous deux.
+NARRATION: Pendant le thé, la page « Voyageurs » du carnet propose chaque esprit qui a un billet, coché « monte » par défaut. Barthélemy, Titouan, Mélie, Aurèle et Oscar ne sont pas cochés. Vous pouvez en retenir: c'est la même page pour vous deux.
 THÉOPHILE: Messieurs, dames. Le train de 5 h 12 est annoncé. À l'heure.
 (un silence qui n'est pas de gêne)
 
@@ -586,7 +586,7 @@ PERRINE: On voit de la fumée depuis Pied-de-Combe. Je suis venue voir qui a ral
 ROLAND: Un poêle, puis un autre. De la route, je regardais la combe éteinte. Je suis monté.
 HUGO: Un marteau, ici, ce matin? Je suis monté voir. Ça sonne juste.
 MARGAUX: Paul a vu de la fumée. Il dit que ça fume comme dans un livre. Paul, ne cours pas.
-(si sa suite se joue ensuite, l'étape d'accueil se franchit en lui parlant. Simone, Fabrice et Julien n'ont pas d'arrivée du matin: le bal et l'ordonnance sont obligatoires, ils sont déjà montés avant le premier départ.)
+(si sa suite se joue ensuite, l'étape d'accueil se franchit en lui parlant. Sidonie, Fabrice et Julien n'ont pas d'arrivée du matin: le bal et l'ordonnance sont obligatoires, ils sont déjà montés avant le premier départ.)
 
 ---
 
@@ -605,32 +605,32 @@ FIRMIN: Elle donne 5 h 12.
 ÉMILE: J'ai perdu bien des minutes. Tu m'en rends une, au moins.
 (ensuite, Firmin et Théophile: Veillée n° 13, voir D-49; si Théophile est parti, Émile parle à sa place, sans interprète)
 
-### D-45 `lucie-anselme` (G3, nuit) ⚑ Veillée n° 10
+### D-45 `lucie-aurele` (G3, nuit) ⚑ Veillée n° 10
 LUCIE: Alors... il est là? Il m'entend?
 > Il vous entend. Il a ouvert son casier.
 => LUCIE: Il... Ha. Vous lui avez dit pour la dictée?
-**Tour 1** (Anselme à Lucie) (C lit: « Dites-lui que j'ai entendu son ... par la fenêtre du train. », mot caché: **rire**; V voit: Anselme reste sur le quai, la main levée)
-> « Votre rire, il l'a entendu par la fenêtre du train. Il est resté sur le quai, la main levée. »
-> « Votre voix, il l'a entendue par la fenêtre du train. Il est resté sur le quai, la main levée. »
-> « Votre rire, il l'a entendu par la fenêtre du train. Il a couru derrière le train. »
+**Tour 1** (Aurèle à Lucie) (C lit: « Dites-lui que j'ai entendu son ... par la vitre de la voiture. », mot caché: **rire**; V voit: Aurèle reste au bord de la route, la main levée)
+> « Votre rire, il l'a entendu par la vitre de la voiture. Il est resté au bord de la route, la main levée. »
+> « Votre voix, il l'a entendue par la vitre de la voiture. Il est resté au bord de la route, la main levée. »
+> « Votre rire, il l'a entendu par la vitre de la voiture. Il a couru derrière la voiture. »
 => [bonne] LUCIE: Ha! Il m'a entendue rire?
-=> ANSELME: Ha!
+=> AURÈLE: Ha!
 => [mauvaise: voix, contredite par le mot] LUCIE: Ma voix? Non. Mon rire, c'est ce qu'il y avait de plus fort.
-=> [mauvaise: couru, contredite par le picto] LUCIE: Couru? Il est resté sur le quai, la main levée. Je l'ai vu.
-**Tour 2** (Anselme à Lucie) (C lit: « Dites-lui que sa carte, je ne l'ai pas ... à l'heure, mais qu'elle est arrivée. », mot caché: **lue**; V voit: Anselme renverse la tête et rit sans bruit, la carte de 1988 à la main)
+=> [mauvaise: couru, contredite par le picto] LUCIE: Couru? Il est resté au bord de la route, la main levée. Je l'ai vu.
+**Tour 2** (Aurèle à Lucie) (C lit: « Dites-lui que sa carte, je ne l'ai pas ... à l'heure, mais qu'elle est arrivée. », mot caché: **lue**; V voit: Aurèle renverse la tête et rit sans bruit, la carte de 1988 à la main)
 > « Votre carte est arrivée. Il ne l'a pas lue à l'heure, mais il l'a lue en riant. »
 > « Votre carte est arrivée. Il ne l'a pas reçue à l'heure, mais il l'a lue en riant. »
 > « Votre carte est arrivée. Il ne l'a pas lue à l'heure, et il l'a lue en pleurant. »
 => [bonne] LUCIE: En riant. Évidemment. On rit pareil, lui et moi.
-=> ANSELME: Elle est arrivée. Elle est arrivée, et je l'ai lue.
+=> AURÈLE: Elle est arrivée. Elle est arrivée, et je l'ai lue.
 => [mauvaise: reçue, contredite par le mot] LUCIE: Pas reçue? Elle dormait au casier depuis 1988. C'est la lecture qui boitait.
 => [mauvaise: en pleurant, contredite par le picto] LUCIE: En pleurant? Lui? Je parie qu'il rit. Il a toujours ri.
 **Tour 3** (tour message du père, sans options)
-NARRATION (C): Anselme murmure: « Ma fille, je suis ... »
-NARRATION (V): Anselme pose la main sur le cœur et sourit.
+NARRATION (C): Aurèle murmure: « Ma fille, je suis ... »
+NARRATION (V): Aurèle pose la main sur le cœur et sourit.
 (chacun dit sa moitié à voix haute, puis appui commun sur « C'est dit. »)
 => LUCIE: ... Ha. Ha! Je le savais.
-NARRATION: Elle rit, pour de vrai, les mains devant la bouche. Tu vois Anselme glisser le post-scriptum de Lucie dans le casier 31, à côté de la carte de 1988, et le refermer sans cadenas.
+NARRATION: Elle rit, pour de vrai, les mains devant la bouche. Tu vois Aurèle glisser le post-scriptum de Lucie dans le casier 31, à côté de la carte de 1988, et le refermer sans cadenas.
 
 ### D-46 `marthe-celestin` (T12, nuit) ⚑ Veillée n° 11
 MARTHE: C'est lui? Le monsieur à la casquette?
@@ -680,7 +680,7 @@ NARRATION (V): Oscar bat des cartes imaginaires, très vite.
 HONORINE: Revanche. Mais c'est moi qui donne.
 
 ### D-48 `decision-d-emile` + `fin` (T1, 5 h 12, la Grande Veillée) ⚑
-NARRATION: 5 h 12. L'autorail s'arrête. Anselme monte, puis Célestin. Marthe sonne. Au loin, une à une, les lumières de la ligne s'allument jusqu'à Aubrune, la halte des Genêts comprise.
+NARRATION: 5 h 12. L'autorail s'arrête. Aurèle monte, puis Célestin. Marthe sonne. Au loin, une à une, les lumières de la ligne s'allument jusqu'à Aubrune, la halte des Genêts comprise.
 ANATOLE: Quatorze billets N.S.T., Monsieur Corbière. Vous avez payé?
 CORBIÈRE: Pas encore. (il tend une liasse de reçus) C'est réglé. Article 12.
 ANATOLE: Monsieur Lacombe. Où le chef de ligne passe-t-il sa retraite?
@@ -731,11 +731,11 @@ AMÉDÉE (chuchoté, `exacte`, 21 h 20, 21 h 40 et 21 h 45): J'ai levé la bague
 NARRATION: Dans le carnet de bal: Léopold à la clarinette, Mme Gérandine, Zélie Brunet... et, à la dernière valse, « Zita M. et Hugo R. », jamais rayé.
 NARRATION: Tu répètes la phrase à voix haute. Les deux vieux se taisent, puis regardent chacun un point de la rue.
 
-### D-51a `simone-accueil` (Porte basse T13, crépuscule qui suit `combe.bal.partitions`)
+### D-51a `sidonie-accueil` (Porte basse T13, crépuscule qui suit `combe.bal.partitions`)
 NARRATION: Au crépuscule, à la Porte basse, une femme s'est arrêtée, la tête penchée, comme on écoute quelque chose de très loin.
-SIMONE: Je connais cette musique. Je ne savais pas qu'on la jouait encore.
-SIMONE: Simone Clairet. Mon père dirigeait la fanfare. J'avais vingt-deux ans au dernier bal.
-SIMONE: Je venais écouter. Je ne promets pas de rester.
+SIDONIE: Je connais cette musique. Je ne savais pas qu'on la jouait encore.
+SIDONIE: Sidonie Clairet. Mon père dirigeait la fanfare. J'avais vingt-deux ans au dernier bal.
+SIDONIE: Je venais écouter. Je ne promets pas de rester.
 NARRATION: Elle reste. Elle revient chaque soir, jusqu'au bal.
 
 ### D-51 `le-salon` (L4, nuit) ⚑ (pièce comme avant, deux calques)
@@ -750,35 +750,35 @@ JOSEPH: ... C'est confortable.
 LÉONTINE: Il y a de la place pour deux.
 
 ### D-52 `le-bal` (L1, nuit) ⚑ (Le dernier bal)
-(Simone, montée au crépuscule après `partitions`, reste jusqu'à la fin du bal et de la Veillée n° 5)
+(Sidonie, montée au crépuscule après `partitions`, reste jusqu'à la fin du bal et de la Veillée n° 5)
 AMÉDÉE: Un, deux, trois... Allegro joyeux!
 (rondo de 3 minutes: deux touches chacun, la baguette guide le tempo)
 AMÉDÉE (chuchoté): À la reprise: ralentir. Seulement un souffle.
 [si `la-reine` faite] NARRATION: Tu entends, comme une leçon retenue, la voix de Zita: « Trois pas, un tour, un pas à faire croire qu'on tombe. »
-[sinon] SIMONE: Ouverture: trois pas, un tour, un faux pas. C'est ma version. Elle est moins bonne que celle de Zita.
+[sinon] SIDONIE: Ouverture: trois pas, un tour, un faux pas. C'est ma version. Elle est moins bonne que celle de Zita.
 NARRATION: Joseph et Léontine entrent dans le kiosque en se tenant par la main, très raides, très dignes.
-(valse d'ouverture: celle de Zita, ou celle de Simone à défaut; puis « La Dernière »)
-[sans la partition de Zita] SIMONE: Les trois dernières mesures. Je les ai entendues à vingt-deux ans, derrière la porte de la loge.
+(valse d'ouverture: celle de Zita, ou celle de Sidonie à défaut; puis « La Dernière »)
+[sans la partition de Zita] SIDONIE: Les trois dernières mesures. Je les ai entendues à vingt-deux ans, derrière la porte de la loge.
 NARRATION: Elle les fredonne, tout bas, puis plus fort. Les joueurs les reprennent.
-(la valse finale: la partition de Zita en donne la fin; sans elle, les trois dernières mesures chantées par Simone)
+(la valse finale: la partition de Zita en donne la fin; sans elle, les trois dernières mesures chantées par Sidonie)
 AMÉDÉE: ... Voilà. Ce n'était pas si long. Trente ans, trois mesures.
 
-### D-53 `la-baguette-baissee` (L1, kiosque, nuit, après le bal) Veillée n° 5 (Amédée à Simone; Simone veille jusqu'à la fin)
-NARRATION: Le kiosque, après le bal. Les pupitres sont rangés par ordre de taille. Simone a posé sa clarinette sur ses genoux. Sur le pupitre du chef, une baguette, en travers.
-SIMONE: Papa? On m'a dit que tu étais là. Je ne vois personne. Mais quelqu'un a rangé les pupitres par ordre de taille. C'est toi.
-**Tour 1** (Amédée à Simone) (C lit: « Dites-lui que la baguette est à ... maintenant. », mot caché: **elle**; V voit: Amédée pose la baguette dans la main ouverte de sa fille et lui referme les doigts dessus, la pointe vers le sol)
+### D-53 `la-baguette-baissee` (L1, kiosque, nuit, après le bal) Veillée n° 5 (Amédée à Sidonie; Sidonie veille jusqu'à la fin)
+NARRATION: Le kiosque, après le bal. Les pupitres sont rangés par ordre de taille. Sidonie a posé sa clarinette sur ses genoux. Sur le pupitre du chef, une baguette, en travers.
+SIDONIE: Papa? On m'a dit que tu étais là. Je ne vois personne. Mais quelqu'un a rangé les pupitres par ordre de taille. C'est toi.
+**Tour 1** (Amédée à Sidonie) (C lit: « Dites-lui que la baguette est à ... maintenant. », mot caché: **elle**; V voit: Amédée pose la baguette dans la main ouverte de sa fille et lui referme les doigts dessus, la pointe vers le sol)
 > « La baguette est à vous, maintenant. Tenez-la basse: pas besoin de la lever. »
 > « La baguette est à la Lyre, maintenant. Tenez-la basse: pas besoin de la lever. »
 > « La baguette est à vous, maintenant. Levez-la bien haut, que tout le monde s'arrête. »
-=> [bonne] SIMONE: Basse. Je la tiens basse depuis le dernier bal. J'ai appris à ne jamais la lever.
+=> [bonne] SIDONIE: Basse. Je la tiens basse depuis le dernier bal. J'ai appris à ne jamais la lever.
 => AMÉDÉE (mime): Il laisse tomber les épaules, soulagé, comme après un dernier accord.
-=> [mauvaise: la Lyre, contredite par le mot] SIMONE: À la Lyre? Il n'y a plus de Lyre, papa. Il y a moi.
-=> [mauvaise: levez-la, contredite par le picto] SIMONE: La lever? C'est en la levant qu'il a tout arrêté. Il ne dirait jamais ça.
+=> [mauvaise: la Lyre, contredite par le mot] SIDONIE: À la Lyre? Il n'y a plus de Lyre, papa. Il y a moi.
+=> [mauvaise: levez-la, contredite par le picto] SIDONIE: La lever? C'est en la levant qu'il a tout arrêté. Il ne dirait jamais ça.
 **Tour 2** (tour message d'Amédée, sans options)
 NARRATION (C): Amédée dit, tout bas: « Dites-lui: dirige à ma ... »
 NARRATION (V): Amédée descend du kiosque et s'assoit au premier rang, les bras croisés, comme un spectateur.
 (chacun dit sa moitié à voix haute, puis appui commun sur « C'est dit. »: « Dirige à ma place. »)
-=> SIMONE: À sa place? Non. À la mienne. Mais je lui garde un banc, au premier rang.
+=> SIDONIE: À sa place? Non. À la mienne. Mais je lui garde un banc, au premier rang.
 NARRATION (V): Amédée hoche la tête en mesure. Pour la première fois, il n'a rien à diriger.
 
 ### D-54 `fabrice` (L1, kiosque, nuit) Veillée n° 6 (Joseph et Léontine à Fabrice; Fabrice veille jusqu'à la fin)
@@ -801,9 +801,9 @@ NARRATION: Une lumière s'allume à la brocante. Éveil des Tilleuls.
 ### D-55 `la-fondue` (G2, nuit) ⚑ (La recette)
 ZÉNAÏDE: Goûtez. Et dites-moi.
 NARRATION (V): Tu goûtes: chaud, filant, vif. Dis-le à ta moitié.
-ZÉNAÏDE (chuchoté): Trop de vif. Il manque du rond. Je ne sais pas quoi.
+ZÉNAÏDE (chuchoté): Il y a trop de quelque chose. Je ne sais pas quoi.
 > « C'est dit. »
-=> NARRATION (C): Sur l'étagère: un croûton de pain de la veille, du miel, une pointe de piment. Ta moitié a dit « vif ». Choisis.
+=> NARRATION (C): Sur l'étagère, chaque pot a son étiquette: croûton (« arrondit ce qui est vif »), miel (« adoucit ce qui est amer »), piment (« réveille ce qui est fade »). Choisis.
 => [si croûton] ZÉNAÏDE: Un croûton? De pain de la veille? Je n'y ai jamais pensé.
 => [si autre chose] ZÉNAÏDE: Non. Ça, c'est encore plus vif. Réessayez.
 (on trempe le pain)
@@ -835,9 +835,9 @@ NARRATION (V): Zénaïde essuie son tablier, puis tend une cuillère à la ronde
 ### D-60 `la-carte` (G3, nuit) (Le facteur)
 NARRATION: Tu ouvres le casier 31, avec la clé du crochet. Une seule carte postale, un peu jaunie.
 « Papa, on est à Hautefonte. J'ai 15 en dictée. Tu viens bientôt? Lucie, 11 ans. »
-ANSELME: ... Elle m'a écrit. Elle m'a écrit en 1988, et je ne l'ai pas lue.
-ANSELME: Je suis un très mauvais facteur.
-ANSELME (chuchoté): Elle rit comme moi.
+AURÈLE: ... Elle m'a écrit. Elle m'a écrit en 1988, et je ne l'ai pas lue.
+AURÈLE: Je suis un très mauvais facteur.
+AURÈLE (chuchoté): Elle rit comme moi.
 
 ### D-65 `l-excuse` (G5, nuit) (La dernière donne)
 OSCAR: Ça ne compte pas. J'ai éternué.
@@ -976,7 +976,7 @@ NARRATION: Sur le carnet: « Billet de Théophile Mercier: gare. » Éveil du Te
 
 D-11 comité (A1.6); D-12 première veillée (A1.7); D-13 à D-16 pièces du dossier (A2.2 à A2.5); D-17 la rue allumée (A2.6); D-18 la grève (A3.1); D-19 rencontres d'en haut et D-19b on-joue (A3.5); D-20 maison du chef de gare (A3.6); D-21 pendule (A4.3); D-22 cloche (A4.4); D-23 réclamation classée (A4.5); D-24 le thé des voyageurs (A5.2); D-25 répétition (A5.3).
 
-Identifiants ajoutés à la relecture du 2026-12-04: D-26 la plaque (A4.2); D-31b lucie-signe (A4.1a); D-41a 5h11 (A5.4); D-43b arrivée du matin (A5.6); D-49 firmin-theophile (Veillée n° 13); D-51a simone-accueil (étape `simone`, 06.1); D-53 la-baguette-baissee (Veillée n° 5); D-54 fabrice (Veillée n° 6); D-69 roland-accueil (06.5); D-71 la-craie (Veillée n° 9); D-74 la-nuit-calme (Veillée n° 2); D-84 jacqueline-accueil (04, section 3).
+Identifiants ajoutés à la relecture du 2026-12-04: D-26 la plaque (A4.2); D-31b lucie-signe (A4.1a); D-41a 5h11 (A5.4); D-43b arrivée du matin (A5.6); D-49 firmin-theophile (Veillée n° 13); D-51a sidonie-accueil (étape `sidonie`, 06.1); D-53 la-baguette-baissee (Veillée n° 5); D-54 fabrice (Veillée n° 6); D-69 roland-accueil (06.5); D-71 la-craie (Veillée n° 9); D-74 la-nuit-calme (Veillée n° 2); D-84 jacqueline-accueil (04, section 3).
 
 ## Contrôles à prévoir (hors de ce fichier)
 

@@ -39,7 +39,7 @@ Règles complètes: 02, mécanique 3. **Règle des enfants**: tout enfant de moi
 
 ### 2.5 Les visiteurs du soir (les vivants qui montent)
 La règle d'arrivée est unique et vit en 04, section 3; la voici telle qu'elle joue ici.
-- **Première visite.** Un vivant monte à la Porte basse, au crépuscule qui suit le fait d'étape de sa suite (colonne « Première visite » de 04.3), avec une lanterne, pour voir qui a rallumé. Scène courte (3 minutes) qui se joue **à deux**: on l'accueille, on lui montre le village; s'il y a une étape d'accueil (Simone), elle se franchit là. Aucune condition d'Éveil ni de murmure pour cette visite.
+- **Première visite.** Un vivant monte à la Porte basse, au crépuscule qui suit le fait d'étape de sa suite (colonne « Première visite » de 04.3), avec une lanterne, pour voir qui a rallumé. Scène courte (3 minutes) qui se joue **à deux**: on l'accueille, on lui montre le village; s'il y a une étape d'accueil (Sidonie), elle se franchit là. Aucune condition d'Éveil ni de murmure pour cette visite.
 - **Même soir.** Tous les vivants d'une même suite peuvent venir le même soir. « Un visiteur par soir » ne vaut que hors suite: le vivant d'une suite pas jouée monte un matin après le 5 h 12, un par matin (05 A5.6); si sa suite se joue ensuite, l'étape d'accueil se franchit en lui parlant.
 - **Installation.** Il dort au village et ouvre son comptoir quand le murmure du quartier de son comptoir est à 2 ou moins (04 §1); avant, il redescend à Pied-de-Combe après chaque visite.
 - **Veillée.** Un vivant attendu par une Veillée veille ce soir-là jusqu'à la fin de la scène.
@@ -104,7 +104,7 @@ Une réclamation d'Aglaé par nuit, en rotation: « Le thé était froid. » (la
 | Hugo (carreau et forge) | suite de Gaétan finie (Écailles à 2 ou moins) | ardoise 1,20; marteau de fendeur 30,00 (outil amélioré: fendre, démonter); clous 0,10 | ardoise 0,80; ferraille 1,50; fossile 6,00; ciseau 3,00 |
 | Fabrice (brocante) | le bal fini (Tilleuls à 1) | meubles de la série Montagne (6 à 60); lampes | vieille pièce 2,00; trésors 5,00 à 12,00; montre 4,00; meuble ancien 10,00 |
 | Julien (bains, où il dort) | dès que les Bains sont ouverts (acte 4; murmure 0, 04 §3) | savon parfumé 1,50; tisane 2,20; entrée aux cabines (pas de prix) | arnica 1,50; fleurs 0,60 à 1,20; herbes 0,60 |
-| Simone (salle des Tilleuls) | le bal fini (Tilleuls à 1) | partitions 3,00; accordage d'instrument (gratuit) | photos 2,00; cartes postales 1,00 |
+| Sidonie (salle des Tilleuls) | le bal fini (Tilleuls à 1) | partitions 3,00; accordage d'instrument (gratuit) | photos 2,00; cartes postales 1,00 |
 | Margaux (école) | suite des enfants | cahier 1,20; craie 0,10 | insectes 1,00; fossiles 6,00; fleurs 0,80 |
 | Roland (poste, allumeur) | suite des enfants | huile 1,00; mèches 0,50; lumignons 0,80 | cire de veilleur 1,00 |
 
@@ -124,8 +124,8 @@ Le **dimanche 7 de chaque saison** (jours 7, 21, 35, 49; l'horloge est commune a
 
 ### 5.2 Bal du kiosque (été, jour 21), le kiosque
 - Ouverte par **Le dernier bal** (06.1). Les vivants dansent le jour (les valses de la Lyre), les esprits la nuit.
-- **Mini-jeu** (02 §8.2, environ 4 min): **musique à deux** (rondo de 3 min, aux fenêtres du cahier, +25 % et +50 % avec l'aide) puis **la valse d'ouverture** et **« La Dernière »** (les deux joueurs dansent la mesure d'ouverture que Zita leur a apprise, ou celle de Simone si `hautefonte.zita.promesse` manque). Si la fanfare de la halte d'Aubrune est fondée, elle vient jouer et **ajoute des instruments** au rondo. Seul, la Lyre tient la seconde moitié du rondo.
-- **Décision à deux**: **la première valse**: Joseph et Léontine (« les anciens ») ou Simone et Roland (« les jeunes »).
+- **Mini-jeu** (02 §8.2, environ 4 min): **musique à deux** (rondo de 3 min, aux fenêtres du cahier, +25 % et +50 % avec l'aide) puis **la valse d'ouverture** et **« La Dernière »** (les deux joueurs dansent la mesure d'ouverture que Zita leur a apprise, ou celle de Sidonie si `hautefonte.zita.promesse` manque). Si la fanfare de la halte d'Aubrune est fondée, elle vient jouer et **ajoute des instruments** au rondo. Seul, la Lyre tient la seconde moitié du rondo.
+- **Décision à deux**: **la première valse**: Joseph et Léontine (« les anciens ») ou Sidonie et Roland (« les jeunes »).
 - **Ambiance**: JOSEPH: « Ce soir, je ne marche sur aucun pied. » LÉONTINE: « Il en a déjà trois sur la conscience. » AMÉDÉE: « Une seule fausse note, mais avec conviction. »
 - **Chaque année**: un **jeton de bal** par joueur; **première fois**: une **partition** (« La valse des jeunes ») et la photo « le bal du kiosque ».
 

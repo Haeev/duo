@@ -550,7 +550,7 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 - ZITA: La Dernière. Voilà son nom. Le dernier air du kiosque, là-haut, dans la montagne. Chez moi.
 - ZITA: J'avais seize ans. Je devais danser le dernier tour avec un garçon qui ne savait pas valser. On est partis avant, par la route de la vallée.
 - ZITA: Je n'ai plus dansé à deux depuis. Trente ans. Je fais danser les autres. C'est plus sûr.
-- ZITA: Gardez le carnet de bal. Douze noms. Dites au chef de la fanfare que j'ai trente ans de retard. Dites-lui que je viendrai.
+- ZITA: Gardez le programme. « La Dernière » est tout en bas. Dites au chef de la fanfare que j'ai trente ans de retard. Dites-lui que je viendrai.
 - {joueur}: (choix) « On lui dira. » / « Viens avec nous. »
   - ZITA: Pas encore. J'ai un cabaret, des clients, une scène avec des clous. Mais je viendrai. Je suis en retard, pas absente.
 
