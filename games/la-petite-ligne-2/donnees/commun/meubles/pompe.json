@@ -20,5 +20,8 @@
       "amount": 40,
       "cap": 60
     }
-  ]
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
 }

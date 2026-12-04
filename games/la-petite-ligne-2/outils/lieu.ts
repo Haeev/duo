@@ -6,6 +6,8 @@
  *   pnpm lieu aubrune --verifier       n'écrit rien; code 1 si un fichier fabriqué changerait
  *   pnpm lieu aubrune --dessins        redessine aussi les plans et les tableaux des documents (lent)
  *   pnpm lieu aubrune --sans-controles saute les contrôles du lieu (`outils.controles` de son `lieu.json`)
+ *   pnpm lieu aubrune --coherence [intérieur]  n'écrit rien: le relevé de cohérence des intérieurs
+ *                                      (le même que `pnpm coherence aubrune`)
  *   pnpm lieu hautefonte --creer       crée le dossier de plan d'un lieu neuf depuis le gabarit
  *
  * La même chaîne sert à l'Atelier (`fabriquerLieu` et `enregistrer` de `lieu/chaine.ts`).
@@ -15,12 +17,13 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fabriquerLieu, type ResultatLieu } from './lieu/chaine.ts';
+import { bilan, controlerLieu, texteReleve } from './lieu/releve-coherence.ts';
 import { ErreurPlan } from './lieu/schema.ts';
 import { creerPlan, dossierPlan, lirePlan, PAQUET } from './lieu/source.ts';
 
 const USAGE =
-  'usage: pnpm lieu <id> [--verifier] [--dessins] [--sans-controles]\n       pnpm lieu <id> --creer';
-const OPTIONS = ['--verifier', '--dessins', '--sans-controles', '--creer'];
+  'usage: pnpm lieu <id> [--verifier] [--dessins] [--sans-controles]\n       pnpm lieu <id> --coherence [intérieur]\n       pnpm lieu <id> --creer';
+const OPTIONS = ['--verifier', '--dessins', '--sans-controles', '--creer', '--coherence'];
 /** Racine du dépôt: les scripts d'un lieu (`outils` de son `lieu.json`) s'écrivent depuis elle. */
 const RACINE = path.join(PAQUET, '..', '..');
 
@@ -33,6 +36,20 @@ function lancer(script: string): boolean {
   dire(`\n> python3 -I ${script}`);
   const result = spawnSync('python3', ['-I', script], { cwd: RACINE, stdio: 'inherit' });
   return result.status === 0;
+}
+
+/**
+ * Le bilan de cohérence des intérieurs (`lieu/coherence.ts`), en alertes: il informe et n'arrête
+ * jamais la chaîne, même s'il ne peut pas tourner (règles de pose absentes ou fautives).
+ */
+function alerterCoherence(lieu: string): void {
+  try {
+    dire(`${bilan(controlerLieu(lieu))} (détail: pnpm coherence ${lieu})`);
+  } catch (error) {
+    dire(
+      `cohérence des intérieurs non contrôlée: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
 }
 
 /** Affiche le relevé de la fabrication et rend le nombre de fichiers qui changent. */
@@ -57,7 +74,7 @@ function relever(lieu: string, resultat: ResultatLieu, verifier: boolean): numbe
 }
 
 async function main(args: readonly string[]): Promise<number> {
-  const lieu = args.find((arg) => !arg.startsWith('--'));
+  const [lieu, cible] = args.filter((arg) => !arg.startsWith('--'));
   const inconnue = args.find((arg) => arg.startsWith('--') && !OPTIONS.includes(arg));
   if (lieu === undefined || inconnue !== undefined) {
     dire(inconnue === undefined ? USAGE : `option inconnue « ${inconnue} »\n${USAGE}`);
@@ -68,11 +85,16 @@ async function main(args: readonly string[]): Promise<number> {
     dire(`Plan vide et valide. Remplis-le (donnees-src/README.md), puis: pnpm lieu ${lieu}`);
     return 0;
   }
+  if (args.includes('--coherence')) {
+    dire(texteReleve(controlerLieu(lieu, cible ?? null)));
+    return 0;
+  }
   const verifier = args.includes('--verifier');
   const resultat = await fabriquerLieu(lieu, { verifier });
   let fautes = resultat.fabrication.rapport.erreurs.length;
   let changes = relever(lieu, resultat, verifier);
   if (fautes > 0) return 1;
+  alerterCoherence(lieu);
 
   const { outils } = lirePlan(dossierPlan(lieu)).lieu;
   if (outils.documents !== null) {

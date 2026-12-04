@@ -10,5 +10,10 @@
   "solid": false,
   "placeable": false,
   "series": "bourg",
-  "bricks": []
+  "bricks": [],
+  "placement": {
+    "family": "mural",
+    "extent": 0.4,
+    "rooms": ["dehors"]
+  }
 }

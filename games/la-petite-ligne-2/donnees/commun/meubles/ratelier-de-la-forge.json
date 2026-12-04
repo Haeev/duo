@@ -15,5 +15,9 @@
       "brick": "shop",
       "shop": "forge-cazals"
     }
-  ]
+  ],
+  "placement": {
+    "family": "etal",
+    "tall": true
+  }
 }

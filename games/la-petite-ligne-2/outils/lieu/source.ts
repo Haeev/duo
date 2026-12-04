@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type * as v from 'valibot';
+import { EnsembleSchema, type Ensemble } from './ensembles.ts';
 import { mettreEnForme } from './format.ts';
 import {
   cheminInterieur,
@@ -154,6 +155,34 @@ export interface Contexte {
   readonly meubles: ReadonlyMap<string, FicheMeuble>;
   /** Identifiants des fiches de bâtiments du lieu (`donnees/lieux/<lieu>/batiments/<id>.json`). */
   readonly fichesBatiments: ReadonlySet<string>;
+  /** Ensembles de meubles (`donnees-src/ensembles/<id>.json`), pour l'opération `poser-ensemble`. */
+  readonly ensembles?: ReadonlyMap<string, Ensemble>;
+}
+
+/** Dossier des ensembles de meubles (hors du jeu: rien n'en est embarqué). */
+export function dossierEnsembles(paquet: string = PAQUET): string {
+  return path.join(paquet, 'donnees-src', 'ensembles');
+}
+
+/** Les ensembles de meubles, par identifiant (le nom du fichier). Lève `ErreurPlan`. */
+export function chargerEnsembles(paquet: string = PAQUET): Map<string, Ensemble> {
+  const ensembles = new Map<string, Ensemble>();
+  const dossier = dossierEnsembles(paquet);
+  for (const name of fichiersJson(dossier)) {
+    const id = name.slice(0, -'.json'.length);
+    const chemin = `ensembles/${name}`;
+    const ensemble = validerFichier(
+      EnsembleSchema,
+      lireJson(path.join(dossier, name), chemin),
+      chemin,
+    );
+    if (ensemble.id !== id)
+      throw new ErreurPlan([
+        `${chemin}: « id » vaut « ${ensemble.id} », le fichier s'appelle « ${id} »`,
+      ]);
+    ensembles.set(id, ensemble);
+  }
+  return ensembles;
 }
 
 function champ(data: unknown, key: string): unknown {
@@ -194,5 +223,5 @@ export function chargerContexte(lieu: string, paquet: string = PAQUET): Contexte
       name.slice(0, -'.json'.length),
     ),
   );
-  return { meubles, fichesBatiments };
+  return { meubles, fichesBatiments, ensembles: chargerEnsembles(paquet) };
 }

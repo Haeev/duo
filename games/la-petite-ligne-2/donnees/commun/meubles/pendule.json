@@ -16,5 +16,10 @@
     "surface": false,
     "where": "indoor",
     "comfort": 2
+  },
+  "placement": {
+    "family": "objet-pose",
+    "extent": 0.4,
+    "depth": 0.15
   }
 }

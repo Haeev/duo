@@ -14,5 +14,8 @@
     {
       "brick": "passage"
     }
-  ]
+  ],
+  "placement": {
+    "family": "structure"
+  }
 }

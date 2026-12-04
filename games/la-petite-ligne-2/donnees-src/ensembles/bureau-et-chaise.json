@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "id": "bureau-et-chaise",
+ "nom": "bureau et sa chaise",
+ "dit": "une table de travail contre un mur (sous une fenêtre si l'on peut), la chaise devant, la lampe et les registres côté mur",
+ "tire_de": "halte: halte-bureau, halte-chaise, halte-lampe, halte-registres, halte-journal",
+ "appui": "dos",
+ "emprise": {"largeur": 2, "profondeur": 2},
+ "meubles": [
+  {"suffixe": "bureau", "type": "table-a-manger", "x": 1, "y": 0.5, "rotation": 0, "pourquoi": "le bureau, un long côté contre le mur"},
+  {"suffixe": "chaise", "type": "chaise", "x": 0.5, "y": 1.5, "rotation": 2, "pourquoi": "la chaise devant le bureau, tournée vers lui"},
+  {"suffixe": "lampe", "type": "lampe-de-table", "x": 1.45, "y": 0.32, "rotation": 0, "on": "bureau", "pourquoi": "la lampe au bout du bureau, côté mur"},
+  {"suffixe": "registres", "type": "pile-de-livres", "x": 1.05, "y": 0.3, "rotation": 0, "on": "bureau", "pourquoi": "les registres, rangés contre le mur"},
+  {"suffixe": "journal", "type": "journal", "x": 0.55, "y": 0.65, "rotation": 2, "on": "bureau", "pourquoi": "le papier du jour, devant la chaise"}
+ ]
+}

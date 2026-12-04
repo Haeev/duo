@@ -25,4 +25,6 @@
   // (on pose dessus; donner alors aussi "top": hauteur du plateau en m), où ("indoor", "outdoor",
   // "both") et confort (0 à 10: tabouret 1, étagère 2, buffet 3, lit 4).
   "deco": { "layer": "floor", "surface": false, "where": "both", "comfort": 1 },
+  // Règle de pose: sa famille, puis ses seules exceptions (vocabulaire: voir meuble.jsonc).
+  "placement": { "family": "siege" },
 }

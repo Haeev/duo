@@ -15,5 +15,8 @@
       "brick": "harvest",
       "resource": "chene"
     }
-  ]
+  ],
+  "placement": {
+    "family": "nature"
+  }
 }

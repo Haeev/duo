@@ -26,5 +26,9 @@
       },
       "tool": null
     }
-  ]
+  ],
+  "placement": {
+    "family": "etal",
+    "tall": true
+  }
 }

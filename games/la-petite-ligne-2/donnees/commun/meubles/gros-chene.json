@@ -15,5 +15,8 @@
       "brick": "harvest",
       "resource": "gros-chene"
     }
-  ]
+  ],
+  "placement": {
+    "family": "nature"
+  }
 }

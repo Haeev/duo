@@ -11,6 +11,9 @@
  "pieces": [
   ["grenier aménageable", [0, 0, 10, 7]]
  ],
+ "fonctions": {
+  "grenier aménageable": ["libre"]
+ },
  "cloisons": [],
  "meubles": [],
  "points": [

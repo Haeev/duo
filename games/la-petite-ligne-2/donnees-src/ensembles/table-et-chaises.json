@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "id": "table-et-chaises",
+ "nom": "table et ses deux chaises",
+ "dit": "une table au milieu d'une pièce, une chaise de chaque côté, face à face: on en fait le tour; garder une case libre derrière chaque chaise",
+ "tire_de": "ferme-logis: logis-table, logis-chaise-1, logis-chaise-2, ferme-logis-pain",
+ "appui": "libre",
+ "emprise": {"largeur": 2, "profondeur": 3},
+ "groupe": true,
+ "meubles": [
+  {"suffixe": "table", "type": "table-a-manger", "x": 1, "y": 1.5, "rotation": 0, "pourquoi": "la table au milieu, ses longs côtés aux chaises"},
+  {"suffixe": "chaise-1", "type": "chaise", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "une chaise d'un côté, tournée vers la table"},
+  {"suffixe": "chaise-2", "type": "chaise", "x": 1.5, "y": 2.5, "rotation": 2, "pourquoi": "l'autre chaise en face, décalée d'une place: on se parle sans se cogner les genoux"},
+  {"suffixe": "pain", "type": "corbeille-de-pain", "x": 1, "y": 1.5, "rotation": 0, "on": "table", "pourquoi": "le pain au milieu de la table, à portée des deux"}
+ ]
+}

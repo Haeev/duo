@@ -16,5 +16,12 @@
       "brick": "store",
       "slots": 12
     }
-  ]
+  ],
+  "placement": {
+    "family": "coffre",
+    "tabletop": {
+      "width": 0.86,
+      "depth": 0.48
+    }
+  }
 }

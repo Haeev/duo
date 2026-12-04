@@ -13,6 +13,11 @@
   ["chambre", [0, 0, 5, 4]],
   ["troisième pièce", [0, 4, 5, 3]]
  ],
+ "fonctions": {
+  "salle commune et cuisine": ["salle-commune", "cuisine", "chambre"],
+  "chambre": ["chambre"],
+  "troisième pièce": ["libre"]
+ },
  "cloisons": [
   [5, 0, 1, 2],
   [5, 4, 1, 1],

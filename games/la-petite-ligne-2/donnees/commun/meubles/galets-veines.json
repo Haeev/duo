@@ -15,5 +15,8 @@
       "brick": "harvest",
       "resource": "galets-veines"
     }
-  ]
+  ],
+  "placement": {
+    "family": "nature"
+  }
 }

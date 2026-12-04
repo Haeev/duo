@@ -11,6 +11,9 @@
  "pieces": [
   ["salle commune", [0, 0, 8, 5]]
  ],
+ "fonctions": {
+  "salle commune": ["salle-commune", "cuisine"]
+ },
  "cloisons": [],
  "meubles": [
   {"id": "logis-cuisiniere", "type": "cuisiniere", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "la cuisinière dans le coin nord-ouest de la salle commune: Margot y cuisine"},

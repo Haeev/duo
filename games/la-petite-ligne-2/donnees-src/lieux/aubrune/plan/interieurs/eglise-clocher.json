@@ -11,6 +11,9 @@
  "pieces": [
   ["chambre des cloches", [0, 0, 5, 5]]
  ],
+ "fonctions": {
+  "chambre des cloches": ["local-technique"]
+ },
  "cloisons": [],
  "meubles": [
   {"id": "clocher-cloche", "type": null, "modele": "bell", "x": 2.5, "y": 2.5, "rotation": 0, "pourquoi": "la cloche au milieu de la chambre des cloches, sous la charpente: sa corde descend à la base du clocher"}

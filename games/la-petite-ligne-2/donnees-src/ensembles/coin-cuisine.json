@@ -1,0 +1,17 @@
+{
+ "schema": 1,
+ "id": "coin-cuisine",
+ "nom": "coin cuisine",
+ "dit": "la cuisinière et le plan de travail côte à côte contre un mur, les étagères au-dessus du plan; garder un mètre libre devant la cuisinière et de quoi se tenir devant le plan",
+ "tire_de": "cafe: cafe-cuisiniere, cafe-plan, cafe-etagere-1, cafe-etagere-2, cafe-boites; ferme-logis: ferme-logis-pots",
+ "appui": "dos",
+ "emprise": {"largeur": 3, "profondeur": 1},
+ "meubles": [
+  {"suffixe": "cuisiniere", "type": "cuisiniere", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "le feu contre le mur, son tuyau monte derrière"},
+  {"suffixe": "plan", "type": "plan-de-travail", "x": 2, "y": 0.5, "rotation": 0, "pourquoi": "le plan de travail à côté du feu: on prépare et on cuit d'un même pas"},
+  {"suffixe": "etagere-1", "type": "etagere-murale", "x": 1.5, "y": 0.5, "rotation": 0, "pourquoi": "la vaisselle au-dessus du plan, à portée de main"},
+  {"suffixe": "etagere-2", "type": "etagere-murale", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "les boîtes et les bocaux au-dessus du plan"},
+  {"suffixe": "pots", "type": "pots-de-gres", "x": 1.35, "y": 0.4, "rotation": 0, "on": "plan", "pourquoi": "le sel et le saindoux au bout du plan, près du feu"},
+  {"suffixe": "boites", "type": "boites-a-provisions", "x": 2.1, "y": 0.36, "rotation": 0, "on": "plan", "pourquoi": "le café et le sucre au milieu du plan"}
+ ]
+}

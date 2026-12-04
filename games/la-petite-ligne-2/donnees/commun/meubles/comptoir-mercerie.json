@@ -17,5 +17,13 @@
       "shop": "mercerie-merigot",
       "held": true
     }
-  ]
+  ],
+  "placement": {
+    "family": "comptoir",
+    "tabletop": {
+      "width": 1.9,
+      "depth": 0.68,
+      "shift": -0.09
+    }
+  }
 }

@@ -11,6 +11,9 @@
  "pieces": [
   ["cabine vitrée", [0, 0, 5, 3]]
  ],
+ "fonctions": {
+  "cabine vitrée": ["local-technique"]
+ },
  "cloisons": [],
  "meubles": [
   {"id": "poste-leviers", "type": null, "modele": "lever-frame", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "les leviers contre la vitre nord, face à la voie: on lit les étiquettes dedans, on voit le bras du sémaphore dehors"},

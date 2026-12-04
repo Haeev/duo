@@ -11,5 +11,13 @@
   "placeable": false,
   "series": null,
   "top": 0.85,
-  "bricks": []
+  "bricks": [],
+  "placement": {
+    "family": "exterieur",
+    "tabletop": {
+      "width": 0.96,
+      "depth": 0.81,
+      "shift": -0.09
+    }
+  }
 }

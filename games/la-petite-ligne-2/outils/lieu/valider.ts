@@ -54,6 +54,9 @@ function fautesInterieur(
   for (const [x, y, l, h] of it.cloisons)
     if (!dedans(x, y) || !dedans(x + l, y + h))
       dire(`${fichier}: la cloison (${x}, ${y}, ${l}, ${h}) dépasse des murs`);
+  for (const nom of Object.keys(it.fonctions ?? {}))
+    if (!it.pieces.some(([piece]) => piece === nom))
+      dire(`${fichier}: « fonctions » nomme la pièce « ${nom} », absente de « pieces »`);
   const parId = new Map(it.meubles.map((m) => [m.id, m]));
   for (const m of it.meubles) {
     const fiche = m.type === null ? undefined : ctx.meubles.get(m.type);

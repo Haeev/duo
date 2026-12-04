@@ -15,5 +15,8 @@
       "brick": "harvest",
       "resource": "laisse-de-crue"
     }
-  ]
+  ],
+  "placement": {
+    "family": "nature"
+  }
 }

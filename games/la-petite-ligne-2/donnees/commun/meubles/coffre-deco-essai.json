@@ -22,5 +22,8 @@
     "surface": true,
     "where": "indoor",
     "comfort": 1
+  },
+  "placement": {
+    "family": "coffre"
   }
 }

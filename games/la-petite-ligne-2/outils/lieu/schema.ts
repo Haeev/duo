@@ -371,6 +371,16 @@ export const HistoireSchema = v.strictObject({
 
 // ---- interieurs/<id>.json
 
+/** Une exception justifiée au contrôle de cohérence (`outils/lieu/coherence.ts`). */
+export const ExceptionSchema = v.strictObject({
+  /** Identifiant de la règle (`appui`, `degagement`, `fonction`...). */
+  regle: Texte,
+  /** Sujet du diagnostic accepté: identifiant du meuble ou du point, nom de la pièce. */
+  sujet: Texte,
+  raison: Pourquoi,
+});
+export type ExceptionCoherence = v.InferOutput<typeof ExceptionSchema>;
+
 export const MeubleInterieurSchema = v.strictObject({
   id: Id,
   type: v.nullable(Id),
@@ -402,6 +412,11 @@ export const InterieurSchema = v.strictObject({
   /** Le pourquoi de la pièce: ce qu'elle est, comment elle s'organise. */
   note: Pourquoi,
   pieces: v.array(v.tuple([Texte, RectEntier])),
+  /**
+   * La fonction de chaque pièce, par son nom (`donnees-src/pose/fonctions.json`: cuisine, chambre,
+   * boutique...): le contrôle de cohérence vérifie ce qu'elle attend. Hors du jeu: rien n'en est fabriqué.
+   */
+  fonctions: v.exactOptional(v.record(Texte, v.array(Id))),
   /** Cloisons pleines: x, y, largeur, hauteur, en cases. */
   cloisons: v.array(RectEntier),
   meubles: v.array(MeubleInterieurSchema),
@@ -428,6 +443,11 @@ export const InterieurSchema = v.strictObject({
   ),
   /** Champs du jeu de la pièce (habillage du rendu: `style`, `rugs`, `windows`). */
   jeu: v.exactOptional(Jeu),
+  /**
+   * Diagnostics du contrôle de cohérence acceptés tels quels: la règle, son sujet (un meuble, une
+   * pièce, un point) et la raison écrite. Hors du jeu: rien n'en est fabriqué.
+   */
+  exceptions: v.exactOptional(v.array(ExceptionSchema)),
 });
 export type Interieur = v.InferOutput<typeof InterieurSchema>;
 

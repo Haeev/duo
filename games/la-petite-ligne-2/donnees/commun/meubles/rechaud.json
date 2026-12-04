@@ -16,5 +16,14 @@
       "brick": "cook",
       "station": "stove"
     }
-  ]
+  ],
+  "placement": {
+    "family": "cuisson",
+    "tall": false,
+    "tabletop": {
+      "width": 0.66,
+      "depth": 0.58,
+      "shift": -0.12
+    }
+  }
 }

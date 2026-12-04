@@ -14,5 +14,8 @@
     {
       "brick": "travel"
     }
-  ]
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
 }

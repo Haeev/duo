@@ -1,0 +1,13 @@
+{
+ "schema": 1,
+ "id": "banc-et-patere",
+ "nom": "banc et patère d'entrée",
+ "dit": "près d'une porte: le banc dos au mur pour se déchausser, la patère au mur à côté; garder la place des jambes devant le banc",
+ "tire_de": "halte: halte-banc; ecole: ecole-patere; maison-rdc: maison-rdc-patere",
+ "appui": "dos",
+ "emprise": {"largeur": 3, "profondeur": 1},
+ "meubles": [
+  {"suffixe": "banc", "type": "banc", "x": 1, "y": 0.5, "rotation": 0, "pourquoi": "le banc dos au mur, face à la pièce"},
+  {"suffixe": "patere", "type": "patere", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "la patère au mur, à côté du banc et non au-dessus: les manteaux ne tombent pas sur qui s'assoit"}
+ ]
+}

@@ -23,5 +23,8 @@
     "surface": false,
     "where": "indoor",
     "comfort": 4
+  },
+  "placement": {
+    "family": "lit"
   }
 }

@@ -10,5 +10,8 @@
   "solid": false,
   "placeable": false,
   "series": "gare",
-  "bricks": []
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
 }

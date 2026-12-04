@@ -14,5 +14,8 @@
     {
       "brick": "perform"
     }
-  ]
+  ],
+  "placement": {
+    "family": "fete"
+  }
 }

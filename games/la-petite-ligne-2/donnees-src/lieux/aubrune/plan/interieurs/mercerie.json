@@ -13,6 +13,11 @@
   ["salon de coiffure", [0, 3, 4, 3]],
   ["cabine", [4, 3, 2, 3]]
  ],
+ "fonctions": {
+  "boutique": ["boutique"],
+  "salon de coiffure": ["salon-de-coiffure"],
+  "cabine": ["cabine-d-essayage"]
+ },
  "cloisons": [
   [4, 3, 1, 2]
  ],

@@ -10,5 +10,8 @@
   "solid": false,
   "placeable": false,
   "series": "bourg",
-  "bricks": []
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
 }

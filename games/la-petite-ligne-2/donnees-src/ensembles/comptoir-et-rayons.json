@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "id": "comptoir-et-rayons",
+ "nom": "comptoir de boutique et ses rayons",
+ "dit": "le comptoir à un mètre du mur, le commerçant entre les deux, les rayons au mur derrière lui; la troisième case de large reste libre: c'est par là qu'il passe derrière; le client vient par devant",
+ "tire_de": "mercerie: mercerie-comptoir, mercerie-rubans, mercerie-boutons; epicerie-rdc: epicerie-rdc-bocaux, epicerie-rdc-boites",
+ "appui": "dos",
+ "emprise": {"largeur": 3, "profondeur": 2},
+ "meubles": [
+  {"suffixe": "comptoir", "type": "comptoir-epicerie", "x": 1, "y": 1.5, "rotation": 0, "pourquoi": "le comptoir, façade au client, à un mètre du mur des rayons"},
+  {"suffixe": "rayon-1", "type": "etagere-murale", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "les rayons au mur, derrière le commerçant"},
+  {"suffixe": "rayon-2", "type": "etagere-murale", "x": 1.5, "y": 0.5, "rotation": 0, "pourquoi": "la suite des rayons, à portée de sa main"},
+  {"suffixe": "bocaux", "type": "bocaux-de-confiture", "x": 0.6, "y": 1.4, "rotation": 0, "on": "comptoir", "pourquoi": "ce qui se vend à l'unité, sous les yeux du client"},
+  {"suffixe": "boites", "type": "boites-a-provisions", "x": 1.45, "y": 1.4, "rotation": 0, "on": "comptoir", "pourquoi": "le détail (sucre, café), au bord du comptoir"}
+ ]
+}

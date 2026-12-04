@@ -33,7 +33,7 @@ Le « pourquoi » est obligatoire (`pourquoi`, `raison` ou `note` selon l'élém
 | `dehors/conditions.json` | conditions de présence nommées (une fête, une plage d'heures) |
 | `dehors/mobilier.json` | les meubles du dehors, un par ligne, dans l'ordre des objets de `carte.json` |
 | `histoire.json` | sentiers de quête, points clés et paires de distances, ordre réel de l'histoire, antichambres, manques |
-| `interieurs/<id>.json` | une pièce ou un niveau: taille, place dans l'annexe, pièces, cloisons, meubles, points, porte, escaliers |
+| `interieurs/<id>.json` | une pièce ou un niveau: taille, place dans l'annexe, pièces, fonctions des pièces, cloisons, meubles, points, porte, escaliers, exceptions de cohérence |
 
 Rien de calculé ne s'écrit ici (surfaces, distances, lisières, gabarit d'une emprise, modèle d'un meuble typé). Les champs de chaque fichier sont décrits dans `outils/lieu/schema.ts`. Mise en forme: un élément par ligne, tenue par l'outil (`pnpm lieu` ne réécrit pas le plan; l'Atelier, si).
 
@@ -54,4 +54,34 @@ Une liste JSON, appliquée d'un bloc par `enregistrer(lieu, operations)` (`outil
 ]
 ```
 
+Un ensemble se pose d'un coup: `{"op": "poser-ensemble", "dans": "marthe", "ensemble": "coin-cuisine", "prefixe": "marthe-cuisine", "mur": "nord", "le_long": 3.5, "pourquoi": "..."}`.
+
 `meuble` a les champs de sa ligne dans le fichier (dehors: `acte` en plus); `apres` est facultatif (à la fin sinon). Un porteur déplacé ou tourné emmène ce qui est posé dessus; un porteur chargé ne se retire pas. Sans écrire: `appliquerOperations(plan, operations, contexte)` rend le plan modifié, `fabriquer(plan, contexte)` les fichiers en mémoire.
+
+## La cohérence des intérieurs (`pose/`, `ensembles/`)
+
+Les meubles se posent avec sens: dos au mur, de la place devant, sièges vers leur table, tout se rejoint à pied, la pièce a ce que sa fonction attend. `pnpm coherence <lieu> [intérieur | dehors:<zone>]` le contrôle (`--json`, `--releve`, `--strict`); `pnpm lieu <lieu>` en affiche le bilan sans jamais s'arrêter dessus. Rien de ce dossier n'entre dans le jeu.
+
+| Fichier | Contenu |
+|---|---|
+| `pose/familles.json` | les familles de meubles et leur règle de pose par défaut (la fiche d'un meuble nomme sa famille: champ `placement`, voir `donnees/commun/meubles/README.md`) |
+| `pose/fonctions.json` | ce qu'une fonction de pièce attend (une chambre: un lit, un rangement) |
+| `pose/regles.json` | chaque règle du contrôle: active ou non, gravité, phrase; et les réglages (largeur de passage, dégagement des portes, place libre) |
+| `ensembles/<id>.json` | un groupe de meubles réutilisable |
+
+### Recette: la fonction d'une pièce, une exception acceptée
+
+1. Fonction: dans `interieurs/<id>.json`, `"fonctions": {"<nom de la pièce>": ["cuisine", "salle-commune"]}` (noms de `pose/fonctions.json`; `libre`: rien n'est attendu). Une pièce sans fonction est signalée.
+2. Fonction neuve: une entrée dans `pose/fonctions.json`: `{"nom": "...", "dit": "...", "attend": [{"dit": "un lit", "familles": ["lit"]}]}` (`familles` ou `types`, `nombre` facultatif).
+3. Un diagnostic voulu s'accepte par écrit, dans l'intérieur: `"exceptions": [{"regle": "tourne", "sujet": "ecole-banc-1", "raison": "les bancs regardent le tableau, pas la table du secrétaire"}]`. `regle` et `sujet` sont ceux du diagnostic (`--json`); une exception qui ne répond plus à rien est signalée à son tour.
+4. Une règle se règle ou se coupe dans `pose/regles.json` (`active`, `gravite`), jamais dans le code.
+5. Test court: `pnpm exec vitest run tests/coherence.test.ts`.
+
+### Recette: les ensembles
+
+1. Copier `_gabarits/ensemble.jsonc` en `ensembles/<id>.json`, retirer les commentaires.
+2. Remplir `nom`, `dit` (ce qui doit rester vrai), `tire_de`, `appui` (`dos`: son bord nord se colle au mur choisi; `libre`), `emprise` (largeur le long du mur, profondeur).
+3. Lister les `meubles` dans le repère de l'emprise, dos au nord: `suffixe`, `type` (une fiche), centre, `rotation`, `on` (suffixe du porteur), `pourquoi`.
+4. Poser: l'opération `poser-ensemble` avec `mur` (`nord`, `est`, `sud`, `ouest`) et `le_long` (le milieu de l'ensemble le long de ce mur, en mètres), ou `x`, `y`, `rotation` (milieu de l'emprise). Les meubles prennent les identifiants `<prefixe>-<suffixe>`, qui ne changent plus, et le pourquoi de l'ensemble suivi du tien.
+5. Une fois dépliés, ce sont des meubles ordinaires du plan: ils se déplacent et se retirent un par un.
+6. Test court: `tests/coherence.test.ts` déplie chaque ensemble du dossier contre les quatre murs d'une pièce vide et le contrôle: un ensemble neuf est donc testé sans rien ajouter.

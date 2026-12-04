@@ -11,6 +11,9 @@
  "pieces": [
   ["salle des meules", [0, 0, 7, 7]]
  ],
+ "fonctions": {
+  "salle des meules": ["atelier"]
+ },
  "cloisons": [],
  "meubles": [
   {"id": "moulin-meules", "type": null, "modele": "millstones", "x": 3, "y": 4, "rotation": 0, "pourquoi": "les meules au milieu de la salle, à l'aplomb de la trémie: l'arbre de la roue entre par le pignon sud"},

@@ -135,3 +135,15 @@ Apprentissages durables et vérifiés. Ni avancement ni secret.
 - Rejoué (`--repeat-each`), un parcours récrit son journal: `Journal` en garde une copie dans le dossier de pièces du passage (`test.info().outputPath`), à copier avant le lancement suivant (dossier vidé).
 - Machine saturée du début à la fin d'une recette (88 % des 4 cœurs, `vmstat`), simulation à 30 pas par seconde en petites fenêtres: pas de dégradation au fil d'une invocation.
 - Choix d'un dialogue: gardés 0,6 s (`choices--garde` puis `choices--pret`), Entrée seule pour une décision à deux. Dans un parcours: `waitChoicesReady` puis Entrée.
+
+## La Petite Ligne 2: outils de plan et cohérence des intérieurs (vérifié le 2026-12-04)
+
+- Les outils (`outils/*.ts`) tournent sous Node 22 sans compilation: imports relatifs avec `.ts`, rien de non effaçable. Les modules de `src/` importent sans extension: un outil ne peut importer de `src/` qu'un fichier qui n'importe que valibot (d'où `src/donnees/schemas/placement.ts`, autonome). Les tests Vitest, eux, importent les outils sans extension.
+- Un champ ajouté à `InterieurSchema` (plan source) n'entre pas dans les fichiers fabriqués: `composer.ts` et `assembler.ts` recopient des clés nommées. `pnpm lieu <id> --verifier` reste à zéro diff (vérifié avec `fonctions` et `exceptions`).
+- Renseigner un champ dans tous les intérieurs: `lirePlan`, modifier, `ecrirePlan` (mise en forme stable de `format.ts`), jamais une réécriture JSON à la main. Pour les fiches de `donnees/commun/meubles/`, insérer le texte avant l'accolade finale puis Prettier: `JSON.stringify` change des lignes sans rapport.
+- Prettier ignore `**/donnees-src/` et `**/*.md` par le `.prettierignore` de la racine, mais un chemin passé à la main depuis le paquet les reformate quand même: ne jamais passer un README ni `donnees-src/` à `prettier --write`.
+- Les modèles de décor sont décalés vers leur dos dans leur case (dessinés contre le mur): le plateau d'un comptoir n'est pas centré sur son emprise. La boîte englobante se lit dans le bloc JSON du GLB (accesseurs `min` et `max`), sans Three.js.
+- L'encombrement d'un objet posé n'est pas un carré: une pendule fait 0,40 m de large pour 0,15 de profondeur. Le carré du plus grand côté a donné cinq faux positifs sur 49 objets posés; avec largeur et profondeur, zéro.
+- Un point de rôle `siege` se pose sur la chaise même (la chaîne le déplace vers une case libre voisine et le dit dans « points déplacés »): ce n'est pas une faute.
+- Avant de livrer un relevé d'incohérences, dessiner la pièce en ASCII (cloisons, emprises tournées, portes) et vérifier chaque diagnostic à la main: c'est ce qui a montré les faux positifs.
+- Isolation en worktree: une commande Bash qui mêle git à autre chose, un heredoc contenant des accents graves, ou `--exclude-dir=.git` est refusée. Écrire le script avec Write dans le dossier temporaire puis le lancer; git en commande simple depuis la racine du worktree.

@@ -14,6 +14,12 @@
   ["bureau de Firmin", [6, 0, 3, 3]],
   ["consigne", [6, 3, 3, 2]]
  ],
+ "fonctions": {
+  "salle des pas perdus": ["salle-d-attente"],
+  "guichet": ["guichet"],
+  "bureau de Firmin": ["bureau"],
+  "consigne": ["reserve"]
+ },
  "cloisons": [
   [6, 3, 2, 1]
  ],

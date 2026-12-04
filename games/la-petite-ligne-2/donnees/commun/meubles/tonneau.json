@@ -11,5 +11,12 @@
   "placeable": false,
   "series": null,
   "top": 0.85,
-  "bricks": []
+  "bricks": [],
+  "placement": {
+    "family": "appoint",
+    "tabletop": {
+      "width": 0.59,
+      "depth": 0.61
+    }
+  }
 }

@@ -11,5 +11,12 @@
   "placeable": false,
   "series": "voiture-de-nuit",
   "top": 0.75,
-  "bricks": []
+  "bricks": [],
+  "placement": {
+    "family": "table",
+    "tabletop": {
+      "width": 0.45,
+      "depth": 0.55
+    }
+  }
 }
