@@ -110,6 +110,8 @@ function writable(): (key: string) => boolean {
     /^souvenirs\.(premiere-prise|nuit-blanche)\.j[01]$/,
     /^souvenirs\.pluie-ensemble$/,
     new RegExp(`^amitie\\.(${villagers})\\.jour\\.j[01]$`),
+    // Petites demandes (`simulation/demandes/`): tirage du jour, état, compteur.
+    new RegExp(`^demandes\\.${AUBRUNE}\\.(jour|du-jour|etat|dernier|faites|vue-[a-z0-9-]+)$`),
   ];
   return (key) => written.has(key) || engine.some((pattern) => pattern.test(key));
 }

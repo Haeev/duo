@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "leon-goujon",
+  "villager": "leon",
+  "title": "Un goujon à regarder de près",
+  "item": "goujon",
+  "count": 1,
+  "when": [],
+  "ask": [
+    "Tu pêches, toi ? Moi, je n'ai jamais vu un goujon de près. Rien que pour regarder ! Je le remets à l'eau après. Enfin, presque."
+  ],
+  "emote": "question",
+  "thanks": "Il a des moustaches ! Deux petites ! Je le rends au bief tout à l'heure, promis. Tiens, des œufs de la ferme, pour toi.",
+  "reward": {
+    "money": 0,
+    "items": [
+      {
+        "item": "oeuf",
+        "count": 2
+      }
+    ],
+    "bond": 8
+  },
+  "pourquoi": "Léon est le plus jeune du bourg et il vit à la ferme, loin du ponton: un enfant curieux veut un poisson entre les mains. Le goujon se pêche toute l'année (fiche de prise sans saison, dès 6 h): une raison de lancer la canne. Les œufs sortent de la ferme où vit Léon."
+}

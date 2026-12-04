@@ -1,0 +1,14 @@
+# Petites demandes (plan de fin d'Aubrune, ligne 3.5)
+
+Chaque jour, au plus une demande courte d'un habitant (apporter un objet courant), annoncée en bulle au-dessus de lui, récompense modeste. Tout est dans les données du lieu: `lieux/<lieu>/demandes.json` (règles du tirage, plafonds de récompense, textes des deux boutons) et `lieux/<lieu>/demandes/<id>.json` (une fiche par demande). Gabarits: `regles-de-demandes.jsonc` et `demande.jsonc`; recette d'ajout: `donnees/lieux/aubrune/demandes/README.md`.
+
+| Fichier       | Rôle                                                                                                                                                                                                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.ts`    | le système (chez l'hôte, une fois par seconde, dans le lieu joué): premier contrôle du jour, tire la demande (chance, habitant de la veille exclu, habitant mobilisé par une scène exclu, répétition espacée); met la demande en pause tant qu'une scène occupe son habitant |
+| `lecture.ts`  | lecture pure, la même chez l'hôte et l'invité: `todaysRequest`, `openRequest` (la bulle: ouverte, habitant présent), `sceneCast`                                                                                                                                             |
+| `valider.ts`  | contrôles entre fichiers: habitant, objets, plafonds, et objet obtenable à chaque saison permise (boutique sans déverrouillage, pêche du lieu, cueillette sur la carte)                                                                                                      |
+| `reglages.ts` | clés des faits et graines du tirage                                                                                                                                                                                                                                          |
+
+Le dialogue de chaque demande est fabriqué au chargement (`src/donnees/demandes.ts`): l'habitant dit `ask`, un choix remet l'objet (reprendre, payer, lier, retenir `honorée`, tout ou rien) ou remet à plus tard. Priorité sous l'histoire: une réplique d'histoire passe toujours avant.
+
+État: faits de la mémoire seulement (`demandes.<lieu>.jour`, `du-jour`, `etat` = `open`, `paused`, `done` ou `none`, `dernier`, `faites`, `vue-<id>`): sauvegarde et réseau inchangés. Pas d'événement dédié: les échanges émettent leurs événements ordinaires (objet, argent, lien).

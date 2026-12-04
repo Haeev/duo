@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "mado-buches",
+  "villager": "mado",
+  "title": "Deux bûches pour la forge",
+  "item": "buche",
+  "count": 2,
+  "when": [],
+  "ask": [
+    "Mon feu de forge a mangé les dernières bûches ! Deux, pas plus, j'ai du fer qui refroidit sur l'enclume."
+  ],
+  "emote": "surprise",
+  "thanks": "Les voilà ! Regarde-moi ça cracher. Si tu entends la cloche ce soir, c'est que j'ai encore tapé trop fort.",
+  "reward": {
+    "money": 200,
+    "items": [],
+    "bond": 6
+  },
+  "pourquoi": "Mado est la forgeronne: la forge brûle du bois, et en manquer au milieu d'un travail est la panne la plus crédible du bourg. La bûche se ramasse toute l'année sans outil (ressource branches, deux tas sur la carte). 1,00 € la bûche ramassée: de quoi justifier le détour, sans plus."
+}

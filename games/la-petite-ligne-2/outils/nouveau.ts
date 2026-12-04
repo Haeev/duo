@@ -150,6 +150,17 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
     folder: 'lieux/<lieu>/lettres',
     inPlace: true,
   },
+  // Petites demandes d'habitants (src/simulation/demandes/): les règles du lieu, puis une fiche par demande.
+  'regles-de-demandes': {
+    files: [{ from: 'regles-de-demandes.jsonc', to: 'demandes.json' }],
+    folder: 'lieux/<lieu>',
+    inPlace: true,
+  },
+  demande: {
+    files: [{ from: 'demande.jsonc', to: '<id>.json' }],
+    folder: 'lieux/<lieu>/demandes',
+    inPlace: true,
+  },
   quete: {
     files: [{ from: 'quete.jsonc', to: '<id>.json' }],
     folder: 'lieux/<lieu>/quetes',

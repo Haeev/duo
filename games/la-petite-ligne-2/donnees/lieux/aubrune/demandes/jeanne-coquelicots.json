@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "jeanne-coquelicots",
+  "villager": "jeanne",
+  "title": "Trois coquelicots pour un ruban",
+  "item": "coquelicot",
+  "count": 3,
+  "when": [
+    {
+      "type": "season_is",
+      "seasons": ["spring", "summer"]
+    }
+  ],
+  "ask": [
+    "Je parie un caramel que tu ne rapportes pas trois coquelicots avant ce soir. C'est pour teindre le ruban du chapeau de Solange."
+  ],
+  "emote": "joy",
+  "thanks": "Trois ! Et bien rouges. Tu as gagné le caramel. Solange croira que le ruban est né comme ça.",
+  "reward": {
+    "money": 0,
+    "items": [
+      {
+        "item": "pomme",
+        "count": 2
+      }
+    ],
+    "bond": 6
+  },
+  "pourquoi": "Jeanne est la mercière: teindre un ruban est son quotidien, et elle parie tout le temps (sa voix). Le coquelicot ne pousse qu'au printemps et en été sur la carte (ressource coquelicots, deux touffes, sans outil): la demande ne sort donc qu'à ces saisons. Récompense en objets (deux pommes, le caramel version bourg) pour varier avec l'argent."
+}

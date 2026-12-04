@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "colette-pommes",
+  "villager": "colette",
+  "title": "Des pommes pour la compote",
+  "item": "pomme",
+  "count": 3,
+  "when": [],
+  "ask": [
+    "Trois pommes, tu peux ? J'ai promis une compote aux habitués de la Halte, et une souris a fait son nid dans mon panier.",
+    "Prends-les chez Odette, elles sont bonnes. Je le dis une fois, et pas devant elle."
+  ],
+  "emote": "question",
+  "thanks": "Parfait ! La première cuillère est pour toi. La souris attendra le prochain panier, elle a déjà trop mangé.",
+  "reward": {
+    "money": 300,
+    "items": [],
+    "bond": 6
+  },
+  "pourquoi": "Colette tient le café de la Halte, donc la cuisine du jour: une compote se fait en trois pommes. Les pommes se vendent à l'épicerie Ferrand toute l'année (0,90 €, dix par jour): jamais hors de portée. 3,00 € pour 2,70 € de pommes achetées: la demande se fait pour le lien, le gain est symbolique."
+}

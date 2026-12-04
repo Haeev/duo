@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "martial-mures",
+  "villager": "martial",
+  "title": "Mûres pour la confiture du presbytère",
+  "item": "mures",
+  "count": 3,
+  "when": [
+    {
+      "type": "season_is",
+      "seasons": ["summer", "autumn"]
+    }
+  ],
+  "ask": [
+    "Des mûres, mon ami ! Trois suffisent pour un pot de confiture du presbytère. Les ronces mordent, mais je bénis les doigts griffés."
+  ],
+  "emote": "joy",
+  "thanks": "Bénies soient tes mains ! Je dirai trois prières en ton nom. Deux, si la confiture rate. Une, si je goûte avant.",
+  "reward": {
+    "money": 250,
+    "items": [],
+    "bond": 6
+  },
+  "pourquoi": "Martial est le curé gourmand et bavard: une confiture pour le presbytère est un projet de dimanche. Les mûres ne donnent qu'en été et en automne (ressource ronces, trois buissons, sans outil): la demande suit ces deux saisons. 2,50 € pour trois mûres, un peu plus que les autres: les ronces griffent."
+}

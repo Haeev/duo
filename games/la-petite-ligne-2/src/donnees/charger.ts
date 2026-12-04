@@ -30,6 +30,13 @@ import {
   type OrderDeskDef,
   type OrderTableDef,
 } from './schemas/commande';
+import {
+  RequestSchema,
+  RequestSettingsSchema,
+  type RequestDef,
+  type RequestSettingsDef,
+} from './schemas/demande';
+import { requestDialogue } from './demandes';
 import { PropSchema, type PropDef } from './schemas/meuble';
 import { ItemSchema, type ItemDef } from './schemas/objets';
 import {
@@ -82,6 +89,14 @@ export interface PlaceContent {
    * lieu n'a pas de guichet (`simulation/commandes/`).
    */
   readonly orders: OrderContent | null;
+  /** Petites demandes d'habitants (`demandes.json`, `demandes/`), `null` sans règles (`simulation/demandes/`). */
+  readonly requests: RequestContent | null;
+}
+
+/** Les règles du tirage d'un lieu et ses demandes, dans l'ordre des noms de fichiers. */
+export interface RequestContent {
+  readonly settings: RequestSettingsDef;
+  readonly list: readonly RequestDef[];
 }
 
 /** Le guichet d'un lieu, ses tables de lignes et ses lettres. */
@@ -227,6 +242,17 @@ export function loadContent(files: Files): Content {
       parseFolder(OrderTableSchema, files, `${base}/commandes`, problems),
     );
     const letters = parseFolder(LetterSchema, files, `${base}/lettres`, problems);
+    const requestsPath = `${base}/demandes.json`;
+    const requestSettings =
+      requestsPath in files ? parse(RequestSettingsSchema, files, requestsPath, problems) : null;
+    const requestList = Object.values(
+      parseFolder(RequestSchema, files, `${base}/demandes`, problems),
+    );
+    if (requestSettings === null && requestList.length > 0 && !(requestsPath in files))
+      problems.push(`${base}: demandes sans règles de tirage (demandes.json)`);
+    if (requestSettings !== null)
+      for (const request of requestList)
+        dialogues.push(requestDialogue(folder, request, requestSettings));
     if (desk === null && (tables.length > 0 || Object.keys(letters).length > 0))
       problems.push(`${base}: tables de commande ou lettres sans guichet (commande.json)`);
     if (def === null || map === null) continue;
@@ -257,6 +283,7 @@ export function loadContent(files: Files): Content {
       housings,
       vehicles,
       orders: desk === null ? null : { desk, tables, letters },
+      requests: requestSettings === null ? null : { settings: requestSettings, list: requestList },
     };
   }
 

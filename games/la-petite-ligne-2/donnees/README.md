@@ -15,6 +15,7 @@ lieux/<lieu>/  lieu.json, carte.json (meubles, objets au sol, notes `pourquoi`),
                scenes/<id>.json
                batiments/<id>.json (fiches des bâtiments: l'assembleur en tire les modèles du lieu)
                commande.json, commandes/<table>.json, lettres/<id>.json (commande du samedi et courrier)
+               demandes.json, demandes/<id>.json (petites demandes d'habitants: une par jour au plus)
 _gabarits/     un gabarit commenté par type de contenu (jamais chargés par le jeu)
 ```
 
