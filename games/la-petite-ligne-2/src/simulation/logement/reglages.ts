@@ -1,3 +1,5 @@
+import reglesPose from '../../../donnees-src/pose/regles.json';
+
 /**
  * Réglages du logement et du mode déco, typés et réunis ici pour le game designer. Ils migreront
  * dans `donnees/commun/reglages.json` quand L0 aura ajouté la section, sans changer les systèmes.
@@ -5,7 +7,7 @@
 export interface HousingTuning {
   /** Pas de la grille de pose (m): la position d'un meuble s'aimante à ce pas. */
   readonly gridStep: number;
-  /** Carré laissé libre autour du point de chaque porte (demi-côté, m): 0,75 m de seuil dans la pièce derrière un mur de 1 m. */
+  /** Carré laissé libre autour du point de chaque porte (demi-côté, m): le mètre du contrôle de cohérence (`portes.degagement` de `donnees-src/pose/regles.json`), lu à la même source. */
   readonly doorClearance: number;
   /** Distance (m) à la pièce pour y apporter, payer ou travailler. */
   readonly reach: number;
@@ -77,7 +79,7 @@ export interface HousingTuning {
 
 export const HOUSING_TUNING: HousingTuning = {
   gridStep: 0.5,
-  doorClearance: 1.25,
+  doorClearance: reglesPose.portes.degagement,
   reach: 2,
   duoWorkRate: 2.5,
   workStopSpeed: 0.2,

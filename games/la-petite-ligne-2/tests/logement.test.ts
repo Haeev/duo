@@ -233,7 +233,7 @@ describe('logement', () => {
     const seen = sliceMessage(sim.world, 'place').place.housing?.[HOUSE]?.held[0];
     expect(seen).toEqual({ prop: id, type: 'table-essai', x: 29, y: 10, rotation: 1 });
     // Pose refusée devant une porte: la raison revient, le meuble reste en main.
-    act(sim, 0, { type: 'deco_move', housing: HOUSE, x: 29.5, y: 12, rotation: 0 });
+    act(sim, 0, { type: 'deco_move', housing: HOUSE, x: 29.5, y: 12.5, rotation: 0 });
     expect(refusals(act(sim, 0, { type: 'deco_drop', housing: HOUSE }))).toEqual(['deco-door']);
     expect(housing(sim).held[0]?.prop).toBe(id);
     act(sim, 0, { type: 'deco_cancel', housing: HOUSE });
