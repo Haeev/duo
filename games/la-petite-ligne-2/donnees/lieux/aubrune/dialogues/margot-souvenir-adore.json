@@ -26,7 +26,37 @@
       "speaker": "margot",
       "text": "Une tarte aux pommes ! J'en cache une part pour Paulin. Il dira non. Elle aura disparu avant que je me retourne.",
       "emote": "joy",
-      "next": null
+      "next": "etal"
+    },
+    "etal": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "voir-l-etal",
+          "text": "Je regarde ton étal.",
+          "when": [
+            {
+              "type": "time_is",
+              "from": 420,
+              "to": 1200
+            }
+          ],
+          "effects": [
+            {
+              "type": "open_shop",
+              "shop": "cour-des-delmas"
+            }
+          ],
+          "next": null
+        },
+        {
+          "id": "au-revoir",
+          "text": "Je passais voir la cour.",
+          "when": [],
+          "effects": [],
+          "next": null
+        }
+      ]
     }
   }
 }

@@ -17,7 +17,37 @@
       "speaker": "margot",
       "text": "La fanfare sur le quai ! Paulin a battu la mesure du pied. Il jure que c'était une crampe. Une crampe à trois temps.",
       "emote": null,
-      "next": null
+      "next": "etal"
+    },
+    "etal": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "voir-l-etal",
+          "text": "Je regarde ton étal.",
+          "when": [
+            {
+              "type": "time_is",
+              "from": 420,
+              "to": 1200
+            }
+          ],
+          "effects": [
+            {
+              "type": "open_shop",
+              "shop": "cour-des-delmas"
+            }
+          ],
+          "next": null
+        },
+        {
+          "id": "au-revoir",
+          "text": "Je passais voir la cour.",
+          "when": [],
+          "effects": [],
+          "next": null
+        }
+      ]
     }
   }
 }

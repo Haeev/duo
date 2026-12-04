@@ -36,14 +36,44 @@
       "speaker": "basile",
       "text": "Toi. Enfin. Plusieurs jours. Les planches demandaient.",
       "emote": "joy",
-      "next": null
+      "next": "etal"
     },
     "moitie": {
       "kind": "line",
       "speaker": "basile",
       "text": "Ta moitié venait. Toi, non. J'ai gardé ta place. Près de l'établi.",
       "emote": null,
-      "next": null
+      "next": "etal"
+    },
+    "etal": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "voir-l-etal",
+          "text": "Je regarde ton bois.",
+          "when": [
+            {
+              "type": "time_is",
+              "from": 420,
+              "to": 1200
+            }
+          ],
+          "effects": [
+            {
+              "type": "open_shop",
+              "shop": "menuiserie-cornu"
+            }
+          ],
+          "next": null
+        },
+        {
+          "id": "au-revoir",
+          "text": "Rien. Bonne journée.",
+          "when": [],
+          "effects": [],
+          "next": null
+        }
+      ]
     }
   }
 }

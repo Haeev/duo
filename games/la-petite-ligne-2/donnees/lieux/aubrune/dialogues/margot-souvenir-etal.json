@@ -18,7 +18,37 @@
       "speaker": "margot",
       "text": "Depuis que tu viens à l'étal, je mets les plus belles carottes devant. Paulin dit que c'est de la réclame. C'est de l'amitié avec une botte.",
       "emote": null,
-      "next": null
+      "next": "etal"
+    },
+    "etal": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "voir-l-etal",
+          "text": "Je regarde ton étal.",
+          "when": [
+            {
+              "type": "time_is",
+              "from": 420,
+              "to": 1200
+            }
+          ],
+          "effects": [
+            {
+              "type": "open_shop",
+              "shop": "cour-des-delmas"
+            }
+          ],
+          "next": null
+        },
+        {
+          "id": "au-revoir",
+          "text": "Je passais voir la cour.",
+          "when": [],
+          "effects": [],
+          "next": null
+        }
+      ]
     }
   }
 }

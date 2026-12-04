@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "honorine-interets-sinon-confiture",
+  "villager": "honorine",
+  "priority": 57,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.lettres.interets",
+      "equals": "ouvert"
+    },
+    {
+      "type": "item_in_bag",
+      "item": "bocaux-de-confiture",
+      "count": 1
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "item_in_bag",
+        "item": "mures",
+        "count": 4
+      }
+    }
+  ],
+  "once": null,
+  "start": "prise",
+  "nodes": {
+    "prise": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_item",
+          "item": "bocaux-de-confiture",
+          "count": 1
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.lettres.interets-payes",
+          "value": "confiture",
+          "by": "duo"
+        }
+      ],
+      "next": "a1"
+    },
+    "a1": {
+      "kind": "line",
+      "speaker": "honorine",
+      "text": "De la confiture de mûres ! Trente ans d'intérêts, mis en pot. Ma sœur va trouver ça sucré, et elle aura raison.",
+      "emote": "joy",
+      "next": "a2"
+    },
+    "a2": {
+      "kind": "line",
+      "speaker": "honorine",
+      "text": "Tiens, un reçu: « Reçu de ma sœur quatre euros vingt et les intérêts. En confiture, mais reçu. » Porte-le-lui. Et regarde bien sa tête.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

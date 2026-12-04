@@ -350,8 +350,12 @@ describe('écriture du prologue et de l’acte 1', () => {
     wait(sim, 0.5);
     expect(sim.world.progress.quests['le-train-de-5h12']?.done).toBe(true);
     expect(sim.world.progress.memory['aubrune.acte1.fini']?.v).toBe(true);
-    // Les habitants s'en souviennent.
-    const memories = [talk(sim, 0, 'basile')[0], talk(sim, 0, 'basile')[0]].sort();
+    // Les habitants s'en souviennent. Un souvenir de commerçant sans comptoir finit sur son étal
+    // (gêne G1 du robot de l'histoire): ici, on passe son chemin.
+    const memories = [
+      talk(sim, 0, 'basile', 'au-revoir')[0],
+      talk(sim, 0, 'basile', 'au-revoir')[0],
+    ].sort();
     expect(memories).toEqual(['basile-souvenir-ronces#souvenir', 'basile-souvenir-toit#souvenir']);
     // Dits une fois chacun, puis retour au quotidien.
     expect(talk(sim, 0, 'basile')[0]).toMatch(/^basile-quotidien#b\d$/);

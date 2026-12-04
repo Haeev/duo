@@ -16,8 +16,25 @@
     }
   ],
   "once": null,
-  "start": "a1",
+  "start": "prise",
   "nodes": {
+    "prise": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_item",
+          "item": "mures",
+          "count": 4
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.lettres.interets-payes",
+          "value": "mures",
+          "by": "duo"
+        }
+      ],
+      "next": "a1"
+    },
     "a1": {
       "kind": "line",
       "speaker": "honorine",

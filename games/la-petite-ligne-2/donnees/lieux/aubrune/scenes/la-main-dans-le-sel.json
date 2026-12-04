@@ -14,6 +14,12 @@
         "type": "remembered",
         "key": "aubrune.soupe.guet",
         "equals": "ouvert"
+      },
+      {
+        "type": "reach",
+        "point": "gr3",
+        "who": "both",
+        "radius": 38
       }
     ],
     "repeat": "once"

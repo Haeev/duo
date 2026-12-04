@@ -16,8 +16,25 @@
     }
   ],
   "once": null,
-  "start": "a1",
+  "start": "prise",
   "nodes": {
+    "prise": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_item",
+          "item": "radis",
+          "count": 4
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.soupe.radis-donnes",
+          "value": "radis",
+          "by": "duo"
+        }
+      ],
+      "next": "a1"
+    },
     "a1": {
       "kind": "line",
       "speaker": "odette",

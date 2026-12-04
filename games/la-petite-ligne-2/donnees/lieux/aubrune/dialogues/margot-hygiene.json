@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "margot-hygiene",
   "villager": "margot",
-  "priority": 90,
+  "priority": 51,
   "when": [
     {
       "type": "not",

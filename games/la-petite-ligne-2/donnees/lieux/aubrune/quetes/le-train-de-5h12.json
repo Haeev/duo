@@ -263,7 +263,7 @@
         },
         {
           "id": "abattre",
-          "objective": "Besace au dos, abats les deux chênes de la lisière et porte six bûches à Basile.",
+          "objective": "Besace au dos, porte six bûches à Basile. Les chênes de la lisière en donnent à la hache; les tas de bois, quelques-unes par jour.",
           "target": {
             "point": "lis"
           },

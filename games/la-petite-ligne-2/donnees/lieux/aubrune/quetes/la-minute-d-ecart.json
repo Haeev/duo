@@ -969,7 +969,7 @@
         },
         {
           "id": "veille-du-train",
-          "objective": "Le train est annoncé pour demain: une bonne nuit, puis une toilette au réveil (la pompe suffit).",
+          "objective": "Le train passe dans la matinée, entre 8 h et 13 h. D'ici là, sois reposé (au lit s'il le faut) et lavé (la pompe suffit).",
           "target": {
             "point": "maison-lit-g"
           },

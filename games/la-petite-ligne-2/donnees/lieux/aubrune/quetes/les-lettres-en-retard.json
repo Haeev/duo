@@ -221,16 +221,14 @@
         },
         {
           "id": "interets",
-          "objective": "Honorine veut ses intérêts: quatre poignées de mûres, cueillies aux ronces de la tranchée.",
+          "objective": "Honorine veut ses intérêts: quatre poignées de mûres (ronces de la tranchée, l'été et l'automne). Sinon, un bocal de confiture d'Odette.",
           "target": {
             "villager": "honorine"
           },
           "done": [
             {
-              "type": "deliver",
-              "item": "mures",
-              "count": 4,
-              "villager": "honorine"
+              "type": "remembered",
+              "key": "aubrune.lettres.interets-payes"
             }
           ],
           "together": false,

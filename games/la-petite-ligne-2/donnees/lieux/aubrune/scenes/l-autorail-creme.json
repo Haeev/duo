@@ -14,6 +14,12 @@
         "type": "remembered",
         "key": "aubrune.acte3.veillee",
         "equals": "ouvert"
+      },
+      {
+        "type": "reach",
+        "point": "pn-s",
+        "who": "both",
+        "radius": 25
       }
     ],
     "repeat": "once"

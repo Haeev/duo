@@ -203,7 +203,7 @@
         },
         {
           "id": "pose-longue",
-          "objective": "Veille jusqu'à 5 h 12, à la barrière, avec Lucie et son appareil sur pied.",
+          "objective": "Veille jusqu'à 5 h 12 à la barrière, avec Lucie et son appareil sur pied: la photo ne se fait que si vous y êtes à deux.",
           "target": {
             "point": "pn-s"
           },
@@ -768,12 +768,17 @@
               "key": "aubrune.acte3.honorine-prix",
               "value": "fait",
               "by": "duo"
+            },
+            {
+              "type": "give_item",
+              "item": "boeuf",
+              "count": 1
             }
           ]
         },
         {
           "id": "repas",
-          "objective": "Quand la maison du garde aura sa cuisine (devis chez Basile), un pot-au-feu à deux: légumes des Delmas, bœuf d'Odette. Porte-le à Colette, au café.",
+          "objective": "La cuisine d'abord: Basile la remonte pour 8 €, 4 planches et 4 pierres. Puis un pot-au-feu à deux (recette de Colette), à lui porter au café.",
           "target": {
             "villager": "colette"
           },
@@ -1247,7 +1252,7 @@
       "steps": [
         {
           "id": "veillee",
-          "objective": "Cette nuit, à 5 h 12: une personne à la barrière, l'autre à la lanterne. Ne dormez pas trop loin.",
+          "objective": "Cette nuit, à 5 h 12, soyez debout au passage à niveau: une personne à la barrière, l'autre à la lanterne, au bout du quai.",
           "target": {
             "point": "pn-s"
           },
@@ -1353,7 +1358,7 @@
         },
         {
           "id": "depart",
-          "objective": "Quand vous serez prêts: sur le quai, à deux, à 5 h 12, cartes de ligne en poche. Le train s'arrête.",
+          "objective": "Quand vous serez prêts: sur le quai, à deux, à 5 h 12. Le train s'arrête pour vous.",
           "target": {
             "point": "quai"
           },

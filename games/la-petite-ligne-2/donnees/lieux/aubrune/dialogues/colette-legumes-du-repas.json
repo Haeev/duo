@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "colette-legumes-du-repas",
+  "villager": "colette",
+  "priority": 61,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.acte3.repas",
+      "equals": "ouvert"
+    }
+  ],
+  "once": "duo",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "colette",
+      "text": "Les légumes, c'est moi qui les donne: je les avais pris chez les Delmas pour ma soupe. Ma soupe attendra. Firmin, non.",
+      "emote": null,
+      "next": "don"
+    },
+    "don": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "carotte",
+          "count": 2
+        },
+        {
+          "type": "give_item",
+          "item": "poireau",
+          "count": 1
+        },
+        {
+          "type": "give_item",
+          "item": "pomme-de-terre",
+          "count": 2
+        }
+      ],
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "colette",
+      "text": "Deux carottes, un poireau, deux pommes de terre. Le jarret, Honorine s'en charge. La cuisine, c'est vous.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

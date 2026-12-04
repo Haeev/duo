@@ -11,8 +11,18 @@
     }
   ],
   "once": "player",
-  "start": "don",
+  "start": "recette",
   "nodes": {
+    "recette": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_recipe",
+          "recipe": "pot-au-feu-du-dimanche"
+        }
+      ],
+      "next": "don"
+    },
     "don": {
       "kind": "line",
       "speaker": "honorine",

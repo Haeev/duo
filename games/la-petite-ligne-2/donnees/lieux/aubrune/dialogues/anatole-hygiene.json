@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "anatole-hygiene",
   "villager": "anatole",
-  "priority": 90,
+  "priority": 51,
   "when": [
     {
       "type": "not",

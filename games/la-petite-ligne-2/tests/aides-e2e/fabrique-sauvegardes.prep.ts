@@ -181,7 +181,7 @@ it('fabrique la sauvegarde « aubrune-recette » (briques, salle restaurée, dev
   // Parcours du contenu d'Aubrune (`tests/e2e/commerce.spec.ts`, `maison.spec.ts`,
   // `endurance.spec.ts`, `decision.spec.ts`, `nuit.spec.ts`, `recolte.spec.ts`): la partie
   // « briques », plus la salle commune restaurée et le devis de la cuisine ouvert chez Basile
-  // (fait de la scène du règlement retrouvé), 150 € au coffre commun, de quoi la monter (planches
+  // (fait de la scène du règlement retrouvé), 8 € au coffre commun, de quoi la monter (planches
   // et pierres), une hache et des plats.
   const sim = lateAubrune();
   const { content } = sim;
@@ -197,7 +197,7 @@ it('fabrique la sauvegarde « aubrune-recette » (briques, salle restaurée, dev
   expect(sim.world.progress.memory['aubrune.maison-du-garde.salle']?.v).toBe('restored');
   remember(ctx, 'aubrune.maison.cuisine', true, 'duo');
   remember(ctx, 'aubrune.maison.rechaud', true, 'duo');
-  sim.world.common.chest = 15_000;
+  sim.world.common.chest = 800;
   expect(addItem(content, a, 'planche', 3)).toBe(0);
   expect(addItem(content, a, 'pierre', 4)).toBe(0);
   expect(addItem(content, a, 'hache', 1)).toBe(0);

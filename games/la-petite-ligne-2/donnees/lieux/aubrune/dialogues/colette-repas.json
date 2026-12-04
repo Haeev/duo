@@ -54,7 +54,7 @@
     "s2": {
       "kind": "line",
       "speaker": "colette",
-      "text": "Pas encore de cuisine ? Va voir Basile pour le devis: 150 €, quelques planches, quelques pierres. Garde la marmite, je garde le plan de table.",
+      "text": "Pas encore de cuisine ? Va voir Basile: huit euros, quatre planches, quatre pierres. Garde la marmite, je garde le plan de table.",
       "emote": null,
       "next": null
     },
@@ -93,21 +93,21 @@
     "c1": {
       "kind": "line",
       "speaker": "colette",
-      "text": "Mais un pot-au-feu pareil se mitonne chez soi, et la maison du garde n'a pas encore de cuisine. Va voir Basile pour le devis: 150 €.",
+      "text": "Mais un pot-au-feu pareil se mitonne chez soi, et la maison du garde n'a pas encore de cuisine. Basile la remonte pour huit euros.",
       "emote": null,
       "next": "c2"
     },
     "c2": {
       "kind": "line",
       "speaker": "colette",
-      "text": "Ensuite, la marmite: légumes des Delmas, bœuf d'Odette. Je m'occupe du plan de table.",
+      "text": "Ensuite, la marmite: mes légumes, et le jarret d'Honorine. Je m'occupe du plan de table.",
       "emote": null,
       "next": null
     },
     "n2": {
       "kind": "line",
       "speaker": "colette",
-      "text": "Apporte la marmite: légumes des Delmas, bœuf d'Odette. Je m'occupe du plan de table.",
+      "text": "Apporte la marmite: mes légumes, le jarret d'Honorine, et vos quatre mains. Je m'occupe du plan de table.",
       "emote": null,
       "next": null
     },
