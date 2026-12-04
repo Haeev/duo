@@ -20,6 +20,8 @@ import warnings  # noqa: E402
 
 import mido  # noqa: E402
 import numpy as np  # noqa: E402
+from scipy import signal  # noqa: E402
+from scipy.io import wavfile  # noqa: E402
 
 import dsp  # noqa: E402
 import sons_aubrune  # noqa: E402
@@ -37,7 +39,7 @@ BANQUE = "/usr/share/sounds/sf2/FluidR3_GM.sf2"
 MONO = 3.01  # dsp.stereo double un fichier mono; ffmpeg le lit sur un seul canal
 EFFET_LUFS = -16.0 + MONO
 BOUCLE_LUFS = -16.0 + MONO
-PLAFOND_DBTP = -1.5
+PLAFOND_DBTP = -2.0  # marge pour le dépassement du codec Vorbis (qualité 2): crêtes finales sous -1 dBTP
 
 
 def rng(nom: str) -> np.random.Generator:
@@ -375,12 +377,27 @@ def normaliser(x: np.ndarray, boucle: bool) -> np.ndarray:
     return dsp.amener_momentanee(fondu(x, 0.0015, 0.012), EFFET_LUFS, PLAFOND_DBTP)
 
 
+# Poids des fichiers (budget de tests/poids-paquet.test.ts): effets et babil en Vorbis qualité 2
+# (mono); les ambiances (boucles) sont ramenées à 24 kHz, car elles n'ont rien d'utile au-dessus
+# de 12 kHz (plus de 40 dB sous le niveau général).
+QUALITE_VORBIS = {"effets": 2.0, "ambiances": 3.0, "babil": 2.0}
+SR_AMBIANCE = 24000
+
+
+def reduire_circulaire(y: np.ndarray, sr_cible: int) -> np.ndarray:
+    """Passe un signal bouclé à sr_cible par coupure dans le spectre: le raccord de la boucle reste intact."""
+    return signal.resample(y, len(y) * sr_cible // SR)
+
+
 def ecrire(dossier: str, nom: str, x: np.ndarray, boucle: bool = False) -> None:
     y = normaliser(x, boucle)
+    sr = SR
+    if dossier == "ambiances":
+        y, sr = reduire_circulaire(y, SR_AMBIANCE), SR_AMBIANCE
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / "x.wav"
-        dsp.ecrire_wav(wav, y)
-        dsp.encoder_ogg(wav, SORTIE / dossier / f"{nom}.ogg", 4.0)
+        wavfile.write(str(wav), sr, y.astype(np.float32))
+        dsp.encoder_ogg(wav, SORTIE / dossier / f"{nom}.ogg", QUALITE_VORBIS[dossier])
 
 
 def main() -> None:
