@@ -121,6 +121,13 @@ export const CHARACTER_SETTINGS = {
   } as Readonly<
     Record<string, { who: 'player' | 'villager'; expression: string; seconds: number }>
   >,
+  /**
+   * Gestes d'activité (`activites.ts`, données `commun/gestes/`). `castSeconds`: le lancer joue
+   * tant de secondes après le pas du lancer (durée du clip `fish-cast`), puis l'attente;
+   * `craftSeconds`: un ouvrage se travaille tant de secondes après le dernier coup; `maxSeconds`:
+   * une préparation ou un air dont la fin n'est jamais arrivée (reprise, réseau) s'arrête là.
+   */
+  activities: { castSeconds: 1.0, craftSeconds: 1.2, maxSeconds: 90 },
   /** Expression tenue par l'état: palier d'un besoin. */
   needExpressions: { sleep: { low: 'sleepy', blocked: 'sleepy' } } as Readonly<
     Record<string, Readonly<Record<string, string>>>

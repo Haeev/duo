@@ -64,6 +64,7 @@ import { SpeciesSchema, type SpeciesDef } from './schemas/elevage';
 import { SettingsSchema, type Settings } from './schemas/reglages';
 import { BagsFileSchema, type BagsFile } from './schemas/sacs';
 import { PlayableAirSchema, type PlayableAirDef } from './schemas/air';
+import { GestureDefSchema, type GestureDef } from './schemas/geste';
 import {
   loadTimeAndBook,
   validateTimeAndBook,
@@ -71,6 +72,7 @@ import {
   type TimeContent,
 } from './charger-temps';
 import { validateContent } from './valider';
+import { validateGestures } from './valider-gestes';
 
 type ById<T> = Readonly<Record<string, T>>;
 
@@ -142,6 +144,8 @@ export interface Content {
   readonly species: ById<SpeciesDef>;
   /** Airs jouables à l'instrument (`schemas/air.ts`), par identifiant de leur fiche du carnet. */
   readonly airs: ById<PlayableAirDef>;
+  /** Gestes d'activité (`schemas/geste.ts`): ce que fait le corps pendant une activité, et l'outil. */
+  readonly gestures: ById<GestureDef>;
   readonly pieces: ById<PieceDef>;
   readonly places: ById<PlaceContent>;
   /** Calendrier, climats et événements des lieux (`charger-temps.ts`). */
@@ -226,6 +230,7 @@ export function loadContent(files: Files): Content {
   const resources = parseFolder(ResourceSchema, files, 'commun/ressources', problems);
   const species = parseFolder(SpeciesSchema, files, 'commun/especes', problems);
   const airs = parseFolder(PlayableAirSchema, files, 'commun/airs', problems);
+  const gestures = parseFolder(GestureDefSchema, files, 'commun/gestes', problems);
 
   const places: Record<string, PlaceContent> = {};
   for (const path of Object.keys(files).sort()) {
@@ -336,11 +341,16 @@ export function loadContent(files: Files): Content {
     resources,
     species,
     airs,
+    gestures,
     pieces,
     places,
     ...timeAndBook,
   };
-  problems.push(...validateContent(content), ...validateTimeAndBook(content));
+  problems.push(
+    ...validateContent(content),
+    ...validateTimeAndBook(content),
+    ...validateGestures(content),
+  );
   if (problems.length > 0) throw new ContentError(problems);
   return content;
 }

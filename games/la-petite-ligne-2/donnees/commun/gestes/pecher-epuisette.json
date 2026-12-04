@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "pecher-epuisette",
+  "pourquoi": "Pêche à deux, celui qui n'a pas la ligne: penché vers l'eau, l'épuisette à deux mains (droite au bout du manche), le cercle dans l'eau devant soi, prêt à cueillir le poisson. L'épuisette n'est pas un objet du sac: elle paraît pour ce geste seulement.",
+  "activity": "fish",
+  "match": { "phase": "net" },
+  "clip": "fish-net",
+  "tool": { "model": "held-net" }
+}

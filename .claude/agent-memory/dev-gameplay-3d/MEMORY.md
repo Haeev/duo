@@ -932,3 +932,11 @@ Apprentissages vérifiés le 2026-10-31 en codant `games/la-petite-ligne/src/int
 - Parcours: `settle()` attend les tuiles à zéro et peut dépasser 120 s sous charge; pour une scène d'intérieur, attendre `placeId` puis téléporter. La souris d'un parcours: `probeCall(side, 'project', x, y, h)` (pixels du cadre) plus la boîte de l'`iframe`. Une capture de 1536 x 864 d'une seule vue à la fois passe sans chien de garde (l'autre vue à 320 x 180).
 - Envoi limité en cadence (`dragSendMs`): toujours renvoyer la dernière place quand la cadence le permet, sinon un glissé finit chez l'hôte une case avant la souris.
 - Le lot `index` dépassait déjà son budget de `vite.config.ts` sur la branche de départ (3 753 000 octets pour 3 650 000): pour fabriquer en local, relever le budget le temps du `vite build`, puis le remettre.
+
+## Gestes d'activité de La Petite Ligne 2 (vérifié le 2026-12-04)
+
+- Pêche, draisine: dans l'état (`fishing.lines`, `vehicles.lever`); cuisine, ouvrage, musique: hors de l'état (WeakMap de l'hôte), seuls leurs événements voyagent. Le rendu les suit dans `rendu/personnages/activites.ts` (`ActivityWatch.observe` depuis `onEvent` de la couche), sans toucher aux systèmes.
+- Clips de body.glb: 2,2 Mo de plafond pour la famille. Gain trouvé: clips du studio (`idle` 91 images) réduits et quantifiés comme les gestes (`clips_glb.reduce_studio`, 36 Ko), `OPTIONS.step` des boucles lentes. Une boucle de 15 canaux coûte 3 à 6 Ko, dont près de la moitié en JSON d'accesseurs.
+- Bras du gabarit à 0,42 m: viser un poing à plus de 0,45 m de l'épaule penchée fait diverger la prise (reste des bras de 0,2 à 0,85 m dans `GESTES`). Pencher le bassin (20 à 25 degrés) plutôt qu'allonger la cible; `LPL_GESTES_DEBUG=1` donne l'épaule à chaque pose.
+- Atelier: `gestureTime` (instant de `--geste`) reste d'une commande à l'autre; un instant imposé par l'activité (`at`) doit passer devant. Draisine: `temoin aubrune a-bord draisine 0`, vue `--lacet 210 --hauteur 22` (lacet 0: toit devant).
+- Vue de côté en orthographique à 20 à 30 degrés: deux mains à des profondeurs différentes paraissent à des hauteurs différentes; juger une prise sur deux angles.

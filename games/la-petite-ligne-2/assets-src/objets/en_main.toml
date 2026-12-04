@@ -113,3 +113,40 @@ couleurs = { corps = "rouille", anse = "laiton", bec = "laiton" }
 id = "held-seed-pouch"
 forme = "sachet"
 couleurs = { toile = "lin", lien = "ficelle" }
+
+# Outils des gestes d'activité (`donnees/commun/gestes/`): montrés seulement pendant le geste, sans port.
+#   canne      talon 0,30 sous le poing, scion à 1,9 m côté pouce (anneau au bout)
+#   epuisette  cercle de 0,17 m de rayon à 1,05 m côté pouce, poche côté doigts
+#   cuillere   cuilleron à 0,25 m sous le poing (côté petit doigt)
+#   scie       lame de 0,46 m dans le prolongement de la main (côté doigts), dents côté petit doigt
+#   clarinette bec à 0,30 m côté pouce (aux lèvres), pavillon à 0,33 m de l'autre côté
+#   cornet     embouchure à 0,30 m côté pouce, pistons côté doigts, pavillon au-delà du poing
+[[outils]]
+id = "held-rod"
+forme = "canne"
+couleurs = { poignee = "cuir", brin = "noisette", anneau = "laiton" }
+
+[[outils]]
+id = "held-net"
+forme = "epuisette"
+couleurs = { manche = "noisette", cercle = "acier", filet = "ficelle" }
+
+[[outils]]
+id = "held-spoon"
+forme = "cuillere"
+couleurs = { bois = "ocre" }
+
+[[outils]]
+id = "held-saw"
+forme = "scie"
+couleurs = { poignee = "noisette", lame = "acier", dents = "anthracite" }
+
+[[outils]]
+id = "held-clarinet"
+forme = "clarinette"
+couleurs = { bec = "encre", corps = "chocolat", bagues = "acier" }
+
+[[outils]]
+id = "held-cornet"
+forme = "cornet"
+couleurs = { embouchure = "acier", cuivre = "laiton", pistons = "acier" }

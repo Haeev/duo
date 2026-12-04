@@ -66,10 +66,11 @@ function values(gltf: Gltf, bin: DataView, index: number): number[][] {
 }
 
 /** Tous les champs `clip` des fichiers de données (JSON, hors gabarits commentés). */
-function dataClips(dir: string, out: Set<string>): Set<string> {
+function dataClips(dir: string, out: Set<string>, skip: string | null = null): Set<string> {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) dataClips(path, out);
+    if (skip !== null && path.endsWith(skip)) continue;
+    if (statSync(path).isDirectory()) dataClips(path, out, skip);
     else if (name.endsWith('.json')) {
       const visit = (v: unknown): void => {
         if (Array.isArray(v)) v.forEach(visit);
@@ -85,21 +86,36 @@ function dataClips(dir: string, out: Set<string>): Set<string> {
   return out;
 }
 
+/** Clips des réglages des briques (ramasser, outils du potager, travaux de la maison). */
+function brickSettingsClips(): Set<string> {
+  return new Set([
+    gameContent().settings.gestures.pickupClip,
+    HARVEST_TUNING.till.clip,
+    HARVEST_TUNING.sow.clip,
+    HARVEST_TUNING.water.clip,
+    HARVEST_TUNING.reap.clip,
+    HOUSING_TUNING.workClip,
+  ]);
+}
+
 function wantedClips(): Set<string> {
   const out = dataClips(join(ROOT, 'donnees'), new Set());
-  const settings = gameContent().settings;
-  out.add(settings.gestures.pickupClip);
-  out.add(HARVEST_TUNING.till.clip);
-  out.add(HARVEST_TUNING.sow.clip);
-  out.add(HARVEST_TUNING.water.clip);
-  out.add(HARVEST_TUNING.reap.clip);
-  out.add(HOUSING_TUNING.workClip);
+  for (const clip of brickSettingsClips()) out.add(clip);
   return out;
 }
 
 const { gltf, bin } = readGlb(BODY);
 const clips = new Map(gltf.animations.map((a) => [a.name, a]));
 const STUDIO = ['idle', 'walk', 'run', 'sit', 'carry'];
+/** Clips des gestes d'activité, sauf ceux qui servent aussi à un geste de brique (repos à repos). */
+const ACTIVITY_CLIPS = new Set(Object.values(gameContent().gestures).map((g) => g.clip));
+const LOOPS = new Set(
+  [...ACTIVITY_CLIPS].filter(
+    (clip) =>
+      !dataClips(join(ROOT, 'donnees'), new Set(), join('commun', 'gestes')).has(clip) &&
+      !brickSettingsClips().has(clip),
+  ),
+);
 
 /** Rotation de chaque os au premier ou au dernier instant d'un clip. */
 function pose(name: string, at: 'first' | 'last'): Map<string, number[]> {
@@ -137,7 +153,7 @@ describe('gestes des personnages (body.glb)', () => {
   it('chaque geste dure 0,6 à 1,3 s, part du repos de idle et y revient', () => {
     const rest = pose('idle', 'first');
     for (const anim of gltf.animations) {
-      if (STUDIO.includes(anim.name)) continue;
+      if (STUDIO.includes(anim.name) || LOOPS.has(anim.name)) continue;
       const times = anim.samplers.flatMap((s) => values(gltf, bin, s.input).map((r) => r[0] ?? 0));
       const duration = Math.max(...times);
       expect(duration, anim.name).toBeGreaterThanOrEqual(0.59);
@@ -147,6 +163,26 @@ describe('gestes des personnages (body.glb)', () => {
           const r = rest.get(bone);
           if (r !== undefined) expect(angleDeg(q, r), `${anim.name} ${at} ${bone}`).toBeLessThan(2);
         }
+    }
+  });
+
+  // Gestes d'activité (`commun/gestes/`, ACTIVITES de gestes.py): des boucles jouées tant que dure
+  // l'activité, qui finissent sur leur première pose (pas le repos: le fondu y mène).
+  it("chaque geste d'activité boucle: 0,6 à 2,5 s, dernière pose = première", () => {
+    expect(LOOPS.size).toBeGreaterThanOrEqual(8);
+    for (const name of LOOPS) {
+      const anim = clips.get(name);
+      expect(anim, `clip ${name} absent de body.glb`).toBeDefined();
+      if (anim === undefined) continue;
+      const times = anim.samplers.flatMap((s) => values(gltf, bin, s.input).map((r) => r[0] ?? 0));
+      const duration = Math.max(...times);
+      expect(duration, name).toBeGreaterThanOrEqual(0.59);
+      expect(duration, name).toBeLessThanOrEqual(2.5);
+      const first = pose(name, 'first');
+      for (const [bone, q] of pose(name, 'last')) {
+        const r = first.get(bone);
+        if (r !== undefined) expect(angleDeg(q, r), `${name} ${bone}`).toBeLessThan(2);
+      }
     }
   });
 });

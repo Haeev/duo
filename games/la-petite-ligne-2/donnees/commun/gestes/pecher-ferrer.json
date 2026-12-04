@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "pecher-ferrer",
+  "pourquoi": "Le poisson ferré (combat): les deux mains sur la canne, le scion haut, des à-coups vers soi. Le pêcheur à deux voit son partenaire tenir: c'est le signal de prendre l'épuisette.",
+  "activity": "fish",
+  "match": { "phase": "fight" },
+  "clip": "fish-fight",
+  "tool": { "model": "held-rod" }
+}

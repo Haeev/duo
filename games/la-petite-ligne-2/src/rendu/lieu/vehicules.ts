@@ -89,6 +89,11 @@ export interface RiderPose extends Place2 {
   /** Dessus de l'assise au-dessus du plancher, et son bord avant depuis son centre (m). */
   height: number;
   front: number;
+  /** Fiche du véhicule et sa brique de conduite (le geste de la place: `personnages/activites.ts`). */
+  vehicle: string;
+  drive: string | null;
+  /** Bascule affichée du balancier vue de cette place: 1 poignée en bas de son côté, -1 en haut. */
+  lever: number;
 }
 
 type Axis = 'x' | 'y' | 'z';
@@ -162,8 +167,8 @@ export class RailVehicleLayer {
   /** Pose à bord de chaque joueur pour cette image (`null`: à pied). */
   readonly riders: [RiderPose | null, RiderPose | null] = [null, null];
   private readonly pool: [RiderPose, RiderPose] = [
-    { x: 0, y: 0, facing: 0, floor: 0, height: 0, front: 0 },
-    { x: 0, y: 0, facing: 0, floor: 0, height: 0, front: 0 },
+    { x: 0, y: 0, facing: 0, floor: 0, height: 0, front: 0, vehicle: '', drive: null, lever: 0 },
+    { x: 0, y: 0, facing: 0, floor: 0, height: 0, front: 0, vehicle: '', drive: null, lever: 0 },
   ];
   private readonly carriers: [View | null, View | null] = [null, null];
   private readonly views = new Map<string, View>();
@@ -409,6 +414,10 @@ export class RailVehicleLayer {
         rider.floor = view.ground + view.def.body.deck;
         rider.height = place.height;
         rider.front = place.front;
+        rider.vehicle = view.def.id;
+        rider.drive = view.def.drive.brick;
+        // Le balancier descend du côté de la place 0 quand `angle` vaut 1.
+        rider.lever = index === 0 ? view.angle : -view.angle;
         this.riders[player] = rider;
         this.carriers[player] = view;
       }

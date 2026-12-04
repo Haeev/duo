@@ -124,7 +124,7 @@ const HELP = `L'Atelier: voir le jeu en vrai pour placer juste. Une commande, un
   pnpm atelier annuler                               défait la dernière opération en attente
   pnpm atelier abandonner                            oublie toutes les opérations en attente
   pnpm atelier enregistrer [--malgre "raison"]       écrit dans la source du plan, refabrique, recharge
-  pnpm atelier temoin <lieu|intérieur> debout x,y [cap] | assis <objet> [place] | couche <objet> [place] | range
+  pnpm atelier temoin <lieu|intérieur> debout x,y [cap] | assis <objet> [place] | couche <objet> [place] | a-bord <véhicule> [place] | range
       [--temoin 0|1]                                 pose un personnage témoin (il reste jusqu'à « range »)
       [--geste <clip> [--instant s]]                 debout: joue ce geste, figé à cet instant (0 par défaut)
       [--en-main <objet>] [--vitesse m/s]            debout: objet de la barre en main, allure (marche 1,5)
@@ -772,7 +772,7 @@ function plan(parsed: Parsed): Plan {
           ...gestureOptions(parsed),
           ...carryOptions(parsed),
         };
-      } else if (pose === 'assis' || pose === 'couche') {
+      } else if (pose === 'assis' || pose === 'couche' || pose === 'a-bord') {
         if (first === undefined) throw new UsageError(`temoin ${pose}: il manque l'objet`);
         options = {
           temoin: index,
@@ -782,7 +782,7 @@ function plan(parsed: Parsed): Plan {
         };
       } else
         throw new UsageError(
-          'temoin: pose attendue parmi debout x,y [cap], assis <objet>, couche <objet>, range',
+          'temoin: pose attendue parmi debout x,y [cap], assis <objet>, couche <objet>, a-bord <vehicule> [place], range',
         );
       return {
         // Le lieu n'est rouvert que s'il a changé: les témoins déjà posés restent.

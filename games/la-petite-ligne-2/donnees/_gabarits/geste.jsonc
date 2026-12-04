@@ -1,0 +1,32 @@
+// GABARIT: un geste d'activité (ce que fait le corps pendant une activité qui dure, et l'outil tenu).
+// Créer: pnpm nouveau geste <id>      -> donnees/commun/gestes/<id>.json
+// Schéma: src/donnees/schemas/geste.ts. Moteur: src/rendu/personnages/activites.ts (rien à y toucher).
+// Le geste se joue pareil chez les deux joueurs: il découle de l'état partagé et des événements de l'hôte.
+{
+  "schema": 1,
+  // Identifiant = nom du fichier, en français (pecher-lancer, scier, jouer-cornet).
+  "id": "geste-exemple",
+  // Pourquoi ce geste, cette main, cet outil, dans ce sens (règle de cohérence du studio).
+  "pourquoi": "Toute préparation au four: on enfourne à deux mains, la pelle à pain tenue droite devant soi.",
+  // Brique d'activité qui joue ce geste (src/donnees/schemas/geste.ts, ACTIVITY_PARAMS):
+  //   "gesture"  le geste d'une brique d'action en cours (se laver, ramasser): précise le clip de la brique
+  //   "fish"     la ligne à l'eau: phase "cast" (lancer), "wait", "fight" (ferrer, tenir), "net" (épuisette)
+  //   "cook"     une préparation à un poste de cuisine
+  //   "craft"    un ouvrage à un poste de l'atelier, pendant les coups
+  //   "perform"  un air joué à l'instrument
+  //   "ride"     à bord d'un véhicule de voie (l'instant du clip suit le balancier affiché)
+  "activity": "cook",
+  // Facultatif: ce que la brique doit montrer, tous les champs égaux. Le geste le plus précis qui
+  // correspond l'emporte; deux gestes ne peuvent pas viser la même situation.
+  //   gesture: "clip", "prop" (type de meuble visé)   fish: "phase", "item" (canne en main)
+  //   cook: "station", "step" (chop, stir, heat, season, plate)   craft: "station"
+  //   perform: "item" (l'instrument en main)   ride: "drive" (pump), "vehicle"
+  "match": { "station": "oven" },
+  // Clip de body.glb: une boucle d'ACTIVITES dans assets-src/personnages/gestes.py (première pose =
+  // dernière), relancer assets-src/personnages/construire.sh. Un clip de brique existant convient aussi.
+  "clip": "cook-stir",
+  // Outil montré pendant le geste: un modèle de assets/commun/objets/en-main.json (en_main.toml,
+  // construire_en_main.sh), main droite par défaut ("hand": "left"). null: mains nues, l'objet de la
+  // barre se range le temps du geste.
+  "tool": { "model": "held-spoon" },
+}

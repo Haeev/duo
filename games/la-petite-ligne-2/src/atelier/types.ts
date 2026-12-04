@@ -118,7 +118,8 @@ export type WitnessOptions =
     }
   | {
       readonly temoin?: 0 | 1;
-      readonly pose: 'assis' | 'couche';
+      /** `a-bord`: `objet` est un véhicule de voie du lieu (la draisine), sorti à son départ. */
+      readonly pose: 'assis' | 'couche' | 'a-bord';
       readonly objet: string;
       readonly place?: number;
     }

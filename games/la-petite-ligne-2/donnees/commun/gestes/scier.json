@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "scier",
+  "pourquoi": "Un ouvrage à l'établi, pendant les coups: on scie la planche tenue de la main gauche au bord de l'établi, la scie égoïne dans la main droite va et vient dans le sens de la lame. La scie paraît d'office, comme le marteau de l'ardoise de chantier.",
+  "activity": "craft",
+  "match": { "station": "workbench" },
+  "clip": "saw",
+  "tool": { "model": "held-saw" }
+}

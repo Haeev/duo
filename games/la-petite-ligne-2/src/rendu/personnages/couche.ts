@@ -31,7 +31,7 @@ import {
 import { DECOR_MANIFEST } from '../lieu/decors-manifeste';
 import { clampAlongSeat, type Leg, LegPose, solveLeg } from './assise';
 import type { Look, Slot } from '../../donnees/schemas/personnage';
-import type { DeepReadonly } from '../../etat/monde';
+import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import type { Body, PlayerState } from '../../etat/joueur';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import type { GameView } from '../../session';
@@ -75,7 +75,9 @@ import {
   headMorphs,
 } from './assemblage';
 import { CHARACTER_SETTINGS, type CharacterSettings } from './reglages';
-import { heldToolFor, type HeldToolLibrary, loadHeldTools } from './outils-en-main';
+import { heldToolFor, type HeldTool, type HeldToolLibrary, loadHeldTools } from './outils-en-main';
+import { ActivityWatch, GestureIndex } from './activites';
+import type { GestureDef } from '../../donnees/schemas/geste';
 import { villagerView } from '../../simulation/habitants/lecture';
 import { lookRevealed } from '../../simulation/regles/apparence';
 
@@ -141,6 +143,7 @@ const target = new Map<string, number>();
 /** Taille du gabarit adulte (m), à laquelle sont mesurées les longueurs des réglages. */
 const ADULT_HEIGHT = 1.7;
 const STILL: Posture = { kind: 'stand', speed: 0 };
+const SIT: Posture = { kind: 'sit' };
 const size = new Vector2();
 const cameraPoint = new Vector3();
 const blobPoint = new Vector3();
@@ -233,6 +236,11 @@ export class AssembledCharacters implements CharacterLayer {
   private tools: HeldToolLibrary | null = null;
   private fallback: CharacterLayer | null;
   private disposed = false;
+  /** Activités des joueurs (pêche, cuisine, ouvrage, musique, draisine) et leurs gestes déclarés. */
+  private readonly activities: ActivityWatch;
+  private readonly gestures: GestureIndex;
+  /** Dernier état affiché: les événements d'activité y lisent le pas et le lieu. */
+  private world: ReadonlyWorld | null = null;
   /** Assemblages faits depuis la création (mesure et tests). */
   assemblies = 0;
 
@@ -273,6 +281,8 @@ export class AssembledCharacters implements CharacterLayer {
         depthWrite: false,
       });
     if (ink !== null) rim.dispose();
+    this.activities = new ActivityWatch(settings);
+    this.gestures = new GestureIndex(view.content.gestures);
     this.unsubscribe = view.onEvent((event) => {
       this.onEvent(event);
     });
@@ -315,6 +325,7 @@ export class AssembledCharacters implements CharacterLayer {
   }
 
   private onEvent(event: GameEvent): void {
+    if (this.world !== null) this.activities.observe(this.view.content, this.world, event);
     if (this.library === null) return;
     if (event.type === 'talk_page') {
       const figure =
@@ -815,10 +826,13 @@ export class AssembledCharacters implements CharacterLayer {
     }
     figure.mixer.update(dt);
     // Atelier: un geste figé à l'instant demandé (jamais en jeu, où `gestureTime` est absent).
-    const held = posture.kind === 'clip' ? (this.gestureTime?.() ?? null) : null;
+    // Un geste d'activité peut imposer le sien, qui passe devant (`at`: le balancier de la draisine).
     const heldAction = posture.kind === 'clip' ? figure.actions.get(posture.clip) : undefined;
-    if (held !== null && heldAction !== undefined) {
-      heldAction.time = held % heldAction.getClip().duration;
+    const held = posture.kind === 'clip' ? (this.gestureTime?.() ?? null) : null;
+    const at = posture.kind === 'clip' ? (posture.at ?? null) : null;
+    if (heldAction !== undefined && (held !== null || at !== null)) {
+      const duration = heldAction.getClip().duration;
+      heldAction.time = at !== null ? Math.min(0.999, at) * duration : (held ?? 0) % duration;
       figure.mixer.update(0);
     }
     // Niveau de détail: loin, un seul maillage sans visage; une marge évite le va-et-vient.
@@ -846,16 +860,22 @@ export class AssembledCharacters implements CharacterLayer {
    * L'outil du geste en cours dans la main (`held` de l'objet tenu, ou l'objet montré d'office mains
    * vides), retiré dès que le geste finit. `inHand`: l'objet de la case choisie de la barre.
    */
-  private hold(figure: Figure, posture: Posture, inHand: string | null): void {
+  private hold(
+    figure: Figure,
+    posture: Posture,
+    inHand: string | null,
+    declared?: GestureDef['tool'],
+  ): void {
     // Assis, la main est occupée à table ou au repos: l'outil se range, il revient au lever.
+    // Un geste d'activité déclare son outil (`declared`, `null`: mains nues).
     const tool =
-      this.tools === null || posture.kind === 'sit'
-        ? null
-        : heldToolFor(
-            this.view.content.items,
-            posture.kind === 'clip' ? posture.clip : null,
-            inHand,
-          );
+      declared !== undefined
+        ? declared === null
+          ? null
+          : { model: declared.model, hand: declared.hand, carry: null }
+        : this.tools === null || posture.kind === 'sit'
+          ? null
+          : this.toolFor(posture.kind === 'clip' ? posture.clip : null, inHand);
     const key = tool === null ? null : `${tool.model}:${tool.hand}`;
     if ((figure.tool?.key ?? null) !== key) {
       figure.tool?.mesh.removeFromParent();
@@ -869,12 +889,35 @@ export class AssembledCharacters implements CharacterLayer {
       this.tools.pose(figure.root, figure.tool.mesh, tool);
   }
 
-  private playerPosture(player: DeepReadonly<PlayerState>, seated: boolean): Posture {
-    if (seated) return { kind: 'sit' };
-    return standingPosture(player.body.speed, player.gesture?.clip ?? null, this.settings);
+  /** `clip`: le geste d'activité déclaré, qui passe devant le clip de la brique en cours. */
+  private playerPosture(
+    player: DeepReadonly<PlayerState>,
+    seated: boolean,
+    clip: string | null,
+    at: number | null,
+  ): Posture {
+    if (seated) return SIT;
+    return standingPosture(
+      player.body.speed,
+      clip ?? player.gesture?.clip ?? null,
+      this.settings,
+      at,
+    );
+  }
+
+  /**
+   * L'outil d'un clip hors activité: celui de l'objet en main ou déclaré d'office
+   * (`heldToolFor`), sinon celui d'un geste d'activité qui joue ce clip (témoin de l'Atelier).
+   */
+  private toolFor(clip: string | null, inHand: string | null): HeldTool | null {
+    const tool = heldToolFor(this.view.content.items, clip, inHand);
+    if (tool !== null || clip === null) return tool;
+    const declared = this.gestures.byClipWithTool(clip, inHand)?.tool ?? null;
+    return declared === null ? null : { model: declared.model, hand: declared.hand, carry: null };
   }
 
   reset(): void {
+    this.activities.reset();
     if (this.fallback !== null) {
       this.fallback.reset();
       return;
@@ -892,6 +935,7 @@ export class AssembledCharacters implements CharacterLayer {
 
   update(frame: CharacterFrame): void {
     this.ground = frame.ground ?? null;
+    this.world = frame.world;
     if (this.fallback !== null) {
       this.fallback.update(frame);
       return;
@@ -949,15 +993,31 @@ export class AssembledCharacters implements CharacterLayer {
       this.players[index] = figure;
       figure.face.hold(lies === null ? held : this.settings.lie.expression);
       const ride = frame.riders?.[index] ?? null;
-      const posture = this.playerPosture(player, seat !== null);
+      // L'activité en cours et son geste déclaré (pêche, cuisine, ouvrage, musique, draisine).
+      const doing =
+        lies !== null || seat !== null
+          ? null
+          : this.activities.of(this.view.content, frame.world, index, ride);
+      const gesture = doing === null ? null : this.gestures.find(doing);
+      const posture: Posture =
+        ride !== null
+          ? gesture === null
+            ? SIT
+            : { kind: 'clip', clip: gesture.clip, at: doing?.at ?? null }
+          : this.playerPosture(player, seat !== null, gesture?.clip ?? null, doing?.at ?? null);
       if (lies !== null) this.lie(figure, lies, frame.dt);
-      else if (ride !== null)
-        this.follow(figure, ride, { kind: 'sit' }, ride, frame.dt, ride.floor);
+      else if (ride !== null) this.follow(figure, ride, posture, ride, frame.dt, ride.floor);
       else this.follow(figure, player.body, posture, seat, frame.dt);
       const slot = player.selected === null ? null : (player.toolbar[player.selected] ?? null);
-      // Couché ou à bord d'un véhicule: les mains sont vides, l'outil de la barre ne paraît pas.
-      const free = lies === null && ride === null;
-      this.hold(figure, free ? posture : STILL, free ? (slot?.item ?? null) : null);
+      const inHand = slot?.item ?? null;
+      if (gesture !== null && posture.kind === 'clip') {
+        // Le geste déclaré dit l'outil; `null`: mains nues, l'objet de la barre se range.
+        this.hold(figure, posture, null, gesture.tool);
+      } else {
+        // Couché ou à bord d'un véhicule: les mains sont vides, l'outil de la barre ne paraît pas.
+        const free = lies === null && ride === null;
+        this.hold(figure, free ? posture : STILL, free ? inHand : null);
+      }
       figure.object.visible =
         frame.hidden?.[index] !== true && (frame.visibleAt?.(player.body.x, player.body.y) ?? true);
     }

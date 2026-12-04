@@ -5,11 +5,14 @@
 import { approach } from '../camera';
 import { CHARACTER_SETTINGS, type CharacterSettings } from './reglages';
 
-/** Ce que fait le personnage: debout (vitesse au sol), assis, ou un clip de geste. */
+/**
+ * Ce que fait le personnage: debout (vitesse au sol), assis, ou un clip de geste. `at`: instant
+ * imposé du clip, en part de sa durée (le balancier de la draisine), absent ou `null`: il tourne.
+ */
 export type Posture =
   | { readonly kind: 'stand'; readonly speed: number }
   | { readonly kind: 'sit' }
-  | { readonly kind: 'clip'; readonly clip: string };
+  | { readonly kind: 'clip'; readonly clip: string; readonly at?: number | null };
 
 export type ClipWeights = Map<string, number>;
 
@@ -22,9 +25,11 @@ export function standingPosture(
   speed: number,
   gesture: string | null,
   settings: CharacterSettings = CHARACTER_SETTINGS,
+  at: number | null = null,
 ): Posture {
   const moving = Math.abs(speed) >= settings.locomotion.moving;
-  return gesture !== null && !moving ? { kind: 'clip', clip: gesture } : { kind: 'stand', speed };
+  if (gesture === null || moving) return { kind: 'stand', speed };
+  return at === null ? { kind: 'clip', clip: gesture } : { kind: 'clip', clip: gesture, at };
 }
 
 /** Poids visés de chaque clip pour cette posture (somme 1). */

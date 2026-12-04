@@ -16,6 +16,13 @@ X positif penche en avant, Z positif tourne vers sa gauche, Y positif penche ver
 
 Ajouter un geste: copier une entrée de GESTES, garder la première et la dernière pose au repos (`REPOS`)
 pour qu'il s'enchaîne avec `idle`, puis relancer construire.sh et regarder la planche (planche_gestes.py).
+
+Gestes d'activité (ACTIVITES, plus bas): pêcher, cuisiner, pomper, scier, pomper la draisine, jouer d'un
+instrument. Ce sont des boucles, jouées tant que l'activité dure (`donnees/commun/gestes/`): leur première et
+leur dernière pose sont la même, qui n'est pas le repos (le fondu du rendu y mène depuis `idle`). Le lancer de
+la canne part de la pose d'attente et y revient. `OPTIONS` d'un geste: `base: "sit"` (assis: bassin et
+chevilles de `sit`, le rendu pose les jambes sur le plancher), `step`: une image sur n gardée (gestes lents,
+moins de poids dans body.glb).
 """
 import math
 import os
@@ -264,15 +271,185 @@ GESTES = {
 }
 
 
+# ------------------------------------------------------------------------------- gestes d'activité
+# Boucles jouées tant que dure l'activité (`donnees/commun/gestes/<id>.json` dit laquelle et avec quel outil).
+# Longueurs des outils: en tête de ../objets/en_main.toml.
+
+# Canne (`held-rod`): poing droit sur le talon, la canne file côté pouce (1,9 m devant le poing).
+ROD_REST = V(-0.13, -0.30, 1.00)
+ROD_DIR = V(0.08, -0.92, 0.38)
+ROD_FINGERS = V(0.25, -0.35, -0.9)
+FISH_WAIT = {"rot": {"Hips": (4, 0, 0), "Head": (10, 0, 0)}, **held(ROD_REST, ROD_DIR, ROD_FINGERS), "P": {"R": V(-1, 0.4, -0.6)}, "ease": True}
+
+
+def fight(grip, toward, fingers, lean, back=0.0):
+    """Ferrer et tenir: les deux poings sur la canne (gauche 0,14 m plus haut), buste qui recule de `back`."""
+    return {"hips": V(0, back, -0.75 * back), "rot": {"Hips": (lean, 0, 0), "Spine01": (min(0, lean) / 2, 0, 0), "Head": (lean / 2 + 6, 0, 0)},
+            **held(grip, toward, fingers, 0.14), "P": {"R": V(-1, 0.3, -0.6), "L": V(1, 0.3, -0.6)}}
+
+
+# Épuisette (`held-net`): poing droit au bout du manche, gauche 0,14 m plus loin; le cercle file côté pouce.
+NET_REST = V(-0.02, -0.18, 0.98)
+NET_DIR = V(0.2, -0.7, -0.68)
+NET_FINGERS = V(-0.19, 0.66, -0.74)
+FISH_NET = {"hips": V(0, 0.02, -0.06), "rot": {"Hips": (18, 0, 0), "Spine01": (4, 0, 0), "Head": (6, 0, 0)},
+            **held(NET_REST, NET_DIR, NET_FINGERS, 0.14), "P": {"R": V(-1, 0.3, -0.3), "L": V(1, 0.3, -0.5)}, "ease": True}
+
+# Cuillère de bois (`held-spoon`) tenue en poignard: le cuilleron sous le poing (côté petit doigt), dans la
+# marmite posée sur le feu (dessus de la cuisinière à 0,84 m); la gauche tient l'anse de la marmite.
+STIR_C, STIR_R = V(-0.05, -0.46, 1.10), 0.05
+
+
+def stir(i, n=12):
+    a = 2 * math.pi * (i % n) / n
+    p = STIR_C + V(round(math.sin(a) * STIR_R, 4), round(-math.cos(a) * STIR_R, 4), 0)
+    return {"hips": V(0, 0.05, -0.04), "rot": {"Hips": (22, 0, 0), "Spine01": (4, 0, 0), "Head": (6, 0, 0)}, "G": {"R": p}, "T": {"R": V(0, 0.1, 1)},
+            "H": {"R": V(0, -1, 0.1)}, "W": {"L": V(0.16, -0.48, 0.98)}, "P": {"R": V(-1, 0.4, -0.5), "L": V(1, 0.4, -0.5)}}
+
+
+# Scie égoïne (`held-saw`): la lame file dans le prolongement de la main (dents côté petit doigt, en bas);
+# le trait va et vient dans le sens de la lame, la planche tenue de la main gauche au bord de l'établi.
+SAW_DIR = V(0.04, -0.92, -0.38)
+SAW_BACK = V(-0.15, -0.20, 1.16)
+
+
+def saw(k, turn):
+    g = SAW_BACK + SAW_DIR.normalized() * (0.26 * k)
+    return {"hips": V(0, 0.04, -0.05), "rot": {"Hips": (14, 0, turn), "Spine01": (2, 0, turn), "Head": (12, 0, -turn)},
+            "G": {"R": g}, "H": {"R": SAW_DIR, "L": V(0, -1, -0.4)}, "T": {"R": V(0, -0.38, 0.92)}, "W": {"L": V(0.18, -0.46, 0.92)},
+            "P": {"R": V(-1, 0.5, -0.3), "L": V(1, 0.4, -0.5)}, "ease": True}
+
+
+# Balancier de la draisine (assis, base `sit`): poignée en travers à 0,365 m devant le bassin, entre 0,68 et
+# 0,92 m au-dessus du sol du clip (plancher moins 0,08: l'assise de 42 cm contre 50 dans le clip). Mains à
+# 0,2 m du milieu, pouces vers le milieu de la poignée. Le rendu cale l'instant du clip sur la bascule
+# affichée du balancier: 0 en haut, mi-durée en bas.
+def lever(z, lean):
+    return {"rot": {"Hips": (lean, 0, 0), "Spine02": (2, 0, 0), "Head": (-lean * 0.6, 0, 0)},
+            "G": {"R": V(-0.2, -0.365, z), "L": V(0.2, -0.365, z)}, "T": {"R": V(1, 0, 0), "L": V(-1, 0, 0)},
+            "H": both(V(0, -0.55, -0.83)), "P": pole(1, 0.4, -0.4), "ease": True}
+
+
+# Instrument à vent (`held-clarinet`, `held-cornet`): l'embouchure aux lèvres, l'instrument file vers le bas
+# devant soi; main droite à 0,30 m de la bouche, gauche à 0,15, pouces vers la bouche.
+MOUTH = V(0, -0.11, 1.41)
+
+
+def wind(down, sway):
+    a = V(0, -math.cos(math.radians(down)), -math.sin(math.radians(down)))
+    return {"rot": {"Hips": (0, sway, 0), "Spine01": (-2, 0, 0)}, "G": {"R": MOUTH + a * 0.30, "L": MOUTH + a * 0.15},
+            "T": {"R": -a, "L": -a}, "H": {"R": V(1, 0, 0.1), "L": V(-1, 0, 0.1)}, "P": {"R": V(-1, 0.2, -0.6), "L": V(1, 0.2, -0.6)},
+            "ease": True}
+
+
+# Pompe à eau: la main droite sur la poignée du levier (0,82 à 0,91 m, derrière le corps de fonte), la gauche
+# en coupe sous le bec, penché sur la pompe (bras courts du gabarit); deux coups, puis les deux mains au visage (se débarbouiller), comme `wash`.
+def pump_hand(z):
+    return {"hips": V(0, 0.04, -0.08), "rot": {"Hips": (24, 0, 0), "Head": (2, 0, 0)}, "G": {"R": V(-0.08, -0.36, z)}, "T": {"R": V(1, 0, 0.1)}, "H": {"R": V(0, -0.5, -0.86)},
+            "W": {"L": V(0.10, -0.30, 0.86)}, "P": {"R": V(-1, 0.4, -0.4), "L": V(1, 0.4, -0.3)}, "ease": True}
+
+
+FACE = {"hips": V(0, 0.02, -0.02), "rot": {"Hips": (8, 0, 0), "neck": (10, 0, 0), "Head": (14, 0, 0)}, "P": pole(0.8, -0.2, -1),
+        "H": both(V(-0.25, -0.15, 1))}
+
+ACTIVITES = {
+    # Attendre la touche: la canne tenue d'une main devant soi, le scion un peu relevé, le regard sur le bouchon.
+    "fish-wait": [
+        {"t": 0, **FISH_WAIT},
+        {"t": 30, **FISH_WAIT, "rot": {"Hips": (4, 0, 0), "Head": (12, 0, 0)}, **held(ROD_REST + V(0, 0, 0.012), V(0.08, -0.90, 0.43), ROD_FINGERS)},
+        {"t": 60, **FISH_WAIT},
+    ],
+    # Lancer: de la pose d'attente, la canne monte au-dessus de l'épaule droite, scion derrière soi, buste tourné;
+    # le fouet part vers l'eau, accompagne, et revient à l'attente.
+    "fish-cast": [
+        {"t": 0, **FISH_WAIT},
+        {"t": 9, "rot": {"Hips": (-4, 0, -10), "Spine01": (-4, 0, -8), "Head": (2, 0, 10)},
+         **held(V(-0.25, -0.06, 1.30), V(-0.28, 0.35, 0.89), V(0, -0.93, 0.36)), "P": {"R": V(-1, 0.3, -0.4)}, "ease": True},
+        {"t": 14, "rot": {"Hips": (8, 0, 4), "Spine01": (4, 0, 4), "Head": (12, 0, -4)},
+         **held(V(-0.16, -0.42, 1.14), V(0.05, -0.85, 0.52), V(0, -0.52, -0.85)), "P": {"R": V(-1, 0.4, -0.5)}},
+        {"t": 19, "rot": {"Hips": (10, 0, 2), "Head": (14, 0, 0)},
+         **held(V(-0.14, -0.40, 0.98), V(0.06, -0.97, 0.22), V(0.2, -0.22, -0.95)), "P": {"R": V(-1, 0.4, -0.6)}, "ease": True},
+        {"t": 30, **FISH_WAIT},
+    ],
+    # Ferrer et tenir: les deux mains sur la canne, scion haut; à-coups vers soi (le buste recule), on rend la main.
+    "fish-fight": [
+        {"t": 0, **fight(V(-0.12, -0.20, 1.08), V(0.05, -0.62, 0.78), V(0.3, -0.75, -0.6), 2), "ease": True},
+        {"t": 8, **fight(V(-0.12, -0.13, 1.14), V(0.04, -0.35, 0.94), V(0.3, -0.9, -0.3), -8, 0.04), "ease": True},
+        {"t": 14, **fight(V(-0.12, -0.14, 1.13), V(0.04, -0.38, 0.92), V(0.3, -0.9, -0.3), -8, 0.04)},
+        {"t": 26, **fight(V(-0.12, -0.26, 1.04), V(0.05, -0.75, 0.66), V(0.3, -0.65, -0.7), 6)},
+        {"t": 36, **fight(V(-0.12, -0.20, 1.08), V(0.05, -0.62, 0.78), V(0.3, -0.75, -0.6), 2), "ease": True},
+    ],
+    # Épuisette: penché vers l'eau, le cercle dans l'eau devant soi; on cueille le poisson d'un mouvement vers le haut.
+    "fish-net": [
+        {"t": 0, **FISH_NET},
+        {"t": 24, **FISH_NET, "rot": {"Hips": (14, 0, 0), "Spine01": (2, 0, 0), "Head": (6, 0, 0)},
+         **held(NET_REST + V(0, 0.02, 0.03), V(0.2, -0.8, -0.56), NET_FINGERS, 0.14)},
+        {"t": 48, **FISH_NET},
+    ],
+    # Remuer la marmite: un tour de cuillère en 1,2 s, la gauche tient l'anse.
+    "cook-stir": [{"t": 3 * i, **stir(i)} for i in range(13)],
+    # Scier: le trait va et vient (aller 0,5 s, retour 0,5 s), le buste suit.
+    "saw": [
+        {"t": 0, **saw(0, 4)},
+        {"t": 15, **saw(1, -2)},
+        {"t": 30, **saw(0, 4)},
+    ],
+    # Pomper la draisine: assis face au balancier, on tire la poignée en haut, on la pousse en bas.
+    "pump-lever": [
+        {"t": 0, **lever(0.92, -2)},
+        {"t": 15, **lever(0.68, 14)},
+        {"t": 30, **lever(0.92, -2)},
+    ],
+    # Jouer d'un instrument à vent: l'instrument aux lèvres, le corps se balance en mesure.
+    "play-wind": [
+        {"t": 0, **wind(37, -3)},
+        {"t": 30, **wind(33, 3)},
+        {"t": 60, **wind(37, -3)},
+    ],
+    # Pomper puis se débarbouiller (pompe à eau): deux coups de levier, l'eau dans les mains, au visage.
+    "pump": [
+        {"t": 0, **pump_hand(0.92)},
+        {"t": 9, **pump_hand(0.82)},
+        {"t": 18, **pump_hand(0.92)},
+        {"t": 27, **pump_hand(0.82)},
+        {"t": 36, **pump_hand(0.92)},
+        {"t": 44, **FACE, "W": both(V(0.08, -0.25, 1.36)), "ease": True},
+        {"t": 52, **FACE, "W": both(V(0.085, -0.23, 1.42))},
+        {"t": 60, **FACE, "W": both(V(0.08, -0.25, 1.36)), "ease": True},
+        {"t": 72, **pump_hand(0.92)},
+    ],
+}
+BOUCLES = set(ACTIVITES)
+OPTIONS = {
+    "pump-lever": {"base": "sit", "step": 2},
+    "fish-wait": {"step": 3},
+    "fish-fight": {"step": 2},
+    "fish-net": {"step": 3},
+    "cook-stir": {"step": 3},
+    "saw": {"step": 3},
+    "play-wind": {"step": 3},
+    "pump": {"step": 3},
+    "fish-cast": {"step": 2},
+    "wash": {"step": 2},
+}
+
+
+def steps():
+    """Images gardées par geste lent (`step` d'OPTIONS), pour clips_glb.rewrite."""
+    return {name: o["step"] for name, o in OPTIONS.items() if "step" in o}
+
+
 # ------------------------------------------------------------------------------------------ solveur
 class Gestes:
-    def __init__(self, rig, rest_pose, set_pose):
+    def __init__(self, rig, rest_pose, set_pose, base_hips=None, base_rot=None):
         self.rig = rig
+        # Base assise (`sit`): le bassin descendu et le buste de `sit` valent repos pour les poses clés.
+        self.base_rot = base_rot or {}
         self.pb = rig.pose.bones
         self.rest_rot = {b.name: b.matrix_local.to_quaternion() for b in rig.data.bones}
         # Repos: la pose de `idle` à l'image 0 (bras le long du corps), lue sur le squelette.
         set_pose(rest_pose)
-        self.rest = {"hips": V(0, 0, 0), "rot": {}, "W": {}, "P": {}, "H": {}, "T": {}, "G": {}, "A": {}, "FP": {}, "toe": {}, "K": {}}
+        self.rest = {"hips": base_hips if base_hips is not None else V(0, 0, 0), "rot": {}, "W": {}, "P": {}, "H": {}, "T": {}, "G": {}, "A": {}, "FP": {}, "toe": {}, "K": {}}
         for k, side, s in SIDES:
             sh, el, wr = (self.pb[side + n].matrix.translation.copy() for n in ("Arm", "ForeArm", "Hand"))
             self.rest["W"][k] = wr
@@ -296,7 +473,7 @@ class Gestes:
     # Pose clé complète: les champs absents prennent la valeur de repos.
     def full(self, key):
         out = {"t": key["t"], "ease": key.get("ease", False), "hips": key.get("hips", self.rest["hips"]),
-               "rot": {b: V(*key.get("rot", {}).get(b, (0, 0, 0))) for b in TORSO}}
+               "rot": {b: V(*key.get("rot", {}).get(b, self.base_rot.get(b, (0, 0, 0)))) for b in TORSO}}
         for field in ("W", "P", "H", "T", "G", "A", "K"):
             out[field] = {k: Vector(key.get(field, {}).get(k, self.rest[field][k])) for k, _, _ in SIDES}
         # Sans prise visée, la prise suit le poignet: l'interpolation vers une pose à prise reste près du corps.
@@ -450,6 +627,11 @@ class Gestes:
         self.set_world(hand, rot.slerp(target, min(1.0, t.length)))
 
     def clip(self, name, keys):
+        if name in BOUCLES:
+            first, last = dict(keys[0]), dict(keys[-1])
+            first.pop("t")
+            last.pop("t")
+            assert first == last, f"{name}: une boucle finit sur sa première pose"
         full = [self.full(k) for k in keys]
         for k in full:
             k["vals"] = self.flatten(k)
@@ -476,14 +658,24 @@ class Gestes:
         return act, report
 
 
-def make_all(rig, clips, rest_pose, set_pose):
-    """Ajoute à `clips` un clip par geste de GESTES. Renvoie {nom: (durée, reste bras, reste jambes)}."""
+def make_all(rig, clips, rest_pose, set_pose, seated=None):
+    """Ajoute à `clips` un clip par geste de GESTES et d'ACTIVITES. `seated`: (pose `sit`, descente du bassin),
+    base des gestes assis. Renvoie {nom: (durée, reste bras, reste jambes)}."""
     for pb in rig.pose.bones:
         pb.rotation_mode = "QUATERNION"
     g = Gestes(rig, rest_pose, set_pose)
+    sit = None
+    if seated is not None:
+        sit_pose, sit_dz = seated
+        sit = Gestes(rig, sit_pose, lambda pose: set_pose(pose, sit_dz), base_hips=V(0, 0, sit_dz),
+                     base_rot={"Spine02": (2, 0, 0)})
+        g.reset()
     out = {}
-    for name, keys in GESTES.items():
-        act, report = g.clip(name, keys)
+    for name, keys in {**GESTES, **ACTIVITES}.items():
+        base = OPTIONS.get(name, {}).get("base")
+        if base == "sit" and sit is None:
+            raise SystemExit(f"{name}: geste assis sans pose `sit`")
+        act, report = (sit if base == "sit" else g).clip(name, keys)
         if os.environ.get("LPL_GESTES_DEBUG"):
             for k in keys:
                 print("GESTES", name, k["t"], report["frames"][k["t"]])

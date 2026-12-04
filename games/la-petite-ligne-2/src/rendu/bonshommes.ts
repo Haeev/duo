@@ -68,6 +68,14 @@ export interface CarriedSeat {
   /** Dessus de l'assise au-dessus du plancher, et son bord avant depuis son centre (m). */
   readonly height: number;
   readonly front: number;
+  /**
+   * Le véhicule (identifiant de fiche), sa brique de conduite (`pump`) et la bascule affichée de
+   * son balancier vue de cette place (1: poignée en bas de ce côté, -1: en haut). Lus par le geste
+   * de la place (`personnages/activites.ts`); absents: assis sans geste.
+   */
+  readonly vehicle?: string;
+  readonly drive?: string | null;
+  readonly lever?: number;
 }
 
 /**

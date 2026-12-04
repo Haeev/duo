@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "pecher-lancer",
+  "pourquoi": "Le lancer de la canne, pendant la première seconde de la ligne à l'eau: la canne monte au-dessus de l'épaule droite, scion derrière, puis le fouet part vers l'eau devant soi. Main droite, celle qui tient la canne dans tous les gestes de pêche.",
+  "activity": "fish",
+  "match": { "phase": "cast" },
+  "clip": "fish-cast",
+  "tool": { "model": "held-rod" }
+}

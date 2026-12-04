@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "pomper-draisine",
+  "pourquoi": "À bord d'un véhicule à balancier: assis face au balancier, les deux mains sur la poignée de son côté, on la pousse en bas et on la laisse remonter. L'instant du geste suit la bascule affichée du balancier: les mains restent sur la poignée chez les deux joueurs.",
+  "activity": "ride",
+  "match": { "drive": "pump" },
+  "clip": "pump-lever",
+  "tool": null
+}
