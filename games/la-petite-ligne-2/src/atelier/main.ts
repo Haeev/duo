@@ -802,6 +802,8 @@ function setWitness(options: WitnessOptions): WitnessReport {
       y: options.y + open.origin.y,
       facing: (options.cap ?? 90) * DEG,
       ...(options.geste === undefined ? {} : { gesture: options.geste }),
+      ...(options.enMain === undefined ? {} : { inHand: options.enMain }),
+      ...(options.vitesse === undefined ? {} : { speed: options.vitesse }),
     };
     if (options.geste !== undefined) {
       const at = options.instant ?? 0;

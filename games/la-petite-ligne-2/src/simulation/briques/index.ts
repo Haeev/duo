@@ -9,6 +9,7 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { Stack } from '../../etat/joueur';
 import { exhaustedActionRefusal } from '../besoins/blocage';
 import { isObjectAbsent } from '../lieux/presents';
+import { startGesture } from '../noyau/gestes';
 import { findProp, footprintOf, type PropInstance } from '../noyau/obstacles';
 import { refuseVehicle, useVehicle } from '../vehicules/cible';
 import { riddenBy } from '../vehicules/places';
@@ -143,10 +144,8 @@ function begin(
     return;
   }
   const until = sim.world.tick + gestureTicks(sim.content, spec);
-  actor.gesture = { clip: spec.clip, target: id, until, long: spec.long === true };
   pendingOf(sim.world)[player] = { kind, id, action, clip: spec.clip };
-  sim.touch('players');
-  sim.emit({ type: 'gesture_started', player, clip: spec.clip, target: id });
+  startGesture(sim, player, { clip: spec.clip, target: id, until, long: spec.long === true });
 }
 
 /** Libre d'agir: en journée, debout (ni assis ni à bord d'un véhicule), sans geste ni dialogue en cours. */

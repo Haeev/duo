@@ -195,6 +195,26 @@ describe('chantier', () => {
     expect(housing(sim).rooms.salle?.work).toBe(0);
   });
 
+  it('le joueur au travail joue le geste du marteau dans l’état partagé, et le lève en arrêtant', () => {
+    const sim = newSim(siteContent());
+    wait(sim, 1 / 30);
+    atSlate(sim, 0);
+    const events = act(sim, 0, work);
+    // Chaque `gesture_started` s'accompagne du geste dans l'état: c'est lui que lit le rendu, chez les deux joueurs.
+    expect(events).toContainEqual({
+      type: 'gesture_started',
+      player: 0,
+      clip: HOUSING_TUNING.workClip,
+      target: null,
+    });
+    expect(sim.world.players[0].gesture).toMatchObject({ clip: HOUSING_TUNING.workClip, long: true });
+    wait(sim, 1);
+    expect(sim.world.players[0].gesture?.clip).toBe(HOUSING_TUNING.workClip);
+    act(sim, 0, { ...work, on: false });
+    wait(sim, 1 / 15);
+    expect(sim.world.players[0].gesture).toBeNull();
+  });
+
   it('l’invité apporte et paie comme l’hôte, et chacun lit l’avancement de l’autre', () => {
     const sim = newSim(siteContent());
     wait(sim, 1 / 30);

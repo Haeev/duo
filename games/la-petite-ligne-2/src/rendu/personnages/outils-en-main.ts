@@ -43,26 +43,28 @@ export interface HeldTool {
 }
 
 /**
- * Outil montré pendant `clip`: celui de l'objet en main s'il déclare ce geste; mains vides, l'objet
- * déclaré d'office pour ce geste (`fallback`); sinon rien. `null` hors d'un geste.
+ * Outil montré: celui de l'objet en main s'il déclare `held`, à l'arrêt, en marche et pendant tout
+ * geste (`clip` ou non). Mains vides, seul l'objet déclaré d'office (`fallback`) paraît, et
+ * seulement pendant un des gestes qu'il déclare (habitants, Atelier); sinon rien.
  */
 export function heldToolFor(
   items: Readonly<Record<string, ItemDef>>,
   clip: string | null,
   inHand: string | null,
 ): HeldTool | null {
-  if (clip === null) return null;
   const toolOf = (item: ItemDef | undefined): HeldTool | null =>
-    item?.held?.clips.includes(clip) === true
-      ? { model: item.held.model, hand: item.held.hand ?? 'right' }
-      : null;
-  if (inHand !== null) return toolOf(items[inHand]);
+    item?.held === undefined
+      ? null
+      : { model: item.held.model, hand: item.held.hand ?? 'right' };
+  const mine = inHand === null ? undefined : items[inHand];
+  // Un objet sans `held` (une pomme) ne montre rien, geste ou non.
+  if (clip === null || (mine !== undefined && mine.held === undefined)) return toolOf(mine);
+  // Le geste que l'outil en main ne déclare pas (marteler une ardoise, la hache choisie) prend l'outil
+  // déclaré d'office pour ce geste; un geste que personne ne déclare (cueillir) laisse la main telle quelle.
+  if (mine?.held?.clips.includes(clip) === true) return toolOf(mine);
   for (const item of Object.values(items))
-    if (item.held?.fallback === true) {
-      const tool = toolOf(item);
-      if (tool !== null) return tool;
-    }
-  return null;
+    if (item.held?.fallback === true && item.held.clips.includes(clip)) return toolOf(item);
+  return toolOf(mine);
 }
 
 /**

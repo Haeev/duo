@@ -111,6 +111,10 @@ export type WitnessOptions =
       /** Geste joué (clip de body.glb, `dig`, `wash`...) et instant où le figer (s, 0 par défaut). */
       readonly geste?: string;
       readonly instant?: number;
+      /** Objet de la case choisie de la barre (l'outil paraît dans la main), absent: mains vides. */
+      readonly enMain?: string;
+      /** Vitesse au sol (m/s): le témoin marche ou court dans cette pose, 0 par défaut. */
+      readonly vitesse?: number;
     }
   | {
       readonly temoin?: 0 | 1;

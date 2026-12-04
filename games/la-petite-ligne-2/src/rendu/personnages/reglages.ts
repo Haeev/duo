@@ -21,8 +21,8 @@ export const CHARACTER_SETTINGS = {
     run: 'run',
     sit: 'sit',
     carry: 'carry',
-    /** Geste générique: joué pour un geste dont le clip n'est pas (encore) livré. */
-    gesture: 'carry',
+    /** Repli d'un geste dont le clip n'est pas (encore) livré: le repos, jamais une pose de portage trompeuse. */
+    gesture: 'idle',
   },
 
   /**

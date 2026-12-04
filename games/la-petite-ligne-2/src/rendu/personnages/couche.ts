@@ -847,10 +847,15 @@ export class AssembledCharacters implements CharacterLayer {
    * vides), retiré dès que le geste finit. `inHand`: l'objet de la case choisie de la barre.
    */
   private hold(figure: Figure, posture: Posture, inHand: string | null): void {
+    // Assis, la main est occupée à table ou au repos: l'outil se range, il revient au lever.
     const tool =
-      this.tools === null || posture.kind !== 'clip'
+      this.tools === null || posture.kind === 'sit'
         ? null
-        : heldToolFor(this.view.content.items, posture.clip, inHand);
+        : heldToolFor(
+            this.view.content.items,
+            posture.kind === 'clip' ? posture.clip : null,
+            inHand,
+          );
     const key = tool === null ? null : `${tool.model}:${tool.hand}`;
     if ((figure.tool?.key ?? null) === key) return;
     figure.tool?.mesh.removeFromParent();
@@ -946,7 +951,9 @@ export class AssembledCharacters implements CharacterLayer {
         this.follow(figure, ride, { kind: 'sit' }, ride, frame.dt, ride.floor);
       else this.follow(figure, player.body, posture, seat, frame.dt);
       const slot = player.selected === null ? null : (player.toolbar[player.selected] ?? null);
-      this.hold(figure, lies === null && ride === null ? posture : STILL, slot?.item ?? null);
+      // Couché ou à bord d'un véhicule: les mains sont vides, l'outil de la barre ne paraît pas.
+      const free = lies === null && ride === null;
+      this.hold(figure, free ? posture : STILL, free ? (slot?.item ?? null) : null);
       figure.object.visible =
         frame.hidden?.[index] !== true && (frame.visibleAt?.(player.body.x, player.body.y) ?? true);
     }

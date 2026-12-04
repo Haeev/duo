@@ -15,6 +15,8 @@ export interface HousingTuning {
   readonly workStopSpeed: number;
   /** Clip joué pendant le travail. */
   readonly workClip: string;
+  /** Durée au bout de laquelle le geste de travail se lève de lui-même (s); il se lève avant, dès que le travail cesse. */
+  readonly workGestureSeconds: number;
   readonly comfort: {
     /** Confort par pièce restaurée. */
     readonly perRoom: number;
@@ -38,6 +40,7 @@ export const HOUSING_TUNING: HousingTuning = {
   duoWorkRate: 2.5,
   workStopSpeed: 0.2,
   workClip: 'hammer',
+  workGestureSeconds: 600,
   comfort: {
     perRoom: 2,
     defaultProp: 1,

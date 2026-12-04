@@ -11,6 +11,7 @@ import { comfortLevel } from '../src/simulation/logement/etat';
 import { placementRefusal, type Candidate } from '../src/simulation/logement/pose';
 import { HOUSING_TUNING } from '../src/simulation/logement/reglages';
 import { addItem } from '../src/simulation/sac/inventaire';
+import { idleInput } from '../src/simulation/noyau/entrees';
 import { newSim } from './aides';
 import { act, contentWith, wait } from './aides-l3';
 
@@ -130,9 +131,13 @@ describe('logement', () => {
     sim.world.common.chest = 1500;
     act(sim, 0, { type: 'housing_pay', housing: HOUSE, room: 'chambre' });
     act(sim, 0, { type: 'housing_work', housing: HOUSE, room: 'chambre', on: true });
-    a.body.speed = 3;
-    wait(sim, 1 / 30);
+    // Une direction donnée lève le geste (long) puis fait marcher: le travail s'arrête.
+    wait(sim, 0.2, [
+      { seq: 0, moveX: 1, moveY: 0, run: false, act: false },
+      idleInput(0),
+    ]);
     expect(housing(sim).working[0]).toBeNull();
+    at(sim, 0, 34, 9);
     a.body.speed = 0;
     act(sim, 0, { type: 'housing_work', housing: HOUSE, room: 'chambre', on: true });
     wait(sim, 8.1);
