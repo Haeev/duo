@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 164 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 167 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -44,6 +44,9 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `meule` | Meule | poste | 0,6 x 0,75 x 1,04 | 1 x 1 | craft | 0 | 0 |
 | `pupitre` | Pupitre de musique | poste | 0,5 x 0,41 x 1,26 | 1 x 1 | perform | 0 | 0 |
 | `trophee-recettes` | Pupitre de recettes | poste | 0,5 x 0,4 x 1,17 | 1 x 1 | - | 0 | 0 |
+| `autel` | Autel | installation | 1,97 x 0,97 x 1,31 | 2 x 1 | - | 1 | 0 |
+| `leviers-d-aiguillage` | Leviers d'aiguillage | installation | 1,88 x 0,8 x 1,3 | 2 x 1 | - | 1 | 0 |
+| `meules-du-moulin` | Meules du moulin | installation | 1,92 x 1,93 x 1,88 | 2 x 2 | - | 1 | 0 |
 | `comptoir-buvette` | Comptoir de buvette | comptoir | 1,9 x 0,69 x 1,28 | 2 x 1 | shop | 0 | 0 |
 | `comptoir-cafe` | Comptoir du café | comptoir | 0,92 x 0,63 x 1,25 | 1 x 1 | shop | 1 | 0 |
 | `comptoir-epicerie` | Comptoir de l'épicerie | comptoir | 1,9 x 0,68 x 1,23 | 2 x 1 | shop | 1 | 0 |

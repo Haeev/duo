@@ -9599,12 +9599,12 @@
       "meubles": [
         {
           "id": "eglise-autel",
-          "type": null,
+          "type": "autel",
           "modele": "altar",
-          "x": 18.5,
-          "y": 5.5,
+          "x": 19.5,
+          "y": 5,
           "rotation": 3,
-          "pourquoi": "l'autel dans le chœur, à l'est, face à la nef"
+          "pourquoi": "l'autel au fond du chœur, dos au mur est, face à la nef; deux cases de long: centré sur l'axe de la nef il tomberait à cheval sur trois cases (axe à 5,5), donc calé sur 4 à 6"
         },
         {
           "id": "eglise-banc-1",
@@ -9835,12 +9835,12 @@
       "meubles": [
         {
           "id": "poste-leviers",
-          "type": null,
+          "type": "leviers-d-aiguillage",
           "modele": "lever-frame",
-          "x": 2.5,
+          "x": 3,
           "y": 0.5,
           "rotation": 0,
-          "pourquoi": "les leviers contre la vitre nord, face à la voie: on lit les étiquettes dedans, on voit le bras du sémaphore dehors"
+          "pourquoi": "les leviers contre la vitre nord, face à la voie; deux cases de large, calés sur 2 à 4: entre le poêle et les bûches à l'ouest et le plan des voies à l'est, au plus près du milieu de la cabine"
         },
         {
           "id": "poste-chaise",
@@ -9899,7 +9899,7 @@
       "meubles": [
         {
           "id": "moulin-meules",
-          "type": null,
+          "type": "meules-du-moulin",
           "modele": "millstones",
           "x": 3,
           "y": 4,

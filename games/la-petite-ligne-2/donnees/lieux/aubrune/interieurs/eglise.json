@@ -47,6 +47,14 @@
   },
   "objects": [
     {
+      "id": "eglise-autel",
+      "type": "autel",
+      "x": 19.5,
+      "y": 5,
+      "rotation": 3,
+      "pourquoi": "l'autel au fond du chœur, dos au mur est, face à la nef; deux cases de long: centré sur l'axe de la nef il tomberait à cheval sur trois cases (axe à 5,5), donc calé sur 4 à 6"
+    },
+    {
       "id": "eglise-banc-1",
       "type": "banc",
       "x": 8.5,

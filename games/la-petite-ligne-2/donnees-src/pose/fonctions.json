@@ -10,7 +10,7 @@
   "salle-d-attente": {"nom": "salle d'attente", "dit": "on y attend assis", "attend": [{"dit": "de quoi s'asseoir", "familles": ["banc", "siege"]}]},
   "bureau": {"nom": "bureau", "dit": "on y écrit assis", "attend": [{"dit": "une table", "familles": ["table"]}, {"dit": "de quoi s'asseoir", "familles": ["siege", "banc"]}]},
   "salle-de-classe": {"nom": "salle de classe", "dit": "les élèves assis face au tableau", "attend": [{"dit": "des bancs pour les élèves", "familles": ["banc", "siege"], "nombre": 2}]},
-  "atelier": {"nom": "atelier", "dit": "on y travaille à un poste", "attend": [{"dit": "un établi ou un poste de travail", "familles": ["plan-de-travail", "poste"]}]},
+  "atelier": {"nom": "atelier", "dit": "on y travaille à un poste", "attend": [{"dit": "un établi, un poste de travail ou une installation (meules)", "familles": ["plan-de-travail", "poste", "installation"]}]},
   "forge": {"nom": "forge", "dit": "on y chauffe et on y bat le fer", "attend": [{"dit": "un foyer", "familles": ["cuisson"]}, {"dit": "une enclume ou un établi", "familles": ["poste", "plan-de-travail"]}]},
   "fournil": {"nom": "fournil", "dit": "on y pétrit et on y cuit le pain", "attend": [{"dit": "un four", "familles": ["cuisson"]}, {"dit": "un pétrin ou un plan de travail", "familles": ["plan-de-travail", "table"]}]},
   "reserve": {"nom": "réserve", "dit": "on y entrepose", "attend": [{"dit": "de quoi ranger (coffre, armoire, caisse, tonneau)", "familles": ["coffre", "armoire", "appoint"]}]},

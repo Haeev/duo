@@ -16,7 +16,7 @@
  },
  "cloisons": [],
  "meubles": [
-  {"id": "poste-leviers", "type": null, "modele": "lever-frame", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "les leviers contre la vitre nord, face à la voie: on lit les étiquettes dedans, on voit le bras du sémaphore dehors"},
+  {"id": "poste-leviers", "type": "leviers-d-aiguillage", "x": 3, "y": 0.5, "rotation": 0, "pourquoi": "les leviers contre la vitre nord, face à la voie; deux cases de large, calés sur 2 à 4: entre le poêle et les bûches à l'ouest et le plan des voies à l'est, au plus près du milieu de la cabine"},
   {"id": "poste-chaise", "type": "chaise", "x": 0.5, "y": 2.5, "rotation": 1, "pourquoi": "la chaise de l'aiguilleur dans le coin sud-ouest, tournée vers les leviers"},
   {"id": "poste-cabine-poele", "type": "poele", "x": 0.5, "y": 1.5, "rotation": 1, "pourquoi": "le poêle de la cabine, dos au mur ouest, sa porte vers la pièce: loin des leviers, la chaise de l'aiguilleur à côté de lui"},
   {"id": "poste-cabine-buches", "type": "buches-d-interieur", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "le bois du poêle, à côté de lui dans le coin nord-ouest, pas devant sa porte"},

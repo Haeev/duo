@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "meules-du-moulin",
+  "name": "Meules du moulin",
+  "model": "millstones",
+  "size": {
+    "w": 2,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "installation",
+    "rooms": ["atelier"],
+    "max": 1
+  }
+}

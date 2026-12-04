@@ -17,6 +17,14 @@
   },
   "objects": [
     {
+      "id": "poste-leviers",
+      "type": "leviers-d-aiguillage",
+      "x": 3,
+      "y": 0.5,
+      "rotation": 0,
+      "pourquoi": "les leviers contre la vitre nord, face à la voie; deux cases de large, calés sur 2 à 4: entre le poêle et les bûches à l'ouest et le plan des voies à l'est, au plus près du milieu de la cabine"
+    },
+    {
       "id": "poste-chaise",
       "type": "chaise",
       "x": 0.5,

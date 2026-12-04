@@ -25,7 +25,7 @@
   [5, 7, 1, 4]
  ],
  "meubles": [
-  {"id": "eglise-autel", "type": null, "modele": "altar", "x": 18.5, "y": 5.5, "rotation": 3, "pourquoi": "l'autel dans le chœur, à l'est, face à la nef"},
+  {"id": "eglise-autel", "type": "autel", "x": 19.5, "y": 5, "rotation": 3, "pourquoi": "l'autel au fond du chœur, dos au mur est, face à la nef; deux cases de long: centré sur l'axe de la nef il tomberait à cheval sur trois cases (axe à 5,5), donc calé sur 4 à 6"},
   {"id": "eglise-banc-1", "type": "banc", "x": 8.5, "y": 2, "rotation": 1, "pourquoi": "un banc de la nef, côté nord de l'allée centrale, tourné vers le chœur"},
   {"id": "eglise-banc-2", "type": "banc", "x": 12.5, "y": 2, "rotation": 1, "pourquoi": "un banc de la nef, côté nord de l'allée centrale, tourné vers le chœur"},
   {"id": "eglise-banc-3", "type": "banc", "x": 14.5, "y": 2, "rotation": 1, "pourquoi": "un banc de la nef, côté nord, le plus près du chœur"},

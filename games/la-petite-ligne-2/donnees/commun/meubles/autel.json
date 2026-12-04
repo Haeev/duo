@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "autel",
+  "name": "Autel",
+  "model": "altar",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "installation",
+    "support": "back",
+    "use": {
+      "sides": ["front"]
+    },
+    "clearance": {
+      "front": 1
+    },
+    "rooms": ["choeur"],
+    "max": 1
+  }
+}

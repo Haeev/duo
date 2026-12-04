@@ -12,6 +12,7 @@
   "chauffage": {"dit": "poêle: son tuyau monte au plafond (haut), de la place devant sa porte", "placement": {"support": "free", "clearance": {"front": 0.5}, "tall": true, "max": 1}},
   "plan-de-travail": {"dit": "plan de travail, établi, pétrin: dos au mur, on y travaille par devant", "placement": {"support": "back", "use": {"sides": ["front"]}, "rooms": ["cuisine", "fournil", "atelier", "forge"]}},
   "poste": {"dit": "poste de travail isolé (enclume, meule, pupitre): on en fait le tour", "placement": {"support": "free", "use": {"sides": ["front", "back", "left", "right"]}}},
+  "installation": {"dit": "grosse installation fixe d'un lieu (autel, meules, bâti de leviers): plus large qu'un poste, on s'en sert par le devant ou on en fait le tour; réservée aux meubles que le joueur ne déplace pas (décision du client, 2026-12-04)", "placement": {"support": "free", "use": {"sides": ["front", "back", "left", "right"]}, "tall": true}},
   "comptoir": {"dit": "comptoir de commerce: le client devant, le commerçant derrière, chacun doit pouvoir y venir", "placement": {"support": "free", "use": {"sides": ["front", "back"], "all": true}, "rooms": ["boutique", "cafe", "guichet", "dehors"]}},
   "etal": {"dit": "étal, râtelier: dos au mur, on se sert par devant", "placement": {"support": "back", "use": {"sides": ["front"]}}},
   "lit": {"dit": "lit: tête au mur (son dos), on y entre par un flanc, dans une pièce où l'on dort", "placement": {"support": "back", "use": {"sides": ["left", "right"]}, "rooms": ["chambre"]}},

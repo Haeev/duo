@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "leviers-d-aiguillage",
+  "name": "Leviers d'aiguillage",
+  "model": "lever-frame",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "installation",
+    "support": "back",
+    "use": {
+      "sides": ["front"]
+    },
+    "clearance": {
+      "front": 0.8
+    },
+    "rooms": ["local-technique"],
+    "max": 1
+  }
+}
