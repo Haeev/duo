@@ -39,6 +39,7 @@
   {"id": "epicerie-etage-odette-chevet", "type": "caisse", "x": 1.5, "y": 6.5, "rotation": 0, "pourquoi": "la table de nuit d'Odette, une caisse de l'épicerie, à la tête de son lit"},
   {"id": "epicerie-etage-chevet-lampe", "type": "lampe-de-table", "x": 1.5, "y": 0.5, "rotation": 0, "on": "epicerie-etage-chevet", "pourquoi": "la lampe des pensionnaires, entre les deux lits"},
   {"id": "epicerie-etage-odette-livres", "type": "pile-de-livres", "x": 1.37, "y": 6.5, "rotation": 0, "on": "epicerie-etage-odette-chevet", "pourquoi": "les cahiers de comptes d'Odette, qu'elle reprend au lit"},
+  {"id": "epicerie-etage-armoire", "type": "armoire", "x": 3.5, "y": 7.5, "rotation": 3, "pourquoi": "l'armoire d'Odette contre la cloison est de sa chambre, façade vers le lit: ses robes et son linge de rechange, hors des fenêtres"},
   {"id": "epicerie-etage-odette-lampe", "type": "lampe-a-petrole", "x": 1.67, "y": 6.5, "rotation": 0, "on": "epicerie-etage-odette-chevet", "pourquoi": "sa lampe de chevet"}
  ],
  "points": [

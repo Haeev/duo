@@ -55,16 +55,16 @@
       "type": "cuisiniere",
       "x": 0.5,
       "y": 8.5,
-      "rotation": 2,
-      "pourquoi": "le fourneau de la pension dans le coin sud-ouest de la cuisine, façade vers la pièce, hors du passage de la baie à l'escalier"
+      "rotation": 1,
+      "pourquoi": "le fourneau de la pension dans le coin sud-ouest, façade vers l'est: Odette cuisine à son poste, le bois à côté, hors du passage de la baie à l'escalier"
     },
     {
       "id": "epicerie-table",
       "type": "table-a-manger",
-      "x": 2,
-      "y": 7.5,
+      "x": 4,
+      "y": 8.5,
       "rotation": 0,
-      "pourquoi": "la table du souper à l'ouest de la cuisine, près du fourneau, hors du passage des pensionnaires qui montent"
+      "pourquoi": "la table du souper contre le mur sud: le devant du vaisselier reste libre, on s'assoit au nord et au bout ouest, près du fourneau"
     },
     {
       "id": "epicerie-rdc-etagere-1",
@@ -149,10 +149,10 @@
     {
       "id": "epicerie-rdc-seau",
       "type": "seau",
-      "x": 2.5,
-      "y": 8.5,
+      "x": 0.5,
+      "y": 6.5,
       "rotation": 0,
-      "pourquoi": "l'eau de la cuisine, entre la cuisinière et la table"
+      "pourquoi": "l'eau de la cuisine, contre le mur ouest derrière le bois: à portée du fourneau sans gêner son poste"
     },
     {
       "id": "epicerie-rdc-vaisselier",
@@ -173,23 +173,23 @@
     {
       "id": "epicerie-rdc-tonnelet-2",
       "type": "tonnelet",
-      "x": 5.5,
-      "y": 8.5,
+      "x": 3.5,
+      "y": 0.5,
       "rotation": 0,
-      "pourquoi": "le cidre, sous l'escalier"
+      "pourquoi": "le cidre au détail, contre le mur du fond de la boutique à côté des cageots"
     },
     {
       "id": "epicerie-rdc-caisse-3",
       "type": "caisse-de-legumes",
-      "x": 4.5,
-      "y": 8.5,
+      "x": 2.5,
+      "y": 0.5,
       "rotation": 0,
-      "pourquoi": "les légumes du souper à éplucher"
+      "pourquoi": "les légumes du jour, à côté des pommes de terre contre le mur du fond de la boutique"
     },
     {
       "id": "epicerie-rdc-tapis-de-sol",
       "type": "tapis-rond",
-      "x": 2,
+      "x": 4,
       "y": 8,
       "rotation": 0,
       "pourquoi": "sous la table du souper"
@@ -215,17 +215,33 @@
     {
       "id": "epicerie-rdc-pain",
       "type": "corbeille-de-pain",
-      "x": 2.2,
-      "y": 7.5,
+      "x": 4.2,
+      "y": 8.5,
       "rotation": 0,
       "on": "epicerie-table",
       "pourquoi": "le pain du souper des pensionnaires"
     },
     {
+      "id": "epicerie-rdc-chaise-1",
+      "type": "chaise",
+      "x": 5.5,
+      "y": 8.5,
+      "rotation": 3,
+      "pourquoi": "la place du bout de table, côté escalier: les pensionnaires qui rentrent tard mangent là"
+    },
+    {
+      "id": "epicerie-rdc-chaise-2",
+      "type": "chaise",
+      "x": 2.5,
+      "y": 8.5,
+      "rotation": 1,
+      "pourquoi": "la place du bout de table près du fourneau: celle d'Odette quand elle s'assoit"
+    },
+    {
       "id": "epicerie-rdc-lampe",
       "type": "lampe-a-petrole",
-      "x": 1.6,
-      "y": 7.35,
+      "x": 3.6,
+      "y": 8.35,
       "rotation": 0,
       "on": "epicerie-table",
       "pourquoi": "la lampe du souper, du côté de la cuisinière"

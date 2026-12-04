@@ -26,55 +26,46 @@ Relevé du 2026-12-04, outil C1 de l'Atelier (`docs/production/atelier.md`). Il 
 
 <!-- relevé produit par pnpm coherence: début (ne pas retoucher à la main) -->
 
-Relevé produit par `pnpm coherence aubrune --releve`: 20 intérieurs, **16 erreurs**, **28 alertes**, 0 exception(s) acceptée(s).
+Relevé produit par `pnpm coherence aubrune --releve`: 20 intérieurs, **0 erreurs**, **15 alertes**, 7 exception(s) acceptée(s).
 
 ### Par règle
 
 | Règle | Ce qu’elle vérifie | Erreurs | Alertes |
 |---|---|---|---|
-| `degagement` | la bande à garder libre devant un meuble ne donne ni sur un mur ni sur un meuble plein | 9 | 0 |
 | `sans-regle` | un meuble sans fiche, ou une fiche sans règle de pose, n'est pas contrôlé | 0 | 6 |
-| `fonction` | une pièce déclare sa fonction et contient ce que cette fonction attend | 0 | 9 |
-| `appui` | l'appui de la fiche est tenu: dos au mur, un côté au mur, accroché à un mur, contre quelque chose, au centre | 3 | 3 |
-| `portes` | le seuil d'une porte ou d'un escalier, le mètre devant lui et l'ouverture d'une cloison entre deux pièces sont libres de tout meuble plein; rien n'est accroché sur une porte | 2 | 0 |
-| `degagement-encombre` | la bande à garder libre devant un meuble n'est pas encombrée d'un objet au sol | 0 | 2 |
+| `fonction` | une pièce déclare sa fonction et contient ce que cette fonction attend | 0 | 2 |
+| `degagement-encombre` | la bande à garder libre devant un meuble n'est pas encombrée d'un objet au sol | 0 | 1 |
 | `place-libre` | dans une pièce où le joueur pose ses meubles, il reste des cases libres et de quoi poser ce qu'elle débloque | 0 | 4 |
-| `recoin` | aucune case libre n'est coupée des portes | 0 | 4 |
-| `acces` | un meuble dont on se sert s'atteint à pied par son côté d'usage (un lit par un flanc, un comptoir des deux côtés) | 1 | 0 |
-| `tourne` | un siège qui touche une table, un comptoir ou un établi lui fait face | 1 | 0 |
+| `recoin` | aucune case libre n'est coupée des portes | 0 | 2 |
 
 ### Par intérieur
 
 | Intérieur | Erreurs | Alertes |
 |---|---|---|
-| `halte` (la halte) | 1 | 2 |
-| `maison-rdc` (la maison du garde, rez-de-chaussée) | 3 | 8 |
+| `halte` (la halte) | 0 | 2 |
+| `maison-rdc` (la maison du garde, rez-de-chaussée) | 0 | 5 |
 | `maison-etage` (la maison du garde, étage) | 0 | 0 |
 | `maison-cave` (la cave de la maison) | 0 | 0 |
-| `epicerie-rdc` (l'épicerie Ferrand) | 2 | 2 |
-| `epicerie-etage` (la pension Ferrand, étage) | 0 | 1 |
+| `epicerie-rdc` (l'épicerie Ferrand) | 0 | 1 |
+| `epicerie-etage` (la pension Ferrand, étage) | 0 | 0 |
 | `fournil` (le fournil d'Achille) | 0 | 0 |
-| `mercerie` (la mercerie-coiffure) | 3 | 1 |
-| `forge` (la forge) | 0 | 2 |
-| `atelier-basile` (l'atelier de Basile) | 0 | 1 |
-| `cafe` (le café de la Halte) | 0 | 1 |
-| `ecole` (l'école-mairie) | 5 | 2 |
+| `mercerie` (la mercerie-coiffure) | 0 | 1 |
+| `forge` (la forge) | 0 | 0 |
+| `atelier-basile` (l'atelier de Basile) | 0 | 0 |
+| `cafe` (le café de la Halte) | 0 | 0 |
+| `ecole` (l'école-mairie) | 0 | 1 |
 | `eglise` (l'église Saint-Aubin) | 0 | 1 |
 | `eglise-clocher` (la chambre des cloches) | 0 | 1 |
 | `poste` (le poste d'aiguillage, rez-de-chaussée) | 0 | 0 |
-| `poste-cabine` (la cabine des leviers) | 1 | 1 |
-| `moulin` (le moulin de la Vanne, salle des meules) | 1 | 3 |
+| `poste-cabine` (la cabine des leviers) | 0 | 1 |
+| `moulin` (le moulin de la Vanne, salle des meules) | 0 | 2 |
 | `moulin-etage` (le grenier du moulin) | 0 | 0 |
-| `ferme-logis` (le logis de la ferme Delmas) | 0 | 1 |
-| `marthe` (la maison de Marthe) | 0 | 1 |
+| `ferme-logis` (le logis de la ferme Delmas) | 0 | 0 |
+| `marthe` (la maison de Marthe) | 0 | 0 |
 
 ### `halte`: la halte
 
 Pièces: « salle des pas perdus » (salle-d-attente; 18 cases libres sur 25); « guichet » (guichet; 5 cases libres sur 5); « bureau de Firmin » (bureau; 6 cases libres sur 9); « consigne » (reserve; 0 cases libres sur 4).
-
-**Erreurs (1)**
-
-- `degagement`: « halte-consigne » (coffre): il lui faut 1 m libres devant; il y a « halte-colis ». **Proposé**: (8,5; 4,5), rotation 2 (façade au nord).
 
 **Alertes (2)**
 
@@ -87,22 +78,20 @@ Pièces: « salle commune et cuisine » (salle-commune, cuisine, chambre; 9 case
 
 Pièces où le joueur pose ses meubles: « Salle commune » (débloque sleep, store, wash; 6 cases libres sur 20); « Cuisine » (débloque cook, store; 3 cases libres sur 8); « Chambre » (débloque sleep, store; 13 cases libres sur 20); « Troisième pièce » (débloque wash, store; 13 cases libres sur 15).
 
-**Erreurs (3)**
+**Alertes (5)**
 
-- `appui`: « maison-du-garde.pose-1 » (baquet, posé d’office chez le joueur): ni son dos ni un flanc ne touche un mur.
-- `portes`: « maison-du-garde.pose-1 » (baquet, posé d’office chez le joueur): il est devant l'escalier vers « maison-etage », à moins de 1 m du seuil.
-- `portes`: « maison-chantier-salle » (ardoise-de-chantier, présent sous condition): il est dans le passage entre deux pièces, à l'ouverture de la cloison vers (5; 5). **Proposé**: (6,5; 3,5), rotation 0 (façade au sud).
-
-**Alertes (8)**
-
-- `appui`: « maison-rdc-balai » (balai): il n'est posé contre rien (ni mur ni meuble): il traîne dans le passage. **Proposé**: (3,5; 1), rotation 0 (façade au sud).
 - `degagement-encombre`: « maison-cuisiniere » (cuisiniere, présent sous condition): il lui faut 1 m libres devant; il y a « maison-rdc-seau ». **Proposé**: déplacer « maison-rdc-seau » en (8,5; 5,5), rotation 0 (façade au sud).
-- `fonction`: « salle commune et cuisine » (chambre): il manque un rangement (armoire, coffre ou étagère).
-- `fonction`: « chambre » (chambre): il manque un lit.
 - `place-libre`: « Salle commune », où le joueur pose ses meubles: 6 case(s) libre(s) sur 20 (il en faut 7), 6 meuble(s) déjà au sol.
 - `place-libre`: « Cuisine », où le joueur pose ses meubles: 3 case(s) libre(s) sur 8 (il en faut 6), 5 meuble(s) déjà au sol.
 - `place-libre`: « Cuisine » débloque des meubles qu'on ne peut plus y poser correctement (store: aucune pose correcte pour un « coffre »).
 - `place-libre`: « Chambre » débloque des meubles qu'on ne peut plus y poser correctement (sleep: aucune pose correcte pour un « lit-double »).
+
+**Acceptés (4)**
+
+- `appui`: « maison-du-garde.pose-1 » (baquet, posé d’office chez le joueur): ni son dos ni un flanc ne touche un mur. Raison: le baquet de départ est au milieu de la salle: c'est la seule place où la règle de pose du jeu (porte à 1,25 m, meubles fixes) lui permet d'être remis après avoir été rangé; son modèle va devenir un baquet rond d'une case, à replacer alors contre un mur.
+- `portes`: « maison-du-garde.pose-1 » (baquet, posé d’office chez le joueur): il est devant l'escalier vers « maison-etage », à moins de 1 m du seuil. Raison: même raison: la seule place de remise du baquet touche le mètre devant l'escalier de l'étage; le passage de 2 m reste libre de part et d'autre.
+- `portes`: « maison-chantier-salle » (ardoise-de-chantier, présent sous condition): il est dans le passage entre deux pièces, à l'ouverture de la cloison vers (5; 5). Raison: l'ouverture de 1 m au sud de l'escalier n'est que le second passage entre la salle et la chambre: la route de la porte à la chambre, à la cave et à l'étage est l'ouverture de 2 m au nord, restée libre; l'ardoise part quand la salle est faite.
+- `fonction`: « chambre » (chambre): il manque un lit. Raison: la chambre est en ruine au début: son lit est celui que les joueurs posent après l'avoir restaurée; en attendant, on dort dans la salle commune.
 
 ### `maison-etage`: la maison du garde, étage
 
@@ -122,25 +111,17 @@ Rien à signaler.
 
 ### `epicerie-rdc`: l'épicerie Ferrand
 
-Pièces: « boutique » (boutique; 26 cases libres sur 35); « cuisine » (cuisine, salle-commune; 9 cases libres sur 23).
-
-**Erreurs (2)**
-
-- `degagement`: « epicerie-cuisiniere » (cuisiniere): il lui faut 1 m libres devant; il y a « epicerie-rdc-buches ». **Proposé**: (0,5; 8,5), rotation 1 (façade au est).
-- `degagement`: « epicerie-rdc-vaisselier » (vaisselier): il lui faut 1 m libres devant; il y a « epicerie-table ». **Proposé**: déplacer « epicerie-table » en (5; 7,5), rotation 0 (façade au sud).
-
-**Alertes (2)**
-
-- `recoin`: 1 case(s) libre(s) où l'on ne va pas, vers (0; 6): un recoin coupé des portes.
-- `fonction`: « cuisine » (salle commune): il manque de quoi s'asseoir.
-
-### `epicerie-etage`: la pension Ferrand, étage
-
-Pièces: « chambre de la pension » (chambre; 28 cases libres sur 35); « chambre d’Odette » (chambre; 8 cases libres sur 12); « palier » (palier; 4 cases libres sur 8).
+Pièces: « boutique » (boutique; 24 cases libres sur 35); « cuisine » (cuisine, salle-commune; 9 cases libres sur 23).
 
 **Alertes (1)**
 
-- `fonction`: « chambre d’Odette » (chambre): il manque un rangement (armoire, coffre ou étagère).
+- `recoin`: 1 case(s) libre(s) où l'on ne va pas, vers (0; 6): un recoin coupé des portes.
+
+### `epicerie-etage`: la pension Ferrand, étage
+
+Pièces: « chambre de la pension » (chambre; 28 cases libres sur 35); « chambre d’Odette » (chambre; 7 cases libres sur 12); « palier » (palier; 4 cases libres sur 8).
+
+Rien à signaler.
 
 ### `fournil`: le fournil d'Achille
 
@@ -150,59 +131,49 @@ Rien à signaler.
 
 ### `mercerie`: la mercerie-coiffure
 
-Pièces: « boutique » (boutique; 14 cases libres sur 18); « salon de coiffure » (salon-de-coiffure; 7 cases libres sur 12); « cabine » (cabine-d-essayage; 1 cases libres sur 4).
-
-**Erreurs (3)**
-
-- `appui`: « mercerie-armoire » (armoire): son dos ne touche aucun mur (il se pose dos au mur). **Proposé**: (5,5; 5,5), rotation 3 (façade au ouest).
-- `appui`: « mercerie-miroir » (miroir): son dos ne touche aucun mur (il se pose dos au mur).
-- `degagement`: « mercerie-armoire » (armoire): il lui faut 1 m libres devant; il y a un mur. **Proposé**: (5,5; 5,5), rotation 3 (façade au ouest).
+Pièces: « boutique » (boutique; 14 cases libres sur 18); « salon de coiffure » (salon-de-coiffure; 5 cases libres sur 12); « cabine » (cabine-d-essayage; 2 cases libres sur 4).
 
 **Alertes (1)**
 
-- `fonction`: « salon de coiffure » (salon de coiffure): il manque un miroir.
+- `recoin`: 1 case(s) libre(s) où l'on ne va pas, vers (4; 5): un recoin coupé des portes.
+
+**Acceptés (1)**
+
+- `degagement`: « mercerie-miroir-salon » (miroir): il lui faut 1 m libres devant; il y a « mercerie-fauteuil ». Raison: le fauteuil de coiffure est tourné vers le miroir, à portée de main: au salon, on se regarde de près pendant la coupe, et Jeanne se tient derrière lui.
 
 ### `forge`: la forge
 
 Pièces: « forge » (forge; 13 cases libres sur 25).
 
-**Alertes (2)**
+Rien à signaler.
 
-- `recoin`: 3 case(s) libre(s) où l'on ne va pas, vers (0; 0): un recoin coupé des portes.
-- `fonction`: « forge » (forge): il manque une enclume ou un établi.
+**Acceptés (1)**
+
+- `fonction`: « forge » (forge): il manque une enclume ou un établi. Raison: l'enclume de Mado est dehors, sous l'auvent, au bord de la rue (mado-enclume, amélioration et réparation des outils); dedans, on chauffe le fer au foyer.
 
 ### `atelier-basile`: l'atelier de Basile
 
 Pièces: « atelier » (atelier; 51 cases libres sur 63).
 
-**Alertes (1)**
-
-- `recoin`: 1 case(s) libre(s) où l'on ne va pas, vers (5; 0): un recoin coupé des portes.
+Rien à signaler.
 
 ### `cafe`: le café de la Halte
 
 Pièces: « cuisine et comptoir » (cuisine, cafe; 7 cases libres sur 12); « salle » (salle-commune; 6 cases libres sur 18).
 
-**Alertes (1)**
-
-- `degagement-encombre`: « cafe-cuisiniere » (cuisiniere): il lui faut 1 m libres devant; il y a « cafe-seau ». **Proposé**: déplacer « cafe-seau » en (1,5; 1,5), rotation 0 (façade au sud).
+Rien à signaler.
 
 ### `ecole`: l'école-mairie
 
 Pièces: « classe et secrétariat de mairie » (salle-de-classe, bureau; 15 cases libres sur 30).
 
-**Erreurs (5)**
-
-- `degagement`: « ecole-banc-1 » (banc): il lui faut 0,5 m libres devant; il y a « ecole-buches ». **Proposé**: (1,5; 2,5), rotation 0 (façade au sud).
-- `degagement`: « ecole-banc-2 » (banc): il lui faut 0,5 m libres devant; il y a « ecole-caisse ». **Proposé**: (5; 2,5), rotation 0 (façade au sud).
-- `degagement`: « ecole-poele » (poele): il lui faut 0,5 m libres devant; il y a « ecole-buches ». **Proposé**: (0,5; 0,5), rotation 1 (façade au est).
-- `acces`: « ecole-archives » (armoire): on ne peut pas s'en servir: on ne l'atteint pas devant. **Proposé**: (5,5; 0,5), rotation 3 (façade au ouest).
-- `tourne`: « ecole-banc-1 » (banc): « ecole-table-mairie » (table-a-manger) est derrière lui: il ne lui fait pas face. **Proposé**: (1,5; 2,5), rotation 0 (façade au sud).
-
-**Alertes (2)**
+**Alertes (1)**
 
 - `sans-regle`: « ecole-tableau »: pas de fiche de meuble (modèle « blackboard » à créer): emprise inconnue, il n'est pas contrôlé.
-- `recoin`: 1 case(s) libre(s) où l'on ne va pas, vers (5; 1): un recoin coupé des portes.
+
+**Acceptés (1)**
+
+- `tourne`: « ecole-banc-1 » (banc): « ecole-table-mairie » (table-a-manger) est derrière lui: il ne lui fait pas face. Raison: les bancs regardent le tableau, au nord, pas la table du registre de la mairie qui est derrière eux.
 
 ### `eglise`: l'église Saint-Aubin
 
@@ -230,10 +201,6 @@ Rien à signaler.
 
 Pièces: « cabine vitrée » (local-technique; 10 cases libres sur 15).
 
-**Erreurs (1)**
-
-- `degagement`: « poste-cabine-poele » (poele): il lui faut 0,5 m libres devant; il y a « poste-cabine-buches ». **Proposé**: (0,5; 0,5), rotation 1 (façade au est).
-
 **Alertes (1)**
 
 - `sans-regle`: « poste-leviers »: pas de fiche de meuble (modèle « lever-frame » à créer): emprise inconnue, il n'est pas contrôlé.
@@ -242,14 +209,9 @@ Pièces: « cabine vitrée » (local-technique; 10 cases libres sur 15).
 
 Pièces: « salle des meules » (atelier; 39 cases libres sur 49).
 
-**Erreurs (1)**
-
-- `degagement`: « moulin-sacs » (coffre): il lui faut 1 m libres devant; il y a « moulin-caisse ». **Proposé**: (6,5; 6,5), rotation 2 (façade au nord).
-
-**Alertes (3)**
+**Alertes (2)**
 
 - `sans-regle`: « moulin-meules »: pas de fiche de meuble (modèle « millstones » à créer): emprise inconnue, il n'est pas contrôlé.
-- `appui`: « moulin-balai » (balai): il n'est posé contre rien (ni mur ni meuble): il traîne dans le passage. **Proposé**: (6; 3,5), rotation 0 (façade au sud).
 - `fonction`: « salle des meules » (atelier): il manque un établi ou un poste de travail (non comptés, sans fiche: « moulin-meules »).
 
 ### `moulin-etage`: le grenier du moulin
@@ -262,16 +224,12 @@ Rien à signaler.
 
 Pièces: « salle commune » (salle-commune, cuisine; 24 cases libres sur 40).
 
-**Alertes (1)**
-
-- `appui`: « ferme-logis-seau » (seau): il n'est posé contre rien (ni mur ni meuble): il traîne dans le passage. **Proposé**: (3,5; 1), rotation 0 (façade au sud).
+Rien à signaler.
 
 ### `marthe`: la maison de Marthe
 
-Pièces: « salle » (salle-commune, chambre, cuisine; 15 cases libres sur 25).
+Pièces: « salle » (salle-commune, chambre, cuisine; 13 cases libres sur 25).
 
-**Alertes (1)**
-
-- `fonction`: « salle » (cuisine): il manque de quoi cuire.
+Rien à signaler.
 
 <!-- relevé produit par pnpm coherence: fin -->

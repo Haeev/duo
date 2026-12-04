@@ -28,7 +28,7 @@
   {"id": "forge-balai", "type": "balai", "x": 0.5, "y": 4.5, "rotation": 0, "pourquoi": "à côté de la porte"},
   {"id": "forge-fers-neufs", "type": "caisse", "x": 4.5, "y": 3.5, "rotation": 0, "pourquoi": "la caisse des fers neufs, sous le râtelier"},
   {"id": "forge-tonneau", "type": "tonneau", "x": 4.5, "y": 4.5, "rotation": 0, "pourquoi": "l'eau de pluie où l'on remplit le seau de trempe"},
-  {"id": "forge-tabouret", "type": "tabouret-de-ferme", "x": 1.5, "y": 1.5, "rotation": 0, "pourquoi": "le tabouret où Mado s'assied pour ferrer, près du foyer"},
+  {"id": "forge-tabouret", "type": "tabouret-de-ferme", "x": 3.5, "y": 3.5, "rotation": 0, "pourquoi": "le tabouret où Mado s'assied pour ferrer, à côté de son poste de l'établi, hors du chemin de la porte au foyer et sans fermer les coins"},
   {"id": "forge-lampe", "type": "lampe-a-petrole", "x": 0.5, "y": 2.25, "rotation": 1, "on": "forge-coffre", "pourquoi": "la lampe de Mado sur le coffre: la forge est sombre hors du foyer"},
   {"id": "forge-clous", "type": "boites-a-provisions", "x": 0.5, "y": 2.65, "rotation": 1, "on": "forge-coffre", "pourquoi": "les boîtes de clous à ferrer"}
  ],
@@ -38,5 +38,8 @@
  ],
  "porte": {"x": 2.5, "y": 4.5, "regard": 2},
  "escaliers": [],
- "jeu": {"style": "atelier"}
+ "jeu": {"style": "atelier"},
+ "exceptions": [
+  {"regle": "fonction", "sujet": "forge", "raison": "l'enclume de Mado est dehors, sous l'auvent, au bord de la rue (mado-enclume, amélioration et réparation des outils); dedans, on chauffe le fer au foyer"}
+ ]
 }

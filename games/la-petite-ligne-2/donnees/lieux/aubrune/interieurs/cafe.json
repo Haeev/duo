@@ -132,10 +132,10 @@
     {
       "id": "cafe-seau",
       "type": "seau",
-      "x": 0.5,
+      "x": 1.5,
       "y": 1.5,
       "rotation": 0,
-      "pourquoi": "l'eau de la cuisinière, posée à côté d'elle"
+      "pourquoi": "l'eau de la cuisinière, posée au pied du plan de travail à côté du fourneau, pas devant sa porte"
     },
     {
       "id": "cafe-balai",

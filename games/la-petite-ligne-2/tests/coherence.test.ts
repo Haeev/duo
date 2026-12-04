@@ -641,12 +641,15 @@ describe('contrôle de cohérence: Aubrune', () => {
     expect(sansFonction).toEqual([]);
   });
 
-  it('la salle commune de la maison du garde, pleine, est signalée', () => {
+  it('la salle commune de la maison du garde, pleine, est signalée; le baquet de départ est une exception écrite', () => {
     const maison = releve.rapports.find((r) => r.id === 'maison-rdc');
     const regle = (sujet: string): string[] =>
       (maison?.diagnostics ?? []).filter((d) => d.sujet === sujet).map((d) => d.regle);
-    expect(regle('maison-du-garde.pose-1')).toEqual(expect.arrayContaining(['appui', 'portes']));
     expect(regle('zone:maison-du-garde.salle')).toContain('place-libre');
+    const acceptees = (maison?.acceptes ?? [])
+      .filter((a) => a.sujet === 'maison-du-garde.pose-1')
+      .map((a) => a.regle);
+    expect(acceptees).toEqual(expect.arrayContaining(['appui', 'portes']));
   });
 
   it('le relevé se rend en JSON et en Markdown', () => {
@@ -655,7 +658,7 @@ describe('contrôle de cohérence: Aubrune', () => {
       total: { erreurs: number };
     };
     expect(json.rapports).toHaveLength(20);
-    expect(json.total.erreurs).toBeGreaterThan(0);
+    expect(json.total.erreurs).toBe(0);
     expect(markdownReleve(releve)).toContain('### `maison-rdc`');
   });
 });

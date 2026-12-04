@@ -30,6 +30,8 @@
   {"id": "marthe-lampe", "type": "lampe-a-petrole", "x": 0.5, "y": 4.6, "rotation": 2, "on": "marthe-table", "pourquoi": "la lampe de Marthe, du côté du mur"},
   {"id": "marthe-journal", "type": "journal", "x": 1.4, "y": 4.3, "rotation": 2, "on": "marthe-table", "pourquoi": "le journal, devant sa chaise: elle y vérifie l'heure des offices"},
   {"id": "marthe-bouquet", "type": "bouquet", "x": 0.95, "y": 4.65, "rotation": 2, "on": "marthe-table", "pourquoi": "le bouquet qu'elle prend aux fleurs de l'autel quand elles fanent"},
+  {"id": "marthe-rechaud", "type": "rechaud", "x": 0.5, "y": 2.5, "rotation": 1, "pourquoi": "le réchaud où Marthe fait sa soupe aux herbes, dos au mur ouest entre son lit et sa table: elle mange à deux pas"},
+  {"id": "marthe-buches", "type": "buches-d-interieur", "x": 0.5, "y": 3.5, "rotation": 1, "pourquoi": "les bûches du réchaud, rangées contre le mur ouest à côté de lui, entre le réchaud et la table"},
   {"id": "marthe-missel", "type": "pile-de-livres", "x": 1.5, "y": 0.5, "rotation": 0, "on": "marthe-chevet", "pourquoi": "son missel et l'almanach, au chevet"}
  ],
  "points": [

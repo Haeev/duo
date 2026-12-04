@@ -67,10 +67,10 @@
     {
       "id": "ecole-buches",
       "type": "buches-d-interieur",
-      "x": 0.5,
-      "y": 1.5,
+      "x": 1.5,
+      "y": 0.5,
       "rotation": 0,
-      "pourquoi": "le bois du poêle, à côté de lui"
+      "pourquoi": "le bois du poêle, à côté de lui contre le mur nord, pas devant sa porte ni devant le banc"
     },
     {
       "id": "ecole-balai",
@@ -86,23 +86,23 @@
       "x": 1.5,
       "y": 4.5,
       "rotation": 0,
-      "pourquoi": "l'eau de l'éponge du tableau"
+      "pourquoi": "l'eau de l'éponge du tableau, au fond de la classe à côté du tabouret du maître"
     },
     {
       "id": "ecole-caisse",
       "type": "caisse",
       "x": 4.5,
-      "y": 1.5,
+      "y": 0.5,
       "rotation": 0,
-      "pourquoi": "la caisse des ardoises et des craies, au pied de l'armoire"
+      "pourquoi": "la caisse des ardoises et des craies, au pied de l'armoire côté tableau, loin du banc des élèves"
     },
     {
       "id": "ecole-tabouret",
       "type": "tabouret-de-ferme",
-      "x": 2.5,
-      "y": 1.5,
-      "rotation": 0,
-      "pourquoi": "le tabouret du maître, à côté du tableau"
+      "x": 0.5,
+      "y": 4.5,
+      "rotation": 2,
+      "pourquoi": "le tabouret du maître, au pied de sa table du registre côté fond: Armand y écrit les actes, hors du devant des bancs"
     },
     {
       "id": "ecole-registres",
@@ -144,7 +144,7 @@
       "id": "ecole-cahiers",
       "type": "pile-de-livres",
       "x": 4.5,
-      "y": 1.5,
+      "y": 0.5,
       "rotation": 0,
       "on": "ecole-caisse",
       "pourquoi": "les cahiers ramassés, à corriger"

@@ -28,7 +28,7 @@
   {"id": "halte-guichet", "type": null, "modele": "comptoir", "x": 5.5, "y": 2, "rotation": 1, "pourquoi": "le guichet sépare la salle des pas perdus du bureau: Firmin vend les billets d'un côté, les voyageurs restent de l'autre"},
   {"id": "halte-bureau", "type": "table-a-manger", "x": 8, "y": 0.5, "rotation": 0, "pourquoi": "le bureau de Firmin contre le mur nord de son bureau, sous la fenêtre qui donne sur le quai"},
   {"id": "halte-chaise", "type": "chaise", "x": 7.5, "y": 1.5, "rotation": 2, "pourquoi": "la chaise de Firmin, devant son bureau, face au nord"},
-  {"id": "halte-consigne", "type": "coffre", "x": 8.5, "y": 4.5, "rotation": 3, "pourquoi": "la consigne, au fond de sa pièce: le coffre commun des deux joueurs, hors du passage du guichet"},
+  {"id": "halte-consigne", "type": "coffre", "x": 8.5, "y": 4.5, "rotation": 2, "pourquoi": "la consigne, au fond de sa pièce: le coffre commun des deux joueurs, ouvert par le nord depuis le bureau, hors du couloir de la consigne"},
   {"id": "halte-horloge", "type": "horloge-murale", "x": 8.5, "y": 0.5, "rotation": 3, "pourquoi": "l'horloge de Firmin, au coin de son bureau: il la lit du guichet (il parle en horaires)"},
   {"id": "halte-affiche", "type": "cadre-paysage", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "l'affiche de la ligne au-dessus du banc des voyageurs"},
   {"id": "halte-reglement", "type": "cadre-portrait", "x": 8.5, "y": 0.5, "rotation": 0, "pourquoi": "le règlement de la Compagnie encadré au-dessus du bureau de Firmin"},

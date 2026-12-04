@@ -45,24 +45,32 @@
       "type": "chaise",
       "x": 1.5,
       "y": 4.5,
-      "rotation": 2,
-      "pourquoi": "le fauteuil de coiffure au milieu du salon, face au nord: Jeanne coiffe à côté"
+      "rotation": 3,
+      "pourquoi": "le fauteuil de coiffure au milieu du salon, tourné vers le grand miroir: Jeanne se tient derrière lui"
     },
     {
       "id": "mercerie-armoire",
       "type": "armoire",
-      "x": 5.5,
+      "x": 3.5,
       "y": 5.5,
-      "rotation": 0,
-      "pourquoi": "l'armoire aux tenues au fond de la cabine: on essaie devant"
+      "rotation": 2,
+      "pourquoi": "l'armoire aux tenues contre le mur sud du salon, tout près de la cabine: on prend la tenue et on va l'essayer"
     },
     {
       "id": "mercerie-miroir",
       "type": "miroir",
       "x": 5.5,
-      "y": 4.5,
+      "y": 5.5,
       "rotation": 2,
-      "pourquoi": "la psyché au fond de la cabine, face au nord: on entre par la boutique et on se voit en face"
+      "pourquoi": "la psyché de la cabine, dos au mur sud au fond: on entre par la boutique et on se voit en face"
+    },
+    {
+      "id": "mercerie-miroir-salon",
+      "type": "miroir",
+      "x": 0.5,
+      "y": 4.5,
+      "rotation": 1,
+      "pourquoi": "le grand miroir du salon, dos au mur ouest: Jeanne coiffe face à lui, on se voit pendant la coupe"
     },
     {
       "id": "mercerie-rubans",
@@ -131,10 +139,10 @@
     {
       "id": "mercerie-seau",
       "type": "seau",
-      "x": 0.5,
-      "y": 4.5,
+      "x": 1.5,
+      "y": 5.5,
       "rotation": 0,
-      "pourquoi": "l'eau tiède du shampoing, à côté du fauteuil de coiffure"
+      "pourquoi": "l'eau tiède du shampoing, au pied du mur sud près du fauteuil"
     },
     {
       "id": "mercerie-boites-boutons",

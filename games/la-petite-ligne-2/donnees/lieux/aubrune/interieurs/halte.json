@@ -60,8 +60,8 @@
       "type": "coffre",
       "x": 8.5,
       "y": 4.5,
-      "rotation": 3,
-      "pourquoi": "la consigne, au fond de sa pièce: le coffre commun des deux joueurs, hors du passage du guichet"
+      "rotation": 2,
+      "pourquoi": "la consigne, au fond de sa pièce: le coffre commun des deux joueurs, ouvert par le nord depuis le bureau, hors du couloir de la consigne"
     },
     {
       "id": "halte-horloge",

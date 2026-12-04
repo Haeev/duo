@@ -7104,8 +7104,8 @@
           "modele": "chest",
           "x": 8.5,
           "y": 4.5,
-          "rotation": 3,
-          "pourquoi": "la consigne, au fond de sa pièce: le coffre commun des deux joueurs, hors du passage du guichet"
+          "rotation": 2,
+          "pourquoi": "la consigne, au fond de sa pièce: le coffre commun des deux joueurs, ouvert par le nord depuis le bureau, hors du couloir de la consigne"
         },
         {
           "id": "halte-horloge",
@@ -7378,9 +7378,9 @@
           "type": "balai",
           "modele": "broom",
           "x": 3.5,
-          "y": 1.5,
+          "y": 0.5,
           "rotation": 0,
-          "pourquoi": "le balai du déblayage, laissé dans la chambre en ruine"
+          "pourquoi": "le balai du déblayage, appuyé au mur nord de la chambre en ruine"
         },
         {
           "id": "maison-rdc-seau-gravats",
@@ -7512,6 +7512,15 @@
             }
           ],
           "pourquoi": "au pied de l'escalier, côté troisième pièce: l'étage se bâtit après elle, on lit le devis en levant les yeux vers les trois marches"
+        },
+        {
+          "id": "maison-rdc-etagere",
+          "type": "etagere-murale",
+          "modele": "wall-shelf",
+          "x": 9.5,
+          "y": 2.5,
+          "rotation": 3,
+          "pourquoi": "l'étagère de la salle où l'on range ses affaires, au mur est près de la porte: la salle sert de chambre tant que la chambre est en ruine"
         },
         {
           "id": "maison-chantier-cave",
@@ -7672,17 +7681,17 @@
           "modele": "cuisiniere",
           "x": 0.5,
           "y": 8.5,
-          "rotation": 2,
-          "pourquoi": "le fourneau de la pension dans le coin sud-ouest de la cuisine, façade vers la pièce, hors du passage de la baie à l'escalier"
+          "rotation": 1,
+          "pourquoi": "le fourneau de la pension dans le coin sud-ouest, façade vers l'est: Odette cuisine à son poste, le bois à côté, hors du passage de la baie à l'escalier"
         },
         {
           "id": "epicerie-table",
           "type": "table-a-manger",
           "modele": "table-farm",
-          "x": 2,
-          "y": 7.5,
+          "x": 4,
+          "y": 8.5,
           "rotation": 0,
-          "pourquoi": "la table du souper à l'ouest de la cuisine, près du fourneau, hors du passage des pensionnaires qui montent"
+          "pourquoi": "la table du souper contre le mur sud: le devant du vaisselier reste libre, on s'assoit au nord et au bout ouest, près du fourneau"
         },
         {
           "id": "epicerie-rdc-etagere-1",
@@ -7778,10 +7787,10 @@
           "id": "epicerie-rdc-seau",
           "type": "seau",
           "modele": "bucket",
-          "x": 2.5,
-          "y": 8.5,
+          "x": 0.5,
+          "y": 6.5,
           "rotation": 0,
-          "pourquoi": "l'eau de la cuisine, entre la cuisinière et la table"
+          "pourquoi": "l'eau de la cuisine, contre le mur ouest derrière le bois: à portée du fourneau sans gêner son poste"
         },
         {
           "id": "epicerie-rdc-vaisselier",
@@ -7805,25 +7814,25 @@
           "id": "epicerie-rdc-tonnelet-2",
           "type": "tonnelet",
           "modele": "small-keg",
-          "x": 5.5,
-          "y": 8.5,
+          "x": 3.5,
+          "y": 0.5,
           "rotation": 0,
-          "pourquoi": "le cidre, sous l'escalier"
+          "pourquoi": "le cidre au détail, contre le mur du fond de la boutique à côté des cageots"
         },
         {
           "id": "epicerie-rdc-caisse-3",
           "type": "caisse-de-legumes",
           "modele": "vegetable-crate",
-          "x": 4.5,
-          "y": 8.5,
+          "x": 2.5,
+          "y": 0.5,
           "rotation": 0,
-          "pourquoi": "les légumes du souper à éplucher"
+          "pourquoi": "les légumes du jour, à côté des pommes de terre contre le mur du fond de la boutique"
         },
         {
           "id": "epicerie-rdc-tapis-de-sol",
           "type": "tapis-rond",
           "modele": "rug-round",
-          "x": 2,
+          "x": 4,
           "y": 8,
           "rotation": 0,
           "pourquoi": "sous la table du souper"
@@ -7852,18 +7861,36 @@
           "id": "epicerie-rdc-pain",
           "type": "corbeille-de-pain",
           "modele": "bread-basket",
-          "x": 2.2,
-          "y": 7.5,
+          "x": 4.2,
+          "y": 8.5,
           "rotation": 0,
           "on": "epicerie-table",
           "pourquoi": "le pain du souper des pensionnaires"
         },
         {
+          "id": "epicerie-rdc-chaise-1",
+          "type": "chaise",
+          "modele": "chair-farm",
+          "x": 5.5,
+          "y": 8.5,
+          "rotation": 3,
+          "pourquoi": "la place du bout de table, côté escalier: les pensionnaires qui rentrent tard mangent là"
+        },
+        {
+          "id": "epicerie-rdc-chaise-2",
+          "type": "chaise",
+          "modele": "chair-farm",
+          "x": 2.5,
+          "y": 8.5,
+          "rotation": 1,
+          "pourquoi": "la place du bout de table près du fourneau: celle d'Odette quand elle s'assoit"
+        },
+        {
           "id": "epicerie-rdc-lampe",
           "type": "lampe-a-petrole",
           "modele": "oil-lamp",
-          "x": 1.6,
-          "y": 7.35,
+          "x": 3.6,
+          "y": 8.35,
           "rotation": 0,
           "on": "epicerie-table",
           "pourquoi": "la lampe du souper, du côté de la cuisinière"
@@ -8040,6 +8067,15 @@
           "rotation": 0,
           "on": "epicerie-etage-odette-chevet",
           "pourquoi": "les cahiers de comptes d'Odette, qu'elle reprend au lit"
+        },
+        {
+          "id": "epicerie-etage-armoire",
+          "type": "armoire",
+          "modele": "wardrobe",
+          "x": 3.5,
+          "y": 7.5,
+          "rotation": 3,
+          "pourquoi": "l'armoire d'Odette contre la cloison est de sa chambre, façade vers le lit: ses robes et son linge de rechange, hors des fenêtres"
         },
         {
           "id": "epicerie-etage-odette-lampe",
@@ -8260,26 +8296,35 @@
           "modele": "chair-farm",
           "x": 1.5,
           "y": 4.5,
-          "rotation": 2,
-          "pourquoi": "le fauteuil de coiffure au milieu du salon, face au nord: Jeanne coiffe à côté"
+          "rotation": 3,
+          "pourquoi": "le fauteuil de coiffure au milieu du salon, tourné vers le grand miroir: Jeanne se tient derrière lui"
         },
         {
           "id": "mercerie-armoire",
           "type": "armoire",
           "modele": "wardrobe",
-          "x": 5.5,
+          "x": 3.5,
           "y": 5.5,
-          "rotation": 0,
-          "pourquoi": "l'armoire aux tenues au fond de la cabine: on essaie devant"
+          "rotation": 2,
+          "pourquoi": "l'armoire aux tenues contre le mur sud du salon, tout près de la cabine: on prend la tenue et on va l'essayer"
         },
         {
           "id": "mercerie-miroir",
           "type": "miroir",
           "modele": "miroir",
           "x": 5.5,
-          "y": 4.5,
+          "y": 5.5,
           "rotation": 2,
-          "pourquoi": "la psyché au fond de la cabine, face au nord: on entre par la boutique et on se voit en face"
+          "pourquoi": "la psyché de la cabine, dos au mur sud au fond: on entre par la boutique et on se voit en face"
+        },
+        {
+          "id": "mercerie-miroir-salon",
+          "type": "miroir",
+          "modele": "miroir",
+          "x": 0.5,
+          "y": 4.5,
+          "rotation": 1,
+          "pourquoi": "le grand miroir du salon, dos au mur ouest: Jeanne coiffe face à lui, on se voit pendant la coupe"
         },
         {
           "id": "mercerie-rubans",
@@ -8357,10 +8402,10 @@
           "id": "mercerie-seau",
           "type": "seau",
           "modele": "bucket",
-          "x": 0.5,
-          "y": 4.5,
+          "x": 1.5,
+          "y": 5.5,
           "rotation": 0,
-          "pourquoi": "l'eau tiède du shampoing, à côté du fauteuil de coiffure"
+          "pourquoi": "l'eau tiède du shampoing, au pied du mur sud près du fauteuil"
         },
         {
           "id": "mercerie-boites-boutons",
@@ -8525,10 +8570,10 @@
           "id": "forge-tabouret",
           "type": "tabouret-de-ferme",
           "modele": "stool-farm",
-          "x": 1.5,
-          "y": 1.5,
+          "x": 3.5,
+          "y": 3.5,
           "rotation": 0,
-          "pourquoi": "le tabouret où Mado s'assied pour ferrer, près du foyer"
+          "pourquoi": "le tabouret où Mado s'assied pour ferrer, à côté de son poste de l'établi, hors du chemin de la porte au foyer et sans fermer les coins"
         },
         {
           "id": "forge-lampe",
@@ -8655,10 +8700,10 @@
           "id": "atelier-basile-tabouret",
           "type": "tabouret-de-ferme",
           "modele": "stool-farm",
-          "x": 5.5,
+          "x": 3.5,
           "y": 1.5,
-          "rotation": 0,
-          "pourquoi": "le tabouret de l'établi"
+          "rotation": 2,
+          "pourquoi": "le tabouret de l'établi, devant lui à côté de la place de Basile: il s'assoit pour les finitions, le coin de l'eau reste ouvert"
         },
         {
           "id": "atelier-basile-buches",
@@ -8857,10 +8902,10 @@
           "id": "cafe-seau",
           "type": "seau",
           "modele": "bucket",
-          "x": 0.5,
+          "x": 1.5,
           "y": 1.5,
           "rotation": 0,
-          "pourquoi": "l'eau de la cuisinière, posée à côté d'elle"
+          "pourquoi": "l'eau de la cuisinière, posée au pied du plan de travail à côté du fourneau, pas devant sa porte"
         },
         {
           "id": "cafe-balai",
@@ -9036,10 +9081,10 @@
           "id": "ecole-buches",
           "type": "buches-d-interieur",
           "modele": "indoor-logs",
-          "x": 0.5,
-          "y": 1.5,
+          "x": 1.5,
+          "y": 0.5,
           "rotation": 0,
-          "pourquoi": "le bois du poêle, à côté de lui"
+          "pourquoi": "le bois du poêle, à côté de lui contre le mur nord, pas devant sa porte ni devant le banc"
         },
         {
           "id": "ecole-balai",
@@ -9057,25 +9102,25 @@
           "x": 1.5,
           "y": 4.5,
           "rotation": 0,
-          "pourquoi": "l'eau de l'éponge du tableau"
+          "pourquoi": "l'eau de l'éponge du tableau, au fond de la classe à côté du tabouret du maître"
         },
         {
           "id": "ecole-caisse",
           "type": "caisse",
           "modele": "crate",
           "x": 4.5,
-          "y": 1.5,
+          "y": 0.5,
           "rotation": 0,
-          "pourquoi": "la caisse des ardoises et des craies, au pied de l'armoire"
+          "pourquoi": "la caisse des ardoises et des craies, au pied de l'armoire côté tableau, loin du banc des élèves"
         },
         {
           "id": "ecole-tabouret",
           "type": "tabouret-de-ferme",
           "modele": "stool-farm",
-          "x": 2.5,
-          "y": 1.5,
-          "rotation": 0,
-          "pourquoi": "le tabouret du maître, à côté du tableau"
+          "x": 0.5,
+          "y": 4.5,
+          "rotation": 2,
+          "pourquoi": "le tabouret du maître, au pied de sa table du registre côté fond: Armand y écrit les actes, hors du devant des bancs"
         },
         {
           "id": "ecole-registres",
@@ -9122,7 +9167,7 @@
           "type": "pile-de-livres",
           "modele": "book-stack",
           "x": 4.5,
-          "y": 1.5,
+          "y": 0.5,
           "rotation": 0,
           "on": "ecole-caisse",
           "pourquoi": "les cahiers ramassés, à corriger"
@@ -9412,18 +9457,18 @@
           "type": "poele",
           "modele": "wood-stove",
           "x": 0.5,
-          "y": 0.5,
-          "rotation": 0,
-          "pourquoi": "le poêle de la cabine, dans le coin, loin des leviers"
+          "y": 1.5,
+          "rotation": 1,
+          "pourquoi": "le poêle de la cabine, dos au mur ouest, sa porte vers la pièce: loin des leviers, la chaise de l'aiguilleur à côté de lui"
         },
         {
           "id": "poste-cabine-buches",
           "type": "buches-d-interieur",
           "modele": "indoor-logs",
           "x": 0.5,
-          "y": 1.5,
+          "y": 0.5,
           "rotation": 0,
-          "pourquoi": "son bois"
+          "pourquoi": "le bois du poêle, à côté de lui dans le coin nord-ouest, pas devant sa porte"
         },
         {
           "id": "poste-cabine-plan-voies",
@@ -9468,8 +9513,8 @@
           "modele": "chest",
           "x": 6.5,
           "y": 6.5,
-          "rotation": 3,
-          "pourquoi": "le coffre aux sacs de farine dans le coin sud-est, abordable par le nord"
+          "rotation": 2,
+          "pourquoi": "le coffre aux sacs de farine dans le coin sud-est, tourné vers le nord: on l'aborde par le nord, la caisse du son reste à côté de lui"
         },
         {
           "id": "moulin-portrait",
@@ -9484,10 +9529,10 @@
           "id": "moulin-balai",
           "type": "balai",
           "modele": "broom",
-          "x": 5.5,
+          "x": 6.5,
           "y": 3.5,
           "rotation": 0,
-          "pourquoi": "la farine se balaie autour des meules"
+          "pourquoi": "la farine se balaie autour des meules: le balai est appuyé contre le mur est, sous le portrait"
         },
         {
           "id": "moulin-tabouret",
@@ -9529,9 +9574,9 @@
           "id": "moulin-lampe",
           "type": "lampe-a-petrole",
           "modele": "oil-lamp",
-          "x": 6.5,
-          "y": 6.3,
-          "rotation": 3,
+          "x": 6.7,
+          "y": 6.5,
+          "rotation": 2,
           "on": "moulin-sacs",
           "pourquoi": "la lampe de Berthe, sur le coffre aux sacs"
         },
@@ -9539,9 +9584,9 @@
           "id": "moulin-moutures",
           "type": "pile-de-livres",
           "modele": "book-stack",
-          "x": 6.5,
-          "y": 6.7,
-          "rotation": 3,
+          "x": 6.3,
+          "y": 6.5,
+          "rotation": 2,
           "on": "moulin-sacs",
           "pourquoi": "le livre des moutures: qui a apporté quoi, et combien"
         }
@@ -9741,9 +9786,9 @@
           "type": "seau",
           "modele": "bucket",
           "x": 3.5,
-          "y": 1.5,
+          "y": 0.5,
           "rotation": 0,
-          "pourquoi": "l'eau de la cuisine, devant le plan de travail"
+          "pourquoi": "l'eau de la cuisine, contre le mur nord au bout du plan de travail, sous l'étagère: à portée de Margot, hors du passage"
         },
         {
           "id": "ferme-logis-buches",
@@ -9977,6 +10022,24 @@
           "rotation": 2,
           "on": "marthe-table",
           "pourquoi": "le bouquet qu'elle prend aux fleurs de l'autel quand elles fanent"
+        },
+        {
+          "id": "marthe-rechaud",
+          "type": "rechaud",
+          "modele": "rechaud",
+          "x": 0.5,
+          "y": 2.5,
+          "rotation": 1,
+          "pourquoi": "le réchaud où Marthe fait sa soupe aux herbes, dos au mur ouest entre son lit et sa table: elle mange à deux pas"
+        },
+        {
+          "id": "marthe-buches",
+          "type": "buches-d-interieur",
+          "modele": "indoor-logs",
+          "x": 0.5,
+          "y": 3.5,
+          "rotation": 1,
+          "pourquoi": "les bûches du réchaud, rangées contre le mur ouest à côté de lui, entre le réchaud et la table"
         },
         {
           "id": "marthe-missel",

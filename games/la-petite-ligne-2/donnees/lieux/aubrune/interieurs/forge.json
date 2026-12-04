@@ -120,10 +120,10 @@
     {
       "id": "forge-tabouret",
       "type": "tabouret-de-ferme",
-      "x": 1.5,
-      "y": 1.5,
+      "x": 3.5,
+      "y": 3.5,
       "rotation": 0,
-      "pourquoi": "le tabouret où Mado s'assied pour ferrer, près du foyer"
+      "pourquoi": "le tabouret où Mado s'assied pour ferrer, à côté de son poste de l'établi, hors du chemin de la porte au foyer et sans fermer les coins"
     },
     {
       "id": "forge-lampe",

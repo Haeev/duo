@@ -28,17 +28,17 @@
       "id": "poste-cabine-poele",
       "type": "poele",
       "x": 0.5,
-      "y": 0.5,
-      "rotation": 0,
-      "pourquoi": "le poêle de la cabine, dans le coin, loin des leviers"
+      "y": 1.5,
+      "rotation": 1,
+      "pourquoi": "le poêle de la cabine, dos au mur ouest, sa porte vers la pièce: loin des leviers, la chaise de l'aiguilleur à côté de lui"
     },
     {
       "id": "poste-cabine-buches",
       "type": "buches-d-interieur",
       "x": 0.5,
-      "y": 1.5,
+      "y": 0.5,
       "rotation": 0,
-      "pourquoi": "son bois"
+      "pourquoi": "le bois du poêle, à côté de lui dans le coin nord-ouest, pas devant sa porte"
     },
     {
       "id": "poste-cabine-plan-voies",
