@@ -62,6 +62,12 @@ export const MAX_WINDOWS = 8;
 export const INK_INNER = 'inkInner';
 
 /**
+ * `userData` d'un maillage que la saison ne touche pas (ni teinte, ni neige): une culture, dont
+ * la couleur dit l'état de pousse (c'est du jeu, pas du décor).
+ */
+export const INK_SEASONLESS = 'inkSeasonless';
+
+/**
  * Lumière propre d'un objet: x mode (0 celle de l'ambiance, 1 part de la lueur des vitres de
  * l'ambiance, 2 part absolue: une lampe), y part du rez-de-chaussée, z part de l'étage, w hauteur
  * (m, monde) où l'étage commence.
@@ -207,6 +213,15 @@ export interface InkUniforms {
   uLeafTintB: IUniform<Vector4>;
   uSnow: IUniform<Vector4>;
   uSeason: IUniform<Vector4>;
+  /**
+   * Carte d'abri (`abri.ts`): hauteur du dessus de ce qui est bâti, vue d'en haut, moins la base
+   * de sa boîte. `uShelterRect`: x et y mettent x (m) à l'échelle de la carte, z et w font de même
+   * pour z. `uShelter`: x carte en service (0: rien n'est lu), y base (m), z hauteur au-dessus
+   * d'un point où commence l'abri (m), w inverse de la marge du fondu.
+   */
+  uShelterMap: IUniform<Texture | null>;
+  uShelterRect: IUniform<Vector4>;
+  uShelter: IUniform<Vector4>;
 }
 
 export function createInkUniforms(): InkUniforms {
@@ -278,6 +293,9 @@ export function createInkUniforms(): InkUniforms {
     uLeafTintB: { value: new Vector4(1, 1, 1, 0) },
     uSnow: { value: new Vector4(1, 1, 1, 0) },
     uSeason: { value: new Vector4(1, 1, 0, 1) },
+    uShelterMap: { value: null },
+    uShelterRect: { value: new Vector4(0, 0, 0, 0) },
+    uShelter: { value: new Vector4(0, 0, 1, 1) },
   };
 }
 
@@ -683,6 +701,27 @@ ${AUX_GLSL}
  * Sommets. Le squelette, les morphoses, l'instanciation et le vent passent tous par ici: un
  * personnage animé, une façade fusionnée et un houppier instancié sortent du même source.
  */
+/**
+ * Carte d'abri (`abri.ts`), commune au matériau encré et aux précipitations: hauteur du dessus
+ * de ce qui est bâti au-dessus d'un point, et part de ciel ouvert. Une seule lecture, et
+ * seulement quand la carte est en service (neige au sol, sol mouillé, pluie ou neige qui tombe).
+ */
+export const SHELTER_GLSL = /* glsl */ `
+uniform sampler2D uShelterMap;
+uniform vec4 uShelterRect;
+uniform vec4 uShelter;
+float shelterTop(vec2 xz) {
+  vec2 uv = vec2(xz.x * uShelterRect.x + uShelterRect.y, xz.y * uShelterRect.z + uShelterRect.w);
+  if (uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0) return -1e4;
+  return textureLod(uShelterMap, uv, 0.0).r + uShelter.y;
+}
+// 1 à ciel ouvert, 0 sous un toit, un auvent, un banc.
+float openSky(vec3 p) {
+  if (uShelter.x < 0.5) return 1.0;
+  return 1.0 - clamp((shelterTop(p.xz) - p.y - uShelter.z) * uShelter.w, 0.0, 1.0);
+}
+`;
+
 /** Réglages des surfaces de saison (`INK_SETTINGS.seasons`), écrits dans le nuanceur. */
 const S = INK_SETTINGS.seasons;
 
@@ -903,6 +942,7 @@ uniform vec4 uSeason;
     float code = floor(texture(uGroundMap, p * uGroundRect.zw + uGroundRect.xy).a * 255.0 + 0.5);
     return step(31.5, mod(code, 64.0));
   }
+  ${SHELTER_GLSL}
 #endif
 ${LIGHTING}
 ${FIRE}
@@ -1072,10 +1112,12 @@ void main() {
       // pour le tremblé: aucune lecture de plus), sauf sur la berge; un sol mouillé fonce.
       vec4 grassTint = vec4(uGrassTint.rgb, uGrassTint.a * uSeason.w);
       base = mix(base, seasonTint(base, grassTint) * mix(1.0, uSeason.x, uSeason.w), grassy);
-      float snowy = uSnow.a * uSeason.w * snowLayer(layer) * (1.0 - bank);
+      // Sous un toit, un auvent, un banc (carte d'abri): ni neige ni sol mouillé.
+      float sky = openSky(vWorld);
+      float snowy = uSnow.a * uSeason.w * snowLayer(layer) * (1.0 - bank) * sky;
       float drift = nA.r * 0.55 + nB.g * 0.45;
       float snowCap = step(0.001, snowy) * step(drift, ${snowEdgeGlsl('snowy')});
-      base *= mix(1.0, ${S.wetShade.toFixed(3)}, uSeason.z * uSeason.w * (1.0 - snowCap));
+      base *= mix(1.0, ${S.wetShade.toFixed(3)}, uSeason.z * uSeason.w * sky * (1.0 - snowCap));
       base = mix(base, uSnow.rgb, snowCap);
       grassy *= 1.0 - snowCap;
       layer = mix(layer, ${String(LAYER.plain)}.0, snowCap);
@@ -1106,27 +1148,36 @@ void main() {
       // pièce, qui change d'une place à l'autre) et tiges comme l'herbe; neige sur le dessus des
       // toits et des touffes, au bord cassé par la tache de la texture déjà lue.
       float stem = step(3.5, kind) * step(kind, 4.5);
+      // Une culture (INK_SEASONLESS) garde sa couleur et reste sans neige: elle dit sa pousse.
+      float seasonal = uSeason.w * (1.0 - uOwn.z);
       vec4 leafTint = mix(uLeafTintA, uLeafTintB, step(0.5, fract(vMeta.y * 0.618034)));
-      leafTint.a *= uSeason.w;
-      vec4 stemTint = vec4(uGrassTint.rgb, uGrassTint.a * uSeason.w);
-      base = mix(base, seasonTint(base, leafTint) * mix(1.0, uSeason.y, uSeason.w), leafy);
-      base = mix(base, seasonTint(base, stemTint) * mix(1.0, uSeason.x, uSeason.w), stem);
-      // Dessus des pavés et des dalles du sol (ils gardent l'encre) et fond de leurs joints: la
-      // neige y tient pierre par pierre (numéro de morceau), plus dans les joints.
+      leafTint.a *= seasonal;
+      vec4 stemTint = vec4(uGrassTint.rgb, uGrassTint.a * seasonal);
+      base = mix(base, seasonTint(base, leafTint) * mix(1.0, uSeason.y, seasonal), leafy);
+      base = mix(base, seasonTint(base, stemTint) * mix(1.0, uSeason.x, seasonal), stem);
+      // Dessus des pavés et des dalles du sol (ils gardent l'encre) et fond de leurs joints.
       float roof = step(abs(layer - ${String(LAYER.roof)}.0), 0.5);
       float stone = keepInk * ${S.pavedShare.toFixed(3)} + joint;
       float up = roof * smoothstep(${S.roofUp[0].toFixed(3)}, ${S.roofUp[1].toFixed(3)}, N.y)
         + leafy * smoothstep(${S.leafUp[0].toFixed(3)}, ${S.leafUp[1].toFixed(3)}, N.y)
         + stone * step(0.7, N.y);
-      float snowy = uSnow.a * uSeason.w;
-      // Sur un dallage, la neige tient en plaques (bruit de valeur calculé, sans texture, sur un
-      // dallage enneigé seulement), puis pierre par pierre au bord des plaques.
+      float sky = openSky(vWorld);
+      float snowy = uSnow.a * seasonal * sky;
+      // Sur un dallage, la neige se loge d'abord dans les joints, puis tient en plaques au bord
+      // déchiré (deux bruits de valeur calculés, sans texture, qui coupent les pierres en travers);
+      // le tirage pierre par pierre ne vient que sous forte neige (plaques franches).
       float each = 0.0;
       if (snowy > 0.001 && stone > 0.0)
         each = (valueNoise(vWorld.xz * ${S.pavedPatch.toFixed(3)}) - 0.5) * 0.9
-          + (fract(vMeta.w * 0.618034 + vMeta.y * 0.1) - 0.5) * 0.3 * keepInk;
+          + (valueNoise(vWorld.xz * ${S.pavedFine.toFixed(3)} + 17.0) - 0.5) * ${S.pavedFineShare.toFixed(3)}
+          + (fract(vMeta.w * 0.618034 + vMeta.y * 0.1) - 0.5) * ${S.stoneSplit.toFixed(3)} * keepInk
+            * smoothstep(${S.stoneFrom[0].toFixed(3)}, ${S.stoneFrom[1].toFixed(3)}, snowy)
+          + joint * ${S.jointLead.toFixed(3)};
       float cap = step(0.001, snowy) * step(0.5, up * snowy * ${S.capGain.toFixed(3)} + (drawn.g - 0.5) * 0.6 + each);
-      base *= mix(1.0, ${S.wetShade.toFixed(3)}, uSeason.z * uSeason.w * step(0.5, stone) * (1.0 - cap));
+      // Sous la pluie, toute face tournée vers le ciel d'une pierre, d'une dalle, d'une bordure ou
+      // d'un meuble fonce (pas les toits, la végétation ni les vitres), sauf à l'abri.
+      float wetFace = max(step(kind, 0.5) * (1.0 - roof), joint) * step(${S.wetUp.toFixed(3)}, N.y);
+      base *= mix(1.0, ${S.wetShade.toFixed(3)}, uSeason.z * seasonal * sky * wetFace * (1.0 - cap));
       base = mix(base, uSnow.rgb, cap);
       drawn.r *= 1.0 - cap * 0.75;
     }
@@ -1323,6 +1374,9 @@ void main() {
 
 const DEPTH_VERTEX = /* glsl */ `
 in vec4 aInk;
+#ifdef SHELTER
+  out float vHeight;
+#endif
 ${SWAY}
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
@@ -1344,6 +1398,12 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * world;
   // Une langue de feu ne porte pas d'ombre (elle éclaire).
   if (aInk.z > ${String(KIND.fire - 0.5)} && aInk.z < ${String(KIND.fire + 0.5)}) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+  #ifdef SHELTER
+    vHeight = world.y;
+    // Feuillage et tiges n'abritent pas: la neige tient au pied d'une haie, la pluie passe.
+    float leafKind = aInk.z - step(7.5, aInk.z) * 8.0;
+    if (leafKind > ${String(KIND.leaf - 0.5)} && leafKind < ${String(KIND.stem + 0.5)}) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+  #endif
 }
 `;
 
@@ -1429,6 +1489,7 @@ export class InkMaterial extends ShaderMaterial {
     const own = this.own;
     const inner = object?.userData[INK_INNER];
     own.uInner.value = inner instanceof Vector4 ? inner : NO_INNER;
+    own.uOwn.value.z = object?.userData[INK_SEASONLESS] === true ? 1 : 0;
     own.uOpacity.value = this.opacity;
     own.uFaded.value = this.transparent ? 1 : 0;
     own.uGlow.value.set(this.emissive.r, this.emissive.g, this.emissive.b, this.emissiveIntensity);
@@ -1540,6 +1601,28 @@ export function createDepthMaterial(uniforms: InkUniforms): ShaderMaterial {
     vertexShader: DEPTH_VERTEX,
     fragmentShader: 'void main() {}',
     colorWrite: false,
+    side: DoubleSide,
+  });
+}
+
+/**
+ * Matériau de la carte d'abri: la hauteur de chaque point (moins la base de la boîte) dans une
+ * cible à un canal; la profondeur garde le plus haut. Feuillage, tiges et feu n'y sont pas.
+ */
+export function createShelterMaterial(uniforms: InkUniforms): ShaderMaterial {
+  return new ShaderMaterial({
+    uniforms,
+    glslVersion: GLSL3,
+    defines: { SHELTER: 1 },
+    vertexShader: DEPTH_VERTEX,
+    fragmentShader: /* glsl */ `
+layout(location = 0) out highp vec4 gHeight;
+in float vHeight;
+uniform vec4 uShelter;
+void main() {
+  gHeight = vec4(vHeight - uShelter.y, 0.0, 0.0, 1.0);
+}
+`,
     side: DoubleSide,
   });
 }

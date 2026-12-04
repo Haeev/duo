@@ -69,6 +69,11 @@ export interface SceneVolume {
    * appel de dessin par modèle: les cases et les plants d'un potager).
    */
   readonly batch?: boolean;
+  /**
+   * La saison ne le touche pas (ni teinte, ni neige): une culture, dont la couleur dit l'état de
+   * pousse au joueur.
+   */
+  readonly seasonless?: boolean;
 }
 
 export interface PlaceDescription {

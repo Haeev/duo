@@ -11,6 +11,7 @@ import {
   type DataArrayTexture,
   type DataTexture,
   type Material,
+  type Object3D,
   OrthographicCamera,
   type Scene,
   type ShaderMaterial,
@@ -39,6 +40,7 @@ import {
   createContactMaterial,
   createDepthMaterial,
   createFlatMaterial,
+  createShelterMaterial,
   createInkUniforms,
   InkMaterial,
   type InkMaterialOptions,
@@ -53,6 +55,7 @@ import type { RenderSnapshot } from './mesure';
 import { InkMeter } from './panneau-mesure';
 import { createMotes, type Motes } from './particules';
 import { createPrecipitations, type Precipitations } from './precipitations';
+import { ShelterMap } from './abri';
 import { LampShadow, StageSort, SunShadow, type ViewCull } from './ombres';
 import { INK_SETTINGS } from './reglages';
 import { createInkLayers, createNoise } from './textures';
@@ -105,6 +108,11 @@ export interface InkFrame {
   /** Hauteur du sol au point visé (m): pied du volume des précipitations. Absente: 0. */
   readonly focusY?: number;
   readonly viewRadius: number;
+  /**
+   * Numéro de version du décor fixe qui abrite (tuiles chargées, pièce montrée): la carte d'abri
+   * se redessine quand il change. Absent: 0.
+   */
+  readonly shelterRevision?: number;
   /** Direction du sol vers la caméra. */
   readonly toCamera: { readonly x: number; readonly y: number; readonly z: number };
   readonly lights: InkLights | null;
@@ -124,6 +132,14 @@ export interface InkKitOptions {
 }
 
 const NO_LIGHTS: InkLights = { lamps: [], windows: [] };
+
+/**
+ * Particules qui tombent à cette image: aucune dès que le joueur entre dans une pièce (dès le
+ * début du fondu), puis la part du dehors en sortant.
+ */
+export function fallCount(count: number, share: number, indoor: number, closed: boolean): number {
+  return closed ? 0 : count * share * (1 - indoor);
+}
 const windowLit = (window: WindowLight): boolean => (window.power ?? 1) > 0;
 const MINUTES_PER_DAY = 1440;
 const BYTES_PER_MEGABYTE = 1024 * 1024;
@@ -242,6 +258,8 @@ export class InkKit {
   private readonly lamp = new LampShadow();
   private readonly motes: Motes;
   private readonly fall: Precipitations;
+  /** Carte d'abri: où la neige ne tient pas et où la pluie ne tombe pas (`abri.ts`). */
+  private readonly shelter: ShelterMap;
   /** Part des précipitations voulue par les options graphiques (0: coupées). */
   private fallShare = 1;
   /** Surfaces et précipitation de la dernière image, recalculées quand la fiche ou la météo change. */
@@ -325,6 +343,7 @@ export class InkKit {
     this.pass = new InkPass(4, 4, this.noise);
     this.motes = createMotes(this.uniforms, INK_SETTINGS.motes);
     this.fall = createPrecipitations(this.uniforms, INK_SETTINGS.precipitation.maxCount);
+    this.shelter = new ShelterMap(createShelterMaterial(this.uniforms));
     const asked =
       typeof window === 'undefined' ? undefined : scaleFromAddress(window.location.search);
     if (asked !== undefined) this.scaler.fix(asked === 'auto' ? null : asked);
@@ -456,6 +475,19 @@ export class InkKit {
     this.fallShare = Math.min(1, Math.max(0, share));
   }
 
+  /**
+   * Décor fixe du lieu qui abrite de la pluie et de la neige (racines des tuiles et du lieu); vide
+   * au départ d'un lieu: la carte d'abri se met hors service.
+   */
+  setShelterRoots(roots: readonly Object3D[]): void {
+    this.shelter.setRoots(roots);
+  }
+
+  /** Nombre de fois où la carte d'abri a été dessinée (mesure, tests). */
+  shelterDraws(): number {
+    return this.shelter.draws;
+  }
+
   /** Particules de pluie ou de neige dessinées à la dernière image (mesure, tests). */
   precipitationCount(): number {
     return this.fall.count();
@@ -484,7 +516,9 @@ export class InkKit {
     const image = this.layers.image as { width: number; height: number; depth: number };
     const layers = image.width * image.height * image.depth * 4 * (4 / 3);
     const s = INK_SETTINGS;
-    const shadows = (s.sunShadow.size ** 2 + s.lampShadow.size ** 2) * 4;
+    // Cartes d'ombre (profondeur, 4 octets) et carte d'abri (un canal à demi-précision, 2 octets,
+    // et sa profondeur, 4).
+    const shadows = (s.sunShadow.size ** 2 + s.lampShadow.size ** 2) * 4 + s.shelter.size ** 2 * 6;
     const scale = this.scaler.scale() * this.cap;
     // Couleur (4 octets par point), image du contour (8) et profondeur (4), plus l'image finie
     // avant sa mise à l'échelle; le masque du trait: deux octets par carré de quatre points de côté.
@@ -667,11 +701,12 @@ export class InkKit {
       detailShare(pixelsPerMetre, s.detail.face),
     );
     this.motes.update(ambiance, frame.focusX, frame.focusZ);
-    // Dans une pièce, rien ne tombe (le dedans se fond comme l'ambiance).
+    // Dans une pièce, rien ne tombe: coupé dès le début du fondu d'entrée (un flocon ne passe
+    // pas sur la pièce qui apparaît), rendu peu à peu en sortant.
     const fall = look.precipitation;
     this.fall.update(
       fall?.def ?? null,
-      (fall?.count ?? 0) * this.fallShare * (1 - this.indoorShare),
+      fallCount(fall?.count ?? 0, this.fallShare, this.indoorShare, closed || frame.room === true),
       frame.focusX,
       frame.focusZ,
       (frame.focusY ?? 0) - s.precipitation.below,
@@ -694,6 +729,22 @@ export class InkKit {
     camera.updateMatrixWorld();
     this.stages.sort(scene, this.viewCull(camera, ambiance.sunShadow > 0));
     this.focus.set(frame.focusX, 0, frame.focusZ);
+    // Carte d'abri: seulement quand il y a de la neige au sol, un sol mouillé ou quelque chose qui
+    // tombe, dehors; redessinée rarement (voir `abri.ts`).
+    const outdoor = this.indoorShare < 1;
+    const wanted =
+      outdoor && (look.surfaces.snow > 0 || look.surfaces.wet > 0 || this.fall.count() > 0);
+    this.shelter.update(
+      renderer,
+      scene,
+      u,
+      wanted,
+      frame.focusX,
+      frame.focusY ?? 0,
+      frame.focusZ,
+      frame.viewRadius,
+      frame.shelterRevision ?? 0,
+    );
     if (ambiance.sunShadow > 0) {
       meter.begin(0);
       this.sun.update(renderer, scene, this.depth, u, this.focus, frame.viewRadius);
@@ -770,6 +821,7 @@ export class InkKit {
     this.depth.dispose();
     this.motes.dispose();
     this.fall.dispose();
+    this.shelter.dispose();
     this.pass.dispose();
     this.meter.dispose();
     this.sun.dispose();

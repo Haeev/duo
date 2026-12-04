@@ -231,6 +231,11 @@ export class TiledPlace {
   private readonly probe = { x: 0, y: 0, z: 0 };
   private buildMs = 0;
   private maxStepMs = 0;
+  /**
+   * Version du décor dessiné: elle change quand une tuile arrive ou part, ou qu'une pièce se
+   * montre (la carte d'abri du rendu encré se redessine alors).
+   */
+  revision = 0;
 
   constructor(
     readonly map: MapDef,
@@ -626,6 +631,7 @@ export class TiledPlace {
     for (const [id, view] of this.roomViews) view.group.visible = id === room;
     this.outside.visible = room === null;
     this.shownRoom = room;
+    this.revision += 1;
   }
 
   /**
@@ -969,6 +975,7 @@ export class TiledPlace {
       if (this.occlusion.add(box)) this.partTile.set(box.id, view.tile);
     }
     this.farDirty = true;
+    this.revision += 1;
   }
 
   private unload(tile: number): void {
@@ -990,6 +997,7 @@ export class TiledPlace {
     this.views.delete(tile);
     this.shadowed.delete(tile);
     this.farDirty = true;
+    this.revision += 1;
   }
 
   /** Le sol lointain ne se dessine que sous les tuiles non construites (groupes d'index). */

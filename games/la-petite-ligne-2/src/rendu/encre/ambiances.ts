@@ -184,8 +184,14 @@ const SurfacesSchema = v.partial(
  * mètres de côté, `height` de haut); `fall`: vitesse de chute (m/s); `length`: longueur d'un
  * trait (m) ou rien pour un flocon; `width`: épaisseur (trait) ou demi-taille (flocon) en points
  * d'écran; `drift`: part du vent qui les pousse; `sway`: balancement d'un flocon (m).
+ * Lisibilité (facultatif): `night`, couleur plancher quand l'heure est sombre (le trait reste
+ * plus clair que la nuit); `glow`, part de la lumière des lampes proches qu'il accroche; `splash`,
+ * durée (s) d'un petit impact au sol ou sur un toit (0 ou absent: aucun).
  */
 export const PrecipitationSchema = v.strictObject({
+  night: v.exactOptional(ColorSchema),
+  glow: v.exactOptional(v.pipe(v.number(), v.minValue(0), v.maxValue(3))),
+  splash: v.exactOptional(v.pipe(v.number(), v.minValue(0), v.maxValue(0.5))),
   shape: v.picklist(['streak', 'flake']),
   count: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(4000)),
   span: v.pipe(v.number(), v.minValue(4), v.maxValue(80)),

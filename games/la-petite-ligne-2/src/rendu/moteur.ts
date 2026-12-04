@@ -403,6 +403,7 @@ class Engine implements GameRenderer {
     focusZ: 0,
     focusY: 0,
     viewRadius: 1,
+    shelterRevision: 0,
     toCamera: this.toCamera,
     lights: null,
     exposure: 1,
@@ -804,6 +805,7 @@ class Engine implements GameRenderer {
     this.room = undefined;
     this.forgetPassage();
     this.ink?.setGround(null, 1, 1);
+    this.ink?.setShelterRoots([]);
     const content = this.options.view.content;
     const place = content.places[id];
     if (place === undefined) return;
@@ -893,6 +895,10 @@ class Engine implements GameRenderer {
       place.map.height,
       this.tiled?.groundShift ?? null,
       this.tiled?.relief?.edges.steps ?? 1,
+    );
+    // Le décor fixe du lieu abrite de la pluie et de la neige; ni les trains ni les personnages.
+    this.ink?.setShelterRoots(
+      this.tiled === null ? [this.place.root] : [this.tiled.root, this.place.root],
     );
     this.characters.reset();
     this.rig.detach();
@@ -1185,6 +1191,7 @@ class Engine implements GameRenderer {
     frame.focusZ = focusZ;
     frame.focusY = this.groundAt(focusX, focusZ);
     frame.viewRadius = radius;
+    frame.shelterRevision = this.tiled?.revision ?? 0;
     frame.lights = lights;
     frame.exposure = this.fade;
     frame.steady = this.imposed !== null;

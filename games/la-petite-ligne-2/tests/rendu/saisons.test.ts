@@ -123,7 +123,7 @@ describe('précipitations dessinées', () => {
     expect(at('auto')).toBe(1);
   });
 
-  it('un seul maillage instancié, borné, caché quand rien ne tombe, sans lecture de texture', () => {
+  it('un seul maillage instancié, borné, caché quand rien ne tombe, sans lecture par point', () => {
     const fall = createPrecipitations(createInkUniforms(), 100);
     const rain = gameAmbiances().precipitations.pluie;
     expect(rain).toBeDefined();
@@ -136,7 +136,9 @@ describe('précipitations dessinées', () => {
     expect(fall.count()).toBe(0);
     expect(fall.mesh.visible).toBe(false);
     const material = fall.mesh.material as ShaderMaterial;
-    expect(material.vertexShader).not.toMatch(/texture/);
+    // Une seule lecture par sommet (carte d'abri: où la particule touche un toit ou le sol),
+    // aucune par point.
+    expect(material.vertexShader.match(/texture/g)?.length).toBe(1);
     expect(material.fragmentShader).not.toMatch(/texture/);
     fall.dispose();
   });
