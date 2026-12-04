@@ -11,3 +11,14 @@
 `plan-vers-lieu.ts`: du plan composé (`plan.json`) à la carte brute d'un grand lieu (ADR 0022); c'est une étape de `pnpm lieu`, qui l'appelle en mémoire. Seul: `node outils/plan-vers-lieu.ts <plan.json> <carte.json> [--lieu <id>] [--annexe <m>]`. Il écrit les collisions, le terrain, les zones, les verrous, le graphe des chemins, les repères, les points d'intérêt et les bâtiments, puis affiche son relevé: fuites vers une zone fermée, nœuds coupés, nœuds sur une case pleine. La carte produite ne se retouche pas à la main: on corrige le plan et on relance `pnpm lieu`. Testé par `tests/grands-lieux.test.ts` sur le plan d'Aubrune.
 
 `atelier/`: l'Atelier (`pnpm atelier <commande>`), pour voir le jeu en vrai avant de placer quoi que ce soit: une image du vrai moteur et un diagnostic par commande (caméra du jeu, plan à l'échelle, orbite, hauteur d'œil, calques, personnages témoins, opérations en mémoire). Une session (Vite et Chromium) reste ouverte dans `.atelier/`, ignoré par git. Commandes, exemples et ajout d'un calque: `atelier/README.md`. Essai de bout en bout: `pnpm atelier:essai`.
+
+`analyser.ts` et `analyse/`: l'analyse statique des quêtes (outil E1 de l'Atelier), sans partie lancée. Recette:
+
+1. `pnpm analyser quetes <lieu> [quête]`: constats par gravité (erreur, alerte, info), chacun avec quoi, pourquoi et comment corriger, puis le bilan par règle.
+2. `--json` pour l'Atelier; `--releve` réécrit la partie produite de `docs/jeux/jeu-1/refonte/analyse-quetes-<lieu>.md` (l'en-tête écrit à la main reste); `--strict` sort en code 1 s'il reste une erreur.
+3. Règles, gravités (suite principale, puis le reste), horizon et seuils des repères: `donnees-src/analyse/regles.json`.
+4. Les jours sont au plus tôt, calculés deux fois: au vrai calendrier, puis saisons et météo toujours favorables; l'écart entre les deux donne la règle `saison`.
+5. Ajouter une règle: son identifiant dans `analyse/regles.ts` et `regles.json`, sa fonction dans `analyse/controles.ts`, son cas fautif et son cas sain dans `tests/analyse-quetes.test.ts`.
+6. Un type de condition ou d'effet nouveau: le compilateur l'exige dans les `switch` de `analyse/chronologie.ts` (dater) et `analyse/controles.ts` (dire).
+7. Modules: `chronologie.ts` (jours au plus tôt, sources des objets), `acces.ts` (à pied, verrous), `controles.ts` (règles), `releve.ts` (texte, JSON, Markdown), `crochets.ts` (Node charge le code du jeu tel quel).
+8. Limites (jours optimistes, conditions supposées favorables, poches): en tête du relevé d'Aubrune.

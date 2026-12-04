@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "horizon": {
+    "jours": 112,
+    "pourquoi": "deux années de jeu (4 saisons de 14 jours, deux fois): au-delà, une étape est tenue pour infranchissable"
+  },
+  "repere": {
+    "distance": 10,
+    "meuble": 6,
+    "pourquoi": "un repère d'objectif est à moins de 10 m de l'endroit où l'étape se fait; un lit ou une pompe visés par un besoin, à moins de 6 m du repère, dans la même pièce"
+  },
+  "regles": {
+    "obtenable": {
+      "active": true,
+      "gravite": "erreur",
+      "secondaire": "erreur",
+      "dit": "tout objet qu'une étape exige (en main, livré, repris) a au moins une source dans le jeu"
+    },
+    "saison": {
+      "active": true,
+      "gravite": "erreur",
+      "secondaire": "alerte",
+      "dit": "aucune étape n'attend une autre saison (ou une météo absente de la saison) pour se franchir, l'histoire commençant au jour 1 du printemps"
+    },
+    "saison-variable": {
+      "active": true,
+      "gravite": "alerte",
+      "secondaire": "alerte",
+      "dit": "un objet exigé qui ne s'obtient qu'à certaines saisons: selon le jour réel d'ouverture, l'étape peut attendre (pire cas en jours)"
+    },
+    "outil": {
+      "active": true,
+      "gravite": "erreur",
+      "secondaire": "alerte",
+      "dit": "l'outil qu'exige une récolte ou un geste d'étape s'obtient avant que l'étape s'ouvre"
+    },
+    "cible": {
+      "active": true,
+      "gravite": "erreur",
+      "secondaire": "alerte",
+      "dit": "toute cible citée existe, est présente à ce moment, s'atteint à pied depuis l'arrivée, et le repère mène là où l'étape se fait"
+    },
+    "habitant": {
+      "active": true,
+      "gravite": "erreur",
+      "secondaire": "alerte",
+      "dit": "l'habitant à qui parler est arrivé, se tient au moins une fois par jour à un endroit atteignable, et le dialogue cité a un chemin dont les conditions peuvent être vraies"
+    },
+    "place": {
+      "active": true,
+      "gravite": "alerte",
+      "secondaire": "alerte",
+      "dit": "un don tient dans des poches vides à ce moment (barre et plus petit sac assuré), et un outil d'histoire va à chacun des deux joueurs"
+    },
+    "fait-orphelin": {
+      "active": true,
+      "gravite": "erreur",
+      "secondaire": "alerte",
+      "dit": "tout fait lu est écrit quelque part; toute étape a une sortie satisfiable; toute suite a un déclencheur atteignable"
+    },
+    "porte-fermee": {
+      "active": true,
+      "gravite": "erreur",
+      "secondaire": "alerte",
+      "dit": "un dialogue joué une fois n'a pas de sortie qui consomme l'occasion sans donner ce qu'il donne ailleurs, sauf rattrapage"
+    },
+    "a-deux": {
+      "active": true,
+      "gravite": "info",
+      "secondaire": "info",
+      "dit": "étapes qui exigent les deux joueurs au même endroit, avec le texte affiché (à relire)"
+    }
+  }
+}
