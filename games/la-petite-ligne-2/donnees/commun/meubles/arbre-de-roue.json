@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "arbre-de-roue",
+  "name": "Arbre de roue",
+  "model": "mill-shaft",
+  "pourquoi": "Arbre de chêne de 34 cm (le moyeu de la roue porte un arbre de 32 cm) qui sort du mur sud du moulin, axe à 2,20 m du sol (au-dessus des têtes, sous le plafond), posé sur un pilier de 30 cm et son coussinet de fer. Dos au mur: la face intérieure du mur est à z = -1,0 (1 cm de bois dans le mur). L'axe doit tomber en face du moyeu de la roue.",
+  "size": {
+    "w": 1,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "goulotte-du-moulin",
+  "name": "Goulotte du moulin",
+  "model": "mill-flume",
+  "pourquoi": "Auge de bois de 60 cm de large et 34 cm de fond, 5,35 m de long, qui verse l'eau au sommet de la roue: fond à 7,12 m (le sommet de la roue est à 7,0 m), sur deux portiques dont les pieds, à 0,8 m du plan médian, enjambent la roue. Le bec (x = +2,35) tombe à 0,65 m en aval du sommet; l'axe de la roue est à x = +1,70 du centre du modèle.",
+  "size": {
+    "w": 6,
+    "h": 3
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
+}

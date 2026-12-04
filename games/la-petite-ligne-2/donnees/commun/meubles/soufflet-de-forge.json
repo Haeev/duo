@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "soufflet-de-forge",
+  "name": "Soufflet de forge",
+  "model": "forge-bellows",
+  "pourquoi": "Soufflet en poire de 0,78 m sur son bâti, buse de fer à 0,81 m (la hauteur d'une tuyère de foyer; la buse vers -x en rotation 0), levier à contrepoids dont le bras est à 1,28 m: une main suffit. À poser à côté du foyer, la buse tournée vers lui.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "poste"
+  }
+}

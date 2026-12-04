@@ -207,3 +207,19 @@ Famille `meuble` (`aubrune-meubles.glb`), sortes `portillon`, `cabane-outils`, `
 Tilleul (`linden-tree`, essence `tilleul`): 5,6 m, houppier de 5,8 m de large (le chêne: 4,6 m et 4,5 m), fût droit de 3 m. Mêmes états que le chêne (`stump`, `winter`, `far`, `shade`). Planche: `bash planche/jardins.sh` (captures WEBP dans `docs/jeux/jeu-1/refonte/captures/modeles-jardins-2026-12-04/`).
 
 Pièges vus: un module de file (haie) a 60 triangles au plus, corps compris: une masse fermée à N pans en coûte 4 x N (un rang). Deux tubes de haie qui se croisent font une percée: l'angle est un seul corps coudé en onglet (`_haie_corps_angle`). Un manche, un poteau ou une traverse qui en traverse un autre fait « traverse »: les finir dans la pièce voisine (tunique, tête), pas à travers.
+
+## Deuxième revue visuelle (2026-12-04): banc d'église, forge, moulin, aiguillage, portillon double
+
+Dans `decors_revue2.py` (famille `mobilier`, sortes `banc-eglise`, `hotte-de-forge`, `soufflet-de-forge`, `arbre-de-roue`, `goulotte-du-moulin`, `levier-d-aiguille`, `portillon-double`), défauts N3, N5, N7 et N14 de la deuxième revue visuelle. Fiches dans `donnees/commun/meubles/`, rien n'est posé sur le plan. Les cotes et leur raison sont dans l'en-tête du fichier et dans le champ `pourquoi` de chaque fiche. Planche: `bash planche/revue2.sh` (28 vues, environ 10 min, WEBP dans `docs/jeux/jeu-1/refonte/captures/modeles-revue-2-2026-12-04/`).
+
+| Modèle               | Fiche (famille de pose)                           | Emprise | Hauteur |
+| -------------------- | ------------------------------------------------- | ------- | ------- |
+| `church-pew`         | `banc-d-eglise` (banc)                            | 2 x 1   | 0,97 m  |
+| `forge-hood`         | `hotte-de-forge` (mural, dos en z = -0,5)         | 2 x 1   | 2,55 m  |
+| `forge-bellows`      | `soufflet-de-forge` (poste)                       | 1 x 1   | 1,28 m  |
+| `mill-shaft`         | `arbre-de-roue` (structure, dos au mur en z = -1) | 1 x 2   | 2,38 m  |
+| `mill-flume`         | `goulotte-du-moulin` (structure)                  | 6 x 3   | 7,58 m  |
+| `switch-lever`       | `levier-d-aiguille` (exterieur)                   | 1 x 1   | 1,67 m  |
+| `garden-gate-double` | `portillon-a-deux-vantaux` (exterieur)            | 2 x 1   | 1,10 m  |
+
+Pas faits, et pourquoi: la trémie existe déjà (`millstones`, sous son cadre) et l'enclume sur billot aussi (`anvil`, fiche `enclume`); le rouet (grande roue dentée au bout de l'arbre) n'est pas modélisé. L'aiguillage complet (lames, coeur, contre-rails) n'est pas fait: les rails et les traverses sont dessinés par le rendu (`rail` de `src/rendu/lieu/reglages-tuiles.ts`: demi-écartement 0,72 m, rail de 8 cm sur 14 cm, traverses de 2,5 x 0,12 x 0,24 m tous les 65 cm), pas par un modèle; seul le levier est livré.

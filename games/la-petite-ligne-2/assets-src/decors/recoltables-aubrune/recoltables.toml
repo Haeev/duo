@@ -2159,3 +2159,63 @@ famille = "mobilier"
 sorte = "sacs-de-farine"
 graine = 1707
 pourquoi = "pile de trois sacs de farine de 50 kg couchés (deux dessous, un en travers), cols liés, bande peinte"
+
+# Deuxième revue visuelle (2026-12-04, `decors_revue2.py`): fiches `banc-d-eglise`, `hotte-de-forge`,
+# `soufflet-de-forge`, `arbre-de-roue`, `goulotte-du-moulin`, `levier-d-aiguille`,
+# `portillon-a-deux-vantaux`. Rien n'est posé sur le plan.
+[[modeles]]
+id = "church-pew"
+famille = "mobilier"
+sorte = "banc-eglise"
+graine = 2101
+budget = 300
+pourquoi = "banc d'église de chêne (2 m, 0,75 m de profondeur): assise à 0,45 m, dossier à 0,95 m, porte-livres au dos pour le rang de derrière, agenouilloir de velours devant"
+
+[[modeles]]
+id = "forge-hood"
+famille = "mobilier"
+sorte = "hotte-de-forge"
+appui = "mur"
+graine = 2103
+budget = 200
+pourquoi = "hotte de tôle (1,5 m de large, 0,8 m de saillie), bord bas à 1,80 m au-dessus du foyer, tuyau jusqu'à 2,55 m, deux équerres scellées au mur"
+
+[[modeles]]
+id = "forge-bellows"
+famille = "mobilier"
+sorte = "soufflet-de-forge"
+graine = 2105
+budget = 400
+pourquoi = "soufflet de forge en poire (0,78 m) sur son bâti, buse de fer vers -x à 0,81 m, levier à contrepoids de bras à 1,28 m"
+
+[[modeles]]
+id = "mill-shaft"
+famille = "mobilier"
+sorte = "arbre-de-roue"
+graine = 2107
+budget = 250
+pourquoi = "arbre de roue de chêne (34 cm, axe à 2,20 m) qui sort du mur sud du moulin vers les meules, deux frettes de fer, pilier de chêne et coussinet"
+
+[[modeles]]
+id = "mill-flume"
+famille = "mobilier"
+sorte = "goulotte-du-moulin"
+graine = 2109
+budget = 500
+pourquoi = "goulotte de bois (60 cm de large, 5,35 m) qui verse l'eau au sommet de la roue, fond à 7,12 m, sur deux portiques qui enjambent la roue"
+
+[[modeles]]
+id = "switch-lever"
+famille = "mobilier"
+sorte = "levier-d-aiguille"
+graine = 2111
+budget = 250
+pourquoi = "levier d'aiguille à contrepoids sur son socle de chêne: bras de 62 cm (poignée à 1,33 m), contrepoids de fonte, cible rouge à barre blanche à 1,46 m"
+
+[[modeles]]
+id = "garden-gate-double"
+famille = "mobilier"
+sorte = "portillon-double"
+graine = 2113
+budget = 500
+pourquoi = "portillon de jardin à deux vantaux à claire-voie (2 x 1 cases), 1,10 m comme la clôture, lisses aux hauteurs de ses lisses, vantail ouest entrouvert"
