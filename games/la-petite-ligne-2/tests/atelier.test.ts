@@ -63,7 +63,7 @@ describe('atelier: espaces et opérations en mémoire', () => {
     if (before === undefined) return;
     const local = { x: before.x - space.origin.x, y: before.y - space.origin.y };
     const result = applyOperations(base, base, content, space, [
-      { op: 'deplacer', id: found.seat, dx: 0.5 },
+      { op: 'deplacer', id: found.seat, dx: -0.5 },
       { op: 'tourner', id: found.seat, quarts: 1 },
     ]);
     expect(result.applied).toHaveLength(2);
@@ -72,11 +72,11 @@ describe('atelier: espaces et opérations en mémoire', () => {
       fichier: file,
       liste: 'objects',
       id: found.seat,
-      x: local.x + 0.5,
+      x: local.x - 0.5,
       y: local.y,
     });
     const after = result.content.places[found.place]?.map.objects.find((o) => o.id === found.seat);
-    expect(after?.x).toBeCloseTo(before.x + 0.5);
+    expect(after?.x).toBeCloseTo(before.x - 0.5);
     expect(after?.rotation).toBe((before.rotation + 1) % 4);
     // Le fichier du dépôt n'a pas bougé: seule la copie est écrite.
     expect(base[file]).not.toBe(result.files[file]);
