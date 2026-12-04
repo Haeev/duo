@@ -42,7 +42,7 @@
   "stands": "gr6",
   "voice": "low",
   "life": {
-    "home": "pension-lit-b",
+    "home": "barnabe-lit-p",
     "schedule": [
       {
         "from": 480,
@@ -265,7 +265,7 @@
       },
       {
         "from": 1080,
-        "to": 1260,
+        "to": 1230,
         "at": {
           "indoors": "forge"
         },
@@ -273,10 +273,10 @@
         "gesture": null
       },
       {
-        "from": 1260,
+        "from": 1230,
         "to": 480,
         "at": {
-          "bed": "lit-pension-2"
+          "bed": "forge-etage-lit"
         },
         "activity": "dormir",
         "gesture": null

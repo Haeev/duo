@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "forge-etage",
-  "name": "La chambre de Mado (étage de la forge)",
+  "name": "La chambre de Mado et Barnabé",
   "width": 5,
   "height": 5,
   "at": {
@@ -18,25 +18,21 @@
   ],
   "points": {
     "mado-lit-p": {
-      "x": 0.5,
+      "x": 1.5,
       "y": 1.5
+    },
+    "barnabe-lit-p": {
+      "x": 1.5,
+      "y": 4.5
     }
   },
   "objects": [
     {
-      "id": "mado-lit",
-      "type": "lit-simple",
-      "x": 1.5,
-      "y": 1,
-      "rotation": 0,
-      "pourquoi": "le lit de Mado tête au mur nord, son flanc contre le conduit maçonné du foyer, qui tiédit le mur toute la nuit; du côté opposé à la porte de l'escalier"
-    },
-    {
       "id": "forge-etage-lampe",
       "type": "lampe-a-petrole",
       "x": 0.5,
-      "y": 0.5,
-      "rotation": 0,
+      "y": 1.5,
+      "rotation": 1,
       "on": "forge-etage-chevet",
       "pourquoi": "la lampe de chevet de Mado"
     },
@@ -54,15 +50,39 @@
       "x": 4.5,
       "y": 2.5,
       "rotation": 3,
-      "pourquoi": "l'armoire de Mado contre le mur est, façade vers le lit; aucune fenêtre de ce côté (la cage d'escalier est derrière)"
+      "pourquoi": "l'armoire du ménage contre le mur est, façade vers le lit: le linge de Mado et celui de Barnabé; aucune fenêtre de ce côté (la cage d'escalier est derrière)"
+    },
+    {
+      "id": "forge-etage-lit",
+      "type": "lit-double",
+      "x": 1,
+      "y": 3,
+      "rotation": 1,
+      "pourquoi": "le lit double de Mado et Barnabé (décision du client, q44): tête au mur ouest, le seul mur plein et libre (au nord le conduit, à l'est la cage d'escalier, au sud la fenêtre); à deux mètres du mur nord, pour qu'on passe d'un côté comme de l'autre"
+    },
+    {
+      "id": "forge-etage-patere",
+      "type": "patere",
+      "x": 3.5,
+      "y": 0.5,
+      "rotation": 0,
+      "pourquoi": "les patères du couple au mur nord, entre le conduit et la porte de l'escalier: on y pend en arrivant la veste de bûcheron de Barnabé et le tablier de cuir de Mado, que le conduit sèche"
+    },
+    {
+      "id": "forge-etage-chevet-barnabe",
+      "type": "table-de-chevet-miel",
+      "x": 0.5,
+      "y": 4.5,
+      "rotation": 1,
+      "pourquoi": "la table de nuit de Barnabé, côté sud du lit, contre le mur ouest à la tête: chacun la sienne; il monte se coucher le premier, pendant que Mado prend l'air, et la fenêtre le réveille au petit jour pour la coupe"
     },
     {
       "id": "forge-etage-chevet",
       "type": "caisse",
       "x": 0.5,
-      "y": 0.5,
-      "rotation": 0,
-      "pourquoi": "une caisse de fers vidée sert de table de nuit à la tête du lit, côté mur"
+      "y": 1.5,
+      "rotation": 1,
+      "pourquoi": "la table de nuit de Mado, côté nord du lit, contre le mur ouest à la tête: une caisse de fers vidée, avec sa lampe; son côté est celui du conduit, le plus tiède, et le plus près de l'escalier qu'elle descend à sept heures pour rallumer le foyer"
     }
   ],
   "doors": {
@@ -73,7 +93,7 @@
       "to": "forge-esc-forge-etage"
     }
   },
-  "pourquoi": "étage carré au-dessus de la forge (décision du client, 2026-12-04): on y arrive par la porte de la cage d'escalier, au mur est, côté nord, à côté du conduit; le conduit maçonné du foyer traverse la chambre au milieu du mur nord et la chauffe; une fenêtre au sud, sur la Grand-Route",
+  "pourquoi": "étage carré au-dessus de la forge (décisions du client, 2026-12-04; q44: un lit double, Mado et Barnabé y logent ensemble): on y arrive par la porte de la cage d'escalier, au mur est, côté nord, à côté du conduit; le conduit maçonné du foyer traverse la chambre au milieu du mur nord et la chauffe; une fenêtre au sud, sur la Grand-Route",
   "windows": [
     {
       "side": "sud",

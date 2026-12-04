@@ -4110,7 +4110,8 @@
       "mado-foyer": { "x": 88.5, "y": 211.6 },
       "mado-etabli": { "x": 87.5, "y": 211.5 },
       "forge-etage-esc-forge": { "x": 214.5, "y": 210.5 },
-      "mado-lit-p": { "x": 210.5, "y": 211.5 },
+      "mado-lit-p": { "x": 211.5, "y": 211.5 },
+      "barnabe-lit-p": { "x": 211.5, "y": 214.5 },
       "porte-scierie-atelier-basile": { "x": 176.5, "y": 88.5 },
       "atelier-basile-porte": { "x": 102.5, "y": 213.5 },
       "basile-p-etabli": { "x": 98, "y": 211.6 },
@@ -4389,6 +4390,7 @@
       { "a": "forge-porte", "b": "mado-foyer", "kind": "interieur", "lock": null },
       { "a": "forge-porte", "b": "mado-etabli", "kind": "interieur", "lock": null },
       { "a": "forge-etage-esc-forge", "b": "mado-lit-p", "kind": "interieur", "lock": null },
+      { "a": "forge-etage-esc-forge", "b": "barnabe-lit-p", "kind": "interieur", "lock": null },
       { "a": "cf0", "b": "porte-scierie-atelier-basile", "kind": "chemin", "lock": null },
       {
         "a": "porte-scierie-atelier-basile",

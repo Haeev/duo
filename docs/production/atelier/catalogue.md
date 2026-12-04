@@ -23,7 +23,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `table-de-banquet` | Table du banquet | table | 2,88 x 0,89 x 0,97 | 3 x 1 | - | 2 | 0 |
 | `table-essai` | Table de ferme | table | sans modèle | 2 x 1 | - | 0 | 1 |
 | `tablette` | Tablette | table | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
-| `table-de-chevet-miel` | Table de chevet miel | chevet | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
+| `table-de-chevet-miel` | Table de chevet miel | chevet | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 1 | 0 |
 | `table-de-chevet-sauge` | Table de chevet sauge | chevet | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
 | `armoire` | Armoire | armoire | 0,99 x 0,61 x 1,95 | 1 x 1 | store | 6 | 0 |
 | `etagere-miel` | Étagère miel | armoire | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 0 | 1 |
@@ -59,9 +59,9 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `etal-de-tourte` | Étal de tourte | etal | 0,84 x 0,65 x 0,99 | 1 x 1 | gather | 0 | 0 |
 | `ratelier-de-la-forge` | Râtelier de la forge | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | shop | 1 | 0 |
 | `banquette` | Couchette | lit | 1 x 2 x 1,15 | 1 x 2 | sleep | 0 | 0 |
-| `lit-double` | Lit double | lit | 1,51 x 2 x 0,95 | 2 x 2 | sleep | 1 | 0 |
+| `lit-double` | Lit double | lit | 1,51 x 2 x 0,95 | 2 x 2 | sleep | 2 | 0 |
 | `lit-double-essai` | Lit double | lit | sans modèle | 2 x 2 | sleep | 0 | 1 |
-| `lit-simple` | Lit simple | lit | 1 x 2,01 x 0,95 | 1 x 2 | sleep | 7 | 0 |
+| `lit-simple` | Lit simple | lit | 1 x 2,01 x 0,95 | 1 x 2 | sleep | 6 | 0 |
 | `baignoire` | Baignoire sur pieds | toilette | 1,5 x 0,72 x 0,81 | 2 x 1 | relieve | 0 | 0 |
 | `baquet` | Baquet | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | relieve | 2 | 0 |
 | `baquet-de-lessive` | Baquet de lessive | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | - | 3 | 0 |
@@ -76,7 +76,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `horloge-murale` | Horloge murale | mural | 0,36 x 0,13 x 2,25 | 1 x 1 | - | 8 | 0 |
 | `jardiniere-de-fenetre` | Jardinière de fenêtre | mural | 0,9 x 0,26 x 1,46 | 1 x 1 | - | 4 | 0 |
 | `lanterne-de-porte` | Lanterne de porte | mural | 0,38 x 0,53 x 2,62 | 1 x 1 | - | 3 | 0 |
-| `patere` | Patère et manteaux | mural | 0,94 x 0,32 x 1,75 | 1 x 1 | - | 12 | 0 |
+| `patere` | Patère et manteaux | mural | 0,94 x 0,32 x 1,75 | 1 x 1 | - | 13 | 0 |
 | `porte-bagages` | Porte-bagages | mural | 2,6 x 0,4 x 2,02 | 3 x 1 | - | 0 | 0 |
 | `porte-bagages-vide` | Porte-bagages | mural | 2,6 x 0,4 x 2,02 | 3 x 1 | - | 0 | 0 |
 | `rideau-de-porte` | Rideau de passage | mural | 0,96 x 0,09 x 2,13 | 1 x 1 | - | 0 | 0 |
