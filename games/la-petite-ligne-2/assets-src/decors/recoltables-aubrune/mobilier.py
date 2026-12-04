@@ -1046,21 +1046,28 @@ def _autel(s, ctx):
     """Autel de village (2 x 1 cases, 1 m): table de pierre claire (mensa) sur un massif plein et
     un degré, nappe blanche tombant devant et aux deux bouts, liseré bleu pâle au bas, une croix
     de bois au milieu du fond et deux chandeliers de laiton. Rien d'orné: une paroisse pauvre."""
-    pierre = ctx.tons("pierre")
-    haut = ctx.un("pierre_dessus")
+    # Pierre un ton plus soutenu que la nappe: au rendu encré, une pierre claire et un linge blanc
+    # se fondaient en une seule masse.
+    pierre = [ton(c, 0.84) for c in ctx.tons("pierre")]
+    haut = ton(ctx.un("pierre_dessus"), 0.84)
     boite(s, -0.98, 0.98, 0.0, 0.14, -0.48, 0.48, "pierre", pierre[1], dessus=haut)
     boite(s, -0.74, 0.74, 0.14, 0.86, -0.24, 0.24, "pierre", pierre[0], sans="y- y+")
     # Deux panneaux en creux sur le massif (face au peuple).
     for xa, xb in ((-0.64, -0.06), (0.06, 0.64)):
         boite(s, xa, xb, 0.28, 0.78, 0.24, 0.252, "pierre", ton(pierre[0], 0.9), tremble=0.0, sans="z-")
     boite(s, -0.9, 0.9, 0.86, 0.97, -0.32, 0.32, "pierre", pierre[2], dessus=haut)
-    blanc = ctx.un("creme")
+    blanc = ton(ctx.un("creme"), 1.06)
     boite(s, -0.92, 0.92, 0.97, 0.985, -0.335, 0.335, "etoffe", blanc, tremble=0.0)
-    boite(s, -0.92, 0.92, 0.6, 0.985, 0.32, 0.335, "etoffe", blanc, tremble=0.0, sans="y- y+")
+    boite(s, -0.92, 0.92, 0.52, 0.985, 0.32, 0.335, "etoffe", blanc, tremble=0.0, sans="y- y+")
     for sx in (-1, 1):
         xa, xb = sorted((sx * 0.9, sx * 0.92))
-        boite(s, xa, xb, 0.7, 0.985, -0.32, 0.32, "etoffe", blanc, tremble=0.0, sans="y- y+")
-    plaque(s, -0.86, 0.86, 0.64, 0.665, 0.3365, "etoffe", ctx.un("peint_bleu"))
+        boite(s, xa, xb, 0.52, 0.985, -0.32, 0.32, "etoffe", blanc, tremble=0.0, sans="y- y+")
+    # Liseré bleu de nuit, large, au bas de la nappe: devant et aux deux bouts.
+    lis = ctx.tons("reliure")[1]
+    plaque(s, -0.9, 0.9, 0.545, 0.6, 0.3365, "etoffe", lis)
+    for sx in (-1, 1):
+        x = sx * 0.9205 + (0.0005 if sx > 0 else -0.0005)
+        s.morceau([(x, 0.545, -0.3), (x, 0.545, 0.3), (x, 0.6, 0.3), (x, 0.6, -0.3)], [(0, 1, 2, 3)], "etoffe", lis, coeur=(0.0, 0.57, 0.0))
     # Croix de bois et chandeliers, sur la nappe.
     sombre = ctx.un("bois_sombre")
     boite(s, -0.07, 0.07, 0.985, 1.01, -0.2, -0.12, "bois", sombre, tremble=0.0, sans="y-")
@@ -1079,7 +1086,8 @@ def _cloche(s, ctx):
     sous un fond sombre, suspendue à son joug de chêne (sangles de fer) entre deux montants du
     beffroi; un levier de bois sort du joug vers le sud et porte la corde du sonneur, qui descend
     à la base du clocher en traversant le plancher (à 0,42 m de la cloche, hors de son volume)."""
-    bronze = ton(ctx.un("laiton"), 0.8)
+    # Bronze: plus rouge et plus clair que le chêne du joug, sinon la cloche se fond dans sa charpente.
+    bronze = ton(ctx.un("cuivre"), 0.98, ctx.un("laiton"), 0.6)
     fer = ctx.tons("fer")
     chene = ctx.tons("bois_grise")
     sombre = ctx.un("bois_sombre")
@@ -1095,9 +1103,10 @@ def _cloche(s, ctx):
         boite(s, x - 0.015, x + 0.015, 1.36, 1.362, -0.09, 0.09, "metal", fer[0], tremble=0.0, sans="x+ x- y- z+ z-")
         boite(s, x - 0.015, x + 0.015, 1.2, 1.36, 0.09, 0.092, "metal", fer[0], tremble=0.0, sans="x+ x- y- y+ z-")
     colonne(s, 0.0, 0.0, 1.1, 1.2, 0.045, 6, "metal", fer[1], haut=False)
-    # Bronze: profil de cloche, deux cordons, fond sombre sous la lèvre (l'intérieur).
-    profil = [(0.4, 0.37), (0.45, 0.34), (0.55, 0.285), (0.7, 0.225), (0.9, 0.165), (1.05, 0.12), (1.1, 0.07)]
-    revolution(s, profil, 8, "metal", [bronze, ton(bronze, 0.9)], haut=ton(bronze, 1.1), bas=ctx.un("fond"), cercles=((0.5, 0.54),), cercle_couleur=ton(bronze, 0.7))
+    # Bronze: couronne plate, épaule arrondie, panse qui s'amincit, pince évasée et épaissie; trois
+    # cordons (épaule, panse, pince) et le fond sombre sous la lèvre (l'intérieur). Seize pans.
+    profil = [(0.4, 0.37), (0.43, 0.372), (0.455, 0.35), (0.5, 0.31), (0.56, 0.27), (0.65, 0.235), (0.75, 0.215), (0.85, 0.2), (0.93, 0.18), (1.0, 0.145), (1.06, 0.1), (1.1, 0.06)]
+    revolution(s, profil, 16, "metal", [bronze, ton(bronze, 0.93)], haut=ton(bronze, 1.15), bas=ctx.un("fond"), cercles=((0.56, 0.59), (0.9, 0.93)), cercle_couleur=ton(bronze, 0.72), phase=0.0)
     s.octa(0.04, 0.045, 0.04, at(0, 0.36, 0), "metal", fer[1])
     # Levier et corde du sonneur, au sud.
     boite(s, 0.3, 0.36, 1.22, 1.28, 0.0, 0.43, "bois", sombre, tremble=0.0, sans="z-")
@@ -1165,7 +1174,15 @@ def _meules(s, ctx):
     boite(s, -0.13, 0.13, 0.9015, 0.915, -0.024, 0.024, "metal", fer, tremble=0.0, sans="y-")
     # Bec de la farine, au sud, et un sac posé au pied de l'archure.
     prisme(s, "x", -0.09, 0.09, [(0.7, 0.66), (0.97, 0.6), (0.97, 0.66), (0.7, 0.72)], "bois", bois[2])
-    boite(s, -0.9, -0.62, 0.5, 0.82, 0.62, 0.9, "etoffe", ctx.un("farine"), tremble=0.0, dessus=ton(ctx.un("farine"), 1.0, ctx.un("paille"), 0.3))
+    # Sac de toile écrue: ventru, noué d'une ficelle sous deux oreilles (0,28 x 0,32 x 0,28 m, sur le socle).
+    toile = ctx.tons("toile")
+    cx, cz = -0.76, 0.76
+    s.tube([(cx, 0.5, cz, 0.12), (cx, 0.56, cz, 0.14), (cx - 0.004, 0.64, cz, 0.146), (cx - 0.01, 0.71, cz, 0.12), (cx - 0.014, 0.752, cz, 0.075), (cx - 0.016, 0.775, cz, 0.048)], 8, "etoffe", toile[0], bouts=(True, False), coupe=toile[1])
+    s.tube([(cx - 0.016, 0.768, cz, 0.054), (cx - 0.016, 0.784, cz, 0.054)], 8, "etoffe", ctx.un("cuir"), bouts=(True, True))
+    # Gueule froncée au-dessus du noeud, terminée par deux oreilles de toile qui retombent.
+    s.tube([(cx - 0.016, 0.784, cz, 0.046), (cx - 0.016, 0.8, cz, 0.036)], 8, "etoffe", toile[1], bouts=(False, True), coupe=toile[1])
+    for sg in (-1, 1):
+        s.octa(0.026, 0.05, 0.02, at(cx - 0.016 + sg * 0.036, 0.825, cz + sg * 0.006, 0.0, 0.0, -sg * 0.8), "etoffe", toile[1] if sg < 0 else toile[0])
     # Quatre poteaux, deux longerons, un cadre carré: la trémie y repose.
     for sx in (-1, 1):
         for sz in (-1, 1):
