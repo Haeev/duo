@@ -7,7 +7,7 @@ s'atteignent à pied depuis le quai (escaliers qui font arriver dans leur salle,
 les escaliers et les lits des joueurs).
 
 Usage: python3 -I controler_plan.py            contrôle le plan, code de sortie 1 s'il y a une erreur
-       python3 -I controler_plan.py --eprouver casse une copie du plan (de la carte, des intérieurs et du décor des fêtes) de 36 façons et vérifie que chaque casse est vue
+       python3 -I controler_plan.py --eprouver casse une copie du plan (de la carte, des intérieurs et du décor des fêtes) de 38 façons et vérifie que chaque casse est vue
 """
 import copy
 import heapq
@@ -1320,6 +1320,43 @@ def evenements_cites(conds):
     return out
 
 
+FAITS_LUS = ('remembered', 'days_since', 'fact_at_least')
+
+
+def faits_cites(conds):
+    """[(clé, valeur exigée ou None)] des faits qu'une condition cite, même sous un `not`, un `all` ou un `any`."""
+    out = []
+
+    def lire(o):
+        if isinstance(o, dict):
+            if o.get('type') in FAITS_LUS and isinstance(o.get('key'), str):
+                out.append((o['key'], o.get('equals') if o['type'] == 'remembered' else None))
+            for v in o.values():
+                lire(v)
+        elif isinstance(o, list):
+            for v in o:
+                lire(v)
+    lire(conds)
+    return out
+
+
+_FAITS = {}
+
+
+def faits_connus():
+    """{clé: [valeurs] ou None (compteur)} des faits que le jeu peut écrire. Source: le validateur des quêtes du jeu
+    (`collectFacts`: étapes, scènes, dialogues, événements, chantiers, commerces), lu par `outils/faits-connus.ts`,
+    jamais une liste recopiée ici."""
+    if 'v' not in _FAITS:
+        import subprocess
+        jeu = os.path.normpath(os.path.join(LIEU, '..', '..', '..'))
+        r = subprocess.run(['node', os.path.join('outils', 'faits-connus.ts')], cwd=jeu, capture_output=True, text=True)
+        if r.returncode != 0:
+            raise SystemExit("ERREUR: le chargeur du jeu refuse ses données (node outils/faits-connus.ts):\n%s" % r.stderr.strip()[-2000:])
+        _FAITS['v'] = json.loads(r.stdout)
+    return _FAITS['v']
+
+
 def postes_de_fete(lieu=LIEU):
     """Points tenus par les habitants pendant chaque événement: {événement: {point: [habitants]}} (sièges exclus)."""
     out = {}
@@ -1344,7 +1381,9 @@ def lampe_de(o, F):
 
 
 def controler_fetes(d, carte, lieu=LIEU):
-    """Décor des fêtes (objets à `when`): conditions qui citent des événements du lieu; rien sur la voie, sur les deux
+    """Objets conditionnés (à `when`): décor des fêtes, dont la condition cite des événements du lieu, ou décor
+    d'histoire, dont la condition ne cite que des faits; tout fait cité est écrit par une donnée du jeu. Pour les deux:
+    rien sur la voie, sur les deux
     rangées du bord du quai, sur un point, un nœud, une porte ou les deux cases devant elle; rien de solide sur une
     route, une rue, un chemin ou un sentier (sauf ce qui barre par nature, contournable par ses deux bouts), ni à moins
     de 1 m d'un poste d'habitant de la fête; chaque fête, son décor posé et celui des autres absent, laisse tous ses
@@ -1373,14 +1412,25 @@ def controler_fetes(d, carte, lieu=LIEU):
         for i in range(3):
             interdits.setdefault((int(p['x']) + i * fx, int(p['y']) + i * fy), 'la porte « %s » (ou les deux cases devant)' % k)
     postes = postes_de_fete(lieu)
-    fetes = [o for o in carte['objects'] if 'when' in o]
-    for o in fetes:
-        nom = "décor de fête %s (%s)" % (o['id'], o['type'])
+    # Deux sortes d'objets conditionnés: le décor d'une fête (sa condition cite un événement) et le décor d'histoire
+    # (le bourg qui change: sa condition ne cite que des faits). Chaque fait cité, par l'un ou l'autre, doit être
+    # écrit par une donnée du jeu; une condition qui ne cite ni événement ni fait est une erreur.
+    connus = faits_connus()
+    conditionnes = [o for o in carte['objects'] if 'when' in o]
+    fetes = [o for o in conditionnes if evenements_cites(o['when'])]
+    for o in conditionnes:
         cites = evenements_cites(o['when'])
-        if not cites:
-            err.append("%s: sa condition ne cite aucun événement" % nom)
+        faits = faits_cites(o['when'])
+        nom = "%s %s (%s)" % ("décor de fête" if cites else "décor d'histoire", o['id'], o['type'])
+        if not cites and not faits:
+            err.append("%s: sa condition ne cite ni événement ni fait" % nom)
         for e_ in sorted(cites - evs):
             err.append("%s: l'événement « %s » n'existe pas" % (nom, e_))
+        for k, v in faits:
+            if k not in connus:
+                err.append("%s: le fait « %s » n'est écrit par aucune donnée (étape, scène, dialogue, événement, chantier)" % (nom, k))
+            elif v is not None and connus[k] is not None and v not in connus[k]:
+                err.append("%s: le fait « %s » ne vaut jamais %s" % (nom, k, json.dumps(v, ensure_ascii=False)))
         cases = emprise_type(o, F)
         solide = F[o['type']].get('solid', False)
         for x, y in cases:
@@ -1422,7 +1472,8 @@ def controler_fetes(d, carte, lieu=LIEU):
     for o in fetes:
         for ev in evenements_cites(o['when']):
             par_ev.setdefault(ev, []).append(o)
-    fixes = [o for o in carte['objects'] if 'when' not in o]
+    # Le décor d'histoire compte comme posé (au pire, avant et après ensemble) quand chaque fête vérifie ses postes.
+    fixes = [o for o in carte['objects'] if 'when' not in o or not evenements_cites(o['when'])]
     lampes_fixes = [(o['id'], lampe_de(o, F)) for o in fixes if lampe_de(o, F)]
     for ev in sorted(par_ev):
         L = Lieu(dict(carte, objects=fixes + par_ev[ev]), interieurs, types)
@@ -1550,7 +1601,13 @@ def eprouver(d):
 
     def fete_inconnue(carte):
         decor(carte, 'fete-soupe-ardoise')['when'] = [dict(type='event_is', events=['fete-de-la-lune'], when='begun')]
-    casses_fetes = (lisse_sur_la_voie, marmite_sur_la_rue, table_au_bord_du_quai, brasero_dans_la_foule, quai_mure, fete_inconnue)
+    def fait_invente(carte):
+        decor(carte, 'cafe-terrasse-chaise-o')['when'] = [dict(type='remembered', key='aubrune.decor.cafe-repeint', equals=True)]
+
+    def decor_sans_motif(carte):
+        decor(carte, 'cafe-friche-1')['when'] = [dict(type='time_is', **{'from': 600, 'to': 1200})]
+    casses_fetes = (lisse_sur_la_voie, marmite_sur_la_rue, table_au_bord_du_quai, brasero_dans_la_foule, quai_mure, fete_inconnue,
+                    fait_invente, decor_sans_motif)
     bat = lambda c, i: next(b for b in c['batiments'] if b['id'] == i)
     eau = lambda c, i: next(w for w in c['eaux'] if w['id'] == i)
 
@@ -1656,7 +1713,9 @@ def eprouver(d):
               ("table de la tourte au bord du quai", table_au_bord_du_quai, "bord du quai"),
               ("brasero dans le groupe de Mado", brasero_dans_la_foule, "du poste « quai-e »"),
               ("poste du bout est muré par le décor", quai_mure, "n'est plus atteignable"),
-              ("ardoise d'une fête qui n'existe pas", fete_inconnue, "n'existe pas")]
+              ("ardoise d'une fête qui n'existe pas", fete_inconnue, "n'existe pas"),
+              ("chaise du café liée à un fait que rien n'écrit", fait_invente, "n'est écrit par aucune donnée"),
+              ("herbes de la friche liées à la seule heure", decor_sans_motif, "ni événement ni fait")]
     res = [casse(*e) for e in essais]
     print("banc d'épreuve: %d casses vues sur %d" % (sum(res), len(res)))
     return all(res)

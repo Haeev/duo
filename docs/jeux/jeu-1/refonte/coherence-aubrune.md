@@ -16,6 +16,14 @@ Relevé du 2026-12-04, outil C1 de l'Atelier (`docs/production/atelier.md`). Il 
 - **Des meubles qu'on ne peut pas ouvrir**: l'armoire de la mercerie regarde le mur, l'armoire aux archives de l'école est enfermée derrière une caisse et un banc, le vaisselier de l'épicerie a la table contre sa façade, la consigne de la halte (le coffre commun des deux joueurs) a un cageot devant sa façade, les sacs du moulin une caisse.
 - **Six meubles sans fiche** (guichet, tableau noir, autel, cloche, leviers, meules) ne sont pas contrôlés: leur emprise est inconnue tant que leur modèle n'existe pas.
 
+## Objets conditionnés du dehors (règle du contrôle du lieu)
+
+- Un objet du dehors à condition (`quand` ou `when`) est soit un **décor de fête**, dont la condition cite un événement qui existe (`evenements/`), soit un **décor d'histoire** (le bourg qui change, `bourg-qui-change.md`), dont la condition ne cite que des faits.
+- Pour les deux, chaque fait cité (même sous un `not`) doit être écrit par une donnée du jeu: étape, scène, dialogue, événement, chantier, commerce. La source est le validateur du jeu (`collectFacts`, lu par `outils/faits-connus.ts`), jamais une liste recopiée; une valeur exigée que le fait ne prend jamais est refusée aussi.
+- Une condition qui ne cite ni événement ni fait est une erreur, comme un fait inconnu (`controler_plan.py`, `controler_fetes`; au chargement du jeu, `checkMapFacts`).
+- Les règles de place valent pour les deux sortes: ni sur un point, ni sur un nœud, ni sur une porte ou les deux cases devant, ni sur la voie, l'eau ou le bord du quai, rien de solide sur une route, une rue, un chemin ou un sentier.
+- On pose et on conditionne par l'Atelier (`poser ... --quand <condition>`); une condition neuve s'écrit d'abord dans `dehors/conditions.json` avec son `pourquoi`.
+
 ## Limites de ce relevé
 
 - **Fenêtres**: la règle « pas de meuble haut devant une fenêtre » est écrite et testée, mais le contrôle en ligne de commande ne connaît que les fenêtres déclarées dans le plan (un intérieur sur vingt, `epicerie-etage`). Celles que le rendu déduit des façades ne sont pas calculables hors de la page: l'Atelier doit les passer au contrôle (`Complements.fenetres`). Aucun diagnostic `fenetre` ci-dessous ne veut donc pas dire « aucun meuble devant une fenêtre ».

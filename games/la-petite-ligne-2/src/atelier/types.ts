@@ -256,6 +256,12 @@ export type Operation =
       readonly pourquoi?: string;
       readonly sur?: string | number;
       readonly groupe?: string;
+      /**
+       * Condition de présence nommée (`dehors/conditions.json` du plan: une fête, un fait de
+       * l'histoire), écrite en `quand` à l'enregistrement. Dehors seulement; en mémoire l'objet
+       * reste montré, il suit sa condition une fois enregistré.
+       */
+      readonly quand?: string;
       /** Intérieur visé (repère de cet intérieur); absent: l'espace ouvert. */
       readonly interieur?: string;
       /** Lieu visé; absent: le lieu ouvert. */
@@ -274,6 +280,12 @@ export type Operation =
       readonly lieu?: string;
       /** Nouveau « pourquoi », si la raison de la place change avec elle. */
       readonly pourquoi?: string;
+      /**
+       * Condition de présence nommée (`dehors/conditions.json` du plan: une fête, un fait de
+       * l'histoire), écrite (ou remplacée) en `quand` à l'enregistrement. Dehors seulement; en mémoire l'objet
+       * reste montré, il suit sa condition une fois enregistré.
+       */
+      readonly quand?: string;
       readonly place?: Placement;
     }
   | {
@@ -307,6 +319,8 @@ export type SourceOperation =
         readonly pourquoi?: string;
         readonly on?: string | number;
         readonly group?: string;
+        /** Condition de présence nommée du plan (dehors seulement), pour l'enregistrement. */
+        readonly quand?: string;
       };
     }
   | {
@@ -321,6 +335,8 @@ export type SourceOperation =
       readonly rotation: Quarter;
       /** Nouveau « pourquoi » (meubles de `objects` seulement). */
       readonly pourquoi?: string;
+      /** Condition de présence nommée du plan (dehors seulement), pour l'enregistrement. */
+      readonly quand?: string;
     }
   | {
       readonly op: 'retirer';

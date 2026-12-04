@@ -5,6 +5,7 @@
  *
  *   {"op": "poser", "dans": "halte", "meuble": {"id": "halte-tonneau", "type": "tonneau", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "..."}}
  *   {"op": "deplacer", "dans": "halte", "id": "halte-tonneau", "x": 3.5, "y": 0.5, "pourquoi": "..."}  (pourquoi facultatif)
+ *   {"op": "deplacer", "dans": "dehors", "id": "cafe-friche-1", "x": 251.5, "y": 110.5, "quand": "cafe-ferme"}  (quand: dehors seulement)
  *   {"op": "tourner", "dans": "dehors", "id": "siege-banc-place", "rotation": 2}
  *   {"op": "retirer", "dans": "halte", "id": "halte-tonneau"}
  *   {"op": "poser-ensemble", "dans": "marthe", "ensemble": "coin-cuisine", "prefixe": "marthe-cuisine", "mur": "nord", "le_long": 3.5, "pourquoi": "..."}
@@ -53,6 +54,8 @@ const OperationSchema = v.variant('op', [
     y: Nombre,
     /** Nouveau « pourquoi », quand la raison de la place change avec elle. */
     pourquoi: v.exactOptional(v.pipe(v.string(), v.minLength(1))),
+    /** Dehors: condition de présence nommée (`dehors/conditions.json`), écrite ou remplacée. */
+    quand: v.exactOptional(v.pipe(v.string(), v.minLength(1))),
   }),
   v.strictObject({
     op: v.literal('tourner'),
@@ -149,10 +152,18 @@ function appliquerUne<T extends Meuble>(
         y: op.y,
         rotation: trouver(op.id).rotation,
       });
-      const pourquoi = op.pourquoi;
-      return pourquoi === undefined
-        ? bouges
-        : bouges.map((m) => (m.id === op.id ? { ...m, pourquoi } : m));
+      const { pourquoi, quand } = op;
+      if (quand !== undefined && op.dans !== DEHORS)
+        return refuser('« quand » seulement pour un meuble du dehors');
+      return bouges.map((m) =>
+        m.id !== op.id
+          ? m
+          : {
+              ...m,
+              ...(pourquoi === undefined ? {} : { pourquoi }),
+              ...(quand === undefined ? {} : { quand }),
+            },
+      );
     }
     case 'tourner': {
       const m = trouver(op.id);

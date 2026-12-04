@@ -63,7 +63,7 @@ function walk(value: unknown, visit: (node: Record<string, unknown>) => void): v
 }
 
 /** Valeurs possibles d'un fait; `null`: un compteur, toute valeur numérique. */
-type FactValues = ReadonlySet<FactValue> | null;
+export type FactValues = ReadonlySet<FactValue> | null;
 
 /**
  * Faits que le jeu peut écrire: effets `remember` et `bump` des données (avec `of: "actor"`, la clé
@@ -71,7 +71,7 @@ type FactValues = ReadonlySet<FactValue> | null;
  * prise unique, faits écrits par les événements du calendrier, pièces et confort des logements, décisions à deux déclarées par
  * les étapes (et le souvenir de la précédente si elle se rouvre), achats et ventes des commerces.
  */
-function collectFacts(content: Content): Map<string, FactValues> {
+export function collectFacts(content: Content): Map<string, FactValues> {
   const facts = new Map<string, FactValues>();
   const add = (key: string, values: FactValues): void => {
     const known = facts.get(key);
@@ -139,6 +139,40 @@ function collectPlayed(place: PlaceContent): Set<string> {
 
 function hasVillager(place: PlaceContent, id: string): boolean {
   return place.villagers.some((v) => v.id === id);
+}
+
+/**
+ * Objets conditionnés d'une carte (décor des fêtes et décor d'histoire): chaque fait cité, même
+ * sous un `not`, doit être écrit par une donnée et pouvoir prendre la valeur exigée; sinon l'objet
+ * ne paraît jamais (ou ne disparaît jamais) et c'est une faute de frappe.
+ */
+function checkMapFacts(env: Env): void {
+  for (const o of env.place.map.objects) {
+    if (o.when === undefined) continue;
+    walk(o.when, (node) => {
+      const t = node.type;
+      if (
+        (t !== 'remembered' && t !== 'days_since' && t !== 'fact_at_least') ||
+        typeof node.key !== 'string'
+      )
+        return;
+      if (!env.heads.has(node.key.split('.')[0] ?? '')) return;
+      const key = node.of === undefined ? node.key : playerFactKey(node.key, 0);
+      const values = env.facts.get(key);
+      const at = `lieu ${env.place.def.id}, objet ${o.id}`;
+      if (values === undefined)
+        env.problems.push(`${at}: aucune donnée n'écrit le fait « ${key} » de sa condition`);
+      else if (
+        values !== null &&
+        t === 'remembered' &&
+        node.equals !== undefined &&
+        !values.has(node.equals as FactValue)
+      )
+        env.problems.push(
+          `${at}: le fait « ${key} » ne vaut jamais ${JSON.stringify(node.equals)}`,
+        );
+    });
+  }
 }
 
 /** Faits d'un lieu (`<lieu>.sujet`): seule une donnée les écrit, il en faut une. */
@@ -519,6 +553,7 @@ export function validateStory(content: Content, base: BaseCheckers): string[] {
       checkQuest(env, line);
     }
     for (const scene of Object.values(place.scenes)) checkScene(env, scene);
+    checkMapFacts(env);
   }
   checkSagas(content, problems);
   return problems;
