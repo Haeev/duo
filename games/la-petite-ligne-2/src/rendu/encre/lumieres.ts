@@ -139,6 +139,11 @@ export function placeLights(
       );
       continue;
     }
+    const ember = emberLamp(volume.id, model, manifest, ground, volume, options);
+    if (ember !== null) {
+      lamps.push(ember);
+      continue;
+    }
     const family = families[model.family];
     if (family === undefined) continue;
     lamps.push({
@@ -150,4 +155,49 @@ export function placeLights(
     });
   }
   return { lamps, windows: built?.windows ?? [] };
+}
+
+/**
+ * Lampe d'un modèle sans lumière déclarée dont un matériau est une braise (`ember` au
+ * manifeste): la gueule de son feu (`INK_SETTINGS.emberLamp`), devant le modèle, au ras du foyer.
+ * Rien: le modèle ne brûle pas.
+ */
+function emberLamp(
+  id: string,
+  model: DecorManifest['models'][string],
+  manifest: DecorManifest,
+  ground: number,
+  volume: SceneVolume,
+  options: PlaceLightOptions,
+): Lamp | null {
+  const materials = manifest.materials;
+  const burns =
+    materials !== undefined &&
+    Object.keys(model.trianglesParMateriau ?? {}).some((name) => materials[name]?.kind === 'ember');
+  if (!burns) return null;
+  const s = INK_SETTINGS.emberLamp;
+  const scale = volume.scale ?? 1;
+  // Sans verre: le feu du modèle garde son propre allumage, la lampe ne pose que sa flaque.
+  const rest: PlaceLightOptions = {
+    ...(options.outdoor === undefined ? {} : { outdoor: options.outdoor }),
+    ...(options.hosts === undefined ? {} : { hosts: options.hosts }),
+  };
+  return modelLamp(
+    id,
+    {
+      at: [0, Math.min(s.maxHeight, model.size.h * s.heightShare), (model.size.d / 2) * s.forward],
+      radius: s.radius,
+      color: s.color,
+      gain: s.gain,
+    },
+    {
+      x: volume.x,
+      z: volume.y,
+      ground,
+      yaw: (volume.rotation * Math.PI) / 2,
+      scale,
+    },
+    rest,
+    model.family,
+  );
 }

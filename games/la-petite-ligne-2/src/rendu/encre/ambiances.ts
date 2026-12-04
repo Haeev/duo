@@ -524,3 +524,29 @@ export function weatherLook(
         : { def, count: Math.round(def.count * call.share) },
   };
 }
+
+/**
+ * Pièce sous la lune (`moon`: part de la lune dans la lumière des fenêtres, `roomMoonShare`): la
+ * nappe des fenêtres ne garde que `share` de son écart au ton d'ombre (tons clair et demi-teinte
+ * ramenés vers lui, écrits dans `lit` et `half`, que l'ambiance prend), et l'ombre du soleil
+ * autant. À `share` nul, la lune n'entre plus et la carte d'ombre n'est pas dessinée.
+ */
+export function moonlitRoom(
+  ambiance: Ambiance,
+  moon: number,
+  share: number,
+  lit: [number, number, number],
+  half: [number, number, number],
+): void {
+  if (moon <= 0) return;
+  const keep = 1 - moon * (1 - share);
+  for (let i = 0; i < 3; i++) {
+    const s = ambiance.shade[i] ?? 0;
+    lit[i] = s + ((ambiance.lit[i] ?? 0) - s) * keep;
+    half[i] = s + ((ambiance.half[i] ?? 0) - s) * keep;
+  }
+  // Tableaux propres: l'ambiance rendue partage ceux du livre.
+  ambiance.lit = lit;
+  ambiance.half = half;
+  ambiance.sunShadow *= keep;
+}

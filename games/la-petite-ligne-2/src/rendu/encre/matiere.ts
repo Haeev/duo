@@ -509,6 +509,26 @@ float fireBeat(float phase) {
  *    l'ombre portée; aplats d'encre pleine la nuit; pied des objets noirci et hachuré.
  * 7. Brume au sol: deux voiles à bord net qui dérivent.
  */
+/** Flaques des appliques de pièce (`Lamp.soft`). */
+const POOL = INK_SETTINGS.roomPool;
+
+function smoothstep(a: number, b: number, x: number): number {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Part de la flaque d'une applique (`Lamp.soft`) à `span` (distance à plat au pied de la lampe,
+ * en part du rayon de la flaque à cette hauteur), sans le tremblé du bord: la même formule que le
+ * nuanceur (`inkLight`), pour les tests et les mesures.
+ */
+export function softPoolShare(span: number, pool: typeof INK_SETTINGS.roomPool = POOL): number {
+  return Math.max(
+    1 - smoothstep(pool.core[0], pool.core[1], span),
+    pool.haloShare * (1 - smoothstep(pool.halo[0], pool.halo[1], span)),
+  );
+}
+
 const LIGHTING = /* glsl */ `
 uniform vec3 uSunDir;
 uniform vec3 uLit;
@@ -683,13 +703,14 @@ vec3 inkLight(vec3 base, vec3 wp, vec3 flatN, vec3 N, float foot, float inkGain,
       float span = length(d.xz) / disc;
       float reach = span + (nz.g - 0.5) * 0.12 + (fine.g - 0.5) * 0.05;
       float lampFacing = smoothstep(0.0, 0.08, dot(N, dn));
-      // Flaque douce: un seul dégradé, sans palier ni tremblé, qui s'éteint en douceur au-delà du
-      // rayon. Dans une pièce, le bord net du cœur (puis celui de la flaque) de plusieurs
-      // appliques dessinait au sol des lobes et des coins sombres pris pour des ombres sans objet.
-      // Le cœur reste plus clair que le bord: la flaque se lit sous chaque lampe (revue n° 2,
-      // défaut N11), les coins loin des lampes restent dans le ton du soir.
+      // Flaque douce: sans les deux anneaux nets des lampes du dehors. Dans une pièce, les cœurs
+      // à bord net de plusieurs appliques qui se chevauchaient dessinaient au sol des lobes pris
+      // pour des ombres sans objet (revue du 2026-12-04). Un cœur chaud plein sous la lampe et un halo bas (INK_SETTINGS.roomPool, revue n° 3):
+      // la flaque de chaque applique se lit seule, les coins loin des lampes restent au ton du
+      // soir. Le bord du cœur tremble un peu avec le bruit déjà lu (aucune lecture de plus).
       float ring = uLampPos[i].w < 0.0
-        ? mix(1.0, 0.3, smoothstep(0.0, 1.0, span)) * (1.0 - smoothstep(0.9, 1.5, span))
+        ? max(1.0 - smoothstep(${POOL.core[0].toFixed(3)}, ${POOL.core[1].toFixed(3)}, span + (nz.g - 0.5) * 0.08),
+            ${POOL.haloShare.toFixed(3)} * (1.0 - smoothstep(${POOL.halo[0].toFixed(3)}, ${POOL.halo[1].toFixed(3)}, span)))
         : (1.0 - smoothstep(0.97, 1.0, reach)) * 0.45 + (1.0 - smoothstep(0.56, 0.59, reach)) * 0.55;
       float visible = abs(float(i) - uLampCaster) < 0.5 ? casterSeen : 1.0;
       float amount = ring * lampFacing * visible;

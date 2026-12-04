@@ -135,7 +135,40 @@ export const INK_SETTINGS = {
    * Pièce à fenêtres (ambiances `piece`): le soleil y suit l'heure, mais jamais plus haut que
    * `maxElevationDeg`, pour que la nappe de lumière d'une fenêtre entre dans la pièce même à midi.
    */
-  roomSun: { maxElevationDeg: 40 },
+  roomSun: {
+    maxElevationDeg: 40,
+    /**
+     * Part de la nappe des fenêtres gardée quand la lumière qui entre est celle de la lune (après
+     * le coucher, `roomMoonShare` de `lumiere.ts`): 0 l'éteint. La lune basse de 20 h 30 posait au
+     * sol de longues traînées bleues sans forme, lues comme des salissures (revue n° 3 du
+     * 2026-12-04, défaut L5). Éteinte, la carte d'ombre du soleil n'est plus dessinée la nuit.
+     */
+    moonShare: 0,
+  },
+
+  /**
+   * Flaque au sol d'une applique de pièce (`Lamp.soft`), en part du rayon de la flaque à la
+   * hauteur du point: un cœur chaud plein jusqu'à `core[0]`, éteint à `core[1]`, puis un halo de
+   * `haloShare` qui s'éteint entre `halo[0]` et `halo[1]`. Revue n° 3 du 2026-12-04 (point 4):
+   * l'ancien dégradé sur tout le rayon se fondait d'une applique à l'autre, aucune flaque ne se
+   * lisait. Le cœur d'une applique (rayon 3,2 m à 1,78 m) couvre 1,4 m autour de son pied: deux
+   * appliques à 4,2 m l'une de l'autre gardent un creux entre leurs flaques.
+   */
+  roomPool: { core: [0.3, 0.6] as const, halo: [0.45, 1.15] as const, haloShare: 0.28 },
+
+  /**
+   * Lampe d'un modèle sans lumière déclarée mais dont un matériau est une braise (`ember` au
+   * manifeste: four de la forge, marmite sur le feu): la gueule du feu, à `heightShare` de la
+   * hauteur du modèle (au plus `maxHeight` m), `forward` de la demi-profondeur vers l'avant.
+   */
+  emberLamp: {
+    heightShare: 0.25,
+    maxHeight: 0.5,
+    forward: 1,
+    radius: 2.2,
+    color: '#E2843A',
+    gain: 0.9,
+  },
 
   /** Ombre de la lampe la plus proche du joueur local: une seule carte en cône. */
   lampShadow: { size: 512, fovDeg: 130, near: 0.28 },
