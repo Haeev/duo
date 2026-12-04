@@ -175,6 +175,14 @@
       "pourquoi": "la huche à pain de Margot (coffre de chêne à couvercle), dos au mur sud entre le tonnelet et la porte: farine et pâte se serrent loin du feu, et elle la rejoint par la salle sans croiser la table"
     },
     {
+      "id": "logis-baratte",
+      "type": "baratte-a-beurre",
+      "x": 1.5,
+      "y": 4.5,
+      "rotation": 2,
+      "pourquoi": "la baratte à beurre à côté de la huche, dos au mur sud: Margot baratte la crème loin du feu de la cuisinière, entre le tonnelet et la huche, à deux cases de la porte"
+    },
+    {
       "id": "ferme-logis-pots",
       "type": "pots-de-gres",
       "x": 1.23,

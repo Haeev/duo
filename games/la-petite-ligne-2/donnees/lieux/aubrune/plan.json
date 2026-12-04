@@ -8354,15 +8354,6 @@
           "pourquoi": "la consigne, au fond de sa pièce: le coffre commun des deux joueurs, ouvert par le nord depuis le bureau, hors du couloir de la consigne"
         },
         {
-          "id": "halte-malle",
-          "type": "coffre",
-          "modele": "chest",
-          "x": 0.5,
-          "y": 4.5,
-          "rotation": 1,
-          "pourquoi": "la malle d'un voyageur dans le coin sud-ouest, près de la porte: on la dépose en entrant le temps d'acheter son billet; elle ne gêne ni la porte ni le balai"
-        },
-        {
           "id": "halte-horloge",
           "type": "horloge-murale",
           "modele": "wall-clock",
@@ -8471,6 +8462,15 @@
           "y": 4.5,
           "rotation": 2,
           "pourquoi": "la caisse d'un voyageur en attente, contre le mur sud à l'est de la porte, hors de son dégagement: les colis de la consigne sont à l'autre bout"
+        },
+        {
+          "id": "halte-malle",
+          "type": "malle-de-voyage",
+          "modele": "travel-trunk",
+          "x": 0.5,
+          "y": 4.5,
+          "rotation": 1,
+          "pourquoi": "la vraie malle de voyage à la place du coffre de substitution: dans le coin sud-ouest près de la porte, on la dépose en entrant le temps d'acheter son billet; elle ne gêne ni la porte ni le balai"
         },
         {
           "id": "halte-journal",
@@ -10208,6 +10208,24 @@
           "pourquoi": "la table de débit au centre de l'atelier: Basile y trace et assemble les pièces, on peut en faire le tour pour tenir les grandes planches; hors du passage de la porte à son poste"
         },
         {
+          "id": "basile-chevalet",
+          "type": "chevalet-de-sciage",
+          "modele": "sawhorse",
+          "x": 6.5,
+          "y": 5.5,
+          "rotation": 0,
+          "pourquoi": "le chevalet de sciage juste au sud des billes de chêne: on y couche une bille pour la scier, sans l'écarter du tas; il est hors des rangées devant l'établi, de la porte, de l'étal et de l'ardoise"
+        },
+        {
+          "id": "basile-meuble-en-chantier",
+          "type": "meuble-en-chantier",
+          "modele": "unfinished-cabinet",
+          "x": 4.5,
+          "y": 6.5,
+          "rotation": 2,
+          "pourquoi": "le meuble en chantier dos au mur sud, face à la table de débit: Basile y assemble les pièces tracées sur la table, à deux pas; il reste hors des rangées 1 à 3 devant l'établi et loin de la porte, de l'étal et de l'ardoise"
+        },
+        {
           "id": "atelier-basile-lampe",
           "type": "lampe-a-petrole",
           "modele": "oil-lamp",
@@ -10808,6 +10826,33 @@
           "pourquoi": "la tablette des intentions, contre le mur nord près du chœur: on y dépose le cahier où les fidèles notent leurs prières avant de passer devant l'autel (le porte-cierges manque au catalogue)"
         },
         {
+          "id": "eglise-fonts",
+          "type": "fonts-baptismaux",
+          "modele": "baptismal-font",
+          "x": 8.5,
+          "y": 10.5,
+          "rotation": 2,
+          "pourquoi": "les fonts baptismaux près du portail, contre le mur sud: on baptise à l'entrée de l'église, et ils ferment la rangée de chaises sans entrer dans le dégagement de la porte"
+        },
+        {
+          "id": "eglise-porte-cierges",
+          "type": "porte-cierges",
+          "modele": "votive-stand",
+          "x": 16.5,
+          "y": 0.5,
+          "rotation": 0,
+          "pourquoi": "le porte-cierges à côté de la tablette des intentions: on allume un cierge en déposant sa prière, avant de passer devant l'autel"
+        },
+        {
+          "id": "eglise-confessionnal",
+          "type": "confessionnal",
+          "modele": "confessional",
+          "x": 10,
+          "y": 0.5,
+          "rotation": 0,
+          "pourquoi": "le confessionnal dos au mur nord, entre deux bancs: on s'y confie à l'écart de l'allée et du portail, sans gêner l'accès au chœur"
+        },
+        {
           "id": "eglise-seau",
           "type": "seau",
           "modele": "bucket",
@@ -10863,6 +10908,24 @@
           "y": 0.5,
           "rotation": 0,
           "pourquoi": "la caisse de sable et de chiffons du sonneur, contre le mur nord entre les deux fenêtres: la chambre des cloches s'entretient, le plus loin de l'escalier"
+        },
+        {
+          "id": "clocher-echelle",
+          "type": "echelle-de-meunier",
+          "modele": "miller-ladder",
+          "x": 3.5,
+          "y": 0.5,
+          "rotation": 0,
+          "pourquoi": "l'échelle de meunier dressée contre le mur nord à l'est de la caisse de sable: elle monte aux abat-sons, loin de l'escalier et sans traverser la chambre"
+        },
+        {
+          "id": "clocher-corde",
+          "type": "corde-de-cloche",
+          "modele": "bell-rope",
+          "x": 4.5,
+          "y": 2.5,
+          "rotation": 3,
+          "pourquoi": "la corde de cloche pendue au mur est, dans l'axe de la cloche: le sonneur la tire depuis la chambre sans passer derrière l'axe"
         },
         {
           "id": "clocher-caisse-outils",
@@ -11180,6 +11243,15 @@
           "y": 2.5,
           "rotation": 1,
           "pourquoi": "le tonnelet d'huile pour l'arbre de la roue, du côté du pignon qu'il graisse"
+        },
+        {
+          "id": "moulin-bascule",
+          "type": "bascule-de-meunier",
+          "modele": "miller-scale",
+          "x": 5.5,
+          "y": 1.5,
+          "rotation": 3,
+          "pourquoi": "la bascule de meunier près de la pile de sacs de farine du jour, à côté de la porte: on pèse les sacs avant de les charger pour la livraison de Berthe; elle est hors de l'allée de la porte, du passage vers l'escalier et des cases de Berthe"
         },
         {
           "id": "moulin-moutures",
@@ -11554,6 +11626,15 @@
           "y": 4.5,
           "rotation": 2,
           "pourquoi": "la huche à pain de Margot (coffre de chêne à couvercle), dos au mur sud entre le tonnelet et la porte: farine et pâte se serrent loin du feu, et elle la rejoint par la salle sans croiser la table"
+        },
+        {
+          "id": "logis-baratte",
+          "type": "baratte-a-beurre",
+          "modele": "butter-churn",
+          "x": 1.5,
+          "y": 4.5,
+          "rotation": 2,
+          "pourquoi": "la baratte à beurre à côté de la huche, dos au mur sud: Margot baratte la crème loin du feu de la cuisinière, entre le tonnelet et la huche, à deux cases de la porte"
         },
         {
           "id": "ferme-logis-pots",

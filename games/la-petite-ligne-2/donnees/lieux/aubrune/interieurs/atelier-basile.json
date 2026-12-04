@@ -163,6 +163,22 @@
       "pourquoi": "la table de débit au centre de l'atelier: Basile y trace et assemble les pièces, on peut en faire le tour pour tenir les grandes planches; hors du passage de la porte à son poste"
     },
     {
+      "id": "basile-chevalet",
+      "type": "chevalet-de-sciage",
+      "x": 6.5,
+      "y": 5.5,
+      "rotation": 0,
+      "pourquoi": "le chevalet de sciage juste au sud des billes de chêne: on y couche une bille pour la scier, sans l'écarter du tas; il est hors des rangées devant l'établi, de la porte, de l'étal et de l'ardoise"
+    },
+    {
+      "id": "basile-meuble-en-chantier",
+      "type": "meuble-en-chantier",
+      "x": 4.5,
+      "y": 6.5,
+      "rotation": 2,
+      "pourquoi": "le meuble en chantier dos au mur sud, face à la table de débit: Basile y assemble les pièces tracées sur la table, à deux pas; il reste hors des rangées 1 à 3 devant l'établi et loin de la porte, de l'étal et de l'ardoise"
+    },
+    {
       "id": "atelier-basile-lampe",
       "type": "lampe-a-petrole",
       "x": 3.23,

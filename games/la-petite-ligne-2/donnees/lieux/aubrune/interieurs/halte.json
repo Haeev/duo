@@ -72,14 +72,6 @@
       "pourquoi": "la consigne, au fond de sa pièce: le coffre commun des deux joueurs, ouvert par le nord depuis le bureau, hors du couloir de la consigne"
     },
     {
-      "id": "halte-malle",
-      "type": "coffre",
-      "x": 0.5,
-      "y": 4.5,
-      "rotation": 1,
-      "pourquoi": "la malle d'un voyageur dans le coin sud-ouest, près de la porte: on la dépose en entrant le temps d'acheter son billet; elle ne gêne ni la porte ni le balai"
-    },
-    {
       "id": "halte-horloge",
       "type": "horloge-murale",
       "x": 8.5,
@@ -176,6 +168,14 @@
       "y": 4.5,
       "rotation": 2,
       "pourquoi": "la caisse d'un voyageur en attente, contre le mur sud à l'est de la porte, hors de son dégagement: les colis de la consigne sont à l'autre bout"
+    },
+    {
+      "id": "halte-malle",
+      "type": "malle-de-voyage",
+      "x": 0.5,
+      "y": 4.5,
+      "rotation": 1,
+      "pourquoi": "la vraie malle de voyage à la place du coffre de substitution: dans le coin sud-ouest près de la porte, on la dépose en entrant le temps d'acheter son billet; elle ne gêne ni la porte ni le balai"
     },
     {
       "id": "halte-journal",
