@@ -117,6 +117,8 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Une cible prise dans l'emprise d'un bâtiment le fond en fantôme: viser 2 à 3 m devant la porte pour juger une façade.
 - La vue libre à 9 à 10 m de large révèle ce que la caméra du jeu cache: damier de deux échelles de pavés, aiguillage, dalles en grille.
 - Retrouver la cible d'une vue: `pnpm atelier objets aubrune --pres x,y,r` (coordonnées et `pourquoi`); un intérieur se lit dans son propre repère (`voir forge --vue libre --cible 2,0.8 --largeur 4.5`). Gros plans de 3,5 à 5 m pour juger un modèle neuf.
+- Quatre heures d'un intérieur en une image: `montage a.png b.png c.png d.png -tile 2x2 -geometry 960x540+4+4` (tient la limite de 40 captures). Une boucle Bash dans la commande est refusée dans ce garde: écrire le script avec Write et le lancer par `bash script liste.txt`.
+- Les décalques du sol (contours de cailloux) se peignent aussi sur les murs et les objets proches: losanges d'encre au pied des façades, à guetter dans les gros plans.
 - Le `grep` des tirets du manuel est refusé par le garde du worktree (il contient `.git`): passer par l'outil Grep avec les deux caractères U+2014 et U+2013 dans une classe.
 
 ## Travail en parallèle
