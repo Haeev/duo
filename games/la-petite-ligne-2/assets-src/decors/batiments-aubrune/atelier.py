@@ -21,7 +21,7 @@ from contextlib import contextmanager
 import numpy as np
 
 # Noms de matériaux stables: le rendu encré en tire la couche de traits (voir README).
-MATERIAUX = ("pierre", "moellon", "crepi", "tuile", "bois", "bardage", "volet", "vitre", "metal")
+MATERIAUX = ("pierre", "moellon", "crepi", "tuile", "bois", "bardage", "volet", "vitre", "metal", "braise")
 
 CARREAU = 4.0
 

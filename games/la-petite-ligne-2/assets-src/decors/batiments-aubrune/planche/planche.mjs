@@ -42,6 +42,7 @@ export const MATERIAUX = {
   volet: { layer: LAYER.grain, glow: GLOW.none },
   vitre: { layer: LAYER.plain, glow: GLOW.window },
   metal: { layer: LAYER.plain, glow: GLOW.none },
+  braise: { layer: LAYER.plain, glow: GLOW.none },
 };
 
 const params = new URLSearchParams(window.location.search);

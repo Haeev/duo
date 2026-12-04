@@ -80,6 +80,7 @@ import {
   buildingFinder,
   buildingLights,
   gameLightSheets,
+  type LitSpot,
 } from './lieu/eclairage';
 import { type TileStats, TiledPlace } from './lieu/grand-lieu';
 import { type ModelSource, PlaceScene } from './lieu/lieu';
@@ -427,7 +428,7 @@ class Engine implements GameRenderer {
   /** Bâtiments éclairés de l'intérieur: recalculés quand la minute du jeu change. */
   private litBuildings: ReadonlyMap<string, BuildingLight> = new Map();
   private litMinute = Number.NaN;
-  private litFinder: ((x: number, y: number) => string | null) | null = null;
+  private litFinder: ((x: number, y: number) => LitSpot | null) | null = null;
   private lampHosts: readonly LampHost[] = [];
   private indoor = false;
   private readonly daylight: Daylight;

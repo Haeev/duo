@@ -322,3 +322,9 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Captures atelier avant et après: deux captures du même état diffèrent déjà (feuillage au vent, lucioles, herbes): 1 à 3,5 % de points à plus de 24 d'écart. Juger sur la carte des écarts (où sont-ils), pas sur le chiffre.
 - Ne pas modifier `src/` ni `donnees/` pendant une série de captures de l'Atelier: la page se recharge et la série mélange avant et après.
 - `TiledPlace` se teste sous Node avec une encre factice `{ material: () => new MeshStandardMaterial(), backdrop }`; la tuile d'un bâtiment arrive après quelques `update(...)` (porte non nulle exigée: sans porte, une plateforme).
+
+## Éclairage des bâtiments (vérifié le 2026-12-04)
+
+- Atelier: l'allumage des bâtiments se fond en 2,5 s d'une vue à l'autre de la même session; une capture faite juste après une vue d'une autre heure garde les fenêtres de la précédente. Faire chaque `voir` deux fois (la première jetée) pour une série avant/après.
+- Lueur propre d'un bâtiment sans uniforme ni appel de plus: `uOwn.w` (libre jusque-là) reçoit `userData.inkHearth.value` dans `onBeforeRender`; les bâtiments sont seuls en mode `uInner.x == 1`, ce qui distingue leurs faces `braise` des braises d'objets.
+- Un bâtiment est posé à y = 0 (`tuile.ts`): un dégradé par hauteur dans le nuanceur peut lire `vWorld.y` directement.

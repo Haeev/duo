@@ -205,6 +205,40 @@ export const BuildingLightingSchema = v.pipe(
 );
 export type BuildingLighting = v.InferOutput<typeof BuildingLightingSchema>;
 
+/** Baies qu'allume une présence: celles du rez-de-chaussée, de l'étage, ou aucune (cave). */
+export const LIT_LEVELS = ['rdc', 'etage', 'aucun'] as const;
+/** Ce qu'allume une activité: un niveau de baies, ou le foyer au fond de la baie d'entrée. */
+export const LIT_BY_ACTIVITY = ['rdc', 'etage', 'foyer'] as const;
+
+/**
+ * Qui allume quoi (rendu, `rendu/lieu/eclairage.ts`). Par défaut, un habitant éveillé allume les
+ * baies du niveau de l'intérieur où il se tient (`level` de l'intérieur: rez-de-chaussée, étage,
+ * cave sans baie); couché, sa chambre reste éclairée quelques minutes. On n'écrit ici que les
+ * exceptions.
+ */
+export const BuildingLightsSchema = v.strictObject({
+  /** Niveau de baies éclairé par une présence dans cet intérieur, à la place de son `level`. */
+  interieurs: v.exactOptional(v.record(IdSchema, v.picklist(LIT_LEVELS))),
+  /**
+   * Une activité de planning qui allume ce bâtiment, où que l'habitant se tienne hors d'un autre
+   * bâtiment (le meunier qui surveille depuis la cour), ou son foyer (`foyer`: le fond de la
+   * baie d'entrée rougeoie; l'assembleur le construit en matériau `braise`).
+   */
+  activites: v.exactOptional(
+    v.pipe(
+      v.array(
+        v.strictObject({
+          activite: IdSchema,
+          allume: v.picklist(LIT_BY_ACTIVITY),
+          pourquoi: v.pipe(v.string(), v.minLength(10), v.maxLength(200)),
+        }),
+      ),
+      v.maxLength(8),
+    ),
+  ),
+});
+export type BuildingLights = v.InferOutput<typeof BuildingLightsSchema>;
+
 export const BuildingSheetSchema = v.strictObject({
   schema: FileVersionSchema,
   id: IdSchema,
@@ -227,6 +261,7 @@ export const BuildingSheetSchema = v.strictObject({
   ),
   ...body,
   eclairage: v.exactOptional(BuildingLightingSchema),
+  lumieres: v.exactOptional(BuildingLightsSchema),
   /** Variantes nommées du modèle (`<id>--<état>.glb`), choisies par le plan du lieu. */
   etats: v.exactOptional(v.record(IdSchema, BuildingState)),
   annexes: v.exactOptional(
@@ -249,6 +284,8 @@ const Glazing = v.object({
   hauteur: FiniteSchema,
   nx: FiniteSchema,
   nz: FiniteSchema,
+  /** Baie d'un foyer (forge): sa lueur dehors suit le foyer, pas les lampes du rez-de-chaussée. */
+  foyer: v.optional(v.literal(true)),
 });
 
 /** Entrée du manifeste `assets/lieux/<lieu>/batiments/batiments.json`: ce que le rendu lit. */

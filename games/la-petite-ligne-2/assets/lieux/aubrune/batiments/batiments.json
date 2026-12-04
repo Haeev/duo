@@ -1053,11 +1053,22 @@
         }
       ],
       "hauteur": 10.488,
-      "lueurs": [],
+      "lueurs": [
+        {
+          "appui": 0.0,
+          "foyer": true,
+          "hauteur": 1.8,
+          "largeur": 2.4,
+          "nx": 0.0,
+          "nz": 1.0,
+          "x": -0.5,
+          "z": 3.0
+        }
+      ],
       "morceaux": 661,
       "noeud": "forge",
       "nom": "la forge",
-      "octets": 416860,
+      "octets": 417824,
       "porte": {
         "facade": "sud",
         "position": 0.4286,
@@ -1066,7 +1077,8 @@
       },
       "triangles": 4360,
       "trianglesParMateriau": {
-        "bois": 314,
+        "bois": 312,
+        "braise": 2,
         "metal": 262,
         "moellon": 82,
         "pierre": 2278,
@@ -2453,5 +2465,16 @@
   },
   "format": "duo-batiments/1",
   "lieu": "aubrune",
-  "materiaux": ["pierre", "moellon", "crepi", "tuile", "bois", "bardage", "volet", "vitre", "metal"]
+  "materiaux": [
+    "pierre",
+    "moellon",
+    "crepi",
+    "tuile",
+    "bois",
+    "bardage",
+    "volet",
+    "vitre",
+    "metal",
+    "braise"
+  ]
 }

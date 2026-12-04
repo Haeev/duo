@@ -65,6 +65,15 @@
       "accroche": 3.0
     }
   ],
+  "lumieres": {
+    "activites": [
+      {
+        "activite": "forger",
+        "allume": "foyer",
+        "pourquoi": "Mado au foyer: la braise rougeoie au fond de la grande baie ouverte sur la route, de jour comme le soir"
+      }
+    ]
+  },
   "annexes": [
     {
       "nom": "cage d'escalier",

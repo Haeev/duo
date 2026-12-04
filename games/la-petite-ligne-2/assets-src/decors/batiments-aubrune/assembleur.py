@@ -73,6 +73,11 @@ def _famille(type_):
     return next((f for f, membres in VUES.items() if type_ in membres), type_)
 
 
+def a_un_foyer(fiche: dict) -> bool:
+    """La fiche déclare un foyer qui rougeoie quand on y travaille (`lumieres.activites`)."""
+    return any(a.get("allume") == "foyer" for a in fiche.get("lumieres", {}).get("activites", []))
+
+
 def lire_etat(fiche: dict, etat: str | None):
     """La fiche à assembler pour cet état (options retirées), ses habillages par façade et
     niveau, et s'il est éteint. `None`: le modèle de base."""
@@ -437,6 +442,11 @@ def assembler(fiche: dict, nuancier: dict, economie: int = 0, etat: str | None =
 
     # La porte d'entrée se donne sur l'emprise: on cherche le mur qui la porte.
     porte = fiche.get("porte")
+    if a_un_foyer(fiche):
+        # Un foyer qui rougeoie (`lumieres` de la fiche) se voit au fond de la baie d'entrée.
+        if porte is None or porte.get("modele") not in ("grange", "cochere", "baie"):
+            raise FicheInvalide(f"{fiche['id']}: un foyer (« allume »: « foyer ») rougeoie au fond de la baie d'entrée; la porte doit être une « baie », une « grange » ou une « cochere »")
+        porte = dict(porte, _foyer=True)
     porte_sur = None
     if porte is not None:
         m, longueur = _repere(0, 0, emprise["largeur"], emprise["profondeur"], porte["facade"])
@@ -534,7 +544,7 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
         if porte.get("modele") in ("grange", "cochere", "baie"):
             # L'entrée est une porte charretière ou une baie ouverte: on y passe de plain-pied.
             large = porte.get("largeur", OUVERTURES[porte["modele"]]["l"])
-            entrees[0].update(type=porte["modele"], largeur=large, enc=OUVERTURES[porte["modele"]]["enc"] + large - OUVERTURES[porte["modele"]]["l"])
+            entrees[0].update(type=porte["modele"], largeur=large, enc=OUVERTURES[porte["modele"]]["enc"] + large - OUVERTURES[porte["modele"]]["l"], _foyer=porte.get("_foyer", False))
             if "hauteur" in porte:
                 entrees[0]["hauteur"] = porte["hauteur"]
     piliers = c.piliers(cote, longueur)
@@ -596,7 +606,7 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
             e["_h"] = e.get("hauteur", o["h"])
             if e["_h"] + 0.45 > c.haut_a(cote, x, longueur):
                 raise FicheInvalide(f"{ou}: « {t} » de {e['_h']} m plus son linteau dépasse le haut du mur ({c.haut_a(cote, x, longueur):.2f} m)")
-            trous.append(P.trou_grange(T, x, e["largeur"], e["_h"]))
+            trous.append(P.trou_grange(T, x, e["largeur"], e["_h"], foyer=e.get("_foyer", False)))
             interdits.append((x - e["largeur"] / 2 - 0.55, x + e["largeur"] / 2 + 0.55, 0, e["_h"] + 0.6))
             seuils.append((x - e["largeur"] / 2 - 0.32, x + e["largeur"] / 2 + 0.32))
         else:
@@ -682,12 +692,12 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
                     s.box(0.08, a_y - y, 0.04, at(x, (y + a_y) / 2, 0.02), "bardage", T.mur[(k % 2) + 1], grain="y", tremble=0.004, sans="z-y-y+")
                 y = max(y, b_y)
 
-    def lueur(x, bas, largeur, hauteur):
+    def lueur(x, bas, largeur, hauteur, foyer=False):
         """Ouverture vitrée du rez-de-chaussée qui n'est pas une fenêtre (devanture, porte à carreaux,
         vitrail): éclairée, elle jette aussi sa lumière dehors. Les pièces n'en font pas des fenêtres."""
         p = matrice @ np.array([x, bas, 0, 1.0])
         n = matrice @ np.array([0, 0, 1, 0.0])
-        notice["lueurs"].append({"x": round(float(p[0]), 3), "appui": round(float(bas), 3), "z": round(float(p[2]), 3), "largeur": round(float(largeur), 3), "hauteur": round(float(hauteur), 3), "nx": round(float(n[0]), 3), "nz": round(float(n[2]), 3)})
+        notice["lueurs"].append({"x": round(float(p[0]), 3), "appui": round(float(bas), 3), "z": round(float(p[2]), 3), "largeur": round(float(largeur), 3), "hauteur": round(float(hauteur), 3), "nx": round(float(n[0]), 3), "nz": round(float(n[2]), 3), **({"foyer": True} if foyer else {})})
 
     def habillage(e, x, niveau, vue, g):
         """Les pièces d'une fenêtre ou d'une devanture dans l'habillage `vue` (rien d'autre)."""
@@ -725,6 +735,9 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
         elif t in ("grange", "cochere", "baie"):
             with s.groupe(at(x, 0, 0)):
                 P.porte_de_grange(s, T, e["largeur"], e["_h"], g, cochere=t == "cochere", ouverte=t == "baie")
+            if e.get("_foyer") and niveau == 0:
+                # Le foyer allumé jette sa lueur dehors (elle suit le foyer, pas le rez-de-chaussée).
+                lueur(x, 0.0, e["largeur"] - 0.2, P.FOYER_LUEUR, foyer=True)
         elif t == "vitrail":
             with s.groupe(at(x, e["_bas"], 0)):
                 P.vitrail(s, T, e["_l"], e["_h"], g)

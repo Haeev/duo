@@ -77,6 +77,13 @@
   //   mêmes baies que la fiche, dans le même ordre: seul l'habillage change (volets clos, "vitrine-close").
   //   Une baie à volets se ferme par ses volets ("fenetre-close"); une baie sans volets n'en reçoit
   //   pas: condamnée, elle est clouée de planches ("fenetre-clouee"), sinon elle reste telle quelle.
+  // Lumières (facultatif, rien à écrire dans le cas courant): un habitant éveillé allume les baies
+  // du niveau de l'intérieur où il se tient (« niveau » du plan: 0 rez-de-chaussée, 1 étage, -1
+  // cave sans baie); un état "eteint" n'allume jamais rien. Exceptions seulement:
+  //   "lumieres": { "interieurs": { "<intérieur>": "rdc" | "etage" | "aucun" },
+  //                 "activites": [{ "activite": "forger", "allume": "foyer", "pourquoi": "..." }] }
+  //   "foyer": le fond de la baie d'entrée (porte "baie", "grange" ou "cochere") rougeoie pendant
+  //   cette activité; "rdc" ou "etage": l'activité allume ce niveau même faite devant le bâtiment.
   // Un second corps (clocher, aile): "annexes": [{ "nom": "...", "place": { "x", "y", "largeur",
   // "profondeur" } dans l'emprise, puis les mêmes champs que ci-dessus }]; le corps principal
   // reçoit alors lui aussi sa "place". "murs": "poteaux" fait un corps ouvert (lavoir, halle).

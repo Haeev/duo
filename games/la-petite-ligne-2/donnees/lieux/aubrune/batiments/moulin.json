@@ -62,6 +62,15 @@
       "fumee": true
     }
   ],
+  "lumieres": {
+    "activites": [
+      {
+        "activite": "moudre",
+        "allume": "rdc",
+        "pourquoi": "les meules tournent dans la salle du bas, lampe allumée, même quand Berthe surveille la charrette depuis la cour"
+      }
+    ]
+  },
   "etats": {
     "endormi": {
       "pourquoi": "moulin sans volets, fermé depuis des années: baies du bas clouées de planches contre les rôdeurs; l'étage, hors d'atteinte, reste nu",

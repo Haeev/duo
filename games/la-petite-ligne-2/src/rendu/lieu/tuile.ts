@@ -20,7 +20,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { KIND, LAYER, SWAP } from '../encre/couches';
-import { INK_INNER, type InkInner } from '../encre/matiere';
+import { INK_HEARTH, INK_INNER, type InkHearth, type InkInner } from '../encre/matiere';
 import { SHADOW_ONLY } from '../encre/ombres';
 import { Fadable } from '../fondu';
 import type { OccluderBox } from '../occultation';
@@ -152,6 +152,8 @@ export interface ModeledBuilding {
   readonly rect: { x: number; y: number; w: number; h: number };
   /** Lumière propre du bâtiment (rendu encré): ses vitres s'allument selon la vie du lieu. */
   readonly inner?: InkInner;
+  /** Lueur de son foyer (rendu encré, faces `braise`): elle suit le travail au foyer. */
+  readonly hearth?: InkHearth;
 }
 
 const modelGlow = new Color(0, 0, 0);
@@ -667,6 +669,7 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
     mesh.position.set(b.rect.x + b.rect.w / 2, 0, b.rect.y + b.rect.h / 2);
     mesh.receiveShadow = true;
     if (b.inner !== undefined) mesh.userData[INK_INNER] = b.inner;
+    if (b.hearth !== undefined) mesh.userData[INK_HEARTH] = b.hearth;
     view.add(mesh);
     view.buildingMeshes.set(b.id, mesh);
     const wallId = `${b.id}-murs`;

@@ -15,7 +15,7 @@ import os
 import struct
 import sys
 
-MATERIAUX = {"pierre", "moellon", "crepi", "tuile", "bois", "bardage", "volet", "vitre", "metal"}
+MATERIAUX = {"pierre", "moellon", "crepi", "tuile", "bois", "bardage", "volet", "vitre", "metal", "braise"}
 POIDS_MAX = 25_000_000
 DEBORD_MAX = 1.3
 """Débord de toit, marche de seuil, descente d'eau: ce qui dépasse de l'emprise sans le dire."""

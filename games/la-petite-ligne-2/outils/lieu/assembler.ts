@@ -357,6 +357,8 @@ export function assembler(
       ...(style === undefined ? {} : { style }),
       width: it.largeur,
       height: it.hauteur,
+      // De plain-pied par défaut: seul un étage ou une cave l'écrit (baies allumées au rendu).
+      ...(it.niveau === 0 ? {} : { level: it.niveau }),
       at,
       blocked: it.cloisons.map(([x, y, w, h]) => ({ x, y, w, h })),
       points: {},

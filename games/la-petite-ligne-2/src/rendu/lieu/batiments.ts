@@ -64,6 +64,7 @@ function windowsOf(list: readonly Glazing[]): WindowLight[] {
     height: w.hauteur,
     nx: w.nx,
     nz: w.nz,
+    ...(w.foyer === true ? { hearth: true } : {}),
   }));
 }
 
@@ -228,7 +229,7 @@ export function mergeBuilding(
         : {
             partStart,
             layer: LAYER[rule.layer],
-            kind: rule.window === true ? KIND.window : KIND.none,
+            kind: rule.window === true ? KIND.window : rule.ember === true ? KIND.ember : KIND.none,
           },
     );
     // Seuls les attributs lus par le matériau encré: les maillages fusionnés doivent avoir les mêmes.

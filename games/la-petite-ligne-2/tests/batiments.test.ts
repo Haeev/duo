@@ -30,6 +30,7 @@ const MATERIALS = [
   'volet',
   'vitre',
   'metal',
+  'braise',
 ];
 const WEIGHT_BUDGET = 25_000_000;
 
