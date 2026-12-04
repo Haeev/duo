@@ -39,7 +39,7 @@ Chaque étape porte sa durée estimée (temps de jeu de l'étape elle-même); le
 | **Total des étapes** | 440 + 417 (les huit suites) | **14 h 17** (14 h 22 avec `la-reine`, 06.1) |
 | Hors total | fêtes (08 §5), veilleuses rejouées, cache-cache libre, cartes, collections, déco; les trajets entre étapes, les repas, le sommeil et l'attente de la nuit ne sont pas comptés | à mesurer au prototype |
 
-Lecture: le total des étapes est un peu sous la cible du cahier (15 h, Q9); l'écart (43 min) devrait être couvert par les trajets et l'attente de la nuit, sans ajouter d'étape. C'est une estimation, à mesurer au prototype avant d'en conclure. L'histoire est plus courte que les 8 h 30 annoncés en 01: les chantiers et les doubles présentations ont été raccourcis (décision f).
+Lecture: le total des étapes est un peu sous la cible du cahier (15 h, Q9); l'écart (43 min) devrait être couvert par les trajets et l'attente de la nuit, sans ajouter d'étape. C'est une estimation, à mesurer au prototype avant d'en conclure. L'histoire est plus courte que les 8 h 30 estimés à la relecture du 2026-12-04: les chantiers et les doubles présentations ont été raccourcis (décision f), et A4.2 et A5.5 ne sont plus comptés deux fois.
 
 ## 1. Ressources de l'histoire: où se trouve quoi, à quel moment
 
@@ -375,14 +375,14 @@ Le **Règlement de la halte de nuit** liste ce qu'il faut pour que l'autorail s'
 
 - **Déclencheur**: le premier samedi au moins deux jours après `combe.acte5.fini` (le temps que la lettre d'Émile arrive), à 16 h: **le train des retours** (Rosalie, locomotive Georgette) arrive. Les invités de Hautefonte, venus le matin par le train de nuit de la voie 9 bis (A4.1b), attendent sur le quai.
 - **Objectif**: « Accueille le train du samedi: tout le monde est venu. »
-- **Ce qu'on fait**: scène d'arrivée en gare, **une vingtaine d'invités**: **Rosalie** (qui n'avait jamais mené un train jusqu'ici), **Firmin, Ambroise, Marthe, Honorine, Lucie, Odette, Colette, Armand, Jeanne, Léon**, et si la fanfare de la halte est fondée (`aubrune.fanfare.fondee`) **Solange, Barnabé, Martial** (Aubrune); **Alphonse Corbière, Clémence Aubier** et, si elle a promis (`hautefonte.zita.promesse`), **Zita Marchetti** (Hautefonte; PROPOSITION 09.2). Les enfants (Jeanne, Léon) **voient les esprits sans lanterne**: ils saluent Titouan et Mélie.
+- **Ce qu'on fait**: scène d'arrivée en gare, **dix-sept invités au plus** (une vingtaine de personnes sur le quai avec Émile et les vivants): **Rosalie** (qui n'avait jamais mené un train jusqu'ici), **Firmin, Ambroise, Marthe, Honorine, Lucie, Odette, Colette, Armand, Jeanne, Léon**, et si la fanfare de la halte est fondée (`aubrune.fanfare.fondee`) **Solange, Barnabé, Martial** (Aubrune); **Alphonse Corbière, Clémence Aubier** et, si elle a promis (`hautefonte.zita.promesse`), **Zita Marchetti** (Hautefonte; PROPOSITION 09.2). Les enfants (Jeanne, Léon) **voient les esprits sans lanterne**: ils saluent Titouan et Mélie.
 - **La nuit** (20 h 30 à 5 h 12): la fête. **Les Veillées d'interprète**, jouées dans l'ordre qui convient (chacune 4 à 6 minutes), chacune seulement si le fait qui la porte existe:
   1. **Firmin et Émile**: pas d'interprète (deux vivants), mais une scène à deux pour la **montre**: **Firmin rend sa montre à Émile**, qu'il remonte chaque matin depuis que les gardes sont venus (D-44). Puis **Firmin et Théophile**, par les joueurs: le stagiaire des étés 1966 à 1969 salue son vieux chef (Théophile, s'il a été retenu: s'il est parti, c'est Émile qui parle à sa place, sans interprète: l'adieu n'attend pas).
   2. **Lucie et Anselme** (D-45), avec la décharge et le « Ha! » partagé (si `combe.facteur.cloture`).
   3. **Marthe et Célestin** (D-46), avec le « h » (si la carte de Marthe a été lue à Célestin).
   4. **Honorine contre Oscar** aux cartes, Veillée n° 14 comique (elle triche mieux; si `combe.donne.excuse`).
   5. **Répliques de présence**, sans Veillée (scènes déjà jouées ou entre vivants): Ambroise devant sa pendule, Armand et Clothilde, Margaux et Clothilde (la craie), Roland et les enfants (si leur suite est faite); si Zita est venue et que Hugo est monté, ils dansent enfin « La Dernière ».
-- **5 h 12**: **le deuxième départ**: Anselme et Célestin montent après leurs Veillées; les autres selon la page « Voyageurs ». Avant le départ, Corbière règle à Anatole les quatorze billets N.S.T. (« C'est réglé. Article 12. »); il n'est pas sur la liste des voyageurs. Marthe sonne la **cloche des brumes**: un coup, trois respirations, un coup. Anatole, qui descend déjà de l'autorail à Aubrune et au premier départ, **pour la première fois reste après le départ et demande un thé**. Le décor (les trois lieux): au loin, les lumières de la ligne s'allument une à une jusqu'à Aubrune, dont celle de la halte des Genêts (cinématique de 20 secondes).
+- **5 h 12**: **le deuxième départ**: Anselme (si sa suite est finie) et Célestin, qui reçoit son billet à la fin de sa Veillée, montent après leurs Veillées; les autres selon la page « Voyageurs ». Avant le départ, Corbière règle à Anatole les quatorze billets N.S.T. (« C'est réglé. Article 12. »); il n'est pas sur la liste des voyageurs. Marthe sonne la **cloche des brumes**: un coup, trois respirations, un coup. Anatole, qui descend déjà de l'autorail à Aubrune et au premier départ, **pour la première fois reste après le départ et demande un thé**. Le décor (les trois lieux): au loin, les lumières de la ligne s'allument une à une jusqu'à Aubrune, dont celle de la halte des Genêts (cinématique de 20 secondes).
 - **Décision à deux (Émile)**: Anatole demande: « Où le chef de ligne passe-t-il sa retraite? » Les deux joueurs doivent **choisir ensemble**: **rentrer à Aubrune** avec Firmin, ou **rester chef de gare** de Combe. Aucune option n'est mauvaise.
 
 | Choix | Ce que le lieu garde |
@@ -431,7 +431,7 @@ Ne sont plus ⚑, parce qu'un joueur seul peut les faire (plus lentement): A2.6 
 | 4 | Gaétan | Hugo | `bien-fendu`, suite de Gaétan (clocheton C2, nuit, acte 4) |
 | 5 | Amédée | Simone | `la-baguette-baissee`, suite du bal (kiosque L1, nuit) |
 | 6 | Joseph, Léontine | Fabrice | `la-baguette-baissee`, suite du bal (kiosque L1, même nuit) |
-| 7 | Théophile | Jacqueline | `la-lecture`, suite de Théophile (quai T1, entre 20 h 30 et 23 h, une nuit avant le premier départ) |
+| 7 | Théophile | Jacqueline | `la-lecture`, suite de Théophile (quai T1, entre 20 h 30 et 23 h, n'importe quelle nuit avant le premier départ) |
 | 8 | Titouan, Mélie | Roland | `la-grande-cachette`, suite des enfants (école L5, sous l'escalier, nuit) |
 | 9 | Clothilde | Margaux | `la-craie`, suite des enfants (école L5, nuit) |
 | 10 | Anselme | Lucie | Grande Veillée (poste G3) |
