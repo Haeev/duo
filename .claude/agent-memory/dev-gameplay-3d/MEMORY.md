@@ -9,6 +9,9 @@ Apprentissages durables et vérifiés. Ni avancement ni secret.
 - Un lit de 1 x 2 tourné d'un quart (rotation 1 ou 3) doit avoir son centre sur une demi-case dans le sens de la longueur ET entier dans l'autre: `--contre-mur ouest --le-long 3` donne (1; 3), refusé par `controler_plan.py` de `pnpm lieu --verifier` (« posé à cheval »); `--le-long 3.5` donne (1; 3,5). Toujours finir par `pnpm lieu <lieu> --verifier`, pas seulement `pnpm coherence`.
 - `pnpm coherence` lit le disque, pas les opérations en mémoire: `enregistrer` d'abord. Un lit dans une pièce qui n'est pas une `chambre` lève `piece-adaptee`: ajouter `chambre` aux `fonctions` de la pièce quand c'est vrai (Basile dort dans son atelier), plutôt qu'une exception.
 - Un point d'intérieur ne se pose pas par l'Atelier (`poser` ne pose que des meubles): pour `home`, réutiliser un point existant de la même pièce que le lit.
+- Nouvelle pièce de logement à chantier (vérifié le 2026-12-04): la page refuse de charger si le `site` nommé n'est pas sur la carte, et refuse de poser une ardoise qu'aucune pièce ne nomme. Poser un substitut (un `seau`) par l'Atelier, enregistrer, puis changer le seul `type` à la main et remettre `site`. Une opération refusée laisse un reste en mémoire (`comparer` échoue): `pnpm atelier arreter`. L'Atelier n'écrit pas `when` ni `jeu.when` dans un intérieur: à la main, sans toucher aux coordonnées.
+- `controler_plan.py`: un objet mural ne pend qu'au mur nord (rotation 0) ou est (rotation 3), les seuls dessinés à la caméra du jeu; son contrôle d'accès ignore les conditions (deux ardoises jamais présentes ensemble peuvent enfermer un meuble). `place-libre` veut toutes les cases libres dans une zone de 6 cases ou moins.
+- `construire.sh` des récoltables filtre la sortie: une erreur Python n'y paraît pas et rien n'est écrit. Lancer `duo-python construire.py --sortie <scratchpad>` pour voir la trace.
 
 ## Habitants: la nuit chez soi (vérifié le 2026-12-04)
 

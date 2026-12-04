@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "savon-parfume",
+  "name": "Savon parfumé",
+  "family": "supply",
+  "stack": 5,
+  "food": null,
+  "tool": null,
+  "soap": {
+    "bond": 1.3
+  }
+}

@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 171 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 173 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -66,6 +66,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `baquet` | Baquet | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | relieve | 2 | 0 |
 | `baquet-de-lessive` | Baquet de lessive | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | - | 3 | 0 |
 | `baquet-essai` | Baquet | toilette | sans modèle | 1 x 1 | relieve | 0 | 1 |
+| `douche` | Douche | douche | 0,88 x 0,91 x 2,06 | 1 x 1 | relieve | 1 | 0 |
 | `miroir` | Miroir sur pied | miroir | 0,85 x 0,47 x 1,64 | 1 x 1 | mirror | 2 | 0 |
 | `applique` | Applique | mural | 0,14 x 0,17 x 1,66 | 1 x 1 | - | 0 | 0 |
 | `cadre-essai` | Cadre du quai | mural | sans modèle | 1 x 1 | - | 0 | 1 |
@@ -108,6 +109,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 11 | 0 |
 | `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,36 | 1 x 1 | - | 11 | 0 |
 | `panier-a-linge` | Panier à linge | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | - | 14 | 0 |
+| `porte-serviette` | Porte-serviette | appoint | 0,49 x 0,28 x 1 | 1 x 1 | - | 1 | 0 |
 | `sacs-de-farine` | Sacs de farine | appoint | 0,87 x 0,75 x 0,4 | 1 x 1 | - | 2 | 0 |
 | `seau` | Seau | appoint | 0,31 x 0,3 x 0,41 | 1 x 1 | - | 21 | 0 |
 | `tas-de-bois` | Tas de bois | appoint | 0,88 x 0,5 x 0,79 | 1 x 1 | gather | 3 | 0 |
@@ -116,7 +118,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tonneau-des-quilles` | Tonneau des quilles | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | skittles | 1 | 0 |
 | `tonnelet` | Tonnelet | appoint | 0,48 x 0,49 x 0,48 | 1 x 1 | - | 14 | 0 |
 | `ardoise-a-craie` | Ardoise à craie | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 3 | 0 |
-| `ardoise-de-chantier` | Ardoise de chantier | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | worksite | 6 | 0 |
+| `ardoise-de-chantier` | Ardoise de chantier | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | worksite | 7 | 0 |
 | `panneau-d-affichage` | Panneau d'affichage | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 2 | 0 |
 | `trophee-tenues` | Mannequin de couture | panneau | 0,5 x 0,5 x 1,6 | 1 x 1 | - | 0 | 0 |
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |

@@ -1064,8 +1064,11 @@ from plantes import PORTS  # noqa: E402
 from fetes import FAMILLES_FETES  # noqa: E402
 # Mobilier repris de l'ancienne chaîne (lits, armoire, voiture du train): `mobilier.py`.
 from mobilier import FAMILLES_MOBILIER  # noqa: E402
+# Salle d'eau de la maison du garde (douche, porte-serviette): `salle_d_eau.py`.
+from salle_d_eau import FAMILLES_SALLE_D_EAU  # noqa: E402
 
 FAMILLES.update(FAMILLES_MOBILIER)
+FAMILLES.update(FAMILLES_SALLE_D_EAU)
 FAMILLES.update(FAMILLES_AMENAGEMENTS)
 
 FAMILLES.update(FAMILLES_INTERIEURS)

@@ -14,7 +14,7 @@
   "forge": {"nom": "forge", "dit": "on y chauffe et on y bat le fer", "attend": [{"dit": "un foyer", "familles": ["cuisson"]}, {"dit": "une enclume ou un établi", "familles": ["poste", "plan-de-travail"]}]},
   "fournil": {"nom": "fournil", "dit": "on y pétrit et on y cuit le pain", "attend": [{"dit": "un four", "familles": ["cuisson"]}, {"dit": "un pétrin ou un plan de travail", "familles": ["plan-de-travail", "table"]}]},
   "reserve": {"nom": "réserve", "dit": "on y entrepose", "attend": [{"dit": "de quoi ranger (coffre, armoire, caisse, tonneau)", "familles": ["coffre", "armoire", "appoint"]}]},
-  "salle-d-eau": {"nom": "salle d'eau", "dit": "on s'y lave", "attend": [{"dit": "de quoi se laver", "familles": ["toilette"]}]},
+  "salle-d-eau": {"nom": "salle d'eau", "dit": "on s'y lave", "attend": [{"dit": "de quoi se laver", "familles": ["toilette", "douche"]}]},
   "salon-de-coiffure": {"nom": "salon de coiffure", "dit": "on s'y fait coiffer assis devant un miroir", "attend": [{"dit": "un siège", "familles": ["siege"]}, {"dit": "un miroir", "familles": ["miroir"]}]},
   "cabine-d-essayage": {"nom": "cabine d'essayage", "dit": "on s'y change et on s'y regarde", "attend": [{"dit": "un miroir", "familles": ["miroir"]}]},
   "lieu-de-culte": {"nom": "nef", "dit": "les fidèles assis face au chœur", "attend": [{"dit": "des bancs", "familles": ["banc"], "nombre": 2}]},

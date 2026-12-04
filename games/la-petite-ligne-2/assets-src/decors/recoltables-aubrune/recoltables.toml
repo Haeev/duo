@@ -32,6 +32,7 @@ vehicule = "aubrune-trains"
 fete = "aubrune-fetes"
 voie = "aubrune-lisieres"
 mobilier = "aubrune-mobilier"
+salle-d-eau = "aubrune-salle-d-eau"
 
 # Plafonds de triangles. Culture: par plant (`plants` du manifeste), le modèle est une case de 1 m.
 [budgets]
@@ -62,6 +63,8 @@ fete = 600
 voie = 240
 # Mobilier repris de l'ancienne chaîne (lits, armoire, voiture du train...): `mobilier.py`.
 mobilier = 900
+# Salle d'eau de la maison du garde (douche, porte-serviette): `salle_d_eau.py`.
+salle-d-eau = 600
 
 # ---------------------------------------------------------------- matériaux (noms stables)
 # Le rendu encré tire du NOM la couche de traits et la prise au vent (`nature`: leaf = feuillage
@@ -1844,6 +1847,21 @@ famille = "mobilier"
 sorte = "meules"
 graine = 1613
 pourquoi = "meules du moulin de la Vanne (2 x 2 cases, 1,88 m): archure cerclée sur un socle de madriers, courante vue de dessus, trémie sur son cadre à l'aplomb de l'oeillard"
+
+# Salle d'eau de la maison du garde (2026-12-04): fiches `douche` et `porte-serviette`.
+[[modeles]]
+id = "douche"
+famille = "salle-d-eau"
+sorte = "douche"
+graine = 1801
+pourquoi = "douche d'une case, dos au mur: bac de zinc de 0,88 m et son caillebotis, tuyau de cuivre qui sort du sol derrière le bac, robinet à 1,05 m, pomme d'arrosoir à 1,91 m au-dessus du milieu du bac, tringle en U à 2,05 m sur deux montants (sous une porte de 2,10 m), rideau crème tiré à gauche"
+
+[[modeles]]
+id = "porte-serviette"
+famille = "salle-d-eau"
+sorte = "porte-serviette"
+graine = 1803
+pourquoi = "valet de toilette sur pied (0,5 m de large, 1 m de haut): deux patins, deux montants, deux barres, une serviette crème à deux bandes bleues pliée sur celle du haut"
 
 # Trophées de collection (2026-12-04): fiches `trophee-*`, 400 triangles au plus chacun.
 [[modeles]]

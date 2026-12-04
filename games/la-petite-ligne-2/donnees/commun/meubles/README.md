@@ -16,7 +16,7 @@ Une fiche par meuble (`<id>.json`, gabarit `donnees/_gabarits/meuble.jsonc`, rec
 
 ## La règle de pose d'un meuble (champ `placement`)
 
-1. Chaque fiche dit sa famille: `"placement": { "family": "armoire" }`. La famille donne l'appui, le dégagement, le côté d'usage, ce vers quoi il se tourne, les pièces où il a du sens (`donnees-src/pose/familles.json`, 24 familles, chacune avec sa phrase `dit`).
+1. Chaque fiche dit sa famille: `"placement": { "family": "armoire" }`. La famille donne l'appui, le dégagement, le côté d'usage, ce vers quoi il se tourne, les pièces où il a du sens (`donnees-src/pose/familles.json`, 27 familles, chacune avec sa phrase `dit`).
 2. Une exception s'écrit à côté de la famille, et seulement elle: `{ "family": "siege", "support": "side" }` pour une banquette qui se colle au mur. Vocabulaire commenté: `donnees/_gabarits/meuble.jsonc`; schéma: `src/donnees/schemas/placement.ts`.
 3. Un meuble à plateau (`top`) précise son emprise réelle quand le modèle est plus étroit que ses cases: `"tabletop": { "width": 1.87, "depth": 0.62, "shift": -0.13 }` (`shift` négatif: plateau décalé vers le dos). Un objet posé précise son encombrement: `"extent": 0.4, "depth": 0.15`.
 4. Une famille qui manque s'ajoute dans `familles.json` (une entrée, une phrase `dit`): aucun code à toucher. Une fiche qui nomme une famille inconnue est refusée.

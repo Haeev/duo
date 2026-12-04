@@ -113,6 +113,14 @@ export const ItemSchema = v.strictObject({
       carry: v.exactOptional(HeldCarrySchema),
     }),
   ),
+  /**
+   * Savon (cahier 4.4): sur soi à la fin d'une toilette qui le prend (brique `relieve` à `soap`),
+   * un exemplaire s'use et le bonus d'amitié du palier « Soigné » de l'hygiène vaut `bond` tant
+   * que la jauge reste dans ce palier. Moteur: `simulation/besoins/parfum.ts`.
+   */
+  soap: v.exactOptional(
+    v.strictObject({ bond: v.pipe(FiniteSchema, v.minValue(1), v.maxValue(1.5)) }),
+  ),
   /** Repas spécial (pile de 1): servi à table aux deux joueurs assis, il donne ce bonus. Absent: plat ordinaire. */
   meal: v.exactOptional(v.strictObject({ perk: MealPerkSchema })),
   /**

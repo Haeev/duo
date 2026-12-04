@@ -53,6 +53,8 @@ export const BRICK_SCHEMAS = [
     need: NeedIdSchema,
     amount: v.pipe(FiniteSchema, v.minValue(1), v.maxValue(100)),
     cap: v.pipe(FiniteSchema, v.minValue(1), v.maxValue(100)),
+    /** La toilette prend un savon du sac (objet à `soap`) quand la jauge atteint `cap`: douche, bain. */
+    soap: v.exactOptional(v.literal(true)),
   }),
   /** S'asseoir: on y reste jusqu'à donner une direction; le sommeil remonte doucement (sieste). */
   v.strictObject({
