@@ -11,7 +11,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | Identifiant | Nom | Famille | Modèle (m) | Emprise | Briques | Poses | Constats |
 |---|---|---|---|---|---|---|---|
 | `banquette-de-train` | Banquette de train | siege | 1 x 0,64 x 1,22 | 1 x 1 | sit | 0 | 0 |
-| `chaise` | Chaise | siege | 0,43 x 0,42 x 0,92 | 1 x 1 | sit | 14 | 0 |
+| `chaise` | Chaise | siege | 0,43 x 0,42 x 0,92 | 1 x 1 | sit | 16 | 0 |
 | `chaise-essai` | Chaise paillée | siege | sans modèle | 1 x 1 | sit | 0 | 2 |
 | `tabouret-de-ferme` | Tabouret de ferme | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 7 | 0 |
 | `tabouret-miel` | Tabouret miel | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
@@ -25,7 +25,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tablette` | Tablette | table | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
 | `table-de-chevet-miel` | Table de chevet miel | chevet | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
 | `table-de-chevet-sauge` | Table de chevet sauge | chevet | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
-| `armoire` | Armoire | armoire | 0,99 x 0,61 x 1,95 | 1 x 1 | store | 4 | 0 |
+| `armoire` | Armoire | armoire | 0,99 x 0,61 x 1,95 | 1 x 1 | store | 5 | 0 |
 | `etagere-miel` | Étagère miel | armoire | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 0 | 1 |
 | `etagere-sauge` | Étagère sauge | armoire | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 0 | 1 |
 | `vaisselier` | Vaisselier | armoire | 1,38 x 0,5 x 2,1 | 2 x 1 | - | 1 | 1 |
@@ -36,7 +36,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `coffre-deco-essai` | Coffre de chêne | coffre | sans modèle | 1 x 1 | store | 0 | 1 |
 | `cuisiniere` | Cuisinière | cuisson | 0,86 x 0,62 x 1,9 | 1 x 1 | cook | 4 | 0 |
 | `four` | Four | cuisson | 0,92 x 0,94 x 1,95 | 1 x 1 | cook | 2 | 0 |
-| `rechaud` | Réchaud | cuisson | 0,66 x 0,58 x 0,9 | 1 x 1 | cook | 1 | 0 |
+| `rechaud` | Réchaud | cuisson | 0,66 x 0,58 x 0,9 | 1 x 1 | cook | 2 | 0 |
 | `poele` | Poêle à bois | chauffage | 0,56 x 0,77 x 2,42 | 1 x 1 | - | 3 | 1 |
 | `etabli` | Établi | plan-de-travail | 1,91 x 0,82 x 0,97 | 2 x 1 | craft | 0 | 0 |
 | `plan-de-travail` | Plan de travail | plan-de-travail | 1,87 x 0,62 x 1 | 2 x 1 | cook | 5 | 0 |
@@ -61,13 +61,13 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `baquet` | Baquet | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | relieve | 1 | 0 |
 | `baquet-de-lessive` | Baquet de lessive | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | - | 1 | 0 |
 | `baquet-essai` | Baquet | toilette | sans modèle | 1 x 1 | relieve | 0 | 1 |
-| `miroir` | Miroir sur pied | miroir | 0,85 x 0,47 x 1,64 | 1 x 1 | mirror | 1 | 0 |
+| `miroir` | Miroir sur pied | miroir | 0,85 x 0,47 x 1,64 | 1 x 1 | mirror | 2 | 0 |
 | `applique` | Applique | mural | 0,14 x 0,17 x 1,66 | 1 x 1 | - | 0 | 0 |
 | `cadre-essai` | Cadre du quai | mural | sans modèle | 1 x 1 | - | 0 | 1 |
 | `cadre-ovale` | Médaillon ovale | mural | 0,38 x 0,06 x 1,88 | 1 x 1 | - | 2 | 0 |
 | `cadre-paysage` | Paysage encadré | mural | 0,67 x 0,04 x 1,81 | 1 x 1 | - | 5 | 0 |
 | `cadre-portrait` | Portrait encadré | mural | 0,37 x 0,04 x 1,86 | 1 x 1 | - | 6 | 0 |
-| `etagere-murale` | Étagère garnie | mural | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 18 | 1 |
+| `etagere-murale` | Étagère garnie | mural | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 19 | 1 |
 | `horloge-murale` | Horloge murale | mural | 0,36 x 0,13 x 2,25 | 1 x 1 | - | 8 | 0 |
 | `lanterne-de-porte` | Lanterne de porte | mural | 0,38 x 0,53 x 2,62 | 1 x 1 | - | 3 | 0 |
 | `patere` | Patère et manteaux | mural | 0,94 x 0,32 x 1,75 | 1 x 1 | - | 12 | 0 |
@@ -89,7 +89,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tapis-long` | Chemin de couloir | tapis | 2,72 x 0,72 x 0,01 | 3 x 1 | - | 7 | 0 |
 | `tapis-rond` | Tapis rond tressé | tapis | 1,8 x 1,76 x 0,01 | 2 x 2 | - | 5 | 0 |
 | `balai` | Balai | appoint | 0,24 x 0,24 x 1,4 | 1 x 1 | - | 13 | 0 |
-| `buches-d-interieur` | Bûches rangées | appoint | 0,63 x 0,58 x 0,56 | 1 x 1 | - | 14 | 0 |
+| `buches-d-interieur` | Bûches rangées | appoint | 0,63 x 0,58 x 0,56 | 1 x 1 | - | 15 | 0 |
 | `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 10 | 0 |
 | `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,36 | 1 x 1 | - | 11 | 0 |
 | `panier-a-linge` | Panier à linge | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | - | 13 | 0 |

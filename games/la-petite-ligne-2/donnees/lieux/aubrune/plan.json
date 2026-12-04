@@ -4704,7 +4704,7 @@
     {
       "id": "baquet-margot",
       "type": "baquet-de-lessive",
-      "modele": "tub",
+      "modele": "wash-tub",
       "x": 202,
       "y": 143.5,
       "rotation": 0,
@@ -6169,7 +6169,7 @@
     {
       "id": "berge-coquilles-gue-1",
       "type": "coquilles-de-greve",
-      "modele": "stone-b",
+      "modele": "shore-shells",
       "x": 187.5,
       "y": 129.5,
       "rotation": 0,
@@ -6180,7 +6180,7 @@
     {
       "id": "berge-coquilles-gue-2",
       "type": "coquilles-de-greve",
-      "modele": "stone-b",
+      "modele": "shore-shells",
       "x": 190.5,
       "y": 129.5,
       "rotation": 0,
@@ -6191,7 +6191,7 @@
     {
       "id": "berge-galets-gue",
       "type": "galets-veines",
-      "modele": "stone-c",
+      "modele": "veined-pebbles",
       "x": 192.5,
       "y": 129.5,
       "rotation": 0,
@@ -6213,7 +6213,7 @@
     {
       "id": "berge-tessons-lavoir",
       "type": "tessons-du-lavoir",
-      "modele": "stone-b",
+      "modele": "laundry-shards",
       "x": 225.5,
       "y": 119.5,
       "rotation": 0,
@@ -6224,7 +6224,7 @@
     {
       "id": "berge-tessons-rigole",
       "type": "tessons-du-lavoir",
-      "modele": "stone-b",
+      "modele": "laundry-shards",
       "x": 226.5,
       "y": 128.5,
       "rotation": 0,
@@ -6235,7 +6235,7 @@
     {
       "id": "berge-plumes-aval",
       "type": "plumes-de-heron",
-      "modele": "wild-herbs",
+      "modele": "heron-feathers",
       "x": 264.5,
       "y": 130.5,
       "rotation": 0,
@@ -6257,7 +6257,7 @@
     {
       "id": "berge-coquilles-ile",
       "type": "coquilles-de-greve",
-      "modele": "stone-b",
+      "modele": "shore-shells",
       "x": 37.5,
       "y": 146.5,
       "rotation": 0,
@@ -6268,7 +6268,7 @@
     {
       "id": "berge-galets-ile",
       "type": "galets-veines",
-      "modele": "stone-c",
+      "modele": "veined-pebbles",
       "x": 46.5,
       "y": 146.5,
       "rotation": 0,
@@ -6279,7 +6279,7 @@
     {
       "id": "berge-mulettes-anse-1",
       "type": "mulettes-du-bief",
-      "modele": "stone-b",
+      "modele": "river-mussels",
       "x": 48.5,
       "y": 141.5,
       "rotation": 0,
@@ -6290,7 +6290,7 @@
     {
       "id": "berge-mulettes-anse-2",
       "type": "mulettes-du-bief",
-      "modele": "stone-b",
+      "modele": "river-mussels",
       "x": 52.5,
       "y": 141.5,
       "rotation": 0,
@@ -6301,7 +6301,7 @@
     {
       "id": "berge-plumes-anse",
       "type": "plumes-de-heron",
-      "modele": "wild-herbs",
+      "modele": "heron-feathers",
       "x": 56.5,
       "y": 141.5,
       "rotation": 0,
@@ -6323,7 +6323,7 @@
     {
       "id": "berge-limnees-etang-o",
       "type": "limnees-de-l-etang",
-      "modele": "stone-b",
+      "modele": "pond-snails",
       "x": 230.5,
       "y": 46.5,
       "rotation": 0,
@@ -6334,7 +6334,7 @@
     {
       "id": "berge-limnees-etang-e",
       "type": "limnees-de-l-etang",
-      "modele": "stone-b",
+      "modele": "pond-snails",
       "x": 242.5,
       "y": 46.5,
       "rotation": 0,
@@ -6345,7 +6345,7 @@
     {
       "id": "berge-plumes-etang",
       "type": "plumes-de-heron",
-      "modele": "wild-herbs",
+      "modele": "heron-feathers",
       "x": 234.5,
       "y": 47.5,
       "rotation": 0,

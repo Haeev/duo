@@ -63,7 +63,7 @@ Famille siege, modèle `chaise-essai` (sans modèle), emprise 1 x 1, 0 pose(s) d
 
 ### `etagere-murale` (Étagère garnie)
 
-Famille mural, modèle `wall-shelf` (0,84 x 0,22 x 1,72), emprise 1 x 1, 18 pose(s) dans Aubrune.
+Famille mural, modèle `wall-shelf` (0,84 x 0,22 x 1,72), emprise 1 x 1, 19 pose(s) dans Aubrune.
 
 - erreur `plateau-trop-grand`: plateau plus grand que le modèle: profondeur 0,9 m pour 0,22 m
 
