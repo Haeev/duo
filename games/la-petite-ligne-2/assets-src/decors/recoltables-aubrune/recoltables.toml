@@ -1476,8 +1476,7 @@ budget = 200
 famille = "objet"
 sorte = "corde-de-cloche"
 graine = 1809
-appui = "mur"
-pourquoi = "corde du sonneur lovée sur un crochet de fer scellé à 1,75 m dans le mur du clocher, le bout pendant"
+pourquoi = "corde du sonneur pendue du plafond (haut du modèle au plafond, 2,4 m), à 0,3 m du bâti de la cloche: poulie de fer scellée en haut, corde de chanvre droite, origine au bout pendant, poignée de laine de 30 cm entre 0,15 et 0,45 m du modèle (1,15 à 1,45 m du sol sous un plafond de 3,4 m: hauteur de main), bout à 1 m du sol"
 
 [[modeles]]
 id = "travel-trunk"
@@ -1995,7 +1994,7 @@ id = "douche"
 famille = "salle-d-eau"
 sorte = "douche"
 graine = 1801
-pourquoi = "douche d'une case, dos au mur: bac de zinc de 0,88 m et son caillebotis, tuyau de cuivre qui sort du sol derrière le bac, robinet à 1,05 m, pomme d'arrosoir à 1,91 m au-dessus du milieu du bac, tringle en U à 2,05 m sur deux montants (sous une porte de 2,10 m), rideau crème tiré à gauche"
+pourquoi = "cabine de douche d'une case, dos au mur: bac de zinc de 0,88 m et son caillebotis, tuyau de cuivre derrière le bac, robinet à 1,05 m, pomme d'arrosoir à 1,91 m au-dessus du milieu du bac; tringle en L à 2,05 m sur les deux côtés libres (sous une porte de 2,10 m), rideau de toile crème tiré aux trois quarts, ouverture de 36 cm côté cloison, on entre par devant"
 
 [[modeles]]
 id = "porte-serviette"
@@ -2192,17 +2191,18 @@ pourquoi = "soufflet de forge en poire (0,78 m) sur son bâti, buse de fer vers 
 id = "mill-shaft"
 famille = "mobilier"
 sorte = "arbre-de-roue"
+appui = "mur"
 graine = 2107
 budget = 250
-pourquoi = "arbre de roue de chêne (34 cm, axe à 2,20 m) qui sort du mur sud du moulin vers les meules, deux frettes de fer, pilier de chêne et coussinet"
+pourquoi = "tronçon d'arbre de roue en chêne (34 cm, 90 cm de long, axe à 2,20 m) qui sort du mur sud du moulin, deux frettes de fer, palier de fer sur une console de chêne scellée au mur (aucun pilier au sol, une case de 1 m)"
 
 [[modeles]]
 id = "mill-flume"
 famille = "mobilier"
-sorte = "goulotte-du-moulin"
+sorte = "coursier-du-moulin"
 graine = 2109
 budget = 500
-pourquoi = "goulotte de bois (60 cm de large, 5,35 m) qui verse l'eau au sommet de la roue, fond à 7,12 m, sur deux portiques qui enjambent la roue"
+pourquoi = "coursier bas du moulin (remplace la goulotte haute, sans source d'eau au plan): auge de bois de 1,32 m sur 4,2 m posée au sol sous la roue, eau à 57 cm (le bas des aubes est à 45 cm), vanne à crémaillère levée de 30 cm, manivelle à 1,12 m; origine au pied de l'axe de la roue"
 
 [[modeles]]
 id = "switch-lever"
@@ -2219,3 +2219,45 @@ sorte = "portillon-double"
 graine = 2113
 budget = 500
 pourquoi = "portillon de jardin à deux vantaux à claire-voie (2 x 1 cases), 1,10 m comme la clôture, lisses aux hauteurs de ses lisses, vantail ouest entrouvert"
+
+# Revue 2b (2026-12-04, `decors_revue2b.py`): fiches `roseaux`, `nenuphars`, `bois-echoue`,
+# `beche-plantee`, `arrosoir-de-zinc`; le coursier ci-dessus remplace la goulotte. Rien n'est posé.
+[[modeles]]
+id = "reeds"
+famille = "mobilier"
+sorte = "roseaux"
+graine = 2301
+budget = 450
+pourquoi = "touffe de roseaux et de massettes de 1,6 à 2 m sur une motte de vase: feuilles en lames de 1 à 1,5 m, cinq tiges de massette, têtes brunes de 26 cm"
+
+[[modeles]]
+id = "water-lilies"
+famille = "mobilier"
+sorte = "nenuphars"
+graine = 2303
+budget = 250
+pourquoi = "plaque de quatre feuilles de nénuphar (46 à 55 cm) et d'une fleur de 20 cm, à plat sur l'eau: origine au ras de l'eau, à poser sur une case d'eau"
+
+[[modeles]]
+id = "driftwood"
+famille = "mobilier"
+sorte = "bois-echoue"
+graine = 2305
+budget = 300
+pourquoi = "bois flotté gris: branche tordue de 1,25 m (14 cm au gros bout) avec deux ramilles cassées et une petite branche de 70 cm couchée à côté, en diagonale d'une case"
+
+[[modeles]]
+id = "spade"
+famille = "mobilier"
+sorte = "beche-plantee"
+graine = 2307
+budget = 250
+pourquoi = "bêche plantée dans une motte, 1,10 m: manche de frêne, poignée en D, lame de 19 cm dont 15 dépassent, marche de pied, penchée de 5 degrés"
+
+[[modeles]]
+id = "watering-can"
+famille = "mobilier"
+sorte = "arrosoir-de-zinc"
+graine = 2309
+budget = 250
+pourquoi = "arrosoir de zinc de dix litres (25 cm de diamètre, 26 cm de haut), long bec à pomme qui monte à 40 cm, anse arrière et anse de transport"

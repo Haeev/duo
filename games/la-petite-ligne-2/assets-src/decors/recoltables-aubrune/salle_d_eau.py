@@ -8,10 +8,11 @@ Repère des meubles: origine au pied, au centre de la case, dos vers le mur (z =
 Raisons d'être:
 - douche: l'eau arrive par le tuyau de cuivre qui sort du sol derrière le bac (il vient de la
   pompe du jardin), le robinet est à hauteur de main (1,05 m), la pomme d'arrosoir au-dessus du
-  milieu du bac; le bac de zinc retient l'eau et la rend par sa bonde (sous le caillebotis); la
-  tringle est portée par deux montants plantés dans le rebord arrière (le mur du fond n'est pas
-  dessiné à la caméra du jeu: rien n'y est accroché), le rideau pend dedans, au-dessus du rebord,
-  tiré sur le côté gauche pour qu'on voie l'intérieur;
+  milieu du bac; le bac de zinc retient l'eau et la rend par sa bonde (sous le caillebotis). Une
+  cabine (revue visuelle 2, défaut N10, la douche n'était plus ouverte sur la pièce): la tringle
+  court en L sur les deux côtés libres (flanc est et façade), sur trois montants plantés dans les
+  rebords du bac; le rideau de toile, froncé au fond du flanc, couvre le flanc et les trois quarts
+  de la façade; l'ouverture de 36 cm est restée du côté de la cloison, on entre par devant;
 - porte-serviette: un valet sur pied (même raison: pas de mur dessiné où l'accrocher), deux patins,
   deux montants, deux barres enfoncées dans les montants, la serviette pliée sur la barre du haut
   (un pan devant, un pan derrière), à 1 m: on la prend en sortant du bac.
@@ -49,18 +50,34 @@ def _douche(s: Atelier, ctx) -> None:
     # Col de la pomme, puis la pomme d'arrosoir au-dessus du milieu du bac.
     s.tube([(x_t, 1.92, z_t, 0.012), (x_t, 1.99, z_t + 0.02, 0.012), (0.04, 1.99, -0.12, 0.012)], 6, "metal", cuivre, bouts=(True, True))
     colonne(s, 0.04, -0.12, 1.905, 1.982, 0.075, 10, "metal", laiton, r1=0.026, dessus=laiton)
-    # Tringle en U à 2,05 m, portée par deux montants plantés dans le rebord arrière du bac.
+    # Cabine: la douche est dans un angle (dos et flanc ouest du modèle contre des cloisons), la
+    # tringle court en L sur les deux côtés restés libres: le flanc est (x = +0,40) et la façade
+    # (z = +0,40), à 2,05 m. Trois montants plantés dans les rebords du bac la portent: au coin
+    # arrière du flanc, au coin de la façade, et au bout de la façade contre la cloison.
     r = 0.012
-    for x in (-0.4, 0.4):
-        colonne(s, x, -0.44, 0.1, 2.056, 0.011, 6, "metal", laiton)
-    s.tube([(-0.4, 2.05, -0.44, r), (-0.4, 2.05, 0.38, r), (0.4, 2.05, 0.38, r), (0.4, 2.05, -0.44, r)], 6, "metal", laiton, bouts=(True, True))
-    # Rideau tiré à gauche: un pan sur le côté, un pan replié sur le devant, au-dessus du rebord.
-    boite(s, -0.406, -0.394, 0.17, 2.044, -0.05, 0.37, "etoffe", rideau, tremble=0.0, sans="")
-    boite(s, -0.39, -0.16, 0.17, 2.044, 0.374, 0.386, "etoffe", rideau, tremble=0.0, sans="")
-    for z in (0.02, 0.12, 0.22, 0.31):
-        boite(s, -0.4075, -0.4055, 0.18, 2.03, z - 0.008, z + 0.008, "etoffe", pli, tremble=0.0, sans="")
-    for x in (-0.33, -0.24):
-        boite(s, x - 0.008, x + 0.008, 0.18, 2.03, 0.3855, 0.3875, "etoffe", pli, tremble=0.0, sans="")
+    for x, z in ((0.4, -0.44), (0.4, 0.4), (-0.4, 0.4)):
+        colonne(s, x, z, 0.1, 2.056, 0.011, 6, "metal", laiton)
+    s.tube([(0.4, 2.05, -0.44, r), (0.4, 2.05, 0.4, r), (-0.4, 2.05, 0.4, r)], 6, "metal", laiton, bouts=(True, True))
+    # Rideau de toile tiré aux trois quarts: froncé au fond du flanc est, il couvre tout le flanc et
+    # la façade jusqu'à x = -0,04; l'ouverture de 36 cm reste côté cloison, par où l'on entre.
+    # Le bas pend à 17 cm du sol (au-dessus du rebord de 12 cm): l'eau reste dans le bac.
+    haut, bas = 2.044, 0.17
+    boite(s, 0.394, 0.406, bas, haut, -0.3, 0.397, "etoffe", rideau, tremble=0.0, sans="")
+    boite(s, -0.04, 0.404, bas, haut, 0.394, 0.406, "etoffe", rideau, tremble=0.0, sans="")
+    # Ourlet du haut, plus sombre, sous la tringle: on voit que la toile y est accrochée.
+    boite(s, 0.391, 0.409, haut - 0.07, haut, -0.3, 0.399, "etoffe", pli, tremble=0.0, sans="")
+    boite(s, -0.04, 0.407, haut - 0.07, haut, 0.391, 0.409, "etoffe", pli, tremble=0.0, sans="")
+    # Plis verticaux, côté dehors (la caméra regarde du sud-ouest ou du sud): sur la façade et sur
+    # le flanc, plus serrés et plus épais au froncé.
+    for x in (0.33, 0.24, 0.15, 0.08):
+        boite(s, x - 0.012, x + 0.012, bas + 0.02, haut - 0.075, 0.406, 0.416, "etoffe", pli, tremble=0.0, sans="")
+    for z in (0.31, 0.16, 0.01):
+        boite(s, 0.406, 0.416, bas + 0.02, haut - 0.075, z - 0.012, z + 0.012, "etoffe", pli, tremble=0.0, sans="")
+    for k, z in enumerate((-0.24, -0.2, -0.16, -0.12)):
+        boite(s, 0.406, 0.426 if k % 2 == 0 else 0.419, bas + 0.02, haut - 0.075, z - 0.016, z + 0.016, "etoffe", pli if k % 2 == 0 else rideau, tremble=0.0, sans="")
+    # Bord libre de la façade, froncé aussi: deux plis épais qui bordent l'ouverture.
+    for x in (-0.018, 0.02):
+        boite(s, x - 0.014, x + 0.014, bas + 0.02, haut - 0.075, 0.406, 0.424, "etoffe", pli, tremble=0.0, sans="")
 
 
 def _porte_serviette(s: Atelier, ctx) -> None:

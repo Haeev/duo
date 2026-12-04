@@ -95,21 +95,33 @@ def _echelle(s, ctx):
         boite(s, -0.225, 0.225, y - 0.015, y + 0.015, z - 0.013, z + 0.013, "bois", bois[(1 + k) % len(bois)], sans="", tremble=0.0)
 
 
-def _corde(s, ctx):
-    # Corde du sonneur lovée sur un crochet de fer scellé dans le mur (à 1,75 m: on l'attrape sans
-    # se hausser): deux tours et demi d'un chanvre de 4 cm, le bout pend le long du mur.
+def _corde_brute(s, ctx):
+    # Corde du sonneur, pendue du plafond (le rendu colle le haut du modèle au plafond): origine sur
+    # l'axe de la corde, 2,4 m de haut. Une poulie de fer sous une chape scellée en haut, la corde
+    # de chanvre (4 cm) qui en descend tout droit, une poignée de laine rouge et crème (le « sally »,
+    # 30 cm, de 1,15 à 1,45 m: à hauteur de main), et le bout de la corde qui pend jusqu'à 1 m du sol.
     fer = ctx.un("fer")
     chanvre = ctx.un("paille", 1)
-    boite(s, -0.05, 0.05, 1.69, 1.81, MUR, MUR + 0.015, "metal", fer, sans="", tremble=0.0)
-    s.tube([(0, 1.75, MUR + 0.01, 0.014), (0, 1.75, MUR + 0.3, 0.014), (0, 1.78, MUR + 0.33, 0.011)], 5, "metal", fer, bouts=(True, True))
-    cy, rayon, pas, r = 1.652, 0.13, 0.046, 0.022
-    pts = []
-    for i in range(16):
-        t = math.pi / 2 + i / 6 * math.tau
-        pts.append((math.cos(t) * rayon, cy + math.sin(t) * rayon, MUR + 0.06 + pas * i / 6, r))
-    s.tube(pts, 4, "etoffe", chanvre, bouts=(True, True))
-    xb, yb, zb, _ = pts[-1]
-    s.tube([(xb, yb + 0.01, zb, r), (xb, 1.1, zb, r)], 4, "etoffe", chanvre, bouts=(False, True))
+    laine = ctx.un("peint_rouge")
+    creme = ctx.un("creme")
+    boite(s, -0.045, 0.045, 3.37, 3.4, -0.05, 0.05, "metal", fer, sans="", tremble=0.0)
+    for sx in (-1, 1):
+        xa, xb = sorted((sx * 0.045, sx * 0.03))
+        boite(s, xa, xb, 3.29, 3.372, -0.03, 0.03, "metal", fer, sans="", tremble=0.0)
+    with s.groupe(at(0.0, 3.32, 0.0, rz=math.pi / 2)):
+        s.tube([(0.0, -0.029, 0.0, 0.065), (0.0, 0.029, 0.0, 0.065)], 10, "metal", ton(fer, 1.35), bouts=(True, True))
+    s.tube([(0.0, 3.29, 0.0, 0.028), (0.0, 1.42, 0.0, 0.028)], 5, "etoffe", chanvre, bouts=(False, True))
+    # Poignée de laine: trois bandes, rouge, crème, rouge, plus grosses que la corde.
+    for k, (y0, y1, c) in enumerate(((1.45, 1.35, laine), (1.35, 1.25, creme), (1.25, 1.15, laine))):
+        s.tube([(0.0, y0, 0.0, 0.05), (0.0, y1, 0.0, 0.05)], 6, "etoffe", c, bouts=(True, True))
+    s.tube([(0.0, 1.17, 0.0, 0.028), (0.0, 1.0, 0.0, 0.022)], 5, "etoffe", chanvre, bouts=(False, True))
+
+
+def _corde(s, ctx):
+    # Origine au bout pendant de la corde: le rendu colle le HAUT du modèle (2,4 m) au plafond, donc
+    # sous 3,4 m de plafond le bout est à 1 m du sol et la poignée (0,15 à 0,45 m du modèle) à 1,15 et 1,45 m.
+    with s.groupe(at(0.0, -1.0, 0.0)):
+        _corde_brute(s, ctx)
 
 
 def _malle(s, ctx):

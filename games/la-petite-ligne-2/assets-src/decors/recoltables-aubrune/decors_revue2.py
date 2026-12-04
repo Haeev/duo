@@ -1,5 +1,5 @@
 """Modèles de la deuxième revue visuelle (2026-12-04, défauts N3, N5, N7, N14):
-banc d'église, hotte et soufflet de forge, arbre de roue et goulotte du moulin, levier d'aiguille,
+banc d'église, hotte et soufflet de forge, arbre de roue, levier d'aiguille,
 portillon à deux vantaux. Cahier: `docs/jeux/jeu-1/refonte/revue-visuelle-2-2026-12-04.md`.
 
 Repères: origine au centre de l'emprise, au sol, x vers l'est, +z vers l'avant (rotation 0). La
@@ -15,10 +15,10 @@ Raisons d'être (cotes):
 - soufflet: pavillon de 0,78 m, levier à 1,28 m (une main, bras tendu); sa buse sort à 0,81 m, la
   hauteur d'une tuyère de foyer;
 - arbre de roue: chêne de 34 cm (le moyeu de la roue porte un arbre de 32 cm), axe à 2,20 m du sol
-  (au-dessus des têtes, sous le plafond), posé sur un pilier de 30 cm et son coussinet de fer;
-- goulotte: auge de 60 cm de large et 34 cm de fond (un tiers de mètre d'eau), 7,1 m du sol pour
-  verser au-dessus de la roue (sommet à 7,0 m), sur deux portiques qui enjambent la roue (l'axe de
-  la roue et ses piles de pierre sont à 0,6 et 1,05 m du plan médian: les pieds sont à 0,8 m);
+  (au-dessus des têtes, sous le plafond); tronçon de 90 cm qui sort du mur sur un palier de fer porté par
+  une console de chêne scellée dans le mur (aucun pilier au sol: la case de 1 m reste libre);
+- goulotte: remplacée par le coursier bas (`decors_revue2b.py`): la version haute, à 7,1 m du sol,
+  n'avait aucune source d'eau dans le plan;
 - levier d'aiguille: socle de bois de 70 x 40 cm, fût de fonte de 16 cm, bras rouge de 62 cm au-dessus du moyeu
   (poignée à 1,33 m), contrepoids de 23 cm de l'autre côté, cible de 42 cm à 1,46 m;
 - portillon: 1,10 m de haut comme la clôture (`fence`), lisses aux mêmes hauteurs que les siennes,
@@ -45,14 +45,6 @@ def _dalle(s: Atelier, plan, echelle, y0, y1, mat, couleur, centre=(0.0, 0.0), d
         j = (i + 1) % n
         faces.append((i, j, n + j, n + i))
     s.morceau(v, faces, mat, couleur, dessus=dessus)
-
-
-def _poutre_yz(s: Atelier, a, b, larg, ep, x, mat, couleur):
-    """Pièce droite dans le plan (z, y) à x donné, du point a=(z, y) au point b: contrefiche."""
-    cz, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-    long = math.hypot(b[0] - a[0], b[1] - a[1])
-    ang = math.atan2(b[0] - a[0], b[1] - a[1])
-    boite(s, x - ep / 2, x + ep / 2, cy - long / 2, cy + long / 2, cz - larg / 2, cz + larg / 2, mat, couleur, tremble=0.0, sans="", rx=ang)
 
 
 # ---------------------------------------------------------------------- banc d'église
@@ -147,50 +139,30 @@ def _soufflet(s, ctx):
 
 
 # ---------------------------------------------------------------------- arbre de roue
+def _poutre_yz(s: Atelier, a, b, larg, ep, x, mat, couleur):
+    """Pièce droite dans le plan (z, y) à x donné, du point a=(z, y) au point b: contrefiche."""
+    cz, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    long = math.hypot(b[0] - a[0], b[1] - a[1])
+    ang = math.atan2(b[0] - a[0], b[1] - a[1])
+    boite(s, x - ep / 2, x + ep / 2, cy - long / 2, cy + long / 2, cz - larg / 2, cz + larg / 2, mat, couleur, tremble=0.0, sans="", rx=ang)
+
+
 def _arbre_de_roue(s, ctx):
     bois = ctx.tons("bois_meuble")
     fer = ctx.tons("fer")
     from mobilier import revolution  # import tardif
 
     Y, R = 2.2, 0.17
-    # Fût de chêne: de la face intérieure du mur (z = -1) vers la salle, deux frettes de fer.
+    # Tronçon de chêne de 90 cm: de la face du mur (z = -0,5) vers la salle, deux frettes de fer.
     with s.groupe(at(0.0, Y, 0.0, rx=math.pi / 2)):
-        revolution(s, [(-1.0, R), (0.95, R)], 8, "bois", [bois[0], bois[1], bois[2 % len(bois)], bois[1]], haut=ctx.un("bois_coupe"), bas=ctx.un("bois_coupe", 1),
-                   phase=0.0, cercles=((-0.92, -0.84), (0.55, 0.62), (0.87, 0.95)), cercle_couleur=fer[0])
-    # Pilier de chêne sur une semelle de pierre, coussinet de fer qui porte l'arbre (2 mm de jeu).
-    boite(s, -0.25, 0.25, 0.0, 0.1, 0.05, 0.55, "pierre", ctx.un("pierre"), dessus=ctx.un("pierre_dessus"), tremble=0.0)
-    boite(s, -0.15, 0.15, 0.09, 1.97, 0.15, 0.45, "bois", bois[1], tremble=0.0, sans="")
-    boite(s, -0.2, 0.2, 1.95, 2.028, 0.05, 0.55, "metal", fer[1], dessus=ctx.un("fer_clair"), tremble=0.0, sans="")
-    return {}
-
-
-# ---------------------------------------------------------------------- goulotte du moulin
-def _goulotte(s, ctx):
-    bois = ctx.tons("bois_grise")
-    sombre = ctx.un("bois_sombre")
-    fer = ctx.un("fer")
-    X0, X1, YB = -3.0, 2.35, 7.12
-    # Auge de 60 cm: fond, deux flancs, de l'eau sur 24 cm, traverses de maintien en haut.
-    boite(s, X0, X1, YB, YB + 0.06, -0.30, 0.30, "bois", bois[0], tremble=0.0)
-    for sz in (-1, 1):
-        za, zb = sorted((sz * 0.26, sz * 0.30))
-        boite(s, X0, X1, YB + 0.05, YB + 0.42, za, zb, "bois", bois[1], tremble=0.0)
-    boite(s, X0 + 0.04, X1 - 0.02, YB + 0.058, YB + 0.30, -0.262, 0.262, "vitre", ctx.un("eau_sombre"), tremble=0.0, sans="x- x+ z- z+", dessus=ton(ctx.un("eau_sombre"), 1.15))
-    for x in (-2.6, -1.2, 0.2, 1.6):
-        boite(s, x - 0.05, x + 0.05, YB + 0.40, YB + 0.46, -0.35, 0.35, "bois", bois[2 % len(bois)], tremble=0.0)
-    # Deux portiques qui enjambent la roue: pieds à 0,8 m du plan médian, chapeau sous le fond, deux
-    # contrefiches en dehors de la roue (la roue et son axe occupent le milieu).
-    for x in (-2.6, 2.15):
-        for sz in (-1, 1):
-            za, zb = sorted((sz * 0.70, sz * 0.90))
-            boite(s, x - 0.10, x + 0.10, 0.0, 7.06, za, zb, "bois", sombre, tremble=0.0, sans="", dessus=ctx.un("bois_clair"))
-            _poutre_yz(s, (sz * 0.92, 5.4), (sz * 1.18, 7.02), 0.10, 0.14, x, "bois", bois[1])
-        boite(s, x - 0.12, x + 0.12, 7.0, 7.125, -1.25, 1.25, "bois", bois[0], dessus=ctx.un("bois_clair"), tremble=0.0, sans="")
-    # Deux longerons de pied à pied, de part et d'autre de la roue, pour tenir les portiques.
-    for sz in (-1, 1):
-        boite(s, -2.6, 2.15, 4.0, 4.12, sz * 0.8 - 0.05, sz * 0.8 + 0.05, "bois", bois[1], tremble=0.0, sans="")
-    # Bec de fer qui verse l'eau sur la roue (son bout recourbé vers le bas).
-    boite(s, X1 - 0.02, X1 + 0.14, YB - 0.02, YB + 0.03, -0.3, 0.3, "metal", fer, tremble=0.0, sans="")
+        revolution(s, [(-0.5, R), (0.4, R)], 8, "bois", [bois[0], bois[1], bois[2 % len(bois)], bois[1]], haut=ctx.un("bois_coupe"), bas=ctx.un("bois_coupe", 1),
+                   phase=0.0, cercles=((-0.46, -0.38), (0.3, 0.38)), cercle_couleur=fer[0])
+    # Console scellée dans le mur: tablette de chêne à 1,87 m, deux contrefiches qui descendent au mur
+    # (pied à 1,2 m), palier de fer (coussinet) sur la tablette, sous l'arbre (2 mm de jeu à 2,03 m).
+    boite(s, -0.2, 0.2, 1.87, 1.95, -0.5, 0.34, "bois", bois[1], dessus=ctx.un("bois_clair"), tremble=0.0, sans="")
+    for x in (-0.13, 0.13):
+        _poutre_yz(s, (-0.46, 1.2), (0.3, 1.88), 0.09, 0.07, x, "bois", bois[0])
+    boite(s, -0.2, 0.2, 1.95, 2.03, 0.04, 0.3, "metal", fer[1], dessus=ctx.un("fer_clair"), tremble=0.0, sans="")
     return {}
 
 
@@ -269,7 +241,6 @@ DECORS_REVUE2 = {
     "hotte-de-forge": _hotte,
     "soufflet-de-forge": _soufflet,
     "arbre-de-roue": _arbre_de_roue,
-    "goulotte-du-moulin": _goulotte,
     "levier-d-aiguille": _levier_aiguille,
     "portillon-double": _portillon_double,
 }

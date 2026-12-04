@@ -12,6 +12,12 @@
   "placeable": false,
   "series": null,
   "bricks": [],
+  "deco": {
+    "layer": "wall",
+    "surface": false,
+    "where": "indoor",
+    "comfort": 0
+  },
   "placement": {
     "family": "mural"
   }

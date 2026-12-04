@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "beche-plantee",
+  "name": "Bêche plantée",
+  "model": "spade",
+  "pourquoi": "Bêche plantée dans une motte de terre, 1,10 m: le manche d'une bêche d'adulte arrive à la taille; lame de 19 cm dont 15 dépassent, marche de pied, poignée en D, penchée de 5 degrés comme on la laisse en fin de journée. Non solide (33 cm de large), inerte.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}
