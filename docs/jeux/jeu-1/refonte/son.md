@@ -120,6 +120,33 @@ Sans auditeur, pas d'applaudissements (on répète seul). L'annonce d'un train j
 
 `src/audio/musique/donnees/timbres.json`: cornet à douze harmoniques décroissantes (cuivre rond, passe-bas 4,2 kHz, attaque 32 ms qui retombe à 80 %, vibrato de 11 cents à 5,4 Hz après 280 ms), clarinette à harmoniques impaires dominantes (attaque 48 ms, tenue 88 %, vibrato discret de 4 cents). Rendu hors ligne par le vrai moteur (`ecoute-musique-jouee.cjs`, `assets-src/son/ecoute/musique-jouee.m4a`) sur « Marche de la halte »: chaque instrument seul à 4,4 et 4,6 dB au-dessus de l'accompagnement (soliste qui passe devant sans écraser), mélange à -16,0 LUFS, crête -5,0 dBFS (duo du canon: -2,2 dBFS). Note fausse (`MUSIC.sound`, simulation): elle part 41 cents bas et s'affaisse à 98 cents en 60 ms environ (mesuré). Le format n'a ni souffle d'attaque, ni éclat qui suit l'intensité, ni glissé d'entrée: ce sont trois champs à ajouter au schéma et à `scene.ts` si le client veut des cuivres plus vivants.
 
+### Quilles de la Halte (2026-12-04)
+
+Sources: `assets-src/son/sons_quilles.py` (fabriques, calage sur la piste), `quilles_donnees.py` (écrit les entrées de `sons.json` et les règles de `evenements.json` depuis les mêmes durées de course), rendu et mesure par `duo-python assets-src/son/mesurer_lot.py --lot quilles`. Test: `tests/audio-quilles.test.ts`. Tous joués sans position (la piste est devant les deux joueurs), `audience: both`.
+
+Calage: la boule part à 1,6 + 2,8 x force m/s et freine de 0,55 m/s2 (fiche du jeu): elle atteint la première quille (4,385 m) en 1,2 s (force 0,85) à 3,2 s (force 0,23). Le roulement existe donc en 8 versions par tranche de force (`quilles-roulement-1` à `-8`, de la durée exacte de la course), et les chocs partent avec un départ différé (`delay` d'une règle) égal à ce temps.
+
+| Événement | Son | Niveau (dB) | Priorité | Variations | Départ |
+|---|---|---|---|---|---|
+| signal `quilles-lancer` (le lanceur lâche la boule) | `quilles-lache`: appui du buis sur le chêne, rebond, début de roulement | -9 | 2 | 2 variantes, hauteur 4 % | tout de suite, lanceur seul |
+| `skittles_rolled`, force de 0,20 à 0,90 | `quilles-roulement-1` à `-8`: grondement sur le bois qui suit la vitesse, tic des lattes (0,14 m), « tac » au joint de la planche à 2,8 m | -12 | 3 | hauteur 1,5 % | tout de suite |
+| `skittles_rolled`, 7 quilles ou plus (`big`) | `quilles-chute-beaucoup`: choc puis déferlante de bois | -6 | 2 | 3 variantes, hauteur 3 % | au choc |
+| `skittles_rolled`, 2 quilles ou plus | `quilles-chute-quelques` | -7 | 2 | 3 variantes, hauteur 4 % | au choc |
+| `skittles_rolled`, 1 quille | `quilles-chute-une` | -8 | 2 | 3 variantes, hauteur 4 % | au choc |
+| `skittles_rolled`, quille touchée qui ne tombe pas | `quilles-touche`: « tac » et quille qui branle | -10 | 3 | 2 variantes, hauteur 4 % | au choc |
+| `skittles_rolled` avec `chief` | `quilles-chef`: coup de sifflet bref (sol 6), en plus de la chute | -8 | 1 | hauteur 1 % | au choc |
+| `skittles_rolled` avec `butt` | `quilles-butee`: coup sourd contre la butée, rebond | -9 | 2 | hauteur 3 % | arrivée en butée (course x 1,08) |
+| `skittles_rolled` avec `gutter` (rigole) | `quilles-rigole`: roulement, chute au bord, grondement creux | -11 | 2 | hauteur 2 % | tout de suite (3,2 s) |
+| `skittles_rolled` avec `jump` | `quilles-saut`: roulement, « clonc » au joint, rebonds, murmure des spectateurs | -9 | 2 | hauteur 2 % | tout de suite (2,6 s) |
+| `skittles_rolled` avec `soft` (trop faible) | `quilles-roulement-court`: le grondement s'éteint avant les quilles | -12 | 3 | hauteur 2 % | tout de suite (2,9 s) |
+| `skittles_started`, sans `honor` | `quilles-tronc`: pièce à la fente (ré 7, sol 6), boîte de bois creuse | -10 | 2 | 2 variantes, hauteur 3 % | 0,3 s après la mise |
+| `skittles_ended` avec lot (`prize` > 0, hors remboursement) | `quilles-lot`: poignée de pièces et deux notes (ré 6, sol 6) | -8 | 1 | aucune | 0,2 s |
+| `skittles_ended` avec `record` | `quilles-record`: craie sur l'ardoise, puis ré, sol, si | -7 | 1 | aucune | 2 s (après le lot) |
+
+Briques ajoutées au moteur (`src/audio`, hors simulation): `delay` (secondes) sur une règle d'événement, et condition `{ "has": "valeur" }` pour un champ liste (les marques `special` d'une boule).
+
+**Limites connues**: l'événement ne dit pas la durée de la course, elle est déduite de la force (la ligne droite; une boule déviée touche une quille un peu plus tôt ou plus tard, de l'ordre de 0,1 à 0,3 s). L'issue `out` (boule qui sort de la planche après avoir touché) n'a pas de marque dans `special`: elle joue la chute des quilles, sans son de sortie. Le nombre de quilles est déduit des points (bonus de 3 et de 10 compris): une quille annoncée touchée mais debout peut sonner « quelques ». Un `skittles_ended` arrive peut-être avant la fin du dernier roulement: le lot et le record sont différés de 0,2 s et 2 s.
+
 ## Babil
 
 Une note par lettre annoncée par l'interface (toutes les trois lettres, réglage de l'interface), sur un timbre d'instrument: voyelle plus longue, consonne plus brève, `?` monte, `.` retombe, `!` appuie. Même caractère, même degré de la gamme: la voix se reconnaît d'une phrase à l'autre.

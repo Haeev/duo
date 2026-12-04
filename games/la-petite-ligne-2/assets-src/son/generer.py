@@ -24,6 +24,7 @@ import numpy as np  # noqa: E402
 import dsp  # noqa: E402
 import sons_aubrune  # noqa: E402
 import sons_lot3  # noqa: E402
+import sons_quilles  # noqa: E402
 from dsp import SR, env_ar, env_exp, fondu, modes, n_ech, poser, toile  # noqa: E402
 
 warnings.filterwarnings("ignore", message="Chunk")  # bloc LIST de FluidSynth, sans importance
@@ -424,6 +425,10 @@ def main() -> None:
             ecrire("effets", nom, fab(rng(nom)))
     # Troisième lot (draisine, applaudissements, épuisette): sons_lot3.py
     for nom, fab in sons_lot3.fichiers():
+        if voulu(nom):
+            ecrire("effets", nom, fab(rng(nom)))
+    # Jeu de quilles de la Halte: sons_quilles.py
+    for nom, fab in sons_quilles.fichiers():
         if voulu(nom):
             ecrire("effets", nom, fab(rng(nom)))
     if voulu("trajet"):

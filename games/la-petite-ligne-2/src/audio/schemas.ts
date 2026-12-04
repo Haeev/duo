@@ -44,13 +44,17 @@ export const SoundTableSchema = v.record(IdSchema, SoundDefSchema);
 export type SoundTable = v.InferOutput<typeof SoundTableSchema>;
 
 const Literal = v.union([v.string(), v.number(), v.boolean(), v.null()]);
-/** Condition sur un champ de l'événement: valeur exacte, ou bornes `gt` / `lt` pour un nombre. */
+/**
+ * Condition sur un champ de l'événement: valeur exacte, bornes `gt` / `lt` pour un nombre, `notNull`,
+ * ou `has` pour un champ liste qui contient cette valeur (les marques d'une boule de quilles).
+ */
 const Condition = v.union([
   Literal,
   v.strictObject({
     gt: v.exactOptional(FiniteSchema),
     lt: v.exactOptional(FiniteSchema),
     notNull: v.exactOptional(v.boolean()),
+    has: v.exactOptional(v.string()),
   }),
 ]);
 
@@ -71,6 +75,8 @@ export const EventRuleSchema = v.strictObject({
   placed: v.boolean(),
   /** Fait taire `sound` (un son tenu) au lieu de le jouer. */
   stop: v.exactOptional(v.boolean()),
+  /** Départ différé (s) après l'événement: l'impact d'une boule arrive quand elle arrive (quilles). */
+  delay: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0), v.maxValue(10))),
   /** La recherche continue après cette règle: un même événement joue (ou fait taire) plusieurs sons. */
   also: v.exactOptional(v.boolean()),
 });

@@ -19,13 +19,17 @@ export interface EventSound {
   readonly own: boolean;
   /** Faire taire ce son (tenu) au lieu de le jouer. */
   readonly stop: boolean;
+  /** Secondes à attendre après l'événement avant de jouer le son. */
+  readonly delay: number;
 }
 
 type Fields = Readonly<Record<string, unknown>>;
 
 function matches(expected: unknown, actual: unknown): boolean {
   if (typeof expected === 'object' && expected !== null) {
-    const bounds = expected as { gt?: number; lt?: number; notNull?: boolean };
+    const bounds = expected as { gt?: number; lt?: number; notNull?: boolean; has?: string };
+    if (bounds.has !== undefined && !(Array.isArray(actual) && actual.includes(bounds.has)))
+      return false;
     if (bounds.notNull === true && actual === null) return false;
     if (bounds.notNull === true && actual === undefined) return false;
     if (bounds.gt !== undefined && !(typeof actual === 'number' && actual > bounds.gt))
@@ -70,6 +74,7 @@ export function soundsForEvent(
         placed: rule.placed && actor !== null,
         own,
         stop: rule.stop === true,
+        delay: rule.delay ?? 0,
       });
     if (rule.also !== true) break;
   }

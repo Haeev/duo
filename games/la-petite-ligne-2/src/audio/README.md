@@ -38,7 +38,8 @@ La **musique** (airs par heure, météo et lieu, silences, jingles) a son propre
 5. Plusieurs sons pour un même événement: `"also": true` sur une règle laisse la recherche continuer après elle (la règle suivante qui convient joue aussi, ou fait taire son son).
 6. Son tenu réglé par une valeur du monde (le roulement de la draisine selon sa vitesse): une entrée de `held` dans `reglages.json` (`source`: `vehicle.speed`; `steps`: seuil `from` et son en boucle de chaque allure; `rate`: vitesse de lecture du seuil d'une allure au suivant, `top` pour la dernière; `crossfadeSeconds`). Le moteur fond une allure dans l'autre et se tait sous le premier seuil (`tenus.ts`, aucune règle d'événement).
 7. Joints de rail: `joints` dans `reglages.json` (`everyMeters`, décalage des essieux `axles`, `minSpeed`, `event`): le moteur compte le chemin de chaque véhicule de voie sorti et se donne l'événement nommé (`vehicle`, `axle`), joué par une règle ordinaire de `rules`.
-8. `pnpm test`: le test des tables dit ce qui cloche. Aucune ligne de moteur.
+8. Un son qui part après l'événement (l'impact d'une boule de quilles, une course qui dure): `delay` en secondes sur la règle. Un événement dont une marque est dans une liste (`special`): condition `{ "has": "jump" }` dans `where`. Exemple: les règles `skittles_rolled`, écrites par `assets-src/son/quilles_donnees.py`.
+9. `pnpm test`: le test des tables dit ce qui cloche. Aucune ligne de moteur.
 
 ## Recette: ajouter une voix de personnage
 
