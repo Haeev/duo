@@ -51,6 +51,23 @@ Le rendu encre est orthographique: la vue `oeil` est une élévation, pas une pe
 
 `grille` (1 m, coordonnées), `emprises` (identifiant et flèche vers la façade), `collisions`, `marche` (cases où l'on arrive à pied), `pose` (cases où `placementRefusal` accepte le meuble de `--pose`, raison du refus sinon), `portes` (et leur dégagement), `assises` (sièges et lits, hauteur d'assise), `portees` (portée des actions), `points` (points nommés), `reperes` (marqueurs de quête), `zones`, `chemins`, `verrous`, `batiments`, `habitants` (à l'heure choisie), `echelle` (silhouette de 1,75 m), `selection`, `cartouche` (lieu, moment, vue, barre d'échelle). Chaque calque rend aussi ses compteurs et ses alertes dans `diagnostic.calques`. Défaut: `cartouche`; `--calques aucun` pour l'image nue.
 
+## Vues du monde (E2)
+
+Calculées sans session ni navigateur, depuis le vrai code du jeu (moins de 2 s sur Aubrune).
+
+**`pnpm atelier journee <lieu> [--jour n] [--saison s] [--acte n] [--meteo m] [--pas 60] [--heures 6,9,12,15,18,21] [--sortie img] [--json]`**
+
+- Chaque habitant prend son poste de l'heure par le vrai système des plannings (`atelier/monde.ts`), à chaque multiple de `--pas` minutes et aux `--heures`. Précision des plages: le pas.
+- Sortie: un tableau par habitant (où, pour faire quoi), le diagnostic, et une planche SVG du dessus (png, webp ou svg selon l'extension de `--sortie`; png par défaut dans `.atelier/images/`). La planche est un plan schématique cadré sur les habitants, pas le rendu encré (pour celui-là: `voir --calques habitants`).
+- Sans `--acte`: village au complet (acte suivant la dernière suite principale, et faits d'arrivée des habitants posés, car en jeu ce sont des scènes qui les écrivent). Avec `--saison`, `--jour` se lit dans la saison.
+- Diagnostic: `meme-case` (alerte à moins de 1 m de case égale, erreur si les corps se confondent), `case-pleine`, `hors-lieu` (erreurs), `porte-fermee` (intérieur dont toutes les portes d'entrée sont fermées), `sans-occupation` (plus de 3 h de jour à attendre, geste nul), `dort-debout` (alertes).
+
+**`pnpm atelier graphe quetes <lieu> [suite] [--sortie img] [--json] [--markdown]`**
+
+- Les suites et ce qui les ouvre (étape d'une autre suite, événement, effet `open_quest`), puis, avec un nom de suite, ses étapes avec ce qu'elles demandent, ce qu'elles débloquent et leur jour au plus tôt. Jours: ceux de l'analyse E1 (`outils/analyse/`, réutilisée).
+- `--markdown` réécrit `docs/jeux/jeu-1/refonte/graphe-quetes-<lieu>.md` (ne pas le retoucher à la main).
+- Tests: `tests/atelier-journee.test.ts`, `tests/atelier-graphe.test.ts`.
+
 ## Trois exemples complets
 
 **1. Regarder une pièce avant d'y toucher.**
