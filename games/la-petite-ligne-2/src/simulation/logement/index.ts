@@ -252,13 +252,13 @@ const stand: WorkStand = {
   halfAlong: 0,
 };
 
-/** Le trajet droit d'un point à un autre passe-t-il sans mur ni meuble (pas de 0,25 m) ? */
+/** Le trajet droit d'un point à un autre passe-t-il sans mur ni meuble (pas de `pathStep`) ? */
 function clearPath(sim: SimContext, x0: number, y0: number, x1: number, y1: number): boolean {
   const b = currentBlockers(sim.content, sim.world);
   if (b === null) return false;
   const radius = sim.content.settings.movement.radius;
   if (bodyCollides(b, x1, y1, radius)) return false;
-  const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.25);
+  const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / HOUSING_TUNING.pathStep);
   // Le corps peut frôler un meuble au départ: on contrôle un disque réduit le long du trajet.
   for (let i = 1; i < steps; i++) {
     const t = i / steps;

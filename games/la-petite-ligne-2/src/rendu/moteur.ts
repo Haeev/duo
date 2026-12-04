@@ -505,6 +505,7 @@ class Engine implements GameRenderer {
   private readonly rayDir = new Vector3();
   private readonly ray: Mutable<PointerRay> = { x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 0 };
   private signature = Number.NaN;
+  private heldSig = Number.NaN;
   /** Empreinte de ce que montrent les récoltables (`recoltes.ts`), lue à chaque image. */
   private harvested = Number.NaN;
   /** Empreinte des meubles absents et des portes fermées (`presents.ts`), lue à chaque image. */
@@ -1225,22 +1226,27 @@ class Engine implements GameRenderer {
     this.collectHeld(state, view.localIndex());
     this.poseState = state;
     this.poseFx.update(dt, this.poseSpotOf, this.pixelsPerMetre, this.groundAt);
-    const signature =
-      dynamicSignature(state) + heldSignature(this.heldShown) + this.poseFx.signature();
+    const signature = dynamicSignature(state);
+    // Le meuble tenu et le rebond de pose changent sans que l'état bouge: signature à part, qui
+    // ne refait que les volumes dynamiques (pas les états des récoltables ni des bâtiments).
+    const heldSig = heldSignature(this.heldShown) + this.poseFx.signature();
     const placeContent = view.content.places[place.description.id];
     const look = (this.harvestLook ??= { content: view.content, world });
     look.world = world;
     const harvested = placeContent === undefined ? 0 : harvestSignature(look, placeContent, state);
     const local = view.localIndex() ?? 0;
     const mapped = placeContent === undefined ? 0 : mapSignature(look, placeContent, local);
-    if (signature !== this.signature || harvested !== this.harvested || mapped !== this.mapped) {
+    const stateChanged =
+      signature !== this.signature || harvested !== this.harvested || mapped !== this.mapped;
+    if (stateChanged || heldSig !== this.heldSig) {
       this.signature = signature;
       this.harvested = harvested;
       this.mapped = mapped;
+      this.heldSig = heldSig;
       // États des récoltables (souche, buisson cueilli...), cases du potager, meubles que
       // l'histoire n'a pas encore posés et portes qu'elle tient fermées: lus dans l'état déjà
       // transmis, les mêmes chez l'hôte et chez l'invité.
-      if (placeContent !== undefined) {
+      if (stateChanged && placeContent !== undefined) {
         place.setStates(
           mapStates(look, placeContent, local, placeStates(look, placeContent, state)),
         );
@@ -1392,7 +1398,9 @@ class Engine implements GameRenderer {
       this.deco === null ? (view.aim(local)?.id ?? null) : this.deco.hover,
       this.resolveAim,
     );
-    this.decoLayer.update(this.deco, 0);
+    // La grille suit le sol au point visé (jardin en creux), sauf dans une pièce où le sol est à 0.
+    const decoAt = this.deco?.grid ?? shown;
+    this.decoLayer.update(this.deco, room === null ? this.groundAt(decoAt.x, decoAt.y) : 0);
 
     this.daylight.update(world.minutes, pose.x, pose.y, radius);
     this.background.copy(this.daylight.tableColor);

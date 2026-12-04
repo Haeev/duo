@@ -222,8 +222,8 @@ function topple(
   if (next < model.fallEnergy) return;
   for (const c of order) {
     if ((roll.fallenMask & (1 << c.m)) !== 0) continue;
-    let fu = 0.5 * du + 0.5 * c.nu;
-    let fv = 0.5 * dv + 0.5 * c.nv;
+    let fu = SKITTLES.model.chainHeading * du + SKITTLES.model.chainRadial * c.nu;
+    let fv = SKITTLES.model.chainHeading * dv + SKITTLES.model.chainRadial * c.nv;
     const n = Math.sqrt(fu * fu + fv * fv);
     if (n > 1e-9) {
       fu /= n;
@@ -308,10 +308,12 @@ export function rollBall(
       const hu = vu / sp;
       const hv = vv / sp;
       const along = nu * hu + nv * hv;
-      const energy = sp * (0.5 + 0.5 * (along > 0 ? along : 0));
+      const energy =
+        sp *
+        (SKITTLES.model.hitEnergyBase + SKITTLES.model.hitEnergyAlong * (along > 0 ? along : 0));
       if (energy >= model.fallEnergy) {
-        let fu = 0.6 * nu + 0.4 * hu;
-        let fv = 0.6 * nv + 0.4 * hv;
+        let fu = SKITTLES.model.hitRadial * nu + SKITTLES.model.hitHeading * hu;
+        let fv = SKITTLES.model.hitRadial * nv + SKITTLES.model.hitHeading * hv;
         const n = Math.sqrt(fu * fu + fv * fv);
         if (n > 1e-9) {
           fu /= n;

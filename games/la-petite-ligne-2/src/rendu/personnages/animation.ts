@@ -14,6 +14,16 @@ export type Posture =
   | { readonly kind: 'sit' }
   | { readonly kind: 'clip'; readonly clip: string; readonly at?: number | null };
 
+/** Postures réutilisables d'une image à l'autre (aucune allocation); lues aussitôt, jamais gardées. */
+export interface PostureScratch {
+  readonly stand: { kind: 'stand'; speed: number };
+  readonly clip: { kind: 'clip'; clip: string; at: number | null };
+}
+
+export function newPostureScratch(): PostureScratch {
+  return { stand: { kind: 'stand', speed: 0 }, clip: { kind: 'clip', clip: '', at: null } };
+}
+
 export type ClipWeights = Map<string, number>;
 
 /**
@@ -26,8 +36,18 @@ export function standingPosture(
   gesture: string | null,
   settings: CharacterSettings = CHARACTER_SETTINGS,
   at: number | null = null,
+  scratch?: PostureScratch,
 ): Posture {
   const moving = Math.abs(speed) >= settings.locomotion.moving;
+  if (scratch !== undefined) {
+    if (gesture === null || moving) {
+      scratch.stand.speed = speed;
+      return scratch.stand;
+    }
+    scratch.clip.clip = gesture;
+    scratch.clip.at = at;
+    return scratch.clip;
+  }
   if (gesture === null || moving) return { kind: 'stand', speed };
   return at === null ? { kind: 'clip', clip: gesture } : { kind: 'clip', clip: gesture, at };
 }

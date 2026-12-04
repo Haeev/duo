@@ -51,7 +51,12 @@ const KIND_ORDER: Readonly<Record<QuestLineDef['kind'], number>> = { main: 0, si
 /** Un mot d'objectif: `{nom}` ou `{nom:argument}`. */
 export interface ObjectiveToken {
   /** Le texte qui remplace le mot; `null`: argument inconnu (le mot reste tel quel). */
-  readonly value: (content: Content, world: ReadonlyWorld, arg: string | null) => string | null;
+  readonly value: (
+    content: Content,
+    world: ReadonlyWorld,
+    arg: string | null,
+    placeId: string,
+  ) => string | null;
   /** Contrôle au chargement: l'argument est-il valable dans ce lieu ? */
   readonly check: (place: PlaceContent, arg: string | null) => boolean;
 }
@@ -89,8 +94,8 @@ export const OBJECTIVE_TOKENS: Readonly<Record<string, ObjectiveToken>> = {
     check: (_place, arg) => arg === null,
   },
   devis: {
-    value: (content, world, arg) => {
-      const cents = roomCost(content.places[world.common.place], arg);
+    value: (content, _world, arg, placeId) => {
+      const cents = roomCost(content.places[placeId], arg);
       return cents === null ? null : formatEuros(cents);
     },
     check: (place, arg) => roomCost(place, arg) !== null,
@@ -116,10 +121,12 @@ export function objectiveText(
   content: Content,
   player: PlayerIndex,
   objective: string,
+  placeId: string = world.common.place,
 ): string {
   let text = agreeFor(world, player, objective);
   for (const { raw, name, arg } of objectiveTokens(text)) {
-    const value = OBJECTIVE_TOKENS[name]?.value(content, world, arg) ?? null;
+    const token = Object.hasOwn(OBJECTIVE_TOKENS, name) ? OBJECTIVE_TOKENS[name] : undefined;
+    const value = token?.value(content, world, arg, placeId) ?? null;
     if (value !== null) text = text.replaceAll(raw, value);
   }
   return text;
@@ -149,7 +156,7 @@ export function journal(
         ? []
         : activeSteps(line, passed).map((s) => ({
             id: s.id,
-            objective: objectiveText(world, content, player, s.objective),
+            objective: objectiveText(world, content, player, s.objective, place),
             together: s.together,
           })),
       passed: passed.length,
@@ -174,9 +181,11 @@ export function stepText(
   quest: string,
   step: string,
 ): string | null {
-  const line = findQuest(content, quest)?.line;
-  const def = line?.chapters.flatMap((c) => c.steps).find((s) => s.id === step);
-  return def === undefined ? null : objectiveText(world, content, player, def.objective);
+  const found = findQuest(content, quest);
+  const def = found?.line.chapters.flatMap((c) => c.steps).find((s) => s.id === step);
+  return found === null || def === undefined
+    ? null
+    : objectiveText(world, content, player, def.objective, found.place);
 }
 
 /** Scènes vues, à relire au carnet. */
@@ -225,7 +234,7 @@ export function glanceTarget(
     const head = {
       quest,
       step: step.id,
-      objective: objectiveText(world, content, player, step.objective),
+      objective: objectiveText(world, content, player, step.objective, found.place),
     };
     // Le but est dans une autre pièce (un commerçant derrière son comptoir): le repère mène à la
     // porte à prendre, pas à travers les murs.

@@ -14,6 +14,15 @@ export const SKITTLES = {
     hitKeep: 0.9,
     /** Joint de la planche quand la fiche n'en donne pas, en part de sa longueur. */
     defaultJointShare: 0.52,
+    /** Chute en chaîne: direction d'une quille touchée par une quille, part gardée de celle qui tombe puis part de la poussée (somme 1). */
+    chainHeading: 0.5,
+    chainRadial: 0.5,
+    /** Choc de la boule: énergie = vitesse x (base + part selon l'alignement avec la poussée). */
+    hitEnergyBase: 0.5,
+    hitEnergyAlong: 0.5,
+    /** Direction de chute d'une quille touchée par la boule: part radiale puis part de la trajectoire (somme 1). */
+    hitRadial: 0.6,
+    hitHeading: 0.4,
   },
   /** Partie: portée du tonneau (m), invitation (s et m), délai de la première boule. */
   reach: 2.5,
@@ -66,6 +75,8 @@ export const SKITTLES = {
   /** Mémoire du monde: préfixe des faits d'un jeu (`quilles.<jeu>.<clé>`). */
   memory: {
     prefix: 'quilles',
+    /** Longueur au plus des noms gardés avec un record. */
+    namesMax: 80,
     till: 'tronc',
     pairRecord: 'record-maison',
     pairNames: 'noms-maison',

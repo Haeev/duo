@@ -37,7 +37,7 @@ function buildFingerprint(root: string, entries: readonly string[]): string {
  * relève le budget en le disant. Les autres familles: `tests/poids-paquet.test.ts`.
  */
 const CODE_BUDGET: Readonly<Record<string, number>> = {
-  index: 3_650_000, // relevé: 3 168 730 (2026-11-11), 2 201 760 sans les fiches (2026-12-04)
+  index: 2_700_000, // relevé: 2 316 342 (2026-12-04), plafond = relevé + 15 %, arrondi aux 50 000
   fichiers: 1_840_000, // relevé: 1 599 660 (2026-12-04)
   'portraits-dessins': 2_650_000, // relevé: 2 308 720
 };
