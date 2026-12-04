@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "id": "marthe",
+ "batiment": "marthe",
+ "nom": "la maison de Marthe",
+ "largeur": 5,
+ "hauteur": 5,
+ "niveau": 0,
+ "annexe": {"x": 202, "y": 210},
+ "note": "la maison de la sonneuse: une salle, le lit au fond contre le mur ouest, la table au midi; 1,5 m libres devant la porte, à l'est sur la rue de l'Église",
+ "pieces": [
+  ["salle", [0, 0, 5, 5]]
+ ],
+ "cloisons": [],
+ "meubles": [
+  {"id": "marthe-lit", "type": "lit-simple", "x": 0.5, "y": 1, "rotation": 0, "pourquoi": "le lit de Marthe contre le mur ouest, au fond, loin de la rue"},
+  {"id": "marthe-table", "type": "table-a-manger", "x": 1, "y": 4.5, "rotation": 2, "pourquoi": "la table contre le mur sud, sous la fenêtre au soleil"},
+  {"id": "marthe-chaise", "type": "chaise", "x": 1.5, "y": 3.5, "rotation": 0, "pourquoi": "la chaise de Marthe devant sa table"},
+  {"id": "marthe-soeur", "type": "cadre-ovale", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "le portrait de sa sœur, au-dessus de la tête du lit"},
+  {"id": "marthe-horloge", "type": "horloge-murale", "x": 1.5, "y": 0.5, "rotation": 0, "pourquoi": "l'heure exacte de la sonneuse, vue du lit"},
+  {"id": "marthe-etagere", "type": "etagere-murale", "x": 3.5, "y": 0.5, "rotation": 0, "pourquoi": "au mur nord, près de la porte"},
+  {"id": "marthe-patere", "type": "patere", "x": 4.5, "y": 0.5, "rotation": 0, "pourquoi": "la pèlerine et la clé de l'église, près de la porte"},
+  {"id": "marthe-panier", "type": "panier-a-linge", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "sous la fenêtre"},
+  {"id": "marthe-seau", "type": "seau", "x": 4.5, "y": 4.5, "rotation": 0, "pourquoi": "l'eau de la toilette, dans le coin le plus loin du lit"},
+  {"id": "marthe-tapis-de-sol", "type": "tapis-rond", "x": 3, "y": 3, "rotation": 0, "pourquoi": "le tapis tressé devant la porte"},
+  {"id": "marthe-chevet", "type": "caisse", "x": 1.5, "y": 0.5, "rotation": 0, "pourquoi": "une caisse en guise de table de chevet, à la tête du lit"},
+  {"id": "marthe-lampe", "type": "lampe-a-petrole", "x": 0.5, "y": 4.6, "rotation": 2, "on": "marthe-table", "pourquoi": "la lampe de Marthe, du côté du mur"},
+  {"id": "marthe-journal", "type": "journal", "x": 1.4, "y": 4.3, "rotation": 2, "on": "marthe-table", "pourquoi": "le journal, devant sa chaise: elle y vérifie l'heure des offices"},
+  {"id": "marthe-bouquet", "type": "bouquet", "x": 0.95, "y": 4.65, "rotation": 2, "on": "marthe-table", "pourquoi": "le bouquet qu'elle prend aux fleurs de l'autel quand elles fanent"},
+  {"id": "marthe-missel", "type": "pile-de-livres", "x": 1.5, "y": 0.5, "rotation": 0, "on": "marthe-chevet", "pourquoi": "son missel et l'almanach, au chevet"}
+ ],
+ "points": [
+  {"id": "marthe-lit-p", "x": 1.5, "y": 1.5, "role": "lit", "qui": "Marthe"}
+ ],
+ "porte": {"x": 4.5, "y": 2.5, "regard": 3},
+ "escaliers": []
+}

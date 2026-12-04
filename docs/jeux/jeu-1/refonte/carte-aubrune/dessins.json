@@ -1,0 +1,69 @@
+{
+ "schema": 1,
+ "titre": "Aubrune, version 3: plan d'ensemble, 384 x 208 m (1 case = 1 m), nord en haut",
+ "zones": {
+  "B": {"etiquette": "LE BOURG", "x": 286, "y": 118},
+  "R": {"etiquette": "LA RIVIÈRE ET LE BIEF", "x": 260, "y": 135.3},
+  "V": {"etiquette": "LA VOIE ET LE POSTE", "x": 70, "y": 86},
+  "C": {"etiquette": "LA CÔTE", "x": 130, "y": 10},
+  "M": {"etiquette": "LE MOULIN", "x": 128, "y": 105.6},
+  "F": {"etiquette": "LA FERME", "x": 254, "y": 198},
+  "T": {"etiquette": "LE TUNNEL", "x": 334, "y": 10}
+ },
+ "reperes": [
+  {"dx": -4, "dy": 2.5, "ancre": "end"},
+  {"dx": -4, "dy": -1.5, "ancre": "end"},
+  {"dx": -4, "dy": -1.5, "ancre": "end"},
+  {"dx": -4, "dy": 4.5, "ancre": "end"},
+  {"dx": 4, "dy": -2, "ancre": "start"},
+  {"dx": -5, "dy": 1, "ancre": "end"},
+  {"dx": -4, "dy": 4, "ancre": "end"},
+  {"dx": 5, "dy": 1, "ancre": "start"}
+ ],
+ "reperes_sans": [" de la halte"],
+ "etiquettes": [
+  {"texte": "l'Aubrune", "x": 344, "y": 157.5},
+  {"texte": "l'Aubrune", "x": 12, "y": 158},
+  {"texte": "le bief", "x": 110, "y": 135},
+  {"texte": "l'étang", "x": 236, "y": 41},
+  {"texte": "le ru", "x": 232.5, "y": 72},
+  {"texte": "l'île du Bief", "x": 122, "y": 143},
+  {"texte": "Grand-Route", "x": 304, "y": 106.3},
+  {"texte": "chemin de la Berge", "x": 286, "y": 127},
+  {"texte": "chemin forestier", "x": 146, "y": 55},
+  {"texte": "sentier des Crêtes", "x": 316, "y": 46},
+  {"texte": "la tranchée", "x": 130, "y": 92.2},
+  {"texte": "la ligne morte", "x": 336, "y": 98},
+  {"texte": "vieille route", "x": 191, "y": 176},
+  {"texte": "prés lointains (décor)", "x": 356, "y": 124},
+  {"texte": "prés lointains (décor)", "x": 30, "y": 184},
+  {"texte": "bois (décor)", "x": 30, "y": 40},
+  {"texte": "le pré du poste (décor)", "x": 40, "y": 118},
+  {"texte": "chemin des Champs", "x": 246, "y": 156.5},
+  {"texte": "vers Hautefonte", "x": 14, "y": 103},
+  {"texte": "vers Combe-Veilleuse", "x": 364, "y": 5},
+  {"texte": "l'éperon (rocher)", "x": 332, "y": 59.5}
+ ],
+ "traits": [
+  {"svg": "<line x1=\"17.5\" y1=\"149\" x2=\"21\" y2=\"158\" stroke=\"#EDE6D6\" stroke-width=\"1.2\"/>", "apres": "eau", "pourquoi": "le déversoir, en travers de l'Aubrune"},
+  {"svg": "<path d=\"M355,57 Q362,45 369,57\" fill=\"none\" stroke=\"#3D3833\" stroke-width=\"1.2\"/>", "apres": "rails", "pourquoi": "la colline au-dessus du tunnel"}
+ ],
+ "bois": {"graine": 7, "tirages": 2600, "y_tirage": 96, "zones": ["C", "T"], "y_max": 93, "recul_chemins": 4.5, "ecart": 3.2, "limites": {"T": {"y_max": 60, "x_max": 352}}, "clairieres": [{"x": 172, "y": 40, "rx": 12, "ry": 10}, {"x": 122, "y": 50, "rx": 9, "ry": 9}, {"x": 205, "y": 26, "rx": 12, "ry": 12}, {"x": 282, "y": 29, "rx": 6, "ry": 6}], "pourquoi": "arbres semés au hasard (graine fixe) dans les zones boisées, hors des chemins, des bâtiments et des clairières (étang, Vieux Chêne, prés du Haut, belvédère). Les quatre clairières gardent leurs valeurs d'avant l'allongement de 64 m (elles n'ont pas glissé avec la carte): à corriger avec le level designer, les dessins changeront"},
+ "ouvrages_noms": {"pn ": "PN ", "trav service": "traversée"},
+ "vues": [
+  {"zone": "B", "fichier": "zone-1-bourg", "vue": [144, 60, 178, 80], "titre": "Zone 1: le bourg et le passage à niveau (acte 1)"},
+  {"zone": "R", "fichier": "zone-2-riviere-bief", "vue": [0, 100, 194, 64], "titre": "Zone 2: la rivière et le bief, côté amont (acte 2); l’aval longe le bourg (zone 1)"},
+  {"zone": "V", "fichier": "zone-3-voie-poste", "vue": [0, 80, 190, 64], "titre": "Zone 3: la voie jusqu'au poste d'aiguillage (acte 2), tranchée de 64 m de plus"},
+  {"zone": "C", "fichier": "zone-4-cote", "vue": [96, 0, 270, 100], "titre": "Zone 4: la Côte (acte 3)"},
+  {"zone": "M", "fichier": "zone-5-moulin", "vue": [100, 96, 64, 44], "titre": "Zone 5: le moulin (acte 3)"},
+  {"zone": "F", "fichier": "zone-6-ferme", "vue": [126, 122, 212, 84], "titre": "Zone 6: la ferme (acte 3)"},
+  {"zone": "T", "fichier": "zone-7-tunnel", "vue": [270, 0, 114, 112], "titre": "Zone 7: le tunnel (acte 3)"}
+ ],
+ "quetes": [
+  {"fichier": "quetes-acte-1", "quetes": ["A1"], "titre": "Sentiers de quête, acte 1: le tour du propriétaire (bourg)", "vue": [148, 76, 130, 62]},
+  {"fichier": "quetes-acte-2", "quetes": ["A2", "A2p"], "titre": "Sentiers de quête, acte 2: la voie jusqu'au signal, retour par la vanne et la berge", "vue": [0, 78, 330, 86]},
+  {"fichier": "quetes-acte-3", "quetes": ["A3", "S3", "S5"], "titre": "Sentiers de quête, acte 3: le tunnel, retour par le belvédère; les pas blancs; la draisine", "vue": [84, 0, 300, 172]}
+ ],
+ "couleurs_quetes": {"A1": "#C2410C", "A2": "#1D4ED8", "A2p": "#0E7490", "A3": "#7E22CE", "S3": "#B45309", "S5": "#0F766E"},
+ "tableau_objets_histoire": {"pourquoi": "tableau « objets_histoire » de plan.md (section 16): les meubles et les arbres posés pour l'histoire, par début d'identifiant, puis deux lignes écrites à la main (un meuble d'intérieur et un point)", "meubles": ["caillou-", "ronces-tranchee", "poulailler-", "wagon-"], "arbres": ["chene-lisiere-3", "chene-lisiere-4", "chene-coupe"], "lignes": ["| maison-rechaud | rechaud | cuisine de la maison (6,5; 6,5) | le réchaud de l’œuf au plat, contre le mur sud, façade vers la pièce |", "| legumes-ferme | (point) | 216, 155,5 | le potager de la ferme, à l’est de la cour |"]}
+}

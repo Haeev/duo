@@ -226,7 +226,7 @@ Le plan d'Aubrune (320 x 208 m) dépasse de 4,1 fois l'ancien budget de 128 x 12
 
 | Élément | Où | Format |
 |---|---|---|
-| Plan (source) | `docs/jeux/jeu-1/refonte/carte-aubrune/plan.json`, écrit par `construire_plan.py` | zones et actes, eaux, rails, nœuds et arêtes, verrous, ouvrages, bâtiments, repères, points d'intérêt, parcelles |
+| Plan (source) | le plan en données `games/la-petite-ligne-2/donnees-src/lieux/aubrune/plan/` (ADR 0024); `pnpm lieu aubrune` en fabrique le plan composé `donnees/lieux/aubrune/plan.json` | zones et actes, eaux, rails, nœuds et arêtes, verrous, ouvrages, bâtiments, repères, points d'intérêt, parcelles |
 | Outil | `games/la-petite-ligne-2/outils/plan-vers-lieu.ts` | `node outils/plan-vers-lieu.ts <plan.json> <carte.json> [--lieu <id>] [--annexe <m>]` |
 | Carte produite | `donnees/lieux/<lieu>/carte.json` (`MapSchema`) | `blocked`, `points` (les nœuds), `terrain` (plages), `zones`, `locks`, `graph`, `landmarks`, `interests`, `buildings`, `outdoor` |
 | Intérieurs | `donnees/lieux/<lieu>/interieurs/<id>.json` (`InteriorSchema`, gabarit `interieur`) | petite grille posée à `at` sous le dehors, fusionnée au chargement (`withInteriors`) |

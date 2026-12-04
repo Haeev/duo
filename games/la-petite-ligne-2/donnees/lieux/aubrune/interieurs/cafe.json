@@ -22,119 +22,136 @@
       "type": "cuisiniere",
       "x": 0.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le fourneau du café dans le coin nord-ouest, derrière le comptoir, sans cloison: Colette cuisine et sert d'un même pas"
     },
     {
       "id": "cafe-plan",
       "type": "plan-de-travail",
       "x": 2,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le plan de travail à côté du fourneau, contre le mur nord"
     },
     {
       "id": "cafe-comptoir",
       "type": "comptoir-cafe",
       "x": 4.5,
       "y": 1.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le zinc au nord de la salle, face à la porte: l'allée de 2 m y mène tout droit, on passe derrière par l'est"
     },
     {
       "id": "cafe-table-1",
       "type": "table-a-manger",
       "x": 0.5,
       "y": 3,
-      "rotation": 1
+      "rotation": 1,
+      "pourquoi": "la table de l'ouest, contre le mur: elle laisse l'allée de la porte au comptoir"
     },
     {
       "id": "cafe-chaise-1",
       "type": "chaise",
       "x": 1.5,
       "y": 2.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "une chaise de la table de l'ouest, tournée vers elle"
     },
     {
       "id": "cafe-chaise-2",
       "type": "chaise",
       "x": 1.5,
       "y": 3.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "la seconde chaise de la table de l'ouest, tournée vers elle"
     },
     {
       "id": "cafe-table-2",
       "type": "table-a-manger",
       "x": 5.5,
       "y": 4,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "la table de l'est, contre le mur: elle laisse l'allée de la porte au comptoir"
     },
     {
       "id": "cafe-chaise-3",
       "type": "chaise",
       "x": 4.5,
       "y": 4.5,
-      "rotation": 1
+      "rotation": 1,
+      "pourquoi": "une chaise de la table de l'est, tournée vers elle"
     },
     {
       "id": "cafe-chaise-4",
       "type": "chaise",
       "x": 5.5,
       "y": 2.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "la seconde chaise de la table de l'est, tournée vers elle"
     },
     {
       "id": "cafe-etagere-1",
       "type": "etagere-murale",
       "x": 1.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "les tasses et les boîtes de chicorée au-dessus du plan de travail"
     },
     {
       "id": "cafe-etagere-2",
       "type": "etagere-murale",
       "x": 2.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "la vaisselle du café, au-dessus du plan de travail"
     },
     {
       "id": "cafe-horloge",
       "type": "horloge-murale",
       "x": 5.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "l'heure des trains, derrière le comptoir: Colette la lit en servant"
     },
     {
       "id": "cafe-portrait",
       "type": "cadre-portrait",
       "x": 5.5,
       "y": 4.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "un portrait au-dessus de la table du fond (pas en y 3: il masquerait la fenêtre est)"
     },
     {
       "id": "cafe-tonnelet",
       "type": "tonnelet",
       "x": 0.5,
       "y": 4.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le tonnelet de vin du pays, au coin de la salle, loin du soleil de la vitrine"
     },
     {
       "id": "cafe-seau",
       "type": "seau",
       "x": 0.5,
       "y": 1.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "l'eau de la cuisinière, posée à côté d'elle"
     },
     {
       "id": "cafe-balai",
       "type": "balai",
       "x": 2.5,
       "y": 4.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "appuyé à côté de la porte, sans gêner l'entrée"
     },
     {
       "id": "cafe-tapis-de-sol",
       "type": "tapis-long",
       "x": 3.5,
       "y": 2.5,
-      "rotation": 1
+      "rotation": 1,
+      "pourquoi": "l'allée de la porte au comptoir: on s'y essuie les pieds"
     },
     {
       "id": "cafe-pendule",
@@ -142,7 +159,8 @@
       "x": 4.3,
       "y": 1.61,
       "rotation": 0,
-      "on": "cafe-comptoir"
+      "on": "cafe-comptoir",
+      "pourquoi": "la pendule du zinc, cadran vers la salle: les clients y lisent l'heure du train"
     },
     {
       "id": "cafe-boites",
@@ -150,7 +168,8 @@
       "x": 1.93,
       "y": 0.3,
       "rotation": 0,
-      "on": "cafe-plan"
+      "on": "cafe-plan",
+      "pourquoi": "le café, le sucre et la chicorée, au milieu du plan de travail"
     },
     {
       "id": "cafe-bocaux",
@@ -158,15 +177,17 @@
       "x": 1.23,
       "y": 0.4,
       "rotation": 1,
-      "on": "cafe-plan"
+      "on": "cafe-plan",
+      "pourquoi": "les confitures du petit déjeuner, au bout du plan, près de la cuisinière"
     },
     {
       "id": "cafe-bouquet-1",
       "type": "bouquet",
       "x": 0.28,
-      "y": 3.0,
+      "y": 3,
       "rotation": 1,
-      "on": "cafe-table-1"
+      "on": "cafe-table-1",
+      "pourquoi": "un bouquet du pré, côté mur: on ne le renverse pas en s'asseyant"
     },
     {
       "id": "cafe-pain",
@@ -174,7 +195,8 @@
       "x": 0.55,
       "y": 2.65,
       "rotation": 1,
-      "on": "cafe-table-1"
+      "on": "cafe-table-1",
+      "pourquoi": "la corbeille de pain des casse-croûte"
     },
     {
       "id": "cafe-journal",
@@ -182,7 +204,8 @@
       "x": 5.4,
       "y": 3.6,
       "rotation": 3,
-      "on": "cafe-table-2"
+      "on": "cafe-table-2",
+      "pourquoi": "le journal du café, qui passe de table en table"
     },
     {
       "id": "cafe-bouquet-2",
@@ -190,7 +213,8 @@
       "x": 5.7,
       "y": 4.35,
       "rotation": 3,
-      "on": "cafe-table-2"
+      "on": "cafe-table-2",
+      "pourquoi": "le bouquet de la seconde table, contre le mur est"
     }
   ],
   "doors": {

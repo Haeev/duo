@@ -1,0 +1,14 @@
+{
+ "schema": 1,
+ "id": "gabarit",
+ "nom": "Lieu neuf",
+ "revision": 1,
+ "statut": "plan vide: une zone, un quai, rien d’autre",
+ "echelle": "1 unité = 1 m; x vers l’est, y vers le sud",
+ "taille": {"largeur": 64, "hauteur": 48},
+ "vitesses": {"marche": 1.5, "course": 3.2},
+ "annexe": 16,
+ "annotations": {},
+ "interieurs": [],
+ "outils": {"documents": null, "controles": [], "dessins": null}
+}

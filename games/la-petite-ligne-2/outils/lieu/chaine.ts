@@ -1,0 +1,219 @@
+/**
+ * La chaîne d'un lieu, du plan en données aux fichiers que le jeu lit (ADR 0024):
+ *   plan (donnees-src/lieux/<lieu>/plan/) -> validation -> plan composé (calculs)
+ *   -> carte brute (plan-vers-lieu.ts, ADR 0022) -> carte.json et interieurs/*.json.
+ * Déterministe: le même plan donne les mêmes octets. `fabriquer` ne touche à aucun fichier (les
+ * tests et l'Atelier s'en servent ainsi); `appliquer` écrit ce qui a changé, ou le dit seulement.
+ */
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import * as prettier from 'prettier';
+import { planToMap, type Report } from '../plan-vers-lieu.ts';
+import { assembler } from './assembler.ts';
+import { composer, textePlanCompose, type PlanCompose } from './composer.ts';
+import { appliquerOperations } from './operations.ts';
+import { idJeu, type PlanSource } from './schema.ts';
+import {
+  chargerContexte,
+  dossierLieu,
+  dossierPlan,
+  ecrirePlan,
+  lirePlan,
+  PAQUET,
+  type Contexte,
+} from './source.ts';
+import { validerPlan } from './valider.ts';
+
+export interface Fabrication {
+  /** Texte de chaque fichier fabriqué, par chemin relatif au dossier du lieu (`donnees/lieux/<lieu>/`). */
+  readonly fichiers: ReadonlyMap<string, string>;
+  /** Proposition pour le champ `fishing` de `lieu.json` (texte de `peche-lieu.json`, documents du plan). */
+  readonly peche: string;
+  readonly planCompose: PlanCompose;
+  readonly rapport: {
+    readonly carte: Report;
+    readonly deplaces: readonly string[];
+    readonly manquants: ReadonlyMap<string, readonly string[]>;
+    /** Fautes qui font échouer la fabrication: verrou contourné, fuite vers une zone fermée, nœud coupé. */
+    readonly erreurs: readonly string[];
+  };
+  /** Durée de chaque étape (ms). */
+  readonly durees: Readonly<Record<string, number>>;
+}
+
+/** Dossier où Prettier cherche sa configuration: celle du dépôt vaut pour tout fichier du jeu. */
+async function optionsPrettier(paquet: string): Promise<prettier.Options> {
+  const file = path.join(paquet, 'donnees', 'fabrique.json');
+  return { ...(await prettier.resolveConfig(file)), parser: 'json' };
+}
+
+/** Fabrique en mémoire les fichiers du lieu à partir de son plan. Lève `ErreurPlan` si le plan est fautif. */
+export async function fabriquer(
+  src: PlanSource,
+  ctx: Contexte,
+  paquet: string = PAQUET,
+): Promise<Fabrication> {
+  const durees: Record<string, number> = {};
+  let t = performance.now();
+  const etape = (nom: string): void => {
+    const now = performance.now();
+    durees[nom] = Math.round(now - t);
+    t = now;
+  };
+  validerPlan(src, ctx);
+  etape('valider');
+  const planCompose = composer(src, ctx);
+  etape('composer');
+  const { map, report } = planToMap(planCompose, {
+    place: idJeu(src.lieu.id),
+    annex: src.lieu.annexe,
+  });
+  etape('carte brute');
+  const assemblage = assembler(planCompose, src, map, ctx);
+  etape('assembler');
+
+  const options = await optionsPrettier(paquet);
+  const fichiers = new Map<string, string>();
+  const [plan, carte, ...pieces] = await Promise.all([
+    prettier.format(textePlanCompose(planCompose), options),
+    prettier.format(`${JSON.stringify(assemblage.carte)}\n`, options),
+    ...[...assemblage.interieurs.values()].map((room) =>
+      // Indentée avant Prettier: il garde éclaté un objet qui l'était, d'où des pièces lisibles ligne à ligne.
+      prettier.format(`${JSON.stringify(room, null, 1)}\n`, options),
+    ),
+  ]);
+  fichiers.set('plan.json', plan);
+  fichiers.set('carte.json', carte);
+  [...assemblage.interieurs.keys()].forEach((id, i) =>
+    fichiers.set(`interieurs/${id}.json`, pieces[i] ?? ''),
+  );
+  etape('mettre en forme');
+
+  const erreurs = [
+    ...assemblage.erreurs,
+    ...Object.entries(report.leaks).map(
+      ([zone, cases]) =>
+        `fuite: ${cases} cases de la zone ${zone} s'atteignent depuis le quai, verrous fermés`,
+    ),
+    ...report.unreachableNodes.map((id) => `nœud ${id} coupé du quai, verrous ouverts`),
+    ...report.blockedNodes.map((id) => `nœud ${id} posé sur une case pleine`),
+    ...report.firstActCut.map((id) => `nœud ${id} du premier acte coupé du quai, verrous fermés`),
+  ];
+  const peche = `${JSON.stringify(
+    {
+      note: 'proposition du level design pour le champ `fishing` de lieu.json (poissons et poids à équilibrer par le game designer)',
+      fishing: assemblage.peche,
+    },
+    null,
+    1,
+  )}\n`;
+  return {
+    fichiers,
+    peche,
+    planCompose,
+    rapport: {
+      carte: report,
+      deplaces: assemblage.deplaces,
+      manquants: assemblage.manquants,
+      erreurs,
+    },
+    durees,
+  };
+}
+
+export type Etat = 'inchangé' | 'modifié' | 'créé' | 'supprimé';
+export interface Changement {
+  /** Chemin relatif au dossier du lieu. */
+  readonly chemin: string;
+  readonly etat: Etat;
+}
+
+/**
+ * Compare les fichiers fabriqués à ceux du dossier du lieu; avec `ecrire`, écrit ceux qui ont
+ * changé et retire les intérieurs qui ne sont plus au plan. Un fichier intact n'est pas réécrit.
+ */
+export function appliquer(
+  dossier: string,
+  fichiers: ReadonlyMap<string, string>,
+  ecrire: boolean,
+): Changement[] {
+  const changements: Changement[] = [];
+  for (const [chemin, texte] of fichiers) {
+    const file = path.join(dossier, chemin);
+    const avant = existsSync(file) ? readFileSync(file, 'utf8') : null;
+    const etat: Etat = avant === null ? 'créé' : avant === texte ? 'inchangé' : 'modifié';
+    changements.push({ chemin, etat });
+    if (ecrire && etat !== 'inchangé') {
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, texte);
+    }
+  }
+  const interieurs = path.join(dossier, 'interieurs');
+  if (existsSync(interieurs))
+    for (const name of readdirSync(interieurs).sort()) {
+      const chemin = `interieurs/${name}`;
+      if (!name.endsWith('.json') || fichiers.has(chemin)) continue;
+      changements.push({ chemin, etat: 'supprimé' });
+      if (ecrire) rmSync(path.join(interieurs, name));
+    }
+  return changements;
+}
+
+export interface OptionsLieu {
+  /** Vrai: rien n'est écrit, les changements sont seulement relevés (`--verifier`). */
+  readonly verifier?: boolean;
+  /** Paquet du jeu (par défaut: celui de cet outil). */
+  readonly paquet?: string;
+}
+
+export interface ResultatLieu {
+  readonly fabrication: Fabrication;
+  readonly changements: readonly Changement[];
+  /** Durée totale, lecture et écriture comprises (ms). */
+  readonly ms: number;
+}
+
+/**
+ * Refabrique un lieu depuis son dossier de plan. C'est la fonction que l'Atelier appelle après
+ * un enregistrement, et celle de `pnpm lieu <id>` (qui lance en plus les contrôles du lieu).
+ * Si le plan est fautif ou si la carte a une erreur, rien n'est écrit.
+ */
+export async function fabriquerLieu(
+  lieu: string,
+  options: OptionsLieu = {},
+): Promise<ResultatLieu> {
+  const started = performance.now();
+  const paquet = options.paquet ?? PAQUET;
+  const src = lirePlan(dossierPlan(lieu, paquet));
+  const fabrication = await fabriquer(src, chargerContexte(lieu, paquet), paquet);
+  const ecrire = options.verifier !== true && fabrication.rapport.erreurs.length === 0;
+  const changements = appliquer(dossierLieu(lieu, paquet), fabrication.fichiers, ecrire);
+  return { fabrication, changements, ms: Math.round(performance.now() - started) };
+}
+
+export interface ResultatEnregistrement extends ResultatLieu {
+  /** Fichiers du plan réécrits, par chemin relatif au dossier du plan. */
+  readonly source: readonly string[];
+}
+
+/**
+ * Applique des opérations de l'éditeur (`operations.ts`) au plan d'un lieu, l'enregistre et
+ * refabrique le lieu. Tout ou rien: si une opération est refusée, si le plan obtenu est fautif ou
+ * si la carte a une erreur, ni le plan ni les fichiers du jeu ne sont touchés.
+ */
+export async function enregistrer(
+  lieu: string,
+  operations: unknown,
+  options: OptionsLieu = {},
+): Promise<ResultatEnregistrement> {
+  const started = performance.now();
+  const paquet = options.paquet ?? PAQUET;
+  const dossier = dossierPlan(lieu, paquet);
+  const ctx = chargerContexte(lieu, paquet);
+  const plan = appliquerOperations(lirePlan(dossier), operations, ctx);
+  const fabrication = await fabriquer(plan, ctx, paquet);
+  const ecrire = options.verifier !== true && fabrication.rapport.erreurs.length === 0;
+  const source = ecrire ? ecrirePlan(dossier, plan) : [];
+  const changements = appliquer(dossierLieu(lieu, paquet), fabrication.fichiers, ecrire);
+  return { fabrication, changements, source, ms: Math.round(performance.now() - started) };
+}

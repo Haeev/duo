@@ -37,91 +37,104 @@
       "type": "comptoir-mercerie",
       "x": 2,
       "y": 1.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le comptoir de Solange face à la porte du nord: on le voit en entrant"
     },
     {
       "id": "mercerie-fauteuil",
       "type": "chaise",
       "x": 1.5,
       "y": 4.5,
-      "rotation": 2
+      "rotation": 2,
+      "pourquoi": "le fauteuil de coiffure au milieu du salon, face au nord: Jeanne coiffe à côté"
     },
     {
       "id": "mercerie-armoire",
       "type": "armoire",
       "x": 5.5,
       "y": 5.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "l'armoire aux tenues au fond de la cabine: on essaie devant"
     },
     {
       "id": "mercerie-miroir",
       "type": "miroir",
       "x": 5.5,
       "y": 4.5,
-      "rotation": 2
+      "rotation": 2,
+      "pourquoi": "la psyché au fond de la cabine, face au nord: on entre par la boutique et on se voit en face"
     },
     {
       "id": "mercerie-rubans",
       "type": "etagere-murale",
       "x": 0.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "les bobines et les rubans, à gauche en entrant"
     },
     {
       "id": "mercerie-boutons",
       "type": "etagere-murale",
       "x": 1.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "les boîtes de boutons, au-dessus du bout du comptoir"
     },
     {
       "id": "mercerie-patere",
       "type": "patere",
       "x": 5.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "les manteaux des clientes, près de la porte"
     },
     {
       "id": "mercerie-affiche",
       "type": "cadre-portrait",
       "x": 5.5,
       "y": 1.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "une affiche de théâtre encadrée: le seul souvenir de scène que Solange montre"
     },
     {
       "id": "mercerie-panier",
       "type": "panier-a-linge",
       "x": 0.5,
       "y": 3.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "les serviettes du salon de coiffure"
     },
     {
       "id": "mercerie-balai",
       "type": "balai",
       "x": 0.5,
       "y": 5.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "les cheveux se balaient au coin du salon"
     },
     {
       "id": "mercerie-tapis-de-sol",
       "type": "tapis-rond",
       "x": 2,
       "y": 4,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "sous le fauteuil de coiffure"
     },
     {
       "id": "mercerie-tabouret",
       "type": "tabouret-de-ferme",
       "x": 3.5,
       "y": 3.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le tabouret où l'on attend son tour au salon"
     },
     {
       "id": "mercerie-seau",
       "type": "seau",
       "x": 0.5,
       "y": 4.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "l'eau tiède du shampoing, à côté du fauteuil de coiffure"
     },
     {
       "id": "mercerie-boites-boutons",
@@ -129,15 +142,17 @@
       "x": 2.77,
       "y": 1.4,
       "rotation": 1,
-      "on": "mercerie-comptoir"
+      "on": "mercerie-comptoir",
+      "pourquoi": "les boîtes de boutons, au bout du comptoir"
     },
     {
       "id": "mercerie-bouquet",
       "type": "bouquet",
-      "x": 2.0,
+      "x": 2,
       "y": 1.6,
       "rotation": 0,
-      "on": "mercerie-comptoir"
+      "on": "mercerie-comptoir",
+      "pourquoi": "le bouquet de Solange au milieu du comptoir: une loge d'actrice garde toujours des fleurs"
     },
     {
       "id": "mercerie-patrons",
@@ -145,7 +160,8 @@
       "x": 2.35,
       "y": 1.65,
       "rotation": 0,
-      "on": "mercerie-comptoir"
+      "on": "mercerie-comptoir",
+      "pourquoi": "les catalogues de patrons, ouverts aux clientes"
     }
   ],
   "doors": {

@@ -1,0 +1,42 @@
+{
+ "schema": 1,
+ "id": "ferme-logis",
+ "batiment": "ferme_logis",
+ "nom": "le logis de la ferme Delmas",
+ "largeur": 8,
+ "hauteur": 5,
+ "niveau": 0,
+ "annexe": {"x": 191, "y": 210},
+ "note": "une salle commune: la cuisine au nord-ouest, la grande table à l'est de l'allée, la porte au midi sur la cour",
+ "pieces": [
+  ["salle commune", [0, 0, 8, 5]]
+ ],
+ "cloisons": [],
+ "meubles": [
+  {"id": "logis-cuisiniere", "type": "cuisiniere", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "la cuisinière dans le coin nord-ouest de la salle commune: Margot y cuisine"},
+  {"id": "logis-plan", "type": "plan-de-travail", "x": 2, "y": 0.5, "rotation": 0, "pourquoi": "le plan de travail à côté de la cuisinière, contre le mur nord"},
+  {"id": "logis-table", "type": "table-a-manger", "x": 6, "y": 2.5, "rotation": 0, "pourquoi": "la grande table à l'est de l'allée de la porte: placée en diagonale, elle fermait la salle et l'armoire n'était plus atteignable"},
+  {"id": "logis-chaise-1", "type": "chaise", "x": 5.5, "y": 1.5, "rotation": 0, "pourquoi": "une chaise de la grande table, côté nord"},
+  {"id": "logis-chaise-2", "type": "chaise", "x": 6.5, "y": 3.5, "rotation": 2, "pourquoi": "une chaise de la grande table, côté sud, hors de l'entrée"},
+  {"id": "logis-armoire", "type": "armoire", "x": 7.5, "y": 0.5, "rotation": 0, "pourquoi": "l'armoire dans le coin nord-est, au bout de la table"},
+  {"id": "ferme-logis-etagere", "type": "etagere-murale", "x": 3.5, "y": 0.5, "rotation": 0, "pourquoi": "les écuelles, à côté du plan de travail"},
+  {"id": "ferme-logis-horloge", "type": "horloge-murale", "x": 4.5, "y": 0.5, "rotation": 0, "pourquoi": "l'horloge de la ferme, entre les fenêtres, vue de la table"},
+  {"id": "ferme-logis-patere", "type": "patere", "x": 7.5, "y": 4.5, "rotation": 3, "pourquoi": "les vestes de travail, du côté de la porte"},
+  {"id": "ferme-logis-seau", "type": "seau", "x": 3.5, "y": 1.5, "rotation": 0, "pourquoi": "l'eau de la cuisine, devant le plan de travail"},
+  {"id": "ferme-logis-buches", "type": "buches-d-interieur", "x": 0.5, "y": 2.5, "rotation": 0, "pourquoi": "le bois de la cuisinière, une case plus loin: la case devant elle reste libre"},
+  {"id": "ferme-logis-caisse", "type": "caisse-de-legumes", "x": 0.5, "y": 3.5, "rotation": 0, "pourquoi": "les légumes du potager de la ferme"},
+  {"id": "ferme-logis-tonnelet", "type": "tonnelet", "x": 0.5, "y": 4.5, "rotation": 0, "pourquoi": "le cidre de la ferme"},
+  {"id": "ferme-logis-panier", "type": "panier-a-linge", "x": 7.5, "y": 2.5, "rotation": 0, "pourquoi": "le linge à repriser, à côté de la table"},
+  {"id": "ferme-logis-balai", "type": "balai", "x": 3.5, "y": 4.5, "rotation": 0, "pourquoi": "à côté de la porte"},
+  {"id": "ferme-logis-tapis-de-sol", "type": "tapis-rond", "x": 6, "y": 3, "rotation": 0, "pourquoi": "sous la table"},
+  {"id": "ferme-logis-lampe", "type": "lampe-a-petrole", "x": 6.4, "y": 2.35, "rotation": 0, "on": "logis-table", "pourquoi": "la lampe de la veillée, au bout de la table"},
+  {"id": "ferme-logis-pain", "type": "corbeille-de-pain", "x": 5.85, "y": 2.55, "rotation": 0, "on": "logis-table", "pourquoi": "la miche de la ferme"},
+  {"id": "ferme-logis-pots", "type": "pots-de-gres", "x": 1.23, "y": 0.4, "rotation": 1, "on": "logis-plan", "pourquoi": "les pots de grès du lard et du cidre, au bout du plan près de la cuisinière"}
+ ],
+ "points": [
+  {"id": "margot-cuisine", "x": 1.5, "y": 1.5, "role": "poste", "qui": "Margot"},
+  {"id": "paulin-table", "x": 5.5, "y": 3.5, "role": "poste", "qui": "Paulin"}
+ ],
+ "porte": {"x": 4.5, "y": 4.5, "regard": 2},
+ "escaliers": []
+}

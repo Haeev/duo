@@ -1,6 +1,6 @@
 /**
  * Essai « encre »: les deux scènes. Dehors, le coin de la halte d'Aubrune d'après le plan
- * (`docs/jeux/jeu-1/refonte/carte-aubrune/plan.json`); dedans, la pièce de la maison de Firmin.
+ * (`donnees/lieux/aubrune/plan.json`); dedans, la pièce de la maison de Firmin.
  *
  * Repère: x vers l'est, z vers le sud, y vers le haut, en mètres. Dehors, l'origine est le point
  * (146, 94) du plan: la voie est à z = 3,5 (plan y 97,5), le quai de z = 5 à 9 (plan y 99 à 103).

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Contrôle du plan d'Aubrune: lit plan.json (et le tableau des distances de plan.md), ne dépend pas du constructeur.
+"""Contrôle du plan d'Aubrune: lit le plan composé du jeu (`donnees/lieux/aubrune/plan.json`, fabriqué par
+`pnpm lieu aubrune` depuis le plan en données, ADR 0024) et le tableau des distances de plan.md; ne dépend pas de la chaîne.
 Puis rejoue l'ordre réel de l'histoire (fiches de quêtes et de scènes du lieu) sur la grille de carte.json, et la règle
 d'accès: dans chaque état de l'histoire, portes, escaliers, meubles à brique et points cités du dehors et des intérieurs
 s'atteignent à pied depuis le quai (escaliers qui font arriver dans leur salle, meubles posés sur leurs cases, 2 m vers
@@ -295,7 +296,10 @@ def controler_habillage(it):
     """Petits objets d'une pièce (couches `floor`, `rug`, `wall` des fiches): un objet mural pend à un mur debout
     (la caméra regarde du sud-ouest: mur nord en rotation 0, mur est en rotation 3), hors d'une cloison; un objet
     de plateau (`top`) est posé sur un meuble (`on`, contrôlé par `controler_poses`); rien sur un point, rien dans
-    les deux cases devant une porte ou un escalier (1,5 m libres), rien dans l'emprise d'un meuble encore sans modèle."""
+    les deux cases devant une porte ou un escalier (1,5 m libres), rien dans l'emprise d'un meuble encore sans modèle.
+    Depuis le plan en données (ADR 0024), tout meuble porte son « pourquoi »: la règle vaut donc pour tous les meubles
+    à fiche, plus seulement pour ceux qui en avaient un. Seule exception: un siège tient le point de qui s'y assoit
+    (la chaise de Firmin à son bureau)."""
     err = controler_poses(it)
     ids = [m['id'] for m in it['meubles']]
     err += ["intérieur %s: identifiant %s en double" % (it['id'], i) for i in sorted({i for i in ids if ids.count(i) > 1})]
@@ -308,18 +312,21 @@ def controler_habillage(it):
         dx, dy = ((0, 1), (1, 0), (0, -1), (-1, 0))[r]
         devant |= {(int(px) + k * dx, int(py) + k * dy) for k in (1, 2)}
     points = {(int(p['x']), int(p['y'])) for p in it['points']}
+    sieges = {(int(p['x']), int(p['y'])) for p in it['points'] if p['role'] == 'siege'}
     reserve = set()
     for m in it['meubles']:
         if m['type'] is None:
             reserve |= {(int(m['x']) + i, int(m['y']) + j) for i in (-1, 0) for j in (-1, 0)} | {(int(m['x']), int(m['y']))}
     for m in it['meubles']:
-        deco = (F.get(m['type']) or {}).get('deco')
+        fiche = F.get(m['type']) or {}
+        deco = fiche.get('deco')
         if m.get('on') is not None:
             continue
-        if deco is None and 'pourquoi' in m and (F.get(m['type']) or {}).get('size'):
+        if deco is None and fiche.get('size'):
             deco = {'layer': 'floor'}
-        if not deco or 'pourquoi' not in m:
+        if not deco:
             continue
+        assise = any(b.get('brick') == 'sit' for b in fiche.get('bricks') or [])
         c = (int(m['x']), int(m['y']))
         quoi = "intérieur %s: objet %s" % (it['id'], m['id'])
         if deco['layer'] == 'top':
@@ -333,7 +340,7 @@ def controler_habillage(it):
             for cc in emprise_type(m, F):
                 if cc in devant and deco['layer'] != 'rug':
                     err.append("%s: dans les 1,5 m devant une porte ou un escalier (case %d, %d)" % (quoi, cc[0], cc[1]))
-                if cc in points and deco['layer'] != 'rug':
+                if cc in points and deco['layer'] != 'rug' and not (assise and cc in sieges):
                     err.append("%s: posé sur un point (case %d, %d)" % (quoi, cc[0], cc[1]))
                 if cc in reserve:
                     err.append("%s: dans l'emprise d'un meuble encore sans modèle (case %d, %d)" % (quoi, cc[0], cc[1]))
@@ -1656,7 +1663,7 @@ def eprouver(d):
 
 
 if __name__ == '__main__':
-    with open(os.path.join(ICI, 'plan.json'), encoding='utf-8') as f:
+    with open(os.path.join(LIEU, 'plan.json'), encoding='utf-8') as f:
         plan = json.load(f)
     if '--eprouver' in sys.argv:
         sys.exit(0 if eprouver(plan) else 1)

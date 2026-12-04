@@ -22,91 +22,104 @@
       "type": "plan-de-travail",
       "x": 4,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "l'établi contre le mur nord, au milieu: la lumière de la fenêtre tombe dessus"
     },
     {
       "id": "basile-bois",
       "type": "tas-de-bois",
       "x": 0.5,
       "y": 6.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le bois d'œuvre empilé dans le coin sud-ouest, au fond, loin de la porte"
     },
     {
       "id": "basile-haches",
       "type": "etal-de-haches",
       "x": 8.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le râtelier des haches dans le coin nord-est, à côté de la porte de l'auvent: Basile prête ses outils en sortant"
     },
     {
       "id": "atelier-basile-rabots",
       "type": "etagere-murale",
       "x": 0.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "les rabots et les gouges (dont celui qu'il te prête)"
     },
     {
       "id": "atelier-basile-outils",
       "type": "etagere-murale",
       "x": 1.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "les serre-joints, au mur nord"
     },
     {
       "id": "atelier-basile-patere",
       "type": "patere",
       "x": 7.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "la veste de Basile, entre l'établi et le râtelier"
     },
     {
       "id": "atelier-basile-planches",
       "type": "etagere-murale",
       "x": 8.5,
       "y": 5.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "les petites planches choisies, au mur est"
     },
     {
       "id": "atelier-basile-balai",
       "type": "balai",
       "x": 8.5,
       "y": 6.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "les copeaux se balaient vers le coin"
     },
     {
       "id": "atelier-basile-seau",
       "type": "seau",
       "x": 5.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "l'eau de la pierre à affûter, à côté de l'établi"
     },
     {
       "id": "atelier-basile-tabouret",
       "type": "tabouret-de-ferme",
       "x": 5.5,
       "y": 1.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le tabouret de l'établi"
     },
     {
       "id": "atelier-basile-buches",
       "type": "buches-d-interieur",
       "x": 2.5,
       "y": 6.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "les chutes de bois, près du tas (une case libre entre eux: on y prend le bois)"
     },
     {
       "id": "atelier-basile-tonnelet",
       "type": "tonnelet",
       "x": 0.5,
       "y": 5.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "la colle et l'huile de lin"
     },
     {
       "id": "atelier-basile-chevilles",
       "type": "caisse",
       "x": 6.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "la caisse des chevilles et des clous, au bout de l'établi"
     },
     {
       "id": "atelier-basile-carnet",
@@ -114,7 +127,8 @@
       "x": 3.93,
       "y": 0.3,
       "rotation": 0,
-      "on": "basile-etabli"
+      "on": "basile-etabli",
+      "pourquoi": "le carnet de cotes de Basile, au milieu de l'établi"
     },
     {
       "id": "atelier-basile-lampe",
@@ -122,7 +136,8 @@
       "x": 3.23,
       "y": 0.35,
       "rotation": 0,
-      "on": "basile-etabli"
+      "on": "basile-etabli",
+      "pourquoi": "la lampe de l'établi, au bout, loin des copeaux du rabot"
     }
   ],
   "doors": {

@@ -1,0 +1,35 @@
+{
+ "schema": 1,
+ "id": "moulin",
+ "batiment": "moulin",
+ "nom": "le moulin de la Vanne, salle des meules",
+ "largeur": 7,
+ "hauteur": 7,
+ "niveau": 0,
+ "annexe": {"x": 171, "y": 210},
+ "note": "porte au nord sur la cour; les meules au milieu, l'arbre de la roue entre par le pignon sud",
+ "pieces": [
+  ["salle des meules", [0, 0, 7, 7]]
+ ],
+ "cloisons": [],
+ "meubles": [
+  {"id": "moulin-meules", "type": null, "modele": "millstones", "x": 3, "y": 4, "rotation": 0, "pourquoi": "les meules au milieu de la salle, à l'aplomb de la trémie: l'arbre de la roue entre par le pignon sud"},
+  {"id": "moulin-sacs", "type": "coffre", "x": 6.5, "y": 6.5, "rotation": 3, "pourquoi": "le coffre aux sacs de farine dans le coin sud-est, abordable par le nord"},
+  {"id": "moulin-portrait", "type": "cadre-portrait", "x": 6.5, "y": 3.5, "rotation": 3, "pourquoi": "le portrait de Marguerite, sa mère, face aux meules qui portent son nom"},
+  {"id": "moulin-balai", "type": "balai", "x": 5.5, "y": 3.5, "rotation": 0, "pourquoi": "la farine se balaie autour des meules"},
+  {"id": "moulin-tabouret", "type": "tabouret-de-ferme", "x": 1.5, "y": 1.5, "rotation": 0, "pourquoi": "le tabouret d'où Berthe écoute sa meule"},
+  {"id": "moulin-seau", "type": "seau", "x": 5.5, "y": 0.5, "rotation": 0, "pourquoi": "à droite de la porte"},
+  {"id": "moulin-caisse", "type": "caisse", "x": 5.5, "y": 6.5, "rotation": 0, "pourquoi": "la caisse du son, à côté du coffre aux sacs"},
+  {"id": "moulin-tonneau", "type": "tonneau", "x": 6.5, "y": 4.5, "rotation": 0, "pourquoi": "le tonneau de farine blutée, prêt à livrer (le coffre aux sacs reste abordable par le nord)"},
+  {"id": "moulin-lampe", "type": "lampe-a-petrole", "x": 6.5, "y": 6.3, "rotation": 3, "on": "moulin-sacs", "pourquoi": "la lampe de Berthe, sur le coffre aux sacs"},
+  {"id": "moulin-moutures", "type": "pile-de-livres", "x": 6.5, "y": 6.7, "rotation": 3, "on": "moulin-sacs", "pourquoi": "le livre des moutures: qui a apporté quoi, et combien"}
+ ],
+ "points": [
+  {"id": "berthe-meules", "x": 4.5, "y": 3.5, "role": "poste", "qui": "Berthe"}
+ ],
+ "porte": {"x": 3.5, "y": 0.5, "regard": 0},
+ "escaliers": [
+  {"x": 0.5, "y": 6.5, "vers": "moulin-etage", "regard": 2}
+ ],
+ "jeu": {"style": "atelier"}
+}

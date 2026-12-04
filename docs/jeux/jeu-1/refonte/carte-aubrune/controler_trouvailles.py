@@ -43,7 +43,7 @@ def lire(*p):
 
 def controler():
     carte = lire(LIEU, 'carte.json')
-    plan = lire(ICI, 'plan.json')
+    plan = lire(LIEU, 'plan.json')
     W, H = carte['width'], carte['height']
     leg = carte['terrain']['legend']
     codes = []

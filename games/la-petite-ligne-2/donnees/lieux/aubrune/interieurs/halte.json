@@ -36,91 +36,104 @@
       "type": "banc",
       "x": 1,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le banc de la salle des pas perdus, contre le mur nord: on y attend le train au chaud, face à la porte"
     },
     {
       "id": "halte-bureau",
       "type": "table-a-manger",
       "x": 8,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le bureau de Firmin contre le mur nord de son bureau, sous la fenêtre qui donne sur le quai"
     },
     {
       "id": "halte-chaise",
       "type": "chaise",
       "x": 7.5,
       "y": 1.5,
-      "rotation": 2
+      "rotation": 2,
+      "pourquoi": "la chaise de Firmin, devant son bureau, face au nord"
     },
     {
       "id": "halte-consigne",
       "type": "coffre",
       "x": 8.5,
       "y": 4.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "la consigne, au fond de sa pièce: le coffre commun des deux joueurs, hors du passage du guichet"
     },
     {
       "id": "halte-horloge",
       "type": "horloge-murale",
       "x": 8.5,
       "y": 0.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "l'horloge de Firmin, au coin de son bureau: il la lit du guichet (il parle en horaires)"
     },
     {
       "id": "halte-affiche",
       "type": "cadre-paysage",
       "x": 0.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "l'affiche de la ligne au-dessus du banc des voyageurs"
     },
     {
       "id": "halte-reglement",
       "type": "cadre-portrait",
       "x": 8.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le règlement de la Compagnie encadré au-dessus du bureau de Firmin"
     },
     {
       "id": "halte-patere",
       "type": "patere",
       "x": 8.5,
       "y": 1.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "la patère de Firmin dans son bureau (casquette, pèlerine); à trois cœurs, il en visse une seconde à ton nom"
     },
     {
       "id": "halte-poele",
       "type": "poele",
       "x": 3.5,
       "y": 1.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le poêle de la salle d'attente, au milieu, à 1 m du mur des fenêtres; le guichet garde ses deux cases de clients"
     },
     {
       "id": "halte-buches",
       "type": "buches-d-interieur",
       "x": 3.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le bois du poêle, contre le mur nord, entre deux fenêtres"
     },
     {
       "id": "halte-balai",
       "type": "balai",
       "x": 0.5,
       "y": 3.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "le balai de Firmin: la salle des pas perdus se balaie après chaque train"
     },
     {
       "id": "halte-colis",
       "type": "caisse-de-legumes",
       "x": 7.5,
       "y": 4.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "un cageot en consigne, qui attend le train du samedi"
     },
     {
       "id": "halte-fut",
       "type": "tonnelet",
       "x": 6.5,
       "y": 4.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "un fût expédié par la ligne, en consigne"
     },
     {
       "id": "halte-lampe",
@@ -128,7 +141,8 @@
       "x": 8.45,
       "y": 0.32,
       "rotation": 0,
-      "on": "halte-bureau"
+      "on": "halte-bureau",
+      "pourquoi": "la lampe du bureau de Firmin: il fait ses écritures avant le premier train"
     },
     {
       "id": "halte-registres",
@@ -136,7 +150,8 @@
       "x": 8.05,
       "y": 0.3,
       "rotation": 0,
-      "on": "halte-bureau"
+      "on": "halte-bureau",
+      "pourquoi": "les registres de la halte (billets, colis, retards)"
     },
     {
       "id": "halte-journal",
@@ -144,7 +159,8 @@
       "x": 7.55,
       "y": 0.65,
       "rotation": 0,
-      "on": "halte-bureau"
+      "on": "halte-bureau",
+      "pourquoi": "le journal que le train du matin dépose, devant sa chaise"
     }
   ],
   "doors": {

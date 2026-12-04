@@ -1,0 +1,62 @@
+{
+ "schema": 1,
+ "id": "maison-rdc",
+ "batiment": "maison",
+ "nom": "la maison du garde, rez-de-chaussée",
+ "largeur": 10,
+ "hauteur": 7,
+ "niveau": 0,
+ "annexe": {"x": 14, "y": 210},
+ "note": "au début, la ruine: la moitié ouest (chambre, troisième pièce) sans toit et encombrée de gravats; on dort dans la salle. L'escalier de l'étage part de la cuisine, celui de la cave de la chambre",
+ "pieces": [
+  ["salle commune et cuisine", [5, 0, 5, 7]],
+  ["chambre", [0, 0, 5, 4]],
+  ["troisième pièce", [0, 4, 5, 3]]
+ ],
+ "cloisons": [
+  [5, 0, 1, 2],
+  [5, 4, 1, 1],
+  [5, 6, 1, 1]
+ ],
+ "meubles": [
+  {"id": "maison-cuisiniere", "type": "cuisiniere", "x": 9.5, "y": 6.5, "rotation": 2, "pourquoi": "contre le mur sud, façade vers la pièce: les feux au fond de la salle commune, loin de la porte; elle remplace le réchaud quand la cuisine est refaite", "jeu": {"when": [{"type": "remembered", "key": "aubrune.maison-du-garde.cuisine"}]}},
+  {"id": "maison-plan", "type": "plan-de-travail", "x": 8, "y": 6.5, "rotation": 2, "pourquoi": "le plan de travail à côté de la cuisinière, contre le mur sud, façade vers la pièce", "jeu": {"when": [{"type": "remembered", "key": "aubrune.maison-du-garde.cuisine"}]}},
+  {"id": "maison-table", "type": "table-a-manger", "x": 7, "y": 0.5, "rotation": 0, "pourquoi": "la table contre le mur nord, près de la porte: une chaise au bout, une devant; au milieu de la salle, 2 m libres de la porte au refend"},
+  {"id": "maison-chaise-1", "type": "chaise", "x": 8.5, "y": 0.5, "rotation": 3, "pourquoi": "la chaise du bout de table, côté porte"},
+  {"id": "maison-chaise-2", "type": "chaise", "x": 6.5, "y": 1.5, "rotation": 2, "pourquoi": "la chaise devant la table, dos à la salle"},
+  {"id": "lit-de-la-maison", "type": "lit-double", "x": 9, "y": 4, "rotation": 3, "pourquoi": "le lit double contre le mur est, tête au mur, entre la table et les feux: au début on dort dans la salle, la chambre est en ruine"},
+  {"id": "maison-armoire", "type": "armoire", "x": 4.5, "y": 0.5, "rotation": 0, "pourquoi": "l'armoire de la chambre, contre le mur nord, près du refend: on la trouve en entrant dans la chambre"},
+  {"id": "maison-rechaud", "type": "rechaud", "x": 6.5, "y": 6.5, "rotation": 2, "pourquoi": "le réchaud de l'œuf au plat, contre le mur sud, façade vers la pièce: le premier feu de la maison, avant la cuisinière"},
+  {"id": "maison-rdc-patere", "type": "patere", "x": 9.5, "y": 0.5, "rotation": 0, "pourquoi": "contre le mur nord, à côté de la porte d'entrée: on y prend sa veste en sortant"},
+  {"id": "maison-rdc-horloge", "type": "horloge-murale", "x": 8.5, "y": 0.5, "rotation": 0, "pourquoi": "au-dessus du bout de table: on la lit de la table, du lit et de la porte"},
+  {"id": "maison-rdc-portrait", "type": "cadre-ovale", "x": 9.5, "y": 3.5, "rotation": 3, "pourquoi": "au mur est, au-dessus de la tête du lit"},
+  {"id": "maison-rdc-panier", "type": "panier-a-linge", "x": 9.5, "y": 2.5, "rotation": 0, "pourquoi": "au pied du lit, contre le mur est, hors du passage de la porte"},
+  {"id": "maison-rdc-seau", "type": "seau", "x": 9.5, "y": 5.5, "rotation": 0, "pourquoi": "l'eau tirée à la pompe du jardin, posée à côté de la cuisinière"},
+  {"id": "maison-rdc-tapis-de-sol", "type": "tapis-long", "x": 7.5, "y": 2.5, "rotation": 0, "pourquoi": "le passage de la porte vers la cuisine et le lit, là où l'on marche le plus"},
+  {"id": "maison-rdc-balai", "type": "balai", "x": 3.5, "y": 1.5, "rotation": 0, "pourquoi": "le balai du déblayage, laissé dans la chambre en ruine"},
+  {"id": "maison-rdc-seau-gravats", "type": "seau", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "le seau des gravats de la chambre en ruine"},
+  {"id": "maison-rdc-lampe", "type": "lampe-a-petrole", "x": 7.42, "y": 0.3, "rotation": 0, "on": "maison-table", "pourquoi": "la lampe du repas, au bout de la table côté mur: on y mange et on y lit le soir"},
+  {"id": "maison-rdc-pain", "type": "corbeille-de-pain", "x": 6.95, "y": 0.38, "rotation": 0, "on": "maison-table", "pourquoi": "la miche du jour au milieu de la table"},
+  {"id": "maison-rdc-journal", "type": "journal", "x": 6.55, "y": 0.68, "rotation": 2, "on": "maison-table", "pourquoi": "le journal du matin, déplié devant la chaise"},
+  {"id": "maison-rdc-pots", "type": "pots-de-gres", "x": 8.77, "y": 6.65, "rotation": 3, "on": "maison-plan", "pourquoi": "la saumure et le cidre, au bout du plan de travail près de la cuisinière"},
+  {"id": "maison-chantier-salle", "type": "ardoise-de-chantier", "x": 5.5, "y": 5.5, "rotation": 1, "when": [{"type": "not", "condition": {"type": "remembered", "key": "aubrune.maison-du-garde.salle"}}], "pourquoi": "contre la cloison ouest de la salle, au sud de l'escalier de l'étage, tournée vers l'est: on lit le devis depuis toute la salle, et le passage de 2 m reste libre de la porte au lit et aux escaliers (au milieu, elle le coupait); elle part quand la salle est faite"},
+  {"id": "maison-chantier-cuisine", "type": "ardoise-de-chantier", "x": 7.5, "y": 6.5, "rotation": 2, "when": [{"type": "remembered", "key": "aubrune.maison-du-garde.salle"}, {"type": "not", "condition": {"type": "remembered", "key": "aubrune.maison-du-garde.cuisine"}}], "pourquoi": "contre le mur sud, là où Basile montera le plan de travail: elle marque l'emplacement de la cuisine et lui laisse la place une fois l'ouvrage fini"},
+  {"id": "maison-chantier-chambre", "type": "ardoise-de-chantier", "x": 1.5, "y": 0.5, "rotation": 0, "when": [{"type": "remembered", "key": "aubrune.maison-du-garde.salle"}, {"type": "not", "condition": {"type": "remembered", "key": "aubrune.maison-du-garde.chambre"}}], "pourquoi": "contre le mur nord de la chambre, sous la future fenêtre que l'étape pose"},
+  {"id": "maison-chantier-troisieme-piece", "type": "ardoise-de-chantier", "x": 2.5, "y": 6.5, "rotation": 2, "when": [{"type": "remembered", "key": "aubrune.maison-du-garde.chambre"}, {"type": "not", "condition": {"type": "remembered", "key": "aubrune.maison-du-garde.troisieme-piece"}}], "pourquoi": "contre le mur sud de la troisième pièce, hors de l'axe du passage vers la cuisine"},
+  {"id": "maison-chantier-etage", "type": "ardoise-de-chantier", "x": 4.5, "y": 4.5, "rotation": 3, "when": [{"type": "remembered", "key": "aubrune.maison-du-garde.troisieme-piece"}, {"type": "not", "condition": {"type": "remembered", "key": "aubrune.maison-du-garde.etage"}}], "pourquoi": "au pied de l'escalier, côté troisième pièce: l'étage se bâtit après elle, on lit le devis en levant les yeux vers les trois marches"},
+  {"id": "maison-chantier-cave", "type": "ardoise-de-chantier", "x": 1.5, "y": 3.5, "rotation": 1, "when": [{"type": "remembered", "key": "aubrune.maison-du-garde.salle"}, {"type": "not", "condition": {"type": "remembered", "key": "aubrune.maison-du-garde.cave"}}], "pourquoi": "à côté de la trappe de la cave, dos aux gravats: on déblaie là où l'on descendra"}
+ ],
+ "points": [
+  {"id": "maison-lit-g", "x": 8.5, "y": 2.5, "role": "lit", "qui": null},
+  {"id": "maison-lit-d", "x": 8.5, "y": 5.5, "role": "lit", "qui": null},
+  {"id": "maison-cuisine", "x": 7.5, "y": 5.5, "role": "poste", "qui": null}
+ ],
+ "porte": {"x": 9.5, "y": 1.5, "regard": 3},
+ "escaliers": [
+  {"x": 5.5, "y": 4.5, "vers": "maison-etage", "regard": 1, "jeu": {"opens": [{"type": "remembered", "key": "aubrune.maison-du-garde.etage"}], "says": "Trois marches, puis le vide. L'étage est encore à rebâtir."}},
+  {"x": 0.5, "y": 3.5, "vers": "maison-cave", "regard": 2, "jeu": {"opens": [{"type": "remembered", "key": "aubrune.maison-du-garde.cave"}], "says": "La trappe de la cave dort sous les gravats. Il faudra déblayer avant de descendre."}}
+ ],
+ "jeu": {
+  "rugs": [{"x": 6.9, "y": 3.3, "w": 1.1, "h": 1.4}]
+ }
+}

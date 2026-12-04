@@ -1,0 +1,276 @@
+/**
+ * Fautes de fond d'un plan (la forme des fichiers est tenue par `schema.ts`): références vers un
+ * nœud, une zone, un bâtiment ou une condition qui n'existent pas, type de meuble inconnu,
+ * identifiant en double, meuble hors des murs. Toutes les fautes sont dites d'un coup, avec le
+ * fichier et l'élément. Les règles de level design (accès, vues, fêtes) restent aux contrôles
+ * lancés après la fabrication (`outils.controles` de `lieu.json`).
+ */
+import {
+  cheminInterieur,
+  ErreurPlan,
+  FICHIERS,
+  idJeu,
+  type Interieur,
+  type PlanSource,
+} from './schema.ts';
+import type { Contexte } from './source.ts';
+
+/** Tolérance des comparaisons de longueurs (m). */
+const EPSILON = 1e-6;
+
+function fr(n: number): string {
+  return String(n).replace('.', ',');
+}
+
+function doublons(ids: readonly string[]): string[] {
+  const vus = new Set<string>();
+  const out = new Set<string>();
+  for (const id of ids) {
+    if (vus.has(id)) out.add(id);
+    vus.add(id);
+  }
+  return [...out];
+}
+
+function fautesInterieur(
+  it: Interieur,
+  cle: string,
+  src: PlanSource,
+  ctx: Contexte,
+  dire: (faute: string) => void,
+): void {
+  const fichier = cheminInterieur(cle);
+  if (it.id !== cle) dire(`${fichier}: « id » vaut « ${it.id} », le fichier s'appelle « ${cle} »`);
+  const batiment = src.batiments.batiments.find((b) => b.id === it.batiment);
+  if (batiment === undefined)
+    dire(`${fichier}: bâtiment inconnu « ${it.batiment} » (dehors/batiments.json)`);
+  else if (it.porte !== null && batiment.porte === null)
+    dire(`${fichier}: porte vers le dehors, mais le bâtiment « ${it.batiment} » n'a pas de porte`);
+  const dedans = (x: number, y: number): boolean =>
+    x >= -EPSILON && x <= it.largeur + EPSILON && y >= -EPSILON && y <= it.hauteur + EPSILON;
+  for (const [nom, [x, y, l, h]] of it.pieces)
+    if (!dedans(x, y) || !dedans(x + l, y + h))
+      dire(`${fichier}: la pièce « ${nom} » dépasse des murs (${it.largeur} x ${it.hauteur} m)`);
+  for (const [x, y, l, h] of it.cloisons)
+    if (!dedans(x, y) || !dedans(x + l, y + h))
+      dire(`${fichier}: la cloison (${x}, ${y}, ${l}, ${h}) dépasse des murs`);
+  const parId = new Map(it.meubles.map((m) => [m.id, m]));
+  for (const m of it.meubles) {
+    const fiche = m.type === null ? undefined : ctx.meubles.get(m.type);
+    if (m.type !== null && fiche === undefined && m.modele === undefined)
+      dire(
+        `${fichier}: « ${m.id} »: type inconnu « ${m.type} » (aucune fiche donnees/commun/meubles/${m.type}.json)`,
+      );
+    if (m.type === null && m.modele === undefined)
+      dire(`${fichier}: « ${m.id} »: sans type, il lui faut le nom du modèle à créer (« modele »)`);
+    if (m.on !== undefined) {
+      const porteur = parId.get(m.on);
+      if (porteur === undefined)
+        dire(`${fichier}: « ${m.id} » est posé sur « ${m.on} », qui n'est pas dans cette pièce`);
+      else if (porteur.on !== undefined)
+        dire(`${fichier}: « ${m.id} » est posé sur « ${m.on} », lui-même posé sur un meuble`);
+    }
+    // Un objet posé sur un meuble tient dans la pièce par son centre; les autres par toute leur emprise.
+    const tourne = m.rotation === 1 || m.rotation === 3;
+    const w = fiche === undefined || m.on !== undefined ? 0 : tourne ? fiche.h : fiche.w;
+    const h = fiche === undefined || m.on !== undefined ? 0 : tourne ? fiche.w : fiche.h;
+    if (!dedans(m.x - w / 2, m.y - h / 2) || !dedans(m.x + w / 2, m.y + h / 2))
+      dire(
+        `${fichier}: « ${m.id} » est hors des murs: emprise de x ${fr(m.x - w / 2)} à ${fr(m.x + w / 2)} et de y ${fr(m.y - h / 2)} à ${fr(m.y + h / 2)}, pour une pièce de ${it.largeur} x ${it.hauteur} m`,
+      );
+  }
+  for (const p of it.points)
+    if (!dedans(p.x, p.y)) dire(`${fichier}: le point « ${p.id} » est hors des murs`);
+  if (it.porte !== null && !dedans(it.porte.x, it.porte.y))
+    dire(`${fichier}: la porte est hors des murs`);
+  for (const e of it.escaliers) {
+    if (!dedans(e.x, e.y)) dire(`${fichier}: l'escalier vers « ${e.vers} » est hors des murs`);
+    const autre = src.interieurs[e.vers];
+    if (autre === undefined) dire(`${fichier}: escalier vers un intérieur inconnu « ${e.vers} »`);
+    else if (!autre.escaliers.some((back) => back.vers === it.id))
+      dire(
+        `${fichier}: l'escalier vers « ${e.vers} » n'a pas son retour dans ${cheminInterieur(e.vers)}`,
+      );
+  }
+  if (it.porte === null && it.escaliers.length === 0)
+    dire(`${fichier}: ni porte ni escalier, on n'y entre pas`);
+  const { largeur, hauteur } = src.lieu.taille;
+  if (
+    it.annexe.x < 0 ||
+    it.annexe.x + it.largeur > largeur ||
+    it.annexe.y <= hauteur ||
+    it.annexe.y + it.hauteur > hauteur + src.lieu.annexe
+  )
+    dire(
+      `${fichier}: « annexe » (${it.annexe.x}, ${it.annexe.y}) sort de l'annexe du lieu (x de 0 à ${largeur}, y de ${hauteur + 1} à ${hauteur + src.lieu.annexe})`,
+    );
+}
+
+/** Lève `ErreurPlan` avec toutes les fautes de fond du plan. */
+export function validerPlan(src: PlanSource, ctx: Contexte): void {
+  const fautes: string[] = [];
+  const dire = (faute: string): void => {
+    fautes.push(faute);
+  };
+  const zones = new Set(Object.keys(src.zones.zones));
+  const noeuds = new Set(Object.keys(src.chemins.noeuds));
+  const verrous = new Set(Object.keys(src.chemins.verrous));
+  const { largeur, hauteur } = src.lieu.taille;
+  const noeud = (id: string, fichier: string, quoi: string): void => {
+    if (!noeuds.has(id)) dire(`${fichier}: ${quoi}: nœud inconnu « ${id} » (dehors/chemins.json)`);
+  };
+  const zone = (id: string, fichier: string, quoi: string): void => {
+    if (!zones.has(id)) dire(`${fichier}: ${quoi}: zone inconnue « ${id} » (dehors/zones.json)`);
+  };
+
+  // ---- chemins
+  const chemins = FICHIERS.chemins.chemin;
+  for (const [id, n] of Object.entries(src.chemins.noeuds)) zone(n.zone, chemins, `nœud « ${id} »`);
+  for (const a of src.chemins.aretes) {
+    noeud(a.a, chemins, 'arête');
+    noeud(a.b, chemins, 'arête');
+    if (a.verrou !== null && !verrous.has(a.verrou))
+      dire(`${chemins}: arête ${a.a} - ${a.b}: verrou inconnu « ${a.verrou} »`);
+  }
+
+  // ---- zones, sols, nature
+  for (const id of zones)
+    if (src.sols.par_zone[id] === undefined)
+      dire(`${FICHIERS.sols.chemin}: par_zone: aucun sol pour la zone « ${id} »`);
+  for (const e of src.zones.bordures.exceptions)
+    zone(e.zone, FICHIERS.zones.chemin, 'exception de bordure');
+  for (const habillage of [
+    src.zones.bordures.defaut,
+    ...Object.values(src.zones.bordures.regle),
+    ...src.zones.bordures.exceptions.map((e) => e.habillage),
+  ])
+    if (src.zones.bordures.habillages[habillage] === undefined)
+      dire(`${FICHIERS.zones.chemin}: bordures: habillage inconnu « ${habillage} »`);
+  const nature = FICHIERS.nature.chemin;
+  for (const veg of src.nature.vegetation) zone(veg.zone, nature, 'végétation');
+  for (const r of src.nature.ressources)
+    if (r.noeud !== undefined) noeud(r.noeud, nature, `ressource « ${r.id} »`);
+  for (const coin of src.nature.peche_lieu)
+    if (!src.nature.ressources.some((r) => r.id === coin.ressource))
+      dire(`${nature}: coin de pêche « ${coin.id} »: ressource inconnue « ${coin.ressource} »`);
+
+  // ---- bâtiments, repères
+  const batiments = FICHIERS.batiments.chemin;
+  for (const id of doublons(src.batiments.batiments.map((b) => b.id)))
+    dire(`${batiments}: identifiant en double « ${id} »`);
+  for (const b of src.batiments.batiments) {
+    noeud(b.noeud, batiments, `bâtiment « ${b.id} »`);
+    const fiche = b.id.replaceAll('_', '-');
+    if (b.gabarit.base === 'fiche' && !ctx.fichesBatiments.has(fiche))
+      dire(
+        `${batiments}: « ${b.id} »: gabarit « fiche » sans fiche donnees/lieux/${src.lieu.id}/batiments/${fiche}.json`,
+      );
+    if (b.porte !== null) {
+      const [x, y, l, h] = b.rect;
+      const [px, py] = b.porte;
+      const surUnCote =
+        (Math.abs(px - x) < EPSILON || Math.abs(px - x - l) < EPSILON
+          ? py >= y - EPSILON && py <= y + h + EPSILON
+          : false) ||
+        (Math.abs(py - y) < EPSILON || Math.abs(py - y - h) < EPSILON
+          ? px >= x - EPSILON && px <= x + l + EPSILON
+          : false);
+      if (!surUnCote)
+        dire(
+          `${batiments}: « ${b.id} »: la porte (${fr(px)}; ${fr(py)}) n'est pas sur un côté de l'emprise`,
+        );
+    }
+  }
+  const reperes = FICHIERS.reperes.chemin;
+  for (const p of src.reperes.points_interet)
+    noeud(p.noeud, reperes, `point d'intérêt « ${p.id} »`);
+
+  // ---- histoire
+  const histoire = FICHIERS.histoire.chemin;
+  const cles = new Set(src.histoire.points_cles.map((p) => p.noeud));
+  for (const q of src.histoire.quetes)
+    for (const [n] of [...q.etapes, ...q.retour]) noeud(n, histoire, `quête ${q.id}`);
+  for (const p of src.histoire.points_cles) noeud(p.noeud, histoire, 'point clé');
+  for (const pair of src.histoire.paires)
+    for (const n of pair)
+      if (!cles.has(n)) dire(`${histoire}: paires: « ${n} » n'est pas un point clé`);
+  for (const o of src.histoire.ordre_histoire) {
+    for (const k of o.verrous)
+      if (!verrous.has(k)) dire(`${histoire}: ordre « ${o.etape} »: verrou inconnu « ${k} »`);
+    for (const z of o.zones) zone(z, histoire, `ordre « ${o.etape} »`);
+  }
+  for (const [z, a] of Object.entries(src.histoire.antichambres)) {
+    zone(z, histoire, 'antichambre');
+    for (const n of a.noeuds) noeud(n, histoire, `antichambre ${z}`);
+  }
+
+  // ---- mobilier du dehors
+  const mobilier = FICHIERS.mobilier.chemin;
+  for (const m of src.mobilier.meubles) {
+    if (m.type !== null && !ctx.meubles.has(m.type) && m.modele === undefined)
+      dire(
+        `${mobilier}: « ${m.id} »: type inconnu « ${m.type} » (aucune fiche donnees/commun/meubles/${m.type}.json)`,
+      );
+    if (m.type === null && m.modele === undefined)
+      dire(
+        `${mobilier}: « ${m.id} »: sans type, il lui faut le nom du modèle à créer (« modele »)`,
+      );
+    if (m.x < 0 || m.x > largeur || m.y < 0 || m.y > hauteur)
+      dire(
+        `${mobilier}: « ${m.id} » est hors de la carte (${fr(m.x)}; ${fr(m.y)}) pour ${largeur} x ${hauteur} m`,
+      );
+    if (m.quand !== undefined && m.when !== undefined)
+      dire(`${mobilier}: « ${m.id} »: « quand » ou « when », pas les deux`);
+    if (m.quand !== undefined && src.conditions.conditions[m.quand] === undefined)
+      dire(`${mobilier}: « ${m.id} »: condition « ${m.quand} » absente de dehors/conditions.json`);
+    if ((m.quand !== undefined || m.when !== undefined) && m.jeu?.when !== undefined)
+      dire(
+        `${mobilier}: « ${m.id} »: la condition de présence s'écrit une seule fois (pas dans « jeu »)`,
+      );
+  }
+
+  // ---- intérieurs
+  if (src.lieu.interieurs.includes('dehors'))
+    dire(`${FICHIERS.lieu.chemin}: « dehors » est réservé, un intérieur ne peut pas porter ce nom`);
+  for (const id of doublons(src.lieu.interieurs))
+    dire(`${FICHIERS.lieu.chemin}: intérieur en double « ${id} »`);
+  for (const [cle, it] of Object.entries(src.interieurs)) fautesInterieur(it, cle, src, ctx, dire);
+  const places = Object.values(src.interieurs);
+  for (const [i, a] of places.entries())
+    for (const b of places.slice(i + 1))
+      if (
+        a.annexe.x < b.annexe.x + b.largeur &&
+        b.annexe.x < a.annexe.x + a.largeur &&
+        a.annexe.y < b.annexe.y + b.hauteur &&
+        b.annexe.y < a.annexe.y + a.hauteur
+      )
+        dire(
+          `${cheminInterieur(a.id)}: « annexe » chevauche celle de ${cheminInterieur(b.id)}: deux pièces ne partagent pas une case`,
+        );
+
+  // ---- identifiants uniques dans tout le lieu (le jeu réunit le dehors et les pièces)
+  const objets = [
+    ...src.mobilier.meubles.map((m) => m.id),
+    ...src.nature.arbres.map((a) => a.id),
+    ...src.nature.ressources
+      .filter((r) => src.nature.type_ressource[r.nature] !== undefined && r.x !== undefined)
+      .map((r) => idJeu(r.id)),
+    ...places.flatMap((it) => it.meubles.map((m) => m.id)),
+  ];
+  for (const id of doublons(objets))
+    dire(
+      `identifiant de meuble en double dans le lieu: « ${id} » (dehors et intérieurs confondus)`,
+    );
+  const points = [
+    ...Object.keys(src.chemins.noeuds).map(idJeu),
+    ...src.reperes.points_nommes.map((p) => p.id),
+    ...src.nature.ressources.filter((r) => r.x !== undefined).map((r) => idJeu(r.id)),
+    ...places.flatMap((it) => it.points.map((p) => p.id)),
+  ];
+  for (const id of doublons(points))
+    dire(
+      `identifiant de point en double dans le lieu: « ${id} » (nœuds, points nommés, ressources, points des pièces)`,
+    );
+
+  if (fautes.length > 0) throw new ErreurPlan(fautes);
+}

@@ -1,0 +1,7 @@
+{
+ "schema": 1,
+ "zones": {
+  "bourg": {"nom": "Le bourg", "acte": 1, "couleur": "#E9D9A8", "poly": [[0, 0], [64, 0], [64, 48], [0, 48]]}
+ },
+ "bordures": {"habillages": {"haie": "haie vive, trop dense pour passer, basse pour la caméra (1,2 m)", "bord": "le bord de la carte: le paysage continue, on ne passe pas"}, "defaut": "haie", "regle": {"bourg|bord": "bord"}, "exceptions": []}
+}

@@ -22,35 +22,40 @@
       "type": "coffre",
       "x": 0.5,
       "y": 2.5,
-      "rotation": 1
+      "rotation": 1,
+      "pourquoi": "le coffre du poste dans le coin sud-ouest, loin de la porte et de l'escalier"
     },
     {
       "id": "poste-horloge",
       "type": "horloge-murale",
       "x": 0.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "l'heure exacte des trains, au mur nord"
     },
     {
       "id": "poste-patere",
       "type": "patere",
       "x": 4.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "la veste de l'aiguilleur, au pied de l'escalier"
     },
     {
       "id": "poste-plan-voies",
       "type": "cadre-paysage",
       "x": 4.5,
       "y": 1.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "le tableau des circulations au mur est"
     },
     {
       "id": "poste-balai",
       "type": "balai",
       "x": 3.5,
       "y": 2.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "à côté de l'escalier, hors de son arrivée"
     },
     {
       "id": "poste-lampe",
@@ -58,7 +63,8 @@
       "x": 0.5,
       "y": 2.3,
       "rotation": 1,
-      "on": "poste-coffre"
+      "on": "poste-coffre",
+      "pourquoi": "la lampe de l'aiguilleur, sur le coffre"
     },
     {
       "id": "poste-registre",
@@ -66,7 +72,8 @@
       "x": 0.5,
       "y": 2.7,
       "rotation": 1,
-      "on": "poste-coffre"
+      "on": "poste-coffre",
+      "pourquoi": "le registre des circulations, ouvert à la page du jour"
     }
   ],
   "doors": {

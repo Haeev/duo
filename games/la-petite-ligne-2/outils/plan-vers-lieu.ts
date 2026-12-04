@@ -1,7 +1,7 @@
 /**
  * Du plan vu du dessus à la carte du lieu (ADR 0022, règle « le plan avant le volume »):
  *   node outils/plan-vers-lieu.ts <plan.json> <carte.json> [--lieu <id>] [--annexe <m>]
- * Le plan du level designer (`docs/jeux/jeu-1/refonte/carte-aubrune/plan.json`) est la source;
+ * Le plan composé (`donnees/lieux/<lieu>/plan.json`, fabriqué du plan en données par `pnpm lieu`, ADR 0024) est l'entrée;
  * la carte produite (grille, collisions, terrain, zones, verrous, graphe, repères, points
  * d'intérêt, bâtiments) ne se retouche jamais à la main: on corrige le plan et on relance.
  * Lancé par Node tel quel (types effacés): aucun import d'un autre fichier TypeScript.
@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
 
-// ---- Le plan (format `plan-de-lieu`, version 1, écrit par `construire_plan.py`) ----
+// ---- Le plan (format `plan-de-lieu`, version 1, composé par `outils/lieu/composer.ts`) ----
 
 const Num = v.pipe(v.number(), v.finite());
 const Pt = v.tuple([Num, Num]);

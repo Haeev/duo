@@ -1,0 +1,26 @@
+{
+ "schema": 1,
+ "id": "eglise-clocher",
+ "batiment": "eglise",
+ "nom": "la chambre des cloches",
+ "largeur": 5,
+ "hauteur": 5,
+ "niveau": 1,
+ "annexe": {"x": 147, "y": 210},
+ "note": "en haut de l'échelle du sonneur: la cloche au milieu, les abat-son ouverts sur le bourg (la vue de « La robe et la cloche »); le niveau intermédiaire attend l'écriture de la suite",
+ "pieces": [
+  ["chambre des cloches", [0, 0, 5, 5]]
+ ],
+ "cloisons": [],
+ "meubles": [
+  {"id": "clocher-cloche", "type": null, "modele": "bell", "x": 2.5, "y": 2.5, "rotation": 0, "pourquoi": "la cloche au milieu de la chambre des cloches, sous la charpente: sa corde descend à la base du clocher"}
+ ],
+ "points": [
+  {"id": "clocher-vue", "x": 2.5, "y": 4.5, "role": "poste", "qui": null}
+ ],
+ "porte": null,
+ "escaliers": [
+  {"x": 0.5, "y": 2.5, "vers": "eglise", "regard": 0}
+ ],
+ "jeu": {"style": "eglise"}
+}

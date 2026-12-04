@@ -22,28 +22,32 @@
       "type": "coffre",
       "x": 4.5,
       "y": 3.5,
-      "rotation": 3
+      "rotation": 3,
+      "pourquoi": "le coffre de la cave, dans le coin sud-est, loin de l'escalier: la réserve au frais"
     },
     {
       "id": "maison-cave-etagere",
       "type": "etagere-murale",
       "x": 1.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "l'étagère des conserves contre le mur nord, au frais"
     },
     {
       "id": "maison-cave-caisse",
       "type": "caisse-de-legumes",
       "x": 3.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "les pommes de terre de l'hiver, au frais et dans le noir"
     },
     {
       "id": "maison-cave-tonnelet",
       "type": "tonnelet",
       "x": 4.5,
       "y": 0.5,
-      "rotation": 0
+      "rotation": 0,
+      "pourquoi": "un tonnelet de vin oublié par l'ancien garde"
     },
     {
       "id": "maison-cave-bocaux",
@@ -51,7 +55,8 @@
       "x": 4.5,
       "y": 3.3,
       "rotation": 3,
-      "on": "cave-coffre"
+      "on": "cave-coffre",
+      "pourquoi": "les confitures de l'ancien garde, au frais sur le coffre"
     },
     {
       "id": "maison-cave-pots",
@@ -59,7 +64,8 @@
       "x": 4.49,
       "y": 3.72,
       "rotation": 0,
-      "on": "cave-coffre"
+      "on": "cave-coffre",
+      "pourquoi": "les pots de grès de la saumure, à côté"
     }
   ],
   "doors": {

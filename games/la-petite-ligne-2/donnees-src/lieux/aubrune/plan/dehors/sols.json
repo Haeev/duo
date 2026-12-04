@@ -1,0 +1,33 @@
+{
+ "schema": 1,
+ "parcelles": [
+  {"nom": "champs", "rect": [214, 164, 48, 26], "couleur": "#D8C36A", "nature": "labour"},
+  {"nom": "pâture", "rect": [150, 156, 26, 22], "couleur": "#A9C777", "nature": "pre"},
+  {"nom": "pré bas", "rect": [270, 160, 44, 22], "couleur": "#A9C777", "nature": "pre"},
+  {"nom": "jardins de la Rive", "rect": [250, 113, 20, 11], "couleur": "#B7C98A", "nature": "potager"},
+  {"nom": "verger", "rect": [302, 112, 12, 16], "couleur": "#B7C98A", "nature": "verger"},
+  {"nom": "cimetière", "rect": [272, 67, 18, 13], "couleur": "#C9CDB8", "nature": "cimetiere"},
+  {"nom": "place", "rect": [195, 110, 18, 12], "couleur": "#D9CBB4", "nature": "place"},
+  {"nom": "parvis", "rect": [249, 79, 21, 6], "couleur": "#D9CBB4", "nature": "place"},
+  {"nom": "cour de l'école", "rect": [238, 100, 6, 6], "couleur": "#D9CBB4", "nature": "cour"},
+  {"nom": "cour", "rect": [192, 153, 14, 16], "couleur": "#D9CBB4", "nature": "cour"},
+  {"nom": "cour du moulin", "rect": [130, 108, 14, 10], "couleur": "#D9CBB4", "nature": "cour"},
+  {"nom": "potager", "rect": [170, 120.5, 8, 4], "couleur": "#9A7B55", "nature": "potager"},
+  {"nom": "poulailler", "rect": [158, 119, 6, 7], "couleur": "#B58B5A", "nature": "cour"},
+  {"nom": "potager de la ferme", "rect": [210, 153, 12, 4.5], "couleur": "#9A7B55", "nature": "potager"}
+ ],
+ "par_zone": {"B": "herbe-rase", "R": "prairie-humide", "V": "friche", "C": "sous-bois", "M": "pre", "F": "pre", "T": "friche-rocheuse"},
+ "par_chemin": {"route": "empierre", "rue": "paves", "chemin": "terre", "sentier": "terre-tassee", "voie": "ballast", "interieur": "pierre"},
+ "par_parcelle": {"champs": "labour", "pâture": "pre", "pré bas": "prairie-humide", "jardins de la Rive": "terre-de-jardin", "verger": "herbe-haute", "cimetière": "herbe-rase", "place": "paves", "parvis": "paves", "cour de l'école": "terre-battue", "cour": "terre-battue", "cour du moulin": "terre-battue", "potager": "terre-de-jardin", "poulailler": "terre-battue", "potager de la ferme": "terre-de-jardin"},
+ "rects": [
+  {"sol": "lande", "rect": [140, 8, 32, 18], "pourquoi": "la lande aux myrtilles: sol pauvre de la crête, bruyère et myrtilliers"},
+  {"sol": "pre", "rect": [200, 34, 22, 14], "pourquoi": "la prairie du milieu, ouverte dans le bois (insectes)"},
+  {"sol": "pre", "rect": [256, 14, 26, 20], "pourquoi": "les prés du Haut, au-dessus de la source"},
+  {"sol": "pre", "rect": [176, 44, 14, 12], "pourquoi": "la clairière du Vieux Chêne"},
+  {"sol": "galets", "rect": [184, 128, 8, 2], "pourquoi": "la grève aux coquillages, au pied du chemin de la berge"},
+  {"sol": "galets", "rect": [36, 146, 12, 1], "pourquoi": "la grève de l'Île, au pied de la vanne: pierres plates et coquillages"},
+  {"sol": "vase", "rect": [227, 46, 18, 3], "pourquoi": "le bord de l'étang côté digue, roseaux"},
+  {"sol": "gravier", "rect": [185, 99, 27, 4], "pourquoi": "le quai: gravier entre deux bordures de pierre"},
+  {"sol": "friche", "rect": [20, 84, 80, 20], "pourquoi": "la clairière du poste et la plaine du garage: herbe folle sur l'ancien ballast"}
+ ]
+}

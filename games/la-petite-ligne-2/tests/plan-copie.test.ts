@@ -6,16 +6,13 @@ import { describe, expect, it } from 'vitest';
 // Le jeu lit ses propres copies des fichiers de conception dont il a besoin: la publication ne
 // récupère pas `docs/`. La source reste dans `docs/`; ce test garde chaque copie égale à sa
 // source quand celle-ci est présente (poste de travail), et se tait sur la machine de publication.
+// Le plan d'Aubrune n'est plus une copie: il est fabriqué depuis le plan en données du paquet
+// (ADR 0024), et c'est `lieu-plan.test.ts` qui le garde égal à sa source.
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pkg = path.join(here, '..');
 const refonte = path.join(pkg, '..', '..', 'docs', 'jeux', 'jeu-1', 'refonte');
 
 const COPIES: readonly { name: string; copy: string; source: string }[] = [
-  {
-    name: 'plan d’Aubrune',
-    copy: path.join(pkg, 'donnees', 'lieux', 'aubrune', 'plan.json'),
-    source: path.join(refonte, 'carte-aubrune', 'plan.json'),
-  },
   {
     name: 'nuancier de la bible 0.2',
     copy: path.join(pkg, 'assets-src', 'interface-encre', 'nuancier-v02.json'),
