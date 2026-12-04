@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "firmin-record-draisine",
   "villager": "firmin",
-  "priority": 40,
+  "priority": 29,
   "when": [
     { "type": "remembered", "key": "aubrune.verrou.v8" },
     {
