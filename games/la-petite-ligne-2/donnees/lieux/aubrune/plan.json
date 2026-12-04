@@ -9016,7 +9016,7 @@
       "meubles": [
         {
           "id": "ecole-tableau",
-          "type": null,
+          "type": "tableau-noir",
           "modele": "blackboard",
           "x": 3,
           "y": 0.5,
@@ -9328,7 +9328,7 @@
       "meubles": [
         {
           "id": "clocher-cloche",
-          "type": null,
+          "type": "cloche",
           "modele": "bell",
           "x": 2.5,
           "y": 2.5,

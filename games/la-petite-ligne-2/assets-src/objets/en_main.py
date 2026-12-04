@@ -130,11 +130,14 @@ def axe(c):
 
 
 def hammer(c):
-    """Marteau: tête à 0,25 au-dessus du poing, face (côté doigts) à 0,045, panne de l'autre côté."""
+    """Marteau: tête à 0,25 au-dessus du poing, face (côté doigts) à 0,045, panne de l'autre côté.
+    La tête est un tiers plus grosse que d'abord (lisibilité en jeu): la face reste à 0,045, là où
+    le geste frappe, et la panne s'allonge vers l'arrière."""
     p = Part()
+    g = 4 / 3
     p.tube([V(0, 0, -0.06), V(0, 0, 0.24)], [(0.012, 0.015), (0.011, 0.013)], 6, c["manche"])
-    p.tube([V(0, -0.045, 0.25), V(0, -0.033, 0.25), V(0, 0.03, 0.25), V(0, 0.062, 0.25)], [0.019, 0.017, 0.015, (0.004, 0.012)], 6, c["tete"], up=Z,
-           phase=math.pi / 6)
+    p.tube([V(0, -0.045, 0.25), V(0, -0.045 + 0.012 * g, 0.25), V(0, -0.045 + 0.075 * g, 0.25), V(0, -0.045 + 0.107 * g, 0.25)],
+           [0.019 * g, 0.017 * g, 0.015 * g, (0.004 * g, 0.012 * g)], 6, c["tete"], up=Z, phase=math.pi / 6)
     return p
 
 
