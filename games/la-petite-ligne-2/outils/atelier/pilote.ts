@@ -14,7 +14,7 @@
  * Lancé par Node tel quel (types effacés): aucun import d'un autre fichier TypeScript, sauf le
  * module du catalogue (`catalogue.ts`), chargé à la demande par la seule commande `catalogue`.
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import {
   closeSync,
   existsSync,
@@ -27,6 +27,7 @@ import {
 } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import path from 'node:path';
+import type * as Donnees from '../analyse/donnees.ts';
 import type {
   CameraOptions,
   Corner,
@@ -121,6 +122,12 @@ const HELP = `L'Atelier: voir le jeu en vrai pour placer juste. Une commande, un
   pnpm atelier temoin <lieu|intérieur> debout x,y [cap] | assis <objet> [place] | couche <objet> [place] | range
       [--temoin 0|1]                                 pose un personnage témoin (il reste jusqu'à « range »)
       [--geste <clip> [--instant s]]                 debout: joue ce geste, figé à cet instant (0 par défaut)
+  Vues du monde (outil E2): calculées sans session, depuis le vrai code du jeu.
+  pnpm atelier journee <lieu> [--jour n] [--saison s] [--acte n (défaut: village au complet, arrivées comprises)] [--meteo m] [--pas 60] [--heures 6,9,12,15,18,21]
+      [--sortie img] [--json]    qui est où à quelle heure (tableau, planches du dessus, diagnostic)
+  pnpm atelier graphe quetes <lieu> [suite] [--sortie img] [--json] [--markdown]
+      suites, étapes, ce qu'elles demandent et débloquent, jour au plus tôt; --markdown réécrit
+      docs/jeux/jeu-1/refonte/graphe-quetes-<lieu>.md
   pnpm atelier etat                                  session, lieux, intérieurs et calques connus
   pnpm atelier page [lieu|intérieur]                 l'adresse de la page à ouvrir dans un navigateur
   pnpm atelier arreter                               ferme la session (Vite et Chromium)
@@ -143,7 +150,16 @@ interface Parsed {
   readonly options: ReadonlyMap<string, string>;
 }
 
-const FLAGS = new Set(['json', 'libre', 'sans-image', 'index', 'controle', 'releve', 'webp']);
+const FLAGS = new Set([
+  'json',
+  'markdown',
+  'libre',
+  'sans-image',
+  'index',
+  'controle',
+  'releve',
+  'webp',
+]);
 
 function parse(argv: readonly string[]): Parsed {
   const words: string[] = [];
@@ -1259,6 +1275,157 @@ async function catalogue(parsed: Parsed): Promise<number> {
   return 0;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Vues du monde (outil E2): la journée des habitants et le graphe des quêtes. Calculées ici
+// (Node, sans session): le code du jeu se lit par les crochets de `analyse/crochets.ts`.
+
+/** Écrit un SVG tel quel, ou le convertit en png ou webp (`rsvg-convert`, puis ImageMagick). */
+function ecrireImage(svg: string, file: string): string {
+  mkdirSync(path.dirname(file), { recursive: true });
+  const ext = path.extname(file).toLowerCase();
+  if (ext === '.svg') {
+    writeFileSync(file, svg);
+    return file;
+  }
+  const source = file.replace(/\.[a-z]+$/i, '.svg');
+  writeFileSync(source, svg);
+  const png = ext === '.png' ? file : file.replace(/\.[a-z]+$/i, '.tmp.png');
+  const done = spawnSync('rsvg-convert', ['-o', png, source], { encoding: 'utf8' });
+  if (done.error !== undefined || done.status !== 0) {
+    process.stderr.write(`rsvg-convert indisponible: le SVG est resté en ${source}\n`);
+    return source;
+  }
+  if (ext === '.webp') {
+    const conv = spawnSync('convert', [png, '-quality', '82', file], { encoding: 'utf8' });
+    rmSync(png, { force: true });
+    if (conv.error !== undefined || conv.status !== 0) {
+      process.stderr.write(`convert indisponible: le SVG est resté en ${source}\n`);
+      return source;
+    }
+  }
+  rmSync(source, { force: true });
+  return file;
+}
+
+/** Le fichier demandé par `--sortie`, sinon un nom dans `.atelier/images/`. */
+function sortieVue(parsed: Parsed, nom: string): string {
+  const asked = parsed.options.get('sortie');
+  const file =
+    asked === undefined ? path.join(STATE, 'images', `${nom}.png`) : path.resolve(CALLER, asked);
+  const ext = path.extname(file).toLowerCase();
+  if (!['.png', '.webp', '.svg'].includes(ext))
+    throw new UsageError(`--sortie: une image .png, .webp ou .svg, reçu « ${file} »`);
+  return file;
+}
+
+async function chargerLeJeu(): Promise<typeof Donnees> {
+  const { installerCrochets } = await import('../analyse/crochets.ts');
+  installerCrochets();
+  return import('../analyse/donnees.ts');
+}
+
+async function journee(parsed: Parsed): Promise<number> {
+  allow(parsed, 'journee', [
+    'jour',
+    'saison',
+    'meteo',
+    'acte',
+    'pas',
+    'heures',
+    'sortie',
+    'json',
+    'faits',
+  ]);
+  const lieu = place(parsed, 'journee');
+  const { chargerContenu } = await chargerLeJeu();
+  const mod = await import('./journee.ts');
+  const o = parsed.options;
+  const content = chargerContenu();
+  const demande = momentOf(o);
+  // Sans --acte: le village au complet (les habitants arrivent par les actes de l'histoire).
+  const moment =
+    demande.acte === undefined
+      ? {
+          ...demande,
+          acte: mod.acteComplet(content, lieu),
+          faits: { ...mod.faitsDArrivee(content, lieu), ...demande.faits },
+        }
+      : demande;
+  const heures =
+    o.get('heures') === undefined
+      ? [...mod.HEURES_DEFAUT]
+      : list(o.get('heures') ?? '').map((h) => number(h, '--heures'));
+  const pas = o.has('pas') ? number(o.get('pas') ?? '', '--pas') : mod.PAS_DEFAUT;
+  let resultat;
+  try {
+    resultat = mod.calculerJournee(content, lieu, { moment, pas, heures });
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AtelierError')
+      throw new CommandError(error.message);
+    throw error;
+  }
+  const image = ecrireImage(
+    mod.svgJournee(content, resultat),
+    sortieVue(parsed, `journee-${lieu}-j${String(resultat.jour)}`),
+  );
+  if (o.has('json')) process.stdout.write(mod.jsonJournee(resultat).replace(/\n$/, `\n`));
+  else process.stdout.write(`${mod.texteJournee(resultat)}\nimage: ${image}\n`);
+  if (o.has('json')) process.stderr.write(`image: ${image}\n`);
+  return 0;
+}
+
+async function graphe(parsed: Parsed): Promise<number> {
+  allow(parsed, 'graphe', ['sortie', 'json', 'markdown']);
+  const [, sorte, lieu, suite] = parsed.words;
+  if (sorte !== 'quetes' || lieu === undefined)
+    throw new UsageError(
+      'graphe: pnpm atelier graphe quetes <lieu> [suite] [--sortie img] [--json] [--markdown]',
+    );
+  const donnees = await chargerLeJeu();
+  const mod = await import('./graphe.ts');
+  let g;
+  try {
+    g = mod.construireGraphe(
+      donnees.chargerContenu(),
+      lieu,
+      donnees.chargerReglages().horizon.jours,
+    );
+  } catch (error) {
+    if (error instanceof mod.ErreurGraphe) throw new CommandError(error.message);
+    throw error;
+  }
+  const o = parsed.options;
+  if (o.has('markdown')) {
+    const file = path.join(
+      PACKAGE,
+      '..',
+      '..',
+      'docs',
+      'jeux',
+      'jeu-1',
+      'refonte',
+      `graphe-quetes-${lieu}.md`,
+    );
+    writeFileSync(file, mod.markdownGraphe(g));
+    process.stderr.write(`écrit: ${path.resolve(file)}\n`);
+  }
+  let image: string | null = null;
+  if (o.has('sortie') || !o.has('json')) {
+    try {
+      image = ecrireImage(
+        suite === undefined ? mod.svgSuites(g) : mod.svgEtapes(g, suite),
+        sortieVue(parsed, `graphe-quetes-${lieu}${suite === undefined ? '' : `-${suite}`}`),
+      );
+    } catch (error) {
+      if (error instanceof mod.ErreurGraphe) throw new CommandError(error.message);
+      throw error;
+    }
+  }
+  if (o.has('json')) process.stdout.write(mod.jsonGraphe(g));
+  else process.stdout.write(`${mod.texteGraphe(g)}\nimage: ${image ?? ''}\n`);
+  return 0;
+}
+
 async function main(): Promise<number> {
   const parsed = parse(process.argv.slice(2));
   const command = parsed.words[0] ?? 'aide';
@@ -1282,6 +1449,8 @@ async function main(): Promise<number> {
     process.stdout.write(`${typeof ping.page === 'string' ? ping.page : ''}${query}\n`);
     return 0;
   }
+  if (command === 'journee') return journee(parsed);
+  if (command === 'graphe') return graphe(parsed);
   if (command === 'catalogue' || (command === 'fiche' && parsed.words.length === 2))
     return catalogue(parsed);
   const todo = plan(parsed);
