@@ -9,6 +9,7 @@
     ['personnages', 'Personnages'],
     ['interface', 'Interface'],
     ['plan', 'Plan'],
+    ['atelier', 'Atelier (outils du studio)'],
   ];
   const ZOOM_MAX = 8;
   const SEUIL_GLISSE = 6; // en pixels: en dessous, c'est un clic
