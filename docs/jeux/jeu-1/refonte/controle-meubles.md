@@ -25,11 +25,11 @@ Relevé du 2026-12-04, outil C2 de l'Atelier (`docs/production/atelier.md`). Il 
 
 <!-- relevé produit par pnpm atelier catalogue --releve: début (ne pas retoucher à la main) -->
 
-Relevé produit par `pnpm atelier catalogue --releve`: 146 fiches, **18 erreurs**, **4 alertes**, sur 20 meubles.
+Relevé produit par `pnpm atelier catalogue --releve`: 148 fiches, **15 erreurs**, **4 alertes**, sur 17 meubles.
 
 | Règle | Gravité | Constats | Ce qu’elle vérifie |
 |---|---|---|---|
-| `sans-modele` | erreur | 12 | la fiche nomme un modèle absent du manifeste des décors: le jeu dessine une forme provisoire |
+| `sans-modele` | erreur | 11 | la fiche nomme un modèle absent du manifeste des décors: le jeu dessine une forme provisoire |
 | `deborde-emprise` | erreur | 0 | le modèle dépasse son emprise déclarée (on le traverse ou il chevauche ses voisins) |
 | `emprise-vide` | alerte | 0 | sur un côté de deux cases ou plus, le modèle occupe moins que la part « remplissage » de l'emprise |
 | `assise-hauteur` | erreur | 2 | la hauteur d'assise est hors de la plage humaine |
@@ -40,7 +40,7 @@ Relevé produit par `pnpm atelier catalogue --releve`: 146 fiches, **18 erreurs*
 | `plateau-trop-haut` | erreur | 0 | plateau déclaré plus haut que le modèle: ce qu'on y pose flotte |
 | `plateau-trop-grand` | erreur | 1 | plateau déclaré plus large ou plus profond que le modèle: ce qu'on pose au bord flotte |
 | `taille-famille` | erreur | 0 | mesures du modèle invraisemblables pour sa famille, à côté d'un humain |
-| `taille-nom` | erreur | 2 | mesures du modèle invraisemblables pour ce qu'il est (son nom) |
+| `taille-nom` | erreur | 0 | mesures du modèle invraisemblables pour ce qu'il est (son nom) |
 | `haut-porte` | alerte | 2 | meuble « haut » plus haut qu'une porte: il ne passerait pas et masque le linteau |
 | `sous-plafond` | erreur | 0 | meuble d'intérieur plus haut que le plafond |
 | `haut-non-declare` | alerte | 2 | meuble d'intérieur plus haut que « seuilHaut » sans le drapeau « tall » de sa règle de pose |
@@ -66,18 +66,6 @@ Famille siege, modèle `chaise-essai` (sans modèle), emprise 1 x 1, 0 pose(s) d
 Famille mural, modèle `wall-shelf` (0,84 x 0,22 x 1,72), emprise 1 x 1, 18 pose(s) dans Aubrune.
 
 - erreur `plateau-trop-grand`: plateau plus grand que le modèle: profondeur 0,9 m pour 0,22 m
-
-### `baquet` (Baquet)
-
-Famille toilette, modèle `tub` (1,5 x 0,72 x 0,81), emprise 2 x 1, 1 pose(s) dans Aubrune.
-
-- erreur `taille-nom`: « baquet » (un baquet (toilette, lessive): une cuve de bois d'un mètre au plus, sous le genou): haut de 0,81 m (47 % d'un humain de 1,7 m) pour 0,25 à 0,6 m, long de 1,5 m pour 0,5 à 1 m
-
-### `baquet-de-lessive` (Baquet de lessive)
-
-Famille toilette, modèle `tub` (1,5 x 0,72 x 0,81), emprise 2 x 1, 1 pose(s) dans Aubrune.
-
-- erreur `taille-nom`: « baquet » (un baquet (toilette, lessive): une cuve de bois d'un mètre au plus, sous le genou): haut de 0,81 m (47 % d'un humain de 1,7 m) pour 0,25 à 0,6 m, long de 1,5 m pour 0,5 à 1 m
 
 ### `table-essai` (Table de ferme)
 
@@ -132,12 +120,6 @@ Famille tapis, modèle `tapis-essai` (sans modèle), emprise 2 x 2, 0 pose(s) da
 Famille structure, modèle `porte` (sans modèle), emprise 1 x 1, 0 pose(s) dans Aubrune.
 
 - erreur `sans-modele`: modèle « porte » absent du manifeste des décors: forme provisoire en jeu
-
-### `nichoir` (Nichoir)
-
-Famille exterieur, modèle `nichoir` (sans modèle), emprise 1 x 1, 0 pose(s) dans Aubrune.
-
-- erreur `sans-modele`: modèle « nichoir » absent du manifeste des décors: forme provisoire en jeu
 
 ### `pot-de-fleurs-essai` (Pot de fleurs)
 
