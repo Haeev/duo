@@ -3423,6 +3423,30 @@
       "acte": 1
     },
     {
+      "id": "cafe-terrasse-chaise-o",
+      "type": "chaise",
+      "modele": "chair-farm",
+      "x": 255.5,
+      "y": 111.5,
+      "rotation": 1,
+      "pourquoi": "la terrasse du café: une chaise à l'ouest du tonneau qui sert de table, face à lui, sur l'herbe rase en face de la porte",
+      "regarde": null,
+      "acte": 1,
+      "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }]
+    },
+    {
+      "id": "cafe-terrasse-chaise-s",
+      "type": "chaise",
+      "modele": "chair-farm",
+      "x": 256.5,
+      "y": 112.5,
+      "rotation": 2,
+      "pourquoi": "la terrasse du café: une seconde chaise au sud du tonneau, face à lui et à la porte du café, à la lisière des jardins de la Rive",
+      "regarde": null,
+      "acte": 1,
+      "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }]
+    },
+    {
       "id": "banc-ponton",
       "type": "banc",
       "modele": "bench-platform",
@@ -3955,6 +3979,30 @@
       "vue": "cloture"
     },
     {
+      "id": "ecole-banc-cour",
+      "type": "banc",
+      "modele": "bench-platform",
+      "x": 240,
+      "y": 101.5,
+      "rotation": 0,
+      "pourquoi": "le banc de la cour de l'école, au fond contre la voie, face à la cour et à la Grand-Route: Armand y surveille la récréation",
+      "regarde": null,
+      "acte": 1,
+      "when": [{ "type": "remembered", "key": "aubrune.decor.ecole-ouverte", "equals": true }]
+    },
+    {
+      "id": "lucie-banc",
+      "type": "banc",
+      "modele": "bench-platform",
+      "x": 242.5,
+      "y": 112,
+      "rotation": 3,
+      "pourquoi": "le banc de Lucie contre le pignon ouest de sa maison, au soleil de l'après-midi, face à l'ouest: elle y trie ses tirages et salue qui monte la Grand-Route",
+      "regarde": null,
+      "acte": 1,
+      "when": [{ "type": "remembered", "key": "aubrune.acte2.train", "equals": true }]
+    },
+    {
       "id": "bois-cheminots-1",
       "type": "buches-d-interieur",
       "modele": "indoor-logs",
@@ -4099,6 +4147,30 @@
       "vue": "rue-du-bourg"
     },
     {
+      "id": "lavoir-panier",
+      "type": "panier-a-linge",
+      "modele": "laundry-basket",
+      "x": 223.5,
+      "y": 119.5,
+      "rotation": 0,
+      "pourquoi": "le panier de linge essoré à côté du baquet, devant le lavoir, sur le chemin du retour vers la Grand-Route",
+      "regarde": null,
+      "acte": 1,
+      "when": [{ "type": "remembered", "key": "aubrune.acte2.fini", "equals": true }]
+    },
+    {
+      "id": "maison-panier-linge",
+      "type": "panier-a-linge",
+      "modele": "laundry-basket",
+      "x": 178.5,
+      "y": 122.5,
+      "rotation": 0,
+      "pourquoi": "le panier de linge à côté du baquet, côté jardin, entre la pompe et le potager",
+      "regarde": null,
+      "acte": 1,
+      "when": [{ "type": "remembered", "key": "aubrune.maison.chambre", "equals": true }]
+    },
+    {
       "id": "seau-lessive",
       "type": "seau",
       "modele": "bucket",
@@ -4121,6 +4193,18 @@
       "regarde": null,
       "acte": 2,
       "vue": "oree"
+    },
+    {
+      "id": "moulin-tonnelet",
+      "type": "tonnelet",
+      "modele": "small-keg",
+      "x": 134.5,
+      "y": 117.5,
+      "rotation": 0,
+      "pourquoi": "le tonnelet de son, sous-produit de la mouture, au bout de la rangée contre la façade",
+      "regarde": null,
+      "acte": 3,
+      "when": [{ "type": "remembered", "key": "aubrune.decor.moulin-tourne", "equals": true }]
     },
     {
       "id": "seau-garage",
@@ -4615,6 +4699,30 @@
       "vue": "talus"
     },
     {
+      "id": "lavoir-baquet",
+      "type": "baquet-de-lessive",
+      "modele": "wash-tub",
+      "x": 222.5,
+      "y": 119.5,
+      "rotation": 0,
+      "pourquoi": "un baquet de lessive au soleil devant le lavoir, sur l'herbe au sud: le lavoir reprend du service quand le bourg se repeuple après l'acte 2",
+      "regarde": null,
+      "acte": 1,
+      "when": [{ "type": "remembered", "key": "aubrune.acte2.fini", "equals": true }]
+    },
+    {
+      "id": "maison-baquet-lessive",
+      "type": "baquet-de-lessive",
+      "modele": "wash-tub",
+      "x": 179.5,
+      "y": 122.5,
+      "rotation": 0,
+      "pourquoi": "le baquet de lessive sous le bec de la pompe du jardin: depuis que la chambre est rouverte (acte 3), on lave ses draps chez soi",
+      "regarde": null,
+      "acte": 1,
+      "when": [{ "type": "remembered", "key": "aubrune.maison.chambre", "equals": true }]
+    },
+    {
       "id": "tonneau-cheminots",
       "type": "tonneau",
       "modele": "barrel",
@@ -4697,6 +4805,30 @@
       "regarde": null,
       "acte": 1,
       "vue": "cloture"
+    },
+    {
+      "id": "moulin-farine-1",
+      "type": "caisse",
+      "modele": "crate",
+      "x": 136.5,
+      "y": 117.5,
+      "rotation": 0,
+      "pourquoi": "la farine du jour en caisse contre la façade nord du moulin, à 2 m à l'ouest de la porte, dans la cour où la charrette vient la prendre",
+      "regarde": null,
+      "acte": 3,
+      "when": [{ "type": "remembered", "key": "aubrune.decor.moulin-tourne", "equals": true }]
+    },
+    {
+      "id": "moulin-farine-2",
+      "type": "caisse",
+      "modele": "crate",
+      "x": 135.5,
+      "y": 117.5,
+      "rotation": 0,
+      "pourquoi": "une seconde caisse de farine, rangée contre la façade à côté de la première",
+      "regarde": null,
+      "acte": 3,
+      "when": [{ "type": "remembered", "key": "aubrune.decor.moulin-tourne", "equals": true }]
     },
     {
       "id": "herbes-cheminots-1",
@@ -4997,6 +5129,179 @@
       "regarde": null,
       "acte": 2,
       "vue": "oree"
+    },
+    {
+      "id": "cafe-friche-1",
+      "type": "herbes-hautes",
+      "modele": "wild-herbs",
+      "x": 252.5,
+      "y": 112.5,
+      "rotation": 0,
+      "pourquoi": "la terrasse du café en friche tant qu'il est fermé: l'herbe a poussé là où Colette remettra ses chaises",
+      "regarde": null,
+      "acte": 1,
+      "when": [
+        {
+          "type": "not",
+          "condition": { "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }
+        }
+      ]
+    },
+    {
+      "id": "cafe-friche-2",
+      "type": "herbes-hautes",
+      "modele": "wild-herbs",
+      "x": 254.5,
+      "y": 111.5,
+      "rotation": 0,
+      "pourquoi": "la terrasse du café en friche tant qu'il est fermé: une seconde touffe en face de la porte close",
+      "regarde": null,
+      "acte": 1,
+      "when": [
+        {
+          "type": "not",
+          "condition": { "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }
+        }
+      ]
+    },
+    {
+      "id": "ecole-friche-1",
+      "type": "herbes-hautes",
+      "modele": "wild-herbs",
+      "x": 239.5,
+      "y": 103.5,
+      "rotation": 0,
+      "pourquoi": "la cour de l'école envahie d'herbe tant que l'école est fermée",
+      "regarde": null,
+      "acte": 1,
+      "when": [
+        {
+          "type": "not",
+          "condition": {
+            "type": "remembered",
+            "key": "aubrune.decor.ecole-ouverte",
+            "equals": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "ecole-friche-2",
+      "type": "herbes-hautes",
+      "modele": "wild-herbs",
+      "x": 240.5,
+      "y": 104.5,
+      "rotation": 0,
+      "pourquoi": "la cour de l'école envahie d'herbe tant que l'école est fermée",
+      "regarde": null,
+      "acte": 1,
+      "when": [
+        {
+          "type": "not",
+          "condition": {
+            "type": "remembered",
+            "key": "aubrune.decor.ecole-ouverte",
+            "equals": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "ecole-friche-3",
+      "type": "herbes-hautes",
+      "modele": "wild-herbs",
+      "x": 242.5,
+      "y": 101.5,
+      "rotation": 0,
+      "pourquoi": "la cour de l'école envahie d'herbe tant que l'école est fermée",
+      "regarde": null,
+      "acte": 1,
+      "when": [
+        {
+          "type": "not",
+          "condition": {
+            "type": "remembered",
+            "key": "aubrune.decor.ecole-ouverte",
+            "equals": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lucie-friche-1",
+      "type": "herbes-hautes",
+      "modele": "wild-herbs",
+      "x": 241.5,
+      "y": 114.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe haute au pignon de la maison vide de Lucie, tant qu'elle n'est pas descendue du premier train",
+      "regarde": null,
+      "acte": 1,
+      "when": [
+        {
+          "type": "not",
+          "condition": { "type": "remembered", "key": "aubrune.acte2.train", "equals": true }
+        }
+      ]
+    },
+    {
+      "id": "lucie-friche-2",
+      "type": "herbes-hautes",
+      "modele": "wild-herbs",
+      "x": 242.5,
+      "y": 113.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe haute au pignon de la maison vide de Lucie, là où elle posera son banc",
+      "regarde": null,
+      "acte": 1,
+      "when": [
+        {
+          "type": "not",
+          "condition": { "type": "remembered", "key": "aubrune.acte2.train", "equals": true }
+        }
+      ]
+    },
+    {
+      "id": "moulin-friche-1",
+      "type": "herbes-hautes",
+      "modele": "wild-herbs",
+      "x": 137.5,
+      "y": 117.5,
+      "rotation": 0,
+      "pourquoi": "l'herbe monte au pied de la porte du moulin tant que la vanne est fermée",
+      "regarde": null,
+      "acte": 3,
+      "when": [
+        {
+          "type": "not",
+          "condition": {
+            "type": "remembered",
+            "key": "aubrune.decor.moulin-tourne",
+            "equals": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "moulin-friche-2",
+      "type": "herbes-hautes",
+      "modele": "wild-herbs",
+      "x": 135.5,
+      "y": 115.5,
+      "rotation": 0,
+      "pourquoi": "une seconde touffe dans la cour du moulin à l'arrêt",
+      "regarde": null,
+      "acte": 3,
+      "when": [
+        {
+          "type": "not",
+          "condition": {
+            "type": "remembered",
+            "key": "aubrune.decor.moulin-tourne",
+            "equals": true
+          }
+        }
+      ]
     },
     {
       "id": "buisson-friche-1",
@@ -5843,6 +6148,30 @@
       "fete": "soupe"
     },
     {
+      "id": "cafe-ardoise",
+      "type": "ardoise-a-craie",
+      "modele": "chalk-board",
+      "x": 253.5,
+      "y": 111.5,
+      "rotation": 2,
+      "pourquoi": "l'ardoise du plat du jour, sur l'herbe de la terrasse, face au nord: on la lit depuis la Grand-Route et depuis la porte du café, à 5 m",
+      "regarde": null,
+      "acte": 1,
+      "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }]
+    },
+    {
+      "id": "tableau-horaires",
+      "type": "ardoise-a-craie",
+      "modele": "chalk-board",
+      "x": 208.5,
+      "y": 102.5,
+      "rotation": 0,
+      "pourquoi": "le tableau des horaires, rendu au quai le matin du dénouement avec la ligne de 5 h 12 à la craie: à côté de la commande de la semaine, sur la troisième rangée (hors du bord), face au sud comme elle",
+      "regarde": null,
+      "acte": 1,
+      "when": [{ "type": "remembered", "key": "aubrune.decor.horaire-5h12", "equals": true }]
+    },
+    {
       "id": "fete-quai-guirlande-1",
       "type": "guirlande-de-lampions",
       "modele": "lampion-garland",
@@ -5854,17 +6183,23 @@
       "acte": 1,
       "when": [
         {
-          "type": "event_is",
-          "events": [
-            "fete-des-barrieres-fleuries",
-            "veillee-du-premier-train",
-            "veillee-du-quai-printemps",
-            "veillee-du-quai-ete",
-            "veillee-du-quai-automne",
-            "veillee-du-quai-hiver",
-            "premiere-veillee-du-quai"
-          ],
-          "when": "begun"
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event_is",
+              "events": [
+                "fete-des-barrieres-fleuries",
+                "veillee-du-premier-train",
+                "veillee-du-quai-printemps",
+                "veillee-du-quai-ete",
+                "veillee-du-quai-automne",
+                "veillee-du-quai-hiver",
+                "premiere-veillee-du-quai"
+              ],
+              "when": "begun"
+            },
+            { "type": "remembered", "key": "aubrune.decor.veillee", "equals": true }
+          ]
         }
       ],
       "fete": "quai"
@@ -5881,17 +6216,23 @@
       "acte": 1,
       "when": [
         {
-          "type": "event_is",
-          "events": [
-            "fete-des-barrieres-fleuries",
-            "veillee-du-premier-train",
-            "veillee-du-quai-printemps",
-            "veillee-du-quai-ete",
-            "veillee-du-quai-automne",
-            "veillee-du-quai-hiver",
-            "premiere-veillee-du-quai"
-          ],
-          "when": "begun"
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event_is",
+              "events": [
+                "fete-des-barrieres-fleuries",
+                "veillee-du-premier-train",
+                "veillee-du-quai-printemps",
+                "veillee-du-quai-ete",
+                "veillee-du-quai-automne",
+                "veillee-du-quai-hiver",
+                "premiere-veillee-du-quai"
+              ],
+              "when": "begun"
+            },
+            { "type": "remembered", "key": "aubrune.decor.veillee", "equals": true }
+          ]
         }
       ],
       "fete": "quai"
@@ -5908,17 +6249,23 @@
       "acte": 1,
       "when": [
         {
-          "type": "event_is",
-          "events": [
-            "fete-des-barrieres-fleuries",
-            "veillee-du-premier-train",
-            "veillee-du-quai-printemps",
-            "veillee-du-quai-ete",
-            "veillee-du-quai-automne",
-            "veillee-du-quai-hiver",
-            "premiere-veillee-du-quai"
-          ],
-          "when": "begun"
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event_is",
+              "events": [
+                "fete-des-barrieres-fleuries",
+                "veillee-du-premier-train",
+                "veillee-du-quai-printemps",
+                "veillee-du-quai-ete",
+                "veillee-du-quai-automne",
+                "veillee-du-quai-hiver",
+                "premiere-veillee-du-quai"
+              ],
+              "when": "begun"
+            },
+            { "type": "remembered", "key": "aubrune.decor.veillee", "equals": true }
+          ]
         }
       ],
       "fete": "quai"
@@ -5935,17 +6282,23 @@
       "acte": 1,
       "when": [
         {
-          "type": "event_is",
-          "events": [
-            "fete-des-barrieres-fleuries",
-            "veillee-du-premier-train",
-            "veillee-du-quai-printemps",
-            "veillee-du-quai-ete",
-            "veillee-du-quai-automne",
-            "veillee-du-quai-hiver",
-            "premiere-veillee-du-quai"
-          ],
-          "when": "begun"
+          "type": "any",
+          "conditions": [
+            {
+              "type": "event_is",
+              "events": [
+                "fete-des-barrieres-fleuries",
+                "veillee-du-premier-train",
+                "veillee-du-quai-printemps",
+                "veillee-du-quai-ete",
+                "veillee-du-quai-automne",
+                "veillee-du-quai-hiver",
+                "premiere-veillee-du-quai"
+              ],
+              "when": "begun"
+            },
+            { "type": "remembered", "key": "aubrune.decor.veillee", "equals": true }
+          ]
         }
       ],
       "fete": "quai"
@@ -6419,6 +6772,18 @@
       "pourquoi": "la butée du jeu de quilles, planche basse plantée en travers au bout ouest de la piste (x 250,2): elle arrête la boule et les quilles avant le pignon de Lucie",
       "regarde": null,
       "acte": 1
+    },
+    {
+      "id": "ecole-affiches",
+      "type": "panneau-d-affichage",
+      "modele": "chalk-board",
+      "x": 243.5,
+      "y": 104.5,
+      "rotation": 0,
+      "pourquoi": "le panneau des affiches de la mairie, au coin de la cour contre le mur ouest de l'école, face au sud: on le lit depuis la Grand-Route, à 4 m de la porte",
+      "regarde": null,
+      "acte": 1,
+      "when": [{ "type": "remembered", "key": "aubrune.decor.ecole-ouverte", "equals": true }]
     },
     {
       "id": "panneau-commande",
