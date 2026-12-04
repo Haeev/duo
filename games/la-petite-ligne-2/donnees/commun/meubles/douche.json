@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "douche",
+  "name": "Douche",
+  "model": "douche",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [
+    {
+      "brick": "relieve",
+      "verb": "Prendre une douche",
+      "clip": "wash",
+      "seconds": 3,
+      "need": "hygiene",
+      "amount": 100,
+      "cap": 100,
+      "soap": true
+    }
+  ],
+  "deco": {
+    "layer": "floor",
+    "surface": false,
+    "where": "indoor",
+    "comfort": 3
+  },
+  "placement": {
+    "family": "douche"
+  }
+}

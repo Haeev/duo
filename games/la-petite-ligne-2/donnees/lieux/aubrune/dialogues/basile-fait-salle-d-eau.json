@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "basile-fait-salle-d-eau",
+  "villager": "basile",
+  "priority": 26,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.maison-du-garde.salle-d-eau"
+    }
+  ],
+  "once": "player",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "basile",
+      "text": "Douche posée. L'eau est froide. Ça réveille.",
+      "emote": null,
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "basile",
+      "text": "Solange vend du savon. Ça sent la lavande. Moi, non.",
+      "emote": null,
+      "next": "etal"
+    },
+    "etal": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "voir-l-etal",
+          "text": "Je regarde ton bois.",
+          "when": [
+            {
+              "type": "time_is",
+              "from": 420,
+              "to": 1200
+            }
+          ],
+          "effects": [
+            {
+              "type": "open_shop",
+              "shop": "menuiserie-cornu"
+            }
+          ],
+          "next": null
+        },
+        {
+          "id": "au-revoir",
+          "text": "Rien. Bonne journée.",
+          "when": [],
+          "effects": [],
+          "next": null
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "porte-serviette",
+  "name": "Porte-serviette",
+  "model": "porte-serviette",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "deco": {
+    "layer": "floor",
+    "surface": false,
+    "where": "indoor",
+    "comfort": 1
+  },
+  "placement": {
+    "family": "appoint"
+  }
+}

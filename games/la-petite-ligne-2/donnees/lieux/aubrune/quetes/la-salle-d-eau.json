@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "la-salle-d-eau",
+  "kind": "side",
+  "title": "La salle d'eau",
+  "giver": "basile",
+  "requires": [
+    {
+      "type": "remembered",
+      "key": "aubrune.maison.salle-d-eau"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "le-devis",
+      "title": "Le devis de Basile",
+      "steps": [
+        {
+          "id": "epargne",
+          "objective": "Basile monte une douche au fond de la troisième pièce, contre la cuisine, pour {devis:maison-du-garde.salle-d-eau}, 2 planches et 6 pierres, à régler à l'ardoise. Vous avez {caisse}.",
+          "target": {
+            "villager": "basile"
+          },
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.maison-du-garde.salle-d-eau",
+              "equals": "restored"
+            }
+          ],
+          "together": false,
+          "onStart": [],
+          "onDone": []
+        }
+      ]
+    }
+  ]
+}

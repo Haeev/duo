@@ -17,6 +17,7 @@
   "etal": {"dit": "étal, râtelier: dos au mur, on se sert par devant", "placement": {"support": "back", "use": {"sides": ["front"]}}},
   "lit": {"dit": "lit: tête au mur (son dos), on y entre par un flanc, dans une pièce où l'on dort", "placement": {"support": "back", "use": {"sides": ["left", "right"]}, "rooms": ["chambre"]}},
   "toilette": {"dit": "baquet, baignoire: un côté au mur, jamais au milieu de la pièce", "placement": {"support": "side", "use": {"sides": ["front", "back", "left", "right"]}, "rooms": ["salle-d-eau", "salle-commune", "libre"]}},
+  "douche": {"dit": "douche: un bac au sol et la pomme au-dessus de la tête (haut), un côté au mur, on y entre par devant, dans une salle d'eau", "placement": {"support": "side", "use": {"sides": ["front"]}, "tall": true, "rooms": ["salle-d-eau"]}},
   "miroir": {"dit": "psyché: dos au mur, on se tient devant", "placement": {"support": "back", "clearance": {"front": 1}, "use": {"sides": ["front"]}, "tall": true}},
   "mural": {"dit": "cadre, horloge, patère, étagère murale, applique: accroché à un mur, son dos contre lui", "placement": {"support": "wall", "extent": 0.5, "use": null}},
   "objet-pose": {"dit": "lampe, bouquet, journal, bocaux: posé sur le plateau d'un meuble", "placement": {"support": "surface", "use": null}},

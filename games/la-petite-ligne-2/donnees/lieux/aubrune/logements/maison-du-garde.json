@@ -110,6 +110,46 @@
       "site": "maison-chantier-cuisine"
     },
     {
+      "id": "salle-d-eau",
+      "name": "Salle d'eau",
+      "area": {
+        "x": 17,
+        "y": 214,
+        "w": 2,
+        "h": 3
+      },
+      "floor": 0,
+      "start": "absent",
+      "requires": ["cuisine"],
+      "stages": [
+        {
+          "name": "Mener l'eau et poser la douche",
+          "materials": [
+            {
+              "item": "planche",
+              "count": 2
+            },
+            {
+              "item": "pierre",
+              "count": 6
+            }
+          ],
+          "cost": 12000,
+          "work": 24,
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.maison.salle-d-eau"
+            }
+          ],
+          "says": "Pas encore de devis: Basile n'a pas chiffré la salle d'eau."
+        }
+      ],
+      "unlocks": [],
+      "clue": "Derrière un carreau descellé, une boîte à savon en fer-blanc. Dedans, un billet de quai plié en quatre, daté du dernier jour de la ligne.",
+      "site": "maison-chantier-salle-d-eau"
+    },
+    {
       "id": "chambre",
       "name": "Chambre",
       "area": {
@@ -155,7 +195,7 @@
       "area": {
         "x": 14,
         "y": 214,
-        "w": 5,
+        "w": 3,
         "h": 3
       },
       "floor": 0,

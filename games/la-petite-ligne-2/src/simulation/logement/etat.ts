@@ -7,6 +7,7 @@ import type { HousingState } from '../../etat/logement';
 import type { PlaceState } from '../../etat/lieu';
 import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import type { ReadPlace } from '../noyau/obstacles';
+import { isObjectPresent } from '../lieux/presents';
 import { areaSlots } from '../sac/inventaire';
 import { boxOf, decoOf, functionsOf, presentProps, roomState } from './pose';
 import { HOUSING_TUNING } from './reglages';
@@ -33,6 +34,20 @@ export function createHousingState(def: HousingDef, day: number): HousingState {
     level: 0,
     sleptDay: day,
   };
+}
+
+/**
+ * Une pièce ajoutée par une version ultérieure (la salle d'eau) entre dans le logement d'une partie
+ * déjà commencée à son état de départ: sans elle, son chantier ne s'ouvrirait jamais.
+ */
+function addMissingRooms(def: HousingDef, hstate: HousingState): boolean {
+  let changed = false;
+  for (const room of def.rooms) {
+    if (hstate.rooms[room.id] !== undefined) continue;
+    hstate.rooms[room.id] = { state: room.start, stage: 0, delivered: {}, paid: 0, work: 0 };
+    changed = true;
+  }
+  return changed;
 }
 
 /** Pose les meubles de départ (`furnished`) d'un logement neuf, comme une pose du mode déco. */
@@ -116,6 +131,7 @@ export function ensureHousings(
     state.housing ??= {};
     const existing = state.housing[def.id];
     if (existing !== undefined) {
+      if (addMissingRooms(def, existing)) changed = true;
       if (grantStarters(content, players, def, state, existing)) changed = true;
       continue;
     }
@@ -155,7 +171,10 @@ export function stowedWasher(content: Content, world: ReadonlyWorld): string | n
             r.area.y < box.y1,
         );
       };
-      if (place.map.objects.some(inRoom) || pstate.placed.some(inRoom)) continue;
+      // Un meuble de carte conditionné ne compte que présent (la douche avant la salle d'eau: non).
+      const present = (o: (typeof place.map.objects)[number]): boolean =>
+        isObjectPresent({ content, world }, o) && inRoom(o);
+      if (place.map.objects.some(present) || pstate.placed.some(inRoom)) continue;
       return content.props[stowed]?.name ?? null;
     }
   }

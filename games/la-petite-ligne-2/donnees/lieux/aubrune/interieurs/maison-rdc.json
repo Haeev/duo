@@ -176,6 +176,27 @@
       "pourquoi": "le seau des gravats de la chambre en ruine"
     },
     {
+      "id": "maison-chantier-salle-d-eau",
+      "type": "ardoise-de-chantier",
+      "x": 3.5,
+      "y": 6.5,
+      "rotation": 2,
+      "when": [
+        {
+          "type": "remembered",
+          "key": "aubrune.maison-du-garde.cuisine"
+        },
+        {
+          "type": "not",
+          "condition": {
+            "type": "remembered",
+            "key": "aubrune.maison-du-garde.salle-d-eau"
+          }
+        }
+      ],
+      "pourquoi": "contre le mur sud, à la place du futur porte-serviette, tournée vers le nord: on lit le devis depuis l'ouverture de la cuisine et depuis la troisième pièce; elle laisse libre le passage de l'une à l'autre; elle paraît quand la cuisine est faite (Basile propose alors la salle d'eau) et part quand la salle d'eau l'est, laissant la place au porte-serviette"
+    },
+    {
       "id": "maison-rdc-lampe",
       "type": "lampe-a-petrole",
       "x": 7.42,
@@ -321,6 +342,34 @@
       "pourquoi": "l'étagère de toilette au mur est, au-dessus du baquet (posé là, près de la porte, pour y verser l'eau de la pompe sans traverser la maison): le savon, les serviettes et les affaires de chacun"
     },
     {
+      "id": "maison-douche",
+      "type": "douche",
+      "x": 4.5,
+      "y": 6.5,
+      "rotation": 2,
+      "pourquoi": "dans l'angle sud-est de la salle d'eau, dos au mur sud: le tuyau de la pompe du jardin entre par ce mur juste là, et la bonde du bac rend l'eau par la même traversée à la rigole du jardin; flanc est contre la cloison de la cuisine (le rideau tiré de ce côté), on entre dans le bac par le nord, depuis l'ouverture de la cuisine; elle paraît quand la salle d'eau est faite",
+      "when": [
+        {
+          "type": "remembered",
+          "key": "aubrune.maison-du-garde.salle-d-eau"
+        }
+      ]
+    },
+    {
+      "id": "maison-porte-serviette",
+      "type": "porte-serviette",
+      "x": 3.5,
+      "y": 6.5,
+      "rotation": 2,
+      "pourquoi": "au mur sud, à l'ouest de la douche, du côté ouvert du rideau: on prend la serviette en sortant du bac, sans traverser la pièce; accrochée, elle laisse le sol libre; posée avec la douche",
+      "when": [
+        {
+          "type": "remembered",
+          "key": "aubrune.maison-du-garde.salle-d-eau"
+        }
+      ]
+    },
+    {
       "id": "maison-chantier-cave",
       "type": "ardoise-de-chantier",
       "x": 1.5,
@@ -376,7 +425,7 @@
       "says": "La trappe de la cave dort sous les gravats. Il faudra déblayer avant de descendre."
     }
   },
-  "pourquoi": "au début, la ruine: la moitié ouest (chambre, troisième pièce) sans toit et encombrée de gravats; on dort dans la salle. L'escalier de l'étage part de la cuisine, celui de la cave de la chambre",
+  "pourquoi": "au début, la ruine: la moitié ouest (chambre, troisième pièce) sans toit et encombrée de gravats; on dort dans la salle. L'escalier de l'étage part de la cuisine, celui de la cave de la chambre. La salle d'eau (2 x 3 m, payée après la cuisine) est le bout est de la troisième pièce: on y entre de la cuisine par l'ouverture d'un mètre de la cloison; l'eau arrive de la pompe du jardin par le mur sud,",
   "rugs": [
     {
       "x": 6.9,

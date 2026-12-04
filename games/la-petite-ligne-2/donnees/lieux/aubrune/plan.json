@@ -7864,7 +7864,8 @@
       "pieces": [
         ["salle commune et cuisine", [5, 0, 5, 7]],
         ["chambre", [0, 0, 5, 4]],
-        ["troisième pièce", [0, 4, 5, 3]]
+        ["troisième pièce", [0, 4, 3, 3]],
+        ["salle d'eau", [3, 4, 2, 3]]
       ],
       "cloisons": [
         [5, 0, 1, 2],
@@ -8008,6 +8009,22 @@
           "pourquoi": "le seau des gravats de la chambre en ruine"
         },
         {
+          "id": "maison-chantier-salle-d-eau",
+          "type": "ardoise-de-chantier",
+          "modele": "chalk-board",
+          "x": 3.5,
+          "y": 6.5,
+          "rotation": 2,
+          "when": [
+            { "type": "remembered", "key": "aubrune.maison-du-garde.cuisine" },
+            {
+              "type": "not",
+              "condition": { "type": "remembered", "key": "aubrune.maison-du-garde.salle-d-eau" }
+            }
+          ],
+          "pourquoi": "contre le mur sud, à la place du futur porte-serviette, tournée vers le nord: on lit le devis depuis l'ouverture de la cuisine et depuis la troisième pièce; elle laisse libre le passage de l'une à l'autre; elle paraît quand la cuisine est faite (Basile propose alors la salle d'eau) et part quand la salle d'eau l'est, laissant la place au porte-serviette"
+        },
+        {
           "id": "maison-rdc-lampe",
           "type": "lampe-a-petrole",
           "modele": "oil-lamp",
@@ -8139,6 +8156,24 @@
           "pourquoi": "l'étagère de toilette au mur est, au-dessus du baquet (posé là, près de la porte, pour y verser l'eau de la pompe sans traverser la maison): le savon, les serviettes et les affaires de chacun"
         },
         {
+          "id": "maison-douche",
+          "type": "douche",
+          "modele": "douche",
+          "x": 4.5,
+          "y": 6.5,
+          "rotation": 2,
+          "pourquoi": "dans l'angle sud-est de la salle d'eau, dos au mur sud: le tuyau de la pompe du jardin entre par ce mur juste là, et la bonde du bac rend l'eau par la même traversée à la rigole du jardin; flanc est contre la cloison de la cuisine (le rideau tiré de ce côté), on entre dans le bac par le nord, depuis l'ouverture de la cuisine; elle paraît quand la salle d'eau est faite"
+        },
+        {
+          "id": "maison-porte-serviette",
+          "type": "porte-serviette",
+          "modele": "porte-serviette",
+          "x": 3.5,
+          "y": 6.5,
+          "rotation": 2,
+          "pourquoi": "au mur sud, à l'ouest de la douche, du côté ouvert du rideau: on prend la serviette en sortant du bac, sans traverser la pièce; accrochée, elle laisse le sol libre; posée avec la douche"
+        },
+        {
           "id": "maison-chantier-cave",
           "type": "ardoise-de-chantier",
           "modele": "chalk-board",
@@ -8165,7 +8200,7 @@
         { "x": 5.5, "y": 4.5, "vers": "maison-etage", "regard": 1 },
         { "x": 0.5, "y": 3.5, "vers": "maison-cave", "regard": 2 }
       ],
-      "note": "au début, la ruine: la moitié ouest (chambre, troisième pièce) sans toit et encombrée de gravats; on dort dans la salle. L'escalier de l'étage part de la cuisine, celui de la cave de la chambre"
+      "note": "au début, la ruine: la moitié ouest (chambre, troisième pièce) sans toit et encombrée de gravats; on dort dans la salle. L'escalier de l'étage part de la cuisine, celui de la cave de la chambre. La salle d'eau (2 x 3 m, payée après la cuisine) est le bout est de la troisième pièce: on y entre de la cuisine par l'ouverture d'un mètre de la cloison; l'eau arrive de la pompe du jardin par le mur sud, l'évacuation repart par le même mur vers la rigole du jardin"
     },
     {
       "id": "maison-etage",

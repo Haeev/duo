@@ -12,6 +12,7 @@ import { stackAt, takeOne } from '../sac/inventaire';
 import { applyFoodStamina, stepStamina, type StaminaPosture } from './endurance';
 import { clampGauge, decayFor, modifiersOf, neutralModifiers, tierFor } from './jauges';
 import { expireMealPerks, shareSpecialMeal } from './repas';
+import { expireScents } from './parfum';
 import type { SlotRef } from '../sac/cases';
 import { relieveNeed } from './soins';
 
@@ -151,5 +152,6 @@ export const needsSystem: GameSystem = {
     stepPlayer(sim, 0);
     stepPlayer(sim, 1);
     expireMealPerks(sim);
+    expireScents(sim);
   },
 };

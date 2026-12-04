@@ -8,6 +8,7 @@ import { NEED_IDS, type NeedId, type PlayerIndex } from '../../donnees/schemas/c
 import type { PlayerState } from '../../etat/joueur';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { mealPerkOf } from './repas';
+import { scentOf } from './parfum';
 import { RULES, type MealPerk } from '../regles/reglages';
 
 export function needDef(content: Content, need: NeedId): NeedDef | null {
@@ -97,17 +98,25 @@ export function modifiersOf(
   out: NeedModifiers = neutralModifiers(),
 ): NeedModifiers {
   const state = world.players[player];
+  // Savon parfumé (cahier 4.4): il remplace l'amitié du palier « Soigné » et porte son plafond
+  // (le cahier le fixe au-dessus des 25 % communs, comme le repas spécial).
+  const scent = state.tiers.hygiene === 'bonus' ? scentOf(world, player) : null;
   for (const factor of FACTORS) {
     let gain = 1;
     let loss = 1;
     for (const need of NEED_IDS) {
       const def = needDef(content, need);
       const tier = def?.tiers.find((t) => t.state === state.tiers[need]);
-      const value = tier?.modifiers[factor] ?? 1;
+      const scented = scent !== null && factor === 'bond' && need === 'hygiene';
+      const value = scented ? scent : (tier?.modifiers[factor] ?? 1);
       if (value >= 1) gain *= value;
       else loss *= value;
     }
-    out[factor] = Math.min(gain, content.needs.maxBonus) * loss;
+    const cap =
+      scent !== null && factor === 'bond'
+        ? Math.max(content.needs.maxBonus, scent)
+        : content.needs.maxBonus;
+    out[factor] = Math.min(gain, cap) * loss;
   }
   if (RULES.bonds.noGainHygiene.includes(state.tiers.hygiene)) out.bond = 0;
   const allBonus = NEED_IDS.every((need) => state.tiers[need] === 'bonus');
