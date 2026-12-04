@@ -276,7 +276,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 - **Répliques types.** « Celui-ci s'appelle Mercredi. Il revient le jeudi. C'est une question de caractère. » / « Mon pigeon bagué a une adresse, comme un monsieur. » / « Je n'ai rien vu. J'ai vu un manteau gris. C'est plus précis. »
 - **Journée.** 6 h parc; 8 h à 12 h; 14 h à 17 h; 18 h pigeonnier; dimanche: tout le jour.
 - **Adore:** une plume de pigeon; aime: pain, graines; déteste: les chats.
-- **Secret.** (2 cœurs) Il a vu quelqu'un passer la nuit du vol; il n'a rien dit, parce qu'on ne lui a pas demandé. (4 cœurs) Un pigeon de 1987 revient chaque année à la date de la fermeture avec une bague de la Compagnie.
+- **Secret.** (2 cœurs) Il a reconnu Corbière sous le manteau gris, qui poste sa lettre au coin de la rue des Glycines, et s'est tu par amitié. (4 cœurs) Un pigeon de 1987 revient chaque année à la date de la fermeture avec une bague de la Compagnie.
 - **Liens.** Éléonore, Corbière (qui vit à deux rues), Aubier. **Avec Aubrune:** les pigeons de la halte, qu'il n'a jamais vus.
 - **Arc.** Printemps: couvées. Été: lâcher. Automne: migration. Hiver: abri.
 
@@ -286,8 +286,8 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 |---|---|---|
 | **Aglaé Rousselot**, 19 ans | apprentie du Bazar, tient le comptoir dès la 3e étoile, tic: « bref » | 4 bonjours, 3 répliques de vitrine, une confidence |
 | **Fernand Lacaze**, 61 ans | maître d'hôtel de la brasserie, majestueux (« le service est servi ») | 4 bonjours, 6 répliques de service |
-| **Édith Sauvage**, 80 ans | ancienne voix de Mme Valentine du feuilleton, sourde, lit le journal à voix haute | 2 scènes, une dernière réplique enregistrée |
-| **Édouard Lamy**, 69 ans | auteur du feuilleton de minuit, se cache | 3 scènes, un manuscrit |
+| **Édith Sauvage**, 80 ans | ancienne voix de Mme Valentine du feuilleton, connue d'Édouard, sourde, lit le journal à voix haute; elle habite sous les glycines, à deux maisons de chez Édouard (Hauteurs) | 2 scènes, une dernière réplique enregistrée |
+| **Édouard Lamy**, 69 ans | auteur du feuilleton de minuit, se cache; il écrit la nuit à Édith « pour la réentendre lire » | 3 scènes, un manuscrit |
 
 ## 4. La foule composée
 
@@ -302,9 +302,9 @@ Types de passants (une réplique chacun, jamais deux fois la même à l'écran),
 
 ## 5. Liens entre habitants (graphe en bref)
 
-- **Famille**: Mamadou et Isma; Odile et Hortense (sœurs brouillées).
-- **Voisinage**: Aubier et Éloi (péniches); Valcourt et Corbière (même rue, sans salut); Lazare et les gardes (étages).
+- **Famille**: Mamadou et Isma; Odile et Hortense (sœurs brouillées depuis trente ans).
+- **Voisinage**: Aubier et Éloi (péniches); Valcourt et Corbière (mêmes Hauteurs, rues différentes: ils se saluent sans se parler); Lazare et les gardes (étages).
 - **Métier**: Prudence, Casimir, Valcourt, Corbière (le siège); Hector, Oscar, Nanou (la presse); Colombe, Édouard, Édith (la radio); Philibert, Marcel, Odile, Aglaé (la vitrine).
 - **Tendre sans le dire**: Marcel et Raymonde; Thuy et Minh (cartes postales); Lazare et Marius (airs); Zita et un bal (valse).
-- **Ceux qui ne se parlent pas**: Odile et Hortense, Valcourt et Corbière.
+- **Ceux qui ne se parlent pas**: Odile et Hortense.
 - **Ceux qui attendent**: Éléonore (son mari), Prudence (une ligne), Casimir (une halte), Léonce (un retardataire), Cyprien (un pigeon).
