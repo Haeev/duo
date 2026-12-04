@@ -141,6 +141,8 @@ export type Witness =
       readonly y: number;
       /** Cap en radians: 0 vers l'est, PI/2 vers le sud. */
       readonly facing: number;
+      /** Geste en cours (clip), joué sans fin. */
+      readonly gesture?: string;
     }
   | {
       readonly pose: 'assis' | 'couche';
@@ -286,6 +288,13 @@ function poseWitness(
     body.y = witness.y;
     body.facing = witness.facing;
     body.speed = 0;
+    if (witness.gesture !== undefined)
+      sim.world.players[index].gesture = {
+        clip: witness.gesture,
+        target: null,
+        until: Number.MAX_SAFE_INTEGER,
+        long: true,
+      };
     return;
   }
   const prop = findProp(place, state, witness.object);

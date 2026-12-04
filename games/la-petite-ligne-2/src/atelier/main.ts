@@ -199,6 +199,8 @@ let operations: SourceOperation[] = [];
 let space: OpenSpace | null = null;
 let moment: Moment = DEFAULT_MOMENT;
 let witnesses: [Witness, Witness] = [RANGED, RANGED];
+/** Instant (s) où les gestes des témoins sont figés: une image montre un temps précis du clip. */
+let heldGesture = 0;
 let camera: CameraOptions = { vue: 'jeu' };
 /** Cadrage imposé (planche d'un endroit du dehors): remplace celui de l'espace ouvert. */
 let framing: Framing | null = null;
@@ -456,7 +458,11 @@ function ensureRenderer(): GameRenderer {
     view,
     playerColors: ATELIER.playerColors,
     style: 'encre',
-    characters: assembledCharacters({ view, library: () => library }),
+    characters: assembledCharacters({
+      view,
+      library: () => library,
+      gestureTime: () => heldGesture,
+    }),
     graphics: { ...DEFAULT_GRAPHICS_OPTIONS, preset, neverReduce: true },
   });
   if (renderer === null) {
@@ -795,7 +801,16 @@ function setWitness(options: WitnessOptions): WitnessReport {
       x: options.x + open.origin.x,
       y: options.y + open.origin.y,
       facing: (options.cap ?? 90) * DEG,
+      ...(options.geste === undefined ? {} : { gesture: options.geste }),
     };
+    if (options.geste !== undefined) {
+      const at = options.instant ?? 0;
+      if (typeof options.geste !== 'string' || !Number.isFinite(at) || at < 0)
+        throw new AtelierError(
+          'témoin debout: geste (nom de clip) et instant (s, positif) attendus',
+        );
+      heldGesture = at;
+    }
   } else next = { pose: options.pose, object: options.objet, seat: options.place ?? null };
   const before = witnesses;
   witnesses = index === 0 ? [next, witnesses[1]] : [witnesses[0], next];

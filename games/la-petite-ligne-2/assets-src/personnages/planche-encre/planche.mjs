@@ -61,6 +61,32 @@ function rootOf() {
 }
 
 /**
+ * Plongée de la caméra (degrés): l'aperçu regarde presque de face (14 degrés); `plongee` la monte vers
+ * celle du jeu (35 degrés de près, davantage de loin), même distance et même lacet. Sans `plongee`, la
+ * caméra d'origine.
+ */
+const origin = preview.stage.camera.position.clone();
+const originToward = preview.stage.inkFrame?.toCamera ?? null;
+function plonger(deg) {
+  const camera = preview.stage.camera;
+  const frame = preview.stage.inkFrame;
+  if (deg === undefined) {
+    camera.position.copy(origin);
+    if (frame !== undefined && originToward !== null) frame.toCamera = originToward;
+  } else {
+    const flat = Math.hypot(origin.x, origin.z);
+    const dist = Math.hypot(flat, origin.y - 0.95);
+    const p = deg * DEG;
+    const k = (Math.cos(p) * dist) / flat;
+    camera.position.set(origin.x * k, 0.95 + Math.sin(p) * dist, origin.z * k);
+    if (frame !== undefined)
+      frame.toCamera = { x: (origin.x * k) / dist, y: Math.sin(p), z: (origin.z * k) / dist };
+  }
+  camera.lookAt(0, 0.95, 0);
+  camera.updateMatrixWorld();
+}
+
+/**
  * Gros plan: la caméra de l'aperçu (orthographique) ne montre que `hauteur` mètres autour de la
  * hauteur `centre`. Le trait garde son épaisseur à l'écran: on voit la pièce comme à la loupe.
  */
@@ -79,7 +105,7 @@ function cadrer({ centre, hauteur }, aspect) {
 }
 
 /**
- * Une vue: `look` (`shape`, `skin`, `pieces`), `lacet` en degrés (0 de face, 180 de dos),
+ * Une vue: `look` (`shape`, `skin`, `pieces`), `lacet` en degrés (0 de face, 180 de dos), `plongee`,
  * `clip` et `instant` (fraction du clip), `couche` (sur le dos), `largeur` et `hauteur` en points,
  * `cadre` (`centre` et `hauteur` en mètres) pour un gros plan.
  */
@@ -89,6 +115,7 @@ async function vue(v) {
   canvas.style.width = `${v.largeur}px`;
   canvas.style.height = `${v.hauteur}px`;
   preview.resize(v.largeur, v.hauteur);
+  plonger(v.plongee);
   if (v.cadre !== undefined) cadrer(v.cadre, v.largeur / v.hauteur);
   const look = { shape: v.look.shape, skin: v.look.skin ?? 2, pieces: v.look.pieces.map(piece) };
   pose = null;
@@ -100,6 +127,9 @@ async function vue(v) {
   if (v.clip !== undefined && v.clip !== 'idle') {
     const clip = library.clipsFor(look.shape).get(v.clip);
     if (clip === undefined) throw new Error(`clip absent: ${v.clip}`);
+    // Le repos de l'aperçu s'arrête: son mélangeur réécrit chaque image ce qui respire (bassin, buste,
+    // bras), alors que le nôtre, figé sur un instant, n'écrit qu'une valeur qui change (PropertyMixer).
+    preview.built?.mixer.stopAllAction();
     const mixer = new AnimationMixer(root);
     mixer.clipAction(clip).play();
     const time = (v.instant ?? 0) * clip.duration;
@@ -117,6 +147,15 @@ async function vue(v) {
     preview.frame(0.001);
     if (renderer.info.render.calls > 0) break;
     await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  if (v.sonde !== undefined) {
+    // Contrôle: positions des os nommés dans le monde (m), au lieu de l'image.
+    const out = {};
+    for (const name of v.sonde) {
+      const bone = root.getObjectByName(name);
+      if (bone !== undefined) out[name] = bone.getWorldPosition(bone.position.clone()).toArray();
+    }
+    return out;
   }
   return canvas.toDataURL('image/png');
 }

@@ -403,3 +403,12 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Le nom `cotes` existait déjà (relief des côtes des vestes): vérifier qu'un nouveau champ de gabarits.toml n'existe pas ailleurs.
 - `sonde.py` sans section du corps nommée ne voit pas l'assise: passer `body-base/thigh-a+thigh-b+shin` pour juger un réglage assis. Les paires « dos 0,15 à 0,2 m, hauteur 0,5 » en course sont le mollet contre la doublure du dos d'une jupe au genou.
 - Planche avant et après d'une pièce déjà modifiée: remettre les GLB et le catalogue de HEAD (`git show HEAD:...`), capturer, reconstruire (script `avant_head.sh` du scratchpad, refait facilement). Chemin de sortie de `planche.sh` relatif = relatif au paquet (il fait `cd`): donner un chemin absolu.
+
+## Gestes de La Petite Ligne 2 (vérifié le 2026-12-04)
+
+- Gestes dans `assets-src/personnages/gestes.py` (poses clés en intentions: poignets, bassin, buste; IK à deux os bras et jambes à chaque image, chevilles fixes), appelé par `construire_catalogue.py` avant les pièces. Exportés à part (squelette seul), puis fondus dans `body.glb` par `clips_glb.py` (numpy): gestes en rotations int16 normalisées, canaux au repos des clips d'avant retirés. Sans cela, 11 clips coûtaient 180 Ko (budget des personnages 2,2 Mio, il restait 38 Ko).
+- Le jeu ne lit des clips que les quaternions et `Hips.position` (`clipsFor`); un canal hors repos des clips Meshy (translation de `LeftUpLeg` dans `run`) est gardé pour les lecteurs glTF quelconques.
+- Bras du gabarit courts (0,42 m épaule-poignet): main au sol impossible sans s'accroupir profond; mais bascule du bassin au-delà de 25 degrés plus cuisses hautes = la jupe au genou s'ouvre derrière (comme `sit`). Pencher le buste sur Spine02/Spine01 plutôt que sur Hips, genoux vers l'avant.
+- Planche encrée (`planche.mjs`): le mélangeur de repos de l'aperçu réécrit chaque image ce qui respire et un mélangeur figé n'écrit qu'une valeur qui change (PropertyMixer): arrêter le repos (`preview.built.mixer.stopAllAction()`), sinon bassin non descendu, pieds en l'air. `plongee` et `sonde` ajoutés.
+- Atelier: `temoin ... debout x,y cap --geste <clip> --instant s` (instant figé par `gestureTime` de `assembledCharacters`). Cap 135 = face à la caméra du jeu, 170 = trois quarts lisible. Un bras levé vers l'avant se perd devant la tête vu à 50 degrés: viser plus haut et plus de côté.
+- Une capture à `vue libre` peut être masquée par un toit: changer de lacet.

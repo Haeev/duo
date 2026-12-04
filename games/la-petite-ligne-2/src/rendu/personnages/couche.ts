@@ -236,6 +236,7 @@ export class AssembledCharacters implements CharacterLayer {
     private readonly view: Pick<GameView, 'content' | 'onEvent'>,
     library: Promise<CharacterLibrary> | CharacterLibrary,
     private readonly settings: CharacterSettings = CHARACTER_SETTINGS,
+    private readonly gestureTime: (() => number | null) | null = null,
   ) {
     this.material = new MeshStandardMaterial({
       vertexColors: true,
@@ -754,6 +755,13 @@ export class AssembledCharacters implements CharacterLayer {
       const fallback = figure.actions.has(c.idle) ? c.idle : figure.actions.keys().next().value;
       if (fallback !== undefined) target.set(fallback, 1);
     }
+    // Un geste qui commence part de son début (anticipation, puis temps fort): tous les clips
+    // tournent en continu à poids nul, il aurait sinon commencé n'importe où.
+    for (const name of target.keys()) {
+      const action = figure.actions.get(name);
+      if (posture.kind === 'clip' && action !== undefined && (figure.weights.get(name) ?? 0) < 1e-3)
+        action.time = 0;
+    }
     // Personnage qui vient de paraître (création, retour après une porte): il prend sa pose tout
     // de suite. Le fondu depuis zéro le montrait quelques images dans sa pose de liaison.
     if (figure.weights.size === 0 || !figure.animated) {
@@ -788,6 +796,13 @@ export class AssembledCharacters implements CharacterLayer {
       }
     }
     figure.mixer.update(dt);
+    // Atelier: un geste figé à l'instant demandé (jamais en jeu, où `gestureTime` est absent).
+    const held = posture.kind === 'clip' ? (this.gestureTime?.() ?? null) : null;
+    const heldAction = posture.kind === 'clip' ? figure.actions.get(posture.clip) : undefined;
+    if (held !== null && heldAction !== undefined) {
+      heldAction.time = held % heldAction.getClip().duration;
+      figure.mixer.update(0);
+    }
     // Niveau de détail: loin, un seul maillage sans visage; une marge évite le va-et-vient.
     const pixels = figure.height * figure.pixelsPerMeter;
     const lod = this.settings.lod;
@@ -1039,9 +1054,18 @@ export interface AssembledCharactersOptions {
   readonly view: Pick<GameView, 'content' | 'onEvent'>;
   /** Bibliothèque, ou sa promesse (chargement des GLB en cours). */
   readonly library: () => Promise<CharacterLibrary> | CharacterLibrary;
+  /** Outil seulement (Atelier): instant (s) où figer le geste en cours, `null` pour le jouer. */
+  readonly gestureTime?: () => number | null;
 }
 
 /** Fabrique de la couche, à donner au moteur par `RenderOptions.characters`. */
 export function assembledCharacters(options: AssembledCharactersOptions): CharacterLayerFactory {
-  return (deps) => new AssembledCharacters(deps, options.view, options.library());
+  return (deps) =>
+    new AssembledCharacters(
+      deps,
+      options.view,
+      options.library(),
+      CHARACTER_SETTINGS,
+      options.gestureTime ?? null,
+    );
 }

@@ -108,6 +108,9 @@ export type WitnessOptions =
       readonly x: number;
       readonly y: number;
       readonly cap?: number;
+      /** Geste joué (clip de body.glb, `dig`, `wash`...) et instant où le figer (s, 0 par défaut). */
+      readonly geste?: string;
+      readonly instant?: number;
     }
   | {
       readonly temoin?: 0 | 1;

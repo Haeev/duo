@@ -1509,6 +1509,10 @@ sit_dz = (SEAT + G["corpulences"]["medium"]["leg"] / 2) - HIP_Z
 make_clip("sit", [(0, SIT, sit_dz), (45, {**SIT, "Spine01": [("X", -1.5)]}, sit_dz + 0.003), (90, SIT, sit_dz)])
 CARRY = {**arms(62, fore=78, forward=18), "Spine01": [("X", 3)]}
 make_clip("carry", [(0, CARRY, 0.0), (30, {**CARRY, "Spine": [("X", -1)]}, 0.003), (60, CARRY, 0.0)])
+# Gestes des données (bêcher, couper, se laver...): gestes.py, à la suite des clips ci-dessus.
+import gestes  # noqa: E402
+gesture_clips = {}
+print("GESTES", json.dumps(gestes.make_all(rig, gesture_clips, REST, set_pose)))
 
 # ---------------------------------------------------------------- pièces
 BUILDS = {"slim": G["corpulences"]["slim"], "round": G["corpulences"]["round"]}
@@ -1574,7 +1578,7 @@ for spec in G["pieces"]:
 # Sonde des traversées, à la demande (voir sonde.py): LPL_SONDE="pièce:autre,autre;pièce:autre".
 if os.environ.get("LPL_SONDE"):
     import sonde  # noqa: E402
-    sonde.run(rig, objects, clips, os.environ["LPL_SONDE"], REGIONS, covers_of)
+    sonde.run(rig, objects, {**clips, **gesture_clips}, os.environ["LPL_SONDE"], REGIONS, covers_of)
 
 # ---------------------------------------------------------------- export
 os.makedirs(OUT_GLB, exist_ok=True)
@@ -1607,6 +1611,29 @@ for slot, objs in by_slot.items():
                               export_animations=slot == "body", export_animation_mode="NLA_TRACKS", export_morph=True, export_morph_normal=False,
                               export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_materials="EXPORT", export_texcoords=True)
     sizes[slot] = os.path.getsize(path)
+
+# Gestes: exportés à part (squelette seul), puis ajoutés à body.glb en clips compacts (clips_glb.py).
+import tempfile  # noqa: E402
+
+import clips_glb  # noqa: E402
+for track in list(ad.nla_tracks):
+    ad.nla_tracks.remove(track)
+for name, act in gesture_clips.items():
+    track = ad.nla_tracks.new()
+    track.name = name
+    strip = track.strips.new(name, int(act.frame_range[0]), act)
+    strip.action_slot = act.slots[0]
+bpy.ops.object.select_all(action="DESELECT")
+rig.select_set(True)
+bpy.context.view_layer.objects.active = rig
+with tempfile.TemporaryDirectory() as tmp:
+    tmp_glb = os.path.join(tmp, "gestes.glb")
+    bpy.ops.export_scene.gltf(filepath=tmp_glb, export_format="GLB", use_selection=True, export_yup=True, export_skins=False, export_animations=True,
+                              export_animation_mode="NLA_TRACKS", export_optimize_animation_size=False, export_materials="NONE")
+    body_glb = os.path.join(OUT_GLB, "body.glb")
+    print("CLIPS", json.dumps(clips_glb.rewrite(body_glb, tmp_glb, list(gesture_clips))))
+    sizes["body"] = os.path.getsize(body_glb)
+clips.update(gesture_clips)
 
 skins = [v.lower() for v in N["peaux"].values()]
 catalogue = {"schema": 1, "skeleton": "duo-24", "shapes": [], "skins": skins, "pieces": []}
