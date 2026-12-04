@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "tilleul",
+  "name": "Tilleul",
+  "model": "linden-tree",
+  "pourquoi": "L'arbre de la place du village (houppier de 5,8 m, fût droit de 3 m): un arbre planté pour l'ombre, pas un arbre de coupe. Sans brique de récolte, on ne l'abat pas; l'emprise d'une case est celle du tronc.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "nature"
+  }
+}

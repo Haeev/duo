@@ -7438,6 +7438,193 @@
       "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }]
     },
     {
+      "id": "portillon-lucie",
+      "type": "portillon-de-jardin",
+      "modele": "garden-gate",
+      "x": 250.5,
+      "y": 114.5,
+      "rotation": 3,
+      "pourquoi": "portillon de Lucie: le jour de 1 m laissé au coin nord-ouest de son enclos, dans l'axe de la clôture côté maison, à deux pas du pignon de sa maison; il ferme le passage et s'ouvre vers son carré",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "portillon-mado",
+      "type": "portillon-de-jardin",
+      "modele": "garden-gate",
+      "x": 267.5,
+      "y": 113.5,
+      "rotation": 2,
+      "pourquoi": "portillon de Mado et Barnabé: le jour de 1 m laissé au bout est de la clôture nord, dans l'axe de la porte de la forge d'en face, battant tourné vers la Grand-Route",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "portillon-venelle-o-n",
+      "type": "portillon-de-jardin",
+      "modele": "garden-gate",
+      "x": 257.5,
+      "y": 118.5,
+      "rotation": 1,
+      "pourquoi": "enclos ouest, allée de 2 m de la venelle des Jardins fermée par un portail à deux vantaux de 1 m, dans l'axe de la clôture; chaque vantail est articulé sur le poteau extérieur (un à chaque bout de l'allée) et se ferme au milieu (vantail nord)",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "portillon-venelle-o-s",
+      "type": "portillon-de-jardin",
+      "modele": "garden-gate",
+      "x": 257.5,
+      "y": 119.5,
+      "rotation": 3,
+      "pourquoi": "enclos ouest, allée de 2 m de la venelle des Jardins fermée par un portail à deux vantaux de 1 m, dans l'axe de la clôture; chaque vantail est articulé sur le poteau extérieur (un à chaque bout de l'allée) et se ferme au milieu (vantail sud)",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "portillon-venelle-e-n",
+      "type": "portillon-de-jardin",
+      "modele": "garden-gate",
+      "x": 261.5,
+      "y": 118.5,
+      "rotation": 1,
+      "pourquoi": "enclos est, allée de 2 m de la venelle des Jardins fermée par un portail à deux vantaux de 1 m, dans l'axe de la clôture; chaque vantail est articulé sur le poteau extérieur (un à chaque bout de l'allée) et se ferme au milieu (vantail nord)",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "portillon-venelle-e-s",
+      "type": "portillon-de-jardin",
+      "modele": "garden-gate",
+      "x": 261.5,
+      "y": 119.5,
+      "rotation": 3,
+      "pourquoi": "enclos est, allée de 2 m de la venelle des Jardins fermée par un portail à deux vantaux de 1 m, dans l'axe de la clôture; chaque vantail est articulé sur le poteau extérieur (un à chaque bout de l'allée) et se ferme au milieu (vantail sud)",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "cabane-odette",
+      "type": "cabane-a-outils",
+      "modele": "tool-shed",
+      "x": 267,
+      "y": 122,
+      "rotation": 2,
+      "pourquoi": "cabane à outils d'Odette: au bout est de son carré, contre la clôture du fond et à côté de son seau, porte au nord sur l'allée; elle borde le potager sans en occuper le milieu",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "epouvantail-mado",
+      "type": "epouvantail",
+      "modele": "scarecrow",
+      "x": 265.5,
+      "y": 116.5,
+      "rotation": 0,
+      "pourquoi": "épouvantail du carré de Mado et Barnabé: planté sur une planche nue au milieu du carré de légumes, face au sud, du côté de l'allée et du portail d'où l'on vient",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-mado-s1",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 262.5,
+      "y": 118,
+      "rotation": 0,
+      "pourquoi": "bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord sud, côté allée, là où la terre du carré s arrête (au nord et à l ouest la clôture tient déjà la terre)",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-mado-s2",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 263.5,
+      "y": 118,
+      "rotation": 0,
+      "pourquoi": "bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord sud, côté allée, là où la terre du carré s arrête (au nord et à l ouest la clôture tient déjà la terre)",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-mado-s3",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 264.5,
+      "y": 118,
+      "rotation": 0,
+      "pourquoi": "bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord sud, côté allée, là où la terre du carré s arrête (au nord et à l ouest la clôture tient déjà la terre)",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-mado-s4",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 265.5,
+      "y": 118,
+      "rotation": 0,
+      "pourquoi": "bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord sud, côté allée, là où la terre du carré s arrête (au nord et à l ouest la clôture tient déjà la terre)",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-mado-s5",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 266.5,
+      "y": 118,
+      "rotation": 0,
+      "pourquoi": "bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord sud, côté allée, là où la terre du carré s arrête (au nord et à l ouest la clôture tient déjà la terre)",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-mado-e1",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 267,
+      "y": 114.5,
+      "rotation": 1,
+      "pourquoi": "bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord est, le long du sentier de 1 m qui mène à l allée",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-mado-e2",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 267,
+      "y": 115.5,
+      "rotation": 1,
+      "pourquoi": "bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord est, le long du sentier de 1 m qui mène à l allée",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-mado-e3",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 267,
+      "y": 116.5,
+      "rotation": 1,
+      "pourquoi": "bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord est, le long du sentier de 1 m qui mène à l allée",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-mado-e4",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 267,
+      "y": 117.5,
+      "rotation": 1,
+      "pourquoi": "bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord est, le long du sentier de 1 m qui mène à l allée",
+      "regarde": null,
+      "acte": 1
+    },
+    {
       "id": "panneau-commande",
       "type": "panneau-d-affichage",
       "modele": "chalk-board",
@@ -7545,21 +7732,21 @@
     },
     {
       "id": "tilleul-place-no",
-      "type": "chene",
-      "x": 196.5,
+      "type": "tilleul",
+      "x": 198.5,
       "y": 111.5,
-      "pourquoi": "tilleul à l'angle nord-ouest de la place (modèle tilleul à créer), le tronc sur la place et non sur la chaussée de la Grand-Route"
+      "pourquoi": "tilleul au nord-ouest de la place, décalé de deux cases vers l'est (il était à 196.5): son houppier de 5,8 m ne touche plus la façade de l'épicerie (x 194) ni ne couvre le réverbère de la Grand-Route (195.5); le tronc sur la place et non sur la chaussée de la Grand-Route"
     },
     {
       "id": "tilleul-place-ne",
-      "type": "chene",
+      "type": "tilleul",
       "x": 211.5,
       "y": 111.5,
       "pourquoi": "tilleul à l'angle nord-est de la place, le tronc sur la place et non sur la chaussée de la Grand-Route"
     },
     {
       "id": "tilleul-place-tonnelle",
-      "type": "chene",
+      "type": "tilleul",
       "x": 200.5,
       "y": 119.5,
       "pourquoi": "le tilleul de la tonnelle d'Odette (modèle tilleul à créer, chêne en attendant comme ses deux voisins): il donne l'ombre au souper des pensionnaires et habite la moitié ouest de la place, hors de la rue et de la venelle de la pension; son houppier ne cache que la croisée des rues, et s'efface devant un joueur"
