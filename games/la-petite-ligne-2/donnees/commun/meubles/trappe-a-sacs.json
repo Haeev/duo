@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "trappe-a-sacs",
+  "name": "Trappe à sacs",
+  "model": "sack-trapdoor",
+  "pourquoi": "Trappe du grenier par où montent les sacs pesés en bas: trou de 0,66 m, abattant relevé au nord, potence au bord ouest, poulie à 1,74 m, corde au taquet, un sac qui monte. À poser au-dessus d'une case libre du rez-de-chaussée, près de la bascule et de la porte où arrivent les charrettes, et près des sacs du grenier.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "installation",
+    "rooms": ["reserve"],
+    "max": 1
+  }
+}

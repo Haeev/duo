@@ -3,7 +3,7 @@
   "id": "enseigne-de-forge",
   "name": "Enseigne de forge",
   "model": "forge-sign",
-  "pourquoi": "Enseigne de fer de la forge (revue 3, N6). Platine au mur, potence de 0,95 m à 2,78 m et sa jambe de force, fer à cheval de 50 cm pendu par un anneau, branches en bas, bas à 2,12 m: on passe dessous. Perpendiculaire à la façade, on la lit de profil depuis la rue. Origine au centre de la case, mur en z = -0,5 (comme la hotte).",
+  "pourquoi": "Enseigne de fer de la forge (revue 4: lisible depuis la rue à la caméra du jeu). Platine au mur, potence de fer plat de 0,95 m à 3,05 m et sa jambe de force, fer à cheval de 0,82 m pendu par un anneau, branches en bas, bas à 2,16 m: on passe dessous. Perpendiculaire à la façade, on la lit de profil depuis la rue. Origine au centre de la case, mur en z = -0,5 (comme la hotte).",
   "size": {
     "w": 1,
     "h": 1

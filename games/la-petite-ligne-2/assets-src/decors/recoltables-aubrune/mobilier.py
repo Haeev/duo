@@ -34,6 +34,7 @@ from decor_bourg import DECOR_BOURG
 from decors_revue2 import DECORS_REVUE2
 from decors_revue2b import DECORS_REVUE2B
 from decors_revue3 import DECORS_REVUE3
+from decors_revue4 import DECORS_REVUE4
 from quilles import QUILLES
 from trophees import TROPHEES
 
@@ -1554,6 +1555,8 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
         notice.update(DECORS_REVUE2B[sorte](s, ctx))
     elif sorte in DECORS_REVUE3:
         notice.update(DECORS_REVUE3[sorte](s, ctx))
+    elif sorte in DECORS_REVUE4:
+        notice.update(DECORS_REVUE4[sorte](s, ctx))
     elif sorte in TROPHEES:
         TROPHEES[sorte](s, ctx)
     elif sorte in QUILLES:
