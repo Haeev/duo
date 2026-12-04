@@ -34,7 +34,13 @@ import { inkUnit } from '../encre/conversion';
 import { KIND, LAYER } from '../encre/couches';
 import { modelLamp, type PlaceLights } from '../encre/lumieres';
 import { SHADOW_ONLY } from '../encre/ombres';
-import { INK_INNER, type InkInner, type Lamp, type WindowLight } from '../encre/matiere';
+import {
+  INK_INNER,
+  type InkHearth,
+  type InkInner,
+  type Lamp,
+  type WindowLight,
+} from '../encre/matiere';
 import { INK_SETTINGS } from '../encre/reglages';
 import { createEdgeMap, createGroundMap } from '../encre/sol';
 import { Fadable } from '../fondu';
@@ -175,6 +181,8 @@ const CROWN_KEY = 1 << 16;
 interface LitBuilding {
   /** Lumière propre du maillage (`userData.inkInner`): parts du rez-de-chaussée et de l'étage. */
   readonly inner: InkInner;
+  /** Lueur de son foyer (faces `braise` du modèle), de 0 à 1. */
+  readonly hearth: InkHearth;
   /** Baies qui éclairent dehors dans l'état montré (repère du lieu). */
   windows: WindowLight[];
   /** Le modèle livré, ses variantes, et ce que la tuile dessine (sa géométrie suit l'état). */
@@ -364,17 +372,20 @@ export class TiledPlace {
           const levels = sheets?.get(shape.id)?.levels ?? 2;
           const split = levels < 2 ? 1e6 : INK_SETTINGS.buildingLights.upperFrom;
           const inner = new Vector4(1, 0, 0, split);
+          const hearth: InkHearth = { value: 0 };
           const modeled: ModeledBuilding = {
             id: shape.id,
             geometry: model.geometry,
             height: model.height,
             rect,
             inner,
+            hearth,
           };
           tileModels.push(modeled);
           models.set(tile, tileModels);
           this.lit.set(shape.id, {
             inner,
+            hearth,
             windows: placeWindows(model.windows, rect),
             model,
             modeled,
@@ -893,7 +904,8 @@ export class TiledPlace {
       const { inner } = entry;
       inner.y = toward(inner.y, goal.ground);
       inner.z = toward(inner.z, goal.upper);
-      for (const w of entry.windows) w.power = inner.y;
+      entry.hearth.value = toward(entry.hearth.value, goal.hearth ?? 0);
+      for (const w of entry.windows) w.power = w.hearth === true ? entry.hearth.value : inner.y;
     }
   }
 
@@ -925,7 +937,8 @@ export class TiledPlace {
       entry.modeled.geometry = shown.geometry;
       entry.windows = placeWindows(shown.windows, entry.modeled.rect);
       // L'éclairage repart de la part déjà atteinte: le fondu continue sans saut.
-      for (const w of entry.windows) w.power = entry.inner.y;
+      for (const w of entry.windows)
+        w.power = w.hearth === true ? entry.hearth.value : entry.inner.y;
       for (const view of this.views.values()) {
         const mesh = view.buildingMeshes.get(id);
         if (mesh === undefined) continue;

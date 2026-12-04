@@ -4,6 +4,7 @@
   "name": "La pension Ferrand, étage",
   "width": 7,
   "height": 9,
+  "level": 1,
   "at": {
     "x": 58,
     "y": 210

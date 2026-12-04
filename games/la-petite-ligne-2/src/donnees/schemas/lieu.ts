@@ -378,6 +378,11 @@ export const InteriorSchema = v.strictObject({
   /** Note de placement de la pièce (pourquoi ici, à cette taille). Ignorée du moteur. */
   pourquoi: v.exactOptional(TextSchema),
   /**
+   * Niveau dans son bâtiment (`niveau` du plan): 1 et plus à l'étage, négatif en cave; absent:
+   * de plain-pied. Le rendu en tire les baies qu'une présence allume (`rendu/lieu/eclairage.ts`).
+   */
+  level: v.exactOptional(v.pipe(IntSchema, v.minValue(-3), v.maxValue(6))),
+  /**
    * Style de la pièce pour le rendu (`ROOM_STYLES` de `rendu/lieu/reglages-pieces.ts`): matière
    * des murs et du sol, hauteur, plinthe, fenêtres, lampes. Absent: le style par défaut.
    */

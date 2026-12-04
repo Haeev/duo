@@ -4,6 +4,7 @@
   "name": "La maison du garde, étage",
   "width": 10,
   "height": 7,
+  "level": 1,
   "at": {
     "x": 27,
     "y": 210

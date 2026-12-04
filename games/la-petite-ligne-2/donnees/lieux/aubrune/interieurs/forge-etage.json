@@ -4,6 +4,7 @@
   "name": "La chambre de Mado (étage de la forge)",
   "width": 5,
   "height": 5,
+  "level": 1,
   "at": {
     "x": 210,
     "y": 210

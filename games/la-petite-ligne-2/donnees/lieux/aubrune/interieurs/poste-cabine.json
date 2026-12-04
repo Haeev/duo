@@ -4,6 +4,7 @@
   "name": "La cabine des leviers",
   "width": 5,
   "height": 3,
+  "level": 1,
   "at": {
     "x": 163,
     "y": 210

@@ -56,6 +56,7 @@ def teintes(nuancier: dict, finition: str, couleurs: dict) -> SimpleNamespace:
         laiton=hexa(fixes["laiton"]),
         vitre=hexa(fixes["vitre"]),
         fond=hexa(fixes["fond"]),
+        braise=hexa(fixes["braise"]),
         brique=hexa(fixes["brique"]),
         eau=hexa(fixes["eau"]),
     )
@@ -391,8 +392,15 @@ def porte_de_grange(s: Atelier, T, largeur=2.4, hauteur=2.7, graine=0, cochere=F
     s.box(0.5, 0.1, 0.06, at(0, hauteur * 0.45, z + 0.08), "metal", T.fer, tremble=0.005, sans="z-y-")
 
 
-def trou_grange(T, x, largeur=2.4, hauteur=2.7):
-    return dict(x0=x - largeur / 2, x1=x + largeur / 2, y0=0.0, y1=hauteur, creux=CREUX_PORTE, fond=[(0.0, hauteur, "bois", T.fond)])
+FOYER_LUEUR = 1.8
+"""Hauteur (m) de la lueur que le foyer allumé jette dehors par la baie (rectangle au sol)."""
+
+
+def trou_grange(T, x, largeur=2.4, hauteur=2.7, foyer=False):
+    """`foyer`: le fond de la baie est en `braise` (forge): le rendu le fait rougeoyer, plus chaud
+    en bas, quand on travaille au foyer (`lumieres` de la fiche); éteint, il a la teinte du fond."""
+    fond = [(0.0, hauteur, "braise" if foyer else "bois", T.braise if foyer else T.fond)]
+    return dict(x0=x - largeur / 2, x1=x + largeur / 2, y0=0.0, y1=hauteur, creux=CREUX_PORTE, fond=fond)
 
 
 # ---------------------------------------------------------------------------- devanture

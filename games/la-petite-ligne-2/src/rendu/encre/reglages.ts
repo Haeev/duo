@@ -312,7 +312,9 @@ export const INK_SETTINGS = {
     volet: { layer: 'grain' },
     vitre: { layer: 'plain', window: true },
     metal: { layer: 'plain' },
-  } as Readonly<Record<string, { layer: LayerName; window?: boolean }>>,
+    /** Fond d'une baie de foyer (forge): il rougeoie quand on y travaille. */
+    braise: { layer: 'plain', ember: true },
+  } as Readonly<Record<string, { layer: LayerName; window?: boolean; ember?: boolean }>>,
 
   /** Particules de l'air (un appel instancié): nombre et emprise autour du point visé (m). */
   motes: { count: 90, span: 26 },
@@ -543,6 +545,11 @@ export const INK_SETTINGS = {
     ember: '#ff6a2a',
     emberPeriod: 3.2,
     emberPulse: 0.3,
+    /**
+     * Foyer d'un bâtiment (fond `braise` d'une baie de forge, allumé par `lumieres` de la fiche):
+     * lueur pleine jusqu'à `hearthFade[0]` m au-dessus du sol, éteinte à `hearthFade[1]`.
+     */
+    hearthFade: [0.2, 2.5] as const,
     /**
      * Lampe portée par un objet à flamme, par famille de modèle: `flicker`, part de l'intensité qui
      * vacille (la flaque respire aussi un peu: 40 % de cette part sur son rayon); `day`: le feu

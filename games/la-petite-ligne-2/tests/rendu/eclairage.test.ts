@@ -89,6 +89,156 @@ describe('bâtiments éclairés de l’intérieur', () => {
   });
 });
 
+describe('une fenêtre s’allume parce que quelqu’un est là (gabarit)', () => {
+  // Un bâtiment factice de deux niveaux, en données seules: fiche (foyer, état éteint), deux
+  // intérieurs (niveau 0 et 1) reliés par un escalier, un habitant et sa journée.
+  const files = {
+    'lieux/aubrune/batiments/factice.json': {
+      id: 'factice',
+      niveaux: 2,
+      lumieres: {
+        activites: [
+          { activite: 'forger', allume: 'foyer', pourquoi: 'le foyer de la forge factice' },
+        ],
+      },
+      etats: { endormi: { pourquoi: 'maison factice vide', eteint: true } },
+    },
+  };
+  const sheets = lightSheets(files).get(AUBRUNE);
+  const base = place();
+  const [bas, haut] = ['forge', 'forge-etage'].map((id) => {
+    const room = base.interiors.find((r) => r.id === id);
+    if (room === undefined) throw new Error(`intérieur absent: ${id}`);
+    return room;
+  });
+  const mado = base.villagers.find((v) => v.id === 'mado');
+  if (sheets === undefined || bas === undefined || haut === undefined || mado?.life === undefined)
+    throw new Error('gabarit incomplet');
+  const factice: PlaceContent = {
+    ...base,
+    map: {
+      ...base.map,
+      points: {
+        ...base.map.points,
+        'factice-haut-p': { x: 901, y: 901 },
+        'factice-bas-p': { x: 801, y: 801 },
+        'factice-loin': { x: 5, y: 5 },
+      },
+      buildings: {
+        factice: {
+          name: 'la maison factice',
+          rect: { x: 700, y: 700, w: 6, h: 6 },
+          door: { x: 703, y: 706 },
+          interior: 'factice-bas',
+        },
+      },
+    },
+    interiors: [
+      {
+        ...bas,
+        id: 'factice-bas',
+        at: { x: 800, y: 800 },
+        doors: { 'factice-bas-esc': { x: 1, y: 1, facing: 0, to: 'factice-haut-esc' } },
+      },
+      {
+        ...haut,
+        id: 'factice-haut',
+        level: 1,
+        at: { x: 900, y: 900 },
+        doors: { 'factice-haut-esc': { x: 1, y: 1, facing: 0, to: 'factice-bas-esc' } },
+      },
+    ],
+    shops: {},
+    villagers: [
+      {
+        ...mado,
+        id: 'factice',
+        life: {
+          ...mado.life,
+          schedule: [
+            {
+              from: 0,
+              to: 360,
+              at: { point: 'factice-haut-p' },
+              activity: 'dormir',
+              gesture: null,
+            },
+            {
+              from: 360,
+              to: 600,
+              at: { point: 'factice-haut-p' },
+              activity: 'lire',
+              gesture: null,
+            },
+            {
+              from: 600,
+              to: 900,
+              at: { point: 'factice-bas-p' },
+              activity: 'forger',
+              gesture: null,
+            },
+            {
+              from: 900,
+              to: 1200,
+              at: { point: 'factice-loin' },
+              activity: 'promener',
+              gesture: null,
+            },
+            {
+              from: 1200,
+              to: 1440,
+              at: { point: 'factice-haut-p' },
+              activity: 'dormir',
+              gesture: null,
+            },
+          ],
+        },
+      },
+    ],
+  };
+  const at = (minute: number, states = new Map<string, string>()) => {
+    sim.world.minutes = minute;
+    return buildingLights(
+      { content, world: sim.world },
+      factice,
+      sheets,
+      undefined,
+      undefined,
+      states,
+    ).get('factice');
+  };
+
+  it('éveillé à l’étage: l’étage; au travail en bas: le rez-de-chaussée et le foyer', () => {
+    expect(at(8 * 60)).toEqual({ ground: 0, upper: 1 });
+    expect(at(12 * 60)).toEqual({ ground: 1, upper: 0, hearth: 1 });
+  });
+
+  it('absent, ou endormi depuis un moment: éteint; à peine couché: la chambre', () => {
+    expect(at(16 * 60)).toBeUndefined();
+    expect(at(20 * 60 + 5)).toEqual({ ground: 0, upper: 1 });
+    expect(at(3 * 60)).toBeUndefined();
+  });
+
+  it('bâtiment dans un état éteint: jamais allumé, même habité et au travail', () => {
+    const asleep = new Map([['factice', 'endormi']]);
+    expect(at(8 * 60, asleep)).toBeUndefined();
+    expect(at(12 * 60, asleep)).toBeUndefined();
+  });
+
+  it('la forge d’Aubrune rougeoie quand Mado forge, pas quand elle prend l’air', () => {
+    sim.world.minutes = 12 * 60;
+    expect(
+      buildingLights({ content, world: sim.world }, place(), gameLightSheets(AUBRUNE)).get('forge')
+        ?.hearth,
+    ).toBe(1);
+    sim.world.minutes = 20 * 60 + 30;
+    expect(
+      buildingLights({ content, world: sim.world }, place(), gameLightSheets(AUBRUNE)).get('forge')
+        ?.hearth,
+    ).toBeUndefined();
+  });
+});
+
 describe('meubles bas', () => {
   it('un comptoir plus bas que les épaules ne s’estompe pas devant un personnage', () => {
     const occlusion = new Occlusion();

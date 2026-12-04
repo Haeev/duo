@@ -5,6 +5,7 @@
   "style": "cave",
   "width": 5,
   "height": 4,
+  "level": -1,
   "at": {
     "x": 40,
     "y": 210

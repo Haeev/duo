@@ -1,32 +1,58 @@
 /**
  * Quels bâtiments sont éclairés de l'intérieur, à cet instant: la vie du bourg lue dans les
- * données, sans aucun bâtiment nommé (demande du client: la nuit se lit à ses foyers de lumière).
+ * données, sans aucun bâtiment nommé (demande du client: la nuit se lit à ses foyers de lumière;
+ * une fenêtre s'allume parce que quelqu'un est là).
  *
  * 1. Un commerce tenu et ouvert éclaire le rez-de-chaussée du bâtiment où son commerçant le tient.
- * 2. Un habitant éveillé dans un bâtiment, ou à sa porte, l'éclaire (la maison le soir, le
- *    fournil avant l'aube); couché, sa chambre reste éclairée quelques minutes.
- * 3. La fiche d'un bâtiment peut déclarer des plages (`eclairage`: la gare, l'église).
+ * 2. Un habitant éveillé dans un bâtiment, ou à sa porte, en allume les baies du niveau où il se
+ *    tient (`level` de l'intérieur: rez-de-chaussée, étage, cave sans baie; `lumieres.interieurs`
+ *    de la fiche pour une exception); couché, sa chambre reste éclairée quelques minutes.
+ * 3. Une activité déclarée dans la fiche (`lumieres.activites`) allume un niveau ou le foyer
+ *    (fond de la baie de la forge), que l'habitant soit dedans ou devant.
+ * 4. La fiche d'un bâtiment peut déclarer des plages (`eclairage`: la gare, l'église).
+ * 5. Un bâtiment dans un état éteint (`etats.<nom>.eteint`: maison vide, commerce fermé pour de
+ *    bon) ne s'allume jamais.
  *
- * Logique pure: le rendu (`grand-lieu.ts`) fond les fenêtres vers ces cibles.
+ * Tout se tire de l'état partagé et de l'heure (aucun hasard local): la même réponse chez les deux
+ * joueurs. Logique pure: le rendu (`grand-lieu.ts`) fond les fenêtres vers ces cibles.
  */
 import * as v from 'valibot';
 import type { PlaceContent } from '../../donnees/charger';
-import { BuildingLightingSchema, type BuildingLighting } from '../../donnees/schemas/batiment';
+import type { LIT_BY_ACTIVITY, LIT_LEVELS } from '../../donnees/schemas/batiment';
+import {
+  BuildingLightingSchema,
+  BuildingLightsSchema,
+  type BuildingLighting,
+} from '../../donnees/schemas/batiment';
 import { isTrading } from '../../simulation/commerces/prix';
 import { currentEntry, goalOf, inRange, type Look } from '../../simulation/habitants/planning';
 import { INK_SETTINGS } from '../encre/reglages';
 import { keyDraw } from './decors-manifeste';
+import { buildingStates } from './presents';
 
-/** Parts éclairées d'un bâtiment, de 0 à 1: rez-de-chaussée et étage. */
+/**
+ * Parts éclairées d'un bâtiment, de 0 à 1: rez-de-chaussée et étage; `hearth`, son foyer
+ * (absent: éteint).
+ */
 export interface BuildingLight {
   ground: number;
   upper: number;
+  hearth?: number;
 }
+
+export type LitLevel = (typeof LIT_LEVELS)[number];
+export type LitByActivity = (typeof LIT_BY_ACTIVITY)[number];
 
 /** Ce que l'éclairage lit de la fiche d'un bâtiment. */
 export interface LightSheet {
   readonly levels: number;
   readonly lighting: BuildingLighting;
+  /** Exceptions au niveau des intérieurs (`lumieres.interieurs`). */
+  readonly rooms: ReadonlyMap<string, LitLevel>;
+  /** Activités qui l'allument (`lumieres.activites`). */
+  readonly activities: ReadonlyMap<string, LitByActivity>;
+  /** États où rien n'éclaire (`etats.<nom>.eteint`). */
+  readonly darkStates: ReadonlySet<string>;
 }
 
 export type LightSheets = ReadonlyMap<string, LightSheet>;
@@ -36,6 +62,8 @@ const SheetSchema = v.object({
   id: v.string(),
   niveaux: v.number(),
   eclairage: v.optional(BuildingLightingSchema),
+  lumieres: v.optional(BuildingLightsSchema),
+  etats: v.optional(v.record(v.string(), v.object({ eteint: v.optional(v.boolean()) }))),
 });
 
 const FILES = import.meta.glob<unknown>('../../../donnees/lieux/*/batiments/*.json', {
@@ -43,7 +71,7 @@ const FILES = import.meta.glob<unknown>('../../../donnees/lieux/*/batiments/*.js
   eager: true,
 });
 
-/** Fiches lues (niveaux, plages d'éclairage) à partir de fichiers `lieux/<lieu>/batiments/<id>.json`. */
+/** Fiches lues (niveaux, plages, qui allume quoi) à partir de fichiers `lieux/<lieu>/batiments/<id>.json`. */
 export function lightSheets(
   files: Readonly<Record<string, unknown>>,
 ): ReadonlyMap<string, LightSheets> {
@@ -52,10 +80,16 @@ export function lightSheets(
     const place = /lieux\/([^/]+)\/batiments\//.exec(path)?.[1];
     const parsed = v.safeParse(SheetSchema, raw);
     if (place === undefined || !parsed.success) continue;
+    const sheet = parsed.output;
     const sheets = places.get(place) ?? new Map<string, LightSheet>();
-    sheets.set(parsed.output.id, {
-      levels: parsed.output.niveaux,
-      lighting: parsed.output.eclairage ?? [],
+    sheets.set(sheet.id, {
+      levels: sheet.niveaux,
+      lighting: sheet.eclairage ?? [],
+      rooms: new Map(Object.entries(sheet.lumieres?.interieurs ?? {})),
+      activities: new Map((sheet.lumieres?.activites ?? []).map((a) => [a.activite, a.allume])),
+      darkStates: new Set(
+        Object.entries(sheet.etats ?? {}).flatMap(([name, s]) => (s.eteint === true ? [name] : [])),
+      ),
     });
     places.set(place, sheets);
   }
@@ -103,11 +137,17 @@ export function roomBuildings(place: PlaceContent): Map<string, string> {
   return owner;
 }
 
+/** Où se tient quelqu'un: le bâtiment, et la pièce s'il est dedans (`null`: à sa porte). */
+export interface LitSpot {
+  readonly building: string;
+  readonly room: string | null;
+}
+
 /** Recherche du bâtiment d'un point: dans une de ses pièces, sinon devant sa porte. */
 export function buildingFinder(
   place: PlaceContent,
   settings: LightSettings = INK_SETTINGS.buildingLights,
-): (x: number, y: number) => string | null {
+): (x: number, y: number) => LitSpot | null {
   const rooms = roomBuildings(place);
   const buildings = Object.entries(place.map.buildings ?? {});
   return (x, y) => {
@@ -117,8 +157,10 @@ export function buildingFinder(
         y >= room.at.y &&
         x <= room.at.x + room.width &&
         y <= room.at.y + room.height
-      )
-        return rooms.get(room.id) ?? null;
+      ) {
+        const building = rooms.get(room.id);
+        return building === undefined ? null : { building, room: room.id };
+      }
     let best: string | null = null;
     let nearest: number = settings.doorReach;
     for (const [id, building] of buildings) {
@@ -130,25 +172,42 @@ export function buildingFinder(
         best = id;
       }
     }
-    return best;
+    return best === null ? null : { building: best, room: null };
   };
 }
 
-/** Les bâtiments éclairés à cet instant (absent de la table: éteint). */
+/** Niveau de baies qu'allume une présence dans une pièce: l'exception de la fiche, sinon son `level`. */
+function roomLevel(place: PlaceContent, sheet: LightSheet | undefined, room: string): LitLevel {
+  const declared = sheet?.rooms.get(room);
+  if (declared !== undefined) return declared;
+  const level = place.interiors.find((r) => r.id === room)?.level ?? 0;
+  return level > 0 ? 'etage' : level < 0 ? 'aucun' : 'rdc';
+}
+
+/**
+ * Les bâtiments éclairés à cet instant (absent de la table: éteint). `states`: état montré de
+ * chaque bâtiment à états (`presents.ts`), lu par défaut dans la progression.
+ */
 export function buildingLights(
   look: Look,
   place: PlaceContent,
   sheets: LightSheets,
   settings: LightSettings = INK_SETTINGS.buildingLights,
-  find: (x: number, y: number) => string | null = buildingFinder(place, settings),
+  find: (x: number, y: number) => LitSpot | null = buildingFinder(place, settings),
+  states: ReadonlyMap<string, string> = buildingStates(look, place),
 ): Map<string, BuildingLight> {
   const out = new Map<string, BuildingLight>();
-  const light = (id: string, part: 'ground' | 'upper', amount: number): void => {
+  const light = (id: string, part: 'ground' | 'upper' | 'hearth', amount: number): void => {
     const entry = out.get(id) ?? { ground: 0, upper: 0 };
     // Un bâtiment d'un seul niveau n'a pas d'étage: tout ce qui l'éclaire éclaire ses fenêtres.
     const where = part === 'upper' && (sheets.get(id)?.levels ?? 2) < 2 ? 'ground' : part;
-    entry[where] = Math.max(entry[where], amount);
+    entry[where] = Math.max(entry[where] ?? 0, amount);
     out.set(id, entry);
+  };
+  const lightLevel = (spot: LitSpot, fallback: LitLevel): void => {
+    const level =
+      spot.room === null ? fallback : roomLevel(place, sheets.get(spot.building), spot.room);
+    if (level !== 'aucun') light(spot.building, level === 'etage' ? 'upper' : 'ground', 1);
   };
   const minute = Math.min(look.world.minutes, MINUTES_PER_DAY - 0.001);
 
@@ -160,9 +219,12 @@ export function buildingLights(
       if (range.niveau === 'etage' || range.niveau === 'tout') light(id, 'upper', amount);
     }
 
-  const spotBuilding = (spot: Parameters<typeof goalOf>[2]): string | null => {
-    // Rentré chez lui: c'est sa maison qui s'éclaire (à l'étage s'il y dort).
-    if ('indoors' in spot) return spot.indoors in (place.map.buildings ?? {}) ? spot.indoors : null;
+  const spotOf = (spot: Parameters<typeof goalOf>[2]): LitSpot | null => {
+    // Rentré chez lui: c'est sa maison qui s'éclaire (sans pièce connue).
+    if ('indoors' in spot)
+      return spot.indoors in (place.map.buildings ?? {})
+        ? { building: spot.indoors, room: null }
+        : null;
     const goal = goalOf(look.content, place, spot, () => false);
     return goal === null ? null : find(goal.x, goal.y);
   };
@@ -171,9 +233,15 @@ export function buildingLights(
     if (!isTrading(look, shop)) continue;
     const keeper = place.villagers.find((villager) => villager.id === shop.keeper);
     const post = keeper?.life?.schedule.find((entry) => entry.shop === shop.id);
-    const building = post === undefined ? null : spotBuilding(post.at);
-    if (building !== null) light(building, 'ground', 1);
+    const spot = post === undefined ? null : spotOf(post.at);
+    if (spot !== null) light(spot.building, 'ground', 1);
   }
+
+  // Activités déclarées par les fiches: activité -> bâtiments et ce qu'elle y allume.
+  const byActivity = new Map<string, { id: string; lit: LitByActivity }[]>();
+  for (const [id, sheet] of sheets)
+    for (const [activity, lit] of sheet.activities)
+      byActivity.set(activity, [...(byActivity.get(activity) ?? []), { id, lit }]);
 
   const state = look.world.places[look.world.common.place];
   for (const villager of place.villagers) {
@@ -182,17 +250,28 @@ export function buildingLights(
     if (state?.villagers[villager.id]?.life?.presence === 'away') continue;
     const entry = life.schedule[currentEntry(look, life)];
     if (entry === undefined) continue;
-    const building = spotBuilding(entry.at);
-    if (building === null) continue;
+    const spot = spotOf(entry.at);
+    for (const declared of byActivity.get(entry.activity) ?? []) {
+      // Dedans ou devant ce bâtiment, ou hors de tout autre: c'est son travail qui l'allume.
+      if (spot !== null && spot.building !== declared.id) continue;
+      const part =
+        declared.lit === 'foyer' ? 'hearth' : declared.lit === 'etage' ? 'upper' : 'ground';
+      light(declared.id, part, 1);
+    }
+    if (spot === null) continue;
     const asleep = 'bed' in entry.at || settings.asleep.includes(entry.activity);
     if (!asleep) {
-      light(building, 'ground', 1);
+      lightLevel(spot, 'rdc');
       continue;
     }
     const since = (minute - entry.from + MINUTES_PER_DAY) % MINUTES_PER_DAY;
     const [shortest, longest] = settings.bedtime;
     const awake = shortest + keyDraw(villager.id, BEDTIME_SALT) * (longest - shortest);
-    if (since < awake) light(building, 'upper', 1);
+    // On se couche à l'étage quand on ne sait pas où est la chambre (maison sans intérieur).
+    if (since < awake) lightLevel(spot, 'etage');
   }
+
+  for (const [id, shown] of states)
+    if (sheets.get(id)?.darkStates.has(shown) === true) out.delete(id);
   return out;
 }

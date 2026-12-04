@@ -62,6 +62,15 @@ export const MAX_WINDOWS = 8;
 export const INK_INNER = 'inkInner';
 
 /**
+ * Foyer d'un bâtiment (`userData.inkHearth` de son maillage, un `InkHearth`): part de 0 à 1 de la
+ * lueur de ses faces `braise`, lue à chaque dessin comme `inkInner`.
+ */
+export const INK_HEARTH = 'inkHearth';
+export interface InkHearth {
+  value: number;
+}
+
+/**
  * `userData` d'un maillage que la saison ne touche pas (ni teinte, ni neige): une culture, dont
  * la couleur dit l'état de pousse (c'est du jeu, pas du décor).
  */
@@ -136,6 +145,8 @@ export interface WindowLight {
   readonly nz: number;
   /** Bâtiment éclairé de l'intérieur (0: éteint, 1: plein); absent: 1. */
   power?: number;
+  /** Baie d'un foyer: sa part suit le foyer du bâtiment (`InkHearth`), pas son rez-de-chaussée. */
+  readonly hearth?: boolean;
 }
 
 /** Uniformes communs: une seule instance, partagée par tous les matériaux encrés. */
@@ -1267,12 +1278,23 @@ void main() {
     }
     if (kind > ${String(KIND.ember - 0.5)} && kind < ${String(KIND.ember + 0.5)}) {
       // Braise: elle rougeoie lentement, chacune à sa phase, tant que son objet est allumé.
-      float on = uInner.x > 1.5 ? uInner.w : 1.0;
       float wave = sin(uTime * ${((Math.PI * 2) / INK_SETTINGS.fire.emberPeriod).toFixed(4)} + vFire.y);
-      vec3 hot = mix(base, vec3(${hex(INK_SETTINGS.fire.ember)
+      vec3 emberHue = vec3(${hex(INK_SETTINGS.fire.ember)
         .map((c) => c.toFixed(4))
-        .join(', ')}), 0.5) * (1.0 + ${INK_SETTINGS.fire.emberPulse.toFixed(3)} * wave);
-      color = mix(color, clamp(hot, 0.0, 1.0), on);
+        .join(', ')});
+      if (uInner.x > 0.5 && uInner.x < 1.5) {
+        // Foyer d'un bâtiment: il rougeoie quand on y travaille (part dans uOwn.w), sans lumière
+        // reçue, de plus en plus sombre en montant (le bâtiment est posé à y = 0); la hauteur
+        // chaude respire avec le battement.
+        float top = ${INK_SETTINGS.fire.hearthFade[1].toFixed(3)} * (1.0 + 0.12 * wave);
+        float heat = 1.0 - smoothstep(${INK_SETTINGS.fire.hearthFade[0].toFixed(3)}, top, vWorld.y);
+        vec3 glow = emberHue * (1.0 + ${INK_SETTINGS.fire.emberPulse.toFixed(3)} * wave);
+        color = mix(color, clamp(glow, 0.0, 1.0), uOwn.w * heat * heat);
+      } else {
+        float on = uInner.x > 1.5 ? uInner.w : 1.0;
+        vec3 hot = mix(base, emberHue, 0.5) * (1.0 + ${INK_SETTINGS.fire.emberPulse.toFixed(3)} * wave);
+        color = mix(color, clamp(hot, 0.0, 1.0), on);
+      }
     }
   #endif
   // Lueur de l'objet visé (liseré et brillance qui passe), ajoutée telle quelle.
@@ -1490,6 +1512,8 @@ export class InkMaterial extends ShaderMaterial {
     const inner = object?.userData[INK_INNER];
     own.uInner.value = inner instanceof Vector4 ? inner : NO_INNER;
     own.uOwn.value.z = object?.userData[INK_SEASONLESS] === true ? 1 : 0;
+    const hearth = object?.userData[INK_HEARTH] as Partial<InkHearth> | undefined;
+    own.uOwn.value.w = typeof hearth?.value === 'number' ? hearth.value : 0;
     own.uOpacity.value = this.opacity;
     own.uFaded.value = this.transparent ? 1 : 0;
     own.uGlow.value.set(this.emissive.r, this.emissive.g, this.emissive.b, this.emissiveIntensity);

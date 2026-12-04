@@ -32,6 +32,20 @@ Sorties, dans `assets/lieux/aubrune/batiments/` (convention de `assets/README.md
 7. Regarder: `pnpm atelier voir <lieu> --cible x,y --faits <fait>=true` avant et après, de jour et à 20:30.
 8. Contrôles: `python3 controle_etats.py <fiches>` (mêmes baies que la base, refus des états faux) et `tests/rendu/batiments-etats.test.ts` (bâtiment factice).
 
+## Faire s'allumer un bâtiment le soir (aucun code)
+
+Une baie s'allume parce que quelqu'un est là (`src/rendu/lieu/eclairage.ts`): un habitant éveillé allume les baies du niveau de l'intérieur où il se tient, couché sa chambre reste éclairée quelques minutes, un commerce ouvert allume son rez-de-chaussée, un état `eteint` n'allume jamais rien. Tout vient de l'état partagé et de l'heure: même image chez les deux joueurs.
+
+1. Rien à écrire dans le cas courant: le niveau d'un intérieur est celui du plan (`niveau` de `donnees-src/lieux/<lieu>/plan/interieurs/<id>.json`: 0 rez-de-chaussée, 1 étage, -1 cave sans baie), écrit `level` dans l'intérieur par `pnpm lieu <lieu>`.
+2. Exception de pièce, dans la fiche: `"lumieres": {"interieurs": {"<intérieur>": "rdc" | "etage" | "aucun"}}`.
+3. Activité qui allume, même faite devant le bâtiment: `"lumieres": {"activites": [{"activite": "moudre", "allume": "rdc", "pourquoi": "..."}]}` (`etage` possible).
+4. Foyer qui rougeoie (forge): même liste, `"allume": "foyer"`; la porte doit être une `baie`, `grange` ou `cochere`. L'assembleur construit le fond de la baie en matériau `braise` et ajoute sa lueur au sol (`lueurs`, `"foyer": true`).
+5. `bash construire.sh <id>`, puis `pnpm exec prettier --write assets/lieux/<lieu>/batiments/batiments.json`.
+6. Regarder à 18:00, 20:30 et 23:00: `pnpm atelier voir <lieu> --cible x,y --lacet 0 --heure 20:30 --acte n`.
+7. Test court: `tests/rendu/eclairage.test.ts` (bâtiment factice: présent et éveillé allumé, absent ou endormi éteint, état éteint jamais allumé, foyer pendant l'activité).
+
+Coût: aucun appel de dessin ni lumière ni passe de plus. Les baies suivent une part par niveau (`inkInner`), le foyer une part par bâtiment (`inkHearth`, 4e composante d'un uniforme existant); la lueur du foyer est un aplat dans le programme des volumes (aucune lecture de texture de plus), sur les 2,4 x 2,7 m du fond de la baie.
+
 Budget: un état ne coûte aucun appel de dessin (la géométrie du maillage est remplacée), seulement sa mémoire (une géométrie de plus, recomposée au chargement) et sa surcouche sur le disque (40 à 75 Ko, contre 400 à 600 Ko pour une copie du bâtiment). La fumée: un appel pour tout le lieu, 6 colonnes et 8 000 points au plus (`src/rendu/lieu/reglages-fumees.ts`), coupée par l'option basse des effets.
 
 ## Ce que le rendu doit lire
