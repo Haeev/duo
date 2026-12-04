@@ -378,22 +378,23 @@ def normaliser(x: np.ndarray, boucle: bool) -> np.ndarray:
 
 
 # Poids des fichiers (budget de tests/poids-paquet.test.ts): effets et babil en Vorbis qualité 2
-# (mono); les ambiances (boucles) sont ramenées à 24 kHz, car elles n'ont rien d'utile au-dessus
-# de 12 kHz (plus de 40 dB sous le niveau général).
+# (mono); les ambiances (boucles) sont coupées au-dessus de 12 kHz, où elles n'ont rien d'utile
+# (plus de 40 dB sous le niveau général), mais restent livrées à 48 kHz comme tous les sons
+# (tests/sons-fichiers.test.ts).
 QUALITE_VORBIS = {"effets": 2.0, "ambiances": 3.0, "babil": 2.0}
-SR_AMBIANCE = 24000
+SR_COUPURE_AMBIANCE = 24000
 
 
-def reduire_circulaire(y: np.ndarray, sr_cible: int) -> np.ndarray:
-    """Passe un signal bouclé à sr_cible par coupure dans le spectre: le raccord de la boucle reste intact."""
-    return signal.resample(y, len(y) * sr_cible // SR)
+def couper_circulaire(y: np.ndarray, sr_coupure: int) -> np.ndarray:
+    """Coupe un signal bouclé au-dessus de sr_coupure / 2 dans le spectre: le raccord de la boucle reste intact."""
+    return signal.resample(signal.resample(y, len(y) * sr_coupure // SR), len(y))
 
 
 def ecrire(dossier: str, nom: str, x: np.ndarray, boucle: bool = False) -> None:
     y = normaliser(x, boucle)
     sr = SR
     if dossier == "ambiances":
-        y, sr = reduire_circulaire(y, SR_AMBIANCE), SR_AMBIANCE
+        y = couper_circulaire(y, SR_COUPURE_AMBIANCE)
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / "x.wav"
         wavfile.write(str(wav), sr, y.astype(np.float32))

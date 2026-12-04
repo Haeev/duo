@@ -537,7 +537,8 @@ export function createDecoMode(options: DecoOptions): DecoMode {
   root.addEventListener('contextmenu', noMenu);
   window.addEventListener('mousemove', onPointerMove);
   window.addEventListener('mouseup', onUp);
-  pointerLayer.addEventListener('mouseenter', () => {
+  // Pas de `mouseenter`: Chromium le rejoue sous une souris immobile (tests/survol.test.ts).
+  pointerLayer.addEventListener('mousemove', () => {
     pointer.inside = true;
   });
   pointerLayer.addEventListener('mouseleave', () => {
