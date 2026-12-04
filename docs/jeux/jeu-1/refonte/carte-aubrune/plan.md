@@ -213,7 +213,7 @@ Dijkstra sur le graphe des chemins, tous verrous ouverts. Temps: distance divis�
 | le quai | le carrefour de l'Église (café, forge) | 61 m | 41 s | 19 s |
 | le quai | l'église | 75 m | 50 s | 23 s |
 | le quai | le lavoir | 28 m | 19 s | 9 s |
-| le quai | le ponton | 27 m | 18 s | 8 s |
+| le quai | le ponton | 28 m | 19 s | 9 s |
 | le quai | le gué (rive nord) | 45 m | 30 s | 14 s |
 | le quai | l'arrêt du car | 116 m | 1 min 17 | 36 s |
 | le quai | la fosse du bief | 97 m | 1 min 05 | 30 s |

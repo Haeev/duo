@@ -248,11 +248,12 @@
       "pts": [
         [140, 127.5],
         [146, 131],
-        [150, 135.5]
+        [150.5, 133.3],
+        [153, 135]
       ],
       "source": { "type": "eau", "id": "bief" },
       "exutoire": { "type": "eau", "id": "aubrune" },
-      "raison": "l'eau qui a fait tourner la roue retourne à la rivière"
+      "raison": "l'eau qui a fait tourner la roue retourne à la rivière: le canal passe sous les madriers (planches_fuite) puis reste ouvert sur 5 m à l'est du passage, en eau libre, jusqu'à la rive de l'Aubrune; il ne s'arrête plus sur la berge (revue visuelle 2, N2)"
     },
     {
       "id": "ru",
@@ -379,7 +380,7 @@
     "cj": { "x": 315, "y": 122, "zone": "B" },
     "ponton": {
       "x": 204.5,
-      "y": 129.5,
+      "y": 130.5,
       "zone": "B",
       "impasse": "le ponton: on y vient pour pêcher, s'asseoir et regarder la rivière; il ne mène nulle part exprès"
     },
@@ -2890,7 +2891,7 @@
     },
     { "de": "quai", "a": "pv", "de_nom": "le quai", "a_nom": "l'église", "m": 75 },
     { "de": "quai", "a": "lv", "de_nom": "le quai", "a_nom": "le lavoir", "m": 28 },
-    { "de": "quai", "a": "ponton", "de_nom": "le quai", "a_nom": "le ponton", "m": 27 },
+    { "de": "quai", "a": "ponton", "de_nom": "le quai", "a_nom": "le ponton", "m": 28 },
     { "de": "quai", "a": "bg", "de_nom": "le quai", "a_nom": "le gué (rive nord)", "m": 45 },
     { "de": "quai", "a": "gr9", "de_nom": "le quai", "a_nom": "l'arrêt du car", "m": 116 },
     { "de": "quai", "a": "i2", "de_nom": "le quai", "a_nom": "la fosse du bief", "m": 97 },
@@ -2968,7 +2969,7 @@
     "pire_m": 28,
     "pire_arete": ["trav", "pne"],
     "moyenne_m": 6.9,
-    "longueur_reseau_m": 2141,
+    "longueur_reseau_m": 2142,
     "points": 96,
     "metres_par_point": 22.3
   },
@@ -3766,10 +3767,10 @@
       "id": "tonneaux-ferme",
       "type": "tonneau",
       "modele": "barrel",
-      "x": 196.5,
-      "y": 154.5,
+      "x": 199.5,
+      "y": 151.5,
       "rotation": 0,
-      "pourquoi": "tonneaux de cidre contre le logis",
+      "pourquoi": "tonneau de cidre contre le pignon ouest du logis, au sud du tas de bûches: à l'ombre du pignon, à l'écart de la porte (sud) et de la cour où passent les charrettes",
       "regarde": null,
       "acte": 3
     },
@@ -4454,6 +4455,17 @@
       "y": 119.5,
       "rotation": 0,
       "pourquoi": "le seau d'arrosage d'Odette, dans l'allée au bord de son carré, à deux pas du passage vers la rivière",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "seau-potager",
+      "type": "seau",
+      "modele": "bucket",
+      "x": 177.5,
+      "y": 124.5,
+      "rotation": 0,
+      "pourquoi": "le seau d'arrosage, au coin sud-est du carré, à quelques pas de la pompe du jardin: on le remplit et on arrose sans traverser la terre",
       "regarde": null,
       "acte": 1
     },
@@ -5616,6 +5628,17 @@
       "vue": "oree"
     },
     {
+      "id": "etang-pierre-1",
+      "type": "rocher-moussu",
+      "modele": "rock-mossy",
+      "x": 239.5,
+      "y": 44.5,
+      "rotation": 0,
+      "pourquoi": "pierre qui affleure dans le fond bas de l'étang, côté sud-est: elle dit où l'eau est basse et sert de perchoir au héron; loin du coin de pêche (ouest)",
+      "regarde": null,
+      "acte": 3
+    },
+    {
       "id": "buches-oree",
       "type": "tas-de-buches",
       "modele": "log-pile",
@@ -5847,6 +5870,50 @@
           }
         }
       ]
+    },
+    {
+      "id": "etang-roseaux-1",
+      "type": "herbes-hautes",
+      "modele": "wild-herbs",
+      "x": 232.5,
+      "y": 33.5,
+      "rotation": 0,
+      "pourquoi": "touffe de roseaux au pied de la rive nord, là où le ru entre: l'eau y est basse et le sol détrempé",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "etang-roseaux-2",
+      "type": "herbes-hautes",
+      "modele": "wild-herbs",
+      "x": 233.5,
+      "y": 33.5,
+      "rotation": 0,
+      "pourquoi": "deuxième touffe de roseaux, collée à la première: ils poussent en bande le long de la rive nord, au pied de la bonde du ru",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "etang-roseaux-3",
+      "type": "herbes-hautes",
+      "modele": "wild-herbs",
+      "x": 241.5,
+      "y": 33.5,
+      "rotation": 0,
+      "pourquoi": "touffe de roseaux de l'autre côté de l'entrée du ru, pour fermer la bande de la rive nord",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "etang-roseaux-4",
+      "type": "herbes-hautes",
+      "modele": "wild-herbs",
+      "x": 244.5,
+      "y": 36.5,
+      "rotation": 0,
+      "pourquoi": "dernière touffe sur la rive est, côté sentier de la digue: le sol y reste humide",
+      "regarde": null,
+      "acte": 3
     },
     {
       "id": "buisson-friche-1",
@@ -6570,10 +6637,10 @@
       "id": "fete-lumignon-berthe",
       "type": "lumignon",
       "modele": "festival-candle",
-      "x": 202.5,
-      "y": 129.5,
+      "x": 203.5,
+      "y": 131.5,
       "rotation": 0,
-      "pourquoi": "au bout du ponton (le sien part sur l'eau: la lumière qui dérive n'existe pas encore)",
+      "pourquoi": "au bout du ponton, sur le dernier madrier côté ouest, hors de l'axe du banc et du chemin du bout (le sien part sur l'eau: la lumière qui dérive n'existe pas encore)",
       "regarde": null,
       "acte": 1,
       "when": [
@@ -7622,6 +7689,160 @@
       "y": 117.5,
       "rotation": 1,
       "pourquoi": "bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord est, le long du sentier de 1 m qui mène à l allée",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-potager-s1",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 171.5,
+      "y": 124.5,
+      "rotation": 0,
+      "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord sud, côté cour de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-potager-s2",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 172.5,
+      "y": 124.5,
+      "rotation": 0,
+      "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord sud, côté cour de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-potager-s3",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 173.5,
+      "y": 124.5,
+      "rotation": 0,
+      "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord sud, côté cour de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-potager-s4",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 174.5,
+      "y": 124.5,
+      "rotation": 0,
+      "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord sud, côté cour de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-potager-s5",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 175.5,
+      "y": 124.5,
+      "rotation": 0,
+      "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord sud, côté cour de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-potager-s6",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 176.5,
+      "y": 124.5,
+      "rotation": 0,
+      "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord sud, côté cour de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-potager-o1",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 171,
+      "y": 121,
+      "rotation": 1,
+      "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord ouest de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-potager-e1",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 177,
+      "y": 121,
+      "rotation": 1,
+      "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord est, côté pompe de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-potager-o2",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 171,
+      "y": 122,
+      "rotation": 1,
+      "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord ouest de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-potager-e2",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 177,
+      "y": 122,
+      "rotation": 1,
+      "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord est, côté pompe de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-potager-o3",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 171,
+      "y": 123,
+      "rotation": 1,
+      "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord ouest de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-potager-e3",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 177,
+      "y": 123,
+      "rotation": 1,
+      "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord est, côté pompe de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-potager-o4",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 171,
+      "y": 124,
+      "rotation": 1,
+      "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord ouest de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bordure-potager-e4",
+      "type": "bordure-de-carre",
+      "modele": "bed-border",
+      "x": 177,
+      "y": 124,
+      "rotation": 1,
+      "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord est, côté pompe de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
       "regarde": null,
       "acte": 1
     },

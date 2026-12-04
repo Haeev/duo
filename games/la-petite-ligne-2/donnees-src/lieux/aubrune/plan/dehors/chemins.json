@@ -34,7 +34,7 @@
   "be3": {"x": 294, "y": 130.6, "zone": "B"},
   "be4": {"x": 316, "y": 134.8, "zone": "B"},
   "cj": {"x": 315, "y": 122, "zone": "B"},
-  "ponton": {"x": 204.5, "y": 129.5, "zone": "B", "impasse": "le ponton: on y vient pour pêcher, s'asseoir et regarder la rivière; il ne mène nulle part exprès"},
+  "ponton": {"x": 204.5, "y": 130.5, "zone": "B", "impasse": "le ponton: on y vient pour pêcher, s'asseoir et regarder la rivière; il ne mène nulle part exprès"},
   "cm1": {"x": 161, "y": 108, "zone": "B"},
   "cm2": {"x": 153, "y": 108, "zone": "B"},
   "mg": {"x": 147.5, "y": 108, "zone": "B"},
