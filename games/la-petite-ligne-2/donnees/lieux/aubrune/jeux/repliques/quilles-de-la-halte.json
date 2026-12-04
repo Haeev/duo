@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "quilles-de-la-halte",
+  "lines": [
+    {
+      "speaker": "colette",
+      "on": "start-pair",
+      "text": "Un euro chacun, six boules à vous deux. Elle penche, aujourd'hui, ma planche. Écoutez-vous."
+    },
+    {
+      "speaker": "colette",
+      "on": "start-solo",
+      "text": "Six boules. Et si tu fais mieux que moi, je l'écris à la craie."
+    },
+    {
+      "speaker": "colette",
+      "on": "chief",
+      "text": "Le chef de gare tout seul ! Ça, ça s'arrose."
+    },
+    {
+      "speaker": "colette",
+      "on": "record",
+      "text": "J'efface Firmin et Ambroise. Ils vont faire une tête… La même, pour une fois."
+    },
+    {
+      "speaker": "colette",
+      "on": "gutter",
+      "text": "Dans l'herbe ! Elle voulait voir les jardins."
+    },
+    {
+      "speaker": "jeanne",
+      "on": "start",
+      "text": "Je parie une pomme que la prochaine finit dans la rigole."
+    },
+    {
+      "speaker": "jeanne",
+      "on": "big",
+      "text": "Bon. Je te dois une pomme. Je te la dois, hein. Je ne te la donne pas."
+    },
+    {
+      "speaker": "firmin",
+      "on": "jump",
+      "text": "Article 4 du règlement de la Halte: la boule roule. Une boule qui vole est un oiseau."
+    },
+    {
+      "speaker": "lucie",
+      "on": "butt",
+      "text": "Ha ! Mon pignon a encore pris une quille. Visez les quilles, pas ma maison !"
+    },
+    {
+      "speaker": "ambroise",
+      "on": "end-under-record",
+      "text": "Cinquante-quatre, en soixante-dix-neuf. Avec Firmin. Ne lui dites pas que je m'en souviens."
+    }
+  ]
+}

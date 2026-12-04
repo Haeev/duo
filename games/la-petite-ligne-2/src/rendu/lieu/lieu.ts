@@ -31,6 +31,7 @@ import { bundleGeometry } from './ballot';
 import { DECOR_MANIFEST } from './decors-manifeste';
 import { boxOf, footprint, type PlaceDescription, type SceneVolume } from './description';
 import { DOOR_CUT_COUNT, groundGeometry, standInGeometry } from './formes';
+import { SKITTLES_STAND_INS } from '../quilles/formes';
 import { MAP_STATES } from './presents';
 import { HARVEST_LOOK } from './reglages-recoltes';
 import { floorGeometry } from './sol';
@@ -198,7 +199,11 @@ export class PlaceScene {
       if (this.inked !== null) inkTag(this.bundle, { layer: LAYER.plain });
       object = new Mesh(this.bundle, this.materials.standIn);
     } else {
-      const geometry = this.tracker.track(standInGeometry(volume, undefined, undefined, state));
+      // Les meubles du jeu de quilles ont leur forme simple construite en code (`rendu/quilles/`).
+      const coded = volume.model === null ? undefined : SKITTLES_STAND_INS[volume.model];
+      const geometry = this.tracker.track(
+        coded?.() ?? standInGeometry(volume, undefined, undefined, state),
+      );
       if (this.inked !== null) inkTag(geometry, { layer: LAYER.plain });
       object = new Mesh(geometry, this.materials.standIn);
     }

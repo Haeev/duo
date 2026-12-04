@@ -56,6 +56,7 @@ describe('gabarits', () => {
         'guichet-de-commande',
         'habitant',
         'interieur',
+        'jeu-de-cafe',
         'insecte',
         'lettre',
         'lieu',

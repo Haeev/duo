@@ -101,6 +101,10 @@ import { closedViewWidth, floorExtent } from './cadrage';
 import { RENDER_SETTINGS } from './reglages';
 import { TRIP_SETTINGS } from './voyage/reglages';
 import { TripScene } from './voyage/scene';
+import { SkittlesLayer } from './quilles/couche';
+import type { SkittlesTable } from '../simulation/quilles/table';
+import { laneToWorld } from '../simulation/quilles/index';
+import { SKITTLES } from '../simulation/quilles/reglages';
 import { createTripFrame, tripFrame, type TripActor } from './voyage/sequence';
 
 export interface RenderOptions {
@@ -127,6 +131,8 @@ export interface RenderOptions {
   readonly extras?: (placeId: string) => readonly SceneVolume[];
   /** Prévenu quand le filet de sécurité baisse la qualité d'un cran. */
   readonly onReduced?: (options: GraphicsOptions) => void;
+  /** Partie de quilles vue de cette machine (quilles, boule, fanion, caméra de la partie). */
+  readonly skittles?: SkittlesTable;
 }
 
 /**
@@ -351,6 +357,11 @@ class Engine implements GameRenderer {
   private trains: TrainLayer | null = null;
   /** Véhicules de voie des joueurs (`lieu/vehicules.ts`), `null` dans un lieu qui n'en a pas. */
   private vehicles: RailVehicleLayer | null = null;
+  private skittles: SkittlesLayer | null = null;
+  /** Caméra de la partie de quilles: part du glissement (0 à 1), cadrage d'avant et cadrage visé. */
+  private skittlesBlend = 0;
+  private skittlesSaved: { yaw: number; width: number } | null = null;
+  private skittlesGoal: { x: number; y: number; yaw: number; width: number } | null = null;
   /** Barrières de passage à niveau du lieu (`lieu/barrieres.ts`), `null` s'il n'en a pas. */
   private barriers: BarrierLayer | null = null;
   private readonly fog = new Fog(0x000000, 1e4, 2e4);
@@ -582,6 +593,7 @@ class Engine implements GameRenderer {
     if (this.place !== null) this.place.root.visible = false;
     if (this.trains !== null) this.trains.root.visible = false;
     if (this.vehicles !== null) this.vehicles.root.visible = false;
+    if (this.skittles !== null) this.skittles.root.visible = false;
     this.table.visible = false;
     this.trip.root.visible = true;
 
@@ -787,6 +799,8 @@ class Engine implements GameRenderer {
     this.trains = null;
     this.vehicles?.dispose();
     this.vehicles = null;
+    this.skittles?.dispose();
+    this.skittles = null;
     this.barriers = null;
     this.signature = Number.NaN;
     this.harvested = Number.NaN;
@@ -887,6 +901,16 @@ class Engine implements GameRenderer {
       );
       this.scene.add(this.vehicles.root);
     }
+    if (SkittlesLayer.wanted(place)) {
+      this.skittles = new SkittlesLayer(
+        place,
+        this.options.models ?? null,
+        this.standInMaterial,
+        this.ink !== null,
+        this.groundAt,
+      );
+      this.scene.add(this.skittles.root);
+    }
     this.ink?.setGround(
       this.tiled?.groundMap ?? this.place.groundMap,
       place.map.width,
@@ -919,6 +943,42 @@ class Engine implements GameRenderer {
     } else if (this.framed) {
       this.rig.set(yawDeg, s.defaultWidth);
       this.framed = false;
+    }
+  }
+
+  /**
+   * Caméra de la partie de quilles (conception, paragraphe 10): tant que le joueur local joue, la
+   * vue glisse en `SKITTLES.camera.slideSeconds` vers le cadrage de la partie (lacet, largeur,
+   * milieu de la piste), puis revient au cadrage d'avant à la fin.
+   */
+  private frameSkittles(dt: number, local: 0 | 1): void {
+    const table = this.options.skittles;
+    const game = table?.game ?? null;
+    const on = table !== undefined && game !== null && table.holdsCamera(local);
+    if (on) {
+      const center = laneToWorld(game, SKITTLES.camera.focusU, 0);
+      const c = SKITTLES.camera;
+      this.skittlesGoal = { x: center.x, y: center.y, yaw: c.yawDeg, width: c.width };
+      this.skittlesSaved ??= {
+        yaw: (this.rig.yawAngle() * 180) / Math.PI,
+        width: this.rig.pose().width,
+      };
+    }
+    const saved = this.skittlesSaved;
+    const goal = this.skittlesGoal;
+    if (saved === null || goal === null) return;
+    const speed = dt / SKITTLES.camera.slideSeconds;
+    this.skittlesBlend = Math.max(0, Math.min(1, this.skittlesBlend + (on ? speed : -speed)));
+    const e = this.skittlesBlend * this.skittlesBlend * (3 - 2 * this.skittlesBlend);
+    // Le plus court chemin entre les deux lacets.
+    const turn = ((((goal.yaw - saved.yaw) % 360) + 540) % 360) - 180;
+    this.rig.set(saved.yaw + turn * e, saved.width + (goal.width - saved.width) * e);
+    this.target.x += (goal.x - this.target.x) * e;
+    this.target.y += (goal.y - this.target.y) * e;
+    this.target.speed *= 1 - e;
+    if (!on && this.skittlesBlend === 0) {
+      this.skittlesSaved = null;
+      this.skittlesGoal = null;
     }
   }
 
@@ -973,6 +1033,8 @@ class Engine implements GameRenderer {
         this.trains = null;
         this.vehicles?.dispose();
         this.vehicles = null;
+        this.skittles?.dispose();
+        this.skittles = null;
         this.barriers = null;
       } else this.loadPlace(placeId);
     }
@@ -1062,6 +1124,10 @@ class Engine implements GameRenderer {
       this.vehicles.root.visible = room === null;
       this.vehicles.advance(dt, world);
     }
+    if (this.skittles !== null) {
+      this.skittles.root.visible = room === null;
+      if (this.options.skittles !== undefined) this.skittles.update(this.options.skittles, dt);
+    }
     this.characters.update({
       dt,
       world,
@@ -1080,6 +1146,7 @@ class Engine implements GameRenderer {
     this.target.facing = body.facing;
     // À bord, la vue anticipe dans le sens de la voie, à la vitesse du véhicule.
     if (imposed === null) this.vehicles?.motion(local, this.target);
+    if (imposed === null) this.frameSkittles(dt, local);
     this.rig.update(dt, this.input, this.target, this.bounds);
     this.input.dragPixels = 0;
     this.input.wheel = 0;
@@ -1366,6 +1433,8 @@ class Engine implements GameRenderer {
     this.trains = null;
     this.vehicles?.dispose();
     this.vehicles = null;
+    this.skittles?.dispose();
+    this.skittles = null;
     this.characters.dispose();
     this.daylight.dispose();
     this.table.geometry.dispose();

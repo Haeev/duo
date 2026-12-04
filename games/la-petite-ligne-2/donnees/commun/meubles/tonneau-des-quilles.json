@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "tonneau-des-quilles",
+  "name": "Tonneau des quilles",
+  "model": "barrel",
+  "pourquoi": "Le tonneau de la terrasse du café, au bout du jeu de quilles: il porte le tronc des lots et les boules de buis; c'est là qu'on paie et qu'on lance la partie.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "top": 0.85,
+  "bricks": [
+    {
+      "brick": "skittles",
+      "game": "quilles-de-la-halte"
+    }
+  ],
+  "placement": {
+    "family": "appoint",
+    "tabletop": {
+      "width": 0.59,
+      "depth": 0.61
+    }
+  }
+}

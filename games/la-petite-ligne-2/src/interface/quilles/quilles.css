@@ -1,0 +1,327 @@
+/* Quilles de la Halte: HUD, jauge, trace et carte de fin (conception, paragraphe 10). */
+.lpl-quilles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: 'Nunito Sans Variable', system-ui, sans-serif;
+  color: #2a2522;
+}
+.lpl-quilles[hidden],
+.lpl-quilles [hidden] {
+  display: none !important;
+}
+.lpl-quilles-monde {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lpl-quilles-trace {
+  fill: none;
+  stroke: #fbf6e9;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 11;
+  filter: drop-shadow(0 0 1.5px #2a2522);
+}
+.lpl-quilles-fleche {
+  fill: none;
+  stroke: #f2c14e;
+  stroke-width: 4;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 1.5px #2a2522);
+}
+.lpl-quilles-fleche-pointe {
+  fill: #f2c14e;
+  stroke: #2a2522;
+  stroke-width: 1.5;
+}
+.lpl-quilles-haut {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 12px;
+}
+.lpl-quilles-tronc,
+.lpl-quilles-score,
+.lpl-quilles-niveau,
+.lpl-quilles-consigne,
+.lpl-quilles-replique,
+.lpl-quilles-touches span,
+.lpl-quilles-invitation,
+.lpl-quilles-carte {
+  background: #fbf6e9;
+  border: 2px solid #2a2522;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 rgba(42, 37, 34, 0.35);
+}
+.lpl-quilles-tronc {
+  justify-self: start;
+  /* Sous l'horloge et la bourse du HUD, en haut à gauche. */
+  margin-top: 104px;
+  padding: 6px 12px;
+  font:
+    700 15px/1.3 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+}
+.lpl-quilles-score {
+  padding: 6px 16px;
+  font:
+    800 18px/1.3 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+.lpl-quilles-niveau {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  font:
+    700 14px/1.2 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+}
+.lpl-quilles-niveau .tube {
+  fill: #d9ead0;
+  stroke: #2a2522;
+  stroke-width: 2;
+}
+.lpl-quilles-niveau .cran {
+  stroke: #2a2522;
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.lpl-quilles-niveau .bulle {
+  fill: #fbf6e9;
+  stroke: #2a2522;
+  stroke-width: 2;
+}
+.lpl-quilles-consigne {
+  position: absolute;
+  bottom: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(80vw, 760px);
+  padding: 8px 16px;
+  font:
+    700 16px/1.35 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+  text-align: center;
+}
+.lpl-quilles-replique {
+  position: absolute;
+  top: 160px;
+  left: 12px;
+  max-width: min(30vw, 380px);
+  padding: 8px 14px;
+  font:
+    italic 600 15px/1.35 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+}
+.lpl-quilles-bandeau {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-2deg);
+  padding: 10px 28px;
+  background: #2a2522;
+  color: #fbf6e9;
+  border-radius: 14px;
+  font:
+    900 34px/1.1 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
+}
+.lpl-quilles-bandeau[data-marque='chief'],
+.lpl-quilles-bandeau[data-marque='all-down'] {
+  background: #b8392f;
+}
+.lpl-quilles-points {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: -20px 0 0 -24px;
+  font:
+    900 30px/1 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+  color: #fbf6e9;
+  text-shadow:
+    0 2px 0 #2a2522,
+    0 0 4px #2a2522;
+}
+.lpl-quilles-jauge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.lpl-quilles-jauge svg {
+  background: rgba(251, 246, 233, 0.9);
+  border: 2px solid #2a2522;
+  border-radius: 10px;
+}
+.lpl-quilles-jauge .bande.mou {
+  fill: #a7a29a;
+}
+.lpl-quilles-jauge .bande.doux {
+  fill: url(#lpl-quilles-points);
+}
+.lpl-quilles-jauge .bande.franc {
+  fill: #5c9a4a;
+}
+.lpl-quilles-jauge .bande.saute {
+  fill: url(#lpl-quilles-hachure);
+}
+.lpl-quilles-jauge .cadre {
+  fill: none;
+  stroke: #2a2522;
+  stroke-width: 2;
+}
+.lpl-quilles-jauge .aiguille {
+  fill: #2a2522;
+}
+.lpl-quilles-jauge .aiguille.repos {
+  opacity: 0.35;
+}
+.lpl-quilles-jauge-mots {
+  position: absolute;
+  left: 52px;
+  top: 0;
+}
+.lpl-quilles-jauge-mots span {
+  position: absolute;
+  white-space: nowrap;
+  font:
+    700 13px/1.2 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(251, 246, 233, 0.85);
+}
+.lpl-quilles-jauge-mots span.actif {
+  background: #2a2522;
+  color: #fbf6e9;
+}
+.lpl-quilles-effet {
+  margin-top: 6px;
+  padding: 2px 8px;
+  background: #fbf6e9;
+  border: 2px solid #2a2522;
+  border-radius: 8px;
+  font:
+    800 14px/1.3 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+}
+.lpl-quilles-touches {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.lpl-quilles-touches span {
+  padding: 4px 10px;
+  font:
+    700 14px/1.6 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+.lpl-quilles kbd {
+  display: inline-block;
+  min-width: 22px;
+  margin-right: 3px;
+  padding: 0 6px;
+  border: 2px solid #2a2522;
+  border-radius: 6px;
+  background: #fff;
+  font:
+    800 13px/1.4 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+  text-align: center;
+  box-shadow: 0 2px 0 #2a2522;
+}
+.lpl-quilles-invitation {
+  position: absolute;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  font:
+    700 16px/1.4 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+  text-align: center;
+}
+.lpl-quilles-invitation p {
+  margin: 0 0 6px;
+}
+.lpl-quilles-invitation footer,
+.lpl-quilles-carte footer {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  align-items: center;
+}
+.lpl-quilles-carte {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 320px;
+  max-width: min(86vw, 520px);
+  padding: 16px 24px;
+  text-align: center;
+  font:
+    600 16px/1.4 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+}
+.lpl-quilles-carte h2 {
+  margin: 0 0 6px;
+  font:
+    900 22px/1.2 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+}
+.lpl-quilles-carte .total {
+  font:
+    900 34px/1.1 'Nunito Sans Variable',
+    system-ui,
+    sans-serif;
+  margin: 4px 0 8px;
+}
+.lpl-quilles-carte .lot,
+.lpl-quilles-carte .record,
+.lpl-quilles-carte .cadeau {
+  font-weight: 800;
+}
+.lpl-quilles-carte .record {
+  color: #b8392f;
+}
+.lpl-quilles-carte p {
+  margin: 4px 0;
+}
+.lpl-quilles-carte footer {
+  margin-top: 12px;
+}

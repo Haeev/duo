@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "quille-d-honneur",
+  "name": "Quille d'honneur",
+  "model": "trophee-tresors",
+  "pourquoi": "La quille du chef de gare au chapeau rouge, avec un ruban: Colette la donne au duo qui efface le record de Firmin et Ambroise. Modèle provisoire (la vitrine de fossiles) en attendant le sien.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": true,
+  "series": null,
+  "bricks": [],
+  "deco": {
+    "layer": "top",
+    "surface": false,
+    "where": "indoor",
+    "comfort": 3
+  },
+  "placement": {
+    "family": "objet-pose",
+    "extent": 0.4,
+    "depth": 0.25
+  }
+}

@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 159 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 164 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -91,8 +91,10 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `pendule` | Pendule | objet-pose | 0,41 x 0,17 x 0,41 | 1 x 1 | - | 1 | 0 |
 | `pile-de-livres` | Pile de livres | objet-pose | 0,26 x 0,2 x 0,19 | 1 x 1 | - | 8 | 0 |
 | `pots-de-gres` | Pots de grès | objet-pose | 0,38 x 0,28 x 0,24 | 1 x 1 | - | 3 | 0 |
-| `trophee-fleurs` | Vase des quatre saisons | objet-pose | 0,25 x 0,21 x 0,43 | 1 x 1 | - | 0 | 0 |
-| `trophee-musiques` | Boîte à musique | objet-pose | 0,26 x 0,2 x 0,15 | 1 x 1 | - | 0 | 0 |
+| `quille-d-honneur` | Quille d'honneur | objet-pose | 0,4 x 0,25 x 0,2 | 1 x 1 | - | 0 | 0 |
+| `tronc-des-quilles` | Tronc des quilles | objet-pose | sans modèle | 1 x 1 | - | 1 | 1 |
+| `trophee-fleurs` | Vase des quatre saisons | objet-pose | 0,24 x 0,2 x 0,44 | 1 x 1 | - | 0 | 0 |
+| `trophee-musiques` | Boîte à musique | objet-pose | 0,26 x 0,21 x 0,15 | 1 x 1 | - | 0 | 0 |
 | `trophee-tresors` | Vitrine de fossiles | objet-pose | 0,4 x 0,25 x 0,2 | 1 x 1 | - | 0 | 0 |
 | `tapis-essai` | Tapis tressé | tapis | sans modèle | 2 x 2 | - | 0 | 1 |
 | `tapis-long` | Chemin de couloir | tapis | 2,72 x 0,72 x 0,01 | 3 x 1 | - | 7 | 0 |
@@ -105,7 +107,8 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `seau` | Seau | appoint | 0,31 x 0,3 x 0,41 | 1 x 1 | - | 21 | 0 |
 | `tas-de-bois` | Tas de bois | appoint | 0,88 x 0,5 x 0,79 | 1 x 1 | gather | 3 | 0 |
 | `tas-de-buches` | Tas de bûches | appoint | 0,74 x 0,86 x 0,54 | 1 x 1 | - | 2 | 0 |
-| `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 6 | 0 |
+| `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 5 | 0 |
+| `tonneau-des-quilles` | Tonneau des quilles | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | skittles | 1 | 0 |
 | `tonnelet` | Tonnelet | appoint | 0,48 x 0,49 x 0,48 | 1 x 1 | - | 13 | 0 |
 | `ardoise-a-craie` | Ardoise à craie | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | - | 1 | 0 |
 | `ardoise-de-chantier` | Ardoise de chantier | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | worksite | 6 | 0 |
@@ -120,10 +123,12 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `porte-de-voiture` | Porte de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `abreuvoir-de-pierre` | Abreuvoir de pierre | exterieur | 0,96 x 0,81 x 1,17 | 1 x 1 | - | 0 | 0 |
 | `boite-aux-lettres` | Boîte aux lettres | exterieur | 0,34 x 0,23 x 1,4 | 1 x 1 | - | 2 | 0 |
+| `butee-de-quilles` | Fond de piste des quilles | exterieur | sans modèle | 1 x 2 | - | 1 | 1 |
 | `cloture` | Clôture | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | - | 10 | 0 |
 | `lanterne-de-quai` | Lanterne de quai | exterieur | 0,53 x 0,96 x 3 | 1 x 1 | - | 3 | 0 |
 | `lisse-de-passage-a-niveau` | Lisse de passage à niveau | exterieur | 4,4 x 0,46 x 1,68 | 5 x 1 | barrier | 2 | 0 |
 | `nichoir` | Nichoir | exterieur | 0,36 x 0,32 x 1,66 | 1 x 1 | - | 0 | 0 |
+| `planche-de-quilles` | Planche de quilles | exterieur | sans modèle | 5 x 2 | - | 1 | 1 |
 | `pompe` | Pompe à eau | exterieur | 0,81 x 0,95 x 1,25 | 1 x 1 | relieve | 3 | 0 |
 | `pot-de-fleurs-essai` | Pot de fleurs | exterieur | sans modèle | 1 x 1 | - | 0 | 1 |
 | `poteau-de-quai` | Poteau de quai | exterieur | 0,98 x 0,17 x 2,79 | 1 x 1 | travel | 1 | 0 |

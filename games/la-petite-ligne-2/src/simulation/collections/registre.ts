@@ -129,6 +129,19 @@ function grantTrophy(sim: SimContext, categoryId: string, placeId: string): void
   });
 }
 
+/**
+ * Un meuble gagné hors des collections (la quille d'honneur des quilles): même chemin que les
+ * trophées, l'inventaire du logement du lieu courant (à défaut, du premier qui en a un). Faux sans
+ * logement.
+ */
+export function grantProp(sim: SimContext, prop: string): boolean {
+  const target = trophyHousing(sim, sim.world.common.place);
+  if (target === null) return false;
+  target.housing.stock[prop] = (target.housing.stock[prop] ?? 0) + 1;
+  sim.touch('place');
+  return true;
+}
+
 function trophyHousing(
   sim: SimContext,
   placeId: string,
