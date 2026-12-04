@@ -20,6 +20,8 @@ import { HARVEST_LOOK } from './reglages-recoltes';
 import { roomStyle } from './reglages-pieces';
 import { TILE_SETTINGS } from './reglages-tuiles';
 import { placeGroundField } from './terrain-rendu';
+import { propsOnTop } from '../../simulation/logement/pose';
+import { DECO_VIEW } from '../deco/reglages';
 
 /**
  * Forme simple d'un volume sans modèle. Les trois dernières sont celles d'une porte (`formes.ts`):
@@ -339,6 +341,64 @@ function decoBase(
 }
 
 /**
+ * Un meuble tenu au mode déco, tel qu'on le dessine: le meuble posé qu'il déplace (`prop`), ou
+ * `null` s'il sort de l'inventaire, à la place où le tient le joueur (celle de l'état, ou chez le
+ * joueur local celle de sa souris, en avance sur l'état).
+ */
+export interface HeldDraw {
+  readonly player: 0 | 1;
+  readonly prop: string | null;
+  readonly type: string;
+  readonly x: number;
+  readonly y: number;
+  readonly rotation: 0 | 1 | 2 | 3;
+}
+
+/**
+ * Où dessiner les meubles posés que l'on tient, et ce qui est posé dessus (il les emporte, rotation
+ * comprise, comme `moveWithTop` de la simulation à la pose).
+ */
+function carriedPoses(
+  content: Content,
+  state: DeepReadonly<PlaceState>,
+  held: readonly HeldDraw[],
+): Map<string, { x: number; y: number; rotation: 0 | 1 | 2 | 3 }> {
+  const out = new Map<string, { x: number; y: number; rotation: 0 | 1 | 2 | 3 }>();
+  for (const hold of held) {
+    if (hold.prop === null) continue;
+    const surface = state.placed.find((p) => p.id === hold.prop);
+    if (surface === undefined) continue;
+    out.set(surface.id, { x: hold.x, y: hold.y, rotation: hold.rotation });
+    const turns = (hold.rotation - surface.rotation + 4) % 4;
+    for (const top of propsOnTop(content, state, surface)) {
+      let dx = top.x - surface.x;
+      let dy = top.y - surface.y;
+      for (let i = 0; i < turns; i++) [dx, dy] = [-dy, dx];
+      out.set(top.id, {
+        x: hold.x + dx,
+        y: hold.y + dy,
+        rotation: ((top.rotation + turns) % 4) as 0 | 1 | 2 | 3,
+      });
+    }
+  }
+  return out;
+}
+
+/** Empreinte des meubles tenus, sans allocation (s'ajoute à `dynamicSignature`). */
+export function heldSignature(held: readonly HeldDraw[]): number {
+  let sum = 0;
+  for (const h of held)
+    sum +=
+      (h.player + 1) * 1009 +
+      h.x * 3.7 +
+      h.y * 5.3 +
+      h.rotation * 0.71 +
+      (h.prop === null ? 0.37 : h.prop.length * 0.13) +
+      h.type.length * 0.29;
+  return sum;
+}
+
+/**
  * Volumes qui changent en cours de partie: meubles posés par les joueurs et objets au sol.
  * `place`: le lieu, pour sortir un objet au sol de l'emprise d'un meuble (sous un banc, on ne le
  * verrait plus); la place de l'état ne change pas, seule celle de l'affichage glisse au bord.
@@ -348,29 +408,52 @@ export function describeDynamic(
   state: DeepReadonly<PlaceState>,
   settings: StandInSettings = RENDER_SETTINGS.standIn,
   place?: PlaceContent,
+  held: readonly HeldDraw[] = [],
 ): SceneVolume[] {
   const volumes: SceneVolume[] = [];
   const hiding = state.ground.length === 0 ? [] : hidingFootprints(content, place, state, settings);
+  const moved = carriedPoses(content, state, held);
   for (const placed of state.placed) {
     const prop = content.props[placed.type];
     if (prop === undefined) continue;
+    const at = moved.get(placed.id);
     const base = decoBase(content, state, placed, settings, place);
     volumes.push({
       id: placed.id,
       model: prop.model,
-      x: placed.x,
-      y: placed.y,
+      x: at?.x ?? placed.x,
+      y: at?.y ?? placed.y,
       w: prop.size.w,
       h: prop.size.h,
-      rotation: placed.rotation,
+      rotation: at?.rotation ?? placed.rotation,
       // Une lampe posée sur la table se dessine sur son plateau, et sa lumière part de là
-      // (`encre/lumieres.ts` lit `base`).
-      base,
+      // (`encre/lumieres.ts` lit `base`). Un meuble tenu au mode déco se soulève.
+      base: base + (at === undefined ? 0 : DECO_VIEW.lift),
       height: settings.propHeight,
       shape: 'box',
       // Posé sur un meuble, comme un objet de carte posé (`on`): du décor qui ne cache personne.
-      occludes: base === 0,
+      occludes: base === 0 && at === undefined,
       aimable: true,
+    });
+  }
+  // Un meuble sorti de l'inventaire et pas encore posé: il n'est que dans la main.
+  for (const hold of held) {
+    if (hold.prop !== null) continue;
+    const prop = content.props[hold.type];
+    if (prop === undefined) continue;
+    volumes.push({
+      id: `tenu-${String(hold.player)}`,
+      model: prop.model,
+      x: hold.x,
+      y: hold.y,
+      w: prop.size.w,
+      h: prop.size.h,
+      rotation: hold.rotation,
+      base: DECO_VIEW.lift,
+      height: settings.propHeight,
+      shape: 'box',
+      occludes: false,
+      aimable: false,
     });
   }
   const bundle = HARVEST_LOOK.ground.bundle;

@@ -52,6 +52,13 @@
     { "id": "notebook", "label": "Carnet", "keys": ["KeyC"] },
     { "id": "glance", "label": "Coup d'œil (quête, besoins, partenaire)", "keys": ["KeyG"] },
     { "id": "deco", "label": "Mode déco", "keys": ["KeyB"] },
+    { "id": "deco-turn-left", "label": "Tourner le meuble à gauche (mode déco)", "keys": ["KeyZ"] },
+    {
+      "id": "deco-turn-right",
+      "label": "Tourner le meuble à droite (mode déco)",
+      "keys": ["KeyX"]
+    },
+    { "id": "deco-store", "label": "Ranger le meuble (mode déco)", "keys": ["Delete"] },
     { "id": "back", "label": "Fermer un menu", "keys": ["Backspace"] },
     { "id": "confirm", "label": "Valider", "keys": ["Enter"] },
     {

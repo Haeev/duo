@@ -25,9 +25,11 @@ const EAST = 0;
 const TUB = { x: 23.5, y: 212.5, rotation: 3 } as const;
 /**
  * Limite connue (docs/jeux/jeu-1/refonte/coherence-aubrune.md): sa place de départ est dans le
- * dégagement de la porte, où le joueur ne pose rien; rangé, il se repose au milieu de la salle.
+ * dégagement de la porte, où le joueur ne pose rien. La famille `toilette` veut un côté au mur,
+ * jamais le milieu d'une pièce: les murs de la salle sont pris (table, lit, étagère), il se repose
+ * dans la troisième pièce, dos au mur sud.
  */
-const REPOSE = { x: 21.5, y: 213.5, rotation: 0 } as const;
+const REPOSE = { x: 17.5, y: 216.5, rotation: 2 } as const;
 const content = contentWith((files) => {
   const settings = files['commun/reglages.json'] as { start: Record<string, unknown> };
   settings.start = { ...settings.start, place: 'aubrune', minute: 600 };
@@ -117,7 +119,7 @@ describe('baquet de la maison du garde', () => {
   });
 
   it('rangé, il libère la salle et l’aide le dit; reposé, il lave encore', () => {
-    const sim = aubrune(['salle']);
+    const sim = aubrune(['salle', 'troisieme-piece']);
     // Posé, il prend sa place; rangé, il la libère, mais elle est dans le dégagement de la porte où le
     // joueur ne pose rien (limite connue).
     expect(stool(sim)).toBe('overlap');
@@ -128,6 +130,8 @@ describe('baquet de la maison du garde', () => {
     expect(tubs(sim)).toEqual([]);
     expect(housing(sim).stock.baquet).toBe(1);
     expect(stool(sim)).toBe('door');
+    // Le milieu de la salle accueille un tabouret, pas le baquet (un côté au mur).
+    expect(stool(sim, { x: 21.5, y: 213.5 })).toBeNull();
     expect(stool(sim, REPOSE)).toBeNull();
     // Aide de l'hygiène (carnet): le meuble pour se laver est rangé, elle dit de le poser.
     expect(stowedWasher(sim.content, sim.world)).toBe('Baquet');
@@ -150,7 +154,7 @@ describe('baquet de la maison du garde', () => {
   });
 
   it('sauvegarde de la 0.22.0 (baquet de la carte): il arrive une fois dans l’inventaire', () => {
-    const sim = aubrune(['salle']);
+    const sim = aubrune(['salle', 'troisieme-piece']);
     // Une maison de la 0.22.0: ni relevé des meubles de départ, ni baquet à elle.
     const old = housing(sim);
     delete old.granted;

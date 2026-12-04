@@ -82,6 +82,11 @@ export const REFUSAL_TEXT: Readonly<Record<PlacementRefusal, string>> = {
   overlap: 'chevauche un meuble',
   'no-surface': 'pas de surface dessous',
   'no-wall': 'pas contre un mur',
+  'no-back-wall': 'dos pas au mur',
+  'no-side-wall': 'aucun côté au mur',
+  'no-against': 'ni mur ni meuble contre lui',
+  'not-near': 'loin de son voisin',
+  'too-many': 'déjà un dans la pièce',
   door: 'devant une porte',
   'blocks-path': 'coupe le passage',
 };

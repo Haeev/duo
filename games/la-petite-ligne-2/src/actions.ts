@@ -21,6 +21,9 @@ export type GameAction =
   | 'notebook'
   | 'glance'
   | 'deco'
+  | 'deco-turn-left'
+  | 'deco-turn-right'
+  | 'deco-store'
   | 'back'
   | 'confirm'
   | 'click';

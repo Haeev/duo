@@ -5,7 +5,8 @@ Le moteur ne nomme aucun logement: tout vient de `donnees/lieux/<lieu>/logements
 | Fichier | Rôle |
 |---|---|
 | `reglages.ts` | pas de grille, seuil des portes, vitesse à deux, paliers de confort, bonus de sommeil |
-| `pose.ts` | règles de pose pures (aperçu chez chacun, décision chez l'hôte): zone, pièce restaurée, fonction débloquée, couche, surface, mur, porte, passage libre. `housingPart`: le morceau du logement autour d'un point (rez-de-chaussée, étage, cave, jardin) |
+| `pose.ts` | règles de pose pures (aperçu chez chacun, décision chez l'hôte): zone, pièce restaurée, fonction débloquée, couche, surface, appui et voisinage de la famille, nombre par pièce, porte, passage libre. `placementVerdict` rend la raison et le meuble qui gêne. `housingPart`: le morceau du logement autour d'un point (rez-de-chaussée, étage, cave, jardin) |
+| `familles.ts` | familles de pose (`donnees-src/pose/familles.json`, validées au chargement) et règle résolue d'une fiche (`donnees/pose-regles.ts`, la même que le contrôle de cohérence de l'Atelier) |
 | `chantier.ts` | brique `worksite` (l'objet du chantier d'une pièce), lectures pures de l'étape en cours et de son refus, portée de la pièce ou de son chantier |
 | `etat.ts` | création, confort, palier, logement d'un point |
 | `index.ts` | le système: intentions `housing_supply`, `housing_pay`, `housing_work`, `furniture_stow`, `deco_*`; travail par pas; bonus de sommeil à l'aube |
@@ -15,7 +16,9 @@ Restauration: une étape demande ses matériaux (apportés par l'un ou l'autre, 
 
 Confort: pièces restaurées et meubles posés par les joueurs (les copies d'un même meuble au-delà de deux comptent pour moitié). Chaque palier atteint retient `<lieu>.<logement>.confort-<n>` (condition `remembered` des quêtes), jamais retiré. Au réveil dans un lit du logement: sommeil plus `palier x sleepBonusPerLevel`.
 
-Mode déco à deux: le meuble en main (`held`) est le verrou; sa position part dans la tranche « lieu », l'autre voit le geste. Ce qui est posé sur une surface la suit quand on la déplace; une table chargée, un coffre plein, une chaise occupée ne se rangent pas.
+Mode déco à deux: le meuble en main (`held`) est le verrou; sa position part dans la tranche « lieu », l'autre voit le geste. Ce qui est posé sur une surface la suit quand on la déplace; une table chargée, un coffre plein, une chaise occupée ne se rangent pas. Une coupure (pause, liaison perdue, départ d'un joueur) rend le meuble tenu à sa place, ou à l'inventaire s'il en sortait.
+
+Règles des familles (`placement.family` de la fiche du meuble): appui `back` (dos au mur), `side` (dos ou un flanc au mur), `wall` (accroché), `against` (contre un mur ou un meuble plein), jugés sur les murs de la carte (part du côté qui touche: `support.coverage`); `near` (un chevet à portée d'un lit); `max` (exemplaires de la famille par pièce); `rooms` (fonctions de pièce, lues depuis les `unlocks` de la pièce par `roomFunctions` des réglages). Textes en clair: `src/interface/deco/textes.ts`.
 
 Chantier jouable: une pièce nomme son chantier (`site`: un objet de la carte à brique `worksite`, l'ardoise de devis). Devant lui, la touche d'action émet `worksite_opened`; l'écran (`src/interface/chantier/`) envoie les trois intentions et écrit en clair chaque refus (`room-nothing-to-give`, `not-enough-money`, `room-missing-materials`, `room-not-paid`, `room-needs-other`, `room-story-not-yet` avec la phrase `says` de l'étape). Le chantier peut se tenir hors de la pièce: on est à portée près du sol de la pièce ou près de son chantier. Le travail ne compte que si l'étape a ses matériaux et son argent; une étape finie pose les marteaux si la suivante demande autre chose.
 

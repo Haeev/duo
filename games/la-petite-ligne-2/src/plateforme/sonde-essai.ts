@@ -47,6 +47,11 @@ export interface TestProbe {
   /** Cadre la vue de cette machine: lacet (degrés) et largeur (m). Faux sans rendu. */
   setCamera(yawDeg: number, width: number): boolean;
   /**
+   * Point de la carte (m, `height` au-dessus du sol) vers les pixels CSS de la page du jeu, d'après
+   * la dernière image: un parcours y pointe la souris (mode déco). `null` hors du champ ou sans rendu.
+   */
+  project(x: number, y: number, height?: number): { x: number; y: number } | null;
+  /**
    * Hôte seulement: retouche l'état du lieu courant (états des briques par meuble, objets au sol),
    * pour montrer un arbre abattu ou un potager semé sans jouer les gestes. Faux chez l'invité.
    */
@@ -149,6 +154,10 @@ export function installTestProbe(options: ProbeOptions): TestProbe {
       if (renderer === null) return false;
       renderer.setCamera(yawDeg, width);
       return true;
+    },
+    project(x, y, height = 0) {
+      const at = renderer?.projectToScreen(x, y, height) ?? null;
+      return at === null ? null : { x: at.x, y: at.y };
     },
   };
   (window as unknown as { __lplSonde?: TestProbe }).__lplSonde = probe;

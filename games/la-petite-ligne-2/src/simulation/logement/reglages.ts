@@ -51,6 +51,28 @@ export interface HousingTuning {
   };
   /** Cadence d'envoi du meuble en main pendant le glissé (ms): l'autre voit le geste. */
   readonly dragSendMs: number;
+  /**
+   * Appui au mur des familles de pose (`support: back`, `side`, `wall`, `against`), jugé sur les
+   * murs de la carte. Mêmes valeurs que le contrôle de cohérence (`donnees-src/pose/regles.json`,
+   * `appui`): un côté tient au mur quand la part `coverage` de sa longueur le touche.
+   */
+  readonly support: {
+    readonly coverage: number;
+    /** Distance (m) derrière le bord où l'on cherche le mur ou le meuble d'appui. */
+    readonly probe: number;
+    /** Pas (m) des points relevés le long du bord. */
+    readonly sample: number;
+  };
+  /**
+   * Fonctions de pièce des familles (`rooms`, `donnees-src/pose/fonctions.json`) que prend une pièce
+   * de logement, d'après ce qu'elle permet d'installer (`unlocks`). `everyRoom`: celles de toute
+   * pièce; `garden`: celles du jardin. Une famille sans `rooms` va partout.
+   */
+  readonly roomFunctions: {
+    readonly byUnlock: Readonly<Record<'sleep' | 'cook' | 'wash' | 'store', readonly string[]>>;
+    readonly everyRoom: readonly string[];
+    readonly garden: readonly string[];
+  };
 }
 
 export const HOUSING_TUNING: HousingTuning = {
@@ -70,4 +92,11 @@ export const HOUSING_TUNING: HousingTuning = {
     sleepBonusPerLevel: 4,
   },
   dragSendMs: 100,
+  support: { coverage: 0.5, probe: 0.1, sample: 0.25 },
+  roomFunctions: {
+    // Une pièce où l'on range sert aussi d'atelier (l'établi de la maison du garde y va).
+    byUnlock: { sleep: ['chambre'], cook: ['cuisine'], wash: ['salle-d-eau'], store: ['atelier'] },
+    everyRoom: ['libre'],
+    garden: ['dehors'],
+  },
 };
