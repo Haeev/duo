@@ -382,6 +382,11 @@ export const TILE_SETTINGS = {
       boards: { at: [0.12, 0.6], height: 0.13, depth: 0.045 },
     },
     mat: { depth: 0.56, gap: 0.1, height: 0.035, color: '#b08a4a', edgeColor: '#6b4f2c' },
+    /**
+     * Seuil vu du dehors: une marche de pierre collée à la porte (aucun jour), non un paillasson
+     * posé devant. Même emprise que `mat` pour la visée; teinte de la pierre des murs.
+     */
+    sill: { depth: 0.46, gap: 0, height: 0.04, color: '#b3a995', edgeColor: '#7d7464' },
     hatch: {
       size: 0.86,
       curb: 0.09,

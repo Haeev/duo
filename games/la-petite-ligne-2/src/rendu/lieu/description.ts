@@ -154,16 +154,19 @@ export function doorVolumes(
       },
     ];
   const width = sill.halfWidth * 2;
-  const out = look.mat.gap + look.mat.depth / 2;
+  // Dedans, un paillasson posé devant la porte; dehors, une marche de pierre collée au seuil.
+  const m = indoor ? look.mat : look.sill;
+  const out = m.gap + m.depth / 2;
   const mat: SceneVolume = {
     ...plain,
     id: indoor ? `${id}-tapis` : id,
     x: sill.x + sill.nx * out,
     y: sill.y + sill.ny * out,
     w: width * 0.9,
-    h: look.mat.depth,
-    height: look.mat.height,
+    h: m.depth,
+    height: m.height,
     shape: 'mat',
+    ...(indoor ? {} : { color: look.sill.color }),
     occludes: false,
     aimable: !indoor,
   };

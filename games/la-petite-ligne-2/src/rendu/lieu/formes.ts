@@ -137,10 +137,11 @@ function doorParts(
   };
 }
 
-/** Paillasson: une natte bordée, à plat devant la porte. */
+/** Paillasson (ou marche de seuil dehors): une dalle bordée, à plat devant la porte. */
 function matParts(volume: SceneVolume, look: DoorLook): BufferGeometry[] {
   const { w, h: depth, height } = volume;
-  const m = look.mat;
+  // Une couleur imposée marque le seuil de pierre vu du dehors (`sill`), sinon le paillasson.
+  const m = volume.color === undefined ? look.mat : look.sill;
   const edge = Math.min(0.07, w / 6, depth / 6);
   return [
     boxAt(w, height, depth, 0, 0, 0, m.edgeColor),
