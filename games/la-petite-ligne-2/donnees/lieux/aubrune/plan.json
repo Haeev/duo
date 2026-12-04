@@ -4305,30 +4305,6 @@
       "vue": "berge"
     },
     {
-      "id": "bois-flotte-1",
-      "type": "buches-d-interieur",
-      "modele": "indoor-logs",
-      "x": 193.5,
-      "y": 128.5,
-      "rotation": 0,
-      "pourquoi": "du bois flotté tiré de la grève, qui sèche au-dessus de l'eau",
-      "regarde": null,
-      "acte": 1,
-      "vue": "berge"
-    },
-    {
-      "id": "bois-flotte-2",
-      "type": "buches-d-interieur",
-      "modele": "indoor-logs",
-      "x": 194.5,
-      "y": 128.5,
-      "rotation": 0,
-      "pourquoi": "du bois flotté qui sèche",
-      "regarde": null,
-      "acte": 1,
-      "vue": "berge"
-    },
-    {
       "id": "seau-pompe",
       "type": "seau",
       "modele": "bucket",
@@ -5870,50 +5846,6 @@
           }
         }
       ]
-    },
-    {
-      "id": "etang-roseaux-1",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 232.5,
-      "y": 33.5,
-      "rotation": 0,
-      "pourquoi": "touffe de roseaux au pied de la rive nord, là où le ru entre: l'eau y est basse et le sol détrempé",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "etang-roseaux-2",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 233.5,
-      "y": 33.5,
-      "rotation": 0,
-      "pourquoi": "deuxième touffe de roseaux, collée à la première: ils poussent en bande le long de la rive nord, au pied de la bonde du ru",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "etang-roseaux-3",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 241.5,
-      "y": 33.5,
-      "rotation": 0,
-      "pourquoi": "touffe de roseaux de l'autre côté de l'entrée du ru, pour fermer la bande de la rive nord",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "etang-roseaux-4",
-      "type": "herbes-hautes",
-      "modele": "wild-herbs",
-      "x": 244.5,
-      "y": 36.5,
-      "rotation": 0,
-      "pourquoi": "dernière touffe sur la rive est, côté sentier de la digue: le sol y reste humide",
-      "regarde": null,
-      "acte": 3
     },
     {
       "id": "buisson-friche-1",
@@ -7832,6 +7764,116 @@
       "y": 119,
       "rotation": 3,
       "pourquoi": "même ouverture de 2 m sur la clôture est de la venelle (axe y 119): le portillon à deux vantaux la ferme, vantail entrouvert côté venelle (ouest), symétrique de celui de l'enclos ouest",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "moulin-coursier",
+      "type": "goulotte-du-moulin",
+      "modele": "mill-flume",
+      "x": 138,
+      "y": 127.6,
+      "rotation": 0,
+      "pourquoi": "le coursier au pied de la roue, posé au même point que son axe (138; 127,6), pignon sud: l'eau du bief entre par la vanne à l'ouest, côté d'où le bief arrive, et passe sous les aubes qui y trempent; l'auge est au sud du mur, à l'écart du tablier de planches de la rive est et du chemin de la berge",
+      "regarde": null,
+      "acte": 2
+    },
+    {
+      "id": "etang-roseaux-1",
+      "type": "roseaux",
+      "modele": "reeds",
+      "x": 232.5,
+      "y": 33.5,
+      "rotation": 0,
+      "pourquoi": "touffe de roseaux au pied de la rive nord, là où le ru entre: l'eau y est basse et le sol détrempé",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "etang-roseaux-2",
+      "type": "roseaux",
+      "modele": "reeds",
+      "x": 233.5,
+      "y": 33.5,
+      "rotation": 1,
+      "pourquoi": "deuxième touffe, collée à la première et tournée d'un quart: ils poussent en bande le long de la rive nord, au pied de la bonde du ru",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "etang-roseaux-3",
+      "type": "roseaux",
+      "modele": "reeds",
+      "x": 241.5,
+      "y": 33.5,
+      "rotation": 2,
+      "pourquoi": "touffe de roseaux de l'autre côté de l'entrée du ru, pour fermer la bande de la rive nord",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "etang-roseaux-4",
+      "type": "roseaux",
+      "modele": "reeds",
+      "x": 244.5,
+      "y": 36.5,
+      "rotation": 3,
+      "pourquoi": "dernière touffe sur la rive est, côté sentier de la digue: le sol y reste humide",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "bois-flotte-1",
+      "type": "bois-echoue",
+      "modele": "driftwood",
+      "x": 193.5,
+      "y": 128.5,
+      "rotation": 0,
+      "pourquoi": "une branche grise que la crue a laissée en haut de la grève, au bord du sentier, là où le bois flotté s'échoue",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "bois-flotte-2",
+      "type": "bois-echoue",
+      "modele": "driftwood",
+      "x": 195.5,
+      "y": 129.5,
+      "rotation": 1,
+      "pourquoi": "un second morceau échoué plus bas sur la grève, tourné d'un quart: la crue ne les range pas; hors du sentier",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "beche-potager-garde",
+      "type": "beche-plantee",
+      "modele": "spade",
+      "x": 175.5,
+      "y": 123.5,
+      "rotation": 0,
+      "pourquoi": "la bêche du jardinier plantée dans la terre où il a fini de retourner, à trois pas du seau et de la pompe, un mètre en retrait de la bordure: on la reprend en sortant par le coin sud-est",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "arrosoir-potager-garde",
+      "type": "arrosoir-de-zinc",
+      "modele": "watering-can",
+      "x": 178.5,
+      "y": 123.5,
+      "rotation": 3,
+      "pourquoi": "l'arrosoir de zinc posé sur l'herbe hors de la bordure, à côté du seau, bec tourné vers le carré: on le remplit à la pompe du jardin, quelques pas plus au nord-est",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "arrosoir-mado",
+      "type": "arrosoir-de-zinc",
+      "modele": "watering-can",
+      "x": 263.5,
+      "y": 119.5,
+      "rotation": 2,
+      "pourquoi": "l'arrosoir de Mado au pied de sa bordure sud, bec tourné vers son carré: elle arrose avant de rentrer à la forge; dans l'allée, à trois mètres du seau d'Odette, hors des portillons",
       "regarde": null,
       "acte": 1
     },
