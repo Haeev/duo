@@ -149,13 +149,13 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 *Joué dans deux pièces; chacun entend les mêmes questions dans un ordre différent.*
 
-- AUBIER: Procès-verbal. Votre nom, votre adresse, votre métier. ... Garde de ligne. De quelle ligne ?
+- AUBIER: Procès-verbal. Ton nom, ton adresse, ton métier. ... Garde de ligne. De quelle ligne ?
 - {joueur}: (choix) « La Petite Ligne. » / « Je ne sais plus, il y a eu un train. »
   - AUBIER: La Petite Ligne. Fermée depuis trente ans. Je consigne: deux gardes de ligne, une ligne. Cas rare.
-- AUBIER: Hier, 18 h. Où étiez-vous ? ... Votre moitié dit « à la brasserie ». Vous dites « au parc ». Je note les deux.
+- AUBIER: Hier, 18 h. Où étais-tu ? ... Ta moitié dit « à la brasserie ». Toi, « au parc ». Je note les deux.
 - AUBIER: Procès-verbal: deux inconnus ont dit chacun la vérité, et ne l'ont pas dite pareil. Cas rare.
 - COLONEL (le perroquet): Tentative louable ! Tentative louable !
-- AUBIER: Il imite mes marginales. Je ne l'ai pas encouragé. ... Peu.
+- AUBIER: Il imite mes procès-verbaux. Je ne l'ai pas encouragé. ... Peu.
 
 ### `aubier-ecriture-de-nuit` (étape `ecriture-de-nuit`)
 
@@ -175,24 +175,24 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 - AUBIER (après): Il a dit « 21 h 12 » avec une précision de gare. Les gens qui disent la vérité arrondissent.
 
 **`valcourt-alibi`** (9e)
-- VALCOURT: Je suis parti à 21 h 20. Le veilleur me salue chaque soir. La Rapide de 21 h 25, puis la Ceinture. M'enfin, c'est faisable.
+- VALCOURT: Je suis parti à 21 h 15. Le veilleur me salue chaque soir. La Rapide de 21 h 20, puis la Ceinture. M'enfin, c'est faisable.
 - VALCOURT: Je vous le demande franchement: si j'avais voulu perdre ce registre, je l'aurais mis à la poubelle, pas dans une poche.
 
 **`casimir-alibi`** (3e)
-- CASIMIR: Le service était au bureau. Le service est toujours au bureau. Le veilleur de nuit en témoigne, à 23 h.
+- CASIMIR: Le service était au bureau. Le service est toujours au bureau. Le veilleur l'atteste: pas quitté le 3e de 21 h à 22 h.
 - CASIMIR: Le service a demandé la clé 17 pour une halte. Le service n'a jamais rendu visite à une halte. Il aurait aimé.
 
 ### `isma-indicateur` (étape `indicateur`)
 
 - ISMA: En fait, l'Indicateur se lit comme une partition. La Ceinture, c'est la mélodie. La Rapide, la basse.
 - ISMA: La Ceinture ne tourne que dans un sens. Alors, si tu veux aller aux Quais depuis les Hauteurs, tu fais le tour de la ville.
-- ISMA: Tu vois en petit, en bas ? « Le mardi, la Ceinture de 21 h 12 ne circule pas. » Personne ne lit les petits caractères. Moi si.
+- ISMA: Tu vois en petit, en bas ? « Ceinture de 21 h 12: supprimée jusqu'à nouvel ordre (travaux du pont). » Personne ne lit ça. Moi si.
 - {joueur}: (choix) « Et si on rate la correspondance ? » / « Tu connais tous les horaires par cœur ? »
-  - ISMA: Si tu rates la correspondance, tu apprends la patience. Oui, tous. Sauf ceux de la nuit. La nuit, il y a des surprises.
+  - ISMA: Si tu la rates, tu attends la suivante. Oui, tous. Sauf ceux de la nuit. La nuit, il y a des surprises.
 
 ### `jo-poincon7` et `cyprien-manteau` (étape `poincon-7`)
 
-- JO: Le 21 h 48, mardi ? Ding ! Oui. Un monsieur très poli, un grand carton sous le bras, il a dit merci trois fois.
+- JO: Le 21 h 48 ? Ding ! Oui. Un monsieur très poli, un grand carton sous le bras, il a dit merci trois fois.
 - JO: Descendu aux Hauteurs, 22 h 18. Il avait des lunettes à une seule branche. Je me souviens: il les remontait avec le doigt.
 - CYPRIEN: Un manteau gris, rue des Glycines, tard. Il portait un carton plat. Il a mis une lettre dans la boîte jaune. Pas plus.
 - CYPRIEN: Je n'ai rien dit à personne. On ne m'a rien demandé. C'est ma philosophie.
@@ -211,65 +211,66 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
   - VALCOURT (autre solution): Une autre ? Dites-la. ... Non, pas maintenant. Je la note. J'ai un carnet de solutions. Il est très mince.
 - VALCOURT: Le registre perdu ? Je pensais à un mauvais rangement. M'enfin, si c'est un vol, il me faut quelqu'un qui sache lire de la nuit.
 
-### `tarride-maquette` (bureau de Belair Promotion, Arcades; étape `tarride`)
+### `tarride-maquette` (brasserie, à la table de Valcourt; étape `valcourt-raison`)
 
-- TARRIDE: Entrez. Je ne suis pas contre la Petite Ligne. Je suis pour la suite. Voici Les Terrasses du Rail.
+- TARRIDE: On va co-construire, d'accord ? Je ne suis pas contre la Petite Ligne. Je suis pour la suite. Voici Les Terrasses du Rail.
 - TARRIDE: Quarante logements, un parking, un rond-point. Un très joli rond-point. Vous voyez ? Tout est à l'échelle.
 - TARRIDE: Excusez-moi, je regarde la maquette. ... Non, rien. Une petite locomotive. Elle est restée.
-- > Choix [aux deux]: « Elle est belle, la maquette. » / « Qu'est-ce que tu comptes faire de la locomotive ? »
+- > Choix [aux deux]: « Elle est belle, la maquette. » / « Qu'est-ce que vous comptez faire de la locomotive ? »
   - TARRIDE (belle): Merci. Personne ne me le dit. On me dit « c'est rentable ». C'est très beau, rentable.
   - TARRIDE (locomotive): La locomotive ? ... Je ne sais pas. Je l'ai posée là. Je ne l'ai jamais enlevée. Elle me regarde.
 - TARRIDE: Je ne suis pas votre ennemi. Je suis un monsieur qui fabrique des maquettes et qui ment à sa mère sur sa profession.
 
-### `casimir-haltes` (3e étage; étape `service-des-haltes`)
+### `casimir-haltes` (3e étage, à 11 h; étape `trois-guichets`)
 
 - CASIMIR: Le service est ravi. Le service n'est ravi de rien depuis 1993, mais il apprécie l'occasion.
-- CASIMIR: Trois lettres: la halte d'Aubrune a été rouverte, remboursée, félicitée. Le service ignorait qu'une halte pût livrer.
+- CASIMIR: Trois lettres: la halte d'Aubrune a été rouverte, gratifiée, mise à l'heure d'hiver. Le service ignorait qu'une halte eût des saisons.
 - CASIMIR: Le service a rouvert une halte par erreur. Il en est très heureux. Il n'a jamais vu de halte. Elle a l'air de quoi ?
-- {joueur}: (choix) « Elle a une pendule et une cloche. » / « Elle a des habitants qui t'attendent. »
+- {joueur}: (choix) « Elle a une pendule et une cloche. » / « Elle a des habitants qui vous attendent. »
   - CASIMIR: Une cloche. Le service va l'épingler au mur. Il n'a pas d'avis, mais il a de la place.
 - AUBIER (si présente): Une halte rouverte par la Compagnie elle-même, c'est une ligne qui n'est pas fermée.
 - CASIMIR: Le service remet trois copies certifiées. Une copie de chaque lettre. Le service signe. Le service est une signature.
 
-### `nanou-annonce` (kiosque; étape `nanou-annonce`)
+### `nanou-annonce` (kiosque; étape `trois-guichets`, début)
 
-- NANOU: Hein ? L'annonce ? Je la garde depuis 1971. Le 15 mars, chaque année. Regardez: « La Compagnie recrute deux gardes de ligne. »
-- NANOU: « Logement fourni. Sens de l'heure exigé. » Trente fois la même phrase. Personne n'a répondu. Sauf vous.
+- NANOU: Hein ? L'annonce ? Je la garde depuis trente ans. Le 15 mars, chaque année. Regardez: « La Compagnie recrute deux gardes de ligne. »
+- NANOU: « Logement fourni. Sens de l'heure exigé. » Trente fois la même phrase. Personne n'a répondu. Enfin, je crois.
 - {joueur}: (choix) « Qui paie l'insertion ? » / « C'est exactement notre annonce. »
   - NANOU: Qui paie ? Allez voir Hector, à la Gazette. Moi, je dis rien. On ne dérange pas un homme qui espère.
-- NANOU: Ah, une chose: un monsieur très poli, le mardi, au coin de la rue du Port. Il me salue. Il a des lunettes drôles.
+- NANOU: Ah, une chose: un monsieur très poli me salue chaque matin. Il m'achète un timbre, jamais un journal.
 
-### `hector-annonce` (imprimerie; étape `hector`)
+### `hector-annonce` (imprimerie, tirage de 11 h; étape `trois-guichets`)
 
 - HECTOR: DERNIÈRE MINUTE: vous êtes là. Titre suivant.
 - HECTOR: L'annonce de la Compagnie ? Je l'imprime, je la facture, je ne la lis pas. Un journal ne lit pas ses petites annonces.
 - HECTOR: Ordre permanent. Caisse 512/D. Paraphe: A. C. Chaque mars, depuis trente ans. Jamais un retard.
 - {joueur}: (choix) « A. C., c'est qui ? » / « Il vient la porter ? »
   - HECTOR: A. C. ? Un homme qui paie. Je n'ai jamais cherché plus loin. ... Il porte des lunettes drôles. J'y pense, maintenant.
+- HECTOR: L'ordre arrive par la poste, chaque mars. Oscar passe tous les matins devant la boîte jaune de la Gare. Demandez-lui.
 
-### `la-tournee` (scène, triporteur, 6 h; étape `tournee`)
+### `la-tournee` (scène, triporteur, entre 6 h et 8 h; étape `tournee`)
 
 - OSCAR: Allez, la boîte jaune, deux rues ! Toi, tu pédales. Toi, tu lis. Aucun de vous deux ne regarde l'autre.
 - OSCAR (au lanceur): Maison jaune, à droite, perron en pierre. Pas le balcon. Le perron. Là ! Beau lancer.
 - OSCAR (au pilote): Ralentis, pigeons ! Ils savent lire un ticket de tram, pas un panneau de rue.
-- NARRATION: 6 h 10, rue des Glycines. Un homme en manteau gris glisse une enveloppe dans la boîte jaune. Il remonte ses lunettes.
-- {lanceur}: Il a des lunettes à une seule branche. Il vient d'entrer par la porte du pavillon n° 3.
+- NARRATION: 6 h 55, place de la Gare. Un homme en manteau gris glisse une enveloppe dans la boîte jaune. Il remonte ses lunettes.
+- {lanceur}: Il a des lunettes à une seule branche. Il repart à pied, sans se retourner.
 - {pilote}: Moi, je ne vois que le caniveau. Tu me dis qui c'est.
-- OSCAR: Monsieur Anselme ? Ah, celui-là, je ne l'ai jamais vu autrement que poli. Un monsieur qui dit « pardon » aux pigeons.
+- OSCAR: Celui-là ? Je ne l'ai jamais vu de face. Toujours de dos, toujours poli.
 
-### `aubier-manteau` (étape `manteau-gris`)
+### `aubier-manteau` (commissariat; étape `defaut-du-e`, début)
 
 - AUBIER: Quinze manteaux gris dans mes dossiers. Neuf paires de lunettes à une branche. Je n'ai pas de suspect, j'ai une mode.
 - AUBIER: Autre piste: le voleur a écrit des bons au crayon. Comparez avec toutes les écritures que vous avez. Regardez les lettres elles-mêmes.
-- {joueur}: (choix) « Et si c'était un ami ? » / « Et si c'était quelqu'un qu'on aime bien ? »
-  - AUBIER: Un bon enquêteur n'a pas d'amis. Un meilleur enquêteur n'a que des amis suspects.
+- {joueur}: (choix) « Et si c'était un ami ? » / « On compare les écritures tout de suite ? »
+  - AUBIER: Les amis aussi ont une écriture. C'est même à ça qu'on les reconnaît.
 
 ### `corbiere-fenetre` (bureau 511; étape `bureau-511`)
 
 - CORBIÈRE: Entrez. Excusez-moi, je rangeais. Je range beaucoup, depuis ce matin.
 - {joueur}: « La lettre « e » saute, sur l'ordre de 1987 et sur la lettre d'Émile. Et la façade a une fenêtre de plus. »
 - CORBIÈRE: Vous avez compté les fenêtres. Personne n'a compté les fenêtres depuis la construction.
-- CORBIÈRE: Je ne nierai rien. Je ne suis pas doué pour. Mon alibi tenait avec un tram qui ne roule pas le mardi, vous l'avez vu.
+- CORBIÈRE: Je ne nierai rien. Je ne suis pas doué pour. Mon alibi citait un tram qui ne roule plus, vous l'avez vu.
 - CORBIÈRE: Je dois vous montrer quelque chose, et vous présenter quelqu'un. Voie 9 bis, cette nuit, 5 h 12. Je ne peux pas le dire ici.
 - > Choix [aux deux]: « On y sera. » / « Il y a quelque chose à nous dire maintenant. »
   - CORBIÈRE: Là-bas, vous comprendrez en trois minutes. Ici, je m'embrouille en trente ans.
@@ -277,31 +278,34 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 ## 4. Acte 4 « Le comptable »
 
-### `la-nuit-de-la-voie` (scène à deux, voie 9 bis, 5 h 12; étape `nuit-9bis`)
+### `la-nuit-de-la-voie` (scène, voie 9 bis, 5 h 12; jouable seul; étape `nuit-9bis`)
 
 - NARRATION: 5 h 11. La voie 9 bis, sans une lumière. Corbière, avec son manteau gris et une lampe de poche.
 - CORBIÈRE: Excusez-moi. J'ai honte de commencer par là. Je suis celui qui a supprimé le train. Il y a trente ans.
 - CORBIÈRE: J'avais trente-trois ans. Comptable. Un train de nuit qui ne vendait aucun billet. Je l'ai supprimé par une feuille d'ordre.
-- CORBIÈRE: La nuit même, Émile a quitté son bureau à pied. J'ai compris trop tard que ce train avait des voyageurs.
+- CORBIÈRE: Ils ne payaient pas, alors je les ai rayés. Je n'avais pas demandé où ils allaient. Émile, si. Il est parti à pied.
+- CORBIÈRE: C'était la nuit même, sur la voie, à Aubrune. Le Contrôleur m'a rapporté sa dernière page. Je l'ai reliée au registre: cote 17.
 - {joueur}: (choix) « Qui étaient les voyageurs ? » / « Et le registre ? »
   - CORBIÈRE (voyageurs): Je ne sais pas. Ils ne payaient pas. Ils étaient ponctuels. Ils disaient « merci » en descendant.
   - CORBIÈRE (registre): Je l'ai pris pour qu'on ne le détruise pas. Je l'ai confié au Contrôleur. C'est le seul que je connaisse qui ne perde rien.
-- CORBIÈRE: Depuis, je tape et je poste des lettres. Le Contrôleur me les apporte la nuit, dictées. Émile écrit. Moi, je suis la boîte.
+- CORBIÈRE: Depuis, je tape et je poste des lettres. Le Contrôleur me les passe la nuit, par la fenêtre du 512. Moi, je suis la boîte.
+- CORBIÈRE: Je ne demande pas qui les dicte. Le Contrôleur dit: article 9.
 - NARRATION: 5 h 12. Deux coups de sonnette, venus de nulle part. Les douze horloges se taisent. Dans la brume, un autorail crème.
-- ANATOLE: Hautefonte. Voie 9 bis. Trente ans et quatre minutes de retard. On va encore dire que c'est ma faute.
+- ANATOLE (sur le marchepied): Hautefonte. Voie 9 bis. Quatre minutes de retard. On va encore dire que c'est ma faute.
 - ANATOLE (à Corbière): Vous êtes venu. C'est rare. D'habitude, vous m'envoyez le sac par la fenêtre.
 - CORBIÈRE: J'avais des gardes à vous présenter. Anatole, voici deux gardes. Gardes, voici le Contrôleur.
 - ANATOLE (aux deux): Je les connais. Cartes de ligne, je vous prie. ... Conformes. Poinçon du jour.
+- ANATOLE (si un seul garde montre les deux cartes): L'autre carte sort du coffre, son titulaire dort. Article 7. Je poinçonne les deux.
 - ANATOLE: Article 41: les documents de bord ne sont remis qu'aux titulaires d'une carte de ligne. Le voici. Registre des trains de nuit.
 - NARRATION: Le registre pèse autant qu'un petit chien. Sur la tranche: « 1951 à 1987. N.S.T. »
 - ANATOLE (à Corbière): Vous avez payé. Quelques fois. Pour les autres, je compte.
 - CORBIÈRE: Pas encore, Contrôleur. Pas encore.
-- ANATOLE (aux deux): Complet. Vous êtes deux. Bonne journée. Hautefonte vous attend. Monsieur Lacombe aussi, d'ailleurs.
+- ANATOLE: Complet. Deux cartes, deux gardes. Bonne journée. Hautefonte vous attend.
 - NARRATION: L'autorail repart. Sur le quai, Corbière essuie ses lunettes, qui n'ont qu'une branche.
 
 ### `corbiere-lecture` (étape `lecture`; scène à deux de lecture)
 
-- NARRATION: 6 311 lignes. Chaque nuit, une ligne: « 5.12. V.9b. N.S.T. 14. ». Quatorze voyageurs sans titre, qui avaient l'heure.
+- NARRATION: 6 311 lignes. Une ligne chaque nuit où il a roulé: « 5.12. V.9b. N.S.T. 14. ». Nuit sans titre, quatorze voyageurs à l'heure.
 - {joueur}: « Page 211: « Suppression ordonnée. Non votée. » C'est son écriture. »
 - {moitié}: « Et les procès-verbaux de 1987: aucun vote de fermeture. Aucun. »
 - CORBIÈRE: Je l'ai écrit moi-même: « non votée ». Je me suis dit: quelqu'un le verra. Personne ne lit les registres.
@@ -314,15 +318,22 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 - PRUDENCE: Règlement 31: un dossier, trois pièces, une signature. Si j'ai bien compris, vous avez les trois.
 - ISMA (qui écoute, caché): En fait... j'ai quelque chose. Mais pas ici. Vous voulez bien venir chez moi ?
 
-### `isma-malle` (étape `piece-indicateur`)
+### `firmin-telegramme` et la photo (étape `piece-photo`)
+
+- NARRATION (télégramme, le jour où la lettre arrive à Aubrune): « Lettre reçue. Stop. Photo suit par le 5 h 12. Stop. »
+- NARRATION (suite du télégramme): « J'ai tenu ce registre six semaines. Même écriture. Stop. Firmin. »
+- NARRATION (carnet): La photo arrive demain par le 5 h 12.
+- LUCIE (mot glissé avec la photo): Je ris, mais bon.
+
+### `isma-malle` (Bains à midi ou dépôt des trams à 16 h; étape `piece-indicateur`)
 
 - ISMA: Mon grand-père était cheminot. J'ai sa malle. Dedans, l'Indicateur de 1987.
 - ISMA: Il y a une ligne, en bas: « Ligne N. 5 h 12. Hautefonte. S'il est à l'heure. » Je l'ai lue à huit ans. Personne ne m'a cru.
 - {joueur}: (choix) « Nous, on te croit. » / « Pourquoi tu n'as rien dit ? »
   - ISMA: Parce que personne ne croit un enfant qui connaît les horaires. On pense que j'invente. En fait, j'invente jamais.
-- ISMA: Prenez-le. En fait, c'est à vous. Les horaires sont faits pour être lus par ceux qui partent.
+- ISMA: Prenez-le. Prêté, hein. En fait, je le veux après le conseil.
 
-### `eleonore-banc` (jardin; étape `la-doyenne`)
+### `eleonore-banc` (jardin de la villa, 10 h à 12 h; étape `piece-indicateur`, ou matin du conseil)
 
 - NARRATION: Une villa sous les glycines. Un banc. Une vieille dame qui dort, une canne entre les genoux.
 - ÉLÉONORE: Je dors. Je n'écoute pas moins.
@@ -343,6 +354,7 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 - PRUDENCE: Un dossier. Trois pièces. ... Trois pièces. Je tamponne. Numéro d'enregistrement: 512. ... 513. Je me suis trompée.
 - PRUDENCE: Le conseil se réunit demain, dix heures. Dixième étage. L'ascenseur marche, c'est le seul qui marche.
+- PRUDENCE (si demain est dimanche): Demain, c'est dimanche. Règlement 2: le conseil ne siège pas. Lundi, dix heures.
 - PRUDENCE: Je ne dis rien d'habitude. Je dis: bonne chance. C'est dans le règlement 19. Non, c'est de moi.
 
 ## 5. Acte 5 « Le conseil »
@@ -350,9 +362,9 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 ### `la-repetition` (étape `repetition`)
 
 - AUBIER: Je suis le conseil. J'ai l'air plus patient. Première question: la ligne a-t-elle été fermée régulièrement ?
-- {joueur}: « Le registre dit: « Suppression ordonnée. Non votée. » Les procès-verbaux ne contiennent aucun vote. »
-- AUBIER: Objection de Tarride: un registre n'est pas un vote. Réponse ?
-- {moitié}: « L'absence d'un vote ne se prouve que par le registre des votes. Le voici. »
+- {joueur}: « Le registre dit: « Suppression ordonnée. Non votée. » »
+- AUBIER: Objection: ce registre, c'est le comptable qui l'a écrit. Celui qui a supprimé le train. Réponse ?
+- {moitié}: « Les procès-verbaux, eux, ne sont pas de sa main. Aucun vote. Les deux disent la même chose. »
 - AUBIER: Bien. Deuxième question: la ligne circule-t-elle encore ? ... Vous êtes prêts.
 
 ### `la-veille` (scène, balcon; étape `nuit-d-avant`)
@@ -388,20 +400,21 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 **Manche 3: la Compagnie l'a-t-elle rouverte ?**
 - VALCOURT: Troisième question. Troisième pièce.
-- {joueur}: « Trois lettres du Service des haltes: « la halte d'Aubrune figure de nouveau au tableau des arrêts. »
+- {joueur}: « Une lettre du Service des haltes: « la halte d'Aubrune figure de nouveau au tableau des arrêts. » »
+- {moitié}: « Et les deux autres en appui: la gratification, contresignée par le directeur, et la mise à l'heure d'hiver. »
 - VALCOURT (il lit): « Le service rappelle que les gardes ne sont pas autorisés à donner un prénom aux locomotives. Le service sait qu'il est trop tard. »
 - CASIMIR (debout dans la galerie): Le service n'a pas d'avis. Le service a signé. Il signe encore.
 - NARRATION: Valcourt a changé de couleur. Il regarde Casimir. Il le regarde comme on regarde quelqu'un qu'on avait oublié d'avoir.
 
 **Le témoignage de Corbière** (selon `hautefonte.corbiere.parle`)
 - *(« soi »)* CORBIÈRE: Excusez-moi. Je suis Anselme Corbière. J'ai supprimé le train de nuit en 1987. Je l'ai écrit. C'était un ordre sans vote.
-- CORBIÈRE: J'ai posté des lettres pendant trente ans. Elles sont revenues. Ces deux gardes sont les seuls à avoir répondu.
+- CORBIÈRE: J'ai posté des lettres pendant trente ans. Elles sont revenues.
 - CORBIÈRE: Je ne demande pas pardon. Je demande que la ligne reste ouverte. C'est la seule chose que j'aie jamais voulue.
 - *(« nous »)* {joueur}: « M. Corbière a supprimé le train en 1987, par un ordre sans vote. Il l'a réparé trente ans durant. »
 - {moitié}: « Il a posté des lettres. Il a gardé le registre. Il a tenu une porte ouverte que personne ne lui avait demandé de garder. »
 
 **Le vote**
-- VALCOURT: Je demande la parole. ... Mon père était garde-barrière sur cette ligne. Je le tairai plus longtemps.
+- VALCOURT: Je demande la parole. ... Mon père était garde-barrière sur cette ligne. Je ne le tairai pas plus longtemps.
 - VALCOURT: Je me suis trompé de ligne. Je pensais vendre un terrain. Je vendais un horaire. Je vote contre la fermeture.
 - TARRIDE: Belair Promotion retire son offre. ... Je garde la locomotive, si vous le permettez.
 - VALCOURT: Qui est pour le classement de la Petite Ligne comme ligne en service ? ... Sept voix. Unanimité.
@@ -411,17 +424,19 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 ### `apres-vote` (couloir du 10e)
 
 - VALCOURT: Mon père laissait un lumignon à la barrière. Je le pose à ma fenêtre. Je ne savais pas pour qui. Maintenant, si.
+- VALCOURT: Une ligne en service a des recettes. Les trois cent douze toucheront moins vite, mais ils toucheront. Mon carnet a une ligne de plus.
 - TARRIDE (sans cravate): Vous voulez voir la locomotive de plus près ? Elle est à moi. Je veux dire, elle est à vous.
 - CORBIÈRE: Venez. Au cinquième. Je dois vous ouvrir une porte.
 
 ### `le-classeur` (scène à deux, bureau 511; étape `classeur`)
 
 - NARRATION: Un grand classeur gris, à roulettes, contre le mur du fond. Deux poignées, une de chaque côté.
-- CORBIÈRE: Il faut être deux. Je le sais, j'ai essayé trente ans seul. Il bouge, jamais assez.
+- CORBIÈRE: La nuit, j'entre par la fenêtre, côté voie. La vraie porte, en plein jour, jamais. Il faut être deux. J'ai essayé trente ans seul.
 - {joueur}: « Tire ! »
 - {moitié}: « Pousse ! »
 - NARRATION: Le classeur glisse d'un demi-mètre, se bloque, glisse encore. Derrière, une porte de bois patiné: « 512 ».
-- CORBIÈRE: J'y tape chaque nuit. Je n'avais jamais pu l'ouvrir en plein jour.
+- CORBIÈRE: « Bureau 512: frappez fort. » C'était dans la lettre. Personne n'a jamais frappé. À vous.
+- NARRATION: Trois coups, chacun son tour. Fort. Au troisième, la porte gonflée par trente ans cède.
 
 ### `le-bureau-512` (scène; étape `bureau-512`)
 
@@ -429,11 +444,12 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 - NARRATION: Une pendule arrêtée sur 5 h 12. Au mur, des enveloppes par centaines, rangées par année: « N'habite pas à l'adresse indiquée. »
 - CORBIÈRE: Quatre cent trois lettres. Je les ai gardées. C'était mon métier de comptable: ne jeter aucun chiffre.
 - NARRATION: Sur le bureau, deux billets cartonnés, à vos noms. « Combe-Veilleuse. Aller simple. Valable la nuit. »
-- CORBIÈRE: Il vous attend. Il attend toujours. Je l'ai su dès la première lettre. Je n'ai pas osé le dire.
-- NARRATION: Par la fenêtre, sur le quai, Anatole lève sa casquette. Dans le ciel, la première lueur du jour.
+- CORBIÈRE: On vous attend là-haut. Je l'ai su dès la première lettre. Je n'ai pas osé le dire.
+- NARRATION: Par la fenêtre, la voie 9 bis vide en plein soleil; la douzième horloge, arrêtée.
 
 ### `en-voiture-2` (scène, 5 h 12, voie 9 bis; étape `billets`)
 
+- NARRATION: Sur le marchepied, Anatole lève sa casquette.
 - ANATOLE: Hautefonte. En voiture. Les billets, je vous prie.
 - ANATOLE (poinçonnant): Combe-Veilleuse, aller simple. ... Complet. Deux voyageurs, deux billets, zéro retard.
 - {joueur}: (choix) « Il faut qu'on repasse par Aubrune ? » / « On peut finir ce qu'on a ici d'abord ? »
@@ -448,11 +464,11 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 **`odile-1998`** (révélation, étape `lettre-galtier`)
 - ODILE: Une lettre de ma sœur. Elle veut « acquérir » le Bazar. Je n'ai pas de sœur. Je veux dire, je n'en ai plus.
 - AGLAÉ: Bref, madame Odile, regardez: Mme Pétunia paie en pièces de 2 euros, enveloppe au tilleul. Comme la lettre.
-- ODILE: ... Pétunia. Hortense. C'est le prénom de ma sœur et le nom de sa fleur préférée. ... Vingt ans.
+- ODILE: ... Pétunia. Hortense. C'est le prénom de ma sœur et le nom de sa fleur préférée. ... Trente ans.
 
 **`les-deux-soeurs`** (scène à deux, salon de thé; étape `les-deux-soeurs`)
 - HORTENSE: Divin ! Odile ! ... Vous ici ? Une table pour deux. Elle est toujours réservée. C'est mon seul luxe.
-- ODILE: Tu as acheté mes rubans pendant vingt ans. J'ai cru que c'était la Providence.
+- ODILE: Tu as acheté mes rubans pendant trente ans. J'ai cru que c'était la Providence.
 - HORTENSE: C'était moi. La Providence a mauvais goût, je suis meilleure.
 - > Choix [À DEUX]: « Un rayon Pivoine chez Galtier. » / « Deux vitrines qui se saluent. »
   - ODILE (rayon): Mon nom sous le sien ? ... Oui. À condition que ce soit la vitrine du fond.
@@ -463,11 +479,11 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 **`aubier-consultant`**
 - AUBIER: Voici votre carte. Elle ne donne droit à rien, mais elle fait très bien dans un portefeuille.
 - AUBIER: Trois affaires en attente: des chaussures gauches, une statue, un perroquet. Classées « sans suite ». Par pudeur.
-- AUBIER (en regardant son carnet fermé): Ne l'ouvrez pas. C'est un registre de choses que je ne dois pas dire. Hautes choses.
+- AUBIER (en regardant son carnet fermé): Ne l'ouvrez pas. C'est un registre de choses que je ne dois pas dire. Ni écrire, d'ailleurs.
 
 **`pirate`** (Éloi, enquête 1)
 - ÉLOI: Pirate ? Il est gaucher. Il ne prend que les gauches. Je lui ai dit: la droite est plus lourde, il m'a répondu par un miaulement.
-- ÉLOI: Dix-neuf chaussures sous la *Marguerite*. Une vieille chaussure de bal, aussi. Je ne sais pas à qui. Je ne demande jamais.
+- ÉLOI: Dix-neuf chaussures sous la *Marguerite*. Une vieille chaussure de bal, aussi. Je ne demande jamais. Pied gauche, pas de chagrin.
 - AUBIER: Procès-verbal: affaire classée, sans suite. Cause: gaucher.
 
 **`philibert-avoue`** (enquête 2)
@@ -493,14 +509,15 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 **`colombe-panique`**
 - COLOMBE: Mesdames, messieurs... pardon. Le feuilleton s'arrête à l'avant-dernier épisode. L'auteur a disparu. Moi aussi, un peu.
-- COLOMBE: Chaque nuit depuis 1974, la ville écoute Mme Valentine choisir entre Gaston et Gontran. Elle n'a jamais choisi.
+- COLOMBE: Chaque nuit depuis trente ans, la ville écoute Mme Valentine choisir entre Gaston et Gontran. Elle n'a jamais choisi.
 - COLOMBE: Les lettres affluent. Il faut une fin. Et quelqu'un qui la joue. Vous avez des voix, des mains, de la bonne volonté ?
 
 **`edouard-cave`** (cabaret)
 - ÉDOUARD: Je suis Monsieur Éd., le pianiste. Je n'ai jamais écrit un feuilleton. Je suis un homme très discret et très menteur.
-- ÉDOUARD: Je ne peux pas finir. Si Mme Valentine choisit, Édith n'aura plus rien à écouter de moi. Elle est sourde. Elle me lit à voix haute.
-- ÉDOUARD: Je ne la connais pas. Elle habite en dessous, dans mon immeuble. Quarante ans, jamais un bonjour. Je lui écris la nuit.
-- {joueur}: (choix) « Laisse la ville choisir. » / « Dis-lui bonjour. »
+- ÉDOUARD: Je ne peux pas finir. Si Mme Valentine choisit, Édith n'aura plus rien à lire de moi. Elle est sourde. Elle me lit à voix haute.
+- ÉDOUARD: Édith était la voix de Mme Valentine, autrefois. Elle habite sous les glycines, à deux maisons de chez moi.
+- ÉDOUARD: Depuis qu'elle n'entend plus, je n'ose plus lui dire bonjour. Je lui écris la nuit, pour la réentendre lire.
+- {joueur}: (choix) « Laissez la ville choisir. » / « Dites-lui bonjour. »
   - ÉDOUARD: ... La ville. D'accord. C'est plus facile. Le bonjour, je l'écrirai dans le dernier épisode.
 
 **`le-direct`** (extraits du script, scène à deux; étape `le-direct`)
@@ -539,7 +556,7 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 **`lazare-secret`**
 - LAZARE: Il ne reviendra pas, Marius. Mais s'il savait qu'on joue ses airs, il viendrait en tram.
-- LAZARE: Une contrebasse, ça ne se joue pas. Ça se fréquente. Et ça se pardonne.
+- LAZARE: Il jouait andante. Moi, ma non troppo. À nous deux, ça faisait un voisinage.
 
 ### Le dernier numéro
 

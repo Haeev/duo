@@ -51,20 +51,20 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 **1. Maurice Valcourt, 58 ans, directeur général de la Compagnie** (bureau du 9e, `gare-siege`).
 - **Caractère.** Courtois, harassé, honnête. Il ne veut pas détruire la Petite Ligne: il veut payer les retraites de 312 cheminots dont le fonds est vide. Parle en « perspectives » et en « transparence », dit « m'enfin » quand il est dépassé. Ne ment jamais, ne sait pas s'excuser.
 - **Répliques types.** « Pour être tout à fait transparent, je n'ai aucune idée de qui vous êtes. Cela dit, vous avez l'air gentils. » / « Une ligne qui ne rapporte rien est une jolie phrase. Moi, j'ai trois cent douze retraites. » / « M'enfin ! Un directeur ne devrait jamais être surpris. J'en suis à ma quatrième fois ce matin. »
-- **Journée.** 7 h 30 arrive au siège (à pied depuis les Hauteurs, par la Ceinture); 8 h à 12 h au 9e; 12 h à 13 h 30 brasserie, table du fond, soupe du jour; 14 h à 17 h réunions (conseil, Tarride); 17 h 30 tour de l'Horloge (il monte regarder les voies, seul); 19 h rentre; samedi matin au siège; dimanche: parc des Hauteurs.
+- **Journée.** 7 h 30 arrive au siège par la Ceinture (il habite aux Hauteurs, près du parc, à l'autre bout du quartier de la rue des Glycines); 8 h à 12 h au 9e; 12 h à 13 h 30 brasserie, table du fond, soupe du jour, avec Tarride (qui apporte un coin de sa maquette); 14 h à 17 h réunions (conseil, Tarride); 17 h 30 tour de l'Horloge (il monte regarder les voies, seul); 19 h rentre; samedi matin au siège; dimanche: parc des Hauteurs.
 - **Adore:** le pain d'Aubrune; aime: soupe aux herbes, tarte aux pommes; déteste: le sandwich.
 - **Secret.** (2 cœurs) Son père était garde-barrière sur la Petite Ligne, dans une halte « que la Compagnie a rayée de ses cartes ». (4 cœurs) Chaque soir il pose un lumignon à sa fenêtre: « Mon père en laissait un. Je ne sais pas pour qui. »
-- **Liens.** Voisin de loin de Corbière (même rue); le promoteur le met mal à l'aise; Éléonore de Saint-Vallier l'impressionne. **Avec Aubrune:** il a signé, sans le lire, la lettre de gratification du Service des haltes.
+- **Liens.** Voisin de loin de Corbière (même quartier des Hauteurs, pas la même rue: ils se saluent sans se parler); le promoteur le met mal à l'aise; Éléonore de Saint-Vallier l'impressionne. **Avec Aubrune:** il a contresigné, sans le lire, le mandat de gratification du Service des haltes.
 - **Arc.** Printemps: déterminé. Été: ébranlé. Automne: il écoute. Hiver: il devient le protecteur discret de la ligne et monte la déco de la tour de l'Horloge aux Vitrines.
 
 **2. Anselme Corbière, 63 ans, archiviste en chef** (bureau 511, archives).
 - **Caractère.** Obligeant jusqu'à la gêne, effacé, il s'excuse avant de parler, griffonne des marginales drôles sur chaque document. Il a l'air de n'avoir jamais rien fait de mal et passe sa vie à réparer. Il est le meilleur ami que les gardes aient à Hautefonte, et le voleur.
-- **Répliques types.** « Excusez-moi, je ne voudrais pas vous déranger... mais vous dérangez très peu. Entrez. » / « Une marginale ? Oui. C'est ma seule fantaisie. Les cotes ne s'en plaignent pas. » / « Le service des archives regrette de n'avoir plus rien à archiver depuis 1990. Il a de la place. »
-- **Journée.** 7 h arrive à pied, descend aux archives; 9 h à 17 h archives et salle de lecture; 12 h déjeuner d'un sandwich dans la salle Ouest (« la lecture ne s'arrête pas »); 17 h à 19 h bureau 511 (il dit qu'il range); 19 h à 20 h tram (Ceinture) jusqu'aux Hauteurs, pavillon n° 3; 22 h à 23 h 30 il revient au siège sur la pointe des pieds (il tape à la machine dans le bureau 512, ce que personne ne sait); 5 h 12: voie 9 bis, il remet un sac postal au Contrôleur. Dimanche: jardinage à son pavillon.
+- **Répliques types.** « Excusez-moi, je ne voudrais pas vous déranger... mais vous dérangez très peu. Entrez. » / « Une marginale ? Oui. C'est ma seule fantaisie. Les cotes ne s'en plaignent pas. » / « Les archives regrettent de n'avoir plus rien à archiver depuis 1990. Elles ont de la place. »
+- **Journée.** 5 h 12 échange le sac postal par la fenêtre du 512 (côté voie 9 bis), dans les deux sens, avec Anatole resté sur le marchepied; vers 6 h 55 poste une lettre à la boîte jaune de la place de la Gare (levée de 8 h), puis entre au siège; 7 h descend aux archives; 9 h à 17 h archives et salle de lecture; 12 h déjeuner d'un sandwich dans la salle Ouest (« la lecture ne s'arrête pas »); 17 h à 19 h bureau 511 (il dit qu'il range); 19 h à 20 h tram (Ceinture) jusqu'aux Hauteurs, pavillon n° 3; le soir il poste une lettre à la boîte jaune du coin de la rue des Glycines; 23 h 30 dernière rame de la Ceinture aux Hauteurs, 23 h 40 à la Gare, puis il entre au siège sur la pointe des pieds par la fenêtre du 512 (escalier de secours en fonte depuis la voie 9 bis) et tape à la machine toute la nuit, ce que personne ne sait. Dimanche: jardinage à son pavillon.
 - **Adore:** une plume de héron (il écrit à la plume); aime: thé noir, soupe aux herbes, carte postale d'Aubrune; déteste: le goujon (« trop d'arêtes pour un homme poli »).
 - **Secret.** (2 cœurs) Il a été comptable: il a écrit l'ordre de suppression du train de nuit, la veille de la fermeture. (4 cœurs) Depuis trente ans il poste les lettres d'Émile et paie l'annonce du recrutement chaque mars par un ordre permanent, qu'il a « oublié » d'annuler.
 - **Liens.** Respecte Valcourt, qu'il a connu stagiaire; Prudence l'adore; Aubier l'a toujours trouvé « louche et charmant ». **Avec Aubrune:** il connaît Firmin par ses lettres; c'est lui qui tape les lettres d'Émile (voir le fichier 09, ponts).
-- **Arc.** Printemps: serviable, tendu. Été: il se confesse. Automne: chef du bureau 512, plus léger. Hiver: il invite les gardes à lire les 400 lettres retournées au coin du poêle du 512.
+- **Arc.** Printemps: serviable, tendu. Été: il se confesse. Automne: chef du bureau 512, plus léger. Hiver: il invite les gardes à lire les 403 lettres revenues au coin du poêle du 512.
 
 **3. Prudence Lagrange, 49 ans, chef du personnel, guichet des badges** (hall du siège).
 - **Caractère.** Rigoriste adorable. Chaque situation a un règlement; elle est heureuse quand il y en a un, et plus encore quand il y en a deux qui se contredisent. Parle en articles, sourit à contretemps.
@@ -78,15 +78,15 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 **4. Casimir Lebon, 52 ans, le Service des haltes** (bureau du 3e, 400 dossiers).
 - **Caractère.** Rêveur discret, seul dans un service qui a compté 40 employés. Il parle de lui à la troisième personne (« le service »), comme dans les lettres reçues à Aubrune. Heureux comme un enfant dès qu'une halte écrit.
 - **Répliques types.** « Le service est ravi. Le service n'est ravi de rien depuis 1993, mais le service apprécie l'occasion. » / « Aubrune a douze lignes livrées. Le service ignorait qu'une halte pût livrer. » / « Le service n'a pas d'avis. Le service a des archives. C'est mieux. »
-- **Journée.** 8 h 30 à 12 h son bureau; 12 h déjeuner à la brasserie; 13 h à 17 h courrier des haltes; 17 h 30 il épingle la carte de la ligne; soir: tram jusqu'au Port, promenade (il aime l'eau); lundi: remet la **commande du service** (fichier 08).
+- **Journée.** 8 h 30 à 12 h son bureau (il reçoit à 11 h); 12 h déjeuner à la brasserie; 13 h à 17 h courrier des haltes; 17 h 30 il épingle la carte de la ligne; soir: tram jusqu'au Port, promenade (il aime l'eau); lundi: remet la **commande du service** (fichier 08).
 - **Adore:** un œuf frais d'Aubrune (« le service n'avait jamais vu un œuf d'une halte »); aime: pain, carte postale; déteste: le téléphone.
 - **Secret.** (2 cœurs) Il n'a jamais vu une halte. (4 cœurs) C'est lui qui a écrit les trois lettres du service: c'est lui qui, sans le savoir, a **rouvert** la halte d'Aubrune: la Compagnie l'a reconnue par écrit.
-- **Liens.** Prudence, qui lui prête des horaires; Valcourt, qui ne sait pas qu'il existe; Rosalie, dont il lit les bons de livraison. **Avec Aubrune:** il a écrit la lettre de gratification, d'horaire d'hiver et celle de la halte rouverte (`lettres/compagnie-*.json`).
+- **Liens.** Prudence, qui lui prête des horaires; Valcourt, qui ne sait pas qu'il existe; Rosalie, dont il lit les bons de livraison. **Avec Aubrune:** il a écrit les trois lettres du Service des haltes (`lettres/compagnie-*.json`): la réouverture (« la halte figure de nouveau au tableau des arrêts »), la gratification (mandat contresigné par le directeur Valcourt) et la mise à l'heure d'hiver.
 - **Arc.** Printemps: timide. Été: il demande à voir une halte. Automne: il prend le train du samedi avec Rosalie. Hiver: il a épinglé trois épingles de plus.
 
 **5. Léonce Bardet, 56 ans, patron de la brasserie du Terminus** (`gare-brasserie`).
 - **Caractère.** Tonnant, généreux, ancien chauffeur de locomotive passé aux fourneaux. Hurle ses ordres en vieux français de cuisine et pleure à l'oignon. Il engage toujours deux serveurs de trop.
-- **Répliques types.** « Ça sort ! Ça sort, ça sort, ça sort ! ... Oui, ça sort. » / « Mon sandre est meilleur que votre histoire. Mais votre histoire est belle. » / « Une brasserie, c'est un train qui ne bouge pas. Tout le monde monte, personne ne descend. »
+- **Répliques types.** « Ça sort ! Ça sort, ça sort, ça sort ! ... Oui, ça sort. » / « Mon sandre est meilleur que votre histoire. Mais votre histoire est belle. » / « Chez moi, tout le monde monte et personne ne descend. On dirait un train qui ne bouge pas. »
 - **Journée.** 6 h marché aux Halles; 7 h ouvre; 9 h à 11 h 30 préparation; 12 h à 14 h coup de feu (**Midi pile**); 14 h à 18 h cuisine tranquille; 19 h à 21 h service du soir (semaine); 22 h ferme; dimanche: messe de la gare (il n'y va pas, il y livre).
 - **Adore:** le sandre; aime: tarte aux pommes, œuf roux; déteste: une assiette qui revient en cuisine.
 - **Secret.** (2 cœurs) Il ne sait pas lire les recettes: il les connaît par cœur. (4 cœurs) Chaque nuit il laisse sur la table du fond un couvert et une assiette: « Pour qui arrive en retard. » La table des oubliés; l'assiette est vide chaque matin.
@@ -95,7 +95,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 
 **6. Nanou Quinton, 78 ans, kiosquière** (`gare-kiosque`).
 - **Caractère.** Sourde d'une oreille (celle qui l'arrange), maligne comme un renard, parle fort, s'interrompt pour dire « Hein ? », entend les bruits de la ville dans l'ordre. Elle sait où chacun achète son journal, et ce qu'il en dit.
-- **Répliques types.** « Un plan ? Ça fait un euro. Et un conseil gratuit: ne demandez jamais le chemin à un cheminot. » / « Hein ? Ah, vous cherchez Aubier ! Elle est aux Quais, avec son perroquet. Il parle mieux qu'elle. » / « Je garde tout. Les annonces depuis 1971. Chaque mars, la même. Regardez. »
+- **Répliques types.** « Un plan ? Un euro. Les gardes ne paient pas le premier plan. Et un conseil gratuit: ne demandez jamais le chemin à un cheminot. » / « Hein ? Ah, vous cherchez Aubier ! Elle est aux Quais, avec son perroquet. Il parle mieux qu'elle. » / « Je garde tout. Les annonces depuis trente ans. Chaque mars, la même. Regardez. »
 - **Journée.** 5 h 30 ouvre, trie les journaux; 7 h à 10 h pointe; 10 h à 12 h lit; 12 h déjeuner (sandwich de Léonce); 14 h à 18 h; 18 h à 21 h dernière pointe; 21 h ferme, rentre rue du Port; dimanche 6 h à 13 h.
 - **Adore:** les plumes; aime: carte postale, tarte, œuf; déteste: le bruit d'un klaxon.
 - **Secret.** (2 cœurs) Elle garde un exemplaire de chaque annonce de recrutement de la Compagnie depuis trente ans, le même texte chaque 15 mars. (4 cœurs) Elle sait qui paie: elle a suivi l'homme qui apporte l'ordre, un mardi, et elle l'a laissé faire. « On ne dérange pas un homme qui espère. »
@@ -104,7 +104,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 
 **7. Lazare Pinsard, 71 ans, voisin du dessous** (`gare-cite`, 4e étage).
 - **Caractère.** Bougon, poète malgré lui, contrebassiste de cabaret à la retraite. Il compte tout en tempos (« andante », « ma non troppo »). Il tape au plafond à 22 h; on croit qu'il proteste.
-- **Répliques types.** « Vous jouez trop vite. Non, pas vous: ce qu'il y a au bout. Le tempo. Écoutez. » / « Je ne dors pas. J'attends que quelqu'un joue juste. » / « Une contrebasse, ça ne se joue pas, ça se fréquente. »
+- **Répliques types.** « Vous jouez trop vite. Non, pas vous: ce qu'il y a au bout. Le tempo. Écoutez. » / « Je ne dors pas. J'attends que quelqu'un joue juste. » / « Ma contrebasse et moi, on se fréquente depuis cinquante ans. Elle ne m'a jamais dit son avis. »
 - **Journée.** 9 h café à la brasserie; 10 h à 12 h son salon, la contrebasse sous un drap; 14 h à 18 h promenade au parc; 19 h dîne seul; 22 h tape au plafond (la mesure); 23 h au lit. Dimanche: Puces (il cherche une partition).
 - **Adore:** une partition ancienne; aime: soupe, pain; déteste: le silence, qu'il ne dit jamais.
 - **Secret.** (2 cœurs) Il ne proteste pas: il bat la mesure à contretemps. (4 cœurs) Il joue depuis trois ans avec la musique de Marius, l'ancien locataire du cinquième, parti vivre au bord de la mer, qui jouait de l'accordéon. Il attend le même air.
@@ -114,7 +114,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 **8. Joséphine « Jo » Adjovi, 45 ans, conductrice de la Ceinture** (`gare-tram`).
 - **Caractère.** Chaleureuse, ponctuelle comme un balancier, adore sa ville et sa motrice n° 7, qu'elle appelle Gisèle. Annonce chaque arrêt avec une petite phrase différente. N'a jamais été en retard, sauf le jeudi.
 - **Répliques types.** « Gare. Tout le monde descend. Les valises aussi, c'est mieux. » / « Ding ! Ça, c'est Gisèle. Elle dit bonjour, mais elle ne le pense pas. » / « Le 7 est en retard le jeudi. C'est Isma qui l'a prévu. Il est dans mon dos, je le sens. »
-- **Journée.** 5 h 30 prise de service au dépôt; 6 h à 14 h Ceinture; 14 h pause à la brasserie; 15 h à 22 h Ceinture; dimanche: Rapide. 22 h dernière rame, nettoie sa motrice.
+- **Journée.** Le matin, la Ceinture est conduite par une autre conductrice; 14 h mange à la brasserie avant son service; 14 h 45 prise de service au dépôt; 15 h à minuit Ceinture (dernière rame de 23 h), puis elle nettoie sa motrice; dimanche: Rapide.
 - **Adore:** les remerciements; aime: pain, œuf, pivoine; déteste: les passagers qui courent derrière le tram sans lever la main.
 - **Secret.** (2 cœurs) Elle compte chaque « merci » qu'on lui dit: 41 872. (4 cœurs) Elle ne descend jamais de sa motrice la nuit de la fin d'année: « C'est la plus belle nuit pour rouler. »
 - **Liens.** Isma (son passager clandestin), Mamadou (son beau-frère, pas officiel), Léonce. **Avec Aubrune:** elle connaît Rosalie (même dépôt).
@@ -123,9 +123,10 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 **9. Ismaël « Isma » Keïta, 11 ans, fan d'horaires** (`gare-tram`, Bains).
 - **Caractère.** Pédant adorable, enfant de l'Indicateur: tous les horaires de la Ceinture en tête, le prénom de chaque conductrice, le numéro de chaque motrice. Dit « En fait, » avant chaque phrase.
 - **Répliques types.** « En fait, le 7 est en retard le jeudi de neuf secondes. Neuf. Pas dix. » / « En fait, ton billet est périmé. Je peux te l'échanger. En fait, non. » / « En fait, si tu prends la Rapide, tu gagnes trois minutes. Mais tu perds la vue du canal. »
-- **Journée.** 8 h école (rue du Port); 12 h déjeuner aux Bains; 16 h dépôt des trams; 17 h tram avec Jo; 18 h Bains; samedi: toute la Ceinture, deux fois; dimanche: les Puces (il cherche des Indicateurs).
+- **Journée.** 8 h école (rue du Port); midi déjeuner aux Bains; 16 h dépôt des trams (on le trouve aux Bains à midi ou au dépôt à 16 h); 17 h tram avec Jo; 18 h Bains; samedi: toute la Ceinture, deux fois; dimanche: les Puces (il cherche des Indicateurs).
 - **Adore:** un vieil Indicateur; aime: ticket ancien, pain; déteste: l'école (« c'est mal horodaté »).
-- **Secret.** (2 cœurs) Il sait que sa famille a un grand-père cheminot. (4 cœurs) Dans sa malle: l'**Indicateur de 1987**, avec une ligne N (nuit) qui n'existe nulle part ailleurs: « 5 h 12. Hautefonte. S'il est à l'heure. » Il l'a lue à huit ans et n'en a parlé à personne: personne ne croit un enfant.
+- **Histoire (pas un secret).** Dans sa malle: l'**Indicateur de 1987**, avec une ligne N (nuit) qui n'existe nulle part ailleurs: « 5 h 12. Hautefonte. S'il est à l'heure. » Il l'a lue à huit ans; personne ne croit un enfant. Il le prête aux gardes et le veut de retour après le conseil: il ne le donne plus.
+- **Secret.** (2 cœurs) Il sait que sa famille a un grand-père cheminot. (4 cœurs) Il chante faux, et il le sait: il récite les horaires à mi-voix, sur l'air de la cloche de Jo, pour ne pas avoir peur dans le tunnel du canal. « Un enfant qui récite n'a pas peur. En fait, si. Mais moins. »
 - **Liens.** Mamadou (père), Jo, Prudence (qui lui prête un Indicateur), Oscar. **Avec Aubrune:** Armand lui écrirait comme à un ancien élève (il a le même tic).
 - **Arc.** Printemps: autoritaire. Été: assistant de l'enquête. Automne: il lit les horaires à la radio. Hiver: il prend la Ceinture seul pour la première fois.
 
@@ -160,7 +161,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 
 **13. Mamadou Keïta, 51 ans, directeur des Bains du Port.**
 - **Caractère.** Joyeux, sifflet à la bouche, ancien trompettiste devenu maître-nageur. Dit « Pas de course au bord du bassin ! » même sans bassin. Père d'Isma.
-- **Répliques types.** « Pas de course ! ... Pardon, c'est un réflexe. Tu es propre ? Je dis ça avec amour. » / « Une douche, c'est un petit voyage. Quatre-vingts centimes, aller seulement. » / « J'ai un souffle d'enfer. C'est pour ça qu'on m'a donné le sifflet. »
+- **Répliques types.** « Pas de course ! ... Pardon, c'est un réflexe. Tu es propre ? Je dis ça avec amour. » / « Quatre-vingts centimes la douche, aller seulement. On en revient neuf. » / « J'ai un souffle d'enfer. C'est pour ça qu'on m'a donné le sifflet. »
 - **Journée.** 6 h 30 ouvre; 7 h à 12 h; 12 h déjeuner avec Isma; 14 h à 19 h; 20 h ferme; samedi 22 h bain de minuit.
 - **Adore:** un savon parfumé; aime: pain, œuf; déteste: la fumée.
 - **Secret.** (2 cœurs) Il ne sait pas nager. (4 cœurs) Il vous demande une leçon, de nuit, dans le bassin tiède, pour que son fils ne le sache pas.
@@ -169,8 +170,8 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 
 **14. Oscar Delbecque, 26 ans, chef des porteurs de la Gazette.**
 - **Caractère.** Énergique, siffle les adresses comme des noms de chiens, ne marche jamais. Roule à toute allure, ralentit pour les vieilles dames.
-- **Répliques types.** « Allez, la boîte jaune, deux rues ! » / « Un triporteur, c'est un cheval avec des opinions. » / « Tu veux de l'élan ? Je te prête mon dos. » (en parlant du triporteur)
-- **Journée.** 5 h imprimerie; 6 h à 8 h tournée; 9 h à 12 h livraison de la brasserie; 14 h à 17 h entraînement du Circuit; samedi 16 h course; dimanche: Puces.
+- **Répliques types.** « Allez, la boîte jaune, deux rues ! » / « Mon triporteur a des opinions. Je les respecte, surtout dans les virages. » / « Tu veux de l'élan ? Je te prête mon dos. » (en parlant du triporteur)
+- **Journée.** 5 h imprimerie; 6 h à 8 h tournée (créneau unique: départ du garage des triporteurs de l'imprimerie des Quais, chemin de halage, boîte jaune de la place de la Gare vers 6 h 55); 9 h à 12 h livraison de la brasserie; 14 h à 17 h entraînement du Circuit; samedi 16 h course; dimanche: Puces.
 - **Adore:** un gâteau; aime: friture, œuf; déteste: la pluie sur ses chaussures.
 - **Secret.** (2 cœurs) Il porte chaque matin un exemplaire de la Gazette à une adresse qui n'est pas abonnée. (4 cœurs) C'est chez Édith Sauvage, la voix de la radio autrefois: « Elle n'entend plus. Elle lit le journal à voix haute chaque matin. »
 - **Liens.** Hector, Nanou, Édith. **Avec Aubrune:** Lucie la factrice l'admire.
@@ -178,8 +179,8 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 
 **15. Hector Brunet, 59 ans, rédacteur en chef et imprimeur de la Gazette.**
 - **Caractère.** Bourru, taché d'encre jusqu'aux coudes, parle en titres (« DERNIÈRE MINUTE: il pleut »). Aime la rotative plus que ses enfants (qui l'aiment aussi).
-- **Répliques types.** « DERNIÈRE MINUTE: vous êtes là. Titre suivant. » / « Un journal ne ment pas. Il se trompe, c'est plus élégant. » / « La rotative est vieille. Moi aussi. Aucun de nous deux n'a encore cassé. »
-- **Journée.** 4 h 30 rotative; 6 h départ des porteurs; 8 h à 12 h rédaction; 14 h à 18 h bouclage; 19 h café; dimanche: relit.
+- **Répliques types.** « DERNIÈRE MINUTE: vous êtes là. Titre suivant. » / « Mon journal ne ment jamais. Il se trompe parfois, avec élégance. » / « La rotative est vieille. Moi aussi. Aucun de nous deux n'a encore cassé. »
+- **Journée.** 4 h 30 rotative; 6 h départ des porteurs; 8 h à 12 h rédaction (11 h: il tire la Gazette); 14 h à 18 h bouclage; 19 h café; dimanche: relit.
 - **Adore:** une carte postale d'ailleurs; aime: tarte, café; déteste: la faute d'orthographe.
 - **Secret.** (2 cœurs) La Gazette perd de l'argent, il pense fermer. (4 cœurs) Chaque mars il imprime la même petite annonce de la Compagnie, payée par la même caisse, et il ne l'a jamais lue.
 - **Liens.** Nanou, Oscar, Colombe (rivale amicale). **Avec Aubrune:** il a publié le brochet des pêcheurs.
@@ -192,7 +193,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 - **Répliques types.** « Nous sommes en inventaire permanent. C'est un état, pas un défaut. » / « Papa disait: une vitrine est une promesse. Je tiens mes promesses lentement. » / « Un client ? Entrez, entrez. Ne regardez pas la poussière, elle est d'époque. »
 - **Journée.** 8 h ouvre; 9 h à 12 h; 12 h déjeuner derrière le comptoir; 13 h à 18 h; 18 h ferme; soir: lit au-dessus du magasin; dimanche: pas ouverte, elle regarde la vitrine du dedans.
 - **Adore:** une pivoine; aime: tarte, ruban; déteste: la remarque « c'est joli, mais c'est vieux ».
-- **Secret.** (2 cœurs) La vitrine n'a pas changé depuis 1998. (4 cœurs) Elle attend sa sœur Hortense, avec qui elle faisait la vitrine chaque saison. Elle ne la changera qu'à deux.
+- **Secret.** (2 cœurs) La vitrine n'a pas changé depuis trente ans. (4 cœurs) Elle attend sa sœur Hortense, avec qui elle faisait la vitrine chaque saison. Elle ne la changera qu'à deux.
 - **Liens.** Hortense (sœur), Philibert, Aglaé. **Avec Aubrune:** Solange lui écrit pour une réédition de rubans.
 - **Arc.** Printemps: braderie. Été: vitrine du voyage. Automne: elle reçoit sa sœur. Hiver: les Vitrines.
 
@@ -208,7 +209,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 **18. Philibert Moineau, 72 ans, étalagiste retraité.**
 - **Caractère.** Grand seigneur, parle comme un metteur en scène (« Lumière ! », « Plus de silence ! »), a quitté Galtier le jour où l'on a remplacé sa vitrine par un mur blanc avec un prix.
 - **Répliques types.** « Une vitrine, mon enfant, est une scène. Il faut un début, une péripétie et une fin. Le reste est du rayonnage. » / « Lumière ! Plus de lumière sur le canard. Il a un rôle. » / « J'ai juré de ne plus toucher une vitrine. Une statue n'est pas une vitrine. »
-- **Journée.** 9 h bar de la place; 10 h à 12 h Puces (il cherche des accessoires); 14 h parc; 17 h bar; 23 h au square du Chardon, il pose sa « statue ».
+- **Journée.** 9 h bar de la place; 10 h à 12 h chez lui; du mardi au samedi, 14 h à 18 h il chine à la brocante de Marcel (accessoires); le dimanche, aux Puces; lundi: parc; 18 h bar; 23 h au square du Chardon, il pose sa « statue ».
 - **Adore:** un vieux mannequin; aime: tarte, café; déteste: les murs blancs.
 - **Secret.** (2 cœurs) Il change la pose de la Gantière chaque nuit. (4 cœurs) Il le fait pour les passagers de la dernière rame de nuit: Jo en est le public.
 - **Liens.** Odile (amie), Hortense (rancune), Marcel (fournisseur d'accessoires), Jo. **Avec Aubrune:** Solange (théâtre, ancienne collègue de couloirs).
@@ -226,7 +227,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 **20. Marcel Abitbol, 66 ans, brocanteur.**
 - **Caractère.** Bavard, conteur, chaque objet de sa brocante a une histoire qu'il invente; il ne vend jamais ce qu'il aime. Parle comme on feuillette.
 - **Répliques types.** « Cet objet ? Un diplomate l'a perdu en 1937. Ou alors c'est un cuiller, je ne sais plus. » / « Je ne vends pas: je confie. Vous me rapporterez le prix, c'est un détail. » / « Ça vaut cher, ça ? Ça vaut ce que ça raconte. »
-- **Journée.** 9 h Puces ou brocante; 14 h à 18 h boutique; 19 h dîner; soir: il s'exerce sur son balcon face à la crèmerie; dimanche 8 h à 18 h Puces.
+- **Journée.** Du mardi au samedi, 14 h à 18 h brocante (le matin il trie, sans ouvrir); lundi fermé; 19 h dîner; soir: il s'exerce sur son balcon face à la crèmerie; dimanche 8 h à 18 h Puces.
 - **Adore:** un objet ancien avec une inscription; aime: tarte, café; déteste: marchander.
 - **Secret.** (2 cœurs) Il garde un lot d'**objets trouvés de la Gare** acheté aux enchères en 1988, sans l'avoir trié. (4 cœurs) Il répète depuis onze ans une demande en mariage pour Raymonde, devant un perroquet qui l'écoute par la fenêtre.
 - **Liens.** Raymonde (secret), Lazare (disques), Philibert (accessoires). **Avec Aubrune:** il s'approvisionne de « vieilles pièces » d'Aubrune.
@@ -234,7 +235,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 
 **21. Zita Marchetti, 46 ans, patronne du cabaret Le Moineau Gris.**
 - **Caractère.** Théâtrale, chaleureuse, drôle; chante en servant, rit en comptant. Dit « mes chéris » à tous, y compris à ceux qu'elle ne connaît pas.
-- **Répliques types.** « Mes chéris, un cabaret est un salon où l'on se trompe en public. Bienvenue. » / « La scène est à vous. Elle ne mord pas. Elle a juste des clous. » / « Une valse ? Pas celle-là. Celle-là, je la connais trop pour la danser. »
+- **Répliques types.** « Mes chéris, ici on se trompe en public, c'est la maison qui veut ça. Bienvenue. » / « La scène est à vous. Elle ne mord pas. Elle a juste des clous. » / « Une valse ? Pas celle-là. Celle-là, je la connais trop pour la danser. »
 - **Journée.** 11 h marché; 14 h répétitions; 17 h préparation; 20 h à 1 h cabaret; mardi à samedi; dimanche: repos.
 - **Adore:** une valse qu'elle ne connaît pas; aime: gâteau, fleur; déteste: le silence avant le rideau.
 - **Secret.** (2 cœurs) Elle a grandi « là-haut, dans la montagne, à la Combe ». (4 cœurs) Elle devait danser la dernière valse d'un bal, à seize ans, avec un garçon: le train est parti avant la valse. Elle n'a plus jamais dansé en couple.
@@ -244,7 +245,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 **22. Bastien Tarride, 41 ans, promoteur (Belair Promotion).**
 - **Caractère.** Aimable, positif, sourire de vitrine, vocabulaire de coaching. Il n'a rien contre vous. Il a un projet. Il a une maquette.
 - **Répliques types.** « Je ne suis pas contre la Petite Ligne. Je suis pour la suite. » / « Voici Les Terrasses du Rail: quarante logements, un parking et un très joli rond-point. » / « Excusez-moi, je regarde la maquette. ... Non, rien. Une petite locomotive. Elle est restée. »
-- **Journée.** 9 h bureau; 12 h déjeuner à la brasserie; 14 h réunions; 17 h Hauteurs, à regarder la ville; dimanche: puces.
+- **Journée.** 9 h à 17 h bureau de Belair Promotion, au premier étage sur la place des Arcades (la maquette entière y est); 12 h à 13 h 30 déjeuner à la brasserie avec Valcourt, un coin de maquette sous le bras; 14 h réunions; 17 h 30 Hauteurs, à regarder la ville; dimanche: Puces.
 - **Adore:** une maquette de train; aime: pain, tarte; déteste: les files.
 - **Secret.** (2 cœurs) Il fabrique des maquettes de trains. (4 cœurs) Dans sa maquette des Terrasses, il a laissé la Petite Ligne, minuscule: il n'a jamais osé l'enlever.
 - **Liens.** Valcourt (client), Hortense, Marcel. **Avec Aubrune:** Armand le surprend dans une lettre.
@@ -255,7 +256,7 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 **23. Colombe Ferrasse, 47 ans, directrice de Radio Hautefonte.**
 - **Caractère.** Voix grave et très belle, un sens théâtral du moindre fait divers. Dit « Mesdames, messieurs » à tout le monde. A peur du silence: elle ne ferme jamais la lumière du studio.
 - **Répliques types.** « Mesdames, messieurs, bonsoir. ... Pardon. Vous êtes deux. Bonsoir, mesdames, messieurs. » / « Le silence, je le coupe. C'est un défaut de naissance. » / « Une voix au micro, une main à la régie. Si l'une trébuche, l'autre rattrape. »
-- **Journée.** 6 h antenne; 7 h à 12 h; 14 h à 17 h; 19 h journal; 22 h à 0 h feuilleton; samedi: jeu radiophonique.
+- **Journée.** 6 h antenne; 7 h bulletin météo, puis jusqu'à 12 h; 14 h à 17 h; 19 h journal; 23 h 45 à 0 h 20 feuilleton de minuit (chaque nuit depuis trente ans); samedi: jeu radiophonique.
 - **Adore:** une rose; aime: café noir, gâteau; déteste: les micros éteints.
 - **Secret.** (2 cœurs) Elle lit les annonces de la gare le lundi matin. (4 cœurs) Elle garde un enregistrement de sa propre voix à vingt ans.
 - **Liens.** Hector, Édouard, Édith. **Avec Aubrune:** elle connaît Lucie par un reportage.
@@ -264,15 +265,15 @@ Habitants secondaires: Aglaé Rousselot (19, apprentie du Bazar), Fernand Lacaze
 **24. Éléonore de Saint-Vallier, 87 ans, présidente honoraire du conseil.**
 - **Caractère.** Dort en séance, se réveille une fois par an pour dire un mot juste. Parle par phrases courtes. Tout le monde la craint; elle trouve cela commode.
 - **Répliques types.** « Je dors. Je n'écoute pas moins. » / « On a supprimé un train. On ne supprime pas ceux qui le prennent. » / « Mon mari ne payait pas son billet. Il disait: je suis attendu. »
-- **Journée.** 8 h petit déjeuner; 10 h à 12 h dans son jardin; 14 h sieste; 16 h à 18 h salon; dimanche: parc, un banc, une canne.
+- **Journée.** 8 h petit déjeuner; 10 h à 12 h dans son jardin, rue des Glycines; 14 h sieste; 16 h à 18 h salon; dimanche: parc, un banc, une canne.
 - **Adore:** un gâteau de riz; aime: thé, glycine; déteste: les graphiques.
-- **Secret.** (2 cœurs) Son mari est parti par le 5 h 12. (4 cœurs) Elle a voté la suppression du train sans le savoir, trente ans plus tôt, en dormant.
+- **Secret.** (2 cœurs) Son mari est parti par le 5 h 12. (4 cœurs) Elle dormait pendant la séance de 1987 et s'est crue coupable pendant trente ans; elle se tait par honte. Le registre la délivre au conseil.
 - **Liens.** Valcourt (qui la respecte), Corbière (qui l'évite), Cyprien (voisin). **Avec Aubrune:** elle connaît Honorine par rumeur.
 - **Arc.** Printemps: sommeil. Été: veille. Automne: elle s'éveille. Hiver: vote.
 
 **25. Cyprien Aubépin, 58 ans, jardinier et colombophile.**
 - **Caractère.** Doux, parle à ses pigeons comme à des collègues, ne se presse jamais. Il sait qui passe dans le parc et à quelle heure.
-- **Répliques types.** « Celui-ci s'appelle Mercredi. Il revient le jeudi. C'est une question de caractère. » / « Un pigeon bagué, c'est un monsieur avec une adresse. » / « Je n'ai rien vu. J'ai vu un manteau gris. C'est plus précis. »
+- **Répliques types.** « Celui-ci s'appelle Mercredi. Il revient le jeudi. C'est une question de caractère. » / « Mon pigeon bagué a une adresse, comme un monsieur. » / « Je n'ai rien vu. J'ai vu un manteau gris. C'est plus précis. »
 - **Journée.** 6 h parc; 8 h à 12 h; 14 h à 17 h; 18 h pigeonnier; dimanche: tout le jour.
 - **Adore:** une plume de pigeon; aime: pain, graines; déteste: les chats.
 - **Secret.** (2 cœurs) Il a vu quelqu'un passer la nuit du vol; il n'a rien dit, parce qu'on ne lui a pas demandé. (4 cœurs) Un pigeon de 1987 revient chaque année à la date de la fermeture avec une bague de la Compagnie.
