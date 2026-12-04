@@ -17,7 +17,7 @@
       "steps": [
         {
           "id": "epargne",
-          "objective": "Basile monte une douche au fond de la troisième pièce, contre la cuisine, pour {devis:maison-du-garde.salle-d-eau}, 2 planches et 6 pierres, à régler à l'ardoise. Vous avez {caisse}.",
+          "objective": "Basile monte une douche dans la troisième pièce pour {devis:maison-du-garde.salle-d-eau}, 2 planches et 6 pierres, à l'ardoise. Vous avez {caisse}.",
           "target": {
             "villager": "basile"
           },

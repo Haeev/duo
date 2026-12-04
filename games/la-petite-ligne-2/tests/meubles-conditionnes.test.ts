@@ -131,7 +131,14 @@ describe('maison du garde d’Aubrune (données livrées)', () => {
     // chantier des pièces suivantes attendent la salle: `tests/chantier.test.ts`.)
     // Le fait de la cuisine fait paraître la cuisine, et rien d'autre ne paraît ni ne s'en va: le
     // reste du décor conditionné (fêtes, bourg qui change, chantiers) suit ses propres faits.
-    const kitchen = ['maison-cuisiniere', 'maison-plan', 'maison-rdc-pots'];
+    // 2026-12-04: l'ardoise de la salle d'eau paraît aussi à la cuisine faite (la salle d'eau exige la
+    // cuisine, et Basile propose alors son devis): c'est voulu, donc elle fait partie de l'attendu.
+    const kitchen = [
+      'maison-chantier-salle-d-eau',
+      'maison-cuisiniere',
+      'maison-plan',
+      'maison-rdc-pots',
+    ];
     const absent = (): string[] => [...absentObjects(sim)].sort();
     const before = absent();
     sim.world.progress.memory['aubrune.maison-du-garde.cuisine'] = {
