@@ -194,6 +194,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     view.content,
     keyLabel,
     () => view.world()?.common.place ?? null,
+    () => {
+      send({ type: 'race_toggle' });
+    },
   );
   // Fêtes et veillées annoncées: avis la veille au soir et à l'ouverture, ligne du coup d'œil.
   const agenda = createAgendaHud(layer, view.content);
@@ -612,6 +615,11 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'vehicle_warning':
       case 'vehicle_bell':
       case 'vehicle_brake':
+      case 'race_ready':
+      case 'race_started':
+      case 'race_checkpoint':
+      case 'race_finished':
+      case 'race_abandoned':
       case 'shelter_opened':
       case 'shelter_filled':
       case 'shelter_collected':

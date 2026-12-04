@@ -295,6 +295,14 @@
 .lpl-ui .shop-tile__price--need {
   background: var(--brass);
 }
+/* Article du rayon tournant: une petite marque en haut à gauche, face au prix. */
+.lpl-ui .shop-tile__daily {
+  position: absolute;
+  left: -0.375rem;
+  top: -0.625rem;
+  font-size: 0.6875rem;
+  background: var(--accent);
+}
 .lpl-ui .shop-tile__own {
   position: absolute;
   left: 0.3125rem;

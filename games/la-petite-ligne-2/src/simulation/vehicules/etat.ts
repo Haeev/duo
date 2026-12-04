@@ -38,9 +38,13 @@ export function restVehicle(state: RailVehicleState): void {
 
 /**
  * Reprise d'une partie: chaque véhicule reste où il était (rangé, ou posé sur sa voie), à
- * l'arrêt, les joueurs descendus (le garde-fou des coincés les pose à côté).
+ * l'arrêt, les joueurs descendus (le garde-fou des coincés les pose à côté). Une course en cours
+ * est oubliée, sans record (`simulation/courses/`).
  */
 export function restVehicles(world: WorldState): void {
   for (const place of Object.values(world.places))
-    for (const state of Object.values(place.vehicles ?? {})) restVehicle(state);
+    for (const state of Object.values(place.vehicles ?? {})) {
+      restVehicle(state);
+      delete state.race;
+    }
 }

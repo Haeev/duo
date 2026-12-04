@@ -9,6 +9,7 @@ import type { GameAction } from '../actions';
 import type { CameraInput } from '../rendu/camera';
 import type { GameView } from '../session';
 import type { StepInput } from '../simulation/noyau/entrees';
+import { riddenBy } from '../simulation/vehicules/places';
 import { INPUT_TUNING, type InputTuning } from './reglages';
 
 /** Ce que les commandes demandent au rendu 3D: la caméra et le repère de l'écran. */
@@ -130,6 +131,7 @@ export function createControls(options: ControlsOptions): Controls {
       }
       const next = input.wasPressed('slot-next');
       const stow = input.wasPressed('stow');
+      const confirm = input.wasPressed('confirm');
       const picked = SLOTS.map((action) => input.wasPressed(action));
       if (!captured) {
         if (act) view.send({ type: 'act' });
@@ -139,6 +141,10 @@ export function createControls(options: ControlsOptions): Controls {
         if (next && me !== null && me.toolbar.length > 0)
           view.send({ type: 'select_slot', slot: ((me.selected ?? -1) + 1) % me.toolbar.length });
         if (stow) view.send({ type: 'select_slot', slot: null });
+        // À bord d'un véhicule de voie, Entrée prépare ou annule une course (l'hôte décide).
+        const here = world?.places[world.common.place];
+        if (confirm && local !== null && here !== undefined && riddenBy(here, local) !== null)
+          view.send({ type: 'race_toggle' });
       }
 
       return {

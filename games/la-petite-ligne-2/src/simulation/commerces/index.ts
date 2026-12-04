@@ -21,6 +21,7 @@ import {
   offerFor,
   pieceLine,
   restockPeriod,
+  sellsToday,
   shopDef,
   stockLeft,
 } from './prix';
@@ -149,7 +150,7 @@ function buy(
 ): void {
   const shop = access(sim, player, intent.shop);
   if (shop === null) return;
-  const line = shop.sells.find((l) => l.item === intent.item);
+  const line = sellsToday(sim, shop).find((l) => l.item === intent.item);
   if (line === undefined) {
     refuse(sim, player, 'not-sold', shop.id);
     return;

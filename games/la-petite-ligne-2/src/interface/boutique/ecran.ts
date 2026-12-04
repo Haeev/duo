@@ -285,6 +285,8 @@ export function createShopScreen(
       if (tile.need) price.classList.add('shop-tile__price--need');
       node.append(price);
     }
+    if (tab === 'buy' && tile.daily !== null)
+      node.append(el('span', { class: 'pastille shop-tile__daily', text: SHOP_TEXTS.dailyShort }));
     if (tab === 'sell' || tile.owned > 0)
       node.append(el('span', { class: 'shop-tile__own', text: `×${String(tile.owned)}` }));
     if (tab === 'buy' && tile.stock !== null)
@@ -508,6 +510,12 @@ export function createShopScreen(
               : null,
             d.tile.need
               ? el('span', { class: 'pastille pastille--full', text: SHOP_TEXTS.need })
+              : null,
+            m.tab === 'buy' && d.tile.daily !== null
+              ? el('span', {
+                  class: 'pastille pastille--full',
+                  text: fill(SHOP_TEXTS.daily, { rayon: d.tile.daily }),
+                })
               : null,
           ]);
       const knownRow =

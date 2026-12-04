@@ -25,6 +25,8 @@ Un véhicule de voie à deux places que les joueurs sortent de sa remise et font
 - **Passants**: un habitant présent ou un joueur à pied sur la voie, devant (`passants.ts`, réglages `yield`): le véhicule freine en douceur (`endBrake` de la fiche) pour s'arrêter à `yield.gap` de lui, attend sans « s'arrêter » (ni arrêt, ni effets), puis repart quand la voie est libre avec un petit coup de timbre (`vehicle_bell`, son provisoire `clochette-boutique`) et reprend sa vitesse. Jamais de choc. Frein serré ou personne à bord: il ne reprend rien de lui-même. État de séance seulement (rien de sauvegardé ni de transmis en plus).
 - **Arrêts** (`stops`): arrêté à moins de `stopReach` d'un repère, il y est (`vehicle_stopped`); les effets `arrive` de l'arrêt jouent s'il porte quelqu'un (les faits d'une suite: « allez jusqu'au passage, puis revenez »).
 
+- **Courses**: un chrono sur un parcours entre arrêts, avec un temps à battre et un record: `src/simulation/courses/` (fiches `lieux/<lieu>/courses/`).
+
 ## État, réseau, sauvegarde
 
 L'état (`etat/vehicules.ts`: sorti ou rangé, position sur la voie, vitesse, sens, places, balancier) vit dans la tranche du lieu, champ facultatif `vehicles`: il part chez l'invité avec l'état lent du lieu (par différences, toutes les 200 ms en marche) et se sauvegarde avec lui, sans message ni canal de plus et sans monter le format (une sauvegarde d'avant le relit, véhicule à la remise). Les corps des joueurs à bord suivent leur place à chaque pas (canal rapide). À la reprise: véhicule où il était, à l'arrêt, joueurs descendus (`restVehicles`). Le rendu (`rendu/lieu/vehicules.ts`) prolonge la position à l'estime entre deux états: même code chez l'hôte et chez l'invité.

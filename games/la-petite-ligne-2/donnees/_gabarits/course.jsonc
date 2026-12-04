@@ -1,0 +1,37 @@
+// GABARIT: une course d'un véhicule de voie (la course du portail d'Aubrune en est une).
+// Créer: pnpm nouveau course course-de-l-eglise aubrune   -> donnees/lieux/<lieu>/courses/<id>.json
+// Schéma: src/donnees/schemas/course.ts. Moteur: src/simulation/courses/ (rien à y toucher).
+// Règle: docs/jeux/jeu-1/refonte/draisine-et-rayon.md. À bord tous les deux, le véhicule arrêté à
+// l'arrêt `start`, Entrée (ou le bouton de l'indicateur) prépare la course; le chrono part quand le
+// véhicule s'ébranle; chaque arrêt de `via` se franchit dans l'ordre (à la portée `stopReach` du
+// véhicule), le dernier est l'arrivée. Record du duo gardé dans la mémoire de la partie
+// (faits `courses.<id>.record` en centièmes, `courses.<id>.parties`, `courses.<id>.battu`).
+{
+  "schema": 1,
+  "id": "exemple-course",
+  // Nom montré à bord, sans majuscule.
+  "name": "la course de l'Église",
+  // Pourquoi cette course, ce parcours, ce temps (règle « cohérence du monde »).
+  "pourquoi": "Pourquoi on ferait ce parcours au chrono, et d'où vient le temps à battre.",
+  // Le véhicule du lieu (dossier vehicules/), et ses arrêts (champ `stops` de sa fiche).
+  "vehicle": "draisine",
+  "start": "halte",
+  // Arrêts à franchir dans l'ordre; le dernier est l'arrivée (on peut revenir au départ).
+  "via": ["eglise", "halte"],
+  // Temps à battre (secondes, sous la limite) et son nom affiché.
+  "target": { "seconds": 40, "name": "le temps du garde" },
+  // Au-delà (secondes), la course est abandonnée sans rien coûter.
+  "limit": 120,
+  // Conditions d'histoire pour la proposer ([]: dès que le véhicule sort).
+  "when": [],
+  // Effets joués une fois, la première fois que le temps à battre est battu ([]: aucun).
+  "beaten": [],
+  // Textes (tutoiement): la règle en une phrase, le bouton, l'attente du départ, l'exploit
+  // ({temps}: le temps fait).
+  "lines": {
+    "rule": "Pompez chacun votre tour: allez au passage de l'Église et revenez avant le temps du garde.",
+    "ready": "préparer la course",
+    "set": "Le chrono part au premier coup de balancier qui fait rouler la draisine.",
+    "beaten": "{temps} : vous battez le temps du garde !",
+  },
+}

@@ -146,6 +146,33 @@
       "payment": "purse-or-chest"
     }
   ],
+  "rotating": {
+    "name": "Les chutes de Basile",
+    "pourquoi": "Basile fait de petits ouvrages avec les chutes de ses grandes pièces: une patère, des boîtes, un panier, un seau cerclé.",
+    "count": 2,
+    "lines": [
+      {
+        "item": "patere",
+        "price": 950,
+        "dailyStock": 1
+      },
+      {
+        "item": "boites-a-provisions",
+        "price": 850,
+        "dailyStock": 1
+      },
+      {
+        "item": "panier-a-linge",
+        "price": 750,
+        "dailyStock": 1
+      },
+      {
+        "item": "seau",
+        "price": 450,
+        "dailyStock": 1
+      }
+    ]
+  },
   "buys": [
     {
       "item": "buche",

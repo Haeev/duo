@@ -31,6 +31,7 @@ import { orderSystem } from '../commandes/index';
 import { requestSystem } from '../demandes/index';
 import { assistSystem } from '../aide/index';
 import { skittlesSystem } from '../quilles/index';
+import { raceSystem } from '../courses/index';
 import type { Intent, StepInput } from './entrees';
 import type { GameEvent } from './evenements';
 
@@ -84,6 +85,8 @@ export const SYSTEMS: readonly GameSystem[] = [
   placeSystem,
   // Avant les briques: à bord, la touche d'action est un coup de balancier, pas une visée.
   vehicleSystem,
+  // Juste après: il lit la position et les passagers que le véhicule vient de prendre au pas.
+  raceSystem,
   brickSystem,
   bagSystem,
   shopSystem,

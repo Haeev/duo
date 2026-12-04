@@ -114,6 +114,12 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
     folder: 'lieux/<lieu>/vehicules',
     inPlace: true,
   },
+  // Course d'un véhicule de voie (src/simulation/courses/).
+  course: {
+    files: [{ from: 'course.jsonc', to: '<id>.json' }],
+    folder: 'lieux/<lieu>/courses',
+    inPlace: true,
+  },
   habitant: {
     files: [{ from: 'habitant.jsonc', to: '<id>.json' }],
     folder: 'lieux/<lieu>/habitants',

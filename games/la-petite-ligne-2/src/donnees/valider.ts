@@ -8,6 +8,7 @@ import type { Content, PlaceContent } from './charger';
 import type { ShopDef } from './schemas/commerce';
 import { objectsById, poseHeight } from './poses';
 import { shopProblems } from '../simulation/commerces/validation';
+import { raceProblems } from '../simulation/courses/validation';
 import { NEED_IDS } from './schemas/communs';
 import type { DialogueDef } from './schemas/dialogue';
 import { GROUP_MAX_SPAN, PLACE_BRICK_OBJECTS_MAX, type MapObject } from './schemas/lieu';
@@ -532,6 +533,12 @@ function checkPlace(content: Content, place: PlaceContent, problems: string[]): 
   for (const shop of Object.values(place.shops)) checkShop(content, place, shop, problems);
   for (const vehicle of Object.values(place.vehicles))
     checkVehicle(content, place, vehicle, problems);
+  for (const race of Object.values(place.races)) {
+    const at = `lieu ${place.def.id}, course ${race.id}`;
+    for (const problem of raceProblems(place, race)) problems.push(`${at}: ${problem}`);
+    for (const c of race.when) checkCondition(content, c, at, problems);
+    for (const e of race.beaten) checkEffect(content, e, at, problems);
+  }
 }
 
 /** Un véhicule de voie: ses voies et ses points existent, ses arrêts tiennent entre ses butées. */

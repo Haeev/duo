@@ -147,3 +147,10 @@ Apprentissages durables et vérifiés. Ni avancement ni secret.
 - Un point de rôle `siege` se pose sur la chaise même (la chaîne le déplace vers une case libre voisine et le dit dans « points déplacés »): ce n'est pas une faute.
 - Avant de livrer un relevé d'incohérences, dessiner la pièce en ASCII (cloisons, emprises tournées, portes) et vérifier chaque diagnostic à la main: c'est ce qui a montré les faux positifs.
 - Isolation en worktree: une commande Bash qui mêle git à autre chose, un heredoc contenant des accents graves, ou `--exclude-dir=.git` est refusée. Écrire le script avec Write dans le dossier temporaire puis le lancer; git en commande simple depuis la racine du worktree.
+
+## La Petite Ligne 2: événements, courses, rayons (vérifié le 2026-12-04)
+
+- Un événement ajouté à `GameEvent` passe `tsc` mais casse le lint: deux `switch` exhaustifs (`src/interface/index.ts`, `src/interface/cuisine/index.ts`) attendent chaque type, et la règle `switch-exhaustiveness-check` ne compte pas un `default`: dans un nouvel écran, écrire des `if` plutôt qu'un `switch` sur `event.type`.
+- Un champ ajouté à un objet de l'état à moins de trois noms de profondeur (`places.*.vehicles.*.<champ>`) doit être rempli dans `fillEverything` de `tests/reseau-etat-partage.test.ts`.
+- La draisine ne va au portail du tunnel qu'avec la grille de la Compagnie ouverte (`aubrune.verrou.v8`, acte 3); sans elle, elle s'arrête vers s = 294.
+- Une ligne ajoutée à un tableau de `donnees/README.md` doit tenir dans la largeur des colonnes, sinon Prettier réaligne tout le tableau (70 lignes de diff pour une).

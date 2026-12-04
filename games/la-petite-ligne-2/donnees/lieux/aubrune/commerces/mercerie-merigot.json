@@ -61,6 +61,35 @@
       "payment": "purse-or-chest"
     }
   ],
+  "rotating": {
+    "name": "La vitrine de Solange",
+    "pourquoi": "La vitrine de la mercerie change avec la lumière de la saison: des cadres clairs au printemps et en été, une lampe de table l'hiver, toujours une bobine de fil.",
+    "count": 2,
+    "lines": [
+      {
+        "item": "bobine-de-fil",
+        "price": 280,
+        "dailyStock": 4
+      },
+      {
+        "item": "cadre-ovale",
+        "price": 900,
+        "dailyStock": 1
+      },
+      {
+        "item": "cadre-paysage",
+        "price": 1100,
+        "dailyStock": 1,
+        "seasons": ["spring", "summer"]
+      },
+      {
+        "item": "lampe-de-table",
+        "price": 1500,
+        "dailyStock": 1,
+        "seasons": ["autumn", "winter"]
+      }
+    ]
+  },
   "pieces": [
     {
       "piece": "top-cardigan",

@@ -53,6 +53,7 @@ import { RecipeSchema, type RecipeDef } from './schemas/recette';
 import { CropSchema, ResourceSchema, type CropDef, type ResourceDef } from './schemas/recolte';
 import { SceneSchema, type SceneDef } from './schemas/scene';
 import { RailVehicleSchema, type RailVehicleDef } from './schemas/vehicule';
+import { RailRaceSchema, type RailRaceDef } from './schemas/course';
 import {
   CafeGameSchema,
   CafeLinesSchema,
@@ -90,6 +91,8 @@ export interface PlaceContent {
   readonly housings: ById<HousingDef>;
   /** Véhicules de voie du lieu (`vehicules/<id>.json`): la draisine. */
   readonly vehicles: ById<RailVehicleDef>;
+  /** Courses de ces véhicules (`courses/<id>.json`): la course du portail. */
+  readonly races: ById<RailRaceDef>;
   /** Jeux de café du lieu (`jeux/<id>.json`: les quilles) et leurs répliques (`jeux/repliques/`). */
   readonly games: ById<CafeGameDef>;
   readonly gameLines: ById<CafeLinesDef>;
@@ -245,6 +248,7 @@ export function loadContent(files: Files): Content {
     const scenes = parseFolder(SceneSchema, files, `${base}/scenes`, problems);
     const housings = parseFolder(HousingSchema, files, `${base}/logements`, problems);
     const vehicles = parseFolder(RailVehicleSchema, files, `${base}/vehicules`, problems);
+    const races = parseFolder(RailRaceSchema, files, `${base}/courses`, problems);
     const games = parseFolder(CafeGameSchema, files, `${base}/jeux`, problems);
     const gameLines = parseFolder(CafeLinesSchema, files, `${base}/jeux/repliques`, problems);
     const deskPath = `${base}/commande.json`;
@@ -293,6 +297,7 @@ export function loadContent(files: Files): Content {
       scenes,
       housings,
       vehicles,
+      races,
       games,
       gameLines,
       orders: desk === null ? null : { desk, tables, letters },

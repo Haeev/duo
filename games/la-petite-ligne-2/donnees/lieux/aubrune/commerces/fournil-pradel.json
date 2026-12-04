@@ -26,6 +26,29 @@
       "payment": "purse-or-chest"
     }
   ],
+  "rotating": {
+    "name": "La planche du fournil",
+    "pourquoi": "Ce qui va avec le pain: un sac de farine pour qui cuit chez soi, les confitures de la saison, des boîtes pour garder le pain au sec.",
+    "count": 1,
+    "lines": [
+      {
+        "item": "farine",
+        "price": 90,
+        "dailyStock": 3
+      },
+      {
+        "item": "bocaux-de-confiture",
+        "price": 550,
+        "dailyStock": 1,
+        "seasons": ["summer", "autumn"]
+      },
+      {
+        "item": "boites-a-provisions",
+        "price": 850,
+        "dailyStock": 1
+      }
+    ]
+  },
   "buys": [
     {
       "item": "oeuf",
