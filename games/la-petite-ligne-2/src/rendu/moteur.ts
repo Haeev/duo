@@ -401,6 +401,7 @@ class Engine implements GameRenderer {
     place: null,
     focusX: 0,
     focusZ: 0,
+    focusY: 0,
     viewRadius: 1,
     toCamera: this.toCamera,
     lights: null,
@@ -488,6 +489,7 @@ class Engine implements GameRenderer {
       this.tableMaterial = this.ink.volume;
       this.tableColor = null;
       this.scene.add(this.ink.air);
+      this.scene.add(this.ink.precipitation);
     }
     this.scene.background = this.background;
     // Brume toujours présente (un seul jeu de programmes), sans effet hors des grands lieux.
@@ -739,6 +741,7 @@ class Engine implements GameRenderer {
     const shadows = this.ink === null && profile.shadows.enabled && !this.adaptiveLight;
     this.renderer.shadowMap.enabled = shadows;
     this.daylight.setShadows(shadows, profile.shadows.mapSize);
+    this.ink?.setPrecipitationShare(profile.precipitationShare);
     // La taille du tampon est recalculée à la prochaine image.
     this.bufferWidth = 0;
   }
@@ -1180,6 +1183,7 @@ class Engine implements GameRenderer {
     frame.place = content.places[world.common.place]?.def.ambience ?? null;
     frame.focusX = focusX;
     frame.focusZ = focusZ;
+    frame.focusY = this.groundAt(focusX, focusZ);
     frame.viewRadius = radius;
     frame.lights = lights;
     frame.exposure = this.fade;

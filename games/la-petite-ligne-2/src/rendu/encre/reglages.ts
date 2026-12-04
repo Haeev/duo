@@ -318,6 +318,43 @@ export const INK_SETTINGS = {
   motes: { count: 90, span: 26 },
 
   /**
+   * Saisons et météo sur les surfaces (les teintes et la neige de chaque saison sont des données:
+   * `surfaces` des fiches et `weather` d'`ambiances.json`). Ici, ce qui ne change pas d'une
+   * saison à l'autre:
+   * - `snowByLayer`: part de la neige qui tient selon la couche du sol (absente: 1). Un sol posé
+   *   par l'homme est piétiné; un plancher de bois et l'eau n'en prennent pas.
+   * - `snowSpread`: étalement du seuil de neige sur le bruit du sol (écart type du bruit lu
+   *   d'environ 0,08: 0,25 fait d'une part de 0,35 environ un tiers du sol en plaques).
+   * - `roofUp`, `leafUp`: pente (composante haute de la normale) où la neige commence à tenir
+   *   sur un toit et sur une touffe, et où elle est pleine; `capGain`: force sur ces volumes.
+   * - `pavedShare`: part de la neige sur le dessus des pavés et dalles du sol (piétinés); leurs
+   *   joints la prennent entière; `pavedPatch`: mailles par mètre des plaques de neige d'un
+   *   dallage (0,45: des plaques de 2 m environ).
+   * - `wetShade`: clarté d'un sol détrempé (sol mouillé 1).
+   */
+  seasons: {
+    snowByLayer: { slab: 0.75, dirt: 0.9, ballast: 0.9, wood: 0, plain: 0 } as Readonly<
+      Partial<Record<LayerName, number>>
+    >,
+    snowSpread: 0.25,
+    roofUp: [0.35, 0.6] as const,
+    leafUp: [0.35, 0.7] as const,
+    capGain: 1.3,
+    pavedShare: 0.8,
+    pavedPatch: 0.45,
+    wetShade: 0.74,
+  },
+
+  /**
+   * Précipitations (`precipitations` d'`ambiances.json`): elles se coupent dans une pièce (part
+   * du dedans) et selon l'option graphique des effets (`GRAPHICS_RENDER_SETTINGS.precipitation`).
+   * `maxCount`: taille du tampon d'instances, la plus grande précipitation possible; `below`:
+   * le pied du volume passe sous le sol du point visé de tant de mètres (un creux voisin);
+   * `flakeRim`: ton du bord d'un flocon (part de sa couleur), qui le détache de la neige au sol.
+   */
+  precipitation: { maxCount: 1500, below: 1.5, flakeRim: 0.62 },
+
+  /**
    * Souffle: quand le rendu est saturé (rendu logiciel des tests et du banc: plus de
    * `slowMs` entre deux images), on saute autant d'images que de `slowMs` perdus (`maxSkip` au plus). Les appels WebGL en
    * attente bloquent le fil principal; sans ces images sautées, minuteries et réseau n'ont plus

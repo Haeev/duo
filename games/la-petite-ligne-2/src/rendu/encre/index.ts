@@ -3,7 +3,8 @@
  * traits, les uniformes communs, les matériaux partagés, les deux cartes d'ombre, les particules
  * de l'air et la passe de contour; `frame()` dessine une image entière (ambiance de l'heure,
  * ombres, scène dans la cible à deux sorties, contour vers le canevas). Un seul niveau de rendu:
- * rien ici ne dépend des options graphiques.
+ * rien ici ne dépend des options graphiques, sauf la part des précipitations que le moteur passe
+ * (`setPrecipitationShare`: l'option basse les coupe).
  */
 import {
   Color,
@@ -19,12 +20,21 @@ import {
 } from 'three';
 import { keySpan, lightDirection } from '../lumiere';
 import { RENDER_SETTINGS } from '../reglages';
-import { type Ambiance, ambianceAt, type AmbianceBook, gameAmbiances } from './ambiances';
+import {
+  type Ambiance,
+  ambianceAt,
+  type AmbianceBook,
+  gameAmbiances,
+  type WeatherLook,
+  weatherLook,
+} from './ambiances';
 import { COLOR_CHART, depthWindow, detailShare, InkPass } from './contour';
 import { hex } from './couches';
 import { InkScale, scaleFromAddress } from './echelle';
 import {
   applyAmbiance,
+  applyOutdoorShare,
+  applySurfaces,
   createBackdropMaterial,
   createContactMaterial,
   createDepthMaterial,
@@ -42,6 +52,7 @@ import {
 import type { RenderSnapshot } from './mesure';
 import { InkMeter } from './panneau-mesure';
 import { createMotes, type Motes } from './particules';
+import { createPrecipitations, type Precipitations } from './precipitations';
 import { LampShadow, StageSort, SunShadow, type ViewCull } from './ombres';
 import { INK_SETTINGS } from './reglages';
 import { createInkLayers, createNoise } from './textures';
@@ -91,6 +102,8 @@ export interface InkFrame {
   /** Point de sol visé (m, repère Three.js) et rayon du cercle vu. */
   readonly focusX: number;
   readonly focusZ: number;
+  /** Hauteur du sol au point visé (m): pied du volume des précipitations. Absente: 0. */
+  readonly focusY?: number;
   readonly viewRadius: number;
   /** Direction du sol vers la caméra. */
   readonly toCamera: { readonly x: number; readonly y: number; readonly z: number };
@@ -228,6 +241,13 @@ export class InkKit {
   private readonly sun = new SunShadow();
   private readonly lamp = new LampShadow();
   private readonly motes: Motes;
+  private readonly fall: Precipitations;
+  /** Part des précipitations voulue par les options graphiques (0: coupées). */
+  private fallShare = 1;
+  /** Surfaces et précipitation de la dernière image, recalculées quand la fiche ou la météo change. */
+  private look: WeatherLook | null = null;
+  private lookSheet: string | null = null;
+  private lookWeather: string | null = null;
   private readonly book: AmbianceBook;
   private readonly focus = new Vector3();
   private readonly dirA = new Vector3();
@@ -304,6 +324,7 @@ export class InkKit {
     this.depth = createDepthMaterial(this.uniforms);
     this.pass = new InkPass(4, 4, this.noise);
     this.motes = createMotes(this.uniforms, INK_SETTINGS.motes);
+    this.fall = createPrecipitations(this.uniforms, INK_SETTINGS.precipitation.maxCount);
     const asked =
       typeof window === 'undefined' ? undefined : scaleFromAddress(window.location.search);
     if (asked !== undefined) this.scaler.fix(asked === 'auto' ? null : asked);
@@ -425,6 +446,26 @@ export class InkKit {
     return this.motes.mesh;
   }
 
+  /** Pluie et neige qui tombent, à mettre dans la scène une fois. */
+  get precipitation(): Precipitations['mesh'] {
+    return this.fall.mesh;
+  }
+
+  /** Part des précipitations (option graphique des effets): 0 les coupe, 1 les donne entières. */
+  setPrecipitationShare(share: number): void {
+    this.fallShare = Math.min(1, Math.max(0, share));
+  }
+
+  /** Particules de pluie ou de neige dessinées à la dernière image (mesure, tests). */
+  precipitationCount(): number {
+    return this.fall.count();
+  }
+
+  /** Surfaces de la saison et de la météo à la dernière image (tests). */
+  surfaces(): WeatherLook | null {
+    return this.look;
+  }
+
   /** La mise en route étalée des programmes est finie: tout ce qui est en scène se dessine. */
   warm(): boolean {
     return !this.stages.pending;
@@ -541,6 +582,18 @@ export class InkKit {
       windowLit,
     );
     applyAmbiance(u, ambiance, this.lamps, this.windows);
+    if (
+      this.look === null ||
+      frame.sheet !== this.lookSheet ||
+      frame.weather !== this.lookWeather
+    ) {
+      this.look = weatherLook(this.book, frame.sheet, frame.weather);
+      this.lookSheet = frame.sheet;
+      this.lookWeather = frame.weather;
+      applySurfaces(u, this.look.surfaces);
+    }
+    const look = this.look;
+    applyOutdoorShare(u, 1 - this.indoorShare);
     this.sunDirection(frame.minutes, ambiance, frame.room === true);
     u.uTime.value += frame.dt;
     if (this.renderer !== renderer) {
@@ -614,6 +667,15 @@ export class InkKit {
       detailShare(pixelsPerMetre, s.detail.face),
     );
     this.motes.update(ambiance, frame.focusX, frame.focusZ);
+    // Dans une pièce, rien ne tombe (le dedans se fond comme l'ambiance).
+    const fall = look.precipitation;
+    this.fall.update(
+      fall?.def ?? null,
+      (fall?.count ?? 0) * this.fallShare * (1 - this.indoorShare),
+      frame.focusX,
+      frame.focusZ,
+      (frame.focusY ?? 0) - s.precipitation.below,
+    );
     if (this.pass.target.width !== innerWidth || this.pass.target.height !== innerHeight)
       this.pass.setSize(innerWidth, innerHeight);
     if (this.chartWanted) {
@@ -707,6 +769,7 @@ export class InkKit {
     this.backdrop.dispose();
     this.depth.dispose();
     this.motes.dispose();
+    this.fall.dispose();
     this.pass.dispose();
     this.meter.dispose();
     this.sun.dispose();

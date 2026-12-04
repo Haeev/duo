@@ -23,6 +23,8 @@ export interface RenderProfile {
   readonly shadows: ShadowProfile;
   readonly resolution: ResolutionProfile;
   readonly effectsShare: number;
+  /** Part des précipitations dessinées (pluie, neige): 0 les coupe (effets réduits). */
+  readonly precipitationShare: number;
   /** `adaptive`: Auto (`qualite.ts`); `safety`: filet d'un cran; `none`: aucun repli. */
   readonly guard: 'adaptive' | 'safety' | 'none';
 }
@@ -37,6 +39,7 @@ export function resolveProfile(options: GraphicsOptions): RenderProfile {
     shadows: GRAPHICS_RENDER_SETTINGS.shadows[levels.shadows],
     resolution: GRAPHICS_RENDER_SETTINGS.resolution[levels.resolution],
     effectsShare: GRAPHICS_RENDER_SETTINGS.effects[levels.effects],
+    precipitationShare: GRAPHICS_RENDER_SETTINGS.precipitation[levels.effects],
     guard,
   };
 }
