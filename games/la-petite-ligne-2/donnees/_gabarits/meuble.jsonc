@@ -71,5 +71,7 @@
   //   "rooms": ["cuisine"]             fonctions des pièces où il a du sens (pose/fonctions.json)
   //   "tall": true                     haut: pas devant une fenêtre
   //   "max": 1                         exemplaires au plus dans une pièce
+  //   "floats": true                   flottant (nénuphars): sur une case d'eau, rendu à la
+  //     surface de l'eau, pas sur le fond; modèle dessiné à y = 0 (recette: README des meubles)
   "placement": { "family": "siege" },
 }

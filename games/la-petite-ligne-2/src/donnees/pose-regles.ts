@@ -99,6 +99,8 @@ export interface PoseResolue {
   readonly pieces: readonly string[];
   readonly haut: boolean;
   readonly max: number | null;
+  /** Posé sur une case d'eau, il est rendu à la surface de l'eau (champ `floats`). */
+  readonly flotte: boolean;
 }
 
 /** Les valeurs de dernier recours, quand `defaut` de `familles.json` ne dit rien non plus. */
@@ -180,5 +182,6 @@ export function resoudrePose(fiche: FichePose, familles: Familles): PoseResolue 
     pieces: choisir('rooms') ?? [],
     haut: choisir('tall') ?? SOCLE.tall,
     max: choisir('max') ?? null,
+    flotte: choisir('floats') ?? false,
   };
 }

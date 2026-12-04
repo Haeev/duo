@@ -64,26 +64,26 @@ describe('pavés des rues (N1, N12)', () => {
 });
 
 describe('chemins lissés (N4)', () => {
-  it('le bord du chemin au sud du moulin suit une pente régulière, pas les marches de la grille', () => {
-    // Sentier en marches d'un mètre tous les trois mètres (bord nord: y = 133 de 132 à 142,
-    // 134 de 129 à 132, 135 de 126 à 129). Droite par le milieu des contremarches.
-    const line = (x: number): number => 133.5 + (132 - x) / 3;
+  it('le bord du chemin au sud du moulin file droit, sans les marches de la grille', () => {
+    // Jusqu'au 2026-12-04, le sentier de l'Île descendait en biais très plat (marches d'un mètre
+    // tous les 3 à 7 m, que le lissage des bords ne rattrapait qu'à 0,3 m près). Restes de la
+    // revue n° 2: le plan le redresse sur la rangée 133 à 135 entre `i2b` (126) et `i1b` (140,5).
+    // Sur la grille, son bord nord est la même rangée d'un bout à l'autre; le bord montré,
+    // ondulation du trait comprise, reste à moins d'un quart de mètre de sa ligne.
     const onPath = (x: number, y: number): boolean => {
       const look = relief.shownLookAt(x, y);
       return look !== null && look === field.looks[field.names.indexOf('sentier')];
     };
-    let grid = 0;
-    let shown = 0;
-    for (let x = 126.25; x < 132; x += 0.25) {
+    const edges: number[] = [];
+    for (let x = 126.25; x < 141.5; x += 0.25) {
+      expect(nameAt(x, 132.5), `${String(x)}, 132.5`).not.toBe('sentier');
+      expect(nameAt(x, 133.5), `${String(x)}, 133.5`).toBe('sentier');
       let y = 132;
       while (y < 137 && !onPath(x, y)) y += 0.01;
-      shown = Math.max(shown, Math.abs(y - line(x)));
-      grid = Math.max(grid, Math.abs(Math.ceil(line(x) - 0.5) - line(x)));
+      edges.push(y);
     }
-    // Sur la grille, une marche d'un mètre s'écarte d'un demi-mètre de la pente; le bord montré,
-    // ondulation du trait comprise, d'à peine plus d'un quart.
-    expect(grid).toBeGreaterThan(0.45);
-    expect(shown).toBeLessThan(0.3);
+    const mean = edges.reduce((a, b) => a + b, 0) / edges.length;
+    expect(Math.max(...edges.map((y) => Math.abs(y - mean)))).toBeLessThan(0.25);
   });
 
   it('reste à moins d’une demi-case des cases, immobile près de l’eau, sans repli', () => {

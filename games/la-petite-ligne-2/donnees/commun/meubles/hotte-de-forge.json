@@ -3,9 +3,9 @@
   "id": "hotte-de-forge",
   "name": "Hotte de forge",
   "model": "forge-hood",
-  "pourquoi": "Hotte de tôle de 1,5 m de large sur 0,8 m de saillie, dos au mur au-dessus du foyer: son bord bas est à 1,80 m (on passe dessous sans se baisser), son tuyau monte à 2,55 m sous le plafond. Elle couvre un foyer d'un mètre et se lit de loin comme l'outil d'une forge.",
+  "pourquoi": "Hotte de tôle de 1,5 m de large sur 0,8 m de saillie, dos au mur au-dessus du foyer: son bord bas est à 1,80 m (on passe dessous sans se baisser), son tuyau monte à 2,55 m sous le plafond. Accrochée au mur, elle ne prend aucune case: sa case est celle du foyer qu'elle coiffe (centrée sur lui), sa vraie largeur est dans extent.",
   "size": {
-    "w": 2,
+    "w": 1,
     "h": 1
   },
   "solid": false,
@@ -19,6 +19,8 @@
     "comfort": 0
   },
   "placement": {
-    "family": "mural"
+    "family": "mural",
+    "extent": 1.5,
+    "depth": 0.8
   }
 }

@@ -78,6 +78,11 @@ export interface SceneVolume {
    * pousse au joueur.
    */
   readonly seasonless?: boolean;
+  /**
+   * Décor flottant (`placement.floats` de sa fiche): sur une case d'eau, son bas se pose à la
+   * surface de l'eau, pas sur le fond.
+   */
+  readonly floats?: boolean;
 }
 
 export interface PlaceDescription {
@@ -258,6 +263,7 @@ export function describePlace(
         DECOR_MANIFEST.models[prop.model]?.light === undefined &&
         !slenderModel(prop.model),
       aimable: !isPosed(object),
+      ...(floats(prop) ? { floats: true } : {}),
     });
   }
   volumes.push(...extras);
@@ -274,6 +280,25 @@ export function hungBase(prop: PropDef, roomStyleId: string | undefined): number
   if (prop.placement === undefined || poseRuleOf(prop).appui !== 'ceiling') return null;
   const top = DECOR_MANIFEST.models[prop.model]?.size.h;
   return top === undefined ? null : Math.max(0, roomStyle(roomStyleId).height - top);
+}
+
+/** Décor flottant (`placement.floats`): posé sur l'eau, il se dessine à sa surface. */
+export function floats(prop: PropDef): boolean {
+  return prop.placement !== undefined && poseRuleOf(prop).flotte;
+}
+
+/**
+ * Hauteur où se pose le bas d'un volume (m): le sol affiché sous son pied, ou, pour un décor
+ * flottant sur une case d'eau, la surface de l'eau de cette case.
+ */
+export function groundOfVolume(
+  volume: SceneVolume,
+  heightAt: ((x: number, y: number) => number) | null,
+  waterAt: ((x: number, y: number) => number | null) | null,
+): number {
+  const foot = volume.foot ?? volume;
+  const water = volume.floats === true ? (waterAt?.(foot.x, foot.y) ?? null) : null;
+  return water ?? heightAt?.(foot.x, foot.y) ?? 0;
 }
 
 /**

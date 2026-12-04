@@ -106,6 +106,7 @@ import { DEFAULT_GRAPHICS_OPTIONS, type GraphicsOptions } from './options';
 import { QualityGovernor, sizeSettingsOf, type RenderProfile } from './options-graphiques';
 import { type DisplaySurface, renderPixelSize, usefulResolutionSteps } from './qualite';
 import { closedViewWidth, floorExtent } from './cadrage';
+import { occlusionSubject } from './occultation';
 import { RENDER_SETTINGS } from './reglages';
 import { TRIP_SETTINGS } from './voyage/reglages';
 import { TripScene } from './voyage/scene';
@@ -530,6 +531,8 @@ class Engine implements GameRenderer {
   private readonly screenPoint = { x: 0, y: 0 };
   /** Hauteur du sol affiché sous un point de la carte (relief d'un grand lieu), 0 ailleurs. */
   private readonly groundAt = (x: number, y: number): number => this.tiled?.heightAt(x, y) ?? 0;
+  private readonly waterAt = (x: number, y: number): number | null =>
+    this.tiled?.waterSurfaceAt(x, y) ?? null;
   private readonly resolveAim = (id: string): Aimable | null =>
     this.place?.aimable(id) ?? this.vehicles?.aimable(id) ?? this.characters.aimable(id);
   private frameMs = 0;
@@ -1027,6 +1030,8 @@ class Engine implements GameRenderer {
       !tiled,
       // Meubles et objets se posent sur le sol tel qu'il est affiché (relief d'un grand lieu).
       (this.tiled?.relief ?? null) === null ? null : this.groundAt,
+      // Un décor flottant (nénuphars) se pose à la surface de l'eau de sa case.
+      this.tiled === null ? null : this.waterAt,
     );
     this.scene.add(this.place.root);
     const barriers = new BarrierLayer(content, place);
@@ -1336,8 +1341,16 @@ class Engine implements GameRenderer {
     this.input.wheel = 0;
     const pose = imposed ?? this.decoView(dt, this.rig.pose());
     this.poseCamera(pose, imposed);
-    // Sans sujet, rien ne s'efface devant lui: une vue de plan montre les toits et les arbres.
-    const subjects = imposed !== null && imposed.asInGame !== true ? NO_SUBJECTS : this.subjects;
+    // Ce qui s'efface se juge depuis un joueur (`occlusionSubject`). Sans sujet, rien ne s'efface:
+    // une vue de plan montre les toits et les arbres.
+    const feet = occlusionSubject(
+      imposed,
+      room !== null,
+      shown,
+      imposed === null ? null : this.characters.playerPosition(local),
+      local,
+    );
+    const subjects = feet === null ? NO_SUBJECTS : this.subjects;
 
     // En encre la table suit la vue: elle lit le sol dans la carte du lieu, où qu'elle soit.
     if (this.ink !== null) {
@@ -1345,11 +1358,11 @@ class Engine implements GameRenderer {
       this.table.position.z = pose.y;
     }
     const subject = this.subjects[0];
-    if (subject !== undefined) {
-      subject.x = shown.x;
+    if (subject !== undefined && feet !== null) {
+      subject.x = feet.x;
       // Ses pieds sont sur le sol affiché: un meuble bas le reste aussi sur un sol en relief.
-      subject.y = room === null ? this.groundAt(shown.x, shown.y) : 0;
-      subject.z = shown.y;
+      subject.y = room === null ? this.groundAt(feet.x, feet.y) : 0;
+      subject.z = feet.y;
     }
     place.applyOcclusion(place.occlusion.update(dt, subjects, this.toCamera));
     const radius = imposed?.reach ?? viewRadius(pose, this.aspect);

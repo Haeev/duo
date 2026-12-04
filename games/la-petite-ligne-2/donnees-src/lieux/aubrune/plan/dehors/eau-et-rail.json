@@ -14,7 +14,7 @@
   {"id": "ligne", "nom": "la Petite Ligne", "pts": [[0, 97.5], [304, 97.5], [326, 94], [344, 84], [356, 70], [362, 52]]},
   {"id": "ligne_tunnel", "nom": "la ligne sous la Côte", "tunnel": true, "pts": [[362, 52], [363.5, 36], [364, 30], [364, 18], [364, 0]]},
   {"id": "garage", "nom": "la voie de garage du poste", "pts": [[56, 97.5], [64, 93.5], [92, 93.5]], "raison": "l'aiguille est à 13 m du poste, après l'étranglement: la voie de garage longe la plaine et finit sur un heurtoir"},
-  {"id": "remise", "nom": "la voie de la remise", "pts": [[202, 97.5], [214, 94.5], [220, 92.5]]}
+  {"id": "remise", "nom": "la voie de la remise", "pts": [[200, 97.5], [210, 95], [214, 93], [216, 92.5], [220, 92.5]], "raison": "la voie quitte la ligne par l'aiguille à 14 degrés, puis se redresse en deux coudes doux pour entrer dans la remise dans son axe (y 92,5), droite sur les 4 derniers mètres: une draisine ne rentre pas de biais dans un bâtiment. Tracé du tech-artist adouci pour que la voie posée par le rendu (courbes de l'aiguillage) reste à moins de 0,35 m de chaque point du plan (restes de la revue n° 2, 2026-12-04)"}
  ],
  "ouvrages": [
   {"id": "pn_garde", "nature": "passage à niveau", "x": 182.5, "y": 97.5, "r": 3, "raison": "gardé: deux lisses qui barrent la route (et non la voie), manoeuvrées depuis la maison du garde"},

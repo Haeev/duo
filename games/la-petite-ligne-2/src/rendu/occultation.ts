@@ -199,6 +199,26 @@ interface Entry {
   opacity: number;
 }
 
+/**
+ * Pieds du personnage d'où se juge l'effacement (x, y de la carte), `null`: personne, rien ne
+ * s'efface. En jeu (`view` absente), le joueur local. Vue imposée par un outil: « comme en jeu »
+ * dehors, le point visé tient lieu de joueur (la caméra du jeu le suit); dans une pièce, la caméra
+ * est tenue dans les murs et vise le milieu de la pièce, qui n'est pas un joueur (au clocher, la
+ * cloche s'y effaçait à demeure): seul le témoin posé compte. Vue de plan ou libre: personne.
+ */
+export function occlusionSubject(
+  view: { readonly asInGame?: boolean; readonly hidePlayers?: readonly [boolean, boolean] } | null,
+  indoors: boolean,
+  shown: { readonly x: number; readonly y: number },
+  player: { readonly x: number; readonly y: number } | null,
+  local: 0 | 1,
+): { readonly x: number; readonly y: number } | null {
+  if (view === null) return shown;
+  if (view.asInGame !== true) return null;
+  if (!indoors) return shown;
+  return view.hidePlayers?.[local] === true ? null : player;
+}
+
 export class Occlusion {
   private readonly entries = new Map<string, Entry>();
 

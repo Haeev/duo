@@ -1031,6 +1031,19 @@ export class TiledPlace {
   }
 
   /**
+   * Hauteur de la surface de l'eau sur la case d'un point (m), celle de la nappe dessinée
+   * (`waterOf` de `tuile.ts`); `null` hors d'une case d'eau. Un décor flottant s'y pose.
+   */
+  waterSurfaceAt(x: number, y: number): number | null {
+    const { field } = this;
+    const cx = Math.floor(x);
+    const cy = Math.floor(y);
+    if (cx < 0 || cy < 0 || cx >= field.width || cy >= field.height) return null;
+    if (field.looks[field.cells[cy * field.width + cx] ?? 0]?.water !== true) return null;
+    return this.relief?.settings.water.level ?? this.settings.ground.waterLevel;
+  }
+
+  /**
    * Une image: position du joueur local (m), rayon de vue, part de nuit (0 à 1), personnages à
    * garder visibles et direction vers la caméra.
    */

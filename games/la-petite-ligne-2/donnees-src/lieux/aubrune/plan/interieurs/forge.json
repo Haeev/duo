@@ -32,6 +32,7 @@
   {"id": "forge-soufflet", "type": "soufflet-de-forge", "x": 1.5, "y": 0.5, "rotation": 2, "pourquoi": "le soufflet à l'ouest du foyer, contre le mur nord, buse (tournée vers l'est) braquée sur la tuyère: le forgeron l'actionne d'une main sans quitter le feu"},
   {"id": "forge-buches", "type": "buches-d-interieur", "x": 3.5, "y": 0.5, "rotation": 0, "pourquoi": "le bois du foyer, de l'autre côté du feu"},
   {"id": "forge-seau", "type": "seau", "x": 4.5, "y": 2.5, "rotation": 0, "pourquoi": "le seau de trempe contre le mur est, sous le râtelier: on y plonge les fers sortis du foyer et on le remplit au tonneau d'eau de pluie, sans le mettre dans l'axe du soufflet (sa place d'avant, à côté du foyer, est prise par le soufflet)"},
+  {"id": "forge-hotte", "type": "hotte-de-forge", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "la hotte coiffe le foyer contre le mur nord: son bord bas à 1,80 m est au-dessus du feu, elle avale la fumée vers le conduit de la cheminée de forge"},
   {"id": "forge-clous", "type": "boites-a-provisions", "x": 0.5, "y": 3.65, "rotation": 1, "on": "forge-coffre", "pourquoi": "les boîtes de clous à ferrer"}
  ],
  "points": [
@@ -42,5 +43,8 @@
  "escaliers": [
   {"x": 4.5, "y": 4.5, "vers": "forge-etage", "regard": 3}
  ],
- "jeu": {"style": "atelier", "windows": [{"side": "ouest", "at": 2.5}]}
+ "jeu": {"style": "atelier", "windows": [{"side": "ouest", "at": 2.5}]},
+ "exceptions": [
+  {"regle": "chevauchement", "sujet": "forge-hotte", "raison": "le bord bas de la hotte est à 1,80 m, au-dessus du foyer (four) qu'elle coiffe: une hotte est faite pour être au-dessus du feu, rien ne la masque à l'image; la règle ne compare pas encore les hauteurs (restes de la revue n° 2, 2026-12-04)"}
+ ]
 }

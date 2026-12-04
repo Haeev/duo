@@ -94,6 +94,11 @@ export const PLACEMENT_FIELDS = {
   rooms: v.exactOptional(Names),
   /** Haut: il masque un mur, il ne se met pas devant une fenêtre. */
   tall: v.exactOptional(v.boolean()),
+  /**
+   * Flottant (nénuphars, bouée): posé sur une case d'eau, il est rendu à la surface de l'eau de
+   * cette case, pas sur le fond; sur la terre, il se pose sur le sol comme les autres.
+   */
+  floats: v.exactOptional(v.boolean()),
   /** Exemplaires de ce meuble au plus dans une même pièce; `null`: autant qu'on veut. */
   max: v.exactOptional(v.nullable(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(99)))),
 } as const;

@@ -46,7 +46,9 @@ describe('plan vers lieu (Aubrune)', () => {
     expect(Object.keys(map.locks ?? {})).toHaveLength(12);
     // Plan version 3: portillon de la berge du moulin (`mp`) et allée du poulailler (`jo`).
     // 121 depuis le 2026-12-04: deux nœuds de plus au bord de la place (chemins du Lavoir et du Ponton).
-    expect(Object.keys(map.graph?.nodes ?? {})).toHaveLength(121);
+    // 124 depuis le 2026-12-04 (restes de la revue n° 2): le bord est du parvis (`pv_e`) et les
+    // deux coudes du sentier de l'Île redressé (`i1b`, `i2b`).
+    expect(Object.keys(map.graph?.nodes ?? {})).toHaveLength(124);
     expect(Object.keys(map.interests ?? {})).toHaveLength(68);
     expect(Object.keys(map.buildings ?? {})).toHaveLength(28);
     expect(map.terrain && terrainProblem(map.terrain, map.width, map.height)).toBeNull();

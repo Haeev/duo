@@ -217,7 +217,7 @@ Dijkstra sur le graphe des chemins, tous verrous ouverts. Temps: distance divis�
 | le quai | le gué (rive nord) | 45 m | 30 s | 14 s |
 | le quai | l'arrêt du car | 116 m | 1 min 17 | 36 s |
 | le quai | la fosse du bief | 97 m | 1 min 05 | 30 s |
-| le quai | la vanne | 207 m | 2 min 18 | 1 min 05 |
+| le quai | la vanne | 208 m | 2 min 19 | 1 min 05 |
 | le quai | le poste d'aiguillage | 170 m | 1 min 53 | 53 s |
 | le quai | le moulin | 73 m | 49 s | 23 s |
 | le quai | la ferme | 86 m | 57 s | 27 s |
@@ -236,7 +236,7 @@ Dijkstra sur le graphe des chemins, tous verrous ouverts. Temps: distance divis�
 | la maison | la ferme | 53 m | 35 s | 17 s |
 | la maison | l'étang | 105 m | 1 min 10 | 33 s |
 | la maison | la cachette d'Émile | 252 m | 2 min 48 | 1 min 19 |
-| le poste d'aiguillage | le moulin | 188 m | 2 min 05 | 59 s |
+| le poste d'aiguillage | le moulin | 189 m | 2 min 06 | 59 s |
 | le moulin | la ferme | 97 m | 1 min 05 | 30 s |
 | la ferme | l'arrêt du car | 162 m | 1 min 48 | 51 s |
 | le belvédère | l'église | 116 m | 1 min 17 | 36 s |
@@ -369,6 +369,7 @@ Le format reste `version: 1` pour l'outil du paquet (son schéma l'exige); la r�
 - V2b se tient dans une tranchée de 6 m entre deux talus hors jeu, V11 dans une descente de 4 m entre deux haies, V10 dans l'escalier de service (le rocher de l'éperon est hors jeu: le belvédère ne touche plus le tunnel), et la courbe de la ligne morte est séparée de la Côte par un talus. Le contrôle mesure la largeur du passage au droit de chaque verrou interne à une zone (7 m au plus); l'assembleur le prouve sur la grille.
 - Le ponton de l'acte 1 ne mord plus sur la zone de l'acte 2: la zone du bourg l'englobe (encoche de 5 x 2,5 m sur l'eau).
 - Château d'eau, pigeonnier et Gros Noyer ne sont plus posés sur un chemin.
+- Restes de la revue visuelle n° 2 (2026-12-04): le sentier de l'Île file droit sur la rangée y 134,5 entre `i1b` (140,5) et `i2b` (126), deux nœuds ajoutés, au lieu de deux biais très plats qui se dessinaient en marches d'un mètre tous les 3 à 7 m; il rejoint `i1` et `i3` par deux biais courts et raides que le relief adoucit. `i2` (la fosse) ne bouge pas; le quai vers la vanne et le poste vers le moulin prennent 1 m (208 et 189 m). Le parvis de l'église est pavé jusqu'à son bord est (`pv_e`, x 270): l'allée du cimetière n'y entre plus en langue de terre. La voie de la remise se redresse 5 m avant la remise pour y entrer dans son axe (y 92,5).
 - Images: légende élargie, étiquettes de verrou à la largeur du texte, pastilles décalées quand elles couvriraient un numéro de bâtiment, lisières et hors-jeu dessinés.
 
 ### Verrous: l'objet qu'on voit et la phrase « pas encore »

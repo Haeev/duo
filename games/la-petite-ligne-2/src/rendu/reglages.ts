@@ -158,9 +158,11 @@ export const RENDER_SETTINGS = {
      * Poteaux: ces modèles (un fût mince qui porte une plaque ou des bras) ne s'effacent jamais.
      * Ils ne cachent qu'une tranche du personnage, et effacés ils se lisaient en fantôme au
      * milieu du pré (revue du 2026-12-04, défaut 10: `panneau-6`). Les lampes sur fût en sont
-     * déjà exemptées par leur lumière (`description.ts`).
+     * déjà exemptées par leur lumière (`description.ts`). La corde de cloche (3 cm) aussi: au
+     * clocher, le sonneur se tient contre elle, et effacée elle flottait en fantôme à côté de lui
+     * (restes de la revue n° 2, 2026-12-04).
      */
-    slender: ['fingerpost', 'platform-sign', 'lampion-pole'] as readonly string[],
+    slender: ['fingerpost', 'platform-sign', 'lampion-pole', 'bell-rope'] as readonly string[],
   },
 
   target: {
