@@ -169,7 +169,8 @@ function boite(x: number, y: number, w: number, h: number, rotation: Quart): Boi
   return { x0: x - lw / 2, y0: y - lh / 2, x1: x + lw / 2, y1: y + lh / 2 };
 }
 
-function rectBoite([x, y, w, h]: readonly [number, number, number, number]): Boite {
+/** Un rectangle du plan; une cloison peut porter un cinquième terme (`"massif"`), sans effet ici. */
+function rectBoite([x, y, w, h]: readonly [number, number, number, number, ...unknown[]]): Boite {
   return { x0: x, y0: y, x1: x + w, y1: y + h };
 }
 

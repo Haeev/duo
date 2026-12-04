@@ -268,6 +268,45 @@ function capLook(style: RoomPlan['style']): { top: Color; rim: { width: number; 
   };
 }
 
+/** Pierre d'un massif maçonné: celle du soubassement du style, son dessus coupé assombri. */
+function masonryLook(style: RoomPlan['style']): { stone: Color; layer: number; top: Color } {
+  return {
+    stone: new Color(style.footing.color),
+    layer: layerOf(style.footing.layer),
+    top: new Color(darkenLightness(style.footing.color, style.cap.darken)),
+  };
+}
+
+/**
+ * La part haute des massifs appuyés sur ce mur, de la coupe au plafond: elle appartient au mur
+ * entier (même maillage, aucun appel de dessin de plus) et disparaît avec lui quand il est coupé.
+ */
+function masonryAbove(c: Carver, plan: RoomPlan, wall: RoomWallPlan): void {
+  const st = plan.style;
+  const look = masonryLook(st);
+  const rim = capLook(st).rim;
+  for (const p of plan.partitions) {
+    if (!p.masonry || p.against !== wall.side) continue;
+    const alongX = wall.side === 'nord' || wall.side === 'sud';
+    const u0 = alongX ? p.x0 - plan.x0 : p.z0 - plan.z0;
+    const u1 = alongX ? p.x1 - plan.x0 : p.z1 - plan.z0;
+    const depth =
+      wall.side === 'nord'
+        ? p.z1 - plan.z0
+        : wall.side === 'sud'
+          ? plan.z1 - p.z0
+          : wall.side === 'ouest'
+            ? p.x1 - plan.x0
+            : plan.x1 - p.x0;
+    c.piece(Math.hypot(u1 - u0, st.height, depth));
+    wallBox(c, plan, wall.side, u0, u1, st.cut, st.height, -depth, 0, look.stone, {
+      layer: look.layer,
+      top: look.top,
+      rim,
+    });
+  }
+}
+
 /** Pas des lames d'un plancher (m): celui des planches de la couche de traits `wood` (16 par carreau). */
 const PLANK_PITCH = TILE_METRES / 16;
 
@@ -612,6 +651,7 @@ function fullWall(
       );
     }
   }
+  masonryAbove(c, plan, wall);
   return c.build();
 }
 
@@ -717,6 +757,17 @@ function floorGeometry(plan: RoomPlan, settings: RoomSettings): BufferGeometry {
   const plinth = new Color(st.plinth.color);
   plan.partitions.forEach((p) => {
     c.piece(Math.hypot(p.x1 - p.x0, p.z1 - p.z0, st.cut));
+    if (p.masonry) {
+      // Massif maçonné (conduit): la pierre du soubassement, sans plinthe; contre un mur entier,
+      // ce mur porte la suite jusqu'au plafond (`masonryAbove`).
+      const look = masonryLook(st);
+      c.box(p.x0, 0, p.z0, p.x1, st.cut, p.z1, look.stone, {
+        layer: look.layer,
+        top: look.top,
+        rim: cap.rim,
+      });
+      return;
+    }
     // Un mur mince montre sa coupe; un massif (estrade, pile, souche) un dessus plus clair.
     const thin = Math.min(p.x1 - p.x0, p.z1 - p.z0) <= settings.partitionThickness + 0.05;
     c.box(p.x0, 0, p.z0, p.x1, st.cut, p.z1, plaster, {

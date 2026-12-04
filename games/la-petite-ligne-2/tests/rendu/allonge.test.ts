@@ -1,6 +1,6 @@
 // Pose couchée d'un dormeur (brique `sleep`): elle vient de la fiche du meuble, pas du moteur.
 import { describe, expect, it } from 'vitest';
-import { type LyingPose, lyingPose } from '../../src/rendu/personnages/allonge';
+import { type LyingPose, lyingOn, lyingPose } from '../../src/rendu/personnages/allonge';
 import { gameContent, newSim } from '../aides';
 import { contentWith, NORTH, put, send } from '../aides-noyau';
 
@@ -71,4 +71,70 @@ describe('pose couchée', () => {
     expect(pose.y).toBeCloseTo(20);
     expect(pose.height).toBe(1.1);
   });
+});
+
+describe('pose couchée: lit double factice sous ses quatre rotations', () => {
+  // Deux places de 0,72 m d'écart, oreiller à 0,7 m du milieu, comme la fiche `lit-double`.
+  const lie = { height: 0.52, pillow: 0.7, spacing: 0.72 };
+  const content = contentWith(
+    [
+      {
+        id: 'lit-a-deux-essai',
+        size: { w: 2, h: 2 },
+        bricks: [{ brick: 'sleep', places: 2, wakeAt: 100, lie }],
+      },
+    ],
+    [0, 1, 2, 3].map((rotation) => ({
+      id: `lit-essai-${String(rotation)}`,
+      type: 'lit-a-deux-essai',
+      x: 16 + rotation * 4,
+      y: 26,
+      rotation,
+    })),
+  );
+
+  it.each([0, 1, 2, 3])(
+    'rotation %i: chaque dormeur dans sa moitié du matelas, dans l’axe, tête côté tête de lit',
+    (rotation) => {
+      const sim = newSim(content);
+      const place = sim.world.places[sim.world.common.place];
+      if (place === undefined) throw new Error('lieu absent');
+      const cx = 16 + rotation * 4;
+      const cy = 26;
+      // Façade (pieds) du meuble: 0 au sud, 1 à l'est, 2 au nord, 3 à l'ouest.
+      const fx = rotation === 1 ? 1 : rotation === 3 ? -1 : 0;
+      const fy = rotation === 0 ? 1 : rotation === 2 ? -1 : 0;
+      const sides: number[] = [];
+      for (const seat of [0, 1]) {
+        const out = { x: 0, y: 0, facing: 0, height: 0 };
+        // Les habitants passent par `lyingOn` sans `places` (celles de la brique), comme en jeu.
+        const pose = lyingOn(
+          content,
+          sim.world,
+          place,
+          `lit-essai-${String(rotation)}`,
+          seat,
+          HEAD,
+          FALLBACK,
+          out,
+        );
+        if (pose === null) throw new Error('couché attendu');
+        // Dans l'axe du lit: les pieds regardent la façade.
+        expect(Math.cos(pose.facing)).toBeCloseTo(fx);
+        expect(Math.sin(pose.facing)).toBeCloseTo(fy);
+        const head = { x: pose.x - fx * HEAD, y: pose.y - fy * HEAD };
+        // Tête et pieds dans l'emprise de 2 x 2 m; la tête au milieu de l'oreiller, côté dos.
+        for (const p of [head, pose]) {
+          expect(Math.abs(p.x - cx)).toBeLessThanOrEqual(1);
+          expect(Math.abs(p.y - cy)).toBeLessThanOrEqual(1);
+        }
+        expect((head.x - cx) * fx + (head.y - cy) * fy).toBeCloseTo(-lie.pillow);
+        // Écart en travers de l'axe: une moitié chacun, à une demi-place du milieu.
+        const across = (pose.x - cx) * fy - (pose.y - cy) * fx;
+        expect(Math.abs(across)).toBeCloseTo(lie.spacing / 2);
+        sides.push(Math.sign(across));
+      }
+      expect(sides[0]).not.toBe(sides[1]);
+    },
+  );
 });

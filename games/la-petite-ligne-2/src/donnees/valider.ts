@@ -619,6 +619,12 @@ function checkLargePlace(content: Content, place: PlaceContent, problems: string
     for (const other of rooms)
       if (overlaps(box, other.box)) problems.push(`${where}: chevauche l'intérieur ${other.id}`);
     rooms.push({ id: room.id, box });
+    // Une maçonnerie est une cloison de la pièce: sans elle, on la dessinerait sans qu'elle bloque.
+    for (const m of room.masonry ?? [])
+      if (!room.blocked.some((b) => b.x === m.x && b.y === m.y && b.w === m.w && b.h === m.h))
+        problems.push(
+          `${where}: maçonnerie (${String(m.x)}, ${String(m.y)}, ${String(m.w)}, ${String(m.h)}) absente de « blocked »`,
+        );
   }
   const doors = map.doors ?? {};
   for (const [id, door] of Object.entries(doors)) {

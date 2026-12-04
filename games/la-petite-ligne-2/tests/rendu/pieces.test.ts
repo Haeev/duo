@@ -1,7 +1,7 @@
 // Pièces du rendu encré (ADR 0023): plan tiré des données (portes, fenêtres des façades ou
 // déclarées, appliques), géométries des murs entiers et coupés, style choisi par un champ, coque
 // d'ombre, ambiances `piece`. Logique pure: aucun contexte WebGL.
-import { Color, Mesh, Scene } from 'three';
+import { type BufferGeometry, Color, Mesh, Scene } from 'three';
 import { describe, expect, it } from 'vitest';
 import * as v from 'valibot';
 import { InteriorSchema } from '../../src/donnees/schemas/lieu';
@@ -82,6 +82,34 @@ describe('plan d’une pièce', () => {
     const parted = roomPlan({ ...ROOM, blocked: [{ x: 6, y: 2, w: 2, h: 1 }] }, [DOOR], FACADE);
     expect(parted.partitions).toHaveLength(1);
     for (const o of wallOf(parted, 'est').openings) expect(o.u1 <= 2.3 || o.u0 >= 2.7).toBe(true);
+  });
+
+  it('gabarit: un conduit maçonné se déclare par un champ, garde sa case et monte au plafond', () => {
+    const cell = { x: 3, y: 0, w: 1, h: 1 };
+    const wall = roomPlan({ ...ROOM, blocked: [cell] }, [DOOR], FACADE);
+    const massif = roomPlan({ ...ROOM, blocked: [cell], masonry: [cell] }, [DOOR], FACADE);
+    // Mur de refend: aminci; massif: toute sa case, appuyé au mur nord.
+    expect((wall.partitions[0]?.x1 ?? 0) - (wall.partitions[0]?.x0 ?? 0)).toBeLessThan(1);
+    expect(massif.partitions[0]).toMatchObject({ x0: 23, z0: 300, x1: 24, z1: 301 });
+    expect(massif.partitions[0]?.masonry).toBe(true);
+    expect(massif.partitions[0]?.against).toBe('nord');
+    // Sa part haute est dans le mur nord entier (aucun maillage de plus), pas dans le mur coupé.
+    const north = (plan: typeof wall): { full: BufferGeometry; stub: BufferGeometry } => {
+      const found = buildRoom(plan).walls.find((w) => w.side === 'nord');
+      if (found === undefined) throw new Error('mur nord absent');
+      return found;
+    };
+    const count = (g: BufferGeometry): number => g.getAttribute('position').count;
+    const before = north(wall);
+    const after = north(massif);
+    expect(count(after.full)).toBeGreaterThan(count(before.full));
+    expect(count(after.stub)).toBe(count(before.stub));
+    expect(buildRoom(massif).walls).toHaveLength(4);
+    // Jusqu'au plafond: la boîte du mur entier monte toujours à la hauteur du style.
+    after.full.computeBoundingBox();
+    expect(after.full.boundingBox?.max.y ?? 0).toBeGreaterThanOrEqual(massif.style.height);
+    // Le schéma d'un intérieur accepte le champ tel que le fabricant de lieu l'écrit.
+    expect(v.safeParse(InteriorSchema.entries.masonry, [cell]).success).toBe(true);
   });
 
   it('fenêtres déclarées par la pièce: elles remplacent celles des façades', () => {

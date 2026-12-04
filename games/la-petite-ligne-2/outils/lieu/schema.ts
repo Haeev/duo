@@ -439,8 +439,12 @@ export const InterieurSchema = v.strictObject({
    * boutique...): le contrôle de cohérence vérifie ce qu'elle attend. Hors du jeu: rien n'en est fabriqué.
    */
   fonctions: v.exactOptional(v.record(Texte, v.array(Id))),
-  /** Cloisons pleines: x, y, largeur, hauteur, en cases. */
-  cloisons: v.array(RectEntier),
+  /**
+   * Cloisons pleines: x, y, largeur, hauteur, en cases. Un cinquième terme `"massif"` en fait une
+   * maçonnerie (conduit de cheminée, pile): dessinée en pierre sur toute sa case, montée jusqu'au
+   * plafond quand elle touche un mur du fond, au lieu d'un mur de refend aminci et coupé bas.
+   */
+  cloisons: v.array(v.union([RectEntier, v.tuple([Int, Int, Int, Int, v.literal('massif')])])),
   meubles: v.array(MeubleInterieurSchema),
   points: v.array(v.strictObject({ id: Id, x: Num, y: Num, role: Texte, qui: v.nullable(Texte) })),
   /** Porte vers le dehors, côté intérieur, et le regard de qui entre (`null`: on arrive par un escalier). */

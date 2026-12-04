@@ -204,7 +204,14 @@ function interieur(it: Interieur, ctx: Contexte): Record<string, unknown> {
     surface_m2: it.largeur * it.hauteur,
     niveau: it.niveau,
     pieces: it.pieces,
-    cloisons: it.cloisons,
+    // Le plan composé garde des rectangles nus (les contrôles en Python les lisent ainsi); les
+    // maçonneries y sont redites à part.
+    cloisons: it.cloisons.map(([x, y, w, h]) => [x, y, w, h]),
+    ...(it.cloisons.some((c) => c[4] === 'massif')
+      ? {
+          massifs: it.cloisons.filter((c) => c[4] === 'massif').map(([x, y, w, h]) => [x, y, w, h]),
+        }
+      : {}),
     meubles: it.meubles.map((m) => ({
       id: m.id,
       type: m.type,

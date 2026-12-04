@@ -328,3 +328,11 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Atelier: l'allumage des bâtiments se fond en 2,5 s d'une vue à l'autre de la même session; une capture faite juste après une vue d'une autre heure garde les fenêtres de la précédente. Faire chaque `voir` deux fois (la première jetée) pour une série avant/après.
 - Lueur propre d'un bâtiment sans uniforme ni appel de plus: `uOwn.w` (libre jusque-là) reçoit `userData.inkHearth.value` dans `onBeforeRender`; les bâtiments sont seuls en mode `uInner.x == 1`, ce qui distingue leurs faces `braise` des braises d'objets.
 - Un bâtiment est posé à y = 0 (`tuile.ts`): un dégradé par hauteur dans le nuanceur peut lire `vWorld.y` directement.
+
+## Cloisons maçonnées et dormeurs (vérifié le 2026-12-04)
+
+- Atelier: les habitants ne sont posés dans l'image qu'avec `--calques habitants`; un habitant à condition d'arrivée (`arrives`) demande le fait par `--faits` (Barnabé: `aubrune.acte3.train2=true`, avec `--acte 4`).
+- Ce qui dépend du mur qui le porte (massif, conduit): sa part haute dans la géométrie `full` de ce mur (`piece-geometrie.ts`, `masonryAbove`): coupée avec lui, aucun appel de dessin de plus.
+- Le plan composé (`plan.json`) est lu par des contrôles Python qui déballent `cloisons` en quatre termes: un terme de plus dans la source se redit à part (`massifs`), jamais dans `cloisons`.
+- Appels de dessin d'un intérieur: page de `pnpm atelier page` ouverte par Playwright (`@playwright/test` du paquet), `atelier.voir({lieu, camera: {vue: 'jeu'}})` puis `atelierPilote.mesures()`.
+- Une tête de dormeur qui dépasse d'une tête de lit tournée vers la caméra peut être juste (tête sur l'oreiller, vue par-dessus): vérifier en vue de dessus (`--vue libre --hauteur 89`) avant de toucher à la pose.

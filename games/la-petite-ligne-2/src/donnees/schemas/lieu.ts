@@ -388,6 +388,12 @@ export const InteriorSchema = v.strictObject({
    */
   style: v.exactOptional(IdSchema),
   /**
+   * Cloisons maçonnées (conduit de cheminée, pile): des rectangles de `blocked`, que le rendu
+   * dessine en pierre sur toute leur emprise, jusqu'au plafond contre un mur du fond. Rendu seul:
+   * la simulation ne lit que `blocked`. Fabriqué depuis `cloisons` du plan (terme `"massif"`).
+   */
+  masonry: v.exactOptional(v.pipe(v.array(RectSchema), v.maxLength(16))),
+  /**
    * Fenêtres imposées (sinon elles se déduisent des façades du bâtiment): le mur, la place du
    * milieu le long de ce mur (m depuis son coin nord ou ouest), et au besoin les cotes.
    */

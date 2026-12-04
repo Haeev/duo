@@ -112,6 +112,7 @@ Une pièce se construit à sa première visite, en deux temps:
 | `reglages-pieces.ts` | les styles (`ROOM_STYLES`) et les réglages communs (`ROOM_SETTINGS`)                                                                                                                                                                                      |
 
 - Murs: les deux murs qui tournent le dos à la caméra sont entiers, les deux autres coupés à `cut` (`TiledPlace.viewRoom`, à chaque image); une porte se coupe avec son mur (`PlaceScene.cutDoors`), elle reste la cible de la touche d'action.
+- Cloisons: un mur de refend est aminci à `partitionThickness` et coupé à `cut`. Une maçonnerie (`masonry` de l'intérieur, terme `"massif"` d'une cloison du plan: conduit de cheminée, pile) garde toute sa case, dans la pierre du soubassement du style; sa part haute appartient au maillage du mur qu'elle touche: jusqu'au plafond quand ce mur est entier, coupée avec lui sinon (aucun appel de dessin de plus).
 - Lumière: la coque d'ombre (plafond et murs pleins, jamais dessinés, `SHADOW_ONLY`) ne laisse entrer le soleil que par les fenêtres, croisillon compris; la nappe de lumière suit l'heure (ambiances `piece`, `INK_SETTINGS.roomSun`). Le soir, les appliques. Une pièce sans fenêtre (cave) garde l'ambiance de la nuit à toute heure. Dans une pièce, seules ses lampes éclairent.
 - Budget (maison de 10 x 7 m, toutes passes): 40 appels, 25 000 triangles; une pièce seule: 7 appels, 3 000 à 8 000 triangles.
 
