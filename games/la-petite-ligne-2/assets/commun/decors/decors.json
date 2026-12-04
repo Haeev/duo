@@ -291,10 +291,10 @@
     "w": 1.966
    },
    "source": "recoltables-aubrune",
-   "triangles": 212,
+   "triangles": 216,
    "trianglesParMateriau": {
     "bois": 38,
-    "etoffe": 68,
+    "etoffe": 72,
     "metal": 58,
     "pierre": 48
    }
@@ -965,11 +965,11 @@
     "w": 1.0
    },
    "source": "recoltables-aubrune",
-   "triangles": 288,
+   "triangles": 688,
    "trianglesParMateriau": {
     "bois": 68,
     "etoffe": 20,
-    "metal": 200
+    "metal": 600
    }
   },
   "bench-farm": {
@@ -5004,10 +5004,10 @@
     "w": 1.92
    },
    "source": "recoltables-aubrune",
-   "triangles": 384,
+   "triangles": 526,
    "trianglesParMateriau": {
     "bois": 250,
-    "etoffe": 10,
+    "etoffe": 152,
     "metal": 106,
     "pierre": 18
    }
@@ -6492,17 +6492,17 @@
    "file": "aubrune-mobilier.glb",
    "pourquoi": "vase de grès, bleuets, soucis, rose et muguet séchés, ruban crème (0,25 x 0,25 x 0,45 m, à poser)",
    "size": {
-    "d": 0.198,
-    "h": 0.439,
-    "w": 0.242
+    "d": 0.207,
+    "h": 0.432,
+    "w": 0.252
    },
    "source": "recoltables-aubrune",
-   "triangles": 383,
+   "triangles": 399,
    "trianglesParMateriau": {
-    "bois": 108,
-    "etoffe": 44,
-    "fleur": 169,
-    "tige": 62
+    "bois": 92,
+    "etoffe": 36,
+    "fleur": 201,
+    "tige": 70
    }
   },
   "trophee-insectes": {
@@ -6532,15 +6532,15 @@
    "file": "aubrune-mobilier.glb",
    "pourquoi": "boîte à musique de noyer, étoile de marqueterie, manivelle de laiton (0,3 x 0,2 x 0,15 m, à poser)",
    "size": {
-    "d": 0.206,
-    "h": 0.151,
+    "d": 0.203,
+    "h": 0.15,
     "w": 0.261
    },
    "source": "recoltables-aubrune",
-   "triangles": 204,
+   "triangles": 358,
    "trianglesParMateriau": {
-    "bois": 46,
-    "metal": 158
+    "bois": 76,
+    "metal": 282
    }
   },
   "trophee-poissons": {

@@ -94,7 +94,7 @@ class Pente:
         s.tube([(*self.pt(u, v, h0), r), (*self.pt(u, v, h1), r)], pans, mat, couleur, bouts=(False, True), coupe=dessus)
 
 
-def tete(s: Atelier, centre, normale, rayon, pointes, couleur, bombe=0.006):
+def tete(s: Atelier, centre, normale, rayon, pointes, couleur, bombe=0.006, creux=0.5):
     """Corolle plate en étoile (pointes longues et creux), vue des deux côtés."""
     n = np.array(normale, float)
     n /= np.linalg.norm(n)
@@ -106,7 +106,7 @@ def tete(s: Atelier, centre, normale, rayon, pointes, couleur, bombe=0.006):
     pts = [c]
     for k in range(2 * pointes):
         t = k / (2 * pointes) * math.tau
-        r = rayon if k % 2 == 0 else rayon * 0.5
+        r = rayon if k % 2 == 0 else rayon * creux
         pts.append(np.array(centre, float) + (a * math.cos(t) + b * math.sin(t)) * r)
     faces = [(0, 1 + k, 1 + (k + 1) % (2 * pointes)) for k in range(2 * pointes)]
     s.morceau(pts, faces, "fleur", couleur, coeur=c - n, double=True, envers=ton(couleur, 0.8))
@@ -363,88 +363,106 @@ def _fleurs(s, ctx):
     """Vase de grès garni de fleurs séchées (0,25 x 0,25 x 0,45 m): rose au milieu, deux soucis, trois
     bleuets, un brin de muguet qui retombe, deux feuilles; ruban crème noué au col."""
     gres = ctx.tons("gres")
-    profil = [(0.0, 0.05), (0.012, 0.066), (0.07, 0.093), (0.13, 0.082), (0.17, 0.046), (0.19, 0.04), (0.2, 0.046)]
+    profil = [(0.0, 0.05), (0.012, 0.066), (0.07, 0.093), (0.13, 0.082), (0.18, 0.042), (0.2, 0.046)]
     s.tube([(0, y, 0, r) for y, r in profil], 8, "bois", gres[0], bouts=(True, True), coupe=ctx.un("fond"), dessus=gres[2])
-    tige = ctx.un("tige")
-    # Tiges: de l'intérieur du col (y = 0,19) vers la tête.
-    def stem(x0, z0, x1, y1, z1, mx=0.0, mz=0.0):
-        s.tube([(x0, 0.19, z0, 0.0042), (x1, y1, z1, 0.0034)], 3, "tige", tige, rond=True)
-
-    def haut(x, z, dx, dz):
-        return (dx * 0.5, 1.0, dz * 0.5 + 0.35)
-
+    tige = ton(ctx.un("tige"), 1.12)
+    # Les têtes sont grosses et franches (la caméra du jeu est à 35 degrés, un bouquet de petites
+    # fleurs y devient une masse): une tête par couleur, étagées en dôme, chacune penchée vers
+    # l'extérieur et vers le joueur; les tiges, courtes, se perdent derrière les têtes.
     fleurs = [
-        ("rose", 0.0, 0.405, 0.0),
-        ("souci", -0.065, 0.355, 0.035),
-        ("souci", 0.072, 0.335, -0.015),
-        ("bleuet", -0.09, 0.285, -0.015),
-        ("bleuet", 0.09, 0.275, 0.03),
-        ("bleuet", 0.02, 0.325, 0.075),
+        ("rose", 0.0, 0.4, -0.02),
+        ("souci", -0.066, 0.355, 0.03),
+        ("souci", 0.072, 0.35, 0.03),
+        ("bleuet", -0.07, 0.305, -0.055),
+        ("bleuet", 0.085, 0.29, -0.03),
+        ("bleuet", 0.005, 0.315, 0.076),
     ]
     for kind, x, y, z in fleurs:
-        stem(x * 0.18, z * 0.2, x, y, z)
+        s.tube([(x * 0.15, 0.19, z * 0.15, 0.0045), (x, y, z, 0.0038)], 3, "tige", tige, rond=True)
+        nm = (x * 4.0, 1.0, 0.55 + z * 3.0)
         if kind == "rose":
-            s.tube([(x, y, z, 0.045), (x, y + 0.024, z, 0.04)], 6, "fleur", ctx.un("coquelicot"), bouts=(False, True), coupe=ctx.un("coquelicot", 1))
-            s.tube([(x, y + 0.016, z, 0.027), (x, y + 0.034, z, 0.02)], 5, "fleur", ton(ctx.un("coquelicot", 1), 0.78), bouts=(False, True), coupe=ton(ctx.un("coquelicot"), 0.7))
+            rose = ctx.un("peint_rose")
+            s.tube([(x, y - 0.012, z, 0.046), (x, y + 0.02, z, 0.04)], 6, "fleur", rose, bouts=(False, True), coupe=ton(rose, 1.12))
+            s.tube([(x, y + 0.014, z, 0.026), (x, y + 0.032, z, 0.018)], 5, "fleur", ton(rose, 0.82), bouts=(False, True), coupe=ton(rose, 0.66))
         elif kind == "souci":
-            nm = haut(x, z, x, z)
-            tete(s, (x, y, z), nm, 0.046, 6, ctx.un("souci"))
-            s.octa(0.011, 0.008, 0.011, at(x + nm[0] * 0.008, y + 0.008, z + nm[2] * 0.008), "fleur", ctx.un("fond"))
+            tete(s, (x, y, z), nm, 0.052, 7, ctx.un("souci"), creux=0.62)
+            tete(s, (x, y, z), nm, 0.022, 4, ton(ctx.un("souci", 1), 0.78), bombe=0.012, creux=0.8)
         else:
-            tete(s, (x, y, z), haut(x, z, x, z), 0.034, 5, ctx.un("bleuet"))
-    # Muguet: tige qui monte puis se courbe vers la droite, clochettes sous la courbe.
-    top = [(0.0, 0.19, -0.02, 0.004), (-0.025, 0.31, -0.03, 0.004), (-0.01, 0.4, -0.03, 0.0035), (0.055, 0.425, -0.03, 0.003)]
-    s.tube(top, 3, "tige", tige, rond=True)
-    for x, y in ((-0.002, 0.388), (0.028, 0.416)):
-        s.octa(0.012, 0.014, 0.012, at(x, y - 0.019, -0.03), "fleur", ctx.un("creme"))
-    # Feuilles longues, nées du col.
-    feuille = ctx.un("feuille_potager")
-    s.feuille((0.01, 0.19, 0.0), (-0.55, 0.9, 0.35), 0.19, 0.04, "tige", feuille, cambre=0.3)
+            tete(s, (x, y, z), nm, 0.046, 5, ctx.un("bleuet"), creux=0.62)
+    # Muguet: une hampe blanche qui monte puis retombe sur l'épaule gauche, trois clochettes.
+    blanc = ctx.un("marguerite")
+    s.tube([(-0.03, 0.19, 0.03, 0.0045), (-0.075, 0.27, 0.05, 0.004), (-0.1, 0.325, 0.05, 0.0035), (-0.108, 0.31, 0.05, 0.003)], 3, "tige", tige, rond=True)
+    for y in (0.305, 0.275, 0.245):
+        s.octa(0.017, 0.02, 0.017, at(-0.106 + (0.305 - y) * 0.1, y, 0.05), "fleur", blanc)
+    # Deux feuilles courtes et claires, nées du col.
+    feuille = ton(ctx.un("feuille_potager"), 1.1)
+    s.feuille((0.01, 0.19, 0.0), (0.8, 0.8, 0.5), 0.1, 0.035, "tige", feuille, cambre=0.3)
+    s.feuille((-0.01, 0.19, 0.0), (-0.3, 0.9, 0.9), 0.09, 0.035, "tige", feuille, cambre=0.3)
     # Ruban crème noué au col, brins qui suivent la panse.
     ruban = ctx.un("creme")
     s.tube([(0, 0.168, 0, _r_vase(0.168, profil) + 0.004), (0, 0.19, 0, _r_vase(0.19, profil) + 0.004)], 6, "etoffe", ruban, bouts=(True, True))
     rc = _r_vase(0.18, profil) + 0.005
     for sx in (-1, 1):
         s.morceau([(0, 0.18, rc), (sx * 0.034, 0.196, rc), (sx * 0.05, 0.18, rc), (sx * 0.034, 0.164, rc)], [(0, 1, 2, 3)], "etoffe", ruban, coeur=(0, 0.18, rc - 1.0), double=True, envers=ton(ruban, 0.85))
-    s.octa(0.009, 0.009, 0.009, at(0, 0.18, rc), "etoffe", ton(ruban, 0.9))
     for x0, x1, y1 in ((-0.012, -0.03, 0.12), (0.004, 0.026, 0.125)):
         pts = [(x0 - 0.007, 0.176, rc), (x0 + 0.007, 0.176, rc), (x1 + 0.007, y1, _r_vase(y1, profil) + 0.005), (x1 - 0.007, y1, _r_vase(y1, profil) + 0.005)]
         s.morceau(pts, [(0, 1, 2, 3)], "etoffe", ruban, coeur=(x0, 0.15, 0.0), double=True, envers=ton(ruban, 0.85))
 
 
 def _musiques(s, ctx):
-    """Boîte à musique de noyer (0,3 x 0,2 x 0,15 m): corps, bague de laiton, couvercle à pans
-    portant une étoile de marqueterie, fermoir devant, manivelle de laiton sur le flanc droit."""
-    noyer = ctx.un("noyer")
-    noyer2 = ctx.un("noyer", 1)
+    """Boîte à musique de noyer ouverte (0,26 x 0,2 x 0,15 m): le mécanisme se voit d'en haut
+    (cylindre de laiton à picots, peigne d'acier à dents), le couvercle relevé au fond porte
+    l'étoile de marqueterie, la manivelle de laiton sort du flanc gauche (-x), celui qu'on voit
+    de trois quarts avec la caméra du jeu."""
+    noyer = ton(ctx.un("noyer"), 1.3)
+    noyer2 = ton(ctx.un("noyer", 1), 1.3)
     laiton = ctx.un("laiton")
+    clair = ctx.un("bois_clair", 1)
     for x in (-0.09, 0.09):
         for z in (-0.075, 0.075):
             s.octa(0.013, 0.012, 0.013, at(x, 0.008, z), "metal", laiton)
-    boite(s, -0.11, 0.11, 0.012, 0.075, -0.1, 0.1, "bois", noyer, tremble=0.0, dessus=ctx.un("noyer", 1))
-    boite(s, -0.113, 0.113, 0.07, 0.078, -0.103, 0.103, "metal", laiton, tremble=0.0, sans="y-")
-    prisme(s, "x", -0.11, 0.11, [(-0.1, 0.075), (0.1, 0.075), (0.1, 0.09), (0.065, 0.145), (-0.065, 0.145), (-0.1, 0.09)], "bois", noyer2, dessus=ctx.un("noyer", 0))
-    # Marqueterie: étoile crème à huit branches, double filet de laiton.
-    zt = 0.1455
-    cx = 0.0
-    pts = [(cx, zt, 0.0)]
+    # Caisse: fond plein, quatre parois, dessus ouvert; filet de laiton au ras des parois.
+    boite(s, -0.11, 0.11, 0.012, 0.05, -0.1, 0.1, "bois", noyer, tremble=0.0, dessus=clair)
+    boite(s, -0.11, 0.11, 0.05, 0.085, 0.088, 0.1, "bois", noyer, tremble=0.0, sans="y-", dessus=noyer2)
+    boite(s, -0.11, 0.11, 0.05, 0.085, -0.1, -0.088, "bois", noyer, tremble=0.0, sans="y-", dessus=noyer2)
+    for sx in (-1, 1):
+        xa, xb = sorted((sx * 0.11, sx * 0.098))
+        boite(s, xa, xb, 0.05, 0.085, -0.088, 0.088, "bois", noyer, tremble=0.0, sans="y-", dessus=noyer2)
+    boite(s, -0.113, 0.113, 0.062, 0.07, 0.1, 0.103, "metal", laiton, tremble=0.0, sans="y-")
+    # Cylindre de laiton couché sur la longueur, ses tourillons dans les parois, des picots dessus.
+    barre(s, (-0.098, 0.07, -0.02), (0.098, 0.07, -0.02), 0.02, 8, "metal", laiton)
+    pic = ton(ctx.un("fer"), 0.9)
+    for k, (x, a) in enumerate(((-0.075, -0.5), (-0.06, 0.2), (-0.042, -0.1), (-0.025, 0.55), (-0.008, -0.35), (0.01, 0.3), (0.028, -0.55), (0.045, 0.05), (0.062, 0.45), (0.078, -0.2))):
+        s.octa(0.0042, 0.0058, 0.0042, at(x, 0.07 + 0.021 * math.cos(a), -0.02 + 0.021 * math.sin(a)), "metal", pic)
+    # Peigne d'acier devant le cylindre: une lame, neuf fentes sombres entre les dents.
+    boite(s, -0.088, 0.088, 0.05, 0.058, 0.026, 0.078, "metal", ctx.un("zinc", 1), tremble=0.0, sans="y-")
+    for k in range(9):
+        x = -0.07 + k * 0.0175
+        plaque_haut(s, x - 0.0014, x + 0.0014, 0.034, 0.078, 0.0583, ctx.un("fond"))
+    # Couvercle relevé au fond (charnières de laiton), étoile de marqueterie sur sa face intérieure.
+    zl = -0.1 + 0.007
+    boite(s, -0.11, 0.11, 0.085, 0.15, -0.1, zl, "bois", noyer2, tremble=0.0, sans="y-")
+    for x in (-0.07, 0.07):
+        boite(s, x - 0.014, x + 0.014, 0.08, 0.094, -0.1, zl + 0.004, "metal", laiton, tremble=0.0, sans="y-")
+    yc = 0.119
+    pts = [(0.0, yc, zl)]
     for k in range(16):
-        t = k / 16 * math.tau
-        r = 0.058 if k % 2 == 0 else 0.026
-        pts.append((cx + math.cos(t) * r * 1.0, zt, math.sin(t) * r * 0.56))
-    s.morceau(pts, [(0, 1 + k, 1 + (k + 1) % 16) for k in range(16)], "bois", ctx.un("creme"), coeur=(cx, zt - 1.0, 0.0))
-    s.octa(0.013, 0.004, 0.009, at(cx, zt + 0.002, 0.0), "metal", laiton)
+        t_ = k / 16 * math.tau
+        r = 0.03 if k % 2 == 0 else 0.0125
+        pts.append((math.cos(t_) * r * 1.5, yc + math.sin(t_) * r, zl))
+    s.morceau(pts, [(0, 1 + k, 1 + (k + 1) % 16) for k in range(16)], "bois", ctx.un("creme"), coeur=(0.0, yc, zl - 1.0))
     for sg in (-1, 1):
-        s.morceau([(sg * 0.1 - 0.003, zt, -0.055), (sg * 0.1 + 0.003, zt, -0.055), (sg * 0.1 + 0.003, zt, 0.055), (sg * 0.1 - 0.003, zt, 0.055)], [(0, 1, 2, 3)], "metal", laiton, coeur=(sg * 0.1, zt - 1.0, 0.0))
-    # Fermoir de laiton sur le pan avant.
-    P = Pente((0.0, 0.09, 0.1), (0.0, 0.145, 0.065))
-    P.bloc(s, -0.014, 0.014, 0.012, 0.044, -0.003, 0.004, "metal", laiton)
-    P.bloc(s, -0.006, 0.006, 0.003, 0.02, -0.003, 0.003, "metal", laiton)
-    # Manivelle: plaque d'axe, axe, bras, poignée (x <= 0,15).
-    barre(s, (0.108, 0.043, 0.0), (0.116, 0.043, 0.0), 0.02, 8, "metal", laiton)
-    barre(s, (0.116, 0.043, 0.0), (0.128, 0.043, 0.0), 0.005, 5, "metal", laiton)
-    barre(s, (0.126, 0.043, 0.0), (0.126, 0.071, 0.026), 0.0048, 5, "metal", laiton)
-    barre(s, (0.124, 0.071, 0.026), (0.148, 0.071, 0.026), 0.0085, 6, "metal", ctx.un("noyer", 1))
+        s.morceau([(sg * 0.095 - 0.003, 0.09, zl), (sg * 0.095 + 0.003, 0.09, zl), (sg * 0.095 + 0.003, 0.145, zl), (sg * 0.095 - 0.003, 0.145, zl)], [(0, 1, 2, 3)], "metal", laiton, coeur=(sg * 0.095, 0.1, zl - 1.0))
+    # Manivelle sur le flanc gauche: plaque d'axe, axe, bras, poignée (x >= -0.148).
+    barre(s, (-0.108, 0.043, 0.0), (-0.116, 0.043, 0.0), 0.02, 8, "metal", laiton)
+    barre(s, (-0.116, 0.043, 0.0), (-0.128, 0.043, 0.0), 0.005, 5, "metal", laiton)
+    barre(s, (-0.126, 0.043, 0.0), (-0.126, 0.074, 0.03), 0.0055, 5, "metal", laiton)
+    barre(s, (-0.124, 0.074, 0.03), (-0.148, 0.074, 0.03), 0.011, 6, "metal", ton(laiton, 1.12))
+
+
+def plaque_haut(s, x0, x1, z0, z1, y, couleur):
+    """Plaque plate tournée vers le haut (fente du peigne)."""
+    s.morceau([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], [(0, 3, 2, 1)], "metal", couleur, coeur=((x0 + x1) / 2, y - 1.0, (z0 + z1) / 2))
 
 
 # ---------------------------------------------------------------------- au sol

@@ -91,8 +91,8 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `pendule` | Pendule | objet-pose | 0,41 x 0,17 x 0,41 | 1 x 1 | - | 1 | 0 |
 | `pile-de-livres` | Pile de livres | objet-pose | 0,26 x 0,2 x 0,19 | 1 x 1 | - | 8 | 0 |
 | `pots-de-gres` | Pots de grès | objet-pose | 0,38 x 0,28 x 0,24 | 1 x 1 | - | 3 | 0 |
-| `trophee-fleurs` | Vase des quatre saisons | objet-pose | 0,24 x 0,2 x 0,44 | 1 x 1 | - | 0 | 0 |
-| `trophee-musiques` | Boîte à musique | objet-pose | 0,26 x 0,21 x 0,15 | 1 x 1 | - | 0 | 0 |
+| `trophee-fleurs` | Vase des quatre saisons | objet-pose | 0,25 x 0,21 x 0,43 | 1 x 1 | - | 0 | 0 |
+| `trophee-musiques` | Boîte à musique | objet-pose | 0,26 x 0,2 x 0,15 | 1 x 1 | - | 0 | 0 |
 | `trophee-tresors` | Vitrine de fossiles | objet-pose | 0,4 x 0,25 x 0,2 | 1 x 1 | - | 0 | 0 |
 | `tapis-essai` | Tapis tressé | tapis | sans modèle | 2 x 2 | - | 0 | 1 |
 | `tapis-long` | Chemin de couloir | tapis | 2,72 x 0,72 x 0,01 | 3 x 1 | - | 7 | 0 |
