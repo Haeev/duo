@@ -47,16 +47,28 @@ Une liste JSON, appliquée d'un bloc par `enregistrer(lieu, operations)` (`outil
 
 ```json
 [
-  {"op": "poser", "dans": "halte", "meuble": {"id": "halte-tonneau", "type": "tonneau", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "..."}, "apres": "halte-banc"},
-  {"op": "deplacer", "dans": "halte", "id": "halte-tonneau", "x": 3.5, "y": 0.5},
-  {"op": "tourner", "dans": "dehors", "id": "siege-banc-place", "rotation": 2},
-  {"op": "retirer", "dans": "halte", "id": "halte-tonneau"}
+  {
+    "op": "poser",
+    "dans": "halte",
+    "meuble": {
+      "id": "halte-tonneau",
+      "type": "tonneau",
+      "x": 2.5,
+      "y": 0.5,
+      "rotation": 0,
+      "pourquoi": "..."
+    },
+    "apres": "halte-banc"
+  },
+  { "op": "deplacer", "dans": "halte", "id": "halte-tonneau", "x": 3.5, "y": 0.5 },
+  { "op": "tourner", "dans": "dehors", "id": "siege-banc-place", "rotation": 2 },
+  { "op": "retirer", "dans": "halte", "id": "halte-tonneau" }
 ]
 ```
 
 Un ensemble se pose d'un coup: `{"op": "poser-ensemble", "dans": "marthe", "ensemble": "coin-cuisine", "prefixe": "marthe-cuisine", "mur": "nord", "le_long": 3.5, "pourquoi": "..."}`.
 
-`meuble` a les champs de sa ligne dans le fichier (dehors: `acte` en plus); `apres` est facultatif (à la fin sinon). Un porteur déplacé ou tourné emmène ce qui est posé dessus; un porteur chargé ne se retire pas. Sans écrire: `appliquerOperations(plan, operations, contexte)` rend le plan modifié, `fabriquer(plan, contexte)` les fichiers en mémoire.
+`meuble` a les champs de sa ligne dans le fichier (dehors: `acte` en plus); `apres` est facultatif (à la fin sinon). `deplacer` accepte un `pourquoi` neuf, quand la raison de la place change avec elle. Un porteur déplacé ou tourné emmène ce qui est posé dessus; un porteur chargé ne se retire pas. Sans écrire: `appliquerOperations(plan, operations, contexte)` rend le plan modifié, `fabriquer(plan, contexte)` les fichiers en mémoire.
 
 ## La cohérence des intérieurs (`pose/`, `ensembles/`)
 

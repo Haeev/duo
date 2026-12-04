@@ -94,11 +94,16 @@ export interface Legend {
   readonly titre: string;
   readonly lignes: readonly string[];
   readonly alertes: readonly string[];
+  /** Ce qui s'écrit quand il n'y a aucune alerte. */
+  readonly vide?: string;
 }
 
 /** Le cartouche de texte: ce que l'image ne dit pas (mesures, moment, alertes). */
-export function drawLegend(g: CanvasRenderingContext2D, legend: Legend): void {
-  const slot = PLANCHE.legend;
+export function drawLegend(
+  g: CanvasRenderingContext2D,
+  legend: Legend,
+  slot: Slot = PLANCHE.legend,
+): void {
   g.fillStyle = INK;
   g.fillRect(slot.x, slot.y, slot.w, slot.h);
   g.textAlign = 'left';
@@ -123,7 +128,7 @@ export function drawLegend(g: CanvasRenderingContext2D, legend: Legend): void {
   const shown = legend.alertes.slice(0, PLANCHE.maxAlerts);
   const rows =
     legend.alertes.length === 0
-      ? ['Aucune alerte des calques du plan.']
+      ? [legend.vide ?? 'Aucune alerte des calques du plan.']
       : [
           `${String(legend.alertes.length)} alerte(s):`,
           ...shown.map((alert) => `- ${alert}`),

@@ -27,11 +27,16 @@ import { request as httpRequest } from 'node:http';
 import path from 'node:path';
 import type {
   CameraOptions,
+  Corner,
   LayerParams,
   MomentOptions,
+  NeighbourSide,
   ObjectSheet,
   Operation,
+  Placement,
+  PlacesOptions,
   PlancheOptions,
+  Side,
   ViewOptions,
   WitnessOptions,
 } from '../../src/atelier/types';
@@ -79,6 +84,28 @@ const HELP = `L'Atelier: voir le jeu en vrai pour placer juste. Une commande, un
       l'espace ouvert (--lieu, sinon le dernier ouvert).
   pnpm atelier operations                            les opérations en mémoire, résolues par fichier
   pnpm atelier reinitialiser                         oublie toutes les opérations
+
+  Édition (outil A3): essayer en mémoire, regarder, comparer, puis enregistrer dans la source.
+  pnpm atelier poser <id> <type> --dans <intérieur> --pourquoi "..." [place]
+  pnpm atelier deplacer <id> [--dans ..] [place] [--dx m --dy m] [--pourquoi "..."]
+  pnpm atelier tourner <id> [--dans ..] --rotation 0..3 | --quarts n | --face-a <id>
+  pnpm atelier retirer <id> [--dans ..]
+      place, en coordonnées ou en relations (combinables, résolues et expliquées en retour):
+      --x m --y m  --rotation 0..3
+      --contre-mur nord|est|sud|ouest [--le-long m|milieu]   dos au mur, centre à m du bout ouest ou nord
+      --a-cote-de <id> [--cote nord|est|sud|ouest|devant|derriere|gauche|droite] [--ecart m]
+      --face-a <id>      tourné vers ce meuble        --sur <id>     sur son plateau (pose seulement)
+      --piece <nom> [--coin centre|nord-ouest|nord-est|sud-ouest|sud-est]
+      --decaler est 0.5  un pas à la fin              --libre        sans aimantation
+      Aimantation par défaut: demi-case, murs (le dos touche le mur), bords des voisins.
+      --sans-image (pas d'image en retour), --sortie chemin.png
+  pnpm atelier places <type> --dans <intérieur> [--piece nom] [--rotation n] [--pour id] [--max n]
+      toutes les places où ce meuble tient (règle de pose du jeu), en image et en liste classée
+      au moment par défaut, ou à celui des options de « voir » (--acte, --pieces toutes...)
+  pnpm atelier comparer [--dans ..]                  avant et après les opérations en attente, côte à côte
+  pnpm atelier annuler                               défait la dernière opération en attente
+  pnpm atelier abandonner                            oublie toutes les opérations en attente
+  pnpm atelier enregistrer [--malgre "raison"]       écrit dans la source du plan, refabrique, recharge
   pnpm atelier temoin <lieu|intérieur> debout x,y [cap] | assis <objet> [place] | couche <objet> [place] | range
       [--temoin 0|1]                                 pose un personnage témoin (il reste jusqu'à « range »)
   pnpm atelier etat                                  session, lieux, intérieurs et calques connus
@@ -103,7 +130,7 @@ interface Parsed {
   readonly options: ReadonlyMap<string, string>;
 }
 
-const FLAGS = new Set(['json']);
+const FLAGS = new Set(['json', 'libre', 'sans-image']);
 
 function parse(argv: readonly string[]): Parsed {
   const words: string[] = [];
@@ -120,9 +147,20 @@ function parse(argv: readonly string[]): Parsed {
       options.set(name, 'oui');
       continue;
     }
-    const value = equals < 0 ? argv[i + 1] : arg.slice(equals + 1);
+    let value = equals < 0 ? argv[i + 1] : arg.slice(equals + 1);
     if (value === undefined) throw new UsageError(`option --${name}: valeur attendue`);
     if (equals < 0) i += 1;
+    // `--decaler est 0.5`: la direction et la distance en deux mots.
+    const following = argv[i + 1];
+    if (
+      name === 'decaler' &&
+      !/[\s:]/.test(value) &&
+      following !== undefined &&
+      /^-?\d/.test(following)
+    ) {
+      value = `${value} ${following}`;
+      i += 1;
+    }
     options.set(name, value);
   }
   return { words, options };
@@ -271,8 +309,15 @@ interface Call {
 interface Plan {
   readonly appels: readonly Call[];
   readonly sortie: string | null;
-  /** Mise en forme de la réponse pour la sortie standard. */
-  readonly print: (result: unknown, image: string | null, ms: number) => string;
+  /** Mise en forme de la réponse pour la sortie standard (`all`: le résultat de chaque appel). */
+  readonly print: (
+    result: unknown,
+    image: string | null,
+    ms: number,
+    all?: readonly unknown[],
+  ) => string;
+  /** Code de sortie d'une réponse reçue (0 par défaut): un refus de la source vaut 1. */
+  readonly exitCode?: (result: unknown) => number;
 }
 
 function compact(result: unknown, image: string | null, ms: number): string {
@@ -390,6 +435,122 @@ function sheetLine(sheet: ObjectSheet): string {
     flags,
     sheet.pourquoi ?? '',
   ].join('\t');
+}
+
+const SIDES: readonly Side[] = ['nord', 'est', 'sud', 'ouest'];
+const NEIGHBOUR_SIDES: readonly NeighbourSide[] = [
+  ...SIDES,
+  'devant',
+  'derriere',
+  'gauche',
+  'droite',
+];
+const CORNERS: readonly Corner[] = ['centre', 'nord-ouest', 'nord-est', 'sud-ouest', 'sud-est'];
+const PLACE_OPTIONS = [
+  'x',
+  'y',
+  'rotation',
+  'contre-mur',
+  'le-long',
+  'a-cote-de',
+  'cote',
+  'ecart',
+  'face-a',
+  'sur',
+  'piece',
+  'coin',
+  'decaler',
+  'libre',
+];
+const EDIT_OPTIONS = ['dans', 'sans-image', 'sortie'];
+/** La vue rendue après une opération: le plan à l'échelle, l'objet entouré. */
+const EDIT_VIEW: ViewOptions = {
+  camera: { vue: 'dessus', lacet: 0 },
+  calques: ['grille', 'emprises', 'portes', 'selection', 'cartouche'],
+  taille: { largeur: 960, hauteur: 640 },
+};
+
+/** La place dite en options (coordonnées et relations), telle que la page la résout. */
+function placementOf(options: ReadonlyMap<string, string>): Placement {
+  const get = (name: string): string | undefined => options.get(name);
+  const wall = get('contre-mur');
+  const along = get('le-long');
+  const side = get('cote');
+  const gap = get('ecart');
+  const corner = get('coin');
+  const shift = get('decaler');
+  let decaler: Placement['decaler'];
+  if (shift !== undefined) {
+    const [towards, metres] = shift.split(/[\s:]+/);
+    decaler = {
+      vers: pickOne(towards ?? '', SIDES, '--decaler'),
+      m: number(metres ?? '', '--decaler (distance en m après la direction)'),
+    };
+  }
+  const neighbour = get('a-cote-de');
+  if (neighbour === undefined && (side !== undefined || gap !== undefined))
+    throw new UsageError('--cote et --ecart vont avec --a-cote-de <id>');
+  if (wall === undefined && along !== undefined)
+    throw new UsageError('--le-long va avec --contre-mur');
+  const facing = get('face-a');
+  const on = get('sur');
+  const piece = get('piece');
+  return {
+    ...(wall === undefined ? {} : { contreMur: pickOne(wall, SIDES, '--contre-mur') }),
+    ...(along === undefined
+      ? {}
+      : { leLong: along === 'milieu' ? 'milieu' : number(along, '--le-long') }),
+    ...(neighbour === undefined ? {} : { aCoteDe: neighbour }),
+    ...(side === undefined ? {} : { cote: pickOne(side, NEIGHBOUR_SIDES, '--cote') }),
+    ...(gap === undefined ? {} : { ecart: number(gap, '--ecart') }),
+    ...(facing === undefined ? {} : { faceA: facing }),
+    ...(on === undefined ? {} : { sur: on }),
+    ...(piece === undefined ? {} : { piece }),
+    ...(corner === undefined ? {} : { coin: pickOne(corner, CORNERS, '--coin') }),
+    ...(decaler === undefined ? {} : { decaler }),
+    ...(options.has('libre') ? { aimanter: false } : {}),
+  };
+}
+
+function optionalNumber(options: ReadonlyMap<string, string>, name: string): number | undefined {
+  const value = options.get(name);
+  return value === undefined ? undefined : number(value, `--${name}`);
+}
+
+/** Une opération d'édition: elle s'applique en mémoire, puis la vue du dessus la montre. */
+function editPlan(parsed: Parsed, operation: Operation): Plan {
+  const where = parsed.options.get('dans');
+  const quiet = parsed.options.has('sans-image');
+  const out = outputOf(parsed, `${operation.op}-${operation.id}`);
+  const applyIndex = where === undefined ? 0 : 1;
+  return {
+    appels: [
+      ...(where === undefined ? [] : [{ methode: 'ouvrir', args: [where] }]),
+      { methode: 'appliquer', args: [[operation]] },
+      ...(quiet
+        ? []
+        : [
+            { methode: 'selection', args: [operation.op === 'retirer' ? null : operation.id] },
+            { methode: 'voir', args: [EDIT_VIEW, out.format] },
+          ]),
+    ],
+    sortie: quiet ? null : out.file,
+    print: (result, image, ms, all) => {
+      const applied = all?.[applyIndex] ?? result;
+      const base = typeof applied === 'object' && applied !== null ? applied : {};
+      const view = quiet
+        ? null
+        : (result as { diagnostic?: { alertes?: unknown; calage?: unknown } } | null);
+      return JSON.stringify({
+        ...(image === null ? {} : { image }),
+        ...base,
+        ...(view === null
+          ? {}
+          : { vue: { alertes: view.diagnostic?.alertes, calage: view.diagnostic?.calage } }),
+        ms,
+      });
+    },
+  };
 }
 
 function plan(parsed: Parsed): Plan {
@@ -575,6 +736,157 @@ function plan(parsed: Parsed): Plan {
     case 'etat':
       allow(parsed, command, []);
       return { appels: [{ methode: 'etat', args: [] }], sortie: null, print: compact };
+    case 'poser': {
+      allow(parsed, command, [...EDIT_OPTIONS, ...PLACE_OPTIONS, 'pourquoi']);
+      const [, id, type] = parsed.words;
+      if (id === undefined || type === undefined)
+        throw new UsageError('poser: attendu « poser <id> <type> --pourquoi "..." [place] »');
+      const why = parsed.options.get('pourquoi');
+      if (why === undefined || why.trim().length < 3)
+        throw new UsageError(
+          'poser: le « pourquoi » est exigé (--pourquoi "pourquoi ici, dans ce sens")',
+        );
+      const x = optionalNumber(parsed.options, 'x');
+      const y = optionalNumber(parsed.options, 'y');
+      if ((x === undefined) !== (y === undefined))
+        throw new UsageError('poser: --x et --y ensemble');
+      const rotation = parsed.options.get('rotation');
+      return editPlan(parsed, {
+        op: 'poser',
+        id,
+        type,
+        ...(x === undefined || y === undefined ? {} : { x, y }),
+        ...(rotation === undefined ? {} : { rotation: quartersOf(rotation, '--rotation') }),
+        pourquoi: why,
+        place: placementOf(parsed.options),
+      });
+    }
+    case 'deplacer': {
+      allow(parsed, command, [...EDIT_OPTIONS, ...PLACE_OPTIONS, 'dx', 'dy', 'pourquoi']);
+      const id = parsed.words[1];
+      if (id === undefined) throw new UsageError('deplacer: il manque l’identifiant');
+      const placement = placementOf(parsed.options);
+      if (placement.sur !== undefined)
+        throw new UsageError(
+          'deplacer: --sur seulement à la pose (retire puis pose sur le meuble)',
+        );
+      const fields: Record<string, number> = {};
+      for (const name of ['x', 'y', 'dx', 'dy']) {
+        const value = optionalNumber(parsed.options, name);
+        if (value !== undefined) fields[name] = value;
+      }
+      const rotation = parsed.options.get('rotation');
+      const why = parsed.options.get('pourquoi');
+      return editPlan(parsed, {
+        op: 'deplacer',
+        id,
+        ...fields,
+        ...(rotation === undefined ? {} : { rotation: quartersOf(rotation, '--rotation') }),
+        ...(why === undefined ? {} : { pourquoi: why }),
+        place: placement,
+      });
+    }
+    case 'tourner': {
+      allow(parsed, command, [...EDIT_OPTIONS, 'rotation', 'quarts', 'face-a']);
+      const id = parsed.words[1];
+      if (id === undefined) throw new UsageError('tourner: il manque l’identifiant');
+      const rotation = parsed.options.get('rotation');
+      const quarters = optionalNumber(parsed.options, 'quarts');
+      const facing = parsed.options.get('face-a');
+      return editPlan(parsed, {
+        op: 'tourner',
+        id,
+        ...(rotation === undefined ? {} : { rotation: quartersOf(rotation, '--rotation') }),
+        ...(quarters === undefined ? {} : { quarts: quarters }),
+        ...(facing === undefined ? {} : { faceA: facing }),
+      });
+    }
+    case 'retirer': {
+      allow(parsed, command, EDIT_OPTIONS);
+      const id = parsed.words[1];
+      if (id === undefined) throw new UsageError('retirer: il manque l’identifiant');
+      return editPlan(parsed, { op: 'retirer', id });
+    }
+    case 'places': {
+      allow(parsed, command, [
+        'dans',
+        'piece',
+        'rotation',
+        'pour',
+        'max',
+        'sortie',
+        ...MOMENT_OPTIONS,
+      ]);
+      const type = parsed.words[1];
+      const where = parsed.options.get('dans');
+      if (type === undefined || where === undefined)
+        throw new UsageError('places: attendu « places <type> --dans <intérieur> »');
+      const rotation = parsed.options.get('rotation');
+      const piece = parsed.options.get('piece');
+      const forId = parsed.options.get('pour');
+      const max = optionalNumber(parsed.options, 'max');
+      const options: PlacesOptions = {
+        type,
+        ...(rotation === undefined
+          ? {}
+          : { rotation: rotation === 'toutes' ? 'toutes' : quartersOf(rotation, '--rotation') }),
+        ...(piece === undefined ? {} : { piece }),
+        ...(forId === undefined ? {} : { pour: forId }),
+        ...(max === undefined ? {} : { max }),
+      };
+      const out = outputOf(parsed, `places-${type}-${where}`);
+      return {
+        appels: [
+          { methode: 'ouvrir', args: [where, momentOf(parsed.options)] },
+          { methode: 'places', args: [options, out.format] },
+        ],
+        sortie: out.file,
+        print: compact,
+      };
+    }
+    case 'comparer': {
+      allow(parsed, command, ['dans', 'sortie']);
+      const where = parsed.options.get('dans');
+      const out = outputOf(parsed, 'comparer');
+      return {
+        appels: [
+          ...(where === undefined ? [] : [{ methode: 'ouvrir', args: [where] }]),
+          { methode: 'comparer', args: [out.format] },
+        ],
+        sortie: out.file,
+        print: compact,
+      };
+    }
+    case 'annuler':
+      allow(parsed, command, []);
+      return { appels: [{ methode: 'annuler', args: [] }], sortie: null, print: compact };
+    case 'abandonner':
+      allow(parsed, command, []);
+      return {
+        appels: [{ methode: 'reinitialiser', args: [] }],
+        sortie: null,
+        print: (result) => {
+          const state = result as { operations: number };
+          return JSON.stringify({ abandonne: true, operations: state.operations });
+        },
+      };
+    case 'enregistrer': {
+      allow(parsed, command, ['malgre']);
+      const reason = parsed.options.get('malgre');
+      return {
+        appels: [
+          { methode: 'enregistrer', args: [reason === undefined ? {} : { malgre: reason }] },
+        ],
+        sortie: null,
+        print: compact,
+        exitCode: (result) =>
+          typeof result === 'object' &&
+          result !== null &&
+          (result as { enregistre?: unknown }).enregistre === true
+            ? 0
+            : 1,
+      };
+    }
     default:
       throw new UsageError(`commande inconnue: « ${command} » (pnpm atelier aide)`);
   }
@@ -771,14 +1083,15 @@ async function main(): Promise<number> {
     ok?: boolean;
     erreur?: string;
     resultat?: unknown;
+    resultats?: unknown[];
     image?: string | null;
   };
   if (reply.ok !== true) throw new CommandError(reply.erreur ?? 'réponse illisible de la session');
   const ms = Date.now() - started;
-  process.stdout.write(`${todo.print(reply.resultat, reply.image ?? null, ms)}\n`);
+  process.stdout.write(`${todo.print(reply.resultat, reply.image ?? null, ms, reply.resultats)}\n`);
   if (fresh)
     process.stderr.write(`session de l'Atelier lancée (${String(ms)} ms, démarrage compris)\n`);
-  return 0;
+  return todo.exitCode?.(reply.resultat) ?? 0;
 }
 
 main().then(

@@ -897,3 +897,6 @@ Apprentissages vérifiés le 2026-10-31 en codant `games/la-petite-ligne/src/int
 - `placementRefusal` teste le passage pour chaque case candidate: plusieurs secondes sur un logement entier, à garder en cache par monde.
 - Les bancs `tests/rendu-encre/` demandent le faux hôte fabriqué: `pnpm --filter @duo/sdk-dev build` dans un arbre de travail neuf, sinon « le faux hôte s'est arrêté (code 1) ».
 - Worktree isolé: une commande qui contient `--exclude-dir=.git` est refusée (elle « nomme git »); passer par un petit script Python du scratchpad qui parcourt l'arbre.
+- Capture après un rechargement ou un changement de lieu: attendre aussi que les tuiles soient chargées (`tiles.pending === 0`) et quelques images; ne jamais céder la main (`await`) entre la dernière `frame` et la copie du canvas, sinon l'image sort noire.
+- Deux vues successives d'une même session encre diffèrent de quelques dizaines de pixels: comparer des captures avec un seuil (l'essai de l'Atelier décode le PNG par `zlib.inflateSync`), jamais octet pour octet.
+- Worktree isolé: un heredoc ou une commande composée dont le texte contient « git » est refusé; écrire le script avec l'outil d'écriture, lancer les commandes git seules.

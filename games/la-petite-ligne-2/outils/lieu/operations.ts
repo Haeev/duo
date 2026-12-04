@@ -4,7 +4,7 @@
  * du plan, puis le plan entier est validé (type connu, meuble dans les murs, identifiant unique).
  *
  *   {"op": "poser", "dans": "halte", "meuble": {"id": "halte-tonneau", "type": "tonneau", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "..."}}
- *   {"op": "deplacer", "dans": "halte", "id": "halte-tonneau", "x": 3.5, "y": 0.5}
+ *   {"op": "deplacer", "dans": "halte", "id": "halte-tonneau", "x": 3.5, "y": 0.5, "pourquoi": "..."}  (pourquoi facultatif)
  *   {"op": "tourner", "dans": "dehors", "id": "siege-banc-place", "rotation": 2}
  *   {"op": "retirer", "dans": "halte", "id": "halte-tonneau"}
  *   {"op": "poser-ensemble", "dans": "marthe", "ensemble": "coin-cuisine", "prefixe": "marthe-cuisine", "mur": "nord", "le_long": 3.5, "pourquoi": "..."}
@@ -51,6 +51,8 @@ const OperationSchema = v.variant('op', [
     id: v.string(),
     x: Nombre,
     y: Nombre,
+    /** Nouveau « pourquoi », quand la raison de la place change avec elle. */
+    pourquoi: v.exactOptional(v.pipe(v.string(), v.minLength(1))),
   }),
   v.strictObject({
     op: v.literal('tourner'),
@@ -141,8 +143,17 @@ function appliquerUne<T extends Meuble>(
       const index = meubles.indexOf(trouver(op.apres));
       return [...meubles.slice(0, index + 1), meuble, ...meubles.slice(index + 1)];
     }
-    case 'deplacer':
-      return bouger(meubles, op.id, { x: op.x, y: op.y, rotation: trouver(op.id).rotation });
+    case 'deplacer': {
+      const bouges = bouger(meubles, op.id, {
+        x: op.x,
+        y: op.y,
+        rotation: trouver(op.id).rotation,
+      });
+      const pourquoi = op.pourquoi;
+      return pourquoi === undefined
+        ? bouges
+        : bouges.map((m) => (m.id === op.id ? { ...m, pourquoi } : m));
+    }
     case 'tourner': {
       const m = trouver(op.id);
       return bouger(meubles, op.id, { x: m.x, y: m.y, rotation: op.rotation });

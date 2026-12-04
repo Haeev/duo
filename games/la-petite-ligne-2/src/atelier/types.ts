@@ -168,17 +168,83 @@ export interface ObjectSheet {
   readonly source: ObjectSource | null;
 }
 
+/** Un mur ou un côté, par point cardinal (nord en haut du plan, y vers le sud). */
+export type Side = 'nord' | 'est' | 'sud' | 'ouest';
+export const SIDES: readonly Side[] = ['nord', 'est', 'sud', 'ouest'];
+
+/** Côté d'un voisin: cardinal, ou relatif à sa façade (devant, derrière, à sa gauche, à sa droite). */
+export type NeighbourSide = Side | 'devant' | 'derriere' | 'gauche' | 'droite';
+export const NEIGHBOUR_SIDES: readonly NeighbourSide[] = [
+  ...SIDES,
+  'devant',
+  'derriere',
+  'gauche',
+  'droite',
+];
+
+/** Coin d'une pièce, ou son centre. */
+export type Corner = 'centre' | 'nord-ouest' | 'nord-est' | 'sud-ouest' | 'sud-est';
+export const CORNERS: readonly Corner[] = [
+  'centre',
+  'nord-ouest',
+  'nord-est',
+  'sud-ouest',
+  'sud-est',
+];
+
+/**
+ * Une place dite en relations plutôt qu'en coordonnées: l'Atelier la résout (`relations.ts`) et
+ * rend les coordonnées trouvées avec l'explication. Tout est facultatif et se combine: la base
+ * (`sur`, `aCoteDe`, `piece`, sinon x et y ou la place actuelle), puis le mur (qui fixe la
+ * profondeur), puis le décalage, puis l'aimantation.
+ */
+export interface Placement {
+  /** Dos à ce mur (de la pièce nommée par `piece`, sinon de l'intérieur). */
+  readonly contreMur?: Side;
+  /** Position du centre le long du mur, en m depuis son bout ouest ou nord; `milieu` par défaut. */
+  readonly leLong?: number | 'milieu';
+  /** À côté de ce meuble, du côté `cote` (est par défaut), à `ecart` m de son bord (0 par défaut). */
+  readonly aCoteDe?: string;
+  readonly cote?: NeighbourSide;
+  readonly ecart?: number;
+  /** Tourné vers ce meuble (sa façade le regarde). */
+  readonly faceA?: string;
+  /** Posé sur le plateau de ce meuble (au centre, puis `decaler`). */
+  readonly sur?: string;
+  /** Dans cette pièce (nom de `pieces` du plan), à ce coin ou au centre. */
+  readonly piece?: string;
+  readonly coin?: Corner;
+  /** Un pas dans une direction, en m, appliqué à la fin. */
+  readonly decaler?: { readonly vers: Side; readonly m: number };
+  /** Faux: pas d'aimantation (demi-case, murs, bords des voisins). Vrai par défaut. */
+  readonly aimanter?: boolean;
+}
+
+/** Comment une place dite en relations a été résolue (repère ouvert). */
+export interface PlacementReport {
+  readonly id: string;
+  readonly x: number;
+  readonly y: number;
+  readonly rotation: Quarter;
+  readonly sur?: string;
+  /** Les étapes, en français: « dos au mur est: x = 5,5 », « aimanté au bord de cafe-table-2 ». */
+  readonly explication: readonly string[];
+  /** Ce qui reste douteux: chevauchement d'un voisin, hors de la pièce. */
+  readonly alertes: readonly string[];
+}
+
 /**
  * Une modification en mémoire, telle qu'un membre la tape. Les coordonnées sont dans le repère
- * ouvert (intérieur ou lieu). `interieur` ne sert qu'à `poser` sans rien d'ouvert.
+ * ouvert (intérieur ou lieu). `interieur` ne sert qu'à `poser` sans rien d'ouvert. `place` dit la
+ * position en relations (x et y deviennent alors facultatifs).
  */
 export type Operation =
   | {
       readonly op: 'poser';
       readonly id: string;
       readonly type: string;
-      readonly x: number;
-      readonly y: number;
+      readonly x?: number;
+      readonly y?: number;
       readonly rotation?: Quarter;
       readonly pourquoi?: string;
       readonly sur?: string | number;
@@ -187,6 +253,7 @@ export type Operation =
       readonly interieur?: string;
       /** Lieu visé; absent: le lieu ouvert. */
       readonly lieu?: string;
+      readonly place?: Placement;
     }
   | {
       readonly op: 'deplacer';
@@ -198,6 +265,9 @@ export type Operation =
       readonly dy?: number;
       readonly rotation?: Quarter;
       readonly lieu?: string;
+      /** Nouveau « pourquoi », si la raison de la place change avec elle. */
+      readonly pourquoi?: string;
+      readonly place?: Placement;
     }
   | {
       readonly op: 'tourner';
@@ -206,6 +276,8 @@ export type Operation =
       readonly rotation?: Quarter;
       readonly quarts?: number;
       readonly lieu?: string;
+      /** Tourné vers ce meuble. */
+      readonly faceA?: string;
     }
   | { readonly op: 'retirer'; readonly id: string; readonly lieu?: string };
 
@@ -240,6 +312,8 @@ export type SourceOperation =
       readonly x: number;
       readonly y: number;
       readonly rotation: Quarter;
+      /** Nouveau « pourquoi » (meubles de `objects` seulement). */
+      readonly pourquoi?: string;
     }
   | {
       readonly op: 'retirer';
@@ -258,6 +332,67 @@ export interface ApplyReport {
   readonly objets: readonly (ObjectSheet | { readonly id: string; readonly retire: true })[];
   /** Ce que le contrôle des données dit de l'ensemble après les opérations. */
   readonly alertes: readonly string[];
+  /** Les places dites en relations, résolues en coordonnées (repère ouvert). */
+  readonly resolutions: readonly PlacementReport[];
+}
+
+/** Ce que l'on demande à `places`: un type de meuble, ses rotations, une pièce. */
+export interface PlacesOptions {
+  readonly type: string;
+  /** Une rotation, ou toutes (défaut). */
+  readonly rotation?: Quarter | 'toutes';
+  /** Nom d'une pièce du plan: seules ses places comptent. */
+  readonly piece?: string;
+  /** Meuble déjà posé que l'on cherche à déplacer: il ne gêne pas ses propres places. */
+  readonly pour?: string;
+  /** Places listées au plus (les mieux classées d'abord). */
+  readonly max?: number;
+}
+
+/** Une place où le meuble tient (repère ouvert), avec ce qui la classe. */
+export interface PlaceCandidate {
+  readonly x: number;
+  readonly y: number;
+  readonly rotation: Quarter;
+  readonly score: number;
+  /** Ce qui la recommande: « dos au mur nord », « dans la pièce salle », « coin ». */
+  readonly notes: readonly string[];
+}
+
+export interface PlacesReport {
+  readonly type: string;
+  readonly espace: string;
+  readonly piece: string | null;
+  readonly essais: number;
+  readonly possibles: number;
+  /** Raisons des refus, avec leur nombre. */
+  readonly refus: Readonly<Record<string, number>>;
+  readonly places: readonly PlaceCandidate[];
+  readonly duree: number;
+}
+
+/** Un diagnostic du contrôle de cohérence, tel que le pilote le passe à `comparer`. */
+export interface CoherenceNote {
+  readonly niveau: 'erreur' | 'alerte';
+  readonly message: string;
+  readonly meuble?: string;
+}
+
+/** Un changement en attente, objet par objet (repère ouvert). */
+export interface ChangeLine {
+  readonly id: string;
+  readonly genre: 'pose' | 'deplace' | 'tourne' | 'retire' | 'pourquoi';
+  readonly texte: string;
+  /** Intérieur où il a lieu, `null`: le dehors. */
+  readonly espace: string | null;
+}
+
+export interface CompareReport {
+  readonly espace: string;
+  readonly changements: readonly ChangeLine[];
+  readonly controle: readonly CoherenceNote[];
+  readonly operations: number;
+  readonly duree: number;
 }
 
 /** Réglages des calques qui en ont. */
@@ -267,6 +402,19 @@ export interface LayerParams {
   readonly poseRotation?: Quarter;
   /** Calque `echelle`: où poser les silhouettes (repère ouvert). Absent: à la cible. */
   readonly silhouettes?: readonly Point[];
+  /** Calque `places`: les places trouvées (repère de la carte du lieu) et le type essayé. */
+  readonly places?: { readonly type: string; readonly liste: readonly PlaceCandidate[] };
+  /** Calque `changements`: objets à entourer (posés, déplacés) et emprises d'avant (repère carte). */
+  readonly changements?: {
+    readonly ids: readonly string[];
+    readonly anciennes: readonly {
+      readonly id: string;
+      readonly x0: number;
+      readonly y0: number;
+      readonly x1: number;
+      readonly y1: number;
+    }[];
+  };
 }
 
 /** Ce qu'un calque rapporte: des compteurs, des listes courtes, ses alertes. */
@@ -362,6 +510,18 @@ export interface AtelierApi {
   operations(): readonly SourceOperation[];
   /** Oublie toutes les opérations: retour aux données du dépôt. */
   reinitialiser(): StateReport;
+  /** Défait la dernière opération en attente; rend le nombre qui reste. */
+  annuler(): { readonly operations: number; readonly defaite: SourceOperation | null };
+  /** Toutes les places où un meuble tient dans l'intérieur ouvert, classées, et leur image. */
+  places(
+    options: PlacesOptions,
+    format?: ImageFormat,
+  ): Promise<{ readonly diagnostic: PlacesReport; readonly image: string }>;
+  /** Avant et après les opérations en attente, côte à côte, avec la liste des changements. */
+  comparer(
+    controle?: readonly CoherenceNote[],
+    format?: ImageFormat,
+  ): Promise<{ readonly diagnostic: CompareReport; readonly image: string }>;
   taille(largeur: number, hauteur: number): void;
   /** Modèles chargés, tuiles construites, image stabilisée, calques tracés: le diagnostic. */
   pret(): Promise<Diagnostic>;

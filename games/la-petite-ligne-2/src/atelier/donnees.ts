@@ -12,10 +12,20 @@ import type { InteriorDef, MapObject } from '../donnees/schemas/lieu';
 import type { PropDef } from '../donnees/schemas/meuble';
 import { decoOf } from '../simulation/logement/pose';
 import { footprintOf } from '../simulation/noyau/obstacles';
+import { AtelierError } from './erreur';
+import {
+  type RelationBox,
+  type RelationObject,
+  type RelationScene,
+  relationBoxOf,
+  resolvePlacement,
+  rotationTowardBox,
+} from './relations';
 import type {
   ObjectSheet,
   ObjectSource,
   Operation,
+  PlacementReport,
   Point,
   Quarter,
   SourceOperation,
@@ -34,12 +44,7 @@ export interface OpenSpace {
   readonly rect: { readonly x: number; readonly y: number; readonly w: number; readonly h: number };
 }
 
-export class AtelierError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'AtelierError';
-  }
-}
+export { AtelierError };
 
 const QUARTERS: readonly Quarter[] = [0, 1, 2, 3];
 
@@ -301,6 +306,8 @@ export function resolveOperation(
     const origin = room === null ? { x: 0, y: 0 } : room.at;
     const from = given ? origin : space.origin;
     const file = room === null ? mapPath(placeId) : interiorPath(placeId, room.id);
+    if (op.x === undefined || op.y === undefined)
+      throw new AtelierError(`poser ${op.id}: x et y, ou une place dite en relations`);
     const x = round(op.x + from.x - origin.x);
     const y = round(op.y + from.y - origin.y);
     requireInside(place, file, x, y, `poser ${op.id}`);
@@ -351,6 +358,10 @@ export function resolveOperation(
   const x = op.x === undefined ? current.x + (op.dx ?? 0) : op.x + from.x - origin.x + (op.dx ?? 0);
   const y = op.y === undefined ? current.y + (op.dy ?? 0) : op.y + from.y - origin.y + (op.dy ?? 0);
   requireInside(place, source.fichier, x, y, `deplacer ${op.id}`);
+  if (op.pourquoi !== undefined && source.liste !== 'objects')
+    throw new AtelierError(
+      `deplacer ${op.id}: un meuble de départ d'un logement (${source.fichier}) n'a pas de « pourquoi »`,
+    );
   return {
     op: 'deplacer',
     ...source,
@@ -358,6 +369,7 @@ export function resolveOperation(
     x: round(x),
     y: round(y),
     rotation: op.rotation ?? current.rotation,
+    ...(op.pourquoi === undefined ? {} : { pourquoi: op.pourquoi }),
   };
 }
 
@@ -381,20 +393,259 @@ export function writeOperation(files: Files, base: Readonly<Files>, op: SourceOp
       : op.index;
   const entry = list[at];
   if (!isRecord(entry)) throw new AtelierError(`${op.op} ${op.id}: introuvable dans ${op.fichier}`);
+  // Ce qui est posé sur ce meuble (même règle que le plan, `outils/lieu/operations.ts`).
+  const carried =
+    op.liste === 'objects' ? list.filter((item) => isRecord(item) && item.on === op.id) : [];
   if (op.op === 'retirer') {
+    if (carried.length > 0)
+      throw new AtelierError(
+        `retirer ${op.id}: il porte encore ${carried.map((item) => `« ${(item as RawObject).id} »`).join(', ')}; retire d'abord ce qui est posé dessus`,
+      );
     list.splice(at, 1);
     return;
   }
   const moved = entry as Partial<RawObject & RawFurnished>;
+  const from = { x: Number(moved.x), y: Number(moved.y), rotation: moved.rotation ?? 0 };
   moved.x = op.x;
   moved.y = op.y;
   moved.rotation = op.rotation;
+  if (op.pourquoi !== undefined && op.liste === 'objects') moved.pourquoi = op.pourquoi;
+  // Un porteur déplacé ou tourné emmène ce qui est posé dessus, à sa place sur le plateau.
+  const quarters = asQuarter(op.rotation - from.rotation);
+  const [cos, sin] = QUARTER_TRIG[quarters];
+  for (const item of carried) {
+    const top = item as Partial<RawObject>;
+    const dx = Number(top.x) - from.x;
+    const dy = Number(top.y) - from.y;
+    top.x = round(op.x + dx * cos + dy * sin);
+    top.y = round(op.y - dx * sin + dy * cos);
+    top.rotation = asQuarter((top.rotation ?? 0) + quarters);
+  }
 }
+
+/** Cosinus et sinus exacts d'un quart de tour (convention du plan: (dx, dy) devient (dy, -dx)). */
+const QUARTER_TRIG: Readonly<Record<Quarter, readonly [number, number]>> = {
+  0: [1, 0],
+  1: [0, 1],
+  2: [-1, 0],
+  3: [0, -1],
+};
 
 export interface AppliedOperations {
   readonly files: Files;
   readonly content: Content;
   readonly applied: readonly SourceOperation[];
+  /** Les places dites en relations, résolues (repère ouvert). */
+  readonly resolutions: readonly PlacementReport[];
+}
+
+/** Les pièces nommées d'un intérieur (carte du lieu), lues dans le plan composé (`plan.json`). */
+export function piecesOf(
+  files: Readonly<Files>,
+  space: OpenSpace,
+): { readonly nom: string; readonly box: RelationBox }[] {
+  if (space.interior === null) return [];
+  const plan = files[`lieux/${space.place}/plan.json`];
+  const rooms = isRecord(plan) && Array.isArray(plan.interieurs) ? plan.interieurs : [];
+  const room: unknown = rooms.find((r: unknown) => isRecord(r) && r.id === space.interior);
+  const pieces = isRecord(room) && Array.isArray(room.pieces) ? room.pieces : [];
+  const out: { nom: string; box: RelationBox }[] = [];
+  for (const piece of pieces) {
+    if (!Array.isArray(piece)) continue;
+    const [nom, r] = piece as unknown[];
+    if (typeof nom !== 'string' || !Array.isArray(r) || r.length !== 4) continue;
+    const [x, y, w, h] = r.map(Number);
+    if (x === undefined || y === undefined || w === undefined || h === undefined) continue;
+    const ox = space.origin.x;
+    const oy = space.origin.y;
+    out.push({ nom, box: { x0: ox + x, y0: oy + y, x1: ox + x + w, y1: oy + y + h } });
+  }
+  return out;
+}
+
+/** Les meubles d'un espace pour les relations: ceux de la carte et les meubles de départ des logements. */
+export function relationObjects(content: Content, space: OpenSpace): RelationObject[] {
+  const place = requirePlace(content, space.place);
+  const inSpace = (x: number, y: number): boolean => interiorAt(place, x, y) === space.interior;
+  const out: RelationObject[] = [];
+  for (const o of place.map.objects)
+    if (inSpace(o.x, o.y))
+      out.push({
+        id: o.id,
+        type: o.type,
+        x: o.x,
+        y: o.y,
+        rotation: asQuarter(o.rotation),
+        def: content.props[o.type],
+        on: o.on,
+      });
+  let next = 0;
+  for (const housing of Object.values(place.housings))
+    for (const piece of housing.furnished ?? []) {
+      const def = content.props[piece.prop];
+      if (def === undefined) continue;
+      const id = `pose-${String(next)}`;
+      next += 1;
+      if (inSpace(piece.x, piece.y))
+        out.push({
+          id,
+          type: piece.prop,
+          x: piece.x,
+          y: piece.y,
+          rotation: asQuarter(piece.rotation),
+          def,
+        });
+    }
+  return out;
+}
+
+export function relationScene(
+  files: Readonly<Files>,
+  content: Content,
+  space: OpenSpace,
+): RelationScene {
+  const r = space.rect;
+  return {
+    room: { x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h },
+    indoor: space.interior !== null,
+    pieces: piecesOf(files, space),
+    objects: relationObjects(content, space),
+    origin: space.origin,
+  };
+}
+
+/**
+ * Une opération dont la place est dite en relations (ou un `tourner` vers un meuble) devient une
+ * opération en coordonnées, avec le compte rendu de la résolution. Les autres passent telles quelles.
+ */
+export function placeOperation(
+  files: Readonly<Files>,
+  content: Content,
+  space: OpenSpace,
+  op: Operation,
+): { readonly op: Operation; readonly report: PlacementReport | null } {
+  const o = space.origin;
+  const foreign = op.lieu !== undefined && op.lieu !== space.place;
+  if (op.op === 'retirer') return { op, report: null };
+  if (op.op === 'tourner') {
+    if (op.faceA === undefined) return { op, report: null };
+    if (foreign) throw new AtelierError(`tourner ${op.id}: face à, seulement dans l'espace ouvert`);
+    const scene = relationScene(files, content, space);
+    const self = scene.objects.find((m) => m.id === op.id);
+    const target = scene.objects.find((m) => m.id === op.faceA);
+    if (self === undefined || target === undefined)
+      throw new AtelierError(
+        `tourner ${op.id}: ${self === undefined ? op.id : op.faceA} n'est pas dans l'espace ouvert`,
+      );
+    const rotation = rotationTowardBox(self, relationBoxOf(target));
+    return {
+      op: { op: 'tourner', id: op.id, rotation },
+      report: {
+        id: op.id,
+        x: round(self.x - o.x),
+        y: round(self.y - o.y),
+        rotation,
+        explication: [`tourné vers ${target.id}: rotation ${String(rotation)}`],
+        alertes: [],
+      },
+    };
+  }
+  const wantsPlace =
+    op.place !== undefined || (op.op === 'poser' && (op.x === undefined || op.y === undefined));
+  if (!wantsPlace) return { op, report: null };
+  const elsewhere =
+    op.op === 'poser' && op.interieur !== undefined && op.interieur !== space.interior;
+  if (foreign || elsewhere)
+    throw new AtelierError(`${op.op} ${op.id}: une place en relations se dit dans l'espace ouvert`);
+  const scene = relationScene(files, content, space);
+  const placement = op.place ?? {};
+  if (op.op === 'poser') {
+    const def = content.props[op.type];
+    if (def === undefined)
+      throw new AtelierError(`poser ${op.id}: type de meuble inconnu « ${op.type} »`);
+    const given = op.x !== undefined && op.y !== undefined;
+    const resolved = resolvePlacement(
+      scene,
+      {
+        id: op.id,
+        def,
+        ...(op.rotation === undefined ? {} : { rotation: op.rotation }),
+        ...(op.x === undefined || op.y === undefined
+          ? {}
+          : { start: { x: op.x + o.x, y: op.y + o.y, rotation: op.rotation ?? 0 } }),
+        given,
+      },
+      placement,
+    );
+    const rest: { -readonly [K in keyof typeof op]: (typeof op)[K] } = { ...op };
+    delete rest.place;
+    const x = round(resolved.x - o.x);
+    const y = round(resolved.y - o.y);
+    return {
+      op: {
+        ...rest,
+        x,
+        y,
+        rotation: resolved.rotation,
+        ...(resolved.sur === undefined ? {} : { sur: resolved.sur }),
+      },
+      report: {
+        id: op.id,
+        x,
+        y,
+        rotation: resolved.rotation,
+        ...(resolved.sur === undefined ? {} : { sur: resolved.sur }),
+        explication: resolved.explication,
+        alertes: resolved.alertes,
+      },
+    };
+  }
+  const self = scene.objects.find((m) => m.id === op.id);
+  if (self === undefined) throw new AtelierError(`deplacer ${op.id}: pas dans l'espace ouvert`);
+  if (placement.sur !== undefined && self.on !== placement.sur)
+    throw new AtelierError(
+      `deplacer ${op.id}: changer de porteur ne se fait pas (retire puis pose sur ${placement.sur})`,
+    );
+  const def = self.def;
+  if (def === undefined)
+    throw new AtelierError(`deplacer ${op.id}: type de meuble inconnu « ${self.type} »`);
+  const given = op.x !== undefined || op.y !== undefined;
+  const start = {
+    x: (op.x === undefined ? self.x : op.x + o.x) + (op.dx ?? 0),
+    y: (op.y === undefined ? self.y : op.y + o.y) + (op.dy ?? 0),
+    rotation: self.rotation,
+  };
+  const resolved = resolvePlacement(
+    scene,
+    {
+      id: op.id,
+      def,
+      ...(op.rotation === undefined ? {} : { rotation: op.rotation }),
+      start,
+      given,
+    },
+    placement,
+  );
+  const x = round(resolved.x - o.x);
+  const y = round(resolved.y - o.y);
+  return {
+    op: {
+      op: 'deplacer',
+      id: op.id,
+      x,
+      y,
+      rotation: resolved.rotation,
+      ...(op.pourquoi === undefined ? {} : { pourquoi: op.pourquoi }),
+    },
+    report: {
+      id: op.id,
+      x,
+      y,
+      rotation: resolved.rotation,
+      explication: resolved.explication,
+      alertes: resolved.alertes,
+    },
+  };
 }
 
 /**
@@ -412,7 +663,11 @@ export function applyOperations(
   const draft: Files = { ...files };
   let current = content;
   const applied: SourceOperation[] = [];
-  for (const op of operations) {
+  const resolutions: PlacementReport[] = [];
+  for (const asked of operations) {
+    const placed = placeOperation(draft, current, space, asked);
+    const op = placed.op;
+    if (placed.report !== null) resolutions.push(placed.report);
     const resolved = resolveOperation(draft, current, space, op);
     writeOperation(draft, base, resolved);
     try {
@@ -426,7 +681,7 @@ export function applyOperations(
     }
     applied.push(resolved);
   }
-  return { files: draft, content: current, applied };
+  return { files: draft, content: current, applied, resolutions };
 }
 
 /** Rejoue des opérations déjà résolues (rechargement de la page après une retouche des sources). */
