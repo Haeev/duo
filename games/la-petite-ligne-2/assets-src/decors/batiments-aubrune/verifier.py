@@ -72,6 +72,32 @@ def controler(ident, fiche, entree, dossier, plan):
         notes.append(f"dépasse l'emprise de {depasse:.2f} m (auvent, roue, cheminée adossée ou escalier)")
     if fiche.get("murs", "pleins") == "pleins" and not fiche.get("place") and (haut[0] - bas[0] < w or haut[2] - bas[2] < d):
         erreurs.append("le modèle ne couvre pas son emprise")
+    # États: une variante par état de la fiche, même nœud, mêmes matériaux, sous le même budget.
+    variantes = entree.get("etats", {})
+    for etat in fiche.get("etats", {}):
+        v = variantes.get(etat)
+        if v is None:
+            erreurs.append(f"état « {etat} » absent du manifeste (relancer construire.sh)")
+            continue
+        cv = os.path.join(dossier, v["fichier"])
+        if not os.path.exists(cv):
+            erreurs.append(f"{v['fichier']} manque")
+            continue
+        gv = lire_glb(cv)
+        if [gv["nodes"][i]["name"] for i in gv["scenes"][0]["nodes"]] != [ident]:
+            erreurs.append(f"{v['fichier']}: le nœud racine doit être « {ident} »")
+        if not {m["name"] for m in gv.get("materials", [])} <= MATERIAUX:
+            erreurs.append(f"{v['fichier']}: matériaux inconnus")
+        tv = sum(gv["accessors"][p["indices"]]["count"] // 3 for m in gv["meshes"] for p in m["primitives"])
+        if tv != v["triangles"]:
+            erreurs.append(f"{v['fichier']}: {tv} triangles dans le fichier, {v['triangles']} au manifeste")
+        if tv > budget:
+            erreurs.append(f"{v['fichier']}: {tv} triangles pour un budget de {budget}")
+        if v.get("eteint") and (v["fenetres"] or v["lueurs"]):
+            erreurs.append(f"état « {etat} » éteint, mais des baies éclairées au manifeste")
+    for etat in variantes:
+        if etat not in fiche.get("etats", {}):
+            erreurs.append(f"état « {etat} » au manifeste, plus dans la fiche (relancer construire.sh)")
     if plan is not None:
         b = next((p for p in plan["batiments"] if p["id"].replace("_", "-") == ident), None)
         if b is None:
@@ -118,7 +144,7 @@ def main():
             total_erreurs += 1
             continue
         erreurs, notes = controler(ident, fiche, entree, dossier, plan)
-        poids += entree["octets"]
+        poids += entree["octets"] + sum(v["octets"] for v in entree.get("etats", {}).values())
         triangles += entree["triangles"]
         for e in erreurs:
             print(f"ERREUR {ident}: {e}")

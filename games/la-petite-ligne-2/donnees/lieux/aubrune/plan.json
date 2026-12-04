@@ -1017,6 +1017,10 @@
         "profondeur": 10,
         "portes": [{ "facade": "est", "position": 0.5 }],
         "facade_porte": "est"
+      },
+      "fumee": {
+        "heures": [360, 1380],
+        "pourquoi": "la pension d'Odette: le fourneau de la cuisine, de 6 h à 23 h"
       }
     },
     {
@@ -1078,6 +1082,10 @@
         "profondeur": 6,
         "portes": [{ "facade": "sud", "position": 0.5 }],
         "facade_porte": "sud"
+      },
+      "fumee": {
+        "heures": [360, 1380],
+        "pourquoi": "maison habitée dès le début de l'histoire: le feu de la cuisine, du lever au coucher"
       }
     },
     {
@@ -1131,6 +1139,10 @@
         "profondeur": 6,
         "portes": [{ "facade": "sud", "position": 0.5 }],
         "facade_porte": "sud"
+      },
+      "fumee": {
+        "heures": [240, 1200],
+        "pourquoi": "le four d'Achille chauffe avant l'aube pour la première fournée, et tient jusqu'au soir"
       }
     },
     {
@@ -1162,6 +1174,10 @@
         "profondeur": 7,
         "portes": [{ "facade": "nord", "position": 0.5 }],
         "facade_porte": "nord"
+      },
+      "fumee": {
+        "heures": [360, 1380],
+        "pourquoi": "maison habitée dès le début de l'histoire: le feu de la cuisine, du lever au coucher"
       }
     },
     {
@@ -1187,6 +1203,29 @@
         "profondeur": 6,
         "portes": [{ "facade": "sud", "position": 0.5 }],
         "facade_porte": "sud"
+      },
+      "etats": [
+        {
+          "etat": "endormi",
+          "quand": "ecole-fermee",
+          "pourquoi": "école-mairie sans maître jusqu'à la fin de l'acte 2 (fait aubrune.decor.ecole-ouverte): volets clos, aucune lumière le soir",
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "remembered",
+                "key": "aubrune.decor.ecole-ouverte",
+                "equals": true
+              }
+            }
+          ]
+        }
+      ],
+      "fumee": {
+        "quand": "ecole-ouverte",
+        "heures": [420, 1080],
+        "pourquoi": "l'école rouverte: le poêle de la classe, de 7 h à 18 h",
+        "when": [{ "type": "remembered", "key": "aubrune.decor.ecole-ouverte", "equals": true }]
       }
     },
     {
@@ -1209,6 +1248,25 @@
         "profondeur": 6,
         "portes": [{ "facade": "nord", "position": 0.5 }],
         "facade_porte": "nord"
+      },
+      "etats": [
+        {
+          "etat": "endormi",
+          "quand": "lucie-absente",
+          "pourquoi": "maison vide jusqu'à l'arrivée de Lucie par le premier train (fait aubrune.acte2.train): volets clos",
+          "when": [
+            {
+              "type": "not",
+              "condition": { "type": "remembered", "key": "aubrune.acte2.train", "equals": true }
+            }
+          ]
+        }
+      ],
+      "fumee": {
+        "quand": "lucie-arrivee",
+        "heures": [360, 1380],
+        "pourquoi": "Lucie installée: le feu de sa cuisine, de 6 h à 23 h",
+        "when": [{ "type": "remembered", "key": "aubrune.acte2.train", "equals": true }]
       }
     },
     {
@@ -1240,6 +1298,29 @@
         "profondeur": 6,
         "portes": [{ "facade": "sud", "position": 0.5 }],
         "facade_porte": "sud"
+      },
+      "etats": [
+        {
+          "etat": "endormi",
+          "quand": "cafe-ferme",
+          "pourquoi": "café fermé jusqu'à la fin de l'acte 2 (fait aubrune.decor.cafe-ouvert): devantures fermées de panneaux, enseignes déposées, volets clos, aucune lumière le soir",
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "remembered",
+                "key": "aubrune.decor.cafe-ouvert",
+                "equals": true
+              }
+            }
+          ]
+        }
+      ],
+      "fumee": {
+        "quand": "cafe-ouvert",
+        "heures": [360, 1380],
+        "pourquoi": "le café rouvert: Colette rallume le fourneau, de 6 h à 23 h",
+        "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }]
       }
     },
     {
@@ -1266,6 +1347,10 @@
         "profondeur": 6,
         "portes": [{ "facade": "sud", "position": 0.5 }],
         "facade_porte": "sud"
+      },
+      "fumee": {
+        "heures": [420, 1140],
+        "pourquoi": "le feu de la forge, aux heures de travail de Mado"
       }
     },
     {
@@ -1294,6 +1379,10 @@
         "profondeur": 6,
         "portes": [{ "facade": "sud", "position": 0.5 }],
         "facade_porte": "sud"
+      },
+      "fumee": {
+        "heures": [360, 1380],
+        "pourquoi": "maison habitée dès le début de l'histoire: le feu de la cuisine, du lever au coucher"
       }
     },
     {
@@ -1316,6 +1405,10 @@
         "profondeur": 6,
         "portes": [{ "facade": "sud", "position": 0.5 }],
         "facade_porte": "sud"
+      },
+      "fumee": {
+        "heures": [360, 1380],
+        "pourquoi": "maison habitée dès le début de l'histoire: le feu de la cuisine, du lever au coucher"
       }
     },
     {
@@ -1441,6 +1534,10 @@
         "profondeur": 6,
         "portes": [{ "facade": "est", "position": 0.5 }],
         "facade_porte": "est"
+      },
+      "fumee": {
+        "heures": [360, 1380],
+        "pourquoi": "maison habitée dès le début de l'histoire: le feu de la cuisine, du lever au coucher"
       }
     },
     {
@@ -1580,6 +1677,29 @@
         "profondeur": 8,
         "portes": [{ "facade": "nord", "position": 0.5 }],
         "facade_porte": "nord"
+      },
+      "etats": [
+        {
+          "etat": "endormi",
+          "quand": "moulin-arrete",
+          "pourquoi": "moulin arrêté tant que la vanne est fermée (fait aubrune.decor.moulin-tourne): contrevents clos",
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "remembered",
+                "key": "aubrune.decor.moulin-tourne",
+                "equals": true
+              }
+            }
+          ]
+        }
+      ],
+      "fumee": {
+        "quand": "moulin-tourne",
+        "heures": [360, 1320],
+        "pourquoi": "le moulin reparti: Berthe loge à l'étage, son feu de 6 h à 22 h",
+        "when": [{ "type": "remembered", "key": "aubrune.decor.moulin-tourne", "equals": true }]
       }
     },
     {
@@ -1604,6 +1724,29 @@
         "profondeur": 6,
         "portes": [{ "facade": "sud", "position": 0.5 }],
         "facade_porte": "sud"
+      },
+      "etats": [
+        {
+          "etat": "endormi",
+          "quand": "ferme-vide",
+          "pourquoi": "logis inhabité tant que les Delmas n'ont pas passé le gué (fait aubrune.decor.gue-refait): volets clos",
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "remembered",
+                "key": "aubrune.decor.gue-refait",
+                "equals": true
+              }
+            }
+          ]
+        }
+      ],
+      "fumee": {
+        "quand": "ferme-habitee",
+        "heures": [330, 1350],
+        "pourquoi": "les Delmas à la ferme: deux foyers (cuisine et salle), de 5 h 30 à 22 h 30",
+        "when": [{ "type": "remembered", "key": "aubrune.decor.gue-refait", "equals": true }]
       }
     },
     {

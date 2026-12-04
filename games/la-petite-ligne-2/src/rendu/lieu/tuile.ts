@@ -146,7 +146,8 @@ const corner = [new Color(), new Color(), new Color(), new Color()];
 /** Un bâtiment livré posé dans une tuile: sa géométrie reste à la source des bâtiments. */
 export interface ModeledBuilding {
   readonly id: string;
-  readonly geometry: BufferGeometry;
+  /** Géométrie de l'état montré: le lieu la remplace quand l'histoire change l'état (`setBuildingStates`). */
+  geometry: BufferGeometry;
   readonly height: number;
   readonly rect: { x: number; y: number; w: number; h: number };
   /** Lumière propre du bâtiment (rendu encré): ses vitres s'allument selon la vie du lieu. */
@@ -164,6 +165,8 @@ export class TileView {
   readonly fading: FadingMesh[] = [];
   /** Bâtiments livrés de la tuile, effaçables d'un bloc (par l'identifiant de leurs murs). */
   readonly models = new Map<string, Fadable>();
+  /** Maillage de chaque bâtiment livré, par identifiant: sa géométrie suit l'état montré. */
+  readonly buildingMeshes = new Map<string, Mesh>();
   readonly occluders: OccluderBox[] = [];
   /** Boîtes des houppiers (même index que `trees`). */
   readonly crownBoxes: OccluderBox[] = [];
@@ -665,6 +668,7 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
     mesh.receiveShadow = true;
     if (b.inner !== undefined) mesh.userData[INK_INNER] = b.inner;
     view.add(mesh);
+    view.buildingMeshes.set(b.id, mesh);
     const wallId = `${b.id}-murs`;
     view.models.set(wallId, new Fadable(mesh, modelGlow));
     view.occluders.push({

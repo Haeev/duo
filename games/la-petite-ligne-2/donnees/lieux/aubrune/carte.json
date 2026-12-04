@@ -4889,7 +4889,8 @@
       "name": "l'épicerie-pension Ferrand",
       "rect": { "x": 186, "y": 111, "w": 8, "h": 10 },
       "door": { "x": 194, "y": 116 },
-      "interior": "epicerie-rdc"
+      "interior": "epicerie-rdc",
+      "smoke": { "hours": [360, 1380] }
     },
     "scierie": {
       "name": "l'atelier de Basile",
@@ -4901,7 +4902,8 @@
       "name": "la maison de Firmin",
       "rect": { "x": 205, "y": 84, "w": 7, "h": 6 },
       "door": { "x": 208.5, "y": 90 },
-      "interior": null
+      "interior": null,
+      "smoke": { "hours": [360, 1380] }
     },
     "remise": {
       "name": "la remise de la draisine",
@@ -4913,49 +4915,107 @@
       "name": "le fournil d'Achille",
       "rect": { "x": 229, "y": 100, "w": 7, "h": 6 },
       "door": { "x": 232.5, "y": 106 },
-      "interior": "fournil"
+      "interior": "fournil",
+      "smoke": { "hours": [240, 1200] }
     },
     "mercerie": {
       "name": "la mercerie-coiffure",
       "rect": { "x": 232, "y": 111, "w": 7, "h": 7 },
       "door": { "x": 235.5, "y": 111 },
-      "interior": "mercerie"
+      "interior": "mercerie",
+      "smoke": { "hours": [360, 1380] }
     },
     "ecole": {
       "name": "l'école-mairie",
       "rect": { "x": 244, "y": 100, "w": 7, "h": 6 },
       "door": { "x": 247.5, "y": 106 },
-      "interior": "ecole"
+      "interior": "ecole",
+      "states": [
+        {
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "remembered",
+                "key": "aubrune.decor.ecole-ouverte",
+                "equals": true
+              }
+            }
+          ],
+          "state": "endormi"
+        }
+      ],
+      "smoke": {
+        "when": [{ "type": "remembered", "key": "aubrune.decor.ecole-ouverte", "equals": true }],
+        "hours": [420, 1080]
+      }
     },
     "lucie": {
       "name": "la maison de Lucie",
       "rect": { "x": 243, "y": 111, "w": 6, "h": 6 },
       "door": { "x": 246, "y": 111 },
-      "interior": null
+      "interior": null,
+      "states": [
+        {
+          "when": [
+            {
+              "type": "not",
+              "condition": { "type": "remembered", "key": "aubrune.acte2.train", "equals": true }
+            }
+          ],
+          "state": "endormi"
+        }
+      ],
+      "smoke": {
+        "when": [{ "type": "remembered", "key": "aubrune.acte2.train", "equals": true }],
+        "hours": [360, 1380]
+      }
     },
     "cafe": {
       "name": "le café de la Halte",
       "rect": { "x": 251, "y": 100, "w": 7, "h": 6 },
       "door": { "x": 254.5, "y": 106 },
-      "interior": "cafe"
+      "interior": "cafe",
+      "states": [
+        {
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "remembered",
+                "key": "aubrune.decor.cafe-ouvert",
+                "equals": true
+              }
+            }
+          ],
+          "state": "endormi"
+        }
+      ],
+      "smoke": {
+        "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }],
+        "hours": [360, 1380]
+      }
     },
     "forge": {
       "name": "la forge",
       "rect": { "x": 263, "y": 100, "w": 6, "h": 6 },
       "door": { "x": 266, "y": 106 },
-      "interior": "forge"
+      "interior": "forge",
+      "smoke": { "hours": [420, 1140] }
     },
     "horloger": {
       "name": "l'atelier d'Ambroise",
       "rect": { "x": 272, "y": 100, "w": 7, "h": 6 },
       "door": { "x": 275.5, "y": 106 },
-      "interior": "horloger"
+      "interior": "horloger",
+      "smoke": { "hours": [360, 1380] }
     },
     "honorine": {
       "name": "la maison d'Honorine",
       "rect": { "x": 282, "y": 100, "w": 6, "h": 6 },
       "door": { "x": 285, "y": 106 },
-      "interior": null
+      "interior": null,
+      "smoke": { "hours": [360, 1380] }
     },
     "hameau-b": {
       "name": "la maison aux volets clos",
@@ -4985,7 +5045,8 @@
       "name": "la maison de Marthe",
       "rect": { "x": 251, "y": 87, "w": 6, "h": 6 },
       "door": { "x": 257, "y": 90 },
-      "interior": "marthe"
+      "interior": "marthe",
+      "smoke": { "hours": [360, 1380] }
     },
     "cheminot-o": {
       "name": "la maison de cheminot (ouest)",
@@ -5015,13 +5076,51 @@
       "name": "le moulin de la Vanne",
       "rect": { "x": 134, "y": 118, "w": 8, "h": 8 },
       "door": { "x": 138, "y": 118 },
-      "interior": "moulin"
+      "interior": "moulin",
+      "states": [
+        {
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "remembered",
+                "key": "aubrune.decor.moulin-tourne",
+                "equals": true
+              }
+            }
+          ],
+          "state": "endormi"
+        }
+      ],
+      "smoke": {
+        "when": [{ "type": "remembered", "key": "aubrune.decor.moulin-tourne", "equals": true }],
+        "hours": [360, 1320]
+      }
     },
     "ferme-logis": {
       "name": "le logis de la ferme Delmas",
       "rect": { "x": 200, "y": 147, "w": 9, "h": 6 },
       "door": { "x": 204.5, "y": 153 },
-      "interior": "ferme-logis"
+      "interior": "ferme-logis",
+      "states": [
+        {
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "remembered",
+                "key": "aubrune.decor.gue-refait",
+                "equals": true
+              }
+            }
+          ],
+          "state": "endormi"
+        }
+      ],
+      "smoke": {
+        "when": [{ "type": "remembered", "key": "aubrune.decor.gue-refait", "equals": true }],
+        "hours": [330, 1350]
+      }
     },
     "grange": {
       "name": "la grange",

@@ -205,6 +205,28 @@ export const BatimentsSchema = v.strictObject({
        * profondeur et porte se calculent de l'emprise.
        */
       gabarit: v.objectWithRest({ base: Texte }, v.unknown()),
+      /**
+       * États du modèle selon l'histoire (`etats` de sa fiche): le premier dont la condition
+       * nommée (`conditions.json`) est vraie l'emporte, sinon le modèle de base.
+       */
+      etats: v.exactOptional(
+        v.pipe(
+          v.array(v.strictObject({ etat: Id, quand: Id, pourquoi: Pourquoi })),
+          v.minLength(1),
+          v.maxLength(4),
+        ),
+      ),
+      /**
+       * Fumée des conduits `fumee` de sa fiche: condition nommée (absente: toujours) et plage
+       * d'heures en minutes depuis minuit (absente: toute la journée).
+       */
+      fumee: v.exactOptional(
+        v.strictObject({
+          quand: v.exactOptional(Id),
+          heures: v.exactOptional(v.tuple([Int, Int])),
+          pourquoi: Pourquoi,
+        }),
+      ),
     }),
   ),
 });

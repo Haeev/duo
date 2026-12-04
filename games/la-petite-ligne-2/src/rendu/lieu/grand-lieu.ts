@@ -67,7 +67,7 @@ import {
   kindAt,
   surfaceAt,
 } from './terrain-rendu';
-import type { BuildingSource } from './batiments';
+import type { BuildingModel, BuildingSource } from './batiments';
 import { buildTile, type ModeledBuilding, type TileKit, type TilePlants, TileView } from './tuile';
 import { TileRing, tileDistance, tileRect } from './tuiles';
 
@@ -175,7 +175,30 @@ const CROWN_KEY = 1 << 16;
 interface LitBuilding {
   /** Lumière propre du maillage (`userData.inkInner`): parts du rez-de-chaussée et de l'étage. */
   readonly inner: InkInner;
-  readonly windows: WindowLight[];
+  /** Baies qui éclairent dehors dans l'état montré (repère du lieu). */
+  windows: WindowLight[];
+  /** Le modèle livré, ses variantes, et ce que la tuile dessine (sa géométrie suit l'état). */
+  readonly model: BuildingModel;
+  readonly modeled: ModeledBuilding;
+  /** Identifiant de ses murs dans l'occultation (`<id>-murs`). */
+  readonly wall: string;
+  /** État montré (`null`: le modèle de base). */
+  state: string | null;
+  /** L'état montré n'éclaire pas (maison vide): la vie du bourg ne l'allume pas. */
+  dark: boolean;
+}
+
+/** Ouvertures du manifeste, du repère du bâtiment à celui du lieu. */
+function placeWindows(
+  windows: readonly WindowLight[],
+  rect: { readonly x: number; readonly y: number; readonly w: number; readonly h: number },
+): WindowLight[] {
+  return windows.map((w) => ({
+    ...w,
+    x: w.x + rect.x + rect.w / 2,
+    z: w.z + rect.y + rect.h / 2,
+    power: 0,
+  }));
 }
 
 export class TiledPlace {
@@ -222,7 +245,10 @@ export class TiledPlace {
   readonly groundShift: Texture | null;
   /** Rendu encré: relief du sol du lieu (`null` dans l'ancien rendu: sol plan). */
   readonly relief: Relief | null;
-  private readonly built: PlaceLights;
+  /** Lampes et fenêtres du dehors; refait quand un bâtiment change d'état (ses baies changent). */
+  private built: PlaceLights;
+  /** Fenêtres des bâtiments provisoires (sans modèle livré): elles ne changent jamais. */
+  private readonly provisionalWindows: WindowLight[] = [];
   /** Lampes du dehors du lieu: portes des bâtiments provisoires, repères qui éclairent. */
   private readonly outdoorLamps: Lamp[] = [];
   /** Bâtiments livrés, par identifiant: leur éclairage se fond vers ce que dit la vie du bourg. */
@@ -321,7 +347,6 @@ export class TiledPlace {
           list.filter((shape) => shape.doorSide !== null),
         );
     const models = new Map<number, ModeledBuilding[]>();
-    const windows: WindowLight[] = [];
     const sheets = delivered === null ? null : gameLightSheets(delivered.place);
     if (ink !== null && delivered !== null)
       for (const [tile, list] of buildings) {
@@ -338,43 +363,37 @@ export class TiledPlace {
           // (un bâtiment d'un seul niveau n'en a pas: ses grandes baies sont au rez-de-chaussée).
           const levels = sheets?.get(shape.id)?.levels ?? 2;
           const split = levels < 2 ? 1e6 : INK_SETTINGS.buildingLights.upperFrom;
-          const entry: LitBuilding = { inner: new Vector4(1, 0, 0, split), windows: [] };
-          this.lit.set(shape.id, entry);
-          tileModels.push({
+          const inner = new Vector4(1, 0, 0, split);
+          const modeled: ModeledBuilding = {
             id: shape.id,
             geometry: model.geometry,
             height: model.height,
             rect,
-            inner: entry.inner,
-          });
+            inner,
+          };
+          tileModels.push(modeled);
           models.set(tile, tileModels);
-          // Ouvertures du manifeste, du repère du bâtiment à celui du lieu.
-          for (const w of model.windows) {
-            const placed: WindowLight = {
-              ...w,
-              x: w.x + rect.x + rect.w / 2,
-              z: w.z + rect.y + rect.h / 2,
-              power: 0,
-            };
-            entry.windows.push(placed);
-            windows.push(placed);
-          }
+          this.lit.set(shape.id, {
+            inner,
+            windows: placeWindows(model.windows, rect),
+            model,
+            modeled,
+            wall: `${shape.id}-murs`,
+            state: null,
+            dark: false,
+          });
         }
         buildings.set(tile, kept);
       }
+    for (const list of buildings.values())
+      for (const b of list) this.provisionalWindows.push(...b.windows);
     const lamp = INK_SETTINGS.lights;
     // Dehors, aucune lampe ne porte d'ombre locale (budget: les flaques seules).
     for (const list of buildings.values())
       for (const b of list)
         for (const l of b.lamps)
           this.outdoorLamps.push({ ...l, radius: lamp.lampRadius, shadow: false });
-    this.built = {
-      lamps: this.outdoorLamps,
-      windows: [
-        ...windows,
-        ...[...buildings.values()].flatMap((list) => list.flatMap((b) => b.windows)),
-      ],
-    };
+    this.built = { lamps: this.outdoorLamps, windows: this.allWindows() };
     const blob = mergeVertices(new IcosahedronGeometry(1, 1));
     blob.computeVertexNormals();
     // Rendu encré: haies, talus et rangs en modules livrés, repères en modèles (sortes dont tous
@@ -870,12 +889,84 @@ export class TiledPlace {
     const toward = (from: number, to: number): number =>
       to > from ? Math.min(to, from + step) : Math.max(to, from - step);
     for (const [id, entry] of this.lit) {
-      const goal = targets.get(id) ?? DARK;
+      const goal = entry.dark ? DARK : (targets.get(id) ?? DARK);
       const { inner } = entry;
       inner.y = toward(inner.y, goal.ground);
       inner.z = toward(inner.z, goal.upper);
       for (const w of entry.windows) w.power = inner.y;
     }
+  }
+
+  /** Fenêtres de tous les bâtiments du dehors: livrés (selon leur état), puis provisoires. */
+  private allWindows(): WindowLight[] {
+    const out: WindowLight[] = [];
+    for (const entry of this.lit.values()) out.push(...entry.windows);
+    out.push(...this.provisionalWindows);
+    return out;
+  }
+
+  /**
+   * États montrés des bâtiments livrés (`presents.ts`, `buildingStates`; absent: le modèle de
+   * base). Seuls ceux qui changent sont touchés: le maillage garde sa place et son matériau, sa
+   * géométrie devient celle de la variante (aucun appel de dessin de plus), ses baies éclairées
+   * aussi. Rend vrai si un bâtiment a changé (les lampes du dehors sont alors à relire).
+   */
+  setBuildingStates(states: ReadonlyMap<string, string>): boolean {
+    let changed = false;
+    for (const [id, entry] of this.lit) {
+      const wanted = states.get(id) ?? null;
+      const look = wanted === null ? null : (entry.model.states.get(wanted) ?? null);
+      // État inconnu du manifeste (variante absente): le modèle de base, rien ne disparaît.
+      const state = look === null ? null : wanted;
+      if (state === entry.state) continue;
+      const shown = look ?? entry.model;
+      entry.state = state;
+      entry.dark = shown.dark;
+      entry.modeled.geometry = shown.geometry;
+      entry.windows = placeWindows(shown.windows, entry.modeled.rect);
+      // L'éclairage repart de la part déjà atteinte: le fondu continue sans saut.
+      for (const w of entry.windows) w.power = entry.inner.y;
+      for (const view of this.views.values()) {
+        const mesh = view.buildingMeshes.get(id);
+        if (mesh === undefined) continue;
+        const count = (g: BufferGeometry): number =>
+          (g.index?.count ?? g.getAttribute('position').count) / 3;
+        view.triangles += count(shown.geometry) - count(mesh.geometry);
+        mesh.geometry = shown.geometry;
+      }
+      changed = true;
+    }
+    if (changed) {
+      this.built = { lamps: this.outdoorLamps, windows: this.allWindows() };
+      // Le décor a changé de forme: la carte d'abri se redessine.
+      this.revision += 1;
+    }
+    return changed;
+  }
+
+  /**
+   * Conduits qui peuvent fumer des bâtiments livrés, dans le repère du lieu (x, hauteur, z):
+   * la fumée (`fumees.ts`) ne connaît que les bâtiments dont le modèle est là.
+   */
+  chimneys(): {
+    readonly id: string;
+    readonly x: number;
+    readonly y: number;
+    readonly z: number;
+  }[] {
+    const out: { id: string; x: number; y: number; z: number }[] = [];
+    for (const [id, entry] of this.lit) {
+      const { rect } = entry.modeled;
+      for (const c of entry.model.chimneys)
+        out.push({ id, x: c.x + rect.x + rect.w / 2, y: c.y, z: c.z + rect.y + rect.h / 2 });
+    }
+    return out;
+  }
+
+  /** Opacité d'un bâtiment livré (il s'efface devant le joueur): sa fumée s'efface avec lui. */
+  buildingOpacity(id: string): number {
+    const entry = this.lit.get(id);
+    return entry === undefined ? 1 : this.occlusion.opacity(entry.wall);
   }
 
   /** Part éclairée du rez-de-chaussée d'un bâtiment (lanterne de sa porte); inconnu: 1. */

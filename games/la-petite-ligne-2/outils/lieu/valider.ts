@@ -168,6 +168,35 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
       dire(
         `${batiments}: « ${b.id} »: gabarit « fiche » sans fiche donnees/lieux/${src.lieu.id}/batiments/${fiche}.json`,
       );
+    // États et fumée: une condition nommée connue, un état et un conduit que la fiche déclare.
+    const habillage = ctx.habillages?.get(fiche);
+    const condition = (quand: string, quoi: string): void => {
+      if (src.conditions.conditions[quand] === undefined)
+        dire(
+          `${batiments}: « ${b.id} »: ${quoi}: condition « ${quand} » absente de dehors/conditions.json`,
+        );
+    };
+    if ((b.etats !== undefined || b.fumee !== undefined) && b.gabarit.base !== 'fiche')
+      dire(`${batiments}: « ${b.id} »: états et fumée demandent une fiche (gabarit « fiche »)`);
+    for (const id of doublons((b.etats ?? []).map((e) => e.etat)))
+      dire(`${batiments}: « ${b.id} »: état « ${id} » cité deux fois`);
+    for (const e of b.etats ?? []) {
+      condition(e.quand, `état « ${e.etat} »`);
+      if (habillage !== undefined && !habillage.etats.includes(e.etat))
+        dire(
+          `${batiments}: « ${b.id} »: état « ${e.etat} » absent de la fiche (états: ${habillage.etats.join(', ') || 'aucun'})`,
+        );
+    }
+    if (b.fumee !== undefined) {
+      if (b.fumee.quand !== undefined) condition(b.fumee.quand, 'fumée');
+      const [de, a] = b.fumee.heures ?? [0, 1440];
+      if (de < 0 || de > 1440 || a < 0 || a > 1440 || de === a)
+        dire(`${batiments}: « ${b.id} »: fumée: plage d'heures impossible (${de} à ${a} minutes)`);
+      if (habillage !== undefined && !habillage.fumee)
+        dire(
+          `${batiments}: « ${b.id} »: fumée, mais aucune cheminée de sa fiche n'a « fumee »: true`,
+        );
+    }
     if (b.porte !== null) {
       const [x, y, l, h] = b.rect;
       const [px, py] = b.porte;

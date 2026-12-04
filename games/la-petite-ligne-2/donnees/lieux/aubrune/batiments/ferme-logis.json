@@ -46,12 +46,36 @@
     {
       "piece": "cheminee",
       "forme": "souche",
-      "position": 0.1
+      "position": 0.1,
+      "fumee": true
     },
     {
       "piece": "cheminee",
       "forme": "souche",
-      "position": 0.9
+      "position": 0.9,
+      "fumee": true
     }
-  ]
+  ],
+  "etats": {
+    "endormi": {
+      "pourquoi": "le logis de la ferme Delmas inhabité tant que la famille n'a pas passé le gué: volets clos",
+      "ouvertures": {
+        "sud": {
+          "rdc": ["fenetre-close", "porte", "fenetre-close"],
+          "etage": ["fenetre-close", "fenetre-close", "fenetre-close"]
+        },
+        "nord": {
+          "rdc": ["fenetre-close", "porte-service", "fenetre-close"],
+          "etage": ["fenetre-close", "fenetre-close"]
+        },
+        "est": {
+          "rdc": ["fenetre-close"]
+        },
+        "ouest": {
+          "rdc": ["fenetre-close"]
+        }
+      },
+      "eteint": true
+    }
+  }
 }

@@ -21,9 +21,23 @@ Sorties, dans `assets/lieux/aubrune/batiments/` (convention de `assets/README.md
 8. Regarde-le: `duo-python apercu.py <id>.glb <image.png>` (rapide), ou la planche encrée (`planche/planche.sh`).
 9. `pnpm test`: `tests/batiments.test.ts` vérifie fiche, modèle, emprise et porte.
 
+## Ajouter un état ou une fumée à un bâtiment (aucun code)
+
+1. Fiche `donnees/lieux/<lieu>/batiments/<id>.json`, champ `etats`: `"endormi": {"pourquoi": "...", "ouvertures": {"sud": {"rdc": [...], "etage": [...]}}, "sans": ["enseigne"], "eteint": true}`. Les listes reprennent les baies de la fiche, dans le même ordre; seul l'habillage change (`fenetre`, `fenetre-etroite`, `fenetre-nue`, `petite-fenetre` en `fenetre-close`; `vitrine` en `vitrine-close`). `eteint`: aucune lumière le soir.
+2. Fumée: `"fumee": true` sur l'option `cheminee` du foyer (son sommet va au manifeste).
+3. `bash assets-src/decors/batiments-aubrune/construire.sh <id>`: `<id>--<état>.glb` et l'entrée `etats` du manifeste; puis `pnpm exec prettier --write assets/lieux/<lieu>/batiments/batiments.json`.
+4. Condition nommée dans `donnees-src/lieux/<lieu>/plan/dehors/conditions.json` (avec son `pourquoi`), sur un fait qu'une donnée écrit.
+5. Plan `dehors/batiments.json`, sur la ligne du bâtiment: `"etats": [{"etat": "endormi", "quand": "<condition>", "pourquoi": "..."}]` (le premier vrai l'emporte) et `"fumee": {"quand": "<condition>", "heures": [360, 1380], "pourquoi": "..."}` (`quand` absent: toujours).
+6. `pnpm lieu <lieu>` (la carte reçoit `states` et `smoke`), puis `pnpm lieu <lieu> --verifier`.
+7. Regarder: `pnpm atelier voir <lieu> --cible x,y --faits <fait>=true` avant et après, de jour et à 20:30.
+8. Contrôles: `python3 controle_etats.py <fiches>` (mêmes baies que la base, refus des états faux) et `tests/rendu/batiments-etats.test.ts` (bâtiment factice).
+
+Budget: un état ne coûte aucun appel de dessin (la géométrie du maillage est remplacée), seulement sa mémoire (une géométrie de plus). La fumée: un appel pour tout le lieu, 6 colonnes et 8 000 points au plus (`src/rendu/lieu/reglages-fumees.ts`), coupée par l'option basse des effets.
+
 ## Ce que le rendu doit lire
 
 - **Manifeste** `batiments.json` (`BuildingManifestSchema` de `src/donnees/schemas/batiment.ts`): par identifiant de bâtiment de la carte, `fichier`, `noeud`, `emprise`, `hauteur`, `triangles`, `porte` (façade, seuil en mètres depuis le centre de l'emprise), `fenetres` (rez-de-chaussée: x, appui, z, largeur, hauteur, normale: de quoi jeter leur lumière dehors la nuit, mêmes champs que `WindowLight` de l'essai).
+- **États et fumée**: `etats` (par état: `fichier`, `triangles`, `fenetres`, `lueurs`, `eteint`), même nœud et même pose que le modèle de base; `fumees` (sommets `x, y, z` des conduits qui fument, repère du bâtiment). Le rendu: `lieu/batiments.ts` charge les variantes, `grand-lieu.ts` (`setBuildingStates`) remplace la géométrie du maillage, `lieu/fumees.ts` dessine les colonnes.
 - **Pose**: origine au centre de l'emprise, au sol; rotation 0 (les façades sont déjà dans le repère du monde); x est, y haut, z sud. Position: `rect.x + w / 2`, `rect.y + h / 2`.
 - **Matériaux**: un maillage, une primitive par matériau, aux noms stables. La couche de traits se tire du nom (table de `planche/planche.mjs`, `MATERIAUX`):
 
@@ -79,4 +93,5 @@ Sorties, dans `assets/lieux/aubrune/batiments/` (convention de `assets/README.md
 | `verifier.py`                    | contrôle sans Blender (GLB, budgets, emprise et porte du plan, poids)                    |
 | `compter.py`, `apercu.py`        | triangles d'une fiche sans Blender; aperçu Cycles                                        |
 | `controle_facades.py`            | règle des travées sur toutes les fiches et sur des fiches factices, sans Blender         |
+| `controle_etats.py`              | états des fiches: mêmes baies que la base, éteints sans lumière, refus des états faux    |
 | `planche/`                       | page de contrôle (matière de la scène d'essai), captures, montage de la planche          |

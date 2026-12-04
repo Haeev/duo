@@ -60,7 +60,32 @@
     {
       "piece": "cheminee",
       "forme": "souche",
-      "position": 0.5
+      "position": 0.5,
+      "fumee": true
     }
-  ]
+  ],
+  "etats": {
+    "endormi": {
+      "pourquoi": "l'école-mairie sans maître ni élèves: tous les volets clos jusqu'au retour d'Armand",
+      "ouvertures": {
+        "sud": {
+          "rdc": ["fenetre-close", "porte", "fenetre-close"],
+          "etage": ["fenetre-close", "fenetre-close"]
+        },
+        "nord": {
+          "rdc": ["fenetre-close", "fenetre-close"],
+          "etage": ["fenetre-close", "fenetre-close"]
+        },
+        "est": {
+          "rdc": ["fenetre-close"],
+          "etage": ["fenetre-close"]
+        },
+        "ouest": {
+          "rdc": ["fenetre-close"],
+          "etage": ["fenetre-close"]
+        }
+      },
+      "eteint": true
+    }
+  }
 }

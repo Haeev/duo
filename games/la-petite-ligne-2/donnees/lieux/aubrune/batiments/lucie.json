@@ -45,12 +45,35 @@
     {
       "piece": "cheminee",
       "forme": "souche",
-      "position": 0.2
+      "position": 0.2,
+      "fumee": true
     },
     {
       "piece": "lucarne",
       "facade": "sud",
       "position": 0.5
     }
-  ]
+  ],
+  "etats": {
+    "endormi": {
+      "pourquoi": "la maison de Lucie vide jusqu'à son arrivée par le premier train: volets clos",
+      "ouvertures": {
+        "nord": {
+          "rdc": ["porte", "fenetre-close"],
+          "etage": ["fenetre-close", "fenetre-close"]
+        },
+        "sud": {
+          "rdc": ["fenetre-close", "fenetre-close"],
+          "etage": ["fenetre-close", "fenetre-close"]
+        },
+        "est": {
+          "rdc": ["fenetre-close"]
+        },
+        "ouest": {
+          "rdc": ["fenetre-close"]
+        }
+      },
+      "eteint": true
+    }
+  }
 }

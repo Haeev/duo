@@ -43,7 +43,8 @@
       "piece": "cheminee",
       "forme": "four",
       "facade": "nord",
-      "position": 0.5
+      "position": 0.5,
+      "fumee": true
     }
   ]
 }

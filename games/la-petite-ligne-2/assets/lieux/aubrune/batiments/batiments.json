@@ -11,6 +11,16 @@
         "largeur": 7,
         "profondeur": 6
       },
+      "etats": {
+        "endormi": {
+          "eteint": true,
+          "fenetres": [],
+          "fichier": "cafe--endormi.glb",
+          "lueurs": [],
+          "octets": 433744,
+          "triangles": 4541
+        }
+      },
       "fenetres": [
         {
           "appui": 1.0,
@@ -41,6 +51,13 @@
         }
       ],
       "fichier": "cafe.glb",
+      "fumees": [
+        {
+          "x": 0.0,
+          "y": 8.687,
+          "z": -0.55
+        }
+      ],
       "hauteur": 9.257,
       "lueurs": [
         {
@@ -151,6 +168,7 @@
         }
       ],
       "fichier": "cheminot-e.glb",
+      "fumees": [],
       "hauteur": 9.084,
       "lueurs": [],
       "morceaux": 687,
@@ -234,6 +252,7 @@
         }
       ],
       "fichier": "cheminot-o.glb",
+      "fumees": [],
       "hauteur": 9.084,
       "lueurs": [],
       "morceaux": 685,
@@ -268,6 +287,16 @@
       "emprise": {
         "largeur": 7,
         "profondeur": 6
+      },
+      "etats": {
+        "endormi": {
+          "eteint": true,
+          "fenetres": [],
+          "fichier": "ecole--endormi.glb",
+          "lueurs": [],
+          "octets": 537752,
+          "triangles": 5677
+        }
       },
       "fenetres": [
         {
@@ -326,6 +355,13 @@
         }
       ],
       "fichier": "ecole.glb",
+      "fumees": [
+        {
+          "x": 0.0,
+          "y": 8.271,
+          "z": -0.55
+        }
+      ],
       "hauteur": 8.841,
       "lueurs": [],
       "morceaux": 836,
@@ -390,6 +426,7 @@
         }
       ],
       "fichier": "eglise.glb",
+      "fumees": [],
       "hauteur": 22.804,
       "lueurs": [
         {
@@ -590,6 +627,13 @@
         }
       ],
       "fichier": "epicerie.glb",
+      "fumees": [
+        {
+          "x": -0.55,
+          "y": 8.971,
+          "z": 0.0
+        }
+      ],
       "hauteur": 9.541,
       "lueurs": [
         {
@@ -652,6 +696,16 @@
         "largeur": 9,
         "profondeur": 6
       },
+      "etats": {
+        "endormi": {
+          "eteint": true,
+          "fenetres": [],
+          "fichier": "ferme-logis--endormi.glb",
+          "lueurs": [],
+          "octets": 496760,
+          "triangles": 5210
+        }
+      },
       "fenetres": [
         {
           "appui": 1.0,
@@ -709,6 +763,18 @@
         }
       ],
       "fichier": "ferme-logis.glb",
+      "fumees": [
+        {
+          "x": -3.6,
+          "y": 8.687,
+          "z": -0.55
+        },
+        {
+          "x": 3.6,
+          "y": 8.687,
+          "z": -0.55
+        }
+      ],
       "hauteur": 9.258,
       "lueurs": [],
       "morceaux": 832,
@@ -791,6 +857,13 @@
         }
       ],
       "fichier": "firmin.glb",
+      "fumees": [
+        {
+          "x": -2.52,
+          "y": 8.35,
+          "z": -0.55
+        }
+      ],
       "hauteur": 8.92,
       "lueurs": [],
       "morceaux": 718,
@@ -855,6 +928,7 @@
         }
       ],
       "fichier": "forestiere.glb",
+      "fumees": [],
       "hauteur": 6.985,
       "lueurs": [],
       "morceaux": 580,
@@ -911,6 +985,13 @@
         }
       ],
       "fichier": "forge.glb",
+      "fumees": [
+        {
+          "x": 0.0,
+          "y": 6.711,
+          "z": -3.28
+        }
+      ],
       "hauteur": 7.268,
       "lueurs": [],
       "morceaux": 432,
@@ -965,6 +1046,13 @@
         }
       ],
       "fichier": "fournil.glb",
+      "fumees": [
+        {
+          "x": 3.78,
+          "y": 8.727,
+          "z": 0.0
+        }
+      ],
       "hauteur": 9.285,
       "lueurs": [
         {
@@ -1049,6 +1137,7 @@
         }
       ],
       "fichier": "grange.glb",
+      "fumees": [],
       "hauteur": 8.423,
       "lueurs": [],
       "morceaux": 800,
@@ -1141,6 +1230,7 @@
         }
       ],
       "fichier": "halte.glb",
+      "fumees": [],
       "hauteur": 6.872,
       "lueurs": [
         {
@@ -1187,6 +1277,7 @@
       },
       "fenetres": [],
       "fichier": "hameau-b.glb",
+      "fumees": [],
       "hauteur": 9.74,
       "lueurs": [],
       "morceaux": 628,
@@ -1260,6 +1351,7 @@
         }
       ],
       "fichier": "hameau-c.glb",
+      "fumees": [],
       "hauteur": 7.439,
       "lueurs": [],
       "morceaux": 593,
@@ -1334,6 +1426,13 @@
         }
       ],
       "fichier": "honorine.glb",
+      "fumees": [
+        {
+          "x": -0.55,
+          "y": 8.871,
+          "z": -1.8
+        }
+      ],
       "hauteur": 9.441,
       "lueurs": [],
       "morceaux": 697,
@@ -1408,6 +1507,13 @@
         }
       ],
       "fichier": "horloger.glb",
+      "fumees": [
+        {
+          "x": 2.45,
+          "y": 9.17,
+          "z": -0.55
+        }
+      ],
       "hauteur": 9.74,
       "lueurs": [
         {
@@ -1463,6 +1569,7 @@
       },
       "fenetres": [],
       "fichier": "lavoir.glb",
+      "fumees": [],
       "hauteur": 3.664,
       "lueurs": [],
       "morceaux": 106,
@@ -1493,6 +1600,16 @@
       "emprise": {
         "largeur": 6,
         "profondeur": 6
+      },
+      "etats": {
+        "endormi": {
+          "eteint": true,
+          "fenetres": [],
+          "fichier": "lucie--endormi.glb",
+          "lueurs": [],
+          "octets": 412100,
+          "triangles": 4311
+        }
       },
       "fenetres": [
         {
@@ -1542,6 +1659,13 @@
         }
       ],
       "fichier": "lucie.glb",
+      "fumees": [
+        {
+          "x": -1.8,
+          "y": 8.871,
+          "z": -0.55
+        }
+      ],
       "hauteur": 9.441,
       "lueurs": [],
       "morceaux": 671,
@@ -1651,6 +1775,7 @@
         }
       ],
       "fichier": "maison.glb",
+      "fumees": [],
       "hauteur": 10.097,
       "lueurs": [],
       "morceaux": 901,
@@ -1724,6 +1849,13 @@
         }
       ],
       "fichier": "marthe.glb",
+      "fumees": [
+        {
+          "x": -0.55,
+          "y": 8.687,
+          "z": -2.1
+        }
+      ],
       "hauteur": 9.258,
       "lueurs": [],
       "morceaux": 631,
@@ -1797,6 +1929,13 @@
         }
       ],
       "fichier": "mercerie.glb",
+      "fumees": [
+        {
+          "x": 2.38,
+          "y": 9.107,
+          "z": -0.55
+        }
+      ],
       "hauteur": 9.676,
       "lueurs": [
         {
@@ -1859,6 +1998,16 @@
         "largeur": 8,
         "profondeur": 8
       },
+      "etats": {
+        "endormi": {
+          "eteint": true,
+          "fenetres": [],
+          "fichier": "moulin--endormi.glb",
+          "lueurs": [],
+          "octets": 595248,
+          "triangles": 6262
+        }
+      },
       "fenetres": [
         {
           "appui": 1.0,
@@ -1907,6 +2056,13 @@
         }
       ],
       "fichier": "moulin.glb",
+      "fumees": [
+        {
+          "x": -0.55,
+          "y": 10.57,
+          "z": 2.24
+        }
+      ],
       "hauteur": 11.141,
       "lueurs": [],
       "morceaux": 868,
@@ -1953,6 +2109,7 @@
         }
       ],
       "fichier": "poste.glb",
+      "fumees": [],
       "hauteur": 6.919,
       "lueurs": [],
       "morceaux": 497,
@@ -2053,6 +2210,7 @@
         }
       ],
       "fichier": "presbytere.glb",
+      "fumees": [],
       "hauteur": 9.677,
       "lueurs": [],
       "morceaux": 838,
@@ -2108,6 +2266,7 @@
         }
       ],
       "fichier": "remise.glb",
+      "fumees": [],
       "hauteur": 5.323,
       "lueurs": [],
       "morceaux": 392,
@@ -2172,6 +2331,7 @@
         }
       ],
       "fichier": "scierie.glb",
+      "fumees": [],
       "hauteur": 6.375,
       "lueurs": [],
       "morceaux": 789,

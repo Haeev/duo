@@ -147,7 +147,16 @@ function hasVillager(place: PlaceContent, id: string): boolean {
  * ne paraît jamais (ou ne disparaît jamais) et c'est une faute de frappe.
  */
 function checkMapFacts(env: Env): void {
-  for (const o of env.place.map.objects) {
+  // Même règle pour les états et la fumée des bâtiments: un fait jamais écrit figerait le bâtiment.
+  const conditioned: { readonly id: string; readonly when: unknown }[] = [
+    ...env.place.map.objects.map((o) => ({ id: `objet ${o.id}`, when: o.when })),
+  ];
+  for (const [id, building] of Object.entries(env.place.map.buildings ?? {})) {
+    for (const s of building.states ?? [])
+      conditioned.push({ id: `bâtiment ${id}, état ${s.state}`, when: s.when });
+    conditioned.push({ id: `bâtiment ${id}, fumée`, when: building.smoke?.when });
+  }
+  for (const o of conditioned) {
     if (o.when === undefined) continue;
     walk(o.when, (node) => {
       const t = node.type;
@@ -159,7 +168,7 @@ function checkMapFacts(env: Env): void {
       if (!env.heads.has(node.key.split('.')[0] ?? '')) return;
       const key = node.of === undefined ? node.key : playerFactKey(node.key, 0);
       const values = env.facts.get(key);
-      const at = `lieu ${env.place.def.id}, objet ${o.id}`;
+      const at = `lieu ${env.place.def.id}, ${o.id}`;
       if (values === undefined)
         env.problems.push(`${at}: aucune donnée n'écrit le fait « ${key} » de sa condition`);
       else if (

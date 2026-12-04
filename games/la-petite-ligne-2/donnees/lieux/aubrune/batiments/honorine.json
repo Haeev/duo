@@ -56,7 +56,8 @@
     {
       "piece": "cheminee",
       "forme": "souche",
-      "position": 0.8
+      "position": 0.8,
+      "fumee": true
     },
     {
       "piece": "bucher",

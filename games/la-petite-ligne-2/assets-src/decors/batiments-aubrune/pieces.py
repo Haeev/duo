@@ -379,9 +379,11 @@ def trou_grange(T, x, largeur=2.4, hauteur=2.7):
 
 
 # ---------------------------------------------------------------------------- devanture
-def vitrine(s: Atelier, T, largeur=2.4, graine=0):
+def vitrine(s: Atelier, T, largeur=2.4, graine=0, fermee=False):
     """Devanture de commerce en bois peint: allège à panneaux, grande vitre à petits bois,
-    pilastres, et bandeau d'enseigne vierge sous sa corniche."""
+    pilastres, et bandeau d'enseigne vierge sous sa corniche. `fermee`: les panneaux de
+    fermeture sont posés devant la vitre (une boutique fermée pour de bon), tenus par deux
+    barres de fer."""
     demi = largeur / 2
     bas, haut = 0.78, 2.3
     c = T.menuis
@@ -397,6 +399,17 @@ def vitrine(s: Atelier, T, largeur=2.4, graine=0):
     for i in range(1, n):
         s.box(0.06, haut - bas - 0.07, 0.05, at(-demi + i * largeur / n, (haut + bas + 0.07) / 2, zc), "volet", c, tremble=0.004, sans="z-y-y+")
     s.box(largeur, 0.06, 0.05, at(0, haut - 0.42, zc), "volet", c, tremble=0.004, sans="z-y-x-x+")
+    if fermee:
+        # Panneaux de planches entre les pilastres, dans le tableau (4 cm derrière le nu du mur):
+        # rien ne dépasse de la façade, la vitre ne se voit plus.
+        k = max(3, round(largeur / 0.45))
+        lp = largeur / k
+        h = haut - bas - 0.07
+        for i in range(k):
+            ton = c if i % 2 == 0 else fonce(c, 0.92)
+            s.box(lp - 0.012, h, 0.05, at(-demi + (i + 0.5) * lp, bas + 0.07 + h / 2, -0.04 + tirage(graine + i) * 0.01), "volet", ton, grain="y", tremble=0.005, sans="z-y-")
+        for y in (bas + 0.4, haut - 0.35):
+            s.box(largeur - 0.06, 0.07, 0.035, at(0, y, 0.005), "metal", T.fer, tremble=0.003, sans="z-y-")
     # Bandeau: la planche où l'on peindra le nom du commerce, sous une corniche qui l'abrite.
     s.box(largeur + 0.5, 0.46, 0.12, at(0, haut + 0.23, 0.04), "volet", T.enseigne, grain="x", tremble=0.01, sans="z-y-")
     s.box(largeur + 0.44, 0.34, 0.02, at(0, haut + 0.23, 0.11), "volet", fonce(T.enseigne, 1.12), tremble=0.004, sans="z-y-")

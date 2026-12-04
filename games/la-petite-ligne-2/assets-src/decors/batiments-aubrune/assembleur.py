@@ -37,6 +37,7 @@ OUVERTURES = {
     "porte": dict(l=P.PORTE_LARGE, enc=1.7),
     "porte-service": dict(l=P.PORTE_LARGE, enc=1.7),
     "vitrine": dict(l=2.4, enc=3.0),
+    "vitrine-close": dict(l=2.4, enc=3.0, fermee=True),
     "grange": dict(l=2.4, h=2.7, enc=3.1),
     "cochere": dict(l=2.4, h=2.9, enc=3.1),
     "baie": dict(l=2.4, h=2.7, enc=3.1),
@@ -47,6 +48,60 @@ PIECES_OPTIONS = ("cheminee", "lucarne", "enseigne", "auvent", "pendule", "drape
 
 class FicheInvalide(ValueError):
     pass
+
+
+# États d'un bâtiment (`etats` de la fiche): une variante du modèle que l'histoire choisit
+# (volets clos d'une maison vide, devanture fermée, enseigne déposée). Une variante ne change que
+# l'habillage des baies et les options retirées: chaque baie garde sa place, sa taille et son
+# trou dans le mur, donc emprise, porte, collisions et pièces restent ceux du modèle de base.
+ETAT_CLES = ("ouvertures", "sans", "eteint", "pourquoi")
+VUES = {
+    "fenetre": ("fenetre", "fenetre-etroite", "fenetre-close", "fenetre-nue", "petite-fenetre"),
+    "vitrine": ("vitrine", "vitrine-close"),
+}
+"""Habillages interchangeables d'une même baie: les fenêtres (seuls les volets changent) et les
+devantures (ouverte ou fermée de panneaux)."""
+
+
+def _famille(type_):
+    return next((f for f, membres in VUES.items() if type_ in membres), type_)
+
+
+def lire_etat(fiche: dict, etat: str | None):
+    """La fiche à assembler pour cet état (options retirées), ses habillages par façade et
+    niveau, et s'il est éteint. `None`: le modèle de base."""
+    if etat is None:
+        return fiche, {}, False
+    etats = fiche.get("etats", {})
+    if etat not in etats:
+        raise FicheInvalide(f"{fiche.get('id')}: état inconnu « {etat} » (connus: {', '.join(etats) or 'aucun'})")
+    d = etats[etat]
+    for cle in d:
+        if cle not in ETAT_CLES:
+            raise FicheInvalide(f"{fiche.get('id')}, état {etat}: champ inconnu « {cle} » (connus: {', '.join(ETAT_CLES)})")
+    sans = d.get("sans", [])
+    for piece in sans:
+        if piece not in PIECES_OPTIONS:
+            raise FicheInvalide(f"{fiche.get('id')}, état {etat}: « sans » nomme une option inconnue « {piece} »")
+        if not any(o.get("piece") == piece for o in fiche.get("options", [])):
+            raise FicheInvalide(f"{fiche.get('id')}, état {etat}: « sans {piece} », mais la fiche n'a pas cette option")
+    vue = dict(fiche, options=[o for o in fiche.get("options", []) if o.get("piece") not in sans])
+    return vue, d.get("ouvertures", {}), bool(d.get("eteint", False))
+
+
+def _habiller(elements, liste, ou):
+    """Pose l'habillage d'un état (`_vue`) sur les baies d'un niveau, rang pour rang."""
+    if liste is None:
+        return
+    if len(liste) != len(elements):
+        raise FicheInvalide(f"{ou}: l'état donne {len(liste)} baies pour {len(elements)} dans la fiche; il habille les mêmes baies, dans le même ordre")
+    for e, item in zip(elements, liste):
+        vue = item if isinstance(item, str) else item.get("type")
+        if vue not in OUVERTURES:
+            raise FicheInvalide(f"{ou}: habillage inconnu « {vue} »")
+        if _famille(vue) != _famille(e["type"]):
+            raise FicheInvalide(f"{ou}: « {e['type']} » ne peut pas devenir « {vue} » (un état change l'habillage d'une baie, pas la baie)")
+        e["_vue"] = vue
 
 
 def hauteur_des_murs(niveaux: int) -> float:
@@ -283,6 +338,8 @@ class Corps:
         self.principal = principal
         self.portes_hautes = []  # (façade, x, seuil) des portes d'étage, que dessert un escalier
         self.ouvertures = {}  # façade -> rectangles (x0, x1, y0, y1) des ouvertures
+        self.vues = {}  # façade -> niveau -> habillages d'un état (corps principal seulement)
+        self.fumees = []  # sommets des conduits qui fument, repère du bâtiment
 
     def _sur(self, cote, longueur):
         """Les options posées sur une façade, avec leur x depuis le milieu du mur."""
@@ -341,16 +398,22 @@ class Corps:
         return self.haut + pr[1] * (1 - t) + pr[2] * t
 
 
-def assembler(fiche: dict, nuancier: dict, economie: int = 0):
-    """Rend l'atelier rempli et la notice du bâtiment (cotes, porte, fenêtres éclairées)."""
+def assembler(fiche: dict, nuancier: dict, economie: int = 0, etat: str | None = None):
+    """Rend l'atelier rempli et la notice du bâtiment (cotes, porte, fenêtres éclairées, sommets
+    des conduits qui fument). `etat`: une variante de `etats` (même graine, mêmes baies)."""
     for cle in ("id", "emprise"):
         if cle not in fiche:
             raise FicheInvalide(f"champ « {cle} » manquant")
+    fiche, vues, eteint = lire_etat(fiche, etat)
     emprise = fiche["emprise"]
     graine = sum(ord(c) * (i + 1) for i, c in enumerate(fiche["id"])) % 997
     s = Atelier(graine)
     s.signalements = []
     corps = [Corps(fiche, emprise, {}, nuancier, True)]
+    corps[0].vues = vues
+    for cote in vues:
+        if cote not in COTES:
+            raise FicheInvalide(f"{fiche['id']}, état {etat}: façade inconnue « {cote} »")
     for annexe in fiche.get("annexes", []):
         corps.append(Corps(annexe, emprise, fiche.get("couleurs", {}), nuancier, False))
     notice = {"fenetres": [], "lueurs": [], "porte": None, "hauteur": 0.0}
@@ -377,6 +440,10 @@ def assembler(fiche: dict, nuancier: dict, economie: int = 0):
     bas, haut = s.boite()
     notice["hauteur"] = round(float(haut[1]), 3)
     notice["boite"] = [[round(float(v), 3) for v in bas], [round(float(v), 3) for v in haut]]
+    notice["fumees"] = [f for c in corps for f in c.fumees]
+    if eteint:
+        # Un état éteint (maison vide, lampe soufflée): aucune baie n'éclaire, ni dedans ni dehors.
+        notice["fenetres"], notice["lueurs"] = [], []
     return s, notice
 
 
@@ -419,7 +486,12 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
         if cle not in NIVEAUX_CLES:
             raise FicheInvalide(f"{ou}: niveau inconnu « {cle} » (connus: {', '.join(NIVEAUX_CLES)})")
     places = []  # (élément, x, bas)
+    vues = c.vues.get(cote, {})
+    for cle in vues:
+        if cle not in NIVEAUX_CLES or cle not in niveaux:
+            raise FicheInvalide(f"{ou}: l'état habille le niveau « {cle} », que la façade n'a pas")
     rdc = [_element(i) for i in niveaux.get("rdc", [])]
+    _habiller(rdc, vues.get("rdc"), ou + " (rdc)")
     entrees = [e for e in rdc if e["type"] == "porte"]
     if porte is None and entrees:
         raise FicheInvalide(f"{ou}: « porte » désigne la porte d'entrée, qui est sur une autre façade; pour une seconde porte, écris « porte-service »")
@@ -446,6 +518,7 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
         etage = [_element(i) for i in niveaux.get(cle, [])]
         if not etage:
             continue
+        _habiller(etage, vues.get(cle), ou + f" ({cle})")
         for e in etage:
             if e["type"] == "fenetre" and e["largeur"] == OUVERTURES["fenetre"]["l"]:
                 # À l'étage, la fenêtre fait 0,80 m: ses volets ouverts prennent 30 cm de moins.
@@ -466,6 +539,7 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
         for e, x in zip(etage, xe):
             places.append((e, x, 2.3 * (k + 1)))
     pignon = [_element(i) for i in niveaux.get("pignon", [])]
+    _habiller(pignon, vues.get("pignon"), ou + " (pignon)")
     if pignon:
         if c.profil(cote) is None:
             raise FicheInvalide(f"{ou}: des ouvertures au pignon, mais cette façade n'a pas de pignon")
@@ -486,7 +560,7 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
                 c.portes_hautes.append((cote, x, niveau + P.SEUIL))
             else:
                 seuils.append((x - 0.82, x + 0.82))
-        elif t == "vitrine":
+        elif _famille(t) == "vitrine":
             trous.append(P.trou_vitrine(T, x, e["largeur"]))
             interdits.append((x - e["largeur"] / 2 - 0.4, x + e["largeur"] / 2 + 0.4, 0, 3.0))
             seuils.append((x - e["largeur"] / 2 - 0.2, x + e["largeur"] / 2 + 0.2))
@@ -586,6 +660,8 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
 
     for e, x, niveau in places:
         t = e["type"]
+        # Habillage montré: celui de l'état s'il en donne un (mêmes baies, mêmes tirages).
+        vue = e.get("_vue", t)
         g = int(graine + x * 10 + niveau * 3) % 1000
         if t in PORTES:
             # Une porte d'étage n'a pas de marche: son palier est celui de l'escalier.
@@ -593,10 +669,12 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
                 P.porte(s, T, e.get("modele", "pleine"), e.get("linteau", "bois" if c.finition != "pierre" else "pierre"), g, marches=0 if niveau > 0 else 1)
             if niveau == 0 and e.get("modele") == "vitree":
                 lueur(x, P.SEUIL + 0.95, P.PORTE_LARGE - 0.26, P.PORTE_HAUT - 1.07)
-        elif t == "vitrine":
+        elif _famille(t) == "vitrine":
+            fermee = OUVERTURES[vue].get("fermee", False)
             with s.groupe(at(x, 0, 0)):
-                P.vitrine(s, T, e["largeur"], g)
-            lueur(x, 0.85, e["largeur"] - 0.1, 1.45)
+                P.vitrine(s, T, e["largeur"], g, fermee=fermee)
+            if not fermee:
+                lueur(x, 0.85, e["largeur"] - 0.1, 1.45)
         elif t in ("grange", "cochere", "baie"):
             with s.groupe(at(x, 0, 0)):
                 P.porte_de_grange(s, T, e["largeur"], e["_h"], g, cochere=t == "cochere", ouverte=t == "baie")
@@ -610,8 +688,8 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
                 P.abat_sons(s, T, e["_l"], e["_h"], g)
         else:
             with s.groupe(at(x, e["_bas"], 0)):
-                P.fenetre(s, T, e["_l"], e["_h"], OUVERTURES[t]["volets"], e.get("linteau", "bois" if c.finition != "pierre" else "pierre"), g)
-            if niveau == 0 and OUVERTURES[t]["volets"] != "fermes":
+                P.fenetre(s, T, e["_l"], e["_h"], OUVERTURES[vue]["volets"], e.get("linteau", "bois" if c.finition != "pierre" else "pierre"), g)
+            if niveau == 0 and OUVERTURES[vue]["volets"] != "fermes":
                 p = matrice @ np.array([x, e["_bas"], 0, 1.0])
                 n = matrice @ np.array([0, 0, 1, 0.0])
                 notice["fenetres"].append({"x": round(float(p[0]), 3), "appui": round(float(p[1]), 3), "z": round(float(p[2]), 3), "largeur": e["_l"], "hauteur": e["_h"], "nx": round(float(n[0]), 3), "nz": round(float(n[2]), 3)})
@@ -657,17 +735,28 @@ def _option(s: Atelier, c: Corps, o: dict, graine, ident):
     piece = o.get("piece")
     if piece not in PIECES_OPTIONS:
         raise FicheInvalide(f"{ident}: option inconnue « {piece} » (connues: {', '.join(PIECES_OPTIONS)})")
+    if "fumee" in o and piece != "cheminee":
+        raise FicheInvalide(f"{ident}: « fumee » se donne à une cheminée, pas à « {piece} »")
 
     def mur(defaut_hauteur=0.0):
         cote = o.get("facade", "sud")
         m, longueur = _repere(c.cx, c.cz, c.largeur, c.profondeur, cote)
         return m @ at((o.get("position", 0.5) - 0.5) * longueur, o.get("hauteur", defaut_hauteur), 0), cote, longueur
 
+    def sommet(y, z=0.0):
+        """Point de sortie de la fumée: sur l'axe du conduit, au-dessus de sa dalle, sous le chapeau
+        (repère du bâtiment, celui du manifeste)."""
+        p = s.base @ np.array([0.0, y, z, 1.0])
+        c.fumees.append({k: round(float(p[i]), 3) + 0.0 for i, k in enumerate("xyz")})
+
     if piece == "cheminee":
         if o.get("forme", "souche") == "four":
             m, cote, _l = mur()
+            haut = o.get("sommet", c.faite + 0.9)
             with s.groupe(m):
-                P.cheminee_de_four(s, T, o.get("sommet", c.faite + 0.9), graine)
+                P.cheminee_de_four(s, T, haut, graine)
+                if o.get("fumee"):
+                    sommet(haut + 0.19, 0.28)
         else:
             if c.forme == "appentis":
                 raise FicheInvalide(f"{ident}: la souche se pose sur un faîtage; pour un appentis, prends la cheminée « four » adossée à un mur")
@@ -676,6 +765,8 @@ def _option(s: Atelier, c: Corps, o: dict, graine, ident):
             dz = o.get("ecart", 0.55)
             with s.groupe(at(c.cx, 0, c.cz, c.lacet) @ at(x, c.faite + 0.9 - 1.9, -dz)):
                 P.cheminee_souche(s, T, 1.9, graine)
+                if o.get("fumee"):
+                    sommet(1.9 + 0.15)
     elif piece == "lucarne":
         m, cote, _l = mur()
         if c.profil(cote) is not None or (c.forme == "appentis" and c.cote_du_toit(cote) != "+z"):

@@ -46,7 +46,8 @@
     {
       "piece": "cheminee",
       "forme": "souche",
-      "position": 0.14
+      "position": 0.14,
+      "fumee": true
     }
   ]
 }

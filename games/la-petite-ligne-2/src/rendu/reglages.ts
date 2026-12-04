@@ -343,4 +343,6 @@ export const GRAPHICS_RENDER_SETTINGS = {
    * réduits) les coupe; la saison et la neige au sol restent (elles ne coûtent aucune passe).
    */
   precipitation: { reduced: 0, full: 1 } satisfies Record<'reduced' | 'full', number>,
+  /** Fumée des cheminées (`lieu/fumees.ts`): coupée par l'option basse des effets. */
+  smoke: { reduced: false, full: true } satisfies Record<'reduced' | 'full', boolean>,
 } as const;

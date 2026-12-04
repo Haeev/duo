@@ -25,6 +25,8 @@ export interface RenderProfile {
   readonly effectsShare: number;
   /** Part des précipitations dessinées (pluie, neige): 0 les coupe (effets réduits). */
   readonly precipitationShare: number;
+  /** Fumée des cheminées dessinée (faux: effets réduits). */
+  readonly smoke: boolean;
   /** `adaptive`: Auto (`qualite.ts`); `safety`: filet d'un cran; `none`: aucun repli. */
   readonly guard: 'adaptive' | 'safety' | 'none';
 }
@@ -40,6 +42,7 @@ export function resolveProfile(options: GraphicsOptions): RenderProfile {
     resolution: GRAPHICS_RENDER_SETTINGS.resolution[levels.resolution],
     effectsShare: GRAPHICS_RENDER_SETTINGS.effects[levels.effects],
     precipitationShare: GRAPHICS_RENDER_SETTINGS.precipitation[levels.effects],
+    smoke: GRAPHICS_RENDER_SETTINGS.smoke[levels.effects],
     guard,
   };
 }
