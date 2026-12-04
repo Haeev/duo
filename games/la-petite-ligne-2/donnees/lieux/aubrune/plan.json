@@ -7528,50 +7528,6 @@
       "acte": 1
     },
     {
-      "id": "portillon-venelle-o-n",
-      "type": "portillon-de-jardin",
-      "modele": "garden-gate",
-      "x": 257.5,
-      "y": 118.5,
-      "rotation": 1,
-      "pourquoi": "enclos ouest, allée de 2 m de la venelle des Jardins fermée par un portail à deux vantaux de 1 m, dans l'axe de la clôture; chaque vantail est articulé sur le poteau extérieur (un à chaque bout de l'allée) et se ferme au milieu (vantail nord)",
-      "regarde": null,
-      "acte": 1
-    },
-    {
-      "id": "portillon-venelle-o-s",
-      "type": "portillon-de-jardin",
-      "modele": "garden-gate",
-      "x": 257.5,
-      "y": 119.5,
-      "rotation": 3,
-      "pourquoi": "enclos ouest, allée de 2 m de la venelle des Jardins fermée par un portail à deux vantaux de 1 m, dans l'axe de la clôture; chaque vantail est articulé sur le poteau extérieur (un à chaque bout de l'allée) et se ferme au milieu (vantail sud)",
-      "regarde": null,
-      "acte": 1
-    },
-    {
-      "id": "portillon-venelle-e-n",
-      "type": "portillon-de-jardin",
-      "modele": "garden-gate",
-      "x": 261.5,
-      "y": 118.5,
-      "rotation": 1,
-      "pourquoi": "enclos est, allée de 2 m de la venelle des Jardins fermée par un portail à deux vantaux de 1 m, dans l'axe de la clôture; chaque vantail est articulé sur le poteau extérieur (un à chaque bout de l'allée) et se ferme au milieu (vantail nord)",
-      "regarde": null,
-      "acte": 1
-    },
-    {
-      "id": "portillon-venelle-e-s",
-      "type": "portillon-de-jardin",
-      "modele": "garden-gate",
-      "x": 261.5,
-      "y": 119.5,
-      "rotation": 3,
-      "pourquoi": "enclos est, allée de 2 m de la venelle des Jardins fermée par un portail à deux vantaux de 1 m, dans l'axe de la clôture; chaque vantail est articulé sur le poteau extérieur (un à chaque bout de l'allée) et se ferme au milieu (vantail sud)",
-      "regarde": null,
-      "acte": 1
-    },
-    {
       "id": "cabane-odette",
       "type": "cabane-a-outils",
       "modele": "tool-shed",
@@ -7843,6 +7799,39 @@
       "y": 124,
       "rotation": 1,
       "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord est, côté pompe de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "remise-levier",
+      "type": "levier-d-aiguille",
+      "modele": "switch-lever",
+      "x": 204.5,
+      "y": 94,
+      "rotation": 0,
+      "pourquoi": "le levier de l'aiguillage de la remise, côté nord (opposé au quai), sur l'herbe à 1 m du ballast, face aux lames où la voie de garage quitte la voie principale (x 203 à 205): l'aiguilleur le manoeuvre sans marcher sur les rails ni gêner le quai ni les chemins",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "portillon-venelle-o",
+      "type": "portillon-a-deux-vantaux",
+      "modele": "garden-gate-double",
+      "x": 257.5,
+      "y": 119,
+      "rotation": 1,
+      "pourquoi": "un seul portillon à deux vantaux ferme l'ouverture de 2 m de la clôture ouest sur la venelle des Jardins (axe y 119, entre les poteaux 118 et 120): un modèle de 2 m remplace deux portillons de 1 m collés, vantail entrouvert côté venelle (est)",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "portillon-venelle-e",
+      "type": "portillon-a-deux-vantaux",
+      "modele": "garden-gate-double",
+      "x": 261.5,
+      "y": 119,
+      "rotation": 3,
+      "pourquoi": "même ouverture de 2 m sur la clôture est de la venelle (axe y 119): le portillon à deux vantaux la ferme, vantail entrouvert côté venelle (ouest), symétrique de celui de l'enclos ouest",
       "regarde": null,
       "acte": 1
     },
@@ -10069,24 +10058,6 @@
           "pourquoi": "les pinces et les marteaux au mur est, dans le coin nord-est à portée du foyer; plus au sud, le râtelier (1,45 m) les cacherait"
         },
         {
-          "id": "forge-seau",
-          "type": "seau",
-          "modele": "bucket",
-          "x": 1.5,
-          "y": 0.5,
-          "rotation": 0,
-          "pourquoi": "le seau de trempe à côté du foyer"
-        },
-        {
-          "id": "forge-buches",
-          "type": "buches-d-interieur",
-          "modele": "indoor-logs",
-          "x": 3.5,
-          "y": 0.5,
-          "rotation": 0,
-          "pourquoi": "le bois du foyer, de l'autre côté"
-        },
-        {
           "id": "forge-tonnelet",
           "type": "tonnelet",
           "modele": "small-keg",
@@ -10149,6 +10120,33 @@
           "y": 2,
           "rotation": 1,
           "pourquoi": "l'établi sous la fenêtre ouest: la lumière du jour tombe sur l'étau et la lime; à 1,5 m du foyer et du seau de trempe, dos au mur derrière lequel est l'enclume, hors de l'allée de la porte au foyer"
+        },
+        {
+          "id": "forge-soufflet",
+          "type": "soufflet-de-forge",
+          "modele": "forge-bellows",
+          "x": 1.5,
+          "y": 0.5,
+          "rotation": 2,
+          "pourquoi": "le soufflet à l'ouest du foyer, contre le mur nord, buse (tournée vers l'est) braquée sur la tuyère: le forgeron l'actionne d'une main sans quitter le feu"
+        },
+        {
+          "id": "forge-buches",
+          "type": "buches-d-interieur",
+          "modele": "indoor-logs",
+          "x": 3.5,
+          "y": 0.5,
+          "rotation": 0,
+          "pourquoi": "le bois du foyer, de l'autre côté du feu"
+        },
+        {
+          "id": "forge-seau",
+          "type": "seau",
+          "modele": "bucket",
+          "x": 4.5,
+          "y": 2.5,
+          "rotation": 0,
+          "pourquoi": "le seau de trempe contre le mur est, sous le râtelier: on y plonge les fers sortis du foyer et on le remplit au tonneau d'eau de pluie, sans le mettre dans l'axe du soufflet (sa place d'avant, à côté du foyer, est prise par le soufflet)"
         },
         {
           "id": "forge-clous",
@@ -10912,87 +10910,6 @@
           "pourquoi": "l'autel au fond du chœur, dos au mur est, face à la nef; deux cases de long: centré sur l'axe de la nef il tomberait à cheval sur trois cases (axe à 5,5), donc calé sur 4 à 6"
         },
         {
-          "id": "eglise-banc-1",
-          "type": "banc",
-          "modele": "bench-platform",
-          "x": 8.5,
-          "y": 2,
-          "rotation": 1,
-          "pourquoi": "un banc de la nef, côté nord de l'allée centrale, tourné vers le chœur"
-        },
-        {
-          "id": "eglise-banc-2",
-          "type": "banc",
-          "modele": "bench-platform",
-          "x": 12.5,
-          "y": 2,
-          "rotation": 1,
-          "pourquoi": "un banc de la nef, côté nord de l'allée centrale, tourné vers le chœur"
-        },
-        {
-          "id": "eglise-banc-3",
-          "type": "banc",
-          "modele": "bench-platform",
-          "x": 14.5,
-          "y": 2,
-          "rotation": 1,
-          "pourquoi": "un banc de la nef, côté nord, le plus près du chœur"
-        },
-        {
-          "id": "eglise-banc-4",
-          "type": "banc",
-          "modele": "bench-platform",
-          "x": 8.5,
-          "y": 8,
-          "rotation": 1,
-          "pourquoi": "un banc de la nef, côté sud de l'allée centrale, tourné vers le chœur; le portail s'ouvre entre les bancs"
-        },
-        {
-          "id": "eglise-banc-5",
-          "type": "banc",
-          "modele": "bench-platform",
-          "x": 12.5,
-          "y": 8,
-          "rotation": 1,
-          "pourquoi": "un banc de la nef, côté sud de l'allée centrale, tourné vers le chœur"
-        },
-        {
-          "id": "eglise-banc-6",
-          "type": "banc",
-          "modele": "bench-platform",
-          "x": 14.5,
-          "y": 8,
-          "rotation": 1,
-          "pourquoi": "un banc de la nef, côté sud, le plus près du chœur"
-        },
-        {
-          "id": "eglise-tapis-1",
-          "type": "tapis-long",
-          "modele": "rug-runner",
-          "x": 8.5,
-          "y": 5.5,
-          "rotation": 0,
-          "pourquoi": "le tapis de l'allée centrale, de l'arc du clocher vers le chœur"
-        },
-        {
-          "id": "eglise-tapis-2",
-          "type": "tapis-long",
-          "modele": "rug-runner",
-          "x": 11.5,
-          "y": 5.5,
-          "rotation": 0,
-          "pourquoi": "le tapis de l'allée centrale"
-        },
-        {
-          "id": "eglise-tapis-3",
-          "type": "tapis-long",
-          "modele": "rug-runner",
-          "x": 14.5,
-          "y": 5.5,
-          "rotation": 0,
-          "pourquoi": "le tapis de l'allée centrale, jusqu'au chœur"
-        },
-        {
           "id": "eglise-balai",
           "type": "balai",
           "modele": "broom",
@@ -11072,6 +10989,87 @@
           "y": 0.5,
           "rotation": 0,
           "pourquoi": "le confessionnal dos au mur nord, entre deux bancs: on s'y confie à l'écart de l'allée et du portail, sans gêner l'accès au chœur"
+        },
+        {
+          "id": "eglise-banc-nord-1",
+          "type": "banc-d-eglise",
+          "modele": "church-pew",
+          "x": 8.5,
+          "y": 3,
+          "rotation": 1,
+          "pourquoi": "rang 1 du côté nord de l'allée, tourné vers l'autel à l'est: rangées au pas de 2 m, un mètre entre les dossiers, deux rangées de passage libres de part et d'autre de l'allée"
+        },
+        {
+          "id": "eglise-banc-sud-1",
+          "type": "banc-d-eglise",
+          "modele": "church-pew",
+          "x": 8.5,
+          "y": 8,
+          "rotation": 1,
+          "pourquoi": "rang 1 du côté sud de l'allée, tourné vers l'autel à l'est: rangées au pas de 2 m, un mètre entre les dossiers, deux rangées de passage libres de part et d'autre de l'allée"
+        },
+        {
+          "id": "eglise-banc-nord-3",
+          "type": "banc-d-eglise",
+          "modele": "church-pew",
+          "x": 12.5,
+          "y": 3,
+          "rotation": 1,
+          "pourquoi": "rang 3 du côté nord de l'allée, tourné vers l'autel à l'est: rangées au pas de 2 m, un mètre entre les dossiers, deux rangées de passage libres de part et d'autre de l'allée"
+        },
+        {
+          "id": "eglise-banc-sud-3",
+          "type": "banc-d-eglise",
+          "modele": "church-pew",
+          "x": 12.5,
+          "y": 8,
+          "rotation": 1,
+          "pourquoi": "rang 3 du côté sud de l'allée, tourné vers l'autel à l'est: rangées au pas de 2 m, un mètre entre les dossiers, deux rangées de passage libres de part et d'autre de l'allée"
+        },
+        {
+          "id": "eglise-banc-nord-4",
+          "type": "banc-d-eglise",
+          "modele": "church-pew",
+          "x": 14.5,
+          "y": 3,
+          "rotation": 1,
+          "pourquoi": "rang 4 du côté nord de l'allée, tourné vers l'autel à l'est: rangées au pas de 2 m, un mètre entre les dossiers, deux rangées de passage libres de part et d'autre de l'allée"
+        },
+        {
+          "id": "eglise-banc-sud-4",
+          "type": "banc-d-eglise",
+          "modele": "church-pew",
+          "x": 14.5,
+          "y": 8,
+          "rotation": 1,
+          "pourquoi": "rang 4 du côté sud de l'allée, tourné vers l'autel à l'est: rangées au pas de 2 m, un mètre entre les dossiers, deux rangées de passage libres de part et d'autre de l'allée"
+        },
+        {
+          "id": "eglise-banc-nord-5",
+          "type": "banc-d-eglise",
+          "modele": "church-pew",
+          "x": 16.5,
+          "y": 3,
+          "rotation": 1,
+          "pourquoi": "rang 5 du côté nord de l'allée, tourné vers l'autel à l'est: rangées au pas de 2 m, un mètre entre les dossiers, deux rangées de passage libres de part et d'autre de l'allée"
+        },
+        {
+          "id": "eglise-banc-sud-5",
+          "type": "banc-d-eglise",
+          "modele": "church-pew",
+          "x": 16.5,
+          "y": 8,
+          "rotation": 1,
+          "pourquoi": "rang 5 du côté sud de l'allée, tourné vers l'autel à l'est: rangées au pas de 2 m, un mètre entre les dossiers, deux rangées de passage libres de part et d'autre de l'allée"
+        },
+        {
+          "id": "eglise-banc-nord-2",
+          "type": "banc-d-eglise",
+          "modele": "church-pew",
+          "x": 10.5,
+          "y": 3,
+          "rotation": 1,
+          "pourquoi": "deuxième rang du côté nord, tourné vers l'autel à l'est: le côté nord garde ses cinq rangs au pas de 2 m; le côté sud n'a que quatre rangs car le portail et son dégagement de 1,5 m coupent le deuxième"
         },
         {
           "id": "eglise-seau",

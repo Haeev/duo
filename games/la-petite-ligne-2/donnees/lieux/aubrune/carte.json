@@ -3505,38 +3505,6 @@
       "pourquoi": "portillon de Mado et Barnabé: le jour de 1 m laissé au bout est de la clôture nord, dans l'axe de la porte de la forge d'en face, battant tourné vers la Grand-Route"
     },
     {
-      "id": "portillon-venelle-o-n",
-      "type": "portillon-de-jardin",
-      "x": 257.5,
-      "y": 118.5,
-      "rotation": 1,
-      "pourquoi": "enclos ouest, allée de 2 m de la venelle des Jardins fermée par un portail à deux vantaux de 1 m, dans l'axe de la clôture; chaque vantail est articulé sur le poteau extérieur (un à chaque bout de l'allée) et se ferme au milieu (vantail nord)"
-    },
-    {
-      "id": "portillon-venelle-o-s",
-      "type": "portillon-de-jardin",
-      "x": 257.5,
-      "y": 119.5,
-      "rotation": 3,
-      "pourquoi": "enclos ouest, allée de 2 m de la venelle des Jardins fermée par un portail à deux vantaux de 1 m, dans l'axe de la clôture; chaque vantail est articulé sur le poteau extérieur (un à chaque bout de l'allée) et se ferme au milieu (vantail sud)"
-    },
-    {
-      "id": "portillon-venelle-e-n",
-      "type": "portillon-de-jardin",
-      "x": 261.5,
-      "y": 118.5,
-      "rotation": 1,
-      "pourquoi": "enclos est, allée de 2 m de la venelle des Jardins fermée par un portail à deux vantaux de 1 m, dans l'axe de la clôture; chaque vantail est articulé sur le poteau extérieur (un à chaque bout de l'allée) et se ferme au milieu (vantail nord)"
-    },
-    {
-      "id": "portillon-venelle-e-s",
-      "type": "portillon-de-jardin",
-      "x": 261.5,
-      "y": 119.5,
-      "rotation": 3,
-      "pourquoi": "enclos est, allée de 2 m de la venelle des Jardins fermée par un portail à deux vantaux de 1 m, dans l'axe de la clôture; chaque vantail est articulé sur le poteau extérieur (un à chaque bout de l'allée) et se ferme au milieu (vantail sud)"
-    },
-    {
       "id": "cabane-odette",
       "type": "cabane-a-outils",
       "x": 267,
@@ -3735,6 +3703,30 @@
       "y": 124,
       "rotation": 1,
       "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord est, côté pompe de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre"
+    },
+    {
+      "id": "remise-levier",
+      "type": "levier-d-aiguille",
+      "x": 204.5,
+      "y": 94,
+      "rotation": 0,
+      "pourquoi": "le levier de l'aiguillage de la remise, côté nord (opposé au quai), sur l'herbe à 1 m du ballast, face aux lames où la voie de garage quitte la voie principale (x 203 à 205): l'aiguilleur le manoeuvre sans marcher sur les rails ni gêner le quai ni les chemins"
+    },
+    {
+      "id": "portillon-venelle-o",
+      "type": "portillon-a-deux-vantaux",
+      "x": 257.5,
+      "y": 119,
+      "rotation": 1,
+      "pourquoi": "un seul portillon à deux vantaux ferme l'ouverture de 2 m de la clôture ouest sur la venelle des Jardins (axe y 119, entre les poteaux 118 et 120): un modèle de 2 m remplace deux portillons de 1 m collés, vantail entrouvert côté venelle (est)"
+    },
+    {
+      "id": "portillon-venelle-e",
+      "type": "portillon-a-deux-vantaux",
+      "x": 261.5,
+      "y": 119,
+      "rotation": 3,
+      "pourquoi": "même ouverture de 2 m sur la clôture est de la venelle (axe y 119): le portillon à deux vantaux la ferme, vantail entrouvert côté venelle (ouest), symétrique de celui de l'enclos ouest"
     },
     {
       "id": "panneau-commande",
