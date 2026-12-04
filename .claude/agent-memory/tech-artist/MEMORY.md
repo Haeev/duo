@@ -372,3 +372,11 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - `lueurs` du manifeste des bâtiments: `hauteur` d'une baie de foyer est celle de la lueur (1,8 m), pas de la baie (2,7 m).
 - Mesurer un rendu: `convert img.png -format "%[pixel:p{x,y}]" info:`; pour une géométrie de nuanceur, sortir les grandeurs en couleur (`return vec3(d / 3.0, y0 / 3.0, k)`) et lire les pixels (sortie non encodée en sRGB).
 - Chemin du moulin (N4): les encoches qui restent viennent de la règle « rien ne bouge à une case de l'eau » (x 139, bord sud) et du plafond de 0,45 m sur des marches d'un mètre; `unfold`, `passes` et `waves` n'y changent presque rien. `steps: 4` réduit le saut nord de 0,30 à 0,15 m mais impose le même treillis aux limites adoucies (`groundShiftBytes` exige deux treillis égaux).
+
+## Soir des pièces (revue n° 3, vérifié le 2026-12-04)
+
+- Une pièce prend les ambiances `piece`, héritées du `dedans` puis du `dehors` à la même heure: `lit`, `half` et `lamps` de la nuit y viennent du dehors (lune bleue, lampes à 1). La nappe des fenêtres est `mix(shade, lit, soleil vu)` à travers la coque d'ombre; après le coucher, la lune basse (20 h 15 à 21 h) pose des traînées bleues: ramener `lit` et `half` vers `shade` (`moonlitRoom`) et `sunShadow` à 0, ce qui supprime aussi la passe d'ombre (église: 56 à 32 appels).
+- Aubrune n'a pas d'`ambience` de lieu: la teinte des lampes d'une pièce est `lampColor` de l'ambiance, et les appliques suivent `ambiance.lamps` (0,6 à 18 h, 1 à 21 h). 18 h et 21 h se confondaient parce que `shade` restait le même pendant que les lampes montaient.
+- `blendAmbiances` rend les tableaux du livre tels quels aux bornes: écrire dans des tableaux propres, jamais dans ceux de l'ambiance.
+- Mesurer appels et triangles d'une vue de l'Atelier: trouver le port Vite de la session (celui qui sert le `src` de sa copie, par `curl`), puis Playwright (`@playwright/test`, `executablePath: '/opt/pw-browsers/chromium'`) sur `atelier.html`: `atelier.voir(...)`, `atelier.pret()`, `atelierPilote.mesures()`.
+- Avant et après sans `git stash`: `git diff --output=<patch>`, puis `git apply -R` et `git apply` en commandes séparées (une commande composée qui nomme git est refusée dans la copie isolée).

@@ -19,12 +19,13 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
-import { keySpan, lightDirection, roomLightDirection } from '../lumiere';
+import { keySpan, lightDirection, roomLightDirection, roomMoonShare } from '../lumiere';
 import { RENDER_SETTINGS } from '../reglages';
 import {
   type Ambiance,
   ambianceAt,
   type AmbianceBook,
+  moonlitRoom,
   gameAmbiances,
   type WeatherLook,
   weatherLook,
@@ -278,6 +279,9 @@ export class InkKit {
   private readonly cull: ViewCull;
   /** Teinte des lampes du lieu (réécrite en place à chaque image) et sa source en `#rrggbb`. */
   private readonly lampColor: [number, number, number] = [0, 0, 0];
+  /** Tons clair et demi-teinte d'une pièce sous la lune (`moonlit`): réécrits en place. */
+  private readonly moonLit: [number, number, number] = [0, 0, 0];
+  private readonly moonHalf: [number, number, number] = [0, 0, 0];
   private lampHex = '';
   private lampRgb: readonly [number, number, number] = [0, 0, 0];
   /** Force des lampes de l'image, lue par `lampLit` (une seule fonction, pas une par image). */
@@ -527,6 +531,16 @@ export class InkKit {
     return Math.round(layers + 128 * 128 * 4 + shadows + inner);
   }
 
+  /**
+   * Pièce sous la lune: la nappe des fenêtres ne garde que `roomSun.moonShare` de son écart au
+   * ton d'ombre (tons clair et demi-teinte ramenés vers lui), et l'ombre du soleil autant: à 0,
+   * la lune n'entre plus, et la carte d'ombre n'est pas dessinée.
+   */
+  private moonlit(ambiance: Ambiance, minutes: number): void {
+    const moon = roomMoonShare(minutes, RENDER_SETTINGS.lightKeys);
+    moonlitRoom(ambiance, moon, INK_SETTINGS.roomSun.moonShare, this.moonLit, this.moonHalf);
+  }
+
   private sunDirection(minutes: number, ambiance: Readonly<Ambiance>, room: boolean): void {
     const out = this.uniforms.uSunDir.value;
     if (ambiance.sun !== null) {
@@ -584,6 +598,7 @@ export class InkKit {
     }
     if (frame.backdrop !== undefined && frame.backdrop !== null)
       ambiance.background = hex(frame.backdrop);
+    if (frame.room === true) this.moonlit(ambiance, frame.blind === true ? 0 : frame.minutes);
     this.current = ambiance;
     const lights = frame.lights ?? NO_LIGHTS;
     // Le verre de chaque lampe du lieu suit son allumage, qu'elle pose une flaque ou non.

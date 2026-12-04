@@ -88,6 +88,21 @@ export function roomLightDirection(
 
 const roomScratch = new Vector3();
 
+/**
+ * Part de la lune dans la lumière qui entre par les fenêtres d'une pièce (`roomLightDirection`),
+ * de 0 (le soleil) à 1 (la lune): 1 dès que le soleil a touché l'horizon entre deux astres, puis
+ * de repère en repère selon que chacun est un repère de nuit (lumière la plus faible), ce qui
+ * fond la lune dans le soleil levant.
+ */
+export function roomMoonShare(minutes: number, keys: readonly LightKey[]): number {
+  const { from, to, t } = keySpan(minutes, keys);
+  const turn = Math.abs(((((to.azimuthDeg - from.azimuthDeg) % 360) + 540) % 360) - 180);
+  const night = Math.min(...keys.map((k) => k.sunIntensity));
+  const isNight = (key: LightKey): number => (key.sunIntensity <= night ? 1 : 0);
+  if (turn > ROOM_TURN_DEG) return t < 0.5 ? isNight(from) : isNight(to);
+  return isNight(from) + (isNight(to) - isNight(from)) * t;
+}
+
 /** Écart d'azimut (degrés) au-delà duquel deux repères sont deux astres et non une course. */
 const ROOM_TURN_DEG = 100;
 

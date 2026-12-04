@@ -66,6 +66,8 @@ const DecorModelSchema = v.object({
       shadow: v.optional(v.boolean()),
     }),
   ),
+  /** Triangles par nom de matériau: un modèle à braise éclaire (`INK_SETTINGS.emberLamp`). */
+  trianglesParMateriau: v.optional(v.record(v.string(), v.number())),
 });
 
 /**
