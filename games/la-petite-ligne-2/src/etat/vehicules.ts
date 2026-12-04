@@ -36,7 +36,21 @@ export const RailVehicleStateSchema = v.strictObject({
   stop: v.nullable(IdSchema),
   /** Un train s'annonce: l'avertissement a été donné (il ne se répète pas). */
   warned: v.boolean(),
+  /**
+   * Course en cours sur ce véhicule (`simulation/courses/`), absente sinon: `ready` préparée à
+   * l'arrêt de départ, `running` depuis le pas `start`; `leg`: indice du prochain point de
+   * passage. Sur l'horloge des pas: la pause l'arrête, l'invité lit le même chrono.
+   */
+  race: v.exactOptional(
+    v.strictObject({
+      id: IdSchema,
+      phase: v.picklist(['ready', 'running']),
+      start: TickSchema,
+      leg: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(8)),
+    }),
+  ),
 });
+export type RailRaceState = NonNullable<RailVehicleState['race']>;
 export type RailVehicleState = v.InferOutput<typeof RailVehicleStateSchema>;
 
 /** Les véhicules d'un lieu, par identifiant de fiche. */

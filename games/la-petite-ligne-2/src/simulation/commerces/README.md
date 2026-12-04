@@ -55,6 +55,17 @@ Recette d'ajout:
 
 Rien à toucher au moteur ni à l'interface. Une pièce de récompense (quête, cadeau d'un habitant) passe par l'effet `{ "type": "give_piece", "piece": "<id>" }` (`"to": "duo"` pour chacun des deux).
 
+## Rayon tournant (`rotating` de la fiche)
+
+Règle: `docs/jeux/jeu-1/refonte/draisine-et-rayon.md`. Chaque jour, `count` articles de `lines` (de la saison et du jour de la semaine), dans un ordre fixé par la graine de la partie, en fenêtre qui avance de `count` chaque jour: `rotatingToday` et `sellsToday` de `prix.ts`, lus par l'hôte (`shop_buy`) et par l'écran (`interface/boutique/modele.ts`, marque « Du jour » et nom du rayon). Stock du jour par `place.shops[<id>].sold`, comme le rayon fixe; rien de neuf dans l'état. Test court: `tests/rayon-tournant.test.ts`.
+
+Recette d'ajout:
+
+1. Dans la fiche du commerce, ajoute `rotating`: `name`, `pourquoi`, `count`, `lines` (modèle commenté: `donnees/_gabarits/commerce.jsonc`).
+2. Une ligne: `item`, `price` (centimes), `dailyStock` (ou `null`); facultatifs `seasons`, `weekdays`.
+3. Prends des articles qui ont une raison d'être chez ce commerçant, et des saisons qui ont un sens.
+4. `pnpm exec vitest run tests/rayon-tournant.test.ts`: le chargement nomme toute faute (jour vide, objet d'histoire ou de quête, besoin du jour, prix sous le rayon fixe ou sous le rachat, ingrédient ou matériau absent du rayon fixe, doublon).
+
 ## Faits retenus (`faits.ts`)
 
 Chaque achat et chaque vente écrivent dans la mémoire des faits, lue par les dialogues et les quêtes (clés: `SHOP_TUNING.facts`): `commerces.<commerce>.premier-achat.j<n>` et `premiere-vente.j<n>` (l'objet, daté du premier jour), `ventes.<commerce>.<objet>` (total vendu par le duo) et `.j<n>` (par joueur). Le validateur des quêtes les connaît (`shopFacts`): une faute de commerce ou d'objet est refusée au chargement. Test court: `tests/faits-briques.test.ts`.

@@ -22,6 +22,8 @@ export const SHOP_TEXTS = {
   owned: 'Dans ton sac : {n}',
   hunger: 'Faim : plus {n}',
   need: 'Besoin du jour : payé plus cher',
+  dailyShort: 'Du jour',
+  daily: '{rayon} : aujourd’hui seulement',
   quantity: 'Quantité',
   less: 'Moins',
   more: 'Plus',

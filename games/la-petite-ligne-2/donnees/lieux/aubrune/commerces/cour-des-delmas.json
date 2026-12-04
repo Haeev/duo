@@ -81,6 +81,47 @@
       "payment": "purse-or-chest"
     }
   ],
+  "rotating": {
+    "name": "L'étal de saison",
+    "pourquoi": "Margot revend sur la table de la cour les graines de la saison qu'elle a en trop, et ce qui traîne à la ferme en double.",
+    "count": 2,
+    "lines": [
+      {
+        "item": "graines-capucine",
+        "price": 40,
+        "dailyStock": 5,
+        "seasons": ["spring", "summer"]
+      },
+      {
+        "item": "graines-souci",
+        "price": 40,
+        "dailyStock": 5,
+        "seasons": ["spring", "summer"]
+      },
+      {
+        "item": "graines-pensee",
+        "price": 50,
+        "dailyStock": 5,
+        "seasons": ["autumn", "winter"]
+      },
+      {
+        "item": "graines-giroflee",
+        "price": 50,
+        "dailyStock": 5,
+        "seasons": ["autumn", "winter"]
+      },
+      {
+        "item": "seau",
+        "price": 450,
+        "dailyStock": 1
+      },
+      {
+        "item": "tabouret-de-ferme",
+        "price": 700,
+        "dailyStock": 1
+      }
+    ]
+  },
   "buys": [
     {
       "item": "mures",

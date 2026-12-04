@@ -61,6 +61,7 @@ export function shopFacts(content: Content, shop: ShopDef): Map<string, Set<Fact
   const sold = Object.keys(content.items).filter((item) => basePrice(content, shop, item) !== null);
   const bought = new Set<FactValue>([
     ...shop.sells.map((line) => line.item),
+    ...(shop.rotating?.lines ?? []).map((line) => line.item),
     ...(shop.pieces ?? []).map((line) => line.piece),
   ]);
   for (const p of [0, 1] as const) {

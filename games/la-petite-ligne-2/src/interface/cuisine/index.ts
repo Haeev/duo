@@ -474,6 +474,11 @@ export function createKitchen(
       case 'furniture_stowed':
       case 'vehicle_bell':
       case 'vehicle_brake':
+      case 'race_ready':
+      case 'race_started':
+      case 'race_checkpoint':
+      case 'race_finished':
+      case 'race_abandoned':
       case 'crop_reaped':
       case 'day_started':
       case 'deco_changed':

@@ -37,6 +37,25 @@
       "unlock": { "type": "bond_at_least", "villager": "cheffe-de-gare", "points": 100 },
     },
   ],
+  // Facultatif: rayon tournant (docs/jeux/jeu-1/refonte/draisine-et-rayon.md). Chaque jour,
+  // "count" articles tirés de "lines" (de la saison et du jour de la semaine: "seasons" parmi
+  // spring, summer, autumn, winter; "weekdays" parmi monday... sunday; absents: toujours),
+  // montrés en tête de la boutique avec la marque « Du jour », payés de la bourse.
+  // Le chargement refuse: un jour où la liste aurait moins de "count" articles; un objet
+  // d'histoire, de quête ou de commande qui ne se vend pas au rayon fixe d'un commerce; un besoin
+  // du jour; un prix sous le rayon fixe d'un autre commerce ou sous le meilleur rachat; un
+  // ingrédient ou un matériau qui ne se vend pas déjà au rayon fixe; un article déjà dans "sells".
+  "rotating": {
+    "name": "Le panier du jour",
+    "pourquoi": "Pourquoi ce commerçant vend ces choses-là, et pourquoi elles changent.",
+    "count": 1,
+    "lines": [
+      { "item": "ficelle", "price": 110, "dailyStock": 4 },
+      { "item": "seau", "price": 450, "dailyStock": 1 },
+      { "item": "bouquet", "price": 450, "dailyStock": 2, "seasons": ["spring", "summer"] },
+      { "item": "lampe-de-table", "price": 1500, "dailyStock": 1, "seasons": ["autumn", "winter"] },
+    ],
+  },
   // Facultatif: pièces de tenue en vente (mercerie, grand magasin). Une pièce du catalogue des
   // personnages (donnees/commun/personnages/catalogue.json) étiquetée "a-gagner"; prix en
   // centimes. L'achat, de la bourse seule, la met dans la garde-robe de l'acheteur seul (chacun

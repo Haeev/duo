@@ -382,6 +382,8 @@ function fillEverything(sim: Sim): void {
       lever: { seat: 0, tick: 5, gain: 1, rhythm: 0.5 },
       stop: null,
       warned: false,
+      // Course en cours (`simulation/courses/`): le chrono de l'invité lit ce départ.
+      race: { id: 'course-essai', phase: 'running', start: 2, leg: 1 },
     },
   };
   const villager = Object.values(place.villagers)[0];

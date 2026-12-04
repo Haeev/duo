@@ -47,6 +47,7 @@ describe('gabarits', () => {
         'batiment',
         'commande',
         'commerce',
+        'course',
         'culture',
         'demande',
         'espece',

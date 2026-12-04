@@ -11,6 +11,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import { bondKey } from '../../etat/progression';
 import { modifiersOf } from '../besoins/jauges';
 import { closedByEvent } from '../monde/agenda';
+import { calendarOf } from '../monde/calendrier';
 import { evaluate, evaluateAll } from '../regles/conditions';
 import { RULES } from '../regles/reglages';
 import { SHOP_TUNING } from './reglages';
@@ -124,6 +125,42 @@ export function dailyNeed(look: ShopLook, shop: ShopDef): string | null {
   if (candidates.length === 0) return null;
   const pick = hash(`${String(look.world.seed)}:${String(look.world.common.day)}:${shop.id}`);
   return candidates[pick % candidates.length] ?? null;
+}
+
+/**
+ * Le rayon tournant du jour (`rotating` de la fiche): les lignes de la saison et du jour de la
+ * semaine, dans un ordre fixé par la graine de la partie, puis une fenêtre de `count` articles qui
+ * avance de `count` chaque jour. D'un jour au suivant l'assortiment change donc dès que la liste
+ * du jour en a plus que `count`. Rendues comme des lignes de vente ordinaires (de la bourse).
+ */
+export function rotatingToday(look: ShopLook, shop: ShopDef): ShopSell[] {
+  const shelf = shop.rotating;
+  if (shelf === undefined) return [];
+  const day = look.world.common.day;
+  const date = calendarOf(look.content, day);
+  const seed = String(look.world.seed);
+  const eligible = shelf.lines
+    .filter(
+      (line) =>
+        (line.seasons === undefined || line.seasons.includes(date.season)) &&
+        (line.weekdays === undefined || line.weekdays.includes(date.weekday)),
+    )
+    .map((line) => ({ line, key: hash(`${seed}:${shop.id}:${line.item}`) }))
+    .sort((a, b) => a.key - b.key || a.line.item.localeCompare(b.line.item));
+  const count = Math.min(shelf.count, eligible.length);
+  const start = ((Math.max(1, day) - 1) * shelf.count) % Math.max(1, eligible.length);
+  const out: ShopSell[] = [];
+  for (let i = 0; i < count; i++) {
+    const pick = eligible[(start + i) % eligible.length]?.line;
+    if (pick !== undefined)
+      out.push({ item: pick.item, price: pick.price, dailyStock: pick.dailyStock });
+  }
+  return out;
+}
+
+/** Ce que le commerce vend aujourd'hui: le rayon du jour d'abord, puis son rayon fixe. */
+export function sellsToday(look: ShopLook, shop: ShopDef): ShopSell[] {
+  return [...rotatingToday(look, shop), ...shop.sells];
 }
 
 /** Cœurs d'amitié de ce joueur avec cet habitant. */

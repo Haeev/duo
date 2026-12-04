@@ -10,6 +10,13 @@ import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { RailVehicleDef } from '../donnees/schemas/vehicule';
 import type { ReadonlyWorld } from '../etat/monde';
 import type { GameEvent } from '../simulation/noyau/evenements';
+import {
+  formatRaceTime,
+  raceOffered,
+  raceRecord,
+  raceView,
+  type RaceView,
+} from '../simulation/courses/lecture';
 import { riddenBy, ridersAboard, seatOf } from '../simulation/vehicules/places';
 import { RAIL_VEHICLES } from '../simulation/vehicules/reglages';
 import { lineOf } from '../simulation/vehicules/voie';
@@ -118,11 +125,33 @@ export interface VehicleGauge {
   dispose(): void;
 }
 
+/**
+ * La ligne de la course: prochain passage (ou arrivée) en course, « Prêts » avant le départ; et
+ * celle des temps: le temps à battre, puis le record du duo.
+ */
+export function raceLines(view: RaceView): { now: string; times: string } {
+  const now =
+    view.phase === 'ready'
+      ? TEXTS.race.set
+      : fill(view.finish ? TEXTS.race.finish : TEXTS.race.next, { nom: view.next });
+  const target = fill(TEXTS.race.target, {
+    nom: capital(view.race.target.name),
+    temps: formatRaceTime(view.race.target.seconds * 100),
+  });
+  const best =
+    view.best === null
+      ? TEXTS.race.noRecord
+      : fill(TEXTS.race.record, { temps: formatRaceTime(view.best) });
+  return { now, times: `${target} · ${best}` };
+}
+
 export function createVehicleGauge(
   root: HTMLElement,
   content: Content,
   keyLabel: (code: string) => string,
   placeOf: () => string | null,
+  /** Le bouton de la course (préparer, annuler): l'intention `race_toggle`. */
+  onRace: () => void = () => undefined,
 ): VehicleGauge {
   const mark = el('i', { class: 'rail__mark' });
   const speed = el('i', { class: 'rail__speed' });
@@ -145,8 +174,23 @@ export function createVehicleGauge(
     }),
     el('span', { class: 'rail__do', text: TEXTS.vehicle.leave }),
   ]);
-  const keys = el('div', { class: 'rail__keys' }, [pump, brake, turn, leave]);
-  const node = el('div', { class: 'rail', role: 'status' }, [lever, line, keys]);
+  // Course: la règle en une phrase avant le départ, puis le chrono et les temps.
+  const clock = el('div', { class: 'rail__clock' });
+  const raceNow = el('div', { class: 'rail__race-now' });
+  const rule = el('div', { class: 'rail__rule' });
+  const times = el('div', { class: 'rail__times' });
+  const raceKey = el('span', { class: 'key', text: keyLabel('Enter') });
+  const raceDo = el('span', { class: 'rail__do' });
+  const raceButton = el('button', { class: 'rail__hint rail__race-button', type: 'button' }, [
+    raceKey,
+    raceDo,
+  ]);
+  raceButton.addEventListener('click', () => {
+    onRace();
+  });
+  const race = el('div', { class: 'rail__race' }, [clock, raceNow, rule, times]);
+  const keys = el('div', { class: 'rail__keys' }, [pump, brake, turn, leave, raceButton]);
+  const node = el('div', { class: 'rail', role: 'status' }, [race, lever, line, keys]);
   node.hidden = true;
   root.append(node);
   /** Dernier coup vu (événement), en temps de l'interface. */
@@ -156,12 +200,65 @@ export function createVehicleGauge(
 
   const sheet = (id: string): RailVehicleDef | undefined =>
     content.places[placeOf() ?? '']?.vehicles[id];
+  const raceSheet = (id: string) => content.places[placeOf() ?? '']?.races[id];
+  /** Nom de l'arrêt d'un point de passage, lu dans la fiche du véhicule de la course. */
+  const legName = (id: string, leg: number): string => {
+    const def = raceSheet(id);
+    const stop = def?.via[leg] ?? '';
+    return capital(
+      (def === undefined ? undefined : sheet(def.vehicle))?.stops.find((s) => s.id === stop)
+        ?.name ?? stop,
+    );
+  };
+  let raceDrawn = '';
+
+  /** La partie « course » du panneau: proposée, préparée, en cours, ou rien. */
+  function drawRace(world: ReadonlyWorld, local: PlayerIndex): void {
+    const offered = raceOffered(content, world, local);
+    const view: RaceView | null =
+      raceView(content, world, local) ??
+      (offered === null
+        ? null
+        : {
+            race: offered,
+            phase: 'ready',
+            time: 0,
+            next: '',
+            finish: false,
+            best: raceRecord(world, offered.id),
+          });
+    const proposed = offered !== null;
+    const lines = view === null ? null : raceLines(view);
+    const signature =
+      view === null || lines === null
+        ? ''
+        : `${proposed ? 'offre' : view.phase}|${String(Math.floor(view.time / 10))}|${lines.now}|${lines.times}`;
+    if (signature === raceDrawn) return;
+    raceDrawn = signature;
+    show(race, view !== null);
+    show(raceButton, view !== null && view.phase === 'ready');
+    toggle(node, 'rail--racing', view !== null && view.phase === 'running');
+    if (view === null || lines === null) return;
+    setText(clock, proposed ? capital(view.race.name) : formatRaceTime(view.time));
+    setText(raceNow, proposed ? '' : lines.now);
+    show(raceNow, !proposed);
+    const ruleText = proposed
+      ? view.race.lines.rule
+      : view.phase === 'ready'
+        ? view.race.lines.set
+        : '';
+    setText(rule, ruleText);
+    show(rule, ruleText !== '');
+    setText(times, lines.times);
+    setText(raceDo, proposed ? view.race.lines.ready : TEXTS.race.cancel);
+  }
 
   return {
     frame(now, world, local, hidden) {
       const view = hidden ? null : vehicleView(content, world, local);
       show(node, view !== null);
       if (view === null) return;
+      drawRace(world, local);
       const since = (now - strokeAt) / 1000;
       const at = leverMark(view, since);
       // Le repère et le trait de vitesse ne bougent que par `transform` (PC de référence).
@@ -182,6 +279,28 @@ export function createVehicleGauge(
       show(leave, !view.moving);
     },
     onEvent(event, local, now) {
+      // Course préparée: le panneau le dit déjà (« Prêts » et la phrase du départ), sans avis en plus.
+      if (event.type === 'race_checkpoint')
+        return fill(TEXTS.race.checkpoint, {
+          nom: legName(event.race, event.leg),
+          temps: formatRaceTime(event.time),
+        });
+      if (event.type === 'race_finished') {
+        const temps = formatRaceTime(event.time);
+        const beaten = raceSheet(event.race)?.lines.beaten;
+        if (event.beaten && beaten !== undefined) return fill(beaten, { temps });
+        if (event.best === null) return fill(TEXTS.race.firstTime, { temps });
+        if (event.record) return fill(TEXTS.race.newRecord, { temps });
+        return fill(TEXTS.race.arrived, { temps, record: formatRaceTime(event.best) });
+      }
+      if (event.type === 'race_abandoned') {
+        if (event.reason === 'cancel') return TEXTS.race.cancelled;
+        if (event.reason === 'left') return TEXTS.race.left;
+        const limit = raceSheet(event.race)?.limit;
+        // Rangée par un train: l'avis du véhicule (`putAway`) suffit.
+        if (event.reason === 'train' || limit === undefined) return null;
+        return fill(TEXTS.race.limit, { temps: formatRaceTime(limit * 100) });
+      }
       if (event.type === 'vehicle_stroke') {
         if (event.kind === 'push' || event.kind === 'jam') strokeAt = now;
         if (event.kind !== 'alone' || event.player !== local) return null;

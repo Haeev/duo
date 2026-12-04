@@ -68,6 +68,23 @@
       "payment": "purse-or-chest"
     }
   ],
+  "rotating": {
+    "name": "L'établi de Mado",
+    "pourquoi": "Ce qui passe par la forge pour une virole ou un manche neuf, et que Mado revend une fois remis d'aplomb.",
+    "count": 1,
+    "lines": [
+      {
+        "item": "marteau",
+        "price": 550,
+        "dailyStock": 1
+      },
+      {
+        "item": "balai",
+        "price": 450,
+        "dailyStock": 1
+      }
+    ]
+  },
   "buys": [
     {
       "item": "buche",

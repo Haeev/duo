@@ -46,6 +46,36 @@
       "payment": "purse-or-chest"
     }
   ],
+  "rotating": {
+    "name": "Le présentoir du comptoir",
+    "pourquoi": "Colette garnit le bout de son comptoir de ce que lui laissent les gens du bourg: les fleurs du printemps, les confitures de l'été, une lampe quand les soirées s'allongent, un cadre pour une photo.",
+    "count": 1,
+    "lines": [
+      {
+        "item": "bouquet",
+        "price": 450,
+        "dailyStock": 2,
+        "seasons": ["spring", "summer"]
+      },
+      {
+        "item": "bocaux-de-confiture",
+        "price": 550,
+        "dailyStock": 2,
+        "seasons": ["summer", "autumn"]
+      },
+      {
+        "item": "lampe-de-table",
+        "price": 1500,
+        "dailyStock": 1,
+        "seasons": ["autumn", "winter"]
+      },
+      {
+        "item": "cadre-ovale",
+        "price": 900,
+        "dailyStock": 1
+      }
+    ]
+  },
   "buys": [
     {
       "item": "oeuf",

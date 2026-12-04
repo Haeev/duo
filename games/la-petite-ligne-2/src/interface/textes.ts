@@ -227,6 +227,23 @@ export const TEXTS = {
     then: '{ici}, puis {suite}',
     end: 'le bout de la voie',
   },
+  /** Course de véhicule de voie, dans l'indicateur de la draisine (`{temps}`: « 1:05,2 »). */
+  race: {
+    cancel: 'annuler',
+    target: '{nom} : {temps}',
+    record: 'Votre record : {temps}',
+    noRecord: 'Pas encore de record',
+    next: 'Prochain passage : {nom}',
+    finish: 'Arrivée : {nom}',
+    set: 'Prêts',
+    checkpoint: '{nom} en {temps}, on repart !',
+    newRecord: 'Arrivés en {temps} : nouveau record !',
+    firstTime: 'Arrivés en {temps} : votre premier temps.',
+    arrived: 'Arrivés en {temps}. Votre record reste {record}.',
+    cancelled: 'Course annulée.',
+    left: 'Course abandonnée : il faut être deux à bord.',
+    limit: 'Course abandonnée : le chrono a passé {temps}.',
+  },
   /** Bulle d'une petite demande d'habitant (`{n}` exemplaires de `{objet}`). */
   request: {
     bubble: '{n} × {objet} ?',

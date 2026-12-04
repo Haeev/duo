@@ -13,6 +13,8 @@ import {
   knownPrices,
   offerFor,
   piecesOnSale,
+  rotatingToday,
+  sellsToday,
   shopDef,
   stockLeft,
 } from '../../simulation/commerces/prix';
@@ -46,6 +48,8 @@ export interface ShopTile {
   /** Pourquoi ce n'est pas possible: grisé, barré ou en pointillé; `owned`: pièce déjà à toi. */
   readonly state: 'ok' | 'too-expensive' | 'out-of-stock' | 'refused' | 'owned';
   readonly need: boolean;
+  /** Article du rayon tournant (onglet Acheter): le nom du rayon, sinon `null`. */
+  readonly daily: string | null;
 }
 
 export interface KnownPrice {
@@ -154,9 +158,11 @@ function buyTiles(
 ): ShopTile[] {
   const look = { content, world };
   const purse = world.players[me].money;
-  const items = shop.sells
+  const today = rotatingToday(look, shop);
+  const shelf = shop.rotating?.name ?? null;
+  const items = [...today, ...shop.sells]
     .filter((line) => isUnlocked(look, line, me))
-    .map((line): ShopTile => {
+    .map((line, index): ShopTile => {
       const left = stockLeft(look, shop, line);
       const canChest =
         (line.payment ?? 'purse') === 'household' || (line.payment === 'purse-or-chest' && chest);
@@ -174,6 +180,7 @@ function buyTiles(
         stock: Number.isFinite(left) ? left : null,
         state,
         need: false,
+        daily: index < today.length ? shelf : null,
       };
     });
   // Les pièces de tenue après les objets: une seule, pour soi, de la bourse seule.
@@ -191,6 +198,7 @@ function buyTiles(
       stock: null,
       state: mine ? 'owned' : purse < line.price ? 'too-expensive' : 'ok',
       need: false,
+      daily: null,
     };
   });
   return [...items, ...pieces];
@@ -218,6 +226,7 @@ function sellTiles(
       stock: null,
       state: offer === null ? 'refused' : 'ok',
       need: offer?.need ?? false,
+      daily: null,
     };
     (offer === null ? refused : wanted).push(tile);
   }
@@ -272,7 +281,10 @@ export function shopModel(
       known: [],
     };
   } else if (tile !== null) {
-    const line = ui.tab === 'buy' ? shop.sells.find((l) => l.item === tile.item) : undefined;
+    const line =
+      ui.tab === 'buy'
+        ? sellsToday({ content, world }, shop).find((l) => l.item === tile.item)
+        : undefined;
     const payment = line?.payment ?? 'purse';
     const chest: ShopDetail['chest'] =
       ui.tab === 'sell' || payment === 'purse'

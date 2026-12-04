@@ -122,6 +122,41 @@
       "payment": "purse-or-chest"
     }
   ],
+  "rotating": {
+    "name": "Le panier d'Odette",
+    "pourquoi": "L'épicière dépanne de tout un peu: une pelote de ficelle, une corbeille, la lampe à pétrole quand les jours raccourcissent, les graines des fleurs d'été au printemps.",
+    "count": 2,
+    "lines": [
+      {
+        "item": "ficelle",
+        "price": 110,
+        "dailyStock": 4
+      },
+      {
+        "item": "corbeille-de-pain",
+        "price": 450,
+        "dailyStock": 1
+      },
+      {
+        "item": "lampe-a-petrole",
+        "price": 1700,
+        "dailyStock": 1,
+        "seasons": ["autumn", "winter"]
+      },
+      {
+        "item": "graines-bleuet",
+        "price": 40,
+        "dailyStock": 5,
+        "seasons": ["spring", "summer"]
+      },
+      {
+        "item": "graines-tournesol",
+        "price": 60,
+        "dailyStock": 5,
+        "seasons": ["spring", "summer"]
+      }
+    ]
+  },
   "buys": [
     {
       "item": "oeuf",

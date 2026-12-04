@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "course-du-portail",
+  "name": "la course du portail",
+  "pourquoi": "Émile Lacombe faisait l'aller-retour de la halte au portail du tunnel pour inspecter la ligne morte, et son meilleur temps est resté écrit à la craie dans la remise. On part et on revient là où la draisine se range; le portail freine la draisine de lui-même, le retour se gagne à repartir vite et ensemble. Règle et valeurs: docs/jeux/jeu-1/refonte/draisine-et-rayon.md.",
+  "vehicle": "draisine",
+  "start": "halte",
+  "via": ["tunnel", "halte"],
+  "target": { "seconds": 62, "name": "le temps d'Émile" },
+  "limit": 180,
+  "when": [
+    { "type": "remembered", "key": "aubrune.lettres.fini" },
+    { "type": "remembered", "key": "aubrune.verrou.v8" }
+  ],
+  "beaten": [
+    { "type": "remember", "key": "aubrune.draisine.temps-d-emile", "value": true, "by": "duo" }
+  ],
+  "lines": {
+    "rule": "Pompez chacun votre tour, au rythme du balancier: touchez le portail du tunnel et revenez à la halte avant le temps d'Émile.",
+    "ready": "préparer la course",
+    "set": "Le chrono part au premier coup de balancier qui fait rouler la draisine.",
+    "beaten": "{temps} : vous battez le temps d'Émile !"
+  }
+}

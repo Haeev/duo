@@ -94,6 +94,49 @@
   height: 1.375rem;
   font-size: 0.6875rem;
 }
+/*
+ * Course (`raceLines`): le nom de la course ou le chrono en grand, la règle en une phrase avant le
+ * départ, le temps à battre et le record. Chiffres de largeur fixe: le chrono ne tremble pas.
+ */
+.lpl-ui .rail__race {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  white-space: normal;
+  max-width: 26rem;
+  text-align: center;
+}
+.lpl-ui .rail__clock {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+.lpl-ui .rail--racing .rail__clock {
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+.lpl-ui .rail__race-now {
+  font-size: 0.875rem;
+  color: var(--primary);
+}
+.lpl-ui .rail__rule {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.lpl-ui .rail__times {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+.lpl-ui .rail__race-button {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 0.125rem 0.5rem;
+  border: 0.125rem solid var(--ink);
+  border-radius: 0.5rem;
+  background: var(--paper-sunken);
+  color: var(--ink);
+  font: inherit;
+}
 /* Sous un menu ou pendant une scène, l'indicateur s'efface comme le reste du HUD. */
 .lpl-ui--menu .rail,
 .lpl-ui--scene .rail {

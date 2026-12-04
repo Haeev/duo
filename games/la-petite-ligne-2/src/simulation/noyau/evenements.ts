@@ -27,6 +27,7 @@ import { VEHICLE_EVENTS } from '../vehicules/evenements';
 import { MUSIC_EVENTS } from '../musique/evenements';
 import { ORDER_EVENTS } from '../commandes/evenements';
 import { SKITTLES_EVENTS } from '../quilles/evenements';
+import { RACE_EVENTS } from '../courses/evenements';
 
 export const CORE_EVENTS = [
   /**
@@ -96,5 +97,6 @@ export const GameEventSchema = v.variant('type', [
   ...MUSIC_EVENTS,
   ...ORDER_EVENTS,
   ...SKITTLES_EVENTS,
+  ...RACE_EVENTS,
 ]);
 export type GameEvent = v.InferOutput<typeof GameEventSchema>;

@@ -15,6 +15,7 @@ import {
 } from './communs';
 import { ITEM_FAMILIES } from './objets';
 import { ConditionSchema } from './regles';
+import { SeasonSchema, WeekdaySchema } from './temps';
 
 /** Prix en centimes, multiple de 10 centimes, 0,10 € au moins. */
 const Price = v.pipe(
@@ -44,6 +45,37 @@ export const ShopSellSchema = v.strictObject({
   payment: v.exactOptional(v.picklist(PAYMENTS)),
 });
 export type ShopSell = v.InferOutput<typeof ShopSellSchema>;
+
+/**
+ * Une ligne du rayon tournant: un article qui peut paraître au rayon du jour, s'il est de la
+ * saison et du jour de la semaine (listes absentes: toujours). Sans paiement au coffre commun:
+ * le rayon tournant ne vend que des petites choses, de la bourse.
+ */
+export const RotatingLineSchema = v.strictObject({
+  item: IdSchema,
+  price: Price,
+  /** Exemplaires du jour, ou `null` (sans limite). */
+  dailyStock: v.nullable(v.pipe(IntSchema, v.minValue(1), v.maxValue(99))),
+  seasons: v.exactOptional(v.pipe(v.array(SeasonSchema), v.minLength(1), v.maxLength(4))),
+  weekdays: v.exactOptional(v.pipe(v.array(WeekdaySchema), v.minLength(1), v.maxLength(7))),
+});
+export type RotatingLine = v.InferOutput<typeof RotatingLineSchema>;
+
+/**
+ * Rayon tournant (règle: `docs/jeux/jeu-1/refonte/draisine-et-rayon.md`): chaque jour, `count`
+ * articles de `lines` (ceux de la saison et du jour), tirés de la graine de la partie et du jour.
+ * Le chargement refuse un rayon qui pourrait être vide ou enfermer un objet indispensable.
+ */
+export const RotatingShelfSchema = v.strictObject({
+  /** Nom du rayon, montré sur ses articles (« L'étal de saison »). */
+  name: LabelSchema,
+  /** Pourquoi ce commerçant vend ces choses-là (règle « cohérence du monde »). Ignoré du moteur. */
+  pourquoi: TextSchema,
+  /** Articles montrés chaque jour. */
+  count: v.pipe(IntSchema, v.minValue(1), v.maxValue(4)),
+  lines: v.pipe(v.array(RotatingLineSchema), v.minLength(1), v.maxLength(16)),
+});
+export type RotatingShelf = v.InferOutput<typeof RotatingShelfSchema>;
 
 /**
  * Pièce de tenue en vente (brique « vendre une tenue »): une pièce du catalogue des personnages
@@ -90,6 +122,8 @@ export const ShopSchema = v.strictObject({
    */
   when: v.exactOptional(v.pipe(v.array(ConditionSchema), v.minLength(1), v.maxLength(8))),
   sells: v.array(ShopSellSchema),
+  /** Rayon tournant: quelques articles qui changent chaque jour. Absent: aucun. */
+  rotating: v.exactOptional(RotatingShelfSchema),
   /** Pièces de tenue en vente, après les objets dans l'écran de boutique. Absent: aucune. */
   pieces: v.exactOptional(v.pipe(v.array(ShopPieceSchema), v.maxLength(40))),
   /** Le plus précis l'emporte: objet, puis famille. Rien d'autre n'est racheté. */
