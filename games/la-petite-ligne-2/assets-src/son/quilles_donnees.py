@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import sons_quilles as q  # noqa: E402
 
+DELAI_HORS = 0.3  # s après le premier choc
 RACINE = Path(__file__).resolve().parents[2]
 DONNEES = RACINE / "src" / "audio" / "donnees"
 
@@ -40,6 +41,7 @@ def sons() -> dict[str, dict]:
         "quilles-lache": son("quilles-lache", -9, 2, 0.04, 1.0),
         "quilles-roulement-court": son("quilles-roulement-court", -12, 3, 0.02, 0.5, 2),
         "quilles-rigole": son("quilles-rigole", -11, 2, 0.02, 0.5, 2),
+        "quilles-hors": son("quilles-hors", -13, 3, 0.03, 0.8, 2),
         "quilles-saut": son("quilles-saut", -9, 2, 0.02, 0.5, 2),
         "quilles-chute-une": son("quilles-chute-une", -8, 2, 0.04, 1.0, 3),
         "quilles-chute-quelques": son("quilles-chute-quelques", -7, 2, 0.04, 1.0, 3),
@@ -89,6 +91,8 @@ def regles_boule() -> list[dict]:
         out += [
             regle(on, f"quilles-roulement-{i + 1}", base, also=True),
             regle(on, "quilles-chef", avec(special={"has": "chief"}), t, also=True),
+            # Sortie dans la terre: un instant après le frôlement qui l'a dévoyée.
+            regle(on, "quilles-hors", avec(special={"has": "out"}), t + DELAI_HORS, also=True),
             regle(on, "quilles-butee", avec(special={"has": "butt"}), q.butee(i), also=True),
             regle(on, "quilles-chute-beaucoup", avec(special={"has": "big"}), t),
             # Chef touché (+10 points): 10 = aucune quille tombée, 11 = une, au-delà quelques.

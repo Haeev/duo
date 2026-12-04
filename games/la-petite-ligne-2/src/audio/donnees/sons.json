@@ -733,6 +733,16 @@
     "maxVoices": 2,
     "minIntervalMs": 0
   },
+  "quilles-hors": {
+    "files": ["effets/quilles-hors-1.ogg", "effets/quilles-hors-2.ogg"],
+    "category": "effects",
+    "volumeDb": -13,
+    "pitchVariation": 0.03,
+    "gainVariationDb": 0.8,
+    "priority": 3,
+    "maxVoices": 2,
+    "minIntervalMs": 0
+  },
   "quilles-saut": {
     "files": ["effets/quilles-saut.ogg"],
     "category": "effects",

@@ -597,6 +597,23 @@
     },
     {
       "on": "skittles_rolled",
+      "sound": "quilles-hors",
+      "where": {
+        "forceMilli": {
+          "gt": 199,
+          "lt": 270
+        },
+        "special": {
+          "has": "out"
+        }
+      },
+      "audience": "both",
+      "placed": false,
+      "delay": 3.45,
+      "also": true
+    },
+    {
+      "on": "skittles_rolled",
       "sound": "quilles-butee",
       "where": {
         "forceMilli": {
@@ -793,6 +810,23 @@
       "audience": "both",
       "placed": false,
       "delay": 2.5,
+      "also": true
+    },
+    {
+      "on": "skittles_rolled",
+      "sound": "quilles-hors",
+      "where": {
+        "forceMilli": {
+          "gt": 269,
+          "lt": 330
+        },
+        "special": {
+          "has": "out"
+        }
+      },
+      "audience": "both",
+      "placed": false,
+      "delay": 2.8,
       "also": true
     },
     {
@@ -997,6 +1031,23 @@
     },
     {
       "on": "skittles_rolled",
+      "sound": "quilles-hors",
+      "where": {
+        "forceMilli": {
+          "gt": 329,
+          "lt": 400
+        },
+        "special": {
+          "has": "out"
+        }
+      },
+      "audience": "both",
+      "placed": false,
+      "delay": 2.46,
+      "also": true
+    },
+    {
+      "on": "skittles_rolled",
       "sound": "quilles-butee",
       "where": {
         "forceMilli": {
@@ -1193,6 +1244,23 @@
       "audience": "both",
       "placed": false,
       "delay": 1.9,
+      "also": true
+    },
+    {
+      "on": "skittles_rolled",
+      "sound": "quilles-hors",
+      "where": {
+        "forceMilli": {
+          "gt": 399,
+          "lt": 480
+        },
+        "special": {
+          "has": "out"
+        }
+      },
+      "audience": "both",
+      "placed": false,
+      "delay": 2.2,
       "also": true
     },
     {
@@ -1397,6 +1465,23 @@
     },
     {
       "on": "skittles_rolled",
+      "sound": "quilles-hors",
+      "where": {
+        "forceMilli": {
+          "gt": 479,
+          "lt": 570
+        },
+        "special": {
+          "has": "out"
+        }
+      },
+      "audience": "both",
+      "placed": false,
+      "delay": 1.98,
+      "also": true
+    },
+    {
+      "on": "skittles_rolled",
       "sound": "quilles-butee",
       "where": {
         "forceMilli": {
@@ -1593,6 +1678,23 @@
       "audience": "both",
       "placed": false,
       "delay": 1.5,
+      "also": true
+    },
+    {
+      "on": "skittles_rolled",
+      "sound": "quilles-hors",
+      "where": {
+        "forceMilli": {
+          "gt": 569,
+          "lt": 670
+        },
+        "special": {
+          "has": "out"
+        }
+      },
+      "audience": "both",
+      "placed": false,
+      "delay": 1.8,
       "also": true
     },
     {
@@ -1797,6 +1899,23 @@
     },
     {
       "on": "skittles_rolled",
+      "sound": "quilles-hors",
+      "where": {
+        "forceMilli": {
+          "gt": 669,
+          "lt": 780
+        },
+        "special": {
+          "has": "out"
+        }
+      },
+      "audience": "both",
+      "placed": false,
+      "delay": 1.65,
+      "also": true
+    },
+    {
+      "on": "skittles_rolled",
       "sound": "quilles-butee",
       "where": {
         "forceMilli": {
@@ -1993,6 +2112,23 @@
       "audience": "both",
       "placed": false,
       "delay": 1.21,
+      "also": true
+    },
+    {
+      "on": "skittles_rolled",
+      "sound": "quilles-hors",
+      "where": {
+        "forceMilli": {
+          "gt": 779,
+          "lt": 901
+        },
+        "special": {
+          "has": "out"
+        }
+      },
+      "audience": "both",
+      "placed": false,
+      "delay": 1.51,
       "also": true
     },
     {

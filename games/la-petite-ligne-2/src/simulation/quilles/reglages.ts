@@ -86,6 +86,7 @@ export const BALL_SPECIALS = [
   'chief',
   'announced',
   'gutter',
+  'out',
   'soft',
   'jump',
   'butt',

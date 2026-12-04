@@ -1,5 +1,5 @@
 """Sons du jeu de quilles de la Halte (Aubrune): boule lâchée, roulement sur le bois, quilles de
-bois qui tombent, chef de gare, butée, rigole, saut au joint, tronc, lot, record.
+bois qui tombent, chef de gare, butée, rigole, sortie dans la terre, saut au joint, tronc, lot, record.
 
 Même couleur que les lots précédents (bois, fer doux, craie, clochettes en sol majeur), même
 chaîne: chaque fabrique rend un tableau mono à 48 kHz que `generer.ecrire` normalise et encode.
@@ -178,6 +178,24 @@ def quilles_rigole(g: np.random.Generator) -> np.ndarray:
     return y
 
 
+def quilles_hors(g: np.random.Generator) -> np.ndarray:
+    # La boule frôle une quille, quitte la planche sur le côté et tombe dans la terre: un dernier
+    # grondement sur le bois qui s'éteint, un « pof » sourd (terre meuble, pas de bois), puis
+    # quelques graviers qui roulent. Discret: moins de 1,2 s.
+    y = toile(1.2)
+    poser(y, roulement(g, 0.22, 450, 0.02, joint=False) * 0.6, 0.0)
+    n = n_ech(0.25)
+    pof = dsp.pb(g.standard_normal(n), 420) * env_exp(n, 0.05, 0.004)
+    pof += modes(n, [(g.uniform(110, 130), 0.8, 0.08)], g, 0.001) * 0.4
+    poser(y, pof * 1.1, 0.22)
+    n = n_ech(0.5)
+    t = np.arange(n) / SR
+    gravier = dsp.pbande(g.standard_normal(n), 500, 2500) * env_ar(n, 0.02, 0.35)
+    gravier *= 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 14 * t * np.exp(-1.5 * t)))
+    poser(y, gravier * 0.25, 0.3)
+    return y
+
+
 def quilles_saut(g: np.random.Generator) -> np.ndarray:
     # Trop fort: la boule bondit au joint de la planche (« clonc »), vole, retombe en rebondissant,
     # et les spectateurs murmurent. Le murmure est un bruit de voix sans paroles (formants).
@@ -328,6 +346,7 @@ SONS: dict[str, tuple[Fabrique, int]] = {
     "quilles-lache": (quilles_lache, 2),
     "quilles-roulement-court": (roulement_court, 1),
     "quilles-rigole": (quilles_rigole, 1),
+    "quilles-hors": (quilles_hors, 2),
     "quilles-saut": (quilles_saut, 1),
     "quilles-chute-une": (chute_une, 3),
     "quilles-chute-quelques": (chute_quelques, 3),
