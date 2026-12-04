@@ -557,6 +557,39 @@ export const INK_SETTINGS = {
      */
     hearthFade: [0.2, 2.5] as const,
     /**
+     * Atelier vu par la baie d'un foyer (le fond `braise` à 10 cm derrière le nu du mur), peint
+     * par le nuanceur sans texture ni passe: la vue file dans l'embrasure (`reveal` m de plus que
+     * le creux du modèle: un mur de 45 cm), puis dans une pièce de `depth` m de fond, `halfWidth`
+     * m de demi-largeur et `ceiling` m sous plafond. Le jour entre par la baie (`day` fois le ton
+     * d'ombre de l'ambiance) et s'éteint en profondeur (`dayFall` par mètre); le foyer est au
+     * fond, à `hearthHeight` m du sol et `hearthOut` m du mur, et éclaire avec `gain`, sa lumière
+     * divisée par e tous les `reach` m (une flaque qui s'éteint vers la baie, pas un voile), plafonnée à `cap` (orangé plein,
+     * jamais blanc); ses braises, `coal` (demi-largeur et
+     * demi-hauteur, m), gardent `banked` de leur lueur quand personne n'y travaille.
+     */
+    hearthRoom: {
+      reveal: 0.35,
+      depth: 5.1,
+      halfWidth: 3.05,
+      ceiling: 3.2,
+      day: 0.9,
+      dayFall: 2,
+      hearthHeight: 0.85,
+      hearthOut: 0.6,
+      reach: 0.72,
+      gain: 300,
+      cap: 2.4,
+      /** Part de l'écart en travers comptée dans la distance au foyer (foyer large). */
+      spread: 0.35,
+      coal: [0.6, 0.24] as const,
+      banked: 0.22,
+      stone: '#8a7e6c',
+      floor: '#6b5644',
+      wall: '#3e342c',
+      ceilingColor: '#241b16',
+      coalCore: '#ffd27a',
+    },
+    /**
      * Flaque posée devant la baie d'un foyer (`lumieres.flaque` de la fiche): part de sa force en
      * plein jour (le soleil l'écrase), pleine quand les lampes du soir atteignent `full`.
      */

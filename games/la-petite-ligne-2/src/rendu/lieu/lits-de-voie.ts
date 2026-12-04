@@ -23,6 +23,7 @@ import type { Footprint } from './emprises';
 import { TRACK_BED, type TrackBedSort } from './reglages-files';
 import { type GroundField, hash01 } from './terrain-rendu';
 import { tileOf } from '../../donnees/carte';
+import { laidTracks } from './aiguillages';
 
 export type TrackBedSettings = typeof TRACK_BED;
 
@@ -158,8 +159,8 @@ export function layTrackBeds(
     ),
   );
   const halfWidths = settings.sorts.map((sort) => (manifest.models[sort.model]?.size.w ?? 0) / 2);
-  const rails = map.rails ?? [];
-  const tunnels = rails.filter((r) => r.tunnel === true);
+  const rails = laidTracks(map);
+  const tunnels = rails.filter((r) => r.tunnel);
   const isMouth = (x: number, y: number): boolean =>
     tunnels.some((t) =>
       [t.points[0], t.points[t.points.length - 1]].some(
@@ -168,7 +169,7 @@ export function layTrackBeds(
     );
   const tracks: BedTrack[] = [];
   for (const rail of rails) {
-    if (rail.tunnel === true) continue;
+    if (rail.tunnel) continue;
     const n = rail.points.length;
     const xs = new Float64Array(n);
     const ys = new Float64Array(n);

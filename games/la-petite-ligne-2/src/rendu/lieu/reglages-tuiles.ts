@@ -239,6 +239,26 @@ export const TILE_SETTINGS = {
     sleeperColor: '#5b4634',
     /** Longueur d'un morceau de rail rangé dans une tuile (m). */
     pieceLength: 2,
+    /**
+     * Branchement simple (`aiguillages.ts`), là où une voie du plan part d'une autre: la voie
+     * déviée quitte la voie mère en tangente, par un arc de `radius` m (raccourci si le tracé
+     * n'a pas la place), deux lames effilées sur `blade` m (pointe de `bladeTip` m de large), un
+     * cœur en V et ses pattes de lièvre (`wing` m au-delà de la pointe), deux contre-rails de
+     * `check` m, des traverses longues communes jusqu'à ce que les deux voies aient chacune la
+     * place des leurs. `flangeway`: ornière entre un rail et son contre-rail (m). `join`: écart
+     * (m) sous lequel un bout de voie est posé sur une autre.
+     */
+    turnout: {
+      radius: 40,
+      blade: 3,
+      bladeTip: 0.025,
+      flangeway: 0.045,
+      wing: 1.4,
+      check: 3,
+      join: 0.05,
+      /** Pas des arcs posés (m): une corde de 1 m s'écarte de 3 mm d'un arc de 40 m. */
+      chord: 1,
+    },
   },
   decor: {
     /** Distance (cases) au chemin, au bâtiment ou à l'eau au-delà de laquelle le bois s'épaissit. */
