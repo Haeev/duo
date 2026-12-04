@@ -63,6 +63,11 @@
   //   { "piece": "escalier", "facade": "ouest", "position": 0.67 }   palier devant la porte d'étage
   //     placée là, volée qui descend vers la gauche (vue de dehors), garde-corps
   //   { "piece": "croix" }                                            au sommet du toit
+  // Une cheminée qui fume: "fumee": true sur son option (quand elle fume: plan du lieu, « fumee »).
+  // États (facultatif): variantes que l'histoire choisit (plan du lieu, « etats » du bâtiment).
+  //   "etats": { "endormi": { "pourquoi": "...", "ouvertures": { "sud": { "rdc": ["fenetre-close", "porte", "fenetre-close"] } },
+  //              "sans": ["enseigne"], "eteint": true } }
+  //   mêmes baies que la fiche, dans le même ordre: seul l'habillage change (volets clos, "vitrine-close").
   // Un second corps (clocher, aile): "annexes": [{ "nom": "...", "place": { "x", "y", "largeur",
   // "profondeur" } dans l'emprise, puis les mêmes champs que ci-dessus }]; le corps principal
   // reçoit alors lui aussi sa "place". "murs": "poteaux" fait un corps ouvert (lavoir, halle).

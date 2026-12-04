@@ -253,7 +253,40 @@ export const BuildingSchema = v.strictObject({
   door: v.nullable(PointSchema),
   /** Identifiant de l'intérieur prévu (`interieurs/<id>.json`, livré plus tard), `null` sans intérieur. */
   interior: v.nullable(IdSchema),
+  /**
+   * États montrés du modèle livré (`etats` de sa fiche): le premier dont toutes les conditions
+   * sont vraies l'emporte, sinon le modèle de base. Lus dans la progression, comme les meubles
+   * conditionnés (rien de plus sur le réseau).
+   */
+  states: v.exactOptional(
+    v.pipe(
+      v.array(
+        v.strictObject({
+          when: v.pipe(v.array(ConditionSchema), v.minLength(1), v.maxLength(8)),
+          state: IdSchema,
+        }),
+      ),
+      v.minLength(1),
+      v.maxLength(4),
+    ),
+  ),
+  /**
+   * Fumée de ses cheminées (conduits `fumee` de sa fiche): quand elle monte. `when` absent:
+   * toujours; `hours`: de, à, en minutes depuis minuit (la plage peut passer minuit).
+   */
+  smoke: v.exactOptional(
+    v.strictObject({
+      when: v.exactOptional(v.pipe(v.array(ConditionSchema), v.minLength(1), v.maxLength(8))),
+      hours: v.exactOptional(
+        v.tuple([
+          v.pipe(IntSchema, v.minValue(0), v.maxValue(1440)),
+          v.pipe(IntSchema, v.minValue(0), v.maxValue(1440)),
+        ]),
+      ),
+    }),
+  ),
 });
+export type BuildingDef = v.InferOutput<typeof BuildingSchema>;
 
 /**
  * Porte qui relie deux grilles du même lieu (le dehors et un intérieur, ou deux intérieurs).

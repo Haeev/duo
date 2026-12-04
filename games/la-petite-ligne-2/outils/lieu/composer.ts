@@ -321,6 +321,23 @@ export function composer(src: PlanSource, ctx: Contexte): PlanCompose {
         `dehors/batiments.json: « ${b.id} »: gabarit « fiche » sans fiche donnees/lieux/${src.lieu.id}/batiments/${fiche}.json`,
       ]);
     const porte = b.porte === null ? null : facadeEtPlace(b.rect, b.porte);
+    // États et fumée: la condition nommée devient la condition du jeu (`when`), comme pour un meuble.
+    const nommee = (quand: string): readonly unknown[] => {
+      const when = src.conditions.conditions[quand]?.when;
+      if (when === undefined)
+        throw new ErreurPlan([
+          `dehors/batiments.json: « ${b.id} »: condition « ${quand} » absente de dehors/conditions.json`,
+        ]);
+      return when;
+    };
+    const etats = b.etats?.map((e) => ({ ...e, when: nommee(e.quand) }));
+    const fumee =
+      b.fumee === undefined
+        ? undefined
+        : {
+            ...b.fumee,
+            ...(b.fumee.quand === undefined ? {} : { when: nommee(b.fumee.quand) }),
+          };
     const gabarit = {
       ...b.gabarit,
       ...(b.gabarit.base === 'fiche' ? { base: `batiments/${fiche}.json` } : {}),
@@ -333,7 +350,12 @@ export function composer(src: PlanSource, ctx: Contexte): PlanCompose {
             facade_porte: porte.facade,
           }),
     };
-    return { ...b, gabarit };
+    return {
+      ...b,
+      gabarit,
+      ...(etats === undefined ? {} : { etats }),
+      ...(fumee === undefined ? {} : { fumee }),
+    };
   });
 
   return {

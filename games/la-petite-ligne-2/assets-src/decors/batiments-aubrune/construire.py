@@ -119,6 +119,32 @@ def batir(fiche: dict, nuancier: dict):
     return s, notice
 
 
+def batir_etats(fiche: dict, nuancier: dict, economie: int, sortie: str):
+    """Les variantes `etats` d'une fiche, à la même économie que le modèle de base (mêmes tuiles,
+    mêmes pierres: seul l'habillage des baies change). Rend leurs entrées du manifeste et le
+    nombre de variantes hors budget."""
+    entrees, hors = {}, 0
+    budget = fiche.get("budget", BUDGET_DEFAUT)
+    for etat in fiche.get("etats", {}):
+        s, notice = assembleur.assembler(fiche, nuancier, economie, etat)
+        vider()
+        nom = f"{fiche['id']}--{etat}"
+        ob = objet(s, fiche["id"])
+        chemin = os.path.join(sortie, f"{nom}.glb")
+        exporter([ob], chemin)
+        entrees[etat] = {
+            "fichier": f"{nom}.glb",
+            "triangles": s.triangles,
+            "octets": os.path.getsize(chemin),
+            "fenetres": notice["fenetres"],
+            "lueurs": notice["lueurs"],
+            "eteint": bool(fiche["etats"][etat].get("eteint", False)),
+        }
+        print(f"BATIMENT {fiche['id']} ({etat}): {s.triangles} triangles (budget {budget}), {os.path.getsize(chemin) // 1024} Ko, {'ok' if s.triangles <= budget else 'HORS BUDGET'}")
+        hors += s.triangles > budget
+    return entrees, hors
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     opt = {args[i][2:]: args[i + 1] for i in range(0, len(args) - 1, 2) if args[i].startswith("--")}
@@ -179,6 +205,15 @@ def main():
             "octets": os.path.getsize(chemin),
             **notice,
         }
+        if fiche.get("etats"):
+            try:
+                variantes, hors = batir_etats(fiche, nuancier, notice["economie"], sortie)
+            except assembleur.FicheInvalide as erreur:
+                print(f"BATIMENT {ident}: FICHE INVALIDE: {erreur}")
+                erreurs += 1
+                variantes, hors = {}, 0
+            manifeste["batiments"][ident]["etats"] = variantes
+            erreurs += hors
         etat = "ok" if s.triangles <= notice["budget"] else "HORS BUDGET"
         for signal in s.signalements:
             print(f"BATIMENT {ident}: SIGNAL {signal}")

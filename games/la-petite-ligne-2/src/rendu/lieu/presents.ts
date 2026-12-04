@@ -45,12 +45,36 @@ export function mapStates(
 }
 
 /**
+ * État montré de chaque bâtiment à états (`states` de la carte): le premier dont les conditions
+ * sont vraies; absent de la table, le modèle de base. Lu dans la progression, comme les meubles.
+ */
+export function buildingStates(look: PlaceLook, place: PlaceContent): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const [id, building] of Object.entries(place.map.buildings ?? {})) {
+    const shown = building.states?.find((s) => isObjectPresent(look, s));
+    if (shown !== undefined) out.set(id, shown.state);
+  }
+  return out;
+}
+
+/**
  * Empreinte de ces états, lue à chaque image: le moteur ne refait les volumes que si elle change
  * (une pièce restaurée, un fait d'histoire retenu), sans attendre l'événement `map_object_changed`,
- * qui peut arriver chez l'invité avant la progression.
+ * qui peut arriver chez l'invité avant la progression. Les états des bâtiments en font partie.
  */
 export function mapSignature(look: PlaceLook, place: PlaceContent, player: PlayerIndex): number {
   let h = 1;
+  const buildings = place.map.buildings;
+  for (const id in buildings) {
+    const states = buildings[id]?.states;
+    if (states === undefined) continue;
+    let shown = states.length;
+    for (let i = 0; i < states.length && shown === states.length; i++) {
+      const state = states[i];
+      if (state !== undefined && isObjectPresent(look, state)) shown = i;
+    }
+    h = (h * 31 + 5 + shown) | 0;
+  }
   for (const object of conditionalObjects(place))
     h = (h * 31 + (isObjectPresent(look, object) ? 1 : 2)) | 0;
   const doors = place.map.doors;

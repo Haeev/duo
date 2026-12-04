@@ -55,7 +55,8 @@
       "piece": "cheminee",
       "forme": "four",
       "facade": "est",
-      "position": 0.5
+      "position": 0.5,
+      "fumee": true
     },
     {
       "piece": "enseigne",

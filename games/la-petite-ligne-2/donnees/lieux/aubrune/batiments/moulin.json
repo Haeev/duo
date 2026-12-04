@@ -58,7 +58,28 @@
     {
       "piece": "cheminee",
       "forme": "souche",
-      "position": 0.22
+      "position": 0.22,
+      "fumee": true
     }
-  ]
+  ],
+  "etats": {
+    "endormi": {
+      "pourquoi": "le moulin arrêté, vanne fermée: les baies sans volets sont fermées de contrevents",
+      "ouvertures": {
+        "nord": {
+          "rdc": ["fenetre-close", "porte", "fenetre-close"],
+          "etage": ["fenetre-close", "fenetre-close"]
+        },
+        "est": {
+          "rdc": ["fenetre-close", "fenetre-close"],
+          "etage": ["fenetre-close", "fenetre-close"]
+        },
+        "ouest": {
+          "rdc": ["fenetre-close", "porte-service"],
+          "etage": ["fenetre-close", "fenetre-close"]
+        }
+      },
+      "eteint": true
+    }
+  }
 }

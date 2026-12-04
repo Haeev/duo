@@ -24,6 +24,7 @@ export const BUILDING_OPENINGS = [
   'porte',
   'porte-service',
   'vitrine',
+  'vitrine-close',
   'grange',
   'cochere',
   'baie',
@@ -115,6 +116,33 @@ const Option = v.strictObject({
   x: v.exactOptional(FiniteSchema),
   y: v.exactOptional(FiniteSchema),
   rotation: v.exactOptional(v.picklist([0, 90, 180, 270])),
+  /**
+   * Cheminée seulement: ce conduit est celui du foyer, il peut fumer. Son sommet va au manifeste;
+   * quand il fume (fait de l'histoire, heures) se dit dans le plan du lieu (`fumee` du bâtiment).
+   */
+  fumee: v.exactOptional(v.boolean()),
+});
+
+/**
+ * Un état du bâtiment (`etats`), variante que l'histoire choisit (plan du lieu, `etats` du
+ * bâtiment): il habille autrement les mêmes baies (volets clos, devanture fermée) et retire des
+ * options (enseigne déposée). Emprise, porte, collisions et pièces ne changent pas.
+ */
+const BuildingState = v.strictObject({
+  pourquoi: v.pipe(v.string(), v.minLength(10), v.maxLength(200)),
+  /** Par façade et par niveau, l'habillage de chaque baie de la fiche, dans le même ordre. */
+  ouvertures: v.exactOptional(
+    v.strictObject({
+      nord: v.exactOptional(Facade),
+      est: v.exactOptional(Facade),
+      sud: v.exactOptional(Facade),
+      ouest: v.exactOptional(Facade),
+    }),
+  ),
+  /** Options retirées dans cet état. */
+  sans: v.exactOptional(v.array(v.picklist(BUILDING_OPTIONS))),
+  /** Aucune baie n'éclaire, ni dedans ni dehors (maison vide, lampe soufflée). */
+  eteint: v.exactOptional(v.boolean()),
 });
 
 /** Ce qu'un corps de bâtiment décrit: le corps principal comme chaque annexe. */
@@ -195,6 +223,8 @@ export const BuildingSheetSchema = v.strictObject({
   ),
   ...body,
   eclairage: v.exactOptional(BuildingLightingSchema),
+  /** Variantes nommées du modèle (`<id>--<état>.glb`), choisies par le plan du lieu. */
+  etats: v.exactOptional(v.record(IdSchema, BuildingState)),
   annexes: v.exactOptional(
     v.pipe(
       v.array(
@@ -244,6 +274,22 @@ export const BuildingManifestSchema = v.object({
        * éclairées, elles jettent aussi leur lumière dehors; les pièces n'en font pas des fenêtres.
        */
       lueurs: v.optional(v.array(Glazing)),
+      /** Variantes du modèle par état: fichier et baies qui éclairent (elles changent avec les volets). */
+      etats: v.optional(
+        v.record(
+          IdSchema,
+          v.object({
+            fichier: v.string(),
+            triangles: IntSchema,
+            fenetres: v.array(Glazing),
+            lueurs: v.optional(v.array(Glazing)),
+            /** Rien n'éclaire dans cet état, même si la vie du bourg l'allumerait. */
+            eteint: v.optional(v.boolean()),
+          }),
+        ),
+      ),
+      /** Sommets des conduits qui peuvent fumer (repère du bâtiment): où naît la fumée. */
+      fumees: v.optional(v.array(v.object({ x: FiniteSchema, y: FiniteSchema, z: FiniteSchema }))),
     }),
   ),
 });

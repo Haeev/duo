@@ -22,6 +22,8 @@
   "lavoir-repris": {"pourquoi": "le bourg qui change: avec les arrivants du premier train, le lavoir reprend du service après l'acte 2 (fait aubrune.acte2.fini)", "when": [{"type": "remembered", "key": "aubrune.acte2.fini", "equals": true}]},
   "chambre-du-garde": {"pourquoi": "le bourg qui change: la chambre de la maison du garde rouverte à la trappe (acte 3, fait aubrune.maison.chambre): on y dort dans des draps, la lessive sèche au jardin", "when": [{"type": "remembered", "key": "aubrune.maison.chambre", "equals": true}]},
   "moulin-arrete": {"pourquoi": "le bourg qui change: tant que la vanne est fermée (acte 3), l'herbe monte devant la porte du moulin", "when": [{"type": "not", "condition": {"type": "remembered", "key": "aubrune.decor.moulin-tourne", "equals": true}}]},
-  "moulin-tourne": {"pourquoi": "le bourg qui change: la roue tourne (fait aubrune.decor.moulin-tourne), Berthe moud et la farine attend la charrette", "when": [{"type": "remembered", "key": "aubrune.decor.moulin-tourne", "equals": true}]}
+  "moulin-tourne": {"pourquoi": "le bourg qui change: la roue tourne (fait aubrune.decor.moulin-tourne), Berthe moud et la farine attend la charrette", "when": [{"type": "remembered", "key": "aubrune.decor.moulin-tourne", "equals": true}]},
+  "ferme-vide": {"pourquoi": "le bourg qui change: le logis de la ferme reste fermé tant que les Delmas n'ont pas passé le gué refait (acte 3)", "when": [{"type": "not", "condition": {"type": "remembered", "key": "aubrune.decor.gue-refait", "equals": true}}]},
+  "ferme-habitee": {"pourquoi": "le bourg qui change: le gué refait (fait aubrune.decor.gue-refait), les Delmas s'installent à la ferme", "when": [{"type": "remembered", "key": "aubrune.decor.gue-refait", "equals": true}]}
  }
 }

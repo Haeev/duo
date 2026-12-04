@@ -50,6 +50,14 @@ const PlanSchema = v.looseObject({
       porte: v.nullable(Pt),
       noeud: v.string(),
       interieur: Name,
+      /** États du modèle, condition déjà résolue par le composeur (`when`). */
+      etats: v.optional(v.array(v.looseObject({ etat: v.string(), when: v.array(v.unknown()) }))),
+      fumee: v.optional(
+        v.looseObject({
+          when: v.optional(v.array(v.unknown())),
+          heures: v.optional(v.tuple([Num, Num])),
+        }),
+      ),
     }),
   ),
   reperes: v.array(
@@ -555,6 +563,17 @@ export function planToMap(
           rect: { x: b.rect[0], y: b.rect[1], w: b.rect[2], h: b.rect[3] },
           door: b.porte === null ? null : { x: b.porte[0], y: b.porte[1] },
           interior: b.interieur === null ? null : gameId(b.id),
+          ...(b.etats === undefined
+            ? {}
+            : { states: b.etats.map((e) => ({ when: e.when, state: e.etat })) }),
+          ...(b.fumee === undefined
+            ? {}
+            : {
+                smoke: {
+                  ...(b.fumee.when === undefined ? {} : { when: b.fumee.when }),
+                  ...(b.fumee.heures === undefined ? {} : { hours: b.fumee.heures }),
+                },
+              }),
         },
       ]),
     ),

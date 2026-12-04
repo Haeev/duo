@@ -28,12 +28,43 @@ const MANIFESTS = import.meta.glob<unknown>('../../../assets/lieux/*/batiments/b
   eager: true,
 });
 
-export interface BuildingModel {
+/** Ce qu'un bâtiment montre dans un état: sa géométrie et les baies qui éclairent alors. */
+export interface BuildingLook {
   /** Géométrie fusionnée, origine au milieu de l'emprise, au sol; elle reste à la source. */
   readonly geometry: BufferGeometry;
-  readonly height: number;
   /** Ouvertures vitrées du rez-de-chaussée, dans le repère du bâtiment (m depuis le milieu de l'emprise). */
   readonly windows: readonly WindowLight[];
+  /** Rien n'éclaire dans cet état (maison vide), même si la vie du bourg l'allumerait. */
+  readonly dark: boolean;
+}
+
+/** Sommet d'un conduit qui peut fumer, dans le repère du bâtiment (m). */
+export interface ChimneyTop {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+export interface BuildingModel extends BuildingLook {
+  readonly height: number;
+  /** Variantes par état (`etats` de la fiche), chargées avec le modèle de base. */
+  readonly states: ReadonlyMap<string, BuildingLook>;
+  /** Conduits qui peuvent fumer (`fumee` de la fiche). */
+  readonly chimneys: readonly ChimneyTop[];
+}
+
+type Glazing = BuildingManifest['batiments'][string]['fenetres'][number];
+
+function windowsOf(list: readonly Glazing[]): WindowLight[] {
+  return list.map((w) => ({
+    x: w.x,
+    sill: w.appui,
+    z: w.z,
+    width: w.largeur,
+    height: w.hauteur,
+    nx: w.nx,
+    nz: w.nz,
+  }));
 }
 
 /** Ce que le rendu d'un lieu demande: le modèle d'un bâtiment de la carte, ou `null`. */
@@ -136,30 +167,46 @@ export class PlaceBuildings implements BuildingSource {
         });
         const url = urls[`${folder}${sheet.fichier}`];
         if (url === undefined) return;
+        // Un modèle (base ou variante) fusionné, `null` s'il manque ou s'il est abîmé.
+        const geometryOf = (file: string): Promise<BufferGeometry | null> => {
+          const at = urls[`${folder}${file}`];
+          if (at === undefined) return Promise.resolve(null);
+          return load(at).then(
+            (gltf) => mergeBuilding(gltf.scene.getObjectByName(sheet.noeud) ?? gltf.scene, index),
+            () => null,
+          );
+        };
+        const variants = Object.entries(sheet.etats ?? {});
         jobs.push(
-          load(url).then(
-            (gltf) => {
-              const node = gltf.scene.getObjectByName(sheet.noeud) ?? gltf.scene;
-              const geometry = mergeBuilding(node, index);
+          Promise.all([
+            geometryOf(sheet.fichier),
+            ...variants.map(([, s]) => geometryOf(s.fichier)),
+          ])
+            .then(([geometry, ...looks]) => {
+              // Modèle de base manquant: ce bâtiment garde ses volumes provisoires.
               if (geometry === null) return;
+              const states = new Map<string, BuildingLook>();
+              variants.forEach(([name, s], k) => {
+                const look = looks[k];
+                // Variante manquante: l'état montre le modèle de base, rien ne disparaît.
+                if (look === undefined || look === null) return;
+                states.set(name, {
+                  geometry: look,
+                  windows: windowsOf([...s.fenetres, ...(s.lueurs ?? [])]),
+                  dark: s.eteint === true,
+                });
+              });
               this.models.set(`${manifest.lieu}/${id}`, {
                 geometry,
                 height: sheet.hauteur,
                 // Fenêtres, puis devantures, portes à carreaux et vitraux: tout ce qui éclaire dehors.
-                windows: [...sheet.fenetres, ...(sheet.lueurs ?? [])].map((w) => ({
-                  x: w.x,
-                  sill: w.appui,
-                  z: w.z,
-                  width: w.largeur,
-                  height: w.hauteur,
-                  nx: w.nx,
-                  nz: w.nz,
-                })),
+                windows: windowsOf([...sheet.fenetres, ...(sheet.lueurs ?? [])]),
+                dark: false,
+                states,
+                chimneys: sheet.fumees ?? [],
               });
-            },
-            // Fichier manquant ou abîmé: ce bâtiment garde ses volumes provisoires.
-            () => undefined,
-          ),
+            })
+            .catch(() => undefined),
         );
       });
     }

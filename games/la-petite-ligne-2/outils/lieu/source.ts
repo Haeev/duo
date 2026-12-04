@@ -150,11 +150,22 @@ export interface FicheMeuble {
   readonly solid: boolean;
 }
 
+/** États et fumée d'une fiche de bâtiment, tels que le plan peut les citer. */
+export interface HabillageBatiment {
+  readonly etats: readonly string[];
+  readonly fumee: boolean;
+}
+
 /** Les données du jeu dont dépend la fabrication d'un lieu. */
 export interface Contexte {
   readonly meubles: ReadonlyMap<string, FicheMeuble>;
   /** Identifiants des fiches de bâtiments du lieu (`donnees/lieux/<lieu>/batiments/<id>.json`). */
   readonly fichesBatiments: ReadonlySet<string>;
+  /**
+   * Ce que le plan cite d'une fiche de bâtiment: ses états et s'il a un conduit qui fume. Absent
+   * (contexte de test): ces citations ne se contrôlent pas.
+   */
+  readonly habillages?: ReadonlyMap<string, HabillageBatiment>;
   /** Ensembles de meubles (`donnees-src/ensembles/<id>.json`), pour l'opération `poser-ensemble`. */
   readonly ensembles?: ReadonlyMap<string, Ensemble>;
 }
@@ -218,10 +229,19 @@ export function chargerContexte(lieu: string, paquet: string = PAQUET): Contexte
       solid: champ(fiche, 'solid') === true,
     });
   }
-  const fichesBatiments = new Set(
-    fichiersJson(path.join(dossierLieu(lieu, paquet), 'batiments')).map((name) =>
-      name.slice(0, -'.json'.length),
-    ),
-  );
-  return { meubles, fichesBatiments, ensembles: chargerEnsembles(paquet) };
+  const dossierBatiments = path.join(dossierLieu(lieu, paquet), 'batiments');
+  const habillages = new Map<string, HabillageBatiment>();
+  for (const name of fichiersJson(dossierBatiments)) {
+    const fiche = JSON.parse(readFileSync(path.join(dossierBatiments, name), 'utf8')) as unknown;
+    const etats = champ(fiche, 'etats');
+    const options = champ(fiche, 'options');
+    habillages.set(name.slice(0, -'.json'.length), {
+      etats: typeof etats === 'object' && etats !== null ? Object.keys(etats) : [],
+      fumee:
+        Array.isArray(options) &&
+        options.some((o) => champ(o, 'piece') === 'cheminee' && champ(o, 'fumee') === true),
+    });
+  }
+  const fichesBatiments = new Set(habillages.keys());
+  return { meubles, fichesBatiments, habillages, ensembles: chargerEnsembles(paquet) };
 }

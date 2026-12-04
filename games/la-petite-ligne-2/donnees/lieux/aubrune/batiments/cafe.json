@@ -73,12 +73,38 @@
     {
       "piece": "cheminee",
       "forme": "souche",
-      "position": 0.5
+      "position": 0.5,
+      "fumee": true
     },
     {
       "piece": "lucarne",
       "facade": "sud",
       "position": 0.5
     }
-  ]
+  ],
+  "etats": {
+    "endormi": {
+      "pourquoi": "le café fermé depuis le départ de Colette: devantures fermées de panneaux, enseignes déposées, volets clos",
+      "ouvertures": {
+        "sud": {
+          "rdc": ["vitrine-close", "porte", "vitrine-close"],
+          "etage": ["fenetre-close", "fenetre-close"]
+        },
+        "nord": {
+          "rdc": ["fenetre-close", "porte-service"],
+          "etage": ["fenetre-close", "fenetre-close"]
+        },
+        "est": {
+          "rdc": ["fenetre-close"],
+          "etage": ["fenetre-close"]
+        },
+        "ouest": {
+          "rdc": ["fenetre-close"],
+          "etage": ["fenetre-close"]
+        }
+      },
+      "sans": ["enseigne"],
+      "eteint": true
+    }
+  }
 }

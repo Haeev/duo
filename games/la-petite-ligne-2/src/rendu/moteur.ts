@@ -82,7 +82,8 @@ import {
 } from './lieu/eclairage';
 import { type TileStats, TiledPlace } from './lieu/grand-lieu';
 import { type ModelSource, PlaceScene } from './lieu/lieu';
-import { mapSignature, mapStates } from './lieu/presents';
+import { ChimneySmoke, smokeSources } from './lieu/fumees';
+import { buildingStates, mapSignature, mapStates } from './lieu/presents';
 import {
   fenceVolumes,
   fieldVolumes,
@@ -441,6 +442,12 @@ class Engine implements GameRenderer {
   private tiled: TiledPlace | null = null;
   /** Trains des événements du lieu (grand lieu dont un événement amène un train), `null` sinon. */
   private trains: TrainLayer | null = null;
+  /** Fumée des cheminées du lieu (rendu encré), `null` sans cheminée qui fume. */
+  private smoke: ChimneySmoke | null = null;
+  /** Option des effets: la fumée est-elle dessinée ? */
+  private smokeOn = true;
+  /** Opacité d'un bâtiment livré (effacé devant le joueur): sa fumée suit. Créée une fois. */
+  private readonly smokeOpacity = (id: string): number => this.tiled?.buildingOpacity(id) ?? 1;
   /** Véhicules de voie des joueurs (`lieu/vehicules.ts`), `null` dans un lieu qui n'en a pas. */
   private vehicles: RailVehicleLayer | null = null;
   private skittles: SkittlesLayer | null = null;
@@ -856,6 +863,8 @@ class Engine implements GameRenderer {
     this.renderer.shadowMap.enabled = shadows;
     this.daylight.setShadows(shadows, profile.shadows.mapSize);
     this.ink?.setPrecipitationShare(profile.precipitationShare);
+    this.smokeOn = profile.smoke;
+    this.smoke?.setEnabled(profile.smoke);
     // La taille du tampon est recalculée à la prochaine image.
     this.bufferWidth = 0;
   }
@@ -903,6 +912,8 @@ class Engine implements GameRenderer {
     this.vehicles = null;
     this.skittles?.dispose();
     this.skittles = null;
+    this.smoke?.dispose();
+    this.smoke = null;
     this.barriers = null;
     this.signature = Number.NaN;
     this.harvested = Number.NaN;
@@ -1003,6 +1014,15 @@ class Engine implements GameRenderer {
         this.groundAt,
       );
       this.scene.add(this.vehicles.root);
+    }
+    // Fumée des cheminées (rendu encré): les conduits des bâtiments livrés qui ont une fumée déclarée.
+    if (this.ink !== null && this.tiled !== null) {
+      const sources = smokeSources(place, this.tiled.chimneys());
+      if (sources.length > 0) {
+        this.smoke = new ChimneySmoke(sources, this.ink.uniforms);
+        this.smoke.setEnabled(this.smokeOn);
+        this.scene.add(this.smoke.mesh);
+      }
     }
     if (SkittlesLayer.wanted(place)) {
       this.skittles = new SkittlesLayer(
@@ -1142,6 +1162,8 @@ class Engine implements GameRenderer {
         this.vehicles = null;
         this.skittles?.dispose();
         this.skittles = null;
+        this.smoke?.dispose();
+        this.smoke = null;
         this.barriers = null;
       } else this.loadPlace(placeId);
     }
@@ -1181,10 +1203,14 @@ class Engine implements GameRenderer {
       // États des récoltables (souche, buisson cueilli...), cases du potager, meubles que
       // l'histoire n'a pas encore posés et portes qu'elle tient fermées: lus dans l'état déjà
       // transmis, les mêmes chez l'hôte et chez l'invité.
-      if (placeContent !== undefined)
+      if (placeContent !== undefined) {
         place.setStates(
           mapStates(look, placeContent, local, placeStates(look, placeContent, state)),
         );
+        // Bâtiments à états (volets clos d'une maison vide...): même lecture de la progression.
+        this.tiled?.setBuildingStates(buildingStates(look, placeContent));
+        this.smoke?.refresh();
+      }
       place.setDynamic([
         ...describeDynamic(view.content, state, undefined, placeContent, this.heldShown),
         ...(placeContent === undefined ? [] : fieldVolumes(view.content, placeContent, state)),
@@ -1304,6 +1330,15 @@ class Engine implements GameRenderer {
     }
     if (this.vehicles !== null && room === null)
       this.vehicles.occlude(dt, subjects, this.toCamera, this.vehicles.carrying(local));
+    // Fumée: les cheminées en vue qui fument, dans le budget de points du zoom (points du tampon).
+    this.smoke?.update(
+      look,
+      this.camera,
+      pose,
+      this.bufferWidth / Math.max(1, pose.width),
+      room === null,
+      this.smokeOpacity,
+    );
     this.updateFog(pose.width, imposed !== null && imposed.asInGame !== true);
     if (this.overview !== null) this.poseOverview(pose.x, pose.y, this.overview);
 
@@ -1629,6 +1664,8 @@ class Engine implements GameRenderer {
     this.vehicles = null;
     this.skittles?.dispose();
     this.skittles = null;
+    this.smoke?.dispose();
+    this.smoke = null;
     this.characters.dispose();
     this.daylight.dispose();
     this.table.geometry.dispose();

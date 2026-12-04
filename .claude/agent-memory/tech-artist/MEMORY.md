@@ -305,3 +305,13 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Lecture d'une texture dans le nuanceur de sommets des particules (`textureLod`): sert à arrêter pluie et neige sur un toit et à poser un impact au point touché, sans aucune lecture par point.
 - Mesurer une passe rare avec l'Atelier: page `pnpm atelier page`, puis dans Playwright `await import('/src/rendu/encre/reglages.ts')` rend le même module que le jeu (Vite): on y force le réglage (redessin à chaque image) et `atelierPilote.mesures()` donne appels et triangles de l'image.
 - Damier « pierre par pierre » de la neige sur un pavage: le tirage par numéro de morceau dessine les pierres; deux bruits de valeur en coordonnées monde (2 m et 40 cm) coupent les pierres en travers, le tirage par pierre ne vient que sous forte neige. Les joints sont sous le trait du contour: la neige qu'on y met ne se voit pas.
+
+## Bâtiments à états et fumée (2026-12-04, `assembleur.py` `etats`, `lieu/fumees.ts`)
+
+- Un état de bâtiment ne change que l'habillage des baies (volets, panneaux de devanture), pas la baie: mettre `fenetre-close` à la place de `fenetre` dans la liste change l'encombrement (1,5 m contre 2,3 m), donc les travées, les trous et les pierres semées. L'assembleur garde la mise en page de la base et pose `_vue` sur chaque élément; même graine et même `economie` que la base (sinon les tuiles changent).
+- Les bâtiments livrés d'un grand lieu sont dans les tuiles (`tuile.ts`), pas dans `PlaceScene`: changer d'état = `mesh.geometry = variante` (même matériau, même appel), plus la géométrie de `ModeledBuilding` pour les tuiles construites ensuite, plus `revision += 1` (carte d'abri).
+- Petites bouffées claires sur un mur clair: invisibles (contraste nul), pas un défaut de rendu. Le vérifier en rouge vif avec `depthTest = false` avant de chercher plus loin.
+- Fumée sous 8 000 points à la caméra du jeu (85 points par mètre): des bouffées rondes séparées font des bulles; une colonne en trapèze face caméra (bruit répétable 64 x 128 qui défile, bord net par `smoothstep`) remplit mieux les points payés. Compter l'aire avec le cosinus de la plongée (une hauteur se voit raccourcie).
+- Une colonne au-dessus d'un bâtiment effacé devant le joueur flotte en l'air: suivre l'opacité d'occultation du bâtiment (`buildingOpacity`).
+- Atelier par Playwright: la page garde 300 points pour le panneau; pour un canevas de 1 536 points, fenêtre de 1 836 et `taille` dans les options de `voir`. Un réglage se change à chaud par `await import('/src/rendu/lieu/reglages-fumees.ts')` (même module que le jeu), puis `atelier.pret()`.
+- `prettier --write` sur une liste qui contient le `README.md` du jeu le reformate: ne lui donner que ses propres fichiers.
