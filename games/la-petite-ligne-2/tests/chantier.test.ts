@@ -343,9 +343,18 @@ describe('chantier', () => {
     ]);
     restore('cuisine');
     restore('chambre');
-    expect(slates()).toEqual(['maison-chantier-cave', 'maison-chantier-troisieme-piece']);
+    // 2026-12-04: la salle d'eau exige la cuisine (`requires`), et son ardoise paraît avec le fait
+    // de la cuisine (comme les autres pièces à leur prérequis) puis part avec celui de la salle d'eau.
+    // L'attendu d'avant le lot de la salle d'eau ne la connaissait pas.
+    expect(slates()).toEqual([
+      'maison-chantier-cave',
+      'maison-chantier-salle-d-eau',
+      'maison-chantier-troisieme-piece',
+    ]);
     restore('troisieme-piece');
     restore('cave');
+    expect(slates()).toEqual(['maison-chantier-etage', 'maison-chantier-salle-d-eau']);
+    restore('salle-d-eau');
     expect(slates()).toEqual(['maison-chantier-etage']);
     restore('etage');
     expect(slates()).toEqual([]);

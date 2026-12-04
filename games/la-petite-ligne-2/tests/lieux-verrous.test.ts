@@ -12,6 +12,7 @@ import { insidePolygon } from '../src/simulation/lieux/zones';
 import { closedLocks, reachMask, zoneViews } from '../src/simulation/lieux/index';
 import { planToMap } from '../outils/plan-vers-lieu';
 import { dataFiles, newSim, withAssembly } from './aides';
+import { put, run, SOUTH } from './aides-noyau';
 
 const PLAN = fileURLToPath(new URL('../donnees/lieux/aubrune/plan.json', import.meta.url));
 
@@ -77,9 +78,24 @@ describe('verrous d’Aubrune (carte générée)', () => {
     process.stdout.write(
       `cases des actes suivants atteintes, verrous fermés: ${JSON.stringify(leaks)}\n`,
     );
-    // Seul le ponton du premier acte, qui avance sur la rivière (zone « r »), mord sur une zone
-    // suivante: ses cases appartiennent au premier acte à la génération. Rien d'autre.
-    expect(leaks).toEqual({ r: 11 });
+    // 2026-12-04: l'attendu était { r: 11 } et l'ancien commentaire l'attribuait au ponton. Relevé
+    // case par case sur le plan d'avant le lot du gué (2305e23c~1): les 11 cases étaient celles de la
+    // berge nord au droit du gué (x 180 à 185, y 130 à 132), tombées dans la zone « r » (acte 2). Ce
+    // lot a étendu la zone « b » du bourg (acte 1) jusqu'à la rangée 133 sur x 178 à 187, comme le dit
+    // la raison du gué dans eau-et-rail.json: ces cases sont maintenant au premier acte, donc aucune
+    // fuite. Le ponton, lui, est dans l'encoche de la zone « b » (x 201.5 à 206.5) et n'a jamais fui;
+    // son accès est vérifié par le test suivant (on marche jusqu'au bout).
+    expect(leaks).toEqual({});
+  });
+
+  it('le ponton du premier acte reste praticable: on marche de la place jusqu’à son bout', () => {
+    const walker = aubrune();
+    // Départ au nord du ponton, sur la place, puis tout droit vers le sud, verrous fermés.
+    put(walker, 0, 204.5, 127.5, SOUTH);
+    run(walker, 3, { moveX: 0, moveY: 1 });
+    const body = walker.world.players[0].body;
+    expect(body.x).toBeCloseTo(204.5, 1);
+    expect(body.y).toBeGreaterThan(130.5);
   });
 
   it('verrous ouverts (faits « aubrune.verrou.<id> »): toutes les zones et tous les nœuds sont atteints', () => {
