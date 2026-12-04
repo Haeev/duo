@@ -32,7 +32,7 @@
   {"id": "cafe-horloge", "type": "horloge-murale", "x": 5.5, "y": 0.5, "rotation": 0, "pourquoi": "l'heure des trains, derrière le comptoir: Colette la lit en servant"},
   {"id": "cafe-portrait", "type": "cadre-portrait", "x": 5.5, "y": 4.5, "rotation": 3, "pourquoi": "un portrait au-dessus de la table du fond (pas en y 3: il masquerait la fenêtre est)"},
   {"id": "cafe-tonnelet", "type": "tonnelet", "x": 0.5, "y": 4.5, "rotation": 0, "pourquoi": "le tonnelet de vin du pays, au coin de la salle, loin du soleil de la vitrine"},
-  {"id": "cafe-seau", "type": "seau", "x": 0.5, "y": 1.5, "rotation": 0, "pourquoi": "l'eau de la cuisinière, posée à côté d'elle"},
+  {"id": "cafe-seau", "type": "seau", "x": 1.5, "y": 1.5, "rotation": 0, "pourquoi": "l'eau de la cuisinière, posée au pied du plan de travail à côté du fourneau, pas devant sa porte"},
   {"id": "cafe-balai", "type": "balai", "x": 2.5, "y": 4.5, "rotation": 0, "pourquoi": "appuyé à côté de la porte, sans gêner l'entrée"},
   {"id": "cafe-tapis-de-sol", "type": "tapis-long", "x": 3.5, "y": 2.5, "rotation": 1, "pourquoi": "l'allée de la porte au comptoir: on s'y essuie les pieds"},
   {"id": "cafe-pendule", "type": "pendule", "x": 4.3, "y": 1.61, "rotation": 0, "on": "cafe-comptoir", "pourquoi": "la pendule du zinc, cadran vers la salle: les clients y lisent l'heure du train"},

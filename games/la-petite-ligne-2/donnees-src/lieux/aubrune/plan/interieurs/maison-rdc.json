@@ -38,7 +38,7 @@
   {"id": "maison-rdc-panier", "type": "panier-a-linge", "x": 9.5, "y": 2.5, "rotation": 0, "pourquoi": "au pied du lit, contre le mur est, hors du passage de la porte"},
   {"id": "maison-rdc-seau", "type": "seau", "x": 9.5, "y": 5.5, "rotation": 0, "pourquoi": "l'eau tirée à la pompe du jardin, posée à côté de la cuisinière"},
   {"id": "maison-rdc-tapis-de-sol", "type": "tapis-long", "x": 7.5, "y": 2.5, "rotation": 0, "pourquoi": "le passage de la porte vers la cuisine et le lit, là où l'on marche le plus"},
-  {"id": "maison-rdc-balai", "type": "balai", "x": 3.5, "y": 1.5, "rotation": 0, "pourquoi": "le balai du déblayage, laissé dans la chambre en ruine"},
+  {"id": "maison-rdc-balai", "type": "balai", "x": 3.5, "y": 0.5, "rotation": 0, "pourquoi": "le balai du déblayage, appuyé au mur nord de la chambre en ruine"},
   {"id": "maison-rdc-seau-gravats", "type": "seau", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "le seau des gravats de la chambre en ruine"},
   {"id": "maison-rdc-lampe", "type": "lampe-a-petrole", "x": 7.42, "y": 0.3, "rotation": 0, "on": "maison-table", "pourquoi": "la lampe du repas, au bout de la table côté mur: on y mange et on y lit le soir"},
   {"id": "maison-rdc-pain", "type": "corbeille-de-pain", "x": 6.95, "y": 0.38, "rotation": 0, "on": "maison-table", "pourquoi": "la miche du jour au milieu de la table"},
@@ -49,6 +49,7 @@
   {"id": "maison-chantier-chambre", "type": "ardoise-de-chantier", "x": 1.5, "y": 0.5, "rotation": 0, "when": [{"type": "remembered", "key": "aubrune.maison-du-garde.salle"}, {"type": "not", "condition": {"type": "remembered", "key": "aubrune.maison-du-garde.chambre"}}], "pourquoi": "contre le mur nord de la chambre, sous la future fenêtre que l'étape pose"},
   {"id": "maison-chantier-troisieme-piece", "type": "ardoise-de-chantier", "x": 2.5, "y": 6.5, "rotation": 2, "when": [{"type": "remembered", "key": "aubrune.maison-du-garde.chambre"}, {"type": "not", "condition": {"type": "remembered", "key": "aubrune.maison-du-garde.troisieme-piece"}}], "pourquoi": "contre le mur sud de la troisième pièce, hors de l'axe du passage vers la cuisine"},
   {"id": "maison-chantier-etage", "type": "ardoise-de-chantier", "x": 4.5, "y": 4.5, "rotation": 3, "when": [{"type": "remembered", "key": "aubrune.maison-du-garde.troisieme-piece"}, {"type": "not", "condition": {"type": "remembered", "key": "aubrune.maison-du-garde.etage"}}], "pourquoi": "au pied de l'escalier, côté troisième pièce: l'étage se bâtit après elle, on lit le devis en levant les yeux vers les trois marches"},
+  {"id": "maison-rdc-etagere", "type": "etagere-murale", "x": 9.5, "y": 2.5, "rotation": 3, "pourquoi": "l'étagère de la salle où l'on range ses affaires, au mur est près de la porte: la salle sert de chambre tant que la chambre est en ruine"},
   {"id": "maison-chantier-cave", "type": "ardoise-de-chantier", "x": 1.5, "y": 3.5, "rotation": 1, "when": [{"type": "remembered", "key": "aubrune.maison-du-garde.salle"}, {"type": "not", "condition": {"type": "remembered", "key": "aubrune.maison-du-garde.cave"}}], "pourquoi": "à côté de la trappe de la cave, dos aux gravats: on déblaie là où l'on descendra"}
  ],
  "points": [
@@ -63,5 +64,11 @@
  ],
  "jeu": {
   "rugs": [{"x": 6.9, "y": 3.3, "w": 1.1, "h": 1.4}]
- }
+ },
+ "exceptions": [
+  {"regle": "fonction", "sujet": "chambre", "raison": "la chambre est en ruine au début: son lit est celui que les joueurs posent après l'avoir restaurée; en attendant, on dort dans la salle commune"},
+  {"regle": "portes", "sujet": "maison-chantier-salle", "raison": "l'ouverture de 1 m au sud de l'escalier n'est que le second passage entre la salle et la chambre: la route de la porte à la chambre, à la cave et à l'étage est l'ouverture de 2 m au nord, restée libre; l'ardoise part quand la salle est faite"},
+  {"regle": "appui", "sujet": "maison-du-garde.pose-1", "raison": "le baquet de départ est au milieu de la salle: c'est la seule place où la règle de pose du jeu (porte à 1,25 m, meubles fixes) lui permet d'être remis après avoir été rangé; son modèle va devenir un baquet rond d'une case, à replacer alors contre un mur"},
+  {"regle": "portes", "sujet": "maison-du-garde.pose-1", "raison": "même raison: la seule place de remise du baquet touche le mètre devant l'escalier de l'étage; le passage de 2 m reste libre de part et d'autre"}
+ ]
 }

@@ -132,6 +132,22 @@
       "pourquoi": "le bouquet qu'elle prend aux fleurs de l'autel quand elles fanent"
     },
     {
+      "id": "marthe-rechaud",
+      "type": "rechaud",
+      "x": 0.5,
+      "y": 2.5,
+      "rotation": 1,
+      "pourquoi": "le réchaud où Marthe fait sa soupe aux herbes, dos au mur ouest entre son lit et sa table: elle mange à deux pas"
+    },
+    {
+      "id": "marthe-buches",
+      "type": "buches-d-interieur",
+      "x": 0.5,
+      "y": 3.5,
+      "rotation": 1,
+      "pourquoi": "les bûches du réchaud, rangées contre le mur ouest à côté de lui, entre le réchaud et la table"
+    },
+    {
       "id": "marthe-missel",
       "type": "pile-de-livres",
       "x": 1.5,

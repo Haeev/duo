@@ -171,9 +171,9 @@
       "id": "maison-rdc-balai",
       "type": "balai",
       "x": 3.5,
-      "y": 1.5,
+      "y": 0.5,
       "rotation": 0,
-      "pourquoi": "le balai du déblayage, laissé dans la chambre en ruine"
+      "pourquoi": "le balai du déblayage, appuyé au mur nord de la chambre en ruine"
     },
     {
       "id": "maison-rdc-seau-gravats",
@@ -319,6 +319,14 @@
         }
       ],
       "pourquoi": "au pied de l'escalier, côté troisième pièce: l'étage se bâtit après elle, on lit le devis en levant les yeux vers les trois marches"
+    },
+    {
+      "id": "maison-rdc-etagere",
+      "type": "etagere-murale",
+      "x": 9.5,
+      "y": 2.5,
+      "rotation": 3,
+      "pourquoi": "l'étagère de la salle où l'on range ses affaires, au mur est près de la porte: la salle sert de chambre tant que la chambre est en ruine"
     },
     {
       "id": "maison-chantier-cave",

@@ -25,7 +25,7 @@
   {"id": "ferme-logis-etagere", "type": "etagere-murale", "x": 3.5, "y": 0.5, "rotation": 0, "pourquoi": "les écuelles, à côté du plan de travail"},
   {"id": "ferme-logis-horloge", "type": "horloge-murale", "x": 4.5, "y": 0.5, "rotation": 0, "pourquoi": "l'horloge de la ferme, entre les fenêtres, vue de la table"},
   {"id": "ferme-logis-patere", "type": "patere", "x": 7.5, "y": 4.5, "rotation": 3, "pourquoi": "les vestes de travail, du côté de la porte"},
-  {"id": "ferme-logis-seau", "type": "seau", "x": 3.5, "y": 1.5, "rotation": 0, "pourquoi": "l'eau de la cuisine, devant le plan de travail"},
+  {"id": "ferme-logis-seau", "type": "seau", "x": 3.5, "y": 0.5, "rotation": 0, "pourquoi": "l'eau de la cuisine, contre le mur nord au bout du plan de travail, sous l'étagère: à portée de Margot, hors du passage"},
   {"id": "ferme-logis-buches", "type": "buches-d-interieur", "x": 0.5, "y": 2.5, "rotation": 0, "pourquoi": "le bois de la cuisinière, une case plus loin: la case devant elle reste libre"},
   {"id": "ferme-logis-caisse", "type": "caisse-de-legumes", "x": 0.5, "y": 3.5, "rotation": 0, "pourquoi": "les légumes du potager de la ferme"},
   {"id": "ferme-logis-tonnelet", "type": "tonnelet", "x": 0.5, "y": 4.5, "rotation": 0, "pourquoi": "le cidre de la ferme"},

@@ -22,8 +22,8 @@
       "type": "coffre",
       "x": 6.5,
       "y": 6.5,
-      "rotation": 3,
-      "pourquoi": "le coffre aux sacs de farine dans le coin sud-est, abordable par le nord"
+      "rotation": 2,
+      "pourquoi": "le coffre aux sacs de farine dans le coin sud-est, tourné vers le nord: on l'aborde par le nord, la caisse du son reste à côté de lui"
     },
     {
       "id": "moulin-portrait",
@@ -36,10 +36,10 @@
     {
       "id": "moulin-balai",
       "type": "balai",
-      "x": 5.5,
+      "x": 6.5,
       "y": 3.5,
       "rotation": 0,
-      "pourquoi": "la farine se balaie autour des meules"
+      "pourquoi": "la farine se balaie autour des meules: le balai est appuyé contre le mur est, sous le portrait"
     },
     {
       "id": "moulin-tabouret",
@@ -76,18 +76,18 @@
     {
       "id": "moulin-lampe",
       "type": "lampe-a-petrole",
-      "x": 6.5,
-      "y": 6.3,
-      "rotation": 3,
+      "x": 6.7,
+      "y": 6.5,
+      "rotation": 2,
       "on": "moulin-sacs",
       "pourquoi": "la lampe de Berthe, sur le coffre aux sacs"
     },
     {
       "id": "moulin-moutures",
       "type": "pile-de-livres",
-      "x": 6.5,
-      "y": 6.7,
-      "rotation": 3,
+      "x": 6.3,
+      "y": 6.5,
+      "rotation": 2,
       "on": "moulin-sacs",
       "pourquoi": "le livre des moutures: qui a apporté quoi, et combien"
     }

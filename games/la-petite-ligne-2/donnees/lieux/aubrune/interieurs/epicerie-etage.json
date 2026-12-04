@@ -168,6 +168,14 @@
       "pourquoi": "les cahiers de comptes d'Odette, qu'elle reprend au lit"
     },
     {
+      "id": "epicerie-etage-armoire",
+      "type": "armoire",
+      "x": 3.5,
+      "y": 7.5,
+      "rotation": 3,
+      "pourquoi": "l'armoire d'Odette contre la cloison est de sa chambre, façade vers le lit: ses robes et son linge de rechange, hors des fenêtres"
+    },
+    {
       "id": "epicerie-etage-odette-lampe",
       "type": "lampe-a-petrole",
       "x": 1.67,

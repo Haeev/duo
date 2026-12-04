@@ -23,9 +23,10 @@
  ],
  "meubles": [
   {"id": "mercerie-comptoir", "type": "comptoir-mercerie", "x": 2, "y": 1.5, "rotation": 0, "pourquoi": "le comptoir de Solange face à la porte du nord: on le voit en entrant"},
-  {"id": "mercerie-fauteuil", "type": "chaise", "x": 1.5, "y": 4.5, "rotation": 2, "pourquoi": "le fauteuil de coiffure au milieu du salon, face au nord: Jeanne coiffe à côté"},
-  {"id": "mercerie-armoire", "type": "armoire", "x": 5.5, "y": 5.5, "rotation": 0, "pourquoi": "l'armoire aux tenues au fond de la cabine: on essaie devant"},
-  {"id": "mercerie-miroir", "type": "miroir", "x": 5.5, "y": 4.5, "rotation": 2, "pourquoi": "la psyché au fond de la cabine, face au nord: on entre par la boutique et on se voit en face"},
+  {"id": "mercerie-fauteuil", "type": "chaise", "x": 1.5, "y": 4.5, "rotation": 3, "pourquoi": "le fauteuil de coiffure au milieu du salon, tourné vers le grand miroir: Jeanne se tient derrière lui"},
+  {"id": "mercerie-armoire", "type": "armoire", "x": 3.5, "y": 5.5, "rotation": 2, "pourquoi": "l'armoire aux tenues contre le mur sud du salon, tout près de la cabine: on prend la tenue et on va l'essayer"},
+  {"id": "mercerie-miroir", "type": "miroir", "x": 5.5, "y": 5.5, "rotation": 2, "pourquoi": "la psyché de la cabine, dos au mur sud au fond: on entre par la boutique et on se voit en face"},
+  {"id": "mercerie-miroir-salon", "type": "miroir", "x": 0.5, "y": 4.5, "rotation": 1, "pourquoi": "le grand miroir du salon, dos au mur ouest: Jeanne coiffe face à lui, on se voit pendant la coupe"},
   {"id": "mercerie-rubans", "type": "etagere-murale", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "les bobines et les rubans, à gauche en entrant"},
   {"id": "mercerie-boutons", "type": "etagere-murale", "x": 1.5, "y": 0.5, "rotation": 0, "pourquoi": "les boîtes de boutons, au-dessus du bout du comptoir"},
   {"id": "mercerie-patere", "type": "patere", "x": 5.5, "y": 0.5, "rotation": 0, "pourquoi": "les manteaux des clientes, près de la porte"},
@@ -34,7 +35,7 @@
   {"id": "mercerie-balai", "type": "balai", "x": 0.5, "y": 5.5, "rotation": 0, "pourquoi": "les cheveux se balaient au coin du salon"},
   {"id": "mercerie-tapis-de-sol", "type": "tapis-rond", "x": 2, "y": 4, "rotation": 0, "pourquoi": "sous le fauteuil de coiffure"},
   {"id": "mercerie-tabouret", "type": "tabouret-de-ferme", "x": 3.5, "y": 3.5, "rotation": 0, "pourquoi": "le tabouret où l'on attend son tour au salon"},
-  {"id": "mercerie-seau", "type": "seau", "x": 0.5, "y": 4.5, "rotation": 0, "pourquoi": "l'eau tiède du shampoing, à côté du fauteuil de coiffure"},
+  {"id": "mercerie-seau", "type": "seau", "x": 1.5, "y": 5.5, "rotation": 0, "pourquoi": "l'eau tiède du shampoing, au pied du mur sud près du fauteuil"},
   {"id": "mercerie-boites-boutons", "type": "boites-a-provisions", "x": 2.77, "y": 1.4, "rotation": 1, "on": "mercerie-comptoir", "pourquoi": "les boîtes de boutons, au bout du comptoir"},
   {"id": "mercerie-bouquet", "type": "bouquet", "x": 2, "y": 1.6, "rotation": 0, "on": "mercerie-comptoir", "pourquoi": "le bouquet de Solange au milieu du comptoir: une loge d'actrice garde toujours des fleurs"},
   {"id": "mercerie-patrons", "type": "pile-de-livres", "x": 2.35, "y": 1.65, "rotation": 0, "on": "mercerie-comptoir", "pourquoi": "les catalogues de patrons, ouverts aux clientes"}
@@ -46,5 +47,8 @@
  ],
  "porte": {"x": 3.5, "y": 0.5, "regard": 0},
  "escaliers": [],
- "jeu": {"style": "commerce"}
+ "jeu": {"style": "commerce"},
+ "exceptions": [
+  {"regle": "degagement", "sujet": "mercerie-miroir-salon", "raison": "le fauteuil de coiffure est tourné vers le miroir, à portée de main: au salon, on se regarde de près pendant la coupe, et Jeanne se tient derrière lui"}
+ ]
 }
