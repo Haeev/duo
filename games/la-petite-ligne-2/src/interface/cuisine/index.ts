@@ -458,6 +458,7 @@ export function createKitchen(
       case 'calendar_started':
       case 'crossing_bell':
       case 'collection_completed':
+      case 'trophy_granted':
       case 'collection_found':
       case 'collection_record':
       case 'comfort_changed':

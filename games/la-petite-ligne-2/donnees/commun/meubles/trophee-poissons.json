@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "trophee-poissons",
+  "name": "Truite sur planchette",
+  "model": "picture-oval",
+  "pourquoi": "Truite de l'étang sculptée sur une planchette de chêne, plaque de laiton gravée au nom du bief de la Vanne: le trophée d'un pêcheur, qui s'accroche au mur du café ou d'une salle commune. Modèle à faire: trophee-poissons, 0,5 x 0,05 x 0,25 m (accrochage).",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": true,
+  "series": null,
+  "bricks": [],
+  "deco": {
+    "layer": "wall",
+    "surface": false,
+    "where": "indoor",
+    "comfort": 3
+  },
+  "placement": {
+    "family": "mural",
+    "extent": 0.45
+  }
+}

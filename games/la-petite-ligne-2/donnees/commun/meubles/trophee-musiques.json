@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "trophee-musiques",
+  "name": "Boîte à musique",
+  "model": "mantel-clock",
+  "pourquoi": "Boîte de noyer à couvercle et manivelle de laiton qui rejoue la sonnerie de 5h12 de la halte: le souvenir des airs d'Aubrune. Modèle à faire: trophee-musiques, 0,3 x 0,2 x 0,15 m (posé sur un plateau).",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": true,
+  "series": null,
+  "bricks": [],
+  "deco": {
+    "layer": "top",
+    "surface": false,
+    "where": "indoor",
+    "comfort": 3
+  },
+  "placement": {
+    "family": "objet-pose",
+    "extent": 0.35,
+    "depth": 0.25
+  }
+}

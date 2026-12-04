@@ -16,6 +16,8 @@
   "solid": true,
   // true: les joueurs peuvent le poser chez eux (mode déco).
   "placeable": true,
+  // Pourquoi il existe, facultatif: l'objet attendu et son lien avec un lieu ou un habitant (brief de l'artiste).
+  "pourquoi": "Chaise de la salle commune, près de la table du repas.",
   // Série de meubles assortis ("cuisine-de-campagne", "gare"), ou null.
   "series": null,
   // Hauteur du plateau en m, facultative: ce qu'on y pose (champ "on" d'un objet de carte, voir

@@ -134,6 +134,15 @@ export function validateTimeAndBook(content: Content): string[] {
   const categories = new Set(book.categories.map((c) => c.id));
   const byItem = new Map<string, string>();
   const byRecipe = new Map<string, string>();
+  for (const category of book.categories) {
+    if (category.reward === null) continue;
+    const at = `commun/collections.json (${category.id})`;
+    const prop = content.props[category.reward.prop];
+    if (prop === undefined)
+      problems.push(`${at}: meuble trophée inconnu « ${category.reward.prop} »`);
+    else if (!prop.placeable)
+      problems.push(`${at}: le trophée « ${prop.id} » doit être posable (placeable)`);
+  }
   for (const entry of Object.values(book.entries)) {
     const at = `commun/carnet/${entry.id}.json`;
     if (!categories.has(entry.category))

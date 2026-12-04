@@ -28,6 +28,14 @@ export const COLLECTION_EVENTS = [
   }),
   /** Toutes les entrées d'une catégorie trouvées dans un lieu: le trophée. */
   v.strictObject({ type: v.literal('collection_completed'), category: IdSchema, place: IdSchema }),
+  /** Le trophée d'une collection complète est entré dans l'inventaire du logement (avis, son). */
+  v.strictObject({
+    type: v.literal('trophy_granted'),
+    category: IdSchema,
+    place: IdSchema,
+    housing: IdSchema,
+    prop: IdSchema,
+  }),
   /** Un insecte s'envole (joueur qui court): direction de fuite et vitesse, pour le rendu. */
   v.strictObject({
     type: v.literal('insect_fled'),

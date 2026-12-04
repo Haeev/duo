@@ -9,7 +9,9 @@ import type { Content } from '../../donnees/charger';
 import type { Album, CollectionEntryDef, Find, Rarity } from '../../donnees/schemas/collections';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { SEASONS, WEATHERS, type Season, type Weather } from '../../donnees/schemas/temps';
+import type { HousingState } from '../../etat/logement';
 import type { ReadonlyWorld } from '../../etat/monde';
+import { ensureHousings } from '../logement/etat';
 import type { SimContext } from '../noyau/systemes';
 import { calendarOf, inHours } from '../monde/calendrier';
 
@@ -93,10 +95,56 @@ export function recordFind(
   if (beaten) sim.emit({ type: 'collection_record', player, entry: entryId, value: record });
   if (before === undefined) {
     const all = entriesOf(sim.content, entry.category, entry.place);
-    if (all.every((e) => album.f[e.id] !== undefined))
+    if (all.every((e) => album.f[e.id] !== undefined)) {
       sim.emit({ type: 'collection_completed', category: entry.category, place: entry.place });
+      grantTrophy(sim, entry.category, entry.place);
+    }
   }
   return { first: before === undefined, mine };
+}
+
+/**
+ * Trophée d'une collection complète: le meuble que sa fiche de catégorie déclare (`reward`) entre
+ * dans l'inventaire du logement du lieu (à défaut, du premier lieu qui en a un), une seule fois par
+ * catégorie. Même chemin que le rangement du sac: `stock` du logement, posable par le mode déco.
+ */
+function grantTrophy(sim: SimContext, categoryId: string, placeId: string): void {
+  const reward = sim.content.book.categories.find((c) => c.id === categoryId)?.reward ?? null;
+  if (reward === null) return;
+  const album = albumOf(sim);
+  if (album.t?.includes(categoryId) === true) return;
+  const target = trophyHousing(sim, placeId);
+  if (target === null) return;
+  const { housing } = target;
+  housing.stock[reward.prop] = (housing.stock[reward.prop] ?? 0) + 1;
+  (album.t ??= []).push(categoryId);
+  sim.touch('place');
+  sim.touch('progress');
+  sim.emit({
+    type: 'trophy_granted',
+    category: categoryId,
+    place: target.placeId,
+    housing: target.housingId,
+    prop: reward.prop,
+  });
+}
+
+function trophyHousing(
+  sim: SimContext,
+  placeId: string,
+): { placeId: string; housing: HousingState; housingId: string } | null {
+  const ids = [placeId, ...Object.keys(sim.content.places).filter((id) => id !== placeId)];
+  for (const id of ids) {
+    const place = sim.content.places[id];
+    const pstate = sim.world.places[id];
+    if (place === undefined || pstate === undefined) continue;
+    const def = Object.values(place.housings)[0];
+    if (def === undefined) continue;
+    ensureHousings(sim.content, sim.world.players, place, pstate, sim.world.common.day);
+    const housing = pstate.housing?.[def.id];
+    if (housing !== undefined) return { placeId: id, housing, housingId: def.id };
+  }
+  return null;
 }
 
 /** Un habitant a parlé de cette entrée: le carnet montre ses conditions avant la première prise. */

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "trophee-recettes",
+  "name": "Pupitre de recettes",
+  "model": "music-stand",
+  "pourquoi": "Cahier de recettes ouvert sur un pupitre de bois, taché de beurre et de confiture, comme dans le fournil et les cuisines d'Aubrune. Modèle à faire: trophee-recettes, 0,5 x 0,4 x 1,2 m (au sol).",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": true,
+  "series": null,
+  "bricks": [],
+  "deco": {
+    "layer": "floor",
+    "surface": false,
+    "where": "indoor",
+    "comfort": 3
+  },
+  "placement": {
+    "family": "poste"
+  }
+}
