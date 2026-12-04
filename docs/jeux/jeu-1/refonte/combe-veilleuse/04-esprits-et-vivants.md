@@ -11,6 +11,7 @@ Quinze esprits, neuf vivants qui reviennent, Émile, plus le Contrôleur et douz
 - **Voix**: classe de babil d'Aubrune (low, bouncy, grumpy, soft, medium, shy, bright, high) plus un instrument propre.
 - **Présence**: planning de nuit en trois lignes (de 20 h 30 à 6 h). À **5 h** tous rejoignent le quai (T1) jusqu'à 5 h 12. Jamais de jour: les fenêtres sont fermées.
 - **Amitié**: 5 cœurs comme à Aubrune, +5 par première conversation de la nuit, +50 par étape de suite, **pas de cadeau-objet**: on offre une **vapeur** ou une **pose** (voir 08.9). Hygiène: les esprits ne la sentent pas (pas de malus d'odeur de leur part) mais commentent un joueur propre. Secrets à 2 et 4 cœurs (confidences, canal `chuchoté`).
+- **Tutoiement**: un esprit qui parle aux deux joueurs dit « vous » (07, conventions). Une réplique type qui tutoie est une ligne balisée (V) ou (C), adressée à un seul joueur; une confidence, lue sur le canal `chuchoté` par le seul porteur du Cornet, est une ligne (C).
 - **Règle des confidences** (reprise d'Aubrune, `ecriture-habitants.md`, « Ce qu'elles ne font pas »): aucune confidence ne cite une suite secondaire ni n'en donne la clé, aucune ne touche à 5 h 12, rien n'est résolu à la place des joueurs. Une confidence ne répète pas une scène: la phrase d'une scène reste dans la scène, la confidence dit autre chose.
 - **Murmure**: bruit de chaque esprit (0 à 2) indiqué en section 1; la somme par quartier guide les installations (02, mécanique 7).
 - **Billet**: un esprit dont l'affaire est dénouée reçoit un billet de voyageur; il peut **partir au prochain 5 h 12 ou rester**. Son bruit passe à 0 dès le billet reçu.
@@ -26,7 +27,7 @@ Quinze esprits, neuf vivants qui reviennent, Émile, plus le Contrôleur et douz
 | 4 | Anselme Arnaud | 61 | 1999 | facteur | Grand-Rue | la décharge d'un sac | flûte à bec, medium |
 | 5 | Zénaïde Calvet | 66 | 1996 | cuisinière de l'auberge | Grand-Rue | la fondue que personne n'a goûtée | tuba, bouncy |
 | 6 | Oscar Bastide | 59 | 1990 | buraliste | Grand-Rue | la dernière donne | trombone, grumpy |
-| 7 | Barthélemy Gouin | 77 | 1993 | veilleur de nuit | Grand-Rue | allumer encore | carillon, soft |
+| 7 | Barthélemy Gouin | 60 | 1993 | veilleur de nuit | Grand-Rue | allumer encore | carillon, soft |
 | 8 | Ernestine Maury | 69 | 1991 | docteure | Grand-Rue et Bains | l'ordonnance qui endort | verrillon, medium |
 | 9 | Gaétan Roche | 55 | 2006 | contremaître d'ardoisière | Écailles | la dernière fente | contrebasse, low |
 | 10 | Titouan | 9 | 1991 | élève | Écailles | un cache-cache sans « trouvé » | ocarina, high |
@@ -130,9 +131,9 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 - **Caractère**: gouailleuse, maternelle, jamais contente de ce qu'elle sert. Elle appelle les joueurs « mes poulets ». **Goûte avec les yeux et fait goûter aux autres.**
 - **Voix**: tuba (bouncy). Notes rondes, qui roulent.
 - **Répliques types**:
-  1. « Goûte-moi ça, mon poulet. Non, pas comme ça, avec le fond de la langue. »
+  1. « Goûtez-moi ça, mes poulets. Non, pas comme ça, avec le fond de la langue. »
   2. « Il manque un truc. Je ne sais pas quoi. C'est ça qui est bon. »
-  3. « Vingt ans que je tourne. Si je trouve, je m'arrête. Tu me vois m'arrêter? »
+  3. « Vingt ans que je tourne. Si je trouve, je m'arrête. Vous me voyez m'arrêter? »
 - **Où et quand**: cuisine de l'auberge G2 de 20 h 30 à 1 h; salle (service imaginaire) de 1 h à 5 h.
 - **Ce qui la retient**: elle mijote la **fondue des veilleurs** depuis son arrivée, en 1996, sans pouvoir y goûter. Tant que quelqu'un ne goûte pas pour elle, elle ne sait pas ce qui manque.
 - **Ce qui l'apaise**: le repas à deux postes (repas spécial) que vous cuisinez sous ses ordres et que vous mangez pour elle; la **dernière assiette** rendue vide par Perrine, sa petite-fille.
@@ -150,7 +151,7 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 - **Répliques types**:
   1. « Ça ne compte pas. J'ai éternué. »
   2. « Je ne triche pas: j'**anticipe** les cartes. »
-  3. « Si tu gagnes, je me souviens de tout. Si je gagne, c'est un bon souvenir pour tous. »
+  3. « Si vous gagnez, je me souviens de tout. Si je gagne, c'est un bon souvenir pour tous. »
 - **Où et quand**: salle de cartes (G5) de 20 h 30 à 3 h; salle de l'auberge (il se fait servir) de 3 h à 5 h.
 - **Ce qui le retient**: le 14 octobre 1987, au milieu d'une donne, un télégramme a interrompu la partie. Il menait « six à quatre ». Sa main est encore sur la table (cartes figées). Il n'a jamais accepté de savoir qui aurait gagné.
 - **Ce qui l'apaise**: reconstituer la donne (qui tenait quoi), la jouer à deux contre lui; **perdre avec grâce**: on lui offre **son excuse** (une des cinquante, choisie ensemble) pour qu'il puisse perdre en beauté.
@@ -162,12 +163,12 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 
 ### 2.7 Barthélemy Gouin, veilleur de nuit
 
-- **Âge**: 77 ans. **Au terminus depuis**: 1993. **Ce qu'il était**: veilleur de nuit et allumeur de veilleuses de la Grand-Rue de 1950 à 1987, puis tant qu'il a pu.
+- **Âge**: 60 ans environ. **Au terminus depuis**: 1993. **Ce qu'il était**: veilleur de nuit et allumeur de veilleuses de la Grand-Rue de 1950 à 1987, puis tant qu'il a pu.
 - **Caractère**: calme, lent, poétique, de longs silences. Il connaît **chaque veilleuse par son surnom** et leur parle. « On n'allume pas une veilleuse: on la réveille. »
 - **Voix**: carillon (soft). Notes limpides, très espacées.
 - **Répliques types**:
   1. « La nuit est longue. Elle est petite pour qui a une lumière. »
-  2. « Ne dis pas allumer. Dis... réveiller. Elle est timide, la Rosette. »
+  2. « Ne dis pas allumer. Dis... réveiller. Elle est timide, la Rosette. » (ligne balisée V ou C)
   3. « Je ne peux pas tenir une flamme. Je l'ai tenue longtemps. Je m'en souviens avec les doigts. »
 - **Où et quand**: placette G1 de 20 h 30 à 22 h; Grand-Rue de 22 h à 3 h; escalier vers le col de 3 h à 5 h.
 - **Ce qui le retient**: les veilleuses sont éteintes depuis des années: un esprit ne peut pas tenir une flamme, et les soupirs soufflent ce qu'on essaie d'allumer. Il attend des mains vivantes.
@@ -190,7 +191,7 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
   3. « J'ai signé un rapport. Si j'avais su que ça se lirait comme un reproche... »
 - **Où et quand**: dispensaire G4 de 20 h 30 à 23 h; sentier des Bains et source chaude B3 de 23 h à 3 h; ponton de 3 h à 5 h.
 - **Ce qui la retient**: elle a signé en septembre 1991, encore vivante, le **rapport de salubrité** qui déclarait « le village inhabitable la nuit » (neuf plaintes de bruit reçues depuis 1987): elle pense avoir fait partir tout le monde. Et elle ne peut pas dormir.
-- **Ce qui l'apaise**: la **tournée de la tisane** (cinq esprits à calmer, voir 06); entendre de la bouche de Julien, son neveu, que personne ne lui en veut; **dormir** dans le bain chaud (c'est son départ).
+- **Ce qui l'apaise**: la **tournée de la tisane** (cinq esprits à calmer, voir 06); entendre de la bouche de Julien, son neveu, que personne ne lui en veut; **dormir** dans le bain chaud (c'est son apaisement; elle peut ensuite monter au 5 h 12).
 - **Secrets**: *2 cœurs*: « J'écrivais mes ordonnances illisibles exprès. Les gens revenaient me demander ce que c'était, et j'en profitais pour les ausculter. » *4 cœurs*: « La nuit où j'ai signé, je suis allée m'asseoir sur la margelle du bassin et j'ai pleuré dedans. C'est pour ça que l'eau est salée. Non, c'est la roche. Mais je l'ai cru. »
 - **Liens**: Julien (neveu, vivant), Clothilde (amie, parties de dominos), Anselme (il portait les lettres de ceux qui partaient), Théophile (sa fièvre d'horaires).
 - **Aubrune**: Nour Belkacem, vétérinaire: « une collègue »; Odette (soupe prescrite à tout âge).
@@ -200,11 +201,11 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 ### 2.9 Gaétan Roche, contremaître d'ardoisière
 
 - **Âge**: 55 ans. **Au terminus depuis**: 2006. **Ce qu'il était**: contremaître de la carrière de 1975 à 1987, ensuite ouvrier seul.
-- **Caractère**: volubile, lyrique de l'ardoise, il explique tout à tout le monde. « Une ardoise, c'est un livre qui s'ouvre en deux. » Il tutoie tout le monde (« camarade »).
+- **Caractère**: volubile, lyrique de l'ardoise, il explique tout à tout le monde. « Une ardoise, c'est un livre qui s'ouvre en deux. » Il dit « camarades » à tout le monde.
 - **Voix**: contrebasse pizzicato (low). Notes rondes et profondes.
 - **Répliques types**:
   1. « Ça se fend dans le sens, camarade. Toujours dans le sens. Comme les histoires. »
-  2. « Regarde le délit: c'est le fil de la pierre. Si tu le suis, elle s'ouvre. Sinon, elle se vexe. »
+  2. « Regardez le délit: c'est le fil de la pierre. Si vous le suivez, elle s'ouvre. Sinon, elle se vexe. »
   3. « Bien fendu. Je ne l'ai dit qu'une fois dans ma vie. À une dalle. »
 - **Où et quand**: cabane E2 de 20 h 30 à 23 h; atelier de la fente E7 de 23 h à 4 h; carreau de 4 h à 5 h.
 - **Ce qui le retient**: la dernière fente. Le 14 octobre 1987, il fendait la **reine** (une ardoise de 2 m pour le clocheton du col) quand le télégramme est arrivé. Son fils Hugo, 14 ans, n'y est pas revenu le soir (il était au bal).
@@ -221,7 +222,7 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 - **Caractère**: meneur, fanfaron, **triche à cache-cache**, vexé si on dit « tu es là » avant 20. Peur secrète: être « trouvé pour de bon ».
 - **Voix**: ocarina (high). Trilles pressés.
 - **Répliques types**:
-  1. « C'est pas du jeu, tu as regardé avant 20! »
+  1. « C'est pas du jeu, tu as regardé avant 20! » (ligne balisée V ou C)
   2. « Je sais où est tout le monde. Je triche pas: je sais, c'est tout. »
   3. « Si on est trouvés, on doit partir. Alors je me cache bien. »
 - **Où et quand**: kiosque L1 de 20 h 30 à 22 h; cachettes des quatre quartiers de 22 h à 5 h (jouer 02, mécanique 3).
@@ -240,8 +241,8 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 - **Caractère**: curieuse, sérieuse, pose des « pourquoi » à chaque phrase, **compte avec des sauts** (« 1, 2, 3, 17, 18, 20 »), voit à travers les mensonges des adultes.
 - **Voix**: kazoo (high). Un petit zézaiement musical.
 - **Répliques types**:
-  1. « Pourquoi tu dis qu'il est pas là, alors qu'il est là? »
-  2. « Un, deux, trois, dix-sept, vingt. J'ai fini. Cherche. »
+  1. « Pourquoi tu dis qu'il est pas là, alors qu'il est là? » (ligne balisée V ou C)
+  2. « Un, deux, trois, dix-sept, vingt. J'ai fini. Cherche. » (ligne balisée V ou C)
   3. « J'entends le train. Il passe tous les soirs. Il me dit coucou. »
 - **Où et quand**: avec Titouan.
 - **Ce qui la retient**: voir Titouan.
@@ -258,7 +259,7 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 - **Voix**: harmonium (medium). Accords tenus, très « maîtresse d'école ».
 - **Répliques types**:
   1. « Un mot, une idée, un point. Recommencez. »
-  2. « Tu as dit "je pense que": on pense toujours que. Dis simplement ce que tu penses. »
+  2. « Vous avez dit "je pense que": on pense toujours que. Dites simplement ce que vous pensez. »
   3. « Présent. Absent. Présent. Il me manque quelqu'un. Il me manque toujours quelqu'un. »
 - **Où et quand**: école L5 de 20 h 30 à 1 h (leçon aux enfants); jardin des tilleuls de 1 h à 5 h.
 - **Ce qui la retient**: la dictée du 8 janvier 1991, **interrompue**; l'appel de classe qui n'a pas de bouclage; elle se sent responsable de ses deux élèves.

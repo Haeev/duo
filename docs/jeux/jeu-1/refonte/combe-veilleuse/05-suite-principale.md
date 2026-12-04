@@ -139,7 +139,7 @@ Objectif de l'acte: comprendre où on est et voir pour la première fois ce que 
 - **Ce qu'on fait**: scène: tous les esprits se rangent sur le quai; Théophile annonce. À 5 h 12, la **voie de brume** fleurit au-delà du heurtoir; **un autorail crème passe en trombe sans s'arrêter**, le Contrôleur salue du marchepied. Un soupir général: « Il m'a salué. Il est passé. » Aglaé inscrit une réclamation.
 - **Chacun**: la Veilleuse voit l'autorail, le Contrôleur et ses gestes; le Cornet entend le roulement, le sifflet et les commentaires (chuchotés par Oscar: « Il ralentit toujours à l'endroit où personne ne peut monter. »).
 - **Récompense**: la photo « Le terminus à 5 h 12 » (collection), l'**onglet des voyageurs** du carnet. **Fait**: `combe.acte1.fini`. **Débloque**: l'acte 2 par le mot d'Émile n° 2 (« Maintenant, écoutez. »).
-- **Rattrapage**: manqué ou dormi, la scène se rejoue la nuit suivante (tout est répété chaque nuit); l'étape se franchit dès qu'un joueur l'a vue.
+- **Rattrapage**: manqué ou dormi, la scène se rejoue la nuit suivante (tout est répété chaque nuit); l'étape se franchit dès que la scène a été vue à deux, au quai.
 - **Dialogue**: D-05.
 
 ## 4. Acte 2: « Le dernier soir » (environ jours 3 à 5, 1 h 35)
@@ -166,7 +166,7 @@ Objectif de l'acte: découvrir **pourquoi les vivants sont partis** (« On ne s'
 
 ### A2.3 `registre` (Anselme, poste G3; 12 min)
 - **Objectif**: « Trouve le registre de réexpédition dans le tiroir du comptoir de la poste. »
-- **Ce qu'on fait**: le registre est dans le tiroir du comptoir de la poste (jour); la clé du casier n° 31, sur le crochet derrière le comptoir, n'y sert pas encore (elle sert à la suite « Le facteur qui ne sait pas », `le-casier-31`). Le registre indique pour chaque famille l'adresse de réexpédition: **31 familles, 31 départs de 1987 à 2004**; dernière note: « Merci pour votre accueil. Désolés pour le bruit. » De nuit, Anselme parle de sa tournée. Parmi les départs: « Arnaud, Mme Josette et Lucie, 11 ans: réexpédier à Hautefonte ». Le joueur peut faire le lien avec Lucie d'Aubrune, ou pas (aucune conséquence ici).
+- **Ce qu'on fait**: le registre est dans le tiroir du comptoir de la poste (jour); la clé du casier n° 31, sur le crochet derrière le comptoir, n'y sert pas encore (elle sert à la suite « Le facteur qui ne sait pas », `le-casier-31`). Le registre indique pour chaque famille l'adresse de réexpédition: **31 familles, 31 départs de 1987 à 2004**; dernière note: « Merci pour votre accueil. Désolés pour le bruit. » De 1999 à 2004, les dernières lignes sont d'une autre écriture: celle du facteur de Pied-de-Combe, qui montait deux fois par semaine (Anselme, facteur jusqu'en 1999, est arrivé au terminus cette année-là). De nuit, Anselme parle de sa tournée. Parmi les départs: « Arnaud, Mme Josette et Lucie, 11 ans: réexpédier à Hautefonte ». Le joueur peut faire le lien avec Lucie d'Aubrune, ou pas (aucune conséquence ici).
 - **Récompense**: pièce n° 2 « 31 familles, la dernière en 2004 »; amitié d'Anselme (+50); ouverture de la suite « Le facteur qui ne sait pas » (06). **Rattrapage**: aucun.
 
 ### A2.4 `livre-d-or` (Zénaïde, auberge G2; 15 min)
@@ -222,7 +222,7 @@ Objectif: rencontrer Émile, comprendre la règle des deux et la vérité sur le
 
 ### A3.3 `emile-descend` ⚑ scène (nuit; 10 min)
 - **Objectif**: « Monte dans le château d'eau: Émile Lacombe est là, enfin. »
-- **Ce qu'on fait**: l'escalier de fonte, la guérite en haut: un vieil homme, une pipe éteinte, un lit de camp, une longue-vue, **une pile de brouillons de lettres** (les copies carbone) sur la table. Premier échange (D-08). Émile **descend sur le quai avec les joueurs**: il demande: « Qui de vous deux tient le Cornet? » On lui **prête** le Cornet: il entend **les voyageurs** pour la première fois en trente ans. « Je vous entends. » Aglaé: « Trente ans, deux mois, quatre jours. » Émile prend la parole: l'**annonce du retard**.
+- **Ce qu'on fait**: l'escalier de fonte, la guérite en haut: un vieil homme, une pipe éteinte, un lit de camp, une longue-vue, **une pile de brouillons de lettres** (les copies carbone) sur la table. Premier échange (D-08). Émile **descend sur le quai avec les joueurs**: il demande: « Qui de vous deux tient le Cornet? » On lui **prête** le Cornet: il entend **les voyageurs** pour la première fois en trente ans. « Je vous entends. » Aglaé: « Trente ans. Et le compte des jours, que je tiens. » Émile prend la parole: l'**annonce du retard**.
 - **Chacun**: l'un lui prête le Cornet (c'est le moment le plus fort du lieu: on retient son souffle), l'autre, à la Veilleuse, **voit** les voyageurs lui répondre.
 - **Récompense**: amitié des voyageurs (+30). **Débloque**: A3.4. **Fait**: `combe.emile.descend`.
 - **Rattrapage**: aucun.
@@ -232,13 +232,13 @@ Objectif: rencontrer Émile, comprendre la règle des deux et la vérité sur le
 - **Objectif**: « Prends un thé avec Émile au wagon: il a quatre cents lettres à t'expliquer. »
 - **Ce qu'on fait**: scène du thé: Émile raconte (D-10): les **417 lettres** de trente ans (aux anciens de la Compagnie, aux petites annonces; 416 sont revenues, il en tient le compte par Anatole), la règle des deux (article 1), le **wagon** préparé, **pourquoi pas Firmin** (« Il aurait dit oui, et il aurait laissé son quai »), **pourquoi vous**: il montre à l'écran les deux réponses des joueurs à la petite annonce (cahier 6.1), et l'on y lit la même ligne, écrite deux fois. Il remet **le Règlement de la halte de nuit** et **la clé de la maison du chef de gare** (la porte d'entrée; l'étage a sa propre clé, voir A5.6).
 - **Chacun**: l'un tient la Veilleuse (voit Émile s'émouvoir), l'autre le Cornet (entend ses murmures, que l'autre ne peut lire).
-- **Récompense**: le **Règlement** (page du carnet « Remettre la halte en service »), la clé de T10. **Débloque**: A3.5, A3.6.
+- **Récompense**: le **Règlement** (page du carnet « Remettre la halte en service »), la clé de T10. **Fait**: `combe.reglement.remis` (prérequis des visites de Firmin, Marthe, Ambroise et Valcourt en A4.1). **Débloque**: A3.5, A3.6.
 - **Rattrapage**: aucun.
 - **Dialogue**: D-10.
 
 ### A3.5 `les-voyageurs-d-en-haut` (nuit; 5 min, les salutations comptées dans leurs suites)
 - **Objectif**: « Salue les voyageurs des Écailles et des Tilleuls: sept personnes t'attendent. »
-- **Ce qu'on fait**: les Écailles et les Tilleuls s'ouvrent. Chaque salutation **est** la première étape de la suite correspondante (06): Amédée (`la-baguette`, Le dernier bal; Joseph et Léontine sur leurs bancs y sont présentés), Titouan et Mélie (`on-joue`, Le dernier cache-cache; Clothilde y est présentée), Gaétan (`la-reine`, La dernière fente). **L'étape se franchit dès la première salutation**; les autres restent proposées, sans double présentation.
+- **Ce qu'on fait**: les Écailles et les Tilleuls s'ouvrent. Chaque salutation **est** la première étape de la suite correspondante (06): Amédée (`la-baguette`, Le dernier bal; Joseph et Léontine sur leurs bancs y sont présentés), Titouan et Mélie (`on-joue`, Le dernier cache-cache; Clothilde y est présentée), Gaétan (`l-atelier`, La dernière fente). **L'étape se franchit dès la première salutation**; les autres restent proposées, sans double présentation.
 - **Chacun**: partage libre; les deux peuvent se retrouver pour comparer.
 - **Récompense**: ouverture de **cinq suites** (06): le bal, le cache-cache, la fente, l'ordonnance (Ernestine, au dispensaire) et le coup de sifflet (Théophile, au quai: une réplique, sans étape de présentation); les **cachettes de cache-cache**; le chantier de la **crémaillère**; amitié de chacun (+50) à sa salutation. **Rattrapage**: aucun.
 
@@ -267,19 +267,19 @@ Le **Règlement de la halte de nuit** liste ce qu'il faut pour que l'autorail s'
 | 8 | la répétition à deux | A5.3 |
 
 ### A4.1 `tour-des-trois-gares`: « Le tour des trois gares » (jour; trois voyages; 45 min)
-- **Déclencheur**: `combe.acte3.fini`; le Règlement ouvert.
+- **Déclencheur**: `combe.acte3.fini`; le Règlement remis (`combe.reglement.remis`).
 - **Objectif**: « Redescends la ligne: Aubrune te doit une flamme, Hautefonte une signature. »
 - **Ce qu'on fait**: reprendre le train vers **Aubrune** (A4.1a), puis **Hautefonte** (A4.1b), puis retour à Combe. La page « Courses de la ligne » du carnet liste chaque visite **avec ses prérequis** (tableau ci-dessous): une visite dont les prérequis manquent y est grisée, avec ce qui manque (« Il faut d'abord avoir rencontré Célestin »). **L'étape se clôt quand toutes les visites dont les prérequis sont remplis sont faites**; les autres restent ouvertes à la page « Courses » et se font plus tard, par un nouveau voyage.
 
 | Visite | Ce qu'on rapporte | Prérequis |
 |---|---|---|
-| Firmin (Aubrune) | la **flamme d'Aubrune** et **deux coquilles** d'œuf de lumignon | le Règlement (A3.4) |
+| Firmin (Aubrune) | la **flamme d'Aubrune** et **deux coquilles** d'œuf de lumignon | Règlement remis (`combe.reglement.remis`, A3.4) |
 | Lucie (Aubrune) | la copie de la **décharge** du sac de Combe, avec un mot de sa main (suite « Le facteur », `la-decharge`) | la carte du casier 31 lue (`combe.facteur.carte`) |
-| Marthe (Aubrune) | la **méthode de la cloche** | le Règlement |
+| Marthe (Aubrune) | la **méthode de la cloche** | Règlement remis (`combe.reglement.remis`) |
 | Marthe (Aubrune) | la **réponse à Célestin** (carte postale avec le « h ») | Célestin rencontré (`combe.sifflet.plaque`, A4.2) |
-| Ambroise (Aubrune) | le **cran d'arrêt** | le Règlement |
+| Ambroise (Aubrune) | le **cran d'arrêt** | Règlement remis (`combe.reglement.remis`) |
 | Alphonse Corbière (Hautefonte) | le **contre-ordre** (suite « Le coup de sifflet », `le-contre-ordre`) | le télégramme lu au bureau T3 (`combe.sifflet.bureau`) |
-| Valcourt (Hautefonte) | la **lettre de regrets** pour Aglaé | le Règlement |
+| Valcourt (Hautefonte) | la **lettre de regrets** pour Aglaé | Règlement remis (`combe.reglement.remis`) |
 | Bureau 512 (Hautefonte) | la **flamme de Hautefonte** | une coquille libre (visite de Firmin faite) |
 | Zita Marchetti (Hautefonte, Le Moineau Gris) | l'étape `la-reine` du Dernier bal (06.1) | `hautefonte.zita.promesse` et `combe.bal.deux-bancs` (le carnet de bal a nommé Zita) |
 
@@ -368,7 +368,7 @@ Le **Règlement de la halte de nuit** liste ce qu'il faut pour que l'autorail s'
 ### A5.6 `matin-apres` (jour; 8 min)
 - **Objectif**: « Redescends au quai: Émile veut te parler. »
 - **Ce qu'on fait**: matin: les premières fumées (les poêles des vivants déjà installés). **Jacqueline** arrive par la Porte basse avec une valise: installée au buffet depuis que le Terminus est à 2 ou moins, elle est redescendue la veille chercher ses affaires et reste pour de bon (D-43: « Elle est revenue. Avec une valise, cette fois. »); elle ouvre l'**étage** de la maison du chef de gare avec la clé de sa chambre d'enfant (04 3.1). Émile (D-43) annonce qu'il a écrit à Aubrune: **samedi**, le train des retours amènera ceux qu'on a invités.
-- **Les matins suivants, jusqu'au samedi**: chaque matin, s'il en reste, **un vivant d'une suite pas encore jouée** monte à la Porte basse (règle 5 de 04, section 3), dans l'ordre des suites ouvertes: scène d'arrivée de 3 minutes (« On voit de la fumée depuis Pied-de-Combe. Je suis venu voir qui a rallumé. »); si sa suite se joue ensuite, l'étape d'accueil se franchit en lui parlant. Le mot d'Émile compte les jours jusqu'au samedi (« Plus que trois matins. Le thé sera prêt. »).
+- **Les matins suivants, jusqu'au samedi**: chaque matin, s'il en reste, **un vivant d'une suite pas encore jouée** monte à la Porte basse (règle 5 de 04, section 3), dans l'ordre des suites ouvertes: scène d'arrivée de 3 minutes (« On voit de la fumée depuis Pied-de-Combe. Je suis venu voir qui a rallumé. »); si sa suite se joue ensuite, l'étape d'accueil se franchit en lui parlant. Le mot d'Émile compte les jours jusqu'au samedi de la Grande Veillée (« Plus que [n] matins. Le thé sera prêt. », n recalculé chaque matin).
 - **Récompense**: la maison du chef de gare passe au **rez-de-chaussée habitable** (récompense du coup de sifflet) et son étage s'ouvre. **Fait**: `combe.acte5.fini`.
 
 ## 8. Épilogue: « La Grande Veillée » (samedi, environ 1 h)

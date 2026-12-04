@@ -67,7 +67,7 @@ Repris de 05 §0.1, découpé comme la question 9 du cahier (cible: 15 h). Les s
 | **Total des étapes** | 440 + 417 minutes (les huit suites) | **14 h 17** (14 h 22 avec `la-reine`) |
 | Hors total | fêtes, veilleuses rejouées, cache-cache libre, cartes, collections, déco; les trajets entre étapes, les repas, le sommeil et l'attente de la nuit ne sont pas comptés | à mesurer au prototype |
 
-La cible de 15 h du cahier est tenue (14 h 17 à 14 h 22 d'étapes, plus la vie quotidienne hors total). Les trois suites facultatives sont comprises dans le total; un duo qui ne fait que l'obligatoire joue environ 11 h 45 à 12 h 15 avant la Grande Veillée.
+La cible de 15 h du cahier est tenue (14 h 17 à 14 h 22 d'étapes, plus la vie quotidienne hors total). Les trois suites facultatives sont comprises dans le total; un duo qui ne fait que l'obligatoire joue environ 10 h 45 à 11 h 15 avant la Grande Veillée (11 h 45 à 12 h 15 avec elle).
 
 ## 5. Une journée et une nuit types à deux (séance de 75 minutes, au milieu du jeu)
 

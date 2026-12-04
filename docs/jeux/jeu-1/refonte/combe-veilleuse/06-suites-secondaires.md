@@ -81,7 +81,7 @@ Huit suites, plus les retardataires (post-histoire). **Cinq billets sont obligat
 |---|---|---|---|---|
 | `la-main-figee` (5 min) | « Oscar a quitté sa partie en 1987: sa main est encore sur le zinc. » | tabac G5, nuit | l'un voit les cinq cartes (des silhouettes), l'autre entend Oscar jurer qu'il gagnait | amitié |
 | `les-temoins` (20 min) | « Interroge les trois témoins de la dernière donne: Théophile, Zénaïde, Anselme. » | Terminus, auberge, poste, nuit | **frise du jour** (4 moments, de 21 h 25 à 21 h 40, quand l'annonce du télégramme interrompt la partie comme elle interrompt la valse): objets (la carte retournée sous le poêle, le jeton de la dernière mise, la tasse renversée, le télégramme) et témoignages (Théophile `exacte`, Zénaïde `enjolivée`, Anselme `à trous`, répartis selon la règle des frises) | la donne reconstituée: qui tenait quoi |
-| `la-donne` ⚑ (12 min) | « Rejoue la dernière donne contre Oscar: vous gagnez à cinq plis. » | tabac, nuit | **Tour de voie**: l'un voit les gestes d'Oscar (il tape l'ardoise quand il a de l'ambre), l'autre entend son bluff (chuchoté: « J'ai que des petites »): on croise | **Oscar perd, de justesse**; il tourne le dos, « ça ne compte pas » |
+| `la-donne` ⚑ (12 min) | « Rejoue la dernière donne contre Oscar: gagne à cinq plis. » | tabac, nuit | **Tour de voie**: l'un voit les gestes d'Oscar (il tape l'ardoise quand il a de l'ambre), l'autre entend son bluff (chuchoté: « J'ai que des petites »): on croise | **Oscar perd, de justesse**; il tourne le dos, « ça ne compte pas » |
 | `l-excuse` (5 min) | « Aide Oscar à perdre avec grâce: choisis-lui une excuse. » | tabac, nuit | cinq excuses à choisir (« le soleil dans l'œil » à « un courant d'air dans la botte », et « Elle avait de meilleures cartes. »); **toute excuse donne le billet**; « Elle avait de meilleures cartes. », la seule qui n'en soit pas une, ajoute la réplique de la scène sur Gisèle (D-65) | billet d'Oscar; **le jeu de cartes de Gisèle**. Fait `combe.donne.excuse` |
 | `honorine` (comptée dans l'épilogue) | « Attends la Grande Veillée: Honorine d'Aubrune veut jouer. » | Grande Veillée | **Veillée n° 14** comique: Honorine triche mieux (« Elle triche *mieux*! ») | une **cagnotte** de vieilles pièces |
 
@@ -99,12 +99,12 @@ Huit suites, plus les retardataires (post-histoire). **Cinq billets sont obligat
 | `la-classe` (20 min) | « Clothilde sait pourquoi le jeu n'a jamais fini: aide-la à retrouver la dictée du 8 janvier. » | école L5, nuit | **frise du jour** (la classe, 4 moments): cahier d'appel, dictée inachevée, poêle, la bille | la dictée finie: « Demain, le train... » complétée avec les enfants; vérité: **le chercheur était Roland, 12 ans, qui est parti le lendemain**. Fait `combe.cachecache.classe` |
 | `le-chercheur` (5 min) | « Attends au crépuscule à la Porte basse: Roland monte voir les lumières. » | Porte basse, crépuscule qui suit `combe.cachecache.classe` | accueil de **Roland Gouin** (« J'étais à dix-neuf ») | Roland vient chaque soir jusqu'à la Veillée |
 | `la-grande-cachette` ⚑ (8 min) | « Emmène Roland à la 41e cachette: il doit compter jusqu'à vingt. » | école, sous l'escalier, nuit (Roland veille jusqu'à la fin) | **Veillée n° 8** (enfants ↔ Roland): Roland compte jusqu'à vingt, les joueurs relaient en alternant; « Trouvé! » (le geste: la main tendue; un appui de chacun, la cachette pour cible); Titouan: « On joue encore! » | **billets pour plus tard** (Titouan et Mélie); les enfants choisissent de rester pour jouer encore. Fait `combe.cachecache.grande-cachette` |
-| `la-craie` (8 min) | « Aide Clothilde à passer sa craie: Margaux monte voir sa tante. » | Porte basse au crépuscule qui suit `combe.cachecache.grande-cachette`, puis école, nuit | Margaux monte avec son fils **Paul**, qui voit les enfants et devient leur camarade; **Veillée n° 9** (Clothilde ↔ Margaux) | billet de Clothilde; Éveil des Écailles; **école rouverte** quand Margaux s'installe |
+| `la-craie` (8 min) | « Aide Clothilde à passer sa craie: Margaux monte voir sa grand-tante. » | Porte basse au crépuscule qui suit `combe.cachecache.grande-cachette`, puis école, nuit | Margaux monte avec son fils **Paul**, qui voit les enfants et devient leur camarade; **Veillée n° 9** (Clothilde ↔ Margaux) | billet de Clothilde; Éveil des Écailles; **école rouverte** quand Margaux s'installe |
 
 - **Récompenses**: le jeu de **cache-cache** permanent (02), billes de verre (6 couleurs), l'école. Roland s'installe (poste G3) dès que la Grand-Rue est à 2 ou moins; Margaux et Paul (école L5) dès que les Tilleuls sont à 2 ou moins (le bal fini).
 - **Rattrapage**: la 41e cachette se trouve de toute façon (indice à chaque partie); les enfants ne partent jamais contre leur gré.
 
-## 6. L'ordonnance du lac (Ernestine; Julien; Clothilde)
+## 6. L'ordonnance du lac (Ernestine; Julien)
 
 - **S'ouvre quand**: A3.5. **Durée**: 46 min (5 + 10 + 15 + 8 + 8). **Billet**: Ernestine. **Mécaniques**: tournée de la tisane (vapeur), 4 (interprètes), source chaude.
 
@@ -121,11 +121,11 @@ Huit suites, plus les retardataires (post-histoire). **Cinq billets sont obligat
 
 ## 7. La dernière fente (Gaétan; Hugo)
 
-- **S'ouvre quand**: A3.5 (la salutation de Gaétan est l'étape `la-reine`). **Durée**: 55 min (5 + 10 + 12 + 10 + 10 + 8). **Billet**: Gaétan. **Mécaniques**: 4. **Gestes**: fendre à deux, porter à deux.
+- **S'ouvre quand**: A3.5 (la salutation de Gaétan est l'étape `l-atelier`). **Durée**: 55 min (5 + 10 + 12 + 10 + 10 + 8). **Billet**: Gaétan. **Mécaniques**: 4. **Gestes**: fendre à deux, porter à deux.
 
 | Étape | Objectif affiché | Où et quand | Ce que fait chacun | Objets, récompense |
 |---|---|---|---|---|
-| `la-reine` (5 min) | « Gaétan t'attend à l'atelier: il lui reste une ardoise à fendre. » | E7, nuit (salutation d'A3.5) | l'un voit la grande dalle et le ciseau planté, l'autre entend l'histoire | amitié |
+| `l-atelier` (5 min) | « Gaétan t'attend à l'atelier: il lui reste une ardoise à fendre. » | E7, nuit (salutation d'A3.5) | l'un voit la grande dalle et le ciseau planté, l'autre entend l'histoire | amitié |
 | `trois-petites` (10 min) | « Apprends à fendre: trois petites ardoises d'abord. » | carreau E1, nuit | **fente à deux**, avec le maillet et le ciseau de l'atelier E7 (prêtés, ils restent à l'atelier): la Veilleuse **voit la main de Gaétan tracer le délit** (le fil de la pierre) et place le ciseau; le Cornet **entend le compte** (« un, deux, trois! ») et frappe au maillet; on avance de trois coups | trois ardoises fines (posables en décor) |
 | `la-forge` (12 min) | « Rallume la forge de la carrière: le son attirera quelqu'un. » | forge E4, jour | chantier de jour: recoudre le soufflet crevé (2 sangles de cuir de la remise T6, fil de l'armoire T4), puis rallumer le foyer | forge en état; **Hugo** monte au crépuscule qui suit (fait `combe.fente.forge`) |
 | `la-reine-fendue` ⚑ (10 min) | « Fends la reine à deux: elle est longue, le délit tourne. » | E7, nuit | la fente à deux sur la grande dalle (cinq stades, le délit courbe) | **la reine** fendue en deux moitiés parfaites |
@@ -172,7 +172,7 @@ Huit suites, plus les retardataires (post-histoire). **Cinq billets sont obligat
 | 3 | Lucien Fabre, 58 | photographe de cure | veut une photo de groupe | Veilleuses (dernier de l'arc) | photo du groupe d'esprits qu'il désigne (**photo**) | un portrait de groupe | Lucie |
 | 4 | Albertine Vial, 74 | pianiste de salon | piano muet | Bal (`combe.bal.donne`: la salle des Tilleuls rouverte) | le rondo à deux, au piano de la salle des Tilleuls (**musique à deux**) | partition | Simone |
 | 5 | Narcisse Moreau, 63 | géomètre | veut relever le village | Réveil | cinq photos prises aux cinq repères qu'il indique, où ses jalons fantômes apparaissent sur le cliché (**photo**) | plan ancien | Émile |
-| 6 | Léopoldine Gras, 81 | bergère | cherche son troupeau d'ombres | Réveil | cinq brebis d'ombre cachées dans les cachettes du village, une partie de deux manches (**cache-cache**) | laine, tenue | Aubrune (Delmas) |
+| 6 | Léopoldine Gras, 81 | bergère | cherche son troupeau d'ombres | Réveil | quatre brebis d'ombre cachées dans les cachettes du village, une partie de deux manches (**cache-cache**) | laine, tenue | Aubrune (Delmas) |
 | 7 | Mireille Tournier, 69 | lingère | son linge n'a jamais séché | Veilleuses | étendre ses cinq draps sur le fil du bout de quai, chacun à sa place (**pose**) | tenue | Léontine |
 | 8 | Médéric Roy, 12 | apprenti | veut remplir le château d'eau | La Ligne (`combe.fin`) | Rosalie lui fait dire, par les joueurs, que le château d'eau dort depuis la fin de la vapeur et qu'il peut se reposer (**relais**) | une plaque de château d'eau (décor) | Rosalie |
 | 9 | Prosper Lemaire, 77 | receveur des postes | veut poster sa lettre n° 418 | La Ligne (`combe.fin` et `combe.facteur.cloture`) | **relais** avec Lucie (lettre au bon destinataire) | carte postale | Lucie, Anselme |

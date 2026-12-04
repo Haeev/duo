@@ -22,7 +22,7 @@ Pas de carte dessinée: une liste raisonnée que le level designer mettra en pla
 - **Les escaliers des ardoisiers**: trois escaliers de pierre raides qui coupent les lacets (A: du Terminus à la placette G1; B: du haut de la Grand-Rue à la rue des Écailles E3; C: du bassin aux mulets E5 au jardin des tilleuls L3). Raccourcis à 40 % de la durée de la route.
 - **La crémaillère des ardoisiers** (E6): un funiculaire à voie unique avec deux bennes qui relie T6 (remise du Terminus) à E1 (carreau) puis à L1 (kiosque). **Ruine au départ**, chantier de jour de 15 minutes (05, A3.6; Hugo le termine de lui-même si la suite de la fente est finie). Utile (trajet de 20 secondes) mais jamais obligatoire.
 - **Le sentier du col**: un sentier à marche (B6) qui part des Bains vers le col. Fermé tant que l'acte 4 n'est pas commencé.
-- **La route de la vallée** (T13, la « Porte basse »): chemin carrossable qui descend du Terminus vers **Pied-de-Combe** (hors carte), le hameau où se sont installées 31 familles après le départ de Combe (une plainte de bruit par famille partie, de 1987 à 2004). Les vivants montent par là.
+- **La route de la vallée** (T13, la « Porte basse »): chemin carrossable qui descend du Terminus vers **Pied-de-Combe** (hors carte), le hameau où se sont installées la plupart des 31 familles après le départ de Combe (une plainte de bruit par famille partie, de 1987 à 2004). Les vivants montent par là.
 
 **Règle d'exploration.** Les zones s'ouvrent par les actes, mais **aucun obstacle ne déplace le joueur**: un portillon fermé, un écriteau, une brume épaisse sur une marche (voir 5.3) sont des barrières douces lisibles et expliquées.
 
@@ -80,7 +80,7 @@ Superficie finale: 60 m² au sol plus l'étage de 35 m². Le wagon reste le loge
 | Code | Lieu | Raison d'être (qui, quoi) | État au début | Ce qui se relève |
 |---|---|---|---|---|
 | **G1** | **Placette de la Fontaine** | bas de la rue: une fontaine de pierre (où l'on se débarbouille), des bancs, un tilleul, le premier brasero | fontaine qui coule, bancs moussus | fêtes d'été et d'automne |
-| **G2** | **Auberge du Relais** | **Zénaïde Calvet** tenait l'auberge: salle de 40 couverts, cuisine, cave voûtée, salle des cartes à l'arrière | volets fermés, marmite sur le feu (en esprit), vaisselle empilée | Perrine (vivante) y rouvre quand sa suite et celle d'Ernestine sont finies; **repas spécial** à deux postes |
+| **G2** | **Auberge du Relais** | **Zénaïde Calvet** tenait l'auberge: salle de 40 couverts, cuisine, cave voûtée, salle des cartes à l'arrière | volets fermés, marmite sur le feu (en esprit), vaisselle empilée | Perrine (vivante) y rouvre quand la Grand-Rue est à 2 ou moins (sa suite plus celle d'Ernestine ou une autre suite de la Grand-Rue); **repas spécial** à deux postes |
 | **G3** | **La poste** | **Anselme Arnaud**, facteur; 31 casiers numérotés; une boîte aux lettres de cuivre; le registre de réexpédition (dans le tiroir du comptoir); la clé du casier n° 31 au crochet derrière le comptoir | guichet vitré, casiers vides sauf un | rouvre au retour (Roland ou Lucie): le courrier se remet à circuler |
 | **G4** | **Le dispensaire** | **Ernestine Maury**, docteure; salle de consultation, deux lits, armoire à tisanes, rapport de salubrité signé en septembre 1991 (Ernestine vivante, neuf plaintes reçues depuis 1987) | tisanes séchées, un squelette en carton sur un fil (blague de Titouan) | reste à Ernestine; la « tisane de brume » s'y prépare (06, la tournée); Julien (vivant) s'installe aux Bains (B4), pas ici |
 | **G5** | **Tabac-café de la Combe** | **Oscar Bastide**, buraliste; comptoir en zinc, arrière-salle de cartes | stores rouillés, jeu de cartes figé sur une table (la dernière donne) | reste la salle de cartes (activité 08.2), sans commerce |
@@ -144,7 +144,7 @@ Superficie finale: 60 m² au sol plus l'étage de 35 m². Le wagon reste le loge
 
 ## 8. Pied-de-Combe (hors carte)
 
-Un hameau à 5 km en contrebas, sur la route de la vallée: 31 familles s'y sont réinstallées au fil des départs (1987 à 2004, une plainte de bruit par famille partie, « une de plus à chaque arrivée » d'esprit). Elles sont parties par la route, jamais par un train du soir. On n'y va pas; les vivants en montent chaque fois que de la fumée ou des lumières se montrent. Sa présence explique pourquoi les habitants reviennent vite, par la route, sans train.
+Un hameau à 5 km en contrebas, sur la route de la vallée: la plupart des 31 familles s'y sont réinstallées au fil des départs (1987 à 2004, une plainte de bruit par famille partie, « une de plus à chaque arrivée » d'esprit). Elles sont parties par la route, jamais par un train du soir. On n'y va pas; les vivants en montent chaque fois que de la fumée ou des lumières se montrent. Sa présence explique pourquoi les habitants reviennent vite, par la route, sans train.
 
 ## 9. Ruines à démonter, ruines à garder
 

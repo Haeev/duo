@@ -94,7 +94,7 @@ NARRATION: La salle d'attente. Une table, des silhouettes. Une dame au chapeau �
 AGLAÉ: Réclamation numéro onze mille quatre cent quatre-vingt-deux: le retard. Je précise, pour le procès-verbal: *le* retard.
 AGLAÉ: Mademoiselle, monsieur, ou l'un et l'autre: asseyez-vous. Vous êtes les gardes?
 > Oui, nous sommes les gardes.
-=> AGLAÉ: Trente ans. Je vous ferai le compte exact. Voilà ce que nous avons attendu. Et on nous envoie deux jeunes gens.
+=> AGLAÉ: Trente ans. Je vous ferai le compte exact. Voilà ce que nous avons attendu. Et on nous envoie deux recrues.
 > Nous sommes là, et à l'heure.
 => AGLAÉ: À l'heure? Ha. Voilà une opinion. Je la note.
 AGLAÉ: Le Livre de réclamations est ouvert. Vous allez inscrire la vôtre. Une réclamation par personne.
@@ -157,7 +157,7 @@ NARRATION: Elle ne cédera pas sans preuve. Il faut retrouver le jour où elle a
 ANSELME (chuchoté): Je lui ai porté la neuvième plainte, le matin. Elle l'a lue debout.
 ZÉNAÏDE (chuchoté): Elle a commandé un café noir, à deux heures. Elle n'y a pas touché. Elle écrivait.
 BARTHÉLEMY (chuchoté): À dix heures, sa lampe brûlait encore. Je l'ai réveillée deux fois, la lampe.
-NARRATION: Les trois moments tintent. Le jour se rejoue aussitôt, en 90 secondes: le matin, l'après-midi, le soir. Une plume se lève, et un geste manque.
+NARRATION: Les trois moments se valident. Le jour se rejoue aussitôt, en 90 secondes: le matin, l'après-midi, le soir. Une plume se lève, et un geste manque.
 NARRATION (V): Choisis le geste qui manque dans la liste: fermer, sonner, saluer, signer, siffler, tendre la main. Ta moitié et toi, appuyez dans la même seconde.
 => [signer] ERNESTINE: ... Si. J'ai signé.
 => [autre geste] ERNESTINE: Non. Pas ça. Je m'en souviendrais. Réessayez.
@@ -170,10 +170,11 @@ ERNESTINE: Un diagnostic, voilà tout. Je me suis mal fait comprendre.
 ### D-14 `registre` (G3, nuit)
 ANSELME: Courrier du jour: rien pour vous. Rien pour personne. C'est régulier. Ha!
 NARRATION: Il ne regarde pas le casier 31, tout au bout du comptoir: un casier de bois, étiqueté ARNAUD, fermé d'un cadenas de laiton. La clé pend au crochet, derrière le comptoir.
-ANSELME: Le registre de réexpédition? Il est dans le tiroir. Trente et une familles. Le dernier départ date de 2004.
+ANSELME: Le registre de réexpédition? Il est dans le tiroir. Trente et une familles. Le dernier départ date de 2004. Ce n'est pas mon écriture. Ha.
 ANSELME (chuchoté): Je n'ai jamais ouvert mon casier. Tant qu'on n'ouvre pas, il peut y avoir quelque chose.
 ANSELME: Ne dites rien. Je n'ai rien dit.
 NARRATION: Dans le registre, la dernière ligne: « Merci pour votre accueil. Désolés pour le bruit. » Et une ligne plus haut: « Arnaud, Mme Josette, et la petite Lucie, 11 ans: réexpédier à Hautefonte. »
+NARRATION: De 1999 à 2004, les dernières lignes sont d'une autre écriture: celle du facteur de Pied-de-Combe, qui montait deux fois par semaine.
 
 ### D-15 `livre-d-or` (G2, nuit)
 ZÉNAÏDE: Goûtez-moi ça, mes poulets. Non, pas comme ça: avec le fond de la langue.
@@ -245,20 +246,20 @@ NARRATION: Tu frappes. Trois coups. Un pas lent, derrière la porte.
 => [mauvaise: seuls, contredite par le picto] ÉMILE: Seuls? J'entends pourtant du monde derrière vous. Ou je me trompe.
 => [mauvaise: comité, contredite par le mot] ÉMILE: Un comité? Je n'ai fondé aucun comité. Enfin... pas à ma connaissance.
 **Tour 2** (C lit: « Dites-lui que les voyageurs demandent pourquoi ... n'est pas venu. », mot caché: **le train**; V voit: Aglaé tend le bras vers une voie vide et tapote sa montre, les bras croisés, le pied impatient)
-> ...pourquoi le train n'est pas venu.
-> ...pourquoi le thé n'est pas venu.
-> ...que les voyageurs sont ravis que le train ne soit pas venu.
-=> [bonne] ÉMILE: Le train... Je me le demande aussi. Chaque nuit.
+> Les voyageurs veulent savoir pourquoi le train n'est jamais venu, et ils s'impatientent.
+> Les voyageurs veulent savoir pourquoi le thé n'est jamais venu, et ils s'impatientent.
+> Les voyageurs veulent savoir pourquoi le train n'est jamais venu, mais ils ne sont pas pressés.
+=> [bonne] ÉMILE: Le train... Je me le demande aussi. Chaque nuit. Qu'ils s'impatientent: ils en ont le droit.
 => [mauvaise: thé, contredite par le mot] ÉMILE: Le thé? Il est sur le quai. Il est tiède, je suppose.
-=> [mauvaise: ravis, contredite par le picto] ÉMILE: Ravis? Je ne suis pas sûr d'avoir bien entendu.
+=> [mauvaise: pas pressés, contredite par le picto] ÉMILE: Pas pressés? Après trente ans? Regardez-les mieux, je vous prie.
 **Tour 3** (C lit: « Il n'a jamais ... un seul d'entre nous, et il a quand même ... le thé tous les soirs. », mots cachés: **vu**, **préparé**; V voit: Zénaïde essuie une larme avec son tablier)
-> Il n'a jamais vu un seul d'entre nous, et il a quand même préparé le thé tous les soirs.
-> Il n'a jamais goûté un seul d'entre nous, et il a quand même préparé le thé.
-> Il n'a jamais vu un seul d'entre nous, et il a quand même préparé le thé pour s'en moquer.
+> Pas une fois il ne nous a vus, et chaque soir il a préparé le thé quand même. Ça nous touche.
+> Pas une fois il ne nous a invités, et chaque soir il a préparé le thé quand même. Ça nous touche.
+> Pas une fois il ne nous a vus, et chaque soir il a préparé le thé quand même. Ça nous vexe.
 => [bonne] ÉMILE: Je ne vous vois pas. Je ne vous entends pas. Je vous ai toujours cherchés.
 => [bonne] ÉMILE: Je me disais: s'ils sont là, il faut qu'ils aient du thé. Et s'ils ne sont pas là, j'aurai fait du thé.
-=> [mauvaise: goûté, contredite par le mot] ÉMILE: Goûté? Je n'ai jamais goûté personne. Ce serait très incorrect.
-=> [mauvaise: s'en moquer, contredite par le picto] ÉMILE: Me moquer? Jamais. Le thé, c'est sérieux.
+=> [mauvaise: invités, contredite par le mot] ÉMILE: Invités? Mais le thé, c'était l'invitation. Je l'ai mal écrite, peut-être.
+=> [mauvaise: vexe, contredite par le picto] ÉMILE: Vexés? Je l'aurais été aussi. Je ferai un thé d'excuse. Mais je ne crois pas que ce soit ça.
 **Tour 4** (tour message, sans options: ce que les voyageurs veulent qu'il entende, en deux moitiés)
 NARRATION (C): Aglaé dit, tout bas: « Dites-lui: le thé est chaud, nous l'attendons, qu'il descende. »
 NARRATION (V): Théophile tend une tasse vers la porte; Zénaïde fait signe de venir.
@@ -280,7 +281,7 @@ NARRATION: Sur le quai, tous se sont levés. Émile est au milieu, un peu voût�
 NARRATION (V): Tu vois les voyageurs se pencher vers lui, retenant leur souffle. Aglaé a ôté sa voilette.
 AGLAÉ: Monsieur Lacombe.
 ÉMILE: ... Madame. Je vous entends.
-AGLAÉ: Trente ans, deux mois, quatre jours.
+AGLAÉ: Trente ans. Et le compte des jours, que je tiens.
 ÉMILE: Je sais. Je les ai comptés avec vous.
 THÉOPHILE: Chef.
 ÉMILE: Théophile. Tu tiens la gare. Tu l'as toujours tenue.
@@ -296,7 +297,7 @@ NARRATION: Il rend le Cornet. Il essuie le laiton avec sa manche.
 
 ### D-10 `verite-des-lettres` (T7, wagon, nuit) ⚑
 NARRATION: Le wagon, le poêle, le thé. Émile s'assoit, très raide, sur la banquette. Il ne boit pas: il tient sa tasse.
-ÉMILE: Quatre cent dix-sept. Voilà. J'ai compté. Quatre cent seize lettres sont revenues « n'habite pas à l'adresse indiquée »: c'est Anatole qui m'en donne le compte, chaque nuit. Une seule n'est pas revenue: la dernière, l'annonce. Vous y avez répondu tous les deux.
+ÉMILE: Quatre cent dix-sept. Voilà. J'ai compté. Quatre cent seize lettres sont revenues « n'habite pas à l'adresse indiquée »: c'est Anatole qui m'en donne le compte, chaque nuit. Une seule n'est pas revenue: la dernière, l'annonce. Elle a eu deux réponses: les vôtres.
 > Pourquoi nous?
 => ÉMILE: Vous avez répondu. Chacun de votre côté. Regardez.
 => NARRATION: Sur l'écran, vos deux réponses à la petite annonce, côte à côte. À la fin de chacune, la même ligne.
@@ -360,7 +361,7 @@ NARRATION: La première coquille s'éclaire dans ta main. Elle ne brûle pas. El
 
 ### D-31 `lucie-decharge` (Aubrune, place) ⚑ (si `combe.facteur.carte`)
 LUCIE: Ha! Vous avez une lettre pour moi? Une vraie? Je dis ça pour la forme. J'en reçois si peu.
-> Anselme Arnaud, ça te dit quelque chose?
+> Anselme Arnaud, ça vous dit quelque chose?
 => LUCIE: ... Ha. Ha!
 => LUCIE: Mon père. Il était facteur, à Combe. Maman m'a dit qu'il nous rejoindrait.
 > Il est resté. Il attend que quelqu'un accuse réception de son dernier sac.
@@ -432,7 +433,7 @@ NARRATION: Tu poses sur le comptoir le carnet de bal du kiosque, ouvert à la de
 ZITA: ... Zita M. C'est moi. J'avais seize ans. J'ai ouvert le bal avec un vieux monsieur qui sentait le savon: Joseph.
 ZITA: Et pour la dernière valse, il y avait un garçon. Hugo. Quatorze ans, le garçon qui ne savait pas valser. On est partis avant. Par la route de la vallée.
 ZITA: J'ai appris à lire la musique là-haut, avec une jeune femme qui tapait la mesure sur mon genou. Simone. Elle devait être bonne professeure.
-ZITA: Je ne peux pas y aller. Mais je peux vous apprendre l'ouverture. Trois pas, un tour, un pas à faire croire qu'on tombe.
+ZITA: Je monterai samedi. D'ici là, je peux vous apprendre l'ouverture. Trois pas, un tour, un pas à faire croire qu'on tombe.
 (leçon de pas à deux: Q et D alternés en cadence, puis S et F; trois minutes)
 ZITA: Et ça, c'est ma partition. « La Dernière ». Je l'ai reconstituée morceau par morceau. Il y a la fin.
 ZITA: Dites au chef de la fanfare que j'arrive. En retard, bien sûr: c'est la mode, là-haut. Samedi, par le train de nuit, voie 9 bis.
@@ -467,7 +468,7 @@ AGLAÉ: Une lettre de la Direction? Lisez.
 (V lit le premier paragraphe, C le second)
 « La Compagnie regrette que le thé ait refroidi. Elle s'engage à ce que le prochain soit chaud. Veuillez agréer. »
 AGLAÉ: ... Chaud. Ils s'engagent. C'est écrit. Sur papier à en-tête.
-AGLAÉ: Réclamation numéro un. Déposée fin octobre 1987, la première nuit où l'on m'a servi un thé. Il était froid. Classée.
+AGLAÉ: Réclamation numéro un. Déposée fin octobre 1987. Classée.
 NARRATION: Elle tamponne. Un bruit mat. Elle se tient très droite, puis très mal.
 AGLAÉ (chuchoté): Je ne suis pas vexée. Je m'amuse. C'est le plus bel événement de ma vie: un comité.
 
@@ -487,13 +488,13 @@ BARTHÉLEMY: ... Elle s'est éteinte la nuit où je suis arrivé.
 => [bonne] ÉMILE: Elle n'était pas éteinte, Barthélemy. Elle attendait.
 => [mauvaise: le vent, contredite par le mot] ÉMILE: Le vent? Le vent n'a jamais éteint qui que ce soit. Il fait semblant.
 => [mauvaise: tomber, contredite par le picto] ÉMILE: Tomber? Elle est en pierre, Barthélemy.
-**Tour 2** (C lit: « Elle ne s'allume qu'avec ... flammes d'ici et d'ailleurs. », mot caché: **trois**; V voit: Barthélemy pointe trois directions, le bas de la vallée, la plaine, la combe)
-> « Trois flammes d'ici et d'ailleurs. »
-> « Deux flammes d'ici et d'ailleurs. »
-> « Trois flammes, toutes d'ici. »
-=> [bonne] BARTHÉLEMY: Une d'Aubrune. Une de Hautefonte. Une d'ici.
+**Tour 2** (C lit: « Elle ne s'allume qu'avec ... flammes d'ici et d'ailleurs. », mot caché: **trois**; V voit: Barthélemy écarte les mains, puis les rapproche d'un coup jusqu'à les joindre)
+> « Il faut trois flammes, d'ici et d'ailleurs, posées ensemble. »
+> « Il faut deux flammes, d'ici et d'ailleurs, posées ensemble. »
+> « Il faut trois flammes, d'ici et d'ailleurs, posées l'une après l'autre. »
+=> [bonne] BARTHÉLEMY: Une d'Aubrune. Une de Hautefonte. Une d'ici. Dans la même seconde.
 => [mauvaise: deux, contredite par le mot] BARTHÉLEMY: Deux? Il y a trois chambres, tout de même.
-=> [mauvaise: toutes d'ici, contredite par le picto] BARTHÉLEMY: Toutes d'ici? Je montrais la vallée entière.
+=> [mauvaise: l'une après l'autre, contredite par le picto] BARTHÉLEMY: L'une après l'autre? Je joignais les mains, pourtant. D'un coup.
 **Tour 3** (tour message, sans options)
 NARRATION (C): Barthélemy dit, très bas: « Dites-lui: allumez-la avec moi. »
 NARRATION (V): Barthélemy tend sa main vide vers la pipe d'Émile.
@@ -574,8 +575,9 @@ ANATOLE: (avant de remonter) Monsieur Lacombe, vous attendrez. Il y en a un chaq
 NARRATION: Le matin. Pour la première fois, des cheminées fument.
 NARRATION: Une femme monte la rue avec une valise. Elle s'arrête devant la maison du chef de gare et sort une clé de sa poche.
 ÉMILE: Elle est revenue. Avec une valise, cette fois.
-JACQUELINE: (si présente) Un: la clé tourne encore. Deux: ma chambre est restée comme en 1982. Trois: je reste.
-ÉMILE: J'ai écrit à Aubrune. Samedi, le train des retours. Ils viendront. Plus que trois matins. Le thé sera prêt.
+JACQUELINE: Un: la clé tourne encore. Deux: ma chambre est restée comme en 1982. Trois: je reste.
+ÉMILE: J'ai écrit à Aubrune. Samedi, le train des retours. Ils viendront. Plus que [n] matins. Le thé sera prêt.
+(n: matins restants jusqu'au samedi de la Grande Veillée, au moins deux, 05 §8)
 ÉMILE: C'est à vous. Les trois gares. Je ne vous remercie pas: je l'ai fait d'avance.
 
 ### D-43b `arrivee-du-matin` (Porte basse, jour; un vivant par matin, s'il en reste; A5.6)
@@ -583,11 +585,8 @@ NARRATION: Un pas dans la rue. Quelqu'un monte à pied depuis Pied-de-Combe, la 
 PERRINE: On voit de la fumée depuis Pied-de-Combe. Je suis venue voir qui a rallumé. Ça sent la tomme.
 ROLAND: Un poêle, puis un autre. De la route, je regardais la combe éteinte. Je suis monté.
 HUGO: Un marteau, ici, ce matin? Je suis monté voir. Ça sonne juste.
-SIMONE: On voit de la fumée depuis Pied-de-Combe. Et j'ai cru entendre un kiosque. Je suis venue écouter.
-FABRICE: Une lumière chez mes parents, hier soir. Je ne sais plus si je rêve. Je suis monté voir.
-JULIEN: On dit que la combe dort enfin. Un kiné ne croit que ce qu'il touche. Je suis venu toucher.
 MARGAUX: Paul a vu de la fumée. Il dit que ça fume comme dans un livre. Paul, ne cours pas.
-(si sa suite se joue ensuite, l'étape d'accueil se franchit en lui parlant)
+(si sa suite se joue ensuite, l'étape d'accueil se franchit en lui parlant. Simone, Fabrice et Julien n'ont pas d'arrivée du matin: le bal et l'ordonnance sont obligatoires, ils sont déjà montés avant le premier départ.)
 
 ---
 
@@ -611,20 +610,21 @@ LUCIE: Alors... il est là? Il m'entend?
 > Il vous entend. Il a ouvert son casier.
 => LUCIE: Il... Ha. Vous lui avez dit pour la dictée?
 **Tour 1** (Anselme à Lucie) (C lit: « Dites-lui que j'ai entendu son ... par la fenêtre du train. », mot caché: **rire**; V voit: Anselme reste sur le quai, la main levée)
-> « J'ai entendu ton rire par la fenêtre du train, et je l'ai toujours reconnu. »
-> « J'ai entendu ta voix par la fenêtre du train, et je l'ai toujours reconnue. »
-> « J'ai entendu ton rire par la fenêtre du train, et je suis monté te rejoindre. »
+> « Votre rire, il l'a entendu par la fenêtre du train. Il est resté sur le quai, la main levée. »
+> « Votre voix, il l'a entendue par la fenêtre du train. Il est resté sur le quai, la main levée. »
+> « Votre rire, il l'a entendu par la fenêtre du train. Il a couru derrière le train. »
 => [bonne] LUCIE: Ha! Il m'a entendue rire?
 => ANSELME: Ha!
 => [mauvaise: voix, contredite par le mot] LUCIE: Ma voix? Non. Mon rire, c'est ce qu'il y avait de plus fort.
-=> [mauvaise: monté, contredite par le picto] LUCIE: Monté? Il est resté sur le quai, la main levée. Je l'ai vu.
-**Tour 2** (Lucie à Anselme) (C lit: « Dites-lui que ma lettre à moi, elle n'a pas été ... à l'heure, mais elle est arrivée. », mot caché: **remise**; V voit: Lucie tient une enveloppe ouverte)
-> « ...elle n'a pas été remise à l'heure, mais elle est arrivée. »
-> « ...elle n'a pas été écrite à l'heure, mais elle est arrivée. »
-> « ...elle n'a pas été remise à l'heure, et je ne l'ai jamais ouverte. »
-=> [bonne] ANSELME: Elle est arrivée. Elle est arrivée, et je l'ai lue.
-=> [mauvaise: écrite, contredite par le mot] ANSELME: Écrite? Elle était écrite. C'est la remise qui boitait.
-=> [mauvaise: jamais ouverte, contredite par le picto] ANSELME: Jamais ouverte? Elle tient l'enveloppe ouverte, pourtant.
+=> [mauvaise: couru, contredite par le picto] LUCIE: Couru? Il est resté sur le quai, la main levée. Je l'ai vu.
+**Tour 2** (Anselme à Lucie) (C lit: « Dites-lui que sa carte, je ne l'ai pas ... à l'heure, mais qu'elle est arrivée. », mot caché: **lue**; V voit: Anselme renverse la tête et rit sans bruit, la carte de 1988 à la main)
+> « Votre carte est arrivée. Il ne l'a pas lue à l'heure, mais il l'a lue en riant. »
+> « Votre carte est arrivée. Il ne l'a pas reçue à l'heure, mais il l'a lue en riant. »
+> « Votre carte est arrivée. Il ne l'a pas lue à l'heure, et il l'a lue en pleurant. »
+=> [bonne] LUCIE: En riant. Évidemment. On rit pareil, lui et moi.
+=> ANSELME: Elle est arrivée. Elle est arrivée, et je l'ai lue.
+=> [mauvaise: reçue, contredite par le mot] LUCIE: Pas reçue? Elle dormait au casier depuis 1988. C'est la lecture qui boitait.
+=> [mauvaise: en pleurant, contredite par le picto] LUCIE: En pleurant? Lui? Je parie qu'il rit. Il a toujours ri.
 **Tour 3** (tour message du père, sans options)
 NARRATION (C): Anselme murmure: « Ma fille, je suis ... »
 NARRATION (V): Anselme pose la main sur le cœur et sourit.
@@ -636,20 +636,22 @@ NARRATION: Elle rit, pour de vrai, les mains devant la bouche. Tu vois Anselme g
 MARTHE: C'est lui? Le monsieur à la casquette?
 > Il garde votre lettre. Toujours dans la casquette.
 => MARTHE: Je sais. Je le sens.
-**Tour 1** (Marthe à Célestin) (C lit: « Dites-lui que j'ai ajouté ... au crayon. », mot caché: **le h**; V voit: Marthe tient une carte postale et un crayon)
-> « Dites-lui que j'ai ajouté le h au crayon. »
-> « Dites-lui que j'ai ajouté un point au crayon. »
-> « Dites-lui que j'ai ajouté le h à l'encre. »
-=> [bonne] CÉLESTIN: ... Le h. Elle a mis le h.
-=> [mauvaise: un point, contredite par le mot] CÉLESTIN: Un point? Il y en avait un. J'avais vérifié. Enfin... non.
-=> [mauvaise: à l'encre, contredite par le picto] CÉLESTIN: À l'encre? Je croyais voir un crayon. Je me trompe sur les crayons.
-**Tour 2** (Marthe à Célestin) (C lit: « Dites-lui que je n'ai pas répondu parce que ... »; mot caché: **faute d'orthographe**; V voit: Marthe croise les bras, puis les décroise)
-> « ...parce qu'on n'épouse pas une faute d'orthographe. »
-> « ...parce qu'on n'épouse pas un aiguilleur. »
-> « ...parce que je n'ai jamais reçu la lettre. »
-=> [bonne] CÉLESTIN: Évidemment. J'aurais dû relire.
-=> [mauvaise: aiguilleur, contredite par le mot] CÉLESTIN: Un aiguilleur? C'est un beau métier. Je crois.
-=> [mauvaise: jamais reçu, contredite par le picto] CÉLESTIN: Pas reçue? Elle boude, pourtant, puis elle cède. Elle l'a lue.
+**Tour 1** (Célestin à Marthe) (C lit: « Dites-lui que j'ai vu ... qu'elle a ajouté. », mot caché: **le h**; V voit: Célestin baisse sa casquette sur ses yeux et cache son visage derrière, les oreilles très rouges)
+> « Il a vu le h que vous avez ajouté, et il en rougit. »
+> « Il a vu le point que vous avez ajouté, et il en rougit. »
+> « Il a vu le h que vous avez ajouté, et il fait la tête. »
+=> [bonne] MARTHE: Il rougit. À son âge. ... Moi aussi, tiens.
+=> CÉLESTIN: ... Le h. Elle a mis le h.
+=> [mauvaise: point, contredite par le mot] MARTHE: Un point? Il en avait déjà un, de point. C'est le h qui manquait.
+=> [mauvaise: fait la tête, contredite par le picto] MARTHE: Il fait la tête? Pour un h? Ce ne serait pas son genre. Il n'a jamais su faire la tête.
+**Tour 2** (Célestin à Marthe) (C lit: « Dites-lui qu'on n'épouse pas une ..., il le sait. »; mot caché: **faute d'orthographe**; V voit: Célestin se tape le front du plat de la main, puis sourit)
+> « Il sait qu'on n'épouse pas une faute d'orthographe, et il en rit le premier. »
+> « Il sait qu'on n'épouse pas un aiguilleur, et il en rit le premier. »
+> « Il sait qu'on n'épouse pas une faute d'orthographe, et il ne s'en est jamais remis. »
+=> [bonne] MARTHE: Il en rit. Tant mieux. Il aurait dû relire.
+=> CÉLESTIN: Évidemment. J'aurais dû relire.
+=> [mauvaise: aiguilleur, contredite par le mot] MARTHE: Un aiguilleur? C'est un beau métier. Ce n'était pas le métier: c'était le h.
+=> [mauvaise: jamais remis, contredite par le picto] MARTHE: Jamais remis? Il dramatise. Il dramatisait déjà en 1969.
 **Tour 3** (tour message de Célestin, sans options)
 NARRATION (C): Célestin murmure: « Dites-lui: je vous attends au ... »
 NARRATION (V): Célestin lève une petite lanterne verte.
@@ -661,12 +663,12 @@ NARRATION: Sur le carnet, une ligne s'écrit toute seule: « Billet de Célestin
 ### D-47 `honorine-oscar` (G5, nuit, comique) Veillée n° 14 (si `combe.donne.excuse`)
 HONORINE: Un tricheur? Montrez-moi ça.
 **Tour 1** (Oscar à Honorine) (C lit: « Dites-lui qu'elle est une ... très forte. », mot caché: **dame**; V voit: Oscar s'incline, la main sur le cœur)
-> « Dites-lui qu'elle est une dame très forte. »
-> « Dites-lui qu'elle est une joueuse très forte. »
-> « Dites-lui qu'elle est une dame très faible. »
+> « Pour lui, vous êtes une dame très forte, et il s'incline. »
+> « Pour lui, vous êtes une joueuse très forte, et il s'incline. »
+> « Pour lui, vous êtes une dame très forte, et il se moque de vous. »
 => [bonne] HONORINE: Ça, mon lapin, on me l'a déjà dit. Posez vos cartes.
 => [mauvaise: joueuse, contredite par le mot] HONORINE: Joueuse? Je ne joue pas. Je gagne.
-=> [mauvaise: faible, contredite par le picto] HONORINE: Faible? Il s'incline, pourtant. Il se moque de moi?
+=> [mauvaise: se moque, contredite par le picto] HONORINE: Il se moque? Qu'il essaie. À mon âge, on se moque mieux que lui.
 (partie: elle triche mieux)
 OSCAR: Elle triche mieux que moi!
 HONORINE: J'ai quatre-vingt-neuf ans, mon lapin. J'ai de l'avance.
@@ -688,7 +690,7 @@ ANATOLE: Aux gardes de décider. Deux voix, une réponse.
 => ÉMILE: ... Chez Firmin. Un quai à tenir à deux. J'ai déjà le thé.
 => FIRMIN: J'ai déjà la patère.
 > Rester ici, chef de gare.
-=> ÉMILE: Ici. Il y a un bureau, et une pendule, et un Théophile qui n'est plus là.
+=> ÉMILE: Ici. Il y a un bureau, et une pendule, et un quai à tenir.
 => FIRMIN: Je viendrai le samedi. Par le train de 10 h 04.
 (dans les deux cas)
 ÉMILE: Merci. Pas d'avance: au comptant.
@@ -700,12 +702,12 @@ NARRATION: **Fin de la ligne. Début de la veille.**
 ### D-49 `firmin-theophile` (T1, nuit, Grande Veillée) Veillée n° 13 (seulement si Théophile a été retenu au premier départ)
 FIRMIN: Monsieur Mercier. Firmin Lacombe. Vous m'avez appris l'heure, les étés de 1966 à 1969.
 **Tour 1** (Théophile à Firmin) (C lit: « Dites-lui que ce petit Lacombe était trop ... pour un adolescent. », mot caché: **ponctuel**; V voit: Théophile pointe sa montre, puis lève le pouce)
-> « Dites-lui que ce petit Lacombe était trop ponctuel pour un adolescent. »
-> « Dites-lui que ce petit Lacombe était trop bavard pour un adolescent. »
-> « Dites-lui que ce petit Lacombe était trop ponctuel, et que je l'ai renvoyé. »
+> « Il dit que vous étiez trop ponctuel pour votre âge, et que c'était très bien. »
+> « Il dit que vous étiez trop bavard pour votre âge, et que c'était très bien. »
+> « Il dit que vous étiez trop ponctuel pour votre âge, et que ça l'agaçait. »
 => [bonne] FIRMIN: ... Trop ponctuel. On me l'a dit, oui. Je ne savais pas qu'on pouvait l'être trop.
 => [mauvaise: bavard, contredite par le mot] FIRMIN: Bavard? Je ne disais rien, monsieur. Je regardais l'horloge.
-=> [mauvaise: renvoyé, contredite par le picto] FIRMIN: Renvoyé? Il lève le pouce, pourtant.
+=> [mauvaise: agaçait, contredite par le picto] FIRMIN: Ça l'agaçait? Il me confiait la clé du bureau chaque matin. On ne confie pas sa clé à quelqu'un qui agace.
 **Tour 2** (tour message de Théophile, sans options)
 NARRATION (C): Théophile dit, très droit: « Dites-lui: le quai est ... »
 NARRATION (V): Théophile salue, la main à la casquette, comme on salue un collègue.
@@ -765,12 +767,12 @@ AMÉDÉE: ... Voilà. Ce n'était pas si long. Trente ans, trois mesures.
 NARRATION: Au kiosque, la nuit du bal. Un homme de cinquante-cinq ans, les mains dans les poches, regarde deux bancs vides.
 FABRICE: Papa? Maman? ... Je ne vois rien. Mais ça sent le savon à raser, ici.
 **Tour 1** (Joseph et Léontine à Fabrice) (C lit: « Dites-lui que nous nous sommes ... ensemble sur le fauteuil, et que ça roule. », mot caché: **assis**; V voit: Joseph et Léontine se tiennent par le petit doigt)
-> « Dites-lui que nous nous sommes assis ensemble sur le fauteuil, et que ça roule. »
-> « Dites-lui que nous nous sommes disputés ensemble sur le fauteuil, et que ça roule. »
-> « Dites-lui que nous nous sommes assis chacun dans un coin, et que ça roule. »
-=> [bonne] FABRICE: Ensemble. Sur le fauteuil de la brocante? ... Il roulait, déjà, dans mon enfance.
-=> [mauvaise: disputés, contredite par le mot] FABRICE: Disputés? Ils ne font que ça. Et ça roule.
-=> [mauvaise: chacun dans un coin, contredite par le picto] FABRICE: Chacun dans un coin? Ils se tiennent par le doigt, je suppose.
+> « Vos parents se sont assis ensemble sur le fauteuil, ça roule, et ils sont réconciliés. »
+> « Vos parents se sont disputés ensemble sur le fauteuil, ça roule, et ils sont réconciliés. »
+> « Vos parents se sont assis ensemble sur le fauteuil, ça roule, mais ils se boudent. »
+=> [bonne] FABRICE: Ensemble. Sur un fauteuil à roulettes? Papa en avait dessiné un.
+=> [mauvaise: disputés, contredite par le mot] FABRICE: Disputés, et réconciliés? Ils ne font que ça. Mais pas sur un fauteuil.
+=> [mauvaise: se boudent, contredite par le picto] FABRICE: Ils se boudent? Sur le même fauteuil? Ça, je n'y crois pas.
 **Tour 2** (tour message, sans options)
 NARRATION (C): Léontine murmure: « Dites-lui: nous ... encore. »
 NARRATION (V): Joseph tend la main à Léontine; elle la prend.
@@ -799,13 +801,13 @@ PERRINE: Ma grand-mère disait: goûter, c'est un métier. Je ne l'ai jamais go�
 (la nuit, à l'auberge: Perrine veille jusqu'à la fin)
 PERRINE: J'ai ma recette. Un croûton de pain de la veille, au fond: c'est tout le secret. Je l'ai écrite pour elle, il y a longtemps. Je ne l'ai jamais envoyée.
 NARRATION: Tu répètes la recette à voix haute, pour Zénaïde.
-**Tour 1** (Zénaïde à Perrine) (C lit: « Dites-lui que je n'ai jamais ... ma recette, mais qu'elle a le même ... »; mots cachés: **envoyé**, **croûton**; V voit: Zénaïde montre son pot, la page de Perrine, puis hoche la tête: pareil)
-> « ...que je n'ai jamais envoyé ma recette, mais qu'elle a le même croûton. »
-> « ...que je n'ai jamais goûté sa recette, mais qu'elle a le même croûton. »
-> « ...que je n'ai jamais envoyé ma recette, et que son croûton n'est pas le même. »
-=> [bonne] PERRINE: ... Elle non plus, elle ne l'a jamais envoyée.
+**Tour 1** (Zénaïde à Perrine) (C lit: « Dites-lui que je n'ai jamais ... ma recette, mais qu'elle a le même ... »; mots cachés: **envoyé**, **croûton**; V voit: Zénaïde montre son pot, puis serre la page de Perrine contre son tablier, le menton haut)
+> « Votre grand-mère n'a jamais envoyé sa recette, mais vous avez le même croûton, et elle en est fière. »
+> « Votre grand-mère n'a jamais goûté sa recette, mais vous avez le même croûton, et elle en est fière. »
+> « Votre grand-mère n'a jamais envoyé sa recette, mais vous avez le même croûton, et ça la vexe un peu. »
+=> [bonne] PERRINE: ... Elle non plus, elle ne l'a jamais envoyée. Fière? De moi?
 => [mauvaise: goûté, contredite par le mot] PERRINE: Goûté? Elle ne pouvait pas goûter, justement. Mais ce n'est pas ce qu'elle voulait dire.
-=> [mauvaise: pas le même, contredite par le picto] PERRINE: Pas le même? Elle hoche la tête, pourtant. Elle dit que si.
+=> [mauvaise: vexe, contredite par le picto] PERRINE: Vexée? Ma grand-mère? Ça lui ressemblerait. Mais vous n'avez pas l'air sûrs.
 **Tour 2** (tour message de Zénaïde, sans options)
 NARRATION (C): Zénaïde murmure: « Dites-lui: la sienne est ... que la mienne. »
 NARRATION (V): Zénaïde essuie son tablier, puis tend une cuillère à la ronde.
@@ -841,10 +843,10 @@ ROLAND: J'étais à dix-neuf. Je n'ai jamais fini de compter.
 
 ### D-70 `la-grande-cachette` (L5, sous l'escalier, nuit) ⚑ Veillée n° 8
 ROLAND: Je comptais jusqu'à vingt. J'étais à dix-neuf. Depuis vingt-six ans.
-**Tour 1** (C lit: « Dites-lui que ... est toujours caché et attend qu'il dise »; mot caché: **cachés**; V voit: Titouan et Mélie se serrent l'un contre l'autre sous l'escalier)
-> « Dites-lui qu'ils sont toujours cachés et attendent qu'il dise "trouvé". »
-> « Dites-lui qu'ils sont toujours fâchés et attendent qu'il dise "trouvé". »
-> « Dites-lui qu'ils sont toujours cachés, chacun de son côté, et attendent qu'il dise "trouvé". »
+**Tour 1** (C lit: « Dites-lui qu'ils sont toujours ... et attendent qu'il dise "trouvé". »; mot caché: **cachés**; V voit: Titouan et Mélie se serrent l'un contre l'autre sous l'escalier)
+> « Les enfants sont encore cachés, tous les deux ensemble, et ils attendent votre "trouvé". »
+> « Les enfants sont encore fâchés, tous les deux ensemble, et ils attendent votre "trouvé". »
+> « Les enfants sont encore cachés, chacun de son côté, et ils attendent votre "trouvé". »
 => [bonne] ROLAND: ... Je comptais jusqu'à vingt.
 => [mauvaise: fâchés, contredite par le mot] ROLAND: Fâchés? Contre moi? Ils ont raison.
 => [mauvaise: chacun de son côté, contredite par le picto] ROLAND: Chacun de son côté? Je les croyais ensemble.
@@ -864,13 +866,13 @@ NARRATION (V): Titouan tend la main à Roland.
 ### D-71 `la-craie` (L5, école, nuit) Veillée n° 9 (Clothilde à Margaux; Margaux veille jusqu'à la fin)
 MARGAUX: Tante Clothilde? Je ne vous vois pas. Maman me parlait de vous: vous corrigiez même le facteur.
 PAUL: Maman, la dame a rayé « tante » au tableau. Elle dit que ça manque de précision.
-**Tour 1** (Clothilde à Margaux) (C lit: « Dites-lui qu'une dictée se finit toujours par un ... », mot caché: **point**; V voit: Clothilde trace un petit rond dans l'air avec sa craie)
-> « Dites-lui qu'une dictée se finit toujours par un point. »
-> « Dites-lui qu'une dictée se finit toujours par une virgule. »
-> « Dites-lui qu'une dictée se finit toujours par un point d'exclamation. »
-=> [bonne] MARGAUX: Un point. Oui. C'est ce que je dis aux petits.
+**Tour 1** (Clothilde à Margaux) (C lit: « Dites-lui qu'une dictée se finit toujours par un ... », mot caché: **point**; V voit: Clothilde trace un petit rond dans l'air, du bout de la craie, très doucement, sans appuyer)
+> « Une dictée finit toujours par un point, posé doucement. »
+> « Une dictée finit toujours par une virgule, posée doucement. »
+> « Une dictée finit toujours par un point, appuyé fort, pour qu'on l'entende. »
+=> [bonne] MARGAUX: Un point, posé doucement. Oui. C'est ce que je dis aux petits.
 => [mauvaise: virgule, contredite par le mot] MARGAUX: Une virgule? Ça ne finit rien, une virgule.
-=> [mauvaise: point d'exclamation, contredite par le picto] MARGAUX: Un point d'exclamation? Elle trace un simple rond.
+=> [mauvaise: appuyé fort, contredite par le picto] MARGAUX: Appuyé fort? Elle aurait cassé la craie. Maman disait qu'elle n'en cassait jamais une.
 **Tour 2** (tour message de Clothilde, sans options)
 NARRATION (C): Clothilde dit, très droite: « Dites-lui: prends ma ... »
 NARRATION (V): Clothilde tend un morceau de craie, bien droit.
@@ -881,13 +883,13 @@ CLOTHILDE (chuchoté): La grammaire viendra.
 ### D-74 `la-nuit-calme` (G4, nuit) Veillée n° 2 (Ernestine à Julien; Julien veille jusqu'à la fin)
 NARRATION: Le dispensaire, la nuit. Un homme de quarante-quatre ans, la main sur le chambranle, regarde dans le vide, vers l'armoire.
 JULIEN: Tante Ernestine? ... Je ne vois rien. Mais ça sent le thym.
-**Tour 1** (Ernestine à Julien) (C lit: « Dites-lui que l'ordonnance disait: ..., dormir, revenir. », mot caché: **quitter**; V voit: Ernestine montre la porte, puis un lit, puis la porte)
-> « Quitter. Dormir. Revenir. »
-> « Soigner. Dormir. Revenir. »
-> « Quitter. Dormir. Oublier. »
-=> [bonne] JULIEN: L'ordonnance de 1991. Je l'ai gardée dans mon portefeuille. Elle l'avait écrite pour moi.
+**Tour 1** (Ernestine à Julien) (C lit: « Dites-lui que l'ordonnance disait: ..., dormir, revenir. », mot caché: **quitter**; V voit: Ernestine montre la porte, puis un lit, puis fait marcher deux doigts côte à côte vers la porte)
+> « Son ordonnance: quitter la combe, dormir, et revenir à deux. »
+> « Son ordonnance: soigner la combe, dormir, et revenir à deux. »
+> « Son ordonnance: quitter la combe, dormir, et revenir seul. »
+=> [bonne] JULIEN: L'ordonnance de 1991. Je l'ai gardée dans mon portefeuille. « À deux »: je suis revenu seul. Elle va me gronder.
 => [mauvaise: soigner, contredite par le mot] JULIEN: Soigner? Elle disait ça à tout le monde. À moi, c'était autre chose.
-=> [mauvaise: oublier, contredite par le picto] JULIEN: Oublier? Elle montre la porte une dernière fois. Elle dit de revenir.
+=> [mauvaise: seul, contredite par le picto] JULIEN: Seul? Non. Elle avait souligné quelque chose, en bas. Je ne me souviens plus quoi.
 JULIEN: Tante, personne ne t'en veut. Ni pour le rapport, ni pour le reste. J'en suis sûr.
 ERNESTINE (chuchoté): ... Il a raison. C'est ennuyeux.
 **Tour 2** (tour message d'Ernestine, sans options)
@@ -908,13 +910,13 @@ NARRATION: Elle dort. Le bassin fume doucement. Toute la combe se tait.
 
 ### D-80 `bien-fendu` (C2, nuit) ⚑ Veillée n° 4
 HUGO: Je n'ai jamais su s'il avait fini. Je suis parti de l'atelier à midi: ce soir-là, j'étais libre, il y avait le bal, et une valse que je ne savais pas danser.
-**Tour 1** (Gaétan à Hugo) (C lit: « Dites-lui que la dalle est ... et qu'elle est ... », mots cachés: **posée**, **droite**; V voit: Gaétan pose la main à plat sur la pierre, puis la glisse le long du bord)
-> « Dites-lui que la dalle est posée et qu'elle est droite. »
-> « Dites-lui que la dalle est levée et qu'elle est droite. »
-> « Dites-lui que la dalle est posée et qu'elle est de travers. »
-=> [bonne] HUGO: ... Droite?
+**Tour 1** (Gaétan à Hugo) (C lit: « Dites-lui que la dalle est ... et qu'elle est ... », mots cachés: **posée**, **droite**; V voit: Gaétan pose la main à plat sur la pierre, puis la tend vers Hugo, paume ouverte)
+> « La dalle est posée, et droite. Il vous l'offre: elle est à vous. »
+> « La dalle est levée, et droite. Il vous l'offre: elle est à vous. »
+> « La dalle est posée, et droite. Il la garde pour lui: c'est sa dernière. »
+=> [bonne] HUGO: ... Droite? Et à moi?
 => [mauvaise: levée, contredite par le mot] HUGO: Levée? Elle ne se lève pas, une dalle de cette taille.
-=> [mauvaise: de travers, contredite par le picto] HUGO: De travers? Il glisse la main le long du bord, pourtant. Il dit qu'elle est droite.
+=> [mauvaise: garde pour lui, contredite par le picto] HUGO: Pour lui? Il ne gardait jamais rien pour lui. Pas même ses outils.
 **Tour 2** (tour message de Gaétan, sans options)
 NARRATION (C): Gaétan dit, très bas: « Dites-lui: bien ... »
 NARRATION (V): Gaétan lève le ciseau, comme un chef d'orchestre.
@@ -934,13 +936,13 @@ NARRATION: Émile, du seuil du wagon, lève sa tasse.
 JACQUELINE: Un: je suis venue. Deux: je ne sais pas où il se tient.
 THÉOPHILE (mime): Il se tient très droit, il tient son sifflet à deux mains.
 NARRATION: Tu lis le contre-ordre à voix haute, pour Théophile: « RETIREZ SUSPENSION STOP DÉPART AUTORISÉ STOP ».
-**Tour 1** (Théophile à Jacqueline) (C lit: « Dites-lui que le contre-ordre est ..., qu'il peut siffler. », mot caché: **levé**; V voit: Théophile se raidit, puis desserre les doigts sur le sifflet)
-> « Dites-lui que le contre-ordre est levé, qu'il peut siffler. »
-> « Dites-lui que le contre-ordre est maintenu, qu'il peut siffler. »
-> « Dites-lui que le contre-ordre est levé, qu'il doit encore attendre. »
-=> [bonne] JACQUELINE: Papa... le télégramme est levé. Tu peux siffler.
-=> [mauvaise: maintenu, contredite par le mot] JACQUELINE: Maintenu? Alors pourquoi il desserre les doigts?
-=> [mauvaise: attendre, contredite par le picto] JACQUELINE: Attendre? Il desserre les doigts. Il est prêt.
+**Tour 1** (Théophile à Jacqueline) (C lit: « Dites-lui que le contre-ordre est ..., qu'il peut siffler. », mot caché: **levé**; V voit: Théophile se tourne vers sa fille et lui fait signe d'approcher, le sifflet entre eux deux)
+> « Le contre-ordre est levé: il peut siffler, et il vous veut à côté de lui. »
+> « Le contre-ordre est signé: il peut siffler, et il vous veut à côté de lui. »
+> « Le contre-ordre est levé: il peut siffler, et il préfère être seul pour ça. »
+=> [bonne] JACQUELINE: Papa... le télégramme est levé. Tu peux siffler. Je suis là.
+=> [mauvaise: signé, contredite par le mot] JACQUELINE: Signé? Avec lui, signé ne suffit pas. Il faut que ce soit levé, en toutes lettres.
+=> [mauvaise: seul, contredite par le picto] JACQUELINE: Seul? Il a été seul trente ans sur ce quai. Regardez mieux: je suis sûre qu'il m'appelle.
 THÉOPHILE: ... Mademoiselle Mercier.
 JACQUELINE: Papa. C'est Jacqueline.
 **Tour 2** (tour message de Théophile, sans options)
