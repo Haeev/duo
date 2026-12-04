@@ -83,6 +83,11 @@ export interface InkFrame {
    * Absent ou `null`: le fond de l'ambiance.
    */
   readonly backdrop?: string | null;
+  /**
+   * Image à rendre à coup sûr (outil de conception, capture à la demande): la respiration du rendu
+   * saturé (`INK_SETTINGS.breath`) ne la saute pas. Absent ou faux en jeu.
+   */
+  readonly steady?: boolean;
   /** Point de sol visé (m, repère Three.js) et rayon du cercle vu. */
   readonly focusX: number;
   readonly focusZ: number;
@@ -574,7 +579,8 @@ export class InkKit {
     if (this.software !== true || !s.resolution.softwareFixed) {
       if (this.scaler.sample(gap)) this.meter.log.noteScale(this.scaler.scale());
     }
-    if (slow && this.toSkip === 0 && !this.resting)
+    if (frame.steady === true) this.toSkip = 0;
+    else if (slow && this.toSkip === 0 && !this.resting)
       this.toSkip = Math.min(s.breath.maxSkip, Math.floor(gap / s.breath.slowMs));
     if (this.toSkip > 0) {
       this.toSkip -= 1;

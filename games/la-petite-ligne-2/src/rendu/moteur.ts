@@ -129,6 +129,38 @@ export interface RenderOptions {
   readonly onReduced?: (options: GraphicsOptions) => void;
 }
 
+/**
+ * Vue imposée par un outil de conception (l'Atelier, `src/atelier/`): la caméra ne suit plus le
+ * joueur local, elle prend cette pose telle quelle. Le point visé remplace le joueur pour le choix
+ * de l'espace dessiné (dehors ou pièce) et des tuiles chargées. Inerte en jeu: personne n'y appelle
+ * `setViewOverride`.
+ */
+export interface ViewOverride extends CameraPose {
+  /** Hauteur du point visé (m); absente: celle de la caméra du jeu. */
+  readonly focusHeight?: number;
+  /** Rayon de sol tenu chargé et ombré autour du point visé (m); absent: celui de la vue. */
+  readonly reach?: number;
+  /**
+   * Coupe devant le point visé (m): rien de plus près de la caméra n'est dessiné (vue à hauteur
+   * d'œil: ce qui est derrière l'œil ne cache pas la scène). Absente: le plan proche du jeu.
+   */
+  readonly clipBefore?: number;
+  /** Joueurs cachés (un outil pose ou range ses personnages témoins). */
+  readonly hidePlayers?: readonly [boolean, boolean];
+  /**
+   * Vrai: brume du bord du champ et découpe du décor devant le point visé, comme en jeu. Faux ou
+   * absent: rien ne s'efface (vue de plan, vue libre).
+   */
+  readonly asInGame?: boolean;
+}
+
+/** Réglages de la caméra du jeu pour un style de rendu: ceux que le moteur donne à son `CameraRig`. */
+export function gameCameraSettings(style: RenderStyle): CameraSettings {
+  return style === 'encre'
+    ? { ...RENDER_SETTINGS.camera, ...INK_SETTINGS.camera }
+    : RENDER_SETTINGS.camera;
+}
+
 /** Compteurs d'une image, pour la mesure et le contrôle de fuite. */
 export interface RenderStats {
   readonly place: string | null;
@@ -150,6 +182,11 @@ export interface RenderStats {
   readonly shadows: boolean;
   /** Moyenne glissante de la durée d'une image (ms). */
   readonly frameMs: number;
+  /**
+   * Faux tant que la mise en route étalée du rendu encré (`StageSort`) retient des maillages: une
+   * capture attend ce signal, sinon il lui manque des familles entières du décor.
+   */
+  readonly warm: boolean;
   /** Grand lieu rendu par tuiles (ADR 0022): compteurs par tuile et au total, `null` sinon. */
   readonly tiles: TileStats | null;
   /** Trains des événements à l'écran (`lieu/trains.ts`), `null` dans un lieu sans train. */
@@ -189,6 +226,15 @@ export interface GameRenderer {
    * chargement des tuiles suit toujours la vue de jeu. `null`: retour à la vue de jeu.
    */
   setOverview(width: number | null): void;
+  /** Vue imposée par un outil de conception (`ViewOverride`); `null`: retour à la caméra du jeu. */
+  setViewOverride(view: ViewOverride | null): void;
+  /**
+   * Reconstruit le lieu affiché depuis le contenu de la vue (outil de conception: ses données
+   * viennent de changer en mémoire). Sans effet si aucun lieu n'est affiché.
+   */
+  reloadPlace(): void;
+  /** Hauteur du sol affiché en (x, y) (relief d'un grand lieu, m); 0 ailleurs et dans une pièce. */
+  groundHeightAt(x: number, y: number): number;
   /** Ce qu'on entend sous ses pas en (x, y) dans un grand lieu (son des pas), `null` sinon. */
   surfaceAt(x: number, y: number): SurfaceKind | null;
   graphics(): GraphicsOptions;
@@ -246,6 +292,13 @@ interface TripCast {
 
 const PLAYER_INDICES = [0, 1] as const;
 
+/** Plongée au-delà de laquelle le haut du monde ne dit plus où est le haut de l'écran (radians). */
+const VERTICAL_PITCH = (80 * Math.PI) / 180;
+/** Vue imposée: ni fondu ni image retenue, tout se pose d'un coup. */
+const NO_PASSAGE = { exposure: 1, hold: false, cut: false } as const;
+/** Vue imposée hors du jeu: aucun sujet, donc rien ne s'efface devant lui. */
+const NO_SUBJECTS: readonly { x: number; y: number; z: number }[] = [];
+
 function tripCast(world: ReadonlyWorld, place: DeepReadonly<PlaceState>): TripCast {
   const bodies: [Body, Body] = [
     { x: 0, y: 0, facing: 0, speed: 0 },
@@ -302,6 +355,10 @@ class Engine implements GameRenderer {
   private barriers: BarrierLayer | null = null;
   private readonly fog = new Fog(0x000000, 1e4, 2e4);
   private overview: number | null = null;
+  /** Vue imposée par un outil de conception, `null` en jeu. */
+  private imposed: ViewOverride | null = null;
+  /** Dernier état dessiné sous une vue imposée (son remplacement repose les personnages). */
+  private imposedWorld: ReadonlyWorld | null = null;
   private signature = Number.NaN;
   /** Empreinte de ce que montrent les récoltables (`recoltes.ts`), lue à chaque image. */
   private harvested = Number.NaN;
@@ -353,6 +410,7 @@ class Engine implements GameRenderer {
     backdrop: null,
     room: false,
     blind: false,
+    steady: false,
   };
   /** Temps restant du fondu de sommeil (s), 0: aucun. */
   private sleepFade = 0;
@@ -415,10 +473,7 @@ class Engine implements GameRenderer {
       style === 'encre'
         ? new InkKit(undefined, { reducedMotion: options.reducedMotion ?? false })
         : null;
-    this.cameraSettings =
-      this.ink === null
-        ? RENDER_SETTINGS.camera
-        : { ...RENDER_SETTINGS.camera, ...INK_SETTINGS.camera };
+    this.cameraSettings = gameCameraSettings(this.ink === null ? 'aplats' : 'encre');
     this.rig = new CameraRig(this.cameraSettings);
     if (this.ink === null) {
       this.groundMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
@@ -733,6 +788,8 @@ class Engine implements GameRenderer {
     this.signature = Number.NaN;
     this.harvested = Number.NaN;
     this.mapped = Number.NaN;
+    // Le contenu peut avoir changé (`reloadPlace`): rien de lui n'est gardé d'un lieu à l'autre.
+    this.harvestLook = null;
     this.lights = null;
     this.litMinute = Number.NaN;
     this.litFinder = null;
@@ -862,9 +919,10 @@ class Engine implements GameRenderer {
     }
   }
 
-  private poseCamera(pose: CameraPose): void {
+  private poseCamera(pose: CameraPose, imposed: ViewOverride | null = null): void {
     const s = this.cameraSettings;
     const dir = towardCamera(pose);
+    const focusHeight = imposed?.focusHeight ?? s.focusHeight;
     this.toCamera.x = dir.x;
     this.toCamera.y = dir.y;
     this.toCamera.z = dir.z;
@@ -875,14 +933,21 @@ class Engine implements GameRenderer {
     camera.right = halfWidth;
     camera.top = halfHeight;
     camera.bottom = -halfHeight;
-    camera.near = s.near;
+    camera.near =
+      imposed?.clipBefore === undefined
+        ? s.near
+        : Math.max(s.near, s.distance - imposed.clipBefore);
     camera.far = s.far;
     camera.position.set(
       pose.x + dir.x * s.distance,
-      s.focusHeight + dir.y * s.distance,
+      focusHeight + dir.y * s.distance,
       pose.y + dir.z * s.distance,
     );
-    camera.lookAt(pose.x, s.focusHeight, pose.y);
+    // À la verticale (vue de plan d'un outil), le haut de l'écran est le cap du lacet; la plongée
+    // du jeu (50 degrés au plus) garde le haut du monde.
+    if (pose.pitch > VERTICAL_PITCH) camera.up.set(Math.sin(pose.yaw), 0, -Math.cos(pose.yaw));
+    else camera.up.set(0, 1, 0);
+    camera.lookAt(pose.x, focusHeight, pose.y);
     camera.updateProjectionMatrix();
   }
 
@@ -960,8 +1025,18 @@ class Engine implements GameRenderer {
     this.barriers?.update(dt, world, place);
 
     const body = world.players[local].body;
+    const imposed = this.imposed;
+    const jump = this.trackJumps(world, local);
+    if (imposed !== null) {
+      this.passage.reset();
+      // Un outil remplace l'état d'un bloc (autre moment, autre pose): personne ne glisse depuis l'ancien.
+      if (world !== this.imposedWorld) {
+        this.imposedWorld = world;
+        this.characters.reset();
+      } else if (jump) this.characters.snap(local);
+    }
     // Passage de porte: l'image d'avant reste et s'éteint, puis tout se pose d'un coup au noir.
-    const step = this.passage.update(dt, this.trackJumps(world, local));
+    const step = imposed === null ? this.passage.update(dt, jump) : NO_PASSAGE;
     this.fade *= step.exposure;
     this.renderer.toneMappingExposure = RENDER_SETTINGS.renderer.exposure * this.fade;
     this.holding = step.hold && this.held.valid;
@@ -974,7 +1049,7 @@ class Engine implements GameRenderer {
       for (const index of PLAYER_INDICES) this.characters.snap(index);
       this.rig.detach();
     }
-    const room = this.spaces?.at(body.x, body.y) ?? null;
+    const room = this.spaces?.at(imposed?.x ?? body.x, imposed?.y ?? body.y) ?? null;
     if (room !== this.room) this.showSpace(room, place);
     // En encre la table est le sol du dehors: une pièce a son plancher, et rien autour.
     this.table.visible = room === null;
@@ -990,23 +1065,25 @@ class Engine implements GameRenderer {
       place: state,
       cameraYaw: this.rig.yawAngle(),
       visibleAt: this.visibleAt,
-      hidden: this.hidden,
+      hidden: imposed?.hidePlayers ?? this.hidden,
       ground: (this.tiled?.relief ?? null) === null ? null : this.groundAt,
       ...(this.vehicles === null ? {} : { riders: this.vehicles.riders }),
     });
 
-    const shown = this.characters.playerPosition(local) ?? body;
+    const shown = imposed ?? this.characters.playerPosition(local) ?? body;
     this.target.x = shown.x;
     this.target.y = shown.y;
-    this.target.speed = body.speed;
+    this.target.speed = imposed === null ? body.speed : 0;
     this.target.facing = body.facing;
     // À bord, la vue anticipe dans le sens de la voie, à la vitesse du véhicule.
-    this.vehicles?.motion(local, this.target);
+    if (imposed === null) this.vehicles?.motion(local, this.target);
     this.rig.update(dt, this.input, this.target, this.bounds);
     this.input.dragPixels = 0;
     this.input.wheel = 0;
-    const pose = this.rig.pose();
-    this.poseCamera(pose);
+    const pose = imposed ?? this.rig.pose();
+    this.poseCamera(pose, imposed);
+    // Sans sujet, rien ne s'efface devant lui: une vue de plan montre les toits et les arbres.
+    const subjects = imposed !== null && imposed.asInGame !== true ? NO_SUBJECTS : this.subjects;
 
     // En encre la table suit la vue: elle lit le sol dans la carte du lieu, où qu'elle soit.
     if (this.ink !== null) {
@@ -1020,8 +1097,8 @@ class Engine implements GameRenderer {
       subject.y = room === null ? this.groundAt(shown.x, shown.y) : 0;
       subject.z = shown.y;
     }
-    place.applyOcclusion(place.occlusion.update(dt, this.subjects, this.toCamera));
-    const radius = viewRadius(pose, this.aspect);
+    place.applyOcclusion(place.occlusion.update(dt, subjects, this.toCamera));
+    const radius = imposed?.reach ?? viewRadius(pose, this.aspect);
     this.held.x = pose.x;
     this.held.y = pose.y;
     this.held.radius = radius;
@@ -1037,7 +1114,7 @@ class Engine implements GameRenderer {
         shown.y,
         radius,
         nightShare(world.minutes, RENDER_SETTINGS.lightKeys),
-        this.subjects,
+        subjects,
         this.toCamera,
       );
       this.lightBuildings(dt, world, placeContent);
@@ -1045,11 +1122,11 @@ class Engine implements GameRenderer {
     if (this.trains !== null) {
       // Dehors seulement: dans une pièce, rien du dehors n'est dessiné.
       this.trains.root.visible = room === null;
-      if (room === null) this.trains.update(dt, world, this.subjects, this.toCamera);
+      if (room === null) this.trains.update(dt, world, subjects, this.toCamera);
     }
     if (this.vehicles !== null && room === null)
-      this.vehicles.occlude(dt, this.subjects, this.toCamera, this.vehicles.carrying(local));
-    this.updateFog(pose.width);
+      this.vehicles.occlude(dt, subjects, this.toCamera, this.vehicles.carrying(local));
+    this.updateFog(pose.width, imposed !== null && imposed.asInGame !== true);
     if (this.overview !== null) this.poseOverview(pose.x, pose.y, this.overview);
 
     this.highlight.update(dt, view.aim(local)?.id ?? null, this.resolveAim);
@@ -1106,6 +1183,7 @@ class Engine implements GameRenderer {
     frame.viewRadius = radius;
     frame.lights = lights;
     frame.exposure = this.fade;
+    frame.steady = this.imposed !== null;
     frame.room = typeof this.room === 'string' && this.tiled !== null;
     frame.blind = frame.room && this.tiled?.roomIsBlind() === true;
     frame.backdrop = frame.room ? ROOM_SETTINGS.backdrop.color : null;
@@ -1131,8 +1209,8 @@ class Engine implements GameRenderer {
     camera.updateProjectionMatrix();
   }
 
-  private updateFog(width: number): void {
-    if (this.tiled === null || this.overview !== null) {
+  private updateFog(width: number, clear = false): void {
+    if (this.tiled === null || this.overview !== null || clear) {
       this.fog.near = 1e4;
       this.fog.far = 2e4;
       return;
@@ -1218,6 +1296,20 @@ class Engine implements GameRenderer {
     this.overview = width;
   }
 
+  setViewOverride(view: ViewOverride | null): void {
+    this.imposed = view;
+    if (view === null) this.imposedWorld = null;
+  }
+
+  reloadPlace(): void {
+    const id = this.place?.description.id;
+    if (id !== undefined) this.loadPlace(id);
+  }
+
+  groundHeightAt(x: number, y: number): number {
+    return this.groundAt(x, y);
+  }
+
   surfaceAt(x: number, y: number): SurfaceKind | null {
     return this.tiled?.surfaceAt(x, y) ?? null;
   }
@@ -1249,6 +1341,7 @@ class Engine implements GameRenderer {
       height: this.bufferHeight,
       shadows: this.renderer.shadowMap.enabled,
       frameMs: this.frameMs,
+      warm: this.ink?.warm() ?? true,
       tiles: this.tiled?.stats() ?? null,
       trains: this.trains?.stats ?? null,
     };

@@ -16,6 +16,8 @@
     "pourquoi": "node outils/controle-pourquoi.ts",
     "partition": "node outils/partition-air.ts",
     "verifier-carnet": "node outils/verifier-carnet.ts",
+    "atelier": "node outils/atelier/pilote.ts",
+    "atelier:essai": "node outils/atelier/essai.ts",
     "vignette": "node assets-src/vignette/generer.mjs",
     "test:e2e": "vite build && playwright test"
   },

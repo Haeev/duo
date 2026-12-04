@@ -1,0 +1,243 @@
+// L'Atelier (outil A1): ses parties pures. Les opérations en mémoire et leur forme « source », le
+// monde fabriqué à un moment choisi, les caméras et la projection des calques. La page et le
+// pilote se vérifient par `pnpm atelier:essai` (Chromium), hors de la suite rapide.
+import { describe, expect, it } from 'vitest';
+import {
+  applyOperations,
+  AtelierError,
+  type Files,
+  objectSources,
+  replayOperations,
+  resolveSpace,
+} from '../src/atelier/donnees';
+import type { SourceOperation } from '../src/atelier/types';
+import { buildWorld, DEFAULT_MOMENT, mergeMoment, type Witness } from '../src/atelier/monde';
+import { projection, viewPose } from '../src/atelier/vue';
+import { loadContent } from '../src/donnees/charger';
+import { defaultPlayerLook } from '../src/rendu/personnages/apparence';
+import { gameCameraSettings } from '../src/rendu/moteur';
+import { isLockOpen } from '../src/simulation/lieux/verrous';
+import { gameDataFiles } from './aides';
+
+const base: Files = gameDataFiles();
+const content = loadContent(base);
+const RANGED: Witness = { pose: 'range' };
+
+/** Un intérieur du jeu qui a un siège, trouvé dans les données (aucun identifiant en dur). */
+function roomWithSeat(): { place: string; room: string; seat: string } {
+  for (const place of Object.values(content.places))
+    for (const room of place.interiors) {
+      const file = base[`lieux/${place.def.id}/interieurs/${room.id}.json`] as {
+        objects?: { id: string; type: string }[];
+      };
+      const seat = file.objects?.find((o) =>
+        content.props[o.type]?.bricks.some((b) => b.brick === 'sit'),
+      );
+      if (seat !== undefined) return { place: place.def.id, room: room.id, seat: seat.id };
+    }
+  throw new Error('aucun intérieur avec un siège dans les données');
+}
+
+function looks(): [ReturnType<typeof defaultPlayerLook>, ReturnType<typeof defaultPlayerLook>] {
+  const look = (index: 0 | 1): ReturnType<typeof defaultPlayerLook> =>
+    defaultPlayerLook(index, null, content.settings.start.shapes, '#d9654f', content.catalogue);
+  return [look(0), look(1)];
+}
+
+describe('atelier: espaces et opérations en mémoire', () => {
+  const found = roomWithSeat();
+  const space = resolveSpace(content, found.room);
+  const file = `lieux/${found.place}/interieurs/${found.room}.json`;
+
+  it('ouvre un intérieur par son identifiant, dans son propre repère', () => {
+    expect(space.place).toBe(found.place);
+    expect(space.interior).toBe(found.room);
+    expect(resolveSpace(content, `${found.place}/${found.room}`).origin).toEqual(space.origin);
+    expect(resolveSpace(content, found.place).interior).toBeNull();
+    expect(() => resolveSpace(content, 'nulle-part')).toThrow(AtelierError);
+  });
+
+  it('déplace un meuble: la source reçoit les coordonnées de son fichier, le dépôt reste intact', () => {
+    const before = content.places[found.place]?.map.objects.find((o) => o.id === found.seat);
+    expect(before).toBeDefined();
+    if (before === undefined) return;
+    const local = { x: before.x - space.origin.x, y: before.y - space.origin.y };
+    const result = applyOperations(base, base, content, space, [
+      { op: 'deplacer', id: found.seat, dx: 0.5 },
+      { op: 'tourner', id: found.seat, quarts: 1 },
+    ]);
+    expect(result.applied).toHaveLength(2);
+    expect(result.applied[0]).toMatchObject({
+      op: 'deplacer',
+      fichier: file,
+      liste: 'objects',
+      id: found.seat,
+      x: local.x + 0.5,
+      y: local.y,
+    });
+    const after = result.content.places[found.place]?.map.objects.find((o) => o.id === found.seat);
+    expect(after?.x).toBeCloseTo(before.x + 0.5);
+    expect(after?.rotation).toBe((before.rotation + 1) % 4);
+    // Le fichier du dépôt n'a pas bougé: seule la copie est écrite.
+    expect(base[file]).not.toBe(result.files[file]);
+    expect(
+      loadContent(base).places[found.place]?.map.objects.find((o) => o.id === found.seat)?.x,
+    ).toBe(before.x);
+    // Les opérations résolues se rejouent telles quelles (rechargement de la page, outil A3).
+    const replayed = replayOperations(
+      base,
+      JSON.parse(JSON.stringify(result.applied)) as SourceOperation[],
+    );
+    expect(
+      replayed.content.places[found.place]?.map.objects.find((o) => o.id === found.seat),
+    ).toEqual(after);
+  });
+
+  it('pose et retire, et refuse ce que les données ne tiennent pas', () => {
+    const posed = applyOperations(base, base, content, space, [
+      { op: 'poser', id: 'atelier-essai-chaise', type: 'chaise', x: 1.5, y: 1.5, rotation: 1 },
+    ]);
+    expect(
+      objectSources(posed.files, posed.content, found.place).get('atelier-essai-chaise'),
+    ).toMatchObject({ fichier: file, liste: 'objects' });
+    const removed = applyOperations(posed.files, base, posed.content, space, [
+      { op: 'retirer', id: 'atelier-essai-chaise' },
+    ]);
+    expect(
+      removed.content.places[found.place]?.map.objects.some((o) => o.id === 'atelier-essai-chaise'),
+    ).toBe(false);
+    expect(() =>
+      applyOperations(base, base, content, space, [
+        { op: 'deplacer', id: found.seat, x: 500, y: 1 },
+      ]),
+    ).toThrow(/hors de la pièce/);
+    expect(() =>
+      applyOperations(base, base, content, space, [
+        { op: 'poser', id: 'x', type: 'meuble-inconnu', x: 1, y: 1 },
+      ]),
+    ).toThrow(/type de meuble inconnu/);
+    expect(() =>
+      applyOperations(base, base, content, space, [{ op: 'retirer', id: 'objet-inconnu' }]),
+    ).toThrow(/objet inconnu/);
+  });
+});
+
+describe('atelier: le monde à un moment choisi', () => {
+  const found = roomWithSeat();
+
+  it('pose l’heure, le jour de la saison, les actes passés et les verrous', () => {
+    const moment = mergeMoment(content, DEFAULT_MOMENT, {
+      heure: '22:15',
+      saison: 'hiver',
+      jour: 3,
+      meteo: 'neige',
+      acte: 2,
+      verrous: 'tous',
+    });
+    const { world, alerts } = buildWorld(content, {
+      place: 'aubrune',
+      moment,
+      witnesses: [RANGED, RANGED],
+      looks: looks(),
+      villagers: true,
+    });
+    expect(alerts).toEqual([]);
+    expect(world.minutes).toBe(22 * 60 + 15);
+    expect(world.common.day).toBe(3 * content.settings.clock.seasonDays + 3);
+    expect(world.common.weather).toBe('snow');
+    const place = content.places.aubrune;
+    const firstAct = Object.values(place?.quests ?? {}).find(
+      (line) => line.kind === 'main' && line.saga?.act === 1,
+    );
+    expect(firstAct).toBeDefined();
+    expect(world.progress.quests[firstAct?.id ?? '']?.done).toBe(true);
+    for (const id of Object.keys(place?.map.locks ?? {}))
+      expect(isLockOpen({ content, world }, id), id).toBe(true);
+    expect(Object.keys(world.places.aubrune?.villagers ?? {}).length).toBeGreaterThan(0);
+  });
+
+  it('assoit un témoin par la vraie brique, et dit ce qu’il n’a pas pu faire', () => {
+    const seated = buildWorld(content, {
+      place: found.place,
+      moment: DEFAULT_MOMENT,
+      witnesses: [{ pose: 'assis', object: found.seat, seat: null }, RANGED],
+      looks: looks(),
+      villagers: false,
+    });
+    expect(seated.alerts).toEqual([]);
+    expect(seated.state.objects[found.seat]?.sit).toContain(0);
+    const prop = content.places[found.place]?.map.objects.find((o) => o.id === found.seat);
+    expect(seated.world.players[0].body.x).toBeCloseTo(prop?.x ?? Number.NaN, 0);
+    const lost = buildWorld(content, {
+      place: found.place,
+      moment: DEFAULT_MOMENT,
+      witnesses: [{ pose: 'assis', object: 'objet-inconnu', seat: null }, RANGED],
+      looks: looks(),
+      villagers: false,
+    });
+    expect(lost.alerts[0]).toMatch(/objet inconnu/);
+  });
+});
+
+describe('atelier: caméras et projection des calques', () => {
+  const settings = gameCameraSettings('encre');
+  const request = {
+    target: { x: 20, y: 30 },
+    yawDeg: null,
+    pitchDeg: null,
+    width: null,
+    bounds: { x: 0, y: 0, width: 100, height: 100 },
+    framing: null,
+    closedExtent: null,
+    closedShare: 0.8,
+    aspect: 16 / 9,
+    settings,
+    hidePlayers: [true, true] as const,
+  };
+
+  it('la caméra du jeu a l’angle et le zoom du jeu', () => {
+    const pose = viewPose({ ...request, kind: 'jeu' });
+    expect(pose.width).toBe(settings.defaultWidth);
+    expect(pose.yaw).toBeCloseTo((settings.defaultYawDeg * Math.PI) / 180);
+    expect(pose.asInGame).toBe(true);
+    expect(pose.x).toBeCloseTo(20);
+  });
+
+  it('le plan est à l’échelle, nord en haut, et la projection s’inverse', () => {
+    const pose = viewPose({ ...request, kind: 'dessus', width: 48 });
+    const proj = projection(pose, settings.focusHeight, 960, 540, () => 0);
+    expect(proj.pxPerMetre).toBe(20);
+    expect(proj.toScreen(20, 30)).toEqual({ x: 480, y: 270 });
+    // Un mètre à l'est: 20 points à droite; un mètre au nord: 20 points plus haut.
+    expect(proj.toScreen(21, 30).x).toBeCloseTo(500);
+    expect(proj.toScreen(20, 29).y).toBeCloseTo(250);
+    // À la verticale, la hauteur ne déplace rien.
+    expect(proj.toScreen(20, 30, 3).y).toBeCloseTo(270);
+    const back = proj.toGround(500, 250);
+    expect(back?.x).toBeCloseTo(21);
+    expect(back?.y).toBeCloseTo(29);
+  });
+
+  it('une vue libre cadre la pièce entière et retrouve le sol sous un point de l’image', () => {
+    const framing = { box: { x0: 14, y0: 26, x1: 26, y1: 34 }, height: 2.6 };
+    const pose = viewPose({ ...request, kind: 'libre', yawDeg: 135, framing });
+    const proj = projection(pose, settings.focusHeight, 960, 540, () => 0);
+    for (const [x, y] of [
+      [14, 26],
+      [26, 26],
+      [26, 34],
+      [14, 34],
+    ] as const)
+      for (const h of [0, 2.6]) {
+        const p = proj.toScreen(x, y, h);
+        expect(p.x).toBeGreaterThanOrEqual(0);
+        expect(p.x).toBeLessThanOrEqual(960);
+        expect(p.y).toBeGreaterThanOrEqual(0);
+        expect(p.y).toBeLessThanOrEqual(540);
+      }
+    const p = proj.toScreen(17, 31);
+    const ground = proj.toGround(p.x, p.y);
+    expect(ground?.x).toBeCloseTo(17);
+    expect(ground?.y).toBeCloseTo(31);
+  });
+});

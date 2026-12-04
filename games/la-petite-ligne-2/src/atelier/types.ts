@@ -1,0 +1,408 @@
+/**
+ * L'Atelier (outils A1 et A2 de `docs/production/atelier.md`): ce que la page expose sous
+ * `window.atelier` et ce que le pilote (`outils/atelier/`) échange avec elle. Tout ici est du JSON
+ * simple: une commande, une image et un diagnostic. Les noms des champs sont en français, ce sont
+ * les textes que les membres tapent et lisent.
+ *
+ * Repère: quand un intérieur est ouvert, toutes les coordonnées données et rendues sont celles de
+ * l'intérieur (comme dans son fichier `interieurs/<id>.json`); quand un lieu est ouvert, celles
+ * de la carte du lieu. x vers l'est, y vers le sud, en mètres. Rotation en quarts de tour: 0
+ * façade au sud, 1 à l'est, 2 au nord, 3 à l'ouest.
+ */
+
+export type Quarter = 0 | 1 | 2 | 3;
+
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** `jeu`: la caméra du jeu; `dessus`: plan à l'échelle; `libre`: orbite; `oeil`: à hauteur d'œil. */
+export type ViewKind = 'jeu' | 'dessus' | 'libre' | 'oeil';
+export const VIEW_KINDS: readonly ViewKind[] = ['jeu', 'dessus', 'libre', 'oeil'];
+
+export const SEASON_NAMES = ['printemps', 'ete', 'automne', 'hiver'] as const;
+export type SeasonName = (typeof SEASON_NAMES)[number];
+
+export const WEATHER_NAMES = ['clair', 'couvert', 'pluie', 'brume', 'neige', 'orage'] as const;
+export type WeatherName = (typeof WEATHER_NAMES)[number];
+
+/** Valeur d'un fait de progression (`progress.memory`). */
+export type FactValue = string | number | boolean;
+
+/**
+ * Le moment de la partie à montrer. Tout est facultatif: ce qui manque garde sa valeur courante
+ * (au départ: jour 1, 12 h, temps clair, acte 1, pièces et verrous tels qu'au début de la partie).
+ */
+export interface MomentOptions {
+  /**
+   * Acte de l'histoire du lieu: les suites principales des actes précédents sont tenues pour
+   * finies et leurs faits (`remember`) sont posés. Approximation à plat, sans les choix des
+   * joueurs: les instantanés du robot (outil D2) donneront les vrais états.
+   */
+  readonly acte?: number;
+  /** Jour de la partie (1: premier lundi du printemps); avec `saison`, jour dans la saison. */
+  readonly jour?: number;
+  /** `hh:mm`, ou minutes depuis minuit. */
+  readonly heure?: string | number;
+  readonly saison?: SeasonName;
+  readonly meteo?: WeatherName;
+  /** Faits de progression posés en plus (clé de `progress.memory`, valeur). */
+  readonly faits?: Readonly<Record<string, FactValue>>;
+  /** Pièces de logement restaurées: `depart`, `toutes`, ou la liste des pièces. */
+  readonly pieces?: 'depart' | 'toutes' | readonly string[];
+  /** Verrous d'histoire levés: `depart`, `tous`, ou la liste des verrous. */
+  readonly verrous?: 'depart' | 'tous' | readonly string[];
+}
+
+/** Le moment en vigueur, tel que le diagnostic le rend. */
+export interface MomentReport {
+  readonly acte: number;
+  readonly jour: number;
+  readonly heure: string;
+  readonly saison: SeasonName;
+  readonly meteo: WeatherName;
+  readonly pieces: 'depart' | 'toutes' | readonly string[];
+  readonly verrous: 'depart' | 'tous' | readonly string[];
+  readonly faits: Readonly<Record<string, FactValue>>;
+}
+
+export interface CameraOptions {
+  readonly vue?: ViewKind;
+  /** Point visé au sol (repère ouvert). Absent: le milieu de la pièce, ou le point d'arrivée du lieu. */
+  readonly cible?: Point;
+  /** Objet visé (son identifiant): la cible devient son centre. */
+  readonly objet?: string;
+  /** Largeur de vue au sol (m). Absente: celle du jeu (`jeu`), ou ce qui cadre l'espace. */
+  readonly largeur?: number;
+  /** Lacet en degrés: 0, le haut de l'écran est au nord; 90, à l'est. */
+  readonly lacet?: number;
+  /** Plongée en degrés au-dessus de l'horizon (vue `libre`; 90: à la verticale). */
+  readonly hauteur?: number;
+  /** Vue `oeil`: le témoin dont on prend le regard (0 ou 1). Absent: la cible et le lacet. */
+  readonly temoin?: 0 | 1;
+}
+
+export interface CameraReport {
+  readonly vue: ViewKind;
+  readonly cible: Point;
+  readonly lacet: number;
+  readonly hauteur: number;
+  readonly largeur: number;
+  /** Pixels par mètre au sol, le long de l'axe horizontal de l'écran. */
+  readonly pxParMetre: number;
+  /** Rectangle du sol dans le cadre (repère ouvert), borné à l'espace ouvert. */
+  readonly cadre: {
+    readonly x0: number;
+    readonly y0: number;
+    readonly x1: number;
+    readonly y1: number;
+  };
+}
+
+/** Un personnage témoin: debout à un point, assis ou couché sur un meuble, ou rangé. */
+export type WitnessOptions =
+  | {
+      readonly temoin?: 0 | 1;
+      readonly pose: 'debout';
+      readonly x: number;
+      readonly y: number;
+      readonly cap?: number;
+    }
+  | {
+      readonly temoin?: 0 | 1;
+      readonly pose: 'assis' | 'couche';
+      readonly objet: string;
+      readonly place?: number;
+    }
+  | { readonly temoin?: 0 | 1; readonly pose: 'range' };
+
+export interface WitnessReport {
+  readonly temoin: 0 | 1;
+  readonly pose: 'debout' | 'assis' | 'couche' | 'range';
+  /** Où est le corps selon la simulation (repère ouvert), `null` s'il est rangé. */
+  readonly x: number | null;
+  readonly y: number | null;
+  /** Cap en degrés: 0 vers l'est, 90 vers le sud. */
+  readonly cap: number | null;
+  readonly objet: string | null;
+  readonly place: number | null;
+  /** Hauteur de l'assise ou du couchage (m), d'après la fiche et le modèle. */
+  readonly assise: number | null;
+  readonly alertes: readonly string[];
+}
+
+/** D'où vient un objet: le fichier de données qui le pose (chemin relatif à `donnees/`). */
+export interface ObjectSource {
+  readonly fichier: string;
+  /** `objects` d'une carte ou d'un intérieur, `furnished` d'un logement. */
+  readonly liste: 'objects' | 'furnished';
+  readonly index: number;
+}
+
+/** La fiche d'un objet posé (meuble, élément du décor). */
+export interface ObjectSheet {
+  readonly id: string;
+  readonly type: string;
+  readonly nom: string;
+  readonly modele: string;
+  /** Centre de l'emprise (repère ouvert). */
+  readonly x: number;
+  readonly y: number;
+  readonly rotation: Quarter;
+  /** Emprise au sol une fois tourné (m): `l` le long de x, `p` le long de y. */
+  readonly emprise: { readonly l: number; readonly p: number };
+  readonly solide: boolean;
+  /** Couche de pose: `sol`, `tapis`, `dessus` (sur un meuble), `mur`. */
+  readonly couche: 'sol' | 'tapis' | 'dessus' | 'mur';
+  readonly briques: readonly string[];
+  /** Posé sur ce meuble, ou à cette hauteur (m). */
+  readonly sur?: string | number;
+  readonly groupe?: string;
+  /** Faux: meuble conditionné (`when`) absent au moment choisi. */
+  readonly present: boolean;
+  /** Intérieur où il se trouve, `null`: dehors. */
+  readonly espace: string | null;
+  readonly pourquoi?: string;
+  /** `null`: objet déduit (porte posée d'office à un seuil), qui ne se modifie pas. */
+  readonly source: ObjectSource | null;
+}
+
+/**
+ * Une modification en mémoire, telle qu'un membre la tape. Les coordonnées sont dans le repère
+ * ouvert (intérieur ou lieu). `interieur` ne sert qu'à `poser` sans rien d'ouvert.
+ */
+export type Operation =
+  | {
+      readonly op: 'poser';
+      readonly id: string;
+      readonly type: string;
+      readonly x: number;
+      readonly y: number;
+      readonly rotation?: Quarter;
+      readonly pourquoi?: string;
+      readonly sur?: string | number;
+      readonly groupe?: string;
+      /** Intérieur visé (repère de cet intérieur); absent: l'espace ouvert. */
+      readonly interieur?: string;
+      /** Lieu visé; absent: le lieu ouvert. */
+      readonly lieu?: string;
+    }
+  | {
+      readonly op: 'deplacer';
+      readonly id: string;
+      /** Nouvelle position, ou décalage (`dx`, `dy`) depuis l'actuelle. */
+      readonly x?: number;
+      readonly y?: number;
+      readonly dx?: number;
+      readonly dy?: number;
+      readonly rotation?: Quarter;
+      readonly lieu?: string;
+    }
+  | {
+      readonly op: 'tourner';
+      readonly id: string;
+      /** Rotation visée, ou nombre de quarts de tour à ajouter (`quarts`, 1 par défaut). */
+      readonly rotation?: Quarter;
+      readonly quarts?: number;
+      readonly lieu?: string;
+    }
+  | { readonly op: 'retirer'; readonly id: string; readonly lieu?: string };
+
+/**
+ * La même modification, résolue contre la source: le fichier de données touché et les valeurs
+ * dans le repère de CE fichier (celui d'un intérieur pour ses meubles, celui du lieu pour la carte
+ * et les logements). C'est la liste que la mission d'édition (outil A3) écrira dans la source.
+ */
+export type SourceOperation =
+  | {
+      readonly op: 'poser';
+      readonly fichier: string;
+      readonly liste: 'objects';
+      readonly objet: {
+        readonly id: string;
+        readonly type: string;
+        readonly x: number;
+        readonly y: number;
+        readonly rotation: Quarter;
+        readonly pourquoi?: string;
+        readonly on?: string | number;
+        readonly group?: string;
+      };
+    }
+  | {
+      readonly op: 'deplacer';
+      readonly fichier: string;
+      readonly liste: 'objects' | 'furnished';
+      /** Identifiant dans `objects`; pour `furnished` (sans identifiant), son rang. */
+      readonly id: string;
+      readonly index: number;
+      readonly x: number;
+      readonly y: number;
+      readonly rotation: Quarter;
+    }
+  | {
+      readonly op: 'retirer';
+      readonly fichier: string;
+      readonly liste: 'objects' | 'furnished';
+      readonly id: string;
+      readonly index: number;
+    };
+
+export interface ApplyReport {
+  /** Opérations appliquées par cet appel, résolues contre la source. */
+  readonly appliquees: readonly SourceOperation[];
+  /** Toutes les opérations en mémoire depuis l'ouverture de la page. */
+  readonly total: number;
+  /** Fiches des objets touchés après l'opération (`null`: retiré). */
+  readonly objets: readonly (ObjectSheet | { readonly id: string; readonly retire: true })[];
+  /** Ce que le contrôle des données dit de l'ensemble après les opérations. */
+  readonly alertes: readonly string[];
+}
+
+/** Réglages des calques qui en ont. */
+export interface LayerParams {
+  /** Calque `pose`: type de meuble essayé et sa rotation. */
+  readonly poseType?: string;
+  readonly poseRotation?: Quarter;
+  /** Calque `echelle`: où poser les silhouettes (repère ouvert). Absent: à la cible. */
+  readonly silhouettes?: readonly Point[];
+}
+
+/** Ce qu'un calque rapporte: des compteurs, des listes courtes, ses alertes. */
+export interface LayerReport {
+  readonly alertes?: readonly string[];
+  readonly [key: string]: unknown;
+}
+
+export interface ViewOptions {
+  /** Lieu ou intérieur (`aubrune`, `maison-rdc`, `aubrune/maison-rdc`). Absent: celui déjà ouvert. */
+  readonly lieu?: string;
+  readonly moment?: MomentOptions;
+  readonly camera?: CameraOptions;
+  /** Calques à afficher (les autres s'éteignent). Absent: ceux déjà allumés. */
+  readonly calques?: readonly string[];
+  readonly reglages?: LayerParams;
+  /** Taille de l'image en points. Absente: celle en cours. */
+  readonly taille?: { readonly largeur: number; readonly hauteur: number };
+}
+
+/** Un objet dans le cadre, tel que le diagnostic le liste. */
+export interface FramedObject {
+  readonly id: string;
+  readonly type: string;
+  readonly x: number;
+  readonly y: number;
+  readonly rot: Quarter;
+}
+
+export interface Diagnostic {
+  readonly lieu: string;
+  /** Intérieur ouvert, `null`: le dehors. */
+  readonly interieur: string | null;
+  /** Origine du repère ouvert sur la carte du lieu. */
+  readonly origine: Point;
+  readonly moment: MomentReport;
+  readonly camera: CameraReport;
+  readonly calques: Readonly<Record<string, LayerReport>>;
+  /** Objets dont le centre est dans le cadre (60 au plus, les plus proches de la cible d'abord). */
+  readonly objets: readonly FramedObject[];
+  readonly objetsHorsListe: number;
+  readonly temoins: readonly WitnessReport[];
+  readonly alertes: readonly string[];
+  /** Opérations en mémoire. */
+  readonly operations: number;
+  /** Écart maximal (points) entre le tracé des calques et la projection du moteur: 0 attendu. */
+  readonly calage: number;
+  /** Images rendues et durée (ms) pour stabiliser la vue. */
+  readonly images: number;
+  readonly duree: number;
+}
+
+export interface PlancheOptions {
+  readonly lieu?: string;
+  readonly moment?: MomentOptions;
+  /** Dehors: centre et rayon (m) de l'endroit. Dans un intérieur: toute la pièce. */
+  readonly cible?: Point;
+  readonly rayon?: number;
+}
+
+export interface StateReport {
+  readonly pret: boolean;
+  readonly lieu: string | null;
+  readonly interieur: string | null;
+  readonly moment: MomentReport | null;
+  readonly camera: CameraOptions;
+  readonly calques: readonly string[];
+  readonly taille: { readonly largeur: number; readonly hauteur: number };
+  readonly operations: number;
+  readonly lieux: readonly { readonly id: string; readonly interieurs: readonly string[] }[];
+  readonly calquesConnus: readonly { readonly id: string; readonly titre: string }[];
+}
+
+/** `window.atelier`: tout ce que le pilote et le panneau savent faire. */
+export interface AtelierApi {
+  readonly version: 1;
+  /** Ouvre un lieu ou un intérieur à un moment (sans rien dessiner: voir `pret`). */
+  ouvrir(lieu: string, moment?: MomentOptions): StateReport;
+  /** Change le moment sans changer d'endroit. */
+  moment(options: MomentOptions): MomentReport;
+  camera(options: CameraOptions): CameraOptions;
+  /** Allume exactement ces calques; rend la liste en vigueur. */
+  calques(names: readonly string[], reglages?: LayerParams): readonly string[];
+  temoin(options: WitnessOptions): WitnessReport;
+  /** Sélectionne par identifiant, ou par un point de l'image (`px`, `py`); `null`: rien. */
+  selection(
+    target: string | { readonly px: number; readonly py: number } | null,
+  ): ObjectSheet | null;
+  /** Objets de l'espace ouvert; `pres`: dans un rayon `r` autour d'un point. */
+  objets(filter?: { readonly pres?: Point & { readonly r: number } }): readonly ObjectSheet[];
+  appliquer(operations: readonly Operation[]): ApplyReport;
+  /** Les opérations en mémoire, résolues contre la source (la liste à enregistrer). */
+  operations(): readonly SourceOperation[];
+  /** Oublie toutes les opérations: retour aux données du dépôt. */
+  reinitialiser(): StateReport;
+  taille(largeur: number, hauteur: number): void;
+  /** Modèles chargés, tuiles construites, image stabilisée, calques tracés: le diagnostic. */
+  pret(): Promise<Diagnostic>;
+  /** L'image en cours (rendu et calques), adresse `data:` (PNG par défaut). À appeler après `pret`. */
+  capturer(format?: ImageFormat): string;
+  /** Tout d'un coup: ouvrir, cadrer, allumer, stabiliser, capturer. */
+  voir(
+    options: ViewOptions,
+    format?: ImageFormat,
+  ): Promise<{ readonly diagnostic: Diagnostic; readonly image: string }>;
+  /** La planche d'un endroit: plan à l'échelle, quatre vues de trois quarts, caméra du jeu. */
+  planche(
+    options: PlancheOptions,
+    format?: ImageFormat,
+  ): Promise<{ readonly diagnostic: Diagnostic; readonly image: string }>;
+  etat(): StateReport;
+}
+
+/** Format des images rendues: PNG sans perte, ou WebP léger pour les exemples versionnés. */
+export type ImageFormat = 'png' | 'webp';
+
+/** Compteurs du moteur après la dernière image, pour mesurer l'outil lui-même. */
+export interface EngineReport {
+  readonly appels: number;
+  readonly triangles: number;
+  readonly tuiles: number;
+  readonly pret: boolean;
+}
+
+/**
+ * Ce que le pilote (`outils/atelier/serveur.ts`) appelle en plus, hors du contrat des membres:
+ * rejouer des opérations déjà résolues après un rechargement de la page, et lire le moteur.
+ */
+export interface AtelierPilotHooks {
+  rejouer(operations: readonly SourceOperation[]): number;
+  mesures(): EngineReport | null;
+}
+
+declare global {
+  interface Window {
+    atelier?: AtelierApi;
+    atelierPilote?: AtelierPilotHooks;
+  }
+}
