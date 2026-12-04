@@ -2,7 +2,7 @@
 fichier décodé: durée, poids, part de l'énergie sous 300 Hz (haut-parleurs de portable) et
 centroïde spectral (pour prouver que deux sons voisins se distinguent).
 
-Usage: duo-python assets-src/son/mesurer_lot.py [--lot 3] [--sans-rendu]
+Usage: duo-python assets-src/son/mesurer_lot.py [--lot 3|quilles] [--sans-rendu]
 Ensuite: duo-python assets-src/son/controler.py (sonie, crêtes, raccords; écrit mesures.csv).
 """
 
@@ -20,8 +20,10 @@ import dsp  # noqa: E402
 import generer  # noqa: E402
 import sons_aubrune  # noqa: E402
 import sons_lot3  # noqa: E402
+import sons_quilles  # noqa: E402
 
-LOT = sons_lot3 if "--lot" in sys.argv and sys.argv[sys.argv.index("--lot") + 1] == "3" else sons_aubrune
+_LOTS = {"3": sons_lot3, "quilles": sons_quilles}
+LOT = _LOTS.get(sys.argv[sys.argv.index("--lot") + 1], sons_aubrune) if "--lot" in sys.argv else sons_aubrune
 
 
 def spectre(x: np.ndarray) -> tuple[float, float]:

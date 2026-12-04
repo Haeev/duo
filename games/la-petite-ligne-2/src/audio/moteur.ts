@@ -271,6 +271,10 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
   function hear(event: HeardEvent): void {
     for (const hit of soundsForEvent(tables.events, event, view.localIndex())) {
       if (hit.stop) silence(hit.sound);
+      else if (hit.delay > 0)
+        setTimeout(() => {
+          if (!disposed) playAt(hit.sound, hit.actor, hit.placed, hit.own);
+        }, hit.delay * 1000);
       else playAt(hit.sound, hit.actor, hit.placed, hit.own);
     }
   }
