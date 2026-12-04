@@ -55,21 +55,30 @@ type DoorLook = typeof TILE_SETTINGS.interior;
 
 /** `userData` de la géométrie d'une porte: nombre d'index de sa partie basse (porte coupée). */
 export const DOOR_CUT_COUNT = 'doorCutCount';
+/**
+ * `userData` de la géométrie d'une porte: premier index dessiné quand elle est coupée. Ce qui
+ * le précède (le bas du vantail) ne sert qu'à la porte entière.
+ */
+export const DOOR_CUT_START = 'doorCutStart';
 
 /**
  * Porte d'une pièce: deux montants, un linteau, une barre de seuil, et le vantail fermé avec ses
  * deux panneaux et sa poignée du côté de la pièce (+Z). `w`: largeur hors tout, `h`: profondeur
- * de l'encadrement, à cheval sur le mur. Avec `cutHeight`, la porte se fabrique en deux parts,
- * le bas d'abord (jusqu'à la coupe, coiffé d'une tranche à l'encre) puis le haut: quand son mur
- * est coupé devant la caméra, on n'en dessine que le bas (`low`: nombre de boîtes du bas).
+ * de l'encadrement, à cheval sur le mur. Avec `cutHeight`, la porte se fabrique en parts rangées
+ * pour deux plages de dessin: d'abord le bas du vantail (porte entière seulement), puis le bas de
+ * l'huisserie et ses chapeaux (porte coupée), puis le haut. Coupée avec son mur, la porte se lit
+ * donc en huisserie: deux montants arrêtés à la coupe sous un chapeau à l'encre, la pierre du
+ * seuil (celle du mur coupé), le passage libre. Un vantail bas entre deux montants et le paillasson dessinaient un bac
+ * posé contre le mur (revue du 2026-12-04, défaut 12).
  * `closed` (l'histoire la tient fermée): deux planches clouées en travers du vantail, d'un
- * montant à l'autre. On voit qu'on ne passe pas avant de lire pourquoi.
+ * montant à l'autre. On voit qu'on ne passe pas avant de lire pourquoi: coupée, elle garde le bas
+ * de son vantail et sa planche basse.
  */
 function doorParts(
   volume: SceneVolume,
   look: DoorLook,
   closed: boolean,
-): { parts: BufferGeometry[]; low: number } {
+): { parts: BufferGeometry[]; skip: number; low: number } {
   const { w, h: depth, height } = volume;
   const d = look.door;
   const jamb = look.doorJamb;
@@ -79,10 +88,13 @@ function doorParts(
   const face = leafZ + d.leafDepth / 2;
   const cut = volume.cutHeight ?? 0;
   const lip = 0.006;
+  const whole: BufferGeometry[] = [];
   const low: BufferGeometry[] = [];
   const high: BufferGeometry[] = [];
   const caps: BufferGeometry[] = [];
-  // Chaque boîte est tranchée à la hauteur de coupe; `cap`: sa tranche se voit une fois coupée.
+  // Chaque boîte est tranchée à la hauteur de coupe. `cap`: épaisseur du chapeau qui coiffe sa
+  // tranche une fois coupée (0: aucun); `leaf`: son bas ne se montre que porte entière
+  // (vantail et barre de seuil).
   const part = (
     bw: number,
     bh: number,
@@ -91,31 +103,38 @@ function doorParts(
     y: number,
     z: number,
     color: string,
-    cap = false,
+    cap = 0,
+    leaf = false,
   ): void => {
     if (cut <= 0 || y >= cut) {
       high.push(boxAt(bw, bh, bd, x, y, z, color));
       return;
     }
-    const top = Math.min(y + bh, cut - lip);
-    if (top > y) low.push(boxAt(bw, top - y, bd, x, y, z, color));
+    const hidden = leaf && !closed;
+    const top = Math.min(y + bh, cut - (cap > 0 && !hidden ? cap : lip));
+    if (top > y) (hidden ? whole : low).push(boxAt(bw, top - y, bd, x, y, z, color));
     if (y + bh > cut) {
       high.push(boxAt(bw, y + bh - cut, bd, x, cut, z, color));
-      if (cap) caps.push(boxAt(bw - lip, lip, bd - lip, x, cut - lip, z, look.door.cutColor));
+      if (cap > 0 && !hidden) caps.push(boxAt(bw, cap, bd, x, cut - cap, z, d.cutColor));
     }
   };
-  part(jamb, height, depth, -(w - jamb) / 2, 0, 0, d.frameColor, true);
-  part(jamb, height, depth, (w - jamb) / 2, 0, 0, d.frameColor, true);
+  part(jamb, height, depth, -(w - jamb) / 2, 0, 0, d.frameColor, d.cap);
+  part(jamb, height, depth, (w - jamb) / 2, 0, 0, d.frameColor, d.cap);
   part(w, head, depth, 0, height - head, 0, d.frameColor);
-  part(clear, 0.04, depth, 0, 0, 0, d.frameColor);
-  part(clear, height - head - 0.04, d.leafDepth, 0, 0.04, leafZ, d.leafColor, true);
-  part(clear * 0.64, height * 0.3, 0.02, 0, height * 0.14, face + 0.01, d.panelColor);
-  part(clear * 0.64, height * 0.34, 0.02, 0, height * 0.52, face + 0.01, d.panelColor);
-  part(0.07, 0.07, 0.06, clear / 2 - 0.13, height * 0.47, face + 0.03, d.knobColor);
+  // La barre de seuil part avec le vantail: coupée, la porte laisse voir la pierre du seuil.
+  part(clear, 0.04, depth, 0, 0, 0, d.frameColor, 0, true);
+  part(clear, height - head - 0.04, d.leafDepth, 0, 0.04, leafZ, d.leafColor, lip, true);
+  part(clear * 0.64, height * 0.3, 0.02, 0, height * 0.14, face + 0.01, d.panelColor, 0, true);
+  part(clear * 0.64, height * 0.34, 0.02, 0, height * 0.52, face + 0.01, d.panelColor, 0, true);
+  part(0.07, 0.07, 0.06, clear / 2 - 0.13, height * 0.47, face + 0.03, d.knobColor, 0, true);
   if (closed)
     for (const at of d.boards.at)
-      part(w, d.boards.height, d.boards.depth, 0, height * at, face + 0.02, d.frameColor, true);
-  return { parts: [...low, ...caps, ...high], low: low.length + caps.length };
+      part(w, d.boards.height, d.boards.depth, 0, height * at, face + 0.02, d.frameColor, lip);
+  return {
+    parts: [...whole, ...low, ...caps, ...high],
+    skip: whole.length,
+    low: whole.length + low.length + caps.length,
+  };
 }
 
 /** Paillasson: une natte bordée, à plat devant la porte. */
@@ -200,11 +219,16 @@ export function standInGeometry(
         );
   const parts: BufferGeometry[] = [];
   let cutCount = 0;
+  let cutStart = 0;
   switch (volume.shape) {
     case 'door': {
       const door = doorParts(volume, doors, state === MAP_STATES.closed);
       parts.push(...door.parts);
-      for (const part of door.parts.slice(0, door.low)) cutCount += part.getIndex()?.count ?? 0;
+      door.parts.slice(0, door.low).forEach((part, i) => {
+        const count = part.getIndex()?.count ?? 0;
+        cutCount += count;
+        if (i < door.skip) cutStart += count;
+      });
       break;
     }
     case 'mat':
@@ -273,7 +297,10 @@ export function standInGeometry(
   if (parts.length > 1) for (const part of parts) part.dispose();
   if (merged === undefined)
     throw new Error(`forme provisoire impossible pour le volume ${volume.id}`);
-  if (cutCount > 0) merged.userData[DOOR_CUT_COUNT] = cutCount;
+  if (cutCount > 0) {
+    merged.userData[DOOR_CUT_COUNT] = cutCount;
+    merged.userData[DOOR_CUT_START] = cutStart;
+  }
   return merged;
 }
 

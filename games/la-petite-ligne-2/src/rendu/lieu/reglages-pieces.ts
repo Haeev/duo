@@ -245,15 +245,31 @@ export const ROOM_SETTINGS = {
   /** Tapis déclarés (`rugs`): épaisseur, liseré, teinte par défaut. */
   rug: { height: 0.035, border: 0.09, color: '#a8443a', borderColor: '#e2cfa3' },
   /**
-   * Fond d'une pièce: une nappe sombre et chaude sous la pièce, plus claire au pied des murs
-   * sur `halo` mètres (la pièce est posée, pas découpée dans le noir). Ni dehors ni autres pièces.
+   * Fond d'une pièce (teintes d'écran): la pièce posée sur un terre-plein, le sol du dehors très
+   * assombri, de `groundColor` sur `apron` mètres au pied des murs, qui s'éteint en douceur vers
+   * `farColor` à `halo` mètres puis vers la vignette `color` à `edge` mètres. `color` est aussi
+   * le fond de l'image. Ni dehors ni autres pièces: une pièce est un monde clos.
    */
   backdrop: {
-    color: '#2a211d',
-    haloColor: '#57483b',
-    halo: 4.2,
-    /** Demi-côté de la nappe au-delà de la pièce (m): plus que la vue la plus large. */
-    reach: 60,
+    groundColor: '#5e4d3d',
+    farColor: '#33291f',
+    color: '#211a16',
+    apron: 0.6,
+    halo: 4.6,
+    edge: 11,
+    /**
+     * Lampes de la pièce allumées: reflet chaud sur le terre-plein, `glow` fois leur teinte au
+     * pied des murs, éteint à `glowReach` mètres. La nuit, la pièce luit sur son sol.
+     */
+    glow: 0.55,
+    glowReach: 3.2,
+    /** Segments de chaque coin arrondi. */
+    corner: 6,
+    /**
+     * Distances des anneaux au pied des murs (m), serrées où la teinte change; le dernier
+     * dépasse la vue la plus large.
+     */
+    rings: [0.6, 1.0, 1.5, 2.1, 2.8, 3.6, 4.6, 6, 8, 11, 60] as readonly number[],
   },
   /** Coque d'ombre (jamais dessinée): plafond et murs pleins, le soleil n'entre que par les fenêtres. */
   shell: { thickness: 0.06, roof: 0.2 },

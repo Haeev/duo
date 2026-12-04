@@ -324,6 +324,11 @@ export const TILE_SETTINGS = {
       /** Tranche de la porte quand son mur est coupé devant la caméra. */
       cutColor: '#2a1f1a',
       /**
+       * Chapeau des montants coupés (m): une tranche à l'encre assez épaisse pour se lire à la
+       * caméra du jeu comme le dessus d'un poteau, à la hauteur exacte du mur coupé.
+       */
+      cap: 0.035,
+      /**
        * Porte fermée par l'histoire: planches clouées en travers, à ces parts de sa hauteur
        * (la plus basse reste sous la coupe d'un mur de devant), hautes et épaisses de tant (m).
        */

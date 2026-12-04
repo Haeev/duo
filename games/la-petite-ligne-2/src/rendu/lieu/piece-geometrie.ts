@@ -195,15 +195,24 @@ class Carver {
     );
   }
 
-  /** Quadrilatère à plat (y constant), une teinte par coin: la nappe du fond. */
-  flat(corners: readonly (readonly [number, number])[], y: number, colors: readonly Color[]): void {
+  /**
+   * Quadrilatère à plat (y constant), une teinte par coin: la nappe du fond. `glows`: part du
+   * reflet des lampes à chaque coin, portée par la place du numéro de pièce (la nappe n'a pas de
+   * contour).
+   */
+  flat(
+    corners: readonly (readonly [number, number])[],
+    y: number,
+    colors: readonly Color[],
+    glows: readonly number[] = [],
+  ): void {
     const start = this.positions.length / 3;
     corners.forEach((corner, i) => {
       const color = colors[i] ?? colors[0] ?? new Color();
       this.positions.push(corner[0], y, corner[1]);
       this.normals.push(0, 1, 0);
       this.colors.push(color.r, color.g, color.b);
-      this.inks.push(LAYER.plain, 0, KIND.none, 0);
+      this.inks.push(LAYER.plain, glows[i] ?? glows[0] ?? 0, KIND.none, 0);
     });
     this.indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
   }
@@ -871,86 +880,114 @@ function shellGeometry(plan: RoomPlan, settings: RoomSettings): BufferGeometry {
   return c.build();
 }
 
+/** Une teinte d'écran (`#rrggbb`) telle quelle, sans conversion d'espace de couleur. */
+function screenColor(hex: string): Color {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return new Color().setRGB(
+    ((value >> 16) & 255) / 255,
+    ((value >> 8) & 255) / 255,
+    (value & 255) / 255,
+  );
+}
+
 /**
- * Nappe du fond: sombre et chaude partout, plus claire au pied des murs. Teintes d'écran (sRGB)
- * écrites telles quelles dans la couleur des sommets: son matériau ne les convertit pas.
+ * Teinte de la nappe à `d` mètres du pied des murs: le terre-plein (sol du dehors très
+ * assombri) jusqu'à `apron`, puis une descente adoucie vers le sombre chaud à `halo`, puis la
+ * vignette jusqu'à `edge`. Courbe en S: aucun palier ne se lit entre deux anneaux.
+ */
+function backdropTone(d: number, b: RoomSettings['backdrop'], tones: readonly Color[]): Color {
+  const [ground, far, edge] = tones;
+  const out = new Color();
+  if (ground === undefined || far === undefined || edge === undefined) return out;
+  const ease = (t: number): number => {
+    const k = Math.min(1, Math.max(0, t));
+    return k * k * (3 - 2 * k);
+  };
+  if (d <= b.apron) return out.copy(ground);
+  if (d <= b.halo) return out.copy(ground).lerp(far, ease((d - b.apron) / (b.halo - b.apron)));
+  return out.copy(far).lerp(edge, ease((d - b.halo) / (b.edge - b.halo)));
+}
+
+/**
+ * Nappe du fond: la pièce posée sur un terre-plein sombre et chaud, qui s'éteint en douceur vers
+ * une vignette (revue du 2026-12-04, défaut 13: un noir plat découpait la pièce). Anneaux à
+ * coins arrondis (le décalé d'un rectangle), une teinte par anneau dans les couleurs des
+ * sommets: le dégradé ne coûte aucune lecture de texture ni calcul par pixel, et ne dépend que du
+ * plan de la pièce, donc il est le même chez les deux joueurs. Teintes d'écran (sRGB) écrites
+ * telles quelles: son matériau ne les convertit pas.
  */
 function backdropGeometry(plan: RoomPlan, settings: RoomSettings): BufferGeometry {
   const b = settings.backdrop;
   const c = new Carver(0);
-  const screen = (hex: string): Color => {
-    const value = Number.parseInt(hex.slice(1), 16);
-    return new Color().setRGB(
-      ((value >> 16) & 255) / 255,
-      ((value >> 8) & 255) / 255,
-      (value & 255) / 255,
-    );
-  };
-  const far = screen(b.color);
-  const near = screen(b.haloColor);
+  const tones = [screenColor(b.groundColor), screenColor(b.farColor), screenColor(b.color)];
   const y = -plan.style.footing.drop;
   const t = plan.thickness;
   const ax = plan.x0 - t;
   const az = plan.z0 - t;
   const bx = plan.x1 + t;
   const bz = plan.z1 + t;
-  // Trois anneaux: la pièce (clair), le halo (du clair au sombre), le lointain (sombre).
-  const ring = (grow0: number, grow1: number, c0: Color, c1: Color): void => {
-    const i = [ax - grow0, az - grow0, bx + grow0, bz + grow0] as const;
-    const o = [ax - grow1, az - grow1, bx + grow1, bz + grow1] as const;
-    c.flat(
-      [
-        [o[0], o[1]],
-        [i[0], i[1]],
-        [i[2], i[1]],
-        [o[2], o[1]],
-      ],
-      y,
-      [c1, c0, c0, c1],
-    );
-    c.flat(
-      [
-        [i[0], i[3]],
-        [o[0], o[3]],
-        [o[2], o[3]],
-        [i[2], i[3]],
-      ],
-      y,
-      [c0, c1, c1, c0],
-    );
-    c.flat(
-      [
-        [o[0], o[1]],
-        [o[0], o[3]],
-        [i[0], i[3]],
-        [i[0], i[1]],
-      ],
-      y,
-      [c1, c1, c0, c0],
-    );
-    c.flat(
-      [
-        [i[2], i[1]],
-        [i[2], i[3]],
-        [o[2], o[3]],
-        [o[2], o[1]],
-      ],
-      y,
-      [c0, c0, c1, c1],
-    );
+  // Le contour décalé de `d`: quatre arcs de `b.corner` segments autour des coins de la pièce.
+  const corners: readonly (readonly [number, number, number])[] = [
+    [bx, bz, 0],
+    [ax, bz, 0.5],
+    [ax, az, 1],
+    [bx, az, 1.5],
+  ];
+  const loop = (d: number): [number, number][] => {
+    const out: [number, number][] = [];
+    for (const [cx, cz, turn] of corners)
+      for (let i = 0; i <= b.corner; i += 1) {
+        const angle = (turn + (0.5 * i) / b.corner) * Math.PI;
+        out.push([cx + Math.cos(angle) * d, cz + Math.sin(angle) * d]);
+      }
+    return out;
   };
-  c.flat(
+  // Un quadrilatère tourné vers le haut, quel que soit le sens de ses coins.
+  const quad = (
+    q: readonly [number, number][],
+    tint: readonly Color[],
+    glow: readonly number[],
+  ): void => {
+    const [p0, p1, p2] = q;
+    if (p0 === undefined || p1 === undefined || p2 === undefined) return;
+    const up = (p1[1] - p0[1]) * (p2[0] - p0[0]) - (p1[0] - p0[0]) * (p2[1] - p0[1]);
+    if (up >= 0) c.flat(q, y, tint, glow);
+    else c.flat([...q].reverse(), y, [...tint].reverse(), [...glow].reverse());
+  };
+  // Reflet des lampes: entier au pied des murs, éteint à `glowReach` mètres.
+  const glowAt = (d: number): number => b.glow * Math.max(0, 1 - d / b.glowReach) ** 2;
+  const inner = tones[0] ?? new Color();
+  quad(
     [
       [ax, az],
       [ax, bz],
       [bx, bz],
       [bx, az],
     ],
-    y,
-    [near],
+    [inner],
+    [glowAt(0)],
   );
-  ring(0, b.halo, near, far);
-  ring(b.halo, b.reach, far, far);
+  let previous = loop(0);
+  let previousTone = backdropTone(0, b, tones);
+  let previousD = 0;
+  for (const d of b.rings) {
+    const next = loop(d);
+    const tone = backdropTone(d, b, tones);
+    for (let i = 0; i < next.length; i += 1) {
+      const j = (i + 1) % next.length;
+      const a0 = previous[i];
+      const a1 = previous[j];
+      const b0 = next[i];
+      const b1 = next[j];
+      if (a0 === undefined || a1 === undefined || b0 === undefined || b1 === undefined) continue;
+      const g0 = glowAt(previousD);
+      const g1 = glowAt(d);
+      quad([a0, b0, b1, a1], [previousTone, tone, tone, previousTone], [g0, g1, g1, g0]);
+    }
+    previous = next;
+    previousTone = tone;
+    previousD = d;
+  }
   return c.build();
 }
 
