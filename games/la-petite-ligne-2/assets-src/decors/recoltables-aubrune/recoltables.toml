@@ -1009,6 +1009,7 @@ pourquoi = "lanterne de quai (3 m): l'abat-jour d'émail rabat la lumière sur l
 id = "wall-lantern"
 famille = "luminaire"
 sorte = "lanterne-murale"
+appui = "mur"
 graine = 619
 lumiere = { rayon = 3.6 }
 pourquoi = "lanterne de porte sur sa potence (2,3 m): elle dit qu'une maison est ouverte et éclaire le seuil"
@@ -1782,28 +1783,22 @@ a_reprendre = [
     "apple-tree", "apple-tree-b", "apple-tree-b-bare", "apple-tree-b-winter", "apple-tree-bare",
     "apple-tree-stump", "apple-tree-winter", "ash-tree", "ash-tree-b", "ash-tree-b-far",
     "ash-tree-b-shade", "ash-tree-b-winter", "ash-tree-far", "ash-tree-shade", "ash-tree-stump",
-    "ash-tree-winter", "bandstand", "banquet-table", "berry-bush", "berry-bush-bare", "birch-tree",
-    "birch-tree-b", "birch-tree-b-far", "birch-tree-b-shade", "birch-tree-b-winter",
-    "birch-tree-far", "birch-tree-shade", "birch-tree-stump", "birch-tree-winter", "book-stack",
-    "boulder-mossy", "boulder-mossy-chipped", "bucket", "coat-rack", "comptoir",
-    "comptoir-epicerie", "comptoir-fournil", "crop-capucine-1", "crop-capucine-1-thirsty",
-    "crop-capucine-2", "crop-carotte-1-thirsty", "crop-giroflee-1-thirsty", "crop-giroflee-2",
-    "crop-marguerite-2", "crop-muguet-1", "crop-muguet-1-thirsty", "crop-muguet-2",
-    "crop-nigelle-2", "crop-pomme-de-terre-1", "crop-pomme-de-terre-1-thirsty",
-    "crop-pomme-de-terre-2", "crop-rose-des-lacombe-1", "crop-rose-des-lacombe-1-thirsty",
-    "crop-rose-des-lacombe-2", "crop-tomate-1", "crop-tomate-1-thirsty", "crop-tomate-2",
-    "crop-tomate-2-thirsty", "crop-tomate-3", "crop-tournesol-1", "crop-tournesol-1-thirsty",
-    "crop-tournesol-2", "crossing-gate-flowered", "cuisiniere", "dig-spot", "door-curtain",
-    "dovecote", "dresser", "etal", "etal-bare", "festival-banner", "fishing-spot", "garden-bed",
+    "ash-tree-winter", "bandstand", "berry-bush", "berry-bush-bare", "birch-tree", "birch-tree-b",
+    "birch-tree-b-far", "birch-tree-b-shade", "birch-tree-b-winter", "birch-tree-far",
+    "birch-tree-shade", "birch-tree-stump", "birch-tree-winter", "boulder-mossy",
+    "boulder-mossy-chipped", "crop-capucine-1", "crop-capucine-1-thirsty", "crop-capucine-2",
+    "crop-carotte-1-thirsty", "crop-giroflee-1-thirsty", "crop-giroflee-2", "crop-marguerite-2",
+    "crop-muguet-1", "crop-muguet-1-thirsty", "crop-muguet-2", "crop-nigelle-2",
+    "crop-pomme-de-terre-1", "crop-pomme-de-terre-1-thirsty", "crop-pomme-de-terre-2",
+    "crop-rose-des-lacombe-1", "crop-rose-des-lacombe-1-thirsty", "crop-rose-des-lacombe-2",
+    "crop-tomate-1", "crop-tomate-1-thirsty", "crop-tomate-2", "crop-tomate-2-thirsty",
+    "crop-tomate-3", "crop-tournesol-1", "crop-tournesol-1-thirsty", "crop-tournesol-2",
+    "crossing-gate-flowered", "dovecote", "dresser", "fishing-spot", "garden-bed",
     "garden-bed-watered", "great-oak-tree", "great-oak-tree-stump", "great-oak-tree-winter",
-    "hedge-corner", "hedge-end", "indoor-logs", "insect-spot", "luggage-van", "meule",
-    "mill-wheel", "oak-tree", "oak-tree-b", "oak-tree-b-far", "oak-tree-b-shade",
-    "oak-tree-b-winter", "oak-tree-far", "oak-tree-shade", "oak-tree-stump", "oak-tree-winter",
-    "oil-lamp", "passenger-coach", "picture-landscape", "picture-oval", "picture-portrait",
-    "plan-de-travail", "platform-lantern", "rail-cutting", "rail-cutting-b", "railcar", "ratelier",
-    "ratelier-forge", "rug-round", "rug-runner", "semaphore", "small-keg", "street-lantern",
-    "tank-engine", "tapped-barrel", "tin-canisters", "vegetable-crate", "wall-clock",
-    "wall-lantern", "wall-shelf", "water-tower", "woodpile"
+    "hedge-corner", "hedge-end", "insect-spot", "luggage-van", "meule", "mill-wheel", "oak-tree",
+    "oak-tree-b", "oak-tree-b-far", "oak-tree-b-shade", "oak-tree-b-winter", "oak-tree-far",
+    "oak-tree-shade", "oak-tree-stump", "oak-tree-winter", "passenger-coach", "rail-cutting",
+    "rail-cutting-b", "railcar", "semaphore", "street-lantern", "tank-engine", "water-tower"
 ]
 
 # Mobilier des lieux d'Aubrune sans modèle jusque-là (2026-12-04): fiches `tableau-noir`, `autel`,
