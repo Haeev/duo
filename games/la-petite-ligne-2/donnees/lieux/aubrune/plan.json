@@ -9367,6 +9367,51 @@
           "pourquoi": "l'armoire d'Odette contre la cloison est de sa chambre, façade vers le lit: ses robes et son linge de rechange, hors des fenêtres"
         },
         {
+          "id": "epicerie-etage-table",
+          "type": "table-a-manger",
+          "modele": "table-farm",
+          "x": 3,
+          "y": 4.5,
+          "rotation": 0,
+          "pourquoi": "la table où les pensionnaires prennent leur café du matin, dos à la cloison, au sud des lits: leur passage vers l'escalier reste libre au nord"
+        },
+        {
+          "id": "epicerie-etage-chaise-1",
+          "type": "chaise",
+          "modele": "chair-farm",
+          "x": 1.5,
+          "y": 4.5,
+          "rotation": 1,
+          "pourquoi": "la chaise d'un pensionnaire, au bout ouest de la table, entre le poêle et la table"
+        },
+        {
+          "id": "epicerie-etage-chaise-2",
+          "type": "chaise",
+          "modele": "chair-farm",
+          "x": 4.5,
+          "y": 4.5,
+          "rotation": 3,
+          "pourquoi": "la seconde chaise des pensionnaires, au bout est de la table: la table reste dans l'axe, les deux mètres de passage libres au nord"
+        },
+        {
+          "id": "epicerie-etage-poele",
+          "type": "poele",
+          "modele": "wood-stove",
+          "x": 0.5,
+          "y": 4.5,
+          "rotation": 2,
+          "pourquoi": "le poêle des pensionnaires, adossé à la cloison dans l'angle ouest: il chauffe leurs lits et la table, et le tuyau longe la cloison"
+        },
+        {
+          "id": "epicerie-etage-malle",
+          "type": "coffre",
+          "modele": "chest",
+          "x": 5.5,
+          "y": 0.5,
+          "rotation": 0,
+          "pourquoi": "la malle d'un voyageur au bout du mur nord, près du second lit"
+        },
+        {
           "id": "epicerie-etage-odette-lampe",
           "type": "lampe-a-petrole",
           "modele": "oil-lamp",
@@ -10133,6 +10178,33 @@
           "y": 3.5,
           "rotation": 1,
           "pourquoi": "le lit de Basile au fond de l'atelier, dos au mur ouest, le plus loin de la porte de l'auvent: il vit seul dans son atelier, sans autre maison au plan (sa porte est celle des lettres en retard)"
+        },
+        {
+          "id": "atelier-basile-etagere-en-cours",
+          "type": "etagere-sauge",
+          "modele": "bookcase-sauge",
+          "x": 5.5,
+          "y": 6.5,
+          "rotation": 2,
+          "pourquoi": "l'étagère commandée, montée à sec contre le mur sud en attendant ses tablettes: les côtés sont collés, elle sèche loin du feu"
+        },
+        {
+          "id": "atelier-basile-grumes",
+          "type": "tas-de-buches",
+          "modele": "log-pile",
+          "x": 6.5,
+          "y": 4.5,
+          "rotation": 0,
+          "pourquoi": "les billes de chêne en attente de sciage, à portée du second établi, hors de la route de la porte"
+        },
+        {
+          "id": "atelier-basile-table-travail",
+          "type": "table-a-manger",
+          "modele": "table-farm",
+          "x": 5,
+          "y": 4.5,
+          "rotation": 0,
+          "pourquoi": "la table de débit au centre de l'atelier: Basile y trace et assemble les pièces, on peut en faire le tour pour tenir les grandes planches; hors du passage de la porte à son poste"
         },
         {
           "id": "atelier-basile-lampe",
@@ -10982,6 +11054,15 @@
           "pourquoi": "le coffre aux sacs de farine dans le coin sud-est, tourné vers le nord: on l'aborde par le nord, la caisse du son reste à côté de lui"
         },
         {
+          "id": "moulin-tamis-coffre",
+          "type": "coffre",
+          "modele": "chest",
+          "x": 6.5,
+          "y": 2.5,
+          "rotation": 3,
+          "pourquoi": "le coffre à farine et à tamis: la mouture se blute à côté de la meule, puis se range avant d'être ensachée"
+        },
+        {
           "id": "moulin-portrait",
           "type": "cadre-portrait",
           "modele": "picture-portrait",
@@ -11027,6 +11108,15 @@
           "pourquoi": "la caisse du son, à côté du coffre aux sacs"
         },
         {
+          "id": "moulin-caisse-ouest",
+          "type": "caisse",
+          "modele": "crate",
+          "x": 0.5,
+          "y": 3.5,
+          "rotation": 1,
+          "pourquoi": "la caisse des ferrures de rechange pour l'arbre, au mur ouest côté roue"
+        },
+        {
           "id": "moulin-tonneau",
           "type": "tonneau",
           "modele": "barrel",
@@ -11044,6 +11134,51 @@
           "rotation": 2,
           "on": "moulin-sacs",
           "pourquoi": "la lampe de Berthe, sur le coffre aux sacs"
+        },
+        {
+          "id": "moulin-sacs-nord-1",
+          "type": "sacs-de-farine",
+          "modele": "flour-sacks",
+          "x": 6.5,
+          "y": 0.5,
+          "rotation": 0,
+          "pourquoi": "les sacs de farine du jour, en pile près de la porte pour le charroi de Berthe, loin de la meule qui poudre"
+        },
+        {
+          "id": "moulin-sacs-nord-2",
+          "type": "sacs-de-farine",
+          "modele": "flour-sacks",
+          "x": 6.5,
+          "y": 1.5,
+          "rotation": 3,
+          "pourquoi": "la suite de la pile de sacs de farine, au mur est"
+        },
+        {
+          "id": "moulin-sacs-ouest",
+          "type": "sacs-de-farine",
+          "modele": "flour-sacks",
+          "x": 0.5,
+          "y": 1.5,
+          "rotation": 1,
+          "pourquoi": "le grain à moudre demain, empilé sur la route du charroi côté ouest"
+        },
+        {
+          "id": "moulin-etagere-outils",
+          "type": "etagere-murale",
+          "modele": "wall-shelf",
+          "x": 1.5,
+          "y": 0.5,
+          "rotation": 0,
+          "pourquoi": "les outils du meunier (marteau à rhabiller les meules, tamis, pelles), au mur près de la porte"
+        },
+        {
+          "id": "moulin-tonnelet-ouest",
+          "type": "tonnelet",
+          "modele": "small-keg",
+          "x": 0.5,
+          "y": 2.5,
+          "rotation": 1,
+          "pourquoi": "le tonnelet d'huile pour l'arbre de la roue, du côté du pignon qu'il graisse"
         },
         {
           "id": "moulin-moutures",
@@ -11127,6 +11262,24 @@
           "pourquoi": "une caisse de grain, à la suite des coffres"
         },
         {
+          "id": "moulin-etage-caisse-sud",
+          "type": "caisse",
+          "modele": "crate",
+          "x": 6.5,
+          "y": 6.5,
+          "rotation": 0,
+          "pourquoi": "la caisse des sacs vides et de la ficelle, au bout de la rangée de sacs"
+        },
+        {
+          "id": "moulin-etage-caisse-ouest",
+          "type": "caisse",
+          "modele": "crate",
+          "x": 0.5,
+          "y": 3.5,
+          "rotation": 1,
+          "pourquoi": "la caisse des outils de réglage de la meule, entre le lit de Berthe et l'escalier"
+        },
+        {
           "id": "moulin-etage-tonneau",
           "type": "tonneau",
           "modele": "barrel",
@@ -11134,6 +11287,69 @@
           "y": 3.5,
           "rotation": 0,
           "pourquoi": "le tonneau de son du grenier"
+        },
+        {
+          "id": "moulin-etage-tonneau-ouest",
+          "type": "tonneau",
+          "modele": "barrel",
+          "x": 2.5,
+          "y": 0.5,
+          "rotation": 0,
+          "pourquoi": "le tonneau de grain de semence mis de côté, au mur ouest"
+        },
+        {
+          "id": "moulin-etage-sacs-1",
+          "type": "sacs-de-farine",
+          "modele": "flour-sacks",
+          "x": 3.5,
+          "y": 6.5,
+          "rotation": 2,
+          "pourquoi": "les sacs de grain montés à dos d'homme et empilés au sud, loin de la trémie"
+        },
+        {
+          "id": "moulin-etage-sacs-2",
+          "type": "sacs-de-farine",
+          "modele": "flour-sacks",
+          "x": 4.5,
+          "y": 6.5,
+          "rotation": 2,
+          "pourquoi": "la deuxième pile de sacs, à la suite de la première"
+        },
+        {
+          "id": "moulin-etage-sacs-3",
+          "type": "sacs-de-farine",
+          "modele": "flour-sacks",
+          "x": 5.5,
+          "y": 6.5,
+          "rotation": 2,
+          "pourquoi": "la troisième pile de sacs, vers le coin sud-est du grenier"
+        },
+        {
+          "id": "moulin-etage-sacs-4",
+          "type": "sacs-de-farine",
+          "modele": "flour-sacks",
+          "x": 5.5,
+          "y": 5.5,
+          "rotation": 0,
+          "pourquoi": "une deuxième rangée de sacs derrière la première: le grain de la récolte attend la trémie, assez loin du poste du grenier"
+        },
+        {
+          "id": "moulin-etage-sacs-5",
+          "type": "sacs-de-farine",
+          "modele": "flour-sacks",
+          "x": 4.5,
+          "y": 5.5,
+          "rotation": 0,
+          "pourquoi": "la pile voisine, même rangée: les sacs se montent par piles de deux"
+        },
+        {
+          "id": "moulin-etage-tonnelet",
+          "type": "tonnelet",
+          "modele": "small-keg",
+          "x": 6.5,
+          "y": 5.5,
+          "rotation": 3,
+          "pourquoi": "le tonnelet d'huile pour graisser les engrenages, à la suite du tonneau de son"
         },
         {
           "id": "moulin-etage-lampe",

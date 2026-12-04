@@ -71,12 +71,84 @@
       "pourquoi": "une caisse de grain, à la suite des coffres"
     },
     {
+      "id": "moulin-etage-caisse-sud",
+      "type": "caisse",
+      "x": 6.5,
+      "y": 6.5,
+      "rotation": 0,
+      "pourquoi": "la caisse des sacs vides et de la ficelle, au bout de la rangée de sacs"
+    },
+    {
+      "id": "moulin-etage-caisse-ouest",
+      "type": "caisse",
+      "x": 0.5,
+      "y": 3.5,
+      "rotation": 1,
+      "pourquoi": "la caisse des outils de réglage de la meule, entre le lit de Berthe et l'escalier"
+    },
+    {
       "id": "moulin-etage-tonneau",
       "type": "tonneau",
       "x": 6.5,
       "y": 3.5,
       "rotation": 0,
       "pourquoi": "le tonneau de son du grenier"
+    },
+    {
+      "id": "moulin-etage-tonneau-ouest",
+      "type": "tonneau",
+      "x": 2.5,
+      "y": 0.5,
+      "rotation": 0,
+      "pourquoi": "le tonneau de grain de semence mis de côté, au mur ouest"
+    },
+    {
+      "id": "moulin-etage-sacs-1",
+      "type": "sacs-de-farine",
+      "x": 3.5,
+      "y": 6.5,
+      "rotation": 2,
+      "pourquoi": "les sacs de grain montés à dos d'homme et empilés au sud, loin de la trémie"
+    },
+    {
+      "id": "moulin-etage-sacs-2",
+      "type": "sacs-de-farine",
+      "x": 4.5,
+      "y": 6.5,
+      "rotation": 2,
+      "pourquoi": "la deuxième pile de sacs, à la suite de la première"
+    },
+    {
+      "id": "moulin-etage-sacs-3",
+      "type": "sacs-de-farine",
+      "x": 5.5,
+      "y": 6.5,
+      "rotation": 2,
+      "pourquoi": "la troisième pile de sacs, vers le coin sud-est du grenier"
+    },
+    {
+      "id": "moulin-etage-sacs-4",
+      "type": "sacs-de-farine",
+      "x": 5.5,
+      "y": 5.5,
+      "rotation": 0,
+      "pourquoi": "une deuxième rangée de sacs derrière la première: le grain de la récolte attend la trémie, assez loin du poste du grenier"
+    },
+    {
+      "id": "moulin-etage-sacs-5",
+      "type": "sacs-de-farine",
+      "x": 4.5,
+      "y": 5.5,
+      "rotation": 0,
+      "pourquoi": "la pile voisine, même rangée: les sacs se montent par piles de deux"
+    },
+    {
+      "id": "moulin-etage-tonnelet",
+      "type": "tonnelet",
+      "x": 6.5,
+      "y": 5.5,
+      "rotation": 3,
+      "pourquoi": "le tonnelet d'huile pour graisser les engrenages, à la suite du tonneau de son"
     },
     {
       "id": "moulin-etage-lampe",

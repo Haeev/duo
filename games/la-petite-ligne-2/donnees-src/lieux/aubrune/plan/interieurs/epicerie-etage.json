@@ -40,6 +40,11 @@
   {"id": "epicerie-etage-chevet-lampe", "type": "lampe-de-table", "x": 1.5, "y": 0.5, "rotation": 0, "on": "epicerie-etage-chevet", "pourquoi": "la lampe des pensionnaires, entre les deux lits"},
   {"id": "epicerie-etage-odette-livres", "type": "pile-de-livres", "x": 1.37, "y": 6.5, "rotation": 0, "on": "epicerie-etage-odette-chevet", "pourquoi": "les cahiers de comptes d'Odette, qu'elle reprend au lit"},
   {"id": "epicerie-etage-armoire", "type": "armoire", "x": 3.5, "y": 7.5, "rotation": 3, "pourquoi": "l'armoire d'Odette contre la cloison est de sa chambre, façade vers le lit: ses robes et son linge de rechange, hors des fenêtres"},
+  {"id": "epicerie-etage-table", "type": "table-a-manger", "x": 3, "y": 4.5, "rotation": 0, "pourquoi": "la table où les pensionnaires prennent leur café du matin, dos à la cloison, au sud des lits: leur passage vers l'escalier reste libre au nord"},
+  {"id": "epicerie-etage-chaise-1", "type": "chaise", "x": 1.5, "y": 4.5, "rotation": 1, "pourquoi": "la chaise d'un pensionnaire, au bout ouest de la table, entre le poêle et la table"},
+  {"id": "epicerie-etage-chaise-2", "type": "chaise", "x": 4.5, "y": 4.5, "rotation": 3, "pourquoi": "la seconde chaise des pensionnaires, au bout est de la table: la table reste dans l'axe, les deux mètres de passage libres au nord"},
+  {"id": "epicerie-etage-poele", "type": "poele", "x": 0.5, "y": 4.5, "rotation": 2, "pourquoi": "le poêle des pensionnaires, adossé à la cloison dans l'angle ouest: il chauffe leurs lits et la table, et le tuyau longe la cloison"},
+  {"id": "epicerie-etage-malle", "type": "coffre", "x": 5.5, "y": 0.5, "rotation": 0, "pourquoi": "la malle d'un voyageur au bout du mur nord, près du second lit"},
   {"id": "epicerie-etage-odette-lampe", "type": "lampe-a-petrole", "x": 1.67, "y": 6.5, "rotation": 0, "on": "epicerie-etage-odette-chevet", "pourquoi": "sa lampe de chevet"}
  ],
  "points": [
