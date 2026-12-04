@@ -217,6 +217,128 @@ describe('atelier: de la page à la source du plan', () => {
   });
 });
 
+describe('atelier: --quand, la condition nommée d’un meuble du dehors', () => {
+  const plan = lirePlan(dossierPlan('aubrune'));
+  const ctx = chargerContexte('aubrune');
+  const MAP = 'lieux/aubrune/carte.json';
+  // Les meubles du dehors posés à la main avec les seuls champs que l'outil écrit (dont les décors
+  // d'histoire du bourg qui change): l'outil les réécrit à l'identique, ordre des champs compris.
+  const FIELDS = ['id', 'type', 'x', 'y', 'rotation', 'pourquoi', 'acte', 'quand'];
+  const story = plan.mobilier.meubles.filter(
+    (m) => m.quand !== undefined && Object.keys(m).every((k) => FIELDS.includes(k)),
+  );
+
+  it('l’outil réécrit chaque ligne posée à la main à l’identique', () => {
+    expect(story.length).toBeGreaterThanOrEqual(20);
+    for (const m of story) {
+      if (m.type === null || m.quand === undefined) continue;
+      const without = structuredClone(plan);
+      without.mobilier.meubles = without.mobilier.meubles.filter((o) => o.id !== m.id);
+      const op: SourceOperation = {
+        op: 'poser',
+        fichier: MAP,
+        liste: 'objects',
+        objet: {
+          id: m.id,
+          type: m.type,
+          x: m.x,
+          y: m.y,
+          rotation: m.rotation,
+          pourquoi: m.pourquoi,
+          quand: m.quand,
+        },
+      };
+      const [written] = traduire([op], without).plan;
+      expect(written?.op === 'poser' ? JSON.stringify(written.meuble) : null, m.id).toBe(
+        JSON.stringify(m),
+      );
+    }
+  });
+
+  it('la page garde l’objet montré en mémoire, sans le champ du plan', () => {
+    const space = resolveSpace(content, 'aubrune');
+    const page = applyOperations(base, base, content, space, [
+      {
+        op: 'poser',
+        id: 'essai-quand',
+        type: 'chaise',
+        x: 254.5,
+        y: 108.5,
+        pourquoi: 'essai',
+        quand: 'cafe-ouvert',
+      },
+    ]);
+    expect(page.applied[0]).toMatchObject({ op: 'poser', objet: { quand: 'cafe-ouvert' } });
+    const objects = (page.files[MAP] as { objects: Record<string, unknown>[] }).objects;
+    const posed = objects.find((o) => o.id === 'essai-quand');
+    expect(posed).toBeDefined();
+    expect(posed && 'quand' in posed).toBe(false);
+  });
+
+  it('déplacer avec --quand écrit la condition; une condition inconnue ou un intérieur sont refusés', () => {
+    const m = story[0];
+    if (m === undefined) throw new Error('aucun décor d’histoire');
+    const moved = traduire(
+      [
+        {
+          op: 'deplacer',
+          fichier: MAP,
+          liste: 'objects',
+          id: m.id,
+          index: 0,
+          x: m.x,
+          y: m.y,
+          rotation: m.rotation,
+          quand: 'cafe-ferme',
+        },
+      ],
+      plan,
+    );
+    const after = appliquerOperations(plan, moved.plan, ctx);
+    expect(after.mobilier.meubles.find((o) => o.id === m.id)?.quand).toBe('cafe-ferme');
+    const unknown = traduire(
+      [
+        {
+          op: 'deplacer',
+          fichier: MAP,
+          liste: 'objects',
+          id: m.id,
+          index: 0,
+          x: m.x,
+          y: m.y,
+          rotation: m.rotation,
+          quand: 'cafe-repeint',
+        },
+      ],
+      plan,
+    );
+    expect(() => appliquerOperations(plan, unknown.plan, ctx)).toThrow(
+      /condition « cafe-repeint » absente/,
+    );
+    expect(() =>
+      traduire(
+        [
+          {
+            op: 'poser',
+            fichier: FILE,
+            liste: 'objects',
+            objet: {
+              id: 'essai',
+              type: 'chaise',
+              x: 3.5,
+              y: 0.5,
+              rotation: 0,
+              pourquoi: 'essai',
+              quand: 'cafe-ouvert',
+            },
+          },
+        ],
+        plan,
+      ),
+    ).toThrow(/seulement pour un meuble du dehors/);
+  });
+});
+
 describe('atelier: le contrôle de cohérence, branché par un point d’appel', () => {
   const op: SourceOperation = {
     op: 'poser',

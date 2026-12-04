@@ -11,7 +11,8 @@ import { contentWith } from './aides-l3';
 import { newSim } from './aides';
 
 type Json = Record<string, unknown>;
-const FACT = 'essai-gare.poses.table';
+// Un fait que les données écrivent (l'agenda): une condition de carte sur un fait inconnu est refusée.
+const FACT = 'essai-gare.fete.vue';
 
 function prop(id: string, extra: Json): Json {
   return {

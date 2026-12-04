@@ -13,7 +13,8 @@ import { contentWith, wait, withTestProps } from '../aides-l3';
 import { newSim } from '../aides';
 
 type Json = Record<string, unknown>;
-const FACT = 'essai-gare.reserve.ouverte';
+// Un fait que les données écrivent (l'agenda): une condition de carte sur un fait inconnu est refusée.
+const FACT = 'essai-gare.fete.vue';
 const STAIRS = 'essai-gare.reserve.escalier';
 
 /**

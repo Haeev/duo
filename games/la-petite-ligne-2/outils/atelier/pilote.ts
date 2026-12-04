@@ -102,8 +102,10 @@ const HELP = `L'Atelier: voir le jeu en vrai pour placer juste. Une commande, un
   pnpm atelier reinitialiser                         oublie toutes les opérations
 
   Édition (outil A3): essayer en mémoire, regarder, comparer, puis enregistrer dans la source.
-  pnpm atelier poser <id> <type> --dans <intérieur> --pourquoi "..." [place]
-  pnpm atelier deplacer <id> [--dans ..] [place] [--dx m --dy m] [--pourquoi "..."]
+  pnpm atelier poser <id> <type> --dans <intérieur> --pourquoi "..." [place] [--quand <condition>]
+  pnpm atelier deplacer <id> [--dans ..] [place] [--dx m --dy m] [--pourquoi "..."] [--quand <condition>]
+      --quand: dehors seulement, une condition nommée de dehors/conditions.json (fête ou fait de
+      l'histoire), écrite en « quand » à l'enregistrement; en mémoire l'objet reste montré
   pnpm atelier tourner <id> [--dans ..] --rotation 0..3 | --quarts n | --face-a <id>
   pnpm atelier retirer <id> [--dans ..]
       place, en coordonnées ou en relations (combinables, résolues et expliquées en retour):
@@ -796,7 +798,7 @@ function plan(parsed: Parsed): Plan {
       allow(parsed, command, []);
       return { appels: [{ methode: 'etat', args: [] }], sortie: null, print: compact };
     case 'poser': {
-      allow(parsed, command, [...EDIT_OPTIONS, ...PLACE_OPTIONS, 'pourquoi']);
+      allow(parsed, command, [...EDIT_OPTIONS, ...PLACE_OPTIONS, 'pourquoi', 'quand']);
       const [, id, type] = parsed.words;
       if (id === undefined || type === undefined)
         throw new UsageError('poser: attendu « poser <id> <type> --pourquoi "..." [place] »');
@@ -810,6 +812,7 @@ function plan(parsed: Parsed): Plan {
       if ((x === undefined) !== (y === undefined))
         throw new UsageError('poser: --x et --y ensemble');
       const rotation = parsed.options.get('rotation');
+      const when = parsed.options.get('quand');
       return editPlan(parsed, {
         op: 'poser',
         id,
@@ -817,11 +820,12 @@ function plan(parsed: Parsed): Plan {
         ...(x === undefined || y === undefined ? {} : { x, y }),
         ...(rotation === undefined ? {} : { rotation: quartersOf(rotation, '--rotation') }),
         pourquoi: why,
+        ...(when === undefined ? {} : { quand: when }),
         place: placementOf(parsed.options),
       });
     }
     case 'deplacer': {
-      allow(parsed, command, [...EDIT_OPTIONS, ...PLACE_OPTIONS, 'dx', 'dy', 'pourquoi']);
+      allow(parsed, command, [...EDIT_OPTIONS, ...PLACE_OPTIONS, 'dx', 'dy', 'pourquoi', 'quand']);
       const id = parsed.words[1];
       if (id === undefined) throw new UsageError('deplacer: il manque l’identifiant');
       const placement = placementOf(parsed.options);
@@ -836,12 +840,14 @@ function plan(parsed: Parsed): Plan {
       }
       const rotation = parsed.options.get('rotation');
       const why = parsed.options.get('pourquoi');
+      const when = parsed.options.get('quand');
       return editPlan(parsed, {
         op: 'deplacer',
         id,
         ...fields,
         ...(rotation === undefined ? {} : { rotation: quartersOf(rotation, '--rotation') }),
         ...(why === undefined ? {} : { pourquoi: why }),
+        ...(when === undefined ? {} : { quand: when }),
         place: placement,
       });
     }

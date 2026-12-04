@@ -175,8 +175,8 @@ export function traduire(
       }
       if (op.op === 'retirer') liste.splice(op.index, 1);
       else {
-        if (op.pourquoi !== undefined) {
-          fautes.push(`${titre}: un meuble de départ n'a pas de « pourquoi »`);
+        if (op.pourquoi !== undefined || op.quand !== undefined) {
+          fautes.push(`${titre}: un meuble de départ n'a ni « pourquoi » ni « quand »`);
           return;
         }
         entree.x = op.x;
@@ -194,6 +194,13 @@ export function traduire(
       if (cible.genre === 'dehors') dehors.add(id);
       else interieurs.add(cible.id);
     };
+    const quand = op.op === 'retirer' ? undefined : op.op === 'poser' ? op.objet.quand : op.quand;
+    if (quand !== undefined && cible.genre !== 'dehors') {
+      fautes.push(
+        `${titre}: « quand » (condition nommée de dehors/conditions.json) seulement pour un meuble du dehors`,
+      );
+      return;
+    }
     if (op.op === 'poser') {
       const o = op.objet;
       if (o.pourquoi === undefined || o.pourquoi.trim() === '') {
@@ -224,7 +231,12 @@ export function traduire(
           );
           return;
         }
-        sortie.push({ op: 'poser', dans: ou, meuble: { ...commun, acte }, ...apresPour(ou, o) });
+        sortie.push({
+          op: 'poser',
+          dans: ou,
+          meuble: { ...commun, acte, ...(quand === undefined ? {} : { quand }) },
+          ...apresPour(ou, o),
+        });
       } else sortie.push({ op: 'poser', dans: ou, meuble: commun, ...apresPour(ou, o) });
       rotations.set(`${ou}:${o.id}`, o.rotation);
       noter(o.id);
@@ -259,6 +271,7 @@ export function traduire(
       x: op.x,
       y: op.y,
       ...(op.pourquoi === undefined ? {} : { pourquoi: op.pourquoi }),
+      ...(quand === undefined ? {} : { quand }),
     });
     if (op.rotation !== actuelle) {
       sortie.push({ op: 'tourner', dans: ou, id: op.id, rotation: op.rotation });

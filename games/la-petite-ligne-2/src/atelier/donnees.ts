@@ -324,6 +324,7 @@ export function resolveOperation(
         ...(op.pourquoi === undefined ? {} : { pourquoi: op.pourquoi }),
         ...(op.sur === undefined ? {} : { on: op.sur }),
         ...(op.groupe === undefined ? {} : { group: op.groupe }),
+        ...(op.quand === undefined ? {} : { quand: op.quand }),
       },
     };
   }
@@ -362,6 +363,8 @@ export function resolveOperation(
     throw new AtelierError(
       `deplacer ${op.id}: un meuble de départ d'un logement (${source.fichier}) n'a pas de « pourquoi »`,
     );
+  if (op.quand !== undefined && source.fichier !== mapPath(placeId))
+    throw new AtelierError(`deplacer ${op.id}: --quand seulement pour un meuble du dehors`);
   return {
     op: 'deplacer',
     ...source,
@@ -370,6 +373,7 @@ export function resolveOperation(
     y: round(y),
     rotation: op.rotation ?? current.rotation,
     ...(op.pourquoi === undefined ? {} : { pourquoi: op.pourquoi }),
+    ...(op.quand === undefined ? {} : { quand: op.quand }),
   };
 }
 
@@ -383,7 +387,9 @@ export function writeOperation(files: Files, base: Readonly<Files>, op: SourceOp
   own(files, base, op.fichier);
   const list = listOf(files, op.fichier, op.liste);
   if (op.op === 'poser') {
-    const object: RawObject = { ...op.objet };
+    // La condition nommée ne vit que dans le plan: la carte en mémoire montre l'objet.
+    const object: RawObject & { quand?: string } = { ...op.objet };
+    delete object.quand;
     list.push(object);
     return;
   }
@@ -636,6 +642,7 @@ export function placeOperation(
       y,
       rotation: resolved.rotation,
       ...(op.pourquoi === undefined ? {} : { pourquoi: op.pourquoi }),
+      ...(op.quand === undefined ? {} : { quand: op.quand }),
     },
     report: {
       id: op.id,

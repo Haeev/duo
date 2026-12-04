@@ -23,8 +23,8 @@ pnpm atelier fiche <lieu|intérieur> <id>
 pnpm atelier appliquer <fichier.json | '[{...}]' | op id cle=valeur...> [--lieu <espace>]
 pnpm atelier operations | reinitialiser
 pnpm atelier temoin <espace> debout x,y [cap] [--geste <clip> --instant s] | assis <objet> [place] | couche <objet> [place] | range
-pnpm atelier poser <id> <type> --dans <intérieur> --pourquoi "..." [place]
-pnpm atelier deplacer <id> [place] [--pourquoi "..."] | tourner <id> ... | retirer <id>
+pnpm atelier poser <id> <type> --dans <intérieur> --pourquoi "..." [place] [--quand <condition>]
+pnpm atelier deplacer <id> [place] [--pourquoi "..."] [--quand <condition>] | tourner <id> ... | retirer <id>
 pnpm atelier places <type> --dans <intérieur> [--piece nom] [--pour id]
 pnpm atelier comparer | annuler | abandonner | enregistrer [--malgre "raison"]
 pnpm atelier etat | page [espace] | arreter | aide
@@ -122,7 +122,7 @@ Les images de ces exemples sont dans `docs/production/atelier/exemples/`.
 
 ```ts
 type Operation =
-  | { op: 'poser'; id; type; x; y; rotation?; pourquoi?; sur?; groupe?; interieur?; lieu? }
+  | { op: 'poser'; id; type; x; y; rotation?; pourquoi?; sur?; groupe?; quand?; interieur?; lieu? }
   | { op: 'deplacer'; id; x?; y?; dx?; dy?; rotation?; lieu? }
   | { op: 'tourner'; id; rotation?; quarts?; lieu? }
   | { op: 'retirer'; id; lieu? };
@@ -149,6 +149,8 @@ Une place se décrit en coordonnées (`--x --y --rotation`) ou en relations, com
 | `--libre`                                                  | sans aimantation                                                                                         |
 
 Aimantation par défaut: bords à la demi-case, dos contre un mur à moins de 26 cm, bord d'un voisin de la même couche à moins de 26 cm. Des alertes signalent un chevauchement, une sortie de la pièce ou un objet posé hors de son porteur; elles n'empêchent rien. `--pourquoi` est exigé pour poser (règle du plan) et peut être mis à jour en déplaçant. Le mobilier de départ d'un logement (`furnished`) s'écrit dans son propre fichier, `donnees/lieux/aubrune/logements/<id>.json` (ses meubles n'ont pas de `pourquoi`).
+
+`--quand <condition>` (dehors seulement, à `poser` comme à `deplacer`) écrit dans le plan la condition de présence nommée d'un meuble: un nom de `donnees-src/lieux/<lieu>/plan/dehors/conditions.json`, celui d'une fête (`fete-des-barrieres`) ou d'un fait de l'histoire (`cafe-ouvert`, `moulin-arrete`). On n'écrit jamais `quand` à la main dans `mobilier.json`: l'outil l'écrit à la même place (après `acte`). En mémoire l'objet reste montré pour qu'on le regarde; une fois enregistré, il suit sa condition (pour le voir à son moment: `voir ... --faits aubrune.decor.cafe-ouvert=true`). Une condition absente de `conditions.json` fait refuser `enregistrer`, et le contrôle du lieu exige que chaque fait qu'elle cite soit écrit par une donnée du jeu (règle dans `docs/jeux/jeu-1/refonte/coherence-aubrune.md`). Une condition neuve s'ajoute d'abord à `conditions.json`, avec son `pourquoi`.
 
 ### Places possibles
 

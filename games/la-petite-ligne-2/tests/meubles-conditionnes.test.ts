@@ -11,7 +11,9 @@ import { contentWith, wait, withTestProps } from './aides-l3';
 import { gameContent, newSim } from './aides';
 
 type Json = Record<string, unknown>;
-const FACT = 'essai-gare.reserve.ouverte';
+// Un fait que les données écrivent (l'agenda, à la fête d'essai): un objet de carte qui cite un
+// fait qu'aucune donnée n'écrit est refusé au chargement (cas plus bas).
+const FACT = 'essai-gare.fete.vue';
 
 /** Un coffre de carte qui ne paraît qu'avec le fait `FACT`, en (20.5, 24.5) de la gare d'essai. */
 function content(): ReturnType<typeof contentWith> {
@@ -88,6 +90,27 @@ describe('meuble de carte conditionné', () => {
       }),
     ).toThrow(/objet coffre-factice, when: objet inconnu/);
   });
+
+  it('refuse une condition qui cite un fait qu’aucune donnée n’écrit', () => {
+    expect(() =>
+      contentWith((files) => {
+        withTestProps(files);
+        const objects = files['lieux/essai-gare/carte.json']?.objects as Json[];
+        objects.push({
+          id: 'coffre-factice',
+          type: 'coffre-essai',
+          x: 20.5,
+          y: 24.5,
+          rotation: 0,
+          when: [
+            { type: 'not', condition: { type: 'remembered', key: 'essai-gare.reserve.inventee' } },
+          ],
+        });
+      }),
+    ).toThrow(
+      /objet coffre-factice: aucune donnée n'écrit le fait « essai-gare.reserve.inventee »/,
+    );
+  });
 });
 
 describe('maison du garde d’Aubrune (données livrées)', () => {
@@ -104,20 +127,21 @@ describe('maison du garde d’Aubrune (données livrées)', () => {
   it('cuisinière et plan de travail à l’achat de la cuisine', () => {
     const sim = atAubrune();
     // Les pots de grès posés sur le plan de travail (`on`) s'en vont et reviennent avec lui.
-    // (Le décor des fêtes, absent un jour ordinaire, est essayé plus bas; les ardoises de chantier
-    // des pièces suivantes attendent la salle: `tests/chantier.test.ts`.)
+    // (Le décor des fêtes et celui du bourg qui change sont essayés plus bas; les ardoises de
+    // chantier des pièces suivantes attendent la salle: `tests/chantier.test.ts`.)
+    // Le fait de la cuisine fait paraître la cuisine, et rien d'autre ne paraît ni ne s'en va: le
+    // reste du décor conditionné (fêtes, bourg qui change, chantiers) suit ses propres faits.
     const kitchen = ['maison-cuisiniere', 'maison-plan', 'maison-rdc-pots'];
-    const absent = (): string[] =>
-      [...absentObjects(sim)]
-        .filter((id) => !id.startsWith('fete-') && !id.startsWith('maison-chantier-'))
-        .sort();
-    expect(absent()).toEqual(kitchen);
+    const absent = (): string[] => [...absentObjects(sim)].sort();
+    const before = absent();
     sim.world.progress.memory['aubrune.maison-du-garde.cuisine'] = {
       v: 'restored',
       by: 'duo',
       day: 3,
     };
-    expect(absent()).toEqual([]);
+    const after = absent();
+    expect(before.filter((id) => !after.includes(id))).toEqual(kitchen);
+    expect(after.filter((id) => !before.includes(id))).toEqual([]);
   });
 
   it('escaliers de l’étage et de la cave fermés jusqu’à leur étape, avec leur phrase', () => {
@@ -165,6 +189,14 @@ describe('décor des fêtes d’Aubrune (données livrées)', () => {
 
   it('un jour ordinaire, aucun décor de fête', () => {
     expect(shown(feteDu(null, 12 * 60), 'fete-')).toEqual([]);
+    // Par nature aussi: aucun objet dont la condition exige un événement commencé n'est posé.
+    const sim = feteDu(null, 12 * 60);
+    const absent = absentObjects(sim);
+    const place = game.places.aubrune;
+    if (place === undefined) throw new Error('Aubrune absent');
+    const fete = place.map.objects.filter((o) => (o.when ?? []).some((c) => c.type === 'event_is'));
+    expect(fete.length).toBeGreaterThan(0);
+    expect(fete.filter((o) => !absent.has(o.id)).map((o) => o.id)).toEqual([]);
   });
 
   it('le concours de la soupe pose ses marmites, sa table et son ardoise, et rien d’autre', () => {
@@ -195,5 +227,47 @@ describe('décor des fêtes d’Aubrune (données livrées)', () => {
     expect(nuit.some((id) => id.includes('parvis'))).toBe(false);
     // Rosalie repart à 22 h: son lumignon s'éteint avec elle.
     expect(shown(feteDu('nuit-des-lumignons', 23 * 60), 'fete-lumignon-')).toHaveLength(20);
+  });
+});
+
+// Décor d'histoire (le bourg qui change, `docs/jeux/jeu-1/refonte/bourg-qui-change.md`): un objet
+// du dehors dont la condition ne cite que des faits, sans événement. Reconnu par sa condition, pas
+// par son nom.
+describe('décor d’histoire d’Aubrune (données livrées)', () => {
+  const game = gameContent();
+  const place = game.places.aubrune;
+  if (place === undefined) throw new Error('Aubrune absent');
+  const CAFE = 'aubrune.decor.cafe-ouvert';
+
+  function cites(value: unknown, test: (node: Json) => boolean): boolean {
+    if (Array.isArray(value)) return value.some((v) => cites(v, test));
+    if (typeof value !== 'object' || value === null) return false;
+    const node = value as Json;
+    return test(node) || Object.values(node).some((v) => cites(v, test));
+  }
+  const story = place.map.objects.filter(
+    (o) =>
+      o.when !== undefined &&
+      !cites(o.when, (n) => n.type === 'event_is') &&
+      cites(o.when, (n) => n.type === 'remembered' && n.key === CAFE),
+  );
+  const shown = (sim: ReturnType<typeof newSim>): string[] => {
+    const absent = absentObjects(sim);
+    return story.filter((o) => !absent.has(o.id)).map((o) => `${o.type}:${o.id}`);
+  };
+
+  it('au début la terrasse du café est en friche; le café rouvert, la friche s’en va et les chaises paraissent', () => {
+    expect(story.length).toBeGreaterThanOrEqual(4);
+    const sim = newSim(game);
+    sim.world.common.place = 'aubrune';
+    const debut = shown(sim);
+    expect(debut.length).toBeGreaterThan(0);
+    expect(debut.every((s) => s.startsWith('herbes-hautes:'))).toBe(true);
+
+    sim.world.progress.memory[CAFE] = { v: true, by: 'duo', day: 9 };
+    const apres = shown(sim);
+    expect(apres.some((s) => s.startsWith('chaise:'))).toBe(true);
+    expect(apres.some((s) => s.startsWith('herbes-hautes:'))).toBe(false);
+    expect(apres.filter((s) => debut.includes(s))).toEqual([]);
   });
 });
