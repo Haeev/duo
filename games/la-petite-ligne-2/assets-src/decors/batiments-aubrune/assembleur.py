@@ -31,6 +31,7 @@ OUVERTURES = {
     "fenetre-etroite": dict(l=0.7, h=1.25, bas=1.0, enc=1.8, volets="ouverts"),
     "fenetre-close": dict(l=0.95, h=1.25, bas=1.0, enc=1.5, volets="fermes"),
     "fenetre-nue": dict(l=0.95, h=1.25, bas=1.0, enc=1.5, volets="aucun"),
+    "fenetre-clouee": dict(l=0.95, h=1.25, bas=1.0, enc=1.5, volets="cloues"),
     "petite-fenetre": dict(l=0.6, h=0.7, bas=1.4, enc=1.1, volets="aucun"),
     "vitrail": dict(l=0.8, h=2.6, bas=1.7, enc=1.5),
     "abat-sons": dict(l=1.1, h=2.2, bas=0.6, enc=1.9),
@@ -56,11 +57,14 @@ class FicheInvalide(ValueError):
 # trou dans le mur, donc emprise, porte, collisions et pièces restent ceux du modèle de base.
 ETAT_CLES = ("ouvertures", "sans", "eteint", "pourquoi")
 VUES = {
-    "fenetre": ("fenetre", "fenetre-etroite", "fenetre-close", "fenetre-nue", "petite-fenetre"),
+    "fenetre": ("fenetre", "fenetre-etroite", "fenetre-close", "fenetre-nue", "fenetre-clouee", "petite-fenetre"),
     "vitrine": ("vitrine", "vitrine-close"),
 }
 """Habillages interchangeables d'une même baie: les fenêtres (seuls les volets changent) et les
-devantures (ouverte ou fermée de panneaux)."""
+devantures (ouverte ou fermée de panneaux). Une baie à volets se ferme par ses volets
+(`fenetre-close`); une baie sans volets (`fenetre-nue`, `petite-fenetre`) n'en reçoit pas d'un
+état à l'autre: condamnée, elle est clouée de planches (`fenetre-clouee`)."""
+SANS_VOLETS = ("aucun", "cloues")
 
 
 def _famille(type_):
@@ -85,7 +89,9 @@ def lire_etat(fiche: dict, etat: str | None):
             raise FicheInvalide(f"{fiche.get('id')}, état {etat}: « sans » nomme une option inconnue « {piece} »")
         if not any(o.get("piece") == piece for o in fiche.get("options", [])):
             raise FicheInvalide(f"{fiche.get('id')}, état {etat}: « sans {piece} », mais la fiche n'a pas cette option")
-    vue = dict(fiche, options=[o for o in fiche.get("options", []) if o.get("piece") not in sans])
+    # Une option retirée reste dans la liste, marquée: elle se construit à blanc (même place, mêmes
+    # tirages pour les pièces suivantes) et le mur garde la place qu'elle couvrait.
+    vue = dict(fiche, options=[dict(o, _retiree=True) if o.get("piece") in sans else o for o in fiche.get("options", [])])
     return vue, d.get("ouvertures", {}), bool(d.get("eteint", False))
 
 
@@ -101,6 +107,9 @@ def _habiller(elements, liste, ou):
             raise FicheInvalide(f"{ou}: habillage inconnu « {vue} »")
         if _famille(vue) != _famille(e["type"]):
             raise FicheInvalide(f"{ou}: « {e['type']} » ne peut pas devenir « {vue} » (un état change l'habillage d'une baie, pas la baie)")
+        avait, aura = OUVERTURES[e["type"]].get("volets"), OUVERTURES[vue].get("volets")
+        if avait is not None and vue != e["type"] and (avait in SANS_VOLETS) != (aura in SANS_VOLETS):
+            raise FicheInvalide(f"{ou}: « {e['type']} » ne peut pas devenir « {vue} » (une baie à volets se ferme par ses volets, une baie sans volets se cloue de planches)")
         e["_vue"] = vue
 
 
@@ -473,6 +482,13 @@ def _corps(s: Atelier, c: Corps, graine, economie, porte, porte_position, notice
                 P.descente(s, T, h, graine)
 
     for k, option in enumerate(c.options):
+        if option.get("_retiree"):
+            # Option retirée par l'état: construite à blanc, sans fumée ni effet sur le corps.
+            fumees, portes_hautes = list(c.fumees), list(c.portes_hautes)
+            with s.a_blanc():
+                _option(s, c, option, graine + 300 + k * 7, ident)
+            c.fumees[:], c.portes_hautes[:] = fumees, portes_hautes
+            continue
         _option(s, c, option, graine + 300 + k * 7, ident)
     for cote, x, _seuil in c.portes_hautes:
         raise FicheInvalide(f"{ident}: la porte d'étage de la façade {cote} (x = {x:.2f} m) ne mène nulle part; ajoute son « escalier » à la même position")
@@ -658,11 +674,28 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
         n = matrice @ np.array([0, 0, 1, 0.0])
         notice["lueurs"].append({"x": round(float(p[0]), 3), "appui": round(float(bas), 3), "z": round(float(p[2]), 3), "largeur": round(float(largeur), 3), "hauteur": round(float(hauteur), 3), "nx": round(float(n[0]), 3), "nz": round(float(n[2]), 3)})
 
+    def habillage(e, x, niveau, vue, g):
+        """Les pièces d'une fenêtre ou d'une devanture dans l'habillage `vue` (rien d'autre)."""
+        if _famille(vue) == "vitrine":
+            with s.groupe(at(x, 0, 0)):
+                P.vitrine(s, T, e["largeur"], g, fermee=OUVERTURES[vue].get("fermee", False))
+        else:
+            with s.groupe(at(x, e["_bas"], 0)):
+                P.fenetre(s, T, e["_l"], e["_h"], OUVERTURES[vue]["volets"], e.get("linteau", "bois" if c.finition != "pierre" else "pierre"), g)
+
     for e, x, niveau in places:
         t = e["type"]
         # Habillage montré: celui de l'état s'il en donne un (mêmes baies, mêmes tirages).
         vue = e.get("_vue", t)
         g = int(graine + x * 10 + niveau * 3) % 1000
+        if vue != t:
+            # L'habillage de l'état, puis celui de la base à blanc: les pièces suivantes gardent
+            # les numéros de morceau (donc le tremblé) du modèle de base.
+            avant = s.morceaux
+            habillage(e, x, niveau, vue, g)
+            s.morceaux = avant
+            with s.a_blanc():
+                habillage(e, x, niveau, t, g)
         if t in PORTES:
             # Une porte d'étage n'a pas de marche: son palier est celui de l'escalier.
             with s.groupe(at(x, niveau, 0)):
@@ -670,10 +703,9 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
             if niveau == 0 and e.get("modele") == "vitree":
                 lueur(x, P.SEUIL + 0.95, P.PORTE_LARGE - 0.26, P.PORTE_HAUT - 1.07)
         elif _famille(t) == "vitrine":
-            fermee = OUVERTURES[vue].get("fermee", False)
-            with s.groupe(at(x, 0, 0)):
-                P.vitrine(s, T, e["largeur"], g, fermee=fermee)
-            if not fermee:
+            if vue == t:
+                habillage(e, x, niveau, vue, g)
+            if not OUVERTURES[vue].get("fermee", False):
                 lueur(x, 0.85, e["largeur"] - 0.1, 1.45)
         elif t in ("grange", "cochere", "baie"):
             with s.groupe(at(x, 0, 0)):
@@ -687,9 +719,9 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
             with s.groupe(at(x, e["_bas"], 0)):
                 P.abat_sons(s, T, e["_l"], e["_h"], g)
         else:
-            with s.groupe(at(x, e["_bas"], 0)):
-                P.fenetre(s, T, e["_l"], e["_h"], OUVERTURES[vue]["volets"], e.get("linteau", "bois" if c.finition != "pierre" else "pierre"), g)
-            if niveau == 0 and OUVERTURES[vue]["volets"] != "fermes":
+            if vue == t:
+                habillage(e, x, niveau, vue, g)
+            if niveau == 0 and OUVERTURES[vue]["volets"] not in ("fermes", "cloues"):
                 p = matrice @ np.array([x, e["_bas"], 0, 1.0])
                 n = matrice @ np.array([0, 0, 1, 0.0])
                 notice["fenetres"].append({"x": round(float(p[0]), 3), "appui": round(float(p[1]), 3), "z": round(float(p[2]), 3), "largeur": e["_l"], "hauteur": e["_h"], "nx": round(float(n[0]), 3), "nz": round(float(n[2]), 3)})

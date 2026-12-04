@@ -255,6 +255,23 @@ def fenetre(s: Atelier, T, largeur=0.95, hauteur=1.25, volets="ouverts", linteau
     elif volets == "fermes":
         for cote in (-1, 1):
             volet(s, T, lv, hauteur - 0.06, cote * lv / 2, cote, graine, z=-0.04)
+    elif volets == "cloues":
+        planches_clouees(s, T, largeur, hauteur, graine)
+
+
+def planches_clouees(s: Atelier, T, largeur, hauteur, graine):
+    """Une baie sans volets condamnée: trois planches brutes clouées en travers, à plat sur les
+    jambages (leur face avant est à 15 cm du nu du mur), un clou à chaque bout dans la pierre.
+    La vitre et ses petits bois restent derrière. Origine: milieu du bas du tableau."""
+    long = largeur + 0.34
+    z = 0.15 + 0.0125 + 0.002
+    for i, fy in enumerate((0.2, 0.52, 0.84)):
+        y = hauteur * fy
+        incline = penche(graine + i * 3, 0.07)
+        s.box(long, 0.16, 0.025, at(0, y, z, 0, 0, incline), "bois", choix(T.bois, graine + i), grain="x", tremble=0.006, sans="z-")
+        for cote in (-1, 1):
+            bx = cote * (largeur / 2 + 0.06)
+            s.box(0.03, 0.03, 0.012, at(bx, y + bx * math.tan(incline), z + 0.0185), "metal", T.fer, tremble=0.0, sans="z-")
 
 
 def trou_fenetre(T, x, y, largeur=0.95, hauteur=1.25):

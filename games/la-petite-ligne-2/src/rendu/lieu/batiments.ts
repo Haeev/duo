@@ -7,7 +7,7 @@
  * bâtiment sans modèle garde ses volumes provisoires. Aucun bâtiment n'est nommé ici: en livrer
  * un de plus, c'est un fichier et une entrée du manifeste.
  */
-import type { BufferGeometry, Mesh, Object3D } from 'three';
+import { BufferAttribute, BufferGeometry, Group, Mesh, type Object3D } from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as v from 'valibot';
@@ -79,6 +79,126 @@ export interface BuildingSource {
 
 function isMesh(object: Object3D): object is Mesh {
   return (object as Partial<Mesh>).isMesh === true;
+}
+
+/** Une retouche d'état: triangles `[début, fin)` de la base remplacés par `[ajoutDébut, ajoutFin)` de la surcouche. */
+export type StateSplice = readonly [number, number, number, number];
+
+/** Attributs lus par la matière encrée (les autres sont jetés à la fusion). */
+const KEPT = ['position', 'normal', 'color'] as const;
+
+function triangleCount(geometry: BufferGeometry): number {
+  return Math.floor((geometry.index?.count ?? geometry.getAttribute('position').count) / 3);
+}
+
+/**
+ * Les triangles d'un matériau dans un état: ceux du modèle de base, où chaque retouche remplace
+ * une tranche par des triangles de la surcouche, à la même place (l'ordre des morceaux, donc leurs
+ * numéros de trait, reste celui de l'état complet). Sommets dans l'ordre de leur premier emploi;
+ * `null` s'il ne reste aucun triangle.
+ */
+export function spliceGeometry(
+  base: BufferGeometry | null,
+  added: BufferGeometry | null,
+  splices: readonly StateSplice[],
+): BufferGeometry | null {
+  const order: { readonly from: BufferGeometry; readonly triangle: number }[] = [];
+  const take = (from: BufferGeometry | null, start: number, end: number): void => {
+    if (from === null) return;
+    const last = Math.min(end, triangleCount(from));
+    for (let triangle = start; triangle < last; triangle++) order.push({ from, triangle });
+  };
+  let cursor = 0;
+  for (const [start, end, addStart, addEnd] of splices) {
+    take(base, cursor, start);
+    take(added, addStart, addEnd);
+    cursor = Math.max(cursor, end);
+  }
+  take(base, cursor, Infinity);
+  if (order.length === 0) return null;
+  const sources = [base, added].filter((g): g is BufferGeometry => g !== null);
+  const names = KEPT.filter((name) => sources.every((g) => g.hasAttribute(name)));
+  const ids = new Map<BufferGeometry, Map<number, number>>(sources.map((g) => [g, new Map()]));
+  const vertices: { readonly from: BufferGeometry; readonly index: number }[] = [];
+  const index: number[] = [];
+  for (const { from, triangle } of order) {
+    const seen = ids.get(from);
+    if (seen === undefined) continue;
+    for (let k = 0; k < 3; k++) {
+      const corner = triangle * 3 + k;
+      const vertex = from.index === null ? corner : from.index.getX(corner);
+      let id = seen.get(vertex);
+      if (id === undefined) {
+        id = vertices.length;
+        seen.set(vertex, id);
+        vertices.push({ from, index: vertex });
+      }
+      index.push(id);
+    }
+  }
+  const out = new BufferGeometry();
+  for (const name of names) {
+    const size = sources[0]?.getAttribute(name).itemSize ?? 3;
+    const array = new Float32Array(vertices.length * size);
+    vertices.forEach(({ from, index: vertex }, i) => {
+      const attribute = from.getAttribute(name);
+      for (let c = 0; c < size; c++) array[i * size + c] = attribute.getComponent(vertex, c);
+    });
+    out.setAttribute(name, new BufferAttribute(array, size));
+  }
+  out.setIndex(index);
+  return out;
+}
+
+/** Maillages d'un modèle par nom de matériau (une primitive par matériau, convention du manifeste). */
+function meshesByMaterial(root: Object3D | null): Map<string, Mesh> {
+  const out = new Map<string, Mesh>();
+  root?.traverse((object) => {
+    if (!isMesh(object)) return;
+    const material = Array.isArray(object.material) ? object.material[0] : object.material;
+    out.set(material?.name ?? '', object);
+  });
+  return out;
+}
+
+/**
+ * Un état recomposé depuis le modèle de base, sa surcouche (`null`: l'état ne fait que retirer) et
+ * ses retouches: un maillage par matériau, dans l'ordre de `materials` (celui du manifeste, donc
+ * de l'état complet), prêt pour `mergeBuilding`.
+ */
+export function composeState(
+  base: Object3D,
+  overlay: Object3D | null,
+  splices: Readonly<Record<string, readonly StateSplice[]>>,
+  materials: readonly string[],
+): Object3D {
+  base.updateMatrixWorld(true);
+  overlay?.updateMatrixWorld(true);
+  const own = meshesByMaterial(base);
+  const extra = meshesByMaterial(overlay);
+  const root = new Group();
+  root.name = base.name;
+  const names = [...new Set([...own.keys(), ...extra.keys()])].sort(
+    (a, b) =>
+      (materials.indexOf(a) + 1 || Infinity) - (materials.indexOf(b) + 1 || Infinity) ||
+      a.localeCompare(b),
+  );
+  for (const name of names) {
+    const a = own.get(name) ?? null;
+    const b = extra.get(name) ?? null;
+    // Géométries dans le repère du modèle (le nœud porte la pose du fichier).
+    const placed = (mesh: Mesh | null): BufferGeometry | null =>
+      mesh === null ? null : mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+    const from = placed(a);
+    const added = placed(b);
+    const geometry = spliceGeometry(from, added, splices[name] ?? []);
+    from?.dispose();
+    added?.dispose();
+    if (geometry === null) continue;
+    const mesh = new Mesh(geometry, (a ?? b)?.material);
+    root.add(mesh);
+  }
+  return root;
 }
 
 /**
@@ -167,29 +287,40 @@ export class PlaceBuildings implements BuildingSource {
         });
         const url = urls[`${folder}${sheet.fichier}`];
         if (url === undefined) return;
-        // Un modèle (base ou variante) fusionné, `null` s'il manque ou s'il est abîmé.
-        const geometryOf = (file: string): Promise<BufferGeometry | null> => {
+        // Le nœud d'un modèle (base ou surcouche), `null` s'il manque ou s'il est abîmé.
+        const nodeOf = (file: string): Promise<Object3D | null> => {
           const at = urls[`${folder}${file}`];
           if (at === undefined) return Promise.resolve(null);
           return load(at).then(
-            (gltf) => mergeBuilding(gltf.scene.getObjectByName(sheet.noeud) ?? gltf.scene, index),
+            (gltf) => gltf.scene.getObjectByName(sheet.noeud) ?? gltf.scene,
             () => null,
           );
         };
         const variants = Object.entries(sheet.etats ?? {});
         jobs.push(
           Promise.all([
-            geometryOf(sheet.fichier),
-            ...variants.map(([, s]) => geometryOf(s.fichier)),
+            nodeOf(sheet.fichier),
+            // `undefined`: l'état n'a pas de surcouche (il ne fait que retirer).
+            ...variants.map(([, s]) =>
+              s.fichier === null ? Promise.resolve(undefined) : nodeOf(s.fichier),
+            ),
           ])
-            .then(([geometry, ...looks]) => {
+            .then(([node, ...overlays]) => {
               // Modèle de base manquant: ce bâtiment garde ses volumes provisoires.
+              if (node === null) return;
+              const geometry = mergeBuilding(node, index);
               if (geometry === null) return;
               const states = new Map<string, BuildingLook>();
               variants.forEach(([name, s], k) => {
-                const look = looks[k];
-                // Variante manquante: l'état montre le modèle de base, rien ne disparaît.
-                if (look === undefined || look === null) return;
+                const overlay = overlays[k];
+                // Surcouche manquante: l'état montre le modèle de base, rien ne disparaît.
+                if (overlay === null) return;
+                // État recomposé à la construction du lieu: une géométrie fusionnée, comme la base.
+                const look = mergeBuilding(
+                  composeState(node, overlay ?? null, s.retouches ?? {}, manifest.materiaux),
+                  index,
+                );
+                if (look === null) return;
                 states.set(name, {
                   geometry: look,
                   windows: windowsOf([...s.fenetres, ...(s.lueurs ?? [])]),

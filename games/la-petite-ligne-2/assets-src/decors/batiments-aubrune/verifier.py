@@ -5,7 +5,9 @@
 Par fiche: entrée au manifeste, GLB lisible, un nœud du nom de la fiche, matériaux aux noms
 stables, triangles comptés dans le fichier égaux au manifeste et sous le budget, rien sous le
 sol (sauf une roue déclarée), murs sur l'emprise, débords déclarés. Avec le plan: emprise et
-porte (façade, point du seuil) identiques à celles du plan. Total des GLB sous 25 Mo.
+porte (façade, point du seuil) identiques à celles du plan. États: surcouche lisible au bon nœud,
+retouches dans les bornes du modèle de base et de la surcouche, triangles recomposés égaux au
+manifeste et sous le budget. Total des GLB sous 25 Mo.
 """
 
 import json
@@ -79,20 +81,39 @@ def controler(ident, fiche, entree, dossier, plan):
         if v is None:
             erreurs.append(f"état « {etat} » absent du manifeste (relancer construire.sh)")
             continue
-        cv = os.path.join(dossier, v["fichier"])
-        if not os.path.exists(cv):
-            erreurs.append(f"{v['fichier']} manque")
-            continue
-        gv = lire_glb(cv)
-        if [gv["nodes"][i]["name"] for i in gv["scenes"][0]["nodes"]] != [ident]:
-            erreurs.append(f"{v['fichier']}: le nœud racine doit être « {ident} »")
-        if not {m["name"] for m in gv.get("materials", [])} <= MATERIAUX:
-            erreurs.append(f"{v['fichier']}: matériaux inconnus")
-        tv = sum(gv["accessors"][p["indices"]]["count"] // 3 for m in gv["meshes"] for p in m["primitives"])
+        # Un état léger (`etats_legers.py`): une surcouche (ou rien) et des retouches du modèle de base.
+        base_par_mat = {g["materials"][p["material"]]["name"]: g["accessors"][p["indices"]]["count"] // 3 for m in g["meshes"] for p in m["primitives"]}
+        ajout_par_mat = {}
+        if v.get("fichier") is not None:
+            cv = os.path.join(dossier, v["fichier"])
+            if not os.path.exists(cv):
+                erreurs.append(f"{v['fichier']} manque")
+                continue
+            gv = lire_glb(cv)
+            if [gv["nodes"][i]["name"] for i in gv["scenes"][0]["nodes"]] != [ident]:
+                erreurs.append(f"{v['fichier']}: le nœud racine doit être « {ident} »")
+            if not {m["name"] for m in gv.get("materials", [])} <= MATERIAUX:
+                erreurs.append(f"{v['fichier']}: matériaux inconnus")
+            ajout_par_mat = {gv["materials"][p["material"]]["name"]: gv["accessors"][p["indices"]]["count"] // 3 for m in gv["meshes"] for p in m["primitives"]}
+            if v.get("octets") != os.path.getsize(cv):
+                erreurs.append(f"{v['fichier']}: {os.path.getsize(cv)} octets, {v.get('octets')} au manifeste")
+        tv = sum(base_par_mat.values())
+        for mat, ops in v.get("retouches", {}).items():
+            fin_base, fin_ajout = 0, 0
+            for b0, b1, a0, a1 in ops:
+                if not (fin_base <= b0 <= b1 <= base_par_mat.get(mat, 0)) or a0 != fin_ajout or a1 < a0:
+                    erreurs.append(f"état « {etat} », {mat}: retouche [{b0}, {b1}, {a0}, {a1}] hors du modèle ou dans le désordre")
+                fin_base, fin_ajout = b1, a1
+                tv += (a1 - a0) - (b1 - b0)
+            if fin_ajout != ajout_par_mat.get(mat, 0):
+                erreurs.append(f"état « {etat} », {mat}: {fin_ajout} triangles retouchés, {ajout_par_mat.get(mat, 0)} dans la surcouche")
+        for mat in ajout_par_mat:
+            if mat not in v.get("retouches", {}):
+                erreurs.append(f"état « {etat} »: la surcouche a du {mat} qu'aucune retouche ne pose")
         if tv != v["triangles"]:
-            erreurs.append(f"{v['fichier']}: {tv} triangles dans le fichier, {v['triangles']} au manifeste")
+            erreurs.append(f"état « {etat} »: {tv} triangles recomposés, {v['triangles']} au manifeste")
         if tv > budget:
-            erreurs.append(f"{v['fichier']}: {tv} triangles pour un budget de {budget}")
+            erreurs.append(f"état « {etat} »: {tv} triangles pour un budget de {budget}")
         if v.get("eteint") and (v["fenetres"] or v["lueurs"]):
             erreurs.append(f"état « {etat} » éteint, mais des baies éclairées au manifeste")
     for etat in variantes:

@@ -102,6 +102,19 @@ class Atelier:
         finally:
             self.base = precedent
 
+    @contextmanager
+    def a_blanc(self):
+        """Construit sans rien garder: le compteur de morceaux avance comme si les pièces étaient
+        là. Un état (volets clos, enseigne déposée) passe ainsi l'habillage du modèle de base à
+        blanc, et les pièces suivantes gardent leur tremblé: seul l'habillage diffère du modèle de
+        base, au sommet près (`etats_legers.py` n'en livre que lui)."""
+        faces = self.faces
+        self.faces = []
+        try:
+            yield
+        finally:
+            self.faces = faces
+
     @property
     def triangles(self) -> int:
         return sum(len(f[2]) - 2 for f in self.faces)
