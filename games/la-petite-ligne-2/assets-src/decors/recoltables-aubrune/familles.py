@@ -858,13 +858,19 @@ def _un_rocher(entree: dict, ctx: Contexte, graine: float, entame: bool) -> Atel
     frais = ctx.un("pierre_fraiche")
     taille = entree["taille"]
     if taille == "petit":
-        # Cailloux à ramasser: une pierre de la taille d'un pain et deux plus petites contre elle.
+        # Galets de la grève (revue n° 3, L8: polyèdres crème à contour noir, lus comme des os sur le
+        # sable): une pierre de la taille d'un pain, ovale et trapue, et deux plus petites serrées
+        # contre elle (un massif, pas des branches en croix qui se lisent comme un os); beaucoup de facettes peu inclinées, aucune pointe, gris-beige un peu plus sombre
+        # que le sable.
+        tons_g = ctx.tons("galet_greve")
+        dessus_g = ctx.un("galet_greve_dessus")
         r = entre(0.2, 0.24, graine)
-        s.galet(r, r * 0.74, r * 0.86, at(0.02, 0, -0.01, graine), "pierre", tons[0], graine, points=11, dessus=dessus, pose=0.2)
-        for i in range(4):
-            a = graine * 1.7 + i * 1.6
-            rr = entre(0.1, 0.16, graine + i * 3.3)
-            s.galet(rr, rr * 0.72, rr * 0.9, at(math.cos(a) * (r * 0.8 + rr * 0.6), 0, math.sin(a) * (r * 0.8 + rr * 0.6), a), "pierre", tons[(i + 1) % len(tons)], graine + i + 1, points=8, dessus=dessus, pose=0.25)
+        s.galet(r, r * 0.62, r * 0.8, at(0.02, 0, -0.01, graine), "pierre", tons_g[0], graine, points=44, dessus=dessus_g, pose=0.3, ecart=0.05)
+        for i in range(2):
+            a = graine * 1.7 + i * 2.6
+            rr = entre(0.11, 0.15, graine + i * 3.3)
+            d = r * 0.62 + rr * 0.5
+            s.galet(rr, rr * 0.62, rr * 0.8, at(math.cos(a) * d, 0, math.sin(a) * d, a), "pierre", tons_g[(i + 1) % len(tons_g)], graine + i + 1, points=30, dessus=dessus_g, pose=0.3, ecart=0.05)
         return s
     grand = taille == "grand"
     R = 0.62 if grand else 0.4

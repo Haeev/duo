@@ -116,6 +116,9 @@ bois_mort = ["#A38B6C", "#978062", "#AE9777"]
 piquet = ["#B4854F", "#A87A46"]
 pierre = ["#D2C6AC", "#C9BDA6", "#DAD0B8"]
 pierre_dessus = ["#E8E0CC"]
+# Galets de la grève (revue n° 3, L8): gris-beige un peu plus sombre que le sable, sans crème.
+galet_greve = ["#A69C89", "#9A907E", "#B1A793"]
+galet_greve_dessus = ["#BAB09C"]
 pierre_fraiche = ["#F3ECDD"]
 quartz = ["#F7F2E4", "#EFE6CE"]
 mousse = ["#7E9A4E", "#6C8A45", "#8FA858"]
@@ -299,12 +302,12 @@ peint_volet = ["#638784"]
 peint_tuile = ["#AD6244"]
 ballast = ["#9C958A", "#8A8378", "#ABA498"]
 # Revue n° 3 (2026-12-04): moellons du coursier pris aux pierres des berges du relief
-# (`RELIEF_SETTINGS.bank.stoneColors`); brique sombre et charbon du foyer de forge; chemin de couloir
-# brique et ocre (le bleu et la sauge se lisaient comme une plaque de verre sous la lampe du café).
+# (`RELIEF_SETTINGS.bank.stoneColors`); brique sombre et charbon du foyer de forge.
 pierre_berge = ["#B9B2A0", "#9C9484", "#CFC8B4", "#8F8A7C"]
 brique_forge = ["#7A3E2C", "#6A3526", "#874632"]
 charbon = ["#2E2A28", "#3A3430"]
-tresse_chemin = ["#A8553F", "#E6D6B2", "#D09A4A", "#B86A3C"]
+# Tapis long (revue n° 3, L9): ocre, vert profond, bordure sombre, ocre clair au centre.
+tapis_chemin = ["#C9923F", "#3F6453", "#2B3A32", "#D8A957"]
 
 # ---------------------------------------------------------------- essences d'arbres
 # Une essence = des champs, aucun code (recette: README, « Ajouter une essence d'arbre »).

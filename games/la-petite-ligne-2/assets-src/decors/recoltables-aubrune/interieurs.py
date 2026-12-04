@@ -335,27 +335,37 @@ def _objet(sorte: str, entree: dict, ctx, g: float) -> tuple[Atelier, dict]:
             couleurs.append(ton(tons[-1], 0.8))
         s.morceau(v, faces, "etoffe", couleurs, coeur=(0, 0.004, 0), sol=False)
     elif sorte == "tapis-long":
-        # Chemin de couloir à bandes tissées brique et ocre (revue n° 3, L9: le bleu et la sauge se
-        # lisaient comme une plaque de verre), franges aux deux bouts; 12 mm d'épaisseur, la tranche
-        # touche le plancher (le tapis est un volume posé, pas une nappe au-dessus du sol).
-        tons = ctx.tons("tresse_chemin")
-        bandes = (-1.25, -1.05, -0.8, -0.35, 0.35, 0.8, 1.05, 1.25)
+        # Chemin de couloir (revue n° 3, L9: ses bandes crème et brique avaient les teintes du damier
+        # du café, il s'y confondait): ocre et vert profond, bordure sombre nette de 7 cm sur tout le
+        # pourtour, franges aux deux bouts. 12 mm d'épaisseur, la tranche touche le plancher (le
+        # tapis est un volume posé, pas une nappe au-dessus du sol).
+        tons = ctx.tons("tapis_chemin")
+        ocre, vert, bord, ocre_clair = tons
+        X, Z, E = 1.25, 0.36, 0.07
         v, faces, couleurs = [], [], []
-        for x in bandes:
-            v += [(x, 0.012, -0.36), (x, 0.012, 0.36)]
-        n = len(bandes)
-        for x in bandes:
-            v += [(x, 0.0, -0.36), (x, 0.0, 0.36)]
-        for i in range(n - 1):
-            faces.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
-            couleurs.append(tons[[0, 2, 1, 3, 1, 2, 0][i]])
-            # Tranches avant (+z) et arrière (-z) de la bande.
-            faces.append((2 * i + 1, 2 * n + 2 * i + 1, 2 * n + 2 * i + 3, 2 * i + 3))
-            faces.append((2 * i, 2 * i + 2, 2 * n + 2 * i + 2, 2 * n + 2 * i))
-            couleurs += [ton(tons[[0, 2, 1, 3, 1, 2, 0][i]], 0.8)] * 2
-        for i, c in ((0, 0), (n - 1, 0)):
-            faces.append((2 * i, 2 * n + 2 * i, 2 * n + 2 * i + 1, 2 * i + 1))
-            couleurs.append(ton(tons[0], 0.8))
+
+        def rect(x0, x1, z0, z1, c):
+            i = len(v)
+            v.extend([(x0, 0.012, z0), (x1, 0.012, z0), (x1, 0.012, z1), (x0, 0.012, z1)])
+            faces.append((i, i + 3, i + 2, i + 1))
+            couleurs.append(c)
+
+        # Bordure: deux bandes pleines en long, deux bouts entre elles.
+        rect(-X, X, -Z, -Z + E, bord)
+        rect(-X, X, Z - E, Z, bord)
+        rect(-X, -X + E, -Z + E, Z - E, bord)
+        rect(X - E, X, -Z + E, Z - E, bord)
+        # Champ: ocre aux bouts, filet sombre, flancs vert profond, centre ocre.
+        xi, zi = X - E, Z - E
+        champ = ((-xi, -1.0, ocre), (-1.0, -0.9, bord), (-0.9, -0.35, vert), (-0.35, 0.35, ocre_clair), (0.35, 0.9, vert), (0.9, 1.0, bord), (1.0, xi, ocre))
+        for x0, x1, c in champ:
+            rect(x0, x1, -zi, zi, c)
+        # Tranches sur le pourtour, du dessus (12 mm) au plancher.
+        for (ax, az), (bx, bz) in (((-X, Z), (X, Z)), ((X, -Z), (-X, -Z)), ((-X, -Z), (-X, Z)), ((X, Z), (X, -Z))):
+            i = len(v)
+            v.extend([(ax, 0.012, az), (bx, 0.012, bz), (bx, 0.0, bz), (ax, 0.0, az)])
+            faces.append((i, i + 3, i + 2, i + 1))
+            couleurs.append(ton(bord, 0.8))
         s.morceau(v, faces, "etoffe", couleurs, coeur=(0, 0.004, 0), sol=False)
         for sx in (-1, 1):
             for k in range(6):
@@ -363,7 +373,7 @@ def _objet(sorte: str, entree: dict, ctx, g: float) -> tuple[Atelier, dict]:
                 # Frange: un petit prisme triangulaire de 6 mm, posé sur le plancher.
                 x0 = sx * 1.25
                 pts = [(x0, 0.0, z - 0.02), (x0, 0.0, z + 0.02), (x0 + sx * 0.11, 0.0, z), (x0, 0.006, z - 0.02), (x0, 0.006, z + 0.02), (x0 + sx * 0.11, 0.006, z)]
-                s.morceau(pts, [(3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)], "etoffe", ctx.un("creme"), coeur=(x0 + sx * 0.04, 0.003, z), sol=False)
+                s.morceau(pts, [(3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)], "etoffe", ocre_clair, coeur=(x0 + sx * 0.04, 0.003, z), sol=False)
     # ------------------------------------------------------------------ sur un meuble
     elif sorte == "bocaux":
         groupe = entree["groupe"]

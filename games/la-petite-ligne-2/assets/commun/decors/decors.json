@@ -6542,9 +6542,9 @@
         "w": 2.72
       },
       "source": "recoltables-aubrune",
-      "triangles": 130,
+      "triangles": 114,
       "trianglesParMateriau": {
-        "etoffe": 130
+        "etoffe": 114
       }
     },
     "sawhorse": {
@@ -6694,14 +6694,14 @@
         "yaw": true
       },
       "size": {
-        "d": 0.7,
-        "h": 0.188,
-        "w": 0.731
+        "d": 0.464,
+        "h": 0.187,
+        "w": 0.614
       },
       "source": "recoltables-aubrune",
-      "triangles": 64,
+      "triangles": 167,
       "trianglesParMateriau": {
-        "pierre": 64
+        "pierre": 167
       },
       "variants": ["stone-b", "stone-c"]
     },
@@ -6715,14 +6715,14 @@
         "yaw": true
       },
       "size": {
-        "d": 0.639,
-        "h": 0.222,
-        "w": 0.734
+        "d": 0.513,
+        "h": 0.177,
+        "w": 0.468
       },
       "source": "recoltables-aubrune",
-      "triangles": 62,
+      "triangles": 157,
       "trianglesParMateriau": {
-        "pierre": 62
+        "pierre": 157
       },
       "variants": ["stone", "stone-c"]
     },
@@ -6736,14 +6736,14 @@
         "yaw": true
       },
       "size": {
-        "d": 0.571,
-        "h": 0.235,
-        "w": 0.525
+        "d": 0.559,
+        "h": 0.178,
+        "w": 0.356
       },
       "source": "recoltables-aubrune",
-      "triangles": 63,
+      "triangles": 157,
       "trianglesParMateriau": {
-        "pierre": 63
+        "pierre": 157
       },
       "variants": ["stone", "stone-b"]
     },

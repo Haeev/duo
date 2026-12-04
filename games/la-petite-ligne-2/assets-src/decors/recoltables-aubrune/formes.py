@@ -326,11 +326,10 @@ class Atelier:
         """Petit volume à huit faces: fruit, baie, bouton."""
         self.morceau(OCTA_V * (rx, ry, rz), OCTA_F, mat, couleur, matrice, tremble, dessus=dessus)
 
-    def galet(self, rx, ry, rz, matrice, mat, couleur, graine, points=14, tremble=0.0, dessus=None, coupe=None, frais=None, pose=0.25, veine=None):
+    def galet(self, rx, ry, rz, matrice, mat, couleur, graine, points=14, tremble=0.0, dessus=None, coupe=None, frais=None, pose=0.25, veine=None, ecart=0.22):
         """Pierre à facettes irrégulières: enveloppe convexe de points tirés dans un ellipsoïde.
 
-        `veine` (couleur, demi-épaisseur en parts du rayon): une bande claire autour de la pierre,
-        dans le plan vertical qui passe par son coeur (galet veiné).
+        `ecart`: irrégularité du rayon (0,22 par défaut; un galet de rivière arrondi en prend peu).
         `veine` (couleur, demi-épaisseur en parts du rayon): une bande claire autour de la pierre,
         dans le plan vertical qui passe par son coeur (galet veiné).
         `pose`: part de la hauteur enfoncée dans le sol (le dessous n'est pas fait). `coupe`
@@ -342,8 +341,8 @@ class Atelier:
             u = tirage(graine * 3.1 + i * 7.7)
             a = tirage(graine * 5.3 + i * 3.9) * math.tau
             y = 2 * u - 1
-            r = math.sqrt(max(0.0, 1 - y * y)) * (0.78 + 0.22 * tirage(graine + i * 1.3))
-            pts.append((math.cos(a) * r, y * (0.8 + 0.2 * tirage(graine * 2.1 + i)), math.sin(a) * r))
+            r = math.sqrt(max(0.0, 1 - y * y)) * ((1 - ecart) + ecart * tirage(graine + i * 1.3))
+            pts.append((math.cos(a) * r, y * ((1 - ecart * 0.9) + ecart * 0.9 * tirage(graine * 2.1 + i)), math.sin(a) * r))
         pts = np.array(pts)
         plan = None
         if coupe is not None:
