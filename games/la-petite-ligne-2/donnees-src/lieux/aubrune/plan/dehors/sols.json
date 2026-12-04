@@ -6,7 +6,7 @@
   {"nom": "pré bas", "rect": [270, 160, 44, 22], "couleur": "#A9C777", "nature": "pre"},
   {"nom": "verger", "rect": [302, 112, 12, 16], "couleur": "#B7C98A", "nature": "verger"},
   {"nom": "cimetière", "rect": [272, 67, 18, 13], "couleur": "#C9CDB8", "nature": "cimetiere"},
-  {"nom": "place", "rect": [195, 110, 18, 12], "couleur": "#D9CBB4", "nature": "place"},
+  {"nom": "place", "rect": [194, 110, 19, 12], "couleur": "#D9CBB4", "nature": "place"},
   {"nom": "parvis", "rect": [249, 79, 21, 6], "couleur": "#D9CBB4", "nature": "place"},
   {"nom": "cour de l'école", "rect": [238, 100, 6, 6], "couleur": "#D9CBB4", "nature": "cour"},
   {"nom": "cour", "rect": [192, 153, 14, 16], "couleur": "#D9CBB4", "nature": "cour"},
