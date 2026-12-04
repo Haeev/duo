@@ -116,6 +116,8 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - `--pieces toutes` pour voir les pièces restaurées (salle d'eau de la maison du garde); sans lui, la planche montre le chantier.
 - Une cible prise dans l'emprise d'un bâtiment le fond en fantôme: viser 2 à 3 m devant la porte pour juger une façade.
 - La vue libre à 9 à 10 m de large révèle ce que la caméra du jeu cache: damier de deux échelles de pavés, aiguillage, dalles en grille.
+- Retrouver la cible d'une vue: `pnpm atelier objets aubrune --pres x,y,r` (coordonnées et `pourquoi`); un intérieur se lit dans son propre repère (`voir forge --vue libre --cible 2,0.8 --largeur 4.5`). Gros plans de 3,5 à 5 m pour juger un modèle neuf.
+- Le `grep` des tirets du manuel est refusé par le garde du worktree (il contient `.git`): passer par l'outil Grep avec les deux caractères U+2014 et U+2013 dans une classe.
 
 ## Travail en parallèle
 
