@@ -335,9 +335,10 @@ def _objet(sorte: str, entree: dict, ctx, g: float) -> tuple[Atelier, dict]:
             couleurs.append(ton(tons[-1], 0.8))
         s.morceau(v, faces, "etoffe", couleurs, coeur=(0, 0.004, 0), sol=False)
     elif sorte == "tapis-long":
-        # Chemin de couloir à bandes tissées, franges aux deux bouts; 12 mm d'épaisseur, la tranche
+        # Chemin de couloir à bandes tissées brique et ocre (revue n° 3, L9: le bleu et la sauge se
+        # lisaient comme une plaque de verre), franges aux deux bouts; 12 mm d'épaisseur, la tranche
         # touche le plancher (le tapis est un volume posé, pas une nappe au-dessus du sol).
-        tons = ctx.tons("tresse")
+        tons = ctx.tons("tresse_chemin")
         bandes = (-1.25, -1.05, -0.8, -0.35, 0.35, 0.8, 1.05, 1.25)
         v, faces, couleurs = [], [], []
         for x in bandes:

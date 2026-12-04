@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "foyer-de-forge",
+  "name": "Foyer de forge",
+  "model": "forge-hearth",
+  "pourquoi": "Foyer de forge (revue 3, L2: la forge avait un four à pain). Aire de brique sombre à hauteur de hanche (rebord à 0,82 m), ouverte dessus sur un lit de braise rouge orangé cerné de charbon, lisible d'en haut sous la hotte; contrecoeur à 1,30 m; tuyère au flanc ouest à 0,81 m, où arrive la buse du soufflet. Même emprise que le four, qui reste au fournil.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "cuisson"
+  }
+}

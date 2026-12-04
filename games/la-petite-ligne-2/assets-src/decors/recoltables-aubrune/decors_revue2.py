@@ -19,8 +19,8 @@ Raisons d'être (cotes):
   une console de chêne scellée dans le mur (aucun pilier au sol: la case de 1 m reste libre);
 - goulotte: remplacée par le coursier bas (`decors_revue2b.py`): la version haute, à 7,1 m du sol,
   n'avait aucune source d'eau dans le plan;
-- levier d'aiguille: socle de bois de 70 x 40 cm, fût de fonte de 16 cm, bras rouge de 62 cm au-dessus du moyeu
-  (poignée à 1,33 m), contrepoids de 23 cm de l'autre côté, cible de 42 cm à 1,46 m;
+- levier d'aiguille: refait par `decors_revue3.py` (revue n° 3: la cible ronde barrée se lisait
+  comme un panneau « sens interdit » sur un parcmètre);
 - portillon: 1,10 m de haut comme la clôture (`fence`), lisses aux mêmes hauteurs que les siennes,
   deux vantaux de 90 cm (passage de 1,8 m entre les poteaux, la brouette passe), lattes espacées.
 """
@@ -166,30 +166,6 @@ def _arbre_de_roue(s, ctx):
     return {}
 
 
-# ---------------------------------------------------------------------- levier d'aiguille
-def _levier_aiguille(s, ctx):
-    fer = ctx.tons("fer")
-    rouge = ctx.un("peint_rouge")
-    creme = ctx.un("creme")
-    # Socle de chêne sur le ballast, fût de fonte, moyeu en caisson.
-    boite(s, -0.35, 0.35, 0.0, 0.14, -0.2, 0.2, "bois", ctx.un("bois_sombre"), dessus=ctx.un("bois_meuble"), tremble=0.0)
-    boite(s, -0.08, 0.08, 0.13, 0.77, -0.08, 0.08, "metal", fer[0], tremble=0.0, sans="y-")
-    boite(s, -0.09, 0.09, 0.75, 0.89, -0.10, 0.10, "metal", fer[1], dessus=ctx.un("fer_clair"), tremble=0.0, sans="")
-    # Bras: poignée en haut à droite (62 cm du moyeu), contrepoids de 18 cm de l'autre côté.
-    a = math.radians(35)
-    hub = (0.0, 0.82)
-    haut = (hub[0] + 0.64 * math.sin(a), hub[1] + 0.64 * math.cos(a))
-    bas = (hub[0] - 0.34 * math.sin(a), hub[1] - 0.34 * math.cos(a))
-    barre(s, (bas[0], bas[1], 0.12), (haut[0], haut[1], 0.12), 0.032, 5, "metal", rouge)
-    s.octa(0.115, 0.115, 0.115, at(hub[0] - 0.37 * math.sin(a), hub[1] - 0.37 * math.cos(a), 0.12), "metal", fer[1])
-    s.octa(0.05, 0.05, 0.05, at(hub[0] + 0.66 * math.sin(a), hub[1] + 0.66 * math.cos(a), 0.12), "metal", rouge)
-    # Cible: broche qui monte du moyeu, disque rouge de 36 cm, barre blanche en travers.
-    barre(s, (0.0, 0.885, 0.0), (0.0, 1.46, 0.0), 0.018, 4, "metal", fer[1], bouts=(False, False))
-    s.tube([(0.0, 1.46, -0.025, 0.21), (0.0, 1.46, 0.025, 0.21)], 12, "metal", rouge, bouts=(True, True), coupe=ton(rouge, 1.1))
-    boite(s, -0.19, 0.19, 1.43, 1.51, 0.024, 0.036, "metal", creme, tremble=0.0, sans="z-")
-    return {}
-
-
 # ---------------------------------------------------------------------- portillon à deux vantaux
 def _vantail(s, ctx, sens, angle):
     """Un vantail de 90 cm, hors poteaux, dans son repère (broche à l'origine, le vantail s'étend
@@ -241,6 +217,5 @@ DECORS_REVUE2 = {
     "hotte-de-forge": _hotte,
     "soufflet-de-forge": _soufflet,
     "arbre-de-roue": _arbre_de_roue,
-    "levier-d-aiguille": _levier_aiguille,
     "portillon-double": _portillon_double,
 }

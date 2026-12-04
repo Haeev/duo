@@ -223,3 +223,17 @@ Dans `decors_revue2.py` (famille `mobilier`, sortes `banc-eglise`, `hotte-de-for
 | `garden-gate-double` | `portillon-a-deux-vantaux` (exterieur)            | 2 x 1   | 1,10 m  |
 
 Pas faits, et pourquoi: la trémie existe déjà (`millstones`, sous son cadre) et l'enclume sur billot aussi (`anvil`, fiche `enclume`); le rouet (grande roue dentée au bout de l'arbre) n'est pas modélisé. L'aiguillage complet (lames, coeur, contre-rails) n'est pas fait: les rails et les traverses sont dessinés par le rendu (`rail` de `src/rendu/lieu/reglages-tuiles.ts`: demi-écartement 0,72 m, rail de 8 cm sur 14 cm, traverses de 2,5 x 0,12 x 0,24 m tous les 65 cm), pas par un modèle; seul le levier est livré.
+
+## Troisième revue visuelle (2026-12-04): coursier, forge, levier, étang, douche, tapis
+
+Dans `decors_revue3.py` (sortes `coursier-encastre`, `foyer-de-forge`, `enseigne-de-forge`, `levier-a-contrepoids`, `roseaux-en-lames`, `nenuphars-petits`, `nenuphars-larges`, et la douche de `salle_d_eau.py`), défauts L1, L2, L3, L4, L7, L9 et N6 de `docs/jeux/jeu-1/refonte/revue-visuelle-3-2026-12-04.md`. Il remplace le coursier en auge et les roseaux de `decors_revue2b.py`, le levier à cible ronde de `decors_revue2.py` et le rideau crème de la douche (mêmes identifiants de modèle, mêmes fiches, mêmes emprises). Le chemin de couloir (`rug-runner`) prend la teinte `tresse_chemin` (brique et ocre). Rien n'est posé sur le plan. Cotes et raisons: en-tête du fichier et `pourquoi` des fiches. Captures: `docs/jeux/jeu-1/refonte/captures/modeles-revue-3-2026-12-04/`.
+
+| Modèle               | Fiche (famille de pose)                                | Emprise | Hauteur |
+| -------------------- | ------------------------------------------------------ | ------- | ------- |
+| `mill-flume`         | `goulotte-du-moulin` (structure, origine: axe de roue) | 5 x 3   | 1,86 m  |
+| `forge-hearth`       | `foyer-de-forge` (cuisson, comme `four`)               | 1 x 1   | 1,30 m  |
+| `forge-sign`         | `enseigne-de-forge` (mural dehors, mur en z = -0,5)    | 1 x 1   | 2,85 m  |
+| `switch-lever`       | `levier-d-aiguille` (exterieur)                        | 1 x 1   | 0,68 m  |
+| `reeds`              | `roseaux` (nature)                                     | 1 x 1   | 1,73 m  |
+| `water-lilies-small` | `nenuphars-petits` (nature, flottant)                  | 1 x 1   | 0,03 m  |
+| `water-lilies-large` | `nenuphars-larges` (nature, flottant)                  | 2 x 2   | 0,08 m  |

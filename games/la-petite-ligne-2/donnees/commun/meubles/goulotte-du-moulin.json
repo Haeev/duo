@@ -3,7 +3,7 @@
   "id": "goulotte-du-moulin",
   "name": "Coursier du moulin",
   "model": "mill-flume",
-  "pourquoi": "Coursier bas: auge de bois de 1,32 m sur 4,2 m posée au sol sous la roue (une goulotte à 7 m n'avait aucune source d'eau au plan). Bajoyers de 78 cm, eau à 57 cm (le bas des aubes est à 45 cm: elles y trempent), vanne à crémaillère levée de 30 cm, manivelle à 1,12 m. Origine au pied de l'axe de la roue (poser au même point), amont à -x.",
+  "pourquoi": "Coursier encastré (revue 3, L1: l'auge se lisait posée sur l'eau). Deux joues basses de moellons des berges, arasées au pré, qui resserrent le canal de 2,24 m à 1,40 m sous la roue; ni fond ni plan d'eau: l'eau est celle du bief. Vanne de chêne levée en amont (ouest), treuil à manivelle. Origine au pied de l'axe de la roue, sur le fond du bief.",
   "size": {
     "w": 5,
     "h": 3
