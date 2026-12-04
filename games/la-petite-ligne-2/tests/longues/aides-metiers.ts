@@ -6,6 +6,7 @@
  * en vrai.
  */
 import { botAct, createMinigame } from '../../src/simulation/cuisine/minijeu';
+import { capLeft, isTrading, offerFor } from '../../src/simulation/commerces/prix';
 import { partOf } from '../../src/simulation/cuisine/recettes';
 import { SIM_DT, SIM_HZ } from '../../src/simulation/noyau/constantes';
 import type { GameEvent } from '../../src/simulation/noyau/evenements';
@@ -16,6 +17,7 @@ import { createAngler } from '../../src/simulation/peche/combat';
 import { heldRod, placeSpots, shadowsNow, spotInFront } from '../../src/simulation/peche/lecture';
 import { canStartFishing, createLocalFishing } from '../../src/simulation/peche/local';
 import { fishOf, gameSeconds, shadowPosition } from '../../src/simulation/peche/ombres';
+import { evaluate } from '../../src/simulation/regles/conditions';
 
 import { vehicleAimId } from '../../src/simulation/vehicules/cible';
 import { garageDoor, lineOf, poseVehicle, type ReadVehicle } from '../../src/simulation/vehicules/voie';
@@ -647,7 +649,12 @@ export function rideFor(story: Story, key: string): Outcome | null {
   if (state()?.out !== true) {
     const door = { x: 0, y: 0 };
     garageDoor(line, door);
-    const out = pressOn(0, vehicleAimId('garage', def.id), door);
+    let out = pressOn(0, vehicleAimId('garage', def.id), door);
+    // « Un train arrive »: on attend qu'il soit passé (au plus une demi-journée), comme le dit la bulle.
+    for (let i = 0; i < 16 && out.includes('train-due'); i++) {
+      r.wait(r.content.settings.clock.secondsPerHour / 2);
+      out = pressOn(0, vehicleAimId('garage', def.id), door);
+    }
     if (out !== OK) return `porte de la remise de ${def.name}: ${out}`;
     if (state()?.out !== true) return `${def.name} ne sort pas de sa remise (${r.lastRefusal(0) ?? 'sans raison dite'})`;
   }
@@ -697,6 +704,158 @@ export function rideFor(story: Story, key: string): Outcome | null {
   if (end?.stop === stop.id) return OK;
   return `${def.name} s'est arrêtée à ${end === undefined ? '?' : (Math.abs(stop.s - end.s)).toFixed(1)} m de l'arrêt « ${stop.name} » (arrêt reconnu: ${end?.stop ?? 'aucun'}, portée ${String(def.stopReach)} m)`;
 }
+
+// ------------------------------------------------------------------ épargne
+
+/** Une pièce que l'histoire attend, devis ouvert: ce qu'il faut réunir pour la payer. */
+export interface SavingsGoal {
+  readonly housing: string;
+  readonly room: string;
+  /** Reste du devis, plus les matériaux qui s'achètent au rayon (centimes). */
+  readonly cents: number;
+}
+
+/** L'argent du duo: les deux bourses et le coffre commun (ce qui paie un chantier). */
+export function duoMoney(story: Story): number {
+  const w = story.robot.world;
+  return w.players[0].money + w.players[1].money + w.common.chest;
+}
+
+/**
+ * La pièce de logement qu'une étape de quête du lieu attend (fait `<lieu>.<logement>.<pièce>` à
+ * `restored`), dont le devis est ouvert par l'histoire et pas encore payé; `null` sinon.
+ */
+export function savingsGoal(story: Story): SavingsGoal | null {
+  const r = story.robot;
+  const place = r.world.common.place;
+  const waited = new Set<string>();
+  for (const quest of Object.values(r.place.quests))
+    for (const chapter of quest.chapters)
+      for (const step of chapter.steps)
+        for (const c of step.done)
+          if (c.type === 'remembered' && c.equals === 'restored') waited.add(c.key);
+  for (const [housing, def] of Object.entries(r.place.housings))
+    for (const room of def.rooms) {
+      const key = `${place}.${housing}.${room.id}`;
+      const stage = room.stages[0];
+      if (!waited.has(key) || story.fact(key) === 'restored' || stage === undefined) continue;
+      if (!stage.when.every((c) => evaluate({ world: r.world, content: r.content, actor: null }, c))) continue;
+      const paid = r.state.housing?.[housing]?.rooms[room.id]?.paid ?? 0;
+      let cents = Math.max(0, stage.cost - paid);
+      if (cents === 0) continue;
+      for (const m of stage.materials) {
+        const prices = Object.values(r.place.shops).flatMap((s) => s.sells.filter((l) => l.item === m.item).map((l) => l.price));
+        if (prices.length > 0) cents += Math.min(...prices) * m.count;
+      }
+      return { housing, room: room.id, cents };
+    }
+  return null;
+}
+
+/**
+ * Vend `item` de son sac aux commerces ouverts qui le rachètent, le mieux payé d'abord, sans
+ * dépasser ce que chacun peut encore payer aujourd'hui (l'écran de boutique le dit). Rend le gain.
+ */
+function sellToBuyers(story: Story, player: P, item: string, keep = 0): number {
+  const r = story.robot;
+  const look = { content: r.content, world: r.world };
+  const buyers = Object.values(r.place.shops)
+    .map((shop) => ({ shop, offer: offerFor(look, shop, item, player) }))
+    .filter((x) => x.offer !== null && isTrading(look, x.shop))
+    .sort((a, b) => (b.offer?.unit ?? 0) - (a.offer?.unit ?? 0));
+  let gained = 0;
+  for (const { shop, offer } of buyers) {
+    const have = r.count(player, item) - keep;
+    if (have <= 0 || offer === null) break;
+    const count = Math.min(have, Math.floor(capLeft(look, shop) / offer.unit));
+    if (count <= 0) continue;
+    const before = r.world.players[player].money;
+    const sold = story.sell(player, shop.id, item, count);
+    if (sold !== OK) r.note(`épargne: ${sold}`);
+    gained += r.world.players[player].money - before;
+  }
+  return gained;
+}
+
+/** Un commerce ouvert rachète-t-il cet objet à ce joueur maintenant ? */
+function buyerOpen(story: Story, player: P, item: string): boolean {
+  const r = story.robot;
+  const look = { content: r.content, world: r.world };
+  return Object.values(r.place.shops).some(
+    (shop) => isTrading(look, shop) && offerFor(look, shop, item, player) !== null && capLeft(look, shop) > 0,
+  );
+}
+
+/** Récolte jusqu'à `count` exemplaires de `item` (ce que la carte en donne ce jour), puis les vend. */
+function harvestAndSell(story: Story, player: P, item: string, count: number): number {
+  const r = story.robot;
+  if (!buyerOpen(story, player, item)) return 0;
+  const kept = story.isKept(item);
+  story.acquire(player, item, r.count(player, item) + count);
+  if (!kept) story.unkeep(item);
+  // Ce que les étapes ouvertes demandent reste en poche.
+  return sellToBuyers(story, player, item, story.reserved(item));
+}
+
+/** Pêche ce qui passe (l'espèce dont une ombre est dans l'eau), `count` prises au plus, puis vend. */
+function fishAndSell(story: Story, player: P, count: number): number {
+  const r = story.robot;
+  const rod = r.slots(player).some((s) => s.stack !== null && r.content.items[s.stack.item]?.tool?.kind === 'rod');
+  if (!rod) return 0;
+  let gained = 0;
+  for (let i = 0; i < count; i++) {
+    // Seulement ce qu'un commerce ouvert rachète maintenant (le café attend Colette, à la fin de l'acte 2).
+    const shadow = placeSpots(r.content, r.world)
+      .flatMap((spot) => shadowsNow(r.content, r.world, spot))
+      .find((s) => buyerOpen(story, player, s.catch));
+    if (shadow === undefined) break;
+    const kept = story.isKept(shadow.catch);
+    const before = r.count(player, shadow.catch);
+    const caught = fish(story, player, shadow.catch, before + 1);
+    if (!kept) story.unkeep(shadow.catch);
+    gained += sellToBuyers(story, player, shadow.catch, story.reserved(shadow.catch));
+    if (caught !== OK) break;
+  }
+  return gained;
+}
+
+/**
+ * Une séance de travail pour l'épargne, comme un duo qui a fini ses affaires du jour: l'un coupe
+ * et vend du bois, l'autre pêche, puis pierres des grèves; on mange entre deux tournées. S'arrête
+ * à `cents` (argent du duo), à l'heure `until`, ou quand plus rien ne rapporte. Rend le gain.
+ */
+export function workForMoney(story: Story, cents: number, until: number): number {
+  const r = story.robot;
+  const dawn = r.content.settings.clock.dayStart;
+  const working = (): boolean => duoMoney(story) < cents && r.world.minutes >= dawn && r.world.minutes < until;
+  // Les commerces ouvrent à 7 h: on commence la tournée à 8 h.
+  if (r.world.minutes >= dawn && r.world.minutes < SAVING_FROM) story.waitUntilMinute(SAVING_FROM);
+  const start = duoMoney(story);
+  const earned = story.ledger.savings.earned;
+  const add = (what: string, gain: number): void => {
+    if (gain > 0) earned[what] = (earned[what] ?? 0) + gain;
+  };
+  for (let round = 0; round < SAVING_ROUNDS && working(); round++) {
+    const before = duoMoney(story);
+    add('bûches', harvestAndSell(story, 0, 'buche', SAVING_LOGS));
+    if (working()) add('poissons', fishAndSell(story, 1, SAVING_FISH));
+    if (working()) add('bûches', harvestAndSell(story, 1, 'buche', SAVING_LOGS));
+    if (working()) add('pierres', harvestAndSell(story, 0, 'pierre', SAVING_STONES));
+    story.upkeep();
+    if (duoMoney(story) <= before) break;
+  }
+  const gained = duoMoney(story) - start;
+  story.ledger.savings.sessions.push({ at: r.clock(), day: r.world.common.day, gained, duo: duoMoney(story) });
+  r.note(`épargne: séance de travail, ${String(gained)} c de plus; le duo a ${String(duoMoney(story))} c pour ${String(cents)} c`);
+  return gained;
+}
+
+/** Tournées d'une séance d'épargne, et ce que chaque tournée récolte. */
+const SAVING_ROUNDS = 6;
+const SAVING_FROM = 8 * 60;
+const SAVING_LOGS = 12;
+const SAVING_FISH = 4;
+const SAVING_STONES = 5;
 
 // ------------------------------------------------------------------ aiguillage
 

@@ -26,21 +26,21 @@
     "n1": {
       "kind": "line",
       "speaker": "basile",
-      "text": "Cuisine. La cuisinière d'Émile est sous les gravats. Fonte saine.",
+      "text": "Cuisine. La cuisinière d'Émile est sous les gravats. Fonte fendue.",
       "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "basile",
-      "text": "Je la remonte. Joints, tuyau: huit euros. Coffre commun. Plus quatre planches, quatre pierres.",
+      "text": "Mado la ressoude. Moi: le conduit, le plan de travail. Cent cinquante euros. Coffre commun.",
       "emote": null,
       "next": "n3"
     },
     "n3": {
       "kind": "line",
       "speaker": "basile",
-      "text": "Apporte tout à la maison. Je monte.",
+      "text": "Plus quatre planches, quatre pierres. Pas de crédit. Apporte tout à la maison. Je monte.",
       "emote": null,
       "next": "etal"
     },

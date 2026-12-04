@@ -113,7 +113,7 @@
         },
         {
           "id": "mures",
-          "objective": "Le tarif des témoins: quatre poignées de mûres pour Léon (ronces de la tranchée, l'été et l'automne). Sinon, un pot de confiture d'Odette.",
+          "objective": "Le tarif de Léon: quatre poignées de mûres (ronces de la tranchée, été et automne), ou un pot de confiture de Rosalie, au quai les jours de train.",
           "target": {
             "villager": "leon"
           },

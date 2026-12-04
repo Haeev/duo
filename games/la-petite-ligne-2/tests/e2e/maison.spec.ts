@@ -3,7 +3,7 @@
 // l'attend dans la maison. Puis la cuisine se monte au chantier, devant l'ardoise de devis posée
 // contre le mur sud (brique `worksite`): la touche d'action ouvre l'écran de chantier chez chacun,
 // l'hôte apporte (quatre planches et quatre pierres de la sauvegarde « aubrune-recette »), paie
-// (8 € pris au coffre commun), et les deux travaillent. La cuisinière et le plan de travail
+// (150 € pris au coffre commun), et les deux travaillent. La cuisinière et le plan de travail
 // paraissent chez les deux sans recharger le lieu. L'escalier de l'étage reste fermé avant son
 // étape.
 import { readFileSync } from 'node:fs';
@@ -61,7 +61,7 @@ const STAIRS_SAYS =
       ),
     ) as { doors: Record<string, { says?: string } | undefined> }
   ).doors['maison-rdc-esc-maison-etage']?.says ?? '';
-const COST = 800;
+const COST = 15_000;
 const KITCHEN_FACT = 'aubrune.maison-du-garde.cuisine';
 
 /** L'écran de chantier de cette machine: son texte, et le geste qui a le focus (`''`: fermé). */
@@ -198,8 +198,8 @@ test('M1 maison: devis chez Basile, cuisine payée au coffre, escalier fermé', 
   expect(quote).toContain('Cuisine');
   expect(quote).toContain('Planche0 / 4');
   expect(quote).toContain('Pierre0 / 4');
-  expect(quote).toContain('Somme due8,00 €');
-  expect(quote).toContain('Coffre commun: 8,00 €');
+  expect(quote).toContain('Somme due150,00 €');
+  expect(quote).toContain('Coffre commun: 150,00 €');
   await shot(host, '2-chantier-devis');
 
   // Travailler avant d'apporter: le refus de la simulation s'écrit en clair, rien n'est payé.
@@ -229,7 +229,7 @@ test('M1 maison: devis chez Basile, cuisine payée au coffre, escalier fermé', 
   expect(countOf(afterSupply, h, 'planche'), 'planches de l’hôte').toBe(0);
   expect(countOf(afterSupply, h, 'pierre'), 'pierres de l’hôte').toBe(0);
 
-  // Payer: le focus est passé seul au geste suivant; les 8 € quittent le coffre commun, pas
+  // Payer: le focus est passé seul au geste suivant; les 150 € quittent le coffre commun, pas
   // la bourse de l'hôte.
   await expect.poll(async () => (await site(host)).focus, { timeout: 15_000 }).toBe('pay');
   const purse = player(afterSupply, h).money;

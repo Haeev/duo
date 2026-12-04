@@ -84,6 +84,19 @@ export class Story {
     shopDetours: [] as { at: string; shop: string; keeper: string; talks: number }[],
     /** Piles posées au sol faute de place: ni vendables, ni à passer à sa moitié. */
     dropped: [] as string[],
+    /**
+     * L'épargne d'une pièce que l'histoire attend (la cuisine): quand le devis s'est ouvert, ce
+     * que le duo a gagné par ses gestes, jour par jour, et quand il a payé.
+     */
+    savings: {
+      goal: null as { room: string; cents: number } | null,
+      announced: null as { at: string; day: number; duo: number } | null,
+      paid: null as { at: string; day: number; duo: number } | null,
+      /** Centimes gagnés par activité (bûches, poissons, pierres...). */
+      earned: {} as Record<string, number>,
+      /** Une ligne par séance de travail: jour, heure, gain, argent du duo après. */
+      sessions: [] as { at: string; day: number; gained: number; duo: number }[],
+    },
   };
   private read = new Set<string>();
   private awaitTries = new Map<string, number>();
@@ -108,6 +121,12 @@ export class Story {
   pairCatch: ((key: string) => Outcome | null) | null = null;
   /** Après les premières semailles de l'histoire: le joueur finit de semer son carré. */
   onSown: ((field: string, seed: string) => void) | null = null;
+  /**
+   * L'histoire n'a plus rien à faire aujourd'hui (une étape attend demain): ce que fait un duo
+   * du reste de sa journée avant d'aller dormir (travailler pour une épargne, par exemple). Vrai:
+   * ce qui manquait est fait (la pièce est payée), l'étape se retente le jour même.
+   */
+  idle: (() => boolean) | null = null;
 
   constructor(
     readonly robot: Robot,
@@ -920,6 +939,34 @@ export class Story {
     return r.freeSlots(player) >= wanted;
   }
 
+  /** L'étape en cours fait-elle réunir cet objet (il ne se mange ni ne se vend) ? */
+  isKept(item: string): boolean {
+    return this.kept.has(item);
+  }
+
+  /**
+   * Ce que les étapes ouvertes font remettre ou garder en poche de cet objet (toutes suites
+   * confondues): ce qu'un joueur ne vend pas quand il travaille pour de l'argent.
+   */
+  reserved(item: string): number {
+    const r = this.robot;
+    let count = 0;
+    for (const [quest, state] of Object.entries(r.world.progress.quests)) {
+      if (state.done) continue;
+      const found = findQuest(r.content, quest);
+      if (found === null) continue;
+      for (const step of activeSteps(found.line, state.passed ?? []))
+        for (const c of step.done)
+          if ((c.type === 'deliver' || c.type === 'item_in_bag') && c.item === item) count += c.count;
+    }
+    return count;
+  }
+
+  /** Cet objet n'est plus à garder (réuni pour être vendu, pas pour une étape). */
+  unkeep(item: string): void {
+    this.kept.delete(item);
+  }
+
   acquire(player: P, item: string, count: number): Outcome {
     const r = this.robot;
     this.kept.add(item);
@@ -948,6 +995,9 @@ export class Story {
     if (enough()) return OK;
     if (this.buyFromShops(player, item, count, reasons) === TOMORROW) tomorrow = true;
     if (enough()) return OK;
+    const offered = this.buyFromDialogues(player, item, count, reasons);
+    if (offered === TOMORROW) tomorrow = true;
+    if (enough()) return OK;
     if (tomorrow) {
       this.waitWhy = `il manque ${String(count - r.count(player, item))} ${item} après ${String(tried.length)} source(s) sur ${String(sources.length)}: ${tried.join('; ')}`;
       return TOMORROW;
@@ -955,6 +1005,54 @@ export class Story {
     if (sources.length === 0 && reasons.length === 0)
       return `${TOOLING}le robot ne sait pas obtenir « ${item} » (ni tas, ni ressource, ni commerce du lieu: cuisine, pêche, élevage ou culture)`;
     return `il manque ${String(count - r.count(player, item))} ${item}: ${reasons.join('; ')}`;
+  }
+
+  /**
+   * Achète `item` à un habitant qui le vend en conversation (une offre payée: `take_money` et
+   * `give_item` dans le même nœud, comme le pot de confiture de Rosalie). Absent du lieu ce jour:
+   * `demain`. `null`: personne ne le vend ainsi.
+   */
+  private buyFromDialogues(player: P, item: string, count: number, reasons: string[]): Outcome | null {
+    const r = this.robot;
+    const offers = r.place.dialogues.filter((d) =>
+      Object.values(d.nodes).some(
+        (n) =>
+          n.kind === 'effects' &&
+          n.effects.some((e) => e.type === 'give_item' && e.item === item) &&
+          n.effects.some((e) => e.type === 'take_money'),
+      ),
+    );
+    if (offers.length === 0) return null;
+    let outcome: Outcome = 'aucune offre jouable';
+    for (const dialogue of offers) {
+      for (let i = 0; i < count && r.count(player, item) < count; i++) {
+        const away = (): boolean => {
+          const here = r.state.villagers[dialogue.villager];
+          return here === undefined || here.life?.presence === 'away';
+        };
+        // Un marchand de passage (Rosalie, les jours de train) arrive dans la matinée: on l'attend.
+        if (away() && r.world.minutes >= r.content.settings.clock.dayStart && r.world.minutes < PASSING_UNTIL) {
+          this.waitUntilMinute(PASSING_UNTIL);
+          this.settle();
+        }
+        if (away()) {
+          reasons.push(`${dialogue.villager} vend ${item} en conversation, mais n'est pas au bourg aujourd'hui`);
+          return TOMORROW;
+        }
+        const before = r.count(player, item);
+        const said = this.say(dialogue, { effect: (e) => loose(e).type === 'give_item' && loose(e).item === item }, false, [player]);
+        this.settle();
+        if (r.count(player, item) > before) {
+          r.note(`j${String(player)} achète ${item} à ${dialogue.villager} en conversation (« ${dialogue.id} »)`);
+          continue;
+        }
+        outcome = said === OK ? `${dialogue.villager} n'a pas donné ${item} (« ${dialogue.id} »)` : said;
+        reasons.push(outcome);
+        break;
+      }
+      if (r.count(player, item) >= count) return OK;
+    }
+    return outcome;
   }
 
   /** Bêche et sème: l'action du champ suit ce que le joueur tient et la case visée. */
@@ -1068,6 +1166,12 @@ export class Story {
       result = r.talk(player, villager, goal);
     }
     if (result.failure === null) return result;
+    if (result.failure.includes('bloqué en chemin')) {
+      // Une foule de fête ou un habitant qui passe: on laisse passer une demi-heure, autre départ.
+      r.wait(r.content.settings.clock.secondsPerHour / 2);
+      result = r.talk(player, villager, goal);
+      if (result.failure === null) return result;
+    }
     const start = r.content.settings.clock.dayStart;
     const offHours = r.world.minutes < 8 * 60 || r.world.minutes >= 17 * 60;
     if (!offHours && !/closed|locked|n'est pas dans le lieu/.test(result.failure)) {
@@ -1325,7 +1429,10 @@ export class Story {
               step.together,
               [p],
             );
-            if (said !== OK) reason = said;
+            if (said !== OK) {
+              reason = said;
+              r.note(`« ${source.dialogue.id} » (j${String(p)}): ${said}`);
+            }
           }
           if (done()) return OK;
         }
@@ -1563,7 +1670,10 @@ export class Story {
         r.note(`${quest}.${tomorrow}: pas possible aujourd'hui, on y revient demain${waited === '' ? '' : ` (${waited})`}`);
         // Un jour de fête ou de commande se relève le jour même, pas au lendemain de l'attente.
         for (const name of this.pendingMoments.splice(0)) this.moment(name);
-        this.sleepNight();
+        const day = r.world.common.day;
+        if (this.idle?.() === true) continue;
+        // Une séance qui a passé la nuit a déjà mené au lendemain.
+        if (r.world.common.day === day) this.sleepNight();
         this.waitUntilMinute(8 * 60 + 30);
         continue;
       }
@@ -1597,6 +1707,9 @@ const GIFT_ROOM = 3;
 /** Ce que le duo vend quand les bourses sont vides, et combien il en réunit. */
 const WOOD = 'buche';
 const EARN_LOGS = 6;
+
+/** Heure jusqu'à laquelle on attend un marchand de passage absent le matin (le train arrive à 10 h 04). */
+const PASSING_UNTIL = 11 * 60;
 
 /** Conversations tentées avec un commerçant sans comptoir avant de renoncer à son étal. */
 const SHOP_TALKS = 15;

@@ -466,3 +466,25 @@ Sorties: `.atelier/robot/journal.txt` (tout ce que le robot a lu, tenté, raté)
 (étapes, triches, blocages avec leur fiche connue, dépenses), `releves.json` (argent, besoins, sacs
 à chaque fin d'acte; objectif lu et repère de chaque étape). Un blocage corrigé dans le jeu se
 retire de `blocages-connus.ts`: le bilan liste ceux qui ne se produisent plus (`knownButNotMet`).
+
+## 10. L'épargne de la cuisine et le pot de Rosalie (2026-12-04, décisions du client)
+
+La cuisine revient à 150 € (B1 n'est plus contourné par le prix) et un pot de confiture de mûres
+s'achète chez Rosalie (B2 et B3). Le robot gagne l'argent par ses gestes, sans triche:
+
+- `aides-metiers.ts`: `savingsGoal` (la pièce qu'une étape attend, devis ouvert par l'histoire) et
+  `workForMoney` (bûches et pierres vendues au mieux payant sous son plafond du jour, poisson quand
+  le café est ouvert, repas entre deux tournées; ce que les étapes ouvertes demandent reste en poche).
+- `partie.ts`: le duo travaille le reste des journées où une étape attend demain (`Story.idle`),
+  paie dès qu'il a la somme, et à l'étape `repas` travaille jusqu'à l'avoir (au plus six jours,
+  puis le blocage serait consigné). Le bilan porte `ledger.savings` (annonce, séances, paiement).
+- `aides-histoire.ts`: achat à un habitant en conversation (`buyFromDialogues`; un marchand de
+  passage absent le matin est attendu jusqu'à 11 h); `aides-robot.ts`: parler à portée de voix
+  quand le chemin est barré (foule de fête); attente du train avant de sortir la draisine.
+
+Passe entière du 2026-12-04 (`pnpm instantanes --tout`, 30 minutes): 163 étapes, 162 sans triche,
+une triche connue (`la-guerre-de-la-soupe.truite`, temps clair ou orage, `blocages-connus.ts`).
+Fins d'acte: jour 4 à 9 h 04, jour 7 à 9 h 22, départ au jour 11 à 5 h 20. Devis annoncé au jour 4
+à 9 h 52 (37,60 € au duo), payé au jour 10 à 15 h 19 avec 169,00 € en caisse; 167,20 € gagnés
+(bûches 136,20 €, poissons 23,80 €, pierres 7,20 €). Pot de Rosalie acheté le samedi 13 à 11 h 57,
+étape d'Honorine franchie sans triche. Détail et leviers: `economie-aubrune.md`, sections 4.2 et 4.3.

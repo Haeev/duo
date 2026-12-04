@@ -11,7 +11,7 @@
     },
     {
       "type": "item_in_bag",
-      "item": "bocaux-de-confiture",
+      "item": "confiture-de-mures",
       "count": 1
     },
     {
@@ -31,7 +31,7 @@
       "effects": [
         {
           "type": "take_item",
-          "item": "bocaux-de-confiture",
+          "item": "confiture-de-mures",
           "count": 1
         },
         {

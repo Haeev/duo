@@ -14,7 +14,17 @@ import { createSim } from '../../src/simulation/noyau/pas';
 import { gameDataFiles, MEMBERS, newSim, SEED } from '../aides';
 
 import { Story } from './aides-histoire';
-import { pairCatchFor, restoreRoom, rideFor, tendField, tradeFor } from './aides-metiers';
+import {
+  duoMoney,
+  pairCatchFor,
+  restoreRoom,
+  rideFor,
+  savingsGoal,
+  tendField,
+  tradeFor,
+  workForMoney,
+  type SavingsGoal,
+} from './aides-metiers';
 import { Robot } from './aides-robot';
 
 export const PROLOGUE = 'terminus';
@@ -94,6 +104,11 @@ export interface Game {
   readonly liveUntilDay: (day: number) => void;
 }
 
+/** Épargne: l'heure où le duo arrête de travailler (les commerces ferment vers 20 h). */
+const SAVING_UNTIL = 19 * 60 + 30;
+/** Épargne: ce que le duo garde en plus du devis, pour manger le lendemain du paiement. */
+const SAVING_MARGIN = 500;
+
 /** Premier jour qui est à la fois fête (barrières fleuries) et samedi de commande, l'histoire finie. */
 export const FESTIVAL_SATURDAY = 13;
 
@@ -127,7 +142,47 @@ export function createGame(options: GameOptions = {}): Game {
     });
   };
   story.trade = (player, item, count) => tradeFor(story, player, item, count);
-  story.build = (housing, room) => restoreRoom(story, housing, room);
+  // L'épargne de la cuisine (décision du client, 2026-12-04: 150 €, annoncés dès l'acte 2): le
+  // devis ouvert, le duo travaille le reste des journées où l'histoire attend, paie dès qu'il a
+  // la somme, et, si l'étape du repas arrive avant, travaille jusqu'à l'avoir. Jamais d'argent donné.
+  const savings = story.ledger.savings;
+  const goalNow = (): SavingsGoal | null => {
+    const goal = savingsGoal(story);
+    if (goal !== null && savings.announced === null) {
+      savings.goal = { room: goal.room, cents: goal.cents };
+      savings.announced = { at: robot.clock(), day: robot.world.common.day, duo: duoMoney(story) };
+      robot.note(`épargne: devis de la pièce ${goal.room} ouvert, il faut ${String(goal.cents)} c, le duo a ${String(duoMoney(story))} c`);
+    }
+    return goal;
+  };
+  const restore = (housing: string, room: string): string => {
+    const before = duoMoney(story);
+    const out = restoreRoom(story, housing, room);
+    if (out === 'ok' && savings.goal?.room === room && savings.paid === null) {
+      savings.paid = { at: robot.clock(), day: robot.world.common.day, duo: before };
+      robot.note(`épargne: pièce ${room} payée et montée, le duo avait ${String(before)} c`);
+    }
+    return out;
+  };
+  story.idle = () => {
+    const goal = goalNow();
+    if (goal === null) return false;
+    workForMoney(story, goal.cents + SAVING_MARGIN, SAVING_UNTIL);
+    if (duoMoney(story) < goal.cents) return false;
+    const out = restore(goal.housing, goal.room);
+    if (out !== 'ok') robot.note(`épargne: la somme est là, la pièce ${goal.room} résiste: ${out}`);
+    return out === 'ok';
+  };
+  story.build = (housing, room) => {
+    let out = restore(housing, room);
+    const goal = out.startsWith('argent') ? goalNow() : null;
+    if (goal?.room !== room) return out;
+    workForMoney(story, goal.cents + SAVING_MARGIN, SAVING_UNTIL);
+    out = restore(housing, room);
+    if (!out.startsWith('argent')) return out;
+    story.waitWhy = `épargne: ${String(duoMoney(story))} c sur ${String(goal.cents)} c pour la pièce ${room}`;
+    return 'demain';
+  };
   story.ride = (key) => rideFor(story, key);
   story.pairCatch = (key) => pairCatchFor(story, key);
   // Le toit posé, l'ardoise de la salle propose « Balayer et emménager »: aucune étape ne le
@@ -142,6 +197,7 @@ export function createGame(options: GameOptions = {}): Game {
     robot.note(`potager: ${String(sown)} case(s) de plus semée(s) après l'étape`);
   };
   robot.onStepPassed = (step) => {
+    goalNow();
     const moment = MOMENTS[`${step.quest}.${step.step}`];
     if (moment !== undefined) story.pendingMoments.push(moment);
   };

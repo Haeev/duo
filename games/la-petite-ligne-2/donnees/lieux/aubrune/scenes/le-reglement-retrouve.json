@@ -52,6 +52,33 @@
       "seconds": null
     },
     {
+      "do": "say",
+      "who": "basile",
+      "text": "Réchaud: pour dépanner. Vraie cuisine: celle d'Émile. Sa cuisinière est là-dessous. Fonte fendue.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "basile",
+      "text": "Mado la ressoude, je la remonte. Cent cinquante euros. Pas de crédit. Mettez de côté.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Cent cinquante euros pour la vraie cuisine, à réunir à deux. Le carnet tient le compte.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
       "do": "effects",
       "effects": [
         {

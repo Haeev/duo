@@ -31,7 +31,7 @@ Durées: temps de jeu visé pour un duo médian, récoltes comprises. « Seul »
 | Étape | Lieu du plan | Ce qui la franchit | Débloque, apprend | Durée |
 |---|---|---|---|---|
 | occupation | `quai` (Firmin) | dialogue `firmin-occupation` | le but: faire revenir le train de Rosalie | 3 min |
-| cuisine | `lis` puis `hd` (Basile) | remettre 6 bûches à Basile | scène `le-reglement-retrouve`: la cuisine, le réchaud, le règlement qui calait le buffet | 12 min |
+| cuisine | `lis` puis `hd` (Basile) | remettre 6 bûches à Basile | scène `le-reglement-retrouve`: la cuisine, le réchaud, le règlement qui calait le buffet; Basile annonce la vraie cuisine (la cuisinière d'Émile, fonte fendue, ressoudée par Mado) à 150 €, et la suite « La cuisine d'Émile » tient le compte au carnet (décision du client, 2026-12-04) | 12 min |
 | article-7 | `quai` | dialogue `firmin-reglement` | les quatre conditions; verrou V2, zone « v » | 3 min |
 
 ### Chapitre 2, « Quatre conditions » (2 h 10, trois fils menés en parallèle)
@@ -127,7 +127,7 @@ La coutume:
 | dalle | `ci` | y arriver | scène `la-dalle-des-lacombe`: la place d'Émile est restée nue | 6 min |
 | marthe-manque | `pv` | dialogue `marthe-manque` | Firmin fleurit la dalle le jeudi | 3 min |
 | honorine-prix | `gr8` | dialogue `honorine-anes` | son prix: « les deux ânes » à la même table | 4 min |
-| repas | `fc` (légumes), `pl-o` (bœuf), cuisine de `hd`, `gr6` | remettre un pot-au-feu à Colette | **premier repas spécial**, cuisiné à deux; scène `dos-a-dos` | 25 min |
+| repas | `fc` (légumes), `pl-o` (bœuf), cuisine de `hd` (150 €, épargnés depuis l'acte 2), `gr6` | remettre un pot-au-feu à Colette | **premier repas spécial**, cuisiné à deux; scène `dos-a-dos` | 25 min |
 | le-train-d-honorine | `gr8` | dialogue `honorine-train` | elle a vu l'autorail crème, à sept ans | 5 min |
 
 ### Chapitre 4, « La halte de nuit » (55 min)

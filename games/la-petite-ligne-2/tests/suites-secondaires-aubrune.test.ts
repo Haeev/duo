@@ -14,6 +14,7 @@ import { visit } from './aides-visite';
 import { playPair, rodInHand } from './aides-peche-a-deux';
 import { countItem } from '../src/simulation/sac/inventaire';
 import { shadowsNow, spotById } from '../src/simulation/peche/lecture';
+import { objectiveText } from '../src/simulation/quetes/lecture';
 import { newSim } from './aides';
 
 type Json = Record<string, unknown>;
@@ -611,5 +612,59 @@ describe('écriture des suites secondaires d’Aubrune', () => {
       expect(talk(sim, p, 'jeanne')[0]).toBe('jeanne-pari-gagne#n1');
       expect(held(sim, p, 'fossile-coquille')).toBe(true);
     }
+  });
+
+  it('hors saison, le pot de confiture de mûres de Rosalie paie Honorine et Léon (décision du client, 2026-12-04)', () => {
+    const sim = aubrune(null);
+    // Les deux étapes qui demandent des mûres sont ouvertes; le train est en gare, Rosalie au quai.
+    remember(contextOf(sim), 'aubrune.lettres.interets', 'ouvert', 'duo');
+    remember(contextOf(sim), 'aubrune.fantome.mures', 'ouvert', 'duo');
+    remember(contextOf(sim), 'aubrune.train.en-gare', true, 'duo');
+    wait(sim, 1);
+    // Ce qu'elle a de plus pressé passe d'abord (le sifflet de la fin de l'acte 2).
+    for (const p of [0, 1] as const)
+      expect(talk(sim, p, 'rosalie')[0]).toBe('rosalie-don-sifflet#don');
+    carry(sim, 0, {});
+    carry(sim, 1, {});
+    sim.world.players[0].money = 500;
+    sim.world.players[1].money = 100;
+    // Sans les deux euros, rien ne passe.
+    expect(talk(sim, 1, 'rosalie', 'prendre')).toContain('rosalie-confiture#refus');
+    expect(sim.world.players[1].money).toBe(100);
+    // Deux euros le pot, de la bourse de qui parle.
+    expect(talk(sim, 0, 'rosalie', 'prendre')).toContain('rosalie-confiture#merci');
+    expect(sim.world.players[0].money).toBe(300);
+    expect(held(sim, 0, 'confiture-de-mures')).toBe(true);
+    // Un pot en poche: Rosalie n'insiste pas.
+    expect(talk(sim, 0, 'rosalie')).not.toContain('rosalie-confiture#n1');
+    expect(talk(sim, 0, 'honorine')[0]).toBe('honorine-interets-sinon-confiture#a1');
+    expect(fact(sim, 'aubrune.lettres.interets-payes')).toBe('confiture');
+    expect(talk(sim, 0, 'rosalie', 'prendre')).toContain('rosalie-confiture#merci');
+    expect(talk(sim, 0, 'leon')[0]).toBe('leon-mures-sinon-confiture#a1');
+    expect(fact(sim, 'aubrune.fantome.mures-payees')).toBe('confiture');
+    expect(held(sim, 0, 'confiture-de-mures')).toBe(false);
+    // Les bocaux décoratifs d'Odette ne paient plus: une seule solution, celle du client.
+    for (const id of ['honorine-interets-sinon-confiture', 'leon-mures-sinon-confiture'])
+      expect(
+        JSON.stringify(sim.content.places[AUBRUNE]?.dialogues.find((d) => d.id === id)),
+      ).not.toContain('bocaux');
+  });
+
+  it('le carnet annonce le devis de la cuisine et tient le compte du duo', () => {
+    const sim = aubrune(null);
+    const line = sim.content.places[AUBRUNE]?.quests['la-cuisine-d-emile'];
+    const step = line?.chapters[0]?.steps[0];
+    if (step === undefined) throw new Error('la cuisine d’Émile');
+    expect(line?.requires).toEqual([
+      { type: 'quest_step', quest: 'la-minute-d-ecart', step: 'cuisine' },
+    ]);
+    sim.world.players[0].money = 1234;
+    sim.world.players[1].money = 66;
+    sim.world.common.chest = 3000;
+    const nbsp = String.fromCharCode(0xa0);
+    const text = objectiveText(sim.world, sim.content, 0, step.objective);
+    expect(text).toContain(`150,00${nbsp}€`);
+    expect(text).toContain(`Vous avez 43,00${nbsp}€.`);
+    expect(text).not.toContain('{');
   });
 });

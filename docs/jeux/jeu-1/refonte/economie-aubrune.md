@@ -1,6 +1,6 @@
 # Économie d'Aubrune: commerces, prix, revenu, maison
 
-Version 3 du 2026-12-04 (game-designer): la cuisine passe à 8 € après le robot de l'histoire (section 4.2). Version 2 du 2026-11-11, après la réponse du client sur le rythme de la maison (section 9). Complète le cahier des charges (4.2 et 4.6). Les valeurs vivent dans les données du jeu; ce document les explique. Les tableaux de prix et de revenu sortent du script `docs/jeux/jeu-1/simulations/economie_aubrune.py`, qui lit ces données: en cas d'écart, les données font foi et on relance le script.
+Version 4 du 2026-12-04 (décisions du client): la cuisine revient à 150 €, vrai palier d'épargne annoncé dès l'acte 2 (section 4.2); un pot de confiture de mûres chez Rosalie, en toute saison (section 4.3). La version 3 du même matin l'avait passée à 8 €, en attendant l'avis du client. Version 2 du 2026-11-11, après la réponse du client sur le rythme de la maison (section 9). Complète le cahier des charges (4.2 et 4.6). Les valeurs vivent dans les données du jeu; ce document les explique. Les tableaux de prix et de revenu sortent du script `docs/jeux/jeu-1/simulations/economie_aubrune.py`, qui lit ces données: en cas d'écart, les données font foi et on relance le script.
 
 ## 1. Les sept commerces
 
@@ -178,7 +178,7 @@ Fiche: `donnees/lieux/aubrune/logements/maison-du-garde.json`, sur les trois int
 | Pièce | Attend | Prix | Matériaux | Travail seul | Ce qu'elle permet d'installer | Intérieur |
 |---|---|---|---|---|---|---|
 | Salle commune | le toit de l'acte 1 | 0 | aucun | 8 s | dormir, ranger | `maison-rdc`, moitié est |
-| Cuisine | la scène du règlement (acte 2), la salle | 8 € (section 4.2) | 4 planches, 4 pierres | 20 s | cuisiner, ranger | `maison-rdc`, mur sud de la salle |
+| Cuisine | la scène du règlement (acte 2), la salle | 150 € (section 4.2) | 4 planches, 4 pierres | 20 s | cuisiner, ranger | `maison-rdc`, mur sud de la salle |
 | Chambre | la scène de la trappe (acte 3), la salle | 300 € | 6 planches, 2 bûches | 30 s | dormir, ranger | `maison-rdc`, nord-ouest |
 | Troisième pièce | la chambre | 450 € | 8 planches, 4 pierres | 40 s | se laver, ranger | `maison-rdc`, sud-ouest |
 | Étage | la troisième pièce | 800 € | 10 planches, 6 bûches | 60 s | dormir, ranger, se laver | `maison-etage` |
@@ -190,36 +190,58 @@ Jours pour payer chaque étape, la moitié du revenu net allant au coffre commun
 
 | Étape | Prix | Planches achetées | Duo tranquille | Duo médian | Duo appliqué | Cahier (médian) |
 |---|---|---|---|---|---|---|
-| Cuisine | 8 € | 6,40 € | jour 5 | jour 5 | jour 5 | jour 7 |
-| Chambre | 300 € | 9,60 € | jour 11 | jour 11 | jour 11 | jour 16 |
-| Troisième pièce | 450 € | 12,80 € | jour 19 | jour 16 | jour 16 | jour 28 |
-| Étage | 800 € | 16,00 € | jour 36 | jour 29 | jour 29 | jour 51 |
+| Cuisine | 150 € | 6,40 € | jour 6 | jour 6 | jour 6 | jour 7 |
+| Chambre | 300 € | 9,60 € | jour 12 | jour 11 | jour 11 | jour 16 |
+| Troisième pièce | 450 € | 12,80 € | jour 22 | jour 18 | jour 18 | jour 28 |
+| Étage | 800 € | 16,00 € | jour 39 | jour 31 | jour 31 | jour 51 |
 
-La cuisine ne peut se payer qu'à partir du jour 5 (scène du règlement) et la chambre du jour 11 (scène de la trappe): la cuisine au jour 5 et la chambre au jour 11 sont au plus tôt. Le pot-au-feu de l'acte 3 (étape `repas`) demande la cuisine payée; le robot de l'histoire y arrive dès le jour 8 (section 4.2). Sans elle, Colette renvoie vers Basile (section 4.1). L'étage reste un but au long cours, atteint dans la première année de jeu (56 jours).
+La cuisine ne peut se payer qu'à partir du jour 5 (scène du règlement) et la chambre du jour 11 (scène de la trappe): la cuisine au jour 6 (un jour d'épargne après le devis) et la chambre au jour 11 sont presque au plus tôt. Le pot-au-feu de l'acte 3 (étape `repas`) demande la cuisine payée (section 4.2). Sans elle, Colette renvoie vers Basile (section 4.1). L'étage reste un but au long cours, atteint dans la première année de jeu (56 jours).
 
 ### 4.1 Le pot-au-feu attend la cuisine
 
 L'étape `repas` de l'acte 3 (suite `ceux-qui-partent`) ne se franchit que si le dialogue `colette-repas` atteint son nœud `a1`, ce qu'il ne fait que si le fait `aubrune.maison-du-garde.cuisine` existe (cuisine payée et finie). Raison: Honorine annonce « un vrai pot-au-feu, fait à deux, dans une vraie cuisine », et la cuisinière et le plan de travail de la maison n'apparaissent qu'à ce moment. Sans la cuisine:
 
-- les mains vides, Colette dit: « Mais un pot-au-feu pareil se mitonne chez soi, et la maison du garde n'a pas encore de cuisine. Basile la remonte pour huit euros. », puis la recette;
-- avec une marmite cuisinée ailleurs, elle la laisse au joueur: « Elle sent bon, ta marmite. Mais Honorine a dit une vraie cuisine: la vôtre, à la maison du garde. Ces deux-là sentiraient la différence. » puis « Pas encore de cuisine ? Va voir Basile: huit euros, quatre planches, quatre pierres. Garde la marmite, je garde le plan de table. »
+- les mains vides, Colette dit: « Mais un pot-au-feu pareil se mitonne chez soi, et la maison du garde n'a pas encore de cuisine. Cent cinquante euros chez Basile. », puis la recette;
+- avec une marmite cuisinée ailleurs, elle la laisse au joueur: « Elle sent bon, ta marmite. Mais Honorine a dit une vraie cuisine: la vôtre, à la maison du garde. Ces deux-là sentiraient la différence. » puis « Pas encore de cuisine ? Basile en veut cent cinquante euros, quatre planches, quatre pierres. Garde la marmite, je garde le plan de table. »
 
 Rien d'autre n'attend: les autres étapes de l'acte 3 et les suites secondaires qui ne dépendent pas du repas restent ouvertes. Seules attendent la suite de l'acte 3 après le repas et la guerre de la soupe, ouverte par lui. Depuis le 2026-11-11, l'étape lit directement le fait du logement (`aubrune.maison-du-garde.cuisine` vaut `restored`), que le validateur des quêtes connaît; le dialogue `colette-repas` ne fait plus que dire la réplique. Une marmite cuisinée ailleurs avant le paiement est acceptée une fois la cuisine payée.
 
-### 4.2 La cuisine à 8 € (2026-12-04)
+### 4.2 La cuisine à 150 €, un palier d'épargne annoncé dès l'acte 2 (2026-12-04)
 
-Le robot de l'histoire (`docs/jeux/jeu-1/refonte/robot-histoire.md`, blocage B1) joue l'histoire par les vrais gestes, sans travailler pour de l'argent: il arrivait à l'étape `repas` au jour 8 avec 31,80 € (bourses et coffre, avant les planches), et la cuisine en demandait 150, plus 6,40 € de planches et 11,30 € d'ingrédients. Le revenu de la section 3 suppose qu'on passe 25 à 55 % de la journée à récolter et vendre; l'histoire, elle, file en 8 jours sans en laisser le temps. L'histoire s'arrêtait net.
+Décision du client, mot pour mot: « Garder 150 € comme vrai palier d'épargne, annoncé dès l'acte 2 ». Elle remplace la version 3 du même matin (cuisine à 8 €, prise en attendant sa réponse). Ce qui reste de la version 3: le jarret offert par Honorine et les légumes donnés par Colette (le pot-au-feu ne coûte rien de plus que la cuisine).
 
-| | Avant | Après | Pourquoi |
-|---|---|---|---|
-| Devis de la cuisine (`logements/maison-du-garde.json`) | 150 € | 8 € | la cuisinière d'Émile est restée sous les gravats, fonte saine: Basile la remonte et ne fait payer que les joints et le tuyau (« Je la remonte. Joints, tuyau: huit euros. »). C'est la seule pièce qui garde son fourneau; les autres sont à bâtir, d'où leurs prix |
-| Matériaux | 4 planches, 4 pierres | inchangés | les planches font passer chez Basile, les pierres aux grèves: le geste du chantier reste appris |
-| Bœuf du pot-au-feu | 3,50 € chez Odette | offert par Honorine, à la fin de l'étape `honorine-prix` | c'est elle qui met le prix (« un vrai pot-au-feu, fait à deux »): « Le jarret, c'est moi qui l'offre: Odette me l'a mis de côté. » Odette le vend toujours, si le jarret s'est perdu |
-| Légumes du pot-au-feu | 7,80 € chez les Delmas | donnés par Colette, une fois pour le duo (`colette-legumes-du-repas`) | c'est sa table: « je les avais pris chez les Delmas pour ma soupe. Ma soupe attendra. Firmin, non. » Les Delmas les vendent toujours |
-| Ce que coûte l'étape au duo | 167,70 € | 14,40 € (8 € de devis, 6,40 € de planches) | première passe du robot à 22,20 € (légumes achetés): pot-au-feu fait sans triche, mais avec 1 € en poche au moment du poireau. Les légumes de Colette laissent la marge d'une journée de repas |
-| Où le prix se dit | au chantier | dès le devis de Basile (jour 5, scène du règlement), chez Colette, et dans l'objectif de l'étape (« Basile la remonte pour 8 €, 4 planches et 4 pierres ») | le joueur sait avant d'aller au chantier |
+| | Valeur | Pourquoi |
+|---|---|---|
+| Devis (`logements/maison-du-garde.json`, `cost` 15000) | 150 €, plus 4 planches (6,40 €) et 4 pierres | la cuisinière d'Émile est sous les gravats, fonte fendue: Mado la ressoude, Basile refait le conduit et le plan de travail. C'est la seule pièce qui garde son fourneau, mais il faut le réparer |
+| Où se dit le prix | scène `le-reglement-retrouve` (acte 2, étape `cuisine`, jour 4): « Réchaud: pour dépanner. Vraie cuisine: celle d'Émile. Sa cuisinière est là-dessous. Fonte fendue. », « Mado la ressoude, je la remonte. Cent cinquante euros. Pas de crédit. Mettez de côté. », puis le narrateur: « Cent cinquante euros pour la vraie cuisine, à réunir à deux. Le carnet tient le compte. » | le joueur l'apprend dans la cuisine même, au moment où il la découvre, quatre à cinq jours avant d'en avoir besoin |
+| Le compte au carnet | suite secondaire `la-cuisine-d-emile` (ouverte par l'étape `cuisine` de l'acte 2, finie quand la cuisine est montée): « Basile remonte la cuisinière d'Émile pour 150,00 €, 4 planches et 4 pierres, à régler à l'ardoise. Vous avez 43,00 €. » | le prix et l'argent du duo sont lus dans la partie (mots `{devis:maison-du-garde.cuisine}` et `{caisse}`, `simulation/quetes/lecture.ts`): aucun chiffre recopié, il suit les données |
+| Rappels | devis de Basile en conversation (`basile-devis-cuisine`), ardoise de chantier (somme due et coffre commun), objectif de l'étape `repas` (« La cuisine d'abord: 150,00 € chez Basile, 4 planches, 4 pierres (vous avez ...) »), Colette sans cuisine (« Cent cinquante euros chez Basile. ») | une fois au carnet, le palier reste visible jusqu'au paiement |
+| Quand payer | dès l'annonce: l'ardoise accepte le paiement dès la scène du règlement | un duo qui épargne vite a sa cuisine avant la fin de l'acte 2 |
 
-Effet sur la maison (scripts relancés): la cuisine se paie au jour 5 pour les trois duos (au lieu du jour 6), la chambre au jour 11, la troisième pièce au jour 16 (médian, au lieu de 18) et 19 (tranquille, au lieu de 21), l'étage au jour 29 (médian, au lieu de 31) et 36 (tranquille, au lieu de 38). La maison meublée passe du jour 31 au jour 29 (médian) et du jour 39 au jour 36 (tranquille). L'étage reste le but au long cours; la chambre à 300 € devient le premier vrai achat de la maison. Le cahier des charges (4.2) disait 150 € pour la cuisine: l'écart est à inscrire dans son historique.
+**Combien de jours pour réunir 150 €.** À l'annonce (jour 4, 9 h 52 dans la passe du robot), le duo a 37,60 €; il lui faut 156,40 € (devis et planches), soit 118,80 € à gagner, plus de quoi manger (environ 6 € par jour à deux).
+
+- Par le calcul: avant le retour du train (jours 4 à 7), le café est fermé (Colette arrive avec le train): pas de poisson à vendre. Restent les bûches (tas et chênes, 32 € par jour, plafond de Basile 35 €), les pierres (6 €), les vieilles pièces (6 €), les œufs et les radis: environ 45 € nets par jour pour un duo tranquille. Dès le train (jour 7), la pêche ajoute jusqu'à 85 € par jour (plafond de Colette) et les quilles 10 €. Un duo qui passe un quart de ses journées à récolter et vendre réunit la somme en **deux à trois jours** après l'annonce (jour 6 ou 7); c'est aussi ce que dit le script (cuisine payée au jour 6, tableau ci-dessus).
+- Par le robot (`pnpm instantanes --tout`, passe du 2026-12-04): il joue l'histoire au plus vite et ne travaille que lorsqu'elle attend (les radis de l'acte 2, puis l'étape `repas`): il coupe et vend du bois, pêche ce qui passe quand le café est ouvert, vend des pierres. Il gagne 167,20 € par ses gestes (bûches 136,20 €, poissons 23,80 €, pierres 7,20 €), sans un centime donné, en quatre séances (soirée du jour 5, jour 6, après-midi du jour 9, matinée du jour 10). Il arrive à l'étape `repas` au jour 9 avec 124 € et paie le devis au **jour 10 à 15 h 19, avec 169,00 € en caisse**: six jours après l'annonce, dont un peu plus d'une demi-journée où l'histoire attend vraiment l'argent. Le robot est une borne basse: il ne pêche pas avant le train et ne cultive pas pour vendre.
+
+Six jours, c'est plus que la cible de quatre à cinq jours pour un duo qui suit l'histoire sans jamais s'arrêter. Le client a tranché le prix; leviers possibles, non appliqués (à décider):
+
+1. Une commande d'acte 2 mieux payée: les trois remises à Firmin (`commande-jardin`, `commande-riviere`, `commande-bois`) ne rapportent rien aujourd'hui; la Compagnie pourrait les payer au retour du train (par exemple 30 € au coffre commun, effet `give_money` à l'étape `le-train`), comme le mandat de 20 € de sa lettre.
+2. Le café qui rachète le poisson avant l'arrivée de Colette (Firmin tient le comptoir, au prix du café), comme le supposait la version 1: la leçon de pêche de l'acte 2 rapporterait dès le jour 5.
+3. Une petite demande de Basile à l'acte 2 (dix bûches fendues payées 1,80 € pièce, au-dessus de son rachat de 1,40 €): 18 € de plus en une fois, hors de son plafond du jour.
+
+### 4.3 Le pot de confiture de mûres de Rosalie (2026-12-04)
+
+Décision du client, mot pour mot: « Ajouter une source de toute saison (un pot de confiture de mûres chez Rosalie) ». Deux étapes demandent des mûres, qui ne poussent qu'en été et en automne: `les-lettres-en-retard.interets` (Honorine) et `le-fantome-du-moulin.mures` (Léon). Elles acceptent désormais quatre poignées de mûres, ou le pot de Rosalie; les bocaux décoratifs d'Odette (un meuble) ne sont plus acceptés: une seule solution, lisible.
+
+| | Valeur | Pourquoi |
+|---|---|---|
+| Objet | `confiture-de-mures` (« Pot de confiture de mûres »), famille `food`, faim +10, pile de 3, vignette dessinée | se mange en dépannage, moins nourrissant que le pain pour plus cher: on ne l'achète pas pour manger |
+| Vendu, pas donné | 2,00 € (dialogue `rosalie-confiture`, nœud payé `take_money` 200 puis `give_item`) | le prix des quatre poignées de mûres au meilleur rachat (0,50 € chez Achille): l'acheter coûte ce que la cueillette aurait rapporté. Donné, il serait de la nourriture gratuite et répétable tant que l'étape est ouverte. Aucun commerçant ne le rachète: aucune boucle d'argent (contrôle « rien de gratuit ne se revend ») |
+| Quand | toute l'année, quand une des deux étapes est ouverte et qu'on n'a ni pot ni quatre mûres en poche; priorité 46 (au-dessus de ses répliques de fête, sous l'histoire) | Rosalie ne le propose qu'à qui en a besoin |
+| Où | au quai, les jours où Rosalie est à Aubrune: le samedi du train (10 h 04 à 14 h 40) et les fêtes | elle vit à Hautefonte et conduit Georgette: le pot vient de la cantine du dépôt. Les objectifs le disent (« un pot de confiture de Rosalie, au quai les jours de train ») |
+| Répliques | « On te réclame des mûres ? Les ronces n'en donnent que l'été et l'automne. Moi, j'en ai toute l'année: en pot. », « La cantinière du dépôt de Hautefonte en remplit le fourgon. Deux euros le pot: le prix des mûres qu'il y a dedans. » | Léon et Honorine renvoient vers elle (« Rosalie en vend en pot, au quai, les jours de train »; « Rosalie en vend au quai, le samedi du train ») |
+
+Limite à connaître: hors été et automne, un duo qui ouvre l'une des deux étapes en semaine attend jusqu'au samedi suivant (au plus six jours). Dans la passe du robot, l'étape s'ouvre au jour 12 et le pot s'achète le samedi 13 à 11 h 57. Si l'attente gêne en séance, Rosalie pourrait laisser un carton de pots à Firmin, à la halte (même dialogue, autre habitant): à décider.
 
 ## 5. Les répliques de comptoir
 
@@ -364,15 +386,15 @@ Modèle du script: la moitié des bourses va aux meubles (le reste: outils, sacs
 | Pièce | Duo tranquille | Duo médian | Duo appliqué |
 |---|---|---|---|
 | Salle commune | 1, puis 13 | 1, puis 12 | 1, puis 12 |
-| Cuisine | 5, puis 14 | 5, puis 7 | 5, puis 7 |
+| Cuisine | 6, puis 14 | 6, puis 7 | 6, puis 7 |
 | Cave | 11, puis 15 | 11, puis 13 | 11, puis 13 |
-| Chambre | 11, puis 22 | 11, puis 18 | 11, puis 18 |
-| Troisième pièce | 19, puis 25 | 16, puis 21 | 16, puis 21 |
-| Étage | 36, puis 36 | 29, puis 29 | 29, puis 29 |
+| Chambre | 12, puis 22 | 11, puis 18 | 11, puis 18 |
+| Troisième pièce | 22, puis 25 | 18, puis 21 | 18, puis 21 |
+| Étage | 39, puis 39 | 31, puis 31 | 31, puis 31 |
 | Jardin | 1, puis 14 | 1, puis 10 | 1, puis 10 |
-| **Maison meublée** | **jour 36** | **jour 29** | **jour 29** |
+| **Maison meublée** | **jour 39** | **jour 31** | **jour 31** |
 
-Lecture (chiffres relancés le 2026-12-04, cuisine à 8 €): les meubles suivent les murs. Un duo médian a toute sa maison meublée au jour 29, le jour même où il paie l'étage; un duo tranquille au jour 36. Les meubles ne rallongent donc pas la maison que le client trouvait lente. Seule la chambre attend une semaine, parce qu'elle arrive en même temps que les grandes pièces de la salle (débloquées par le repas de l'acte 3). Avec 30 % des bourses seulement: jours 32 et 39. La commande du samedi (environ 60 € par semaine au coffre) n'est pas comptée: elle avance encore l'étage.
+Lecture (chiffres relancés le 2026-12-04, cuisine à 150 €): les meubles suivent les murs. Un duo médian a toute sa maison meublée au jour 31, le jour même où il paie l'étage; un duo tranquille au jour 39. Les meubles ne rallongent donc pas la maison que le client trouvait lente. Seule la chambre attend une semaine, parce qu'elle arrive en même temps que les grandes pièces de la salle (débloquées par le repas de l'acte 3). Avec 30 % des bourses seulement: jours 33 et 41. La commande du samedi (environ 60 € par semaine au coffre) n'est pas comptée: elle avance encore l'étage.
 
 ### 8.4 Le rayon qui tourne (prêt, à brancher)
 
@@ -465,3 +487,4 @@ La brique n'existe pas: l'événement `collection_completed` part (`collections/
 | 2026-11-11 | Coquillages et rivière (cahier 4.7): 8 trouvailles de berge et la girolle, rachetées par Solange (coquille 1,20, escargot d'eau 0,40, galet veiné 0,90, bois flotté 0,70, plume de héron 0,80, plume de martin-pêcheur 2,40, perle 6,00) et le café (coquille 0,60, bois flotté 0,50, tesson 1,00, girolle 1,60); girolle 1,00 à l'épicerie. Coquille et plume de héron ajoutées aux besoins du jour de Solange. | audit B.7. Une tournée complète (19 points, 715 m, environ 9 minutes à deux) rapporte 10,80 € par temps sec en journée, 16 € à l'aube, 20 à 27 € sous la pluie, borné à 10 € par jour chez Solange (plafond): 1 à 2 € par minute, contre 5,90 € pour la pêche (11 poissons, 48,40 € en 8 minutes). Hors du script du revenu. Détail: `carte-aubrune/plan.md`, section 19. |
 | 2026-11-11 | Meubles (section 8): 37 meubles nouveaux rendus obtenables (45 en tout), de 4 à 58 € chez Basile, Mado, Solange, Odette, Achille, Margot et Colette, payables de la bourse ou du coffre; plan des bûches rangées donné par Basile (1 cœur); pendule et portrait offerts par deux suites secondaires; fiche de la baignoire (non posable tant que sa vignette manque). | audit B.2, B.9, B.12, B.20. Une pièce à vivre meublée coûte environ 3 jours de bourse (1,5 jour de revenu du duo); la maison entière 650 €, meublée au jour 31 pour un duo médian, le jour de l'étage: les meubles ne rallongent pas la maison. Aucun meuble racheté, donc aucun effet sur le revenu. |
 | 2026-12-04 | Cuisine 150 € à 8 € (cuisinière d'Émile remontée par Basile); bœuf du pot-au-feu offert par Honorine, légumes par Colette. | robot de l'histoire, blocage B1: le duo arrive au pot-au-feu au jour 8 avec environ 32 €. Section 4.2. Revenu par jour inchangé; maison payée deux à trois jours plus tôt. |
+| 2026-12-04 | Cuisine revenue à 150 € (décision du client: « vrai palier d'épargne, annoncé dès l'acte 2 »): annonce dans la scène du règlement, suite « La cuisine d'Émile » au carnet avec le compte du duo; jarret et légumes du pot-au-feu toujours offerts. Pot de confiture de mûres chez Rosalie, 2,00 €, accepté par Honorine et Léon à la place des bocaux d'Odette. | sections 4.2 et 4.3. Robot: devis payé au jour 10 (annonce au jour 4), 167,20 € gagnés par ses gestes; calcul: deux à trois jours pour un duo qui travaille un quart de ses journées. Maison: chiffres d'avant le 2026-12-04 retrouvés (cuisine jour 6, étage jour 31 pour le duo médian). |

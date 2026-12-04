@@ -778,7 +778,7 @@
         },
         {
           "id": "repas",
-          "objective": "La cuisine d'abord: Basile la remonte pour 8 €, 4 planches et 4 pierres. Puis un pot-au-feu à deux (recette de Colette), à lui porter au café.",
+          "objective": "La cuisine d'abord: {devis:maison-du-garde.cuisine} chez Basile, 4 planches, 4 pierres (vous avez {caisse}). Puis un pot-au-feu à deux pour Colette.",
           "target": {
             "villager": "colette"
           },

@@ -348,13 +348,11 @@ describe('économie d’Aubrune: aucune boucle d’argent', () => {
 describe('maison du garde-barrière', () => {
   const def = aubrune().housings[HOUSE];
 
-  it('les quatre achats de la maison: 8, 300, 450 et 800 €, dans l’ordre', () => {
+  it('les quatre achats du cahier: 150, 300, 450 et 800 €, dans l’ordre de la maison', () => {
     if (def === undefined) throw new Error('logement absent');
     const cost = (room: string): number =>
       (def.rooms.find((r) => r.id === room)?.stages ?? []).reduce((sum, s) => sum + s.cost, 0);
-    // La cuisine reprend la cuisinière d'Émile: Basile ne fait payer que joints et tuyau
-    // (robot de l'histoire, blocage B1: le duo n'a qu'environ 30 € au jour 8).
-    expect(cost('cuisine')).toBe(800);
+    expect(cost('cuisine')).toBe(15_000);
     expect(cost('chambre')).toBe(30_000);
     expect(cost('troisieme-piece')).toBe(45_000);
     expect(cost('etage')).toBe(80_000);
@@ -397,7 +395,7 @@ describe('maison du garde-barrière', () => {
     wait(sim, 8 / 2.5 + 0.2);
     expect(state().rooms.salle?.state).toBe('restored');
 
-    // La cuisine: l'histoire d'abord (acte 2), puis planches, pierres, 8 € et le travail.
+    // La cuisine: l'histoire d'abord (acte 2), puis planches, pierres, 150 € et le travail.
     expect(work(0, 'cuisine')).toEqual(['room-story-not-yet (cuisine)']);
     remember(contextOf(sim), 'aubrune.maison.cuisine', true, 'duo');
     emptyPockets(sim, 0);
@@ -407,15 +405,15 @@ describe('maison du garde-barrière', () => {
     act(sim, 0, { type: 'housing_supply', housing: HOUSE, room: 'cuisine' });
     act(sim, 1, { type: 'housing_supply', housing: HOUSE, room: 'cuisine' });
     expect(state().rooms.cuisine?.delivered).toEqual({ planche: 4, pierre: 4 });
-    sim.world.common.chest = 500;
-    a.money = 200;
+    sim.world.common.chest = 12_000;
+    a.money = 2_000;
     expect(refusals(act(sim, 0, { type: 'housing_pay', housing: HOUSE, room: 'cuisine' }))).toEqual(
       ['not-enough-money (cuisine)'],
     );
-    a.money = 350;
+    a.money = 3_500;
     act(sim, 0, { type: 'housing_pay', housing: HOUSE, room: 'cuisine' });
     expect(sim.world.common.chest).toBe(0);
-    expect(a.money).toBe(50);
+    expect(a.money).toBe(500);
     expect(work(0, 'cuisine')).toEqual([]);
     expect(work(1, 'cuisine')).toEqual([]);
     wait(sim, 20 / 2.5 + 0.2);
