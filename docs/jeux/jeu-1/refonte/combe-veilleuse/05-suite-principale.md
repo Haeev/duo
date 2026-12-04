@@ -1,6 +1,6 @@
 # Combe-Veilleuse: la suite principale, « Ceux qui attendent »
 
-Développement de `cahier-des-charges.md` 6.6 (cinq temps: le quai, les fenêtres, Émile, le terminus à remettre en service, le 5 h 12). Rien n'y contredit le cahier ni Aubrune; les ajouts sont signalés en 09. Durée visée: **10 à 11 heures** dont 4 à 5 passées dans les cinq suites obligatoires (06); 16 à 18 jours de jeu pour un duo médian (jour 30 min, nuit 20 min). Les dialogues de chaque étape sont en 07, repérés par leur identifiant `D-xx`.
+Développement de `cahier-des-charges.md` 6.6 (cinq temps: le quai, les fenêtres, Émile, le terminus à remettre en service, le 5 h 12). Rien n'y contredit le cahier ni Aubrune; les ajouts sont signalés en 09. Durées: tableau unique en 0.1 (repris en 01 §4.3); environ 15 à 17 jours de jeu jusqu'à la Grande Veillée pour un duo médian (jour 30 min, nuit 20 min). Les dialogues de chaque étape sont en 07, repérés par leur identifiant `D-xx`.
 
 ## 0. Principes
 
@@ -10,16 +10,17 @@ Développement de `cahier-des-charges.md` 6.6 (cinq temps: le quai, les fenêtre
 |---|---|---|---|---|
 | Prologue | Le train de nuit | le train | 6 min | `combe.arrive` |
 | 1 | Le quai chaud | Terminus, bas de la Grand-Rue | 1 h 20 | `combe.acte1.fini` |
-| 2 | Le dernier soir | Grand-Rue entière | 1 h 50 | `combe.acte2.fini` |
-| 3 | Le chef de ligne | + Écailles, Tilleuls | 1 h 40 | `combe.acte3.fini` |
-| 4 | Le règlement | + Bains, Col; + Aubrune et Hautefonte | 1 h 10 + 4 à 5 h de suites | `combe.acte4.fini` |
-| 5 | 5 h 12 | tout | 1 h 40 | `combe.acte5.fini` |
-| Épilogue | La Grande Veillée | tout | 45 min | `combe.fin` |
+| 2 | Le dernier soir | Grand-Rue entière | 1 h 35 | `combe.acte2.fini` |
+| 3 | Le chef de ligne | + Écailles, Tilleuls | 55 min | `combe.acte3.fini` |
+| 4 | Le règlement | + Bains, Col; + Aubrune et Hautefonte | 1 h 26, plus les cinq suites (0.1) | `combe.acte4.fini` |
+| 5 | 5 h 12 | tout | 58 min | `combe.acte5.fini` |
+| Épilogue | La Grande Veillée | tout | 1 h | `combe.fin` |
 
 **Règles de lecture.**
 - **Jour ou nuit**: indiqué par étape. Le jour sert à trouver et à réparer; la nuit à comprendre.
-- **Scènes à deux**: marquées par ⚑. Elles se font **ensemble**, les deux joueurs ayant chacun leur moitié (Veilleuse ou Cornet).
-- **Seul**: toute étape qui n'est pas une scène ⚑ peut être franchie par un joueur seul pendant que l'autre fait autre chose (cahier 2.1).
+- **À deux** (exception propre à Combe-Veilleuse, question au client en 09): tout ce qui demande de percevoir un esprit (scènes d'histoire avec un esprit, témoignages, Veillées, cache-cache, calque de souvenir, jour rejoué) ne se fait qu'à deux, les deux porteurs à moins de 30 m l'un de l'autre (02, section 0).
+- **⚑** marque en plus les étapes où les deux agissent **ensemble, au même endroit**, chacun avec sa moitié (Veilleuse ou Cornet). Deux cas: **⚑ scène** (dialogue ou cinématique: l'horloge est figée pendant la scène, cahier 4.3) et **⚑ activité** (mini-jeu ou geste à deux: l'horloge tourne, ou le mini-jeu suit son heure propre, indiquée à l'étape). Liste en 10.
+- **Seul**: tout le reste se fait seul pendant que l'autre fait autre chose (cahier 2.1): le jour, les chantiers, la cueillette, les objets de mémoire, les veilleuses de la Grand-Rue (sans leurre ni avertissement). Les mini-jeux de fête se jouent seul, plus lentement: ils sont « plus rapides à deux » (02, section 8).
 - **Phrase affichée**: l'objectif exact tel qu'il s'écrit à la page « Histoire » du carnet (toujours une seule phrase, tutoiement).
 - **Rattrapage**: toute étape qui peut être ratée a une sortie. Aucune étape ne se ferme. Règle générale: ce qui n'est pas fait attend, sans pénalité, jusqu'au lendemain ou plus; un joueur qui refuse une scène ⚑ peut choisir « Plus tard » (l'horloge continue, la scène est reproposée au prochain soir); un joueur déconnecté fige le monde (cahier 4.11).
 - **Saison, météo, heure**: **aucune étape ne dépend d'une saison, d'une météo ni d'un objet saisonnier.** Le moment où le duo arrive à Combe dépend du rythme de jeu (une horloge commune pour les trois lieux): il peut être en plein hiver. Les ressources de l'histoire viennent donc de sources **permanentes** (voir 1). Les poissons de lac, champignons, fleurs, papillons sont des **bonus** et des collections, jamais des pièces obligatoires. Seules contraintes horaires: 20 h 30 à 6 h pour les scènes de nuit, 5 h 12 pour le passage de l'autorail.
