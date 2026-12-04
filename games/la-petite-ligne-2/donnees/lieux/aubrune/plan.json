@@ -9289,7 +9289,7 @@
         {
           "id": "forge-etage-chevet-barnabe",
           "type": "table-de-chevet-miel",
-          "modele": "train-table",
+          "modele": "bedside-miel",
           "x": 0.5,
           "y": 4.5,
           "rotation": 1,
