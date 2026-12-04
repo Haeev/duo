@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-trait="5.2" data-pas="0.6" data-tremble="0.35" data-halo="3.6">
+  <!-- Truite sur planchette: planchette de chêne, truite sculptée, plaque de laiton gravée. -->
+  <g>
+    <path id="plan" d="M8 14 Q8 8 14 8 L82 8 Q88 8 88 14 L88 80 Q88 86 82 86 L14 86 Q8 86 8 80 Z" fill="#A87A46"/>
+    <path data-clip="plan" data-w="0" d="M70 4 L96 4 L96 96 L4 96 L4 84 Q66 84 70 4 Z" fill="#8C5A35"/>
+    <g data-clip="plan" data-teinte="#4F3626" data-w="0.28" fill="none" stroke="#000">
+    <path d="M12 20 Q40 16 80 20 M12 50 Q40 46 80 50 M14 72 Q40 70 80 74"/>
+    </g>
+    <path id="truite" d="M14 38 Q26 24 50 26 Q68 28 74 34 L86 24 Q88 38 86 46 L74 40 Q66 54 48 54 Q26 54 14 38 Z" fill="#8E9A72" data-w="0.55"/>
+    <path data-clip="truite" data-w="0" d="M20 42 Q40 56 74 40 L74 60 L14 60 Z" fill="#F5E6C6"/>
+    <path data-clip="truite" data-w="0" d="M40 24 Q60 28 74 34 L74 28 L40 20 Z" fill="#5F7340"/>
+    <g data-clip="truite" data-w="0" fill="#A2473F">
+    <circle cx="40" cy="34" r="1.3"/>
+    <circle cx="50" cy="36" r="1.3"/>
+    <circle cx="59" cy="35" r="1.3"/>
+    <circle cx="46" cy="30" r="1.1"/>
+    </g>
+    <g data-clip="truite" data-w="0" fill="#231A17">
+    <circle cx="54" cy="31" r="0.9"/>
+    <circle cx="64" cy="33" r="0.9"/>
+    </g>
+    <circle cx="24" cy="37" r="2.4" fill="#F7F3EA" data-w="0.4"/>
+    <circle cx="24" cy="37" r="1" fill="#231A17" data-w="0"/>
+    <path d="M18 42 Q24 44 30 42" fill="none" stroke="#000" data-w="0.35"/>
+    <path d="M40 46 Q46 56 54 50 Z" fill="#C0803A" data-w="0.4"/>
+    <path d="M24 64 L72 64 L72 78 L24 78 Z" fill="#C8A150" data-w="0.5"/>
+    <g data-teinte="#6B432E" data-w="0.35" fill="none" stroke="#000">
+    <path d="M30 69 L66 69 M34 74 L62 74"/>
+    </g>
+    <g data-w="0" fill="#6E4B30">
+    <circle cx="27" cy="67" r="0.9"/>
+    <circle cx="69" cy="67" r="0.9"/>
+    <circle cx="27" cy="76" r="0.9"/>
+    <circle cx="69" cy="76" r="0.9"/>
+    </g>
+  </g>
+</svg>

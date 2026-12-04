@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-trait="5.2" data-pas="0.6" data-tremble="0.35" data-halo="3.6">
+  <!-- Vase des quatre saisons: vase de grès, bleuet, souci, muguet et rose séchés, ruban rouge noué. -->
+  <g>
+    <g data-w="0.5" fill="none" stroke="#000">
+    <path d="M46 56 Q38 40 30 28 M48 56 Q50 34 52 16 M50 56 Q62 44 70 32 M47 56 Q36 50 24 50 M50 56 Q62 54 74 54"/>
+    </g>
+    <g data-w="0.4" fill="#F3EDE0">
+    <circle cx="24" cy="48" r="2.8"/>
+    <circle cx="30" cy="52" r="2.8"/>
+    <circle cx="35" cy="57" r="2.6"/>
+    </g>
+    <g data-w="0.4" fill="#44618A">
+    <circle cx="30" cy="22" r="3.4"/>
+    <circle cx="36" cy="28" r="3.4"/>
+    <circle cx="26" cy="29" r="3.4"/>
+    <circle cx="31" cy="33" r="3.4"/>
+    </g>
+    <circle cx="31" cy="28" r="2.2" fill="#2C3B57" data-w="0"/>
+    <circle cx="52" cy="17" r="9" fill="#D9822E" data-w="0.5"/>
+    <circle cx="52" cy="17" r="5" fill="#F2C55C" data-w="0.4"/>
+    <circle cx="52" cy="17" r="1.8" fill="#8C4A2E" data-w="0"/>
+    <circle cx="70" cy="32" r="8" fill="#E58E84" data-w="0.5"/>
+    <path d="M64 32 Q70 24 76 32 Q70 40 64 32 Z" fill="#C5443D" data-w="0.4"/>
+    <path d="M67 32 Q70 28 73 32 Q70 36 67 32 Z" fill="#A2473F" data-w="0"/>
+    <path d="M42 62 Q50 50 56 62 Q50 66 42 62 Z" fill="#6E9241" data-w="0.5"/>
+    <path id="vase" d="M36 92 Q26 78 33 68 Q38 62 38 56 L58 56 Q58 62 63 68 Q70 78 60 92 Z" fill="#A9744D"/>
+    <path data-clip="vase" data-w="0" d="M52 52 Q72 76 54 96 L82 96 L82 52 Z" fill="#6B432E"/>
+    <path data-clip="vase" data-w="0" d="M36 74 Q38 66 43 63 Q40 70 40 82 Z" fill="#D9A887"/>
+    <ellipse cx="48" cy="56" rx="10.5" ry="2.8" fill="#D9A887" data-w="0.45"/>
+    <path d="M37 64 Q48 70 60 64 L61 72 Q48 78 35 72 Z" fill="#C5443D" data-w="0.5"/>
+    <path d="M47 70 Q38 78 34 90 L40 86 L42 92 Q46 82 49 74 Z M49 72 Q58 76 62 88 L56 85 L54 91 Q52 80 49 74 Z" fill="#A2473F" data-w="0.45"/>
+    <circle cx="48" cy="71" r="3" fill="#C5443D" data-w="0.45"/>
+  </g>
+</svg>
