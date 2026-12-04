@@ -3,16 +3,24 @@
   "id": "arbre-de-roue",
   "name": "Arbre de roue",
   "model": "mill-shaft",
-  "pourquoi": "Tronçon d'arbre de chêne de 34 cm (le moyeu de la roue porte un arbre de 32 cm) et 90 cm de long, qui sort du mur sud du moulin à 2,20 m du sol (au-dessus des têtes). Il repose sur un palier de fer porté par une console de chêne scellée au mur: rien au sol, la case de 1 m et le couloir de 2 m vers l'escalier restent libres. Dos au mur (z = -0,5); l'axe tombe en face du moyeu.",
+  "pourquoi": "Tronçon d'arbre de chêne de 34 cm et 90 cm de long qui sort du mur sud du moulin à 2,20 m du sol, face au moyeu de la roue. Il repose sur un palier de fer porté par une console scellée au mur: rien au sol, on passe dessous. Fixé au mur comme une étagère: couche murale, non solide, 40 cm le long du mur, 90 cm de saillie. Dos au mur (z = -0,5).",
   "size": {
     "w": 1,
     "h": 1
   },
-  "solid": true,
+  "solid": false,
   "placeable": false,
   "series": null,
   "bricks": [],
+  "deco": {
+    "layer": "wall",
+    "surface": false,
+    "where": "indoor",
+    "comfort": 0
+  },
   "placement": {
-    "family": "structure"
+    "family": "mural",
+    "extent": 0.4,
+    "depth": 0.9
   }
 }

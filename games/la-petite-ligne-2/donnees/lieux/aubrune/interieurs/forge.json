@@ -151,6 +151,14 @@
       "pourquoi": "le seau de trempe contre le mur est, sous le râtelier: on y plonge les fers sortis du foyer et on le remplit au tonneau d'eau de pluie, sans le mettre dans l'axe du soufflet (sa place d'avant, à côté du foyer, est prise par le soufflet)"
     },
     {
+      "id": "forge-hotte",
+      "type": "hotte-de-forge",
+      "x": 2.5,
+      "y": 0.5,
+      "rotation": 0,
+      "pourquoi": "la hotte coiffe le foyer contre le mur nord: son bord bas à 1,80 m est au-dessus du feu, elle avale la fumée vers le conduit de la cheminée de forge"
+    },
+    {
       "id": "forge-clous",
       "type": "boites-a-provisions",
       "x": 0.5,

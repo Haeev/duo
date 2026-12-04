@@ -29,7 +29,13 @@ import { RENDER_SETTINGS } from '../reglages';
 import { ResourceTracker } from '../ressources';
 import { bundleGeometry } from './ballot';
 import { DECOR_MANIFEST } from './decors-manifeste';
-import { boxOf, footprint, type PlaceDescription, type SceneVolume } from './description';
+import {
+  boxOf,
+  footprint,
+  groundOfVolume,
+  type PlaceDescription,
+  type SceneVolume,
+} from './description';
 import { DOOR_CUT_COUNT, DOOR_CUT_START, groundGeometry, standInGeometry } from './formes';
 import { SKITTLES_STAND_INS } from '../quilles/formes';
 import { MAP_STATES } from './presents';
@@ -157,6 +163,8 @@ export class PlaceScene {
     withGround = true,
     /** Sol en relief d'un grand lieu: hauteur sous un point de la carte; absent: sol plan. */
     private readonly heightAt: ((x: number, y: number) => number) | null = null,
+    /** Grand lieu: surface de l'eau sur la case d'un point (`null` hors de l'eau); absent: aucune eau. */
+    private readonly waterAt: ((x: number, y: number) => number | null) | null = null,
   ) {
     this.inked = materials.ink ?? null;
     this.root.name = 'lieu';
@@ -224,9 +232,9 @@ export class PlaceScene {
       }
     });
     object.name = volume.id;
-    // Posé sur le sol tel qu'il est affiché: rien ne flotte ni ne s'enfonce sur un sol en relief.
-    const foot = volume.foot ?? volume;
-    const ground = this.heightAt?.(foot.x, foot.y) ?? 0;
+    // Posé sur le sol tel qu'il est affiché: rien ne flotte ni ne s'enfonce sur un sol en relief
+    // (sauf un décor flottant, posé à la surface de l'eau).
+    const ground = groundOfVolume(volume, this.heightAt, this.waterAt);
     object.position.set(volume.x, volume.base + ground, volume.y);
     object.rotation.y = (volume.rotation * Math.PI) / 2;
     if (volume.scale !== undefined) object.scale.multiplyScalar(volume.scale);
@@ -333,8 +341,7 @@ export class PlaceScene {
     const mesh = new InstancedMesh(sample.geometry, sample.material, volumes.length);
     mesh.name = `lot-${model}`;
     volumes.forEach((volume, i) => {
-      const foot = volume.foot ?? volume;
-      const ground = this.heightAt?.(foot.x, foot.y) ?? 0;
+      const ground = groundOfVolume(volume, this.heightAt, this.waterAt);
       turn.setFromAxisAngle(up, (volume.rotation * Math.PI) / 2);
       matrix.compose(
         at.set(volume.x, volume.base + ground, volume.y),

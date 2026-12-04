@@ -32,6 +32,13 @@ Une fiche par meuble (`<id>.json`, gabarit `donnees/_gabarits/meuble.jsonc`, rec
 4. Contrôle (`pnpm coherence <lieu>`, règle `suspendu`): rien au sol sous lui (un lit moins que tout), ni sur le seuil ni devant une porte ni dans le passage d'une cloison, il ne traîne pas au sol, et s'il a une brique son bas tombe dans `suspendu.main` de `donnees-src/pose/regles.json` (à portée de main).
 5. Test court: `tests/suspendu.test.ts` (une suspension factice: posée juste, au-dessus d'un lit, devant la porte, trop longue, hors de portée; accrochée au plafond au rendu).
 
+## Un décor flottant (champ `floats`)
+
+1. Fiche: `"placement": { "family": "nature", "floats": true }`, `"solid": false`. Le modèle est dessiné à y = 0 (le dessous de la feuille ou de la coque à la ligne d'eau).
+2. Posé sur une case d'eau de la carte, il est rendu à la surface de l'eau de cette case (`waterSurfaceAt` de `src/rendu/lieu/grand-lieu.ts`, le niveau de la nappe dessinée), pas sur le fond du relief. Sur une case de terre, il se pose sur le sol comme les autres.
+3. Poser par l'Atelier sur une case d'eau du plan (`pnpm atelier poser <id> nenuphars --dans aubrune --x .. --y .. --pourquoi "..."`), puis regarder de près (`voir --vue libre --largeur 6`).
+4. Test court: `tests/flottant.test.ts` (un décor flottant factice tiré du gabarit: à la surface sur l'eau, au sol sur la terre).
+
 ## Un siège (brique `sit`)
 
 1. `{ "brick": "sit", "seats": 1, "restPerMinute": 6 }`: les places se partagent la largeur du meuble (`size.w`), corps tourné vers la façade.

@@ -338,10 +338,13 @@
       "id": "remise",
       "nom": "la voie de la remise",
       "pts": [
-        [202, 97.5],
-        [214, 94.5],
+        [200, 97.5],
+        [210, 95],
+        [214, 93],
+        [216, 92.5],
         [220, 92.5]
-      ]
+      ],
+      "raison": "la voie quitte la ligne par l'aiguille à 14 degrés, puis se redresse en deux coudes doux pour entrer dans la remise dans son axe (y 92,5), droite sur les 4 derniers mètres: une draisine ne rentre pas de biais dans un bâtiment. Tracé du tech-artist adouci pour que la voie posée par le rendu (courbes de l'aiguillage) reste à moins de 0,35 m de chaque point du plan (restes de la revue n° 2, 2026-12-04)"
     }
   ],
   "noeuds": {
@@ -403,6 +406,7 @@
     "re1": { "x": 259.5, "y": 90, "zone": "B" },
     "pv": { "x": 259.5, "y": 82.5, "zone": "B" },
     "pv_o": { "x": 250, "y": 82.5, "zone": "B" },
+    "pv_e": { "x": 270, "y": 82.5, "zone": "B" },
     "cs": { "x": 276, "y": 81.5, "zone": "B" },
     "ci": { "x": 281, "y": 74, "zone": "B" },
     "cn": { "x": 281, "y": 66.5, "zone": "B" },
@@ -419,7 +423,9 @@
     "bw2": { "x": 164, "y": 128, "zone": "R" },
     "bw1": { "x": 149, "y": 129.5, "zone": "R" },
     "i1": { "x": 143.5, "y": 132.8, "zone": "R" },
+    "i1b": { "x": 140.5, "y": 134.5, "zone": "R" },
     "i2": { "x": 132, "y": 134.5, "zone": "R" },
+    "i2b": { "x": 126, "y": 134.5, "zone": "R" },
     "i3": { "x": 118, "y": 139.5, "zone": "R" },
     "i4": { "x": 37, "y": 145.5, "zone": "R" },
     "v1": { "x": 32.5, "y": 139.5, "zone": "R" },
@@ -563,7 +569,8 @@
     { "a": "pne", "b": "re1", "classe": "rue", "nom": "rue de l'Église", "verrou": null },
     { "a": "re1", "b": "pv", "classe": "rue", "nom": "rue de l'Église", "verrou": null },
     { "a": "pv", "b": "pv_o", "classe": "rue", "nom": "rue de l'Église", "verrou": null },
-    { "a": "pv", "b": "cs", "classe": "chemin", "nom": "allée du cimetière", "verrou": null },
+    { "a": "pv", "b": "pv_e", "classe": "rue", "nom": "parvis de l'église", "verrou": null },
+    { "a": "pv_e", "b": "cs", "classe": "chemin", "nom": "allée du cimetière", "verrou": null },
     { "a": "cs", "b": "ci", "classe": "chemin", "nom": "allée du cimetière", "verrou": null },
     { "a": "ci", "b": "cn", "classe": "chemin", "nom": "allée du cimetière", "verrou": null },
     { "a": "cn", "b": "k1", "classe": "sentier", "nom": "sentier des Crêtes", "verrou": "V7" },
@@ -580,8 +587,10 @@
     { "a": "bg", "b": "bw2", "classe": "chemin", "nom": "chemin de la Berge", "verrou": "V1" },
     { "a": "bw2", "b": "bw1", "classe": "sentier", "nom": "sentier de l'Île", "verrou": null },
     { "a": "bw1", "b": "i1", "classe": "sentier", "nom": "sentier de l'Île", "verrou": null },
-    { "a": "i1", "b": "i2", "classe": "sentier", "nom": "sentier de l'Île", "verrou": null },
-    { "a": "i2", "b": "i3", "classe": "sentier", "nom": "sentier de l'Île", "verrou": null },
+    { "a": "i1", "b": "i1b", "classe": "sentier", "nom": "sentier de l'Île", "verrou": null },
+    { "a": "i1b", "b": "i2", "classe": "sentier", "nom": "sentier de l'Île", "verrou": null },
+    { "a": "i2", "b": "i2b", "classe": "sentier", "nom": "sentier de l'Île", "verrou": null },
+    { "a": "i2b", "b": "i3", "classe": "sentier", "nom": "sentier de l'Île", "verrou": null },
     { "a": "i4", "b": "v1", "classe": "sentier", "nom": "sentier de l'Île", "verrou": null },
     { "a": "f1", "b": "fc", "classe": "chemin", "nom": "tour de la ferme", "verrou": null },
     { "a": "fc", "b": "fc2", "classe": "chemin", "nom": "tour de la ferme", "verrou": null },
@@ -2633,7 +2642,7 @@
         "tw5",
         "po"
       ],
-      "retour_m": 211.7,
+      "retour_m": 212.6,
       "retour_noeuds": [
         "po",
         "pg0",
@@ -2643,7 +2652,9 @@
         "i4",
         "i5",
         "i3",
+        "i2b",
         "i2",
+        "i1b",
         "i1",
         "bw1",
         "bw2",
@@ -2666,7 +2677,7 @@
       ],
       "retour": [],
       "guidage": "la Grand-Route d'un bout à l'autre, puis la berge: une seule ligne à suivre à chaque fois",
-      "aller_m": 270.5,
+      "aller_m": 270.8,
       "aller_noeuds": [
         "quai_e",
         "trav",
@@ -2689,6 +2700,7 @@
         "bw2",
         "bw1",
         "i1",
+        "i1b",
         "i2"
       ],
       "retour_m": 0,
@@ -2753,6 +2765,7 @@
         "cn",
         "ci",
         "cs",
+        "pv_e",
         "pv",
         "re1",
         "pne",
@@ -2895,7 +2908,7 @@
     { "de": "quai", "a": "bg", "de_nom": "le quai", "a_nom": "le gué (rive nord)", "m": 45 },
     { "de": "quai", "a": "gr9", "de_nom": "le quai", "a_nom": "l'arrêt du car", "m": 116 },
     { "de": "quai", "a": "i2", "de_nom": "le quai", "a_nom": "la fosse du bief", "m": 97 },
-    { "de": "quai", "a": "vn", "de_nom": "le quai", "a_nom": "la vanne", "m": 207 },
+    { "de": "quai", "a": "vn", "de_nom": "le quai", "a_nom": "la vanne", "m": 208 },
     { "de": "quai", "a": "po", "de_nom": "le quai", "a_nom": "le poste d'aiguillage", "m": 170 },
     { "de": "quai", "a": "mc", "de_nom": "le quai", "a_nom": "le moulin", "m": 73 },
     { "de": "quai", "a": "fc", "de_nom": "le quai", "a_nom": "la ferme", "m": 86 },
@@ -2938,7 +2951,7 @@
     { "de": "hd", "a": "fc", "de_nom": "la maison", "a_nom": "la ferme", "m": 53 },
     { "de": "hd", "a": "et", "de_nom": "la maison", "a_nom": "l'étang", "m": 105 },
     { "de": "hd", "a": "tu3", "de_nom": "la maison", "a_nom": "la cachette d'Émile", "m": 252 },
-    { "de": "po", "a": "mc", "de_nom": "le poste d'aiguillage", "a_nom": "le moulin", "m": 188 },
+    { "de": "po", "a": "mc", "de_nom": "le poste d'aiguillage", "a_nom": "le moulin", "m": 189 },
     { "de": "mc", "a": "fc", "de_nom": "le moulin", "a_nom": "la ferme", "m": 97 },
     { "de": "fc", "a": "gr9", "de_nom": "la ferme", "a_nom": "l'arrêt du car", "m": 162 },
     { "de": "bv", "a": "pv", "de_nom": "le belvédère", "a_nom": "l'église", "m": 116 },
@@ -2969,7 +2982,7 @@
     "pire_m": 28,
     "pire_arete": ["trav", "pne"],
     "moyenne_m": 6.9,
-    "longueur_reseau_m": 2142,
+    "longueur_reseau_m": 2143,
     "points": 96,
     "metres_par_point": 22.3
   },
@@ -7738,10 +7751,10 @@
       "id": "remise-levier",
       "type": "levier-d-aiguille",
       "modele": "switch-lever",
-      "x": 204.5,
+      "x": 202.5,
       "y": 94,
       "rotation": 0,
-      "pourquoi": "le levier de l'aiguillage de la remise, côté nord (opposé au quai), sur l'herbe à 1 m du ballast, face aux lames où la voie de garage quitte la voie principale (x 203 à 205): l'aiguilleur le manoeuvre sans marcher sur les rails ni gêner le quai ni les chemins",
+      "pourquoi": "le levier de l'aiguillage de la remise, côté nord (opposé au quai), sur la bande d'herbe qui borde le ballast, face aux lames où la voie de la remise quitte la voie principale (x 201 à 203, aiguille en x 200 depuis le 2026-12-04): l'aiguilleur le manoeuvre sans marcher sur les rails ni gêner le quai ni les chemins",
       "regarde": null,
       "acte": 1
     },
@@ -7876,6 +7889,39 @@
       "pourquoi": "l'arrosoir de Mado au pied de sa bordure sud, bec tourné vers son carré: elle arrose avant de rentrer à la forge; dans l'allée, à trois mètres du seau d'Odette, hors des portillons",
       "regarde": null,
       "acte": 1
+    },
+    {
+      "id": "etang-nenuphars-1",
+      "type": "nenuphars",
+      "modele": "water-lilies",
+      "x": 240.5,
+      "y": 39.5,
+      "rotation": 0,
+      "pourquoi": "tache de nénuphars dans l'eau calme et basse de l'est de l'étang, loin du coin de pêche (ouest): les lignes ne s'y prennent pas",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "etang-nenuphars-2",
+      "type": "nenuphars",
+      "modele": "water-lilies",
+      "x": 241.5,
+      "y": 40.5,
+      "rotation": 1,
+      "pourquoi": "deuxième plaque collée à la première et tournée d'un quart: les nénuphars s'étendent en tache, pas en carré",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "etang-nenuphars-3",
+      "type": "nenuphars",
+      "modele": "water-lilies",
+      "x": 237.5,
+      "y": 43.5,
+      "rotation": 2,
+      "pourquoi": "petite tache au sud-est, dans le fond bas près de la pierre qui affleure: les nénuphars prennent racine où l'eau est peu profonde",
+      "regarde": null,
+      "acte": 3
     },
     {
       "id": "panneau-commande",
@@ -10189,6 +10235,15 @@
           "y": 2.5,
           "rotation": 0,
           "pourquoi": "le seau de trempe contre le mur est, sous le râtelier: on y plonge les fers sortis du foyer et on le remplit au tonneau d'eau de pluie, sans le mettre dans l'axe du soufflet (sa place d'avant, à côté du foyer, est prise par le soufflet)"
+        },
+        {
+          "id": "forge-hotte",
+          "type": "hotte-de-forge",
+          "modele": "forge-hood",
+          "x": 2.5,
+          "y": 0.5,
+          "rotation": 0,
+          "pourquoi": "la hotte coiffe le foyer contre le mur nord: son bord bas à 1,80 m est au-dessus du feu, elle avale la fumée vers le conduit de la cheminée de forge"
         },
         {
           "id": "forge-clous",

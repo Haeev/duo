@@ -3,7 +3,7 @@
   "id": "nenuphars",
   "name": "Nénuphars",
   "model": "water-lilies",
-  "pourquoi": "Plaque de quatre feuilles de 46 à 55 cm et d'une fleur de 20 cm, à plat sur l'eau (3,5 cm de bombé, une entaille par feuille): elle tient sur une case de 1 m. Le modèle est dessiné à y = 0: à poser sur une case d'eau, dont la surface est à -0,16 m sous le sol. Décor inerte, non solide.",
+  "pourquoi": "Plaque de quatre feuilles de 46 à 55 cm et d'une fleur de 20 cm, à plat sur l'eau (3,5 cm de bombé, une entaille par feuille): elle tient sur une case de 1 m. Le modèle est dessiné à y = 0; flottant (champ floats): posé sur une case d'eau, le rendu le met à la surface de la nappe. Décor inerte, non solide.",
   "size": {
     "w": 1,
     "h": 1
@@ -13,6 +13,7 @@
   "series": null,
   "bricks": [],
   "placement": {
-    "family": "nature"
+    "family": "nature",
+    "floats": true
   }
 }

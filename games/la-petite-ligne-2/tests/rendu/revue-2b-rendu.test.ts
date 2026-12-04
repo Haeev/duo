@@ -92,10 +92,13 @@ describe('aiguillage de la remise (N3)', () => {
     for (const [x, y] of planRemise.points)
       expect(Math.abs(laid.project(x, y).lat), `${String(x)}, ${String(y)}`).toBeLessThan(0.35);
     expect(remise.points[remise.points.length - 1]).toEqual([220, 92.5]);
-    // La simulation (draisine, trains) garde le tracé du plan, intact.
+    // La simulation (draisine, trains) garde le tracé du plan, intact. Tracé changé le
+    // 2026-12-04 (restes de la revue n° 2): la voie se redresse pour entrer dans l'axe de la remise.
     expect(planRemise.points).toEqual([
-      [202, 97.5],
-      [214, 94.5],
+      [200, 97.5],
+      [210, 95],
+      [214, 93],
+      [216, 92.5],
       [220, 92.5],
     ]);
   });
