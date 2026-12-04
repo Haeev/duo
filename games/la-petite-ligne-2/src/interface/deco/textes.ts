@@ -14,6 +14,7 @@ export const DECO_TEXTS = {
   levels: ['Nue', 'Habitable', 'Accueillante', 'Douillette', 'Chaleureuse'] as readonly string[],
   ok: 'Ça va ici',
   stowed: '{meuble}: rangé à la maison',
+  trophy: 'Collection complète: {meuble} t’attend dans l’inventaire de la maison',
   stowedList: 'Sorti de ton sac: {meubles}',
 };
 

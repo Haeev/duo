@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "trophee-tenues",
+  "name": "Mannequin de couture",
+  "model": "coat-rack",
+  "pourquoi": "Buste de couturière en toile sur son pied de bois, une veste et un ruban de mercière épinglés: la mercerie d'Aubrune y essaie les tenues du duo. Modèle à faire: trophee-tenues, 0,5 x 0,5 x 1,6 m (au sol).",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": true,
+  "series": null,
+  "bricks": [],
+  "deco": {
+    "layer": "floor",
+    "surface": false,
+    "where": "indoor",
+    "comfort": 3
+  },
+  "placement": {
+    "family": "panneau"
+  }
+}

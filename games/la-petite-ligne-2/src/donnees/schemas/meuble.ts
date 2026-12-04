@@ -4,7 +4,14 @@
  * identifiant; les joueurs posent ceux qui sont `placeable` (mode déco, jalon 2).
  */
 import * as v from 'valibot';
-import { FileVersionSchema, FiniteSchema, IdSchema, IntSchema, LabelSchema } from './communs';
+import {
+  FileVersionSchema,
+  FiniteSchema,
+  IdSchema,
+  IntSchema,
+  LabelSchema,
+  TextSchema,
+} from './communs';
 import { BrickSchema } from './briques';
 import { DecoSchema } from './logement';
 import { PlacementSchema } from './placement';
@@ -25,6 +32,8 @@ export const PropSchema = v.strictObject({
   placeable: v.boolean(),
   /** Série de meubles assortis (réponse 57), `null`: aucune. */
   series: v.nullable(IdSchema),
+  /** Pourquoi il existe, facultatif: l'objet attendu et son lien avec le lieu (brief de l'artiste). */
+  pourquoi: v.exactOptional(TextSchema),
   /**
    * Hauteur de son plateau (m, depuis le sol): ce qu'on y pose (champ `on` d'un objet de carte)
    * se dessine à cette hauteur. Absent: rien ne se pose dessus.

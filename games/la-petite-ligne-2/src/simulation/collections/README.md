@@ -19,6 +19,10 @@ Carnet: une entrée trouvée est un tuple `[premier, jour, minute, météo, sais
 - Interface: `collection_found` (`first`: présentation complète, sinon rapide), `collection_record`, `collection_completed` (trophée); `collectionBook(world, content, lieu?)` pour l'onglet.
 - Rendu: `place.insects.list` (point de pose; vol autour selon `wander`), `insect_fled` (direction, vitesse), `net_swung`, `photo_taken`.
 
+## Trophée
+
+Une catégorie déclare `reward: { prop }` dans `commun/collections.json`: la fiche d'un meuble posable. La dernière entrée d'une catégorie dans un lieu émet `collection_completed`, puis `registre.ts` range le meuble dans le `stock` du premier logement du lieu (`trophy_granted`, avis de l'interface); `progress.album.t` retient les catégories livrées: une seule fois chacune, sauvegardé. Neuvième collection: sa catégorie, sa fiche de meuble (`pourquoi` pour l'artiste), aucun code.
+
 ## Ajouter
 
 `pnpm nouveau entree-de-collection <id>`, `pnpm nouveau insecte <id>`, `pnpm nouveau sujet-photo <id>`. Aucun changement de code.

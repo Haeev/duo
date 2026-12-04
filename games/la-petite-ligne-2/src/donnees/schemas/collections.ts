@@ -29,6 +29,12 @@ export const CollectionsFileSchema = v.strictObject({
         record: v.nullable(
           v.strictObject({ label: LabelSchema, unit: v.pipe(v.string(), v.maxLength(8)) }),
         ),
+        /**
+         * Récompense à la complétion: la fiche d'un meuble posable (`commun/meubles/`) que le duo
+         * reçoit, une seule fois, dans l'inventaire du logement du lieu de la collection.
+         * `null` ou absent: pas de trophée.
+         */
+        reward: v.optional(v.nullable(v.strictObject({ prop: IdSchema })), null),
       }),
     ),
     v.minLength(1),
@@ -174,6 +180,8 @@ export const AlbumSchema = v.strictObject({
   f: v.record(IdSchema, FindSchema),
   /** Entrées dont un habitant a donné l'indice: le carnet montre leurs conditions. */
   h: v.pipe(v.array(IdSchema), v.maxLength(600)),
+  /** Catégories dont le trophée a été livré (une seule fois chacune). */
+  t: v.exactOptional(v.pipe(v.array(IdSchema), v.maxLength(40))),
 });
 export type Album = v.InferOutput<typeof AlbumSchema>;
 

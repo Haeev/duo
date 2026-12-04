@@ -488,6 +488,15 @@ export function createInterface(options: InterfaceOptions): GameInterface {
             }),
           );
         break;
+      case 'trophy_granted':
+        hud.notice(
+          now,
+          'sac',
+          fill(DECO_TEXTS.trophy, {
+            meuble: view.content.props[event.prop]?.name ?? event.prop,
+          }),
+        );
+        break;
       case 'furniture_stowed':
         // En mode déco, la liste de l'inventaire le dit elle-même.
         if (event.player === me && !shownInNotebook && !deco.isOpen())
