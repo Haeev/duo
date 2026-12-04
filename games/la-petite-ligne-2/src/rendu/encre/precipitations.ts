@@ -4,8 +4,9 @@
  * mouvement dans le nuanceur de sommets (rien à mettre à jour par image), un semis qui suit le
  * point visé en se repliant sur lui-même. Coût par point tenu au plus bas: un trait de pluie est
  * un quadrilatère fin couché le long de sa chute à l'écran (environ 1 x 15 points), un flocon un
- * losange de 3 à 4 points; aucune lecture de texture, aucune passe; la profondeur de la scène les
- * cache derrière les murs. Un trait se mêle une fois à ce qui est dessous (jamais de voile
+ * losange de 3 à 5 points; aucune lecture de texture par point, aucune passe; la profondeur de la
+ * scène les cache derrière les murs, et la carte d'abri (une lecture par sommet) les arrête sur
+ * les toits et le sol, où la pluie laisse un petit impact. Un trait se mêle une fois à ce qui est dessous (jamais de voile
  * plein écran); l'image du contour reste intacte (aucun trait autour).
  */
 import {
@@ -20,11 +21,10 @@ import {
   Vector4,
 } from 'three';
 import type { Precipitation } from './ambiances';
-import type { InkUniforms } from './matiere';
+import { type InkUniforms, MAX_LAMPS, SHELTER_GLSL } from './matiere';
 import { INK_SETTINGS } from './reglages';
 
-/** Ton du bord d'un flocon (part de sa couleur): un liseré gris bleu qui le détache du blanc. */
-const FLAKE_RIM = INK_SETTINGS.precipitation.flakeRim;
+const P = INK_SETTINGS.precipitation;
 
 const VERTEX = /* glsl */ `
 in vec4 aSeed;
@@ -32,15 +32,22 @@ uniform float uTime;
 uniform vec2 uWind;
 uniform vec2 uScreen;
 uniform float uPixel;
+uniform vec4 uLampPos[${String(MAX_LAMPS)}];
+uniform vec4 uLampTint[${String(MAX_LAMPS)}];
 // x vitesse de chute (m/s), y longueur du trait (m, 0: flocon), z épaisseur ou demi-taille
 // (points), w part du vent.
 uniform vec4 uFall;
 // xy point visé, z côté du volume, w hauteur.
 uniform vec4 uFallArea;
-// x balancement d'un flocon (m), y pied du volume (m).
+// x balancement d'un flocon (m), y pied du volume (m), z durée d'un impact (s), w part de la
+// lumière des lampes accrochée.
 uniform vec4 uFallMore;
+${SHELTER_GLSL}
 out vec2 vCorner;
 out float vAlong;
+// 0: trait ou flocon; sinon impact au sol, de 1 (il vient de toucher) à presque 0.
+out float vSplash;
+out vec3 vGlow;
 void main() {
   float span = uFallArea.z;
   float height = uFallArea.w;
@@ -57,9 +64,49 @@ void main() {
   float phase = aSeed.w * 6.2832;
   c.x += sin(uTime * 1.3 + phase) * uFallMore.x;
   c.z += cos(uTime * 1.1 + phase * 1.7) * uFallMore.x;
-  vec4 head = projectionMatrix * viewMatrix * vec4(c, 1.0);
+  // Lumière des lampes proches: un trait ou un flocon dans la flaque d'un réverbère s'allume.
+  vec3 glow = vec3(0.0);
+  for (int i = 0; i < ${String(MAX_LAMPS)}; i++) {
+    float radius = uLampPos[i].w;
+    if (radius > 0.0) {
+      float d = length(uLampPos[i].xyz - c) / radius;
+      glow = max(glow, uLampTint[i].rgb * (1.0 - smoothstep(0.3, 1.0, d)));
+    }
+  }
+  vGlow = glow * uFallMore.w;
+  vSplash = 0.0;
   vec2 halfScreen = uScreen * 0.5;
   vec2 corner = position.xy;
+  vCorner = corner;
+  vAlong = corner.y * 0.5 + 0.5;
+  // Carte d'abri: une particule passée sous le dessus d'un toit ou du sol l'a touché. La pluie y
+  // laisse un petit impact un instant, puis tout disparaît (rien ne tombe sous un auvent).
+  float under = uShelter.x > 0.5 ? shelterTop(c.xz) - c.y : -1.0;
+  if (under > 0.0) {
+    float life = uFallMore.z * speed;
+    if (uFall.y <= 0.0 || under >= life) {
+      gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+      return;
+    }
+    float age = under / life;
+    vec3 at = vec3(c.x, c.y + under + 0.02, c.z);
+    float r = ${P.splashSize.toFixed(3)} * (1.0 + age * ${P.splashGrow.toFixed(3)});
+    mat4 pv = projectionMatrix * viewMatrix;
+    vec4 p0 = pv * vec4(at, 1.0);
+    vec4 px = pv * vec4(at + vec3(r, 0.0, 0.0), 1.0);
+    vec4 pz = pv * vec4(at + vec3(0.0, 0.0, r), 1.0);
+    vec2 s0 = p0.xy / p0.w * halfScreen;
+    // Ellipse couchée au sol, d'au moins un point de large.
+    vec2 ax = px.xy / px.w * halfScreen - s0;
+    vec2 az = pz.xy / pz.w * halfScreen - s0;
+    ax *= max(1.0, uPixel / max(length(ax), 1e-3));
+    az *= max(1.0, uPixel * 0.6 / max(length(az), 1e-3));
+    vec2 spot = s0 + ax * corner.x + az * corner.y;
+    vSplash = max(0.02, 1.0 - age);
+    gl_Position = vec4(spot / halfScreen * p0.w, p0.z, p0.w);
+    return;
+  }
+  vec4 head = projectionMatrix * viewMatrix * vec4(c, 1.0);
   vec2 at;
   if (uFall.y > 0.0) {
     // Trait: de la queue (en haut, en arrière de la chute) à la tête, épaisseur en points.
@@ -73,10 +120,10 @@ void main() {
     vec2 n = vec2(-t.y, t.x);
     at = mix(b, a, corner.y * 0.5 + 0.5) + n * corner.x * uFall.z * 0.5 * uPixel;
   } else {
-    at = head.xy / head.w * halfScreen + corner * uFall.z * uPixel;
+    // Flocon: une taille à lui (les proches et les lointains ne se confondent pas).
+    float size = mix(${P.flakeSizes[0].toFixed(3)}, ${P.flakeSizes[1].toFixed(3)}, fract(aSeed.w * 7.31));
+    at = head.xy / head.w * halfScreen + corner * uFall.z * size * uPixel;
   }
-  vCorner = corner;
-  vAlong = corner.y * 0.5 + 0.5;
   gl_Position = vec4(at / halfScreen * head.w, head.z, head.w);
 }
 `;
@@ -86,24 +133,33 @@ layout(location = 0) out highp vec4 gColor;
 layout(location = 1) out highp vec4 gAux;
 in vec2 vCorner;
 in float vAlong;
+in float vSplash;
+in vec3 vGlow;
 uniform vec3 uLit;
 uniform vec4 uFall;
 uniform vec4 uFallColor;
+// rgb: plancher de la couleur quand l'heure est sombre.
+uniform vec4 uFallNight;
 void main() {
   float amount;
   float tone = 1.0;
-  if (uFall.y > 0.0) {
+  if (vSplash > 0.0) {
+    // Impact: une petite tache couchée au sol qui s'élargit et s'efface.
+    amount = (1.0 - smoothstep(0.55, 1.0, length(vCorner))) * vSplash;
+  } else if (uFall.y > 0.0) {
     // Trait: plein vers la tête, effilé vers la queue.
     amount = smoothstep(0.0, 0.6, vAlong);
   } else {
     // Flocon: losange à bord net, cerné d'un ton plus sombre pour se lire aussi sur la neige.
     float d = abs(vCorner.x) + abs(vCorner.y);
     amount = step(d, 1.0);
-    tone = mix(1.0, ${FLAKE_RIM.toFixed(3)}, step(0.55, d));
+    tone = mix(1.0, ${P.flakeRim.toFixed(3)}, step(${P.flakeRimFrom.toFixed(3)}, d));
   }
   if (amount <= 0.01) discard;
-  // Éclairé par le ton clair de l'heure: bleu sombre la nuit, blanc le jour.
-  gColor = vec4(clamp(uFallColor.rgb * uLit * tone, 0.0, 1.0), amount * uFallColor.a);
+  // Éclairé par le ton clair de l'heure, jamais plus sombre que le plancher de la nuit (le trait
+  // reste plus clair que ce qui est dessous), plus la lumière des lampes proches.
+  vec3 lit = max(uFallColor.rgb * uLit, uFallNight.rgb) + vGlow;
+  gColor = vec4(clamp(lit * tone, 0.0, 1.0), amount * uFallColor.a);
   // Alpha nul: l'image du contour garde ce qui est dessous.
   gAux = vec4(0.0);
 }
@@ -149,6 +205,7 @@ export function createPrecipitations(uniforms: InkUniforms, maxCount: number): P
     uFallColor: { value: new Vector4() },
     uFallArea: { value: new Vector4(0, 0, 26, 9) },
     uFallMore: { value: new Vector4() },
+    uFallNight: { value: new Vector4() },
   };
   const material = new ShaderMaterial({
     uniforms: { ...uniforms, ...own },
@@ -192,7 +249,14 @@ export function createPrecipitations(uniforms: InkUniforms, maxCount: number): P
       );
       own.uFallColor.value.set(...def.color, def.opacity);
       own.uFallArea.value.set(x, z, def.span, def.height);
-      own.uFallMore.value.set(def.shape === 'flake' ? def.sway : 0, floor, 0, 0);
+      own.uFallMore.value.set(
+        def.shape === 'flake' ? def.sway : 0,
+        floor,
+        def.splash ?? 0,
+        def.glow ?? 0,
+      );
+      const night = def.night ?? [0, 0, 0];
+      own.uFallNight.value.set(night[0], night[1], night[2], 0);
     },
     count() {
       return shown;

@@ -206,7 +206,7 @@ export function fieldVolumes(
       if (plot === null) return;
       const x = left + (cell % size.w) + 0.5;
       const y = top + Math.floor(cell / size.w) + 0.5;
-      const cellVolume = (id: string, model: string): SceneVolume => ({
+      const cellVolume = (id: string, model: string, seasonless = false): SceneVolume => ({
         id,
         model,
         x,
@@ -221,6 +221,7 @@ export function fieldVolumes(
         aimable: false,
         foot,
         batch: true,
+        ...(seasonless ? { seasonless: true } : {}),
       });
       const ground = stateModel(
         prop.model,
@@ -237,7 +238,7 @@ export function fieldVolumes(
         !ripe && !plot.watered,
         manifest,
       );
-      if (model !== null) out.push(cellVolume(`${instance.id}-plant-${String(cell)}`, model));
+      if (model !== null) out.push(cellVolume(`${instance.id}-plant-${String(cell)}`, model, true));
     });
   }
   return out;

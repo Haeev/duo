@@ -112,6 +112,9 @@ describe('potager', () => {
     expect(model('potager-plant-4')).toBe('crop-radis-2');
     expect(model('potager-case-5')).toBeNull();
     expect(model('potager-plant-6')).toBe('crop-tomate-2-thirsty');
+    // La saison ne touche pas les plants (leur couleur dit leur pousse), seulement eux.
+    expect(volumes.find((v) => v.id === 'potager-plant-3')?.seasonless).toBe(true);
+    expect(volumes.find((v) => v.id === 'potager-case-1')?.seasonless).toBeUndefined();
     // Grille de la simulation: 6 cases de large depuis le coin nord-ouest, centre de case.
     const bed = aubrune.map.objects.find((o) => o.id === 'potager');
     const sixth = volumes.find((v) => v.id === 'potager-case-6');

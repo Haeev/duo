@@ -21,7 +21,7 @@ import {
 import type { Aimable } from '../cible';
 import { glassFamily, inkifyModel, inkTag } from '../encre/conversion';
 import { KIND, LAYER } from '../encre/couches';
-import { INK_INNER, type InkInner } from '../encre/matiere';
+import { INK_INNER, INK_SEASONLESS, type InkInner } from '../encre/matiere';
 import { createFloorMap } from '../encre/sol';
 import { Fadable, isMesh } from '../fondu';
 import { Occlusion, type OccluderBox } from '../occultation';
@@ -220,6 +220,7 @@ export class PlaceScene {
         child.castShadow = volume.shape !== 'slab';
         child.receiveShadow = true;
         if (glass !== null) child.userData[INK_INNER] = glass;
+        if (volume.seasonless === true) child.userData[INK_SEASONLESS] = true;
       }
     });
     object.name = volume.id;
@@ -347,6 +348,8 @@ export class PlaceScene {
     mesh.computeBoundingSphere();
     mesh.castShadow = true;
     mesh.receiveShadow = true;
+    // Un lot ne réunit que des volumes du même modèle: une culture n'est jamais mêlée à un décor.
+    if (first?.seasonless === true) mesh.userData[INK_SEASONLESS] = true;
     mesh.visible = this.shown === null || volumes.some(this.shown);
     this.root.add(mesh);
     return { mesh, volumes };

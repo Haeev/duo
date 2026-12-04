@@ -330,7 +330,14 @@ export const INK_SETTINGS = {
    * - `pavedShare`: part de la neige sur le dessus des pavés et dalles du sol (piétinés); leurs
    *   joints la prennent entière; `pavedPatch`: mailles par mètre des plaques de neige d'un
    *   dallage (0,45: des plaques de 2 m environ).
-   * - `wetShade`: clarté d'un sol détrempé (sol mouillé 1).
+   * - `pavedFine`: mailles par mètre du second bruit qui déchire le bord des plaques (il coupe
+   *   les pierres en travers: plus de damier pierre par pierre); `pavedFineShare`: son poids.
+   * - `jointLead`: avance de la neige dans les joints d'un dallage et sur les bordures (elle s'y
+   *   loge avant de couvrir les pierres).
+   * - `stoneSplit`: poids du tirage pierre par pierre, et `stoneFrom`: parts de neige entre
+   *   lesquelles il apparaît (plaques franches sous forte neige seulement).
+   * - `wetShade`: clarté d'un sol détrempé (sol mouillé 1); `wetUp`: pente (composante haute de
+   *   la normale) d'une face de pierre ou de dalle qui fonce sous la pluie.
    */
   seasons: {
     snowByLayer: { slab: 0.75, dirt: 0.9, ballast: 0.9, wood: 0, plain: 0 } as Readonly<
@@ -342,7 +349,34 @@ export const INK_SETTINGS = {
     capGain: 1.3,
     pavedShare: 0.8,
     pavedPatch: 0.45,
+    pavedFine: 2.3,
+    pavedFineShare: 0.35,
+    jointLead: 0.3,
+    stoneSplit: 0.14,
+    stoneFrom: [0.8, 1] as const,
     wetShade: 0.74,
+    wetUp: 0.7,
+  },
+
+  /**
+   * Carte d'abri (`abri.ts`): hauteur du dessus de ce qui est bâti, vue d'en haut, autour du
+   * point visé. Elle dit où la neige ne tient pas et où la pluie ne tombe pas (sous un auvent,
+   * un toit, un banc). Dessinée seulement quand il y a de la neige au sol, un sol mouillé ou
+   * quelque chose qui tombe, et seulement quand le point visé s'éloigne de `moveShare` fois son
+   * rayon ou que les tuiles du lieu changent: presque jamais. `size`: côté (points); `margin`:
+   * marge au-delà du rayon de vue (m); `maxRadius`: rayon au plus (m); `depth`: hauteur de la
+   * boîte vue (m, de `below` sous le point visé à `depth - below` au-dessus); `cover`: hauteur
+   * (m) au-dessus d'un point à partir de laquelle il est abrité, et `coverRamp` la marge du fondu.
+   */
+  shelter: {
+    size: 512,
+    margin: 8,
+    maxRadius: 48,
+    depth: 60,
+    below: 20,
+    cover: 0.35,
+    coverRamp: 0.25,
+    moveShare: 0.3,
   },
 
   /**
@@ -350,9 +384,20 @@ export const INK_SETTINGS = {
    * du dedans) et selon l'option graphique des effets (`GRAPHICS_RENDER_SETTINGS.precipitation`).
    * `maxCount`: taille du tampon d'instances, la plus grande précipitation possible; `below`:
    * le pied du volume passe sous le sol du point visé de tant de mètres (un creux voisin);
-   * `flakeRim`: ton du bord d'un flocon (part de sa couleur), qui le détache de la neige au sol.
+   * `flakeRim`: ton du bord d'un flocon (part de sa couleur), qui le détache de la neige au sol,
+   * et `flakeRimFrom`: où commence ce bord (0: centre, 1: pointe du losange); `flakeSizes`:
+   * écart de taille d'un flocon à l'autre (facteurs mini et maxi); `splashSize`: demi-largeur
+   * d'un impact de pluie au sol (m, à plat), `splashGrow`: sa croissance pendant sa durée.
    */
-  precipitation: { maxCount: 1500, below: 1.5, flakeRim: 0.62 },
+  precipitation: {
+    maxCount: 1500,
+    below: 1.5,
+    flakeRim: 0.42,
+    flakeRimFrom: 0.42,
+    flakeSizes: [0.75, 1.3] as const,
+    splashSize: 0.07,
+    splashGrow: 1.8,
+  },
 
   /**
    * Souffle: quand le rendu est saturé (rendu logiciel des tests et du banc: plus de
