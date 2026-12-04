@@ -11230,15 +11230,6 @@
           "pourquoi": "rang 1 du côté sud de l'allée, tourné vers l'autel à l'est: rangs au pas d'un mètre (pas de la fiche du banc), on s'y glisse par le bout depuis l'allée de 3 m, jamais par devant"
         },
         {
-          "id": "eglise-banc-sud-2",
-          "type": "banc-d-eglise",
-          "modele": "church-pew",
-          "x": 9.5,
-          "y": 8,
-          "rotation": 1,
-          "pourquoi": "rang 2 du côté sud de l'allée, tourné vers l'autel à l'est: rangs au pas d'un mètre (pas de la fiche du banc), on s'y glisse par le bout depuis l'allée de 3 m, jamais par devant"
-        },
-        {
           "id": "eglise-banc-sud-3",
           "type": "banc-d-eglise",
           "modele": "church-pew",
