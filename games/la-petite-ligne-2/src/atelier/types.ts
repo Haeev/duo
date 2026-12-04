@@ -541,6 +541,8 @@ export interface CatalogueEntry {
   /** Emprise déclarée en cases de 1 m, façade au sud (`size` de la fiche). */
   readonly emprise: { readonly l: number; readonly p: number };
   readonly solide: boolean;
+  /** `placeable` de la fiche: le joueur le pose et le déplace en mode déco. */
+  readonly deplacable: boolean;
   readonly briques: readonly string[];
   /** Assise réelle (dessus, bord avant depuis le milieu, places) et d'où vient sa hauteur. */
   readonly assise: {

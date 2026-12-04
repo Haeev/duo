@@ -25,7 +25,7 @@ Relevé du 2026-12-04, outil C2 de l'Atelier (`docs/production/atelier.md`). Il 
 
 <!-- relevé produit par pnpm atelier catalogue --releve: début (ne pas retoucher à la main) -->
 
-Relevé produit par `pnpm atelier catalogue --releve`: 167 fiches, **13 erreurs**, **4 alertes**, sur 16 meubles.
+Relevé produit par `pnpm atelier catalogue --releve`: 171 fiches, **12 erreurs**, **4 alertes**, sur 15 meubles.
 
 | Règle | Gravité | Constats | Ce qu’elle vérifie |
 |---|---|---|---|
@@ -39,8 +39,9 @@ Relevé produit par `pnpm atelier catalogue --releve`: 167 fiches, **13 erreurs*
 | `couchage-famille` | alerte | 0 | brique « sleep » hors de la famille des lits, ou lit sans brique « sleep » |
 | `plateau-trop-haut` | erreur | 0 | plateau déclaré plus haut que le modèle: ce qu'on y pose flotte |
 | `plateau-trop-grand` | erreur | 0 | plateau déclaré plus large ou plus profond que le modèle: ce qu'on pose au bord flotte |
-| `taille-famille` | erreur | 1 | mesures du modèle invraisemblables pour sa famille, à côté d'un humain |
+| `taille-famille` | erreur | 0 | mesures du modèle invraisemblables pour sa famille, à côté d'un humain |
 | `taille-nom` | erreur | 0 | mesures du modèle invraisemblables pour ce qu'il est (son nom) |
+| `fixe-deplacable` | erreur | 0 | meuble « placeable » dans une famille réservée aux meubles que le joueur ne déplace pas (« famillesFixes », décision du client du 2026-12-04 pour « pose-au-sol ») |
 | `haut-porte` | alerte | 2 | meuble « haut » plus haut qu'une porte: il ne passerait pas et masque le linteau |
 | `sous-plafond` | erreur | 0 | meuble d'intérieur plus haut que le plafond |
 | `haut-non-declare` | alerte | 2 | meuble d'intérieur plus haut que « seuilHaut » sans le drapeau « tall » de sa règle de pose |
@@ -53,12 +54,6 @@ Famille siege, modèle `chaise-essai` (sans modèle), emprise 1 x 1, 0 pose(s) d
 
 - erreur `sans-modele`: modèle « chaise-essai » absent du manifeste des décors: forme provisoire en jeu (fiche d’essai)
 - erreur `assise-hauteur`: assise à 0,9 m (provisoire), hors de 0,35 à 0,6 m
-
-### `planche-de-quilles` (Planche de quilles)
-
-Famille exterieur, modèle `planche-de-quilles` (4,8 x 1,41 x 0,07), emprise 5 x 2, 1 pose(s) dans Aubrune.
-
-- erreur `taille-famille`: famille « exterieur »: haut de 0,07 m (4 % d'un humain de 1,7 m) pour 0,2 à 3,5 m
 
 ### `table-essai` (Table de ferme)
 

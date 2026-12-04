@@ -25,6 +25,7 @@
   "panneau": {"dit": "ardoise sur chevalet, panneau d'affichage: on le lit par devant", "placement": {"support": "free", "use": {"sides": ["front"]}, "tall": true}},
   "structure": {"dit": "paroi, porte, angle d'une voiture de train: le décor fixe, sans règle de pose", "placement": {"support": "free"}},
   "exterieur": {"dit": "mobilier du dehors (pompe, puits, réverbère, clôture, poulailler): il n'a rien à faire dans une pièce", "placement": {"support": "free", "rooms": ["dehors"]}},
+  "pose-au-sol": {"dit": "posé au sol (planche de jeu, estrade, ponton, caillebotis): à plat sur le sol, de 3 à 20 cm de haut, on marche dessus ou non selon sa fiche; réservé aux meubles que le joueur ne déplace pas (décision du client, 2026-12-04)", "placement": {"support": "free", "use": null}},
   "fete": {"dit": "décor de fête (banderole, lampions, estrade, braséro): dehors", "placement": {"support": "free", "rooms": ["dehors"]}},
   "nature": {"dit": "arbre, rocher, buisson, fleur, ressource à récolter: dehors", "placement": {"support": "free", "rooms": ["dehors"]}}
  }

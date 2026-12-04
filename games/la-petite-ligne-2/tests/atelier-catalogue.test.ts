@@ -79,6 +79,35 @@ describe('atelier: catalogue des meubles', () => {
     expect(regles('seau-factice', sans)).toEqual(['sans-modele']);
   });
 
+  it('la famille « posé au sol » refuse le trop haut, le trop bas, le trop large et le déplaçable', () => {
+    // Décision du client (2026-12-04): de 3 à 20 cm de haut, jamais déplaçable par le joueur.
+    const plancher = (id: string, placeable: boolean, modele: { w: number; d: number; h: number }) =>
+      avec(
+        id,
+        {
+          name: 'Plancher factice',
+          model: `modele-${id}`,
+          size: { w: 5, h: 2 },
+          solid: false,
+          placeable,
+          bricks: [],
+          placement: { family: 'pose-au-sol' },
+        },
+        modele,
+      );
+    const juste = { w: 4.8, d: 1.4, h: 0.07 };
+    expect(regles('plancher-juste', plancher('plancher-juste', false, juste))).toEqual([]);
+    expect(regles('plancher-mobile', plancher('plancher-mobile', true, juste))).toEqual([
+      'fixe-deplacable',
+    ]);
+    for (const [id, modele] of [
+      ['plancher-haut', { ...juste, h: 0.3 }],
+      ['plancher-bas', { ...juste, h: 0.01 }],
+      ['plancher-large', { w: 5, d: 4.5, h: 0.07 }],
+    ] as const)
+      expect(regles(id, plancher(id, false, modele)), id).toContain('taille-famille');
+  });
+
   it('le contrôle se tait sur une fiche juste', () => {
     const d = avec(
       'tabouret-factice',
