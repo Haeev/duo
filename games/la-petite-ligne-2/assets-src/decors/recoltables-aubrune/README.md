@@ -237,3 +237,16 @@ Dans `decors_revue3.py` (sortes `coursier-encastre`, `foyer-de-forge`, `enseigne
 | `reeds`              | `roseaux` (nature)                                     | 1 x 1   | 1,73 m  |
 | `water-lilies-small` | `nenuphars-petits` (nature, flottant)                  | 1 x 1   | 0,03 m  |
 | `water-lilies-large` | `nenuphars-larges` (nature, flottant)                  | 2 x 2   | 0,08 m  |
+
+## Quatrième revue visuelle (2026-12-05): coursier, enseigne de forge, étage du moulin
+
+`decors_revue4.py` (sortes `tremie-du-moulin`, `trappe-a-sacs`) donne l'étage du moulin que réclame le manque n° 5 de `docs/jeux/jeu-1/refonte/revue-visuelle-4-2026-12-05.md`; le coursier (N1) et l'enseigne de forge (illisible à la caméra du jeu) sont retouchés dans `decors_revue3.py`, mêmes identifiants, mêmes fiches, mêmes emprises et origines. Rien n'est posé sur le plan. Captures: `docs/jeux/jeu-1/refonte/captures/modeles-revue-4-2026-12-05/`.
+
+| Modèle          | Fiche (famille de pose)                                | Emprise | Hauteur |
+| --------------- | ------------------------------------------------------ | ------- | ------- |
+| `mill-flume`    | `goulotte-du-moulin` (structure, origine: axe de roue) | 5 x 3   | 1,70 m  |
+| `forge-sign`    | `enseigne-de-forge` (mural dehors, mur en z = -0,5)    | 1 x 1   | 3,16 m  |
+| `grain-hopper`  | `tremie-du-moulin` (poste)                             | 1 x 1   | 1,16 m  |
+| `sack-trapdoor` | `trappe-a-sacs` (installation, grenier)                | 1 x 1   | 1,98 m  |
+
+Piège vu: la roue qui tourne au pignon sud du moulin est la pièce `roue` du bâtiment (`batiments-aubrune`, 5 m, aubes de 0,29 à 1,31 m du nu du mur), pas le repère `mill-wheel` (masqué par le moulin: son `sink` n'a pas d'effet). Le coursier se cale donc sur la roue du bâtiment (cotes mesurées sur `moulin.glb`, constantes `ROUE_*` de `decors_revue3.py`). La vanne reste dans l'emprise de 5 m (x >= -2,5): elle est à 0,8 m en amont de l'entrée des aubes dans l'eau, sous le cercle des aubes (16 cm de jeu, vanne levée).

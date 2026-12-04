@@ -4568,20 +4568,20 @@
       }
     },
     "forge-sign": {
-      "bottom": 2.1722,
+      "bottom": 2.1623,
       "budget": 300,
       "family": "mobilier",
       "file": "aubrune-mobilier.glb",
-      "pourquoi": "enseigne de forge en fer: platine au mur, potence de 0,95 m à 2,78 m et sa jambe de force, fer à cheval forgé de 50 cm pendu par un anneau, branches en bas, bas à 2,12 m",
+      "pourquoi": "enseigne de forge en fer (revue n° 4: lisible depuis la rue à la caméra du jeu): platine au mur, potence de fer plat de 0,95 m à 3,05 m et sa jambe de force, fer à cheval de 0,82 m pendu par un anneau, branches en bas, bas à 2,16 m",
       "size": {
-        "d": 0.995,
-        "h": 2.85,
+        "d": 0.98,
+        "h": 3.16,
         "w": 0.12
       },
       "source": "recoltables-aubrune",
-      "triangles": 264,
+      "triangles": 224,
       "trianglesParMateriau": {
-        "metal": 264
+        "metal": 224
       }
     },
     "four": {
@@ -4730,6 +4730,24 @@
       "trianglesParMateriau": {
         "bois": 272,
         "metal": 60
+      }
+    },
+    "grain-hopper": {
+      "bottom": 0.0,
+      "budget": 400,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "trémie du grenier du moulin: pyramide renversée de planches de 0,92 m, bord à 1,16 m (on y vide un sac), blé au ras, sur la ceinture d'un bâti de quatre pieds; goulotte de planches vers le coin nord-est, qui entre dans le plancher par un chevêtre et descend aux meules",
+      "size": {
+        "d": 0.92,
+        "h": 1.16,
+        "w": 0.92
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 208,
+      "trianglesParMateriau": {
+        "bois": 202,
+        "pierre": 6
       }
     },
     "great-oak-tree": {
@@ -5454,18 +5472,18 @@
       "budget": 700,
       "family": "mobilier",
       "file": "aubrune-mobilier.glb",
-      "pourquoi": "coursier encastré du moulin (revue n° 3, L1: l'auge de planches se lisait posée sur l'eau): deux joues basses de moellons gris des berges, arasées au niveau du pré, qui resserrent le canal de 2,24 m à 1,40 m sous la roue; aucun fond ni plan d'eau, l'eau est celle du bief; vanne de chêne levée en amont, crémaillère et treuil à manivelle; origine au pied de l'axe de la roue, sur le fond du bief",
+      "pourquoi": "coursier du moulin (revue n° 4, N1): le mur du moulin tient le canal au nord; au sud, une joue en quai de la pierre de l'assise de la berge, arasée à son niveau, à 0,15 m des aubes de la roue du pignon; vanne de chêne levée en amont, du mur à la joue, colonne de manoeuvre et manivelle sur la joue; ni fond ni plan d'eau, l'eau est celle du bief; origine au pied de l'axe de la roue, sur le fond du bief",
       "size": {
-        "d": 2.98,
-        "h": 1.86,
-        "w": 4.923
+        "d": 2.94,
+        "h": 1.7,
+        "w": 4.926
       },
       "source": "recoltables-aubrune",
-      "triangles": 556,
+      "triangles": 382,
       "trianglesParMateriau": {
-        "bois": 144,
-        "metal": 76,
-        "moellon": 336
+        "bois": 136,
+        "metal": 78,
+        "moellon": 168
       }
     },
     "mill-shaft": {
@@ -6545,6 +6563,26 @@
       "triangles": 114,
       "trianglesParMateriau": {
         "etoffe": 114
+      }
+    },
+    "sack-trapdoor": {
+      "bottom": 0.0,
+      "budget": 500,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "trappe à sacs du grenier du moulin: trou de 0,66 m cerné d'un chevêtre, abattant relevé contre le bord nord, potence de chêne au bord ouest (bras à 1,90 m), poulie dans sa chape, corde au taquet et sac qui monte",
+      "size": {
+        "d": 0.869,
+        "h": 1.98,
+        "w": 0.9
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 346,
+      "trianglesParMateriau": {
+        "bois": 174,
+        "etoffe": 110,
+        "metal": 56,
+        "pierre": 6
       }
     },
     "sawhorse": {

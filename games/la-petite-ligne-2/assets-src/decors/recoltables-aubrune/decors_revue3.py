@@ -95,47 +95,107 @@ def _lerp(p, q, t):
 
 
 # ---------------------------------------------------------------------- coursier encastré
-def _joue(s: Atelier, ctx, cote):
-    """Une joue de moellons le long du canal, côté `cote` (+1 sud, -1 nord). Parement intérieur sur
-    la ligne `bord`, épaisseur 0,34 m vers le dehors; deux assises par tronçon et un couronnement en
-    blocs d'environ 55 cm qui déborde de 3 cm côté eau. Joints de 3 mm."""
-    pierre = ctx.tons("pierre_berge")
-    bord = [(x, cote * z) for x, z in ((-2.45, 1.12), (-1.85, 0.70), (1.35, 0.70), (2.45, 1.02))]
+# Revue n° 4 (N1): la roue qui tourne au pignon sud est celle du moulin (`batiments-aubrune`, pièce
+# « roue » de 5 m, axe à 1,90 m au-dessus du seuil, aubes de 0,29 à 1,31 m du nu du mur), pas le
+# repère `mill-wheel` (masqué par le bâtiment). Mesurée sur `moulin.glb`, dans le repère du coursier
+# (origine sur le fond, 0,62 m sous le seuil): aubes de z = -1,31 à -0,29, cercle des aubes de rayon
+# 2,74 autour de (x 0, y 2,52), nu du mur en z = -1,50. Le mur du moulin tient le canal au nord.
+ROUE_Z = (-1.31, -0.29)
+ROUE_AXE = (0.0, 2.52)
+ROUE_R = 2.74
+# Parement de la joue sud: 15 cm des aubes au droit de la roue, évasé en amont et en aval.
+BORD_SUD = ((-2.45, 0.10), (-1.75, -0.14), (1.45, -0.14), (2.45, 0.12))
+# Dos de la joue: elle s'étend jusqu'à l'assise maçonnée de la berge (sol `batiment`, z >= 1,40),
+# arasée à son niveau (seuil = 0,62 au-dessus de l'origine), 5 cm sous elle.
+DOS = 1.45
+ARASE = 0.63
+XV = -2.38  # vanne: au plus loin en amont dans l'emprise (x >= -2,5) et sous le cercle des aubes
+
+
+def _prisme_poly(s: Atelier, poly, y0, y1, mat, couleur, dessus=None, sans_bas=True):
+    """Prisme droit sur un polygone convexe `poly` de points (x, z), de y0 à y1."""
+    n = len(poly)
+    v = [(x, y0, z) for x, z in poly] + [(x, y1, z) for x, z in poly]
+    faces = [tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    if not sans_bas:
+        faces.append(tuple(range(n)))
+    cx = sum(p[0] for p in poly) / n
+    cz = sum(p[1] for p in poly) / n
+    s.morceau(v, faces, mat, couleur, dessus=dessus, coeur=(cx, (y0 + y1) / 2, cz))
+
+
+def _coupe(poly, a, b):
+    """Garde la partie du polygone `poly` à gauche de la droite orientée a -> b (Sutherland-Hodgman)."""
+    def cote(p):
+        return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+
+    out = []
+    for i, p in enumerate(poly):
+        q = poly[(i + 1) % len(poly)]
+        cp, cq = cote(p), cote(q)
+        if cp >= 0:
+            out.append(p)
+        if (cp >= 0) != (cq >= 0):
+            t = cp / (cp - cq)
+            out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    return out
+
+
+def _aire(poly):
+    return abs(sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(poly, poly[1:] + poly[:1]))) / 2
+
+
+def _joue_sud(s: Atelier, ctx):
+    """Joue sud en quai de pierre, de la même matière que l'assise de la berge: deux assises sur le
+    canal, un couronnement en blocs de 55 cm qui déborde de 3 cm côté eau, puis un dallage en rangs
+    décalés jusqu'au dos, tout arasé à `ARASE`. Joints de 3 mm."""
+    pierre = ctx.tons("pierre_assise")
+    bord = list(BORD_SUD)
     normales = []
     for p, q in zip(bord, bord[1:]):
         dx, dz = q[0] - p[0], q[1] - p[1]
         n = math.hypot(dx, dz)
         nx, nz = -dz / n, dx / n
-        if (nz > 0) != (cote > 0):
+        if nz < 0:
             nx, nz = -nx, -nz
         normales.append((nx, nz))
-    E = 0.34
-    dedans, dehors = bord, _parallele(bord, normales, E)
-    # Le dehors descend en talus perreyé jusqu'au fond (35 cm de fruit, borné à l'emprise de 3 m):
-    # la joue se lit comme la berge maçonnée, pas comme un mur dressé au milieu de l'eau.
-    pied = [(x, max(-1.49, min(1.49, z))) for x, z in _parallele(bord, normales, E + 0.35)]
-    mi = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(dehors, pied)]
-    c_in, c_out = _parallele(bord, normales, -0.03), _parallele(bord, normales, E + 0.01)
-    assises = ((0.0, 0.3, pierre[3], pied, mi), (0.302, 0.6, pierre[1], mi, dehors))
+    c_in, c_out = _parallele(bord, normales, -0.03), _parallele(bord, normales, 0.34)
+    assises = ((0.0, 0.28, pierre[3]), (0.282, 0.56, pierre[1]))
     for k in range(3):
         L = math.hypot(bord[k + 1][0] - bord[k][0], bord[k + 1][1] - bord[k][1])
         e = 0.0015 / L
-        for y0, y1, c, bas, haut in assises:
-            ia, ib = _lerp(dedans[k], dedans[k + 1], e), _lerp(dedans[k], dedans[k + 1], 1 - e)
-            v = [(ia[0], y0, ia[1]), (ib[0], y0, ib[1])]
-            for ligne, y in ((bas, y0), (haut, y1)):
-                pa, pb = _lerp(ligne[k], ligne[k + 1], e), _lerp(ligne[k], ligne[k + 1], 1 - e)
-                v += [(pb[0], y, pb[1]), (pa[0], y, pa[1])]
-            v += [(ia[0], y1, ia[1]), (ib[0], y1, ib[1])]
-            # 0-1: parement au pied, 2-3: talus au pied, 4-5: talus en haut, 6-7: parement en haut.
-            faces = [(0, 1, 7, 6), (2, 3, 5, 4), (6, 7, 4, 5), (0, 6, 5, 3), (1, 2, 4, 7)]
-            s.morceau(v, faces, "moellon", c, dessus=pierre[2] if y0 > 0 else None)
+        ia, ib = _lerp(bord[k], bord[k + 1], e), _lerp(bord[k], bord[k + 1], 1 - e)
+        quad = [ia, ib, (ib[0], DOS), (ia[0], DOS)]
+        for y0, y1, c in assises:
+            _prisme_poly(s, quad, y0, y1, "moellon", c, dessus=pierre[0])
+        # Couronnement: blocs d'environ 55 cm le long du parement.
         nb = max(1, round(L / 0.55))
         for i in range(nb):
             t0, t1 = i / nb + e, (i + 1) / nb - e
             bloc = [_lerp(c_in[k], c_in[k + 1], t0), _lerp(c_in[k], c_in[k + 1], t1),
                     _lerp(c_out[k], c_out[k + 1], t1), _lerp(c_out[k], c_out[k + 1], t0)]
-            _prisme_plan(s, bloc, 0.602, 0.67, "moellon", pierre[(i + k) % 2 * 2], dessus=pierre[2], sans_bas=False)
+            _prisme_poly(s, bloc, 0.562, ARASE, "moellon", pierre[(i + k) % 2 * 2], dessus=pierre[(i + k) % 2 * 2], sans_bas=False)
+    # Dallage: rangs de 32 cm, dalles de 50 cm décalées d'un rang à l'autre, coupées par le dos du
+    # couronnement (3 mm de joint).
+    bornes = [(x, z + 0.003) for x, z in c_out]
+    rangs = (0.2, 0.52, 0.84, 1.16, DOS)
+    for r in range(len(rangs) - 1):
+        za, zb = rangs[r] + (0.0015 if r else 0.0), rangs[r + 1] - 0.0015
+        x = -2.45 - (0.25 if r % 2 else 0.0)
+        i = 0
+        while x < 2.45:
+            xa, xb = max(x, -2.45) + 0.0015, min(x + 0.5, 2.45) - 0.0015
+            poly = [(xa, za), (xb, za), (xb, zb), (xa, zb)]
+            for p, q in zip(bornes, bornes[1:]):
+                if poly:
+                    # Garder le côté du dos (+z): droite orientée de q vers p.
+                    poly = _coupe(poly, q, p)
+            if len(poly) >= 3 and _aire(poly) > 0.006:
+                ton_dalle = pierre[(i * 3 + r) % 3]
+                _prisme_poly(s, poly, 0.562, ARASE - 0.002, "moellon", ton_dalle, dessus=ton_dalle)
+            x += 0.5
+            i += 1
+    return c_in
 
 
 def _coursier_encastre(s: Atelier, ctx):
@@ -143,35 +203,39 @@ def _coursier_encastre(s: Atelier, ctx):
     sombre = ctx.un("bois_sombre")
     clair = ctx.un("bois_clair")
     fer = ctx.tons("fer")
-    for cote in (-1, 1):
-        _joue(s, ctx, cote)
-    XV = -1.6
-    # Poteaux de chêne plantés dans le fond le long des joues, sous le débord du couronnement (2 mm):
-    # la vanne court entre eux.
-    for sz in (-1, 1):
-        za, zb = sorted((sz * 0.535, sz * 0.668))
-        boite(s, XV - 0.07, XV + 0.07, 0.0, 1.55, za, zb, "bois", sombre, tremble=0.0, sans="y-", dessus=clair)
-    # Chapeau en deux moises, une fente de 6 cm au milieu pour la crémaillère.
-    for sz in (-1, 1):
-        za, zb = sorted((sz * 0.03, sz * 0.84))
-        boite(s, XV - 0.08, XV + 0.08, 1.552, 1.67, za, zb, "bois", bois[0], tremble=0.0, sans="", dessus=clair)
-    # Vanne: quatre planches de chêne grisé, levée (bas à 0,40 m, l'eau à 0,32), deux bandes de fer.
-    for k, (za, zb) in enumerate(((-0.533, -0.268), (-0.266, -0.001), (0.001, 0.266), (0.268, 0.533))):
-        boite(s, XV - 0.03, XV + 0.03, 0.40, 1.05, za, zb, "bois", bois[(k + 1) % len(bois)], tremble=0.0, sans="")
-    for y in (0.5, 0.92):
-        boite(s, XV + 0.031, XV + 0.045, y, y + 0.06, -0.52, 0.52, "metal", fer[0], tremble=0.0, sans="")
-    # Crémaillère: barre de chêne de la vanne au-dessus du chapeau, par la fente.
-    boite(s, XV - 0.02, XV + 0.02, 1.048, 1.86, -0.02, 0.02, "bois", bois[1], tremble=0.0, sans="")
-    # Treuil: deux paliers sur le chapeau, l'arbre de fer entre eux (bouts pris dans les paliers),
-    # le bout sud sort pour la manivelle.
-    XA, YA = XV + 0.07, 1.74
-    for sz in (-1, 1):
-        za, zb = sorted((sz * 0.3, sz * 0.4))
-        boite(s, XA - 0.05, XA + 0.05, 1.67, 1.79, za, zb, "bois", sombre, tremble=0.0, sans="y-")
-    barre(s, (XA, YA, -0.37), (XA, YA, 0.37), 0.025, 6, "metal", fer[1])
-    barre(s, (XA, YA, 0.37), (XA, YA, 0.52), 0.02, 6, "metal", fer[1], bouts=(False, True))
-    barre(s, (XA, YA, 0.52), (XA, YA - 0.16, 0.52), 0.016, 5, "metal", fer[1])
-    barre(s, (XA, YA - 0.16, 0.5), (XA, YA - 0.16, 0.64), 0.022, 6, "bois", clair)
+    clair_fer = ctx.un("fer_clair")
+    c_in = _joue_sud(s, ctx)
+    # Face de la joue (couronnement compris) au droit de la vanne.
+    t = (XV - c_in[0][0]) / (c_in[1][0] - c_in[0][0])
+    z_joue = c_in[0][1] + (c_in[1][1] - c_in[0][1]) * t
+    zn0, zn1 = -1.49, -1.39  # poteau nord, contre le nu du mur
+    zs0, zs1 = z_joue - 0.102, z_joue - 0.002  # poteau sud, contre la joue (2 mm du couronnement)
+    for za, zb in ((zn0, zn1), (zs0, zs1)):
+        boite(s, XV - 0.07, XV + 0.07, 0.0, 0.86, za, zb, "bois", sombre, tremble=0.0, sans="y-", dessus=clair)
+    # Vanne levée: cinq planches de chêne grisé entre les poteaux, bas à 0,40 m (l'eau à 0,32 passe
+    # dessous); deux bandes de fer côté aval.
+    za, zb = zn1 + 0.002, zs0 - 0.002
+    n = 5
+    pas = (zb - za) / n
+    for k in range(n):
+        boite(s, XV - 0.03, XV + 0.03, 0.40, 0.82, za + k * pas + 0.001, za + (k + 1) * pas - 0.001, "bois", bois[(k + 1) % len(bois)], tremble=0.0, sans="")
+    for y in (0.47, 0.73):
+        boite(s, XV + 0.031, XV + 0.045, y, y + 0.06, za + 0.02, zb - 0.02, "metal", fer[0], tremble=0.0, sans="")
+    # Chapeau en deux moises posées sur les poteaux, la fente de la crémaillère entre elles.
+    zc = -0.16  # crémaillère, entre les aubes (z <= -0,29) et le poteau sud
+    for z0, z1 in ((zn0, zc - 0.025), (zc + 0.025, zs1)):
+        boite(s, XV - 0.08, XV + 0.08, 0.862, 0.96, z0, z1, "bois", bois[0], tremble=0.0, sans="", dessus=clair)
+    # Crémaillère: barre de chêne du haut de la vanne jusque dans la colonne de manoeuvre.
+    boite(s, XV - 0.02, XV + 0.02, 0.81, 1.30, zc - 0.02, zc + 0.02, "bois", bois[1], tremble=0.0, sans="")
+    # Colonne de manoeuvre en fonte sur le chapeau, à cheval sur la fente, hors du plan des aubes.
+    boite(s, XV - 0.07, XV + 0.07, 0.962, 1.66, zc - 0.06, zc + 0.06, "metal", fer[0], tremble=0.0, sans="y-", dessus=clair_fer)
+    boite(s, XV - 0.09, XV + 0.09, 1.662, 1.70, zc - 0.08, zc + 0.08, "metal", fer[1], tremble=0.0, sans="", dessus=clair_fer)
+    # Arbre du pignon vers le sud, au-dessus de la joue; manivelle au bout, à 0,8 m au-dessus du
+    # dallage: on la tourne debout sur la joue.
+    ya = 1.56
+    barre(s, (XV, ya, zc + 0.03), (XV, ya, 0.42), 0.022, 6, "metal", fer[1], bouts=(False, True))
+    barre(s, (XV, ya, 0.42), (XV, ya - 0.17, 0.42), 0.016, 5, "metal", fer[1])
+    barre(s, (XV, ya - 0.17, 0.40), (XV, ya - 0.17, 0.54), 0.022, 6, "bois", clair)
     return {}
 
 
@@ -222,46 +286,52 @@ def _foyer_forge(s: Atelier, ctx):
 
 # ---------------------------------------------------------------------- enseigne de forge
 def _enseigne_forge(s: Atelier, ctx):
+    """Revue n° 4: le fer de 50 cm n'était qu'une volute à la caméra du jeu (18 m de large). Fer à
+    cheval de 0,82 m, bande de 13 cm et 8 cm d'épaisseur, bas à 2,15 m (on passe dessous); potence
+    de fer plat de 6 x 5 cm à 3,05 m, jambe de force de 5 cm. Mêmes champs de pose: 12 cm le long
+    du mur, 0,98 m de saillie, dos au mur en z = -0,5."""
     fer = ctx.tons("fer")
     clair = ctx.un("fer_clair")
     # Platine scellée au mur (dos fermé contre le mur en z = -0,5).
-    boite(s, -0.06, 0.06, 2.3, 2.85, -0.5, -0.47, "metal", fer[0], tremble=0.0, sans="", dessus=clair)
-    # Potence: bras de fer plat à 2,78 m, jambe de force du bas de la platine au bras.
-    boite(s, -0.018, 0.018, 2.76, 2.8, -0.471, 0.44, "metal", fer[1], tremble=0.0, sans="", dessus=clair)
-    barre(s, (0.0, 2.36, -0.475), (0.0, 2.765, -0.13), 0.014, 4, "metal", fer[1], bouts=(True, True))
+    boite(s, -0.06, 0.06, 2.72, 3.16, -0.5, -0.46, "metal", fer[0], tremble=0.0, sans="", dessus=clair)
+    # Potence: bras de fer plat, jambe de force du bas de la platine au bras.
+    yb = 3.05
+    boite(s, -0.025, 0.025, yb - 0.03, yb + 0.03, -0.461, 0.44, "metal", fer[1], tremble=0.0, sans="", dessus=clair)
+    barre(s, (0.0, 2.78, -0.465), (0.0, yb - 0.025, -0.12), 0.025, 6, "metal", fer[1], bouts=(True, True))
     # Bout du bras roulé en volute: une boule de fer.
-    s.octa(0.035, 0.035, 0.035, at(0.0, 2.78, 0.46), "metal", fer[0])
-    # Anneau de suspension (deux brins du bras au haut du fer).
-    zc = 0.2
-    barre(s, (0.0, 2.761, zc - 0.03), (0.0, 2.62, zc), 0.008, 4, "metal", fer[1])
-    barre(s, (0.0, 2.761, zc + 0.03), (0.0, 2.62, zc), 0.008, 4, "metal", fer[1])
-    # Fer à cheval de fer forgé, branches vers le bas: bande de 7 cm, 3 cm d'épaisseur (en x), dans
-    # le plan (z, y), lu de profil depuis la rue. Arc de 300 degrés autour du centre.
-    cy, R, r = 2.38, 0.24, 0.17
-    n = 12
+    s.octa(0.05, 0.05, 0.05, at(0.0, yb, 0.43), "metal", fer[0])
+    # Fer à cheval, branches vers le bas, dans le plan (z, y): lu de profil depuis la rue. Arc de 300
+    # degrés autour du centre, branches un peu évasées vers le bas, comme un vrai fer.
+    zc, cy, R, r, ep = 0.03, 2.50, 0.39, 0.26, 0.04
+    n = 14
     a0, a1 = math.radians(-60), math.radians(240)
     ext, intr = [], []
     for i in range(n + 1):
         a = a0 + (a1 - a0) * i / n
-        # Branches un peu évasées vers le bas, comme un vrai fer.
         k = 1.0 + 0.06 * max(0.0, -math.sin(a))
         ext.append((zc + math.cos(a) * R * k, cy + math.sin(a) * R))
         intr.append((zc + math.cos(a) * r * k, cy + math.sin(a) * r))
     for i in range(n):
         quad = [ext[i], ext[i + 1], intr[i + 1], intr[i]]
-        v = [(-0.015, y, z) for z, y in quad] + [(0.015, y, z) for z, y in quad]
+        v = [(-ep, y, z) for z, y in quad] + [(ep, y, z) for z, y in quad]
         faces = [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6)]
         if i == 0:
             faces.append((3, 0, 4, 7))
         if i == n - 1:
             faces.append((1, 2, 6, 5))
-        s.morceau(v, faces, "metal", fer[0] if i % 2 == 0 else fer[1], coeur=(0.0, (quad[0][1] + quad[2][1]) / 2, (quad[0][0] + quad[2][0]) / 2))
-    # Six étampes (trous des clous) en fer clair sur les deux faces.
-    for i in (2, 4, 5, 7, 8, 10):
+        s.morceau(v, faces, "metal", fer[0] if i % 2 == 0 else fer[1], dessus=clair, coeur=(0.0, (quad[0][1] + quad[2][1]) / 2, (quad[0][0] + quad[2][0]) / 2))
+    # Anneau de suspension: deux brins du bras au haut du fer (pris dans l'un et dans l'autre).
+    for dz in (-0.05, 0.05):
+        barre(s, (0.0, yb - 0.029, zc + dz), (0.0, cy + R - 0.02, zc), 0.012, 4, "metal", fer[1])
+    # Huit étampes (trous des clous): carrés de fer clair plaqués à 1 mm des deux faces.
+    for i in (1, 3, 4, 6, 8, 10, 11, 13):
         a = a0 + (a1 - a0) * (i + 0.5) / n
         rr = (R + r) / 2
+        k = 1.0 + 0.06 * max(0.0, -math.sin(a))
+        y, z, d = cy + math.sin(a) * rr, zc + math.cos(a) * rr * k, 0.022
         for sx in (-1, 1):
-            s.octa(0.006, 0.014, 0.014, at(sx * 0.0155, cy + math.sin(a) * rr, zc + math.cos(a) * rr), "metal", clair)
+            x = sx * (ep + 0.001)
+            s.morceau([(x, y - d, z - d), (x, y - d, z + d), (x, y + d, z + d), (x, y + d, z - d)], [(0, 1, 2, 3)], "metal", clair, coeur=(0.0, y, z))
     return {}
 
 

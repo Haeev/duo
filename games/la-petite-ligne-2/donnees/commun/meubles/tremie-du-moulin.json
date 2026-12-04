@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "tremie-du-moulin",
+  "name": "Trémie du moulin",
+  "model": "grain-hopper",
+  "pourquoi": "Au grenier, au-dessus des meules: on y vide les sacs montés par la trappe, le grain descend aux meules. Pyramide de planches, bord à 1,16 m, sur un bâti. La goulotte entre dans le plancher au coin nord-est de la case: en rotation 0, la poser dans la case au sud-ouest de l'axe des meules, elle tombe dans leur trémie.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "poste"
+  }
+}

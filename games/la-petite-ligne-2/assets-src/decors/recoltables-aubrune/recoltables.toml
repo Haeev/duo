@@ -305,6 +305,9 @@ ballast = ["#9C958A", "#8A8378", "#ABA498"]
 # (`RELIEF_SETTINGS.bank.stoneColors`); brique sombre et charbon du foyer de forge.
 pierre_berge = ["#B9B2A0", "#9C9484", "#CFC8B4", "#8F8A7C"]
 brique_forge = ["#7A3E2C", "#6A3526", "#874632"]
+# Revue n° 4 (N1): la joue du coursier prend la pierre de l'assise maçonnée de la berge (sol
+# `batiment`, `#a59b8c` dans `reglages-tuiles.ts`): dessus de trois tons voisins, parement plus sombre.
+pierre_assise = ["#A59B8C", "#9A9081", "#AEA495", "#8C8274"]
 charbon = ["#2E2A28", "#3A3430"]
 # Tapis long (revue n° 3, L9): ocre, vert profond, bordure sombre, ocre clair au centre.
 tapis_chemin = ["#C9923F", "#3F6453", "#2B3A32", "#D8A957"]
@@ -2212,7 +2215,7 @@ famille = "mobilier"
 sorte = "coursier-encastre"
 graine = 2109
 budget = 700
-pourquoi = "coursier encastré du moulin (revue n° 3, L1: l'auge de planches se lisait posée sur l'eau): deux joues basses de moellons gris des berges, arasées au niveau du pré, qui resserrent le canal de 2,24 m à 1,40 m sous la roue; aucun fond ni plan d'eau, l'eau est celle du bief; vanne de chêne levée en amont, crémaillère et treuil à manivelle; origine au pied de l'axe de la roue, sur le fond du bief"
+pourquoi = "coursier du moulin (revue n° 4, N1): le mur du moulin tient le canal au nord; au sud, une joue en quai de la pierre de l'assise de la berge, arasée à son niveau, à 0,15 m des aubes de la roue du pignon; vanne de chêne levée en amont, du mur à la joue, colonne de manoeuvre et manivelle sur la joue; ni fond ni plan d'eau, l'eau est celle du bief; origine au pied de l'axe de la roue, sur le fond du bief"
 
 [[modeles]]
 id = "switch-lever"
@@ -2305,4 +2308,22 @@ sorte = "enseigne-de-forge"
 appui = "mur"
 graine = 2403
 budget = 300
-pourquoi = "enseigne de forge en fer: platine au mur, potence de 0,95 m à 2,78 m et sa jambe de force, fer à cheval forgé de 50 cm pendu par un anneau, branches en bas, bas à 2,12 m"
+pourquoi = "enseigne de forge en fer (revue n° 4: lisible depuis la rue à la caméra du jeu): platine au mur, potence de fer plat de 0,95 m à 3,05 m et sa jambe de force, fer à cheval de 0,82 m pendu par un anneau, branches en bas, bas à 2,16 m"
+
+# Revue n° 4 (2026-12-05, `decors_revue4.py`): fiches `tremie-du-moulin` et `trappe-a-sacs`, à
+# l'étage du moulin. Rien n'est posé sur le plan.
+[[modeles]]
+id = "grain-hopper"
+famille = "mobilier"
+sorte = "tremie-du-moulin"
+graine = 2501
+budget = 400
+pourquoi = "trémie du grenier du moulin: pyramide renversée de planches de 0,92 m, bord à 1,16 m (on y vide un sac), blé au ras, sur la ceinture d'un bâti de quatre pieds; goulotte de planches vers le coin nord-est, qui entre dans le plancher par un chevêtre et descend aux meules"
+
+[[modeles]]
+id = "sack-trapdoor"
+famille = "mobilier"
+sorte = "trappe-a-sacs"
+graine = 2503
+budget = 500
+pourquoi = "trappe à sacs du grenier du moulin: trou de 0,66 m cerné d'un chevêtre, abattant relevé contre le bord nord, potence de chêne au bord ouest (bras à 1,90 m), poulie dans sa chape, corde au taquet et sac qui monte"

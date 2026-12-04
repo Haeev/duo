@@ -452,3 +452,13 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Eau des grands lieux (`reglages-relief.ts`): surface à -0,30 m, fond à -0,62 m; un modèle non flottant posé dans l'eau a son origine sur le fond (l'eau est à +0,32 au-dessus). La roue `mill-wheel` a ses piles à z = 1,05 à 1,65 et le bas des jantes à 0,52 m: elle ne trempe pas dans le bief.
 - Les tapis du café paraissent translucides dans le rendu (damier vu au travers), même opaques et brique: c'est le rendu, pas le modèle (le même tapis est opaque sur le plancher de la maison).
 - Les mesures des modèles alimentent le catalogue de l'Atelier (`pnpm atelier catalogue --controle`: plages par famille, « nature » 7 m au plus) et son index versionné (`pnpm atelier catalogue --index`, testé par `tests/atelier-catalogue.test.ts`).
+
+## Coursier, enseigne et étage du moulin (revue 4, vérifié le 2026-12-04)
+
+- La roue visible au pignon sud du moulin est la pièce `roue` du bâtiment (`moulin.glb`: 5 m, axe à 1,90 m, aubes de 0,29 à 1,31 m du nu du mur), pas le repère `mill-wheel`, masqué par `landmarkShown` (portée `sameAs` autour des bâtiments): son `sink` ne change rien. Toujours mesurer ce qui se voit (Blender sur le GLB du bâtiment) avant de caler une pièce voisine.
+- Jeu d'une pièce tournante: rayon balayé par tranche de z sur les sommets du GLB, contre des points semés sur les triangles de l'autre modèle (`jeu_roue.py` du scratchpad, 30 lignes).
+- `construire.py` ici ne refait pas les GLB commités à l'octet près (bruit de 1e-4 m sur ~30 noeuds de 7 fichiers): rendre ceux qu'on ne touche pas par `git checkout`, et prévenir que le GLB qu'on livre porte ce bruit sur ses autres noeuds. Le manifeste sort non formaté: `pnpm exec prettier --write assets/commun/decors/decors.json`.
+- Une pièce qui « s'enfonce par un bout » dans un volume ouvert (goulotte sous une trémie) est vue « traverse » et « trou »: prisme coupé de niveau, 2 mm sous le fond. Deux pièces plaquées sur la même face (penture et barre d'un abattant) aussi: les décaler en hauteur.
+- Joue de canal qui doit se fondre dans un sol du lieu: même teinte que la nature du sol (`reglages-tuiles.ts`), même niveau (arase = niveau du sol au-dessus de l'origine), et l'étendre jusqu'au bord de ce sol: sinon un filet de berge reste entre les deux.
+- `atelier appliquer --lieu <intérieur> '[{op: poser...}]'` puis `planche`: essai en mémoire pour juger un meuble dans sa pièce sans rien écrire; `reinitialiser` à la fin.
+
