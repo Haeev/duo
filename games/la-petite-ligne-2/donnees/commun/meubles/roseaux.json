@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "roseaux",
+  "name": "Roseaux",
+  "model": "reeds",
+  "pourquoi": "Touffe de roseaux et de massettes de 1,6 à 2 m sur 1,1 m de large: les têtes brunes (26 cm) montent à 1,6 à 1,95 m, à la hauteur d'un homme, comme au bord d'une vraie eau; les feuilles en lames de 1 à 1,5 m retombent vers le dehors. Décor inerte (aucune récolte), non solide: on les traverse en les écartant.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "nature"
+  }
+}

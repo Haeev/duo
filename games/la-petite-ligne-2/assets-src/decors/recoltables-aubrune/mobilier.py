@@ -32,6 +32,7 @@ from amenagements import _modele, _table, barre, boite, colonne, glace_reflet, o
 from formes import Atelier, at, entre, penche, ton
 from decor_bourg import DECOR_BOURG
 from decors_revue2 import DECORS_REVUE2
+from decors_revue2b import DECORS_REVUE2B
 from quilles import QUILLES
 from trophees import TROPHEES
 
@@ -1315,9 +1316,9 @@ def _cloche(s, ctx):
     profil = [(0.4, 0.37), (0.43, 0.372), (0.455, 0.35), (0.5, 0.31), (0.56, 0.27), (0.65, 0.235), (0.75, 0.215), (0.85, 0.2), (0.93, 0.18), (1.0, 0.145), (1.06, 0.1), (1.1, 0.06)]
     revolution(s, profil, 16, "metal", [bronze, ton(bronze, 0.93)], haut=ton(bronze, 1.15), bas=ctx.un("fond"), cercles=((0.56, 0.59), (0.9, 0.93)), cercle_couleur=ton(bronze, 0.72), phase=0.0)
     s.octa(0.04, 0.045, 0.04, at(0, 0.36, 0), "metal", fer[1])
-    # Levier et corde du sonneur, au sud.
-    boite(s, 0.3, 0.36, 1.22, 1.28, 0.0, 0.43, "bois", sombre, tremble=0.0, sans="z-")
-    s.tube([(0.33, 1.22, 0.4, 0.012), (0.34, 0.6, 0.41, 0.012), (0.33, 0.0, 0.42, 0.012)], 5, "etoffe", ctx.un("paille"), bouts=(False, False), rond=True)
+    # Levier du sonneur, au sud.
+    # (la corde du sonneur est un meuble à part, `bell-rope`, qui pend du plafond à 0,3 m du bâti)
+    boite(s, 0.3, 0.36, 1.22, 1.28, 0.0, 0.5, "bois", sombre, tremble=0.0, sans="z-")
 
 
 def _leviers(s, ctx):
@@ -1548,6 +1549,8 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
         DECOR_BOURG[sorte](s, ctx)
     elif sorte in DECORS_REVUE2:
         notice.update(DECORS_REVUE2[sorte](s, ctx))
+    elif sorte in DECORS_REVUE2B:
+        notice.update(DECORS_REVUE2B[sorte](s, ctx))
     elif sorte in TROPHEES:
         TROPHEES[sorte](s, ctx)
     elif sorte in QUILLES:

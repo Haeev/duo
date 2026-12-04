@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "arrosoir-de-zinc",
+  "name": "Arrosoir de zinc",
+  "model": "watering-can",
+  "pourquoi": "Arrosoir de zinc de dix litres: corps de 25 cm de diamètre sur 26 cm, long bec à pomme qui monte à 40 cm (le bec vers +z, vers la caméra), anse arrière et anse de transport; 77 cm de long avec le bec. Posé au bord du potager, non solide, inerte.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

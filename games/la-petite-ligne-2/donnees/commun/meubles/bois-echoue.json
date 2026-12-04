@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "bois-echoue",
+  "name": "Bois échoué",
+  "model": "driftwood",
+  "pourquoi": "Branche grise de 1,25 m en diagonale de la case, 14 cm au gros bout, deux ramilles cassées, et une branche de 70 cm couchée à côté: du bois que la crue a laissé sur la grève, qui ne se ramasse pas. Haut de 14 cm, non solide, inerte (aucune récolte). Remplace les piles de bûches de la grève.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "nature"
+  }
+}

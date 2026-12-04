@@ -1037,29 +1037,28 @@
     "w": 1.0
    },
    "source": "recoltables-aubrune",
-   "triangles": 688,
+   "triangles": 668,
    "trianglesParMateriau": {
     "bois": 68,
-    "etoffe": 20,
     "metal": 600
    }
   },
   "bell-rope": {
-   "bottom": 1.1,
+   "bottom": 0.0,
    "budget": 200,
    "family": "objet",
    "file": "aubrune-objets.glb",
-   "pourquoi": "corde du sonneur lovée sur un crochet de fer scellé à 1,75 m dans le mur du clocher, le bout pendant",
+   "pourquoi": "corde du sonneur pendue du plafond (haut du modèle au plafond, 2,4 m), à 0,3 m du bâti de la cloche: poulie de fer scellée en haut, corde de chanvre droite, origine au bout pendant, poignée de laine de 30 cm entre 0,15 et 0,45 m du modèle (1,15 à 1,45 m du sol sous un plafond de 3,4 m: hauteur de main), bout à 1 m du sol",
    "size": {
-    "d": 0.336,
-    "h": 1.81,
-    "w": 0.263
+    "d": 0.13,
+    "h": 2.4,
+    "w": 0.09
    },
    "source": "recoltables-aubrune",
-   "triangles": 172,
+   "triangles": 158,
    "trianglesParMateriau": {
-    "etoffe": 134,
-    "metal": 38
+    "etoffe": 86,
+    "metal": 72
    }
   },
   "bench-farm": {
@@ -4251,18 +4250,18 @@
    "budget": 600,
    "family": "salle-d-eau",
    "file": "aubrune-salle-d-eau.glb",
-   "pourquoi": "douche d'une case, dos au mur: bac de zinc de 0,88 m et son caillebotis, tuyau de cuivre qui sort du sol derrière le bac, robinet à 1,05 m, pomme d'arrosoir à 1,91 m au-dessus du milieu du bac, tringle en U à 2,05 m sur deux montants (sous une porte de 2,10 m), rideau crème tiré à gauche",
+   "pourquoi": "cabine de douche d'une case, dos au mur: bac de zinc de 0,88 m et son caillebotis, tuyau de cuivre derrière le bac, robinet à 1,05 m, pomme d'arrosoir à 1,91 m au-dessus du milieu du bac; tringle en L à 2,05 m sur les deux côtés libres (sous une porte de 2,10 m), rideau de toile crème tiré aux trois quarts, ouverture de 36 cm côté cloison, on entre par devant",
    "size": {
-    "d": 0.912,
+    "d": 0.916,
     "h": 2.062,
     "w": 0.88
    },
    "source": "recoltables-aubrune",
-   "triangles": 382,
+   "triangles": 494,
    "trianglesParMateriau": {
     "bois": 60,
-    "etoffe": 96,
-    "metal": 226
+    "etoffe": 204,
+    "metal": 230
    }
   },
   "dovecote": {
@@ -4353,6 +4352,30 @@
     "bois": 66,
     "metal": 16,
     "vitre": 218
+   }
+  },
+  "driftwood": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "jitter": {
+    "scale": [
+     0.95,
+     1.05
+    ],
+    "yaw": true
+   },
+   "pourquoi": "bois flotté gris: branche tordue de 1,25 m (14 cm au gros bout) avec deux ramilles cassées et une petite branche de 70 cm couchée à côté, en diagonale d'une case",
+   "size": {
+    "d": 0.891,
+    "h": 0.164,
+    "w": 0.932
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 196,
+   "trianglesParMateriau": {
+    "bois": 196
    }
   },
   "enclume": {
@@ -5640,37 +5663,36 @@
    "budget": 500,
    "family": "mobilier",
    "file": "aubrune-mobilier.glb",
-   "pourquoi": "goulotte de bois (60 cm de large, 5,35 m) qui verse l'eau au sommet de la roue, fond à 7,12 m, sur deux portiques qui enjambent la roue",
+   "pourquoi": "coursier bas du moulin (remplace la goulotte haute, sans source d'eau au plan): auge de bois de 1,32 m sur 4,2 m posée au sol sous la roue, eau à 57 cm (le bas des aubes est à 45 cm), vanne à crémaillère levée de 30 cm, manivelle à 1,12 m; origine au pied de l'axe de la roue",
    "size": {
-    "d": 2.5,
-    "h": 7.58,
-    "w": 5.49
+    "d": 2.0,
+    "h": 1.8,
+    "w": 4.2
    },
    "source": "recoltables-aubrune",
-   "triangles": 230,
+   "triangles": 430,
    "trianglesParMateriau": {
-    "bois": 214,
-    "metal": 12,
-    "vitre": 4
+    "bois": 306,
+    "metal": 88,
+    "vitre": 36
    }
   },
   "mill-shaft": {
-   "bottom": 0.0,
+   "bottom": 1.1665,
    "budget": 250,
    "family": "mobilier",
    "file": "aubrune-mobilier.glb",
-   "pourquoi": "arbre de roue de chêne (34 cm, axe à 2,20 m) qui sort du mur sud du moulin vers les meules, deux frettes de fer, pilier de chêne et coussinet",
+   "pourquoi": "tronçon d'arbre de roue en chêne (34 cm, 90 cm de long, axe à 2,20 m) qui sort du mur sud du moulin, deux frettes de fer, palier de fer sur une console de chêne scellée au mur (aucun pilier au sol, une case de 1 m)",
    "size": {
-    "d": 1.95,
+    "d": 0.9,
     "h": 2.381,
-    "w": 0.5
+    "w": 0.4
    },
    "source": "recoltables-aubrune",
-   "triangles": 238,
+   "triangles": 204,
    "trianglesParMateriau": {
-    "bois": 72,
-    "metal": 156,
-    "pierre": 10
+    "bois": 96,
+    "metal": 108
    }
   },
   "mill-wheel": {
@@ -6607,6 +6629,31 @@
     "metal": 154
    }
   },
+  "reeds": {
+   "bottom": 0.0,
+   "budget": 450,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "jitter": {
+    "scale": [
+     0.9,
+     1.1
+    ],
+    "yaw": true
+   },
+   "pourquoi": "touffe de roseaux et de massettes de 1,6 à 2 m sur une motte de vase: feuilles en lames de 1 à 1,5 m, cinq tiges de massette, têtes brunes de 26 cm",
+   "size": {
+    "d": 0.963,
+    "h": 1.95,
+    "w": 0.962
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 372,
+   "trianglesParMateriau": {
+    "fleur": 180,
+    "tige": 192
+   }
+  },
   "river-mussels": {
    "bottom": 0.0,
    "budget": 900,
@@ -6876,6 +6923,25 @@
    "trianglesParMateriau": {
     "bois": 64,
     "metal": 84
+   }
+  },
+  "spade": {
+   "bottom": 0.0,
+   "budget": 250,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "bêche plantée dans une motte, 1,10 m: manche de frêne, poignée en D, lame de 19 cm dont 15 dépassent, marche de pied, penchée de 5 degrés",
+   "size": {
+    "d": 0.227,
+    "h": 1.1,
+    "w": 0.333
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 157,
+   "trianglesParMateriau": {
+    "bois": 88,
+    "metal": 48,
+    "terre": 21
    }
   },
   "stone": {
@@ -7842,6 +7908,31 @@
     "pierre": 22
    }
   },
+  "water-lilies": {
+   "bottom": 0.0,
+   "budget": 250,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "jitter": {
+    "scale": [
+     0.95,
+     1.1
+    ],
+    "yaw": true
+   },
+   "pourquoi": "plaque de quatre feuilles de nénuphar (46 à 55 cm) et d'une fleur de 20 cm, à plat sur l'eau: origine au ras de l'eau, à poser sur une case d'eau",
+   "size": {
+    "d": 0.955,
+    "h": 0.07,
+    "w": 0.955
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 152,
+   "trianglesParMateriau": {
+    "feuillage": 80,
+    "fleur": 72
+   }
+  },
   "water-pump": {
    "bottom": 0.0,
    "budget": 900,
@@ -7880,6 +7971,23 @@
     "metal": 648,
     "moellon": 192,
     "pierre": 122
+   }
+  },
+  "watering-can": {
+   "bottom": 0.0,
+   "budget": 250,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "arrosoir de zinc de dix litres (25 cm de diamètre, 26 cm de haut), long bec à pomme qui monte à 40 cm, anse arrière et anse de transport",
+   "size": {
+    "d": 0.803,
+    "h": 0.465,
+    "w": 0.254
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 172,
+   "trianglesParMateriau": {
+    "metal": 172
    }
   },
   "well": {

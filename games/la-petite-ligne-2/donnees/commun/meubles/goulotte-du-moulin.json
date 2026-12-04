@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "id": "goulotte-du-moulin",
-  "name": "Goulotte du moulin",
+  "name": "Coursier du moulin",
   "model": "mill-flume",
-  "pourquoi": "Auge de bois de 60 cm de large et 34 cm de fond, 5,35 m de long, qui verse l'eau au sommet de la roue: fond à 7,12 m (le sommet de la roue est à 7,0 m), sur deux portiques dont les pieds, à 0,8 m du plan médian, enjambent la roue. Le bec (x = +2,35) tombe à 0,65 m en aval du sommet; l'axe de la roue est à x = +1,70 du centre du modèle.",
+  "pourquoi": "Coursier bas: auge de bois de 1,32 m sur 4,2 m posée au sol sous la roue (une goulotte à 7 m n'avait aucune source d'eau au plan). Bajoyers de 78 cm, eau à 57 cm (le bas des aubes est à 45 cm: elles y trempent), vanne à crémaillère levée de 30 cm, manivelle à 1,12 m. Origine au pied de l'axe de la roue (poser au même point), amont à -x.",
   "size": {
-    "w": 6,
+    "w": 5,
     "h": 3
   },
   "solid": false,
