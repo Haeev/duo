@@ -50,3 +50,7 @@ Test court: `tests/rendu/outils-en-main.test.ts` (chaque outil déclaré a son m
 - Un matériau `objet-<famille>` par GLB (rugosité 0,75) et un atlas par famille (256 px par objet, UV par projection intelligente). Texture provisoire: les couleurs unies des pièces peintes dans les îlots UV; une texture peinte (ou celle de Meshy, `meshy/conformer_essai.py`) la remplacera objet par objet.
 - Outils debout, tête en haut, prise au tiers bas du manche; poissons sur le ventre, tête vers l'avant; objets plats (pièce, lettre, planche) couchés.
 - Index `size` et `grip` en coordonnées glTF (x, y, z).
+
+## Le diapason (forme `diapason`, famille `instrument`)
+
+17 cm, couché à plat (dents vers l'avant, tige et bouton vers l'arrière), acier et collier de laiton. Contrôle: `duo-python assets-src/objets/planche_diapason.py assets/commun/objets <echelle.png> <pres.png>` (à côté d'un mannequin de 1,80 m, puis de près avec une règle de 10 cm). La famille `instrument` descend à 12 cm (`gabarits.toml`).

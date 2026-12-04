@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "coffre-a-linge-miel",
   "name": "Coffre à linge miel",
-  "model": "chest",
+  "model": "chest-miel",
   "size": {
     "w": 1,
     "h": 1

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "table-de-chevet-sauge",
   "name": "Table de chevet sauge",
-  "model": "train-table",
+  "model": "bedside-sauge",
   "size": {
     "w": 1,
     "h": 1

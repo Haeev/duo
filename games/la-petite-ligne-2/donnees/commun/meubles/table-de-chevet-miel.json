@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "table-de-chevet-miel",
   "name": "Table de chevet miel",
-  "model": "train-table",
+  "model": "bedside-miel",
   "size": {
     "w": 1,
     "h": 1
