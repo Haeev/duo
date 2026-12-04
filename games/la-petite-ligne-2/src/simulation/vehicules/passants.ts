@@ -4,6 +4,7 @@
  * lui, à `yield.gap`, et repart quand la voie est libre. Jamais de choc.
  */
 import type { RailVehicleDef } from '../../donnees/schemas/vehicule';
+import { isOffstage } from '../../etat/habitants';
 import type { PlaceState } from '../../etat/lieu';
 import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import type { RailVehicleState } from '../../etat/vehicules';
@@ -47,7 +48,7 @@ export function walkerAhead(
   };
   for (const id in place.villagers) {
     const villager = place.villagers[id];
-    if (villager === undefined || villager.life?.presence === 'away') continue;
+    if (villager === undefined || isOffstage(villager.life?.presence)) continue;
     check(villager.body.x, villager.body.y);
   }
   for (const player of [0, 1] as const) {

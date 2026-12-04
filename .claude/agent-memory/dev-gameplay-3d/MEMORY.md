@@ -6,6 +6,16 @@ Apprentissages durables et vérifiés. Ni avancement ni secret.
 
 - Les scripts Python de composition sont retirés (ADR 0024). Source du plan: `games/la-petite-ligne-2/donnees-src/lieux/<lieu>/plan/`; `pnpm lieu <lieu>` refabrique le lieu (`--verifier`, `--dessins`, `--creer`). On ne modifie jamais à la main `donnees/lieux/<lieu>/carte.json` ni les intérieurs fabriqués.
 - Regarder et poser: `pnpm atelier` (mode d'emploi `outils/atelier/README.md`); contrôler: `pnpm coherence <lieu> [intérieur]`. Règle du manuel: pas de pose rendue sans planche regardée, contrôle sans erreur nouvelle et « pourquoi ».
+- Un lit de 1 x 2 tourné d'un quart (rotation 1 ou 3) doit avoir son centre sur une demi-case dans le sens de la longueur ET entier dans l'autre: `--contre-mur ouest --le-long 3` donne (1; 3), refusé par `controler_plan.py` de `pnpm lieu --verifier` (« posé à cheval »); `--le-long 3.5` donne (1; 3,5). Toujours finir par `pnpm lieu <lieu> --verifier`, pas seulement `pnpm coherence`.
+- `pnpm coherence` lit le disque, pas les opérations en mémoire: `enregistrer` d'abord. Un lit dans une pièce qui n'est pas une `chambre` lève `piece-adaptee`: ajouter `chambre` aux `fonctions` de la pièce quand c'est vrai (Basile dort dans son atelier), plutôt qu'une exception.
+- Un point d'intérieur ne se pose pas par l'Atelier (`poser` ne pose que des meubles): pour `home`, réutiliser un point existant de la même pièce que le lit.
+
+## Habitants: la nuit chez soi (vérifié le 2026-12-04)
+
+- Poste `{ "indoors": "<bâtiment>" }` (`simulation/habitants/rentrer.ts`): il marche au pas de la porte (`doorstepOf`, façade la plus proche de `door`), puis présence `inside`, corps rangé à `VILLAGERS.offstage` comme un absent: tout ce qui lit la position (visée, collisions, photo, passants) l'ignore sans rien changer. Ce qui lit `presence === 'away'` doit passer par `isOffstage` (`etat/habitants.ts`). Le coup d'œil des quêtes vise sa porte.
+- `home` peut nommer un bâtiment: le validateur compare la ligne de 3 h (`indoors`) à ce bâtiment.
+- `pnpm atelier journee` (E2): l'acte rejoué par `atelier/monde.ts` ne posait pas les faits écrits par une scène lancée (`play_scene`); corrigé (Jeanne restait « au tunnel » à l'acte 4). La règle `meme-case` compte la case, pas la distance: deux postes sur le même point se gênent même écartés de 0,75 m par `spread`.
+- Un habitant rangé hors de la carte compte « loin » des joueurs: au pas où il ressort, relire `near` sur le pas de sa porte, sinon sa première foulée vaut 15 pas.
 
 ## Three.js 0.187 (vérifié le 2026-10-31)
 

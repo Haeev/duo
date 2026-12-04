@@ -140,21 +140,40 @@
         "gesture": null
       },
       {
-        "from": 420,
+        "from": 600,
+        "to": 720,
+        "at": {
+          "object": "banc-quai-ouest",
+          "side": "front"
+        },
+        "activity": "charger-le-fourgon",
+        "gesture": null
+      },
+      {
+        "from": 720,
+        "to": 780,
+        "at": {
+          "seat": "banc-quai-ouest"
+        },
+        "activity": "casser-la-croute",
+        "gesture": null
+      },
+      {
+        "from": 780,
         "to": 1260,
         "at": {
-          "point": "quai"
+          "point": "quai-e"
         },
-        "activity": "attendre-le-depart",
+        "activity": "graisser-georgette",
         "gesture": null
       },
       {
         "from": 1260,
-        "to": 420,
+        "to": 600,
         "at": {
           "point": "quai"
         },
-        "activity": "attendre-le-depart",
+        "activity": "conduire-georgette",
         "gesture": null
       }
     ],

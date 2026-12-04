@@ -161,6 +161,8 @@ export function buildingLights(
     }
 
   const spotBuilding = (spot: Parameters<typeof goalOf>[2]): string | null => {
+    // Rentré chez lui: c'est sa maison qui s'éclaire (à l'étage s'il y dort).
+    if ('indoors' in spot) return spot.indoors in (place.map.buildings ?? {}) ? spot.indoors : null;
     const goal = goalOf(look.content, place, spot, () => false);
     return goal === null ? null : find(goal.x, goal.y);
   };

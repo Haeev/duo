@@ -42,7 +42,7 @@
   "stands": "gr5",
   "voice": "bright",
   "life": {
-    "home": "gr5",
+    "home": "lucie",
     "schedule": [
       {
         "from": 240,
@@ -185,7 +185,7 @@
         "from": 420,
         "to": 720,
         "at": {
-          "point": "pl"
+          "point": "gr1"
         },
         "activity": "tournee",
         "gesture": null
@@ -212,7 +212,7 @@
         "from": 1260,
         "to": 420,
         "at": {
-          "point": "gr5"
+          "indoors": "lucie"
         },
         "activity": "dormir",
         "gesture": null

@@ -37,7 +37,7 @@
   "stands": "gr6",
   "voice": "soft",
   "life": {
-    "home": "gr6",
+    "home": "cafe",
     "schedule": [
       {
         "from": 600,
@@ -191,7 +191,7 @@
         "from": 1320,
         "to": 420,
         "at": {
-          "point": "gr6"
+          "indoors": "cafe"
         },
         "activity": "dormir",
         "gesture": null

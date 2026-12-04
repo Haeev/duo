@@ -47,7 +47,7 @@
   "stands": "gr6",
   "voice": "medium",
   "life": {
-    "home": "gr6",
+    "home": "forge",
     "schedule": [
       {
         "from": 600,
@@ -194,7 +194,7 @@
         "from": 1260,
         "to": 420,
         "at": {
-          "point": "gr6"
+          "indoors": "forge"
         },
         "activity": "dormir",
         "gesture": null

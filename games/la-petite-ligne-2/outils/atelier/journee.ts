@@ -222,14 +222,23 @@ export function calculerJournee(content: Content, lieu: string, options: Options
       const interieur = ici && zone !== '' ? zone : null;
       const ligne = life?.entry ?? -1;
       const entree = ligne >= 0 ? def.life?.schedule[ligne] : undefined;
+      // Rentré chez lui (poste `indoors`): hors de la carte, porte close.
+      const rentre =
+        life?.presence === 'inside' && entree !== undefined && 'indoors' in entree.at
+          ? entree.at.indoors
+          : null;
       const position: Position = {
         minutes,
         ici,
         x: arrondi(x),
         y: arrondi(y),
         interieur,
-        ou: ici ? endroit(place, x, y, interieur) : 'absent du lieu',
-        activite: ici ? (life?.activity ?? entree?.activity ?? null) : null,
+        ou: ici
+          ? endroit(place, x, y, interieur)
+          : rentre
+            ? `chez soi, porte close (${place.map.buildings?.[rentre]?.name ?? rentre})`
+            : 'absent du lieu',
+        activite: ici || rentre !== null ? (life?.activity ?? entree?.activity ?? null) : null,
         geste: ici ? (life?.gesture ?? null) : null,
         pose: life?.pose ?? 'stand',
         ligne,

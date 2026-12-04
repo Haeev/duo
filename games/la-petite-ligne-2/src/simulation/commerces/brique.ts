@@ -13,6 +13,7 @@
 import type { Brick } from '../../donnees/schemas/briques';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { DialogueDef } from '../../donnees/schemas/dialogue';
+import { isOffstage } from '../../etat/habitants';
 import { talkBehaviour, talkTo } from '../briques/parler';
 import type { BrickBehaviour, BrickView, Look } from '../briques/types';
 import { counterDialogue } from '../dialogues/histoire';
@@ -50,7 +51,7 @@ function counterTalk(
   const def = look.content.props[target.type];
   if (shop === null || def === undefined) return null;
   const keeper = look.world.places[look.world.common.place]?.villagers[shop.keeper];
-  if (keeper === undefined || keeper.life?.presence === 'away') return null;
+  if (keeper === undefined || isOffstage(keeper.life?.presence)) return null;
   const schedule = look.content.places[look.world.common.place]?.villagers.find(
     (v) => v.id === shop.keeper,
   )?.life?.schedule;

@@ -7,6 +7,8 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ChapterEndDef, QuestLineDef, StepEffect } from '../../donnees/schemas/quete';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { agreeFor } from '../dialogues/accords';
+import { doorstepOf } from '../habitants/planning';
+import { indoorsOf } from '../habitants/rentrer';
 import { doorChain } from '../lieux/traversee';
 import { choiceOf, decisionState } from './decisions';
 import { sceneSeenOn } from './faits';
@@ -188,7 +190,15 @@ export function glanceTarget(
       if (point !== undefined)
         return { ...head, target: { kind: 'point', id: t.point, ...via(point.x, point.y) } };
     } else {
-      const body = world.places[found.place]?.villagers[t.villager]?.body;
+      const state = world.places[found.place]?.villagers[t.villager];
+      // Rentré chez lui (la nuit): le repère montre sa porte, pas le corps rangé hors de la carte.
+      const life = place.villagers.find((v) => v.id === t.villager)?.life;
+      const home =
+        state?.life?.presence === 'inside' && life !== undefined
+          ? indoorsOf(life, state.life.entry)
+          : null;
+      const step = home === null ? null : doorstepOf(place, home);
+      const body = step ?? state?.body;
       if (body !== undefined)
         return { ...head, target: { kind: 'villager', id: t.villager, ...via(body.x, body.y) } };
     }

@@ -47,7 +47,7 @@
   "stands": "gr5",
   "voice": "shy",
   "life": {
-    "home": "gr5",
+    "home": "ecole",
     "schedule": [
       {
         "from": 420,
@@ -216,7 +216,7 @@
         "from": 480,
         "to": 1020,
         "at": {
-          "point": "gr5"
+          "point": "armand-tableau"
         },
         "activity": "faire-la-classe",
         "gesture": null
@@ -232,9 +232,18 @@
       },
       {
         "from": 1200,
+        "to": 1320,
+        "at": {
+          "indoors": "ecole"
+        },
+        "activity": "corriger-les-cahiers",
+        "gesture": null
+      },
+      {
+        "from": 1320,
         "to": 480,
         "at": {
-          "point": "gr5"
+          "indoors": "ecole"
         },
         "activity": "dormir",
         "gesture": null

@@ -198,9 +198,17 @@ function playPastActs(world: WorldState, place: PlaceContent, act: number): void
   for (const line of lines) {
     for (const chapter of line.chapters)
       for (const step of chapter.steps)
-        for (const effect of [...step.onStart, ...step.onDone])
+        for (const effect of [...step.onStart, ...step.onDone]) {
           if (effect.type === 'remember' && effect.of === undefined)
             setFact(world, effect.key, effect.value);
+          // Les faits qu'écrit une scène lancée par l'étape (la fin d'une attente: Jeanne quitte
+          // le tunnel à la scène de la cachette) sont tenus pour écrits eux aussi.
+          if (effect.type === 'play_scene')
+            for (const beat of place.scenes[effect.scene]?.beats ?? [])
+              if (beat.do === 'effects')
+                for (const e of beat.effects)
+                  if (e.type === 'remember' && e.of === undefined) setFact(world, e.key, e.value);
+        }
     const last = line.chapters.at(-1);
     const end = last?.steps.at(-1);
     if (last !== undefined && end !== undefined)

@@ -42,7 +42,7 @@
   "stands": "gr4",
   "voice": "soft",
   "life": {
-    "home": "gr4",
+    "home": "fournil",
     "schedule": [
       {
         "from": 1080,
@@ -220,7 +220,7 @@
         "from": 1080,
         "to": 1260,
         "at": {
-          "point": "pl"
+          "seat": "banc-place"
         },
         "activity": "rever-sur-la-place",
         "gesture": null
@@ -229,7 +229,7 @@
         "from": 1260,
         "to": 420,
         "at": {
-          "point": "gr4"
+          "indoors": "fournil"
         },
         "activity": "dormir",
         "gesture": null
