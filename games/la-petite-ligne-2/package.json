@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:longues": "vitest run --config vitest.longues.config.ts",
+    "instantanes": "node outils/instantanes.ts",
     "nouveau": "node outils/nouveau.ts",
     "lieu": "node outils/lieu.ts",
     "coherence": "node outils/coherence.ts",

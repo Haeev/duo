@@ -125,3 +125,26 @@ Apprentissages durables et vérifiés. Ni avancement ni secret.
 - `waitDialoguesClosed` en petite fenêtre relève de faux « hors de l'écran » (mineurs): ne compter que les contournements en mode strict.
 - Ronces: butin en été et en automne seulement (« rien maintenant » au printemps): sauvegarde « aubrune-ete » (jour 15). Ne jamais appuyer sur Espace « pour voir » dans une maison: le lit couche le joueur, le réchaud ouvre la cuisine.
 - Empreinte de fabrication (compatibilité): la recalculer comme `vite.config.ts` et la remplacer dans le JS servi à l'invité par `page.route` (`onGuestPage`); l'invité peut recevoir un premier état avant le verdict.
+
+## Robot de l'histoire par vrais gestes (vérifié le 2026-12-04)
+
+- Fichiers: `games/la-petite-ligne-2/tests/longues/` (`aides-robot.ts` gestes, `aides-histoire.ts` étapes, `aides-metiers.ts` cuisine, pêche, œufs, potager, chantier, `partie.ts`, `blocages-connus.ts`). Le fichier de test doit finir par `.longue.ts` (`vitest.longues.config.ts`), pas `.test.ts`.
+- Vitesse: 30 000 pas/s dans le train du prologue, 1 000 pas/s à Aubrune (une journée 6 h à 15 h: 30 s réelles). Compter 1 min par jour de jeu; mettre au point depuis un instantané (`.atelier/instantanes/`, `restoreWorld` veut `data` déjà passé par `JSON.parse`).
+- Vitest cache la console des tests qui passent: écrire le journal dans un fichier, au fil de l'eau.
+- Le bac à sable du worktree refuse les commandes composées avec boucles ou heredocs vers d'autres dossiers: un `python3 - <<'EOF'` qui édite des fichiers du worktree passe, les `sed -i` enchaînés aussi.
+- Mini-jeux joués côté joueur: la cuisine par `createMinigame` + `botAct` (notes envoyées par `cook_step`), la pêche par `createLocalFishing` + `createAngler` (les intentions rendues par `update` s'envoient telles quelles). `cook_start` exige d'être plus près du poste que la portée de la touche d'action (`too-far`).
+- Un `talked` à nœud `fin` peut dépendre d'une option à condition `item_in_bag` (œuf au plat d'Honorine): lire les `when` des options, pas seulement ceux du dialogue.
+- Les dons d'histoire vont au joueur qui parle: un robot qui fait tout avec le joueur 0 ruine le joueur 1 (nourriture) vers le jour 9. Faire passer l'autre moitié après chaque dialogue à don, et partager le pain par `give_stack`.
+- Un commerce sans comptoir (menuiserie) ne s'ouvre que par la page « boutique » en fin de conversation (`DIALOGUES.shopOffer`).
+
+- Une étape dont tout est fait mais qui ne passe pas attend la place de son don (`quetes/moteur.ts`, `stepGiftRefusal`, rappel « Poches pleines »): faire de la place aux deux joueurs (vendre le surplus, passer une pile par `give_stack`) avant de conclure à un blocage. Même cause quand un commerçant répète `#don-sans-place` au lieu d'ouvrir son étal.
+- Une scène n'est « vue » qu'à sa fin (`scenes/lecteur.ts`, `finish`). Scène à heure dite (`trigger.at`): jouée au réveil si elle tombe dans l'heure avant l'aube, sinon il faut être debout à l'heure (tolérance de retard 60 min). `together: true`: les deux joueurs à 6 m l'un de l'autre (`STORY.togetherRadius`).
+- `walkTo` arrive à une case près: pour pêcher, finir par quelques pas tenus vers le point puis se tourner vers l'eau (`spotInFront` porte à 3 m). Le lancer porte à 6 m: longer la berge vers l'ombre.
+- Argent à deux: le chantier et rien d'autre puise dans le coffre commun; les achats se paient de la bourse. On passe l'argent d'une bourse à l'autre par `chest_deposit` puis `chest_withdraw` (carnet, touches V et R).
+- À faim 0 tout geste est refusé sauf manger (`exhausted-hunger`); à hygiène sous 21 les habitants ne disent plus que la réplique d'odeur (priorité 90, au-dessus des quêtes). Un robot ruiné s'enferme: lui faire vendre du bois (3 tas de 4 bûches par jour, gratuits) avant de tricher.
+- Véhicule de voie (draisine): porte de la remise (visée `remise-<id>`), monter (visée `vehicule-<id>`), coups alternés tous les 14 pas, touche de course pour le frein et, à l'arrêt, pour le sens; l'arrêt n'est reconnu qu'à 5 m du repère, véhicule immobile.
+- Passe complète (histoire et six suites): 17 à 18 minutes réelles, 19 jours de jeu quand rien ne traîne (30 minutes et 33 jours si le robot attend). Histoire seule: 7 à 8 minutes.
+- Poches: 9 cases avec la besace, 5 prises par outils et souvenirs dès l'acte 3. Dernier recours d'un joueur: intention `drop` (poser au sol), sauf objets `story` (cornet, clarinette: refus `story-item`). Ne jamais passer à sa moitié sa dernière case libre: elle rend la pile, et les deux tournent en rond.
+- Saisons: `seasonDays 14`. Une culture hors saison ne pousse plus et se refuse au semis (`wrong-season`); un butin de ressource a ses `seasons`. Toute attente « demain » doit dire pourquoi dans le journal, sinon le blocage sort avec un symptôme vide.
+- Une modification du robot en fin de mission se revalide par la passe entière: un diagnostic ajouté (saison) a masqué la raison d'argent attendue ailleurs et changé la triche (objet au lieu d'argent).
+- Un jour d'attente du robot doit se vivre (manger et se laver à 9 h), sinon il se couche à 15 h le ventre vide et l'instantané du lendemain porte faim 0.
