@@ -105,6 +105,76 @@ OCTA_V = np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 
 OCTA_F = [(2, 4, 0), (2, 0, 5), (2, 5, 1), (2, 1, 4), (3, 0, 4), (3, 5, 0), (3, 1, 5), (3, 4, 1)]
 
 
+def masse_fermee(x, y, z, r, graine, segments=8, dome=0.72, dents=0.34, rangs=3, ventre=0.26, penche_max=0.1):
+    """Géométrie d'une masse de feuillage fermée (voir `Atelier.masse`): sommets dans le repère du
+    modèle, faces tournées vers le dehors, et indices des points du dessus (sommet, dernier rang,
+    bases du bord). Sans atelier: la charpente d'un arbre s'en sert pour écarter ses masses du fût."""
+    n = segments
+    profil = {3: [(0.52, 0.86), (0.88, 0.44)], 2: [(0.64, 0.74)], 1: []}[rangs]
+    v: list[tuple[float, float, float]] = []
+    anneaux = []
+    for ri, (pr, py) in enumerate(profil):
+        anneau = []
+        for i in range(n):
+            ang = (i + ri * 0.5) / n * math.tau
+            k = 0.88 + tirage(graine * 7.1 + ri * 31 + i * 3.7) * 0.26
+            anneau.append(len(v))
+            v.append((math.cos(ang) * pr * k, py * dome + (tirage(graine + ri * 17 + i * 5.3) - 0.5) * 0.1, math.sin(ang) * pr * k))
+        anneaux.append(anneau)
+    # Bord: une base sous chaque sommet du dernier rang et une dent entre deux bases.
+    decale = (len(profil) - 1) * 0.5 if profil else 0.0
+    bases, pointes = [], []
+    for i in range(n):
+        ang = (i + decale) / n * math.tau
+        k = 0.94 + tirage(graine * 2.9 + i * 6.1) * 0.12
+        bases.append(len(v))
+        v.append((math.cos(ang) * k, -0.04 * dome + (tirage(graine * 3.7 + i) - 0.5) * 0.06, math.sin(ang) * k))
+    for i in range(n):
+        ang = (i + decale + 0.5) / n * math.tau
+        longue = 1.6 if tirage(graine * 3.3 + i * 9.1) > 0.68 else 1.0
+        portee = 1.0 + dents * longue * (0.45 + tirage(graine * 5.7 + i * 2.3) * 0.55)
+        pointes.append(len(v))
+        v.append((math.cos(ang) * portee, -0.04 * dome - dents * (0.12 + tirage(graine + i) * 0.3), math.sin(ang) * portee))
+    sommet = len(v)
+    v.append(((tirage(graine) - 0.5) * 0.16, dome, (tirage(graine + 1) - 0.5) * 0.16))
+    fond = len(v)
+    v.append(((tirage(graine + 2) - 0.5) * 0.1, -ventre, (tirage(graine + 3) - 0.5) * 0.1))
+    faces = []
+    haut = anneaux[0] if anneaux else None
+    if haut is not None:
+        for i in range(n):
+            faces.append((sommet, haut[(i + 1) % n], haut[i]))
+        for ri in range(len(anneaux) - 1):
+            a, b = anneaux[ri], anneaux[ri + 1]
+            for i in range(n):
+                faces.append((a[i], b[i], b[(i - 1) % n]))
+                faces.append((a[i], a[(i + 1) % n], b[i]))
+        dernier = anneaux[-1]
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append((dernier[i], bases[i], pointes[i]))
+            faces.append((dernier[i], pointes[i], dernier[j]))
+            faces.append((dernier[j], pointes[i], bases[j]))
+    else:
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append((sommet, bases[i], pointes[i]))
+            faces.append((sommet, pointes[i], bases[j]))
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((fond, pointes[i], bases[i]))
+        faces.append((fond, bases[j], pointes[i]))
+    # Chaque face tournée vers le dehors: le volume est étoilé autour de son coeur.
+    coeur = np.array((0.0, -0.08, 0.0))
+    vv = np.array(v)
+    faces = [f if np.dot(np.cross(vv[f[1]] - vv[f[0]], vv[f[2]] - vv[f[0]]), vv[list(f)].mean(0) - coeur) >= 0 else (f[0], f[2], f[1]) for f in faces]
+    m = at(x, y, z, tirage(graine * 13.1) * 6.3, penche(graine, penche_max), penche(graine + 3, penche_max))
+    ecrase = 0.82 + tirage(graine * 9.7) * 0.26
+    m[:3, :3] = m[:3, :3] * np.array((r, r * ecrase, r * (0.9 + tirage(graine) * 0.2)))
+    dessus = [sommet] + (anneaux[-1] if anneaux else []) + bases
+    return vv @ m[:3, :3].T + m[:3, 3], faces, dessus, m
+
+
 class Atelier:
     """Accumule des triangles: matériau, positions, normales et couleur par coin."""
 
@@ -461,6 +531,22 @@ class Atelier:
             tr /= np.linalg.norm(tr)
             q = [c + le * t * 1.5, c + tr * t * 0.62, c - le * t * 1.5, c - tr * t * 0.62]
             self.morceau(q, [(0, 1, 3), (1, 2, 3)], mat, couleur, m, garde=True, double=True, envers=couleur, rond=(0, 0.12, 0), sol=True)
+
+    def masse(self, x, y, z, r, graine, couleur, mat="feuillage", segments=8, dome=0.72, dents=0.34, rangs=3, ventre=0.26, penche_max=0.1):
+        """Une masse de feuillage FERMÉE (remplace la calotte ouverte pour les arbres et buissons):
+        dôme cabossé à rangs, bord découpé en dents de feuilles qui pointent vers le dehors et le
+        bas, et un ventre bombé dessous qui referme le volume. Aucune plaque: de n'importe quel
+        côté on voit l'endroit d'une face, et une branche qui y entre y finit. Normales rayonnant
+        du coeur: l'ombre dessine une masse ronde et noircit le dessous.
+
+        `y` est le bord de la masse (le ventre descend de `ventre` rayons dessous). Triangles: 8 x
+        `segments` (3 rangs), 6 x (2 rangs), 4 x (1 rang: le sommet tient directement au bord).
+        Rend les points du dessus (repère du lieu): de quoi poser des fruits sur la masse."""
+        v, faces, dessus, m = masse_fermee(x, y, z, r, graine, segments, dome, dents, rangs, ventre, penche_max)
+        # Sommets déjà posés: la matrice ne sert plus qu'au point des normales (le coeur).
+        self.morceau(v, faces, mat, couleur, garde=True, rond=m[:3, 3] + m[:3, :3] @ np.array((0.0, 0.05, 0.0)), sol=True)
+        monde = self.base
+        return [tuple(v[k] @ monde[:3, :3].T + monde[:3, 3]) for k in dessus]
 
     def touffe(self, x, y, z, r, graine, tons, festons=3, segments=9, dome=0.72, dents=0.34, laches=1, fond=0.78, rangs=3, pans_festons=None):
         """Une masse de feuillage: une grande calotte au ton sourd et, posées sur son pourtour et

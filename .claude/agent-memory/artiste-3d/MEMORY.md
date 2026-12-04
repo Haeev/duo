@@ -440,3 +440,11 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Toucher `pieces.py` ou `toits.py` sans changer les autres bâtiments: garder les valeurs par défaut au bit près (`round(x, 4)` pour une cote calculée, branche explicite plutôt que `faite + 0.9 - (faite - 1.0)`), puis `construire.sh` complet: seuls le GLB visé et `batiments.json` doivent sortir de `git status`.
 - Appentis qui prolonge l'égout d'un corps: même pente, plan 30 cm plus bas que celui du grand toit (tuiles sous les chevrons du débord), `sansMur` côté corps, et `"gouttieres": [<égouts gardés>]` sur le corps, sinon une gouttière flotte au-dessus de l'appentis.
 - Images « avant » après coup: mettre de côté les fichiers neufs, `git show HEAD:<chemin> > <chemin>` (GLB, manifeste, carte, plan, fiche), rendre, remettre (script plutôt que commande composée: le garde-fou refuse un `git` dans une ligne complexe, même dans `--exclude-dir=.git`).
+
+## Arbres d'Aubrune en masses fermées (vérifié le 2026-12-04)
+
+- Contrôle des volumes (`controle_volumes.py`): une calotte ouverte (plaque, dent à une face) finit toujours en « trou » ou « traverse ». Une masse de feuillage est un volume fermé (`formes.masse_fermee`: dôme, bord en dents, ventre), normales rayonnant du coeur.
+- « Traverse » = deux boucles d'intersection et une arête qui entre et ressort. Causes vues: deux tubes nés au même point (branches à la même hauteur du fût, rameaux d'un même bout), branche raide qui court dans le fût, dent d'une masse à travers sa voisine, tube droit qui ressort de sa propre masse par une dent. Remède sûr: tester pendant la construction avec le critère même du contrôle (`_boucles`, `DEPASSE`) et déplacer ou retirer la pièce (`familles._charpente`).
+- Racine qui part trop haut dans une souche basse: elle ressort par la coupe. Bout de tube ouvert au ras du sol: il se voit de côté, le fermer.
+- Itérer sans Blender: construire les ateliers avec `duo-python` (scipy) et passer `controler()` sur leurs triangles: 40 arbres en 40 s, contre 4 min pour `construire.sh`.
+- Les mesures des modèles alimentent le catalogue de l'Atelier (`pnpm atelier catalogue --controle`: plages par famille, « nature » 7 m au plus) et son index versionné (`pnpm atelier catalogue --index`, testé par `tests/atelier-catalogue.test.ts`).

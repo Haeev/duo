@@ -22,6 +22,16 @@ Sorties, dans `assets/commun/decors/` (les fiches de meubles de `donnees/commun/
 8. Regarde-le: ajoute-le à une vue de `planche/monter.py`, puis `planche/planche.sh`.
 9. `pnpm exec vitest run tests/rendu/recoltables.test.ts`: aucune ressource des données sans modèle.
 
+## Ajouter une essence d'arbre (aucun code)
+
+1. Dans `recoltables.toml`, copie le bloc `[essences.<nom>]` le plus proche (port voisin) sous un nouveau nom.
+2. `fut`: hauteur jusqu'à la fourche, rayon au pied, pans, `sinuosite`, `penche`. `feuillage` et `ecorce`: deux lignes de `[teintes]` (en ajouter au besoin); `marques` pour des taches d'écorce, `fruits` s'il en porte.
+3. `houppier`: `rayon` et `hauteur` de référence; `tete` (bord de la masse au bout de la flèche, son rayon); `etages`: masses du pourtour par étage (`masses`, plages `haut` et `rayon`, `ecart` au fût, `tour`). La silhouette se lit là: large et bas (chêne, pommier), haut en deux étages (frêne), étroit et étagé (bouleau).
+4. `festons`, `segments`, `rangs`, `dome`, `dents`: le grain des masses. Le budget (1 200 triangles, 520 pour `far`, 220 pour `shade`) se règle d'abord par `segments` et `festons`.
+5. Copie une entrée `[[modeles]]` d'arbre: `id`, `essence = "<nom>"`, `graine`, `variantes`, `etats` (`stump`, `winter`, `bare`, `far`, `shade`).
+6. `bash construire.sh`: la charpente écarte seule les masses du fût et des branches (aucune pièce n'en traverse une autre, dans aucune version); le contrôle doit finir à 0 erreur.
+7. Regarde-le à côté du mannequin (`planche/planche.sh`, vue `chenes` ou `frenes-bouleaux`) et à la caméra du jeu (`pnpm atelier voir`).
+
 ## Ce que le rendu lit
 
 - **Modèle d'un meuble**: `model` de sa fiche (inchangé). `DecorModels.instantiate(model, clé, état)` tire la forme (`variants`), le cap et l'échelle (`jitter`) de la clé de l'exemplaire (son identifiant dans le lieu: la même forme chez les deux joueurs); l'état garde ce cap et cette échelle. Ce que le jeu lit dans l'état transmis: `src/rendu/lieu/recoltes.ts` (README du dossier).
@@ -51,8 +61,9 @@ Feux (`feu.py`, remarques du client du 2026-11-11: « le feu est mal fait, il do
 
 ## Raisons d'être
 
-- Le houppier commence à la hauteur du fût (2,9 m pour le chêne): on passe dessous. À 50 degrés de plongée il cache quand même le haut du personnage qui travaille au pied: l'effacement du rendu doit suivre `size` du manifeste (largeur réelle du houppier), pas la case du tronc.
-- Une branche finit dans une touffe; une ronce retombe sur son fourré; les fruits sont posés sur le dessus des masses, là où la caméra les voit.
+- Le houppier commence à la hauteur du fût (2,9 m pour le chêne, 2 m pour le pommier): on passe dessous. À 50 degrés de plongée il cache quand même le haut du personnage qui travaille au pied: l'effacement du rendu doit suivre `size` du manifeste (largeur réelle du houppier), pas la case du tronc.
+- Un arbre (refait le 2026-12-04, `familles._charpente`): un fût qui monte jusque dans la masse de tête et y finit, des branches maîtresses qui partent du fût (leur pied dans le bois, à des hauteurs distinctes) et finissent au coeur de leur masse, des masses de feuillage fermées (`Atelier.masse`: dôme, bord en dents de feuilles, ventre), jamais des plaques. La charpente écarte chaque masse du fût, choisit la hauteur de départ d'une branche et la place des festons avec le critère même du contrôle des volumes, pour l'arbre entier et ses versions allégées; tous les états d'une forme (feuillu, sans fruits, hiver, `far`, `shade`) gardent la même charpente. En hiver, des rameaux nus naissent à des places distinctes du bout de chaque branche. Une branche allégée (`far`, `shade`) est un seul tronçon, et disparaît quand sa masse est déjà tenue par ses voisines.
+- Une branche finit dans sa masse; une ronce retombe sur son fourré; les fruits sont posés sur le dessus des masses, là où la caméra les voit.
 - Une case bêchée est une planche de terre relevée de 7 cm (plus haute que les bosses de la friche qu'elle recouvre) qui porte trois billons; les plants poussent sur les crêtes; l'eau brille au fond des sillons d'une case arrosée; une plante à arroser a les feuilles tombantes et jaunies, sur une terre claire.
 - Le piquet d'un pied de tomate est planté dès la première vraie feuille et dépasse toujours la plante.
 - Repères: la fouille se voit à ses éclats clairs sur une motte, la pêche à son bouchon rouge et blanc pendu au piquet, le coin à insectes à ses ombelles blanches.
@@ -62,7 +73,7 @@ Feux (`feu.py`, remarques du client du 2026-11-11: « le feu est mal fait, il do
 | Fichier                          | Rôle                                                                          |
 | -------------------------------- | ----------------------------------------------------------------------------- |
 | `recoltables.toml`               | budgets, matériaux, nuancier, essences, modèles: la seule chose à modifier    |
-| `formes.py`                      | atelier des formes (touffe, fût, galet, feuille), numpy et scipy              |
+| `formes.py`                      | atelier des formes (masse fermée, touffe, fût, galet, feuille), numpy, scipy  |
 | `familles.py`                    | une fonction par famille, variantes et états                                  |
 | `amenagements.py`                | haies, talus, rangs du labour, voie, meubles, ouvrages (repères)              |
 | `plantes.py`                     | ports des cultures: carotte, poireau, pomme de terre, fleurs                  |
@@ -89,7 +100,7 @@ Pièges vus: deux boîtes jointives au même plan (faces confondues) et le tremb
 
 `[volumes] a_reprendre` (dans `recoltables.toml`) liste les modèles dont les défauts sont connus et pas encore repris: leurs défauts s'affichent en `A REPRENDRE` sans faire échouer la construction; tout autre modèle doit être net. La liste ne fait que rétrécir.
 
-Reprises du 2026-12-04 (119 modèles au relevé, 87 restants, 32 repris: objets d'intérieur, rangements muraux, bûches et tas de bois, tapis, cuisine, comptoirs, étals, lanternes, décor de fête). Les gestes qui reviennent: un objet mural a `appui = "mur"` dans son entrée (la fiche en couche `wall` suffit) et son dos est fermé (`sans=""`), jamais une boîte ou un disque ouvert sur le mur; un cercle de fer fait partie du volume du fût (`revolution` de `mobilier.py`, `cercles`), jamais un anneau ouvert posé autour; une étoffe à une face est `double=True`; une bûche couchée est un `rondin_z` posé sur le sol ou sur deux autres; un tapis est un volume de 12 mm dont la tranche touche le plancher; une chaîne, une patte ou un crochet relie tout ce qui pend. Restent, par famille: arbres et leurs états (feuillage à plaques, 70 modèles), cultures, véhicules, ouvrages (château d'eau, sémaphore, moulin, pigeonnier), haies, meuble `dresser`, `bandstand`, `meule`, `garden-bed`, `boulder-mossy`, buissons.
+Reprises du 2026-12-04 (119 modèles au relevé, 87 restants, 32 repris: objets d'intérieur, rangements muraux, bûches et tas de bois, tapis, cuisine, comptoirs, étals, lanternes, décor de fête). Les gestes qui reviennent: un objet mural a `appui = "mur"` dans son entrée (la fiche en couche `wall` suffit) et son dos est fermé (`sans=""`), jamais une boîte ou un disque ouvert sur le mur; un cercle de fer fait partie du volume du fût (`revolution` de `mobilier.py`, `cercles`), jamais un anneau ouvert posé autour; une étoffe à une face est `double=True`; une bûche couchée est un `rondin_z` posé sur le sol ou sur deux autres; un tapis est un volume de 12 mm dont la tranche touche le plancher; une chaîne, une patte ou un crochet relie tout ce qui pend. Arbres, buisson à baies et rocher moussu repris le même jour (44 modèles: houppiers en masses fermées, voir « Raisons d'être »; mousse en coussins assis au vrai dessus de la pierre). Restent, par famille: cultures, véhicules, ouvrages (château d'eau, sémaphore, moulin, pigeonnier), haies (`amenagements.py`), meuble `dresser`, `bandstand`, `meule`, `garden-bed`.
 
 ## Mobilier repris de l'ancienne chaîne (`mobilier.py`, `aubrune-mobilier.glb`)
 

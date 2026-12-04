@@ -294,65 +294,78 @@ peint_tuile = ["#AD6244"]
 ballast = ["#9C958A", "#8A8378", "#ABA498"]
 
 # ---------------------------------------------------------------- essences d'arbres
-# `fut`: hauteur du tronc jusqu'à la fourche, rayon au pied, pans. `houppier`: forme (rond, ovale,
-# etage, plat), rayon, hauteur, nombre de masses. Le bas du houppier est à la hauteur du fût: on
-# passe dessous et la caméra voit le personnage au pied du tronc.
+# Une essence = des champs, aucun code (recette: README, « Ajouter une essence d'arbre »).
+# `fut`: hauteur du tronc jusqu'à la fourche (m), rayon au pied, pans, sinuosité, penche (m de
+# déport de la tête). Le bas du houppier est à la hauteur du fût: on passe dessous et la caméra
+# voit le personnage au pied du tronc.
+# `houppier`: rayon et hauteur de référence (m); `tete`: la masse au bout de la flèche (`haut`: son
+# bord, en part de la hauteur au-dessus du fût; `rayon`: en part du rayon); `etages`: les masses du
+# pourtour, chacune portée par une branche maîtresse (`masses` par étage, `haut` et `rayon`: plages
+# en parts, `ecart`: distance au fût en part du rayon, poussée au besoin pour que le fût ne touche
+# aucune masse; `tour`: décalage d'un étage sur l'autre, en part d'un pas). `festons`: petites masses
+# claires sur chaque masse; `segments`, `rangs`: pans et rangs d'une masse; `dome`: bombé; `dents`:
+# longueur des dents de feuilles du bord. Masses fermées: aucune plaque, de près comme de loin.
 [essences.chene]
 feuillage = "feuille_chene"
 ecorce = "ecorce_chene"
 fut = { hauteur = 2.9, rayon = 0.30, pans = 6, sinuosite = 0.14 }
-houppier = { forme = "rond", rayon = 1.7, hauteur = 2.6, masses = 6, festons = 3, segments = 9, dome = 0.72, dents = 0.34 }
-pourquoi = "l'arbre d'ombre du bocage: tronc trapu et noueux, houppier large en festons"
+houppier = { rayon = 1.8, hauteur = 2.6, festons = 3, segments = 8, rangs = 3, dome = 0.7, dents = 0.3, tete = { haut = 0.26, rayon = 0.76 }, etages = [{ masses = 5, haut = [0.0, 0.16], ecart = 0.6, rayon = [0.42, 0.5] }] }
+pourquoi = "l'arbre d'ombre du bocage: tronc trapu et noueux, houppier plus large que haut, en gros lobes ronds"
 
 [essences.gros_chene]
 feuillage = "feuille_chene"
 ecorce = "ecorce_chene"
 fut = { hauteur = 3.5, rayon = 0.52, pans = 7, sinuosite = 0.2 }
-houppier = { forme = "rond", rayon = 2.6, hauteur = 3.4, masses = 7, festons = 3, segments = 9, dome = 0.74, dents = 0.32 }
+houppier = { rayon = 2.4, hauteur = 3.4, festons = 3, segments = 7, segments_festons = 4, rangs = 3, dome = 0.72, dents = 0.28, tete = { haut = 0.28, rayon = 0.72 }, etages = [{ masses = 5, haut = [0.0, 0.16], ecart = 0.62, rayon = [0.44, 0.52] }] }
 pourquoi = "le vieux chêne isolé, repère du pré: deux cases de tronc, il demande une hache forgée"
 
 [essences.frene]
 feuillage = "feuille_frene"
 ecorce = "ecorce_frene"
-fut = { hauteur = 3.2, rayon = 0.21, pans = 6, sinuosite = 0.07 }
-houppier = { forme = "ovale", rayon = 1.5, hauteur = 3.6, masses = 6, festons = 3, segments = 8, dome = 0.95, dents = 0.42 }
-pourquoi = "l'arbre des haies et des bords de ruisseau: fût droit et gris, houppier haut et étroit, vert plus frais"
+fut = { hauteur = 3.3, rayon = 0.21, pans = 6, sinuosite = 0.07 }
+houppier = { rayon = 1.3, hauteur = 3.6, festons = 2, segments = 8, rangs = 3, dome = 0.9, dents = 0.36, tete = { haut = 0.74, rayon = 0.6 }, etages = [{ masses = 3, haut = [0.04, 0.14], ecart = 0.62, rayon = [0.5, 0.58] }, { masses = 3, haut = [0.38, 0.48], ecart = 0.5, rayon = [0.48, 0.54], tour = 0.5 }] }
+pourquoi = "l'arbre des haies et des bords de ruisseau: fût droit et gris, houppier haut, ovale et ajouré en deux étages, vert plus frais"
 
 [essences.bouleau]
 feuillage = "feuille_bouleau"
 ecorce = "ecorce_bouleau"
 marques = 5
-fut = { hauteur = 2.9, rayon = 0.15, pans = 6, sinuosite = 0.1, penche = 0.35 }
-houppier = { forme = "etage", rayon = 1.3, hauteur = 3.4, masses = 6, festons = 2, segments = 8, dome = 0.9, dents = 0.5 }
-pourquoi = "l'arbre des lisières humides: fût blanc marqué de noir, mince et penché, petites touffes claires étagées"
+fut = { hauteur = 2.7, rayon = 0.15, pans = 6, sinuosite = 0.1, penche = 0.35 }
+houppier = { rayon = 1.05, hauteur = 3.5, festons = 2, segments = 6, rangs = 3, dome = 0.8, dents = 0.5, tete = { haut = 0.84, rayon = 0.46 }, etages = [{ masses = 3, haut = [0.04, 0.14], ecart = 0.78, rayon = [0.36, 0.42] }, { masses = 2, haut = [0.34, 0.44], ecart = 0.7, rayon = [0.34, 0.4], tour = 0.25 }, { masses = 1, haut = [0.58, 0.64], ecart = 0.6, rayon = [0.32, 0.36], tour = 0.6 }] }
+pourquoi = "l'arbre des lisières humides: fût blanc taché de noir, mince et penché, houppier étroit en petites touffes claires étagées, aux dents longues qui pendent"
 
 [essences.pommier]
 feuillage = "feuille_pommier"
 ecorce = "ecorce_pommier"
 fruits = { teinte = "pomme", nombre = 14, rayon = 0.12 }
-fut = { hauteur = 1.75, rayon = 0.22, pans = 6, sinuosite = 0.2, penche = 0.3 }
-houppier = { forme = "plat", rayon = 1.55, hauteur = 1.5, masses = 5, festons = 3, segments = 9, dome = 0.6, dents = 0.3 }
-pourquoi = "l'arbre du verger: bas, tordu, penché par le vent d'ouest, pommes à portée de main"
+fut = { hauteur = 2.0, rayon = 0.22, pans = 6, sinuosite = 0.2, penche = 0.3 }
+houppier = { rayon = 1.5, hauteur = 1.4, festons = 3, segments = 8, rangs = 3, dome = 0.6, dents = 0.28, tete = { haut = 0.3, rayon = 0.66 }, etages = [{ masses = 4, haut = [0.04, 0.14], ecart = 0.66, rayon = [0.44, 0.52] }] }
+pourquoi = "l'arbre du verger: bas, tordu, penché par le vent d'ouest, houppier rond et large sur quatre branches ouvertes, pommes à portée de main"
 
 # ---------------------------------------------------------------- arbres allégés (états `far`, `shade`)
-# Un arbre qui liste ces états reçoit des versions allégées tirées de la même graine: même fût et
-# mêmes masses aux mêmes places, sans racines, branches ni feuilles détachées. Le rendu s'en sert
-# pour tenir le budget du bois (`semis.light` de `src/rendu/lieu/reglages-recoltes.ts`).
+# Un arbre qui liste ces états reçoit des versions allégées tirées de la même graine: même fût,
+# mêmes branches et mêmes masses aux mêmes places, sans racines, à moins de pans. Le rendu s'en
+# sert pour tenir le budget du bois (`semis.light` de `src/rendu/lieu/reglages-recoltes.ts`).
 # `far`: avec ses festons, la silhouette vue de haut ne change pas; posée dans le bois hors du
 # couloir de jeu, et ombre portée des arbres entiers.
 # `shade`: sans festons, jamais dessinée: l'ombre portée du bois hors du couloir de jeu.
-# `pans`: pans du fût; `segments`, `rangs`: pans et rangs d'une masse; `segments_festons`: pans
-# d'un feston; `festons = false`: aucun; `gonfle`: masses élargies pour couvrir la place des festons.
+# `pans`: pans du fût; `pans_branches`: des branches; `segments`, `rangs`: pans et rangs d'une
+# masse; `festons`: nombre au plus (`false`: aucun); `segments_festons`, `rangs_festons`: d'un
+# feston; `gonfle`: masses élargies pour couvrir la place des festons.
 [allege.far]
-pans = 5
+pans = 4
+pans_branches = 3
 segments = 6
 rangs = 2
-segments_festons = 4
+festons = 2
+segments_festons = 3
+rangs_festons = 1
 
 [allege.shade]
 pans = 3
-segments = 6
-rangs = 2
+pans_branches = 3
+segments = 5
+rangs = 1
 festons = false
 gonfle = 1.14
 
@@ -1780,13 +1793,7 @@ pourquoi = "table de chevet sauge (plateau à 75 cm): quatre pieds courts, tiroi
 # doit être net. Une entrée se retire dès que son modèle est net (le contrôle le signale: NET).
 [volumes]
 a_reprendre = [
-    "apple-tree", "apple-tree-b", "apple-tree-b-bare", "apple-tree-b-winter", "apple-tree-bare",
-    "apple-tree-stump", "apple-tree-winter", "ash-tree", "ash-tree-b", "ash-tree-b-far",
-    "ash-tree-b-shade", "ash-tree-b-winter", "ash-tree-far", "ash-tree-shade", "ash-tree-stump",
-    "ash-tree-winter", "bandstand", "berry-bush", "berry-bush-bare", "birch-tree", "birch-tree-b",
-    "birch-tree-b-far", "birch-tree-b-shade", "birch-tree-b-winter", "birch-tree-far",
-    "birch-tree-shade", "birch-tree-stump", "birch-tree-winter", "boulder-mossy",
-    "boulder-mossy-chipped", "crop-capucine-1", "crop-capucine-1-thirsty", "crop-capucine-2",
+    "bandstand", "crop-capucine-1", "crop-capucine-1-thirsty", "crop-capucine-2",
     "crop-carotte-1-thirsty", "crop-giroflee-1-thirsty", "crop-giroflee-2", "crop-marguerite-2",
     "crop-muguet-1", "crop-muguet-1-thirsty", "crop-muguet-2", "crop-nigelle-2",
     "crop-pomme-de-terre-1", "crop-pomme-de-terre-1-thirsty", "crop-pomme-de-terre-2",
@@ -1794,11 +1801,9 @@ a_reprendre = [
     "crop-tomate-1", "crop-tomate-1-thirsty", "crop-tomate-2", "crop-tomate-2-thirsty",
     "crop-tomate-3", "crop-tournesol-1", "crop-tournesol-1-thirsty", "crop-tournesol-2",
     "crossing-gate-flowered", "dovecote", "dresser", "fishing-spot", "garden-bed",
-    "garden-bed-watered", "great-oak-tree", "great-oak-tree-stump", "great-oak-tree-winter",
-    "hedge-corner", "hedge-end", "insect-spot", "luggage-van", "meule", "mill-wheel", "oak-tree",
-    "oak-tree-b", "oak-tree-b-far", "oak-tree-b-shade", "oak-tree-b-winter", "oak-tree-far",
-    "oak-tree-shade", "oak-tree-stump", "oak-tree-winter", "passenger-coach", "rail-cutting",
-    "rail-cutting-b", "railcar", "semaphore", "street-lantern", "tank-engine", "water-tower"
+    "garden-bed-watered", "hedge-corner", "hedge-end", "insect-spot", "luggage-van", "meule",
+    "mill-wheel", "passenger-coach", "rail-cutting", "rail-cutting-b", "railcar", "semaphore",
+    "street-lantern", "tank-engine", "water-tower"
 ]
 
 # Mobilier des lieux d'Aubrune sans modèle jusque-là (2026-12-04): fiches `tableau-noir`, `autel`,

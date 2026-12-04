@@ -315,11 +315,11 @@
     ],
     "yaw": true
    },
-   "pourquoi": "l'arbre du verger: bas, tordu, penché par le vent d'ouest, pommes à portée de main",
+   "pourquoi": "l'arbre du verger: bas, tordu, penché par le vent d'ouest, houppier rond et large sur quatre branches ouvertes, pommes à portée de main",
    "size": {
-    "d": 4.131,
-    "h": 3.069,
-    "w": 4.564
+    "d": 4.299,
+    "h": 3.17,
+    "w": 4.255
    },
    "source": "recoltables-aubrune",
    "states": {
@@ -327,10 +327,10 @@
     "stump": "apple-tree-stump",
     "winter": "apple-tree-winter"
    },
-   "triangles": 1001,
+   "triangles": 1062,
    "trianglesParMateriau": {
-    "ecorce": 188,
-    "feuillage": 701,
+    "ecorce": 240,
+    "feuillage": 710,
     "fruit": 112
    },
    "variants": [
@@ -353,11 +353,11 @@
     ],
     "yaw": true
    },
-   "pourquoi": "l'arbre du verger: bas, tordu, penché par le vent d'ouest, pommes à portée de main",
+   "pourquoi": "l'arbre du verger: bas, tordu, penché par le vent d'ouest, houppier rond et large sur quatre branches ouvertes, pommes à portée de main",
    "size": {
-    "d": 3.808,
-    "h": 2.893,
-    "w": 3.922
+    "d": 4.112,
+    "h": 2.953,
+    "w": 3.534
    },
    "source": "recoltables-aubrune",
    "states": {
@@ -365,10 +365,10 @@
     "stump": "apple-tree-stump",
     "winter": "apple-tree-b-winter"
    },
-   "triangles": 992,
+   "triangles": 1092,
    "trianglesParMateriau": {
-    "ecorce": 188,
-    "feuillage": 692,
+    "ecorce": 240,
+    "feuillage": 740,
     "fruit": 112
    },
    "variants": [
@@ -385,19 +385,19 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 3.808,
-    "h": 2.893,
-    "w": 3.922
+    "d": 4.112,
+    "h": 2.953,
+    "w": 3.534
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "apple-tree-b",
     "state": "bare"
    },
-   "triangles": 880,
+   "triangles": 980,
    "trianglesParMateriau": {
-    "ecorce": 188,
-    "feuillage": 692
+    "ecorce": 240,
+    "feuillage": 740
    }
   },
   "apple-tree-b-winter": {
@@ -410,18 +410,18 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 2.616,
-    "h": 3.147,
-    "w": 2.635
+    "d": 2.941,
+    "h": 3.026,
+    "w": 2.463
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "apple-tree-b",
     "state": "winter"
    },
-   "triangles": 278,
+   "triangles": 345,
    "trianglesParMateriau": {
-    "ecorce": 278
+    "ecorce": 345
    }
   },
   "apple-tree-bare": {
@@ -434,19 +434,19 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 4.131,
-    "h": 3.069,
-    "w": 4.564
+    "d": 4.299,
+    "h": 3.17,
+    "w": 4.255
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "apple-tree",
     "state": "bare"
    },
-   "triangles": 889,
+   "triangles": 950,
    "trianglesParMateriau": {
-    "ecorce": 188,
-    "feuillage": 701
+    "ecorce": 240,
+    "feuillage": 710
    }
   },
   "apple-tree-stump": {
@@ -459,18 +459,18 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 0.929,
-    "h": 0.42,
-    "w": 0.922
+    "d": 1.019,
+    "h": 0.43,
+    "w": 0.894
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "apple-tree",
     "state": "stump"
    },
-   "triangles": 165,
+   "triangles": 162,
    "trianglesParMateriau": {
-    "bois": 165
+    "bois": 162
    }
   },
   "apple-tree-winter": {
@@ -483,18 +483,18 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 2.948,
-    "h": 3.323,
-    "w": 3.039
+    "d": 3.055,
+    "h": 3.099,
+    "w": 2.773
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "apple-tree",
     "state": "winter"
    },
-   "triangles": 278,
+   "triangles": 345,
    "trianglesParMateriau": {
-    "ecorce": 278
+    "ecorce": 345
    }
   },
   "ash-tree": {
@@ -513,11 +513,11 @@
     ],
     "yaw": true
    },
-   "pourquoi": "l'arbre des haies et des bords de ruisseau: fût droit et gris, houppier haut et étroit, vert plus frais",
+   "pourquoi": "l'arbre des haies et des bords de ruisseau: fût droit et gris, houppier haut, ovale et ajouré en deux étages, vert plus frais",
    "size": {
-    "d": 3.804,
-    "h": 6.297,
-    "w": 3.92
+    "d": 3.82,
+    "h": 6.636,
+    "w": 3.592
    },
    "source": "recoltables-aubrune",
    "states": {
@@ -526,10 +526,10 @@
     "stump": "ash-tree-stump",
     "winter": "ash-tree-winter"
    },
-   "triangles": 915,
+   "triangles": 1100,
    "trianglesParMateriau": {
-    "ecorce": 204,
-    "feuillage": 711
+    "ecorce": 292,
+    "feuillage": 808
    },
    "variants": [
     "ash-tree-b"
@@ -551,11 +551,11 @@
     ],
     "yaw": true
    },
-   "pourquoi": "l'arbre des haies et des bords de ruisseau: fût droit et gris, houppier haut et étroit, vert plus frais",
+   "pourquoi": "l'arbre des haies et des bords de ruisseau: fût droit et gris, houppier haut, ovale et ajouré en deux étages, vert plus frais",
    "size": {
-    "d": 3.233,
-    "h": 5.777,
-    "w": 3.245
+    "d": 3.619,
+    "h": 6.123,
+    "w": 3.57
    },
    "source": "recoltables-aubrune",
    "states": {
@@ -564,10 +564,10 @@
     "stump": "ash-tree-stump",
     "winter": "ash-tree-b-winter"
    },
-   "triangles": 919,
+   "triangles": 1010,
    "trianglesParMateriau": {
-    "ecorce": 204,
-    "feuillage": 715
+    "ecorce": 292,
+    "feuillage": 718
    },
    "variants": [
     "ash-tree"
@@ -583,19 +583,19 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 3.292,
-    "h": 5.777,
-    "w": 3.001
+    "d": 3.604,
+    "h": 6.123,
+    "w": 3.634
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "ash-tree-b",
     "state": "far"
    },
-   "triangles": 481,
+   "triangles": 438,
    "trianglesParMateriau": {
-    "ecorce": 50,
-    "feuillage": 431
+    "ecorce": 78,
+    "feuillage": 360
    }
   },
   "ash-tree-b-shade": {
@@ -608,18 +608,18 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 3.553,
-    "h": 5.886,
-    "w": 3.061
+    "d": 3.785,
+    "h": 6.212,
+    "w": 3.739
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "ash-tree-b",
     "state": "shade"
    },
-   "triangles": 170,
+   "triangles": 207,
    "trianglesParMateriau": {
-    "ecorce": 30,
+    "ecorce": 67,
     "feuillage": 140
    }
   },
@@ -633,18 +633,18 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 2.197,
-    "h": 5.749,
-    "w": 1.955
+    "d": 2.63,
+    "h": 6.086,
+    "w": 2.373
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "ash-tree-b",
     "state": "winter"
    },
-   "triangles": 312,
+   "triangles": 439,
    "trianglesParMateriau": {
-    "ecorce": 312
+    "ecorce": 439
    }
   },
   "ash-tree-far": {
@@ -657,19 +657,19 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 3.37,
-    "h": 6.297,
-    "w": 3.774
+    "d": 3.979,
+    "h": 6.636,
+    "w": 3.555
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "ash-tree",
     "state": "far"
    },
-   "triangles": 478,
+   "triangles": 474,
    "trianglesParMateriau": {
-    "ecorce": 50,
-    "feuillage": 428
+    "ecorce": 78,
+    "feuillage": 396
    }
   },
   "ash-tree-shade": {
@@ -682,19 +682,19 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 3.63,
-    "h": 6.363,
-    "w": 4.085
+    "d": 4.002,
+    "h": 6.73,
+    "w": 3.759
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "ash-tree",
     "state": "shade"
    },
-   "triangles": 172,
+   "triangles": 207,
    "trianglesParMateriau": {
-    "ecorce": 30,
-    "feuillage": 142
+    "ecorce": 67,
+    "feuillage": 140
    }
   },
   "ash-tree-stump": {
@@ -707,18 +707,18 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 0.894,
-    "h": 0.415,
-    "w": 0.836
+    "d": 0.888,
+    "h": 0.425,
+    "w": 0.837
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "ash-tree",
     "state": "stump"
    },
-   "triangles": 165,
+   "triangles": 162,
    "trianglesParMateriau": {
-    "bois": 165
+    "bois": 162
    }
   },
   "ash-tree-winter": {
@@ -731,18 +731,18 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 2.299,
-    "h": 6.116,
-    "w": 2.286
+    "d": 2.506,
+    "h": 6.522,
+    "w": 2.318
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "ash-tree",
     "state": "winter"
    },
-   "triangles": 312,
+   "triangles": 439,
    "trianglesParMateriau": {
-    "ecorce": 312
+    "ecorce": 439
    }
   },
   "bandstand": {
@@ -1066,19 +1066,19 @@
     "yaw": true
    },
    "size": {
-    "d": 1.039,
-    "h": 0.795,
-    "w": 1.005
+    "d": 1.116,
+    "h": 0.775,
+    "w": 1.163
    },
    "source": "recoltables-aubrune",
    "states": {
     "bare": "berry-bush-bare"
    },
-   "triangles": 253,
+   "triangles": 282,
    "trianglesParMateriau": {
-    "feuillage": 149,
+    "feuillage": 172,
     "fruit": 80,
-    "tige": 24
+    "tige": 30
    }
   },
   "berry-bush-bare": {
@@ -1087,19 +1087,19 @@
    "family": "buisson",
    "file": "aubrune-recoltes.glb",
    "size": {
-    "d": 1.039,
+    "d": 1.116,
     "h": 0.775,
-    "w": 1.005
+    "w": 1.163
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "berry-bush",
     "state": "bare"
    },
-   "triangles": 173,
+   "triangles": 202,
    "trianglesParMateriau": {
-    "feuillage": 149,
-    "tige": 24
+    "feuillage": 172,
+    "tige": 30
    }
   },
   "birch-tree": {
@@ -1118,11 +1118,11 @@
     ],
     "yaw": true
    },
-   "pourquoi": "l'arbre des lisières humides: fût blanc marqué de noir, mince et penché, petites touffes claires étagées",
+   "pourquoi": "l'arbre des lisières humides: fût blanc taché de noir, mince et penché, houppier étroit en petites touffes claires étagées, aux dents longues qui pendent",
    "size": {
-    "d": 3.348,
-    "h": 5.91,
-    "w": 3.722
+    "d": 2.312,
+    "h": 5.976,
+    "w": 2.599
    },
    "source": "recoltables-aubrune",
    "states": {
@@ -1131,10 +1131,10 @@
     "stump": "birch-tree-stump",
     "winter": "birch-tree-winter"
    },
-   "triangles": 830,
+   "triangles": 1048,
    "trianglesParMateriau": {
-    "ecorce": 244,
-    "feuillage": 586
+    "ecorce": 412,
+    "feuillage": 636
    },
    "variants": [
     "birch-tree-b"
@@ -1156,11 +1156,11 @@
     ],
     "yaw": true
    },
-   "pourquoi": "l'arbre des lisières humides: fût blanc marqué de noir, mince et penché, petites touffes claires étagées",
+   "pourquoi": "l'arbre des lisières humides: fût blanc taché de noir, mince et penché, houppier étroit en petites touffes claires étagées, aux dents longues qui pendent",
    "size": {
-    "d": 3.214,
-    "h": 5.43,
-    "w": 3.081
+    "d": 2.084,
+    "h": 5.433,
+    "w": 2.535
    },
    "source": "recoltables-aubrune",
    "states": {
@@ -1169,10 +1169,10 @@
     "stump": "birch-tree-stump",
     "winter": "birch-tree-b-winter"
    },
-   "triangles": 824,
+   "triangles": 1078,
    "trianglesParMateriau": {
-    "ecorce": 244,
-    "feuillage": 580
+    "ecorce": 412,
+    "feuillage": 666
    },
    "variants": [
     "birch-tree"
@@ -1188,19 +1188,19 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 2.903,
-    "h": 5.423,
-    "w": 2.767
+    "d": 2.046,
+    "h": 5.433,
+    "w": 2.442
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "birch-tree-b",
     "state": "far"
    },
-   "triangles": 381,
+   "triangles": 462,
    "trianglesParMateriau": {
-    "ecorce": 50,
-    "feuillage": 331
+    "ecorce": 78,
+    "feuillage": 384
    }
   },
   "birch-tree-b-shade": {
@@ -1213,19 +1213,19 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 3.092,
-    "h": 5.508,
-    "w": 2.903
+    "d": 2.159,
+    "h": 5.483,
+    "w": 2.546
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "birch-tree-b",
     "state": "shade"
    },
-   "triangles": 166,
+   "triangles": 207,
    "trianglesParMateriau": {
-    "ecorce": 30,
-    "feuillage": 136
+    "ecorce": 67,
+    "feuillage": 140
    }
   },
   "birch-tree-b-winter": {
@@ -1238,18 +1238,18 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 1.991,
-    "h": 5.477,
-    "w": 1.904
+    "d": 1.353,
+    "h": 5.41,
+    "w": 1.656
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "birch-tree-b",
     "state": "winter"
    },
-   "triangles": 352,
+   "triangles": 559,
    "trianglesParMateriau": {
-    "ecorce": 352
+    "ecorce": 559
    }
   },
   "birch-tree-far": {
@@ -1262,19 +1262,19 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 2.891,
-    "h": 5.91,
-    "w": 3.404
+    "d": 2.328,
+    "h": 5.976,
+    "w": 2.561
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "birch-tree",
     "state": "far"
    },
-   "triangles": 385,
+   "triangles": 450,
    "trianglesParMateriau": {
-    "ecorce": 50,
-    "feuillage": 335
+    "ecorce": 78,
+    "feuillage": 372
    }
   },
   "birch-tree-shade": {
@@ -1287,19 +1287,19 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 3.209,
-    "h": 5.989,
-    "w": 3.67
+    "d": 2.518,
+    "h": 6.023,
+    "w": 2.645
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "birch-tree",
     "state": "shade"
    },
-   "triangles": 169,
+   "triangles": 207,
    "trianglesParMateriau": {
-    "ecorce": 30,
-    "feuillage": 139
+    "ecorce": 67,
+    "feuillage": 140
    }
   },
   "birch-tree-stump": {
@@ -1312,18 +1312,18 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 0.76,
-    "h": 0.385,
-    "w": 0.7
+    "d": 0.721,
+    "h": 0.395,
+    "w": 0.709
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "birch-tree",
     "state": "stump"
    },
-   "triangles": 165,
+   "triangles": 162,
    "trianglesParMateriau": {
-    "bois": 165
+    "bois": 162
    }
   },
   "birch-tree-winter": {
@@ -1336,18 +1336,18 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 2.062,
-    "h": 6.074,
-    "w": 2.178
+    "d": 1.498,
+    "h": 6.051,
+    "w": 1.772
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "birch-tree",
     "state": "winter"
    },
-   "triangles": 352,
+   "triangles": 559,
    "trianglesParMateriau": {
-    "ecorce": 352
+    "ecorce": 559
    }
   },
   "blackboard": {
@@ -1490,16 +1490,16 @@
    },
    "size": {
     "d": 1.427,
-    "h": 1.028,
+    "h": 0.858,
     "w": 1.448
    },
    "source": "recoltables-aubrune",
    "states": {
     "chipped": "boulder-mossy-chipped"
    },
-   "triangles": 205,
+   "triangles": 243,
    "trianglesParMateriau": {
-    "mousse": 106,
+    "mousse": 144,
     "pierre": 75,
     "tige": 24
    }
@@ -1511,7 +1511,7 @@
    "file": "aubrune-recoltes.glb",
    "size": {
     "d": 1.427,
-    "h": 1.028,
+    "h": 0.846,
     "w": 1.448
    },
    "source": "recoltables-aubrune",
@@ -1519,9 +1519,9 @@
     "model": "boulder-mossy",
     "state": "chipped"
    },
-   "triangles": 250,
+   "triangles": 288,
    "trianglesParMateriau": {
-    "mousse": 106,
+    "mousse": 144,
     "pierre": 120,
     "tige": 24
    }
@@ -4711,19 +4711,19 @@
    },
    "pourquoi": "le vieux chêne isolé, repère du pré: deux cases de tronc, il demande une hache forgée",
    "size": {
-    "d": 6.539,
-    "h": 6.684,
-    "w": 6.501
+    "d": 6.594,
+    "h": 5.806,
+    "w": 6.289
    },
    "source": "recoltables-aubrune",
    "states": {
     "stump": "great-oak-tree-stump",
     "winter": "great-oak-tree-winter"
    },
-   "triangles": 1182,
+   "triangles": 1063,
    "trianglesParMateriau": {
-    "ecorce": 246,
-    "feuillage": 936
+    "ecorce": 295,
+    "feuillage": 768
    }
   },
   "great-oak-tree-stump": {
@@ -4736,8 +4736,8 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 1.443,
-    "h": 0.75,
+    "d": 1.418,
+    "h": 0.76,
     "w": 1.296
    },
    "source": "recoltables-aubrune",
@@ -4745,9 +4745,9 @@
     "model": "great-oak-tree",
     "state": "stump"
    },
-   "triangles": 186,
+   "triangles": 167,
    "trianglesParMateriau": {
-    "bois": 186
+    "bois": 167
    }
   },
   "great-oak-tree-winter": {
@@ -4760,18 +4760,18 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 4.264,
-    "h": 6.726,
-    "w": 4.536
+    "d": 4.517,
+    "h": 5.957,
+    "w": 4.495
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "great-oak-tree",
     "state": "winter"
    },
-   "triangles": 372,
+   "triangles": 421,
    "trianglesParMateriau": {
-    "ecorce": 372
+    "ecorce": 421
    }
   },
   "hedge": {
@@ -5311,11 +5311,11 @@
     ],
     "yaw": true
    },
-   "pourquoi": "l'arbre d'ombre du bocage: tronc trapu et noueux, houppier large en festons",
+   "pourquoi": "l'arbre d'ombre du bocage: tronc trapu et noueux, houppier plus large que haut, en gros lobes ronds",
    "size": {
-    "d": 4.188,
-    "h": 5.147,
-    "w": 4.033
+    "d": 4.753,
+    "h": 4.597,
+    "w": 4.537
    },
    "source": "recoltables-aubrune",
    "states": {
@@ -5324,10 +5324,10 @@
     "stump": "oak-tree-stump",
     "winter": "oak-tree-winter"
    },
-   "triangles": 1018,
+   "triangles": 1010,
    "trianglesParMateriau": {
-    "ecorce": 204,
-    "feuillage": 814
+    "ecorce": 266,
+    "feuillage": 744
    },
    "variants": [
     "oak-tree-b"
@@ -5349,11 +5349,11 @@
     ],
     "yaw": true
    },
-   "pourquoi": "l'arbre d'ombre du bocage: tronc trapu et noueux, houppier large en festons",
+   "pourquoi": "l'arbre d'ombre du bocage: tronc trapu et noueux, houppier plus large que haut, en gros lobes ronds",
    "size": {
-    "d": 3.718,
-    "h": 4.559,
-    "w": 4.057
+    "d": 4.029,
+    "h": 4.16,
+    "w": 4.213
    },
    "source": "recoltables-aubrune",
    "states": {
@@ -5362,10 +5362,10 @@
     "stump": "oak-tree-stump",
     "winter": "oak-tree-b-winter"
    },
-   "triangles": 1026,
+   "triangles": 1130,
    "trianglesParMateriau": {
-    "ecorce": 204,
-    "feuillage": 822
+    "ecorce": 266,
+    "feuillage": 864
    },
    "variants": [
     "oak-tree"
@@ -5381,19 +5381,19 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 3.348,
-    "h": 4.559,
-    "w": 3.834
+    "d": 3.953,
+    "h": 3.979,
+    "w": 4.193
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "oak-tree-b",
     "state": "far"
    },
-   "triangles": 485,
+   "triangles": 402,
    "trianglesParMateriau": {
-    "ecorce": 50,
-    "feuillage": 435
+    "ecorce": 42,
+    "feuillage": 360
    }
   },
   "oak-tree-b-shade": {
@@ -5406,19 +5406,19 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 3.486,
-    "h": 4.481,
-    "w": 4.041
+    "d": 3.971,
+    "h": 4.085,
+    "w": 4.249
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "oak-tree-b",
     "state": "shade"
    },
-   "triangles": 171,
+   "triangles": 151,
    "trianglesParMateriau": {
-    "ecorce": 30,
-    "feuillage": 141
+    "ecorce": 31,
+    "feuillage": 120
    }
   },
   "oak-tree-b-winter": {
@@ -5431,18 +5431,18 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 2.421,
-    "h": 4.555,
-    "w": 2.545
+    "d": 2.675,
+    "h": 4.287,
+    "w": 2.86
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "oak-tree-b",
     "state": "winter"
    },
-   "triangles": 312,
+   "triangles": 392,
    "trianglesParMateriau": {
-    "ecorce": 312
+    "ecorce": 392
    }
   },
   "oak-tree-far": {
@@ -5455,19 +5455,19 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 4.085,
-    "h": 5.147,
-    "w": 3.927
+    "d": 4.615,
+    "h": 4.597,
+    "w": 4.562
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "oak-tree",
     "state": "far"
    },
-   "triangles": 473,
+   "triangles": 390,
    "trianglesParMateriau": {
-    "ecorce": 50,
-    "feuillage": 423
+    "ecorce": 42,
+    "feuillage": 348
    }
   },
   "oak-tree-shade": {
@@ -5480,19 +5480,19 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 4.207,
-    "h": 5.167,
-    "w": 4.194
+    "d": 4.837,
+    "h": 4.74,
+    "w": 4.635
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "oak-tree",
     "state": "shade"
    },
-   "triangles": 165,
+   "triangles": 151,
    "trianglesParMateriau": {
-    "ecorce": 30,
-    "feuillage": 135
+    "ecorce": 31,
+    "feuillage": 120
    }
   },
   "oak-tree-stump": {
@@ -5505,18 +5505,18 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 1.039,
-    "h": 0.515,
-    "w": 1.02
+    "d": 1.077,
+    "h": 0.525,
+    "w": 0.923
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "oak-tree",
     "state": "stump"
    },
-   "triangles": 165,
+   "triangles": 162,
    "trianglesParMateriau": {
-    "bois": 165
+    "bois": 162
    }
   },
   "oak-tree-winter": {
@@ -5529,18 +5529,18 @@
    "family": "arbre",
    "file": "aubrune-arbres.glb",
    "size": {
-    "d": 2.946,
-    "h": 5.103,
-    "w": 2.913
+    "d": 3.173,
+    "h": 4.831,
+    "w": 2.923
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "oak-tree",
     "state": "winter"
    },
-   "triangles": 312,
+   "triangles": 392,
    "trianglesParMateriau": {
-    "ecorce": 312
+    "ecorce": 392
    }
   },
   "oil-lamp": {
@@ -6128,16 +6128,16 @@
    },
    "size": {
     "d": 0.88,
-    "h": 0.558,
+    "h": 0.503,
     "w": 0.961
    },
    "source": "recoltables-aubrune",
    "states": {
     "chipped": "rock-mossy-chipped"
    },
-   "triangles": 140,
+   "triangles": 168,
    "trianglesParMateriau": {
-    "mousse": 80,
+    "mousse": 108,
     "pierre": 42,
     "tige": 18
    }
@@ -6149,7 +6149,7 @@
    "file": "aubrune-recoltes.glb",
    "size": {
     "d": 0.885,
-    "h": 0.558,
+    "h": 0.501,
     "w": 0.965
    },
    "source": "recoltables-aubrune",
@@ -6157,9 +6157,9 @@
     "model": "rock-mossy",
     "state": "chipped"
    },
-   "triangles": 191,
+   "triangles": 219,
    "trianglesParMateriau": {
-    "mousse": 80,
+    "mousse": 108,
     "pierre": 93,
     "tige": 18
    }
