@@ -19,7 +19,8 @@ import math
 
 import numpy as np
 
-from formes import Atelier, at, choix, entre, hexa, penche, tirage, ton
+from controle_volumes import DEPASSE, _boucles, _point_triangle, _proches
+from formes import OCTA_F, OCTA_V, Atelier, at, choix, entre, hexa, masse_fermee, penche, tirage, ton
 
 # Une case bêchée est une planche de terre relevée (`PLANCHE_H`: plus haute que les bosses de la
 # friche, qu'elle recouvre) qui porte trois billons (`BILLON_H` de plus, aux places `BILLONS_Z`).
@@ -61,55 +62,41 @@ def _modele(ident: str, s: Atelier, **notice) -> dict:
 
 
 # ====================================================================== arbres
+# Un arbre est une charpente (fût, branches maîtresses, places des masses) tirée de sa graine, et
+# des masses de feuillage FERMÉES posées dessus (`Atelier.masse`): plus aucune plaque ouverte. La
+# même charpente sert à tous les états (feuillu, sans fruits, hiver, versions allégées): seules
+# changent les masses (pans, festons) et ce qui pousse au bout des branches.
+#
+# Raisons d'être tenues ici:
+# - le fût monte jusque dans la masse de tête (la flèche) et y finit; chaque branche maîtresse
+#   part du fût (son pied est dans le bois) et finit au coeur de sa masse: rien ne flotte;
+# - une masse du pourtour s'écarte du fût jusqu'à ne plus le toucher (le fût ne la traverse
+#   jamais), quelle que soit la version (entière, `far`, `shade`);
+# - une branche choisit sa hauteur de départ pour ne traverser aucune autre masse;
+# - en hiver, la même charpente porte des rameaux nus là où étaient les masses.
+
 # États qui sont des versions allégées d'un arbre (`[allege.<état>]`), pas des états de jeu.
 ALLEGES = ("far", "shade")
 
 
-def _masses(h: dict, base: float, graine: float, taille: float):
-    """Places des masses du houppier (x, y, z, rayon) selon sa forme; y est le bas de la masse."""
-    R, H, n = h["rayon"] * taille, h["hauteur"] * taille, h["masses"]
-    forme = h["forme"]
-    out = []
-    depart = tirage(graine * 1.7) * math.tau
-    if forme == "rond":
-        out.append((penche(graine, 0.12) * R, base + H * 0.5, penche(graine + 1, 0.12) * R, R * 0.64))
-        k = n - 1
-        for i in range(k):
-            a = depart + i / k * math.tau + penche(graine + i * 3.1, 0.22)
-            d = R * entre(0.56, 0.66, graine + i * 5.7)
-            out.append((math.cos(a) * d, base + H * entre(0.02, 0.2, graine + i * 2.3), math.sin(a) * d, R * entre(0.46, 0.56, graine + i * 4.1)))
-    elif forme == "ovale":
-        out.append((penche(graine, 0.08) * R, base + H * 0.62, penche(graine + 1, 0.08) * R, R * 0.6))
-        haut = max(2, (n - 1) // 2)
-        bas = n - 1 - haut
-        for i in range(haut):
-            a = depart + i / haut * math.tau
-            out.append((math.cos(a) * R * 0.42, base + H * entre(0.36, 0.44, graine + i * 2.9), math.sin(a) * R * 0.42, R * entre(0.52, 0.6, graine + i * 6.1)))
-        for i in range(bas):
-            a = depart + (i + 0.5) / bas * math.tau
-            out.append((math.cos(a) * R * 0.6, base + H * entre(0.04, 0.14, graine + i * 3.7), math.sin(a) * R * 0.6, R * entre(0.46, 0.54, graine + i * 4.9)))
-    elif forme == "etage":
-        out.append((penche(graine, 0.1) * R, base + H * 0.72, penche(graine + 1, 0.1) * R, R * 0.56))
-        k = n - 1
-        for i in range(k):
-            a = depart + i * 2.4
-            d = R * entre(0.5, 0.68, graine + i * 3.3)
-            out.append((math.cos(a) * d, base + H * (0.04 + 0.56 * i / max(1, k - 1)), math.sin(a) * d, R * entre(0.46, 0.58, graine + i * 5.1)))
-    elif forme == "plat":
-        out.append((penche(graine, 0.15) * R, base + H * 0.34, penche(graine + 1, 0.15) * R, R * 0.7))
-        k = n - 1
-        for i in range(k):
-            a = depart + i / k * math.tau + penche(graine + i * 3.1, 0.2)
-            d = R * entre(0.58, 0.68, graine + i * 5.7)
-            out.append((math.cos(a) * d, base + H * entre(0.0, 0.14, graine + i * 2.3), math.sin(a) * d, R * entre(0.48, 0.58, graine + i * 4.1)))
-    else:
-        raise SystemExit(f"forme de houppier inconnue: {forme}")
-    return out
+def _reglages(h: dict, a: dict | None = None) -> dict:
+    """Pans et rangs des masses et des festons: l'arbre entier, ou sa version allégée `a`."""
+    if a is None:
+        return {"segments": h.get("segments", 8), "rangs": h.get("rangs", 3), "festons": h.get("festons", 3), "pans_festons": h.get("segments_festons", 5), "rangs_festons": 2, "gonfle": 1.0, "branches": 4}
+    return {
+        "segments": a["segments"],
+        "rangs": a["rangs"],
+        "festons": min(h.get("festons", 3), a.get("festons", 9)) if a.get("festons", True) is not False else 0,
+        "pans_festons": a.get("segments_festons", 4),
+        "rangs_festons": a.get("rangs_festons", 1),
+        "gonfle": a.get("gonfle", 1.0),
+        "branches": a.get("pans_branches", 3),
+    }
 
 
-def _fut(e: dict, graine: float, taille: float):
-    """Ligne du tronc: (x, y, z, rayon) du pied à la tête du houppier."""
-    f, h = e["fut"], e["houppier"]
+def _fut(e: dict, graine: float, taille: float, tete_y: float):
+    """Ligne du tronc: (x, y, z, rayon) du pied à la flèche, qui finit dans la masse de tête."""
+    f = e["fut"]
     H0, r = f["hauteur"] * taille, f["rayon"] * taille
     sin = f.get("sinuosite", 0.1) * taille
     cap = tirage(graine * 2.3) * math.tau
@@ -120,8 +107,7 @@ def _fut(e: dict, graine: float, taille: float):
         cote = -1 if i % 2 else 1
         a = cap + 1.3 + i * 2.1
         pts.append((px * t + math.cos(a) * sin * cote, H0 * t, pz * t + math.sin(a) * sin * cote, r * (1.0 - 0.3 * t) * (1.12 if i == 1 else 1.0)))
-    haut = H0 + h["hauteur"] * taille * (0.5 if h["forme"] != "plat" else 0.3)
-    pts.append((px * 1.15 + penche(graine + 5, sin), haut, pz * 1.15 + penche(graine + 6, sin), r * 0.36))
+    pts.append((px * 1.15 + penche(graine + 5, sin), max(tete_y, H0 + 0.3), pz * 1.15 + penche(graine + 6, sin), r * 0.26))
     return pts
 
 
@@ -134,66 +120,321 @@ def _sur_fut(pts, y: float):
     return pts[-1]
 
 
-def _racines(s: Atelier, r: float, graine: float, mat: str, teinte, portee: float = 1.0):
-    """Racines à fleur de sol: des contreforts courts et épais, inégaux, qui tiennent le pied."""
-    nombre = 5 if r > 0.4 else 4
+def _echantillons(ligne, pas: float = 0.05):
+    """Points (et rayons) le long d'une ligne brisée (x, y, z, rayon), tous les `pas` mètres."""
+    P, R = [], []
+    for a, b in zip(ligne, ligne[1:]):
+        a, b = np.array(a, float), np.array(b, float)
+        k = max(1, int(np.linalg.norm(b[:3] - a[:3]) / pas))
+        for t in np.arange(k) / k:
+            q = a + (b - a) * t
+            P.append(q[:3])
+            R.append(q[3])
+    P.append(np.array(ligne[-1][:3], float))
+    R.append(ligne[-1][3])
+    return np.array(P), np.array(R)
+
+
+def _touche(ligne, geometries, marge: float) -> bool:
+    """La ligne (tube) passe-t-elle à moins de `marge` de l'une des masses (sommets, faces) ?"""
+    P, R = _echantillons(ligne)
+    for V, F in geometries:
+        T = V[np.array(F)]
+        ii, jj = np.repeat(np.arange(len(P)), len(T)), np.tile(np.arange(len(T)), len(P))
+        d = _point_triangle(P[ii], T[jj, 0], T[jj, 1], T[jj, 2]).reshape(len(P), len(T)).min(1)
+        if np.any(d < R + marge):
+            return True
+    return False
+
+
+def _places_festons(m: dict, n: int, tour: float = 0.0):
+    """Places des festons d'une masse (son dessus et son côté du dehors), qui la découpent en
+    paquets de feuilles: (x, y, z, rayon, graine, au_sommet). `tour` les fait tourner (essais)."""
+    out = []
+    cotes = n - 1 if n > 2 else n
+    for k in range(n):
+        g = m["g"] * 17 + k * 5 + 1
+        if k == n - 1 and n > 2:
+            ang, portee, y, r, sommet = tirage(g) * math.tau + tour, 0.2, m["y"] + m["r"] * 0.4, m["r"] * 0.56, True
+        else:
+            if m["tete"]:
+                ang = (k + 0.5) / cotes * math.tau + tirage(g) * 0.9 + tour
+            else:
+                # Du côté du dehors seulement: le fût et les autres masses sont de l'autre côté.
+                ang = m["a"] + ((k + 0.5) / cotes - 0.5) * 1.9 + penche(g, 0.25) + tour * 0.5
+            portee = 0.58 + tirage(g * 2.7) * 0.14
+            y = m["y"] + m["r"] * (0.06 + tirage(g * 3.1) * 0.2)
+            r = m["r"] * (0.46 + tirage(g * 1.9) * 0.12)
+            sommet = False
+        out.append((m["x"] + math.cos(ang) * portee * m["r"], y, m["z"] + math.sin(ang) * portee * m["r"], r, g, sommet))
+    return out
+
+
+def _festons(m: dict, v: dict):
+    """Festons retenus d'une masse pour la version `v` (ceux du côté d'abord, celui du sommet si
+    la version en compte assez): (x, y, z, rayon, graine)."""
+    cotes = [f for f in m["festons"] if not f[5]]
+    sommet = [f for f in m["festons"] if f[5]]
+    return [f[:5] for f in (cotes + sommet)[: v["festons"]]]
+
+
+def _geo_masse(m: dict, h: dict, v: dict):
+    V, F, _, _ = masse_fermee(m["x"], m["y"], m["z"], m["r"] * v["gonfle"], m["g"], v["segments"], h.get("dome", 0.72), h.get("dents", 0.34), v["rangs"])
+    return V, F
+
+
+def _geo_feston(f, h: dict, v: dict):
+    x, y, z, r, g = f[:5]
+    V, F, _, _ = masse_fermee(x, y, z, r * v["gonfle"], g, v["pans_festons"], h.get("dome", 0.72), h.get("dents", 0.34) * 0.8, v["rangs_festons"])
+    return V, F
+
+
+def _traverse(a, b) -> bool:
+    """Le critère du contrôle des volumes (`controle_volumes`): une pièce perce-t-elle l'autre de
+    part en part (deux boucles d'intersection, une arête qui entre et ressort) ?"""
+    TA, TB = a[0][np.array(a[1])], b[0][np.array(b[1])]
+    lo_a, hi_a = TA.reshape(-1, 3).min(0), TA.reshape(-1, 3).max(0)
+    lo_b, hi_b = TB.reshape(-1, 3).min(0), TB.reshape(-1, 3).max(0)
+    if np.any(hi_a < lo_b - 0.01) or np.any(hi_b < lo_a - 0.01):
+        return False
+    boucles, perce = _boucles(TA, TB)
+    if len(boucles) < 2 or not perce:
+        return False
+    centres = sorted((g.mean(0) for g in boucles), key=lambda c: c[1])
+    return float(np.linalg.norm(centres[-1] - centres[0])) >= DEPASSE
+
+
+def _geo_tube(ligne, pans: int):
+    t = Atelier()
+    t.tube(ligne, pans, "ecorce", (0.0, 0.0, 0.0))
+    V = np.concatenate([x[1] for x in t.tris])
+    return V, np.arange(len(V)).reshape(-1, 3)
+
+
+_CHARPENTES: dict = {}
+
+
+def _charpente(e: dict, ctx: Contexte, graine: float, taille: float):
+    """Fût, masses (tête puis pourtour, étage par étage), branches maîtresses et festons d'un
+    arbre, réglés pour qu'aucune pièce n'en traverse une autre dans aucune version."""
+    cle = (id(e), graine, taille)
+    if cle in _CHARPENTES:
+        return _CHARPENTES[cle]
+    h = e["houppier"]
+    R, H = h["rayon"] * taille, h["hauteur"] * taille
+    base = e["fut"]["hauteur"] * taille
+    tete = h["tete"]
+    rt = tete["rayon"] * R
+    yt = base + tete["haut"] * H
+    pts = _fut(e, graine, taille, yt + rt * 0.2)
+    masses = [{"x": pts[-1][0], "y": yt, "z": pts[-1][2], "r": rt, "g": graine, "tete": True, "a": 0.0}]
+    allege = ctx.gabarits.get("allege", {})
+    versions = [_reglages(h)] + [{**_reglages(h, allege[k]), "nom": k} for k in ALLEGES if k in allege]
+    depart = tirage(graine * 1.7) * math.tau
+    rf = e["fut"]["rayon"] * taille
+
+    def poser(m, a, d0, y):
+        """Écarte la masse du fût jusqu'à ce qu'aucune version ne le touche."""
+        ax, _, az, _ = _sur_fut(pts, min(y, pts[-1][1]))
+        d = d0
+        for _ in range(40):
+            m["x"], m["z"] = ax + math.cos(a) * d, az + math.sin(a) * d
+            if not any(_touche(pts, [_geo_masse(m, h, v)], 0.03) for v in versions):
+                return
+            d += 0.03 * R
+
+    i = 1
+    for etage in h["etages"]:
+        n = etage["masses"]
+        for k in range(n):
+            g = graine + i * 1.37
+            a = depart + (k + etage.get("tour", 0.0)) / n * math.tau + penche(g * 3.1, 0.25)
+            y = base + H * entre(etage["haut"][0], etage["haut"][1], g * 2.3)
+            r = R * entre(etage["rayon"][0], etage["rayon"][1], g * 4.1)
+            d0 = R * etage["ecart"] * entre(0.94, 1.06, g * 5.7)
+            m = {"y": y, "r": r, "g": g, "tete": False, "a": a}
+            # Une masse qui en perce une autre (dents de l'une à travers l'autre) se retire: autre
+            # tirage de sa forme, un peu plus loin du fût.
+            for essai in range(10):
+                m["g"] = g + essai * 0.173
+                poser(m, a, d0 * (1 + 0.04 * essai), y)
+                if not any(_traverse(_geo_masse(m, h, v), _geo_masse(o, h, v)) for o in masses for v in versions):
+                    break
+            masses.append(m)
+            i += 1
+    # Branches maîtresses: du fût (pied dans le bois) au coeur de chaque masse du pourtour. Elles
+    # sortent du fût presque à plat (sans courir dedans), puis montent; la première hauteur de
+    # départ qui ne touche aucune autre masse est prise.
+    branches = []
+    departs: list[float] = []
+    for j, m in enumerate(masses):
+        if m["tete"]:
+            continue
+        autres = [_geo_masse(o, h, v) for q, o in enumerate(masses) if q != j for v in versions]
+        bout = (m["x"], m["y"] + m["r"] * 0.12, m["z"])
+        haut_max = pts[-1][1] - max(0.25, pts[-1][3] * 3.5)
+        candidates = []
+        for part in (0.62, 0.4, 0.85, 0.25, 1.1, 0.1, 1.35):
+            y0 = min(max(base * 0.78, m["y"] - m["r"] * part), haut_max)
+            # Deux branches ne naissent pas à la même hauteur (elles se perceraient dans le fût).
+            ecart = rf * 1.1
+            essais = [y0 + ecart * 0.5 * k * (1 if k % 2 else -1) for k in range(0, 24)]
+            y0 = next((y for y in essais if base * 0.6 <= y <= haut_max and all(abs(y - u) >= ecart for u in departs)), y0)
+            ax, ay, az, ar = _sur_fut(pts, y0)
+            rb = min(ar * 0.45, rf * 0.46)
+            ux, uz = bout[0] - ax, bout[2] - az
+            n_ = math.hypot(ux, uz) + 1e-9
+            ux, uz = ux / n_, uz / n_
+            pied = (ax + ux * ar * 0.25, ay, az + uz * ar * 0.25)
+            sortie = (ax + ux * ar * 1.5, ay + ar * 0.6, az + uz * ar * 1.5)
+            for fx, fy in ((0.4, 0.7), (0.6, 0.45), (0.25, 0.85)):
+                mi = (sortie[0] + (bout[0] - sortie[0]) * fx, sortie[1] + (bout[1] - sortie[1]) * fy, sortie[2] + (bout[2] - sortie[2]) * fx)
+                ligne = [(*pied, rb), (*sortie, rb * 0.92), (*mi, rb * 0.72), (*bout, rb * 0.5)]
+                # Les versions allégées, d'un seul tronçon (voir `_un_arbre`), comptent aussi.
+                simple = [(pied[0], sortie[1], pied[2], rb), ligne[-1]]
+                candidates.append((ligne, simple))
+        def percee(ligne, simple):
+            """Une version de la branche traverse-t-elle une masse (la sienne comprise: ressortir
+            par une dent pour y rentrer plus loin) ?"""
+            for k, v in enumerate(versions):
+                tube = _geo_tube(simple if v.get("nom") in ALLEGES else ligne, v["branches"])
+                if any(_traverse(tube, _geo_masse(o, h, v)) for o in masses):
+                    return True
+            return False
+        # D'abord une branche qui ne frôle aucune autre masse, sinon une qui n'en perce aucune.
+        retenue = next((l for l, sl in candidates if not _touche(l, autres, 0.02) and not _touche(sl, autres, 0.02) and not percee(l, sl)), None)
+        if retenue is None:
+            retenue = next((l for l, sl in candidates if not percee(l, sl)), candidates[0][0])
+        departs.append(retenue[0][1])
+        branches.append((j, retenue))
+    # Festons: chacun à une place où il ne touche ni le fût ni une branche, et ne perce aucune
+    # masse ni aucun autre feston (on le fait tourner, sinon on s'en passe).
+    feuillus = [v for v in versions if v["festons"]]
+    pieces = {id(v): [_geo_masse(o, h, v) for o in masses] for v in feuillus}
+    lignes = [pts] + [ligne for _, ligne in branches] + [[(l[0][0], l[1][1], l[0][2], l[0][3]), l[-1]] for _, l in branches]
+    for m in masses:
+        m["festons"] = []
+        n = versions[0]["festons"]
+        for k in range(n):
+            for essai in range(8):
+                f = _places_festons(m, n, tour=essai * 0.7)[k]
+                geos = {id(v): _geo_feston(f, h, v) for v in feuillus}
+                if any(_touche(ligne, list(geos.values()), 0.02) for ligne in lignes):
+                    continue
+                if any(_traverse(geos[id(v)], p) for v in feuillus for p in pieces[id(v)]):
+                    continue
+                m["festons"].append(f)
+                for v in feuillus:
+                    pieces[id(v)].append(geos[id(v)])
+                break
+    _CHARPENTES[cle] = (pts, masses, branches)
+    return _CHARPENTES[cle]
+
+
+_TENUES: dict = {}
+
+
+def _tenues(e: dict, graine: float, taille: float, masses, h: dict, v: dict) -> set[int]:
+    """Masses tenues de proche en proche par la tête (que le fût porte), dans la version `v`:
+    elles se touchent à moins d'un centimètre, comme le contrôle des volumes le demande."""
+    cle = (id(e), graine, taille, v["segments"], v["rangs"], v["gonfle"])
+    if cle not in _TENUES:
+        geos = [_geo_masse(m, h, v) for m in masses]
+        tris = [V[np.array(F)] for V, F in geos]
+        vu, pile = {0}, [0]
+        while pile:
+            k = pile.pop()
+            for j in range(len(masses)):
+                if j not in vu and _proches(tris[k], tris[j], 0.01):
+                    vu.add(j)
+                    pile.append(j)
+        _TENUES[cle] = vu
+    return _TENUES[cle]
+
+
+def _racines(s: Atelier, r: float, graine: float, mat: str, teinte, portee: float = 1.0, evite=(), tete: float | None = None):
+    """Racines à fleur de sol: des contreforts courts et épais, inégaux, qui tiennent le pied. Leur
+    tête est dans le fût (elles en sortent, rien ne dépasse dedans); `evite`: caps à laisser libres."""
+    nombre = 3 if evite else (5 if r > 0.4 else 4)
+    libre = None
+    if evite:
+        # Les racines se partagent l'arc laissé libre par ce qui est couché au pied (bûches).
+        bas, haut = min(evite), max(evite)
+        libre = (haut + 0.8, bas - 0.8 + math.tau)
     for i in range(nombre):
-        a = i / nombre * math.tau + graine + penche(graine + i, 0.25)
+        if libre is None:
+            a = i / nombre * math.tau + graine + penche(graine + i, 0.25)
+        else:
+            a = libre[0] + (libre[1] - libre[0]) * (i + 0.5) / nombre + penche(graine + i, 0.1)
         d = r * entre(1.75, 2.2, graine + i * 1.9) * portee
+        y0 = tete or r * 1.1
+        # Le bout est fermé: il plonge dans le sol, rien ne se voit par dedans.
         s.tube(
-            [(math.cos(a) * r * 0.45, r * 1.25, math.sin(a) * r * 0.45, r * 0.5), (math.cos(a) * d * 0.62, r * 0.5, math.sin(a) * d * 0.62, r * 0.42), (math.cos(a) * d, 0.0, math.sin(a) * d, r * 0.24)],
+            [(math.cos(a) * r * 0.28, y0, math.sin(a) * r * 0.28, r * 0.4), (math.cos(a) * d * 0.62, min(r * 0.5, y0 * 0.6), math.sin(a) * d * 0.62, r * 0.38), (math.cos(a) * d, 0.0, math.sin(a) * d, r * 0.22)],
             4,
             mat,
             teinte,
+            bouts=(False, True),
         )
 
 
-def _sur_calotte(part: float, dome: float) -> float:
-    """Hauteur du dessus d'une touffe (en rayons) à la distance `part` de son axe (0 à 1)."""
-    profil = [(0.0, 1.0), (0.5, 0.86), (0.88, 0.42), (1.0, -0.04)]
-    for (a, ya), (b, yb) in zip(profil, profil[1:]):
-        if part <= b:
-            return dome * (ya + (yb - ya) * (part - a) / (b - a))
-    return 0.0
-
-
-def _tronc(s: Atelier, e: dict, ctx: Contexte, graine: float, taille: float, mat: str = "ecorce"):
+def _tronc(s: Atelier, e: dict, ctx: Contexte, pts, graine: float, taille: float, pans: int | None = None, racines: bool = True):
+    """Le fût, fermé en haut (sa flèche finit dans la masse de tête, ou se voit nue en hiver).
+    Marques sombres du bouleau: des taches peintes sur des bagues du fût, sans pièce en plus."""
     tons = ctx.tons(e["ecorce"])
     f = e["fut"]
-    pts = _fut(e, graine, taille)
+    pans = pans or f["pans"]
     r = f["rayon"] * taille
-    s.tube(pts, f["pans"], mat, tons[0], tremble=r * 0.07, tors=0.1)
-    _racines(s, r, graine, mat, tons[1 % len(tons)])
-    # Marques sombres du bouleau: bagues courtes et épaisses, à peine en relief.
-    for i in range(e.get("marques", 0)):
-        y = f["hauteur"] * taille * (0.14 + 0.19 * i) + penche(graine + i, 0.08)
-        x, _, z, rr = _sur_fut(pts, y)
-        s.box(rr * 2.25, 0.085 * taille, rr * 1.5, at(x, y, z, tirage(graine + i * 3.3) * 6.3, 0, 0.08), mat, ctx.un("marque"), tremble=0.008, sans="y+ y-")
-    return pts
+    ligne = list(pts)
+    marques = []
+    for i in range(e.get("marques", 0) if racines else 0):
+        y = f["hauteur"] * taille * (0.16 + 0.17 * i) + penche(graine + i, 0.06)
+        marques += [y, y + 0.08 * taille]
+    for y in marques:
+        p = _sur_fut(ligne, y)
+        k = next(q for q in range(1, len(ligne)) if ligne[q][1] > y)
+        ligne.insert(k, p)
+    couleurs = []
+    for i in range(len(ligne) - 1):
+        bague = any(abs(ligne[i][1] - y) < 1e-6 for y in marques[0::2])
+        debut = int(tirage(graine * 3.3 + i) * pans)
+        for k in range(pans):
+            sombre = bague and (k - debut) % pans < max(2, pans // 2)
+            couleurs.append(ctx.un("marque") if sombre else tons[0])
+    couleurs.append(tons[0])
+    s.tube(ligne, pans, "ecorce", np.array(couleurs), tremble=r * 0.07 if racines else 0.0, tors=0.1, bouts=(False, True))
+    if racines:
+        _racines(s, r, graine, "ecorce", tons[1 % len(tons)])
 
 
-def _branches(s: Atelier, e: dict, ctx: Contexte, pts, masses, graine: float, taille: float, hiver: bool):
-    tons = ctx.tons(e["ecorce"])
-    r = e["fut"]["rayon"] * taille
-    for i, (x, y, z, rm) in enumerate(masses):
-        if i == 0 and not hiver:
-            continue
-        # La branche part du tronc un peu plus bas que sa touffe et finit dedans.
-        H0 = e["fut"]["hauteur"] * taille
-        y0 = max(H0 * entre(0.62, 0.98, graine + i * 2.7), min(y - rm * 0.55, pts[-1][1] - 0.2))
-        ax, ay, az, ar = _sur_fut(pts, y0)
-        bout = (x * 0.92, y + rm * 0.18, z * 0.92)
-        mi = ((ax + bout[0]) * 0.5, (ay + bout[1]) * 0.5 - 0.1 * taille, (az + bout[2]) * 0.5)
-        rb = min(ar * 0.62, r * 0.46)
-        if i > 0:
-            s.tube([(ax, ay, az, rb), (*mi, rb * 0.72), (*bout, rb * 0.42)], 4, "ecorce", tons[i % len(tons)], tremble=rb * 0.12)
-        if hiver:
-            # Rameaux nus: trois brins qui montent en éventail au bout de chaque branche.
-            for k in range(3):
-                a = math.atan2(z, x) + (k - 1) * 0.9 + penche(graine + i * 7 + k, 0.3)
-                long = rm * entre(0.75, 1.05, graine + i * 3 + k)
-                fin = (bout[0] + math.cos(a) * long * 0.7, bout[1] + long * entre(0.45, 0.8, graine + k + i), bout[2] + math.sin(a) * long * 0.7)
-                s.tube([(*bout, rb * 0.4), (*fin, rb * 0.1)], 3, "ecorce", tons[(i + k) % len(tons)])
+def _branche(s: Atelier, ligne, pans: int, teinte):
+    s.tube(ligne, pans, "ecorce", teinte, bouts=(False, True))
+
+
+def _rameaux(s: Atelier, ligne, m: dict, graine: float, teintes):
+    """Rameaux nus d'hiver au bout d'une branche (ou de la flèche), là où était la masse: le bout
+    se prolonge d'un brin, deux autres partent plus bas du dernier tronçon (la flèche: trois),
+    chacun de l'axe, à des places distinctes: deux brins ne naissent jamais au même point."""
+    (x1, y1, z1, r1), (x2, y2, z2, r2) = ligne[-2], ligne[-1]
+    p1, p2 = np.array((x1, y1, z1)), np.array((x2, y2, z2))
+    u = (p2 - p1) / (np.linalg.norm(p2 - p1) + 1e-12)
+    nombre = 3
+    # La flèche: ses brins naissent tout en haut, au-dessus de la plus haute branche.
+    pas = 0.28 if not m["tete"] else 2.5 * r2 * 0.4 * 2 / (np.linalg.norm(p2 - p1) + 1e-9)
+    for k in range(nombre):
+        t = 1.0 - pas * k
+        pied = p1 + (p2 - p1) * t - (u * min(0.05, r2) if k == 0 else 0.0)
+        rr = (r1 + (r2 - r1) * t) * (0.4 if m["tete"] else 0.5)
+        if m["tete"]:
+            a = k / nombre * math.tau + penche(graine + k * 7, 0.3)
+        else:
+            a = m["a"] + (0.0, 0.95, -0.95)[k] + penche(graine + k * 7, 0.2)
+        long = m["r"] * entre(0.75, 1.05, graine + k * 3.1)
+        ouvre = 0.55 if m["tete"] or k else 0.35
+        fin = pied + np.array((math.cos(a) * long * ouvre, long * entre(0.5, 0.8, graine + k), math.sin(a) * long * ouvre))
+        if k == 0 and not m["tete"]:
+            fin = pied + u * long * 0.5 + np.array((0.0, long * 0.45, 0.0))
+        s.tube([(*pied, rr), (*fin, rr * 0.3)], 3, "ecorce", teintes[k % len(teintes)], bouts=(False, True))
 
 
 def _souche(s: Atelier, e: dict, ctx: Contexte, graine: float, taille: float):
@@ -203,22 +444,23 @@ def _souche(s: Atelier, e: dict, ctx: Contexte, graine: float, taille: float):
     r = e["fut"]["rayon"] * taille
     pans = e["fut"]["pans"]
     h = max(0.32, min(0.5, r * 1.25))
-    s.tube([(0, 0, 0, r * 1.28), (0.01, 0.2, 0.0, r * 1.04), (0.0, h, 0.01, r * 0.98)], pans, "bois", ecorce[0], tremble=r * 0.06, bouts=(False, True), coupe=coupe[0], tors=0.1)
-    _racines(s, r, graine, "bois", ecorce[1 % len(ecorce)], portee=min(1.0, 0.5 / (r * 2.2)))
-    # L'éclat de la charnière: le côté où l'arbre a cédé.
+    s.tube([(0, 0, 0, r * 1.28), (0.01, 0.2, 0.0, r * 1.04), (0.0, h, 0.01, r * 0.98)], pans, "bois", ecorce[0], bouts=(False, True), coupe=coupe[0], tors=0.1)
+    # Deux bûches débitées, couchées au pied, côté sud (vers la caméra de jeu au cap 0); les
+    # racines partent ailleurs (une racine ne passe pas à travers une bûche).
+    rb = 0.105
+    caps = [1.0 + i * 1.15 + penche(graine + i, 0.2) for i in range(2)]
+    _racines(s, r, graine, "bois", ecorce[1 % len(ecorce)], portee=min(1.0, 0.5 / (r * 2.2)), evite=caps, tete=min(r * 1.1, h - r * 0.62))
+    # L'éclat de la charnière (le côté où l'arbre a cédé): un coin fermé, planté dans la coupe.
     a = graine * 1.3
+    l = min(0.07, r * 0.26)
     s.morceau(
-        [(-0.07, 0, -0.03), (0.07, 0, -0.03), (0.0, 0, 0.035), (0.01, r * 0.5, 0.0)],
-        [(0, 1, 3), (1, 2, 3), (2, 0, 3)],
+        [(-l, -0.04, -l * 0.43), (l, -0.04, -l * 0.43), (0.0, -0.04, l * 0.5), (0.01, r * 0.5, 0.0)],
+        [(0, 1, 3), (1, 2, 3), (2, 0, 3), (0, 2, 1)],
         "bois",
         coupe[1],
-        at(math.cos(a) * r * 0.62, h - 0.01, math.sin(a) * r * 0.62, a),
+        at(math.cos(a) * r * 0.42, h, math.sin(a) * r * 0.42, a),
     )
-    # Deux bûches débitées, couchées au pied, dans la case.
-    rb = 0.105
-    for i in range(2):
-        # Côté sud de la souche (vers la caméra de jeu au cap 0), l'une contre l'autre.
-        a = 1.0 + i * 1.15 + penche(graine + i, 0.2)
+    for i, a in enumerate(caps):
         d = r * 1.05 + rb + 0.04
         cx, cz = math.cos(a) * d, math.sin(a) * d
         tang = a + math.pi / 2 + penche(graine + i, 0.4)
@@ -227,7 +469,7 @@ def _souche(s: Atelier, e: dict, ctx: Contexte, graine: float, taille: float):
     for i in range(3):
         a = graine + i * 2.1 + 1.9
         d = r * 1.2 + 0.1
-        s.box(0.09, 0.02, 0.05, at(math.cos(a) * min(d, 0.42), 0.012, math.sin(a) * min(d, 0.42), a * 3), "bois", coupe[i % len(coupe)], tremble=0.006)
+        s.box(0.09, 0.02, 0.05, at(math.cos(a) * min(d, 0.42), 0.012, math.sin(a) * min(d, 0.42), a * 3), "bois", coupe[i % len(coupe)], tremble=0.006, sans="")
 
 
 def _un_arbre(e: dict, ctx: Contexte, graine: float, taille: float, etat: str) -> Atelier:
@@ -236,41 +478,72 @@ def _un_arbre(e: dict, ctx: Contexte, graine: float, taille: float, etat: str) -
         _souche(s, e, ctx, graine, taille)
         return s
     h = e["houppier"]
-    base = e["fut"]["hauteur"] * taille
-    masses = _masses(h, base, graine, taille)
+    pts, masses, branches = _charpente(e, ctx, graine, taille)
+    allege = etat in ALLEGES
+    v = _reglages(h, ctx.gabarits["allege"][etat]) if allege else _reglages(h)
+    ecorce = ctx.tons(e["ecorce"])
+    # Versions allégées (`[allege.<état>]`): le même fût, les mêmes branches et les mêmes masses
+    # aux mêmes places, sans racines, à moins de pans. `far`: festons comptés, la même silhouette
+    # vue de haut (bois hors du couloir de jeu, ombre des arbres proches). `shade`: sans festons,
+    # masses élargies de `gonfle` (ombre du bois lointain).
+    _tronc(s, e, ctx, pts, graine, taille, pans=ctx.gabarits["allege"][etat]["pans"] if allege else None, racines=not allege)
+    tenues = _tenues(e, graine, taille, masses, h, v) if allege else set()
+    for j, ligne in branches:
+        if allege:
+            # Version allégée: une masse déjà tenue par ses voisines (la tête, qui tient au fût)
+            # n'a pas besoin de sa branche, cachée dessous; les autres la gardent, raccourcie.
+            if j in tenues:
+                continue
+            # Un seul tronçon, ouvert au bout (il finit au coeur de la masse): il part du fût à la
+            # hauteur où la branche entière en sort, donc il en sort aussitôt.
+            (px, _, pz, rb), (_, sy, _, _) = ligne[0], ligne[1]
+            s.tube([(px, sy, pz, rb), ligne[-1]], v["branches"], "ecorce", ecorce[j % len(ecorce)])
+            continue
+        _branche(s, ligne, v["branches"], ecorce[j % len(ecorce)])
+    if etat == "winter":
+        for j, ligne in branches:
+            _rameaux(s, ligne, masses[j], graine + j * 2.9, ecorce)
+        tete = masses[0]
+        _rameaux(s, [pts[-2], pts[-1]], tete, graine + 0.7, ecorce)
+        return s
     tons = ctx.tons(e["feuillage"])
-    if etat in ALLEGES:
-        # Versions allégées, réglées par `[allege.<état>]` de recoltables.toml: le même fût et les
-        # mêmes masses aux mêmes places, sans racines, ni branches (cachées sous le houppier), ni
-        # feuilles détachées, et des touffes à moins de pans. `far`: avec ses festons, la même
-        # silhouette vue de haut (bois hors du couloir de jeu, ombre des arbres proches). `shade`:
-        # sans festons, masses élargies de `gonfle` pour couvrir leur place (ombre du bois lointain).
-        a = ctx.gabarits["allege"][etat]
-        s.tube(_fut(e, graine, taille), a["pans"], "ecorce", ctx.tons(e["ecorce"])[0], tors=0.1)
-        for i, (x, y, z, r) in enumerate(masses):
-            ordre = [tons[(i + k) % len(tons)] for k in range(len(tons))]
-            festons = h.get("festons", 3) + (1 if i == 0 else 0) if a.get("festons", True) else 0
-            s.touffe(x, y, z, r * a.get("gonfle", 1.0), graine + i * 1.37, ordre, festons=festons, segments=a["segments"] + (1 if i == 0 else 0), dome=h.get("dome", 0.72), dents=h.get("dents", 0.34), laches=0, rangs=a["rangs"], pans_festons=a.get("segments_festons"))
-        return s
-    pts = _tronc(s, e, ctx, graine, taille)
-    hiver = etat == "winter"
-    _branches(s, e, ctx, pts, masses, graine, taille, hiver)
-    if hiver:
-        return s
-    for i, (x, y, z, r) in enumerate(masses):
-        ordre = [tons[(i + k) % len(tons)] for k in range(len(tons))]
-        s.touffe(x, y, z, r, graine + i * 1.37, ordre, festons=h.get("festons", 3) + (1 if i == 0 else 0), segments=h.get("segments", 9) + (1 if i == 0 else 0), dome=h.get("dome", 0.72), dents=h.get("dents", 0.34), laches=1)
+    sur = []
+    for i, m in enumerate(masses):
+        base = tons[i % len(tons)]
+        sourd = (base[0] * 0.74, base[1] * 0.8, base[2] * 0.78)
+        dessus = s.masse(m["x"], m["y"], m["z"], m["r"] * v["gonfle"], m["g"], sourd, segments=v["segments"], dome=h.get("dome", 0.72), dents=h.get("dents", 0.34), rangs=v["rangs"])
+        sur.append(dessus)
+        for k, (x, y, z, r, g) in enumerate(_festons(m, v)):
+            s.masse(x, y, z, r * v["gonfle"], g, tons[(i + k + 1) % len(tons)], segments=v["pans_festons"], dome=h.get("dome", 0.72), dents=h.get("dents", 0.34) * 0.8, rangs=v["rangs_festons"])
     fruits = e.get("fruits")
-    if fruits and etat != "bare":
+    if fruits and etat == "vif":
+        # Les fruits pendent au bord des masses, du côté du dehors (on les voit de haut), à moitié
+        # dans les feuilles: chacun sur un point du dessus d'une masse, jamais deux au même.
         teintes = ctx.tons(fruits["teinte"])
+        rf = fruits["rayon"] * taille
+        pris = set()
+        fruits_poses: list = []
+        festons_poses = [_geo_feston(f, h, v) for m in masses for f in _festons(m, v)]
+        cx, cz = pts[0][0], pts[0][2]
         for i in range(fruits["nombre"]):
-            # Les fruits pendent sous le bord des masses, du côté du dehors: on les voit de haut.
-            x, y, z, r = masses[1 + i % (len(masses) - 1)] if i % 3 else masses[0]
-            a = tirage(graine + i * 9.7) * math.tau
-            part = entre(0.45, 0.95, graine + i * 4.3)
-            rf = fruits["rayon"] * taille
-            haut = y + r * 0.85 * _sur_calotte(part, h.get("dome", 0.72)) + rf * 0.2
-            s.octa(rf, rf * 0.95, rf, at(x + math.cos(a) * r * part, haut, z + math.sin(a) * r * part, a), "fruit", teintes[i % len(teintes)])
+            j = 1 + i % (len(masses) - 1) if i % 3 else 0
+            m = masses[j]
+            haut_rang = [q for q, p in enumerate(sur[j]) if p[1] > m["y"] + m["r"] * 0.15]
+            places = [q for q in haut_rang if (j, q) not in pris and (m["tete"] or (sur[j][q][0] - cx) * (m["x"] - cx) + (sur[j][q][2] - cz) * (m["z"] - cz) > 0)]
+            depart = int(tirage(graine + i * 9.7) * max(1, len(places)))
+            c = np.array((m["x"], m["y"] + m["r"] * 0.1, m["z"]))
+            for q in places[depart:] + places[:depart]:
+                p = np.array(sur[j][q])
+                dedans = (c - p) / (np.linalg.norm(c - p) + 1e-12)
+                f = p + dedans * rf * 0.2
+                mf = at(f[0], f[1], f[2], tirage(graine + i) * 6.3)
+                geo = ((OCTA_V * (rf, rf * 0.95, rf)) @ mf[:3, :3].T + mf[:3, 3], OCTA_F)
+                if any(_traverse(geo, autre) for autre in festons_poses + fruits_poses):
+                    continue
+                pris.add((j, q))
+                fruits_poses.append(geo)
+                s.octa(rf, rf * 0.95, rf, mf, "fruit", teintes[i % len(teintes)])
+                break
     return s
 
 
@@ -469,30 +742,61 @@ def _un_buisson(entree: dict, ctx: Contexte, graine: float, taille: float, fruit
         _ronce(s, ctx, entree, graine, taille, fruits)
         return s
     elif forme == "boule":
-        # Buisson à baies: des rejets droits, une masse ronde et deux épaules.
+        # Buisson à baies: trois rejets qui montent du pied et finissent dans la masse ronde
+        # (fermée, comme celles des arbres), trois épaules plus basses autour, écartées des rejets
+        # et retirées si elles percent la masse (même règle que les masses d'un arbre).
         bois = ctx.tons("ecorce_pommier")
-        for i in range(4):
-            a = graine + i * 1.6
-            s.tube([(math.cos(a) * 0.05, 0, math.sin(a) * 0.05, 0.028), (math.cos(a) * R * 0.4, H * 0.5, math.sin(a) * R * 0.4, 0.018)], 3, "tige", bois[i % len(bois)])
-        masses = [(0.0, H * 0.42, 0.0, R * 0.86)]
+        depart = graine * 1.3
+        rejets = []
         for i in range(3):
-            a = graine * 1.3 + i / 3 * math.tau
-            masses.append((math.cos(a) * R * 0.5, H * entre(0.2, 0.3, graine + i), math.sin(a) * R * 0.5, R * entre(0.5, 0.58, graine + i * 3.3)))
-        for i, (x, y, z, r) in enumerate(masses):
-            s.calotte(x, y, z, r, graine + i * 2.1, ton(tons[i % len(tons)], 0.84 if i == 0 else 1.0), segments=9 if i == 0 else 7, dome=0.95, dents=0.24, laches=1, rangs=3 if i == 0 else 2)
-            sommets.append((x, y, z, r, 0.95))
+            a = depart + (i + 0.5) / 3 * math.tau
+            rejets.append([(math.cos(a) * 0.04, 0, math.sin(a) * 0.04, 0.028), (math.cos(a) * R * 0.22, H * 0.5, math.sin(a) * R * 0.22, 0.018)])
+        masses = [(0.0, H * 0.42, 0.0, R * 0.86, graine, 8, 3)]
+        geos = [masse_fermee(0.0, H * 0.42, 0.0, R * 0.86, graine, 8, 0.95, 0.24, 3)[:2]]
+        for i in range(3):
+            a = depart + i / 3 * math.tau
+            y, r = H * entre(0.2, 0.28, graine + i), R * entre(0.48, 0.54, graine + i * 3.3)
+            d = R * 0.56
+            for essai in range(16):
+                g = graine + (i + 1) * 2.1 + essai * 0.173
+                geo = masse_fermee(math.cos(a) * d, y, math.sin(a) * d, r, g, 6, 0.95, 0.24, 2)[:2]
+                if not any(_touche(l, [geo], 0.02) for l in rejets) and not any(_traverse(geo, o) for o in geos):
+                    break
+                d += R * 0.03
+            masses.append((math.cos(a) * d, y, math.sin(a) * d, r, g, 6, 2))
+            geos.append(geo)
+        for i, l in enumerate(rejets):
+            s.tube(l, 4, "tige", bois[i % len(bois)], bouts=(False, True))
+        for i, (x, y, z, r, g, pans, rangs) in enumerate(masses):
+            dessus = s.masse(x, y, z, r, g, ton(tons[i % len(tons)], 0.84 if i == 0 else 1.0), segments=pans, dome=0.95, dents=0.24, rangs=rangs)
+            sommets.append((x, y, z, dessus))
     else:
         raise SystemExit(f"{entree['id']}: forme de buisson inconnue « {forme} »")
     f = entree.get("fruits")
     if f and fruits:
+        # Posées sur le dessus des masses, à moitié dans les feuilles, jamais deux au même point,
+        # jamais à travers une autre masse ni une autre baie.
         teintes = ctx.tons(f["teinte"])
+        rf = f["rayon"] * taille
+        pris = set()
+        poses: list = []
         for i in range(f["nombre"]):
-            x, y, z, r, dome = sommets[i % len(sommets)]
-            a = tirage(graine + i * 7.9) * math.tau
-            part = entre(0.2, 0.85, graine + i * 3.1)
-            rf = f["rayon"] * taille
-            # Posées sur le dessus des touffes, à moitié dans les feuilles.
-            s.octa(rf, rf, rf, at(x + math.cos(a) * r * part, y + r * 0.85 * _sur_calotte(part, dome) + rf * 0.25, z + math.sin(a) * r * part, a), "fruit", teintes[i % len(teintes)])
+            j = i % len(sommets)
+            x, y, z, dessus = sommets[j]
+            libres = [q for q in range(len(dessus)) if (j, q) not in pris]
+            k0 = int(tirage(graine + i * 7.9) * len(libres))
+            for q in libres[k0:] + libres[:k0]:
+                p = np.array(dessus[q])
+                c = np.array((x, y, z))
+                f_ = p + (c - p) / (np.linalg.norm(c - p) + 1e-12) * rf * 0.4
+                mf = at(f_[0], f_[1], f_[2], tirage(graine + i * 7.9) * math.tau)
+                geo = ((OCTA_V * rf) @ mf[:3, :3].T + mf[:3, 3], OCTA_F)
+                if any(_traverse(geo, o) for k, o in enumerate(geos) if k != j) or any(_traverse(geo, o) for o in poses):
+                    continue
+                pris.add((j, q))
+                poses.append(geo)
+                s.octa(rf, rf, rf, mf, "fruit", teintes[i % len(teintes)])
+                break
     return s
 
 
@@ -530,6 +834,23 @@ def _herbes_au_pied(s: Atelier, ctx: Contexte, rayon: float, graine: float, nomb
             s.brin((x, 0, z), (x + math.cos(b) * 0.07, entre(0.12, 0.2, graine + i + k), z + math.sin(b) * 0.07), 0.035, "tige", tons[(i + k) % len(tons)])
 
 
+def _dessus_de(triangles, x: float, z: float):
+    """Hauteur du dessus d'un volume (ses triangles) à l'aplomb de (x, z), `None` hors de lui."""
+    haut = None
+    for p in triangles:
+        (ax, ay, az), (bx, by, bz), (cx, cy, cz) = p
+        det = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz)
+        if abs(det) < 1e-12:
+            continue
+        u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / det
+        v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / det
+        if u < 0 or v < 0 or u + v > 1:
+            continue
+        y = u * ay + v * by + (1 - u - v) * cy
+        haut = y if haut is None else max(haut, y)
+    return haut
+
+
 def _un_rocher(entree: dict, ctx: Contexte, graine: float, entame: bool) -> Atelier:
     s = Atelier(graine)
     tons = ctx.tons("pierre")
@@ -553,12 +874,19 @@ def _un_rocher(entree: dict, ctx: Contexte, graine: float, entame: bool) -> Atel
         corps.append((-R * 0.66, R * 0.3, R * 0.5, R * 0.46, R * 0.52, 11))
     else:
         corps.append((R * 0.7, R * 0.3, R * 0.52, R * 0.44, R * 0.5, 11))
+    dessus_pierre = []
+    pierres: list = []
+    coussins: list = []
     for i, (x, z, rx, ry, rz, pts) in enumerate(corps):
         coupe = None
         if entame and i == 0:
             # Le pic a fait sauter un pan: une cassure claire, tournée vers le sud-est.
             coupe = ((0.38, 0.3, 0.3), (0.62, 0.42, 0.66))
+        debut = len(s.tris)
         s.galet(rx, ry, rz, at(x, 0, z, graine + i * 1.9), "pierre", tons[i % len(tons)], graine + i * 4.7, points=pts, dessus=dessus, coupe=coupe, frais=frais, pose=0.2)
+        corps_tris = np.array([t[1] for t in s.tris[debut:]])
+        dessus_pierre += list(corps_tris)
+        pierres.append((corps_tris.reshape(-1, 3), np.arange(len(corps_tris) * 3).reshape(-1, 3)))
     if entame:
         for i in range(5):
             a = 0.75 + (i - 2) * 0.42
@@ -571,10 +899,22 @@ def _un_rocher(entree: dict, ctx: Contexte, graine: float, entame: bool) -> Atel
             a = graine * 2.3 + i * 1.9 + 2.2
             d = R * entre(0.15, 0.5, graine + i * 3.9)
             x, z = math.cos(a) * d, math.sin(a) * d
-            # La mousse coiffe le dessus, côté nord et ouest (le moins de soleil).
-            haut = corps[0][3] * 1.6 * (1 - 0.45 * (d / R) ** 2)
-            rr = R * entre(0.3, 0.42, graine + i * 2.7)
-            s.calotte(x, haut - rr * 0.34, z, rr, graine + i * 6.1, vert[i % len(vert)], mat="mousse", segments=7, dome=0.42, dents=0.3, laches=0, rangs=2)
+            # La mousse coiffe le dessus, côté nord et ouest (le moins de soleil): un coussin fermé
+            # assis dans la pierre (son ventre y entre), au dessus réel de la pierre en ce point.
+            rr = R * entre(0.26, 0.36, graine + i * 2.7)
+            for essai in range(12):
+                haut = _dessus_de(dessus_pierre, x, z)
+                g = graine + i * 6.1 + essai * 0.173
+                if haut is not None:
+                    geo = masse_fermee(x, haut - rr * 0.1, z, rr, g, 6, 0.4, 0.22, 2, 0.3, 0.05)[:2]
+                    if not any(_traverse(geo, p) for p in pierres + coussins):
+                        break
+                # Plus près du sommet de la pierre, un peu plus petit.
+                x, z, rr = x * 0.85, z * 0.85, rr * 0.95
+            else:
+                continue
+            coussins.append(geo)
+            s.masse(x, haut - rr * 0.1, z, rr, g, vert[i % len(vert)], mat="mousse", segments=6, dome=0.4, dents=0.22, rangs=2, ventre=0.3, penche_max=0.05)
     _herbes_au_pied(s, ctx, R * (1.12 if grand else 1.08), graine, 4 if grand else 3)
     return s
 
