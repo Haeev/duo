@@ -240,3 +240,11 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Une fenêtre d'étage ne s'allume que si un habitant ÉVEILLÉ se tient dans un intérieur `niveau: 1` (plus une lueur de coucher tirée par habitant, 40 min environ): une routine qui va de la place au lit ne l'allume presque pas. Un poste `indoors: <bâtiment>` éclaire le rez-de-chaussée seulement.
 - Mesurer l'heure exacte: sonde vitest jetable hors du dépôt (`npx vitest run --root . --dir <dossier>`, imports absolus) qui appelle `buildWorld` (src/atelier/monde) puis `buildingLights` minute par minute; `console.info` est muet sous la config du jeu, écrire dans un fichier. `pnpm atelier journee --json` ne donne pas les positions.
 - Vue `voir aubrune` en caméra `jeu` ciblée sur un bâtiment: il est estompé; pour une façade la nuit, `--vue libre --lacet 0 --hauteur 20 --largeur 12` et la cible devant la façade.
+
+## Sols du dehors: ce que le plan peut et ne peut pas (Aubrune, revue du 2026-12-04)
+
+- `sols.rects` ne repeint que l'herbe, le `champ` et les natures ajoutées qui ne sont pas celles d'une parcelle: jamais une route, une rue, un ouvrage, ni une parcelle. Pour découper une parcelle en carrés avec des allées d'herbe, retirer la parcelle et poser des rects (qui, eux, ont un « pourquoi »).
+- Le sol `labour` dessine des rangs plantés (billons nord-sud d'un mètre, plants sur la crête): c'est le potager « planté » sans modèle de légumes. `potager` reste une terre nue.
+- Une case de chemin du graphe l'emporte toujours sur la parcelle: une rue qui traverse la place y reste en pavés de rue. Une parcelle de nature `rue` fait refuser tout décor solide dessus par `controler_plan.py` (« solide sur une rue »).
+- Tout ouvrage (gué compris) est dessiné en planches (`ouvrage`, surface bois). Une lisière (haie semée) pousse sur un ouvrage là où une limite de zones le coupe hors du carré de son verrou: faire passer la limite de zones au bord du carré du verrou. Un chemin stampe sa zone sur un disque autour de son nœud d'extrémité (pointe d'une case).
+- Les arbres (`nature.json`, `arbres`) sont hors de l'Atelier (`enregistrer` refuse): les déplacer dans la source, à la main. Un repère d'insectes (`insect-spot`) pousse sur la terre et l'herbe de sa zone: un chemin de terre dans une place en attire.
