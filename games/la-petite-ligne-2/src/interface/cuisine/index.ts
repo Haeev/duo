@@ -477,6 +477,14 @@ export function createKitchen(
       case 'crop_reaped':
       case 'day_started':
       case 'deco_changed':
+      case 'skittles_aimed':
+      case 'skittles_announced':
+      case 'skittles_ended':
+      case 'skittles_invited':
+      case 'skittles_left':
+      case 'skittles_line':
+      case 'skittles_rolled':
+      case 'skittles_started':
       case 'door_passed':
       case 'fish_cast':
       case 'fish_caught':

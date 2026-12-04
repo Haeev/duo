@@ -61,6 +61,8 @@ export function initialBrickStates(bricks: readonly Brick[]): BrickStates {
       case 'craft':
       case 'worksite':
       case 'barrier':
+      case 'skittles':
+        // Sans mémoire dans le meuble (une partie de quilles vit à côté du monde).
         break;
       case 'harvest':
         states.harvest = { work: 0, back: null };
