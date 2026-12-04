@@ -28,7 +28,8 @@ import {
 } from '../rendu/personnages/index';
 import type { GameView } from '../session';
 import { isObjectPresent } from '../simulation/lieux/presents';
-import { boxOf } from '../simulation/logement/pose';
+import { boxOf, snap } from '../simulation/logement/pose';
+import { footprintOf } from '../simulation/noyau/obstacles';
 import {
   arrivalSpot,
   captionOf,
@@ -44,6 +45,8 @@ import {
   interiorAt,
   objectSources,
   type OpenSpace,
+  piecesOf,
+  relationObjects,
   replayOperations,
   resolveSpace,
   round,
@@ -58,11 +61,15 @@ import {
   momentReport,
   type Witness,
 } from './monde';
+import { findPlaces } from './places';
 import { drawLegend, drawTitle, PLANCHE, plancheViews } from './planche';
 import {
   type ApplyReport,
   type AtelierApi,
   type CameraOptions,
+  type ChangeLine,
+  type CoherenceNote,
+  type CompareReport,
   type Diagnostic,
   type FramedObject,
   type ImageFormat,
@@ -72,8 +79,11 @@ import {
   type ObjectSheet,
   type ObjectSource,
   type Operation,
+  type PlacesOptions,
+  type PlacesReport,
   type PlancheOptions,
   type Point,
+  type Quarter,
   type SourceOperation,
   type StateReport,
   VIEW_KINDS,
@@ -103,6 +113,8 @@ const ATELIER = {
     /** Images après un changement, puis images calmes d'affilée (rien qui se charge ni ne fond). */
     minFrames: 3,
     calmFrames: 2,
+    /** Images au moins après un rechargement des données (opération, enregistrement). */
+    afterReload: 6,
     maxFrames: 240,
     maxMs: 30_000,
     /** On rend la main au navigateur au moins tous les (ms): décodage des textures, messages. */
@@ -156,7 +168,16 @@ function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 
 const base: Readonly<Files> = DATA_FILES;
 let files: Files = { ...base };
-let content: Content = loadContent(base);
+/** Les données du dépôt, telles que la page les a chargées: « avant » de `comparer`. */
+const baseContent: Content = loadContent(base);
+let content: Content = baseContent;
+/**
+ * Un contenu neuf tiré des données du dépôt: le moteur garde des ressources par contenu et les
+ * libère avec le lieu; montrer à nouveau un contenu déjà quitté donnerait une image vide.
+ */
+function freshBase(): Content {
+  return loadContent(base);
+}
 let operations: SourceOperation[] = [];
 let space: OpenSpace | null = null;
 let moment: Moment = DEFAULT_MOMENT;
@@ -573,11 +594,12 @@ async function ready(): Promise<Diagnostic> {
     applySize();
     const { pose, kind, target } = currentPose(scn);
     r.setViewOverride(pose);
-    if (placeStale && r.placeId() === scn.open.place) r.reloadPlace();
+    const reloaded = placeStale && r.placeId() === scn.open.place;
+    if (reloaded) r.reloadPlace();
     placeStale = false;
     const alerts = scn.built.alerts.filter((alert) => !alert.startsWith('témoin '));
     const s = ATELIER.settle;
-    const need = dirty ? s.minFrames : 1;
+    const need = reloaded ? s.afterReload : dirty ? s.minFrames : 1;
     let frames = 0;
     let calm = 0;
     let yielded = performance.now();
@@ -587,7 +609,10 @@ async function ready(): Promise<Diagnostic> {
       // Les fondus (décor devant la cible, lumières) durent moins qu'une image de stabilisation:
       // seuls font attendre le lieu pas encore construit et la mise en route étalée des programmes
       // (une famille de maillages par image).
-      const busy = r.placeId() !== scn.open.place || !r.stats().warm;
+      // Dans un grand lieu, les tuiles se construisent sur plusieurs images (un intérieur de
+      // l'annexe aussi, après un rechargement des données): on attend qu'aucune ne soit en route.
+      const stats = r.stats();
+      const busy = r.placeId() !== scn.open.place || !stats.warm || (stats.tiles?.pending ?? 0) > 0;
       calm = busy ? 0 : calm + 1;
       if (frames >= need && calm >= Math.min(need, s.calmFrames)) break;
       const now = performance.now();
@@ -597,7 +622,10 @@ async function ready(): Promise<Diagnostic> {
         );
         break;
       }
-      if (now - yielded > s.yieldMs) {
+      // Après un rechargement, une partie du décor se monte hors de l'image (tâches du navigateur):
+      // on lui rend la main entre deux images. Jamais entre la dernière image et sa copie: le
+      // tampon WebGL n'est gardé que jusqu'à la fin de la tâche.
+      if (reloaded || now - yielded > s.yieldMs) {
         await pause();
         yielded = performance.now();
       }
@@ -886,6 +914,11 @@ function apply(list: readonly Operation[]): ApplyReport {
     for (const alert of layerOf(id)?.draw(ctx).alertes ?? [])
       if (touched.some((name) => alert.includes(name))) alerts.push(`${id}: ${alert}`);
   }
+  for (const report of result.resolutions)
+    for (const alert of report.alertes) alerts.push(`place: ${alert}`);
+  for (const op of list)
+    if (op.op === 'poser' && (op.pourquoi === undefined || op.pourquoi.trim() === ''))
+      alerts.push(`pourquoi: ${op.id} n'a pas de « pourquoi »: l'enregistrement le refusera`);
   refreshPanel();
   return {
     appliquees: result.applied,
@@ -895,7 +928,276 @@ function apply(list: readonly Operation[]): ApplyReport {
       return object === undefined ? { id, retire: true as const } : sheet(scn, object);
     }),
     alertes: alerts,
+    resolutions: result.resolutions,
   };
+}
+
+function undo(): { operations: number; defaite: SourceOperation | null } {
+  const last = operations.at(-1) ?? null;
+  if (last === null) return { operations: 0, defaite: null };
+  replay(operations.slice(0, -1));
+  refreshPanel();
+  return { operations: operations.length, defaite: last };
+}
+
+/** Mise en page des images de `places` et `comparer` (points). */
+const SHEETS = {
+  places: { largeur: 1100, hauteur: 760 },
+  compare: { panel: { w: 780, h: 600 }, legend: 300 },
+  layers: {
+    places: ['emprises', 'portes', 'places', 'cartouche'],
+    compare: ['emprises', 'portes', 'changements', 'cartouche'],
+  },
+} as const;
+
+async function placesView(
+  options: PlacesOptions,
+  format?: ImageFormat,
+): Promise<{ diagnostic: PlacesReport; image: string }> {
+  const started = performance.now();
+  const given: unknown = options;
+  if (typeof given !== 'object' || given === null || typeof options.type !== 'string')
+    throw new AtelierError('places: { type, rotation?, piece?, pour? } attendu');
+  const scn = ensureWorld();
+  const found = findPlaces({
+    content,
+    place: scn.place,
+    state: scn.built.state,
+    world: scn.built.world,
+    space: scn.open,
+    pieces: piecesOf(files, scn.open),
+    options,
+  });
+  const kept = { camera, layers, layerParams, selected, size };
+  try {
+    size = { ...SHEETS.places };
+    camera = { vue: 'dessus', lacet: 0 };
+    selected = options.pour ?? null;
+    setLayers([...SHEETS.layers.places, ...(options.pour === undefined ? [] : ['selection'])], {
+      ...layerParams,
+      places: { type: options.type, liste: found.onMap },
+    });
+    await ready();
+    return {
+      diagnostic: { ...found.report, duree: Math.round(performance.now() - started) },
+      image: capture(format),
+    };
+  } finally {
+    ({ camera, layerParams, selected, size } = kept);
+    layers = kept.layers;
+    dirty = true;
+  }
+}
+
+interface Known {
+  readonly id: string;
+  readonly type: string;
+  readonly x: number;
+  readonly y: number;
+  readonly rotation: Quarter;
+  readonly pourquoi: string | undefined;
+  readonly box: { x0: number; y0: number; x1: number; y1: number };
+  readonly interior: string | null;
+}
+
+/** Tous les meubles d'un lieu (carte et meubles de départ), par identifiant. */
+function knownObjects(of: Content, placeId: string): Map<string, Known> {
+  const place = of.places[placeId];
+  const out = new Map<string, Known>();
+  if (place === undefined) return out;
+  const everywhere: OpenSpace = {
+    place: placeId,
+    interior: null,
+    origin: { x: 0, y: 0 },
+    rect: { x: 0, y: 0, w: place.map.width, h: place.map.height },
+  };
+  const pourquoi = new Map(place.map.objects.map((o) => [o.id, o.pourquoi]));
+  const all = [
+    ...relationObjects(of, everywhere),
+    ...place.interiors.flatMap((room) => relationObjects(of, { ...everywhere, interior: room.id })),
+  ];
+  for (const o of all) {
+    const def = of.props[o.type];
+    const box =
+      def === undefined
+        ? { x0: o.x - 0.5, y0: o.y - 0.5, x1: o.x + 0.5, y1: o.y + 0.5 }
+        : boxOf(def, o);
+    out.set(o.id, {
+      id: o.id,
+      type: o.type,
+      x: o.x,
+      y: o.y,
+      rotation: o.rotation,
+      pourquoi: pourquoi.get(o.id),
+      box,
+      interior: interiorAt(place, o.x, o.y),
+    });
+  }
+  return out;
+}
+
+/** Ce qui change entre deux états d'un lieu, objet par objet, dans le repère de son espace. */
+function changeLines(before: Content, after: Content, placeId: string): ChangeLine[] {
+  const a = knownObjects(before, placeId);
+  const b = knownObjects(after, placeId);
+  const place = after.places[placeId] ?? before.places[placeId];
+  const originOf = (interior: string | null): Point => {
+    const room = interior === null ? undefined : place?.interiors.find((r) => r.id === interior);
+    return room === undefined ? { x: 0, y: 0 } : room.at;
+  };
+  const at = (o: Known): string => {
+    const origin = originOf(o.interior);
+    return `(${String(round(o.x - origin.x))}, ${String(round(o.y - origin.y))}) rot ${String(o.rotation)}`;
+  };
+  const lines: ChangeLine[] = [];
+  for (const [id, now] of b) {
+    const was = a.get(id);
+    if (was === undefined) {
+      lines.push({
+        id,
+        genre: 'pose',
+        texte: `${id} (${now.type}) posé en ${at(now)}`,
+        espace: now.interior,
+      });
+      continue;
+    }
+    if (was.x !== now.x || was.y !== now.y)
+      lines.push({
+        id,
+        genre: 'deplace',
+        texte: `${id} déplacé de ${at(was)} à ${at(now)}`,
+        espace: now.interior,
+      });
+    else if (was.rotation !== now.rotation)
+      lines.push({
+        id,
+        genre: 'tourne',
+        texte: `${id} tourné de ${String(was.rotation)} à ${String(now.rotation)}`,
+        espace: now.interior,
+      });
+    if (was.pourquoi !== now.pourquoi)
+      lines.push({
+        id,
+        genre: 'pourquoi',
+        texte: `${id}: pourquoi « ${now.pourquoi ?? ''} »`,
+        espace: now.interior,
+      });
+  }
+  for (const [id, was] of a)
+    if (!b.has(id))
+      lines.push({
+        id,
+        genre: 'retire',
+        texte: `${id} (${was.type}) retiré de ${at(was)}`,
+        espace: was.interior,
+      });
+  return lines;
+}
+
+async function compareView(
+  controle: readonly CoherenceNote[] = [],
+  format?: ImageFormat,
+): Promise<{ diagnostic: CompareReport; image: string }> {
+  const started = performance.now();
+  const open = requireSpace();
+  const lines = changeLines(baseContent, content, open.place);
+  const here = lines.filter((line) => line.espace === open.interior);
+  const before = knownObjects(baseContent, open.place);
+  const kept = { files, content, camera, layers, layerParams, selected, size };
+  const { panel, legend } = SHEETS.compare;
+  const sheetCanvas = document.createElement('canvas');
+  sheetCanvas.width = panel.w * 2;
+  sheetCanvas.height = panel.h + legend;
+  const g = context2d(sheetCanvas);
+  try {
+    size = { largeur: panel.w, hauteur: panel.h };
+    camera = { vue: 'dessus', lacet: 0 };
+    selected = null;
+    const parts = [
+      {
+        titre: `avant (dépôt): ${String(here.length)} changement(s) ici`,
+        files: { ...base },
+        content: freshBase(),
+        changes: {
+          ids: here.filter((l) => l.genre !== 'pose').map((l) => l.id),
+          anciennes: [],
+        },
+      },
+      {
+        titre: `après (${String(operations.length)} opération(s) en attente)`,
+        files: kept.files,
+        // Le contenu en mémoire a quitté le moteur pendant la vue d'avant: on le relit à neuf.
+        content: loadContent(kept.files),
+        changes: {
+          ids: here.filter((l) => l.genre !== 'retire').map((l) => l.id),
+          anciennes: here.flatMap((l) => {
+            const was = before.get(l.id);
+            return l.genre === 'deplace' || l.genre === 'tourne' || l.genre === 'retire'
+              ? was === undefined
+                ? []
+                : [{ id: l.id, ...was.box }]
+              : [];
+          }),
+        },
+      },
+    ];
+    for (const [index, part] of parts.entries()) {
+      files = part.files;
+      content = part.content;
+      contentChanged();
+      setLayers(SHEETS.layers.compare, { ...kept.layerParams, changements: part.changes });
+      await ready();
+      const slot = { x: index * panel.w, y: 0, w: panel.w, h: panel.h };
+      g.drawImage(snapshot, slot.x, slot.y);
+      drawTitle(g, slot, part.titre);
+    }
+    const name = open.interior === null ? open.place : `${open.place} / ${open.interior}`;
+    const errors = controle.filter((c) => c.niveau === 'erreur').length;
+    drawLegend(
+      g,
+      {
+        titre: `Comparer: ${name}`,
+        lignes: [
+          lines.length === 0
+            ? 'Aucun changement en attente.'
+            : `${String(lines.length)} changement(s) en attente${lines.length > here.length ? ` (dont ${String(lines.length - here.length)} hors de cet espace)` : ''}:`,
+          ...lines.map(
+            (l) => `- ${l.espace === open.interior ? '' : `[${l.espace ?? 'dehors'}] `}${l.texte}`,
+          ),
+          `Contrôle de cohérence: ${controle.length === 0 ? 'rien à signaler (ou contrôle absent).' : `${String(errors)} erreur(s), ${String(controle.length - errors)} alerte(s).`}`,
+        ],
+        alertes: controle.map(
+          (c) => `${c.niveau}${c.meuble === undefined ? '' : ` (${c.meuble})`}: ${c.message}`,
+        ),
+        vide: 'Aucune erreur ni alerte du contrôle de cohérence.',
+      },
+      { x: 0, y: panel.h, w: panel.w * 2, h: legend },
+    );
+    return {
+      diagnostic: {
+        espace: name,
+        changements: lines,
+        controle,
+        operations: operations.length,
+        duree: Math.round(performance.now() - started),
+      },
+      image: encode(sheetCanvas, format),
+    };
+  } finally {
+    // La dernière vue montre déjà l'état en mémoire (relu à neuf): on le garde. Après une erreur,
+    // on relit les fichiers en mémoire et le lieu est à refaire.
+    const shown = files === kept.files ? content : null;
+    ({ camera, layerParams, selected, size } = kept);
+    files = kept.files;
+    layers = kept.layers;
+    if (shown !== null) {
+      content = shown;
+      dirty = true;
+    } else {
+      content = loadContent(kept.files);
+      contentChanged();
+    }
+  }
 }
 
 function setSize(largeur: number, hauteur: number): void {
@@ -1043,9 +1345,12 @@ const api: AtelierApi = {
   objets: listObjects,
   appliquer: apply,
   operations: () => operations,
+  annuler: undo,
+  places: placesView,
+  comparer: compareView,
   reinitialiser() {
     files = { ...base };
-    content = loadContent(base);
+    content = freshBase();
     operations = [];
     contentChanged();
     refreshPanel();
@@ -1184,7 +1489,19 @@ function refreshPanel(): void {
   details.textContent =
     chosen === undefined || chosen === null
       ? 'Clic: fiche de l’objet. Glisser: déplacer la vue. Maj + glisser: tourner (vue libre). Molette: zoom.'
-      : JSON.stringify(sheet(ensureWorld(), chosen), null, 1);
+      : `Glisser l’objet: le déplacer (aimanté). R: tourner (Maj + R: dans l’autre sens). Suppr: retirer. Ctrl + Z: annuler. Échap: désélectionner.\n${JSON.stringify(sheet(ensureWorld(), chosen), null, 1)}`;
+
+  const pending = document.createElement('p');
+  pending.textContent = `${String(operations.length)} opération(s) en attente. ${saveStatus}`;
+  const editing = block(
+    'Édition',
+    pending,
+    button('Annuler', () => undo()),
+    button('Abandonner', () => api.reinitialiser()),
+    button('Enregistrer', () => {
+      void saveFromPage();
+    }),
+  );
 
   const errors = document.createElement('pre');
   errors.className = 'erreur';
@@ -1197,15 +1514,162 @@ function refreshPanel(): void {
     block('Vue', ...views),
     block('Calques', ...toggles),
     block('Sélection', details),
+    editing,
     errors,
   );
 }
 
+/** Ce que le dernier enregistrement a dit (panneau). */
+let saveStatus = '';
+
+/**
+ * Enregistre les opérations en attente par la session du pilote (`pnpm atelier page`), qui écrit
+ * la source du plan et refabrique le lieu; puis la page se recharge sur l'état écrit.
+ */
+async function saveFromPage(malgre?: string): Promise<void> {
+  if (operations.length === 0) {
+    saveStatus = 'Rien à enregistrer.';
+    refreshPanel();
+    return;
+  }
+  saveStatus = 'Enregistrement...';
+  refreshPanel();
+  let answer: unknown;
+  try {
+    const response = await fetch(SAVE_ROUTE, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ operations, ...(malgre === undefined ? {} : { malgre }) }),
+    });
+    if (response.status === 404) {
+      saveStatus = 'Enregistrer passe par la session: ouvre la page par « pnpm atelier page ».';
+      refreshPanel();
+      return;
+    }
+    answer = await response.json();
+  } catch (error) {
+    saveStatus = `Enregistrement impossible: ${error instanceof Error ? error.message : String(error)}`;
+    refreshPanel();
+    return;
+  }
+  const reply = answer as {
+    ok?: boolean;
+    erreur?: string;
+    resultat?: {
+      enregistre?: boolean;
+      raison?: string;
+      fautes?: string[];
+      controle?: CoherenceNote[];
+    };
+  };
+  const result = reply.resultat;
+  if (reply.ok !== true || result === undefined) {
+    saveStatus = `Refusé: ${reply.erreur ?? 'réponse illisible'}`;
+  } else if (result.enregistre === true) {
+    // La page repart de l'espace ouvert, sur les données écrites.
+    if (space !== null)
+      params.set(
+        'lieu',
+        space.interior === null ? space.place : `${space.place}/${space.interior}`,
+      );
+    window.location.search = `?${params.toString()}`;
+    return;
+  } else if (result.raison === 'controle') {
+    const errors = (result.controle ?? []).filter((c) => c.niveau === 'erreur');
+    const reason = window.prompt(
+      `Le contrôle de cohérence trouve ${String(errors.length)} erreur(s):\n${errors.map((c) => `- ${c.message}`).join('\n')}\n\nEnregistrer malgré tout ? Écris la raison:`,
+    );
+    if (reason !== null && reason.trim() !== '') {
+      await saveFromPage(reason);
+      return;
+    }
+    saveStatus = 'Refusé par le contrôle de cohérence.';
+  } else saveStatus = `Refusé: ${(result.fautes ?? []).join(' ; ')}`;
+  refreshPanel();
+}
+
+/** Adresse de l'enregistrement, servie par la session (`outils/atelier/serveur.ts`). */
+const SAVE_ROUTE = '/__atelier/enregistrer';
+
+/** Un objet que la souris emporte: sa place d'arrivée, aimantée à la demi-case (carte du lieu). */
+let ghost: { id: string; x: number; y: number } | null = null;
+
+function drawGhost(): void {
+  const proj = lastProjection;
+  if (ghost === null || proj === null) return;
+  const object = objects.find((o) => o.id === ghost?.id);
+  if (object?.def === undefined) return;
+  const box = boxOf(object.def, { x: ghost.x, y: ghost.y, rotation: object.rotation });
+  const g = context2d(overlay);
+  g.save();
+  g.strokeStyle = 'rgba(243, 156, 18, 0.98)';
+  g.lineWidth = 3;
+  g.setLineDash([6, 4]);
+  g.beginPath();
+  [
+    [box.x0, box.y0],
+    [box.x1, box.y0],
+    [box.x1, box.y1],
+    [box.x0, box.y1],
+  ].forEach(([x = 0, y = 0], i) => {
+    const p = proj.toScreen(x, y, 0);
+    if (i === 0) g.moveTo(p.x, p.y);
+    else g.lineTo(p.x, p.y);
+  });
+  g.closePath();
+  g.stroke();
+  g.restore();
+}
+
+/** Une opération lancée de la page: l'erreur va au panneau, jamais en exception perdue. */
+function applyFromPage(op: Operation): void {
+  try {
+    apply([op]);
+  } catch (error) {
+    showError(error);
+  }
+  refreshPanel();
+}
+
+function bindKeys(): void {
+  window.addEventListener('keydown', (event) => {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement)
+      return;
+    // Raccourcis lus par la lettre (`key`): Ctrl + Z est sur la même lettre en AZERTY et en QWERTY.
+    const key = event.key.toLowerCase();
+    if ((event.ctrlKey || event.metaKey) && key === 'z') {
+      event.preventDefault();
+      undo();
+      return;
+    }
+    if (selected === null || space === null) return;
+    if (key === 'r') applyFromPage({ op: 'tourner', id: selected, quarts: event.shiftKey ? 3 : 1 });
+    else if (event.key === 'Delete' || event.key === 'Backspace') {
+      event.preventDefault();
+      const id = selected;
+      selected = null;
+      applyFromPage({ op: 'retirer', id });
+    } else if (event.key === 'Escape') {
+      select(null);
+      refreshPanel();
+    }
+  });
+}
+
 function bindMouse(): void {
   let drag: { x: number; y: number; moved: boolean } | null = null;
+  /** L'objet sélectionné saisi à la souris: point de départ au sol et centre de départ. */
+  let carry: { id: string; from: Point; centre: Point } | null = null;
   overlay.addEventListener('pointerdown', (event) => {
     drag = { x: event.offsetX, y: event.offsetY, moved: false };
     overlay.setPointerCapture(event.pointerId);
+    const proj = lastProjection;
+    const hit = selected === null || proj === null ? null : pick(event.offsetX, event.offsetY);
+    const from = proj?.toGround(event.offsetX, event.offsetY) ?? null;
+    carry =
+      hit !== null && hit.id === selected && hit.authored && from !== null
+        ? { id: hit.id, from, centre: { x: hit.x, y: hit.y } }
+        : null;
   });
   overlay.addEventListener('pointermove', (event) => {
     const proj = lastProjection;
@@ -1213,6 +1677,19 @@ function bindMouse(): void {
     const dx = event.offsetX - drag.x;
     const dy = event.offsetY - drag.y;
     if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    if (carry !== null) {
+      drag = { x: drag.x, y: drag.y, moved: true };
+      const to = proj.toGround(event.offsetX, event.offsetY);
+      const object = objects.find((o) => o.id === carry?.id);
+      if (to === null || object?.def === undefined) return;
+      const size = footprintOf(object.def, object.rotation);
+      ghost = {
+        id: carry.id,
+        x: snap(carry.centre.x + to.x - carry.from.x, size.w),
+        y: snap(carry.centre.y + to.y - carry.from.y, size.h),
+      };
+      return;
+    }
     drag = { x: event.offsetX, y: event.offsetY, moved: true };
     if (event.shiftKey) {
       camera = {
@@ -1243,6 +1720,20 @@ function bindMouse(): void {
   overlay.addEventListener('pointerup', (event) => {
     const moved = drag?.moved ?? true;
     drag = null;
+    const dropped = ghost;
+    ghost = null;
+    carry = null;
+    if (dropped !== null && space !== null) {
+      // L'aimantation fine (murs, bords des voisins) est celle de la ligne de commande.
+      applyFromPage({
+        op: 'deplacer',
+        id: dropped.id,
+        x: dropped.x - space.origin.x,
+        y: dropped.y - space.origin.y,
+        place: {},
+      });
+      return;
+    }
     if (moved) refreshPanel();
     if (moved || space === null) return;
     try {
@@ -1271,6 +1762,7 @@ if (PILOT) {
   applySize();
 } else {
   bindMouse();
+  bindKeys();
   refreshPanel();
   let last = performance.now();
   const loop = (now: number): void => {
@@ -1287,6 +1779,7 @@ if (PILOT) {
         placeStale = false;
         r.frame(dt);
         drawLayers(scn, pose, kind, target);
+        drawGhost();
       } catch (error) {
         showError(error);
         space = null;

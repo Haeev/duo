@@ -1,13 +1,14 @@
 # L'Atelier: voir le jeu en vrai pour placer juste
 
-Outils A1 et A2 de `docs/production/atelier.md`. Une commande, une image du **vrai moteur** (style encre, mêmes modèles, mêmes lumières) et un diagnostic, en une à deux secondes. Rien n'est livré dans le jeu: la page `atelier.html` n'est servie que par `vite` en développement, `pnpm build` ne la fabrique pas.
+Outils A1, A2 et A3 de `docs/production/atelier.md`. Une commande, une image du **vrai moteur** (style encre, mêmes modèles, mêmes lumières) et un diagnostic, en une à deux secondes; puis l'édition: essayer en mémoire, regarder, comparer, enregistrer dans la source du plan. Rien n'est livré dans le jeu: la page `atelier.html` n'est servie que par `vite` en développement, `pnpm build` ne la fabrique pas.
 
-| Morceau     | Où                             | Rôle                                                                               |
-| ----------- | ------------------------------ | ---------------------------------------------------------------------------------- |
-| Page (A1)   | `atelier.html`, `src/atelier/` | moteur, caméras, calques, témoins, opérations en mémoire, API `window.atelier`     |
-| Pilote (A2) | `outils/atelier/pilote.ts`     | la commande `pnpm atelier`: traduit une ligne en appels de l'API                   |
-| Session     | `outils/atelier/serveur.ts`    | Vite et Chromium sans fenêtre gardés ouverts derrière un serveur local (127.0.0.1) |
-| Essai       | `outils/atelier/essai.ts`      | `pnpm atelier:essai`: bout en bout, une quinzaine de secondes                      |
+| Morceau      | Où                                                                                         | Rôle                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Page (A1)    | `atelier.html`, `src/atelier/`                                                             | moteur, caméras, calques, témoins, opérations en mémoire, API `window.atelier`            |
+| Pilote (A2)  | `outils/atelier/pilote.ts`                                                                 | la commande `pnpm atelier`: traduit une ligne en appels de l'API                          |
+| Session      | `outils/atelier/serveur.ts`                                                                | Vite et Chromium sans fenêtre gardés ouverts derrière un serveur local (127.0.0.1)        |
+| Édition (A3) | `src/atelier/relations.ts`, `places.ts`; `outils/atelier/enregistrement.ts`, `controle.ts` | placement par relations, places possibles, écriture dans la source, contrôle de cohérence |
+| Essai        | `outils/atelier/essai.ts`                                                                  | `pnpm atelier:essai`: bout en bout, une minute environ                                    |
 
 ## Commandes
 
@@ -22,6 +23,10 @@ pnpm atelier fiche <lieu|intérieur> <id>
 pnpm atelier appliquer <fichier.json | '[{...}]' | op id cle=valeur...> [--lieu <espace>]
 pnpm atelier operations | reinitialiser
 pnpm atelier temoin <espace> debout x,y [cap] | assis <objet> [place] | couche <objet> [place] | range
+pnpm atelier poser <id> <type> --dans <intérieur> --pourquoi "..." [place]
+pnpm atelier deplacer <id> [place] [--pourquoi "..."] | tourner <id> ... | retirer <id>
+pnpm atelier places <type> --dans <intérieur> [--piece nom] [--pour id]
+pnpm atelier comparer | annuler | abandonner | enregistrer [--malgre "raison"]
 pnpm atelier etat | page [espace] | arreter | aide
 ```
 
@@ -66,7 +71,7 @@ pnpm atelier appliquer --lieu maison-rdc deplacer maison-chaise-2 dx=0.5 rotatio
 pnpm atelier temoin maison-rdc assis maison-chaise-2
 pnpm atelier voir maison-rdc --vue libre --objet maison-chaise-2 --largeur 5 --lacet 30 --hauteur 25 \
   --calques assises,emprises,cartouche
-pnpm atelier operations        # la liste à confier à l'outil d'enregistrement (A3)
+pnpm atelier operations        # la liste que « enregistrer » écrira
 pnpm atelier temoin maison-rdc range && pnpm atelier reinitialiser
 ```
 
@@ -95,11 +100,75 @@ type Operation =
   | { op: 'retirer'; id; lieu? };
 ```
 
-`atelier.operations()` (`pnpm atelier operations`) rend la liste **résolue**, sérialisable en JSON, qui est la frontière avec l'enregistrement dans les sources (outil A3, autre mission): chaque entrée nomme son `fichier` (relatif à `donnees/`, par exemple `lieux/aubrune/interieurs/maison-rdc.json`), sa `liste` (`objects` ou `furnished`), l'`id` et l'`index` de l'objet, et les coordonnées dans le repère de ce fichier. Types complets: `src/atelier/types.ts` (`Operation`, `SourceOperation`, `ApplyReport`).
+`atelier.operations()` (`pnpm atelier operations`) rend la liste **résolue**, sérialisable en JSON, qui est la frontière avec l'enregistrement dans les sources (`pnpm atelier enregistrer`, voir plus bas): chaque entrée nomme son `fichier` (relatif à `donnees/`, par exemple `lieux/aubrune/interieurs/maison-rdc.json`), sa `liste` (`objects` ou `furnished`), l'`id` et l'`index` de l'objet, et les coordonnées dans le repère de ce fichier. Types complets: `src/atelier/types.ts` (`Operation`, `SourceOperation`, `ApplyReport`).
+
+## Édition (A3): essayer, regarder, comparer, enregistrer
+
+Le cycle: chaque `poser`, `deplacer`, `tourner` ou `retirer` s'applique **en mémoire** et rend aussitôt une vue de dessus de l'intérieur (emprises, portes, objet touché) avec la place résolue et son explication. `comparer` montre l'avant (le dépôt) et l'après côte à côte. `enregistrer` écrit dans la **source du plan** (`donnees-src/lieux/aubrune/plan/`), refabrique le lieu, recharge la page sans relancer la session: la vue suivante montre l'état écrit. `annuler` défait la dernière opération en attente, `abandonner` les oublie toutes.
+
+### Placer par relations
+
+Une place se décrit en coordonnées (`--x --y --rotation`) ou en relations, combinables; la commande rend la position trouvée et le chemin suivi (`resolutions[].explication`).
+
+| Option                                                     | Effet                                                                                                    |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `--contre-mur nord\|est\|sud\|ouest [--le-long m\|milieu]` | dos au mur; le long du mur, à `m` du bout ouest (ou nord), au milieu sinon                               |
+| `--a-cote-de <id> [--cote ...] [--ecart m]`                | collé au bord d'un voisin: `nord`...`ouest`, ou `devant`, `derriere`, `gauche`, `droite` selon sa façade |
+| `--face-a <id>`                                            | tourné vers ce meuble (vers le point le plus proche de son emprise)                                      |
+| `--sur <id>`                                               | sur son plateau (pose seulement; il suit son porteur quand on déplace celui-ci)                          |
+| `--piece <nom> [--coin centre\|nord-ouest\|...]`           | au centre ou dans un coin d'une pièce du plan (`pieces` de l'intérieur)                                  |
+| `--decaler est 0.5`                                        | un pas, appliqué à la fin                                                                                |
+| `--libre`                                                  | sans aimantation                                                                                         |
+
+Aimantation par défaut: bords à la demi-case, dos contre un mur à moins de 26 cm, bord d'un voisin de la même couche à moins de 26 cm. Des alertes signalent un chevauchement, une sortie de la pièce ou un objet posé hors de son porteur; elles n'empêchent rien. `--pourquoi` est exigé pour poser (règle du plan) et peut être mis à jour en déplaçant. Le mobilier de départ d'un logement (`furnished`) s'écrit dans son propre fichier, `donnees/lieux/aubrune/logements/<id>.json` (ses meubles n'ont pas de `pourquoi`).
+
+### Places possibles
+
+`pnpm atelier places armoire --dans maison-rdc --pieces toutes` essaie chaque demi-case et chaque rotation avec la **règle de pose du jeu** (`placementRefusal`, mur, porte, passage, chevauchement), au moment donné (une pièce pas encore restaurée refuse tout). L'image teinte les cases possibles et numérote les meilleures; la liste les classe: dos au mur (+3), dans un coin (+1), loin des portes (jusqu'à +1), avec le décompte des refus par raison. `--pour <id>` cherche une nouvelle place à un objet existant (il ne se gêne pas lui-même).
+
+Limite: la règle de pose ne connaît pas les points nommés (la place de Colette derrière le comptoir); `pnpm lieu aubrune --verifier` les contrôle à l'enregistrement.
+
+### Contrôle de cohérence
+
+`comparer` et `enregistrer` appellent un contrôle facultatif sur chaque intérieur touché (ou sur le mobilier du dehors), tel qu'il serait après les opérations: `controleAtelier(cible, fiches) => [{ niveau: 'erreur' | 'alerte', message, meuble? }]`, exporté par `outils/lieu/coherence.ts` (types: `outils/atelier/controle.ts`), ou par le fichier que nomme `ATELIER_CONTROLE` (essais). Sans lui, tout passe. Ses diagnostics vont dans le JSON et sous l'image de `comparer`. Une erreur fait refuser `enregistrer` (code 1, rien d'écrit), sauf `--malgre "raison"`, gardée dans le compte rendu. Les refus du plan lui-même (identifiant en double, `pourquoi` manquant, type inconnu) refusent toujours.
+
+### Une session commentée
+
+```bash
+# Où mettre une armoire au rez-de-chaussée de la maison, une fois toutes les pièces restaurées ?
+pnpm atelier places armoire --dans maison-rdc --pieces toutes --max 8
+# {"image":".../places-armoire-maison-rdc.png","diagnostic":{"possibles":212,"places":[{"x":0.5,"y":0.5,
+#   "rotation":0,"score":5,"notes":["dos au mur nord","dans un coin","porte à 3 m","pièce « chambre »"]},...
+
+# Au café: une deuxième place à la table 2, au nord de la chaise 3, tournée vers la table.
+pnpm atelier poser cafe-chaise-5 chaise --dans cafe --a-cote-de cafe-chaise-3 --cote nord \
+  --face-a cafe-table-2 --pourquoi "une deuxième place côté salle à la table 2"
+# "resolutions":[{"x":4.5,"y":3.5,"rotation":1,"explication":["à côté de cafe-chaise-3, côté nord,
+#   à 0 m de son bord: (4.5, 3.5)","tourné vers cafe-table-2: rotation 1"],"alertes":[]}]
+
+# Le balai rangé dans le coin derrière le comptoir.
+pnpm atelier deplacer cafe-balai --dans cafe --piece "cuisine et comptoir" --coin nord-est \
+  --pourquoi "rangé dans le coin derrière le comptoir, loin de la salle"
+
+pnpm atelier comparer --dans cafe     # avant et après, la liste des changements, le contrôle
+pnpm atelier annuler                  # défait le balai, la chaise reste en attente
+pnpm atelier enregistrer              # écrit une ligne dans plan/interieurs/cafe.json, refabrique
+pnpm lieu aubrune --verifier          # zéro fichier à réécrire
+git diff --stat                       # la source et les fichiers fabriqués, rien d'autre
+```
+
+Les images `places-armoire-maison-rdc.webp` et `comparer-cafe.webp` de `docs/production/atelier/exemples/` sortent de cette session (avant `annuler`).
+
+### Contrat d'écriture
+
+- La source seule est modifiée (`plan/interieurs/<id>.json`, `plan/dehors/*.json`, `logements/<id>.json`), puis `pnpm lieu` refabrique: jamais d'écriture directe dans les fichiers fabriqués.
+- Un meuble posé s'insère après le dernier meuble de même type, pour que le changement tienne en une ligne de la source.
+- Tout ou rien: le lot entier est validé (schéma du plan, chargeur du jeu, contrôle) avant toute écriture.
+- Les écritures de la session ne marquent pas la page comme périmée: elle recharge seulement ce qui a changé.
 
 ## La page, à la main
 
-`pnpm atelier page maison-rdc` donne l'adresse à ouvrir dans un navigateur (ou `pnpm dev` puis `/atelier.html?lieu=maison-rdc`). Panneau à droite: lieu, moment, caméra, calques. Souris: glisser pour déplacer, majuscule et glisser pour tourner, molette pour zoomer, clic pour la fiche d'un objet. La console expose `window.atelier` (`ouvrir`, `camera`, `calques`, `temoin`, `selection`, `objets`, `appliquer`, `operations`, `voir`, `planche`, `pret`).
+`pnpm atelier page maison-rdc` donne l'adresse à ouvrir dans un navigateur (ou `pnpm dev` puis `/atelier.html?lieu=maison-rdc`). Panneau à droite: lieu, moment, caméra, calques. Souris: glisser pour déplacer, majuscule et glisser pour tourner, molette pour zoomer, clic pour la fiche d'un objet. Édition: cliquer un objet le sélectionne; le glisser le déplace (fantôme orange, aimanté à la demi-case); `R` le tourne d'un quart (`Maj + R` dans l'autre sens), `Suppr` le retire, `Ctrl + Z` (`Cmd + Z`) annule, `Échap` désélectionne. Le bloc « Édition » du panneau compte les opérations en attente et porte `Annuler`, `Abandonner` et `Enregistrer`; l'enregistrement passe par la session (page ouverte par `pnpm atelier page`), demande une raison si le contrôle trouve une erreur, puis recharge la page sur l'état écrit. La console expose `window.atelier` (`ouvrir`, `camera`, `calques`, `temoin`, `selection`, `objets`, `appliquer`, `operations`, `voir`, `planche`, `pret`).
 
 ## Ajouter un calque
 
@@ -130,22 +199,28 @@ Un réglage de calque passe par `LayerParams` (`src/atelier/types.ts`) et une op
 
 ## Latences mesurées (rendu logiciel, 960x540, session chaude, commande entière)
 
-| Commande                                                          | Durée             |
-| ----------------------------------------------------------------- | ----------------- |
-| `voir` d'un intérieur (jeu, dessus avec 5 calques, libre, œil)    | 0,4 à 0,6 s       |
-| `voir aubrune` (jeu, midi)                                        | 1,0 s             |
-| `voir aubrune --heure 22:00`                                      | 1,4 s             |
-| `voir aubrune --vue dessus --largeur 60` avec emprises et chemins | 1,2 s             |
-| `planche` d'un intérieur                                          | 1,3 s             |
-| `planche` du dehors (`--rayon 12`)                                | 3,9 s             |
-| `objets`                                                          | 0,1 s             |
-| `appliquer` (une opération), puis la vue suivante                 | 0,2 s, puis 0,8 s |
+| Commande                                                                | Durée                     |
+| ----------------------------------------------------------------------- | ------------------------- |
+| `voir` d'un intérieur (jeu, dessus avec 5 calques, libre, œil)          | 0,4 à 0,6 s               |
+| `voir aubrune` (jeu, midi)                                              | 1,0 s                     |
+| `voir aubrune --heure 22:00`                                            | 1,4 s                     |
+| `voir aubrune --vue dessus --largeur 60` avec emprises et chemins       | 1,2 s                     |
+| `planche` d'un intérieur                                                | 1,3 s                     |
+| `planche` du dehors (`--rayon 12`)                                      | 3,9 s                     |
+| `objets`                                                                | 0,1 s                     |
+| `appliquer` (une opération), puis la vue suivante                       | 0,2 s, puis 0,8 s         |
+| `poser` par relations, sans image / avec sa vue de dessus               | 0,1 à 0,2 s / 1,1 à 1,4 s |
+| `places` d'un meuble dans un intérieur                                  | 1,3 à 3,4 s               |
+| `comparer`                                                              | 2,0 à 2,4 s               |
+| `enregistrer` (contrôle, écriture, refabrication du lieu, rechargement) | 3,8 à 5,6 s               |
+| première vue après un enregistrement                                    | 2,4 à 2,7 s               |
 
 Lancer par `pnpm` ajoute environ 0,4 s (`node outils/atelier/pilote.ts ...` l'évite). La première vue d'une session compile les programmes de l'encre: 2 à 3 s. En 1920x1080: 1,2 s dedans, 3 s dehors.
 
 ## Limites connues
 
-- Pas d'enregistrement dans les sources (outil A3).
+- L'enregistrement ne couvre que le mobilier (intérieurs, dehors, logements): ni bâtiments, ni chemins, ni zones.
+- `places` ne connaît pas les points nommés: `pnpm lieu aubrune --verifier` (ou le contrôle de cohérence) les garde.
 - Les actes sont approchés: les lignes principales des actes passés sont tenues pour finies, sans les choix des joueurs.
 - Les habitants ne sont dans la scène qu'avec le calque `habitants`.
 - Dehors, les vues `oeil` et les vues libres très basses ne chargent le sol qu'à 28 m.

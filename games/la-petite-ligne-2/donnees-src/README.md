@@ -20,20 +20,20 @@ Le « pourquoi » est obligatoire (`pourquoi`, `raison` ou `note` selon l'élém
 
 ### Les fichiers
 
-| Fichier | Contenu |
-|---|---|
-| `lieu.json` | identité, taille, vitesses, hauteur de l'annexe, ordre des intérieurs, scripts du lieu (`outils`: documents, contrôles, dessins) |
-| `dehors/zones.json` | zones jouables (acte, contour) et habillage des lisières (règle par paire de voisins, exceptions) |
-| `dehors/eau-et-rail.json` | eaux, plans d'eau, rails, ouvrages (pont, gué, passage à niveau) |
-| `dehors/chemins.json` | nœuds, arêtes (classe, nom, verrou), verrous d'histoire |
-| `dehors/batiments.json` | emprise, porte, nœud, habitant, raison, gabarit |
-| `dehors/sols.json` | parcelles, sol par zone, par classe de chemin, par parcelle, rectangles particuliers |
-| `dehors/reperes.json` | repères visibles de loin, points d'intérêt, points nommés (postes et sièges des habitants) |
-| `dehors/nature.json` | végétation par zone, arbres singuliers, ressources, coins de pêche |
-| `dehors/conditions.json` | conditions de présence nommées (une fête, une plage d'heures) |
-| `dehors/mobilier.json` | les meubles du dehors, un par ligne, dans l'ordre des objets de `carte.json` |
-| `histoire.json` | sentiers de quête, points clés et paires de distances, ordre réel de l'histoire, antichambres, manques |
-| `interieurs/<id>.json` | une pièce ou un niveau: taille, place dans l'annexe, pièces, cloisons, meubles, points, porte, escaliers |
+| Fichier                   | Contenu                                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `lieu.json`               | identité, taille, vitesses, hauteur de l'annexe, ordre des intérieurs, scripts du lieu (`outils`: documents, contrôles, dessins) |
+| `dehors/zones.json`       | zones jouables (acte, contour) et habillage des lisières (règle par paire de voisins, exceptions)                                |
+| `dehors/eau-et-rail.json` | eaux, plans d'eau, rails, ouvrages (pont, gué, passage à niveau)                                                                 |
+| `dehors/chemins.json`     | nœuds, arêtes (classe, nom, verrou), verrous d'histoire                                                                          |
+| `dehors/batiments.json`   | emprise, porte, nœud, habitant, raison, gabarit                                                                                  |
+| `dehors/sols.json`        | parcelles, sol par zone, par classe de chemin, par parcelle, rectangles particuliers                                             |
+| `dehors/reperes.json`     | repères visibles de loin, points d'intérêt, points nommés (postes et sièges des habitants)                                       |
+| `dehors/nature.json`      | végétation par zone, arbres singuliers, ressources, coins de pêche                                                               |
+| `dehors/conditions.json`  | conditions de présence nommées (une fête, une plage d'heures)                                                                    |
+| `dehors/mobilier.json`    | les meubles du dehors, un par ligne, dans l'ordre des objets de `carte.json`                                                     |
+| `histoire.json`           | sentiers de quête, points clés et paires de distances, ordre réel de l'histoire, antichambres, manques                           |
+| `interieurs/<id>.json`    | une pièce ou un niveau: taille, place dans l'annexe, pièces, cloisons, meubles, points, porte, escaliers                         |
 
 Rien de calculé ne s'écrit ici (surfaces, distances, lisières, gabarit d'une emprise, modèle d'un meuble typé). Les champs de chaque fichier sont décrits dans `outils/lieu/schema.ts`. Mise en forme: un élément par ligne, tenue par l'outil (`pnpm lieu` ne réécrit pas le plan; l'Atelier, si).
 
@@ -47,11 +47,23 @@ Une liste JSON, appliquée d'un bloc par `enregistrer(lieu, operations)` (`outil
 
 ```json
 [
-  {"op": "poser", "dans": "halte", "meuble": {"id": "halte-tonneau", "type": "tonneau", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "..."}, "apres": "halte-banc"},
-  {"op": "deplacer", "dans": "halte", "id": "halte-tonneau", "x": 3.5, "y": 0.5},
-  {"op": "tourner", "dans": "dehors", "id": "siege-banc-place", "rotation": 2},
-  {"op": "retirer", "dans": "halte", "id": "halte-tonneau"}
+  {
+    "op": "poser",
+    "dans": "halte",
+    "meuble": {
+      "id": "halte-tonneau",
+      "type": "tonneau",
+      "x": 2.5,
+      "y": 0.5,
+      "rotation": 0,
+      "pourquoi": "..."
+    },
+    "apres": "halte-banc"
+  },
+  { "op": "deplacer", "dans": "halte", "id": "halte-tonneau", "x": 3.5, "y": 0.5 },
+  { "op": "tourner", "dans": "dehors", "id": "siege-banc-place", "rotation": 2 },
+  { "op": "retirer", "dans": "halte", "id": "halte-tonneau" }
 ]
 ```
 
-`meuble` a les champs de sa ligne dans le fichier (dehors: `acte` en plus); `apres` est facultatif (à la fin sinon). Un porteur déplacé ou tourné emmène ce qui est posé dessus; un porteur chargé ne se retire pas. Sans écrire: `appliquerOperations(plan, operations, contexte)` rend le plan modifié, `fabriquer(plan, contexte)` les fichiers en mémoire.
+`meuble` a les champs de sa ligne dans le fichier (dehors: `acte` en plus); `apres` est facultatif (à la fin sinon). `deplacer` accepte un `pourquoi` neuf, quand la raison de la place change avec elle. Un porteur déplacé ou tourné emmène ce qui est posé dessus; un porteur chargé ne se retire pas. Sans écrire: `appliquerOperations(plan, operations, contexte)` rend le plan modifié, `fabriquer(plan, contexte)` les fichiers en mémoire.

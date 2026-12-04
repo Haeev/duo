@@ -73,7 +73,7 @@ export interface Layer {
 const INK = 'rgba(18, 22, 36, 0.9)';
 const FONT = '600 11px system-ui, "DejaVu Sans", sans-serif';
 
-const REFUSAL_TEXT: Readonly<Record<PlacementRefusal, string>> = {
+export const REFUSAL_TEXT: Readonly<Record<PlacementRefusal, string>> = {
   outside: 'hors du logement',
   'room-not-ready': 'pièce pas restaurée',
   'wrong-room': 'pièce sans la fonction',
@@ -453,9 +453,12 @@ const walkable: Layer = {
  * fiche de circonstance: une seule pièce restaurée qui admet tout, ses portes pour entrées. Les
  * règles de `placementRefusal` valent alors pour n'importe quelle pièce.
  */
-function housingFor(ctx: LayerContext): { housing: HousingDef; real: boolean } | null {
-  const box = spaceBox(ctx.space);
-  for (const housing of Object.values(ctx.place.housings)) {
+export function housingFor(
+  place: PlaceContent,
+  space: OpenSpace,
+): { housing: HousingDef; real: boolean } | null {
+  const box = spaceBox(space);
+  for (const housing of Object.values(place.housings)) {
     const areas = [...housing.rooms.map((room) => room.area), housing.garden].filter(
       (area) => area !== null,
     );
@@ -464,8 +467,8 @@ function housingFor(ctx: LayerContext): { housing: HousingDef; real: boolean } |
     );
     if (touches) return { housing, real: true };
   }
-  if (ctx.space.interior === null) return null;
-  const doors = Object.values(ctx.place.map.doors ?? {})
+  if (space.interior === null) return null;
+  const doors = Object.values(place.map.doors ?? {})
     .filter((door) => inBox(box, door.x, door.y, 1.01))
     .map((door) => ({ x: door.x, y: door.y }));
   const entrance = doors[0] ?? { x: box.x0 + 0.5, y: box.y0 + 0.5 };
@@ -482,7 +485,7 @@ function housingFor(ctx: LayerContext): { housing: HousingDef; real: boolean } |
         {
           id: 'piece',
           name: 'Pièce',
-          area: ctx.space.rect,
+          area: space.rect,
           floor: 0,
           start: 'restored',
           requires: [],
@@ -511,7 +514,7 @@ const placement: Layer = {
     const def = content.props[type];
     if (def === undefined)
       return { alertes: [`type de meuble inconnu pour le calque pose: « ${type} »`] };
-    const found = housingFor(ctx);
+    const found = housingFor(ctx.place, ctx.space);
     if (found === null)
       return {
         type,
@@ -1082,6 +1085,97 @@ const scale: Layer = {
   },
 };
 
+/** Teinte d'une place selon son rang: les meilleures en vert franc, les autres plus pâles. */
+const PLACE_TINT = {
+  cell: 'rgba(46, 204, 113, 0.28)',
+  best: 'rgba(39, 174, 96, 0.95)',
+  arrow: 'rgba(20, 90, 50, 0.95)',
+  ranked: 8,
+} as const;
+
+const places: Layer = {
+  id: 'places',
+  titre: 'Où ce meuble tient (cases vertes, flèche vers la façade, les huit meilleures numérotées)',
+  draw(ctx) {
+    const found = ctx.params.places;
+    if (found === undefined) return { possibles: 0, alertes: ['calque places: lance « places »'] };
+    const def = ctx.content.props[found.type];
+    if (def === undefined) return { alertes: [`type inconnu « ${found.type} »`] };
+    const { g } = ctx;
+    // Les cases: chaque centre possible, quelle que soit la rotation, teinté une fois.
+    const cells = new Set<string>();
+    g.fillStyle = PLACE_TINT.cell;
+    for (const c of found.liste) {
+      const key = `${String(c.x)},${String(c.y)}`;
+      if (cells.has(key)) continue;
+      cells.add(key);
+      rect(ctx, { x0: c.x - 0.25, y0: c.y - 0.25, x1: c.x + 0.25, y1: c.y + 0.25 });
+      g.fill();
+    }
+    // Une flèche par rotation possible, du centre vers la façade.
+    g.strokeStyle = PLACE_TINT.arrow;
+    g.fillStyle = PLACE_TINT.arrow;
+    g.lineWidth = 1.2;
+    for (const c of found.liste) {
+      const f = front(c.rotation);
+      arrow(ctx, c.x, c.y, c.x + f.x * 0.32, c.y + f.y * 0.32);
+    }
+    // Les meilleures: leur emprise en entier, et leurs rangs réunis par case (« 1, 2 »).
+    const ranks = new Map<string, { x: number; y: number; ranks: number[] }>();
+    found.liste.slice(0, PLACE_TINT.ranked).forEach((c, i) => {
+      g.strokeStyle = PLACE_TINT.best;
+      g.lineWidth = i === 0 ? 3 : 1.6;
+      g.setLineDash(i === 0 ? [] : [5, 4]);
+      rect(ctx, boxOf(def, c));
+      g.stroke();
+      g.setLineDash([]);
+      const key = `${String(c.x)},${String(c.y)}`;
+      const cell = ranks.get(key) ?? { x: c.x, y: c.y, ranks: [] };
+      cell.ranks.push(i + 1);
+      ranks.set(key, cell);
+    });
+    for (const cell of ranks.values()) {
+      const p = ctx.proj.toScreen(cell.x, cell.y);
+      g.fillStyle = 'rgba(20, 90, 50, 0.92)';
+      g.beginPath();
+      g.arc(p.x, p.y, 9 + 3 * (cell.ranks.length - 1), 0, Math.PI * 2);
+      g.fill();
+      labelAt(ctx, cell.ranks.join(','), p.x, p.y, '#e9fff0', true);
+    }
+    return { type: found.type, possibles: found.liste.length, cases: cells.size };
+  },
+};
+
+/** Les changements en attente: posés ou déplacés en orange, place d'avant en tirets gris. */
+const changes: Layer = {
+  id: 'changements',
+  titre: 'Changements en attente: nouvelle place (orange), ancienne place (tirets)',
+  draw(ctx) {
+    const asked = ctx.params.changements;
+    if (asked === undefined) return { objets: 0 };
+    const { g } = ctx;
+    g.lineWidth = 1.6;
+    g.strokeStyle = 'rgba(90, 90, 90, 0.95)';
+    g.setLineDash([4, 4]);
+    for (const old of asked.anciennes) {
+      rect(ctx, old);
+      g.stroke();
+    }
+    g.setLineDash([]);
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(243, 156, 18, 0.98)';
+    let seen = 0;
+    for (const id of asked.ids) {
+      const object = ctx.objects.find((o) => o.id === id);
+      if (object === undefined) continue;
+      seen += 1;
+      rect(ctx, footprintBox(object));
+      g.stroke();
+    }
+    return { objets: seen, anciennes: asked.anciennes.length };
+  },
+};
+
 const selection: Layer = {
   id: 'selection',
   titre: 'Objet sélectionné',
@@ -1191,6 +1285,8 @@ export const LAYERS: readonly Layer[] = [
   marks,
   villagers,
   scale,
+  places,
+  changes,
   selection,
   caption,
 ];

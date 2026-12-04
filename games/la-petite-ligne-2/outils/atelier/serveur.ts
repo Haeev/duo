@@ -10,7 +10,12 @@
  * appliquées, l'espace ouvert et les témoins posés, pour les rejouer quand une source change sur
  * le disque (la page est alors rechargée avant la commande suivante).
  *
- * Lancé par Node tel quel (types effacés): aucun import d'un autre fichier TypeScript.
+ * Deux appels se font ici et non dans la page (outil A3): `enregistrer` (les opérations en attente
+ * écrites dans la source du plan, `enregistrement.ts`, puis la page rechargée sur l'état écrit) et
+ * `comparer` (le contrôle de cohérence d'abord, `controle.ts`, puis l'image de la page). La page à
+ * la main enregistre par la même voie (`POST /__atelier/enregistrer`, servi par le même Vite).
+ *
+ * Lancé par Node tel quel (types effacés): ses imports relatifs portent l'extension `.ts`.
  */
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import {
@@ -21,7 +26,15 @@ import {
 import path from 'node:path';
 import { type Browser, chromium, type Page } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
-import type { SourceOperation, StateReport, WitnessOptions } from '../../src/atelier/types';
+import type {
+  CoherenceNote,
+  ImageFormat,
+  SourceOperation,
+  StateReport,
+  WitnessOptions,
+} from '../../src/atelier/types';
+import { chargerControle, type ControleCoherence } from './controle.ts';
+import { enregistrerOperations, type ResultatEnregistrement } from './enregistrement.ts';
 
 const PACKAGE = path.resolve(import.meta.dirname, '..', '..');
 
@@ -36,6 +49,8 @@ const SERVER = {
   /** Dossiers du paquet dont un changement périme la page. */
   watched: ['src', 'donnees', 'assets', 'atelier.html'],
   preinstalled: '/opt/pw-browsers/chromium',
+  /** Un changement sur le disque moins de (ms) après une écriture de la session est le sien. */
+  ownWriteMs: 5000,
 } as const;
 
 /** Méthodes de `window.atelier` que le pilote peut appeler. */
@@ -55,8 +70,16 @@ const METHODS = [
   'voir',
   'planche',
   'etat',
+  'annuler',
+  'places',
+  // Appels du serveur lui-même (jamais transmis tels quels à la page).
+  'enregistrer',
+  'comparer',
 ] as const;
 type Method = (typeof METHODS)[number];
+
+/** Adresse où la page à la main envoie ses opérations à enregistrer. */
+const SAVE_ROUTE = '/__atelier/enregistrer';
 
 interface Call {
   readonly methode: Method;
@@ -155,6 +178,11 @@ class Session {
   private space: string | null = null;
   private witnesses = new Map<number, WitnessOptions>();
   private readonly errors: string[] = [];
+  /** Fichiers que la session vient d'écrire (et quand): leur changement ne périme pas la page. */
+  private readonly written = new Map<string, number>();
+  private controle: ControleCoherence | null = null;
+  /** Une commande à la fois: la page n'a qu'un état (pilote et page à la main passent par là). */
+  private queue: Promise<unknown> = Promise.resolve();
   calls = 0;
   reloads = 0;
   /** Adresse de la page pour un humain (panneau et souris), servie par le même Vite. */
@@ -173,6 +201,20 @@ class Session {
         hmr: false,
         watch: { ignored: ['**/.atelier/**', '**/dist/**', '**/docs/**'] },
       },
+      plugins: [
+        {
+          name: 'atelier-enregistrer',
+          configureServer: (server) => {
+            server.middlewares.use((request, response, next) => {
+              if (request.url !== SAVE_ROUTE || request.method !== 'POST') {
+                next();
+                return;
+              }
+              void this.saveFromPage(request, response);
+            });
+          },
+        },
+      ],
     });
     await this.vite.listen();
     const address = this.vite.httpServer?.address();
@@ -184,10 +226,16 @@ class Session {
       quality === undefined ? '' : `&qualite=${encodeURIComponent(quality)}`
     }`;
     this.vite.watcher.on('all', (_event, file) => {
+      const at = this.written.get(path.resolve(file));
+      if (at !== undefined) {
+        this.written.delete(path.resolve(file));
+        if (Date.now() - at < SERVER.ownWriteMs) return;
+      }
       const relative = path.relative(PACKAGE, file);
       if (SERVER.watched.some((dir) => relative === dir || relative.startsWith(dir + path.sep)))
         this.stale = true;
     });
+    this.controle = await chargerControle(PACKAGE);
     const custom = process.env.DUO_CHROMIUM;
     this.browser = await chromium.launch(
       custom !== undefined || existsSync(SERVER.preinstalled)
@@ -224,8 +272,15 @@ class Session {
     this.space = null;
     this.witnesses = new Map();
     if (kept.operations.length > 0) {
-      await page.evaluate((list) => window.atelierPilote?.rejouer(list), kept.operations);
-      this.operations = kept.operations;
+      // Des opérations qui ne tiennent plus sur les données relues (enregistrées par la page à la
+      // main, retouchées sur le disque) sont oubliées plutôt que de bloquer la session.
+      const replayed = await page
+        .evaluate((list) => window.atelierPilote?.rejouer(list), kept.operations)
+        .then(
+          () => true,
+          () => false,
+        );
+      this.operations = replayed ? kept.operations : [];
     }
     if (kept.space !== null) {
       await page.evaluate((id) => window.atelier?.ouvrir(id), kept.space);
@@ -237,24 +292,117 @@ class Session {
     }
   }
 
-  private async call(page: Page, call: Call): Promise<unknown> {
-    const result: unknown = await timeout(
+  /** Une tâche après l'autre, dans l'ordre d'arrivée. */
+  exclusive<T>(work: () => Promise<T>): Promise<T> {
+    const next = this.queue.then(work);
+    this.queue = next.catch(() => undefined);
+    return next;
+  }
+
+  /** Après une écriture: les modules de Vite oublient ces fichiers, la page sera relue. */
+  private forget(files: readonly string[]): void {
+    const graph = this.vite?.environments.client.moduleGraph;
+    for (const relative of files) {
+      const file = path.resolve(PACKAGE, relative);
+      this.written.set(file, Date.now());
+      for (const mod of graph?.getModulesByFile(file) ?? []) graph?.invalidateModule(mod);
+    }
+  }
+
+  /**
+   * Enregistre des opérations dans la source (celles de la page du pilote par défaut), puis
+   * recharge la page sur les données écrites: l'image suivante montre l'état enregistré.
+   */
+  private async save(
+    malgre: string | undefined,
+    list?: readonly SourceOperation[],
+  ): Promise<ResultatEnregistrement> {
+    const ops =
+      list ??
+      (await this.page?.evaluate(() => [...(window.atelier?.operations() ?? [])])) ??
+      this.operations;
+    const result = await enregistrerOperations(ops, {
+      controle: this.controle,
+      ...(malgre === undefined ? {} : { malgre }),
+    });
+    if (result.enregistre) {
+      this.forget([...result.source, ...result.fabriques, ...result.logements]);
+      if (list === undefined) this.operations = [];
+      await this.load();
+      this.reloads += 1;
+    }
+    return result;
+  }
+
+  /** Le contrôle de cohérence sur les opérations en attente, sans rien écrire (pour `comparer`). */
+  private async check(): Promise<CoherenceNote[]> {
+    const ops = (await this.page?.evaluate(() => [...(window.atelier?.operations() ?? [])])) ?? [];
+    if (ops.length === 0) return [];
+    const result = await enregistrerOperations(ops, { controle: this.controle, ecrire: false });
+    // Une opération que la source refuserait est une erreur qu'il faut voir avant d'enregistrer.
+    const refused: CoherenceNote[] =
+      result.enregistre || result.raison !== 'source'
+        ? []
+        : result.fautes.map((message) => ({ niveau: 'erreur', message: `source: ${message}` }));
+    return [...refused, ...result.controle];
+  }
+
+  private async saveFromPage(request: IncomingMessage, response: ServerResponse): Promise<void> {
+    try {
+      const data: unknown = JSON.parse(await body(request));
+      if (!isRecord(data) || !Array.isArray(data.operations))
+        throw new Error('{ operations: [...] } attendu');
+      const list = data.operations as SourceOperation[];
+      const malgre = typeof data.malgre === 'string' ? data.malgre : undefined;
+      const result = await this.exclusive(() => this.save(malgre, list));
+      reply(response, 200, { ok: true, resultat: result });
+    } catch (error) {
+      reply(response, 200, { ok: false, erreur: pageMessage(error) });
+    }
+  }
+
+  private livePage(): Page {
+    if (this.page === null || this.page.isClosed()) throw new Error('page fermée');
+    return this.page;
+  }
+
+  /** Un appel de `window.atelier`, dans la page vivante. */
+  private async pageCall(methode: string, args: readonly unknown[]): Promise<unknown> {
+    const page = this.livePage();
+    return timeout(
       page.evaluate(
-        async ({ methode, args }) => {
+        async ({ name, list }) => {
           const api = window.atelier as unknown as
-            Record<string, (...list: unknown[]) => unknown> | undefined;
-          const method = api?.[methode];
+            Record<string, (...items: unknown[]) => unknown> | undefined;
+          const method = api?.[name];
           if (api === undefined || method === undefined)
-            throw new Error(`méthode absente de window.atelier: ${methode}`);
-          return await method.apply(api, args);
+            throw new Error(`méthode absente de window.atelier: ${name}`);
+          return await method.apply(api, list);
         },
-        { methode: call.methode, args: [...call.args] },
+        { name: methode, list: [...args] },
       ),
       SERVER.callTimeoutMs,
-      call.methode,
+      methode,
     );
+  }
+
+  private async call(call: Call): Promise<unknown> {
+    let result: unknown;
+    if (call.methode === 'enregistrer') {
+      const options = isRecord(call.args[0]) ? call.args[0] : {};
+      result = await this.save(typeof options.malgre === 'string' ? options.malgre : undefined);
+    } else if (call.methode === 'comparer') {
+      const notes = await this.check();
+      const format: ImageFormat = call.args[0] === 'webp' ? 'webp' : 'png';
+      result = await this.pageCall('comparer', [notes, format]);
+    } else result = await this.pageCall(call.methode, call.args);
+    const page = this.livePage();
     // Mémoire de la session, relue après chaque appel qui peut la changer.
-    if (call.methode === 'appliquer' || call.methode === 'reinitialiser')
+    if (
+      call.methode === 'appliquer' ||
+      call.methode === 'reinitialiser' ||
+      call.methode === 'annuler'
+    )
       this.operations = await page.evaluate(() => [...(window.atelier?.operations() ?? [])]);
     const state: StateReport | undefined = await page.evaluate(() => window.atelier?.etat());
     const space =
@@ -272,33 +420,38 @@ class Session {
     return result;
   }
 
-  async run(
-    request: Request,
-  ): Promise<{ resultat: unknown; image: string | null; rechargee: boolean }> {
+  async run(request: Request): Promise<{
+    resultat: unknown;
+    resultats: readonly unknown[];
+    image: string | null;
+    rechargee: boolean;
+  }> {
     this.calls += 1;
     const reloaded = this.stale || this.page === null || this.page.isClosed();
     if (reloaded) {
       await this.load();
       this.reloads += 1;
     }
-    const page = this.page;
-    if (page === null) throw new Error('page fermée');
-    let result: unknown = null;
-    for (const call of request.appels) result = await this.call(page, call);
+    const results: unknown[] = [];
     let image: string | null = null;
-    if (isRecord(result) && typeof result.image === 'string') {
-      const data = result.image;
-      const rest: Record<string, unknown> = { ...result };
-      delete rest.image;
-      result = rest;
-      if (request.sortie !== null) {
-        const comma = data.indexOf(',');
-        mkdirSync(path.dirname(request.sortie), { recursive: true });
-        writeFileSync(request.sortie, Buffer.from(data.slice(comma + 1), 'base64'));
-        image = request.sortie;
+    for (const call of request.appels) {
+      let result = await this.call(call);
+      // L'image (adresse `data:`) s'écrit sur le disque et ne repart pas dans la réponse.
+      if (isRecord(result) && typeof result.image === 'string') {
+        const data = result.image;
+        const rest: Record<string, unknown> = { ...result };
+        delete rest.image;
+        result = rest;
+        if (request.sortie !== null) {
+          const comma = data.indexOf(',');
+          mkdirSync(path.dirname(request.sortie), { recursive: true });
+          writeFileSync(request.sortie, Buffer.from(data.slice(comma + 1), 'base64'));
+          image = request.sortie;
+        }
       }
+      results.push(result);
     }
-    return { resultat: result, image, rechargee: reloaded };
+    return { resultat: results.at(-1) ?? null, resultats: results, image, rechargee: reloaded };
   }
 
   async stop(): Promise<void> {
@@ -311,8 +464,6 @@ async function main(): Promise<void> {
   mkdirSync(stateDir, { recursive: true });
   const session = new Session();
   const started = new Date().toISOString();
-  // Une commande à la fois: la page n'a qu'un état.
-  let queue: Promise<unknown> = Promise.resolve();
   let idle: NodeJS.Timeout | null = null;
   let closing = false;
 
@@ -351,16 +502,14 @@ async function main(): Promise<void> {
       }
       if (request.method === 'POST' && request.url === '/arreter') {
         reply(response, 200, { ok: true });
-        void queue.finally(() => shutdown());
+        void session.exclusive(() => Promise.resolve()).finally(() => shutdown());
         return;
       }
       if (request.method === 'POST' && request.url === '/appel') {
         rest();
         const parsed = parseRequest(await body(request));
         const before = Date.now();
-        const work = queue.then(() => session.run(parsed));
-        queue = work.catch(() => undefined);
-        const done = await work;
+        const done = await session.exclusive(() => session.run(parsed));
         reply(response, 200, { ok: true, ...done, ms: Date.now() - before });
         return;
       }

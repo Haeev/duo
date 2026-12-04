@@ -1,0 +1,430 @@
+/**
+ * L'Atelier, outil A3: la jonction entre les opérations essayées dans la page (forme résolue
+ * `SourceOperation`, qui vise les fichiers fabriqués de `donnees/`) et la source du plan
+ * (`donnees-src/lieux/<lieu>/plan/`, ADR 0024). On n'écrit jamais un fichier fabriqué à la main:
+ *
+ *   - un meuble d'intérieur ou du mobilier du dehors devient une opération du plan
+ *     (`outils/lieu/operations.ts`), enregistrée par `enregistrer` (plan réécrit, lieu refabriqué);
+ *   - un meuble de départ d'un logement (`furnished` de `donnees/lieux/<lieu>/logements/*.json`,
+ *     écrit à la main, hors du plan) s'écrit dans son fichier.
+ *
+ * Tout ou rien: traduction, plan obtenu, contrôle de cohérence et fabrication sont jugés avant
+ * d'écrire quoi que ce soit. Utilisé par le serveur de la session (pilote et page à la main).
+ */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import * as prettier from 'prettier';
+import type { SourceOperation } from '../../src/atelier/types';
+import { enregistrer } from '../lieu/chaine.ts';
+import { dans as dansPolygone } from '../lieu/geometrie.ts';
+import {
+  appliquerOperations,
+  DEHORS,
+  type Operation as OperationPlan,
+} from '../lieu/operations.ts';
+import { ErreurPlan, type PlanSource } from '../lieu/schema.ts';
+import { chargerContexte, dossierPlan, lirePlan, PAQUET } from '../lieu/source.ts';
+import {
+  type CibleControle,
+  chargerFiches,
+  type ControleCoherence,
+  type DiagnosticControle,
+  lancerControle,
+} from './controle.ts';
+
+/** Une demande que la source refuse: rien n'est écrit, `fautes` dit pourquoi. */
+export class RefusEnregistrement extends Error {
+  readonly fautes: readonly string[];
+  constructor(fautes: readonly string[]) {
+    super(`enregistrement refusé, rien n'est écrit:\n${fautes.map((f) => `- ${f}`).join('\n')}`);
+    this.name = 'RefusEnregistrement';
+    this.fautes = fautes;
+  }
+}
+
+type Cible =
+  | { readonly genre: 'dehors'; readonly lieu: string }
+  | { readonly genre: 'interieur'; readonly lieu: string; readonly id: string }
+  | { readonly genre: 'logement'; readonly lieu: string; readonly fichier: string };
+
+/** Le fichier fabriqué que vise une opération, ramené à sa source. */
+function cibleDe(fichier: string): Cible {
+  const parts = fichier.split('/');
+  const [racine, lieu, dossier, nom] = parts;
+  if (racine === 'lieux' && lieu !== undefined) {
+    if (parts.length === 3 && dossier === 'carte.json') return { genre: 'dehors', lieu };
+    if (parts.length === 4 && dossier === 'interieurs' && nom?.endsWith('.json') === true)
+      return { genre: 'interieur', lieu, id: nom.slice(0, -'.json'.length) };
+    if (parts.length === 4 && dossier === 'logements' && nom?.endsWith('.json') === true)
+      return { genre: 'logement', lieu, fichier: `donnees/${fichier}` };
+  }
+  throw new RefusEnregistrement([`${fichier}: fichier hors du plan d'un lieu et des logements`]);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** L'acte d'une position du dehors: celui de la zone qui la contient. */
+function acteAu(plan: PlanSource, x: number, y: number): number | null {
+  for (const zone of Object.values(plan.zones.zones))
+    if (dansPolygone(zone.poly, x, y)) return zone.acte;
+  return null;
+}
+
+export interface Traduction {
+  readonly lieu: string;
+  /** Opérations du plan, dans l'ordre. */
+  readonly plan: readonly OperationPlan[];
+  /** Fichiers de logements modifiés (chemin relatif au paquet) et leur contenu après les opérations. */
+  readonly logements: ReadonlyMap<string, Record<string, unknown>>;
+  /** Intérieurs touchés, et meubles du dehors touchés. */
+  readonly interieurs: readonly string[];
+  readonly dehors: readonly string[];
+}
+
+/**
+ * Traduit les opérations de la page en opérations du plan et en retouches de logements. Lève
+ * `RefusEnregistrement` si l'une d'elles ne peut pas s'écrire dans la source.
+ */
+export function traduire(
+  operations: readonly SourceOperation[],
+  plan: PlanSource,
+  paquet: string = PAQUET,
+): Traduction {
+  const fautes: string[] = [];
+  const sortie: OperationPlan[] = [];
+  const logements = new Map<string, Record<string, unknown>>();
+  const interieurs = new Set<string>();
+  const dehors = new Set<string>();
+  // Le lieu visé, fixé par la première opération (objet: lu et écrit depuis la boucle).
+  const vise: { lieu: string | null } = { lieu: null };
+  // Rotation courante des meubles du plan, tenue à jour au fil des opérations (pour `tourner`).
+  const rotations = new Map<string, number>();
+  for (const m of plan.mobilier.meubles) rotations.set(`${DEHORS}:${m.id}`, m.rotation);
+  for (const [id, interieur] of Object.entries(plan.interieurs))
+    for (const m of interieur.meubles) rotations.set(`${id}:${m.id}`, m.rotation);
+  // Ordre des meubles de chaque liste (identifiant et type), pour choisir où insérer une pose.
+  const ordres = new Map<string, { id: string; type: string | null }[]>([
+    [DEHORS, plan.mobilier.meubles.map((m) => ({ id: m.id, type: m.type }))],
+    ...Object.entries(plan.interieurs).map(
+      ([id, interieur]) =>
+        [id, interieur.meubles.map((m) => ({ id: m.id, type: m.type }))] as const,
+    ),
+  ]);
+
+  /**
+   * Où insérer une pose: après le dernier meuble du même type (les chaises ensemble), mais jamais
+   * en fin de liste: la ligne d'avant garderait sa virgule, et le diff ne montre que la pose.
+   */
+  const apresPour = (
+    ou: string,
+    objet: { readonly id: string; readonly type: string },
+  ): { apres?: string } => {
+    const liste = ordres.get(ou) ?? [];
+    let at = liste.findLastIndex((m) => m.type === objet.type);
+    if (at < 0 || at === liste.length - 1) at = liste.length - 2;
+    const apres = at >= 0 ? liste[at]?.id : undefined;
+    if (apres === undefined) liste.push({ id: objet.id, type: objet.type });
+    else liste.splice(at + 1, 0, { id: objet.id, type: objet.type });
+    ordres.set(ou, liste);
+    return apres === undefined ? {} : { apres };
+  };
+
+  operations.forEach((op, index) => {
+    const titre = `opération ${String(index + 1)} (${op.op} ${op.op === 'poser' ? op.objet.id : op.id})`;
+    let cible: Cible;
+    try {
+      cible = cibleDe(op.fichier);
+    } catch (error) {
+      fautes.push(
+        `${titre}: ${error instanceof RefusEnregistrement ? (error.fautes[0] ?? '') : String(error)}`,
+      );
+      return;
+    }
+    if (vise.lieu !== null && cible.lieu !== vise.lieu) {
+      fautes.push(`${titre}: un seul lieu par enregistrement (${vise.lieu}, puis ${cible.lieu})`);
+      return;
+    }
+    vise.lieu = cible.lieu;
+    if (cible.genre === 'logement') {
+      let doc = logements.get(cible.fichier);
+      if (doc === undefined) {
+        const file = path.join(paquet, cible.fichier);
+        const lu: unknown = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+        if (!isRecord(lu)) {
+          fautes.push(`${titre}: ${cible.fichier} absent ou illisible`);
+          return;
+        }
+        doc = lu;
+        logements.set(cible.fichier, doc);
+      }
+      const liste = doc.furnished;
+      if (op.op === 'poser' || op.liste !== 'furnished' || !Array.isArray(liste)) {
+        fautes.push(
+          `${titre}: un logement ne reçoit que des déplacements et retraits de ses meubles de départ`,
+        );
+        return;
+      }
+      const entree: unknown = liste[op.index];
+      if (!isRecord(entree)) {
+        fautes.push(
+          `${titre}: aucun meuble de départ au rang ${String(op.index)} de ${cible.fichier}`,
+        );
+        return;
+      }
+      if (op.op === 'retirer') liste.splice(op.index, 1);
+      else {
+        if (op.pourquoi !== undefined) {
+          fautes.push(`${titre}: un meuble de départ n'a pas de « pourquoi »`);
+          return;
+        }
+        entree.x = op.x;
+        entree.y = op.y;
+        entree.rotation = op.rotation;
+      }
+      return;
+    }
+    const ou = cible.genre === 'dehors' ? DEHORS : cible.id;
+    if (cible.genre === 'interieur' && !Object.hasOwn(plan.interieurs, cible.id)) {
+      fautes.push(`${titre}: l'intérieur « ${cible.id} » n'est pas au plan de ${cible.lieu}`);
+      return;
+    }
+    const noter = (id: string): void => {
+      if (cible.genre === 'dehors') dehors.add(id);
+      else interieurs.add(cible.id);
+    };
+    if (op.op === 'poser') {
+      const o = op.objet;
+      if (o.pourquoi === undefined || o.pourquoi.trim() === '') {
+        fautes.push(`${titre}: le « pourquoi » est obligatoire à la pose (--pourquoi "...")`);
+        return;
+      }
+      if (typeof o.on === 'number') {
+        fautes.push(
+          `${titre}: une hauteur de pose (sur=${String(o.on)}) ne s'écrit pas au plan; pose sur un meuble`,
+        );
+        return;
+      }
+      const commun = {
+        id: o.id,
+        type: o.type,
+        x: o.x,
+        y: o.y,
+        rotation: o.rotation,
+        ...(o.on === undefined ? {} : { on: o.on }),
+        pourquoi: o.pourquoi,
+        ...(o.group === undefined ? {} : { jeu: { group: o.group } }),
+      };
+      if (cible.genre === 'dehors') {
+        const acte = acteAu(plan, o.x, o.y);
+        if (acte === null) {
+          fautes.push(
+            `${titre}: (${String(o.x)}, ${String(o.y)}) n'est dans aucune zone du dehors`,
+          );
+          return;
+        }
+        sortie.push({ op: 'poser', dans: ou, meuble: { ...commun, acte }, ...apresPour(ou, o) });
+      } else sortie.push({ op: 'poser', dans: ou, meuble: commun, ...apresPour(ou, o) });
+      rotations.set(`${ou}:${o.id}`, o.rotation);
+      noter(o.id);
+      return;
+    }
+    const cle = `${ou}:${op.id}`;
+    const actuelle = rotations.get(cle);
+    if (actuelle === undefined) {
+      fautes.push(
+        cible.genre === 'dehors'
+          ? `${titre}: « ${op.id} » n'est pas un meuble du plan du dehors (arbre, ressource, porte?): hors de l'Atelier pour l'instant`
+          : `${titre}: aucun meuble « ${op.id} » au plan de « ${ou} »`,
+      );
+      return;
+    }
+    noter(op.id);
+    if (op.op === 'retirer') {
+      sortie.push({ op: 'retirer', dans: ou, id: op.id });
+      rotations.delete(cle);
+      const liste = ordres.get(ou);
+      if (liste !== undefined)
+        liste.splice(
+          liste.findIndex((m) => m.id === op.id),
+          1,
+        );
+      return;
+    }
+    sortie.push({
+      op: 'deplacer',
+      dans: ou,
+      id: op.id,
+      x: op.x,
+      y: op.y,
+      ...(op.pourquoi === undefined ? {} : { pourquoi: op.pourquoi }),
+    });
+    if (op.rotation !== actuelle) {
+      sortie.push({ op: 'tourner', dans: ou, id: op.id, rotation: op.rotation });
+      rotations.set(cle, op.rotation);
+    }
+  });
+  if (fautes.length > 0) throw new RefusEnregistrement(fautes);
+  if (vise.lieu === null) throw new RefusEnregistrement(['aucune opération à enregistrer']);
+  return {
+    lieu: vise.lieu,
+    plan: sortie,
+    logements,
+    interieurs: [...interieurs],
+    dehors: [...dehors],
+  };
+}
+
+/** Ce que le contrôle de cohérence regarde: les intérieurs et le dehors touchés, après les opérations. */
+function ciblesDuControle(plan: PlanSource, traduction: Traduction): CibleControle[] {
+  const cibles: CibleControle[] = [];
+  for (const id of traduction.interieurs) {
+    const interieur = plan.interieurs[id];
+    if (interieur !== undefined) cibles.push({ genre: 'interieur', id, interieur });
+  }
+  if (traduction.dehors.length > 0)
+    cibles.push({ genre: 'dehors', meubles: plan.mobilier.meubles, touches: traduction.dehors });
+  return cibles;
+}
+
+/** Texte d'un fichier de données du jeu, dans le style du dépôt (Prettier, sa configuration). */
+async function texteJson(paquet: string, fichier: string, data: unknown): Promise<string> {
+  const file = path.join(paquet, fichier);
+  const options = { ...(await prettier.resolveConfig(file)), parser: 'json' };
+  return prettier.format(`${JSON.stringify(data, null, 2)}\n`, options);
+}
+
+export interface OptionsEnregistrement {
+  readonly paquet?: string;
+  /** Raison d'enregistrer malgré une erreur du contrôle de cohérence. */
+  readonly malgre?: string;
+  readonly controle?: ControleCoherence | null;
+  /** Faux: juge seulement (traduction, plan, contrôle), n'écrit rien (`comparer`). */
+  readonly ecrire?: boolean;
+}
+
+export type ResultatEnregistrement =
+  | {
+      readonly enregistre: true;
+      readonly lieu: string;
+      /** Fichiers écrits, relatifs au paquet: source du plan, fichiers fabriqués, logements. */
+      readonly source: readonly string[];
+      readonly fabriques: readonly string[];
+      readonly logements: readonly string[];
+      readonly operations: { readonly page: number; readonly plan: number };
+      readonly controle: readonly DiagnosticControle[];
+      readonly malgre?: string;
+      readonly ms: number;
+    }
+  | {
+      readonly enregistre: false;
+      /** `controle`: une erreur du contrôle bloque; `source`: la source refuse; `essai`: rien à écrire demandé. */
+      readonly raison: 'controle' | 'source' | 'essai';
+      readonly fautes: readonly string[];
+      readonly controle: readonly DiagnosticControle[];
+      readonly ms: number;
+    };
+
+/**
+ * Enregistre dans la source les opérations en attente de la page. Rend ce qui a été écrit, ou
+ * pourquoi rien ne l'a été. Ne lève que sur une panne (fichier illisible, contrôle cassé).
+ */
+export async function enregistrerOperations(
+  operations: readonly SourceOperation[],
+  options: OptionsEnregistrement = {},
+): Promise<ResultatEnregistrement> {
+  const started = performance.now();
+  const paquet = options.paquet ?? PAQUET;
+  const ms = (): number => Math.round(performance.now() - started);
+  const refus = (
+    fautes: readonly string[],
+    controle: readonly DiagnosticControle[] = [],
+  ): ResultatEnregistrement => ({
+    enregistre: false,
+    raison: 'source',
+    fautes,
+    controle,
+    ms: ms(),
+  });
+  const premier = operations[0];
+  if (premier === undefined) return refus(['aucune opération en attente']);
+  let traduction: Traduction;
+  let apres: PlanSource;
+  try {
+    const lieuVise = cibleDe(premier.fichier).lieu;
+    const plan = lirePlan(dossierPlan(lieuVise, paquet));
+    traduction = traduire(operations, plan, paquet);
+    apres = appliquerOperations(plan, traduction.plan, chargerContexte(lieuVise, paquet));
+  } catch (error) {
+    if (error instanceof RefusEnregistrement || error instanceof ErreurPlan)
+      return refus(error.fautes);
+    throw error;
+  }
+  const controle =
+    options.controle === undefined || options.controle === null
+      ? []
+      : lancerControle(
+          options.controle,
+          ciblesDuControle(apres, traduction),
+          chargerFiches(paquet),
+        );
+  const erreurs = controle.filter((d) => d.niveau === 'erreur');
+  const malgre = options.malgre?.trim() ?? '';
+  if (erreurs.length > 0 && malgre === '')
+    return {
+      enregistre: false,
+      raison: 'controle',
+      fautes: [
+        `${String(erreurs.length)} erreur(s) du contrôle de cohérence: corrige, ou enregistre avec --malgre "raison"`,
+      ],
+      controle,
+      ms: ms(),
+    };
+  if (options.ecrire === false)
+    return { enregistre: false, raison: 'essai', fautes: [], controle, ms: ms() };
+
+  // Les textes des logements d'abord: une faute de mise en forme n'a encore rien écrit.
+  const textes = new Map<string, string>();
+  for (const [fichier, doc] of traduction.logements)
+    textes.set(fichier, await texteJson(paquet, fichier, doc));
+  let source: string[] = [];
+  let fabriques: string[] = [];
+  if (traduction.plan.length > 0) {
+    let resultat: Awaited<ReturnType<typeof enregistrer>>;
+    try {
+      resultat = await enregistrer(traduction.lieu, traduction.plan, { paquet });
+    } catch (error) {
+      if (error instanceof ErreurPlan) return refus(error.fautes, controle);
+      throw error;
+    }
+    if (resultat.fabrication.rapport.erreurs.length > 0)
+      return refus(
+        resultat.fabrication.rapport.erreurs.map((e) => `fabrication: ${e}`),
+        controle,
+      );
+    const planDir = path.relative(paquet, dossierPlan(traduction.lieu, paquet));
+    source = resultat.source.map((chemin) => path.join(planDir, chemin).split(path.sep).join('/'));
+    fabriques = resultat.changements
+      .filter((c) => c.etat !== 'inchangé')
+      .map((c) => `donnees/lieux/${traduction.lieu}/${c.chemin}`);
+  }
+  const logements: string[] = [];
+  for (const [fichier, texte] of textes) {
+    const file = path.join(paquet, fichier);
+    if (readFileSync(file, 'utf8') === texte) continue;
+    writeFileSync(file, texte);
+    logements.push(fichier);
+  }
+  return {
+    enregistre: true,
+    lieu: traduction.lieu,
+    source,
+    fabriques,
+    logements,
+    operations: { page: operations.length, plan: traduction.plan.length },
+    controle,
+    ...(malgre === '' ? {} : { malgre }),
+    ms: ms(),
+  };
+}
