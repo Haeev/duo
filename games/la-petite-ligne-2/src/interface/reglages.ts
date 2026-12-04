@@ -69,6 +69,21 @@ export interface UiTuning {
    */
   readonly notebookWidthPx: number;
   readonly notebookHeightPx: number;
+  /** Bulle d'une petite demande au-dessus de l'habitant (`hud.ts`). */
+  readonly requestBubble: {
+    /**
+     * Hauteur (m) où pointe sa queue: juste au-dessus de la tête d'un adulte (1,75 m), la queue
+     * comprise; à 2,35 m, elle flottait sans attache.
+     */
+    readonly height: number;
+    /** Distance (m) au-delà de laquelle elle se tait (pas de bulle à l'autre bout du bourg). */
+    readonly range: number;
+    /**
+     * Écart (px) au-dessus de la bulle d'action quand l'habitant visé porte les deux: la queue
+     * de la demande (0,7 rem) et un peu d'air.
+     */
+    readonly stackGap: number;
+  };
 }
 
 export const UI_TUNING: UiTuning = {
@@ -100,4 +115,5 @@ export const UI_TUNING: UiTuning = {
   nameWords: 4,
   notebookWidthPx: 1260,
   notebookHeightPx: 640,
+  requestBubble: { height: 2.1, range: 14, stackGap: 16 },
 };

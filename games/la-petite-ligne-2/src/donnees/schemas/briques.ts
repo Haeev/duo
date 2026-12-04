@@ -140,8 +140,13 @@ export const BRICK_SCHEMAS = [
    * Chantier d'une pièce de logement: l'objet visible (une ardoise de devis) devant lequel on
    * apporte, paie et travaille. La pièce est celle qui le nomme (`site` de la pièce, dans
    * `logements/<id>.json`); sans pièce, ou pièce finie, il est inerte (`simulation/logement/chantier.ts`).
+   * `stand` (facultatif): distance (m) du centre de l'objet, le long de sa façade, où se tient qui
+   * y travaille (le marteau touche l'ouvrage); sans lui, `workStand.distance` des réglages du logement.
    */
-  v.strictObject({ brick: v.literal('worksite') }),
+  v.strictObject({
+    brick: v.literal('worksite'),
+    stand: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0), v.maxValue(3))),
+  }),
   /**
    * Barrière de passage à niveau: liée au passage à niveau le plus proche de sa voie, elle se
    * baisse quand il sonne (un train va passer) et se relève quand il se tait. Baissée, elle barre

@@ -857,12 +857,16 @@ export class AssembledCharacters implements CharacterLayer {
             inHand,
           );
     const key = tool === null ? null : `${tool.model}:${tool.hand}`;
-    if ((figure.tool?.key ?? null) === key) return;
-    figure.tool?.mesh.removeFromParent();
-    figure.tool = null;
-    if (tool === null || key === null || this.tools === null) return;
-    const mesh = this.tools.attach(figure.root, tool, figure.owned[0] ?? this.material);
-    if (mesh !== null) figure.tool = { key, mesh };
+    if ((figure.tool?.key ?? null) !== key) {
+      figure.tool?.mesh.removeFromParent();
+      figure.tool = null;
+      if (tool === null || key === null || this.tools === null) return;
+      const mesh = this.tools.attach(figure.root, tool, figure.owned[0] ?? this.material);
+      if (mesh !== null) figure.tool = { key, mesh };
+    }
+    // Prise du geste, ou port hors geste qui suit le bras: reposé à chaque image, après l'animation.
+    if (figure.tool !== null && tool !== null && this.tools !== null)
+      this.tools.pose(figure.root, figure.tool.mesh, tool);
   }
 
   private playerPosture(player: DeepReadonly<PlayerState>, seated: boolean): Posture {

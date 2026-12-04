@@ -26,7 +26,9 @@ import {
   defaultPlayerLook,
   loadCharacterLibrary,
 } from '../rendu/personnages/index';
+import type { GameInterface } from '../interface/index';
 import type { GameView } from '../session';
+import { aimOf } from '../simulation/briques/visee';
 import { isObjectPresent } from '../simulation/lieux/presents';
 import { boxOf, snap } from '../simulation/logement/pose';
 import { footprintOf } from '../simulation/noyau/obstacles';
@@ -148,6 +150,8 @@ const ATELIER = {
   /** Hauteur d'un meuble sans modèle mesuré, pour le cliquer (m). */
   pickHeight: 0.9,
   webpQuality: 0.9,
+  /** Images de l'interface (`voir --interface`) avant la capture: bulles posées, entrées finies. */
+  interfaceFrames: 15,
 } as const;
 
 const RANGED: Witness = { pose: 'range' };
@@ -217,6 +221,8 @@ let size: { largeur: number; hauteur: number } = {
 let built: BuiltWorld | null = null;
 let objects: SpaceObject[] = [];
 let sources = new Map<string, ObjectSource>();
+/** L'interface du jeu est demandée (`voir --interface`): les habitants sont posés pour ses bulles. */
+let interfaceWanted = false;
 /** Le monde est à refaire (moment, témoins, données ou habitants changés). */
 let worldStale = true;
 /** Les données ont changé depuis que le moteur a construit le lieu. */
@@ -295,7 +301,8 @@ function ensureWorld(): Scene {
       moment,
       witnesses,
       looks: [first, second],
-      villagers: layers.includes('habitants'),
+      // L'interface montre les bulles des habitants: ils sont là dès qu'elle est demandée.
+      villagers: layers.includes('habitants') || interfaceWanted,
     });
     worldStale = false;
     dirty = true;
@@ -1264,8 +1271,70 @@ async function see(
   else if (options.moment !== undefined) api.moment(options.moment);
   if (options.camera !== undefined) api.camera(options.camera);
   if (options.calques !== undefined) setLayers(options.calques, options.reglages);
+  if (interfaceWanted !== (options.interface === true)) {
+    interfaceWanted = options.interface === true;
+    worldStale = true;
+  }
   const diagnostic = await ready();
+  await showInterface(interfaceWanted);
   return { diagnostic, image: capture(format) };
+}
+
+/** Interface du jeu posée sur l'image (`voir --interface`), `null`: aucune. */
+let hud: { readonly ui: GameInterface; readonly layer: HTMLElement } | null = null;
+
+/**
+ * Pose la vraie interface du jeu (HUD, bulles, barre) par-dessus la scène, au moment ouvert, vue
+ * par le témoin 0, ou l'ôte. Le canevas ne la contient pas: le serveur de l'Atelier prend alors
+ * une capture de la page (`serveur.ts`). Chargée à la demande: les autres vues n'en paient rien.
+ */
+async function showInterface(on: boolean): Promise<void> {
+  if (!on) {
+    hud?.ui.dispose();
+    hud?.layer.remove();
+    hud = null;
+    return;
+  }
+  const r = renderer;
+  const world = built?.world;
+  if (r === null || world === undefined) return;
+  if (hud === null) {
+    const { createInterface } = await import('../interface/index');
+    const layer = document.createElement('div');
+    layer.className = 'atelier-interface';
+    layer.dataset.lplStyle = 'encre';
+    layer.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none';
+    stage.append(layer);
+    const ui = createInterface({
+      root: layer,
+      view: {
+        get content() {
+          return content;
+        },
+        world: () => built?.world ?? world,
+        localIndex: () => 0,
+        aim: () => {
+          const shown = built?.world;
+          return shown === undefined ? null : aimOf({ content, world: shown }, 0);
+        },
+        onEvent: () => () => undefined,
+      },
+      send: () => undefined,
+      cameraYaw: () => r.cameraYaw(),
+      projectToScreen: (x, y, height) => {
+        const at = r.projectToScreen(x, y, height);
+        const rect = stage.getBoundingClientRect();
+        return at === null ? null : { x: at.x - rect.left, y: at.y - rect.top };
+      },
+      editorAtStart: false,
+    });
+    hud = { ui, layer };
+  }
+  // Quelques images: les bulles se posent, leurs animations d'entrée finissent.
+  for (let i = 0; i < ATELIER.interfaceFrames; i++) {
+    hud.ui.frame(1 / 30);
+    await new Promise((resolve) => setTimeout(resolve, 1000 / 30));
+  }
 }
 
 async function sheetOfPlace(

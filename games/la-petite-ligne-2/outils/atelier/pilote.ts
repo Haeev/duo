@@ -69,6 +69,9 @@ const HELP = `L'Atelier: voir le jeu en vrai pour placer juste. Une commande, un
       --cible x,y | --objet id       point visé (repère ouvert) ou objet visé
       --largeur m  --lacet deg  --hauteur deg       largeur de vue, cap (0: nord en haut), plongée
       --temoin 0|1                   vue oeil: le regard de ce témoin
+      --interface                    la vraie interface du jeu par-dessus, vue par le témoin 0
+                                     (bulles des habitants, HUD); forcer une demande du jour:
+                                     --faits demandes.<lieu>.jour=<n>,demandes.<lieu>.du-jour=<id>,demandes.<lieu>.etat=open
       --heure hh:mm --jour n --saison printemps|ete|automne|hiver --meteo clair|couvert|pluie|brume|neige|orage
       --acte n --pieces toutes|a,b --verrous tous|a,b --faits cle=valeur,cle=valeur
       --calques a,b,c                calques par-dessus (défaut: cartouche; « aucun »: image nue)
@@ -160,6 +163,7 @@ const FLAGS = new Set([
   'controle',
   'releve',
   'webp',
+  'interface',
 ]);
 
 function parse(argv: readonly string[]): Parsed {
@@ -622,6 +626,7 @@ function plan(parsed: Parsed): Plan {
         'selection',
         'taille',
         'sortie',
+        'interface',
       ]);
       const id = place(parsed, command);
       const camera = cameraOf(parsed.options);
@@ -646,6 +651,7 @@ function plan(parsed: Parsed): Plan {
           width === undefined || height === undefined
             ? PILOT.size
             : { largeur: width, hauteur: height },
+        interface: parsed.options.has('interface'),
       };
       const out = outputOf(parsed, `voir-${id}-${camera.vue ?? 'jeu'}`);
       return {

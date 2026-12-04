@@ -14,6 +14,7 @@ import {
   GlanceTimer,
   NeedsWatcher,
   otherDirection,
+  requestBubbleBottom,
   slotModel,
   ToolbarFold,
   toolbarSignature,
@@ -40,10 +41,6 @@ const PROMPT_HEIGHT = 1.1;
 const TOKEN_HEIGHT = 2.2;
 /** Hauteur (m) du jeton posé au-dessus d'une silhouette (apparence pas encore révélée). */
 const SHADOW_TOKEN_HEIGHT = 2.05;
-/** Hauteur (m) de la bulle d'une petite demande, au-dessus de la tête de l'habitant. */
-const REQUEST_HEIGHT = 2.35;
-/** Distance (m) au-delà de laquelle la bulle d'une demande se tait (pas de bulle à l'autre bout du bourg). */
-const REQUEST_RANGE = 14;
 
 export type ProjectToScreen = (
   x: number,
@@ -240,23 +237,6 @@ export function createHud(
         token.style.left = `${String(Math.round(at.x))}px`;
         token.style.top = `${String(Math.round(at.y))}px`;
       });
-      // Petite demande du jour: une bulle sur l'habitant, tant qu'elle est ouverte et à portée de vue.
-      const asked = menu ? null : openRequest(content, world);
-      const asker =
-        asked === null ? undefined : world.places[world.common.place]?.villagers[asked.villager];
-      const bubbleAt =
-        asked === null || asker === undefined || project === undefined
-          ? null
-          : Math.hypot(asker.body.x - me.body.x, asker.body.y - me.body.y) > REQUEST_RANGE
-            ? null
-            : project(asker.body.x, asker.body.y, REQUEST_HEIGHT);
-      show(requestBubble, bubbleAt !== null);
-      if (asked !== null && bubbleAt !== null) {
-        const name = content.items[asked.request.item]?.name ?? asked.request.item;
-        setText(requestBubble, fill(TEXTS.request.bubble, { n: asked.request.count, objet: name }));
-        requestBubble.style.left = `${String(Math.round(bubbleAt.x))}px`;
-        requestBubble.style.top = `${String(Math.round(bubbleAt.y))}px`;
-      }
       const list = watcher.update(now, me.needs, me.tiers, glancing || menu || needsAlways);
       list.forEach((n, i) => {
         const node = medallions[i];
@@ -280,6 +260,7 @@ export function createHud(
       show(toolbar, fold.visible(now, glancing || toolbarAlways) && !menu);
 
       // Bulle: au-dessus de l'objet si le rendu sait projeter, sinon au-dessus de la barre.
+      let promptAt: { x: number; y: number } | null = null;
       const refusing = now < refusalUntil;
       if (menu || (model === null && !refusing)) show(prompt, false);
       else {
@@ -298,6 +279,7 @@ export function createHud(
             ? project(model.x, model.y, PROMPT_HEIGHT)
             : null;
         toggle(prompt, 'prompt--anchored', at !== null);
+        promptAt = at;
         if (at !== null) {
           prompt.style.left = `${Math.round(at.x)}px`;
           prompt.style.top = `${Math.round(at.y)}px`;
@@ -305,6 +287,34 @@ export function createHud(
           prompt.style.left = '';
           prompt.style.top = '';
         }
+      }
+
+      // Petite demande du jour: une bulle sur l'habitant, tant qu'elle est ouverte et à portée de vue.
+      const asked = menu ? null : openRequest(content, world);
+      const asker =
+        asked === null ? undefined : world.places[world.common.place]?.villagers[asked.villager];
+      const bubbleAt =
+        asked === null || asker === undefined || project === undefined
+          ? null
+          : Math.hypot(asker.body.x - me.body.x, asker.body.y - me.body.y) >
+              UI_TUNING.requestBubble.range
+            ? null
+            : project(asker.body.x, asker.body.y, UI_TUNING.requestBubble.height);
+      show(requestBubble, bubbleAt !== null);
+      if (asked !== null && bubbleAt !== null) {
+        const name = content.items[asked.request.item]?.name ?? asked.request.item;
+        setText(requestBubble, fill(TEXTS.request.bubble, { n: asked.request.count, objet: name }));
+        // Visé de près, l'habitant porte aussi la bulle d'action (« Parler »): la demande monte
+        // au-dessus d'elle au lieu de la chevaucher.
+        const top = requestBubbleBottom(
+          { ...bubbleAt, width: requestBubble.offsetWidth, height: requestBubble.offsetHeight },
+          promptAt === null || prompt.hidden
+            ? null
+            : { ...promptAt, width: prompt.offsetWidth, height: prompt.offsetHeight },
+          UI_TUNING.requestBubble.stackGap,
+        );
+        requestBubble.style.left = `${String(Math.round(bubbleAt.x))}px`;
+        requestBubble.style.top = `${String(Math.round(top))}px`;
       }
 
       show(notice, now < noticeUntil && !menu);

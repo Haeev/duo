@@ -17,47 +17,101 @@
     "held-spade": {
       "node": "held-spade",
       "triangles": 92,
-      "size": [0.19, 1.0821, 0.0329]
+      "size": [0.19, 1.0821, 0.0329],
+      "carry": {
+        "thumb": [0.08, 1.0, 0.12],
+        "fingers": [1.0, 0.0, 0.0],
+        "slide": 0.36,
+        "swing": 0.35
+      }
     },
     "held-spade-forged": {
       "node": "held-spade-forged",
       "triangles": 92,
-      "size": [0.19, 1.0821, 0.0329]
+      "size": [0.19, 1.0821, 0.0329],
+      "carry": {
+        "thumb": [0.08, 1.0, 0.12],
+        "fingers": [1.0, 0.0, 0.0],
+        "slide": 0.36,
+        "swing": 0.35
+      }
     },
     "held-axe": {
       "node": "held-axe",
       "triangles": 60,
-      "size": [0.04, 0.662, 0.17]
+      "size": [0.04, 0.662, 0.17],
+      "carry": {
+        "thumb": [0.15, -1.0, 0.05],
+        "fingers": [0.0, 0.0, 1.0],
+        "slide": 0.05,
+        "swing": 0.5
+      }
     },
     "held-axe-forged": {
       "node": "held-axe-forged",
       "triangles": 60,
-      "size": [0.04, 0.662, 0.17]
+      "size": [0.04, 0.662, 0.17],
+      "carry": {
+        "thumb": [0.15, -1.0, 0.05],
+        "fingers": [0.0, 0.0, 1.0],
+        "slide": 0.05,
+        "swing": 0.5
+      }
     },
     "held-hammer": {
       "node": "held-hammer",
       "triangles": 64,
-      "size": [0.0507, 0.3319, 0.1427]
+      "size": [0.0507, 0.3319, 0.1427],
+      "carry": {
+        "thumb": [0.1, -1.0, 0.0],
+        "fingers": [0.0, 0.0, 1.0],
+        "slide": 0.04,
+        "swing": 0.5
+      }
     },
     "held-hammer-forged": {
       "node": "held-hammer-forged",
       "triangles": 64,
-      "size": [0.0507, 0.3319, 0.1427]
+      "size": [0.0507, 0.3319, 0.1427],
+      "carry": {
+        "thumb": [0.1, -1.0, 0.0],
+        "fingers": [0.0, 0.0, 1.0],
+        "slide": 0.04,
+        "swing": 0.5
+      }
     },
     "held-can": {
       "node": "held-can",
       "triangles": 91,
-      "size": [0.1626, 0.4083, 0.3213]
+      "size": [0.1626, 0.4083, 0.3213],
+      "carry": {
+        "thumb": [0.0, 0.0, 1.0],
+        "fingers": [0.15, -1.0, 0.0],
+        "slide": 0.0,
+        "swing": 0.6
+      }
     },
     "held-can-copper": {
       "node": "held-can-copper",
       "triangles": 91,
-      "size": [0.1626, 0.4083, 0.3213]
+      "size": [0.1626, 0.4083, 0.3213],
+      "carry": {
+        "thumb": [0.0, 0.0, 1.0],
+        "fingers": [0.15, -1.0, 0.0],
+        "slide": 0.0,
+        "swing": 0.6
+      }
     },
     "held-seed-pouch": {
       "node": "held-seed-pouch",
       "triangles": 68,
-      "size": [0.1005, 0.268, 0.1044]
+      "size": [0.1005, 0.268, 0.1044],
+      "carry": {
+        "thumb": [0.0, 1.0, 0.0],
+        "fingers": [0.0, 0.0, 1.0],
+        "slide": 0.0,
+        "swing": 0.6
+      }
     }
   }
 }

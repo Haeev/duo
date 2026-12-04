@@ -403,6 +403,19 @@ class Session {
       result = await this.pageCall('comparer', [notes, format]);
     } else result = await this.pageCall(call.methode, call.args);
     const page = this.livePage();
+    // L'interface du jeu (`voir --interface`) est faite de HTML posé sur le canevas: l'image est
+    // alors une capture de la page, cadrée sur la scène.
+    const asked = call.args[0];
+    if (
+      call.methode === 'voir' &&
+      isRecord(asked) &&
+      asked.interface === true &&
+      isRecord(result) &&
+      typeof result.image === 'string'
+    ) {
+      const shot = await page.locator('#cadre').screenshot({ type: 'png' });
+      result = { ...result, image: `data:image/png;base64,${shot.toString('base64')}` };
+    }
     // Mémoire de la session, relue après chaque appel qui peut la changer.
     if (
       call.methode === 'appliquer' ||

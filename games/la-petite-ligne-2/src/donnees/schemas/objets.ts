@@ -19,6 +19,38 @@ export const ITEM_FAMILIES = [
   'bag',
 ] as const;
 
+const DirectionSchema = v.pipe(
+  v.tuple([FiniteSchema, FiniteSchema, FiniteSchema]),
+  v.check((d) => Math.hypot(d[0], d[1], d[2]) > 0.1, 'direction nulle'),
+);
+
+/**
+ * Port d'un objet tenu hors de ses gestes (à l'arrêt, en marche): sans lui, le modèle reste dans
+ * la prise du geste, qui ne vaut que pour frapper ou verser. Directions dans le repère du corps:
+ * x vers l'extérieur (côté de la main qui tient), y vers le haut, z vers l'avant.
+ */
+export const HeldCarrySchema = v.pipe(
+  v.strictObject({
+    /** Où pointe l'axe du modèle côté pouce (+Y: la tête, la poignée, le bec de l'arrosoir). */
+    thumb: DirectionSchema,
+    /** Où pointe l'axe côté doigts (+Z: le tranchant, la face qui frappe, le corps de l'arrosoir). */
+    fingers: DirectionSchema,
+    /** Glissement du modèle le long de son axe côté pouce (m): 0,15 tient la hache par le bout du manche. */
+    slide: v.pipe(FiniteSchema, v.minValue(-1), v.maxValue(1)),
+    /** Part du balancement du bras suivie par l'objet: 1 il pend dans l'axe du bras, 0 il reste droit. */
+    swing: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(1)),
+  }),
+  v.check(({ thumb: a, fingers: b }) => {
+    const cross = Math.hypot(
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0],
+    );
+    return cross > 0.1 * Math.hypot(...a) * Math.hypot(...b);
+  }, 'carry: thumb et fingers ne doivent pas être parallèles'),
+);
+export type HeldCarry = v.InferOutput<typeof HeldCarrySchema>;
+
 /** Un outil: celui de base ne s'use pas et travaille lentement (réponse 19). */
 export const ToolSchema = v.strictObject({
   kind: ToolKindSchema,
@@ -78,6 +110,7 @@ export const ItemSchema = v.strictObject({
       clips: v.pipe(v.array(IdSchema), v.minLength(1), v.maxLength(8)),
       hand: v.exactOptional(v.picklist(['right', 'left'])),
       fallback: v.exactOptional(v.literal(true)),
+      carry: v.exactOptional(HeldCarrySchema),
     }),
   ),
   /** Repas spécial (pile de 1): servi à table aux deux joueurs assis, il donne ce bonus. Absent: plat ordinaire. */

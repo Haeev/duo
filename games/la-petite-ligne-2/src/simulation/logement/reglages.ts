@@ -17,6 +17,26 @@ export interface HousingTuning {
   readonly workClip: string;
   /** Durée au bout de laquelle le geste de travail se lève de lui-même (s); il se lève avant, dès que le travail cesse. */
   readonly workGestureSeconds: number;
+  /** Place de travail devant un chantier (`workStand` de `chantier.ts`). */
+  readonly workStand: {
+    /**
+     * Distance (m) du centre de l'objet, le long de sa façade, par défaut (la brique peut la
+     * changer). 0,45 devant l'ardoise sur chevalet: le marteau frappe le cadre au lieu de passer
+     * entre les montants; le corps mord sur l'emprise, qu'il quitte sans peine (`moveBody`).
+     */
+    readonly distance: number;
+    /**
+     * Décalage de côté (m) de chacun quand les deux travaillent au même chantier. 0,19: le corps
+     * (rayon 0,3) reste dans la largeur d'une case, sans mordre la cuisinière ou le lit voisins.
+     */
+    readonly side: number;
+    /** Marge (m) entre le corps et l'emprise au point d'abord. */
+    readonly margin: number;
+    /** Vitesse (m/s) à laquelle on rejoint la place de travail. */
+    readonly approachSpeed: number;
+    /** Écart (m) au point d'abord et à la place, en dessous duquel on y est. */
+    readonly tolerance: number;
+  };
   readonly comfort: {
     /** Confort par pièce restaurée. */
     readonly perRoom: number;
@@ -41,6 +61,7 @@ export const HOUSING_TUNING: HousingTuning = {
   workStopSpeed: 0.2,
   workClip: 'hammer',
   workGestureSeconds: 600,
+  workStand: { distance: 0.45, side: 0.19, margin: 0.02, approachSpeed: 2.5, tolerance: 0.02 },
   comfort: {
     perRoom: 2,
     defaultProp: 1,

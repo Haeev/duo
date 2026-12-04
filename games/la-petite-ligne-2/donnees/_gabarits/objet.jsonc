@@ -51,6 +51,10 @@
   // "stack": 1, "tool": null et "instrument": { "timbre": "cornet", "tier": 0, "holds": 20 }
   // (timbre de src/audio/musique/donnees/timbres.json; tier 0, 1 ou 2; holds: tenue d'accord, airs
   // joués avant de se désaccorder, 0 pour jamais). Diapason: "stack": 1 et "tuner": { "midi": 69 }.
+  // Objet tenu en main (outil): "held": { "model": "held-axe", "clips": ["chop"] } (modèle de
+  // assets-src/objets/en_main.toml). Hors geste, il est porté selon le port de sa forme
+  // ([ports.<forme>] du même fichier); "carry": { "thumb": [0, -1, 0], "fingers": [0, 0, 1],
+  // "slide": 0.1, "swing": 0.5 } dans "held" le remplace pour cet objet seulement.
   // Objet d'histoire (règlement, lettre, lanterne): ajouter "story": true. Il ne se vend pas et
   // ne se jette pas; les dialogues et les étapes le donnent et le reprennent (give_item, take_item).
 }

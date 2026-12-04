@@ -440,6 +440,11 @@ export interface ViewOptions {
   readonly reglages?: LayerParams;
   /** Taille de l'image en points. Absente: celle en cours. */
   readonly taille?: { readonly largeur: number; readonly hauteur: number };
+  /**
+   * La vraie interface du jeu par-dessus (HUD, bulles des habitants, barre), vue par le témoin 0.
+   * Le canevas ne la contient pas: l'image est une capture de la page (`outils/atelier/serveur.ts`).
+   */
+  readonly interface?: boolean;
 }
 
 /** Un objet dans le cadre, tel que le diagnostic le liste. */

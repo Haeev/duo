@@ -495,18 +495,39 @@
   margin-bottom: 0.75rem;
 }
 
-/* Bulle d'une petite demande: l'objet attendu, au-dessus de la tête de l'habitant. */
+/*
+ * Bulle d'une petite demande: l'objet attendu, au-dessus de la tête de l'habitant. La même que
+ * la bulle d'action (cadre, graisse, queue vers qui parle), sous elle quand les deux se croisent.
+ */
 .lpl-ui .demande-bulle {
   position: absolute;
+  z-index: 29;
   transform: translate(-50%, -100%);
-  padding: 0.25rem 0.625rem;
+  display: inline-flex;
+  align-items: center;
+  height: 2.25rem;
+  padding: 0.3125rem 0.75rem;
   background: var(--paper-raised);
   border: 0.125rem solid var(--ink);
-  border-radius: 0.75rem;
+  border-radius: 62rem;
+  box-shadow: var(--shadow-2);
   color: var(--ink);
-  font-size: 0.875rem;
+  font-weight: 800;
   white-space: nowrap;
   pointer-events: none;
+  animation: monte var(--d-base) var(--ease-bounce) both;
+}
+.lpl-ui .demande-bulle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.4375rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--paper-raised);
+  border: solid var(--ink);
+  border-width: 0 0.125rem 0.125rem 0;
+  transform: translateX(-50%) rotate(45deg);
 }
 
 /* Jeton au-dessus d'une silhouette (apparence pas encore révélée): qui est qui. */
