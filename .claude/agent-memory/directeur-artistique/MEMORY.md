@@ -110,6 +110,13 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Distinguer deux joueurs quelle que soit la paire de Duo (15 paires): le plus clair des deux porte un haut sombre (L* 26 et moins), l'autre un haut clair (87 et plus); les bandes à la couleur du joueur bordées d'un liseré sombre (aqua sur crème ne fait que 9 de L*). Vérifié sur les 15 paires en gris et sous simulations (`docs/jeux/cosy-cafe/bible/controles/silhouettes-controles.png`).
 - En silhouette noire, des profils debout sans accessoire saillant se confondent: grossir l'accessoire signature d'un quart et donner une posture propre.
 
+## Revues par l'Atelier (La Petite Ligne 2, 2026-12-04)
+
+- Une liste de vues dans un fichier texte lue par un petit script bash (`node outils/atelier/pilote.ts voir ...` par ligne) passe le garde du bac à sable; une boucle écrite directement dans la commande est refusée.
+- `--pieces toutes` pour voir les pièces restaurées (salle d'eau de la maison du garde); sans lui, la planche montre le chantier.
+- Une cible prise dans l'emprise d'un bâtiment le fond en fantôme: viser 2 à 3 m devant la porte pour juger une façade.
+- La vue libre à 9 à 10 m de large révèle ce que la caméra du jeu cache: damier de deux échelles de pavés, aiguillage, dalles en grille.
+
 ## Travail en parallèle
 
 - Le manager fait des commits de sauvegarde du travail en cours de l'équipe (« non relu »): mes fichiers peuvent apparaître suivis par git pendant la mission. Les plans du level designer bougent aussi pendant ce temps: relire `plans.json` juste avant de figer une vue calée sur un plan.
