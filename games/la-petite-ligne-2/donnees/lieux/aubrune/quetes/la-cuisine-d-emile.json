@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "la-cuisine-d-emile",
+  "kind": "side",
+  "title": "La cuisine d'Émile",
+  "giver": "basile",
+  "requires": [
+    {
+      "type": "quest_step",
+      "quest": "la-minute-d-ecart",
+      "step": "cuisine"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "le-devis",
+      "title": "Le devis de Basile",
+      "steps": [
+        {
+          "id": "epargne",
+          "objective": "Basile remonte la cuisinière d'Émile pour {devis:maison-du-garde.cuisine}, 4 planches et 4 pierres, à régler à l'ardoise. Vous avez {caisse}.",
+          "target": {
+            "villager": "basile"
+          },
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.maison-du-garde.cuisine",
+              "equals": "restored"
+            }
+          ],
+          "together": false,
+          "onStart": [],
+          "onDone": []
+        }
+      ]
+    }
+  ]
+}

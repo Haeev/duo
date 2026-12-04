@@ -54,7 +54,7 @@
     "s2": {
       "kind": "line",
       "speaker": "colette",
-      "text": "Pas encore de cuisine ? Va voir Basile: huit euros, quatre planches, quatre pierres. Garde la marmite, je garde le plan de table.",
+      "text": "Pas encore de cuisine ? Basile en veut cent cinquante euros, quatre planches, quatre pierres. Garde la marmite, je garde le plan de table.",
       "emote": null,
       "next": null
     },
@@ -93,7 +93,7 @@
     "c1": {
       "kind": "line",
       "speaker": "colette",
-      "text": "Mais un pot-au-feu pareil se mitonne chez soi, et la maison du garde n'a pas encore de cuisine. Basile la remonte pour huit euros.",
+      "text": "Mais un pot-au-feu pareil se mitonne chez soi, et la maison du garde n'a pas encore de cuisine. Cent cinquante euros chez Basile.",
       "emote": null,
       "next": "c2"
     },

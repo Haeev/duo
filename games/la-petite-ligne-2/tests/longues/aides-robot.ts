@@ -1014,6 +1014,16 @@ export class Robot {
     let direct = this.reach(player, villager);
     let shop: string | null = null;
     if (direct !== null) {
+      // Arrêté en chemin, mais peut-être déjà à portée de voix (une foule de fête): on se tourne
+      // vers lui et on tente, comme un joueur.
+      this.face(player, this.state.villagers[villager].body);
+      const aim = this.aim(player);
+      if (aim?.id === villager && aim.refusal === null) {
+        this.press(player);
+        if (this.talking(player)) direct = null;
+      }
+    }
+    if (direct !== null) {
       for (const counter of this.countersOf(villager)) {
         const reached = this.reach(player, counter.id);
         if (reached !== null) continue;

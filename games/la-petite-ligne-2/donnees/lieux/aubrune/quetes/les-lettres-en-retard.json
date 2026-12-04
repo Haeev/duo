@@ -221,7 +221,7 @@
         },
         {
           "id": "interets",
-          "objective": "Honorine veut ses intérêts: quatre poignées de mûres (ronces de la tranchée, l'été et l'automne). Sinon, un bocal de confiture d'Odette.",
+          "objective": "Les intérêts d'Honorine: quatre poignées de mûres (ronces de la tranchée, été, automne), ou un pot de confiture de Rosalie, au quai un jour de train.",
           "target": {
             "villager": "honorine"
           },

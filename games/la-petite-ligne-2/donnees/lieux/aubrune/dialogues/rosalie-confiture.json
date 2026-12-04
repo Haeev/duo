@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "rosalie-confiture",
+  "villager": "rosalie",
+  "priority": 46,
+  "when": [
+    {
+      "type": "any",
+      "conditions": [
+        {
+          "type": "remembered",
+          "key": "aubrune.lettres.interets",
+          "equals": "ouvert"
+        },
+        {
+          "type": "remembered",
+          "key": "aubrune.fantome.mures",
+          "equals": "ouvert"
+        }
+      ]
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "item_in_bag",
+        "item": "confiture-de-mures",
+        "count": 1
+      }
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "item_in_bag",
+        "item": "mures",
+        "count": 4
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "rosalie",
+      "text": "On te réclame des mûres ? Les ronces n'en donnent que l'été et l'automne. Moi, j'en ai toute l'année: en pot.",
+      "emote": "idea",
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "rosalie",
+      "text": "La cantinière du dépôt de Hautefonte en remplit le fourgon. Deux euros le pot: le prix des mûres qu'il y a dedans.",
+      "emote": null,
+      "next": "choix"
+    },
+    "choix": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "prendre",
+          "text": "Je prends un pot. (2,00 €)",
+          "when": [],
+          "effects": [],
+          "next": "payer"
+        },
+        {
+          "id": "plus-tard",
+          "text": "Plus tard.",
+          "when": [],
+          "effects": [],
+          "next": null
+        }
+      ]
+    },
+    "payer": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_money",
+          "amount": 200
+        },
+        {
+          "type": "give_item",
+          "item": "confiture-de-mures",
+          "count": 1
+        }
+      ],
+      "next": "merci",
+      "otherwise": "refus"
+    },
+    "merci": {
+      "kind": "line",
+      "speaker": "rosalie",
+      "text": "Tiens. Ne le laisse pas au soleil sur le quai: Georgette chauffe, et la confiture aussi.",
+      "emote": "joy",
+      "next": null
+    },
+    "refus": {
+      "kind": "line",
+      "speaker": "rosalie",
+      "text": "Pas les sous, ou pas la place dans tes poches. Le pot t'attend: Georgette le garde au frais.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

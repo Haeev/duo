@@ -10,6 +10,7 @@ import { agreeFor } from '../dialogues/accords';
 import { doorstepOf } from '../habitants/planning';
 import { indoorsOf } from '../habitants/rentrer';
 import { doorChain } from '../lieux/traversee';
+import { formatEuros } from '../sac/argent';
 import { choiceOf, decisionState } from './decisions';
 import { sceneSeenOn } from './faits';
 import { activeSteps, currentChapter, findQuest } from './moteur';
@@ -47,12 +48,58 @@ export interface JournalEntry {
 
 const KIND_ORDER: Readonly<Record<QuestLineDef['kind'], number>> = { main: 0, side: 1, errand: 2 };
 
+/** Un mot d'objectif: `{nom}` ou `{nom:argument}`. */
+export interface ObjectiveToken {
+  /** Le texte qui remplace le mot; `null`: argument inconnu (le mot reste tel quel). */
+  readonly value: (content: Content, world: ReadonlyWorld, arg: string | null) => string | null;
+  /** Contrôle au chargement: l'argument est-il valable dans ce lieu ? */
+  readonly check: (place: PlaceContent, arg: string | null) => boolean;
+}
+
+/** Tous les mots d'un objectif, avec leur argument (`null` sans deux-points). */
+export function objectiveTokens(
+  objective: string,
+): { readonly raw: string; readonly name: string; readonly arg: string | null }[] {
+  return [...objective.matchAll(/\{([^}:]*)(?::([^}]*))?\}/g)].map((m) => ({
+    raw: m[0],
+    name: m[1] ?? '',
+    arg: m[2] ?? null,
+  }));
+}
+
+/** Prix total d'une pièce de logement (`<logement>.<pièce>`), `null` si elle n'existe pas. */
+function roomCost(place: PlaceContent | undefined, arg: string | null): number | null {
+  const [housing, room, extra] = (arg ?? '').split('.');
+  if (place === undefined || housing === undefined || room === undefined || extra !== undefined)
+    return null;
+  const def = place.housings[housing]?.rooms.find((r) => r.id === room);
+  return def === undefined ? null : def.stages.reduce((sum, s) => sum + s.cost, 0);
+}
+
 /**
- * Mots d'un objectif remplacés par une valeur des réglages, pour ne pas recopier un chiffre qui
- * peut changer: `{coucher}`, l'heure dès laquelle on peut se coucher (`clock.sleepFrom`).
+ * Mots d'un objectif remplacés par une valeur des données ou de la partie, pour ne pas recopier
+ * un chiffre qui peut changer:
+ * - `{coucher}`: l'heure dès laquelle on peut se coucher (`clock.sleepFrom`);
+ * - `{devis:<logement>.<pièce>}`: le prix d'une pièce du logement du lieu (fiche du logement);
+ * - `{caisse}`: l'argent du duo, les deux bourses et le coffre commun (ce qui paie un chantier).
  */
-export const OBJECTIVE_TOKENS: Readonly<Record<string, (content: Content) => string>> = {
-  '{coucher}': (content) => hourText(content.settings.clock.sleepFrom),
+export const OBJECTIVE_TOKENS: Readonly<Record<string, ObjectiveToken>> = {
+  coucher: {
+    value: (content) => hourText(content.settings.clock.sleepFrom),
+    check: (_place, arg) => arg === null,
+  },
+  devis: {
+    value: (content, world, arg) => {
+      const cents = roomCost(content.places[world.common.place], arg);
+      return cents === null ? null : formatEuros(cents);
+    },
+    check: (place, arg) => roomCost(place, arg) !== null,
+  },
+  caisse: {
+    value: (_content, world) =>
+      formatEuros(world.players.reduce((sum, p) => sum + p.money, world.common.chest)),
+    check: (_place, arg) => arg === null,
+  },
 };
 
 /** « 15 h », « 15 h 30 » (espaces insécables). */
@@ -71,8 +118,10 @@ export function objectiveText(
   objective: string,
 ): string {
   let text = agreeFor(world, player, objective);
-  for (const [token, value] of Object.entries(OBJECTIVE_TOKENS))
-    if (text.includes(token)) text = text.replaceAll(token, value(content));
+  for (const { raw, name, arg } of objectiveTokens(text)) {
+    const value = OBJECTIVE_TOKENS[name]?.value(content, world, arg) ?? null;
+    if (value !== null) text = text.replaceAll(raw, value);
+  }
   return text;
 }
 

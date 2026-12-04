@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "confiture-de-mures",
+  "name": "Pot de confiture de mûres",
+  "family": "food",
+  "stack": 3,
+  "food": {
+    "hunger": 10
+  },
+  "tool": null
+}

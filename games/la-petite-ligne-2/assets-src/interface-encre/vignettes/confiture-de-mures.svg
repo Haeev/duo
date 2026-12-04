@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-trait="5.2" data-pas="0.6" data-tremble="0.35" data-halo="3.6">
+  <!-- Pot de confiture de mûres: le bocal mûre des « Bocaux de confiture », seul et en grand, couvercle de tissu à carreaux, étiquette à la mûre. -->
+  <g transform="rotate(5 48 56)">
+    <path id="pot" d="M26 40 Q26 33 33 33 L63 33 Q70 33 70 40 L70 80 Q70 87 63 87 L33 87 Q26 87 26 80 Z" fill="#7E3F55"/>
+    <path data-clip="pot" data-w="0" d="M54 26 Q76 62 42 90 L76 92 L76 26 Z" fill="#45324F"/>
+    <path data-w="0" d="M30 42 L34 42 L34 78 L30 78 Z" fill="#F7F3EA"/>
+    <path d="M33 55 L63 55 L63 74 L33 74 Z" fill="#F5E6C6" data-w="0.4"/>
+    <g data-w="0.4" fill="#45324F"><circle cx="45" cy="64" r="3.4"/><circle cx="51" cy="63" r="3.2"/><circle cx="48" cy="68" r="3.2"/></g>
+    <g data-w="0" fill="#CC9C96"><circle cx="44" cy="63" r="0.9"/><circle cx="50" cy="62" r="0.8"/></g>
+    <path d="M48 60 Q50 56 54 57" fill="none" stroke="#000" data-teinte="#6E9241" data-w="0.4"/>
+    <path id="couvercle" d="M21 40 Q48 16 75 40 L72 45 L65 42 L48 47 L31 42 L24 45 Z" fill="#F3EDE0"/>
+    <g data-clip="couvercle" data-teinte="#44618A" data-w="0.4" fill="none" stroke="#000">
+      <path d="M27 22 L27 46 M39 22 L39 46 M48 22 L48 46 M57 22 L57 46 M69 22 L69 46 M18 31 L78 31"/>
+    </g>
+    <path d="M23 37.5 Q48 40 73 37.5" fill="none" stroke="#000" data-w="0.45"/>
+    <g data-w="0.35" fill="none" stroke="#000"><path d="M58 82 l6 -6 M53 85 l8 -8 M62 72 l5 -5"/></g>
+  </g>
+</svg>
