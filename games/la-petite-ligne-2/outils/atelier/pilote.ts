@@ -122,6 +122,7 @@ const HELP = `L'Atelier: voir le jeu en vrai pour placer juste. Une commande, un
   pnpm atelier temoin <lieu|intérieur> debout x,y [cap] | assis <objet> [place] | couche <objet> [place] | range
       [--temoin 0|1]                                 pose un personnage témoin (il reste jusqu'à « range »)
       [--geste <clip> [--instant s]]                 debout: joue ce geste, figé à cet instant (0 par défaut)
+      [--en-main <objet>] [--vitesse m/s]            debout: objet de la barre en main, allure (marche 1,5)
   Vues du monde (outil E2): calculées sans session, depuis le vrai code du jeu.
   pnpm atelier journee <lieu> [--jour n] [--saison s] [--acte n (défaut: village au complet, arrivées comprises)] [--meteo m] [--pas 60] [--heures 6,9,12,15,18,21]
       [--sortie img] [--json]    qui est où à quelle heure (tableau, planches du dessus, diagnostic)
@@ -193,6 +194,16 @@ function parse(argv: readonly string[]): Parsed {
     options.set(name, value);
   }
   return { words, options };
+}
+
+/** `--en-main <objet> [--vitesse m/s]` d'un témoin debout: l'objet de la barre et l'allure. */
+function carryOptions(parsed: Parsed): { enMain?: string; vitesse?: number } {
+  const item = parsed.options.get('en-main');
+  const speed = parsed.options.get('vitesse');
+  return {
+    ...(item === undefined ? {} : { enMain: item }),
+    ...(speed === undefined ? {} : { vitesse: number(speed, 'vitesse') }),
+  };
 }
 
 /** `--geste <clip> [--instant s]` d'un témoin debout. */
@@ -735,7 +746,7 @@ function plan(parsed: Parsed): Plan {
         },
       };
     case 'temoin': {
-      allow(parsed, command, ['temoin', 'geste', 'instant']);
+      allow(parsed, command, ['temoin', 'geste', 'instant', 'en-main', 'vitesse']);
       const id = place(parsed, command);
       const index = witnessIndex(parsed.options.get('temoin'));
       const [pose, first, second] = parsed.words.slice(2);
@@ -751,6 +762,7 @@ function plan(parsed: Parsed): Plan {
           y,
           ...(second === undefined ? {} : { cap: number(second, 'cap') }),
           ...gestureOptions(parsed),
+          ...carryOptions(parsed),
         };
       } else if (pose === 'assis' || pose === 'couche') {
         if (first === undefined) throw new UsageError(`temoin ${pose}: il manque l'objet`);

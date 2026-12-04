@@ -11,7 +11,9 @@ import type { PlayerState } from '../../etat/joueur';
 import type { HousingState } from '../../etat/logement';
 import type { PlaceState } from '../../etat/lieu';
 import { postureOf } from '../briques/postures';
+import { SIM_HZ } from '../noyau/constantes';
 import type { Intent } from '../noyau/entrees';
+import { endGestureOf, startGesture } from '../noyau/gestes';
 import { findProp } from '../noyau/obstacles';
 import type { GameSystem, Interruption, SimContext } from '../noyau/systemes';
 import { remember } from '../regles/memoire';
@@ -211,7 +213,12 @@ function work(sim: SimContext, player: PlayerIndex, ctx: Ctx, room: RoomDef, on:
   ctx.state.working[player] = room.id;
   begin(ctx, room);
   sim.touch('place');
-  sim.emit({ type: 'gesture_started', player, clip: HOUSING_TUNING.workClip, target: null });
+  startGesture(sim, player, {
+    clip: HOUSING_TUNING.workClip,
+    target: null,
+    until: sim.world.tick + Math.round(HOUSING_TUNING.workGestureSeconds * SIM_HZ),
+    long: true,
+  });
   tryAdvance(sim, ctx, room);
 }
 
@@ -225,7 +232,12 @@ function stepWork(sim: SimContext, ctx: Ctx): void {
   const working = ctx.state.working;
   for (const p of [0, 1] as const) {
     const roomId = working[p];
-    if (roomId === null) continue;
+    if (roomId === null) {
+      // Le geste suit le travail: levé dès que le travail cesse (arrêt voulu, départ, pièce finie).
+      if (Object.values(ctx.pstate.housing ?? {}).every((h) => h.working[p] === null))
+        endGestureOf(sim, p, HOUSING_TUNING.workClip);
+      continue;
+    }
     const room = ctx.def.rooms.find((r) => r.id === roomId);
     const player = sim.world.players[p];
     if (

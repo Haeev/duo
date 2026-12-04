@@ -12,6 +12,8 @@ import {
   heldToolFor,
   HeldToolLibrary,
 } from '../../src/rendu/personnages/outils-en-main';
+import { targetWeights } from '../../src/rendu/personnages/animation';
+import { CHARACTER_SETTINGS } from '../../src/rendu/personnages/reglages';
 import { gameContent } from '../aides';
 import { contentWith } from '../aides-l3';
 
@@ -85,7 +87,25 @@ describe('outils en main', () => {
     // Un objet qui ne déclare pas ce geste: rien (pas de bêche dans la main qui tient une pomme).
     expect(heldToolFor(content.items, 'dig', 'pomme')).toBeNull();
     expect(heldToolFor(content.items, 'pickup', null)).toBeNull();
-    expect(heldToolFor(content.items, null, 'beche')).toBeNull();
+    expect(heldToolFor(content.items, null, null)).toBeNull();
+  });
+
+  it('tient l’outil choisi dans la barre à l’arrêt, en marche et pendant un autre geste', () => {
+    // Sans geste (arrêt, marche): l'outil de la case choisie est en main.
+    expect(heldToolFor(content.items, null, 'beche')?.model).toBe('held-spade');
+    // Un geste que l'outil ne déclare pas (cueillir) ne le lui retire pas.
+    expect(heldToolFor(content.items, 'pickup', 'beche')?.model).toBe('held-spade');
+    // Marteler au chantier la bêche en main: le marteau, déclaré d'office pour ce geste.
+    expect(heldToolFor(content.items, 'hammer', 'beche')?.model).toBe('held-hammer');
+    // Un objet sans `held` ne montre rien, et mains vides rien hors geste.
+    expect(heldToolFor(content.items, null, 'pomme')).toBeNull();
+  });
+
+  it('replie un geste sans clip livré sur le repos', () => {
+    const out = new Map<string, number>();
+    targetWeights({ kind: 'clip', clip: 'geste-inconnu' }, new Set(['idle', 'walk']), out);
+    expect(CHARACTER_SETTINGS.clips.gesture).toBe('idle');
+    expect([...out]).toEqual([['idle', 1]]);
   });
 
   it('pose le manche le long du pouce, le poing au point de prise', () => {

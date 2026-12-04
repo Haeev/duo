@@ -66,10 +66,11 @@ export const ItemSchema = v.strictObject({
   ),
   tool: v.nullable(ToolSchema),
   /**
-   * Objet tenu pendant un geste (`assets-src/objets/en_main.toml`): pendant les gestes `clips`, le
+   * Objet tenu (`assets-src/objets/en_main.toml`): dès qu'il est la case choisie de la barre, le
    * modèle `model` du manifeste `assets/commun/objets/en-main.json` paraît dans la main `hand`
-   * (droite par défaut) de qui a cet objet en main, et disparaît à la fin du geste. `fallback`: montré
-   * aussi pendant ces gestes par qui a les mains vides (habitants, Atelier); un seul objet par geste. Moteur: `rendu/personnages/outils-en-main.ts`, sans cas par outil.
+   * (droite par défaut) de qui l'a en main, à l'arrêt, en marche et pendant les gestes. `clips`: les
+   * gestes de l'objet; avec `fallback`, il est aussi montré pendant ces gestes par qui a les mains
+   * vides (habitants, Atelier); un seul objet par geste. Moteur: `rendu/personnages/outils-en-main.ts`, sans cas par outil.
    */
   held: v.exactOptional(
     v.strictObject({

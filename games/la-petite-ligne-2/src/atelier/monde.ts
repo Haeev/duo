@@ -143,6 +143,10 @@ export type Witness =
       readonly facing: number;
       /** Geste en cours (clip), joué sans fin. */
       readonly gesture?: string;
+      /** Objet de la case choisie de la barre, absent: mains vides. */
+      readonly inHand?: string;
+      /** Vitesse au sol (m/s), 0 par défaut. */
+      readonly speed?: number;
     }
   | {
       readonly pose: 'assis' | 'couche';
@@ -295,7 +299,12 @@ function poseWitness(
     body.x = witness.x;
     body.y = witness.y;
     body.facing = witness.facing;
-    body.speed = 0;
+    body.speed = witness.speed ?? 0;
+    if (witness.inHand !== undefined) {
+      const player = sim.world.players[index];
+      player.toolbar[0] = { item: witness.inHand, count: 1 };
+      player.selected = 0;
+    }
     if (witness.gesture !== undefined)
       sim.world.players[index].gesture = {
         clip: witness.gesture,
