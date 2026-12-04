@@ -948,3 +948,9 @@ Apprentissages vérifiés le 2026-10-31 en codant `games/la-petite-ligne/src/int
 - Bras du gabarit à 0,42 m: viser un poing à plus de 0,45 m de l'épaule penchée fait diverger la prise (reste des bras de 0,2 à 0,85 m dans `GESTES`). Pencher le bassin (20 à 25 degrés) plutôt qu'allonger la cible; `LPL_GESTES_DEBUG=1` donne l'épaule à chaque pose.
 - Atelier: `gestureTime` (instant de `--geste`) reste d'une commande à l'autre; un instant imposé par l'activité (`at`) doit passer devant. Draisine: `temoin aubrune a-bord draisine 0`, vue `--lacet 210 --hauteur 22` (lacet 0: toit devant).
 - Vue de côté en orthographique à 20 à 30 degrés: deux mains à des profondeurs différentes paraissent à des hauteurs différentes; juger une prise sur deux angles.
+
+## Portes coupées et fond des pièces (2026-12-04)
+
+- Une géométrie à deux états sans second maillage: ranger les parts en [entier seul][commun][haut] et jouer sur `setDrawRange(start, count)` (début et fin), pas seulement un préfixe. Porte des pièces: `DOOR_CUT_START` et `DOOR_CUT_COUNT` (`formes.ts`, `lieu.ts cutDoors`).
+- La nappe du fond d'une pièce (`backdropGeometry`) n'a ni contour ni pièce: `aInk.y` y porte la part du reflet des lampes, calculé dans le nuanceur de sommets (`uLampTint`), donc rien par pixel.
+- Mesurer les appels de dessin d'un intérieur: `pnpm atelier page` donne l'adresse; Playwright y appelle `atelier.voir({ lieu, vue: 'jeu' })`, `atelier.pret()`, puis `atelierPilote.mesures()`. Lancer Playwright avec `NODE_PATH=$(npm root -g)`.

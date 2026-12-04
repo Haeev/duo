@@ -1406,12 +1406,20 @@ void main() {
 
 /**
  * Nappe du fond d'une pièce: la teinte d'écran de ses sommets, assombrie avec l'heure comme le
- * reste (ton d'ombre de l'ambiance), sans lumière, sans trait ni contour (ni pièce ni morceau).
+ * reste (ton d'ombre de l'ambiance), sans trait ni contour (ni pièce ni morceau). Lampes de la
+ * pièce allumées, le terre-plein en prend un reflet chaud, de la part que chaque sommet porte
+ * dans `aInk.y`: la nuit, la pièce luit sur son sol au lieu de flotter dans le noir. Tout se
+ * calcule par sommet: aucun travail de plus par pixel.
  */
 const BACKDROP_VERTEX = /* glsl */ `
+in vec4 aInk;
+uniform vec3 uShade;
+uniform vec4 uLampTint[${String(MAX_LAMPS)}];
 out vec3 vColor;
 void main() {
-  vColor = color;
+  vec3 glow = vec3(0.0);
+  for (int i = 0; i < ${String(MAX_LAMPS)}; i++) glow = max(glow, uLampTint[i].rgb);
+  vColor = color * (mix(vec3(1.0), uShade, 0.8) + min(glow, vec3(1.0)) * aInk.y);
   gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
 }
 `;
@@ -1420,10 +1428,9 @@ const BACKDROP_FRAGMENT = /* glsl */ `
 layout(location = 0) out highp vec4 gColor;
 layout(location = 1) out highp vec4 gAux;
 in vec3 vColor;
-uniform vec3 uShade;
 ${AUX_GLSL}
 void main() {
-  gColor = vec4(vColor * mix(vec3(1.0), uShade, 0.8), 1.0);
+  gColor = vec4(vColor, 1.0);
   gAux = packAux(vec2(0.0), 0.0, 0.0);
 }
 `;

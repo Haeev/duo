@@ -30,7 +30,7 @@ import { ResourceTracker } from '../ressources';
 import { bundleGeometry } from './ballot';
 import { DECOR_MANIFEST } from './decors-manifeste';
 import { boxOf, footprint, type PlaceDescription, type SceneVolume } from './description';
-import { DOOR_CUT_COUNT, groundGeometry, standInGeometry } from './formes';
+import { DOOR_CUT_COUNT, DOOR_CUT_START, groundGeometry, standInGeometry } from './formes';
 import { SKITTLES_STAND_INS } from '../quilles/formes';
 import { MAP_STATES } from './presents';
 import { HARVEST_LOOK } from './reglages-recoltes';
@@ -378,7 +378,8 @@ export class PlaceScene {
 
   /**
    * Portes des pièces selon la caméra: une porte dont le mur est entre la caméra et la pièce se
-   * coupe avec lui (on n'en dessine que le bas, tranche à l'encre); les autres restent entières.
+   * coupe avec lui (on n'en dessine que le bas de l'huisserie, chapeaux à l'encre, sans le
+   * vantail); les autres restent entières.
    * `toCamera`: du sol vers la caméra; `threshold`: le seuil des murs (`ROOM_SETTINGS.frontDot`).
    */
   cutDoors(toCamera: { readonly x: number; readonly z: number }, threshold: number): void {
@@ -387,6 +388,7 @@ export class PlaceScene {
       const { volume, object } = view;
       if (volume.shape !== 'door' || view.modelled || !isMesh(object)) continue;
       const count: unknown = object.geometry.userData[DOOR_CUT_COUNT];
+      const start: unknown = object.geometry.userData[DOOR_CUT_START];
       if (typeof count !== 'number') continue;
       // La porte regarde la pièce (+Z local): son mur est devant quand elle tourne le dos à la caméra.
       const angle = (volume.rotation * Math.PI) / 2;
@@ -394,7 +396,10 @@ export class PlaceScene {
       const cut = facing < -threshold;
       if (cut === view.cut) continue;
       view.cut = cut;
-      object.geometry.setDrawRange(0, cut ? count : Infinity);
+      // Coupée, elle saute le bas de son vantail (`DOOR_CUT_START`): il reste l'huisserie.
+      const from = typeof start === 'number' ? start : 0;
+      if (cut) object.geometry.setDrawRange(from, count - from);
+      else object.geometry.setDrawRange(0, Infinity);
       // Coupée, elle est plus basse qu'un genou: elle sort de l'occultation et redevient pleine.
       if (cut) {
         this.occlusion.remove(volume.id);
