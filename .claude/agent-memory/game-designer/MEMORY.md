@@ -2,6 +2,12 @@
 
 Apprentissages durables (pièges, conventions, repères vérifiés). Pas d'avancement ici.
 
+## Plan d'un lieu et Atelier (2026-12-04, remplace ce qui est dit plus bas de `construire_plan.py` et `assembler_lieu.py`)
+
+- Les scripts Python de composition sont retirés (ADR 0024). La source du plan d'un lieu est `games/la-petite-ligne-2/donnees-src/lieux/<lieu>/plan/` (`dehors/`, `interieurs/<id>.json`, `histoire.json`, `lieu.json`; un élément par ligne, « pourquoi » obligatoire). Recette: `games/la-petite-ligne-2/donnees-src/README.md`.
+- Refabriquer le lieu: `pnpm lieu <lieu>` depuis `games/la-petite-ligne-2` (une seconde; `--verifier` pour les contrôles, `--dessins` pour les plans dessinés, `--creer` pour un lieu neuf à partir du gabarit). On ne modifie jamais à la main `donnees/lieux/<lieu>/carte.json` ni les intérieurs fabriqués.
+- Regarder avant de rendre: `pnpm atelier planche <lieu ou intérieur> --sortie <png>` (dessus à l'échelle, quatre angles, caméra du jeu) et `pnpm atelier voir <lieu> --vue jeu|dessus|libre|oeil --cible x,y --largeur m --heure HH:MM --calques ...`. Mode d'emploi: `games/la-petite-ligne-2/outils/atelier/README.md`. Une pose non regardée n'est pas rendue.
+
 ## Conventions de rédaction
 
 - Dans les documents que lit le client, ne pas nommer les jeux qu'il cite en référence: écrire « le jeu de référence « île paisible » » ou « le jeu de référence de simulation de vie », et lister les éléments emblématiques écartés de façon générique.

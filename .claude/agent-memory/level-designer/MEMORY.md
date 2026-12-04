@@ -2,6 +2,12 @@
 
 Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avancement ici.
 
+## Plan d'un lieu et Atelier (2026-12-04, remplace ce qui est dit plus bas de `construire_plan.py` et `assembler_lieu.py`)
+
+- Les scripts Python de composition sont retirés (ADR 0024). La source du plan d'un lieu est `games/la-petite-ligne-2/donnees-src/lieux/<lieu>/plan/` (`dehors/`, `interieurs/<id>.json`, `histoire.json`, `lieu.json`; un élément par ligne, « pourquoi » obligatoire). Recette: `games/la-petite-ligne-2/donnees-src/README.md`.
+- Refabriquer le lieu: `pnpm lieu <lieu>` depuis `games/la-petite-ligne-2` (une seconde; `--verifier` pour les contrôles, `--dessins` pour les plans dessinés, `--creer` pour un lieu neuf à partir du gabarit). On ne modifie jamais à la main `donnees/lieux/<lieu>/carte.json` ni les intérieurs fabriqués.
+- Regarder avant de rendre: `pnpm atelier planche <lieu ou intérieur> --sortie <png>` (dessus à l'échelle, quatre angles, caméra du jeu) et `pnpm atelier voir <lieu> --vue jeu|dessus|libre|oeil --cible x,y --largeur m --heure HH:MM --calques ...`. Mode d'emploi: `games/la-petite-ligne-2/outils/atelier/README.md`. Une pose non regardée n'est pas rendue.
+
 ## Caméra isométrique (vérifié sur la carte de la Halte, 2026-10-31)
 
 - En isométrique vraie (élévation 35,264 degrés), un volume de hauteur H cache un point vu à la hauteur h jusqu'à H - h mètres derrière lui sur chaque axe: avec la caméra au sud-est, H - h vers le nord et autant vers l'ouest. Une épicerie de 8,5 m cache 7,5 m de terrain au nord-ouest pour un buste à 1 m, 8,3 m pour un objet posé au sol.
