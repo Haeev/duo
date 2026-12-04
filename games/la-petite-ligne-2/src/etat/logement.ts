@@ -32,6 +32,11 @@ export const HoldSchema = v.strictObject({
   x: FiniteSchema,
   y: FiniteSchema,
   rotation: v.picklist([0, 1, 2, 3]),
+  /**
+   * Le joueur a lui-même tourné ce meuble pendant la saisie: la pose respecte son choix. Sinon un
+   * siège se tourne seul vers la table voisine (`autoFacing`). Absent: pas tourné à la main.
+   */
+  turned: v.exactOptional(v.boolean()),
 });
 export type Hold = v.InferOutput<typeof HoldSchema>;
 

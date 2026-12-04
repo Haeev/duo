@@ -138,6 +138,35 @@ export function screenAxis(yaw: number, right: number, up: number): { x: number;
   };
 }
 
+/** L'onglet de l'inventaire d'un meuble (groupe de familles de `DECO_UI.tabs`). */
+export function stockTabOf(def: PropDef | undefined): string {
+  const family = def === undefined ? null : poseRuleOf(def).famille;
+  const group = DECO_UI.tabs.groups.find((g) => family !== null && g.families.includes(family));
+  return group?.id ?? DECO_UI.tabs.rest;
+}
+
+/**
+ * Les onglets à montrer pour ces types de meubles rangés, dans l'ordre de l'écran (« Tout » en
+ * tête): aucun tant que l'inventaire ne dépasse pas `minTypes` types, et jamais un onglet vide.
+ */
+export function stockTabs(content: Content, types: readonly string[]): string[] {
+  if (types.length <= DECO_UI.tabs.minTypes) return [];
+  const present = new Set(types.map((t) => stockTabOf(content.props[t])));
+  const order = [...DECO_UI.tabs.groups.map((g) => g.id), DECO_UI.tabs.rest];
+  return ['all', ...order.filter((id) => present.has(id))];
+}
+
+/** Les types visibles sous l'onglet choisi (un onglet inconnu ou vide montre tout). */
+export function stockInTab<T extends readonly [string, number]>(
+  content: Content,
+  types: readonly T[],
+  tab: string,
+): T[] {
+  if (tab === 'all') return [...types];
+  const shown = types.filter(([t]) => stockTabOf(content.props[t]) === tab);
+  return shown.length === 0 ? [...types] : shown;
+}
+
 function fill(text: string, values: Readonly<Record<string, string>>): string {
   return text.replace(/\{(\w+)\}/g, (_m, k: string) => values[k] ?? '');
 }

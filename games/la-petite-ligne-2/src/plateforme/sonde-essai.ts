@@ -64,6 +64,8 @@ export interface PlacePatch {
   readonly ground?: readonly GroundItem[];
   /** Meubles posés (mode déco), ajoutés à ceux du lieu. */
   readonly placed?: readonly PlacedProp[];
+  /** Meubles ajoutés à l'inventaire d'un logement (mode déco), par type: de quoi montrer les onglets. */
+  readonly stock?: { readonly housing: string; readonly items: Readonly<Record<string, number>> };
 }
 
 export interface ProbeOptions {
@@ -147,6 +149,10 @@ export function installTestProbe(options: ProbeOptions): TestProbe {
         place.nextGroundId = Math.max(place.nextGroundId, ...place.ground.map((g) => g.id + 1));
       }
       for (const prop of patch.placed ?? []) place.placed.push(structuredClone(prop));
+      const home = patch.stock === undefined ? undefined : place.housing?.[patch.stock.housing];
+      if (patch.stock !== undefined && home !== undefined)
+        for (const [type, count] of Object.entries(patch.stock.items))
+          home.stock[type] = (home.stock[type] ?? 0) + count;
       s.revisions.place += 1;
       return true;
     },

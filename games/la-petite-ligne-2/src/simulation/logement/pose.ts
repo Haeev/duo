@@ -359,6 +359,80 @@ function sideCoverage(
   return total === 0 ? 0 : hits / total;
 }
 
+const ROTATIONS = [0, 1, 2, 3] as const;
+
+/**
+ * Un siège (famille avec `faces`) se tourne seul vers la table, le comptoir ou le plan de travail
+ * qu'il touche: la façade regarde la cible. Rend le candidat tourné s'il y a un vis-à-vis (la
+ * cible à `reach` au plus de son bord, avec `facing.minOverlap` de recouvrement) et que cette
+ * orientation est posable; sinon le candidat tel quel. S'il fait déjà face à une cible, il ne
+ * bouge pas. Plusieurs cibles: la plus proche, puis le plus grand recouvrement, puis l'ordre
+ * sud, est, nord, ouest. Pure et déterministe: même résultat chez l'hôte et chez l'invité.
+ */
+export function autoFacing(q: PlacementQuery): Candidate {
+  const { content, place, state, world, housing, candidate } = q;
+  const def = content.props[candidate.type];
+  if (def === undefined) return candidate;
+  const rule = poseRuleOf(def);
+  if (rule.tourne === null || decoOf(def).layer !== 'floor') return candidate;
+  const faces = rule.tourne;
+  const hstate = state.housing?.[housing.id];
+  const within = partBox(housingPart(housing, hstate, candidate.x, candidate.y));
+  const targets = presentProps(content, place, state, housing, q.exclude, {
+    within,
+    look: { content, world },
+  }).filter((o) => {
+    const family = familyOf(o.def);
+    return decoOf(o.def).layer === 'floor' && family !== null && faces.familles.includes(family);
+  });
+  const min = HOUSING_TUNING.facing.minOverlap;
+  /** Vis-à-vis de ce côté (0 sud, 1 est, 2 nord, 3 ouest): écart et recouvrement, `null` sinon. */
+  const lookingAt = (box: Box, dir: number): { gap: number; overlap: number } | null => {
+    let best: { gap: number; overlap: number } | null = null;
+    for (const t of targets) {
+      const b = t.box;
+      const gap =
+        dir === 0
+          ? b.y0 - box.y1
+          : dir === 1
+            ? b.x0 - box.x1
+            : dir === 2
+              ? box.y0 - b.y1
+              : box.x0 - b.x1;
+      const overlap =
+        dir % 2 === 0
+          ? Math.min(box.x1, b.x1) - Math.max(box.x0, b.x0)
+          : Math.min(box.y1, b.y1) - Math.max(box.y0, b.y0);
+      if (gap < -EPS || gap > faces.portee + EPS || overlap < min) continue;
+      if (
+        best === null ||
+        gap < best.gap - EPS ||
+        (Math.abs(gap - best.gap) <= EPS && overlap > best.overlap)
+      )
+        best = { gap, overlap };
+    }
+    return best;
+  };
+  if (lookingAt(boxOf(def, candidate), candidate.rotation) !== null) return candidate;
+  let pick: { at: Candidate; gap: number; overlap: number } | null = null;
+  for (const rotation of ROTATIONS) {
+    // Un siège plus long que large change d'emprise en tournant: il se recale sur la grille.
+    const at = snapCandidate(content, { ...candidate, rotation });
+    const found = lookingAt(boxOf(def, at), rotation);
+    if (found === null) continue;
+    if (
+      pick === null ||
+      found.gap < pick.gap - EPS ||
+      (Math.abs(found.gap - pick.gap) <= EPS && found.overlap > pick.overlap + EPS)
+    )
+      pick = { at, ...found };
+  }
+  if (pick === null) return candidate;
+  const turned = pick.at;
+  // Une orientation refusée (le banc tourné traverse un mur): on garde ce que le joueur a posé.
+  return placementVerdict({ ...q, candidate: turned }) === null ? turned : candidate;
+}
+
 /** Les côtés par où l'appui d'une famille se tient; `null`: il ne dépend pas d'un mur. */
 function supportSides(support: string): readonly Side[] | null {
   if (support === 'back' || support === 'wall') return ['back'];

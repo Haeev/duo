@@ -32,7 +32,7 @@ import {
 } from './chantier';
 import { comfortLevel, comfortOf, ensureHousings, housingAt } from './etat';
 import { comfortFactDetail, housingFactKey, RESTORED } from './faits';
-import { placementRefusal, propsOnTop, snapCandidate } from './pose';
+import { autoFacing, placementRefusal, propsOnTop, snapCandidate } from './pose';
 import { HOUSING_TUNING } from './reglages';
 
 interface Ctx {
@@ -592,6 +592,7 @@ function decoIntent(sim: SimContext, player: PlayerIndex, ctx: Ctx, intent: Inte
       held.x = at.x;
       held.y = at.y;
       const turned = at.rotation !== held.rotation;
+      if (turned) held.turned = true;
       held.rotation = at.rotation;
       sim.touch('place');
       if (turned)
@@ -615,15 +616,22 @@ function decoIntent(sim: SimContext, player: PlayerIndex, ctx: Ctx, intent: Inte
         exclude.add(existing.id);
         for (const top of propsOnTop(sim.content, ctx.pstate, existing)) exclude.add(top.id);
       }
-      const refusal = placementRefusal({
+      const query = {
         content: sim.content,
         place: ctx.place,
         state: ctx.pstate,
         world: sim.world,
         housing: ctx.def,
-        candidate: held,
         exclude,
-      });
+      };
+      // Sauf si le joueur l'a tourné lui-même, un siège se tourne vers la table qu'il touche.
+      if (held.turned !== true) {
+        const faced = autoFacing({ ...query, candidate: held });
+        held.x = faced.x;
+        held.y = faced.y;
+        held.rotation = faced.rotation;
+      }
+      const refusal = placementRefusal({ ...query, candidate: held });
       if (refusal !== null) {
         refuse(sim, player, `deco-${refusal}`, held.prop);
         return;

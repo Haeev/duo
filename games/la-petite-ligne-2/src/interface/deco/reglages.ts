@@ -22,6 +22,16 @@ export interface DecoUiSettings {
   readonly noteMs: number;
   /** Clé de stockage local: la carte d'accueil a été vue sur cette machine. */
   readonly welcomeKey: string;
+  /**
+   * Onglets de l'inventaire: ils n'apparaissent qu'au-delà de `minTypes` types de meubles rangés
+   * (une dizaine, la maquette). Chaque onglet réunit des familles de pose (`familles.json`); un
+   * meuble d'une famille non listée tombe dans l'onglet `rest`. L'ordre est celui de l'écran.
+   */
+  readonly tabs: {
+    readonly minTypes: number;
+    readonly groups: readonly { readonly id: string; readonly families: readonly string[] }[];
+    readonly rest: string;
+  };
 }
 
 export const DECO_UI: DecoUiSettings = {
@@ -33,4 +43,18 @@ export const DECO_UI: DecoUiSettings = {
   noteMs: 4000,
   tagHeight: 1.2,
   welcomeKey: 'lpl2.deco.accueil-vu',
+  tabs: {
+    minTypes: 10,
+    groups: [
+      { id: 'seats', families: ['siege', 'banc'] },
+      { id: 'tables', families: ['table', 'chevet', 'plan-de-travail', 'poste', 'comptoir'] },
+      { id: 'storage', families: ['armoire', 'coffre', 'etal'] },
+      { id: 'room', families: ['lit', 'toilette', 'miroir'] },
+      {
+        id: 'decor',
+        families: ['mural', 'objet-pose', 'tapis', 'panneau', 'fete', 'exterieur'],
+      },
+    ],
+    rest: 'other',
+  },
 };

@@ -66,6 +66,12 @@ export interface HousingTuning {
     readonly sample: number;
   };
   /**
+   * Siège qui se tourne seul vers la table voisine à la pose (`faces` des familles de pose): le
+   * recouvrement minimal (m) le long du côté pour parler d'un vrai vis-à-vis, le même que le
+   * contrôle de cohérence de l'Atelier (`VIS_A_VIS` de `outils/lieu/coherence.ts`).
+   */
+  readonly facing: { readonly minOverlap: number };
+  /**
    * Fonctions de pièce des familles (`rooms`, `donnees-src/pose/fonctions.json`) que prend une pièce
    * de logement, d'après ce qu'elle permet d'installer (`unlocks`). `everyRoom`: celles de toute
    * pièce; `garden`: celles du jardin. Une famille sans `rooms` va partout.
@@ -95,6 +101,7 @@ export const HOUSING_TUNING: HousingTuning = {
   },
   dragSendMs: 100,
   support: { coverage: 0.5, probe: 0.1, sample: 0.25 },
+  facing: { minOverlap: 0.2 },
   roomFunctions: {
     // Une pièce où l'on range sert aussi d'atelier (l'établi de la maison du garde y va).
     byUnlock: { sleep: ['chambre'], cook: ['cuisine'], wash: ['salle-d-eau'], store: ['atelier'] },
