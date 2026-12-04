@@ -21,6 +21,8 @@ from atelier import Atelier, at, tirage
 
 COTES = {"sud": 0.0, "est": math.pi / 2, "nord": math.pi, "ouest": -math.pi / 2}
 """Lacet du repère de chaque façade: +z du mur vers le dehors."""
+VOISINE_DROITE = {"sud": "est", "est": "nord", "nord": "ouest", "ouest": "sud"}
+"""La façade qui fait l'angle droit d'une façade vue de dehors."""
 MARGE = 0.3
 """Distance minimale entre une ouverture et l'angle du bâtiment (la chaîne d'angle y est)."""
 
@@ -322,6 +324,8 @@ class Corps:
         self.cz = -emprise["profondeur"] / 2 + place["y"] + self.profondeur / 2
         self.niveaux = donnees.get("niveaux", 1)
         self.haut = donnees.get("hauteurMurs", hauteur_des_murs(self.niveaux))
+        # Plancher du premier étage: 2,3 m, sauf un rez-de-chaussée plus haut (atelier, forge).
+        self.plancher = donnees.get("hauteurRdc", 2.3)
         self.murs = donnees.get("murs", "pleins")
         self.finition = donnees.get("finition", "crepi")
         self.T = P.teintes(nuancier, self.finition, {**defaut_couleurs, **donnees.get("couleurs", {})})
@@ -330,6 +334,10 @@ class Corps:
         self.pente = toit.get("pente", 40)
         self.debord = toit.get("debord", 0.45)
         self.gouttieres = toit.get("gouttieres", True)
+        if isinstance(self.gouttieres, list):
+            for cote in self.gouttieres:
+                if cote not in COTES:
+                    raise FicheInvalide(f"gouttières: façade inconnue « {cote} »")
         if self.forme == "appentis":
             bas = toit.get("basVers", "sud")
             self.lacet = COTES[bas]
@@ -460,8 +468,12 @@ def _corps(s: Atelier, c: Corps, graine, economie, porte, porte_position, notice
     T = c.T
     # Tuiles à la taille de la référence; plus larges seulement si le budget l'exige.
     large = 1.0 + 0.3 * economie
+    gouttieres = c.gouttieres and c.murs == "pleins"
+    if isinstance(c.gouttieres, list):
+        # Gouttières sous certains égouts seulement: celui qu'un appentis prolonge n'en a pas.
+        gouttieres = {c.cote_du_toit(cote) for cote in c.gouttieres} if c.murs == "pleins" else False
     with s.groupe(at(c.cx, 0, c.cz, c.lacet)):
-        faite, descentes = R.toit(s, T, c.forme, c.long, c.portee, c.haut, c.pente, c.debord, graine, large, c.gouttieres and c.murs == "pleins")
+        faite, descentes = R.toit(s, T, c.forme, c.long, c.portee, c.haut, c.pente, c.debord, graine, large, gouttieres)
     c.faite = faite
 
     if c.murs == "poteaux":
@@ -553,7 +565,7 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
             if axes_rdc and not (_symetrique(xe) and _symetrique(axes_rdc)) and not all(any(abs(x - a) < 0.05 for a in axes_rdc) for e, x in zip(etage, xe) if "raison" not in e):
                 s.signalements.append(f"{ou} ({cle}): ouvertures ni alignées sur le rez-de-chaussée ni symétriques")
         for e, x in zip(etage, xe):
-            places.append((e, x, 2.3 * (k + 1)))
+            places.append((e, x, c.plancher + 2.3 * k))
     pignon = [_element(i) for i in niveaux.get("pignon", [])]
     _habiller(pignon, vues.get("pignon"), ou + " (pignon)")
     if pignon:
@@ -606,7 +618,10 @@ def _facade(s: Atelier, c: Corps, cote, longueur, graine, economie, porte, porte
     # Sous l'enduit, le soubassement monte d'une assise de plus: le pied du mur se lit mieux.
     P.moellons_bas(s, T, -longueur / 2, longueur / 2, graine, seuils, rangs=3 if c.finition == "crepi" and economie <= 1 else 2)
     droite = c.haut_a(cote, longueur / 2, longueur)
-    P.chaine_angle(s, T, longueur / 2, 0.58, droite - 0.12, graine)
+    # Le coin droit vu de dehors; contre un mur mitoyen (façade voisine sans mur), il n'y a pas
+    # d'angle, donc pas de chaîne.
+    if VOISINE_DROITE[cote] not in c.sans_mur:
+        P.chaine_angle(s, T, longueur / 2, 0.58, droite - 0.12, graine)
     ouvertures_interdites = list(interdits)
     c.ouvertures[cote] = list(interdits)
     # Les pièces posées sur le mur (horloge, escalier, contrefort) n'ont pas de pierre dessous.
@@ -795,10 +810,16 @@ def _option(s: Atelier, c: Corps, o: dict, graine, ident):
             crete = c.long if c.forme == "deux-pans" else max(0.0, c.long - c.portee)
             x = (o.get("position", 0.2) - 0.5) * crete
             dz = o.get("ecart", 0.55)
+            # Le conduit part d'un mètre sous le faîte; `sommet` (hauteur du haut de la maçonnerie)
+            # le monte pour un foyer qui tire fort (forge); `largeur` le long du faîtage,
+            # `profondeur` en travers.
+            haut = o["sommet"] - (c.faite - 1.0) if "sommet" in o else 1.9
+            if haut < 1.2:
+                raise FicheInvalide(f"{ident}: le sommet de la souche doit dépasser le faîte d'au moins 20 cm")
             with s.groupe(at(c.cx, 0, c.cz, c.lacet) @ at(x, c.faite + 0.9 - 1.9, -dz)):
-                P.cheminee_souche(s, T, 1.9, graine)
+                P.cheminee_souche(s, T, haut, graine, o.get("largeur", 0.66), o.get("profondeur", 0.66))
                 if o.get("fumee"):
-                    sommet(1.9 + 0.15)
+                    sommet(haut + 0.15)
     elif piece == "lucarne":
         m, cote, _l = mur()
         if c.profil(cote) is not None or (c.forme == "appentis" and c.cote_du_toit(cote) != "+z"):

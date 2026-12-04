@@ -2,37 +2,44 @@
   "schema": 1,
   "id": "forge",
   "nom": "la forge",
-  "detail": "pignon sur la route percé d'une grande baie ouverte, grosse cheminée de forge adossée au pignon nord",
+  "detail": "pignon sur la route percé d'une grande baie ouverte, chambre de Mado à l'étage (volets), grosse souche de forge au pignon nord au-dessus du foyer, cage d'escalier en appentis contre le flanc est, auvent de l'enclume à l'ouest",
   "emprise": {
+    "largeur": 7,
+    "profondeur": 6
+  },
+  "place": {
+    "x": 0,
+    "y": 0,
     "largeur": 6,
     "profondeur": 6
   },
-  "niveaux": 1,
-  "hauteurMurs": 3.4,
+  "niveaux": 2,
+  "hauteurMurs": 5.8,
+  "hauteurRdc": 3.2,
   "finition": "pierre",
   "couleurs": {
     "murs": "pierre",
     "toit": "lauze",
     "porte": "bois_sombre",
-    "menuiseries": "bois_sombre"
+    "menuiseries": "bois_sombre",
+    "volets": "sauge"
   },
   "toit": {
     "forme": "deux-pans",
     "pente": 35,
-    "faitage": "nord-sud"
+    "faitage": "nord-sud",
+    "gouttieres": ["ouest"]
   },
   "porte": {
     "facade": "sud",
-    "position": 0.5,
+    "position": 0.4286,
     "modele": "baie",
     "largeur": 2.6
   },
   "facades": {
     "sud": {
-      "rdc": ["porte"]
-    },
-    "est": {
-      "rdc": ["fenetre-nue"]
+      "rdc": ["porte"],
+      "etage": ["fenetre"]
     },
     "ouest": {
       "rdc": ["fenetre-nue"]
@@ -41,10 +48,58 @@
   "options": [
     {
       "piece": "cheminee",
-      "forme": "four",
-      "facade": "nord",
-      "position": 0.5,
+      "forme": "souche",
+      "position": 0.89,
+      "ecart": 0,
+      "largeur": 0.9,
+      "profondeur": 1.2,
+      "sommet": 9.6,
       "fumee": true
+    },
+    {
+      "piece": "auvent",
+      "facade": "ouest",
+      "position": 0.58,
+      "largeur": 2.6,
+      "profondeur": 1.1,
+      "accroche": 3.0
+    }
+  ],
+  "annexes": [
+    {
+      "nom": "cage d'escalier",
+      "place": {
+        "x": 6,
+        "y": 0,
+        "largeur": 1,
+        "profondeur": 6
+      },
+      "niveaux": 1,
+      "hauteurMurs": 4.75,
+      "finition": "pierre",
+      "toit": {
+        "forme": "appentis",
+        "pente": 35,
+        "basVers": "est"
+      },
+      "sansMur": ["ouest"],
+      "facades": {
+        "est": {
+          "rdc": [
+            {
+              "type": "porte-service",
+              "position": 0.2,
+              "raison": "au pied de la volée, qui monte du sud vers le nord: Mado rentre chez elle sans traverser l'atelier fermé"
+            },
+            {
+              "type": "petite-fenetre",
+              "position": 0.62,
+              "bas": 3.0,
+              "raison": "le jour de l'escalier, à mi-volée, à hauteur des yeux de qui monte (marches à 2,2 m de là)"
+            }
+          ]
+        }
+      }
     }
   ]
 }

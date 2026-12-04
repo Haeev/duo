@@ -513,17 +513,21 @@ def chapeau_de_cheminee(s: Atelier, T, largeur, profondeur, graine=0, debord=0.1
     s.box(long + 0.03, 0.05, 0.07, at(0, base + fleche + 0.035, 0), "metal", fonce(T.zinc, 0.8), tremble=0.002, sans="y-")
 
 
-def cheminee_souche(s: Atelier, T, hauteur=1.9, graine=0):
+def cheminee_souche(s: Atelier, T, hauteur=1.9, graine=0, largeur=0.66, profondeur=0.66):
     """Souche de cheminée maçonnée: couronne de pierres, dalle de couverture, chapeau de tôle
     sur ses quatre pieds. Origine: axe de la souche, `hauteur` sous son sommet (elle part de
-    sous le toit)."""
-    s.box(0.66, hauteur, 0.66, at(0, hauteur / 2, 0), T.mur_mat if T.mur_mat != "bardage" else "moellon", T.mur[0] if T.mur_mat != "bardage" else T.pierre[1], tremble=0.03, sans="y-y+")
+    sous le toit). `largeur` le long de x, `profondeur` le long de z (0,66 m: un foyer de
+    maison; une forge tire plus large)."""
+    s.box(largeur, hauteur, profondeur, at(0, hauteur / 2, 0), T.mur_mat if T.mur_mat != "bardage" else "moellon", T.mur[0] if T.mur_mat != "bardage" else T.pierre[1], tremble=0.03, sans="y-y+")
     for i in range(4):
         a = i * math.pi / 2
-        s.box(0.5, 0.2, 0.2, at(math.sin(a) * 0.27, hauteur - 0.05, math.cos(a) * 0.27, a), "pierre", T.pierre[i], tremble=0.015, sans="y-")
-    s.box(0.86, 0.1, 0.86, at(0, hauteur + 0.1, 0, 0.05), "pierre", T.pierre[2], tremble=0.02, sans="y-")
+        # Pierres de couronne: le long de chaque face, 8 cm en retrait des angles.
+        long = round((largeur if i % 2 == 0 else profondeur) - 0.16, 4)
+        r = round((profondeur if i % 2 == 0 else largeur) / 2 - 0.06, 4)
+        s.box(long, 0.2, 0.2, at(math.sin(a) * r, hauteur - 0.05, math.cos(a) * r, a), "pierre", T.pierre[i], tremble=0.015, sans="y-")
+    s.box(round(largeur + 0.2, 4), 0.1, round(profondeur + 0.2, 4), at(0, hauteur + 0.1, 0, 0.05), "pierre", T.pierre[2], tremble=0.02, sans="y-")
     with s.groupe(at(0, hauteur + 0.15, 0)):
-        chapeau_de_cheminee(s, T, 0.6, 0.6, graine)
+        chapeau_de_cheminee(s, T, round(largeur - 0.06, 4), round(profondeur - 0.06, 4), graine)
 
 
 def cheminee_de_four(s: Atelier, T, hauteur=6.0, graine=0, epaule=2.3):
