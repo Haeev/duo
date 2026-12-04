@@ -204,6 +204,11 @@ export const INK_SETTINGS = {
   buildingLights: {
     /** Durée de l'allumage ou de l'extinction d'un bâtiment (s). */
     fadeSeconds: 2.5,
+    /**
+     * Saut du temps du jeu (minutes) au-delà duquel l'éclairage prend son état d'un coup, sans
+     * fondu: réveil, partie rechargée, moment imposé par l'Atelier.
+     */
+    snapMinutes: 20,
     /** Activités de planning où l'habitant dort (en plus d'une ligne tenue dans un lit). */
     asleep: ['dormir'] as readonly string[],
     /**
@@ -621,6 +626,54 @@ export const INK_SETTINGS = {
       wall: '#3e342c',
       ceilingColor: '#241b16',
       coalCore: '#ffd27a',
+      /**
+       * Masses de l'atelier peintes devant le fond (revue n° 4: un dégradé uni ne disait pas
+       * « forge »), en boîtes plates dans le repère de la baie: aucun triangle ni lecture de
+       * texture, quelques opérations sur les seuls points du fond de baie. `u`: milieu en travers
+       * (m, positif à gauche vu du dehors), `halfWidth`; `back`: distance de leur face avant au
+       * fond (m), `depth`: épaisseur; `y`: bas et haut (m). Éclairées par le seul foyer (face
+       * avant à contre-jour: une silhouette sombre sur le fond rougeoyant). Le foyer garde ses
+       * braises sur le dessus (`coalTop`); la hotte se rétrécit vers le haut (`narrow`: demi-
+       * largeur en haut); l'enclume, entre foyer et porte, porte une ombre sur le sol devant la
+       * baie (seule silhouette que la caméra du jeu voie, de biais et de haut). Mesures prises à
+       * l'intérieur de la forge d'Aubrune (foyer et hotte contre le mur du fond dans l'axe de la
+       * porte, enclume à 2,5 m du seuil et 1 m à l'ouest).
+       */
+      mass: {
+        u: 0,
+        halfWidth: 0.5,
+        back: 0.92,
+        depth: 0.92,
+        y: [0, 0.78] as const,
+        color: '#4a382c',
+        coalTop: 0.06,
+      },
+      hood: {
+        u: 0,
+        halfWidth: 0.75,
+        narrow: 0.32,
+        back: 0.8,
+        depth: 0.8,
+        y: [1.8, 3.2] as const,
+        color: '#3e2f25',
+      },
+      anvil: {
+        u: 1,
+        halfWidth: 0.32,
+        back: 2.85,
+        depth: 0.5,
+        y: [0, 0.8] as const,
+        color: '#342b26',
+        /** Billot: hauteur (m) et demi-largeur, plus étroit que l'enclume posée dessus. */
+        foot: [0.55, 0.17] as const,
+      },
+      /** Part de la lumière du foyer reçue par le dessus d'une masse, et par ses faces à contre-jour. */
+      topLit: 0.6,
+      backLit: 0.3,
+      /** Part de la lumière du foyer gardée dans l'ombre d'une masse (lueur diffuse de la pièce). */
+      shadowKeep: 0.3,
+      /** Hauteur des flammes au-dessus du point du foyer (m): d'où partent les ombres des masses. */
+      flameAbove: 0.6,
     },
     /**
      * Flaque posée devant la baie d'un foyer (`lumieres.flaque` de la fiche): part de sa force en

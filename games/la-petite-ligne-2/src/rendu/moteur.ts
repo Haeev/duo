@@ -60,6 +60,7 @@ import {
   type InkLights,
   inkTag,
   KIND,
+  type Lamp,
   LAYER,
   type RenderStyle,
 } from './encre/index';
@@ -79,7 +80,9 @@ import {
   type BuildingLight,
   buildingFinder,
   buildingLights,
+  fadeStep,
   gameLightSheets,
+  isRoomUnlit,
   type LitSpot,
 } from './lieu/eclairage';
 import { type TileStats, TiledPlace } from './lieu/grand-lieu';
@@ -429,6 +432,9 @@ class Engine implements GameRenderer {
   /** Bâtiments éclairés de l'intérieur: recalculés quand la minute du jeu change. */
   private litBuildings: ReadonlyMap<string, BuildingLight> = new Map();
   private litMinute = Number.NaN;
+  /** Pièce et minute dont l'allumage des lampes a été relu (`lightRoom`), et leur liste. */
+  private roomLitKey = '';
+  private roomLitLamps: readonly Lamp[] | null = null;
   private litFinder: ((x: number, y: number) => LitSpot | null) | null = null;
   private lampHosts: readonly LampHost[] = [];
   private indoor = false;
@@ -853,6 +859,8 @@ class Engine implements GameRenderer {
     const tiled = this.tiled;
     if (tiled === null || this.ink === null || place === undefined) return;
     const minute = Math.floor(world.minutes) + world.common.day * 1440;
+    // Après un saut du temps, l'éclairage prend tout de suite son état (`fadeStep`).
+    const step = fadeStep(this.litMinute, minute, dt);
     if (minute !== this.litMinute) {
       this.litMinute = minute;
       this.litFinder ??= buildingFinder(place);
@@ -864,9 +872,24 @@ class Engine implements GameRenderer {
         this.litFinder,
       );
     }
-    tiled.lightBuildings(this.litBuildings, dt);
+    tiled.lightBuildings(this.litBuildings, step);
     for (const lamp of this.lights?.lamps ?? [])
       if (lamp.follows !== undefined) lamp.share = tiled.buildingShare(lamp.follows);
+  }
+
+  /**
+   * Lampes de la pièce affichée: éteintes si la pièce ne s'éclaire pas (`isRoomUnlit`: pas encore
+   * bâtie, ou toutes ses entrées fermées). Relu quand la minute du jeu ou la pièce change.
+   */
+  private lightRoom(room: string, world: ReadonlyWorld, place: PlaceContent | undefined): void {
+    const lamps = this.lights?.lamps;
+    if (place === undefined || lamps === undefined) return;
+    const key = `${room}@${String(Math.floor(world.minutes) + world.common.day * 1440)}`;
+    if (key === this.roomLitKey && lamps === this.roomLitLamps) return;
+    this.roomLitKey = key;
+    this.roomLitLamps = lamps;
+    const share = isRoomUnlit({ content: this.options.view.content, world }, place, room) ? 0 : 1;
+    for (const lamp of lamps) lamp.share = share;
   }
 
   /**
@@ -1374,6 +1397,7 @@ class Engine implements GameRenderer {
     if (room !== null) {
       this.tiled?.viewRoom(this.toCamera);
       if (this.tiled !== null) place.cutDoors(this.toCamera, ROOM_SETTINGS.frontDot);
+      this.lightRoom(room, world, placeContent);
     } else {
       this.tiled?.update(
         dt,

@@ -18,6 +18,7 @@
  */
 import * as v from 'valibot';
 import type { PlaceContent } from '../../donnees/charger';
+import type { DoorDef } from '../../donnees/schemas/lieu';
 import type { HearthPool, LIT_BY_ACTIVITY, LIT_LEVELS } from '../../donnees/schemas/batiment';
 import {
   BuildingLightingSchema,
@@ -26,6 +27,8 @@ import {
 } from '../../donnees/schemas/batiment';
 import { isTrading } from '../../simulation/commerces/prix';
 import { currentEntry, goalOf, inRange, type Look } from '../../simulation/habitants/planning';
+import { roomAt, roomState } from '../../simulation/logement/pose';
+import { evaluateAll } from '../../simulation/regles/conditions';
 import { firePhase, hex } from '../encre/couches';
 import type { Lamp, WindowLight } from '../encre/matiere';
 import { INK_SETTINGS } from '../encre/reglages';
@@ -279,6 +282,64 @@ export function buildingLights(
   for (const [id, shown] of states)
     if (sheets.get(id)?.darkStates.has(shown) === true) out.delete(id);
   return out;
+}
+
+/**
+ * Pas de temps du fondu de l'éclairage des bâtiments: `dt` d'ordinaire; infini après un saut du
+ * temps du jeu de plus de `snapMinutes` (réveil, partie rechargée, moment choisi dans l'Atelier),
+ * pour que l'éclairage prenne tout de suite son état. Sans cela, une forge éteinte depuis une
+ * heure rougeoyait encore sans sa flaque (revue n° 4, N2). `previous` NaN: première image.
+ */
+export function fadeStep(
+  previous: number,
+  minute: number,
+  dt: number,
+  settings: LightSettings = INK_SETTINGS.buildingLights,
+): number {
+  return !Number.isNaN(previous) && Math.abs(minute - previous) > settings.snapMinutes
+    ? Number.POSITIVE_INFINITY
+    : dt;
+}
+
+/**
+ * Une pièce dont les appliques restent éteintes (revue n° 4, N3: personne n'allume les lampes
+ * d'une pièce où personne ne peut entrer). Deux règles lues dans les données, aucune pièce nommée:
+ * 1. Elle n'existe pas encore: une pièce de logement à l'état `absent` la couvre (étage à rebâtir).
+ * 2. Toutes ses entrées sont fermées: chaque porte d'une autre pièce qui y mène a des conditions
+ *    (`opens`) non remplies; une porte vers le dehors compte par ses propres conditions.
+ * Une pièce sans aucune porte reste éclairée (pièce de démonstration, décor).
+ */
+export function isRoomUnlit(look: Look, place: PlaceContent, roomId: string): boolean {
+  const room = place.interiors.find((r) => r.id === roomId);
+  if (room === undefined) return false;
+  const cx = room.at.x + room.width / 2;
+  const cy = room.at.y + room.height / 2;
+  const state = look.world.places[look.world.common.place];
+  for (const housing of Object.values(place.housings)) {
+    const area = roomAt(housing, cx, cy);
+    if (area !== null && roomState(area, state?.housing?.[housing.id]) === 'absent') return true;
+  }
+  const own = room.doors ?? {};
+  const ids = new Set(Object.keys(own));
+  const rules = { world: look.world, content: look.content, actor: null };
+  const opens = (door: DoorDef): boolean =>
+    door.opens === undefined || evaluateAll(rules, door.opens);
+  let ways = 0;
+  for (const other of place.interiors) {
+    if (other.id === roomId) continue;
+    for (const door of Object.values(other.doors ?? {})) {
+      if (!ids.has(door.to)) continue;
+      ways += 1;
+      if (opens(door)) return false;
+    }
+  }
+  const inside = new Set(place.interiors.flatMap((r) => Object.keys(r.doors ?? {})));
+  for (const door of Object.values(own)) {
+    if (inside.has(door.to)) continue;
+    ways += 1;
+    if (opens(door)) return false;
+  }
+  return ways > 0;
 }
 
 /** Flaque d'un foyer: une lampe dont on règle la part (`share`) d'après le travail au foyer. */

@@ -382,3 +382,11 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - `blendAmbiances` rend les tableaux du livre tels quels aux bornes: écrire dans des tableaux propres, jamais dans ceux de l'ambiance.
 - Mesurer appels et triangles d'une vue de l'Atelier: trouver le port Vite de la session (celui qui sert le `src` de sa copie, par `curl`), puis Playwright (`@playwright/test`, `executablePath: '/opt/pw-browsers/chromium'`) sur `atelier.html`: `atelier.voir(...)`, `atelier.pret()`, `atelierPilote.mesures()`.
 - Avant et après sans `git stash`: `git diff --output=<patch>`, puis `git apply -R` et `git apply` en commandes séparées (une commande composée qui nomme git est refusée dans la copie isolée).
+
+## Revue n° 4: forge, pièces vides, losanges, lune (vérifié le 2026-12-05)
+
+- Port de la page de l'Atelier: `pnpm atelier page` le donne (le port de `.atelier/session.json` est celui du pilote, pas de Vite). Sonde utile: envelopper `InkKit.prototype.frame` (`await import('/src/rendu/encre/index.ts')`) reçoit `scene` et le kit (`this.lamps`, `this.uniforms`): cacher des maillages par nom, ou neutraliser un uniforme en remplaçant la méthode `set` de son vecteur (l'ambiance le réécrit à chaque image).
+- Avant de corriger un défaut de revue, le reproduire et isoler sa source: les « losanges de cailloux du sol » de la revue n° 4 étaient les éclats de la couche `face` (pierre) et les noeuds de `grain` (bois), peints dans les textures des murs et des aubes (preuve: `uDetail.x` à 0 les efface, cacher le sol non).
+- Fondu de 2,5 s de l'éclairage des bâtiments: une capture de l'Atelier à 21 h juste après une vue de midi montrait la forge encore allumée sans flaque. Mado quitte la forge à 20 h. Corrigé par `fadeStep` (saut de plus de `snapMinutes`: éclairage pris d'un coup).
+- Vue du jeu à travers une baie: seul le sol des 1,6 premiers mètres se voit; ce qu'on peint au fond (foyer, hotte) ne se lit que dans les vues basses. Pour la caméra du jeu, une ombre portée sur le sol (enclume vers le seuil) est le seul levier, et encore selon la géométrie.
+- Rayon dans une boîte en repère de baie (u, y, profondeur): la pente en profondeur vaut 1, l'entrée dans la tranche avant est la face avant elle-même; `half` est réservé en GLSL ES 3.0 (encore).

@@ -856,7 +856,55 @@ const vec3Of = (color: string): string =>
  * le jour qui entre par la baie (le ton d'ombre de l'ambiance, éteint en profondeur) et la lueur du
  * foyer, posé au fond face à la baie. Les braises du fond rougissent toujours un peu (feu couvert).
  */
+/** Une masse de l'atelier (`hearthRoom.mass`, `hood`, `anvil`): coins bas et haut (u, y, d). */
+function roomBoxGlsl(box: {
+  readonly u: number;
+  readonly halfWidth: number;
+  readonly back: number;
+  readonly depth: number;
+  readonly y: readonly [number, number];
+}): { lo: string; hi: string } {
+  const far = R.reveal + R.depth;
+  return {
+    lo: `vec3(${(box.u - box.halfWidth).toFixed(3)}, ${box.y[0].toFixed(3)}, ${(far - box.back).toFixed(3)})`,
+    hi: `vec3(${(box.u + box.halfWidth).toFixed(3)}, ${box.y[1].toFixed(3)}, ${(far - box.back + box.depth).toFixed(3)})`,
+  };
+}
+const MASS = roomBoxGlsl(R.mass);
+const HOOD = roomBoxGlsl(R.hood);
+const ANVIL = roomBoxGlsl(R.anvil);
+
 const HEARTH_ROOM = /* glsl */ `
+// Entrée du rayon q0 + d (du, dy, 1) dans une boîte (repère de la baie: u, y, profondeur d),
+// au-delà de dMin; rend la profondeur d'entrée (1e3 si manquée) et la face touchée (0 avant,
+// 1 dessus, 2 flanc).
+float roomBox(vec3 q0, float du, float dy, vec3 lo, vec3 hi, float dMin, out float face) {
+  face = 0.0;
+  vec2 su = abs(du) > 1e-4 ? vec2((lo.x - q0.x) / du, (hi.x - q0.x) / du) : vec2(-1e3, 1e3);
+  vec2 sy = abs(dy) > 1e-4 ? vec2((lo.y - q0.y) / dy, (hi.y - q0.y) / dy) : vec2(-1e3, 1e3);
+  if (abs(du) <= 1e-4 && (q0.x < lo.x || q0.x > hi.x)) return 1e3;
+  vec2 u = vec2(min(su.x, su.y), max(su.x, su.y));
+  vec2 y = vec2(min(sy.x, sy.y), max(sy.x, sy.y));
+  float enter = max(max(u.x, y.x), lo.z);
+  float leave = min(min(u.y, y.y), hi.z);
+  if (enter > leave || enter < dMin) return 1e3;
+  face = enter == lo.z ? 0.0 : (enter == y.x ? 1.0 : 2.0);
+  return enter;
+}
+
+// Le segment a -> b traverse-t-il la boîte (lo, hi) ? (ombre d'une masse sur le sol)
+float roomBlocked(vec3 a, vec3 b, vec3 lo, vec3 hi) {
+  vec3 r = b - a;
+  vec3 inv = 1.0 / (r + vec3(1e-5));
+  vec3 t1 = (lo - a) * inv;
+  vec3 t2 = (hi - a) * inv;
+  vec3 tn = min(t1, t2);
+  vec3 tf = max(t1, t2);
+  float enter = max(max(tn.x, tn.y), max(tn.z, 0.0));
+  float leave = min(min(tf.x, tf.y), min(tf.z, 1.0));
+  return step(enter, leave);
+}
+
 vec3 hearthRoom(vec3 p, vec3 N, vec3 glow, float on) {
   vec2 n = normalize(N.xz + vec2(1e-5, 0.0));
   vec2 t = vec2(-n.y, n.x);
@@ -904,6 +952,43 @@ vec3 hearthRoom(vec3 p, vec3 N, vec3 glow, float on) {
       coal = 1.0 - smoothstep(0.6, 1.0, length(c));
     }
   }
+  // Masses de l'atelier devant les murs: foyer, hotte (rétrécie vers le haut), enclume.
+  vec3 q0 = vec3(u0, y0, 0.0);
+  float boxFace = 0.0;
+  float shape = 0.0;
+  float hitFace = 0.0;
+  float dBox = roomBox(q0, du, dy, ${MASS.lo}, ${MASS.hi}, E, hitFace);
+  if (dBox < d) {
+    d = dBox;
+    shape = 1.0;
+    boxFace = hitFace;
+    albedo = ${vec3Of(R.mass.color)};
+  }
+  dBox = roomBox(q0, du, dy, ${HOOD.lo}, ${HOOD.hi}, E, hitFace);
+  if (dBox < d) {
+    float rise = clamp((y0 + dy * dBox - ${R.hood.y[0].toFixed(3)}) / ${(R.hood.y[1] - R.hood.y[0]).toFixed(3)}, 0.0, 1.0);
+    float across = mix(${R.hood.halfWidth.toFixed(3)}, ${R.hood.narrow.toFixed(3)}, rise);
+    if (abs(u0 + du * dBox - ${R.hood.u.toFixed(3)}) < across) {
+      d = dBox;
+      shape = 2.0;
+      boxFace = hitFace;
+      albedo = ${vec3Of(R.hood.color)};
+    }
+  }
+  dBox = roomBox(q0, du, dy, ${ANVIL.lo}, ${ANVIL.hi}, E, hitFace);
+  // L'enclume sur son billot, plus étroit qu'elle.
+  if (dBox < d && y0 + dy * dBox < ${R.anvil.foot[0].toFixed(3)}
+      && abs(u0 + du * dBox - ${R.anvil.u.toFixed(3)}) > ${R.anvil.foot[1].toFixed(3)}) dBox = 1e3;
+  if (dBox < d) {
+    d = dBox;
+    shape = 3.0;
+    boxFace = hitFace;
+    albedo = ${vec3Of(R.anvil.color)};
+  }
+  if (shape > 0.5) {
+    coal = 0.0;
+    face = 0.5;
+  }
   vec3 q = vec3(u0 + du * d, y0 + dy * d, d);
   vec3 hearth = vec3(0.0, ${R.hearthHeight.toFixed(3)}, E + ${(R.depth - R.hearthOut).toFixed(3)});
   // Le foyer est large: sa lumière tient d'un mur à l'autre et ne faiblit qu'en venant vers la baie
@@ -913,6 +998,22 @@ vec3 hearthRoom(vec3 p, vec3 N, vec3 glow, float on) {
   vec3 day = uShade * (face * ${R.day.toFixed(3)}) * exp(-max(d - 0.1, 0.0) * ${R.dayFall.toFixed(3)});
   // Saturation douce vers le plafond: le dégradé se lit encore près du feu.
   float heat = ${R.cap.toFixed(3)} * (1.0 - exp(-on * fall * ${(R.gain / R.cap).toFixed(3)}));
+  if (shape > 0.5) {
+    // Une masse: sa face avant et ses flancs tournent le dos au feu (contre-jour); seul un dessus
+    // proche du foyer le reçoit. Le dessus du foyer porte ses braises.
+    heat *= boxFace > 0.5 && boxFace < 1.5 ? ${R.topLit.toFixed(3)} : ${R.backLit.toFixed(3)};
+    coal = shape < 1.5 && boxFace > 0.5 && boxFace < 1.5
+      && q.y > ${(R.mass.y[1] - R.mass.coalTop).toFixed(3)} ? 1.0 : 0.0;
+  } else if (d == dFloor && d > E) {
+    // Sol de l'atelier: l'enclume et le foyer lui cachent une part du feu (vu depuis le haut des
+    // flammes, au-dessus des braises). L'ombre de l'enclume s'allonge jusqu'au seuil: c'est la
+    // silhouette que la caméra du jeu, qui ne voit que le sol derrière la baie, peut lire.
+    vec3 flame = hearth + vec3(0.0, ${R.flameAbove.toFixed(3)}, 0.0);
+    float hidden = max(
+      roomBlocked(q, flame, ${ANVIL.lo}, ${ANVIL.hi}),
+      roomBlocked(q, flame, ${MASS.lo}, ${MASS.hi}));
+    heat *= mix(1.0, ${R.shadowKeep.toFixed(3)}, hidden);
+  }
   vec3 color = albedo * (day + glow * heat);
   // Le trait de l'arête où l'embrasure débouche dans l'atelier.
   color = mix(color, uInk, (1.0 - smoothstep(0.0, 0.03, abs(dT - E))) * 0.8);
