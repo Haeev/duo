@@ -30,6 +30,7 @@ import numpy as np
 
 from amenagements import _modele, _table, barre, boite, colonne, glace_reflet, orientees, prisme
 from formes import Atelier, at, entre, penche, ton
+from decor_bourg import DECOR_BOURG
 from quilles import QUILLES
 from trophees import TROPHEES
 
@@ -1333,6 +1334,8 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
         _leviers(s, ctx)
     elif sorte == "meules":
         _meules(s, ctx)
+    elif sorte in DECOR_BOURG:
+        DECOR_BOURG[sorte](s, ctx)
     elif sorte in TROPHEES:
         TROPHEES[sorte](s, ctx)
     elif sorte in QUILLES:
