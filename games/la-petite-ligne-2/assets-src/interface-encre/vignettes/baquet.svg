@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-trait="5.2" data-pas="0.6" data-tremble="0.35" data-halo="3.6">
+  <!-- Baquet: cuve ronde de douelles cerclée de fer, deux oreilles de prise, eau claire (le baquet de la maison). -->
+  <g>
+    <path d="M6 44 Q4 38 10 38 L14 44 Z" fill="#8C5A35" data-w="0.6"/>
+    <path d="M90 44 Q92 38 86 38 L82 44 Z" fill="#8C5A35" data-w="0.6"/>
+    <path id="cuve" d="M12 42 Q48 34 84 42 L77 84 Q48 94 19 84 Z" fill="#8C5A35"/>
+    <path data-clip="cuve" data-w="0" d="M60 32 Q74 82 20 94 L96 96 L96 32 Z" fill="#4F3626"/>
+    <path data-clip="cuve" data-w="0" d="M16 46 L23 46 L26 82 L21 80 Z" fill="#A87A46"/>
+    <g data-clip="cuve" data-w="0.4" fill="none" stroke="#000">
+    <path d="M30 44 L32 90 M48 42 L48 92 M66 44 L64 90"/>
+    </g>
+    <path d="M12 50 Q48 59 84 50 L83 54 Q48 63 13 54 Z" fill="#8C8E91" data-w="0.5"/>
+    <path d="M12 64 Q48 73 84 64 L83 68 Q48 77 13 68 Z" fill="#8C8E91" data-w="0.5"/>
+    <path d="M12 78 Q48 87 84 78 L83 82 Q48 91 13 82 Z" fill="#8C8E91" data-w="0.5"/>
+    <ellipse cx="48" cy="42" rx="36" ry="9" fill="#A87A46" data-w="0.7"/>
+    <ellipse id="eau" cx="48" cy="43" rx="31" ry="6.5" fill="#6EA9AD" data-w="0.4"/>
+    <path data-clip="eau" data-w="0" d="M30 32 L90 32 L90 52 L40 52 Q66 46 30 32 Z" fill="#43737A"/>
+    <g data-teinte="#9FD0CF" data-w="0.35" fill="none" stroke="#000">
+    <path d="M26 42 Q34 40 42 41 M50 45 Q56 44 62 45"/>
+    </g>
+    <g data-w="0.35" fill="none" stroke="#000">
+    <path d="M64 84 l4 -4 M69 84 l4 -4"/>
+    </g>
+  </g>
+</svg>

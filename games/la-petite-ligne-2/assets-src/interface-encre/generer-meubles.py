@@ -274,6 +274,24 @@ def baquet():
     return s
 
 
+def baquet_rond():
+    """Baquet de la maison: cuve ronde de douelles, trois cercles de fer, deux oreilles de prise, eau claire (comme `wash-tub`)."""
+    c, f = CHENE, FER
+    s = '<path d="M6 44 Q4 38 10 38 L14 44 Z" fill="#8C5A35" data-w="0.6"/><path d="M90 44 Q92 38 86 38 L82 44 Z" fill="#8C5A35" data-w="0.6"/>'
+    s += f'<path id="cuve" d="M12 42 Q48 34 84 42 L77 84 Q48 94 19 84 Z" fill="{c[1]}"/>'
+    s += shade_clip('cuve', 'M60 32 Q74 82 20 94 L96 96 L96 32 Z', c[2])
+    s += shade_clip('cuve', 'M16 46 L23 46 L26 82 L21 80 Z', c[0])
+    s += f'<g data-clip="cuve" data-w="0.4" fill="none" stroke="#000"><path d="M30 44 L32 90 M48 42 L48 92 M66 44 L64 90"/></g>'
+    for yy in (50, 64, 78):
+        s += f'<path d="M12 {yy} Q48 {yy + 9} 84 {yy} L83 {yy + 4} Q48 {yy + 13} 13 {yy + 4} Z" fill="{f[0]}" data-w="0.5"/>'
+    s += f'<ellipse cx="48" cy="42" rx="36" ry="9" fill="{c[0]}" data-w="0.7"/>'
+    s += '<ellipse id="eau" cx="48" cy="43" rx="31" ry="6.5" fill="#6EA9AD" data-w="0.4"/>'
+    s += shade_clip('eau', 'M30 32 L90 32 L90 52 L40 52 Q66 46 30 32 Z', '#43737A')
+    s += '<g data-teinte="#9FD0CF" data-w="0.35" fill="none" stroke="#000"><path d="M26 42 Q34 40 42 41 M50 45 Q56 44 62 45"/></g>'
+    s += hatch(64, 84, 2, 5, 4)
+    return s
+
+
 def buffet():
     c = NOYER
     s = box(6, 36, 70, 48, c, 'caisse', grain='M12 74 Q24 70 34 74 M48 76 Q58 72 70 76')
@@ -500,6 +518,7 @@ ALL = {
     'coffre-deco-essai': ('Coffre de chêne: couvercle plat, panneaux sculptés, coins et moraillon de laiton.', coffre_chene),
     'table-a-manger': ('Table à manger: nappe à carreaux rouges, bol et pichet: la table où l\'on mange.', table_manger),
     'table-essai': ('Table de ferme: longue table de chêne nue, plateau épais aux planches visibles, pieds tournés.', table_ferme),
+    'baquet': ('Baquet: cuve ronde de douelles cerclée de fer, deux oreilles de prise, eau claire (le baquet de la maison).', baquet_rond),
     'baquet-essai': ('Baquet: cuve de douelles cerclée de fer, oreilles de prise, eau claire.', baquet),
     'buffet-essai': ('Buffet bas: deux tiroirs, deux portes, boutons de laiton; bol et carafe posés dessus.', buffet),
     'cadre-essai': ('Cadre du quai: cadre doré suspendu, tableau d\'un quai au crépuscule avec ses rails.', cadre),

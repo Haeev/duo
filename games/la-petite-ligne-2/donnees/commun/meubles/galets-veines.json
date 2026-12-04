@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "galets-veines",
   "name": "Galets veinés",
-  "model": "stone-c",
+  "model": "veined-pebbles",
   "size": {
     "w": 1,
     "h": 1

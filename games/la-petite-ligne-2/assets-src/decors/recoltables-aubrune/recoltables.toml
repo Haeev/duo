@@ -170,6 +170,16 @@ cendre = ["#9A938B", "#B1AAA1"]
 peint_vert = ["#557C69"]
 peint_rouge = ["#B0604C"]
 peint_bleu = ["#7C9DB0"]
+peint_jaune = ["#E3C24A", "#EBCF62"]
+plume_heron = ["#A9B6C2", "#8795A3", "#C4CDD4"]
+os_plume = ["#E8E0CC"]
+herbe_berge = ["#8FAE5B", "#7FA04D"]
+coquille_greve = ["#F1E3C6", "#E0CDA6", "#D4B98C"]
+gravier_berge = ["#B8AD98", "#A89E8A"]
+moule = ["#3E4650", "#4B5560"]
+nacre = ["#E6E2EC"]
+limnee = ["#C9A66B", "#B8935A", "#D4B47C"]
+galet_veine = ["#7E838C", "#8C9096", "#6F747C"]
 peint_creme = ["#E6D6B2"]
 peint_rose = ["#D9919F"]
 creme = ["#F3EDE0"]
@@ -1434,6 +1444,78 @@ famille = "mobilier"
 sorte = "baignoire"
 graine = 1367
 pourquoi = "baignoire sur pieds de fonte: robinet en col de cygne et ses deux croisillons, bonde sous le bec (aucune fiche ne la pose encore)"
+
+
+# Baquet, nichoir, poteau, boîte aux lettres et trouvailles de berge (plan de fin, lots 3.9 et 3.12).
+[[modeles]]
+id = "wash-tub"
+famille = "mobilier"
+sorte = "baquet-rond"
+graine = 1511
+pourquoi = "baquet de bois cerclé de fer (80 cm, 45 cm de haut, une case): on se lave à genoux ou debout, il reste sous le genou; l'eau à 11 cm sous la lèvre"
+
+[[modeles]]
+id = "nichoir"
+famille = "mobilier"
+sorte = "nichoir"
+graine = 1513
+pourquoi = "nichoir de planches sur son piquet (1,64 m): hors de portée des chats, toit à deux pentes qui jette l'eau, trou d'envol sur le pignon"
+
+[[modeles]]
+id = "fingerpost"
+famille = "mobilier"
+sorte = "poteau-indicateur"
+graine = 1517
+pourquoi = "poteau indicateur de carrefour (2,3 m): les bras se lisent à hauteur d'yeux, le plus long en haut, pointus vers la route qu'ils nomment"
+
+[[modeles]]
+id = "letter-box"
+famille = "mobilier"
+sorte = "boite-aux-lettres"
+graine = 1519
+pourquoi = "boîte aux lettres jaune sur son piquet: fente à 1,10 m (la main du facteur et celle d'un enfant), plaque du nom au-dessus"
+
+[[modeles]]
+id = "heron-feathers"
+famille = "mobilier"
+sorte = "plumes-heron"
+graine = 1521
+pourquoi = "trois plumes de héron gris dans l'herbe de la berge (ramassables à la touche d'action)"
+
+[[modeles]]
+id = "shore-shells"
+famille = "mobilier"
+sorte = "coquilles-greve"
+graine = 1523
+pourquoi = "coquilles de la grève: peignes striés et coquillages enroulés sur un lit de gravier clair"
+
+[[modeles]]
+id = "river-mussels"
+famille = "mobilier"
+sorte = "mulettes"
+graine = 1525
+pourquoi = "mulettes du bief: moules d'eau douce sombres dehors et nacrées dedans, valves entrouvertes"
+
+[[modeles]]
+id = "pond-snails"
+famille = "mobilier"
+sorte = "limnees"
+graine = 1527
+pourquoi = "limnées de l'étang: petites coquilles en spirale, ambrées, sur le flanc dans la vase"
+
+[[modeles]]
+id = "laundry-shards"
+famille = "mobilier"
+sorte = "tessons"
+graine = 1529
+pourquoi = "tessons de faïence blanche à filet bleu, au fond de la rigole du lavoir"
+
+[[modeles]]
+id = "veined-pebbles"
+famille = "mobilier"
+sorte = "galets-veines"
+graine = 1531
+pourquoi = "galets gris traversés d'une veine de quartz, ramassés dans le lit de la rivière"
 
 # Meubles du bourg (fiches abreuvoir-de-pierre, banc-de-ferme, caisse, puits, tas-de-buches, tonneau).
 [[modeles]]

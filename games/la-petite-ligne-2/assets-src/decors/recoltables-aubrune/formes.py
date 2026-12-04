@@ -256,9 +256,13 @@ class Atelier:
         """Petit volume à huit faces: fruit, baie, bouton."""
         self.morceau(OCTA_V * (rx, ry, rz), OCTA_F, mat, couleur, matrice, tremble, dessus=dessus)
 
-    def galet(self, rx, ry, rz, matrice, mat, couleur, graine, points=14, tremble=0.0, dessus=None, coupe=None, frais=None, pose=0.25):
+    def galet(self, rx, ry, rz, matrice, mat, couleur, graine, points=14, tremble=0.0, dessus=None, coupe=None, frais=None, pose=0.25, veine=None):
         """Pierre à facettes irrégulières: enveloppe convexe de points tirés dans un ellipsoïde.
 
+        `veine` (couleur, demi-épaisseur en parts du rayon): une bande claire autour de la pierre,
+        dans le plan vertical qui passe par son coeur (galet veiné).
+        `veine` (couleur, demi-épaisseur en parts du rayon): une bande claire autour de la pierre,
+        dans le plan vertical qui passe par son coeur (galet veiné).
         `pose`: part de la hauteur enfoncée dans le sol (le dessous n'est pas fait). `coupe`
         (point, normale, en parts des rayons): la pierre est entamée par ce plan; la cassure
         prend la couleur `frais`.
@@ -301,6 +305,9 @@ class Atelier:
         # se retournaient (vues de dos d'en haut).
         coeur = v[np.unique(hull.simplices)].mean(0)
         n_avant = len(self.tris)
+        if veine is not None:
+            couleurs = [veine[0] if abs(v[list(f)].mean(0)[0] - coeur[0]) < veine[1] * rx else couleur for f in faces]
+            couleur = np.array([np.array(c, dtype=float) for c in couleurs])
         self.morceau(v, faces, mat, couleur, matrice, tremble, coeur=coeur, dessus=dessus)
         if cassure:
             # Même morceau (sommets communs): la cassure n'est qu'une autre teinte.
