@@ -37,7 +37,7 @@
   "stands": "gr8",
   "voice": "bright",
   "life": {
-    "home": "gr8",
+    "home": "honorine",
     "schedule": [
       {
         "from": 1290,
@@ -214,7 +214,7 @@
         "from": 1260,
         "to": 420,
         "at": {
-          "point": "gr8"
+          "indoors": "honorine"
         },
         "activity": "dormir",
         "gesture": null

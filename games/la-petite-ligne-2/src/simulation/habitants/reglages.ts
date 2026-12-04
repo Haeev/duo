@@ -63,6 +63,11 @@ export interface VillagerSettings {
    * temps (s), il cherche un autre chemin (un autre passage); sinon il attend que la voie se libère.
    */
   readonly trainRetrySeconds: number;
+  /**
+   * Poste `indoors` (il rentre chez lui, bâtiment sans intérieur): il s'arrête à cette distance (m)
+   * de la façade, devant la porte, puis rentre.
+   */
+  readonly doorstep: number;
 }
 
 export const VILLAGERS: VillagerSettings = {
@@ -97,4 +102,5 @@ export const VILLAGERS: VillagerSettings = {
   arrivalClearanceSteps: 12,
   returnDistance: 0.5,
   trainRetrySeconds: 4,
+  doorstep: 0.6,
 };

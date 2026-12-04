@@ -82,16 +82,31 @@ describe('journée des habitants', () => {
   });
 
   it('signale ceux qui dorment debout et ceux qui attendent toute la journée', () => {
-    const j = journee(content);
-    expect(j.constats.some((c) => c.regle === 'dort-debout' && c.habitant === 'achille')).toBe(
+    const c = contenuRetouche((place) => {
+      poster(place, 'achille', 'gr4', 'dormir');
+      poster(place, 'rosalie', 'quai', 'attendre-le-depart');
+    });
+    const j = journee(c);
+    expect(j.constats.some((x) => x.regle === 'dort-debout' && x.habitant === 'achille')).toBe(
       true,
     );
-    expect(j.constats.some((c) => c.regle === 'sans-occupation' && c.habitant === 'rosalie')).toBe(
+    expect(j.constats.some((x) => x.regle === 'sans-occupation' && x.habitant === 'rosalie')).toBe(
       true,
     );
-    expect(j.constats.some((c) => c.regle === 'dort-debout' && c.habitant === 'marthe')).toBe(
+    expect(j.constats.some((x) => x.regle === 'dort-debout' && x.habitant === 'marthe')).toBe(
       false,
     );
+  });
+
+  it('la nuit, personne ne dort debout: couché dans son lit ou rentré chez soi, porte close', () => {
+    const j = journee(content);
+    expect(j.constats.filter((x) => x.regle === 'dort-debout')).toEqual([]);
+    const achille = j.habitants
+      .find((h) => h.id === 'achille')
+      ?.positions.find((p) => p.minutes === 0);
+    expect(achille?.ici).toBe(false);
+    expect(achille?.ou).toContain('porte close');
+    expect(achille?.activite).toBe('dormir');
   });
 
   it('signale deux habitants sur la même case', () => {

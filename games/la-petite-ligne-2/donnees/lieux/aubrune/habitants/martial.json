@@ -42,7 +42,7 @@
   "stands": "pv-o",
   "voice": "medium",
   "life": {
-    "home": "pv-o",
+    "home": "presbytere",
     "schedule": [
       {
         "from": 600,
@@ -240,7 +240,7 @@
         "from": 990,
         "to": 1140,
         "at": {
-          "point": "pl"
+          "point": "pl-o"
         },
         "activity": "saluer-sur-la-place",
         "gesture": null
@@ -258,7 +258,7 @@
         "from": 1230,
         "to": 390,
         "at": {
-          "point": "pv-o"
+          "indoors": "presbytere"
         },
         "activity": "dormir",
         "gesture": null

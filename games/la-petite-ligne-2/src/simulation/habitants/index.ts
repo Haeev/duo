@@ -26,6 +26,7 @@ import { closedDoorSet, closedLockSet } from '../lieux/chemins';
 import { listeningTo } from './ecoute';
 import { currentEntry, goalOf, type Goal } from './planning';
 import { attend, giveGift, showEmote } from './presence';
+import { goInside, indoorsOf, stepOut } from './rentrer';
 import { VILLAGERS } from './reglages';
 import { arrivalFrame } from '../voyage/arrivee';
 import { inTrainWay, segmentAcrossStoppedTrain, trainsPresent } from '../monde/trains';
@@ -125,6 +126,8 @@ function settle(
   } else if (goal.facing !== null) body.facing = goal.facing;
   state.activity = entry.activity;
   state.gesture = entry.gesture;
+  // Poste `indoors`: arrivé sur le pas de sa porte, il rentre chez lui.
+  if ('indoors' in entry.at) goInside(villager, state);
   sim.touch('place');
 }
 
@@ -253,7 +256,14 @@ function head(
   sim.touch('place');
   rt.goal =
     entry === undefined ? null : goalOf(sim.content, content, entry.at, seatTakenIn(place, id));
-  if (rt.goal !== null && rt.goal.seat === null) {
+  // Le pas d'une porte où il rentre n'est tenu qu'un instant: ni écarté du point d'arrivée des
+  // joueurs, ni réservé contre les autres (deux habitants de la même maison y passent l'un après l'autre).
+  if (
+    rt.goal !== null &&
+    rt.goal.seat === null &&
+    entry !== undefined &&
+    !('indoors' in entry.at)
+  ) {
     clearArrival(sim, content, place, rt.goal);
     spread(sim, content, place, id, rt.goal);
   }
@@ -307,6 +317,11 @@ function updatePresence(
   const gone = life.leaves !== null && evaluateAll(ctx, life.leaves);
   const came = life.arrives === null || evaluateAll(ctx, life.arrives);
   const body = villager.body;
+  // Rentré chez lui et rappelé par le train: il ressort d'abord sur le pas de sa porte.
+  if (state.presence === 'inside' && (gone || !came)) {
+    stepOut(content, life, villager, state);
+    sim.touch('place');
+  }
   if (state.presence === 'away' || (snap && (!came || gone))) {
     if (!came || gone) {
       if (state.presence !== 'away' || body.x !== VILLAGERS.offstage.x) {
@@ -590,11 +605,15 @@ function liveOne(
     state.presence = 'here';
     state.entry = -1;
   }
-  const near = state.presence !== 'away' && nearPlayers(sim, body.x, body.y);
+  // Rentré chez lui à la sauvegarde: il ressort sur le pas de sa porte, puis le planning le replace
+  // (rentré de nouveau si c'est encore l'heure).
+  if (snap && stepOut(content, life, villager, state)) state.entry = -1;
+  let near = state.presence !== 'away' && nearPlayers(sim, body.x, body.y);
   const tick = sim.world.tick;
   // Loin: un pas sur `farEveryTicks`, décalé d'un habitant à l'autre pour lisser la charge.
   if (!snap && !near && (tick + index) % VILLAGERS.farEveryTicks !== 0) return;
-  const dt = near ? sim.dt : sim.dt * VILLAGERS.farEveryTicks;
+  let dt = near ? sim.dt : sim.dt * VILLAGERS.farEveryTicks;
+  const wasInside = state.presence === 'inside';
   if (state.emote !== null && tick >= state.emoteUntil) {
     state.emote = null;
     sim.touch('place');
@@ -605,7 +624,14 @@ function liveOne(
     const follows = updatePresence(sim, content, place, def, life, villager, state, rt, snap);
     if (follows) {
       const entry = currentEntry(sim, life);
-      if (entry !== state.entry) {
+      const home = state.presence === 'inside' ? indoorsOf(life, state.entry) : null;
+      if (entry !== state.entry && home !== null && indoorsOf(life, entry) === home) {
+        // Encore chez lui (de « rentrer » à « dormir »): il ne ressort pas pour rentrer aussitôt.
+        state.entry = entry;
+        state.activity = life.schedule[entry]?.activity ?? null;
+        sim.touch('place');
+      } else if (entry !== state.entry) {
+        if (stepOut(content, life, villager, state)) sim.touch('place');
         state.entry = entry;
         head(
           sim,
@@ -622,7 +648,13 @@ function liveOne(
         backToPost(sim, content, place, def.id, state, rt, villager.body);
     }
   }
-  if (state.presence === 'away') return;
+  // Ressorti de chez lui à ce pas: sa distance aux joueurs se lit sur le pas de sa porte (rangé
+  // hors de la carte, il comptait loin), sinon sa première foulée serait celle d'un pas lointain.
+  if (wasInside && state.presence !== 'inside') {
+    near = nearPlayers(sim, body.x, body.y);
+    dt = sim.dt;
+  }
+  if (state.presence === 'away' || state.presence === 'inside') return;
   // Un joueur s'est assis (ou couché) à sa place: il se lève, surpris, et reste à côté.
   if (state.seat !== null && heldByPlayer(place, state.seat[0], state.seat[1])) {
     leaveSeat(sim, state);

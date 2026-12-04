@@ -7,6 +7,7 @@
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { BeatDef, GestureDef, SceneDef, SceneRun } from '../../donnees/schemas/scene';
+import { stepOut } from '../habitants/rentrer';
 import { doorChain } from '../lieux/traversee';
 import { bodyCollides } from '../noyau/grille';
 import { placeBlockers } from '../noyau/obstacles';
@@ -239,11 +240,16 @@ function walk(sim: SimContext, run: SceneRun, who: string, to: string, elapsed: 
   if (villager === undefined || target === undefined) return true;
   if (walkedAt.get(run) === sim.world.tick) return false;
   walkedAt.set(run, sim.world.tick);
+  const place = sim.content.places[run.place];
+  // Rentré chez lui (poste `indoors`, la nuit): il ressort sur le pas de sa porte, puis marche.
+  if (place !== undefined && villager.life !== undefined) {
+    const life = place.villagers.find((v) => v.id === who)?.life;
+    if (stepOut(place, life, villager, villager.life)) sim.touch('place');
+  }
   const point = stageSpot(sim, run, target);
   const body = villager.body;
   // Il n'est pas dans la pièce de la scène (derrière son comptoir, au lit): il en sort par les
   // portes et arrive devant la dernière, puis marche. Sans cela il traverserait la carte en ligne droite.
-  const place = sim.content.places[run.place];
   const chain = place === undefined ? null : doorChain(place, body.x, body.y, point.x, point.y);
   const last = chain?.[chain.length - 1];
   if (last !== undefined) {

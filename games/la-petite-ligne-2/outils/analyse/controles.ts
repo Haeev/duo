@@ -14,6 +14,7 @@ import type {
 import type { Effect } from '../../src/donnees/schemas/regles.ts';
 import { onceKey } from '../../src/simulation/dialogues/conversation.ts';
 import { prerequisites } from '../../src/simulation/quetes/moteur.ts';
+import { doorstepOf } from '../../src/simulation/habitants/planning.ts';
 import { areaAt } from '../../src/simulation/lieux/traversee.ts';
 import { playerFactKey } from '../../src/simulation/regles/memoire.ts';
 import type { Acces } from './acces.ts';
@@ -213,7 +214,9 @@ function position(place: PlaceContent, id: string): { x: number; y: number } | n
   const p = place.map.points[id];
   if (p !== undefined) return p;
   const o = place.map.objects.find((x) => x.id === id);
-  return o === undefined ? null : { x: o.x, y: o.y };
+  if (o !== undefined) return { x: o.x, y: o.y };
+  // Un bâtiment (poste `indoors`): le pas de sa porte, là où l'habitant rentre et ressort.
+  return doorstepOf(place, id);
 }
 
 /** Verrous ouverts au jour `jour` (chronologie au vrai calendrier). */
@@ -599,7 +602,17 @@ function endroitsHabitant(ctx: Contexte, id: string): { x: number; y: number; no
   else
     for (const e of h.life.schedule) {
       const at = e.at;
-      ajouter('point' in at ? at.point : 'seat' in at ? at.seat : 'bed' in at ? at.bed : at.object);
+      ajouter(
+        'point' in at
+          ? at.point
+          : 'seat' in at
+            ? at.seat
+            : 'bed' in at
+              ? at.bed
+              : 'indoors' in at
+                ? at.indoors
+                : at.object,
+      );
     }
   return out;
 }

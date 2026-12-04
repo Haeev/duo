@@ -211,7 +211,13 @@ export function postFaults(content: Content): string[] {
       const life = villager.life;
       if (life !== undefined) {
         for (const e of life.schedule) spots.push({ label: e.activity, spot: e.at });
-        spots.push({ label: 'chez-lui', spot: { point: life.home } });
+        spots.push({
+          label: 'chez-lui',
+          spot:
+            life.home in (place.map.buildings ?? {})
+              ? { indoors: life.home }
+              : { point: life.home },
+        });
       }
       for (const { label, spot } of spots) {
         // Un siège ou un lit se contrôle plus bas, place par place.

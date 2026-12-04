@@ -42,7 +42,7 @@
   "stands": "gr4",
   "voice": "high",
   "life": {
-    "home": "gr4",
+    "home": "mercerie",
     "schedule": [
       {
         "from": 420,
@@ -194,7 +194,7 @@
         "from": 720,
         "to": 840,
         "at": {
-          "point": "gr4"
+          "indoors": "mercerie"
         },
         "activity": "dejeuner",
         "gesture": null
@@ -205,23 +205,23 @@
         "at": {
           "point": "pn-s"
         },
-        "activity": "guetter-la-voie",
+        "activity": "noter-les-trains",
         "gesture": null
       },
       {
         "from": 1170,
         "to": 1260,
         "at": {
-          "point": "gr4"
+          "indoors": "mercerie"
         },
-        "activity": "rentrer",
+        "activity": "souper",
         "gesture": null
       },
       {
         "from": 1260,
         "to": 420,
         "at": {
-          "point": "gr4"
+          "indoors": "mercerie"
         },
         "activity": "dormir",
         "gesture": null

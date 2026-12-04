@@ -6,8 +6,18 @@
 import * as v from 'valibot';
 import { IdSchema, IntSchema, PlayerIndexSchema, TickSchema } from '../donnees/schemas/communs';
 
-/** `here`: dans le lieu; `away`: pas encore arrivé ou reparti (hors de la carte, ni visible ni visable). */
-export const PRESENCES = ['here', 'arriving', 'leaving', 'away'] as const;
+/**
+ * `here`: dans le lieu; `away`: pas encore arrivé ou reparti; `inside`: rentré chez lui, porte
+ * close, dans un bâtiment sans intérieur visitable (poste `indoors`). Absent ou rentré, il est
+ * hors de la carte, ni visible ni visable.
+ */
+export const PRESENCES = ['here', 'arriving', 'leaving', 'away', 'inside'] as const;
+export type Presence = (typeof PRESENCES)[number];
+
+/** Ni dessiné, ni visable, ni à son comptoir: pas encore arrivé, reparti, ou rentré chez lui. */
+export function isOffstage(presence: Presence | undefined): boolean {
+  return presence === 'away' || presence === 'inside';
+}
 /** Posture du corps: debout, en marche, assis ou couché (`lie`) sur une vraie place (`seat`). */
 export const POSES = ['stand', 'walk', 'sit', 'lie'] as const;
 

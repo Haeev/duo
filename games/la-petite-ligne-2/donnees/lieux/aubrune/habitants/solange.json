@@ -42,7 +42,7 @@
   "stands": "gr4",
   "voice": "bouncy",
   "life": {
-    "home": "gr4",
+    "home": "mercerie",
     "schedule": [
       {
         "from": 480,
@@ -194,18 +194,27 @@
       },
       {
         "from": 1170,
-        "to": 1260,
+        "to": 1200,
         "at": {
-          "point": "pl"
+          "seat": "banc-place"
         },
         "activity": "prendre-l-air",
+        "gesture": null
+      },
+      {
+        "from": 1200,
+        "to": 1260,
+        "at": {
+          "indoors": "mercerie"
+        },
+        "activity": "veiller-avec-jeanne",
         "gesture": null
       },
       {
         "from": 1260,
         "to": 420,
         "at": {
-          "point": "gr4"
+          "indoors": "mercerie"
         },
         "activity": "dormir",
         "gesture": null

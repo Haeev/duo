@@ -135,11 +135,40 @@ function besideObject(
   return { x, y, facing: side === 'front' ? Math.atan2(-f.y, -f.x) : Math.atan2(f.y, f.x) };
 }
 
-/** Le meuble que nomme un poste, `null` pour un point. */
+/** Le meuble que nomme un poste, `null` pour un point ou un bâtiment. */
 export function spotObject(spot: Spot): string | null {
   if ('seat' in spot) return spot.seat;
   if ('bed' in spot) return spot.bed;
   return 'object' in spot ? spot.object : null;
+}
+
+/**
+ * Le pas de la porte d'un bâtiment de la carte (poste `indoors`): devant sa porte, à `doorstep`
+ * de la façade, dos à elle. La façade est le bord du bâtiment le plus proche de la porte.
+ * `null`: bâtiment inconnu ou sans porte.
+ */
+export function doorstepOf(
+  place: PlaceContent,
+  building: string,
+): { x: number; y: number; facing: number } | null {
+  const def = place.map.buildings?.[building];
+  const door = def?.door ?? null;
+  if (def === undefined || door === null) return null;
+  const { x, y, w, h } = def.rect;
+  const edges = [
+    { d: Math.abs(door.y - (y + h)), nx: 0, ny: 1 },
+    { d: Math.abs(door.x - (x + w)), nx: 1, ny: 0 },
+    { d: Math.abs(door.y - y), nx: 0, ny: -1 },
+    { d: Math.abs(door.x - x), nx: -1, ny: 0 },
+  ];
+  let best = edges[0];
+  for (const e of edges) if (best === undefined || e.d < best.d) best = e;
+  if (best === undefined) return null;
+  return {
+    x: door.x + best.nx * VILLAGERS.doorstep,
+    y: door.y + best.ny * VILLAGERS.doorstep,
+    facing: Math.atan2(-best.ny, -best.nx),
+  };
 }
 
 /** Places d'un meuble pour s'y asseoir (brique `sit`) ou s'y coucher (brique `sleep`), 0 sans la brique. */
@@ -164,6 +193,10 @@ export function goalOf(
   if ('point' in spot) {
     const p = place.map.points[spot.point];
     return p === undefined ? null : { x: p.x, y: p.y, facing: null, seat: null };
+  }
+  if ('indoors' in spot) {
+    const step = doorstepOf(place, spot.indoors);
+    return step === null ? null : { ...step, seat: null };
   }
   const id = spotObject(spot);
   const object = id === null ? null : findObject(place, id);

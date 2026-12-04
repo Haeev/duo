@@ -18,6 +18,12 @@ function checkSpot(content: Content, place: PlaceContent, spot: Spot, at: string
     return spot.point in place.map.points
       ? null
       : `${at}: point « ${spot.point} » absent de la carte`;
+  if ('indoors' in spot) {
+    const building = place.map.buildings?.[spot.indoors];
+    if (building === undefined) return `${at}: bâtiment « ${spot.indoors} » absent de la carte`;
+    if (building.door === null) return `${at}: le bâtiment « ${spot.indoors} » n'a pas de porte`;
+    return null;
+  }
   const id = spotObject(spot) ?? '';
   const object = findObject(place, id);
   if (object === null) return `${at}: meuble « ${id} » absent de la carte`;
@@ -35,6 +41,7 @@ function checkSpot(content: Content, place: PlaceContent, spot: Spot, at: string
  */
 function nightSpot(place: PlaceContent, spot: Spot, home: string): string {
   if ('point' in spot) return spot.point;
+  if ('indoors' in spot) return spot.indoors;
   const bed = 'bed' in spot ? findObject(place, spot.bed) : null;
   const at = place.map.points[home];
   if (bed === null || at === undefined) return '';
@@ -75,8 +82,8 @@ function checkVillager(
       for (const c of list ?? []) condition(content, c, `${file}, ${where}`, problems);
   }
 
-  if (!(life.home in place.map.points))
-    problems.push(`${file}: point « ${life.home} » (chez lui) absent de la carte`);
+  if (!(life.home in place.map.points) && !(life.home in (place.map.buildings ?? {})))
+    problems.push(`${file}: point ou bâtiment « ${life.home} » (chez lui) absent de la carte`);
   const covered = new Uint8Array(DAY);
   const night: { point: string | null } = { point: null };
   life.schedule.forEach((entry, i) => {

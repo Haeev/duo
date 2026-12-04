@@ -3,7 +3,7 @@
  * fonctions pures de l'état transmis et du contenu.
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
-import type { VillagerLifeState } from '../../etat/habitants';
+import { isOffstage, type VillagerLifeState } from '../../etat/habitants';
 import { pickDialogue } from '../dialogues/conversation';
 import { closedByEvent } from '../monde/agenda';
 import { inRange, type Look } from './planning';
@@ -37,7 +37,7 @@ export function villagerView(look: Look, villager: string): VillagerView | null 
   const life = state.life;
   if (life === undefined) return { ...STILL, gaze: state.talkingWith };
   return {
-    visible: life.presence !== 'away',
+    visible: !isOffstage(life.presence),
     pose: life.pose,
     activity: life.activity,
     gesture: life.gesture,
@@ -70,7 +70,7 @@ export function isShopOpen(look: Look, shop: string): boolean {
  */
 export function hasSomethingFor(look: Look, villager: string, player: PlayerIndex): boolean {
   const state = look.world.places[look.world.common.place]?.villagers[villager];
-  if (state === undefined || state.life?.presence === 'away') return false;
+  if (state === undefined || isOffstage(state.life?.presence)) return false;
   const dialogue = pickDialogue(look, player, villager);
   if (dialogue !== null && dialogue.priority >= VILLAGERS.bubblePriority) return true;
   const place = look.content.places[look.world.common.place];

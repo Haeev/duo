@@ -8,6 +8,7 @@ Un habitant vit si sa fiche a un bloc `life` (schéma `src/donnees/schemas/vie-h
 | `planning.ts` | ligne en cours (heure, jour de la semaine, météo, saison, conditions d'histoire), but exact (point, place assise, devant ou derrière un meuble)          |
 | `chemins.ts`  | trajet sur le graphe des chemins de la carte (`map.graph`: nœuds et arêtes du plan) ou, à défaut, A* sur la grille; d'une pièce à l'autre par les portes |
 | `presence.ts` | regard, premier bonjour du jour, réactions déclarées, cadeaux                                                                                            |
+| `rentrer.ts`  | rentrer chez soi (poste `indoors`, présence `inside`) et en ressortir sur le pas de sa porte                                                             |
 | `lecture.ts`  | lecture pure pour le rendu, l'interface et les commerces: `villagerView`, `isShopOpen`, `hasSomethingFor`                                                |
 | `valider.ts`  | contrôle au chargement (branché dans `donnees/valider.ts`)                                                                                               |
 | `reglages.ts` | valeurs de jeu (marche 1,4 m/s, rayons, fréquences, points des cadeaux)                                                                                  |
@@ -29,6 +30,7 @@ Un habitant vit si sa fiche a un bloc `life` (schéma `src/donnees/schemas/vie-h
 1. Le poste est un point ou un meuble d'un intérieur du lieu (`interieurs/<id>.json`): `{ "point": "<point>" }`, `{ "object": "<comptoir>", "side": "behind" }`, `{ "seat": "<chaise>" }`, ou `{ "bed": "<lit>" }` (brique `sleep`, posture `lie`).
 2. Rien d'autre: `findRoute` découpe le trajet par pièce et franchit les portes (`lieux/traversee.ts`, même seuil que les joueurs); l'événement `villager_door` part à chaque porte.
 3. La nuit au lit: `home` est un point de la même pièce que le lit (contrôlé à 3 h).
+   - La nuit chez lui sans intérieur visitable (son logis est à l'étage, ou sa maison n'a pas d'intérieur): `{ "indoors": "<bâtiment>" }` et `home` nomment le même bâtiment de la carte. Il marche jusqu'au pas de sa porte (`doorstep` de la façade) et rentre: présence `inside`, hors de la carte comme un absent (ni dessiné, ni visable, ni à son comptoir, ni dans les bulles; son étage s'éclaire). Il ressort sur le pas de la porte à la ligne suivante (deux lignes de suite dans le même bâtiment: il reste dedans), quand il repart par le train, ou quand une scène le fait marcher (`rentrer.ts`). Rentré à la sauvegarde: posé à son poste à la reprise. Test court: `tests/planning-chez-soi.test.ts`.
 4. Un joueur dans son lit ou sur sa chaise: l'habitant reste debout à côté.
 5. Une scène qui le fait venir (`walk`) le sort d'abord par la porte; le coup d'œil des quêtes (`glanceTarget`) montre la porte à prendre quand le but est dans une autre pièce.
 6. Test court: `tests/planning-interieur.test.ts` (chambre factice, facteur du gabarit).

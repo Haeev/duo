@@ -47,7 +47,7 @@
   "stands": "gr7",
   "voice": "shy",
   "life": {
-    "home": "gr7",
+    "home": "horloger",
     "schedule": [
       {
         "from": 480,
@@ -208,7 +208,7 @@
         "from": 1260,
         "to": 420,
         "at": {
-          "point": "gr7"
+          "indoors": "horloger"
         },
         "activity": "dormir",
         "gesture": null

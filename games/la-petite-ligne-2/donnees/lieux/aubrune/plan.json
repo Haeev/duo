@@ -8743,6 +8743,15 @@
           "pourquoi": "le carnet de cotes de Basile, au milieu de l'établi"
         },
         {
+          "id": "basile-lit",
+          "type": "lit-simple",
+          "modele": "bed-single",
+          "x": 1,
+          "y": 3.5,
+          "rotation": 1,
+          "pourquoi": "le lit de Basile au fond de l'atelier, dos au mur ouest, le plus loin de la porte de l'auvent: il vit seul dans son atelier, sans autre maison au plan (sa porte est celle des lettres en retard)"
+        },
+        {
           "id": "atelier-basile-lampe",
           "type": "lampe-a-petrole",
           "modele": "oil-lamp",
@@ -8756,7 +8765,7 @@
       "points": [{ "id": "basile-p-etabli", "x": 4, "y": 1.6, "role": "poste", "qui": "Basile" }],
       "porte": [8.5, 3.5, 3],
       "escaliers": [],
-      "note": "atelier d'une pièce, porte à l'est vers l'auvent"
+      "note": "atelier d'une pièce, porte à l'est vers l'auvent; Basile y dort aussi (lit au fond, mur ouest): c'est sa seule maison au plan"
     },
     {
       "id": "cafe",

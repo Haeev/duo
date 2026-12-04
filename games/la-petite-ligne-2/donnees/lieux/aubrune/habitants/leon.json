@@ -42,7 +42,7 @@
   "stands": "fc2",
   "voice": "high",
   "life": {
-    "home": "fc2",
+    "home": "ferme-logis",
     "schedule": [
       {
         "from": 420,
@@ -221,9 +221,18 @@
       },
       {
         "from": 1140,
+        "to": 1260,
+        "at": {
+          "indoors": "ferme-logis"
+        },
+        "activity": "souper",
+        "gesture": null
+      },
+      {
+        "from": 1260,
         "to": 420,
         "at": {
-          "point": "fc2"
+          "indoors": "ferme-logis"
         },
         "activity": "dormir",
         "gesture": null

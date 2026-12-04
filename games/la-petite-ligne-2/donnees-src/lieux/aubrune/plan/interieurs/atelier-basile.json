@@ -7,12 +7,12 @@
  "hauteur": 7,
  "niveau": 0,
  "annexe": {"x": 94, "y": 210},
- "note": "atelier d'une pièce, porte à l'est vers l'auvent",
+ "note": "atelier d'une pièce, porte à l'est vers l'auvent; Basile y dort aussi (lit au fond, mur ouest): c'est sa seule maison au plan",
  "pieces": [
   ["atelier", [0, 0, 9, 7]]
  ],
  "fonctions": {
-  "atelier": ["atelier"]
+  "atelier": ["atelier", "chambre"]
  },
  "cloisons": [],
  "meubles": [
@@ -30,6 +30,7 @@
   {"id": "atelier-basile-tonnelet", "type": "tonnelet", "x": 0.5, "y": 5.5, "rotation": 0, "pourquoi": "la colle et l'huile de lin"},
   {"id": "atelier-basile-chevilles", "type": "caisse", "x": 6.5, "y": 0.5, "rotation": 0, "pourquoi": "la caisse des chevilles et des clous, au bout de l'établi"},
   {"id": "atelier-basile-carnet", "type": "pile-de-livres", "x": 3.93, "y": 0.3, "rotation": 0, "on": "basile-etabli", "pourquoi": "le carnet de cotes de Basile, au milieu de l'établi"},
+  {"id": "basile-lit", "type": "lit-simple", "x": 1, "y": 3.5, "rotation": 1, "pourquoi": "le lit de Basile au fond de l'atelier, dos au mur ouest, le plus loin de la porte de l'auvent: il vit seul dans son atelier, sans autre maison au plan (sa porte est celle des lettres en retard)"},
   {"id": "atelier-basile-lampe", "type": "lampe-a-petrole", "x": 3.23, "y": 0.35, "rotation": 0, "on": "basile-etabli", "pourquoi": "la lampe de l'établi, au bout, loin des copeaux du rabot"}
  ],
  "points": [

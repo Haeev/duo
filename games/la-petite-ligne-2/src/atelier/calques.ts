@@ -1003,6 +1003,12 @@ const villagers: Layer = {
         list[def.id] = 'absent du lieu';
         continue;
       }
+      if (life?.presence === 'inside') {
+        const entry = def.life?.schedule[life.entry];
+        const home = entry !== undefined && 'indoors' in entry.at ? entry.at.indoors : '?';
+        list[def.id] = `rentré chez soi (${home}), ${life.activity ?? entry?.activity ?? ''}`;
+        continue;
+      }
       const room = place.interiors.find(
         (r) => x >= r.at.x && y >= r.at.y && x <= r.at.x + r.width && y <= r.at.y + r.height,
       );

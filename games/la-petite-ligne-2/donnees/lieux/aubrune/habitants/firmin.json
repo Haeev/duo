@@ -52,7 +52,7 @@
   "stands": "n1",
   "voice": "low",
   "life": {
-    "home": "n1",
+    "home": "firmin",
     "schedule": [
       {
         "from": 600,
@@ -206,7 +206,7 @@
         "from": 1260,
         "to": 420,
         "at": {
-          "point": "n1"
+          "indoors": "firmin"
         },
         "activity": "dormir",
         "gesture": null
