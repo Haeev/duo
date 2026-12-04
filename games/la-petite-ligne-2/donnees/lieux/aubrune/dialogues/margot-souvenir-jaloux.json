@@ -26,7 +26,37 @@
       "speaker": "margot",
       "text": "Ta moitié connaît déjà le nom de mes poules. Toi, tu en es à « la rousse » et « l'autre ». Viens plus souvent, je te les présente.",
       "emote": null,
-      "next": null
+      "next": "etal"
+    },
+    "etal": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "voir-l-etal",
+          "text": "Je regarde ton étal.",
+          "when": [
+            {
+              "type": "time_is",
+              "from": 420,
+              "to": 1200
+            }
+          ],
+          "effects": [
+            {
+              "type": "open_shop",
+              "shop": "cour-des-delmas"
+            }
+          ],
+          "next": null
+        },
+        {
+          "id": "au-revoir",
+          "text": "Je passais voir la cour.",
+          "when": [],
+          "effects": [],
+          "next": null
+        }
+      ]
     }
   }
 }

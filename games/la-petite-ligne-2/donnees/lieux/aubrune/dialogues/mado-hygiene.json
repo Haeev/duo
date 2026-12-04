@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "mado-hygiene",
   "villager": "mado",
-  "priority": 90,
+  "priority": 51,
   "when": [
     {
       "type": "not",

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "berthe-hygiene",
   "villager": "berthe",
-  "priority": 90,
+  "priority": 51,
   "when": [
     {
       "type": "not",

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "leon-hygiene",
   "villager": "leon",
-  "priority": 90,
+  "priority": 51,
   "when": [
     {
       "type": "not",

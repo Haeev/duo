@@ -84,17 +84,15 @@
         },
         {
           "id": "radis",
-          "objective": "Pour la marmite d'Odette: quatre radis du potager, avec leurs fanes. Une paire de bras par marmite.",
+          "objective": "Pour la marmite d'Odette: quatre radis du potager. Hors saison des radis (l'été et l'hiver), quatre carottes des Delmas.",
           "target": {
             "villager": "odette"
           },
           "after": ["defi"],
           "done": [
             {
-              "type": "deliver",
-              "item": "radis",
-              "count": 4,
-              "villager": "odette"
+              "type": "remembered",
+              "key": "aubrune.soupe.radis-donnes"
             }
           ],
           "together": false,
@@ -117,7 +115,7 @@
         },
         {
           "id": "truite",
-          "objective": "Pour la marmite de Colette: une truite, pêchée à l'aval, là où la berge tourne.",
+          "objective": "Pour Colette: une truite de l'aval, là où la berge tourne. Elle ne mord que par temps gris (pluie, brume, ciel couvert), jamais l'hiver.",
           "target": {
             "villager": "colette"
           },
@@ -255,7 +253,7 @@
         },
         {
           "id": "guet",
-          "objective": "Cette nuit, dès 22 h 30: une personne sous la tonnelle d'Odette, l'autre à la terrasse du café. Et parlez-vous.",
+          "objective": "Cette nuit, à 22 h 30, soyez au bourg: une personne sous la tonnelle d'Odette, l'autre à la terrasse du café. Et parlez-vous.",
           "target": {
             "point": "siege-tonnelle"
           },

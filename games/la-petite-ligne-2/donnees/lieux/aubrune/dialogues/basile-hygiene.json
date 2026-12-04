@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "basile-hygiene",
   "villager": "basile",
-  "priority": 90,
+  "priority": 51,
   "when": [
     {
       "type": "not",

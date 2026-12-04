@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "martial-hygiene",
   "villager": "martial",
-  "priority": 90,
+  "priority": 51,
   "when": [
     {
       "type": "not",

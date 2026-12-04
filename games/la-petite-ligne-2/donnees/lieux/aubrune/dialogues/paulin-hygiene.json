@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "paulin-hygiene",
   "villager": "paulin",
-  "priority": 90,
+  "priority": 51,
   "when": [
     {
       "type": "not",

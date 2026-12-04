@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "odette-radis-sinon-carottes",
+  "villager": "odette",
+  "priority": 57,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.soupe.radis",
+      "equals": "ouvert"
+    },
+    {
+      "type": "item_in_bag",
+      "item": "carotte",
+      "count": 4
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "item_in_bag",
+        "item": "radis",
+        "count": 4
+      }
+    }
+  ],
+  "once": null,
+  "start": "prise",
+  "nodes": {
+    "prise": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_item",
+          "item": "carotte",
+          "count": 4
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.soupe.radis-donnes",
+          "value": "carottes",
+          "by": "duo"
+        }
+      ],
+      "next": "a1"
+    },
+    "a1": {
+      "kind": "line",
+      "speaker": "odette",
+      "text": "Des carottes ! Elle attend des radis, elle aura de l'orange. La surprise, c'est la moitié du goût.",
+      "emote": "joy",
+      "next": "a2"
+    },
+    "a2": {
+      "kind": "line",
+      "speaker": "odette",
+      "text": "Elle mijote cette nuit sous la tonnelle. Le frais de la nuit, c'est le secret. Ne le répète pas: je m'en charge.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

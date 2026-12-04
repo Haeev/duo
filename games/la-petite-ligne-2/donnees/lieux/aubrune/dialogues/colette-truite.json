@@ -18,6 +18,13 @@
       "speaker": "colette",
       "text": "Une truite de l'aval, là où la berge tourne. Et ne me dis pas ce qu'Odette met dans sa soupe: je gagne à la loyale. ... Des fanes, c'est ça ?",
       "emote": null,
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "colette",
+      "text": "Par grand soleil, elle boude au fond. Attends un ciel gris, une petite pluie, la brume du matin: là, elle monte.",
+      "emote": null,
       "next": null
     }
   }

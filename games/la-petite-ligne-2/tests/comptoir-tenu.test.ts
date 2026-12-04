@@ -294,16 +294,17 @@ describe('comptoir tenu', () => {
     expect(news()).toBe(true);
   });
 
-  it('remarque d’hygiène plus prioritaire: elle masque l’histoire, la boutique s’ouvre', () => {
+  it('remarque d’hygiène: elle passe derrière l’histoire, devant le quotidien, la boutique s’ouvre', () => {
     const sim = sim10h(content);
-    openStory(sim);
     sim.world.players[0].needs.hygiene = 5;
     wait(sim, 0.2);
+    // Sans nouvelle d'histoire, l'odeur d'abord, et le comptoir vend.
     expect(pickDialogue(sim, 0, KEEPER)?.id).toBe('odette-hygiene');
     expect(aimOf(sim, 0)).toMatchObject({ id: COUNTER, verb: 'Acheter' });
-    // Lavé, l'histoire repasse devant.
-    sim.world.players[0].needs.hygiene = 100;
-    wait(sim, 0.2);
+    // Une étape ouverte chez elle passe devant l'odeur (robot de l'histoire, gêne G3): sale ou
+    // pas, la quête se dit.
+    openStory(sim);
+    expect(pickDialogue(sim, 0, KEEPER)?.id).toBe('odette-essai-comptoir');
     expect(aimOf(sim, 0)).toMatchObject({ id: COUNTER, verb: 'Parler' });
   });
 

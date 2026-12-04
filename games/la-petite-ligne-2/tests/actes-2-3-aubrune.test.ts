@@ -378,6 +378,9 @@ describe('écriture des actes 2 et 3 d’Aubrune', () => {
     talk(sim, 0, 'honorine', 'oeuf');
     // Honorine réclame le plat; c'est Colette qui en donne la recette (légumes, bœuf).
     expect(fact(sim, 'cuisine.recette.pot-au-feu-du-dimanche')).toBeUndefined();
+    // Elle fournit d'abord les légumes (une fois pour le duo: robot de l'histoire, blocage B1).
+    expect(talk(sim, 0, 'colette')).toContain('colette-legumes-du-repas#n2');
+    expect(held(sim, 0, 'carotte') && held(sim, 0, 'poireau')).toBe(true);
     expect(talk(sim, 0, 'colette')).toContain('colette-repas#c2');
     expect(fact(sim, 'cuisine.recette.pot-au-feu-du-dimanche')).toBe(0);
     carry(sim, 0, { 'pot-au-feu': 1 });

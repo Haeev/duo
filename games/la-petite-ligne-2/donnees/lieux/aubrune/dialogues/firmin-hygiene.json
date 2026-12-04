@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "firmin-hygiene",
   "villager": "firmin",
-  "priority": 90,
+  "priority": 51,
   "when": [
     {
       "type": "not",

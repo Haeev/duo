@@ -37,14 +37,44 @@
       "speaker": "margot",
       "text": "À cette heure ? Tout dort, mon chou, même le coq, et lui se lève à quatre heures. Rentre, ou je te borde dans le foin.",
       "emote": null,
-      "next": null
+      "next": "etal"
     },
     "moitie": {
       "kind": "line",
       "speaker": "margot",
       "text": "Vous faites des rondes ? Ta moitié est passée l'autre soir. Mes poules vont finir par vous prendre pour le renard.",
       "emote": null,
-      "next": null
+      "next": "etal"
+    },
+    "etal": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "voir-l-etal",
+          "text": "Je regarde ton étal.",
+          "when": [
+            {
+              "type": "time_is",
+              "from": 420,
+              "to": 1200
+            }
+          ],
+          "effects": [
+            {
+              "type": "open_shop",
+              "shop": "cour-des-delmas"
+            }
+          ],
+          "next": null
+        },
+        {
+          "id": "au-revoir",
+          "text": "Je passais voir la cour.",
+          "when": [],
+          "effects": [],
+          "next": null
+        }
+      ]
     }
   }
 }

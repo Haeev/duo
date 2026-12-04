@@ -18,6 +18,13 @@
       "speaker": "odette",
       "text": "Quatre radis, avec les fanes. Et dis-moi: qu'est-ce qu'elle met dans la sienne ? Du poisson ? Je le savais. Je ne savais pas, mais je le savais.",
       "emote": null,
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "odette",
+      "text": "Et si le radis n'est pas de saison, quatre carottes de chez les Delmas. Une soupe, c'est une soupe.",
+      "emote": null,
       "next": null
     }
   }

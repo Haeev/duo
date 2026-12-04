@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "ambroise-hygiene",
   "villager": "ambroise",
-  "priority": 90,
+  "priority": 51,
   "when": [
     {
       "type": "not",

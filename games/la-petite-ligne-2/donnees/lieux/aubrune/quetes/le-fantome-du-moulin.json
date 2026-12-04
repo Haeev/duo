@@ -113,17 +113,15 @@
         },
         {
           "id": "mures",
-          "objective": "Le tarif des témoins: quatre poignées de mûres pour Léon, cueillies aux ronces de la tranchée.",
+          "objective": "Le tarif des témoins: quatre poignées de mûres pour Léon (ronces de la tranchée, l'été et l'automne). Sinon, un pot de confiture d'Odette.",
           "target": {
             "villager": "leon"
           },
           "after": ["leon", "jeanne"],
           "done": [
             {
-              "type": "deliver",
-              "item": "mures",
-              "count": 4,
-              "villager": "leon"
+              "type": "remembered",
+              "key": "aubrune.fantome.mures-payees"
             }
           ],
           "together": false,

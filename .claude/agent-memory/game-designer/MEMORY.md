@@ -8,6 +8,15 @@ Apprentissages durables (pièges, conventions, repères vérifiés). Pas d'avanc
 - Refabriquer le lieu: `pnpm lieu <lieu>` depuis `games/la-petite-ligne-2` (une seconde; `--verifier` pour les contrôles, `--dessins` pour les plans dessinés, `--creer` pour un lieu neuf à partir du gabarit). On ne modifie jamais à la main `donnees/lieux/<lieu>/carte.json` ni les intérieurs fabriqués.
 - Regarder avant de rendre: `pnpm atelier planche <lieu ou intérieur> --sortie <png>` (dessus à l'échelle, quatre angles, caméra du jeu) et `pnpm atelier voir <lieu> --vue jeu|dessus|libre|oeil --cible x,y --largeur m --heure HH:MM --calques ...`. Mode d'emploi: `games/la-petite-ligne-2/outils/atelier/README.md`. Une pose non regardée n'est pas rendue.
 
+## Corriger après le robot de l'histoire (La Petite Ligne 2, vérifié le 2026-12-04)
+
+- Objectif d'étape: 150 caractères au plus (tests d'écriture des actes et des suites), même si le schéma en permet 400.
+- « Ceci ou cela » que le robot sait jouer: étape à `remembered` d'un fait neuf, deux dialogues 57 qui `take_item` puis `remember` (le second garde `not item_in_bag` du premier). Le robot essaie les sources dans l'ordre des noms de fichiers. Pas de `any`, pas de `days_since` dans une étape: le robot ne sait pas les jouer et en fait un blocage.
+- Déclencheur de scène: le robot envoie les deux joueurs au dernier `reach`; pour deux postes, un seul `reach` `both` au rayon qui couvre les deux (l'`await` place ensuite chaque rôle).
+- Un dialogue `once` fermé sur un choix reprend à ce choix: un choix final « voir l'étal » (effet `open_shop`) remplace l'offre de boutique automatique, que les dialogues de priorité 10 et plus n'ont pas.
+- La condition `money_at_least` existe. `pnpm instantanes` ne joue que l'histoire: les suites secondaires demandent `pnpm test:longues`.
+- `economie_aubrune.py` et `meubles_aubrune.py` relisent les données: les relancer après tout prix de la maison.
+
 ## Conventions de rédaction
 
 - Dans les documents que lit le client, ne pas nommer les jeux qu'il cite en référence: écrire « le jeu de référence « île paisible » » ou « le jeu de référence de simulation de vie », et lister les éléments emblématiques écartés de façon générique.

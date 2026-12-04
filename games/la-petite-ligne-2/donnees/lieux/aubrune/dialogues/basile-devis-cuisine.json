@@ -26,14 +26,14 @@
     "n1": {
       "kind": "line",
       "speaker": "basile",
-      "text": "Cuisine. Vraie cuisinière. Plan de travail.",
+      "text": "Cuisine. La cuisinière d'Émile est sous les gravats. Fonte saine.",
       "emote": null,
       "next": "n2"
     },
     "n2": {
       "kind": "line",
       "speaker": "basile",
-      "text": "Cent cinquante euros. Coffre commun. Plus quatre planches, quatre pierres.",
+      "text": "Je la remonte. Joints, tuyau: huit euros. Coffre commun. Plus quatre planches, quatre pierres.",
       "emote": null,
       "next": "n3"
     },
@@ -42,7 +42,37 @@
       "speaker": "basile",
       "text": "Apporte tout à la maison. Je monte.",
       "emote": null,
-      "next": null
+      "next": "etal"
+    },
+    "etal": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "voir-l-etal",
+          "text": "Je regarde ton bois.",
+          "when": [
+            {
+              "type": "time_is",
+              "from": 420,
+              "to": 1200
+            }
+          ],
+          "effects": [
+            {
+              "type": "open_shop",
+              "shop": "menuiserie-cornu"
+            }
+          ],
+          "next": null
+        },
+        {
+          "id": "au-revoir",
+          "text": "Rien. Bonne journée.",
+          "when": [],
+          "effects": [],
+          "next": null
+        }
+      ]
     }
   }
 }

@@ -34,14 +34,44 @@
       "speaker": "margot",
       "text": "Oh, pour moi ? Tu es un amour. Paulin dira que ça ne sert à rien. Ça veut dire qu'il est jaloux. Je traduis.",
       "emote": "joy",
-      "next": null
+      "next": "etal"
     },
     "moitie": {
       "kind": "line",
       "speaker": "margot",
       "text": "Ta moitié, puis toi ! Paulin a compté: « ça fait deux ». Dans sa bouche, c'est un discours de remerciement.",
       "emote": "joy",
-      "next": null
+      "next": "etal"
+    },
+    "etal": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "voir-l-etal",
+          "text": "Je regarde ton étal.",
+          "when": [
+            {
+              "type": "time_is",
+              "from": 420,
+              "to": 1200
+            }
+          ],
+          "effects": [
+            {
+              "type": "open_shop",
+              "shop": "cour-des-delmas"
+            }
+          ],
+          "next": null
+        },
+        {
+          "id": "au-revoir",
+          "text": "Je passais voir la cour.",
+          "when": [],
+          "effects": [],
+          "next": null
+        }
+      ]
     }
   }
 }

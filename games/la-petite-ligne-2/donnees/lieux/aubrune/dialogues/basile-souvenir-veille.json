@@ -37,14 +37,44 @@
       "speaker": "basile",
       "text": "Tard. Pipe finie. Étoiles pas finies. Regarde avec moi. Chut.",
       "emote": null,
-      "next": null
+      "next": "etal"
     },
     "moitie": {
       "kind": "line",
       "speaker": "basile",
       "text": "Ta moitié l'autre nuit. Toi ce soir. Même seuil. Même silence. Bien.",
       "emote": null,
-      "next": null
+      "next": "etal"
+    },
+    "etal": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "voir-l-etal",
+          "text": "Je regarde ton bois.",
+          "when": [
+            {
+              "type": "time_is",
+              "from": 420,
+              "to": 1200
+            }
+          ],
+          "effects": [
+            {
+              "type": "open_shop",
+              "shop": "menuiserie-cornu"
+            }
+          ],
+          "next": null
+        },
+        {
+          "id": "au-revoir",
+          "text": "Rien. Bonne journée.",
+          "when": [],
+          "effects": [],
+          "next": null
+        }
+      ]
     }
   }
 }

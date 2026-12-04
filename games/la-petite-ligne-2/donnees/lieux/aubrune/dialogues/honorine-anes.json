@@ -65,6 +65,13 @@
       "speaker": "honorine",
       "text": "Un vrai pot-au-feu, fait à deux, dans une vraie cuisine. Porte-le au café: Colette saura les asseoir. Elle assoirait un orage.",
       "emote": null,
+      "next": "jarret"
+    },
+    "jarret": {
+      "kind": "line",
+      "speaker": "honorine",
+      "text": "Le jarret, c'est moi qui l'offre: Odette me l'a mis de côté. Tiens. Le reste, c'est votre affaire.",
+      "emote": null,
       "next": null
     }
   }

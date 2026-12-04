@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "lucie-hygiene",
   "villager": "lucie",
-  "priority": 90,
+  "priority": 51,
   "when": [
     {
       "type": "not",

@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "leon-mures-sinon-confiture",
+  "villager": "leon",
+  "priority": 57,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.fantome.mures",
+      "equals": "ouvert"
+    },
+    {
+      "type": "item_in_bag",
+      "item": "bocaux-de-confiture",
+      "count": 1
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "item_in_bag",
+        "item": "mures",
+        "count": 4
+      }
+    }
+  ],
+  "once": null,
+  "start": "prise",
+  "nodes": {
+    "prise": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_item",
+          "item": "bocaux-de-confiture",
+          "count": 1
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.fantome.mures-payees",
+          "value": "confiture",
+          "by": "duo"
+        }
+      ],
+      "next": "a1"
+    },
+    "a1": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "De la confiture ! C'est mieux que des mûres: pas d'épines. Dans la cour du moulin, derrière les sacs vides, à côté de la porte.",
+      "emote": "joy",
+      "next": "a2"
+    },
+    "a2": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Vas-y cette nuit, vers onze heures, avec ta moitié. Moi, je garde la ferme. Il faut bien que quelqu'un garde la ferme.",
+      "emote": null,
+      "next": null
+    }
+  }
+}
