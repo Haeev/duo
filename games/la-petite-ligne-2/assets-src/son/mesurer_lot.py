@@ -19,10 +19,11 @@ import numpy as np  # noqa: E402
 import dsp  # noqa: E402
 import generer  # noqa: E402
 import sons_aubrune  # noqa: E402
+import sons_course  # noqa: E402
 import sons_lot3  # noqa: E402
 import sons_quilles  # noqa: E402
 
-_LOTS = {"3": sons_lot3, "quilles": sons_quilles}
+_LOTS = {"3": sons_lot3, "quilles": sons_quilles, "course": sons_course}
 LOT = _LOTS.get(sys.argv[sys.argv.index("--lot") + 1], sons_aubrune) if "--lot" in sys.argv else sons_aubrune
 
 
