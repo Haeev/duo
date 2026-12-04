@@ -20,19 +20,19 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 - {joueur}: (au choix) « Merci, Contrôleur. » / « Vous ne descendez pas ? »
   - ANATOLE: Article 3: le Contrôleur ne quitte pas son train en ville. Il quitte son train à Aubrune. Dans les villes, il surveille.
 - ANATOLE: Vos cartes de ligne, gardez-les. Ici elles ne servent à rien. Là-bas, elles servent à tout.
-- ANATOLE: Un conseil. Ne cherchez pas le bureau 512 dans l'annuaire. Cherchez-le dans les murs.
+- ANATOLE: Un conseil. Ne cherchez pas le bureau 512 dans l'annuaire. Il n'y est pas. Article 12: ça ne veut rien dire.
 - NARRATION: Il remonte. L'autorail repart sans bruit. Derrière vous, la douzième horloge est arrêtée sur 5 h 12.
 - NARRATION: Au bout du quai, le hall de la Gare Centrale: douze horloges, une verrière, deux mille pigeons et pas un pour vous attendre.
 
 ### `nanou-accueil` (kiosque; étape `kiosque`)
 
-- NANOU: Hein ? Ah, des nouveaux. Ça se voit à la valise. Un plan ? C'est un euro.
+- NANOU: Hein ? Ah, des nouveaux. Ça se voit au ticket de consigne. Un plan ? C'est un euro.
 - {joueur}: (choix) « Un plan, s'il vous plaît. » / « Où est le siège de la Compagnie ? »
   - NANOU: Le siège ? La grande bâtisse avec dix étages et zéro accueil. Au guichet des badges, vous demandez Prudence.
 - NANOU: Un conseil gratuit: ne demandez jamais le chemin à un cheminot. Il vous dira par où il passait en 1974.
-- NANOU: Et prenez un ticket de tram, une pellicule, un journal. Mon kiosque, c'est la pharmacie des arrivants.
+- NANOU: Et prenez un ticket de tram, un journal. Mon kiosque, c'est la pharmacie des arrivants.
 - NANOU: Les Quais, c'est l'eau. Les Arcades, c'est l'argent. Les Hauteurs, c'est la radio. La Gare, c'est vous.
-- NANOU (si le sac est vide): Vous n'avez rien ? Gardez le plan. Les gardes ne paient pas le premier plan.
+- NANOU: Non, gardez votre euro. Gardez le plan aussi. Les gardes ne paient pas le premier plan.
 
 ### `prudence-badge` (guichet du siège; étape `guichet`)
 
@@ -53,7 +53,7 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 - CORBIÈRE: Excusez-moi. Je ne vous attendais pas. Ou plutôt si, mais pas ce jour-là. Entrez, je vous en prie.
 - CORBIÈRE: Anselme Corbière, archiviste. Je suis le dernier à cet étage. Les autres sont partis en 1990. Je les ai regrettés poliment.
 - {joueur}: (choix) « On cherche le bureau 512. » / « Il n'y a que le 511 ? »
-  - CORBIÈRE: Le 511. C'est mon bureau. Pour le reste... le service des archives regrette de n'avoir plus rien à archiver.
+  - CORBIÈRE: Le 511. C'est mon bureau. Pour le reste... je n'ai plus grand-chose à archiver. J'archive la poussière, par ordre alphabétique.
 - CORBIÈRE: Le bureau 512 n'est pas au plan. Je veux dire, il n'y est plus. Peut-être qu'il n'y a jamais été. Un thé ?
 - CORBIÈRE: Venez me voir aux archives, au sous-sol. J'ai des plans. Et un grand besoin de compagnie, je l'avoue.
 - NARRATION: Le thé est brûlant. Corbière y met trois sucres sans jamais en prendre.
@@ -71,7 +71,7 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 **`leonce-visa`** (brasserie)
 - LÉONCE: Un visa ? Un service ! Trois couverts, midi pile, tablier derrière la porte. Allez, ça sort !
-- LÉONCE: L'un en salle, l'autre en cuisine. On échange à la moitié. Le client a toujours raison, sauf quand il a faim.
+- LÉONCE: Toi, la salle. Toi, les fourneaux. Et à la moitié, ça tourne ! Le client a toujours raison, sauf quand il a faim.
 - LÉONCE (après le service): Pas mal. L'assiette sous la cloche, on l'oublie la première fois. Voilà ton visa. Et une recette.
 
 **`mamadou-visa`** (bains)
@@ -88,18 +88,18 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 
 **`odile-visa`** (Bazar)
 - ODILE: Une vitrine ? Nous sommes en inventaire permanent. Papa disait: une vitrine est une promesse.
-- ODILE: Elle n'a pas changé depuis 1998. Je ne dis pas pourquoi. ... Elle est restée à l'heure.
+- ODILE: Elle n'a pas changé depuis trente ans. Je ne dis pas pourquoi. ... Elle est restée à l'heure.
 - ODILE: Aidez-moi à la nettoyer. Je vous donne un visa, un ruban et mon plus beau sourire.
 
 **`colombe-visa`** (radio)
 - COLOMBE: Mesdames, messieurs, bonsoir. ... Pardon. Vous êtes deux. Bonsoir, mesdames, messieurs.
-- COLOMBE: Un visa de radio se gagne au micro. Une voix, une main. Pour le bulletin météo, demain, six heures.
+- COLOMBE: Un visa de radio se gagne au micro. Une voix, une main. Pour le bulletin météo, demain, sept heures.
 - COLOMBE: Il pleuvra. Lisez-le comme si c'était un malheur. Et vous, derrière, faites la pluie.
 - COLOMBE (après): Ma foi... c'était presque une prière. Voici votre visa. Revenez pour le feuilleton.
 
 ### `le-cinquieme` (scène, appartement; étape `appartement`)
 
-- NARRATION: Cent douze marches. À la quatre-vingtième, un chat vous demande de passer. À la centième, vous regrettez le goujon.
+- NARRATION: Cent douze marches. À la quatre-vingtième, un chat vous demande de passer. À la centième, vous regrettez le plat du jour.
 - NARRATION: La porte, un balai, une table, deux chaises. Une fiche punaisée: « Logement de fonction n° 5/14. »
 - NARRATION: « Mobilier fourni: deux lits, une table, deux chaises, un balai. Le balai a déjà beaucoup servi. »
 - NARRATION: Le balcon. Douze voies, une tour d'horloge, un tramway qui tourne dans la courbe. Là-bas, la voie 9 bis.
