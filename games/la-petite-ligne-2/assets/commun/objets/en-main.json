@@ -37,12 +37,12 @@
     "held-hammer": {
       "node": "held-hammer",
       "triangles": 64,
-      "size": [0.038, 0.3265, 0.107]
+      "size": [0.0507, 0.3319, 0.1427]
     },
     "held-hammer-forged": {
       "node": "held-hammer-forged",
       "triangles": 64,
-      "size": [0.038, 0.3265, 0.107]
+      "size": [0.0507, 0.3319, 0.1427]
     },
     "held-can": {
       "node": "held-can",

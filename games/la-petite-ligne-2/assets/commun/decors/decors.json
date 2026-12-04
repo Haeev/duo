@@ -158,6 +158,26 @@
     }
   },
   "models": {
+    "altar": {
+      "bottom": 0.0,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "autel de l'église Saint-Aubin (2 x 1 cases, 1 m): table de pierre claire sur un massif et un degré, nappe blanche, croix de bois et deux chandeliers: un village pauvre",
+      "size": {
+        "d": 0.965,
+        "h": 1.31,
+        "w": 1.966
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 212,
+      "trianglesParMateriau": {
+        "bois": 38,
+        "etoffe": 68,
+        "metal": 58,
+        "pierre": 48
+      }
+    },
     "apple-tree": {
       "bottom": 0.0,
       "budget": 1200,
@@ -790,6 +810,25 @@
         "etoffe": 42
       }
     },
+    "bell": {
+      "bottom": 0.0,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "cloche de bronze de la chambre des cloches (1 x 1 case): pendue à son joug de chêne entre deux montants du beffroi, corde du sonneur qui descend à la base du clocher",
+      "size": {
+        "d": 1.0,
+        "h": 1.74,
+        "w": 1.0
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 288,
+      "trianglesParMateriau": {
+        "bois": 68,
+        "etoffe": 20,
+        "metal": 200
+      }
+    },
     "bench-farm": {
       "bottom": 0.0,
       "budget": 900,
@@ -1115,6 +1154,25 @@
       "triangles": 352,
       "trianglesParMateriau": {
         "ecorce": 352
+      }
+    },
+    "blackboard": {
+      "bottom": 0.88,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "tableau noir de l'école-mairie (2 x 1 cases, au mur nord, bas du cadre à 0,92 m, haut à 2 m): ardoise dans un cadre de chêne, rigole à craies avec craies et brosse, leçon à la craie",
+      "size": {
+        "d": 0.13,
+        "h": 2.0,
+        "w": 1.9
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 142,
+      "trianglesParMateriau": {
+        "bois": 70,
+        "etoffe": 66,
+        "pierre": 6
       }
     },
     "book-stack": {
@@ -4539,6 +4597,24 @@
         "metal": 14
       }
     },
+    "lever-frame": {
+      "bottom": 0.0,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "bâti de leviers du poste d'aiguillage (2 x 1 cases, contre la vitre nord): cinq leviers de fonte à poignée rouge, noire ou bleue passée, 1,30 m, deux tirés, étiquettes derrière",
+      "size": {
+        "d": 0.796,
+        "h": 1.301,
+        "w": 1.88
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 210,
+      "trianglesParMateriau": {
+        "etoffe": 20,
+        "metal": 190
+      }
+    },
     "log-pile": {
       "bottom": 0.0,
       "budget": 900,
@@ -4679,6 +4755,26 @@
         "bois": 624,
         "metal": 56,
         "moellon": 20
+      }
+    },
+    "millstones": {
+      "bottom": 0.0,
+      "budget": 900,
+      "family": "mobilier",
+      "file": "aubrune-mobilier.glb",
+      "pourquoi": "meules du moulin de la Vanne (2 x 2 cases, 1,88 m): archure cerclée sur un socle de madriers, courante vue de dessus, trémie sur son cadre à l'aplomb de l'oeillard",
+      "size": {
+        "d": 1.93,
+        "h": 1.88,
+        "w": 1.92
+      },
+      "source": "recoltables-aubrune",
+      "triangles": 384,
+      "trianglesParMateriau": {
+        "bois": 250,
+        "etoffe": 10,
+        "metal": 106,
+        "pierre": 18
       }
     },
     "miroir": {

@@ -25,7 +25,7 @@ Relevé du 2026-12-04, outil C2 de l'Atelier (`docs/production/atelier.md`). Il 
 
 <!-- relevé produit par pnpm atelier catalogue --releve: début (ne pas retoucher à la main) -->
 
-Relevé produit par `pnpm atelier catalogue --releve`: 149 fiches, **12 erreurs**, **4 alertes**, sur 15 meubles.
+Relevé produit par `pnpm atelier catalogue --releve`: 151 fiches, **12 erreurs**, **4 alertes**, sur 15 meubles.
 
 | Règle | Gravité | Constats | Ce qu’elle vérifie |
 |---|---|---|---|

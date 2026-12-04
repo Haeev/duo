@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 149 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 151 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -75,6 +75,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `porte-bagages` | Porte-bagages | mural | 2,6 x 0,4 x 2,02 | 3 x 1 | - | 0 | 0 |
 | `porte-bagages-vide` | Porte-bagages | mural | 2,6 x 0,4 x 2,02 | 3 x 1 | - | 0 | 0 |
 | `rideau-de-porte` | Rideau de passage | mural | 0,96 x 0,09 x 2,13 | 1 x 1 | - | 0 | 0 |
+| `tableau-noir` | Tableau noir | mural | 1,9 x 0,13 x 2 | 2 x 1 | - | 1 | 0 |
 | `bocaux-de-confiture` | Confitures | objet-pose | 0,36 x 0,23 x 0,15 | 1 x 1 | - | 3 | 0 |
 | `boites-a-provisions` | Boîtes à provisions | objet-pose | 0,33 x 0,11 x 0,2 | 1 x 1 | - | 5 | 0 |
 | `bouquet` | Bouquet des champs | objet-pose | 0,26 x 0,23 x 0,53 | 1 x 1 | - | 5 | 0 |
@@ -103,6 +104,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `ardoise-de-chantier` | Ardoise de chantier | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | worksite | 6 | 0 |
 | `panneau-d-affichage` | Panneau d'affichage | panneau | 0,77 x 0,62 x 1,5 | 1 x 1 | - | 1 | 0 |
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
+| `cloche` | Cloche | structure | 1 x 1 x 1,74 | 1 x 1 | - | 1 | 0 |
 | `paroi-a-fenetre` | Paroi à fenêtre | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `paroi-au-plan-de-ligne` | Paroi au plan de la ligne | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `paroi-de-voiture` | Paroi de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |

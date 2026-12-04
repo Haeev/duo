@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "tableau-noir",
+  "name": "Tableau noir",
+  "model": "blackboard",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "mural",
+    "extent": 1.9,
+    "depth": 0.13,
+    "rooms": ["salle-de-classe"]
+  }
+}

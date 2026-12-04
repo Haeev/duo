@@ -16,7 +16,7 @@
  },
  "cloisons": [],
  "meubles": [
-  {"id": "ecole-tableau", "type": null, "modele": "blackboard", "x": 3, "y": 0.5, "rotation": 0, "pourquoi": "le tableau noir au mur nord: les bancs le regardent, la porte est dans le dos des élèves"},
+  {"id": "ecole-tableau", "type": "tableau-noir", "x": 3, "y": 0.5, "rotation": 0, "pourquoi": "le tableau noir au mur nord: les bancs le regardent, la porte est dans le dos des élèves"},
   {"id": "ecole-archives", "type": "armoire", "x": 5.5, "y": 0.5, "rotation": 0, "pourquoi": "l'armoire des archives de la mairie, dans le coin nord-est: l'instituteur est aussi secrétaire de mairie"},
   {"id": "ecole-banc-1", "type": "banc", "x": 1, "y": 2.5, "rotation": 2, "pourquoi": "le banc des élèves, côté ouest, face au tableau"},
   {"id": "ecole-banc-2", "type": "banc", "x": 5, "y": 2.5, "rotation": 2, "pourquoi": "le banc des élèves, côté est, face au tableau; l'allée du milieu mène de la porte au tableau"},

@@ -18,7 +18,7 @@
 # Longueurs utiles (m), accordées aux gestes de assets-src/personnages/gestes.py:
 #   beche   pointe du fer à 1,00 sous le poing (SPADE_TOP), épaule du fer à 0,26 de la pointe
 #   hache   tête à 0,40 au-dessus du poing, bout du manche à 0,20 dessous (main gauche à 0,13)
-#   marteau milieu de la tête à 0,25 au-dessus du poing, face à 0,04 vers les doigts
+#   marteau milieu de la tête à 0,25 au-dessus du poing, face à 0,045 vers les doigts (tête grossie d un tiers)
 
 [[outils]]
 id = "held-spade"

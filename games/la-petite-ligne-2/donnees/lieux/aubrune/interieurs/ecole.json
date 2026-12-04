@@ -17,6 +17,14 @@
   },
   "objects": [
     {
+      "id": "ecole-tableau",
+      "type": "tableau-noir",
+      "x": 3,
+      "y": 0.5,
+      "rotation": 0,
+      "pourquoi": "le tableau noir au mur nord: les bancs le regardent, la porte est dans le dos des élèves"
+    },
+    {
       "id": "ecole-archives",
       "type": "armoire",
       "x": 5.5,

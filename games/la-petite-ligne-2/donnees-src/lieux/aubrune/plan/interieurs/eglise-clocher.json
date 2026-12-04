@@ -16,7 +16,7 @@
  },
  "cloisons": [],
  "meubles": [
-  {"id": "clocher-cloche", "type": null, "modele": "bell", "x": 2.5, "y": 2.5, "rotation": 0, "pourquoi": "la cloche au milieu de la chambre des cloches, sous la charpente: sa corde descend à la base du clocher"}
+  {"id": "clocher-cloche", "type": "cloche", "x": 2.5, "y": 2.5, "rotation": 0, "pourquoi": "la cloche au milieu de la chambre des cloches, sous la charpente: sa corde descend à la base du clocher"}
  ],
  "points": [
   {"id": "clocher-vue", "x": 2.5, "y": 4.5, "role": "poste", "qui": null}

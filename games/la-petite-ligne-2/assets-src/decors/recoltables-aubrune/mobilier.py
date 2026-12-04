@@ -996,6 +996,221 @@ def _galets_veines(s, ctx):
 
 
 # ---------------------------------------------------------------------- famille
+# ---------------------------------------------------------------------- tableau, autel, cloche, leviers, meules (2026-12-04)
+def _craie_plaque(s, x0, x1, y0, y1, z, couleur):
+    """Trait de craie: plaque plate sur l'ardoise, tournée vers +z."""
+    plaque(s, x0, x1, y0, y1, z, "etoffe", couleur)
+
+
+def _tableau_noir(s, ctx):
+    """Tableau noir d'école (2 x 1 cases, au mur, bas du cadre à 0,92 m, haut à 2,00 m): ardoise
+    sombre en retrait dans un cadre de chêne, rigole à craies dessous avec craies et brosse, un peu
+    d'écriture à la craie (date, deux lignes, une addition) et un coin mal essuyé."""
+    bois = ctx.tons("bois_meuble")
+    z0 = -0.5
+    craie = ctx.un("craie")
+    ardoise = ton(ctx.un("ardoise"), 0.78)
+    x0, x1, y0, y1, c = -0.95, 0.95, 0.92, 2.0, 0.07
+    boite(s, x0, x1, y1 - c, y1, z0, z0 + 0.06, "bois", bois[1], tremble=0.0, dessus=ctx.un("bois_clair"))
+    boite(s, x0, x1, y0, y0 + c, z0, z0 + 0.06, "bois", bois[1], tremble=0.0, sans="y-")
+    for xa, xb in ((x0, x0 + c), (x1 - c, x1)):
+        boite(s, xa, xb, y0 + c, y1 - c, z0, z0 + 0.06, "bois", bois[0], tremble=0.0, sans="y- y+")
+    # Ardoise: une seule face, en retrait de 1,5 cm du cadre.
+    boite(s, x0 + c, x1 - c, y0 + c, y1 - c, z0, z0 + 0.045, "pierre", ardoise, tremble=0.0, sans="x+ x- y+ y-")
+    zc = z0 + 0.0458
+    # Coin mal essuyé, en travers.
+    s.morceau([(0.42, 1.04, zc), (0.8, 1.1, zc), (0.78, 1.36, zc), (0.46, 1.3, zc)], [(0, 1, 2, 3)], "pierre", ton(ardoise, 1.28), coeur=(0.6, 1.2, zc - 1.0))
+    # Écriture: la date, deux lignes de leçon, l'addition du jour (2 + 3 = 5).
+    zt = zc + 0.0006
+    _craie_plaque(s, -0.78, -0.3, 1.8, 1.82, zt, craie)
+    for y, xb in ((1.62, 0.52), (1.5, 0.28)):
+        _craie_plaque(s, -0.78, xb, y, y + 0.014, zt, craie)
+    ya = 1.2
+    _craie_plaque(s, -0.78, -0.74, ya, ya + 0.07, zt, craie)
+    _craie_plaque(s, -0.74, -0.68, ya, ya + 0.012, zt, craie)
+    _craie_plaque(s, -0.74, -0.7, ya + 0.058, ya + 0.07, zt, craie)
+    _craie_plaque(s, -0.6, -0.52, ya + 0.03, ya + 0.042, zt, craie)
+    _craie_plaque(s, -0.567, -0.553, ya + 0.003, ya + 0.069, zt, craie)
+    _craie_plaque(s, -0.42, -0.36, ya, ya + 0.07, zt, craie)
+    # Rigole à craies: planche sous le cadre, rebord devant, trois craies, la brosse.
+    boite(s, x0 + 0.02, x1 - 0.02, 0.88, y0, z0, z0 + 0.13, "bois", bois[2], tremble=0.0, sans="y-")
+    boite(s, x0 + 0.02, x1 - 0.02, y0, y0 + 0.035, z0 + 0.1, z0 + 0.13, "bois", ctx.un("bois_sombre"), tremble=0.0, sans="")
+    for xa, long_, dz in ((-0.55, 0.07, 0.0), (-0.44, 0.05, 0.012), (-0.35, 0.07, -0.005)):
+        boite(s, xa, xa + long_, y0, y0 + 0.012, z0 + 0.07 + dz, z0 + 0.082 + dz, "etoffe", craie, tremble=0.0, sans="")
+    boite(s, 0.4, 0.56, y0, y0 + 0.012, z0 + 0.065, z0 + 0.098, "etoffe", ctx.un("feutre"), tremble=0.0, sans="")
+    boite(s, 0.4, 0.56, y0 + 0.012, y0 + 0.05, z0 + 0.065, z0 + 0.098, "bois", ctx.un("bois_clair", 1), tremble=0.0, sans="")
+
+
+def _autel(s, ctx):
+    """Autel de village (2 x 1 cases, 1 m): table de pierre claire (mensa) sur un massif plein et
+    un degré, nappe blanche tombant devant et aux deux bouts, liseré bleu pâle au bas, une croix
+    de bois au milieu du fond et deux chandeliers de laiton. Rien d'orné: une paroisse pauvre."""
+    pierre = ctx.tons("pierre")
+    haut = ctx.un("pierre_dessus")
+    boite(s, -0.98, 0.98, 0.0, 0.14, -0.48, 0.48, "pierre", pierre[1], dessus=haut)
+    boite(s, -0.74, 0.74, 0.14, 0.86, -0.24, 0.24, "pierre", pierre[0], sans="y- y+")
+    # Deux panneaux en creux sur le massif (face au peuple).
+    for xa, xb in ((-0.64, -0.06), (0.06, 0.64)):
+        boite(s, xa, xb, 0.28, 0.78, 0.24, 0.252, "pierre", ton(pierre[0], 0.9), tremble=0.0, sans="z-")
+    boite(s, -0.9, 0.9, 0.86, 0.97, -0.32, 0.32, "pierre", pierre[2], dessus=haut)
+    blanc = ctx.un("creme")
+    boite(s, -0.92, 0.92, 0.97, 0.985, -0.335, 0.335, "etoffe", blanc, tremble=0.0)
+    boite(s, -0.92, 0.92, 0.6, 0.985, 0.32, 0.335, "etoffe", blanc, tremble=0.0, sans="y- y+")
+    for sx in (-1, 1):
+        xa, xb = sorted((sx * 0.9, sx * 0.92))
+        boite(s, xa, xb, 0.7, 0.985, -0.32, 0.32, "etoffe", blanc, tremble=0.0, sans="y- y+")
+    plaque(s, -0.86, 0.86, 0.64, 0.665, 0.3365, "etoffe", ctx.un("peint_bleu"))
+    # Croix de bois et chandeliers, sur la nappe.
+    sombre = ctx.un("bois_sombre")
+    boite(s, -0.07, 0.07, 0.985, 1.01, -0.2, -0.12, "bois", sombre, tremble=0.0, sans="y-")
+    boite(s, -0.018, 0.018, 1.01, 1.18, -0.178, -0.142, "bois", sombre, tremble=0.0, sans="y- y+")
+    boite(s, -0.1, 0.1, 1.18, 1.225, -0.178, -0.142, "bois", sombre, tremble=0.0, sans="y-")
+    boite(s, -0.018, 0.018, 1.225, 1.31, -0.178, -0.142, "bois", sombre, tremble=0.0, sans="y-")
+    laiton, cire = ctx.un("laiton"), ctx.un("cire")
+    for x in (-0.55, 0.55):
+        colonne(s, x, 0.0, 0.985, 0.995, 0.05, 6, "metal", laiton)
+        colonne(s, x, 0.0, 0.995, 1.12, 0.014, 5, "metal", laiton)
+        colonne(s, x, 0.0, 1.12, 1.27, 0.025, 6, "etoffe", cire)
+
+
+def _cloche(s, ctx):
+    """Cloche de la chambre des cloches (1 x 1 case): bronze à deux cordons, lèvre évasée, battant
+    sous un fond sombre, suspendue à son joug de chêne (sangles de fer) entre deux montants du
+    beffroi; un levier de bois sort du joug vers le sud et porte la corde du sonneur, qui descend
+    à la base du clocher en traversant le plancher (à 0,42 m de la cloche, hors de son volume)."""
+    bronze = ton(ctx.un("laiton"), 0.8)
+    fer = ctx.tons("fer")
+    chene = ctx.tons("bois_grise")
+    sombre = ctx.un("bois_sombre")
+    # Beffroi: deux semelles, deux montants, une entretoise au sommet.
+    for sx in (-1, 1):
+        xa, xb = sorted((sx * 0.43, sx * 0.5))
+        boite(s, xa, xb, 0.0, 0.1, -0.5, 0.5, "bois", chene[1], tremble=0.0)
+        boite(s, xa, xb, 0.1, 1.74, -0.06, 0.06, "bois", chene[0], tremble=0.0, sans="y-")
+    boite(s, -0.43, 0.43, 1.6, 1.72, -0.05, 0.05, "bois", chene[2], tremble=0.0, sans="x+ x-")
+    # Joug, ses sangles, le canon de fer qui tient la cloche.
+    boite(s, -0.45, 0.45, 1.2, 1.36, -0.09, 0.09, "bois", sombre, tremble=0.0, sans="y-")
+    for x in (-0.2, 0.2):
+        boite(s, x - 0.015, x + 0.015, 1.36, 1.362, -0.09, 0.09, "metal", fer[0], tremble=0.0, sans="x+ x- y- z+ z-")
+        boite(s, x - 0.015, x + 0.015, 1.2, 1.36, 0.09, 0.092, "metal", fer[0], tremble=0.0, sans="x+ x- y- y+ z-")
+    colonne(s, 0.0, 0.0, 1.1, 1.2, 0.045, 6, "metal", fer[1], haut=False)
+    # Bronze: profil de cloche, deux cordons, fond sombre sous la lèvre (l'intérieur).
+    profil = [(0.4, 0.37), (0.45, 0.34), (0.55, 0.285), (0.7, 0.225), (0.9, 0.165), (1.05, 0.12), (1.1, 0.07)]
+    revolution(s, profil, 8, "metal", [bronze, ton(bronze, 0.9)], haut=ton(bronze, 1.1), bas=ctx.un("fond"), cercles=((0.5, 0.54),), cercle_couleur=ton(bronze, 0.7))
+    s.octa(0.04, 0.045, 0.04, at(0, 0.36, 0), "metal", fer[1])
+    # Levier et corde du sonneur, au sud.
+    boite(s, 0.3, 0.36, 1.22, 1.28, 0.0, 0.43, "bois", sombre, tremble=0.0, sans="z-")
+    s.tube([(0.33, 1.22, 0.4, 0.012), (0.34, 0.6, 0.41, 0.012), (0.33, 0.0, 0.42, 0.012)], 5, "etoffe", ctx.un("paille"), bouts=(False, False), rond=True)
+
+
+def _leviers(s, ctx):
+    """Bâti de leviers d'aiguillage (2 x 1 cases, au mur): bâti de fonte à deux joues, cinq leviers
+    qui sortent de leur fente (poignées d'un rouge, d'un noir et d'un bleu passés, hauteur de
+    poitrine, 1,30 m), un tableau d'étiquettes derrière. Deux leviers sont tirés (penchés vers
+    l'aiguilleur): le poste a servi."""
+    fer = ctx.tons("fer")
+    z0 = -0.49
+    boite(s, -0.94, 0.94, 0.0, 0.34, z0, 0.14, "metal", ton(fer[0], 1.25), tremble=0.0, dessus=ctx.un("fer_clair"))
+    boite(s, -0.85, 0.85, 0.06, 0.28, 0.14, 0.152, "metal", fer[1], tremble=0.0, sans="z-")
+    for sx in (-1, 1):
+        xa, xb = sorted((sx * 0.94, sx * 0.88))
+        boite(s, xa, xb, 0.34, 0.66, z0, -0.08, "metal", fer[1], tremble=0.0, sans="y-")
+    # Tableau du fond et ses cinq étiquettes (papier, un filet d'encre).
+    boite(s, -0.88, 0.88, 0.34, 1.0, z0, z0 + 0.06, "metal", ctx.un("fer_clair"), tremble=0.0, sans="y-")
+    zl = z0 + 0.0605
+    xs = (-0.72, -0.36, 0.0, 0.36, 0.72)
+    for x in xs:
+        plaque(s, x - 0.13, x + 0.13, 0.8, 0.92, zl, "etoffe", ctx.un("papier"))
+        plaque(s, x - 0.09, x + 0.09, 0.855, 0.866, zl + 0.0006, "etoffe", ctx.un("fond"))
+    # Leviers: fente sombre, tige de fer, poignée peinte; (tiré ?, couleur).
+    poignees = [ctx.un("peint_rouge"), ctx.un("noir"), ctx.un("peint_bleu"), ctx.un("noir"), ctx.un("peint_rouge")]
+    poignees = [c if c != ctx.un("noir") else ton(ctx.un("fer"), 0.8) for c in poignees]
+    tires = (False, True, False, False, True)
+    zp = -0.2
+    for x, col, tire in zip(xs, poignees, tires):
+        s.morceau([(x - 0.03, 0.3405, -0.32), (x + 0.03, 0.3405, -0.32), (x + 0.03, 0.3405, 0.1), (x - 0.03, 0.3405, 0.1)], [(0, 1, 2, 3)], "metal", ctx.un("noir"), coeur=(x, 0.0, 0.0))
+        haut = (x, 1.17, 0.28) if tire else (x, 1.3, -0.17)
+        base = (x, 0.3, zp)
+        t = 0.42
+        milieu = tuple(base[i] + (haut[i] - base[i]) * t for i in range(3))
+        s.tube([(*base, 0.014), (*milieu, 0.014)], 5, "metal", fer[1])
+        s.tube([(*milieu, 0.036), (*haut, 0.036)], 5, "metal", col, bouts=(True, True))
+
+
+def _meules(s, ctx):
+    """Meules du moulin (2 x 2 cases, 1,88 m): socle de madriers, archure à dix pans cerclée de fer
+    qui enferme la paire de meules (on voit le dessus de la courante, son oeillard, son anille de
+    fer et ses rayons), bec de la farine devant avec un sac, et au-dessus la trémie de planches
+    dont le fond verse dans l'auget; elle repose sur un cadre porté par quatre poteaux."""
+    bois = ctx.tons("bois_meuble")
+    grise = ctx.tons("bois_grise")
+    fer = ctx.un("fer")
+    gres = ctx.tons("gres_meule")
+    boite(s, -0.96, 0.96, 0.0, 0.5, -0.96, 0.96, "bois", bois[1], tremble=0.0, dessus=grise[0])
+    for x in (-0.3, 0.3):
+        plaque(s, x, x + 0.012, 0.03, 0.47, 0.9605, "bois", bois[0])
+    # Archure: douelles de deux tons, deux cerclages, lèvre, dedans, courante en nappe.
+    revolution(s, [(0.5, 0.84), (1.0, 0.86)], 8, "bois", [bois[0], bois[2]], haut=None, bas=None, cercles=((0.56, 0.62), (0.92, 0.98)), cercle_couleur=fer)
+    _cuve_ronde(s, 0.86, (0.8, 0.79), 1.0, 0.9, 8, ctx.un("bois_clair", 1), ton(bois[1], 0.8), gres[0])
+    n = 8
+    oeil = [(math.cos(k / n * math.tau) * 0.1, 0.9015, math.sin(k / n * math.tau) * 0.1) for k in range(n)]
+    s.morceau(oeil, [tuple(range(n))], "pierre", ctx.un("fond"), coeur=(0, -1, 0))
+    for k in range(6):
+        a = (k + 0.5) / 6 * math.tau
+        c, sn = math.cos(a), math.sin(a)
+        p0, p1, w = 0.16, 0.74, 0.014
+        s.morceau([(c * p0 - sn * w, 0.9012, sn * p0 + c * w), (c * p1 - sn * w, 0.9012, sn * p1 + c * w), (c * p1 + sn * w, 0.9012, sn * p1 - c * w), (c * p0 + sn * w, 0.9012, sn * p0 - c * w)],
+                  [(0, 1, 2, 3)], "pierre", ton(gres[1], 0.78), coeur=(0, -1, 0))
+    boite(s, -0.13, 0.13, 0.9015, 0.915, -0.024, 0.024, "metal", fer, tremble=0.0, sans="y-")
+    # Bec de la farine, au sud, et un sac posé au pied de l'archure.
+    prisme(s, "x", -0.09, 0.09, [(0.7, 0.66), (0.97, 0.6), (0.97, 0.66), (0.7, 0.72)], "bois", bois[2])
+    boite(s, -0.9, -0.62, 0.5, 0.82, 0.62, 0.9, "etoffe", ctx.un("farine"), tremble=0.0, dessus=ton(ctx.un("farine"), 1.0, ctx.un("paille"), 0.3))
+    # Quatre poteaux, deux longerons, un cadre carré: la trémie y repose.
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            xa, xb = sorted((sx * 0.85, sx * 0.95))
+            za, zb = sorted((sz * 0.85, sz * 0.95))
+            boite(s, xa, xb, 0.5, 1.6, za, zb, "bois", grise[1], tremble=0.0, sans="y-")
+        xa, xb = sorted((sx * 0.86, sx * 0.94))
+        boite(s, xa, xb, 1.4, 1.48, -0.9, 0.9, "bois", bois[0], tremble=0.0, sans="y- z+ z-")
+        boite(s, min(sx * 0.387, sx * 0.86), max(sx * 0.387, sx * 0.86), 1.4, 1.48, -0.05, 0.05, "bois", bois[1], tremble=0.0, sans="x+ x- y-")
+        xa, xb = sorted((sx * 0.287, sx * 0.387))
+        boite(s, xa, xb, 1.42, 1.5, -0.387, 0.387, "bois", bois[2], tremble=0.0, sans="y-")
+        za, zb = sorted((sx * 0.287, sx * 0.387))
+        boite(s, -0.287, 0.287, 1.42, 1.5, za, zb, "bois", bois[2], tremble=0.0, sans="x+ x- y-")
+    # Trémie: tronc de pyramide renversé, planches, fond fermé, blé au ras.
+    yb, yt, hb, ht = 1.2, 1.88, 0.07, 0.557
+    cl = ctx.tons("bois_clair")
+
+    def demi(y):
+        return hb + (ht - hb) * (y - yb) / (yt - yb)
+
+    def bague(y, d):
+        return [(-d, y, -d), (d, y, -d), (d, y, d), (-d, y, d)]
+
+    v = bague(yb, hb) + bague(yt, ht) + bague(yb + 0.02, hb - 0.03) + bague(yt, ht - 0.03)
+    faces, vers, teintes = [], [], []
+    for i in range(4):
+        j = (i + 1) % 4
+        mid = np.array([(v[i][c] + v[j][c]) / 2 for c in range(3)])
+        faces.append((i, j, 4 + j, 4 + i))
+        vers.append(np.array((mid[0], 0.0, mid[2])))
+        teintes.append(cl[i % len(cl)])
+        faces.append((8 + i, 8 + j, 12 + j, 12 + i))
+        vers.append(-np.array((mid[0], 0.0, mid[2])))
+        teintes.append(ton(cl[0], 0.8))
+        faces.append((4 + i, 4 + j, 12 + j, 12 + i))
+        vers.append(np.array((0.0, 1.0, 0.0)))
+        teintes.append(ctx.un("bois_clair", 2))
+    faces.append((0, 1, 2, 3))
+    vers.append(np.array((0.0, -1.0, 0.0)))
+    teintes.append(cl[1])
+    s.morceau(v, orientees(v, faces, vers), "bois", teintes, garde=True)
+    s.morceau(bague(1.7, demi(1.7) - 0.03), [(0, 1, 2, 3)], "bois", ctx.un("paille"), coeur=(0, -1.0, 0))
+    # Auget: du fond de la trémie vers l'oeillard.
+    prisme(s, "x", -0.05, 0.05, [(-0.03, 1.2), (0.03, 1.2), (0.28, 1.04), (0.28, 1.0)], "bois", cl[2])
+
+
 def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
     s = Atelier(entree["graine"])
     notice: dict = {}
@@ -1089,6 +1304,16 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
         _lisse(s, ctx)
     elif sorte == "pupitre":
         _pupitre(s, ctx)
+    elif sorte == "tableau-noir":
+        _tableau_noir(s, ctx)
+    elif sorte == "autel":
+        _autel(s, ctx)
+    elif sorte == "cloche":
+        _cloche(s, ctx)
+    elif sorte == "leviers":
+        _leviers(s, ctx)
+    elif sorte == "meules":
+        _meules(s, ctx)
     else:
         raise SystemExit(f"{entree['id']}: sorte de mobilier inconnue « {sorte} »")
     return s, notice

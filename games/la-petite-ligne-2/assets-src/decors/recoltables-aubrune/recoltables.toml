@@ -1709,3 +1709,42 @@ a_reprendre = [
     "tank-engine", "tapped-barrel", "tin-canisters", "vegetable-crate", "wall-clock",
     "wall-lantern", "wall-shelf", "water-tower", "woodpile"
 ]
+
+# Mobilier des lieux d'Aubrune sans modèle jusque-là (2026-12-04): fiches `tableau-noir`, `autel`,
+# `cloche`, `leviers-d-aiguillage`, `meules`.
+[[modeles]]
+id = "blackboard"
+famille = "mobilier"
+sorte = "tableau-noir"
+appui = "mur"
+graine = 1601
+pourquoi = "tableau noir de l'école-mairie (2 x 1 cases, au mur nord, bas du cadre à 0,92 m, haut à 2 m): ardoise dans un cadre de chêne, rigole à craies avec craies et brosse, leçon à la craie"
+
+[[modeles]]
+id = "altar"
+famille = "mobilier"
+sorte = "autel"
+graine = 1603
+pourquoi = "autel de l'église Saint-Aubin (2 x 1 cases, 1 m): table de pierre claire sur un massif et un degré, nappe blanche, croix de bois et deux chandeliers: un village pauvre"
+
+[[modeles]]
+id = "bell"
+famille = "mobilier"
+sorte = "cloche"
+graine = 1607
+pourquoi = "cloche de bronze de la chambre des cloches (1 x 1 case): pendue à son joug de chêne entre deux montants du beffroi, corde du sonneur qui descend à la base du clocher"
+
+[[modeles]]
+id = "lever-frame"
+famille = "mobilier"
+sorte = "leviers"
+appui = "mur"
+graine = 1609
+pourquoi = "bâti de leviers du poste d'aiguillage (2 x 1 cases, contre la vitre nord): cinq leviers de fonte à poignée rouge, noire ou bleue passée, 1,30 m, deux tirés, étiquettes derrière"
+
+[[modeles]]
+id = "millstones"
+famille = "mobilier"
+sorte = "meules"
+graine = 1613
+pourquoi = "meules du moulin de la Vanne (2 x 2 cases, 1,88 m): archure cerclée sur un socle de madriers, courante vue de dessus, trémie sur son cadre à l'aplomb de l'oeillard"
