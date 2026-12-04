@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La Petite Ligne, maquette du mode déco</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  Maquette du mode déco (chantier 4.1). Référence, pas du code de production.
+  Fonds: vraies images de la salle du garde vue du dessus, rendues par l'Atelier (dossier fonds/).
+  Interface: HTML et CSS par-dessus. Les vignettes de l'inventaire et les curseurs sont figurés.
+  États: ajouter #entree, #survol, #saisi, #refus-mur, #refus-table, #inventaire ou #autre-joueur à l'adresse.
+  ?nav affiche la barre de choix d'état, ?reduit coupe les animations.
+-->
+<style>
+@font-face { font-family: 'Fraunces Variable'; font-weight: 100 900; font-display: swap; src: url('polices/fraunces-latin-soft-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito Sans Variable'; font-weight: 200 1000; font-display: swap; src: url('polices/nunito-sans-latin-wght-normal.woff2') format('woff2'); }
+
+:root {
+  --paper: #f3ebd4; --paper-raised: #fbf6e9; --paper-sunken: #e6dabd;
+  --ink: #2a2522; --ink-muted: #5b4d40; --line: #8a6a43;
+  --wood: #765130; --wood-deep: #5c3d24; --on-wood: #fbf6e9; --brass: #e8c77a;
+  --primary: #3f6453; --on-primary: #fbf6e9; --stamp: #a4463b;
+  --focus: #24408e; --focus-halo: #fbf6e9;
+  --me: #5ce1e6; --other: #8d6cff;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-text: 'Nunito Sans Variable', system-ui, sans-serif;
+  --shadow-1: 0 0.125rem 0 0 rgb(42 37 34 / 0.3);
+  --shadow-2: 0.1875rem 0.25rem 0 0 rgb(42 37 34 / 0.32);
+  --d-fast: 120ms; --d-base: 200ms; --d-slow: 320ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1); --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Repère de la pièce dans l'image (1536 x 864): origine du coin nord-ouest et pixels par mètre. */
+  --ox: 290px; --oy: 34px; --m: 113.8px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; background: #1d1612; overflow: hidden; }
+body { font-family: var(--font-text); font-weight: 600; font-size: 1rem; line-height: 1.4; color: var(--ink); }
+button { font: inherit; color: inherit; cursor: pointer; }
+.ic { width: 1.5rem; height: 1.5rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible, .focus { outline: 0.1875rem solid var(--focus); outline-offset: 0.125rem; box-shadow: 0 0 0 0.125rem var(--focus-halo); }
+
+/* Scène à taille fixe 1536 x 864, mise à l'échelle de la fenêtre (maquette seulement). */
+#stage { position: absolute; left: 0; top: 0; width: 1536px; height: 864px; transform-origin: 0 0; overflow: hidden; background: #1d1612 center / 1536px 864px no-repeat; }
+#stage > * { position: absolute; }
+.at { left: calc(var(--ox) + var(--x) * var(--m)); top: calc(var(--oy) + var(--y) * var(--m)); width: calc(var(--w) * var(--m)); height: calc(var(--h) * var(--m)); }
+
+/* Touche */
+.key { display: inline-flex; align-items: center; justify-content: center; min-width: 1.625rem; height: 1.625rem; padding: 0 0.4375rem; border: 0.125rem solid var(--ink); border-bottom-width: 0.25rem; border-radius: 0.375rem; background: var(--paper-raised); color: var(--ink); font-size: 0.8125rem; font-weight: 800; line-height: 1; white-space: nowrap; }
+.key--mouse { border-radius: 0.75rem; }
+/* Bouton */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1rem; background: var(--paper-raised); border: 0.125rem solid var(--ink); border-radius: 0.625rem; box-shadow: var(--shadow-1); font-weight: 800; }
+.btn--primary { background: var(--primary); color: var(--on-primary); }
+
+/* Bandeau du mode, haut gauche */
+.banner { left: 12px; top: 12px; width: 232px; display: flex; align-items: center; gap: 0.625rem; padding: 0.5rem 0.75rem; background: var(--wood-deep); color: var(--on-wood); border: 0.125rem solid var(--ink); border-radius: 0.875rem; box-shadow: var(--shadow-2); }
+.banner .ic { width: 2rem; height: 2rem; color: var(--brass); }
+.banner b { display: block; font-family: var(--font-display); font-size: 1.25rem; font-weight: 650; line-height: 1.1; }
+.banner span { font-size: 0.8125rem; font-weight: 700; }
+
+/* Inventaire de la maison */
+.stock { left: 12px; top: 84px; width: 232px; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.625rem; background: var(--paper); border: 0.125rem solid var(--ink); border-radius: 0.875rem; box-shadow: var(--shadow-2); }
+.stock__head { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-display); font-weight: 650; font-size: 1.0625rem; line-height: 1.15; }
+.count { min-width: 1.5rem; height: 1.5rem; padding: 0 0.375rem; display: inline-grid; place-items: center; border-radius: 0.75rem; background: var(--wood-deep); color: var(--on-wood); font-size: 0.8125rem; font-weight: 800; font-family: var(--font-text); }
+.tabs { display: flex; align-items: center; gap: 0.25rem; }
+.tab { flex: 1; min-height: 2.75rem; padding: 0 0.25rem; border: 0.125rem solid var(--ink); border-radius: 0.5rem; background: var(--paper-sunken); font-size: 0.8125rem; font-weight: 800; }
+.tab[aria-selected='true'] { background: var(--wood-deep); color: var(--on-wood); }
+.tabs .key { min-width: 1.375rem; height: 1.375rem; padding: 0 0.25rem; font-size: 0.6875rem; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.125rem; height: 5.75rem; padding: 0.25rem; background: var(--paper-raised); border: 0.125rem solid var(--ink); border-radius: 0.625rem; box-shadow: var(--shadow-1); font-size: 0.8125rem; font-weight: 800; line-height: 1.1; text-align: center; }
+.tile .ic { width: 2.5rem; height: 2.5rem; color: var(--wood-deep); }
+.tile .nb { position: absolute; right: -0.375rem; top: -0.5rem; }
+.tile[aria-selected='true'] { transform: translateY(-0.25rem); background: #fff8dc; box-shadow: var(--shadow-2); }
+.detail { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 0.5rem; border-top: 0.125rem dashed var(--line); font-size: 0.875rem; }
+.detail b { font-family: var(--font-display); font-size: 1.125rem; font-weight: 650; }
+.detail .btn { width: 100%; }
+.stock__empty { font-size: 0.875rem; color: var(--ink-muted); }
+.stock.is-target { outline: 0.1875rem dashed var(--brass); outline-offset: 0.25rem; }
+
+/* Haut droite: autre joueur et sortie */
+.top-right { right: 12px; top: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
+.presence { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0.375rem 0.75rem; background: var(--paper-raised); border: 0.125rem solid var(--ink); border-radius: 0.625rem; box-shadow: var(--shadow-1); font-size: 0.875rem; font-weight: 800; }
+.token { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--me); border: 0.1875rem solid var(--ink); flex: none; }
+.token--other { background: var(--other); border-radius: 0.25rem; transform: rotate(45deg) scale(0.8); margin: 0 0.125rem; }
+
+/* Barre des gestes, bas centre */
+.hints { left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 0.875rem; padding: 0.5rem 0.875rem; background: var(--wood-deep); color: var(--on-wood); border: 0.125rem solid var(--ink); border-radius: 0.875rem; box-shadow: var(--shadow-2); font-size: 0.875rem; font-weight: 700; white-space: nowrap; }
+.hints > span { display: inline-flex; align-items: center; gap: 0.375rem; }
+.hints > span + span { padding-left: 0.875rem; border-left: 0.0625rem solid rgb(251 246 233 / 0.4); }
+
+/* Carte d'accueil (entrée dans le mode) */
+.welcome { left: 50%; top: 96px; width: 31rem; transform: translateX(-50%); padding: 1rem 1.25rem 1rem; background: var(--paper-raised); border: 0.125rem solid var(--ink); border-radius: 0.875rem; box-shadow: var(--shadow-2); }
+.welcome h1 { margin: 0 0 0.5rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 650; line-height: 1.15; }
+.welcome ul { margin: 0 0 0.875rem; padding: 0; list-style: none; display: grid; gap: 0.5rem; font-size: 1rem; }
+.welcome li { display: flex; align-items: center; gap: 0.625rem; }
+.welcome li .ic { color: var(--wood-deep); }
+.welcome .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: 0.8125rem; color: var(--ink-muted); }
+
+/* Dans la pièce */
+.grid { overflow: hidden; border-radius: 0.125rem; pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgb(251 246 233 / 0.55) 0.125rem, transparent 0.125rem),
+    linear-gradient(to bottom, rgb(251 246 233 / 0.55) 0.125rem, transparent 0.125rem),
+    linear-gradient(to right, rgb(251 246 233 / 0.28) 0.0625rem, transparent 0.0625rem),
+    linear-gradient(to bottom, rgb(251 246 233 / 0.28) 0.0625rem, transparent 0.0625rem);
+  background-size: var(--m) var(--m), var(--m) var(--m), calc(var(--m) / 2) calc(var(--m) / 2), calc(var(--m) / 2) calc(var(--m) / 2);
+  -webkit-mask-image: radial-gradient(circle 330px at var(--cx) var(--cy), #000 0, #000 190px, transparent 330px);
+  mask-image: radial-gradient(circle 330px at var(--cx) var(--cy), #000 0, #000 190px, transparent 330px); }
+.hover-ring { border-radius: 0.375rem; border: 0.1875rem solid var(--paper-raised); box-shadow: 0 0 0 0.125rem var(--ink), 0 0 0 0.3125rem var(--focus), 0 0 0 0.4375rem var(--focus-halo), 0 0 1.5rem 0.5rem rgb(251 246 233 / 0.45); pointer-events: none; }
+.tag { padding: 0.25rem 0.625rem; background: var(--paper-raised); border: 0.125rem solid var(--ink); border-radius: 0.5rem; box-shadow: var(--shadow-1); font-size: 0.875rem; font-weight: 800; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem; }
+.tag small { font-size: 0.8125rem; font-weight: 700; color: var(--ink-muted); }
+
+/* Fantôme: valide = trait plein et coche; refusé = pointillé, hachures et croix (jamais la couleur seule). */
+.ghost { border-radius: 0.375rem; pointer-events: none; transform-origin: center; animation: leve var(--d-slow) var(--ease-bounce) both; }
+.ghost--ok { border: 0.25rem solid var(--paper-raised); box-shadow: 0 0 0 0.125rem var(--ink), inset 0 0 0 0.125rem var(--ink), 0 0.5rem 0 -0.125rem rgb(42 37 34 / 0.35); background: rgb(63 100 83 / 0.38); }
+.ghost--no { border: 0.25rem dashed var(--paper-raised); box-shadow: 0 0 0 0.125rem var(--ink), inset 0 0 0 0.125rem var(--ink), 0 0.5rem 0 -0.125rem rgb(42 37 34 / 0.35); background: repeating-linear-gradient(135deg, rgb(164 70 59 / 0.62) 0 0.5rem, rgb(251 246 233 / 0.22) 0.5rem 1rem); animation: leve var(--d-slow) var(--ease-bounce) both, tremble 360ms 320ms 1 both; }
+.ghost--other { border: 0.25rem solid var(--paper-raised); box-shadow: 0 0 0 0.125rem var(--ink), inset 0 0 0 0.125rem var(--ink), 0 0 0 0.4375rem var(--other); background: rgb(141 108 255 / 0.3); }
+.ghost .front { position: absolute; left: 50%; top: -0.1875rem; width: 0; height: 0; transform: translate(-50%, -100%); border: 0.5rem solid transparent; border-bottom: 0.625rem solid var(--paper-raised); border-top: 0; filter: drop-shadow(0 0 0 var(--ink)) drop-shadow(0 0 0.0625rem var(--ink)); }
+.badge { position: absolute; right: -0.875rem; top: -0.875rem; width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border: 0.125rem solid var(--ink); border-radius: 50%; color: #fff; }
+.badge .ic { width: 1.125rem; height: 1.125rem; stroke-width: 3; }
+.badge--ok { background: var(--primary); }
+.badge--no { background: var(--stamp); }
+.badge--other { background: #4a2fb8; border-radius: 0.25rem; transform: rotate(45deg); }
+.badge--other .ic { transform: rotate(-45deg); }
+.blocker { border-radius: 0.375rem; border: 0.1875rem dashed var(--paper-raised); box-shadow: 0 0 0 0.125rem var(--stamp); pointer-events: none; }
+.rot { display: inline-flex; gap: 0.25rem; }
+.rot .rb { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0.375rem 0.125rem 0.25rem; background: var(--paper-raised); border: 0.125rem solid var(--ink); border-radius: 0.5rem; font-size: 0.75rem; }
+.rot .ic { width: 1.125rem; height: 1.125rem; }
+.rot .rb:first-child .ic { transform: scaleX(-1); }
+
+/* Bulle de refus et d'infos */
+.bubble { position: absolute; display: flex; align-items: flex-start; gap: 0.625rem; width: max-content; max-width: 19rem; padding: 0.625rem 0.875rem 0.625rem 0.625rem; background: var(--paper-raised); border: 0.125rem solid var(--ink); border-radius: 0.75rem; box-shadow: var(--shadow-2); }
+.bubble::before { content: ''; position: absolute; left: -0.5625rem; top: 1rem; width: 0.875rem; height: 0.875rem; background: var(--paper-raised); border-left: 0.125rem solid var(--ink); border-bottom: 0.125rem solid var(--ink); transform: rotate(45deg); }
+.bubble--left::before { left: auto; right: -0.5625rem; transform: rotate(-135deg); }
+.bubble__ic { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; border: 0.125rem solid var(--ink); border-radius: 50%; background: var(--stamp); color: #fff; flex: none; }
+.bubble__ic .ic { width: 1.375rem; height: 1.375rem; stroke-width: 2.5; }
+.bubble--ok .bubble__ic { background: var(--primary); }
+.bubble--other .bubble__ic { background: #4a2fb8; border-radius: 0.375rem; }
+.bubble b { display: block; font-family: var(--font-display); font-size: 1.1875rem; font-weight: 700; line-height: 1.2; }
+.bubble span { display: block; margin-top: 0.125rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }
+
+/* Curseurs */
+.cursor { width: 2.25rem; height: 2.25rem; pointer-events: none; filter: drop-shadow(0.125rem 0.1875rem 0 rgb(42 37 34 / 0.45)); }
+.cursor .ic { width: 100%; height: 100%; stroke: var(--ink); stroke-width: 1.6; fill: var(--paper-raised); }
+.cursor--other .ic { fill: var(--other); }
+.cursor--other .who { position: absolute; left: 1.5rem; top: 1.75rem; display: flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0.5rem; background: var(--paper-raised); border: 0.125rem solid var(--ink); border-radius: 0.5rem; font-size: 0.8125rem; font-weight: 800; white-space: nowrap; }
+.cursor--me .ic { fill: var(--me); }
+
+.provisoire { left: 12px; bottom: 14px; padding: 0.125rem 0.5rem; border: 0.0625rem dashed var(--ink); border-radius: 0.25rem; background: repeating-linear-gradient(135deg, #fbf6e9 0 0.375rem, #e6dabd 0.375rem 0.75rem); font-size: 0.75rem; font-weight: 750; }
+.etatnav { left: 50%; top: 4px; transform: translateX(-50%); display: flex; gap: 4px; z-index: 99; }
+.etatnav a { padding: 2px 8px; background: #fbf6e9; border: 1px solid #2a2522; border-radius: 6px; font-size: 12px; font-weight: 800; color: #2a2522; text-decoration: none; }
+
+@keyframes leve { from { transform: scale(0.92) translateY(0.25rem); opacity: 0.6; } to { transform: scale(1.04) translateY(-0.125rem); opacity: 1; } }
+@keyframes tremble { 0%, 100% { translate: 0 0; } 20% { translate: -6px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 4px 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+:root[data-motion='reduced'] *, :root[data-motion='reduced'] *::before, :root[data-motion='reduced'] *::after { animation: none !important; transition: none !important; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chaise" viewBox="0 0 24 24"><path d="M7 3v10h11M7 13v8M18 13v8M7 17h11"/></symbol>
+  <symbol id="i-tabouret" viewBox="0 0 24 24"><ellipse cx="12" cy="8" rx="7" ry="2.5"/><path d="M6 9l-1.500 12M18 9l1.500 12M12 10.500V21"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="3" rx="1"/><path d="M6 10v10M18 10v10"/></symbol>
+  <symbol id="i-armoire" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="17" rx="1"/><path d="M12 3v17M9.500 12v1.500M14.500 12v1.500M7 20v1.500M17 20v1.500"/></symbol>
+  <symbol id="i-coffre" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="1.500"/><path d="M3 13h18M12 12v3"/><path d="M3 9a9 4 0 0 1 18 0"/></symbol>
+  <symbol id="i-tapis" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="1"/><path d="M4 10h16M4 14h16M2 8v2M2 14v2M22 8v2M22 14v2"/></symbol>
+  <symbol id="i-cadre" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="7" ry="9"/><ellipse cx="12" cy="12" rx="4" ry="6"/></symbol>
+  <symbol id="i-main" viewBox="0 0 24 24"><path d="M8 12V5a1.500 1.500 0 0 1 3 0v5V4a1.500 1.500 0 0 1 3 0v6V5.500a1.500 1.500 0 0 1 3 0V14c0 4-2.500 7-6 7-3 0-4.500-1.500-6-4l-2-3.500c-.6-1.200 1-2.300 2-1.300z"/></symbol>
+  <symbol id="i-refus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.500 5.500l13 13"/></symbol>
+  <symbol id="i-coche" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-cadenas" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-sortie" viewBox="0 0 24 24"><path d="M10 4H5v16h5M10 12h10M16 8l4 4-4 4"/></symbol>
+  <symbol id="i-tourne" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.200M20 4v4h-4"/></symbol>
+  <symbol id="i-ranger" viewBox="0 0 24 24"><path d="M4 9h16v11H4zM4 9l2-5h12l2 5M12 12v5M9.500 14.500L12 17l2.500-2.500"/></symbol>
+  <symbol id="i-maison" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+</svg>
+
+<div id="stage">
+  <!-- Entrée dans le mode -->
+  <section class="welcome" data-pour="entree" aria-labelledby="w-t">
+    <h1 id="w-t">Tu peux tout déplacer</h1>
+    <ul>
+      <li><svg class="ic"><use href="#i-main"/></svg><span>Clique sur un meuble pour le prendre, clique ailleurs pour le poser.</span></li>
+      <li><svg class="ic"><use href="#i-tourne"/></svg><span>Molette, ou <span class="key">W</span> <span class="key">X</span>&nbsp;: tourne-le.</span></li>
+      <li><svg class="ic"><use href="#i-ranger"/></svg><span>Clic droit&nbsp;: range-le dans l’inventaire de la maison.</span></li>
+    </ul>
+    <div class="row"><span>Tout se fait aussi au clavier&nbsp;: <span class="key">Tab</span> choisit un meuble.</span><button class="btn btn--primary focus" id="b-ok"><span class="key">Entrée</span> Compris</button></div>
+  </section>
+
+  <!-- Panneau gauche: bandeau du mode et inventaire de la maison -->
+  <div class="banner">
+    <svg class="ic"><use href="#i-maison"/></svg>
+    <div><b>Décorer</b><span>Confort&nbsp;: Habitable</span></div>
+  </div>
+
+  <aside class="stock" id="stock" aria-label="Inventaire de la maison">
+    <div class="stock__head"><span>Inventaire de la maison</span><span class="count" title="Meubles rangés">7</span></div>
+    <div class="tabs" role="tablist">
+      <span class="key" aria-hidden="true">A</span>
+      <button class="tab" role="tab" aria-selected="true">Tout</button>
+      <button class="tab" role="tab" aria-selected="false">Sièges</button>
+      <span class="key" aria-hidden="true">E</span>
+    </div>
+    <div class="tiles" id="tiles">
+      <button class="tile" id="t-chaise" aria-selected="false"><span class="count nb">2</span><svg class="ic"><use href="#i-chaise"/></svg>Chaise</button>
+      <button class="tile" aria-selected="false"><span class="count nb">1</span><svg class="ic"><use href="#i-tabouret"/></svg>Tabouret</button>
+      <button class="tile" aria-selected="false"><span class="count nb">1</span><svg class="ic"><use href="#i-coffre"/></svg>Coffre</button>
+      <button class="tile" aria-selected="false"><span class="count nb">1</span><svg class="ic"><use href="#i-tapis"/></svg>Tapis rond</button>
+      <button class="tile" aria-selected="false"><span class="count nb">2</span><svg class="ic"><use href="#i-cadre"/></svg>Cadre ovale</button>
+    </div>
+    <div class="detail" data-pour="inventaire">
+      <div><b>Chaise</b><br>2 en réserve. Se pose au sol, face à une table.</div>
+      <button class="btn btn--primary"><span class="key">Entrée</span> Sortir la chaise</button>
+    </div>
+    <div class="stock__empty" data-pour="entree survol saisi refus-mur refus-table autre-joueur">Clique sur un meuble pour le ranger ici, ou sur une vignette pour le sortir.</div>
+  </aside>
+
+  <div class="top-right">
+    <div class="presence" data-pour="entree survol saisi refus-mur refus-table inventaire"><span class="token token--other" aria-hidden="true"></span>Sacha décore aussi</div>
+    <div class="presence" data-pour="autre-joueur"><span class="token token--other" aria-hidden="true"></span>Sacha tient une chaise</div>
+    <button class="btn"><svg class="ic"><use href="#i-sortie"/></svg>Sortir du mode déco <span class="key">Retour arrière</span></button>
+  </div>
+
+  <!-- Survol: la table, avec les trois objets posés dessus -->
+  <div class="at hover-ring" style="--x:6.2;--y:0.02;--w:1.57;--h:0.95" data-pour="survol"></div>
+  <div class="tag" style="left:1010px;top:150px" data-pour="survol">Table à manger <small>+ 3 objets posés dessus</small></div>
+  <div class="cursor cursor--me" style="left:1110px;top:80px" data-pour="survol"><svg class="ic"><use href="#i-main"/></svg></div>
+
+  <!-- Meuble saisi, place valide: grille visible autour de lui -->
+  <div class="at grid" style="--x:0;--y:0;--w:10;--h:7;--cx:calc(7.5 * var(--m));--cy:calc(1.5 * var(--m))" data-pour="saisi"></div>
+  <div class="at ghost ghost--ok" style="--x:7.22;--y:1.22;--w:0.56;--h:0.56" data-pour="saisi"><i class="front"></i><span class="badge badge--ok"><svg class="ic"><use href="#i-coche"/></svg></span></div>
+  <div class="bubble bubble--ok" style="left:1215px;top:176px" data-pour="saisi"><span class="bubble__ic"><svg class="ic"><use href="#i-coche"/></svg></span><div><b>Chaise</b><span>Ça va ici. Clique pour la poser.</span><span class="rot" style="margin-top:0.5rem"><span class="rb"><svg class="ic"><use href="#i-tourne"/></svg><span class="key">W</span></span><span class="rb"><svg class="ic"><use href="#i-tourne"/></svg><span class="key">X</span></span></span></div></div>
+  <div class="cursor cursor--me" style="left:1150px;top:214px" data-pour="saisi"><svg class="ic"><use href="#i-main"/></svg></div>
+
+  <!-- Refus: contre un mur seulement -->
+  <div class="at grid" style="--x:0;--y:0;--w:10;--h:7;--cx:calc(6.5 * var(--m));--cy:calc(5.5 * var(--m))" data-pour="refus-mur"></div>
+  <div class="at ghost ghost--no" style="--x:5.95;--y:5.15;--w:1.1;--h:0.7" data-pour="refus-mur"><i class="front" style="top:auto;bottom:-0.1875rem;transform:translate(-50%,100%) rotate(180deg)"></i><span class="badge badge--no"><svg class="ic"><use href="#i-croix"/></svg></span></div>
+  <div class="bubble" style="left:1128px;top:588px" data-pour="refus-mur"><span class="bubble__ic"><svg class="ic"><use href="#i-refus"/></svg></span><div><b>Contre un mur seulement</b><span>Colle l’armoire à un mur, la porte vers la pièce.</span></div></div>
+  <div class="cursor cursor--me" style="left:1010px;top:655px" data-pour="refus-mur"><svg class="ic"><use href="#i-main"/></svg></div>
+
+  <!-- Refus: ça traverse la table -->
+  <div class="at grid" style="--x:0;--y:0;--w:10;--h:7;--cx:calc(7 * var(--m));--cy:calc(0.5 * var(--m))" data-pour="refus-table"></div>
+  <div class="at blocker" style="--x:6.2;--y:0.02;--w:1.57;--h:0.95" data-pour="refus-table"></div>
+  <div class="at ghost ghost--no" style="--x:6.72;--y:0.22;--w:0.56;--h:0.56" data-pour="refus-table"><i class="front"></i><span class="badge badge--no"><svg class="ic"><use href="#i-croix"/></svg></span></div>
+  <div class="bubble" style="left:1200px;top:150px" data-pour="refus-table"><span class="bubble__ic"><svg class="ic"><use href="#i-refus"/></svg></span><div><b>Ça traverse la table</b><span>Pose la chaise à côté, face à la table.</span></div></div>
+  <div class="cursor cursor--me" style="left:1070px;top:80px" data-pour="refus-table"><svg class="ic"><use href="#i-main"/></svg></div>
+
+  <!-- Inventaire: un meuble sorti, posé au centre de la vue -->
+  <div class="at grid" style="--x:0;--y:0;--w:10;--h:7;--cx:calc(6.5 * var(--m));--cy:calc(3.5 * var(--m))" data-pour="inventaire"></div>
+  <div class="at ghost ghost--ok" style="--x:6.22;--y:3.22;--w:0.56;--h:0.56" data-pour="inventaire"><i class="front"></i><span class="badge badge--ok"><svg class="ic"><use href="#i-coche"/></svg></span></div>
+  <div class="bubble bubble--ok bubble--left" style="left:672px;top:384px" data-pour="inventaire"><span class="bubble__ic"><svg class="ic"><use href="#i-coche"/></svg></span><div><b>Chaise sortie</b><span>Déplace-la, puis clique pour la poser. Il en reste 1.</span></div></div>
+
+  <!-- Autre joueur: il tient déjà cette chaise -->
+  <div class="at ghost ghost--other" style="--x:7.22;--y:1.22;--w:0.56;--h:0.56" data-pour="autre-joueur"><i class="front"></i><span class="badge badge--other"><svg class="ic"><use href="#i-cadenas"/></svg></span></div>
+  <div class="cursor cursor--other" style="left:1160px;top:228px" data-pour="autre-joueur"><svg class="ic"><use href="#i-main"/></svg><span class="who"><span class="token token--other" style="width:0.875rem;height:0.875rem;border-width:0.125rem"></span>Sacha</span></div>
+  <div class="bubble bubble--other" style="left:1215px;top:150px" data-pour="autre-joueur"><span class="bubble__ic"><svg class="ic"><use href="#i-cadenas"/></svg></span><div><b>Sacha tient déjà cette chaise</b><span>Attends que Sacha la pose, ou prends un autre meuble.</span></div></div>
+  <div class="cursor cursor--me" style="left:1086px;top:170px" data-pour="autre-joueur"><svg class="ic"><use href="#i-main"/></svg></div>
+
+  <!-- Curseur de l'autre joueur, discret, dans les états où il décore ailleurs -->
+  <div class="cursor cursor--other" style="left:1330px;top:470px" data-pour="entree survol refus-mur refus-table"><svg class="ic"><use href="#i-main"/></svg><span class="who"><span class="token token--other" style="width:0.875rem;height:0.875rem;border-width:0.125rem"></span>Sacha</span></div>
+  <div class="cursor cursor--other" style="left:1330px;top:470px" data-pour="saisi inventaire"><svg class="ic"><use href="#i-main"/></svg><span class="who"><span class="token token--other" style="width:0.875rem;height:0.875rem;border-width:0.125rem"></span>Sacha</span></div>
+
+  <!-- Barre des gestes: change avec l'état -->
+  <div class="hints" data-pour="entree survol">
+    <span><span class="key key--mouse">Clic</span> Prendre</span>
+    <span><span class="key">Tab</span> Meuble suivant</span>
+    <span><span class="key">A</span><span class="key">E</span> Inventaire</span>
+    <span><span class="key">Retour arrière</span> Sortir</span>
+  </div>
+  <div class="hints" data-pour="saisi refus-mur refus-table inventaire">
+    <span><span class="key key--mouse">Clic</span> <span data-pour="saisi inventaire">Poser</span><span data-pour="refus-mur refus-table">Poser (impossible ici)</span></span>
+    <span><span class="key">Molette</span> ou <span class="key">W</span> <span class="key">X</span> Tourner</span>
+    <span><span class="key key--mouse">Clic droit</span> ou <span class="key">Suppr</span> Ranger</span>
+    <span><span class="key">Retour arrière</span> Le remettre où il était</span>
+  </div>
+  <div class="hints" data-pour="autre-joueur">
+    <span><span class="key">Tab</span> Meuble suivant</span>
+    <span><span class="key key--mouse">Clic</span> Prendre un autre meuble</span>
+    <span><span class="key">Retour arrière</span> Sortir</span>
+  </div>
+
+  <div class="provisoire">Vignettes et curseurs figurés</div>
+  <nav class="etatnav" id="nav" hidden></nav>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var etats = {
+    'entree': 'base', 'survol': 'base', 'saisi': 'chaise-valide', 'refus-mur': 'armoire-milieu',
+    'refus-table': 'chaise-sur-table', 'inventaire': 'stock-chaise', 'autre-joueur': 'chaise-valide'
+  };
+  var stage = document.getElementById('stage');
+  function fit() {
+    var s = Math.min(window.innerWidth / 1536, window.innerHeight / 864);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  function show(nom) {
+    if (!etats[nom]) nom = 'entree';
+    document.body.dataset.etat = nom;
+    stage.style.backgroundImage = "url('fonds/" + etats[nom] + ".png')";
+    document.querySelectorAll('[data-pour]').forEach(function (el) {
+      el.hidden = el.dataset.pour.split(' ').indexOf(nom) === -1;
+    });
+    document.getElementById('t-chaise').setAttribute('aria-selected', nom === 'inventaire' ? 'true' : 'false');
+    document.getElementById('t-chaise').classList.toggle('focus', nom === 'inventaire');
+    document.getElementById('b-ok').classList.toggle('focus', nom === 'entree');
+  }
+  var params = new URLSearchParams(location.search);
+  if (params.has('reduit')) document.documentElement.dataset.motion = 'reduced';
+  if (params.has('nav')) {
+    var nav = document.getElementById('nav'); nav.hidden = false;
+    Object.keys(etats).forEach(function (n) { var a = document.createElement('a'); a.href = '#' + n; a.textContent = n; nav.appendChild(a); });
+  }
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+  window.addEventListener('resize', fit);
+  fit(); show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
