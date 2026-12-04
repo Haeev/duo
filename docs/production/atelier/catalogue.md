@@ -57,7 +57,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `banquette` | Couchette | lit | 1 x 2 x 1,15 | 1 x 2 | sleep | 0 | 0 |
 | `lit-double` | Lit double | lit | 1,51 x 2 x 0,95 | 2 x 2 | sleep | 1 | 0 |
 | `lit-double-essai` | Lit double | lit | sans modèle | 2 x 2 | sleep | 0 | 1 |
-| `lit-simple` | Lit simple | lit | 1 x 2,01 x 0,95 | 1 x 2 | sleep | 5 | 0 |
+| `lit-simple` | Lit simple | lit | 1 x 2,01 x 0,95 | 1 x 2 | sleep | 6 | 0 |
 | `baignoire` | Baignoire sur pieds | toilette | 1,5 x 0,72 x 0,81 | 2 x 1 | relieve | 0 | 0 |
 | `baquet` | Baquet | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | relieve | 1 | 0 |
 | `baquet-de-lessive` | Baquet de lessive | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | - | 1 | 0 |
