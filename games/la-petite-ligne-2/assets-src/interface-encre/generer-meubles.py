@@ -1163,6 +1163,187 @@ INTERIEURS = {
 }
 ALL |= INTERIEURS
 
+# ---------------------------------------------------------------- trophées de collection
+GRES = ('#D9A887', '#A9744D', '#6B432E')
+
+
+def trophee_fleurs():
+    """Vase de grès garni de fleurs séchées (bleuet, souci, muguet, rose), noué d'un ruban rouge."""
+    s = '<g data-w="0.5" fill="none" stroke="#000"><path d="M46 56 Q38 40 30 28 M48 56 Q50 34 52 16 M50 56 Q62 44 70 32 M47 56 Q36 50 24 50 M50 56 Q62 54 74 54"/></g>'
+    s += '<g data-w="0.4" fill="#F3EDE0"><circle cx="24" cy="48" r="2.8"/><circle cx="30" cy="52" r="2.8"/><circle cx="35" cy="57" r="2.6"/></g>'
+    s += '<g data-w="0.4" fill="#44618A"><circle cx="30" cy="22" r="3.4"/><circle cx="36" cy="28" r="3.4"/><circle cx="26" cy="29" r="3.4"/><circle cx="31" cy="33" r="3.4"/></g><circle cx="31" cy="28" r="2.2" fill="#2C3B57" data-w="0"/>'
+    s += '<circle cx="52" cy="17" r="9" fill="#D9822E" data-w="0.5"/><circle cx="52" cy="17" r="5" fill="#F2C55C" data-w="0.4"/><circle cx="52" cy="17" r="1.8" fill="#8C4A2E" data-w="0"/>'
+    s += '<circle cx="70" cy="32" r="8" fill="#E58E84" data-w="0.5"/><path d="M64 32 Q70 24 76 32 Q70 40 64 32 Z" fill="#C5443D" data-w="0.4"/><path d="M67 32 Q70 28 73 32 Q70 36 67 32 Z" fill="#A2473F" data-w="0"/>'
+    s += '<path d="M42 62 Q50 50 56 62 Q50 66 42 62 Z" fill="#6E9241" data-w="0.5"/>'
+    s += f'<path id="vase" d="M36 92 Q26 78 33 68 Q38 62 38 56 L58 56 Q58 62 63 68 Q70 78 60 92 Z" fill="{GRES[1]}"/>'
+    s += shade_clip('vase', 'M52 52 Q72 76 54 96 L82 96 L82 52 Z', GRES[2])
+    s += shade_clip('vase', 'M36 74 Q38 66 43 63 Q40 70 40 82 Z', GRES[0])
+    s += f'<ellipse cx="48" cy="56" rx="10.5" ry="2.8" fill="{GRES[0]}" data-w="0.45"/>'
+    s += '<path d="M37 64 Q48 70 60 64 L61 72 Q48 78 35 72 Z" fill="#C5443D" data-w="0.5"/>'
+    s += '<path d="M47 70 Q38 78 34 90 L40 86 L42 92 Q46 82 49 74 Z M49 72 Q58 76 62 88 L56 85 L54 91 Q52 80 49 74 Z" fill="#A2473F" data-w="0.45"/>'
+    s += '<circle cx="48" cy="71" r="3" fill="#C5443D" data-w="0.45"/>'
+    return s
+
+
+def trophee_musiques():
+    """Boîte à musique de noyer, couvercle relevé: cylindre à picots de laiton, peigne d'acier, manivelle."""
+    c = NOYER
+    s = f'<path id="couv" d="M16 44 L22 12 L74 12 L70 44 Z" fill="{c[1]}"/>'
+    s += shade_clip('couv', 'M58 8 L96 8 L96 48 L66 48 Z', c[2])
+    s += f'<path d="M24 16 L72 16 L69 40 L21 40 Z" fill="{c[0]}" data-w="0.5"/>'
+    s += '<path d="M30 30 Q36 20 42 28 Q48 20 54 28 Q60 20 66 30" fill="none" stroke="#000" data-w="0.4"/>'
+    s += box(10, 56, 62, 30, c, 'caisse', grain='M16 78 Q30 74 44 78 M50 82 Q60 78 68 82')
+    s += '<path d="M14 58 L68 58 L68 50 L14 50 Z" fill="#231A17" data-w="0.4"/>'
+    s += '<path id="cyl" d="M16 52 L66 52 L66 60 L16 60 Z" fill="#C8A150" data-w="0.5"/>'
+    s += shade_clip('cyl', 'M16 57 L70 57 L70 64 L16 64 Z', '#8E6A26')
+    s += '<g data-clip="cyl" data-teinte="#5E4233" data-w="0.45" fill="none" stroke="#000"><path d="M22 53 l0 3 M28 55 l0 3 M34 53 l0 3 M40 56 l0 3 M46 54 l0 3 M52 53 l0 3 M58 56 l0 3"/></g>'
+    s += '<path d="M14 50 L68 50 L80 41 L26 41 Z" fill="#8C99A3" data-w="0.45"/>'
+    s += '<g data-w="0.3" fill="none" stroke="#000" data-teinte="#4A4D52"><path d="M26 47 l12 -3 M38 47 l12 -3 M50 47 l12 -3"/></g>'
+    s += '<path d="M72 70 L86 70" fill="none" stroke="#000" data-w="0.7"/>'
+    s += '<path d="M84 70 L88 58" fill="none" stroke="#000" data-w="0.7"/>'
+    s += '<circle cx="88" cy="56" r="3.4" fill="#C8A150" data-w="0.5"/>'
+    s += '<circle cx="73" cy="70" r="3.2" fill="#C8A150" data-w="0.5"/>'
+    s += hatch(14, 90, 2, 5, 4)
+    return s
+
+
+def _carte(x, y, w, h, rot, fond, motif, uid):
+    g = f'<g transform="rotate({rot} {x + w / 2:g} {y + h / 2:g})">'
+    g += f'<path id="{uid}" d="M{x} {y} L{x + w} {y} L{x + w} {y + h} L{x} {y + h} Z" fill="#F7F3EA" data-w="0.45"/>'
+    g += f'<path data-clip="{uid}" data-w="0" d="M{x + 1.5} {y + 1.5} L{x + w - 1.5} {y + 1.5} L{x + w - 1.5} {y + h * 0.66:g} L{x + 1.5} {y + h * 0.66:g} Z" fill="{fond}"/>'
+    g += motif
+    g += f'<g data-teinte="#8F7F66" data-w="0.25" fill="none" stroke="#000"><path d="M{x + 3} {y + h * 0.8:g} l{w - 6:g} 0"/></g>'
+    g += f'<circle cx="{x + w / 2:g}" cy="{y + 1.5:g}" r="1.8" fill="#C5443D" data-w="0.3"/></g>'
+    return g
+
+
+def trophee_cartes_postales():
+    """Cadre de bois garni de liège, six cartes postales punaisées: clocher, moulin, quai de la halte."""
+    s = '<path d="M34 14 L48 4 L62 14" fill="none" stroke="#000" data-w="0.5"/>'
+    s += _cadre_rect(8, 12, 88, 86, 7, BOIS, 'cadre')
+    s += '<path id="liege" d="M15 19 L81 18 L82 79 L16 80 Z" fill="#C99368" data-w="0.4"/>'
+    s += '<g data-clip="liege" data-w="0" fill="#A9744D"><circle cx="24" cy="70" r="1"/><circle cx="46" cy="50" r="1"/><circle cx="70" cy="74" r="1"/><circle cx="58" cy="26" r="1"/></g>'
+    clocher = lambda x, y: f'<path d="M{x + 7} {y + 12} L{x + 7} {y + 6} L{x + 11} {y + 6} L{x + 11} {y + 12} Z" fill="#DED3BC" data-w="0.3"/><path d="M{x + 6} {y + 6} L{x + 9} {y} L{x + 12} {y + 6} Z" fill="#AD6244" data-w="0.3"/>'
+    moulin = lambda x, y: f'<path d="M{x + 6} {y + 13} L{x + 8} {y + 6} L{x + 11} {y + 6} L{x + 13} {y + 13} Z" fill="#F5E6C6" data-w="0.3"/><g data-w="0.35" fill="none" stroke="#000"><path d="M{x + 3} {y + 3} L{x + 15} {y + 9} M{x + 15} {y + 3} L{x + 3} {y + 9}"/></g>'
+    quai = lambda x, y: f'<g data-w="0.4" fill="none" stroke="#000"><path d="M{x + 2} {y + 13} L{x + 17} {y + 13} M{x + 5} {y + 9} L{x + 14} {y + 9}"/></g><circle cx="{x + 14}" cy="{y + 4}" r="2" fill="#FFC46B" data-w="0.3"/>'
+    s += _carte(19, 22, 22, 17, -4, '#A9C7D9', clocher(19, 22), 'c1')
+    s += _carte(45, 21, 22, 17, 3, '#F2A66E', moulin(45, 21), 'c2')
+    s += _carte(31, 44, 22, 17, 2, '#9DBB5B', quai(31, 44), 'c3')
+    s += _carte(57, 44, 20, 17, -3, '#A9C7D9', moulin(57, 44), 'c4')
+    s += _carte(18, 56, 14, 18, 4, '#FFD9A0', '', 'c5')
+    s += _carte(56, 61, 22, 15, -2, '#6A4C6E', quai(56, 61), 'c6')
+    return s
+
+
+def trophee_insectes():
+    """Boîte vitrée d'insectes épinglés: paon-du-jour, lucane, coccinelle, étiquettes, reflet de la vitre."""
+    n = NOYER
+    s = f'<path id="boite" d="M8 12 L88 10 L90 86 L10 88 Z M16 20 L80 18 L82 78 L18 80 Z" fill-rule="evenodd" fill="{n[1]}"/>'
+    s += shade_clip('boite', 'M70 4 L96 4 L96 96 L4 96 L4 82 Q66 82 70 4 Z', n[2])
+    s += '<path id="fond" d="M16 20 L80 18 L82 78 L18 80 Z" fill="#F3EDE0" data-w="0.4"/>'
+    s += '<path data-clip="fond" data-w="0" d="M60 18 L84 18 L84 80 L40 80 Q64 50 60 18 Z" fill="#D9CAAE"/>'
+    s += '<path d="M32 32 Q20 24 20 38 Q22 46 33 40 Z M36 32 Q48 24 48 38 Q46 46 35 40 Z" fill="#C5443D" data-w="0.5"/>'
+    s += '<path d="M33 42 Q22 48 26 56 Q32 54 34 46 Z M35 42 Q46 48 42 56 Q36 54 34 46 Z" fill="#8F3B34" data-w="0.5"/>'
+    s += '<g data-w="0" fill="#2C3B57"><circle cx="25" cy="35" r="2.2"/><circle cx="43" cy="35" r="2.2"/></g>'
+    s += '<path d="M34 30 L34 52" fill="none" stroke="#000" data-w="0.8"/>'
+    s += '<path d="M66 40 Q58 38 60 48 Q62 60 70 60 Q76 58 74 48 Q74 40 66 40 Z" fill="#6B432E" data-w="0.5"/>'
+    s += '<path d="M66 40 Q60 30 56 34 M68 40 Q74 30 78 34" fill="none" stroke="#000" data-w="0.65"/>'
+    s += '<path d="M62 46 L68 60" fill="none" stroke="#000" data-w="0.3"/>'
+    s += '<circle cx="48" cy="66" r="6" fill="#C5443D" data-w="0.5"/><path d="M48 60 L48 72" fill="none" stroke="#000" data-w="0.4"/><g data-w="0" fill="#231A17"><circle cx="45" cy="64" r="1.2"/><circle cx="51" cy="68" r="1.2"/></g>'
+    s += '<path d="M20 66 L34 66 L34 74 L20 74 Z" fill="#F7F3EA" data-w="0.4"/><g data-teinte="#4A4D52" data-w="0.3" fill="none" stroke="#000"><path d="M22 69 l10 0 M22 72 l7 0"/></g>'
+    s += '<path d="M60 68 L74 68 L74 76 L60 76 Z" fill="#F7F3EA" data-w="0.4"/><g data-teinte="#4A4D52" data-w="0.3" fill="none" stroke="#000"><path d="M62 71 l10 0 M62 74 l7 0"/></g>'
+    s += '<path data-w="0" d="M22 24 L32 24 L24 40 L20 40 Z" fill="#F7F3EA"/>'
+    return s
+
+
+def trophee_poissons():
+    """Truite sculptée sur une planchette de chêne, plaque de laiton gravée au nom du bief."""
+    c = CHENE
+    s = f'<path id="plan" d="M8 14 Q8 8 14 8 L82 8 Q88 8 88 14 L88 80 Q88 86 82 86 L14 86 Q8 86 8 80 Z" fill="{c[0]}"/>'
+    s += shade_clip('plan', 'M70 4 L96 4 L96 96 L4 96 L4 84 Q66 84 70 4 Z', c[1])
+    s += f'<g data-clip="plan" data-teinte="{c[2]}" data-w="0.28" fill="none" stroke="#000"><path d="M12 20 Q40 16 80 20 M12 50 Q40 46 80 50 M14 72 Q40 70 80 74"/></g>'
+    s += '<path id="truite" d="M14 38 Q26 24 50 26 Q68 28 74 34 L86 24 Q88 38 86 46 L74 40 Q66 54 48 54 Q26 54 14 38 Z" fill="#8E9A72" data-w="0.55"/>'
+    s += shade_clip('truite', 'M20 42 Q40 56 74 40 L74 60 L14 60 Z', '#F5E6C6')
+    s += shade_clip('truite', 'M40 24 Q60 28 74 34 L74 28 L40 20 Z', '#5F7340')
+    s += '<g data-clip="truite" data-w="0" fill="#A2473F"><circle cx="40" cy="34" r="1.3"/><circle cx="50" cy="36" r="1.3"/><circle cx="59" cy="35" r="1.3"/><circle cx="46" cy="30" r="1.1"/></g>'
+    s += '<g data-clip="truite" data-w="0" fill="#231A17"><circle cx="54" cy="31" r="0.9"/><circle cx="64" cy="33" r="0.9"/></g>'
+    s += '<circle cx="24" cy="37" r="2.4" fill="#F7F3EA" data-w="0.4"/><circle cx="24" cy="37" r="1" fill="#231A17" data-w="0"/>'
+    s += '<path d="M18 42 Q24 44 30 42" fill="none" stroke="#000" data-w="0.35"/>'
+    s += '<path d="M40 46 Q46 56 54 50 Z" fill="#C0803A" data-w="0.4"/>'
+    s += f'<path d="M24 64 L72 64 L72 78 L24 78 Z" fill="{LAITON}" data-w="0.5"/>'
+    s += '<g data-teinte="#6B432E" data-w="0.35" fill="none" stroke="#000"><path d="M30 69 L66 69 M34 74 L62 74"/></g>'
+    s += '<g data-w="0" fill="#6E4B30"><circle cx="27" cy="67" r="0.9"/><circle cx="69" cy="67" r="0.9"/><circle cx="27" cy="76" r="0.9"/><circle cx="69" cy="76" r="0.9"/></g>'
+    return s
+
+
+def trophee_recettes():
+    """Pupitre de bois, cahier de recettes ouvert: pages crème lignées, taches de beurre et de confiture."""
+    c = BOIS
+    s = f'<path d="M42 62 L54 62 L54 84 L42 84 Z" fill="{c[1]}" data-w="0.6"/>'
+    s += f'<path d="M54 62 L58 60 L58 82 L54 84 Z" fill="{c[2]}" data-w="0.5"/>'
+    s += f'<path d="M22 84 L74 84 L84 78 L32 78 Z" fill="{c[0]}" data-w="0.6"/>'
+    s += f'<path d="M22 84 L74 84 L74 90 L22 90 Z" fill="{c[1]}" data-w="0.6"/><path d="M74 84 L84 78 L84 84 L74 90 Z" fill="{c[2]}" data-w="0.6"/>'
+    s += f'<path id="plan" d="M14 60 L70 60 L82 22 L26 22 Z" fill="{c[1]}"/>'
+    s += shade_clip('plan', 'M66 18 L96 18 L96 66 L60 66 Z', c[2])
+    s += f'<path d="M14 60 L70 60 L70 66 L14 66 Z" fill="{c[0]}" data-w="0.6"/><path d="M70 60 L82 22 L82 28 L70 66 Z" fill="{c[2]}" data-w="0.5"/>'
+    s += '<path id="pg1" d="M20 55 L44 56 L50 28 L30 27 Z" fill="#F7F3EA" data-w="0.45"/>'
+    s += '<path id="pg2" d="M44 56 L66 54 L76 27 L50 28 Z" fill="#EADDBE" data-w="0.45"/>'
+    rows1 = ' '.join(f'M{23 + i * 0.7:g} {52 - i * 5:g} L{43 + i * 0.5:g} {53 - i * 5:g}' for i in range(5))
+    rows2 = ' '.join(f'M{47 + i * 0.9:g} {52 - i * 5:g} L{64 + i * 1.8:g} {50 - i * 5:g}' for i in range(5))
+    s += f'<g data-teinte="#8F7F66" data-w="0.28" fill="none" stroke="#000"><path d="{rows1} {rows2}"/></g>'
+    s += '<path d="M44 56 L50 28" fill="none" stroke="#000" data-w="0.45"/>'
+    s += '<ellipse cx="34" cy="45" rx="4.5" ry="3" fill="#F2C55C" data-w="0"/><circle cx="60" cy="38" r="3.4" fill="#A2473F" data-w="0"/>'
+    s += '<path d="M64 28 L70 28 L70 36 L67 33 L64 36 Z" fill="#C5443D" data-w="0.4"/>'
+    return s
+
+
+def trophee_tenues():
+    """Mannequin de couture: buste de toile sur pied de bois, veste bleue épinglée, ruban de mercière rouge."""
+    c = BOIS
+    s = f'<path d="M45 64 L51 64 L51 84 L45 84 Z" fill="{c[1]}" data-w="0.6"/>'
+    s += f'<path d="M48 82 L20 92 L26 94 L48 88 L70 94 L76 92 Z" fill="{c[2]}" data-w="0.6"/>'
+    s += '<path id="buste" d="M34 22 Q18 24 16 34 L22 66 Q48 74 74 66 L80 34 Q78 24 62 22 Q48 28 34 22 Z" fill="#F3EDE0"/>'
+    s += shade_clip('buste', 'M62 16 Q92 40 74 70 L96 74 L96 16 Z', '#D9CAAE')
+    s += '<path data-clip="buste" data-w="0" d="M20 34 Q24 28 30 26 Q24 40 28 62 L22 62 Z" fill="#F7F3EA"/>'
+    s += '<path d="M18 34 Q24 26 36 26 L44 30 L48 70 L24 66 Z" fill="#44618A" data-w="0.5"/>'
+    s += '<path d="M36 26 L44 30 L40 44 L32 34 Z" fill="#3E5578" data-w="0.45"/>'
+    s += '<g data-w="0" fill="#F2C55C"><circle cx="43" cy="48" r="1.4"/><circle cx="43" cy="58" r="1.4"/></g>'
+    s += f'<path d="M40 22 Q48 28 56 22 L54 14 Q48 16 42 14 Z" fill="{c[0]}" data-w="0.5"/>'
+    s += f'<circle cx="48" cy="10" r="5" fill="{c[1]}" data-w="0.55"/>'
+    s += '<path d="M58 22 Q70 36 56 62 L62 64 Q78 38 64 22 Z" fill="#C5443D" data-w="0.45"/>'
+    s += '<g data-teinte="#F3EDE0" data-w="0.28" fill="none" stroke="#000"><path d="M62 30 l2 -1 M64 40 l2 -1 M60 50 l2 -1"/></g>'
+    return s
+
+
+def trophee_tresors():
+    """Présentoir de bois à fond de feutre vert: ammonite, dent de requin, clou de voie daté, étiquette."""
+    c = BOIS
+    s = box(8, 36, 70, 48, c, 'caisse', grain='M14 76 Q30 72 46 76 M52 80 Q62 76 72 80')
+    s += '<path id="feutre" d="M14 41 L72 41 L72 66 L14 66 Z" fill="#3F6453" data-w="0.45"/>'
+    s += '<path data-clip="feutre" data-w="0" d="M14 41 L72 41 L72 47 L14 47 Z" fill="#25392F"/>'
+    s += '<circle cx="28" cy="55" r="9" fill="#D9A887" data-w="0.55"/>'
+    s += '<path d="M28 55 Q31 52 33 55 Q33 60 28 61 Q22 60 21 54 Q22 48 28 47" fill="none" stroke="#000" data-w="0.4"/>'
+    s += '<g data-teinte="#A9744D" data-w="0.28" fill="none" stroke="#000"><path d="M36 52 l-4 1 M35 58 l-4 -1 M26 47 l1 4"/></g>'
+    s += '<path d="M44 62 L56 62 L50 46 Z" fill="#F7F3EA" data-w="0.5"/><path data-w="0" d="M50 48 L55 61 L51 61 Z" fill="#D9CAAE"/>'
+    s += '<path d="M60 52 L70 58 L69 60 L59 54 Z" fill="#8C8E91" data-w="0.5"/><path d="M57 49 L62 48 L63 53 L58 54 Z" fill="#4A4D52" data-w="0.45"/>'
+    s += '<path d="M24 72 L56 72 L56 80 L24 80 Z" fill="#F7F3EA" data-w="0.4"/><g data-teinte="#4A4D52" data-w="0.3" fill="none" stroke="#000"><path d="M28 75 l22 0 M28 78 l14 0"/></g>'
+    s += '<path d="M10 40 L76 40 L88 31 L22 31 Z" fill="#9FD0CF" data-w="0.4"/><path data-w="0" d="M26 36 L36 36 L42 33 L32 33 Z" fill="#EFFFF0"/>'
+    s += hatch(64, 78, 2, 4, 4)
+    return s
+
+
+TROPHEES = {
+    'trophee-fleurs': ('Vase des quatre saisons: vase de grès, bleuet, souci, muguet et rose séchés, ruban rouge noué.', trophee_fleurs),
+    'trophee-musiques': ('Boîte à musique: noyer, couvercle relevé, cylindre à picots de laiton, peigne d\'acier, manivelle.', trophee_musiques),
+    'trophee-cartes-postales': ('Cadre de cartes postales: bois et liège, six cartes punaisées (clocher, moulin, quai).', trophee_cartes_postales),
+    'trophee-insectes': ('Boîte à papillons: boîte vitrée, paon-du-jour, lucane, coccinelle épinglés, étiquettes.', trophee_insectes),
+    'trophee-poissons': ('Truite sur planchette: planchette de chêne, truite sculptée, plaque de laiton gravée.', trophee_poissons),
+    'trophee-recettes': ('Pupitre de recettes: pupitre de bois incliné, cahier ouvert, taches de beurre et de confiture, signet.', trophee_recettes),
+    'trophee-tenues': ('Mannequin de couture: buste de toile, pied en trépied, veste bleue épinglée, ruban rouge.', trophee_tenues),
+    'trophee-tresors': ('Vitrine de fossiles: présentoir de bois à feutre vert, ammonite, dent de requin, clou de voie, étiquette.', trophee_tresors),
+}
+ALL |= TROPHEES
+
 ROT = {'banc': -3, 'tapis-essai': -4, 'balai': 16, 'pile-de-livres': -3, 'journal': 7, 'pendule': -3, 'tonnelet': -3, 'cadre-paysage': -2, 'cadre-portrait': 2}
 for name in (sys.argv[1].split(',') if len(sys.argv) > 1 else ALL):
     comment, fn = ALL[name]

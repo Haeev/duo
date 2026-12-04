@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-trait="5.2" data-pas="0.6" data-tremble="0.35" data-halo="3.6">
+  <!-- Mannequin de couture: buste de toile, pied en trépied, veste bleue épinglée, ruban rouge. -->
+  <g>
+    <path d="M45 64 L51 64 L51 84 L45 84 Z" fill="#A87A46" data-w="0.6"/>
+    <path d="M48 82 L20 92 L26 94 L48 88 L70 94 L76 92 Z" fill="#6E4B30" data-w="0.6"/>
+    <path id="buste" d="M34 22 Q18 24 16 34 L22 66 Q48 74 74 66 L80 34 Q78 24 62 22 Q48 28 34 22 Z" fill="#F3EDE0"/>
+    <path data-clip="buste" data-w="0" d="M62 16 Q92 40 74 70 L96 74 L96 16 Z" fill="#D9CAAE"/>
+    <path data-clip="buste" data-w="0" d="M20 34 Q24 28 30 26 Q24 40 28 62 L22 62 Z" fill="#F7F3EA"/>
+    <path d="M18 34 Q24 26 36 26 L44 30 L48 70 L24 66 Z" fill="#44618A" data-w="0.5"/>
+    <path d="M36 26 L44 30 L40 44 L32 34 Z" fill="#3E5578" data-w="0.45"/>
+    <g data-w="0" fill="#F2C55C">
+    <circle cx="43" cy="48" r="1.4"/>
+    <circle cx="43" cy="58" r="1.4"/>
+    </g>
+    <path d="M40 22 Q48 28 56 22 L54 14 Q48 16 42 14 Z" fill="#D7A86A" data-w="0.5"/>
+    <circle cx="48" cy="10" r="5" fill="#A87A46" data-w="0.55"/>
+    <path d="M58 22 Q70 36 56 62 L62 64 Q78 38 64 22 Z" fill="#C5443D" data-w="0.45"/>
+    <g data-teinte="#F3EDE0" data-w="0.28" fill="none" stroke="#000">
+    <path d="M62 30 l2 -1 M64 40 l2 -1 M60 50 l2 -1"/>
+    </g>
+  </g>
+</svg>

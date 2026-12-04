@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-trait="5.2" data-pas="0.6" data-tremble="0.35" data-halo="3.6">
+  <!-- Boîte à papillons: boîte vitrée, paon-du-jour, lucane, coccinelle épinglés, étiquettes. -->
+  <g>
+    <path id="boite" d="M8 12 L88 10 L90 86 L10 88 Z M16 20 L80 18 L82 78 L18 80 Z" fill-rule="evenodd" fill="#5E4233"/>
+    <path data-clip="boite" data-w="0" d="M70 4 L96 4 L96 96 L4 96 L4 82 Q66 82 70 4 Z" fill="#4F3626"/>
+    <path id="fond" d="M16 20 L80 18 L82 78 L18 80 Z" fill="#F3EDE0" data-w="0.4"/>
+    <path data-clip="fond" data-w="0" d="M60 18 L84 18 L84 80 L40 80 Q64 50 60 18 Z" fill="#D9CAAE"/>
+    <path d="M32 32 Q20 24 20 38 Q22 46 33 40 Z M36 32 Q48 24 48 38 Q46 46 35 40 Z" fill="#C5443D" data-w="0.5"/>
+    <path d="M33 42 Q22 48 26 56 Q32 54 34 46 Z M35 42 Q46 48 42 56 Q36 54 34 46 Z" fill="#8F3B34" data-w="0.5"/>
+    <g data-w="0" fill="#2C3B57">
+    <circle cx="25" cy="35" r="2.2"/>
+    <circle cx="43" cy="35" r="2.2"/>
+    </g>
+    <path d="M34 30 L34 52" fill="none" stroke="#000" data-w="0.8"/>
+    <path d="M66 40 Q58 38 60 48 Q62 60 70 60 Q76 58 74 48 Q74 40 66 40 Z" fill="#6B432E" data-w="0.5"/>
+    <path d="M66 40 Q60 30 56 34 M68 40 Q74 30 78 34" fill="none" stroke="#000" data-w="0.65"/>
+    <path d="M62 46 L68 60" fill="none" stroke="#000" data-w="0.3"/>
+    <circle cx="48" cy="66" r="6" fill="#C5443D" data-w="0.5"/>
+    <path d="M48 60 L48 72" fill="none" stroke="#000" data-w="0.4"/>
+    <g data-w="0" fill="#231A17">
+    <circle cx="45" cy="64" r="1.2"/>
+    <circle cx="51" cy="68" r="1.2"/>
+    </g>
+    <path d="M20 66 L34 66 L34 74 L20 74 Z" fill="#F7F3EA" data-w="0.4"/>
+    <g data-teinte="#4A4D52" data-w="0.3" fill="none" stroke="#000">
+    <path d="M22 69 l10 0 M22 72 l7 0"/>
+    </g>
+    <path d="M60 68 L74 68 L74 76 L60 76 Z" fill="#F7F3EA" data-w="0.4"/>
+    <g data-teinte="#4A4D52" data-w="0.3" fill="none" stroke="#000">
+    <path d="M62 71 l10 0 M62 74 l7 0"/>
+    </g>
+    <path data-w="0" d="M22 24 L32 24 L24 40 L20 40 Z" fill="#F7F3EA"/>
+  </g>
+</svg>

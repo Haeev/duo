@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-trait="5.2" data-pas="0.6" data-tremble="0.35" data-halo="3.6">
+  <!-- Pupitre de recettes: pupitre de bois incliné, cahier ouvert, taches de beurre et de confiture, signet. -->
+  <g>
+    <path d="M42 62 L54 62 L54 84 L42 84 Z" fill="#A87A46" data-w="0.6"/>
+    <path d="M54 62 L58 60 L58 82 L54 84 Z" fill="#6E4B30" data-w="0.5"/>
+    <path d="M22 84 L74 84 L84 78 L32 78 Z" fill="#D7A86A" data-w="0.6"/>
+    <path d="M22 84 L74 84 L74 90 L22 90 Z" fill="#A87A46" data-w="0.6"/>
+    <path d="M74 84 L84 78 L84 84 L74 90 Z" fill="#6E4B30" data-w="0.6"/>
+    <path id="plan" d="M14 60 L70 60 L82 22 L26 22 Z" fill="#A87A46"/>
+    <path data-clip="plan" data-w="0" d="M66 18 L96 18 L96 66 L60 66 Z" fill="#6E4B30"/>
+    <path d="M14 60 L70 60 L70 66 L14 66 Z" fill="#D7A86A" data-w="0.6"/>
+    <path d="M70 60 L82 22 L82 28 L70 66 Z" fill="#6E4B30" data-w="0.5"/>
+    <path id="pg1" d="M20 55 L44 56 L50 28 L30 27 Z" fill="#F7F3EA" data-w="0.45"/>
+    <path id="pg2" d="M44 56 L66 54 L76 27 L50 28 Z" fill="#EADDBE" data-w="0.45"/>
+    <g data-teinte="#8F7F66" data-w="0.28" fill="none" stroke="#000">
+    <path d="M23 52 L43 53 M23.7 47 L43.5 48 M24.4 42 L44 43 M25.1 37 L44.5 38 M25.8 32 L45 33 M47 52 L64 50 M47.9 47 L65.8 45 M48.8 42 L67.6 40 M49.7 37 L69.4 35 M50.6 32 L71.2 30"/>
+    </g>
+    <path d="M44 56 L50 28" fill="none" stroke="#000" data-w="0.45"/>
+    <ellipse cx="34" cy="45" rx="4.5" ry="3" fill="#F2C55C" data-w="0"/>
+    <circle cx="60" cy="38" r="3.4" fill="#A2473F" data-w="0"/>
+    <path d="M64 28 L70 28 L70 36 L67 33 L64 36 Z" fill="#C5443D" data-w="0.4"/>
+  </g>
+</svg>
