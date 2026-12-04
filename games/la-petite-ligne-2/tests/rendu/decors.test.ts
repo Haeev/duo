@@ -26,19 +26,15 @@ function parse(file: string): Promise<GLTF> {
 const PROPS_WITHOUT_MODEL = [
   'baquet-essai',
   'buffet-essai',
-  // Les quilles: formes construites en code (`rendu/quilles/formes.ts`) jusqu'aux GLB de l'artiste.
-  'butee-de-quilles',
   'cadre-essai',
   'chaise-essai',
   'coffre-deco-essai',
   'lampe-essai',
   'lit-double-essai',
-  'planche-de-quilles',
   'porte',
   'pot-de-fleurs-essai',
   'table-essai',
   'tapis-essai',
-  'tronc-des-quilles',
 ];
 
 let models: DecorModels;

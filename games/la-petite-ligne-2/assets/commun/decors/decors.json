@@ -1446,6 +1446,23 @@
     "tige": 24
    }
   },
+  "boule-de-buis": {
+   "bottom": 0.0,
+   "budget": 200,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "boule de buis de 14 cm en deux hémisphères de tons voisins (le roulement se lit); origine au point bas",
+   "size": {
+    "d": 0.14,
+    "h": 0.14,
+    "w": 0.14
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 168,
+   "trianglesParMateriau": {
+    "bois": 168
+   }
+  },
   "bramble": {
    "bottom": 0.0,
    "budget": 1500,
@@ -1631,6 +1648,23 @@
    "triangles": 56,
    "trianglesParMateriau": {
     "metal": 56
+   }
+  },
+  "butee-de-quilles": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "fond de piste (1 x 2 cases): la planche continue jusqu'à la butée, deux planches de 25 cm clouées sur deux piquets",
+   "size": {
+    "d": 1.5,
+    "h": 0.33,
+    "w": 1.0
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 88,
+   "trianglesParMateriau": {
+    "bois": 88
    }
   },
   "chair-farm": {
@@ -5462,6 +5496,23 @@
     "vitre": 99
    }
   },
+  "planche-de-quilles": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "planche de chêne en quatre madriers (4,8 m dans ses 5 cases), joint à 2,8 m de la ligne, craie à la ligne de lancer, deux liteaux qui bordent les rigoles d'herbe",
+   "size": {
+    "d": 1.41,
+    "h": 0.07,
+    "w": 4.8
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 66,
+   "trianglesParMateriau": {
+    "bois": 66
+   }
+  },
   "platform-lantern": {
    "bottom": 0.0007,
    "budget": 300,
@@ -5595,6 +5646,63 @@
     "bardage": 116,
     "bois": 584,
     "metal": 676
+   }
+  },
+  "quille-chef-de-gare": {
+   "bottom": 0.0,
+   "budget": 400,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "même base que le cheminot, 0,37 m: képi rouge évasé à galon blanc, écharpe rouge, double rangée de boutons; origine au pied",
+   "size": {
+    "d": 0.097,
+    "h": 0.371,
+    "w": 0.104
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 348,
+   "trianglesParMateriau": {
+    "bois": 144,
+    "etoffe": 168,
+    "metal": 36
+   }
+  },
+  "quille-cheminot": {
+   "bottom": 0.0,
+   "budget": 350,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "quille de bois tourné de 0,35 m peinte en cheminot: casquette bleu nuit, veste bleu de chauffe à boutons de laiton, visage tourné vers +x (vers le lanceur); origine au pied",
+   "size": {
+    "d": 0.091,
+    "h": 0.35,
+    "w": 0.105
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 300,
+   "trianglesParMateriau": {
+    "bois": 164,
+    "etoffe": 128,
+    "metal": 8
+   }
+  },
+  "quille-d-honneur": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "le chef de gare de Colette sur un socle de chêne à deux degrés, ruban de laiton au col, plaque de laiton devant (0,3 x 0,2 m, à poser)",
+   "size": {
+    "d": 0.2,
+    "h": 0.426,
+    "w": 0.3
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 396,
+   "trianglesParMateriau": {
+    "bois": 164,
+    "etoffe": 194,
+    "metal": 38
    }
   },
   "rail-bed": {
@@ -6464,6 +6572,24 @@
     "bois": 100,
     "etoffe": 64,
     "vitre": 4
+   }
+  },
+  "tronc-des-quilles": {
+   "bottom": 0.0,
+   "budget": 400,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "tronc à fente cerclé de fer, cadenas devant, et plateau à trois boules de buis (0,45 x 0,3 m), posés sur le tonneau",
+   "size": {
+    "d": 0.3,
+    "h": 0.172,
+    "w": 0.45
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 324,
+   "trianglesParMateriau": {
+    "bois": 300,
+    "metal": 24
    }
   },
   "trophee-cartes-postales": {

@@ -262,6 +262,18 @@ coquille = ["#F3EAD8"]
 cire = ["#F0E2B0"]
 lampions = ["#D2523F", "#E3B24A", "#E8963A", "#F3EDE0"]
 craie = ["#EDE9DF"]
+# Jeu de quilles de la Halte: pièces peintes en cheminot (veste bleu de chauffe, képi rouge du chef).
+quille_veste = ["#3563A8"]
+quille_pantalon = ["#2B3550"]
+quille_chemise = ["#F1ECDD"]
+quille_peau = ["#E8B58C"]
+quille_poil = ["#4A3426"]
+quille_cuir = ["#4B3626"]
+quille_casquette = ["#243C6E"]
+quille_kepi = ["#C93A2D"]
+quille_galon = ["#F6F1E6"]
+quille_planche = ["#C9A068", "#D2AB72", "#BF9760", "#CCA46C"]
+buis = ["#E4C57C", "#CDA55C"]
 # Comptoirs peints, ramenés au nuancier du bourg (nuancier-v02, aubrune_jour): le vert des volets
 # et la tuile, au lieu du bleu et du rose pastel.
 peint_volet = ["#638784"]
@@ -1821,3 +1833,59 @@ budget = 400
 graine = 1715
 pourquoi = "boîte à musique de noyer, étoile de marqueterie, manivelle de laiton (0,3 x 0,2 x 0,15 m, à poser)"
 
+# Jeu de quilles de la Halte (2026-12-04): mêmes cotes que les fiches `donnees/commun/meubles/`.
+[[modeles]]
+id = "planche-de-quilles"
+famille = "mobilier"
+sorte = "planche-de-quilles"
+budget = 300
+graine = 1801
+pourquoi = "planche de chêne en quatre madriers (4,8 m dans ses 5 cases), joint à 2,8 m de la ligne, craie à la ligne de lancer, deux liteaux qui bordent les rigoles d'herbe"
+
+[[modeles]]
+id = "butee-de-quilles"
+famille = "mobilier"
+sorte = "butee-de-quilles"
+budget = 300
+graine = 1802
+pourquoi = "fond de piste (1 x 2 cases): la planche continue jusqu'à la butée, deux planches de 25 cm clouées sur deux piquets"
+
+[[modeles]]
+id = "tronc-des-quilles"
+famille = "mobilier"
+sorte = "tronc-des-quilles"
+budget = 400
+graine = 1803
+pourquoi = "tronc à fente cerclé de fer, cadenas devant, et plateau à trois boules de buis (0,45 x 0,3 m), posés sur le tonneau"
+
+[[modeles]]
+id = "quille-cheminot"
+famille = "mobilier"
+sorte = "quille-cheminot"
+budget = 350
+graine = 1804
+pourquoi = "quille de bois tourné de 0,35 m peinte en cheminot: casquette bleu nuit, veste bleu de chauffe à boutons de laiton, visage tourné vers +x (vers le lanceur); origine au pied"
+
+[[modeles]]
+id = "quille-chef-de-gare"
+famille = "mobilier"
+sorte = "quille-chef-de-gare"
+budget = 400
+graine = 1805
+pourquoi = "même base que le cheminot, 0,37 m: képi rouge évasé à galon blanc, écharpe rouge, double rangée de boutons; origine au pied"
+
+[[modeles]]
+id = "boule-de-buis"
+famille = "mobilier"
+sorte = "boule-de-buis"
+budget = 200
+graine = 1806
+pourquoi = "boule de buis de 14 cm en deux hémisphères de tons voisins (le roulement se lit); origine au point bas"
+
+[[modeles]]
+id = "quille-d-honneur"
+famille = "mobilier"
+sorte = "quille-d-honneur"
+budget = 500
+graine = 1807
+pourquoi = "le chef de gare de Colette sur un socle de chêne à deux degrés, ruban de laiton au col, plaque de laiton devant (0,3 x 0,2 m, à poser)"
