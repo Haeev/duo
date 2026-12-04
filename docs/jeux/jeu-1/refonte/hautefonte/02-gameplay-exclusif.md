@@ -113,10 +113,10 @@ Auteur: game-designer, 2026-12-04. Demande du client: « introduire des gameplay
 | Moment | Ce qui s'ouvre |
 |---|---|
 | Acte 1 (étape `kiosque`) | la Ceinture, payante (0,50 €) |
-| Acte 1 (visa des Bains) | le premier rendez-vous: Isma t'attend aux Bains à midi ou au dépôt des trams à 16 h |
+| Acte 1 (visa des Bains) | le premier rendez-vous: ramener Isma du dépôt des trams aux Bains avant midi |
 | Fin de l'acte 1 (`visas-complets`) | la Rapide, le badge de service gratuit |
 | Acte 2 (les alibis) | la première filature, l'Indicateur complet |
-| Acte 3 | la dernière rame de 23 h, les « rendez-vous doubles » (un lieu par joueur, à la même heure: Casimir reçoit à 11 h et Hector tire la Gazette à 11 h) |
+| Acte 3 | les « rendez-vous doubles » (un lieu par joueur, à la même heure: Casimir reçoit à 11 h et Hector tire la Gazette à 11 h) |
 | Suites secondaires | filatures de l'inspectrice, rendez-vous du Bazar et du cabaret |
 
 **Récompenses.** Collection de **tickets** (10 tickets d'époque pour la collection « cartes postales et photos »: l'Indicateur de 1951, le ticket du premier tram, etc.), casquette de conductrice (tenue), amitié de Jo et d'Isma, le record d'Isma (chaque trajet sans attente est noté dans un petit carnet).
@@ -224,8 +224,8 @@ Le conseil se tient le lendemain du dépôt, à 10 h (le lundi si le lendemain e
 |---|---|
 | Acte 1 (fiche de paie) | 2 documents, 1 rapprochement (tutoriel sur la table de la cuisine) |
 | Acte 2 | 12 documents, tube pneumatique, loupe, 3 affaires (la salle, les clés, les alibis) |
-| Acte 3 | plans et photos comme documents; l'affaire « le comptable » |
-| Acte 4 | l'affaire des fenêtres (mesure à deux dans l'immeuble) |
+| Acte 3 | l'annonce et l'ordre d'insertion; le défaut du « e »; la mesure des fenêtres (mesure à deux dans l'immeuble, plans comme documents) |
+| Acte 4 | l'affaire « le comptable »: le registre et les procès-verbaux de 1987 |
 | Acte 5 | le conseil: trois manches de rapprochement en **audience** (règle ci-dessus) |
 | Suites secondaires | les trois enquêtes de l'inspectrice |
 
@@ -299,7 +299,7 @@ Le conseil se tient le lendemain du dépôt, à 10 h (le lundi si le lendemain e
 1. Un **triporteur** a un siège de pilote et une caisse à l'avant où prend place le lanceur.
 2. **Pilote** (Z pour pédaler, S pour freiner, Q et D pour diriger, Maj pour l'effort; la vitesse grimpe, l'endurance baisse): il a la **vue de face** (la rue devant le triporteur): obstacles, piétons, passages de tramway; il ne voit ni les adresses ni les cibles.
 3. **Lanceur** (Q et D pour viser un côté de la rue, Z et S pour la portée, Espace pour lancer): il a la **vue latérale** (façades et cibles qui défilent sur le côté) et la **feuille de tournée** (l'ordre des adresses). Il ne voit pas les obstacles venant devant.
-4. Chaque adresse a une **cible variée** qui demande un lancer différent: fenêtre ouverte (en cloche), main tendue (tendu), pince à linge sur un fil (visée fine), panier descendu au bout d'une corde (attendre qu'il se pose). Le lanceur voit venir la cible et dit « ralentis, fenêtre ouverte à gauche dans deux maisons »; le pilote règle la vitesse et se place. Un lancer réussi donne 0,30 €, un balcon 0,50 €; un journal dans la fontaine ne rapporte rien, mais fait rire le passant.
+4. Chaque adresse a une **cible variée** qui demande un lancer différent: fenêtre ouverte (en cloche), main tendue (tendu), pince à linge sur un fil (visée fine), panier descendu au bout d'une corde (attendre qu'il se pose). Le lanceur voit venir la cible et dit « ralentis, fenêtre ouverte à gauche dans deux maisons »; le pilote règle la vitesse et se place. Un lancer réussi donne 0,30 €; un journal dans la fontaine ne rapporte rien, mais fait rire le passant.
 5. **Obstacles**: pigeons (il faut ralentir), flaques (la pluie rend les virages glissants), passages de tram (regarder l'horaire), marchands (un coup de sonnette), enfants.
 6. Un obstacle touché fait **trébucher** le triporteur pendant 2 secondes: aucun dommage, le lanceur a juste ses journaux dispersés (il en perd 1). Aucune amende.
 7. La **Course** (Circuit des Tanneurs): le pédaleur alterne Q et D en rythme (Maj pour le sprint), le barreur dirige (Q et D), freine (S) et sonne (Espace); ils jouent contre le temps d'Oscar et de son équipe.
