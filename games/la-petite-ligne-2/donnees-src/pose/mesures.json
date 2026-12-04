@@ -12,8 +12,8 @@
  "famillesCouchage": ["lit"],
  "debordAdmis": ["nature", "mural", "objet-pose", "structure"],
  "dehors": ["exterieur", "fete", "nature", "structure"],
- "hautExempte": ["mural", "structure", "exterieur", "fete", "nature", "panneau"],
- "famillesFixes": ["pose-au-sol"],
+ "hautExempte": ["mural", "suspendu", "structure", "exterieur", "fete", "nature", "panneau"],
+ "famillesFixes": ["pose-au-sol", "suspendu"],
  "regles": {
   "sans-modele": {"gravite": "erreur", "dit": "la fiche nomme un modèle absent du manifeste des décors: le jeu dessine une forme provisoire"},
   "deborde-emprise": {"gravite": "erreur", "dit": "le modèle dépasse son emprise déclarée (on le traverse ou il chevauche ses voisins)"},
@@ -27,7 +27,7 @@
   "plateau-trop-grand": {"gravite": "erreur", "dit": "plateau déclaré plus large ou plus profond que le modèle: ce qu'on pose au bord flotte"},
   "taille-famille": {"gravite": "erreur", "dit": "mesures du modèle invraisemblables pour sa famille, à côté d'un humain"},
   "taille-nom": {"gravite": "erreur", "dit": "mesures du modèle invraisemblables pour ce qu'il est (son nom)"},
-  "fixe-deplacable": {"gravite": "erreur", "dit": "meuble « placeable » dans une famille réservée aux meubles que le joueur ne déplace pas (« famillesFixes », décision du client du 2026-12-04 pour « pose-au-sol »)"},
+  "fixe-deplacable": {"gravite": "erreur", "dit": "meuble « placeable » dans une famille réservée aux meubles que le joueur ne déplace pas (« famillesFixes », décision du client du 2026-12-04 pour « pose-au-sol »; « suspendu »: le mode déco ne pend rien au plafond)"},
   "haut-porte": {"gravite": "alerte", "dit": "meuble « haut » plus haut qu'une porte: il ne passerait pas et masque le linteau"},
   "sous-plafond": {"gravite": "erreur", "dit": "meuble d'intérieur plus haut que le plafond"},
   "haut-non-declare": {"gravite": "alerte", "dit": "meuble d'intérieur plus haut que « seuilHaut » sans le drapeau « tall » de sa règle de pose"}
@@ -51,6 +51,7 @@
   "douche": {"h": [1.9, 2.1], "long": [0.7, 1.0]},
   "miroir": {"h": [1.2, 2.0], "long": [0.4, 1.0]},
   "mural": {"long": [0.1, 3.0]},
+  "suspendu": {"h": [0.2, 2.6], "long": [0.03, 1.5]},
   "objet-pose": {"h": [0.005, 0.6], "long": [0.05, 0.6]},
   "tapis": {"h": [0, 0.05], "long": [0.6, 3.5]},
   "appoint": {"h": [0.2, 1.5], "long": [0.2, 1.0]},

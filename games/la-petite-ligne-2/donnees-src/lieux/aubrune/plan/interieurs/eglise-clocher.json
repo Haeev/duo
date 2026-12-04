@@ -20,7 +20,7 @@
   {"id": "clocher-graisse", "type": "pots-de-gres", "x": 4.5, "y": 4.5, "rotation": 3, "on": "clocher-caisse-outils", "pourquoi": "le pot de graisse pour l'axe de la cloche, sur la caisse d'outils du sonneur, à portée de main"},
   {"id": "clocher-caisse-2", "type": "caisse", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "la caisse de sable et de chiffons du sonneur, contre le mur nord entre les deux fenêtres: la chambre des cloches s'entretient, le plus loin de l'escalier"},
   {"id": "clocher-echelle", "type": "echelle-de-meunier", "x": 3.5, "y": 0.5, "rotation": 0, "pourquoi": "l'échelle de meunier dressée contre le mur nord à l'est de la caisse de sable: elle monte aux abat-sons, loin de l'escalier et sans traverser la chambre"},
-  {"id": "clocher-corde", "type": "corde-de-cloche", "x": 4.5, "y": 2.5, "rotation": 3, "pourquoi": "la corde de cloche pendue au mur est, dans l'axe de la cloche: le sonneur la tire depuis la chambre sans passer derrière l'axe"},
+  {"id": "clocher-corde", "type": "corde-de-cloche", "x": 2.83, "y": 3.3, "rotation": 0, "pourquoi": "la corde du sonneur pend du plafond à 0,3 m du bâti de la cloche, côté sud où sort le levier du joug, dans son alignement (0,33 m à l'est de l'axe): le sonneur la tire debout au sud, où la chambre est libre jusqu'au mur, sans passer sous la cloche ni barrer l'escalier à l'ouest"},
   {"id": "clocher-caisse-outils", "type": "caisse", "x": 4.5, "y": 4.5, "rotation": 3, "pourquoi": "la caisse d'outils du sonneur (marteau, graisse pour l'axe, cordes de rechange), contre le mur est loin de l'escalier et de la cloche: on la prend sans traverser la chambre"}
  ],
  "points": [

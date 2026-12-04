@@ -10,6 +10,7 @@
 import { type Content, ContentError, loadContent, type PlaceContent } from '../donnees/charger';
 import type { InteriorDef, MapObject } from '../donnees/schemas/lieu';
 import type { PropDef } from '../donnees/schemas/meuble';
+import { poseRuleOf } from '../simulation/logement/familles';
 import { decoOf } from '../simulation/logement/pose';
 import { footprintOf } from '../simulation/noyau/obstacles';
 import { AtelierError } from './erreur';
@@ -236,7 +237,12 @@ export function sheetOf(
     rotation: object.rotation,
     emprise: { l: size.w, p: size.h },
     solide: def?.solid ?? false,
-    couche: def === undefined ? 'sol' : LAYER_NAMES[decoOf(def).layer],
+    couche:
+      def === undefined
+        ? 'sol'
+        : def.placement !== undefined && poseRuleOf(def).appui === 'ceiling'
+          ? 'plafond'
+          : LAYER_NAMES[decoOf(def).layer],
     briques: def?.bricks.map((b) => b.brick) ?? [],
     ...(object.on === undefined ? {} : { sur: object.on }),
     ...(object.group === undefined ? {} : { groupe: object.group }),

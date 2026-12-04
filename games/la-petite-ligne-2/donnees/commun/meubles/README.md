@@ -16,13 +16,21 @@ Une fiche par meuble (`<id>.json`, gabarit `donnees/_gabarits/meuble.jsonc`, rec
 
 ## La règle de pose d'un meuble (champ `placement`)
 
-1. Chaque fiche dit sa famille: `"placement": { "family": "armoire" }`. La famille donne l'appui, le dégagement, le côté d'usage, ce vers quoi il se tourne, les pièces où il a du sens (`donnees-src/pose/familles.json`, 27 familles, chacune avec sa phrase `dit`).
+1. Chaque fiche dit sa famille: `"placement": { "family": "armoire" }`. La famille donne l'appui, le dégagement, le côté d'usage, ce vers quoi il se tourne, les pièces où il a du sens (`donnees-src/pose/familles.json`, 28 familles, chacune avec sa phrase `dit`).
 2. Une exception s'écrit à côté de la famille, et seulement elle: `{ "family": "siege", "support": "side" }` pour une banquette qui se colle au mur. Vocabulaire commenté: `donnees/_gabarits/meuble.jsonc`; schéma: `src/donnees/schemas/placement.ts`.
 3. Un meuble à plateau (`top`) précise son emprise réelle quand le modèle est plus étroit que ses cases: `"tabletop": { "width": 1.87, "depth": 0.62, "shift": -0.13 }` (`shift` négatif: plateau décalé vers le dos). Un objet posé précise son encombrement: `"extent": 0.4, "depth": 0.15`.
 4. Une famille qui manque s'ajoute dans `familles.json` (une entrée, une phrase `dit`): aucun code à toucher. Une fiche qui nomme une famille inconnue est refusée.
 5. Contrôle: `pnpm coherence aubrune` (ou `pnpm coherence aubrune <intérieur>`) dit ce qui est mal posé et propose la place correcte la plus proche. Règles, gravités et réglages: `donnees-src/pose/regles.json`.
 6. Le jeu ne lit pas encore ce champ: il sert aux outils (contrôle, Atelier) et servira au mode déco.
 7. Test court: `tests/coherence.test.ts` (un meuble factice créé depuis le gabarit hérite des défauts de sa famille).
+
+## Un objet pendu au plafond (famille `suspendu`)
+
+1. Fiche: `"placement": { "family": "suspendu", "extent": 0.2 }`, `"placeable": false` (le mode déco ne pend rien au plafond), `"solid": false`, sans section `deco`. `extent` (et `depth`) est son emprise au sol, à garder libre de meubles.
+2. Modèle (`assets-src/decors/`): origine au milieu de l'objet, haut du modèle au point d'accroche, sans `appui = "mur"`. Le rendu accroche ce haut au plafond de la pièce où il est (`hungBase`, `src/rendu/lieu/description.ts`): la même corde pend juste sous 2,5 m comme sous 3,4 m.
+3. Poser par l'Atelier: `pnpm atelier deplacer <id> --a-cote-de <voisin> --cote sud --ecart 0.2` (ni mur ni demi-case: un objet pendu garde sa place au centimètre).
+4. Contrôle (`pnpm coherence <lieu>`, règle `suspendu`): rien au sol sous lui (un lit moins que tout), ni sur le seuil ni devant une porte ni dans le passage d'une cloison, il ne traîne pas au sol, et s'il a une brique son bas tombe dans `suspendu.main` de `donnees-src/pose/regles.json` (à portée de main).
+5. Test court: `tests/suspendu.test.ts` (une suspension factice: posée juste, au-dessus d'un lit, devant la porte, trop longue, hors de portée; accrochée au plafond au rendu).
 
 ## Un siège (brique `sit`)
 

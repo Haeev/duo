@@ -81,7 +81,6 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `cadre-ovale` | Médaillon ovale | mural | 0,38 x 0,06 x 1,88 | 1 x 1 | - | 2 | 0 |
 | `cadre-paysage` | Paysage encadré | mural | 0,67 x 0,04 x 1,81 | 1 x 1 | - | 5 | 0 |
 | `cadre-portrait` | Portrait encadré | mural | 0,37 x 0,04 x 1,86 | 1 x 1 | - | 6 | 0 |
-| `corde-de-cloche` | Corde de cloche | mural | 0,26 x 0,34 x 1,81 | 1 x 1 | - | 1 | 0 |
 | `echelle-de-meunier` | Échelle de meunier | mural | 0,54 x 0,52 x 2,5 | 1 x 1 | - | 1 | 0 |
 | `etagere-murale` | Étagère garnie | mural | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 20 | 0 |
 | `horloge-murale` | Horloge murale | mural | 0,36 x 0,13 x 2,25 | 1 x 1 | - | 8 | 0 |
@@ -96,6 +95,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `trophee-cartes-postales` | Cadre de cartes postales | mural | 0,7 x 0,04 x 1,85 | 1 x 1 | - | 0 | 0 |
 | `trophee-insectes` | Boîte à papillons | mural | 0,4 x 0,06 x 1,75 | 1 x 1 | - | 0 | 0 |
 | `trophee-poissons` | Truite sur planchette | mural | 0,5 x 0,05 x 1,73 | 1 x 1 | - | 0 | 0 |
+| `corde-de-cloche` | Corde de cloche | suspendu | 0,26 x 0,34 x 1,81 | 1 x 1 | - | 1 | 0 |
 | `bocaux-de-confiture` | Confitures | objet-pose | 0,36 x 0,23 x 0,15 | 1 x 1 | - | 3 | 0 |
 | `boites-a-provisions` | Boîtes à provisions | objet-pose | 0,33 x 0,11 x 0,2 | 1 x 1 | - | 5 | 0 |
 | `bouquet` | Bouquet des champs | objet-pose | 0,26 x 0,23 x 0,53 | 1 x 1 | - | 5 | 0 |

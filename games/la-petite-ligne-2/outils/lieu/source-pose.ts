@@ -8,6 +8,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as v from 'valibot';
+import { DEFAULT_ROOM_STYLE, ROOM_STYLES } from '../../src/rendu/lieu/reglages-pieces.ts';
 import type { Complements, MeublePose, ZoneJoueur } from './coherence.ts';
 import {
   FamillesSchema,
@@ -17,6 +18,7 @@ import {
   ReglesSchema,
   type DonneesPose,
   type FichePose,
+  type HauteursPose,
 } from './pose.ts';
 import { ErreurPlan, validerFichier, type Interieur } from './schema.ts';
 import { dossierLieu, PAQUET } from './source.ts';
@@ -60,6 +62,42 @@ export function chargerFichesPose(paquet: string = PAQUET): Map<string, FichePos
   return fiches;
 }
 
+/** Ce que le contrôle lit d'un modèle livré: sa hauteur (haut) et son bas, en mètres. */
+const ModeleLivre = v.object({
+  size: v.object({ h: v.number() }),
+  bottom: v.optional(v.number()),
+});
+
+/**
+ * Les hauteurs des objets pendus: plafond de chaque style de pièce (les réglages du rendu, la même
+ * source que le dessin) et longueur pendante du modèle de chaque fiche (`decors.json`).
+ */
+export function chargerHauteursPose(paquet: string = PAQUET): HauteursPose {
+  const manifeste = lireJson(
+    path.join(paquet, 'assets', 'commun', 'decors', 'decors.json'),
+    'assets/commun/decors/decors.json',
+  );
+  const modeles =
+    typeof manifeste === 'object' && manifeste !== null && 'models' in manifeste
+      ? (manifeste.models as Readonly<Record<string, unknown>>)
+      : {};
+  const longueurs = new Map<string, number>();
+  const dossier = path.join(paquet, 'donnees', 'commun', 'meubles');
+  for (const name of fichiersJson(dossier)) {
+    const fiche = lireJson(path.join(dossier, name), `donnees/commun/meubles/${name}`);
+    const model =
+      typeof fiche === 'object' && fiche !== null && 'model' in fiche ? fiche.model : undefined;
+    if (typeof model !== 'string' || !Object.hasOwn(modeles, model)) continue;
+    const lu = v.safeParse(ModeleLivre, modeles[model]);
+    if (lu.success)
+      longueurs.set(name.slice(0, -'.json'.length), lu.output.size.h - (lu.output.bottom ?? 0));
+  }
+  const plafonds = Object.fromEntries(
+    Object.entries(ROOM_STYLES).map(([style, s]) => [style, s.height]),
+  );
+  return { plafonds, styleParDefaut: DEFAULT_ROOM_STYLE, longueurs };
+}
+
 /** Fiches, familles, fonctions et réglages: tout ce que le contrôle lit hors du plan. Lève `ErreurPlan`. */
 export function chargerDonneesPose(paquet: string = PAQUET): DonneesPose {
   const dossier = dossierPose(paquet);
@@ -73,6 +111,7 @@ export function chargerDonneesPose(paquet: string = PAQUET): DonneesPose {
     familles: lire(FamillesSchema, 'familles.json'),
     fonctions: lire(FonctionsSchema, 'fonctions.json'),
     regles: lire(ReglesSchema, 'regles.json'),
+    hauteurs: chargerHauteursPose(paquet),
   };
   const fautes = fautesDonneesPose(donnees);
   if (fautes.length > 0) throw new ErreurPlan(fautes);

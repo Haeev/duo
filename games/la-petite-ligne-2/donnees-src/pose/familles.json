@@ -20,6 +20,7 @@
   "douche": {"dit": "douche: un bac au sol et la pomme au-dessus de la tête (haut), un côté au mur, on y entre par devant, dans une salle d'eau", "placement": {"support": "side", "use": {"sides": ["front"]}, "tall": true, "rooms": ["salle-d-eau"]}},
   "miroir": {"dit": "psyché: dos au mur, on se tient devant", "placement": {"support": "back", "clearance": {"front": 1}, "use": {"sides": ["front"]}, "tall": true}},
   "mural": {"dit": "cadre, horloge, patère, étagère murale, applique: accroché à un mur, son dos contre lui", "placement": {"support": "wall", "extent": 0.5, "use": null}},
+  "suspendu": {"dit": "corde de cloche, lustre, lanterne pendue, suspension: accroché au plafond, sans mur; son emprise au sol reste libre de meubles, il ne pend ni dans le passage d'une porte ni au-dessus d'un lit, et s'il sert (une brique) son bas est à portée de main; réservé aux meubles que le joueur ne déplace pas", "placement": {"support": "ceiling", "extent": 0.3, "use": null}},
   "objet-pose": {"dit": "lampe, bouquet, journal, bocaux: posé sur le plateau d'un meuble", "placement": {"support": "surface", "use": null}},
   "tapis": {"dit": "tapis: à plat au sol, sous les meubles", "placement": {"support": "rug", "use": null}},
   "appoint": {"dit": "seau, balai, panier, caisse, tonneau, bûches: le petit mobilier se range contre un mur ou contre un meuble, pas au milieu du passage", "placement": {"support": "against"}},

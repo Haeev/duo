@@ -7,6 +7,7 @@
  * Logique pure (carte du lieu, en mètres), testée dans Node (`tests/atelier-relations.test.ts`).
  */
 import type { PropDef } from '../donnees/schemas/meuble';
+import { poseRuleOf } from '../simulation/logement/familles';
 import { boxOf, decoOf, snap } from '../simulation/logement/pose';
 import { HOUSING_TUNING } from '../simulation/logement/reglages';
 import { footprintOf } from '../simulation/noyau/obstacles';
@@ -145,11 +146,36 @@ function fmt(value: number): string {
 function boxOfObject(object: RelationObject): RelationBox {
   if (object.def === undefined)
     return { x0: object.x - 0.5, y0: object.y - 0.5, x1: object.x + 0.5, y1: object.y + 0.5 };
-  return boxOf(object.def, object);
+  if (!hung(object.def)) return boxOf(object.def, object);
+  const size = sizeOf(object.def, object.rotation);
+  return {
+    x0: object.x - size.w / 2,
+    y0: object.y - size.h / 2,
+    x1: object.x + size.w / 2,
+    y1: object.y + size.h / 2,
+  };
+}
+
+/** Pendu au plafond (appui `ceiling` de sa famille de pose): ni mur, ni case, sa place au centimètre. */
+function hung(def: PropDef | undefined): boolean {
+  return def?.placement !== undefined && poseRuleOf(def).appui === 'ceiling';
 }
 
 function layerOfDef(def: PropDef | undefined): string {
+  if (hung(def)) return 'ceiling';
   return def === undefined ? 'floor' : decoOf(def).layer;
+}
+
+/**
+ * L'emprise d'un meuble pour les relations: ses cases, sauf pendu au plafond, où c'est son
+ * encombrement réel (`extent` sur `depth`): une corde se pose à 0,3 m d'un bâti, pas à une case.
+ */
+function sizeOf(def: PropDef, rotation: Quarter): { w: number; h: number } {
+  if (!hung(def)) return footprintOf(def, rotation);
+  const rule = poseRuleOf(def);
+  return rotation % 2 === 0
+    ? { w: rule.encombrement, h: rule.profondeur }
+    : { w: rule.profondeur, h: rule.encombrement };
 }
 
 function overlapsBox(a: RelationBox, b: RelationBox): boolean {
@@ -213,7 +239,7 @@ export function resolvePlacement(
   const facing = placement.faceA === undefined ? null : find(placement.faceA, 'face à');
 
   const position = (rotation: Quarter, notes: string[]): Point => {
-    const size = footprintOf(subject.def, rotation);
+    const size = sizeOf(subject.def, rotation);
     let x: number;
     let y: number;
     // Le long du mur, la base vient d'une autre relation; sinon le milieu du mur ou `leLong`.
@@ -309,11 +335,14 @@ export function resolvePlacement(
   } else if (subject.rotation === undefined && placement.contreMur !== undefined)
     notes.push(`dos au mur ${placement.contreMur}: rotation ${String(rotation)}`);
 
-  const size = footprintOf(subject.def, rotation);
+  const size = sizeOf(subject.def, rotation);
   let { x, y } = at;
   const alerts: string[] = [];
   const layer = layerOfDef(subject.def);
-  if (carrier === null && placement.aimanter !== false) {
+  // Un objet pendu ne s'aimante à rien: le mur le décrocherait de sa place (défaut N8, la corde
+  // de cloche collée au mur), la demi-case l'éloignerait de ce qu'il sert.
+  if (layer === 'ceiling') notes.push('pendu au plafond: ni aimanté au mur ni à la demi-case');
+  if (carrier === null && placement.aimanter !== false && layer !== 'ceiling') {
     const step = HOUSING_TUNING.gridStep;
     const gx = snap(x, size.w, step);
     const gy = snap(y, size.h, step);
@@ -416,13 +445,20 @@ export function resolvePlacement(
     )
       alerts.push(`${subject.id} déborde du plateau de ${carrier.id}`);
   } else
-    for (const other of others)
-      if (
-        other.on === undefined &&
-        layerOfDef(other.def) === layer &&
-        overlapsBox(final, boxOfObject(other))
-      )
-        alerts.push(`${subject.id} chevauche ${other.id}`);
+    for (const other of others) {
+      const otherLayer = layerOfDef(other.def);
+      // Pendu: son emprise au sol reste libre de tout meuble au sol, et d'un autre objet pendu.
+      const clash =
+        layer === 'ceiling'
+          ? otherLayer === 'ceiling' || otherLayer === 'floor'
+          : otherLayer === layer;
+      if (other.on === undefined && clash && overlapsBox(final, boxOfObject(other)))
+        alerts.push(
+          layer === 'ceiling' && otherLayer === 'floor'
+            ? `${subject.id} pend au-dessus de ${other.id}`
+            : `${subject.id} chevauche ${other.id}`,
+        );
+    }
   const round3 = (v: number): number => Math.round(v * 1000) / 1000;
   return {
     x: round3(x),

@@ -959,12 +959,18 @@ RAYON_LIBRE = 8                             # `movement.freeCellRadius` de `regl
 
 def lire_meubles(lieu=LIEU):
     dossier = os.path.join(lieu, '..', '..', 'commun', 'meubles')
+    familles = json.load(open(os.path.join(lieu, '..', '..', '..', 'donnees-src', 'pose', 'familles.json'),
+                              encoding='utf-8'))['familles']
     types = {}
     for f in os.listdir(dossier):
         if f.endswith('.json'):
             m = json.load(open(os.path.join(dossier, f), encoding='utf-8'))
+            pose = m.get('placement') or {}
+            appui = pose.get('support') or familles.get(pose.get('family'), {}).get('placement', {}).get('support')
+            # Pendu au plafond (appui `ceiling`): il ne tient sur aucune case, son emprise est contrôlée par
+            # `pnpm coherence` (règle `suspendu`).
             types[f[:-5]] = dict(w=m['size']['w'], h=m['size']['h'], solide=m.get('solid', False),
-                                 briques=[b['brick'] for b in m.get('bricks', [])])
+                                 briques=[b['brick'] for b in m.get('bricks', [])], pendu=appui == 'ceiling')
     return types
 
 
@@ -1167,8 +1173,9 @@ def controler_gabarit_interieurs(L, prives=frozenset()):
     for o in L.objets:
         t = L.types[o['type']]
         w, h = (t['w'], t['h']) if o['rotation'] % 2 == 0 else (t['h'], t['w'])
-        # Un objet posé sur un meuble (`on`) ne bloque rien: il se place où le plateau le porte.
-        if o['salle'] and len(o['cases']) != w * h and o.get('on') is None:
+        # Un objet posé sur un meuble (`on`) ne bloque rien: il se place où le plateau le porte. Un objet pendu
+        # au plafond non plus: il se place au centimètre près de ce qu'il sert.
+        if o['salle'] and len(o['cases']) != w * h and o.get('on') is None and not t.get('pendu'):
             ax, ay = L.salles[o['salle']][:2]
             err.append("meuble « %s » (%s, %d x %d) dans « %s »: posé à cheval (%g; %g), il bloque %d cases" % (
                 o['id'], o['type'], w, h, o['salle'], o['x'] - ax, o['y'] - ay, len(o['cases'])))

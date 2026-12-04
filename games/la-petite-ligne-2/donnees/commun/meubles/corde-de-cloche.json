@@ -11,14 +11,8 @@
   "placeable": false,
   "series": null,
   "bricks": [],
-  "deco": {
-    "layer": "wall",
-    "surface": false,
-    "where": "indoor",
-    "comfort": 1
-  },
   "placement": {
-    "family": "mural",
-    "extent": 0.3
+    "family": "suspendu",
+    "extent": 0.2
   }
 }

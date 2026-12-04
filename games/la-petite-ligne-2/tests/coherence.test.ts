@@ -127,6 +127,19 @@ const CAS: readonly Cas[] = [
     juste: () => controler([ARMOIRE]),
   },
   {
+    regle: 'suspendu',
+    faux: () =>
+      controler([
+        { id: 'caisse', x: 4.5, y: 0.5 },
+        { id: 'corde', type: 'corde-de-cloche', x: 4.5, y: 0.6 },
+      ]),
+    juste: () =>
+      controler([
+        { id: 'caisse', x: 4.5, y: 0.5 },
+        { id: 'corde', type: 'corde-de-cloche', x: 3.5, y: 2.5 },
+      ]),
+  },
+  {
     regle: 'sur-plateau',
     faux: () =>
       controler([TABLE, { id: 'lampe', type: 'lampe-a-petrole', x: 4.95, y: 2.5, on: 'table' }]),
