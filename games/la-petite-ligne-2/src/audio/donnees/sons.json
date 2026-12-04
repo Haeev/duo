@@ -934,5 +934,65 @@
     "priority": 3,
     "maxVoices": 3,
     "minIntervalMs": 0
+  },
+  "course-prepare": {
+    "files": ["effets/course-cloche-coup.ogg"],
+    "category": "effects",
+    "volumeDb": -17,
+    "pitchVariation": 0.02,
+    "gainVariationDb": 0.5,
+    "priority": 2,
+    "maxVoices": 1,
+    "minIntervalMs": 0
+  },
+  "course-depart": {
+    "files": ["effets/course-sifflet.ogg"],
+    "category": "effects",
+    "volumeDb": -14,
+    "pitchVariation": 0.01,
+    "gainVariationDb": 0.3,
+    "priority": 1,
+    "maxVoices": 1,
+    "minIntervalMs": 0
+  },
+  "course-demi-tour": {
+    "files": ["effets/draisine-frein.ogg"],
+    "category": "effects",
+    "volumeDb": -17,
+    "pitchVariation": 0.03,
+    "gainVariationDb": 0.5,
+    "priority": 2,
+    "maxVoices": 1,
+    "minIntervalMs": 0
+  },
+  "course-arrivee": {
+    "files": ["effets/course-cloche.ogg"],
+    "category": "effects",
+    "volumeDb": -11,
+    "pitchVariation": 0.01,
+    "gainVariationDb": 0.3,
+    "priority": 1,
+    "maxVoices": 1,
+    "minIntervalMs": 0
+  },
+  "course-record": {
+    "files": ["effets/course-record.ogg"],
+    "category": "effects",
+    "volumeDb": -9,
+    "pitchVariation": 0.0,
+    "gainVariationDb": 0.0,
+    "priority": 1,
+    "maxVoices": 1,
+    "minIntervalMs": 0
+  },
+  "course-abandon": {
+    "files": ["effets/draisine-butee.ogg"],
+    "category": "effects",
+    "volumeDb": -23,
+    "pitchVariation": 0.04,
+    "gainVariationDb": 0.5,
+    "priority": 3,
+    "maxVoices": 1,
+    "minIntervalMs": 0
   }
 }

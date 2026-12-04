@@ -25,6 +25,7 @@ from scipy.io import wavfile  # noqa: E402
 
 import dsp  # noqa: E402
 import sons_aubrune  # noqa: E402
+import sons_course  # noqa: E402
 import sons_lot3  # noqa: E402
 import sons_quilles  # noqa: E402
 from dsp import SR, env_ar, env_exp, fondu, modes, n_ech, poser, toile  # noqa: E402
@@ -447,6 +448,10 @@ def main() -> None:
             ecrire("effets", nom, fab(rng(nom)))
     # Jeu de quilles de la Halte: sons_quilles.py
     for nom, fab in sons_quilles.fichiers():
+        if voulu(nom):
+            ecrire("effets", nom, fab(rng(nom)))
+    # Course de draisine: sons_course.py
+    for nom, fab in sons_course.fichiers():
         if voulu(nom):
             ecrire("effets", nom, fab(rng(nom)))
     if voulu("trajet"):

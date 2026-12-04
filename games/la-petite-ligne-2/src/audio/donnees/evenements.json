@@ -533,6 +533,66 @@
       "placed": false
     },
     {
+      "on": "race_ready",
+      "sound": "course-prepare",
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "race_started",
+      "sound": "course-depart",
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "race_checkpoint",
+      "sound": "course-demi-tour",
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "race_finished",
+      "sound": "course-record",
+      "where": {
+        "record": true
+      },
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "race_finished",
+      "sound": "course-arrivee",
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "race_abandoned",
+      "sound": "course-abandon",
+      "where": {
+        "reason": "cancel"
+      },
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "race_abandoned",
+      "sound": "course-abandon",
+      "where": {
+        "reason": "left"
+      },
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "race_abandoned",
+      "sound": "course-abandon",
+      "where": {
+        "reason": "limit"
+      },
+      "audience": "both",
+      "placed": false
+    },
+    {
       "on": "skittles_rolled",
       "sound": "quilles-saut",
       "where": {
