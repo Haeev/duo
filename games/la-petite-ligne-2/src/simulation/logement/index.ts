@@ -764,12 +764,12 @@ function onStep(sim: SimContext): void {
 }
 
 /**
- * Règle des coupures. En pause, rien à faire: le meuble tenu et le mode déco sont dans l'état du
- * lieu. À la reprise d'une sauvegarde, l'écran du mode déco n'est plus ouvert: le meuble tenu
- * retourne d'où il vient (sa place, ou l'inventaire) et le verrou tombe.
+ * Règle des coupures. En pause (Échap, liaison perdue, départ d'un joueur), le meuble tenu retourne
+ * d'où il vient (sa place, ou l'inventaire) et son verrou tombe: l'autre joueur n'attend pas un
+ * meuble que personne ne tient plus. Le mode déco, lui, reste ouvert. À la reprise d'une
+ * sauvegarde, l'écran du mode déco n'est plus ouvert: il est quitté aussi.
  */
 function onInterrupt(sim: SimContext, player: PlayerIndex, why: Interruption): void {
-  if (why !== 'reload') return;
   const id = sim.world.common.place;
   const place = sim.content.places[id];
   const pstate = sim.world.places[id];
@@ -778,7 +778,7 @@ function onInterrupt(sim: SimContext, player: PlayerIndex, why: Interruption): v
     const state = pstate.housing?.[def.id];
     if (state === undefined) continue;
     release(sim, player, { place, pstate, def, state });
-    if (!state.decorating[player]) continue;
+    if (why !== 'reload' || !state.decorating[player]) continue;
     state.decorating[player] = false;
     sim.touch('place');
   }

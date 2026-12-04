@@ -10,19 +10,39 @@ import { footprintOf, placeBlockers, type PropInstance, type ReadPlace } from '.
 import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import { isObjectPresent } from '../lieux/presents';
 import type { PlaceLook } from '../lieux/verrous';
+import { familyOf, poseRuleOf } from './familles';
 import { HOUSING_TUNING } from './reglages';
 
-export type PlacementRefusal =
-  | 'outside'
-  | 'room-not-ready'
-  | 'wrong-room'
-  | 'wrong-zone'
-  | 'wall'
-  | 'overlap'
-  | 'no-surface'
-  | 'no-wall'
-  | 'door'
-  | 'blocks-path';
+/**
+ * Raisons d'un refus de pose, dans l'ordre où elles se jugent. `no-back-wall`, `no-side-wall`,
+ * `no-against`, `not-near`, `too-many` et la part « familles » de `wrong-room` viennent des règles
+ * de pose des familles (`donnees-src/pose/familles.json`).
+ */
+export const PLACEMENT_REFUSALS = [
+  'outside',
+  'room-not-ready',
+  'wrong-room',
+  'wrong-zone',
+  'wall',
+  'overlap',
+  'no-surface',
+  'no-wall',
+  'no-back-wall',
+  'no-side-wall',
+  'no-against',
+  'not-near',
+  'too-many',
+  'door',
+  'blocks-path',
+] as const;
+export type PlacementRefusal = (typeof PLACEMENT_REFUSALS)[number];
+
+/** Refus sous forme de donnée: la raison, et le meuble qui gêne quand il y en a un. */
+export interface PlacementVerdict {
+  readonly code: PlacementRefusal;
+  /** Le meuble traversé (`overlap`) ou déjà là (`too-many`), `null` sinon. */
+  readonly blocker: PropInstance | null;
+}
 
 export interface Candidate {
   readonly type: string;
@@ -288,18 +308,85 @@ function onFixed(fixed: Uint8Array, width: number, height: number, box: Box): bo
   return false;
 }
 
-/** Côté du mur derrière un objet mural, selon sa rotation (façade au sud: mur au nord). */
-function againstWall(box: Box, room: Box, rotation: number): boolean {
-  switch (rotation) {
-    case 0:
-      return Math.abs(box.y0 - room.y0) < EPS;
-    case 1:
-      return Math.abs(box.x0 - room.x0) < EPS;
-    case 2:
-      return Math.abs(box.y1 - room.y1) < EPS;
-    default:
-      return Math.abs(box.x1 - room.x1) < EPS;
+/** Normale vers le dehors d'un côté du meuble (façade au sud en rotation 0, sens horaire). */
+type Side = 'front' | 'back' | 'left' | 'right';
+const FRONTS = [
+  { x: 0, y: 1 },
+  { x: 1, y: 0 },
+  { x: 0, y: -1 },
+  { x: -1, y: 0 },
+] as const;
+
+function sideNormal(rotation: number, side: Side): { x: number; y: number } {
+  const f = FRONTS[((rotation % 4) + 4) % 4] ?? FRONTS[0];
+  if (side === 'front') return f;
+  if (side === 'back') return { x: -f.x, y: -f.y };
+  // Assis dans le meuble, tourné vers la façade: la gauche est à l'est quand la façade est au sud.
+  return side === 'left' ? { x: f.y, y: -f.x } : { x: -f.y, y: f.x };
+}
+
+/**
+ * Part (0 à 1) d'un côté de l'emprise qui touche un mur de la carte, ou une boîte de `solids`:
+ * points relevés tous les `sample` mètres le long du bord, à `probe` mètres derrière lui.
+ */
+function sideCoverage(
+  fixed: { readonly fixed: Uint8Array; readonly width: number; readonly height: number },
+  box: Box,
+  n: { readonly x: number; readonly y: number },
+  solids: readonly Box[] = [],
+): number {
+  const { probe, sample } = HOUSING_TUNING.support;
+  const along = n.x === 0;
+  const a0 = along ? box.x0 : box.y0;
+  const a1 = along ? box.x1 : box.y1;
+  const line = n.y > 0 ? box.y1 : n.y < 0 ? box.y0 : n.x > 0 ? box.x1 : box.x0;
+  let hits = 0;
+  let total = 0;
+  for (let a = a0 + sample / 2; a < a1; a += sample) {
+    total += 1;
+    const x = along ? a : line + n.x * probe;
+    const y = along ? line + n.y * probe : a;
+    const cx = Math.floor(x);
+    const cy = Math.floor(y);
+    const wall =
+      cx < 0 ||
+      cy < 0 ||
+      cx >= fixed.width ||
+      cy >= fixed.height ||
+      fixed.fixed[cy * fixed.width + cx] === 1;
+    if (wall || solids.some((b) => containsPoint(b, x, y))) hits += 1;
   }
+  return total === 0 ? 0 : hits / total;
+}
+
+/** Les côtés par où l'appui d'une famille se tient; `null`: il ne dépend pas d'un mur. */
+function supportSides(support: string): readonly Side[] | null {
+  if (support === 'back' || support === 'wall') return ['back'];
+  if (support === 'side') return ['back', 'left', 'right'];
+  if (support === 'against') return ['front', 'back', 'left', 'right'];
+  return null;
+}
+
+/** Écart bord à bord de deux emprises (m), 0 si elles se touchent ou se chevauchent. */
+function boxGap(a: Box, b: Box): number {
+  return Math.max(0, a.x0 - b.x1, b.x0 - a.x1, a.y0 - b.y1, b.y0 - a.y1);
+}
+
+/** Fonctions de pièce (`familles.json`, `rooms`) d'une pièce du logement, ou du jardin (`null`). */
+function zoneFunctions(room: RoomDef | null): ReadonlySet<string> {
+  const f = HOUSING_TUNING.roomFunctions;
+  if (room === null) return new Set(f.garden);
+  const out = new Set(f.everyRoom);
+  for (const unlock of room.unlocks) for (const name of f.byUnlock[unlock]) out.add(name);
+  return out;
+}
+
+/** La pièce de ce logement qui accueille la famille de ce meuble, `true` si elle n'en exige aucune. */
+export function roomFits(def: PropDef, room: RoomDef | null): boolean {
+  const wanted = poseRuleOf(def).pieces;
+  if (wanted.length === 0) return true;
+  const offered = zoneFunctions(room);
+  return wanted.some((name) => offered.has(name));
 }
 
 function doorBox(door: { x: number; y: number }): Box {
@@ -443,11 +530,23 @@ export interface PlacementQuery {
 
 /** Raison du refus de pose, `null`: la place est bonne. */
 export function placementRefusal(q: PlacementQuery): PlacementRefusal | null {
+  return placementVerdict(q)?.code ?? null;
+}
+
+const plain = (code: PlacementRefusal): PlacementVerdict => ({ code, blocker: null });
+
+/**
+ * Refus de pose sous forme de donnée (raison et meuble qui gêne), `null`: la place est bonne. La
+ * première règle qui refuse l'emporte: zone, murs, chevauchement, support, appui de la famille,
+ * voisinage, nombre par pièce, portes, passage libre.
+ */
+export function placementVerdict(q: PlacementQuery): PlacementVerdict | null {
   const { content, place, state, world, housing, candidate } = q;
   const def = content.props[candidate.type];
-  if (def === undefined) return 'outside';
+  if (def === undefined) return plain('outside');
   const hstate = state.housing?.[housing.id];
   const deco = decoOf(def);
+  const rule = poseRuleOf(def);
   const box = boxOf(def, candidate);
   const blockers = placeBlockers(content, place, state, world);
 
@@ -456,21 +555,22 @@ export function placementRefusal(q: PlacementQuery): PlacementRefusal | null {
   for (const r of housing.rooms) if (inside(box, rectBox(r.area))) room = r;
   if (room !== null) {
     const s = roomState(room, hstate);
-    if (s === 'absent') return 'outside';
-    if (s !== 'restored') return 'room-not-ready';
-    if (deco.where === 'outdoor') return 'wrong-zone';
+    if (s === 'absent') return plain('outside');
+    if (s !== 'restored') return plain('room-not-ready');
+    if (deco.where === 'outdoor') return plain('wrong-zone');
     const unlocks = room.unlocks;
-    if (functionsOf(def).some((f) => !unlocks.includes(f))) return 'wrong-room';
+    if (functionsOf(def).some((f) => !unlocks.includes(f))) return plain('wrong-room');
   } else {
     const touchesRoom = housing.rooms.some(
       (r) => roomState(r, hstate) !== 'absent' && overlaps(box, rectBox(r.area)),
     );
     const garden = housing.garden === null ? null : rectBox(housing.garden);
-    if (garden === null || !inside(box, garden)) return touchesRoom ? 'wall' : 'outside';
-    if (touchesRoom) return 'wall';
-    if (deco.where === 'indoor' || deco.layer === 'wall') return 'wrong-zone';
+    if (garden === null || !inside(box, garden)) return plain(touchesRoom ? 'wall' : 'outside');
+    if (touchesRoom) return plain('wall');
+    if (deco.where === 'indoor' || deco.layer === 'wall') return plain('wrong-zone');
   }
-  if (onFixed(blockers.fixed, blockers.width, blockers.height, box)) return 'wall';
+  if (!roomFits(def, room)) return plain('wrong-room');
+  if (onFixed(blockers.fixed, blockers.width, blockers.height, box)) return plain('wall');
 
   // Seul compte le morceau du logement où l'on pose (rez-de-chaussée, étage, cave, jardin): le
   // reste de la carte du lieu, et les meubles conditionnés absents, n'encombrent rien ici.
@@ -482,34 +582,80 @@ export function placementRefusal(q: PlacementQuery): PlacementRefusal | null {
   // Même couche: pas de chevauchement (le tapis passe sous le reste, l'objet va sur une surface).
   for (const other of others) {
     const layer = decoOf(other.def).layer;
-    if (layer === deco.layer && overlaps(box, other.box)) return 'overlap';
+    if (layer === deco.layer && overlaps(box, other.box))
+      return { code: 'overlap', blocker: other.instance };
   }
   if (deco.layer === 'top') {
     const onSurface = others.some(
       (o) => decoOf(o.def).surface && decoOf(o.def).layer === 'floor' && inside(box, o.box),
     );
-    if (!onSurface) return 'no-surface';
+    if (!onSurface) return plain('no-surface');
   } else if (deco.layer === 'floor') {
     // Au sol, rien ne se pose sur un objet de surface d'un autre meuble.
     for (const other of others)
-      if (decoOf(other.def).layer === 'top' && overlaps(box, other.box)) return 'overlap';
+      if (decoOf(other.def).layer === 'top' && overlaps(box, other.box))
+        return { code: 'overlap', blocker: other.instance };
   }
-  if (
-    deco.layer === 'wall' &&
-    (room === null || !againstWall(box, rectBox(room.area), candidate.rotation))
-  )
-    return 'no-wall';
+
+  // Appui de la famille: dos au mur, un côté au mur, accroché, contre un mur ou un meuble plein.
+  const support = deco.layer === 'wall' ? 'wall' : rule.appui;
+  const sides = supportSides(support);
+  if (sides !== null) {
+    const leaning =
+      support === 'against'
+        ? others.filter((o) => o.def.solid && decoOf(o.def).layer === 'floor').map((o) => o.box)
+        : [];
+    const held = sides.some(
+      (side) =>
+        sideCoverage(blockers, box, sideNormal(candidate.rotation, side), leaning) >=
+        HOUSING_TUNING.support.coverage - EPS,
+    );
+    if (!held)
+      return plain(
+        support === 'wall'
+          ? 'no-wall'
+          : support === 'back'
+            ? 'no-back-wall'
+            : support === 'side'
+              ? 'no-side-wall'
+              : 'no-against',
+      );
+  }
+  // Près de quoi il se pose (un chevet près d'un lit).
+  const near = rule.aupres;
+  if (near !== null) {
+    const close = others.some((o) => {
+      const family = familyOf(o.def);
+      return (
+        family !== null && near.familles.includes(family) && boxGap(box, o.box) <= near.portee + EPS
+      );
+    });
+    if (!close) return plain('not-near');
+  }
+  // Exemplaires de sa famille au plus dans la pièce (un seul poêle, une seule cuisinière).
+  if (rule.max !== null && room !== null) {
+    const area = rectBox(room.area);
+    const family = rule.famille;
+    const same = others.filter(
+      (o) =>
+        (family === null ? o.def.id === def.id : familyOf(o.def) === family) &&
+        containsPoint(area, o.instance.x, o.instance.y),
+    );
+    const first = same[0];
+    if (same.length >= rule.max && first !== undefined)
+      return { code: 'too-many', blocker: first.instance };
+  }
 
   const doors = [housing.entrance, ...housing.doors];
-  if (blocksWalk(def) && doors.some((d) => overlaps(box, doorBox(d)))) return 'door';
-  if (deco.layer === 'wall' && doors.some((d) => overlaps(box, doorBox(d)))) return 'door';
+  if (blocksWalk(def) && doors.some((d) => overlaps(box, doorBox(d)))) return plain('door');
+  if (deco.layer === 'wall' && doors.some((d) => overlaps(box, doorBox(d)))) return plain('door');
 
   if (blocksWalk(def)) {
     const solids = others.filter((o) => blocksWalk(o.def)).map((o) => o.box);
     const beds = others.filter((o) => functionsOf(o.def).includes('sleep')).map((o) => o.box);
     const candidateBed = { box, bed: functionsOf(def).includes('sleep') };
     if (!pathStaysFree(housing, hstate, blockers, within, solids, beds, candidateBed))
-      return 'blocks-path';
+      return plain('blocks-path');
   }
   return null;
 }

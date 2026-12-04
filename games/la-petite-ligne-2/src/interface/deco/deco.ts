@@ -1,44 +1,71 @@
 /**
- * Mode déco (interface.md 5.7): vue du dessus du logement, inventaire à gauche, meubles glissés à
- * la souris et aimantés à la grille, aperçu vert ou hachuré rouge avec la raison en un picto,
- * rotation à la molette ou aux touches, clic droit pour ranger. Tout se fait aussi au clavier.
- * Le meuble tenu par l'autre joueur porte son liseré et son jeton; son geste se voit en direct.
+ * Mode déco (maquette 4.1, `docs/jeux/jeu-1/refonte/maquettes/mode-deco/mode-deco.md`): la vraie
+ * pièce au rendu du jeu, caméra au-dessus et penchée (`rendu/deco/`), les vrais meubles saisis à
+ * la souris (clic puis clic, ou glisser), le meuble tenu qui suit le curseur aimanté à la grille de
+ * pose, tourné à la molette ou au clavier, posé, rangé dans l'inventaire de la maison, ressorti.
+ * Les refus viennent des règles de pose des familles et se disent en clair. À deux, l'hôte fait
+ * foi: un meuble tenu est verrouillé pour l'autre, qui voit son fantôme. Tout se fait aussi au
+ * clavier seul.
  *
- * Le plan est dessiné ici sur un canevas (formes simples). Quand le rendu fournira une caméra du
- * dessus (`DecoOptions.topView`), le canevas ne dessinera plus que les aperçus par-dessus la 3D.
+ * Cette couche HTML ne dessine que des étiquettes, la bulle et les panneaux: le fantôme, la grille
+ * et les contours sont dans le rendu 3D (`DecoScene`), pour un coût de quelques pixels.
  */
-import type { Content, PlaceContent } from '../../donnees/charger';
+import type { GameAction } from '../../actions';
+import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { HousingDef } from '../../donnees/schemas/logement';
 import type { Hold } from '../../etat/logement';
 import type { ReadonlyWorld } from '../../etat/monde';
-import { comfortLevel, housingAt } from '../../simulation/logement/etat';
+import type { DecoMark } from '../../rendu/deco/geometrie';
+import { DECO_VIEW } from '../../rendu/deco/reglages';
+import { DECOR_MANIFEST } from '../../rendu/lieu/decors-manifeste';
+import { housingAt } from '../../simulation/logement/etat';
 import {
   boxOf,
-  decoOf,
   housingPart,
-  placementRefusal,
+  placementVerdict,
   propsOnTop,
-  roomState,
   snapCandidate,
   type Box,
   type Candidate,
-  type PlacementRefusal,
+  type PlacementVerdict,
   type Rect,
 } from '../../simulation/logement/pose';
 import { HOUSING_TUNING } from '../../simulation/logement/reglages';
 import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
+import {
+  frameRooms,
+  groundPoint,
+  pickAlong,
+  pickHeights,
+  refusalBubble,
+  screenAxis,
+  type Pickable,
+  type Ray,
+} from './modele';
 import { decoPicto } from './pictos';
-import { DECO_TEXTS, REASON_TEXTS } from './textes';
-import { isObjectPresent } from '../../simulation/lieux/presents';
+import { DECO_UI } from './reglages';
+import { DECO_TEXTS } from './textes';
 import './deco.css';
 
-/** Projection monde (m) vers écran (px CSS), et retour, fournie par le rendu en vue du dessus. */
-export interface TopView {
-  toScreen(x: number, y: number): { x: number; y: number };
-  toWorld(px: number, py: number): { x: number; y: number };
-  pixelsPerMeter(): number;
+/** Ce que le mode déco demande au rendu 3D (`GameRenderer`), `null` sans rendu (démonstration). */
+export interface DecoRenderPort {
+  setDeco(scene: DecoSceneOut | null): void;
+  pointerRay(clientX: number, clientY: number): Ray | null;
+  projectToScreen(x: number, y: number, height?: number): { x: number; y: number } | null;
+  cameraYaw(): number;
+}
+
+/** La scène du mode déco telle que le rendu la lit (`DecoScene` de `rendu/moteur.ts`). */
+export interface DecoSceneOut {
+  focus: { x: number; y: number };
+  width: number;
+  ghost: Hold | null;
+  grid: { x: number; y: number } | null;
+  marks: readonly DecoMark[];
+  hover: string | null;
+  clip: Box | null;
 }
 
 export interface DecoOptions {
@@ -48,106 +75,149 @@ export interface DecoOptions {
   readonly localIndex: () => PlayerIndex | null;
   readonly send: (intent: Intent) => void;
   readonly keyLabel: (code: string) => string;
-  /** Caméra du dessus du rendu; absente: le plan est dessiné ici. */
-  readonly topView?: (housing: HousingDef) => TopView | null;
+  /** Touches d'une action du manifeste (`duo.input.keysOf`); absentes: celles du manifeste livré. */
+  readonly keysOf?: (action: GameAction) => readonly string[];
+  readonly render?: DecoRenderPort | null;
+  /** Mémoire de la machine (carte d'accueil déjà vue); absente: montrée à chaque ouverture. */
+  readonly storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
 }
 
 export interface DecoMode {
   open(housing: string): void;
   close(): void;
   isOpen(): boolean;
-  key(code: string): boolean;
-  /** Un meuble du sac vient d'entrer dans l'inventaire: la liste le dit. */
-  onEvent(event: GameEvent, me: PlayerIndex): void;
+  /** Une touche; `repeat`: répétition d'une touche tenue (seules les flèches répètent). */
+  key(event: {
+    readonly code: string;
+    readonly shiftKey?: boolean;
+    readonly repeat?: boolean;
+  }): boolean;
+  /** Un événement de la simulation; vrai s'il est dit ici (le HUD n'a pas à le redire). */
+  onEvent(event: GameEvent, me: PlayerIndex): boolean;
   frame(): void;
   dispose(): void;
 }
 
-const COLORS = {
-  paper: '#f3ebd4',
-  ruin: '#c9b897',
-  wall: '#5c3d24',
-  garden: '#9dbb6e',
-  prop: '#b98a55',
-  rug: '#c98f86',
-  top: '#e8c77a',
-  wallItem: '#3f6453',
-  ink: '#2a2522',
-  ok: '#3f6453',
-  bad: '#a4463b',
-  me: '#5ce1e6',
-  other: '#8d6cff',
-} as const;
+/** Touches du manifeste livré (`duo-game.json`), quand le SDK n'en donne pas. */
+const DEFAULT_KEYS: Partial<Record<GameAction, readonly string[]>> = {
+  act: ['Space'],
+  confirm: ['Enter'],
+  back: ['Backspace'],
+  'slot-next': ['Tab'],
+  'camera-left': ['KeyQ'],
+  'camera-right': ['KeyE'],
+  up: ['KeyW'],
+  down: ['KeyS'],
+  left: ['KeyA'],
+  right: ['KeyD'],
+  'deco-turn-left': ['KeyZ'],
+  'deco-turn-right': ['KeyX'],
+  'deco-store': ['Delete'],
+  deco: ['KeyB'],
+};
 
 function fill(text: string, values: Readonly<Record<string, string>>): string {
   return text.replace(/\{(\w+)\}/g, (_m, k: string) => values[k] ?? '');
 }
 
-/** Marge (m) autour du morceau montré: ce que le plan peut laisser voir sur ses bords. */
-const NEARBY_MARGIN = 6;
-
-interface Nearby {
-  readonly blocked: PlaceContent['map']['blocked'];
-  readonly objects: PlaceContent['map']['objects'];
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => `&#${String(c.charCodeAt(0))};`);
 }
+
+const EMPTY_MARKS: readonly DecoMark[] = [];
 
 export function createDecoMode(options: DecoOptions): DecoMode {
   const { content, send } = options;
+  const keysOf = (action: GameAction): readonly string[] =>
+    options.keysOf?.(action) ?? DEFAULT_KEYS[action] ?? [];
+  const firstKey = (action: GameAction): string => options.keyLabel(keysOf(action)[0] ?? '');
   const root = document.createElement('div');
   root.className = 'lpl-deco';
   root.hidden = true;
   root.innerHTML = `
-    <aside class="lpl-deco__stock"><h2></h2><ul></ul><p class="lpl-deco__stowed" role="status" hidden></p><p class="lpl-deco__comfort"></p></aside>
-    <div class="lpl-deco__plan"><canvas></canvas><div class="lpl-deco__badge" hidden></div></div>
-    <footer class="lpl-deco__bar">
-      <button type="button" data-act="rotate"></button>
-      <button type="button" data-act="store"></button>
-      <button type="button" data-act="exit"></button>
-      <span class="lpl-deco__keys"></span>
-    </footer>`;
+    <div class="lpl-deco__pointer"></div>
+    <header class="lpl-deco__banner">${decoPicto('house')}<div><b></b><span class="lpl-deco__comfort"></span></div></header>
+    <aside class="lpl-deco__stock" aria-label="${DECO_TEXTS.stock}">
+      <div class="lpl-deco__stock-head"><h2>${DECO_TEXTS.stock}</h2><span class="lpl-deco__count"></span></div>
+      <div class="lpl-deco__tiles" role="listbox" aria-label="${DECO_TEXTS.stock}"></div>
+      <p class="lpl-deco__help"></p>
+      <p class="lpl-deco__stowed" role="status" hidden></p>
+    </aside>
+    <div class="lpl-deco__top">
+      <div class="lpl-deco__presence" hidden></div>
+      <div class="lpl-deco__buttons">
+        <button type="button" class="lpl-deco__btn" data-act="help" aria-label="${DECO_TEXTS.help}">${decoPicto('help')}</button>
+        <button type="button" class="lpl-deco__btn" data-act="exit">${decoPicto('exit')}<span>${DECO_TEXTS.exit}</span><kbd class="lpl-deco__key"></kbd></button>
+      </div>
+    </div>
+    <div class="lpl-deco__tag" hidden></div>
+    <div class="lpl-deco__token" hidden></div>
+    <div class="lpl-deco__bubble" role="status" hidden></div>
+    <footer class="lpl-deco__hints"></footer>
+    <div class="lpl-deco__welcome" role="dialog" aria-labelledby="lpl-deco-welcome" hidden></div>`;
   options.layer.append(root);
   function q<T extends Element>(sel: string, kind: new () => T): T {
     const el = root.querySelector(sel);
     if (!(el instanceof kind)) throw new Error(`mode déco: ${sel} absent`);
     return el;
   }
-  const canvas = q('canvas', HTMLCanvasElement);
-  const plan = q('.lpl-deco__plan', HTMLDivElement);
-  const badge = q('.lpl-deco__badge', HTMLDivElement);
-  const list = q('.lpl-deco__stock ul', HTMLUListElement);
-  const comfortEl = q('.lpl-deco__comfort', HTMLParagraphElement);
+  const pointerLayer = q('.lpl-deco__pointer', HTMLDivElement);
+  const stockEl = q('.lpl-deco__stock', HTMLElement);
+  const tilesEl = q('.lpl-deco__tiles', HTMLDivElement);
+  const countEl = q('.lpl-deco__count', HTMLSpanElement);
+  const helpEl = q('.lpl-deco__help', HTMLParagraphElement);
   const stowedEl = q('.lpl-deco__stowed', HTMLParagraphElement);
-  q('.lpl-deco__stock h2', HTMLHeadingElement).textContent = DECO_TEXTS.stock;
-  q('[data-act=rotate]', HTMLButtonElement).textContent = DECO_TEXTS.rotate;
-  q('[data-act=store]', HTMLButtonElement).textContent = DECO_TEXTS.store;
-  q('[data-act=exit]', HTMLButtonElement).textContent = DECO_TEXTS.exit;
-  const k = options.keyLabel;
-  q('.lpl-deco__keys', HTMLSpanElement).textContent = fill(DECO_TEXTS.keys, {
-    w: k('KeyZ'),
-    x: k('KeyX'),
-    tab: k('Tab'),
-    a: k('KeyQ'),
-    e: k('KeyE'),
-    entree: k('Enter'),
-    espace: k('Space'),
-    retour: k('Backspace'),
-  });
-  const ctx2d = canvas.getContext('2d');
+  const comfortEl = q('.lpl-deco__comfort', HTMLSpanElement);
+  const presenceEl = q('.lpl-deco__presence', HTMLDivElement);
+  const tagEl = q('.lpl-deco__tag', HTMLDivElement);
+  const tokenEl = q('.lpl-deco__token', HTMLDivElement);
+  const bubbleEl = q('.lpl-deco__bubble', HTMLDivElement);
+  const hintsEl = q('.lpl-deco__hints', HTMLElement);
+  const welcomeEl = q('.lpl-deco__welcome', HTMLDivElement);
+  q('.lpl-deco__banner b', HTMLElement).textContent = DECO_TEXTS.title;
+  q('.lpl-deco__btn[data-act=exit] kbd', HTMLElement).textContent = firstKey('back');
+  helpEl.textContent = DECO_TEXTS.stockHelp;
 
   let housingId: string | null = null;
-  /** Position voulue du meuble en main (locale, en avance sur l'état reçu). */
-  let local: Candidate | null = null;
-  let dragging = false;
+  /** Meuble que je tiens, à la place voulue (en avance sur l'état reçu de l'hôte). */
+  let local: Hold | null = null;
+  /** Saisie envoyée, pas encore vue dans l'état: date limite (ms). */
+  let pendingUntil = 0;
   let lastSent = 0;
+  let sentKey = '';
   let stockIndex = 0;
-  let selected: string | null = null;
   let stockKey = '';
-  let view: TopView | null = null;
-  /** Le morceau du logement montré (pièces voisines, ou jardin), fixé à l'ouverture. */
+  /** Morceau du logement montré (fixé à l'ouverture) et lacet de la vue (quart de tour). */
   let zone: readonly Rect[] = [];
-  /** Meubles entrés du sac depuis l'ouverture, par nom. */
+  let yaw = 0;
+  let frameKey = '';
+  const scene: DecoSceneOut = {
+    focus: { x: 0, y: 0 },
+    width: DECO_VIEW.minWidth,
+    ghost: null,
+    grid: null,
+    marks: EMPTY_MARKS,
+    hover: null,
+    clip: null,
+  };
+  /** Pointeur: dernière position (px), bouton tenu, glisser commencé. */
+  const pointer = { x: 0, y: 0, moved: false, inside: false };
+  let press: { x: number; y: number; grabbed: boolean } | null = null;
+  let dragging = false;
+  let mouseHover: string | null = null;
+  let keyFocus: string | null = null;
+  /** Le dernier geste dit qui désigne: la souris ou le clavier. */
+  let byKeyboard = false;
+  /** Avis passager dans la bulle (refus de l'hôte, meuble verrouillé), jusqu'à la date (ms). */
+  let note: { title: string; advice: string; kind: 'no' | 'lock'; until: number } | null = null;
+  /** Verdict du fantôme, gardé tant que sa place et le lieu ne changent pas. */
+  let verdictKey = '';
+  let verdict: PlacementVerdict | null = null;
+  let marksKey = '';
+  let lastBubble = '';
   let stowed: string[] = [];
-  let nearby: Nearby | null = null;
+  /** Après un geste qui lâche le meuble (annuler, ranger), l'état d'avant ne le remet pas en main. */
+  let releasedUntil = 0;
 
   function housing(): { def: HousingDef; world: ReadonlyWorld; me: PlayerIndex } | null {
     const world = options.world();
@@ -164,63 +234,72 @@ export function createDecoMode(options: DecoOptions): DecoMode {
     return world.places[world.common.place]?.housing?.[def.id];
   }
 
-  function stockTypes(world: ReadonlyWorld, def: HousingDef): [string, number][] {
-    return Object.entries(hstate(world, def)?.stock ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  function placeState(world: ReadonlyWorld) {
+    return world.places[world.common.place];
   }
 
-  /** Le morceau du logement où se tient le joueur (`housingPart`); relu tant qu'il est vide. */
-  function currentZone(def: HousingDef, world: ReadonlyWorld, me: PlayerIndex): readonly Rect[] {
-    if (zone.length === 0) {
-      const { x, y } = world.players[me].body;
-      zone = housingPart(def, hstate(world, def), x, y);
-      nearby = null;
+  function stockTypes(world: ReadonlyWorld, def: HousingDef): [string, number][] {
+    return Object.entries(hstate(world, def)?.stock ?? {}).sort(([a], [b]) => {
+      const na = content.props[a]?.name ?? a;
+      const nb = content.props[b]?.name ?? b;
+      return na.localeCompare(nb, 'fr');
+    });
+  }
+
+  function inZone(b: Box): boolean {
+    return zone.some(
+      (r) =>
+        b.x0 >= r.x - 1e-6 &&
+        b.x1 <= r.x + r.w + 1e-6 &&
+        b.y0 >= r.y - 1e-6 &&
+        b.y1 <= r.y + r.h + 1e-6,
+    );
+  }
+
+  /** Meubles des joueurs dans le morceau montré: ceux que l'on peut saisir. */
+  function movable(world: ReadonlyWorld): { id: string; type: string; box: Box }[] {
+    const out: { id: string; type: string; box: Box }[] = [];
+    const held = housingId === null ? undefined : placeState(world)?.housing?.[housingId]?.held;
+    for (const p of placeState(world)?.placed ?? []) {
+      const def = content.props[p.type];
+      if (def === undefined) continue;
+      // Un meuble tenu se pointe là où on le voit: dans la main de celui qui le tient.
+      const shown = held?.find((h) => h !== null && h.prop === p.id) ?? p;
+      const box = boxOf(def, shown);
+      if (inZone(box)) out.push({ id: p.id, type: p.type, box });
     }
-    return zone;
+    // Dans l'ordre de lecture de l'écran (haut en bas, gauche à droite), pour Tab.
+    const down = screenAxis(yaw, 0, -1);
+    const right = screenAxis(yaw, 1, 0);
+    const rank = (b: Box): number => {
+      const cx = (b.x0 + b.x1) / 2;
+      const cy = (b.y0 + b.y1) / 2;
+      return (cx * down.x + cy * down.y) * 1000 + (cx * right.x + cy * right.y);
+    };
+    return out.sort((a, b) => rank(a.box) - rank(b.box));
+  }
+
+  function myHold(): Hold | null {
+    const h = housing();
+    return h === null ? null : (hstate(h.world, h.def)?.held[h.me] ?? null);
+  }
+
+  function otherIndex(me: PlayerIndex): PlayerIndex {
+    return me === 0 ? 1 : 0;
   }
 
   /**
-   * Murs et meubles de la carte autour du morceau montré, relevés une fois par ouverture: la
-   * carte d'un bourg en compte des milliers, le plan n'en dessine qu'une poignée par image.
+   * Envoie la place du meuble en main, au plus tous les `dragSendMs` pendant un glissé; `frame`
+   * renvoie la dernière place si elle n'est pas partie (le geste finit toujours chez l'hôte).
    */
-  function nearbyOf(place: PlaceContent, shown: readonly Rect[]): Nearby {
-    if (nearby !== null) return nearby;
-    const x0 = Math.min(...shown.map((r) => r.x)) - NEARBY_MARGIN;
-    const y0 = Math.min(...shown.map((r) => r.y)) - NEARBY_MARGIN;
-    const x1 = Math.max(...shown.map((r) => r.x + r.w)) + NEARBY_MARGIN;
-    const y1 = Math.max(...shown.map((r) => r.y + r.h)) + NEARBY_MARGIN;
-    nearby = {
-      blocked: place.map.blocked.filter(
-        (b) => b.x < x1 && b.x + b.w > x0 && b.y < y1 && b.y + b.h > y0,
-      ),
-      objects: place.map.objects.filter((o) => o.x > x0 && o.x < x1 && o.y > y0 && o.y < y1),
-    };
-    return nearby;
-  }
-
-  /** Projection par défaut: le morceau du logement où l'on se tient, marges comprises. */
-  function fitView(def: HousingDef, world: ReadonlyWorld, me: PlayerIndex): TopView {
-    const shown = currentZone(def, world, me);
-    const boxes = shown.length > 0 ? [...shown] : def.rooms.map((r) => r.area);
-    const x0 = Math.min(...boxes.map((b) => b.x)) - 1;
-    const y0 = Math.min(...boxes.map((b) => b.y)) - 1;
-    const x1 = Math.max(...boxes.map((b) => b.x + b.w)) + 1;
-    const y1 = Math.max(...boxes.map((b) => b.y + b.h)) + 1;
-    const w = plan.clientWidth;
-    const h = plan.clientHeight;
-    const ppm = Math.min(w / (x1 - x0), h / (y1 - y0));
-    const ox = (w - ppm * (x1 - x0)) / 2;
-    const oy = (h - ppm * (y1 - y0)) / 2;
-    return {
-      toScreen: (x, y) => ({ x: ox + (x - x0) * ppm, y: oy + (y - y0) * ppm }),
-      toWorld: (px, py) => ({ x: (px - ox) / ppm + x0, y: (py - oy) / ppm + y0 }),
-      pixelsPerMeter: () => ppm,
-    };
-  }
-
-  function sendMove(now: number, force: boolean): void {
+  function sendMove(force: boolean): void {
     if (local === null || housingId === null) return;
+    const now = performance.now();
+    const key = `${String(local.x)},${String(local.y)},${String(local.rotation)}`;
+    if (key === sentKey && !force) return;
     if (!force && now - lastSent < HOUSING_TUNING.dragSendMs) return;
     lastSent = now;
+    sentKey = key;
     send({
       type: 'deco_move',
       housing: housingId,
@@ -230,568 +309,700 @@ export function createDecoMode(options: DecoOptions): DecoMode {
     });
   }
 
-  function myHold(): Hold | null {
-    const h = housing();
-    if (h === null) return null;
-    return hstate(h.world, h.def)?.held[h.me] ?? null;
+  function setLocal(c: Candidate, prop: string | null): Hold {
+    const at = snapCandidate(content, c);
+    const held: Hold = { prop, type: at.type, x: at.x, y: at.y, rotation: at.rotation };
+    local = held;
+    return held;
   }
 
-  function placedAt(x: number, y: number): string | null {
-    const h = housing();
-    if (h === null) return null;
-    const placed = h.world.places[h.world.common.place]?.placed ?? [];
-    // Le plus haut d'abord: mur, dessus, sol, tapis.
-    const order = ['wall', 'top', 'floor', 'rug'];
-    let best: { id: string; rank: number } | null = null;
-    for (const p of placed) {
-      const def = content.props[p.type];
-      if (def === undefined) continue;
-      const b = boxOf(def, p);
-      if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) continue;
-      const rank = order.indexOf(decoOf(def).layer);
-      if (best === null || rank < best.rank) best = { id: p.id, rank };
-    }
-    return best?.id ?? null;
+  function closeWelcome(): void {
+    if (welcomeEl.hidden) return;
+    welcomeEl.hidden = true;
+    options.storage?.setItem(DECO_UI.welcomeKey, '1');
   }
 
-  function preview(c: Candidate): PlacementRefusal | null {
-    const h = housing();
-    if (h === null) return 'outside';
-    const place = content.places[h.world.common.place];
-    const state = h.world.places[h.world.common.place];
-    if (place === undefined || state === undefined) return 'outside';
-    const hold = myHold();
-    const exclude = new Set<string>();
-    if (hold !== null && hold.prop !== null) {
-      exclude.add(hold.prop);
-      const p = state.placed.find((x) => x.id === hold.prop);
-      if (p !== undefined) for (const t of propsOnTop(content, state, p)) exclude.add(t.id);
-    }
-    return placementRefusal({
-      content,
-      place,
-      state,
-      world: h.world,
-      housing: h.def,
-      candidate: c,
-      exclude,
-    });
+  function showWelcome(): void {
+    const k = (code: string): string =>
+      `<kbd class="lpl-deco__key">${escapeHtml(options.keyLabel(code))}</kbd>`;
+    const keys = {
+      w: k(keysOf('deco-turn-left')[0] ?? ''),
+      x: k(keysOf('deco-turn-right')[0] ?? ''),
+      tab: k(keysOf('slot-next')[0] ?? ''),
+      espace: k(keysOf('act')[0] ?? ''),
+    };
+    const w = DECO_TEXTS.welcome;
+    welcomeEl.innerHTML = `<h2 id="lpl-deco-welcome">${w.title}</h2>
+      <ul>
+        <li>${decoPicto('hand')}<span>${w.take}</span></li>
+        <li>${decoPicto('turn')}<span>${fill(w.turn, keys)}</span></li>
+        <li>${decoPicto('store')}<span>${w.store}</span></li>
+      </ul>
+      <div class="lpl-deco__row"><span>${fill(w.keyboard, keys)}</span><button type="button" class="lpl-deco__btn lpl-deco__btn--primary" data-act="welcome">${k(keysOf('confirm')[0] ?? '')}<span>${w.ok}</span></button></div>`;
+    welcomeEl.hidden = false;
   }
 
-  function worldAt(ev: MouseEvent): { x: number; y: number } | null {
-    if (view === null) return null;
-    const r = canvas.getBoundingClientRect();
-    return view.toWorld(ev.clientX - r.left, ev.clientY - r.top);
-  }
-
-  function rotate(): void {
+  function rotate(step: 1 | -1): void {
     if (local === null) return;
-    local = snapCandidate(content, {
-      ...local,
-      rotation: ((local.rotation + 1) % 4) as 0 | 1 | 2 | 3,
-    });
-    sendMove(performance.now(), true);
+    closeWelcome();
+    setLocal(
+      { ...local, rotation: ((local.rotation + step + 4) % 4) as 0 | 1 | 2 | 3 },
+      local.prop,
+    );
+    sendMove(true);
+  }
+
+  function grab(id: string): boolean {
+    const h = housing();
+    if (h === null || housingId === null || local !== null) return false;
+    closeWelcome();
+    const p = placeState(h.world)?.placed.find((x) => x.id === id);
+    if (p === undefined) return false;
+    const other = otherIndex(h.me);
+    if (hstate(h.world, h.def)?.held[other]?.prop === id) {
+      const nom = h.world.players[other].name;
+      note = {
+        title: fill(DECO_TEXTS.heldBy, { nom }),
+        advice: fill(DECO_TEXTS.heldByAdvice, { nom }),
+        kind: 'lock',
+        until: performance.now() + DECO_UI.noteMs,
+      };
+      return false;
+    }
+    send({ type: 'deco_grab', housing: housingId, prop: id });
+    local = { prop: id, type: p.type, x: p.x, y: p.y, rotation: p.rotation };
+    releasedUntil = 0;
+    pendingUntil = performance.now() + DECO_UI.pendingMs;
+    keyFocus = id;
+    return true;
+  }
+
+  /** Le point du sol au milieu de la partie libre de l'écran (où sort un meuble de l'inventaire). */
+  function viewCentre(): { x: number; y: number } {
+    const zoom = Number(options.layer.style.zoom) || 1;
+    const pad = DECO_UI.framePadding;
+    const left = DECO_UI.panelWidth * zoom;
+    const px = left + (window.innerWidth - left - pad.right) / 2;
+    const py = pad.top + (window.innerHeight - pad.top - pad.bottom) / 2;
+    const ray = options.render?.pointerRay(px, py) ?? null;
+    return (ray === null ? null : groundPoint(ray)) ?? scene.focus;
+  }
+
+  function take(type: string): void {
+    if (housingId === null || local !== null || myHold() !== null) return;
+    closeWelcome();
+    const at = viewCentre();
+    const held = setLocal({ type, x: at.x, y: at.y, rotation: 0 }, null);
+    send({ type: 'deco_take', housing: housingId, prop: type, x: held.x, y: held.y, rotation: 0 });
+    releasedUntil = 0;
+    pendingUntil = performance.now() + DECO_UI.pendingMs;
+    pointer.moved = false;
   }
 
   function drop(): void {
     if (housingId === null || local === null) return;
-    sendMove(performance.now(), true);
+    if (verdict !== null) {
+      // Refusé: rien ne se pose, la bulle reste et le dit (elle tremble une fois).
+      bubbleEl.classList.remove('is-shaking');
+      // Relire la mise en page relance l'animation même si la classe était déjà là.
+      bubbleEl.getBoundingClientRect();
+      bubbleEl.classList.add('is-shaking');
+      return;
+    }
+    sendMove(true);
     send({ type: 'deco_drop', housing: housingId });
     dragging = false;
   }
 
-  function grab(id: string): void {
-    const h = housing();
-    if (h === null || housingId === null) return;
-    const p = h.world.places[h.world.common.place]?.placed.find((x) => x.id === id);
-    const other = hstate(h.world, h.def)?.held[h.me === 0 ? 1 : 0];
-    if (p === undefined || other?.prop === id) return;
-    send({ type: 'deco_grab', housing: housingId, prop: id });
-    local = { type: p.type, x: p.x, y: p.y, rotation: p.rotation };
-    selected = id;
-  }
-
-  function take(type: string, x: number, y: number): void {
-    if (housingId === null || myHold() !== null) return;
-    local = snapCandidate(content, { type, x, y, rotation: 0 });
-    send({
-      type: 'deco_take',
-      housing: housingId,
-      prop: type,
-      x: local.x,
-      y: local.y,
-      rotation: 0,
-    });
-  }
-
   function store(id: string | null): void {
     if (housingId === null) return;
+    closeWelcome();
+    const h = housing();
+    if (id !== null && h !== null && hstate(h.world, h.def)?.held[otherIndex(h.me)]?.prop === id) {
+      grab(id);
+      return;
+    }
     send({ type: 'deco_store', housing: housingId, prop: id });
-    local = null;
+    if (id === null || id === local?.prop) {
+      local = null;
+      releasedUntil = performance.now() + DECO_UI.pendingMs;
+    }
     dragging = false;
   }
 
+  function cancel(): void {
+    if (housingId === null || local === null) return;
+    send({ type: 'deco_cancel', housing: housingId });
+    local = null;
+    releasedUntil = performance.now() + DECO_UI.pendingMs;
+    dragging = false;
+  }
+
+  // --- Souris ---
+
+  const onPointerMove = (ev: MouseEvent): void => {
+    pointer.x = ev.clientX;
+    pointer.y = ev.clientY;
+    pointer.moved = true;
+    byKeyboard = false;
+    if (press !== null && !dragging && local !== null) {
+      if (Math.hypot(ev.clientX - press.x, ev.clientY - press.y) > DECO_UI.dragPixels) {
+        dragging = true;
+        stockEl.classList.add('is-target');
+      }
+    }
+  };
   const onDown = (ev: MouseEvent): void => {
-    const at = worldAt(ev);
-    if (at === null) return;
+    if (housingId === null) return;
     ev.preventDefault();
+    pointer.x = ev.clientX;
+    pointer.y = ev.clientY;
     if (ev.button === 2) {
-      store(myHold() !== null ? null : placedAt(at.x, at.y));
+      if (local !== null) store(null);
+      else if (mouseHover !== null) store(mouseHover);
       return;
     }
     if (ev.button !== 0) return;
-    if (myHold() !== null || local !== null) {
+    if (local !== null) {
       drop();
       return;
     }
-    const id = placedAt(at.x, at.y);
-    if (id !== null) {
-      grab(id);
-      dragging = true;
-    }
-  };
-  const onMove = (ev: MouseEvent): void => {
-    const at = worldAt(ev);
-    if (at === null || local === null) return;
-    local = snapCandidate(content, { ...local, x: at.x, y: at.y });
-    sendMove(performance.now(), false);
+    if (mouseHover !== null && grab(mouseHover))
+      press = { x: ev.clientX, y: ev.clientY, grabbed: true };
   };
   const onUp = (ev: MouseEvent): void => {
-    if (ev.button === 0 && dragging) drop();
+    if (ev.button !== 0) return;
+    const overStock = ev.target instanceof Node && stockEl.contains(ev.target);
+    if (dragging && local !== null) {
+      if (overStock) store(null);
+      else drop();
+    }
+    dragging = false;
+    press = null;
+    stockEl.classList.remove('is-target');
   };
   const onWheel = (ev: WheelEvent): void => {
-    if (local === null) return;
+    if (housingId === null || local === null) return;
     ev.preventDefault();
-    rotate();
+    rotate(ev.deltaY < 0 ? -1 : 1);
   };
   const noMenu = (ev: Event): void => {
     ev.preventDefault();
   };
-  canvas.addEventListener('mousedown', onDown);
-  canvas.addEventListener('mousemove', onMove);
+  pointerLayer.addEventListener('mousedown', onDown);
+  pointerLayer.addEventListener('wheel', onWheel, { passive: false });
+  root.addEventListener('contextmenu', noMenu);
+  window.addEventListener('mousemove', onPointerMove);
   window.addEventListener('mouseup', onUp);
-  canvas.addEventListener('wheel', onWheel, { passive: false });
-  canvas.addEventListener('contextmenu', noMenu);
+  pointerLayer.addEventListener('mouseenter', () => {
+    pointer.inside = true;
+  });
+  pointerLayer.addEventListener('mouseleave', () => {
+    pointer.inside = false;
+  });
   root.addEventListener('click', (ev) => {
     const target =
       ev.target instanceof Element
         ? ev.target.closest<HTMLElement>('[data-act],[data-prop]')
         : null;
-    if (target === null) return;
+    if (target === null) {
+      // Un clic sur le panneau, meuble en main: il y est rangé.
+      if (local !== null && ev.target instanceof Node && stockEl.contains(ev.target) && !dragging)
+        store(null);
+      return;
+    }
     const act = target.dataset.act;
-    if (act === 'rotate') rotate();
-    else if (act === 'store') store(myHold() !== null ? null : selected);
-    else if (act === 'exit') mode.close();
-    else if (target.dataset.prop !== undefined) takeCentered(target.dataset.prop);
+    if (act === 'exit') mode.close();
+    else if (act === 'help') showWelcome();
+    else if (act === 'welcome') closeWelcome();
+    else if (target.dataset.prop !== undefined) {
+      if (local !== null) store(null);
+      else take(target.dataset.prop);
+    }
   });
 
-  function takeCentered(type: string): void {
-    const h = housing();
-    if (h === null) return;
-    // Dans le morceau montré: la pièce restaurée où l'on se tient, sinon la première, sinon le jardin.
-    const shown = currentZone(h.def, h.world, h.me);
-    const { x, y } = h.world.players[h.me].body;
-    const ready = h.def.rooms.filter(
-      (r) => shown.includes(r.area) && roomState(r, hstate(h.world, h.def)) === 'restored',
-    );
-    const here = (r: Rect): boolean => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
-    const area = (ready.find((r) => here(r.area)) ?? ready[0])?.area ?? shown[0];
-    if (area === undefined) return;
-    take(type, area.x + area.w / 2, area.y + area.h / 2);
-  }
-
-  function cycleSelection(): void {
-    const h = housing();
-    if (h === null) return;
-    const ids = (h.world.places[h.world.common.place]?.placed ?? [])
-      .filter((p) => {
-        const def = content.props[p.type];
-        if (def === undefined) return false;
-        const b = boxOf(def, p);
-        // Seuls les meubles du morceau montré: on ne saisit pas ce qu'on ne voit pas.
-        return currentZone(h.def, h.world, h.me).some(
-          (r) => b.x0 >= r.x && b.x1 <= r.x + r.w && b.y0 >= r.y && b.y1 <= r.y + r.h,
-        );
-      })
-      .map((p) => p.id);
-    if (ids.length === 0) return;
-    const i = selected === null ? -1 : ids.indexOf(selected);
-    selected = ids[(i + 1) % ids.length] ?? null;
-  }
+  // --- Image ---
 
   function renderStock(world: ReadonlyWorld, def: HousingDef): void {
     const types = stockTypes(world, def);
-    const level = hstate(world, def)?.level ?? 0;
-    const keyText = `${types.map(([t, n]) => `${t}:${String(n)}`).join(',')}|${String(stockIndex)}|${String(level)}`;
-    if (keyText === stockKey) return;
-    stockKey = keyText;
-    list.innerHTML =
+    if (stockIndex >= types.length) stockIndex = Math.max(0, types.length - 1);
+    const key = `${types.map(([t, n]) => `${t}:${String(n)}`).join(',')}|${String(stockIndex)}`;
+    if (key === stockKey) return;
+    stockKey = key;
+    const total = types.reduce((sum, [, n]) => sum + n, 0);
+    countEl.textContent = String(total);
+    tilesEl.innerHTML =
       types.length === 0
-        ? `<li class="lpl-deco__empty">${DECO_TEXTS.empty}</li>`
+        ? `<p class="lpl-deco__empty">${DECO_TEXTS.empty}</p>`
         : types
             .map(([type, n], i) => {
-              const prop = content.props[type];
-              const series = prop?.series ?? '';
-              return `<li><button type="button" data-prop="${type}" data-series="${series}" class="${i === stockIndex ? 'is-focus' : ''}"><span class="lpl-deco__swatch" data-layer="${prop === undefined ? 'floor' : decoOf(prop).layer}"></span>${prop?.name ?? type}<b>${String(n)}</b></button></li>`;
+              const name = escapeHtml(content.props[type]?.name ?? type);
+              return `<button type="button" role="option" class="lpl-deco__tile" data-prop="${type}" aria-selected="${String(i === stockIndex)}"><span class="lpl-deco__glyph" aria-hidden="true">${escapeHtml(name.slice(0, 1))}</span><span>${name}</span><b class="lpl-deco__nb">${String(n)}</b></button>`;
             })
             .join('');
-    const label = DECO_TEXTS.levels[Math.min(level, DECO_TEXTS.levels.length - 1)] ?? '';
-    comfortEl.innerHTML = `${DECO_TEXTS.comfort}: <b>${label}</b> <span aria-hidden="true">${'●'.repeat(level)}${'○'.repeat(Math.max(0, HOUSING_TUNING.comfort.tiers.length - level))}</span>`;
   }
 
-  function rectPath(v: TopView, b: Box): { x: number; y: number; w: number; h: number } {
-    const a = v.toScreen(b.x0, b.y0);
-    const z = v.toScreen(b.x1, b.y1);
-    return { x: a.x, y: a.y, w: z.x - a.x, h: z.y - a.y };
+  function renderHints(holding: boolean): void {
+    const k = (code: string): string =>
+      `<kbd class="lpl-deco__key">${escapeHtml(options.keyLabel(code))}</kbd>`;
+    const m = (label: string): string =>
+      `<kbd class="lpl-deco__key lpl-deco__key--mouse">${label}</kbd>`;
+    const values: Record<string, string> = {
+      clic: m(DECO_TEXTS.keys.clic),
+      clicDroit: m(DECO_TEXTS.keys.clicDroit),
+      molette: m(DECO_TEXTS.keys.molette),
+      tab: k(keysOf('slot-next')[0] ?? ''),
+      a: k(keysOf('camera-left')[0] ?? ''),
+      e: k(keysOf('camera-right')[0] ?? ''),
+      w: k(keysOf('deco-turn-left')[0] ?? ''),
+      x: k(keysOf('deco-turn-right')[0] ?? ''),
+      suppr: k(keysOf('deco-store')[0] ?? ''),
+      retour: k(keysOf('back')[0] ?? ''),
+    };
+    const rows = holding ? DECO_TEXTS.hints.holding : DECO_TEXTS.hints.idle;
+    const html = rows
+      .map(([keys, label]) => `<span>${fill(keys, values)} ${label}</span>`)
+      .join('');
+    if (hintsEl.innerHTML !== html) hintsEl.innerHTML = html;
   }
 
-  function hatch(
-    c: CanvasRenderingContext2D,
-    r: { x: number; y: number; w: number; h: number },
-    color: string,
-  ): void {
-    c.save();
-    c.beginPath();
-    c.rect(r.x, r.y, r.w, r.h);
-    c.clip();
-    c.strokeStyle = color;
-    c.lineWidth = 2;
-    for (let s = -r.h; s < r.w; s += 8) {
-      c.beginPath();
-      c.moveTo(r.x + s, r.y + r.h);
-      c.lineTo(r.x + s + r.h, r.y);
-      c.stroke();
+  function place(el: HTMLElement, x: number, y: number, centred = false): void {
+    const zoom = Number(options.layer.style.zoom) || 1;
+    const shift = centred ? ' translate(-50%, -100%)' : '';
+    el.style.transform = `translate(${String(Math.round(x / zoom))}px, ${String(Math.round(y / zoom))}px)${shift}`;
+  }
+
+  /** Le dessus d'un meuble à l'écran (milieu de l'emprise, à hauteur de tête), pour son étiquette. */
+  function topOf(b: Box): { x: number; y: number } | null {
+    const s = options.render?.projectToScreen((b.x0 + b.x1) / 2, b.y0, DECO_UI.tagHeight) ?? null;
+    return s === null ? null : { x: s.x, y: s.y };
+  }
+
+  /** Coin haut droit d'une emprise à l'écran (px de la fenêtre), pour y accrocher bulle et jeton. */
+  function anchorOf(b: Box): { x: number; y: number } | null {
+    const render = options.render;
+    if (render === null || render === undefined) return null;
+    let best: { x: number; y: number } | null = null;
+    for (const [x, y] of [
+      [b.x0, b.y0],
+      [b.x1, b.y0],
+      [b.x0, b.y1],
+      [b.x1, b.y1],
+    ] as const) {
+      const s = render.projectToScreen(x, y, 0.9);
+      if (s === null) continue;
+      if (best === null || s.x - s.y > best.x - best.y) best = { x: s.x, y: s.y };
     }
-    c.restore();
+    return best;
   }
 
-  function draw(world: ReadonlyWorld, def: HousingDef, me: PlayerIndex): void {
-    if (ctx2d === null) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = plan.clientWidth;
-    const h = plan.clientHeight;
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+  function updateFrame(def: HousingDef, world: ReadonlyWorld, me: PlayerIndex): void {
+    if (zone.length === 0) {
+      const { x, y } = world.players[me].body;
+      zone = housingPart(def, hstate(world, def), x, y);
     }
-    const c = ctx2d;
-    c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.clearRect(0, 0, w, h);
-    const external = options.topView?.(def) ?? null;
-    const v = external ?? fitView(def, world, me);
-    view = v;
-    // Bornes du plan montré (m): rien ne se dessine au-delà (la carte du lieu est vaste).
-    const seen = { a: v.toWorld(0, 0), z: v.toWorld(w, h) };
-    const visible = (b: Box): boolean =>
-      b.x1 >= seen.a.x && b.x0 <= seen.z.x && b.y1 >= seen.a.y && b.y0 <= seen.z.y;
-    const ppm = v.pixelsPerMeter();
+    const zoom = Number(options.layer.style.zoom) || 1;
+    const key = `${String(window.innerWidth)}x${String(window.innerHeight)}@${String(zoom)}`;
+    if (key === frameKey || zone.length === 0) return;
+    frameKey = key;
+    scene.clip = {
+      x0: Math.min(...zone.map((r) => r.x)),
+      y0: Math.min(...zone.map((r) => r.y)),
+      x1: Math.max(...zone.map((r) => r.x + r.w)),
+      y1: Math.max(...zone.map((r) => r.y + r.h)),
+    };
+    const framed = frameRooms(
+      zone,
+      { width: window.innerWidth, height: window.innerHeight },
+      yaw,
+      (DECO_VIEW.pitchDeg * Math.PI) / 180,
+      { margin: DECO_VIEW.margin, min: DECO_VIEW.minWidth, max: DECO_VIEW.maxWidth },
+    );
+    scene.focus.x = framed.x;
+    scene.focus.y = framed.y;
+    scene.width = framed.width;
+  }
+
+  function pickables(world: ReadonlyWorld): Pickable[] {
+    return movable(world).flatMap((m) => {
+      const def = content.props[m.type];
+      if (def === undefined) return [];
+      const h = DECOR_MANIFEST.models[def.model]?.size.h ?? null;
+      return [{ id: m.id, box: m.box, ...pickHeights(def, h) }];
+    });
+  }
+
+  function computeVerdict(
+    world: ReadonlyWorld,
+    def: HousingDef,
+    hold: Hold,
+  ): PlacementVerdict | null {
     const place = content.places[world.common.place];
-    const state = world.places[world.common.place];
+    const state = placeState(world);
+    if (place === undefined || state === undefined) return { code: 'outside', blocker: null };
+    const key = `${hold.type},${String(hold.x)},${String(hold.y)},${String(hold.rotation)},${hold.prop ?? ''}|${String(state.placed.length)},${String(state.nextPlacedId)}`;
+    if (key === verdictKey) return verdict;
+    verdictKey = key;
+    const exclude = new Set<string>();
+    if (hold.prop !== null) {
+      exclude.add(hold.prop);
+      const p = state.placed.find((x) => x.id === hold.prop);
+      if (p !== undefined) for (const t of propsOnTop(content, state, p)) exclude.add(t.id);
+    }
+    return placementVerdict({
+      content,
+      place,
+      state,
+      world,
+      housing: def,
+      candidate: hold,
+      exclude,
+    });
+  }
+
+  function bubbleHtml(
+    kind: 'ok' | 'no' | 'lock',
+    title: string,
+    advice: string,
+    extra = '',
+  ): string {
+    const icon =
+      kind === 'ok' ? decoPicto('ok') : kind === 'lock' ? decoPicto('lock') : decoPicto('no');
+    return `<span class="lpl-deco__bubble-ic">${icon}</span><span class="lpl-deco__bubble-text"><b>${escapeHtml(title)}</b><span>${escapeHtml(advice)}</span>${extra}</span>`;
+  }
+
+  function draw(def: HousingDef, world: ReadonlyWorld, me: PlayerIndex): void {
     const hs = hstate(world, def);
-    if (place === undefined || state === undefined) return;
-    if (external === null) {
-      // Jardin, pièces, murs: le plan du logement.
-      if (def.garden !== null && currentZone(def, world, me).includes(def.garden)) {
-        const g = rectPath(v, {
-          x0: def.garden.x,
-          y0: def.garden.y,
-          x1: def.garden.x + def.garden.w,
-          y1: def.garden.y + def.garden.h,
-        });
-        c.fillStyle = COLORS.garden;
-        c.fillRect(g.x, g.y, g.w, g.h);
-        c.setLineDash([6, 5]);
-        c.strokeStyle = COLORS.ink;
-        c.lineWidth = 1.5;
-        c.strokeRect(g.x, g.y, g.w, g.h);
-        c.setLineDash([]);
-      }
-      for (const room of def.rooms) {
-        const s = roomState(room, hs);
-        if (s === 'absent') continue;
-        const r = rectPath(v, {
-          x0: room.area.x,
-          y0: room.area.y,
-          x1: room.area.x + room.area.w,
-          y1: room.area.y + room.area.h,
-        });
-        c.fillStyle = s === 'restored' ? COLORS.paper : COLORS.ruin;
-        c.fillRect(r.x, r.y, r.w, r.h);
-        if (s !== 'restored') hatch(c, r, 'rgba(92,61,36,0.35)');
-      }
-      const around = nearbyOf(place, currentZone(def, world, me));
-      c.fillStyle = COLORS.wall;
-      for (const b of around.blocked) {
-        const box = { x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.h };
-        if (!visible(box)) continue;
-        const r = rectPath(v, box);
-        c.fillRect(r.x, r.y, r.w, r.h);
-      }
-      // Seuils des portes: le passage dans le mur, et la zone à laisser libre en pointillé.
-      const clear = HOUSING_TUNING.doorClearance;
-      for (const d of [def.entrance, ...def.doors]) {
-        const s = rectPath(v, { x0: d.x - 0.5, y0: d.y - 0.5, x1: d.x + 0.5, y1: d.y + 0.5 });
-        c.fillStyle = COLORS.paper;
-        c.fillRect(s.x, s.y, s.w, s.h);
-        const z = rectPath(v, {
-          x0: d.x - clear,
-          y0: d.y - clear,
-          x1: d.x + clear,
-          y1: d.y + clear,
-        });
-        c.setLineDash([3, 4]);
-        c.strokeStyle = COLORS.wall;
-        c.lineWidth = 1;
-        c.strokeRect(z.x, z.y, z.w, z.h);
-        c.setLineDash([]);
-      }
-      // Meubles posés, du tapis au mur. Les meubles de carte conditionnés absents (une
-      // cuisinière à venir) ne se dessinent pas.
-      const look = { content, world };
-      const props = [...around.objects.filter((o) => isObjectPresent(look, o)), ...state.placed];
-      const layers = ['rug', 'floor', 'top', 'wall'] as const;
-      for (const layer of layers) {
-        for (const p of props) {
-          const pd = content.props[p.type];
-          if (pd === undefined || decoOf(pd).layer !== layer) continue;
-          if (!visible(boxOf(pd, p))) continue;
-          const r = rectPath(v, boxOf(pd, p));
-          const inset = layer === 'top' ? ppm * 0.15 : layer === 'wall' ? 0 : 1;
-          const rr =
-            layer === 'wall'
-              ? wallStrip(r, p.rotation, ppm)
-              : { x: r.x + inset, y: r.y + inset, w: r.w - inset * 2, h: r.h - inset * 2 };
-          c.fillStyle =
-            layer === 'rug'
-              ? COLORS.rug
-              : layer === 'top'
-                ? COLORS.top
-                : layer === 'wall'
-                  ? COLORS.wallItem
-                  : COLORS.prop;
-          c.fillRect(rr.x, rr.y, rr.w, rr.h);
-          c.strokeStyle = COLORS.ink;
-          c.lineWidth = selected === p.id ? 3 : 1;
-          c.strokeRect(rr.x, rr.y, rr.w, rr.h);
-          // Façade: un trait épais du côté où l'on s'en sert.
-          facade(c, rr, p.rotation);
-          if (layer !== 'wall' && layer !== 'rug' && r.w > 40) {
-            c.fillStyle = COLORS.ink;
-            c.font = `500 ${String(Math.max(10, ppm * 0.28))}px system-ui, sans-serif`;
-            c.fillText(pd.name, rr.x + 4, rr.y + Math.max(12, ppm * 0.32), rr.w - 8);
-          }
-        }
-      }
-    }
-    if (external === null) {
-      // Nom de chaque pièce, par-dessus les meubles: une étiquette dans son coin, toujours lisible.
-      c.font = '700 13px system-ui, sans-serif';
-      for (const room of def.rooms) {
-        if (roomState(room, hs) === 'absent' || !currentZone(def, world, me).includes(room.area))
-          continue;
-        const at = v.toScreen(room.area.x, room.area.y + room.area.h);
-        const width = c.measureText(room.name).width + 12;
-        c.fillStyle = COLORS.ink;
-        c.fillRect(at.x + 4, at.y - 24, width, 20);
-        c.fillStyle = COLORS.paper;
-        c.fillText(room.name, at.x + 10, at.y - 10);
-      }
-    }
-    // Les meubles en main: l'autre (liseré et jeton à sa couleur), puis le mien (vert ou hachuré rouge).
-    const other: PlayerIndex = me === 0 ? 1 : 0;
-    const theirs = hs?.held[other] ?? null;
-    if (theirs !== null) ghost(c, v, theirs, COLORS.other, null, world.players[other].name);
+    const state = placeState(world);
+    const render = options.render ?? null;
+    const now = performance.now();
     const mine = hs?.held[me] ?? null;
-    if (mine === null && !dragging) local = null;
-    const shown = local ?? mine;
-    badge.hidden = true;
-    if (shown !== null) {
-      const reason = preview(shown);
-      ghost(c, v, shown, reason === null ? COLORS.ok : COLORS.bad, reason, null);
+    // L'état rattrape la main: saisie confirmée, ou relâchée (posé, rangé, refusé chez l'hôte).
+    if (mine !== null) pendingUntil = 0;
+    if (mine === null && local !== null && now > pendingUntil) local = null;
+    if (mine !== null && now > releasedUntil) {
+      if (mine.prop !== local?.prop) local = { ...mine };
     }
+
+    // Le pointeur: le meuble tenu suit le sol sous la souris; sinon, le meuble pointé.
+    const ray = render !== null && pointer.inside ? render.pointerRay(pointer.x, pointer.y) : null;
+    if (local !== null && ray !== null && pointer.moved && !byKeyboard) {
+      const at = groundPoint(ray);
+      if (at !== null) {
+        const before = `${String(local.x)},${String(local.y)}`;
+        setLocal({ ...local, x: at.x, y: at.y }, local.prop);
+        if (`${String(local.x)},${String(local.y)}` !== before) sendMove(false);
+      }
+    }
+    pointer.moved = false;
+    // La dernière place d'un glissé, retenue par la cadence d'envoi, part dès qu'elle le peut.
+    if (local !== null && (mine !== null || now > pendingUntil)) sendMove(false);
+    mouseHover = local === null && ray !== null ? pickAlong(ray, pickables(world)) : null;
+    const hover = local !== null ? null : byKeyboard ? keyFocus : (mouseHover ?? null);
+
+    verdict = local === null ? null : computeVerdict(world, def, local);
+    const other = otherIndex(me);
+    const theirs = hs?.held[other] ?? null;
+    const otherName = world.players[other].name;
+
+    // Contours au sol: mon fantôme, ce qui le gêne, le meuble tenu par l'autre.
+    const marks: DecoMark[] = [];
+    const localDef = local === null ? undefined : content.props[local.type];
+    const localBox = local === null || localDef === undefined ? null : boxOf(localDef, local);
+    if (local !== null && localBox !== null)
+      marks.push({
+        box: localBox,
+        rotation: local.rotation,
+        look: verdict === null ? 'ok' : 'refused',
+      });
+    const blocker = verdict?.blocker ?? null;
+    const blockerDef = blocker === null ? undefined : content.props[blocker.type];
+    if (blocker !== null && blockerDef !== undefined)
+      marks.push({ box: boxOf(blockerDef, blocker), rotation: null, look: 'blocker' });
+    const theirDef = theirs === null ? undefined : content.props[theirs.type];
+    const theirBox = theirs === null || theirDef === undefined ? null : boxOf(theirDef, theirs);
+    if (theirs !== null && theirBox !== null)
+      marks.push({ box: theirBox, rotation: theirs.rotation, look: 'other' });
+    // Le meuble survolé ou choisi au clavier: l'anneau de focus au sol, en plus du liseré.
+    const focused = hover === null ? undefined : state?.placed.find((p) => p.id === hover);
+    const focusedDef = focused === undefined ? undefined : content.props[focused.type];
+    if (focused !== undefined && focusedDef !== undefined)
+      marks.push({ box: boxOf(focusedDef, focused), rotation: null, look: 'focus' });
+    const key = marks
+      .map(
+        (m) =>
+          `${m.look}${String(m.box.x0)},${String(m.box.y0)},${String(m.box.x1)},${String(m.box.y1)},${String(m.rotation)}`,
+      )
+      .join(';');
+    if (key !== marksKey) {
+      marksKey = key;
+      scene.marks = marks;
+    }
+    scene.ghost = local;
+    scene.grid = local === null ? null : { x: local.x, y: local.y };
+    scene.hover = hover;
+    render?.setDeco(scene);
+    root.classList.toggle('is-holding', local !== null);
+    root.classList.toggle('is-pointing', local === null && mouseHover !== null);
+
+    // Étiquette du meuble survolé (nom, objets posés dessus).
+    const hovered = hover === null ? undefined : state?.placed.find((p) => p.id === hover);
+    const hoveredDef = hovered === undefined ? undefined : content.props[hovered.type];
+    const hoveredAt =
+      hovered === undefined || hoveredDef === undefined ? null : topOf(boxOf(hoveredDef, hovered));
+    if (
+      hovered !== undefined &&
+      hoveredDef !== undefined &&
+      hoveredAt !== null &&
+      state !== undefined
+    ) {
+      const n = propsOnTop(content, state, hovered).length;
+      const extra = n === 0 ? '' : fill(DECO_TEXTS.onTop[Math.min(n, 2)] ?? '', { n: String(n) });
+      const lockedByOther = theirs?.prop === hovered.id;
+      const html = `${lockedByOther ? decoPicto('lock') : ''}<b>${escapeHtml(hoveredDef.name)}</b>${extra === '' ? '' : `<small>${escapeHtml(extra)}</small>`}`;
+      if (tagEl.innerHTML !== html) tagEl.innerHTML = html;
+      tagEl.hidden = false;
+      place(tagEl, hoveredAt.x, hoveredAt.y - 8, true);
+    } else tagEl.hidden = true;
+
+    // Jeton de l'autre joueur (losange, son prénom) sur le meuble qu'il tient.
+    const theirAt = theirBox === null ? null : anchorOf(theirBox);
+    if (theirAt !== null) {
+      const html = `<span class="lpl-deco__diamond" aria-hidden="true"></span>${escapeHtml(otherName)}`;
+      if (tokenEl.innerHTML !== html) tokenEl.innerHTML = html;
+      tokenEl.hidden = false;
+      place(tokenEl, theirAt.x + 6, theirAt.y + 6);
+    } else tokenEl.hidden = true;
+
+    // La bulle: avis passager, puis l'état du fantôme.
+    if (note !== null && now > note.until) note = null;
+    let html = '';
+    let kind: 'ok' | 'no' | 'lock' | '' = '';
+    let anchor: { x: number; y: number } | null = null;
+    if (note !== null) {
+      kind = note.kind;
+      html = bubbleHtml(note.kind, note.title, note.advice);
+      anchor = localBox !== null ? anchorOf(localBox) : hoveredAt;
+    } else if (local !== null && localBox !== null) {
+      const name = localDef?.name ?? local.type;
+      if (verdict === null) {
+        kind = 'ok';
+        const turn = `<span class="lpl-deco__rot"><kbd class="lpl-deco__key">${decoPicto('turn')}${escapeHtml(firstKey('deco-turn-left'))}</kbd><kbd class="lpl-deco__key">${decoPicto('turn')}${escapeHtml(firstKey('deco-turn-right'))}</kbd></span>`;
+        html = bubbleHtml(
+          'ok',
+          name,
+          byKeyboard ? fill(DECO_TEXTS.okKeys, { espace: firstKey('act') }) : DECO_TEXTS.ok,
+          turn,
+        );
+      } else {
+        kind = 'no';
+        const text = refusalBubble(content, def, local.type, verdict);
+        html = bubbleHtml('no', text.title, text.advice);
+      }
+      anchor = anchorOf(localBox);
+    }
+    if (html === '' || anchor === null) bubbleEl.hidden = true;
+    else {
+      if (html !== lastBubble) {
+        bubbleEl.innerHTML = html;
+        lastBubble = html;
+      }
+      bubbleEl.dataset.kind = kind;
+      bubbleEl.hidden = false;
+      // À droite du meuble, sauf au bord de l'écran: alors à sa gauche.
+      const zoom = Number(options.layer.style.zoom) || 1;
+      const width = bubbleEl.offsetWidth * zoom;
+      const right = anchor.x + 18;
+      const x = right + width > window.innerWidth - 8 ? anchor.x - width - 90 * zoom : right;
+      place(bubbleEl, Math.max(8, x), anchor.y - 12);
+    }
+
+    // Bandeau, présence, inventaire, barre des gestes.
+    const level = hs?.level ?? 0;
+    comfortEl.textContent = fill(DECO_TEXTS.comfort, {
+      niveau: DECO_TEXTS.levels[Math.min(level, DECO_TEXTS.levels.length - 1)] ?? '',
+    });
+    const together = hs?.decorating[other] === true;
+    presenceEl.hidden = !together;
+    if (together) {
+      const p = `<span class="lpl-deco__diamond" aria-hidden="true"></span>${escapeHtml(fill(DECO_TEXTS.presence, { nom: otherName }))}`;
+      if (presenceEl.innerHTML !== p) presenceEl.innerHTML = p;
+    }
+    renderStock(world, def);
+    renderHints(local !== null);
   }
 
-  function wallStrip(
-    r: { x: number; y: number; w: number; h: number },
-    rotation: number,
-    ppm: number,
-  ) {
-    const t = Math.max(4, ppm * 0.18);
-    if (rotation === 0) return { x: r.x + 3, y: r.y, w: r.w - 6, h: t };
-    if (rotation === 1) return { x: r.x, y: r.y + 3, w: t, h: r.h - 6 };
-    if (rotation === 2) return { x: r.x + 3, y: r.y + r.h - t, w: r.w - 6, h: t };
-    return { x: r.x + r.w - t, y: r.y + 3, w: t, h: r.h - 6 };
+  // --- Clavier ---
+
+  function nudge(right: number, up: number): void {
+    if (local === null) return;
+    const d = screenAxis(yaw, right, up);
+    const step = HOUSING_TUNING.gridStep;
+    byKeyboard = true;
+    setLocal({ ...local, x: local.x + d.x * step, y: local.y + d.y * step }, local.prop);
+    sendMove(true);
   }
 
-  function facade(
-    c: CanvasRenderingContext2D,
-    r: { x: number; y: number; w: number; h: number },
-    rotation: number,
-  ): void {
-    c.beginPath();
-    if (rotation === 0) {
-      c.moveTo(r.x, r.y + r.h);
-      c.lineTo(r.x + r.w, r.y + r.h);
-    } else if (rotation === 1) {
-      c.moveTo(r.x + r.w, r.y);
-      c.lineTo(r.x + r.w, r.y + r.h);
-    } else if (rotation === 2) {
-      c.moveTo(r.x, r.y);
-      c.lineTo(r.x + r.w, r.y);
-    } else {
-      c.moveTo(r.x, r.y);
-      c.lineTo(r.x, r.y + r.h);
-    }
-    c.lineWidth = 3;
-    c.strokeStyle = COLORS.ink;
-    c.stroke();
+  function cycleFocus(back: boolean): void {
+    const h = housing();
+    if (h === null) return;
+    const ids = movable(h.world).map((m) => m.id);
+    if (ids.length === 0) return;
+    const i = keyFocus === null ? -1 : ids.indexOf(keyFocus);
+    const next = back ? (i <= 0 ? ids.length - 1 : i - 1) : (i + 1) % ids.length;
+    keyFocus = ids[next] ?? null;
+    byKeyboard = true;
   }
 
-  function ghost(
-    c: CanvasRenderingContext2D,
-    v: TopView,
-    hold: Candidate,
-    color: string,
-    reason: PlacementRefusal | null,
-    owner: string | null,
-  ): void {
-    const pd = content.props[hold.type];
-    if (pd === undefined) return;
-    const r = rectPath(v, boxOf(pd, hold));
-    c.save();
-    c.globalAlpha = 0.55;
-    c.fillStyle = color;
-    c.fillRect(r.x, r.y, r.w, r.h);
-    c.globalAlpha = 1;
-    if (reason !== null) hatch(c, r, COLORS.bad);
-    c.lineWidth = 3;
-    c.strokeStyle = color;
-    if (owner !== null) c.setLineDash([7, 4]);
-    c.strokeRect(r.x, r.y, r.w, r.h);
-    c.setLineDash([]);
-    facade(c, r, hold.rotation);
-    c.restore();
-    if (owner !== null) {
-      // Jeton de l'autre joueur: son initiale dans un rond à sa couleur.
-      c.fillStyle = COLORS.other;
-      c.beginPath();
-      c.arc(r.x + r.w, r.y, 12, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = '#fbf6e9';
-      c.font = '700 13px system-ui, sans-serif';
-      c.textAlign = 'center';
-      c.fillText(owner.slice(0, 1).toUpperCase(), r.x + r.w, r.y + 4.5);
-      c.textAlign = 'start';
-      return;
-    }
-    const label = reason === null ? DECO_TEXTS.ok : REASON_TEXTS[reason];
-    badge.hidden = false;
-    badge.dataset.ok = reason === null ? 'oui' : 'non';
-    badge.innerHTML = `${decoPicto(reason ?? 'ok', label)}<span>${label}</span>`;
-    badge.style.transform = `translate(${String(Math.round(r.x + r.w + 8))}px, ${String(Math.round(r.y - 8))}px)`;
-  }
+  const is = (action: GameAction, code: string): boolean => keysOf(action).includes(code);
 
   const mode: DecoMode = {
     open(id) {
       housingId = id;
       root.hidden = false;
       stockKey = '';
+      frameKey = '';
       zone = [];
+      local = null;
+      note = null;
+      verdictKey = '';
+      marksKey = '';
+      keyFocus = null;
       stowed = [];
       stowedEl.hidden = true;
+      scene.marks = EMPTY_MARKS;
+      const quarter = Math.PI / 2;
+      yaw = Math.round((options.render?.cameraYaw() ?? 0) / quarter) * quarter;
       send({ type: 'deco_mode', housing: id, on: true });
+      lastBubble = '';
+      if (options.storage?.getItem(DECO_UI.welcomeKey) === '1') welcomeEl.hidden = true;
+      else showWelcome();
     },
     close() {
       if (housingId !== null) send({ type: 'deco_mode', housing: housingId, on: false });
       housingId = null;
       local = null;
       dragging = false;
+      press = null;
       root.hidden = true;
+      options.render?.setDeco(null);
     },
     isOpen() {
       return housingId !== null;
     },
-    key(code) {
+    key(event) {
       if (housingId === null) return false;
+      const code = event.code;
+      const arrow =
+        code.startsWith('Arrow') ||
+        is('up', code) ||
+        is('down', code) ||
+        is('left', code) ||
+        is('right', code);
+      // Une touche tenue se répète: B ou Retour arrière tenus ne referment pas le mode aussitôt ouvert.
+      if (event.repeat === true && !arrow) return true;
+      if (!welcomeEl.hidden && (is('confirm', code) || code === 'Escape')) {
+        closeWelcome();
+        return true;
+      }
       const h = housing();
       if (h === null) return false;
       const types = stockTypes(h.world, h.def);
-      const step = HOUSING_TUNING.gridStep;
-      const nudge = (dx: number, dy: number): void => {
-        if (local === null) return;
-        local = snapCandidate(content, { ...local, x: local.x + dx, y: local.y + dy });
-        sendMove(performance.now(), true);
-      };
-      switch (code) {
-        case 'Backspace':
-        case 'KeyB':
-          mode.close();
-          return true;
-        case 'KeyZ':
-        case 'KeyX':
-          rotate();
-          return true;
-        case 'KeyQ':
-          stockIndex = (stockIndex + types.length - 1) % Math.max(1, types.length);
-          return true;
-        case 'KeyE':
-          stockIndex = (stockIndex + 1) % Math.max(1, types.length);
-          return true;
-        case 'Enter': {
-          const type = types[stockIndex]?.[0];
-          if (type !== undefined) takeCentered(type);
-          return true;
-        }
-        case 'Tab':
-          if (local === null) cycleSelection();
-          return true;
-        case 'Space':
-          if (local !== null) drop();
-          else if (selected !== null) grab(selected);
-          return true;
-        case 'Delete':
-          store(local !== null ? null : selected);
-          return true;
-        case 'ArrowUp':
-        case 'KeyW':
-          nudge(0, -step);
-          return true;
-        case 'ArrowDown':
-        case 'KeyS':
-          nudge(0, step);
-          return true;
-        case 'ArrowLeft':
-        case 'KeyA':
-          nudge(-step, 0);
-          return true;
-        case 'ArrowRight':
-        case 'KeyD':
-          nudge(step, 0);
-          return true;
-        default:
-          return false;
+      if (is('back', code) || is('deco', code)) {
+        if (local !== null) cancel();
+        else mode.close();
+        return true;
       }
+      if (is('deco-turn-left', code)) {
+        rotate(-1);
+        return true;
+      }
+      if (is('deco-turn-right', code)) {
+        rotate(1);
+        return true;
+      }
+      if (is('camera-left', code) || is('camera-right', code)) {
+        const n = Math.max(1, types.length);
+        stockIndex = (stockIndex + (is('camera-left', code) ? n - 1 : 1)) % n;
+        return true;
+      }
+      if (is('confirm', code)) {
+        const type = types[stockIndex]?.[0];
+        if (type !== undefined && local === null) {
+          byKeyboard = true;
+          take(type);
+        }
+        return true;
+      }
+      if (is('slot-next', code)) {
+        if (local === null) cycleFocus(event.shiftKey === true);
+        return true;
+      }
+      if (is('act', code)) {
+        byKeyboard = true;
+        if (local !== null) drop();
+        else if (keyFocus !== null) grab(keyFocus);
+        else cycleFocus(false);
+        return true;
+      }
+      if (is('deco-store', code)) {
+        store(local !== null ? null : keyFocus);
+        return true;
+      }
+      if (code === 'ArrowUp' || is('up', code)) nudge(0, 1);
+      else if (code === 'ArrowDown' || is('down', code)) nudge(0, -1);
+      else if (code === 'ArrowLeft' || is('left', code)) nudge(-1, 0);
+      else if (code === 'ArrowRight' || is('right', code)) nudge(1, 0);
+      else return false;
+      return true;
     },
     onEvent(event, me) {
-      if (housingId === null || event.type !== 'furniture_stowed' || event.player !== me) return;
-      stowed.push(content.props[event.prop]?.name ?? event.prop);
-      stowedEl.textContent = fill(DECO_TEXTS.stowedList, { meubles: stowed.join(', ') });
-      stowedEl.hidden = false;
+      if (housingId === null) return false;
+      if (event.type === 'furniture_stowed' && event.player === me) {
+        stowed.push(content.props[event.prop]?.name ?? event.prop);
+        stowedEl.textContent = fill(DECO_TEXTS.stowedList, { meubles: stowed.join(', ') });
+        stowedEl.hidden = false;
+        return true;
+      }
+      if (event.type !== 'refused' || event.player !== me || !event.reason.startsWith('deco-'))
+        return false;
+      const world = options.world();
+      const other = otherIndex(me);
+      const nom = world?.players[other].name ?? '';
+      if (event.reason === 'deco-held-by-other')
+        note = {
+          title: fill(DECO_TEXTS.heldBy, { nom }),
+          advice: fill(DECO_TEXTS.heldByAdvice, { nom }),
+          kind: 'lock',
+          until: performance.now() + DECO_UI.noteMs,
+        };
+      else if (event.reason === 'deco-in-use')
+        note = {
+          title: DECO_TEXTS.inUse,
+          advice: DECO_TEXTS.inUseAdvice,
+          kind: 'no',
+          until: performance.now() + DECO_UI.noteMs,
+        };
+      return true;
     },
     frame() {
       const h = housing();
       if (h === null) return;
-      renderStock(h.world, h.def);
-      draw(h.world, h.def, h.me);
-      const level = hstate(h.world, h.def)?.level ?? comfortLevel(0);
-      root.dataset.level = String(level);
+      // Le joueur n'est plus chez lui (téléporté, scène): le mode se ferme de lui-même.
+      if (h.world.common.place !== '' && decoHousingFor(content, h.world, h.me) === null) {
+        mode.close();
+        return;
+      }
+      updateFrame(h.def, h.world, h.me);
+      draw(h.def, h.world, h.me);
     },
     dispose() {
-      canvas.removeEventListener('mousedown', onDown);
-      canvas.removeEventListener('mousemove', onMove);
+      pointerLayer.removeEventListener('mousedown', onDown);
+      pointerLayer.removeEventListener('wheel', onWheel);
+      root.removeEventListener('contextmenu', noMenu);
+      window.removeEventListener('mousemove', onPointerMove);
       window.removeEventListener('mouseup', onUp);
-      canvas.removeEventListener('wheel', onWheel);
-      canvas.removeEventListener('contextmenu', noMenu);
+      options.render?.setDeco(null);
       root.remove();
     },
   };

@@ -4,7 +4,11 @@ import { FiniteSchema, IdSchema } from '../../donnees/schemas/communs';
 import { SlotRefSchema } from '../sac/cases';
 
 const Rotation = v.picklist([0, 1, 2, 3]);
-const Coord = v.pipe(FiniteSchema, v.minValue(0), v.maxValue(128));
+/**
+ * Position sur la carte du lieu (m). Les intérieurs d'Aubrune sont posés au sud de sa carte de
+ * 384 x 256 m (la maison du garde vers y = 213): la borne couvre les plus grands lieux, avec marge.
+ */
+const Coord = v.pipe(FiniteSchema, v.minValue(0), v.maxValue(2048));
 
 export const HOUSING_INTENTS = [
   /** Apporter à la pièce les matériaux de l'étape en cours qu'on a dans le sac. */

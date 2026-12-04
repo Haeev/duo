@@ -132,10 +132,7 @@ describe('logement', () => {
     act(sim, 0, { type: 'housing_pay', housing: HOUSE, room: 'chambre' });
     act(sim, 0, { type: 'housing_work', housing: HOUSE, room: 'chambre', on: true });
     // Une direction donnée lève le geste (long) puis fait marcher: le travail s'arrête.
-    wait(sim, 0.2, [
-      { seq: 0, moveX: 1, moveY: 0, run: false, act: false },
-      idleInput(0),
-    ]);
+    wait(sim, 0.2, [{ seq: 0, moveX: 1, moveY: 0, run: false, act: false }, idleInput(0)]);
     expect(housing(sim).working[0]).toBeNull();
     at(sim, 0, 34, 9);
     a.body.speed = 0;
@@ -146,8 +143,8 @@ describe('logement', () => {
 
   it('règles de pose: porte, surface, mur, dehors, pièce, passage libre', () => {
     const sim = restoredSim();
-    // Devant la porte d'entrée (29.5, 13.5), un lit bloque le seuil.
-    expect(refusalOf(sim, { type: 'lit-double-essai', x: 29, y: 12, rotation: 0 })).toBe('door');
+    // Devant la porte d'entrée (29.5, 13.5), un lit tête au mur sud bloque le seuil.
+    expect(refusalOf(sim, { type: 'lit-double-essai', x: 29, y: 12, rotation: 2 })).toBe('door');
     expect(refusalOf(sim, { type: 'lit-double-essai', x: 28, y: 6, rotation: 0 })).toBeNull();
     // Une lampe va sur une surface, pas par terre.
     expect(refusalOf(sim, { type: 'lampe-essai', x: 30.5, y: 7.5, rotation: 0 })).toBe(
@@ -183,7 +180,11 @@ describe('logement', () => {
     put(sim, 'buffet-essai', 28, 10.5);
     put(sim, 'coffre-deco-essai', 29.5, 10.5);
     expect(refusalOf(sim, { type: 'chaise-essai', x: 30.5, y: 10.5, rotation: 0 })).toBeNull();
+    // Le buffet veut le dos au mur; une table (sans appui) achève la barrière.
     expect(refusalOf(sim, { type: 'buffet-essai', x: 31, y: 10.5, rotation: 0 })).toBe(
+      'no-back-wall',
+    );
+    expect(refusalOf(sim, { type: 'table-essai', x: 31, y: 10.5, rotation: 0 })).toBe(
       'blocks-path',
     );
     // Une pièce en travaux n'accepte rien.

@@ -739,7 +739,7 @@ describe('coupure pendant une activité tenue dans l’état du monde', () => {
     bench.expectSameState();
   });
 
-  it('mode déco: le meuble en main reste en main, même si le signal de reprise de l’invité arrive après l’envoi de l’hôte', () => {
+  it('mode déco: le meuble en main revient à l’inventaire à la coupure, et la suite arrive chez l’invité même si son signal de reprise suit l’envoi de l’hôte', () => {
     const sim = newSim();
     const bench = cutBench(sim);
     for (const room of Object.values(housing(sim).rooms)) room.state = 'restored';
@@ -760,8 +760,12 @@ describe('coupure pendant une activité tenue dans l’état du monde', () => {
     expect(housing(sim).held[1]).toMatchObject({ prop: null, type: 'table-essai' });
     expect(housing(sim).stock['table-essai']).toBeUndefined();
     bench.cut();
+    // Coupure: le meuble tenu retourne d'où il vient (ici l'inventaire), le verrou tombe.
+    expect(housing(sim).held[1]).toBeNull();
+    expect(housing(sim).stock['table-essai']).toBe(1);
     bench.back('guest-last');
     // Ce qui change après la reprise arrive bien chez l'invité (différences appliquées).
+    bench.step({ guest: [take] });
     bench.step({ guest: [{ type: 'deco_move', housing: HOUSE, x: 29, y: 10, rotation: 1 }] });
     const seen = bench.expectSameState();
     expect(seen.places[PLACE]?.housing?.[HOUSE]?.held[1]).toMatchObject({ x: 29, y: 10 });

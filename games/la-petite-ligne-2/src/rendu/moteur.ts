@@ -46,6 +46,9 @@ import {
   viewRadius,
 } from './camera';
 import { type Aimable, TargetHighlight } from './cible';
+import { DecoLayer } from './deco/couche';
+import type { DecoMark } from './deco/geometrie';
+import { DECO_VIEW } from './deco/reglages';
 import { jumped, PassageFade } from './passage';
 import {
   INK_SETTINGS,
@@ -65,6 +68,8 @@ import {
   describePlace,
   dynamicSignature,
   footprint,
+  heldSignature,
+  type HeldDraw,
   type SceneVolume,
 } from './lieu/description';
 import type { BuildingSource } from './lieu/batiments';
@@ -199,6 +204,49 @@ export interface RenderStats {
   readonly trains: TrainStats | null;
 }
 
+/**
+ * Ce que le mode déco (`interface/deco/`) demande au rendu tant qu'il est ouvert: la caméra au-dessus
+ * de la pièce (plus haute et plus plongeante que celle du jeu, murs proches coupés bas par la
+ * pièce), le meuble tenu par ce joueur à la place de sa souris, la grille et les contours au sol,
+ * et le meuble survolé (liseré de la cible).
+ */
+export interface DecoScene {
+  /** Point visé et largeur de vue (m): le morceau du logement montré. */
+  readonly focus: { readonly x: number; readonly y: number };
+  readonly width: number;
+  /** Meuble tenu par ce joueur, en avance sur l'état reçu; `null`: rien en main. */
+  readonly ghost: {
+    readonly prop: string | null;
+    readonly type: string;
+    readonly x: number;
+    readonly y: number;
+    readonly rotation: 0 | 1 | 2 | 3;
+  } | null;
+  /** Centre de la grille de pose (le meuble tenu), `null`: pas de grille. */
+  readonly grid: { readonly x: number; readonly y: number } | null;
+  /** Contours au sol; une nouvelle liste seulement quand ils changent. */
+  readonly marks: readonly DecoMark[];
+  /** Meuble survolé ou choisi au clavier, `null`: aucun. */
+  readonly hover: string | null;
+  /** Sol montré (repère de la carte): la grille et les contours n'en sortent pas. */
+  readonly clip: {
+    readonly x0: number;
+    readonly y0: number;
+    readonly x1: number;
+    readonly y1: number;
+  } | null;
+}
+
+/** Rayon de visée sous le pointeur, dans le repère de la carte (x est, y sud, z en hauteur). */
+export interface PointerRay {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly dx: number;
+  readonly dy: number;
+  readonly dz: number;
+}
+
 export interface GameRenderer {
   /**
    * Une image: `dt` secondes depuis la précédente, `alpha` l'avancement entre deux pas
@@ -234,6 +282,13 @@ export interface GameRenderer {
   setOverview(width: number | null): void;
   /** Vue imposée par un outil de conception (`ViewOverride`); `null`: retour à la caméra du jeu. */
   setViewOverride(view: ViewOverride | null): void;
+  /** Mode déco (`DecoScene`), à redonner à chaque image tant qu'il est ouvert; `null`: fermé. */
+  setDeco(scene: DecoScene | null): void;
+  /**
+   * Rayon sous un point de la fenêtre (pixels CSS), d'après la caméra de la dernière image: le mode
+   * déco y cherche le meuble pointé. `null` avant la première image.
+   */
+  pointerRay(clientX: number, clientY: number): PointerRay | null;
   /**
    * Reconstruit le lieu affiché depuis le contenu de la vue (outil de conception: ses données
    * viennent de changer en mémoire). Sans effet si aucun lieu n'est affiché.
@@ -297,6 +352,37 @@ interface TripCast {
 }
 
 const PLAYER_INDICES = [0, 1] as const;
+const TAU = Math.PI * 2;
+
+/** Place d'un meuble tenu, réécrite à chaque image (`Engine.collectHeld`). */
+interface HeldSlot extends Mutable<HeldDraw> {
+  active: boolean;
+}
+
+function heldSlot(player: 0 | 1): HeldSlot {
+  return { player, prop: null, type: '', x: 0, y: 0, rotation: 0, active: false };
+}
+
+function fillHeld(
+  slot: HeldSlot | undefined,
+  player: 0 | 1,
+  from: {
+    readonly prop: string | null;
+    readonly type: string;
+    readonly x: number;
+    readonly y: number;
+    readonly rotation: 0 | 1 | 2 | 3;
+  },
+): void {
+  if (slot === undefined) return;
+  slot.active = true;
+  slot.player = player;
+  slot.prop = from.prop;
+  slot.type = from.type;
+  slot.x = from.x;
+  slot.y = from.y;
+  slot.rotation = from.rotation;
+}
 
 /** Plongée au-delà de laquelle le haut du monde ne dit plus où est le haut de l'écran (radians). */
 const VERTICAL_PITCH = (80 * Math.PI) / 180;
@@ -370,6 +456,19 @@ class Engine implements GameRenderer {
   private imposed: ViewOverride | null = null;
   /** Dernier état dessiné sous une vue imposée (son remplacement repose les personnages). */
   private imposedWorld: ReadonlyWorld | null = null;
+  /** Mode déco: scène demandée, part du glissement de caméra (0 à 1), lacet et pose visés. */
+  private deco: DecoScene | null = null;
+  private decoBlend = 0;
+  private decoYaw = 0;
+  private readonly decoGoal: Mutable<CameraPose> = { x: 0, y: 0, yaw: 0, pitch: 0, width: 1 };
+  private readonly decoPose: Mutable<CameraPose> = { x: 0, y: 0, yaw: 0, pitch: 0, width: 1 };
+  private readonly decoLayer: DecoLayer;
+  /** Meubles tenus au mode déco, tels qu'on les dessine (relus à chaque image, sans allocation). */
+  private readonly decoHeld: HeldSlot[] = [heldSlot(0), heldSlot(1)];
+  private readonly heldShown: HeldSlot[] = [];
+  private readonly rayPoint = new Vector3();
+  private readonly rayDir = new Vector3();
+  private readonly ray: Mutable<PointerRay> = { x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 0 };
   private signature = Number.NaN;
   /** Empreinte de ce que montrent les récoltables (`recoltes.ts`), lue à chaque image. */
   private harvested = Number.NaN;
@@ -523,6 +622,8 @@ class Engine implements GameRenderer {
       RENDER_SETTINGS.target,
       this.ink,
     );
+    this.decoLayer = new DecoLayer(this.ink);
+    this.scene.add(this.decoLayer.root);
     this.characters = (options.characters ?? createStandInCharacters)({
       root: this.scene,
       playerColors: options.playerColors,
@@ -1059,7 +1160,8 @@ class Engine implements GameRenderer {
     }
     this.table.visible = true;
 
-    const signature = dynamicSignature(state);
+    this.collectHeld(state, view.localIndex());
+    const signature = dynamicSignature(state) + heldSignature(this.heldShown);
     const placeContent = view.content.places[place.description.id];
     const look = (this.harvestLook ??= { content: view.content, world });
     look.world = world;
@@ -1078,7 +1180,7 @@ class Engine implements GameRenderer {
           mapStates(look, placeContent, local, placeStates(look, placeContent, state)),
         );
       place.setDynamic([
-        ...describeDynamic(view.content, state, undefined, placeContent),
+        ...describeDynamic(view.content, state, undefined, placeContent, this.heldShown),
         ...(placeContent === undefined ? [] : fieldVolumes(view.content, placeContent, state)),
       ]);
       // Seuls les volumes qui changent sont refaits: la cible garde son liseré, sauf si c'est elle.
@@ -1150,7 +1252,7 @@ class Engine implements GameRenderer {
     this.rig.update(dt, this.input, this.target, this.bounds);
     this.input.dragPixels = 0;
     this.input.wheel = 0;
-    const pose = imposed ?? this.rig.pose();
+    const pose = imposed ?? this.decoView(dt, this.rig.pose());
     this.poseCamera(pose, imposed);
     // Sans sujet, rien ne s'efface devant lui: une vue de plan montre les toits et les arbres.
     const subjects = imposed !== null && imposed.asInGame !== true ? NO_SUBJECTS : this.subjects;
@@ -1199,7 +1301,12 @@ class Engine implements GameRenderer {
     this.updateFog(pose.width, imposed !== null && imposed.asInGame !== true);
     if (this.overview !== null) this.poseOverview(pose.x, pose.y, this.overview);
 
-    this.highlight.update(dt, view.aim(local)?.id ?? null, this.resolveAim);
+    this.highlight.update(
+      dt,
+      this.deco === null ? (view.aim(local)?.id ?? null) : this.deco.hover,
+      this.resolveAim,
+    );
+    this.decoLayer.update(this.deco, 0);
 
     this.daylight.update(world.minutes, pose.x, pose.y, radius);
     this.background.copy(this.daylight.tableColor);
@@ -1335,6 +1442,85 @@ class Engine implements GameRenderer {
     return this.rig.yawAngle();
   }
 
+  /**
+   * Meubles tenus à dessiner: ceux de l'état (les deux joueurs), celui du joueur local remplacé
+   * par le fantôme du mode déco (sa souris, en avance sur l'état reçu).
+   */
+  private collectHeld(state: DeepReadonly<PlaceState>, local: 0 | 1 | null): void {
+    this.heldShown.length = 0;
+    for (const slot of this.decoHeld) slot.active = false;
+    for (const housing of Object.values(state.housing ?? {}))
+      for (const player of PLAYER_INDICES) {
+        const hold = housing.held[player];
+        if (hold === null) continue;
+        fillHeld(this.decoHeld[player], player, hold);
+      }
+    const ghost = this.deco?.ghost ?? null;
+    if (local !== null && this.deco !== null) {
+      const slot = this.decoHeld[local];
+      if (ghost === null) {
+        if (slot !== undefined) slot.active = false;
+      } else fillHeld(slot, local, ghost);
+    }
+    for (const slot of this.decoHeld) if (slot.active) this.heldShown.push(slot);
+  }
+
+  /**
+   * Caméra du mode déco: elle glisse de la vue du jeu à la vue au-dessus de la pièce (et retour)
+   * en `DECO_VIEW.blendSeconds`, lacet du jeu arrondi au quart de tour le plus proche (la grille
+   * tombe droite à l'écran, les flèches poussent le meuble droit).
+   */
+  private decoView(dt: number, game: CameraPose): CameraPose {
+    const scene = this.deco;
+    const step = dt / Math.max(0.01, DECO_VIEW.blendSeconds);
+    this.decoBlend = Math.max(0, Math.min(1, this.decoBlend + (scene === null ? -step : step)));
+    if (this.decoBlend === 0) return game;
+    const goal = this.decoGoal;
+    if (scene !== null) {
+      goal.x = scene.focus.x;
+      goal.y = scene.focus.y;
+      goal.width = scene.width;
+    }
+    goal.yaw = this.decoYaw;
+    goal.pitch = (DECO_VIEW.pitchDeg * Math.PI) / 180;
+    const t = this.decoBlend;
+    const e = this.options.reducedMotion === true ? (t > 0 ? 1 : 0) : t * t * (3 - 2 * t);
+    const turn = ((((goal.yaw - game.yaw) % TAU) + TAU * 1.5) % TAU) - Math.PI;
+    const pose = this.decoPose;
+    pose.x = game.x + (goal.x - game.x) * e;
+    pose.y = game.y + (goal.y - game.y) * e;
+    pose.yaw = game.yaw + turn * e;
+    pose.pitch = game.pitch + (goal.pitch - game.pitch) * e;
+    pose.width = game.width + (goal.width - game.width) * e;
+    return pose;
+  }
+
+  setDeco(scene: DecoScene | null): void {
+    if (scene !== null && this.deco === null && this.decoBlend === 0) {
+      const quarter = Math.PI / 2;
+      this.decoYaw = Math.round(this.rig.yawAngle() / quarter) * quarter;
+    }
+    this.deco = scene;
+  }
+
+  pointerRay(clientX: number, clientY: number): PointerRay | null {
+    const rect = this.options.canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ndcY = 1 - ((clientY - rect.top) / rect.height) * 2;
+    this.camera.updateMatrixWorld();
+    this.rayPoint.set(ndcX, ndcY, -1).unproject(this.camera);
+    this.camera.getWorldDirection(this.rayDir);
+    const ray = this.ray;
+    ray.x = this.rayPoint.x;
+    ray.y = this.rayPoint.z;
+    ray.z = this.rayPoint.y;
+    ray.dx = this.rayDir.x;
+    ray.dy = this.rayDir.z;
+    ray.dz = this.rayDir.y;
+    return ray;
+  }
+
   projectToScreen(x: number, y: number, height = 0): { x: number; y: number } | null {
     // Passage en cours: l'image montre encore le lieu d'avant, où rien du nouvel état ne doit
     // s'accrocher. Un point loin hors de l'écran, et non `null`: l'interface remettrait sinon sa
@@ -1423,6 +1609,7 @@ class Engine implements GameRenderer {
     this.disposed = true;
     this.offEvent();
     this.highlight.dispose();
+    this.decoLayer.dispose();
     this.trip?.dispose();
     this.trip = null;
     this.place?.dispose();

@@ -23,7 +23,8 @@ import { createCoopScreen } from './basse-cour/ecran';
 import { createWorksiteScreen } from './chantier/ecran';
 import { SITE_TEXTS } from './chantier/textes';
 import { DECO_TEXTS } from './deco/textes';
-import { createDecoMode, decoHousingFor } from './deco/deco';
+import { createDecoMode, decoHousingFor, type DecoRenderPort } from './deco/deco';
+import type { GameAction } from '../actions';
 import { createDialogue, type BabbleInfo } from './dialogue';
 import { createDialogueScreens } from './ecrans-dialogue';
 import { isDecisionChoice } from './garde-choix';
@@ -119,6 +120,14 @@ export interface InterfaceOptions {
    * (`duo.input`), lues par l'écran des quilles. Absentes: pas d'écran des quilles.
    */
   readonly skittles?: { readonly table: SkittlesTable; readonly input: SkittlesInput | null };
+  /**
+   * Mode déco: le rendu 3D (caméra au-dessus de la pièce, fantôme, grille, rayon sous la souris)
+   * et les touches des actions du manifeste (`duo.input.keysOf`). Absent: le mode s'ouvre sans 3D.
+   */
+  readonly deco?: {
+    readonly render: DecoRenderPort | null;
+    readonly keysOf?: (action: GameAction) => readonly string[];
+  };
 }
 
 export interface GameInterface {
@@ -298,7 +307,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     defaultGender: (player) => CHARACTER_SETTINGS.defaultGenders[player],
   });
   let editorShown = options.editorAtStart === false;
-  // Mode déco (touche B dans le logement): plan dessiné par l'interface tant que le rendu n'a pas de vue du dessus.
+  // Mode déco (touche B dans le logement): la vraie pièce au rendu du jeu, vue d'au-dessus.
   const deco = createDecoMode({
     layer,
     content: view.content,
@@ -306,6 +315,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     localIndex: view.localIndex,
     send,
     keyLabel,
+    render: options.deco?.render ?? null,
+    ...(options.deco?.keysOf === undefined ? {} : { keysOf: options.deco.keysOf }),
+    storage: typeof localStorage === 'undefined' ? null : localStorage,
   });
 
   function local(): PlayerIndex | null {
@@ -361,7 +373,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     workshop.onEvent(event, me, now);
     orderScreen.onEvent(event, me, now);
     const shownInSite = worksite.onEvent(event, me, now);
-    deco.onEvent(event, me);
+    const shownInDeco = deco.onEvent(event, me);
     const shownInNotebook = notebook.onEvent(event, me);
     const vehicleNotice = vehicleGauge.onEvent(event, me, now);
     if (vehicleNotice !== null) hud.notice(now, 'train', vehicleNotice);
@@ -374,7 +386,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           !workshop.isOpen() &&
           !orderScreen.isOpen() &&
           !shownInNotebook &&
-          !shownInSite
+          !shownInSite &&
+          !shownInDeco
         )
           hud.refusal(now, refusalLine(event.reason, event.target));
         // Un train est attendu: la fiche du véhicule dit pourquoi il ne part pas.
@@ -754,7 +767,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     if (raw.repeat && (raw.code === 'Space' || raw.code === 'Enter')) return;
     let used = false;
     if (editor.isOpen()) used = editor.key(raw);
-    else if (deco.isOpen()) used = deco.key(raw.code);
+    else if (deco.isOpen()) used = deco.key(raw);
     else if (dialogue.isOpen()) used = dialogue.key(raw.code, now);
     else if (shop.isOpen()) used = shop.key(raw.code, now);
     else if (workshop.isOpen()) used = workshop.key(raw.code, now);
@@ -871,6 +884,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         hud.notice(now, 'info', fill(TEXTS.notices.runHint, { touche: keyLabel('ShiftLeft') }));
       layer.classList.toggle('lpl-ui--menu', notebook.isOpen() || shopOpen);
       layer.classList.toggle('lpl-ui--scene', sceneLine.inScene());
+      layer.classList.toggle('lpl-ui--deco', deco.isOpen());
     },
     capturing() {
       return (
