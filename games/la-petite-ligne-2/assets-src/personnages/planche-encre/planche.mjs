@@ -10,11 +10,15 @@ import { loadContent } from '../../../src/donnees/charger';
 import { DATA_FILES } from '../../../src/donnees/fichiers';
 import { createCharacterPreview } from '../../../src/rendu/personnages/apercu';
 import { loadCharacterLibrary } from '../../../src/rendu/personnages/chargement';
+import { heldToolFor, loadHeldTools } from '../../../src/rendu/personnages/outils-en-main';
 
 const DEG = Math.PI / 180;
 const canvas = document.getElementById('scene');
 const content = loadContent(DATA_FILES);
 const library = await loadCharacterLibrary(content.catalogue, content.morphologies);
+// Outil en main pendant un geste, comme en jeu mains vides (objet montré d'office, `held.fallback`).
+const tools = await loadHeldTools();
+let tool = null;
 let renderer = null;
 const preview = await createCharacterPreview(canvas, content, library, {
   style: 'encre',
@@ -135,12 +139,24 @@ async function vue(v) {
     const time = (v.instant ?? 0) * clip.duration;
     pose = { apply: () => mixer.setTime(time) };
   }
+  tool?.removeFromParent();
+  tool = null;
+  const held = v.outil === false ? null : heldToolFor(content.items, v.clip ?? null, null);
+  if (held !== null) {
+    let body = null;
+    // Le corps dessiné (le gabarit du GLB reste caché sous le squelette, avec son matériau d'origine).
+    root.traverse((o) => {
+      if (body === null && o.isSkinnedMesh && o.visible) body = o;
+    });
+    tool = tools.attach(root, held, body.material);
+  }
   if (v.couche) {
     group.rotation.set(-90 * DEG, 0, 0);
     group.position.set(0, 0.18, 0.85);
   }
   preview.face((v.lacet ?? 0) * DEG);
-  for (let i = 0; i < 5; i += 1) preview.frame(0.5);
+  // Assez d'images pour que chaque programme nouveau (outil en main compris) entre en scène (`StageSort`).
+  for (let i = 0; i < 12; i += 1) preview.frame(0.5);
   // L'encre saute des images en rendu logiciel: on redessine jusqu'à un vrai dessin de la pose finale.
   for (let i = 0; i < 40; i += 1) {
     renderer.info.reset();

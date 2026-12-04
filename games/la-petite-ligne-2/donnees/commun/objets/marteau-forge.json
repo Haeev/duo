@@ -27,5 +27,9 @@
         ]
       }
     }
+  },
+  "held": {
+    "model": "held-hammer-forged",
+    "clips": ["hammer"]
   }
 }

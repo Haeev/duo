@@ -26,5 +26,10 @@
       },
       "repair": null
     }
+  },
+  "held": {
+    "model": "held-can",
+    "clips": ["water"],
+    "fallback": true
   }
 }

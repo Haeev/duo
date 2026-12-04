@@ -23,5 +23,9 @@
         "items": []
       }
     }
+  },
+  "held": {
+    "model": "held-axe-forged",
+    "clips": ["chop"]
   }
 }

@@ -27,7 +27,7 @@ Les gestes des données (`"clip": "dig"` d'une ressource ou d'un meuble, `pickup
 
 1. Dans `gestes.py`, copie une entrée de `GESTES` proche (une main, deux mains, accroupi, pointe des pieds) sous le nom du clip.
 2. Garde la première et la dernière pose à `REPOS` (le geste s'enchaîne avec `idle`), 0,6 à 1,2 s à 30 i/s: anticipation, temps fort, retour.
-3. Règle les poses clés: `W` (poignets visés, en m), `P` (direction des coudes), `hips` (bassin), `rot` (buste en degrés), `A`/`toe`/`K` (pieds, pointe, genoux). `LPL_GESTES_DEBUG=1` affiche ce qui reste hors d'atteinte.
+3. Règle les poses clés: `W` (poignets visés, en m), `P` (direction des coudes), `hips` (bassin), `rot` (buste en degrés), `A`/`toe`/`K` (pieds, pointe, genoux). Geste avec un outil en main: `G` (milieu du poing visé, au lieu du poignet) et `T` (axe du pouce, que suit le manche), ou l'aide `held(...)` (deux mains sur un même manche); la prise est dans `prise.py`, les longueurs des outils en tête de `../objets/en_main.toml`. `LPL_GESTES_DEBUG=1` affiche ce qui reste hors d'atteinte.
 4. Lance `construire.sh` (ligne `GESTES`: durée, reste des bras et des jambes), puis `bash planche-encre/planche_gestes.sh <dossier> <clip>` et regarde la planche (jupe et pantalon, trois quarts d'en haut et profil).
 5. Dans le jeu: `pnpm atelier temoin aubrune debout 204,104 170 --geste <clip> --instant 0.5`, puis `pnpm atelier voir aubrune --cible 204,104`.
 6. `tests/rendu/gestes-personnages.test.ts` vérifie que chaque clip nommé par les données existe dans `body.glb`, dure 0,6 à 1,3 s et part du repos de `idle`.
@@ -77,6 +77,7 @@ Toutes les pièces de la garde-robe, le gilet et le débardeur ont été reprise
 | `gabarits.toml` | corpulences, silhouettes, morphologies, pièces: la seule chose à modifier pour ajouter du contenu |
 | `construire_catalogue.py` | lit les gabarits, fabrique corps, vêtements, têtes, coiffures, clips du studio (`idle`, `sit`, `carry`), exporte |
 | `gestes.py` | gestes des données (bêcher, couper, se laver, ramasser, cueillir, secouer, tendre le bras, semer, arroser, marteler): poses clés, cinématique inverse, une clé par image |
+| `prise.py` | prise de la main (milieu du poing, axe du pouce dans l'os `RightHand`/`LeftHand`), lue par `gestes.py` et recopiée dans le manifeste des outils en main |
 | `clips_glb.py` | réécrit les animations de `body.glb`: gestes compacts, clips d'avant inchangés (canaux au repos retirés) |
 | `figurine.py` | volumes balayés, bords épais, zones de couleur, sections, cibles de morphose |
 | `verifier_catalogue.py` | contrôle rapide (nœuds, attributs, un matériau, triangles, identifiants), sans Blender |

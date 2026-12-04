@@ -19,18 +19,30 @@ Sorties: `assets/commun/objets/<famille>.glb` (un nœud par objet, nommé par so
 
 Preuve du 2026-11-10: les 27 objets apportés par les lots pêche et cuisine en cours de mission ont été couverts par 15 entrées de gabarit et une famille `provision` (4 formes).
 
+## Outils tenus pendant un geste (aucun code)
+
+La bêche du geste `dig`, la hache de `chop`, l'arrosoir de `water`, le marteau de `hammer` et le sachet de `sow` sont des modèles à part, légers (moins de 150 triangles, couleurs de sommets), construits dans le repère de la prise: `assets/commun/objets/en-main.glb` et son manifeste `en-main.json` (modèles, et prise de chaque main recopiée de `../personnages/prise.py`).
+
+1. Copie une entrée `[[outils]]` de `en_main.toml` de la même `forme` (beche, hache, marteau, arrosoir, sachet), change `id` (`held-...`) et `couleurs`.
+2. Lance `bash assets-src/objets/construire_en_main.sh` (2 s, finit par `VERIFICATION en main: ... 0 erreur(s)`).
+3. Dans la fiche de l'objet du jeu, ajoute `"held": { "model": "<id>", "clips": ["dig"] }` (`"hand": "left"` pour la main gauche, `"fallback": true` pour le montrer mains vides pendant ce geste, un seul par geste).
+4. Regarde-le: `bash assets-src/personnages/planche-encre/planche_gestes.sh <dossier> <geste>` et `pnpm atelier temoin aubrune debout 204,104 170 --geste <geste> --instant 0.5` puis `pnpm atelier voir aubrune --cible 204,104 --largeur 5`.
+
+Test court: `tests/rendu/outils-en-main.test.ts` (chaque outil déclaré a son modèle; un outil factice ajouté par les données paraît dans la main).
+
 ## Fichiers
 
-| Fichier                | Rôle                                                                                                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gabarits.toml`        | familles (bornes de taille, couleurs par défaut), triangles permis, couleurs d'Aubrune, objets                                                                      |
-| `formes.py`            | bibliothèque de formes en Python pur: révolution, superquadrique, tube balayé, feuille, spirale                                                                     |
-| `familles.py`          | un constructeur par famille, paramétré par `forme` et `couleurs`                                                                                                    |
-| `construire_objets.py` | Blender: mise à l échelle, origine au centre du dessous, normales lisses (arêtes vives au-delà de 70 degrés), UV, atlas de la famille, export                       |
-| `verifier_objets.py`   | contrôle sans Blender: nœud, prise, matériau `objet`, attributs, 200 à 800 triangles, taille à 12 % et dans les bornes de la famille, origine, couleurs du nuancier |
-| `planche_objets.py`    | planche Cycles de tous les objets depuis les GLB livrés                                                                                                             |
-| `meshy/`               | essai Meshy du 2026-11-10 et sa fiche                                                                                                                               |
-| `planches/`            | planche des objets et capture de la page de la visionneuse                                                                                                          |
+| Fichier                                                                      | Rôle                                                                                                                                                                |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gabarits.toml`                                                              | familles (bornes de taille, couleurs par défaut), triangles permis, couleurs d'Aubrune, objets                                                                      |
+| `formes.py`                                                                  | bibliothèque de formes en Python pur: révolution, superquadrique, tube balayé, feuille, spirale                                                                     |
+| `familles.py`                                                                | un constructeur par famille, paramétré par `forme` et `couleurs`                                                                                                    |
+| `construire_objets.py`                                                       | Blender: mise à l échelle, origine au centre du dessous, normales lisses (arêtes vives au-delà de 70 degrés), UV, atlas de la famille, export                       |
+| `verifier_objets.py`                                                         | contrôle sans Blender: nœud, prise, matériau `objet`, attributs, 200 à 800 triangles, taille à 12 % et dans les bornes de la famille, origine, couleurs du nuancier |
+| `planche_objets.py`                                                          | planche Cycles de tous les objets depuis les GLB livrés                                                                                                             |
+| `en_main.toml`, `en_main.py`, `verifier_en_main.py`, `construire_en_main.sh` | outils tenus pendant les gestes: gabarits, construction Blender, contrôle sans Blender, chaîne complète                                                             |
+| `meshy/`                                                                     | essai Meshy du 2026-11-10 et sa fiche                                                                                                                               |
+| `planches/`                                                                  | planche des objets et capture de la page de la visionneuse                                                                                                          |
 
 ## Conventions
 

@@ -65,6 +65,20 @@ export const ItemSchema = v.strictObject({
     }),
   ),
   tool: v.nullable(ToolSchema),
+  /**
+   * Objet tenu pendant un geste (`assets-src/objets/en_main.toml`): pendant les gestes `clips`, le
+   * modèle `model` du manifeste `assets/commun/objets/en-main.json` paraît dans la main `hand`
+   * (droite par défaut) de qui a cet objet en main, et disparaît à la fin du geste. `fallback`: montré
+   * aussi pendant ces gestes par qui a les mains vides (habitants, Atelier); un seul objet par geste. Moteur: `rendu/personnages/outils-en-main.ts`, sans cas par outil.
+   */
+  held: v.exactOptional(
+    v.strictObject({
+      model: IdSchema,
+      clips: v.pipe(v.array(IdSchema), v.minLength(1), v.maxLength(8)),
+      hand: v.exactOptional(v.picklist(['right', 'left'])),
+      fallback: v.exactOptional(v.literal(true)),
+    }),
+  ),
   /** Repas spécial (pile de 1): servi à table aux deux joueurs assis, il donne ce bonus. Absent: plat ordinaire. */
   meal: v.exactOptional(v.strictObject({ perk: MealPerkSchema })),
   /**

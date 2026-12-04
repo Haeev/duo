@@ -31,5 +31,10 @@
       },
       "repair": null
     }
+  },
+  "held": {
+    "model": "held-axe",
+    "clips": ["chop"],
+    "fallback": true
   }
 }

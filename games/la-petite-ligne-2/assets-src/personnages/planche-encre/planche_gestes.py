@@ -69,7 +69,8 @@ def monter(folder, target, only):
     G, fps = gestures()
     font = ImageFont.truetype(FONT, 14)
     bold = ImageFont.truetype(FONT_BOLD, 18)
-    cw, ch, lw, top = 190, 280, 150, 58
+    # Peu rogné sur les côtés: un outil long (bêche, hache) dépasse la silhouette.
+    cw, ch, lw, top = 207, 280, 150, 58
     for name, keys in G.items():
         if only and name not in only:
             continue
@@ -87,7 +88,7 @@ def monter(folder, target, only):
             for j in range(len(ts)):
                 img = Image.open(os.path.join(folder, f"{name}--{i}-{j}.png")).convert("RGB")
                 w, h = img.size
-                img = img.crop((round(w * 0.12), round(h * 0.02), round(w * 0.88), round(h * 0.98))).resize((cw, ch), Image.LANCZOS)
+                img = img.crop((round(w * 0.05), round(h * 0.02), round(w * 0.95), round(h * 0.98))).resize((cw, ch), Image.LANCZOS)
                 sheet.paste(img, (lw + j * cw, y))
         path = os.path.join(target, f"{name}.webp")
         sheet.save(path, "WEBP", quality=82, method=6)

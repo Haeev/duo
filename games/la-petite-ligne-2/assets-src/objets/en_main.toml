@@ -1,0 +1,66 @@
+# Outils tenus en main pendant un geste (bêcher, couper, arroser, marteler, semer).
+#
+# Ce ne sont pas les objets du sac (gabarits.toml, 200 à 800 triangles, atlas): ce sont des modèles
+# légers (moins de 150 triangles), en couleurs de sommets, construits dans le repère de la PRISE:
+# origine au milieu du poing, +Y glTF le long du manche du côté du pouce (la tête, la poignée),
+# +Z glTF vers le bout des doigts (la face qui frappe, le tranchant, la face du fer). Le rendu les
+# accroche à l'os de la main par `hands` du manifeste (`assets-src/personnages/prise.py`).
+#
+# AJOUTER UN OUTIL TENU:
+#   1. copier une entrée [[outils]] de la même `forme` (beche, hache, marteau, arrosoir, sachet),
+#      changer `id` (préfixe `held-`) et `couleurs` (noms du nuancier ou de [couleurs_lieu] de
+#      gabarits.toml); une forme nouvelle demande son constructeur dans en_main.py;
+#   2. lancer `bash assets-src/objets/construire_en_main.sh` (GLB, manifeste, contrôle);
+#   3. dans la fiche de l'objet du jeu (`donnees/commun/objets/<id>.json`), ajouter
+#      `"held": { "model": "<id>", "clips": ["<geste>"] }` (`hand: "left"` pour la main gauche,
+#      `fallback: true` pour le montrer pendant ce geste à qui ne tient pas d'objet qui le déclare).
+#
+# Longueurs utiles (m), accordées aux gestes de assets-src/personnages/gestes.py:
+#   beche   pointe du fer à 1,00 sous le poing (SPADE_TOP), épaule du fer à 0,26 de la pointe
+#   hache   tête à 0,40 au-dessus du poing, bout du manche à 0,20 dessous (main gauche à 0,13)
+#   marteau milieu de la tête à 0,25 au-dessus du poing, face à 0,04 vers les doigts
+
+[[outils]]
+id = "held-spade"
+forme = "beche"
+couleurs = { manche = "noisette", tete = "acier", virole = "acier" }
+
+[[outils]]
+id = "held-spade-forged"
+forme = "beche"
+couleurs = { manche = "chocolat", tete = "anthracite", virole = "laiton" }
+
+[[outils]]
+id = "held-axe"
+forme = "hache"
+couleurs = { manche = "noisette", tete = "acier", tranchant = "perle" }
+
+[[outils]]
+id = "held-axe-forged"
+forme = "hache"
+couleurs = { manche = "chocolat", tete = "anthracite", tranchant = "acier" }
+
+[[outils]]
+id = "held-hammer"
+forme = "marteau"
+couleurs = { manche = "noisette", tete = "acier" }
+
+[[outils]]
+id = "held-hammer-forged"
+forme = "marteau"
+couleurs = { manche = "chocolat", tete = "anthracite" }
+
+[[outils]]
+id = "held-can"
+forme = "arrosoir"
+couleurs = { corps = "sauge_aubrune", anse = "sauge_aubrune", bec = "sauge_aubrune" }
+
+[[outils]]
+id = "held-can-copper"
+forme = "arrosoir"
+couleurs = { corps = "rouille", anse = "laiton", bec = "laiton" }
+
+[[outils]]
+id = "held-seed-pouch"
+forme = "sachet"
+couleurs = { toile = "lin", lien = "ficelle" }
