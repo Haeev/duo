@@ -338,4 +338,9 @@ export const GRAPHICS_RENDER_SETTINGS = {
     max: { scale: 1, maxPhysicalPixels: 2560 * 1600, minCrispRatio: 1.5 },
   } satisfies Record<'reduced' | 'standard' | 'max', ResolutionProfile>,
   effects: { reduced: 0.4, full: 1 } satisfies Record<'reduced' | 'full', number>,
+  /**
+   * Part des précipitations du rendu encré selon le niveau des effets: l'option basse (effets
+   * réduits) les coupe; la saison et la neige au sol restent (elles ne coûtent aucune passe).
+   */
+  precipitation: { reduced: 0, full: 1 } satisfies Record<'reduced' | 'full', number>,
 } as const;

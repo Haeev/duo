@@ -33,11 +33,21 @@ import {
   Vector4,
   ZeroFactor,
 } from 'three';
-import type { Ambiance } from './ambiances';
+import type { Ambiance, Surfaces } from './ambiances';
 import { AUX_GLSL } from './contour';
 import { EDGE_SETTINGS } from '../lieu/reglages-lisieres';
 import { RELIEF_SETTINGS } from '../lieu/reglages-relief';
-import { fireBeat, hex, KEEP_INK, KIND, LAYER, type Rgb, SLEEK_PART, TILE_METRES } from './couches';
+import {
+  fireBeat,
+  hex,
+  KEEP_INK,
+  KIND,
+  LAYER,
+  type LayerName,
+  type Rgb,
+  SLEEK_PART,
+  TILE_METRES,
+} from './couches';
 import { INK_SETTINGS } from './reglages';
 
 /**
@@ -187,6 +197,16 @@ export interface InkUniforms {
   uGroundTones: IUniform<Vector4>;
   /** Eau: x ton clair, y ton sombre, z vitesse. */
   uWater: IUniform<Vector3>;
+  /**
+   * Saison (`Surfaces` d'`ambiances.ts`): teinte de l'herbe et des tiges, deux teintes du
+   * feuillage (couleur à clarté 1, part dans w), neige (couleur, part dans w), et x gain de
+   * l'herbe, y gain du feuillage, z sol mouillé.
+   */
+  uGrassTint: IUniform<Vector4>;
+  uLeafTintA: IUniform<Vector4>;
+  uLeafTintB: IUniform<Vector4>;
+  uSnow: IUniform<Vector4>;
+  uSeason: IUniform<Vector4>;
 }
 
 export function createInkUniforms(): InkUniforms {
@@ -253,7 +273,44 @@ export function createInkUniforms(): InkUniforms {
         INK_SETTINGS.water.speed,
       ),
     },
+    uGrassTint: { value: new Vector4(1, 1, 1, 0) },
+    uLeafTintA: { value: new Vector4(1, 1, 1, 0) },
+    uLeafTintB: { value: new Vector4(1, 1, 1, 0) },
+    uSnow: { value: new Vector4(1, 1, 1, 0) },
+    uSeason: { value: new Vector4(1, 1, 0, 1) },
   };
+}
+
+/** Clarté d'une teinte d'écran, au même poids que le nuanceur (`seasonTint`). */
+const LUMA: Rgb = [0.3, 0.59, 0.11];
+
+/** Pose une teinte de saison dans un uniforme: la couleur ramenée à une clarté de 1, sa part. */
+function setTint(slot: Vector4, tint: Rgb, share: number): void {
+  const luma = Math.max(1e-3, tint[0] * LUMA[0] + tint[1] * LUMA[1] + tint[2] * LUMA[2]);
+  slot.set(tint[0] / luma, tint[1] / luma, tint[2] / luma, share);
+}
+
+/** Pose les surfaces de la saison et de la météo dans les uniformes communs. */
+export function applySurfaces(uniforms: InkUniforms, surfaces: Surfaces): void {
+  setTint(uniforms.uGrassTint.value, surfaces.grass.tint, surfaces.grass.share);
+  setTint(uniforms.uLeafTintA.value, surfaces.leaves.tints[0], surfaces.leaves.share);
+  setTint(uniforms.uLeafTintB.value, surfaces.leaves.tints[1], surfaces.leaves.share);
+  uniforms.uSnow.value.set(...surfaces.snowColor, surfaces.snow);
+  uniforms.uSeason.value.set(
+    surfaces.grass.gain,
+    surfaces.leaves.gain,
+    surfaces.wet,
+    uniforms.uSeason.value.w,
+  );
+}
+
+/**
+ * Part du dehors (1 dehors, 0 dans une pièce ou un lieu clos): la saison ne pèse que dehors (une
+ * plante en pot ne roussit pas, un carrelage ne prend pas la neige). Une pièce ne montre rien du
+ * dehors autour d'elle (fond uni), le fondu ne fait donc rien disparaître sous les yeux.
+ */
+export function applyOutdoorShare(uniforms: InkUniforms, outdoor: number): void {
+  uniforms.uSeason.value.w = outdoor;
 }
 
 /** Pose une ambiance, les lampes et les fenêtres proches dans les uniformes communs. */
@@ -626,6 +683,26 @@ ${AUX_GLSL}
  * Sommets. Le squelette, les morphoses, l'instanciation et le vent passent tous par ici: un
  * personnage animé, une façade fusionnée et un houppier instancié sortent du même source.
  */
+/** Réglages des surfaces de saison (`INK_SETTINGS.seasons`), écrits dans le nuanceur. */
+const S = INK_SETTINGS.seasons;
+
+/** Corps de `snowLayer`: la part de neige de chaque couche nommée, 1 pour les autres. */
+function snowLayerGlsl(): string {
+  const lines = Object.entries(S.snowByLayer).map(
+    ([name, share]) =>
+      `if (abs(layer - ${String(LAYER[name as LayerName])}.0) < 0.5) return ${share.toFixed(3)};`,
+  );
+  return [...lines, 'return 1.0;'].join('\n  ');
+}
+
+/**
+ * Seuil du bruit sous lequel la neige tient, pour une part `c` (0 à 1): autour de la moyenne du
+ * bruit (0,5), étalé sur son écart (`S.snowSpread`); à 1, plus haut que tout le bruit.
+ */
+function snowEdgeGlsl(c: string): string {
+  return `(0.5 + (${c} - 0.5) * ${S.snowSpread.toFixed(3)} + step(0.999, ${c}))`;
+}
+
 const VOLUME_VERTEX = /* glsl */ `
 in vec4 aInk;
 uniform vec3 uTint;
@@ -781,6 +858,11 @@ uniform float uFaded;
 uniform float uPixel;
 uniform vec4 uGlow;
 uniform vec4 uOwn;
+uniform vec4 uGrassTint;
+uniform vec4 uLeafTintA;
+uniform vec4 uLeafTintB;
+uniform vec4 uSnow;
+uniform vec4 uSeason;
 #if defined(CHARACTER) || defined(ATLAS)
   flat in vec2 vAnchor;
 #endif
@@ -827,6 +909,31 @@ ${FIRE}
 // Teintes un peu poussées: de haut et de loin, chaque personnage se lit à sa couleur.
 vec3 pushed(vec3 c) {
   return clamp(mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, uCharacter.z) * uCharacter.w, 0.0, 1.0);
+}
+// Teinte de saison: la couleur visée (ramenée à une clarté de 1) à la clarté de la couleur du
+// modèle, pour la part t.a. Le relief peint et les tons de la lumière restent ceux du modèle. Une
+// couleur presque grise (pétales blancs, pierre) n'est pas une verdure: elle reste la sienne.
+vec3 seasonTint(vec3 c, vec4 t) {
+  float top = max(max(c.r, c.g), max(c.b, 1e-3));
+  float sat = (top - min(c.r, min(c.g, c.b))) / top;
+  return mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))) * t.rgb, t.a * smoothstep(0.12, 0.3, sat));
+}
+// Bruit de valeur sans texture (hachage arithmétique): de 0 à 1, une maille par unité.
+float cellHash(vec2 p) {
+  p = fract(p * vec2(0.1031, 0.1030));
+  p += dot(p, p.yx + 33.33);
+  return fract((p.x + p.y) * p.x);
+}
+float valueNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(cellHash(i), cellHash(i + vec2(1.0, 0.0)), f.x),
+    mix(cellHash(i + vec2(0.0, 1.0)), cellHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+// Part de la neige qui tient sur une couche de sol (un sol posé par l'homme est piétiné).
+float snowLayer(float layer) {
+  ${snowLayerGlsl()}
 }
 #if defined(CHARACTER) || defined(ATLAS)
 // Personnage: ni noir plein ni hachure du décor, des aplats francs et une ombre relevée; un
@@ -961,6 +1068,17 @@ void main() {
         float lap = ${RELIEF_SETTINGS.bank.foam.toFixed(3)} + ${RELIEF_SETTINGS.bank.lap.toFixed(3)} * sin(uTime * 0.8 + nB.r * 19.0 + nA.g * 5.0);
         foam = step(above, lap);
       }
+      // Saison: l'herbe prend sa teinte; la neige tient en plaques au bord net (le bruit déjà lu
+      // pour le tremblé: aucune lecture de plus), sauf sur la berge; un sol mouillé fonce.
+      vec4 grassTint = vec4(uGrassTint.rgb, uGrassTint.a * uSeason.w);
+      base = mix(base, seasonTint(base, grassTint) * mix(1.0, uSeason.x, uSeason.w), grassy);
+      float snowy = uSnow.a * uSeason.w * snowLayer(layer) * (1.0 - bank);
+      float drift = nA.r * 0.55 + nB.g * 0.45;
+      float snowCap = step(0.001, snowy) * step(drift, ${snowEdgeGlsl('snowy')});
+      base *= mix(1.0, ${S.wetShade.toFixed(3)}, uSeason.z * uSeason.w * (1.0 - snowCap));
+      base = mix(base, uSnow.rgb, snowCap);
+      grassy *= 1.0 - snowCap;
+      layer = mix(layer, ${String(LAYER.plain)}.0, snowCap);
       // Herbe: trois tons en grandes plages, qui se déplacent avec l'heure comme sur un pré
       // bosselé. Les plages ne pèsent que sur l'herbe: leur bruit n'est pas lu ailleurs.
       vec3 big = grassy > 0.5 ? textureLod(uNoise, g * 0.021, 0.0).rgb : vec3(0.0);
@@ -983,6 +1101,35 @@ void main() {
     tuv /= ${TILE_METRES.toFixed(1)};
     float leafy = step(2.5, kind) * step(kind, 3.5);
     vec4 drawn = texture(uLayers, vec3(tuv, layer));
+    if (flatGround < 0.5 && water < 0.5) {
+      // Saison des volumes: feuillage (deux teintes, choisies par objet d'après son numéro de
+      // pièce, qui change d'une place à l'autre) et tiges comme l'herbe; neige sur le dessus des
+      // toits et des touffes, au bord cassé par la tache de la texture déjà lue.
+      float stem = step(3.5, kind) * step(kind, 4.5);
+      vec4 leafTint = mix(uLeafTintA, uLeafTintB, step(0.5, fract(vMeta.y * 0.618034)));
+      leafTint.a *= uSeason.w;
+      vec4 stemTint = vec4(uGrassTint.rgb, uGrassTint.a * uSeason.w);
+      base = mix(base, seasonTint(base, leafTint) * mix(1.0, uSeason.y, uSeason.w), leafy);
+      base = mix(base, seasonTint(base, stemTint) * mix(1.0, uSeason.x, uSeason.w), stem);
+      // Dessus des pavés et des dalles du sol (ils gardent l'encre) et fond de leurs joints: la
+      // neige y tient pierre par pierre (numéro de morceau), plus dans les joints.
+      float roof = step(abs(layer - ${String(LAYER.roof)}.0), 0.5);
+      float stone = keepInk * ${S.pavedShare.toFixed(3)} + joint;
+      float up = roof * smoothstep(${S.roofUp[0].toFixed(3)}, ${S.roofUp[1].toFixed(3)}, N.y)
+        + leafy * smoothstep(${S.leafUp[0].toFixed(3)}, ${S.leafUp[1].toFixed(3)}, N.y)
+        + stone * step(0.7, N.y);
+      float snowy = uSnow.a * uSeason.w;
+      // Sur un dallage, la neige tient en plaques (bruit de valeur calculé, sans texture, sur un
+      // dallage enneigé seulement), puis pierre par pierre au bord des plaques.
+      float each = 0.0;
+      if (snowy > 0.001 && stone > 0.0)
+        each = (valueNoise(vWorld.xz * ${S.pavedPatch.toFixed(3)}) - 0.5) * 0.9
+          + (fract(vMeta.w * 0.618034 + vMeta.y * 0.1) - 0.5) * 0.3 * keepInk;
+      float cap = step(0.001, snowy) * step(0.5, up * snowy * ${S.capGain.toFixed(3)} + (drawn.g - 0.5) * 0.6 + each);
+      base *= mix(1.0, ${S.wetShade.toFixed(3)}, uSeason.z * uSeason.w * step(0.5, stone) * (1.0 - cap));
+      base = mix(base, uSnow.rgb, cap);
+      drawn.r *= 1.0 - cap * 0.75;
+    }
     // Feuillage: les accents de feuilles bousculent davantage la normale ronde, et le bord de
     // l'ombre devient dentelé.
     vec3 bent = reliefNormal(N, vWorld, tuv, (drawn.ba - 0.5) * (2.0 + leafy * 2.5));

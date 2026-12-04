@@ -5,7 +5,9 @@
  * identifiant d'ambiance du climat (`climat.json` du lieu, champ `ambience` de la saison), sinon
  * la fiche `defaut`; cinq heures repères (aube, midi clair, fin d'après-midi dense, crépuscule,
  * nuit) dehors et dedans, interpolées en continu selon l'heure du jeu (décision du client du
- * 2026-11-10: le jour clair est celui de midi, le jour dense celui de la fin de journée). Logique pure, sans Three.js.
+ * 2026-11-10: le jour clair est celui de midi, le jour dense celui de la fin de journée). Une
+ * fiche porte aussi les surfaces de sa saison (herbe, feuillage, neige, sol mouillé); la météo
+ * relève ces surfaces et dit ce qui tombe (`weatherLook`). Logique pure, sans Three.js.
  */
 import * as v from 'valibot';
 import ambiancesJson from './ambiances.json';
@@ -156,6 +158,48 @@ const KeysSchema = v.partial(
     nuit: KeySchema,
   }),
 );
+/**
+ * Surfaces de la saison (constantes sur la journée, donc portées par la fiche et non par ses
+ * heures): teinte de l'herbe et des tiges, du feuillage (deux teintes, réparties d'un arbre à
+ * l'autre), neige au sol et sol mouillé. Teinte: la couleur visée à clarté égale, sa part (0: la
+ * couleur du modèle) et un gain de clarté. Aucune géométrie ni texture: tout se fait dans le
+ * nuanceur du sol et des volumes, sans lecture de texture de plus.
+ */
+const TintSchema = v.strictObject({ tint: ColorSchema, share: Unit, gain: Unit });
+const SurfacesSchema = v.partial(
+  v.strictObject({
+    grass: TintSchema,
+    leaves: v.strictObject({ tints: v.tuple([ColorSchema, ColorSchema]), share: Unit, gain: Unit }),
+    /** Neige au sol et sur les toits (0: aucune, 1: tout blanc), et sa couleur. */
+    snow: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+    snowColor: ColorSchema,
+    /** Sol mouillé (0: sec, 1: détrempé): il fonce. */
+    wet: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+  }),
+);
+
+/**
+ * Précipitation dessinée: traits de pluie ou flocons, un seul appel instancié, tout le mouvement
+ * dans le nuanceur de sommets. `count`: particules dans le volume autour du point visé (`span`
+ * mètres de côté, `height` de haut); `fall`: vitesse de chute (m/s); `length`: longueur d'un
+ * trait (m) ou rien pour un flocon; `width`: épaisseur (trait) ou demi-taille (flocon) en points
+ * d'écran; `drift`: part du vent qui les pousse; `sway`: balancement d'un flocon (m).
+ */
+export const PrecipitationSchema = v.strictObject({
+  shape: v.picklist(['streak', 'flake']),
+  count: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(4000)),
+  span: v.pipe(v.number(), v.minValue(4), v.maxValue(80)),
+  height: v.pipe(v.number(), v.minValue(1), v.maxValue(40)),
+  fall: v.pipe(v.number(), v.minValue(0.1), v.maxValue(40)),
+  length: v.pipe(v.number(), v.minValue(0), v.maxValue(3)),
+  width: v.pipe(v.number(), v.minValue(0.5), v.maxValue(8)),
+  drift: v.pipe(v.number(), v.minValue(0), v.maxValue(4)),
+  sway: v.pipe(v.number(), v.minValue(0), v.maxValue(2)),
+  color: ColorSchema,
+  opacity: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+});
+export type Precipitation = v.InferOutput<typeof PrecipitationSchema>;
+
 const SheetSchema = v.strictObject({
   /** Fiche dont celle-ci hérite (`defaut` si absent). */
   extends: v.exactOptional(v.string()),
@@ -168,6 +212,8 @@ const SheetSchema = v.strictObject({
    * fenêtres): chaque heure part de la même heure du dedans.
    */
   piece: v.exactOptional(KeysSchema),
+  /** Surfaces de la saison; ce qui manque vient de la fiche mère (`defaut` les donne toutes). */
+  surfaces: v.exactOptional(SurfacesSchema),
 });
 const ScaleSchema = v.partial(v.strictObject(numberEntries));
 
@@ -188,25 +234,63 @@ export const AmbianceFileSchema = v.strictObject({
     ),
   ),
   sheets: v.record(v.string(), SheetSchema),
-  /** Météo: facteurs (`scale`) et planchers (`atLeast`) posés sur l'ambiance de l'heure. */
+  /** Précipitations nommées, appelées par la météo. */
+  precipitations: v.record(v.string(), PrecipitationSchema),
+  /**
+   * Météo: facteurs (`scale`) et planchers (`atLeast`) posés sur l'ambiance de l'heure; planchers
+   * des surfaces (`surfaces`: neige, sol mouillé); précipitation qui tombe et sa part (1: le
+   * nombre de la fiche de la précipitation).
+   */
   weather: v.record(
     v.string(),
-    v.strictObject({ scale: v.exactOptional(ScaleSchema), atLeast: v.exactOptional(ScaleSchema) }),
+    v.strictObject({
+      scale: v.exactOptional(ScaleSchema),
+      atLeast: v.exactOptional(ScaleSchema),
+      surfaces: v.exactOptional(
+        v.partial(
+          v.strictObject({
+            snow: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+            wet: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
+          }),
+        ),
+      ),
+      precipitation: v.exactOptional(
+        v.strictObject({
+          kind: v.string(),
+          share: v.pipe(v.number(), v.minValue(0), v.maxValue(2)),
+        }),
+      ),
+    }),
   ),
 });
 export type AmbianceFile = v.InferOutput<typeof AmbianceFileSchema>;
 type KeyPatch = v.InferOutput<typeof KeySchema>;
 
+/** Surfaces résolues d'une fiche: tout est donné. */
+export interface Surfaces {
+  readonly grass: { readonly tint: Rgb; readonly share: number; readonly gain: number };
+  readonly leaves: {
+    readonly tints: readonly [Rgb, Rgb];
+    readonly share: number;
+    readonly gain: number;
+  };
+  readonly snow: number;
+  readonly snowColor: Rgb;
+  readonly wet: number;
+}
+
 export interface AmbianceSheet {
   readonly dehors: Readonly<Record<AmbianceKey, Readonly<Ambiance>>>;
   readonly dedans: Readonly<Record<AmbianceKey, Readonly<Ambiance>>>;
   readonly piece: Readonly<Record<AmbianceKey, Readonly<Ambiance>>>;
+  readonly surfaces: Surfaces;
 }
 
 export interface AmbianceBook {
   readonly stops: AmbianceFile['stops'];
   readonly sheets: ReadonlyMap<string, AmbianceSheet>;
   readonly weather: AmbianceFile['weather'];
+  readonly precipitations: AmbianceFile['precipitations'];
 }
 
 export const DEFAULT_SHEET = 'defaut';
@@ -240,6 +324,18 @@ export function resolveAmbiances(raw: unknown): AmbianceBook {
   const missing = [...NUMBERS, ...COLORS].filter((name) => root[name] === undefined);
   if (missing.length > 0 || root.particles === undefined)
     throw new Error(`ambiances: midi de « defaut » incomplet (${missing.join(', ')})`);
+  const rootSurfaces = file.sheets[DEFAULT_SHEET]?.surfaces;
+  const surfaceFields = ['grass', 'leaves', 'snow', 'snowColor', 'wet'] as const;
+  const absent = surfaceFields.filter((name) => rootSurfaces?.[name] === undefined);
+  if (absent.length > 0)
+    throw new Error(`ambiances: surfaces de « defaut » incomplètes (${absent.join(', ')})`);
+  for (const [name, weather] of Object.entries(file.weather)) {
+    const kind = weather.precipitation?.kind;
+    if (kind !== undefined && file.precipitations[kind] === undefined)
+      throw new Error(
+        `ambiances: la météo « ${name} » appelle une précipitation inconnue (${kind})`,
+      );
+  }
   const sheets = new Map<string, AmbianceSheet>();
   const resolve = (id: string, seen: readonly string[]): AmbianceSheet => {
     const done = sheets.get(id);
@@ -270,12 +366,14 @@ export function resolveAmbiances(raw: unknown): AmbianceBook {
               sheet.piece?.[key],
             );
     }
-    const resolved = { dehors, dedans, piece };
+    // Contrôlé plus haut: `defaut` donne toutes les surfaces, chaque fiche fille en hérite.
+    const surfaces = { ...(parent?.surfaces ?? ({} as Surfaces)), ...sheet.surfaces } as Surfaces;
+    const resolved = { dehors, dedans, piece, surfaces };
     sheets.set(id, resolved);
     return resolved;
   };
   for (const id of Object.keys(file.sheets)) resolve(id, []);
-  return { stops: file.stops, sheets, weather: file.weather };
+  return { stops: file.stops, sheets, weather: file.weather, precipitations: file.precipitations };
 }
 
 let shared: AmbianceBook | null = null;
@@ -379,4 +477,44 @@ export function ambianceAt(book: AmbianceBook, query: AmbianceQuery): Ambiance {
   const out = blendAmbiances(outside, inside, query.indoor);
   out.sun = query.indoor >= 0.5 ? inside.sun : null;
   return out;
+}
+
+/** Ce que la saison et la météo posent sur les surfaces, et ce qui tombe du ciel. */
+export interface WeatherLook {
+  readonly surfaces: Surfaces;
+  /** Précipitation qui tombe et nombre de particules voulu (avant la part des options), ou `null`. */
+  readonly precipitation: { readonly def: Precipitation; readonly count: number } | null;
+}
+
+/**
+ * Surfaces d'une fiche (saison du lieu, sinon `defaut`) sous une météo: la météo relève la neige
+ * et le sol mouillé à son plancher, et dit ce qui tombe.
+ */
+export function weatherLook(
+  book: AmbianceBook,
+  sheetId: string | null,
+  weather: string | null,
+): WeatherLook {
+  const sheet =
+    (sheetId === null ? undefined : book.sheets.get(sheetId)) ?? book.sheets.get(DEFAULT_SHEET);
+  if (sheet === undefined) throw new Error('ambiances: fiche « defaut » absente');
+  const entry = weather === null ? undefined : book.weather[weather];
+  const floor = entry?.surfaces;
+  const surfaces: Surfaces =
+    floor === undefined
+      ? sheet.surfaces
+      : {
+          ...sheet.surfaces,
+          snow: Math.max(sheet.surfaces.snow, floor.snow ?? 0),
+          wet: Math.max(sheet.surfaces.wet, floor.wet ?? 0),
+        };
+  const call = entry?.precipitation;
+  const def = call === undefined ? undefined : book.precipitations[call.kind];
+  return {
+    surfaces,
+    precipitation:
+      call === undefined || def === undefined
+        ? null
+        : { def, count: Math.round(def.count * call.share) },
+  };
 }

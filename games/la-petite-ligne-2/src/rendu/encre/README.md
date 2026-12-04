@@ -1,6 +1,6 @@
 # Rendu encré (ADR 0023)
 
-Le style « bande dessinée encrée » du jeu. `index.ts` (`InkKit`) est ce que le moteur branche; rien ici ne lit les options graphiques (un seul niveau de rendu).
+Le style « bande dessinée encrée » du jeu. `index.ts` (`InkKit`) est ce que le moteur branche; rien ici ne lit les options graphiques (un seul niveau de rendu), sauf la part des précipitations que le moteur lui passe (`setPrecipitationShare`).
 
 | Fichier                                  | Rôle                                                                                                                       |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -14,6 +14,7 @@ Le style « bande dessinée encrée » du jeu. `index.ts` (`InkKit`) est ce que 
 | `ombres.ts`                              | cartes d'ombre du soleil et de la lampe, mise en route étalée des programmes                                               |
 | `conversion.ts`                          | pose `aInk` sur une géométrie ou un modèle livré, sans rien nommer                                                         |
 | `sol.ts`, `lumieres.ts`, `particules.ts` | carte du sol d'un lieu et ses limites adoucies, lampes et fenêtres, particules de l'air                                    |
+| `precipitations.ts`                      | pluie et neige qui tombent (un appel instancié), selon la météo                                                            |
 
 Revenir à l'ancien rendu: `?rendu=aplats` dans l'adresse du jeu, ou `RenderOptions.style`.
 
@@ -24,6 +25,16 @@ Revenir à l'ancien rendu: `?rendu=aplats` dans l'adresse du jeu, ou `RenderOpti
 3. N'écris que ce qui change, par heure repère (`aube`, `midi`, `apres-midi`, `crepuscule`, `nuit`), sous `dehors`, `dedans` (lieu clos sans façade: wagon) et `piece` (pièce à fenêtres d'un bâtiment: elle part du dedans; `"sun": null` y rend le soleil à l'heure, `sunShadow` à 1 le fait entrer par les seules fenêtres). Couleurs en `#rrggbb` ou en trois nombres.
 4. Note l'intention dans `pourquoi`.
 5. `pnpm exec vitest run tests/rendu/encre.test.ts` contrôle le fichier (un exemplaire factice y est ajouté par le test).
+
+## Saisons et météo (aucun code)
+
+- **Une saison**: une fiche de saison (`printemps`, `ete`, `automne`, `hiver`) porte ses heures (lumière, teinte, saturation) et ses `surfaces`: teinte de l'herbe et des tiges (`grass`), deux teintes du feuillage réparties d'un arbre à l'autre (`leaves`), neige qui tient au sol, sur les toits, les dallages et le dessus des touffes (`snow`, de 0 à 1, et `snowColor`), sol mouillé (`wet`). Une teinte: la couleur visée à clarté égale, sa part (`share`) et un gain de clarté (`gain`); une couleur presque grise (pétales, pierre) la garde pour elle. Ce qui manque vient de la fiche mère. La fiche d'un lieu étend celle de sa saison: `"aubrune-hiver": { "extends": "hiver" }`.
+- **Un temps**: sous `weather`, la clé de la météo de la simulation (`clear`, `overcast`, `rain`, `mist`, `snow`, `storm`): facteurs et planchers sur l'ambiance (`scale`, `atLeast`), planchers des surfaces (`surfaces`: `snow`, `wet`) et ce qui tombe (`precipitation`: le nom d'une entrée de `precipitations` et sa part).
+- **Une précipitation**: sous `precipitations`, une forme (`streak`: trait de pluie, `flake`: flocon), le nombre de particules dans le volume suivi autour du point visé (`count`, `span`, `height`), la vitesse de chute, la longueur et l'épaisseur à l'écran, la part du vent, le balancement, la couleur (multipliée par le ton clair de l'heure) et l'opacité. Le tampon d'instances tient `INK_SETTINGS.precipitation.maxCount` particules.
+- Ce qui ne change pas d'une saison à l'autre (part de neige par couche de sol, pente des toits enneigés, plaques des dallages, clarté d'un sol détrempé) est dans `INK_SETTINGS.seasons`.
+- `pnpm exec vitest run tests/rendu/saisons.test.ts` contrôle les fiches (une saison, une précipitation et un temps factices y sont ajoutés par le test). Regarder: `pnpm atelier voir aubrune --saison hiver --meteo neige ...`.
+
+Coût (machine de référence): aucune passe ni cible de plus, aucune lecture de texture de plus par point (le sol réutilise le bruit déjà lu pour son tremblé, les volumes la tache de leur couche de traits; les plaques de neige d'un dallage sont un bruit calculé, seulement quand il neige). Les précipitations sont un appel de dessin instancié de plus, seulement quand quelque chose tombe, sans ombre portée: un trait de pluie couvre environ 50 points, un flocon une vingtaine, mêlés une seule fois. Elles se coupent dans une pièce et avec l'option basse (effets réduits, `GRAPHICS_RENDER_SETTINGS.precipitation`).
 
 Un lieu clos (wagon) donne en plus la teinte de ses lampes et du dehors dans son `lieu.json` (`ambience`); à l'arrivée, la vue se cadre sur son plancher (`INK_SETTINGS.camera.closedShare`, `cadrage.ts`).
 

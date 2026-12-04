@@ -299,7 +299,119 @@
           "sunShadow": 1,
           "hatchOwn": 0.4
         }
+      },
+      "surfaces": {
+        "grass": { "tint": "#9CC35A", "share": 0, "gain": 1 },
+        "leaves": { "tints": ["#7FB24E", "#7FB24E"], "share": 0, "gain": 1 },
+        "snow": 0,
+        "snowColor": "#EEF2F5",
+        "wet": 0
       }
+    },
+    "printemps": {
+      "pourquoi": "Saison de référence du rendu (la fiche « defaut » a été réglée au printemps): herbe et feuillage tendres, un peu plus verts que les modèles, lumière fraîche à peine verdie.",
+      "dehors": {
+        "midi": { "tint": [0.99, 1.0, 0.95], "saturation": 1.04 }
+      },
+      "surfaces": {
+        "grass": { "tint": "#8FC85A", "share": 0.25, "gain": 1.03 },
+        "leaves": { "tints": ["#86C455", "#A3CF62"], "share": 0.3, "gain": 1.05 }
+      }
+    },
+    "ete": {
+      "pourquoi": "Plein été: lumière chaude et franche, herbe qui jaunit (foin, pelouses sèches), feuillage vert profond.",
+      "dehors": {
+        "midi": { "lit": [1.06, 1.0, 0.88], "tint": [1.02, 0.98, 0.9], "saturation": 1.05 },
+        "apres-midi": { "lit": [1.0, 0.9, 0.72], "tint": [1.02, 0.94, 0.82] }
+      },
+      "surfaces": {
+        "grass": { "tint": "#BDB458", "share": 0.4, "gain": 1.03 },
+        "leaves": { "tints": ["#5C8A3A", "#6E903C"], "share": 0.3, "gain": 0.93 }
+      }
+    },
+    "automne": {
+      "pourquoi": "Automne: lumière dorée et basse, ombres plus brunes; l'herbe passe au vert olive, les arbres roussissent (deux teintes, rouille et or, réparties d'un arbre à l'autre pour que le bourg ne soit pas d'un seul roux).",
+      "dehors": {
+        "midi": {
+          "lit": [1.04, 0.96, 0.85],
+          "half": [0.85, 0.79, 0.75],
+          "shade": [0.57, 0.52, 0.62],
+          "tint": [1.02, 0.98, 0.92],
+          "saturation": 0.96
+        },
+        "apres-midi": {
+          "lit": [0.98, 0.85, 0.68],
+          "tint": [1.02, 0.94, 0.84]
+        }
+      },
+      "surfaces": {
+        "grass": { "tint": "#A69A50", "share": 0.45, "gain": 0.96 },
+        "leaves": { "tints": ["#C4602A", "#D6A23A"], "share": 0.85, "gain": 1.0 }
+      }
+    },
+    "hiver": {
+      "pourquoi": "Hiver: lumière froide et blanche, couleurs éteintes; herbe rase et terne, plaques de neige qui tiennent au sol et sur les toits même par temps clair. Les modèles d'arbres gardent leurs touffes (pas de branches nues sans refaire les modèles): leur feuillage prend le brun des feuilles mortes qui restent accrochées aux chênes l'hiver, et la neige blanchit le dessus des touffes.",
+      "dehors": {
+        "midi": {
+          "lit": [0.98, 0.99, 1.04],
+          "half": [0.8, 0.82, 0.88],
+          "shade": [0.55, 0.58, 0.72],
+          "tint": [0.97, 0.98, 1.03],
+          "saturation": 0.8
+        },
+        "apres-midi": {
+          "lit": [0.94, 0.88, 0.82],
+          "shade": [0.42, 0.4, 0.6],
+          "tint": [0.98, 0.95, 0.96],
+          "saturation": 0.78
+        },
+        "crepuscule": { "lit": [0.98, 0.8, 0.66], "tint": [0.97, 0.94, 0.98] }
+      },
+      "surfaces": {
+        "grass": { "tint": "#8F9070", "share": 0.6, "gain": 0.92 },
+        "leaves": { "tints": ["#7C6246", "#6C6852"], "share": 0.75, "gain": 0.86 },
+        "snow": 0.4
+      }
+    },
+    "aubrune-printemps": { "extends": "printemps" },
+    "aubrune-ete": { "extends": "ete" },
+    "aubrune-automne": { "extends": "automne" },
+    "aubrune-hiver": { "extends": "hiver" },
+    "bourg-printemps": { "extends": "printemps" },
+    "bourg-ete": { "extends": "ete" },
+    "bourg-automne": { "extends": "automne" },
+    "bourg-hiver": { "extends": "hiver" },
+    "halte-printemps": { "extends": "printemps" },
+    "halte-ete": { "extends": "ete" },
+    "halte-automne": { "extends": "automne" },
+    "halte-hiver": { "extends": "hiver" }
+  },
+  "precipitations": {
+    "pluie": {
+      "shape": "streak",
+      "count": 900,
+      "span": 26,
+      "height": 9,
+      "fall": 11,
+      "length": 0.9,
+      "width": 1.5,
+      "drift": 0.25,
+      "sway": 0,
+      "color": "#EEF4FA",
+      "opacity": 0.75
+    },
+    "neige": {
+      "shape": "flake",
+      "count": 1000,
+      "span": 26,
+      "height": 9,
+      "fall": 1.1,
+      "length": 0,
+      "width": 3.6,
+      "drift": 0.6,
+      "sway": 0.35,
+      "color": "#FFFFFF",
+      "opacity": 1
     }
   },
   "weather": {
@@ -318,7 +430,9 @@
         "glintAmount": 0,
         "wind": 1.4,
         "sunShadow": 0.4
-      }
+      },
+      "surfaces": { "wet": 0.6 },
+      "precipitation": { "kind": "pluie", "share": 1 }
     },
     "storm": {
       "scale": {
@@ -327,7 +441,9 @@
         "glintAmount": 0,
         "wind": 2,
         "sunShadow": 0.3
-      }
+      },
+      "surfaces": { "wet": 0.85 },
+      "precipitation": { "kind": "pluie", "share": 1.5 }
     },
     "mist": {
       "scale": {
@@ -338,13 +454,16 @@
       "atLeast": {
         "mist": 0.7,
         "mistTop": 1.6
-      }
+      },
+      "surfaces": { "wet": 0.2 }
     },
     "snow": {
       "scale": {
         "saturation": 0.86,
         "hatchCast": 0.6
-      }
+      },
+      "surfaces": { "snow": 0.92 },
+      "precipitation": { "kind": "neige", "share": 1 }
     }
   }
 }

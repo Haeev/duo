@@ -292,3 +292,12 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Dents de scie le long d'une crête: normales lissées à travers la crête (la normale moyenne dit « au soleil » sur le versant à l'ombre, la carte d'ombre tranche triangle par triangle). Couper la normale à la crête: chaque copie du sommet prend celle de sa face.
 - Un talus qui doit se fondre dans le sol: lui donner la nature du sol (`KIND.ground`, morceau 0): teinte et matière de la carte du sol, aucun trait avec le pré. Classer par face (triangles), pas par sommet: les sommets du pied appartiennent à la face.
 - Un grand modèle drapé (coteau) ne remplit pas sa boîte: relevé de hauteurs par cases (dessus du volume) et rayon marché par demi-cases. Sans marge horizontale (elle effacerait le coteau sous les pieds de qui marche dessus); les cases plus basses que les épaules ne comptent pas.
+
+## Saisons et météo (2026-12-04, `encre/ambiances.json` `surfaces`, `precipitations.ts`)
+
+- L'Atelier force déjà le moment: `voir --saison printemps|ete|automne|hiver --meteo clair|couvert|pluie|brume|neige|orage`; le vrai moteur dessine (précipitations comprises). Les champs d'une fiche d'ambiance par heure n'héritent que de la même heure de la mère: ce qui est constant sur la journée (surfaces de saison) se range au niveau de la fiche.
+- Quadrilatère d'un trait bâti le long d'une direction d'écran (`n = (-t.y, t.x)`): l'ordre des coins s'inverse, il est éliminé comme face arrière. `side: DoubleSide`, toujours, pour des particules orientées.
+- Écrire dans la cible à deux sorties sans toucher à l'image du contour: `NormalBlending` et `gAux = vec4(0.0)` (alpha nul: l'image garde ce qui est dessous), quelle que soit l'opacité de la couleur.
+- Variation par objet sans attribut de plus: `fract(vMeta.y * 0.618)` (numéro de pièce, déjà tourné d'une place à l'autre); par pierre d'un dallage: `vMeta.w` (numéro de morceau).
+- Une pièce d'un grand lieu ne montre rien du dehors (fond uni): un réglage du dehors peut se fondre sur la part du dedans sans rien faire disparaître à l'écran.
+- Mesurer la surface couverte par des particules animées: deux captures au même réglage, différence seuillée, moins la même différence par temps clair (feuillage qui bouge), divisée par deux.
