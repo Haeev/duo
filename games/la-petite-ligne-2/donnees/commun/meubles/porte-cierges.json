@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "porte-cierges",
+  "name": "Porte-cierges",
+  "model": "votive-stand",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "appoint"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "malle-de-voyage",
+  "name": "Malle de voyage",
+  "model": "travel-trunk",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [
+    {
+      "brick": "store",
+      "slots": 12
+    }
+  ],
+  "placement": {
+    "family": "coffre"
+  }
+}

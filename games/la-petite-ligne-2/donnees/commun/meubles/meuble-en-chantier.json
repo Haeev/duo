@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "meuble-en-chantier",
+  "name": "Meuble en chantier",
+  "model": "unfinished-cabinet",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "coffre"
+  }
+}
