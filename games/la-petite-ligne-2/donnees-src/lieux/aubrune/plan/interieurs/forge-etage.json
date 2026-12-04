@@ -1,0 +1,37 @@
+{
+ "schema": 1,
+ "id": "forge-etage",
+ "batiment": "forge",
+ "nom": "la chambre de Mado (étage de la forge)",
+ "largeur": 5,
+ "hauteur": 5,
+ "niveau": 1,
+ "annexe": {"x": 210, "y": 210},
+ "note": "étage carré au-dessus de la forge (décision du client, 2026-12-04): on y arrive par la porte de la cage d'escalier, au mur est, côté nord, à côté du conduit; le conduit maçonné du foyer traverse la chambre au milieu du mur nord et la chauffe; une fenêtre au sud, sur la Grand-Route",
+ "pieces": [
+  ["chambre", [0, 0, 5, 5]]
+ ],
+ "fonctions": {
+  "chambre": ["chambre", "salle-d-eau"]
+ },
+ "cloisons": [
+  [2, 0, 1, 1]
+ ],
+ "meubles": [
+  {"id": "mado-lit", "type": "lit-simple", "x": 1.5, "y": 1, "rotation": 0, "pourquoi": "le lit de Mado tête au mur nord, son flanc contre le conduit maçonné du foyer, qui tiédit le mur toute la nuit; du côté opposé à la porte de l'escalier"},
+  {"id": "forge-etage-lampe", "type": "lampe-a-petrole", "x": 0.5, "y": 0.5, "rotation": 0, "on": "forge-etage-chevet", "pourquoi": "la lampe de chevet de Mado"},
+  {"id": "forge-etage-baquet", "type": "baquet", "x": 4.5, "y": 1.5, "rotation": 3, "pourquoi": "de quoi se laver: le baquet contre le mur est, en haut de l'escalier, où l'on monte l'eau du tonnelet d'en bas; le conduit tout proche tiédit le coin"},
+  {"id": "forge-etage-armoire", "type": "armoire", "x": 4.5, "y": 2.5, "rotation": 3, "pourquoi": "l'armoire de Mado contre le mur est, façade vers le lit; aucune fenêtre de ce côté (la cage d'escalier est derrière)"},
+  {"id": "forge-etage-chevet", "type": "caisse", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "une caisse de fers vidée sert de table de nuit à la tête du lit, côté mur"}
+ ],
+ "points": [
+  {"id": "mado-lit-p", "x": 0.5, "y": 1.5, "role": "lit", "qui": "Mado"}
+ ],
+ "porte": null,
+ "escaliers": [
+  {"x": 4.5, "y": 0.5, "vers": "forge", "regard": 3}
+ ],
+ "jeu": {
+  "windows": [{"side": "sud", "at": 2.5}]
+ }
+}

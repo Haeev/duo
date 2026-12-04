@@ -222,3 +222,13 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - `controler_plan.py` (`controler_fetes`) tient tout objet du dehors à `when` pour un décor de fête: il exige un événement et interdit points (`insectes-*` compris), nœuds, portes et leurs deux cases devant, bâtiment. `tests/meubles-conditionnes.test.ts` compte les absents d'un jour ordinaire (filtre `fete-`).
 - `--acte 3` de `voir` pose les faits des actes 1 et 2 (`playPastActs`); `--acte 4` ceux de l'acte 3. Les fenêtres du café et de l'école sont éclairées le soir dès l'acte 1: l'éclairage ne suit pas l'arrivée des habitants.
 - Le contrôle de cohérence du dehors ne sait pas que deux meubles à conditions contraires ne coexistent pas (alerte de dégagement): décaler la touffe plutôt que de l'accepter.
+
+## Étage et escalier d'un intérieur (forge de Mado, vérifié le 2026-12-04)
+
+- Un étage = un intérieur `niveau: 1` (fichier de `plan/interieurs/`, id ajouté à `interieurs` de `lieu.json`, annexe libre sous le dehors, nom de 40 caractères au plus) et un escalier de chaque côté (`vers`); les deux cases peuvent différer. Le point de lit (`role: lit`) se pose à la main, à côté du lit, dans la même pièce; `home` de l'habitant = ce point, nuit `bed: <id du lit>`.
+- Le rendu dessine un escalier dont le dos touche un mur debout comme une PORTE dans ce mur (paillasson compris); une trappe au sol seulement si le mur derrière est coupé. Concevoir la volée derrière ce mur (cage accolée), portes en bas et en haut aux deux bouts de la cage: une volée droite de 3,3 m ne tient pas entre deux portes à 3 m l'une de l'autre.
+- `controler_plan.py`: un escalier dans un coin à côté de la porte d'entrée échoue au passage de 2 m (la case de porte n'est pas libre); il faut un bloc 2 x 2 libre touchant une case voisine de l'escalier. Le conduit en cloison devant l'arrivée d'un escalier d'étage n'est pas relevé.
+- Une cloison se dessine en muret bas (un conduit de cheminée en cloison ressemble à un banc). `jeu.windows` dans l'intérieur fixe les fenêtres; sans lui, le rendu en ouvre là où plus rien de haut ne touche le mur.
+- Ajouter un intérieur casse `tests/coherence.test.ts` (nombre d'intérieurs); `tests/atelier-journee.test.ts` (porte fermée) s'appuie sur un habitant qui dort `indoors`. Le relevé `pnpm coherence aubrune --releve` et `pnpm atelier catalogue --index` sont à relancer (poses comptées).
+- Toute fiche à brique `craft` d'un même `station` offre tous les plans de ce poste: un établi de forge au poste `workbench` fabrique des meubles de bois. Le « plan-de-travail » de Basile porte la brique `cook`, pas `craft`.
+- Barnabé est le mari de Mado dans les textes (`barnabe-arrivee`): toute décision de logis les concernant touche l'écriture.

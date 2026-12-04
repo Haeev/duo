@@ -25,7 +25,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tablette` | Tablette | table | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
 | `table-de-chevet-miel` | Table de chevet miel | chevet | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
 | `table-de-chevet-sauge` | Table de chevet sauge | chevet | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 0 | 0 |
-| `armoire` | Armoire | armoire | 0,99 x 0,61 x 1,95 | 1 x 1 | store | 5 | 0 |
+| `armoire` | Armoire | armoire | 0,99 x 0,61 x 1,95 | 1 x 1 | store | 6 | 0 |
 | `etagere-miel` | Étagère miel | armoire | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 0 | 1 |
 | `etagere-sauge` | Étagère sauge | armoire | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 0 | 1 |
 | `vaisselier` | Vaisselier | armoire | 1,38 x 0,5 x 2,1 | 2 x 1 | - | 1 | 1 |
@@ -38,7 +38,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `four` | Four | cuisson | 0,92 x 0,94 x 1,95 | 1 x 1 | cook | 2 | 0 |
 | `rechaud` | Réchaud | cuisson | 0,66 x 0,58 x 0,9 | 1 x 1 | cook | 2 | 0 |
 | `poele` | Poêle à bois | chauffage | 0,56 x 0,77 x 2,42 | 1 x 1 | - | 3 | 1 |
-| `etabli` | Établi | plan-de-travail | 1,91 x 0,82 x 0,97 | 2 x 1 | craft | 0 | 0 |
+| `etabli` | Établi | plan-de-travail | 1,91 x 0,82 x 0,97 | 2 x 1 | craft | 1 | 0 |
 | `plan-de-travail` | Plan de travail | plan-de-travail | 1,87 x 0,62 x 1 | 2 x 1 | cook | 5 | 0 |
 | `enclume` | Forge | poste | 0,68 x 0,67 x 0,86 | 1 x 1 | craft | 1 | 0 |
 | `meule` | Meule | poste | 0,6 x 0,75 x 1,04 | 1 x 1 | craft | 0 | 0 |
@@ -61,9 +61,9 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `banquette` | Couchette | lit | 1 x 2 x 1,15 | 1 x 2 | sleep | 0 | 0 |
 | `lit-double` | Lit double | lit | 1,51 x 2 x 0,95 | 2 x 2 | sleep | 1 | 0 |
 | `lit-double-essai` | Lit double | lit | sans modèle | 2 x 2 | sleep | 0 | 1 |
-| `lit-simple` | Lit simple | lit | 1 x 2,01 x 0,95 | 1 x 2 | sleep | 6 | 0 |
+| `lit-simple` | Lit simple | lit | 1 x 2,01 x 0,95 | 1 x 2 | sleep | 7 | 0 |
 | `baignoire` | Baignoire sur pieds | toilette | 1,5 x 0,72 x 0,81 | 2 x 1 | relieve | 0 | 0 |
-| `baquet` | Baquet | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | relieve | 1 | 0 |
+| `baquet` | Baquet | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | relieve | 2 | 0 |
 | `baquet-de-lessive` | Baquet de lessive | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | - | 3 | 0 |
 | `baquet-essai` | Baquet | toilette | sans modèle | 1 x 1 | relieve | 0 | 1 |
 | `miroir` | Miroir sur pied | miroir | 0,85 x 0,47 x 1,64 | 1 x 1 | mirror | 2 | 0 |
@@ -88,7 +88,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `bouquet` | Bouquet des champs | objet-pose | 0,26 x 0,23 x 0,53 | 1 x 1 | - | 5 | 0 |
 | `corbeille-de-pain` | Corbeille de pain | objet-pose | 0,43 x 0,32 x 0,17 | 1 x 1 | - | 5 | 0 |
 | `journal` | Journal | objet-pose | 0,34 x 0,27 x 0,01 | 1 x 1 | - | 6 | 0 |
-| `lampe-a-petrole` | Lampe à pétrole | objet-pose | 0,17 x 0,14 x 0,38 | 1 x 1 | - | 9 | 0 |
+| `lampe-a-petrole` | Lampe à pétrole | objet-pose | 0,17 x 0,14 x 0,38 | 1 x 1 | - | 10 | 0 |
 | `lampe-de-table` | Lampe de table | objet-pose | 0,32 x 0,32 x 0,44 | 1 x 1 | - | 4 | 0 |
 | `lampe-essai` | Lampe à pétrole | objet-pose | sans modèle | 1 x 1 | - | 0 | 1 |
 | `pendule` | Pendule | objet-pose | 0,41 x 0,17 x 0,41 | 1 x 1 | - | 1 | 0 |
@@ -104,7 +104,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tapis-rond` | Tapis rond tressé | tapis | 1,8 x 1,76 x 0,01 | 2 x 2 | - | 5 | 0 |
 | `balai` | Balai | appoint | 0,24 x 0,24 x 1,4 | 1 x 1 | - | 13 | 0 |
 | `buches-d-interieur` | Bûches rangées | appoint | 0,63 x 0,58 x 0,56 | 1 x 1 | - | 15 | 0 |
-| `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 12 | 0 |
+| `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 13 | 0 |
 | `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,36 | 1 x 1 | - | 11 | 0 |
 | `panier-a-linge` | Panier à linge | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | - | 14 | 0 |
 | `seau` | Seau | appoint | 0,31 x 0,3 x 0,41 | 1 x 1 | - | 21 | 0 |

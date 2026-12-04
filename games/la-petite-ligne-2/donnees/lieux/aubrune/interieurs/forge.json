@@ -16,8 +16,8 @@
       "y": 1.6
     },
     "mado-etabli": {
-      "x": 3.5,
-      "y": 2.5
+      "x": 1.5,
+      "y": 1.5
     }
   },
   "objects": [
@@ -33,17 +33,17 @@
       "id": "forge-haches",
       "type": "ratelier-de-la-forge",
       "x": 4.5,
-      "y": 2.5,
+      "y": 1.5,
       "rotation": 3,
-      "pourquoi": "le râtelier des outils forgés contre le mur est, face à la pièce: on choisit sans passer derrière le foyer"
+      "pourquoi": "le râtelier des outils forgés contre le mur est, face à la pièce et au foyer: on choisit sans passer derrière le feu; plus au sud, il fermerait le passage de la porte à l'escalier"
     },
     {
       "id": "forge-coffre",
       "type": "coffre",
       "x": 0.5,
-      "y": 2.5,
+      "y": 3.5,
       "rotation": 1,
-      "pourquoi": "le coffre de Mado contre le mur ouest, à mi-pièce, hors du passage de la porte au foyer"
+      "pourquoi": "le coffre de Mado contre le mur ouest, au bout de l'établi, façade vers la pièce et hors du passage de la porte au foyer"
     },
     {
       "id": "forge-fers",
@@ -65,9 +65,9 @@
       "id": "forge-outils",
       "type": "etagere-murale",
       "x": 4.5,
-      "y": 1.5,
+      "y": 0.5,
       "rotation": 3,
-      "pourquoi": "les pinces et les marteaux au mur est, au-dessus du râtelier"
+      "pourquoi": "les pinces et les marteaux au mur est, dans le coin nord-est à portée du foyer; plus au sud, le râtelier (1,45 m) les cacherait"
     },
     {
       "id": "forge-seau",
@@ -89,56 +89,64 @@
       "id": "forge-tonnelet",
       "type": "tonnelet",
       "x": 0.5,
-      "y": 3.5,
+      "y": 0.5,
       "rotation": 0,
-      "pourquoi": "la réserve d'eau, près du coffre"
+      "pourquoi": "la réserve d'eau dans le coin nord-ouest, sous l'étagère des fers, à côté du seau de trempe qu'elle remplit"
     },
     {
       "id": "forge-balai",
       "type": "balai",
-      "x": 0.5,
+      "x": 1.5,
       "y": 4.5,
       "rotation": 0,
-      "pourquoi": "à côté de la porte"
+      "pourquoi": "à côté de la porte, côté ouest, contre le mur sud"
     },
     {
       "id": "forge-fers-neufs",
       "type": "caisse",
       "x": 4.5,
-      "y": 3.5,
+      "y": 0.5,
       "rotation": 0,
-      "pourquoi": "la caisse des fers neufs, sous le râtelier"
+      "pourquoi": "la caisse des fers neufs dans le coin nord-est, sous l'étagère des pinces, à côté du râtelier où ils se vendent"
     },
     {
       "id": "forge-tonneau",
       "type": "tonneau",
-      "x": 4.5,
+      "x": 0.5,
       "y": 4.5,
       "rotation": 0,
-      "pourquoi": "l'eau de pluie où l'on remplit le seau de trempe"
+      "pourquoi": "l'eau de pluie où l'on remplit le seau de trempe, dans le coin sud-ouest près de la porte: le seau se remplit en deux pas"
     },
     {
       "id": "forge-tabouret",
       "type": "tabouret-de-ferme",
-      "x": 3.5,
-      "y": 3.5,
-      "rotation": 0,
-      "pourquoi": "le tabouret où Mado s'assied pour ferrer, à côté de son poste de l'établi, hors du chemin de la porte au foyer et sans fermer les coins"
+      "x": 1.5,
+      "y": 2.5,
+      "rotation": 3,
+      "pourquoi": "le tabouret bas de Mado à côté de l'établi: elle s'y assied pour ferrer et pour limer les petites pièces, hors de l'allée de la porte au foyer"
     },
     {
       "id": "forge-lampe",
       "type": "lampe-a-petrole",
       "x": 0.5,
-      "y": 2.25,
+      "y": 3.25,
       "rotation": 1,
       "on": "forge-coffre",
       "pourquoi": "la lampe de Mado sur le coffre: la forge est sombre hors du foyer"
     },
     {
+      "id": "forge-etabli",
+      "type": "etabli",
+      "x": 0.5,
+      "y": 2,
+      "rotation": 1,
+      "pourquoi": "l'établi sous la fenêtre ouest: la lumière du jour tombe sur l'étau et la lime; à 1,5 m du foyer et du seau de trempe, dos au mur derrière lequel est l'enclume, hors de l'allée de la porte au foyer"
+    },
+    {
       "id": "forge-clous",
       "type": "boites-a-provisions",
       "x": 0.5,
-      "y": 2.65,
+      "y": 3.65,
       "rotation": 1,
       "on": "forge-coffre",
       "pourquoi": "les boîtes de clous à ferrer"
@@ -150,7 +158,19 @@
       "y": 4.5,
       "facing": 2,
       "to": "porte-forge"
+    },
+    "forge-esc-forge-etage": {
+      "x": 4.5,
+      "y": 4.5,
+      "facing": 3,
+      "to": "forge-etage-esc-forge"
     }
   },
-  "pourquoi": "foyer au nord sous la hotte; l'enclume est dehors, sous l'auvent"
+  "pourquoi": "foyer au nord sous la hotte; l'enclume est dehors, sous l'auvent; l'établi sous la fenêtre ouest; la porte de l'escalier de Mado au mur est, côté sud: la volée droite monte vers le nord dans une cage d'un mètre accolée au pignon est (à construire au modèle)",
+  "windows": [
+    {
+      "side": "ouest",
+      "at": 2.5
+    }
+  ]
 }

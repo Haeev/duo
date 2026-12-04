@@ -8328,7 +8328,7 @@
           "x": 2.5,
           "y": 1,
           "rotation": 0,
-          "pourquoi": "le second lit de la pension, à côté du premier: les deux joueurs dorment dans la même chambre"
+          "pourquoi": "le second lit de la pension, à côté du premier: les deux joueurs y dorment le premier soir; dès l'acte 3, Barnabé le loue à Odette (décision du client: il loge chez un voisin, Mado a l'étage de la forge)"
         },
         {
           "id": "odette-lit",
@@ -8862,18 +8862,18 @@
           "type": "ratelier-de-la-forge",
           "modele": "ratelier-forge",
           "x": 4.5,
-          "y": 2.5,
+          "y": 1.5,
           "rotation": 3,
-          "pourquoi": "le râtelier des outils forgés contre le mur est, face à la pièce: on choisit sans passer derrière le foyer"
+          "pourquoi": "le râtelier des outils forgés contre le mur est, face à la pièce et au foyer: on choisit sans passer derrière le feu; plus au sud, il fermerait le passage de la porte à l'escalier"
         },
         {
           "id": "forge-coffre",
           "type": "coffre",
           "modele": "chest",
           "x": 0.5,
-          "y": 2.5,
+          "y": 3.5,
           "rotation": 1,
-          "pourquoi": "le coffre de Mado contre le mur ouest, à mi-pièce, hors du passage de la porte au foyer"
+          "pourquoi": "le coffre de Mado contre le mur ouest, au bout de l'établi, façade vers la pièce et hors du passage de la porte au foyer"
         },
         {
           "id": "forge-fers",
@@ -8898,9 +8898,9 @@
           "type": "etagere-murale",
           "modele": "wall-shelf",
           "x": 4.5,
-          "y": 1.5,
+          "y": 0.5,
           "rotation": 3,
-          "pourquoi": "les pinces et les marteaux au mur est, au-dessus du râtelier"
+          "pourquoi": "les pinces et les marteaux au mur est, dans le coin nord-est à portée du foyer; plus au sud, le râtelier (1,45 m) les cacherait"
         },
         {
           "id": "forge-seau",
@@ -8925,62 +8925,71 @@
           "type": "tonnelet",
           "modele": "small-keg",
           "x": 0.5,
-          "y": 3.5,
+          "y": 0.5,
           "rotation": 0,
-          "pourquoi": "la réserve d'eau, près du coffre"
+          "pourquoi": "la réserve d'eau dans le coin nord-ouest, sous l'étagère des fers, à côté du seau de trempe qu'elle remplit"
         },
         {
           "id": "forge-balai",
           "type": "balai",
           "modele": "broom",
-          "x": 0.5,
+          "x": 1.5,
           "y": 4.5,
           "rotation": 0,
-          "pourquoi": "à côté de la porte"
+          "pourquoi": "à côté de la porte, côté ouest, contre le mur sud"
         },
         {
           "id": "forge-fers-neufs",
           "type": "caisse",
           "modele": "crate",
           "x": 4.5,
-          "y": 3.5,
+          "y": 0.5,
           "rotation": 0,
-          "pourquoi": "la caisse des fers neufs, sous le râtelier"
+          "pourquoi": "la caisse des fers neufs dans le coin nord-est, sous l'étagère des pinces, à côté du râtelier où ils se vendent"
         },
         {
           "id": "forge-tonneau",
           "type": "tonneau",
           "modele": "barrel",
-          "x": 4.5,
+          "x": 0.5,
           "y": 4.5,
           "rotation": 0,
-          "pourquoi": "l'eau de pluie où l'on remplit le seau de trempe"
+          "pourquoi": "l'eau de pluie où l'on remplit le seau de trempe, dans le coin sud-ouest près de la porte: le seau se remplit en deux pas"
         },
         {
           "id": "forge-tabouret",
           "type": "tabouret-de-ferme",
           "modele": "stool-farm",
-          "x": 3.5,
-          "y": 3.5,
-          "rotation": 0,
-          "pourquoi": "le tabouret où Mado s'assied pour ferrer, à côté de son poste de l'établi, hors du chemin de la porte au foyer et sans fermer les coins"
+          "x": 1.5,
+          "y": 2.5,
+          "rotation": 3,
+          "pourquoi": "le tabouret bas de Mado à côté de l'établi: elle s'y assied pour ferrer et pour limer les petites pièces, hors de l'allée de la porte au foyer"
         },
         {
           "id": "forge-lampe",
           "type": "lampe-a-petrole",
           "modele": "oil-lamp",
           "x": 0.5,
-          "y": 2.25,
+          "y": 3.25,
           "rotation": 1,
           "on": "forge-coffre",
           "pourquoi": "la lampe de Mado sur le coffre: la forge est sombre hors du foyer"
+        },
+        {
+          "id": "forge-etabli",
+          "type": "etabli",
+          "modele": "etabli",
+          "x": 0.5,
+          "y": 2,
+          "rotation": 1,
+          "pourquoi": "l'établi sous la fenêtre ouest: la lumière du jour tombe sur l'étau et la lime; à 1,5 m du foyer et du seau de trempe, dos au mur derrière lequel est l'enclume, hors de l'allée de la porte au foyer"
         },
         {
           "id": "forge-clous",
           "type": "boites-a-provisions",
           "modele": "tin-canisters",
           "x": 0.5,
-          "y": 2.65,
+          "y": 3.65,
           "rotation": 1,
           "on": "forge-coffre",
           "pourquoi": "les boîtes de clous à ferrer"
@@ -8988,11 +8997,74 @@
       ],
       "points": [
         { "id": "mado-foyer", "x": 2.5, "y": 1.6, "role": "poste", "qui": "Mado" },
-        { "id": "mado-etabli", "x": 3.5, "y": 2.5, "role": "poste", "qui": "Mado" }
+        { "id": "mado-etabli", "x": 1.5, "y": 1.5, "role": "poste", "qui": "Mado" }
       ],
       "porte": [2.5, 4.5, 2],
-      "escaliers": [],
-      "note": "foyer au nord sous la hotte; l'enclume est dehors, sous l'auvent"
+      "escaliers": [{ "x": 4.5, "y": 4.5, "vers": "forge-etage", "regard": 3 }],
+      "note": "foyer au nord sous la hotte; l'enclume est dehors, sous l'auvent; l'établi sous la fenêtre ouest; la porte de l'escalier de Mado au mur est, côté sud: la volée droite monte vers le nord dans une cage d'un mètre accolée au pignon est (à construire au modèle)"
+    },
+    {
+      "id": "forge-etage",
+      "batiment": "forge",
+      "nom": "la chambre de Mado (étage de la forge)",
+      "largeur": 5,
+      "hauteur": 5,
+      "surface_m2": 25,
+      "niveau": 1,
+      "pieces": [["chambre", [0, 0, 5, 5]]],
+      "cloisons": [[2, 0, 1, 1]],
+      "meubles": [
+        {
+          "id": "mado-lit",
+          "type": "lit-simple",
+          "modele": "bed-single",
+          "x": 1.5,
+          "y": 1,
+          "rotation": 0,
+          "pourquoi": "le lit de Mado tête au mur nord, son flanc contre le conduit maçonné du foyer, qui tiédit le mur toute la nuit; du côté opposé à la porte de l'escalier"
+        },
+        {
+          "id": "forge-etage-lampe",
+          "type": "lampe-a-petrole",
+          "modele": "oil-lamp",
+          "x": 0.5,
+          "y": 0.5,
+          "rotation": 0,
+          "on": "forge-etage-chevet",
+          "pourquoi": "la lampe de chevet de Mado"
+        },
+        {
+          "id": "forge-etage-baquet",
+          "type": "baquet",
+          "modele": "wash-tub",
+          "x": 4.5,
+          "y": 1.5,
+          "rotation": 3,
+          "pourquoi": "de quoi se laver: le baquet contre le mur est, en haut de l'escalier, où l'on monte l'eau du tonnelet d'en bas; le conduit tout proche tiédit le coin"
+        },
+        {
+          "id": "forge-etage-armoire",
+          "type": "armoire",
+          "modele": "wardrobe",
+          "x": 4.5,
+          "y": 2.5,
+          "rotation": 3,
+          "pourquoi": "l'armoire de Mado contre le mur est, façade vers le lit; aucune fenêtre de ce côté (la cage d'escalier est derrière)"
+        },
+        {
+          "id": "forge-etage-chevet",
+          "type": "caisse",
+          "modele": "crate",
+          "x": 0.5,
+          "y": 0.5,
+          "rotation": 0,
+          "pourquoi": "une caisse de fers vidée sert de table de nuit à la tête du lit, côté mur"
+        }
+      ],
+      "points": [{ "id": "mado-lit-p", "x": 0.5, "y": 1.5, "role": "lit", "qui": "Mado" }],
+      "porte": null,
+      "escaliers": [{ "x": 4.5, "y": 0.5, "vers": "forge", "regard": 3 }],
+      "note": "étage carré au-dessus de la forge (décision du client, 2026-12-04): on y arrive par la porte de la cage d'escalier, au mur est, côté nord, à côté du conduit; le conduit maçonné du foyer traverse la chambre au milieu du mur nord et la chauffe; une fenêtre au sud, sur la Grand-Route"
     },
     {
       "id": "atelier-basile",
