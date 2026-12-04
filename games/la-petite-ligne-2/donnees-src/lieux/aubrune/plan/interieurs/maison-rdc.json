@@ -26,9 +26,8 @@
  "meubles": [
   {"id": "maison-cuisiniere", "type": "cuisiniere", "x": 9.5, "y": 6.5, "rotation": 2, "pourquoi": "contre le mur sud, façade vers la pièce: les feux au fond de la salle commune, loin de la porte; elle remplace le réchaud quand la cuisine est refaite", "jeu": {"when": [{"type": "remembered", "key": "aubrune.maison-du-garde.cuisine"}]}},
   {"id": "maison-plan", "type": "plan-de-travail", "x": 8, "y": 6.5, "rotation": 2, "pourquoi": "le plan de travail à côté de la cuisinière, contre le mur sud, façade vers la pièce", "jeu": {"when": [{"type": "remembered", "key": "aubrune.maison-du-garde.cuisine"}]}},
-  {"id": "maison-table", "type": "table-a-manger", "x": 7, "y": 0.5, "rotation": 0, "pourquoi": "la table contre le mur nord, près de la porte: une chaise au bout, une devant; au milieu de la salle, 2 m libres de la porte au refend"},
-  {"id": "maison-chaise-1", "type": "chaise", "x": 8.5, "y": 0.5, "rotation": 3, "pourquoi": "la chaise du bout de table, côté porte"},
-  {"id": "maison-chaise-2", "type": "chaise", "x": 6.5, "y": 1.5, "rotation": 2, "pourquoi": "la chaise devant la table, dos à la salle"},
+  {"id": "maison-table", "type": "table-a-manger", "x": 9, "y": 0.5, "rotation": 0, "pourquoi": "la table contre le mur nord, bout est près de la porte, bout ouest à un mètre du baquet: au milieu de la salle, 2 m libres de la porte au refend"},
+  {"id": "maison-chaise-1", "type": "chaise", "x": 7.5, "y": 0.5, "rotation": 1, "pourquoi": "la chaise du bout de table, côté refend, face à la table; la place du bout côté porte est dans le dégagement de la porte"},
   {"id": "lit-de-la-maison", "type": "lit-double", "x": 9, "y": 4, "rotation": 3, "pourquoi": "le lit double contre le mur est, tête au mur, entre la table et les feux: au début on dort dans la salle, la chambre est en ruine"},
   {"id": "maison-armoire", "type": "armoire", "x": 4.5, "y": 0.5, "rotation": 0, "pourquoi": "l'armoire de la chambre, contre le mur nord, près du refend: on la trouve en entrant dans la chambre"},
   {"id": "maison-rechaud", "type": "rechaud", "x": 6.5, "y": 6.5, "rotation": 2, "pourquoi": "le réchaud de l'œuf au plat, contre le mur sud, façade vers la pièce: le premier feu de la maison, avant la cuisinière"},
@@ -40,9 +39,9 @@
   {"id": "maison-rdc-tapis-de-sol", "type": "tapis-long", "x": 7.5, "y": 2.5, "rotation": 0, "pourquoi": "le passage de la porte vers la cuisine et le lit, là où l'on marche le plus"},
   {"id": "maison-rdc-balai", "type": "balai", "x": 3.5, "y": 0.5, "rotation": 0, "pourquoi": "le balai du déblayage, appuyé au mur nord de la chambre en ruine"},
   {"id": "maison-rdc-seau-gravats", "type": "seau", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "le seau des gravats de la chambre en ruine"},
-  {"id": "maison-rdc-lampe", "type": "lampe-a-petrole", "x": 7.42, "y": 0.3, "rotation": 0, "on": "maison-table", "pourquoi": "la lampe du repas, au bout de la table côté mur: on y mange et on y lit le soir"},
-  {"id": "maison-rdc-pain", "type": "corbeille-de-pain", "x": 6.95, "y": 0.38, "rotation": 0, "on": "maison-table", "pourquoi": "la miche du jour au milieu de la table"},
-  {"id": "maison-rdc-journal", "type": "journal", "x": 6.55, "y": 0.68, "rotation": 2, "on": "maison-table", "pourquoi": "le journal du matin, déplié devant la chaise"},
+  {"id": "maison-rdc-lampe", "type": "lampe-a-petrole", "x": 9.42, "y": 0.3, "rotation": 0, "on": "maison-table", "pourquoi": "la lampe du repas, au bout de la table côté mur: on y mange et on y lit le soir"},
+  {"id": "maison-rdc-pain", "type": "corbeille-de-pain", "x": 8.95, "y": 0.38, "rotation": 0, "on": "maison-table", "pourquoi": "la miche du jour au milieu de la table"},
+  {"id": "maison-rdc-journal", "type": "journal", "x": 8.55, "y": 0.68, "rotation": 2, "on": "maison-table", "pourquoi": "le journal du matin, déplié devant la chaise"},
   {"id": "maison-rdc-pots", "type": "pots-de-gres", "x": 8.77, "y": 6.65, "rotation": 3, "on": "maison-plan", "pourquoi": "la saumure et le cidre, au bout du plan de travail près de la cuisinière"},
   {"id": "maison-chantier-salle", "type": "ardoise-de-chantier", "x": 5.5, "y": 5.5, "rotation": 1, "when": [{"type": "not", "condition": {"type": "remembered", "key": "aubrune.maison-du-garde.salle"}}], "pourquoi": "contre la cloison ouest de la salle, au sud de l'escalier de l'étage, tournée vers l'est: on lit le devis depuis toute la salle, et le passage de 2 m reste libre de la porte au lit et aux escaliers (au milieu, elle le coupait); elle part quand la salle est faite"},
   {"id": "maison-chantier-cuisine", "type": "ardoise-de-chantier", "x": 7.5, "y": 6.5, "rotation": 2, "when": [{"type": "remembered", "key": "aubrune.maison-du-garde.salle"}, {"type": "not", "condition": {"type": "remembered", "key": "aubrune.maison-du-garde.cuisine"}}], "pourquoi": "contre le mur sud, là où Basile montera le plan de travail: elle marque l'emplacement de la cuisine et lui laisse la place une fois l'ouvrage fini"},
@@ -67,8 +66,6 @@
  },
  "exceptions": [
   {"regle": "fonction", "sujet": "chambre", "raison": "la chambre est en ruine au début: son lit est celui que les joueurs posent après l'avoir restaurée; en attendant, on dort dans la salle commune"},
-  {"regle": "portes", "sujet": "maison-chantier-salle", "raison": "l'ouverture de 1 m au sud de l'escalier n'est que le second passage entre la salle et la chambre: la route de la porte à la chambre, à la cave et à l'étage est l'ouverture de 2 m au nord, restée libre; l'ardoise part quand la salle est faite"},
-  {"regle": "appui", "sujet": "maison-du-garde.pose-1", "raison": "le baquet de départ est au milieu de la salle: c'est la seule place où la règle de pose du jeu (porte à 1,25 m, meubles fixes) lui permet d'être remis après avoir été rangé; son modèle va devenir un baquet rond d'une case, à replacer alors contre un mur"},
-  {"regle": "portes", "sujet": "maison-du-garde.pose-1", "raison": "même raison: la seule place de remise du baquet touche le mètre devant l'escalier de l'étage; le passage de 2 m reste libre de part et d'autre"}
+  {"regle": "portes", "sujet": "maison-chantier-salle", "raison": "l'ouverture de 1 m au sud de l'escalier n'est que le second passage entre la salle et la chambre: la route de la porte à la chambre, à la cave et à l'étage est l'ouverture de 2 m au nord, restée libre; l'ardoise part quand la salle est faite"}
  ]
 }

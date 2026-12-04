@@ -11,13 +11,7 @@
   "placeable": true,
   "series": null,
   "top": 0.75,
-  "bricks": [
-    {
-      "brick": "sit",
-      "seats": 2,
-      "restPerMinute": 4
-    }
-  ],
+  "bricks": [],
   "deco": {
     "layer": "floor",
     "surface": true,

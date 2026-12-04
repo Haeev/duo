@@ -3445,94 +3445,6 @@
       "acte": 1
     },
     {
-      "id": "panneau-1",
-      "type": null,
-      "modele": "fingerpost",
-      "x": 179.4,
-      "y": 105,
-      "rotation": 0,
-      "pourquoi": "panneau de carrefour: passage à niveau, Grand-Route, chemin du Moulin, le Gué",
-      "regarde": null,
-      "acte": 1
-    },
-    {
-      "id": "panneau-2",
-      "type": null,
-      "modele": "fingerpost",
-      "x": 256.4,
-      "y": 111.5,
-      "rotation": 0,
-      "pourquoi": "panneau de carrefour: rue de l'Église, venelle des Jardins",
-      "regarde": null,
-      "acte": 1
-    },
-    {
-      "id": "panneau-3",
-      "type": null,
-      "modele": "fingerpost",
-      "x": 185.6,
-      "y": 85,
-      "rotation": 0,
-      "pourquoi": "panneau de carrefour: chemin forestier, chemin de la Lisière",
-      "regarde": null,
-      "acte": 1
-    },
-    {
-      "id": "panneau-4",
-      "type": null,
-      "modele": "fingerpost",
-      "x": 185.6,
-      "y": 123.6,
-      "rotation": 0,
-      "pourquoi": "panneau de carrefour: chemin de la Berge, le Gué",
-      "regarde": null,
-      "acte": 1
-    },
-    {
-      "id": "panneau-5",
-      "type": null,
-      "modele": "fingerpost",
-      "x": 317,
-      "y": 111.6,
-      "rotation": 0,
-      "pourquoi": "panneau de carrefour: bout de la Grand-Route, chemin des Jardins, l'arrêt du car",
-      "regarde": null,
-      "acte": 1
-    },
-    {
-      "id": "panneau-6",
-      "type": null,
-      "modele": "fingerpost",
-      "x": 150,
-      "y": 105.4,
-      "rotation": 0,
-      "pourquoi": "panneau de carrefour: chemin du Moulin, portail du moulin",
-      "regarde": null,
-      "acte": 1
-    },
-    {
-      "id": "boite-lucie",
-      "type": null,
-      "modele": "letter-box",
-      "x": 248.4,
-      "y": 110.6,
-      "rotation": 2,
-      "pourquoi": "la boîte aux lettres du bourg, à la grille de Lucie, tournée vers la rue",
-      "regarde": null,
-      "acte": 1
-    },
-    {
-      "id": "boite-maison",
-      "type": null,
-      "modele": "letter-box",
-      "x": 179.6,
-      "y": 113.4,
-      "rotation": 1,
-      "pourquoi": "la boîte de la maison du garde, à côté de la porte, tournée vers la route: les lettres des habitants",
-      "regarde": null,
-      "acte": 1
-    },
-    {
       "id": "pompe-jardin",
       "type": "pompe",
       "modele": "water-pump",
@@ -6387,6 +6299,94 @@
       "acte": 1
     },
     {
+      "id": "panneau-1",
+      "type": "poteau-indicateur",
+      "modele": "fingerpost",
+      "x": 178.5,
+      "y": 104.5,
+      "rotation": 2,
+      "pourquoi": "au coin nord-ouest du carrefour de la route et de la Grand-Route, sur l'herbe hors de la chaussée et du chemin du Moulin; la façade au nord: qui descend du quai par le passage à niveau lit passage à niveau, Grand-Route, chemin du Moulin et le Gué en arrivant",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "panneau-2",
+      "type": "poteau-indicateur",
+      "modele": "fingerpost",
+      "x": 257.6,
+      "y": 112.1,
+      "rotation": 2,
+      "pourquoi": "sur l'herbe qui borde la Grand-Route au sud, contre l'entrée de la venelle des Jardins (carrefour gr6, en face de la rue de l'Église); la façade au nord, vers la rue que l'on suit; à 1 m du tonneau du café, sans le chevaucher",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "panneau-3",
+      "type": "poteau-indicateur",
+      "modele": "fingerpost",
+      "x": 185.4,
+      "y": 89,
+      "rotation": 0,
+      "pourquoi": "au coin nord-est du carrefour (n0) entre le chemin forestier et le chemin de la Lisière, sur l'herbe hors des deux chemins; la façade au sud: on le lit en montant du village; il était 4 m plus haut, sur le chemin forestier, loin de tout embranchement",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "panneau-4",
+      "type": "poteau-indicateur",
+      "modele": "fingerpost",
+      "x": 185.2,
+      "y": 124.4,
+      "rotation": 2,
+      "pourquoi": "au coin nord-est du carrefour de la route et du chemin de la Berge (bg), sur l'herbe juste au nord du chemin; la façade au nord: on le lit en descendant la route vers le gué",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "panneau-5",
+      "type": "poteau-indicateur",
+      "modele": "fingerpost",
+      "x": 313,
+      "y": 112,
+      "rotation": 2,
+      "pourquoi": "au bout de la Grand-Route, sur l'herbe au sud de la chaussée, à l'ouest de l'entrée du chemin des Jardins; la façade au nord: on le lit en arrivant de l'ouest au bout du bourg; il était dans le sous-bois, de l'autre côté du chemin",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "panneau-6",
+      "type": "poteau-indicateur",
+      "modele": "fingerpost",
+      "x": 149.4,
+      "y": 106.3,
+      "rotation": 1,
+      "pourquoi": "à l'angle du chemin du Moulin et du portail du moulin (mg), sur l'herbe au nord du chemin; la façade à l'est: on le lit en arrivant du bourg vers le moulin; il était 2 m plus au nord, au milieu du pré",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "boite-lucie",
+      "type": "boite-aux-lettres",
+      "modele": "letter-box",
+      "x": 248.4,
+      "y": 110.6,
+      "rotation": 2,
+      "pourquoi": "la boîte aux lettres du bourg, au coin nord-est de la maison de Lucie, sur le bord de la rue, à 2,4 m de sa porte; la façade au nord, vers la rue où passe le facteur",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "boite-maison",
+      "type": "boite-aux-lettres",
+      "modele": "letter-box",
+      "x": 179.6,
+      "y": 113.4,
+      "rotation": 1,
+      "pourquoi": "la boîte de la maison du garde, contre son mur est, à 2 m au nord de la porte, tournée vers la route: les lettres des habitants",
+      "regarde": null,
+      "acte": 1
+    },
+    {
       "id": "panneau-commande",
       "type": "panneau-d-affichage",
       "modele": "chalk-board",
@@ -7073,12 +7073,12 @@
         },
         {
           "id": "halte-guichet",
-          "type": null,
+          "type": "guichet-de-halte",
           "modele": "comptoir",
           "x": 5.5,
           "y": 2,
-          "rotation": 1,
-          "pourquoi": "le guichet sépare la salle des pas perdus du bureau: Firmin vend les billets d'un côté, les voyageurs restent de l'autre"
+          "rotation": 3,
+          "pourquoi": "le guichet sépare la salle des pas perdus du bureau: Firmin vend les billets à l'est, côté bureau; la façade (le dessus de zinc, côté client) regarde donc l'ouest, vers les voyageurs"
         },
         {
           "id": "halte-bureau",
@@ -7269,28 +7269,19 @@
           "id": "maison-table",
           "type": "table-a-manger",
           "modele": "table-farm",
-          "x": 7,
+          "x": 9,
           "y": 0.5,
           "rotation": 0,
-          "pourquoi": "la table contre le mur nord, près de la porte: une chaise au bout, une devant; au milieu de la salle, 2 m libres de la porte au refend"
+          "pourquoi": "la table contre le mur nord, bout est près de la porte, bout ouest à un mètre du baquet: au milieu de la salle, 2 m libres de la porte au refend"
         },
         {
           "id": "maison-chaise-1",
           "type": "chaise",
           "modele": "chair-farm",
-          "x": 8.5,
+          "x": 7.5,
           "y": 0.5,
-          "rotation": 3,
-          "pourquoi": "la chaise du bout de table, côté porte"
-        },
-        {
-          "id": "maison-chaise-2",
-          "type": "chaise",
-          "modele": "chair-farm",
-          "x": 6.5,
-          "y": 1.5,
-          "rotation": 2,
-          "pourquoi": "la chaise devant la table, dos à la salle"
+          "rotation": 1,
+          "pourquoi": "la chaise du bout de table, côté refend, face à la table; la place du bout côté porte est dans le dégagement de la porte"
         },
         {
           "id": "lit-de-la-maison",
@@ -7395,7 +7386,7 @@
           "id": "maison-rdc-lampe",
           "type": "lampe-a-petrole",
           "modele": "oil-lamp",
-          "x": 7.42,
+          "x": 9.42,
           "y": 0.3,
           "rotation": 0,
           "on": "maison-table",
@@ -7405,7 +7396,7 @@
           "id": "maison-rdc-pain",
           "type": "corbeille-de-pain",
           "modele": "bread-basket",
-          "x": 6.95,
+          "x": 8.95,
           "y": 0.38,
           "rotation": 0,
           "on": "maison-table",
@@ -7415,7 +7406,7 @@
           "id": "maison-rdc-journal",
           "type": "journal",
           "modele": "newspaper",
-          "x": 6.55,
+          "x": 8.55,
           "y": 0.68,
           "rotation": 2,
           "on": "maison-table",

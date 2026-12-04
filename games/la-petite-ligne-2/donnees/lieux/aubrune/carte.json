@@ -2709,6 +2709,70 @@
       "pourquoi": "la fanfare de la halte joue pour les trains: au bout du quai, au coin du passage à niveau et de la Grand-Route, face au quai; le quai (5 m, le train à quai) n'a pas la place de 4 x 3 m, la place a ses fêtes"
     },
     {
+      "id": "panneau-1",
+      "type": "poteau-indicateur",
+      "x": 178.5,
+      "y": 104.5,
+      "rotation": 2,
+      "pourquoi": "au coin nord-ouest du carrefour de la route et de la Grand-Route, sur l'herbe hors de la chaussée et du chemin du Moulin; la façade au nord: qui descend du quai par le passage à niveau lit passage à niveau, Grand-Route, chemin du Moulin et le Gué en arrivant"
+    },
+    {
+      "id": "panneau-2",
+      "type": "poteau-indicateur",
+      "x": 257.6,
+      "y": 112.1,
+      "rotation": 2,
+      "pourquoi": "sur l'herbe qui borde la Grand-Route au sud, contre l'entrée de la venelle des Jardins (carrefour gr6, en face de la rue de l'Église); la façade au nord, vers la rue que l'on suit; à 1 m du tonneau du café, sans le chevaucher"
+    },
+    {
+      "id": "panneau-3",
+      "type": "poteau-indicateur",
+      "x": 185.4,
+      "y": 89,
+      "rotation": 0,
+      "pourquoi": "au coin nord-est du carrefour (n0) entre le chemin forestier et le chemin de la Lisière, sur l'herbe hors des deux chemins; la façade au sud: on le lit en montant du village; il était 4 m plus haut, sur le chemin forestier, loin de tout embranchement"
+    },
+    {
+      "id": "panneau-4",
+      "type": "poteau-indicateur",
+      "x": 185.2,
+      "y": 124.4,
+      "rotation": 2,
+      "pourquoi": "au coin nord-est du carrefour de la route et du chemin de la Berge (bg), sur l'herbe juste au nord du chemin; la façade au nord: on le lit en descendant la route vers le gué"
+    },
+    {
+      "id": "panneau-5",
+      "type": "poteau-indicateur",
+      "x": 313,
+      "y": 112,
+      "rotation": 2,
+      "pourquoi": "au bout de la Grand-Route, sur l'herbe au sud de la chaussée, à l'ouest de l'entrée du chemin des Jardins; la façade au nord: on le lit en arrivant de l'ouest au bout du bourg; il était dans le sous-bois, de l'autre côté du chemin"
+    },
+    {
+      "id": "panneau-6",
+      "type": "poteau-indicateur",
+      "x": 149.4,
+      "y": 106.3,
+      "rotation": 1,
+      "pourquoi": "à l'angle du chemin du Moulin et du portail du moulin (mg), sur l'herbe au nord du chemin; la façade à l'est: on le lit en arrivant du bourg vers le moulin; il était 2 m plus au nord, au milieu du pré"
+    },
+    {
+      "id": "boite-lucie",
+      "type": "boite-aux-lettres",
+      "x": 248.4,
+      "y": 110.6,
+      "rotation": 2,
+      "pourquoi": "la boîte aux lettres du bourg, au coin nord-est de la maison de Lucie, sur le bord de la rue, à 2,4 m de sa porte; la façade au nord, vers la rue où passe le facteur"
+    },
+    {
+      "id": "boite-maison",
+      "type": "boite-aux-lettres",
+      "x": 179.6,
+      "y": 113.4,
+      "rotation": 1,
+      "pourquoi": "la boîte de la maison du garde, contre son mur est, à 2 m au nord de la porte, tournée vers la route: les lettres des habitants"
+    },
+    {
       "id": "panneau-commande",
       "type": "panneau-d-affichage",
       "x": 207.5,

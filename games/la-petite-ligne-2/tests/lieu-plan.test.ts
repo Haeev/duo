@@ -130,11 +130,11 @@ describe('plan d’Aubrune en données', () => {
 
     const glisse = appliquerOperations(
       plan,
-      [{ op: 'deplacer', dans: 'maison-rdc', id: 'maison-table', x: table.x + 1, y: table.y }],
+      [{ op: 'deplacer', dans: 'maison-rdc', id: 'maison-table', x: table.x - 1, y: table.y }],
       ctx,
     );
     expect(meubles(glisse).get('maison-rdc-lampe')).toMatchObject({
-      x: Math.round((lampe.x + 1) * 1000) / 1000,
+      x: Math.round((lampe.x - 1) * 1000) / 1000,
       y: lampe.y,
     });
 

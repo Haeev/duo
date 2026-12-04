@@ -74,26 +74,18 @@
     {
       "id": "maison-table",
       "type": "table-a-manger",
-      "x": 7,
+      "x": 9,
       "y": 0.5,
       "rotation": 0,
-      "pourquoi": "la table contre le mur nord, près de la porte: une chaise au bout, une devant; au milieu de la salle, 2 m libres de la porte au refend"
+      "pourquoi": "la table contre le mur nord, bout est près de la porte, bout ouest à un mètre du baquet: au milieu de la salle, 2 m libres de la porte au refend"
     },
     {
       "id": "maison-chaise-1",
       "type": "chaise",
-      "x": 8.5,
+      "x": 7.5,
       "y": 0.5,
-      "rotation": 3,
-      "pourquoi": "la chaise du bout de table, côté porte"
-    },
-    {
-      "id": "maison-chaise-2",
-      "type": "chaise",
-      "x": 6.5,
-      "y": 1.5,
-      "rotation": 2,
-      "pourquoi": "la chaise devant la table, dos à la salle"
+      "rotation": 1,
+      "pourquoi": "la chaise du bout de table, côté refend, face à la table; la place du bout côté porte est dans le dégagement de la porte"
     },
     {
       "id": "lit-de-la-maison",
@@ -186,7 +178,7 @@
     {
       "id": "maison-rdc-lampe",
       "type": "lampe-a-petrole",
-      "x": 7.42,
+      "x": 9.42,
       "y": 0.3,
       "rotation": 0,
       "on": "maison-table",
@@ -195,7 +187,7 @@
     {
       "id": "maison-rdc-pain",
       "type": "corbeille-de-pain",
-      "x": 6.95,
+      "x": 8.95,
       "y": 0.38,
       "rotation": 0,
       "on": "maison-table",
@@ -204,7 +196,7 @@
     {
       "id": "maison-rdc-journal",
       "type": "journal",
-      "x": 6.55,
+      "x": 8.55,
       "y": 0.68,
       "rotation": 2,
       "on": "maison-table",

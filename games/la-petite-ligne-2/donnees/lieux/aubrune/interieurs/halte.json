@@ -40,6 +40,14 @@
       "pourquoi": "le banc de la salle des pas perdus, contre le mur nord: on y attend le train au chaud, face à la porte"
     },
     {
+      "id": "halte-guichet",
+      "type": "guichet-de-halte",
+      "x": 5.5,
+      "y": 2,
+      "rotation": 3,
+      "pourquoi": "le guichet sépare la salle des pas perdus du bureau: Firmin vend les billets à l'est, côté bureau; la façade (le dessus de zinc, côté client) regarde donc l'ouest, vers les voyageurs"
+    },
+    {
       "id": "halte-bureau",
       "type": "table-a-manger",
       "x": 8,

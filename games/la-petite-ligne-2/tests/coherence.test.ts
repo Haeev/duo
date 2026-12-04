@@ -641,15 +641,16 @@ describe('contrôle de cohérence: Aubrune', () => {
     expect(sansFonction).toEqual([]);
   });
 
-  it('la salle commune de la maison du garde, pleine, est signalée; le baquet de départ est une exception écrite', () => {
+  it('le baquet de départ de la maison du garde tient dans un angle de la salle: aucune exception, aucun diagnostic', () => {
     const maison = releve.rapports.find((r) => r.id === 'maison-rdc');
-    const regle = (sujet: string): string[] =>
-      (maison?.diagnostics ?? []).filter((d) => d.sujet === sujet).map((d) => d.regle);
-    expect(regle('zone:maison-du-garde.salle')).toContain('place-libre');
-    const acceptees = (maison?.acceptes ?? [])
-      .filter((a) => a.sujet === 'maison-du-garde.pose-1')
-      .map((a) => a.regle);
-    expect(acceptees).toEqual(expect.arrayContaining(['appui', 'portes']));
+    // La salle, pleine, reste signalée: il n'y a plus de place pour un coffre (zone, pas le baquet).
+    expect(
+      (maison?.diagnostics ?? []).filter((d) => d.sujet.startsWith('zone:maison-du-garde.salle')),
+    ).not.toEqual([]);
+    const baquet = (l: readonly { sujet: string }[]): unknown[] =>
+      l.filter((d) => d.sujet === 'maison-du-garde.pose-1');
+    expect(baquet(maison?.diagnostics ?? [])).toEqual([]);
+    expect(baquet(maison?.acceptes ?? [])).toEqual([]);
   });
 
   it('le relevé se rend en JSON et en Markdown', () => {

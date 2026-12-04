@@ -198,3 +198,12 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Des modèles retirés du manifeste restent cités par des fiches (`tonneau` barrel, `caisse` crate, `banc-de-ferme`, `tas-de-buches`, `puits`, `abreuvoir-de-pierre`): `controler_plan.py` mesure leur forme provisoire sur l'emprise de la fiche (`taille_de`). Le `modele` d'un objet typé du plan est recopié de sa fiche (`_MODELES`).
 - Le passage de 2 m des intérieurs se juge par combinaison des faits cités par les meubles conditionnés (`gabarit_par_etat`), pas avec tous posés à la fois.
 - Une porte de halte ou de café sur la Grand-Route: la façade est sur la route, rien ne s'y pose; regarder de l'autre côté de la route (herbe rase du café) ou sur le quai.
+
+## Poses d'Aubrune avec l'Atelier: pièges vérifiés (2026-12-04)
+
+- Une place de meuble du joueur (`furnished`, mode déco) passe trois contrôles distincts: `placementRefusal` (cases à 1,25 m autour de chaque porte, intérieures et d'entrée comprises; une pièce non restaurée refuse tout: lancer `places` avec et sans `--pieces toutes`), `pnpm coherence`, et `controler_plan.py` (deux cases devant une porte ou un escalier, passage de 2 m, sièges atteignables). Dans la salle commune de la maison du garde, la seule place au mur est l'angle nord-ouest (6,5; 0,5): la table a dû passer à l'est (centre 9) avec sa chaise à son bout ouest.
+- Un objet du dehors à `type: null` n'est pas dans la liste de l'Atelier: retirer sa ligne de `plan/dehors/mobilier.json`, puis `pnpm atelier poser <même id> <type> --dans aubrune --x --y --rotation --libre --pourquoi ...` et `enregistrer` (un identifiant en double est refusé). Dans un intérieur, changer `type` dans la source du plan suffit.
+- En vue `jeu`, un objet mince au centre de l'image s'estompe: cadrer un point voisin, pas l'objet.
+- La façade d'un poteau indicateur (rotation 0) regarde le sud: la tourner vers qui arrive (rotation 2 pour qui descend une route vers le sud). L'ombre dit s'il est sur l'herbe ou sur le pavé.
+- Le plateau d'un meuble mural se déclare avec `tabletop` (largeur et profondeur du modèle, `shift` négatif jusqu'au dos): `shift = -(1 - profondeur) / 2` pour une case.
+- Les tests nomment des meubles de la maison (`maison-chaise-2`, `baquet-maison`, `pose-maison`, `lieu-plan`): lancer toute la suite vitest après un déplacement, pas seulement les fichiers cités.

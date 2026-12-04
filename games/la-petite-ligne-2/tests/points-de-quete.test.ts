@@ -89,12 +89,11 @@ describe('règle d’accès étendue: tout ce que l’histoire utilise, dans cha
     expect(problems.some((p) => p.includes('epicerie-rdc-esc-epicerie-etage'))).toBe(true);
   });
 
-  it('casse 2 (signalement): la salle de la maison fermée par table et chaises isole cave et étage', () => {
+  it('casse 2 (signalement): la salle de la maison fermée par table et chaise isole cave et étage', () => {
     const problems = aubruneAfter((files) => {
       const r = room(files, 'maison-rdc');
       move(r, 'maison-table', 7, 2, 0);
       move(r, 'maison-chaise-1', 7, 1, 0);
-      move(r, 'maison-chaise-2', 7, 3, 2);
       r.blocked.push({ x: 6, y: 4, w: 2, h: 1 });
     });
     for (const id of ['maison-rdc-esc-maison-cave', 'maison-rdc-esc-maison-etage', 'cave-coffre'])
