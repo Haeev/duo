@@ -21,15 +21,14 @@ import { createVirtualLink, memoryLog } from './aides-reseau';
 const HOUSE = 'maison-du-garde';
 /** Cap d'un personnage tourné vers l'est (x croissant). */
 const EAST = 0;
-/** Place de départ du baquet: dos au mur est, entre la porte et le lit. */
-const TUB = { x: 23.5, y: 212.5, rotation: 3 } as const;
 /**
- * Limite connue (docs/jeux/jeu-1/refonte/coherence-aubrune.md): sa place de départ est dans le
- * dégagement de la porte, où le joueur ne pose rien. La famille `toilette` veut un côté au mur,
- * jamais le milieu d'une pièce: les murs de la salle sont pris (table, lit, étagère), il se repose
- * dans la troisième pièce, dos au mur sud.
+ * Place de départ du baquet: dos au mur est, entre la porte et le lit, sous l'étagère de toilette,
+ * près de la porte pour y verser l'eau de la pompe sans traverser la maison. Elle est hors du
+ * seuil de la porte et du mètre devant lui: rangé, le baquet s'y repose.
  */
-const REPOSE = { x: 17.5, y: 216.5, rotation: 2 } as const;
+const TUB = { x: 23.5, y: 212.5, rotation: 3 } as const;
+/** La salle commune du logement (seule pièce où l'on se lave tant que la troisième est en ruine). */
+const SALLE = { x0: 20, y0: 210, x1: 24, y1: 215 } as const;
 const content = contentWith((files) => {
   const settings = files['commun/reglages.json'] as { start: Record<string, unknown> };
   settings.start = { ...settings.start, place: 'aubrune', minute: 600 };
@@ -73,7 +72,11 @@ function wash(sim: Sim, player: PlayerIndex): void {
   expect(sim.world.players[player].needs.hygiene).toBeCloseTo(100, 0);
 }
 
-function stool(sim: Sim, at: { x: number; y: number } = TUB): string | null {
+function refusal(
+  sim: Sim,
+  type: string,
+  at: { x: number; y: number; rotation?: 0 | 1 | 2 | 3 },
+): string | null {
   const place = sim.content.places.aubrune;
   const state = sim.world.places.aubrune;
   const def = place?.housings[HOUSE];
@@ -84,9 +87,31 @@ function stool(sim: Sim, at: { x: number; y: number } = TUB): string | null {
     state,
     world: sim.world,
     housing: def,
-    candidate: { type: 'tabouret-miel', x: at.x, y: at.y, rotation: 0 },
+    candidate: { type, x: at.x, y: at.y, rotation: at.rotation ?? 0 },
     exclude: new Set(),
   });
+}
+
+function stool(sim: Sim, at: { x: number; y: number } = TUB): string | null {
+  return refusal(sim, 'tabouret-miel', at);
+}
+
+/** Les places du baquet dans la salle, au pas de 0,5 m et dans les quatre sens. */
+function tubPlaces(sim: Sim): { x: number; y: number; rotation: 0 | 1 | 2 | 3 }[] {
+  const out: { x: number; y: number; rotation: 0 | 1 | 2 | 3 }[] = [];
+  for (let x = SALLE.x0 + 0.5; x < SALLE.x1; x += 0.5)
+    for (let y = SALLE.y0 + 0.5; y < SALLE.y1; y += 0.5)
+      for (const rotation of [0, 1, 2, 3] as const)
+        if (refusal(sim, 'baquet', { x, y, rotation }) === null) out.push({ x, y, rotation });
+  return out;
+}
+
+/** Range le baquet posé par le mode déco (le joueur 0 est dans la salle). */
+function stow(sim: Sim): void {
+  const id = tubs(sim)[0]?.id ?? '';
+  put(sim, 0, 22.5, 211.5, 0);
+  act(sim, 0, { type: 'deco_mode', housing: HOUSE, on: true });
+  act(sim, 0, { type: 'deco_store', housing: HOUSE, prop: id });
 }
 
 describe('baquet de la maison du garde', () => {
@@ -118,21 +143,26 @@ describe('baquet de la maison du garde', () => {
     guest.dispose();
   });
 
+  it('salle seule, baquet rangé: il a des places, et sa place de départ en est une', () => {
+    const sim = aubrune(['salle']);
+    stow(sim);
+    expect(tubs(sim)).toEqual([]);
+    const places = tubPlaces(sim);
+    expect(places.length).toBeGreaterThan(0);
+    expect(places).toContainEqual(TUB);
+    expect(refusal(sim, 'baquet', TUB)).toBeNull();
+  });
+
   it('rangé, il libère la salle et l’aide le dit; reposé, il lave encore', () => {
-    const sim = aubrune(['salle', 'troisieme-piece']);
-    // Posé, il prend sa place; rangé, il la libère, mais elle est dans le dégagement de la porte où le
-    // joueur ne pose rien (limite connue).
+    const sim = aubrune(['salle']);
+    // Posé, il prend sa place; rangé, il la libère.
     expect(stool(sim)).toBe('overlap');
-    const id = tubs(sim)[0]?.id ?? '';
-    put(sim, 0, 22.5, 211.5, 0);
-    act(sim, 0, { type: 'deco_mode', housing: HOUSE, on: true });
-    act(sim, 0, { type: 'deco_store', housing: HOUSE, prop: id });
+    stow(sim);
     expect(tubs(sim)).toEqual([]);
     expect(housing(sim).stock.baquet).toBe(1);
-    expect(stool(sim)).toBe('door');
-    // Le milieu de la salle accueille un tabouret, pas le baquet (un côté au mur).
-    expect(stool(sim, { x: 21.5, y: 213.5 })).toBeNull();
-    expect(stool(sim, REPOSE)).toBeNull();
+    expect(stool(sim)).toBeNull();
+    // Le mètre devant le seuil de la porte d'entrée reste libre.
+    expect(stool(sim, { x: 22.5, y: 211.5 })).toBe('door');
     // Aide de l'hygiène (carnet): le meuble pour se laver est rangé, elle dit de le poser.
     expect(stowedWasher(sim.content, sim.world)).toBe('Baquet');
     expect(fill(TEXTS.needs.washStowed, { meuble: 'baquet' })).toBe(
@@ -143,18 +173,18 @@ describe('baquet de la maison du garde', () => {
       type: 'deco_take',
       housing: HOUSE,
       prop: 'baquet',
-      ...REPOSE,
+      ...TUB,
     });
     act(sim, 0, { type: 'deco_drop', housing: HOUSE });
     act(sim, 0, { type: 'deco_mode', housing: HOUSE, on: false });
-    expect(tubs(sim)).toEqual([expect.objectContaining(REPOSE)]);
+    expect(tubs(sim)).toEqual([expect.objectContaining(TUB)]);
     expect(housing(sim).stock.baquet).toBeUndefined();
     expect(stowedWasher(sim.content, sim.world)).toBeNull();
     wash(sim, 1);
   });
 
   it('sauvegarde de la 0.22.0 (baquet de la carte): il arrive une fois dans l’inventaire', () => {
-    const sim = aubrune(['salle', 'troisieme-piece']);
+    const sim = aubrune(['salle']);
     // Une maison de la 0.22.0: ni relevé des meubles de départ, ni baquet à elle.
     const old = housing(sim);
     delete old.granted;
@@ -185,7 +215,7 @@ describe('baquet de la maison du garde', () => {
       type: 'deco_take',
       housing: HOUSE,
       prop: 'baquet',
-      ...REPOSE,
+      ...TUB,
     });
     act(again, 0, { type: 'deco_drop', housing: HOUSE });
     act(again, 0, { type: 'deco_mode', housing: HOUSE, on: false });

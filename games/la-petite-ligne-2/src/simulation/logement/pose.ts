@@ -389,9 +389,71 @@ export function roomFits(def: PropDef, room: RoomDef | null): boolean {
   return wanted.some((name) => offered.has(name));
 }
 
-function doorBox(door: { x: number; y: number }): Box {
+/** Vecteur d'avance d'un quart (0 sud, 1 est, 2 nord, 3 ouest), comme `AVANT` du contrôle. */
+const AHEAD = [
+  [0, 1],
+  [1, 0],
+  [0, -1],
+  [-1, 0],
+] as const;
+
+/**
+ * Ce qu'un meuble plein laisse libre autour d'un point de porte d'un logement, de la même forme
+ * que le contrôle de cohérence (`seuil` et `passagesDe` de `outils/lieu/coherence.ts`), pour
+ * qu'un meuble que le plan pose là, le joueur puisse l'y reposer: la case où l'on arrive (celle
+ * d'après quand la porte est percée dans un mur ou une cloison) et la bande de `doorClearance`
+ * devant elle; pour une ouverture entre deux pièces, sa case seule. Le sens d'arrivée est celui de
+ * la porte de la carte sur cette case (`facing`); sans elle, il se déduit des pièces du logement
+ * (`housing`): d'une case hors des pièces, vers la seule pièce voisine; d'une case dans une pièce,
+ * à l'opposé du seul côté qui en sort. L'ancien carré de 1 m autour de chaque point gardait aussi
+ * les côtés et l'arrière: les points de l'ouverture ouest de la salle du garde couvraient toute la
+ * hauteur de la salle, et le baquet ne s'y reposait nulle part.
+ */
+export function doorKeepClear(
+  place: PlaceContent,
+  housing: HousingDef | null,
+  door: { x: number; y: number },
+): Box[] {
+  const cx = Math.floor(door.x);
+  const cy = Math.floor(door.y);
+  const cell: Box = { x0: cx, y0: cy, x1: cx + 1, y1: cy + 1 };
+  let facing: number | null = null;
+  let inWall = false;
+  const mapDoor = Object.values(place.map.doors ?? {}).find(
+    (d) => Math.floor(d.x) === cx && Math.floor(d.y) === cy,
+  );
+  if (mapDoor !== undefined) {
+    facing = mapDoor.facing;
+    inWall = place.map.blocked.some(
+      (r) => cx >= r.x && cx < r.x + r.w && cy >= r.y && cy < r.y + r.h,
+    );
+  } else if (housing !== null) {
+    const inRoom = (x: number, y: number): boolean => roomAt(housing, x + 0.5, y + 0.5) !== null;
+    const sides = AHEAD.map(([dx, dy], q) => ({ q, room: inRoom(cx + dx, cy + dy) }));
+    if (inRoom(cx, cy)) {
+      const out = sides.filter((side) => !side.room);
+      if (out.length === 1) facing = ((out[0]?.q ?? 0) + 2) % 4;
+    } else {
+      const into = sides.filter((side) => side.room);
+      if (into.length === 1) {
+        facing = into[0]?.q ?? 0;
+        inWall = true;
+      }
+    }
+  }
+  if (facing === null) return [cell];
+  const [dx, dy] = AHEAD[facing] ?? AHEAD[0];
+  const arrive = inWall
+    ? { x0: cell.x0 + dx, y0: cell.y0 + dy, x1: cell.x1 + dx, y1: cell.y1 + dy }
+    : cell;
   const d = HOUSING_TUNING.doorClearance;
-  return { x0: door.x - d, y0: door.y - d, x1: door.x + d, y1: door.y + d };
+  const ahead: Box = {
+    x0: dx < 0 ? arrive.x0 - d : dx > 0 ? arrive.x1 : arrive.x0,
+    y0: dy < 0 ? arrive.y0 - d : dy > 0 ? arrive.y1 : arrive.y0,
+    x1: dx < 0 ? arrive.x0 : dx > 0 ? arrive.x1 + d : arrive.x1,
+    y1: dy < 0 ? arrive.y0 : dy > 0 ? arrive.y1 + d : arrive.y1,
+  };
+  return inWall ? [cell, arrive, ahead] : [arrive, ahead];
 }
 
 /** Un côté du lit touche-t-il une case d'une de ces composantes ? */
@@ -646,9 +708,14 @@ export function placementVerdict(q: PlacementQuery): PlacementVerdict | null {
       return { code: 'too-many', blocker: first.instance };
   }
 
+  // Rien de plein sur un seuil ni devant lui; rien d'accroché sur une porte ni au-dessus de son
+  // dégagement (on ne cogne pas un cadre en entrant).
   const doors = [housing.entrance, ...housing.doors];
-  if (blocksWalk(def) && doors.some((d) => overlaps(box, doorBox(d)))) return plain('door');
-  if (deco.layer === 'wall' && doors.some((d) => overlaps(box, doorBox(d)))) return plain('door');
+  if (
+    (blocksWalk(def) || deco.layer === 'wall') &&
+    doors.some((d) => doorKeepClear(place, housing, d).some((clear) => overlaps(box, clear)))
+  )
+    return plain('door');
 
   if (blocksWalk(def)) {
     const solids = others.filter((o) => blocksWalk(o.def)).map((o) => o.box);
