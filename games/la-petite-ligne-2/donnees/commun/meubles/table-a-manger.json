@@ -23,5 +23,12 @@
     "surface": true,
     "where": "indoor",
     "comfort": 3
+  },
+  "placement": {
+    "family": "table",
+    "tabletop": {
+      "width": 1.41,
+      "depth": 0.8
+    }
   }
 }

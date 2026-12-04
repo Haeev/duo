@@ -11,6 +11,9 @@
  "pieces": [
   ["salle des transmissions", [0, 0, 5, 3]]
  ],
+ "fonctions": {
+  "salle des transmissions": ["local-technique"]
+ },
  "cloisons": [],
  "meubles": [
   {"id": "poste-coffre", "type": "coffre", "x": 0.5, "y": 2.5, "rotation": 1, "pourquoi": "le coffre du poste dans le coin sud-ouest, loin de la porte et de l'escalier"},

@@ -14,5 +14,8 @@
     {
       "brick": "worksite"
     }
-  ]
+  ],
+  "placement": {
+    "family": "panneau"
+  }
 }

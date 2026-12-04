@@ -46,4 +46,23 @@
   //     baisse quand le passage à niveau le plus proche sonne; baissée, on ne passe pas de la
   //     route vers la voie (on en sort). Rien à sauvegarder; pas une cible
   "bricks": [{ "brick": "sit", "seats": 1, "restPerMinute": 6 }],
+  // Règle de pose (contrôle de cohérence, `pnpm coherence <lieu>`): sa famille, puis ses seules
+  // exceptions. La famille donne tout le reste (donnees-src/pose/familles.json): siege, banc, table,
+  // chevet, armoire, coffre, cuisson, chauffage, plan-de-travail, poste, comptoir, etal, lit,
+  // toilette, miroir, mural, objet-pose, tapis, appoint, panneau, structure, exterieur, fete, nature.
+  // Exceptions facultatives, à n'écrire que si ce meuble s'écarte de sa famille:
+  //   "support": "back" dos au mur | "side" le dos ou un flanc au mur | "wall" accroché au mur |
+  //     "against" contre un mur ou un meuble | "centre" loin des murs | "free" libre |
+  //     "surface" sur le plateau d'un meuble | "rug" à plat au sol
+  //   "clearance": { "front": 1 }      mètres à garder libres (front, back, left, right)
+  //   "use": { "sides": ["front"] }    d'où l'on s'en sert ("all": true: de chaque côté cité);
+  //     null: on ne s'en sert pas
+  //   "faces": { "families": ["table"], "reach": 0.5 }   ce vers quoi sa façade se tourne
+  //   "near": { "families": ["lit"], "reach": 0.5 }      ce qu'il accompagne
+  //   "tabletop": { "width": 1.8, "depth": 0.6, "shift": -0.1 }   emprise du plateau (avec "top")
+  //   "extent": 0.4, "depth": 0.2      encombrement réel d'un objet posé ou accroché (m)
+  //   "rooms": ["cuisine"]             fonctions des pièces où il a du sens (pose/fonctions.json)
+  //   "tall": true                     haut: pas devant une fenêtre
+  //   "max": 1                         exemplaires au plus dans une pièce
+  "placement": { "family": "siege" },
 }

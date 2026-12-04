@@ -12,6 +12,10 @@
   ["cuisine et comptoir", [0, 0, 6, 2]],
   ["salle", [0, 2, 6, 3]]
  ],
+ "fonctions": {
+  "cuisine et comptoir": ["cuisine", "cafe"],
+  "salle": ["salle-commune"]
+ },
  "cloisons": [],
  "meubles": [
   {"id": "cafe-cuisiniere", "type": "cuisiniere", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "le fourneau du café dans le coin nord-ouest, derrière le comptoir, sans cloison: Colette cuisine et sert d'un même pas"},

@@ -15,5 +15,8 @@
       "brick": "harvest",
       "resource": "branches"
     }
-  ]
+  ],
+  "placement": {
+    "family": "nature"
+  }
 }

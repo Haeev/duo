@@ -7,11 +7,16 @@
  *   {"op": "deplacer", "dans": "halte", "id": "halte-tonneau", "x": 3.5, "y": 0.5}
  *   {"op": "tourner", "dans": "dehors", "id": "siege-banc-place", "rotation": 2}
  *   {"op": "retirer", "dans": "halte", "id": "halte-tonneau"}
+ *   {"op": "poser-ensemble", "dans": "marthe", "ensemble": "coin-cuisine", "prefixe": "marthe-cuisine", "mur": "nord", "le_long": 3.5, "pourquoi": "..."}
  *
  * `dans` vaut `dehors` ou l'identifiant d'un intérieur. Le meuble posé a les champs de son fichier
  * (`dehors/mobilier.json` ou `interieurs/<id>.json`): son « pourquoi » est donc obligatoire.
+ * `poser-ensemble` déplie un ensemble (`donnees-src/ensembles/<id>.json`, `ensembles.ts`) en
+ * meubles ordinaires: dos au mur choisi (`mur`, `le_long`, `ecart` facultatif), ou à une place
+ * dite (`x`, `y`, `rotation`: le milieu de son emprise).
  */
 import * as v from 'valibot';
+import { deplierEnsemble, fautesEnsemble, MURS, poseContreMur } from './ensembles.ts';
 import { arrondi } from './geometrie.ts';
 import {
   ErreurPlan,
@@ -55,6 +60,28 @@ const OperationSchema = v.variant('op', [
     rotation: v.picklist([0, 1, 2, 3]),
   }),
   v.strictObject({ op: v.literal('retirer'), dans: Dans, id: v.string() }),
+  v.strictObject({
+    op: v.literal('poser-ensemble'),
+    dans: Dans,
+    /** Identifiant de l'ensemble (`donnees-src/ensembles/<id>.json`). */
+    ensemble: v.string(),
+    /** Début des identifiants des meubles dépliés (`<préfixe>-<suffixe>`): il ne change plus. */
+    prefixe: v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]{0,24}$/)),
+    /** Pourquoi cet ensemble ici: repris dans le « pourquoi » de chaque meuble. */
+    pourquoi: v.pipe(v.string(), v.minLength(3)),
+    /** Mur d'appui d'un intérieur, et place du milieu de l'ensemble le long de ce mur (m). */
+    mur: v.exactOptional(v.picklist(MURS)),
+    le_long: v.exactOptional(Nombre),
+    /** Distance au mur (m); 0 par défaut. */
+    ecart: v.exactOptional(Nombre),
+    /** Ou bien: le milieu de l'emprise et les quarts de tour (0: dos au nord). */
+    x: v.exactOptional(Nombre),
+    y: v.exactOptional(Nombre),
+    rotation: v.exactOptional(v.picklist([0, 1, 2, 3])),
+    /** Dehors seulement: l'acte où la zone s'ouvre. */
+    acte: v.exactOptional(v.pipe(v.number(), v.integer())),
+    apres: v.exactOptional(v.string()),
+  }),
 ]);
 export const OperationsSchema = v.array(OperationSchema);
 export type Operation = v.InferOutput<typeof OperationSchema>;
@@ -120,6 +147,9 @@ function appliquerUne<T extends Meuble>(
       const m = trouver(op.id);
       return bouger(meubles, op.id, { x: m.x, y: m.y, rotation: op.rotation });
     }
+    case 'poser-ensemble':
+      // Déplié en « poser » avant d'arriver ici (`appliquerOperations`).
+      return refuser('ensemble non déplié');
     case 'retirer': {
       trouver(op.id);
       const portes = meubles.filter((m) => m.on === op.id).map((m) => m.id);
@@ -132,6 +162,47 @@ function appliquerUne<T extends Meuble>(
   }
 }
 
+type PoserEnsemble = Extract<Operation, { op: 'poser-ensemble' }>;
+
+/** Les opérations « poser » d'un ensemble déplié à sa place. */
+function deplier(plan: PlanSource, op: PoserEnsemble, ctx: Contexte, titre: string): Operation[] {
+  const refuser = (faute: string): never => {
+    throw new ErreurPlan([`${titre}: ${faute}`]);
+  };
+  const ensemble =
+    ctx.ensembles?.get(op.ensemble) ??
+    refuser(`ensemble inconnu « ${op.ensemble} » (donnees-src/ensembles/${op.ensemble}.json)`);
+  const fautes = fautesEnsemble(ensemble);
+  if (fautes.length > 0) refuser(`ensemble « ${ensemble.id} » fautif: ${fautes.join('; ')}`);
+  const dehors = op.dans === DEHORS;
+  const interieur = Object.hasOwn(plan.interieurs, op.dans) ? plan.interieurs[op.dans] : undefined;
+  if (!dehors && interieur === undefined)
+    refuser(`intérieur inconnu « ${op.dans} » (« ${DEHORS} » ou un intérieur de lieu.json)`);
+  const place = op.x !== undefined && op.y !== undefined && op.rotation !== undefined;
+  const auMur = op.mur !== undefined && op.le_long !== undefined;
+  if (place === auMur)
+    refuser('donne « mur » et « le_long », ou bien « x », « y » et « rotation » (pas les deux)');
+  if (dehors && auMur)
+    refuser('dehors, il n’y a pas de mur d’appui: donne « x », « y », « rotation »');
+  if (dehors && op.acte === undefined)
+    refuser('dehors, il faut « acte » (l’acte où la zone s’ouvre)');
+  const pose =
+    op.mur !== undefined && op.le_long !== undefined && interieur !== undefined
+      ? poseContreMur(ensemble, interieur, op.mur, op.le_long, op.ecart ?? 0)
+      : { x: op.x ?? 0, y: op.y ?? 0, rotation: op.rotation ?? 0 };
+  let apres = op.apres;
+  return deplierEnsemble(ensemble, op.prefixe, pose, op.pourquoi).map((meuble): Operation => {
+    const poser: Operation = {
+      op: 'poser',
+      dans: op.dans,
+      meuble: dehors ? { ...meuble, acte: op.acte } : meuble,
+      ...(apres === undefined ? {} : { apres }),
+    };
+    if (apres !== undefined) apres = meuble.id;
+    return poser;
+  });
+}
+
 /**
  * Rend le plan après les opérations, sans toucher à celui reçu. Lève `ErreurPlan` si la liste est
  * mal formée, si une opération ne s'applique pas, ou si le plan obtenu est fautif.
@@ -141,10 +212,17 @@ export function appliquerOperations(
   operations: unknown,
   ctx: Contexte,
 ): PlanSource {
-  const ops = validerFichier(OperationsSchema, operations, 'opérations');
+  const lues = validerFichier(OperationsSchema, operations, 'opérations');
   let next = plan;
-  ops.forEach((op, index) => {
+  // Un ensemble se déplie en autant de « poser », à la suite, dans l'ordre de ses meubles.
+  const ops = lues.flatMap((op, index) => {
     const titre = `opération ${index + 1} (${op.op} dans « ${op.dans} »)`;
+    return (op.op === 'poser-ensemble' ? deplier(plan, op, ctx, titre) : [op]).map((une) => ({
+      op: une,
+      titre,
+    }));
+  });
+  ops.forEach(({ op, titre }) => {
     const refuser = (faute: string): never => {
       throw new ErreurPlan([`${titre}: ${faute}`]);
     };

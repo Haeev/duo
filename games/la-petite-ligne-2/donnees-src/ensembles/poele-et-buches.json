@@ -1,0 +1,13 @@
+{
+ "schema": 1,
+ "id": "poele-et-buches",
+ "nom": "poêle et sa réserve de bûches",
+ "dit": "le poêle contre un mur, son bois à côté de lui et non devant sa porte; garder la place de s'accroupir devant le poêle",
+ "tire_de": "halte: halte-poele, halte-buches; ecole: ecole-poele, ecole-buches",
+ "appui": "dos",
+ "emprise": {"largeur": 2, "profondeur": 1},
+ "meubles": [
+  {"suffixe": "poele", "type": "poele", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "le poêle contre le mur, sa porte vers la pièce"},
+  {"suffixe": "buches", "type": "buches-d-interieur", "x": 1.5, "y": 0.5, "rotation": 0, "pourquoi": "le bois à côté du poêle, contre le mur: on le prend sans passer devant le feu"}
+ ]
+}

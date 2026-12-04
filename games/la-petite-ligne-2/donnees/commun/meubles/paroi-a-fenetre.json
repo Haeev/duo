@@ -10,5 +10,8 @@
   "solid": true,
   "placeable": false,
   "series": "voiture-de-nuit",
-  "bricks": []
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
 }

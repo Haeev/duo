@@ -26,5 +26,8 @@
       },
       "tool": null
     }
-  ]
+  ],
+  "placement": {
+    "family": "etal"
+  }
 }

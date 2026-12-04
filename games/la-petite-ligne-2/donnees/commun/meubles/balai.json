@@ -16,5 +16,9 @@
     "surface": false,
     "where": "indoor",
     "comfort": 0
+  },
+  "placement": {
+    "family": "appoint",
+    "max": 1
   }
 }

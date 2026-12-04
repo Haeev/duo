@@ -11,6 +11,9 @@
  "pieces": [
   ["salle", [0, 0, 5, 5]]
  ],
+ "fonctions": {
+  "salle": ["salle-commune", "chambre", "cuisine"]
+ },
  "cloisons": [],
  "meubles": [
   {"id": "marthe-lit", "type": "lit-simple", "x": 0.5, "y": 1, "rotation": 0, "pourquoi": "le lit de Marthe contre le mur ouest, au fond, loin de la rue"},

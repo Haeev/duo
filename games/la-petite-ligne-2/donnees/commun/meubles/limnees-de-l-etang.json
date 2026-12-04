@@ -15,5 +15,8 @@
       "brick": "harvest",
       "resource": "limnees-de-l-etang"
     }
-  ]
+  ],
+  "placement": {
+    "family": "nature"
+  }
 }

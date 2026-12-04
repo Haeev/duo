@@ -15,5 +15,8 @@
       "brick": "harvest",
       "resource": "coquelicots"
     }
-  ]
+  ],
+  "placement": {
+    "family": "nature"
+  }
 }

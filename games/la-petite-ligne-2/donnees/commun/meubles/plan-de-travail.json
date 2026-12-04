@@ -16,5 +16,13 @@
       "brick": "cook",
       "station": "counter"
     }
-  ]
+  ],
+  "placement": {
+    "family": "plan-de-travail",
+    "tabletop": {
+      "width": 1.87,
+      "depth": 0.62,
+      "shift": -0.13
+    }
+  }
 }

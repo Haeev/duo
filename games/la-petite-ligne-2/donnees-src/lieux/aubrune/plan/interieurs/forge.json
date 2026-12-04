@@ -11,6 +11,9 @@
  "pieces": [
   ["forge", [0, 0, 5, 5]]
  ],
+ "fonctions": {
+  "forge": ["forge"]
+ },
  "cloisons": [],
  "meubles": [
   {"id": "forge-foyer", "type": "four", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "le foyer contre le mur nord, sous la hotte et la cheminée de forge"},

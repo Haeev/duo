@@ -26,5 +26,8 @@
     "surface": false,
     "where": "indoor",
     "comfort": 1
+  },
+  "placement": {
+    "family": "toilette"
   }
 }

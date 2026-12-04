@@ -14,6 +14,7 @@
     "test:longues": "vitest run --config vitest.longues.config.ts",
     "nouveau": "node outils/nouveau.ts",
     "lieu": "node outils/lieu.ts",
+    "coherence": "node outils/coherence.ts",
     "pourquoi": "node outils/controle-pourquoi.ts",
     "partition": "node outils/partition-air.ts",
     "verifier-carnet": "node outils/verifier-carnet.ts",

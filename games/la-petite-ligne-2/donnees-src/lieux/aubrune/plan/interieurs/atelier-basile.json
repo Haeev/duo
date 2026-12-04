@@ -11,6 +11,9 @@
  "pieces": [
   ["atelier", [0, 0, 9, 7]]
  ],
+ "fonctions": {
+  "atelier": ["atelier"]
+ },
  "cloisons": [],
  "meubles": [
   {"id": "basile-etabli", "type": "plan-de-travail", "x": 4, "y": 0.5, "rotation": 0, "pourquoi": "l'établi contre le mur nord, au milieu: la lumière de la fenêtre tombe dessus"},

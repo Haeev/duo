@@ -11,6 +11,9 @@
  "pieces": [
   ["classe et secrétariat de mairie", [0, 0, 6, 5]]
  ],
+ "fonctions": {
+  "classe et secrétariat de mairie": ["salle-de-classe", "bureau"]
+ },
  "cloisons": [],
  "meubles": [
   {"id": "ecole-tableau", "type": null, "modele": "blackboard", "x": 3, "y": 0.5, "rotation": 0, "pourquoi": "le tableau noir au mur nord: les bancs le regardent, la porte est dans le dos des élèves"},

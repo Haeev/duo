@@ -17,5 +17,9 @@
     "surface": false,
     "where": "indoor",
     "comfort": 2
+  },
+  "placement": {
+    "family": "mural",
+    "extent": 0.85
   }
 }

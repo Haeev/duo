@@ -15,5 +15,8 @@
       "brick": "harvest",
       "resource": "coquilles-de-greve"
     }
-  ]
+  ],
+  "placement": {
+    "family": "nature"
+  }
 }

@@ -17,5 +17,13 @@
       "shop": "fournil-pradel",
       "held": true
     }
-  ]
+  ],
+  "placement": {
+    "family": "comptoir",
+    "tabletop": {
+      "width": 1.91,
+      "depth": 0.68,
+      "shift": -0.09
+    }
+  }
 }

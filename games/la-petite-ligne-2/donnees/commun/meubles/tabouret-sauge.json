@@ -22,5 +22,8 @@
     "surface": false,
     "where": "both",
     "comfort": 1
+  },
+  "placement": {
+    "family": "siege"
   }
 }

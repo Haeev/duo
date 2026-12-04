@@ -17,5 +17,12 @@
     "surface": true,
     "where": "indoor",
     "comfort": 2
+  },
+  "placement": {
+    "family": "chevet",
+    "tabletop": {
+      "width": 0.45,
+      "depth": 0.55
+    }
   }
 }

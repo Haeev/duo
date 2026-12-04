@@ -17,5 +17,13 @@
     "surface": true,
     "where": "indoor",
     "comfort": 3
+  },
+  "placement": {
+    "family": "armoire",
+    "tabletop": {
+      "width": 1.38,
+      "depth": 0.5,
+      "shift": -0.25
+    }
   }
 }

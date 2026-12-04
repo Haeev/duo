@@ -13,6 +13,11 @@
   ["chambre d’Odette", [0, 6, 4, 3]],
   ["palier", [5, 5, 2, 4]]
  ],
+ "fonctions": {
+  "chambre de la pension": ["chambre"],
+  "chambre d’Odette": ["chambre"],
+  "palier": ["palier"]
+ },
  "cloisons": [
   [0, 5, 5, 1],
   [4, 7, 1, 2]

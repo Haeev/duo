@@ -17,5 +17,12 @@
       "station": "workbench",
       "services": ["make", "repair"]
     }
-  ]
+  ],
+  "placement": {
+    "family": "plan-de-travail",
+    "tabletop": {
+      "width": 1.91,
+      "depth": 0.82
+    }
+  }
 }

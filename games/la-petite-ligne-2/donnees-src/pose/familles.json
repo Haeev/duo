@@ -1,0 +1,30 @@
+{
+ "schema": 1,
+ "defaut": {"support": "free", "extent": 0.3, "tall": false, "tabletop": {"inset": 0.05}},
+ "familles": {
+  "siege": {"dit": "chaise, tabouret, banquette: on s'y assoit de n'importe quel côté, et sa façade regarde la table, le comptoir ou l'établi qu'il touche", "placement": {"support": "free", "use": {"sides": ["front", "back", "left", "right"]}, "faces": {"families": ["table", "comptoir", "plan-de-travail"], "reach": 0.5}}},
+  "banc": {"dit": "banc: on s'y assoit par devant, il lui faut la place des jambes, et il regarde la table qu'il touche", "placement": {"support": "free", "use": {"sides": ["front"]}, "clearance": {"front": 0.5}, "faces": {"families": ["table"], "reach": 0.5}}},
+  "table": {"dit": "table, bureau, tablette: un plateau; les sièges se tournent vers elle", "placement": {"support": "free", "tabletop": {"inset": 0.1}}},
+  "chevet": {"dit": "table de chevet: un flanc ou le dos au mur, à la tête d'un lit", "placement": {"support": "side", "near": {"families": ["lit"], "reach": 0.5}}},
+  "armoire": {"dit": "armoire, vaisselier, étagère sur pied: haut, dos au mur, un mètre libre devant pour ouvrir", "placement": {"support": "back", "clearance": {"front": 1}, "use": {"sides": ["front"]}, "tall": true}},
+  "coffre": {"dit": "coffre, buffet bas: dos au mur, on l'ouvre par devant", "placement": {"support": "back", "clearance": {"front": 1}, "use": {"sides": ["front"]}}},
+  "cuisson": {"dit": "cuisinière, four, réchaud, foyer: dos au mur, un mètre libre devant le feu, dans une pièce où l'on cuit", "placement": {"support": "back", "clearance": {"front": 1}, "use": {"sides": ["front"]}, "tall": true, "rooms": ["cuisine", "fournil", "forge"], "max": 1}},
+  "chauffage": {"dit": "poêle: son tuyau monte au plafond (haut), de la place devant sa porte", "placement": {"support": "free", "clearance": {"front": 0.5}, "tall": true, "max": 1}},
+  "plan-de-travail": {"dit": "plan de travail, établi, pétrin: dos au mur, on y travaille par devant", "placement": {"support": "back", "use": {"sides": ["front"]}, "rooms": ["cuisine", "fournil", "atelier", "forge"]}},
+  "poste": {"dit": "poste de travail isolé (enclume, meule, pupitre): on en fait le tour", "placement": {"support": "free", "use": {"sides": ["front", "back", "left", "right"]}}},
+  "comptoir": {"dit": "comptoir de commerce: le client devant, le commerçant derrière, chacun doit pouvoir y venir", "placement": {"support": "free", "use": {"sides": ["front", "back"], "all": true}, "rooms": ["boutique", "cafe", "guichet", "dehors"]}},
+  "etal": {"dit": "étal, râtelier: dos au mur, on se sert par devant", "placement": {"support": "back", "use": {"sides": ["front"]}}},
+  "lit": {"dit": "lit: tête au mur (son dos), on y entre par un flanc, dans une pièce où l'on dort", "placement": {"support": "back", "use": {"sides": ["left", "right"]}, "rooms": ["chambre"]}},
+  "toilette": {"dit": "baquet, baignoire: un côté au mur, jamais au milieu de la pièce", "placement": {"support": "side", "use": {"sides": ["front", "back", "left", "right"]}, "rooms": ["salle-d-eau", "salle-commune", "libre"]}},
+  "miroir": {"dit": "psyché: dos au mur, on se tient devant", "placement": {"support": "back", "clearance": {"front": 1}, "use": {"sides": ["front"]}, "tall": true}},
+  "mural": {"dit": "cadre, horloge, patère, étagère murale, applique: accroché à un mur, son dos contre lui", "placement": {"support": "wall", "extent": 0.5, "use": null}},
+  "objet-pose": {"dit": "lampe, bouquet, journal, bocaux: posé sur le plateau d'un meuble", "placement": {"support": "surface", "use": null}},
+  "tapis": {"dit": "tapis: à plat au sol, sous les meubles", "placement": {"support": "rug", "use": null}},
+  "appoint": {"dit": "seau, balai, panier, caisse, tonneau, bûches: le petit mobilier se range contre un mur ou contre un meuble, pas au milieu du passage", "placement": {"support": "against"}},
+  "panneau": {"dit": "ardoise sur chevalet, panneau d'affichage: on le lit par devant", "placement": {"support": "free", "use": {"sides": ["front"]}, "tall": true}},
+  "structure": {"dit": "paroi, porte, angle d'une voiture de train: le décor fixe, sans règle de pose", "placement": {"support": "free"}},
+  "exterieur": {"dit": "mobilier du dehors (pompe, puits, réverbère, clôture, poulailler): il n'a rien à faire dans une pièce", "placement": {"support": "free", "rooms": ["dehors"]}},
+  "fete": {"dit": "décor de fête (banderole, lampions, estrade, braséro): dehors", "placement": {"support": "free", "rooms": ["dehors"]}},
+  "nature": {"dit": "arbre, rocher, buisson, fleur, ressource à récolter: dehors", "placement": {"support": "free", "rooms": ["dehors"]}}
+ }
+}

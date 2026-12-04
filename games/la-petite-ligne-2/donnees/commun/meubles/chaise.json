@@ -16,5 +16,8 @@
       "seats": 1,
       "restPerMinute": 6
     }
-  ]
+  ],
+  "placement": {
+    "family": "siege"
+  }
 }

@@ -15,5 +15,8 @@
       "brick": "harvest",
       "resource": "ronces-maison"
     }
-  ]
+  ],
+  "placement": {
+    "family": "nature"
+  }
 }

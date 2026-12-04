@@ -16,5 +16,8 @@
       "station": "grindstone",
       "services": ["sharpen"]
     }
-  ]
+  ],
+  "placement": {
+    "family": "poste"
+  }
 }

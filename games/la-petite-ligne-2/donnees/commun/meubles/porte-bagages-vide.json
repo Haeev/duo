@@ -10,5 +10,9 @@
   "solid": false,
   "placeable": false,
   "series": "voiture-de-nuit",
-  "bricks": []
+  "bricks": [],
+  "placement": {
+    "family": "mural",
+    "extent": 2.6
+  }
 }

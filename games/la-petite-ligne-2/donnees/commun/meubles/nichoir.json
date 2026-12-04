@@ -16,5 +16,8 @@
     "surface": false,
     "where": "outdoor",
     "comfort": 1
+  },
+  "placement": {
+    "family": "exterieur"
   }
 }

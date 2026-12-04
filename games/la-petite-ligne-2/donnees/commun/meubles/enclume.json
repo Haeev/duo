@@ -16,5 +16,8 @@
       "station": "forge",
       "services": ["upgrade", "repair"]
     }
-  ]
+  ],
+  "placement": {
+    "family": "poste"
+  }
 }

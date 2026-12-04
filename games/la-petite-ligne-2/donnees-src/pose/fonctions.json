@@ -1,0 +1,27 @@
+{
+ "schema": 1,
+ "fonctions": {
+  "cuisine": {"nom": "cuisine", "dit": "on y cuit et on y prépare", "attend": [{"dit": "de quoi cuire", "familles": ["cuisson"]}, {"dit": "un plan de travail ou une table", "familles": ["plan-de-travail", "table"]}]},
+  "chambre": {"nom": "chambre", "dit": "on y dort et on y range ses affaires", "attend": [{"dit": "un lit", "familles": ["lit"]}, {"dit": "un rangement (armoire, coffre ou étagère)", "familles": ["armoire", "coffre"], "types": ["etagere-murale"]}]},
+  "salle-commune": {"nom": "salle commune", "dit": "on y mange et on s'y tient", "attend": [{"dit": "une table", "familles": ["table"]}, {"dit": "de quoi s'asseoir", "familles": ["siege", "banc"]}]},
+  "boutique": {"nom": "boutique", "dit": "on y vend: le comptoir s'atteint des deux côtés, la marchandise se voit", "attend": [{"dit": "un comptoir", "familles": ["comptoir"]}, {"dit": "des rayons ou un étal (étagère, armoire, étal)", "familles": ["armoire", "etal"], "types": ["etagere-murale"]}]},
+  "cafe": {"nom": "café", "dit": "on y sert au comptoir", "attend": [{"dit": "un comptoir", "familles": ["comptoir"]}]},
+  "guichet": {"nom": "guichet", "dit": "on y vend les billets à travers un comptoir", "attend": [{"dit": "un comptoir", "familles": ["comptoir"]}]},
+  "salle-d-attente": {"nom": "salle d'attente", "dit": "on y attend assis", "attend": [{"dit": "de quoi s'asseoir", "familles": ["banc", "siege"]}]},
+  "bureau": {"nom": "bureau", "dit": "on y écrit assis", "attend": [{"dit": "une table", "familles": ["table"]}, {"dit": "de quoi s'asseoir", "familles": ["siege", "banc"]}]},
+  "salle-de-classe": {"nom": "salle de classe", "dit": "les élèves assis face au tableau", "attend": [{"dit": "des bancs pour les élèves", "familles": ["banc", "siege"], "nombre": 2}]},
+  "atelier": {"nom": "atelier", "dit": "on y travaille à un poste", "attend": [{"dit": "un établi ou un poste de travail", "familles": ["plan-de-travail", "poste"]}]},
+  "forge": {"nom": "forge", "dit": "on y chauffe et on y bat le fer", "attend": [{"dit": "un foyer", "familles": ["cuisson"]}, {"dit": "une enclume ou un établi", "familles": ["poste", "plan-de-travail"]}]},
+  "fournil": {"nom": "fournil", "dit": "on y pétrit et on y cuit le pain", "attend": [{"dit": "un four", "familles": ["cuisson"]}, {"dit": "un pétrin ou un plan de travail", "familles": ["plan-de-travail", "table"]}]},
+  "reserve": {"nom": "réserve", "dit": "on y entrepose", "attend": [{"dit": "de quoi ranger (coffre, armoire, caisse, tonneau)", "familles": ["coffre", "armoire", "appoint"]}]},
+  "salle-d-eau": {"nom": "salle d'eau", "dit": "on s'y lave", "attend": [{"dit": "de quoi se laver", "familles": ["toilette"]}]},
+  "salon-de-coiffure": {"nom": "salon de coiffure", "dit": "on s'y fait coiffer assis devant un miroir", "attend": [{"dit": "un siège", "familles": ["siege"]}, {"dit": "un miroir", "familles": ["miroir"]}]},
+  "cabine-d-essayage": {"nom": "cabine d'essayage", "dit": "on s'y change et on s'y regarde", "attend": [{"dit": "un miroir", "familles": ["miroir"]}]},
+  "lieu-de-culte": {"nom": "nef", "dit": "les fidèles assis face au chœur", "attend": [{"dit": "des bancs", "familles": ["banc"], "nombre": 2}]},
+  "choeur": {"nom": "chœur", "dit": "l'autel; rien d'autre n'est attendu", "attend": []},
+  "local-technique": {"nom": "local technique", "dit": "une machine ou un mécanisme l'occupe (leviers, cloche, transmissions); rien n'est attendu", "attend": []},
+  "palier": {"nom": "palier", "dit": "on y passe; rien n'est attendu", "attend": []},
+  "libre": {"nom": "pièce libre", "dit": "à aménager par le joueur; rien n'est attendu", "attend": []},
+  "dehors": {"nom": "dehors", "dit": "une zone du dehors; rien n'est attendu", "attend": []}
+ }
+}

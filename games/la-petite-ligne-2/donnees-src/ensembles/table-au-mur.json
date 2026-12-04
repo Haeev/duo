@@ -1,0 +1,17 @@
+{
+ "schema": 1,
+ "id": "table-au-mur",
+ "nom": "table contre le mur et ses deux chaises",
+ "dit": "dans une petite pièce: la table un long côté au mur, une chaise au bout, une devant; elle laisse le milieu de la pièce au passage",
+ "tire_de": "maison-rdc: maison-table, maison-chaise-1, maison-chaise-2, maison-rdc-lampe, maison-rdc-journal",
+ "appui": "dos",
+ "emprise": {"largeur": 3, "profondeur": 2},
+ "groupe": true,
+ "meubles": [
+  {"suffixe": "table", "type": "table-a-manger", "x": 1, "y": 0.5, "rotation": 0, "pourquoi": "la table, un long côté contre le mur"},
+  {"suffixe": "chaise-bout", "type": "chaise", "x": 2.5, "y": 0.5, "rotation": 3, "pourquoi": "la chaise du bout de table, tournée vers elle"},
+  {"suffixe": "chaise-devant", "type": "chaise", "x": 0.5, "y": 1.5, "rotation": 2, "pourquoi": "la chaise devant la table, dos à la pièce"},
+  {"suffixe": "lampe", "type": "lampe-a-petrole", "x": 1.45, "y": 0.3, "rotation": 0, "on": "table", "pourquoi": "la lampe du repas, côté mur: on ne la renverse pas en s'asseyant"},
+  {"suffixe": "journal", "type": "journal", "x": 0.6, "y": 0.65, "rotation": 2, "on": "table", "pourquoi": "le journal, devant la chaise"}
+ ]
+}

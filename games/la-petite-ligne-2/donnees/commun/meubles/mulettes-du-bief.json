@@ -15,5 +15,8 @@
       "brick": "harvest",
       "resource": "mulettes-du-bief"
     }
-  ]
+  ],
+  "placement": {
+    "family": "nature"
+  }
 }

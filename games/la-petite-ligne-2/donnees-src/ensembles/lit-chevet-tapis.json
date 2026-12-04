@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "id": "lit-chevet-tapis",
+ "nom": "lit, chevet et descente de lit",
+ "dit": "un lit simple tête au mur, sa table de nuit à la tête, la descente de lit au pied; le flanc du côté du chevet reste libre: c'est par là qu'on se couche",
+ "tire_de": "epicerie-etage: lit-pension-1, epicerie-etage-chevet, epicerie-etage-chevet-lampe, epicerie-etage-tapis-de-sol; marthe: marthe-lit, marthe-chevet",
+ "appui": "dos",
+ "emprise": {"largeur": 3, "profondeur": 3},
+ "meubles": [
+  {"suffixe": "lit", "type": "lit-simple", "x": 0.5, "y": 1, "rotation": 0, "pourquoi": "le lit, tête au mur"},
+  {"suffixe": "chevet", "type": "caisse", "x": 1.5, "y": 0.5, "rotation": 0, "pourquoi": "une caisse retournée en table de nuit, à la tête du lit, contre le mur"},
+  {"suffixe": "lampe", "type": "lampe-a-petrole", "x": 1.5, "y": 0.5, "rotation": 0, "on": "chevet", "pourquoi": "la lampe de chevet, qu'on souffle du lit"},
+  {"suffixe": "tapis", "type": "tapis-long", "x": 1.5, "y": 2.5, "rotation": 0, "pourquoi": "la descente de lit au pied: on y pose les pieds en se levant"}
+ ]
+}

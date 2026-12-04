@@ -7,6 +7,7 @@ import * as v from 'valibot';
 import { FileVersionSchema, FiniteSchema, IdSchema, IntSchema, LabelSchema } from './communs';
 import { BrickSchema } from './briques';
 import { DecoSchema } from './logement';
+import { PlacementSchema } from './placement';
 
 const Cells = v.pipe(IntSchema, v.minValue(1), v.maxValue(8));
 
@@ -33,5 +34,10 @@ export const PropSchema = v.strictObject({
   bricks: v.pipe(v.array(BrickSchema), v.maxLength(4)),
   /** Mode déco: couche, surface, dedans ou dehors, confort (`logement.ts`); absent: au sol, dedans, confort 1. */
   deco: v.exactOptional(DecoSchema),
+  /**
+   * Règle de pose (`placement.ts`): sa famille et ses exceptions (appui, dégagement, côté d'usage,
+   * plateau). Lue par le contrôle de cohérence des intérieurs et l'Atelier, pas encore par le jeu.
+   */
+  placement: v.exactOptional(PlacementSchema),
 });
 export type PropDef = v.InferOutput<typeof PropSchema>;

@@ -15,5 +15,8 @@
       "brick": "cook",
       "station": "oven"
     }
-  ]
+  ],
+  "placement": {
+    "family": "cuisson"
+  }
 }

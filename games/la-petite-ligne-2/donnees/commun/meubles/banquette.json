@@ -17,5 +17,9 @@
       "wakeAt": 85,
       "lie": { "height": 0.48, "pillow": 0.7, "spacing": 0.9 }
     }
-  ]
+  ],
+  "placement": {
+    "family": "lit",
+    "support": "side"
+  }
 }

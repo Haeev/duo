@@ -15,5 +15,8 @@
       "brick": "harvest",
       "resource": "point-de-fouille"
     }
-  ]
+  ],
+  "placement": {
+    "family": "nature"
+  }
 }

@@ -12,6 +12,10 @@
   ["boutique", [0, 2, 6, 3]],
   ["fournil", [0, 0, 6, 2]]
  ],
+ "fonctions": {
+  "boutique": ["boutique"],
+  "fournil": ["fournil"]
+ },
  "cloisons": [
   [0, 2, 2, 1]
  ],

@@ -1,0 +1,29 @@
+// GABARIT: un ensemble de meubles réutilisable (une table et ses chaises, un coin cuisine).
+// Créer: copier ce fichier en donnees-src/ensembles/<id>.json, retirer les commentaires, remplir.
+// Schéma: outils/lieu/ensembles.ts. Recette: donnees-src/README.md (« Les ensembles »).
+// Poser: l'opération "poser-ensemble" le déplie en meubles ordinaires du plan.
+{
+  "schema": 1,
+  // Identifiant: le nom du fichier.
+  "id": "exemple-ensemble",
+  "nom": "table et deux chaises d'exemple",
+  // La règle de l'ensemble, en une phrase: ce qui doit rester vrai une fois posé.
+  "dit": "une table contre un mur, une chaise à chaque bout; garder le passage devant",
+  // D'où il vient: les meubles d'un intérieur existant qui l'ont inspiré.
+  "tire_de": "maison-rdc: maison-table, maison-chaise-1, maison-chaise-2",
+  // "dos": son bord nord (y = 0) se colle au mur choisi; "libre": il se pose où l'on veut.
+  "appui": "dos",
+  // Emprise en mètres, dos au nord: largeur le long du mur, profondeur vers la pièce.
+  "emprise": { "largeur": 4, "profondeur": 1 },
+  // true: les meubles forment un groupe du jeu (champ "group": le repas à deux à la même table).
+  "groupe": true,
+  // Les meubles, dans le repère de l'emprise: (0, 0) au coin nord-ouest, x et y au centre du
+  // meuble, rotation en quarts de tour (0: façade au sud, vers la pièce). "on": le suffixe du
+  // porteur, pour un objet posé sur un autre meuble de l'ensemble.
+  "meubles": [
+    { "suffixe": "table", "type": "table-a-manger", "x": 2, "y": 0.5, "rotation": 0, "pourquoi": "la table, un long côté contre le mur" },
+    { "suffixe": "chaise-1", "type": "chaise", "x": 0.5, "y": 0.5, "rotation": 1, "pourquoi": "une chaise à un bout, tournée vers la table" },
+    { "suffixe": "chaise-2", "type": "chaise", "x": 3.5, "y": 0.5, "rotation": 3, "pourquoi": "une chaise à l'autre bout, tournée vers la table" },
+    { "suffixe": "lampe", "type": "lampe-a-petrole", "x": 2, "y": 0.3, "rotation": 0, "on": "table", "pourquoi": "la lampe au milieu, côté mur" },
+  ],
+}

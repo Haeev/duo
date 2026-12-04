@@ -14,6 +14,16 @@ Une fiche par meuble (`<id>.json`, gabarit `donnees/_gabarits/meuble.jsonc`, rec
 8. Le mode déco des joueurs garde sa propre règle `deco.surface` (`src/simulation/logement/pose.ts`). Au rendu, un meuble de la couche `top` posé par un joueur sur une surface se dessine sur le plateau du porteur (`top` de sa fiche, sinon la hauteur de son modèle), et sa lampe éclaire de là (`describeDynamic`, `src/rendu/lieu/description.ts`).
 9. Test court: `tests/poses.test.ts` (une table et une lampe factices).
 
+## La règle de pose d'un meuble (champ `placement`)
+
+1. Chaque fiche dit sa famille: `"placement": { "family": "armoire" }`. La famille donne l'appui, le dégagement, le côté d'usage, ce vers quoi il se tourne, les pièces où il a du sens (`donnees-src/pose/familles.json`, 24 familles, chacune avec sa phrase `dit`).
+2. Une exception s'écrit à côté de la famille, et seulement elle: `{ "family": "siege", "support": "side" }` pour une banquette qui se colle au mur. Vocabulaire commenté: `donnees/_gabarits/meuble.jsonc`; schéma: `src/donnees/schemas/placement.ts`.
+3. Un meuble à plateau (`top`) précise son emprise réelle quand le modèle est plus étroit que ses cases: `"tabletop": { "width": 1.87, "depth": 0.62, "shift": -0.13 }` (`shift` négatif: plateau décalé vers le dos). Un objet posé précise son encombrement: `"extent": 0.4, "depth": 0.15`.
+4. Une famille qui manque s'ajoute dans `familles.json` (une entrée, une phrase `dit`): aucun code à toucher. Une fiche qui nomme une famille inconnue est refusée.
+5. Contrôle: `pnpm coherence aubrune` (ou `pnpm coherence aubrune <intérieur>`) dit ce qui est mal posé et propose la place correcte la plus proche. Règles, gravités et réglages: `donnees-src/pose/regles.json`.
+6. Le jeu ne lit pas encore ce champ: il sert aux outils (contrôle, Atelier) et servira au mode déco.
+7. Test court: `tests/coherence.test.ts` (un meuble factice créé depuis le gabarit hérite des défauts de sa famille).
+
 ## Un siège (brique `sit`)
 
 1. `{ "brick": "sit", "seats": 1, "restPerMinute": 6 }`: les places se partagent la largeur du meuble (`size.w`), corps tourné vers la façade.

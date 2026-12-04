@@ -10,5 +10,8 @@
   "solid": false,
   "placeable": false,
   "series": null,
-  "bricks": [{ "brick": "barrier", "node": "lisse", "seconds": 4 }]
+  "bricks": [{ "brick": "barrier", "node": "lisse", "seconds": 4 }],
+  "placement": {
+    "family": "exterieur"
+  }
 }

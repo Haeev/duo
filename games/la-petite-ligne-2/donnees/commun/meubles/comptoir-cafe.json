@@ -17,5 +17,13 @@
       "shop": "cafe-de-la-halte",
       "held": true
     }
-  ]
+  ],
+  "placement": {
+    "family": "comptoir",
+    "tabletop": {
+      "width": 0.92,
+      "depth": 0.62,
+      "shift": -0.11
+    }
+  }
 }

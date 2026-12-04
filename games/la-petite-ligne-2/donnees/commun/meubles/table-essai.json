@@ -17,5 +17,8 @@
     "surface": true,
     "where": "both",
     "comfort": 3
+  },
+  "placement": {
+    "family": "table"
   }
 }

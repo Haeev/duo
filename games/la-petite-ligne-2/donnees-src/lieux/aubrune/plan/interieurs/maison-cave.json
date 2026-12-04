@@ -11,6 +11,9 @@
  "pieces": [
   ["cave voûtée", [0, 0, 5, 4]]
  ],
+ "fonctions": {
+  "cave voûtée": ["reserve"]
+ },
  "cloisons": [],
  "meubles": [
   {"id": "cave-coffre", "type": "coffre", "x": 4.5, "y": 3.5, "rotation": 3, "pourquoi": "le coffre de la cave, dans le coin sud-est, loin de l'escalier: la réserve au frais"},

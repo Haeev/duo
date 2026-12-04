@@ -11,6 +11,9 @@
  "pieces": [
   ["grenier à grain", [0, 0, 7, 7]]
  ],
+ "fonctions": {
+  "grenier à grain": ["reserve", "chambre"]
+ },
  "cloisons": [],
  "meubles": [
   {"id": "moulin-grain-1", "type": "coffre", "x": 6.5, "y": 0.5, "rotation": 3, "pourquoi": "un coffre à grain contre le mur est du grenier, à l'opposé de l'escalier"},
