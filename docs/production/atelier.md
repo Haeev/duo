@@ -1,0 +1,41 @@
+# L'Atelier: les outils de conception du studio
+
+Demande du client du 2026-12-04: « développe-toi tous les outils [...] pour avoir un meilleur contrôle du world building, des outils de playtest, des outils de conception comme l'assemblage de meubles en intérieur [...] une vraie vision temps réel du jeu pour que ta conception se passe comme des game dev normaux qui placent au visuel des choses sans deviner ni calculer ».
+
+## Le constat
+
+- Aubrune entière (320 x 208 m, 28 bâtiments, 20 intérieurs, 260 meubles de lieu) est composée **en code**, dans `docs/jeux/jeu-1/refonte/carte-aubrune/construire_plan.py` (2 600 lignes de coordonnées tapées à la main). Personne ne voit ce qu'il pose avant d'avoir relancé toute la chaîne et fait une capture.
+- Résultats constatés en séance par le client: un baquet posé au milieu de la seule pièce, un personnage assis à côté de son tabouret, un objectif de quête qui envoie au mauvais endroit, une étape infranchissable au printemps. Chaque fois la donnée était « valide » et fausse à l'œil ou en jeu.
+- Les tests prouvaient les règles, pas la partie: ils offraient les objets au lieu de les faire gagner.
+
+## Le principe
+
+1. **Voir avant de décider.** Tout membre qui pose, déplace ou règle quelque chose le regarde dans le vrai rendu du jeu, sous plusieurs angles, avant de rendre sa mission.
+2. **Les données sont la source, le code ne compose plus.** Le plan d'un lieu est un dossier de fichiers de données, modifié par l'Atelier; les scripts ne font plus que contrôler, calculer et dessiner. La règle du client reste: le plan vu du dessus d'abord, la 3D en découle.
+3. **Un pilote pour les membres.** Les membres sont des agents sans souris: l'Atelier se pilote en ligne de commande. Une commande, une image et un diagnostic en retour en une ou deux secondes. C'est leur « temps réel ».
+4. **Ce qui est incohérent se détecte.** Chaque meuble déclare comment il se pose (dos au mur, dégagement devant, sur une surface, regarde vers); chaque pièce déclare ce qu'elle doit contenir. Un contrôle le vérifie, l'éditeur aimante.
+5. **Jouer pour de vrai, tôt.** Un robot joue l'histoire par de vrais gestes; n'importe quel moment de la partie se rouvre en une commande.
+
+## Les outils (état au fil de la journée dans la section « Avancement »)
+
+| # | Outil | À quoi il sert | Commande visée |
+|---|---|---|---|
+| A1 | **La vue**: page de l'Atelier, vrai rendu, tout lieu ou intérieur, à n'importe quel acte, jour, heure, saison, météo; caméras du jeu, libre, du dessus, à hauteur d'œil; calques (grille, emprises, collisions, cases où l'on marche, portes et dégagements, assises, portées d'action, zones, chemins, repères de quêtes, habitants à l'heure choisie) | regarder | `pnpm atelier` (navigateur) |
+| A2 | **Le pilote**: session persistante (Vite et Chromium sans écran) commandée en ligne; chaque commande renvoie une image et un diagnostic | regarder et agir sans souris | `pnpm atelier voir`, `planche`, `etat` |
+| A3 | **L'édition**: poser, déplacer, tourner, retirer, dupliquer, avec aimantation à la grille, aux murs et aux surfaces, annulation, « pourquoi » demandé à chaque pose, enregistrement dans la source | construire au visuel | `pnpm atelier poser`, `deplacer`, `tourner`, `retirer`, `enregistrer` |
+| B1 | **Le plan en données**: le plan du lieu devient la source (dossier de fichiers), `construire_plan.py` ne compose plus; la chaîne plan vers lieu se relance en une commande et à chaque enregistrement | arrêter de calculer des coordonnées | `pnpm lieu aubrune` |
+| C1 | **Règles de pose et ensembles**: chaque fiche de meuble dit comment elle se pose; des ensembles réutilisables (table et chaises, coin cuisine, lit et chevet); un contrôle de cohérence par pièce | des intérieurs meublés avec sens | `pnpm atelier controler <intérieur>` |
+| C2 | **Le catalogue**: tous les meubles et modèles à la même échelle avec une silhouette humaine, leur emprise et leurs ancres, en planches et en index cherchable | choisir à l'œil | `pnpm atelier catalogue` |
+| D1 | **Le robot de l'histoire**: joue Aubrune par de vrais gestes depuis le jour 1; à chaque blocage il consigne pourquoi et comment corriger, se donne l'objet, continue | trouver les blocages avant le client | `pnpm test:longues` |
+| D2 | **Instantanés**: sauvegardes nommées à chaque moment clé (début de chaque acte, fête, veillée), produites par le robot | rouvrir la partie n'importe où | `pnpm atelier jouer --depuis acte-2` |
+| D3 | **Jouer piloté**: le vrai jeu, hôte et invité, commandé en ligne (touches, aller à, agir, capture, état) | essayer une nouveauté en vrai | `pnpm atelier jouer` |
+| E1 | **Analyses statiques**: tout objet demandé par une quête s'obtient au moment où on le demande (saison, commerce, heure); toute cible s'atteint; tout don a une place | attraper « les ronces » sans jouer | `pnpm analyser quetes` |
+| E2 | **Vues du monde**: journée des habitants en accéléré (qui est où à quelle heure), graphe des quêtes, courbes d'argent et de besoins du robot | maîtriser le monde | `pnpm atelier journee`, `graphe` |
+
+## Règle d'usage (à inscrire dans les fiches des membres quand A2 est livré)
+
+Aucune pose ni réglage visuel n'est rendu sans: la planche de l'endroit (dessus, quatre angles, caméra du jeu), le contrôle de cohérence vert, et le « pourquoi » de chaque élément.
+
+## Avancement
+
+- 2026-12-04, 08 h 22: vision écrite. Premiers chantiers lancés: A1 et A2 (la vue et le pilote), B1 (le plan en données).
