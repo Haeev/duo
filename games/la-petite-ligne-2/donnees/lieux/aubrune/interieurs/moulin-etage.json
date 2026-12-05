@@ -151,14 +151,6 @@
       "pourquoi": "le tonnelet d'huile pour graisser les engrenages, à la suite du tonneau de son"
     },
     {
-      "id": "moulin-etage-tremie",
-      "type": "tremie-du-moulin",
-      "x": 2.5,
-      "y": 4.5,
-      "rotation": 0,
-      "pourquoi": "la trémie où l'on verse le grain, à l'aplomb des meules du rez-de-chaussée: sa goulotte tombe sur l'oeillard"
-    },
-    {
       "id": "moulin-etage-trappe",
       "type": "trappe-a-sacs",
       "x": 4.5,

@@ -724,7 +724,7 @@ export const INK_SETTINGS = {
      * plein jour (le soleil l'écrase), pleine quand les lampes du soir atteignent `full`.
      */
     hearthPool: {
-      day: 0.4,
+      day: 0.2,
       full: 0.4,
       /**
        * Flaque du foyer couvert (`buildingLights.hearthBanked`), revue n° 5, N7: rayon de la lampe
