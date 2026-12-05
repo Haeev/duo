@@ -136,7 +136,7 @@ function roomAhead(state: RailVehicleState, range: Limits): number {
   return state.dir === 1 ? range.max - state.s : state.s - range.min;
 }
 
-/** Un coup de balancier de ce joueur (touche d'action à bord). */
+/** Un coup de balancier de ce joueur (touche d'action à bord), montré au pas `shown` de son écran. */
 function pump(
   sim: SimContext,
   place: PlaceContent,
@@ -144,13 +144,14 @@ function pump(
   state: RailVehicleState,
   player: PlayerIndex,
   seat: 0 | 1,
+  shown: number | undefined,
 ): void {
   const vehicle = def.id;
   if (ridersAboard(state) < 2) {
     sim.emit({ type: 'vehicle_stroke', vehicle, player, kind: 'alone', quality: 0 });
     return;
   }
-  const done = strokeLever(def.drive, state.lever, seat, sim.world.tick, stroke);
+  const done = strokeLever(def.drive, state.lever, seat, sim.world.tick, shown, stroke);
   sim.touch('place');
   sim.emit({ type: 'vehicle_stroke', vehicle, player, kind: done.kind, quality: done.quality });
   if (done.kind === 'same') return;
@@ -348,7 +349,7 @@ export const vehicleSystem: GameSystem = {
     const def = id === null ? undefined : place.vehicles[id];
     if (state === undefined || def === undefined) return;
     const seat = seatOf(state, player);
-    if (seat !== -1) pump(sim, place, def, state, player, seat);
+    if (seat !== -1) pump(sim, place, def, state, player, seat, intent.tick);
   },
   step(sim) {
     const placeState = sim.world.places[sim.world.common.place];

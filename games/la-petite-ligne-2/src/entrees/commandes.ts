@@ -134,7 +134,8 @@ export function createControls(options: ControlsOptions): Controls {
       const confirm = input.wasPressed('confirm');
       const picked = SLOTS.map((action) => input.wasPressed(action));
       if (!captured) {
-        if (act) view.send({ type: 'act' });
+        // Daté du pas que l'écran montre: l'hôte juge un geste minuté (balancier) sur ce pas.
+        if (act) view.send(world === null ? { type: 'act' } : { type: 'act', tick: world.tick });
         picked.forEach((pressed, slot) => {
           if (pressed) view.send({ type: 'select_slot', slot });
         });

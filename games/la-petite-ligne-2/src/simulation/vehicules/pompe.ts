@@ -40,26 +40,47 @@ export function strokeQuality(drive: PumpDrive, gap: number): number {
 }
 
 /**
- * Un coup de balancier donné par la place `seat` au pas `tick`: met à jour le balancier de `state`
- * (dernier coup, justesse du rythme) et écrit le résultat dans `out`. La vitesse n'est pas
- * touchée ici: l'appelant applique `gain`.
+ * Pas sur lequel se mesure un coup reçu au pas `now`, que l'écran du joueur montrait au pas
+ * `shown`: ce pas s'il n'est ni dans le futur ni plus vieux que `gestureMaxAgeSeconds`, sinon
+ * `now` (coup non daté, ou date douteuse: comme un coup sans retard).
+ */
+export function strokeTick(
+  now: number,
+  shown: number | undefined,
+  settings: RailVehicleSettings = RAIL_VEHICLES,
+): number {
+  if (shown === undefined || shown > now) return now;
+  return (now - shown) / SIM_HZ > settings.gestureMaxAgeSeconds ? now : shown;
+}
+
+/**
+ * Un coup de balancier donné par la place `seat`, reçu au pas `tick` et fait quand l'écran du
+ * joueur montrait le pas `shown` (`strokeTick`): met à jour le balancier de `state` (dernier coup,
+ * justesse du rythme) et écrit le résultat dans `out`. L'écart au coup d'avant se mesure sur ce
+ * que l'écran montrait: l'invité dont l'écran retarde répond au coup de l'autre quand il le voit.
+ * Le coup entre dans le monde au pas `tick`. La vitesse n'est pas touchée ici: l'appelant
+ * applique `gain`.
  */
 export function strokeLever(
   drive: PumpDrive,
   lever: RailVehicleState['lever'],
   seat: 0 | 1,
   tick: number,
+  shown: number | undefined,
   out: Stroke,
   settings: RailVehicleSettings = RAIL_VEHICLES,
 ): Stroke {
-  if (lever.seat === seat) {
+  const seen = strokeTick(tick, shown, settings);
+  // Montré avant le coup de l'autre (double appui en retard, paquets dans le désordre): son
+  // écran avait encore le balancier en bas de son côté.
+  if (lever.seat === seat || (lever.seat !== null && seen < lever.tick)) {
     out.kind = 'same';
     out.quality = 0;
     out.gain = 0;
     return out;
   }
   const first = lever.seat === null;
-  const gap = (tick - lever.tick) / SIM_HZ;
+  const gap = (seen - lever.tick) / SIM_HZ;
   if (!first && gap < drive.jam) {
     out.kind = 'jam';
     out.quality = 0;

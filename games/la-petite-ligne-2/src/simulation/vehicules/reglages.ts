@@ -34,6 +34,13 @@ export const RAIL_VEHICLES = {
    * repart quand la voie est libre sur `resume`, en reprenant sa vitesse à `accel` (m/s²).
    */
   yield: { lookahead: 18, side: 0.1, gap: 1.2, resume: 2, accel: 1.2 },
+  /**
+   * Âge maximal d'un coup de balancier daté (s): l'hôte mesure l'écart au coup d'avant sur le pas
+   * que l'écran du joueur montrait à l'appui (`tick` de `act`), tant que ce pas n'est pas plus
+   * vieux; au-delà, sur son pas courant. Même valeur et même raison que la pêche à deux
+   * (`FISHING.pair.gestureMaxAgeSeconds`: 1,3 à 2 s de retard relevés chez l'invité sous charge).
+   */
+  gestureMaxAgeSeconds: 2.5,
 } as const;
 
 export type RailVehicleSettings = typeof RAIL_VEHICLES;
