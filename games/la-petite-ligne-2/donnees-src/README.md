@@ -46,7 +46,13 @@ Rien de calculé ne s'écrit ici (surfaces, distances, lisières, gabarit d'une 
 
 ### Un lieu neuf
 
-`pnpm nouveau lieu <id>` (fiche du lieu dans le jeu), puis `pnpm lieu <id> --creer`: le gabarit `_gabarits/plan/` (une zone, un quai, rien d'autre) est copié dans `lieux/<id>/plan/`. Il se fabrique tel quel; on le remplit ensuite.
+Recette (le lieu se charge sans toucher au moteur; test: `tests/gabarit-lieu.test.ts`):
+
+1. `pnpm nouveau lieu <id>`: la fiche du lieu dans le jeu (`donnees/lieux/<id>/lieu.json` et une carte provisoire).
+2. `pnpm lieu <id> --creer`: copie `_gabarits/plan/` (une zone, deux points `quai` et `descente`, rien d'autre) dans `lieux/<id>/plan/`.
+3. `pnpm lieu <id>`: fabrique `plan.json` et `carte.json` (la carte provisoire de l'étape 1 est remplacée). Le lieu est valide tel quel.
+4. Garder `station.arrival` (`descente`) et `station.platform` (`quai`) de `lieu.json` d'accord avec les nœuds de `dehors/chemins.json`: un seul lieu invalide fait refuser tout le contenu (`lieu <id>: point de gare « ... » absent de la carte`).
+5. Relier au rail: `links` dans la fiche du lieu et dans celle du lieu voisin. Puis remplir le plan.
 
 ### Les opérations de l'éditeur (l'Atelier)
 

@@ -1,7 +1,8 @@
 {
  "schema": 1,
  "noeuds": {
-  "quai": {"x": 32, "y": 24, "zone": "bourg"}
+  "quai": {"x": 32, "y": 24, "zone": "bourg"},
+  "descente": {"x": 28, "y": 24, "zone": "bourg"}
  },
  "aretes": [],
  "verrous": {}
