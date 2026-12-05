@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "eaux": [],
+ "plans_eau": [],
+ "rails": [
+  {"id": "voie-6", "nom": "voie 6 (passante, ligne d'Aubrune)", "pts": [[85.4, 0], [92, 3.5], [224, 3.5]], "raison": "voie passante: vient d'Aubrune par l'est et repart vers l'ouest par la courbe; coupée au bord nord du prototype"},
+  {"id": "voie-7", "nom": "voie 7", "pts": [[75.1, 0], [92, 9], [224, 9]], "raison": "voie de gare du faisceau (plan: voies 1 à 9 tous les 5,5 m)"},
+  {"id": "voie-8", "nom": "voie 8", "pts": [[64.8, 0], [92, 14.5], [224, 14.5]], "raison": "voie de gare du faisceau"},
+  {"id": "voie-9", "nom": "voie 9 (rame de banlieue de 5 h 20)", "pts": [[56.7, 0], [62, 4], [92, 20], [224, 20]], "raison": "la plus au sud des voies passantes à l'ouest du hall: la rame de banlieue de 5 h 20 s'y arrête, à 4 m du quai 9 bis"},
+  {"id": "voie-10", "nom": "voie 10 (impasse de banlieue)", "pts": [[118, 25.5], [224, 25.5]], "raison": "impasse de banlieue côté est: elle s'arrête au droit du hall (x 118)"},
+  {"id": "voie-11", "nom": "voie 11 (impasse de banlieue)", "pts": [[118, 31], [224, 31]], "raison": "impasse de banlieue, la plus proche du hall: ses voyageurs entrent par la tête des quais"},
+  {"id": "voie-9bis", "nom": "voie 9 bis", "pts": [[49, 27], [90, 27], [106, 20]], "raison": "l'impasse qui double la voie 9 et finit contre la cour du siège (heurtoir en x 48,5): l'autorail d'Aubrune s'y arrête"}
+ ],
+ "ouvrages": []
+}

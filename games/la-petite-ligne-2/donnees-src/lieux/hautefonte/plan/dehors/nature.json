@@ -1,0 +1,23 @@
+{
+ "schema": 1,
+ "vegetation": [],
+ "arbres": [
+  {"id": "tilleul-bd-o-82", "type": "tilleul", "x": 189.5, "y": 82.5, "pourquoi": "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir (plan)"},
+  {"id": "tilleul-bd-e-82", "type": "tilleul", "x": 206.5, "y": 82.5, "pourquoi": "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir (plan)"},
+  {"id": "tilleul-bd-o-94", "type": "tilleul", "x": 189.5, "y": 94.5, "pourquoi": "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir (plan)"},
+  {"id": "tilleul-bd-e-94", "type": "tilleul", "x": 206.5, "y": 94.5, "pourquoi": "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir (plan)"},
+  {"id": "tilleul-bd-o-106", "type": "tilleul", "x": 189.5, "y": 106.5, "pourquoi": "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir (plan)"},
+  {"id": "tilleul-bd-e-106", "type": "tilleul", "x": 206.5, "y": 106.5, "pourquoi": "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir (plan)"},
+  {"id": "tilleul-bd-o-118", "type": "tilleul", "x": 189.5, "y": 118.5, "pourquoi": "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir (plan)"},
+  {"id": "tilleul-bd-e-118", "type": "tilleul", "x": 206.5, "y": 118.5, "pourquoi": "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir (plan)"},
+  {"id": "tilleul-bd-o-130", "type": "tilleul", "x": 189.5, "y": 130.5, "pourquoi": "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir (plan)"},
+  {"id": "tilleul-bd-e-130", "type": "tilleul", "x": 206.5, "y": 130.5, "pourquoi": "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir (plan)"},
+  {"id": "tilleul-bd-o-154", "type": "tilleul", "x": 189.5, "y": 154.5, "pourquoi": "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir (plan)"},
+  {"id": "tilleul-bd-e-154", "type": "tilleul", "x": 206.5, "y": 154.5, "pourquoi": "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir (plan)"},
+  {"id": "tilleul-bd-o-166", "type": "tilleul", "x": 189.5, "y": 166.5, "pourquoi": "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir (plan)"},
+  {"id": "tilleul-bd-e-166", "type": "tilleul", "x": 206.5, "y": 166.5, "pourquoi": "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir (plan)"}
+ ],
+ "ressources": [],
+ "type_ressource": {"fouille": "point-de-fouille", "bois": "branches"},
+ "peche_lieu": []
+}

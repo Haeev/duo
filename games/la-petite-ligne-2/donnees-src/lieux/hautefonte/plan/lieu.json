@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "id": "hautefonte",
+ "nom": "Hautefonte",
+ "revision": 1,
+ "statut": "jalon prototype (H0): zone du prototype seulement (quai 9 bis, hall, place de la Gare, rue de la Lampisterie, brasserie du Terminus, arrêt « Gare », pied du siège), en volumes et aplats; hors de la progression: la fiche du jeu attend dans ../lieu-du-jeu.json et les fichiers fabriqués (donnees/lieux/hautefonte/) ne sont pas livrés, car un lieu.json chargé fait partir l'autorail d'Aubrune vers ce lieu (effet travel_to de la scène en-voiture) et leurs 85 Ko dépassent le budget du lot « fichiers » (vite.config.ts). Pour regarder: pnpm lieu hautefonte, puis copier ../lieu-du-jeu.json en donnees/lieux/hautefonte/lieu.json, sans les livrer",
+ "echelle": "1 unité = 1 m; x vers l’est, y vers le sud",
+ "taille": {"largeur": 224, "hauteur": 168},
+ "vitesses": {"marche": 1.5, "course": 3.2},
+ "annexe": 18,
+ "annotations": {
+  "repere_ville": {"note": "repère du plan de la ville (docs/jeux/jeu-1/refonte/hautefonte/plan): x du lieu = x du plan, y du lieu = y du plan - 280; le prototype couvre x 0 à 224, y 280 à 448 du plan (8 m de plus au nord que le cadre du plan pour que le siège y tienne entier)", "dx": 0, "dy": 280}
+ },
+ "interieurs": ["brasserie"],
+ "outils": {"documents": null, "controles": [], "dessins": null}
+}

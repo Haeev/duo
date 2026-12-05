@@ -1,0 +1,9 @@
+{
+ "schema": 1,
+ "zones": {
+  "E": {"nom": "L'emprise des voies (hors prototype)", "acte": 9, "couleur": "#C9C2B4", "poly": [[0, 0], [224, 0], [224, 36], [156, 36], [156, 33], [98, 33], [98, 29], [96, 29], [96, 23.5], [48.5, 23.5], [48.5, 1], [45, 1], [45, 39], [48.5, 39], [48.5, 34], [96, 34], [96, 36], [50, 36], [50, 40], [0, 40]]},
+  "Q": {"nom": "Le quai 9 bis, la tête des quais et la cour du siège", "acte": 1, "couleur": "#D8CBB0", "poly": [[45, 1], [48.5, 1], [48.5, 23.5], [96, 23.5], [96, 29], [98, 29], [98, 33], [156, 33], [156, 36], [96, 36], [96, 34], [48.5, 34], [48.5, 39], [45, 39]]},
+  "G": {"nom": "La Gare: le hall, la place, les rues", "acte": 1, "couleur": "#E8D9B5", "poly": [[0, 40], [50, 40], [50, 36], [224, 36], [224, 168], [0, 168]]}
+ },
+ "bordures": {"habillages": {"cloture": "grille de la Compagnie (quai 9 bis, cour du siège, emprise des voies) ou palissade de chantier de Belair Promotion au bout des rues: on voit au travers, on ne passe pas"}, "defaut": "cloture", "regle": {"E|Q": "cloture", "E|G": "cloture", "E|bord": "cloture", "Q|E": "cloture", "G|E": "cloture", "Q|hors": "cloture", "Q|bord": "cloture", "G|hors": "cloture", "G|bord": "cloture"}, "exceptions": []}
+}
