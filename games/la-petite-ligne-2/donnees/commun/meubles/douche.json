@@ -31,5 +31,9 @@
   },
   "placement": {
     "family": "douche"
+  },
+  "feedback": {
+    "reaction": null,
+    "particles": { "height": 1.9, "spread": 0.2, "speed": [0.1, 0.3], "rise": 0 }
   }
 }

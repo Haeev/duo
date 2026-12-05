@@ -79,16 +79,16 @@ describe('CA-16: retour des gestes', () => {
     expect(without).toEqual([]);
   });
 
-  // Écart constaté: aucun champ des ressources, meubles, gestes ni des réglages de récolte ne
-  // déclare une réaction de l'objet touché (arbre qui tremble, terre qui saute, eau qui éclabousse).
-  it.fails('une animation de l’objet touché est déclarée dans les données ou les réglages', () => {
+  // Comblé le 2026-12-05: `reaction` des fiches `commun/gestes/retours/<clip>.json`, retouchée par
+  // `feedback` d'une ressource ou d'un meuble (joué par `src/rendu/gestes/couche.ts`).
+  it('une animation de l’objet touché est déclarée dans les données ou les réglages', () => {
     expect(declared(/anim(?!al)|react|shake|tremble|bounce|wobble|jolt|squash|^hit/i)).not.toEqual(
       [],
     );
   });
 
-  // Écart constaté: aucune particule (feuilles, gouttes, étoiles) n'est déclarée par geste.
-  it.fails('des particules sont déclarées pour les gestes dans les données ou les réglages', () => {
+  // Comblé le 2026-12-05: `particles` des mêmes fiches (feuilles, copeaux, mottes, gouttes).
+  it('des particules sont déclarées pour les gestes dans les données ou les réglages', () => {
     expect(declared(/particle|particule|burst|spark|leaves|feuille|goutte/i)).not.toEqual([]);
   });
 });

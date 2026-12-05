@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "sow",
+  "pourquoi": "La main sème au creux de la case: la terre ne bouge pas (ses cases sont dessinées à part), quelques grains roulent de la paume.",
+  "reaction": null,
+  "particles": {
+    "count": 4,
+    "shape": "clod",
+    "colors": ["#d8c27a", "#b59a52"],
+    "size": [0.025, 0.035],
+    "from": "player",
+    "ahead": 0.5,
+    "height": 0.35,
+    "spread": 0.08,
+    "speed": [0.1, 0.3],
+    "rise": 0,
+    "gravity": 9.8,
+    "flutter": 0,
+    "seconds": 0.45
+  }
+}

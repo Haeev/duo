@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "water",
+  "pourquoi": "L'arrosoir verse devant soi: des gouttes tombent de la pomme et rebondissent sur la terre, qui ne bouge pas.",
+  "reaction": null,
+  "particles": {
+    "count": 8,
+    "shape": "drop",
+    "colors": ["#b5dcd9", "#e4f2ef"],
+    "size": [0.04, 0.055],
+    "from": "player",
+    "ahead": 0.7,
+    "height": 0.45,
+    "spread": 0.15,
+    "speed": [0.1, 0.4],
+    "rise": -0.5,
+    "gravity": 9.8,
+    "flutter": 0,
+    "seconds": 0.5
+  }
+}

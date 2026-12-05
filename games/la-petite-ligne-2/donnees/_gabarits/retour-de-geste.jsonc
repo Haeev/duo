@@ -1,0 +1,38 @@
+// GABARIT: le retour d'un geste (l'objet touché réagit, quelques particules partent), un fichier par clip.
+// Créer: pnpm nouveau retour-de-geste <clip>   -> donnees/commun/gestes/retours/<clip>.json
+// Schéma: src/donnees/schemas/retour-geste.ts. Moteur: src/rendu/gestes/couche.ts (rien à y toucher).
+// Purement visuel, déclenché par les événements de l'hôte: les deux joueurs voient la même chose.
+// Une ressource ou un meuble retouche ce retour par son champ "feedback" (voir recette du README du dossier).
+{
+  "schema": 1,
+  // Identifiant = nom du fichier = le clip du geste ("clip" d'une ressource ou d'une brique de meuble).
+  "id": "geste-exemple",
+  // Pourquoi cette réaction et ces particules, d'où elles partent (règle de cohérence du studio).
+  "pourquoi": "On tape la planche du plat de la main: elle sursaute une fois et un peu de sciure s'en échappe.",
+  // Facultatif: "done" (défaut) au coup porté, à la fin du geste; "start" dès le début (mains dans l'eau).
+  "moment": "done",
+  // L'objet touché, 0,2 à 0,4 s: il penche autour de son pied de "tilt" degrés à l'opposé du joueur, en
+  // "cycles" allers-retours amortis (0,5: une poussée, 2 à 3: un tremblement), et s'enfonce de "dip" m.
+  // null: l'objet ne bouge pas.
+  "reaction": { "seconds": 0.3, "tilt": 2, "cycles": 1, "dip": 0.01 },
+  // Les particules (null: aucune). "shape": "leaf" (feuille), "chip" (copeau), "clod" (motte, grain,
+  // poussière), "drop" (goutte); 12 au plus, quelques-unes suffisent. "from": "target" (au pied de
+  // l'objet) ou "player" (à "ahead" m devant le joueur), à "height" m du sol, dans un disque de
+  // "spread" m. Vitesse vers l'extérieur "speed" [min, max] m/s, montée "rise" m/s, chute "gravity"
+  // m/s² (9,8 pour la terre, 1,5 pour une feuille), flottement "flutter" m, vie "seconds".
+  "particles": {
+    "count": 5,
+    "shape": "chip",
+    "colors": ["#d9b77e", "#a97b45"],
+    "size": [0.03, 0.05],
+    "from": "target",
+    "ahead": 0,
+    "height": 0.8,
+    "spread": 0.2,
+    "speed": [0.3, 0.8],
+    "rise": 0.8,
+    "gravity": 9.8,
+    "flutter": 0,
+    "seconds": 0.5,
+  },
+}

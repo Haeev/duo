@@ -15,6 +15,7 @@ import {
   LabelSchema,
 } from './communs';
 import { CATCH_WEATHERS, SEASONS } from './prise';
+import { GestureFeedbackOverrideSchema } from './retour-geste';
 
 const Materials = v.pipe(
   v.array(
@@ -105,6 +106,8 @@ export const ResourceSchema = v.strictObject({
   rolls: v.pipe(IntSchema, v.minValue(1), v.maxValue(5)),
   /** Vide permis: un geste qui ne rapporte rien (arracher des ronces), sans refus de saison. */
   loot: v.pipe(v.array(LootEntrySchema), v.maxLength(24)),
+  /** Retouche du retour du geste (`retour-geste.ts`): feuilles d'automne, coquelicots rouges. */
+  feedback: v.exactOptional(GestureFeedbackOverrideSchema),
 });
 export type ResourceDef = v.InferOutput<typeof ResourceSchema>;
 

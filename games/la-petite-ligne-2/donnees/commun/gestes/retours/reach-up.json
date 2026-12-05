@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "reach-up",
+  "pourquoi": "La main tire un fruit d'une branche haute: l'arbre ne fait que frémir, deux ou trois feuilles tombent de la branche touchée.",
+  "reaction": {
+    "seconds": 0.3,
+    "tilt": 1.2,
+    "cycles": 2,
+    "dip": 0
+  },
+  "particles": {
+    "count": 4,
+    "shape": "leaf",
+    "colors": ["#6f8f3a", "#93a84a"],
+    "size": [0.11, 0.15],
+    "from": "player",
+    "ahead": 0.5,
+    "height": 1.3,
+    "spread": 0.4,
+    "speed": [0.1, 0.3],
+    "rise": 0.2,
+    "gravity": 1.6,
+    "flutter": 0.15,
+    "seconds": 0.9
+  }
+}

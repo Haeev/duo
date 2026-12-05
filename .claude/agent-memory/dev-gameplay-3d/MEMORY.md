@@ -30,6 +30,14 @@ Apprentissages durables et vérifiés. Ni avancement ni secret.
 - Diagnostiquer dans le parcours e2e: pousser des relevés dans `globalThis.__x` depuis la simulation (temporaire), les lire par `side.game().evaluate`, et comparer `performance.now()` au pas. Patcher le getter `BaseAudioContext.prototype.currentTime` attrape le contexte audio du jeu.
 - Banc déterministe d'une machine lente: horloge murale à la milliseconde, une `createFixedStepper` par machine, images de durée tirée au PRNG, coût par pas, et touches lues à l'image suivante mais datées de leur vrai instant (`tests/musique-machine-lente.test.ts`).
 
+## Retour des gestes (vérifié le 2026-12-05)
+
+- Fiches `donnees/commun/gestes/retours/<clip>.json` (sous-dossier: `parseFolder` de `commun/gestes` l'ignore), couche `src/rendu/gestes/couche.ts`. La réaction ne touche que `quaternion` et `position.y` de l'objet, jamais `scale` (que `TargetHighlight` réécrit à chaque image et capture au premier contact).
+- Particules au cœur d'un houppier: cachées par la profondeur. Les faire partir du bord bas du feuillage, côté joueur (`from: player`). Sur un potager, le dessus des cases est à 0,17 m et le cadre à 0,28 m: un départ au sol s'enterre.
+- Capture d'un joueur sous un arbre: la caméra du jeu efface l'arbre (occultation). Page d'essai: `setViewOverride({ ..., asInGame: false })`.
+- Script Node avec `@playwright/test`: passer `executablePath: '/opt/pw-browsers/chromium'` (le navigateur attendu par la version installée manque).
+- Programme compilé dès l'entrée du lieu: un maillage affiché une image avec `instanceCount = 0` (Three compile dans `setProgram` avant de voir qu'il n'y a rien à dessiner).
+
 ## Three.js 0.187 (vérifié le 2026-10-31)
 
 - `PCFSoftShadowMap` est retiré (avertissement en console, repli sur `PCFShadowMap`): prendre `PCFShadowMap`, dont `shadow.radius` règle la douceur (5 échantillons Vogel). `shadow.intensity` existe (ombres légères sans toucher aux lumières).

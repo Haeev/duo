@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "dig",
+  "pourquoi": "La bêche ou la pioche entre dans la terre devant les pieds: la motte se tasse sous le coup et des éclats de terre sautent en arc avant de retomber.",
+  "reaction": {
+    "seconds": 0.25,
+    "tilt": 0,
+    "cycles": 0.5,
+    "dip": 0.035
+  },
+  "particles": {
+    "count": 7,
+    "shape": "clod",
+    "colors": ["#6b4a2b", "#8a6a45", "#5a3e26"],
+    "size": [0.06, 0.1],
+    "from": "player",
+    "ahead": 0.8,
+    "height": 0.2,
+    "spread": 0.15,
+    "speed": [0.8, 1.5],
+    "rise": 2.0,
+    "gravity": 9.8,
+    "flutter": 0,
+    "seconds": 0.55
+  }
+}
