@@ -68,9 +68,15 @@ export function closedLocks(look: PlaceLook): ReadonlySet<string> {
   return out;
 }
 
+/** Les objets de la carte qui forment l'obstacle visible du verrou (le premier, puis `also`). */
+export function lockObjects(lock: LockDef): readonly string[] {
+  return lock.object === null ? [] : [lock.object, ...(lock.also ?? [])];
+}
+
 /** Le verrou dont cet objet de la carte est l'obstacle visible, `null` s'il n'en est d'aucun. */
 export function lockOfObject(place: PlaceContent, object: string): string | null {
-  for (const [id, lock] of locksOf(place)) if (lock.object === object) return id;
+  for (const [id, lock] of locksOf(place))
+    if (lock.object === object || lock.also?.includes(object) === true) return id;
   return null;
 }
 

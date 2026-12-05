@@ -57,6 +57,7 @@ export interface PavingProfile {
    * place de la pierre: l'hôte et l'invité voient les mêmes.
    */
   readonly scatter?: { readonly shrink: number; readonly missing: number };
+  // `missing` vaut moins de 0,2, ou 1 exactement: plus aucune pierre (le gué emporté d'un verrou).
   /**
    * Dalles posées sur un fond (un gué): le sol de la case est le fond des joints, et le bord
    * du dallage n'a pas de marche, ce sont les flancs des dalles qui la font. Sans cela, un mur
@@ -346,6 +347,51 @@ export const RELIEF_SETTINGS = {
         chamfer: 0.035,
         rough: 0.13,
         scatter: { shrink: 0.45, missing: 0.035 },
+        open: true,
+      },
+    },
+    // Sous l'obstacle d'un verrou posé sur un ouvrage (`sous` du verrou, dehors/chemins.json): le
+    // modèle du verrou montre ce qui manque (fermé) ou ce qui a été remis (levé); le sol, lui, ne
+    // dessine plus le tablier. Le niveau reste celui du tablier: une fois levé, on marche à la
+    // hauteur de ce que le modèle remet.
+    'gue-emporte': {
+      pourquoi:
+        'les dalles du gué emportées par la crue (verrou V3): le fond nu sous l’eau vive, au niveau du lit; on y remarche sur les dalles remises par le modèle levé, au niveau du gué',
+      level: -0.26,
+      edge: 'rigide',
+      paving: {
+        length: 0.78,
+        jitter: 0.22,
+        rows: 1,
+        stroke: 0.9,
+        layer: 'face',
+        joint: 0.09,
+        depth: 0.36,
+        uneven: 0.012,
+        tone: 0.28,
+        chamfer: 0.035,
+        rough: 0.13,
+        scatter: { shrink: 0.45, missing: 1 },
+        open: true,
+      },
+    },
+    'passerelle-nue': {
+      pourquoi:
+        'la passerelle sans tablier (verrou V9): l’eau passe sous les poutres du modèle; une fois les planches posées (modèle levé), on marche au niveau du tablier',
+      level: 0,
+      edge: 'rigide',
+      paving: {
+        length: 0.78,
+        jitter: 0.22,
+        rows: 1,
+        stroke: 0.9,
+        layer: 'face',
+        joint: 0.09,
+        depth: 0.62,
+        uneven: 0,
+        tone: 0,
+        chamfer: 0.035,
+        scatter: { shrink: 0, missing: 1 },
         open: true,
       },
     },

@@ -6,6 +6,7 @@
  * (`when`, `opens`, `says`, `style`, `rugs`, `windows`...) vient maintenant du plan (`jeu`).
  */
 import * as v from 'valibot';
+import { lockPieces } from '../plan-vers-lieu.ts';
 import { dans, debut } from './geometrie.ts';
 import { ErreurPlan, idJeu, type PlanSource } from './schema.ts';
 import type { Contexte } from './source.ts';
@@ -21,7 +22,24 @@ const CarteBrute = v.looseObject({
   blocked: v.array(RectCases),
   points: v.record(v.string(), Xy),
   terrain: v.looseObject({ legend: v.array(v.string()), runs: v.array(Num) }),
-  locks: v.record(v.string(), v.looseObject({ rects: v.array(RectCases) })),
+  locks: v.record(
+    v.string(),
+    v.looseObject({
+      rects: v.array(RectCases),
+      look: v.looseObject({
+        sites: v.array(
+          v.looseObject({
+            x: Num,
+            y: Num,
+            rotation: Num,
+            width: Num,
+            depth: Num,
+            object: v.optional(v.string()),
+          }),
+        ),
+      }),
+    }),
+  ),
   graph: v.looseObject({
     nodes: v.record(v.string(), Xy),
     edges: v.array(v.looseObject({ a: v.string(), b: v.string() })),
@@ -40,7 +58,10 @@ const PlanLu = v.looseObject({
     v.looseObject({
       acte: Num,
       sens: v.optional(v.string()),
+      obstacle: v.string(),
       modele: v.string(),
+      modele_ouvert: v.optional(v.nullable(v.string())),
+      sous: v.optional(v.string()),
       pas_encore: v.string(),
     }),
   ),
@@ -142,6 +163,8 @@ const PAS_DE_PORTE: Readonly<Record<string, readonly [number, number]>> = {
 const CODES_DE_BASE = 14;
 /** Longueur maximale d'une note `pourquoi` dans les fichiers du jeu. */
 const NOTE_MAX = 400;
+/** Fiche de meuble des obstacles de verrou (`donnees/commun/meubles/obstacle-de-verrou.json`). */
+const VERROU_TYPE = 'obstacle-de-verrou';
 /** Longueur maximale d'un identifiant du jeu. */
 const ID_MAX = 40;
 
@@ -261,6 +284,29 @@ export function assembler(
         if (Math.hypot(x + 0.5 - o.x, y + 0.5 - o.y) <= o.r && codes[y * W + x] === planches)
           codes[y * W + x] = tablier;
   }
+  // Sous l'obstacle d'un verrou posé sur un ouvrage (`sous` du verrou): le tablier cède la place
+  // à ce que le modèle ne montre pas (l'eau vive du gué emporté, le vide sous les poutres). Seule
+  // la nature du sol change, comme pour le tablier. Tant que le modèle fermé ou celui des restes
+  // attend l'artiste, le tablier reste: la barrière de repli le barre, et une fois levé on
+  // marche sur un tablier dessiné, pas sur l'eau.
+  const livre = (modele: string | null): boolean =>
+    modele !== null && (ctx.decors === undefined || ctx.decors.has(modele));
+  const tabliers = new Set(
+    [
+      planches,
+      ...plan.ouvrages.map((o) => (o.tablier === undefined ? -1 : code(idJeu(o.tablier)))),
+    ].filter((c) => c >= 0),
+  );
+  for (const [id, verrou] of Object.entries(plan.verrous)) {
+    const ouvert =
+      verrou.modele_ouvert === undefined ? `${verrou.modele}-open` : verrou.modele_ouvert;
+    if (verrou.sous === undefined || !livre(verrou.modele) || !livre(ouvert)) continue;
+    const sous = code(idJeu(verrou.sous));
+    for (const r of carte.locks[idJeu(id)]?.rects ?? [])
+      for (let y = Math.max(0, r.y); y < Math.min(H, r.y + r.h); y++)
+        for (let x = Math.max(0, r.x); x < Math.min(W, r.x + r.w); x++)
+          if (tabliers.has(codes[y * W + x] ?? -1)) codes[y * W + x] = sous;
+  }
   const runs: number[] = [];
   for (const c of codes) {
     if (runs.length > 0 && runs.at(-2) === c) runs[runs.length - 1] = (runs.at(-1) ?? 0) + 1;
@@ -308,10 +354,27 @@ export function assembler(
       pourquoi: debut(r.pourquoi, NOTE_MAX),
     });
   }
+  if (Object.keys(plan.verrous).length > 0 && !ctx.meubles.has(VERROU_TYPE))
+    throw new ErreurPlan([
+      `fiche de meuble « ${VERROU_TYPE} » introuvable (donnees/commun/meubles/)`,
+    ]);
   for (const [id, verrou] of Object.entries(plan.verrous)) {
-    manque(verrou.modele, `verrou ${id}`);
     const lock = carte.locks[idJeu(id)];
     if (lock === undefined) throw new ErreurPlan([`verrou « ${id} » absent de la carte brute`]);
+    // L'obstacle visible: les tronçons nommés par la carte brute (`lockPieces`), objets à brique
+    // `passage` (la touche d'action y dit « pas encore »), visés de n'importe quel bout.
+    for (const piece of lockPieces(idJeu(id), lock.look.sites))
+      objets.push({
+        id: piece.id,
+        type: VERROU_TYPE,
+        x: piece.x,
+        y: piece.y,
+        rotation: piece.rotation,
+        pourquoi: debut(
+          `${verrou.obstacle}: en travers du passage, fermé jusqu'à l'acte ${String(verrou.acte)}`,
+          NOTE_MAX,
+        ),
+      });
     // La phrase « pas encore » montrée par la touche d'action tant que le verrou est fermé.
     lock.says = verrou.pas_encore;
   }

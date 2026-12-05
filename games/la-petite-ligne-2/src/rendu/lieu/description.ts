@@ -20,6 +20,7 @@ import { HARVEST_LOOK } from './reglages-recoltes';
 import { roomStyle } from './reglages-pieces';
 import { TILE_SETTINGS } from './reglages-tuiles';
 import { placeGroundField } from './terrain-rendu';
+import { lockVolumes } from './verrous';
 import { propsOnTop } from '../../simulation/logement/pose';
 import { poseRuleOf } from '../../simulation/logement/familles';
 import type { PropDef } from '../../donnees/schemas/meuble';
@@ -44,6 +45,11 @@ export interface SceneVolume {
   readonly h: number;
   /** Quarts de tour: 0 façade au sud, 1 à l'est, 2 au nord, 3 à l'ouest. */
   readonly rotation: 0 | 1 | 2 | 3;
+  /**
+   * Cap exact du modèle (radians autour de la verticale), à la place du quart de tour: l'obstacle
+   * d'un verrou en travers d'un chemin en biais. L'emprise reste celle du quart de tour.
+   */
+  readonly yaw?: number;
   /** Hauteur du bas du volume au-dessus du sol (un toit, un houppier), et hauteur du volume (m). */
   readonly base: number;
   readonly height: number;
@@ -231,10 +237,12 @@ export function describePlace(
     });
   });
   const byId = objectsById(place.map.objects);
+  // Obstacles des verrous: leur modèle livré remplace les tronçons de repli de la carte.
+  const locked = lockVolumes(place);
   for (const object of place.map.objects) {
     const prop = content.props[object.type];
     // Les données sont contrôlées au chargement: un type inconnu n'arrive pas jusqu'ici.
-    if (prop === undefined) continue;
+    if (prop === undefined || locked.replaced.has(object.id)) continue;
     const sill = doorOf.get(object.id);
     if (sill !== undefined && DECOR_MANIFEST.models[prop.model] === undefined) {
       const room = roomAt(sill.x + sill.nx * 0.3, sill.y + sill.ny * 0.3);
@@ -269,7 +277,7 @@ export function describePlace(
       ...(floats(prop) ? { floats: true } : {}),
     });
   }
-  volumes.push(...extras);
+  volumes.push(...locked.volumes, ...extras);
   const { width, height, floor } = place.map;
   return { id: place.def.id, width, height, volumes, ...(floor === undefined ? {} : { floor }) };
 }

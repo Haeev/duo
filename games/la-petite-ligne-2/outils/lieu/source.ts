@@ -168,6 +168,19 @@ export interface Contexte {
   readonly habillages?: ReadonlyMap<string, HabillageBatiment>;
   /** Ensembles de meubles (`donnees-src/ensembles/<id>.json`), pour l'opération `poser-ensemble`. */
   readonly ensembles?: ReadonlyMap<string, Ensemble>;
+  /**
+   * Modèles du catalogue des décors (`assets/commun/decors/decors.json`): l'obstacle d'un verrou
+   * doit y être, ou attendre dans `modeles_attendus`. Absent (contexte de test): pas de contrôle.
+   */
+  readonly decors?: ReadonlySet<string>;
+}
+
+/** Les modèles du catalogue des décors; un paquet sans catalogue n'en a aucun. */
+export function chargerCatalogueDecors(paquet: string = PAQUET): Set<string> {
+  const file = path.join(paquet, 'assets', 'commun', 'decors', 'decors.json');
+  if (!existsSync(file)) return new Set();
+  const models = champ(JSON.parse(readFileSync(file, 'utf8')) as unknown, 'models');
+  return new Set(typeof models === 'object' && models !== null ? Object.keys(models) : []);
 }
 
 /** Dossier des ensembles de meubles (hors du jeu: rien n'en est embarqué). */
@@ -243,5 +256,11 @@ export function chargerContexte(lieu: string, paquet: string = PAQUET): Contexte
     });
   }
   const fichesBatiments = new Set(habillages.keys());
-  return { meubles, fichesBatiments, habillages, ensembles: chargerEnsembles(paquet) };
+  return {
+    meubles,
+    fichesBatiments,
+    habillages,
+    ensembles: chargerEnsembles(paquet),
+    decors: chargerCatalogueDecors(paquet),
+  };
 }

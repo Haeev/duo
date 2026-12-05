@@ -109,6 +109,49 @@ function fautesInterieur(
     );
 }
 
+/**
+ * Chaque verrou montre un obstacle du catalogue des décors: son modèle y est, ou il attend dans
+ * `modeles_attendus` (il montre alors une barrière de repli). Un modèle livré qui attend encore,
+ * ou une attente qu'aucun verrou ne cite, est une faute: la liste se vide à la livraison, elle ne
+ * cache rien. Le modèle levé, facultatif, n'est pas contrôlé ici (absent: rien ne reste).
+ */
+function validerModelesVerrous(
+  src: PlanSource,
+  ctx: Contexte,
+  dire: (faute: string) => void,
+): void {
+  const catalogue = ctx.decors;
+  if (catalogue === undefined) return;
+  const chemins = FICHIERS.chemins.chemin;
+  const attendus = src.chemins.modeles_attendus ?? {};
+  const cites = new Set<string>();
+  for (const [id, verrou] of Object.entries(src.chemins.verrous)) {
+    // Un obstacle posé sur un ouvrage (`sous`) remplace son tablier: ses restes le remettent, ils
+    // sont donc dus comme le modèle fermé.
+    const ouvert =
+      verrou.modele_ouvert === undefined ? `${verrou.modele}-open` : verrou.modele_ouvert;
+    const dus =
+      verrou.sous === undefined || ouvert === null ? [verrou.modele] : [verrou.modele, ouvert];
+    for (const modele of dus) {
+      cites.add(modele);
+      if (!catalogue.has(modele) && !(modele in attendus))
+        dire(
+          `${chemins}: verrou « ${id} »: le modèle « ${modele} » n'est pas au catalogue des décors (assets/commun/decors/decors.json); commande-le et nomme-le dans « modeles_attendus » en attendant`,
+        );
+    }
+    if (verrou.sous !== undefined && ouvert === null)
+      dire(`${chemins}: verrou « ${id} »: avec « sous », il faut des restes (« modele_ouvert »)`);
+  }
+  for (const modele of Object.keys(attendus)) {
+    if (catalogue.has(modele))
+      dire(
+        `${chemins}: « modeles_attendus »: « ${modele} » est livré au catalogue des décors, retire-le de la liste d'attente`,
+      );
+    if (!cites.has(modele))
+      dire(`${chemins}: « modeles_attendus »: « ${modele} » n'est le modèle d'aucun verrou`);
+  }
+}
+
 /** Lève `ErreurPlan` avec toutes les fautes de fond du plan. */
 export function validerPlan(src: PlanSource, ctx: Contexte): void {
   const fautes: string[] = [];
@@ -135,6 +178,7 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
     if (a.verrou !== null && !verrous.has(a.verrou))
       dire(`${chemins}: arête ${a.a} - ${a.b}: verrou inconnu « ${a.verrou} »`);
   }
+  validerModelesVerrous(src, ctx, dire);
 
   // ---- zones, sols, nature
   for (const id of zones)

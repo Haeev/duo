@@ -237,7 +237,7 @@ Dijkstra sur le graphe des chemins, tous verrous ouverts. Temps: distance divis�
 | la maison | l'étang | 105 m | 1 min 10 | 33 s |
 | la maison | la cachette d'Émile | 252 m | 2 min 48 | 1 min 19 |
 | le poste d'aiguillage | le moulin | 189 m | 2 min 06 | 59 s |
-| le moulin | la ferme | 97 m | 1 min 05 | 30 s |
+| le moulin | la ferme | 96 m | 1 min 04 | 30 s |
 | la ferme | l'arrêt du car | 162 m | 1 min 48 | 51 s |
 | le belvédère | l'église | 116 m | 1 min 17 | 36 s |
 | l'étang | l'église | 108 m | 1 min 12 | 34 s |

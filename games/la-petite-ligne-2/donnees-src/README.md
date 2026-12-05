@@ -16,6 +16,13 @@ Le plan est la source de `donnees/lieux/<lieu>/plan.json` (plan composé), `cart
 6. `pnpm lieu <lieu>`: valide, fabrique, contrôle. Une faute dit le fichier, l'élément et ce qui cloche; rien n'est écrit tant qu'elle reste.
 7. Regarder le résultat en jeu, puis `pnpm exec vitest run tests/lieu-plan.test.ts` (le plan et les fichiers du jeu concordent).
 
+### Recette: ajouter un verrou d'histoire (un obstacle visible qui barre un passage)
+
+1. Dans `dehors/chemins.json`, l'arête barrée prend `"verrou": "V12"`, et `verrous` reçoit l'entrée `V12`: `acte`, `x`, `y` (milieu du passage), `obstacle`, `leve`, `objet`, `modele` (nœud du catalogue des décors), `emprise` (`largeur` en travers du passage, de bord à bord, et `profondeur`, en m: c'est aussi l'emprise de collision), `pas_encore` (la phrase au choc).
+2. Facultatif: `modele_ouvert` (restes une fois levé; défaut `<modele>-open` s'il est livré, `null`: rien), `pied: "plan"` (centré sur `x`, `y`: un ouvrage entier; défaut: adossé à chaque limite d'acte), `sous` (nature du sol sous l'emprise à la place du tablier d'un ouvrage: `gue-emporte`, `passerelle-nue`; le modèle levé est alors dû).
+3. Modèle pas encore livré: son nom dans `modeles_attendus` avec sa raison. Le verrou montre alors une barrière de repli sur toute sa largeur (et garde le tablier d'un ouvrage); à la livraison, retire-le de la liste (`pnpm lieu` refuse un modèle livré qui attend encore, ou un modèle ni livré ni attendu).
+4. `pnpm lieu <lieu>`: la fabrication pose les tronçons (fiche `obstacle-de-verrou`, brique `passage`), ferme d'une lisière le reste du passage jusqu'au premier plein, et dit si le verrou se contourne. Regarde-le: `pnpm atelier voir <lieu> --cible x,y --acte n [--verrous V12] --calques verrous`.
+
 Le « pourquoi » est obligatoire (`pourquoi`, `raison` ou `note` selon l'élément): pourquoi ici, dans ce sens, à cette taille. Un identifiant ne change jamais: les sauvegardes le citent.
 
 ### Les fichiers
