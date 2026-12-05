@@ -8694,18 +8694,18 @@
    "file": "aubrune-verrous.glb",
    "pourquoi": "V1, chemin de la Berge: chemin de 4 m entre la haie et la berge; emprise du verrou 5 x 1 m. Vieux saule têtard tombé de la berge en travers: motte de racines dressée côté rivière (-x), fût gris de 0,8 m couché, tête noueuse côté haie (+x) sous une couronne de saule vert tendre (masses étagées de 1,7 m de large sur 1,2 m de haut et rideaux de feuilles tombant jusqu'au sol: ce qui la distingue d'un rocher)",
    "size": {
-    "d": 1.183,
-    "h": 1.9,
-    "w": 5.015
+    "d": 1.445,
+    "h": 1.45,
+    "w": 4.963
    },
    "source": "recoltables-aubrune",
    "states": {
     "open": "willow-fallen-open"
    },
-   "triangles": 244,
+   "triangles": 487,
    "trianglesParMateriau": {
-    "bois": 99,
-    "feuillage": 127,
+    "bois": 87,
+    "feuillage": 382,
     "terre": 18
    }
   },
@@ -8716,7 +8716,7 @@
    "file": "aubrune-verrous.glb",
    "pourquoi": "débité par Achille: la motte et une souche sciée restent au bord de l'eau, trois billes rangées côté rivière, les osiers fagotés côté haie",
    "size": {
-    "d": 0.916,
+    "d": 0.859,
     "h": 1.264,
     "w": 4.743
    },
