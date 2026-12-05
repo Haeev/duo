@@ -11,8 +11,11 @@ import { GuestInputSchema } from '../src/reseau/canaux';
 import { createRelief } from '../src/rendu/lieu/relief';
 import { groundField } from '../src/rendu/lieu/terrain-rendu';
 import { SIM_HZ } from '../src/simulation/noyau/constantes';
+import { moveBody, type Blockers } from '../src/simulation/noyau/grille';
 import { gestureTick } from '../src/simulation/peche/a-deux';
 import { strokeLever, strokeTick, type Stroke } from '../src/simulation/vehicules/pompe';
+import { gameContent } from './aides';
+import { blockedCells } from './aides-acces';
 
 describe('gestes datés: entrées réseau', () => {
   const sent = (intent: Record<string, unknown>): boolean =>
@@ -68,18 +71,71 @@ describe('gué V3: collision et dessin', () => {
   const map: MapDef = v.parse(MapSchema, JSON.parse(readFileSync(MAP, 'utf8')) as unknown);
   const ford = { x0: 180, y0: 131, x1: 185, y1: 140 };
 
-  it.fails(
-    "défaut important: l'emprise du verrou V3 (7 rangs) bloque des rangs du gué qui gardent leurs pierres",
-    () => {
-      // Fermé, seuls les rangs 134 à 136 n'ont plus de pierre; l'emprise bloque de 133 à 139:
-      // on bute sur des pierres intactes (1 rang côté nord, 3 côté sud) avant la brèche vue.
-      const rects = map.locks?.v3?.rects ?? [];
-      const relief = createRelief(groundField(map), map);
-      const stoned = new Set(relief.slabs(ford).map((s) => Math.floor((s.z0 + s.z1) / 2)));
-      const blocked: number[] = [];
-      for (const r of rects) for (let y = r.y; y < r.y + r.h; y++) blocked.push(y);
-      expect(blocked.length).toBeGreaterThan(0);
-      expect(blocked.filter((y) => stoned.has(y))).toEqual([]);
-    },
-  );
+  // Corrigé le 2026-12-05 (level designer): l'emprise de V3 est la brèche (5 x 3, rangs 134 à
+  // 136), et le gué va de la zone du bourg à celle de la ferme sans traverser la rivière (zones B
+  // et F, dehors/zones.json), pour qu'aucune lisière ne pousse sur ses pierres. Ce test était un
+  // `it.fails` qui prouvait le défaut (rangs 133, 137, 138 et 139 bloqués avec leurs pierres).
+  it("l'emprise du verrou V3 bloque exactement les rangs du gué qui n'ont plus de pierres", () => {
+    const rects = map.locks?.v3?.rects ?? [];
+    const relief = createRelief(groundField(map), map);
+    const stoned = new Set(relief.slabs(ford).map((s) => Math.floor((s.z0 + s.z1) / 2)));
+    const blocked: number[] = [];
+    for (const r of rects) for (let y = r.y; y < r.y + r.h; y++) blocked.push(y);
+    const bare: number[] = [];
+    for (let y = ford.y0; y < ford.y1; y++) if (!stoned.has(y)) bare.push(y);
+    expect(blocked).toEqual([134, 135, 136]);
+    expect(bare).toEqual(blocked);
+    for (const r of rects) expect([r.x, r.w]).toEqual([ford.x0, ford.x1 - ford.x0]);
+  });
+
+  describe('au corps du jeu', () => {
+    const content = gameContent();
+    const place = content.places.aubrune;
+    if (place === undefined) throw new Error('Aubrune absente');
+    const { radius } = content.settings.movement;
+    const blockers = (open: ReadonlySet<string>): Blockers => ({
+      width: place.map.width,
+      height: place.map.height,
+      fixed: blockedCells(content, place, open),
+      props: new Uint8Array(place.map.width * place.map.height),
+    });
+    /** Pousse le corps 16 m vers (dx, dy) à pas de 5 cm; rend sa position finale. */
+    const push = (b: Blockers, x: number, y: number, dx: number, dy: number): number => {
+      const pos = { x, y };
+      const norm = Math.hypot(dx, dy);
+      for (let k = 0; k < 320; k++)
+        moveBody(b, pos, (dx / norm) * 0.05, (dy / norm) * 0.05, radius);
+      return pos.y;
+    };
+    const lanes = [180.4, 181.5, 182.5, 183.5, 184.6];
+    const slants = [-0.3, 0, 0.3];
+
+    it('fermé, on marche sur les pierres jusqu’au bord de la brèche, des deux rives, sans passer', () => {
+      const b = blockers(new Set());
+      for (const x of lanes) {
+        // Par le nord (route du passage à niveau): on bute contre le rang 134, pierres 133 sous les pieds.
+        // (au pas de 5 cm près).
+        const north = push(b, x, 128.5, 0, 1);
+        expect(north).toBeLessThanOrEqual(134 - radius);
+        expect(north).toBeGreaterThan(134 - radius - 0.06);
+        // Par le sud (rampe de la ferme): on bute contre le rang 136, pierres 137 sous les pieds.
+        const south = push(b, x, 143.5, 0, -1);
+        expect(south).toBeGreaterThanOrEqual(137 + radius);
+        expect(south).toBeLessThan(137 + radius + 0.06);
+        // Ni en biais, ni par l'eau à côté.
+        for (const s of slants) {
+          expect(push(b, x, 128.5, s, 1)).toBeLessThan(134);
+          expect(push(b, x, 143.5, s, -1)).toBeGreaterThan(137);
+        }
+      }
+    });
+
+    it('levé, on traverse le gué dans les deux sens', () => {
+      const b = blockers(new Set(['v3']));
+      for (const x of [181.5, 182.5, 183.5]) {
+        expect(push(b, x, 128.5, 0, 1)).toBeGreaterThan(141);
+        expect(push(b, x, 143.5, 0, -1)).toBeLessThan(130);
+      }
+    });
+  });
 });

@@ -56,7 +56,10 @@ describe('files de modules', () => {
     expect(count('talus')).toBe(0);
     // 141 depuis le même jour: le tablier du gué est un rectangle net, quatre cases de berge en moins.
     // 149 depuis le 2026-12-05: la lisière qui ferme les côtés des obstacles touche l'eau par endroits.
-    expect(layout.reserved.size).toBe(149);
+    // 148 le 2026-12-05 (revue de publication, I1): le gué n'est plus traversé par la limite de la
+    // rivière (zone R), il va du bourg à la ferme; la case de berge (179; 140), au pied ouest de la
+    // rampe sud, ne borde plus l'acte 2 et redevient du pré. Aucune haie ne change (252).
+    expect(layout.reserved.size).toBe(148);
     for (const i of layout.reserved) {
       expect(layout.cells.has(i)).toBe(false);
       expect(layout.covers(i % field.width, Math.floor(i / field.width))).toBe(true);
