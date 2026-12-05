@@ -64,7 +64,17 @@ describe('lecture des touches par les actions', () => {
   });
 });
 
-describe('écrans réels (Chromium)', () => {
+// Chromium préinstallé de l'environnement cloud (comme `playwright.config.ts`), ou DUO_CHROMIUM, ou
+// celui que Playwright a téléchargé. Sans aucun Chromium (runner de publication des jeux), la partie
+// navigateur se saute avec ce message; dès qu'un Chromium est là, elle tourne et ses échecs comptent.
+const preinstalled = '/opt/pw-browsers/chromium';
+const executablePath =
+  process.env.DUO_CHROMIUM ?? (existsSync(preinstalled) ? preinstalled : undefined);
+const chromiumDispo = executablePath !== undefined || existsSync(chromium.executablePath());
+if (!chromiumDispo)
+  process.stderr.write('touches-manifeste: aucun Chromium trouvé, les écrans réels sont sautés.\n');
+
+describe.skipIf(!chromiumDispo)('écrans réels (Chromium)', () => {
   let server: ViteDevServer;
   let browser: Browser | null = null;
   let base = '';
@@ -81,10 +91,6 @@ describe('écrans réels (Chromium)', () => {
     if (address === null || address === undefined || typeof address === 'string')
       throw new Error('serveur sans adresse');
     base = `http://127.0.0.1:${String(address.port)}`;
-    // Chromium préinstallé de l'environnement cloud (comme `playwright.config.ts`).
-    const preinstalled = '/opt/pw-browsers/chromium';
-    const executablePath =
-      process.env.DUO_CHROMIUM ?? (existsSync(preinstalled) ? preinstalled : undefined);
     browser = await chromium.launch(executablePath === undefined ? {} : { executablePath });
   }, 60_000);
 

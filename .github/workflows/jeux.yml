@@ -135,14 +135,27 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-          # Sans docs/ ni design/ (captures et sources de travail, plus de 450 Mo):
-          # la récupération complète dépassait 5 minutes.
+          # Sans design/ ni le gros de docs/ (captures et sources de travail, plus de 450 Mo):
+          # la récupération complète dépassait 5 minutes. Les tests du jeu lisent pourtant
+          # quelques fichiers de docs/ (index du catalogue des meubles, relevé des meubles,
+          # cahier des charges et simulations): ils sont listés un par un. Le mode « cone »
+          # ne sait nommer que des dossiers entiers (refonte/ pèse près de 400 Mo), d'où
+          # les motifs, ancrés à la racine.
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            .github
-            apps
-            games
-            outils
-            packages
+            /.github/
+            /apps/
+            /games/
+            /outils/
+            /packages/
+            /*
+            !/docs/
+            !/design/
+            !/.claude/
+            /docs/production/atelier/catalogue.md
+            /docs/jeux/jeu-1/refonte/controle-meubles.md
+            /docs/jeux/jeu-1/refonte/cahier-des-charges.md
+            /docs/jeux/jeu-1/simulations/
 
       # Node de .nvmrc: son corepack (0.36) sait lancer pnpm 12.
       - name: Node
