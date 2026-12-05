@@ -368,6 +368,14 @@ export const INK_SETTINGS = {
     braise: { layer: 'plain', ember: true },
   } as Readonly<Record<string, { layer: LayerName; window?: boolean; ember?: boolean }>>,
 
+  /**
+   * Houppier effacé devant le joueur (`occlusion` des réglages du rendu): part de sa couleur
+   * gardée (`saturation`, 0: gris), part de la demi-teinte de l'ambiance qui le remplace
+   * (`lift`), et part de l'opacité d'effacement gardée (`opacity`: ses touffes se superposent).
+   * Un voile léger se lit comme « un arbre est là », pas comme une ombre verte sur le sol.
+   */
+  fadedLeaves: { saturation: 0.2, lift: 0.4, opacity: 0.5 },
+
   /** Particules de l'air (un appel instancié): nombre et emprise autour du point visé (m). */
   motes: { count: 90, span: 26 },
 
@@ -477,6 +485,15 @@ export const INK_SETTINGS = {
 
   /** Durée du passage d'une ambiance à l'autre quand le joueur entre ou sort (s). */
   indoorFadeSeconds: 0.6,
+
+  /**
+   * Changement de temps (`WeatherFade` d'`ambiances.ts`): la lumière, le sol mouillé, la neige et
+   * ce qui tombe passent d'une météo à l'autre en `seconds` (s); après un saut du temps du jeu de
+   * plus de `snapMinutes` (réveil, partie rechargée), à l'ouverture d'un lieu ou dans une vue
+   * imposée (Atelier, banc), la nouvelle météo est prise d'un coup. La météo vient de l'état
+   * partagé: les deux joueurs voient le même fondu.
+   */
+  weatherFade: { seconds: 8, snapMinutes: 20 },
 
   /**
    * Résolution interne adaptative (ADR 0023, point 11): toujours le même rendu, calculé à une

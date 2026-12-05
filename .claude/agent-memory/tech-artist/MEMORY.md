@@ -403,3 +403,11 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Faces jamais vues: caméra du jeu à 28 degrés au plus bas; une face dont `n.y < -cos(plongée)` tourne le dos à toutes ces caméras quel que soit le cap (un tiers d'un arbre allégé). Même à 8 degrés les arbres n'en paraissent pas changés (cachées par les festons).
 - Captures de l'Atelier avant et après: épaisseur des traits et hachures varient d'une capture à l'autre du même code (échelle adaptative, vent): toujours capturer deux fois la même version pour connaître le bruit avant de juger un écart.
 - Les arbres d'Aubrune n'ont pas de faces enfouies d'une touffe dans une autre (test par parties convexes): rien à gagner là.
+
+## Temps de pluie (vérifié le 2026-12-05, `ambiances.ts` `withWeather`, `WeatherFade`)
+
+- Une « ombre verte » sur les pavés dans une vue `jeu` de l'Atelier: c'est le houppier effacé (`houppier-fondu`, occultation) d'un arbre entre la caméra et le point visé, pas une ombre. Ses touffes se superposent sans écrire la profondeur (3 à 5 couches à 0,16). Le reconnaître en recadrant la vue plus loin: l'arbre réapparaît entier au-dessus de sa vraie ombre (prune).
+- La météo d'`ambiances.json` ne touchait que les nombres (`scale`, `atLeast`): pour une lumière couverte il faut aussi les couleurs (`flatten` vers la demi-teinte, `neutral` vers la clarté, `colorScale`). `particles` est une liste, pas un nombre: la météo l'impose à part (pas de lucioles sous la pluie).
+- Une pièce à fenêtres ne prenait pas la météo (nappes de soleil sous la pluie): `withWeather(..., floors = false)` sur l'ambiance `piece`, sans les planchers (la brume n'entre pas).
+- `sunShadow` à 0 sous la pluie: la passe d'ombre du soleil n'est plus dessinée du tout (une passe de moins); l'ombre de la lampe locale reste la nuit.
+- Fondu de météo: `frame.steady` (vue imposée de l'Atelier) prend la météo d'un coup; sinon deux `voir` de météos différentes à la même heure tomberaient en plein fondu.

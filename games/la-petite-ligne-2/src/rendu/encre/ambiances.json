@@ -425,40 +425,72 @@
   "weather": {
     "overcast": {
       "scale": {
-        "saturation": 0.86,
+        "saturation": 0.88,
         "hatchCast": 0.4,
         "glintAmount": 0.4,
-        "sunShadow": 0.6
+        "sunShadow": 0.25
+      },
+      "neutral": 0.3,
+      "flatten": 0.35,
+      "colorScale": {
+        "lit": [0.97, 0.98, 1.01],
+        "half": [0.98, 0.99, 1.02],
+        "shade": [1.0, 1.01, 1.04],
+        "tint": [0.99, 1.0, 1.02]
       }
     },
     "rain": {
       "scale": {
-        "saturation": 0.8,
+        "saturation": 0.84,
         "hatchCast": 0.3,
         "glintAmount": 0,
         "wind": 1.4,
-        "sunShadow": 0.4
+        "sunShadow": 0,
+        "blackFill": 0.5,
+        "vignette": 0.7
       },
-      "surfaces": { "wet": 0.6 },
+      "particles": "aucune",
+      "neutral": 0.5,
+      "flatten": 0.4,
+      "colorScale": {
+        "lit": [0.98, 1.0, 1.04],
+        "half": [1.0, 1.01, 1.05],
+        "shade": [1.0, 1.03, 1.08],
+        "tint": [0.98, 1.0, 1.03]
+      },
+      "surfaces": { "wet": 0.85 },
       "precipitation": { "kind": "pluie", "share": 1 }
     },
     "storm": {
       "scale": {
-        "saturation": 0.74,
+        "saturation": 0.76,
         "hatchCast": 0.2,
         "glintAmount": 0,
         "wind": 2,
-        "sunShadow": 0.3
+        "sunShadow": 0,
+        "blackFill": 0.7,
+        "vignette": 0.85
       },
-      "surfaces": { "wet": 0.85 },
+      "particles": "aucune",
+      "neutral": 0.6,
+      "flatten": 0.6,
+      "colorScale": {
+        "lit": [0.88, 0.91, 0.97],
+        "half": [0.9, 0.93, 0.99],
+        "shade": [0.93, 0.96, 1.04],
+        "tint": [0.97, 0.99, 1.04]
+      },
+      "surfaces": { "wet": 1 },
       "precipitation": { "kind": "pluie", "share": 1.5 }
     },
     "mist": {
       "scale": {
         "saturation": 0.88,
         "hatchCast": 0.4,
-        "sunShadow": 0.6
+        "sunShadow": 0.35
       },
+      "neutral": 0.3,
+      "flatten": 0.3,
       "atLeast": {
         "mist": 0.7,
         "mistTop": 1.6
@@ -468,7 +500,17 @@
     "snow": {
       "scale": {
         "saturation": 0.86,
-        "hatchCast": 0.6
+        "hatchCast": 0.6,
+        "sunShadow": 0
+      },
+      "particles": "aucune",
+      "neutral": 0.4,
+      "flatten": 0.4,
+      "colorScale": {
+        "lit": [0.97, 0.99, 1.03],
+        "half": [0.98, 1.0, 1.04],
+        "shade": [1.0, 1.02, 1.06],
+        "tint": [0.98, 0.99, 1.02]
       },
       "surfaces": { "snow": 0.92 },
       "precipitation": { "kind": "neige", "share": 1 }
