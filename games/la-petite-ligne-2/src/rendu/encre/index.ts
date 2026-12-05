@@ -28,6 +28,7 @@ import {
   moonlitRoom,
   gameAmbiances,
   type WeatherLook,
+  WeatherFade,
   weatherLook,
 } from './ambiances';
 import { COLOR_CHART, depthWindow, detailShare, InkPass } from './contour';
@@ -268,6 +269,9 @@ export class InkKit {
   private look: WeatherLook | null = null;
   private lookSheet: string | null = null;
   private lookWeather: string | null = null;
+  private lookFrom: string | null = null;
+  /** Changement de temps en cours: la météo passe d'un état à l'autre sans saut. */
+  private readonly weatherFade = new WeatherFade();
   private readonly book: AmbianceBook;
   private readonly focus = new Vector3();
   private readonly dirA = new Vector3();
@@ -576,12 +580,17 @@ export class InkKit {
     this.indoorShare = closed
       ? Math.min(1, this.indoorShare + step)
       : Math.max(0, this.indoorShare - step);
+    const fade = this.weatherFade;
+    const sheetChanged = this.look !== null && frame.sheet !== this.lookSheet;
+    fade.step(frame.weather, frame.dt, frame.minutes, frame.steady === true || sheetChanged);
     const ambiance = ambianceAt(this.book, {
       sheet: frame.sheet,
       // Minuit: la première heure repère, toujours la nuit.
       minutes: frame.blind === true ? 0 : frame.minutes,
       indoor: this.indoorShare,
       weather: frame.weather,
+      weatherFrom: fade.from,
+      weatherShare: fade.share,
       room: frame.room === true,
     });
     if (frame.place !== null) {
@@ -637,9 +646,12 @@ export class InkKit {
     if (
       this.look === null ||
       frame.sheet !== this.lookSheet ||
-      frame.weather !== this.lookWeather
+      frame.weather !== this.lookWeather ||
+      fade.moving() ||
+      fade.from !== this.lookFrom
     ) {
-      this.look = weatherLook(this.book, frame.sheet, frame.weather);
+      this.look = weatherLook(this.book, frame.sheet, frame.weather, fade.from, fade.share);
+      this.lookFrom = fade.from;
       this.lookSheet = frame.sheet;
       this.lookWeather = frame.weather;
       applySurfaces(u, this.look.surfaces);

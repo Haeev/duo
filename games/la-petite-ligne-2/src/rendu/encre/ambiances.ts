@@ -222,6 +222,14 @@ const SheetSchema = v.strictObject({
   surfaces: v.exactOptional(SurfacesSchema),
 });
 const ScaleSchema = v.partial(v.strictObject(numberEntries));
+const ChannelScale = v.pipe(
+  v.tuple([Unit, Unit, Unit]),
+  v.transform((t): Rgb => t),
+);
+const colorScaleEntries = Object.fromEntries(COLORS.map((name) => [name, ChannelScale])) as Record<
+  ColorField,
+  typeof ChannelScale
+>;
 
 export const AmbianceFileSchema = v.strictObject({
   format: v.literal('duo-ambiances/1'),
@@ -243,15 +251,24 @@ export const AmbianceFileSchema = v.strictObject({
   /** Précipitations nommées, appelées par la météo. */
   precipitations: v.record(v.string(), PrecipitationSchema),
   /**
-   * Météo: facteurs (`scale`) et planchers (`atLeast`) posés sur l'ambiance de l'heure; planchers
-   * des surfaces (`surfaces`: neige, sol mouillé); précipitation qui tombe et sa part (1: le
-   * nombre de la fiche de la précipitation).
+   * Météo: facteurs (`scale`) et planchers (`atLeast`) posés sur l'ambiance de l'heure; lumière
+   * couverte (`flatten`: part dont les tons clair et d'ombre se rapprochent de la demi-teinte, la
+   * lumière d'un ciel couvert vient de partout; `neutral`: part dont ces trois tons et la teinte
+   * perdent leur couleur, à clarté égale: le soleil doré du soir ne perce pas les nuages; `colorScale`: facteurs par canal posés sur des
+   * couleurs de l'ambiance, pour refroidir la lumière ou la teinte); planchers des surfaces
+   * (`surfaces`: neige, sol mouillé); précipitation qui tombe et sa part (1: le nombre de la fiche
+   * de la précipitation).
    */
   weather: v.record(
     v.string(),
     v.strictObject({
       scale: v.exactOptional(ScaleSchema),
       atLeast: v.exactOptional(ScaleSchema),
+      flatten: v.exactOptional(v.pipe(v.number(), v.minValue(0), v.maxValue(1))),
+      neutral: v.exactOptional(v.pipe(v.number(), v.minValue(0), v.maxValue(1))),
+      /** Particules de l'air imposées (pas de lucioles ni de poussière dans la pluie). */
+      particles: v.exactOptional(v.picklist(['poussiere', 'lucioles', 'aucune'])),
+      colorScale: v.exactOptional(v.partial(v.strictObject(colorScaleEntries))),
       surfaces: v.exactOptional(
         v.partial(
           v.strictObject({
@@ -439,6 +456,13 @@ export interface AmbianceQuery {
   readonly indoor: number;
   /** Météo du moment (`clear` ou inconnue: rien de plus). */
   readonly weather: string | null;
+  /**
+   * Changement de temps en cours (`WeatherFade` d'`index.ts`): météo d'avant et part du chemin
+   * vers `weather` (1 ou absent: `weather` seule). Le temps passe ainsi d'un état à l'autre sans
+   * saut.
+   */
+  readonly weatherFrom?: string | null;
+  readonly weatherShare?: number;
   /** Le dedans est une pièce à fenêtres (ambiances `piece`), et non un lieu clos sans façade. */
   readonly room?: boolean;
 }
@@ -456,6 +480,52 @@ export function windowShare(
   return Math.min(1, Math.max(0, (lamps - allLit) / settings.windowRamp));
 }
 
+/**
+ * Une ambiance sous une météo (copie: `hour` reste intacte). Facteurs et planchers des nombres
+ * (`floors` faux: sans les planchers, pour une pièce); lumière couverte: tons clair et d'ombre
+ * rapprochés de la demi-teinte (`flatten`), couleur de la lumière retirée en partie (`neutral`),
+ * puis facteurs par canal sur les couleurs (`colorScale`), écrits dans des tableaux neufs (ceux de
+ * l'ambiance d'entrée peuvent être ceux du livre).
+ */
+export function withWeather(
+  hour: Readonly<Ambiance>,
+  book: AmbianceBook,
+  weather: string | null,
+  floors = true,
+): Ambiance {
+  const out: Ambiance = { ...hour };
+  const entry = weather === null ? undefined : book.weather[weather];
+  if (entry === undefined) return out;
+  for (const name of NUMBERS) {
+    const scale = entry.scale?.[name];
+    if (scale !== undefined) out[name] *= scale;
+    const floor = floors ? entry.atLeast?.[name] : undefined;
+    if (floor !== undefined) out[name] = Math.max(out[name], floor);
+  }
+  const flat = entry.flatten ?? 0;
+  if (flat > 0) {
+    out.lit = mix(hour.lit, hour.half, flat);
+    out.shade = mix(hour.shade, hour.half, flat);
+  }
+  const grey = entry.neutral ?? 0;
+  if (grey > 0)
+    for (const name of ['lit', 'half', 'shade', 'tint'] as const) {
+      const c = out[name];
+      const l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+      out[name] = mix(c, [l, l, l], grey);
+    }
+  if (entry.particles !== undefined) out.particles = entry.particles;
+  const scales = entry.colorScale;
+  if (scales !== undefined)
+    for (const name of COLORS) {
+      const k = scales[name];
+      if (k === undefined) continue;
+      const c = out[name];
+      out[name] = [c[0] * k[0], c[1] * k[1], c[2] * k[2]];
+    }
+  return out;
+}
+
 /** L'ambiance d'un instant: fiche du lieu, heure, dedans ou dehors, météo. */
 export function ambianceAt(book: AmbianceBook, query: AmbianceQuery): Ambiance {
   const sheet =
@@ -463,23 +533,25 @@ export function ambianceAt(book: AmbianceBook, query: AmbianceQuery): Ambiance {
     book.sheets.get(DEFAULT_SHEET);
   if (sheet === undefined) throw new Error('ambiances: fiche « defaut » absente');
   const span = ambianceSpan(query.minutes, book.stops);
-  const outside = blendAmbiances(sheet.dehors[span.from], sheet.dehors[span.to], span.t);
-  const weather = query.weather === null ? undefined : book.weather[query.weather];
-  if (weather !== undefined) {
-    for (const name of NUMBERS) {
-      const scale = weather.scale?.[name];
-      if (scale !== undefined) outside[name] *= scale;
-      const floor = weather.atLeast?.[name];
-      if (floor !== undefined) outside[name] = Math.max(outside[name], floor);
-    }
-  }
+  const hour = blendAmbiances(sheet.dehors[span.from], sheet.dehors[span.to], span.t);
+  const share = query.weatherShare ?? 1;
+  const weathered = (base: Readonly<Ambiance>, floors: boolean): Ambiance => {
+    const now = withWeather(base, book, query.weather, floors);
+    if (share >= 1 || query.weatherFrom === undefined || query.weatherFrom === query.weather)
+      return now;
+    return blendAmbiances(withWeather(base, book, query.weatherFrom, floors), now, share);
+  };
+  const outside = weathered(hour, true);
   // Dehors, les fenêtres s'allument après les lampes (réglage commun d'allumage).
-  const share = windowShare(outside.lamps);
-  outside.windowAmount *= share;
-  outside.spill *= share;
+  const lit = windowShare(outside.lamps);
+  outside.windowAmount *= lit;
+  outside.spill *= lit;
   if (query.indoor <= 0) return outside;
   const keys = query.room === true ? sheet.piece : sheet.dedans;
-  const inside = blendAmbiances(keys[span.from], keys[span.to], span.t);
+  const indoors = blendAmbiances(keys[span.from], keys[span.to], span.t);
+  // Pièce à fenêtres: le jour y entre du dehors, couvert comme lui (pas de nappe de soleil sous
+  // la pluie); sans les planchers (la brume du dehors n'entre pas). Lieu clos: rien du ciel.
+  const inside = query.room === true ? weathered(indoors, false) : indoors;
   const out = blendAmbiances(outside, inside, query.indoor);
   out.sun = query.indoor >= 0.5 ? inside.sun : null;
   return out;
@@ -492,18 +564,7 @@ export interface WeatherLook {
   readonly precipitation: { readonly def: Precipitation; readonly count: number } | null;
 }
 
-/**
- * Surfaces d'une fiche (saison du lieu, sinon `defaut`) sous une météo: la météo relève la neige
- * et le sol mouillé à son plancher, et dit ce qui tombe.
- */
-export function weatherLook(
-  book: AmbianceBook,
-  sheetId: string | null,
-  weather: string | null,
-): WeatherLook {
-  const sheet =
-    (sheetId === null ? undefined : book.sheets.get(sheetId)) ?? book.sheets.get(DEFAULT_SHEET);
-  if (sheet === undefined) throw new Error('ambiances: fiche « defaut » absente');
+function lookOf(sheet: AmbianceSheet, book: AmbianceBook, weather: string | null): WeatherLook {
   const entry = weather === null ? undefined : book.weather[weather];
   const floor = entry?.surfaces;
   const surfaces: Surfaces =
@@ -523,6 +584,47 @@ export function weatherLook(
         ? null
         : { def, count: Math.round(def.count * call.share) },
   };
+}
+
+/**
+ * Surfaces d'une fiche (saison du lieu, sinon `defaut`) sous une météo: la météo relève la neige
+ * et le sol mouillé à son plancher, et dit ce qui tombe. Pendant un changement de temps (`from`,
+ * `share` de 0 à 1): neige et sol mouillé passent de l'un à l'autre; une même précipitation
+ * change de nombre, deux précipitations différentes se relaient (la première cesse pendant la
+ * première moitié, la seconde commence pendant la seconde).
+ */
+export function weatherLook(
+  book: AmbianceBook,
+  sheetId: string | null,
+  weather: string | null,
+  from: string | null = weather,
+  share = 1,
+): WeatherLook {
+  const sheet =
+    (sheetId === null ? undefined : book.sheets.get(sheetId)) ?? book.sheets.get(DEFAULT_SHEET);
+  if (sheet === undefined) throw new Error('ambiances: fiche « defaut » absente');
+  const to = lookOf(sheet, book, weather);
+  if (share >= 1 || from === weather) return to;
+  const before = lookOf(sheet, book, from);
+  const t = Math.max(0, share);
+  const surfaces: Surfaces = {
+    ...to.surfaces,
+    snow: before.surfaces.snow + (to.surfaces.snow - before.surfaces.snow) * t,
+    wet: before.surfaces.wet + (to.surfaces.wet - before.surfaces.wet) * t,
+  };
+  const a = before.precipitation;
+  const b = to.precipitation;
+  let precipitation: WeatherLook['precipitation'] = null;
+  if (a !== null && b !== null && a.def === b.def)
+    precipitation = { def: b.def, count: Math.round(a.count + (b.count - a.count) * t) };
+  else if (a !== null && b !== null)
+    precipitation =
+      t < 0.5
+        ? { def: a.def, count: Math.round(a.count * (1 - 2 * t)) }
+        : { def: b.def, count: Math.round(b.count * (2 * t - 1)) };
+  else if (a !== null) precipitation = { def: a.def, count: Math.round(a.count * (1 - t)) };
+  else if (b !== null) precipitation = { def: b.def, count: Math.round(b.count * t) };
+  return { surfaces, precipitation };
 }
 
 /**
@@ -549,4 +651,50 @@ export function moonlitRoom(
   ambiance.lit = lit;
   ambiance.half = half;
   ambiance.sunShadow *= keep;
+}
+
+/**
+ * Fondu d'une météo à l'autre: la météo d'avant, celle d'à présent et la part du chemin (de 0 à
+ * 1). `step` avance d'une image; `snap` (saut du temps, vue imposée, autre lieu) prend la météo
+ * d'un coup. Un retour à la météo d'avant en plein fondu repart d'où l'on en était.
+ */
+export class WeatherFade {
+  from: string | null = null;
+  to: string | null = null;
+  share = 1;
+  private started = false;
+  private minutes = Number.NaN;
+
+  constructor(
+    private readonly settings: typeof INK_SETTINGS.weatherFade = INK_SETTINGS.weatherFade,
+  ) {}
+
+  step(weather: string | null, dt: number, minutes: number, snap: boolean): void {
+    const jump =
+      !Number.isNaN(this.minutes) &&
+      Math.abs(minutes - this.minutes) > this.settings.snapMinutes &&
+      Math.abs(minutes - this.minutes) < MINUTES_PER_DAY - this.settings.snapMinutes;
+    this.minutes = minutes;
+    if (!this.started || snap || jump) {
+      this.started = true;
+      this.from = weather;
+      this.to = weather;
+      this.share = 1;
+      return;
+    }
+    if (weather !== this.to) {
+      const back = weather === this.from;
+      this.from = this.to;
+      this.to = weather;
+      this.share = back ? 1 - this.share : 0;
+    }
+    if (this.share < 1)
+      this.share = Math.min(1, this.share + dt / Math.max(0.01, this.settings.seconds));
+    if (this.share >= 1) this.from = this.to;
+  }
+
+  /** Le fondu est en cours (surfaces à recalculer à chaque image). */
+  moving(): boolean {
+    return this.share < 1;
+  }
 }

@@ -1376,6 +1376,8 @@ void main() {
   vec3 N = normalize(vNormal);
   if (!gl_FrontFacing) N = -N;
   vec3 color;
+  // Part de l'opacité gardée (houppier effacé: voir plus bas).
+  float keptAlpha = 1.0;
   #if defined(ATLAS)
     // Personnage à atlas: couleur, plis et hauteur viennent de son atlas (les niveaux de loin
     // sont des aplats: le détail s'efface de lui-même quand la vue s'élargit).
@@ -1612,6 +1614,15 @@ void main() {
     // Noir plein sous les touffes, du côté détourné du soleil: il détache une masse de la suivante.
     float under = leafy * smoothstep(0.0, -0.16, N.y) * smoothstep(0.3, -0.05, dot(N, uSunDir));
     color = mix(color, uInk, under * 0.9);
+    // Houppier effacé devant le joueur: ses touffes se superposent sans écrire la profondeur (trois
+    // à cinq couches au cœur), et leur vert, posé ainsi sur les pavés au-dessus de l'ombre de
+    // l'arbre, se lisait comme une ombre verte sale. Effacé, il devient un voile léger presque
+    // gris, au ton de la demi-teinte du moment, d'opacité réduite (aucune lecture de plus).
+    if (uFaded > 0.5 && leafy > 0.5) {
+      float veilLuma = dot(color, vec3(0.3, 0.59, 0.11));
+      color = mix(mix(vec3(veilLuma), color, ${INK_SETTINGS.fadedLeaves.saturation.toFixed(3)}), uHalf, ${INK_SETTINGS.fadedLeaves.lift.toFixed(3)});
+      keptAlpha = ${INK_SETTINGS.fadedLeaves.opacity.toFixed(3)};
+    }
     // Le trait peint des textures s'efface quand la vue s'élargit: de loin, un aplat propre.
     color = mix(color, uInk, max(drawn.r * uDetail.x, border) * (1.0 - foam));
     float pane = step(0.5, kind) * step(kind, 1.5);
@@ -1682,7 +1693,7 @@ void main() {
   #endif
   // Lueur de l'objet visé (liseré et brillance qui passe), ajoutée telle quelle.
   color += uGlow.rgb * uGlow.a;
-  gColor = vec4(color, uOpacity);
+  gColor = vec4(color, uOpacity * keptAlpha);
   // Un volume effacé (mur coupé, toit en fondu) ne laisse aucune trace dans l'image du contour:
   // avec le mélange alpha, une sortie nulle garde ce qui était dessous.
   gAux = uFaded > 0.5 ? vec4(0.0) : packAux(packNormal(N), vMeta.w, vMeta.y);
