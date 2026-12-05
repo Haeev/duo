@@ -129,7 +129,20 @@ def _sacs(s, ctx):
     _sac(s, ctx, 0.0, haut - 0.004, 0.0, long, large, haut, math.pi / 2, toile[1], rouge, graine=3.0)
 
 
+# ---------------------------------------------------------------------- muret de moellons
+def _muret(s, ctx):
+    """Module de muret de 1 m (revue 8, N21, 2026-12-05): même appareil que l'édicule de l'escalier
+    du tunnel et que les murets du portillon de la berge (matériau `moellon`, teintes
+    `pierre_claire`), 0,4 m d'épaisseur, 1 m de haut sous une couvertine de 5 cm qui déborde de
+    3 cm. Les modules se posent bout à bout; les bouts sont fermés, car celui d'un muret qui bute
+    sur des arbres ou un talus reste visible."""
+    pierre = ctx.tons("pierre_claire")
+    boite(s, -0.5, 0.5, 0.0, 0.95, -0.2, 0.2, "moellon", pierre[0], tremble=0.0, sans="y-")
+    boite(s, -0.5, 0.5, 0.95, 1.0, -0.23, 0.23, "moellon", pierre[2], tremble=0.0, sans="y-", dessus=ctx.un("pierre_dessus"))
+
+
 DECOR_BOURG = {
+    "muret": _muret,
     "pot-de-fleurs": _pot,
     "jardiniere-de-fenetre": _jardiniere,
     "corde-a-linge": _corde,

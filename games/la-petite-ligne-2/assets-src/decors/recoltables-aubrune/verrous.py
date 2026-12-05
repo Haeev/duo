@@ -412,6 +412,18 @@ def _edicule(s: Atelier, ctx):
         boite(s, -0.16 + k * 0.1, -0.06 + k * 0.1, 2.08, 2.12 + k * 0.04, 0.214, 0.222, "metal", ctx.un("noir"), tremble=0.0, sans="y- z-")
 
 
+def _marches(s: Atelier, ctx):
+    """Haut de l'escalier, vu par la baie (revue 8, N21): le sol de l'édicule est le puits de
+    l'escalier, une dalle très sombre, et trois marches de 1,1 m (la largeur de la porte) de plus
+    en plus sombres à mesure qu'elles descendent vers le mur du fond. Rien ne passe sous le sol du
+    lieu (le relief le cacherait): la descente se lit à la valeur des marches et au trait de leur nez."""
+    pierre = ctx.tons("pierre_claire")
+    boite(s, -1.24, 1.24, 0.0, 0.005, EDI_Z + 0.21, -0.21, "moellon", ton(pierre[1], 0.15), tremble=0.0, sans="y- x- x+ z- z+")
+    for k in range(3):
+        z1 = -0.21 - 0.26 * k
+        boite(s, -0.54, 0.54, 0.006, 0.014, z1 - 0.23, z1, "moellon", ton(pierre[0], 1.0 - 0.27 * k), tremble=0.0, sans="y- x- x+ z-")
+
+
 def _porte_escalier(s: Atelier, ctx, g, ouvert):
     """Tête de l'escalier de service du tunnel: l'édicule (voir `_edicule`, décalé de EDI_DZ vers +z pour tenir centré) et sa porte à barreaux
     de 1,1 x 2 m, poussée à 12 cm de la façade pour que la chaîne et le cadenas, côté +z (celui où
@@ -420,6 +432,7 @@ def _porte_escalier(s: Atelier, ctx, g, ouvert):
         fer = ctx.un("fer")
         laiton = ctx.un("laiton")
         _edicule(s, ctx)
+        _marches(s, ctx)
         z0 = EDI_PORTE_Z
         zc = z0 + 0.04
         with s.groupe(at(0.0, 0.0, z0)):
