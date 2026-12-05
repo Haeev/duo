@@ -686,7 +686,7 @@
     {
       "id": "cafe-terrasse-chaise-s",
       "type": "chaise",
-      "x": 256.6,
+      "x": 256.5,
       "y": 112.5,
       "rotation": 2,
       "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }],
@@ -1263,15 +1263,7 @@
       "x": 211,
       "y": 152.5,
       "rotation": 0,
-      "pourquoi": "la clôture du potager de la ferme, côté pré: les bêtes n'y entrent pas"
-    },
-    {
-      "id": "cloture-potager-n2",
-      "type": "cloture",
-      "x": 213,
-      "y": 152.5,
-      "rotation": 0,
-      "pourquoi": "la clôture du potager de la ferme, côté pré: les bêtes n'y entrent pas"
+      "pourquoi": "la clôture du potager de la ferme, côté pré: elle court jusqu'au pied du pigeonnier, dont le mur fait clôture, et laisse la porte ouvrir sur le potager; les bêtes n'y entrent pas"
     },
     {
       "id": "cloture-potager-n3",
@@ -1279,7 +1271,7 @@
       "x": 215,
       "y": 152.5,
       "rotation": 0,
-      "pourquoi": "la clôture du potager de la ferme, côté pré: les bêtes n'y entrent pas"
+      "pourquoi": "la clôture du potager de la ferme, côté pré: elle repart de l'autre angle du pigeonnier, dont le mur fait clôture; les bêtes n'y entrent pas"
     },
     {
       "id": "cloture-potager-n4",
@@ -3830,9 +3822,9 @@
       "id": "ardoise-epicerie",
       "type": "ardoise-de-boutique",
       "x": 194.5,
-      "y": 114.5,
+      "y": 122.5,
       "rotation": 0,
-      "pourquoi": "l'ardoise du besoin du jour d'Odette, sur la place contre la façade est de l'épicerie, au nord de la porte, entre les caisses et le dégagement de la porte: face au sud, tournée vers la porte, on la lit en arrivant et l'on entre; collée au mur, elle laisse la place libre",
+      "pourquoi": "l'ardoise du besoin du jour d'Odette, sur l'herbe à 1 m au sud de l'angle sud-est de l'épicerie, face au sud: la porte est sur la façade est, que le toit cache à la caméra du jeu (placée au sud-ouest), donc l'ardoise se pose là où le client la voit en longeant la façade, à quelques pas de la porte; hors du dégagement de la porte et de la tonnelle",
       "shop": "epicerie-ferrand"
     },
     {
@@ -3847,10 +3839,10 @@
     {
       "id": "ardoise-mercerie",
       "type": "ardoise-de-boutique",
-      "x": 237.5,
-      "y": 110.5,
+      "x": 230.5,
+      "y": 111.5,
       "rotation": 3,
-      "pourquoi": "l'ardoise du besoin du jour de Solange, au pied de la façade nord de la mercerie, à l'est de la porte et à 1 m de son dégagement: face à l'ouest, tournée vers la porte; collée au mur, elle laisse la route libre",
+      "pourquoi": "l'ardoise du besoin du jour de Solange, contre la façade ouest de la mercerie, à 1 m de l'angle nord-ouest, face à l'ouest: la porte ouvre sur la façade nord, que le toit cache à la caméra du jeu (au sud-ouest); l'angle voisin est la face que l'on voit en arrivant par le pont, à quelques pas de la porte; sur l'herbe, hors du passage de la Grand-Route",
       "shop": "mercerie-merigot"
     },
     {
@@ -3865,10 +3857,10 @@
     {
       "id": "ardoise-atelier-basile",
       "type": "ardoise-de-boutique",
-      "x": 177.5,
-      "y": 86.5,
-      "rotation": 0,
-      "pourquoi": "l'ardoise du besoin du jour de Basile, sous l'auvent de son atelier, au nord de la grande porte, à 1 m du mur et de son dégagement: face au sud, tournée vers la porte; à l'abri de la pluie, hors du sentier qui monte vers le chemin forestier",
+      "x": 179.5,
+      "y": 90.5,
+      "rotation": 3,
+      "pourquoi": "l'ardoise du besoin du jour de Basile, sur l'herbe devant l'auvent, à 2 m de son bord sud, face à l'ouest vers la porte: sous l'auvent le toit la cachait à la caméra du jeu (au sud-ouest), ici elle se lit depuis le sentier; à 1,5 m du sentier qui monte au chemin forestier, qu'elle ne barre pas",
       "shop": "menuiserie-cornu"
     },
     {
@@ -3884,11 +3876,11 @@
     {
       "id": "ardoise-cafe",
       "type": "ardoise-de-boutique",
-      "x": 249.5,
-      "y": 111.5,
+      "x": 257.5,
+      "y": 112.5,
       "rotation": 3,
       "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }],
-      "pourquoi": "l'ardoise du besoin du jour de Colette (ce qu'elle rachète pour son plat), reprise de l'ancienne ardoise du plat du jour: au bout ouest de la terrasse, sur l'herbe, sur la case 249 entière, tournée à l'ouest vers la Grand-Route; la façade du café est bordée par la route, où rien de solide ne peut se poser, et la caméra du jeu, au sud-ouest, lit cette face; hors de la piste et de l'élan des quilles",
+      "pourquoi": "l'ardoise du besoin du jour de Colette (ce qu'elle rachète pour son plat), à l'extrémité est de la terrasse, sur l'herbe, face à l'ouest, à côté de la chaise du sud (reculée de 10 cm pour lui faire place): au bout ouest, la maison de Lucie la cachait à la caméra du jeu (au sud-ouest); la route devant la façade interdit tout solide, d'où l'herbe de la terrasse; hors de la piste des quilles",
       "shop": "cafe-de-la-halte"
     },
     {
