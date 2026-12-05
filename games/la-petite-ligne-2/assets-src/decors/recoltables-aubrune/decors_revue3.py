@@ -104,11 +104,16 @@ ROUE_Z = (-1.31, -0.29)
 ROUE_AXE = (0.0, 2.52)
 ROUE_R = 2.74
 # Parement de la joue sud: 15 cm des aubes au droit de la roue, évasé en amont et en aval.
-BORD_SUD = ((-2.45, 0.10), (-1.75, -0.14), (1.45, -0.14), (2.45, 0.12))
-# Dos de la joue: elle s'étend jusqu'à l'assise maçonnée de la berge (sol `batiment`, z >= 1,40),
-# arasée à son niveau (seuil = 0,62 au-dessus de l'origine), 5 cm sous elle.
-DOS = 1.45
-ARASE = 0.63
+# Revue n° 5, N11: la joue va d'un bout à l'autre de l'emprise (x = -2,49 à 2,49), comme l'assise
+# maçonnée de la berge du plan (x 135,5 à 140,5): un seul quai, sans redan à l'ouest.
+XJ = 2.49
+BORD_SUD = ((-XJ, 0.10), (-1.75, -0.14), (1.45, -0.14), (XJ, 0.12))
+# Dos de la joue: elle passe sur l'assise de la berge (sol `batiment`, z >= 1,40) jusqu'au bord de
+# l'emprise. La terre que le relief remonte contre l'assise (tablier de 0,6 m) dépassait le dallage,
+# arasé à 1 cm au-dessus d'elle, en une bande brune entre les deux plateaux: dallage arasé à 2,5 cm
+# au-dessus de l'assise (seuil = 0,62 au-dessus de l'origine), qui recouvre son bord de 9 cm.
+DOS = 1.49
+ARASE = 0.645
 XV = -2.38  # vanne: au plus loin en amont dans l'emprise (x >= -2,5) et sous le cercle des aubes
 
 
@@ -181,10 +186,10 @@ def _joue_sud(s: Atelier, ctx):
     rangs = (0.2, 0.52, 0.84, 1.16, DOS)
     for r in range(len(rangs) - 1):
         za, zb = rangs[r] + (0.0015 if r else 0.0), rangs[r + 1] - 0.0015
-        x = -2.45 - (0.25 if r % 2 else 0.0)
+        x = -XJ - (0.25 if r % 2 else 0.0)
         i = 0
-        while x < 2.45:
-            xa, xb = max(x, -2.45) + 0.0015, min(x + 0.5, 2.45) - 0.0015
+        while x < XJ:
+            xa, xb = max(x, -XJ) + 0.0015, min(x + 0.5, XJ) - 0.0015
             poly = [(xa, za), (xb, za), (xb, zb), (xa, zb)]
             for p, q in zip(bornes, bornes[1:]):
                 if poly:

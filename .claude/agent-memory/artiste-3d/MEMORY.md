@@ -472,3 +472,11 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - `elagage.py` (entrée `elaguer = true`): retire les faces jamais vues (rendu à 2 cm, 13 hauteurs, 24 caps), 7 à 15 s par train, -16 Ko sur les quatre trains. Pas sur un modèle dont une face ne se voit que par un joint de quelques mm (assises): l'élagage la retire et le joint montre le vide.
 - Captures de planche dans un worktree: d'autres agents ont des Vite sur les ports 5931 à 5958; le script qui teste « curl localhost:port » se sert alors du Vite d'un autre arbre (404, pages qui ne chargent pas). Prendre un port libre (5991) et le vérifier avant.
 
+
+## Atelier et plan d'Aubrune (vérifié le 2026-12-05)
+
+- `voir --vue libre --lacet 45 --hauteur 40` reprend l'angle de la caméra du jeu en plus serré; lacet 0 regarde vers le nord depuis le sud.
+- `pourquoi` d'un meuble: 400 caractères au plus (sinon `comparer` refuse tout le lot).
+- Les sols du plan (`sols.json`, `rect`) sont rastérisés au mètre: `[135.5, 129, 5, 1]` couvre 135 à 140. Un modèle ne peut pas s'aligner sur un sol à la demi-case; c'est l'emprise qu'il faut changer.
+- Un meuble du dehors est posé à la hauteur du relief en son centre (`groundOfVolume`, sans enfoncement). Le sol `batiment` a un tablier de 0,6 m: la terre remonte à son niveau contre lui et passe par-dessus un dallage arasé à 1 cm près. Sonde des hauteurs: test vitest jetable avec `createRelief(groundField(map), map).heightAt(x, y)` (voir `tests/rendu/revue-2-rendu.test.ts`), puis le retirer.
+- Le GLB modifié n'est rechargé par la session qu'après `pnpm atelier arreter` (ou un changement de `donnees/`).

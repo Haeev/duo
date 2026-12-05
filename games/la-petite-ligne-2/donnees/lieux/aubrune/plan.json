@@ -5646,6 +5646,17 @@
       "vue": "oree"
     },
     {
+      "id": "buches-forge",
+      "type": "tas-de-buches",
+      "modele": "log-pile",
+      "x": 269.5,
+      "y": 106.5,
+      "rotation": 0,
+      "pourquoi": "le bois du foyer livré par la Grand-Route, déchargé contre la façade sud juste à l'est de la baie et de l'ardoise: Mado en rentre une brassée à la fois pour le tas d'intérieur près du feu; bouts des bûches vers la rue, il marque le côté est de l'entrée comme l'enseigne le côté ouest; collé au mur, hors du dégagement de la baie, il laisse la route libre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
       "id": "herbes-friche-1",
       "type": "herbes-hautes",
       "modele": "wild-herbs",
