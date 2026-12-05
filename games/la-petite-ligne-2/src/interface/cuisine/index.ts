@@ -24,6 +24,7 @@ import { mealBeatsBetween, mealSceneOver } from '../../simulation/cuisine/scene'
 import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import { itemThumb } from '../pictos';
+import { isBack, type KeysOf } from '../touches';
 import { COOK_TEXTS } from './textes';
 import './cuisine.css';
 
@@ -71,6 +72,8 @@ export interface KitchenOptions {
   readonly calm?: () => boolean;
   /** Temps forts pour le son et le rendu: gestes notés, plat, scène du repas. */
   readonly onCue?: (cue: CookCue) => void;
+  /** Touches d'une action du manifeste (`duo.input.keysOf`): fermeture par `back`. */
+  readonly keysOf?: KeysOf;
 }
 
 export type CookCue =
@@ -261,7 +264,7 @@ export function createKitchen(
           .map((entry, i) => card(entry, here, i === sel))
           .join(
             '',
-          )}</div><footer><kbd>${keyLabel('Space')}</kbd>${picto('heat')}<kbd>${keyLabel('Enter')}</kbd>${picto('book')}<kbd>${keyLabel('Backspace')}</kbd></footer></div>`;
+          )}</div><footer><kbd>${keyLabel('Space')}</kbd>${picto('heat')}<kbd>${keyLabel('Enter')}</kbd>${picto('book')}<kbd>${keyLabel(options.keysOf?.('back')[0] ?? 'Backspace')}</kbd></footer></div>`;
         break;
       }
       case 'play': {
@@ -326,7 +329,7 @@ export function createKitchen(
     raw.preventDefault();
     if (raw.repeat) return;
     if (screen.kind === 'play') {
-      if (down && (code === 'Backspace' || code === 'Escape')) {
+      if (down && isBack(code, options.keysOf)) {
         send({ type: 'cook_cancel' });
         screen = { kind: 'closed' };
         return;
@@ -345,13 +348,12 @@ export function createKitchen(
         if (entry !== undefined)
           send({ type: 'cook_start', target: screen.target, recipe: entry.recipe.id });
       } else if (code === 'Enter') readBook();
-      else if (code === 'Backspace' || code === 'Escape') screen = { kind: 'closed' };
+      else if (isBack(code, options.keysOf)) screen = { kind: 'closed' };
       return;
     }
-    if (screen.kind === 'result' && (code === 'Space' || code === 'Backspace' || code === 'Escape'))
+    if (screen.kind === 'result' && (code === 'Space' || isBack(code, options.keysOf)))
       screen = { kind: 'closed' };
-    if (screen.kind === 'wait' && (code === 'Backspace' || code === 'Escape'))
-      screen = { kind: 'closed' };
+    if (screen.kind === 'wait' && isBack(code, options.keysOf)) screen = { kind: 'closed' };
   }
   const onDown = (e: Event): void => {
     onKey(e, true);

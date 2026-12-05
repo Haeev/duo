@@ -4,7 +4,7 @@ import { chromium, type Browser, type Page } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import manifest from '../duo-game.json';
-import { createKeyReader, manifestKeys, remapKeys } from '../src/interface/touches';
+import { createKeyReader, isBack, manifestKeys, remapKeys } from '../src/interface/touches';
 
 // Touches des mini-jeux: lues par les actions du manifeste, pas en dur (ligne 3.11b).
 const ACTIONS = new Set(manifest.actions.map((a) => a.id));
@@ -32,6 +32,35 @@ describe('lecture des touches par les actions', () => {
     expect(pad.is('down', 'KeyS')).toBe(false);
     expect(pad.label('down')).toBe('[KeyK]');
     expect(pad.is('back', 'Backspace')).toBe(true);
+  });
+
+  it('Retour et Échap ferment un menu par la même action; Échap reste hors du manifeste', () => {
+    // Le contrat des jeux interdit Échap dans `keys` (pause de la plateforme): la touche par
+    // défaut de `back` ne change pas, et Échap passe par le chemin commun `isBack`.
+    expect(manifestKeys('back')).toEqual(['Backspace']);
+    expect(isBack('Backspace')).toBe(true);
+    expect(isBack('Escape')).toBe(true);
+    expect(isBack('KeyC')).toBe(false);
+    const pad = createKeyReader(remapKeys('back:KeyK'), (code) => `[${code}]`);
+    expect(pad.is('back', 'KeyK')).toBe(true);
+    expect(pad.is('back', 'Escape')).toBe(true);
+    expect(pad.is('back', 'Backspace')).toBe(false);
+  });
+
+  it("les touches de menu du manifeste (carnet, coup d'oeil, déco, onglets) sont déclarées", () => {
+    const expected: Record<string, string> = {
+      notebook: 'KeyC',
+      glance: 'KeyG',
+      deco: 'KeyB',
+      'camera-left': 'KeyQ',
+      'camera-right': 'KeyE',
+      confirm: 'Enter',
+      act: 'Space',
+    };
+    for (const [action, code] of Object.entries(expected)) {
+      expect(ACTIONS.has(action)).toBe(true);
+      expect(manifestKeys(action as never)).toEqual([code]);
+    }
   });
 });
 
@@ -173,4 +202,53 @@ describe('écrans réels (Chromium)', () => {
     expect(await sent()).toContain('talk_choose');
     await page.close();
   }, 90_000);
+
+  const MENUS: readonly { name: string; path: string; ready: string; open: string }[] = [
+    {
+      name: 'boutique',
+      path: '/src/interface/boutique/demo/index.html#mercerie',
+      ready: 'body[data-ready="oui"]',
+      open: '.shop-layer:not([hidden]) .shop-bigtab',
+    },
+    {
+      name: 'atelier',
+      path: '/src/interface/atelier/demo/index.html#fabriquer',
+      ready: 'body[data-ready="oui"]',
+      open: '.shop-layer:not([hidden]) .shop-bigtab',
+    },
+    {
+      name: 'carnet',
+      path: '/src/interface/demo/index.html#carnet-sac',
+      ready: '.carnet-layer:not([hidden])',
+      open: '.carnet-layer:not([hidden])',
+    },
+  ];
+
+  for (const menu of MENUS) {
+    for (const key of ['Escape', 'Backspace']) {
+      it(`${menu.name}: ${key} ferme le menu`, async () => {
+        const page = await open(menu.path);
+        await page.waitForSelector(menu.ready, { timeout: 30_000 });
+        await page.waitForTimeout(1200);
+        expect(await page.locator(menu.open).count()).toBeGreaterThan(0);
+        await page.keyboard.press(key);
+        await page.waitForTimeout(250);
+        expect(await page.locator(menu.open).count()).toBe(0);
+        await page.close();
+      }, 90_000);
+    }
+  }
+
+  for (const key of ['Escape', 'Backspace']) {
+    it(`dialogue: ${key} demande la fermeture de la conversation`, async () => {
+      const page = await open('/src/interface/demo/index.html#dialogue-choix');
+      await page.waitForSelector('.choices .choice', { timeout: 30_000 });
+      await page.waitForTimeout(1200);
+      await page.keyboard.press(key);
+      await page.waitForTimeout(250);
+      const sent = await page.locator('#envoi').evaluate((el: HTMLElement) => el.textContent);
+      expect(sent).toContain('talk_close');
+      await page.close();
+    }, 90_000);
+  }
 });

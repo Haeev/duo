@@ -351,7 +351,7 @@ export function createOrderScreen(
     key(code, now) {
       if (place === null) return false;
       const m = model;
-      if (code === 'Escape' || pad.is('back', code)) {
+      if (pad.is('back', code)) {
         if (reading !== null) reading = null;
         else close();
         drawn = '';

@@ -6,6 +6,7 @@
  * Q et D (ou les flèches) choisissent, Espace ou Entrée fait le geste, Retour sort.
  */
 import type { Content } from '../../donnees/charger';
+import { isBack, type KeysOf } from '../touches';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { Intent } from '../../simulation/noyau/entrees';
@@ -85,6 +86,7 @@ export function createWorksiteScreen(
   keyLabel: (code: string) => string,
   openGuardMs: number,
   nameOf: (player: PlayerIndex) => string,
+  keysOf?: KeysOf,
 ): WorksiteScreen {
   const layer = el('div', { class: 'site-layer' });
   layer.hidden = true;
@@ -229,7 +231,7 @@ export function createWorksiteScreen(
       status +
       `<footer class="site-keys"><span><span class="key">${keyLabel('KeyA')}</span><span class="key">${keyLabel('KeyD')}</span> ${T.keys.choose}</span>` +
       `<span><span class="key">${keyLabel('Space')}</span> ${T.keys.act}</span>` +
-      `<span><span class="key">${keyLabel('Backspace')}</span> ${T.keys.leave}</span></footer>`
+      `<span><span class="key">${keyLabel(keysOf?.('back')[0] ?? 'Backspace')}</span> ${T.keys.leave}</span></footer>`
     );
   }
 
@@ -307,7 +309,7 @@ export function createWorksiteScreen(
     key(code, now) {
       if (open === null) return false;
       if (now - openedAt < openGuardMs) return true;
-      if (code === 'Backspace' || code === 'Escape') {
+      if (isBack(code, keysOf)) {
         close();
         return true;
       }

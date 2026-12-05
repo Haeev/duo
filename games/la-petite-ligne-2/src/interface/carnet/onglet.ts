@@ -48,8 +48,8 @@ export const DIRECTION_KEYS: Readonly<Record<string, Direction>> = {
   KeyS: 'down',
 };
 
-/** Touches qui ferment le carnet: C (celle qui l'ouvre) et Retour arrière. */
-export const CLOSE_KEYS: readonly string[] = ['KeyC', 'Backspace'];
+/** Touches du manifeste livré qui ferment le carnet: C (celle qui l'ouvre), Retour et Échap. */
+export const CLOSE_KEYS: readonly string[] = ['KeyC', 'Backspace', 'Escape'];
 
 /**
  * Garde d'ouverture (interface.md, 5.3): seul un second appui immédiat est avalé. Le carnet s'ouvre
@@ -65,9 +65,10 @@ export function swallowedAtOpening(
   sinceOpenMs: number,
   guardMs: number,
   firstKey: boolean,
+  closeKeys: readonly string[] = CLOSE_KEYS,
 ): boolean {
   if (sinceOpenMs >= guardMs) return false;
-  return opened === 'store' || (firstKey && CLOSE_KEYS.includes(code));
+  return opened === 'store' || (firstKey && closeKeys.includes(code));
 }
 
 /** Dépendances que le carnet donne à ses onglets. */

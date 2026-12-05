@@ -15,6 +15,7 @@ import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import { coopModel, type CoopModel } from './modele';
 import { COOP_TEXTS } from './textes';
+import { isBack, type KeysOf } from '../touches';
 import './basse-cour.css';
 
 const K = 'stroke="#2a2522" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
@@ -183,6 +184,7 @@ export function createCoopScreen(
   keyLabel: (code: string) => string,
   keyTarget: Pick<Window, 'addEventListener' | 'removeEventListener'>,
   openGuardMs = 250,
+  keysOf?: KeysOf,
 ): CoopScreen {
   const root = document.createElement('div');
   root.className = 'lpl-coop';
@@ -247,7 +249,7 @@ export function createCoopScreen(
       `<span class="key">${keyLabel('Space')}</span><span class="lpl-coop-pi">${picto(icon)}${m.refusal === null ? '' : picto('barre', 'bar')}</span>${verb}</div>` +
       `</div>` +
       `<div class="lpl-coop-keys"><span><span class="key">${keyLabel('KeyA')}</span><span class="key">${keyLabel('KeyD')}</span> ${COOP_TEXTS.neighbour}</span>` +
-      `<span><span class="key">${keyLabel('Backspace')}</span>${picto('sortie')}</span></div>` +
+      `<span><span class="key">${keyLabel(keysOf?.('back')[0] ?? 'Backspace')}</span>${picto('sortie')}</span></div>` +
       `<div class="lpl-coop-cards" role="list" aria-label="${COOP_TEXTS.aria.list}">` +
       shelter.animals.map((animal) => card(animal, animal.id === focusedAnimal)).join('') +
       Array.from(
@@ -289,7 +291,7 @@ export function createCoopScreen(
       if (m !== null) index = Math.max(0, Math.min(m.zones.length - 1, m.index + step));
     } else if (raw.code === 'Space' || raw.code === 'Enter') {
       if (!raw.repeat && now - openedAt >= openGuardMs) act();
-    } else if (raw.code === 'Backspace' || raw.code === 'Escape') close();
+    } else if (isBack(raw.code, keysOf)) close();
     else return;
     raw.preventDefault();
     raw.stopImmediatePropagation();
