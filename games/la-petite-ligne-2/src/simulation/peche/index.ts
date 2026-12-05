@@ -12,6 +12,7 @@ import type { FishingLine, FishingPlaceState } from '../../etat/peche';
 import type { PlaceState } from '../../etat/lieu';
 import { modifiersOf } from '../besoins/jauges';
 import { SIM_DT } from '../noyau/constantes';
+import { hostMoment, hostSecondsSince } from '../noyau/heure-session';
 import type { Intent } from '../noyau/entrees';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { giveItem } from '../sac/actions';
@@ -38,6 +39,19 @@ import { baitFactor, uniqueOf } from './uniques';
 import { assistFactor } from '../aide/index';
 
 type FishingIntent = Extract<Intent, { type: `fish_${string}` }>;
+
+/**
+ * Heure de session du lancer, par ligne (hôte seulement, ni sauvegardée ni transmise): la touche
+ * et le combat se jouent sur l'horloge murale du pêcheur, l'hôte mesure donc leur durée sur
+ * l'heure de session (`noyau/heure-session.ts`), pas sur ses pas, qui retardent quand sa machine
+ * rame. Une ligne sans entrée (reprise, outils) se mesure en pas.
+ */
+const castAt = new WeakMap<DeepReadonly<FishingLine>, number>();
+
+/** Secondes depuis le lancer de cette ligne, chez l'hôte. */
+function sinceCast(sim: SimContext, line: DeepReadonly<FishingLine>): number {
+  return hostSecondsSince(sim.world, { tick: line.tick, atMs: castAt.get(line) ?? null });
+}
 
 function placeOf(sim: SimContext): PlaceState | null {
   return sim.world.places[sim.world.common.place] ?? null;
@@ -198,6 +212,8 @@ function cast(
     ...(bait === null ? {} : { bait }),
   };
   fishing.lines[player] = line;
+  const at = hostMoment(sim.world).atMs;
+  if (at !== null) castAt.set(line, at);
   sim.touch('place');
   sim.emit({ type: 'fish_cast', player, x, y });
 }
@@ -219,7 +235,7 @@ function result(
   }
   const def = fishOf(sim.content, line.catch);
   const fight = def === null ? null : replayFight(def.fish, line.seed, line.help, intent.log);
-  const elapsed = (sim.world.tick - line.tick) * SIM_DT;
+  const elapsed = sinceCast(sim, line);
   if (
     def === null ||
     fight?.outcome !== 'landed' ||
@@ -329,7 +345,8 @@ function stepPairLine(
   if (def === null) return false;
   const pair = line.pair;
   if (pair === undefined) {
-    const elapsed = (sim.world.tick - line.tick) * SIM_DT;
+    // Ferrée au plongeon que le bouchon montre chez le pêcheur, sur la même horloge.
+    const elapsed = sinceCast(sim, line);
     const plunge = biteSchedule(line.seed, def.fish).at(-1)?.at ?? 0;
     if (elapsed >= line.approach + plunge) hookPair(sim, player, line);
     return false;

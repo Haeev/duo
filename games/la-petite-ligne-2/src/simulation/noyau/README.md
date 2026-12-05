@@ -10,6 +10,7 @@
 | `deplacement.ts`                               | `walkStep` et `canWalk`, purs; `movePlayers` chez l'hôte                                                                 |
 | `deblocage.ts`                                 | personnage pris dans un obstacle ou enfermé                                                                              |
 | `horloge.ts`                                   | heure, nuit, aube, saut de nuit                                                                                          |
+| `heure-session.ts`                             | heure de session de l'hôte (`bindSessionClock`): musique, pêche et quilles y jugent ce que l'écran a montré              |
 | `prediction.ts`                                | `createPredictor`: ce que le réseau (L1) appelle chez l'invité                                                           |
 | `reglages-noyau.ts`                            | réglages typés qui attendent leur place dans `reglages.json`                                                             |
 

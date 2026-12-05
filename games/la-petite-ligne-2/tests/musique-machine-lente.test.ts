@@ -12,7 +12,7 @@ import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { createGuest } from '../src/reseau/invite';
 import { createHost } from '../src/reseau/hote';
-import { bindSessionClock } from '../src/simulation/musique/index';
+import { bindSessionClock } from '../src/simulation/noyau/heure-session';
 import { tallyOf, type Tally } from '../src/simulation/musique/jugement';
 import { createDesk, type Desk, type StageSound } from '../src/simulation/musique/poste';
 import { leadMs } from '../src/simulation/musique/lecture';

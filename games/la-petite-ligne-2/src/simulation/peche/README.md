@@ -13,6 +13,8 @@ Conception: `docs/jeux/jeu-1/refonte/peche.md`. Données: bloc `fish` d'une pris
 | `uniques.ts`  | appâts (`baits` d'une prise) et prises uniques (`unique`): ombre du coin, appât exigé, fait de sortie                    |
 | `a-deux.ts`   | pêche à deux: élans et remontées (fonction pure de la graine), jugement de l'épuisette, pas de l'hôte                    |
 
+Horloge (correctif du 2026-12-05): la touche et le combat se jouent sur l'horloge murale du pêcheur; l'hôte mesure la durée d'une pêche seule sur l'heure de session (`noyau/heure-session.ts`), jamais sur ses pas, qui perdent du temps quand sa machine rame (sinon un poisson montré pris était déclaré « invalide »). Un résultat qui raconte plus de temps qu'il ne s'en est passé, marge `timingSlack` comprise, reste refusé. La pêche à deux se joue tout entière sur les pas de l'hôte, que les deux écrans suivent: seule sa touche (le plongeon du bouchon) est prise sur l'heure de session. Test: `tests/peche-machine-lente.test.ts`.
+
 Intentions: `fish_cast` (avec `bait` facultatif), `fish_hooked`, `fish_result`, `fish_cancel`, `fish_hold` (canne tenue, à deux), `fish_net` (épuisette, à deux). Événements: `fish_cast`, `fish_hooked`, `fish_caught`, `fish_lost`, `fish_net_missed`.
 
 ## Appâts et prises uniques (recette)

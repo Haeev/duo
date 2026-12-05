@@ -87,7 +87,10 @@ export const FISHING = {
   bigShare: 0.85,
   /** Journal des touches: longueur maximale (caractères), pour tenir dans un message de l'invité. */
   logMax: 1200,
-  /** Marge de l'hôte sur la durée d'une pêche (s): un résultat arrivé trop tôt est refusé. */
+  /**
+   * Marge de l'hôte sur la durée d'une pêche (s), mesurée sur l'heure de session: un résultat
+   * arrivé plus tôt que la touche et le combat qu'il raconte est refusé.
+   */
   timingSlack: 1,
 } as const;
 

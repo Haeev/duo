@@ -542,7 +542,9 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     if (pressed('camera-left')) spin = Math.max(-model.spinLevels, spin - 1);
     const holdDown = input.isDown('act') || (input.isDown('click') && !clickUsed);
     if (!holdDown) armed = true;
-    const canThrow = table.ready() && table.thrower() === me;
+    // Après la dernière boule, on attend la fin de partie de l'hôte: pas de boule en trop à l'écran.
+    const left = table.ball() < (table.game?.balls ?? 0);
+    const canThrow = left && table.ready() && table.thrower() === me;
     if (holdDown && armed && canThrow) {
       holding = true;
       held += dt;
