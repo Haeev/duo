@@ -177,22 +177,33 @@ export function advanceTripClock(sim: SimContext, arrival: TripArrival | undefin
   addMinutes(sim, minutesUntil(world.minutes, rule.minute));
 }
 
+/**
+ * Ce que coûte et donne un trajet terminé: l'horloge prend ses heures (`advanceTripClock`) et le
+ * lieu d'arrivée reste desservi. Une partie reprise en plein trajet passe aussi par ici.
+ */
+export function completeTrip(sim: SimContext): void {
+  const { world } = sim;
+  const travel = world.common.travel;
+  if (travel === null) return;
+  advanceTripClock(sim, travel.arrival);
+  if (!world.progress.opened.includes(travel.to)) {
+    // Un lieu où l'on est allé reste desservi: le retour est toujours possible.
+    world.progress.opened.push(travel.to);
+    sim.touch('progress');
+  }
+  sim.touch('common');
+}
+
 function arrive(sim: SimContext, place: string): void {
   const { world } = sim;
   world.common.phase = 'arrival';
-  advanceTripClock(sim, world.common.travel?.arrival);
+  completeTrip(sim);
   world.common.travel = {
     to: place,
     boarded: [true, true],
     loaded: [true, true],
     since: world.tick,
   };
-  if (!world.progress.opened.includes(place)) {
-    // Un lieu où l'on est allé reste desservi: le retour est toujours possible.
-    world.progress.opened.push(place);
-    sim.touch('progress');
-  }
-  sim.touch('common');
   sim.emit({ type: 'train_arrived', place });
 }
 

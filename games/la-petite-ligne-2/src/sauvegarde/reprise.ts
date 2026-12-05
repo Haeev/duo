@@ -8,9 +8,10 @@ import { initialBrickStates } from '../etat/briques';
 import { createRandom } from '@duo/sdk/sim';
 import { MINUTES_PER_DAY, SIM_DT } from '../simulation/noyau/constantes';
 import { idleInput } from '../simulation/noyau/entrees';
-import { interruptPlayers } from '../simulation/noyau/systemes';
+import { interruptPlayers, type SimContext } from '../simulation/noyau/systemes';
 import type { Member } from '../simulation/noyau/monde';
 import { restVehicles } from '../simulation/vehicules/etat';
+import { completeTrip } from '../simulation/voyage/index';
 import { fillText, SAVE_TEXTS } from './textes';
 
 export type MemberMatch =
@@ -61,11 +62,6 @@ export function seatMembers(
 }
 
 /**
- * Ce qui n'a pas de sens après un rechargement: gestes et dialogues en cours, cible visée, voyage
- * interrompu, place tenue à bord d'un véhicule de voie, et ce que chaque système déclare lui-même
- * (`GameSystem.interrupt`, cause `reload`). Le trajet en train se termine (heures comprises); un départ sur le marchepied s'annule.
- */
-/**
  * Donne leur état de départ aux objets de la carte que la sauvegarde ne connaît pas (meubles
  * ajoutés au lieu depuis) et aux briques ajoutées à un objet connu. Sans cela un banc neuf n'a
  * aucune place et répond « place prise » pour toujours dans une partie reprise.
@@ -83,9 +79,28 @@ function completeMapObjects(content: Content, world: WorldState): void {
   }
 }
 
+/**
+ * Ce qui n'a pas de sens après un rechargement: gestes et dialogues en cours, cible visée, voyage
+ * interrompu, place tenue à bord d'un véhicule de voie, et ce que chaque système déclare lui-même
+ * (`GameSystem.interrupt`, cause `reload`). Le trajet en train se termine comme à l'arrivée en
+ * gare (`completeTrip`); un départ sur le marchepied s'annule.
+ */
 export function settleForResume(content: Content, world: WorldState): void {
   const { common } = world;
-  if (common.phase === 'travel') world.minutes += content.settings.travel.clockHours * 60;
+  // Personne n'écoute encore: les événements (aube franchie à bord, par exemple) se perdent.
+  const idle = idleInput(0);
+  const sim: SimContext = {
+    world,
+    content,
+    dt: SIM_DT,
+    random: createRandom(world.rng),
+    inputs: [idle, idle],
+    emit: () => undefined,
+    touch: () => undefined,
+  };
+  // Le trajet en cours se termine par la même règle qu'à l'arrivée en gare (heure, jour, nuit à
+  // bord, lieu desservi); sur le marchepied, le départ s'annule.
+  if (common.phase === 'travel') completeTrip(sim);
   common.phase = 'day';
   common.travel = null;
   for (const player of world.players) {
@@ -99,19 +114,8 @@ export function settleForResume(content: Content, world: WorldState): void {
   // Un véhicule de voie reste où il était (rangé ou posé), à l'arrêt, les joueurs descendus.
   restVehicles(world);
   // Règle des coupures: chaque système rend ce qu'un joueur tenait et qui demandait une interface
-  // ouverte (ligne à l'eau, meuble en main). Personne n'écoute encore: les événements se perdent.
-  const idle = idleInput(0);
-  interruptPlayers(
-    {
-      world,
-      content,
-      dt: SIM_DT,
-      random: createRandom(world.rng),
-      inputs: [idle, idle],
-      emit: () => undefined,
-      touch: () => undefined,
-    },
-    'reload',
-  );
-  if (world.minutes >= MINUTES_PER_DAY) world.minutes = 0;
+  // ouverte (ligne à l'eau, meuble en main).
+  interruptPlayers(sim, 'reload');
+  // Le schéma admet 1440 (minuit pile): ramené sur le cadran comme le fait `addMinutes`.
+  world.minutes %= MINUTES_PER_DAY;
 }
