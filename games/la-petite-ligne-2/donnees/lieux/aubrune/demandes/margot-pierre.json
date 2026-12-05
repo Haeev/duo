@@ -2,12 +2,12 @@
   "schema": 1,
   "id": "margot-pierre",
   "villager": "margot",
-  "title": "Une pierre à aiguiser pour Paulin",
-  "item": "pierre-a-aiguiser",
+  "title": "Une pierre plate pour Paulin",
+  "item": "pierre",
   "count": 1,
   "when": [],
   "ask": [
-    "Paulin refuse de planter un piquet avec une faux émoussée. Il dit non à tout, mais pas à une pierre neuve. Tu m'en rapportes une de la forge ?"
+    "Paulin refuse de planter un piquet avec une faux émoussée. Il dit non à tout, sauf à une pierre plate pour le fil. Tu m'en ramasses une ?"
   ],
   "emote": "idea",
   "thanks": "Il a dit non. Puis il a pris la pierre. Traduction: merci. Je traduis depuis quinze ans, tu sais.",
@@ -16,5 +16,5 @@
     "items": [],
     "bond": 6
   },
-  "pourquoi": "Margot et Paulin tiennent la ferme: les outils s'y aiguisent, et le running gag du bourg (Paulin dit non, Margot traduit) y trouve un petit objet. La pierre se vend à la forge Cazals (1,50 €, six par jour) toute l'année, sans outil ni histoire. 2,00 €: couvre la pierre et laisse 0,50 €."
+  "pourquoi": "Margot et Paulin tiennent la ferme: les outils s'y aiguisent, et le running gag du bourg (Paulin dit non, Margot traduit) y trouve un petit objet. La pierre se ramasse sur les grèves toute l'année, sans outil, et la meule de la forge (où Paulin va réparer ses outils) justifie le détour. Remplace la pierre à aiguiser, retirée de la vente (décision du client, 2026-12-05). 2,00 €: inchangé."
 }

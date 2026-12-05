@@ -40,7 +40,7 @@
     "n3": {
       "kind": "line",
       "speaker": "mado",
-      "text": "Je vends la pierre à aiguiser, la hache et la bêche. Du solide: si ça casse, c'est toi.",
+      "text": "Je vends la hache et la bêche. Du solide: si ça casse, c'est toi. Et ma meule, au fond, te remet un outil d'aplomb.",
       "emote": null,
       "next": "choix"
     },
@@ -60,13 +60,6 @@
           "next": null
         },
         {
-          "id": "offre",
-          "text": "Une pierre à aiguiser. (1,50 €)",
-          "when": [],
-          "effects": [],
-          "next": "payer"
-        },
-        {
           "id": "partir",
           "text": "Plus tard.",
           "when": [],
@@ -74,36 +67,6 @@
           "next": null
         }
       ]
-    },
-    "payer": {
-      "kind": "effects",
-      "effects": [
-        {
-          "type": "take_money",
-          "amount": 150
-        },
-        {
-          "type": "give_item",
-          "item": "pierre-a-aiguiser",
-          "count": 1
-        }
-      ],
-      "next": "merci",
-      "otherwise": "refus"
-    },
-    "merci": {
-      "kind": "line",
-      "speaker": "mado",
-      "text": "Tiens. Passe-la sur le fil, pas sur tes doigts. Enfin, tu fais comme tu veux.",
-      "emote": "joy",
-      "next": null
-    },
-    "refus": {
-      "kind": "line",
-      "speaker": "mado",
-      "text": "Ha ! Poches pleines ou bourse vide, c'est pareil: ça passe pas. Reviens quand t'auras fait le tri.",
-      "emote": null,
-      "next": null
     }
   }
 }

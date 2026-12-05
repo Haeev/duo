@@ -23,7 +23,7 @@
     "n2": {
       "kind": "line",
       "speaker": "mado",
-      "text": "Je te la reforge. Il me faut trois pierres à aiguiser et deux bûches pour le feu. Et ta hache, tiens.",
+      "text": "Je te la reforge. Il me faut trois pierres des grèves et deux bûches pour le feu. Et ta hache, tiens.",
       "emote": null,
       "next": "n3"
     },
