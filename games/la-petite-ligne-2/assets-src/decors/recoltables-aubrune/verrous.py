@@ -80,23 +80,32 @@ def _saule_ferme(s: Atelier, ctx, g):
     (trois masses et des rideaux tombants) jusqu'à 1,5 m. Tout tient dans l'emprise (5 x 1 m): on ne passe ni à côté ni par-dessus."""
     ecorce = ctx.tons("ecorce_frene")
     _saule_motte(s, ctx, g)
-    s.tube([(-2.05, 0.4, 0.0, 0.4), (-0.3, 0.38, 0.04, 0.38), (1.45, 0.34, -0.03, 0.34)], 7, "bois", ecorce[0], bouts=(True, True), coupe=ecorce[1])
+    s.tube([(-2.05, 0.4, 0.0, 0.4), (-1.3, 0.39, 0.02, 0.39), (-0.55, 0.38, 0.04, 0.38)], 7, "bois", ecorce[0], bouts=(True, True), coupe=ecorce[1])
     # La tête du têtard (bourrelet des coupes), puis la couronne de saule: vert tendre (le gris-vert
     # d'avant se lisait comme un rocher, revue 7 N25). Trois masses de rejets étagées sur la tête,
     # et, tombant de leur pourtour jusqu'au sol, des rideaux de longues feuilles étroites: c'est ce
     # qui fait un saule, et ce qui sépare une couronne d'un bloc de pierre.
     s.galet(0.42, 0.46, 0.42, at(1.75, 0.0, 0.0, 0.4), "bois", ecorce[2], g + 2.2, points=10, pose=0.12)
     saule = ctx.tons("feuille_saule")
-    # Masse de feuillage large (1,7 m sur 1,2 m, côté bout de l'arbre): un grand dôme qui coiffe la tête
-    # (à la place des trois d'avant, trop étroits) et une masse plus basse côté fût, pour que la couronne se lise comme un saule à la caméra du jeu.
-    bosse(s, 1.8, 0.4, 0.0, 0.8, 1.5, g * 1.9, saule[0], pans=8, rz=0.62)
-    bosse(s, 1.0, 0.45, 0.05, 0.52, 0.8, g * 2.3, saule[2], pans=7, rz=0.45)
-    # Rideaux: tige conique (0,15 puis 0,04 m) qui part de l'intérieur du dôme, côtés +z et -z (là où
-    # la tête ne les gêne pas), s'écarte jusqu'au bord de l'emprise et tombe à 10 cm du sol.
-    for k, (x, sz) in enumerate(((1.6, 1), (2.05, 1), (1.6, -1), (2.05, -1))):
-        s.tube([(x, 0.85, sz * 0.15, 0.15), (x + 0.08, 0.5, sz * 0.45, 0.12), (x + 0.12, 0.1, sz * 0.48, 0.04)], 3, "feuillage", saule[(k + 1) % 3], rond=True, bouts=(False, True))
+    # Couronne affaissée de 3,5 m (x de -1 à 2,5): un saule tombé ne se dresse plus, il s'étale.
+    # Trois lobes longs et bas posés le long du fût (demi-largeur 0,43 m: elle reste dans les 0,5 m
+    # de l'emprise là où le chemin passe, x < 1,5), puis un lobe plus large côté tête (1,4 m, sur
+    # l'herbe vide au nord de la haie, x > 1,6; le calage des verrous tolère 0,25 m de dépassement).
+    # Des rejets pendants (tiges coniques fermées aux deux bouts, enfoncées dans les lobes) descendent
+    # de leur pourtour jusqu'au sol: ce sont eux qui font un saule.
+    for k, (x, r, h) in enumerate(((-0.2, 0.74, 0.95), (0.8, 0.86, 1.1), (1.4, 0.5, 0.9))):
+        bosse(s, x, 0.0, 0.0, r, h, g * 1.9 + k, saule[(2, 0, 1)[k]], pans=7, rz=0.43)
+    bosse(s, 2.1, 0.0, 0.0, 0.37, 1.15, g * 2.3, saule[0], pans=8, rz=0.62)
+    k = 0
+    for x in (-0.5, -0.15, 0.2, 0.55, 0.9, 1.25):
+        for sz in (1, -1):
+            k += 1
+            s.tube([(x, 0.7, sz * 0.12, 0.12), (x + 0.04, 0.5, sz * 0.45, 0.09), (x + 0.07, 0.0, sz * 0.49, 0.03)], 3, "feuillage", saule[k % 3], rond=True, bouts=(True, True))
+    for x, z in ((1.85, 0.5), (2.35, 0.5), (1.85, -0.5), (2.35, -0.5), (2.1, 0.7), (2.1, -0.7), (2.1, 0.3), (2.1, -0.3)):
+        k += 1
+        s.tube([(x, 0.7, z * 0.25, 0.12), (x + 0.03, 0.5, z * 0.85, 0.09), (x + 0.05, 0.0, z * 1.0, 0.03)], 3, "feuillage", saule[k % 3], rond=True, bouts=(True, True))
     # Deux moignons de branches cassées dressés sur le fût: bois clair au bout.
-    for x, z, h in ((-1.3, 0.08, 0.55), (0.2, -0.1, 0.45)):
+    for x, z, h in ((-1.3, 0.08, 0.55),):
         s.tube([(x, 0.62, z, 0.075), (x + 0.07, 0.62 + h, z + 0.04, 0.05)], 4, "bois", ecorce[1], bouts=(True, True), coupe=ctx.un("bois_coupe"))
         # Le rejet feuillé qui repart du moignon (le bout du moignon est dans la touffe).
         bosse(s, x + 0.07, 0.95, z + 0.04, 0.28, 0.5, g + x, saule[1], pans=5)
@@ -109,9 +118,11 @@ def _saule_ouvert(s: Atelier, ctx, g):
     coupe = ctx.tons("bois_coupe")
     _saule_motte(s, ctx, g)
     s.tube([(-2.05, 0.4, 0.0, 0.4), (-1.72, 0.4, 0.02, 0.4)], 7, "bois", ecorce[0], bouts=(True, True), coupe=coupe[0])
-    # Les billes (7 pans): le rang du bas posé au sol, celle du haut dans le creux des deux autres.
-    for k, (x, y) in enumerate(((-1.28, 0.24), (-0.76, 0.24), (-1.02, 0.66))):
-        _bille(s, (x, y, -0.45 + penche(g + k, 0.03)), (x, y, 0.45 + penche(g + k + 3, 0.03)), 0.28, ecorce[k % len(ecorce)], coupe[k % len(coupe)], pans=7)
+    # Les billes (7 pans, 0,2 m de rayon) rangées en tas de trois contre la souche, sur le bord sud
+    # de l'emprise (x de -1,74 à -0,98, soit y 129,2 à 128,5): la bande du chemin, au nord, est libre.
+    # Le rang du bas est posé au sol, celle du haut dans le creux des deux autres.
+    for k, (x, y) in enumerate(((-1.53, 0.2), (-1.15, 0.2), (-1.34, 0.53))):
+        _bille(s, (x, y, -0.42 + penche(g + k, 0.03)), (x, y, 0.42 + penche(g + k + 3, 0.03)), 0.2, ecorce[k % len(ecorce)], coupe[k % len(coupe)], pans=7)
     # Le fagot d'osiers, côté haie.
     bosse(s, 1.7, 0.0, 0.0, 0.55, 0.45, g * 1.7, ctx.un("feuille_soif"), pans=6, rz=0.4)
     for k in range(3):
