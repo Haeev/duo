@@ -52,6 +52,7 @@ import { itemThumb, thumbUrl } from '../pictos';
 import { decoPicto } from './pictos';
 import { DECO_UI } from './reglages';
 import { DECO_TEXTS } from './textes';
+import { isBack } from '../touches';
 import './deco.css';
 
 /** Ce que le mode déco demande au rendu 3D (`GameRenderer`), `null` sans rendu (démonstration). */
@@ -931,7 +932,8 @@ export function createDecoMode(options: DecoOptions): DecoMode {
     byKeyboard = true;
   }
 
-  const is = (action: GameAction, code: string): boolean => keysOf(action).includes(code);
+  const is = (action: GameAction, code: string): boolean =>
+    action === 'back' ? isBack(code, keysOf) : keysOf(action).includes(code);
 
   const mode: DecoMode = {
     open(id) {
@@ -980,7 +982,7 @@ export function createDecoMode(options: DecoOptions): DecoMode {
         is('right', code);
       // Une touche tenue se répète: B ou Retour arrière tenus ne referment pas le mode aussitôt ouvert.
       if (event.repeat === true && !arrow) return true;
-      if (!welcomeEl.hidden && (is('confirm', code) || code === 'Escape')) {
+      if (!welcomeEl.hidden && (is('confirm', code) || is('back', code))) {
         closeWelcome();
         return true;
       }

@@ -453,7 +453,7 @@ export function createStage(options: StageOptions): StageScreen {
     raw.preventDefault();
     const code = raw.code;
     const lane = NOTES.findIndex((action) => pad.is(action, code));
-    const isBack = pad.is('back', code) || code === 'Escape';
+    const isBack = pad.is('back', code);
     const isOk = pad.is('act', code) || pad.is('confirm', code);
     if (view.kind === 'play') {
       if (lane >= 0) {

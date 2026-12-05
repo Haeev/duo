@@ -38,7 +38,7 @@ import { createSceneOverlay } from './histoire/scene';
 import { createSceneLine } from './histoire/replique';
 import { createHud, type ProjectToScreen } from './hud';
 import { createVehicleGauge } from './vehicule';
-import type { KeysOf } from './touches';
+import { createKeyReader, type KeysOf } from './touches';
 import { createRunHint } from './astuce-course';
 import { createDecisionBanner } from './rappel-decision';
 import { createAgendaHud } from './annonce';
@@ -169,6 +169,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   const { root, view, send } = options;
   const keyLabel = options.keyLabel ?? azertyLabel;
   const keysOf = options.keysOf;
+  const pad = createKeyReader(keysOf, keyLabel);
   const media =
     typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const reduced = (): boolean =>
@@ -247,28 +248,36 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     },
     keysOf,
   );
-  const notebook = createNotebook(layer, view.content, send, keyLabel, UI_TUNING.openGuardMs, {
-    // Suite suivie: l'état partagé fait foi, « Suivre » part en intention (le coup d'œil la lit).
-    follow: {
-      get: () => {
+  const notebook = createNotebook(
+    layer,
+    view.content,
+    send,
+    keyLabel,
+    UI_TUNING.openGuardMs,
+    {
+      // Suite suivie: l'état partagé fait foi, « Suivre » part en intention (le coup d'œil la lit).
+      follow: {
+        get: () => {
+          const me = view.localIndex();
+          return me === null ? null : (view.world()?.common.story?.tracked[me] ?? null);
+        },
+        set: (quest) => {
+          send({ type: 'quest_track', quest });
+        },
+      },
+      // Onglet Tenues: « Changer de tenue » ouvre l'éditeur comme le miroir.
+      openEditor: () => {
+        const world = view.world();
         const me = view.localIndex();
-        return me === null ? null : (view.world()?.common.story?.tracked[me] ?? null);
+        // Pas de tenue à changer tant que le personnage n'a pas de visage (silhouette).
+        if (world === null || me === null || !lookRevealed(world, me)) return;
+        notebook.close();
+        editor.open('mirror', world, me);
       },
-      set: (quest) => {
-        send({ type: 'quest_track', quest });
-      },
+      ...options.notebook,
     },
-    // Onglet Tenues: « Changer de tenue » ouvre l'éditeur comme le miroir.
-    openEditor: () => {
-      const world = view.world();
-      const me = view.localIndex();
-      // Pas de tenue à changer tant que le personnage n'a pas de visage (silhouette).
-      if (world === null || me === null || !lookRevealed(world, me)) return;
-      notebook.close();
-      editor.open('mirror', world, me);
-    },
-    ...options.notebook,
-  });
+    keysOf,
+  );
   const shop = createShopScreen(
     layer,
     view.content,
@@ -305,6 +314,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     keyLabel,
     UI_TUNING.openGuardMs,
     (player) => nameOf(player),
+    keysOf,
   );
   layer.dataset.motion = reduced() ? 'reduced' : 'full';
   const playerColors = options.playerColors ?? EDITOR_SETTINGS.fallbackAccents;
@@ -678,6 +688,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         );
       else if (cue.type === 'dish') options.onCue?.('poser');
     },
+    ...(keysOf === undefined ? {} : { keysOf }),
   });
   const stage = createStage({
     layer,
@@ -692,7 +703,15 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     openGuardMs: UI_TUNING.openGuardMs,
     ...(options.stage ?? {}),
   });
-  const coop = createCoopScreen(layer, view, send, keyLabel, keyTarget, UI_TUNING.openGuardMs);
+  const coop = createCoopScreen(
+    layer,
+    view,
+    send,
+    keyLabel,
+    keyTarget,
+    UI_TUNING.openGuardMs,
+    keysOf,
+  );
   // Fin de chapitre (écran plein) et consignes des scènes à deux (gestes, jauges).
   const chapterEnd = createChapterEnd(layer, view.content, send, keyLabel, () => {
     options.onCue?.('choix');
@@ -800,15 +819,15 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     else if (worksite.isOpen()) used = worksite.key(raw.code, now);
     else if (notebook.isOpen()) used = notebook.key(raw.code, raw.shiftKey, now);
     else if (sceneLine.key(raw.code, now)) used = true;
-    else if (raw.code === 'KeyG' && !raw.repeat) {
+    else if (pad.is('glance', raw.code) && !raw.repeat) {
       hud.glance(now);
       glanceUntil = now + UI_TUNING.glanceMs;
       used = true;
-    } else if (raw.code === 'KeyB' && !raw.repeat) {
+    } else if (pad.is('deco', raw.code) && !raw.repeat) {
       const home = decoHousingFor(view.content, view.world(), local());
       if (home !== null) deco.open(home);
       used = home !== null;
-    } else if (raw.code === 'KeyC' && !raw.repeat) {
+    } else if (pad.is('notebook', raw.code) && !raw.repeat) {
       notebook.open(now);
       used = true;
     }

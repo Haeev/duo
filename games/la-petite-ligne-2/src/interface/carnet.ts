@@ -3,6 +3,7 @@
  * commun), les autres onglets présents et marqués « à venir ». Rangement d'un meuble: deux grilles
  * côte à côte, ouvert par l'événement `store_opened`.
  */
+import type { GameAction } from '../actions';
 import type { Content } from '../donnees/charger';
 import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../etat/monde';
@@ -23,10 +24,11 @@ import {
   type SlotRefModel,
 } from './modeles';
 import { createCarnetTabs, type CarnetTabsOptions, type TabId } from './carnet/index';
-import { swallowedAtOpening } from './carnet/onglet';
+import { CLOSE_KEYS, swallowedAtOpening } from './carnet/onglet';
 import { MUSIC_TEXTS } from './musique/textes';
 import { itemThumb } from './pictos';
 import { UI_TUNING } from './reglages';
+import { createKeyReader, type KeysOf } from './touches';
 import { fill, refusalText, TEXTS } from './textes';
 
 const TABS = [
@@ -69,17 +71,6 @@ export interface Notebook {
   dispose(): void;
 }
 
-const DIRS: Readonly<Record<string, 'left' | 'right' | 'up' | 'down'>> = {
-  ArrowLeft: 'left',
-  KeyA: 'left',
-  ArrowRight: 'right',
-  KeyD: 'right',
-  ArrowUp: 'up',
-  KeyW: 'up',
-  ArrowDown: 'down',
-  KeyS: 'down',
-};
-
 export function createNotebook(
   root: HTMLElement,
   content: Content,
@@ -87,7 +78,22 @@ export function createNotebook(
   keyLabel: (code: string) => string,
   openGuardMs: number,
   extras: NotebookExtras = {},
+  keysOf?: KeysOf,
 ): Notebook {
+  const pad = createKeyReader(keysOf, keyLabel);
+  /** Première touche d'une action, pour les pieds de page (libellé selon la disposition réelle). */
+  const first = (action: GameAction): string => pad.keysOf(action)[0] ?? '';
+  const closeKeys = [...CLOSE_KEYS, ...pad.keysOf('notebook'), ...pad.keysOf('back')];
+  const directionOf = (code: string): 'left' | 'right' | 'up' | 'down' | undefined =>
+    code === 'ArrowLeft' || pad.is('left', code)
+      ? 'left'
+      : code === 'ArrowRight' || pad.is('right', code)
+        ? 'right'
+        : code === 'ArrowUp' || pad.is('up', code)
+          ? 'up'
+          : code === 'ArrowDown' || pad.is('down', code)
+            ? 'down'
+            : undefined;
   const layer = el('div', { class: 'carnet-layer' });
   layer.hidden = true;
   root.append(layer);
@@ -279,13 +285,13 @@ export function createNotebook(
       );
       const row = el('div', { class: 'row' });
       const equip = equipModel(content, model.item, world.players[local].bag?.id ?? null);
-      if (model.edible) row.append(button('Enter', TEXTS.notebook.eat, true));
+      if (model.edible) row.append(button(first('confirm'), TEXTS.notebook.eat, true));
       if (equip.kind !== 'none')
-        row.append(button('Enter', TEXTS.notebook.equip, true, equip.kind === 'refused'));
+        row.append(button(first('confirm'), TEXTS.notebook.equip, true, equip.kind === 'refused'));
       // Un meuble (objet à fiche de meuble) se range dans l'inventaire de la maison, chez soi.
       const stow = stowModel(content, world, local, model.item);
       if (stow.kind !== 'none')
-        row.append(button('Enter', TEXTS.notebook.stow, true, stow.kind === 'refused'));
+        row.append(button(first('confirm'), TEXTS.notebook.stow, true, stow.kind === 'refused'));
       row.append(
         button('KeyP', TEXTS.notebook.drop, false),
         button('KeyT', TEXTS.notebook.give, false),
@@ -395,13 +401,13 @@ export function createNotebook(
                   mineGrid(world, local, true),
                 ]),
                 el('div', { class: 'foot' }, [
-                  keys(['Space'], TEXTS.store.put),
-                  keys(['Backspace'], TEXTS.notebook.close),
+                  keys([first('act')], TEXTS.store.put),
+                  keys([first('back')], TEXTS.notebook.close),
                 ]),
               ]),
               el('section', { class: 'page page--d' }, [
                 zone([el('h2', { class: 'page__title', text: TEXTS.store.furniture }), furniture]),
-                el('div', { class: 'foot' }, [keys(['Space'], TEXTS.store.take)]),
+                el('div', { class: 'foot' }, [keys([first('act')], TEXTS.store.take)]),
               ]),
             ]),
           ],
@@ -469,11 +475,11 @@ export function createNotebook(
     const pages = id === null ? null : tabs.render(id, world, local);
     const hints = id === null ? [] : tabs.hints(id);
     const foot = el('div', { class: 'foot' }, [
-      keys(['KeyQ', 'KeyE'], TEXTS.notebook.tabsKeys),
+      keys([first('camera-left'), first('camera-right')], TEXTS.notebook.tabsKeys),
       ...(id === null
-        ? [keys(['Space'], TEXTS.notebook.move)]
+        ? [keys([first('act')], TEXTS.notebook.move)]
         : hints.map((h) => keys(h.codes, h.label))),
-      keys(['Backspace'], TEXTS.notebook.close),
+      keys([first('back')], TEXTS.notebook.close),
     ]);
     const left =
       pages === null
@@ -680,7 +686,8 @@ export function createNotebook(
       if (mode.kind === 'closed' || last === null) return false;
       const firstKey = !keyedSinceOpen;
       keyedSinceOpen = true;
-      if (swallowedAtOpening(mode.kind, code, now - openedAt, openGuardMs, firstKey)) return true;
+      if (swallowedAtOpening(mode.kind, code, now - openedAt, openGuardMs, firstKey, closeKeys))
+        return true;
       const { world, local } = last;
       const current = tabId();
       if (
@@ -693,7 +700,7 @@ export function createNotebook(
         scrollPage(code === 'PageDown' ? 1 : -1);
         return true;
       }
-      const dir = DIRS[code];
+      const dir = directionOf(code);
       if (dir !== undefined) {
         equipNote = null;
         const columns = UI_TUNING.gridColumns;
@@ -720,28 +727,28 @@ export function createNotebook(
         redraw();
         return true;
       }
-      if (code === 'Space') {
+      if (pad.is('act', code)) {
         activate();
         return true;
       }
-      if (code === 'Backspace' || code === 'KeyC') {
-        if (held !== null && code === 'Backspace') {
+      if (pad.is('back', code) || pad.is('notebook', code)) {
+        if (held !== null && pad.is('back', code)) {
           held = null;
           redraw();
         } else api.close();
         return true;
       }
       if (mode.kind === 'store') return true;
-      if (code === 'KeyQ' || code === 'KeyE') {
-        tab = (tab + (code === 'KeyE' ? 1 : TABS.length - 1)) % TABS.length;
+      if (pad.is('camera-left', code) || pad.is('camera-right', code)) {
+        tab = (tab + (pad.is('camera-right', code) ? 1 : TABS.length - 1)) % TABS.length;
         redraw();
         return true;
       }
       if (tab !== 0) return true;
       const chosen = focusedModel(world, local);
       if (chosen !== null) {
-        if (code === 'Enter' && chosen.model.edible) send({ type: 'eat', from: chosen.ref });
-        if (code === 'Enter' && !chosen.model.edible)
+        if (pad.is('confirm', code) && chosen.model.edible) send({ type: 'eat', from: chosen.ref });
+        if (pad.is('confirm', code) && !chosen.model.edible)
           equip(chosen.ref, chosen.model.item, world, local);
         if (code === 'KeyP') send({ type: 'drop', from: chosen.ref });
         if (code === 'KeyT') send({ type: 'give_stack', from: chosen.ref });

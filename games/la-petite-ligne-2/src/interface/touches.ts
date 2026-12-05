@@ -9,6 +9,18 @@ const DECLARED = new Map<string, readonly string[]>(manifest.actions.map((a) => 
 /** Touches du manifeste livré: repli quand le SDK n'en donne pas (démos, tests). */
 export const manifestKeys: KeysOf = (action) => DECLARED.get(action) ?? [];
 
+/**
+ * Échap ferme aussi tout menu, sans être une touche du manifeste: le contrat des jeux la réserve à
+ * la pause de la plateforme (ADR 0005, `Escape` interdit dans `keys`). Un seul chemin pour tous les
+ * écrans: `isBack`, ou `pad.is('back', code)` qui s'y appuie.
+ */
+export const MENU_ESCAPE = 'Escape';
+
+/** Vrai pour une touche qui ferme un menu: l'action `back` du manifeste, ou Échap. */
+export function isBack(code: string, keysOf: KeysOf = manifestKeys): boolean {
+  return code === MENU_ESCAPE || keysOf('back').includes(code);
+}
+
 /** Lecture des touches d'un écran: l'action d'un appui et le libellé de sa touche. */
 export interface KeyReader {
   keysOf: KeysOf;
@@ -41,7 +53,7 @@ export function createKeyReader(
   const read = keysOf ?? manifestKeys;
   return {
     keysOf: read,
-    is: (action, code) => read(action).includes(code),
+    is: (action, code) => (action === 'back' ? isBack(code, read) : read(action).includes(code)),
     label: (action) => keyLabel(read(action)[0] ?? ''),
   };
 }

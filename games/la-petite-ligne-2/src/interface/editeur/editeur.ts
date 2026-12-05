@@ -28,6 +28,7 @@ import {
   type Tile,
   wornAt,
 } from './modele';
+import { isBack } from '../touches';
 import { EDITOR_SETTINGS, type EditorCategory } from './reglages';
 import { EDITOR_TEXTS as T, fillText } from './textes';
 import './editeur.css';
@@ -598,6 +599,11 @@ export function createCharacterEditor(layer: HTMLElement, deps: EditorDeps): Cha
         // Le prénom se tape librement: la touche reste au champ, rien ne part au jeu.
         return false;
       }
+      // Au miroir, on repart sans rien changer; la première création se termine par la validation.
+      if (isBack(code)) {
+        if (mode === 'mirror') close();
+        return true;
+      }
       const label = event.repeat ? null : code;
       switch (code) {
         case 'ArrowUp':
@@ -630,11 +636,6 @@ export function createCharacterEditor(layer: HTMLElement, deps: EditorDeps): Cha
           return true;
         case 'KeyR':
           if (label !== null) randomize();
-          return true;
-        case 'Backspace':
-        case 'Escape':
-          // Au miroir, on repart sans rien changer; la première création se termine par la validation.
-          if (mode === 'mirror') close();
           return true;
         default:
           return true;

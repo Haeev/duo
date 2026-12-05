@@ -519,7 +519,7 @@ export function createWorkshopScreen(
       else if (code === 'ArrowUp' || pad.is('up', code)) moveFocus(-COLUMNS);
       else if (code === 'ArrowDown' || pad.is('down', code)) moveFocus(COLUMNS);
       else if (pad.is('confirm', code) || pad.is('act', code)) confirm();
-      else if (code === 'Escape' || pad.is('back', code)) close();
+      else if (pad.is('back', code)) close();
       return true;
     },
     dispose() {
