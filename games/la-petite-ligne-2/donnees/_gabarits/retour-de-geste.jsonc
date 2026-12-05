@@ -3,6 +3,8 @@
 // Schéma: src/donnees/schemas/retour-geste.ts. Moteur: src/rendu/gestes/couche.ts (rien à y toucher).
 // Purement visuel, déclenché par les événements de l'hôte: les deux joueurs voient la même chose.
 // Une ressource ou un meuble retouche ce retour par son champ "feedback" (voir recette du README du dossier).
+// Cette retouche accepte aussi "seasons": ["autumn"] (saisons spring, summer, autumn, winter): hors de ces
+// saisons, la fiche ci-dessous s'applique telle quelle; absent, la retouche vaut en toute saison.
 {
   "schema": 1,
   // Identifiant = nom du fichier = le clip du geste ("clip" d'une ressource ou d'une brique de meuble).

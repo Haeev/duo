@@ -8,6 +8,7 @@
  */
 import * as v from 'valibot';
 import { FiniteSchema, IdSchema, IntSchema, TextSchema } from './communs';
+import { SEASONS } from './prise';
 
 const ColorSchema = v.pipe(v.string(), v.regex(/^#[0-9a-f]{6}$/i, 'couleur #rrggbb attendue'));
 
@@ -78,9 +79,12 @@ export type GestureFeedbackDef = v.InferOutput<typeof GestureFeedbackSchema>;
 /**
  * Retouche par ressource ou par meuble (champ `feedback` de sa fiche), valable pour tous ses
  * gestes: chaque champ donné remplace celui de la fiche du clip; `null` coupe la réaction ou les
- * particules (une baignoire ne tremble pas).
+ * particules (une baignoire ne tremble pas). `seasons` limite la retouche à ces saisons (feuilles
+ * rousses du pommier: l'automne); hors saison, la fiche du clip s'applique telle quelle. Absent ou
+ * vide: toutes les saisons.
  */
 export const GestureFeedbackOverrideSchema = v.strictObject({
+  seasons: v.exactOptional(v.array(v.picklist(SEASONS))),
   reaction: v.exactOptional(v.nullable(v.partial(GestureReactionSchema))),
   particles: v.exactOptional(v.nullable(v.partial(GestureParticlesSchema))),
 });

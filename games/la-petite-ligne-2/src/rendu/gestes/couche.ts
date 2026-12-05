@@ -31,6 +31,7 @@ import type { Content } from '../../donnees/charger';
 import { PARTICLE_SHAPES } from '../../donnees/schemas/retour-geste';
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { GameEvent } from '../../simulation/noyau/evenements';
+import { seasonOf } from '../../simulation/outils/saison';
 import { GESTURE_FX, type GestureFxSettings } from './reglages';
 import {
   type BurstOrigin,
@@ -237,7 +238,13 @@ export class GestureFeedbackLayer {
       map === undefined || state === undefined
         ? null
         : { objects: map.objects, placed: state.placed };
-    const feedback = feedbackFor(this.view.content, place, event.clip, event.target);
+    const feedback = feedbackFor(
+      this.view.content,
+      place,
+      event.clip,
+      event.target,
+      seasonOf(this.view.content.settings.clock, world.common.day),
+    );
     const moment = event.type === 'gesture_done' ? 'done' : 'start';
     if (feedback?.moment !== moment) return;
     const seed = hashText(`${event.clip}|${event.target ?? ''}|${String(event.player)}`);

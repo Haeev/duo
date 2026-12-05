@@ -103,6 +103,7 @@ describe('retour des gestes', () => {
       { objects: [{ id: 'p', type: 'pommier-d-automne' }], placed: [] },
       'shake',
       'p',
+      'autumn',
     );
     // Le meuble porte la brique de récolte de la ressource, qui donne ses feuilles rousses; le
     // reste de la gerbe est celui du clip.
@@ -111,7 +112,7 @@ describe('retour des gestes', () => {
     );
     expect(autumn?.particles?.colors).not.toEqual(content.gestureFeedback.shake?.particles?.colors);
     expect(autumn?.particles?.count).toBe(content.gestureFeedback.shake?.particles?.count);
-    const tree = feedbackFor(content, place, 'chop', 'gros-chene');
+    const tree = feedbackFor(content, place, 'chop', 'gros-chene', null);
     expect(tree?.reaction?.tilt).toBe(0.6);
     expect(tree?.reaction?.cycles).toBe(content.gestureFeedback.chop?.reaction?.cycles);
     const field = feedbackFor(
@@ -119,10 +120,24 @@ describe('retour des gestes', () => {
       { objects: [], placed: [{ id: 'pose-1', type: 'terre-cultivable' }] },
       'dig',
       'pose-1',
+      null,
     );
     expect(field?.reaction).toBeNull();
     expect(field?.particles?.shape).toBe('clod');
-    expect(feedbackFor(content, place, 'clip-inconnu', 'chene')).toBeNull();
+    expect(feedbackFor(content, place, 'clip-inconnu', 'chene', null)).toBeNull();
+  });
+
+  it('une retouche limitée à des saisons: le pommier secoué jette du roux en automne, du vert ailleurs', () => {
+    const orchard = { objects: [{ id: 'p', type: 'pommier-d-automne' }], placed: [] };
+    const base = content.gestureFeedback.shake?.particles?.colors;
+    const roux = content.resources['pommier-d-automne']?.feedback?.particles?.colors;
+    expect(content.resources['pommier-d-automne']?.feedback?.seasons).toEqual(['autumn']);
+    expect(roux).not.toEqual(base);
+    for (const season of ['spring', 'summer', 'winter'] as const)
+      expect(feedbackFor(content, orchard, 'shake', 'p', season)?.particles?.colors).toEqual(base);
+    expect(feedbackFor(content, orchard, 'shake', 'p', 'autumn')?.particles?.colors).toEqual(roux);
+    // Sans retouche saisonnière (chêne), toutes saisons.
+    expect(feedbackFor(content, orchard, 'shake', 'p', null)?.particles?.colors).toEqual(roux);
   });
 
   it('pure: la réaction revient à zéro, les particules s’éteignent, et rien n’est tiré au hasard', () => {
