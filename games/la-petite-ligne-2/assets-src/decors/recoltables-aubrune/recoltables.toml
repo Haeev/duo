@@ -1959,17 +1959,9 @@ pourquoi = "table de chevet sauge (plateau à 75 cm): quatre pieds courts, tiroi
 # doit être net. Une entrée se retire dès que son modèle est net (le contrôle le signale: NET).
 [volumes]
 a_reprendre = [
-    "bandstand", "crop-capucine-1", "crop-capucine-1-thirsty", "crop-capucine-2",
-    "crop-carotte-1-thirsty", "crop-giroflee-1-thirsty", "crop-giroflee-2", "crop-marguerite-2",
-    "crop-muguet-1", "crop-muguet-1-thirsty", "crop-muguet-2", "crop-nigelle-2",
-    "crop-pomme-de-terre-1", "crop-pomme-de-terre-1-thirsty", "crop-pomme-de-terre-2",
-    "crop-rose-des-lacombe-1", "crop-rose-des-lacombe-1-thirsty", "crop-rose-des-lacombe-2",
-    "crop-tomate-1", "crop-tomate-1-thirsty", "crop-tomate-2", "crop-tomate-2-thirsty",
-    "crop-tomate-3", "crop-tournesol-1", "crop-tournesol-1-thirsty", "crop-tournesol-2",
-    "crossing-gate-flowered", "dovecote", "dresser", "fishing-spot", "garden-bed",
-    "garden-bed-watered", "luggage-van", "meule",
-    "mill-wheel", "passenger-coach", "rail-cutting", "rail-cutting-b", "railcar", "semaphore",
-    "street-lantern", "tank-engine", "water-tower"
+    "bandstand", "crossing-gate-flowered", "dovecote", "dresser", "fishing-spot", "garden-bed",
+    "garden-bed-watered", "luggage-van", "meule", "mill-wheel", "passenger-coach", "rail-cutting",
+    "rail-cutting-b", "railcar", "semaphore", "street-lantern", "tank-engine", "water-tower"
 ]
 
 # Mobilier des lieux d'Aubrune sans modèle jusque-là (2026-12-04): fiches `tableau-noir`, `autel`,

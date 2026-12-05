@@ -1341,33 +1341,63 @@ def _tuteur(s: Atelier, ctx: Contexte, entree: dict, x, z, graine, stade: int, s
         s.tube([(x, y, z, 0.007), (x, y + 0.035, z, 0.006)], 3, "tige", tons[0], rond=True)
         return
     # Le piquet est planté au semis des vrais pieds: il dépasse toujours la plante.
+    # Rien ne traverse rien: les masses de feuillage sont fermées (dessous compris), donc le
+    # piquet et la tige sont faits de tronçons qui finissent DANS une masse et repartent de la
+    # masse suivante (chaque tronçon ne perce qu'une surface par masse, on ne le voit qu'entre
+    # deux masses); les fruits et les fleurs s'accrochent au bord des masses, loin du piquet.
     piquet = ctx.tons("piquet")
-    s.box(0.035, H * 1.18, 0.035, at(x + 0.05, H * 0.59, z - 0.03, 0.4, penche(graine, 0.03), penche(graine + 1, 0.03)), "bois", piquet[int(graine) % len(piquet)], tremble=0.004)
+    px, pz = x + 0.05, z - 0.03
     h = H * (0.36 + 0.64 * part)
-    s.tube([(x, y, z, 0.014), (x + 0.015, y + h * 0.5, z, 0.012), (x + 0.03, y + h * 0.92, z - 0.015, 0.008)], 3, "tige", ton(tons[0], 0.85), rond=True)
     etages = 1 + round(part * 2)
-    hauts = []
+    masses = []
     for i in range(etages):
         t = (i + 1) / etages
         yy = y + h * (0.2 + 0.62 * t)
-        r = (0.17 - 0.035 * i) * (0.72 + 0.28 * part) * (0.98 if not soif else 1.06)
+        r = (0.165 - 0.012 * i) * (0.72 + 0.28 * part) * (0.98 if not soif else 1.06)
         a = graine + i * 2.2
-        ox, oz = math.cos(a) * 0.05, math.sin(a) * 0.05
-        s.calotte(x + ox, yy - r * (0.5 if not soif else 0.62), z + oz, r, graine + i * 3.7, tons[i % len(tons)], segments=7, dome=0.85 if not soif else 0.45, dents=0.28 if not soif else 0.5, laches=0, rangs=2)
-        hauts.append((x + ox, yy - r * 0.3, z + oz, r))
+        cx, cz = x + 0.035 + (0.035 if i % 2 else -0.025) + math.cos(a) * 0.01, z - 0.02 + math.sin(a) * 0.015
+        yb = yy - r * (0.5 if not soif else 0.62)
+        dome = 0.55 if not soif else 0.35
+        bords = s.masse(cx, yb, cz, r, graine + i * 3.7, tons[i % len(tons)], segments=6, dome=dome, dents=0.28 if not soif else 0.5, rangs=1, ventre=0.2, penche_max=0.06)[1:]
+        masses.append({"x": cx, "z": cz, "dedans": yb + 0.25 * dome * r, "bords": bords, "r": r})
+
+    def axe_piquet(hauteur):
+        return (px + 0.02 * hauteur / (H * 1.18), hauteur, pz)
+
+    bas = y - 0.03
+    haut = H * 1.18
+    etapes = [bas] + [m["dedans"] for m in masses] + [haut]
+    for k in range(len(etapes) - 1):
+        a0, a1 = axe_piquet(etapes[k]), axe_piquet(etapes[k + 1])
+        derniere = k == len(etapes) - 2
+        s.tube([(*a0, 0.02), (*a1, 0.02)], 3, "bois", piquet[(int(graine) + k) % len(piquet)], bouts=(False, derniere))
+    m0 = masses[0]
+    s.tube([(x, y - 0.02, z, 0.014), (x + 0.01, y + (m0["dedans"] - y) * 0.5, z - 0.005, 0.012), (m0["x"], m0["dedans"], m0["z"], 0.01)], 3, "tige", ton(tons[0], 0.85), rond=True)
+
+    def libres(m):
+        """Points du bord d'une masse à plus de 10 cm du piquet (un fruit n'est jamais percé)."""
+        return [b for b in m["bords"] if math.hypot(b[0] - px, b[2] - pz) > 0.1]
+
     if stade == stades - 1 and stades > 2 and "fleur" in entree:
         # Avant la maturité: des fleurs jaunes, la promesse des fruits.
         for i in range(4):
-            cx, cy, cz, r = hauts[i % len(hauts)]
-            a = graine + i * 1.7
-            s.octa(0.022, 0.016, 0.022, at(cx + math.cos(a) * r * 0.8, cy + r * 0.25, cz + math.sin(a) * r * 0.8), "fleur", ctx.un(entree["fleur"]))
+            m = masses[i % len(masses)]
+            pts = libres(m)
+            bx, by, bz = pts[(i * 2 + int(graine)) % len(pts)]
+            s.octa(0.022, 0.016, 0.022, at(bx, by + 0.012, bz), "fleur", ctx.un(entree["fleur"]))
     if stade == stades:
         rouge = ctx.tons(entree["fruit"])
         vert = ctx.un(entree.get("fruit_vert", entree["fruit"]))
-        for i in range(6):
-            cx, cy, cz, r = hauts[i % len(hauts)]
-            a = graine * 1.3 + i * 1.1
-            s.octa(0.058, 0.052, 0.058, at(cx + math.cos(a) * r * 0.8, cy + r * 0.2 + 0.02 * (i % 2), cz + math.sin(a) * r * 0.8, a), "fruit", vert if i == 5 else rouge[i % len(rouge)])
+        pris = set()
+        for i in range(5):
+            m = masses[i % len(masses)]
+            pts = libres(m)
+            j = (i // len(masses) * 2 + int(graine * 1.3) + i) % len(pts)
+            while (i % len(masses), j) in pris and len(pris) < len(pts) * len(masses):
+                j = (j + 1) % len(pts)
+            pris.add((i % len(masses), j))
+            bx, by, bz = pts[j]
+            s.octa(0.058, 0.052, 0.058, at(bx, by - 0.01, bz, graine * 1.3 + i * 1.1), "fruit", vert if i == 4 else rouge[i % len(rouge)])
 
 
 def culture(entree: dict, ctx: Contexte) -> list[dict]:

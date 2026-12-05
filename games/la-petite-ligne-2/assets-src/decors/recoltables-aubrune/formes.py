@@ -474,9 +474,11 @@ class Atelier:
                 self.tris.append((mat, p.copy(), nn, np.repeat(c[None, :], 3, axis=0)))
 
     # ------------------------------------------------------------------ feuillage
-    def calotte(self, x, y, z, r, graine, couleur, mat="feuillage", segments=9, dome=0.72, dents=0.34, laches=2, rangs=3):
+    def calotte(self, x, y, z, r, graine, couleur, mat="feuillage", segments=9, dome=0.72, dents=0.34, laches=2, rangs=3, fond=0.0):
         """Une touffe: calotte bombée à rangs cabossés, bord découpé en dents de feuilles inégales,
-        quelques feuilles détachées. Port de `cap` de la scène d'essai. Normales rayonnant du coeur."""
+        quelques feuilles détachées. Port de `cap` de la scène d'essai. Normales rayonnant du coeur.
+        `fond` (rayons, 0 = ouvert): referme le dessous d'un éventail de faces, pour qu'une touffe
+        vue de côté ne montre pas l'envers de son dôme (une plante de potager est vue de près)."""
         n = segments
         profil = [(0.5, 0.86), (0.88, 0.42), (1.0, -0.04)] if rangs == 3 else [(0.62, 0.74), (1.0, -0.04)]
         v: list[tuple[float, float, float]] = []
@@ -499,6 +501,11 @@ class Atelier:
             for i in range(n):
                 faces.append((haut[i], bas[i], bas[(i - 1) % n]))
                 faces.append((haut[i], haut[(i + 1) % n], bas[i]))
+        if fond:
+            dessous = len(v)
+            v.append((0.0, -fond, 0.0))
+            for i in range(n):
+                faces.append((dessous, anneaux[-1][i], anneaux[-1][(i + 1) % n]))
         # Le dôme: chaque face tournée vers le dehors (loin du coeur).
         coeur = np.array((0.0, 0.1, 0.0))
         vv = np.array(v)
