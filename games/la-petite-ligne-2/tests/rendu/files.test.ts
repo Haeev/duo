@@ -46,7 +46,9 @@ describe('files de modules', () => {
     // 230 depuis le 2026-12-04: les deux haies de lisière semées sur le tablier du gué sont parties.
     // 268 depuis le 2026-12-05: les verrous n'ouvrent plus un carré de 7 m dans la lisière, elle
     // court jusqu'aux bouts de chaque obstacle (et ferme l'herbe à côté d'un sentier).
-    expect(count('haie')).toBe(268);
+    // 264 le même jour, après le recalage des emprises: deux haies sous les frênes de V2b (50 et
+    // 51; 94), une sous le portail de la berge (142; 124), une devenue chemin (143; 125).
+    expect(count('haie')).toBe(264);
     expect(count('talus')).toBe(0);
     // 141 depuis le même jour: le tablier du gué est un rectangle net, quatre cases de berge en moins.
     // 149 depuis le 2026-12-05: la lisière qui ferme les côtés des obstacles touche l'eau par endroits.
