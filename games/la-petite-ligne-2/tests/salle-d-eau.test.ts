@@ -1,6 +1,6 @@
 // Salle d'eau de la maison du garde (plan de fin d'Aubrune, 3.3): proposée par Basile une fois la
 // cuisine faite, payée à l'ardoise de chantier (120 €, 2 planches, 6 pierres), une douche qui remet
-// l'hygiène à 100 en 3 s, et le savon parfumé de la mercerie qui porte le bonus « Soigné » à 1,3
+// l'hygiène à 100 en 3 s, et le savon parfumé de la mercerie qui porte le bonus « Soigné » à 1,25
 // tant que l'hygiène reste dans son palier.
 import { describe, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
@@ -141,7 +141,7 @@ describe('salle d’eau de la maison du garde', () => {
     expect(modifiersOf(sim.content, sim.world, 0).bond).toBeCloseTo(1.2, 5);
   });
 
-  it('le savon de la mercerie, usé à la douche, porte le bonus Soigné à 1,3 tant que l’hygiène tient', () => {
+  it('le savon de la mercerie, usé à la douche, porte le bonus Soigné à 1,25 tant que l’hygiène tient', () => {
     const sim = showerReady();
     const me = sim.world.players[0];
     const counter = sim.content.places.aubrune?.map.objects.find(
@@ -164,8 +164,8 @@ describe('salle d’eau de la maison du garde', () => {
 
     shower(sim);
     expect(countItem(me, 'savon-parfume')).toBe(0);
-    expect(scentOf(sim.world, 0)).toBe(1.3);
-    expect(modifiersOf(sim.content, sim.world, 0).bond).toBeCloseTo(1.3, 5);
+    expect(scentOf(sim.world, 0)).toBe(1.25);
+    expect(modifiersOf(sim.content, sim.world, 0).bond).toBeCloseTo(1.25, 5);
     // L'autre joueur, qui ne s'est pas lavé au savon, n'en profite pas.
     expect(scentOf(sim.world, 1)).toBeNull();
 
