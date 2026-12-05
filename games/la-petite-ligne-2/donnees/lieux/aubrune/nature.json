@@ -27,9 +27,9 @@
       "id": "potager-de-la-maison",
       "terrain": "potager",
       "area": {
-        "x": 166,
+        "x": 174,
         "y": 120,
-        "w": 12,
+        "w": 4,
         "h": 5
       },
       "max": 2
