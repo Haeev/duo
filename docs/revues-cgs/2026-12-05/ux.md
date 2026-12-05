@@ -58,3 +58,11 @@ L'interface est mûre: textes centralisés et tutoyés, libellés de touches pas
 - Aucun écran lancé: prudence sur tout ce qui dépend du rendu réel (contraste, taille perçue).
 - « Échap partout » est supposé acceptable au client; il ne contredit aucune décision lue.
 - Les écrans non lus en détail (cuisine, pêche, quilles, musique, éditeur) peuvent avoir leurs propres écarts.
+
+## Contrôle des constats
+
+| Constat | Verdict | Raison |
+|---|---|---|
+| Fermer un menu: Retour seul, Échap absent de plusieurs écrans | confirmé (nuancé) | `duo-game.json:62` ne donne que Backspace à `back`, et dialogue.ts:300 et boutique/ecran.ts:795 testent `pad.is('back')` sans Escape; atelier, commande, basse-cour, chantier, cuisine, musique l'ont déjà, donc l'incohérence est réelle mais le carnet.ts:399/476 en dur est exact et l'éditeur gère Escape (editeur.ts:635), contrairement à l'énoncé. |
+| Touches de menu en dur, contournant le manifeste et la réaffectation | confirmé | carnet.ts:727-747 teste `KeyC`, `KeyQ`, `KeyE`, `KeyP`, `KeyT`, `KeyV` en dur et index.ts:807-815 teste `KeyG`, `KeyB`, `KeyC` alors que notebook, glance et deco existent au manifeste (duo-game.json:52-54); aucun `pad.is('notebook')` dans src. |
+| Aucune introduction explicite aux touches C, G et B | incertain | Aucun texte de conseil de début de partie n'apparaît dans textes.ts ni hud.ts, mais je n'ai pas lu les dialogues de quête ni le premier lieu, qui peuvent introduire C et G; CA-30 reste à confirmer par chronométrage humain. |

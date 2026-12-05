@@ -1,7 +1,8 @@
-// CA-21: aucun embellissement de lieu ni réouverture de ligne n'a de prix en euros (cahier 4.5,
-// ligne « Puits d'argent »: ils se gagnent par les quêtes, jamais par un achat). Test de données
-// sur tout le contenu chargé: ce qui change l'aspect d'un lieu (objets, bâtiments, verrous, portes
-// de la carte) et ce qui rouvre une ligne (étapes de quête) ne lit ni ne prélève d'argent.
+// CA-21 (cahier 0.4.2, arbitrage du client du 5 décembre 2026): aucun embellissement de lieu ni
+// réouverture de ligne n'a de prix en euros, sauf la cuisine de la maison du garde (150 euros,
+// acte 3). Test de données sur tout le contenu chargé: ce qui change l'aspect d'un lieu (objets,
+// bâtiments, verrous, portes de la carte) et ce qui rouvre une ligne (étapes de quête) ne lit ni
+// ne prélève d'argent; et les achats exigés par les étapes d'histoire sont encadrés (voir plus bas).
 import { describe, expect, it } from 'vitest';
 import { dataWhere, nodes, typed, type Json } from './outils';
 
@@ -67,32 +68,125 @@ describe('CA-21: pas de prix sur les embellissements ni les réouvertures de lig
     expect(found).toEqual([]);
   });
 
-  // Écart constaté (matrice du 5 décembre, à trancher par le manager): l'étape `repas` de la suite
-  // principale « Ceux qui partent » (acte 3) n'est franchie que si la cuisine de la maison est
-  // « restored », ce qui coûte 150 euros (`logements/maison-du-garde.json`). Le logement est un
-  // puits d'argent permis (R33), mais l'histoire, donc la réouverture de la ligne, en dépend.
-  it.fails(
-    'aucune étape de suite principale n’exige un chantier payant (lecture stricte du critère)',
-    () => {
-      const priced = new Set<string>();
-      for (const [file, housing] of housings) {
-        const place = file.split('/')[1] ?? '';
-        const h = housing as { id: string; rooms: { id: string; stages: { cost: number }[] }[] };
-        for (const room of h.rooms)
-          if (room.stages.some((stage) => stage.cost > 0))
-            priced.add(`${place}.${h.id}.${room.id}`);
+  // Décision du client (2026-12-05, cahier 0.4.2): rien ne s'achète pour embellir un lieu ou
+  // rouvrir la ligne, SAUF la cuisine de la maison du garde (150 euros), passage obligé voulu de
+  // l'acte 3. Lecture du manager (2026-12-05), à confirmer par le client: dans l'histoire principale,
+  // la seule étape payante admise est celle de la cuisine; une suite SECONDAIRE et facultative dont
+  // le sujet même est une pièce de la maison peut exiger l'achat de cette pièce (achat de logement,
+  // puits d'argent permis par R33). Tout le reste fait échouer le test: autre étape principale,
+  // autre pièce que le sujet de la suite, objet, embellissement, suite secondaire non listée.
+  const MAIN_PAID_STEPS: readonly string[] = [
+    'ceux-qui-partent/repas exige aubrune.maison-du-garde.cuisine',
+  ];
+  /** Suites secondaires admises: suite -> pièce de logement qui est son sujet. */
+  const SIDE_HOUSING_QUESTS: Readonly<Record<string, string>> = {
+    'la-cuisine-d-emile': 'aubrune.maison-du-garde.cuisine',
+    'la-salle-d-eau': 'aubrune.maison-du-garde.salle-d-eau',
+  };
+  const MAIN_PAID_KEY = 'aubrune.maison-du-garde.cuisine';
+
+  interface QuestLike {
+    readonly id?: string;
+    readonly kind?: string;
+    readonly chapters?: { steps?: { id?: string }[] }[];
+  }
+
+  interface Need {
+    readonly quest: string;
+    readonly kind: string;
+    readonly step: string;
+    readonly key: string;
+  }
+
+  const describeNeed = (n: Need): string => `${n.quest}/${n.step} exige ${n.key}`;
+
+  /** Les chantiers payants (clé de mémoire `lieu.logement.piece`, coût total en centimes). */
+  function pricedWorks(): Map<string, number> {
+    const priced = new Map<string, number>();
+    for (const [file, housing] of housings) {
+      const place = file.split('/')[1] ?? '';
+      const h = housing as { id: string; rooms: { id: string; stages: { cost: number }[] }[] };
+      for (const room of h.rooms) {
+        const total = room.stages.reduce((sum, stage) => sum + stage.cost, 0);
+        if (total > 0) priced.set(`${place}.${h.id}.${room.id}`, total);
       }
-      expect(priced.size).toBeGreaterThan(0);
-      const found: string[] = [];
-      for (const [file, quest] of quests) {
-        if ((quest as Json).kind !== 'main') continue;
-        for (const hit of typed(quest, ['remembered'])) {
-          const condition = hit.node as Json;
-          if (priced.has(String(condition.key)) && condition.equals === 'restored')
-            found.push(`${file} ${hit.path} ${String(condition.key)}`);
-        }
-      }
-      expect(found).toEqual([]);
-    },
-  );
+    }
+    return priced;
+  }
+
+  /** Les étapes (toutes suites confondues) dont une condition lit un chantier payant. */
+  function needs(
+    questList: readonly (readonly [string, unknown])[],
+    priced: ReadonlyMap<string, number>,
+  ): Need[] {
+    const found: Need[] = [];
+    for (const [, quest] of questList) {
+      const q = quest as QuestLike;
+      for (const chapter of q.chapters ?? [])
+        for (const step of chapter.steps ?? [])
+          for (const hit of typed(step, ['remembered', 'fact_at_least'])) {
+            const key = String((hit.node as Json).key);
+            if (priced.has(key))
+              found.push({
+                quest: String(q.id),
+                kind: String(q.kind),
+                step: String(step.id),
+                key,
+              });
+          }
+    }
+    return found;
+  }
+
+  /** Les achats exigés qui ne relèvent d'aucune exception admise. */
+  function forbiddenNeeds(list: readonly Need[]): string[] {
+    return list
+      .filter((n) =>
+        n.kind === 'main'
+          ? !MAIN_PAID_STEPS.includes(describeNeed(n))
+          : SIDE_HOUSING_QUESTS[n.quest] !== n.key,
+      )
+      .map(describeNeed);
+  }
+
+  it('seule la cuisine est exigée dans l’histoire principale; les suites secondaires ne réclament que leur propre pièce', () => {
+    const priced = pricedWorks();
+    expect(priced.get(MAIN_PAID_KEY)).toBe(15000);
+    const list = needs(quests, priced);
+    expect(forbiddenNeeds(list)).toEqual([]);
+    // L'exception principale existe bien (le test ne passe pas à vide).
+    expect(list.filter((n) => n.kind === 'main').map(describeNeed)).toEqual([...MAIN_PAID_STEPS]);
+    // Chaque suite secondaire listée existe, est bien secondaire et reste à son sujet.
+    for (const [id, key] of Object.entries(SIDE_HOUSING_QUESTS)) {
+      const own = list.filter((n) => n.quest === id);
+      expect(own.length).toBeGreaterThan(0);
+      expect(own.every((n) => n.kind === 'side' && n.key === key)).toBe(true);
+    }
+  });
+
+  function fakeQuest(id: string, kind: string, key: string): [string, unknown] {
+    return [
+      `lieux/aubrune/quetes/${id}.json`,
+      {
+        id,
+        kind,
+        chapters: [
+          { steps: [{ id: 'rouvrir', done: [{ type: 'remembered', key, equals: 'restored' }] }] },
+        ],
+      },
+    ];
+  }
+
+  it('le garde-fou attrape les achats factices hors exception', () => {
+    const priced = pricedWorks();
+    const cases: [string, string, string][] = [
+      ['factice-principale', 'main', 'aubrune.maison-du-garde.salle-d-eau'],
+      ['factice-secondaire-non-listee', 'side', 'aubrune.maison-du-garde.chambre'],
+      ['la-salle-d-eau', 'side', 'aubrune.maison-du-garde.chambre'],
+    ];
+    for (const [id, kind, key] of cases) {
+      const bad = forbiddenNeeds(needs([fakeQuest(id, kind, key)], priced));
+      expect(bad, id).toEqual([`${id}/rouvrir exige ${key}`]);
+    }
+  });
 });
