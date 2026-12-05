@@ -46,6 +46,7 @@ import {
   InkMaterial,
   type InkMaterialOptions,
   type InkUniforms,
+  INNER_SCALED,
   type Lamp,
   lampPower,
   MAX_LAMPS,
@@ -605,6 +606,10 @@ export class InkKit {
     const amount = ambiance.lamps;
     for (const lamp of lights.lamps) {
       if (lamp.glass === undefined) continue;
+      if (lamp.embers === true) {
+        lamp.glass.set(INNER_SCALED, 1, 0, lamp.burn ?? 1);
+        continue;
+      }
       const power = lampPower(amount, lamp);
       // Quatrième nombre: le feu de l'objet brûle-t-il (langues et braises dessinées) ?
       lamp.glass.set(2, power, power, lamp.burnsByDay === true ? 1 : power);

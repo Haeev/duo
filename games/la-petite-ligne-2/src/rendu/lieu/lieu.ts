@@ -21,7 +21,8 @@ import {
 import type { Aimable } from '../cible';
 import { glassFamily, inkifyModel, inkTag } from '../encre/conversion';
 import { KIND, LAYER } from '../encre/couches';
-import { INK_INNER, INK_SEASONLESS, type InkInner } from '../encre/matiere';
+import { burnsEmbers } from '../encre/lumieres';
+import { INK_INNER, INK_SEASONLESS, INNER_SCALED, type InkInner } from '../encre/matiere';
 import { createFloorMap } from '../encre/sol';
 import { Fadable, isMesh } from '../fondu';
 import { Occlusion, type OccluderBox } from '../occultation';
@@ -215,12 +216,21 @@ export class PlaceScene {
       if (this.inked !== null) inkTag(geometry, { layer: LAYER.plain });
       object = new Mesh(geometry, this.materials.standIn);
     }
-    // Lampe: son verre s'allume avec elle (le rendu encré écrit son état dans ce vecteur).
-    const lit =
+    // Lampe: son verre s'allume avec elle (le rendu encré écrit son état dans ce vecteur). Modèle
+    // à braise sans lumière déclarée: sa braise suit sa part propre (foyer couvert), le reste
+    // l'ambiance (mode `INNER_SCALED`, tout à 1 tant que rien ne l'a écrit).
+    const sheet =
       model !== null && volume.model !== null && this.inked !== null
-        ? DECOR_MANIFEST.models[volume.model]?.light
+        ? DECOR_MANIFEST.models[volume.model]
         : undefined;
-    const glass = lit === undefined ? null : new Vector4(2, 0, 0, 0);
+    const glass =
+      sheet === undefined
+        ? null
+        : sheet.light !== undefined
+          ? new Vector4(2, 0, 0, 0)
+          : burnsEmbers(sheet)
+            ? new Vector4(INNER_SCALED, 1, 0, 1)
+            : null;
     if (glass === null) this.glasses.delete(volume.id);
     else this.glasses.set(volume.id, glass);
     object.traverse((child) => {

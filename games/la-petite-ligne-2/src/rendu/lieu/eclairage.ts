@@ -284,6 +284,76 @@ export function buildingLights(
   return out;
 }
 
+/** La fiche allume-t-elle un foyer (`lumieres.activites` vers `foyer`) ? Il couve alors la nuit. */
+export function hasHearth(sheet: LightSheet | undefined): boolean {
+  if (sheet === undefined) return false;
+  for (const lit of sheet.activities.values()) if (lit === 'foyer') return true;
+  return false;
+}
+
+/**
+ * Part du foyer d'un bâtiment, de 0 à 1 (revue n° 5, N7): pleine quand on y travaille
+ * (`light.hearth`), jamais sous la braise couverte (`hearthBanked`) pour un bâtiment à foyer;
+ * nulle pour un bâtiment éteint (`dark`). C'est la seule horloge du feu: la baie vue de la rue
+ * (`grand-lieu.ts`) et le foyer vu de l'intérieur (`roomHearth`) la lisent tous deux.
+ */
+export function hearthGoal(
+  light: BuildingLight | undefined,
+  sheet: LightSheet | undefined,
+  dark = false,
+  settings: LightSettings = INK_SETTINGS.buildingLights,
+): number {
+  if (dark) return 0;
+  const worked = light?.hearth ?? 0;
+  return hasHearth(sheet) ? Math.max(worked, settings.hearthBanked) : worked;
+}
+
+/**
+ * Le foyer vu de l'intérieur: la part du foyer du bâtiment auquel appartient la pièce `roomId`
+ * (`roomBuildings`), la même que celle de sa baie vue de la rue à cette minute. `null`: la pièce
+ * n'appartient pas à un bâtiment à foyer (ses braises gardent leur propre allumage).
+ */
+export function roomHearth(
+  look: Look,
+  place: PlaceContent,
+  sheets: LightSheets,
+  roomId: string,
+  settings: LightSettings = INK_SETTINGS.buildingLights,
+  find: (x: number, y: number) => LitSpot | null = buildingFinder(place, settings),
+  states: ReadonlyMap<string, string> = buildingStates(look, place),
+): number | null {
+  const building = roomBuildings(place).get(roomId);
+  const sheet = building === undefined ? undefined : sheets.get(building);
+  if (building === undefined || !hasHearth(sheet)) return null;
+  const shown = states.get(building);
+  const dark = shown !== undefined && sheet?.darkStates.has(shown) === true;
+  const lights = buildingLights(look, place, sheets, settings, find, states);
+  return hearthGoal(lights.get(building), sheet, dark, settings);
+}
+
+/**
+ * Flaque d'un foyer pour sa part `share` (revue n° 5, N7): petite tache (`bankedRadius`,
+ * `bankedPower`) quand il couve, le rayon de la fiche (`full`) et la pleine force au travail, entre
+ * les deux pendant le fondu; sous la braise couverte (allumage, bâtiment qui s'éteint), elle
+ * s'éteint avec le feu.
+ */
+export function hearthPoolLook(
+  share: number,
+  full: number,
+  pool: typeof INK_SETTINGS.fire.hearthPool = INK_SETTINGS.fire.hearthPool,
+  settings: LightSettings = INK_SETTINGS.buildingLights,
+): { radius: number; share: number } {
+  const banked = settings.hearthBanked;
+  const small = Math.min(full, pool.bankedRadius);
+  if (share < banked)
+    return { radius: small, share: (Math.max(0, share) / banked) * pool.bankedPower };
+  const t = Math.min(1, (share - banked) / Math.max(1e-6, 1 - banked));
+  return {
+    radius: small + (full - small) * t,
+    share: pool.bankedPower + (1 - pool.bankedPower) * t,
+  };
+}
+
 /**
  * Pas de temps du fondu de l'éclairage des bâtiments: `dt` d'ordinaire; infini après un saut du
  * temps du jeu de plus de `snapMinutes` (réveil, partie rechargée, moment choisi dans l'Atelier),
@@ -345,6 +415,10 @@ export function isRoomUnlit(look: Look, place: PlaceContent, roomId: string): bo
 /** Flaque d'un foyer: une lampe dont on règle la part (`share`) d'après le travail au foyer. */
 export interface HearthLamp extends Lamp {
   share: number;
+  /** Rayon montré (m): il suit la part du foyer (`hearthPoolLook`). */
+  radius: number;
+  /** Rayon déclaré par la fiche, celui du travail au foyer. */
+  readonly full: number;
 }
 
 /**
@@ -364,6 +438,7 @@ export function hearthLamp(
     y: pool.hauteur,
     z: window.z + window.nz * pool.recul,
     radius: pool.rayon,
+    full: pool.rayon,
     shadow: false,
     color: hex(pool.couleur),
     gain: pool.force,

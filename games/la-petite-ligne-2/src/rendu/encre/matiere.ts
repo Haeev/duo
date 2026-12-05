@@ -74,7 +74,7 @@ export interface InkHearth {
    * Connue, le nuanceur peint derrière elle l'atelier et le foyer (`hearthRoom`); absente, le fond
    * rougeoie en dégradé.
    */
-  bay?: { x: number; z: number; halfWidth: number; sill: number };
+  bay?: { x: number; z: number; halfWidth: number; sill: number; height?: number };
 }
 
 /**
@@ -86,9 +86,14 @@ export const INK_SEASONLESS = 'inkSeasonless';
 /**
  * Lumière propre d'un objet: x mode (0 celle de l'ambiance, 1 part de la lueur des vitres de
  * l'ambiance, 2 part absolue: une lampe), y part du rez-de-chaussée, z part de l'étage, w hauteur
- * (m, monde) où l'étage commence.
+ * (m, monde) où l'étage commence. Mode 3 (`INNER_SCALED`): l'ambiance, multipliée par une part
+ * propre: y pour les verres (globes des appliques d'une pièce éteinte, revue n° 5, N9), w pour les
+ * braises et les langues de feu (foyer couvert); les vitres gardent la lueur de l'ambiance.
  */
 export type InkInner = Vector4;
+
+/** Mode 3 de `InkInner`: la lumière de l'ambiance, multipliée par des parts propres. */
+export const INNER_SCALED = 3;
 
 export interface Lamp {
   readonly x: number;
@@ -112,6 +117,13 @@ export interface Lamp {
   share?: number;
   /** Verre de son modèle: le rendu y écrit son état à chaque image. */
   readonly glass?: InkInner;
+  /**
+   * Lampe tirée des braises du modèle (`emberLamp`): son verre (mode `INNER_SCALED`) ne porte que
+   * la part de la braise, `burn`.
+   */
+  readonly embers?: boolean;
+  /** Part de la braise du modèle (foyer couvert du bâtiment, `roomHearth`); absente: 1. */
+  burn?: number;
   /**
    * Lampe d'un objet à flamme (`INK_SETTINGS.fire.families`): part de son intensité qui vacille,
    * au rythme du feu de l'objet (même phase que ses langues, tirée de la place de l'objet).
@@ -996,6 +1008,23 @@ vec3 hearthRoom(vec3 p, vec3 N, vec3 glow, float on) {
   vec3 off = (q - hearth) * vec3(${R.spread.toFixed(3)}, 1.0, 1.0);
   float fall = exp(-length(off) / ${R.reach.toFixed(3)});
   vec3 day = uShade * (face * ${R.day.toFixed(3)}) * exp(-max(d - 0.1, 0.0) * ${R.dayFall.toFixed(3)});
+  // Tache de soleil (revue n° 5, N8): le soleil qui entre par la baie se pose sur le sol de
+  // l'embrasure et de l'atelier, découpée par les piédroits et le linteau. La caméra du jeu ne
+  // voit de l'atelier que ce sol, sur ses deux premiers mètres: c'est là que la forme doit se lire.
+  if (d == dFloor && shape < 0.5) {
+    vec3 sunBay = vec3(dot(uSunDir.xz, t), uSunDir.y, -dot(uSunDir.xz, n));
+    if (sunBay.y > 0.0 && sunBay.z < -1e-3) {
+      float lit = 1.0;
+      // Le rayon vers le soleil passe le nu intérieur du mur (profondeur E), puis le nu extérieur.
+      for (int i = 0; i < 2; i++) {
+        float c = i == 0 ? E : ${(-R.sun.recess).toFixed(3)};
+        if (q.z <= c) continue;
+        float l = (c - q.z) / sunBay.z;
+        lit *= step(abs(q.x + sunBay.x * l), hw) * step(q.y + sunBay.y * l, uBayTop);
+      }
+      day = mix(day, uLit * ${R.sun.gain.toFixed(3)}, lit * uHatch.w);
+    }
+  }
   // Saturation douce vers le plafond: le dégradé se lit encore près du feu.
   float heat = ${R.cap.toFixed(3)} * (1.0 - exp(-on * fall * ${(R.gain / R.cap).toFixed(3)}));
   if (shape > 0.5) {
@@ -1188,6 +1217,7 @@ uniform float uPixel;
 uniform vec4 uGlow;
 uniform vec4 uOwn;
 uniform vec4 uBay;
+uniform float uBayTop;
 uniform vec4 uGrassTint;
 uniform vec4 uLeafTintA;
 uniform vec4 uLeafTintB;
@@ -1539,7 +1569,7 @@ void main() {
       float band = step(fract(d * 0.85), 0.2) + step(abs(fract(d * 0.85) - 0.34), 0.035);
       color = mix(color, uGlint.rgb, min(band, 1.0) * uGlint.a);
       // Éclairée ou non: l'objet le dit (bâtiment: rez-de-chaussée et étage), sinon l'ambiance.
-      float inner = uInner.x > 0.5 ? (vWorld.y > uInner.w ? uInner.z : uInner.y) : 1.0;
+      float inner = uInner.x > 0.5 && uInner.x < 2.5 ? (vWorld.y > uInner.w ? uInner.z : uInner.y) : 1.0;
       color = mix(color, uWindowGlow.rgb, uWindowGlow.a * inner);
     }
     if (flame > 0.5) {
@@ -1548,7 +1578,8 @@ void main() {
       float top = max(max(base.r, base.g), max(base.b, 0.001));
       vec3 hue = base / top;
       float vivid = smoothstep(0.5, 0.75, 1.0 - min(hue.r, min(hue.g, hue.b)));
-      float on = uInner.x > 1.5 ? uInner.y : uFlameGlow.a;
+      // Mode 3: l'allumage de l'ambiance, éteint avec sa pièce (globe d'une applique).
+      float on = uInner.x > 2.5 ? uFlameGlow.a * uInner.y : (uInner.x > 1.5 ? uInner.y : uFlameGlow.a);
       color = mix(color, mix(uFlameGlow.rgb, hue, vivid), on);
     }
     if (kind > ${String(KIND.fire - 0.5)} && kind < ${String(KIND.fire + 0.5)}) {
@@ -1754,6 +1785,8 @@ interface OwnUniforms {
   uInner: IUniform<Vector4>;
   /** Baie d'un foyer (`InkHearth.bay`): milieu (x, z) sur le nu du mur, demi-largeur, appui. */
   uBay: IUniform<Vector4>;
+  /** Hauteur de cette baie au-dessus de son appui (m): le linteau borne la tache de soleil. */
+  uBayTop: IUniform<number>;
 }
 
 const NO_INNER = new Vector4(0, 0, 0, 0);
@@ -1797,6 +1830,7 @@ export class InkMaterial extends ShaderMaterial {
       uOwn: { value: new Vector4(inkOptions.piece ?? 0, inkOptions.sleek === true ? 1 : 0, 0, 0) },
       uInner: { value: NO_INNER },
       uBay: { value: new Vector4() },
+      uBayTop: { value: R.ceiling },
     };
     const variant = inkOptions.variant ?? 'volume';
     super({
@@ -1835,7 +1869,10 @@ export class InkMaterial extends ShaderMaterial {
     own.uOwn.value.w = typeof hearth?.value === 'number' ? hearth.value : 0;
     const bay = hearth?.bay;
     if (bay === undefined) own.uBay.value.z = 0;
-    else own.uBay.value.set(bay.x, bay.z, bay.halfWidth, bay.sill);
+    else {
+      own.uBay.value.set(bay.x, bay.z, bay.halfWidth, bay.sill);
+      own.uBayTop.value = bay.height ?? R.ceiling;
+    }
     own.uOpacity.value = this.opacity;
     own.uFaded.value = this.transparent ? 1 : 0;
     own.uGlow.value.set(this.emissive.r, this.emissive.g, this.emissive.b, this.emissiveIntensity);

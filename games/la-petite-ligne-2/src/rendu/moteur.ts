@@ -83,6 +83,7 @@ import {
   fadeStep,
   gameLightSheets,
   isRoomUnlit,
+  roomHearth,
   type LitSpot,
 } from './lieu/eclairage';
 import { type TileStats, TiledPlace } from './lieu/grand-lieu';
@@ -894,8 +895,25 @@ class Engine implements GameRenderer {
     if (key === this.roomLitKey && lamps === this.roomLitLamps) return;
     this.roomLitKey = key;
     this.roomLitLamps = lamps;
-    const share = isRoomUnlit({ content: this.options.view.content, world }, place, room) ? 0 : 1;
-    for (const lamp of lamps) lamp.share = share;
+    const look = { content: this.options.view.content, world };
+    const share = isRoomUnlit(look, place, room) ? 0 : 1;
+    // Le feu d'un foyer suit la même horloge que sa baie vue de la rue (`roomHearth`): braise
+    // couverte la nuit. Une pièce sans foyer garde ses braises telles quelles.
+    this.litFinder ??= buildingFinder(place);
+    const hearth = roomHearth(
+      look,
+      place,
+      gameLightSheets(place.def.id),
+      room,
+      undefined,
+      this.litFinder,
+    );
+    for (const lamp of lamps) {
+      const burn = lamp.embers === true && hearth !== null ? hearth : 1;
+      lamp.share = share * burn;
+      if (lamp.embers === true) lamp.burn = burn;
+    }
+    this.tiled?.lightRoomWalls(room, share);
   }
 
   /**

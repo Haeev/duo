@@ -127,6 +127,11 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Phase partagée processeur et nuanceur: une formule lisse (`x * 2,37 + z * 3,53`), jamais un hachage `fract(sin())` (il diffère d'un côté à l'autre).
 - `InkKit.frame` saute des images quand l'écart dépasse `breath.slowMs` (rendu logiciel): page de capture, monter `slowMs`.
 
+## Baie de la forge vue par la caméra du jeu (vérifié le 2026-12-05)
+
+- Lacet 45 par défaut: la caméra regarde vers le nord-est, donc dans la baie (face sud) elle ne voit que le sol de l'atelier, côté est, sur les 1,5 à 2 premiers mètres (débogage: renvoyer `d` et la face en couleurs depuis `hearthRoom`). L'enclume (ouest) et ses ombres ne se voient qu'au lacet -45. Ce qui doit se lire se pose sur ce sol (tache de soleil par la baie, `hearthRoom.sun`).
+- Mode 3 de `uInner` (`INNER_SCALED`): ambiance multipliée par une part propre (y verres, w braises et langues); les vitres l'ignorent. Sert aux globes d'appliques d'une pièce éteinte et aux braises d'un foyer couvert.
+
 ## Personnage modulaire avec Meshy (essai du 2026-11-10, `docs/production/essais-meshy/personnage-modulaire/`)
 
 - Texte seul: Meshy ignore « seul », « sans tête », « cinq têtes de haut » environ une fois sur deux (veste sur buste, jupe en robe sur mannequin, perruque livrée avec tête et socle, corps réaliste de 7,5 têtes). `pose_mode` ne vaut que pour un personnage: un vêtement seul sort manches à 45 ou 75 degrés.
