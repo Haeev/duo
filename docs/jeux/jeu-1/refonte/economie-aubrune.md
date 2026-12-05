@@ -12,7 +12,7 @@ Fiches: `games/la-petite-ligne-2/donnees/lieux/aubrune/commerces/`. Chaque comme
 | Fournil Pradel | Achille | comptoir devant le four, à droite en entrant | 7 h à 18 h | pain, tarte aux pommes | œufs (le mieux payé), pommes, mûres, bûches, tartes | 15 € |
 | Café de la Halte | Colette (acte 2) | comptoir au fond de la salle, à droite | 7 h à 22 h | soupe de légumes (plat du jour), omelette | poissons, légumes, œufs, plats cuisinés (le mieux payé) | 85 € |
 | Mercerie Mérigot | Solange | comptoir de la boutique, à l'ouest de la porte | 7 h à 19 h 30 | sac de toile (après les besaces), filet à insectes, savon parfumé (section 4.4) | coquelicots, vieilles pièces | 10 € |
-| Forge Cazals | Mado | râtelier de la forge | 7 h à 20 h | pierre à aiguiser, hache, bêche | pierres, bûches | 8 € |
+| Forge Cazals | Mado | râtelier de la forge | 7 h à 20 h | hache, bêche (pierre à aiguiser retirée de la vente le 5 décembre: on répare les outils à la meule, 2 €) | pierres, bûches | 8 € |
 | Menuiserie Cornu | Basile | en lui parlant, sous son auvent | 7 h à 20 h | planche (bourse ou coffre commun), marteau | bûches (le mieux payé) | 35 € |
 | Cour des Delmas | Margot (acte 3) | en lui parlant, dans la cour de la ferme | 7 h à 20 h | carotte, poireau, pomme de terre, grain, graines et plants (dont carotte, poireau, pomme de terre) moins chers qu'au bourg | mûres, coquelicots | 6 € |
 
@@ -83,7 +83,7 @@ Prix de base en euros. « Meilleur rachat » dit où porter l'objet: c'est la le
 | Plants de pomme de terre (le plant) | non | | 0,40 (Delmas), 0,50 (Épicerie) |
 | Graines de fleurs (la graine) | non | | capucine, souci 0,30, pensée, giroflée 0,40 (Épicerie); bleuet, marguerite 0,30, nigelle 0,40, tournesol 0,50 (Delmas) |
 | Planche | non | | 1,60 (Menuiserie) |
-| Pierre à aiguiser | non | | 1,50 (Forge) |
+| Pierre à aiguiser | non | | retirée de la vente le 5 décembre (on répare à la meule de la forge, 2 €) |
 | Hache, bêche | non | | 8,00 (Forge) |
 | Marteau | non | | 5,00 (Menuiserie) |
 | Filet à insectes | non | | 6,00 (Mercerie) |
@@ -123,7 +123,7 @@ Le repas spécial « Mains sûres » (les outils améliorés ne s'usent pas, tan
 | Ingrédients au prix du rayon | 7,20 € (farine 1,60; œuf 1,00 au prix d'Achille; pommes de terre 2,80 et poireau 1,80 chez les Delmas) | 2,60 € et quelques graines pour un duo qui cultive ses légumes; le pot-au-feu en coûte 11,30 |
 | En rayon chez Odette | 12,00 €, une par semaine (`restockDays` 7), dès le retour du train (`aubrune.acte2.train`) | les autres plats en rayon se vendent au prix de leurs ingrédients (tarte: 4,50 pour 4,50); un repas à bonus se paie 1,7 fois les siens, pour que cuisiner reste le bon choix; « le plat des jours de train » revient avec le train |
 | Rachat | aucun | repas spécial: il ne se revend nulle part, donc aucune boucle d'argent (contrôle « cuisiner puis revendre ») |
-| Ce que le bonus épargne | peu d'argent: une hache forgée tient 120 coups, soit 30 chênes (4 coups par chêne), et la carte en porte 13 qui repoussent en 3 jours: environ une pierre à aiguiser (1,50 €) par semaine | à 12 €, la tourte achetée ne se rembourse jamais: c'est un confort (faim à 100 pour les deux, aucun affûtage) ou un cadeau (Odette et Honorine l'adorent), pas un placement |
+| Ce que le bonus épargne | peu d'argent: une hache forgée tient 120 coups, soit 30 chênes (4 coups par chêne), et la carte en porte 13 qui repoussent en 3 jours: environ une réparation à la meule de la forge (2 €) par semaine (la pierre à aiguiser n'est plus vendue depuis le 5 décembre) | à 12 €, la tourte achetée ne se rembourse jamais: c'est un confort (faim à 100 pour les deux, aucun affûtage) ou un cadeau (Odette et Honorine l'adorent), pas un placement |
 
 Comment on apprend la recette: Odette la donne avec sa seconde confidence, à 4 cœurs (`odette-secret-fil`, `ecriture-habitants.md` section 10). La première Veillée du premier train devait la donner aussi (`ecriture-fetes.md`, section 8): une ligne `give_recipe` à ajouter à la suite de la fête. Odette annonce le rayon une fois par joueur (`odette-souvenir-tourte-en-rayon`): une par semaine, douze euros, à manger à table, à deux.
 
@@ -273,7 +273,7 @@ Limite à connaître: hors été et automne, un duo qui ouvre l'une des deux ét
 | Réplique | Où elle vit | Quand elle se dit |
 |---|---|---|
 | Accueil, ce qu'il achète, ce qu'il vend | dialogue `<habitant>-boutique` | la première fois qu'un joueur vient avec de quoi vendre, pendant les heures d'ouverture |
-| Achat, pas assez d'argent | même dialogue: une offre payée sur place (pomme, quignon, soupe, coup de peigne, pierre à aiguiser, planche, carotte) | au choix du joueur |
+| Achat, pas assez d'argent | même dialogue: une offre payée sur place (pomme, quignon, soupe, coup de peigne, planche, carotte) | au choix du joueur |
 | Fermé | dialogue `<habitant>-boutique-fermee` | la nuit |
 | Ce qu'il ne rachète pas | champ `refusal` du commerce | dans l'écran de boutique |
 | « Je regarde » et « au revoir » du joueur | champ `talk` du commerce | à la fin de chaque conversation |
@@ -295,7 +295,7 @@ Les jours suivants, le bonjour est celui du quotidien de l'habitant, suivi du ch
 | Commande du train du samedi | branchée le 2026-11-11 (section 6.1), hors du revenu par jour du script |
 | Enclume à poser près de la forge (le meuble existe) | l'amélioration d'outil à 30 € ne se joue que par le dialogue de l'histoire |
 
-À créer pour compléter l'offre (rien n'a été créé sans modèle): sac à dos de 10 cases (le modèle existe, ni fiche ni vignette), ferraille, plume, coquille de rivière, girolle, savon parfumé, vêtements et coiffures de Solange, un pommier et des coquelicots à poser sur la carte d'Aubrune (la ressource existe, le plan n'en place pas). Objets vendus ici qui ont une vignette mais pas de modèle 3D: grain, pierre à aiguiser, sac de toile, marteau.
+À créer pour compléter l'offre (rien n'a été créé sans modèle): sac à dos de 10 cases (le modèle existe, ni fiche ni vignette), ferraille, plume, coquille de rivière, girolle, savon parfumé, vêtements et coiffures de Solange, un pommier et des coquelicots à poser sur la carte d'Aubrune (la ressource existe, le plan n'en place pas). Objets vendus ici qui ont une vignette mais pas de modèle 3D: grain, sac de toile, marteau.
 
 ### 6.1 La commande du samedi (2026-11-11)
 
@@ -518,3 +518,4 @@ La brique n'existe pas: l'événement `collection_completed` part (`collections/
 | 2026-12-04 | Salle d'eau: 120 €, 2 planches, 6 pierres, 24 s, après la cuisine (devis de Basile, suite « La salle d'eau » au carnet), douche à 100 en 3 s; savon parfumé à 1,50 € chez Solange, bonus Soigné à 1,3. | plan de fin d'Aubrune, 3.3; section 4.4. Deux jours d'épargne après la cuisine (jour 8 pour le duo médian, calcul); la chambre glisse d'autant si la salle d'eau passe avant. Aucun rachat, aucun effet sur le revenu. |
 | 2026-12-05 | Durées de la maison mises à jour (décision du client, Q55: garder le jeu tel qu'il est): duo appliqué cuisine jour 6, salle d'eau jour 11, chambre jour 13, troisième pièce jour 21, étage jour 34; duo tranquille, étage jour 42. | sections 4.6 et 8 (tableaux des jours); calcul du manager, non rejoué par `economie_aubrune.py`; autres colonnes à recalculer. |
 | 2026-12-05 | Durées de la maison recalculées par `economie_aubrune.py`, réparé (salle d'eau de 120 € et rayon tournant lus dans les données): salle d'eau 9, 8, 8; chambre 15, 13, 13; troisième pièce 25, 21, 21; étage 42, 34, 34 (tranquille, médian, appliqué). Le jour 11 de la salle d'eau est corrigé en jour 8 (médian, appliqué) ou 9 (tranquille). | sections 4.4 et 4.6; les durées viennent du script; aucun prix ni gain du jeu changé. |
+| 2026-12-05 | Pierre à aiguiser retirée de la vente (décision du client): on répare les outils uniquement à la meule de la forge, 2 €. Retirée du rayon de la forge (section 1), de la ligne de prix (section 2), du bonus de la tourte (section 2), des offres du comptoir (section 5) et de la liste des objets vendus sans modèle (section 6). Aucun total recalculé. | décision du client du 2026-12-05. |
