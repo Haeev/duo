@@ -1042,6 +1042,39 @@ export class TiledPlace {
   }
 
   /**
+   * Verrous levés parmi ceux dont l'obstacle est le sol (`openGroundLocks` de `verrous.ts`: le
+   * gué emporté). La brèche de leur emprise se referme (ou se rouvre) dans le relief, et les
+   * tuiles qui la couvrent se refont: l'ancienne reste montrée jusqu'à ce que la nouvelle soit
+   * prête. Rien ne change d'une image à l'autre tant que les verrous ne bougent pas.
+   */
+  setOpenLocks(open: ReadonlySet<string>): void {
+    const relief = this.relief;
+    if (relief === null) return;
+    const locks = this.map.locks ?? {};
+    for (const id in locks) {
+      const lock = locks[id];
+      if (lock?.look?.model !== null || !relief.openBreach(lock.rects, open.has(id))) continue;
+      // Une pierre appartient à la tuile où elle commence: une de plus de chaque côté suffit.
+      const touches = (tile: number): boolean => {
+        const t = tileRect(this.map, tile);
+        return lock.rects.some(
+          (r) => r.x - 1 < t.x1 && r.x + r.w + 1 > t.x0 && r.y - 1 < t.y1 && r.y + r.h + 1 > t.y0,
+        );
+      };
+      for (const [tile, work] of this.pending)
+        if (touches(tile)) {
+          work.return(new TileView(tile));
+          this.pending.set(tile, buildTile(this.kit, tile));
+        }
+      for (const tile of this.views.keys())
+        if (touches(tile) && !this.pending.has(tile)) {
+          this.pending.set(tile, buildTile(this.kit, tile));
+          this.queue.push(tile);
+        }
+    }
+  }
+
+  /**
    * Conduits qui peuvent fumer des bâtiments livrés, dans le repère du lieu (x, hauteur, z):
    * la fumée (`fumees.ts`) ne connaît que les bâtiments dont le modèle est là.
    */

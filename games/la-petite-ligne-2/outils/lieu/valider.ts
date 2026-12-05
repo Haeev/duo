@@ -109,6 +109,14 @@ function fautesInterieur(
     );
 }
 
+/** Modèle fermé d'un pied et ses restes (absent: `<modele>-open`; `null`: rien ne reste). */
+function piedVerrou(
+  modele: string,
+  ouvert: string | null | undefined,
+): { modele: string; ouvert: string | null } {
+  return { modele, ouvert: ouvert === undefined ? `${modele}-open` : ouvert };
+}
+
 /**
  * Chaque verrou montre un obstacle du catalogue des décors: son modèle y est, ou il attend dans
  * `modeles_attendus` (il montre alors une barrière de repli). Un modèle livré qui attend encore,
@@ -126,21 +134,32 @@ function validerModelesVerrous(
   const attendus = src.chemins.modeles_attendus ?? {};
   const cites = new Set<string>();
   for (const [id, verrou] of Object.entries(src.chemins.verrous)) {
-    // Un obstacle posé sur un ouvrage (`sous`) remplace son tablier: ses restes le remettent, ils
-    // sont donc dus comme le modèle fermé.
-    const ouvert =
-      verrou.modele_ouvert === undefined ? `${verrou.modele}-open` : verrou.modele_ouvert;
-    const dus =
-      verrou.sous === undefined || ouvert === null ? [verrou.modele] : [verrou.modele, ouvert];
-    for (const modele of dus) {
-      cites.add(modele);
-      if (!catalogue.has(modele) && !(modele in attendus))
-        dire(
-          `${chemins}: verrou « ${id} »: le modèle « ${modele} » n'est pas au catalogue des décors (assets/commun/decors/decors.json); commande-le et nomme-le dans « modeles_attendus » en attendant`,
-        );
+    // Sans modèle, l'obstacle est le sol (`sous`): rien n'est dû au catalogue.
+    const base = verrou.modele;
+    if (base === null) continue;
+    // Le modèle du verrou, puis celui de chaque pied qui le surcharge (le portillon de la berge).
+    const pieds = [
+      piedVerrou(base, verrou.modele_ouvert),
+      ...(verrou.pieds ?? []).map((p) =>
+        p.modele === undefined
+          ? piedVerrou(base, p.modele_ouvert ?? verrou.modele_ouvert)
+          : piedVerrou(p.modele, p.modele_ouvert),
+      ),
+    ];
+    for (const { modele, ouvert } of pieds) {
+      // Un obstacle posé sur un ouvrage (`sous`) remplace son tablier: ses restes le remettent,
+      // ils sont donc dus comme le modèle fermé.
+      const dus = verrou.sous === undefined || ouvert === null ? [modele] : [modele, ouvert];
+      for (const m of dus) {
+        cites.add(m);
+        if (!catalogue.has(m) && !(m in attendus))
+          dire(
+            `${chemins}: verrou « ${id} »: le modèle « ${m} » n'est pas au catalogue des décors (assets/commun/decors/decors.json); commande-le et nomme-le dans « modeles_attendus » en attendant`,
+          );
+      }
+      if (verrou.sous !== undefined && ouvert === null)
+        dire(`${chemins}: verrou « ${id} »: avec « sous », il faut des restes (« modele_ouvert »)`);
     }
-    if (verrou.sous !== undefined && ouvert === null)
-      dire(`${chemins}: verrou « ${id} »: avec « sous », il faut des restes (« modele_ouvert »)`);
   }
   for (const modele of Object.keys(attendus)) {
     if (catalogue.has(modele))
@@ -177,6 +196,28 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
     noeud(a.b, chemins, 'arête');
     if (a.verrou !== null && !verrous.has(a.verrou))
       dire(`${chemins}: arête ${a.a} - ${a.b}: verrou inconnu « ${a.verrou} »`);
+  }
+  for (const [id, verrou] of Object.entries(src.chemins.verrous)) {
+    if (verrou.modele === null && verrou.sous === undefined)
+      dire(`${chemins}: verrou « ${id} »: sans modèle, c'est le sol qui barre: « sous » est dû`);
+    const restes = verrou.modele_ouvert !== undefined && verrou.modele_ouvert !== null;
+    if (verrou.modele === null && (restes || verrou.pieds !== undefined))
+      dire(`${chemins}: verrou « ${id} »: sans modèle, ni « modele_ouvert » ni « pieds »`);
+    // Un pied se repère par son arête: elle existe et porte ce verrou, une seule fois.
+    const vus = new Set<string>();
+    for (const p of verrou.pieds ?? []) {
+      const cle = [...p.arete].sort().join(' - ');
+      const arete = src.chemins.aretes.find(
+        (a) =>
+          (a.a === p.arete[0] && a.b === p.arete[1]) || (a.a === p.arete[1] && a.b === p.arete[0]),
+      );
+      if (arete?.verrou !== id)
+        dire(
+          `${chemins}: verrou « ${id} »: pied « ${cle} »: aucune arête de ce verrou entre ces nœuds`,
+        );
+      if (vus.has(cle)) dire(`${chemins}: verrou « ${id} »: pied « ${cle} » décrit deux fois`);
+      vus.add(cle);
+    }
   }
   validerModelesVerrous(src, ctx, dire);
 

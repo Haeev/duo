@@ -184,8 +184,12 @@ export const CheminsSchema = v.strictObject({
       sens: v.exactOptional(Texte),
       leve: Texte,
       objet: Texte,
-      /** Modèle du catalogue des décors montré fermé (ou nommé dans `modeles_attendus`). */
-      modele: Id,
+      /**
+       * Modèle du catalogue des décors montré fermé (ou nommé dans `modeles_attendus`). `null`:
+       * l'obstacle est le sol lui-même (`sous`, obligatoire alors): le gué dessiné avec sa brèche,
+       * qui se referme à la levée; aucun modèle ne se pose par-dessus.
+       */
+      modele: v.nullable(Id),
       /**
        * Modèle montré une fois levé (les restes: billes de saule, portail rabattu). Absent:
        * `<modele>-open`, s'il est au catalogue; `null`: rien ne reste.
@@ -210,6 +214,27 @@ export const CheminsSchema = v.strictObject({
        * planches d'une passerelle): ce que le modèle montre ne se dessine pas deux fois.
        */
       sous: v.exactOptional(Id),
+      /**
+       * Pieds qui ne ressemblent pas aux autres (le portillon de la berge à côté du portail de la
+       * cour): repérés par l'arête verrouillée où ils se posent, ils surchargent `modele`,
+       * `modele_ouvert` et `emprise`. Un champ absent: celui du verrou.
+       */
+      pieds: v.exactOptional(
+        v.array(
+          v.strictObject({
+            arete: v.tuple([Id, Id]),
+            modele: v.exactOptional(Id),
+            modele_ouvert: v.exactOptional(v.nullable(Id)),
+            emprise: v.exactOptional(
+              v.strictObject({
+                largeur: v.pipe(Num, v.minValue(1), v.maxValue(16)),
+                profondeur: v.pipe(Num, v.minValue(1), v.maxValue(16)),
+              }),
+            ),
+            raison: Pourquoi,
+          }),
+        ),
+      ),
       pas_encore: Texte,
     }),
   ),

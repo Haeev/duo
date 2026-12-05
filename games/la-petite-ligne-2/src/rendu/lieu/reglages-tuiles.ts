@@ -71,6 +71,14 @@ export interface GroundLook {
   };
 }
 
+/** Le gué de dalles, partagé avec le gué emporté (`gue-emporte`): même teinte, mêmes abords. */
+const FORD_LOOK: GroundLook = {
+  color: '#b5ad99',
+  surface: 'pave',
+  ford: true,
+  approach: { nature: 'rampe-de-gue', cells: 2, over: ['route', 'rue', 'chemin', 'sentier'] },
+};
+
 /**
  * Natures dessinées. Les clés `pre`, `cour`, `labour` et `greve` ne viennent pas de la légende:
  * le rendu les déduit (parcelles selon leur taille, bord de l'eau), voir `terrain-rendu.ts`.
@@ -166,16 +174,13 @@ export const GROUND_LOOKS: Readonly<Record<string, GroundLook>> = {
   ouvrage: { color: '#8a6748', surface: 'bois' },
   // Le gué de dalles: grosses pierres plates au fond, l'eau passe entre elles (profil `gue` de
   // `reglages-relief.ts`); la route y descend par une rampe de terre de deux mètres.
-  gue: {
-    color: '#b5ad99',
-    surface: 'pave',
-    ford: true,
-    approach: { nature: 'rampe-de-gue', cells: 2, over: ['route', 'rue', 'chemin', 'sentier'] },
-  },
+  gue: FORD_LOOK,
   'rampe-de-gue': { color: '#a5865f', surface: 'terre', verge: 0.9 },
-  // Sous l'obstacle d'un verrou posé sur un ouvrage (`sous` du verrou): la nappe passe, le
-  // tablier n'est pas dessiné (le modèle du verrou le montre ou le remet). Profils du même nom.
-  'gue-emporte': { color: '#8d8a7c', surface: 'pave', ford: true },
+  // Sous l'obstacle d'un verrou posé sur un ouvrage (`sous` du verrou). Le gué emporté est le
+  // gué lui-même avec sa brèche (profil du même nom): même teinte, mêmes pierres, et sa rampe
+  // quand il touche la route (le bout sud du gué est sous le verrou V3). La passerelle nue ne
+  // dessine pas son tablier (le modèle du verrou montre les poutres, puis les planches).
+  'gue-emporte': FORD_LOOK,
   'passerelle-nue': { color: '#6f6a5c', surface: 'bois', ford: true },
   eau: { color: '#4d8aa0', surface: 'eau', water: true },
   batiment: { color: '#a59b8c', surface: 'pave' },

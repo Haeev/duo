@@ -13,7 +13,7 @@ import type { PropDef } from '../donnees/schemas/meuble';
 import type { PlaceState } from '../etat/lieu';
 import type { WorldState } from '../etat/monde';
 import { DECOR_MANIFEST } from '../rendu/lieu/decors-manifeste';
-import { lockShow } from '../rendu/lieu/verrous';
+import { lockShow, siteShow } from '../rendu/lieu/verrous';
 import { lyingOn, type LyingPose } from '../rendu/personnages/allonge';
 import { CHARACTER_SETTINGS } from '../rendu/personnages/reglages';
 import { seatPose } from '../simulation/habitants/planning';
@@ -951,18 +951,21 @@ const locks: Layer = {
     for (const [id, lock] of Object.entries(ctx.place.map.locks ?? {})) {
       const isOpen = isLockOpen(ctx, id);
       (isOpen ? open : closed).push(id);
-      // Ce que le rendu montre: le modèle du verrou, ou la barrière de repli tant qu'il attend.
-      const show = lockShow(lock);
-      if (lock.look !== undefined && !show.closed) fallback.push(id);
-      const model =
-        lock.look === undefined
-          ? ''
-          : isOpen
-            ? ` · ${show.open ?? 'rien'}`
-            : ` · ${lock.look.model}${show.closed ? '' : ' (repli)'}`;
-      for (const r of lock.rects) {
+      // Ce que le rendu montre à chaque pied: son modèle, le sol, ou la barrière de repli tant
+      // que le modèle attend. Le rang d'une emprise est celui de son pied.
+      if (lock.look !== undefined && !lockShow(lock).closed) fallback.push(id);
+      lock.rects.forEach((r, i) => {
+        const site = lock.look?.sites[i];
+        const show = site === undefined ? null : siteShow(lock, site);
+        const wanted = site?.model ?? lock.look?.model ?? null;
+        const model =
+          show === null
+            ? ''
+            : isOpen
+              ? ` · ${show.open ?? 'rien'}`
+              : ` · ${wanted ?? 'le sol'}${show.closed !== null || show.ground ? '' : ' (repli)'}`;
         const box = { x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h };
-        if (!overlaps(box, seen)) continue;
+        if (!overlaps(box, seen)) return;
         g.strokeStyle = isOpen ? '#2ecc71' : '#ff4757';
         g.fillStyle = isOpen ? 'rgba(46, 204, 113, 0.18)' : 'rgba(255, 71, 87, 0.35)';
         g.lineWidth = 2;
@@ -973,7 +976,7 @@ const locks: Layer = {
           color: '#ffffff',
           force: true,
         });
-      }
+      });
     }
     return { fermes: closed, leves: open, repli: fallback };
   },

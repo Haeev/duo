@@ -68,8 +68,13 @@ describe('CA-15: aucune zone d’action sans objet visible', () => {
         if (!visible)
           found.push(`${placeOf(file)} verrou ${id}: object ${JSON.stringify(lock.object)}`);
         // Et un modèle à montrer à chacun de ses pieds (repli: la barrière de la fiche).
-        const look = lock.look as { model?: unknown; sites?: { object: unknown }[] } | undefined;
-        if (typeof look?.model !== 'string' || look.model === '')
+        // Seule exception, décidée le 2026-12-05 (revue visuelle 7, N18): `model: null`, l'obstacle
+        // est le sol lui-même (le gué emporté de V3, sa brèche testée dans `revue-2-rendu.test.ts`),
+        // sans restes à montrer (`open: null`).
+        const look = lock.look as
+          { model?: unknown; open?: unknown; sites?: { object: unknown }[] } | undefined;
+        const ground = look?.model === null && look.open === null;
+        if (!ground && (typeof look?.model !== 'string' || look.model === ''))
           found.push(`${placeOf(file)} verrou ${id}: aucun modèle d’obstacle (look.model)`);
         for (const site of look?.sites ?? [])
           if (!m.objects.some((o) => o.id === site.object))

@@ -11,6 +11,7 @@ import {
   footprint,
 } from '../../src/rendu/lieu/description';
 import { groundGeometry, standInGeometry } from '../../src/rendu/lieu/formes';
+import { lockVolumes } from '../../src/rendu/lieu/verrous';
 import { PlaceScene } from '../../src/rendu/lieu/lieu';
 import { RENDER_SETTINGS } from '../../src/rendu/reglages';
 import { gameContent } from '../aides';
@@ -42,10 +43,24 @@ describe('description d’un lieu', () => {
       expect(description.width).toBe(place.map.width);
       // Une porte de pièce ajoute son paillasson à son encadrement (`doorVolumes`).
       const mats = description.volumes.filter((v) => v.id.endsWith('-tapis')).length;
+      // Verrous d'histoire (depuis le 2026-12-05, `verrous.ts`): à chaque pied, le modèle livré
+      // et ses restes remplacent les tronçons de repli de la carte (2 m chacun), et le sol qui
+      // fait l'obstacle (le gué emporté, V3) les remplace sans rien poser. À Aubrune, ce jour:
+      // 37 tronçons, dont 35 remplacés (6 pour V3, sans volume), 2 gardés en barrière de repli
+      // (le portillon de la berge, V4, attend son modèle), et 22 volumes ajoutés (11 modèles
+      // fermés, 11 restes). Rien ne manque: l'ancien compte ignorait ce remplacement.
+      const locked = lockVolumes(place);
       expect(description.volumes).toHaveLength(
-        place.map.blocked.length + place.map.objects.length + mats,
+        place.map.blocked.length +
+          place.map.objects.length -
+          locked.replaced.size +
+          locked.volumes.length +
+          mats,
       );
       for (const object of place.map.objects) {
+        // Tronçon remplacé: le volume de même nom est le modèle du pied (testé dans
+        // `verrous-obstacles.test.ts`), ou rien quand l'obstacle est le sol.
+        if (locked.replaced.has(object.id)) continue;
         const volume = description.volumes.find((v) => v.id === object.id);
         const prop = content.props[object.type];
         expect(volume, object.id).toBeDefined();

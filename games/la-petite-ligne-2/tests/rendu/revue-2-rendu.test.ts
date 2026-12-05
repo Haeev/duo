@@ -181,7 +181,13 @@ describe('gué (N13)', () => {
   const ford = { x0: 180, y0: 131, x1: 185, y1: 140 };
 
   it('pierres de 0,35 à 1 m, en rangs décalés, deux ou trois manques, tons variés', () => {
-    const stones = relief.slabs(ford);
+    // Depuis les verrous (2026-12-05), le milieu du gué est sous le verrou V3: fermé, il montre
+    // une brèche de trois rangs (testée plus bas). Les manques de N13, eux, sont ceux du gué
+    // entier: on les compte sur le gué levé, pierres remises, comme avant les verrous.
+    const v3 = map.locks?.v3?.rects ?? [];
+    const whole = createRelief(field, map);
+    whole.openBreach(v3, true);
+    const stones = whole.slabs(ford);
     for (const s of stones) {
       expect(s.x1 - s.x0).toBeGreaterThan(0.35);
       expect(s.x1 - s.x0).toBeLessThan(1);
@@ -192,15 +198,22 @@ describe('gué (N13)', () => {
     const fronts = new Set(stones.map((s) => s.z0.toFixed(2)));
     expect(fronts.size).toBeGreaterThan(stones.length / 2);
     const gue = RELIEF_SETTINGS.profiles.gue;
+    const emporte = RELIEF_SETTINGS.profiles['gue-emporte'];
     const paving = gue?.paving;
-    if (gue === undefined || paving?.scatter === undefined) throw new Error('gué sans pierres');
+    if (gue === undefined || emporte === undefined || paving?.scatter === undefined)
+      throw new Error('gué sans pierres');
+    // Le gué et le gué emporté partagent leur dallage (mêmes pierres, mêmes rangs).
+    expect(emporte.paving).toBe(paving);
+    const all = { ...paving, scatter: { ...paving.scatter, missing: 0 } };
     const full = createRelief(field, map, {
       ...RELIEF_SETTINGS,
       profiles: {
         ...RELIEF_SETTINGS.profiles,
-        gue: { ...gue, paving: { ...paving, scatter: { ...paving.scatter, missing: 0 } } },
+        gue: { ...gue, paving: all },
+        'gue-emporte': { ...emporte, paving: all },
       },
     });
+    full.openBreach(v3, true);
     const missing = full.slabs(ford).length - stones.length;
     expect(missing).toBeGreaterThanOrEqual(2);
     expect(missing).toBeLessThanOrEqual(3);
@@ -209,6 +222,36 @@ describe('gué (N13)', () => {
     const l = (k: number): number => 116 * Math.cbrt(0.42 * k) - 16;
     expect(l(Math.max(...tones)) - l(Math.min(...tones))).toBeGreaterThan(14);
     // Déterministe: le même lieu donne les mêmes pierres chez l'hôte et l'invité.
-    expect(createRelief(groundField(map), map).slabs(ford)).toEqual(stones);
+    const again = createRelief(groundField(map), map);
+    again.openBreach(v3, true);
+    expect(again.slabs(ford)).toEqual(stones);
+  });
+
+  it('un seul gué: fermé (V3), une brèche franche de trois rangs au milieu; levé, les pierres reviennent', () => {
+    // Revue visuelle 7, N18: deux gués côte à côte (le tablier du moteur et le modèle du verrou).
+    // Décision du 2026-12-05: le tablier est le gué, aucun modèle ne s'y pose.
+    const v3 = map.locks?.v3;
+    expect(v3?.look?.model).toBeNull();
+    expect(v3?.look?.open).toBeNull();
+    const closed = createRelief(field, map);
+    const lifted = createRelief(field, map);
+    expect(lifted.openBreach(v3?.rects ?? [], true)).toBe(true);
+    const rowsOf = (stones: readonly { z0: number; z1: number }[]): Set<number> =>
+      new Set(stones.map((s) => Math.floor((s.z0 + s.z1) / 2)));
+    const shut = rowsOf(closed.slabs(ford));
+    const open = rowsOf(lifted.slabs(ford));
+    // Le gué va de 131 à 139: les rangs 134 à 136 (son milieu) n'ont plus une pierre, d'un bord
+    // à l'autre; tous les autres rangs en gardent, et le gué levé les a tous.
+    expect([134, 135, 136].filter((y) => shut.has(y))).toEqual([]);
+    expect([131, 132, 133, 137, 138, 139].every((y) => shut.has(y))).toBe(true);
+    expect([131, 132, 133, 134, 135, 136, 137, 138, 139].every((y) => open.has(y))).toBe(true);
+    // Hors de la brèche, ce sont les mêmes pierres: rien ne bouge à la levée.
+    const outside = (s: { z0: number; z1: number }): boolean =>
+      ![134, 135, 136].includes(Math.floor((s.z0 + s.z1) / 2));
+    expect(lifted.slabs(ford).filter(outside)).toEqual(closed.slabs(ford));
+    // Refermer deux fois ne refait rien; rouvrir rend l'état fermé.
+    expect(lifted.openBreach(v3?.rects ?? [], true)).toBe(false);
+    expect(lifted.openBreach(v3?.rects ?? [], false)).toBe(true);
+    expect(lifted.slabs(ford)).toEqual(closed.slabs(ford));
   });
 });

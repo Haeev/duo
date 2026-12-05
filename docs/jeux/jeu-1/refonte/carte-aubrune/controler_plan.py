@@ -558,7 +558,10 @@ def controler(d, md=None):
     # ---- 4 bis. version 2: verrous visibles, lisières habillées, couloirs des verrous internes, gabarits, bancs
     if d.get('revision', 1) >= 2:
         for k, v in d['verrous'].items():
-            if not v.get('objet') or not v.get('modele'):
+            # Sans modèle (`modele: null`), l'obstacle visible est le sol de son emprise (`sous`:
+            # le gué dessiné avec sa brèche, décision du 2026-12-05): l'un ou l'autre est dû.
+            sol = 'modele' in v and v['modele'] is None and bool(v.get('sous'))
+            if not v.get('objet') or not (v.get('modele') or sol):
                 err.append("verrou %s: aucun objet visible" % k)
             if 'Pas encore' not in v.get('pas_encore', ''):
                 err.append("verrou %s: pas de phrase « pas encore »" % k)
