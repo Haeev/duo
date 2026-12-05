@@ -329,40 +329,32 @@ describe('sauvegardes 0.22.0 dans le jeu actuel', () => {
     expect(verdict()).toBeNull();
   });
 
-  // ÉCHEC ATTENDU (bug à corriger par le manager, voir le rapport de recette): la carte actuelle a des
-  // meubles que la 0.22.0 n'avait pas (25 sièges, 2 lits). Une sauvegarde de la 0.22.0 n'a pas leur
-  // état de briques, et la reprise ne les crée pas: `freeSeat(undefined)` vaut -1, donc « Place
-  // prise » et « Lit déjà pris » pour toujours (banc du tilleul, chaises de l'église, de
-  // l'épicerie, lit de Basile). Une partie neuve n'a pas ce défaut.
-  it.fails(
-    'les sièges et lits que la 0.22.0 ne connaissait pas ont leur état et se laissent utiliser',
-    () => {
-      const saved = readRaw('milieu') as WorldState;
-      const sim = load('milieu');
-      wait(sim, 3);
-      const place = content.places.aubrune;
-      const without: string[] = [];
-      for (const id of unknownToSave(sim, saved)) {
-        const object = place?.map.objects.find((o) => o.id === id);
-        const bricks = content.props[object?.type ?? '']?.bricks.map((b) => b.brick) ?? [];
-        const states = sim.world.places.aubrune?.objects[id];
-        if (bricks.includes('sit') && states?.sit === undefined) without.push(id);
-        if (bricks.includes('sleep') && states?.sleep === undefined) without.push(id);
-      }
-      expect(without).toEqual([]);
-    },
-  );
+  // La carte actuelle a des meubles que la 0.22.0 n'avait pas (25 sièges, 2 lits). La reprise leur
+  // donne leur état de départ (`completeMapObjects`, corrigé le 2026-12-05): sans cela, « Place
+  // prise » et « Lit déjà pris » pour toujours dans une partie reprise.
+  it('les sièges et lits que la 0.22.0 ne connaissait pas ont leur état et se laissent utiliser', () => {
+    const saved = readRaw('milieu') as WorldState;
+    const sim = load('milieu');
+    wait(sim, 3);
+    const place = content.places.aubrune;
+    const without: string[] = [];
+    for (const id of unknownToSave(sim, saved)) {
+      const object = place?.map.objects.find((o) => o.id === id);
+      const bricks = content.props[object?.type ?? '']?.bricks.map((b) => b.brick) ?? [];
+      const states = sim.world.places.aubrune?.objects[id];
+      if (bricks.includes('sit') && states?.sit === undefined) without.push(id);
+      if (bricks.includes('sleep') && states?.sleep === undefined) without.push(id);
+    }
+    expect(without).toEqual([]);
+  });
 
-  it.fails(
-    'on s’assoit sur le banc du tilleul d’une partie 0.22.0 (le banc est neuf pour elle)',
-    () => {
-      const sim = load('milieu');
-      visitObject(sim, 0, 'banc-tilleul');
-      const events = act(sim, 0, { type: 'act' });
-      expect(events.flatMap((e) => (e.type === 'refused' ? [e.reason] : []))).toEqual([]);
-      expect(events).toContainEqual(
-        expect.objectContaining({ type: 'brick_used', target: 'banc-tilleul' }),
-      );
-    },
-  );
+  it('on s’assoit sur le banc du tilleul d’une partie 0.22.0 (le banc est neuf pour elle)', () => {
+    const sim = load('milieu');
+    visitObject(sim, 0, 'banc-tilleul');
+    const events = act(sim, 0, { type: 'act' });
+    expect(events.flatMap((e) => (e.type === 'refused' ? [e.reason] : []))).toEqual([]);
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: 'brick_used', target: 'banc-tilleul' }),
+    );
+  });
 });

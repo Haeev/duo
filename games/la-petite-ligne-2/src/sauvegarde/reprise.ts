@@ -4,6 +4,7 @@
  */
 import type { Content } from '../donnees/charger';
 import type { WorldState } from '../etat/monde';
+import { initialBrickStates } from '../etat/briques';
 import { createRandom } from '@duo/sdk/sim';
 import { MINUTES_PER_DAY, SIM_DT } from '../simulation/noyau/constantes';
 import { idleInput } from '../simulation/noyau/entrees';
@@ -64,6 +65,24 @@ export function seatMembers(
  * interrompu, place tenue à bord d'un véhicule de voie, et ce que chaque système déclare lui-même
  * (`GameSystem.interrupt`, cause `reload`). Le trajet en train se termine (heures comprises); un départ sur le marchepied s'annule.
  */
+/**
+ * Donne leur état de départ aux objets de la carte que la sauvegarde ne connaît pas (meubles
+ * ajoutés au lieu depuis) et aux briques ajoutées à un objet connu. Sans cela un banc neuf n'a
+ * aucune place et répond « place prise » pour toujours dans une partie reprise.
+ */
+function completeMapObjects(content: Content, world: WorldState): void {
+  for (const [id, state] of Object.entries(world.places)) {
+    for (const object of content.places[id]?.map.objects ?? []) {
+      const prop = content.props[object.type];
+      if (prop === undefined) continue;
+      state.objects[object.id] = {
+        ...initialBrickStates(prop.bricks),
+        ...state.objects[object.id],
+      };
+    }
+  }
+}
+
 export function settleForResume(content: Content, world: WorldState): void {
   const { common } = world;
   if (common.phase === 'travel') world.minutes += content.settings.travel.clockHours * 60;
@@ -76,6 +95,7 @@ export function settleForResume(content: Content, world: WorldState): void {
   }
   for (const villager of Object.values(world.places[common.place]?.villagers ?? {}))
     villager.talkingWith = null;
+  completeMapObjects(content, world);
   // Un véhicule de voie reste où il était (rangé ou posé), à l'arrêt, les joueurs descendus.
   restVehicles(world);
   // Règle des coupures: chaque système rend ce qu'un joueur tenait et qui demandait une interface
