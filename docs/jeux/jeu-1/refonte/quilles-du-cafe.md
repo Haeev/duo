@@ -18,7 +18,7 @@ Sur l'herbe d'en face du café, neuf quilles peintes en cheminots attendent une 
 
 | Temps | Joueur A | Joueur B |
 |---|---|---|
-| 0 à 1 s | Espace au tonneau: « Jouer aux quilles (2 €) »; 1 € quitte chaque bourse (pièce dans le tronc), la caméra glisse (0,6 s) vers la planche, Colette parle depuis sa porte | à moins de 6 m, bulle « Rejoindre (Espace) », 6 s pour accepter; sinon A joue seul |
+| 0 à 1 s | Espace au tonneau: « Jouer aux quilles (2 €) »; 1 € quitte chaque bourse (pièce dans le tronc), la caméra glisse (0,6 s) vers la planche, Colette parle depuis sa porte | à moins de 6 m, bulle « Rejoindre (Espace) », 6 s pour accepter (le décompte affiché s'arrête à 0), puis 1,5 s de grâce côté hôte (`inviteGraceSeconds`) pour l'écran en retard de l'invité: une acceptation reçue pendant la grâce compte, A ne lance pas avant; sinon A joue seul |
 | 1 s | A lance la boule 1: il vise et choisit l'effet (2 à 4 s) | B guette: il voit la trace de la boule, la commente, annonce une quille (clic) |
 | 4 à 8 s | A tient Espace, la jauge monte et redescend (0,5 à 1,6 s), il lâche; la boule roule (1,6 à 3,5 s), les quilles tombent (0,8 s), points en l'air | la trace suit la jauge en direct: B peut crier « lâche ! », puis voit si sa quille annoncée est la première touchée |
 | 8 à 50 s | le relevoir redresse les quilles (0,4 s), A et B échangent leur place d'un pas; boules 2 à 6, rôles alternés | B lance les boules 2, 4 et 6 |
