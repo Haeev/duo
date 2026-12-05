@@ -74,8 +74,23 @@ const MARKER_EXTENSIONS = new Set([
 ]);
 
 /**
+ * Outillage tiers installé tel quel le 2026-12-05 à la demande du client
+ * (Claude Code Game Studios, voir docs/production/studio-cgs.md). Ses scripts
+ * cherchent eux-mêmes les marqueurs de tâche, donc ils les contiennent: les
+ * corriger les casserait. Les fiches du studio (.claude/agents/) et ses
+ * réglages restent contrôlés.
+ */
+const THIRD_PARTY_TOOLING = [
+  '.claude/scripts/',
+  '.claude/skills/',
+  '.claude/hooks/',
+  '.claude/docs/',
+];
+
+/**
  * Zones exclues des contrôles du code (pas du contrôle des tirets): sources des
- * assets et documents de conception, produits par d'autres outils.
+ * assets et documents de conception, produits par d'autres outils, et outillage
+ * tiers.
  * @param {string} file chemin relatif, séparateurs `/`
  * @returns {boolean}
  */
@@ -83,6 +98,7 @@ export function isOutsideCodeChecks(file) {
   return (
     file.startsWith('design/') ||
     file.startsWith('docs/') ||
+    THIRD_PARTY_TOOLING.some((directory) => file.startsWith(directory)) ||
     file.split('/').includes('assets-src') ||
     file.endsWith('.py')
   );

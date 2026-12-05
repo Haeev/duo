@@ -68,6 +68,17 @@ describe('checkText', () => {
     expect(isOutsideCodeChecks('games/deux-astres/assets-src/x.js')).toBe(true);
   });
 
+  it('laisse de côté le code de l’outillage tiers, mais y cherche toujours les tirets', () => {
+    const code = `${DEBUG_PRINT}\n// ${MARKER}\n`;
+    expect(checkText('.claude/scripts/outil.sh', `# ${MARKER}\n`)).toEqual([]);
+    expect(checkText('.claude/skills/x/pilote.js', code)).toEqual([]);
+    expect(
+      checkText('.claude/scripts/outil.sh', `a ${String.fromCharCode(0x2014)} b\n`),
+    ).toHaveLength(1);
+    expect(isOutsideCodeChecks('.claude/agents/membre.md')).toBe(false);
+    expect(isOutsideCodeChecks('.claude/settings.json')).toBe(false);
+  });
+
   it('ne cherche pas le code dans la documentation Markdown', () => {
     expect(checkText('docs/guide.md', `${DEBUG_PRINT} et ${MARKER}`)).toEqual([]);
   });
