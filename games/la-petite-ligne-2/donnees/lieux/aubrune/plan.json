@@ -8043,10 +8043,10 @@
       "id": "ardoise-forge",
       "type": "ardoise-de-boutique",
       "modele": "shop-slate",
-      "x": 265.5,
+      "x": 268.5,
       "y": 106.5,
-      "rotation": 0,
-      "pourquoi": "l'ardoise du besoin de Mado au pied de la façade sud, à l'ouest de la baie, côté d'où l'on arrive (le bourg et l'église sont à l'ouest): face au sud, elle se lit depuis la rue et à la caméra du jeu, loin du tas de bûches qui reste à l'est; hors du chemin de la porte, elle laisse le seuil libre",
+      "rotation": 3,
+      "pourquoi": "l'ardoise du besoin du jour de Mado, au pied de la façade sud de la forge, à l'est de la grande baie et à 1 m de son dégagement: face à l'ouest, tournée vers la baie; collée au mur, elle laisse la route libre. Essayée à l'ouest de la baie le 2026-12-05: elle y coupait le pas de Barnabé qui rentre à la forge (266; 106,6), d'où ce retour",
       "regarde": null,
       "acte": 1
     },
