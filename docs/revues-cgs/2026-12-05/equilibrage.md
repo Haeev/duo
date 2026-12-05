@@ -68,3 +68,24 @@ Décisions du client vérifiées: la pierre à aiguiser n'est plus en rayon ni r
 1. Faute de pouvoir demander, aucune valeur n'a été modifiée: tout est en proposition.
 2. Les chiffres de production (poissons par minute, bûches par chêne, œufs par poule) sont ceux du document, non rejoués.
 3. Le plafond de bourse (`RULES.money.max`) n'a pas été lu; la valeur exacte n'est pas citée.
+
+## Contrôle des constats
+
+Contrôle fait le 2026-12-05 par relecture des fiches et du code cités, après le retrait de la pierre à aiguiser de la vente et le changement de la demande de Margot (`margot-pierre.json`: une pierre plate, 2,00 €, qui remplace la pierre à aiguiser; la fiche s'en explique dans son champ `pourquoi`). Aucune simulation rejouée.
+
+| Constat | Verdict | Raison |
+|---|---|---|
+| I1. Plus de puits d'argent après la maison | Confirmé, gravité à baisser | Les chiffres tiennent (`economie-aubrune.md` lignes 198 et 418: étage au jour 34 pour le duo appliqué; année de 56 jours). Mais le plafond de bourse n'est pas un frein: `CENTS_MAX = 10_000_000` (`src/donnees/schemas/communs.ts:21`, soit 100 000 €), non lu par la revue. Le constat est une question de design sur Hautefonte et Combe-Veilleuse, pas un défaut d'Aubrune seul. Le client a aussi décidé le 5 décembre (Q55) de garder le jeu tel quel. À traiter au cahier de Hautefonte, pas comme bloquant. |
+| I2. Document contredit les données sur la pierre à aiguiser | Confirmé, avec numéros de ligne corrigés | Reste périmé dans `economie-aubrune.md`: ligne 15 (forge: « pierre à aiguiser » en rayon; la revue citait la ligne 16), ligne 86 (1,50 € à la forge), ligne 126, ligne 274 (offre payée sur place), ligne 296 (« vignette sans modèle »). Non cité par la revue: 274 et 296. Objet orphelin confirmé: `donnees/commun/objets/pierre-a-aiguiser.json`, sa vignette `assets/commun/interface/vignettes/pierre-a-aiguiser.svg` et le test `tests/commerces-aubrune.test.ts`, qui seul la cite. Meule: `reglages.ts:40`, `cap: 0.5`, `perTurn: 0.125`, exact. |
+| I3. Jour de la salle d'eau (8 contre 11) | Confirmé | Ligne 200 du document le reconnaît (« écart à lever »); ligne 251 donne le jour 8, ligne 517 le jour 11. Le recalcul à 62 € par jour n'est pas rejoué ici, je ne le certifie pas. |
+| M1. Besoin du jour permanent chez Basile | Confirmé | `menuiserie-cornu.json` ne rachète que `buche` (`buys`) et `dailyNeeds: ["buche"]` (ligne 183); `prix.ts:124` tire dans cette liste, donc besoin fixe. Plafond `dailyBuyCap: 3500` exact. Le prix à 2,10 € vient du calcul de la revue (1,40 x 1,5), non rejoué. |
+| M2. Vente refusée en bloc au plafond | Confirmé | `commerces/index.ts:281-284`: si `capLeft < total`, refus `shop-cap-reached` sans vente partielle. Affichage du reste du jour dans l'interface non vérifié. |
+| M3. Lignes de rayon dominées | Confirmé en partie | Le rayon tournant est bien branché (`rotating` présent dans les sept fiches), donc les doublons de prix existent. Les écarts de prix cités (seau, lampes, cadres) non recontrôlés un par un; la perte de `payment` et `restockDays` dans `prix.ts:156` non relue. Sans conséquence de jeu. |
+| M4. Savon à 1,3 contre plafond 1,25 | Confirmé, mais voulu dans le code | `savon-parfume.json` porte `soap.bond: 1.3`; `besoins.json` porte `maxBonus: 1.25`. `jauges.ts:115-118` applique `Math.max(maxBonus, scent)` pour l'amitié: le dépassement est un choix du moteur, pas un oubli. Reste que le cahier (CA-11, ligne 714) dit « aucun bonus cumulé ne dépasse 25 % hors repas spécial »: écart entre contrat et moteur à trancher par le client (recommandation: écrire l'exception du savon dans CA-11). |
+| M5. Poulailler à 6 poules non modélisé | Non vérifié | Pas relu dans ce contrôle. Constat laissé en l'état. |
+| M6. Demandes sous la valeur de revente | Non vérifié, sans effet | Marginal (perte de 0,80 à 1,80 €), la revue le classe elle-même « rien à faire ». La demande de Margot a changé depuis (pierre à 2,00 €), le chiffre cité pour elle (2 bûches) n'est donc plus à jour si c'était la demande « mado-buches »; `mado-buches.json` existe toujours à part. |
+| D1. Section 8.4 périmée | Non vérifié | Non relu. |
+| D2. Tableau 4.6 à moitié périmé | Confirmé | Ligne 198: « non recalculé »; ligne 200 l'avoue. |
+
+Réfutés: aucun. Seul changement de gravité proposé: I1 en « à décider avant Hautefonte » (aucun correctif Aubrune).
+Point à ajouter à la liste de la revue: la revue ne cite pas les lignes 274 et 296 de la section pierre à aiguiser.
