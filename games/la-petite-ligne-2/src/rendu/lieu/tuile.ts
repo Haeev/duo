@@ -2,8 +2,8 @@
  * Une tuile de 32 m d'un grand lieu (ADR 0022): sol par nature de terrain (berges et rails
  * compris) en un maillage, eau animée, décor instancié (une instance par boîte, tronc, houppier),
  * bâtiments en trois maillages fusionnés (murs, vitres et lampes, toits), chacun effaçable par
- * bâtiment; végétation semée regroupée en un maillage (`semis.batch`). Budget: 12 appels de dessin
- * par passe (`budget.tileCalls`, contrôlé sur les vraies tuiles par `tests/rendu/budget-tuiles.test.ts`).
+ * bâtiment; végétation semée fusionnée en un maillage (`semis.path`). Budget: 12 appels de dessin
+ * par passe, appels réels au pilote (`budget.tileCalls`, `driverCalls`, contrôlé sur les vraies tuiles par `tests/rendu/budget-tuiles.test.ts`).
  * Construite par étapes (`buildTile` est un
  * générateur) pour étaler le travail sur plusieurs images; tout ce qu'elle crée passe par son
  * `ResourceTracker`.
@@ -13,8 +13,10 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  DynamicDrawUsage,
   Group,
   InstancedMesh,
+  type InterleavedBufferAttribute,
   type Material,
   Matrix4,
   Mesh,
@@ -24,7 +26,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { KIND, LAYER, SWAP } from '../encre/couches';
-import { INK_HEARTH, INK_INNER, type InkHearth, type InkInner } from '../encre/matiere';
+import { FUSED_TURN, INK_HEARTH, INK_INNER, type InkHearth, type InkInner } from '../encre/matiere';
 import { SHADOW_ONLY } from '../encre/ombres';
 import { Fadable } from '../fondu';
 import type { OccluderBox } from '../occultation';
@@ -41,7 +43,12 @@ import type { KeepOut } from './emprises';
 import type { RunCell, RunLayout } from './files';
 import { trackBedGeometry, type TrackBedLayout } from './lits-de-voie';
 import type { RunSort } from './reglages-files';
-import { HARVEST_LOOK, type HarvestLookSettings } from './reglages-recoltes';
+import {
+  HARVEST_LOOK,
+  type HarvestLookSettings,
+  type VegetationPath,
+  vegetationPath,
+} from './reglages-recoltes';
 import type { TileSettings } from './reglages-tuiles';
 import { type Relief, valueNoise } from './relief';
 import { reliefGround } from './relief-sol';
@@ -64,6 +71,12 @@ export interface TileMaterials {
   readonly water: Material;
   readonly instanced: Material;
   readonly glass: Material;
+  /**
+   * Végétation en `BatchedMesh` (chemin `lot`): un matériau à elle, même programme, pour que
+   * Three.js ne recalcule pas le programme à chaque alternance avec les maillages instanciés
+   * (revue de code du 2026-12-05, I2). Absent: `instanced`.
+   */
+  readonly batched?: Material;
 }
 
 export interface TileShapes {
@@ -125,20 +138,132 @@ export interface TileKit {
   readonly beds?: TrackBedLayout | null;
 }
 
+/** État d'une tuile avant sa végétation (`TileView.mark`). */
+interface TileMark {
+  readonly children: number;
+  readonly instanced: number;
+  readonly batched: number;
+  readonly triangles: number;
+  readonly calls: number;
+  readonly shadowTriangles: number;
+  readonly shadowCalls: number;
+}
+
 /** Végétation semée d'une tuile: ce qui se dessine, et ce qui en porte l'ombre sans se dessiner. */
 interface Plantings {
   readonly shown: Map<string, { model: string; twinned: boolean; list: Planting[] }>;
   readonly casters: Map<string, { model: string; list: Planting[] }>;
 }
 
-/** L'instance qui montre un arbre (son houppier s'efface devant le joueur). */
+const hiddenPose = new Matrix4().makeScale(0, 0, 0);
+
+/**
+ * Un exemplaire semé dans son maillage, quel que soit le chemin (`VegetationPath`): il se cache
+ * (houppier effacé devant le joueur, sa copie transparente le remplace) et se remontre sans rien
+ * reconstruire. Un arbre abattu est retiré pour de bon: plus rien ne le remontre.
+ */
+export abstract class PlantSlot {
+  private gone = false;
+
+  get removed(): boolean {
+    return this.gone;
+  }
+
+  show(shown: boolean): void {
+    if (!this.gone) this.apply(shown);
+  }
+
+  remove(): void {
+    this.apply(false);
+    this.gone = true;
+  }
+
+  /** Montré dans son maillage (contrôle). */
+  abstract get shown(): boolean;
+  protected abstract apply(shown: boolean): void;
+}
+
+/** Instance d'un `InstancedMesh`: cachée par une pose d'échelle nulle. */
+class InstanceSlot extends PlantSlot {
+  constructor(
+    readonly mesh: InstancedMesh,
+    readonly slot: number,
+    private readonly pose: Matrix4,
+  ) {
+    super();
+  }
+
+  get shown(): boolean {
+    this.mesh.getMatrixAt(this.slot, matrix);
+    return matrix.determinant() !== 0;
+  }
+
+  protected apply(shown: boolean): void {
+    this.mesh.setMatrixAt(this.slot, shown ? this.pose : hiddenPose);
+    this.mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+
+/** Exemplaire d'un `BatchedMesh`: retiré de la liste de dessin (revue de code, M1). */
+class BatchSlot extends PlantSlot {
+  constructor(
+    readonly mesh: BatchedMesh,
+    readonly slot: number,
+  ) {
+    super();
+  }
+
+  get shown(): boolean {
+    return this.mesh.getVisibleAt(this.slot);
+  }
+
+  protected apply(shown: boolean): void {
+    this.mesh.setVisibleAt(this.slot, shown);
+  }
+}
+
+/**
+ * Exemplaire d'une végétation fusionnée: sa plage de sommets. L'échelle de sa pose (`aPoseScale`)
+ * passe en négatif, le nuanceur jette alors ses sommets hors du champ; seule sa plage est renvoyée
+ * au processeur graphique (quelques centaines de nombres).
+ */
+class FusedSlot extends PlantSlot {
+  constructor(
+    readonly flags: BufferAttribute,
+    readonly start: number,
+    readonly count: number,
+    private readonly scale: number,
+  ) {
+    super();
+  }
+
+  get shown(): boolean {
+    return this.flags.getX(this.start) > 0;
+  }
+
+  protected apply(shown: boolean): void {
+    const array = this.flags.array as Float32Array;
+    array.fill(shown ? this.scale : -this.scale, this.start, this.start + this.count);
+    this.flags.addUpdateRange(this.start, this.count);
+    this.flags.needsUpdate = true;
+  }
+}
+
+/** L'exemplaire qui montre un arbre (son houppier s'efface devant le joueur). */
 export interface CrownSlot {
-  readonly mesh: InstancedMesh | BatchedMesh;
-  readonly slot: number;
+  readonly slot: PlantSlot;
+  /** Pose de l'exemplaire dans le lieu (la copie effacée la prend). */
+  readonly pose: Matrix4;
   /** Teinte de la copie effacée (blanc: les couleurs du modèle). */
   readonly color: string;
-  /** Géométrie de l'exemplaire (celle d'un maillage regroupé réunit tous les modèles). */
+  /** Géométrie de l'exemplaire seul (le modèle posé, pas le maillage qui réunit la tuile). */
   readonly geometry: BufferGeometry;
+}
+
+/** Appels réels au pilote d'une tuile, par passe (un dessin multiple de N exemplaires en vaut N). */
+export interface DriverCalls {
+  readonly main: number;
+  readonly shadow: number;
 }
 
 const matrix = new Matrix4();
@@ -170,7 +295,7 @@ export class TileView {
   readonly group = new Group();
   readonly tracker = new ResourceTracker();
   readonly instanced: InstancedMesh[] = [];
-  /** Végétation regroupée (`semis.batch`): ce qui se montre, puis ce qui porte les ombres. */
+  /** Végétation en `BatchedMesh` (chemin `lot`): ce qui se montre, puis ce qui porte les ombres. */
   readonly batched: BatchedMesh[] = [];
   readonly fading: FadingMesh[] = [];
   /** Bâtiments livrés de la tuile, effaçables d'un bloc (par l'identifiant de leurs murs). */
@@ -179,10 +304,16 @@ export class TileView {
   readonly buildingMeshes = new Map<string, Mesh>();
   readonly occluders: OccluderBox[] = [];
   /** Boîtes des houppiers (même index que `trees`). */
-  readonly crownBoxes: OccluderBox[] = [];
+  readonly crownBoxes: (OccluderBox | undefined)[] = [];
   /** Arbres semés, et l'instance qui montre chacun (même index), pour les effacer devant le joueur. */
   trees: readonly TreeItem[] = [];
   readonly crownSlots: CrownSlot[] = [];
+  /** L'exemplaire qui porte l'ombre de chaque arbre quand ce n'est pas lui-même (même index). */
+  readonly shadowSlots: PlantSlot[] = [];
+  /** Chemin suivi par la végétation de cette tuile (`null`: pas de modèles semés). */
+  path: VegetationPath | null = null;
+  /** Erreur qui a privé la tuile de sa végétation (elle est montrée sans), `null` sinon. */
+  plantError: string | null = null;
   /** Triangles et appels de la passe principale (ce qui se dessine à l'écran). */
   triangles = 0;
   calls = 0;
@@ -231,6 +362,76 @@ export class TileView {
     });
   }
 
+  /**
+   * Retire un arbre semé abattu (index dans `trees`): son exemplaire et celui qui porte son ombre
+   * disparaissent sans reconstruire la tuile, et son houppier ne s'efface plus. Faux s'il n'y a
+   * pas d'arbre à cet index ou s'il est déjà retiré.
+   */
+  removeTree(index: number): boolean {
+    const crown = this.crownSlots[index];
+    if (crown === undefined || crown.slot.removed) return false;
+    crown.slot.remove();
+    this.shadowSlots[index]?.remove();
+    // Sa boîte ne cache plus rien: le fondu ne le cherche plus.
+    this.crownBoxes[index] = undefined;
+    return true;
+  }
+
+  /**
+   * Appels réels au pilote, par passe, pour la tuile entière construite (sans le test de champ):
+   * un `BatchedMesh` en vaut autant que d'exemplaires montrés, car Direct3D 11 n'a pas de dessin
+   * multiple (ANGLE et Three.js le déroulent en une boucle d'appels), un maillage à groupes autant
+   * que de groupes, tout autre maillage un.
+   */
+  driverCalls(): DriverCalls {
+    let main = 0;
+    let shadow = 0;
+    for (const object of this.group.children) {
+      if ((object as Partial<Mesh>).isMesh !== true) continue;
+      const mesh = object as Mesh;
+      let calls = 1;
+      if (mesh instanceof BatchedMesh) {
+        calls = 0;
+        for (let i = 0; i < mesh.instanceCount; i++) if (mesh.getVisibleAt(i)) calls += 1;
+      } else if (Array.isArray(mesh.material)) calls = Math.max(1, mesh.geometry.groups.length);
+      if (mesh.userData[SHADOW_ONLY] === true) shadow += calls;
+      else main += calls;
+    }
+    return { main, shadow };
+  }
+
+  /** Repère avant la végétation: si elle échoue, la tuile revient à cet état (`rollback`). */
+  mark(): TileMark {
+    return {
+      children: this.group.children.length,
+      instanced: this.instanced.length,
+      batched: this.batched.length,
+      triangles: this.triangles,
+      calls: this.calls,
+      shadowTriangles: this.shadowTriangles,
+      shadowCalls: this.shadowCalls,
+    };
+  }
+
+  /** Retire tout ce qui a été ajouté depuis `mark` (maillages, tampons, exemplaires, compteurs). */
+  rollback(mark: TileMark): void {
+    for (const object of this.group.children.slice(mark.children)) {
+      object.removeFromParent();
+      if (object instanceof BatchedMesh || object instanceof InstancedMesh) object.dispose();
+      else if (object instanceof Mesh && object.userData.fused === true)
+        this.tracker.release(object.geometry as BufferGeometry);
+    }
+    this.instanced.length = mark.instanced;
+    this.batched.length = mark.batched;
+    this.crownSlots.length = 0;
+    this.crownBoxes.length = 0;
+    this.shadowSlots.length = 0;
+    this.triangles = mark.triangles;
+    this.calls = mark.calls;
+    this.shadowTriangles = mark.shadowTriangles;
+    this.shadowCalls = mark.shadowCalls;
+  }
+
   /** Parties effacées en ce moment (contrôle de fuite). */
   fadedCount(): number {
     let count = 0;
@@ -245,7 +446,8 @@ export class TileView {
     this.models.clear();
     // Libère les tampons d'instances; les géométries unité restent au lieu.
     for (const mesh of this.instanced) mesh.dispose();
-    // Un maillage regroupé a sa propre copie des modèles: elle part avec lui.
+    // Un maillage regroupé a sa propre copie des modèles: elle part avec lui. Une végétation
+    // fusionnée a sa géométrie suivie par le `tracker`.
     for (const mesh of this.batched) mesh.dispose();
     this.group.removeFromParent();
     this.group.clear();
@@ -546,65 +748,344 @@ function posePlanting(item: Planting): Matrix4 {
   );
 }
 
+/** Boîte du houppier d'un arbre semé: la largeur réelle du modèle tel qu'il est posé. */
+function crownBox(
+  manifest: DecorManifest,
+  model: string,
+  item: Planting,
+  tree: number,
+): OccluderBox {
+  const size = manifest.models[model]?.size;
+  const half = (Math.max(size?.w ?? 2, size?.d ?? 2) * item.scale) / 2;
+  return {
+    id: String(tree),
+    min: { x: item.x - half, y: item.y, z: item.z - half },
+    max: { x: item.x + half, y: item.y + (size?.h ?? 4) * item.scale, z: item.z + half },
+  };
+}
+
 /**
- * Végétation d'une tuile regroupée (`semis.batch`): un maillage pour tout ce qui se montre (faces
- * cachées retirées, aucune ombre portée), un autre, jamais dessiné, pour toutes les ombres (les
- * versions allégées des arbres, et les souches et buissons dans leur forme entière). Chaque
- * houppier garde son exemplaire effaçable.
+ * Attributs de la végétation regroupée ou fusionnée: ceux des modèles livrés (`decors.ts`), en
+ * flottants. Un modèle exporté autrement y est ramené (`plantForm`).
  */
-function batchPlantings(kit: TileKit, view: TileView, planted: Plantings): void {
-  const look = kit.look ?? HARVEST_LOOK;
-  const manifest = kit.manifest ?? DECOR_MANIFEST;
-  const pitch = look.semis.minPitchDeg ?? null;
-  const shown: { geometry: BufferGeometry; model: string; item: Planting }[] = [];
-  const cast: { geometry: BufferGeometry; item: Planting }[] = [];
+const PLANT_LAYOUT: readonly (readonly [name: string, size: number, fill: number])[] = [
+  ['position', 3, 0],
+  ['normal', 3, 0],
+  // Sans couleur de sommet: blanc, la teinte vient du matériau (comme la couleur par défaut).
+  ['color', 3, 1],
+  // Sans nombres d'encre: zéro, la pièce se tire de la taille (comme une forme unité).
+  ['aInk', 4, 0],
+];
+
+const plantForms = new WeakMap<BufferGeometry, BufferGeometry>();
+
+function conforms(geometry: BufferGeometry): boolean {
+  if (geometry.index === null) return false;
+  if (Object.keys(geometry.attributes).length !== PLANT_LAYOUT.length) return false;
+  return PLANT_LAYOUT.every(([name, size]) => {
+    const attribute = geometry.attributes[name];
+    return (
+      attribute instanceof BufferAttribute &&
+      attribute.itemSize === size &&
+      !attribute.normalized &&
+      attribute.array instanceof Float32Array
+    );
+  });
+}
+
+/**
+ * Un modèle semé dans la disposition commune (`PLANT_LAYOUT`, indexé): un arbre exporté avec des
+ * UV, des couleurs sur quatre nombres ou en entiers, sans normales ou sans index se regroupe et se
+ * fusionne avec les autres au lieu de faire échouer la tuile (revue de code du 2026-12-05, I3).
+ * Les attributs en trop sont laissés. Un modèle déjà conforme est rendu tel quel.
+ */
+export function plantForm(source: BufferGeometry, model: string): BufferGeometry {
+  if (conforms(source)) return source;
+  const known = plantForms.get(source);
+  if (known !== undefined) return known;
+  const points: BufferAttribute | InterleavedBufferAttribute | undefined =
+    source.attributes.position;
+  if (points === undefined || points.itemSize < 3)
+    throw new Error(`modèle semé « ${model} »: pas de positions en trois nombres`);
+  const count = points.count;
+  const out = new BufferGeometry();
+  for (const [name, size, fill] of PLANT_LAYOUT) {
+    const from: BufferAttribute | InterleavedBufferAttribute | undefined = source.attributes[name];
+    if (name === 'normal' && from === undefined) continue;
+    const array = new Float32Array(count * size);
+    for (let i = 0; i < count; i++)
+      for (let k = 0; k < size; k++)
+        array[i * size + k] =
+          from !== undefined && k < from.itemSize ? from.getComponent(i, k) : fill;
+    out.setAttribute(name, new BufferAttribute(array, size));
+  }
+  const index = source.index;
+  if (index !== null) {
+    const kept = new Uint32Array(index.count);
+    for (let i = 0; i < index.count; i++) kept[i] = index.getX(i);
+    out.setIndex(new BufferAttribute(kept, 1));
+  } else {
+    if (count % 3 !== 0)
+      throw new Error(
+        `modèle semé « ${model} »: ${String(count)} sommets sans index, pas des triangles`,
+      );
+    out.setIndex(
+      new BufferAttribute(
+        Uint32Array.from({ length: count }, (_, i) => i),
+        1,
+      ),
+    );
+  }
+  if (out.attributes.normal === undefined) {
+    out.computeVertexNormals();
+  }
+  out.userData = { ...source.userData };
+  out.computeBoundingBox();
+  out.computeBoundingSphere();
+  plantForms.set(source, out);
+  return out;
+}
+
+const compactForms = new WeakMap<BufferGeometry, BufferGeometry>();
+
+/**
+ * La même forme sans les sommets qu'aucun triangle ne garde (après `visibleFaces`): la végétation
+ * fusionnée recopie chaque sommet par exemplaire, inutile d'y porter ceux qu'on ne dessine pas.
+ */
+function compactForm(geometry: BufferGeometry): BufferGeometry {
+  const known = compactForms.get(geometry);
+  if (known !== undefined) return known;
+  const index = geometry.index;
+  const count = geometry.getAttribute('position').count;
+  if (index === null) return geometry;
+  const remap = new Int32Array(count).fill(-1);
+  let kept = 0;
+  for (let i = 0; i < index.count; i++) {
+    const v = index.getX(i);
+    if (remap[v] === -1) remap[v] = kept++;
+  }
+  let out = geometry;
+  if (kept < count) {
+    out = new BufferGeometry();
+    for (const [name, size] of PLANT_LAYOUT) {
+      const from = geometry.getAttribute(name);
+      const array = new Float32Array(kept * size);
+      for (let v = 0; v < count; v++) {
+        const to = remap[v] ?? -1;
+        if (to < 0) continue;
+        for (let k = 0; k < size; k++) array[to * size + k] = from.getComponent(v, k);
+      }
+      out.setAttribute(name, new BufferAttribute(array, size));
+    }
+    const faces = new Uint32Array(index.count);
+    for (let i = 0; i < index.count; i++) faces[i] = remap[index.getX(i)] ?? 0;
+    out.setIndex(new BufferAttribute(faces, 1));
+    out.userData = { ...geometry.userData };
+    out.computeBoundingBox();
+    out.computeBoundingSphere();
+  }
+  compactForms.set(geometry, out);
+  return out;
+}
+
+/** Un exemplaire semé, sa forme prête et le modèle qu'il montre. */
+interface PlantEntry {
+  readonly geometry: BufferGeometry;
+  readonly model: string;
+  readonly item: Planting;
+}
+
+/**
+ * Végétation d'une tuile en deux listes (chemins `fusion` et `lot`): tout ce qui se montre (faces
+ * cachées retirées, aucune ombre portée), et tout ce qui porte les ombres sans se dessiner (les
+ * versions allégées des arbres, et les souches et buissons dans leur forme entière).
+ */
+function plantEntries(
+  kit: TileKit,
+  planted: Plantings,
+  compact: boolean,
+): { shown: PlantEntry[]; cast: PlantEntry[] } {
+  const pitch = (kit.look ?? HARVEST_LOOK).semis.minPitchDeg ?? null;
+  const shown: PlantEntry[] = [];
+  const cast: PlantEntry[] = [];
   for (const { model, twinned, list } of planted.shown.values()) {
     const source = kit.plants?.geometryOf(model) ?? null;
     if (source === null) continue;
-    const geometry = visibleFaces(source, pitch);
+    const whole = plantForm(source, model);
+    const faces = visibleFaces(whole, pitch);
+    const geometry = compact ? compactForm(faces) : faces;
     for (const item of list) {
       shown.push({ geometry, model, item });
       // Sans version allégée pour la porter, la forme entière porte son ombre elle-même.
-      if (!twinned) cast.push({ geometry: source, item });
+      if (!twinned) cast.push({ geometry: whole, model, item });
     }
   }
   for (const { model, list } of planted.casters.values()) {
-    const geometry = kit.plants?.geometryOf(model) ?? null;
-    if (geometry === null) continue;
-    for (const item of list) cast.push({ geometry, item });
+    const source = kit.plants?.geometryOf(model) ?? null;
+    if (source === null) continue;
+    const geometry = plantForm(source, model);
+    for (const item of list) cast.push({ geometry, model, item });
   }
-  const visible = batchOf(
-    view,
-    shown,
-    kit.materials.instanced,
-    'vegetation',
-    false,
-    (mesh, id, { item, model, geometry }) => {
-      if (item.tree === null) return;
-      view.crownSlots[item.tree] = { mesh, slot: id, color: '#ffffff', geometry };
-      // Boîte du houppier: la largeur réelle du modèle tel qu'il est posé.
-      const size = manifest.models[model]?.size;
-      const half = (Math.max(size?.w ?? 2, size?.d ?? 2) * item.scale) / 2;
-      view.crownBoxes[item.tree] = {
-        id: String(item.tree),
-        min: { x: item.x - half, y: item.y, z: item.z - half },
-        max: { x: item.x + half, y: item.y + (size?.h ?? 4) * item.scale, z: item.z + half },
-      };
-    },
-  );
-  // L'ombre est portée par l'autre maillage: celui-ci n'en porte jamais.
-  if (visible !== null) visible.userData.shadowTwin = true;
-  batchOf(view, cast, kit.materials.instanced, 'vegetation-ombre', true);
+  return { shown, cast };
 }
 
-/** Un maillage regroupé: chaque géométrie distincte une fois, un exemplaire par place. */
-function batchOf<T extends { readonly geometry: BufferGeometry; readonly item: Planting }>(
+/**
+ * Végétation d'une tuile fusionnée (chemin `fusion`): un maillage pour tout ce qui se montre, un
+ * autre, jamais dessiné, pour toutes les ombres. Un seul `drawElements` chacun, quel que soit le
+ * pilote. Chaque houppier garde sa plage de sommets, effaçable sans reconstruire.
+ */
+function* fusePlantings(kit: TileKit, view: TileView, planted: Plantings): Generator<void, void> {
+  const manifest = kit.manifest ?? DECOR_MANIFEST;
+  const { shown, cast } = plantEntries(kit, planted, true);
+  const material = kit.materials.instanced;
+  const visible = yield* fuse(view, shown, material, 'vegetation', false, (slot, entry) => {
+    const tree = entry.item.tree;
+    if (tree === null) return;
+    view.crownSlots[tree] = {
+      slot,
+      pose: posePlanting(entry.item).clone(),
+      color: '#ffffff',
+      geometry: entry.geometry,
+    };
+    view.crownBoxes[tree] = crownBox(manifest, entry.model, entry.item, tree);
+  });
+  // L'ombre est portée par l'autre maillage: celui-ci n'en porte jamais.
+  if (visible !== null) visible.userData.shadowTwin = true;
+  yield;
+  yield* fuse(view, cast, material, 'vegetation-ombre', true, (slot, entry) => {
+    if (entry.item.tree !== null) view.shadowSlots[entry.item.tree] = slot;
+  });
+}
+
+const TAU = Math.PI * 2;
+/** Exemplaires recopiés entre deux pauses de la construction. */
+const FUSED_PER_STEP = 32;
+
+/**
+ * Un maillage fusionné: chaque exemplaire recopié à sa place (positions et normales posées), avec
+ * sa pose sur chaque sommet (`aPose`: pied, cap décalé de `FUSED_TURN`; `aPoseScale`: échelle).
+ * Le nuanceur en tire ce qu'une instance tire de sa matrice: vent, numéro de contour, hauteur au
+ * pied; une échelle négative cache l'exemplaire.
+ */
+function* fuse(
   view: TileView,
-  entries: readonly T[],
+  entries: readonly PlantEntry[],
   material: Material,
   name: string,
   shadowOnly: boolean,
-  each?: (mesh: BatchedMesh, id: number, entry: T) => void,
+  each: (slot: FusedSlot, entry: PlantEntry) => void,
+): Generator<void, Mesh | null> {
+  if (entries.length === 0) return null;
+  let vertices = 0;
+  let indices = 0;
+  for (const { geometry } of entries) {
+    vertices += geometry.getAttribute('position').count;
+    indices += geometry.index?.count ?? 0;
+  }
+  const positions = new Float32Array(vertices * 3);
+  const normals = new Float32Array(vertices * 3);
+  const colors = new Float32Array(vertices * 3);
+  const inks = new Float32Array(vertices * 4);
+  const poses = new Float32Array(vertices * 4);
+  const scales = new Float32Array(vertices);
+  const faces = vertices > 65_535 ? new Uint32Array(indices) : new Uint16Array(indices);
+  const flags = new BufferAttribute(scales, 1).setUsage(DynamicDrawUsage);
+  let v = 0;
+  let f = 0;
+  let triangles = 0;
+  for (const [n, entry] of entries.entries()) {
+    const { geometry, item } = entry;
+    const p = geometry.getAttribute('position').array as Float32Array;
+    const q = geometry.getAttribute('normal').array as Float32Array;
+    const count = p.length / 3;
+    const c = Math.cos(item.yaw);
+    const s = Math.sin(item.yaw);
+    const k = item.scale;
+    const turn = (((item.yaw % TAU) + TAU) % TAU) + FUSED_TURN;
+    // Même rotation que l'instance (`setFromAxisAngle` autour de y): x' = x c + z s, z' = z c - x s.
+    for (let i = 0; i < count; i++) {
+      const a = i * 3;
+      const o = (v + i) * 3;
+      const lx = p[a] ?? 0;
+      const ly = p[a + 1] ?? 0;
+      const lz = p[a + 2] ?? 0;
+      positions[o] = item.x + k * (lx * c + lz * s);
+      positions[o + 1] = item.y + k * ly;
+      positions[o + 2] = item.z + k * (lz * c - lx * s);
+      const nx = q[a] ?? 0;
+      const nz = q[a + 2] ?? 0;
+      normals[o] = nx * c + nz * s;
+      normals[o + 1] = q[a + 1] ?? 0;
+      normals[o + 2] = nz * c - nx * s;
+      const w = (v + i) * 4;
+      poses[w] = item.x;
+      poses[w + 1] = item.y;
+      poses[w + 2] = item.z;
+      poses[w + 3] = turn;
+    }
+    colors.set(geometry.getAttribute('color').array, v * 3);
+    inks.set(geometry.getAttribute('aInk').array, v * 4);
+    scales.fill(k, v, v + count);
+    const index = geometry.index?.array ?? [];
+    for (let j = 0; j < index.length; j++) faces[f + j] = (index[j] ?? 0) + v;
+    each(new FusedSlot(flags, v, count, k), entry);
+    v += count;
+    f += index.length;
+    triangles += index.length / 3;
+    if ((n + 1) % FUSED_PER_STEP === 0) yield;
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new BufferAttribute(normals, 3));
+  geometry.setAttribute('color', new BufferAttribute(colors, 3));
+  geometry.setAttribute('aInk', new BufferAttribute(inks, 4));
+  geometry.setAttribute('aPose', new BufferAttribute(poses, 4));
+  geometry.setAttribute('aPoseScale', flags);
+  geometry.setIndex(new BufferAttribute(faces, 1));
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+  const mesh = new Mesh(view.tracker.track(geometry), material);
+  mesh.name = name;
+  mesh.userData.fused = true;
+  mesh.receiveShadow = true;
+  view.count(mesh, triangles, shadowOnly);
+  return mesh;
+}
+
+/**
+ * Végétation d'une tuile regroupée (chemin `lot`): les mêmes deux listes que la fusion, chacune
+ * en un `BatchedMesh` (chaque exemplaire hors du champ écarté, les autres triés d'avant en arrière).
+ * Gardée pour la mesure sur le PC (bascule F9).
+ */
+function batchPlantings(kit: TileKit, view: TileView, planted: Plantings): void {
+  const manifest = kit.manifest ?? DECOR_MANIFEST;
+  const material = kit.materials.batched ?? kit.materials.instanced;
+  const { shown, cast } = plantEntries(kit, planted, false);
+  const visible = batchOf(view, shown, material, 'vegetation', false, (mesh, id, entry) => {
+    const tree = entry.item.tree;
+    if (tree === null) return;
+    view.crownSlots[tree] = {
+      slot: new BatchSlot(mesh, id),
+      pose: posePlanting(entry.item).clone(),
+      color: '#ffffff',
+      geometry: entry.geometry,
+    };
+    view.crownBoxes[tree] = crownBox(manifest, entry.model, entry.item, tree);
+  });
+  if (visible !== null) visible.userData.shadowTwin = true;
+  batchOf(view, cast, material, 'vegetation-ombre', true, (mesh, id, entry) => {
+    if (entry.item.tree !== null) view.shadowSlots[entry.item.tree] = new BatchSlot(mesh, id);
+  });
+}
+
+/** Un maillage regroupé: chaque géométrie distincte une fois, un exemplaire par place. */
+function batchOf(
+  view: TileView,
+  entries: readonly PlantEntry[],
+  material: Material,
+  name: string,
+  shadowOnly: boolean,
+  each: (mesh: BatchedMesh, id: number, entry: PlantEntry) => void,
 ): BatchedMesh | null {
   if (entries.length === 0) return null;
   const ids = new Map<BufferGeometry, number>();
@@ -626,7 +1107,7 @@ function batchOf<T extends { readonly geometry: BufferGeometry; readonly item: P
     const id = mesh.addInstance(ids.get(entry.geometry) ?? 0);
     mesh.setMatrixAt(id, posePlanting(entry.item));
     triangles += triangleCount(entry.geometry);
-    each?.(mesh, id, entry);
+    each(mesh, id, entry);
   }
   mesh.computeBoundingBox();
   mesh.computeBoundingSphere();
@@ -669,6 +1150,99 @@ export function crownBlob(tree: TreeItem): BlobItem {
     rz: tree.crownRadius,
     color: tree.color,
   };
+}
+
+/**
+ * Arbres et buissons semés de la tuile, par le chemin du moment (`vegetationPath`); sans modèles
+ * livrés, troncs et boules.
+ */
+function* vegetation(
+  kit: TileKit,
+  view: TileView,
+  decor: TileDecor,
+  tile: number,
+): Generator<void, void> {
+  const planted =
+    kit.plants === undefined || kit.plants === null ? null : plantings(kit, decor, tile);
+  yield;
+  if (planted === null) {
+    trunksAndBlobs(kit, view, decor);
+    return;
+  }
+  const path = vegetationPath(kit.look ?? HARVEST_LOOK);
+  view.path = path;
+  if (path === 'fusion') yield* fusePlantings(kit, view, planted);
+  else if (path === 'lot') batchPlantings(kit, view, planted);
+  else yield* instancePlantings(kit, view, planted);
+}
+
+/**
+ * Végétation instanciée (chemin `instances`): un maillage par modèle tiré et par morceau de tuile,
+ * un appel de dessin par forme quel que soit le nombre; un morceau hors du champ n'est pas dessiné.
+ */
+function* instancePlantings(
+  kit: TileKit,
+  view: TileView,
+  planted: Plantings,
+): Generator<void, void> {
+  const manifest = kit.manifest ?? DECOR_MANIFEST;
+  const pose = (mesh: InstancedMesh, i: number, item: Planting): void => {
+    mesh.setMatrixAt(i, posePlanting(item));
+    mesh.setColorAt(i, color.set('#ffffff'));
+  };
+  const pitch = (kit.look ?? HARVEST_LOOK).semis.minPitchDeg ?? null;
+  for (const { model, twinned, list } of planted.shown.values()) {
+    const source = kit.plants?.geometryOf(model) ?? null;
+    if (source === null) continue;
+    // Une forme qui porte aussi son ombre la garde entière (la carte d'ombre voit d'en haut).
+    const geometry = twinned ? visibleFaces(source, pitch) : source;
+    const shown = instances(
+      view,
+      geometry,
+      kit.materials.instanced,
+      list.length,
+      model,
+      (mesh, i) => {
+        const item = list[i];
+        if (item === undefined) return;
+        pose(mesh, i, item);
+        if (item.tree === null) return;
+        const placed = posePlanting(item).clone();
+        view.crownSlots[item.tree] = {
+          slot: new InstanceSlot(mesh, i, placed),
+          pose: placed,
+          color: '#ffffff',
+          geometry,
+        };
+        view.crownBoxes[item.tree] = crownBox(manifest, model, item, item.tree);
+      },
+    );
+    if (shown !== null && twinned) shown.userData.shadowTwin = true;
+    // Une forme par étape au fond d'un bois dense (des centaines d'instances chacune).
+    if (list.length > PLANTS_PER_STEP) yield;
+  }
+  yield;
+  // L'ombre des arbres: leur version allégée aux mêmes places, jamais dessinée, rangée par
+  // morceaux plus grands (la carte d'ombre couvre tout le disque vu: moins d'appels).
+  for (const { model, list } of planted.casters.values()) {
+    const geometry = kit.plants?.geometryOf(model) ?? null;
+    if (geometry === null) continue;
+    instances(
+      view,
+      geometry,
+      kit.materials.instanced,
+      list.length,
+      `${model}-ombre`,
+      (mesh, i) => {
+        const item = list[i];
+        if (item === undefined) return;
+        pose(mesh, i, item);
+        if (item.tree !== null)
+          view.shadowSlots[item.tree] = new InstanceSlot(mesh, i, posePlanting(item).clone());
+      },
+      true,
+    );
+  }
 }
 
 /** Construit la tuile par étapes: chaque `yield` rend la main au moteur (budget par image). */
@@ -739,71 +1313,17 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
     if (item !== undefined) putBox(mesh, i, item);
   });
   yield;
-  const planted =
-    kit.plants === undefined || kit.plants === null ? null : plantings(kit, decor, tile);
-  yield;
-  if (planted === null) trunksAndBlobs(kit, view, decor);
-  else if ((kit.look ?? HARVEST_LOOK).semis.batch === true) batchPlantings(kit, view, planted);
-  else {
-    // Un maillage instancié par modèle tiré et par morceau de tuile: un appel de dessin par forme,
-    // quel que soit le nombre, et un bois hors du champ n'est pas dessiné.
-    const pose = (mesh: InstancedMesh, i: number, item: Planting): void => {
-      rotation.setFromAxisAngle(up, item.yaw);
-      matrix.compose(position.set(item.x, item.y, item.z), rotation, scale.setScalar(item.scale));
-      mesh.setMatrixAt(i, matrix);
-      mesh.setColorAt(i, color.set('#ffffff'));
-    };
-    const pitch = (kit.look ?? HARVEST_LOOK).semis.minPitchDeg ?? null;
-    for (const { model, twinned, list } of planted.shown.values()) {
-      const source = kit.plants?.geometryOf(model) ?? null;
-      if (source === null) continue;
-      // Une forme qui porte aussi son ombre la garde entière (la carte d'ombre voit d'en haut).
-      const geometry = twinned ? visibleFaces(source, pitch) : source;
-      const shown = instances(
-        view,
-        geometry,
-        materials.instanced,
-        list.length,
-        model,
-        (mesh, i) => {
-          const item = list[i];
-          if (item === undefined) return;
-          pose(mesh, i, item);
-          if (item.tree === null) return;
-          view.crownSlots[item.tree] = { mesh, slot: i, color: '#ffffff', geometry };
-          // Boîte du houppier: la largeur réelle du modèle tel qu'il est posé.
-          const size = (kit.manifest ?? DECOR_MANIFEST).models[model]?.size;
-          const half = (Math.max(size?.w ?? 2, size?.d ?? 2) * item.scale) / 2;
-          view.crownBoxes[item.tree] = {
-            id: String(item.tree),
-            min: { x: item.x - half, y: item.y, z: item.z - half },
-            max: { x: item.x + half, y: item.y + (size?.h ?? 4) * item.scale, z: item.z + half },
-          };
-        },
-      );
-      if (shown !== null && twinned) shown.userData.shadowTwin = true;
-      // Une forme par étape au fond d'un bois dense (des centaines d'instances chacune).
-      if (list.length > PLANTS_PER_STEP) yield;
-    }
-    yield;
-    // L'ombre des arbres: leur version allégée aux mêmes places, jamais dessinée, rangée par
-    // morceaux plus grands (la carte d'ombre couvre tout le disque vu: moins d'appels).
-    for (const { model, list } of planted.casters.values()) {
-      const geometry = kit.plants?.geometryOf(model) ?? null;
-      if (geometry === null) continue;
-      instances(
-        view,
-        geometry,
-        materials.instanced,
-        list.length,
-        `${model}-ombre`,
-        (mesh, i) => {
-          const item = list[i];
-          if (item !== undefined) pose(mesh, i, item);
-        },
-        true,
-      );
-    }
+  const mark = view.mark();
+  try {
+    yield* vegetation(kit, view, decor, tile);
+  } catch (error) {
+    // Un modèle semé illisible ne prive pas la tuile du reste: elle est montrée sans végétation.
+    view.rollback(mark);
+    view.plantError = error instanceof Error ? error.message : String(error);
+    // eslint-disable-next-line no-console -- vraie panne, relevée par le carnet du SDK
+    console.error(
+      `Tuile ${String(tile)}: végétation non construite, tuile montrée sans elle. ${view.plantError}`,
+    );
   }
   yield;
 
@@ -1132,8 +1652,16 @@ function trunksAndBlobs(kit: TileKit, view: TileView, decor: TileDecor): void {
   );
   for (const [i, tree] of decor.trees.entries()) {
     const blob = crownBlob(tree);
-    if (crowns !== null)
-      view.crownSlots.push({ mesh: crowns, slot: i, color: tree.color, geometry: shapes.blob });
+    if (crowns !== null) {
+      const placed = new Matrix4();
+      crowns.getMatrixAt(i, placed);
+      view.crownSlots.push({
+        slot: new InstanceSlot(crowns, i, placed),
+        pose: placed,
+        color: tree.color,
+        geometry: shapes.blob,
+      });
+    }
     view.crownBoxes.push({
       id: String(i),
       min: { x: blob.x - blob.rx, y: blob.y - blob.ry, z: blob.z - blob.rz },

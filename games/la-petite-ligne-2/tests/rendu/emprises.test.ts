@@ -233,6 +233,7 @@ describe('budget du bois', () => {
           trees: ['fake-tree'],
           bushes: ['fake-bush'],
           chunk: 32,
+          path: 'instances',
           light: light
             ? {
                 state: 'far',

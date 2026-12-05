@@ -1,7 +1,7 @@
 // Budget des tuiles d'Aubrune (technique 3.10), mesuré sur les vraies tuiles: vraie carte, vrais
 // modèles de végétation et de bâtiments, emprises des meubles, comme le moteur les monte.
 // Relevé et décisions: `docs/jeux/jeu-1/refonte/budget-tuiles-2026-12-05.md`.
-import { BatchedMesh, Vector3 } from 'three';
+import { Mesh, Vector3 } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { SHADOW_ONLY } from '../../src/rendu/encre/ombres';
 import type { TileStats } from '../../src/rendu/lieu/grand-lieu';
@@ -40,6 +40,19 @@ describe('budget des tuiles d’Aubrune', () => {
     for (const tile of stats.tiles) expect(tile.shadowCalls).toBeLessThanOrEqual(1);
   });
 
+  it('tient le budget en appels réels au pilote, sans dessin multiple (Direct3D 11)', () => {
+    // Un dessin multiple de N exemplaires compte N: c'est ce que reçoit le pilote du PC.
+    expect(HARVEST_LOOK.semis.path).toBe('fusion');
+    expect(stats.vegetation).toBe('fusion');
+    const over = stats.tiles.filter((t) => t.driverCalls > TILE_SETTINGS.budget.tileCalls);
+    expect(over, JSON.stringify(over)).toEqual([]);
+    expect(stats.worstDriverCalls).toBeLessThanOrEqual(TILE_SETTINGS.budget.tileCalls);
+    for (const tile of stats.tiles) {
+      expect(tile.driverCalls).toBe(tile.calls);
+      expect(tile.driverShadowCalls).toBeLessThanOrEqual(1);
+    }
+  });
+
   it('ne dépasse pas la pire tuile mesurée après allègement (triangles dessinés)', () => {
     const worst = [...stats.tiles].sort((a, b) => b.triangles - a.triangles)[0];
     expect(worst?.triangles ?? 0).toBeLessThanOrEqual(MEASURED_WORST_TRIANGLES);
@@ -50,7 +63,9 @@ describe('budget des tuiles d’Aubrune', () => {
     expect(stats.shadowTriangles).toBeGreaterThan(0);
     let shadow = 0;
     aubrune.place.root.traverse((object) => {
-      if (!(object instanceof BatchedMesh) || object.userData[SHADOW_ONLY] !== true) return;
+      if (!(object instanceof Mesh) || object.userData[SHADOW_ONLY] !== true) return;
+      // Les coques des pièces portent aussi une ombre seule, hors des tuiles.
+      if (object.parent?.name.startsWith('tuile-') !== true) return;
       shadow += 1;
     });
     expect(shadow).toBe(stats.shadowCalls);
