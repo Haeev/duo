@@ -4,6 +4,9 @@ Apprentissages durables et vérifiés. Ni avancement ni secret.
 
 ## Plan d'un lieu et Atelier (2026-12-04, remplace ce qui est dit plus bas de `construire_plan.py` et `assembler_lieu.py`)
 
+- Verrous d'histoire (2026-12-05): l'emprise vient de `emprise` du plan (`lockSites` de `plan-vers-lieu.ts`), le reste du passage se ferme d'une lisière (`closeBeside`). Réduire une emprise révèle ce que les anciens carrés de 7 m masquaient: zones de même acte sans lisière (raccourcis V10, V11), nœud posé sur une limite d'acte (`me`), traversée de deux limites (le gué traverse la zone R). Sonder la grille brute avec un script du scratchpad qui appelle `planToMap` et dessine acte, plein et verrou en caractères; `eprouverVerrous` dit le contournement, `controler_plan.py` les distances de `plan.md` et l'accès aux tronçons.
+- Un champ du rendu ajouté au verrou doit exister dès la carte brute (`planToMap`): les tests (`withAssembly`) la valident par `MapSchema` sans l'assemblage.
+
 - Les scripts Python de composition sont retirés (ADR 0024). Source du plan: `games/la-petite-ligne-2/donnees-src/lieux/<lieu>/plan/`; `pnpm lieu <lieu>` refabrique le lieu (`--verifier`, `--dessins`, `--creer`). On ne modifie jamais à la main `donnees/lieux/<lieu>/carte.json` ni les intérieurs fabriqués.
 - Regarder et poser: `pnpm atelier` (mode d'emploi `outils/atelier/README.md`); contrôler: `pnpm coherence <lieu> [intérieur]`. Règle du manuel: pas de pose rendue sans planche regardée, contrôle sans erreur nouvelle et « pourquoi ».
 - Un lit de 1 x 2 tourné d'un quart (rotation 1 ou 3) doit avoir son centre sur une demi-case dans le sens de la longueur ET entier dans l'autre: `--contre-mur ouest --le-long 3` donne (1; 3), refusé par `controler_plan.py` de `pnpm lieu --verifier` (« posé à cheval »); `--le-long 3.5` donne (1; 3,5). Toujours finir par `pnpm lieu <lieu> --verifier`, pas seulement `pnpm coherence`.

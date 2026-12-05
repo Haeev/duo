@@ -44,10 +44,13 @@ describe('files de modules', () => {
     // devenue l'angle rentrant de sa berge. Le talus n'a plus de module: ses cases sont
     // réservées (ni boîte ni haie), le relief du sol y descend en berge.
     // 230 depuis le 2026-12-04: les deux haies de lisière semées sur le tablier du gué sont parties.
-    expect(count('haie')).toBe(230);
+    // 268 depuis le 2026-12-05: les verrous n'ouvrent plus un carré de 7 m dans la lisière, elle
+    // court jusqu'aux bouts de chaque obstacle (et ferme l'herbe à côté d'un sentier).
+    expect(count('haie')).toBe(268);
     expect(count('talus')).toBe(0);
     // 141 depuis le même jour: le tablier du gué est un rectangle net, quatre cases de berge en moins.
-    expect(layout.reserved.size).toBe(141);
+    // 149 depuis le 2026-12-05: la lisière qui ferme les côtés des obstacles touche l'eau par endroits.
+    expect(layout.reserved.size).toBe(149);
     for (const i of layout.reserved) {
       expect(layout.cells.has(i)).toBe(false);
       expect(layout.covers(i % field.width, Math.floor(i / field.width))).toBe(true);

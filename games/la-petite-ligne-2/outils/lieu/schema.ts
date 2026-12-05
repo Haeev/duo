@@ -184,10 +184,41 @@ export const CheminsSchema = v.strictObject({
       sens: v.exactOptional(Texte),
       leve: Texte,
       objet: Texte,
-      modele: Texte,
+      /** Modèle du catalogue des décors montré fermé (ou nommé dans `modeles_attendus`). */
+      modele: Id,
+      /**
+       * Modèle montré une fois levé (les restes: billes de saule, portail rabattu). Absent:
+       * `<modele>-open`, s'il est au catalogue; `null`: rien ne reste.
+       */
+      modele_ouvert: v.exactOptional(v.nullable(Id)),
+      /**
+       * L'obstacle vu de face (m): `largeur` en travers du passage, `profondeur` le long. C'est
+       * aussi son emprise de collision fermé: on bute contre ce qu'on voit, pas plus large.
+       */
+      emprise: v.strictObject({
+        largeur: v.pipe(Num, v.minValue(1), v.maxValue(16)),
+        profondeur: v.pipe(Num, v.minValue(1), v.maxValue(16)),
+      }),
+      /**
+       * `limite` (défaut): l'obstacle se pose là où chaque arête verrouillée passe d'un acte à
+       * l'autre, adossé à la limite côté fermé. `plan`: centré sur `x`, `y` (l'obstacle est
+       * l'ouvrage entier, un gué ou une passerelle); son emprise doit couvrir la limite.
+       */
+      pied: v.exactOptional(v.picklist(['limite', 'plan'])),
+      /**
+       * Nature du sol sous l'emprise, à la place du tablier d'un ouvrage (les dalles du gué, les
+       * planches d'une passerelle): ce que le modèle montre ne se dessine pas deux fois.
+       */
+      sous: v.exactOptional(Id),
       pas_encore: Texte,
     }),
   ),
+  /**
+   * Liste d'attente: modèles de verrou commandés à l'artiste et pas encore au catalogue des
+   * décors, chacun avec sa raison. Tant qu'il y est, le verrou montre une barrière de repli; un
+   * modèle livré doit en sortir (la fabrication le refuse sinon). Vide quand tout est livré.
+   */
+  modeles_attendus: v.exactOptional(v.record(Id, Pourquoi)),
 });
 
 // ---- dehors/batiments.json

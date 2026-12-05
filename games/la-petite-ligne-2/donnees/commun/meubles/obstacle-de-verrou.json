@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "obstacle-de-verrou",
+  "name": "Obstacle",
+  "model": "fence",
+  "pourquoi": "Tronçon de 2 m de l'obstacle d'un verrou d'histoire, posé par la fabrication du lieu en travers du passage (`verrous` de dehors/chemins.json). Le rendu montre le modèle du verrou (`look` du verrou dans la carte); tant qu'il n'est pas livré, chaque tronçon montre ce module de barrière, de repli. Non solide: c'est l'emprise du verrou qui arrête, la même que ce qu'on voit.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "bricks": [{ "brick": "passage" }],
+  "placement": {
+    "family": "exterieur"
+  }
+}

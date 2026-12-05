@@ -54,23 +54,31 @@ describe('CA-15: aucune zone d’action sans objet visible', () => {
     expect(found).toEqual([]);
   });
 
-  // Écart constaté: les 13 verrous d'histoire d'Aubrune (v1 à v11) ont `object: null`. Fermés,
-  // ils bloquent comme un mur et répondent par une phrase à la touche d'action (`says`), sans
-  // obstacle nommé dans les données. Le rendu les dessine peut-être autrement (barrières de
-  // décor posées à part): cela se vérifie à l'image, pas ici.
-  it.fails(
-    'chaque verrou d’histoire nomme son obstacle visible (`object` non nul, présent sur la carte)',
-    () => {
-      const found: string[] = [];
-      for (const [file, map] of maps) {
-        const m = map as { locks?: Record<string, Json>; objects: Json[] };
-        for (const [id, lock] of Object.entries(m.locks ?? {})) {
-          const visible = m.objects.some((o) => o.id === lock.object);
-          if (!visible)
-            found.push(`${placeOf(file)} verrou ${id}: object ${JSON.stringify(lock.object)}`);
-        }
+  // Les 12 verrous d'Aubrune (v1 à v11 et v2b) reçoivent leurs objets de la fabrication du lieu
+  // (`pnpm lieu`, fiche `obstacle-de-verrou`, brique `passage`): fermés, on vise l'obstacle et il
+  // répond par sa phrase (`says`). L'image se vérifie dans `tests/rendu/verrous.test.ts`.
+  it('chaque verrou d’histoire nomme son obstacle visible (`object` non nul, présent sur la carte)', () => {
+    let locks = 0;
+    const found: string[] = [];
+    for (const [file, map] of maps) {
+      const m = map as { locks?: Record<string, Json>; objects: Json[] };
+      for (const [id, lock] of Object.entries(m.locks ?? {})) {
+        locks += 1;
+        const visible = m.objects.some((o) => o.id === lock.object);
+        if (!visible)
+          found.push(`${placeOf(file)} verrou ${id}: object ${JSON.stringify(lock.object)}`);
+        // Et un modèle à montrer à chacun de ses pieds (repli: la barrière de la fiche).
+        const look = lock.look as { model?: unknown; sites?: { object: unknown }[] } | undefined;
+        if (typeof look?.model !== 'string' || look.model === '')
+          found.push(`${placeOf(file)} verrou ${id}: aucun modèle d’obstacle (look.model)`);
+        for (const site of look?.sites ?? [])
+          if (!m.objects.some((o) => o.id === site.object))
+            found.push(
+              `${placeOf(file)} verrou ${id}: pied sur un objet absent ${String(site.object)}`,
+            );
       }
-      expect(found).toEqual([]);
-    },
-  );
+    }
+    expect(locks).toBeGreaterThanOrEqual(12);
+    expect(found).toEqual([]);
+  });
 });

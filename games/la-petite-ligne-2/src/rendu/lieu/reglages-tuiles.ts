@@ -173,6 +173,10 @@ export const GROUND_LOOKS: Readonly<Record<string, GroundLook>> = {
     approach: { nature: 'rampe-de-gue', cells: 2, over: ['route', 'rue', 'chemin', 'sentier'] },
   },
   'rampe-de-gue': { color: '#a5865f', surface: 'terre', verge: 0.9 },
+  // Sous l'obstacle d'un verrou posé sur un ouvrage (`sous` du verrou): la nappe passe, le
+  // tablier n'est pas dessiné (le modèle du verrou le montre ou le remet). Profils du même nom.
+  'gue-emporte': { color: '#8d8a7c', surface: 'pave', ford: true },
+  'passerelle-nue': { color: '#6f6a5c', surface: 'bois', ford: true },
   eau: { color: '#4d8aa0', surface: 'eau', water: true },
   batiment: { color: '#a59b8c', surface: 'pave' },
   quai: { color: '#cfc4b0', surface: 'pave' },

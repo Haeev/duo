@@ -127,8 +127,8 @@ function check(name: string, profile: ReliefProfile): void {
       !(
         scatter.shrink >= 0 &&
         scatter.shrink <= 0.6 &&
-        scatter.missing >= 0 &&
-        scatter.missing < 0.2
+        // 1: aucune pierre, le fond nu sous l'eau (sous l'obstacle d'un verrou, `gue-emporte`).
+        ((scatter.missing >= 0 && scatter.missing < 0.2) || scatter.missing === 1)
       )
     )
       fail('pierres éparses (`scatter`) hors bornes');

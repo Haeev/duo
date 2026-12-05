@@ -13,6 +13,7 @@ import type { PropDef } from '../donnees/schemas/meuble';
 import type { PlaceState } from '../etat/lieu';
 import type { WorldState } from '../etat/monde';
 import { DECOR_MANIFEST } from '../rendu/lieu/decors-manifeste';
+import { lockShow } from '../rendu/lieu/verrous';
 import { lyingOn, type LyingPose } from '../rendu/personnages/allonge';
 import { CHARACTER_SETTINGS } from '../rendu/personnages/reglages';
 import { seatPose } from '../simulation/habitants/planning';
@@ -941,14 +942,24 @@ const paths: Layer = {
 
 const locks: Layer = {
   id: 'verrous',
-  titre: 'Verrous d’histoire: fermés (rouge) ou levés (vert)',
+  titre: 'Verrous d’histoire: emprise fermée (rouge) ou levée (vert), modèle montré',
   draw(ctx) {
     const { g, seen } = ctx;
     const closed: string[] = [];
     const open: string[] = [];
+    const fallback: string[] = [];
     for (const [id, lock] of Object.entries(ctx.place.map.locks ?? {})) {
       const isOpen = isLockOpen(ctx, id);
       (isOpen ? open : closed).push(id);
+      // Ce que le rendu montre: le modèle du verrou, ou la barrière de repli tant qu'il attend.
+      const show = lockShow(lock);
+      if (lock.look !== undefined && !show.closed) fallback.push(id);
+      const model =
+        lock.look === undefined
+          ? ''
+          : isOpen
+            ? ` · ${show.open ?? 'rien'}`
+            : ` · ${lock.look.model}${show.closed ? '' : ' (repli)'}`;
       for (const r of lock.rects) {
         const box = { x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h };
         if (!overlaps(box, seen)) continue;
@@ -958,13 +969,13 @@ const locks: Layer = {
         rect(ctx, box);
         g.fill();
         g.stroke();
-        label(ctx, `${id} ${isOpen ? 'levé' : 'fermé'}`, r.x + r.w / 2, r.y + r.h / 2, {
+        label(ctx, `${id} ${isOpen ? 'levé' : 'fermé'}${model}`, r.x + r.w / 2, r.y + r.h / 2, {
           color: '#ffffff',
           force: true,
         });
       }
     }
-    return { fermes: closed, leves: open };
+    return { fermes: closed, leves: open, repli: fallback };
   },
 };
 

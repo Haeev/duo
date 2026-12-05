@@ -92,6 +92,7 @@ import { type ModelSource, PlaceScene } from './lieu/lieu';
 import { ChimneySmoke, smokeSources } from './lieu/fumees';
 import { ShopSlateLayer } from './lieu/ardoises-dessin';
 import { buildingStates, mapSignature, mapStates } from './lieu/presents';
+import { LockTransitions } from './lieu/verrous-transition';
 import {
   fenceVolumes,
   fieldVolumes,
@@ -492,6 +493,8 @@ class Engine implements GameRenderer {
   private readonly decoLayer: DecoLayer;
   /** Rebond et poussière à la pose d'un meuble (événement `deco_changed`), chez les deux joueurs. */
   private readonly poseFx: PoseEffects;
+  /** Obstacles des verrous: affaissement et montée des restes à l'ouverture (`lieu/verrous.ts`). */
+  private readonly lockFx: LockTransitions;
   private readonly poseSpot: { -readonly [K in keyof PoseSpot]: PoseSpot[K] } = {
     x: 0,
     y: 0,
@@ -683,7 +686,8 @@ class Engine implements GameRenderer {
     this.scene.add(this.decoLayer.root);
     this.poseFx = new PoseEffects(this.ink !== null);
     this.scene.add(this.poseFx.points);
-    this.characters = (options.characters ?? createStandInCharacters)({
+    this.lockFx = new LockTransitions(options.reducedMotion === true);
+    this.characters =(options.characters ?? createStandInCharacters)({
       root: this.scene,
       playerColors: options.playerColors,
       ink: this.ink,
@@ -1302,6 +1306,7 @@ class Engine implements GameRenderer {
     this.collectHeld(state, view.localIndex());
     this.poseState = state;
     this.poseFx.update(dt, this.poseSpotOf, this.pixelsPerMetre, this.groundAt);
+    this.lockFx.update(dt);
     const signature = dynamicSignature(state);
     // Le meuble tenu et le rebond de pose changent sans que l'état bouge: signature à part, qui
     // ne refait que les volumes dynamiques (pas les états des récoltables ni des bâtiments).
@@ -1323,9 +1328,11 @@ class Engine implements GameRenderer {
       // l'histoire n'a pas encore posés et portes qu'elle tient fermées: lus dans l'état déjà
       // transmis, les mêmes chez l'hôte et chez l'invité.
       if (stateChanged && placeContent !== undefined) {
+        this.lockFx.before(place, look, placeContent);
         place.setStates(
           mapStates(look, placeContent, local, placeStates(look, placeContent, state)),
         );
+        this.lockFx.after(place);
         // Bâtiments à états (volets clos d'une maison vide...): même lecture de la progression.
         this.tiled?.setBuildingStates(buildingStates(look, placeContent));
         this.smoke?.refresh();

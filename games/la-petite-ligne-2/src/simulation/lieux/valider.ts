@@ -4,6 +4,7 @@
  * commerce d'une porte existe. Une faute nomme le lieu et l'élément.
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
+import { lockObjects } from './verrous';
 
 function passageProblem(content: Content, place: PlaceContent, object: string): string | null {
   const found = place.map.objects.find((o) => o.id === object);
@@ -24,10 +25,16 @@ function checkPlace(content: Content, place: PlaceContent, problems: string[]): 
     users.set(object, by);
   };
   for (const [id, lock] of Object.entries(place.map.locks ?? {})) {
-    if (lock.object === null) continue;
-    const problem = passageProblem(content, place, lock.object);
-    if (problem !== null) problems.push(`${at}, verrou ${id}: ${problem}`);
-    claim(lock.object, `verrou ${id}`);
+    if (lock.object === null && lock.also !== undefined)
+      problems.push(`${at}, verrou ${id}: « also » sans objet principal`);
+    for (const object of lockObjects(lock)) {
+      const problem = passageProblem(content, place, object);
+      if (problem !== null) problems.push(`${at}, verrou ${id}: ${problem}`);
+      claim(object, `verrou ${id}`);
+    }
+    for (const site of lock.look?.sites ?? [])
+      if (!lockObjects(lock).includes(site.object))
+        problems.push(`${at}, verrou ${id}: le pied « ${site.object} » n'est pas un objet du verrou`);
   }
   for (const [id, door] of Object.entries(place.map.doors ?? {})) {
     const where = `${at}, porte ${id}`;

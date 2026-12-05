@@ -188,6 +188,35 @@ export type ZoneDef = v.InferOutput<typeof ZoneSchema>;
 export const LockSchema = v.strictObject({
   rects: v.pipe(v.array(RectSchema), v.minLength(1), v.maxLength(8)),
   object: v.nullable(IdSchema),
+  /** Autres objets du même obstacle (ses tronçons, un second pied): visés et levés avec lui. */
+  also: v.exactOptional(v.pipe(v.array(IdSchema), v.minLength(1), v.maxLength(32))),
+  /**
+   * Ce que le rendu montre (`rendu/lieu/verrous.ts`): le modèle du catalogue des décors fermé,
+   * celui des restes une fois levé (`null`: rien), et un pied par emprise (centre au sol, cap
+   * `yaw` en radians: axe long du modèle en travers du passage, façade vers le côté ouvert).
+   * Absent: les objets de la carte se dessinent seuls, sans transition.
+   */
+  look: v.exactOptional(
+    v.strictObject({
+      model: IdSchema,
+      open: v.nullable(IdSchema),
+      sites: v.pipe(
+        v.array(
+          v.strictObject({
+            object: IdSchema,
+            x: FiniteSchema,
+            y: FiniteSchema,
+            yaw: FiniteSchema,
+            rotation: QuarterSchema,
+            width: v.pipe(FiniteSchema, v.minValue(0.5)),
+            depth: v.pipe(FiniteSchema, v.minValue(0.5)),
+          }),
+        ),
+        v.minLength(1),
+        v.maxLength(8),
+      ),
+    }),
+  ),
   opens: v.pipe(v.array(ConditionSchema), v.minLength(1)),
   /** Ce que le joueur voit et ce qui le lève, pour le level designer et le game designer. */
   note: v.optional(TextSchema),

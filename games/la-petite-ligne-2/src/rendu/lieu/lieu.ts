@@ -246,7 +246,7 @@ export class PlaceScene {
     // (sauf un décor flottant, posé à la surface de l'eau).
     const ground = groundOfVolume(volume, this.heightAt, this.waterAt);
     object.position.set(volume.x, volume.base + ground, volume.y);
-    object.rotation.y = (volume.rotation * Math.PI) / 2;
+    object.rotation.y = volume.yaw ?? (volume.rotation * Math.PI) / 2;
     if (volume.scale !== undefined) object.scale.multiplyScalar(volume.scale);
     this.root.add(object);
     const view = new VolumeView(

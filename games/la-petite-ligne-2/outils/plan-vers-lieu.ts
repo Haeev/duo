@@ -39,7 +39,17 @@ const PlanSchema = v.looseObject({
   ),
   verrous: v.record(
     v.string(),
-    v.looseObject({ acte: v.number(), x: Num, y: Num, obstacle: v.string(), leve: v.string() }),
+    v.looseObject({
+      acte: v.number(),
+      x: Num,
+      y: Num,
+      obstacle: v.string(),
+      leve: v.string(),
+      modele: v.string(),
+      modele_ouvert: v.optional(v.nullable(v.string())),
+      emprise: v.looseObject({ largeur: Num, profondeur: Num }),
+      pied: v.optional(v.picklist(['limite', 'plan'])),
+    }),
   ),
   ouvrages: v.array(v.looseObject({ id: v.string(), nature: v.string(), x: Num, y: Num, r: Num })),
   batiments: v.array(
@@ -251,6 +261,243 @@ export function rectsOf(
   return done.sort((a, b) => a.y - b.y || a.x - b.x);
 }
 
+// ---- Verrous: où se pose l'obstacle ----
+
+/** Un rectangle de cases entières. */
+interface CellRect {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+/**
+ * Un obstacle de verrou posé sur son chemin: son emprise de collision (des cases entières), son
+ * pied (centre de l'emprise, au sol) et son cap. `yaw` (radians, rotation autour de la verticale
+ * du rendu) tourne l'axe long du modèle (son x) en travers du passage et sa façade (+z) vers le
+ * côté ouvert, celui d'où l'on arrive; `rotation` est le quart de tour le plus proche.
+ */
+export interface LockSite {
+  readonly rect: CellRect;
+  readonly x: number;
+  readonly y: number;
+  readonly yaw: number;
+  readonly rotation: 0 | 1 | 2 | 3;
+  /** Axe de la carte en travers du passage (celui de la largeur de l'emprise). */
+  readonly across: 'x' | 'y';
+}
+
+/** Cap du modèle dont la façade regarde vers (`ux`, `uy`) (repère de la carte, y au sud). */
+function yawFacing(ux: number, uy: number): { yaw: number; rotation: 0 | 1 | 2 | 3 } {
+  const yaw = Math.atan2(ux, uy);
+  const quarter = (((Math.round(yaw / (Math.PI / 2)) % 4) + 4) % 4) as 0 | 1 | 2 | 3;
+  return { yaw: Math.round(yaw * 1e4) / 1e4, rotation: quarter };
+}
+
+/**
+ * Emprise d'un obstacle adossé à la limite d'acte: `cell` est la première case du côté fermé, le
+ * long du passage de direction (`ux`, `uy`) vers ce côté; `lateral` est la place du passage en
+ * travers. La largeur se centre sur le passage, la profondeur part de la limite vers le côté fermé.
+ */
+function siteAgainst(
+  cell: readonly [number, number],
+  lateral: number,
+  ux: number,
+  uy: number,
+  width: number,
+  depth: number,
+): LockSite {
+  const w = Math.ceil(width - 1e-6);
+  const d = Math.ceil(depth - 1e-6);
+  const alongX = Math.abs(ux) >= Math.abs(uy);
+  const rect: CellRect = alongX
+    ? { x: ux > 0 ? cell[0] : cell[0] - d + 1, y: Math.round(lateral - w / 2), w: d, h: w }
+    : { x: Math.round(lateral - w / 2), y: uy > 0 ? cell[1] : cell[1] - d + 1, w, h: d };
+  return {
+    rect,
+    x: rect.x + rect.w / 2,
+    y: rect.y + rect.h / 2,
+    ...yawFacing(-ux, -uy),
+    across: alongX ? 'y' : 'x',
+  };
+}
+
+/**
+ * Où chaque verrou pose son obstacle. `limite`: à chaque passage d'un acte à l'autre le long de
+ * ses arêtes (le portail et le portillon du moulin en font deux); `plan`: centré sur le point du
+ * verrou, dans l'axe de l'arête verrouillée la plus proche. Sans passage trouvé, au point du verrou.
+ * L'emprise est celle de l'obstacle (`emprise` du plan): fermé, on bute contre ce qu'on voit.
+ */
+function lockSites(
+  plan: Plan,
+  id: string,
+  actAt: (x: number, y: number) => number,
+  nodeAt: (id: string) => readonly [number, number],
+): LockSite[] {
+  const lock = plan.verrous[id];
+  if (lock === undefined) return [];
+  const { largeur, profondeur } = lock.emprise;
+  const edges = plan.aretes.filter((e) => e.verrou === id);
+  const sites: LockSite[] = [];
+  const near = (x: number, y: number): boolean =>
+    sites.some((s) => Math.hypot(s.x - x, s.y - y) < Math.max(largeur, profondeur));
+  // Centré sur le point du verrou ramené sur l'arête verrouillée la plus proche (le milieu du
+  // passage), dans son axe: un ouvrage entier (`plan`), ou un verrou entre deux cases du même acte.
+  const centred = (): LockSite => {
+    let best: { ux: number; uy: number; x: number; y: number; d: number } | null = null;
+    for (const e of edges) {
+      const [ax, ay] = nodeAt(e.a);
+      const [bx, by] = nodeAt(e.b);
+      const len = Math.hypot(bx - ax, by - ay);
+      if (len === 0) continue;
+      const t = Math.max(
+        0,
+        Math.min(1, ((lock.x - ax) * (bx - ax) + (lock.y - ay) * (by - ay)) / (len * len)),
+      );
+      const x = ax + (bx - ax) * t;
+      const y = ay + (by - ay) * t;
+      const d = Math.hypot(lock.x - x, lock.y - y);
+      // Façade vers le nœud du plus petit acte (le côté d'où l'on arrive); à égalité, vers `a`.
+      const sign = actAt(ax, ay) <= actAt(bx, by) ? -1 : 1;
+      if (best === null || d < best.d)
+        best = { ux: (sign * (bx - ax)) / len, uy: (sign * (by - ay)) / len, x, y, d };
+    }
+    const ux = best?.ux ?? 0;
+    const uy = best?.uy ?? 1;
+    const cx = best?.x ?? lock.x;
+    const cy = best?.y ?? lock.y;
+    const alongX = Math.abs(ux) >= Math.abs(uy);
+    const w = Math.ceil(largeur - 1e-6);
+    const d = Math.ceil(profondeur - 1e-6);
+    const rw = alongX ? d : w;
+    const rh = alongX ? w : d;
+    const rect = { x: Math.round(cx - rw / 2), y: Math.round(cy - rh / 2), w: rw, h: rh };
+    return {
+      rect,
+      x: rect.x + rect.w / 2,
+      y: rect.y + rect.h / 2,
+      ...yawFacing(-ux, -uy),
+      across: alongX ? 'y' : 'x',
+    };
+  };
+  if (lock.pied === 'plan') return [centred()];
+  for (const e of edges) {
+    const [ax, ay] = nodeAt(e.a);
+    const [bx, by] = nodeAt(e.b);
+    const len = Math.hypot(bx - ax, by - ay);
+    if (len === 0) continue;
+    const steps = Math.ceil(len * 4);
+    for (let k = 1; k <= steps; k++) {
+      const t0 = (k - 1) / steps;
+      const t1 = k / steps;
+      const before = actAt(ax + (bx - ax) * t0, ay + (by - ay) * t0);
+      const after = actAt(ax + (bx - ax) * t1, ay + (by - ay) * t1);
+      if (before <= 0 || after <= 0 || before === after) continue;
+      // Le côté fermé est celui du plus grand acte; sa première case touche la limite.
+      const closedT = after > before ? t1 : t0;
+      const sign = after > before ? 1 : -1;
+      const px = ax + (bx - ax) * closedT;
+      const py = ay + (by - ay) * closedT;
+      const ux = (sign * (bx - ax)) / len;
+      const uy = (sign * (by - ay)) / len;
+      const alongX = Math.abs(ux) >= Math.abs(uy);
+      const site = siteAgainst(
+        [Math.floor(px), Math.floor(py)],
+        alongX ? py : px,
+        ux,
+        uy,
+        largeur,
+        profondeur,
+      );
+      if (!near(site.x, site.y)) sites.push(site);
+    }
+  }
+  if (sites.length === 0) sites.push(centred());
+  return sites;
+}
+
+/** Largeur d'un tronçon d'obstacle (m): celle de la fiche `obstacle-de-verrou` (2 x 1). */
+export const LOCK_PIECE = 2;
+
+/** Un tronçon d'obstacle de verrou: un objet de la carte (fiche `obstacle-de-verrou`). */
+export interface LockPiece {
+  readonly id: string;
+  /** Rang du pied qu'il compose (`LockSite`). */
+  readonly site: number;
+  readonly x: number;
+  readonly y: number;
+  readonly rotation: 0 | 1 | 2 | 3;
+}
+
+/**
+ * Les tronçons de l'obstacle d'un verrou: un par `LOCK_PIECE` m en travers du passage, pour
+ * qu'on le vise de n'importe quel bout. Le premier de chaque pied est celui du milieu; il porte le
+ * modèle. Noms stables: `verrou-<id>`, puis `verrou-<id>-<pied>-<rang>`.
+ */
+export function lockPieces(
+  id: string,
+  sites: readonly { x: number; y: number; width: number; depth: number; rotation: number }[],
+): LockPiece[] {
+  const out: LockPiece[] = [];
+  sites.forEach((site, s) => {
+    const n = Math.max(1, Math.ceil(site.width / LOCK_PIECE - 1e-6));
+    const offsets = Array.from({ length: n }, (_, k) => (k - (n - 1) / 2) * LOCK_PIECE).sort(
+      (a, b) => Math.abs(a) - Math.abs(b) || a - b,
+    );
+    // Une emprise profonde (un ouvrage entier) a ses tronçons aux deux bouts: on bute contre ce
+    // qu'on voit, d'un côté comme de l'autre.
+    const half = site.depth / 2 - 0.5;
+    const rows = site.depth >= 3 ? [-half, half] : [0];
+    // Le tronçon est long en x (son axe long en travers, comme le modèle): quart pair, en
+    // travers d'un passage nord-sud.
+    const acrossX = site.rotation % 2 === 0;
+    let k = 0;
+    for (const row of rows)
+      for (const offset of offsets) {
+        out.push({
+          id:
+            s === 0 && k === 0 ? `verrou-${id}` : `verrou-${id}-${String(s + 1)}-${String(k + 1)}`,
+          site: s,
+          x: site.x + (acrossX ? offset : row),
+          y: site.y + (acrossX ? row : offset),
+          rotation: (((site.rotation % 4) + 4) % 4) as 0 | 1 | 2 | 3,
+        });
+        k += 1;
+      }
+  });
+  return out;
+}
+
+/** Cases fermées au plus de chaque côté d'un obstacle (au-delà, la fuite est signalée). */
+const CLOSE_REACH = 8;
+
+/**
+ * Ferme d'une lisière, sur chaque rangée de l'emprise et de chaque côté en travers du passage,
+ * les cases franchissables jusqu'au premier plein (`CLOSE_REACH` au plus). Sans plein à portée,
+ * rien n'est fermé de ce côté (le contrôle des fuites le dira).
+ */
+function closeBeside(site: LockSite, ground: Uint8Array, W: number, H: number): void {
+  const { rect, across } = site;
+  const solid = (x: number, y: number): boolean =>
+    x < 0 || y < 0 || x >= W || y >= H || SOLID.has(ground[y * W + x] ?? 0);
+  const rows = across === 'x' ? rect.h : rect.w;
+  for (let k = 0; k < rows; k++)
+    for (const side of [-1, 1]) {
+      const cells: number[] = [];
+      for (let step = 1; step <= CLOSE_REACH; step++) {
+        const x =
+          across === 'x' ? (side < 0 ? rect.x - step : rect.x + rect.w - 1 + step) : rect.x + k;
+        const y =
+          across === 'y' ? (side < 0 ? rect.y - step : rect.y + rect.h - 1 + step) : rect.y + k;
+        if (solid(x, y)) {
+          for (const i of cells) ground[i] = CODE.lisiere;
+          break;
+        }
+        cells.push(y * W + x);
+      }
+    }
+}
+
 // ---- La conversion ----
 
 export interface Options {
@@ -381,57 +628,52 @@ export function planToMap(
     else g = CODE.herbe;
     ground[i] = g;
   }
-  // Verrous: un carré qui couvre largement le chemin verrouillé, posé là où ce chemin passe d'un
-  // acte à l'autre (sinon on contournerait l'obstacle par l'herbe de la zone fermée); à défaut,
-  // à la place du verrou dans le plan.
+  // Verrous: un obstacle là où le chemin verrouillé passe d'un acte à l'autre (sinon on le
+  // contournerait par l'herbe de la zone fermée); à défaut, à la place du verrou dans le plan.
   const locks: Record<string, unknown> = {};
   const lockRects: { x: number; y: number; w: number; h: number }[] = [];
   const actAt = (x: number, y: number): number =>
     x < 0 || y < 0 || x >= W || y >= H ? 0 : (actOf[Math.floor(y) * W + Math.floor(x)] ?? 0);
   for (const [id, lock] of Object.entries(plan.verrous)) {
-    const edges = plan.aretes.filter((e) => e.verrou === id);
-    const side = Math.max(5, ...edges.map((e) => (PATH_WIDTH[e.classe] ?? 2) + 4));
-    // Chaque passage d'un acte à l'autre le long des arêtes verrouillées reçoit son carré
-    // (le portail et le portillon du moulin; la berge qui longe la limite de zone).
-    const centers: (readonly [number, number])[] = [];
-    for (const e of edges) {
-      const [ax, ay] = nodeAt(e.a);
-      const [bx, by] = nodeAt(e.b);
-      const steps = Math.ceil(Math.hypot(bx - ax, by - ay) * 4);
-      for (let k = 1; k <= steps; k++) {
-        const t0 = (k - 1) / steps;
-        const t1 = k / steps;
-        const before = actAt(ax + (bx - ax) * t0, ay + (by - ay) * t0);
-        const after = actAt(ax + (bx - ax) * t1, ay + (by - ay) * t1);
-        // Le carré commence à la limite et s'étend du côté fermé: le pied de l'obstacle reste accessible.
-        const len = Math.hypot(bx - ax, by - ay);
-        const sign = after > before ? 1 : -1;
-        const p = [
-          ax + (bx - ax) * t1 + (((bx - ax) / len) * sign * side) / 2,
-          ay + (by - ay) * t1 + (((by - ay) / len) * sign * side) / 2,
-        ] as const;
-        if (
-          before > 0 &&
-          after > 0 &&
-          before !== after &&
-          centers.every((c) => Math.hypot(c[0] - p[0], c[1] - p[1]) > side / 2)
-        )
-          centers.push(p);
-      }
-    }
-    if (centers.length === 0) centers.push([lock.x, lock.y]);
-    const rects = centers.map((c) => ({
-      x: Math.round(c[0] - side / 2),
-      y: Math.round(c[1] - side / 2),
-      w: side,
-      h: side,
-    }));
+    // L'emprise de chaque obstacle (`lockSites`), adossée à la limite côté fermé: on bute contre
+    // ce qu'on voit. La lisière ferme la limite partout ailleurs.
+    const sites = lockSites(plan, id, actAt, nodeAt);
+    const rects = sites.map((s) => s.rect);
     lockRects.push(...rects);
+    // Ce qui reste du passage de part et d'autre de l'obstacle (l'herbe au bord du sentier, un
+    // coin de limite d'acte) se ferme d'une lisière jusqu'au premier plein: on ne contourne pas
+    // l'obstacle, et ce qui arrête est visible (une haie), pas un mur invisible.
+    for (const s of sites) closeBeside(s, ground, W, H);
+    // Les objets de la carte qui forment l'obstacle (posés par l'assemblage, mêmes noms).
+    const pieces = lockPieces(
+      gameId(id),
+      sites.map((s) => ({
+        ...s,
+        width: s.across === 'x' ? s.rect.w : s.rect.h,
+        depth: s.across === 'x' ? s.rect.h : s.rect.w,
+      })),
+    );
     locks[gameId(id)] = {
       rects,
-      object: null,
+      object: pieces[0]?.id ?? null,
+      ...(pieces.length > 1 ? { also: pieces.slice(1).map((p) => p.id) } : {}),
       opens: [{ type: 'remembered', key: `${options.place}.verrou.${gameId(id)}`, equals: true }],
       note: `${lock.obstacle}. Levé: ${lock.leve}`.slice(0, 400),
+      // Ce que le rendu montre: modèle fermé, modèle levé, et un pied par emprise, porté par le
+      // premier objet de ce pied.
+      look: {
+        model: lock.modele,
+        open: lock.modele_ouvert === undefined ? `${lock.modele}-open` : lock.modele_ouvert,
+        sites: sites.map((s, i) => ({
+          object: pieces.find((p) => p.site === i)?.id ?? '',
+          x: s.x,
+          y: s.y,
+          yaw: s.yaw,
+          rotation: s.rotation,
+          width: s.across === 'x' ? s.rect.w : s.rect.h,
+          depth: s.across === 'x' ? s.rect.h : s.rect.w,
+        })),
+      },
     };
   }
 

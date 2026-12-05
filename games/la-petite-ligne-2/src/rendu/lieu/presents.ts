@@ -11,6 +11,7 @@ import { doorRefusal } from '../../simulation/lieux/portes';
 import { conditionalObjects, isObjectPresent } from '../../simulation/lieux/presents';
 import type { PlaceLook } from '../../simulation/lieux/verrous';
 import { HARVEST_LOOK } from './reglages-recoltes';
+import { lockSignature, lockStates } from './verrous';
 
 /** États montrés d'un meuble de carte selon la progression. */
 export const MAP_STATES = {
@@ -41,7 +42,8 @@ export function mapStates(
     if (door?.object === undefined || door.opens === undefined) continue;
     if (doorRefusal(look, player, door) === LOCKED) states.set(door.object, MAP_STATES.closed);
   }
-  return states;
+  // Obstacles des verrous: levés, absents; fermés, leurs restes absents (`verrous.ts`).
+  return lockStates(look, place, states);
 }
 
 /**
@@ -83,5 +85,5 @@ export function mapSignature(look: PlaceLook, place: PlaceContent, player: Playe
     if (door?.object === undefined || door.opens === undefined) continue;
     h = (h * 31 + (doorRefusal(look, player, door) === LOCKED ? 3 : 4)) | 0;
   }
-  return h;
+  return (h * 31 + lockSignature(look, place)) | 0;
 }
