@@ -633,6 +633,19 @@ export const INK_SETTINGS = {
     hearthRoom: {
       reveal: 0.35,
       depth: 5.1,
+      /**
+       * Redressement du rayon de vue dans l'atelier (N8): fraction de la dérive latérale et de la
+       * plongée de la vraie caméra gardée. À 1, la vue du jeu ne voit que le sol et le piédroit
+       * des deux premiers mètres; plus bas, elle atteint l'enclume et le foyer. La vue de face
+       * (hauteur d'œil) n'en est pas changée.
+       */
+      /**
+       * Courbe de la part du foyer (`on`, 0 à 1) sur la lumière qu'il donne à l'atelier: 1 est
+       * linéaire; plus bas, un foyer couvert (`banked`) garde une lueur lisible. À pleine part,
+       * rien ne change (N14: sans cette courbe, la braise couverte saturait déjà tout le fond).
+       */
+      onCurve: 0.6,
+      peek: { sideways: 0.03, plunge: 0.1 },
       halfWidth: 3.05,
       ceiling: 3.2,
       day: 0.9,
@@ -640,10 +653,10 @@ export const INK_SETTINGS = {
       hearthHeight: 0.85,
       hearthOut: 0.6,
       reach: 0.72,
-      gain: 300,
-      cap: 2.4,
+      gain: 120,
+      cap: 1.5,
       /** Part de l'écart en travers comptée dans la distance au foyer (foyer large). */
-      spread: 0.35,
+      spread: 1,
       coal: [0.6, 0.24] as const,
       banked: 0.22,
       stone: '#8a7e6c',
