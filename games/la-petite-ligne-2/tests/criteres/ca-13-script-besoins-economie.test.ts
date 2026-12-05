@@ -116,16 +116,60 @@ describe.skipIf(!hasPython)('CA-13: refonte_besoins_economie.py contre le cahier
     expect(script).toEqual(cahier);
   });
 
-  // Écart constaté le 2026-12-05: le cahier (4.6) dit que les quatre lignes de la maison viennent du
-  // modèle d'Aubrune (`economie_aubrune.py`, rythme accéléré le 11 novembre), mais le script nommé
-  // par CA-13 garde l'ancien rythme: cuisine 11/7/6 (cahier 6/6/6), chambre 26/16/12
-  // (cahier 12/11/11), troisième pièce 47/28/21 (cahier 22/18/18), étage 83/51/37 (cahier 39/31/31).
-  // Soit le script est mis à jour, soit le critère nomme `economie_aubrune.py` pour ces lignes.
-  // Mise à jour du script bloquée le 2026-12-05: `economie_aubrune.py` ne se lance plus (pièce
-  // `salle-d-eau` absente de sa table d'ouverture) et, sans cette pièce, il sort 6/13/22/39 (tranquille)
-  // et 6/11/19/32 (médian, appliqué), pas les valeurs du cahier: les données ont dérivé depuis.
-  it.fails('4.6: les quatre lignes de la maison sortent du script aux jours du tableau (écart connu)', () => {
-    const { script, cahier } = jours(['Cuisine', 'Chambre', 'Troisième pièce', 'Étage']);
-    expect(script).toEqual(cahier);
+  // Les lignes de la maison et de la salle d'eau viennent d'`economie_aubrune.py` (modèle d'Aubrune), pas
+  // de `refonte_besoins_economie.py`. Le test relance ce script, lit son tableau de l'ordre conseillé par
+  // le jeu (cuisine, salle d'eau, chambre, troisième pièce, étage) et le compare au cahier. Réparé le
+  // 2026-12-05: le script lit la salle d'eau de 120 € et vérifie le rayon tournant dans les données.
+  describe('4.6: la maison, d\'après economie_aubrune.py', () => {
+    const maison = hasPython ? runAubrune() : '';
+
+    it('le script se lance, lit la salle d\'eau (120 €) et contrôle le rayon tournant', () => {
+      expect(maison).toMatch(/\| Salle d'eau \| 120,00 € \|/);
+      expect(maison).toMatch(/Rayons tournants: \d+ lignes dans \d+ commerces, .*: vérifié\./);
+    });
+
+    it('les jours des cinq pièces sont ceux du tableau du cahier', () => {
+      const script = joursDeLaMaison(maison);
+      const cahier = paliersDuCahier();
+      const lignes: Record<string, string> = {
+        cuisine: 'Cuisine',
+        "salle d'eau": "Salle d'eau (120 €, ajoutée le 4 décembre)",
+        chambre: 'Chambre',
+        'troisième pièce': 'Troisième pièce',
+        étage: 'Étage',
+      };
+      for (const [piece, label] of Object.entries(lignes)) {
+        expect(script[piece], piece).toHaveLength(3);
+        expect(script[piece], piece).toEqual(cahier[label]);
+      }
+    });
+
+    it('les jours croissent pièce après pièce et la salle d\'eau tombe entre les jours 8 et 9 (médian)', () => {
+      const script = joursDeLaMaison(maison);
+      for (let i = 0; i < 3; i++) {
+        const suite = ['cuisine', "salle d'eau", 'chambre', 'troisième pièce', 'étage'].map(
+          (p) => script[p]?.[i] ?? Number.NaN,
+        );
+        expect([...suite].sort((a, b) => a - b)).toEqual(suite);
+      }
+      expect(script["salle d'eau"]?.[1]).toBeGreaterThanOrEqual(8);
+      expect(script["salle d'eau"]?.[1]).toBeLessThanOrEqual(9);
+    });
   });
 });
+
+function runAubrune(): string {
+  return execFileSync('python3', ['-I', `${SIMS}economie_aubrune.py`], { encoding: 'utf8', timeout: 30_000 });
+}
+
+/** Le tableau « ordre conseillé » du script: pièce en minuscules -> [tranquille, médian, appliqué]. */
+function joursDeLaMaison(sortie: string): Record<string, number[]> {
+  const debut = sortie.indexOf('## Jours pour payer la maison, ordre conseillé');
+  const result: Record<string, number[]> = {};
+  for (const line of sortie.slice(debut).split('\n').slice(4)) {
+    if (!line.startsWith('|')) break;
+    const [nom, , , ...jours] = line.split('|').slice(1, -1).map((c) => c.trim());
+    if (nom !== undefined) result[nom.toLowerCase()] = jours.map((j) => Number(j.replace('jour ', '')));
+  }
+  return result;
+}

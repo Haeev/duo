@@ -297,46 +297,84 @@ def table_du_detail(periode, part):
     return '\n'.join(lignes)
 
 
-def etapes_de_la_maison():
-    """(pièce, prix en centimes, matériaux achetés en centimes, premier jour possible)."""
-    ouverture = {'cuisine': 5, 'chambre': 11, 'troisieme-piece': 11, 'etage': 11}
+# Premier jour où l'histoire laisse payer chaque pièce (cahier 6.3): la cuisine après la scène du règlement
+# (jour 5), la chambre, la troisième pièce et l'étage après la scène de la trappe (jour 11). La salle d'eau
+# n'a pas de date: le devis de Basile paraît dès la cuisine faite (`requires: cuisine`, aucune étape ne
+# l'exige). Une pièce payante absente de cette table fait échouer le script plutôt que passer en silence.
+OUVERTURE = {'cuisine': 5, 'salle-d-eau': 0, 'chambre': 11, 'troisieme-piece': 11, 'etage': 11}
+# Les deux ordres qui comptent: celui que propose le jeu (le devis de la salle d'eau suit la cuisine) et celui
+# d'un duo qui la laisse pour la fin (rien ne l'exige). Chaque pièce garde ses `requires` (chambre, puis
+# troisième pièce, puis étage).
+ORDRES = {
+    "conseillé (salle d'eau juste après la cuisine)": ['cuisine', 'salle-d-eau', 'chambre', 'troisieme-piece', 'etage'],
+    "salle d'eau en dernier": ['cuisine', 'chambre', 'troisieme-piece', 'etage', 'salle-d-eau'],
+}
+
+
+def etapes_de_la_maison(ordre):
+    """(identifiant, nom, prix en centimes, matériaux achetés en centimes, premier jour possible), dans l'ordre
+    donné. Prix et matériaux sont lus dans la fiche de la maison, jamais écrits ici."""
+    pieces = {p['id']: p for p in MAISON['rooms']}
+    for ident, piece in pieces.items():
+        if sum(e['cost'] for e in piece['stages']) > 0 and ident not in OUVERTURE:
+            raise KeyError("pièce payante sans date d'ouverture dans OUVERTURE: %s" % ident)
     out = []
-    for piece in MAISON['rooms']:
+    for ident in ordre:
+        piece = pieces[ident]
         prix = sum(e['cost'] for e in piece['stages'])
-        if prix == 0:
-            continue
         achats = sum((prix_d_achat(m['item']) or 0) * m['count'] for e in piece['stages'] for m in e['materials'])
-        out.append((piece['name'], prix, achats, ouverture[piece['id']]))
+        out.append((ident, piece['name'], prix, achats, OUVERTURE[ident]))
     return out
 
 
-def jours_de_la_maison(part, part_au_coffre=0.5):
-    """Jour où chaque étape est payée: la moitié du revenu net va au coffre commun (hypothèse du cahier)."""
+def jours_de_la_maison(part, ordre, part_au_coffre=0.5):
+    """Jour où chaque étape est payée: la moitié du revenu net va au coffre commun (hypothèse du cahier).
+    Plusieurs étapes se paient le même jour si le coffre suffit (le jeu ne l'interdit pas)."""
     coffre, jour, paye = 0.0, 0, []
-    a_payer = etapes_de_la_maison()
+    a_payer = etapes_de_la_maison(ordre)
     cuisine = False
     while a_payer and jour < 400:
         jour += 1
         periode = next(p for p in PERIODES if p['jours'][0] <= jour <= p['jours'][1])
         revenu, repas, _ = journee(periode, part, cuisine)
         coffre += part_au_coffre * max(0.0, revenu - repas)
-        nom, prix, achats, des_le = a_payer[0]
-        if jour >= des_le and coffre >= prix + achats:
+        while a_payer and jour >= a_payer[0][4] and coffre >= a_payer[0][2] + a_payer[0][3]:
+            ident, _, prix, achats, _ = a_payer.pop(0)
             coffre -= prix + achats
-            paye.append((nom, jour))
-            a_payer.pop(0)
-            cuisine = True
+            paye.append((ident, jour))
+            cuisine = cuisine or ident == 'cuisine'
     return paye
 
 
-def table_de_la_maison():
-    etapes = etapes_de_la_maison()
-    par_profil = [dict(jours_de_la_maison(part)) for _, part in PROFILS]
+def table_de_la_maison(ordre):
+    par_profil = [dict(jours_de_la_maison(part, ordre)) for _, part in PROFILS]
     lignes = ['| Étape | Prix | Matériaux achetés | ' + ' | '.join(n for n, _ in PROFILS) + ' |', '|---|---|---|---|---|---|']
-    for nom, prix, achats, _ in etapes:
-        jours = ' | '.join('jour %d' % p[nom] if nom in p else 'au-delà de 400' for p in par_profil)
+    for ident, nom, prix, achats, _ in etapes_de_la_maison(ordre):
+        jours = ' | '.join('jour %d' % p[ident] if ident in p else 'au-delà de 400' for p in par_profil)
         lignes.append('| %s | %s € | %s € | %s |' % (nom, euros(prix), euros(achats), jours))
     return '\n'.join(lignes)
+
+
+def controle_du_rayon_tournant():
+    """Le rayon tournant (`rotating`) change chaque jour et n'est jamais garanti: le modèle n'achète que dans
+    les rayons fixes (`sells`). Ce contrôle liste les lignes tournantes qui vendent, moins cher que le rayon
+    fixe, un objet que le modèle achète (graines, ration des poules, pain, matériaux de la maison). Si la liste
+    n'est pas vide, le modèle sous-estime l'économie possible et doit lire ces prix."""
+    achetes = {POULE['food'], 'pain'} | {c['seed'] for c in CULTURES.values()}
+    for piece in MAISON['rooms']:
+        for etape in piece['stages']:
+            achetes |= {m['item'] for m in etape['materials']}
+    fixes = {}
+    for c in COMMERCES.values():
+        for ligne in c['sells']:
+            fixes[ligne['item']] = min(fixes.get(ligne['item'], 10 ** 9), ligne['price'])
+    total, moins_chers = 0, []
+    for c in COMMERCES.values():
+        for ligne in c.get('rotating', {}).get('lines', []):
+            total += 1
+            if ligne['item'] in achetes and ligne['price'] < fixes.get(ligne['item'], 10 ** 9):
+                moins_chers.append('%s chez %s' % (ligne['item'], c['name']))
+    return total, moins_chers
 
 
 SAISONS = [('printemps', 'spring'), ('été', 'summer'), ('automne', 'autumn'), ('hiver', 'winter')]
@@ -376,7 +414,13 @@ def main():
     print('## Acte 3, duo médian, saison par saison (potager de saison)\n\n' + table_des_saisons() + '\n')
     for periode in PERIODES:
         print('## Détail, duo médian, %s, cuisine achetée si possible\n\n%s\n' % (periode['nom'], table_du_detail(periode, 0.40)))
-    print('## Jours pour payer la maison (moitié du revenu net au coffre commun)\n\n' + table_de_la_maison() + '\n')
+    for nom, ordre in ORDRES.items():
+        print('## Jours pour payer la maison, ordre %s (moitié du revenu net au coffre commun)\n\n%s\n'
+              % (nom, table_de_la_maison(ordre)))
+    total, moins_chers = controle_du_rayon_tournant()
+    print('Rayons tournants: %d lignes dans %d commerces, aucune vendue moins cher que le rayon fixe pour ce que le '
+          'modèle achète: %s.\n' % (total, sum(1 for c in COMMERCES.values() if 'rotating' in c),
+                                    'ERREUR, à lire: ' + ', '.join(moins_chers) if moins_chers else 'vérifié'))
     print('## Pommes des arbres de la carte, par saison (hors revenu ci-dessus)\n\n' + table_des_pommes() + '\n')
     plafonds = sum(c.get('dailyBuyCap', 0) for c in COMMERCES.values())
     print('Plafond de rachat de tous les commerçants réunis: %s € par jour.' % euros(plafonds))

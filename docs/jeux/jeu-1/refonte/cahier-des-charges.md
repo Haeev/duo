@@ -327,16 +327,16 @@ Résultats de la simulation relancée en euros (deux joueurs, la moitié des gai
 | Cuisine | 6 | 6 | 6 |
 | 3 outils améliorés par joueur | 16 | 9 | 7 |
 | Sac de 10 pour chaque joueur | 23 | 14 | 11 |
-| Salle d'eau (120 €, ajoutée le 4 décembre) | non recalculé | non recalculé | 11 |
-| Chambre | non recalculé | non recalculé | 13 |
-| Troisième pièce | non recalculé | non recalculé | 21 |
-| Étage | 42 | non recalculé | 34 |
+| Salle d'eau (120 €, ajoutée le 4 décembre) | 9 | 8 | 8 |
+| Chambre | 15 | 13 | 13 |
+| Troisième pièce | 25 | 21 | 21 |
+| Étage | 42 | 34 | 34 |
 
-Durées recalculées le 5 décembre pour le joueur appliqué, avec la salle d'eau et le rayon tournant des commerces du 4 décembre (décision du client, Q55: on garde le jeu tel qu'il est et le cahier suit); le duo tranquille ne reçoit que son étage (jour 42), les autres cases des colonnes tranquille et médian attendent un nouveau calcul. Les anciennes durées (chambre 11 ou 12, troisième pièce 18 à 22, étage 31 à 39) ne valent plus. Les prix (150, 300, 450 et 800 €) ne changent pas.
+Durées de la maison calculées le 5 décembre par `economie_aubrune.py` (réparé le jour même: il lit les prix et les rayons dans les données du jeu, salle d'eau de 120 € et rayon tournant des commerces compris), dans l'ordre que propose le jeu: cuisine, puis salle d'eau (le devis de Basile suit la cuisine), chambre, troisième pièce, étage. La salle d'eau n'est exigée par aucune étape: payée en dernier, elle avance la chambre au jour 11 (médian, appliqué) ou 13 (tranquille) et l'étage au jour 32 (médian, appliqué) ou 39 (tranquille); le détail est dans `economie-aubrune.md`. Décision du client (Q55): on garde le jeu tel qu'il est et le cahier suit. Les anciennes durées (chambre 11 ou 12, troisième pièce 18 à 22, étage 31 à 39) ne valent plus. Les prix (150, 300, 450 et 800 €) ne changent pas.
 
-Rythme de la maison accéléré le 11 novembre, à la demande du client (« la maison trop lente »): rachats et plafonds des commerçants d'Aubrune relevés, prix des pièces inchangés. Les quatre lignes de la maison viennent du modèle d'Aubrune (`docs/jeux/jeu-1/simulations/economie_aubrune.py`, détail dans `economie-aubrune.md`), les lignes du sac et des outils de l'ancien modèle. La cuisine ne s'achète qu'après la scène du règlement (jour 5) et la chambre après celle de la trappe (jour 11): la cuisine arrive au plus tôt (jour 6); la chambre, qui passe après la salle d'eau, arrive au jour 13 pour un joueur appliqué.
+Rythme de la maison accéléré le 11 novembre, à la demande du client (« la maison trop lente »): rachats et plafonds des commerçants d'Aubrune relevés, prix des pièces inchangés. Les quatre lignes de la maison viennent du modèle d'Aubrune (`docs/jeux/jeu-1/simulations/economie_aubrune.py`, détail dans `economie-aubrune.md`), les lignes du sac et des outils de l'ancien modèle. La cuisine ne s'achète qu'après la scène du règlement (jour 5) et la chambre après celle de la trappe (jour 11): la cuisine arrive au plus tôt (jour 6); la chambre, qui passe après la salle d'eau, arrive aux jours 13 (médian, appliqué) et 15 (tranquille).
 
-Lecture: le sac agrandit surtout le confort (moins d'allers-retours), ce sont les outils qui augmentent le revenu. Les trois duos ont leur cuisine au jour 6, avant le pot-au-feu de l'acte 3 qui la demande (6.3), et leur étage entre les jours 34 et 42 (joueur appliqué, duo tranquille), au cours de la troisième saison (14 jours par saison): la maison reste un but au long cours, y compris quand on revient à Aubrune depuis un autre lieu. Le passage à l'euro divise tous les montants par dix sans changer les rapports: les jours du tableau sont les mêmes qu'en version 0.1. Le modèle est grossier (revenu moyen par pile, pas de fêtes ni de commandes du samedi): à recaler au jalon J2.
+Lecture: le sac agrandit surtout le confort (moins d'allers-retours), ce sont les outils qui augmentent le revenu. Les trois duos ont leur cuisine au jour 6, avant le pot-au-feu de l'acte 3 qui la demande (6.3), et leur étage entre les jours 34 et 42 (duos médian et appliqué: 34; tranquille: 42), au cours de la troisième saison (14 jours par saison): la maison reste un but au long cours, y compris quand on revient à Aubrune depuis un autre lieu. Le passage à l'euro divise tous les montants par dix sans changer les rapports: les jours du tableau sont les mêmes qu'en version 0.1. Le modèle est grossier (revenu moyen par pile, pas de fêtes ni de commandes du samedi): à recaler au jalon J2.
 
 ### 4.7 Activités
 
@@ -870,6 +870,7 @@ Signalements au manager (création originale): le babil est un procédé de genr
 | 2026-12-05 | 0.4 | 14.1: décisions D11 à D16 ajoutées (encré, actes 2 et 3, q30 à q33, dont l'accordage gardé contre la recommandation) | client, game-designer |
 | 2026-12-05 | 0.4.1 | 4.6 et 4.9: le besoin du jour sur ardoise (sept commerces, `2e57f7ef`, `d5be9b38`) et le souvenir de tenue (huit habitants, `cf4ce70f`) sont construits, plus seulement prévus; 4.11: texte d'aide de `duo-game.json` corrigé (la partie ne repart plus de zéro, plancher de format à 1); note de correction du choix de genre ajoutée à `reponses-client-2026-11-10.md`; en-tête passé en 0.4.1 | game-designer (mise en conformité), preuves: `86d10722`, `50477848`, `54fc431d` |
 | 2026-12-05 | 0.4.2 | 4.6: durées de la maison mises à jour (cuisine jour 6, salle d'eau jour 11, chambre jour 13, troisième pièce jour 21, étage jour 34, jusqu'au 42), prix inchangés; économie-aubrune.md alignée | client (q55), game-designer |
+| 2026-12-05 | 0.4.2 | 4.6: durées de la maison recalculées par `economie_aubrune.py` réparé, tranquille et médian comprises (salle d'eau 9, 8, 8; chambre 15, 13, 13; troisième pièce 25, 21, 21; étage 42, 34, 34); la salle d'eau est au jour 8 et non 11 pour le duo médian; prix et jeu inchangés | client (q55), game-designer |
 | 2026-12-05 | 0.4.2 | 4.5, 14.2 (Q12): la pierre à aiguiser n'est plus vendue, la meule de la forge (2 €) reste le seul endroit où l'on répare | client (q51) |
 | 2026-12-05 | 0.4.2 | 4.4, 9, 14.2 (Q13): petit signe « pff » dessiné au-dessus de la tête de l'habitant qui fait la remarque | client (q52) |
 | 2026-12-05 | 0.4.2 | 1, 12 (CA-36): le mot « fantôme » reste à Aubrune pour des rumeurs démenties, aucun fantôme n'apparaît avant la fin de l'acte 3 | client (q53) |
