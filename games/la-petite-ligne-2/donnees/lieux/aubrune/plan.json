@@ -46,9 +46,11 @@
         [178, 130.35],
         [168, 130.72],
         [168, 125.32],
+        [167, 125.32],
+        [167, 126],
         [146, 126.5]
       ],
-      "surface_m2": 8817
+      "surface_m2": 8824
     },
     "R": {
       "nom": "La rivière et le bief",
@@ -63,6 +65,8 @@
         [134, 126],
         [142, 126],
         [146, 126.5],
+        [167, 126],
+        [167, 125.32],
         [168, 125.32],
         [168, 130.72],
         [178, 130.35],
@@ -91,7 +95,7 @@
         [36, 156.5],
         [0, 160.5]
       ],
-      "surface_m2": 5319
+      "surface_m2": 5312
     },
     "V": {
       "nom": "La voie jusqu'au poste d'aiguillage",
@@ -183,7 +187,9 @@
         [336, 66],
         [350, 56],
         [360, 50],
-        [360, 32],
+        [360, 35],
+        [357, 35],
+        [357, 32],
         [356, 32],
         [356, 37],
         [352, 37],
@@ -201,7 +207,7 @@
         [384, 100],
         [296, 100]
       ],
-      "surface_m2": 4632
+      "surface_m2": 4641
     }
   },
   "eaux": [
@@ -3053,7 +3059,9 @@
       { "de": [178, 133], "a": [178, 130.35], "voisin": "R", "habillage": "riviere" },
       { "de": [178, 130.35], "a": [168, 130.72], "voisin": "R", "habillage": "riviere" },
       { "de": [168, 130.72], "a": [168, 125.32], "voisin": "R", "habillage": "riviere" },
-      { "de": [168, 125.32], "a": [146, 126.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [168, 125.32], "a": [167, 125.32], "voisin": "R", "habillage": "riviere" },
+      { "de": [167, 125.32], "a": [167, 126], "voisin": "hors", "habillage": "haie" },
+      { "de": [167, 126], "a": [146, 126.5], "voisin": "R", "habillage": "riviere" },
       { "de": [146, 126.5], "a": [146, 100.5], "voisin": "M", "habillage": "cloture" }
     ],
     "R": [
@@ -3065,7 +3073,9 @@
       { "de": [130, 125.5], "a": [134, 126], "voisin": "M", "habillage": "cloture" },
       { "de": [134, 126], "a": [142, 126], "voisin": "M", "habillage": "cloture" },
       { "de": [142, 126], "a": [146, 126.5], "voisin": "M", "habillage": "cloture" },
-      { "de": [146, 126.5], "a": [168, 125.32], "voisin": "B", "habillage": "haie" },
+      { "de": [146, 126.5], "a": [167, 126], "voisin": "B", "habillage": "haie" },
+      { "de": [167, 126], "a": [167, 125.32], "voisin": "B", "habillage": "haie" },
+      { "de": [167, 125.32], "a": [168, 125.32], "voisin": "B", "habillage": "haie" },
       { "de": [168, 125.32], "a": [168, 130.72], "voisin": "B", "habillage": "haie" },
       { "de": [168, 130.72], "a": [178, 130.35], "voisin": "B", "habillage": "haie" },
       { "de": [178, 130.35], "a": [178, 133], "voisin": "B", "habillage": "haie" },
@@ -3167,8 +3177,10 @@
       { "de": [296, 66], "a": [336, 66], "voisin": "hors", "habillage": "talus" },
       { "de": [336, 66], "a": [350, 56], "voisin": "hors", "habillage": "talus" },
       { "de": [350, 56], "a": [360, 50], "voisin": "hors", "habillage": "talus" },
-      { "de": [360, 50], "a": [360, 32], "voisin": "hors", "habillage": "talus" },
-      { "de": [360, 32], "a": [356, 32], "voisin": "hors", "habillage": "talus" },
+      { "de": [360, 50], "a": [360, 35], "voisin": "hors", "habillage": "talus" },
+      { "de": [360, 35], "a": [357, 35], "voisin": "hors", "habillage": "talus" },
+      { "de": [357, 35], "a": [357, 32], "voisin": "hors", "habillage": "talus" },
+      { "de": [357, 32], "a": [356, 32], "voisin": "hors", "habillage": "talus" },
       { "de": [356, 32], "a": [356, 37], "voisin": "hors", "habillage": "talus" },
       { "de": [356, 37], "a": [352, 37], "voisin": "hors", "habillage": "talus" },
       { "de": [352, 37], "a": [352, 40], "voisin": "hors", "habillage": "talus" },
