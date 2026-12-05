@@ -1,0 +1,250 @@
+{
+ "titre": "meubles choisis (tabouret-miel, tabouret-sauge, table-de-chevet-miel, table-de-chevet-sauge, etagere-miel, etagere-sauge, coffre-a-linge-miel, coffre-a-linge-sauge)",
+ "mode": "planche",
+ "pxParMetre": 100,
+ "vue": {
+  "lacet": 18,
+  "hauteur": 24
+ },
+ "taille": {
+  "largeur": 1520,
+  "hauteur": 954
+ },
+ "cases": [
+  {
+   "type": "tabouret-miel",
+   "vue": "Tabouret miel",
+   "cadre": {
+    "x": 0,
+    "y": 86,
+    "w": 380,
+    "h": 330
+   },
+   "modele": {
+    "x0": 172.601,
+    "y0": 280.467,
+    "x1": 216.219,
+    "y1": 340.779
+   },
+   "temoins": [
+    "0: assis à 0.46 m",
+    "1: debout"
+   ],
+   "ancres": [
+    "emprise 1x1",
+    "modèle 0,34 m x 0,36 m x 0,46 m",
+    "façade au sud",
+    "usage front",
+    "usage back",
+    "usage left",
+    "usage right",
+    "assise 0,46 m (dessus, 1 place(s))",
+    "règles 2 m et 1 m"
+   ],
+   "constats": 0
+  },
+  {
+   "type": "tabouret-sauge",
+   "vue": "Tabouret sauge",
+   "cadre": {
+    "x": 380,
+    "y": 86,
+    "w": 380,
+    "h": 330
+   },
+   "modele": {
+    "x0": 552.601,
+    "y0": 280.467,
+    "x1": 596.219,
+    "y1": 340.779
+   },
+   "temoins": [
+    "0: assis à 0.46 m",
+    "1: debout"
+   ],
+   "ancres": [
+    "emprise 1x1",
+    "modèle 0,34 m x 0,36 m x 0,46 m",
+    "façade au sud",
+    "usage front",
+    "usage back",
+    "usage left",
+    "usage right",
+    "assise 0,46 m (dessus, 1 place(s))",
+    "règles 2 m et 1 m"
+   ],
+   "constats": 0
+  },
+  {
+   "type": "table-de-chevet-miel",
+   "vue": "Table de chevet miel",
+   "cadre": {
+    "x": 760,
+    "y": 86,
+    "w": 380,
+    "h": 330
+   },
+   "modele": {
+    "x0": 922.221,
+    "y0": 248.381,
+    "x1": 986.598,
+    "y1": 346.372
+   },
+   "temoins": [
+    "1: debout"
+   ],
+   "ancres": [
+    "emprise 1x1",
+    "modèle 0,48 m x 0,61 m x 0,75 m",
+    "façade au sud",
+    "plateau 0,75 m (0,45 m x 0,55 m)",
+    "règles 2 m et 1 m"
+   ],
+   "constats": 0
+  },
+  {
+   "type": "table-de-chevet-sauge",
+   "vue": "Table de chevet sauge",
+   "cadre": {
+    "x": 1140,
+    "y": 86,
+    "w": 380,
+    "h": 330
+   },
+   "modele": {
+    "x0": 1302.221,
+    "y0": 248.381,
+    "x1": 1366.598,
+    "y1": 346.372
+   },
+   "temoins": [
+    "1: debout"
+   ],
+   "ancres": [
+    "emprise 1x1",
+    "modèle 0,48 m x 0,61 m x 0,75 m",
+    "façade au sud",
+    "plateau 0,75 m (0,45 m x 0,55 m)",
+    "règles 2 m et 1 m"
+   ],
+   "constats": 0
+  },
+  {
+   "type": "etagere-miel",
+   "vue": "Étagère miel",
+   "cadre": {
+    "x": 0,
+    "y": 520,
+    "w": 380,
+    "h": 330
+   },
+   "modele": {
+    "x0": 147.156,
+    "y0": 620.871,
+    "x1": 241.664,
+    "y1": 777.934
+   },
+   "temoins": [
+    "1: debout"
+   ],
+   "ancres": [
+    "dégagement front 1 m",
+    "emprise 1x1",
+    "modèle 0,88 m x 0,35 m x 1,45 m",
+    "façade au sud",
+    "usage front",
+    "règles 2 m et 1 m"
+   ],
+   "constats": 0
+  },
+  {
+   "type": "etagere-sauge",
+   "vue": "Étagère sauge",
+   "cadre": {
+    "x": 380,
+    "y": 520,
+    "w": 380,
+    "h": 330
+   },
+   "modele": {
+    "x0": 527.156,
+    "y0": 620.871,
+    "x1": 621.664,
+    "y1": 777.934
+   },
+   "temoins": [
+    "1: debout"
+   ],
+   "ancres": [
+    "dégagement front 1 m",
+    "emprise 1x1",
+    "modèle 0,88 m x 0,35 m x 1,45 m",
+    "façade au sud",
+    "usage front",
+    "règles 2 m et 1 m"
+   ],
+   "constats": 0
+  },
+  {
+   "type": "coffre-a-linge-miel",
+   "vue": "Coffre à linge miel",
+   "cadre": {
+    "x": 760,
+    "y": 520,
+    "w": 380,
+    "h": 330
+   },
+   "modele": {
+    "x0": 906.052,
+    "y0": 698.633,
+    "x1": 1002.768,
+    "y1": 780.381
+   },
+   "temoins": [
+    "1: debout"
+   ],
+   "ancres": [
+    "dégagement front 1 m",
+    "emprise 1x1",
+    "modèle 0,86 m x 0,48 m x 0,57 m",
+    "façade au sud",
+    "usage front",
+    "plateau 0,66 m (0,86 m x 0,48 m)",
+    "règles 2 m et 1 m"
+   ],
+   "constats": 0
+  },
+  {
+   "type": "coffre-a-linge-sauge",
+   "vue": "Coffre à linge sauge",
+   "cadre": {
+    "x": 1140,
+    "y": 520,
+    "w": 380,
+    "h": 330
+   },
+   "modele": {
+    "x0": 1286.052,
+    "y0": 698.633,
+    "x1": 1382.768,
+    "y1": 780.381
+   },
+   "temoins": [
+    "1: debout"
+   ],
+   "ancres": [
+    "dégagement front 1 m",
+    "emprise 1x1",
+    "modèle 0,86 m x 0,48 m x 0,57 m",
+    "façade au sud",
+    "usage front",
+    "plateau 0,66 m (0,86 m x 0,48 m)",
+    "règles 2 m et 1 m"
+   ],
+   "constats": 0
+  }
+ ],
+ "alertes": [],
+ "images": 31,
+ "duree": 5637
+}
