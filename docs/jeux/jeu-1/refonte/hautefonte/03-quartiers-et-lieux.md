@@ -1,6 +1,6 @@
 # Hautefonte: quartiers et lieux
 
-Auteur: game-designer, 2026-12-04. Liste raisonnée pour le level-designer, qui la mettra en plan (le plan avant le volume: `CLAUDE.md`, « Cohérence du monde »). Pas de carte dessinée ici. Les distances sont des **ordres de grandeur à marche normale** (1,5 m/s, soit 90 m par minute), à confirmer au plan. Hautefonte est **un seul lieu** du jeu, sur une grille de 512 m dont chaque machine charge les tuiles autour de son joueur (ADR 0022, qui remplace le budget de 128 m par quartier): les quatre quartiers en sont des **zones**, pas des lieux chargés à part, et les deux joueurs peuvent être dans deux zones à la fois (correspondances, filatures). On passe d'une zone à l'autre **par le tramway** ou par l'un des deux **passages à pied** décrits en 3.
+Auteur: game-designer, 2026-12-04. Liste raisonnée pour le level-designer, qui la mettra en plan (le plan avant le volume: `CLAUDE.md`, « Cohérence du monde »). Pas de carte dessinée ici. Les distances sont celles du **plan** (`hautefonte/plan/plan.md`, section 6, recalées le 2026-12-05). **Règle de lecture:** la marche est de 1,5 m/s, soit 90 m par minute **réelle**; or une heure de jeu dure 125 secondes réelles, donc **une minute de jeu = 2,1 s réelles = 3,1 m de marche**. Toute distance à pied est donc écrite ici en trois valeurs: **mètres, temps réel, temps de jeu** (une rue de 60 m coûte 40 s réelles, soit 19 minutes de jeu). Les anciennes « minutes à pied » de ce fichier étaient des minutes de jeu prises pour des minutes réelles: elles sont remplacées. Hautefonte est **un seul lieu** du jeu, sur une grille de 512 m dont chaque machine charge les tuiles autour de son joueur (ADR 0022, qui remplace le budget de 128 m par quartier): les quatre quartiers en sont des **zones**, pas des lieux chargés à part, et les deux joueurs peuvent être dans deux zones à la fois (correspondances, filatures). On passe d'une zone à l'autre **par le tramway** ou par l'un des deux **passages à pied** décrits en 3.
 
 Les identifiants proposés (`gare-hall`, `quais-ecluse`...) servent de repères; le level-designer les renomme à sa guise. Les horaires sont ceux des commerces; l'heure est celle du jeu.
 
@@ -25,23 +25,36 @@ Le point d'arrivée: la Petite Ligne y arrive par la **voie 9 bis**, à l'extré
 
 | Identifiant | Lieu | Qui y vit ou y travaille | Pourquoi il est là | Horaires |
 |---|---|---|---|---|
-| `gare-voie-9bis` | Voie 9 bis et son petit quai | l'autorail de 5 h 12 et ses pigeons; la douzième horloge arrêtée sur 5 h 12 | la Petite Ligne est la plus modeste des lignes, on lui a donné le dernier quai, tout au bout, derrière la consigne: c'est là qu'on a rangé ce dont on ne voulait plus. La fenêtre du bureau 512 donne sur cette voie (côté cour du siège, qui est voisin de la gare, pas dans la gare); un escalier de secours en fonte descend de la fenêtre au quai, et le sac postal s'y échange, dans les deux sens: le sac descend et remonte au bout d'une corde à poulie fixée sous la fenêtre du 512: Corbière la manœuvre d'en haut, Anatole décroche et raccroche le sac depuis le marchepied | toujours ouverte; l'autorail de 5 h 12 chaque nuit |
+| `gare-voie-9bis` | Voie 9 bis et son petit quai | l'autorail de 5 h 12 et ses pigeons; la douzième horloge arrêtée sur 5 h 12 | la Petite Ligne est la plus modeste des lignes, on lui a donné le dernier quai, tout au bout, derrière la consigne: c'est là qu'on a rangé ce dont on ne voulait plus. Le quai mesure 47 m (de la porte de l'autorail à la consigne: 42 m, 28 s réelles, 13 minutes de jeu); l'autorail venu d'Aubrune y entre à 6 h 30 (cahier 4.1 bis), et chaque nuit il s'arrête à 5 h 12 pour l'échange du sac. La fenêtre du bureau 512 donne sur cette voie (côté cour du siège, qui est voisin de la gare, pas dans la gare); un escalier de secours en fonte descend de la fenêtre au quai, et le sac postal s'y échange, dans les deux sens: le sac descend et remonte au bout d'une corde à poulie fixée sous la fenêtre du 512: Corbière la manœuvre d'en haut, Anatole décroche et raccroche le sac depuis le marchepied | toujours ouverte; l'autorail de 5 h 12 chaque nuit |
 | `gare-hall` | Hall de la Gare Centrale | douze horloges, la verrière, le haut-parleur; le guichet de **consigne** (accès au coffre commun, cahier 4.6) | la Gare Centrale est une cathédrale de fer et de verre bâtie pour impressionner: on y entre toujours par le hall | 5 h à minuit |
 | `gare-kiosque` | Kiosque à journaux de la place de la Gare | **Nanou Quinton**, la kiosquière | un kiosque à la sortie d'une gare vend ce dont les arrivants ont besoin dans la minute: un plan, un ticket, un journal | 5 h 30 à 21 h |
-| `gare-boite-jaune` | Boîte aux lettres jaune de la place de la Gare | personne; Corbière y poste vers 6 h 55, puis entre au siège pour 7 h | la place est la sortie de tout le monde et le siège est à 40 m: c'est la boîte du matin (celle du soir est rue des Glycines, aux Hauteurs) | toujours; levée de 8 h |
+| `gare-boite-jaune` | Boîte aux lettres jaune de la place de la Gare | personne; Corbière y poste vers 6 h 55, puis entre au siège vers 7 h 20 | la place est la sortie de tout le monde et la porte du siège est à 79 m (53 s réelles, 25 minutes de jeu): c'est la boîte du matin (celle du soir est rue des Glycines, aux Hauteurs) | toujours; levée de 8 h |
 | `gare-siege` | Hôtel de la Compagnie (le siège, dix étages; au rez-de-chaussée, la **salle des pas perdus**, où se joue la répétition; au 10e, la **salle du conseil**, ronde, table en fer à cheval) | **Valcourt** (9e étage), **Prudence Lagrange** (hall: guichet des badges, au 2e: service du personnel), **Casimir Lebon** (3e étage: le Service des haltes), **Corbière** (5e: bureau 511; sous-sol: archives; bureau 512, hors annuaire, voir 7) | la Compagnie a bâti son siège contre la gare pour voir ses trains partir de ses fenêtres | lundi au vendredi 8 h 30 à 18 h; samedi 9 h à 12 h; fermé le dimanche |
 | `gare-siege-5e` | 5e étage du siège: couloir 501 à 511 | vide, sauf le bureau 511 | l'ascenseur ne s'y arrête plus: on l'a bloqué en 1987 « pour travaux » et personne ne l'a réparé | comme le siège |
-| `gare-archives` | Sous-sol: archives, deux salles de lecture (Est et Ouest) et tube pneumatique | **Corbière** | les archives sont au sous-sol pour être à l'abri du feu et des visiteurs | lundi au vendredi 9 h à 17 h; samedi 9 h à 12 h; Corbière y est dès 7 h, hors public |
+| `gare-archives` | Sous-sol: archives, deux salles de lecture (Est et Ouest) et tube pneumatique | **Corbière** | les archives sont au sous-sol pour être à l'abri du feu et des visiteurs | lundi au vendredi 9 h à 17 h; samedi 9 h à 12 h; Corbière y est dès 7 h 30 (il entre au siège vers 7 h 20), hors public |
 | `gare-brasserie` | Brasserie du Terminus (salle de 8 tables, passe-plat, cuisine, terrasse) | **Léonce Bardet** et son maître d'hôtel **Hippolyte Lacaze**; **Valcourt** y déjeune de 12 h à 13 h 30 (avec **Tarride** quand il vient); **Jo** y mange à 14 h, avant son service de 15 h | une grande gare a besoin d'une grande brasserie en face: on y mange avant de partir, on y pleure en arrivant | 7 h à 23 h; service du midi 12 h à 14 h (jeu **Midi pile**); service du soir 19 h à 21 h en semaine |
-| `gare-cite` | Cité des cheminots, 14 rue de la Lampisterie (cour, escalier, loge de la concierge) | les gardes (cinquième), **Lazare Pinsard** (quatrième), la concierge (petit rôle) | la Compagnie loge ses employés à 90 mètres de la gare, pour qu'ils entendent leur train sans le rater | toujours |
+| `gare-cite` | Cité des cheminots, 14 rue de la Lampisterie (cour, escalier, loge de la concierge) | les gardes (cinquième), **Lazare Pinsard** (quatrième), la concierge (petit rôle) | la Compagnie loge ses employés à 86 m de la place de la Gare (57 s réelles, 28 minutes de jeu), pour qu'ils entendent leur train sans le rater | toujours |
 | `gare-dortoir` | Dortoir des cheminots, au rez-de-chaussée de la Cité, 14 rue de la Lampisterie (lits de camp) | les gardes, les premières nuits; agents de passage (petits rôles) | la Compagnie loge ses agents de passage: c'est l'abri des gardes jusqu'au logement de fonction (étape `appartement`, fichier 05) | toujours ouvert; gratuit jusqu'à `appartement` |
 | `gare-depot` | Dépôt des locomotives: rotonde, fosses, atelier | **Rosalie Vasseur** (le samedi: elle y dort quand elle est de repos) et Georgette sa locomotive; les parapluies de service du Contrôleur | Rosalie vient de ce dépôt (Aubrune, `rosalie-lettre`): c'est ici que dort le train du samedi | 6 h à 20 h |
-| `gare-tram` | Arrêt « Gare » du tramway (lignes A et B), dépôt des trams | **Jo Adjovi** (conductrice de la Ceinture, service de 15 h à la dernière rame; le matin, une autre conductrice), **Isma Keïta** (en visite non autorisée; au dépôt des trams à 16 h) | le tramway se termine là où l'on descend du train; son dépôt est contre le dépôt des locomotives | première rame à 6 h 00; dernière rame de la Ceinture au départ de 23 h 00 (voir 3) |
+| `gare-tram` | Arrêt « Gare » du tramway (lignes A et B), dépôt des trams | **Jo Adjovi** (conductrice de la Ceinture, service de 15 h à la dernière rame; le matin, une autre conductrice), **Isma Keïta** (en visite non autorisée; au dépôt des trams à 16 h) | le tramway se termine là où l'on sort du train; son dépôt est contre l'arrêt, côté ville, et le dépôt des locomotives est en face, de l'autre côté des voies, relié par le passage sous les voies | première rame à 6 h 00; dernière rame de la Ceinture au départ de 23 h 00 (voir 3) |
 | `gare-objets-trouves` | Bureau des objets trouvés | un guichetier (petit rôle) | une gare perd quatre cents parapluies par an | lundi au samedi 9 h à 17 h |
 
-**Au sol**: la place de la Gare mesure 50 m sur 40 m, pavée de gris, avec en son centre une borne-fontaine de fonte verte. La tour de l'Horloge domine la place et se voit de tous les quartiers: elle sert de repère au joueur perdu.
+**Au sol**: la place de la Gare mesure 50 m sur 40 m, pavée de gris, avec en son centre une borne-fontaine de fonte verte. La tour de l'Horloge (50 m) est accolée au bout est du hall, à l'angle nord-est de la place: elle domine la place, mais **elle n'est jamais visible en entier** à la caméra du jeu (50 degrés de plongée, 18 m de large) et ne se voit pas de loin. Elle sert de repère au joueur perdu par **trois moyens** qui ne demandent pas de la voir: son **carillon** (quarts et heures, placé dans l'espace: on sait de quel côté elle est en l'écoutant), son **ombre** sur la place et les toits, et la **carte** du carnet (elle y est marquée). Elle ne se montre en entier qu'en scène (arrivée, voyage en tram, fête de fin d'année).
 
-**Trajets à pied dans le quartier:** voie 9 bis au hall: 110 m (70 secondes); hall au kiosque: 30 m; hall au siège: 40 m; place à la brasserie: 30 m; place à la Cité: 90 m (1 min); place au dépôt: 120 m par le passage sous les voies (1 min 20); hall à l'arrêt « Gare »: 60 m.
+**Trajets à pied dans le quartier** (plan, section 6; mètres, temps réel, temps de jeu):
+
+| Trajet | Distance | Marche (réel) | Horloge du jeu |
+|---|---|---|---|
+| porte de l'autorail à la consigne (bout du quai 9 bis) | 42 m | 28 s | 13 min |
+| porte du hall au kiosque | 35 m | 24 s | 11 min |
+| hall au siège | 84 m | 56 s | 27 min |
+| place à la brasserie | 25 m | 17 s | 8 min |
+| place à la Cité | 86 m | 57 s | 28 min |
+| place au dépôt des locomotives (passage sous les voies) | 160 m | 1 min 47 s | 52 min |
+| porte du hall à l'arrêt « Gare » | 83 m | 56 s | 27 min |
+| quai 9 bis à la Cité (rue de la Lampisterie) | 195 m | 2 min 10 s | 1 h 02 |
+| place à la porte du siège (via la boîte jaune: 79 m) | 105 m | 1 min 10 s | 34 min |
+| porte du siège à l'arrêt « Gare » | 182 m | 2 min 01 s | 58 min |
 
 ### 2.2 Les Quais
 
@@ -58,15 +71,27 @@ Le canal, la brique, le zinc. Un quartier qui sent la friture et l'encre. On s'y
 | `quais-imprimerie` | Imprimerie de la Gazette des Quais, garage des triporteurs | **Hector Brunet**, **Clovis Delbecque** et son équipe de porteurs | un journal d'abord imprimé près de l'eau (les presses sont lourdes, la brique les porte); les triporteurs partent de là | 5 h à 18 h; tournée: créneau unique de 6 h à 8 h (voir ci-dessous) |
 | `quais-passementerie` | Atelier de passementerie (rubans, galons, glands) | la **passementière** (petit rôle), fournisseuse de rubans d'Odile | un atelier de rubans veut de la place pour ses métiers et un loyer bas: les Quais en ont, et les rubans montent au Bazar en dix minutes de tram | lundi au samedi 9 h à 17 h |
 | `quais-foire` | Esplanade de la foire (tir à la ficelle, un petit manège, tables du **Bal des quais**) | un forain (petit rôle) | le canal élargi à cet endroit a laissé une grande esplanade, « l'esplanade des péniches »; elle sert aux fêtes | tir à la ficelle: 14 h à 22 h; fête: dimanche 14 de l'été |
-| `quais-circuit` | Circuit des Tanneurs (ruelle en boucle, ancienne tannerie) | Clovis et les triporteurs | une ruelle en boucle de 300 m est une piste de course naturelle: on l'a laissée aux livreurs | samedi 16 h pour la course, quand la Tournée repensée est livrée (fichier 08); entraînement libre |
+| `quais-circuit` | Circuit des Tanneurs (ruelle en boucle, ancienne tannerie) | Clovis et les triporteurs | une ruelle en boucle de 274 m est une piste de course naturelle: on l'a laissée aux livreurs | samedi 16 h pour la course, quand la Tournée repensée est livrée (fichier 08); entraînement libre |
 | `quais-rue-du-port` | Rue du Port: immeubles de logements, école communale | **Prudence** et **Nanou** y logent; **Isma** y va à l'école (8 h) | la rue qui monte de l'arrêt « Port » vers l'imprimerie loge ceux qui travaillent à la Gare sans pouvoir payer les Arcades; l'école est près des Bains, où les enfants déjeunent | toujours; école 8 h à 16 h, lundi au vendredi |
 | `quais-peniches` | Quai aux Ormes et péniches amarrées | habitants de péniches (petits rôles) | un quai planté d'ormes: l'ombre du canal | toujours |
 
-**Raison de la disposition**: le canal traverse le quartier d'est en ouest; l'écluse est à l'est (là où l'eau entre), le pont tournant au milieu, les Bains au bord de la Mirande à l'ouest (l'eau y est plus claire); l'imprimerie est au nord (loin de l'humidité du canal, mais près de l'eau pour la livraison du papier).
+**Raison de la disposition**: le canal traverse le quartier d'est en ouest; l'eau entre par la prise sur la Mirande, à l'ouest, à côté des Bains; l'écluse est à l'est (là où les péniches entrent), le pont tournant au milieu, les Bains au bord de la Mirande à l'ouest (l'eau y est plus claire); l'imprimerie est au nord (loin de l'humidité du canal, mais près de l'eau pour la livraison du papier).
 
-**Trajets**: arrêt « Port » au commissariat: 35 m; aux Bains: 50 m; à la friterie: 40 m; à l'imprimerie: 60 m; à la passementerie: 55 m; à la rue du Port: 80 m; à l'écluse: 100 m (70 secondes); à l'esplanade: 70 m; au circuit: 120 m.
+**Trajets à pied depuis l'arrêt « Port »** (plan, section 6; mètres, temps réel, temps de jeu):
 
-**La Tournée, parcours** (étape `tournee`, fichier 05). Créneau unique de 6 h à 8 h. Le triporteur part du garage de l'imprimerie, longe le quai aux Ormes (premiers abonnés des péniches), passe le pont tournant, prend le **chemin de halage** (400 m) et arrive place de la Gare, où la boîte jaune est atteinte à 6 h 55 (Corbière y poste puis entre au siège pour 7 h); retour par le halage avant la levée de 8 h. Hors créneau, Clovis: « Demain, six heures, au garage des triporteurs. » La mécanique de la Tournée est marquée « à repenser » (fichier 02): l'histoire la joue en variante scène, et ce parcours en fixe les lieux et les heures.
+| Vers | Distance | Marche (réel) | Horloge du jeu |
+|---|---|---|---|
+| le commissariat | 28 m | 19 s | 9 min |
+| les Bains | 77 m | 51 s | 25 min |
+| la friterie | 16 m | 11 s | 5 min |
+| l'imprimerie | 84 m | 56 s | 27 min |
+| la passementerie | 91 m | 1 min 01 s | 29 min |
+| l'écluse | 94 m | 1 min 03 s | 30 min |
+| l'esplanade | 72 m | 48 s | 23 min |
+| le circuit des Tanneurs | 67 m | 45 s | 22 min |
+| la rue du Port (80 m en haut de la rue, ordre de grandeur non relevé au plan) | 80 m | 53 s | 26 min |
+
+**La Tournée, parcours** (étape `tournee`, fichier 05). Créneau unique de 6 h à 8 h. Le triporteur part du garage de l'imprimerie, longe le quai aux Ormes (premiers abonnés des péniches), passe devant le pont tournant, prend le **chemin de halage** (303 m de l'arrêt « Port » à la place de la Gare, 413 m du garage à la boîte jaune) et arrive place de la Gare, où la boîte jaune est atteinte à 6 h 55 (Corbière y poste puis entre au siège vers 7 h 20, 79 m plus loin); retour par le halage avant la levée de 8 h. Le triporteur roule à trois fois la marche (4,5 m/s, hors V1, A24): 413 m font 92 s réelles, 44 minutes de jeu sans les arrêts aux péniches, ce qui tient dans le créneau (départ du garage vers 6 h 10 pour la boîte à 6 h 55). **Imprimerie et halage sont sur la même rive nord**: la tournée passe devant le pont tournant sans le franchir. Hors créneau, Clovis: « Demain, six heures, au garage des triporteurs. » La mécanique de la Tournée est marquée « à repenser » (fichier 02): l'histoire la joue en variante scène, et ce parcours en fixe les lieux et les heures.
 
 ### 2.3 Les Arcades
 
@@ -77,8 +102,8 @@ La vieille ville, la plus belle, la plus fière, un peu fatiguée. Les arcades a
 | `arcades-tram` | Arrêt « Arcades »: deux quais (ligne A au quai 1, ligne B au quai 2) | une conductrice par tram | deux lignes se croisent: la correspondance est ici | Ceinture de 6 h 20 à 23 h 20 (dernière rame); Rapide jusqu'au départ de 21 h 40 |
 | `arcades-place` | Place des Arcades, fontaine, orchestre de rue (un accordéoniste) | passants composés | la place est le salon de la ville | toujours |
 | `arcades-halles` | Halles couvertes: primeur et crémerie | **Raymonde Fauvel**, deux autres étals (petits rôles: boucher, poissonnier de la halle) | un marché couvert est bâti à côté d'une place pour garder le marché quand il pleut | lundi au samedi 7 h à 13 h; dimanche 7 h à 12 h |
-| `arcades-bazar` | Bazar Pivoine, rue des Merciers (une vitrine, un grand comptoir, une réserve, un logement au-dessus) | **Odile Pivoine**, l'apprentie **Philomène** (dès la 3e étoile) | un bazar est un magasin de tout, bâti par un père qui voulait vendre « de la ficelle aux cartes postales »; il est dans la rue des merciers parce que c'est la seule rue qu'il connaissait | lundi au samedi 9 h à 18 h; fermé le dimanche, sauf braderie |
-| `arcades-galtier` | Grands Magasins Galtier (4 étages, escalier central, ascenseur à cage de verre, salon de thé) | **Hortense Galtier**, vendeurs (petits rôles) | un grand magasin occupe la face sud de la place, là où le soleil tombe sur ses vitrines | lundi au samedi 9 h à 19 h; dimanche fermé |
+| `arcades-bazar` | Bazar Pivoine, rue des Merciers (une vitrine, un grand comptoir, une réserve, un logement au-dessus) | **Odile Pivoine**, l'apprentie **Philomène** (dès la 3e étoile) | un bazar est un magasin de tout, bâti par un père qui voulait vendre « de la ficelle aux cartes postales »; c'est un immeuble d'angle: sa vitrine donne au sud sur la place (au soleil), son adresse et son flanc sont rue des Merciers, qui part de l'angle nord-ouest de la place; il est dans la rue des merciers parce que c'est la seule rue qu'il connaissait | lundi au samedi 9 h à 18 h; fermé le dimanche, sauf braderie |
+| `arcades-galtier` | Grands Magasins Galtier (4 étages, escalier central, ascenseur à cage de verre, salon de thé) | **Hortense Galtier**, vendeurs (petits rôles) | un grand magasin occupe la face sud de la place, face au Bazar: ses vitrines regardent le nord, donc **à l'ombre** (c'est le petit Bazar qui a le soleil); Galtier allume ses lampes dès midi, ce qui est sa fierté | lundi au samedi 9 h à 19 h; dimanche fermé |
 | `arcades-belair` | Bureau de Belair Promotion (premier étage d'un immeuble de la place; une salle, la maquette entière du quartier à vendre sous cloche) | **Bastien Tarride** | un promoteur loue un étage sur la place la plus chère, pour être vu de ceux qui vendent. Tarride vient au déjeuner de Valcourt avec un coin de maquette; la maquette entière reste ici: après le vote, il y invite les gardes et leur offre la jumelle de sa petite locomotive (scène `tarride-locomotive`, fichiers 05 `apres-vote` et 07) | 9 h à 17 h, lundi au vendredi |
 | `arcades-puces` | Cour des Anciens Abattoirs: les **Puces du dimanche**, brocante de Marcel | **Marcel Abitbol** (toute la semaine à sa brocante, le dimanche aux Puces) | un abattoir vide a une cour, des auvents et des crochets: parfait pour une brocante | brocante: mardi au samedi 14 h à 18 h; Puces: dimanche 8 h à 18 h |
 | `arcades-cabaret` | Cabaret Le Moineau Gris, passage des Lampions (salle de 60 places, scène, cave) | **Zita Marchetti**; au piano, « Monsieur Éd. », c'est-à-dire **Édouard Lamy** (habitant secondaire, fichier 04) | un cabaret est dans un passage couvert: on y rentre sans être vu, on en sort tard | mardi au samedi 14 h à 1 h (Zita et la cave dès 14 h, entrée par la cave; salle et spectacle à 20 h) |
@@ -87,7 +112,19 @@ La vieille ville, la plus belle, la plus fière, un peu fatiguée. Les arcades a
 
 **Raison de la disposition**: Galtier et le Bazar se font face sur la place, de part et d'autre de la fontaine (le Bazar au nord, Galtier au sud), parce qu'Hortense a bâti Galtier en face du Bazar paternel, sur un ancien entrepôt: les deux sœurs se voient chaque matin de leur vitrine. La rue des Merciers part de l'angle nord-ouest.
 
-**Trajets**: arrêt « Arcades » à la place: 20 m; aux Halles: 30 m; au Bazar: 40 m; à Galtier: 35 m; à Belair Promotion: 45 m; aux Puces: 90 m; au cabaret: 80 m; au square: 70 m; aux Escaliers: 60 m.
+**Trajets à pied depuis l'arrêt « Arcades »** (plan, section 6; mètres, temps réel, temps de jeu):
+
+| Vers | Distance | Marche (réel) | Horloge du jeu |
+|---|---|---|---|
+| la place | 31 m | 21 s | 10 min |
+| les Halles | 7 m | 5 s | 2 min |
+| le Bazar | 37 m | 25 s | 12 min |
+| Galtier | 38 m | 25 s | 12 min |
+| Belair Promotion | 58 m | 39 s | 19 min |
+| les Puces | 125 m | 1 min 23 s | 40 min |
+| le cabaret | 59 m | 39 s | 19 min |
+| le square | 141 m | 1 min 34 s | 45 min |
+| le pied des Escaliers | 85 m | 57 s | 27 min |
 
 ### 2.4 Les Hauteurs
 
@@ -107,7 +144,19 @@ La colline au nord, avec sa tour de radio, son parc et ses villas aux glycines. 
 
 **Raison de la disposition**: la tour est sur le sommet (60 m au-dessus de l'arrêt), le parc au milieu de la pente, la rue des Glycines à l'ouest. De la rue des Glycines on voit la Gare, ce qui fait de Corbière un voisin de loin du siège où il travaille.
 
-**Trajets**: arrêt « Hauteurs » à la tour: 150 m (1 min 40, en montée); au parc: 40 m; au pigeonnier: 90 m; à l'herboristerie: 60 m; au belvédère: 130 m; à la rue des Glycines: 100 m (la maison d'Édith, 120 m); à la maison de Valcourt: 70 m.
+**Trajets à pied depuis l'arrêt « Hauteurs »** (plan, section 6; mètres, temps réel, temps de jeu):
+
+| Vers | Distance | Marche (réel) | Horloge du jeu |
+|---|---|---|---|
+| la tour hertzienne (187 m de chemin en lacets, 60 m de dénivelé) | 187 m | 2 min 05 s | 1 h 00 |
+| le parc | 13 m | 9 s | 4 min |
+| le pigeonnier | 90 m | 1 min 00 s | 29 min |
+| l'herboristerie | 42 m | 28 s | 14 min |
+| le belvédère | 120 m | 1 min 20 s | 38 min |
+| la rue des Glycines (villa de Saint-Vallier) | 82 m | 55 s | 26 min |
+| la maison d'Édith | 103 m | 1 min 09 s | 33 min |
+| la maison de Valcourt (« quelques pas ») | 13 m | 9 s | 4 min |
+| le pavillon de Corbière (n° 3, bout ouest de la rue) | 151 m | 1 min 41 s | 48 min |
 
 ## 3. Le tramway, trajets et passages
 
@@ -115,7 +164,7 @@ La colline au nord, avec sa tour de radio, son parc et ses villas aux glycines. 
 
 | Ligne | Parcours | Sens | Durée par segment | Fréquence |
 |---|---|---|---|---|
-| A, la **Ceinture** | Gare, Port, Arcades, Hauteurs, Gare | un seul sens (sens des aiguilles d'une montre) | 10 minutes de jeu par segment, tour de 40 minutes | départs de la Gare à h 00, h 12, h 24, h 36 et h 48 de 6 h à 22 h (dernier départ du rythme de 12 minutes: 22 h 00), puis 23 h (dernière rame); passage au Port à +10 min, aux Arcades à +20, aux Hauteurs à +30, retour à la Gare à +40 |
+| A, la **Ceinture** | Gare, Port, Arcades, Hauteurs, Gare | un seul sens (sens unique; sur le plan, le tour se fait dans le sens inverse des aiguilles d'une montre) | 10 minutes de jeu par segment, tour de 40 minutes | départs de la Gare à h 00, h 12, h 24, h 36 et h 48 de 6 h à 22 h (dernier départ du rythme de 12 minutes: 22 h 00), puis 23 h (dernière rame); passage au Port à +10 min, aux Arcades à +20, aux Hauteurs à +30, retour à la Gare à +40 |
 | B, la **Rapide** | Gare et Arcades (direct, par le pont de la Mirande) | deux sens | 8 minutes | départs de la Gare et des Arcades à h 00, h 20 et h 40 de 6 h à 22 h (derniers départs à 21 h 40) |
 
 **Correspondance minimale** aux Arcades, de la Rapide (quai 2) à la Ceinture (quai 1): 3 minutes. Après 22 h, plus de Rapide: la Ceinture seule.
@@ -124,27 +173,45 @@ La colline au nord, avec sa tour de radio, son parc et ses villas aux glycines. 
 
 **Vérifié sur la grille** (énigme des alibis, fichier 05): Rapide de 21 h 20 à la Gare, Arcades à 21 h 28, rien à 21 h 32, Ceinture de 21 h 44 (partie de la Gare à 21 h 24), Hauteurs à 21 h 54: 16 minutes d'attente. Ceinture de 21 h 48 de la Gare, Hauteurs à 22 h 18 (talon de Jo). La Ceinture de 21 h 12 (alibis de Corbière et de Casimir) n'a jamais existé ce soir-là.
 
-**Le sens unique est volontaire.** De la Gare aux Hauteurs, la Ceinture prend 30 minutes; en changeant aux Arcades (Rapide puis Ceinture), 8 plus 3 de correspondance plus 10: 21 minutes plus l'attente. Des Hauteurs à la Gare, un seul segment: 10 minutes. Des Quais à la Gare: 30 minutes (le long tour), ou 10 plus 3 plus 8 en passant par les Arcades (21), ou **5 minutes à pied** par le chemin de halage. Cette asymétrie crée les correspondances intéressantes et les petites tragédies de quartier.
+**La marche en amont compte** (plan, section 6): de la porte du siège à l'arrêt « Gare », 182 m, 2 min 01 s réelles, **58 minutes de jeu**. Pour prendre la Rapide de 21 h 20 ou la Ceinture de 21 h 12, on part donc du siège **avant 20 h 20** (Valcourt vers 20 h 15, Corbière vers 20 h 10), et le voleur qui sort de la salle de lecture à 20 h 45 arrive à l'arrêt vers 21 h 43, à temps pour la Ceinture de 21 h 48. La grille elle-même ne change pas.
+
+**Le sens unique est volontaire.** De la Gare aux Hauteurs, la Ceinture prend 30 minutes; en changeant aux Arcades (Rapide puis Ceinture), 8 plus 3 de correspondance plus 10: 21 minutes plus l'attente. Des Hauteurs à la Gare, un seul segment: 10 minutes. Des Quais à la Gare: 30 minutes (le long tour), ou 10 plus 3 plus 8 en passant par les Arcades (21), ou à pied par le chemin de halage (303 m, 3 min 22 s réelles, **1 h 37 de jeu**: le halage est toujours plus long que le tram, c'est la promenade et non le raccourci). Cette asymétrie crée les correspondances intéressantes et les petites tragédies de quartier.
+
+**Le tram garde son horaire, le trajet se joue en scène.** Tenir 10 minutes de jeu par tronçon de la Ceinture (8 pour la Rapide) sur 215 à 344 m demanderait de rouler à 37 jusqu'à 60 km/h dans la rue; un tram visible à vitesse de rue (7 m/s, 25 km/h) mettrait 31 à 49 s réelles. On garde donc l'horaire (l'énigme des alibis en dépend) et on joue le trajet **en scène de voyage** de 17 à 21 secondes réelles par tronçon (21 s pour les 10 minutes de jeu de la Ceinture, 17 s pour les 8 de la Rapide), sautable: sauter raccourcit la scène, **l'heure d'arrivée ne change pas** (cahier 4.1 bis, A29). Le tram ne se voit à vitesse de rue qu'à l'approche des arrêts (entrée et sortie de l'arrêt), jamais sur la distance entre deux quartiers.
+
+| Tronçon | Longueur | Horaire | Scène (réel) | Vitesse pour tenir l'horaire |
+|---|---|---|---|---|
+| A, Gare vers Port | 344 m | 10 min | 21 s | 60 km/h |
+| A, Port vers Arcades | 253 m | 10 min | 21 s | 44 km/h |
+| A, Arcades vers Hauteurs | 215 m | 10 min | 21 s | 37 km/h |
+| A, Hauteurs vers Gare | 301 m | 10 min | 21 s | 52 km/h |
+| B, Gare vers Arcades | 225 m | 8 min | 17 s | 49 km/h |
 
 **Tableau des trajets** (minutes de jeu, hors attente):
 
 | De \ vers | Gare | Quais | Arcades | Hauteurs |
 |---|---|---|---|---|
 | Gare | | 10 (A) | 8 (B) | 21 (B puis A) |
-| Quais | 21 (A+B) ou 5 à pied | | 10 (A) | 20 (A) |
+| Quais | 21 (A+B) ou 1 h 37 à pied (halage) | | 10 (A) | 20 (A) |
 | Arcades | 8 (B) | 18 (B puis A) | | 10 (A) |
-| Hauteurs | 10 (A) | 20 (A) | 2 min 30 à pied par les Escaliers | |
+| Hauteurs | 10 (A) | 20 (A) | 1 h 31 à pied par les Escaliers (de la place à l'arrêt « Hauteurs »), 18 min en tram (A puis B) | |
 
-**Deux passages à pied**, hors tramway:
+**Deux passages à pied**, hors tramway (plan, section 6):
 
-- **Le chemin de halage** (Gare et Quais): 400 m, 4 à 5 minutes, bordé de péniches. On le prend quand on est pressé, ou pour rêver. Il est interdit au tramway par le canal.
-- **La montée des Escaliers** (Arcades et Hauteurs): 140 marches, 150 m: 2 minutes 30 en descente, 3 minutes 30 en montée (endurance, Maj).
+| Passage | Distance | Marche (réel) | Horloge du jeu | Course, Maj (réel) |
+|---|---|---|---|---|
+| **Le chemin de halage** (Gare et Quais): de la place de la Gare à l'arrêt « Port » | 303 m | 3 min 22 s | 1 h 37 | 1 min 35 s |
+| **La montée des Escaliers** (Arcades et Hauteurs): de la place des Arcades à l'arrêt « Hauteurs » (dont 151 m de marches, 140 marches) | 283 m | 3 min 09 s | 1 h 31 | 1 min 29 s |
+
+Le halage est bordé de péniches, interdit au tramway par le canal; les Escaliers ont leur rampe de fonte. **Aucun des deux n'est un raccourci**: le tram met 21 secondes réelles par tronçon, les passages 3 minutes. On les prend pour la promenade, pour rêver, pour pêcher en chemin, ou parce qu'on n'a pas de ticket. La course (Maj) consomme l'endurance; montée et descente se marchent à la même vitesse.
 
 **Pas de passage Gare vers Arcades ni Quais vers Hauteurs**: ils sont séparés par la voie ferrée et par le canal; il faut le tram.
 
-**Retour de nuit.** Après la dernière rame de la Ceinture (départ de la Gare à 23 h, Arcades à 23 h 20, Hauteurs à 23 h 30), il n'y a plus de tram, et aucun passage à pied des Arcades ou des Hauteurs vers la Gare. Les joueurs encore dehors (feuilleton de minuit, `le-direct` jusqu'à 0 h 20, `trois-poses` jusqu'à 0 h 30, cabaret jusqu'à 1 h) **dorment sur place**: canapé du studio de la radio (Hauteurs) et banquette de la loge du Moineau Gris (Arcades). Comme au lit de l'appartement, le sommeil passe à 6 h, sans pénalité et sans rien de rare perdu, et la première rame du matin les ramène. Depuis les Quais, la Gare reste à 5 minutes à pied par le halage. De la voie 9 bis, la Cité des cheminots se rejoint à pied par la rue de la Lampisterie (environ 200 m).
+**Les ouvrages du tram sont fermés aux piétons.** Le pont de la Mirande, le pont du Port, le pont des Tramways et le tunnel de la Colline appartiennent à la Compagnie, qui exploite aussi le tram (c'est elle qui délivre le badge de libre circulation): ni trottoir ni passage, une grille à chaque tête, une plaque « Règlement 14 bis: ouvrage réservé au service des tramways », et une réplique de Jo ou d'une conductrice si on s'en approche. C'est ce qui rend vraie la règle « pas de passage à pied » dans une ville où un pont aurait d'ordinaire ses trottoirs.
 
-**Ce qui se voit du tram** (pour la scène de trajet): la tour de l'Horloge depuis les Quais, la Mirande depuis le pont, le canal depuis la Ceinture, les glycines depuis les Hauteurs. Chaque segment a trois phrases de la conductrice, et une affichette d'actualité tirée du courrier.
+**Retour de nuit.** Après la dernière rame de la Ceinture (départ de la Gare à 23 h, Arcades à 23 h 20, Hauteurs à 23 h 30), il n'y a plus de tram, et aucun passage à pied des Arcades ou des Hauteurs vers la Gare. Les joueurs encore dehors (feuilleton de minuit, `le-direct` jusqu'à 0 h 20, `trois-poses` jusqu'à 0 h 30, cabaret jusqu'à 1 h) **dorment sur place**: canapé du studio de la radio (Hauteurs) et banquette de la loge du Moineau Gris (Arcades). Comme au lit de l'appartement, le sommeil passe à 6 h, sans pénalité et sans rien de rare perdu, et la première rame du matin les ramène. Depuis les Quais, la Gare reste à pied par le halage: 303 m, 3 min 22 s réelles, 1 h 37 de jeu. De la voie 9 bis, la Cité des cheminots se rejoint à pied par la rue de la Lampisterie: 195 m, 2 min 10 s réelles, 1 h 02 de jeu.
+
+**Ce qui se voit du tram** (pour la scène de trajet: la caméra de scène y montre la tour de l'Horloge en entier, ce que la caméra de jeu ne fait jamais): la tour de l'Horloge depuis les Quais, la Mirande depuis le pont, le canal depuis la Ceinture, les glycines depuis les Hauteurs. Chaque segment a trois phrases de la conductrice, et une affichette d'actualité tirée du courrier.
 
 ## 4. L'appartement et son balcon
 
@@ -167,7 +234,7 @@ Deux coffres de rangement (cuisine et cagibi), un coffre commun branché sur la 
 
 **Le balcon** (jardinières du balcon, 4 cases, activités 4.7):
 
-- **Ce qu'on y voit**: la vue plongeante sur les douze voies de la gare, la tour de l'Horloge, le tramway n° 1 qui tourne dans la courbe, le dépôt et ses fumées. De loin, la **voie 9 bis**: le petit quai, la douzième horloge arrêtée.
+- **Ce qu'on y voit** (plan de scène: le balcon est à 195 m de la voie 9 bis et la caméra de jeu ne montre pas les voies): la vue plongeante sur les douze voies de la gare par-dessus le hall, la tour de l'Horloge, le tramway n° 1 qui tourne dans la courbe, le dépôt et ses fumées; la rue de la Lampisterie ouvre la vue jusqu'à la place. De loin, la **voie 9 bis**: le petit quai, la douzième horloge arrêtée.
 - **Ce qu'on y fait**: planter (capucine, géranium, pensée, basilic, ciboulette, fraisier), arroser (la pluie arrose seule), manger, jouer de la musique (le voisin répond, voir la suite « Le voisin du dessous »), regarder l'autorail de 5 h 12 s'arrêter à la voie 9 bis, une lueur crème, une fois qu'on a fini l'acte 1.
 - **Pourquoi une vue sur les voies**: c'est la raison pour laquelle les gardes de ligne logent ici: ils doivent voir leur train.
 - **Rencontre**: Lazare tape au plafond de l'étage du dessous (en réalité, il bat la mesure, voir la suite), la concierge monte les lettres (courrier du matin, quand il y en a).
@@ -213,7 +280,7 @@ Les répliques de foule sont écrites au fichier 04 (section 4).
 ## 7. Ce que le level-designer doit savoir
 
 1. **Deux intérieurs déportés** (`technique.md`, intérieurs): l'appartement et le bureau 512 se posent à l'écart sur la grille et se rejoignent par une porte (le 512 a aussi sa **fenêtre** sur la voie 9 bis: l'escalier de secours en fonte la relie au petit quai, Corbière y entre la nuit, et le sac postal s'y échange avec Anatole resté sur le marchepied: le sac descend et remonte au bout d'une corde à poulie fixée sous la fenêtre du 512: Corbière la manœuvre d'en haut, Anatole décroche et raccroche le sac depuis le marchepied; le plan doit montrer fenêtre, poulie, escalier et quai à l'échelle); le siège, les archives, le dépôt, la brasserie, le Bazar, Galtier, le cabaret et la tour de radio sont des intérieurs de leur quartier.
-2. **La tour de l'Horloge** est le repère visible depuis les quatre zones: c'est un seul objet du lieu unique.
+2. **La tour de l'Horloge** est le repère des quatre zones **sans être visible des quatre zones**: un seul objet du lieu unique, accolé au hall, qui ne se montre jamais en entier à la caméra de jeu (50 m, caméra de 18 m de large). Elle se repère par son carillon placé dans l'espace, son ombre et la carte; elle ne se voit qu'en scène (arrivée, tram, fête).
 3. **Le chemin de halage et la montée des Escaliers** sont des passages entre zones d'un même lieu: aucun chargement, les tuiles se chargent en marchant (ADR 0022).
 4. **Les zones qui s'ouvrent** (cahier 4.10): Hautefonte ne se ferme par aucun verrou après l'acte 1: l'histoire guide, elle n'enferme pas. Le seul lieu fermé au départ est l'étage 5 du siège (par l'ascenseur, pas par l'escalier).
 5. **Rien d'inutile**: chaque lieu de cette liste a une raison d'être dans une suite, une activité ou une fête (fichiers 05, 06, 08); sinon on le retire du plan.

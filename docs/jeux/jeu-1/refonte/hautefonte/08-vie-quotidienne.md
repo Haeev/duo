@@ -9,8 +9,8 @@ Règles communes (cahier 4.7): une touche; une prise nouvelle est fêtée; une p
 | Activité | Où et quand | S'ouvre quand | Règles en bref | Ce que fait chacun | Gain |
 |---|---|---|---|---|---|
 | **Midi pile** (service du midi) | brasserie, 12 h à 14 h; soir 19 h à 21 h en semaine | étape `visa-brasserie`, puis jeu libre | fichier 02, section 3 | salle et cuisine | 6 à 14 € par service pour un duo |
-| **La Tournée** (lâcher de journaux), **mécanique à repenser** | garage des triporteurs de l'imprimerie des Quais, 6 h à 8 h (créneau unique) | fin de l'étape `tournee`; en attendant, l'étape se joue en variante scène | fichier 02, section 8 (vues et cibles à reprendre avant tout prototype) | pilote et lanceur | 5 à 9 € (valeur de départ, à confirmer avec la mécanique repensée) |
-| **Course de triporteurs** | Circuit des Tanneurs, samedi 16 h (et entraînement libre) | s'ouvre quand la Tournée repensée est livrée (fichier 02, section 8); en attendant, pas de course | un tour de 300 m, trois tours; l'un pédale en alternant Q et D en rythme (Maj pour le sprint), l'autre dirige (Q, D), freine (S) et sonne (Espace); contre le temps de Clovis | pédale et guide | 4 à 12 € selon le temps, un fanion |
+| **La Tournée** (lâcher de journaux), **mécanique à repenser** | garage des triporteurs de l'imprimerie des Quais, 6 h à 8 h (créneau unique) | fin de l'étape `tournee`; en attendant, l'étape se joue en variante scène | fichier 02, section 8 (vues et cibles à reprendre avant tout prototype) | pilote et lanceur | 5 à 9 € (valeur de départ, à confirmer avec la mécanique repensée); parcours de 413 m du garage à la boîte jaune de la place de la Gare, tenable seulement en triporteur (à trois fois la marche: 44 minutes de jeu; à pied, 2 h 12) |
+| **Course de triporteurs** | Circuit des Tanneurs, samedi 16 h (et entraînement libre) | s'ouvre quand la Tournée repensée est livrée (fichier 02, section 8); en attendant, pas de course | un tour de 274 m (circuit des Tanneurs, plan), trois tours; l'un pédale en alternant Q et D en rythme (Maj pour le sprint), l'autre dirige (Q, D), freine (S) et sonne (Espace); contre le temps de Clovis | pédale et guide | 4 à 12 € selon le temps, un fanion |
 | **Tir à la ficelle** | esplanade de la foire, 14 h à 22 h | `visas-complets` (les fêtes sont alors annoncées) | une baraque de lots suspendus à des ficelles: on tire avec une arbalète à bouchon pour couper la bonne ficelle; trois manches de six bouchons; **à deux**: l'un tire, l'autre manœuvre le tourniquet qui présente les lots (Z, S) et souffle la bonne ficelle | tireur et tourniquet | 1 € la partie; lots: fanions, badges, entrées de collection de cartes postales |
 | **Pêche du canal et du port** | canal (écluse, pont tournant), port; la nuit surtout pour le sandre et le silure | dès l'arrivée (la canne d'Aubrune suffit) | mini-jeu d'Aubrune (`peche.md`): ombres, ferrage, tension. **À deux**: l'autre tend l'épuisette (prise de qualité supérieure) | chacun sa ligne | table 3.1 |
 | **Chine aux Puces** | cour des Anciens Abattoirs, dimanche 8 h à 18 h; brocante en semaine | dès l'arrivée | fouilles sans pelle: on feuillette des caisses (même mini-jeu que les fouilles, sans la bêche); on trouve des objets de la collection des trouvailles; chaque caisse se renouvelle chaque dimanche | l'un feuillette, l'autre regarde la liste de Marcel (il sait ce qui manque) | trouvailles, 1 à 9 € |
@@ -104,15 +104,15 @@ La radio ouvre ses studios. Dans la tour, des stands: bruiteurs, comédiens, des
 
 ### 2.4 Les Vitrines de fin d'année (hiver, jour 56; toute la ville)
 
-Dernier jour de l'année: la ville allume ses vitrines. Concours des plus belles, balade à pied, **Tram des Lumières**, et à minuit un toast sur la tour de l'Horloge. De 10 h à 2 h.
+Dernier jour de l'année: la ville allume ses vitrines. Concours des plus belles, balade à pied, **Tram des Lumières**, et à minuit un toast au belvédère des Hauteurs, au son du carillon de la tour de l'Horloge (qu'on entend sans la voir en entier). De 10 h à 2 h.
 
 | Moment | Ce qui se passe | Mini-jeu et rôles |
 |---|---|---|
 | 10 h, ouverture | scène `la-tour-s-allume`: Valcourt allume la tour de l'Horloge depuis la cabine, les douze horloges sonnent à l'unisson | l'un tient la manivelle, l'autre voit l'horloge |
 | Journée | **Concours des vitrines**: les gardes décorent la vitrine d'un commerce (celui qu'ils ont relancé, ou le Bazar à défaut), jugée par trois passants | La Vitrine en mode concours |
-| 17 h | **Le Tram des Lumières**: Jo emmène les deux joueurs avec les habitants dans un tram illuminé; chaque arrêt, un tableau vivant | l'un regarde à gauche, l'autre à droite; ils se disent ce qu'ils voient |
+| 17 h | **Le Tram des Lumières**: Jo emmène les deux joueurs avec les habitants dans un tram illuminé; chaque arrêt, un tableau vivant (le tour de la Ceinture se joue en scène de voyage sautable: 40 minutes de jeu, 84 s réelles; sauter raccourcit la scène, l'heure ne change pas) | l'un regarde à gauche, l'autre à droite; ils se disent ce qu'ils voient |
 | Décision (Valcourt) | **la devise de la Compagnie sous la tour**: « À l'heure, ou presque. » ou « On a de la place. » (la même devise qu'à Aubrune a un cousin ici) | à deux |
-| 22 h à 2 h, clôture | scène `le-toast-de-minuit`: sur la tour, on trinque; à l'heure qui sonne, on lance des lumignons depuis le belvédère | l'un lève le verre, l'autre tient le lumignon |
+| 22 h à 2 h, clôture | scène `le-toast-de-minuit`: au belvédère (à 120 m de l'arrêt « Hauteurs », 1 min 20 s réelles, 38 minutes de jeu), on trinque au premier coup du carillon de la tour de l'Horloge; à l'heure qui sonne, on lance des lumignons; la dernière rame est passée, on dort au studio de la radio (retour de nuit) | l'un lève le verre, l'autre tient le lumignon |
 
 - **Chaque année**: une guirlande de lumignons (décor), un gâteau de la nouvelle année (Hortense), un billet de quai poinçonné (échangeable à Aubrune contre un souvenir).
 - **La première fois**: la recette du **chocolat de Hortense**, une écharpe de lumières (tenue).
@@ -193,7 +193,7 @@ Trophée: le livre de recettes du Terminus.
 
 ### 3.6 Cartes postales et photos (12)
 
-Tour de l'Horloge (de la place; jour, beau), Hall aux douze horloges (matin), Voie 9 bis (5 h à 6 h), Canal du pont tournant (soir), Péniche *Marguerite* (aube), Place des Arcades (pluie), Vitrine du Bazar (la nuit, éclairée), La Gantière (23 h), Belvédère (panorama, brume), Tour hertzienne (vent), Tram n° 7 Gisèle (matin), Balcon du cinquième (coucher de soleil). Chaque carte se vend 1,20 € au kiosque; trophée: le présentoir de cartes de Nanou. **Comment on l'obtient:** par la photo de rue, une carte par sujet cadré à son heure et par sa météo; chaque carte reçoit un **tampon** d'Aubier à la clôture de sa suite (`le-carnet` de la suite 2), si elle est déjà au carnet; chaque carte prise ensuite est tamponnée quand on la montre au commissariat des Quais (8 h à 20 h) (12 tampons pour 12 cartes, collection de 02 §6).
+Tour de l'Horloge (vue de scène depuis la place; jour, beau; en jeu libre on n'en cadre que le pied), Hall aux douze horloges (matin), Voie 9 bis (5 h à 6 h), Canal du pont tournant (soir), Péniche *Marguerite* (aube), Place des Arcades (pluie), Vitrine du Bazar (la nuit, éclairée), La Gantière (23 h), Belvédère (panorama, brume), Tour hertzienne (vent), Tram n° 7 Gisèle (matin), Balcon du cinquième (coucher de soleil). Chaque carte se vend 1,20 € au kiosque; trophée: le présentoir de cartes de Nanou. **Comment on l'obtient:** par la photo de rue, une carte par sujet cadré à son heure et par sa météo; chaque carte reçoit un **tampon** d'Aubier à la clôture de sa suite (`le-carnet` de la suite 2), si elle est déjà au carnet; chaque carte prise ensuite est tamponnée quand on la montre au commissariat des Quais (8 h à 20 h) (12 tampons pour 12 cartes, collection de 02 §6).
 
 ### 3.7 Musiques (8)
 
@@ -323,7 +323,7 @@ Elles arrivent à l'appartement (boîte aux lettres du palier), au plus deux par
 | Beau | terrasses pleines, ablette, papillons; le tram rapide (Isma: « neuf secondes d'avance, sauf le jeudi ») |
 | Couvert | tout est plus gris; carpe, perche; peu de passants aux Hauteurs |
 | Pluie | trams bondés et sonnettes plus fortes; les jardinières s'arrosent seules; Puces sous bâches (rares trouvailles ×1,5); cabaret plein |
-| Brume | la tour de l'Horloge disparaît (on se repère à sa lueur); canal silencieux; carpe et brochet |
+| Brume | le carillon de la tour de l'Horloge s'étouffe dans la brume (le repère est moins net, la carte reste); canal silencieux; carpe et brochet |
 | Neige | le canal gèle, le dernier tram est gratuit (Jo: « Ding, pour la neige »); **pêche au trou** aux Quais (même mini-jeu, un seul poste: le trou; l'autre tend l'épuisette; brochet seulement; mêmes prix, table 3.1) |
 
 **Objets d'histoire**: aucun ne dépend de la saison ni de la météo (fichier 05, section 1).

@@ -365,14 +365,100 @@ Les trois façades dos à la caméra sont acceptées: la cour du siège et le ma
 
 **Autres choix faits** (sans contradiction dans le dossier): la ligne d'Aubrune arrive par l'est (Combe-Veilleuse est à l'est d'Aubrune, Hautefonte à l'ouest); le siège est au nord-ouest du quai 9 bis et non au sud (sinon ses 36 m cachaient tout le quai); la brasserie est sur la face est de la place; l'arrêt « Gare » est côté est du boulevard; la villa de Saint-Vallier est côté sud de la rue des Glycines, les pavillons côté nord; le hall est un dehors couvert; les rues qui sortent du plan au sud (rue de la Lampisterie, boulevard, rue des Aiguilleurs) se ferment par des palissades de chantier de Belair Promotion, la ville continuant au-delà (hors jeu).
 
-## 11. Questions pour le client et le manager
+## 11. Annexe: corrections des dossiers 03, 05 et 08 (2026-12-05, game-designer)
+
+Les dossiers `03-quartiers-et-lieux.md` (« 03 »), `05-suite-principale.md` (« 05 ») et `08-vie-quotidienne.md` (« 08 ») ont été recalés sur ce plan et sur l'horloge du jeu (une minute de jeu = 2,1 s réelles = 3,1 m de marche; 125 s réelles par heure de jeu). Les lignes citées sont celles des fichiers **avant** correction (à la fusion de `claude/stoic-lamport-lueey2`). Distances: celles de la section 6 ou calculées par `chemin()` de `dessiner_plan.py` (même graphe, même vitesse de marche); les trois valeurs sont données (mètres, temps réel, temps de jeu). Le cahier des charges n'est pas modifié.
+
+### 11.1 Décisions appliquées (réponses recommandées de la section 12)
+
+| Décision | Application |
+|---|---|
+| Ponts et tunnel du tram fermés aux piétons (règlement 14 bis) | 03 section 3, paragraphe « Les ouvrages du tram sont fermés aux piétons »; 05 section 1 |
+| Le tram garde son horaire, le trajet se joue en scène ou en saut de voyage (cahier 4.1 bis, A29) | 03 section 3, paragraphe « Le tram garde son horaire » et tableau des cinq tronçons (17 à 21 s de scène, sautable); 05 section 1; 08 (Tram des Lumières) |
+| Tour de l'Horloge jamais visible en entier: repère par carillon, ombre, carte | 03 « Au sol » et section 7 point 2; 03 « Ce qui se voit du tram »; 08 (cartes postales, brume, toast) |
+| Arrivée signalée par le son (`hautefonte/11-son.md`, question 3, que l'énoncé appelle question 2) | L'heure affichée fait foi. Le cahier 4.1 bis et CA-C06 fixent l'arrivée de l'autorail à **6 h 30**: le carillon sonne **la demie** (le texte du dossier 10 était juste) et aucun son ne dit 5 h 15. 05 `arrivee` |
+
+### 11.2 Tableau des corrections
+
+| N° | Fichier | Ligne (avant) | Avant | Après | Raison |
+|---|---|---|---|---|---|
+| 1 | 03 | 3 | distances « à 90 m par minute », « ordres de grandeur » | règle de lecture: 90 m par minute réelle, 3,1 m par minute de jeu; toute distance à pied en mètres, temps réel, temps de jeu | incohérence 8 (minutes de jeu prises pour des minutes réelles, facteur 30) |
+| 2 | 03 | 28 | dernier quai « derrière la consigne », rien d'autre | quai de 47 m, 42 m de la porte à la consigne (28 s, 13 min); autorail d'Aubrune à 6 h 30, arrêt de nuit à 5 h 12 | incohérence 6; cahier 4.1 bis |
+| 3 | 03 | 31 | Corbière poste vers 6 h 55 « puis entre au siège pour 7 h », siège « à 40 m » | poste vers 6 h 55, entre au siège vers **7 h 20**; porte du siège à 79 m (53 s, 25 min) | incohérence 7. Variante retenue, voir 11.3 point 1 |
+| 4 | 03 | 34 | archives: Corbière « dès 7 h » | « dès 7 h 30 » (entre au siège vers 7 h 20) | suite de la ligne 3 |
+| 5 | 03 | 36 | Cité « à 90 mètres de la gare » | 86 m de la place (57 s, 28 min) | plan, section 6 |
+| 6 | 03 | 39 | dépôt des trams « contre le dépôt des locomotives » | contre l'arrêt, côté ville; dépôt des locomotives en face, de l'autre côté des voies | incohérence 5 |
+| 7 | 03 | 42 | tour de l'Horloge « se voit de tous les quartiers » | accolée au hall, jamais visible en entier à la caméra de jeu; repère par carillon, ombre, carte; en scène seulement | incohérence 14; ADR 0027 (50 degrés, 18 m) |
+| 8 | 03 | 44 | sept trajets « 110 m, 30 m, 40 m, 30 m, 90 m, 120 m, 60 m » (1 min 20 pour 120 m) | tableau de 10 trajets: 42, 35, 84, 25, 86, 160, 83, 195, 105, 182 m avec temps réel et temps de jeu | incohérence 8; plan 6. Les deux derniers trajets sont ajoutés (utiles aux alibis) |
+| 9 | 03 | 61 | circuit des Tanneurs « 300 m » | 274 m | incohérence 15 |
+| 10 | 03 | 65 | « l'écluse est à l'est, là où l'eau entre » | l'eau entre par la prise sur la Mirande, à l'ouest, près des Bains; à l'écluse « entrent les péniches » | incohérence 2 |
+| 11 | 03 | 67 | trajets du Port « 35, 50, 40, 60, 55, 80, 100, 70, 120 m » | 28, 77, 16, 84, 91, 94, 72, 67 m (rue du Port 80 m, non relevé au plan), avec temps réel et temps de jeu | incohérence 8 |
+| 12 | 03 | 69 | tournée: « passe le pont tournant », « halage (400 m) », boîte à 6 h 55 « puis siège pour 7 h » | passe devant le pont tournant sans le franchir; halage 303 m (413 m du garage à la boîte); triporteur à 4,5 m/s, 44 min de jeu, départ vers 6 h 10; siège vers 7 h 20 | incohérences 7, 8, 12 |
+| 13 | 03 | 80 | Bazar « rue des Merciers » (et « au nord de la place » en 03 l.88) | immeuble d'angle: vitrine sud sur la place, adresse et flanc rue des Merciers | incohérence 4 |
+| 14 | 03 | 81 | Galtier « là où le soleil tombe sur ses vitrines » | vitrines au nord, à l'ombre; le Bazar a le soleil; Galtier allume ses lampes dès midi | incohérence 3 |
+| 15 | 03 | 90 | trajets des Arcades « 20, 30, 40, 35, 45, 90, 80, 70, 60 m » | 31, 7, 37, 38, 58, 125, 59, 141, 85 m avec temps réel et temps de jeu | incohérence 8 |
+| 16 | 03 | 110 | trajets des Hauteurs « 150 m (1 min 40), 40, 90, 60, 130, 100, 120, 70 m » | 187, 13, 90, 42, 120, 82, 103, 13 m, plus le pavillon de Corbière 151 m (48 min), avec temps réel et temps de jeu | incohérences 8 et 11 (Valcourt: 13 m, « quelques pas ») |
+| 17 | 03 | 118 | Ceinture « sens des aiguilles d'une montre » | « sens unique » (sur le plan, le tour est inverse) | incohérence 1 |
+| 18 | 03 | 125 | alibis vérifiés sur la grille, sans marche en amont | paragraphe « La marche en amont compte »: siège à l'arrêt 182 m = 58 min de jeu; départs avant 20 h 20; voleur à l'arrêt vers 21 h 43 | rendez-vous impossibles non listés au plan, voir 11.3 point 2 |
+| 19 | 03 | 127 | « 5 minutes à pied » par le halage | 303 m, 3 min 22 s réelles, 1 h 37 de jeu; le halage est la promenade, pas le raccourci | incohérence 8 |
+| 20 | 03 | 119 à 127 | pas de trajet du tram en mètres | paragraphe et tableau des cinq tronçons: 215 à 344 m, 37 à 60 km/h pour tenir l'horaire; scène de 17 à 21 s, sautable | plan 6 point 3 (piège 6 du dossier 10) |
+| 21 | 03 | 134, 136 | « 5 à pied » (Quais vers Gare), « 2 min 30 à pied par les Escaliers » | « 1 h 37 à pied (halage) », « 1 h 31 à pied par les Escaliers, 18 min en tram » | incohérences 8 et 9 |
+| 22 | 03 | 140, 141 | halage « 400 m, 4 à 5 minutes », « quand on est pressé »; Escaliers « 150 m, 2 min 30 en descente, 3 min 30 en montée » | tableau: 303 m, 3 min 22 s, 1 h 37, course 1 min 35 s; 283 m (dont 151 m de marches), 3 min 09 s, 1 h 31, course 1 min 29 s; « aucun des deux n'est un raccourci »; montée et descente à la même vitesse | incohérences 8 et 9. La différence montée et descente n'est pas au plan: retirée plutôt qu'inventée |
+| 23 | 03 | 143 | « pas de passage Gare vers Arcades »: un pont de ville aurait des trottoirs | nouveau paragraphe: ponts de la Mirande, du Port, des Tramways et tunnel de la Colline réservés au tram, grilles, plaque « Règlement 14 bis » | incohérence 10; décision 1 du plan |
+| 24 | 03 | 145 | « la Gare reste à 5 minutes à pied » (Quais); Cité « environ 200 m » | 303 m, 3 min 22 s, 1 h 37; 195 m, 2 min 10 s, 1 h 02 | incohérence 8 |
+| 25 | 03 | 147 | la tour de l'Horloge « depuis les Quais » dans le tram | gardé, mais comme vue de la caméra de scène, « ce que la caméra de jeu ne fait jamais » | incohérence 14 |
+| 26 | 03 | 170 | balcon: vue plongeante sur les douze voies, de loin la voie 9 bis | précisé: plan de scène, balcon à 195 m, par-dessus le hall; la rue de la Lampisterie ouvre la vue sur la place | plan 4.1, ligne de la Cité; dossier 10, point 14 |
+| 27 | 03 | 216 | la tour est « le repère visible depuis les quatre zones » | repère des quatre zones sans être visible des quatre zones | incohérence 14 |
+| 28 | 05 | 49 | D03: entrée 20 h 20 (avant: 21 h 20), sortie 20 h 45 (avant: 21 h 45) | idem, deux endroits (tableau des documents, étape `scene-du-vol` l.221) | un porteur qui sort du siège à 21 h 45 ne prend pas la Ceinture de 21 h 48: l'arrêt est à 58 min de jeu. Voir 11.3 point 2 |
+| 29 | 05 | 13 (ajout) | aucune règle sur la marche | paragraphe « Marche et horloge »: 3,1 m par minute de jeu, quatre repères de durée, tram en scène, ouvrages fermés | règle commune pour tout rendez-vous de la suite |
+| 30 | 05 | 75 | `arrivee`: pas d'heure; quai « désert »; sortie sur la place sans durée | 6 h 30 à l'horloge, carillon de la demie, quai de 47 m; de la porte de l'autorail à la place 109 m, 1 min 13 s, 35 min de jeu: place vers 7 h 05, tram de 7 h 00 qui vient de partir | question 2 du dossier 11-son; cahier 4.1 bis; incohérence 6 |
+| 31 | 05 | 136 à 138 | `visa-radio`: « avant le bulletin de 7 h », « montée de la colline (arrêt puis 150 m) » | tour à 187 m, 1 h de jeu; première Ceinture aux Hauteurs à 6 h 30, tour à 7 h 30: on monte la veille (dernière rame utile: Gare 22 h 00) et on dort au canapé du studio | rendez-vous impossible non listé au plan, voir 11.3 point 3 |
+| 32 | 05 | 161 | `premiere-nuit`: « du balcon, une lueur crème sur la voie 9 bis » | précisé « plan de scène, voie 9 bis à 195 m, par-dessus le hall » | cohérence caméra, comme la ligne 26 |
+| 33 | 05 | 206 | `interrogatoire`: « premier tram vers le Port, ou à pied par le chemin de halage » | tram: 182 m (58 min) puis 10 min; halage: 408 m, 4 min 32 s, 2 h 11 « la promenade, pas le raccourci » | incohérence 8 |
+| 34 | 05 | 228 | alibis: Corbière « Ceinture de 21 h 12, chez moi à 21 h 42 »; Valcourt « parti vers 21 h 15, Rapide de 21 h 20 »; Casimir « Ceinture de 21 h 12 »; lampe « jusqu'à neuf heures passées » | départs du siège vers 20 h 10 (Corbière, Casimir) et 20 h 15 (Valcourt); Corbière à l'arrêt « Hauteurs » à 21 h 42, chez lui avant 22 h 30 (151 m, 48 min); Valcourt chez lui à 21 h 58 (13 m); lampe « jusqu'à huit heures et demie passées » | rendez-vous impossibles non listés au plan (21 h 15 pour 21 h 20 avec 58 min de marche), voir 11.3 point 2 |
+| 35 | 05 | 249 | `alibis`: « la Rapide de 21 h 20 à la Gare » sans départ | ajout: départ du siège vers 20 h 15, 182 m à pied, arrivée vers 21 h 13 | idem. La grille du tram est inchangée (CA-H01, CA-H02) |
+| 36 | 05 | 275 | `trois-guichets`: « Gare et Quais, 5 minutes par le chemin de halage », rendez-vous à 11 h | kiosque à l'imprimerie 403 m, 4 min 28 s, 2 h 09: partir avant 8 h 50 à pied, avant 9 h 35 en tram; kiosque à la porte du siège 121 m, 39 min | incohérence 8 |
+| 37 | 05 | 283 | `tournee`: départ des Quais, boîte à 6 h 55, sans durée | 413 m: à pied 2 h 12 (impossible dans le créneau), en triporteur 44 min de jeu, départ vers 6 h 10 | incohérence 7; plan 6 point 2 (la Tournée est hors V1, A24) |
+| 38 | 05 | 319 | `rendez-vous-de-nuit`: sommeil arrêté à 4 h 45, « à 4 h 50 les deux descendent à pied » pour 5 h 12 | sommeil arrêté à **3 h 45**, départ vers 3 h 50, 112 marches (une dizaine de minutes), 195 m = 1 h 02, quai vers 5 h 02 | incohérence 13 |
+| 39 | 05 | 391 | `matin-du-conseil`: déclencheur 9 h, conseil à 10 h, sans marche | de la Cité à la porte du siège 191 m, 2 min 07 s, 1 h 01: partir avant 8 h | rendez-vous impossible non listé au plan |
+| 40 | 05 | 435 | `billets`: même règle de sommeil, 4 h 45 et 4 h 50 | 3 h 45, départ vers 3 h 50, quai vers 5 h 02 | incohérence 13, même règle que la ligne 38 |
+| 41 | 08 | 12 | Tournée « 5 à 9 € », sans distance | ajout: 413 m, tenable en triporteur seulement (44 min de jeu; 2 h 12 à pied) | incohérence 7 |
+| 42 | 08 | 13 | course de triporteurs « tour de 300 m » | 274 m | incohérence 15 |
+| 43 | 08 | 107 | « à minuit un toast sur la tour de l'Horloge » | « au belvédère des Hauteurs, au son du carillon de la tour de l'Horloge » | la tour ne se voit pas en entier; la ligne 115 mêlait deux lieux à 263 m l'un de l'autre |
+| 44 | 08 | 113 | Tram des Lumières à 17 h, sans durée | tour de la Ceinture en scène de voyage sautable: 40 min de jeu, 84 s réelles | décision 2 du plan |
+| 45 | 08 | 115 | `le-toast-de-minuit`: « sur la tour, on trinque... depuis le belvédère » | au belvédère (120 m de l'arrêt, 38 min de jeu), premier coup du carillon, dernière rame passée, on dort au studio de la radio | idem ligne 43; retour de nuit (cahier 4.3) |
+| 46 | 08 | 196 | carte postale « Tour de l'Horloge (de la place) » | « vue de scène depuis la place; en jeu libre on n'en cadre que le pied » | incohérence 14 |
+| 47 | 08 | 326 | brume: « la tour de l'Horloge disparaît (on se repère à sa lueur) » | « le carillon s'étouffe dans la brume (le repère est moins net, la carte reste) » | incohérence 14: la tour n'est jamais vue, donc ne disparaît pas |
+
+Les 15 incohérences du plan (section 10) sont toutes traitées: 1 (ligne 17), 2 (10), 3 (14), 4 (13), 5 (6), 6 (2, 30), 7 (3, 12, 37, 41), 8 (1, 8, 11, 15 à 16, 19, 21 à 22, 24, 33, 36), 9 (21, 22), 10 (23), 11 (16), 12 (12), 13 (38, 40), 14 (7, 25, 27, 43, 46, 47), 15 (9, 42).
+
+### 11.3 Ce que les corrections ont fait apparaître (variantes les plus proches, à valider)
+
+1. **Corbière et la boîte jaune (incohérence 7).** Le plan proposait de recaler le courrier vers 6 h 30. Je garde **6 h 55** pour la boîte (l'étape `tournee`, la scène de 07 et les dossiers 04, 06 et 09 la citent) et je décale l'entrée au siège à **7 h 20** (79 m, 25 min de jeu). Avantage: la Tournée tient dans son créneau de 6 h à 8 h (6 h 30 aurait demandé un départ du garage à 5 h 46). Coût: Corbière aux archives dès 7 h 30 au lieu de 7 h (03 ligne 34).
+2. **L'énigme des alibis ne tenait pas à pied** (rendez-vous impossibles, non listés au plan): 58 minutes de jeu séparent la porte du siège de l'arrêt « Gare », et non 3 à 5. Variante la plus proche, qui **ne touche ni la grille du tram, ni les heures du talon (21 h 48) et de Jo (22 h 18), ni CA-H01 et CA-H02**: le vol se joue de 20 h 20 à 20 h 45; les trois suspects partent du siège avant 20 h 20; le voleur sort à 20 h 45, marche jusqu'à l'arrêt (21 h 43) et prend la Ceinture de 21 h 48. Le sens de la scène est gardé: la Ceinture de 21 h 12 n'existe pas, deux alibis la citent, le trajet de Valcourt tient. Ce qui change: un alibi ne se vérifie plus « pendant » le vol mais par la marche et les rames, et le talon de 21 h 48 devient la preuve que le porteur est resté en ville après 21 h.
+3. **`visa-radio`**: le bulletin de 7 h est inatteignable le matin même (tour à 7 h 30 par la première rame). Variante: on monte la veille et on dort au studio.
+
+### 11.4 À reporter hors de mes fichiers (non modifiés ici)
+
+| Fichier | Lignes | À corriger |
+|---|---|---|
+| `cahier-des-charges.md` | 6.5, prémisse; 6.5 signal 8 | « siège à 40 m du hall »: 84 m du hall, 105 m de la place; « rame de 5 h 20 chaque jour »: la rame de banlieue de la voie 9 devient celle de **6 h 31** (arrivée à 6 h 30). Le cahier n'est pas touché |
+| `hautefonte/04-habitants.md` | l.64, l.175 | Corbière « vers 6 h 55 poste, puis siège »: entrée à 7 h 20; Clovis: tournée en triporteur, 413 m |
+| `hautefonte/07-dialogues.md` | l.174, l.178, l.183 | alibis: départs vers 20 h 10 et 20 h 15, « chez moi » recalé, lampe « huit heures et demie passées » |
+| `hautefonte/09-ponts-et-questions.md` | l.72, l.94 (P15) | Corbière aux archives dès 7 h 30; « siège à 40 m du hall » devient 84 m |
+| `hautefonte/10-ressenti-metropole.md` | l.142 à l.151, l.155, l.222 | arrivée à 6 h 30 et non 5 h 15; rame de banlieue de 6 h 31; premier tram: celui de 7 h 00 (sonnette qui s'éloigne) et non celui de 6 h |
+| `hautefonte/11-son.md` | section 2 (réserve), question 3 | carillon de la demie; `carillon-quart-2` et la sonnette du premier tram à recaler; l'heure affichée fait foi |
+| `plan.md` | sections 4.1, 5 et 6 | la rame de 5 h 20 sur la voie 9 (sections 4.1, 5); non modifiées: le plan n'est complété que par cette annexe |
+
+
+## 12. Questions pour le client et le manager
 
 1. **Ouvrages du tram fermés aux piétons** (pont de la Mirande, pont du Port, pont des Tramways, tunnel de la Colline): c'est le prix de la règle « pas de passage à pied ». Recommandation: oui, par règlement de la Compagnie, dit par une plaque et une réplique.
 2. **Recalage des horaires sur les distances** (incohérences 7 à 9 et 13): à confier au game designer. Recommandation: écrire toute distance à pied en mètres et en secondes réelles, et avancer les rendez-vous de l'histoire du temps de marche mesuré ici.
 3. **Le tram visible** (section 6, point 3): recommandation: horaire gardé, trajet en scène, vitesse de rue seulement aux arrêts.
 4. **Galtier à l'ombre et dos à la caméra**: recommandation: garder (le face-à-face des sœurs est l'histoire), réécrire la raison.
 
-## 12. Suite
+## 13. Suite
 
 1. Relecture du plan par le manager, puis présentation au client (H0).
 2. Après validation: données du lieu dans `donnees-src/lieux/hautefonte/plan/` (zones, rues en arêtes du graphe, bâtiments, eau et rails, repères) depuis ce script, d'abord la zone du prototype; contrôle de pose et de caméra repris dans `pnpm lieu --verifier`.
