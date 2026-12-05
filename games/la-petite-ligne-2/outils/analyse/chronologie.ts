@@ -368,6 +368,8 @@ export class Chronologie {
       case 'bag_slots_at_least':
         return apres(this.jourSac(c.slots));
       case 'instrument_out_of_tune':
+      case 'wears_piece':
+      case 'wears_tag':
       case 'money_at_least':
       case 'bond_at_least':
       case 'time_is':

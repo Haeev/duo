@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "leon-souvenir-tenue",
+  "villager": "leon",
+  "priority": 30,
+  "when": [
+    {
+      "type": "wears_piece",
+      "pieces": ["hat-cap"]
+    }
+  ],
+  "once": "player",
+  "start": "souvenir",
+  "nodes": {
+    "souvenir": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Ouah, ta casquette ! Je peux la mettre ? ... Non ? D'accord. Mais si tu la perds, je la trouve en premier !",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}

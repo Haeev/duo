@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "mado-souvenir-tenue",
+  "villager": "mado",
+  "priority": 30,
+  "when": [
+    {
+      "type": "wears_piece",
+      "pieces": ["top-work-jacket", "bottom-overalls"]
+    }
+  ],
+  "once": "player",
+  "start": "souvenir",
+  "nodes": {
+    "souvenir": {
+      "kind": "line",
+      "speaker": "mado",
+      "text": "De la vraie tenue de travail ! Ça résiste aux étincelles, ça. Un jour, je te ferai un tablier de cuir, et on ne te reconnaîtra plus.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}

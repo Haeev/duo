@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "margot-souvenir-tenue",
+  "villager": "margot",
+  "priority": 30,
+  "when": [
+    {
+      "type": "wears_piece",
+      "pieces": ["accessory-neckerchief"]
+    }
+  ],
+  "once": "player",
+  "start": "souvenir",
+  "nodes": {
+    "souvenir": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Tiens, un foulard ! Noué comme ça, tu fais gars du marché, ou fille, hein, je ne juge pas. Ça te va. Je dis ça, je dis rien.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}

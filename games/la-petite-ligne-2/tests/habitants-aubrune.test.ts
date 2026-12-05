@@ -170,6 +170,18 @@ function satisfy(sim: Sim, conditions: readonly Condition[]): void {
       case 'item_in_bag':
         giveItem(contextOf(sim), 0, c.item, c.count);
         break;
+      case 'wears_piece':
+      case 'wears_tag': {
+        // La première pièce du catalogue qui répond à la condition, portée par le joueur 0.
+        const piece = Object.values(sim.content.pieces).find((def) =>
+          c.type === 'wears_piece' ? c.pieces.includes(def.id) : def.tags.includes(c.tag),
+        );
+        if (piece === undefined) throw new Error('aucune pièce ne répond à la condition de tenue');
+        const player = world.players[0];
+        const look = player.look ?? { shape: 'adult-f-medium', skin: 0, pieces: [] };
+        player.look = { ...look, pieces: [{ slot: piece.slot, id: piece.id, colors: [] }] };
+        break;
+      }
       // Rien à poser: un « pas encore » est vrai dans un monde neuf, le reste ne sert à aucun souvenir.
       case 'not':
       case 'decision_is':

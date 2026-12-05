@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "colette-souvenir-tenue",
+  "villager": "colette",
+  "priority": 30,
+  "when": [
+    {
+      "type": "wears_piece",
+      "pieces": ["dress-sunday"]
+    }
+  ],
+  "once": "player",
+  "start": "souvenir",
+  "nodes": {
+    "souvenir": {
+      "kind": "line",
+      "speaker": "colette",
+      "text": "La robe du dimanche, un jour de semaine ? Qui est mort, qui est marié ? Non ? Alors tu es juste belle. Assieds-toi, c'est pour moi.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}

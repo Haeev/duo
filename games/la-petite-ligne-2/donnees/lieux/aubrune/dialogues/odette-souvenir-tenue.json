@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "odette-souvenir-tenue",
+  "villager": "odette",
+  "priority": 30,
+  "when": [
+    {
+      "type": "wears_piece",
+      "pieces": ["hat-straw"]
+    }
+  ],
+  "once": "player",
+  "start": "souvenir",
+  "nodes": {
+    "souvenir": {
+      "kind": "line",
+      "speaker": "odette",
+      "text": "Un chapeau de paille ! Avec ça, tu ressembles à mes poules un jour de soleil. C'est un compliment. Enfin, pour moi, oui.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}
