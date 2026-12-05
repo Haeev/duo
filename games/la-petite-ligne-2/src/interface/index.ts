@@ -39,6 +39,8 @@ import { createSceneLine } from './histoire/replique';
 import { createHud, type ProjectToScreen } from './hud';
 import { createVehicleGauge } from './vehicule';
 import { createKeyReader, type KeysOf } from './touches';
+import { createGameMenu, type GameMenuPlatform } from './menu-jeu/ecran';
+import { handleEscape } from './menu-jeu/echap';
 import { createRunHint } from './astuce-course';
 import { createDecisionBanner } from './rappel-decision';
 import { createAgendaHud } from './annonce';
@@ -100,6 +102,11 @@ export interface InterfaceOptions {
   /** Écoute du clavier (`window` par défaut). */
   readonly keyTarget?: Pick<Window, 'addEventListener' | 'removeEventListener'>;
   /**
+   * Boutons du menu du jeu (`duo.platform`). À donner seulement quand la plateforme offre le menu
+   * (`platform.available`): sans lui, `escape()` ne fait rien et Échap reste la pause de Duo.
+   */
+  readonly gameMenu?: GameMenuPlatform;
+  /**
    * Son d'interface sans événement de la simulation (`cues` de `audio/donnees/evenements.json`):
    * ouvrir et fermer le carnet, une marque de la cuisine, un plat posé.
    */
@@ -143,6 +150,11 @@ export interface GameInterface {
    * alors envoyer ni déplacement ni touche d'action à la simulation.
    */
   capturing(): boolean;
+  /**
+   * Échap, donnée par `duo.input.onEscape`: ferme l'écran ouvert, sinon ouvre ou referme le menu
+   * du jeu. Rend faux s'il n'y a pas de menu (plateforme ancienne): Échap n'est alors pas au jeu.
+   */
+  escape(): boolean;
   dispose(): void;
 }
 
@@ -680,7 +692,22 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     }
   }
   const keyTarget = options.keyTarget ?? window;
-  const kitchen = createKitchen(layer, view, send, keyLabel, keyTarget, {
+  // Les écrans qui écoutent la touche eux-mêmes (cuisine, musique, basse-cour) passent par ce
+  // relais: Échap, qui n'arrive jamais par le DOM, peut ainsi leur être rendue par le même chemin.
+  const ownKeyListeners = new Set<(event: Event) => void>();
+  const screenKeys: Pick<Window, 'addEventListener' | 'removeEventListener'> = {
+    addEventListener(type: string, listener: unknown, opts?: unknown): void {
+      if (type === 'keydown' && typeof listener === 'function')
+        ownKeyListeners.add(listener as (event: Event) => void);
+      keyTarget.addEventListener(type, listener as EventListener, opts as boolean);
+    },
+    removeEventListener(type: string, listener: unknown, opts?: unknown): void {
+      if (type === 'keydown' && typeof listener === 'function')
+        ownKeyListeners.delete(listener as (event: Event) => void);
+      keyTarget.removeEventListener(type, listener as EventListener, opts as boolean);
+    },
+  } as Pick<Window, 'addEventListener' | 'removeEventListener'>;
+  const kitchen = createKitchen(layer, view, send, keyLabel, screenKeys, {
     onCue: (cue) => {
       if (cue.type === 'mark')
         options.onCue?.(
@@ -698,7 +725,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     send,
     keyLabel,
     ...(keysOf === undefined ? {} : { keysOf }),
-    keyTarget,
+    keyTarget: screenKeys,
     reduced,
     openGuardMs: UI_TUNING.openGuardMs,
     ...(options.stage ?? {}),
@@ -708,10 +735,16 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     view,
     send,
     keyLabel,
-    keyTarget,
+    screenKeys,
     UI_TUNING.openGuardMs,
     keysOf,
   );
+  const gameMenu =
+    options.gameMenu === undefined
+      ? null
+      : createGameMenu(layer, options.gameMenu, keyLabel, UI_TUNING.openGuardMs, keysOf, (cue) =>
+          options.onCue?.(cue),
+        );
   // Fin de chapitre (écran plein) et consignes des scènes à deux (gestes, jauges).
   const chapterEnd = createChapterEnd(layer, view.content, send, keyLabel, () => {
     options.onCue?.('choix');
@@ -800,6 +833,12 @@ export function createInterface(options: InterfaceOptions): GameInterface {
 
   const onKey = (raw: Event): void => {
     if (!(raw instanceof KeyboardEvent)) return;
+    // Le menu du jeu est modal: il lit seulement ses touches.
+    if (gameMenu?.isOpen() === true) {
+      if (!raw.repeat || raw.code === 'ArrowDown' || raw.code === 'ArrowUp')
+        if (gameMenu.key(raw.code, now)) raw.preventDefault();
+      return;
+    }
     // La fin de chapitre passe devant tout: une touche pour continuer, le reste est avalé.
     if (chapterEnd.isOpen()) {
       if (!raw.repeat && chapterEnd.key(raw.code, now)) raw.preventDefault();
@@ -835,6 +874,28 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   };
   keyTarget.addEventListener('keydown', onKey);
 
+  /** Un écran de l'interface qui se ferme par Retour ou Échap est ouvert (hors menu du jeu). */
+  const closableOpen = (): boolean =>
+    editor.isOpen() ||
+    deco.isOpen() ||
+    dialogue.isOpen() ||
+    shop.isOpen() ||
+    workshop.isOpen() ||
+    orderScreen.isOpen() ||
+    worksite.isOpen() ||
+    notebook.isOpen() ||
+    kitchen.isOpen() ||
+    stage.isOpen() ||
+    coop.isOpen() ||
+    chapterEnd.isOpen();
+
+  /** Rend Échap à l'écran ouvert, par le chemin de ses touches (`isBack`), sans passer par le DOM. */
+  const closeScreen = (): void => {
+    const back = new KeyboardEvent('keydown', { code: 'Escape', cancelable: true });
+    onKey(back);
+    for (const listener of [...ownKeyListeners]) listener(back);
+  };
+
   let notebookWasOpen = false;
   const assistSync = createAssistSync();
   return {
@@ -865,6 +926,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       // Cran d'aide de ce joueur: redit à l'hôte tant que son état ne le porte pas.
       const assistIntent = assistSync.frame(now, world, me, settingsUi().assist);
       if (assistIntent !== null) send(assistIntent);
+      // Un écran qui s'ouvre pendant le menu (dialogue d'un habitant) referme le menu sans effet.
+      if (gameMenu?.isOpen() === true && closableOpen()) gameMenu.close();
       editor.frame(dt, world, me);
       dialogueScreens.frame();
       fishing.frame(dtMs / 1000);
@@ -950,8 +1013,24 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         skittles?.capturing() === true ||
         coop.isOpen() ||
         chapterEnd.isOpen() ||
-        sceneLine.capturing()
+        sceneLine.capturing() ||
+        gameMenu?.isOpen() === true
       );
+    },
+    escape() {
+      if (gameMenu === null) return false;
+      handleEscape({
+        screenOpen: closableOpen,
+        closeScreen,
+        menuOpen: () => gameMenu.isOpen(),
+        openMenu: () => {
+          gameMenu.open(now);
+        },
+        closeMenu: () => {
+          gameMenu.close();
+        },
+      });
+      return true;
     },
     dispose() {
       thumbs?.disconnect();
@@ -972,6 +1051,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       editor.dispose();
       kitchen.dispose();
       stage.dispose();
+      gameMenu?.dispose();
       deco.dispose();
       coop.dispose();
       chapterEnd.dispose();

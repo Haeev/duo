@@ -305,7 +305,35 @@ const ui = createInterface({
       }
     : {}),
   editorAtStart: false,
+  // Menu du jeu (`#menu-jeu`): une plateforme factice qui note l'appel reçu dans `#envoi`.
+  gameMenu: {
+    requestPause: () => {
+      note('requestPause');
+    },
+    openSettings: () => {
+      note('openSettings');
+    },
+    leave: () => {
+      note('leave');
+    },
+  },
 });
+
+function note(call: string): void {
+  if (sent !== null) sent.textContent = call;
+}
+
+// Comme le SDK dans Duo: Échap n'arrive jamais aux écouteurs de l'interface, elle va à `escape()`.
+window.addEventListener(
+  'keydown',
+  (event) => {
+    if (event.code !== 'Escape') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (!event.repeat) ui.escape();
+  },
+  true,
+);
 
 function emit(event: GameEvent): void {
   for (const listener of listeners) listener(event);
@@ -339,6 +367,7 @@ setTimeout(() => {
     setTimeout(() => {
       for (const event of later.apply()) emit(event);
     }, later.at);
+  if (state === 'menu-jeu') press('Escape');
   if (state === 'coup-d-oeil') press('KeyG');
   if (agendaDemo === 'coup-d-oeil')
     setTimeout(() => {

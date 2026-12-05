@@ -121,7 +121,7 @@ Les touches sont lues par position (`KeyboardEvent.code`), les libellés affich�
 | B | KeyB | mode déco, dans le logement | sortir du mode déco |
 | Entrée | Enter | | action principale de la sélection (acheter, vendre, manger, suivre la quête) |
 | Retour arrière | Backspace | | fermer, revenir |
-| Échap | Escape | pause de Duo | pause de Duo (ne ferme aucun menu du jeu: modèle gardé) |
+| Échap | Escape | ouvre le menu du jeu (section 16) | ferme l'écran ouvert; sans écran, ouvre le menu du jeu. Face à un Duo ancien: pause de Duo |
 
 Règles: aucune touche de la rangée des chiffres n'est obligatoire (Tab fait le tour de la barre); les touches sont reconfigurables (cahier, section 5); anti-double-appui de 300 ms à l'ouverture d'un écran; une touche maintenue ne valide jamais deux fois; le focus revient à l'endroit d'où l'on vient. La molette quitte le choix d'outil (usage actuel) pour le zoom: à dire dans l'arrivée en train.
 
@@ -491,3 +491,54 @@ Faites: pastilles d'encre pleine. La suivante: plus grande, en accent, avec une 
 ### Reste à faire pour ce style
 
 Vignettes d'objets et portraits définitifs (aujourd'hui des substituts générés), pictos redessinés à la plume, écrans non encore habillés (cuisine, pêche, déco, éditeur, basse-cour, atelier: ils héritent déjà des couleurs), et le choix d'une police de titrage plus « lettrage de BD ».
+
+## 16. Menu du jeu (Échap, cahier D53, ADR 0025 partie A)
+
+Échap appartient au jeu. Il ferme l'écran ouvert (carnet, boutique, dialogue), sinon ouvre le menu du jeu. Le menu est local à chaque machine et ne fige rien: le décor continue derrière, voilé à 18 % seulement. Maquette: `maquettes/menu-jeu.html` (`#menu`, `#autre-joueur`), captures `maquettes/captures/menu-jeu*.png`, contrôle `maquettes/verifier-menu-jeu.cjs`.
+
+**Disposition.** Panneau encré de 24 rem (384 px à 1536x864 points), collé à droite à 3 rem du bord, centré en hauteur: l'horloge, le personnage et le chemin restent visibles. Titre « Menu du jeu » (Fraunces 850, 28 px), entrées de 20 px (Nunito Sans 800), phrases d'aide de 16 px, rappel des touches de 15 px. Le panneau penche de 0,6 degré; apparition de 180 ms par crans, sans animation avec le mouvement réduit.
+
+**Entrées, dans cet ordre** (la plus sûre d'abord, la plus lourde en dernier et séparée):
+
+| # | Libellé exact | Phrase d'aide | Effet |
+|---|---|---|---|
+| 1 | Reprendre | aucune | referme le menu (focus initial) |
+| 2 | Pause | « Met la partie en pause pour vous deux. » | `duo.platform.requestPause()`; le menu se referme, l'écran de pause est celui de Duo |
+| 3 | Réglages et touches | aucune | `duo.platform.openSettings()`, panneau de Duo, sur cette machine seulement |
+| 4 | Quitter la partie | « Duo te demande de confirmer, puis vous ramène au salon. » | `duo.platform.leave()`; la confirmation est dessinée par Duo, jamais par le jeu |
+
+**Clavier et souris.** Le focus naît sur Reprendre. Haut et bas (ou Z et S) passent à l'entrée voisine et bouclent. Entrée ou Espace valide. Échap ou Retour arrière referme comme Reprendre et rend le focus au jeu. Anti-double-appui de 300 ms à l'ouverture, une touche maintenue ne valide jamais deux fois (section 4). Le survol déplace le focus, le clic valide. Focus visible: fond d'accent et double trait d'encre, lisible en niveaux de gris. Contrastes mesurés: encre sur papier 16,1, encre sur accent 11,2, aide sur creux 6,4 (AA tenu).
+
+**Ce que voit l'autre joueur.** Recommandation: un seul repère discret, l'onomatopée « ... » (composant `emote` existant) au-dessus du personnage de celui qui a le menu ouvert, tant qu'il l'est. Aucun texte ni bandeau: ça dit « il est occupé » sans lui faire attendre (la partie continue) ni exposer ce que l'autre fait (réglages, départ). Rien du tout est écarté: l'autre pourrait croire à un plantage quand son partenaire ne répond plus. Si Pause est choisie, l'écran commun de Duo parle pour les deux. À valider par le client.
+
+**Quand un autre écran est ouvert.** Échap ferme d'abord cet écran, d'un niveau à la fois; le menu ne s'ouvre qu'à l'Échap suivant, sans écran. Un écran qui s'ouvre pendant le menu (dialogue d'un habitant) referme le menu sans effet. Pendant une pause de Duo, Échap appartient à Duo.
+
+**Duo ancien** (`duo.platform.available` faux). Le menu n'existe pas: le jeu ne pose aucun gestionnaire, Échap reste la pause de Duo, rien ne casse. Note pour le dev: le README du SDK dit que le menu cacherait seulement Réglages et Quitter dans ce cas; la décision du client est plus nette (pas de menu), car un menu à deux entrées ferait doublon avec la pause de Duo.
+
+**Textes et tailles.** Tutoiement, espaces insécables avant « : ; ! ? », aucun tiret cadratin. Vérifié à 1366x768 (facteurs 1 et 2) et 1920x1080: rien ne dépasse. À 150 % de taille de texte, le panneau grandit en hauteur, largeur inchangée.
+
+## 16. Menu du jeu (Échap, cahier D53, ADR 0025 partie A)
+
+Échap appartient au jeu. Il ferme l'écran ouvert (carnet, boutique, dialogue, réglages du carnet), sinon ouvre le menu du jeu. Le menu est local à chaque machine et ne fige rien: le décor continue derrière, voilé à 18 % seulement. Maquette: `maquettes/menu-jeu.html` (`#menu`, `#autre-joueur`), captures `captures/menu-jeu*.png`, contrôle `maquettes/verifier-menu-jeu.cjs`.
+
+**Disposition.** Un panneau encré de 24 rem (384 px à 1536x864), collé à droite à 3 rem du bord, centré en hauteur: l'horloge, le personnage et le chemin restent visibles. Titre « Menu du jeu » (Fraunces 850, 28 px), quatre entrées de 20 px (Nunito Sans 800), phrases d'aide de 16 px, rappel des touches de 15 px. Le panneau penche de 0,6 degré, apparition de 180 ms par crans (sans animation avec le mouvement réduit).
+
+**Entrées, dans cet ordre** (la plus sûre en premier, la plus lourde en dernier et séparée):
+
+| # | Libellé exact | Phrase d'aide | Effet |
+|---|---|---|---|
+| 1 | Reprendre | aucune | referme le menu (focus initial) |
+| 2 | Pause | « Met la partie en pause pour vous deux. » | `duo.platform.requestPause()`; le menu se referme, l'écran de pause est celui de Duo |
+| 3 | Réglages et touches | aucune | `duo.platform.openSettings()`, panneau de Duo, sur cette machine seulement |
+| 4 | Quitter la partie | « Duo te demande de confirmer, puis vous ramène au salon. » | `duo.platform.leave()`; la confirmation est dessinée par Duo, jamais par le jeu |
+
+**Clavier.** Le focus naît sur Reprendre. Haut et bas (ou Z et S) passent à l'entrée voisine et bouclent. Entrée ou Espace valide. Échap ou Retour arrière referme comme Reprendre et rend le focus au jeu. Une touche maintenue ne valide jamais deux fois; anti-double-appui de 300 ms à l'ouverture (section 4). Le survol à la souris déplace le focus, le clic valide; cliquer hors du panneau ne ferme rien (le jeu continue de recevoir la souris, pas de piège). Focus visible: fond d'accent et double trait d'encre, lisible en niveaux de gris. Contrastes mesurés: encre sur papier 16,1, encre sur accent 11,2, aide sur creux 6,4 (AA tenu).
+
+**Ce que voit l'autre joueur.** Recommandation: un seul repère discret, l'onomatopée « ... » (composant `emote` existant) au-dessus du personnage de celui qui a le menu ouvert, tant qu'il est ouvert. Aucun texte, aucun bandeau: ça dit « il est occupé » sans l'obliger à attendre (la partie continue) ni exposer ce qu'il fait (réglages, départ). Alternative écartée: rien du tout, car l'autre pourrait croire à un plantage quand l'autre ne répond plus. Si Pause est choisie, c'est l'écran commun de Duo qui parle pour les deux. À valider par le client.
+
+**Autres écrans.** Échap ferme d'abord l'écran ouvert, d'un niveau à la fois (un dialogue en cours reste fermable par Échap, sans perdre la quête); le menu du jeu ne s'ouvre qu'au prochain Échap, sans écran. Le menu ne s'ouvre pas par-dessus un écran, et un écran qui s'ouvre (dialogue d'un habitant, G) referme le menu sans effet. Pendant une pause de Duo, Échap appartient à Duo.
+
+**Duo ancien** (`duo.platform.available` faux). Le menu n'existe pas: le jeu ne pose pas de gestionnaire, Échap reste la pause de Duo, et rien ne casse. Note pour le dev: le README du SDK dit que le menu cacherait seulement Réglages et Quitter dans ce cas; la décision du client est plus nette (pas de menu du tout), car un menu à deux entrées fait doublon avec la pause de Duo.
+
+**Textes.** Tutoiement, espaces insécables avant « : ; ! ? », aucun tiret cadratin. À 1536x864 points comme à 1366x768 et 1920x1080 (facteurs 1 et 2), rien ne dépasse; à 150 % de taille de texte, le panneau grandit en hauteur (centré, 24 rem de large inchangés).
+

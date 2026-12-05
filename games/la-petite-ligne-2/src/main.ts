@@ -184,7 +184,14 @@ const ui =
         skittles: { table: skittles, input: duo.input },
         deco: { render: renderer, keysOf: (action) => duo.input.keysOf(action) },
         keysOf: (action) => duo.input.keysOf(action),
+        // Le menu du jeu n'existe que si Duo le permet (pont 1.2): sinon Échap reste sa pause.
+        ...(duo.platform.available ? { gameMenu: duo.platform } : {}),
       });
+// Échap appartient au jeu seulement face à un Duo qui le sait; sinon aucun gestionnaire n'est posé.
+if (ui !== null && duo.platform.available)
+  duo.input.onEscape(() => {
+    ui.escape();
+  });
 // Reprise de partie: ce que la sauvegarde a donné à dire (partie neuve, invité remplacé).
 if (session.notice !== null) ui?.notice(session.notice.message);
 // Pause de la plateforme: on enregistre (l'hôte seul écrit; chez l'invité, refus silencieux).

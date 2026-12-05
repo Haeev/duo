@@ -1,56 +1,156 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createEscape } from '../../../packages/sdk/src/escape';
 import { createInput } from '../../../packages/sdk/src/input';
-import { isBack } from '../src/interface/touches';
+import { handleEscape, type EscapeResult } from '../src/interface/menu-jeu/echap';
+
+/** Message du jeu vers Duo (type du SDK, le jeu n'importe pas le protocole). */
+type GameMessage = Parameters<Parameters<typeof createEscape>[0]['send']>[0];
 
 /**
- * Coque de développement (faux hôte `sdk-dev`): l'écouteur d'Échap du SDK ouvre la pause sans
- * arrêter la propagation, et l'écouteur des menus du jeu (`onKey`, `isBack`) ne lit pas
- * `defaultPrevented`. Un appui sur Échap avec un menu ouvert le ferme ET demande la pause.
- * Dans Duo, la touche n'arrive jamais à la page (ADR 0025, faits 2 et 3), donc seul le faux hôte est
- * touché. Attendu après l'ADR 0025: un appui fait l'un ou l'autre, jamais les deux. Le test est
- * marqué en échec attendu tant que le SDK n'est pas corrigé (hors périmètre de ce lot).
+ * Échap appartient au jeu (cahier D53, ADR 0025 partie A). Le vrai SDK (`createInput` et
+ * `createEscape`, câblés comme `connect`) arrête la touche avant les écouteurs de la page et
+ * appelle le gestionnaire du jeu: un appui ferme l'écran ouvert, sinon ouvre ou referme le menu
+ * du jeu. La pause de Duo ne part que de l'entrée Pause du menu (`platform.requestPause`).
  */
-describe('Échap dans le faux hôte (ADR 0025)', () => {
+function setup(initial: { screen: boolean; menu: boolean }) {
+  const win = new EventTarget();
+  vi.stubGlobal('window', win);
+  vi.stubGlobal(
+    'document',
+    Object.assign(new EventTarget(), { body: {}, visibilityState: 'visible' }),
+  );
+  const sent: GameMessage[] = [];
+  const escape = createEscape({
+    available: true,
+    send: (message) => sent.push(message),
+    error: () => undefined,
+    running: () => true,
+  });
+  const input = createInput(
+    [],
+    {},
+    {
+      onEscape: () => {
+        escape.fromKey();
+      },
+      setEscapeHandler: (handler) => escape.setHandler(handler),
+    },
+  );
+  const state = { screen: initial.screen, menu: initial.menu };
+  const results: EscapeResult[] = [];
+  input.onEscape(() => {
+    results.push(
+      handleEscape({
+        screenOpen: () => state.screen,
+        closeScreen: () => {
+          state.screen = false;
+        },
+        menuOpen: () => state.menu,
+        openMenu: () => {
+          state.menu = true;
+        },
+        closeMenu: () => {
+          state.menu = false;
+        },
+      }),
+    );
+  });
+  // Un écouteur du jeu sur la page: il ne doit jamais voir Échap (sinon un appui ferme deux fois).
+  let seenByPage = 0;
+  win.addEventListener('keydown', () => {
+    seenByPage += 1;
+  });
+  const press = (): void => {
+    win.dispatchEvent(
+      Object.assign(new Event('keydown', { cancelable: true }), { code: 'Escape', repeat: false }),
+    );
+  };
+  const pauses = (): number => sent.filter((m) => m.type === 'pauseRequest').length;
+  return { state, results, input, escape, press, pauses, seenByPage: () => seenByPage, sent };
+}
+
+describe('Échap, menu du jeu (D53, ADR 0025)', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it.fails('un appui avec un menu ouvert ferme le menu sans ouvrir la pause', () => {
+  it('avec un écran ouvert, un appui le ferme: ni menu ni pause', () => {
+    const t = setup({ screen: true, menu: false });
+    t.press();
+    expect(t.results).toEqual(['screen-closed']);
+    expect(t.state).toEqual({ screen: false, menu: false });
+    expect(t.pauses()).toBe(0);
+    expect(t.seenByPage()).toBe(0);
+    t.input.dispose();
+  });
+
+  it('avec le menu du jeu ouvert, un appui le ferme et ne demande aucune pause', () => {
+    const t = setup({ screen: false, menu: true });
+    t.press();
+    expect(t.results).toEqual(['menu-closed']);
+    expect(t.state.menu).toBe(false);
+    expect(t.pauses()).toBe(0);
+    t.input.dispose();
+  });
+
+  it('sans écran ouvert, un appui ouvre le menu du jeu, le suivant le referme', () => {
+    const t = setup({ screen: false, menu: false });
+    t.press();
+    expect(t.state.menu).toBe(true);
+    t.press();
+    expect(t.state.menu).toBe(false);
+    expect(t.results).toEqual(['menu-opened', 'menu-closed']);
+    expect(t.pauses()).toBe(0);
+    t.input.dispose();
+  });
+
+  it("l'entrée Pause du menu demande la pause commune, et seulement elle", () => {
+    const t = setup({ screen: false, menu: false });
+    t.press();
+    expect(t.pauses()).toBe(0);
+    t.escape.platform.requestPause();
+    expect(t.pauses()).toBe(1);
+    t.input.dispose();
+  });
+
+  it('un écran passe avant le menu: un niveau à la fois', () => {
+    const t = setup({ screen: true, menu: false });
+    t.press();
+    t.press();
+    expect(t.results).toEqual(['screen-closed', 'menu-opened']);
+    t.input.dispose();
+  });
+
+  it('face à un Duo ancien, Échap reste la pause et rien ne casse', () => {
     const win = new EventTarget();
     vi.stubGlobal('window', win);
     vi.stubGlobal(
       'document',
       Object.assign(new EventTarget(), { body: {}, visibilityState: 'visible' }),
     );
-    let pauses = 0;
+    const sent: GameMessage[] = [];
+    const escape = createEscape({
+      available: false,
+      send: (message) => sent.push(message),
+      error: () => undefined,
+      running: () => true,
+    });
     const input = createInput(
       [],
       {},
       {
         onEscape: () => {
-          pauses += 1;
+          escape.fromKey();
         },
+        setEscapeHandler: (handler) => escape.setHandler(handler),
       },
     );
-    let menuOpen = true;
-    let closed = false;
-    win.addEventListener('keydown', (raw) => {
-      const code = (raw as Event & { code: string }).code;
-      if (menuOpen && isBack(code)) {
-        menuOpen = false;
-        closed = true;
-        raw.preventDefault();
-      }
-    });
-
-    const press = Object.assign(new Event('keydown', { cancelable: true }), {
-      code: 'Escape',
-      repeat: false,
-    });
-    win.dispatchEvent(press);
+    // Le jeu ne pose aucun gestionnaire quand `platform.available` est faux (voir `main.ts`).
+    expect(escape.platform.available).toBe(false);
+    win.dispatchEvent(
+      Object.assign(new Event('keydown', { cancelable: true }), { code: 'Escape', repeat: false }),
+    );
+    expect(sent.map((m) => m.type)).toEqual(['pauseRequest']);
     input.dispose();
-
-    expect(closed).toBe(true);
-    expect(pauses).toBe(0);
   });
 });

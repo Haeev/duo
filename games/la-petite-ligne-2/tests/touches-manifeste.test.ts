@@ -257,4 +257,110 @@ describe.skipIf(!chromiumDispo)('écrans réels (Chromium)', () => {
       await page.close();
     }, 90_000);
   }
+  it("menu du jeu: Échap l'ouvre, le clavier le parcourt, Pause appelle la plateforme, Échap le ferme", async () => {
+    const page = await open('/src/interface/demo/index.html#repos');
+    await page.waitForSelector('.lpl-ui', { state: 'attached', timeout: 30_000 });
+    await page.waitForTimeout(600);
+    const menu = page.locator('.lpl-gmenu-layer:not([hidden])');
+    const focused = (): Promise<string | null> =>
+      page.evaluate(() => document.activeElement?.getAttribute('data-action') ?? null);
+    expect(await menu.count()).toBe(0);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    expect(await menu.count()).toBe(1);
+    expect(await focused()).toBe('resume');
+    await page.keyboard.press('ArrowDown');
+    expect(await focused()).toBe('pause');
+    await page.keyboard.press('KeyS');
+    expect(await focused()).toBe('settings');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    expect(await focused()).toBe('leave');
+    if (process.env.DUO_CAPTURES !== undefined)
+      await page.screenshot({ path: `${process.env.DUO_CAPTURES}/menu-jeu.png` });
+    // Pause: appelle la plateforme et referme le menu; un seul appel.
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    expect(await focused()).toBe('pause');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(150);
+    expect(await page.locator('#envoi').textContent()).toBe('requestPause');
+    expect(await menu.count()).toBe(0);
+    // Échap rouvre, un second Échap referme sans autre appel.
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    expect(await menu.count()).toBe(1);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    expect(await menu.count()).toBe(0);
+    await page.close();
+  }, 90_000);
+
+  it("menu du jeu: un écran ouvert se ferme avant, le menu ne s'ouvre qu'à l'Échap suivante", async () => {
+    const page = await open('/src/interface/demo/index.html#carnet-sac');
+    await page.waitForSelector('.lpl-ui', { state: 'attached', timeout: 30_000 });
+    await page.waitForTimeout(900);
+    const menu = page.locator('.lpl-gmenu-layer:not([hidden])');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    expect(await menu.count()).toBe(0);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    expect(await menu.count()).toBe(1);
+    await page.close();
+  }, 90_000);
+  it("menu du jeu: Échap l'ouvre, le clavier le parcourt, Pause appelle la plateforme, Échap le ferme", async () => {
+    const page = await open('/src/interface/demo/index.html#repos');
+    await page.waitForSelector('.lpl-ui', { state: 'attached', timeout: 30_000 });
+    await page.waitForTimeout(600);
+    const menu = page.locator('.lpl-gmenu-layer:not([hidden])');
+    const focused = (): Promise<string | null> =>
+      page.evaluate(() => document.activeElement?.getAttribute('data-action') ?? null);
+    expect(await menu.count()).toBe(0);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    expect(await menu.count()).toBe(1);
+    expect(await focused()).toBe('resume');
+    await page.keyboard.press('ArrowDown');
+    expect(await focused()).toBe('pause');
+    await page.keyboard.press('KeyS');
+    expect(await focused()).toBe('settings');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    expect(await focused()).toBe('leave');
+    if (process.env.DUO_CAPTURES !== undefined)
+      await page.screenshot({ path: `${process.env.DUO_CAPTURES}/menu-jeu.png` });
+    // Pause: appelle la plateforme et referme le menu, après l'anti-double-appui d'ouverture.
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    expect(await focused()).toBe('pause');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(150);
+    expect(await page.locator('#envoi').textContent()).toBe('requestPause');
+    expect(await menu.count()).toBe(0);
+    // Échap rouvre, un second Échap referme.
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    expect(await menu.count()).toBe(1);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    expect(await menu.count()).toBe(0);
+    await page.close();
+  }, 90_000);
+
+  it("menu du jeu: un écran ouvert se ferme d'abord, le menu ne vient qu'à l'Échap suivante", async () => {
+    const page = await open('/src/interface/demo/index.html#carnet-sac');
+    await page.waitForSelector('.lpl-ui', { state: 'attached', timeout: 30_000 });
+    await page.waitForTimeout(900);
+    const menu = page.locator('.lpl-gmenu-layer:not([hidden])');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    expect(await menu.count()).toBe(0);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    expect(await menu.count()).toBe(1);
+    await page.close();
+  }, 90_000);
 });
