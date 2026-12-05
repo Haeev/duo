@@ -965,8 +965,10 @@ vec3 hearthRoom(vec3 p, vec3 N, vec3 glow, float on) {
   vec3 r = -uViewDir;
   // Profondeur gagnée par mètre de rayon; pentes latérale et verticale par mètre de profondeur.
   float k = max(-dot(r.xz, n), 0.05);
-  float du = dot(r.xz, t) / k;
-  float dy = r.y / k;
+  // Regard « de théâtre »: la vraie vue du jeu file de biais et de haut, et ne voit que le sol des
+  // deux premiers mètres; on la redresse (réglage hearthRoom.peek) pour que la baie montre la pièce.
+  float du = dot(r.xz, t) / k * ${R.peek.sideways.toFixed(3)};
+  float dy = r.y / k * ${R.peek.plunge.toFixed(3)};
   float u0 = dot(p.xz - uBay.xy, t);
   float y0 = max(p.y - uBay.w, 0.0);
   float hw = uBay.z;
@@ -1068,7 +1070,7 @@ vec3 hearthRoom(vec3 p, vec3 N, vec3 glow, float on) {
     }
   }
   // Saturation douce vers le plafond: le dégradé se lit encore près du feu.
-  float heat = ${R.cap.toFixed(3)} * (1.0 - exp(-on * fall * ${(R.gain / R.cap).toFixed(3)}));
+  float heat = pow(on, ${R.onCurve.toFixed(3)}) * ${R.cap.toFixed(3)} * (1.0 - exp(-fall * ${(R.gain / R.cap).toFixed(3)}));
   if (shape > 0.5) {
     // Une masse: sa face avant et ses flancs tournent le dos au feu (contre-jour); seul un dessus
     // proche du foyer le reçoit. Le dessus du foyer porte ses braises.
