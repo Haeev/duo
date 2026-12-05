@@ -81,17 +81,17 @@ Voix (`src/audio/donnees/voix.json`): Firmin `low` (basson), Odette et Solange `
 
 ## 6. Provisoire, à reprendre
 
-Objets ajoutés à la carte d'Aubrune (`objects`), à reprendre par le level design; un nouveau passage de `plan-vers-lieu.ts` les efface (les remettre ou les verser dans le plan):
+Rien. Au 2026-12-05, tous les objets que cette section listait (ajoutés à la main à la carte d'Aubrune) sont versés dans le plan (`donnees/lieux/aubrune/plan.json`), donc fabriqués avec le lieu et plus effacés par un passage de `plan-vers-lieu.ts`:
 
-| Objet | Où | Pourquoi provisoire |
+| Objet d'origine | Où il est aujourd'hui | Preuve |
 |---|---|---|
-| banc du quai | (136; 104,5) | le banc du réveil |
-| pompe de la place | (141,5; 117,5) | |
-| deux chênes | lisière (129,5 et 133,5; 91,5) | |
-| deux ronciers | devant la maison | |
-| terre cultivable | potager (116; 124) | |
-| deux lits simples | à côté de l'épicerie | **à rentrer dans la chambre de la pension** |
-| un lit double | contre la maison | **à rentrer dans la première pièce** |
+| banc du quai | `banc-du-quai` | `plan.json` |
+| pompe de la place | `pompe-de-la-place` (sur l'ancien puits), plus `pompe-jardin` | `plan.json` |
+| deux chênes de la lisière | `chene-lisiere-1` à `-4`, plus `chene-coupe-1` | `plan.json` |
+| deux ronciers devant la maison | `ronces-maison-1` et `-2`, à arracher à la bêche | `plan.json`, `ronces-maison.json` |
+| terre cultivable du potager | `potager` (`terre-cultivable`, 6 x 4 cases) | `plan.json` |
+| deux lits simples à côté de l'épicerie | `lit-pension-1` et `-2`, dans la chambre de l'étage de l'épicerie (repères `pension-lit-a` et `-b`) | `interieurs/epicerie-etage.json` |
+| un lit double contre la maison | `lit-de-la-maison`, dans la salle de la maison du garde | `interieurs/maison-rdc.json` |
 
 ## 7. Répliques de météo, écrites en attente de la condition
 

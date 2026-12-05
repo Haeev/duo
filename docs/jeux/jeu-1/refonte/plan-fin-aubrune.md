@@ -1,5 +1,13 @@
 # Plan pour finir Aubrune à 100 %, du plus petit effort au plus gros (2026-11-11)
 
+## État au 2026-12-05
+
+Détail ligne par ligne, preuves et manques: `inventaire-fin-aubrune-2026-12-05.md` (tête de `claude/stoic-lamport-lueey2`, jeu en 0.22.0). Le plan ci-dessous n'est pas réécrit: il reste le plan d'origine du 11 novembre.
+
+- **Fait** (24 lignes sur 41): ronces, pension, outils de Basile, assise, baquet, nichoir, sauvegarde au coucher, décision à deux (code), robot de l'histoire, reconnexion, gestes et outils en main, salle d'eau, trophées, petites demandes, quilles, draisine, teintes des meubles, modèles provisoires remplacés, gestes des activités, bourg qui change.
+- **En partie** (11 lignes): petits textes (1.8: le signe de l'odeur est fermé par le cahier 0.4, restent l'ardoise et les libellés de touches), miroir de la mercerie sans parcours à deux (1.10), truite du robot long (2.3), score cumulé côté Duo (3.10), touches des mini-jeux hors manifeste (3.11b), mode déco (4.1), saisons et météo à l'écran (4.3), fluidité sur le PC (4.5), les 43 modèles de `a_reprendre` (4.6), revue visuelle (4.7), parcours à deux joueurs (5.1).
+- **Manque** (6 lignes): cahier à jour (1.11, fermée ensuite par le cahier 0.4 du 2026-12-05), ardoise du besoin du jour devant les boutiques (3.11a), souvenir de tenue (3.11c), revue de code des lots 1 à 4 et recette entière (5.2), publication et check-list de séance (5.3), séance de validation du client (5.4).
+
 ## Contexte
 
 La 0.22.0 est en ligne depuis le 11 novembre à 19 h 14. En une heure de jeu, tu as trouvé ce que nos tests ne voyaient pas: une étape de l'histoire infranchissable (les ronces), un objectif qui envoie au mauvais endroit (la pension), des outils d'histoire perdus quand le sac est plein, presque aucune animation de geste, aucun outil en main, un mode déco à refaire. La cause commune: nos tests prouvent que les règles marchent, pas que la partie se joue (plusieurs donnent l'objet au joueur au lieu de le lui faire gagner).

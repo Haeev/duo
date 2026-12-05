@@ -2,10 +2,10 @@
 
 | Champ | Valeur |
 |---|---|
-| Identifiant | nouveau paquet de jeu à côté de l'ancien, identifiant proposé `petite-ligne` (à fixer par ADR, `technique.md` 2.3); l'ancien `la-petite-ligne` 0.13.0 reste jouable jusqu'à l'Alpha du premier lieu, puis il est retiré |
+| Identifiant | nouveau paquet de jeu à côté de l'ancien, identifiant `la-petite-ligne-2` (manifeste `games/la-petite-ligne-2/duo-game.json`, nom affiché « La Petite Ligne (refonte) »); l'ancien `la-petite-ligne` 0.13.0 est toujours dans le dépôt et son retrait, décidé pour l'Alpha du premier lieu (D8), reste à confirmer |
 | Statut | validé sur le fond par le client le 2026-11-10; questions restantes en section 14 |
-| Version du document | 0.3 |
-| Dernière mise à jour | 2026-11-11 |
+| Version du document | 0.4 |
+| Dernière mise à jour | 2026-12-05 |
 | Rédaction | game-designer (sections 1 à 6, 11, propositions des sections 12 à 14); sections 7 à 10 résumées ici, leurs documents de référence font foi |
 | Sources | réponses du client aux 75 questions: `docs/jeux/jeu-1/refonte/reponses-client-2026-11-10.md` (fait foi; les renvois « R23 » désignent ses réponses); ressenti visé: `docs/jeux/jeu-1/refonte/references-de-ressenti.md`; direction artistique: `bible-artistique.md`; interface: `interface.md`; technique: `technique.md` (même dossier); simulation: `docs/jeux/jeu-1/simulations/refonte_besoins_economie.py` |
 | Remplace | pour tout le contenu: `docs/jeux/jeu-1/cahier-des-charges.md` et les documents de conception 0.12 et 0.13, qui deviennent des archives |
@@ -27,7 +27,7 @@
 - **Pitch**: à deux, descendez d'un train que personne n'a vu passer, installez-vous dans la maison en ruine du garde-barrière et remontez la Petite Ligne de gare en gare pour comprendre qui vous a fait venir, en vivant dans chaque lieu une vie douce et une grande histoire.
 - **Fantasme du joueur**: « Ce soir, on arrose, on pêche, on dîne chez nous à la table qu'on a fabriquée, et à 5 h 12 on guette ensemble, à la barrière, la lumière qui passe sur les rails. »
 - **Genre**: jeu de vie tranquille et narratif en coopération.
-- **Vue**: 3D, caméra proche du personnage, rotation libre à 360 degrés, zoom à la molette (R17). Rendu lisse et doux, comme une figurine (R46); proportions actuelles gardées (R45).
+- **Vue**: 3D, caméra proche du personnage, rotation libre à 360 degrés, zoom à la molette (R17). Rendu de bande dessinée encrée vu de haut, plongée de 50 degrés, personnages d'environ 7 têtes (décisions du client du 10 novembre après-midi, `bible-artistique.md`; elles remplacent R45 et R46).
 - **Mode à deux**: coopération libre. Chacun va où il veut (R9); on se retrouve pour le train, les repas à deux et les grandes scènes de l'histoire. Manifeste: `mode: coop`, résultat `progress`.
 - **Durée d'une séance**: 1 heure à 1 h 30 (R1), soit deux à trois journées de jeu. On quitte à tout moment sans rien perdre.
 - **Piliers**:
@@ -129,12 +129,12 @@ Le client cite deux références de genre: un jeu de vie paisible très connu (p
 | Durée | 2 heures de jeu ajoutées à l'horloge; à l'écran, une scène de wagon de 20 à 40 secondes (le temps de charger le lieu) où l'on peut parler au contrôleur | le trajet a un coût léger et un charme |
 | Prix | gratuit avec la carte de ligne reçue à la fin d'Aubrune | l'argent sert à la maison, pas au billet (R33) |
 | Retour | toujours possible vers tout lieu déjà rouvert | R6 |
-| Train du samedi | à Aubrune, chaque samedi à 10 h: la commande de la semaine (3 à 5 lignes d'objets, payée en euros, ce qui manque est reporté sans pénalité), le courrier, parfois un nouvel habitant. Livré: une fois l'acte 2 fini, le train de Rosalie est à quai chaque samedi de 10 h 04 à 14 h 40 (événements `train-du-samedi` et `depart-du-train-du-samedi`), et son sifflet entre au carnet des musiques; la commande hebdomadaire n'est pas encore branchée (seule la première commande, à l'acte 2, existe) | décision du premier tour |
+| Train du samedi | à Aubrune, chaque samedi à 10 h: la commande de la semaine (3 à 5 lignes d'objets, payée en euros, ce qui manque est reporté sans pénalité), le courrier, parfois un nouvel habitant. Livré: une fois l'acte 2 fini, le train de Rosalie est à quai chaque samedi de 10 h 04 à 14 h 40 (événements `train-du-samedi` et `depart-du-train-du-samedi`), et son sifflet entre au carnet des musiques. La commande hebdomadaire est branchée (`commande.json`, `tests/commande-du-samedi.test.ts`): 3 à 5 lignes tirées dans ce que le duo sait produire, livrées à Rosalie sur le quai depuis le sac puis la consigne de la halte, payées au coffre commun, ce qui manque est reporté sans pénalité, et du courrier arrive avec le train | décision du premier tour |
 | Autorail de 5 h 12 | à Aubrune, après le premier départ vers Hautefonte, l'autorail crème s'arrête chaque nuit de 5 h 12 à 5 h 45; le Contrôleur descend sur le quai, on peut lui parler; il ne prend personne (`autorail-de-5h12`, `depart-de-l-autorail`) | la récompense de la Veillée: le mystère devenu un horaire; sans lui, le Contrôleur ne reviendrait jamais |
 | Une seule horloge | l'heure, le jour, la saison et la météo sont les mêmes dans tous les lieux; seul le lieu où se trouvent les joueurs est simulé en détail | simple à comprendre et à sauvegarder |
 | Pendant l'absence | le potager pousse sans faner, le poulailler garde ses œufs jusqu'à la limite du pondoir, les habitants avancent leur calendrier | rien ne punit le voyage |
 
-Ce qui persiste d'un lieu à l'autre: les deux personnages (apparence, tenues, besoins), les sacs et leur contenu, les bourses, le coffre commun (un guichet de consigne dans chaque gare donne accès au même coffre), les outils, le carnet (collections, recettes, plans, confidences), les cœurs d'amitié. Ce qui reste dans un lieu: le logement et ses meubles, le potager, les bêtes, les coffres de rangement.
+Ce qui persiste d'un lieu à l'autre: les deux personnages (apparence, tenues, besoins), les sacs et leur contenu, les bourses, le coffre commun (l'argent se verse et se retire depuis le carnet, partout; la consigne de la halte d'Aubrune garde en plus un coffre d'objets commun), les outils, le carnet (collections, recettes, plans, confidences), les cœurs d'amitié. Ce qui reste dans un lieu: le logement et ses meubles, le potager, les bêtes, les coffres de rangement.
 
 ### 4.2 Le logement
 
@@ -161,7 +161,7 @@ Ce qui persiste d'un lieu à l'autre: les deux personnages (apparence, tenues, b
 | Sans dormir | la nuit passe, 6 h sonne, le jour suivant commence où que l'on soit (R4) | | |
 | Semaine | 7 jours, du lundi au dimanche; le samedi est le jour du train | | |
 | Saison | 14 jours de jeu, soit 2 semaines (validé le 10 novembre) | fixe | R5; une année de 56 jours dure environ 33 heures réelles si l'on dort presque chaque nuit |
-| Météo | tirée chaque matin par saison: beau, couvert, pluie, brume, neige (hiver) | | sert la rareté (R58) |
+| Météo | tirée par saison à 6 h, 13 h, 18 h et 21 h (`temps.json`, `weatherSlots`): à chaque créneau, le temps est gardé ou retiré (30 % de changement à Aubrune, `climat.json`). Six temps: beau, couvert, pluie, brume, neige (hiver) et orage (été, compté comme pluie pour l'arrosage) | | sert la rareté (R58) |
 | Pause | Échap (pause de Duo): l'horloge s'arrête pour les deux | | |
 | Dialogue ordinaire, carnet, boutique | l'horloge continue (le monde ne se met jamais en pause dans un menu); les besoins du joueur qui lit un dialogue sont figés | | on ne perd rien à lire |
 | Scène d'histoire à deux | horloge et besoins figés | | |
@@ -224,8 +224,8 @@ Lecture: qui s'occupe de soi (2,5 plats simples et 1,3 toilette par journée) ga
 | Sac | Cases en plus de la barre | Où | Prix |
 |---|---|---|---|
 | Besace | 4 | Aubrune, offerte par Solange à l'acte 1 | quête |
-| Sac de toile | 6 | Aubrune, mercerie de Solange | 35 € |
-| Sac à dos | 10 | Aubrune, mercerie, après l'acte 2 | 90 € |
+| Sac de toile | 6 | Aubrune: offert par Rosalie à la fin de l'acte 2 (`rosalie-lettre`), et en vente à la mercerie de Solange pour qui est pressé, dès les besaces reçues | offert, ou 35 € |
+| Sac à dos | 10 | Aubrune: offert par Solange à la fin de l'acte 3, après la Veillée (`solange-sac-a-dos`); la mercerie ne le vend pas | offert |
 | Sac de voyage | 15 | Hautefonte, grand magasin | 250 € |
 | Malle à bretelles | 20 | Combe-Veilleuse, plan trouvé, fabriquée à l'établi | matériaux |
 
@@ -244,7 +244,7 @@ Un sac remplace le précédent (repris à moitié prix). Les lieux suivants pour
 | Coquillage, plume | 10 | |
 | Fossile, trésor | 1 | chaque trouvaille compte |
 | Graines, par espèce | 20 | |
-| Appât, fil, clous, pellicule | 20 | consommables |
+| Appât, fil, clous | 20 | consommables |
 | Plat cuisiné, par recette | 3 | |
 | Repas spécial | 1 | se mange à table |
 | Meuble, vêtement, outil | 1 | |
@@ -253,50 +253,47 @@ Un sac remplace le précédent (repris à moitié prix). Les lieux suivants pour
 
 | Outil | De base (inusable) | Amélioré | Fin (Hautefonte) | Usure de l'amélioré | Émoussé | Réparation |
 |---|---|---|---|---|---|---|
-| Hache | arbre en 6 coups | 4 coups | 2 coups | 120 coups | 9 coups | meule de la forge: 4 tours de meule d'une seconde, gratuit chez Mado, ou pierre à aiguiser (2 €) n'importe où |
+| Hache | arbre en 6 coups | 4 coups | 2 coups | 120 coups | 9 coups | meule de la forge: 2 € (atelier « Affûter »); la pierre à aiguiser se vend 1,50 € chez Mado (son usage reste à préciser, question Q12) |
 | Bêche (potager, fouilles) | 1 case en 2 coups d'une seconde | 3 cases en ligne par coup | 9 cases par coup | 150 coups | 1 case en 3 coups | meule, comme la hache |
 | Arrosoir | 3 cases par plein | 9 cases | 18 cases | 200 arrosages | fuit: 1 case par plein | rustine d'étain (1,50 € chez Mado), posée à l'établi |
 | Canne à pêche | zone de tension étroite | zone 30 % plus large | 60 % plus large | 60 prises | zone plus étroite que la canne de base | bobine de fil neuf (2,50 €, épicerie) |
 | Filet à insectes | portée 1 m | 1,5 m | 2 m | 80 coups | troué: une prise sur deux s'échappe | ficelle (1 €), raccommodé à la maison ou chez Solange |
 | Marteau (restauration, établi) | fabrication en 6 coups d'une seconde | 4 coups | 2 coups | 100 fabrications | 9 coups | manche neuf: 1 planche, à l'établi |
-| Appareil photo | 6 poses par pellicule | 12 poses, zoom | 24 poses | ne s'use pas | | pellicule (3 €) |
+| Appareil photo | un seul appareil, sans pellicule ni limite de poses (retrait du 11 novembre, q33) | | | ne s'use pas | | rien à réparer |
 | Instrument | 3 airs | 6 airs | tous les airs | ne s'use pas, se désaccorde après 20 airs (fausses notes comiques) | | accordé par Armand, gratuit, ou soi-même avec un diapason (plan) |
 
 Prix: amélioré 30 € et des matériaux, à la forge de Mado ou chez l'artisan concerné; fin 120 € à Hautefonte. L'usure restante se lit sur l'icône de l'outil (un petit arc qui se vide, hachuré quand il est usé), jamais par un chiffre. Aucun geste d'outil ne bloque plus de 1,5 seconde: la lenteur d'un outil de base ou émoussé, ce sont des coups en plus, chacun avec sa réponse, et l'on peut s'arrêter entre deux coups.
 
 ### 4.6 Économie
 
-**Monnaie: l'euro** (décision du client, 10 novembre). Elle vaut dans tous les lieux et ne demande aucune explication. Tous les prix sont des multiples de 0,10 € et s'affichent « 1,20 € ». À l'écran, la bourse montre une pièce et un nombre. Les prix sont ceux d'un petit monde de maquette: justes pour un œuf ou un pain, volontairement modestes pour une pièce de maison (on paie les matériaux, pas un chantier).
+**Monnaie: l'euro** (décision du client, 10 novembre). Elle vaut dans tous les lieux et ne demande aucune explication. Tous les prix sont des multiples de 0,10 € et s'affichent « 1,20 € ». À l'écran, la bourse montre une pièce et un nombre. Les prix sont ceux d'un petit monde: justes pour un œuf ou un pain, volontairement modestes pour une pièce de maison (on paie les matériaux, pas un chantier).
 
-- **Bourse** par joueur; **coffre commun** au logement et aux guichets de consigne des gares (R10). Les deux y versent et en retirent librement. Le coffre commun paie seul les achats du foyer (pièces de la maison, cuisine, salle d'eau, établi); ces achats peuvent se compléter par les bourses. Tout le reste se paie de sa bourse.
+- **Bourse** par joueur; **coffre commun** (R10), qui se verse et se retire depuis le carnet, partout, sans guichet (décision du client du 11 novembre, q33; touches V et R du carnet). Les deux y versent et en retirent librement. Le coffre commun paie seul les achats du foyer (pièces de la maison, cuisine, salle d'eau, établi); ces achats peuvent se compléter par les bourses. Tout le reste se paie de sa bourse.
 - **Vente** (R34): uniquement aux commerçants, dans le thème de leur métier. Chaque commerçant affiche à son ardoise ce qu'il achète. Ce qu'il n'achète pas, il le dit avec son caractère (« Du goujon ? Ça sent la vase. »). Chaque matin, chaque commerçant a un **besoin du jour** écrit à la craie devant sa boutique: cet objet est payé 50 % de plus.
 - **Mémoire des prix** (validée le 10 novembre): le carnet retient, pour chaque objet, le prix vu chez chaque commerçant déjà visité, par l'un ou l'autre des joueurs. Dans le sac, la fiche d'un objet montre qui l'achète et à combien; un prix jamais vu reste un point d'interrogation.
 - **Boutiques** (R64): un menu en images, deux onglets (Acheter, Vendre), les objets vendables du sac déjà triés, le prix de ce commerçant sous chaque objet, un bouton « Tout vendre de cette sorte ».
 - **Derrière le comptoir** (livré le 11 novembre): Odette, Achille, Colette, Solange et Mado se tiennent derrière leur comptoir, hors de portée; on s'adresse à eux par-dessus. La touche d'action ouvre d'abord ce qu'ils ont à dire (histoire, quête, souvenir, décision à deux qui attend ta réponse), une fois par jour, puis la boutique; dans la boutique, « Parler » rouvre la conversation. Basile et Margot vendent dehors, là où ils travaillent. Règle: `src/simulation/commerces/README.md` (« Comptoir tenu »); emplacements: `economie-aubrune.md`.
 
-Prix d'achat par les commerçants d'Aubrune (en euros, « non » = n'achète pas):
+Prix d'achat par les commerçants d'Aubrune (en euros, « non » = n'achète pas). Extrait des fiches `donnees/lieux/aubrune/commerces/`; la liste complète (poissons, plats, trouvailles de berge) est dans `economie-aubrune.md` section 2, et en cas d'écart les données font foi. Il n'y a pas de commerce à l'école: Armand ne rachète rien (décision du client du 11 novembre, q33).
 
-| Objet | Odette, épicerie | Achille, fournil | Colette, café | Basile, menuiserie | Mado, forge | Solange, mercerie | Armand, école |
+| Objet | Odette, épicerie | Achille, fournil | Colette, café | Basile, menuiserie | Mado, forge | Solange, mercerie | Margot, ferme |
 |---|---|---|---|---|---|---|---|
 | Œuf | 0,60 | 1,00 | 0,70 | non | non | non | non |
 | Radis | 0,50 | non | 0,70 | non | non | non | non |
 | Carotte | 0,80 | non | 1,10 | non | non | non | non |
-| Pomme | 0,60 | 0,90 | 0,60 | non | non | non | non |
-| Goujon | non | non | 1,20 | non | non | non | non |
-| Truite | 2,00 | non | 3,00 | non | non | non | non |
+| Pomme | non | 0,70 | 0,60 | non | non | non | non |
+| Goujon | non | non | 2,90 | non | non | non | non |
+| Truite | 2,00 | non | 7,20 | non | non | non | non |
 | Girolle | 1,00 | non | 1,60 | non | non | non | non |
-| Bûche | non | 0,50 | non | 0,60 | 0,40 | non | non |
-| Planche | non | non | non | 1,40 | non | non | non |
-| Ferraille | non | non | non | non | 1,50 | non | non |
-| Plume | non | non | non | non | non | 0,80 | 0,40 |
-| Fleur des champs | 0,40 | non | 0,50 | non | non | 0,60 | non |
-| Coquille de rivière | non | non | non | non | non | 1,20 | 0,60 |
-| Insecte commun | non | non | non | non | non | non | 1,00 |
-| Insecte rare | non | non | non | non | non | non | 4,00 |
-| Fossile en double | non | non | non | non | non | non | 6,00 |
-| Soupe de légumes (plat) | 2,00 | non | 3,50 | non | non | non | non |
+| Bûche | non | 0,50 | non | 1,40 | 0,40 | non | non |
+| Planche | non | non | non | non | non | non | non |
+| Pierre | non | non | non | non | 0,60 | non | non |
+| Plume de héron | non | non | non | non | non | 0,80 | non |
+| Coquelicot (fleur des champs) | 0,40 | non | 0,50 | non | non | 0,60 | 0,50 |
+| Coquille de rivière | non | non | 0,60 | non | non | 1,20 | non |
+| Soupe de légumes (plat) | 1,50 | non | 2,00 | non | non | non | non |
 
-Lecture: l'épicerie prend presque tout ce qui se mange, au prix le plus bas; l'artisan qui en a vraiment besoin paie 40 à 70 % de plus. C'est l'exemple du client (l'œuf), généralisé. Une pile vendue au bon endroit vaut 5 € en moyenne.
+Lecture: l'épicerie prend presque tout ce qui se mange, au prix le plus bas; l'artisan ou le café qui en a vraiment besoin paie nettement plus (l'œuf: 1,00 € au fournil contre 0,60 € à l'épicerie; la bûche: 1,40 € chez Basile contre 0,40 € à la forge; la truite: 7,20 € au café contre 2,00 € à l'épicerie). Basile ne rachète pas les planches qu'il vend, et l'épicerie ne rachète plus la pomme qu'elle vend. Les insectes et les fossiles ne se vendent à personne: ils vont au carnet. Chaque commerçant a un plafond de rachat par jour, de 6 € à la ferme des Delmas à 85 € au café.
 
 Puits d'argent (R33): le logement, les meubles et la décoration, les vêtements, les outils, les sacs, les consommables. Embellir un lieu et rouvrir la ligne ne s'achètent jamais: ce sont des récompenses de quêtes.
 
@@ -347,9 +344,9 @@ Chaque activité existe dans une forme adaptée au lieu (R28). Règles communes:
 | Potager (R30) | rien ne meurt; une plante mûrit en 2 à 6 jours; un jour arrosé (ou de pluie) compte double et monte la qualité; 6 cases, puis 12, puis 24 | oui | jardinières du balcon (4 cases) | potager de la gare (8 cases), légumes de brume |
 | Pêche (R29) | mini-jeu en trois temps: viser l'ombre (jauge de lancer), ferrer au bon plongeon du bouchon (il y a des feintes), puis tenir la ligne: le poisson tire à gauche ou à droite, on contre avec Q et D pour garder la tension dans la zone, on mouline avec Espace quand il fatigue. Ligne trop tendue 1,5 s: il s'échappe, on perd l'appât. Durée: 15 à 45 secondes selon l'espèce. À deux: l'autre peut donner le coup d'épuisette final (prise de qualité supérieure) | rivière, bief, étang | canal et port | lac de brume, de nuit surtout |
 | Insectes (R28) | approche lente (marcher sans courir), coup de filet dans la fenêtre | prés, bois | papillons du parc, pigeons bagués à photographier plutôt qu'à attraper | lucioles et papillons de nuit |
-| Fouilles | un sol qui scintille, la bêche, parfois un fossile en plusieurs morceaux à assembler au carnet | le long de la voie, la Côte | les puces du dimanche: on chine dans des caisses (même mini-jeu, sans pelle) | les ruines |
+| Fouilles | un sol qui scintille, la bêche; un fossile est une trouvaille entière (le fossile en plusieurs morceaux est retiré, q33) | le long de la voie, la Côte | les puces du dimanche: on chine dans des caisses (même mini-jeu, sans pelle) | les ruines |
 | Coquillages et rivière | ramassage au bord de l'eau, selon l'heure et la pluie | berges | quais à marée basse | rives du lac |
-| Photo | cadrer un sujet demandé ou un point de vue; les photos se collent au carnet et se posent en cadre à la maison | paysages, habitants | scènes de rue | ce que l'œil ne voit pas (5.4) |
+| Photo | cadrer un sujet demandé ou un point de vue; les photos se collent au carnet; les cadres sont des meubles de décor, sans lien avec les photos (retrait du 11 novembre, q33) | paysages, habitants | scènes de rue | ce que l'œil ne voit pas (5.4) |
 | Musique | mini-jeu de rythme à quatre touches (Q, S, D, F); à deux, deux instruments, un duo | fanfare de la halte | cabaret, musiciens de rue | kiosque |
 | Cuisine (R32) | réchaud: une étape (retirer du feu dans la fenêtre), plats simples; vraie cuisine: 2 à 4 étapes (couper en rythme, régler le feu, assaisonner), trois réussites (simple, réussi, parfait), jamais de plat perdu | réchaud puis cuisine | cuisine de l'appartement, recettes de brasserie | poêle du wagon, recettes anciennes |
 | Basse-cour (R31) | autonome: une trémie de 20 rations, chaque poule mange une ration et pond un œuf par jour dans un pondoir de 12. Deux gestes: remplir, ramasser tout. Un panneau unique en 3D montre les poules (nom, humeur), le niveau de grain, les œufs. Le niveau de grain se voit aussi sur la trémie dans le monde. Sans grain, elles ne pondent plus, rien d'autre. Caresser une poule: une chance sur dix d'un œuf roux le lendemain. 4 poules, puis 6, puis 8 | oui | non | non (une chouette apprivoisée, à nourrir, qui rapporte un objet par nuit) |
@@ -359,7 +356,7 @@ Chaque activité existe dans une forme adaptée au lieu (R28). Règles communes:
 
 | Lieu | Activités |
 |---|---|
-| Aubrune | quilles au café (2 à 6 €); course de draisine sur la voie, à deux en pompant en alternance, ou seul contre le chrono; ricochets au bief; ramassage des balles de foin chez les Delmas |
+| Aubrune | quilles au café (2 à 6 €); course de draisine sur la voie, à deux en pompant en alternance, ou seul contre le chrono. Ricochets et balles de foin sont retirés (décision du client du 11 novembre, q31) |
 | Hautefonte | service du midi à la brasserie (prendre et porter les commandes, pourboires); tir à la ficelle de la fête foraine; course de triporteurs; lâcher de journaux à vélo |
 | Combe-Veilleuse | cache-cache avec les enfants fantômes; partie de cartes contre un revenant mauvais perdant; allumer les veilleuses de la grand-rue avant minuit |
 
@@ -392,7 +389,7 @@ Une collection complète dans un lieu donne un meuble trophée unique. Les meubl
 
 - **Habitants de la 0.13 gardés et refondus** (décision du 10 novembre): mêmes prénoms et mêmes métiers quand ils servent l'histoire, apparence recomposée depuis le nouveau catalogue, caractère resserré, tous les textes et toutes les quêtes réécrits.
 - **Humains** (R43), **personnalités marquées** (R44): chaque habitant a un registre de langue, un tic, un sujet favori, une mauvaise foi bien à lui. Aucun habitant ne ressemble à un autre, y compris physiquement (R50); les habitants secondaires ont la même qualité de modèle et d'écriture que ceux des quêtes, avec moins de texte (R36).
-- **Dialogue** (R37, R63): bandeau bas avec portrait, lettre par lettre (40 caractères par seconde), trois lignes au plus par page; Espace affiche tout, puis passe. **Babil** (R38): chaque habitant a un instrument pour voix (Firmin un basson, Jeanne un pipeau, Honorine une boîte à musique), dont les notes suivent les syllabes et la ponctuation. Émotions en onomatopées stylisées au-dessus de la tête (R51); avant de parler à un joueur à l'hygiène basse, l'habitant affiche l'onomatopée d'odeur (`bible-artistique.md` 6.2), et le choix de dialogue qui échouerait porte une goutte barrée: on sait pourquoi avant de choisir.
+- **Dialogue** (R37, R63): bandeau bas avec portrait, lettre par lettre (40 caractères par seconde), trois lignes au plus par page; Espace affiche tout, puis passe. **Babil** (R38): chaque habitant a un instrument pour voix (Firmin un basson, Jeanne un pipeau, Honorine une boîte à musique), dont les notes suivent les syllabes et la ponctuation. Émotions en onomatopées stylisées au-dessus de la tête (R51); avant de parler à un joueur à l'hygiène basse, l'habitant ouvre sa remarque par « Pff ! » (le signe retenu partout: bible, interface et dialogues; l'onomatopée dessinée au-dessus de la tête n'est pas livrée, question Q13), et le choix de dialogue qui échouerait porte une goutte barrée: on sait pourquoi avant de choisir.
 - **Amitié** (R39): 5 cœurs de 100 points par habitant et par joueur. Jamais de perte.
 
 | Geste | Points | Limite |
@@ -401,14 +398,13 @@ Une collection complète dans un lieu donne un meuble trophée unique. Les meubl
 | Cadeau aimé, adoré | 15, 30 | un par jour |
 | Petite demande rendue | 20 | |
 | Étape d'une suite de quêtes où il joue | 50 | |
-| Partager un repas spécial avec lui | 40 | un par semaine |
 | Hygiène au-dessus de 50 | gains multipliés par 1,2 | |
 | Hygiène sous 20 | aucun gain | |
 
-- **Confidences**: à 2 et à 4 cœurs, l'habitant confie quelque chose (un souvenir, un soupçon, un aveu), qui s'écrit à sa page du carnet. Certaines confidences sont des indices: elles ouvrent une étape d'une suite secondaire ou une piste de l'histoire principale. On les obtient par ce qu'on a fait pour lui, jamais en les achetant ni en les échangeant.
+- **Confidences** (vérifié: chaque habitant en a deux, aux seuils de 200 et 400 points): à 2 et à 4 cœurs, l'habitant confie quelque chose (un souvenir, un soupçon, un aveu), qui s'écrit à sa page du carnet. Certaines confidences sont des indices: elles ouvrent une étape d'une suite secondaire ou une piste de l'histoire principale. On les obtient par ce qu'on a fait pour lui, jamais en les achetant ni en les échangeant. Elles demandent aussi, selon l'habitant, d'avoir franchi une étape de l'histoire ou entendu la première confidence. Les révélations qu'une étape de quête ouvre après un service rendu (celles d'Honorine, en 6.3) ne passent pas par les cœurs.
 - **Mémoire** (R41): le jeu tient un registre de souvenirs (étapes franchies et choix, premières prises, cadeaux, tenue portée, fois où l'on est venu sale, nuits blanches, fêtes). Chaque habitant a au moins 12 répliques conditionnées par un souvenir, dont 4 sur ce qu'a fait l'autre joueur (« Ta moitié m'a vendu douze œufs hier. Douze ! »). Une réplique de souvenir ne se dit qu'une fois.
 - **Petites demandes** (R40): au plus une par jour de jeu dans le lieu, portée par un seul habitant, signalée par une bulle (R69), jamais obligatoire, jamais requise par une suite. Moins de 10 % des répliques écrites.
-- **Repeuplement** (R42): Aubrune compte 10 habitants à l'arrivée et 20 à la fin; les nouveaux descendent du train du samedi après chaque acte, emménagent dans une maison rouverte, et le bourg change (volets ouverts, vitrine rallumée, fumée). À Hautefonte, c'est la clientèle du commerce aidé qui grossit; à Combe-Veilleuse, les vivants reviennent à mesure que les fantômes partent. Le jeu compose aussi des passants depuis le catalogue de pièces, pour les quais et les rues: à Hautefonte, une foule de passants composés (une réplique chacun, jamais deux pareils à l'écran) autour de 20 habitants écrits; règle validée le 10 novembre: 20 habitants écrits par lieu.
+- **Repeuplement** (R42): Aubrune compte 10 habitants à l'arrivée et 21 à la fin (trois au train de l'acte 2, cinq au deuxième train de l'acte 3, Martial après la Veillée, plus Rosalie et le Contrôleur qui viennent avec les trains); les nouveaux descendent du train après chaque acte, emménagent dans une maison rouverte, et le bourg change (volets ouverts, vitrine rallumée, fumée). À Hautefonte, c'est la clientèle du commerce aidé qui grossit; à Combe-Veilleuse, les vivants reviennent à mesure que les fantômes partent. Le jeu compose aussi des passants depuis le catalogue de pièces, pour les quais et les rues: à Hautefonte, une foule de passants composés (une réplique chacun, jamais deux pareils à l'écran) autour de 20 habitants écrits; règle validée le 10 novembre: 20 habitants écrits par lieu (Aubrune en compte 21, voir 6.2).
 
 ### 4.10 Quêtes et suivi
 
@@ -433,8 +429,8 @@ Une collection complète dans un lieu donne un meuble trophée unique. Les meubl
 | Sac plein pendant une récompense de quête | la récompense attend chez l'habitant, sans limite de temps |
 | L'un veut prendre le train, pas l'autre | rien ne part; on peut redescendre du marchepied |
 | Déconnexion d'un joueur | le jeu se met en pause pour l'autre (horloge, besoins, monde figés) jusqu'au retour, ou jusqu'à « Retour au salon », qui sauvegarde |
-| Sauvegarde | automatique à chaque coucher, à chaque aube, à chaque étape de quête, à chaque voyage en train, à la sortie. Un emplacement (`technique.md` 2.3). Jusqu'à l'Alpha du premier lieu (J3), la partie d'essai repart de zéro à chaque jalon, avec un message clair en jeu (décision du 10 novembre); ensuite les parties sont toujours conservées. Contenu: horloge, lieux (logement, potager, bêtes, coffres, état des suites, habitants présents), joueurs rattachés à leur identifiant stable (apparence, sac, bourse, besoins, cœurs), carnet, registre de souvenirs |
-| Résultat d'une séance pour Duo | `progress`: jours de jeu vécus, étapes d'histoire franchies, entrées de collection ajoutées pendant la séance. Une séance quittée par « Retour au salon » est une fin normale, pas une partie interrompue (à voir avec l'architecte-technique) |
+| Sauvegarde | automatique à chaque coucher, à chaque aube, à chaque arrivée en train, toutes les 5 minutes, à chaque pause et à la sortie (`duo-game.json`, `src/sauvegarde/README.md`); aucune sauvegarde propre à une étape de quête. Un emplacement (`technique.md` 2.3). Décision du 10 novembre: jusqu'à l'Alpha du premier lieu, la partie d'essai repart de zéro à chaque jalon, avec un message clair en jeu. Aujourd'hui le plancher de format vaut 1 (`STAGE_FLOOR`): un format plus ancien est migré, un format plus récent ou abîmé est refusé avec un message; le texte d'aide de `duo-game.json` parle encore de remise à zéro et reste à mettre à jour. Contenu: horloge, lieux (logement, potager, bêtes, coffres, état des suites, habitants présents), joueurs rattachés à leur identifiant stable (apparence, sac, bourse, besoins, cœurs), carnet, registre de souvenirs |
+| Résultat d'une séance pour Duo | `progress`, un nombre de 0 à 1: la part de l'histoire franchie (étapes franchies sur toutes les étapes des suites principales en actes), portée par chaque sauvegarde. À l'arrêt, le jeu remet aussi à Duo un résumé de trois nombres: jours de jeu vécus, étapes de quête franchies, entrées de collection ajoutées pendant la séance (`src/sauvegarde/seance.ts`, ADR 0005, précision du 2026-11-11). Le classement d'une séance quittée par « Retour au salon » (issue `session`, ou `interrupted` que l'ADR 0009 section 8 cite aussi pour ce cas) reste à confirmer par l'architecte-technique |
 | Pas de mode solo (R15) | la partie ne se lance qu'à deux |
 
 ### 4.12 Métriques
@@ -446,9 +442,9 @@ Une collection complète dans un lieu donne un meuble trophée unique. Les meubl
 | Accélération, freinage | 0,15 s, 0,10 s | doux, sans glisser |
 | Portée de la touche d'action | 1,2 m devant le personnage, cône de 100 degrés; une seule cible à la fois, la plus proche de l'axe | la cible se montre toujours avant l'appui |
 | Réponse à une action | visible et audible en moins de 0,1 s; aucune action courante ne bloque plus de 1,5 s (toilette au baquet, repas spécial et mini-jeux sont des moments choisis, que l'on peut quitter) | note de ressenti |
-| Caméra | proche du personnage, vue large de 28 m au plus (36 m en 0.13), rotation continue de 120 degrés par seconde, suivi avec un léger retard; murs et toits s'effacent en fondu, sans à-coup. Vue à plat ou en perspective: montrée en images au J1 (`technique.md`, question Q2) | proche, lisible |
+| Caméra | orthographique, plongée de 50 degrés au zoom de jeu et au-delà, qui s'abaisse à 35 degrés en zoomant au plus près; largeur de vue de 6 à 28 m, 18 m par défaut; rotation continue de 110 degrés par seconde, suivi avec un léger retard; murs et toits s'effacent en fondu, sans à-coup (`src/rendu/encre/reglages.ts`, `src/rendu/reglages.ts`; décision du client du 10 novembre après-midi) | proche, lisible |
 | Allure | le personnage se penche dans les virages | note de ressenti |
-| Aubrune | la carte de la 0.13 reprise et retouchée (décision du 10 novembre), zones ouvertes acte par acte; budget technique de 128 m sur 128 m par lieu chargé (`technique.md` 3.10), contre 64 m sur 48 m pour la démo | « des cartes plus grandes » (R27); l'étendue exacte se cale avec l'architecte et le level-designer |
+| Aubrune | 384 m sur 256 m (`carte.json`; plan version 2 validé par le client le 10 novembre), zones ouvertes acte par acte, construite par tuiles autour des joueurs; budgets par vue: 350 000 triangles et 200 appels de dessin (`technique.md` 3.10, `tests/rendu/budget-tuiles.test.ts`) | « des cartes plus grandes » (R27); le budget de 128 m sur 128 m du premier cadrage ne vaut plus par lieu, il vaut par vue |
 | Hautefonte | 4 quartiers reliés par le tramway, chacun dans le budget d'un lieu chargé | |
 | Combe-Veilleuse | un lieu chargé, en étages sur la pente | |
 
@@ -505,7 +501,7 @@ Accordé avec `interface.md` (section 4, qui fait foi pour le détail des menus)
 
 ### 6.2 Aubrune: distribution
 
-Bourg de campagne au bout de la partie vivante de la ligne. Lieu d'apprentissage. Habitants de la 0.13 gardés et refondus (décision du 10 novembre): apparence recomposée depuis le nouveau catalogue (`bible-artistique.md`), écriture neuve pour le nouveau ton. Aubrune en compte 20 écrits à la fin de l'histoire.
+Bourg de campagne au bout de la partie vivante de la ligne. Lieu d'apprentissage. Habitants de la 0.13 gardés et refondus (décision du 10 novembre): apparence recomposée depuis le nouveau catalogue (`bible-artistique.md`), écriture neuve pour le nouveau ton. Aubrune en compte 21 écrits à la fin de l'histoire (dix au départ, trois au train de l'acte 2, cinq au deuxième train de l'acte 3, Martial après la Veillée, plus Rosalie et le Contrôleur de 6.1); Nour Belkacem et Inès Garrigue sont retirés d'Aubrune et gardés en réserve pour un autre lieu (décision du client du 11 novembre, q30).
 
 | Habitant | Caractère, façon de parler | Rôle | Présence |
 |---|---|---|---|
@@ -521,11 +517,13 @@ Bourg de campagne au bout de la partie vivante de la ligne. Lieu d'apprentissage
 | Jeanne Ribot, 10 ans, gardée par Solange | intrépide, parie sur tout | guide des fouilles et des cachettes; voit ce que les adultes ne regardent plus | dès le début |
 | Lucie Arnaud, 41 ans, factrice et photographe | pressée, curieuse, rit fort | la photo du 5 h 12; les lettres en retard | train de l'acte 2 |
 | Colette Lafon, 44 ans, cafetière | chaleureuse, franche | rouvre le café; cuisine, quilles | train de l'acte 2 |
-| Armand Castagné, 34 ans, instituteur | timide en face, sûr de lui au pupitre | école, insectes et fossiles, fanfare, archives | train de l'acte 2 |
+| Armand Castagné, 34 ans, instituteur | timide en face, sûr de lui au pupitre | école, fanfare, archives (l'école n'est pas un commerce: il ne rachète rien) | train de l'acte 2 |
 | Paulin, Margot et Léon Delmas, cultivateurs et leur fils de 11 ans | lui têtu, elle diplomate, le petit fanfaron | reprennent la ferme: graines, poules | train de l'acte 3 |
 | Berthe Lavergne, 58 ans, meunière | franche, parle à sa meule | rouvre le moulin | train de l'acte 3 |
 | Barnabé Tixier, 54 ans, bûcheron, mari de Mado | colosse doux, chante en travaillant | le « fantôme » du moulin | train de l'acte 3 |
-| Nour Belkacem, vétérinaire; Inès Garrigue, garde forestière; Martial Roques, curé à vélo | | arrivent après la fin; portent les fêtes et les collections | après l'histoire |
+| Martial Roques, curé à vélo | bavard | arrive après la fin; porte la fanfare, les fêtes et les collections | après la Veillée |
+| Rosalie Vasseur, mécanicienne du train du samedi | rieuse (6.1) | livre la commande du samedi | avec le train de l'acte 2 |
+| Le Contrôleur (Anatole) | tatillon (6.1) | descend de l'autorail de 5 h 12 | avec l'autorail, après le dénouement de l'acte 3 |
 
 ### 6.3 Aubrune: suite principale, « Le train de 5 h 12 »
 
@@ -544,10 +542,10 @@ Durée visée: 9 à 10 heures, soit 16 à 18 journées de jeu pour un duo média
 **Acte 2: « La minute d'écart » (jours 5 à 10, 3 heures). Zones ouvertes: la rivière et le bief, la voie jusqu'au poste d'aiguillage.**
 
 - But donné par Firmin, pour vous occuper ailleurs: faire revenir le vrai train, celui du samedi. Le règlement de la Compagnie (retrouvé dans la cuisine de la maison, une fois restaurée) exige une halte « en service »: une pendule à l'heure, un signal qui marche, une voie dégagée, une première commande prête sur le quai.
-- **La pendule**: elle est arrêtée sur 5 h 12, comme la montre d'Émile que Firmin garde sans la remonter. Ambroise seul sait la régler, et les deux hommes ne se parlent plus depuis trente ans. Chacun vous donne sa version de « la minute »: la confidence d'Honorine (2 cœurs) révèle qu'ils ont raison tous les deux. La nuit de la fermeture, Ambroise avait avancé la pendule d'une minute sur ordre de la Compagnie, pour que le dernier train parte sans Émile. Émile est parti quand même, à pied, sur la voie.
+- **La pendule**: elle est arrêtée sur 5 h 12, comme la montre d'Émile que Firmin garde sans la remonter. Ambroise seul sait la régler, et les deux hommes ne se parlent plus depuis trente ans. Chacun vous donne sa version de « la minute »: la confidence d'Honorine, qu'elle livre en échange d'un service rendu (un œuf au plat que vous portez à Marthe, sans condition de cœurs), révèle qu'ils ont raison tous les deux. La nuit de la fermeture, Ambroise avait avancé la pendule d'une minute sur ordre de la Compagnie, pour que le dernier train parte sans Émile. Émile est parti quand même, à pied, sur la voie.
 - **Le signal**: Mado refait le bras, il faut d'abord améliorer la hache pour dégager le poste d'aiguillage (outils améliorés, usure, meule). Scène asymétrique: dans la cabine, l'un voit des leviers aux étiquettes à demi effacées; dehors, l'autre voit le signal et les aiguilles bouger. Il faut se parler pour trouver la bonne combinaison. Seul, on fait les allers-retours (c'est plus long, pas bloquant).
 - **La commande**: légumes du potager, œufs, poissons (la pêche s'apprend avec Achille), planches. Sans échec: ce qui manque part la semaine suivante.
-- **Dénouement de l'acte**: le samedi, la pendule repart, Firmin et Ambroise se serrent la main sans se regarder, le train de Rosalie entre en gare dans un vacarme joyeux. Lucie, Colette et Armand en descendent; le café et l'école rouvrent.
+- **Dénouement de l'acte**: le lendemain de l'annonce de Rosalie, en matinée (le train de 10 h 04, entre 8 h et 13 h), la pendule repart, Firmin et Ambroise se serrent la main sans se regarder, le train de Rosalie entre en gare dans un vacarme joyeux. Lucie, Colette et Armand en descendent; le café et l'école rouvrent.
 - **Rebondissement**: Rosalie vous tend une lettre arrivée au dépôt. Expéditeur: É. Lacombe, postée à Hautefonte avant-hier. Et elle rit quand vous parlez de votre arrivée: « Mardi ? Pas de mon dépôt, en tout cas. Un train de travaux, peut-être. » La lettre dit seulement: « Bien arrivés ? Il reste la cave. » Firmin parle d'une mauvaise farce, d'un homonyme. Il garde la lettre.
 
 **Acte 3: « Ceux qui partent » (jours 11 à 17, 4 heures). Zones ouvertes: la Côte, le moulin, la ferme, le tunnel.**
@@ -555,13 +553,14 @@ Durée visée: 9 à 10 heures, soit 16 à 18 journées de jeu pour un duo média
 - Règle de ton de l'acte: chaque indice a son explication raisonnable, dite par un habitant; les joueurs choisissent ce qu'ils croient.
 - **La cave**: elle n'existe sur aucun plan. On la trouve en restaurant la chambre (trappe sous le plancher). Dedans: le registre de nuit d'Émile, une colonne par jour, une seule ligne à chaque fois, « 5 h 12, passé », et une lanterne sans verre.
 - **La photo**: Lucie, à qui vous avez appris l'heure, veille avec vous et photographie la lueur (activité photo, nuit jouable). Au développement, la pose longue montre une traînée claire au ras des rails, ponctuée de carrés réguliers. « Des fenêtres », dit Jeanne. « Des gouttes sur l'objectif », dit Lucie, pas très sûre. Firmin regarde longtemps, puis sort enfin la lettre de sa poche: il a reconnu l'écriture dès le premier jour.
-- **La coutume**: Honorine (4 cœurs) et Marthe racontent ce que les anciens savaient sans le dire: on laissait un lumignon à la barrière « pour ceux qui partent », et le garde levait sa lanterne à 5 h 12. On disait que cela portait bonheur aux voyageurs. Honorine jure avoir vu le train, petite; Marthe rappelle qu'Honorine jure aussi avoir dansé avec un préfet.
+- **La coutume**: Honorine (à l'étape où on lui demande si elle a vu le train, sans condition de cœurs) et Marthe racontent ce que les anciens savaient sans le dire: on laissait un lumignon à la barrière « pour ceux qui partent », et le garde levait sa lanterne à 5 h 12. On disait que cela portait bonheur aux voyageurs. Honorine jure avoir vu le train, petite; Marthe rappelle qu'Honorine jure aussi avoir dansé avec un préfet.
 - **Le pot-au-feu** (livré): le prix d'Honorine pour raconter est un vrai pot-au-feu, fait à deux dans la cuisine de la maison du garde (légumes des Delmas, bœuf d'Odette), porté au café où Colette assoit Firmin et Ambroise à la même table. L'étape demande la cuisine payée; sans elle, Colette renvoie vers Basile pour le devis (`colette-repas`). Les trois duos simulés l'ont depuis le jour 6 (4.6).
-- **Préparer la halte de nuit**: retrouver le verre de la lanterne (fouilles le long de la voie avec Jeanne, qui connaît la cachette d'Émile), le faire sertir par Mado, graisser la barrière, obtenir de Marthe qu'elle sonne à l'heure juste, remplir le registre de la halte (les Delmas, Berthe et Barnabé arrivent par le train du samedi: la halte a ses « douze foyers »).
+- **Préparer la halte de nuit**: retrouver le verre de la lanterne (fouilles le long de la voie avec Jeanne, qui connaît la cachette d'Émile), le faire sertir par Mado, graisser la barrière, obtenir de Marthe qu'elle sonne à l'heure juste, remplir le registre de la halte (les Delmas, Berthe et Barnabé arrivent par le deuxième train, annoncé la veille au soir: la halte a ses « vingt âmes »).
 - **Dénouement (scène à deux obligatoire)**: nuit du dernier jour, 5 h 12. L'un baisse la barrière, l'autre lève la lanterne. De la brume sort un vieil autorail crème, tout ce qu'il y a de plus réel, qui s'arrête dans un soupir de freins. Le Contrôleur du prologue descend, regarde sa montre: « Du retard. On va encore dire que c'est ma faute. » Il poinçonne vos lettres d'embauche, vous remet deux cartes de ligne et un ordre de mission: le siège de la Compagnie, à Hautefonte, bureau 512. « Monsieur Lacombe vous y attend. Enfin, il attend. » Il remonte, l'autorail repart dans la brume. C'est le seul moment d'Aubrune où le mystère se montre, et il a l'air d'un train en retard.
+- **Départ pour Hautefonte**: il n'a pas lieu la même nuit. Une fois le dénouement et la Veillée passés, vous partez quand vous voulez, à deux sur le quai à 5 h 12 (étape `depart`, scène `en-voiture`).
 - **Fin**: au matin, les habitants trouvent la barrière baissée et la lanterne chaude; personne d'autre n'a rien vu, et Rosalie assure qu'aucun autorail crème ne dort à son dépôt. Chacun garde son explication. Firmin remonte la montre d'Émile. Fête sur le quai (première Veillée du premier train).
 
-**Ce que la suite débloque**: la ligne vers Hautefonte et les cartes de ligne; 10 habitants de plus; le café, l'école, le moulin, la ferme; le sac à dos de 10; la cuisine, la chambre et la cave de la maison; les quatre fêtes; les suites secondaires restantes.
+**Ce que la suite débloque**: la ligne vers Hautefonte et les cartes de ligne; 11 habitants de plus (dont Rosalie et le Contrôleur); le café, l'école, le moulin, la ferme; le sac à dos de 10, offert par Solange; la cuisine, la chambre et la cave de la maison; les quatre fêtes; les suites secondaires restantes.
 
 **Comment elle apprend le jeu**: prologue (marcher, caméra, action, dialogue, faim), acte 1 (dormir, se laver, outils de base, sac, potager, poules, vendre), acte 2 (outils améliorés et usure, pêche, cuisine au réchaud, commande du samedi, scène asymétrique, confidences), acte 3 (photo, fouilles, nuit jouable, vraie cuisine et premier repas spécial, offert à Firmin et Ambroise).
 
@@ -571,12 +570,12 @@ Chacune dure 1 heure à 1 h 30, en 4 à 6 étapes.
 
 | Suite | Habitants | Résumé | Rebondissement et fin | Débloque |
 |---|---|---|---|---|
-| **La Baronne** | Achille, Colette, Jeanne | Trois générations de boulangers ont raté la même perche énorme du bief. Achille s'endort toujours avant la touche. On apprend ses heures, ses appâts, ses météos | La Baronne, enfin sortie, porte une alliance prise dans la lèvre: celle de la grand-mère d'Achille, jetée à l'eau un jour de colère. Décision à deux: la relâcher ou l'offrir au café | canne améliorée, poissons rares, recette de la friture |
-| **La guerre de la soupe** | Odette, Colette, Honorine | Chacune jure faire la meilleure soupe du bourg et vous prend comme commis et comme espion. Quelqu'un sale les marmites la nuit | La coupable est Honorine, 89 ans, prise la main dans le sel: elle veut que les deux cuisinent ensemble, comme leurs mères. Fin: une soupe à quatre mains et le premier Concours de la soupe | vraie cuisine (plan), 6 recettes, fête d'automne |
-| **Le « fantôme » du moulin** (une fausse piste: à Aubrune, tout fantôme a une explication) | Berthe, Barnabé, Léon, Jeanne | De la farine disparaît, des pas blancs traversent la cour, les enfants jurent avoir vu un géant pâle. Deux nuits de guet | Le géant est Barnabé, qui pétrit des brioches en cachette parce qu'« un bûcheron, ça ne fait pas de la brioche ». Fin: il entre en apprentissage chez Achille, la tête haute | brioches, plan du pétrin, amitié de Berthe |
-| **La fanfare de la halte** | Armand, Solange, Barnabé, Martial | Un train qui arrive mérite une fanfare. Il faut retrouver les instruments (grenier, forge, fond du bief), les remettre en état, répéter | Le jour du concert, Armand a disparu. On le retrouve au lavoir, dirigeant les grenouilles: il a le trac. Fin: il dirige de dos, face au train | instruments des joueurs, collection des musiques |
-| **Les lettres en retard** | Lucie, Firmin, Basile, Marthe | Un sac postal oublié à la consigne depuis la fermeture: six lettres de trente ans. Chacune ouvre une petite histoire (une demande en mariage jamais reçue, une dette de quatre euros vingt, une recette) | La sixième est adressée « aux deux nouveaux gardes de la halte », datée d'il y a trente ans. Dedans: la clé de la draisine et « Merci d'avance. É. L. » | cartes postales, draisine (course et raccourci sur la voie) |
-| **La robe et la cloche** | Marthe, Honorine, Mado | Les deux sœurs ne se parlent plus depuis quarante ans, pour une robe de noces. La petite cloche fêlée sonne toute seule certaines nuits | Ce sont Jeanne et Léon qui sonnent, pour forcer les deux vieilles à sortir en même temps. La robe était dans le clocher. Fin: la cloche est refondue, les sœurs se disputent à nouveau, mais ensemble | tenues anciennes, la cloche qui s'entend dans tout le bourg, fête d'été |
+| **La Baronne** | Achille, Colette, Jeanne | Trois générations de boulangers ont raté la même perche énorme du bief. Achille s'endort toujours avant la touche. On apprend ses heures, ses appâts, ses météos | La Baronne, enfin sortie, porte une alliance prise dans la lèvre: celle de la grand-mère d'Achille, jetée à l'eau un jour de colère. Décision à deux: la relâcher ou l'offrir au café | une canne fine, la recette de la perche meunière |
+| **La guerre de la soupe** | Odette, Colette, Honorine | Chacune jure faire la meilleure soupe du bourg et vous prend comme commis et comme espion. Quelqu'un sale les marmites la nuit | La coupable est Honorine, 89 ans, prise la main dans le sel: elle veut que les deux cuisinent ensemble, comme leurs mères. Fin: une soupe à quatre mains et le premier Concours de la soupe | deux recettes (tomates farcies, truite grillée), 2 soupes et 8 €, l'air de la Chanson des marmites, la fête d'automne (le Concours de la soupe); la vraie cuisine n'en dépend plus, elle s'achète 150 € chez Basile (4.6) |
+| **Le « fantôme » du moulin** (une fausse piste: à Aubrune, tout fantôme a une explication) | Berthe, Barnabé, Léon, Jeanne | De la farine disparaît, des pas blancs traversent la cour, les enfants jurent avoir vu un géant pâle. Deux nuits de guet | Le géant est Barnabé, qui pétrit des brioches en cachette parce qu'« un bûcheron, ça ne fait pas de la brioche ». Fin: il entre en apprentissage chez Achille, la tête haute | la recette du pain perdu, l'air du Chant de la coupe, Barnabé apprenti au fournil, l'amitié de Berthe |
+| **La fanfare de la halte** | Armand, Solange, Barnabé, Martial | Un train qui arrive mérite une fanfare. Il faut retrouver les instruments (grenier, forge, fond du bief), les remettre en état, répéter | Le jour du concert, Armand a disparu. On le retrouve au lavoir, dirigeant les grenouilles: il a le trac. Fin: il dirige de dos, face au train | un cornet, deux airs (Canon de la répétition, Marche de la halte), 10 € et des graines d'œillet; la clarinette vient de la seconde confidence d'Armand |
+| **Les lettres en retard** | Lucie, Firmin, Basile, Marthe | Un sac postal oublié à la consigne depuis la fermeture: six lettres de trente ans. Chacune ouvre une petite histoire (une demande en mariage jamais reçue, une dette de quatre euros vingt, une recette) | La sixième est adressée « aux deux nouveaux gardes de la halte », datée d'il y a trente ans. Dedans: la clé de la draisine et « Merci d'avance. É. L. » | la draisine (la clé de la remise, puis la course), une pendule, 12 €, la recette de la tarte aux pommes, des plants de violette |
+| **La robe et la cloche** | Marthe, Honorine, Mado | Les deux sœurs ne se parlent plus depuis quarante ans, pour une robe de noces. La petite cloche fêlée sonne toute seule certaines nuits | Ce sont Jeanne et Léon qui sonnent, pour forcer les deux vieilles à sortir en même temps. La robe était dans le clocher. Fin: la cloche est refondue, les sœurs se disputent à nouveau, mais ensemble | l'air du Carillon des deux sœurs, deux griffes de muguet, un cadre portrait, la robe du dimanche d'Honorine (une tenue) |
 
 ### 6.5 Hautefonte, la métropole (deuxième lieu)
 
@@ -634,13 +633,13 @@ Chacune dure 1 heure à 1 h 30, en 4 à 6 étapes.
 
 Résumé. Document de référence, qui fait foi: `docs/jeux/jeu-1/refonte/bible-artistique.md` (planches dans `planches/`).
 
-- **Fil directeur, validé le 10 novembre: une maquette de train miniature.** La Petite Ligne est un train miniature et son monde est la maquette qu'il traverse: personnages en figurines peintes, maisons de maquette, arbres en boules de mousse, le tout posé à la main par quelqu'un de soigneux. Les trois lieux sont trois dioramas de la même main.
-- **Trois piliers**: doux (surfaces lisses, bords épais et ronds, aplats mats, lumière chaude), miniature (peu de détails, chacun modelé en volume, aucune texture), expressif (chaque habitant se reconnaît à sa silhouette, puis à sa couleur, puis à sa pièce signature).
-- **Personnages**: proportions actuelles gardées (adulte de 5 têtes, R45); corps d'enfant, d'adulte et de personne âgée en 2 ou 3 corpulences (R48), les deux joueurs étant des adultes; **visages en relief à pièces de rechange** (nez, yeux, sourcils, bouche: validé le 10 novembre), huit expressions, et des onomatopées stylisées au-dessus des têtes (R51). Catalogue d'une quinzaine de pièces par catégorie (R50), portables par tous; le choix femme ou homme de l'éditeur ne fait que proposer une silhouette et des pièces de départ (1.5).
-- **Fabrication** (décisions du 10 novembre, d'après l'essai 2: `docs/production/essais-meshy/personnage-modulaire/README.md`, section 8): corps, visages et vêtements par les scripts du studio (rendu de figurine obtenu, proportions exactes, couleur par pièce, aucun crédit); Meshy réservé aux chapeaux, sacs, accessoires et coiffures élaborées, puis aux meubles, bâtiments et paysage, pièce par pièce et sur preuve.
+- **Fil directeur, décidé par le client le 10 novembre après-midi: une bande dessinée de campagne, encrée à la main, qu'on regarde d'en haut.** Le trait d'encre, les aplats et les hachures donnent du caractère à un monde paisible; la lumière fait l'ambiance. Cela remplace le fil « maquette de train miniature » validé le matin (figurines lisses, aucune texture): la bible 0.2 le dit en section 0.
+- **Trois piliers**: encré (contour noir épais et un peu irrégulier, plis, joints et ombres de contact dessinés dans la texture, rien ne brille), trapu (formes anguleuses, un peu de guingois, quincaillerie surdimensionnée, silhouettes reconnaissables vues du dessus), lumineux (une teinte dominante et une lumière par lieu, chaude et claire à Aubrune de jour).
+- **Personnages**: environ 7 têtes de haut (6,8 pour la femme adulte, 6,9 pour l'homme adulte, 5,9 pour l'enfant), mains et pieds grossis de 15 %; corps d'enfant, d'adulte et de personne âgée en 2 ou 3 corpulences (R48), les deux joueurs étant des adultes; **visage dessiné à l'encre dans la texture**, onze expressions par cellules de texture de rechange (la bible 0.2 abandonne les visages en relief à pièces de rechange), et des onomatopées stylisées au-dessus des têtes (R51). Catalogue d'une quinzaine de pièces par catégorie (R50), portables par tous; le choix femme ou homme de l'éditeur ne fait que proposer une silhouette et des pièces de départ (1.5).
+- **Fabrication** (décisions du 10 novembre, d'après l'essai 2: `docs/production/essais-meshy/personnage-modulaire/README.md`, section 8, et la chaîne par gabarits de la bible 0.2, section 5): corps, têtes et vêtements par les scripts du studio (aucun crédit); Meshy réservé aux chapeaux, sacs, accessoires et coiffures élaborées, puis aux meubles, bâtiments et paysage, pièce par pièce et sur preuve.
 - **Les deux joueurs**: écusson du profil Duo sur la poitrine et anneau au sol à la couleur et au symbole du profil, lisibles sans distinguer les teintes.
-- **Lieux**: Aubrune tendre, ensoleillée, un peu passée; Hautefonte vive et dense, pierre blonde, zinc et enseignes; Combe-Veilleuse voilée de brume, avec une seule couleur surnaturelle (un vert d'eau pâle) face à l'ambre des lanternes, et des quartiers qui retrouvent leurs couleurs à mesure qu'on les apaise. La bible y parle d'esprits visibles: ils sont réservés au troisième lieu (6.1).
-- **Budgets**: plancher de 30 images par seconde sur le PC (validé le 10 novembre); 350 000 triangles et 200 appels de dessin par vue, 9 000 triangles au plus par personnage.
+- **Lieux**: Aubrune chaude et claire de jour, tendre et un peu passée; Hautefonte vive et dense, pierre blonde, zinc et enseignes; Combe-Veilleuse voilée de brume, avec une seule couleur surnaturelle (un vert d'eau pâle) face à l'ambre des lanternes, et des quartiers qui retrouvent leurs couleurs à mesure qu'on les apaise. L'ambiance sombre est réservée à ce village et à la nuit. La bible y parle d'esprits visibles: ils sont réservés au troisième lieu (6.1).
+- **Budgets**: plancher de 30 images par seconde sur le PC (validé le 10 novembre); 350 000 triangles, coques de contour comprises, et 200 appels de dessin par vue, 6 000 triangles au plus par personnage assemblé, coque comprise (bible 4.6).
 - **Demandes du design à la direction artistique**: une cible d'action toujours lisible (rebond, liseré); un portrait par habitant pour le bandeau de dialogue; un objet 3D par entrée de collection; l'autorail crème du 5 h 12, qui doit avoir l'air d'un vrai train, sans effet surnaturel.
 
 ## 8. Direction sonore (sound-designer)
@@ -666,25 +665,25 @@ Résumé. Document de référence, qui fait foi: `docs/jeux/jeu-1/refonte/interf
 - **Menus de métier** (boutique, basse-cour, cuisine): même charpente, des vignettes à gauche, le détail à droite, les mêmes touches (R31, R64). Noms au survol dans les menus seulement, 4 mots au plus (R65); taille des textes actuelle (R67).
 - **Mode déco** vu du dessus, à la souris (R52). **Éditeur de personnage** avec le choix femme ou homme en première page, modifiable ensuite (1.5).
 - **Accessibilité**: rien n'est dit par la seule couleur ni par la seule animation; tout se fait au clavier sauf le mode déco; lisible à 1366 x 768.
-- Écart à régler entre documents, sans effet sur les règles: le signe de la remarque d'hygiène (« pff » dans la bible, « Pouah » dans l'interface).
+- Signe de la remarque d'hygiène: « pff » partout (bible, interface et dialogues du jeu). L'écart avec « Pouah » est fermé.
 
 ## 10. Technique (architecte-technique, dev-reseau, tech-artist)
 
 Résumé. Document de référence, qui fait foi: `docs/jeux/jeu-1/refonte/technique.md`.
 
 - **Nouveau paquet de jeu à côté de l'ancien** (décision du 10 novembre): deux jeux dans Duo pendant la refonte, puis retrait de l'ancien à l'Alpha du premier lieu. Nouvel identifiant (proposition `petite-ligne`, nom affiché inchangé), modules sains de la 0.13 repris un par un, format de sauvegarde remis à 1.
-- **Parties d'essai remises à zéro à chaque étape** tant que le jeu n'est pas complet (décision du 10 novembre), avec un message clair en jeu; à partir de l'Alpha du premier lieu, toute évolution du format est migrée.
-- **Carte d'Aubrune reprise et retouchée** (décision du 10 novembre); seul le contenu repart de zéro.
+- **Parties d'essai remises à zéro à chaque étape** tant que le jeu n'est pas complet (décision du 10 novembre), avec un message clair en jeu; à partir de l'Alpha du premier lieu, toute évolution du format est migrée (le plancher de format vaut 1 dans le jeu, voir 4.11).
+- **Carte d'Aubrune reprise puis refaite en plan version 2**, 384 m sur 256 m (décisions du 10 novembre); seul le contenu repart de zéro.
 - **Un seul lieu actif**: le train exige les deux joueurs, donc un seul lieu est simulé, chargé et transmis; les autres dorment dans l'état et se rattrapent à l'arrivée (ce qui porte la règle « pendant l'absence » de 4.1). Chargement d'un lieu en 8 secondes au plus sur le PC, couvert par la scène du wagon.
 - **Réseau**: l'hôte fait autorité, l'invité prédit son déplacement et son geste; l'état part en tranches, une par canal, chacune avec un budget testé (le message unique de la 0.13 approchait la limite de 64 Kio).
 - **Caméra libre** sur un angle continu; occultation dehors, ombres stables en rotation, fondu des coupes de murs et de toits.
 - **Personnages modulaires**: squelette commun, pièces fusionnées en un seul maillage par personnage (un appel de dessin par personnage et par passe).
-- **Performances**: 30 images par seconde tenues sur le PC au préréglage Moyenne (plancher validé le 10 novembre), 60 sur le Mac; 350 000 triangles, 200 appels, 128 m sur 128 m par lieu chargé.
-- **Points à caler avec le design**: l'étendue d'Aubrune et le découpage de Hautefonte en quartiers face au budget de 128 m (4.12); la vue à plat ou en perspective, montrée au J1; le statut d'une séance quittée par « Retour au salon » (fin normale, pas « interrompue »).
+- **Performances**: 30 images par seconde tenues sur le PC au préréglage Moyenne (plancher validé le 10 novembre), 60 sur le Mac; 350 000 triangles et 200 appels par vue; le lieu se charge par tuiles autour des joueurs (le budget de 128 m sur 128 m du premier cadrage n'est plus une limite de la carte).
+- **Points à caler avec le design**: le découpage de Hautefonte en quartiers face au budget par vue (4.12); le classement d'une séance quittée par « Retour au salon » (4.11). Réglés: l'étendue d'Aubrune (384 m sur 256 m) et la vue (orthographique, 50 degrés).
 
 ## 11. Périmètre (game-designer, manager)
 
-- **Version 1 de la refonte** (jalons J1 à J3 et finitions d'Aubrune): Aubrune complet (prologue, trois actes, six suites secondaires, 20 habitants, toutes les activités du tableau 4.7, quatre fêtes, quatre saisons, maison jusqu'à l'étage, collections d'Aubrune), tous les systèmes du socle, le quai de départ vers Hautefonte.
+- **Version 1 de la refonte** (jalons J1 à J3 et finitions d'Aubrune): Aubrune complet (prologue, trois actes, six suites secondaires, 21 habitants, toutes les activités du tableau 4.7 hors celles retirées le 11 novembre, quatre fêtes, quatre saisons, maison jusqu'à l'étage, collections d'Aubrune), tous les systèmes du socle, le quai de départ vers Hautefonte.
 - **Ensuite, par mises à jour**: Hautefonte, puis Combe-Veilleuse, puis d'autres lieux (R75). Sacs de 25 et 30, outils d'un quatrième rang, nouvelles séries de meubles.
 - **Hors périmètre**: mode solo; étal ou vente entre joueurs; musée; décoration du bourg; émotes et signaux; déplacement au clic; romance avec les habitants; combats, mort, échec de quête; horloge réelle; croisement de fleurs; reprise des sauvegardes de la 0.13; manette; personnages jouables enfants ou âgés; pièces de catalogue réservées à un genre.
 
@@ -723,7 +722,7 @@ Résumé. Document de référence, qui fait foi: `docs/jeux/jeu-1/refonte/techni
 **Économie**
 
 - CA-19: un commerçant ne propose à la vente que les objets de son thème; le même œuf rapporte 0,60 € chez Odette et 1,00 € chez Achille; tout prix affiché est un multiple de 0,10 €.
-- CA-20: le coffre commun ne paie que les achats du foyer; chaque joueur peut y verser et en retirer depuis le logement et depuis chaque gare.
+- CA-20: le coffre commun ne paie que les achats du foyer; chaque joueur peut y verser et en retirer depuis le carnet, où qu'il soit.
 - CA-21: aucun embellissement de lieu ni réouverture de ligne n'a de prix en euros.
 
 **Activités et collections**
@@ -790,11 +789,17 @@ Contradictions repérées dans les réponses (C), questions (Q) et décisions aj
 | D3 | Barre d'outils | (interface) | repliée après 3 secondes, réglage pour la garder | 2026-11-10 |
 | D4 | Coup d'œil | (interface) | touche G: quête, besoins, autre joueur; plus de touche Alt | 2026-11-10 |
 | D5 | Mémoire des prix par commerçant | (manager) | oui (4.6) | 2026-11-10 |
-| D6 | Direction artistique | (bible) | fil « maquette de train miniature », visages à pièces de rechange | 2026-11-10 |
+| D6 | Direction artistique | (bible 0.1) | fil « maquette de train miniature », visages à pièces de rechange (le matin); **remplacé le même après-midi par D11** | 2026-11-10 |
 | D7 | Fabrication des personnages | (essai 2) | corps, visages et vêtements par les scripts du studio; Meshy pour chapeaux, sacs, accessoires et coiffures élaborées, puis meubles, bâtiments et paysage, sur preuve | 2026-11-10 |
 | D8 | Ancien et nouveau jeu | (technique) | deux jeux dans Duo pendant la refonte, nouveau paquet et nouvel identifiant, puis retrait de l'ancien | 2026-11-10 |
 | D9 | Carte d'Aubrune | (technique) | reprise et retouchée | 2026-11-10 |
 | D10 | Parties d'essai | (technique) | remises à zéro à chaque étape tant que le jeu n'est pas complet | 2026-11-10 |
+| D11 | Direction graphique définitive | (bible 0.2) | style « encré », bande dessinée vue de haut; caméra à 50 degrés de plongée, libre de tourner et de zoomer; personnages d'environ 7 têtes, mains et pieds grossis; Aubrune chaude et claire, ambiance sombre réservée au village hanté | 2026-11-10 (après-midi) |
+| D12 | Actes 2 et 3 d'Aubrune: sept propositions de l'auteur | (écriture) | « vingt âmes » et non « douze foyers »; premier train « le lendemain » et non « le samedi »; confidences d'Honorine après un service rendu; Firmin a tenu le registre six semaines; scène de la dalle des Lacombe gardée; départ pour Hautefonte quand on veut après la Veillée; sac de toile offert en fin d'acte 2 et sac à dos en fin d'acte 3 | 2026-11-10 |
+| D13 | Nour et Inès (q30) | en réserve | retirés d'Aubrune, gardés en réserve pour un autre lieu | 2026-11-11 |
+| D14 | Petites activités d'Aubrune (q31) | draisine et quilles | ricochets et balles de foin retirés du contrat | 2026-11-11 |
+| D15 | Musique (q32) | musique jouée sans désaccord | **contre la recommandation**: l'instrument se désaccorde et s'accorde chez Armand, diapason compris (4.5); fait | 2026-11-11 |
+| D16 | Cinq retraits et deux points à acter (q33) | oui à tout | retirés: Armand acheteur, fossile en morceaux, pellicule et appareils améliorés, meule gratuite, repas spécial avec un habitant; actés: sacs offerts, coffre commun depuis le carnet | 2026-11-11 |
 
 ### 14.2 Encore ouvert
 
@@ -810,10 +815,12 @@ Ces points ne figurent pas dans les décisions écrites du 10 novembre. Le cahie
 | Q7 | Besoin à 0: le blocage est-il assez doux ? | comme écrit; plus sévère; sans blocage | comme écrit, avec la soupe d'Odette en secours | | |
 | Q8 | La commande du train du samedi continue-t-elle dans les autres lieux ? | Aubrune seulement; un équivalent par lieu | un équivalent par lieu, à écrire avec chaque lieu | | |
 | Q9 | Durée visée par lieu | 10 heures; 15 heures; 20 heures et plus | 15 heures (9 à 10 d'histoire, 6 à 8 de suites secondaires), plus le quotidien sans limite | | |
-| Q10 | Les prix en euros: une pièce de maison à 150 € sonne-t-elle juste ? | échelle actuelle (un œuf 0,60 €, une cuisine 150 €); monter les seuls prix du logement (cuisine 1 500 €) et les revenus avec | l'échelle actuelle: des petits nombres lisibles, dans l'esprit maquette; à juger en jouant au J2 | | |
+| Q10 | Les prix en euros: une pièce de maison à 150 € sonne-t-elle juste ? | échelle actuelle (un œuf 0,60 €, une cuisine 150 €); monter les seuls prix du logement (cuisine 1 500 €) et les revenus avec | l'échelle actuelle: des petits nombres lisibles, dans l'esprit d'un petit monde; à juger en jouant au J2 | | |
 | Q11 | Changer de genre en cours de partie | libre chez Solange; fixé à la création | libre et gratuit | | |
+| Q12 | Pierre à aiguiser: réparer un outil n'importe où, comme l'écrivait le premier cahier ? Aujourd'hui l'outil se répare à la meule de la forge pour 2 €, et la pierre se vend 1,50 € sans servir à affûter (aucune règle ne la lit) | garder la meule seule et faire de la pierre un ingrédient de demande; ou la pierre affûte partout, une fois par pierre | garder la meule seule: un seul geste, un seul lieu, et la pierre reste le petit service de Margot | | |
+| Q13 | Signe de l'odeur: dessiner l'onomatopée « pff » au-dessus de la tête de l'habitant ? Aujourd'hui elle n'existe que dans le texte de sa première réplique | texte seul; texte et onomatopée dessinée | texte et onomatopée dessinée, comme le dit la bible: elle prévient avant la phrase, sans lire | | |
 
-Points à trancher entre membres, sans le client: l'étendue d'Aubrune et les quartiers de Hautefonte face au budget de 128 m par lieu (architecte-technique, level-designer); le signe de la remarque d'hygiène (bible et interface); le statut d'une séance quittée normalement (architecte-technique).
+Points à trancher entre membres, sans le client: les quartiers de Hautefonte face au budget par vue (architecte-technique, level-designer); le classement d'une séance quittée normalement (architecte-technique, 4.11). Réglés: l'étendue d'Aubrune (384 m sur 256 m) et le signe de la remarque d'hygiène (« pff »).
 
 Signalements au manager (création originale): le babil est un procédé de genre, rendu distinct par les timbres d'instruments; les confidences sont des indices et non une monnaie d'échange, pour ne pas reprendre un mécanisme d'une référence; le logement du troisième lieu est un wagon et non un établissement à remettre en état avec des clients de l'intrigue; l'arrivée se fait par une embauche et non par une panne ou un accident. Le motif du train des défunts est un thème de conte, mais un jeu récent de gestion douce où l'on accompagne des esprits existe: nous nous en écartons par l'enquête sur le village, l'absence de bateau et de constructions pour les esprits, et ce motif n'apparaît pas avant le troisième lieu.
 
@@ -829,3 +836,25 @@ Signalements au manager (création originale): le babil est un procédé de genr
 | 2026-11-11 | 0.3 | 4.1: horaires livrés du train du samedi (10 h 04 à 14 h 40, après l'acte 2) et nouvel autorail de 5 h 12 chaque nuit après le premier départ; commande hebdomadaire signalée comme non branchée | game-designer (mise en conformité), choix ouvert en `ecriture-habitants.md` 7.1 |
 | 2026-11-11 | 0.3 | 4.6: les commerçants d'Aubrune servent derrière leur comptoir (Basile et Margot dehors), ce qu'ils ont à dire passe avant la boutique | règle livrée par l'équipe, consignée par game-designer |
 | 2026-11-11 | 0.3 | Aubrune: le pommier du verger ne donne des pommes qu'en automne (comme le plan); la pomme reste en rayon chez Odette toute l'année; revenu des tables d'économie inchangé, 2,10 € par jour de pommes en moins hors automne au plus | level-designer (recommandation), game-designer |
+| 2026-12-05 | 0.4 | mise à jour des contradictions listées par l'audit du 11 novembre (section D) et par l'inventaire du 5 décembre (`audit-aubrune-2026-11-11.md`, `inventaire-fin-aubrune-2026-12-05.md`), sur preuve des données et des tests; aucune règle de jeu changée, une ligne par changement ci-dessous | game-designer (mise en conformité) |
+| 2026-12-05 | 0.4 | en-tête: identifiant du paquet `la-petite-ligne-2`, version et date | game-designer |
+| 2026-12-05 | 0.4 | 1 et 7 (audit D.1): direction artistique alignée sur la bible 0.2 (encré, 7 têtes, visages dessinés, 50 degrés, 6 000 triangles par personnage); D6 marqué remplacé, décision D11 ajoutée | client (10 novembre), game-designer |
+| 2026-12-05 | 0.4 | 6.3 (audit D.2): « douze foyers » devient « vingt âmes » | client (10 novembre) |
+| 2026-12-05 | 0.4 | 6.3 (audit D.3): premier train le lendemain de l'annonce, en matinée, et non « le samedi »; arrivée des Delmas, de Berthe et de Barnabé au deuxième train, annoncé la veille | client (10 novembre) |
+| 2026-12-05 | 0.4 | 6.3 (audit D.4): départ pour Hautefonte quand on veut après la Veillée, ajouté à la fin de l'acte 3 | client (10 novembre) |
+| 2026-12-05 | 0.4 | 4.5 et 6.3 (audit D.5, retrait C.5): sac de toile offert en fin d'acte 2 et encore en vente (35 €), sac à dos offert en fin d'acte 3 et non vendu | client (10 et 11 novembre, q33) |
+| 2026-12-05 | 0.4 | 4.9 (audit D.6): confidences vérifiées à 2 et 4 cœurs pour chaque habitant (aucun changement de seuil), conditions d'étape précisées; 6.3: les révélations d'Honorine viennent d'un service rendu, sans condition de cœurs | client (10 novembre) |
+| 2026-12-05 | 0.4 | 6.4 (audit D.7 et D.16): colonne « Débloque » des six suites secondaires réécrite d'après les récompenses des quêtes; la vraie cuisine ne dépend plus de la guerre de la soupe (elle s'achète 150 €) | game-designer, q28 |
+| 2026-12-05 | 0.4 | 4.9, 6.2, 6.3, 11 (audit D.8, retrait C.1): 21 habitants écrits à Aubrune (dont Martial, Rosalie et le Contrôleur), Nour et Inès retirés et mis en réserve | client (11 novembre, q30) |
+| 2026-12-05 | 0.4 | 4.6 (audit D.9, retrait C.2): tableau des rachats réécrit d'après les fiches de commerces (bûche 1,40 € chez Basile, plus de rachat de planches ni de pommes chez Odette, colonne de l'école supprimée, colonne de Margot ajoutée) | client (11 novembre, q33) |
+| 2026-12-05 | 0.4 | 4.11 (audit D.10): moments de sauvegarde alignés sur le jeu (coucher, aube, arrivée en train, toutes les 5 minutes, pause, sortie), plancher de format à 1 | game-designer |
+| 2026-12-05 | 0.4 | 4.3 (audit D.11): six temps dont l'orage, tirés à 6 h, 13 h, 18 h et 21 h | game-designer |
+| 2026-12-05 | 0.4 | 4.11 (audit D.12): résultat de séance défini d'après `seance.ts` (progression de 0 à 1 et résumé de trois nombres); classement d'une séance quittée laissé à l'architecte | game-designer |
+| 2026-12-05 | 0.4 | 4.12, 10 (audit D.13): Aubrune en 384 m sur 256 m par tuiles, budgets par vue, caméra mesurée (6 à 28 m, 18 m par défaut, 110 degrés par seconde) | client (10 novembre), game-designer |
+| 2026-12-05 | 0.4 | 4.9, 9 (audit D.14): signe de l'odeur « pff » partout, écart fermé; question Q13 sur l'onomatopée dessinée | game-designer |
+| 2026-12-05 | 0.4 | 14.1 (audit D.15): le choix de genre du cahier suit déjà la correction du 10 novembre au soir (D2); la note en tête de la liste des décisions de `reponses-client-2026-11-10.md` reste à ajouter par le manager | game-designer |
+| 2026-12-05 | 0.4 | 4.1: commande hebdomadaire du samedi marquée branchée; coffre commun depuis le carnet et non depuis des guichets (retrait C.6, CA-20 réécrit) | client (11 novembre, q33) |
+| 2026-12-05 | 0.4 | 4.5 (retraits C.4 et C.7): plus de pellicule ni de rangs d'appareil photo, plus de meule gratuite (réparation à 2 € à la meule); question Q12 sur la pierre à aiguiser | client (11 novembre, q33) |
+| 2026-12-05 | 0.4 | 4.7 (retraits C.3 et C.8): plus de fossile en morceaux, plus de photo posée en cadre, plus de ricochets ni de balles de foin | client (11 novembre, q31 et q33) |
+| 2026-12-05 | 0.4 | 4.9 (retrait C.9): plus de repas spécial partagé avec un habitant | client (11 novembre, q33) |
+| 2026-12-05 | 0.4 | 14.1: décisions D11 à D16 ajoutées (encré, actes 2 et 3, q30 à q33, dont l'accordage gardé contre la recommandation) | client, game-designer |

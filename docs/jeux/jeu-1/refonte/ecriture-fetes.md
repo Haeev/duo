@@ -141,17 +141,25 @@ L'anniversaire de la nuit de 5 h 12. Tout le jour sur le quai: la tourte du quai
 
 ## 8. Ce qu'il manque, précisément
 
-| Sorte | Manque | Pour |
+État au 2026-12-05, vérifié dans les données (`donnees/commun`, `donnees/lieux/aubrune`, `src/audio/musique/donnees/musique.json`).
+
+| Sorte | Manque encore | Pour |
 | --- | --- | --- |
-| Carte | coquelicots à cueillir à Aubrune (meuble `coquelicots`, ressource livrée) | la fête des barrières (aujourd'hui jouable aux radis) |
-| Recettes | `soupe-aux-herbes`, `tourte-du-quai` (objets livrés, sans recette, `known: learned`) | `give_recipe` à la première fois du Concours et de la Veillée d'hiver |
-| Musiques (entrées de source `tune`) | air des barrières, air des lumignons, valse de la soupe, air du premier train | `activates.tune` de chaque fête, aujourd'hui `null` |
-| Cartes postales | une par fête (barrière fleurie, bourg aux lumignons, les deux marmites, le quai de la veillée) | `give_entry` à la fin de chaque suite de fête; ou un sujet de photo de cible `event` |
-| Tenues à gagner (étiquette `a-gagner`) | couronne de fleurs, tablier du concours, écharpe de la veillée, casquette de garde | `give_piece`: aucune pièce à gagner n'existe au catalogue |
-| Objets | lumignon (posable, lumière), louche des gardes, billet de quai distinct du billet du prologue | cadeaux et décor |
-| Décor de fête, lu par `event_is` | guirlandes et treillis des lisses, pétales; 21 lumignons; marmites, grande table, chaudron; lampions, brasero, table du quai, devise à la craie | les quatre fêtes et la veillée |
-| Animations | clips des activités `fleurir-la-barriere`, `fondre-les-lumignons`, `veiller-son-lumignon`, `gouter-les-soupes`, `veiller-sur-le-quai`, `veiller-au-quai` | les habitants sont debout, sans geste |
-| Son | la règle `fete` de `src/audio/musique/donnees/musique.json` ne cite que `fete-d-essai`: y ajouter les fêtes et les veillées (neuf identifiants); un air de nuit pour les lumignons; manivelle, cloche du quai, cuillères, chaudron | musique et bruitages des scènes |
+| Recettes | `soupe-aux-herbes`: l'objet est donné au Concours (`palmares`), mais aucune recette ne permet de la cuisiner | `give_recipe` au premier Concours, si l'on veut qu'elle se cuisine |
+| Musiques (entrées de source `tune`) | air des barrières, air des lumignons, valse de la soupe, air du premier train: `activates.tune` vaut `null` pour les quatre fêtes (la musique de fête réutilise des airs existants, voir ci-dessous) | un air propre à chaque fête |
+| Cartes postales | une par fête (barrière fleurie, bourg aux lumignons, les deux marmites, le quai de la veillée): aucune des 13 fiches de `commun/photos` ne cible un événement | `give_entry` à la fin de chaque suite de fête, ou un sujet de photo de cible `event` |
+| Tenues à gagner | couronne de fleurs, tablier du concours, écharpe de la veillée, casquette de garde: l'étiquette `a-gagner` existe et six pièces sont données par des habitants (tablier de Barnabé, robe d'Honorine, foulard de Solange, chapeau de Colette, veste de Basile, salopette de Margot), mais aucune ne vient d'une fête | `give_piece` à la fin de chaque suite de fête |
+| Objets | louche des gardes (citée seulement dans des scènes), billet de quai distinct du billet du prologue (`billet-poinconne`) | cadeaux et décor |
+| Animations | clips des activités `fleurir-la-barriere`, `fondre-les-lumignons`, `veiller-son-lumignon`, `gouter-les-soupes`, `veiller-sur-le-quai`, `veiller-au-quai`: les habitants gardent `gesture: null`, debout, sans geste | les habitants des fêtes |
+| Son | bruitages de la manivelle, de la cloche du quai, des cuillères et du chaudron (non retrouvés); un air de nuit propre aux lumignons (la nuit des lumignons rejoue `air-sonnerie-de-5h12`) | bruitages des scènes |
+
+Comblé depuis la première version de cette section:
+
+- **Carte**: le meuble `coquelicots` est posé (`coquelicots-verger`, `coquelicots-champs`); l'étape des lisses demande trois coquelicots, avec trois radis en repli.
+- **Recette de la tourte du quai**: la recette `tourte-du-quai` existe, `known: learned`, donnée par Odette à sa seconde confidence (`odette-secret-fil`). La recette `omelette-aux-herbes` est donnée à la levée des lisses fleuries.
+- **Objets**: le lumignon est un meuble (`commun/meubles/lumignon.json`), posé 21 fois.
+- **Décor de fête lu par `event_is`**: 64 conditions dans `carte.json`: barrières (4 objets), lumignons (21 de jour, 21 de nuit), soupe (6), veillée du quai (7), hiver (3).
+- **Musique des fêtes**: la règle `fete` de `musique.json` n'est plus seule; huit règles (une de jour et une de soirée par fête) plus `veillee-du-quai`, soit neuf identifiants. Elles jouent des airs déjà livrés (marche de la halte, carillon des deux sœurs, sonnerie de 5 h 12, chanson des marmites, sifflet du samedi, valse de la minute) et la musique de bal `fete`.
 
 ## 9. Choix laissés au client (par le manager)
 
