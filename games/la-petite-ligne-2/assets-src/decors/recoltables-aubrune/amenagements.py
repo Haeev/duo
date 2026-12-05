@@ -991,14 +991,18 @@ def _meuble(sorte: str, entree: dict, ctx: Contexte, graine: float, vide: bool) 
         # Meule à aiguiser: roue de grès sur un bâti de bois, auge d'eau dessous. Construite axe
         # est-ouest puis tournée: la manivelle vient devant (+z), où se tient celui qui la tourne,
         # et la caméra voit la face de la pierre.
+        # Les chevalets montent jusqu'à l'arbre (il repose dans leur fourche); la tablette de
+        # l'auge est assemblée entre les pieds (plus large, les pieds la perçaient); l'arbre sort
+        # de chaque côté de la pierre (d'un seul tenant, il la traversait).
         with s.groupe(at(ry=-math.pi / 2)):
             for x in (-0.22, 0.22):
                 for sz in (-1, 1):
-                    barre(s, (x, 0.0, sz * 0.26), (x, 0.66, sz * 0.04), 0.035, 4, "bois", bois[0], bouts=(False, True))
-            boite(s, -0.26, 0.26, 0.3, 0.36, -0.2, 0.2, "bois", bois[1], sans="y-")
+                    barre(s, (x, 0.0, sz * 0.26), (x, 0.7, sz * 0.04), 0.035, 4, "bois", bois[0], bouts=(False, True))
+            boite(s, -0.188, 0.188, 0.3, 0.36, -0.2, 0.2, "bois", bois[1], sans="y-")
             boite(s, -0.16, 0.16, 0.36, 0.48, -0.14, 0.14, "bois", bois[2 % len(bois)], dessus=ctx.un("eau_sombre"))
             s.tube([(-0.065, 0.74, 0, 0.3), (0.065, 0.74, 0, 0.3)], 12, "pierre", ctx.un("gres_meule"), bouts=(True, True), coupe=ctx.un("gres_meule", 1))
-            barre(s, (-0.3, 0.74, 0), (0.36, 0.74, 0), 0.025, 5, "metal", fer[0])
+            for xa, xb, bouts in ((-0.3, -0.03, (True, False)), (0.03, 0.36, (False, True))):
+                barre(s, (xa, 0.74, 0), (xb, 0.74, 0), 0.025, 5, "metal", fer[0], bouts=bouts)
             barre(s, (0.36, 0.74, 0), (0.36, 0.56, 0.06), 0.02, 4, "metal", fer[0])
             barre(s, (0.36, 0.56, 0.06), (0.45, 0.56, 0.06), 0.025, 5, "bois", ctx.un("bois_clair"))
     elif sorte == "poulailler":
@@ -1255,9 +1259,12 @@ def luminaire(entree: dict, ctx: Contexte) -> list[dict]:
     if sorte == "reverbere":
         # Réverbère de rue en fonte (3,2 m): socle évasé, fût mince, traverse d'appui de l'échelle
         # de l'allumeur sous la lanterne, lanterne à quatre vitres.
-        s.tube([(0, 0, 0, 0.17), (0, 0.12, 0, 0.17), (0, 0.5, 0, 0.1), (0, 0.62, 0, 0.075)], 6, "metal", fer[0], bouts=(False, False))
+        # Socle fermé dessus (le fût plus mince y laissait un jour) et traverse en deux bras qui
+        # partent du fût (d'un seul tenant, elle le traversait).
+        s.tube([(0, 0, 0, 0.17), (0, 0.12, 0, 0.17), (0, 0.5, 0, 0.1), (0, 0.62, 0, 0.075)], 6, "metal", fer[0], bouts=(False, True))
         s.tube([(0, 0.62, 0, 0.06), (0, 2.5, 0, 0.042), (0, 2.62, 0, 0.07)], 6, "metal", fer[1], bouts=(False, True))
-        barre(s, (-0.3, 2.36, 0), (0.3, 2.36, 0), 0.02, 4, "metal", fer[0])
+        for c in (-1, 1):
+            barre(s, (c * 0.02, 2.36, 0), (c * 0.3, 2.36, 0), 0.02, 4, "metal", fer[0], bouts=(False, True))
         foyer = _lanterne(s, ctx, 0.0, 2.66, 0.0, 0.3, 0.36, fer)
     elif sorte == "lanterne-quai":
         # Lanterne de quai (3 m): poteau de bois peint sur dé de pierre, potence de fer vers le
@@ -1312,11 +1319,12 @@ def _echelle(s, x, z, y0, y1, largeur, ctx, mat="metal", couleur=None, axe="x", 
 
 
 def _assises(s, ctx, r, y0, y1, pans, hauteur_assise, teintes, mat="moellon", z_porte=None):
-    """Pile de maçonnerie ronde par assises (un morceau par assise: le trait marque les lits)."""
+    """Pile de maçonnerie ronde par assises (un morceau par assise: le trait marque les lits).
+    Chaque assise est fermée dessus: par le joint de 5 mm, on voyait le dedans de la pile."""
     n = max(1, round((y1 - y0) / hauteur_assise))
     h = (y1 - y0) / n
     for k in range(n):
-        s.tube([(0, y0 + k * h, 0, r * (1 + 0.004 * (k % 2))), (0, y0 + (k + 1) * h - 0.005, 0, r * (1 + 0.004 * (k % 2)))], pans, mat, choix(teintes, k * 1.7), bouts=(False, False), tors=0.0)
+        s.tube([(0, y0 + k * h, 0, r * (1 + 0.004 * (k % 2))), (0, y0 + (k + 1) * h - 0.005, 0, r * (1 + 0.004 * (k % 2)))], pans, mat, choix(teintes, k * 1.7), bouts=(False, True), tors=0.0)
     return n
 
 
@@ -1517,6 +1525,17 @@ def voie(entree: dict, ctx: Contexte) -> list[dict]:
                 couleurs.append(herbe[(i + int(g)) % len(herbe)])
         # Normales tirées du seul profil (lisse par sommet en travers): deux modules se raccordent.
         s.morceau(v, faces, "terre", couleurs, coeur=(0, -20, 0), lisse=True)
+        if talus:
+            # Chaque talus est fermé à ses deux bouts (1 mm en retrait): entre deux modules, le
+            # voisin le cache; au bout d'une file, on voit la coupe de terre et non le dessous du
+            # talus par le bout ouvert.
+            bosse_x = [p for p in profil if p[0] >= 3.1 - 1e-6]
+            for sgn in (-1, 1):
+                section = [(sgn * x, y) for x, y in bosse_x] + [(sgn * bosse_x[-1][0], 0.0), (sgn * bosse_x[0][0], 0.0)]
+                section = [p for k, p in enumerate(section) if k == 0 or p != section[k - 1]]
+                for zb in (-0.499, 0.499):
+                    vb = [(x, y, zb) for x, y in section]
+                    s.morceau(vb, [tuple(range(len(vb)))], "terre", terre[0], coeur=(sgn * 5.0, 0.6, zb - 10 * np.sign(zb)))
         # Cailloux du ballast sur l'épaulement, et quelques pierres au pied du talus.
         for k in range(6):
             sgn = -1 if k % 2 else 1
@@ -1551,27 +1570,36 @@ def ouvrage(entree: dict, ctx: Contexte) -> list[dict]:
         # zinc. Porte du local de pompe et tuyau de vidange sur la face de la voie (+z); échelle à l'est.
         r = 1.55
         _assises(s, ctx, r, 0, 7.6, 12, 0.95, pierre)
-        colonne(s, 0, 0, 0, 0.35, r + 0.12, 12, "pierre", ctx.un("pierre_claire"), haut=False)
+        colonne(s, 0, 0, 0, 0.35, r + 0.12, 12, "pierre", ctx.un("pierre_claire"))
         s.tube([(0, 7.55, 0, r + 0.05), (0, 7.75, 0, r + 0.3), (0, 7.9, 0, r + 0.3)], 12, "pierre", ctx.un("pierre_claire"), bouts=(False, True), coupe=ctx.un("pierre_claire", 1))
-        # Porte en arc et petite fenêtre sur la face +z.
-        boite(s, -0.5, 0.5, 0.0, 2.1, r - 0.08, r + 0.06, "pierre", ctx.un("pierre_claire"), sans="y-")
-        boite(s, -0.38, 0.38, 0.0, 1.95, r + 0.06, r + 0.09, "bois", ctx.un("peint_vert"), sans="y- z-")
-        boite(s, -0.25, 0.25, 4.6, 5.3, r - 0.06, r + 0.05, "pierre", ctx.un("fond"), sans="y-")
-        boite(s, -0.33, 0.33, 4.5, 4.6, r - 0.04, r + 0.12, "pierre", ctx.un("pierre_claire"))
+        # Porte et petite fenêtre sur la face +z. La pile a un sommet à +z (12 pans): l'encadrement
+        # se pose contre lui (enfoncé dans la pile, les lits de l'assise le perçaient); la porte a
+        # son seuil sur le socle, avec une marche de pierre devant (17 et 18 cm).
+        ra = r * 1.004 + 0.002
+        boite(s, -0.5, 0.5, 0.35, 2.45, ra, ra + 0.12, "pierre", ctx.un("pierre_claire"), sans="")
+        boite(s, -0.38, 0.38, 0.35, 2.3, ra + 0.12, ra + 0.15, "bois", ctx.un("peint_vert"), sans="y- z-")
+        boite(s, -0.45, 0.45, 0.0, 0.17, r + 0.04, r + 0.4, "pierre", ctx.un("pierre_claire", 1))
+        boite(s, -0.25, 0.25, 4.6, 5.3, ra, ra + 0.03, "pierre", ctx.un("fond"), sans="y-")
+        boite(s, -0.33, 0.33, 4.5, 4.6, ra, ra + 0.14, "pierre", ctx.un("pierre_claire"))
         cuve_r, y0, y1 = 2.2, 7.9, 10.3
         s.tube([(0, y0, 0, cuve_r), (0, y1, 0, cuve_r)], 16, "metal", ctx.un("tole"), bouts=(False, False))
+        # Cercles de tôle fermés dessus: ouverts, on voyait leur dedans par le jour de 3,5 cm entre
+        # eux et la cuve. Leur fond (dans la cuve) ne se voit pas.
         for y in (y0 + 0.08, (y0 + y1) / 2, y1 - 0.1):
-            s.tube([(0, y - 0.06, 0, cuve_r + 0.035), (0, y + 0.06, 0, cuve_r + 0.035)], 16, "metal", ctx.un("tole", 1), bouts=(False, False))
+            s.tube([(0, y - 0.06, 0, cuve_r + 0.035), (0, y + 0.06, 0, cuve_r + 0.035)], 16, "metal", ctx.un("tole", 1), bouts=(False, True))
         # Montants verticaux de la tôle (couvre-joints).
         for k in range(8):
             a = k / 8 * math.tau + 0.2
             x, z = math.cos(a) * (cuve_r + 0.02), math.sin(a) * (cuve_r + 0.02)
             s.box(0.08, y1 - y0, 0.04, at(x, (y0 + y1) / 2, z, -a + math.pi / 2), "metal", ctx.un("tole", 1), tremble=0.0, sans="y- y+")
-        s.tube([(0, y1, 0, cuve_r + 0.2), (0, y1 + 0.12, 0, cuve_r + 0.2), (0, 11.75, 0, 0.18)], 16, "metal", ctx.un("zinc"), bouts=(False, False))
+        # Toit fermé en tête (par le jour autour du poinçon, on voyait le dedans de la cuve).
+        s.tube([(0, y1, 0, cuve_r + 0.2), (0, y1 + 0.12, 0, cuve_r + 0.2), (0, 11.75, 0, 0.18)], 16, "metal", ctx.un("zinc"), bouts=(False, True))
         colonne(s, 0, 0, 11.7, 12.0, 0.1, 6, "metal", fer[0])
         s.octa(0.12, 0.12, 0.12, at(0, 12.0, 0), "metal", fer[0])
         # Indicateur de niveau: une règle et son flotteur sur la face de la voie.
-        boite(s, 0.6, 0.66, y0 + 0.2, y1 - 0.2, cuve_r - 0.02, cuve_r + 0.07, "metal", ctx.un("creme"), sans="y-")
+        # Règle posée sur les cercles de la cuve (16 pans: à 63 cm de l'axe, la tôle est à 2,08 m, les
+        # cercles à 2,11 m).
+        boite(s, 0.6, 0.66, y0 + 0.2, y1 - 0.2, 2.115, cuve_r + 0.07, "metal", ctx.un("creme"), sans="y-")
         boite(s, 0.57, 0.69, 9.3, 9.42, cuve_r + 0.05, cuve_r + 0.1, "metal", ctx.un("peint_rouge"))
         # Échelle: du sol au toit de la cuve, à l'est, avec sa crinoline sous la corniche.
         _echelle(s, r + 0.18, 0.0, 0.0, 7.75, 0.45, ctx, axe="z")
@@ -1613,10 +1641,13 @@ def ouvrage(entree: dict, ctx: Contexte) -> list[dict]:
         H = 9.0
         # Mât carré épais (34 cm au pied, 20 cm en tête): il doit se lire à la caméra de jeu.
         s.tube([(0, 0.45, 0, 0.34), (0, H, 0, 0.2)], 4, "bois", bois[0], bouts=(False, True), coupe=bois[1])
+        # Colliers du mât: un fourreau à quatre pans autour du mât, fermé dessus, ouvert dessous (le
+        # mât y entre par en dessous et ne ressort que par le dessus). Une boîte fermée autour du
+        # mât en était percée de part en part.
         for k in range(1, 6):
             y = 0.45 + k * 1.4
-            d = 0.27 - k * 0.017
-            boite(s, -d, d, y, y + 0.08, -d, d, "bois", bois[1], tremble=0.0)
+            rm = 0.34 + (y + 0.04 - 0.45) / (H - 0.45) * (0.2 - 0.34)
+            s.tube([(0, y, 0, rm + 0.035), (0, y + 0.08, 0, rm + 0.035)], 4, "bois", bois[1], bouts=(False, True))
         _echelle(s, 0.0, -0.32, 0.45, H - 0.6, 0.4, ctx, mat="bois", couleur=bois[1])
         # Plate-forme et garde-corps sous le bras.
         boite(s, -0.5, 0.5, 7.6, 7.68, -0.62, 0.3, "bois", bois[1])
@@ -1624,13 +1655,18 @@ def ouvrage(entree: dict, ctx: Contexte) -> list[dict]:
             boite(s, x - 0.025, x + 0.025, 7.68, 8.6, -0.6, -0.55, "metal", fer[0], tremble=0.0)
         boite(s, -0.5, 0.5, 8.55, 8.6, -0.6, -0.55, "metal", fer[0], tremble=0.0)
         # Bras: pivot en haut du mât, côté voie (+z), il pointe vers l'ouest.
-        y = 8.4
-        boite(s, -2.2, -0.12, y - 0.15, y + 0.15, 0.16, 0.22, "bois", ctx.un("peint_rouge"), tremble=0.0)
-        boite(s, -1.95, -1.75, y - 0.151, y + 0.151, 0.221, 0.226, "bois", ctx.un("creme"), tremble=0.0, sans="z-")
-        boite(s, -0.12, 0.42, y - 0.2, y + 0.2, 0.16, 0.2, "metal", fer[0], tremble=0.0)
-        barre(s, (0.0, y, 0.1), (0.0, y, 0.26), 0.06, 6, "metal", fer[1])
+        # La plaque du pivot est posée devant l'arête du mât (21 cm de l'axe à cette hauteur): plus
+        # en arrière, l'arête la perçait. Le bras est vissé sur la plaque, le bouton du pivot en sort.
+        y, zp = 8.4, 0.218
+        boite(s, -0.12, 0.42, y - 0.2, y + 0.2, zp, zp + 0.04, "metal", fer[0], tremble=0.0)
+        boite(s, -2.2, -0.12, y - 0.15, y + 0.15, zp, zp + 0.06, "bois", ctx.un("peint_rouge"), tremble=0.0)
+        boite(s, -1.95, -1.75, y - 0.151, y + 0.151, zp + 0.061, zp + 0.066, "bois", ctx.un("creme"), tremble=0.0, sans="z-")
+        barre(s, (0.0, y, zp + 0.02), (0.0, y, zp + 0.1), 0.06, 6, "metal", fer[1])
+        # Verres de couleur: un disque à 2 mm devant la plaque (la plaque cache son envers).
         for k, c in enumerate(("feu_rouge", "feu_vert")):
-            anneau(s, (0.18 + k * 0.17, y, 0.21), 0.0, 0.07, 0.02, 7, "vitre", ctx.un(c), axe="z", faces_bord=False)
+            xc = 0.18 + k * 0.17
+            disque = [(xc + 0.07 * math.cos(i / 7 * math.tau), y + 0.07 * math.sin(i / 7 * math.tau), zp + 0.042) for i in range(7)]
+            s.morceau(disque, [tuple(range(7))], "vitre", ctx.un(c), coeur=(xc, y, zp))
         # Lanterne au sommet et chapeau.
         # Lanterne lisible: boîtier de 44 cm, grand verre rouge vers la voie et verres de côté,
         # visière au-dessus du verre, chapeau à quatre pans.
@@ -1639,10 +1675,19 @@ def ouvrage(entree: dict, ctx: Contexte) -> list[dict]:
         for c in (-1, 1):
             boite(s, *sorted((c * 0.22, c * 0.235)), H + 0.12, H + 0.38, -0.12, 0.12, "flamme", ctx.un("verre_lampe"), tremble=0.0, sans="y-")
         boite(s, -0.2, 0.2, H + 0.43, H + 0.46, 0.22, 0.36, "metal", fer[1], tremble=0.0)
-        s.tube([(0, H + 0.5, 0, 0.36), (0, H + 0.74, 0, 0.06)], 4, "metal", fer[1], bouts=(False, False))
+        # Chapeau tourné d'un huitième de tour: ses pans couvrent le boîtier carré (en losange, les
+        # coins du boîtier le perçaient).
+        s.tube([(0, H + 0.5, 0, 0.36), (0, H + 0.74, 0, 0.06)], 4, "metal", fer[1], matrice=at(ry=math.pi / 4), bouts=(False, False))
         # Levier de manœuvre au pied et son fil vers le haut.
         barre(s, (0.42, 0.45, 0.42), (0.6, 1.25, 0.6), 0.03, 4, "metal", ctx.un("peint_rouge"), bouts=(False, True))
-        barre(s, (0.1, 1.0, 0.12), (0.1, y - 0.2, 0.2), 0.008, 3, "metal", fer[1], bouts=(False, False))
+        # Fil de manœuvre (il courait dans le mât): du levier, il rejoint le mât et monte le long
+        # de sa face sud-est, guidé par les colliers (3 mm de jeu), jusqu'au renvoi sous la
+        # plate-forme. Tendu en l'air jusqu'au bras, il se lisait comme un trait flottant.
+        def face(y):
+            rm = 0.34 + (y - 0.45) / (H - 0.45) * (0.2 - 0.34)
+            return rm / 2 + 0.0252
+
+        s.tube([(0.6, 1.25, 0.6, 0.008), (face(1.45), 1.45, face(1.45), 0.008), (face(7.62), 7.62, face(7.62), 0.008)], 3, "metal", fer[1])
         # Le feu rouge de la lanterne (voie fermée) regarde la voie: son foyer est devant le verre.
         return [_modele(entree["id"], s, states={}, variants=[], pourquoi=entree.get("pourquoi"), light=_lumiere(entree, (0.0, H + 0.25, 0.4)))]
     if sorte == "roue":
@@ -1666,7 +1711,10 @@ def ouvrage(entree: dict, ctx: Contexte) -> list[dict]:
                     a = k / 8 * math.tau + 0.3
                     b = (x, cy + math.sin(a) * (R - 0.2), math.cos(a) * (R - 0.2))
                     barre(s, (x, cy, 0), b, 0.06, 4, "bois", bois[1], bouts=(False, False))
-            barre(s, (-1.5, cy, 0), (1.5, cy, 0), 0.16, 8, "bois", bois[0], coupe=ctx.un("bois_coupe"))
+            # Arbre en trois tronçons qui finissent dans les moyeux de fonte (d'un seul tenant, il
+            # traversait les moyeux de part en part).
+            for xa, xb, bouts in ((-1.5, -0.6, (True, False)), (-0.5, 0.5, (False, False)), (0.6, 1.5, (False, True))):
+                barre(s, (xa, cy, 0), (xb, cy, 0), 0.16, 8, "bois", bois[0], bouts=bouts, coupe=ctx.un("bois_coupe"))
             for x in (-0.55, 0.55):
                 barre(s, (x - 0.12, cy, 0), (x + 0.12, cy, 0), 0.32, 8, "metal", fer[0])
             for x in (-1.35, 1.35):
@@ -1779,8 +1827,39 @@ def ouvrage(entree: dict, ctx: Contexte) -> list[dict]:
         base, sommet = 7.15, 9.55
         pts = [(-d, base, -d), (d, base, -d), (d, base, d), (-d, base, d), (0, sommet, 0)]
         s.morceau(pts, [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], "tuile", ctx.un("tuile"), coeur=(0, base - 1, 0))
-        for k, (a, b) in enumerate(((0, 1), (1, 2), (2, 3), (3, 0))):
-            barre(s, pts[a], pts[4], 0.07, 4, "tuile", ctx.un("tuile", 3), bouts=(False, False))
+        # Arêtiers: un chaperon à deux pentes assis sur les deux pans de part et d'autre de l'arête
+        # (ses bords à 2 mm des pans), du coin jusque sous l'épi. Une barre couchée dans l'arête
+        # entrait dans le toit et en ressortait.
+        larg, haut_a = 0.07, 0.07
+        faces_toit = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)]
+        P = np.array(pts, float)
+        for a in range(4):
+            coin, pointe = P[a], P[4]
+            r_dir = (pointe - coin) / np.linalg.norm(pointe - coin)
+            bords, normales = [], []
+            for f in faces_toit:
+                if a not in f:
+                    continue
+                tri = P[list(f)]
+                nrm = np.cross(tri[1] - tri[0], tri[2] - tri[0])
+                nrm /= np.linalg.norm(nrm)
+                if nrm[1] < 0:
+                    nrm = -nrm
+                u = np.cross(nrm, r_dir)
+                if u @ (tri.mean(0) - coin) < 0:
+                    u = -u
+                bords.append(u * larg + nrm * 0.002)
+                normales.append(nrm)
+            bis = (normales[0] + normales[1]) / np.linalg.norm(normales[0] + normales[1])
+            v = []
+            # Le bout bas déborde un peu du coin (1,1 % de l'arête), comme une tuile d'about: le
+            # pigeonnier garde son emprise (4,21 m).
+            for t in (-0.011, 0.96):
+                q = coin + (pointe - coin) * t
+                v += [q + bords[0], q + bis * haut_a, q + bords[1], q + bis * 0.002]
+            # Chaque bout est un dard (bord, faîte, bord, arête): il s'arrête sur les pans à 2 mm de
+            # l'arête. Fermé en triangle plein, il était percé par l'arête du toit à ses deux bouts.
+            s.morceau(v, [(0, 1, 5, 4), (1, 2, 6, 5), (0, 1, 3), (3, 1, 2), (4, 5, 7), (7, 5, 6)], "tuile", ctx.un("tuile", 3), coeur=(0, base - 1, 0))
         s.tube([(0, sommet - 0.05, 0, 0.09), (0, sommet + 0.25, 0, 0.06), (0, sommet + 0.45, 0, 0.0)], 6, "metal", ctx.un("zinc"), bouts=(False, False))
         # Lucarne d'envol: petit toit à deux pans sur le pan sud.
         lx, ly, lz = 0.0, 7.5, d - 0.6

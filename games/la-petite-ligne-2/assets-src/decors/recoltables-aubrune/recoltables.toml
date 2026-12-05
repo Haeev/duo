@@ -1551,9 +1551,13 @@ pourquoi = "carcasse de buffet en chantier (1 x 0,5 m, 0,9 m), sans portes ni pl
 # Origine au centre du véhicule, au niveau du ballast, dans l'axe de la voie; longueur le long de z,
 # avant vers +z. Voie et quai du jeu: rails à 0,72 m de l'axe (dessus à 0,26 m), quai de 12 cm dont
 # le bord est à 1,5 m de l'axe. `lumiere`: la voiture éclairée la nuit (vitres en `vitrage`).
+# `elaguer = true`: les faces que personne ne voit (dos des boîtes collées à la caisse, verres
+# derrière leur boîtier, dessous) sont retirées à la construction (`elagage.py`); pas pour un
+# modèle à parties mobiles (la draisine).
 [[modeles]]
 id = "railcar"
 famille = "vehicule"
+elaguer = true
 sorte = "autorail"
 graine = 901
 lumiere = { rayon = 4.5, force = 0.55 }
@@ -1562,6 +1566,7 @@ pourquoi = "l'autorail du 5 h 12 (14,3 m): une caisse, deux cabines, il dessert 
 [[modeles]]
 id = "tank-engine"
 famille = "vehicule"
+elaguer = true
 sorte = "locomotive"
 graine = 907
 pourquoi = "locomotive du train du samedi: caisses à eau, cheminée vers l'avant (+z), cabine à l'arrière"
@@ -1569,6 +1574,7 @@ pourquoi = "locomotive du train du samedi: caisses à eau, cheminée vers l'avan
 [[modeles]]
 id = "passenger-coach"
 famille = "vehicule"
+elaguer = true
 sorte = "voiture"
 graine = 911
 lumiere = { rayon = 4.0, force = 0.5 }
@@ -1577,6 +1583,7 @@ pourquoi = "voiture à compartiments du samedi: quatre portières par flanc, on 
 [[modeles]]
 id = "luggage-van"
 famille = "vehicule"
+elaguer = true
 sorte = "fourgon"
 graine = 919
 pourquoi = "fourgon en queue: bagages par la porte roulante, le chef de train dans la vigie, feux de queue"
@@ -1954,15 +1961,11 @@ pourquoi = "table de chevet sauge (plateau à 75 cm): quatre pieds courts, tiroi
 
 # ---------------------------------------------------------------- volumes (contrôle de verifier.py)
 # Modèles dont le contrôle des volumes (controle_volumes.py: trous vus de dos, pièces qui flottent,
-# pièces qui en traversent une autre) trouve encore des défauts, relevés le 2026-11-11 et pas encore
-# repris: ils s'affichent en « A REPRENDRE » sans faire échouer la construction. Tout autre modèle
-# doit être net. Une entrée se retire dès que son modèle est net (le contrôle le signale: NET).
+# pièces qui en traversent une autre) trouve encore des défauts: ils s'affichent en « A REPRENDRE »
+# sans faire échouer la construction. Tout autre modèle doit être net. Une entrée se retire dès que
+# son modèle est net (le contrôle le signale: NET). Liste vidée le 2026-12-05 (les 18 derniers repris).
 [volumes]
-a_reprendre = [
-    "bandstand", "crossing-gate-flowered", "dovecote", "dresser", "fishing-spot", "garden-bed",
-    "garden-bed-watered", "luggage-van", "meule", "mill-wheel", "passenger-coach", "rail-cutting",
-    "rail-cutting-b", "railcar", "semaphore", "street-lantern", "tank-engine", "water-tower"
-]
+a_reprendre = []
 
 # Mobilier des lieux d'Aubrune sans modèle jusque-là (2026-12-04): fiches `tableau-noir`, `autel`,
 # `cloche`, `leviers-d-aiguillage`, `meules`.

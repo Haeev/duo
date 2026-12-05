@@ -175,24 +175,29 @@ def _objet(sorte: str, entree: dict, ctx, g: float) -> tuple[Atelier, dict]:
     elif sorte == "vaisselier":
         # Buffet bas à deux portes, dessus de bois clair; vaisselier à deux étagères garnies
         # d'assiettes debout et de bols, corniche. Contre le mur (dos à -0,5).
+        # Dos fermés (vu de derrière, avant d'être poussé au mur, on voyait le dedans), sans
+        # tremblé là où deux planches se touchent; le fond du vaisselier se pose 2 mm au-dessus du
+        # plateau, entre les joues (il passait dans les joues et le plateau); les assiettes
+        # reposent sur l'étagère, adossées au fond (elles flottaient devant). Six pans par assiette
+        # au lieu de sept: les dos fermés tiennent dans les 300 triangles.
         w = 1.3
         tons_b = ctx.tons("bois_meuble")
-        boite(s, -w / 2, w / 2, 0.0, 0.86, -0.5, -0.04, "bois", tons_b[0], sans="y- y+ z-")
-        boite(s, -w / 2 - 0.02, w / 2 + 0.02, 0.86, 0.9, -0.5, -0.02, "bois", ctx.un("bois_clair"), sans="y- z-")
+        boite(s, -w / 2, w / 2, 0.0, 0.86, -0.5, -0.04, "bois", tons_b[0], sans="y- y+", tremble=0.0)
+        boite(s, -w / 2 - 0.02, w / 2 + 0.02, 0.86, 0.9, -0.5, -0.02, "bois", ctx.un("bois_clair"), sans="y-", tremble=0.0)
         for x0 in (-w / 2 + 0.06, 0.03):
             _plaque(s, x0, x0 + w / 2 - 0.09, 0.14, 0.78, -0.035, "bois", ton(tons_b[0], 1.12))
         for x in (-0.06, 0.06):
             s.octa(0.02, 0.02, 0.02, at(x, 0.52, -0.02), "metal", laiton)
-        boite(s, -w / 2, w / 2, 0.9, 2.0, -0.5, -0.46, "bois", tons_b[1], sans="y- z-")
+        boite(s, -w / 2 + 0.037, w / 2 - 0.037, 0.902, 2.0, -0.5, -0.46, "bois", tons_b[1], sans="y-", tremble=0.0)
         for x in (-w / 2, w / 2 - 0.04):
-            boite(s, x, x + 0.04, 0.9, 2.0, -0.5, -0.24, "bois", tons_b[0], sans="y- z-")
-        boite(s, -w / 2 - 0.04, w / 2 + 0.04, 2.0, 2.1, -0.5, -0.2, "bois", tons_b[0], dessus=ctx.un("bois_clair"), sans="y- z-")
+            boite(s, x, x + 0.04, 0.902, 2.0, -0.5, -0.24, "bois", tons_b[0], sans="y-", tremble=0.0)
+        boite(s, -w / 2 - 0.04, w / 2 + 0.04, 2.0, 2.1, -0.5, -0.2, "bois", tons_b[0], dessus=ctx.un("bois_clair"), sans="y-", tremble=0.0)
         for y in (1.25, 1.62):
             boite(s, -w / 2 + 0.04, w / 2 - 0.04, y - 0.025, y, -0.46, -0.26, "bois", ctx.un("bois_clair"), sans="y- z-")
             for i in range(4):
                 x = -0.45 + i * 0.3
                 couleur = ctx.un("vaisselle", i + int(y * 10))
-                _disque_mural(s, x, y + 0.12, -0.44, -0.425, 0.11, 7, "vitre", couleur, ton(couleur, 1.08))
+                _disque_mural(s, x, y + 0.112, -0.457, -0.442, 0.11, 6, "vitre", couleur, ton(couleur, 1.08))
         for i, x in enumerate((-0.3, 0.3)):
             _pot(s, x, 0.9, -0.24, 0.1, 0.07, ctx.un("vaisselle", i + 2), pans=7, contenu=ton(ctx.un("vaisselle", i + 2), 0.75))
         notice["top"] = 0.9

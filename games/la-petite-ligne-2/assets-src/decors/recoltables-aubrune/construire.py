@@ -25,6 +25,7 @@ import numpy as np
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
+from elagage import elaguer  # noqa: E402
 from familles import FAMILLES, Contexte  # noqa: E402
 from formes import MATERIAUX, Atelier  # noqa: E402
 
@@ -157,6 +158,10 @@ def batir(gabarits: dict, cultures: dict[str, dict]):
             if m["id"] in vus:
                 raise SystemExit(f"identifiant en double: {m['id']}")
             vus.add(m["id"])
+            # `elaguer = true`: les faces que personne ne voit partent (`elagage.py`, quelques
+            # secondes par modèle). Pour les gros modèles faits de boîtes collées (trains).
+            if entree.get("elaguer"):
+                elaguer(m["atelier"])
             # `pose` d'une entrée: écarts de pose propres (taille lue à la caméra de jeu), à la
             # place de ceux de la famille, pour le modèle et ses variantes (pas ses états).
             if "pose" in entree and "etat" not in m:

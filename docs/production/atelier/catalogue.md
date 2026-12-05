@@ -30,7 +30,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `confessionnal` | Confessionnal | armoire | 1,2 x 0,93 x 1,99 | 2 x 1 | - | 1 | 0 |
 | `etagere-miel` | Étagère miel | armoire | 0,88 x 0,35 x 1,45 | 1 x 1 | - | 0 | 0 |
 | `etagere-sauge` | Étagère sauge | armoire | 0,88 x 0,35 x 1,45 | 1 x 1 | - | 1 | 0 |
-| `vaisselier` | Vaisselier | armoire | 1,38 x 0,5 x 2,1 | 2 x 1 | - | 1 | 1 |
+| `vaisselier` | Vaisselier | armoire | 1,38 x 0,5 x 2,1 | 2 x 1 | - | 1 | 0 |
 | `buffet-essai` | Buffet bas | coffre | sans modèle | 2 x 1 | - | 0 | 1 |
 | `coffre` | Coffre | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 11 | 0 |
 | `coffre-a-linge-miel` | Coffre à linge miel | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 0 | 0 |
@@ -178,10 +178,10 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `planche-de-quilles` | Planche de quilles | pose-au-sol | 4,8 x 1,41 x 0,07 | 5 x 2 | - | 1 | 0 |
 | `banderole` | Banderole | fete | 3,93 x 0,13 x 3,2 | 4 x 1 | - | 2 | 0 |
 | `brasero` | Brasero | fete | 0,79 x 0,8 x 1,1 | 1 x 1 | - | 1 | 0 |
-| `estrade-de-fanfare` | Estrade de la fanfare | fete | 3,81 x 2,99 x 2,55 | 4 x 3 | perform | 1 | 0 |
+| `estrade-de-fanfare` | Estrade de la fanfare | fete | 3,8 x 2,99 x 2,55 | 4 x 3 | perform | 1 | 0 |
 | `grande-marmite` | Grande marmite | fete | 1,69 x 1,66 x 2,46 | 2 x 2 | - | 2 | 0 |
 | `guirlande-de-lampions` | Guirlande de lampions | fete | 3,96 x 0,2 x 3,05 | 4 x 1 | - | 3 | 0 |
-| `lisse-fleurie` | Lisse fleurie | fete | 4,88 x 0,49 x 1,14 | 5 x 1 | - | 2 | 0 |
+| `lisse-fleurie` | Lisse fleurie | fete | 4,88 x 0,49 x 1,15 | 5 x 1 | - | 2 | 0 |
 | `lumignon` | Lumignon | fete | 0,19 x 0,19 x 0,16 | 1 x 1 | - | 42 | 0 |
 | `poteau-de-guirlande` | Poteau de guirlande | fete | 0,09 x 0,13 x 3,05 | 1 x 1 | - | 1 | 0 |
 | `tonneau-en-perce` | Tonneau en perce | fete | 0,69 x 0,79 x 1,11 | 1 x 1 | - | 2 | 0 |
