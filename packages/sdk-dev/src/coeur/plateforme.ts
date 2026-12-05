@@ -433,6 +433,22 @@ export function createFakePlatform(options: FakePlatformOptions): FakePlatform {
       case 'notebookTyping':
       case 'notebookWrite':
         return;
+      // Pont 1.2 (ADR 0025): dans la page du faux hôte, Échap arrive au SDK par le DOM et va
+      // directement au gestionnaire du jeu; la fausse plateforme n'envoie jamais `escape`.
+      case 'escapeOwner':
+        log('info', message.owned ? 'le jeu prend Échap (menu du jeu)' : 'le jeu rend Échap');
+        return;
+      case 'escapeAck':
+        return;
+      case 'menuRequest':
+        // Duo ouvrirait ici son panneau local; le faux hôte le note seulement.
+        log(
+          'info',
+          message.panel === 'settings'
+            ? 'menu du jeu: Réglages et touches demandés (panneau de Duo)'
+            : 'menu du jeu: Quitter la partie demandé (confirmation de Duo)',
+        );
+        return;
     }
   };
 

@@ -5,8 +5,9 @@ import { useEffect, useRef } from 'preact/hooks';
 import type { AppState, GameSummary, InvitationView, Profile } from '../../shared/state';
 import type { UpdateCheckView } from '../../shared/updates';
 import { send } from '../bridge';
-import { durationRange, fullscreenKey, t, when } from '../textes';
+import { durationRange, t, when } from '../textes';
 import { Icon, Logo, PlayerName, PlayerSymbol, Sky } from '../ui/components';
+import { FullscreenSetting } from '../ui/fullscreen-setting';
 import { markScreenChange, useEscape, useInitialFocus } from '../ui/keyboard';
 import { AppUpdateBanner } from '../ui/app-update-banner';
 import { UpdateBanner, gateFor, gateReason, majTextes } from '../ui/update-banner';
@@ -277,29 +278,12 @@ function SettingsScreen({ state }: { state: AppState }): JSX.Element {
     markScreenChange();
     tab.value = 'home';
   });
-  const key = fullscreenKey(state.platform);
   return (
     <section class="reglages" data-testid="ecran-reglages">
       <h1 class="titre-1">{t.reglages.titre}</h1>
       <div class="carte">
         <h2 class="surtitre">{t.reglages.affichage}</h2>
-        <label class="case-a-cocher">
-          <input
-            type="checkbox"
-            ref={box}
-            checked={state.fullscreen}
-            aria-describedby="plein-ecran-aide"
-            data-testid="reglages-plein-ecran"
-            onChange={(event) => {
-              void send('window:set-fullscreen', { fullscreen: event.currentTarget.checked });
-            }}
-          />
-          <span>{t.reglages.pleinEcran}</span>
-          <kbd class="touche">{key}</kbd>
-        </label>
-        <p id="plein-ecran-aide" class="petit texte-second">
-          {t.reglages.pleinEcranAide(key)}
-        </p>
+        <FullscreenSetting state={state} inputRef={box} />
       </div>
     </section>
   );

@@ -225,7 +225,14 @@ export function KeyCap({ label }: { label: string }): JSX.Element {
 }
 
 /** Commandes d'un jeu, libellées selon la disposition réelle du clavier. */
-export function ActionList({ actions }: { actions: readonly GameAction[] }): JSX.Element {
+export function ActionList({
+  actions,
+  escapeOwned = false,
+}: {
+  actions: readonly GameAction[];
+  /** Le jeu a pris Échap (ADR 0025): Échap ouvre son menu, Échap tenue la pause. */
+  escapeOwned?: boolean;
+}): JSX.Element {
   const layout = useKeyboardLayout();
   return (
     <dl class="commandes">
@@ -242,10 +249,18 @@ export function ActionList({ actions }: { actions: readonly GameAction[] }): JSX
           </dd>
         </div>
       ))}
+      {escapeOwned && (
+        <div class="commande">
+          <dt>{t.salon.menuDuJeu}</dt>
+          <dd>
+            <KeyCap label={t.salon.echap} />
+          </dd>
+        </div>
+      )}
       <div class="commande">
         <dt>{t.salon.pause}</dt>
         <dd>
-          <KeyCap label={t.salon.echap} />
+          <KeyCap label={escapeOwned ? t.salon.echapTenue : t.salon.echap} />
         </dd>
       </div>
     </dl>

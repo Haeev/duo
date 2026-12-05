@@ -40,6 +40,7 @@ interface Duo {
   readonly guestGame: DuoContext;
   readonly store: ReturnType<typeof createMemoryStore>;
   readonly statuses: { host: PlatformStatus[]; guest: PlatformStatus[] };
+  readonly logs: string[];
 }
 
 const cleanups: (() => void)[] = [];
@@ -51,6 +52,7 @@ async function startDuo(latencyMs = 5): Promise<Duo> {
   const pair = createLocalLinkPair({ latencyMs, jitterMs: 2 });
   const store = createMemoryStore();
   const statuses = { host: [] as PlatformStatus[], guest: [] as PlatformStatus[] };
+  const logs: string[] = [];
   const host = createFakePlatform({
     role: 'host',
     manifest: manifest as never,
@@ -59,6 +61,7 @@ async function startDuo(latencyMs = 5): Promise<Duo> {
     store,
     seed: 42,
     onStatus: (s) => statuses.host.push(s),
+    onLog: (entry) => logs.push(`hôte: ${entry.message}`),
   });
   const guest = createFakePlatform({
     role: 'guest',
@@ -66,6 +69,7 @@ async function startDuo(latencyMs = 5): Promise<Duo> {
     profile: { id: 'membre-b', name: 'Sacha', color: 'orb' },
     link: pair.guest,
     onStatus: (s) => statuses.guest.push(s),
+    onLog: (entry) => logs.push(`invité: ${entry.message}`),
   });
   const hostChannel = new MessageChannel();
   const guestChannel = new MessageChannel();
@@ -82,7 +86,7 @@ async function startDuo(latencyMs = 5): Promise<Duo> {
     guest.dispose();
     pair.host.close();
   });
-  return { host, guest, hostGame, guestGame, store, statuses };
+  return { host, guest, hostGame, guestGame, store, statuses, logs };
 }
 
 describe('faux hôte, deux plateformes et deux SDK', () => {
@@ -141,6 +145,30 @@ describe('faux hôte, deux plateformes et deux SDK', () => {
     duo.host.resume();
     await resumed;
     expect(duo.hostGame.state).toBe('running');
+  });
+
+  it('menu du jeu (pont 1.2): annonce d’Échap, pause commune et panneaux notés au journal', async () => {
+    const duo = await startDuo();
+    await Promise.all([duo.hostGame.ready(), duo.guestGame.ready()]);
+    expect(duo.guestGame.platform.available).toBe(true);
+    duo.guestGame.input.onEscape(() => undefined);
+    duo.guestGame.platform.openSettings();
+    duo.guestGame.platform.leave();
+    await expect
+      .poll(() => duo.logs.filter((line) => line.startsWith('invité: ')))
+      .toEqual([
+        'invité: le jeu prend Échap (menu du jeu)',
+        'invité: menu du jeu: Réglages et touches demandés (panneau de Duo)',
+        'invité: menu du jeu: Quitter la partie demandé (confirmation de Duo)',
+      ]);
+    expect(duo.guest.status().kind).toBe('running');
+    const paused = new Promise<string | null>((resolve) =>
+      duo.hostGame.on('pause', (p) => {
+        resolve(p.by?.name ?? null);
+      }),
+    );
+    duo.guestGame.platform.requestPause();
+    expect(await paused).toBe('Sacha');
   });
 
   it("écrit la sauvegarde de l'hôte, puis la sauvegarde de sortie et l'historique quand l'invité quitte", async () => {

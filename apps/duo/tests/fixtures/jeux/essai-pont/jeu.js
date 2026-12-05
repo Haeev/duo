@@ -2,6 +2,9 @@
 // @duo/protocol sans le SDK, comme le ferait @duo/sdk, pour éprouver l'hébergement.
 // Touches: Espace compte et envoie à l'autre machine; F termine la séance (fin de
 // démo); K fige le jeu (boucle infinie); L lève une erreur non rattrapée.
+// Avec `?echap=jeu` (version de test, DUO_TEST_GAME_QUERY), il parle le pont 1.2 et prend
+// Échap (ADR 0025): chaque `escape` ouvre ou ferme son menu; M demande les réglages de
+// Duo, Q la sortie de partie; J le rend muet (plus d'accusé, pour le garde-fou d'1 s).
 'use strict';
 
 (function () {
@@ -21,6 +24,10 @@
     peerCount: 0,
     netReceived: 0,
     saveResults: [],
+    ownsEscape: new URLSearchParams(location.search).get('echap') === 'jeu',
+    menuOpen: false,
+    escapes: 0,
+    silent: false,
   };
   window.__essai = state;
 
@@ -156,6 +163,12 @@
         });
         break;
       }
+      case 'escape':
+        if (state.silent) break;
+        state.menuOpen = !state.menuOpen;
+        state.escapes += 1;
+        send({ type: 'escapeAck', seq: message.seq, handled: true });
+        break;
       default:
         break;
     }
@@ -173,7 +186,8 @@
     if (state.port !== null || event.ports.length === 0) return;
     state.port = event.ports[0];
     state.port.onmessage = onMessage;
-    send({ type: 'hello', bridge: '1.0', sdk: 'essai' });
+    send({ type: 'hello', bridge: state.ownsEscape ? '1.2' : '1.0', sdk: 'essai' });
+    if (state.ownsEscape) send({ type: 'escapeOwner', owned: true });
     setInterval(function () {
       send({ type: 'heartbeat' });
       send({ type: 'perf', fps: 60, frameMs: 16.7, stepHz: 60 });
@@ -212,6 +226,12 @@
       for (;;) {
         state.count += 1;
       }
+    } else if (state.ownsEscape && event.code === 'KeyM') {
+      send({ type: 'menuRequest', panel: 'settings' });
+    } else if (state.ownsEscape && event.code === 'KeyQ') {
+      send({ type: 'menuRequest', panel: 'leave' });
+    } else if (state.ownsEscape && event.code === 'KeyJ') {
+      state.silent = !state.silent;
     } else if (event.code === 'KeyL') {
       throw new Error('Erreur volontaire du jeu d’essai');
     }

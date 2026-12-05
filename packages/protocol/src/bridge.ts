@@ -1,4 +1,4 @@
-// Messages du pont 1.0 entre un jeu et la plateforme, sur un unique MessagePort (ADR 0005, point 3).
+// Messages du pont (1.0, complété en 1.1 et 1.2) entre un jeu et la plateforme, sur un unique MessagePort (ADR 0005, point 3).
 // La plateforme valide ce qui vient du jeu, le SDK valide ce qui vient de la plateforme.
 import * as v from 'valibot';
 import { ActionIdSchema, GameIdSchema, KeyCodeSchema, SAVE_MOMENTS } from './manifest';
@@ -143,6 +143,13 @@ export const NotebookEntryIdSchema = v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,40
 export const NotebookStatusSchema = v.picklist(['ok', 'disabled', 'too-large', 'write-error']);
 export type NotebookStatus = v.InferOutput<typeof NotebookStatusSchema>;
 
+/** Numéro d'un appui sur Échap (pont 1.2): entier croissant, propre à chaque partie. */
+export const EscapeSeqSchema = v.pipe(Int, v.minValue(0), v.maxValue(Number.MAX_SAFE_INTEGER));
+
+/** Panneau de la plateforme demandé par le menu du jeu (pont 1.2, ADR 0025). */
+export const MenuPanelSchema = v.picklist(['settings', 'leave']);
+export type MenuPanel = v.InferOutput<typeof MenuPanelSchema>;
+
 export const PlatformMessageSchema = v.variant('type', [
   InitMessageSchema,
   v.strictObject({ type: v.literal('start'), atSessionMs: Finite }),
@@ -157,6 +164,11 @@ export const PlatformMessageSchema = v.variant('type', [
   v.strictObject({ type: v.literal('saveResult'), requestId: Int, status: SaveStatusSchema }),
   v.strictObject({ type: v.literal('stop'), reason: StopReasonSchema, save: v.boolean() }),
   v.strictObject({ type: v.literal('net'), channel: NetChannelIdSchema, data: NetPayloadSchema }),
+  /**
+   * Pont 1.2 (ADR 0025): Échap pressée, pour un jeu qui l'a prise (`escapeOwner`). Le jeu répond
+   * `escapeAck` avec le même `seq`. N'est envoyé qu'à un jeu qui annonce le pont 1.2 dans `hello`.
+   */
+  v.strictObject({ type: v.literal('escape'), seq: EscapeSeqSchema }),
   /** Pont 1.1: réponse à `notebookWrite`. */
   v.strictObject({
     type: v.literal('notebookResult'),
@@ -194,8 +206,20 @@ export const GameMessageSchema = v.variant('type', [
   v.strictObject({ type: v.literal('ready') }),
   v.strictObject({ type: v.literal('heartbeat') }),
   v.strictObject({ type: v.literal('perf'), fps: Finite, frameMs: Finite, stepHz: Finite }),
-  /** Échap pressée dans le jeu: n'arrive jamais dans Duo (Échap est interceptée), sert au faux hôte. */
+  /**
+   * Pause commune des deux machines: Échap d'un jeu qui ne l'a pas prise (faux hôte), pointeur
+   * rendu sans demande du jeu, ou bouton Pause du menu du jeu (pont 1.2, ADR 0025).
+   */
   v.strictObject({ type: v.literal('pauseRequest') }),
+  /**
+   * Pont 1.2: le jeu prend Échap (`true`, son gestionnaire est posé) ou la rend (`false`). Retenu
+   * par la plateforme seulement si le jeu annonce le pont 1.2 dans `hello`.
+   */
+  v.strictObject({ type: v.literal('escapeOwner'), owned: v.boolean() }),
+  /** Pont 1.2: le gestionnaire d'Échap a tourné (`handled: false` s'il a levé une exception). */
+  v.strictObject({ type: v.literal('escapeAck'), seq: EscapeSeqSchema, handled: v.boolean() }),
+  /** Pont 1.2: le menu du jeu ouvre un panneau local de la plateforme (réglages, quitter la partie). */
+  v.strictObject({ type: v.literal('menuRequest'), panel: MenuPanelSchema }),
   v.strictObject({
     type: v.literal('saveWrite'),
     requestId: Int,

@@ -140,8 +140,12 @@ export interface MatchView {
   readonly linkLostSince: number | null;
   /** Retour de l'autre après une coupure: la pause devient ordinaire. */
   readonly peerBack: boolean;
-  /** Indice « Échap : pause » au début de la partie. */
+  /** Indice « Échap : pause » (ou « Échap : menu » pour un jeu qui a pris Échap) au début de la partie. */
   readonly hintUntil: number | null;
+  /** Le jeu a pris Échap (pont 1.2, ADR 0025): elle ouvre son menu, Échap tenue ouvre la pause. */
+  readonly escapeOwned: boolean;
+  /** Panneau local ouvert par le menu du jeu, sur cette machine seulement; la partie continue. */
+  readonly localPanel: 'settings' | 'leave' | null;
 }
 
 export interface EndView {

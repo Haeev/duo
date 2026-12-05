@@ -21,6 +21,7 @@ export const INTENT_SCHEMAS: {
   'match:pause': NoArgument,
   'match:resume': NoArgument,
   'match:stop': NoArgument,
+  'match:panel-close': NoArgument,
   'end:dismiss': NoArgument,
   'notice:dismiss': NoArgument,
   'app:quit-confirm': NoArgument,

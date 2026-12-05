@@ -31,6 +31,7 @@ import type {
   Unsubscribe,
 } from './api';
 import { createAudio } from './audio';
+import { createEscape } from './escape';
 import { createGameBridge, waitForPort, type GameBridge } from './bridge';
 import { createInput } from './input';
 import { createLoop } from './loop';
@@ -179,14 +180,25 @@ function createContext<TAction extends string>(
   const resolveUrl = (path: string): string =>
     hasDom ? new URL(path, document.baseURI).href : path;
 
+  // Pont 1.2 offert par la plateforme: le jeu peut prendre Échap et ouvrir les panneaux de Duo.
+  const platformBridge = parseBridgeVersion(init.bridge);
+  const escape = createEscape({
+    available: platformBridge !== null && (platformBridge.major > 1 || platformBridge.minor >= 2),
+    send,
+    error: (message, data) => {
+      log.error(message, data);
+    },
+    running: () => state === 'running',
+  });
+
   const input = createInput<TAction>(manifest.actions, settings.bindings, {
     onEscape: () => {
-      send({ type: 'pauseRequest' });
+      escape.fromKey();
     },
+    setEscapeHandler: (handler) => escape.setHandler(handler),
     escapeTaken: () => notebook?.typing === true,
-    // Jamais hors de `running`: pendant une pause, un second `pauseRequest` vaudrait « reprendre ».
     onPointerEscape: () => {
-      if (state === 'running') send({ type: 'pauseRequest' });
+      escape.fromPointer();
     },
   });
   disposers.push(() => {
@@ -412,6 +424,9 @@ function createContext<TAction extends string>(
       case 'notebookResult':
         notebookInternal.receiveResult(message.requestId, message.status);
         return;
+      case 'escape':
+        escape.fromPlatform(message.seq);
+        return;
       case 'link':
         clockOffsetMs = message.clockOffsetMs;
         net.setQuality({ rttMs: message.rttMs, jitterMs: message.jitterMs, state: message.state });
@@ -512,6 +527,7 @@ function createContext<TAction extends string>(
     assets: { url: resolveUrl },
     log,
     notebook: notebookInternal as Notebook,
+    platform: escape.platform,
     dispose() {
       if (startTimer !== undefined) clearTimeout(startTimer);
       for (const dispose of disposers.splice(0).reverse()) dispose();

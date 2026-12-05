@@ -56,7 +56,7 @@ import {
   type MatchEnd,
   type SalonGame,
 } from './liaison/session-machine';
-import type { SaveStatus } from '@duo/protocol';
+import type { MenuPanel, SaveStatus } from '@duo/protocol';
 import { PLAYER_APPEARANCES } from '../shared/players';
 import type { AppWindow, PlatformLayer } from './window';
 
@@ -117,6 +117,10 @@ interface RunningMatch {
   hintUntil: number | null;
   peerBack: boolean;
   savedDuringStop: boolean;
+  /** Le jeu a pris Échap (pont 1.2): elle ouvre son menu au lieu de la pause. */
+  escapeOwned: boolean;
+  /** Panneau local ouvert par le menu du jeu (ADR 0025, A, point 4); la partie continue. */
+  localPanel: MenuPanel | null;
 }
 
 type Active = { readonly role: Role; readonly session: HostSession } | null;
@@ -196,6 +200,20 @@ export class Platform {
     },
     escape: () => {
       if (this.running?.started === true && !this.running.paused) this.deps.liaison.requestPause();
+    },
+    escapeRoutable: () => this.running?.started === true && !this.running.paused,
+    escapeOwner: (owned) => {
+      if (this.running === null) return;
+      this.running.escapeOwned = owned;
+      this.publish();
+    },
+    menuRequest: (panel) => {
+      const running = this.running;
+      // Seulement partie démarrée et hors pause: la pause et la coupure ont leurs propres écrans.
+      if (running?.started !== true || running.paused) return;
+      running.localPanel = panel;
+      this.deps.journal.write('info', 'platform', 'local-panel', { panel });
+      this.publish();
     },
     toggleFullscreen: () => {
       this.window?.toggleFullscreen();
@@ -405,6 +423,9 @@ export class Platform {
         return { ok: true };
       case 'match:resume':
         liaison.requestResume();
+        return { ok: true };
+      case 'match:panel-close':
+        if (this.running !== null) this.running.localPanel = null;
         return { ok: true };
       case 'match:stop':
         // Arrêt pendant une coupure: raison distincte, l'historique le classe « interrompue » (ADR 0009, point 8).
@@ -755,6 +776,8 @@ export class Platform {
       linkLostSince: this.linkLostSince,
       peerBack: running.peerBack,
       hintUntil: running.hintUntil,
+      escapeOwned: running.escapeOwned,
+      localPanel: running.localPanel,
     };
   }
 
@@ -903,6 +926,8 @@ export class Platform {
       if (shouldPause !== current.paused) {
         current.paused = shouldPause;
         if (shouldPause) {
+          // La pause commune passe devant le panneau local, qui ne revient pas à la reprise.
+          current.localPanel = null;
           const by = match.pausedBy.host ? 'host' : match.pausedBy.guest ? 'guest' : null;
           this.gameHost.send({
             type: 'pause',
@@ -967,6 +992,8 @@ export class Platform {
       hintUntil: null,
       peerBack: false,
       savedDuringStop: false,
+      escapeOwned: false,
+      localPanel: null,
     };
     const peerProfile: Profile = this.peer?.profile ??
       this.lastPeerProfile ?? { pseudo: '?', color: 'crescent' };
@@ -1359,7 +1386,7 @@ export class Platform {
     let layer: PlatformLayer;
     if (running === null || this.end !== null || this.notice !== null || this.quitConfirm) {
       layer = { kind: 'full', focus: true };
-    } else if (!running.started || running.paused) {
+    } else if (!running.started || running.paused || running.localPanel !== null) {
       layer = { kind: 'full', focus: true };
     } else if (running.hintUntil !== null && Date.now() < running.hintUntil) {
       layer = { kind: 'hint' };

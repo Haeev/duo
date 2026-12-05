@@ -261,6 +261,8 @@ export const t = {
     sansSauvegarde: fr`Ce jeu ne garde pas de sauvegarde : chaque partie repart de zéro.`,
     commandes: 'Commandes',
     pause: 'Pause',
+    menuDuJeu: 'Menu du jeu',
+    echapTenue: 'Échap tenue',
     nouveautes: {
       titre: 'Quoi de neuf',
       version: (version: string): string => `Version ${version} installée`,
@@ -314,6 +316,22 @@ export const t = {
   },
   partie: {
     indice: fr`Échap : pause`,
+    /** Jeu qui a pris Échap (ADR 0025); texte final à confirmer par l'ux-ui-designer (lot 5). */
+    indiceMenu: fr`Échap : menu · Échap tenue : pause`,
+  },
+  /** Panneau local ouvert par le menu du jeu (ADR 0025, A, point 4): la partie continue. */
+  panneauLocal: {
+    reglagesTitre: 'Réglages et touches',
+    commandes: 'Commandes',
+    affichage: 'Affichage',
+    aide: 'La partie continue pendant que tu règles. Ces réglages ne valent que sur cet ordinateur.',
+    retour: 'Retour au jeu',
+  },
+  quitterPartie: {
+    titre: fr`Quitter la partie ?`,
+    action: 'Quitter la partie',
+    continuer: 'Continuer à jouer',
+    autre: (name: string): string => fr`La partie s'arrêtera aussi pour ${name}.`,
   },
   pause: {
     titre: 'Pause',

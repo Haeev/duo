@@ -116,6 +116,8 @@ const MATCH: MatchView = {
   linkLostSince: null,
   peerBack: false,
   hintUntil: null,
+  escapeOwned: false,
+  localPanel: null,
 };
 
 function scenarioState(name: string | null): AppState {
@@ -150,6 +152,15 @@ function scenarioState(name: string | null): AppState {
         ...BASE,
         match: { ...MATCH, phase: 'loading', selfLoading: 0.8, peerLoading: null },
       };
+    case 'indice-menu':
+      return {
+        ...BASE,
+        match: { ...MATCH, escapeOwned: true, hintUntil: Date.now() + 3_600_000 },
+      };
+    case 'panneau-reglages':
+      return { ...BASE, match: { ...MATCH, escapeOwned: true, localPanel: 'settings' } };
+    case 'panneau-quitter':
+      return { ...BASE, match: { ...MATCH, escapeOwned: true, localPanel: 'leave' } };
     case 'pause':
       return {
         ...BASE,
@@ -217,6 +228,9 @@ export function createFakeBridge(scenario: string | null): DuoApi {
   const ok: IntentResult = { ok: true };
   return {
     invoke(channel, arg) {
+      // Trace lue par les tests d'interface (Chromium seul) pour vérifier les intentions envoyées.
+      (globalThis as { __fauxPontIntentions?: string[] }).__fauxPontIntentions ??= [];
+      (globalThis as { __fauxPontIntentions?: string[] }).__fauxPontIntentions?.push(channel);
       switch (channel) {
         case 'profile:save':
           update({ ...state, profile: arg as AppState['profile'] });
@@ -250,6 +264,10 @@ export function createFakeBridge(scenario: string | null): DuoApi {
           break;
         case 'end:dismiss':
           update({ ...state, end: null });
+          break;
+        case 'match:panel-close':
+          if (state.match !== null)
+            update({ ...state, match: { ...state.match, localPanel: null } });
           break;
         case 'notice:dismiss':
           update({ ...state, notice: null });

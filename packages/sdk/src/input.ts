@@ -1,14 +1,19 @@
 // Module `input`: clavier par `KeyboardEvent.code`, souris, molette; tout relâché à la perte du focus.
 import type { ManifestAction } from '@duo/protocol';
-import type { Input, InputFrame } from './api';
+import type { DuoInput, InputFrame, Unsubscribe } from './api';
 import { createInputState } from './input-state';
 import { keyLabel, mouseLabel, readLayoutMap, type LayoutMap } from './keys';
 
 const BUTTONS: readonly ('left' | 'middle' | 'right' | undefined)[] = ['left', 'middle', 'right'];
 
 export interface InputHooks {
-  /** Échap pressée: la plateforme décide de la pause (faux hôte; Duo l'intercepte avant le jeu). */
+  /**
+   * Échap lue dans la page (faux hôte; Duo l'intercepte avant le jeu): gestionnaire du jeu s'il
+   * a pris Échap (pont 1.2), sinon pause commune.
+   */
   onEscape(): void;
+  /** Pose le gestionnaire d'Échap du jeu (`input.onEscape`); absent: le gestionnaire est ignoré. */
+  setEscapeHandler?(handler: () => void): Unsubscribe;
   /** Vrai quand Échap appartient à un champ du SDK (carnet de séance ouvert): ni pause ni appui. */
   escapeTaken?(): boolean;
   /**
@@ -34,7 +39,7 @@ export function unlockMeansEscape(facts: UnlockFacts): boolean {
   return !facts.requested && facts.visible && facts.focused;
 }
 
-export interface InputInternal<TAction extends string> extends Input<TAction> {
+export interface InputInternal<TAction extends string> extends DuoInput<TAction> {
   endStep(): void;
   releaseAll(): void;
   setBindings(bindings: Readonly<Record<string, readonly string[]>>): void;
@@ -96,7 +101,10 @@ export function createInput<TAction extends string>(
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.code === 'Escape') {
       if (hooks.escapeTaken?.() === true) return;
+      // Un seul chemin pour Échap (ADR 0025, A, point 5): les écouteurs du jeu ne la voient
+      // jamais par le DOM, sinon un appui fermerait un menu et ouvrirait la pause à la fois.
       event.preventDefault();
+      event.stopImmediatePropagation();
       if (!event.repeat) hooks.onEscape();
       return;
     }
@@ -232,6 +240,7 @@ export function createInput<TAction extends string>(
     keyLabel: (code) => keyLabel(code, layout),
     actionLabel: firstLabel,
     keysOf: (action) => state.keysOf(action),
+    onEscape: (handler) => hooks.setEscapeHandler?.(handler) ?? ((): void => undefined),
     endStep() {
       state.endStep();
       pointer.wheel = 0;

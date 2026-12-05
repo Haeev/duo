@@ -945,6 +945,11 @@ input {
   z-index: 25;
 }
 
+/* « Quitter la partie ? » du menu du jeu: la fenêtre porte déjà son voile, pas de second voile. */
+.panneau-quitter {
+  display: contents;
+}
+
 .panneau-pause {
   width: min(32rem, calc(100% - 2 * var(--space-10)));
   display: flex;
