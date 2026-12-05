@@ -28,7 +28,7 @@ import {
 import { isTrading } from '../../simulation/commerces/prix';
 import { currentEntry, goalOf, inRange, type Look } from '../../simulation/habitants/planning';
 import { roomAt, roomState } from '../../simulation/logement/pose';
-import { evaluateAll } from '../../simulation/regles/conditions';
+import { doorRefusal } from '../../simulation/lieux/portes';
 import { firePhase, hex } from '../encre/couches';
 import type { Lamp, WindowLight } from '../encre/matiere';
 import { INK_SETTINGS } from '../encre/reglages';
@@ -355,6 +355,15 @@ export function hearthPoolLook(
 }
 
 /**
+ * Minute continue de la vraie horloge de la simulation, pour détecter un saut: `minutes` repart à
+ * 0 à minuit mais `day` n'augmente qu'à l'aube (`dayStart`, voir `addMinutes`). On compte donc la
+ * minute depuis l'aube, qui ne recule et ne bondit jamais quand la nuit s'écoule normalement.
+ */
+export function clockMinute(minutes: number, day: number, dayStart: number): number {
+  return day * 1440 + ((((Math.floor(minutes) - dayStart) % 1440) + 1440) % 1440);
+}
+
+/**
  * Pas de temps du fondu de l'éclairage des bâtiments: `dt` d'ordinaire; infini après un saut du
  * temps du jeu de plus de `snapMinutes` (réveil, partie rechargée, moment choisi dans l'Atelier),
  * pour que l'éclairage prenne tout de suite son état. Sans cela, une forge éteinte depuis une
@@ -391,9 +400,10 @@ export function isRoomUnlit(look: Look, place: PlaceContent, roomId: string): bo
   }
   const own = room.doors ?? {};
   const ids = new Set(Object.keys(own));
-  const rules = { world: look.world, content: look.content, actor: null };
+  // Une entrée est ouverte si l'un des deux joueurs peut la franchir, comme le jeu le juge
+  // (`doorRefusal`: conditions `opens` et heures du commerce).
   const opens = (door: DoorDef): boolean =>
-    door.opens === undefined || evaluateAll(rules, door.opens);
+    ([0, 1] as const).some((player) => doorRefusal(look, player, door) === null);
   let ways = 0;
   for (const other of place.interiors) {
     if (other.id === roomId) continue;
@@ -403,9 +413,10 @@ export function isRoomUnlit(look: Look, place: PlaceContent, roomId: string): bo
       if (opens(door)) return false;
     }
   }
-  const inside = new Set(place.interiors.flatMap((r) => Object.keys(r.doors ?? {})));
-  for (const door of Object.values(own)) {
-    if (inside.has(door.to)) continue;
+  // Depuis le dehors, la condition d'entrée est sur la porte du dehors qui mène à la porte de la
+  // pièce; celle de la porte de sortie ne règle que le sens inverse (schéma `DoorSchema`).
+  for (const door of Object.values(place.map.doors ?? {})) {
+    if (!ids.has(door.to)) continue;
     ways += 1;
     if (opens(door)) return false;
   }

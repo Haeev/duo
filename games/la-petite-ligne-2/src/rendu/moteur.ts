@@ -80,6 +80,7 @@ import {
   type BuildingLight,
   buildingFinder,
   buildingLights,
+  clockMinute,
   fadeStep,
   gameLightSheets,
   isRoomUnlit,
@@ -858,6 +859,15 @@ class Engine implements GameRenderer {
       };
   }
 
+  /** Minute continue de l'horloge du jeu (`clockMinute`), clé du fondu et des lampes de pièce. */
+  private lightMinute(world: ReadonlyWorld): number {
+    return clockMinute(
+      world.minutes,
+      world.common.day,
+      this.options.view.content.settings.clock.dayStart,
+    );
+  }
+
   /**
    * Fenêtres et lanternes de porte selon la vie du lieu (`lieu/eclairage.ts`): la table des
    * bâtiments éclairés est refaite quand la minute du jeu change, le fondu se fait à chaque image.
@@ -865,7 +875,7 @@ class Engine implements GameRenderer {
   private lightBuildings(dt: number, world: ReadonlyWorld, place: PlaceContent | undefined): void {
     const tiled = this.tiled;
     if (tiled === null || this.ink === null || place === undefined) return;
-    const minute = Math.floor(world.minutes) + world.common.day * 1440;
+    const minute = this.lightMinute(world);
     // Après un saut du temps, l'éclairage prend tout de suite son état (`fadeStep`).
     const step = fadeStep(this.litMinute, minute, dt);
     if (minute !== this.litMinute) {
@@ -891,7 +901,7 @@ class Engine implements GameRenderer {
   private lightRoom(room: string, world: ReadonlyWorld, place: PlaceContent | undefined): void {
     const lamps = this.lights?.lamps;
     if (place === undefined || lamps === undefined) return;
-    const key = `${room}@${String(Math.floor(world.minutes) + world.common.day * 1440)}`;
+    const key = `${room}@${String(this.lightMinute(world))}`;
     if (key === this.roomLitKey && lamps === this.roomLitLamps) return;
     this.roomLitKey = key;
     this.roomLitLamps = lamps;

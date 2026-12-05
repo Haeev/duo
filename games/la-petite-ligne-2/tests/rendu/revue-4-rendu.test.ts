@@ -68,7 +68,8 @@ describe('éclairage des bâtiments après un saut du temps (N2)', () => {
     expect(fadeStep(600, 601, dt)).toBe(dt);
     // De midi à 21 h (l'Atelier, un réveil): plus de forge qui rougeoie sans sa flaque.
     expect(fadeStep(720, 1260, dt)).toBe(Number.POSITIVE_INFINITY);
-    expect(fadeStep(1260, 720 + 1440, dt)).toBe(Number.POSITIVE_INFINITY);
+    // Un réveil (dodo) le soir: la minute continue bondit du soir au lendemain de l'aube.
+    expect(fadeStep(1260, 1440 + 0, dt)).toBe(Number.POSITIVE_INFINITY);
   });
 });
 
