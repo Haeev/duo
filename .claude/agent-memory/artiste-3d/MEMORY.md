@@ -480,3 +480,10 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Les sols du plan (`sols.json`, `rect`) sont rastérisés au mètre: `[135.5, 129, 5, 1]` couvre 135 à 140. Un modèle ne peut pas s'aligner sur un sol à la demi-case; c'est l'emprise qu'il faut changer.
 - Un meuble du dehors est posé à la hauteur du relief en son centre (`groundOfVolume`, sans enfoncement). Le sol `batiment` a un tablier de 0,6 m: la terre remonte à son niveau contre lui et passe par-dessus un dallage arasé à 1 cm près. Sonde des hauteurs: test vitest jetable avec `createRelief(groundField(map), map).heightAt(x, y)` (voir `tests/rendu/revue-2-rendu.test.ts`), puis le retirer.
 - Le GLB modifié n'est rechargé par la session qu'après `pnpm atelier arreter` (ou un changement de `donnees/`).
+
+## Verrous d'histoire et paquet des décors (vérifié le 2026-12-05)
+
+- Paquet des décors presque plein (8,35 Mo sur 8,5, `tests/poids-paquet.test.ts`): un GLB de la chaîne coûte environ 40 octets par sommet (position, normale, couleur flottante). Boîte à plat = 4 sommets par face; tige `rond=True` et morceau `lisse=True` partagent leurs sommets (2 à 3 fois moins cher). Dessiner joints et planches par des faces de couleur sur un seul volume plutôt que par des boîtes séparées.
+- `controle_volumes.py`: une pièce qui en traverse une autre de part en part (broche dans une perche, plaque blanche plus épaisse que son cadre, pictogramme en travers d'un écriteau) est une erreur dès 3 cm entre l'entrée et la sortie: poser les pièces sur chaque face. Une boîte tournée en `rz`/`rx` doit garder toutes ses faces (`sans=""`). Un `morceau` dont le `coeur` sort du volume retourne ses faces.
+- Le rendu du jeu efface un obstacle de verrou quand la caméra vise près de lui (joueur à 2 m): pour le regarder en place, viser à 4 m au sud-est.
+

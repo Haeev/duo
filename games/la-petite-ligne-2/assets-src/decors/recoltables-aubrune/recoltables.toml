@@ -34,6 +34,7 @@ devanture = "aubrune-fetes"
 voie = "aubrune-lisieres"
 mobilier = "aubrune-mobilier"
 salle-d-eau = "aubrune-salle-d-eau"
+verrou = "aubrune-verrous"
 
 # Plafonds de triangles. Culture: par plant (`plants` du manifeste), le modèle est une case de 1 m.
 [budgets]
@@ -68,6 +69,9 @@ voie = 240
 mobilier = 900
 # Salle d'eau de la maison du garde (douche, porte-serviette): `salle_d_eau.py`.
 salle-d-eau = 600
+# Verrous d'histoire (`verrous.py`): un obstacle de 4 à 10 m et son état ouvert, très sobres
+# (le paquet des décors est presque plein).
+verrou = 500
 
 # ---------------------------------------------------------------- matériaux (noms stables)
 # Le rendu encré tire du NOM la couche de traits et la prise au vent (`nature`: leaf = feuillage
@@ -227,6 +231,9 @@ ardoise = ["#4F5458"]
 vitre = ["#B7CCD3"]
 glace = ["#B9CED6", "#A9C0C9"]
 eau_sombre = ["#4D7A8A"]
+# Eau vive du gué emporté (verrou V3) et son écume.
+eau_vive = ["#4F8DA3", "#6FA7B8", "#3F7488"]
+ecume = ["#F3EDE0", "#E2ECEC"]
 cuir = ["#5A3A28"]
 paille = ["#E1C477", "#D4B566"]
 soupe = ["#C98A43"]
@@ -2332,3 +2339,91 @@ sorte = "trappe-a-sacs"
 graine = 2503
 budget = 500
 pourquoi = "trappe à sacs du grenier du moulin: trou de 0,66 m cerné d'un chevêtre, abattant relevé contre le bord nord, potence de chêne au bord ouest (bras à 1,90 m), poulie dans sa chape, corde au taquet et sac qui monte"
+
+# Verrous d'histoire d'Aubrune (2026-12-05, `verrous.py`): l'obstacle de chaque verrou de
+# `donnees-src/lieux/aubrune/plan/dehors/chemins.json` (nœud nommé comme son `modele`) et son état
+# ouvert `<id>-open`. Origine au sol au centre de l'emprise du verrou (largeur en x, profondeur
+# en z), +z du côté où l'on bute; le modèle tient dans l'emprise.
+[[modeles]]
+id = "willow-fallen"
+famille = "verrou"
+graine = 3101
+pourquoi = "V1, chemin de la Berge: chemin de 4 m entre la haie et la berge; emprise du verrou 5 x 1 m. Vieux saule têtard tombé de la berge en travers: motte de racines dressée côté rivière (-x), fût gris de 0,8 m couché, tête noueuse et gerbe de rejets feuillés jusqu'à 1,9 m côté haie (+x)"
+pourquoi_ouvert = "débité par Achille: la motte et une souche sciée restent au bord de l'eau, trois billes rangées côté rivière, les osiers fagotés côté haie"
+
+[[modeles]]
+id = "brambles-wall"
+famille = "verrou"
+graine = 3103
+pourquoi = "V2, la tranchée sur la voie: fond de 6,2 m entre les pieds des talus; emprise 5 x 2 m. Mur de ronces de 5 m sur 2 m, jusqu'à 1,6 m de haut, tiges violacées arquées par-dessus"
+pourquoi_ouvert = "coupées à la hache: deux tas de tiges aux deux bouts, hors des rails"
+
+[[modeles]]
+id = "ash-trunks-fallen"
+famille = "verrou"
+graine = 3105
+pourquoi = "V2b, l'étranglement du poste: fond de 6,2 m entre les talus; emprise 6 x 2 m. Trois frênes de 0,56 à 0,66 m de diamètre couchés sur les rails (dessus à 0,27 m), sur les 6 m; une entaille claire sur celui du milieu (la hache de base a rebondi)"
+pourquoi_ouvert = "débités à la hache améliorée: six billes de 1,8 m en pyramide côté +x, hors du gabarit des trains"
+
+[[modeles]]
+id = "ford-stones-missing"
+famille = "verrou"
+graine = 3107
+pourquoi = "V3, le gué: route de 5 m; emprise 5 x 7 m (tout le gué, où le sol ne dessine plus les dalles). Les dalles du gué de part et d'autre (dessus à +0,13 au-dessus du lit) et le manque au milieu: eau vive de 5 x 1,2 m, crêtes d'écume, deux dalles arrachées de chant. Origine au fond du lit"
+pourquoi_ouvert = "le gué refait: les mêmes dalles et, au milieu, les trois dalles de pierre fraîche remises par Paulin"
+
+[[modeles]]
+id = "gate-padlocked"
+famille = "verrou"
+graine = 3109
+pourquoi = "V4, portail de la cour du moulin et portillon de la berge (deux pieds): emprise 4 x 1 m chacun. Deux piliers de moellons de 0,4 m et 2 m, deux vantaux de planches de 1,6 m; chaîne et gros cadenas de laiton au milieu, vers +z (où l'on bute)"
+pourquoi_ouvert = "ouvert par Berthe: vantaux rabattus vers -z contre les piliers, la chaîne pend au vantail de droite"
+
+[[modeles]]
+id = "forest-barrier"
+famille = "verrou"
+graine = 3111
+pourquoi = "V5, chemin forestier: chemin de 3,2 m dans la trouée de la haie; emprise 4 x 1 m. Barrière de Basile: poteau pivot et contrepoids à gauche, perche de 3,6 m rouge et blanc sur la fourche du poteau de droite, écriteau « Coupe en cours » pendu au milieu (cadre rouge, arbre qui tombe, sans texte)"
+pourquoi_ouvert = "perche levée à 76 degrés (jusqu'à 4,4 m), l'écriteau décroché, appuyé au poteau de repos"
+
+[[modeles]]
+id = "gully-washout"
+famille = "verrou"
+graine = 3113
+pourquoi = "V6, raidillon du ru: sentier de 2,2 m; emprise 3 x 2 m. L'orage a raviné le sentier: bourrelet de terre de 3 m sur 1,9 m, front de terre vive de 0,7 m tourné vers +z (le bas du raidillon), racines à nu, mottes et cailloux au pied"
+pourquoi_ouvert = "trois rondins posés en marches par Basile au milieu (1,6 m, marches de 7 cm calées par des piquets), la terre arrachée reste de part et d'autre"
+
+[[modeles]]
+id = "cemetery-gate-locked"
+famille = "verrou"
+graine = 3115
+pourquoi = "V7, porte haute du cimetière: allée de 2,2 m; emprise 3 x 1 m. Grille de fer à deux vantaux (2,3 m de passage, pointes de lance) entre deux piliers chaperonnés de 0,36 m; serrure noire à entrée de laiton au milieu"
+pourquoi_ouvert = "ouverte avec la clé de Marthe: vantaux rabattus vers +z (l'intérieur du cimetière, d'où l'on arrive)"
+
+[[modeles]]
+id = "company-gate"
+famille = "verrou"
+graine = 3117
+pourquoi = "V8, la voie après le passage à niveau: voie de 3 m entre les talus; emprise 5 x 1 m. Grille de la Compagnie: deux poteaux de fer, deux vantaux de 2,3 m (tôle en bas, barreaux en haut, 2 m), disque rouge à barre blanche (« Ligne fermée », sans texte) et avis émaillé tournés vers +z, chaîne et cadenas au milieu; le trou de Jeanne au pied du poteau de droite (coin de tôle tordu, 40 cm: trop petit pour vous)"
+pourquoi_ouvert = "ouverte par Firmin: vantaux rabattus vers -z, écriteaux toujours dessus"
+
+[[modeles]]
+id = "footbridge-bare"
+famille = "verrou"
+graine = 3119
+pourquoi = "V9, passerelle des Jardins: tablier de 4 m, 7,6 m d'eau entre les rives; emprise 4 x 10 m (le sol n'y dessine plus le tablier). Quatre longerons de 10 m (dessus à +0,07), une planche oubliée à chaque bout, un bout de planche de travers: l'eau se voit entre les poutres"
+pourquoi_ouvert = "le tablier refait avec les planches de la ferme: plancher de 22 planches de 0,45 m sur les longerons, dessus à +0,105"
+
+[[modeles]]
+id = "stair-door-chained"
+famille = "verrou"
+graine = 3121
+pourquoi = "V10, tête de l'escalier de service du tunnel: passage de 3 m entre les fourrés; emprise 3 x 1 m. Mur de moellons de 3 m sur 2,4 m, porte à barreaux de 1,1 x 2 m; la chaîne et le cadenas sont de l'autre côté (-z), visibles entre les barreaux, hors d'atteinte; plaque émaillée à trois marches au-dessus de la porte"
+pourquoi_ouvert = "ouverte depuis le tunnel: porte rabattue vers -z, la chaîne pend au piton du jambage, cadenas ouvert au bout"
+
+[[modeles]]
+id = "wicket-latched"
+famille = "verrou"
+graine = 3123
+pourquoi = "V11, descente du poste: sentier de 1,25 m; emprise 3 x 1 m. Clôture de pieux du poste de 3 m et portillon de 0,88 m fermé d'un loquet de fer côté voie (-z): on le voit par-dessus, on ne l'atteint pas depuis la descente"
+pourquoi_ouvert = "ouvert depuis le poste: portillon rabattu vers la voie (-z)"

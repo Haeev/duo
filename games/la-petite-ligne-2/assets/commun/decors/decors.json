@@ -745,6 +745,48 @@
     "ecorce": 439
    }
   },
+  "ash-trunks-fallen": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "V2b, l'étranglement du poste: fond de 6,2 m entre les talus; emprise 6 x 2 m. Trois frênes de 0,56 à 0,66 m de diamètre couchés sur les rails (dessus à 0,27 m), sur les 6 m; une entaille claire sur celui du milieu (la hache de base a rebondi)",
+   "size": {
+    "d": 2.228,
+    "h": 1.416,
+    "w": 5.918
+   },
+   "source": "recoltables-aubrune",
+   "states": {
+    "open": "ash-trunks-fallen-open"
+   },
+   "triangles": 208,
+   "trianglesParMateriau": {
+    "bois": 168,
+    "feuillage": 40
+   }
+  },
+  "ash-trunks-fallen-open": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "débités à la hache améliorée: six billes de 1,8 m en pyramide côté +x, hors du gabarit des trains",
+   "size": {
+    "d": 1.796,
+    "h": 0.747,
+    "w": 1.0
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "ash-trunks-fallen",
+    "state": "open"
+   },
+   "triangles": 150,
+   "trianglesParMateriau": {
+    "bois": 150
+   }
+  },
   "bandstand": {
    "bottom": 0.0,
    "budget": 1200,
@@ -1698,6 +1740,49 @@
     "tige": 234
    }
   },
+  "brambles-wall": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "V2, la tranchée sur la voie: fond de 6,2 m entre les pieds des talus; emprise 5 x 2 m. Mur de ronces de 5 m sur 2 m, jusqu'à 1,6 m de haut, tiges violacées arquées par-dessus",
+   "size": {
+    "d": 1.947,
+    "h": 1.566,
+    "w": 4.699
+   },
+   "source": "recoltables-aubrune",
+   "states": {
+    "open": "brambles-wall-open"
+   },
+   "triangles": 252,
+   "trianglesParMateriau": {
+    "feuillage": 108,
+    "tige": 144
+   }
+  },
+  "brambles-wall-open": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "coupées à la hache: deux tas de tiges aux deux bouts, hors des rails",
+   "size": {
+    "d": 1.745,
+    "h": 0.5,
+    "w": 4.682
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "brambles-wall",
+    "state": "open"
+   },
+   "triangles": 72,
+   "trianglesParMateriau": {
+    "feuillage": 30,
+    "tige": 42
+   }
+  },
   "brazier": {
    "bottom": 0.0,
    "budget": 600,
@@ -1814,6 +1899,49 @@
    "trianglesParMateriau": {
     "bois": 99,
     "metal": 84
+   }
+  },
+  "cemetery-gate-locked": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "V7, porte haute du cimetière: allée de 2,2 m; emprise 3 x 1 m. Grille de fer à deux vantaux (2,3 m de passage, pointes de lance) entre deux piliers chaperonnés de 0,36 m; serrure noire à entrée de laiton au milieu",
+   "size": {
+    "d": 0.38,
+    "h": 2.14,
+    "w": 3.02
+   },
+   "source": "recoltables-aubrune",
+   "states": {
+    "open": "cemetery-gate-locked-open"
+   },
+   "triangles": 232,
+   "trianglesParMateriau": {
+    "metal": 192,
+    "moellon": 40
+   }
+  },
+  "cemetery-gate-locked-open": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "ouverte avec la clé de Marthe: vantaux rabattus vers +z (l'intérieur du cimetière, d'où l'on arrive)",
+   "size": {
+    "d": 1.319,
+    "h": 2.14,
+    "w": 3.02
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "cemetery-gate-locked",
+    "state": "open"
+   },
+   "triangles": 208,
+   "trianglesParMateriau": {
+    "metal": 168,
+    "moellon": 40
    }
   },
   "chair-farm": {
@@ -1968,6 +2096,47 @@
     "bois": 12,
     "etoffe": 92,
     "metal": 40
+   }
+  },
+  "company-gate": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "V8, la voie après le passage à niveau: voie de 3 m entre les talus; emprise 5 x 1 m. Grille de la Compagnie: deux poteaux de fer, deux vantaux de 2,3 m (tôle en bas, barreaux en haut, 2 m), disque rouge à barre blanche (« Ligne fermée », sans texte) et avis émaillé tournés vers +z, chaîne et cadenas au milieu; le trou de Jeanne au pied du poteau de droite (coin de tôle tordu, 40 cm: trop petit pour vous)",
+   "size": {
+    "d": 0.332,
+    "h": 2.15,
+    "w": 5.0
+   },
+   "source": "recoltables-aubrune",
+   "states": {
+    "open": "company-gate-open"
+   },
+   "triangles": 330,
+   "trianglesParMateriau": {
+    "metal": 330
+   }
+  },
+  "company-gate-open": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "ouverte par Firmin: vantaux rabattus vers -z, écriteaux toujours dessus",
+   "size": {
+    "d": 2.405,
+    "h": 2.15,
+    "w": 5.0
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "company-gate",
+    "state": "open"
+   },
+   "triangles": 270,
+   "trianglesParMateriau": {
+    "metal": 270
    }
   },
   "comptoir": {
@@ -4737,6 +4906,134 @@
     "vitre": 40
    }
   },
+  "footbridge-bare": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "V9, passerelle des Jardins: tablier de 4 m, 7,6 m d'eau entre les rives; emprise 4 x 10 m (le sol n'y dessine plus le tablier). Quatre longerons de 10 m (dessus à +0,07), une planche oubliée à chaque bout, un bout de planche de travers: l'eau se voit entre les poutres",
+   "size": {
+    "d": 10.0,
+    "h": 0.105,
+    "w": 4.0
+   },
+   "source": "recoltables-aubrune",
+   "states": {
+    "open": "footbridge-bare-open"
+   },
+   "triangles": 70,
+   "trianglesParMateriau": {
+    "bois": 70
+   }
+  },
+  "footbridge-bare-open": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "le tablier refait avec les planches de la ferme: plancher de 22 planches de 0,45 m sur les longerons, dessus à +0,105",
+   "size": {
+    "d": 10.0,
+    "h": 0.105,
+    "w": 4.0
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "footbridge-bare",
+    "state": "open"
+   },
+   "triangles": 134,
+   "trianglesParMateriau": {
+    "bois": 134
+   }
+  },
+  "ford-stones-missing": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "V3, le gué: route de 5 m; emprise 5 x 7 m (tout le gué, où le sol ne dessine plus les dalles). Les dalles du gué de part et d'autre (dessus à +0,13 au-dessus du lit) et le manque au milieu: eau vive de 5 x 1,2 m, crêtes d'écume, deux dalles arrachées de chant. Origine au fond du lit",
+   "size": {
+    "d": 7.0,
+    "h": 0.236,
+    "w": 5.0
+   },
+   "source": "recoltables-aubrune",
+   "states": {
+    "open": "ford-stones-missing-open"
+   },
+   "triangles": 276,
+   "trianglesParMateriau": {
+    "pierre": 180,
+    "vitre": 96
+   }
+  },
+  "ford-stones-missing-open": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "le gué refait: les mêmes dalles et, au milieu, les trois dalles de pierre fraîche remises par Paulin",
+   "size": {
+    "d": 7.0,
+    "h": 0.128,
+    "w": 5.0
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "ford-stones-missing",
+    "state": "open"
+   },
+   "triangles": 168,
+   "trianglesParMateriau": {
+    "pierre": 168
+   }
+  },
+  "forest-barrier": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "V5, chemin forestier: chemin de 3,2 m dans la trouée de la haie; emprise 4 x 1 m. Barrière de Basile: poteau pivot et contrepoids à gauche, perche de 3,6 m rouge et blanc sur la fourche du poteau de droite, écriteau « Coupe en cours » pendu au milieu (cadre rouge, arbre qui tombe, sans texte)",
+   "size": {
+    "d": 0.382,
+    "h": 1.05,
+    "w": 3.92
+   },
+   "source": "recoltables-aubrune",
+   "states": {
+    "open": "forest-barrier-open"
+   },
+   "triangles": 188,
+   "trianglesParMateriau": {
+    "bois": 88,
+    "metal": 88,
+    "pierre": 12
+   }
+  },
+  "forest-barrier-open": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "perche levée à 76 degrés (jusqu'à 4,4 m), l'écriteau décroché, appuyé au poteau de repos",
+   "size": {
+    "d": 0.487,
+    "h": 4.458,
+    "w": 3.774
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "forest-barrier",
+    "state": "open"
+   },
+   "triangles": 164,
+   "trianglesParMateriau": {
+    "bois": 88,
+    "metal": 64,
+    "pierre": 12
+   }
+  },
   "forge-bellows": {
    "bottom": 0.0,
    "budget": 400,
@@ -4960,6 +5257,51 @@
     "metal": 60
    }
   },
+  "gate-padlocked": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "V4, portail de la cour du moulin et portillon de la berge (deux pieds): emprise 4 x 1 m chacun. Deux piliers de moellons de 0,4 m et 2 m, deux vantaux de planches de 1,6 m; chaîne et gros cadenas de laiton au milieu, vers +z (où l'on bute)",
+   "size": {
+    "d": 0.46,
+    "h": 2.16,
+    "w": 4.06
+   },
+   "source": "recoltables-aubrune",
+   "states": {
+    "open": "gate-padlocked-open"
+   },
+   "triangles": 220,
+   "trianglesParMateriau": {
+    "bois": 104,
+    "metal": 80,
+    "moellon": 36
+   }
+  },
+  "gate-padlocked-open": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "ouvert par Berthe: vantaux rabattus vers -z contre les piliers, la chaîne pend au vantail de droite",
+   "size": {
+    "d": 1.815,
+    "h": 2.16,
+    "w": 4.06
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "gate-padlocked",
+    "state": "open"
+   },
+   "triangles": 172,
+   "trianglesParMateriau": {
+    "bois": 104,
+    "metal": 32,
+    "moellon": 36
+   }
+  },
   "grain-hopper": {
    "bottom": 0.0,
    "budget": 400,
@@ -5058,6 +5400,50 @@
    "triangles": 421,
    "trianglesParMateriau": {
     "ecorce": 421
+   }
+  },
+  "gully-washout": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "V6, raidillon du ru: sentier de 2,2 m; emprise 3 x 2 m. L'orage a raviné le sentier: bourrelet de terre de 3 m sur 1,9 m, front de terre vive de 0,7 m tourné vers +z (le bas du raidillon), racines à nu, mottes et cailloux au pied",
+   "size": {
+    "d": 1.99,
+    "h": 0.771,
+    "w": 3.0
+   },
+   "source": "recoltables-aubrune",
+   "states": {
+    "open": "gully-washout-open"
+   },
+   "triangles": 152,
+   "trianglesParMateriau": {
+    "bois": 52,
+    "pierre": 24,
+    "terre": 76
+   }
+  },
+  "gully-washout-open": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "trois rondins posés en marches par Basile au milieu (1,6 m, marches de 7 cm calées par des piquets), la terre arrachée reste de part et d'autre",
+   "size": {
+    "d": 1.9,
+    "h": 0.593,
+    "w": 3.0
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "gully-washout",
+    "state": "open"
+   },
+   "triangles": 188,
+   "trianglesParMateriau": {
+    "bois": 120,
+    "terre": 68
    }
   },
   "hedge": {
@@ -7054,6 +7440,49 @@
     "terre": 21
    }
   },
+  "stair-door-chained": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "V10, tête de l'escalier de service du tunnel: passage de 3 m entre les fourrés; emprise 3 x 1 m. Mur de moellons de 3 m sur 2,4 m, porte à barreaux de 1,1 x 2 m; la chaîne et le cadenas sont de l'autre côté (-z), visibles entre les barreaux, hors d'atteinte; plaque émaillée à trois marches au-dessus de la porte",
+   "size": {
+    "d": 0.48,
+    "h": 2.42,
+    "w": 3.0
+   },
+   "source": "recoltables-aubrune",
+   "states": {
+    "open": "stair-door-chained-open"
+   },
+   "triangles": 200,
+   "trianglesParMateriau": {
+    "metal": 164,
+    "moellon": 36
+   }
+  },
+  "stair-door-chained-open": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "ouverte depuis le tunnel: porte rabattue vers -z, la chaîne pend au piton du jambage, cadenas ouvert au bout",
+   "size": {
+    "d": 1.327,
+    "h": 2.42,
+    "w": 3.0
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "stair-door-chained",
+    "state": "open"
+   },
+   "triangles": 188,
+   "trianglesParMateriau": {
+    "metal": 152,
+    "moellon": 36
+   }
+  },
   "stone": {
    "bottom": 0.0,
    "budget": 300,
@@ -8169,6 +8598,49 @@
     "tuile": 52
    }
   },
+  "wicket-latched": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "V11, descente du poste: sentier de 1,25 m; emprise 3 x 1 m. Clôture de pieux du poste de 3 m et portillon de 0,88 m fermé d'un loquet de fer côté voie (-z): on le voit par-dessus, on ne l'atteint pas depuis la descente",
+   "size": {
+    "d": 0.1,
+    "h": 1.15,
+    "w": 3.0
+   },
+   "source": "recoltables-aubrune",
+   "states": {
+    "open": "wicket-latched-open"
+   },
+   "triangles": 220,
+   "trianglesParMateriau": {
+    "bois": 196,
+    "metal": 24
+   }
+  },
+  "wicket-latched-open": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "ouvert depuis le poste: portillon rabattu vers la voie (-z)",
+   "size": {
+    "d": 0.99,
+    "h": 1.15,
+    "w": 3.0
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "wicket-latched",
+    "state": "open"
+   },
+   "triangles": 220,
+   "trianglesParMateriau": {
+    "bois": 196,
+    "metal": 24
+   }
+  },
   "wild-herbs": {
    "bottom": 0.0,
    "budget": 200,
@@ -8191,6 +8663,51 @@
    "trianglesParMateriau": {
     "fleur": 40,
     "tige": 144
+   }
+  },
+  "willow-fallen": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "V1, chemin de la Berge: chemin de 4 m entre la haie et la berge; emprise du verrou 5 x 1 m. Vieux saule têtard tombé de la berge en travers: motte de racines dressée côté rivière (-x), fût gris de 0,8 m couché, tête noueuse et gerbe de rejets feuillés jusqu'à 1,9 m côté haie (+x)",
+   "size": {
+    "d": 0.899,
+    "h": 1.9,
+    "w": 5.012
+   },
+   "source": "recoltables-aubrune",
+   "states": {
+    "open": "willow-fallen-open"
+   },
+   "triangles": 135,
+   "trianglesParMateriau": {
+    "bois": 99,
+    "feuillage": 18,
+    "terre": 18
+   }
+  },
+  "willow-fallen-open": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "verrou",
+   "file": "aubrune-verrous.glb",
+   "pourquoi": "débité par Achille: la motte et une souche sciée restent au bord de l'eau, trois billes rangées côté rivière, les osiers fagotés côté haie",
+   "size": {
+    "d": 0.916,
+    "h": 1.264,
+    "w": 4.743
+   },
+   "source": "recoltables-aubrune",
+   "stateOf": {
+    "model": "willow-fallen",
+    "state": "open"
+   },
+   "triangles": 174,
+   "trianglesParMateriau": {
+    "bois": 138,
+    "feuillage": 18,
+    "terre": 18
    }
   },
   "window-box": {
