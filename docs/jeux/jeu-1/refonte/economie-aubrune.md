@@ -133,13 +133,13 @@ Modèle: le duo passe une part de sa journée (30 minutes réelles) à récolter
 
 | Période | Duo tranquille (25 % du temps) | Duo médian (40 %) | Duo appliqué (55 %) |
 |---|---|---|---|
-| Acte 1 (jours 1 à 4) | 49,90 € | 49,90 € | 49,90 € |
-| Acte 2 (jours 5 à 10) | 99,40 € | 131,40 € | 131,40 € |
-| Acte 3 et après | 101,10 € | 133,60 € | 133,60 € |
+| Acte 1 (jours 1 à 4) | 46,67 € | 46,67 € | 46,67 € |
+| Acte 2 (jours 5 à 10) | 98,61 € | 128,17 € | 128,17 € |
+| Acte 3 et après | 100,26 € | 130,37 € | 130,37 € |
 
-Le pain de la journée (deux par joueur) retire 4,80 €.
+Le pain de la journée (deux par joueur) retire 4,80 €: net du pain, acte 1 41,87 €; acte 2 93,81 € (tranquille) et 123,37 € (médian, appliqué); acte 3 95,46 € et 125,57 €.
 
-Journée type du duo médian à l'acte 3, cuisine achetée: radis croquants 22,80 €, omelettes 12,00 €, bûches 32,40 € (23 bûches), pêche 48,40 € (11 poissons), vieilles pièces 6,00 €, pierres 6,00 €: 127,60 €. Aucune activité ne dépasse 40 % de la journée: pêche 38 %, bûches 25 %, radis 18 %.
+Journée type du duo médian à l'acte 3, cuisine achetée (détail du script, total 124,37 €): radis croquants 22,80 €, omelettes 12,00 € (4,5 plats), bûches 29,17 € (8 des tas de bois à 11,20 €, 12,8 des chênes à 17,97 €), pêche 48,40 € (11,2 poissons), vieilles pièces 6,00 €, pierres 6,00 €. La part de temps de chaque activité n'est pas imprimée par le script: elle n'est plus citée.
 
 Lecture:
 
@@ -164,12 +164,12 @@ Le tableau du revenu ci-dessus (saisons ignorées, borne haute) ne bouge pas: le
 
 | Saison | Culture du potager, avant | Revenu avant | Culture du potager, après | Revenu après | Écart |
 |---|---|---|---|---|---|
-| printemps | radis croquant | 133,63 | radis croquant | 133,63 | +0,0 % |
-| été | tomate | 134,16 | tomate | 134,16 | +0,0 % |
-| automne | radis croquant | 133,63 | radis croquant | 133,63 | +0,0 % |
-| hiver | aucune | 126,53 | poireau | 129,51 | +2,4 % |
+| printemps | radis croquant | 130,37 | radis croquant | 130,37 | +0,0 % |
+| été | tomate | 131,57 | tomate | 131,57 | +0,0 % |
+| automne | radis croquant | 130,37 | radis croquant | 130,37 | +0,0 % |
+| hiver | aucune | 124,48 | poireau | 127,36 | +2,3 % |
 
-Seul l'hiver gagne (+2,98 € par jour), et reste sous les autres saisons: le potager n'est plus vide en hiver, sans que la bourse s'emballe (limite fixée: +5 %). Raisons des réglages: deux stades seulement (les modèles `crop-carotte`, `crop-poireau`, `crop-pomme-de-terre` ont les états de `crop-radis`); le poireau, lent, est le légume d'hiver; la pomme de terre donne le plus d'unités (4) au plus bas prix, comme les recettes en demandent deux ou trois; les graines coûtent 0,10 € de moins chez les Delmas qu'à l'Épicerie, comme la graine de tomate.
+Seul l'hiver gagne (+2,88 € par jour), et reste sous les autres saisons: le potager n'est plus vide en hiver, sans que la bourse s'emballe (limite fixée: +5 %). Raisons des réglages: deux stades seulement (les modèles `crop-carotte`, `crop-poireau`, `crop-pomme-de-terre` ont les états de `crop-radis`); le poireau, lent, est le légume d'hiver; la pomme de terre donne le plus d'unités (4) au plus bas prix, comme les recettes en demandent deux ou trois; les graines coûtent 0,10 € de moins chez les Delmas qu'à l'Épicerie, comme la graine de tomate.
 
 ## 4. La maison du garde-barrière
 
@@ -224,9 +224,9 @@ Décision du client, mot pour mot: « Garder 150 € comme vrai palier d'épargn
 | Rappels | devis de Basile en conversation (`basile-devis-cuisine`), ardoise de chantier (somme due et coffre commun), objectif de l'étape `repas` (« La cuisine d'abord: 150,00 € chez Basile, 4 planches, 4 pierres (vous avez ...) »), Colette sans cuisine (« Cent cinquante euros chez Basile. ») | une fois au carnet, le palier reste visible jusqu'au paiement |
 | Quand payer | dès l'annonce: l'ardoise accepte le paiement dès la scène du règlement | un duo qui épargne vite a sa cuisine avant la fin de l'acte 2 |
 
-**Combien de jours pour réunir 150 €.** À l'annonce (jour 4, 9 h 52 dans la passe du robot), le duo a 37,60 €; il lui faut 156,40 € (devis et planches), soit 118,80 € à gagner, plus de quoi manger (environ 6 € par jour à deux).
+**Combien de jours pour réunir 150 €.** À l'annonce (jour 4, 9 h 52 dans la passe du robot), le duo a 37,60 €; il lui faut 156,40 € (devis et planches), soit 118,80 € à gagner, plus de quoi manger (4,80 € de pain par jour à deux).
 
-- Par le calcul: avant le retour du train (jours 4 à 7), le café est fermé (Colette arrive avec le train): pas de poisson à vendre. Restent les bûches (tas et chênes, 32 € par jour, plafond de Basile 35 €), les pierres (6 €), les vieilles pièces (6 €), les œufs et les radis: environ 45 € nets par jour pour un duo tranquille. Dès le train (jour 7), la pêche ajoute jusqu'à 85 € par jour (plafond de Colette) et les quilles 10 €. Un duo qui passe un quart de ses journées à récolter et vendre réunit la somme en **deux à trois jours** après l'annonce (jour 6 ou 7); c'est aussi ce que dit le script (cuisine payée au jour 6, tableau ci-dessus).
+- Par le calcul: avant le retour du train (jours 4 à 7), le café est fermé (Colette arrive avec le train): pas de poisson à vendre. Restent les bûches (tas et chênes, 32 € par jour, plafond de Basile 35 €), les pierres (6 €), les vieilles pièces (6 €), les œufs et les radis: environ 42 € nets par jour (41,87 € à l'acte 1 pour tous les duos). Dès le train (jour 7), la pêche ajoute jusqu'à 85 € par jour (plafond de Colette) et les quilles 10 €. Un duo qui passe un quart de ses journées à récolter et vendre réunit la somme en **deux à trois jours** après l'annonce (jour 6 ou 7); c'est aussi ce que dit le script (cuisine payée au jour 6, tableau ci-dessus).
 - Par le robot (`pnpm instantanes --tout`, passe du 2026-12-04): il joue l'histoire au plus vite et ne travaille que lorsqu'elle attend (les radis de l'acte 2, puis l'étape `repas`): il coupe et vend du bois, pêche ce qui passe quand le café est ouvert, vend des pierres. Il gagne 167,20 € par ses gestes (bûches 136,20 €, poissons 23,80 €, pierres 7,20 €), sans un centime donné, en quatre séances (soirée du jour 5, jour 6, après-midi du jour 9, matinée du jour 10). Il arrive à l'étape `repas` au jour 9 avec 124 € et paie le devis au **jour 10 à 15 h 19, avec 169,00 € en caisse**: six jours après l'annonce, dont un peu plus d'une demi-journée où l'histoire attend vraiment l'argent. Le robot est une borne basse: il ne pêche pas avant le train et ne cultive pas pour vendre.
 
 Six jours, c'est plus que la cible de quatre à cinq jours pour un duo qui suit l'histoire sans jamais s'arrêter. Le client a tranché le prix; leviers possibles, non appliqués (à décider):
@@ -250,7 +250,7 @@ Point 3.3 du plan de fin d'Aubrune. Le cahier dit « Salle d'eau (baquet remplac
 
 **Le plafond des bonus.** `besoins.json` plafonne les bonus à 1,25 (`maxBonus`, CA-11: « aucun bonus cumulé ne dépasse 25 %, hors repas spécial »), et le cahier fixe le savon à 1,3. Le moteur suit le cahier: le facteur du savon (`soap.bond`) remplace celui du palier et devient le plafond de l'amitié tant qu'il dure (`simulation/besoins/jauges.ts`); le plafond commun n'a pas changé. Si le client préfère s'en tenir aux 25 %, une seule valeur à changer: `"bond": 1.25` dans la fiche du savon.
 
-**Combien de jours pour la salle d'eau.** Il faut 120 € et 2 planches (3,20 €); les 6 pierres se ramassent (3,60 € de rachat à la forge, qu'on ne touche pas). Au rythme du tableau ci-dessus (coffre commun nourri à moitié), le duo médian met de côté environ 62 € par jour entre la cuisine (jour 6) et la chambre (jour 11), le duo tranquille 52 €: **deux jours d'épargne** après la cuisine, salle d'eau au jour 8 (médian et appliqué) ou 9 (tranquille). Payée avant la chambre, elle la retarde d'autant: chambre au jour 13 au lieu de 11 (médian). Dans la passe du robot, qui ne travaille que quand l'histoire attend, la cuisine est payée au jour 10: la salle d'eau n'est pas sur son chemin (aucune étape ne l'exige). Confirmé le 5 décembre par `economie_aubrune.py` (salle d'eau au jour 8 pour le duo médian et appliqué, 9 pour le tranquille).
+**Combien de jours pour la salle d'eau.** Il faut 120 € et 2 planches (3,20 €); les 6 pierres se ramassent (3,60 € de rachat à la forge, qu'on ne touche pas). Au rythme du tableau ci-dessus (coffre commun nourri à moitié), le duo médian met de côté environ 62 € par jour entre la cuisine (jour 6) et la chambre (jour 11), le duo tranquille 47 €: **deux jours d'épargne** après la cuisine, salle d'eau au jour 8 (médian et appliqué) ou 9 (tranquille). Payée avant la chambre, elle la retarde d'autant: chambre au jour 13 au lieu de 11 (médian). Dans la passe du robot, qui ne travaille que quand l'histoire attend, la cuisine est payée au jour 10: la salle d'eau n'est pas sur son chemin (aucune étape ne l'exige). Confirmé le 5 décembre par `economie_aubrune.py` (salle d'eau au jour 8 pour le duo médian et appliqué, 9 pour le tranquille).
 
 **Le savon.** Une douche savonnée par jour et par joueur coûte 3 € au duo, environ 5 % du revenu d'une journée à deux: un petit puits d'argent, choisi (la douche sans savon donne déjà le bonus à 1,2).
 
@@ -314,7 +314,7 @@ Données: `donnees/lieux/aubrune/commande.json` (guichet), `commandes/` (six tab
 
 Gain attendu d'une commande livrée en entier (moyenne de 20 000 tirages, saisons comprises): **début** (après l'acte 2: radis, carottes, œufs, bûches, pierres, goujons, ablettes, vairons, œufs au plat, omelettes, cueillette) 60 à 63 € par semaine; **milieu** (acte 3: légumes d'été, perches, tanches, soupe, gratin, friture) 59 à 60 €; **fin** (tout) 57 à 59 €. Le montant reste stable: plus de lignes possibles, pas de lignes plus chères, la commande ne prend pas le pas sur le reste. Le gain se répartit sur des métiers variés, sans plafond de commerçant: un duo qui pêche beaucoup, bloqué par le plafond du café (85 € par jour), y gagne vraiment en plus.
 
-Comparé aux coûts de la maison: environ 60 € par semaine, c'est une demi-journée de revenu d'un duo médian (127 € par jour), versée tout entière au coffre commun, soit environ 13 % de plus au coffre (qui reçoit la moitié du revenu net). L'étage (800 €) gagne environ trois jours (du jour 31 au jour 28 ou 29 avant la salle d'eau, estimation hors script, à recalculer depuis les jours du 5 décembre) pour un duo qui livre chaque semaine; la cuisine (jour 6) et la chambre ne bougent pas, la commande ne commençant qu'après l'acte 2. Pour aider davantage, une seule valeur à monter par ligne: `count` (les prix gardent leurs garde-fous).
+Comparé aux coûts de la maison: environ 60 € par semaine, c'est une demi-journée de revenu d'un duo médian (130,37 € par jour, brut), versée tout entière au coffre commun, soit environ 14 % de plus au coffre (qui reçoit la moitié du revenu net). L'étage (800 €) gagne environ trois jours pour un duo médian ou appliqué qui livre chaque semaine (du jour 34 au jour 31), cinq pour un duo tranquille (du jour 42 au jour 37) (calcul du 5 décembre avec les fonctions de `economie_aubrune.py`, 60 € par semaine versés au coffre à partir du jour 11, lissés par jour; la commande n'est pas dans le script); la cuisine (jour 6) et la chambre ne bougent pas, la commande ne commençant qu'après l'acte 2. Pour aider davantage, une seule valeur à monter par ligne: `count` (les prix gardent leurs garde-fous).
 
 Le courrier: au plus deux lettres par passage, quand leurs conditions sont vraies. Huit lettres d'Aubrune: la Compagnie (la halte rouvre; douze lignes livrées, avec un mandat de 20 € une seule fois; l'horaire d'hiver), Margot Delmas (six graines de carotte, avant l'arrivée des Delmas), Berthe Lavergne (sa meule), Le Petit Rail (la première ligne livrée), les pêcheurs de Hautefonte (le premier brochet), Simone Arnal (après l'acte 3). Aucune ne touche au sac postal des « Lettres en retard », qui reste une suite à part.
 
@@ -389,37 +389,37 @@ Fiches retouchées (données seulement): section `deco` ajoutée à l'armoire (c
 | Grandes pièces | 38 à 58 € | dormir, ranger 20 cases, chauffer; confort 3 à 4 |
 | Établi | 3,20 à 9,40 € de matériaux | le temps et les bûches remplacent l'argent |
 
-Calage. Le revenu net du duo médian (section 3, pain et cuisine compris) est de 45 € par jour à l'acte 1 et de 123 € aux actes 2 et 3. La moitié va au coffre commun, qui paie les pièces; l'autre moitié, 61 € par jour, reste dans les bourses: c'est elle qui meuble, et c'est sur elle que se comptent les « deux à trois jours » d'une pièce. Listes d'emménagement (ce qu'une pièce « correctement meublée » contient, en gardant au moins 40 % du sol libre):
+Calage. Le revenu net du duo médian (section 3, pain et cuisine compris) est de 41,87 € par jour à l'acte 1, de 119,37 € à l'acte 2 et de 119,57 € à l'acte 3 (`meubles_aubrune.py`, qui retire aussi le pain; le tableau « net du pain » de la section 3 part d'un brut plus haut de 4 €, écart de 4 € entre les deux sorties de script, non expliqué). La moitié va au coffre commun, qui paie les pièces; l'autre moitié, 59,78 € par jour à l'acte 3, reste dans les bourses: c'est elle qui meuble, et c'est sur elle que se comptent les « deux à trois jours » d'une pièce. Listes d'emménagement (ce qu'une pièce « correctement meublée » contient, en gardant au moins 40 % du sol libre):
 
 | Pièce | Ce qu'on y met | Coût | Jours de bourse | Jours de revenu du duo |
 |---|---|---|---|---|
-| Salle commune | table, poêle, vaisselier, chemin de couloir, horloge, lampe à pétrole, patère, bouquet (plus les deux chaises de départ) | 203,00 € | 3,3 | 1,7 |
-| Cuisine | étagère murale, boîtes, bocaux, pots, corbeille, cagette | 39,00 € | 0,6 | 0,3 |
-| Chambre | lit double, armoire, deux chevets (établi), tapis rond, lampe de table, rideau, paysage, panier | 178,60 € | 2,9 | 1,5 |
-| Troisième pièce | coffre à linge (établi), miroir, rideau, seau, balai, chemin de couloir | 67,40 € | 1,1 | 0,5 |
-| Étage | les deux lits simples de départ montés, banc de table, étagère et deux tabourets (établi), coffre, lampe de table, tapis rond, médaillon, livres, journal, tonnelet | 111,40 € | 1,8 | 0,9 |
+| Salle commune | table, poêle, vaisselier, chemin de couloir, horloge, lampe à pétrole, patère, bouquet (plus les deux chaises de départ) | 203,00 € | 3,4 | 1,7 |
+| Cuisine | étagère murale, boîtes, bocaux, pots, corbeille, cagette | 39,00 € | 0,7 | 0,3 |
+| Chambre | lit double, armoire, deux chevets (établi), tapis rond, lampe de table, rideau, paysage, panier | 178,60 € | 3,0 | 1,5 |
+| Troisième pièce | coffre à linge (établi), miroir, rideau, seau, balai, chemin de couloir | 67,40 € | 1,1 | 0,6 |
+| Étage | les deux lits simples de départ montés, banc de table, étagère et deux tabourets (établi), coffre, lampe de table, tapis rond, médaillon, livres, journal, tonnelet | 111,40 € | 1,9 | 0,9 |
 | Cave | bûches rangées et coffre à linge (établi) | 17,80 € | 0,3 | 0,1 |
 | Jardin | banc de quai, deux tabourets (établi) | 32,40 € | 0,5 | 0,3 |
-| **Maison entière** | 45 pièces | **649,60 €** | 10,6 | 5,3 |
+| **Maison entière** | 45 pièces | **649,60 €** | 10,9 | 5,4 |
 
-Lecture: les deux pièces à vivre (salle, chambre) coûtent trois jours de bourse, les autres moins de deux. Toute la maison meublée coûte 650 €, moins que l'étage seul (800 €). Son confort atteint 82,5 points, bien au-delà du dernier palier (50): le plus fort bonus de sommeil ne demande pas tout le catalogue, le reste est pour le plaisir.
+Lecture: les deux pièces à vivre (salle, chambre) coûtent trois jours de bourse, les autres moins de deux. Toute la maison meublée coûte 650 €, moins que l'étage seul (800 €). Son confort atteint 84,5 points, bien au-delà du dernier palier (50): le plus fort bonus de sommeil ne demande pas tout le catalogue, le reste est pour le plaisir.
 
 ### 8.3 Le jour de la maison meublée
 
-Modèle du script: la moitié des bourses va aux meubles (le reste: outils, sacs, vêtements, graines); une pièce se meuble dès qu'elle est restaurée, meuble par meuble, et un article encore verrouillé attend sans bloquer les autres; une fois l'étage payé, le coffre commun aide. Hypothèses: retour du train au jour 8, repas de l'acte 3 au jour 11. Chaque case: jour où la pièce est restaurée, puis jour où elle est meublée.
+Modèle du script: la moitié des bourses va aux meubles (le reste: outils, sacs, vêtements, graines); une pièce se meuble dès qu'elle est restaurée, meuble par meuble, et un article encore verrouillé attend sans bloquer les autres; une fois l'étage payé, le coffre commun aide. Hypothèses (`DEBLOCAGES` du script): retour du train au jour 8, repas de l'acte 3 au jour 11, second train au jour 16; ordre des pièces: cuisine, salle d'eau, chambre, troisième pièce, étage. Chaque case: jour où la pièce est restaurée, puis jour où elle est meublée.
 
 | Pièce | Duo tranquille | Duo médian | Duo appliqué |
 |---|---|---|---|
-| Salle commune | 1, puis 13 | 1, puis 12 | 1, puis 12 |
+| Salle commune | 1, puis 13 | 1, puis 11 | 1, puis 11 |
 | Cuisine | 6, puis 14 | 6, puis 7 | 6, puis 7 |
 | Cave | 11, puis 15 | 11, puis 13 | 11, puis 13 |
-| Chambre | 12, puis 22 | 11, puis 18 | 11, puis 18 |
-| Troisième pièce | 22, puis 25 | 18, puis 21 | 18, puis 21 |
-| Étage | 39, puis 39 | 31, puis 31 | 31, puis 31 |
-| Jardin | 1, puis 14 | 1, puis 10 | 1, puis 10 |
-| **Maison meublée** | **jour 42** | **à recalculer** | **jour 34** |
+| Chambre | 15, puis 23 | 13, puis 19 | 13, puis 19 |
+| Troisième pièce | 25, puis 25 | 21, puis 21 | 21, puis 21 |
+| Étage | 42, puis 42 | 34, puis 34 | 34, puis 34 |
+| Jardin | 1, puis 14 | 1, puis 12 | 1, puis 12 |
+| **Maison meublée** | **jour 42** | **jour 34** | **jour 34** |
 
-Lecture (chiffres relancés le 2026-12-04 avant la salle d'eau; seuls le duo appliqué et l'étage du duo tranquille sont mis à jour le 5 décembre, les autres cases du tableau ci-dessus sont d'avant): les meubles suivent les murs. Un duo appliqué a toute sa maison meublée au jour 34, le jour même où il paie l'étage; un duo tranquille au jour 42. Les meubles ne rallongent donc pas la maison que le client trouvait lente. Seule la chambre attend une semaine, parce qu'elle arrive en même temps que les grandes pièces de la salle (débloquées par le repas de l'acte 3). Avec 30 % des bourses seulement: jours 33 et 41. La commande du samedi (environ 60 € par semaine au coffre) n'est pas comptée: elle avance encore l'étage.
+Lecture (chiffres de `meubles_aubrune.py`, relancé le 5 décembre après réparation, avec l'ordre conseillé: salle d'eau juste après la cuisine): les meubles suivent les murs. Un duo médian ou appliqué a toute sa maison meublée au jour 34, le jour même où il paie l'étage; un duo tranquille au jour 42. Les meubles ne rallongent donc pas la maison que le client trouvait lente. Seule la chambre attend six jours (médian, appliqué) ou huit (tranquille), parce qu'elle arrive en même temps que les grandes pièces de la salle (débloquées par le repas de l'acte 3). Avec 30 % des bourses seulement: maison meublée au jour 44 (tranquille) et 36 (médian, appliqué); le dernier meuble de l'étage arrive alors deux jours après la pièce. La commande du samedi (environ 60 € par semaine au coffre) n'est pas comptée: elle avance encore l'étage (section 6.1). La salle d'eau n'a pas de liste de meubles: elle n'entre pas dans ce tableau.
 
 ### 8.4 Le rayon qui tourne (prêt, à brancher)
 
@@ -519,3 +519,4 @@ La brique n'existe pas: l'événement `collection_completed` part (`collections/
 | 2026-12-05 | Durées de la maison mises à jour (décision du client, Q55: garder le jeu tel qu'il est): duo appliqué cuisine jour 6, salle d'eau jour 11, chambre jour 13, troisième pièce jour 21, étage jour 34; duo tranquille, étage jour 42. | sections 4.6 et 8 (tableaux des jours); calcul du manager, non rejoué par `economie_aubrune.py`; autres colonnes à recalculer. |
 | 2026-12-05 | Durées de la maison recalculées par `economie_aubrune.py`, réparé (salle d'eau de 120 € et rayon tournant lus dans les données): salle d'eau 9, 8, 8; chambre 15, 13, 13; troisième pièce 25, 21, 21; étage 42, 34, 34 (tranquille, médian, appliqué). Le jour 11 de la salle d'eau est corrigé en jour 8 (médian, appliqué) ou 9 (tranquille). | sections 4.4 et 4.6; les durées viennent du script; aucun prix ni gain du jeu changé. |
 | 2026-12-05 | Pierre à aiguiser retirée de la vente (décision du client): on répare les outils uniquement à la meule de la forge, 2 €. Retirée du rayon de la forge (section 1), de la ligne de prix (section 2), du bonus de la tourte (section 2), des offres du comptoir (section 5) et de la liste des objets vendus sans modèle (section 6). Aucun total recalculé. | décision du client du 2026-12-05. |
+| 2026-12-05 | Sections 3, 6.1, 8.2 et 8.3 recalculées sur la sortie des scripts réparés (`economie_aubrune.py`, `meubles_aubrune.py`): revenu brut du duo médian à l'acte 3 130,37 € (au lieu de 133,60), maison meublée au jour 42, 34, 34, ou 44, 36, 36 avec 30 % des bourses; confort final 84,5. | `meubles_aubrune.py` plantait (signature de `jours_de_la_maison` changée avec la salle d'eau): corrigé. Aucun prix ni gain du jeu changé. |

@@ -85,7 +85,7 @@ export const VILLAGERS: VillagerSettings = {
   greetRadius: 2.5,
   reactRadius: 4,
   reactCooldown: 20,
-  emoteSeconds: 2,
+  emoteSeconds: 1.5,
   runSpeed: 2.2,
   dirtyTiers: ['blocked', 'low'],
   giftReach: 1.8,

@@ -135,9 +135,9 @@ def confort_final():
 def jour_meuble(part, part_meubles=PART_MEUBLES):
     """Jour où chaque pièce est meublée, et jour de la maison entière."""
     restauree = {'salle': 1, 'cave': 11}
-    noms = {r['name']: r['id'] for r in eco.MAISON['rooms']}
-    for nom, jour in eco.jours_de_la_maison(part):
-        restauree[noms[nom]] = jour
+    # Ordre conseillé par le jeu (la salle d'eau suit la cuisine); `jours_de_la_maison` rend des identifiants.
+    for ident, jour in eco.jours_de_la_maison(part, list(eco.ORDRES.values())[0]):
+        restauree[ident] = jour
     fin_des_pieces = max(restauree.values())
     restauree['jardin'] = 1
     bourse, coffre_libre, jour = 0.0, 0.0, 0
