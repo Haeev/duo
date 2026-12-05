@@ -190,7 +190,7 @@ describe('obstacles des verrous', () => {
     expect(await fautes(src)).toMatch(/pied « quai - tw2 »: aucune arête de ce verrou/);
   });
 
-  it('V4: le portail de la cour et, sur la berge, le portillon qui attend son modèle (repli)', () => {
+  it('V4: le portail de la cour et, sur la berge, son portillon, chacun son modèle', () => {
     const content = gameContent();
     const place = content.places.aubrune;
     const lock = place?.map.locks?.v4;
@@ -203,12 +203,14 @@ describe('obstacles des verrous', () => {
     expect(wicket?.open).toBe('wicket-mill-open');
     const volumes = describePlace(content, place, [], undefined, false).volumes;
     expect(volumes.find((v) => v.id === gate?.object)?.model).toBe('gate-padlocked');
-    // `wicket-mill` attend l'artiste: ses deux tronçons montrent la barrière de repli.
+    // `wicket-mill` est livré (2026-12-05): un seul modèle pour le pied, posé sur son premier
+    // tronçon; l'autre tronçon de repli ne montre plus rien.
     const pieces = wicket?.pieces ?? [];
     expect(pieces).toHaveLength(2);
-    expect(pieces.map((id) => volumes.find((v) => v.id === id)?.model)).toEqual(
-      Array(2).fill(LOCK_LOOK.fallback),
-    );
+    expect(pieces.map((id) => volumes.find((v) => v.id === id)?.model)).toEqual([
+      'wicket-mill',
+      undefined,
+    ]);
   });
 
   it('modèle en attente: chaque tronçon montre la barrière de repli, d’un bout à l’autre', async () => {

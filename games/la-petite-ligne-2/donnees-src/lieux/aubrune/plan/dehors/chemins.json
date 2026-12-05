@@ -286,5 +286,5 @@
   "V10": {"acte": 3, "x": 356, "y": 30.5, "obstacle": "l'escalier de service du tunnel, verrouillé de l'intérieur", "sens": "raccourci", "leve": "on tire le verrou depuis le tunnel: raccourci vers le belvédère (acte 3)", "objet": "chaîne", "modele": "stair-door-chained", "emprise": {"largeur": 3, "profondeur": 1}, "pas_encore": "La porte de l'escalier est fermée d'une chaîne, de l'autre côté. Pas encore: elle s'ouvre d'en bas."},
   "V11": {"acte": 2, "x": 31.2, "y": 104.5, "obstacle": "le portillon du poste, fermé d'un loquet côté voie", "sens": "raccourci", "leve": "on l'ouvre depuis le poste: raccourci vers la vanne et le retour par la berge (acte 2)", "objet": "portillon au loquet", "modele": "wicket-latched", "emprise": {"largeur": 3, "profondeur": 1}, "pas_encore": "Le portillon est fermé d'un loquet, côté voie. Pas encore: il s'ouvre depuis le poste."}
  },
- "modeles_attendus": {"wicket-mill": "portillon de la berge du moulin (V4, second pied), en cours chez l'artiste 3D (nœuds wicket-mill et wicket-mill-open, 2 m): barrière de repli en attendant"}
+ "modeles_attendus": {}
 }
