@@ -7430,10 +7430,10 @@
    "states": {
     "open": "stair-door-chained-open"
    },
-   "triangles": 238,
+   "triangles": 250,
    "trianglesParMateriau": {
     "metal": 152,
-    "moellon": 74,
+    "moellon": 86,
     "tuile": 12
    }
   },
@@ -7453,10 +7453,10 @@
     "model": "stair-door-chained",
     "state": "open"
    },
-   "triangles": 226,
+   "triangles": 238,
    "trianglesParMateriau": {
     "metal": 140,
-    "moellon": 74,
+    "moellon": 86,
     "tuile": 12
    }
   },

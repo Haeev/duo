@@ -21,7 +21,8 @@ import { fabriquer } from '../outils/lieu/chaine';
 import type { PlanSource } from '../outils/lieu/schema';
 import { chargerContexte, dossierPlan, lirePlan } from '../outils/lieu/source';
 import { dataFiles, gameContent, newSim } from './aides';
-import { walkFromArrival } from './aides-acces';
+import { blockedCells, walkFromArrival } from './aides-acces';
+import { moveBody, type Blockers } from '../src/simulation/noyau/grille';
 
 const ctx = chargerContexte('aubrune');
 /** Modèles du catalogue des décors pris pour l'essai: un fermé et des restes livrés. */
@@ -514,5 +515,161 @@ describe('V1: le saule ferme la berge, le jardin reste d’un seul tenant', () =
       (r) => r.x < left + 6 && r.x + r.w > left && r.y < top + 4 && r.y + r.h > top - 1,
     );
     expect(overlaps).toEqual([]);
+  });
+});
+
+/** Les cases bloquées d'Aubrune, verrous `open` levés, en obstacles de la vraie marche du jeu. */
+function blockersOf(content: Content, open: ReadonlySet<string>): Blockers {
+  const place = content.places.aubrune;
+  if (place === undefined) throw new Error('Aubrune absente');
+  const { width, height } = place.map;
+  const fixed = blockedCells(content, place, open);
+  return { width, height, fixed, props: new Uint8Array(width * height) };
+}
+
+/** Pousse le corps (rayon du jeu) vers (dx, dy) à pas de 5 cm, 10 m en tout; rend ses positions. */
+function push(
+  b: Blockers,
+  x: number,
+  y: number,
+  dx: number,
+  dy: number,
+  radius: number,
+): { x: number; y: number }[] {
+  const pos = { x, y };
+  const norm = Math.hypot(dx, dy);
+  const out: { x: number; y: number }[] = [];
+  for (let k = 0; k < 200; k++) {
+    moveBody(b, pos, (dx / norm) * 0.05, (dy / norm) * 0.05, radius);
+    out.push({ x: pos.x, y: pos.y });
+  }
+  return out;
+}
+
+const DIRECTIONS_SUD = [
+  [0, 1],
+  [1, 1],
+  [-1, 1],
+  [1, 0.3],
+  [0.3, 1],
+] as const;
+
+// Revue 8, N28 (2026-12-05): la haie de la berge court d'un seul trait jusqu'au saule (limite des
+// zones B et R redressée en x 165 à 167): plus de bout de haie décalé d'une rangée, plus de jour
+// de 0,4 m entre les deux. Le corps du jeu, poussé de toutes parts contre la jonction, ne passe pas.
+describe('V1: la haie de la berge rejoint le saule sans jour', () => {
+  const content = gameContent();
+  const place = content.places.aubrune;
+  if (place === undefined) throw new Error('Aubrune absente');
+  const { width } = place.map;
+  const [rect] = place.map.locks?.v1?.rects ?? [];
+  if (rect === undefined) throw new Error('emprise de v1 absente');
+  const { radius } = content.settings.movement;
+  /** La rangée de la haie: celle sous la couronne du saule (bout nord de son emprise). */
+  const hedgeRow = rect.y + 1;
+
+  it('une seule rangée de haie jusqu’au saule, le jardin au nord et la berge au sud libres', () => {
+    const cells = blockedCells(content, place, new Set(['v1']));
+    const rows: string[] = [];
+    for (let x = rect.x - 6; x < rect.x; x++) {
+      const column = [-1, 0, 1].map((dy) => cells[(hedgeRow + dy) * width + x]).join('');
+      if (column !== '010') rows.push(`${String(x)}: ${column}`);
+    }
+    expect(rows).toEqual([]);
+  });
+
+  it('fermé, le corps poussé contre la jonction haie-saule reste de son côté', () => {
+    const b = blockersOf(content, new Set());
+    const leaks: string[] = [];
+    const note = (from: string, p: { x: number; y: number }): void => {
+      leaks.push(`${from}: ${p.x.toFixed(2)},${p.y.toFixed(2)}`);
+    };
+    // Depuis le jardin, au pied de la haie, sur ses trois derniers mètres et contre la couronne.
+    for (const x0 of [rect.x - 2.5, rect.x - 1.5, rect.x - 0.5, rect.x - 0.3])
+      for (const [dx, dy] of DIRECTIONS_SUD)
+        for (const p of push(b, x0, hedgeRow - 0.5, dx, dy, radius))
+          if (p.y + radius > hedgeRow + 1e-9 || p.x + radius > rect.x + 1e-9)
+            note(`jardin ${String(x0)} (${String(dx)},${String(dy)})`, p);
+    // Depuis la berge, au sud de la haie, vers le jardin et vers l'est.
+    for (const x0 of [rect.x - 2.5, rect.x - 1.5, rect.x - 0.5, rect.x - 0.3])
+      for (const [dx, dy] of DIRECTIONS_SUD)
+        for (const p of push(b, x0, hedgeRow + 1.5, dx, -dy, radius))
+          if (p.y - radius < hedgeRow + 1 - 1e-9 || p.x + radius > rect.x + 1e-9)
+            note(`berge ${String(x0)} (${String(dx)},${String(-dy)})`, p);
+    expect(leaks).toEqual([]);
+  });
+});
+
+// Revue 8, N27 (2026-12-05): la masse sud de l'édicule de V10 est réduite à la colonne du muret
+// (x 356, y 32 à 37) et au talus (y 35 à 37); la pelouse au sud-est (x 357 à 360, y 32 à 35)
+// devient un recoin du côté du tunnel, fermé par le muret à l'ouest et le talus au sud.
+// L'étanchéité se juge autour de l'édicule (x 340 à 370, y 14 à 48): les deux côtés se rejoignent
+// aussi par le reste du lieu (le belvédère par la Côte, le tunnel par la voie), c'est voulu, V10
+// n'est qu'un raccourci.
+describe('V10: fermé, l’édicule ne se contourne ni par la pelouse ni par le talus', () => {
+  const content = gameContent();
+  const place = content.places.aubrune;
+  if (place === undefined) throw new Error('Aubrune absente');
+  const { width } = place.map;
+  const [rect] = place.map.locks?.v10?.rects ?? [];
+  if (rect === undefined) throw new Error('emprise de v10 absente');
+  const others = new Set(Object.keys(place.map.locks ?? {}).filter((id) => id !== 'v10'));
+  const at = (x: number, y: number): number => y * width + x;
+  const box = { x0: 340, y0: 14, x1: 370, y1: 48 };
+  const lawn = at(358, 33);
+
+  /** Remplissage depuis la pelouse, limité au cadre autour de l'édicule. */
+  function localWalk(open: ReadonlySet<string>): Set<number> {
+    const cells = blockedCells(content, place as NonNullable<typeof place>, open);
+    const seen = new Set<number>([lawn]);
+    const queue = [lawn];
+    for (const i of queue) {
+      const x = i % width;
+      const y = (i - x) / width;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < box.x0 || nx > box.x1 || ny < box.y0 || ny > box.y1) continue;
+        const j = at(nx, ny);
+        if (cells[j] === 1 || seen.has(j)) continue;
+        seen.add(j);
+        queue.push(j);
+      }
+    }
+    return seen;
+  }
+
+  it('la pelouse est un recoin praticable du côté du tunnel, bornée par le muret et le talus', () => {
+    const cells = blockedCells(content, place, others);
+    const shut: string[] = [];
+    for (let y = 32; y < 35; y++)
+      for (let x = 357; x < 360; x++)
+        if (cells[at(x, y)] === 1) shut.push(`${String(x)},${String(y)}`);
+    expect(shut).toEqual([]);
+    for (let y = 32; y < 37; y++) expect(['muret', y, cells[at(356, y)]]).toEqual(['muret', y, 1]);
+    for (let x = 357; x < 360; x++) expect(['talus', x, cells[at(x, 35)]]).toEqual(['talus', x, 1]);
+    // On y entre depuis la cour de l'édicule, côté tunnel.
+    expect(localWalk(others).has(at(rect.x + 2, rect.y + 1))).toBe(true);
+  });
+
+  it('fermé, rien à l’ouest de l’édicule ni dans l’escalier; levé, par la baie seulement', () => {
+    const closed = localWalk(others);
+    const west = [...closed]
+      .filter((i) => i % width <= rect.x)
+      .map((i) => `${String(i % width)},${String(Math.floor(i / width))}`);
+    expect(west).toEqual([]);
+    const opened = localWalk(new Set([...others, 'v10']));
+    expect(opened.has(at(rect.x - 2, rect.y + 1))).toBe(true);
+    // Levé, la colonne de l'édicule ne se traverse que dans l'emprise de la baie.
+    const crossing = [...opened]
+      .filter((i) => i % width === rect.x)
+      .map((i) => Math.floor(i / width))
+      .filter((y) => y < rect.y || y >= rect.y + rect.h);
+    expect(crossing).toEqual([]);
   });
 });

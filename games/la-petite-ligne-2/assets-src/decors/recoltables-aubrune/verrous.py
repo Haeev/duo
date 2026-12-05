@@ -422,6 +422,9 @@ def _marches(s: Atelier, ctx):
     for k in range(3):
         z1 = -0.21 - 0.26 * k
         boite(s, -0.54, 0.54, 0.006, 0.014, z1 - 0.23, z1, "moellon", ton(pierre[0], 1.0 - 0.27 * k), tremble=0.0, sans="y- x- x+ z-")
+        # Nez de la marche (revue 8, N29): un liseré de pierre plus claire sur le bord qui donne sur
+        # la marche du dessous (-z), pour que chaque marche se détache de la suivante à la caméra du jeu.
+        boite(s, -0.54, 0.54, 0.014, 0.018, z1 - 0.23, z1 - 0.18, "moellon", ton(pierre[0], 1.3, vers=(1.0, 0.97, 0.9), part=0.35), tremble=0.0, sans="y- x- x+ z+")
 
 
 def _porte_escalier(s: Atelier, ctx, g, ouvert):
