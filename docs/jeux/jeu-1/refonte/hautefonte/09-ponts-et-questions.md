@@ -69,7 +69,7 @@ Tout ce qui suit **existe déjà** dans les données et les écritures d'Aubrune
 - **Le soir**: il poste une lettre à la boîte jaune de la rue des Glycines (Cyprien voit le manteau gris y poster après 22 h 18). Il habite le pavillon n° 3, rue des Glycines (Hauteurs); Valcourt habite aux Hauteurs, à l'orée du parc, côté arrêt; ils se saluent sans se parler.
 - **La nuit**: dernière rame de la Ceinture (23 h 30 aux Hauteurs, 23 h 40 à la Gare), puis entrée par la fenêtre du 512 et l'escalier de secours en fonte.
 - **5 h 12**: échange du sac postal par la fenêtre, avec Anatole sur le marchepied: le sac descend et remonte au bout d'une corde à poulie fixée sous la fenêtre du 512: Corbière la manœuvre d'en haut, Anatole décroche et raccroche le sac depuis le marchepied.
-- **Vers 6 h 55**: boîte jaune de la place de la Gare (levée de 8 h), puis il entre au siège. **7 h**: il est aux archives.
+- **Vers 6 h 55**: boîte jaune de la place de la Gare (levée de 8 h), puis il entre au siège **vers 7 h 20** (79 m, 25 minutes de jeu, `plan/plan.md` section 11). **7 h 30**: il est aux archives.
 
 ## 3. Écarts avec le cahier: des PROPOSITIONS
 
@@ -91,7 +91,7 @@ Chacun est signalé comme **proposition** au client; en attendant sa réponse, l
 | P12 | **Les « visas » comme tutoriel** | 6.5 (« badge provisoire ») | quatre visas, quatre tutoriels de mécaniques | l'attente administrative devient un parcours |
 | P13 | **Une chaussure de bal** (enquête 1) et un **tampon délavé** (suite 4) comme indices pour Combe | 6.6 (« Le dernier bal ») | clins d'œil, jamais obligatoires | prépare Combe sans l'imposer |
 | P14 | **La friture du canal** (repas spécial de Hautefonte) | 4.4 et 6.4 | La friture du canal (Hautefonte) ne fait pas doublon avec la Friture d'ablettes d'Aubrune (autre poisson, autre nom): rien à renommer. | les données d'Aubrune font foi |
-| P15 | **Le siège est voisin de la gare, pas dans la gare** | 6.5 (écart signalé) | le siège est à 40 m du hall, sur la place; la fenêtre du 512 donne sur la voie 9 bis, côté cour; Corbière est aux archives dès 7 h | permet la boîte jaune du matin place de la Gare et l'entrée nocturne par la fenêtre |
+| P15 | **Le siège est voisin de la gare, pas dans la gare** | 6.5 (écart signalé) | le siège est à 84 m du hall (105 m de la place; le quai 9 bis est entre les deux, `plan/plan.md` section 6), sur la place; la fenêtre du 512 donne sur la voie 9 bis, côté cour; Corbière est aux archives dès 7 h 30 | permet la boîte jaune du matin place de la Gare et l'entrée nocturne par la fenêtre |
 
 ## 4. Contraintes respectées, à relire
 
