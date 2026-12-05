@@ -1,8 +1,9 @@
 // Hébergement d'un jeu (ADR 0004): une WebContentsView par partie, sous la vue
 // plateforme, dans une session non persistante; pont par MessagePort (le jeu dit
 // `hello`, la plateforme répond `init`); battement de cœur; plantage, blocage et
-// échec du chargement signalés une seule fois; Échap interceptée; mise en veille
-// de l'écran bloquée tant que la vue existe.
+// échec du chargement signalés une seule fois; Échap interceptée (pause, ou envoyée
+// au jeu qui l'a prise, pont 1.2, ADR 0025); mise en veille de l'écran bloquée tant
+// que la vue existe.
 import {
   MessageChannelMain,
   WebContentsView,
@@ -12,7 +13,7 @@ import {
   type Rectangle,
   type Session,
 } from 'electron';
-import { parseBridgeVersion, type NotebookStatus } from '@duo/protocol';
+import { parseBridgeVersion, type MenuPanel, type NotebookStatus } from '@duo/protocol';
 import type { Journal } from '../journal';
 import type { NotebookFile, NotebookStore } from '../notebook';
 import type {
@@ -24,6 +25,7 @@ import type {
   SaveStatus,
   StopReason,
 } from './bridge';
+import { EscapeGuard } from './escape-guard';
 import { Watchdog, type WatchdogExpiry } from './watchdog';
 
 export type GameFailureReason = 'crashed' | 'hung' | 'load-timeout' | 'load-failed' | 'fatal';
@@ -48,8 +50,17 @@ export interface GameHostEvents {
   loading(progress: number): void;
   ready(): void;
   failure(failure: GameFailure): void;
-  /** Échap interceptée par le principal (ou `pauseRequest` du SDK, par sûreté). */
+  /**
+   * Pause commune demandée: Échap d'un jeu qui ne l'a pas prise, `pauseRequest` du jeu (bouton
+   * Pause de son menu, pointeur rendu), ou garde-fou d'Échap (ADR 0025, A, point 2).
+   */
   escape(): void;
+  /** Vrai si Échap peut aller au jeu qui l'a prise: partie démarrée et pas en pause. */
+  escapeRoutable(): boolean;
+  /** Le jeu prend Échap ou la rend (pont 1.2): l'indice de partie en dépend. */
+  escapeOwner(owned: boolean): void;
+  /** Le menu du jeu demande un panneau local de la plateforme (pont 1.2). */
+  menuRequest(panel: MenuPanel): void;
   toggleFullscreen(): void;
   /** Message pour l'instance du jeu sur l'autre machine: texte JSON relayé tel quel. */
   net(channel: number, mode: 'reliable' | 'latest', data: string): void;
@@ -95,10 +106,21 @@ export class GameHost {
   /** Le jeu en cours a reçu l'offre du carnet (pont 1.1). */
   private notebookOffered = false;
   private readonly watchdog: Watchdog;
+  /** Échap au jeu qui l'a prise, et ses garde-fous (pont 1.2). */
+  private readonly escapeGuard: EscapeGuard;
 
   constructor(private readonly deps: GameHostDeps) {
     this.watchdog = new Watchdog((reason) => {
       this.onWatchdog(reason);
+    });
+    this.escapeGuard = new EscapeGuard({
+      sendEscape: (seq) => {
+        this.send({ type: 'escape', seq });
+      },
+      pause: (cause) => {
+        this.deps.journal.write('warn', 'game-host', 'escape-guard', { cause });
+        this.deps.events.escape();
+      },
     });
   }
 
@@ -112,6 +134,7 @@ export class GameHost {
     this.notebookTyping = false;
     this.notebookShot = null;
     this.notebookOffered = false;
+    this.escapeGuard.reset();
     this.init = init;
     const { journal } = this.deps;
     const view = new WebContentsView({
@@ -167,11 +190,19 @@ export class GameHost {
       if (input.code === 'Escape') {
         if (this.notebookTyping) return;
         event.preventDefault();
-        if (input.type === 'keyDown' && !input.isAutoRepeat) this.deps.events.escape();
+        if (input.type === 'keyUp') {
+          this.escapeGuard.keyUp();
+        } else if (input.type === 'keyDown' && !input.isAutoRepeat) {
+          const route = this.escapeGuard.keyDown(this.deps.events.escapeRoutable());
+          if (route === 'pause') this.deps.events.escape();
+        }
       } else if (input.code === 'F11' && !this.deps.isMac) {
         event.preventDefault();
         if (input.type === 'keyDown' && !input.isAutoRepeat) this.deps.events.toggleFullscreen();
       }
+    });
+    contents.on('blur', () => {
+      if (this.view === view) this.escapeGuard.blur();
     });
     contents.on('console-message', (event) => {
       if (event.level === 'error' || event.level === 'warning') {
@@ -205,6 +236,8 @@ export class GameHost {
   }
 
   send(message: PlatformMessage): void {
+    // Partie figée ou arrêtée: les garde-fous d'Échap n'ont plus d'objet.
+    if (message.type === 'pause' || message.type === 'stop') this.escapeGuard.cancel();
     this.port?.postMessage(this.deps.codec.encode(message));
   }
 
@@ -246,6 +279,7 @@ export class GameHost {
     this.watchdog.stop();
     this.stopWaiter = null;
     this.init = null;
+    this.escapeGuard.reset();
     const view = this.view;
     this.view = null;
     this.port?.close();
@@ -313,6 +347,7 @@ export class GameHost {
           bridge: message.bridge,
           sdk: message.sdk,
         });
+        this.escapeGuard.setGameBridge(message.bridge);
         if (this.init !== null) this.send(this.withNotebook(this.init, message.bridge));
         return;
       case 'loading':
@@ -330,6 +365,22 @@ export class GameHost {
         return;
       case 'pauseRequest':
         events.escape();
+        return;
+      case 'escapeOwner':
+        if (this.escapeGuard.setOwner(message.owned)) {
+          events.escapeOwner(this.escapeGuard.gameOwnsEscape);
+        }
+        this.deps.journal.write('info', 'game-host', 'escape-owner', {
+          game: gameId,
+          asked: message.owned,
+          owned: this.escapeGuard.gameOwnsEscape,
+        });
+        return;
+      case 'escapeAck':
+        this.escapeGuard.ack(message.seq, message.handled);
+        return;
+      case 'menuRequest':
+        events.menuRequest(message.panel);
         return;
       case 'saveWrite':
         this.pendingSaves += 1;

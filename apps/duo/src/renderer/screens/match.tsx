@@ -1,6 +1,7 @@
 // Pendant une partie (UX sections 2 et 3): chargement (E09), indice « Échap :
-// pause » (E10), superpositions de pause (E11) et de connexion perdue (E12).
-// La vue plateforme est transparente: le jeu figé reste visible sous le voile.
+// pause » (E10), superpositions de pause (E11) et de connexion perdue (E12), et
+// panneau local ouvert par le menu du jeu (ADR 0025: réglages, quitter la partie).
+// La vue plateforme est transparente: le jeu reste visible sous le voile.
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { AppState, MatchView, Profile } from '../../shared/state';
@@ -15,6 +16,7 @@ import {
   useCountdown,
   useNow,
 } from '../ui/components';
+import { FullscreenSetting } from '../ui/fullscreen-setting';
 import { useEscape, useInitialFocus } from '../ui/keyboard';
 
 function peerProfile(state: AppState): Profile | null {
@@ -43,19 +45,19 @@ function Loading({ state, match }: { state: AppState; match: MatchView }): JSX.E
         {long && peer !== null && <p class="texte-second">{t.chargement.long(peer.pseudo)}</p>}
         <div class="carte">
           <h2 class="surtitre">{t.salon.commandes}</h2>
-          <ActionList actions={match.game.actions} />
+          <ActionList actions={match.game.actions} escapeOwned={match.escapeOwned} />
         </div>
       </section>
     </main>
   );
 }
 
-function Hint(): JSX.Element {
+function Hint({ escapeOwned }: { escapeOwned: boolean }): JSX.Element {
   return (
     <div class="indice-partie" data-testid="indice-pause">
       <span class="capsule-indice">
         <Icon name="pause" size="small" />
-        {t.partie.indice}
+        {escapeOwned ? t.partie.indiceMenu : t.partie.indice}
       </span>
     </div>
   );
@@ -65,17 +67,21 @@ function StopDialog({
   match,
   onBack,
   waiting,
+  leave = null,
 }: {
   match: MatchView;
   onBack: () => void;
   waiting: boolean;
+  /** « Quitter la partie » du menu du jeu (ADR 0025): nom de l'autre joueur, s'il est connu. */
+  leave?: { readonly peer: string | null } | null;
 }): JSX.Element {
   const text = match.game.saves?.help ?? t.arret.texteParDefaut;
+  const peerName = leave?.peer ?? null;
   return (
     <Dialog
-      title={t.arret.titre}
+      title={leave === null ? t.arret.titre : t.quitterPartie.titre}
       action={{
-        label: t.arret.action,
+        label: leave === null ? t.arret.action : t.quitterPartie.action,
         testId: 'arret-confirmer',
         onClick: () => {
           onBack();
@@ -83,14 +89,76 @@ function StopDialog({
         },
       }}
       back={{
-        label: waiting ? t.arret.continuerAttendre : t.arret.continuer,
+        label:
+          leave !== null
+            ? t.quitterPartie.continuer
+            : waiting
+              ? t.arret.continuerAttendre
+              : t.arret.continuer,
         testId: 'arret-retour',
         onClick: onBack,
       }}
       focusBack
     >
       <p>{text}</p>
+      {peerName !== null && <p class="texte-second">{t.quitterPartie.autre(peerName)}</p>}
     </Dialog>
+  );
+}
+
+/**
+ * Panneau local ouvert par le menu du jeu (ADR 0025, A, point 4), sur cette machine seulement:
+ * la partie continue dessous. Échap ou Retour le ferment et rendent la main au jeu, dont le
+ * menu est toujours ouvert.
+ */
+function LocalPanel({
+  state,
+  match,
+  panel,
+}: {
+  state: AppState;
+  match: MatchView;
+  panel: 'settings' | 'leave';
+}): JSX.Element {
+  const close = (): void => {
+    void send('match:panel-close', null);
+  };
+  const back = useInitialFocus<HTMLButtonElement>(panel);
+  useEscape(panel === 'settings' ? close : null);
+  if (panel === 'leave') {
+    return (
+      <div class="panneau-quitter" data-testid="panneau-quitter">
+        <StopDialog
+          match={match}
+          waiting={false}
+          leave={{ peer: peerProfile(state)?.pseudo ?? null }}
+          onBack={close}
+        />
+      </div>
+    );
+  }
+  return (
+    <div class="voile superposition" data-testid="panneau-reglages">
+      <div class="panneau panneau-pause" role="dialog" aria-labelledby="panneau-local-titre">
+        <h1 id="panneau-local-titre" class="titre-2">
+          <Icon name="keyboard" /> {t.panneauLocal.reglagesTitre}
+        </h1>
+        <p class="petit texte-second">{t.panneauLocal.aide}</p>
+        <h2 class="surtitre">{t.panneauLocal.commandes}</h2>
+        <ActionList actions={match.game.actions} escapeOwned={match.escapeOwned} />
+        <h2 class="surtitre">{t.panneauLocal.affichage}</h2>
+        <FullscreenSetting state={state} />
+        <button
+          type="button"
+          class="bouton bouton-principal"
+          ref={back}
+          data-testid="panneau-retour"
+          onClick={close}
+        >
+          {t.panneauLocal.retour}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -211,7 +279,7 @@ function PauseOverlay({
             <h1 id="pause-titre" class="titre-2">
               <Icon name="keyboard" /> {t.pause.commandes}
             </h1>
-            <ActionList actions={match.game.actions} />
+            <ActionList actions={match.game.actions} escapeOwned={match.escapeOwned} />
             <button
               type="button"
               class="bouton bouton-secondaire"
@@ -300,7 +368,12 @@ export function MatchLayer({
     case 'loading':
       return <Loading state={state} match={match} />;
     case 'playing':
-      return match.hintUntil !== null && now < match.hintUntil ? <Hint /> : null;
+      if (match.localPanel !== null) {
+        return <LocalPanel state={state} match={match} panel={match.localPanel} />;
+      }
+      return match.hintUntil !== null && now < match.hintUntil ? (
+        <Hint escapeOwned={match.escapeOwned} />
+      ) : null;
     case 'paused':
     case 'resuming':
       return <PauseOverlay state={state} match={match} profile={profile} />;

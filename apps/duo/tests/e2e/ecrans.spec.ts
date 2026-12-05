@@ -5,7 +5,7 @@ import { createServer, type Server } from 'node:http';
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { chromium, expect, test, type Browser } from '@playwright/test';
+import { chromium, expect, test, type Browser, type Page } from '@playwright/test';
 import { APP_DIR, SCREENSHOTS } from './duo';
 
 const RENDERER = path.join(APP_DIR, 'out', 'renderer');
@@ -86,6 +86,9 @@ const SCENARIOS: readonly { name: string; screen: string; primary: string | null
   { name: 'fin', screen: 'ecran-fin', primary: 'fin-retour-salon' },
   { name: 'arret', screen: 'ecran-salon-hote', primary: 'arret-jeu-compris' },
   { name: 'quitter', screen: 'superposition-pause', primary: 'quitter-retour' },
+  { name: 'indice-menu', screen: 'indice-pause', primary: null },
+  { name: 'panneau-reglages', screen: 'panneau-reglages', primary: 'panneau-retour' },
+  { name: 'panneau-quitter', screen: 'panneau-quitter', primary: 'arret-confirmer' },
 ];
 
 for (const scenario of SCENARIOS) {
@@ -172,5 +175,57 @@ test('réglages: la case Plein écran et sa touche', async () => {
   await expect(box).toBeChecked();
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: path.join(SCREENSHOTS, 'ecran-reglages.png') });
+  await page.close();
+});
+
+/** Intentions envoyées par la page au faux pont, dans l'ordre. */
+async function intents(page: Page): Promise<string[]> {
+  return page.evaluate(
+    () => (globalThis as { __fauxPontIntentions?: string[] }).__fauxPontIntentions ?? [],
+  );
+}
+
+test('menu du jeu (ADR 0025): Réglages et touches, Échap le ferme sans arrêter la partie', async () => {
+  const page = await browser.newPage({ viewport: { width: 1536, height: 864 } });
+  await page.goto(`${origin}/?scenario=panneau-reglages`);
+  const panel = page.getByTestId('panneau-reglages');
+  await expect(panel).toBeVisible();
+  await expect(page.getByTestId('panneau-retour')).toBeFocused();
+  await expect(panel).toContainText('Menu du jeu');
+  await expect(panel).toContainText('Échap tenue');
+  await expect(panel.getByTestId('reglages-plein-ecran')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  expect(await intents(page)).toEqual(['match:panel-close']);
+  await page.close();
+});
+
+test('menu du jeu (ADR 0025): Quitter la partie, confirmer arrête la partie', async () => {
+  const page = await browser.newPage({ viewport: { width: 1536, height: 864 } });
+  await page.goto(`${origin}/?scenario=panneau-quitter`);
+  await expect(page.getByTestId('panneau-quitter')).toContainText('Quitter la partie');
+  // Le bouton sûr a le focus: Entrée par erreur ne quitte pas.
+  await expect(page.getByTestId('arret-retour')).toBeFocused();
+  await page.getByTestId('arret-confirmer').click();
+  expect(await intents(page)).toContain('match:stop');
+  await page.close();
+});
+
+test('menu du jeu (ADR 0025): Quitter la partie, annuler revient au jeu sans arrêter', async () => {
+  const page = await browser.newPage({ viewport: { width: 1536, height: 864 } });
+  await page.goto(`${origin}/?scenario=panneau-quitter`);
+  await expect(page.getByTestId('panneau-quitter')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('panneau-quitter')).toBeHidden();
+  const sent = await intents(page);
+  expect(sent).toEqual(['match:panel-close']);
+  expect(sent).not.toContain('match:stop');
+  await page.close();
+});
+
+test('indice de partie: Échap ouvre le menu d’un jeu qui l’a prise', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  await page.goto(`${origin}/?scenario=indice-menu`);
+  await expect(page.getByTestId('indice-pause')).toContainText('Échap tenue');
   await page.close();
 });

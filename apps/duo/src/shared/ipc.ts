@@ -19,6 +19,8 @@ export interface IntentArgs {
   'match:pause': null;
   'match:resume': null;
   'match:stop': null;
+  /** Ferme le panneau local ouvert par le menu du jeu (ADR 0025): retour au jeu. */
+  'match:panel-close': null;
   'end:dismiss': null;
   'notice:dismiss': null;
   'app:quit-confirm': null;
@@ -52,6 +54,7 @@ export const INTENT_CHANNELS = [
   'match:pause',
   'match:resume',
   'match:stop',
+  'match:panel-close',
   'end:dismiss',
   'notice:dismiss',
   'app:quit-confirm',

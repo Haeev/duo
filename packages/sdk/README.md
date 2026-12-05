@@ -111,6 +111,25 @@ hashState(monde); // empreinte stable, pour les tests et les contrôles de désy
 - Souris: `duo.input.pointer` (`x`, `y`, `ndcX`, `ndcY` pour un lancer de rayon Three.js, `left`, `right`, `wheel`), et actions liées à `left`, `middle`, `right`, `wheel-up`, `wheel-down` dans le manifeste.
 - Tout est relâché à la perte du focus et pendant la pause.
 
+## Échap et menu du jeu (pont 1.2, ADR 0025)
+
+Sans rien faire, Échap met la partie en pause chez les deux joueurs. Un jeu qui a son propre menu prend Échap:
+
+```ts
+duo.input.onEscape(() => {
+  if (!closeTopScreen()) toggleGameMenu(); // ferme l'écran du dessus, sinon ouvre ou ferme le menu
+});
+// Boutons du menu du jeu:
+duo.platform.requestPause(); // Pause: pause commune des deux machines
+duo.platform.openSettings(); // Réglages et touches: panneau de Duo, sur cette machine seulement
+duo.platform.leave(); // Quitter la partie: confirmation de Duo, puis retour au salon des deux
+```
+
+- Le gestionnaire est appelé une fois par appui, hors de la boucle de simulation; le dernier posé gagne, et le retrait rend Échap à la pause.
+- Garde-fous de Duo: sans réponse du gestionnaire en 1 s (jeu figé, exception), ou Échap tenue 1 s, la pause commune s'ouvre quand même. Le menu du jeu le rappelle en petit.
+- `duo.platform.available` est faux face à un Duo plus ancien (pont 1.1): rien n'est annoncé, Échap reste la pause, et `openSettings` comme `leave` sont sans effet (le menu du jeu cache alors ces deux boutons).
+- Le jeu n'écoute jamais Échap par le DOM: le SDK l'arrête avant les écouteurs du jeu, dans Duo comme dans le faux hôte.
+
 ## Sauvegardes et résultats (hôte)
 
 - `saves.provide(fn)`: l'état à enregistrer quand la plateforme le demande (période `auto` du manifeste, pause, sortie). La sauvegarde de sortie est écrite avant l'événement `stop`.

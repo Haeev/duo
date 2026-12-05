@@ -177,6 +177,22 @@ export interface Input<TAction extends string = string> {
   keysOf(action: TAction): readonly string[];
 }
 
+/**
+ * Entrées remises au jeu par `connect`. `onEscape` est à part de `Input` pour que les fausses
+ * entrées des tests des jeux (qui implémentent `Input`) restent valides.
+ */
+export interface DuoInput<TAction extends string = string> extends Input<TAction> {
+  /**
+   * Pont 1.2 (ADR 0025): le jeu prend Échap. Le gestionnaire ferme l'écran du dessus, sinon ouvre
+   * ou ferme le menu du jeu; il est appelé hors de la boucle de simulation, une fois par appui. Un
+   * seul gestionnaire: le dernier posé gagne. Le retrait rend Échap à la pause commune immédiate.
+   * Face à une plateforme 1.1 (`platform.available` faux), rien n'est annoncé et Échap reste la
+   * pause. Garde-fous de Duo: sans réponse du jeu en 1 s, ou Échap tenue 1 s, la pause commune
+   * s'ouvre quand même.
+   */
+  onEscape(handler: () => void): Unsubscribe;
+}
+
 // Réseau (ADR 0007, reseau.md section 12.6).
 
 /** `reliable`: dans l'ordre, une fois, même après une reprise. `latest`: seul le dernier compte (instantanés). */
@@ -377,6 +393,20 @@ export interface Notebook {
   trace(event: string, data?: unknown): void;
 }
 
+// Menu du jeu (pont 1.2, ADR 0025).
+
+/** Ce que la plateforme offre aux boutons du menu du jeu. */
+export interface PlatformMenu {
+  /** Vrai si la plateforme offre le pont 1.2 (lu dans `init.bridge`). */
+  readonly available: boolean;
+  /** Pause commune des deux machines (bouton Pause du menu du jeu); sans effet hors partie. */
+  requestPause(): void;
+  /** Réglages et touches de Duo, sur cette machine seulement (la partie continue). */
+  openSettings(): void;
+  /** Confirmation de Duo, puis fin de la partie pour les deux et retour au salon. */
+  leave(): void;
+}
+
 // Contexte remis au jeu.
 
 interface DuoContextBase<TAction extends string> {
@@ -408,12 +438,14 @@ interface DuoContextBase<TAction extends string> {
   random(label?: string): RandomSource;
 
   readonly loop: Loop;
-  readonly input: Input<TAction>;
+  readonly input: DuoInput<TAction>;
   readonly net: Net;
   readonly audio: Audio;
   readonly assets: Assets;
   readonly log: Logger;
   readonly notebook: Notebook;
+  /** Menu du jeu: pause commune, réglages et sortie de partie fournis par Duo (pont 1.2). */
+  readonly platform: PlatformMenu;
   /** Libère tout (boucle, écouteurs, minuteurs, audio, pont). Duo détruit la vue de toute façon. */
   dispose(): void;
 }

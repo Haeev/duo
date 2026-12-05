@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BRIDGE_VERSION,
   isBridgeCompatible,
   parseBridgeVersion,
   parseGameMessage,
@@ -106,5 +107,58 @@ describe('messages du pont', () => {
     expect(parsePlatformMessage({ type: 'stop', reason: 'quit', save: true })).not.toBeNull();
     expect(parsePlatformMessage({ type: 'stop', reason: 'parce que', save: true })).toBeNull();
     expect(parsePlatformMessage({ type: 'inconnu' })).toBeNull();
+  });
+});
+
+describe('pont 1.2: Échap au jeu et menu du jeu (ADR 0025)', () => {
+  it('annonce le pont 1.2, compatible avec les jeux 1.0 et 1.1', () => {
+    expect(BRIDGE_VERSION).toBe('1.2');
+    expect(isBridgeCompatible('1.0', BRIDGE_VERSION)).toBe(true);
+    expect(isBridgeCompatible('1.1', BRIDGE_VERSION)).toBe(true);
+    expect(isBridgeCompatible('1.2', '1.1')).toBe(false);
+  });
+
+  it('valide escapeOwner', () => {
+    expect(parseGameMessage({ type: 'escapeOwner', owned: true })).toEqual({
+      type: 'escapeOwner',
+      owned: true,
+    });
+    expect(parseGameMessage({ type: 'escapeOwner', owned: false })).not.toBeNull();
+    expect(parseGameMessage({ type: 'escapeOwner' })).toBeNull();
+    expect(parseGameMessage({ type: 'escapeOwner', owned: 'oui' })).toBeNull();
+    expect(parseGameMessage({ type: 'escapeOwner', owned: true, extra: 1 })).toBeNull();
+  });
+
+  it('valide escape (plateforme vers jeu)', () => {
+    expect(parsePlatformMessage({ type: 'escape', seq: 0 })).toEqual({ type: 'escape', seq: 0 });
+    expect(parsePlatformMessage({ type: 'escape', seq: 41 })).not.toBeNull();
+    expect(parsePlatformMessage({ type: 'escape', seq: -1 })).toBeNull();
+    expect(parsePlatformMessage({ type: 'escape', seq: 1.5 })).toBeNull();
+    expect(parsePlatformMessage({ type: 'escape', seq: 1, extra: true })).toBeNull();
+    // Le message va de la plateforme au jeu, jamais dans l'autre sens.
+    expect(parseGameMessage({ type: 'escape', seq: 1 })).toBeNull();
+  });
+
+  it('valide escapeAck', () => {
+    expect(parseGameMessage({ type: 'escapeAck', seq: 3, handled: true })).not.toBeNull();
+    expect(parseGameMessage({ type: 'escapeAck', seq: 3, handled: false })).not.toBeNull();
+    expect(parseGameMessage({ type: 'escapeAck', seq: -2, handled: true })).toBeNull();
+    expect(parseGameMessage({ type: 'escapeAck', seq: 3 })).toBeNull();
+    expect(parseGameMessage({ type: 'escapeAck', seq: 3, handled: true, extra: 0 })).toBeNull();
+  });
+
+  it('valide menuRequest', () => {
+    expect(parseGameMessage({ type: 'menuRequest', panel: 'settings' })).toEqual({
+      type: 'menuRequest',
+      panel: 'settings',
+    });
+    expect(parseGameMessage({ type: 'menuRequest', panel: 'leave' })).not.toBeNull();
+    expect(parseGameMessage({ type: 'menuRequest', panel: 'pause' })).toBeNull();
+    expect(parseGameMessage({ type: 'menuRequest' })).toBeNull();
+    expect(parseGameMessage({ type: 'menuRequest', panel: 'leave', extra: 1 })).toBeNull();
+  });
+
+  it('garde pauseRequest du pont 1.0', () => {
+    expect(parseGameMessage({ type: 'pauseRequest' })).toEqual({ type: 'pauseRequest' });
   });
 });
