@@ -22,7 +22,7 @@ VERROUS = [
     ("v1", "willow-fallen", "V1 saule couché (5 x 1 m)"),
     ("v2", "brambles-wall", "V2 ronces de la tranchée (5 x 2 m)"),
     ("v2b", "ash-trunks-fallen", "V2b trois frênes couchés (6 x 2 m, posés sur les rails à 0,27 m)"),
-    ("v3", "ford-stones-missing", "V3 gué emporté (5 x 7 m, origine au fond du lit)"),
+    ("v3", "ford-stones-missing", "V3 gué emporté: file de pierres (5 x 7 m, origine au fond du lit)"),
     ("v4", "gate-padlocked", "V4 portail cadenassé du moulin (4 x 1 m)"),
     ("v5", "forest-barrier", "V5 barrière forestière (4 x 1 m)"),
     ("v6", "gully-washout", "V6 raidillon raviné (3 x 2 m)"),
@@ -31,6 +31,7 @@ VERROUS = [
     ("v9", "footbridge-bare", "V9 passerelle sans tablier (4 x 10 m)"),
     ("v10", "stair-door-chained", "V10 porte de l'escalier, chaîne de l'autre côté (3 x 1 m)"),
     ("v11", "wicket-latched", "V11 portillon au loquet (3 x 1 m)"),
+    ("n19", "wicket-mill", "N19 portillon de la berge du moulin (2 x 1 m)"),
 ]
 
 
