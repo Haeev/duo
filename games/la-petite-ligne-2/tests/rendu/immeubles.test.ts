@@ -75,7 +75,7 @@ describe('immeuble de ville: forme dessinée', () => {
 });
 
 describe('immeuble de ville: le gabarit du plan', () => {
-  it('niveaux et corniche requis, défauts du toit et des façades, plafond à 8 niveaux dit', () => {
+  it('niveaux et corniche requis, défauts du toit et des façades, plafond à 10 niveaux dit', () => {
     expect(fautesImmeuble({ base: 'immeuble', niveaux: 5 })).not.toEqual([]);
     expect(
       fautesImmeuble({ base: 'immeuble', niveaux: 5, corniche: 17, toit: 'chaume' }),
@@ -85,9 +85,11 @@ describe('immeuble de ville: le gabarit du plan', () => {
     expect(ville?.forme.roof).toBe('deux-pans');
     expect(ville?.forme.facades.length).toBe(4);
     expect(ville?.plafond).toBeNull();
-    const haut = formeVille({ base: 'immeuble', niveaux: 10, corniche: 36 });
-    expect(haut?.forme.levels).toBe(8);
-    expect(haut?.plafond).toMatch(/10 niveaux déclarés, 8 dessinés/);
+    // Le siège de la Compagnie (10 niveaux, 36 m) est dessiné en entier; au-delà, le plafond.
+    expect(formeVille({ base: 'immeuble', niveaux: 10, corniche: 36 })?.plafond).toBeNull();
+    const haut = formeVille({ base: 'immeuble', niveaux: 12, corniche: 40 });
+    expect(haut?.forme.levels).toBe(10);
+    expect(haut?.plafond).toMatch(/12 niveaux déclarés, 10 dessinés/);
   });
 
   let paquet: string;

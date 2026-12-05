@@ -32,6 +32,7 @@ import { Fadable } from '../fondu';
 import type { OccluderBox } from '../occultation';
 import { ResourceTracker } from '../ressources';
 import { FadingMesh, GeometryBuilder } from './geometrie';
+import { CITY_SETTINGS, PAINTED_KIND } from './reglages-immeubles';
 import {
   DECOR_MANIFEST,
   type DecorManifest,
@@ -1468,14 +1469,37 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
       for (const box of b.glass) glass.box(box);
       glass.end();
       if (b.roof !== null) {
-        roofs.begin(roofId);
+        const roof = b.roof;
+        // Zinc et gravillon: peints par le programme des façades quand il est là.
+        const target = roof.paint !== undefined && painted !== null ? painted : roofs;
+        target.begin(roofId);
         // Les rangs de tuiles courent le long du faîtage.
-        roofs.setInk(
-          LAYER[b.roof.layer ?? 'roof'],
-          b.roof.alongX !== (b.roof.across === true) ? 0 : SWAP,
+        target.setInk(
+          LAYER[target === painted ? 'roof' : (roof.layer ?? 'roof')],
+          roof.alongX !== (roof.across === true) ? 0 : SWAP,
         );
-        roofs.gable(b.roof);
-        roofs.end();
+        // Sans le programme des façades, la même forme sans peinture (couche du toit seule).
+        const { paint, ...bare } = roof;
+        const shapeOf = target === painted && paint !== undefined ? { ...bare, paint } : bare;
+        if (roof.form === 'hip') target.hip(shapeOf);
+        else if (roof.form === 'flat') target.flat(shapeOf);
+        else target.gable(roof);
+        // Souches, faîtage, édicule: dans la partie du toit (ils s'effacent avec lui).
+        const onRoof = b.roofBoxes ?? [];
+        if (target === roofs) {
+          roofs.setInk(LAYER.roof);
+          for (const box of onRoof) roofs.box(box);
+          roofs.end();
+        } else {
+          target.end();
+          painted?.setInk(LAYER.wall);
+          if (onRoof.length > 0) {
+            roofs.begin(roofId);
+            roofs.setInk(LAYER.roof);
+            for (const box of onRoof) roofs.box(box);
+            roofs.end();
+          }
+        }
         const o = kit.settings.building.overhang;
         view.occluders.push(
           {
@@ -1488,13 +1512,33 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
             min: { x: b.rect.x - o, y: b.wallHeight, z: b.rect.y - o },
             max: {
               x: b.rect.x + b.rect.w + o,
-              y: b.wallHeight + b.roof.ridge,
+              y: b.wallHeight + roof.ridge,
               z: b.rect.y + b.rect.h + o,
             },
           },
         );
       }
     }
+    // Fond d'un immeuble effacé (ADR 0027): une dalle sombre pleine à l'aplomb de chaque emprise
+    // de ville, hors de toute partie effaçable. Dessinée en dernier dans le dernier appel des
+    // bâtiments: le volume plein, déjà dessiné, la cache au test de profondeur (aucun point de
+    // plus à colorer); effacé, il la laisse voir au lieu du dallage de la rue.
+    const backing = painted ?? walls;
+    const hollow = CITY_SETTINGS.hollow;
+    backing.setInk(LAYER.plain);
+    backing.paintAs([PAINTED_KIND.plain, 0, 0, 0]);
+    for (const b of buildings)
+      if (b.facades !== undefined)
+        backing.box({
+          x: b.rect.x + b.rect.w / 2,
+          z: b.rect.y + b.rect.h / 2,
+          base: hollow.top - 0.3,
+          w: Math.max(0.1, b.rect.w - 0.1),
+          h: 0.3,
+          d: Math.max(0.1, b.rect.h - 0.1),
+          yaw: 0,
+          color: hollow.color,
+        });
     const parts: [GeometryBuilder, Material, string][] = [
       [walls, materials.ground, 'murs'],
       [glass, materials.glass, 'vitres'],

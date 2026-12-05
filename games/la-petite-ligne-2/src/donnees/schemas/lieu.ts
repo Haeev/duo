@@ -8,7 +8,14 @@
  * d'intérêt et les bâtiments. Le rendu le découpe en tuiles de `TILE_SIZE` m.
  */
 import * as v from 'valibot';
-import { CITY_CORNICE, CITY_LEVELS, FACADE_STYLES, ROOF_STYLES } from './immeubles';
+import {
+  CITY_CORNICE,
+  CITY_LEVELS,
+  FACADE_STYLES,
+  GROUND_STYLES,
+  LANDMARK_KINDS,
+  ROOF_STYLES,
+} from './immeubles';
 import {
   FileVersionSchema,
   FiniteSchema,
@@ -299,13 +306,35 @@ export const InterestSchema = v.strictObject({
  * Gabarit d'un immeuble de ville (ADR 0027): niveaux, hauteur de corniche (m), toit et variantes
  * de façade, réparties par lot le long de chaque face. Absent: le volume provisoire d'une maison.
  */
-export const BuildingFormSchema = v.strictObject({
+export const CityFormSchema = v.strictObject({
+  kind: v.exactOptional(v.literal('immeuble')),
   levels: v.pipe(IntSchema, v.minValue(CITY_LEVELS.min), v.maxValue(CITY_LEVELS.max)),
   cornice: v.pipe(FiniteSchema, v.minValue(CITY_CORNICE.min), v.maxValue(CITY_CORNICE.max)),
   roof: v.picklist(ROOF_STYLES),
   facades: v.pipe(v.array(v.picklist(FACADE_STYLES)), v.minLength(1), v.maxLength(4)),
+  /** Rangée du rez-de-chaussée (`commerces` si absente): `edifice`, grandes baies et porte monumentale. */
+  ground: v.exactOptional(v.picklist(GROUND_STYLES)),
 });
+export type CityForm = v.InferOutput<typeof CityFormSchema>;
+
+/**
+ * Repère de ville (gabarit du plan, base `tour`, `kiosque` ou `quai`): une forme de prototype à
+ * lui, à la hauteur dite (m): tour d'horloge à quatre cadrans, kiosque à toit en pavillon,
+ * plate-forme de quai à bordure de pierre, sans toit.
+ */
+export const LandmarkFormSchema = v.strictObject({
+  kind: v.picklist(LANDMARK_KINDS),
+  height: v.pipe(FiniteSchema, v.minValue(0.2), v.maxValue(80)),
+});
+export type LandmarkForm = v.InferOutput<typeof LandmarkFormSchema>;
+
+export const BuildingFormSchema = v.union([CityFormSchema, LandmarkFormSchema]);
 export type BuildingForm = v.InferOutput<typeof BuildingFormSchema>;
+
+/** La forme est-elle un repère (tour, kiosque, quai) plutôt qu'un immeuble ? */
+export function isLandmark(form: BuildingForm): form is LandmarkForm {
+  return form.kind !== undefined && form.kind !== 'immeuble';
+}
 
 /** Bâtiment du plan: emprise, porte sur un mur (`null`: plateforme sans mur), intérieur prévu. */
 export const BuildingSchema = v.strictObject({
@@ -314,7 +343,10 @@ export const BuildingSchema = v.strictObject({
   door: v.nullable(PointSchema),
   /** Identifiant de l'intérieur prévu (`interieurs/<id>.json`, livré plus tard), `null` sans intérieur. */
   interior: v.nullable(IdSchema),
-  /** Immeuble de ville (gabarit du plan, base `immeuble`); absent: volume provisoire d'une maison. */
+  /**
+   * Immeuble de ville (gabarit du plan, base `immeuble`) ou repère (`tour`, `kiosque`, `quai`);
+   * absent: volume provisoire d'une maison.
+   */
   form: v.exactOptional(BuildingFormSchema),
   /**
    * États montrés du modèle livré (`etats` de sa fiche): le premier dont toutes les conditions

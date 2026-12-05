@@ -93,21 +93,136 @@ export const CITY_SETTINGS = {
   cornice: { height: 0.55, depth: 0.4, color: '#F2E8D2' },
   /** Bandeau en saillie au-dessus du rez-de-chaussée (m). */
   band: { height: 0.24, depth: 0.14 },
-  /** Toit de zinc à faible pente: faîtage en part du petit côté, borné (m), débord, teinte. */
-  zinc: { ridgeShare: 0.12, ridgeMax: 3.2, overhang: 0.45, color: '#8C99A3' },
-  /** Toit-terrasse: dalle et acrotère (m). */
-  terrace: { parapet: 0.9, thickness: 0.3, color: '#BDB5A8', parapetColor: '#CDBB96' },
+  /**
+   * Toit de zinc à faible pente, en croupe (quatre pans, ni pignon ni mur au-dessus de la
+   * corniche): faîtage en part du petit côté, borné (m), débord, teinte. Le reste est peint par le
+   * programme des façades, sans lecture de texture: joints debout dans le sens de la pente tous
+   * les `seam` m, rive sombre au bas du pan, tabatières (part des bandes qui en ont une, place
+   * en part de la pente, taille en m). Faîtage, souches et mitrons sont des volumes.
+   */
+  zinc: {
+    ridgeShare: 0.12,
+    ridgeMax: 3.2,
+    overhang: 0.45,
+    color: '#8C99A3',
+    seam: 0.58,
+    /** Bandes de zinc: d'une feuille à l'autre la teinte varie à peine (pas de taches). */
+    sheetTone: 0.035,
+    /** Encre d'un joint (0 à 1) et largeur à l'écran (points); rive: hauteur (m), encre. */
+    seamInk: 0.6,
+    seamPx: 1.4,
+    eave: { height: 0.16, ink: 0.85 },
+    skylight: { share: 0.07, from: 0.34, to: 0.56, width: 0.62, glass: '#3E4C55' },
+    /** Faîtage: un boudin de zinc (largeur, hauteur, teinte plus sombre). */
+    ridgeRoll: { width: 0.22, height: 0.12, color: '#6F7B84' },
+  },
+  /**
+   * Souches de cheminée en brique, posées à cheval sur le faîtage au droit des murs mitoyens
+   * (limites de lots), et aux deux bouts du faîtage d'un corps d'un seul lot: c'est là que
+   * montent les conduits des logements. Dimensions (m) en travers et le long du faîtage, hauteur
+   * au-dessus du faîtage; mitrons de terre cuite sur le dessus.
+   */
+  chimney: {
+    across: 2.1,
+    along: 0.62,
+    above: 1.15,
+    color: '#A8523C',
+    cap: { height: 0.12, grow: 0.08, color: '#E3D6BC' },
+    pot: { size: 0.18, height: 0.34, step: 0.36, color: '#C9704A' },
+  },
+  /**
+   * Toit-terrasse: dalle et acrotère (m), gravillon peint (taille d'un grain, part sombre), et ses
+   * deux volumes d'usage: l'édicule de l'escalier (accès au toit) et un lanterneau vitré au-dessus
+   * de la cage d'escalier ou de la cour couverte.
+   */
+  terrace: {
+    parapet: 0.9,
+    thickness: 0.3,
+    color: '#BDB5A8',
+    parapetColor: '#CDBB96',
+    gravel: { grain: 0.07, dark: 0.42, tone: 0.12 },
+    kiosk: { w: 2.4, d: 3.2, h: 2.5, color: '#D8CDB6', slab: '#9A9184' },
+    lantern: { w: 1.8, d: 3.0, h: 0.55, frame: '#4E5A52' },
+  },
+  /**
+   * Fond d'un immeuble effacé devant le joueur: une dalle sombre et pleine à l'aplomb de
+   * l'emprise, sous le volume (invisible tant qu'il est plein). Le fondu montre ce fond plutôt
+   * que le dallage de la rue, qui laissait croire à une coque vide.
+   */
+  hollow: { color: '#2E2A27', top: 0.12 },
+  /**
+   * Part des hachures et des noirs de l'ombre gardée sur les façades peintes (l'atlas porte déjà
+   * ses traits), et sur le zinc, vu en biais: ses pans à l'ombre se couvraient de points noirs.
+   */
+  inkShare: 0.5,
+  roofInkShare: 0.3,
   /** Part des fenêtres allumées en pleine nuit (elles s'allument une à une avec l'ambiance). */
   litShare: 0.55,
-  /** Atlas peint: côté d'une case (points), une colonne par variante, quatre rangées. */
+  /** Atlas peint: côté d'une case (points), une colonne par variante, six rangées. */
   atlas: { cell: 320 },
+} as const;
+
+/**
+ * Repères de ville (`LandmarkForm`): formes de prototype en attendant leurs modèles. Hauteurs en
+ * mètres, couleurs du nuancier de la bible.
+ */
+export const LANDMARK_SETTINGS = {
+  /**
+   * Tour d'horloge: fût carré centré dans l'emprise (côté borné), posé sur un socle d'un niveau
+   * quand l'emprise est plus longue que le fût (le hall du pied de la tour); étage des cadrans
+   * sous la corniche, toit en pavillon de zinc et épi. Les cadrans sont peints par le programme
+   * des façades (sans lecture de texture), éclairés la nuit.
+   */
+  tower: {
+    side: { min: 5, max: 8.5 },
+    plinth: { height: 5.2, color: '#D8D3C7', roof: '#8C99A3' },
+    wall: '#E2D8C2',
+    trim: '#F2E8D2',
+    line: '#4E4A44',
+    /** Hauteur du toit en part de la hauteur totale; corniche (m). */
+    roofShare: 0.16,
+    cornice: { height: 0.6, depth: 0.45 },
+    /** Cadran: rayon en part du côté, centre sous la corniche (m); teintes. */
+    dial: { radius: 0.3, below: 3.4, face: '#F4EAD2', ring: '#2F3B36', hands: '#1F2622' },
+    roofColor: '#7F8D96',
+    finial: { height: 2.2, width: 0.16, color: '#25392F' },
+    /** Assises de pierre peintes (m). */
+    course: 0.55,
+  },
+  /**
+   * Kiosque à journaux: caisse vert sombre, frise d'enseigne, affiches sur les faces, toit en
+   * pavillon débordant et épi.
+   */
+  kiosk: {
+    body: { height: 2.45, inset: 0.3, color: '#3F6453' },
+    frieze: { height: 0.4, color: '#D4A33E' },
+    posters: ['#EADDBE', '#C5443D', '#F2C55C', '#5F7B88'],
+    roof: { overhang: 0.35, color: '#4F6B5C' },
+    finial: { height: 0.35, width: 0.12, color: '#25392F' },
+  },
+  /** Quai: plate-forme de pierre à bordure claire sur les deux grands côtés, sans toit. */
+  platform: {
+    color: '#CFC4B0',
+    coping: { width: 0.42, proud: 0.03, color: '#E6DFCF' },
+  },
 } as const;
 
 export type CitySettings = typeof CITY_SETTINGS;
 
-/** Rangées de l'atlas: vitrine, porte, étage courant, premier étage (balcon filant). */
-export const FACADE_ROWS = { shop: 0, entry: 1, floor: 2, balcony: 3 } as const;
-export const FACADE_ROW_COUNT = 4;
+/**
+ * Rangées de l'atlas: vitrine, porte, étage courant, premier étage (balcon filant), puis le
+ * rez-de-chaussée d'un édifice: grande baie, porte monumentale.
+ */
+export const FACADE_ROWS = { shop: 0, entry: 1, floor: 2, balcony: 3, hall: 4, portal: 5 } as const;
+export const FACADE_ROW_COUNT = 6;
+
+/**
+ * Natures peintes par le programme des façades autres qu'un lot de façade (premier nombre de
+ * `aFacade`, négatif): pan de zinc, dalle de gravillon, face d'une tour à cadran. Ajouté à la
+ * colonne d'un lot: rez-de-chaussée d'édifice.
+ */
+export const PAINTED_KIND = { zinc: -1, gravel: -2, tower: -3, plain: -4 } as const;
+export const EDIFICE_SHIFT = 16;
 
 /** Ordre des variantes dans l'atlas (une colonne chacune). */
 export const FACADE_ORDER: readonly FacadeStyle[] = Object.keys(FACADE_LOOKS) as FacadeStyle[];

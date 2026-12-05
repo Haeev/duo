@@ -929,6 +929,105 @@ def porte_cochere(il):
     return pos, f, nom
 
 
+# Toits et façades des corps d'immeuble (ADR 0027). Règle écrite dans plan.md, section 2.
+INDUSTRIELS = {'entrepots', 'ateliers'}                     # rez-de-chaussée industriel: toit terrasse, brique
+TERRASSE_ILOTS = {'cite', 'halles'}                          # la Cité de brique et la halle couverte
+EDIFICES_PUBLICS = {'maison-tramways'}                       # bureaux de la Compagnie: pierre grise
+# Palette d'une rue ou d'une place: (variante principale, deuxième, troisième), chacune avec sa raison.
+PALETTES = {
+    'place': ('pierre-blonde', 'pierre-grise', 'enduit-ocre'),        # la pierre de la falaise: la façade de la ville
+    'boulevard': ('pierre-blonde', 'pierre-grise', 'enduit-ocre'),
+    'compagnie': ('pierre-grise', 'brique', 'pierre-blonde'),         # la Compagnie bâtit en pierre grise, ses cités en brique
+    'cite': ('brique', 'enduit-ocre', 'pierre-grise'),                # cités ouvrières, dépôts, ateliers
+    'secondaire': ('enduit-ocre', 'pierre-blonde', 'brique'),         # rues secondaires: enduit, le moins cher
+}
+MOTIFS = ((0, 1), (0, 1, 2), (0, 2))                         # ensembles consécutifs toujours différents
+
+
+def toit_ilot(il):
+    if il['id'] in TERRASSE_ILOTS or (il.get('rdc') in INDUSTRIELS and il['id'] not in EDIFICES_PUBLICS):
+        return 'terrasse'
+    return 'zinc'
+
+
+def contexte_corps(il, face):
+    """(clé de groupe de voisins, clé de palette) pour un corps d'îlot vu de sa face."""
+    if face not in FACES:
+        return ('pignon', il['id']), 'secondaire'
+    v = voisin_face(il['r'], face)
+    if v[0] == 'rue':
+        rid = v[1]
+        cle = (rid, face)
+        if rid in ('compagnie', 'compagnie-s'):
+            pal = 'compagnie'
+        elif RUE_PAR_ID[rid]['c'] == 'boulevard':
+            pal = 'boulevard'
+        else:
+            pal = 'secondaire'
+    elif v[0] == 'place':
+        cle, pal = ('place', face), 'place'
+    else:
+        cle, pal = ('autre', face), 'secondaire'
+    if il['id'] in TERRASSE_ILOTS or il.get('rdc') in INDUSTRIELS or il['z'] == 'quais':
+        pal = 'cite'
+    if il['id'] in EDIFICES_PUBLICS:
+        pal = 'compagnie'
+    return cle, pal
+
+
+def _pos_le_long(cle, r):
+    rid = cle[0]
+    horizontale = rid in RUE_PAR_ID and RUE_PAR_ID[rid]['pts'][0][1] == RUE_PAR_ID[rid]['pts'][-1][1]
+    if rid == 'place':
+        horizontale = cle[1] in ('n', 's')
+    return r[0] + r[2] / 2 if horizontale else r[1] + r[3] / 2
+
+
+def calculer_styles():
+    """STYLES[(id d'îlot, rect du corps)] = (toit, variantes); groupes: les corps voisins d'une même rue."""
+    groupes = {}
+    for il in ILOTS:
+        if il['z'] == 'hauteurs':
+            continue
+        for r, nv, f in CORPS[il['id']]:
+            cle, pal = contexte_corps(il, f)
+            groupes.setdefault(cle, []).append((_pos_le_long(cle, r), il, r, nv, f, pal))
+    styles = {}
+    for cle, lst in groupes.items():
+        lst.sort(key=lambda t: (t[0], t[1]['id']))
+        prec = None
+        for k, (_, il, r, nv, f, pal) in enumerate(lst):
+            P = PALETTES[pal]
+            var = None
+            for d in range(3):
+                var = [P[i] for i in MOTIFS[(k + d) % 3]]
+                if prec is None or set(var) != set(prec):
+                    break
+            styles[(il['id'], tuple(r))] = (toit_ilot(il), var)
+            prec = var
+    return styles, groupes
+
+
+STYLES, GROUPES_FACADES = calculer_styles()
+STYLE_EDIFICES = {'siege': ('zinc', ['pierre-grise']), 'objets-trouves': ('terrasse', ['pierre-grise']),
+                  'rampe-tram': ('terrasse', ['pierre-grise']), 'depot-trams': ('terrasse', ['brique', 'pierre-grise']),
+                  'brasserie': ('zinc', ['pierre-blonde', 'enduit-ocre'])}
+
+
+def controle_facades():
+    err = []
+    for cle, lst in GROUPES_FACADES.items():
+        prec = None
+        for _, il, r, nv, f, pal in lst:
+            toit, var = STYLES[(il['id'], tuple(r))]
+            if not 1 <= len(var) <= 3:
+                err.append('façades: %s a %d variantes' % (il['id'], len(var)))
+            if prec is not None and set(var) == set(prec[1]):
+                err.append('façades: %s et %s, voisins sur %s, ont les mêmes variantes' % (prec[0], il['id'], cle))
+            prec = (il['id'], var)
+    return err
+
+
 def volumes(toit=0.0):
     """Volumes qui cachent: (rect, hauteur, nom, id). Corniche des corps, plus `toit`."""
     out = []
@@ -1190,6 +1289,7 @@ def controler():
     erreurs += bouts_voies()
     erreurs += tram_controle()[0]
     erreurs += controle_cours()
+    erreurs += controle_facades()
     return erreurs
 
 # ---------------------------------------------------------------------------
@@ -2019,6 +2119,15 @@ def tableaux(m):
     for q, lib, doc, d, s, mj in m['distances']:
         l.append('| %s | %s | %d m | %d m | %s | %s |' % (q, lib, doc, d, fmt_s(s), fmt_jeu(mj)))
     t['distances'] = '\n'.join(l)
+    l = ['| Rue (côté) | Corps, du sud-ouest au nord-est | Toit | Variantes de façade |', '|---|---|---|---|']
+    for cle, lst in sorted(GROUPES_FACADES.items(), key=lambda kv: str(kv[0])):
+        if not any(t_[1]['z'] == 'gare' for t_ in lst):
+            continue
+        nom = 'place de la Gare' if cle[0] == 'place' else RUE_PAR_ID[cle[0]]['nom'] if cle[0] in RUE_PAR_ID else str(cle[0])
+        for _, il, r, nv, f, pal in lst:
+            toit, var = STYLES[(il['id'], tuple(r))]
+            l.append('| %s, face %s | %s (%d niv.) | %s | %s |' % (nom, NOM_FACE.get(cle[1], cle[1]), il['id'], nv, toit, ', '.join(var)))
+    t['facades'] = '\n'.join(l)
     l = ['| Passage | Dossier 03 | Plan | Marche (réel) | Horloge du jeu | Course (réel) |', '|---|---|---|---|---|---|']
     for lib, doc, d, s, mj, c in m['passages']:
         l.append('| %s | %s | %d m | %s | %s | %s |' % (lib, doc, d, fmt_s(s), fmt_jeu(mj), fmt_s(c)))
@@ -2160,8 +2269,12 @@ def _clip_ligne(pts_):
     return [_lieu(q) for q in out]
 
 
-def _gabarit_txt(nv, note):
-    return {'base': 'immeuble', 'niveaux': nv, 'corniche': hauteur(nv), 'note': note}
+def _gabarit_txt(nv, note, style=None):
+    g = {'base': 'immeuble', 'niveaux': nv, 'corniche': hauteur(nv)}
+    if style:
+        g['toit'], g['facades'] = style[0], list(style[1])
+    g['note'] = note
+    return g
 
 
 # Graphe à pied du prototype, plus fin que celui de la ville: (x, y du plan), zone du lieu, impasse.
@@ -2280,6 +2393,19 @@ def _ecrire_liste(chemin_f, entete, cle, elems, suite):
         f.write('\n'.join(lignes) + '\n')
 
 
+def largeur_arete(pa_, pb_, classe, nom):
+    """Largeur de chaussée et trottoir d'une arête de rue: ceux de la rue du plan qui porte son nom (au plus près)."""
+    if classe != 'route' or not nom:
+        return {}
+    cand = [r for r in RUES_SOL if r['nom'].startswith(nom)]
+    if not cand:
+        return {}
+    mid = ((pa_[0] + pb_[0]) / 2, (pa_[1] + pb_[1]) / 2)
+    r = min(cand, key=lambda rr: d_poly(mid, rr['pts']))
+    tr = 3 if r['l'] >= 12 else 2
+    return {'largeur': r['l'] - 2 * tr, 'trottoir': tr}
+
+
 def exporter_prototype():
     dehors = os.path.join(JEU, 'donnees-src', 'lieux', 'hautefonte', 'plan', 'dehors')
     pn = dict(PROTO_NOEUDS)
@@ -2301,7 +2427,7 @@ def exporter_prototype():
     ajouter('siege', "l'Hôtel de la Compagnie (siège)", (8, 281, 37, 39), (40, 320), 'siege',
             'Compagnie: guichet des badges, archives, bureau 512',
             "dans la fourche entre la voie 9 (banlieue de l'ouest) et l'impasse 9 bis, au nord-ouest du quai pour ne pas le cacher à la caméra; porte au sud sur la rue de la Compagnie (14 m), vue par la caméra",
-            {'base': 'immeuble', 'niveaux': 10, 'corniche': 36, 'note': '10 niveaux, 36 m; cour intérieure de 13 x 15 m; potence et escalier de secours de fonte sur la façade est, au droit du heurtoir'})
+            {'base': 'immeuble', 'niveaux': 10, 'corniche': 36, 'toit': 'zinc', 'rdc': 'edifice', 'facades': ['pierre-grise'], 'note': '10 niveaux, 36 m; cour intérieure de 13 x 15 m; potence et escalier de secours de fonte sur la façade est, au droit du heurtoir'})
     ajouter('tour-horloge', "la tour de l'Horloge", (156, 326, 10, 18), (161, 344), 'horloge-tour', 'personne (carillon)',
             "accolée au bout est du hall, à l'angle nord-est de la place: elle domine la place sans la cacher (la caméra la voit de dos); porte de service au sud, sur la rue de l'Horloge",
             {'base': 'tour', 'corniche': 50, 'note': '50 m, cadrans sur les quatre faces; repère par le carillon et l\'ombre (10, ruse 7)'})
@@ -2309,10 +2435,10 @@ def exporter_prototype():
     pa.append(('objets-trouves', 'hall', 'rue', 'hall de la Gare Centrale'))
     ajouter('objets-trouves', 'les objets trouvés', (156, 316, 10, 10), (156, 321), 'objets-trouves', 'Compagnie (objets trouvés)',
             "le bout est du hall, entre la verrière et l'hôtel des Voyageurs: le guichet ouvre sur le hall",
-            _gabarit_txt(1, 'un niveau au pied de la tour, guichet sur le hall'))
+            _gabarit_txt(1, 'un niveau au pied de la tour, guichet sur le hall', STYLE_EDIFICES['objets-trouves']))
     ajouter('brasserie', 'la Brasserie du Terminus', (146, 356, 30, 28), (146, 370), 'brasserie', 'brasserie (Midi pile)',
             "en face de la gare, sur la face est de la place: porte et terrasse regardent l'ouest, donc la caméra et le hall; corps nord de 4 niveaux sur la rue de l'Horloge (il ne cache pas la rue), corps sud de 6 niveaux sur la rue des Voyageurs",
-            {'base': 'immeuble', 'niveaux': 6, 'corniche': hauteur(6), 'note': 'deux corps adossés de 14 m: nord 4 niveaux, sud 6 niveaux; la salle de 24 x 14 m tient dans le corps nord'},
+            {'base': 'immeuble', 'niveaux': 6, 'corniche': hauteur(6), 'toit': 'zinc', 'facades': ['pierre-blonde', 'enduit-ocre'], 'note': 'deux corps adossés de 14 m: nord 4 niveaux, sud 6 niveaux; la salle de 24 x 14 m tient dans le corps nord'},
             'salle de 8 tables (32 couverts), passe-plat, cuisine, réserve: 24 x 14 m au rez-de-chaussée')
     ajouter('kiosque', 'le kiosque de Nanou', (134, 366, 4, 4), (134, 368), 'kiosque', 'Nanou (journaux)',
             "au sud-est de la porte du hall, sur le chemin de tous ceux qui sortent; guichet à l'ouest, vers la place et la caméra",
@@ -2320,7 +2446,7 @@ def exporter_prototype():
     for q in QUAIS_GARE:
         if q['id'] in RAISON_QUAI:
             ajouter(q['id'], 'le ' + q['nom'], q['rect'], None, NOEUD_QUAI[q['id']], 'voyageurs', RAISON_QUAI[q['id']],
-                    {'base': 'quai', 'note': 'plate-forme de 0,55 m, bordure de pierre côté voie'})
+                    {'base': 'quai', 'hauteur': 0.55, 'note': 'plate-forme de 0,55 m, bordure de pierre côté voie'})
     ajouter('arret-gare', "l'arrêt « Gare » (lignes A et B)", QUAIS_TRAM['Gare'], None, 'arret-gare', 'tram',
             'au pied de la rampe du viaduc de la Mirande (relecture I5: 41 m de rampe dans la moitié est du boulevard, puis le viaduc; 9,3 % au plus), côté est, contre le dépôt des trams',
             {'base': 'quai', 'note': 'quai de tram de 16 m, abri à venir'})
@@ -2328,10 +2454,10 @@ def exporter_prototype():
     pa.append(('rampe-pied', 'bd-arret', 'rue', 'pied de la rampe du tram'))
     ajouter('rampe-tram', 'la rampe du viaduc de la Mirande', RAMPE_BD, (204, 357), 'rampe-pied', 'tram',
             "le tram monte de l'arrêt au viaduc qui enjambe les voies et la Mirande: 41 m dans la moitié est du boulevard, murs de 0 à 3,8 m; on passe au sud de son pied",
-            {'base': 'immeuble', 'niveaux': 1, 'corniche': 3.8, 'note': 'rampe à deux voies entre deux murs, 0 m au sud (y 357) à 3,8 m au nord (y 316), puis le viaduc; volume plein en attendant le modèle de rampe (la « porte » sud est le pied de la rampe)'})
+            {'base': 'immeuble', 'niveaux': 1, 'corniche': 3.8, 'toit': 'terrasse', 'facades': ['pierre-grise'], 'note': 'rampe à deux voies entre deux murs, 0 m au sud (y 357) à 3,8 m au nord (y 316), puis le viaduc; volume plein en attendant le modèle de rampe (la « porte » sud est le pied de la rampe)'})
     ajouter('depot-trams', 'le dépôt des trams', (212, 362, 25, 51), (212, 386), 'depot-trams', 'tram',
             "contre l'arrêt, entre le boulevard et le quai de la Mirande; sa voie part de la ligne au sud de l'arrêt (aiguillage à y 378) et entre par la porte ouest; seule sa moitié ouest est dans le prototype",
-            _gabarit_txt(2, 'halle de remisage à deux niveaux, grande porte sur le boulevard'))
+            _gabarit_txt(2, 'halle de remisage à deux niveaux, grande porte sur le boulevard', STYLE_EDIFICES['depot-trams']))
     for il in ILOTS:
         if il['z'] != 'gare' or il['id'] == 'brasserie':
             continue
@@ -2382,7 +2508,8 @@ def exporter_prototype():
             ajouter('%s-%s' % (il['id'], f), nom, r, porte, noeud,
                     'logements, commerces au rez-de-chaussée' if il.get('rdc') == 'commerces' else 'logements', raison,
                     _gabarit_txt(nv, 'corps de 14 m de profondeur au plus; rez-de-chaussée de 4,2 m, étages de 3,2 m'
-                                 + ('; cour de %d x %d m derrière' % (cour[2], cour[3]) if cour else '')))
+                                 + ('; cour de %d x %d m derrière' % (cour[2], cour[3]) if cour else ''),
+                                 STYLES[(il['id'], tuple(r))]))
     rails = []
     for v in VOIES:
         lp = _clip_ligne(v['pts'])
@@ -2417,8 +2544,11 @@ def exporter_prototype():
                        [96, 36], [96, 34], [48.5, 34], [48.5, 39], [45, 39]]},
         'G': {'nom': 'La Gare: le hall, la place, les rues', 'acte': 1, 'couleur': '#E8D9B5',
               'poly': [[0, 40], [45, 40], [45, 39], [48.5, 39], [48.5, 34], [96, 34], [96, 36], [224, 36], [224, 168], [0, 168]]}}
-    bordures = {'habillages': {'cloture': 'grille de la Compagnie (quai 9 bis, quai 9, cour du siège, emprise des voies) ou palissade de chantier de Belair Promotion au bout des rues: on voit au travers, on ne passe pas'},
-                'defaut': 'cloture', 'regle': {'E|Q': 'cloture', 'E|G': 'cloture', 'E|bord': 'cloture', 'Q|E': 'cloture', 'G|E': 'cloture',
+    bordures = {'habillages': {
+        'grille': "grille de fer de la Compagnie: quai 9 bis, quai 9, cour du siège et emprise des voies; on voit au travers, on ne passe pas",
+        'cloture': "palissade de chantier de Belair Promotion au bout des rues (la ville continue derrière): on voit au travers, on ne passe pas"},
+                'rendus': ['grille', 'cloture'],
+                'defaut': 'cloture', 'regle': {'E|Q': 'grille', 'E|G': 'grille', 'E|bord': 'grille', 'Q|E': 'grille', 'G|E': 'grille',
                                                'Q|hors': 'cloture', 'Q|bord': 'cloture', 'G|hors': 'cloture', 'G|bord': 'cloture'}, 'exceptions': []}
     arbres = [{'id': 'tilleul-bd-o-%d' % int(y - LIEU_DY), 'type': 'tilleul', 'x': 189.5, 'y': y - LIEU_DY,
                'pourquoi': "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir ouest, entre le boulevard et la contre-allée du Buffet; la rangée est cède la place au tram et à sa rampe (plan v2)"}
@@ -2439,7 +2569,11 @@ def exporter_prototype():
         if imp:
             d['impasse'] = imp
         noeuds[k] = d
-    aretes = [{'a': a, 'b': b, 'classe': c, 'nom': n, 'verrou': None} for a, b, c, n in pa]
+    aretes = []
+    for a, b, c, n in pa:
+        ar = {'a': a, 'b': b, 'classe': c, 'nom': n, 'verrou': None}
+        ar.update(largeur_arete(pn[a][0], pn[b][0], c, n))
+        aretes.append(ar)
     J = os.path.join
     _ecrire_liste(J(dehors, 'batiments.json'), [], 'batiments', bats, [])
     _ecrire_liste(J(dehors, 'eau-et-rail.json'), [' "eaux": []', ' "plans_eau": []'], 'rails', rails, [('ouvrages', [])])

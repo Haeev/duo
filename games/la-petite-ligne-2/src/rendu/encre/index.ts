@@ -260,6 +260,8 @@ export class InkKit {
   private readonly noise: DataTexture;
   /** Atlas des façades peintes (ADR 0027): peint au premier lieu qui a des immeubles. */
   private facades: DataTexture | null = null;
+  /** Heure du jeu pour les cadrans peints (x: minutes depuis minuit), partagée par les façades. */
+  private readonly clock = new Vector4();
   private readonly pass: InkPass;
   private readonly sun = new SunShadow();
   private readonly lamp = new LampShadow();
@@ -441,6 +443,7 @@ export class InkKit {
       {
         uFacades: { value: this.facades },
         uFacadeAtlas: { value: new Vector4(...facadeAtlasUniform()) },
+        uClock: { value: this.clock },
       },
     );
   }
@@ -706,6 +709,7 @@ export class InkKit {
         });
     }
     this.lastMinutes = frame.minutes;
+    this.clock.x = frame.minutes;
     this.lastSheet = frame.sheet;
     this.lastIndoor = closed;
     // Rendu saturé: on laisse la main au reste du jeu (voir `INK_SETTINGS.breath`).

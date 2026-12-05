@@ -706,7 +706,7 @@
 <circle cx="669" cy="698" r="4" fill="none" stroke="#E8A040" stroke-width="1.5"/>
 <text x="684.0" y="702.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">proposition: 24 lanternes de jalon d'Émile (quai au col)</text>
 <line x1="660" y1="713" x2="678" y2="713" stroke="#7FBF95" stroke-width="3" stroke-dasharray="5 3"/>
-<text x="684.0" y="717.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">voie de brume (au sol puis en l'air, de nuit seulement)</text>
+<text x="684.0" y="717.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">voie de brume (au sol, tracée par ses lanternes, allumées à 5 h 12)</text>
 <rect x="660" y="723" width="18" height="11" fill="url(#h-brume)" stroke="#AFC0BC"/>
 <text x="684.0" y="732.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="start">brume: creux du Terminus la nuit, lac, col</text>
 <line x1="660" y1="743" x2="678" y2="743" stroke="#5B5348" stroke-width="3" stroke-dasharray="5 3"/>

@@ -93,7 +93,7 @@ VOIES = [
 PLAQUE = (14.0, 192.0, 6.0)   # centre et rayon de la fosse (12 m: locomotive-tender de ligne secondaire)
 CREMAILLERE = [(12, 168), (12, 118), (12, 96)]   # gare basse (remise T6), E1, gare haute des Tilleuls
 VOIE_BRUME_SOL = [(96, 204), (110, 204)]
-VOIE_BRUME_AIR = [(110, 204), (138, 150), (150, 90), (152, 40), (150, 8)]   # en l'air, de nuit
+VOIE_BRUME_COL = [(110, 204), (138, 150), (150, 90), (152, 40), (150, 8)]   # au sol, jusqu'au col; tracée par ses lanternes, allumées à 5 h 12
 
 # ---------------------------------------------------------------------------
 # 2. Altitudes des rues (03 section 1, mesures de ce plan)
@@ -1224,9 +1224,9 @@ def dessiner_ensemble(m):
     for r in ((0, 180, 160, 44), (56, 28, 82, 30), (60, 0, 100, 22)):
         o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="url(#h-brume)" opacity="0.55"/>' % (
             r[0] * K, r[1] * K, r[2] * K, r[3] * K))
-    # Voie de brume en l'air.
+    # Voie de brume: au sol, tracée par ses lanternes (l'autorail ne quitte jamais le sol).
     o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="2.5" stroke-dasharray="8 5" opacity="0.9"/>' % (
-        pts(VOIE_BRUME_AIR, K), VERT_EAU))
+        pts(VOIE_BRUME_COL, K), VERT_EAU))
     # Tuiles.
     for i in range(1, L // TUILE):
         o.append('<line x1="%g" y1="0" x2="%g" y2="%g" stroke="#9C9482" stroke-width="0.6" stroke-dasharray="2 4"/>' % (i * TUILE * K, i * TUILE * K, LH))
@@ -1297,7 +1297,7 @@ def dessiner_ensemble(m):
         ('trait', COUL_ACTE[1], 'trajets de la suite principale, acte 1 (rouge) à 5 (violet)'),
         ('losange', COUL_ACTE[3], "barrière douce à l'ouverture d'un acte (chiffre: acte)"),
         ('cercle', AMBRE, "proposition: 24 lanternes de jalon d'Émile (quai au col)"),
-        ('pointille', VERT_EAU, 'voie de brume (au sol puis en l\'air, de nuit seulement)'),
+        ('pointille', VERT_EAU, 'voie de brume (au sol, tracée par ses lanternes, allumées à 5 h 12)'),
         ('hachure', '#AFC0BC', 'brume: creux du Terminus la nuit, lac, col'),
         ('pointille', '#5B5348', 'crémaillère des ardoisiers (ruine): T6, E1, L1'),
         ('carre', ENCRE, 'ponceau sur le ruisseau; marches: un trait pour 4 marches'),

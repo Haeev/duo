@@ -1,7 +1,8 @@
 /**
  * Atlas des façades peintes des immeubles de ville (ADR 0027, décision C). Une colonne par
- * variante (`FACADE_ORDER`), quatre rangées: vitrine et porte d'immeuble au rez-de-chaussée,
- * étage courant, premier étage à balcon filant. Chaque case est une travée sur la hauteur d'un
+ * variante (`FACADE_ORDER`), six rangées: vitrine et porte d'immeuble au rez-de-chaussée,
+ * étage courant, premier étage à balcon filant, puis grande baie et porte monumentale du
+ * rez-de-chaussée d'un édifice. Chaque case est une travée sur la hauteur d'un
  * niveau, dessinée en mètres à la manière encrée de la bible: aplats, encadrements clairs, trait
  * sombre, garde-corps de fonte. Le canal alpha porte le masque des vitres (1: vitre), lu la nuit
  * pour allumer les fenêtres une à une, sans lumière réelle.
@@ -510,16 +511,244 @@ function entryCell(b: Brush): void {
   rect(paint, x0 + w + 0.5, 2.05, 0.1, 0.08, '#F4EAD2');
 }
 
+/** Soubassement de pierre d'un édifice: un socle clair, mouluré, qui court sous les baies. */
+function plinth(b: Brush, top: number): void {
+  rect(b.paint, 0, 0, b.width, top, b.look.trim);
+  line(
+    b.paint,
+    [
+      [0, top],
+      [b.width, top],
+    ],
+    b.look.line,
+    0.04,
+  );
+  b.paint.globalAlpha = 0.22;
+  rect(b.paint, 0, top - 0.09, b.width, 0.05, b.look.line);
+  b.paint.globalAlpha = 1;
+}
+
+/**
+ * Grande baie d'édifice (siège, administration): fenêtre haute en plein cintre sur un soubassement,
+ * encadrement de pierre et clé, imposte à petits bois. Le mur est en bossage (refends filants).
+ */
+function hallCell(b: Brush): void {
+  const { paint, mask, look, width } = b;
+  wall(b, true);
+  const base = 0.75;
+  plinth(b, base);
+  const w = Math.min(width - 0.9, 2.0);
+  const x0 = (width - w) / 2;
+  const spring = 3.0;
+  const r = w / 2;
+  const opening = (ctx: Ctx, grow: number): void => {
+    ctx.beginPath();
+    ctx.moveTo(x0 - grow, base);
+    ctx.lineTo(x0 - grow, spring);
+    ctx.arc(width / 2, spring, r + grow, Math.PI, 0, true);
+    ctx.lineTo(x0 + w + grow, base);
+    ctx.closePath();
+  };
+  paint.fillStyle = look.trim;
+  opening(paint, 0.22);
+  paint.fill();
+  paint.strokeStyle = look.line;
+  paint.lineWidth = 0.035;
+  paint.stroke();
+  // Clé de l'arc.
+  rect(paint, width / 2 - 0.16, spring + r - 0.05, 0.32, 0.36, look.trim);
+  frame(paint, width / 2 - 0.16, spring + r - 0.05, 0.32, 0.36, look.line, 0.03);
+  paint.fillStyle = look.glass;
+  opening(paint, 0);
+  paint.fill();
+  mask.fillStyle = '#fff';
+  opening(mask, 0);
+  mask.fill();
+  // Reflet en biais sur la vitre.
+  paint.save();
+  opening(paint, 0);
+  paint.clip();
+  paint.globalAlpha = 0.26;
+  paint.fillStyle = '#E8F0F2';
+  paint.beginPath();
+  paint.moveTo(x0, base + 0.9);
+  paint.lineTo(x0 + w * 0.6, spring + r);
+  paint.lineTo(x0 + w * 0.85, spring + r);
+  paint.lineTo(x0, base + 0.3);
+  paint.fill();
+  paint.restore();
+  paint.globalAlpha = 1;
+  for (const ctx of [paint, mask]) {
+    const color = ctx === mask ? '#000' : look.line;
+    // Meneau, imposte et petits bois.
+    line(
+      ctx,
+      [
+        [width / 2, base],
+        [width / 2, spring + r],
+      ],
+      color,
+      0.04,
+    );
+    line(
+      ctx,
+      [
+        [x0, spring],
+        [x0 + w, spring],
+      ],
+      color,
+      0.045,
+    );
+    for (const k of [0.36, 0.68])
+      line(
+        ctx,
+        [
+          [x0, base + (spring - base) * k],
+          [x0 + w, base + (spring - base) * k],
+        ],
+        color,
+        0.025,
+      );
+    for (let k = 1; k < 4; k++) {
+      const a = Math.PI - (k * Math.PI) / 4;
+      line(
+        ctx,
+        [
+          [width / 2, spring],
+          [width / 2 + Math.cos(a) * r, spring + Math.sin(a) * r],
+        ],
+        color,
+        0.03,
+      );
+    }
+  }
+  paint.strokeStyle = look.line;
+  paint.lineWidth = 0.045;
+  opening(paint, 0);
+  paint.stroke();
+}
+
+/**
+ * Porte monumentale d'édifice: haute porte en plein cintre entre deux pilastres, entablement
+ * avec un cartouche (le nom de l'édifice, en lettres suggérées), trois marches de pierre.
+ */
+function portalCell(b: Brush): void {
+  const { paint, mask, look, width } = b;
+  wall(b, true);
+  const steps = 0.36;
+  const pier = 0.34;
+  const w = Math.min(width - pier * 2 - 0.3, 2.5);
+  const x0 = (width - w) / 2;
+  const spring = 2.85;
+  const r = w / 2;
+  // Pilastres et entablement.
+  for (const px of [x0 - pier - 0.08, x0 + w + 0.08]) {
+    rect(paint, px, steps, pier, 3.85 - steps, look.trim);
+    frame(paint, px, steps, pier, 3.85 - steps, look.line, 0.035);
+    rect(paint, px - 0.05, 3.55, pier + 0.1, 0.12, look.trim);
+    frame(paint, px - 0.05, 3.55, pier + 0.1, 0.12, look.line, 0.025);
+  }
+  rect(paint, x0 - pier - 0.2, 3.78, w + pier * 2 + 0.56, 0.36, look.trim);
+  frame(paint, x0 - pier - 0.2, 3.78, w + pier * 2 + 0.56, 0.36, look.line, 0.04);
+  // Cartouche: bandeau sombre, lettres claires suggérées.
+  rect(paint, x0 + 0.15, 3.83, w - 0.3, 0.26, look.sign);
+  paint.globalAlpha = 0.9;
+  for (let x = x0 + 0.3; x < x0 + w - 0.35; x += 0.2) rect(paint, x, 3.89, 0.11, 0.14, '#F4EAD2');
+  paint.globalAlpha = 1;
+  // Arc de la porte, vantaux de bois, imposte vitrée en éventail.
+  const arch = (ctx: Ctx, grow: number): void => {
+    ctx.beginPath();
+    ctx.moveTo(x0 - grow, steps);
+    ctx.lineTo(x0 - grow, spring);
+    ctx.arc(width / 2, spring, r + grow, Math.PI, 0, true);
+    ctx.lineTo(x0 + w + grow, steps);
+    ctx.closePath();
+  };
+  paint.fillStyle = look.trim;
+  arch(paint, 0.2);
+  paint.fill();
+  paint.strokeStyle = look.line;
+  paint.lineWidth = 0.04;
+  paint.stroke();
+  paint.fillStyle = look.wood;
+  arch(paint, 0);
+  paint.fill();
+  paint.fillStyle = look.glass;
+  paint.beginPath();
+  paint.moveTo(x0, spring);
+  paint.arc(width / 2, spring, r, Math.PI, 0, true);
+  paint.closePath();
+  paint.fill();
+  mask.fillStyle = '#fff';
+  mask.beginPath();
+  mask.moveTo(x0, spring);
+  mask.arc(width / 2, spring, r, Math.PI, 0, true);
+  mask.closePath();
+  mask.fill();
+  for (const ctx of [paint, mask]) {
+    const color = ctx === mask ? '#000' : look.line;
+    for (let k = 1; k < 6; k++) {
+      const a = Math.PI - (k * Math.PI) / 6;
+      line(
+        ctx,
+        [
+          [width / 2, spring],
+          [width / 2 + Math.cos(a) * r, spring + Math.sin(a) * r],
+        ],
+        color,
+        0.03,
+      );
+    }
+    line(
+      ctx,
+      [
+        [x0, spring],
+        [x0 + w, spring],
+      ],
+      color,
+      0.06,
+    );
+  }
+  line(
+    paint,
+    [
+      [width / 2, steps],
+      [width / 2, spring],
+    ],
+    look.line,
+    0.05,
+  );
+  for (const px of [x0 + 0.14, width / 2 + 0.14])
+    for (const [py, ph] of [
+      [steps + 0.2, 0.85],
+      [steps + 1.25, 1.1],
+    ] as const)
+      frame(paint, px, py, r - 0.28, ph, look.line, 0.03);
+  paint.strokeStyle = look.line;
+  paint.lineWidth = 0.05;
+  arch(paint, 0);
+  paint.stroke();
+  // Trois marches, plus larges que la baie.
+  for (let k = 0; k < 3; k++) {
+    const grow = (2 - k) * 0.16;
+    const y = k * (steps / 3);
+    rect(paint, x0 - pier - grow, y, w + (pier + grow) * 2, steps / 3, look.trim);
+    frame(paint, x0 - pier - grow, y, w + (pier + grow) * 2, steps / 3, look.line, 0.025);
+  }
+}
+
 const PAINTERS: Record<number, (b: Brush) => void> = {
   [FACADE_ROWS.shop]: shopCell,
   [FACADE_ROWS.entry]: entryCell,
   [FACADE_ROWS.floor]: floorCell,
   [FACADE_ROWS.balcony]: balconyCell,
+  [FACADE_ROWS.hall]: hallCell,
+  [FACADE_ROWS.portal]: portalCell,
 };
 
 /** Hauteur nominale d'une case (m): rez-de-chaussée ou étage courant. */
 function cellHeight(row: number): number {
-  return row === FACADE_ROWS.shop || row === FACADE_ROWS.entry ? CITY_SETTINGS.groundFloor : 3.2;
+  return row === FACADE_ROWS.floor || row === FACADE_ROWS.balcony ? 3.2 : CITY_SETTINGS.groundFloor;
 }
 
 /**

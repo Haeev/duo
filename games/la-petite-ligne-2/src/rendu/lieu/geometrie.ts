@@ -14,8 +14,13 @@ import {
 } from 'three';
 import { inkCode, KIND, LAYER } from '../encre/couches';
 import type { BoxItem, FacadeQuad } from './terrain-rendu';
+import { EDIFICE_SHIFT, PAINTED_KIND } from './reglages-immeubles';
 
 const scratch = new Color();
+
+function fractOf(x: number): number {
+  return x - Math.floor(x);
+}
 
 export class GeometryBuilder {
   private readonly positions: number[] = [];
@@ -53,6 +58,18 @@ export class GeometryBuilder {
     if (this.facadeData === null || this.spanData === null) return;
     this.facadeData.push(...this.facadeNow);
     this.spanData.push(u, this.spanNow[1], this.spanNow[2]);
+  }
+
+  /**
+   * Ce que peint le programme des façades sur les faces qui suivent, hors lot de façade: nature
+   * (`PAINTED_KIND`) et ses trois nombres (`aFacade`), puis les deux derniers de `aSpan`.
+   */
+  paintAs(
+    facade: readonly [number, number, number, number],
+    span: readonly [number, number] = [0, 0],
+  ): void {
+    this.facadeNow = facade;
+    this.spanNow = [0, span[0], span[1]];
   }
 
   get indexCount(): number {
@@ -228,19 +245,167 @@ export class GeometryBuilder {
   facade(quad: FacadeQuad, color: Color): void {
     const savedPart = this.partCode;
     const length = Math.hypot(quad.x1 - quad.x0, quad.z1 - quad.z0);
+    const bottom = quad.bottom ?? 0;
     this.partCode = inkCode(this.parts++, Math.hypot(length, quad.top));
-    this.facadeNow = [quad.variant, quad.ground, quad.floor, quad.bay];
-    this.spanNow = [0, quad.door, quad.seed];
+    if (quad.dial !== undefined) {
+      // Face de tour: cadran (hauteur du centre, rayon), largeur de la face, tirage.
+      this.facadeNow = [PAINTED_KIND.tower, quad.dial.y, quad.dial.radius, quad.seed];
+      this.spanNow = [0, length, 0];
+    } else {
+      this.facadeNow = [
+        quad.variant + (quad.edifice === true ? EDIFICE_SHIFT : 0),
+        quad.ground,
+        quad.floor,
+        quad.bay,
+      ];
+      this.spanNow = [0, quad.door, quad.seed];
+    }
     this.quad(
       [
         [quad.x0, quad.top, quad.z0],
-        [quad.x0, 0, quad.z0],
-        [quad.x1, 0, quad.z1],
+        [quad.x0, bottom, quad.z0],
+        [quad.x1, bottom, quad.z1],
         [quad.x1, quad.top, quad.z1],
       ],
       [quad.nx, 0, quad.nz],
       [color],
       [0, 0, length, length],
+    );
+    this.partCode = savedPart;
+  }
+
+  /**
+   * Toit en croupe: quatre pans de même pente, faîtage le long de X (`alongX`) ou de Z, réduit à
+   * un point quand l'emprise est carrée (pavillon). Avec `paint` (constructeur à façades), chaque
+   * pan porte ses attributs de zinc: hauteur de l'égout et du faîtage, tirage du pan, et la place
+   * le long de son égout (les joints debout courent dans le sens de la pente).
+   */
+  hip(roof: {
+    cx: number;
+    cz: number;
+    w: number;
+    d: number;
+    base: number;
+    ridge: number;
+    alongX: boolean;
+    color: string;
+    paint?: 'zinc' | 'gravel';
+    seed?: number;
+  }): void {
+    const cs = [scratch.set(roof.color)];
+    const savedPart = this.partCode;
+    this.partCode = inkCode(this.parts++, Math.hypot(roof.w, roof.d, roof.ridge));
+    const top = roof.base + roof.ridge;
+    // Repère local: a le long du faîtage, b en travers; vers le monde selon `alongX`.
+    const half = (roof.alongX ? roof.w : roof.d) / 2;
+    const run = (roof.alongX ? roof.d : roof.w) / 2;
+    const ridgeHalf = Math.max(0, half - run);
+    const world = (a: number, b: number, y: number): [number, number, number] =>
+      roof.alongX ? [roof.cx + a, y, roof.cz + b] : [roof.cx + b, y, roof.cz + a];
+    const dir = (a: number, b: number): [number, number] => (roof.alongX ? [a, b] : [b, a]);
+    const len = Math.hypot(run, roof.ridge);
+    // Pans: dehors (a, b local), milieu de l'égout, demi-longueur de l'égout, milieu et
+    // demi-longueur du haut du pan (0: une pointe), à droite vu du dehors.
+    const faces: readonly {
+      out: [number, number];
+      eave: [number, number];
+      eaveHalf: number;
+      crest: [number, number];
+      crestHalf: number;
+      right: [number, number];
+    }[] = [
+      {
+        out: [0, 1],
+        eave: [0, run],
+        eaveHalf: half,
+        crest: [0, 0],
+        crestHalf: ridgeHalf,
+        right: [1, 0],
+      },
+      {
+        out: [0, -1],
+        eave: [0, -run],
+        eaveHalf: half,
+        crest: [0, 0],
+        crestHalf: ridgeHalf,
+        right: [-1, 0],
+      },
+      {
+        out: [1, 0],
+        eave: [half, 0],
+        eaveHalf: run,
+        crest: [ridgeHalf, 0],
+        crestHalf: 0,
+        right: [0, -1],
+      },
+      {
+        out: [-1, 0],
+        eave: [-half, 0],
+        eaveHalf: run,
+        crest: [-ridgeHalf, 0],
+        crestHalf: 0,
+        right: [0, 1],
+      },
+    ];
+    faces.forEach((f, k) => {
+      // Le sens de rotation se garde quand on échange les axes: on retourne la droite.
+      const flip = roof.alongX ? 1 : -1;
+      const rx = f.right[0] * flip;
+      const rz = f.right[1] * flip;
+      const [ox, oz] = f.out;
+      const at = (c: [number, number], s: number, y: number): [number, number, number] =>
+        world(c[0] + rx * s, c[1] + rz * s, y);
+      const [nx, nz] = dir(ox * (roof.ridge / len), oz * (roof.ridge / len));
+      if (roof.paint === 'zinc') {
+        const seed = roof.seed ?? 0;
+        this.paintAs([
+          PAINTED_KIND.zinc,
+          roof.base,
+          top,
+          seed < 0 ? -1 : fractOf(seed + k * 0.237),
+        ]);
+      }
+      this.quad(
+        [
+          at(f.crest, -f.crestHalf, top),
+          at(f.eave, -f.eaveHalf, roof.base),
+          at(f.eave, f.eaveHalf, roof.base),
+          at(f.crest, f.crestHalf, top),
+        ],
+        [nx, run / len, nz],
+        cs,
+        [f.eaveHalf - f.crestHalf, 0, f.eaveHalf * 2, f.eaveHalf + f.crestHalf],
+      );
+    });
+    this.partCode = savedPart;
+  }
+
+  /** Dalle plate (toit-terrasse), peinte en gravillon par le constructeur à façades. */
+  flat(roof: {
+    cx: number;
+    cz: number;
+    w: number;
+    d: number;
+    base: number;
+    color: string;
+    paint?: 'zinc' | 'gravel';
+    seed?: number;
+  }): void {
+    const savedPart = this.partCode;
+    this.partCode = inkCode(this.parts++, Math.hypot(roof.w, roof.d));
+    if (roof.paint === 'gravel') this.paintAs([PAINTED_KIND.gravel, roof.base, 0, roof.seed ?? 0]);
+    const hx = roof.w / 2;
+    const hz = roof.d / 2;
+    const y = roof.base;
+    this.quad(
+      [
+        [roof.cx - hx, y, roof.cz - hz],
+        [roof.cx - hx, y, roof.cz + hz],
+        [roof.cx + hx, y, roof.cz + hz],
+        [roof.cx + hx, y, roof.cz - hz],
+      ],
+      [0, 1, 0],
+      [scratch.set(roof.color)],
     );
     this.partCode = savedPart;
   }

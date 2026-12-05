@@ -411,3 +411,12 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Une pièce à fenêtres ne prenait pas la météo (nappes de soleil sous la pluie): `withWeather(..., floors = false)` sur l'ambiance `piece`, sans les planchers (la brume n'entre pas).
 - `sunShadow` à 0 sous la pluie: la passe d'ombre du soleil n'est plus dessinée du tout (une passe de moins); l'ombre de la lampe locale reste la nuit.
 - Fondu de météo: `frame.steady` (vue imposée de l'Atelier) prend la météo d'un coup; sinon deux `voir` de météos différentes à la même heure tomberaient en plein fondu.
+
+## Immeubles de ville, toits et repères (vérifié le 2026-12-05, ADR 0027)
+
+- Empreinte d'un rendu sans changement: page de l'Atelier neuve par Playwright, `shaderSource` et `compileShader` enveloppés par `addInitScript`; hacher la source traduite (`WEBGL_debug_shaders.getTranslatedShaderSource`), pas la source brute: un bloc `#ifdef` ajouté change la source brute sans changer le programme compilé. Deux pages neuves du même code peuvent rendre deux images différentes (phase d'animation, 1,4 à 2,5 % de points): chercher une paire identique sur plusieurs passages plutôt que conclure d'un seul écart.
+- Caméra orthographique à 50 degrés: l'emprise au sol d'un immeuble se projette plus haut que sa façade (profondeur x sin 50 contre hauteur x cos 50). Une dalle sombre à l'aplomb de l'emprise suffit donc à remplir tout l'intérieur d'un immeuble effacé; la dessiner en dernier dans le dernier appel des bâtiments (le volume plein la cache au test de profondeur).
+- Ce qui est posé sur un toit (souches, faîtage, édicule) doit être dans la partie effaçable du toit, pas des murs: sinon une souche fondue flotte sur un toit resté plein.
+- Une base de gabarit partagée entre lieux (`quai` existe à Aubrune) ne peut pas changer de sens par défaut: un repère de ville qui reprend un nom existant se déclare par un champ explicite (`hauteur`), sinon `pnpm lieu aubrune --verifier` le dit.
+- Le relief (`relief.ts`) retire les bâtiments sans porte des tuiles et les dessine en dalles: une plate-forme plus haute se fait par une nature de sol à son niveau (`quai-ville-<cm>`), pas par une boîte posée dessus (les pieds s'y enfonceraient).
+- Les grands lieux dessinent un volume provisoire pour chaque repère de la carte (`landmarks`) qui n'a pas de bâtiment: une tour déclarée en forme doit être reconnue par `landmarkShown`, sinon deux pignons croisés sortent de son toit.

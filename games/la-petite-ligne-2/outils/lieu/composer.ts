@@ -6,7 +6,7 @@
  * contrôles et les dessins lisent ce plan composé; personne ne le retouche.
  */
 import { enLigne } from './format.ts';
-import { formeVille } from './immeubles.ts';
+import { formeRepere, formeVille } from './immeubles.ts';
 import { aire, arrondi, dans, somme, type Point } from './geometrie.ts';
 import { ErreurPlan, type Interieur, type MeubleDehors, type PlanSource } from './schema.ts';
 import type { Contexte } from './source.ts';
@@ -346,12 +346,12 @@ export function composer(src: PlanSource, ctx: Contexte): PlanCompose {
             ...b.fumee,
             ...(b.fumee.quand === undefined ? {} : { when: nommee(b.fumee.quand) }),
           };
-    const ville = formeVille(b.gabarit);
+    const ville = formeVille(b.gabarit)?.forme ?? formeRepere(b.gabarit);
     const gabarit = {
       ...b.gabarit,
       ...(b.gabarit.base === 'fiche' ? { base: `batiments/${fiche}.json` } : {}),
-      // Immeuble de ville (ADR 0027): la forme que la carte reçoit, défauts compris.
-      ...(ville === null ? {} : { ville: ville.forme }),
+      // Immeuble de ville ou repère (ADR 0027): la forme que la carte reçoit, défauts compris.
+      ...(ville === null ? {} : { ville }),
       largeur: l,
       profondeur: h,
       ...(porte === null

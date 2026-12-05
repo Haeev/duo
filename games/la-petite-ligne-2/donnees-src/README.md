@@ -20,10 +20,18 @@ Le plan est la source de `donnees/lieux/<lieu>/plan.json` (plan composé), `cart
 
 1. Copier la ligne de `_gabarits/immeuble.jsonc` dans `dehors/batiments.json`, sans les commentaires.
 2. Remplir `id`, `nom`, `rect`, `porte` (où se peint la porte cochère), `noeud`, `qui`, `raison`.
-3. `gabarit`: `"base": "immeuble"`, `niveaux` (1 à 8, rez-de-chaussée compris), `corniche` (m: 4,2 m de rez-de-chaussée, puis les étages).
-4. Facultatif: `toit` (`deux-pans` par défaut, `zinc`, `terrasse`), `facades` (une à quatre variantes parmi `pierre-blonde`, `pierre-grise`, `brique`, `enduit-ocre`; toutes par défaut), réparties par lots d'environ 14 m le long des faces.
+3. `gabarit`: `"base": "immeuble"`, `niveaux` (1 à 10, rez-de-chaussée compris), `corniche` (m: 4,2 m de rez-de-chaussée, puis les étages).
+4. Facultatif: `toit` (`deux-pans` par défaut; `zinc`: croupe à joints debout, faîtage, souches de brique au droit des murs mitoyens, tabatières; `terrasse`: acrotère, gravillon, édicule d'escalier et lanterneau), `facades` (une à quatre variantes parmi `pierre-blonde`, `pierre-grise`, `brique`, `enduit-ocre`; toutes par défaut), réparties par lots d'environ 14 m le long des faces, `rdc` (`commerces` par défaut; `edifice`: grandes baies et porte monumentale, une seule variante).
 5. `pnpm lieu <lieu>`, puis regarder: `pnpm atelier voir <lieu> --vue jeu --cible x,y` (de jour et à `--heure 22:00`: les fenêtres s'allument dans la texture).
 6. Une variante neuve: une entrée dans `FACADE_STYLES` (`src/donnees/schemas/immeubles.ts`) et dans `FACADE_LOOKS` (`src/rendu/lieu/reglages-immeubles.ts`); l'atlas se repeint seul (`src/rendu/lieu/facades-peintes.ts`). Test court: `tests/rendu/immeubles.test.ts`.
+
+### Recette: ajouter un repère de ville (tour d'horloge, kiosque, quai)
+
+1. Copier la ligne de `_gabarits/repere.jsonc` dans `dehors/batiments.json`, sans les commentaires.
+2. Remplir `id`, `nom`, `rect`, `porte` (`null` pour un quai), `noeud`, `qui`, `raison`.
+3. `gabarit`: `"base"` vaut `tour`, `kiosque` ou `quai`; `hauteur` en m (tour 20 à 80, 50 par défaut; kiosque 3 à 6, 4 par défaut; quai 0,2 à 1,2, obligatoire: `0.55` pour un quai de gare de ville, sans elle le quai reste la plate-forme basse d'un quai de village). Une tour accepte aussi `corniche` pour sa hauteur.
+4. `pnpm lieu <lieu>`, puis regarder: `pnpm atelier voir <lieu> --vue jeu --cible x,y` (de jour, et à `--heure 22:00`: les cadrans s'allument et donnent l'heure du jeu).
+5. Réglages de forme et de teinte: `LANDMARK_SETTINGS` (`src/rendu/lieu/reglages-immeubles.ts`). Test court: `tests/rendu/reperes-ville.test.ts`.
 
 ### Recette: ajouter un verrou d'histoire (un obstacle visible qui barre un passage)
 

@@ -24,7 +24,7 @@
   "gabarit": {
     // "immeuble" avec des niveaux et une corniche: façades peintes. Sans eux: volume de maison.
     "base": "immeuble",
-    // Niveaux, rez-de-chaussée compris: 1 à 8 dessinés (au-delà, le dessin s'arrête à 8 et
+    // Niveaux, rez-de-chaussée compris: 1 à 10 dessinés (au-delà, le dessin s'arrête à 10 et
     // `pnpm lieu` le dit). Rez-de-chaussée de 4,2 m, les étages se partagent le reste.
     "niveaux": 5,
     // Hauteur de la corniche (m), de 3 à 40: 4,2 + 4 étages de 3,2 = 17.
@@ -34,6 +34,10 @@
     // Facultatif: une à quatre variantes, réparties lot par lot le long des faces (toutes par
     // défaut): "pierre-blonde", "pierre-grise", "brique", "enduit-ocre".
     "facades": ["pierre-blonde", "brique"],
+    // Facultatif: le rez-de-chaussée. "commerces" (le défaut): vitrines et portes d'immeuble;
+    // "edifice": grandes baies en plein cintre et porte monumentale à la place de la porte du plan,
+    // une seule variante de façade (la première) sur tout le bâtiment (siège, banque, mairie).
+    "rdc": "commerces",
     "note": "ce qui ne se dit pas dans les champs (une enseigne, un balcon remarquable)"
   }
 }

@@ -1,0 +1,36 @@
+// GABARIT: un repère de ville (ADR 0027): tour d'horloge, kiosque à journaux ou quai. Forme de
+// prototype dessinée par le rendu, en attendant son modèle (artiste 3D).
+// Ajouter: copier la ligne ci-dessous dans "batiments" de donnees-src/lieux/<lieu>/plan/dehors/batiments.json
+// (un élément par ligne), retirer les commentaires, remplir. Recette: donnees-src/README.md
+// (« Recette: ajouter un repère de ville »). Schéma: outils/lieu/schema.ts et outils/lieu/immeubles.ts.
+{
+  // Identifiant: il ne change plus (les sauvegardes le citent).
+  "id": "exemple-tour",
+  "nom": "la tour d'exemple",
+  // Emprise vue du dessus: x, y du coin nord-ouest, largeur (est), profondeur (sud), en mètres.
+  // Tour: le fût carré (5 à 8,5 m de côté) se centre dans l'emprise; une emprise plus longue
+  // que le fût reçoit un socle d'un niveau (le hall au pied de la tour). Kiosque: 3 à 4 m de
+  // côté. Quai: la plate-forme entière, sa longueur le long des voies.
+  "rect": [10, 10, 9, 14],
+  // La porte (null pour un quai: on y monte de plain-pied par ses bouts).
+  "porte": [14.5, 24],
+  "noeud": "descente",
+  "qui": "l'horloge de la place, son carillon",
+  // Pourquoi ici, dans ce sens, à cette taille.
+  "raison": "la tour se voit de toutes les rues qui mènent à la place: elle sert de repère",
+  "acte": 1,
+  "ancien": null,
+  "interieur": null,
+  "sur_rail": null,
+  "gabarit": {
+    // "tour" (horloge à quatre cadrans peints, à l'heure du jeu, éclairés la nuit; toit en
+    // pavillon et épi), "kiosque" (caisse, affiches, toit en pavillon) ou "quai" (plate-forme de
+    // dalles, nez de quai en pierre claire, sans toit).
+    "base": "tour",
+    // Hauteur totale (m). Tour: 20 à 80 (50 par défaut, épi compris); kiosque: 3 à 6 (4 par
+    // défaut). Quai: 0,2 à 1,2, OBLIGATOIRE (0,55 pour un quai de gare de ville): un quai sans
+    // hauteur reste la plate-forme basse d'un quai de village (la halte d'Aubrune).
+    "hauteur": 50,
+    "note": "ce qui ne se dit pas dans les champs (le carillon, l'ombre portée sur la place)"
+  }
+}

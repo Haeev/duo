@@ -392,12 +392,13 @@ export class TiledPlace {
             ),
           );
     const buildings = buildingsByTile(map, settings);
-    // Sol en relief: une plateforme (le quai) est faite de dalles et de bordures, plus d'une boîte.
+    // Sol en relief: une plateforme (le quai, et le quai de ville déclaré, monté à sa hauteur par
+    // le relief) est faite de dalles et de bordures, plus d'une boîte.
     if (this.relief !== null)
       for (const [tile, list] of buildings)
         buildings.set(
           tile,
-          list.filter((shape) => shape.doorSide !== null),
+          list.filter((shape) => shape.doorSide !== null && shape.landmark !== 'quai'),
         );
     const models = new Map<number, ModeledBuilding[]>();
     const sheets = delivered === null ? null : gameLightSheets(delivered.place);
@@ -911,6 +912,12 @@ export class TiledPlace {
     const reach = this.settings.landmark.sameAs;
     for (const o of this.obstacles)
       if (x > o.x0 - reach && x < o.x1 + reach && y > o.z0 - reach && y < o.z1 + reach) return true;
+    // Un bâtiment de ville déclaré (tour d'horloge, immeuble) dessine déjà son volume.
+    for (const building of Object.values(this.map.buildings ?? {})) {
+      const { rect } = building;
+      if (building.form !== undefined && x >= rect.x && x <= rect.x + rect.w)
+        if (y >= rect.y && y <= rect.y + rect.h) return true;
+    }
     const delivered = this.delivered;
     if (this.ink === null || delivered === null) return false;
     for (const [id, building] of Object.entries(this.map.buildings ?? {})) {

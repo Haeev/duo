@@ -319,32 +319,55 @@ export class Relief {
     const lookOf = new Uint8Array(n);
     lookOf.set(field.cells.subarray(0, n));
 
-    // Plateformes (bâtiments sans porte): leur emprise prend la nature du quai.
-    const platforms = Object.values(map.buildings ?? {}).filter((b) => b.door === null);
-    if (platforms.length > 0) {
-      let code = names.indexOf(settings.platformNature);
+    // Plateformes (bâtiments sans porte): leur emprise prend la nature du quai. Un quai déclaré
+    // en repère de ville (forme `quai`, ADR 0027) monte à sa hauteur: une nature à lui par
+    // hauteur (`quai-ville-<cm>`), même dalle et même nez de quai que le quai, autre niveau.
+    const platforms = Object.values(map.buildings ?? {}).filter(
+      (b) => b.door === null || b.form?.kind === 'quai',
+    );
+    const platformLevels = new Map<string, number>();
+    const natureOf = (b: (typeof platforms)[number]): string => {
+      if (b.form?.kind !== 'quai' || !('height' in b.form)) return settings.platformNature;
+      const name = `${settings.platformNature}-ville-${String(Math.round(b.form.height * 100))}`;
+      platformLevels.set(name, b.form.height);
+      return name;
+    };
+    for (const b of platforms) {
+      const nature = natureOf(b);
+      let code = names.indexOf(nature);
       if (code < 0) {
-        const like = looks[names.indexOf('rue')] ?? looks[0];
+        // Un quai de ville prend la teinte du quai s'il y en a un, sinon celle de la rue.
+        const like =
+          (nature === settings.platformNature
+            ? undefined
+            : looks[names.indexOf(settings.platformNature)]) ??
+          looks[names.indexOf('rue')] ??
+          looks[0];
         if (like !== undefined) {
           code = names.length;
-          names.push(settings.platformNature);
+          names.push(nature);
           looks.push(like);
         }
       }
-      if (code >= 0)
-        for (const { rect } of platforms)
+      if (code >= 0) {
+        const { rect } = b;
+        for (
+          let y = Math.max(0, Math.floor(rect.y));
+          y < Math.min(this.height, rect.y + rect.h);
+          y++
+        )
           for (
-            let y = Math.max(0, Math.floor(rect.y));
-            y < Math.min(this.height, rect.y + rect.h);
-            y++
+            let x = Math.max(0, Math.floor(rect.x));
+            x < Math.min(this.width, rect.x + rect.w);
+            x++
           )
-            for (
-              let x = Math.max(0, Math.floor(rect.x));
-              x < Math.min(this.width, rect.x + rect.w);
-              x++
-            )
-              lookOf[y * this.width + x] = code;
+            lookOf[y * this.width + x] = code;
+      }
     }
+    const platformProfile = settings.profiles[settings.platformNature];
+    const raised = new Map<string, ReliefProfile>();
+    for (const [name, level] of platformLevels)
+      if (platformProfile !== undefined) raised.set(name, { ...platformProfile, level });
 
     // Un profil par nature (son nom, sinon sa surface); les profils identiques n'en font qu'un.
     const distinct: ReliefProfile[] = [];
@@ -353,7 +376,9 @@ export class Relief {
       const profile =
         look?.hidden === true
           ? settings.hidden
-          : (settings.profiles[name] ?? settings.bySurface[look?.surface ?? 'herbe']);
+          : (settings.profiles[name] ??
+            raised.get(name) ??
+            settings.bySurface[look?.surface ?? 'herbe']);
       let at = distinct.indexOf(profile);
       if (at < 0) {
         check(name, profile);
@@ -381,7 +406,7 @@ export class Relief {
         distinct.push(seat);
       }
       for (const b of Object.values(map.buildings ?? {})) {
-        if (b.door === null) continue;
+        if (b.door === null || b.form?.kind === 'quai') continue;
         const { rect } = b;
         for (
           let y = Math.max(0, Math.floor(rect.y));

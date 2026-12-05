@@ -36,7 +36,13 @@ import {
 import type { Ambiance, Surfaces } from './ambiances';
 import { AUX_GLSL } from './contour';
 import { GROUND_SHIFT_SPAN } from '../lieu/reglages-lisieres';
-import { CITY_SETTINGS, FACADE_ROWS } from '../lieu/reglages-immeubles';
+import {
+  CITY_SETTINGS,
+  EDIFICE_SHIFT,
+  FACADE_ROWS,
+  LANDMARK_SETTINGS,
+  PAINTED_KIND,
+} from '../lieu/reglages-immeubles';
 import { RELIEF_SETTINGS } from '../lieu/reglages-relief';
 import {
   fireBeat,
@@ -1396,32 +1402,149 @@ uniform vec4 uFacadeAtlas;
 flat in vec4 vFacade;
 flat in vec2 vFacadeKey;
 in float vFacadeU;
+// Heure du jeu (minutes depuis minuit, dans x): les aiguilles des cadrans peints.
+uniform vec4 uClock;
+// Trait d'une bande de largeur w (unités de d) sur une distance d, adouci sur un point (px).
+float paintLine(float d, float w, float px) {
+  return 1.0 - smoothstep(w * 0.5 - px * 0.5, w * 0.5 + px * 0.5, d);
+}
+// Distance d'un point au segment de l'origine à b.
+float segmentDistance(vec2 p, vec2 b) {
+  float h = clamp(dot(p, b) / dot(b, b), 0.0, 1.0);
+  return length(p - b * h);
+}
+// Pan de zinc: bandes de ${CITY_SETTINGS.zinc.seam.toFixed(2)} m dans le sens de la pente, un joint debout
+// entre deux (trait sombre côté ombre, filet clair côté jour), une teinte à peine changeante d'une
+// bande à l'autre, et de loin en loin une tabatière. Aucune lecture de texture. Les joints
+// s'effacent vers la teinte moyenne quand une bande tient en moins de quelques points.
+vec3 zincPaint(float pxBand, float pxSlope, out float ink) {
+  float s = vFacadeU / ${CITY_SETTINGS.zinc.seam.toFixed(3)};
+  float k = floor(s);
+  float f = fract(s);
+  float seed = vFacade.w;
+  float slope = clamp((vWorld.y - vFacade.y) / max(vFacade.z - vFacade.y, 0.01), 0.0, 1.0);
+  vec3 c = vColor * (1.0 + (cellHash(vec2(k * 1.13, seed * 91.0 + 3.0)) - 0.5) * ${(CITY_SETTINGS.zinc.sheetTone * 2).toFixed(3)});
+  float show = 1.0 - smoothstep(0.12, 0.3, pxBand);
+  float w = ${CITY_SETTINGS.zinc.seamPx.toFixed(2)} * pxBand;
+  float seam = paintLine(min(f, 1.0 - f), w, pxBand);
+  float glint = paintLine(abs(f - w * 1.6), w, pxBand);
+  c = mix(c, c * 1.16, glint * show * 0.6);
+  ink = seam * show * ${CITY_SETTINGS.zinc.seamInk.toFixed(2)};
+  if (seed >= 0.0
+      && cellHash(vec2(k * 2.71 + 5.0, seed * 37.0)) < ${CITY_SETTINGS.zinc.skylight.share.toFixed(3)}) {
+    // Tabatière: un châssis vitré couché dans la bande, cadre au trait.
+    float m = 0.5 - ${(CITY_SETTINGS.zinc.skylight.width / CITY_SETTINGS.zinc.seam / 2).toFixed(3)};
+    float from = ${CITY_SETTINGS.zinc.skylight.from.toFixed(3)};
+    float to = ${CITY_SETTINGS.zinc.skylight.to.toFixed(3)};
+    float inside = step(m, f) * step(f, 1.0 - m) * step(from, slope) * step(slope, to);
+    float edge = max(paintLine(min(abs(f - m), abs(f - 1.0 + m)), pxBand * 1.5, pxBand) * step(from, slope) * step(slope, to),
+      paintLine(min(abs(slope - from), abs(slope - to)), pxSlope * 1.5, pxSlope) * step(m, f) * step(f, 1.0 - m));
+    c = mix(c, ${vec3Of(CITY_SETTINGS.zinc.skylight.glass)}, inside);
+    ink = max(ink, edge * show);
+  }
+  return c;
+}
+// Dalle de gravillon: un tirage par grain, quelques grains sombres, une ondulation large; fondu
+// vers la teinte moyenne quand un grain tient en moins d'un point.
+vec3 gravelPaint(float pxGrain) {
+  vec2 g = vWorld.xz / ${CITY_SETTINGS.terrace.gravel.grain.toFixed(3)};
+  float h = cellHash(floor(g) + vFacade.w * 17.0);
+  float show = 1.0 - smoothstep(0.5, 1.0, pxGrain);
+  float tone = (h - 0.5) * ${(CITY_SETTINGS.terrace.gravel.tone * 2).toFixed(3)} - step(1.0 - ${CITY_SETTINGS.terrace.gravel.dark.toFixed(3)} * 0.25, h) * 0.18;
+  float wide = (valueNoise(vWorld.xz * 0.35) - 0.5) * 0.08;
+  return vColor * (1.0 + tone * show + wide);
+}
+// Face d'une tour d'horloge: assises de pierre, chaînes d'angle, et le cadran (pourtour de pierre,
+// cadran clair cerclé, douze index, deux aiguilles à l'heure du jeu). « lit »: le cadran s'allume
+// la nuit, pas les aiguilles.
+vec3 towerPaint(float pxU, float pxY, out float ink, out float lit) {
+  float u = vFacadeU;
+  float y = vWorld.y;
+  float width = vFacadeKey.x;
+  float course = ${LANDMARK_SETTINGS.tower.course.toFixed(3)};
+  float row = floor(y / course);
+  vec3 c = vColor;
+  // Chaînes d'angle: un bloc long, un bloc court, d'une assise à l'autre.
+  float quoin = mix(0.75, 0.45, mod(row, 2.0));
+  float corner = max(step(u, quoin), step(width - quoin, u));
+  c = mix(c, ${vec3Of(LANDMARK_SETTINGS.tower.trim)}, corner);
+  ink = paintLine(abs(fract(y / course + 0.5) - 0.5) * course, 0.02, pxY) * 0.35;
+  ink = max(ink, corner * paintLine(min(abs(u - quoin), abs(width - quoin - u)), 0.025, pxU) * 0.6);
+  vec2 p = vec2(u - width * 0.5, y - vFacade.y);
+  float r = length(p);
+  float R = vFacade.z;
+  float px = max(pxU, pxY);
+  lit = 0.0;
+  if (r < R * 1.22 + px) {
+    float surround = 1.0 - smoothstep(R * 1.2 - px, R * 1.2 + px, r);
+    c = mix(c, ${vec3Of(LANDMARK_SETTINGS.tower.trim)}, surround);
+    float face = 1.0 - smoothstep(R - px, R + px, r);
+    c = mix(c, ${vec3Of(LANDMARK_SETTINGS.tower.dial.face)}, face);
+    float ring = paintLine(abs(r - R), R * 0.07, px) + paintLine(abs(r - R * 1.2), R * 0.035, px);
+    float a = atan(p.x, p.y);
+    float tick = abs(fract(a / 0.5235988 + 0.5) - 0.5) * 0.5235988 * r;
+    float ticks = paintLine(tick, R * 0.06, px) * step(R * 0.74, r) * step(r, R * 0.9);
+    float minutes = mod(uClock.x, 720.0);
+    float ha = minutes / 720.0 * 6.2831853;
+    float ma = mod(uClock.x, 60.0) / 60.0 * 6.2831853;
+    float hands = max(paintLine(segmentDistance(p, vec2(sin(ha), cos(ha)) * R * 0.52), R * 0.09, px),
+      paintLine(segmentDistance(p, vec2(sin(ma), cos(ma)) * R * 0.8), R * 0.055, px));
+    float pen = clamp(max(max(ring, ticks), hands), 0.0, 1.0);
+    c = mix(c, ${vec3Of(LANDMARK_SETTINGS.tower.dial.hands)}, pen * face);
+    ink = max(ink, ring);
+    lit = face * (1.0 - pen) * uWindowGlow.a;
+  }
+  return c;
+}
 // Couleur peinte du point d'une façade: la travée et l'étage où il tombe choisissent la case de
 // l'atlas (vitrine ou porte au rez-de-chaussée, balcon au premier, étage courant au-dessus); une
 // seule lecture. « lit »: 1 sur une vitre allumée (masque de l'atlas, tirage par fenêtre).
-vec3 facadePaint(out float lit) {
-  float bay = vFacade.w;
+// « ink »: trait peint hors atlas (joints du zinc, cadran), mêlé à l'encre comme celui des couches.
+// Les autres natures (zinc, gravillon, tour, aplat) se peignent sans lire l'atlas.
+vec3 facadePaint(out float lit, out float ink) {
+  lit = 0.0;
+  ink = 0.0;
+  float bay = max(vFacade.w, 0.01);
   float s = vFacadeU / bay;
   float nb = floor(s);
   float y = vWorld.y;
-  float ground = vFacade.y;
-  float storey = vFacade.z;
+  float ground = max(vFacade.y, 0.01);
+  float storey = max(vFacade.z, 0.01);
+  float tall = y < ground ? ground : storey;
+  // Dérivées prises hors des branches, sur des coordonnées continues.
+  vec2 cont = vec2(s, y / tall) / uFacadeAtlas.xy;
+  vec2 contDx = dFdx(cont);
+  vec2 contDy = dFdy(cont);
+  float pxU = fwidth(vFacadeU);
+  float pxY = fwidth(y);
+  float pxGrain = length(fwidth(vWorld.xz)) / ${CITY_SETTINGS.terrace.gravel.grain.toFixed(3)};
+  float slope = (y - vFacade.y) / max(vFacade.z - vFacade.y, 0.01);
+  float pxSlope = fwidth(slope);
+  float kind = vFacade.x;
+  if (kind < ${(PAINTED_KIND.plain + 0.5).toFixed(1)}) return vColor;
+  if (kind < ${(PAINTED_KIND.tower + 0.5).toFixed(1)}) return towerPaint(pxU, pxY, ink, lit);
+  if (kind < ${(PAINTED_KIND.gravel + 0.5).toFixed(1)}) return gravelPaint(pxGrain);
+  if (kind < ${(PAINTED_KIND.zinc + 0.5).toFixed(1)})
+    return zincPaint(pxU / ${CITY_SETTINGS.zinc.seam.toFixed(3)}, pxSlope, ink);
+  float edifice = step(${(EDIFICE_SHIFT - 0.5).toFixed(1)}, kind);
+  float column = kind - edifice * ${EDIFICE_SHIFT.toFixed(1)};
   float level = y < ground ? 0.0 : 1.0 + floor((y - ground) / storey);
   float t = y < ground ? y / ground : fract((y - ground) / storey);
-  float tall = y < ground ? ground : storey;
   float row = ${String(FACADE_ROWS.floor)}.0;
   if (level < 0.5) {
     // Rez-de-chaussée: la travée de la porte du bâtiment, et quelques autres tirées, sont des
-    // portes d'immeuble; les autres, des vitrines.
+    // portes d'immeuble; les autres, des vitrines. Un édifice: porte monumentale à la porte,
+    // grandes baies ailleurs.
     float doorBay = vFacadeKey.x < 0.0 ? -10.0 : floor(vFacadeKey.x / bay);
-    float entry = max(step(abs(nb - doorBay), 0.5), step(cellHash(vec2(nb * 3.7 + 1.0, vFacadeKey.y * 97.0)), ${CITY_SETTINGS.entryShare.toFixed(3)}));
+    float atDoor = step(abs(nb - doorBay), 0.5);
+    float entry = max(atDoor, step(cellHash(vec2(nb * 3.7 + 1.0, vFacadeKey.y * 97.0)), ${CITY_SETTINGS.entryShare.toFixed(3)}));
     row = entry > 0.5 ? ${String(FACADE_ROWS.entry)}.0 : ${String(FACADE_ROWS.shop)}.0;
+    if (edifice > 0.5)
+      row = atDoor > 0.5 ? ${String(FACADE_ROWS.portal)}.0 : ${String(FACADE_ROWS.hall)}.0;
   } else if (level < 1.5) row = ${String(FACADE_ROWS.balcony)}.0;
   vec2 cell = clamp(vec2(fract(s), t), vec2(uFacadeAtlas.z), vec2(1.0 - uFacadeAtlas.z));
-  vec2 uv = (vec2(vFacade.x, row) + cell) / uFacadeAtlas.xy;
-  // Dérivées prises sur des coordonnées continues: pas de saut de niveau aux bords des cases.
-  vec2 cont = vec2(s, y / tall) / uFacadeAtlas.xy;
-  vec4 texel = textureGrad(uFacades, uv, dFdx(cont), dFdy(cont));
+  vec2 uv = (vec2(column, row) + cell) / uFacadeAtlas.xy;
+  vec4 texel = textureGrad(uFacades, uv, contDx, contDy);
   float pick = cellHash(vec2(nb * 1.31 + vFacadeKey.y * 53.0, level * 7.13 + vFacadeKey.y * 11.0));
   lit = step(0.5, texel.a) * step(pick, uFacadeAtlas.w * uWindowGlow.a);
   return texel.rgb;
@@ -1597,10 +1720,17 @@ void main() {
     tuv /= ${TILE_METRES.toFixed(1)};
     float leafy = step(2.5, kind) * step(kind, 3.5);
     #ifdef FACADE
-      // Façade peinte: couleur, traits et vitres viennent de l'atlas; ni trait ni tache de couche.
+      // Façade peinte: couleur, traits et vitres viennent de l'atlas (ou du nuanceur, pour le
+      // zinc, le gravillon, la tour); ni tache de couche. L'ombre des façades et des toits peints
+      // garde une part de ses hachures et de ses noirs: l'atlas porte déjà ses traits, l'encre
+      // pleine en rajoutait jusqu'à les noyer.
       float facadeLit = 0.0;
-      base = facadePaint(facadeLit);
-      vec4 drawn = vec4(0.0, 0.0, 0.5, 0.5);
+      float facadeInk = 0.0;
+      base = facadePaint(facadeLit, facadeInk);
+      vec4 drawn = vec4(facadeInk / max(uDetail.x, 0.25), 0.0, 0.5, 0.5);
+      inkGain *= abs(vFacade.x - (${PAINTED_KIND.zinc.toFixed(1)})) < 0.5
+        ? ${CITY_SETTINGS.roofInkShare.toFixed(3)}
+        : ${CITY_SETTINGS.inkShare.toFixed(3)};
     #else
       vec4 drawn = texture(uLayers, vec3(tuv, layer));
     #endif

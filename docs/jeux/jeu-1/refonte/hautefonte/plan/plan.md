@@ -73,6 +73,107 @@ rsvg-convert plan-prototype.svg -o plan-prototype.png
   2. La face **sud** et la face **ouest** sont vues de face: elles portent la hauteur de la ville, **5 niveaux**, **6** sur une place, le boulevard ou l'eau (Quais: 4 et 5, la brique est plus basse).
   3. Un coin prend la face la plus basse des deux, sauf choix écrit (la tour d'angle de la Cité, qui porte le balcon du cinquième).
   4. Une rue principale a **14 m**, une secondaire de la Gare et des Arcades **12 m**: une rue de 14 m bordée au sud de 4 niveaux garde 5,8 m de chaussée visible, le trottoir nord et les portes du côté nord, qui regardent la caméra.
+- **Toits et façades** (ADR 0027, écrits par le script dans `gabarit.toit` et `gabarit.facades` de chaque corps):
+  1. **Toit**: « zinc » (faible pente, la ville de rapport) pour les immeubles de rapport, les bureaux de la Compagnie et le siège; « terrasse » (acrotère) pour le dépôt des trams, la halle, la Cité de brique, la rampe du viaduc et tout bâtiment à rez-de-chaussée industriel (ateliers, entrepôts): des volumes de service, plats, que l'on couvre sans pente.
+  2. **Variantes, une règle urbaine par rue**: la **pierre blonde** (celle de la falaise) sur la place et le boulevard, les façades que la ville montre; la **pierre grise** pour la Compagnie (rue de la Compagnie, siège, bureaux, objets trouvés, rampe) et les édifices publics; la **brique** pour les cités ouvrières, les dépôts et les ateliers (la Cité, le dépôt des trams, les Quais); l'**enduit ocre** dans les rues secondaires (le moins cher, le plus répandu). Chaque corps reçoit 1 à 3 variantes, la principale d'abord, les autres tirées de la palette de sa rue (la brique voisine de la pierre grise de la Compagnie, la pierre grise sur le boulevard: banques et assurances).
+  3. **Jamais deux corps voisins identiques**: sur une même rue et du même côté, les corps se suivent dans l'ordre et prennent tour à tour l'ensemble {1re, 2e}, {1re, 2e, 3e}, {1re, 3e}; le script contrôle que deux voisins n'ont jamais le même ensemble (erreur sinon).
+  4. **Habillage des bordures** (`bordures.rendus`): `grille` (grille de fer de la Compagnie sur le quai 9 bis, le quai 9, la cour du siège et l'emprise des voies), `cloture` (palissade de chantier de Belair au bout des rues). Le `mur` (mur de soutènement de la rue Neuve) et la clôture du dépôt des locomotives sont hors du cadre du prototype: ils seront déclarés avec les Arcades et le dépôt.
+  5. **Rues**: les arêtes de rue de `chemins.json` portent `largeur` (chaussée) et `trottoir` (de chaque côté): boulevard 14 + 2 x 3 = 20 m, rues de 14 m 8 + 2 x 3, rues de 12 m 6 + 2 x 3.
+
+<!-- genere:facades:debut -->
+| Rue (côté) | Corps, du sud-ouest au nord-est | Toit | Variantes de façade |
+|---|---|---|---|
+| rue des Aiguilleurs, face est | g-aiguilleurs-o (4 niv.) | zinc | enduit-ocre, pierre-blonde |
+| rue des Aiguilleurs, face est | g-terminus-1 (4 niv.) | zinc | enduit-ocre, pierre-blonde, brique |
+| rue des Aiguilleurs, face est | g-lampistes-1 (4 niv.) | zinc | enduit-ocre, brique |
+| rue des Aiguilleurs, face ouest | g-aiguilleurs-e (5 niv.) | zinc | enduit-ocre, pierre-blonde |
+| rue des Aiguilleurs, face ouest | g-terminus-2 (5 niv.) | zinc | enduit-ocre, pierre-blonde, brique |
+| rue des Aiguilleurs, face ouest | g-lampistes-2 (5 niv.) | zinc | enduit-ocre, brique |
+| autre, face est | a-chardon-e (5 niv.) | zinc | enduit-ocre, pierre-blonde |
+| autre, face est | a-chardon-s (5 niv.) | zinc | enduit-ocre, pierre-blonde, brique |
+| autre, face est | puces (5 niv.) | zinc | enduit-ocre, brique |
+| autre, face est | q-entrepots-1 (4 niv.) | terrasse | brique, enduit-ocre, pierre-grise |
+| autre, face est | q-entrepots-2 (4 niv.) | terrasse | brique, pierre-grise |
+| autre, face est | q-ecluse-n (4 niv.) | terrasse | brique, enduit-ocre |
+| autre, face est | q-ecluse (4 niv.) | terrasse | brique, enduit-ocre, pierre-grise |
+| autre, face est | cite (4 niv.) | terrasse | brique, pierre-grise |
+| autre, face est | q-entrepots-3 (4 niv.) | terrasse | brique, enduit-ocre |
+| autre, face est | q-tete-de-pont (4 niv.) | zinc | brique, enduit-ocre, pierre-grise |
+| autre, face nord | a-belair (5 niv.) | zinc | enduit-ocre, pierre-blonde |
+| autre, face nord | a-neuve-o (5 niv.) | zinc | enduit-ocre, pierre-blonde, brique |
+| autre, face nord | q-entrepots-1 (4 niv.) | terrasse | brique, pierre-grise |
+| autre, face nord | q-entrepots-2 (4 niv.) | terrasse | brique, enduit-ocre |
+| autre, face nord | maison-tramways (5 niv.) | zinc | pierre-grise, brique, pierre-blonde |
+| autre, face nord | q-tannerie (4 niv.) | terrasse | brique, pierre-grise |
+| autre, face nord | q-halle (4 niv.) | zinc | brique, enduit-ocre |
+| autre, face ouest | a-cabaret (5 niv.) | zinc | enduit-ocre, pierre-blonde |
+| autre, face ouest | halles (2 niv.) | terrasse | brique, enduit-ocre, pierre-grise |
+| autre, face ouest | a-fontaine (5 niv.) | zinc | enduit-ocre, brique |
+| autre, face ouest | a-neuve-o (5 niv.) | zinc | enduit-ocre, pierre-blonde |
+| autre, face ouest | q-entrepots-1 (4 niv.) | terrasse | brique, enduit-ocre, pierre-grise |
+| autre, face ouest | q-entrepots-2 (4 niv.) | terrasse | brique, pierre-grise |
+| autre, face ouest | hotel-voyageurs (5 niv.) | zinc | enduit-ocre, pierre-blonde |
+| autre, face ouest | q-imprimerie (5 niv.) | terrasse | brique, enduit-ocre, pierre-grise |
+| autre, face ouest | maison-tramways (5 niv.) | zinc | pierre-grise, pierre-blonde |
+| autre, face ouest | g-aiguilleurs-o (5 niv.) | zinc | enduit-ocre, pierre-blonde |
+| autre, face ouest | q-bains (5 niv.) | zinc | brique, enduit-ocre, pierre-grise |
+| autre, face ouest | g-terminus-1 (5 niv.) | zinc | enduit-ocre, brique |
+| autre, face ouest | g-terminus-3 (4 niv.) | zinc | enduit-ocre, pierre-blonde |
+| autre, face ouest | q-entrepots-3 (4 niv.) | terrasse | brique, enduit-ocre, pierre-grise |
+| autre, face ouest | q-halle (4 niv.) | zinc | brique, pierre-grise |
+| autre, face ouest | g-lampistes-1 (5 niv.) | zinc | enduit-ocre, pierre-blonde |
+| autre, face ouest | q-tete-de-pont (5 niv.) | zinc | brique, enduit-ocre, pierre-grise |
+| autre, face sud | a-cabaret (5 niv.) | zinc | enduit-ocre, pierre-blonde |
+| autre, face sud | a-escaliers (5 niv.) | zinc | enduit-ocre, pierre-blonde, brique |
+| autre, face sud | q-entrepots-3 (4 niv.) | terrasse | brique, pierre-grise |
+| autre, face sud | q-halle (4 niv.) | zinc | brique, enduit-ocre |
+| autre, face sud | g-lampistes-1 (5 niv.) | zinc | enduit-ocre, pierre-blonde, brique |
+| autre, face sud | g-lampistes-2 (5 niv.) | zinc | enduit-ocre, brique |
+| autre, face sud | g-lampistes-3 (5 niv.) | zinc | enduit-ocre, pierre-blonde |
+| autre, face sud | g-lampistes-4 (5 niv.) | zinc | enduit-ocre, pierre-blonde, brique |
+| autre, face sud | q-tete-de-pont (4 niv.) | zinc | brique, pierre-grise |
+| boulevard de la Mirande, face est | hotel-voyageurs (4 niv.) | zinc | pierre-blonde, pierre-grise |
+| boulevard de la Mirande, face est | g-terminus-3 (4 niv.) | zinc | pierre-blonde, pierre-grise, enduit-ocre |
+| boulevard de la Mirande, face est | g-lampistes-3 (4 niv.) | zinc | pierre-blonde, enduit-ocre |
+| boulevard de la Mirande, face ouest | g-terminus-4 (6 niv.) | zinc | pierre-blonde, pierre-grise |
+| boulevard de la Mirande, face ouest | g-lampistes-4 (6 niv.) | zinc | pierre-blonde, pierre-grise, enduit-ocre |
+| rue du Buffet (contre-allée du boulevard), face est | g-voyageurs (4 niv.) | zinc | enduit-ocre, pierre-blonde |
+| rue de la Compagnie, face nord | g-aiguilleurs-o (4 niv.) | zinc | pierre-grise, brique |
+| rue de la Compagnie, face nord | g-aiguilleurs-e (4 niv.) | zinc | pierre-grise, brique, pierre-blonde |
+| rue de la Compagnie (le long de la place), face est | g-aiguilleurs-e (4 niv.) | zinc | pierre-grise, brique |
+| rue de la Compagnie (le long de la place), face ouest | g-lampisterie-o (5 niv.) | zinc | pierre-grise, brique |
+| rue de l'Horloge, face nord | brasserie (4 niv.) | zinc | enduit-ocre, pierre-blonde |
+| rue de la Lampisterie, face est | g-lampisterie-o (4 niv.) | zinc | enduit-ocre, pierre-blonde |
+| rue de la Lampisterie, face est | g-terminus-2 (4 niv.) | zinc | enduit-ocre, pierre-blonde, brique |
+| rue de la Lampisterie, face est | g-lampistes-2 (4 niv.) | zinc | enduit-ocre, brique |
+| rue de la Lampisterie, face ouest | cite (6 niv.) | terrasse | brique, enduit-ocre |
+| rue de la Lampisterie, face ouest | g-lampistes-3 (5 niv.) | zinc | enduit-ocre, pierre-blonde, brique |
+| rue des Lampistes, face nord | g-lampistes-1 (4 niv.) | zinc | enduit-ocre, pierre-blonde |
+| rue des Lampistes, face nord | g-lampistes-2 (4 niv.) | zinc | enduit-ocre, pierre-blonde, brique |
+| rue des Lampistes, face nord | g-lampistes-3 (4 niv.) | zinc | enduit-ocre, brique |
+| rue des Lampistes, face nord | g-lampistes-4 (4 niv.) | zinc | enduit-ocre, pierre-blonde |
+| rue des Lampistes, face sud | g-terminus-1 (5 niv.) | zinc | enduit-ocre, pierre-blonde |
+| rue des Lampistes, face sud | g-terminus-2 (5 niv.) | zinc | enduit-ocre, pierre-blonde, brique |
+| rue des Lampistes, face sud | cite (6 niv.) | terrasse | brique, pierre-grise |
+| rue des Lampistes, face sud | g-terminus-4 (5 niv.) | zinc | enduit-ocre, pierre-blonde |
+| place de la Gare, face nord | g-lampisterie-o (5 niv.) | zinc | pierre-blonde, pierre-grise |
+| place de la Gare, face nord | hotel-voyageurs (5 niv.) | zinc | pierre-blonde, pierre-grise, enduit-ocre |
+| place de la Gare, face nord | q-tete-de-pont (4 niv.) | zinc | brique, pierre-grise |
+| place de la Gare, face nord | galtier (6 niv.) | zinc | pierre-blonde, pierre-grise |
+| place de la Gare, face nord | a-chardon-s (5 niv.) | zinc | pierre-blonde, pierre-grise, enduit-ocre |
+| quai de la Mirande, face est | maison-tramways (4 niv.) | zinc | pierre-grise, brique |
+| quai de la Mirande, face est | g-terminus-4 (4 niv.) | zinc | enduit-ocre, pierre-blonde, brique |
+| quai de la Mirande, face est | g-lampistes-4 (4 niv.) | zinc | enduit-ocre, brique |
+| rue du Terminus, face nord | g-terminus-1 (4 niv.) | zinc | enduit-ocre, pierre-blonde |
+| rue du Terminus, face nord | g-terminus-2 (4 niv.) | zinc | enduit-ocre, pierre-blonde, brique |
+| rue du Terminus, face nord | cite (4 niv.) | terrasse | brique, pierre-grise |
+| rue du Terminus, face nord | g-terminus-4 (4 niv.) | zinc | enduit-ocre, pierre-blonde |
+| rue du Terminus, face sud | g-aiguilleurs-o (5 niv.) | zinc | enduit-ocre, pierre-blonde |
+| rue du Terminus, face sud | g-aiguilleurs-e (5 niv.) | zinc | enduit-ocre, pierre-blonde, brique |
+| rue du Terminus, face sud | g-voyageurs (5 niv.) | zinc | enduit-ocre, brique |
+| rue des Voyageurs, face nord | g-voyageurs (4 niv.) | zinc | enduit-ocre, pierre-blonde |
+| rue des Voyageurs, face sud | brasserie (6 niv.) | zinc | enduit-ocre, pierre-blonde |
+<!-- genere:facades:fin -->
 - Lecture du signal 3 et de CA-H12 (« aucune rue sans façades de quatre niveaux »): chaque rue a, du côté qui fait face à la caméra, des façades de 5 ou 6 niveaux; le côté qui tourne le dos a 3 ou 4 niveaux (3 seulement sur les rues de 10 m: rues des Marchandises et de l'Écluse aux Quais). Voir la question 2, section 12.
 - Rien de haut au sud-ouest d'un lieu de scène: le siège (36 m) est au nord-ouest du quai 9 bis.
 

@@ -456,3 +456,13 @@ Le client a délégué la validation des chapitres 2 et 3 au manager le 2026-12-
 - **À remonter au client, sans bloquer Hautefonte**: A06 (Omnibus et répliques du lundi dans Aubrune), A22 (raccords dans Aubrune publiée), A32 (budget de crédits Meshy et Suno).
 - **Écart à lever par une mesure**: l'angle réel de la caméra (52 degrés d'élévation dans `src/rendu/reglages.ts`, 28 à 35 degrés cités par l'architecte pour un autre réglage). La rue témoin du prototype tranche, planche à l'appui.
 - **Ordre**: cahier 0.5, relecture indépendante, puis Hautefonte: plan vu du dessus, prototype jouable à deux (gare, parvis, une rue, un commerce, une étape d'histoire), rue témoin mesurée sur le PC.
+
+## 12. Note du 2026-12-05 (après la relecture d'originalité de Combe-Veilleuse)
+
+Les décisions ci-dessus restent écrites telles qu'elles ont été prises; la relecture d'originalité (`combe-veilleuse/12-originalite.md`, appliquée dans CV/01 à 11 et reportée dans le cahier 0.5.2) les précise sur ces points:
+
+- Lignes 182 et 418 (« 5 suites à billet »), et l'énoncé de la ligne 316 (« un billet par voyageur »): le billet des esprits devient une fenêtre rallumée à deux à l'allumoir. Lire « 5 suites à fenêtre rallumée ». Le mot billet ne reste qu'aux deux billets du bureau 512 et au ticket d'Aglaé.
+- Ligne 316 (cuisine pour des esprits) et ligne 418 (« le village qui se rallume »): plus aucun plat cuisiné n'est offert à un esprit (thé, tisane et poses seulement); le village se rallume (lumières, volets, fumée) au lieu de reprendre ses couleurs, saturation de 35 % au plus.
+- Lignes 129 et 336 (autorail): l'autorail de 5 h 12 reste au sol, vide tant qu'il ne s'arrête pas, et disparaît au col; la voie de brume est tracée par ses lanternes.
+- Taille de Combe-Veilleuse: carte de 160 x 224 m (et non 128 x 128 m); relief en étages à l'étude (ADR 0028).
+- Noms: la docteure Ernestine devient Gilberte, la fille d'Amédée Sidonie devient Félicie.

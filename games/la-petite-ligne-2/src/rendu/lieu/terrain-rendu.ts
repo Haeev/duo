@@ -6,7 +6,13 @@
  */
 import type { LayerName } from '../encre/couches';
 import { TILE_SIZE, decodeTerrain } from '../../donnees/carte';
-import type { BuildingForm, MapDef } from '../../donnees/schemas/lieu';
+import {
+  type BuildingForm,
+  type CityForm,
+  isLandmark,
+  type LandmarkForm,
+  type MapDef,
+} from '../../donnees/schemas/lieu';
 import type { Sill } from '../../donnees/seuils';
 import type { KeepOut } from './emprises';
 import {
@@ -18,7 +24,13 @@ import {
   type TileSettings,
 } from './reglages-tuiles';
 import { tileRect } from './tuiles';
-import { CITY_SETTINGS, type CitySettings, FACADE_LOOKS, FACADE_ORDER } from './reglages-immeubles';
+import {
+  CITY_SETTINGS,
+  type CitySettings,
+  FACADE_LOOKS,
+  FACADE_ORDER,
+  LANDMARK_SETTINGS,
+} from './reglages-immeubles';
 import { laidTracks, subtract, trackLayout, TrackPath, type TrackWork } from './aiguillages';
 
 /** Natures déduites par le rendu, ajoutées après celles de la légende. */
@@ -671,9 +683,22 @@ export interface BuildingShape {
     layer?: LayerName;
     /** Rangs en travers du faîtage (joints debout du zinc); absent: le long, comme les tuiles. */
     across?: boolean;
+    /** Forme: deux pans à pignons (absente), croupe (quatre pans), dalle plate. */
+    form?: 'hip' | 'flat';
+    /**
+     * Peint par le programme des façades (rendu encré à atlas): pan de zinc à joints debout,
+     * gravillon de terrasse; absent ou sans atlas: la couche `layer` du programme des volumes.
+     */
+    paint?: 'zinc' | 'gravel';
+    /** Tirage propre au toit (de 0 à 1): tabatières, teinte des feuilles; négatif: sans tabatières. */
+    seed?: number;
   } | null;
   /** Immeuble de ville (ADR 0027): un quadrilatère peint par lot de façade; absent: une maison. */
   readonly facades?: readonly FacadeQuad[];
+  /** Volumes posés sur le toit (souches, faîtage, édicule): ils s'effacent avec le toit. */
+  readonly roofBoxes?: readonly BoxItem[];
+  /** Repère de ville (tour, kiosque, quai) dessiné par `landmarkShape`. */
+  readonly landmark?: LandmarkForm['kind'];
   readonly wallHeight: number;
   readonly doorSide: Side | null;
   readonly rect: { x: number; y: number; w: number; h: number };
@@ -714,6 +739,12 @@ export interface FacadeQuad {
   readonly seed: number;
   /** Teinte du mur, pour un rendu sans atlas. */
   readonly color: string;
+  /** Rez-de-chaussée d'édifice (grandes baies, porte monumentale) plutôt que de commerces. */
+  readonly edifice?: boolean;
+  /** Face d'une tour d'horloge: pierre peinte et cadran (centre en hauteur, rayon, m). */
+  readonly dial?: { readonly y: number; readonly radius: number };
+  /** Pied de la face (m); absent: 0. */
+  readonly bottom?: number;
 }
 
 /** Le côté du rectangle le plus proche de la porte. */
@@ -752,7 +783,9 @@ export function buildingShape(
   const lamps: BuildingShape['lamps'] = [];
   const windows: BuildingShape['windows'] = [];
   if (building.form !== undefined)
-    return cityShape(id, rect, building.door, building.form, CITY_SETTINGS, settings);
+    return isLandmark(building.form)
+      ? landmarkShape(id, rect, building.door, building.form)
+      : cityShape(id, rect, building.door, building.form, CITY_SETTINGS, settings);
   if (building.door === null) {
     walls.push({
       x: rect.x + rect.w / 2,
@@ -932,11 +965,17 @@ export function cityShape(
   id: string,
   rect: { x: number; y: number; w: number; h: number },
   door: { x: number; y: number } | null,
-  form: BuildingForm,
+  form: CityForm,
   city: CitySettings = CITY_SETTINGS,
   settings: TileSettings = TILE_SETTINGS,
 ): BuildingShape {
   const top = form.cornice;
+  // Un édifice est un seul bâtiment: une seule variante sur toutes ses faces, pas des lots de
+  // rapport qui alternent.
+  const edifice = form.ground === 'edifice';
+  const alongX = rect.w >= rect.h;
+  /** Limites de lots le long du faîtage (murs mitoyens): on y pose les souches. */
+  const party: number[] = [];
   const ground = form.levels === 1 ? top : Math.min(city.groundFloor, top * 0.6);
   const [lowest, highest] = city.floorRange;
   const floor =
@@ -974,18 +1013,27 @@ export function cityShape(
     const ux = (face.right[0] - face.left[0]) / length;
     const uz = (face.right[1] - face.left[1]) / length;
     // Lots: des immeubles de rapport côte à côte, de largeur égale, aucun sous le minimum.
-    const lots = Math.max(
-      1,
-      Math.min(Math.round(length / city.lot.target), Math.floor(length / city.lot.min)),
-    );
+    // Un édifice: un seul lot par face (aucun trait de mitoyenneté au milieu de sa façade).
+    const lots = edifice
+      ? 1
+      : Math.max(
+          1,
+          Math.min(Math.round(length / city.lot.target), Math.floor(length / city.lot.min)),
+        );
     const span = length / lots;
     const start = Math.floor(hash01(salt, f, 21) * form.facades.length);
     const doorU =
       door !== null && doorSide === face.side
         ? (door.x - face.left[0]) * ux + (door.y - face.left[1]) * uz
         : -1;
+    const long = (face.side === 'north' || face.side === 'south') === alongX;
     for (let k = 0; k < lots; k++) {
-      const style = form.facades[(start + k) % form.facades.length] ?? 'pierre-blonde';
+      const style =
+        form.facades[edifice ? 0 : (start + k) % form.facades.length] ?? 'pierre-blonde';
+      if (long && k > 0 && !edifice) {
+        const at = alongX ? face.left[0] + ux * k * span : face.left[1] + uz * k * span;
+        if (!party.some((p) => Math.abs(p - at) < 0.5)) party.push(at);
+      }
       const look = FACADE_LOOKS[style];
       const bays = Math.max(1, Math.round(span / look.bay));
       const u0 = k * span;
@@ -1005,6 +1053,7 @@ export function cityShape(
         door: local,
         seed: hash01(salt, f * 16 + k, 22),
         color: look.wall,
+        ...(edifice ? { edifice: true } : {}),
       });
     }
     // Saillies: la corniche au sommet, le bandeau au-dessus du rez-de-chaussée. Les faces nord
@@ -1043,8 +1092,10 @@ export function cityShape(
     }
   });
   const short = Math.min(rect.w, rect.h);
-  const alongX = rect.w >= rect.h;
   let roof: BuildingShape['roof'];
+  const glass: BoxItem[] = [];
+  /** Ce qui est posé sur le toit (souches, faîtage, édicule): effacé avec lui, pas avec les murs. */
+  const roofBoxes: BoxItem[] = [];
   if (form.roof === 'terrasse') {
     const t = city.terrace;
     // Acrotère: un muret posé sur le nu des façades, tout autour de la dalle.
@@ -1070,6 +1121,7 @@ export function cityShape(
       t.thickness,
       rect.h - t.thickness * 2,
     );
+    const seed = hash01(salt, 5, 31);
     roof = {
       cx: rect.x + rect.w / 2,
       cz: rect.y + rect.h / 2,
@@ -1080,21 +1132,157 @@ export function cityShape(
       alongX,
       color: t.color,
       layer: 'slab',
+      form: 'flat',
+      paint: 'gravel',
+      seed,
     };
+    // L'édicule de l'escalier (par où l'on sort sur le toit) au tiers du grand côté, et un
+    // lanterneau vitré au-dessus de la cage, à l'autre tiers. Posés sur la dalle (pas sur
+    // l'acrotère), tournés selon le grand côté.
+    const side = seed < 0.5 ? -1 : 1;
+    const along = alongX ? rect.w : rect.h;
+    const k = t.kiosk;
+    const l = t.lantern;
+    const at = (share: number): { x: number; z: number } => {
+      const a = (alongX ? rect.x : rect.y) + along / 2 + side * share * along;
+      const b = alongX ? rect.y + rect.h / 2 : rect.x + rect.w / 2;
+      return alongX ? { x: a, z: b } : { x: b, z: a };
+    };
+    if (along > k.d + l.d + 4 && short > k.w + 2) {
+      const ek = at(0.22);
+      roofBoxes.push(
+        {
+          ...ek,
+          base: top + 0.02,
+          w: alongX ? k.d : k.w,
+          h: k.h,
+          d: alongX ? k.w : k.d,
+          yaw: 0,
+          color: k.color,
+          layer: 'face',
+        },
+        {
+          ...ek,
+          base: top + 0.02 + k.h,
+          w: (alongX ? k.d : k.w) + 0.3,
+          h: 0.18,
+          d: (alongX ? k.w : k.d) + 0.3,
+          yaw: 0,
+          color: k.slab,
+          layer: 'slab',
+        },
+      );
+      const el = at(-0.18);
+      roofBoxes.push({
+        ...el,
+        base: top + 0.02,
+        w: (alongX ? l.d : l.w) + 0.2,
+        h: 0.3,
+        d: (alongX ? l.w : l.d) + 0.2,
+        yaw: 0,
+        color: l.frame,
+        layer: 'face',
+      });
+      glass.push({
+        ...el,
+        base: top + 0.32,
+        w: alongX ? l.d : l.w,
+        h: l.h - 0.3,
+        d: alongX ? l.w : l.d,
+        yaw: 0,
+        color: CITY_SETTINGS.zinc.skylight.glass,
+        glow: 'window',
+      });
+    }
   } else if (form.roof === 'zinc') {
     const z = city.zinc;
+    const ridge = Math.min(z.ridgeMax, short * z.ridgeShare);
+    const cx = rect.x + rect.w / 2;
+    const cz = rect.y + rect.h / 2;
+    const w = rect.w + z.overhang * 2;
+    const d = rect.h + z.overhang * 2;
     roof = {
-      cx: rect.x + rect.w / 2,
-      cz: rect.y + rect.h / 2,
-      w: rect.w + z.overhang * 2,
-      d: rect.h + z.overhang * 2,
+      cx,
+      cz,
+      w,
+      d,
       base: top,
-      ridge: Math.min(z.ridgeMax, short * z.ridgeShare),
+      ridge,
       alongX,
       color: z.color,
       layer: 'plain',
       across: true,
+      form: 'hip',
+      paint: 'zinc',
+      seed: hash01(salt, 6, 32),
     };
+    // Faîtage: un boudin de zinc le long de la ligne de faîte (croupe: elle s'arrête à une
+    // demi-profondeur des bouts).
+    const half = (alongX ? w : d) / 2;
+    const run = (alongX ? d : w) / 2;
+    const ridgeHalf = Math.max(0, half - run);
+    const roll = z.ridgeRoll;
+    if (ridgeHalf > 0.2)
+      roofBoxes.push({
+        x: cx,
+        z: cz,
+        base: top + ridge - roll.height * 0.5,
+        w: alongX ? ridgeHalf * 2 + roll.width : roll.width,
+        h: roll.height,
+        d: alongX ? roll.width : ridgeHalf * 2 + roll.width,
+        yaw: 0,
+        color: roll.color,
+        layer: 'face',
+      });
+    // Souches de cheminée à cheval sur le faîtage, au droit des murs mitoyens; un corps d'un seul
+    // lot en a une à chaque bout du faîtage (ou une au milieu s'il est presque carré).
+    const centre = alongX ? cx : cz;
+    const stacks =
+      party.length > 0
+        ? party
+        : ridgeHalf > 1.5
+          ? [centre - ridgeHalf + 0.8, centre + ridgeHalf - 0.8]
+          : [centre];
+    const c = city.chimney;
+    for (const a of stacks) {
+      // Hauteur du toit sous le bout le plus bas de la souche: elle y entre, sans jour dessous.
+      const fromRidge = Math.max(0, Math.abs(a - centre) - ridgeHalf) + c.along / 2;
+      const low = top + ridge * Math.max(0, 1 - Math.max(fromRidge, c.across / 2) / run) - 0.08;
+      const peak = top + ridge + c.above;
+      const x = alongX ? a : cx;
+      const zz = alongX ? cz : a;
+      const sw = alongX ? c.along : c.across;
+      const sd = alongX ? c.across : c.along;
+      roofBoxes.push(
+        { x, z: zz, base: low, w: sw, h: peak - low, d: sd, yaw: 0, color: c.color, layer: 'wall' },
+        {
+          x,
+          z: zz,
+          base: peak,
+          w: sw + c.cap.grow * 2,
+          h: c.cap.height,
+          d: sd + c.cap.grow * 2,
+          yaw: 0,
+          color: c.cap.color,
+          layer: 'face',
+        },
+      );
+      const pots = Math.max(1, Math.floor((c.across - 0.2) / c.pot.step));
+      for (let p = 0; p < pots; p++) {
+        const off = (p - (pots - 1) / 2) * c.pot.step;
+        roofBoxes.push({
+          x: alongX ? x : x + off,
+          z: alongX ? zz + off : zz,
+          base: peak + c.cap.height,
+          w: c.pot.size,
+          h: c.pot.height * (0.85 + 0.3 * hash01(a, p, 33)),
+          d: c.pot.size,
+          yaw: 0,
+          color: c.pot.color,
+          layer: 'face',
+        });
+      }
+    }
   } else {
     const b = settings.building;
     roof = {
@@ -1111,8 +1299,9 @@ export function cityShape(
   return {
     id,
     walls,
-    glass: [],
+    glass,
     roof,
+    roofBoxes,
     facades,
     wallHeight: top,
     doorSide,
@@ -1120,6 +1309,207 @@ export function cityShape(
     lamps: [],
     windows: [],
   };
+}
+
+/**
+ * Un repère de ville (gabarit `tour`, `kiosque`, `quai`): forme de prototype à la hauteur dite,
+ * en attendant son modèle.
+ */
+export function landmarkShape(
+  id: string,
+  rect: { x: number; y: number; w: number; h: number },
+  door: { x: number; y: number } | null,
+  form: LandmarkForm,
+  look: typeof LANDMARK_SETTINGS = LANDMARK_SETTINGS,
+): BuildingShape {
+  const walls: BoxItem[] = [];
+  const facades: FacadeQuad[] = [];
+  const cx = rect.x + rect.w / 2;
+  const cz = rect.y + rect.h / 2;
+  const doorSide = door === null ? null : doorSideOf(rect, door);
+  const salt = Math.floor(hash01(rect.x, rect.y, 11) * 1000);
+  const box = (
+    w: number,
+    d: number,
+    base: number,
+    h: number,
+    color: string,
+    layer: LayerName,
+  ): void => {
+    walls.push({ x: cx, z: cz, base, w, h, d, yaw: 0, color, layer });
+  };
+  const shape = (roof: BuildingShape['roof'], wallHeight: number): BuildingShape => ({
+    id,
+    walls,
+    glass: [],
+    roof,
+    landmark: form.kind,
+    ...(facades.length > 0 ? { facades } : {}),
+    wallHeight,
+    doorSide,
+    rect,
+    lamps: [],
+    windows: [],
+  });
+
+  if (form.kind === 'quai') {
+    // Plate-forme pleine, bordure de pierre claire sur les deux grands côtés (le bord des voies,
+    // où l'on monte en voiture), légèrement en saillie au-dessus du dallage.
+    const p = look.platform;
+    box(rect.w, rect.h, 0, form.height, p.color, 'slab');
+    const alongX = rect.w >= rect.h;
+    for (const s of [-1, 1]) {
+      const off = s * ((alongX ? rect.h : rect.w) / 2 - p.coping.width / 2);
+      walls.push({
+        x: alongX ? cx : cx + off,
+        z: alongX ? cz + off : cz,
+        base: form.height - 0.12,
+        w: alongX ? rect.w : p.coping.width,
+        h: 0.12 + p.coping.proud,
+        d: alongX ? p.coping.width : rect.h,
+        yaw: 0,
+        color: p.coping.color,
+        layer: 'face',
+      });
+    }
+    return shape(null, form.height);
+  }
+
+  if (form.kind === 'kiosque') {
+    // Caisse vert sombre, affiches sur les faces, frise d'enseigne, toit en pavillon débordant.
+    const k = look.kiosk;
+    const w = Math.max(1.5, rect.w - k.body.inset * 2);
+    const d = Math.max(1.5, rect.h - k.body.inset * 2);
+    const eave = Math.min(k.body.height + k.frieze.height, form.height * 0.72);
+    box(w, d, 0, eave - k.frieze.height, k.body.color, 'wood');
+    box(w + 0.08, d + 0.08, eave - k.frieze.height, k.frieze.height, k.frieze.color, 'face');
+    // Affiches: deux par face, au-dessus du comptoir, collées sur la caisse.
+    const faces: readonly [number, number, number, number][] = [
+      [0, d / 2, 1, 0],
+      [0, -d / 2, 1, 0],
+      [w / 2, 0, 0, 1],
+      [-w / 2, 0, 0, 1],
+    ];
+    faces.forEach(([fx, fz, ax, az], f) => {
+      const span = ax !== 0 ? w : d;
+      for (let i = 0; i < 2; i++) {
+        const off = (i - 0.5) * span * 0.45;
+        walls.push({
+          x: cx + fx + ax * off + (fx === 0 ? 0 : Math.sign(fx) * 0.02),
+          z: cz + fz + az * off + (fz === 0 ? 0 : Math.sign(fz) * 0.02),
+          base: 1.0,
+          w: ax !== 0 ? span * 0.36 : 0.04,
+          h: 0.95,
+          d: az !== 0 ? span * 0.36 : 0.04,
+          yaw: 0,
+          color: pick(k.posters, hash01(salt, f * 2 + i, 34)),
+          layer: 'plain',
+        });
+      }
+    });
+    const o = k.roof.overhang;
+    const ridgeTop = form.height - k.finial.height;
+    box(
+      k.finial.width,
+      k.finial.width,
+      ridgeTop - 0.1,
+      k.finial.height + 0.1,
+      k.finial.color,
+      'face',
+    );
+    return shape(
+      {
+        cx,
+        cz,
+        w: rect.w + o * 2 - k.body.inset * 2,
+        d: rect.h + o * 2 - k.body.inset * 2,
+        base: eave,
+        ridge: Math.max(0.3, ridgeTop - eave),
+        alongX: rect.w >= rect.h,
+        color: k.roof.color,
+        layer: 'roof',
+        form: 'hip',
+        // Tôle à joints debout, sans tabatière.
+        paint: 'zinc',
+        seed: -1,
+      },
+      eave,
+    );
+  }
+
+  // Tour d'horloge: fût carré, socle d'un niveau si l'emprise déborde du fût, cadrans peints sur
+  // les quatre faces sous la corniche, toit en pavillon et épi.
+  const t = look.tower;
+  const side = Math.min(t.side.max, Math.max(t.side.min, Math.min(rect.w, rect.h) - 1));
+  if (Math.max(rect.w, rect.h) > side + 2)
+    box(rect.w, rect.h, 0, t.plinth.height, t.plinth.color, 'wall');
+  const roofHeight = form.height * t.roofShare;
+  const shaftTop = form.height - roofHeight;
+  const dialY = shaftTop - t.dial.below;
+  const radius = side * t.dial.radius;
+  const h = side / 2;
+  const corners: readonly [number, number, number, number, number, number][] = [
+    [cx - h, cz + h, cx + h, cz + h, 0, 1],
+    [cx + h, cz - h, cx - h, cz - h, 0, -1],
+    [cx + h, cz + h, cx + h, cz - h, 1, 0],
+    [cx - h, cz - h, cx - h, cz + h, -1, 0],
+  ];
+  corners.forEach(([x0, z0, x1, z1, nx, nz], f) => {
+    facades.push({
+      x0,
+      z0,
+      x1,
+      z1,
+      top: shaftTop,
+      nx,
+      nz,
+      variant: 0,
+      ground: shaftTop,
+      floor: shaftTop,
+      bay: side,
+      door: -1,
+      seed: hash01(salt, f, 35),
+      color: t.wall,
+      dial: { y: dialY, radius },
+    });
+  });
+  // Corniche sous le toit, bandeau sous l'étage des cadrans.
+  box(
+    side + t.cornice.depth * 2,
+    side + t.cornice.depth * 2,
+    shaftTop - t.cornice.height,
+    t.cornice.height,
+    t.trim,
+    'face',
+  );
+  box(side + 0.24, side + 0.24, dialY - radius - 0.75, 0.3, t.trim, 'face');
+  const ridgeTop = form.height - t.finial.height;
+  box(
+    t.finial.width,
+    t.finial.width,
+    ridgeTop - 0.2,
+    t.finial.height + 0.2,
+    t.finial.color,
+    'face',
+  );
+  return shape(
+    {
+      cx,
+      cz,
+      w: side + t.cornice.depth * 2,
+      d: side + t.cornice.depth * 2,
+      base: shaftTop,
+      ridge: Math.max(1, ridgeTop - shaftTop),
+      alongX: true,
+      color: t.roofColor,
+      layer: 'plain',
+      form: 'hip',
+      paint: 'zinc',
+      // Pavillon d'une tour: ni tabatière ni lucarne.
+      seed: -1,
+    },
+    shaftTop,
+  );
 }
 
 /** Bâtiments rangés par tuile (celle de leur centre). */
