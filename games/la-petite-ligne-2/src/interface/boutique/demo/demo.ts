@@ -51,9 +51,12 @@ files['lieux/essai-gare/commerces/fournil-demo.json'] = {
 const state = location.hash.slice(1) || 'acheter';
 /** La mercerie d'Aubrune: la partie part au bourg, à l'heure où Solange tient boutique. */
 const mercerie = state.startsWith('mercerie');
-if (mercerie) {
+{
+  // Le lieu de départ du jeu n'est plus celui de la démo: on le fixe (gare d'essai et son comptoir).
   const settings = files['commun/reglages.json'] as { start: Record<string, unknown> };
-  settings.start = { ...settings.start, place: 'aubrune', minute: 640 };
+  settings.start = mercerie
+    ? { ...settings.start, place: 'aubrune', minute: 640 }
+    : { ...settings.start, place: 'essai-gare', minute: 600 };
 }
 const content = loadContent(files);
 const world = createWorld(content, 7, [

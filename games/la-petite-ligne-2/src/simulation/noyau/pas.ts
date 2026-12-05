@@ -56,6 +56,11 @@ function coreIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void 
     actor.selected = intent.slot;
     sim.touch('players');
   } else if (intent.type === 'set_look') {
+    const unknown = intent.look.pieces.find((worn) => sim.content.pieces[worn.id] === undefined);
+    if (unknown !== undefined) {
+      sim.emit({ type: 'refused', player, reason: 'refused', target: unknown.id });
+      return;
+    }
     const locked = lockedPieceOf(sim.world, sim.content.pieces, intent.look, player);
     if (locked !== null) {
       sim.emit({ type: 'refused', player, reason: 'piece-locked', target: locked });
