@@ -33,3 +33,9 @@ Les tirets longs des fichiers importés ont été remplacés par des traits d'un
 - Trois agents du modèle peuvent déléguer (`creative-director`, `technical-director`, `producer`), ce que le manuel interdit aux membres: le manager ne les lance pas comme chefs d'équipe.
 - Le script `.claude/scripts/vendor-three.sh` peut télécharger Three.js depuis un CDN: à ne pas utiliser, Duo embarque ses bibliothèques par npm.
 - Mise à jour: reprendre le dépôt d'origine, recopier les mêmes dossiers, refaire les quatre renommages et le remplacement des tirets.
+
+## Le fichier project.yaml de Duo
+
+- `project.yaml` à la racine (commité, partagé) est le réglage de projet que lisent les compétences; il ne contient que le bloc `engine`: `name: Web`, `language: TypeScript`.
+- Ses dossiers `engine.code_root` (`games/la-petite-ligne-2/src`) et `engine.test_root` (`games/la-petite-ligne-2/tests`) pointent le jeu, pas la racine du dépôt.
+- Il ne porte ni la langue du studio ni les chemins du cahier des charges et des ADR: la documentation des compétences ne prévoit pas ces champs, donc ils n'y figurent pas.

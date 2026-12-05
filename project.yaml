@@ -1,0 +1,8 @@
+# project.yaml - réglages du projet Duo, partagés avec toute l'équipe (versionnés).
+# Champs documentés dans .claude/docs/effects-map.md uniquement.
+
+engine:
+  name: Web                                  # Godot | Unity | Unreal | Web
+  language: TypeScript                       # langage du code du jeu
+  code_root: games/la-petite-ligne-2/src     # dossier du code, relatif à la racine
+  test_root: games/la-petite-ligne-2/tests   # dossier des tests, relatif à la racine
