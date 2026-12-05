@@ -268,3 +268,10 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 
 - L'emprise (`emprise` du verrou, `outils/plan-vers-lieu.ts`) pilote quatre choses: la collision (`locks.<id>.rects`), la nature `sous` peinte sur le tablier (`outils/lieu/assembler.ts`), les tronçons visables aux deux bouts (`lockPieces`, ils doivent être atteignables à pied) et la dispense de lisière. La lisière pousse sur toute case non pleine d'un acte plus grand qui touche un acte plus petit, hors emprise: réduire l'emprise fait pousser des haies sur le tablier si une limite de zone le coupe. Corriger d'abord les zones (`dehors/zones.json`) pour qu'aucune limite d'acte ne traverse l'ouvrage hors de l'emprise, en prenant une case d'eau de chaque côté dans la même zone.
 - La brèche du gué (`breachCells`, `src/rendu/lieu/relief.ts`) se calcule sur l'ouvrage entier (cases du même dallage): elle ne bouge que si une lisière coupe le dallage.
+
+## Plan d'un lieu en pente (Combe-Veilleuse, papier, 2026-12-05)
+
+- Caméra sud-ouest: faire monter la pente vers le nord et l'est (talus face à la caméra, rien de caché par l'étage du dessous). Côté aval d'une rue, maisons qui descendent sous la rue et ne montent que d'un niveau au-dessus; veilleuses et objets de nuit côté amont, sinon le toit aval les cache.
+- Le cadre de jeu (18 m de large, 50 degrés) fait 13,2 m de fond au sol, 20,6 m à 28 m: deux étages ne tiennent jamais dans un cadre. Toute « vue sur la pente » d'un dossier est une scène ou un travelling: la calculer par projection orthographique (hauteurs comprises) avant de la promettre.
+- Le rendu des lieux n'a pas d'altitude du sol (aucune trace dans `src/rendu/lieu/` le 2026-12-05): un lieu en étages est d'abord une question à l'architecte.
+- Dans un script de plan, un graphe à pied avec altitude par nœud suffit pour contrôler pentes (route 12 %, rue 10 %, sentier 20 %) et marches (17 cm, 27 à 33 cm de giron, palier toutes les 16); un escalier est une arête dont la longueur est la volée.
