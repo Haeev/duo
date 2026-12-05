@@ -26,4 +26,9 @@ export type GameAction =
   | 'deco-store'
   | 'back'
   | 'confirm'
+  | 'music-note-1'
+  | 'music-note-2'
+  | 'music-note-3'
+  | 'music-note-4'
+  | 'music-tune'
   | 'click';

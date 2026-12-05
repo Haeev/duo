@@ -8,6 +8,7 @@
  * le ressenti (côté et force de ses élans, ses forces) sans l'eau; à l'épuisette, l'eau vue de la
  * berge (ombre, bulles, couloirs) sans le ressenti. Il faut se parler.
  */
+import type { GameAction } from '../../actions';
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
@@ -34,6 +35,7 @@ import {
 import { FISHING } from '../../simulation/peche/reglages';
 import type { ProjectToScreen } from '../hud';
 import { FISHING_TEXTS, formatSize } from './textes';
+import { createKeyReader, type KeysOf } from '../touches';
 import './peche.css';
 
 export interface FishingOverlayOptions {
@@ -44,6 +46,8 @@ export interface FishingOverlayOptions {
   readonly aim: (player: PlayerIndex) => Aim | null;
   readonly send: (intent: Intent) => void;
   readonly keyLabel: (code: string) => string;
+  /** Touches des actions du manifeste (`duo.input.keysOf`); absent: celles du manifeste livré. */
+  readonly keysOf?: KeysOf;
   readonly projectToScreen?: ProjectToScreen;
   readonly keyTarget: Pick<Window, 'addEventListener' | 'removeEventListener'>;
   /** Signal sonore de l'interface (`peche-moulinet` pendant la tirée). */
@@ -172,15 +176,21 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
   const spaceKeys = root.querySelectorAll('.lpl-peche__touche-espace');
   const leftKeys = root.querySelectorAll('.lpl-peche__touche-g');
   const rightKeys = root.querySelectorAll('.lpl-peche__touche-d');
-  for (const [list, code] of [
-    [leftKeys, 'KeyA'],
-    [rightKeys, 'KeyD'],
-    [spaceKeys, 'Space'],
-  ] as const)
-    for (const key of list) {
-      const text = key.querySelector('text');
-      if (text !== null) text.textContent = keyLabel(code);
-    }
+  const pad = createKeyReader(options.keysOf, keyLabel);
+  /** Libellés des touches dessinées: relus à chaque image, car le joueur peut les réaffecter. */
+  function labelKeys(): void {
+    for (const [list, action] of [
+      [leftKeys, 'left'],
+      [rightKeys, 'right'],
+      [spaceKeys, 'act'],
+    ] as const)
+      for (const key of list) {
+        const text = key.querySelector('text');
+        const label = pad.label(action);
+        if (text !== null && text.textContent !== label) text.textContent = label;
+      }
+  }
+  labelKeys();
   q('.lpl-peche__forces-titre', SVGTextElement).textContent = FISHING_TEXTS.pairStrength;
 
   let game: LocalFishing | null = null;
@@ -214,10 +224,11 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
   const onKey = (raw: Event): void => {
     if (!(raw instanceof KeyboardEvent)) return;
     const down = raw.type === 'keydown';
-    if (raw.code === 'KeyA') keys.left = down;
-    else if (raw.code === 'KeyD') keys.right = down;
-    else if (raw.code === 'Space') keys.space = down;
-    const keyOfGame = ['KeyA', 'KeyD', 'Space', 'KeyS'].includes(raw.code);
+    const is = (action: GameAction): boolean => pad.is(action, raw.code);
+    if (is('left')) keys.left = down;
+    else if (is('right')) keys.right = down;
+    else if (is('act')) keys.space = down;
+    const keyOfGame = is('left') || is('right') || is('act') || is('down');
     if (!down || raw.repeat) {
       if ((game !== null || netting) && keyOfGame) raw.preventDefault();
       return;
@@ -226,17 +237,17 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     const me = options.local();
     if (world === null || me === null) return;
     if (netting) {
-      // À l'épuisette: Q et D d'un couloir à l'autre, Espace pour plonger.
-      if (raw.code === 'KeyA') netLane = netLane === 1 ? 0 : -1;
-      else if (raw.code === 'KeyD') netLane = netLane === -1 ? 0 : 1;
-      else if (raw.code === 'Space') send({ type: 'fish_net', lane: netLane });
+      // À l'épuisette: gauche et droite d'un couloir à l'autre, action pour plonger.
+      if (is('left')) netLane = netLane === 1 ? 0 : -1;
+      else if (is('right')) netLane = netLane === -1 ? 0 : 1;
+      else if (is('act')) send({ type: 'fish_net', lane: netLane });
       else return;
       raw.preventDefault();
       return;
     }
     if (game === null) {
       // Canne en main face à l'eau, sans autre cible: Espace sort la ligne.
-      if (raw.code === 'Space' && options.aim(me) === null && canStartFishing(content, world, me)) {
+      if (is('act') && options.aim(me) === null && canStartFishing(content, world, me)) {
         game = createLocalFishing(content, me);
         game.setBait(defaultBait(content, world, me));
         feastLeft = 0;
@@ -244,14 +255,14 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
       }
       return;
     }
-    if (raw.code === 'KeyS' && game.phase().kind === 'aim') {
+    if (is('down') && game.phase().kind === 'aim') {
       // Appât suivant parmi ceux qu'on a sur soi (et sans appât).
       const choices = baitChoices(content, world, me);
       const at = choices.indexOf(game.bait());
       game.setBait(choices[(at + 1) % choices.length] ?? null);
-    } else if (raw.code === 'Space') game.press();
-    else if (raw.code === 'Backspace') game.cancel();
-    else if (raw.code !== 'KeyA' && raw.code !== 'KeyD') return;
+    } else if (is('act')) game.press();
+    else if (is('back')) game.cancel();
+    else if (!is('left') && !is('right')) return;
     raw.preventDefault();
   };
   options.keyTarget.addEventListener('keydown', onKey);
@@ -269,7 +280,7 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     baitLine.hidden = !shown;
     if (!shown) return;
     const name = current === null ? null : (content.items[current]?.name ?? current);
-    const key = keyLabel('KeyS');
+    const key = pad.label('down');
     baitLine.textContent =
       name === null
         ? FISHING_TEXTS.noBait.replace('{touche}', key)
@@ -290,7 +301,7 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     pull.style.opacity = pulling ? (1 - 0.45 * fatigue).toFixed(2) : '0';
     strength.setAttribute('width', (120 * (1 - fatigue)).toFixed(1));
     if (noticeLeft <= 0)
-      hint.textContent = FISHING_TEXTS.pairRod.replace('{espace}', keyLabel('Space'));
+      hint.textContent = FISHING_TEXTS.pairRod.replace('{espace}', pad.label('act'));
   }
 
   /** À l'épuisette: l'eau vue de la berge (ombre, bulles), sans rien sentir. */
@@ -313,13 +324,14 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     bubbles.setAttribute('transform', `translate(${(side * 72).toFixed(1)} -70)`);
     if (noticeLeft <= 0)
       hint.textContent = FISHING_TEXTS.pairNet
-        .replace('{gauche}', keyLabel('KeyA'))
-        .replace('{droite}', keyLabel('KeyD'))
-        .replace('{espace}', keyLabel('Space'));
+        .replace('{gauche}', pad.label('left'))
+        .replace('{droite}', pad.label('right'))
+        .replace('{espace}', pad.label('act'));
   }
 
   function draw(phase: LocalPhase): void {
     root.dataset.phase = feastLeft > 0 ? 'fete' : phase.kind;
+    labelKeys();
     drawKeys();
     if (phase.kind === 'aim' || phase.kind === 'cast' || phase.kind === 'bite') {
       const at = options.projectToScreen?.(phase.x, phase.y, 0) ?? null;

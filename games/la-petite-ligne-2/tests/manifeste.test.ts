@@ -41,6 +41,11 @@ it('déclare exactement les actions connues du code', () => {
     back: 1,
     confirm: 1,
     click: 1,
+    'music-note-1': 1,
+    'music-note-2': 1,
+    'music-note-3': 1,
+    'music-note-4': 1,
+    'music-tune': 1,
   } satisfies Record<GameAction, 1>;
   expect(manifest.actions.map((a) => a.id).sort()).toEqual(Object.keys(known).sort());
 });

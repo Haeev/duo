@@ -5,6 +5,7 @@
  * L'écran ne décide rien: il dessine le modèle du poste (`simulation/musique/poste.ts`) et lui
  * passe les touches, datées sur l'horloge du son.
  */
+import type { GameAction } from '../../actions';
 import type { Content } from '../../donnees/charger';
 import type { AirNote } from '../../donnees/schemas/air';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
@@ -21,6 +22,7 @@ import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import { formatEuros } from '../../simulation/sac/argent';
 import { layoutOf, lineAt, notesOnLine, STAFF, xOf, type PageLayout } from './mise-en-page';
+import { createKeyReader, type KeysOf } from '../touches';
 import { fillText, MUSIC_TEXTS as T } from './textes';
 import './musique.css';
 
@@ -36,6 +38,8 @@ export interface StageOptions {
   local(): PlayerIndex | null;
   readonly send: (intent: Intent) => void;
   readonly keyLabel: (code: string) => string;
+  /** Touches des actions du manifeste (`duo.input.keysOf`); absent: celles du manifeste livré. */
+  readonly keysOf?: KeysOf;
   readonly keyTarget: Pick<Window, 'addEventListener' | 'removeEventListener'>;
   /** Son de l'air (`audio/musique/scene.ts`); absent: l'air se joue en silence (démonstration). */
   readonly sound?: StageSoundPort;
@@ -97,6 +101,8 @@ function stars(count: number | null): string {
 
 export function createStage(options: StageOptions): StageScreen {
   const { content, keyLabel, keyTarget } = options;
+  const pad = createKeyReader(options.keysOf, keyLabel);
+  const NOTES = ['music-note-1', 'music-note-2', 'music-note-3', 'music-note-4'] as const;
   const sessionNow =
     options.sessionNow ?? ((): number => performance.timeOrigin + performance.now());
   const sound = options.sound ?? silentSound(sessionNow);
@@ -140,8 +146,8 @@ export function createStage(options: StageOptions): StageScreen {
     const me = options.local();
     return me === null ? null : me === 0 ? 1 : 0;
   }
-  function keys(codes: readonly string[]): string {
-    return codes.map((code) => `<kbd>${escapeHtml(keyLabel(code))}</kbd>`).join('');
+  function keys(actions: readonly GameAction[]): string {
+    return actions.map((action) => `<kbd>${escapeHtml(pad.label(action))}</kbd>`).join('');
   }
 
   // --- Cahier ----------------------------------------------------------------------------------
@@ -164,7 +170,7 @@ export function createStage(options: StageOptions): StageScreen {
         : `<p class="lpl-mus-tunewhere" data-tune="${view.tune}">${escapeHtml(T.tuneWhere[view.tune])}</p>`;
     const tuneKey =
       view.tune !== 'just' && view.tuner
-        ? `<span>${keys(['KeyQ'])} ${escapeHtml(T.tuneKey)}</span>`
+        ? `<span>${keys(['music-tune'])} ${escapeHtml(T.tuneKey)}</span>`
         : '';
     const duo = view.partner
       ? `<p class="lpl-mus-duo on">${escapeHtml(fillText(T.duoWith, { nom: nameOf(mate()) }))}</p>`
@@ -189,7 +195,7 @@ export function createStage(options: StageOptions): StageScreen {
       .join('');
     const list =
       view.lines.length === 0 ? `<p class="lpl-mus-empty">${escapeHtml(T.empty)}</p>` : rows;
-    return `<section class="lpl-mus-panel lpl-mus-book"><header><h2>${escapeHtml(T.title)}</h2><p class="lpl-mus-who">${who}${tune}</p></header>${where}${duo}<ol>${list}</ol><footer><span>${keys(['KeyW', 'KeyS'])} ${T.choose}</span><span>${keys(['Space'])} ${T.play}</span>${tuneKey}<span>${keys(['Backspace'])} ${T.leave}</span></footer></section>`;
+    return `<section class="lpl-mus-panel lpl-mus-book"><header><h2>${escapeHtml(T.title)}</h2><p class="lpl-mus-who">${who}${tune}</p></header>${where}${duo}<ol>${list}</ol><footer><span>${keys(['up', 'down'])} ${T.choose}</span><span>${keys(['act'])} ${T.play}</span>${tuneKey}<span>${keys(['back'])} ${T.leave}</span></footer></section>`;
   }
 
   // --- Accordage au diapason --------------------------------------------------------------------
@@ -205,7 +211,7 @@ export function createStage(options: StageOptions): StageScreen {
     const pair = view.pair
       ? `<p class="lpl-mus-duo on">${escapeHtml(fillText(T.tunePair, { nom: nameOf(mate()) }))}</p>`
       : '';
-    return `<section class="lpl-mus-panel lpl-mus-tuning" data-holding="${view.holding ? 'oui' : 'non'}" data-result="${view.result ?? ''}"><header><h2>${escapeHtml(T.tuneTitle)}</h2></header><p class="lpl-mus-help">${escapeHtml(fillText(T.tuneHelp, { touche: keyLabel('Space') }))}</p>${pair}<div class="lpl-mus-fork" aria-hidden="true"><span class="ring fork"></span><span class="ring beat"></span></div><p class="lpl-mus-calm" aria-live="polite"></p><p class="lpl-mus-tuneword" aria-live="polite">${escapeHtml(word)}</p><footer><span>${keys(['Space'])} ${escapeHtml(T.tuneHold)}</span><span>${keys(['Backspace'])} ${escapeHtml(T.tuneBack)}</span></footer></section>`;
+    return `<section class="lpl-mus-panel lpl-mus-tuning" data-holding="${view.holding ? 'oui' : 'non'}" data-result="${view.result ?? ''}"><header><h2>${escapeHtml(T.tuneTitle)}</h2></header><p class="lpl-mus-help">${escapeHtml(fillText(T.tuneHelp, { touche: pad.label('act') }))}</p>${pair}<div class="lpl-mus-fork" aria-hidden="true"><span class="ring fork"></span><span class="ring beat"></span></div><p class="lpl-mus-calm" aria-live="polite"></p><p class="lpl-mus-tuneword" aria-live="polite">${escapeHtml(word)}</p><footer><span>${keys(['act'])} ${escapeHtml(T.tuneHold)}</span><span>${keys(['back'])} ${escapeHtml(T.tuneBack)}</span></footer></section>`;
   }
 
   function updateBeat(view: Extract<DeskView, { kind: 'tune' }>, dtMs: number): void {
@@ -240,7 +246,7 @@ export function createStage(options: StageOptions): StageScreen {
       );
       if (current)
         parts.push(
-          `<g class="clef l${String(lane)}" data-lane="${String(lane)}" transform="translate(40 ${String(y)})"><g class="shape">${SHAPES[lane] ?? ''}</g><text x="0" y="6">${escapeHtml(keyLabel(MUSIC.keys[lane] ?? ''))}</text></g>`,
+          `<g class="clef l${String(lane)}" data-lane="${String(lane)}" transform="translate(40 ${String(y)})"><g class="shape">${SHAPES[lane] ?? ''}</g><text x="0" y="6">${escapeHtml(pad.label(NOTES[lane] ?? 'music-note-1'))}</text></g>`,
         );
     });
     // Barres de mesure.
@@ -294,12 +300,10 @@ export function createStage(options: StageOptions): StageScreen {
       partner === null
         ? ''
         : `<p class="lpl-mus-mate" data-playing="oui">${escapeHtml(fillText(T.partner, { nom: nameOf(mate()) }))}: ${escapeHtml(partner.name)}</p>`;
-    root.innerHTML = `<section class="lpl-mus-panel lpl-mus-sheet${partner === null ? '' : ' duo'}"><header><h2>${escapeHtml(name)}</h2><p class="lpl-mus-who">${escapeHtml(view.mine.name)}</p><p class="lpl-mus-pageno"></p></header><div class="lpl-mus-paper"><div class="lpl-mus-now">${lineSvg(view, layout, line, true)}<p class="lpl-mus-count" hidden></p><p class="lpl-mus-word" data-v=""></p></div>${mateLabel}<div class="lpl-mus-next">${lineSvg(view, layout, line + 1, false)}</div></div><footer><span class="lpl-mus-keys">${MUSIC.keys
-      .map(
-        (code, lane) =>
-          `<kbd data-lane="${String(lane)}"><svg viewBox="-16 -16 32 32" aria-hidden="true">${SHAPES[lane] ?? ''}</svg>${escapeHtml(keyLabel(code))}</kbd>`,
-      )
-      .join('')}</span><span>${keys(['Backspace'])} ${T.leave}</span></footer></section>`;
+    root.innerHTML = `<section class="lpl-mus-panel lpl-mus-sheet${partner === null ? '' : ' duo'}"><header><h2>${escapeHtml(name)}</h2><p class="lpl-mus-who">${escapeHtml(view.mine.name)}</p><p class="lpl-mus-pageno"></p></header><div class="lpl-mus-paper"><div class="lpl-mus-now">${lineSvg(view, layout, line, true)}<p class="lpl-mus-count" hidden></p><p class="lpl-mus-word" data-v=""></p></div>${mateLabel}<div class="lpl-mus-next">${lineSvg(view, layout, line + 1, false)}</div></div><footer><span class="lpl-mus-keys">${NOTES.map(
+      (action, lane) =>
+        `<kbd data-lane="${String(lane)}"><svg viewBox="-16 -16 32 32" aria-hidden="true">${SHAPES[lane] ?? ''}</svg>${escapeHtml(pad.label(action))}</kbd>`,
+    ).join('')}</span><span>${keys(['back'])} ${T.leave}</span></footer></section>`;
     lastHtml = '';
     const marks: NonNullable<typeof sheet>['marks'] = [];
     root.querySelectorAll('.lpl-mus-now .note').forEach((el) => {
@@ -403,7 +407,7 @@ export function createStage(options: StageOptions): StageScreen {
         view.listeners === 0 ? T.tuneAlone : (said[view.air.length % said.length] ?? said[0]);
       lines.push(`<p class="tuneword">${escapeHtml(line)} ${escapeHtml(T.tuneAfter)}</p>`);
     }
-    return `<section class="lpl-mus-panel lpl-mus-result r${String(view.rating)}"><header><h2>${escapeHtml(T.ratings[view.rating])}</h2><p class="lpl-mus-who">${escapeHtml(name)}</p></header><p class="line">${escapeHtml(T.ratingLines[view.rating])}</p><ul class="tallies">${tally(view.other === null ? T.you : nameOf(options.local()), view.mine)}${view.other === null ? '' : tally(nameOf(mate()), view.other)}</ul><div class="gains">${lines.join('')}</div><footer><span>${keys(['Space'])} ${T.close}</span></footer></section>`;
+    return `<section class="lpl-mus-panel lpl-mus-result r${String(view.rating)}"><header><h2>${escapeHtml(T.ratings[view.rating])}</h2><p class="lpl-mus-who">${escapeHtml(name)}</p></header><p class="line">${escapeHtml(T.ratingLines[view.rating])}</p><ul class="tallies">${tally(view.other === null ? T.you : nameOf(options.local()), view.mine)}${view.other === null ? '' : tally(nameOf(mate()), view.other)}</ul><div class="gains">${lines.join('')}</div><footer><span>${keys(['act'])} ${T.close}</span></footer></section>`;
   }
 
   function render(dtMs: number): void {
@@ -426,7 +430,7 @@ export function createStage(options: StageOptions): StageScreen {
     let html = '';
     if (view.kind === 'book') html = bookHtml(view);
     else if (view.kind === 'wait')
-      html = `<section class="lpl-mus-panel lpl-mus-wait"><header><h2>${escapeHtml(T.title)}</h2></header><p>${escapeHtml(fillText(T.wait, { nom: nameOf(mate()) }))}</p><p class="muted">${escapeHtml(T.waitHint)}</p><footer><span>${keys(['Backspace'])} ${T.leave}</span></footer></section>`;
+      html = `<section class="lpl-mus-panel lpl-mus-wait"><header><h2>${escapeHtml(T.title)}</h2></header><p>${escapeHtml(fillText(T.wait, { nom: nameOf(mate()) }))}</p><p class="muted">${escapeHtml(T.waitHint)}</p><footer><span>${keys(['back'])} ${T.leave}</span></footer></section>`;
     else if (view.kind === 'result') html = resultHtml(view);
     else if (view.kind === 'tune') html = tuneHtml(view);
     if (html !== lastHtml) {
@@ -444,7 +448,9 @@ export function createStage(options: StageOptions): StageScreen {
     if (view.kind === 'closed') return;
     raw.preventDefault();
     const code = raw.code;
-    const lane = MUSIC.keys.indexOf(code);
+    const lane = NOTES.findIndex((action) => pad.is(action, code));
+    const isBack = pad.is('back', code) || code === 'Escape';
+    const isOk = pad.is('act', code) || pad.is('confirm', code);
     if (view.kind === 'play') {
       if (lane >= 0) {
         if (down && !raw.repeat) {
@@ -453,27 +459,27 @@ export function createStage(options: StageOptions): StageScreen {
         } else if (!down) held[lane] = false;
         return;
       }
-      if (down && !raw.repeat && (code === 'Backspace' || code === 'Escape')) desk.leave();
+      if (down && !raw.repeat && isBack) desk.leave();
       return;
     }
     if (view.kind === 'tune') {
-      if (code === 'Space' || code === 'Enter') {
+      if (isOk) {
         if (!raw.repeat) desk.hold(down);
-      } else if (down && !raw.repeat && (code === 'Backspace' || code === 'Escape')) desk.leave();
+      } else if (down && !raw.repeat && isBack) desk.leave();
       return;
     }
     if (!down || raw.repeat) return;
-    if (code === 'Backspace' || code === 'Escape') {
+    if (isBack) {
       desk.leave();
       return;
     }
     if (openedFor < (options.openGuardMs ?? 300)) return;
     if (view.kind === 'book') {
-      if (code === 'KeyW' || code === 'ArrowUp') desk.move(-1);
-      else if (code === 'KeyS' || code === 'ArrowDown') desk.move(1);
-      else if (code === 'Space' || code === 'Enter') desk.confirm();
-      else if (code === 'KeyQ') desk.tune();
-    } else if (view.kind === 'result' && (code === 'Space' || code === 'Enter')) desk.confirm();
+      if (pad.is('up', code) || code === 'ArrowUp') desk.move(-1);
+      else if (pad.is('down', code) || code === 'ArrowDown') desk.move(1);
+      else if (isOk) desk.confirm();
+      else if (pad.is('music-tune', code)) desk.tune();
+    } else if (view.kind === 'result' && isOk) desk.confirm();
   }
   const onDown = (e: Event): void => {
     onKey(e, true);

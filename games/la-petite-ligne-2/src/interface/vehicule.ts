@@ -5,6 +5,7 @@
  * prochain, les touches. Les coups viennent des événements (`vehicle_stroke`): le repère part au
  * pas même du coup, chez l'hôte comme chez l'invité.
  */
+import type { GameAction } from '../actions';
 import type { Content } from '../donnees/charger';
 import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { RailVehicleDef } from '../donnees/schemas/vehicule';
@@ -19,6 +20,7 @@ import {
 } from '../simulation/courses/lecture';
 import { riddenBy, ridersAboard, seatOf } from '../simulation/vehicules/places';
 import { RAIL_VEHICLES } from '../simulation/vehicules/reglages';
+import { createKeyReader, type KeysOf } from './touches';
 import { lineOf } from '../simulation/vehicules/voie';
 import { el, setText, show, toggle } from './dom';
 import { fill, TEXTS } from './textes';
@@ -152,7 +154,10 @@ export function createVehicleGauge(
   placeOf: () => string | null,
   /** Le bouton de la course (préparer, annuler): l'intention `race_toggle`. */
   onRace: () => void = () => undefined,
+  /** Touches des actions du manifeste (`duo.input.keysOf`); absent: celles du manifeste livré. */
+  keysOf?: KeysOf,
 ): VehicleGauge {
+  const pad = createKeyReader(keysOf, keyLabel);
   const mark = el('i', { class: 'rail__mark' });
   const speed = el('i', { class: 'rail__speed' });
   const track = el('div', { class: 'rail__track' }, [speed, mark]);
@@ -160,17 +165,17 @@ export function createVehicleGauge(
   const theirs = el('span', { class: 'token token--other rail__other' });
   const lever = el('div', { class: 'rail__lever', 'aria-hidden': 'true' }, [mine, track, theirs]);
   const line = el('div', { class: 'rail__line' });
-  const key = (code: string, label: string): HTMLElement[] => [
-    el('span', { class: 'key', text: keyLabel(code) }),
+  const key = (action: GameAction, label: string): HTMLElement[] => [
+    el('span', { class: 'key', text: pad.label(action) }),
     el('span', { class: 'rail__do', text: label }),
   ];
-  const pump = el('span', { class: 'rail__hint' }, key('Space', TEXTS.vehicle.pump));
-  const brake = el('span', { class: 'rail__hint' }, key('ShiftLeft', TEXTS.vehicle.brake));
-  const turn = el('span', { class: 'rail__hint' }, key('ShiftLeft', TEXTS.vehicle.turn));
+  const pump = el('span', { class: 'rail__hint' }, key('act', TEXTS.vehicle.pump));
+  const brake = el('span', { class: 'rail__hint' }, key('run', TEXTS.vehicle.brake));
+  const turn = el('span', { class: 'rail__hint' }, key('run', TEXTS.vehicle.turn));
   const leave = el('span', { class: 'rail__hint' }, [
     el('span', {
       class: 'key',
-      text: ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(keyLabel).join(' '),
+      text: (['up', 'left', 'down', 'right'] as const).map((a) => pad.label(a)).join(' '),
     }),
     el('span', { class: 'rail__do', text: TEXTS.vehicle.leave }),
   ]);
@@ -179,7 +184,7 @@ export function createVehicleGauge(
   const raceNow = el('div', { class: 'rail__race-now' });
   const rule = el('div', { class: 'rail__rule' });
   const times = el('div', { class: 'rail__times' });
-  const raceKey = el('span', { class: 'key', text: keyLabel('Enter') });
+  const raceKey = el('span', { class: 'key', text: pad.label('confirm') });
   const raceDo = el('span', { class: 'rail__do' });
   const raceButton = el('button', { class: 'rail__hint rail__race-button', type: 'button' }, [
     raceKey,
