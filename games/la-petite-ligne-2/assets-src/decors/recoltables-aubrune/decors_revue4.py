@@ -68,74 +68,58 @@ def _chevetre(s: Atelier, ctx, cx, cz, dedans, dehors, haut):
 
 # ---------------------------------------------------------------------- trémie du moulin
 def _tremie(s: Atelier, ctx):
+    """Revue n° 5, N6: plus de tréteau (on y lisait une petite table). Un caisson de planches
+    posé sur le plancher, bord à 0,5 m, dont l'entonnoir plonge dans le plancher (trou sombre au
+    fond), au coin nord-est de la case; un sac ouvert appuyé contre son flanc ouest."""
     bois = ctx.tons("bois_meuble")
     cl = ctx.tons("bois_clair")
-    grise = ctx.tons("bois_grise")
-    yb, yt, hb, ht = 0.42, 1.16, 0.08, 0.46
-
-    def demi(y):
-        return hb + (ht - hb) * (y - yb) / (yt - yb)
-
-    # Ceinture: le flanc de la trémie y porte sur l'arête intérieure du dessus.
-    dedans, dehors = 0.30, 0.435
-    yc = yb + (dedans - hb) / (ht - hb) * (yt - yb)
-    y0 = yc - 0.06
-    # Quatre pieds sous la ceinture, deux entretoises basses (est et ouest).
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            xa, xb = sorted((sx * 0.365, sx * 0.435))
-            za, zb = sorted((sz * 0.365, sz * 0.435))
-            boite(s, xa, xb, 0.0, y0 - 0.002, za, zb, "bois", grise[1], tremble=0.0, sans="y-")
-        xa, xb = sorted((sx * 0.372, sx * 0.428))
-        boite(s, xa, xb, 0.14, 0.2, -0.364, 0.364, "bois", grise[0], tremble=0.0, sans="")
-    for sz in (-1, 1):
-        za, zb = sorted((sz * dedans, sz * dehors))
-        boite(s, -dehors, dehors, y0, yc, za, zb, "bois", bois[0], tremble=0.0, sans="", dessus=bois[2])
-    for sx in (-1, 1):
-        xa, xb = sorted((sx * dedans, sx * dehors))
-        boite(s, xa, xb, y0, yc, -dedans + 0.002, dedans - 0.002, "bois", bois[1], tremble=0.0, sans="", dessus=bois[2])
-
-    # Trémie: tronc de pyramide renversé de planches, parois de 3 cm, fond fermé.
-    def bague(y, d):
-        return [(-d, y, -d), (d, y, -d), (d, y, d), (-d, y, d)]
-
-    v = bague(yb, hb) + bague(yt, ht) + bague(yb + 0.02, hb - 0.03) + bague(yt, ht - 0.03)
+    paille = ctx.tons("paille")
+    toile = ctx.tons("toile")
+    tx, tz, ep, haut = 0.22, -0.22, 0.045, 0.5  # (tx, tz): le trou, coin nord-est de la case
+    X0, X1, Z0, Z1 = -0.20, 0.495, -0.495, 0.20  # caisson de 0,70 m, calé dans l'angle nord-est
+    x0, x1, z0, z1 = X0 + ep, X1 - ep, Z0 + ep, Z1 - ep
+    # Caisson: quatre murs de trois planches superposées (joints de 2 mm), sans fond ni pieds.
+    pas = haut / 3
+    for k in range(3):
+        y0, y1 = k * pas + (0.002 if k else 0.0), (k + 1) * pas - (0.002 if k < 2 else 0.0)
+        for zz in ((Z0, z0), (z1, Z1)):
+            boite(s, X0, X1, y0, y1, zz[0], zz[1], "bois", bois[(k + (zz[0] > 0)) % 2], tremble=0.0, sans="y-", dessus=bois[2])
+        for xx in ((X0, x0), (x1, X1)):
+            boite(s, xx[0], xx[1], y0, y1, z0 + 0.002, z1 - 0.002, "bois", bois[(k + (xx[0] > 0) + 1) % 2], tremble=0.0, sans="y-", dessus=bois[2])
+    # Entonnoir de planches, un peu de biais: de l'arête intérieure du bord (y = 0,47) au trou
+    # dans le plancher, au coin nord-est de la case (la goulotte de la fiche).
+    yh, yb, hb = 0.47, 0.012, 0.05
+    haut_c = [(x0 + 0.002, z0 + 0.002), (x1 - 0.002, z0 + 0.002), (x1 - 0.002, z1 - 0.002), (x0 + 0.002, z1 - 0.002)]
+    v = [(x, yh, z) for x, z in haut_c]
+    v += [(tx + sx * hb, yb, tz + sz * hb) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    centre = (sum(p[0] for p in haut_c) / 4, sum(p[1] for p in haut_c) / 4)
     faces, vers, teintes = [], [], []
     for i in range(4):
         j = (i + 1) % 4
-        mid = np.array([(v[i][c] + v[j][c]) / 2 for c in range(3)])
+        mx = (v[i][0] + v[j][0]) / 2 - centre[0]
+        mz = (v[i][2] + v[j][2]) / 2 - centre[1]
         faces.append((i, j, 4 + j, 4 + i))
-        vers.append(np.array((mid[0], 0.0, mid[2])))
+        vers.append(np.array((-mx, 0.6, -mz)))
         teintes.append(cl[i % len(cl)])
-        faces.append((8 + i, 8 + j, 12 + j, 12 + i))
-        vers.append(-np.array((mid[0], 0.0, mid[2])))
-        teintes.append(ton(cl[0], 0.8))
-        faces.append((4 + i, 4 + j, 12 + j, 12 + i))
-        vers.append(np.array((0.0, 1.0, 0.0)))
-        teintes.append(ctx.un("bois_clair", 2))
-    faces.append((0, 1, 2, 3))
-    vers.append(np.array((0.0, -1.0, 0.0)))
-    teintes.append(cl[1])
     s.morceau(v, orientees(v, faces, vers), "bois", teintes, garde=True)
-    # Deux planches de rive cloutées en travers de chaque flanc (le bois se lit en planches).
-    for y in (0.72, 0.98):
-        d0, d1 = demi(y - 0.025) + 0.003, demi(y + 0.025) + 0.003
-        w = demi(y - 0.025) - 0.02
-        for sx in (-1, 1):
-            s.morceau([(sx * d0, y - 0.025, -w), (sx * d0, y - 0.025, w), (sx * d1, y + 0.025, w), (sx * d1, y + 0.025, -w)],
-                      [(0, 1, 2, 3)], "bois", ton(cl[2], 0.85), coeur=(0.0, y, 0.0))
-    # Blé au ras, 8 cm sous le bord, en tas bas (6 cm de plus au milieu): quatre pans.
-    yg = yt - 0.08
-    bord = bague(yg, demi(yg) - 0.03)
-    paille = ctx.tons("paille")
-    s.morceau(bord + [(0.0, yg + 0.06, 0.0)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], "bois", [paille[0], paille[1], paille[0], paille[1]], coeur=(0, yg - 1.0, 0))
-    # Goulotte de planches: du fond de la trémie au chevêtre du coin nord-est.
-    # Section carrée de 10 cm, coupée de niveau en haut (2 mm sous le fond) et en bas (plancher).
-    cx, cz, g = 0.22, -0.22, 0.05
-    v = [(x * g, yb - 0.002, z * g) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    v += [(cx + x * g, 0.0, cz + z * g) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    s.morceau(v, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], "bois", bois[2], coeur=(cx / 2, yb / 2, cz / 2))
-    _chevetre(s, ctx, cx, cz, 0.1, 0.13, 0.03)
+    # Trou sombre au fond: la goulotte descend dans le plancher, aux meules (rien n'est dessous).
+    noir = ctx.un("noir")
+    s.morceau([(tx - hb, yb + 0.001, tz - hb), (tx + hb, yb + 0.001, tz - hb), (tx + hb, yb + 0.001, tz + hb), (tx - hb, yb + 0.001, tz + hb)],
+              [(0, 1, 2, 3)], "pierre", noir, coeur=(tx, -1.0, tz))
+    # Blé: volume plein qui épouse l'entonnoir (flancs sur les planches), surface creusée en
+    # cuvette vers le trou, 11 cm sous le bord.
+    yg, k = 0.36, 0.76
+    g = [(tx + (x - tx) * k, yg, tz + (z - tz) * k) for x, z in haut_c] + [(tx, 0.25, tz)]
+    g += [(tx + sx * hb * 0.97, yb + 0.003, tz + sz * hb * 0.97) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    gf = [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)] + [(i, (i + 1) % 4, 5 + (i + 1) % 4, 5 + i) for i in range(4)] + [(5, 6, 7, 8)]
+    gv = [np.array((0.0, 1.0, 0.0))] * 4 + [np.array((g[i][0] - tx, 0.0, g[i][2] - tz)) for i in range(4)] + [np.array((0.0, -1.0, 0.0))]
+    s.morceau(g, orientees(g, gf, gv), "bois", [paille[0], paille[1], paille[0], paille[1]] + [paille[1]] * 5, garde=True)
+    # Sac de toile ouvert, appuyé contre le flanc ouest du caisson: il penche vers lui au-dessus
+    # du bord, le haut roulé en collerette, le grain au ras de la bouche.
+    zs = -0.14
+    anneaux = [(-0.37, 0.0, zs, 0.10), (-0.365, 0.15, zs, 0.13), (-0.355, 0.35, zs, 0.14), (-0.345, 0.50, zs, 0.14),
+               (-0.30, 0.58, zs, 0.14), (-0.265, 0.68, zs, 0.125), (-0.25, 0.73, zs, 0.14)]
+    s.tube(anneaux, 8, "etoffe", toile[0], bouts=(True, True), coupe=paille[0])
     return {}
 
 
