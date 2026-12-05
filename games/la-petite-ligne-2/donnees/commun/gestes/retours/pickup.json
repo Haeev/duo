@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "pickup",
+  "pourquoi": "On ramasse un objet au sol: il se soulève d'une secousse, et un peu de poussière claire s'envole de la place qu'il quitte.",
+  "reaction": {
+    "seconds": 0.2,
+    "tilt": 3,
+    "cycles": 1,
+    "dip": 0.015
+  },
+  "particles": {
+    "count": 4,
+    "shape": "clod",
+    "colors": ["#cbbd9c", "#a99a7a"],
+    "size": [0.03, 0.05],
+    "from": "target",
+    "ahead": 0,
+    "height": 0.05,
+    "spread": 0.12,
+    "speed": [0.2, 0.5],
+    "rise": 0.6,
+    "gravity": 3,
+    "flutter": 0,
+    "seconds": 0.5
+  }
+}

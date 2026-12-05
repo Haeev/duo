@@ -14,6 +14,7 @@ import {
 } from './communs';
 import { BrickSchema } from './briques';
 import { DecoSchema } from './logement';
+import { GestureFeedbackOverrideSchema } from './retour-geste';
 import { PlacementSchema } from './placement';
 
 const Cells = v.pipe(IntSchema, v.minValue(1), v.maxValue(8));
@@ -48,5 +49,7 @@ export const PropSchema = v.strictObject({
    * plateau). Lue par le contrôle de cohérence des intérieurs et l'Atelier, pas encore par le jeu.
    */
   placement: v.exactOptional(PlacementSchema),
+  /** Retouche du retour de ses gestes (`retour-geste.ts`): réaction et particules propres au meuble. */
+  feedback: v.exactOptional(GestureFeedbackOverrideSchema),
 });
 export type PropDef = v.InferOutput<typeof PropSchema>;

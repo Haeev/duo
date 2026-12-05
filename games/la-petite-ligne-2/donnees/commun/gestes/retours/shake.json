@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "shake",
+  "pourquoi": "On secoue le tronc à deux mains: la couronne balance deux fois et demie, et quelques feuilles se détachent du bord bas du houppier au-dessus du joueur pour tomber en voletant autour de lui (plus haut ou de l'autre côté, le feuillage les cacherait).",
+  "reaction": {
+    "seconds": 0.4,
+    "tilt": 3,
+    "cycles": 2.5,
+    "dip": 0
+  },
+  "particles": {
+    "count": 8,
+    "shape": "leaf",
+    "colors": ["#6f8f3a", "#93a84a", "#55762f"],
+    "size": [0.12, 0.17],
+    "from": "player",
+    "ahead": 0.3,
+    "height": 1.4,
+    "spread": 0.8,
+    "speed": [0.2, 0.5],
+    "rise": 0.2,
+    "gravity": 1.2,
+    "flutter": 0.18,
+    "seconds": 1.0
+  }
+}

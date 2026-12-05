@@ -65,6 +65,7 @@ import { SettingsSchema, type Settings } from './schemas/reglages';
 import { BagsFileSchema, type BagsFile } from './schemas/sacs';
 import { PlayableAirSchema, type PlayableAirDef } from './schemas/air';
 import { GestureDefSchema, type GestureDef } from './schemas/geste';
+import { GestureFeedbackSchema, type GestureFeedbackDef } from './schemas/retour-geste';
 import {
   loadTimeAndBook,
   validateTimeAndBook,
@@ -146,6 +147,8 @@ export interface Content {
   readonly airs: ById<PlayableAirDef>;
   /** Gestes d'activité (`schemas/geste.ts`): ce que fait le corps pendant une activité, et l'outil. */
   readonly gestures: ById<GestureDef>;
+  /** Retour des gestes (`schemas/retour-geste.ts`): réaction de l'objet touché et particules, par clip. */
+  readonly gestureFeedback: ById<GestureFeedbackDef>;
   readonly pieces: ById<PieceDef>;
   readonly places: ById<PlaceContent>;
   /** Calendrier, climats et événements des lieux (`charger-temps.ts`). */
@@ -231,6 +234,12 @@ export function loadContent(files: Files): Content {
   const species = parseFolder(SpeciesSchema, files, 'commun/especes', problems);
   const airs = parseFolder(PlayableAirSchema, files, 'commun/airs', problems);
   const gestures = parseFolder(GestureDefSchema, files, 'commun/gestes', problems);
+  const gestureFeedback = parseFolder(
+    GestureFeedbackSchema,
+    files,
+    'commun/gestes/retours',
+    problems,
+  );
 
   const places = Object.create(null) as Record<string, PlaceContent>;
   for (const path of Object.keys(files).sort()) {
@@ -342,6 +351,7 @@ export function loadContent(files: Files): Content {
     species,
     airs,
     gestures,
+    gestureFeedback,
     pieces,
     places,
     ...timeAndBook,

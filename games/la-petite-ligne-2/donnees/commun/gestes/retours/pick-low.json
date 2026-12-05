@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "pick-low",
+  "pourquoi": "On cueille près du sol (fleur, champignon, plant mûr): la touffe plie et se tasse, deux ou trois brins verts sautent de la main.",
+  "reaction": {
+    "seconds": 0.25,
+    "tilt": 4,
+    "cycles": 1.5,
+    "dip": 0.02
+  },
+  "particles": {
+    "count": 4,
+    "shape": "leaf",
+    "colors": ["#7f9b45", "#a3b659"],
+    "size": [0.06, 0.09],
+    "from": "player",
+    "ahead": 0.45,
+    "height": 0.15,
+    "spread": 0.12,
+    "speed": [0.3, 0.7],
+    "rise": 1.0,
+    "gravity": 6,
+    "flutter": 0.05,
+    "seconds": 0.6
+  }
+}

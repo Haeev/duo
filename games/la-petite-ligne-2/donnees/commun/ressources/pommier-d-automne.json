@@ -26,5 +26,8 @@
       "weathers": [],
       "seasons": ["autumn"]
     }
-  ]
+  ],
+  "feedback": {
+    "particles": { "colors": ["#c9822f", "#d9a441", "#a65b2a"] }
+  }
 }

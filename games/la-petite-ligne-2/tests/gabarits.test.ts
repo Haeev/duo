@@ -73,6 +73,7 @@ describe('gabarits', () => {
         'recette',
         'regles-de-demandes',
         'ressource',
+        'retour-de-geste',
         'scene',
         'sujet-photo',
         'vehicule',

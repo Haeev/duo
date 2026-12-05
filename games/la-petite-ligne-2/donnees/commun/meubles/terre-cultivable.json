@@ -32,5 +32,8 @@
   ],
   "placement": {
     "family": "exterieur"
+  },
+  "feedback": {
+    "reaction": null
   }
 }

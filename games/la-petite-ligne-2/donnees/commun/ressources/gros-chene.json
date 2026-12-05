@@ -36,5 +36,8 @@
       "weathers": [],
       "seasons": []
     }
-  ]
+  ],
+  "feedback": {
+    "reaction": { "tilt": 0.6 }
+  }
 }

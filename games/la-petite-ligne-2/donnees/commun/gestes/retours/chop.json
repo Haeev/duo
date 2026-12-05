@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "chop",
+  "pourquoi": "Le fer de la hache mord le tronc à hauteur de hanche: l'arbre frémit trois fois de la cime au pied, et des copeaux clairs sautent du côté du joueur avant de retomber à ses pieds.",
+  "reaction": {
+    "seconds": 0.3,
+    "tilt": 1.2,
+    "cycles": 3,
+    "dip": 0
+  },
+  "particles": {
+    "count": 6,
+    "shape": "chip",
+    "colors": ["#d9b77e", "#a97b45"],
+    "size": [0.05, 0.08],
+    "from": "player",
+    "ahead": 0.55,
+    "height": 0.65,
+    "spread": 0.12,
+    "speed": [1.0, 1.8],
+    "rise": 1.6,
+    "gravity": 9.8,
+    "flutter": 0,
+    "seconds": 0.55
+  }
+}

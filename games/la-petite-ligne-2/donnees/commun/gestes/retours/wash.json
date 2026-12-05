@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "wash",
+  "pourquoi": "Les mains plongent dans l'eau du baquet au début de la toilette: le baquet tressaille et des gouttes giclent par-dessus le bord.",
+  "moment": "start",
+  "reaction": {
+    "seconds": 0.35,
+    "tilt": 1.2,
+    "cycles": 2,
+    "dip": 0.01
+  },
+  "particles": {
+    "count": 8,
+    "shape": "drop",
+    "colors": ["#b5dcd9", "#e4f2ef"],
+    "size": [0.045, 0.06],
+    "from": "target",
+    "ahead": 0,
+    "height": 0.55,
+    "spread": 0.3,
+    "speed": [0.5, 1.1],
+    "rise": 1.8,
+    "gravity": 9.8,
+    "flutter": 0,
+    "seconds": 0.6
+  }
+}

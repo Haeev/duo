@@ -48,6 +48,7 @@ import {
 import { type Aimable, TargetHighlight } from './cible';
 import { DecoLayer } from './deco/couche';
 import { PoseEffects, type PoseSpot } from './deco/pose-fx';
+import { GestureFeedbackLayer, type GestureStage } from './gestes/couche';
 import type { DecoMark } from './deco/geometrie';
 import { DECO_VIEW } from './deco/reglages';
 import { jumped, PassageFade } from './passage';
@@ -516,6 +517,13 @@ class Engine implements GameRenderer {
     return spot;
   };
   private readonly poseBounce = (id: string): number => this.poseFx.bounceOf(id);
+  /** Réaction de l'objet touché et particules quand un geste porte (`gestes/`), chez les deux joueurs. */
+  private readonly gestureFx: GestureFeedbackLayer;
+  private readonly gestureStage: GestureStage = {
+    objectOf: (id) => this.place?.objectOf(id) ?? null,
+    groundAt: (x, y) => this.groundAt(x, y),
+    playerPosition: (index) => this.characters.playerPosition(index),
+  };
   /** Meubles tenus au mode déco, tels qu'on les dessine (relus à chaque image, sans allocation). */
   private readonly decoHeld: HeldSlot[] = [heldSlot(0), heldSlot(1)];
   private readonly heldShown: HeldSlot[] = [];
@@ -683,6 +691,7 @@ class Engine implements GameRenderer {
     this.scene.add(this.decoLayer.root);
     this.poseFx = new PoseEffects(this.ink !== null);
     this.scene.add(this.poseFx.points);
+    this.gestureFx = new GestureFeedbackLayer(options.view, this.scene, this.ink !== null);
     this.characters = (options.characters ?? createStandInCharacters)({
       root: this.scene,
       playerColors: options.playerColors,
@@ -963,6 +972,7 @@ class Engine implements GameRenderer {
     this.smoke?.setEnabled(profile.smoke);
     // Le rebond du meuble est un mouvement: l'option « animations réduites » le coupe aussi.
     this.poseFx.setEnabled(profile.placeFx && this.options.reducedMotion !== true);
+    this.gestureFx.setEnabled(profile.placeFx && this.options.reducedMotion !== true);
     // La taille du tampon est recalculée à la prochaine image.
     this.bufferWidth = 0;
   }
@@ -1000,6 +1010,7 @@ class Engine implements GameRenderer {
 
   private loadPlace(id: string): void {
     this.highlight.release();
+    this.gestureFx.release();
     this.place?.dispose();
     this.place = null;
     this.tiled?.dispose();
@@ -1261,6 +1272,7 @@ class Engine implements GameRenderer {
     const placeId = world?.common.place ?? null;
     if (placeId !== (this.place?.description.id ?? null)) {
       if (placeId === null) {
+        this.gestureFx.release();
         this.place?.dispose();
         this.place = null;
         this.tiled?.dispose();
@@ -1400,6 +1412,7 @@ class Engine implements GameRenderer {
       ground: (this.tiled?.relief ?? null) === null ? null : this.groundAt,
       ...(this.vehicles === null ? {} : { riders: this.vehicles.riders }),
     });
+    this.gestureFx.update(dt, world, this.gestureStage);
 
     const shown = imposed ?? this.characters.playerPosition(local) ?? body;
     this.target.x = shown.x;
@@ -1793,6 +1806,7 @@ class Engine implements GameRenderer {
     this.highlight.dispose();
     this.decoLayer.dispose();
     this.poseFx.dispose();
+    this.gestureFx.dispose();
     this.trip?.dispose();
     this.trip = null;
     this.place?.dispose();
