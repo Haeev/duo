@@ -1,0 +1,39 @@
+// GABARIT: un immeuble de ville (ADR 0027: façades plates, fenêtres peintes, toit de ville).
+// Ajouter: copier la ligne ci-dessous dans "batiments" de donnees-src/lieux/<lieu>/plan/dehors/batiments.json
+// (un élément par ligne), retirer les commentaires, remplir. Recette: donnees-src/README.md
+// (« Recette: ajouter un immeuble de ville »). Schéma: outils/lieu/schema.ts et outils/lieu/immeubles.ts.
+{
+  // Identifiant: il ne change plus (les sauvegardes le citent).
+  "id": "exemple-immeuble",
+  "nom": "l'immeuble d'exemple",
+  // Emprise vue du dessus: x, y du coin nord-ouest, largeur (est), profondeur (sud), en mètres.
+  // Un îlot de rapport fait souvent 20 à 40 m de profondeur; ses faces sont coupées en lots de
+  // 14 m environ, chacun peint d'une variante (une rue d'immeubles, pas un seul mur).
+  "rect": [4, 30, 30, 14],
+  // La porte, sur un côté de l'emprise: c'est là que se peint la porte cochère.
+  "porte": [26, 30],
+  // Le nœud de chemin qui dessert la porte (dehors/chemins.json).
+  "noeud": "descente",
+  "qui": "logements, commerces au rez-de-chaussée",
+  // Pourquoi ici, dans ce sens, à cette taille.
+  "raison": "îlot de rapport sur la rue: vitrines au rez-de-chaussée, porte d'immeuble sur la rue",
+  "acte": 1,
+  "ancien": null,
+  "interieur": null,
+  "sur_rail": null,
+  "gabarit": {
+    // "immeuble" avec des niveaux et une corniche: façades peintes. Sans eux: volume de maison.
+    "base": "immeuble",
+    // Niveaux, rez-de-chaussée compris: 1 à 8 dessinés (au-delà, le dessin s'arrête à 8 et
+    // `pnpm lieu` le dit). Rez-de-chaussée de 4,2 m, les étages se partagent le reste.
+    "niveaux": 5,
+    // Hauteur de la corniche (m), de 3 à 40: 4,2 + 4 étages de 3,2 = 17.
+    "corniche": 17,
+    // Facultatif: "deux-pans" (tuiles, le défaut), "zinc" (faible pente), "terrasse" (acrotère).
+    "toit": "zinc",
+    // Facultatif: une à quatre variantes, réparties lot par lot le long des faces (toutes par
+    // défaut): "pierre-blonde", "pierre-grise", "brique", "enduit-ocre".
+    "facades": ["pierre-blonde", "brique"],
+    "note": "ce qui ne se dit pas dans les champs (une enseigne, un balcon remarquable)"
+  }
+}

@@ -541,6 +541,11 @@ export class TiledPlace {
         instanced: t.track(ink?.material() ?? standard(0.9)),
         batched: t.track(ink?.material() ?? standard(0.9)),
         glass: this.glass,
+        // Façades peintes (ADR 0027): un programme et un atlas de plus, seulement si le lieu a
+        // des immeubles de ville.
+        ...(ink !== null && Object.values(map.buildings ?? {}).some((b) => b.form !== undefined)
+          ? { facade: t.track(ink.facadeMaterial()) }
+          : {}),
       },
       shapes: {
         box: t.track(inkUnit(white(new BoxGeometry(1, 1, 1).translate(0, 0.5, 0)), LAYER.plain)),

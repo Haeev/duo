@@ -7,6 +7,7 @@
  * appuient sur la touche d'action) puis `arrival` (descente sur le quai, l'horloge a pris les heures du trajet) et retour à `day`.
  * L'histoire peut aussi faire partir les deux joueurs (effet `travel_to`, `takeDeparture`).
  */
+import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { TripArrival } from '../../donnees/schemas/trajet';
 import { wakeUp } from '../besoins/soins';
@@ -36,6 +37,12 @@ export function onPlatform(look: Look, player: PlayerIndex): boolean {
   return Math.hypot(x - at.x, y - at.y) <= platformRadius;
 }
 
+/** Le lieu existe-t-il dans le jeu ? Un lieu fermé (`open: false`) est chargé mais reste inatteignable. */
+export function placeIsOpen(content: Content, id: string): boolean {
+  const place = content.places[id];
+  return place !== undefined && place.def.open !== false;
+}
+
 /**
  * Pourquoi ce joueur ne peut pas monter vers `to` maintenant (clé de texte), `null` s'il le peut.
  * Pur: l'interface s'en sert pour proposer « Monter » sur le quai.
@@ -45,7 +52,7 @@ export function boardRefusal(look: Look, player: PlayerIndex, to: string): strin
   const { phase, travel } = world.common;
   if (phase !== 'day' && phase !== 'boarding') return 'train-gone';
   const place = content.places[world.common.place];
-  if (place === undefined || !place.def.links.includes(to) || content.places[to] === undefined)
+  if (place === undefined || !place.def.links.includes(to) || !placeIsOpen(content, to))
     return 'no-line';
   const { from, to: until } = content.settings.travel;
   if (world.minutes < from || world.minutes > until) return 'no-train-now';
@@ -138,7 +145,7 @@ function takeDeparture(sim: SimContext): void {
   delete story.departure;
   heldUntil.delete(world);
   sim.touch('common');
-  if (sim.content.places[departure.to] !== undefined) {
+  if (placeIsOpen(sim.content, departure.to)) {
     depart(sim, departure.to, departure.arrival);
     return;
   }

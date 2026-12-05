@@ -13,7 +13,7 @@ import {
   Uint32BufferAttribute,
 } from 'three';
 import { inkCode, KIND, LAYER } from '../encre/couches';
-import type { BoxItem } from './terrain-rendu';
+import type { BoxItem, FacadeQuad } from './terrain-rendu';
 
 const scratch = new Color();
 
@@ -33,6 +33,27 @@ export class GeometryBuilder {
   /** Parties nommées: début et nombre d'index. */
   readonly ranges = new Map<string, { start: number; count: number }>();
   private open: { id: string; start: number; vertex: number } | null = null;
+  /**
+   * Façades peintes (ADR 0027), si le constructeur les demande: par sommet, variante, hauteur du
+   * rez-de-chaussée, d'un étage, largeur de travée (`aFacade`), puis place le long du lot, porte
+   * et tirage du lot (`aSpan`). Tout sommet en porte: les attributs restent alignés.
+   */
+  private readonly facadeData: number[] | null;
+  private readonly spanData: number[] | null;
+  private facadeNow: readonly [number, number, number, number] = [0, 0, 0, 0];
+  private spanNow: readonly [number, number, number] = [0, -1, 0];
+
+  constructor(withFacades = false) {
+    this.facadeData = withFacades ? [] : null;
+    this.spanData = withFacades ? [] : null;
+  }
+
+  /** Attributs de façade des sommets qui suivent (constructeur à façades seulement). */
+  private pushFacade(u: number): void {
+    if (this.facadeData === null || this.spanData === null) return;
+    this.facadeData.push(...this.facadeNow);
+    this.spanData.push(u, this.spanNow[1], this.spanNow[2]);
+  }
 
   get indexCount(): number {
     return this.indices.length;
@@ -89,6 +110,7 @@ export class GeometryBuilder {
         this.kind,
         shore === undefined ? this.partCode : 1 + Math.min(2, Math.max(0, shore)),
       );
+      this.pushFacade(0);
     }
     for (const index of indices) this.indices.push(start + index);
   }
@@ -131,6 +153,8 @@ export class GeometryBuilder {
     corners: readonly (readonly [number, number, number])[],
     normal: readonly [number, number, number],
     colors: readonly Color[],
+    /** Façade peinte: place de chaque coin le long du lot (m). */
+    us?: readonly number[],
   ): void {
     const start = this.positions.length / 3;
     corners.forEach((corner, k) => {
@@ -139,6 +163,7 @@ export class GeometryBuilder {
       const color = colors[k] ?? colors[0] ?? scratch.set('#ffffff');
       this.colors.push(color.r, color.g, color.b);
       this.inks.push(this.layer, this.pieceCode, this.kind, this.partCode);
+      this.pushFacade(us?.[k] ?? 0);
     });
     this.indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
   }
@@ -154,6 +179,7 @@ export class GeometryBuilder {
       this.normals.push(normal[0], normal[1], normal[2]);
       this.colors.push(color.r, color.g, color.b);
       this.inks.push(this.layer, this.pieceCode, this.kind, this.partCode);
+      this.pushFacade(0);
     }
     this.indices.push(start, start + 1, start + 2);
   }
@@ -193,6 +219,30 @@ export class GeometryBuilder {
     this.quad([at(-hw, -hd, y1), at(-hw, -hd, y0), at(-hw, hd, y0), at(-hw, hd, y1)], n(-1, 0), cs);
     [this.layer, this.kind, this.partCode] = saved;
     if (this.open === null) this.closePiece(first);
+  }
+
+  /**
+   * Lot de façade peint (ADR 0027): un seul quadrilatère du sol à la corniche, un morceau à lui
+   * (un trait sépare deux lots voisins). Constructeur à façades seulement.
+   */
+  facade(quad: FacadeQuad, color: Color): void {
+    const savedPart = this.partCode;
+    const length = Math.hypot(quad.x1 - quad.x0, quad.z1 - quad.z0);
+    this.partCode = inkCode(this.parts++, Math.hypot(length, quad.top));
+    this.facadeNow = [quad.variant, quad.ground, quad.floor, quad.bay];
+    this.spanNow = [0, quad.door, quad.seed];
+    this.quad(
+      [
+        [quad.x0, quad.top, quad.z0],
+        [quad.x0, 0, quad.z0],
+        [quad.x1, 0, quad.z1],
+        [quad.x1, quad.top, quad.z1],
+      ],
+      [quad.nx, 0, quad.nz],
+      [color],
+      [0, 0, length, length],
+    );
+    this.partCode = savedPart;
   }
 
   /** Toit à deux pans: faîtage le long de X (`alongX`) ou de Z, pignons compris. */
@@ -315,6 +365,10 @@ export class GeometryBuilder {
     geometry.setAttribute('normal', new Float32BufferAttribute(this.normals, 3));
     geometry.setAttribute('color', new Float32BufferAttribute(this.colors, 3));
     geometry.setAttribute('aInk', new Float32BufferAttribute(this.inks, 4));
+    if (this.facadeData !== null && this.spanData !== null) {
+      geometry.setAttribute('aFacade', new Float32BufferAttribute(this.facadeData, 4));
+      geometry.setAttribute('aSpan', new Float32BufferAttribute(this.spanData, 3));
+    }
     geometry.setIndex(new Uint32BufferAttribute(this.indices, 1));
     geometry.computeBoundingSphere();
     geometry.computeBoundingBox();

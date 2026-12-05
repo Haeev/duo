@@ -72,6 +72,11 @@ export interface TileMaterials {
   readonly instanced: Material;
   readonly glass: Material;
   /**
+   * Façades peintes des immeubles de ville (ADR 0027), présent seulement dans un lieu qui en a et
+   * dans le rendu encré. Absent: les lots de façade passent dans les murs, d'une seule teinte.
+   */
+  readonly facade?: Material;
+  /**
    * Végétation en `BatchedMesh` (chemin `lot`): un matériau à elle, même programme, pour que
    * Three.js ne recalcule pas le programme à chaque alternance avec les maillages instanciés
    * (revue de code du 2026-12-05, I2). Absent: `instanced`.
@@ -273,6 +278,8 @@ const scale = new Vector3();
 const up = new Vector3(0, 1, 0);
 const color = new Color();
 const corner = [new Color(), new Color(), new Color(), new Color()];
+/** Teinte d'un lot de façade (réutilisée: rien à allouer par lot). */
+const tint = new Color();
 
 /** Un bâtiment livré posé dans une tuile: sa géométrie reste à la source des bâtiments. */
 export interface ModeledBuilding {
@@ -1440,20 +1447,33 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
     const walls = new GeometryBuilder();
     const glass = new GeometryBuilder();
     const roofs = new GeometryBuilder();
+    const painted = materials.facade === undefined ? null : new GeometryBuilder(true);
     walls.setInk(LAYER.wall);
+    painted?.setInk(LAYER.wall);
     for (const b of buildings) {
       const wallId = `${b.id}-murs`;
       const roofId = `${b.id}-toit`;
       walls.begin(wallId);
       for (const box of b.walls) walls.box(box);
+      // Sans atlas (ancien rendu), un lot de façade est un pan de mur d'une teinte.
+      if (painted === null)
+        for (const quad of b.facades ?? []) walls.facade(quad, tint.set(quad.color));
       walls.end();
+      if (painted !== null && b.facades !== undefined) {
+        painted.begin(wallId);
+        for (const quad of b.facades) painted.facade(quad, tint.set(quad.color));
+        painted.end();
+      }
       glass.begin(wallId);
       for (const box of b.glass) glass.box(box);
       glass.end();
       if (b.roof !== null) {
         roofs.begin(roofId);
         // Les rangs de tuiles courent le long du faîtage.
-        roofs.setInk(LAYER.roof, b.roof.alongX ? 0 : SWAP);
+        roofs.setInk(
+          LAYER[b.roof.layer ?? 'roof'],
+          b.roof.alongX !== (b.roof.across === true) ? 0 : SWAP,
+        );
         roofs.gable(b.roof);
         roofs.end();
         const o = kit.settings.building.overhang;
@@ -1480,6 +1500,8 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
       [glass, materials.glass, 'vitres'],
       [roofs, materials.ground, 'toits'],
     ];
+    if (painted !== null && materials.facade !== undefined)
+      parts.push([painted, materials.facade, 'facades']);
     for (const [builder, material, name] of parts) {
       const geometry = builder.build();
       if (geometry === null) continue;

@@ -2,201 +2,245 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | version 1, papier, à relire par le manager puis à montrer au client (jalon H0, `decisions-cahier-0.5.md` section 8). Aucune donnée de lieu n'est créée dans `donnees-src`: elles viendront du plan validé |
+| Statut | version 2, papier: corrigée d'après la relecture indépendante du 2026-12-05 (`docs/revues-cgs/2026-12-05/plan-hautefonte.md`), à relire par le manager puis à montrer au client (jalon H0). La zone du prototype est reportée dans `donnees-src/lieux/hautefonte/plan/` (source du lieu), le lieu fabriqué n'est pas livré |
 | Date | 2026-12-05 |
 | Auteur | level-designer |
-| Sources lues | `hautefonte/01`, `03-quartiers-et-lieux`, `05-suite-principale`, `08`, `10-ressenti-metropole`; `faisabilite-chapitres-2-3.md`; `decisions-cahier-0.5.md` (section 11 fait foi: A03, A23, A28, A29 adoptés); ADR 0022; plan d'Aubrune (`carte-aubrune/plan.md`, `donnees-src/lieux/aubrune/plan/`); réglages du jeu (`donnees/commun/reglages.json`, `src/rendu/reglages.ts`, `src/rendu/encre/reglages.ts`) |
-| Source du plan | `dessiner_plan.py` (ce dossier): toutes les formes, les rues, le graphe à pied, le tram et les trajets de l'histoire sont des données de ce script; il dessine les deux SVG, contrôle la pose et réécrit les tableaux marqués « généré » de ce document |
-| Contrôle | `python3 -I dessiner_plan.py`: 0 erreur, 0 chevauchement (rien sur l'eau, les voies ou une rue; nœuds du graphe hors des bâtiments; l'eau ne se traverse que par un pont; aucun passage à pied entre Gare et Arcades, Quais et Arcades, Quais et Hauteurs, Gare et Hauteurs; étiquettes sans chevauchement ni débordement du cadre) |
-| Règle suivie | « le plan avant le volume » (CLAUDE.md): la carte 3D sera générée à partir de ce plan, jamais l'inverse |
+| Sources lues | relecture `docs/revues-cgs/2026-12-05/plan-hautefonte.md` et `cahier-0.5.md`; cahier des charges v0.5 (6.5, CA-H); `hautefonte/03`, `05`, `10-ressenti-metropole`; ADR 0022, 0026, 0027; captures `captures/2026-12-05-hautefonte-h0/`; source du lieu `donnees-src/lieux/hautefonte/plan/` |
+| Source du plan | `dessiner_plan.py` (ce dossier): formes, rues, bâti par corps et par face, voies ferrées, tram en trois dimensions, graphe à pied, trajets de l'histoire. Il dessine les deux SVG, contrôle la pose et réécrit les tableaux marqués « généré » de ce document; `--prototype` écrit en plus la source du lieu du prototype |
+| Contrôle | `python3 -I dessiner_plan.py`: 0 erreur, 0 chevauchement. Contrôles: pose (eau, voies, rues, places, nœuds, passages interdits), chaussée visible rue par rue (B1), voies raccordées et dépôts sur un rail (B2), tram contre bâti, eau, voies et pente (B3, I5), corps de 14 m au plus (I1). Chacun a été éprouvé sur un plan cassé exprès (îlot sur le tram, heurtoir retiré, rue du Terminus à 12 m, gabarit haut sur les faces nord, corps de 28 m): les cinq défauts sont signalés |
+| Règle suivie | « le plan avant le volume » (CLAUDE.md): la carte 3D est générée à partir de ce plan, jamais l'inverse |
 
-Images: `plan-ensemble.png` (la ville entière, 2 px par mètre) et `plan-prototype.png` (la zone du prototype, 5 px par mètre, avec l'intérieur de la brasserie). SVG de même nom à côté. Fabrication:
+Images: `plan-ensemble.png` (la ville, 2 px par mètre) et `plan-prototype.png` (zone H1 à 5 px par mètre, intérieur de la brasserie, zone H1b des Arcades à 3 px par mètre). SVG de même nom à côté. Fabrication:
 
 ```sh
 cd docs/jeux/jeu-1/refonte/hautefonte/plan
-python3 -I dessiner_plan.py
+python3 -I dessiner_plan.py              # plan, contrôles, tableaux
+python3 -I dessiner_plan.py --prototype  # en plus: source du lieu du prototype (donnees-src)
 rsvg-convert plan-ensemble.svg -o plan-ensemble.png
 rsvg-convert plan-prototype.svg -o plan-prototype.png
 ```
 
+## 0. Relecture du 2026-12-05: constat, traité comment
+
+| N° | Constat de la relecture | Traité comment (plan v2) |
+|---|---|---|
+| B1 | Rues de 10 à 12 m entre façades de 17 m: le sol de presque toutes les rues est caché à la caméra; le plan ne mesure qu'aux portes | **Gabarit par face** (section 2): la face nord et la face est d'un îlot, qui cachent une rue, restent à 4 niveaux sur une rue de 12 m et plus, 3 en dessous; les faces sud et ouest, vues de face, ont 5 niveaux, 6 sur une place, le boulevard ou l'eau. **Rues principales à 14 m** (Compagnie, Terminus, Lampisterie, Port, Neuve, Tramways, avenue du Parc), secondaires de la Gare et des Arcades à 12 m. **Contrôle ajouté**: chaussée visible au sol, en travers, tous les 2 m, rue par rue (tableau section 9); seuils 40 % pour une rue principale, 30 % pour une secondaire ou un quai. Toutes les rues passent: 43 % à 60 % sur les principales bordées des deux côtés |
+| B2 | Faisceau sans quais ni gorge, voies qui s'arrêtent net, rame de banlieue sans quai, dépôts sans rail, passage sous voies qui débouche dans la fosse | **Faisceau refait** (section 4.1): onze voies et la 9 bis (« douze horloges » gardées), par paires à 4,5 m avec quatre quais en îlot de 7,5 m et le **quai 9 latéral** contre le hall, où s'arrête la rame de banlieue (80 m) sans traverser de voie. **Gorges** à l'ouest (ligne de la plaine sur les voies 4 et 5, banlieue de l'ouest sur la 9) et à l'est (tout se resserre sur les voies 4 et 5 vers Aubrune, après le pont sur la Mirande). Heurtoirs à l'ouest des voies 10 et 11 (x 218), entrée par l'est; la 9 bis prise de la 9 par un aiguillage en pointe pour l'autorail venu de l'est (pas de rebroussement). **Dépôt des locomotives** sur une plaque tournante raccordée à la voie 1, voies de la remise en éventail; **dépôt des trams** sur sa voie. Le **passage sous les voies** dessert chaque quai par un escalier et débouche à la porte de service du dépôt. **Contrôle ajouté**: chaque bout de voie raccordé, buté ou au bord, chaque dépôt sur un rail |
+| B3 | Le tram traverse un îlot des Quais et une maison des Glycines; le contrôle ne le voit pas | **Tracés repris**: à la tête du pont des Tramways, le tram passe par une petite place (la Tête-de-Pont) en courbe de 20 m avant le quai des Tanneurs; aux Glycines, la Ceinture redescend par une seconde galerie sous la colline. **Contrôle ajouté**: tram (caisse de 2,8 m) contre tout bâtiment hors tunnel, contre l'eau et les voies hors ouvrage (5,5 m de hauteur libre au-dessus des rails), pente au plus 9,5 % |
+| I1 | Îlots pleins sans cours ni entrées (monolithes de 37 x 82 x 17 m) | Chaque îlot est un anneau de **corps de 12 m** (14 m au plus) autour d'une **cour** de 12 m et plus, avec une **porte cochère** sur la rue la plus calme; les îlots minces ont deux corps adossés. Tableau « cours et entrées » (section 8 bis): niveaux par face, cour, porte cochère, portes d'immeuble, devantures. **Contrôle ajouté**: profondeur des corps, exceptions écrites (hall, halles, dépôts, Galtier sous verrière, Bains) |
+| I2 | Les Arcades, « salon de la ville », sont le plus petit quartier et creuses à l'est | Quartier porté à 222 x 116 m (jusqu'au bord est); **Halles** derrière un front de 4 niveaux, avec leur pignon vitré face à l'arrêt; **Puces** dans la cour des Anciens Abattoirs, fermée par des immeubles de 4 et 5 niveaux; **square** ramené à 25 x 25 m et bâti sur trois côtés; nouvelle rue des Puces; rue des Tramways et rue Neuve à 14 m. Bâti 46 %, continuité des façades 64 % à 78 % |
+| I3 | Nord-ouest et bandes est vides: 40 % de la grille n'est pas du jeu | **Choix: décor de falaise et bord recadré, pas de grille rognée** (raison: le belvédère et la rampe regardent la carrière; un bord vide se verrait). La carrière devient un **front de taille de 30 m** vu depuis le belvédère; ses tuiles intérieures ne sont pas générées. Les Hauteurs nord-ouest reçoivent le **cimetière de la Colline**, dans la carrière haute (les cimetières de ville sont souvent d'anciennes carrières), et le **chemin du belvédère** en lacets, relié au parc. Les bandes est sont bâties: Quais jusqu'à x 512 (rue de l'Écluse, entrepôts, **cour des marchandises** sur sa voie), Arcades jusqu'à x 512, parc jusqu'au bord |
+| I4 | Suite principale: 14 lieux sur 43, allers-retours sur le halage, retour Quais-Gare coûteux | **Variante proposée** (section 7, à trancher par le game designer, rien n'est réécrit ici): rotonde pour la malle d'Isma, pigeonnier pour Cyprien, écluse pour la première adresse de la tournée, retour de la tournée en tram. L'acte 3 passe de 1 690 m à pied à 810 m (plus 567 m en triporteur). Le halage devient une promenade: **huit repères** sur 284 m (section 6). Liste de ce que le game designer devra reporter: section 7 |
+| I5 | Tram dans des rues de 10 m; pont de la Mirande sans rampe (18 %); boucle du tunnel à 11 % | Rues du tram à 14 m (rue des Tramways: deux voies, quai central de 4 m, deux trottoirs; rue Neuve); **rampe de 41 m dans la moitié est du boulevard**, l'arrêt « Gare » à son pied, 9,3 % au plus; la Rapide et la fin de la Ceinture partagent le viaduc; **tunnel de la Colline** repris en boucle de 30 m de rayon (9,1 %); seconde galerie pour la descente (8,8 %). Les Arcades sont 6 m plus haut que la ville basse: le viaduc arrive de plain-pied sur la rue Neuve. Pentes et hauteurs libres contrôlées |
+| I6 | Le prototype juge l'arrivée et la place, pas une rue des Arcades | **Zone H1b** ajoutée: 96 x 96 m (x 288 à 384, y 160 à 256, 9 tuiles), la place des Arcades, 70 m de la rue des Tramways (la rue témoin), les Halles, le Bazar, Galtier, l'arrêt et le tram en mouvement (dessinée dans `plan-prototype.png`). **Fermeture des bords** de H1 dessinée: palissades Belair au bout des rues, murs pignons, grille de la Compagnie. Rue témoin: 14 m (la largeur des rues principales) |
+| I7 | Flux de foule dessinés pour une seule place | **Couche « flux de pointe »** sur toute la ville (`plan-ensemble.png`), quinze flux avec leur intensité: sorties de trains, arrêts, écoles, Halles, Puces, halage, parc |
+| M1 | Quai aux Ormes à 7 m de l'eau, bande sans usage | La bande de 7 m est le bord à quai: une rangée d'ormes tous les 12 m (dessinée) et les bittes d'amarrage des péniches |
+| M2 | Rue Neuve à 1 m de la voie 1 | Les Arcades sont 6 m au-dessus des voies: la rue Neuve longe un **mur de soutènement** (dessiné), les voies passent à 8 m et plus en contrebas |
+| M3 | Dix rues finissent au bord du plan | H1: fermetures dessinées (section 5). Ville: les rues du bord sud et ouest finissent sur des palissades de chantier Belair (la ville continue hors jeu), celles de l'est sur la cour des marchandises, l'écluse ou le parc |
+| M4 | Parcelle vide à l'est de la tour | **Hôtel des Voyageurs** (5 niveaux, 4 côté boulevard) et le guichet des objets trouvés au pied de la tour |
+| M5 | Boulevard sans usage au sud du tram | Le boulevard porte la Ceinture jusqu'au pont des Tramways (y 478) et la rangée de tilleuls jusqu'au bord; au sud, palissade Belair |
+| M6 | Bandes est sans statut | Bâties (I3): entrepôts, maison de l'éclusier, immeubles des Arcades, parc |
+| M7 | Rue Basse de 6 m sous l'escarpement | Classée ruelle, **en galerie** (arcades au rez-de-chaussée, le sol se lit sous les voûtes), hors du contrôle de chaussée |
+| M8 | Bande sans statut à l'ouest de la place | La rue de la Compagnie descend le long de la place jusqu'à la rue du Terminus (12 m) |
+| M9 | Écarts de cote rotonde et Escaliers | La remise est sur la bande plate entre les voies et la Mirande (10 m de berge au nord, quai de pierre); Escaliers: volées de 2 m de large, palier tous les 3,2 m (20 marches), 140 marches en sept volées |
+
 ## En bref
 
-- **Une grille de 512 x 512 m** (ADR 0022: 16 x 16 tuiles de 32 m), quatre quartiers jouables (environ 162 000 m², deux fois la surface d'Aubrune) et une ancienne carrière hors jeu au nord-ouest.
-- **Trois coupures font la ville**: la Mirande et les voies ferrées (Gare d'un côté, Arcades de l'autre), l'escarpement de 24 m (Arcades en bas, Hauteurs en haut), et le Grand Canal qui traverse les Quais. Le tram les franchit sur des ouvrages à lui; à pied, on ne passe que par le **chemin de halage** (Gare et Quais) et les **Escaliers** (Arcades et Hauteurs), comme l'exige le dossier 03.
-- **Échelle par le temps** (signal 7 de A03): place de la Gare à l'arrêt « Port » par le halage, 303 m, 3 min 22 s de marche; place des Arcades à l'arrêt « Hauteurs » par les Escaliers, 283 m, 3 min 09 s. Les deux passages dépassent les 3 minutes réelles demandées.
-- **Une ville dense**: 48 % du quartier de la Gare est bâti (Aubrune: moins de 2 % de sa surface), façades continues sur 94 % des bords de rue de la Gare, 5 niveaux en moyenne pondérée (17 m de corniche), un siège de 10 niveaux et une tour de 50 m.
-- **Le prototype** (224 x 160 m, 35 tuiles): quai 9 bis, hall et consigne, place de la Gare, rue de la Lampisterie, brasserie du Terminus avec son intérieur, arrêt « Gare », siège et cour du siège. La première étape (« arrivee », « kiosque », « guichet ») s'y joue entièrement.
-- **Le plan contredit le dossier 03 sur un point de fond**: ses « minutes à pied » sont des minutes de jeu, alors qu'à l'horloge du jeu une minute de jeu ne fait que 3 m de marche. Section 6.
+- **Une grille de 512 x 512 m** (ADR 0022: 16 x 16 tuiles de 32 m), quatre quartiers jouables jusqu'au bord est, une ancienne carrière au nord-ouest traitée en décor de falaise.
+- **Trois coupures font la ville**: la Mirande et les voies (Gare d'un côté, Arcades de l'autre, 6 m plus haut), l'escarpement de 24 m (Arcades en bas, Hauteurs en haut), le Grand Canal (les Quais). Le tram les franchit sur ses ouvrages; à pied, seuls le **halage** (Gare et Quais) et les **Escaliers** (Arcades et Hauteurs).
+- **Échelle par le temps**: place de la Gare à l'arrêt « Port » par le halage, 284 m, 3 min 10 s de marche; place des Arcades à l'arrêt « Hauteurs » par les Escaliers, 284 m, 3 min 10 s. Les deux dépassent les 3 minutes réelles demandées.
+- **Une ville dense et lisible à la caméra**: îlots en corps de 12 m autour de cours, 37 % du quartier de la Gare bâti (46 % aux Arcades; Aubrune: moins de 2 %), façades continues sur 92 % des bords de rue de la Gare, 4,5 niveaux en moyenne pondérée, faces hautes (5 à 6 niveaux) tournées vers la caméra, faces basses (3 à 4) du côté qu'elles cacheraient.
+- **Une gare qui tient**: onze voies et la 9 bis, quatre quais en îlot, le quai 9 contre le hall, deux gorges, deux dépôts sur leurs rails, un passage sous les voies.
+- **Le prototype** H1 (224 x 160 m) et la zone **H1b** des Arcades (96 x 96 m). H1 est reporté dans la source du lieu.
+- Les horaires recalés de la section 11 tiennent (section 6.3): du siège à l'arrêt « Gare », 189 m et 61 minutes de jeu; Valcourt a 4 minutes de marge, le voleur 2.
 
 ## 1. Intention
 
 | | |
 |---|---|
-| Ce que le lieu enseigne | Lire une ville: des horaires, des lignes, des arrêts; savoir où l'on va avant d'y aller. Acte 1, tout ce qui sert le premier jour est à moins de 90 m de la porte du hall (kiosque, siège, brasserie, Cité, arrêt) |
+| Ce que le lieu enseigne | Lire une ville: des horaires, des lignes, des arrêts; savoir où l'on va avant d'y aller. Acte 1, tout ce qui sert le premier jour est à moins de 110 m de la porte du hall (kiosque, siège, brasserie, Cité, arrêt) |
 | Ce qu'il met à l'épreuve | Se séparer pour de bon (un quartier chacun, séparés par une coupure qu'on ne franchit qu'en tram) et se retrouver à l'heure à un arrêt |
 | Émotion visée | « La ville nous dépasse »: on ne voit jamais le haut des façades, la foule va plus vite que nous, la ville tourne sans nous; puis, à force, on la connaît par cœur |
-| Difficulté d'orientation | 1 sur 5 dans la Gare (une place, un hall, une rue droite), 2 sur 5 aux Quais et aux Arcades (deux rives, une place à quatre faces), 2 sur 5 aux Hauteurs (rues en pente, parc) |
+| Difficulté d'orientation | 1 sur 5 dans la Gare (une place, un hall, des rues droites), 2 sur 5 aux Quais et aux Arcades (deux rives, une place à quatre faces), 2 sur 5 aux Hauteurs (rues en pente, parc) |
 
-## 2. Échelle, repère, métriques
+## 2. Échelle, repère, métriques, gabarit
 
-- 1 case = 1 m; x vers l'est, y vers le sud, origine au coin nord-ouest (repère d'Aubrune et du jeu).
-- **Marche 1,5 m/s, course 3,2 m/s** (`donnees/commun/reglages.json`, `movement`). **Horloge: 125 s réelles par heure de jeu** (`clock.secondsPerHour`), soit **une minute de jeu = 2,1 s réelles = 3,1 m de marche**, et une heure de jeu = 188 m de marche.
-- **Caméra** (ce que le plan doit servir): orthographique, au sud-ouest par défaut (`defaultYawDeg: 45`), plongée de 50 degrés au zoom de jeu et 18 m de large (`src/rendu/encre/reglages.ts`, `INK_SETTINGS.camera`). Le réglage de base (`src/rendu/reglages.ts`) dit 28 à 35 degrés et 14 m: c'est l'écart que la rue témoin doit trancher (section 11 des décisions). Les contrôles de ce plan prennent 50 degrés; à 35 degrés, tout ce qui est caché le serait davantage (hauteur cachée multipliée par 1,7).
-- **Règle de caméra qui en découle**: un volume de hauteur H cache ce qui est à moins de H / 1,7 m derrière lui, en diagonale vers le nord-est. Une façade tournée vers le nord ou l'est tourne le dos à la caméra par défaut. D'où trois règles de composition, appliquées partout:
-  1. Portes et vitrines qui comptent sur les faces **sud et ouest** des bâtiments (vues), ou sur une place.
-  2. **Rue de 12 m: 5 niveaux au plus côté sud** (19 m toit compris): au-delà, le trottoir et les portes du côté nord sont cachés. Les 6 niveaux et plus vont sur les places, le boulevard et les rives.
-  3. Rien de haut au sud-ouest d'un lieu de scène: c'est pourquoi le siège (36 m) est au nord-ouest du quai 9 bis et non au sud.
+- 1 case = 1 m; x vers l'est, y vers le sud, origine au coin nord-ouest (repère d'Aubrune et du jeu). Niveaux du sol: Gare et Quais 0 m, Arcades + 6 m (la vieille ville hors des crues, au bord d'un mur sur les voies), Hauteurs + 30 m.
+- **Marche 1,5 m/s, course 3,2 m/s** (`donnees/commun/reglages.json`). **Horloge: 125 s réelles par heure de jeu**, soit **une minute de jeu = 2,1 s réelles = 3,1 m de marche**.
+- **Caméra**: orthographique, au sud-ouest par défaut (lacet 45), plongée de 50 degrés à 18 m de large (ADR 0027). Un volume de hauteur H cache 0,84 H de sol en diagonale, soit **0,59 H mesuré en travers d'une rue est-ouest ou nord-sud**: 17 m (5 niveaux) cachent 10,1 m, 13,8 m (4 niveaux) 8,2 m, 10,6 m (3 niveaux) 6,3 m.
+- **Gabarit par face** (relecture B1), appliqué par le script à chaque îlot de la Gare, des Quais et des Arcades:
+  1. La face **nord** et la face **est** d'un îlot sont le côté sud ou ouest d'une rue: elles cachent sa chaussée. **4 niveaux** sur une rue de 12 m et plus, **3** sur une rue plus étroite (Quais: 3 partout).
+  2. La face **sud** et la face **ouest** sont vues de face: elles portent la hauteur de la ville, **5 niveaux**, **6** sur une place, le boulevard ou l'eau (Quais: 4 et 5, la brique est plus basse).
+  3. Un coin prend la face la plus basse des deux, sauf choix écrit (la tour d'angle de la Cité, qui porte le balcon du cinquième).
+  4. Une rue principale a **14 m**, une secondaire de la Gare et des Arcades **12 m**: une rue de 14 m bordée au sud de 4 niveaux garde 5,8 m de chaussée visible, le trottoir nord et les portes du côté nord, qui regardent la caméra.
+- Lecture du signal 3 et de CA-H12 (« aucune rue sans façades de quatre niveaux »): chaque rue a, du côté qui fait face à la caméra, des façades de 5 ou 6 niveaux; le côté qui tourne le dos a 3 ou 4 niveaux (3 seulement sur les rues de 10 m: rues des Marchandises et de l'Écluse aux Quais). Voir la question 2, section 12.
+- Rien de haut au sud-ouest d'un lieu de scène: le siège (36 m) est au nord-ouest du quai 9 bis.
 
 ## 3. La ville, comme un habitant la raconterait
 
-La Mirande descend de la colline par l'ouest, longe le pied de la ville et tourne vers le sud. On a d'abord bâti sur la pente, hors des crues: c'est la vieille ville aux arcades, adossée à un escarpement de pierre blonde, la pierre même de la carrière qu'on voit encore au nord-ouest, et dont le fond est devenu le parc de la Colline. Puis on a creusé le Grand Canal: il prend l'eau de la Mirande au sud, juste en aval du coude, et file vers l'est où l'écluse Sainte-Barbe le fait descendre vers la plaine; les péniches arrivent par là, et le quartier des Quais s'est fait de brique sur ses deux rives. Enfin la Compagnie a posé sa ligne au pied de la vieille ville, entre la rivière et les Quais: une grande gare de passage, onze voies et une voie 9 bis, un dépôt de locomotives coincé entre les voies et la rivière, et, contre la gare, son siège, au bout ouest, pour regarder ses trains partir vers l'est. La ligne vient d'Aubrune par l'est et repart vers l'ouest. La gare a coupé la ville en deux; la Compagnie a donc lancé son tramway, la Ceinture, qui fait le tour sur des ouvrages à elle (le pont de la Mirande, le pont du Port, le tunnel de la Colline), puis la Rapide, qui va tout droit de la Gare aux Arcades par le pont de la Mirande.
+La Mirande descend de la colline par l'ouest, longe le pied de la ville et tourne vers le sud. On a d'abord bâti sur la pente, hors des crues: la vieille ville aux arcades, adossée à un escarpement de pierre blonde, la pierre de la carrière du nord-ouest, dont le haut est devenu le cimetière et le fond le parc de la Colline. Puis on a creusé le Grand Canal: il prend l'eau de la Mirande en aval du coude et file vers l'est où l'écluse Sainte-Barbe le fait descendre vers la plaine; les péniches arrivent par là, et les Quais se sont faits de brique sur ses deux rives, avec leurs entrepôts et la cour des marchandises au pied des voies.
 
-Chaque coupure a sa raison et chaque passage aussi: le halage existe parce que les chevaux tiraient les péniches jusqu'à la gare d'eau, et la passerelle du halage enjambe la Mirande là où le canal la quitte; les Escaliers existent parce que la vieille ville montait au moulin à vent de la colline avant qu'on y plante la tour hertzienne.
+Enfin la Compagnie a posé sa ligne entre la vieille ville et la ville basse: une grande gare de passage, onze voies et une voie 9 bis, quatre quais en îlot et un quai contre le hall, un dépôt de locomotives sur la bande plate entre les voies et la rivière (sa remise, qu'on appelle encore « la rotonde », a pris la place de l'ancienne quand on a élargi le faisceau), et, contre la gare, son siège, au bout ouest, pour regarder ses trains partir vers l'est. La ligne vient d'Aubrune par l'est, passe la Mirande sur un pont et repart vers la plaine par l'ouest; la banlieue de l'ouest a sa voie, la 9, celle de l'est ses deux impasses, la 10 et la 11. Pour enjamber la gare, la Compagnie a lancé le viaduc de son tramway depuis le boulevard; la Ceinture fait le tour de la ville sur ses ouvrages (le viaduc, le pont du Port, le pont des Tramways, le tunnel de la Colline et sa seconde galerie), et la Rapide va tout droit de la Gare aux Arcades par le viaduc.
+
+Chaque coupure a sa raison et chaque passage aussi: le halage existe parce que les chevaux tiraient les péniches jusqu'à la gare d'eau, la passerelle enjambe la Mirande là où le canal la quitte; les Escaliers existent parce que la vieille ville montait au moulin de la colline avant qu'on y plante la tour hertzienne.
 
 ## 4. Les éléments posés et leur raison d'être
 
-Coordonnées en mètres (x, y), coin nord-ouest ou centre. Les numéros renvoient aux pastilles du plan d'ensemble.
+Coordonnées en mètres (x, y), coin nord-ouest ou centre. Les numéros renvoient aux pastilles du plan d'ensemble. Les îlots et leurs gabarits sont au tableau de la section 8 bis.
 
-### 4.1 La Gare (sud-ouest, x 0 à 249, y 316 à 512, et l'enclave du dépôt au nord des voies)
-
-| Élément | Où | Pourquoi |
-|---|---|---|
-| Faisceau de la Gare Centrale: voies 1 à 9 (passantes), 10 et 11 (impasses de banlieue côté est), 9 bis (impasse côté ouest) | y 256 à 316 | Une gare de passage sur la ligne d'Aubrune: les voies 3 à 6 continuent vers l'est (Aubrune) et vers l'ouest (tranchée vers la plaine), les autres sont des voies de gare. Douze voies, douze horloges: la douzième est celle de la 9 bis. Les voies 10 et 11 s'arrêtent au droit du hall: à l'ouest de la consigne, la voie la plus au sud est la 9, et la 9 bis la double; la rame de banlieue de 5 h 20 (10, section 2) s'arrête donc sur la voie 9, à 4 m du quai 9 bis |
-| Voie 9 bis et son quai (1) | quai 47 x 5 m, x 49 à 96, y 309 à 314; heurtoir en x 48,5 | « Le dernier quai, tout au bout, derrière la consigne » (03 l.28): l'impasse finit contre la cour du siège. 47 m et non 110 m: recommandation du directeur artistique (10, section 2), 28 s de marche de la porte de l'autorail à la consigne, assez pour voir passer la rame de banlieue. Une grille sépare le quai de la rue de la Compagnie: on n'y entre que par la gare, « personne n'y passe » |
-| Hôtel de la Compagnie, le siège (5, 6) | x 8 à 45, y 281 à 320; 10 niveaux, 36 m | « Contre la gare, pour voir ses trains partir » (03 l.32): il est dans la fourche entre les voies passantes qui tournent vers l'ouest et l'impasse 9 bis; sa façade est (37 m, côté cour) regarde toute la longueur de la gare. Porte principale au sud, sur la rue de la Compagnie (vue par la caméra), guichet des badges au rez-de-chaussée, archives au sous-sol (intérieurs) |
-| Cour du siège, escalier de secours, potence du 512 | cour x 45 à 48,5 le long de la façade est; fenêtre du 512 en (44,5; 304), au 5e étage, au droit du heurtoir | La cour est la bande entre la façade est et l'heurtoir: on y compte ses pas le long des 37 m de façade (étape `fenetre-en-trop`, cinq fenêtres pour quatre portes). Le bureau 512 est le bout sud du couloir, au-dessus de l'impasse: l'escalier de secours en fonte descend de sa fenêtre dans la cour et s'ouvre sur la tête du quai; la potence de 5,5 m fixée sous la fenêtre porte la poulie, la corde tombe à côté du marchepied de l'autorail, arrêté contre l'heurtoir |
-| Hall de la Gare Centrale, consigne (2, 11) | x 96 à 156, y 316 à 344; verrière de 22 m | Le bâtiment des voyageurs est au sud des voies, du côté de la ville; sa porte donne au sud sur la place (vue de face par la caméra). La consigne est à son bout ouest, contre la tête du quai 9 bis; les objets trouvés au bout est. Le hall est un dehors couvert (03 ne le range pas parmi les intérieurs): la verrière n'est pas dessinée par la caméra, elle se lit par l'ombre de ses nervures (10, ruse 3). Une porte latérale ouest donne sur la rue de la Compagnie, le chemin des employés du siège |
-| Tour de l'Horloge | x 156 à 166, y 326 à 344; 50 m | Accolée au bout est du hall, à l'angle nord-est de la place: elle « domine la place » (03 l.42) sans rien cacher de la place, puisque la caméra la voit de dos (le nord-est est derrière). Repère par le carillon, l'ombre et la carte (10, ruse 7), pas par l'image |
-| Place de la Gare | x 96 à 146, y 344 à 384; 50 x 40 m (03 l.42) | Devant la porte du hall, centrée sur elle: tout le monde sort là. Borne-fontaine au centre, kiosque (3) au sud-est de la porte, boîte jaune du matin (4) à l'angle nord-ouest, sur le chemin du siège |
-| Brasserie du Terminus (7) | x 146 à 176, y 354 à 384; 5 niveaux | « En face » de la gare (03 l.35): sur la face est de la place, sa porte et sa terrasse regardent l'ouest, donc la caméra et le hall. Sur la face sud, elle aurait tourné le dos à la caméra et caché sa propre terrasse |
-| Rue de la Compagnie | y 320 à 332 puis le long de la place (x 84 à 96); 12 m | Relie le siège à la place et longe la grille du quai 9 bis: c'est la rue des employés du siège |
-| Rue de la Lampisterie (la rue commerçante) | x 114 à 128, de la place vers le sud; 14 m | Part du milieu de la face sud de la place, droit vers la Cité des cheminots: les cheminots vont à pied à la gare, les commerces de rez-de-chaussée vivent de leur passage (lampisterie, café, tabac, mercerie). Sa largeur laisse voir les deux trottoirs sous la caméra |
-| Cité des cheminots, dortoir, logement de fonction (8) | x 128 à 168, y 432 à 468; 6 niveaux; porte ouest au 14 | « À 90 m de la gare, pour entendre son train » (03 l.36): 86 m de la place, 195 m de la porte de l'autorail (03 l.145 disait environ 200 m). Porte sur la face ouest (vue). Le balcon du cinquième est à l'angle nord-ouest, dans l'axe de la rue de la Lampisterie: la rue ouvre la vue jusqu'à la place, le hall et la tour; les voies elles-mêmes ne se voient que par-dessus le hall, en scène (10, point 14) |
-| Boulevard de la Mirande | x 188 à 208; 20 m, arbres d'alignement | La grande voie de la ville basse, parallèle à la rivière, qui porte les deux lignes de tram vers le nord (pont de la Mirande) et vers le sud (pont des Tramways) |
-| Arrêt « Gare » (10) et dépôt des trams | quai en (205; 349), côté est du boulevard; dépôt x 212 à 246, y 318 à 348 | Le tram finit là où l'on sort du train, au bout de la rue de l'Horloge qui part de l'angle nord-est de la place. Le quai est côté est: côté ouest, la corniche de la brasserie le cachait de la caméra (contrôle section 9). Le dépôt est contre l'arrêt, entre le boulevard et la rivière |
-| Dépôt des locomotives, rotonde (9) | x 120 à 220, y 216 à 248, au nord des voies | La seule place plate entre les voies et la Mirande. On y va par le passage sous les voies, qui part du hall (c'est aussi le souterrain d'accès aux quais): 160 m de la place |
-| Rue du Terminus, rue des Lampistes, rue des Aiguilleurs, rue du Buffet, rue de l'Horloge | voir le plan | Trame de rues de 10 à 12 m qui découpe la ville basse en îlots de 30 à 60 m, comme un faubourg de gare; la rue du Terminus mène à la passerelle du halage |
-| Quai de la Mirande | x 238 à 248, le long de la rive ouest | Le bord de l'eau, d'où part la passerelle du halage |
-
-### 4.2 Les Quais (sud-est, x 275 à 480, y 316 à 512)
+### 4.1 La Gare (sud-ouest, x 0 à 249, y 316 à 512, et le dépôt au nord des voies)
 
 | Élément | Où | Pourquoi |
 |---|---|---|
-| Grand Canal | axe y 440, 18 m de large, de la Mirande (x 262) vers l'est | Il prend l'eau de la Mirande à l'ouest (03 l.54: on l'a creusé pour amener l'eau de la rivière); l'écluse est à l'est, là où les péniches entrent depuis la plaine |
-| Écluse Sainte-Barbe, maison de l'éclusier, cabane des pêcheurs (16) | sas x 452 à 472 | Au bout du quartier, côté plaine; les coins de pêche sont sur les murs du sas |
-| Quai aux Ormes (23) et quai des Tanneurs | rive nord y 412 à 424 (12 m), rive sud y 453 à 463 (10 m) | Les deux rives du canal, avec les péniches amarrées côté nord (l'ombre des ormes) |
-| Pont tournant | x 345 à 355 | Au milieu du canal (03 l.65): la Ceinture le franchit, il s'ouvre de 21 h 20 à 21 h 30 pour la péniche de nuit (03 l.123). La friterie (15) est à sa tête nord |
-| Arrêt « Port » (12) | (368; 418), sur le quai aux Ormes, au pied de la rue du Port | Le tram longe le canal puis monte la rue du Port vers le pont du Port et les Arcades (03 l.52) |
-| Bains du Port (14), école communale | x 278 à 304 et 306 à 328, y 380 à 412 | Au bord de la Mirande, à la prise d'eau du canal (eau la plus claire, 03 l.54 et l.65); l'école est à côté, « où les enfants déjeunent » (03 l.62). Portes au sud sur le quai (vues) |
-| Commissariat (13) | x 374 à 392, porte ouest sur la rue du Port | Près de l'arrêt et de l'eau (03 l.53); sa porte regarde l'ouest (vue) |
-| Imprimerie de la Gazette, garage des triporteurs (18) | x 322 à 362, y 326 à 355 | Au nord, loin de l'humidité, près de la rue du Port pour les livraisons de papier (03 l.65); les triporteurs partent de là vers le halage |
-| Passementerie (19) | x 392 à 410, porte sud sur la rue de l'Imprimerie | Loyer bas, métiers à rubans, près du tram qui monte au Bazar (03 l.59) |
-| Esplanade des péniches (20) | x 392 à 452, y 365 à 412 | Le terre-plein laissé par l'élargissement du canal, la place des fêtes du quartier (Bal des quais) |
-| Halle au poisson (17) | x 296 à 336, rive sud | « On vend le poisson où on le sort » (03 l.57): sur le quai |
-| Circuit des Tanneurs (21) | boucle de 274 m autour de l'ancienne tannerie, rive sud | Une ruelle en boucle (03 l.61 dit 300 m); les tanneurs étaient au bord de l'eau, en aval des Bains |
-| Rue du Port, rue de l'Imprimerie, rue des Marchandises | voir le plan | La rue du Port monte de l'arrêt vers les voies (logements, 03 l.62); la rue des Marchandises longe l'ancienne cour des marchandises au pied du talus |
+| Faisceau de la Gare Centrale | y 235 à 316, x 0 à 290 | Une gare de passage: voies **par paires à 4,5 m**, un **quai en îlot de 7,5 m** entre deux paires (quais 1-2, 3-4, 5-6, 7-8), un **quai latéral** contre le hall (quai 9). Onze voies et la 9 bis, douze horloges dans le hall. Les voies 4 et 5 sont la ligne de la plaine (ouest) et d'Aubrune (est); la 9 est la banlieue de l'ouest, qui passe au nord du siège; la 10 et la 11 sont les impasses de la banlieue de l'est |
+| Gorge ouest | x 30 à 112 | Les voies 1 à 3 rejoignent la voie 4 où elle tourne vers le nord-ouest, les voies 6 à 8 la voie 5 par des branchements en diagonale; la 9 garde sa courbe propre. Le siège est dans la fourche entre la 9 et la 9 bis |
+| Gorge est et pont sur la Mirande | pont x 247 à 277; gorge x 278 à 362 | Les onze voies passent la rivière sur un pont large, puis se resserrent de proche en proche (11 dans 10, 10 dans 9... 6 dans 5) jusqu'aux deux voies d'Aubrune; la voie 3 rejoint la 4 juste après le pont pour passer sous le mur de la rue Neuve. Aucune aiguille sur le pont |
+| Voie 9 bis et son quai (1) | quai 47 x 5 m, x 49 à 96, y 309 à 314; heurtoir en x 48,5 | « Le dernier quai, tout au bout, derrière la consigne » (03). L'autorail d'Aubrune, venu de l'est sur la voie 9, prend l'aiguillage de x 106,7 en pointe et entre dans l'impasse sans rebrousser. Une grille sépare le quai de la rue de la Compagnie |
+| Quai 9 (latéral) et sa tête | x 96 à 218, y 302 à 316 | Le quai contre le hall: la **rame de banlieue de 6 h 31** (80 m, x 96 à 176) s'y arrête et ses voyageurs entrent dans le hall sans traverser de voie (relecture B2). Sa tête, à l'ouest, relie le quai 9 bis; à l'est, il passe sous le viaduc du tram (3 m de hauteur libre) et rejoint la tête du quai 10-11, aux heurtoirs (x 218) |
+| Passage sous les voies | x 150, de y 316 à 231 | Le souterrain d'accès aux quais: un escalier sur chaque quai (1-2, 3-4, 5-6, 7-8), puis la sortie de service du dépôt des locomotives, au pied de sa porte |
+| Dépôt des locomotives (9) | remise x 122 à 182, y 207 à 229; plaque tournante de 18 m en (108, 218) | Sur la bande plate entre les voies et la Mirande. La plaque est raccordée à la voie 1 par la voie du dépôt (aiguillage en x 85); quatre voies en éventail entrent dans la remise; porte de service au sud, sur la cour du dépôt où débouche le passage |
+| Hôtel de la Compagnie, le siège (5, 6) | x 8 à 45, y 281 à 320; 10 niveaux, 36 m | « Contre la gare, pour voir ses trains partir »: dans la fourche des voies; façade est sur toute la longueur de la gare; porte au sud, sur la rue de la Compagnie (vue). Cour intérieure de 13 x 15 m |
+| Cour du siège, escalier de secours, potence du 512 | cour x 45 à 48,5; fenêtre du 512 en (44,5; 304) | Inchangés: on y compte ses pas le long des 37 m de façade; l'escalier de fonte descend de la fenêtre au quai; la corde tombe à côté du marchepied de l'autorail |
+| Hall, consigne (2, 11) | x 96 à 156, y 316 à 344; verrière de 22 m | Au sud des voies, porte au sud sur la place; consigne au bout ouest, contre la tête du quai 9; porte latérale ouest sur la rue de la Compagnie (chemin des employés); objets trouvés au bout est, au pied de la tour |
+| Tour de l'Horloge | x 156 à 166, y 326 à 344; 50 m | Accolée au hall, à l'angle nord-est de la place, vue de dos par la caméra; repère par le carillon, l'ombre et la carte |
+| Hôtel des Voyageurs | x 166 à 188, y 316 à 344; 5 niveaux, 4 côté boulevard | Le vide à l'est de la tour (M4): l'hôtel en face de la sortie des trains, comme dans toute grande gare |
+| Place de la Gare | x 96 à 146, y 344 à 384; 50 x 40 m | Devant la porte du hall: borne-fontaine, kiosque (3), boîte jaune (4) à l'angle nord-ouest, sur le chemin du siège |
+| Brasserie du Terminus (7) | x 146 à 176, y 356 à 384; corps nord 4 niveaux, corps sud 6 | Sur la face est de la place: porte et terrasse regardent l'ouest (la caméra, le hall). Le corps nord, sur la rue de l'Horloge, reste bas pour ne pas cacher la rue; la salle de 24 x 14 m y tient |
+| Rue de la Compagnie | y 320 à 334 (14 m), puis le long de la place, x 84 à 96 (12 m), jusqu'à la rue du Terminus | La rue des employés du siège; elle longe la grille du quai 9 bis et ferme la bande à l'ouest de la place (M8) |
+| Rue de la Lampisterie (la rue commerçante) | x 114 à 128; 14 m | Du milieu de la face sud de la place, droit vers la Cité: lampisterie, café, tabac, mercerie. La rue témoin de H1 |
+| Rue de l'Horloge, rue des Voyageurs | y 344 à 356 et 384 à 396; 12 m | Elles relient la place au boulevard et à l'arrêt « Gare »: la rue des Voyageurs part de l'angle sud-est de la place, la rue de l'Horloge passe devant la tour et l'hôtel |
+| Boulevard de la Mirande et contre-allée du Buffet | x 188 à 208 (20 m), contre-allée x 176 à 188 | La grande voie de la ville basse; tilleuls entre le boulevard et la contre-allée; dans sa moitié est, au nord, la **rampe du tram** (x 200 à 208, y 316 à 357) qui monte au viaduc |
+| Arrêt « Gare » (10) | quai x 208 à 211, y 358 à 374 | Au pied de la rampe, côté est, au bout de la rue de l'Horloge et de la rue des Voyageurs; vu par la caméra |
+| Dépôt des trams, maison des Tramways | dépôt x 212 à 237, y 362 à 413; maison x 212 à 237, y 318 à 358 | Le dépôt contre l'arrêt, sur sa voie (aiguillage en y 378, porte ouest); la maison des Tramways (bureaux de la Compagnie) entre la rampe et le quai de la Mirande |
+| Cité des cheminots, dortoir, logement (8) | x 128 à 168, y 427 à 472; 6 niveaux côté Lampisterie, 4 côté Terminus; cour de 16 x 21 m | « À 90 m de la gare »: 86 m de la place, porte ouest au 14; le balcon du cinquième est dans la tour d'angle nord-ouest, dans l'axe de la rue de la Lampisterie |
+| Rues du Terminus (14 m), des Lampistes, des Aiguilleurs (12 m), quai de la Mirande (12 m) | voir le plan | La trame des îlots de la ville basse; la rue du Terminus mène au halage |
 
-### 4.3 Les Arcades (centre, x 290 à 490, y 140 à 254)
-
-| Élément | Où | Pourquoi |
-|---|---|---|
-| Place des Arcades, fontaine (25) | x 330 à 380, y 172 à 212 (50 x 40 m) | Le salon de la ville (03 l.78), au milieu de la vieille ville |
-| Arrêt « Arcades », quais 1 et 2 (24) | (325; 200), rue des Tramways, le long de la face ouest de la place | Les deux lignes s'y croisent; l'arrêt est sur la place même (03 l.90: 20 m) |
-| Bazar Pivoine (27) | angle nord-ouest de la place, x 330 à 348; vitrine au sud sur la place, flanc sur la rue des Merciers | 03 le met à la fois « rue des Merciers » (l.80) et « au nord de la place » (l.88): un immeuble d'angle concilie les deux. Sa vitrine regarde le sud: au soleil et face à la caméra |
-| Grands Magasins Galtier (28) | face sud de la place, x 330 à 380; 5 niveaux | Face au Bazar par-dessus la fontaine (03 l.88). Sa vitrine regarde le nord: à l'ombre, et dos à la caméra par défaut (voir incohérence 3) |
-| Halles (26) | x 292 à 320, à l'ouest de la rue des Tramways | À côté de la place, de l'autre côté des rails du tram (03 l.79) |
-| Belair Promotion (29) | premier étage de l'immeuble d'angle nord-est de la place (6 niveaux) | « L'étage le plus cher, sur la place, pour être vu » (03 l.82) |
-| Cabaret Le Moineau Gris (31), passage des Lampions | x 292 à 306, au fond d'un passage couvert depuis la rue des Merciers | « Dans un passage couvert, on y rentre sans être vu » (03 l.84) |
-| Square du Chardon, la Gantière (32) | x 432 à 490, y 150 à 185 | Au bout de la rue Basse, au calme (03 l.85) |
-| Cour des Anciens Abattoirs, Puces (30) | x 432 à 490, y 189 à 244 | Au bord de la ville, contre le talus des voies, comme les abattoirs l'étaient (arrivée du bétail par le rail) |
-| Montée des Escaliers, les Escaliers (33) | de l'angle nord-est de la place, x 366 à 374, puis 151 m de marches en lacets sur l'escarpement | La vieille ville est à flanc de colline (03 l.86); 140 marches font 24 m de haut, d'où l'escarpement de 24 m |
-| Rue Neuve | y 244 à 254, au pied du talus des voies | La rue percée quand la gare est arrivée: le tram du pont du Port et celui du pont de la Mirande y entrent |
-| Rue Basse | y 140 à 146, au pied de l'escarpement | Relie le haut de la rue des Merciers, le pied des Escaliers et le square |
-
-### 4.4 Les Hauteurs (nord, x 140 à 490, y 0 à 150)
+### 4.2 Les Quais (sud-est, x 275 à 512, y 286 à 512)
 
 | Élément | Où | Pourquoi |
 |---|---|---|
-| Escarpement | y 122 à 140 | La falaise de pierre blonde de l'ancienne carrière, 24 m: la limite naturelle avec les Arcades |
-| Avenue du Parc, arrêt « Hauteurs » (34) | y 106 à 116; arrêt en (322; 111) | La terrasse au haut de l'escarpement, au pied du parc (03 l.98); le tram y sort du tunnel de la Colline |
-| Parc de la Colline (36), jardin des simples, gloriette | x 300 à 480, y 14 à 106 | Sur la pente, au fond de l'ancienne carrière (03 l.100) |
-| Tour hertzienne, studios de la radio (35) | sommet, x 424 à 450, y 18 à 36 | « Une antenne doit être haute » (03 l.99): 60 m au-dessus de l'arrêt, 187 m de chemin en lacets |
-| Pigeonnier (37) | (395; 63) | Dans le parc, à mi-pente (03 l.101) |
-| Belvédère (38) | (292; 34), éperon ouest du sommet | Le point de vue sur la ville: tourné vers le sud-ouest, il voit la Gare par-dessus la Mirande |
-| Herboristerie (40), maison de Valcourt (41) | sur l'avenue, au bord du parc; portes au sud | L'herboristerie est au bord du jardin des simples (03 l.104); Valcourt à « quelques pas de l'arrêt » (03 l.100), 13 m |
-| Rue des Glycines (39, 42, 43) | y 107 à 115, de x 150 à 290 | À l'ouest du parc (03 l.108). Côté nord, les pavillons de Corbière (n° 3), d'Édouard Lamy et d'Édith Sauvage, une maison entre les deux derniers (« à deux maisons »), portes au sud (vues). Côté sud, la villa de Saint-Vallier et son jardin qui descend la pente vers la rivière: c'est de là qu'on voit la Gare (03 l.108), et le jardin où elle dort de 10 h à 12 h est vu par la caméra. Boîte jaune du soir au coin de l'avenue |
+| Grand Canal, écluse Sainte-Barbe (16) | axe y 440, 18 m; sas x 452 à 472 | L'eau entre par la prise sur la Mirande à l'ouest, les péniches par l'écluse à l'est |
+| Quai aux Ormes (23), quai des Tanneurs | 412 à 424 (12 m) et bord à quai de 7 m planté d'ormes; 453 à 463 (10 m) | Les deux rives; péniches amarrées au nord, à l'ombre des ormes |
+| Pont tournant | x 345 à 355 | Au milieu du canal; la Ceinture le franchit; il s'ouvre de 21 h 20 à 21 h 30 |
+| Arrêt « Port » (12) | (368; 418), quai aux Ormes, au pied de la rue du Port | La Ceinture longe la rive sud, passe le pont tournant et monte la rue du Port vers le pont du Port (rampe de 70 m, 8 %) |
+| Place de la Tête-de-Pont | x 276 à 312, y 463 à 486 | Au débouché du pont des Tramways: le tram y tourne en courbe de 20 m sans toucher un bâtiment (B3) |
+| Bains du Port (14), école communale | dans l'îlot x 276 à 361, y 366 à 412 | À la prise d'eau du canal; portes au sud sur le quai (vues) |
+| Commissariat (13), imprimerie et garage des triporteurs (18), passementerie (19) | voir le plan | Inchangés dans leur raison; l'imprimerie est sur la rue de l'Imprimerie (12 m) |
+| Esplanade des péniches (20) | x 392 à 457, y 366 à 412 | La place des fêtes du quartier |
+| Halle au poisson (17), circuit des Tanneurs (21) | halle x 316 à 346 sur le quai des Tanneurs; boucle de 274 m autour de l'ancienne tannerie | « On vend le poisson où on le sort » |
+| Rue de l'Écluse, maison de l'éclusier | x 457 à 467; maison en (468, 400) | La rue mène de la rue des Marchandises à l'écluse; la maison est au nord du sas |
+| Cour des marchandises (45), entrepôts | x 376 à 512, y 288 à 314; voie de la cour des marchandises (heurtoir en x 500) | L'ancienne gare des marchandises, au pied du talus des voies: les entrepôts ont leur quai de chargement sur la voie, leur porte sur la rue des Marchandises |
+
+### 4.3 Les Arcades (centre, x 290 à 512, y 140 à 256, à + 6 m)
+
+| Élément | Où | Pourquoi |
+|---|---|---|
+| Place des Arcades, fontaine (25) | x 332 à 382, y 172 à 212 | Le salon de la ville |
+| Arrêt « Arcades », quais 1 et 2 (24) | rue des Tramways, quai central x 323 à 327, y 192 à 208 | Les deux lignes s'y croisent: la Rapide sur la voie ouest (x 321,5), la Ceinture sur la voie est (x 328,5); vu par la caméra, devant le pignon vitré des Halles |
+| Halles (26) | x 292 à 318, y 172 à 212 | Une halle de 14 x 40 m derrière un front de 4 niveaux sur la rue des Tramways; face à l'arrêt, le pignon vitré de la halle (2 niveaux) laisse voir l'arrêt (relecture I2) |
+| Bazar Pivoine (27), Galtier (28), Belair (29), cabaret (31) | inchangés dans leur raison | Bazar à l'angle nord-ouest de la place (vitrine au sud); Galtier sur la face sud, sous verrière; Belair au premier étage de l'immeuble d'angle nord-est (6 niveaux); le cabaret au fond du passage des Lampions |
+| Rue des Tramways, rue Neuve | 14 m | Les deux rues du tram; la rue Neuve longe le mur de soutènement sur les voies (6 m) |
+| Rues des Merciers, de la Fontaine, des Abattoirs, des Puces, montée des Escaliers | 12 m | La trame de la vieille ville |
+| Square du Chardon, la Gantière (32) | 25 x 25 m, x 452 à 477, y 146 à 171 | Au bout de la rue Basse, au calme, bâti sur trois côtés (relecture I2) |
+| Cour des Anciens Abattoirs, Puces (30) | îlot x 436 à 512, y 202 à 242; cour de 52 x 16 m | Les Puces dans la cour, derrière des immeubles de 4 et 5 niveaux; porte cochère sur la rue des Puces, entrée de service sur la rue des Abattoirs |
+| Rue Basse | y 140 à 146, ruelle en galerie | Au pied de l'escarpement; arcades au rez-de-chaussée (M7) |
+| Montée et Escaliers (33) | de l'angle nord-est de la place, puis 140 marches en sept volées de 2 m de large, palier tous les 20 marches | La vieille ville montait au moulin de la colline (M9) |
+
+### 4.4 Les Hauteurs (nord, x 140 à 512, y 0 à 150, à + 30 m)
+
+| Élément | Où | Pourquoi |
+|---|---|---|
+| Escarpement | y 122 à 140 | La falaise de pierre blonde, 24 m |
+| Avenue du Parc, arrêt « Hauteurs » (34) | y 104 à 118 (14 m); arrêt en (322; 111) | La terrasse au haut de l'escarpement; le tram sort du tunnel de la Colline |
+| Parc de la Colline (36), tour hertzienne (35), pigeonnier (37), herboristerie (40), maison de Valcourt (41) | voir le plan | Inchangés dans leur raison; le parc va jusqu'au bord est |
+| Belvédère (38) et son chemin | (292; 34); lacets de 77 m depuis le jardin des simples | Le point de vue sur la ville; il regarde la Gare par-dessus la Mirande et, au nord-ouest, le front de taille de la carrière (relecture I3) |
+| Cimetière de la Colline (44) | x 152 à 248, y 16 à 78; allée du Cimetière depuis la rue des Glycines | Dans la carrière haute; un lieu calme, cyprès, allées; décor qui donne au nord-ouest une raison d'être |
+| Rue des Glycines (39, 42, 43) | y 107 à 115 | Pavillons de Corbière, Lamy, Édith au nord, villa de Saint-Vallier au sud (2 niveaux, son jardin vu par la caméra) |
 
 ### 4.5 Le tram et ses ouvrages
 
 | Élément | Pourquoi |
 |---|---|
-| Ceinture (A), sens unique Gare, Port, Arcades, Hauteurs, Gare | Le tour de la ville, sur l'ordre et l'horaire du dossier 03 (section 3). Sur le plan, ce tour se fait dans le sens **inverse** des aiguilles d'une montre (incohérence 1) |
-| Rapide (B), Gare et Arcades | Le direct par le pont de la Mirande, 233 m |
-| Pont de la Mirande | Viaduc en biais qui enjambe les voies et le coude de la rivière: un seul ouvrage pour la Rapide et la Ceinture qui redescend des Hauteurs |
-| Pont des Tramways, pont du Port | La Ceinture franchit la Mirande au sud (rue des Lampistes) puis les voies au nord du Port |
-| Tunnel de la Colline, rampe de l'Ouest | Le tram ne monte pas 24 m d'un coup: il tourne dans la colline en tunnel (Arcades vers Hauteurs) et redescend par une rampe taillée entre l'escarpement et la rivière (Hauteurs vers Gare) |
-| Pas de piéton sur ces ouvrages | Ils appartiennent à la Compagnie, qui exploite aussi le tram (c'est elle qui délivre le badge de libre circulation, 05 étape 10): pas de trottoir, grille à chaque tête, « règlement 14 bis ». C'est ce qui rend vraie la règle « pas de passage à pied » (03 l.143) dans une ville où un pont aurait d'ordinaire ses trottoirs |
-| Chemin de halage et passerelle du halage | Seul passage à pied entre la Gare et les Quais: rue du Terminus, quai de la Mirande, passerelle de 28 m sur la Mirande à la prise d'eau, quai aux Ormes |
+| Ceinture (A), sens unique Gare, Port, Arcades, Hauteurs, Gare | Le tour de la ville, sur l'ordre et l'horaire du dossier 03; sur le plan, le tour se fait dans le sens inverse des aiguilles d'une montre (incohérence 1) |
+| Rapide (B), Gare et Arcades | Le direct par le viaduc, 246 m; voitures à deux postes de conduite, elle rebrousse à l'arrêt « Gare » |
+| Rampe du boulevard et viaduc de la Mirande | 41 m de rampe dans la moitié est du boulevard (0 à 3,8 m), puis le viaduc enjambe le faisceau et le coude de la Mirande et arrive **de plain-pied** sur la rue Neuve (les Arcades sont à + 6 m). Hauteur libre de 5,5 m au-dessus de chaque voie; pente 9,3 % au plus. Les voies 10 et 11 commencent à l'est du viaduc (heurtoirs en x 218) pour qu'il n'ait à franchir d'abord que la voie 9 |
+| Pont des Tramways, place de la Tête-de-Pont | La Ceinture franchit la Mirande au sud (rue des Lampistes), tourne dans la place en courbe de 20 m et longe le quai des Tanneurs |
+| Pont du Port | La Ceinture monte la rue du Port en rampe de 70 m (8 %) et passe sur les deux voies d'Aubrune |
+| Tunnel de la Colline et seconde galerie | Montée de 24 m des Arcades aux Hauteurs en boucle de 30 m de rayon (323 m, 9,1 %); la descente par une seconde galerie sous les Glycines (8,8 %), qui débouche au-dessus de la rue Neuve, à l'ouest des Halles. Les tracés en surface ne touchent aucune maison (B3) |
+| Pas de piéton sur ces ouvrages | Ils appartiennent à la Compagnie: grille à chaque tête, « règlement 14 bis ». C'est ce qui rend vraie la règle « pas de passage à pied » (03) |
+| Chemin de halage et passerelle | Seul passage à pied entre la Gare et les Quais: rue du Terminus, quai de la Mirande, passerelle de 28 m, quai aux Ormes |
 
-## 5. Le prototype jouable à deux (`plan-prototype.png`)
+## 5. Le prototype (`plan-prototype.png`)
 
-Zone: x 0 à 224, y 288 à 448 (7 x 5 tuiles). Contenu demandé: gare et quai d'arrivée, parvis, une rue commerçante, un commerce avec son intérieur, l'endroit de la première étape d'histoire.
+### 5.1 Zone H1: la Gare
+
+Zone: x 0 à 224, y 288 à 448 (7 x 5 tuiles). Le lieu du jeu couvre y 280 à 448 (8 m de plus au nord pour le siège).
 
 | Élément | Mesures | Pourquoi dans le prototype |
 |---|---|---|
-| Quai 9 bis, autorail, voie 9 et sa rame de 5 h 20 | quai 47 x 5 m; autorail 24 m; rame 80 m | L'arrivée, les trente premières secondes (10, section 2); étape `arrivee` |
-| Hall et consigne | 60 x 28 m, verrière 22 m | Premier geste: porter la valise à la consigne (coffre commun) |
-| Place de la Gare (le parvis), kiosque, boîte jaune, borne-fontaine | 50 x 40 m | Étape `kiosque`; la foule de la pointe (A03 signal 1) |
-| Siège, cour, escalier de secours | 10 niveaux, 36 m; cour de 3,5 x 39 m | Étape `guichet` (guichet des badges), puis `escalier` en intérieur |
-| Rue de la Lampisterie | 14 m, façades de 5 niveaux (17 m) | La rue commerçante: rez-de-chaussée de 4,2 m (commerces), étages de 3,2 m |
-| Brasserie du Terminus et son intérieur | bâtiment 30 x 30 m, 5 niveaux; intérieur 24 x 14 m | Le commerce: Midi pile (H8, premier visa). Salle de 8 tables (32 couverts) avec 2 m de passage entre les rangs, comptoir, passe-plat de 2 m dans la cloison, cuisine (fourneaux, plan de travail, évier), réserve, porte de service; porte de salle sur la place, au droit de la terrasse |
-| Arrêt « Gare » | quai de 16 m côté est du boulevard | La correspondance; le premier tram de 6 h part quand les joueurs débouchent (10, section 2) |
+| Quai 9 bis, autorail, voie 9 et sa rame de 6 h 31 | quai 47 x 5 m; autorail 24 m; rame 80 m le long du quai 9 | L'arrivée, les trente premières secondes (10, section 2); étape `arrivee` |
+| Quai 9 et hall | quai 9: 122 x 14 m; hall 60 x 28 m | La foule de la rame entre dans le hall sans traverser de voie; la consigne (coffre commun) |
+| Place de la Gare, kiosque, boîte jaune | 50 x 40 m | Étape `kiosque`; la foule de la pointe |
+| Siège, cour, escalier de secours | 10 niveaux; cour de 3,5 x 39 m | Étape `guichet`, puis `escalier` en intérieur |
+| Rue de la Lampisterie (rue témoin) | 14 m, faces de 4 niveaux à l'ouest, 5 et 6 à l'est | La rue commerçante; elle tranche le gabarit et l'angle (H1) |
+| Brasserie du Terminus et son intérieur | 30 x 28 m; intérieur 24 x 14 m | Midi pile |
+| Arrêt « Gare », rampe, dépôt des trams | quai de 16 m; rampe de 41 m | Le premier tram de la journée part au pied de la rampe |
 
-**Hauteurs de façade** (inscrites sur le plan): rues et place 5 niveaux (17 m de corniche, 19 m toit compris), siège 10 niveaux (36 m), Cité 6 niveaux, hall 22 m, tour 50 m. Aucune rue de la Gare sans façade de 4 niveaux au moins (A03 signal 3).
+**Fermeture des bords** (traits épais sur le plan): palissades de chantier Belair (orange) au bout des rues de la Compagnie, du Terminus, des Aiguilleurs, de la Lampisterie, du boulevard; murs pignons (brun) là où le bord coupe un îlot, la maison des Tramways ou le dépôt; grille de la Compagnie (bleu) le long des voies.
 
-**Flux de foule à la pointe** (flèches brunes, épaisseur selon la densité): des voies 10 et 11 au hall puis à la place (le plus fort), de la place à l'arrêt « Gare » par la rue de l'Horloge, la rue de la Lampisterie dans les deux sens (cheminots, clients des commerces), le boulevard vers l'arrêt, un filet d'employés du hall au siège par la rue de la Compagnie. Chaque flux va d'un lieu à un autre lieu (10, piège 2). Le quai 9 bis n'a pas de flux: « personne n'y passe ».
+**Flux de foule à la pointe** (flèches brunes): de la voie 9 et des voies 10-11 au hall puis à la place (le plus fort), de la place à l'arrêt par la rue des Voyageurs, la Lampisterie dans les deux sens, le boulevard, les employés du hall au siège, l'hôtel et la rue de l'Horloge. Le quai 9 bis n'a pas de flux: « personne n'y passe ».
 
-**Points de vue de l'arrivée** (cadres bleus: l'empreinte au sol de la vue, 18 m de large et 13 m de profondeur, depuis le sud-ouest): V1 descente de l'autorail (caméra de scène serrée, 14 m), V2 le quai et la rame de la voie 9, V3 le hall et la consigne, V4 la sortie sur la place (la scène s'ouvre à 28 m, ce qui demande la brique `width` de l'action `camera`, 10 point 9), V5 le kiosque, la terrasse et le premier tram.
+**Points de vue de l'arrivée** (cadres bleus: l'empreinte au sol de la vue depuis le sud-ouest): V1 descente de l'autorail (scène serrée, 14 m), V2 le quai 9 et la rame, V3 le hall et la consigne, V4 la sortie sur la place (scène à 28 m), V5 le kiosque, la brasserie et la rue des Voyageurs.
 
-**Ce qui est caché de la caméra par défaut**: voir le tableau de la section 9. Deux endroits du prototype le sont, par construction: le marchepied de l'autorail (le siège est au sud-ouest des 4,5 premiers mètres du quai) et la cour du siège (derrière sa propre façade). Les deux scènes qui s'y jouent (`arrivee`, `nuit-9bis`) ont leur caméra de scène; en jeu libre, la coupe pochée (10, ruse 2) ou le fondu s'en chargent. Le reste du quai, la porte du siège, le hall, la place, la brasserie, l'arrêt et la Cité sont vus.
+**Ce qui est caché de la caméra par défaut**: section 9. Deux endroits du prototype le sont par construction, le marchepied de l'autorail (derrière le siège) et la cour du siège (derrière sa propre façade); leurs scènes ont leur caméra.
+
+### 5.2 Zone H1b: la place des Arcades (relecture I6)
+
+Zone: x 288 à 384, y 160 à 256 (3 x 3 tuiles, 96 x 96 m): la place (50 x 40 m), 70 m de la rue des Tramways (la rue témoin des Arcades: 14 m, front des Halles de 4 niveaux à l'ouest, immeubles de 5 et 6 à l'est), les Halles, le Bazar, Galtier, l'arrêt « Arcades » et le tram en mouvement sur la rue Neuve et la rue des Tramways. Bords: palissades au bout des rues, murs pignons, le mur de la rue Neuve au sud. Elle juge le ressenti d'une rue des Arcades que H1 ne peut pas juger (cahier, H1; HF/10, P0). Sa source de lieu n'est pas écrite: elle demande un second lieu (repère propre) ou un lieu élargi, à décider (question 4).
+
+### 5.3 Report dans la source du lieu
+
+`python3 -I dessiner_plan.py --prototype` écrit, dans `games/la-petite-ligne-2/donnees-src/lieux/hautefonte/plan/dehors/`, les bâtiments (corps d'îlots avec leur porte, repères, quais, rampe, dépôt), les voies, les sols, les zones, le graphe à pied, les arbres et les points d'intérêt de H1, avec leur « pourquoi ». Le mobilier se pose avec l'Atelier (les deux réverbères de la rue de la Compagnie y ont été déplacés de 2 m, sur le nouveau trottoir sud). Le lieu fabriqué (`donnees/lieux/hautefonte/`) n'est pas livré: sa présence rendrait réel le départ vers Hautefonte.
 
 ## 6. Distances et temps de marche, confrontés à l'horloge
 
-**Le constat.** Le dossier 03 annonce des distances « à 90 m par minute » (l.3) et range les trajets à pied dans des tableaux en minutes de jeu (l.127 à l.136). Or une minute de jeu dure 2,1 s réelles: on y fait 3,1 m. Tout trajet à pied coûte donc **trente fois plus de temps de jeu** que ne le disent les tableaux. Ce n'est pas propre à Hautefonte: traverser Aubrune (384 m) prend déjà 2 h de jeu. Le plan ne peut pas réconcilier les deux: une distance tenable en minutes de jeu (16 m pour 5 minutes) n'est pas une ville.
+Une minute de jeu dure 2,1 s réelles: on y fait 3,1 m. Les distances « du dossier 03 » sont celles d'avant la section 11.
 
 <!-- genere:distances:debut -->
-| Quartier | Trajet | Dossier 03 | Plan | Marche (réel) | Horloge du jeu |
+| Quartier | Trajet | Dossier 03 (avant) | Plan v2 | Marche (réel) | Horloge du jeu |
 |---|---|---|---|---|---|
 | Gare | porte de l'autorail à la consigne (bout du quai 9 bis) | 110 m | 42 m | 28 s | 13 min |
 | Gare | porte du hall au kiosque | 30 m | 35 m | 24 s | 11 min |
-| Gare | hall au siège | 40 m | 84 m | 56 s | 27 min |
+| Gare | hall au siège | 40 m | 81 m | 55 s | 26 min |
 | Gare | place à la brasserie | 30 m | 25 m | 17 s | 8 min |
 | Gare | place à la Cité | 90 m | 86 m | 57 s | 28 min |
-| Gare | place au dépôt des locomotives | 120 m | 160 m | 1 min 47 s | 52 min |
-| Gare | porte du hall à l'arrêt « Gare » | 60 m | 83 m | 56 s | 27 min |
-| Gare | quai 9 bis à la Cité | 200 m | 195 m | 2 min 10 s | 1 h 02 |
+| Gare | place au dépôt des locomotives | 120 m | 160 m | 1 min 47 s | 51 min |
+| Gare | porte du hall à l'arrêt « Gare » | 60 m | 104 m | 1 min 09 s | 33 min |
+| Gare | quai 9 bis à la Cité | 200 m | 198 m | 2 min 12 s | 1 h 03 |
+| Gare | porte du siège à l'arrêt « Gare » | 182 m | 189 m | 2 min 07 s | 1 h 01 |
+| Gare | porte du siège à la boîte jaune | 79 m | 81 m | 54 s | 26 min |
 | Quais | arrêt au commissariat | 35 m | 28 m | 19 s | 9 min |
 | Quais | arrêt aux Bains | 50 m | 77 m | 51 s | 25 min |
 | Quais | arrêt à la friterie | 40 m | 16 m | 11 s | 5 min |
 | Quais | arrêt à l'imprimerie | 60 m | 84 m | 56 s | 27 min |
 | Quais | arrêt à la passementerie | 55 m | 91 m | 1 min 01 s | 29 min |
 | Quais | arrêt à l'écluse | 100 m | 94 m | 1 min 03 s | 30 min |
-| Quais | arrêt à l'esplanade | 70 m | 72 m | 48 s | 23 min |
+| Quais | arrêt à l'esplanade | 70 m | 85 m | 57 s | 27 min |
 | Quais | arrêt au circuit des Tanneurs | 120 m | 67 m | 45 s | 22 min |
-| Arcades | arrêt à la place | 20 m | 31 m | 21 s | 10 min |
-| Arcades | arrêt aux Halles | 30 m | 7 m | 5 s | 2 min |
+| Arcades | arrêt à la place | 20 m | 32 m | 22 s | 11 min |
+| Arcades | arrêt aux Halles | 30 m | 8 m | 6 s | 3 min |
 | Arcades | arrêt au Bazar | 40 m | 37 m | 25 s | 12 min |
-| Arcades | arrêt à Galtier | 35 m | 38 m | 25 s | 12 min |
-| Arcades | arrêt à Belair | 45 m | 58 m | 39 s | 19 min |
-| Arcades | arrêt aux Puces | 90 m | 125 m | 1 min 23 s | 40 min |
+| Arcades | arrêt à Galtier | 35 m | 38 m | 26 s | 12 min |
+| Arcades | arrêt à Belair | 45 m | 60 m | 40 s | 19 min |
+| Arcades | arrêt aux Puces | 90 m | 135 m | 1 min 31 s | 44 min |
 | Arcades | arrêt au cabaret | 80 m | 59 m | 39 s | 19 min |
-| Arcades | arrêt au square | 70 m | 141 m | 1 min 34 s | 45 min |
-| Arcades | arrêt au pied des Escaliers | 60 m | 85 m | 57 s | 27 min |
-| Hauteurs | arrêt à la tour | 150 m | 187 m | 2 min 05 s | 1 h 00 |
-| Hauteurs | arrêt au parc | 40 m | 13 m | 9 s | 4 min |
-| Hauteurs | arrêt au pigeonnier | 90 m | 90 m | 1 min 00 s | 29 min |
-| Hauteurs | arrêt à l'herboristerie | 60 m | 42 m | 28 s | 14 min |
-| Hauteurs | arrêt au belvédère | 130 m | 120 m | 1 min 20 s | 38 min |
+| Arcades | arrêt au square | 70 m | 193 m | 2 min 09 s | 1 h 02 |
+| Arcades | arrêt au pied des Escaliers | 60 m | 86 m | 58 s | 28 min |
+| Hauteurs | arrêt à la tour | 150 m | 186 m | 2 min 04 s | 1 h 00 |
+| Hauteurs | arrêt au parc | 40 m | 14 m | 10 s | 5 min |
+| Hauteurs | arrêt au pigeonnier | 90 m | 89 m | 1 min 00 s | 29 min |
+| Hauteurs | arrêt à l'herboristerie | 60 m | 43 m | 29 s | 14 min |
+| Hauteurs | arrêt au belvédère | 130 m | 116 m | 1 min 18 s | 37 min |
 | Hauteurs | arrêt à la rue des Glycines (Saint-Vallier) | 100 m | 82 m | 55 s | 26 min |
 | Hauteurs | arrêt à la maison d'Édith | 120 m | 103 m | 1 min 09 s | 33 min |
 | Hauteurs | arrêt à la maison de Valcourt | 70 m | 13 m | 9 s | 4 min |
@@ -207,111 +251,251 @@ Les deux passages entre quartiers (A03 signal 7: plus de 3 minutes réelles à p
 <!-- genere:passages:debut -->
 | Passage | Dossier 03 | Plan | Marche (réel) | Horloge du jeu | Course (réel) |
 |---|---|---|---|---|---|
-| halage: place de la Gare à l'arrêt « Port » | 400 m, « 4 à 5 min » | 303 m | 3 min 22 s | 1 h 37 | 1 min 35 s |
-| Escaliers: place des Arcades à l'arrêt « Hauteurs » | 150 m de marches, « 2 min 30 à 3 min 30 » | 283 m | 3 min 09 s | 1 h 31 | 1 min 29 s |
+| halage: place de la Gare à l'arrêt « Port » | 400 m, « 4 à 5 min » | 284 m | 3 min 10 s | 1 h 31 | 1 min 29 s |
+| Escaliers: place des Arcades à l'arrêt « Hauteurs » | 150 m de marches, « 2 min 30 à 3 min 30 » | 284 m | 3 min 10 s | 1 h 31 | 1 min 29 s |
 <!-- genere:passages:fin -->
 
-Le tram, à l'horaire du dossier 03 (10 minutes de jeu par tronçon de la Ceinture, 8 pour la Rapide):
+Le tram, à l'horaire du dossier 03 (10 minutes de jeu par tronçon de la Ceinture, 8 pour la Rapide; le trajet se joue en scène de voyage, A29):
 
 <!-- genere:trams:debut -->
-| Ligne | Tronçon | Longueur | Horaire (min de jeu) | Durée réelle | Vitesse pour tenir l'horaire | Durée à 7 m/s |
-|---|---|---|---|---|---|---|
-| A | Gare vers Port | 344 m | 10 | 21 s | 16,5 m/s (60 km/h) | 49 s |
-| A | Port vers Arcades | 253 m | 10 | 21 s | 12,1 m/s (44 km/h) | 36 s |
-| A | Arcades vers Hauteurs | 215 m | 10 | 21 s | 10,4 m/s (37 km/h) | 31 s |
-| A | Hauteurs vers Gare | 301 m | 10 | 21 s | 14,5 m/s (52 km/h) | 43 s |
-| B | Gare vers Arcades | 225 m | 8 | 17 s | 13,5 m/s (49 km/h) | 32 s |
+| Ligne | Tronçon | Longueur | Horaire (min de jeu) | Durée réelle | Vitesse pour tenir l'horaire | Durée à 7 m/s | Pente la plus forte |
+|---|---|---|---|---|---|---|---|
+| A | Gare vers Port | 315 m | 10 | 21 s | 15,1 m/s (54 km/h) | 45 s | 1,8 % |
+| A | Port vers Arcades | 257 m | 10 | 21 s | 12,4 m/s (44 km/h) | 37 s | 8,0 % |
+| A | Arcades vers Hauteurs | 323 m | 10 | 21 s | 15,5 m/s (56 km/h) | 46 s | 9,1 % |
+| A | Hauteurs vers Gare | 531 m | 10 | 21 s | 25,5 m/s (92 km/h) | 1 min 16 s | 9,3 % |
+| B | Gare vers Arcades | 246 m | 8 | 17 s | 14,8 m/s (53 km/h) | 35 s | 9,3 % |
 <!-- genere:trams:fin -->
 
-**Ce qu'il en découle** (pour le game designer, via le manager):
+### 6.1 Le halage, une promenade vivante (relecture I4)
 
-1. **Le tram est toujours plus rapide que la marche** entre deux quartiers: 21 s réelles par tronçon contre 3 min 22 s pour le halage. « On prend le halage quand on est pressé » (03 l.140) est faux; le halage devient la promenade, et le chemin de la tournée.
-2. **Les horaires à la minute près sont à recaler sur les distances.** Exemples mesurés: Corbière poste à la boîte jaune « vers 6 h 55 » et entre au siège « pour 7 h » (03 l.31, 09 l.72): 79 m, soit 25 minutes de jeu. La nuit de la voie: « à 4 h 50, les deux descendent à pied » pour 5 h 12 (05 l.319): de la Cité au marchepied, 195 m, soit 1 h 02 de jeu; il faut partir vers 4 h 05. La tournée (03 l.69): de l'imprimerie à la boîte jaune, 413 m, 2 h 12 de jeu à pied; le créneau de 6 h à 8 h ne tient qu'avec un triporteur à 3 fois la marche (la Tournée est hors V1, A24).
-3. **Le tram visible roule trop vite** pour l'horaire: tenir 10 minutes de jeu sur 215 à 348 m demande 37 à 60 km/h dans la rue (10, piège 6). À 7 m/s, un tronçon dure 31 à 50 s réelles. Recommandation: garder l'horaire (l'énigme des alibis en dépend) et jouer le trajet en scène de voyage, avec la règle A29 (sauter raccourcit la scène, l'heure d'arrivée ne change pas); le tram ne se voit à vitesse de rue qu'à l'approche des arrêts.
-4. **Les distances internes des quartiers tiennent** à 50 % près de celles du dossier 03 pour l'essentiel; les écarts notables sont des choix: le hall au siège (84 m au lieu de 40, parce que le quai 9 bis est entre les deux), le dépôt des locomotives (160 m au lieu de 120, de l'autre côté des voies), le square et les Puces (au bout de la vieille ville).
+<!-- genere:halage:debut -->
+| Repère du halage | Où |
+|---|---|
+| horlogerie du Terminus: l'heure à la minute | (128, 424) |
+| école de la rue du Terminus: sortie de 11 h 30 | (160, 424) |
+| kiosque à fleurs du boulevard | (198, 424) |
+| pêcheurs sous les tilleuls du quai | (236, 414) |
+| passerelle: une péniche accoste à la prise d'eau | (262, 424) |
+| vapeur des Bains, linge aux fenêtres | (292, 424) |
+| cour de l'école: récréation | (322, 424) |
+| pont tournant: il pivote à heure fixe | (352, 424) |
+<!-- genere:halage:fin -->
+
+### 6.2 Ce qu'il en découle
+
+1. Le tram est toujours plus rapide que la marche entre deux quartiers; le halage est la promenade et le chemin de la tournée.
+2. La Ceinture Hauteurs vers Gare s'allonge (531 m au lieu de 301): elle descend par la seconde galerie. Le trajet reste une scène de voyage à l'horaire du dossier.
+3. L'arrêt « Gare » a reculé de 17 m (pied de la rampe): de la porte du hall à l'arrêt, 104 m au lieu de 83.
+
+### 6.3 Les horaires recalés de la section 11 tiennent
+
+<!-- genere:alibis:debut -->
+| Rendez-vous (section 11) | Départ | Marche jusqu'à l'arrêt « Gare » | Arrivée | Tram | Marge |
+|---|---|---|---|---|---|
+| Valcourt quitte le siège | 20 h 15 | 189 m, 1 h 01 de jeu | 21 h 16 | Rapide de 21 h 20 | 4 min |
+| le voleur sort du siège | 20 h 45 | 189 m, 1 h 01 de jeu | 21 h 46 | Ceinture de 21 h 48 (talon) | 2 min |
+| Corbière et Casimir quittent le siège | 20 h 10 | 189 m, 1 h 01 de jeu | 21 h 11 | Ceinture de 21 h 12, supprimée: l'alibi tombe | 1 min |
+<!-- genere:alibis:fin -->
+
+Écarts du plan v2 sur les distances citées par la section 11, à reporter par le game designer dans 03 et 05 (rien n'est faux à l'heure près, seules les durées bougent):
+
+| Trajet (section 11) | Plan v1 | Plan v2 | Horloge du jeu v2 | Effet |
+|---|---|---|---|---|
+| porte du siège à l'arrêt « Gare » | 182 m, 58 min | 189 m | 1 h 01 | départs de 20 h 15 et 20 h 45 gardés: arrivée 21 h 16 (Rapide de 21 h 20) et 21 h 46 (Ceinture de 21 h 48); écrire « vers 21 h 46 » au lieu de « 21 h 43 » |
+| porte du hall à l'arrêt « Gare » | 83 m | 104 m | 33 min | tableau de 03 (Gare) |
+| place de la Gare à l'arrêt « Port » (halage) | 303 m, 1 h 37 | 284 m | 1 h 31 | lignes 19, 21, 22, 24 de 11.2 |
+| imprimerie à la boîte jaune (tournée) | 413 m | 395 m | triporteur 42 min | départ vers 6 h 13 au lieu de 6 h 10 |
+| kiosque à l'imprimerie (`trois-guichets`) | 403 m | 355 m | 1 h 54 | pour 11 h, partir avant 9 h 05 à pied (au lieu de 8 h 50) |
+| commissariat au siège par le halage | 408 m | 413 m | 2 h 12 | `interrogatoire` |
+| quai 9 bis à la Cité | 195 m | 198 m | 1 h 03 | départ de 3 h 50 gardé: quai vers 5 h 03, avant 5 h 12 |
+| porte de l'autorail à la place | 109 m | 112 m | 36 min | `arrivee`: place vers 7 h 06 |
+| hall au siège; siège à la boîte jaune | 84 m; 79 m | 82 m; 81 m | 26 min | inchangé à la minute près |
 
 ## 7. Les trajets de la suite principale
 
-Trajets à pied tracés sur le plan d'ensemble (une couleur par acte), entre les lieux de chaque étape, au plus court sur le graphe des rues; quand on change de quartier, on marche jusqu'à l'arrêt, puis le tram (au moins de tronçons, Ceinture et Rapide combinées).
+Trajets à pied tracés sur le plan d'ensemble (une couleur par acte), au plus court sur le graphe des rues; quand on change de quartier, on marche jusqu'à l'arrêt, puis le tram (le moins de tronçons, Ceinture et Rapide combinées).
+
+Tracés actuels (lieux du dossier 05):
 
 <!-- genere:actes:debut -->
-| Acte | À pied | Marche (réel) | Horloge du jeu | Tronçons de tram |
-|---|---|---|---|---|
-| Acte 1, « Badge provisoire » | 1664 m | 18 min 30 s | 8 h 53 | 7 (A ga-qu, A qu-ar, B ar-ga, A ga-qu, A qu-ar, A ar-ha, A ha-ga) |
-| Acte 2, « Le registre volé » | 1331 m | 14 min 48 s | 7 h 06 | 4 (A ga-qu, A ga-qu, A qu-ar, B ar-ga) |
-| Acte 3, « Les bonnes raisons » | 1746 m | 19 min 24 s | 9 h 19 | 1 (A ga-qu) |
-| Acte 4, « Le comptable » | 1262 m | 14 min 02 s | 6 h 44 | 4 (A ga-qu, A qu-ar, A ar-ha, A ha-ga) |
-| Acte 5, « Le conseil » | 541 m | 6 min 01 s | 2 h 53 | 0 (aucun) |
+| Acte | À pied | Marche (réel) | Horloge du jeu | En triporteur | Tronçons de tram |
+|---|---|---|---|---|---|
+| Acte 1, « Badge provisoire » | 1711 m | 19 min 01 s | 9 h 08 |  | 7 (A ga-qu, A qu-ar, B ar-ga, A ga-qu, A qu-ar, A ar-ha, A ha-ga) |
+| Acte 2, « Le registre volé » | 1292 m | 14 min 22 s | 6 h 54 |  | 4 (A ga-qu, A ga-qu, A qu-ar, B ar-ga) |
+| Acte 3, « Les bonnes raisons » | 1690 m | 18 min 47 s | 9 h 01 |  | 1 (A ga-qu) |
+| Acte 4, « Le comptable » | 1285 m | 14 min 17 s | 6 h 51 |  | 4 (A ga-qu, A qu-ar, A ar-ha, A ha-ga) |
+| Acte 5, « Le conseil » | 543 m | 6 min 02 s | 2 h 54 |  | 0 (aucun) |
 <!-- genere:actes:fin -->
 
-- La Gare est le cœur de l'histoire: le siège, la Cité, la brasserie, le kiosque et le quai 9 bis sont à moins de 200 m les uns des autres. Les actes 3 à 5 se jouent presque sans tram.
-- L'acte 1 est le tour de la ville (les quatre visas): il prend toutes les lignes, c'est voulu.
-- La marche pèse 15 % du temps réel des actes 1 à 3 (18 à 19 minutes pour 121 à 126 minutes d'histoire), ce qui laisse la place aux scènes et aux mécaniques; mais elle consomme 7 à 9 heures de jeu par acte: l'histoire s'étale sur plusieurs journées, ce que le dossier prévoit (28 à 32 journées, 05 l.3).
+Variante proposée (relecture I4):
+
+<!-- genere:actes-proposes:debut -->
+| Acte | À pied | Marche (réel) | Horloge du jeu | En triporteur | Tronçons de tram |
+|---|---|---|---|---|---|
+| Acte 1, « Badge provisoire » | 1711 m | 19 min 01 s | 9 h 08 |  | 7 (A ga-qu, A qu-ar, B ar-ga, A ga-qu, A qu-ar, A ar-ha, A ha-ga) |
+| Acte 2, « Le registre volé » | 1480 m | 16 min 27 s | 7 h 54 |  | 6 (A ga-qu, A ga-qu, A qu-ar, B ar-ga, B ga-ar, A ar-ha) |
+| Acte 3, « Les bonnes raisons » | 810 m | 9 min 00 s | 4 h 19 | 567 m | 4 (A ga-qu, A ga-qu, A qu-ar, B ar-ga) |
+| Acte 4, « Le comptable » | 1394 m | 15 min 30 s | 7 h 26 |  | 3 (B ga-ar, A ar-ha, A ha-ga) |
+| Acte 5, « Le conseil » | 543 m | 6 min 02 s | 2 h 54 |  | 0 (aucun) |
+<!-- genere:actes-proposes:fin -->
+
+**Ce que le game designer devra trancher et reporter** (aucune étape n'est réécrite ici; ce sont des déplacements de lieux et de moyens, l'histoire reste la même):
+
+| Étape (05) | Aujourd'hui | Proposé | Gain |
+|---|---|---|---|
+| `poincon-7` (acte 2) | Cyprien a vu le manteau gris « à l'arrêt des Hauteurs » | Cyprien l'a vu **depuis son pigeonnier** (37): on monte au parc pour l'interroger | les Hauteurs du parc entrent dans la suite principale |
+| `tournee` (acte 3) | imprimerie, boîte jaune, retour à pied à l'imprimerie | première adresse à **l'écluse** (maison de l'éclusier, 16), puis la boîte jaune; on revient au commissariat **en tram** (Ceinture Gare vers Port), le triporteur reste à la Gare | l'acte 3 passe de 1 690 m à pied à 810 m (plus 567 m en triporteur); les Quais est entrent dans la suite |
+| `piece-indicateur` (acte 4) | la malle d'Isma aux Bains ou au dépôt des trams | la malle du grand-père cheminot est restée au **vestiaire de la rotonde**, chez Rosalie (9) | la rotonde et Rosalie, le pont vers Aubrune, entrent dans la suite |
+| Arcades est | aucune étape | à proposer par le game designer: une étape aux Puces ou au square (aucune ne s'y transpose sans réécriture) | le salon de la ville et son bout est |
+| Ceinture Quais vers Gare | trois tronçons ou le halage à pied | garder le sens unique (l'énigme des alibis en dépend); le halage est rendu vivant (6.1) et l'on peut se séparer: l'un en tram, l'autre à pied, rendez-vous au pont | moins de marche subie |
 
 ## 8. Ce qui fait la métropole dans le plan
 
-**Densité bâtie** (îlots; les repères sont posés dans les îlots):
+**Densité bâtie** (corps de bâtiment, cours non comptées):
 
 <!-- genere:densite:debut -->
-| Quartier | Surface | Bâti (îlots) | Part bâtie | Rues et places | Niveaux | Niveau moyen pondéré |
-|---|---|---|---|---|---|---|
-| La Gare | 48804 m² | 23644 m² | 48 % | 17308 m² | 4 à 5 | 5,0 |
-| Les Quais | 40180 m² | 17081 m² | 43 % | 11864 m² | 3 à 4 | 3,6 |
-| Les Arcades | 22800 m² | 12114 m² | 53 % | 7688 m² | 2 à 6 | 4,0 |
-| Les Hauteurs | 46294 m² | 3156 m² | 7 % | 2764 m² | 2 à 3 | 2,3 |
-| Aubrune (tout le lieu) | 79872 m² (384 x 208) | 1470 m² (27 bâtiments) | 1,8 % | | 1 à 3 | |
+| Quartier | Surface | Bâti (corps) | Part bâtie | Cours | Rues et places | Niveaux | Niveau moyen pondéré |
+|---|---|---|---|---|---|---|---|
+| La Gare | 48804 m² | 17989 m² | 37 % | 4524 m² | 20240 m² | 4 à 6 | 4,5 |
+| Les Quais | 50652 m² | 16058 m² | 32 % | 6661 m² | 15416 m² | 3 à 5 | 3,7 |
+| Les Arcades | 25752 m² | 11895 m² | 46 % | 2428 m² | 11136 m² | 2 à 6 | 4,5 |
+| Les Hauteurs | 48978 m² | 3080 m² | 6 % | 0 m² | 3444 m² | 2 à 3 | 2,1 |
+| Aubrune (tout le lieu) | 79872 m² (384 x 208) | 1470 m² (27 bâtiments) | 1,8 % | | | 1 à 3 | |
 <!-- genere:densite:fin -->
 
-**Continuité des façades** (part des bords de rue, places exclues, bordés de bâti; les trous sont les débouchés de rues, la cour du dépôt, le square):
+**Continuité des façades** (part des bords de rue, places exclues, bordés de bâti):
 
 <!-- genere:continuite:debut -->
 | Quartier | Bords de rue bordés de façades |
 |---|---|
-| La Gare | 94 % |
-| Les Quais | 75 % |
-| Les Arcades | 64 % |
+| La Gare | 92 % |
+| Les Quais | 85 % |
+| Les Arcades | 78 % |
 <!-- genere:continuite:fin -->
 
-**Hiérarchie des voies**: un boulevard de 20 m, des rues de 10 à 14 m (celles du tram et des commerces), des rues secondaires de 8 à 12 m, des ruelles et passages de 4 à 6 m, des quais, un escalier public, deux places de 50 x 40 m et une esplanade. Aubrune n'a qu'une route, une rue, des chemins et une place.
+**Hiérarchie des voies**:
 
 <!-- genere:hierarchie:debut -->
 | Classe | Largeur | Longueur | Rues |
 |---|---|---|---|
 | boulevard | 20 m | 196 m | boulevard de la Mirande |
-| rue | 14 m | 128 m | rue de la Lampisterie |
-| rue | 12 m | 441 m | rue de la Compagnie, rue du Terminus, rue du Port |
-| rue | 10 m | 454 m | rue Neuve, rue des Tramways, avenue du Parc |
-| quai | 12 m | 200 m | quai aux Ormes |
-| quai | 10 m | 358 m | quai de la Mirande, quai des Tanneurs |
-| secondaire | 12 m | 60 m | rue du Buffet |
-| secondaire | 10 m | 796 m | rue de l'Horloge, rue des Lampistes, rue des Aiguilleurs, rue de l'Imprimerie, rue des Merciers, rue des Abattoirs |
-| secondaire | 8 m | 406 m | rue des Marchandises, montée des Escaliers, rue de la Fontaine, rue des Glycines |
-| ruelle | 6 m | 382 m | circuit des Tanneurs, rue Basse |
-| passage | 5 m | 66 m | passage sous les voies |
-| passage | 4 m | 14 m | passage des Lampions |
-| escalier | 4 m | 151 m | les Escaliers (140 marches) |
+| rue | 14 m | 1028 m | rue de la Compagnie, rue de la Lampisterie, rue du Terminus, rue du Port, rue Neuve, rue des Tramways, avenue du Parc |
+| quai | 12 m | 432 m | quai de la Mirande, quai aux Ormes |
+| quai | 10 m | 236 m | quai des Tanneurs |
+| secondaire | 12 m | 1168 m | rue de la Compagnie (le long de la place), rue de l'Horloge, rue des Voyageurs, rue du Buffet (contre-allée du boulevard), rue des Lampistes, rue des Aiguilleurs, rue de l'Imprimerie, rue des Merciers, montée des Escaliers, rue des Abattoirs, rue de la Fontaine, rue des Puces |
+| secondaire | 10 m | 321 m | rue des Marchandises, rue de l'Écluse |
+| secondaire | 8 m | 140 m | rue des Glycines |
+| ruelle | 6 m | 404 m | circuit des Tanneurs, rue Basse |
+| passage | 5 m | 85 m | passage sous les voies |
+| passage | 4 m | 13 m | passage des Lampions |
+| escalier | 4 m | 149 m | les Escaliers (140 marches) |
+| sentier | 4 m | 29 m | allée du Cimetière |
+| sentier | 3 m | 102 m | chemin du belvédère (lacets) |
 | pont | 10 m | 29 m | pont tournant |
 | pont | 4 m | 28 m | passerelle du halage |
 <!-- genere:hierarchie:fin -->
 
-**Échelle par rapport à Aubrune.** Aubrune: 384 x 208 m (79 872 m², 12 x 6,5 tuiles), 27 bâtiments de 1 à 3 niveaux, 1 470 m² bâtis. Hautefonte: 512 x 512 m (16 x 16 tuiles), environ 162 000 m² de quartiers, 56 000 m² d'îlots bâtis de 2 à 10 niveaux, 40 000 m² de rues et de places. Un seul îlot de la Gare (82 x 37 m, 3 000 m² au sol, 5 niveaux) a deux fois l'emprise bâtie de tout Aubrune.
+**Flux de foule** (relecture I7): la couche du plan d'ensemble donne pour chaque quartier ses sources et ses destinations à la pointe, avec une intensité de 1 à 3: la Gare vide ses trains vers la place, le tram et la Lampisterie; les Quais vivent de l'arrêt, de l'école, des Bains et de l'imprimerie; les Arcades de l'arrêt, des Halles, du Bazar, de Galtier et des Puces; les Hauteurs du parc. Le nombre de passants se règle ensuite par l'ADR 0026.
 
 **Les huit signaux de A03, tels que le plan les sert:**
 
 | Signal | Ce que le plan prévoit |
 |---|---|
-| 1. Foule | Deux places de 50 x 40 m où la foule se voit (Gare, Arcades), des flux tracés d'un lieu à l'autre (prototype); le nombre de passants reste au budget de l'architecte |
-| 2. Mouvement permanent | Quatre arrêts sur des rues bordées, le pont tournant, les péniches du quai aux Ormes, la rame de banlieue sur la voie 9 |
-| 3. Verticalité | 5 niveaux au moins dans les rues de la Gare et des Arcades (sauf Halles et Puces, bas par fonction), siège de 10 niveaux, tour de 50 m, escarpement de 24 m |
-| 4. Bruit de ville | Hors plan (son), mais le plan donne ses sources: haut-parleur du hall, carillon de la tour, tram dans les courbes du boulevard et de la rue Neuve, accordéon de la place des Arcades, sifflet de l'écluse |
-| 5. Nuit éclairée | Façades continues pour les fenêtres allumées par texture; enseignes en rez-de-chaussée sur toutes les rues commerçantes |
+| 1. Foule | Deux places de 50 x 40 m, des flux tracés dans toute la ville |
+| 2. Mouvement permanent | Quatre arrêts sur des rues bordées, la rame de la voie 9, les impasses de banlieue, le pont tournant, les péniches, la plaque tournante du dépôt |
+| 3. Verticalité | Faces vues de 5 à 6 niveaux dans toutes les rues de la Gare et des Arcades, siège de 10 niveaux, tour de 50 m, escarpement de 24 m, mur de 6 m de la rue Neuve |
+| 4. Bruit de ville | Sources posées: haut-parleur du hall, carillon, tram sur la rampe et le viaduc, accordéon de la place des Arcades, sifflet de l'écluse, plaque tournante |
+| 5. Nuit éclairée | Façades continues, devantures comptées par îlot (section 8 bis) |
 | 6. Anonymat | Hors plan (écriture) |
-| 7. Échelle par le temps | Halage 3 min 22 s, Escaliers 3 min 09 s à pied (section 6) |
-| 8. Vue d'arrivée | Belvédère tourné vers la ville (scène), balcon de la Cité dans l'axe de la rue de la Lampisterie (scène), V4 qui s'ouvre à 28 m sur la place |
+| 7. Échelle par le temps | Halage 3 min 10 s, Escaliers 3 min 10 s à pied |
+| 8. Vue d'arrivée | Belvédère tourné vers la ville et le front de taille, balcon de la Cité dans l'axe de la Lampisterie, V4 qui s'ouvre à 28 m sur la place |
+
+## 8 bis. Cours et entrées (relecture I1)
+
+Chaque îlot: niveaux de ses faces nord, est, sud, ouest (règle de la section 2), cour, porte cochère (sur la rue la plus étroite qui le borde), portes d'immeuble (une tous les 18 m de rue) et devantures (une tous les 6,5 m sur une rue commerçante quand le rez-de-chaussée est commerçant, une tous les 14 m sinon). Les identifiants sont ceux du script.
+
+<!-- genere:ilots:debut -->
+| Îlot | Emprise (x, y, l, p) | Niveaux N / E / S / O | Cour | Porte cochère | Portes d'immeuble | Devantures |
+|---|---|---|---|---|---|---|
+| g-aiguilleurs-o | 6, 334, 36, 79 | 4 / 4 / 5 / 5 | 12 x 55 m | rue des Aiguilleurs | 8 | 12 |
+| g-aiguilleurs-e | 54, 334, 30, 79 | 4 / 4 / 5 / 5 | 12 x 61 m | rue de la Compagnie (le long de la place) | 12 | 22 |
+| g-lampisterie-o | 96, 384, 18, 29 | 5 / 4 / 5 / 5 | îlot mince: deux corps adossés |  | 5 | 11 |
+| Brasserie du Terminus | 146, 356, 30, 28 | 4 / - / 6 / - | deux corps adossés de 14 m: la salle (24 x 14 m) tient dans le corps nord |  | 6 | 14 |
+| g-voyageurs | 128, 396, 48, 17 | 4 / 4 / 5 / 5 | îlot mince: deux corps adossés |  | 8 | 20 |
+| hôtel des Voyageurs | 166, 316, 22, 28 | 5 / 4 / 5 / 5 | îlot mince: deux corps adossés |  | 3 | 7 |
+| maison des Tramways (bureaux de la Compagnie) | 212, 318, 25, 40 | 5 / 4 / 5 / 5 | îlot mince: deux corps adossés |  | 2 | 0 |
+| g-terminus-1 | 6, 427, 36, 45 | 4 / 4 / 5 / 5 | 12 x 21 m | rue des Aiguilleurs | 6 | 3 |
+| g-terminus-2 | 54, 427, 60, 45 | 4 / 4 / 5 / 5 | 36 x 21 m | rue des Aiguilleurs | 10 | 16 |
+| Cité des cheminots | 128, 427, 40, 45 | 4 / 4 / 6 / 6 | 16 x 21 m | rue des Lampistes | 6 | 6 |
+| g-terminus-3 | 168, 427, 20, 45 | - / 4 / - / 4 | îlot mince entre la Cité et le boulevard: deux corps adossés de 4 niveaux, chacun sur sa rue |  | 4 | 10 |
+| g-terminus-4 | 208, 427, 29, 45 | 4 / 4 / 5 / 6 | 12 x 28 m | quai de la Mirande | 8 | 5 |
+| g-lampistes-1 | 6, 484, 36, 28 | 4 / 4 / 5 / 5 | 20 x 12 m | rue des Aiguilleurs | 4 | 0 |
+| g-lampistes-2 | 54, 484, 60, 28 | 4 / 4 / 5 / 5 | 44 x 12 m | rue des Lampistes | 7 | 2 |
+| g-lampistes-3 | 128, 484, 60, 28 | 4 / 4 / 5 / 5 | 44 x 12 m | rue des Lampistes | 7 | 8 |
+| g-lampistes-4 | 208, 484, 29, 28 | 4 / 4 / 5 / 6 | 13 x 12 m | quai de la Mirande | 6 | 2 |
+| q-imprimerie | 276, 327, 85, 27 | 3 / 3 / 4 / 5 | 70 x 12 m | rue des Marchandises | 12 | 2 |
+| q-passementerie | 375, 327, 82, 27 | 3 / 3 / 4 / 4 | 67 x 12 m | rue de l'Écluse | 14 | 2 |
+| q-ecluse-n | 467, 327, 45, 27 | 3 / 4 / 4 / 4 | 30 x 12 m | rue des Marchandises | 6 | 0 |
+| q-bains | 276, 366, 85, 46 | 3 / 3 / 4 / 5 | 61 x 22 m | rue de l'Imprimerie | 13 | 20 |
+| q-commissariat | 375, 366, 17, 46 | 3 / 4 / 4 / 4 | îlot mince: deux corps adossés |  | 5 | 4 |
+| q-ecluse | 467, 366, 45, 46 | 3 / 4 / 4 / 4 | 21 x 22 m | rue de l'Écluse | 7 | 3 |
+| entrepôts de la cour des marchandises | 376, 288, 81, 26 | 4 / 4 / 4 / 4 | 67 x 12 m | rue des Marchandises | 4 | 0 |
+| q-entrepots-2 | 467, 288, 45, 26 | 4 / 4 / 4 / 4 | 31 x 12 m | rue des Marchandises | 2 | 0 |
+| q-tete-de-pont | 276, 486, 30, 26 | 4 / 4 / 4 / 5 | 16 x 12 m | sur la place | 0 | 0 |
+| q-halle | 316, 483, 38, 29 | 4 / 3 / 4 / 4 | 21 x 12 m | circuit des Tanneurs | 2 | 0 |
+| ancienne tannerie | 365, 468, 82, 35 | 4 / 3 / 4 / 4 | 59 x 12 m | circuit des Tanneurs | 9 | 0 |
+| q-entrepots-3 | 467, 463, 45, 49 | 3 / 4 / 4 / 4 | 21 x 25 m | quai des Tanneurs | 2 | 0 |
+| a-cabaret | 292, 146, 27, 26 | 3 / 4 / 5 / 5 | 13 x 12 m | rue Basse | 3 | 8 |
+| a-bazar | 331, 146, 35, 26 | 3 / 4 / 6 / 5 | 21 x 12 m | rue Basse | 4 | 13 |
+| a-escaliers | 378, 146, 46, 26 | 3 / 4 / 5 / 5 | 32 x 12 m | rue Basse | 5 | 15 |
+| Halles couvertes | 292, 172, 26, 40 | - / 4 / - / 2 | halle couverte de 14 x 40 m derrière un front de 4 niveaux sur la rue des Tramways; face à l'arrêt, le pignon vitré de la halle (2 niveaux) laisse l'arrêt à la vue |  | 2 | 6 |
+| a-neuve-o | 292, 212, 26, 30 | 5 / 4 / 5 / 5 | 12 x 16 m | rue des Tramways | 3 | 9 |
+| Grands Magasins Galtier | 332, 212, 50, 30 | 5 / 5 / 6 / 5 | grand magasin: la cour est couverte d'une verrière (le hall des rayons), jour zénithal |  | 5 | 13 |
+| a-belair | 382, 172, 42, 14 | 5 / 4 / 5 / 6 | îlot mince: deux corps adossés |  | 3 | 8 |
+| a-fontaine | 382, 198, 42, 44 | 4 / 4 / 5 / 5 | 18 x 20 m | rue des Abattoirs | 6 | 19 |
+| a-chardon-o | 436, 146, 16, 44 | 3 / 5 / 5 / 5 | îlot mince: deux corps adossés |  | 4 | 11 |
+| a-chardon-e | 477, 146, 35, 44 | 3 / 5 / 5 / 6 | 12 x 21 m | rue Basse | 4 | 4 |
+| a-chardon-s | 452, 171, 25, 19 | 5 / 5 / 5 / 5 | îlot mince: deux corps adossés |  | 1 | 4 |
+| cour des Anciens Abattoirs (Puces) | 436, 202, 76, 40 | 4 / 5 / 5 / 5 | 52 x 16 m | rue des Puces | 10 | 30 |
+<!-- genere:ilots:fin -->
 
 ## 9. Ce que voit la caméra par défaut
 
-Contrôle du script: un rayon part de chaque point à 1,2 m de haut vers la caméra (sud-ouest, 50 degrés); s'il touche un volume plus haut que lui (îlot: corniche plus 2 m de toit; siège 36 m, hall 22 m, tour 50 m), le point est caché. Une porte sur une façade nord ou est est déclarée « dos à la caméra ».
+**Chaussée visible, rue par rue** (relecture B1; contrôle du script): au sol, à 50 degrés, lacet 45, mesurée en travers tous les 2 m là où le côté qui cache (sud d'une rue est-ouest, ouest d'une rue nord-sud) est bâti. Seuils: 40 % de la largeur pour une rue principale ou le boulevard, 30 % pour une secondaire ou un quai. Les ruelles et passages (rue Basse en galerie, passage des Lampions, circuit des Tanneurs) sont hors contrôle: la coupe pochée ou le fondu de l'ADR 0027 les porte.
+
+<!-- genere:visible:debut -->
+| Rue | Classe | Largeur | Chaussée visible (médiane) | Part | Plus faible | Seuil | Mesures |
+|---|---|---|---|---|---|---|---|
+| rue de la Compagnie | rue | 14 m | 6,0 m | 43 % | 6,0 m | 40 % | 31 |
+| rue de la Compagnie (le long de la place) | secondaire | 12 m | 4,0 m | 33 % | 4,0 m | 30 % | 38 |
+| rue de la Lampisterie | rue | 14 m | 6,0 m | 43 % | 6,0 m | 40 % | 48 |
+| rue de l'Horloge | secondaire | 12 m | 4,0 m | 33 % | 4,0 m | 30 % | 14 |
+| rue des Voyageurs | secondaire | 12 m | 4,0 m | 33 % | 4,0 m | 30 % | 23 |
+| rue du Buffet (contre-allée du boulevard) | secondaire | 12 m | 4,0 m | 33 % | 0,2 m | 30 % | 19 |
+| boulevard de la Mirande | boulevard | 20 m | 12,0 m | 60 % | 12,0 m | 40 % | 47 |
+| rue du Terminus | rue | 14 m | 6,0 m | 43 % | 2,2 m | 40 % | 85 |
+| rue des Lampistes | secondaire | 12 m | 4,0 m | 33 % | 4,0 m | 30 % | 89 |
+| rue des Aiguilleurs | secondaire | 12 m | 4,0 m | 33 % | 4,0 m | 30 % | 72 |
+| quai de la Mirande | quai | 12 m | 4,0 m | 33 % | 4,0 m | 30 % | 78 |
+| quai aux Ormes | quai | 12 m | 12,0 m | 100 % | 12,0 m | 30 % | 0 |
+| quai des Tanneurs | quai | 10 m | 3,8 m | 38 % | 3,8 m | 30 % | 36 |
+| rue du Port | rue | 14 m | 7,8 m | 55 % | 7,8 m | 40 % | 34 |
+| rue de l'Imprimerie | secondaire | 12 m | 5,8 m | 48 % | 5,8 m | 30 % | 72 |
+| rue des Marchandises | secondaire | 10 m | 3,8 m | 38 % | 3,8 m | 30 % | 105 |
+| rue de l'Écluse | secondaire | 10 m | 3,8 m | 38 % | 3,8 m | 30 % | 13 |
+| rue Neuve | rue | 14 m | 14,0 m | 100 % | 14,0 m | 40 % | 0 |
+| rue des Tramways | rue | 14 m | 6,0 m | 43 % | 4,0 m | 40 % | 32 |
+| rue des Merciers | secondaire | 12 m | 4,0 m | 33 % | 4,0 m | 30 % | 12 |
+| montée des Escaliers | secondaire | 12 m | 4,0 m | 33 % | 4,0 m | 30 % | 12 |
+| rue des Abattoirs | secondaire | 12 m | 4,0 m | 33 % | 2,0 m | 30 % | 38 |
+| rue de la Fontaine | secondaire | 12 m | 4,0 m | 33 % | 4,0 m | 30 % | 20 |
+| rue des Puces | secondaire | 12 m | 4,0 m | 33 % | 4,0 m | 30 % | 37 |
+| avenue du Parc | rue | 14 m | 14,0 m | 100 % | 14,0 m | 40 % | 0 |
+| rue des Glycines | secondaire | 8 m | 8,0 m | 100 % | 8,0 m | 30 % | 0 |
+<!-- genere:visible:fin -->
+
+**Points de scène**: un rayon part de chaque point à 1,2 m de haut vers la caméra; s'il touche un volume plus haut que lui (corniche plus 2 m de toit), le point est caché. Une porte sur une façade nord ou est est « dos à la caméra ».
 
 <!-- genere:camera:debut -->
 | Point (hauteur de buste 1,2 m) | Caméra par défaut (sud-ouest, 50 degrés) |
@@ -319,6 +503,7 @@ Contrôle du script: un rayon part de chaque point à 1,2 m de haut vers la cam�
 | marchepied de l'autorail (quai 9 bis, x 52) | caché par: Hôtel de la Compagnie (siège) |
 | milieu du quai 9 bis | vu |
 | porte de la consigne | vu |
+| rame de banlieue, quai 9 (x 140) | vu |
 | cour du siège (comptage des pas) | caché par: sa propre façade, tournée vers l'est (dos à la caméra) |
 | porte du siège | vu |
 | porte du hall sur la place | vu |
@@ -327,6 +512,7 @@ Contrôle du script: un rayon part de chaque point à 1,2 m de haut vers la cam�
 | porte et terrasse de la brasserie | vu |
 | arrêt « Gare » | vu |
 | porte de la Cité | vu |
+| porte du dépôt des locomotives | vu |
 | arrêt « Port » | vu |
 | porte des Bains | vu |
 | porte du commissariat | vu |
@@ -335,37 +521,42 @@ Contrôle du script: un rayon part de chaque point à 1,2 m de haut vers la cam�
 | vitrine du Bazar | vu |
 | vitrine de Galtier | caché par: sa propre façade, tournée vers le nord (dos à la caméra) |
 | porte des Halles (rue des Tramways) | caché par: sa propre façade, tournée vers l'est (dos à la caméra) |
+| porte des Puces (rue des Abattoirs) | vu |
 | arrêt « Hauteurs » | vu |
 | porte de Valcourt | vu |
 | porte d'Édith | vu |
 | jardin de Saint-Vallier | vu |
 <!-- genere:camera:fin -->
 
-Les trois façades dos à la caméra sont acceptées: la cour du siège et le marchepied sont des lieux de scène, la vitrine de Galtier et le côté rue des Halles se voient depuis les orientations du nord. Corrections déjà faites grâce à ce contrôle: l'arrêt « Gare » passé côté est du boulevard, les pavillons de la rue des Glycines passés côté nord, les deux îlots au sud de la rue de la Compagnie ramenés de 6 à 5 niveaux (ils cachaient la porte du siège).
+Les façades dos à la caméra sont acceptées: la cour du siège et le marchepied sont des lieux de scène; la vitrine de Galtier et les portes des Halles et des Puces se voient depuis les orientations du nord. L'arrêt « Arcades » est vu grâce au pignon vitré des Halles, bas.
 
 ## 10. Incohérences trouvées dans le dossier 03 (et ailleurs) et choix faits
 
 | N° | Où | Constat | Choix du plan, ou proposition |
 |---|---|---|---|
-| 1 | `03-quartiers-et-lieux.md` l.9 et l.118 | La Ceinture tourne « dans le sens des aiguilles d'une montre », dans l'ordre Gare, Port, Arcades, Hauteurs. Avec la Gare au sud-ouest, le Port à l'est, les Arcades au centre et les Hauteurs au nord (l.9), ce tour se fait dans le sens inverse | Ordre et horaire gardés (l'énigme des alibis en dépend); remplacer « sens des aiguilles d'une montre » par « sens unique » |
-| 2 | 03 l.54 et l.65 | Le canal a été creusé « pour amener l'eau de la rivière » (l.54), mais « l'écluse est à l'est, là où l'eau entre » (l.65) | L'eau entre par la prise sur la Mirande, à l'ouest, à côté des Bains; l'écluse est à l'est, là où entrent les péniches. Corriger « là où l'eau entre » en « là où les péniches entrent » |
-| 3 | 03 l.81 | Galtier « occupe la face sud de la place, là où le soleil tombe sur ses vitrines »: une façade sur la face sud regarde le nord, elle est à l'ombre (et dos à la caméra par défaut) | Position gardée (l.88: les sœurs se font face). Raison à réécrire: c'est le petit Bazar qui a le soleil; le grand magasin allume ses lampes dès midi |
-| 4 | 03 l.80 et l.88 | Le Bazar est « rue des Merciers » (l.80) et « sur la place, au nord, face à Galtier » (l.88) | Immeuble d'angle: vitrine sur la place, adresse rue des Merciers, qui part de l'angle nord-ouest |
-| 5 | 03 l.39 et l.44 | Le dépôt des trams est « contre le dépôt des locomotives » (l.39), mais celui-ci se rejoint « par le passage sous les voies » (l.44) et le tram finit sur la place | Dépôt des trams contre l'arrêt, côté ville; dépôt des locomotives en face, de l'autre côté des voies, relié par le passage. Corriger « contre » en « en face, de l'autre côté des voies » |
-| 6 | 03 l.28 et l.44; `10-ressenti-metropole.md` l.156 | Voie 9 bis à 110 m du hall (73 s d'un quai vide) | Quai de 47 m (recommandation du directeur artistique), 28 s jusqu'à la consigne |
-| 7 | 03 l.31; `09-ponts-et-questions.md` l.72 | « Le siège est à 40 m », Corbière poste à 6 h 55 et entre au siège pour 7 h | Siège à 84 m du hall et la boîte jaune à 79 m de sa porte (le quai 9 bis est entre la gare et le siège): 25 minutes de jeu. Horaire à recaler (Corbière poste vers 6 h 30) |
-| 8 | 03 l.3, l.127, l.134, l.140 | Halage « 5 minutes », « quand on est pressé », 400 m | 303 m: 3 min 22 s réelles, 1 h 37 de jeu; le tram est toujours plus rapide (section 6) |
-| 9 | 03 l.136 et l.141 | Escaliers « 2 min 30 » dans un tableau en minutes de jeu | 151 m de marches, 283 m de place à arrêt: 3 min 09 s réelles, 1 h 31 de jeu. Lire 03 l.141 en minutes réelles |
-| 10 | 03 l.119 et l.143 | La Rapide passe « par le pont de la Mirande », mais aucun passage à pied: un pont de ville a des trottoirs | Ouvrages du tram réservés au tram (Compagnie, grilles, règlement 14 bis): à écrire dans 03 section 3 |
-| 11 | 03 l.100 et l.110 | Valcourt à « quelques pas de l'arrêt » (l.100), mais à 70 m (l.110) | Quelques pas: 13 m |
-| 12 | 03 l.69 | La tournée « passe le pont tournant » puis prend le halage | Imprimerie et halage sont sur la même rive nord: on passe devant le pont tournant sans le franchir |
-| 13 | `05-suite-principale.md` l.319 | « À 4 h 50, les deux descendent à pied à la gare » pour 5 h 12 | 195 m de la Cité au marchepied: 1 h 02 de jeu; réveil vers 4 h, départ vers 4 h 05 |
-| 14 | 03 l.42 et l.216 | La tour de l'Horloge « se voit de tous les quartiers » | Déjà relevé par le directeur artistique (10, l.32): repère par le son, l'ombre et la carte; la tour est accolée au hall |
-| 15 | 03 l.61 | Circuit des Tanneurs de 300 m | 274 m (boucle autour de l'ancienne tannerie); suffisant pour une course hors V1 |
+| 1 | `03-quartiers-et-lieux.md` l.9 et l.118 | La Ceinture tourne « dans le sens des aiguilles d'une montre »; sur le plan, le tour se fait dans le sens inverse | Ordre et horaire gardés; « sens unique » |
+| 2 | 03 l.54 et l.65 | « l'écluse est à l'est, là où l'eau entre » | L'eau entre par la prise sur la Mirande; à l'écluse entrent les péniches |
+| 3 | 03 l.81 | Galtier « là où le soleil tombe sur ses vitrines » (face sud de la place: vitrine au nord) | Position gardée, raison réécrite |
+| 4 | 03 l.80 et l.88 | Bazar « rue des Merciers » et « au nord de la place » | Immeuble d'angle |
+| 5 | 03 l.39 et l.44 | Dépôt des trams « contre le dépôt des locomotives » | Dépôt des trams contre l'arrêt, sur sa voie; dépôt des locomotives en face, de l'autre côté des voies, relié par le passage |
+| 6 | 03 l.28 et l.44; 10 l.156 | Voie 9 bis à 110 m du hall | Quai de 47 m, 28 s jusqu'à la consigne |
+| 7 | 03 l.31; 09 l.72 | Siège à 40 m, Corbière poste à 6 h 55 et entre pour 7 h | Siège à 82 m du hall; horaire recalé (section 11) |
+| 8 | 03 l.3, l.127, l.134, l.140 | Halage « 5 minutes », « quand on est pressé » | 284 m, 3 min 10 s, 1 h 31 de jeu; le tram est toujours plus rapide |
+| 9 | 03 l.136 et l.141 | Escaliers « 2 min 30 » en minutes de jeu | 284 m, 3 min 10 s réelles |
+| 10 | 03 l.119 et l.143 | Pas de passage à pied, mais un pont de ville a des trottoirs | Ouvrages du tram fermés aux piétons (règlement 14 bis) |
+| 11 | 03 l.100 et l.110 | Valcourt à « quelques pas », mais à 70 m | 13 m |
+| 12 | 03 l.69 | La tournée « passe le pont tournant » | Elle passe devant sans le franchir |
+| 13 | 05 l.319 | « À 4 h 50 les deux descendent » pour 5 h 12 | 198 m de la Cité au marchepied: départ vers 4 h |
+| 14 | 03 l.42 et l.216 | La tour « se voit de tous les quartiers » | Repère par le son, l'ombre et la carte |
+| 15 | 03 l.61 | Circuit des Tanneurs de 300 m | 274 m |
+| 16 | 03 l.38 | « Dépôt des locomotives: rotonde » | Une remise rectangulaire et sa plaque tournante, qu'on appelle encore « la rotonde » (l'ancienne a disparu quand on a élargi le faisceau): à écrire dans 03 si le game designer garde le mot |
+| 17 | 05 `arrivee`, 10 section 2 | « Rame de banlieue de 5 h 20 » | Rame de 6 h 31 sur la voie 9, le long du quai 9 (section 11, appliqué aux sections 4 et 5) |
 
-**Autres choix faits** (sans contradiction dans le dossier): la ligne d'Aubrune arrive par l'est (Combe-Veilleuse est à l'est d'Aubrune, Hautefonte à l'ouest); le siège est au nord-ouest du quai 9 bis et non au sud (sinon ses 36 m cachaient tout le quai); la brasserie est sur la face est de la place; l'arrêt « Gare » est côté est du boulevard; la villa de Saint-Vallier est côté sud de la rue des Glycines, les pavillons côté nord; le hall est un dehors couvert; les rues qui sortent du plan au sud (rue de la Lampisterie, boulevard, rue des Aiguilleurs) se ferment par des palissades de chantier de Belair Promotion, la ville continuant au-delà (hors jeu).
+**Autres choix faits**: la ligne d'Aubrune arrive par l'est; le siège au nord-ouest du quai 9 bis; la brasserie sur la face est de la place; l'arrêt « Gare » au pied de la rampe, côté est; la villa de Saint-Vallier au sud de la rue des Glycines; le hall est un dehors couvert; les rues du bord sud et ouest finissent sur des palissades de chantier Belair, la ville continue hors jeu.
 
 ## 11. Annexe: corrections des dossiers 03, 05 et 08 (2026-12-05, game-designer)
+
+Annexe gardée telle qu'écrite sur le plan v1. Ce que le plan v2 change à ses distances et horaires est en section 6.3; la rame de 6 h 31 est appliquée aux sections 4 et 5.
 
 Les dossiers `03-quartiers-et-lieux.md` (« 03 »), `05-suite-principale.md` (« 05 ») et `08-vie-quotidienne.md` (« 08 ») ont été recalés sur ce plan et sur l'horloge du jeu (une minute de jeu = 2,1 s réelles = 3,1 m de marche; 125 s réelles par heure de jeu). Les lignes citées sont celles des fichiers **avant** correction (à la fusion de `claude/stoic-lamport-lueey2`). Distances: celles de la section 6 ou calculées par `chemin()` de `dessiner_plan.py` (même graphe, même vitesse de marche); les trois valeurs sont données (mètres, temps réel, temps de jeu). Le cahier des charges n'est pas modifié.
 
@@ -450,16 +641,18 @@ Les 15 incohérences du plan (section 10) sont toutes traitées: 1 (ligne 17), 2
 | `hautefonte/11-son.md` | section 2 (réserve), question 3 | carillon de la demie; `carillon-quart-2` et la sonnette du premier tram à recaler; l'heure affichée fait foi |
 | `plan.md` | sections 4.1, 5 et 6 | la rame de 5 h 20 sur la voie 9 (sections 4.1, 5); non modifiées: le plan n'est complété que par cette annexe |
 
-
 ## 12. Questions pour le client et le manager
 
-1. **Ouvrages du tram fermés aux piétons** (pont de la Mirande, pont du Port, pont des Tramways, tunnel de la Colline): c'est le prix de la règle « pas de passage à pied ». Recommandation: oui, par règlement de la Compagnie, dit par une plaque et une réplique.
-2. **Recalage des horaires sur les distances** (incohérences 7 à 9 et 13): à confier au game designer. Recommandation: écrire toute distance à pied en mètres et en secondes réelles, et avancer les rendez-vous de l'histoire du temps de marche mesuré ici.
-3. **Le tram visible** (section 6, point 3): recommandation: horaire gardé, trajet en scène, vitesse de rue seulement aux arrêts.
-4. **Galtier à l'ombre et dos à la caméra**: recommandation: garder (le face-à-face des sœurs est l'histoire), réécrire la raison.
+1. **Gabarit par face** (B1): faces nord et est à 3 ou 4 niveaux, faces sud et ouest à 5 ou 6. Recommandation: l'adopter; c'est ce qui laisse voir 40 à 60 % de chaque rue sans que la coupe pochée de l'ADR 0027 travaille à chaque pas. La rue témoin (H1) le mesure en vrai.
+2. **Lecture de CA-H12** (« aucune rue sous quatre niveaux »): le plan la lit « chaque rue a des façades de 4 niveaux et plus du côté vu ». Recommandation: écrire cette lecture dans le cahier (6.5, signal 3), sinon les faces basses à 3 niveaux des rues de 10 m (Quais seulement) et la règle elle-même sont à revoir.
+3. **Faisceau** (B2): onze voies et la 9 bis gardées, avec quais en îlot; le faisceau a gagné 15 m vers le nord et la remise des locomotives a remplacé la rotonde (le mot reste dans la bouche des habitants). Recommandation: garder.
+4. **Zone H1b** (I6): la source de son lieu reste à écrire. Recommandation: un second lieu de prototype (repère propre, 96 x 96 m), pour ne pas élargir celui de la Gare à 384 m de large.
+5. **Variante de la suite principale** (I4, section 7): pigeonnier, écluse, rotonde, retour de la tournée en tram. Recommandation: la confier au game designer, avec l'étape à trouver aux Arcades est.
+6. **Hauteurs au rendu**: les captures de H0 plafonnent les volumes à 7 m; le plan suppose 10,6 à 20,2 m. Recommandation: c'est au tech-artist et au dev 3D (ADR 0027) de rendre les niveaux du gabarit avant de juger la rue témoin.
+7. Questions de la version 1 toujours ouvertes: ouvrages du tram fermés aux piétons (recommandation: oui), tram visible (horaire gardé, trajet en scène), Galtier à l'ombre (garder).
 
 ## 13. Suite
 
-1. Relecture du plan par le manager, puis présentation au client (H0).
-2. Après validation: données du lieu dans `donnees-src/lieux/hautefonte/plan/` (zones, rues en arêtes du graphe, bâtiments, eau et rails, repères) depuis ce script, d'abord la zone du prototype; contrôle de pose et de caméra repris dans `pnpm lieu --verifier`.
-3. Rue témoin (H1): la mesurer sur ce plan, rue de la Lampisterie (14 m, 5 niveaux des deux côtés), qui tranche aussi l'angle réel de la caméra.
+1. Relecture du plan v2 par le manager, puis présentation au client (H0).
+2. Game designer: reporter les distances de la section 6.3 et trancher la variante de la section 7.
+3. Après validation: lieu de la zone H1b; rendu des niveaux par corps (ADR 0027); rue témoin mesurée sur le PC (CA-H09).

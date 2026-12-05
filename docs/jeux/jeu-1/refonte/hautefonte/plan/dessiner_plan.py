@@ -1,14 +1,23 @@
-"""Plan vu du dessus d'Hautefonte (papier, avant toute 3D).
+"""Plan vu du dessus d'Hautefonte (papier, avant toute 3D), version 2 (après la relecture du 2026-12-05).
 
 Une seule source: les données de ce fichier (repère du jeu: 1 unité = 1 m, x vers l'est,
 y vers le sud, origine au coin nord-ouest, grille de 512 m, tuiles de 32 m: ADR 0022).
-Le script dessine `plan-ensemble.svg` et `plan-prototype.svg`, contrôle la pose (rien sur
-l'eau, les voies ou une rue; étiquettes sans chevauchement), mesure les distances sur le
-graphe des rues et réécrit les tableaux marqués « généré » de `plan.md`.
+Le script dessine `plan-ensemble.svg` et `plan-prototype.svg`, contrôle la pose, mesure les
+distances sur le graphe des rues et réécrit les tableaux marqués « généré » de `plan.md`.
+
+Contrôles (un échec fait sortir le script avec le code 1):
+- pose: rien sur l'eau, les voies, une rue ou une place; nœuds hors des bâtiments; passages interdits;
+- chaussée visible à la caméra du jeu (50 degrés, lacet 45), rue par rue (relecture, B1);
+- voies ferrées: chaque bout raccordé, buté ou au bord du plan, chaque dépôt sur un rail (B2);
+- tram: aucun bâtiment, aucune eau ni voie hors de ses ouvrages, pente au plus 9,5 % (B3, I5);
+- îlots: cours, corps de bâtiment de 14 m de profondeur au plus (I1).
 
 Lancer: python3 -I dessiner_plan.py   (puis rsvg-convert pour les PNG, voir plan.md).
+         python3 -I dessiner_plan.py --prototype   écrit en plus la source du lieu du prototype
+         (games/la-petite-ligne-2/donnees-src/lieux/hautefonte/plan/dehors/), voir plan.md section 5.
 """
 
+import functools
 import heapq
 import json
 import math
@@ -29,22 +38,27 @@ MARCHE = _REG['movement']['walkSpeed']          # m/s
 COURSE = _REG['movement']['runSpeed']           # m/s
 S_PAR_HEURE = _REG['clock']['secondsPerHour']   # secondes réelles par heure de jeu
 MIN_JEU_PAR_S = 60.0 / S_PAR_HEURE              # minutes de jeu par seconde réelle
+TRIPORTEUR = 3 * MARCHE                         # la Tournée: trois fois la marche (plan, section 6)
 
 # ---------------------------------------------------------------------------
 # 1. Le terrain: zones, eau, voies, relief
 # ---------------------------------------------------------------------------
+# Niveaux du sol (m): la ville basse (Gare, Quais) au bord de l'eau; la vieille ville des Arcades
+# 6 m plus haut, hors des crues, au bord d'un mur de soutènement sur les voies; les Hauteurs 24 m
+# au-dessus des Arcades (l'escarpement).
+NIVEAU = {'gare': 0.0, 'quais': 0.0, 'arcades': 6.0, 'hauteurs': 30.0}
 
 ZONES = {
     'gare': {'nom': 'La Gare', 'coul': '#E8D9B5',
              'poly': [(0, 316), (249, 316), (249, 512), (0, 512)]},
-    'depot': {'nom': 'La Gare (dépôt)', 'coul': '#E8D9B5',
-              'poly': [(110, 214), (225, 214), (225, 250), (110, 250)]},
+    'depot': {'nom': 'La Gare (dépôt des locomotives)', 'coul': '#E8D9B5',
+              'poly': [(96, 200), (150, 200), (196, 208), (214, 226), (214, 235), (96, 235)]},
     'quais': {'nom': 'Les Quais', 'coul': '#E3CBB5',
-              'poly': [(275, 316), (480, 316), (480, 512), (275, 512)]},
+              'poly': [(275, 316), (372, 316), (372, 286), (512, 286), (512, 512), (275, 512)]},
     'arcades': {'nom': 'Les Arcades', 'coul': '#EED7A8',
-                'poly': [(290, 140), (490, 140), (490, 254), (290, 254)]},
+                'poly': [(290, 140), (512, 140), (512, 256), (290, 256)]},
     'hauteurs': {'nom': 'Les Hauteurs', 'coul': '#D3DDB8',
-                 'poly': [(140, 0), (490, 0), (490, 122), (290, 122), (286, 128), (240, 150), (140, 150)]},
+                 'poly': [(140, 0), (512, 0), (512, 122), (290, 122), (286, 128), (240, 150), (140, 150)]},
 }
 
 # Rivière et canal: axe et largeur (m).
@@ -53,165 +67,335 @@ MIRANDE = {'axe': [(0, 150), (90, 165), (170, 180), (225, 196), (252, 222), (260
 CANAL = {'axe': [(262, 440), (512, 440)], 'larg': 18}
 ECLUSE = (452, 431, 20, 18)  # sas de l'écluse Sainte-Barbe
 
-# Voies ferrées: numérotées du nord au sud; la 9 est la plus au sud à l'ouest de la gare.
-VOIES = []
-for i in range(1, 10):
-    y = 256 + 5.5 * (i - 1)
-    fin_est = 512 if 3 <= i <= 6 else 330
-    VOIES.append({'id': str(i), 'pts': [(0, y - 62), (30, y - 40), (62, y - 16), (92, y), (fin_est, y)]})
-VOIES.append({'id': '10', 'pts': [(118, 305.5), (330, 305.5)]})
-VOIES.append({'id': '11', 'pts': [(118, 311), (330, 311)]})
-VOIES.append({'id': '9 bis', 'pts': [(49, 307), (90, 307), (106, 300)]})
-EMPRISE = [(0, 186), (30, 208), (62, 232), (92, 250), (340, 250), (340, 262), (512, 262), (512, 290),
-           (340, 290), (340, 316), (0, 316)]
-# L'emprise s'arrête au nord de la rue de la Compagnie; le siège est posé dans la fourche.
+# Voies ferrées, numérotées du nord au sud. Faisceau de la Gare Centrale (relecture B2): voies par paires
+# à 4,5 m d'axe en axe, un quai en îlot de 7,5 m entre deux paires, un quai latéral (quai 9) contre le
+# hall. Chaque bout de voie est raccordé à une autre voie (aiguillage), buté (heurtoir), sur une plaque
+# tournante ou au bord du plan (la ligne continue). Gorge ouest: la ligne de la plaine (voies 4 et 5)
+# et la voie de banlieue de l'ouest (voie 9); gorge est, après le pont sur la Mirande: tout se resserre
+# sur les voies 4 et 5, qui vont à Aubrune.
+VOIES = [
+    {'id': '1', 'nom': 'voie 1', 'pts': [(64.7, 238), (200, 238), (215, 249)]},
+    {'id': '2', 'nom': 'voie 2', 'pts': [(79.7, 249), (222, 249), (232, 253.5)]},
+    {'id': '3', 'nom': 'voie 3', 'pts': [(85.9, 253.5), (278, 253.5), (292, 264.5)]},
+    {'id': '4', 'nom': 'voie 4 (ligne de la plaine et d\'Aubrune)',
+     'pts': [(0, 190), (30, 212), (62, 236), (92, 258), (100, 264.5), (512, 264.5)]},
+    {'id': '5', 'nom': 'voie 5 (ligne de la plaine et d\'Aubrune)',
+     'pts': [(0, 195), (30, 217), (62, 241), (92, 263), (98, 269), (512, 269)]},
+    {'id': '6', 'nom': 'voie 6', 'pts': [(88, 260.1), (110, 280), (350, 280), (362, 269)]},
+    {'id': '7', 'nom': 'voie 7', 'pts': [(80, 254.2), (108, 284.5), (336, 284.5), (348, 280)]},
+    {'id': '8', 'nom': 'voie 8', 'pts': [(66, 243.9), (112, 295.5), (320, 295.5), (332, 284.5)]},
+    {'id': '9', 'nom': 'voie 9 (banlieue de l\'ouest)', 'pts': [(0, 238), (30, 260), (62, 284), (92, 300),
+                                                                (304, 300), (316, 295.5)]},
+    {'id': '10', 'nom': 'voie 10 (impasse de banlieue de l\'est)', 'pts': [(218, 304.5), (292, 304.5), (300, 300)],
+     'heurtoir': 'debut'},
+    {'id': '11', 'nom': 'voie 11 (impasse de banlieue de l\'est)', 'pts': [(218, 313.5), (278, 313.5), (288, 304.5)],
+     'heurtoir': 'debut'},
+    {'id': '9 bis', 'nom': 'voie 9 bis', 'pts': [(48.5, 307), (90, 307), (106.7, 300)], 'heurtoir': 'debut'},
+    {'id': 'depot', 'nom': 'voie du dépôt des locomotives', 'pts': [(108, 218), (85, 238)], 'plaque': 'debut'},
+    {'id': 'marchandises', 'nom': 'voie de la cour des marchandises', 'pts': [(384, 269), (396, 280), (500, 280)],
+     'heurtoir': 'fin'},
+]
+# Plaque tournante du dépôt (centre, rayon) et voies de la remise, en éventail depuis la plaque.
+PLAQUE = ((108, 218), 9)
+REMISE_VOIES = [(182, 210.5), (182, 215.5), (182, 220.5), (182, 225.5)]
 
-ESCARPEMENT = [(286, 122), (490, 122), (490, 140), (290, 140)]  # falaise de pierre blonde, 24 m
+# Quais de la gare (plates-formes à 0,55 m; on y accède par le hall, le quai 9 et le passage sous les voies).
+QUAIS_GARE = [
+    {'id': 'quai-9bis', 'nom': 'quai 9 bis', 'rect': (49, 309, 47, 5), 'voies': '9 bis'},
+    {'id': 'quai-9', 'nom': 'quai 9 (latéral, contre le hall)', 'rect': (108, 301.75, 110, 14.25), 'voies': '9'},
+    {'id': 'quai-9-tete', 'nom': 'tête du quai 9', 'rect': (96, 306, 12, 10), 'voies': '9 bis, 9'},
+    {'id': 'quai-10-11', 'nom': 'quai 10-11 (en partie sur le pont de la Mirande)', 'rect': (218, 306.25, 58, 5.5), 'voies': '10, 11'},
+    {'id': 'quai-7-8', 'nom': 'quai 7-8', 'rect': (118, 286.25, 122, 7.5), 'voies': '7, 8'},
+    {'id': 'quai-5-6', 'nom': 'quai 5-6', 'rect': (118, 270.75, 122, 7.5), 'voies': '5, 6'},
+    {'id': 'quai-3-4', 'nom': 'quai 3-4', 'rect': (104, 255.25, 136, 7.5), 'voies': '3, 4'},
+    {'id': 'quai-1-2', 'nom': 'quai 1-2', 'rect': (104, 239.75, 92, 7.5), 'voies': '1, 2'},
+]
+PONT_RAIL = (247, 235, 30, 81)   # pont du chemin de fer sur la Mirande (tablier)
 
-CARRIERE = [(0, 0), (140, 0), (140, 150), (90, 152), (0, 137)]  # ancienne carrière, hors jeu
+EMPRISE = [(0, 184), (30, 206), (58, 226), (96, 235), (232, 235), (278, 251), (292, 258), (512, 258),
+           (512, 286), (372, 286), (372, 316), (0, 316)]
+# L'emprise s'arrête au nord de la rue de la Compagnie; le siège est posé dans la fourche entre la voie 9
+# (banlieue de l'ouest) et l'impasse 9 bis.
+
+ESCARPEMENT = [(286, 122), (512, 122), (512, 140), (290, 140)]  # falaise de pierre blonde, 24 m
+MUR_NEUVE = [(290, 256), (512, 256), (512, 258), (290, 258)]   # mur de soutènement de la rue Neuve, 6 m
+
+CARRIERE = [(0, 0), (140, 0), (140, 150), (90, 152), (0, 137)]  # ancienne carrière: décor de falaise
 
 # ---------------------------------------------------------------------------
 # 2. Les rues: axe, largeur de façade à façade (m), classe
 # ---------------------------------------------------------------------------
+# Classes: boulevard, rue (rue principale: 14 m au moins), secondaire, quai, ruelle, passage, escalier,
+# pont, sentier. « commerce »: rez-de-chaussée commerçant (devantures comptées section 8 bis).
 
 RUES = [
     # La Gare
-    {'id': 'compagnie', 'nom': 'rue de la Compagnie', 'pts': [(6, 326), (90, 326), (90, 344)], 'l': 12, 'c': 'rue'},
-    {'id': 'lampisterie', 'nom': 'rue de la Lampisterie', 'pts': [(121, 384), (121, 512)], 'l': 14, 'c': 'rue'},
-    {'id': 'horloge', 'nom': "rue de l'Horloge", 'pts': [(146, 349), (188, 349)], 'l': 10, 'c': 'secondaire'},
-    {'id': 'buffet', 'nom': 'rue du Buffet', 'pts': [(182, 354), (182, 414)], 'l': 12, 'c': 'secondaire'},
-    {'id': 'boulevard', 'nom': 'boulevard de la Mirande', 'pts': [(198, 316), (198, 512)], 'l': 20, 'c': 'boulevard'},
-    {'id': 'terminus', 'nom': 'rue du Terminus', 'pts': [(6, 420), (249, 420)], 'l': 12, 'c': 'rue'},
-    {'id': 'lampistes', 'nom': 'rue des Lampistes', 'pts': [(6, 478), (249, 478)], 'l': 10, 'c': 'secondaire'},
-    {'id': 'aiguilleurs', 'nom': 'rue des Aiguilleurs', 'pts': [(48, 332), (48, 512)], 'l': 10, 'c': 'secondaire'},
-    {'id': 'quai-mirande', 'nom': 'quai de la Mirande', 'pts': [(243, 354), (243, 512)], 'l': 10, 'c': 'quai'},
-    {'id': 'passage-voies', 'nom': 'passage sous les voies', 'pts': [(150, 316), (150, 250)], 'l': 5, 'c': 'passage'},
+    {'id': 'compagnie', 'nom': 'rue de la Compagnie', 'pts': [(6, 327), (90, 327)], 'l': 14, 'c': 'rue', 'commerce': True},
+    {'id': 'compagnie-s', 'nom': 'rue de la Compagnie (le long de la place)', 'pts': [(90, 327), (90, 413)], 'l': 12,
+     'c': 'secondaire', 'commerce': True},
+    {'id': 'lampisterie', 'nom': 'rue de la Lampisterie', 'pts': [(121, 384), (121, 512)], 'l': 14, 'c': 'rue',
+     'commerce': True},
+    {'id': 'horloge', 'nom': "rue de l'Horloge", 'pts': [(146, 350), (188, 350)], 'l': 12, 'c': 'secondaire',
+     'commerce': True},
+    {'id': 'voyageurs', 'nom': 'rue des Voyageurs', 'pts': [(128, 390), (188, 390)], 'l': 12, 'c': 'secondaire',
+     'commerce': True},
+    {'id': 'buffet', 'nom': 'rue du Buffet (contre-allée du boulevard)', 'pts': [(182, 356), (182, 413)], 'l': 12,
+     'c': 'secondaire', 'commerce': True},
+    {'id': 'boulevard', 'nom': 'boulevard de la Mirande', 'pts': [(198, 316), (198, 512)], 'l': 20, 'c': 'boulevard',
+     'commerce': True},
+    {'id': 'terminus', 'nom': 'rue du Terminus', 'pts': [(6, 420), (249, 420)], 'l': 14, 'c': 'rue', 'commerce': True},
+    {'id': 'lampistes', 'nom': 'rue des Lampistes', 'pts': [(6, 478), (249, 478)], 'l': 12, 'c': 'secondaire'},
+    {'id': 'aiguilleurs', 'nom': 'rue des Aiguilleurs', 'pts': [(48, 334), (48, 512)], 'l': 12, 'c': 'secondaire'},
+    {'id': 'quai-mirande', 'nom': 'quai de la Mirande', 'pts': [(243, 316), (243, 512)], 'l': 12, 'c': 'quai'},
+    {'id': 'passage-voies', 'nom': 'passage sous les voies', 'pts': [(150, 316), (150, 231)], 'l': 5, 'c': 'passage'},
     # Les Quais
-    {'id': 'ormes', 'nom': 'quai aux Ormes', 'pts': [(276, 418), (476, 418)], 'l': 12, 'c': 'quai'},
-    {'id': 'tanneurs', 'nom': 'quai des Tanneurs', 'pts': [(276, 458), (476, 458)], 'l': 10, 'c': 'quai'},
-    {'id': 'port', 'nom': 'rue du Port', 'pts': [(368, 412), (368, 316)], 'l': 12, 'c': 'rue'},
-    {'id': 'imprimerie', 'nom': "rue de l'Imprimerie", 'pts': [(276, 360), (476, 360)], 'l': 10, 'c': 'secondaire'},
-    {'id': 'marchandises', 'nom': 'rue des Marchandises', 'pts': [(276, 322), (476, 322)], 'l': 8, 'c': 'secondaire'},
-    {'id': 'circuit', 'nom': 'circuit des Tanneurs', 'pts': [(360, 463), (360, 508), (452, 508), (452, 463)], 'l': 6, 'c': 'ruelle'},
+    {'id': 'ormes', 'nom': 'quai aux Ormes', 'pts': [(276, 418), (512, 418)], 'l': 12, 'c': 'quai', 'commerce': True},
+    {'id': 'tanneurs', 'nom': 'quai des Tanneurs', 'pts': [(276, 458), (512, 458)], 'l': 10, 'c': 'quai'},
+    {'id': 'port', 'nom': 'rue du Port', 'pts': [(368, 412), (368, 317)], 'l': 14, 'c': 'rue', 'commerce': True},
+    {'id': 'imprimerie', 'nom': "rue de l'Imprimerie", 'pts': [(276, 360), (512, 360)], 'l': 12, 'c': 'secondaire'},
+    {'id': 'marchandises', 'nom': 'rue des Marchandises', 'pts': [(276, 322), (512, 322)], 'l': 10, 'c': 'secondaire'},
+    {'id': 'ecluse', 'nom': "rue de l'Écluse", 'pts': [(462, 327), (462, 412)], 'l': 10, 'c': 'secondaire'},
+    {'id': 'circuit', 'nom': 'circuit des Tanneurs', 'pts': [(360, 463), (360, 508), (452, 508), (452, 463)], 'l': 6,
+     'c': 'ruelle'},
     {'id': 'pont-tournant', 'nom': 'pont tournant', 'pts': [(350, 424), (350, 453)], 'l': 10, 'c': 'pont'},
     {'id': 'passerelle', 'nom': 'passerelle du halage', 'pts': [(248, 420), (276, 420)], 'l': 4, 'c': 'pont'},
     # Les Arcades
-    {'id': 'neuve', 'nom': 'rue Neuve', 'pts': [(290, 249), (490, 249)], 'l': 10, 'c': 'rue'},
-    {'id': 'tramways', 'nom': 'rue des Tramways', 'pts': [(325, 176), (325, 244)], 'l': 10, 'c': 'rue'},
-    {'id': 'basse', 'nom': 'rue Basse', 'pts': [(290, 143), (490, 143)], 'l': 6, 'c': 'ruelle'},
-    {'id': 'merciers', 'nom': 'rue des Merciers', 'pts': [(325, 143), (325, 176)], 'l': 10, 'c': 'secondaire'},
-    {'id': 'montee', 'nom': 'montée des Escaliers', 'pts': [(370, 146), (370, 172)], 'l': 8, 'c': 'secondaire'},
-    {'id': 'abattoirs', 'nom': 'rue des Abattoirs', 'pts': [(425, 146), (425, 244)], 'l': 10, 'c': 'secondaire'},
-    {'id': 'fontaine', 'nom': 'rue de la Fontaine', 'pts': [(380, 192), (420, 192)], 'l': 8, 'c': 'secondaire'},
-    {'id': 'lampions', 'nom': 'passage des Lampions', 'pts': [(320, 160), (306, 160)], 'l': 4, 'c': 'passage'},
+    {'id': 'neuve', 'nom': 'rue Neuve', 'pts': [(290, 249), (512, 249)], 'l': 14, 'c': 'rue', 'commerce': True},
+    {'id': 'tramways', 'nom': 'rue des Tramways', 'pts': [(325, 172), (325, 242)], 'l': 14, 'c': 'rue', 'commerce': True},
+    {'id': 'basse', 'nom': 'rue Basse', 'pts': [(290, 143), (512, 143)], 'l': 6, 'c': 'ruelle', 'commerce': True},
+    {'id': 'merciers', 'nom': 'rue des Merciers', 'pts': [(325, 146), (325, 172)], 'l': 12, 'c': 'secondaire',
+     'commerce': True},
+    {'id': 'montee', 'nom': 'montée des Escaliers', 'pts': [(372, 146), (372, 172)], 'l': 12, 'c': 'secondaire',
+     'commerce': True},
+    {'id': 'abattoirs', 'nom': 'rue des Abattoirs', 'pts': [(430, 146), (430, 242)], 'l': 12, 'c': 'secondaire',
+     'commerce': True},
+    {'id': 'fontaine', 'nom': 'rue de la Fontaine', 'pts': [(382, 192), (424, 192)], 'l': 12, 'c': 'secondaire',
+     'commerce': True},
+    {'id': 'puces', 'nom': 'rue des Puces', 'pts': [(436, 196), (512, 196)], 'l': 12, 'c': 'secondaire',
+     'commerce': True},
+    {'id': 'lampions', 'nom': 'passage des Lampions', 'pts': [(319, 160), (306, 160)], 'l': 4, 'c': 'passage'},
     # Les Hauteurs
-    {'id': 'parc', 'nom': 'avenue du Parc', 'pts': [(290, 111), (476, 111)], 'l': 10, 'c': 'rue'},
+    {'id': 'parc', 'nom': 'avenue du Parc', 'pts': [(290, 111), (476, 111)], 'l': 14, 'c': 'rue'},
     {'id': 'glycines', 'nom': 'rue des Glycines', 'pts': [(290, 111), (150, 111)], 'l': 8, 'c': 'secondaire'},
-    {'id': 'escaliers', 'nom': 'les Escaliers (140 marches)', 'pts': [(370, 140), (395, 137), (365, 133), (395, 129), (365, 125), (400, 122)], 'l': 4, 'c': 'escalier'},
+    {'id': 'allee-cimetiere', 'nom': 'allée du Cimetière', 'pts': [(150, 107), (150, 78)], 'l': 4, 'c': 'sentier'},
+    {'id': 'escaliers', 'nom': 'les Escaliers (140 marches)',
+     'pts': [(372, 140), (397, 137), (367, 133), (397, 129), (367, 125), (400, 122)], 'l': 4, 'c': 'escalier'},
+    {'id': 'chemin-belvedere', 'nom': 'chemin du belvédère (lacets)',
+     'pts': [(352, 86), (330, 82), (342, 72), (318, 62), (306, 50), (292, 34)], 'l': 3, 'c': 'sentier'},
 ]
 
 PLACES = [
     {'id': 'place-gare', 'nom': 'place de la Gare', 'rect': (96, 344, 50, 40)},
-    {'id': 'place-arcades', 'nom': 'place des Arcades', 'rect': (330, 172, 50, 40)},
-    {'id': 'esplanade', 'nom': 'esplanade des péniches', 'rect': (392, 365, 60, 47)},
+    {'id': 'place-arcades', 'nom': 'place des Arcades', 'rect': (332, 172, 50, 40)},
+    {'id': 'esplanade', 'nom': 'esplanade des péniches', 'rect': (392, 366, 65, 46)},
     {'id': 'cour-siege', 'nom': 'cour du siège', 'rect': (45, 281, 3.5, 39)},
-    {'id': 'quai-9bis', 'nom': 'quai 9 bis', 'rect': (49, 309, 47, 5)},
-    {'id': 'parvis-trams', 'nom': 'cour du dépôt des trams', 'rect': (208, 316, 4, 38)},
-]
+    {'id': 'tete-de-pont', 'nom': 'place de la Tête-de-Pont', 'rect': (276, 463, 36, 23)},
+    {'id': 'square', 'nom': 'square du Chardon', 'rect': (452, 146, 25, 25)},
+    {'id': 'cour-depot', 'nom': 'cour du dépôt des locomotives', 'rect': (118, 229, 72, 6)},
+] + [{'id': q['id'], 'nom': q['nom'], 'rect': q['rect']} for q in QUAIS_GARE]
 
 ESPACES_VERTS = [
-    {'nom': 'parc de la Colline', 'poly': [(300, 14), (480, 14), (480, 106), (300, 106)]},
-    {'nom': 'square du Chardon', 'poly': [(432, 150), (490, 150), (490, 185), (432, 185)]},
-    {'nom': 'jardins de la pente', 'poly': [(150, 116), (286, 116), (286, 128), (240, 150), (150, 150)]},
+    {'nom': 'parc de la Colline', 'poly': [(300, 14), (512, 14), (512, 103), (300, 103)]},
+    {'nom': 'jardins ouvriers de la pente', 'poly': [(150, 117), (286, 117), (286, 128), (240, 150), (150, 150)]},
 ]
+CIMETIERE = (152, 16, 96, 62)   # cimetière de la Colline, dans la carrière haute (décor, lieu calme)
 
 # ---------------------------------------------------------------------------
-# 3. Le bâti: îlots (niveaux = rez-de-chaussée compris) et bâtiments repères
+# 3. Le bâti: îlots (corps de bâtiment autour d'une cour) et bâtiments repères
 # ---------------------------------------------------------------------------
 # Gabarit (10-ressenti-metropole 1.1): rez-de-chaussée commercial 4,2 m, étage 3,2 m.
+# Gabarit par face (relecture B1): à la caméra (sud-ouest, 50 degrés), la face nord et la face est d'un
+# îlot sont le côté sud ou ouest d'une rue: elles cachent la chaussée. Elles restent basses (« bas »);
+# les faces sud et ouest, vues de plein fouet, portent la hauteur de la ville (« haut »). Une face sur
+# une place, le boulevard ou l'eau prend « ouvert ». Un coin prend la face la plus basse des deux.
 
 def hauteur(niv):
     return round(4.2 + 3.2 * (niv - 1), 1)
 
 
+GABARIT = {   # niveaux par quartier: face basse sur une rue de 12 m et plus, sur une rue plus étroite,
+              # face haute, face haute sur une place, le boulevard ou l'eau
+    'gare': {'bas_large': 4, 'bas_etroit': 3, 'haut': 5, 'ouvert': 6},
+    'quais': {'bas_large': 3, 'bas_etroit': 3, 'haut': 4, 'ouvert': 5},
+    'arcades': {'bas_large': 4, 'bas_etroit': 3, 'haut': 5, 'ouvert': 6},
+}
+
+# Îlots. Champs: id, zone, rect, rdc (commerces, logements, ateliers, entrepots), et au besoin niv (forçage
+# par face), corps (liste explicite de (rect, niveaux, face)), cour (False: îlot sans cour, raison écrite).
 ILOTS = [
-    # La Gare (5 à 7 niveaux)
-    ('gare', (6, 332, 37, 82), 5), ('gare', (53, 332, 31, 82), 5), ('gare', (96, 384, 18, 30), 5),
-    ('gare', (128, 384, 48, 30), 5), ('gare', (6, 426, 37, 47), 5), ('gare', (53, 426, 61, 47), 5),
-    ('gare', (128, 426, 60, 47), 5), ('gare', (6, 483, 37, 29), 5), ('gare', (53, 483, 61, 29), 5),
-    ('gare', (128, 483, 60, 29), 5), ('gare', (208, 354, 30, 60), 5), ('gare', (208, 426, 30, 47), 5),
-    ('gare', (208, 483, 30, 29), 4),
-    # Les Quais (4 niveaux, brique)
-    ('quais', (276, 365, 86, 47), 4), ('quais', (374, 365, 18, 47), 4), ('quais', (276, 326, 86, 29), 4),
-    ('quais', (374, 326, 102, 29), 4), ('quais', (276, 463, 79, 49), 3), ('quais', (365, 468, 82, 35), 3),
-    # Les Arcades (5 à 6 niveaux, arcades au rez-de-chaussée)
-    ('arcades', (292, 146, 28, 26), 5), ('arcades', (330, 146, 36, 26), 5), ('arcades', (374, 146, 46, 26), 5),
-    ('arcades', (292, 176, 28, 36), 2), ('arcades', (380, 172, 40, 16), 6),
-    ('arcades', (380, 196, 40, 48), 5), ('arcades', (292, 212, 28, 32), 5), ('arcades', (330, 212, 50, 32), 5),
-    ('arcades', (432, 189, 58, 55), 2),
-    # Les Hauteurs (2 à 3 niveaux, villas)
-    ('hauteurs', (156, 93, 72, 14), 2), ('hauteurs', (234, 88, 24, 19), 3), ('hauteurs', (262, 90, 22, 16), 2),
-    ('hauteurs', (160, 117, 56, 12), 2), ('hauteurs', (224, 117, 32, 14), 3), ('hauteurs', (262, 117, 22, 10), 2),
+    # La Gare
+    {'id': 'g-aiguilleurs-o', 'z': 'gare', 'r': (6, 334, 36, 79), 'rdc': 'commerces'},
+    {'id': 'g-aiguilleurs-e', 'z': 'gare', 'r': (54, 334, 30, 79), 'rdc': 'commerces'},
+    {'id': 'g-lampisterie-o', 'z': 'gare', 'r': (96, 384, 18, 29), 'rdc': 'commerces'},
+    {'id': 'brasserie', 'z': 'gare', 'r': (146, 356, 30, 28), 'rdc': 'commerces', 'nom': 'Brasserie du Terminus',
+     'corps': [((146, 356, 30, 14), 4, 'n'), ((146, 370, 30, 14), 6, 's')],
+     'cour': 'deux corps adossés de 14 m: la salle (24 x 14 m) tient dans le corps nord'},
+    {'id': 'g-voyageurs', 'z': 'gare', 'r': (128, 396, 48, 17), 'rdc': 'commerces'},
+    {'id': 'hotel-voyageurs', 'z': 'gare', 'r': (166, 316, 22, 28), 'rdc': 'commerces', 'nom': 'hôtel des Voyageurs'},
+    {'id': 'maison-tramways', 'z': 'gare', 'r': (212, 318, 25, 40), 'rdc': 'ateliers',
+     'nom': 'maison des Tramways (bureaux de la Compagnie)'},
+    {'id': 'g-terminus-1', 'z': 'gare', 'r': (6, 427, 36, 45), 'rdc': 'logements'},
+    {'id': 'g-terminus-2', 'z': 'gare', 'r': (54, 427, 60, 45), 'rdc': 'commerces'},
+    {'id': 'cite', 'z': 'gare', 'r': (128, 427, 40, 45), 'rdc': 'logements', 'nom': 'Cité des cheminots',
+     'corps': [((128, 427, 12, 45), 6, 'o'), ((140, 427, 16, 12), 4, 'n'), ((156, 427, 12, 45), 4, 'e'),
+               ((140, 460, 16, 12), 6, 's')],
+     'cour_rect': (140, 439, 16, 21)},
+    {'id': 'g-terminus-3', 'z': 'gare', 'r': (168, 427, 20, 45), 'rdc': 'commerces',
+     'corps': [((168, 427, 10, 45), 4, 'o'), ((178, 427, 10, 45), 4, 'e')],
+     'cour': 'îlot mince entre la Cité et le boulevard: deux corps adossés de 4 niveaux, chacun sur sa rue'},
+    {'id': 'g-terminus-4', 'z': 'gare', 'r': (208, 427, 29, 45), 'rdc': 'logements'},
+    {'id': 'g-lampistes-1', 'z': 'gare', 'r': (6, 484, 36, 28), 'rdc': 'logements'},
+    {'id': 'g-lampistes-2', 'z': 'gare', 'r': (54, 484, 60, 28), 'rdc': 'logements'},
+    {'id': 'g-lampistes-3', 'z': 'gare', 'r': (128, 484, 60, 28), 'rdc': 'commerces'},
+    {'id': 'g-lampistes-4', 'z': 'gare', 'r': (208, 484, 29, 28), 'rdc': 'logements'},
+    # Les Quais (brique)
+    {'id': 'q-imprimerie', 'z': 'quais', 'r': (276, 327, 85, 27), 'rdc': 'ateliers'},
+    {'id': 'q-passementerie', 'z': 'quais', 'r': (375, 327, 82, 27), 'rdc': 'ateliers'},
+    {'id': 'q-ecluse-n', 'z': 'quais', 'r': (467, 327, 45, 27), 'rdc': 'entrepots'},
+    {'id': 'q-bains', 'z': 'quais', 'r': (276, 366, 85, 46), 'rdc': 'commerces'},
+    {'id': 'q-commissariat', 'z': 'quais', 'r': (375, 366, 17, 46), 'rdc': 'logements'},
+    {'id': 'q-ecluse', 'z': 'quais', 'r': (467, 366, 45, 46), 'rdc': 'entrepots'},
+    {'id': 'q-entrepots-1', 'z': 'quais', 'r': (376, 288, 81, 26), 'rdc': 'entrepots',
+     'nom': 'entrepôts de la cour des marchandises'},
+    {'id': 'q-entrepots-2', 'z': 'quais', 'r': (467, 288, 45, 26), 'rdc': 'entrepots'},
+    {'id': 'q-tete-de-pont', 'z': 'quais', 'r': (276, 486, 30, 26), 'rdc': 'commerces'},
+    {'id': 'q-halle', 'z': 'quais', 'r': (316, 483, 38, 29), 'rdc': 'logements'},
+    {'id': 'q-tannerie', 'z': 'quais', 'r': (365, 468, 82, 35), 'rdc': 'ateliers', 'nom': 'ancienne tannerie'},
+    {'id': 'q-entrepots-3', 'z': 'quais', 'r': (467, 463, 45, 49), 'rdc': 'entrepots'},
+    # Les Arcades (arcades au rez-de-chaussée)
+    {'id': 'a-cabaret', 'z': 'arcades', 'r': (292, 146, 27, 26), 'rdc': 'commerces'},
+    {'id': 'a-bazar', 'z': 'arcades', 'r': (331, 146, 35, 26), 'rdc': 'commerces'},
+    {'id': 'a-escaliers', 'z': 'arcades', 'r': (378, 146, 46, 26), 'rdc': 'commerces'},
+    {'id': 'halles', 'z': 'arcades', 'r': (292, 172, 26, 40), 'rdc': 'commerces', 'nom': 'Halles couvertes',
+     'corps': [((306, 172, 12, 20), 4, 'e'), ((306, 192, 12, 20), 2, 'pignon'), ((292, 172, 14, 40), 2, 'o')],
+     'cour': 'halle couverte de 14 x 40 m derrière un front de 4 niveaux sur la rue des Tramways; face à l\'arrêt, le pignon vitré de la halle (2 niveaux) laisse l\'arrêt à la vue'},
+    {'id': 'a-neuve-o', 'z': 'arcades', 'r': (292, 212, 26, 30), 'rdc': 'commerces'},
+    {'id': 'galtier', 'z': 'arcades', 'r': (332, 212, 50, 30), 'rdc': 'commerces', 'nom': 'Grands Magasins Galtier',
+     'niv': {'n': 5, 's': 6},
+     'cour': 'grand magasin: la cour est couverte d\'une verrière (le hall des rayons), jour zénithal'},
+    {'id': 'a-belair', 'z': 'arcades', 'r': (382, 172, 42, 14), 'rdc': 'commerces', 'niv': {'o': 6}},
+    {'id': 'a-fontaine', 'z': 'arcades', 'r': (382, 198, 42, 44), 'rdc': 'commerces'},
+    {'id': 'a-chardon-o', 'z': 'arcades', 'r': (436, 146, 16, 44), 'rdc': 'commerces'},
+    {'id': 'a-chardon-e', 'z': 'arcades', 'r': (477, 146, 35, 44), 'rdc': 'logements'},
+    {'id': 'a-chardon-s', 'z': 'arcades', 'r': (452, 171, 25, 19), 'rdc': 'commerces'},
+    {'id': 'puces', 'z': 'arcades', 'r': (436, 202, 76, 40), 'rdc': 'commerces',
+     'nom': 'cour des Anciens Abattoirs (Puces)'},
+    # Les Hauteurs (villas, 2 à 3 niveaux, sans gabarit par face)
+    {'id': 'h-glycines-n', 'z': 'hauteurs', 'r': (156, 93, 72, 14), 'niv': 2, 'cour': 'pavillons sur jardin'},
+    {'id': 'h-glycines-ne', 'z': 'hauteurs', 'r': (234, 88, 24, 19), 'niv': 3, 'cour': 'villa sur jardin'},
+    {'id': 'h-glycines-ne2', 'z': 'hauteurs', 'r': (262, 90, 22, 16), 'niv': 2, 'cour': 'villa sur jardin'},
+    {'id': 'h-glycines-s', 'z': 'hauteurs', 'r': (160, 117, 56, 12), 'niv': 2, 'cour': 'pavillons sur jardin'},
+    {'id': 'saint-vallier', 'z': 'hauteurs', 'r': (224, 117, 32, 14), 'niv': 2, 'cour': 'villa sur jardin',
+     'nom': 'villa de Saint-Vallier'},
+    {'id': 'h-glycines-s2', 'z': 'hauteurs', 'r': (258, 117, 16, 9), 'niv': 2, 'cour': 'maison sur jardin'},
 ]
 
-# Bâtiments repères (dessinés par-dessus les îlots): id, nom, rect, niveaux, porte, zone
+# Bâtiments repères (dessinés par-dessus les îlots): id, nom, rect, niveaux, porte, zone, exception de cour.
 REPERES = [
-    ('siege', 'Hôtel de la Compagnie (siège)', (8, 281, 37, 39), 10, (40, 320), 'gare'),
-    ('hall', 'Gare Centrale: hall et consigne', (96, 316, 60, 28), None, (121, 344), 'gare'),
-    ('horloge', "tour de l'Horloge", (156, 326, 10, 18), None, None, 'gare'),
-    ('brasserie', 'Brasserie du Terminus', (146, 354, 30, 30), 5, (146, 369), 'gare'),
-    ('cite', 'Cité des cheminots (14 rue de la Lampisterie)', (128, 432, 40, 36), 6, (128, 450), 'gare'),
-    ('depot-trams', 'dépôt des trams', (212, 318, 34, 30), 2, (212, 336), 'gare'),
-    ('rotonde', 'dépôt des locomotives (rotonde)', (120, 216, 100, 32), 2, (150, 248), 'depot'),
-    ('bains', 'Bains du Port', (278, 380, 26, 32), 3, (291, 412), 'quais'),
-    ('ecole', 'école communale', (306, 384, 22, 28), 3, (317, 412), 'quais'),
-    ('friterie', 'Friterie du Pont-Tournant', (344, 400, 16, 12), 1, (352, 412), 'quais'),
-    ('commissariat', 'commissariat des Quais', (374, 378, 18, 22), 3, (374, 390), 'quais'),
-    ('imprimerie', 'imprimerie de la Gazette, triporteurs', (322, 326, 40, 29), 3, (342, 355), 'quais'),
-    ('passementerie', 'atelier de passementerie', (392, 335, 18, 20), 3, (401, 355), 'quais'),
-    ('halle-poisson', 'halle au poisson', (296, 463, 40, 18), 1, (316, 463), 'quais'),
-    ('ecluse', 'maison de l\'éclusier', (456, 404, 12, 8), 2, (462, 412), 'quais'),
-    ('halles', 'Halles couvertes', (292, 176, 28, 36), 2, (320, 194), 'arcades'),
-    ('bazar', 'Bazar Pivoine', (330, 156, 18, 16), 4, (339, 172), 'arcades'),
-    ('galtier', 'Grands Magasins Galtier', (330, 212, 50, 32), 5, (355, 212), 'arcades'),
-    ('belair', 'Belair Promotion (1er étage)', (380, 172, 22, 16), 6, (380, 180), 'arcades'),
-    ('cabaret', 'cabaret Le Moineau Gris', (292, 150, 14, 20), 4, (306, 160), 'arcades'),
-    ('puces', 'cour des Anciens Abattoirs (Puces)', (432, 189, 58, 55), 2, (432, 215), 'arcades'),
-    ('radio', 'tour hertzienne, studios de la radio', (424, 18, 26, 18), 3, (437, 36), 'hauteurs'),
-    ('pigeonnier', 'pigeonnier', (390, 58, 10, 10), 2, (395, 68), 'hauteurs'),
-    ('herbo', 'herboristerie du parc', (356, 94, 14, 12), 2, (363, 106), 'hauteurs'),
-    ('valcourt', 'maison de Valcourt', (302, 94, 14, 12), 2, (309, 106), 'hauteurs'),
-    ('saint-vallier', 'villa de Saint-Vallier', (224, 117, 32, 14), 3, (240, 117), 'hauteurs'),
-    ('corbiere', 'pavillon de Corbière (n° 3)', (166, 95, 10, 12), 2, (171, 107), 'hauteurs'),
-    ('lamy', "maison d'Édouard Lamy", (190, 95, 10, 12), 2, (195, 107), 'hauteurs'),
-    ('edith', "maison d'Édith Sauvage", (214, 95, 10, 12), 2, (219, 107), 'hauteurs'),
+    ('siege', 'Hôtel de la Compagnie (siège)', (8, 281, 37, 39), 10, (40, 320), 'gare',
+     'cour intérieure de 13 x 15 m (puits de lumière) au centre du bloc'),
+    ('hall', 'Gare Centrale: hall et consigne', (96, 316, 60, 28), None, (121, 344), 'gare', 'hall sous verrière'),
+    ('objets-trouves', 'objets trouvés', (156, 316, 10, 10), 1, (161, 316), 'gare', None),
+    ('horloge', "tour de l'Horloge", (156, 326, 10, 18), None, None, 'gare', None),
+    ('brasserie', 'Brasserie du Terminus', (146, 356, 30, 28), 6, (146, 370), 'gare', None),
+    ('cite', 'Cité des cheminots (14 rue de la Lampisterie)', (128, 427, 40, 45), 6, (128, 450), 'gare', None),
+    ('hotel-voyageurs', 'hôtel des Voyageurs', (166, 316, 22, 28), 5, (177, 344), 'gare', None),
+    ('maison-tramways', 'maison des Tramways', (212, 318, 25, 40), 5, (212, 337), 'gare', None),
+    ('depot-trams', 'dépôt des trams', (212, 362, 25, 51), 2, (212, 386), 'gare', 'halle de remisage'),
+    ('rotonde', 'dépôt des locomotives (la remise, dite « la rotonde »)', (122, 207, 60, 22), 3, (150, 229), 'depot',
+     'remise à locomotives'),
+    ('bains', 'Bains du Port', (278, 380, 26, 32), 3, (291, 412), 'quais', 'bassin couvert'),
+    ('ecole', 'école communale', (306, 384, 22, 28), 3, (317, 412), 'quais', None),
+    ('friterie', 'Friterie du Pont-Tournant', (344, 400, 16, 12), 1, (352, 412), 'quais', None),
+    ('commissariat', 'commissariat des Quais', (375, 378, 17, 22), 3, (375, 390), 'quais', None),
+    ('imprimerie', 'imprimerie de la Gazette, triporteurs', (322, 327, 39, 27), 3, (342, 354), 'quais',
+     'atelier sous sheds'),
+    ('passementerie', 'atelier de passementerie', (392, 334, 18, 20), 3, (401, 354), 'quais', None),
+    ('halle-poisson', 'halle au poisson', (316, 463, 30, 18), 1, (331, 463), 'quais', 'halle ouverte'),
+    ('ecluse', "maison de l'éclusier", (468, 400, 10, 10), 2, (473, 412), 'quais', None),
+    ('halles', 'Halles couvertes', (292, 172, 26, 40), 4, (318, 194), 'arcades', None),
+    ('bazar', 'Bazar Pivoine', (332, 156, 18, 16), 5, (341, 172), 'arcades', None),
+    ('galtier', 'Grands Magasins Galtier', (332, 212, 50, 30), 6, (357, 212), 'arcades', None),
+    ('belair', 'Belair Promotion (1er étage)', (382, 172, 22, 14), 6, (382, 180), 'arcades', None),
+    ('cabaret', 'cabaret Le Moineau Gris', (292, 150, 14, 20), 4, (306, 160), 'arcades', None),
+    ('puces', 'cour des Anciens Abattoirs (Puces)', (448, 214, 52, 16), 1, (436, 222), 'arcades',
+     'les Puces sont dans la cour; porte cochère sur la rue des Abattoirs'),
+    ('radio', 'tour hertzienne, studios de la radio', (424, 18, 26, 18), 3, (437, 36), 'hauteurs', None),
+    ('pigeonnier', 'pigeonnier', (390, 58, 10, 10), 2, (395, 68), 'hauteurs', None),
+    ('herbo', 'herboristerie du parc', (356, 91, 14, 12), 2, (363, 103), 'hauteurs', None),
+    ('valcourt', 'maison de Valcourt', (302, 91, 14, 12), 2, (309, 103), 'hauteurs', None),
+    ('saint-vallier', 'villa de Saint-Vallier', (224, 117, 32, 14), 2, (240, 117), 'hauteurs', None),
+    ('corbiere', 'pavillon de Corbière (n° 3)', (166, 95, 10, 12), 2, (171, 107), 'hauteurs', None),
+    ('lamy', "maison d'Édouard Lamy", (190, 95, 10, 12), 2, (195, 107), 'hauteurs', None),
+    ('edith', "maison d'Édith Sauvage", (214, 95, 10, 12), 2, (219, 107), 'hauteurs', None),
 ]
+REPERES_DANS_ILOT = {'cite', 'brasserie', 'hotel-voyageurs', 'maison-tramways', 'halles', 'galtier', 'puces',
+                     'saint-vallier', 'bains', 'ecole', 'friterie', 'commissariat', 'imprimerie', 'passementerie',
+                     'ecluse', 'bazar', 'belair', 'cabaret', 'corbiere', 'lamy', 'edith'}
 
 # ---------------------------------------------------------------------------
-# 4. Le tramway: tracés et arrêts
+# 4. Le tramway: tracés (x, y, z), arrêts, ouvrages
 # ---------------------------------------------------------------------------
+# z: hauteur du rail (m). « ouvrage »: segments sur pont, viaduc ou rampe (fermés aux piétons, ils peuvent
+# passer sur l'eau ou les voies); « souterrain »: segments en tunnel. Un segment = (indice, indice + 1).
+# La Rapide (B) et la fin de la Ceinture (A4) partagent le viaduc de la Mirande et la rampe du boulevard
+# (relecture I5): la rampe descend dans la moitié est du boulevard sur 64 m, l'arrêt « Gare » est à son pied.
 
 TRAM = {
     # Ceinture (A), un seul sens: Gare, Port, Arcades, Hauteurs, Gare.
-    'A1': {'ligne': 'A', 'de': 'Gare', 'a': 'Port', 'pts': [(198, 349), (198, 478), (249, 478), (276, 478), (290, 462),
-                                                         (346, 462), (346, 420), (364, 418)], 'souterrain': []},
-    'A2': {'ligne': 'A', 'de': 'Port', 'a': 'Arcades', 'pts': [(368, 414), (368, 316), (368, 250), (368, 247),
-                                                            (329, 247), (329, 200)], 'souterrain': []},
-    'A3': {'ligne': 'A', 'de': 'Arcades', 'a': 'Hauteurs', 'pts': [(329, 200), (329, 141), (322, 128), (300, 100),
-                                                                (312, 70), (340, 72), (336, 104), (324, 111)],
-           'souterrain': [(1, 7)]},
-    'A4': {'ligne': 'A', 'de': 'Hauteurs', 'a': 'Gare', 'pts': [(318, 113), (284, 113), (281, 128), (281, 240),
-                                                             (262, 258), (232, 288), (206, 316), (206, 349)],
-           'souterrain': []},
-    # Rapide (B), deux sens: Gare et Arcades, par le pont de la Mirande.
-    'B': {'ligne': 'B', 'de': 'Gare', 'a': 'Arcades', 'pts': [(202, 349), (202, 316), (228, 284), (258, 254),
-                                                           (284, 244), (321, 244), (321, 200)], 'souterrain': []},
+    'A1': {'ligne': 'A', 'de': 'Gare', 'a': 'Port',
+           'pts': [(206, 366, 0), (206, 478, 0), (249, 478, 0.4), (276, 478, 0.4), (294, 466, 0), (310, 458, 0),
+                   (350, 458, 0), (350, 424, 0), (360, 418, 0), (368, 418, 0)],
+           'ouvrage': [(1, 2), (2, 3), (3, 4), (6, 7)], 'souterrain': []},
+    'A2': {'ligne': 'A', 'de': 'Port', 'a': 'Arcades',
+           'pts': [(368, 418, 0), (368, 360, 0), (368, 290, 5.6), (368, 256, 6), (368, 249, 6), (328.5, 249, 6),
+                   (328.5, 200, 6)],
+           'ouvrage': [(1, 2), (2, 3)], 'souterrain': []},
+    'A3': {'ligne': 'A', 'de': 'Arcades', 'a': 'Hauteurs',
+           'pts': [(328.5, 200, 6), (328.5, 141, 6), (322, 128, None), (300, 104, None), (294, 74, None),
+                   (306, 48, None), (334, 38, None), (362, 46, None), (372, 72, None), (366, 98, None),
+                   (346, 108, None), (324, 111, 30)],
+           'ouvrage': [], 'souterrain': [(1, 10)]},
+    'A4': {'ligne': 'A', 'de': 'Hauteurs', 'a': 'Gare',
+           'pts': [(324, 111, 30), (290, 113, 30), (268, 104, None), (244, 86, None), (238, 62, None),
+                   (252, 42, None), (276, 40, None), (288, 58, None), (286, 90, None), (284, 120, None),
+                   (283, 160, None), (283, 215, None), (284, 249, 6), (258, 254, 6), (232, 284, 6), (219, 300, 5.7),
+                   (206, 316, None), (206, 357, 0), (206, 366, 0)],
+           'ouvrage': [(12, 13), (13, 14), (14, 15), (15, 16), (16, 17)], 'souterrain': [(1, 11)]},
+    # Rapide (B), deux sens: Gare et Arcades, par le viaduc de la Mirande. Voitures à deux postes de conduite:
+    # elle rebrousse à l'arrêt « Gare ».
+    'B': {'ligne': 'B', 'de': 'Gare', 'a': 'Arcades',
+          'pts': [(202, 366, 0), (202, 357, 0), (202, 316, None), (215, 300, 5.7), (228, 284, 6), (256, 252, 6),
+                  (284, 247, 6), (321.5, 247, 6), (321.5, 200, 6)],
+          'ouvrage': [(1, 2), (2, 3), (3, 4), (4, 5), (5, 6)], 'souterrain': []},
 }
-ARRETS = {'Gare': (205, 349), 'Port': (368, 418), 'Arcades': (325, 200), 'Hauteurs': (322, 111)}
+
+
+def _interpoler_z():
+    """Hauteur des points laissés à None: interpolée à la longueur entre deux points cotés (pente régulière)."""
+    for t in TRAM.values():
+        p = t['pts']
+        cotes = [i for i, q in enumerate(p) if q[2] is not None]
+        for i0, i1 in zip(cotes, cotes[1:]):
+            lg = [0.0]
+            for a, b in zip(p[i0:i1], p[i0 + 1:i1 + 1]):
+                lg.append(lg[-1] + dist(a, b))
+            for k in range(i0 + 1, i1):
+                u = lg[k - i0] / lg[-1]
+                p[k] = (p[k][0], p[k][1], p[i0][2] + (p[i1][2] - p[i0][2]) * u)
+
+
+RAMPE_BD = (200, 316, 8, 41)          # rampe du viaduc dans la moitié est du boulevard (murs de 0 à 3,8 m)
+VOIE_DEPOT_TRAMS = [(206, 378), (212, 386), (236, 386)]
+ARRETS = {'Gare': (206, 366), 'Port': (368, 418), 'Arcades': (325, 200), 'Hauteurs': (322, 111)}
+QUAIS_TRAM = {'Gare': (208, 358, 3, 16), 'Arcades': (323, 192, 4, 16), 'Port': (369.5, 410, 3, 16),
+              'Hauteurs': (316, 104.5, 16, 3)}
 OUVRAGES_TRAM = [
-    ('pont de la Mirande', (232, 288)), ('pont des Tramways', (262, 478)), ('pont du Port', (368, 283)),
-    ('tunnel de la Colline', (300, 80)), ("rampe de l'Ouest", (281, 185)),
+    ('viaduc de la Mirande', (236, 276)), ('pont des Tramways', (262, 488)), ('pont du Port', (372, 276)),
+    ('tunnel de la Colline', (330, 58)), ('seconde galerie', (238, 54)), ('rampe du boulevard', (209, 330)),
 ]
+PENTE_MAX = 0.095      # 9,5 %: rampe la plus raide admise pour un tram de ville (8 à 10 %)
+GABARIT_RAIL = 5.5     # hauteur libre au-dessus d'une voie ferrée (m)
 
 # ---------------------------------------------------------------------------
 # 5. Lieux numérotés (commerces, services, lieux de quête)
@@ -223,48 +407,61 @@ LIEUX = [
     (2, 'gare-hall', 'hall, consigne (coffre commun)', (110, 330), 'service'),
     (3, 'gare-kiosque', 'kiosque de Nanou', (136, 372), 'commerce'),
     (4, 'gare-boite-jaune', 'boîte aux lettres jaune (matin)', (99, 350), 'histoire'),
-    (5, 'gare-siege', 'siège: guichet des badges, 5e, 9e, 10e', (26, 300), 'histoire'),
-    (6, 'gare-archives', 'archives (sous-sol du siège)', (26, 312), 'histoire'),
-    (7, 'gare-brasserie', 'Brasserie du Terminus (Midi pile)', (161, 369), 'commerce'),
-    (8, 'gare-cite', 'Cité des cheminots, dortoir, 5e étage', (148, 450), 'histoire'),
-    (9, 'gare-depot', 'dépôt des locomotives (Rosalie)', (170, 232), 'histoire'),
-    (10, 'gare-tram', 'arrêt « Gare » (A et B), dépôt des trams', (229, 336), 'service'),
+    (5, 'gare-siege', 'siège: guichet des badges, 5e, 9e, 10e', (26, 296), 'histoire'),
+    (6, 'gare-archives', 'archives (sous-sol du siège)', (26, 310), 'histoire'),
+    (7, 'gare-brasserie', 'Brasserie du Terminus (Midi pile)', (161, 370), 'commerce'),
+    (8, 'gare-cite', 'Cité des cheminots, dortoir, 5e étage', (148, 449), 'histoire'),
+    (9, 'gare-depot', 'dépôt des locomotives (Rosalie)', (160, 218), 'histoire'),
+    (10, 'gare-tram', 'arrêt « Gare » (A et B), dépôt des trams', (225, 388), 'service'),
     (11, 'gare-objets-trouves', 'objets trouvés (hall)', (146, 330), 'service'),
-    (12, 'quais-tram', 'arrêt « Port »', (378, 426), 'service'),
+    (12, 'quais-tram', 'arrêt « Port »', (384, 428), 'service'),
     (13, 'quais-commissariat', 'commissariat des Quais (Aubier)', (383, 389), 'histoire'),
     (14, 'quais-bains', 'Bains du Port', (291, 396), 'commerce'),
     (15, 'quais-friterie', 'Friterie du Pont-Tournant', (352, 406), 'commerce'),
     (16, 'quais-ecluse', 'écluse Sainte-Barbe, cabane des pêcheurs', (462, 440), 'activite'),
-    (17, 'quais-poisson', 'halle au poisson', (316, 472), 'commerce'),
+    (17, 'quais-poisson', 'halle au poisson', (331, 472), 'commerce'),
     (18, 'quais-imprimerie', 'imprimerie, garage des triporteurs', (342, 340), 'histoire'),
-    (19, 'quais-passementerie', 'atelier de passementerie', (401, 345), 'commerce'),
-    (20, 'quais-foire', 'esplanade de la foire', (422, 388), 'activite'),
+    (19, 'quais-passementerie', 'atelier de passementerie', (401, 344), 'commerce'),
+    (20, 'quais-foire', 'esplanade de la foire', (424, 389), 'activite'),
     (21, 'quais-circuit', 'circuit des Tanneurs', (406, 486), 'activite'),
     (22, 'quais-rue-du-port', 'rue du Port: logements, école', (317, 398), 'service'),
     (23, 'quais-peniches', 'quai aux Ormes, péniches', (430, 428), 'activite'),
-    (24, 'arcades-tram', 'arrêt « Arcades » (quais 1 et 2)', (312, 226), 'service'),
-    (25, 'arcades-place', 'place des Arcades, fontaine', (355, 192), 'activite'),
-    (26, 'arcades-halles', 'Halles (Raymonde)', (305, 194), 'commerce'),
-    (27, 'arcades-bazar', 'Bazar Pivoine (Odile)', (339, 164), 'histoire'),
-    (28, 'arcades-galtier', 'Grands Magasins Galtier', (355, 228), 'commerce'),
-    (29, 'arcades-belair', 'Belair Promotion', (391, 180), 'histoire'),
-    (30, 'arcades-puces', 'Puces, brocante de Marcel', (461, 216), 'commerce'),
+    (24, 'arcades-tram', 'arrêt « Arcades » (quais 1 et 2)', (305, 226), 'service'),
+    (25, 'arcades-place', 'place des Arcades, fontaine', (357, 192), 'activite'),
+    (26, 'arcades-halles', 'Halles (Raymonde)', (305, 192), 'commerce'),
+    (27, 'arcades-bazar', 'Bazar Pivoine (Odile)', (341, 164), 'histoire'),
+    (28, 'arcades-galtier', 'Grands Magasins Galtier', (357, 228), 'commerce'),
+    (29, 'arcades-belair', 'Belair Promotion', (393, 180), 'histoire'),
+    (30, 'arcades-puces', 'Puces, brocante de Marcel', (474, 222), 'commerce'),
     (31, 'arcades-cabaret', 'cabaret Le Moineau Gris', (299, 160), 'histoire'),
-    (32, 'arcades-square', 'square du Chardon, la Gantière', (461, 167), 'activite'),
-    (33, 'arcades-escaliers', 'pied des Escaliers', (370, 152), 'repere'),
-    (34, 'hauteurs-tram', 'arrêt « Hauteurs »', (322, 120), 'service'),
+    (32, 'arcades-square', 'square du Chardon, la Gantière', (464, 160), 'activite'),
+    (33, 'arcades-escaliers', 'pied des Escaliers', (372, 152), 'repere'),
+    (34, 'hauteurs-tram', 'arrêt « Hauteurs »', (330, 120), 'service'),
     (35, 'hauteurs-radio', 'tour hertzienne, Radio Hautefonte', (437, 27), 'histoire'),
     (36, 'hauteurs-parc', 'parc de la Colline, gloriette', (420, 80), 'activite'),
     (37, 'hauteurs-pigeonnier', 'pigeonnier (Cyprien)', (395, 63), 'activite'),
     (38, 'hauteurs-belvedere', 'belvédère, table d\'orientation', (292, 34), 'repere'),
     (39, 'hauteurs-glycines', 'rue des Glycines, villa de Saint-Vallier', (240, 124), 'histoire'),
-    (40, 'hauteurs-herboristerie', 'herboristerie, jardin des simples', (363, 100), 'commerce'),
-    (41, 'hauteurs-valcourt', 'maison de Valcourt', (309, 100), 'histoire'),
+    (40, 'hauteurs-herboristerie', 'herboristerie, jardin des simples', (363, 97), 'commerce'),
+    (41, 'hauteurs-valcourt', 'maison de Valcourt', (309, 97), 'histoire'),
     (42, 'hauteurs-maison-edith', 'Édith, Édouard, Corbière (pavillons)', (195, 101), 'histoire'),
-    (43, 'hauteurs-boite-soir', 'boîte aux lettres jaune (soir)', (288, 117), 'histoire'),
+    (43, 'hauteurs-boite-soir', 'boîte aux lettres jaune (soir)', (288, 119), 'histoire'),
+    (44, 'hauteurs-cimetiere', 'cimetière de la Colline (décor, nouveau)', (200, 46), 'repere'),
+    (45, 'quais-marchandises', 'cour des marchandises (décor, nouveau)', (420, 300), 'repere'),
 ]
 COUL_LIEU = {'histoire': '#9B4C3B', 'commerce': '#3F6F8F', 'service': '#5C6670', 'activite': '#C2812B', 'repere': '#6E5C9A'}
-NOM_TYPE = {'histoire': "lieu d'histoire", 'commerce': 'commerce', 'service': 'service, arrêt', 'activite': 'activité, fête', 'repere': 'repère, point de vue'}
+
+# Repères du halage (relecture I4: une promenade vivante, un repère tous les 30 m environ).
+HALAGE = [
+    ((128, 424), 'horlogerie du Terminus: l\'heure à la minute'),
+    ((160, 424), 'école de la rue du Terminus: sortie de 11 h 30'),
+    ((198, 424), 'kiosque à fleurs du boulevard'),
+    ((236, 414), 'pêcheurs sous les tilleuls du quai'),
+    ((262, 424), 'passerelle: une péniche accoste à la prise d\'eau'),
+    ((292, 424), 'vapeur des Bains, linge aux fenêtres'),
+    ((322, 424), 'cour de l\'école: récréation'),
+    ((352, 424), 'pont tournant: il pivote à heure fixe'),
+]
 
 # ---------------------------------------------------------------------------
 # 6. Graphe des déplacements à pied (noeuds nommés, arêtes droites)
@@ -272,51 +469,61 @@ NOM_TYPE = {'histoire': "lieu d'histoire", 'commerce': 'commerce', 'service': 's
 
 N = {
     # Gare
-    'autorail': (52, 311), 'quai-9bis-e': (94, 311), 'hall': (121, 330), 'hall-porte': (121, 344),
-    'place': (121, 364), 'kiosque': (136, 368), 'boite-jaune': (99, 350), 'place-no': (96, 349),
-    'compagnie-coude': (90, 326), 'siege': (40, 323), 'cour': (47, 323), 'aig-n': (48, 326),
-    'hall-ouest': (96, 330),
-    'place-ne': (146, 349), 'horloge-e': (182, 349), 'arret-gare': (204, 349), 'brasserie': (146, 369),
-    'lamp-n': (121, 384), 'lamp-terminus': (121, 420), 'cite': (121, 450), 'lamp-lampistes': (121, 478),
-    'buffet-s': (182, 414), 'terminus-buffet': (182, 420), 'bd-n': (198, 330), 'bd-horloge': (198, 349),
-    'bd-terminus': (198, 420), 'bd-lampistes': (198, 478), 'depot-trams': (212, 336), 'passage-s': (150, 318),
-    'passage-n': (150, 248), 'rotonde': (170, 232), 'quai-mir-n': (243, 354), 'quai-mir-terminus': (243, 420),
-    'quai-mir-lampistes': (243, 478), 'aig-terminus': (48, 420), 'aig-lampistes': (48, 478),
+    'autorail': (52, 311), 'quai-9bis-e': (94, 311), 'tete-quais': (104, 310), 'quai-9': (140, 308),
+    'hall': (121, 330), 'hall-porte': (121, 344), 'place': (121, 364), 'kiosque': (136, 368),
+    'boite-jaune': (99, 350), 'place-no': (96, 349), 'place-se': (146, 384), 'compagnie-coude': (90, 327),
+    'siege': (40, 322), 'cour': (47, 322), 'aig-n': (48, 327), 'hall-ouest': (96, 330),
+    'place-ne': (146, 350), 'horloge-e': (182, 350), 'bd-horloge': (198, 350), 'brasserie': (146, 370),
+    'lamp-n': (121, 384), 'lamp-voyageurs': (121, 390), 'voyageurs-e': (182, 390), 'bd-voyageurs': (198, 390),
+    'arret-gare': (208.5, 366), 'bd-arret': (198, 366), 'lamp-terminus': (121, 420), 'cite': (121, 450), 'lamp-lampistes': (121, 478),
+    'buffet-s': (182, 413), 'terminus-buffet': (182, 420), 'bd-n': (198, 324), 'hotel': (177, 350),
+    'bd-terminus': (198, 420), 'bd-lampistes': (198, 478), 'depot-trams': (210, 386), 'maison-tramways': (210, 337),
+    'passage-s': (150, 310), 'passage-n': (150, 232), 'rotonde': (150, 231),
+    'quai-mir-n': (243, 322), 'quai-mir-terminus': (243, 420), 'quai-mir-lampistes': (243, 478),
+    'aig-terminus': (48, 420), 'aig-lampistes': (48, 478), 'comp-terminus': (90, 420), 'comp-place': (90, 349),
     # Quais
     'passerelle-e': (276, 420), 'bains': (291, 418), 'ecole': (317, 418), 'friterie': (352, 418),
-    'arret-port': (368, 418), 'pont-t-s': (350, 458), 'halle-poisson': (316, 458), 'tanneurs-o': (290, 458),
+    'arret-port': (368, 418), 'pont-t-s': (350, 458), 'halle-poisson': (331, 458), 'tanneurs-o': (290, 458),
     'commissariat': (368, 390), 'port-imprimerie': (368, 360), 'imprimerie': (342, 360),
-    'passementerie': (401, 360), 'esplanade': (422, 400), 'ormes-esplanade': (422, 418), 'ecluse': (462, 418),
-    'circuit-no': (360, 463), 'port-marchandises': (368, 322),
+    'passementerie': (401, 360), 'esplanade': (424, 389), 'ormes-esplanade': (424, 418), 'ecluse': (462, 418),
+    'circuit-no': (360, 463), 'port-marchandises': (368, 322), 'ecluse-imprimerie': (462, 360),
+    'ecluse-marchandises': (462, 322), 'marchandises-cour': (420, 322),
     # Arcades
-    'arret-arcades': (325, 200), 'tram-neuve': (325, 249), 'merciers-n': (325, 143), 'place-arc': (355, 192),
-    'place-arc-so': (330, 212), 'place-arc-no': (330, 172), 'halles': (320, 194), 'bazar': (339, 172),
-    'galtier': (355, 212), 'belair': (380, 180), 'fontaine-o': (380, 192), 'montee-s': (370, 172),
-    'esc-bas': (370, 143), 'abattoirs-n': (425, 143), 'abattoirs-s': (425, 244), 'puces': (432, 215),
-    'fontaine-e': (425, 192), 'abattoirs-square': (425, 167), 'square': (440, 167), 'cabaret': (306, 160),
-    'lampions-e': (325, 160), 'neuve-abattoirs': (425, 249),
+    'arret-arcades': (325, 200), 'tram-neuve': (325, 249), 'merciers-n': (325, 143), 'place-arc': (357, 192),
+    'place-arc-so': (332, 212), 'place-arc-no': (332, 172), 'halles': (319, 194), 'bazar': (341, 172),
+    'galtier': (357, 212), 'belair': (382, 180), 'fontaine-o': (382, 192), 'montee-s': (372, 172),
+    'esc-bas': (372, 143), 'abattoirs-n': (430, 143), 'abattoirs-s': (430, 242), 'puces': (430, 222),
+    'fontaine-e': (430, 192), 'puces-o': (430, 196), 'square': (464, 158), 'basse-square': (464, 143),
+    'cabaret': (306, 160), 'lampions-e': (325, 160), 'neuve-abattoirs': (430, 249),
     # Hauteurs
     'esc-haut': (400, 111), 'arret-hauteurs': (322, 111), 'valcourt': (309, 111), 'herbo': (363, 111),
     'glycines-e': (290, 111), 'saint-vallier': (240, 111), 'edith': (219, 111), 'lamy': (195, 111),
-    'corbiere': (171, 111), 'glycines-o': (150, 111), 'parc-entree': (335, 106), 'jardin': (352, 86),
+    'corbiere': (171, 111), 'glycines-o': (150, 111), 'parc-entree': (335, 104), 'jardin': (352, 86),
     'pigeonnier': (395, 70), 'radio': (437, 38), 'belvedere-pied': (318, 62), 'belvedere': (292, 34),
-    'gloriette': (420, 80), 'parc-e': (470, 111),
+    'gloriette': (420, 80), 'parc-e': (470, 111), 'cimetiere': (150, 80),
 }
 
 A = [
-    ('autorail', 'quai-9bis-e'), ('quai-9bis-e', 'hall'), ('hall', 'hall-porte'), ('hall-porte', 'place'),
-    ('place', 'kiosque'), ('place', 'boite-jaune'), ('boite-jaune', 'place-no'), ('place-no', 'compagnie-coude'),
-    ('compagnie-coude', 'aig-n'), ('aig-n', 'cour'), ('cour', 'siege'), ('hall-porte', 'place-ne'),
-    ('hall', 'hall-ouest'), ('hall-ouest', 'compagnie-coude'),
-    ('place', 'place-ne'), ('place-ne', 'horloge-e'), ('horloge-e', 'arret-gare'), ('arret-gare', 'bd-horloge'),
-    ('place', 'brasserie'), ('place-ne', 'brasserie'), ('place', 'lamp-n'), ('lamp-n', 'lamp-terminus'),
-    ('lamp-terminus', 'cite'), ('cite', 'lamp-lampistes'), ('horloge-e', 'buffet-s'), ('buffet-s', 'terminus-buffet'),
+    ('autorail', 'quai-9bis-e'), ('quai-9bis-e', 'tete-quais'), ('tete-quais', 'quai-9'), ('tete-quais', 'hall'),
+    ('quai-9', 'hall'), ('hall', 'hall-porte'), ('hall-porte', 'place'),
+    ('place', 'kiosque'), ('place', 'boite-jaune'), ('boite-jaune', 'place-no'), ('place-no', 'comp-place'),
+    ('comp-place', 'compagnie-coude'), ('compagnie-coude', 'aig-n'), ('aig-n', 'cour'), ('cour', 'siege'),
+    ('aig-n', 'siege'), ('hall-porte', 'place-ne'), ('hall', 'hall-ouest'), ('hall-ouest', 'compagnie-coude'),
+    ('place', 'place-ne'), ('place-ne', 'hotel'), ('hotel', 'horloge-e'), ('horloge-e', 'bd-horloge'),
+    ('place', 'brasserie'), ('place-ne', 'brasserie'), ('place', 'lamp-n'), ('place-no', 'place-se'),
+    ('hall-porte', 'place-se'), ('place', 'place-se'), ('brasserie', 'place-se'), ('kiosque', 'place-se'),
+    ('lamp-n', 'lamp-voyageurs'), ('lamp-voyageurs', 'place-se'), ('place-se', 'voyageurs-e'),
+    ('voyageurs-e', 'bd-voyageurs'), ('bd-voyageurs', 'bd-arret'), ('bd-arret', 'arret-gare'), ('bd-horloge', 'bd-arret'),
+    ('hall-ouest', 'hall-porte'), ('compagnie-coude', 'siege'), ('bd-voyageurs', 'depot-trams'),
+    ('horloge-e', 'voyageurs-e'), ('voyageurs-e', 'buffet-s'), ('buffet-s', 'terminus-buffet'),
+    ('lamp-voyageurs', 'lamp-terminus'), ('lamp-terminus', 'cite'), ('cite', 'lamp-lampistes'),
     ('lamp-terminus', 'terminus-buffet'), ('terminus-buffet', 'bd-terminus'), ('bd-n', 'bd-horloge'),
-    ('bd-horloge', 'bd-terminus'), ('bd-terminus', 'bd-lampistes'), ('lamp-lampistes', 'bd-lampistes'),
-    ('bd-n', 'depot-trams'), ('hall', 'passage-s'), ('passage-s', 'passage-n'), ('passage-n', 'rotonde'),
-    ('bd-horloge', 'quai-mir-n'), ('quai-mir-n', 'quai-mir-terminus'), ('bd-terminus', 'quai-mir-terminus'),
+    ('bd-voyageurs', 'bd-terminus'), ('bd-terminus', 'bd-lampistes'), ('lamp-lampistes', 'bd-lampistes'),
+    ('bd-n', 'maison-tramways'), ('hall', 'passage-s'), ('passage-s', 'passage-n'),
+    ('passage-n', 'rotonde'), ('bd-terminus', 'quai-mir-terminus'), ('quai-mir-n', 'quai-mir-terminus'),
     ('quai-mir-terminus', 'quai-mir-lampistes'), ('bd-lampistes', 'quai-mir-lampistes'),
-    ('aig-n', 'aig-terminus'), ('aig-terminus', 'aig-lampistes'), ('aig-terminus', 'lamp-terminus'),
+    ('aig-n', 'aig-terminus'), ('aig-terminus', 'aig-lampistes'), ('aig-terminus', 'comp-terminus'),
+    ('comp-terminus', 'lamp-terminus'), ('comp-place', 'comp-terminus'),
     ('aig-lampistes', 'lamp-lampistes'), ('quai-mir-terminus', 'passerelle-e'),
     # Quais
     ('passerelle-e', 'bains'), ('bains', 'ecole'), ('ecole', 'friterie'), ('friterie', 'arret-port'),
@@ -324,27 +531,33 @@ A = [
     ('pont-t-s', 'circuit-no'), ('arret-port', 'commissariat'), ('commissariat', 'port-imprimerie'),
     ('port-imprimerie', 'imprimerie'), ('port-imprimerie', 'passementerie'), ('port-imprimerie', 'port-marchandises'),
     ('arret-port', 'ormes-esplanade'), ('ormes-esplanade', 'esplanade'), ('ormes-esplanade', 'ecluse'),
-    ('passementerie', 'esplanade'),
+    ('passementerie', 'esplanade'), ('passementerie', 'ecluse-imprimerie'), ('ecluse-imprimerie', 'ecluse'),
+    ('ecluse-imprimerie', 'ecluse-marchandises'), ('ecluse-marchandises', 'marchandises-cour'),
+    ('marchandises-cour', 'port-marchandises'),
     # Arcades
     ('arret-arcades', 'tram-neuve'), ('arret-arcades', 'halles'), ('arret-arcades', 'place-arc'),
     ('arret-arcades', 'place-arc-no'), ('arret-arcades', 'place-arc-so'), ('arret-arcades', 'lampions-e'),
     ('lampions-e', 'cabaret'), ('lampions-e', 'merciers-n'), ('place-arc', 'bazar'), ('place-arc-no', 'bazar'),
     ('place-arc', 'galtier'), ('place-arc-so', 'galtier'), ('place-arc', 'belair'), ('place-arc', 'fontaine-o'),
     ('belair', 'fontaine-o'), ('place-arc', 'montee-s'), ('montee-s', 'esc-bas'), ('merciers-n', 'esc-bas'),
-    ('esc-bas', 'abattoirs-n'), ('abattoirs-n', 'abattoirs-square'), ('abattoirs-square', 'square'),
-    ('abattoirs-square', 'fontaine-e'), ('fontaine-o', 'fontaine-e'), ('fontaine-e', 'puces'),
-    ('fontaine-e', 'abattoirs-s'), ('abattoirs-s', 'neuve-abattoirs'), ('tram-neuve', 'neuve-abattoirs'),
+    ('esc-bas', 'abattoirs-n'), ('abattoirs-n', 'basse-square'), ('basse-square', 'square'),
+    ('abattoirs-n', 'fontaine-e'), ('fontaine-o', 'fontaine-e'), ('fontaine-e', 'puces-o'), ('puces-o', 'puces'),
+    ('puces', 'abattoirs-s'), ('abattoirs-s', 'neuve-abattoirs'), ('tram-neuve', 'neuve-abattoirs'),
     # Escaliers: 150 m de marches en lacets (longueur fixée plus bas)
     ('esc-bas', 'esc-haut'),
     # Hauteurs
     ('esc-haut', 'herbo'), ('herbo', 'parc-entree'), ('parc-entree', 'arret-hauteurs'),
     ('arret-hauteurs', 'valcourt'), ('valcourt', 'glycines-e'), ('glycines-e', 'saint-vallier'),
     ('saint-vallier', 'edith'), ('edith', 'lamy'), ('lamy', 'corbiere'), ('corbiere', 'glycines-o'),
+    ('glycines-o', 'cimetiere'),
     ('parc-entree', 'jardin'), ('jardin', 'pigeonnier'), ('pigeonnier', 'gloriette'), ('gloriette', 'radio'),
     ('jardin', 'belvedere-pied'), ('belvedere-pied', 'belvedere'), ('herbo', 'parc-e'), ('parc-e', 'gloriette'),
 ]
 LONGUEURS_FIXEES = {('esc-bas', 'esc-haut'): 150.0, ('gloriette', 'radio'): 70.0,
-                    ('jardin', 'pigeonnier'): 50.0}  # lacets: la pente du parc ne se monte pas en ligne droite
+                    ('jardin', 'pigeonnier'): 50.0,    # lacets: la pente du parc ne se monte pas en ligne droite
+                    ('jardin', 'belvedere-pied'): 45.0, ('belvedere-pied', 'belvedere'): 32.0}  # chemin du belvédère
+# Le passage sous les voies descend et remonte (deux volées de 3 m): 12 m de plus que sa longueur au plan.
+ALLONGEMENTS = {('passage-s', 'passage-n'): 12.0}
 
 
 def dist(p, q):
@@ -355,12 +568,14 @@ def graphe():
     g = {k: [] for k in N}
     for a, b in A:
         d = LONGUEURS_FIXEES.get((a, b)) or LONGUEURS_FIXEES.get((b, a)) or dist(N[a], N[b])
+        d += ALLONGEMENTS.get((a, b), 0.0) + ALLONGEMENTS.get((b, a), 0.0)
         g[a].append((b, d))
         g[b].append((a, d))
     return g
 
 
 G = graphe()
+_interpoler_z()
 
 
 def dijkstra(src):
@@ -405,25 +620,30 @@ def fmt_jeu(mn):
     mn = int(round(mn))
     return '%d min' % mn if mn < 60 else '%d h %02d' % (mn // 60, mn % 60)
 
+
+def fmt_heure(mn):
+    mn = int(round(mn)) % (24 * 60)
+    return '%d h %02d' % (mn // 60, mn % 60)
+
 # ---------------------------------------------------------------------------
 # 7. Suite principale: trajets (noeuds visités, une flèche de tram quand on change de quartier)
 # ---------------------------------------------------------------------------
 
-ZONE_NOEUD = {}
-for k, (x, y) in N.items():
-    if y >= 316 and x < 249:
-        ZONE_NOEUD[k] = 'gare'
-    elif y >= 316:
-        ZONE_NOEUD[k] = 'quais'
-    elif y >= 250 and x < 249:
-        ZONE_NOEUD[k] = 'gare'
-    elif y >= 214 and x < 249:
-        ZONE_NOEUD[k] = 'gare'
-    elif y >= 140:
-        ZONE_NOEUD[k] = 'arcades'
-    else:
-        ZONE_NOEUD[k] = 'hauteurs'
 
+def zone_de(p):
+    x, y = p
+    if y >= 316 and x < 262:
+        return 'gare'
+    if (y >= 316 and x >= 262) or (y >= 286 and x >= 372):
+        return 'quais'
+    if y >= 196 and x < 262:
+        return 'gare'
+    if y >= 140 and x >= 262:
+        return 'arcades'
+    return 'hauteurs'
+
+
+ZONE_NOEUD = {k: zone_de(p) for k, p in N.items()}
 ARRET_ZONE = {'gare': 'arret-gare', 'quais': 'arret-port', 'arcades': 'arret-arcades', 'hauteurs': 'arret-hauteurs'}
 
 ACTES = {
@@ -440,6 +660,19 @@ ACTES = {
 # À pied sur le halage plutôt qu'en tram: la tournée (acte 3) et le retour du commissariat (acte 2).
 A_PIED_ENTRE_ZONES = {(2, 'commissariat', 'siege'), (3, 'imprimerie', 'boite-jaune'), (3, 'boite-jaune', 'imprimerie'),
                       (3, 'commissariat', 'cour')}
+EN_TRIPORTEUR = set()
+
+# Variante proposée au game designer (relecture I4): les mêmes étapes, des lieux déplacés là où la carte
+# a de quoi les porter, et moins d'allers-retours. Rien n'est réécrit ici: le game designer tranche.
+ACTES_PROPOSES = {
+    1: ACTES[1][2],
+    2: ['cite', 'siege', 'commissariat', 'siege', 'bains', 'depot-trams', 'brasserie', 'pigeonnier'],
+    3: ['brasserie', 'kiosque', 'siege', 'imprimerie', 'ecluse', 'boite-jaune', 'commissariat', 'cour', 'siege'],
+    4: ['cite', 'autorail', 'cite', 'siege', 'rotonde', 'saint-vallier', 'siege'],
+    5: ACTES[5][2],
+}
+A_PIED_PROPOSE = {(2, 'commissariat', 'siege')}
+TRIPORTEUR_PROPOSE = {(3, 'imprimerie', 'ecluse'), (3, 'ecluse', 'boite-jaune')}
 
 # Ceinture: un seul sens, Gare, Port, Arcades, Hauteurs. Rapide: Gare et Arcades, deux sens.
 ORDRE_A = ['gare', 'quais', 'arcades', 'hauteurs']
@@ -460,12 +693,15 @@ def legs_tram(z1, z2):
     return min(options, key=len)
 
 
-def trajets_acte(n):
-    _, coul, seq = ACTES[n]
-    pied, trams, legs = 0.0, [], []
+def trajets(n, seq, a_pied, tripor):
+    pied, trams, legs, tri = 0.0, [], [], 0.0
     for a, b in zip(seq, seq[1:]):
         za, zb = ZONE_NOEUD[a], ZONE_NOEUD[b]
-        if za == zb or (n, a, b) in A_PIED_ENTRE_ZONES:
+        if (n, a, b) in tripor:
+            d, p = chemin(a, b)
+            tri += d
+            legs.append(p)
+        elif za == zb or (n, a, b) in a_pied:
             d, p = chemin(a, b)
             if d is None:
                 raise SystemExit('acte %d: %s et %s ne se joignent pas à pied' % (n, a, b))
@@ -477,17 +713,21 @@ def trajets_acte(n):
             pied += d1 + d2
             legs += [p1, p2]
             trams += legs_tram(za, zb)
-    return pied, trams, legs
+    return pied, trams, legs, tri
+
+
+def trajets_acte(n):
+    return trajets(n, ACTES[n][2], A_PIED_ENTRE_ZONES, EN_TRIPORTEUR)
 
 # ---------------------------------------------------------------------------
-# 8. Géométrie de contrôle
+# 8. Géométrie, bâti et contrôles
 # ---------------------------------------------------------------------------
 
 
 def d_seg(p, a, b):
-    ax, ay = a
-    bx, by = b
-    px, py = p
+    ax, ay = a[0], a[1]
+    bx, by = b[0], b[1]
+    px, py = p[0], p[1]
     dx, dy = bx - ax, by - ay
     t = 0 if dx == dy == 0 else max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
     return math.hypot(px - ax - t * dx, py - ay - t * dy)
@@ -511,6 +751,11 @@ def dans_rect(p, r, marge=0.0):
     return x + marge < p[0] < x + w - marge and y + marge < p[1] < y + h - marge
 
 
+def chevauche(r1, r2, jeu=0.0):
+    return (r1[0] < r2[0] + r2[2] - jeu and r2[0] < r1[0] + r1[2] - jeu and
+            r1[1] < r2[1] + r2[3] - jeu and r2[1] < r1[1] + r1[3] - jeu)
+
+
 def points_rect(r, pas=1.0):
     x, y, w, h = r
     out = []
@@ -528,25 +773,361 @@ def sur_eau(p):
     return d_poly(p, MIRANDE['axe']) < MIRANDE['larg'] / 2 or d_poly(p, CANAL['axe']) < CANAL['larg'] / 2
 
 
-def sur_rue(p, sauf=()):
-    for r in RUES:
-        if r['id'] in sauf or r['c'] in ('pont', 'escalier', 'passage'):
+RUES_SOL = [r for r in RUES if r['c'] not in ('pont', 'escalier', 'passage', 'sentier')]
+
+
+def d_rue(p, pts_):
+    """Distance à l'axe d'une rue, bouts carrés au ras de l'extrémité (pas d'arrondi au-delà des bouts),
+    raccords arrondis aux sommets intérieurs."""
+    best = 1e18
+    n = len(pts_) - 1
+    for i, (a, b) in enumerate(zip(pts_, pts_[1:])):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        l2 = dx * dx + dy * dy
+        t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2
+        if (t < 0 and i == 0) or (t > 1 and i == n - 1):
             continue
-        if d_poly(p, r['pts']) < r['l'] / 2:
-            return r['id']
+        t = max(0.0, min(1.0, t))
+        best = min(best, math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy))
+    return best
+
+
+def rue_en(p, sauf=()):
+    for r in RUES_SOL:
+        if r['id'] in sauf:
+            continue
+        if d_rue(p, r['pts']) < r['l'] / 2:
+            return r
+    return None
+
+
+def sur_rue(p, sauf=()):
+    r = rue_en(p, sauf)
+    if r:
+        return r['id']
     for pl in PLACES:
         if dans_rect(p, pl['rect']):
             return pl['id']
     return None
 
 
+def sur_voie(p, marge=1.6):
+    return any(d_poly(p, v['pts']) < marge for v in VOIES)
+
+
+FACES = ('n', 'e', 's', 'o')
+
+
+@functools.lru_cache(maxsize=None)
+def voisin_face(r, face):
+    v = _voisin_face(r, face, 1.5)
+    return _voisin_face(r, face, 3.5) if v[0] == 'vide' else v
+
+
+def _voisin_face(r, face, ecart):
+    """Ce qui borde une face d'un îlot, à 1,5 m dehors: ('rue', rue) | ('place',) | ('eau',) | ('voies',) |
+    ('bati',) | ('vide',). On prend le plus fréquent sur la longueur."""
+    x, y, w, h = r
+    pts = []
+    k = 9
+    for i in range(k):
+        t = (i + 0.5) / k
+        if face == 'n':
+            pts.append((x + t * w, y - ecart))
+        elif face == 's':
+            pts.append((x + t * w, y + h + ecart))
+        elif face == 'o':
+            pts.append((x - ecart, y + t * h))
+        else:
+            pts.append((x + w + ecart, y + t * h))
+    compte = {}
+    for p in pts:
+        rr = rue_en(p)
+        if rr:
+            cle = ('rue', rr['id'])
+        elif any(dans_rect(p, pl['rect']) for pl in PLACES):
+            cle = ('place', None)
+        elif sur_eau(p):
+            cle = ('eau', None)
+        elif dans_poly(p, EMPRISE) or sur_voie(p):
+            cle = ('voies', None)
+        elif any(dans_rect(p, il['r']) for il in ILOTS) or any(dans_rect(p, b[2]) for b in REPERES):
+            cle = ('bati', None)
+        else:
+            cle = ('vide', None)
+        compte[cle] = compte.get(cle, 0) + 1
+    return max(compte, key=compte.get)
+
+
+RUE_PAR_ID = {r['id']: r for r in RUES}
+
+
+def niv_face(il, face):
+    """Niveaux d'une face d'îlot selon la règle du quartier (section 2 de plan.md), forçages compris."""
+    niv = il.get('niv')
+    if isinstance(niv, int):
+        return niv
+    if isinstance(niv, dict) and face in niv:
+        return niv[face]
+    g = GABARIT[il['z']]
+    v = voisin_face(il['r'], face)
+    if face in ('n', 'e'):
+        if v[0] == 'rue':
+            return g['bas_large'] if RUE_PAR_ID[v[1]]['l'] >= 12 else g['bas_etroit']
+        return g['haut']
+    if v[0] == 'place' or v[0] == 'eau' or (v[0] == 'rue' and RUE_PAR_ID[v[1]]['l'] >= 20):
+        return g['ouvert']
+    return g['haut']
+
+
+def corps_ilot(il):
+    """Corps de bâtiment d'un îlot: liste de (rect, niveaux, face), et la cour (rect ou None)."""
+    if 'corps' in il:
+        return list(il['corps']), il.get('cour_rect')
+    x, y, w, h = il['r']
+    if il['z'] == 'hauteurs':
+        return [((x, y, w, h), niv_face(il, 'n'), 'n')], None
+    n, e, s, o = (niv_face(il, f) for f in FACES)
+    m = min(w, h)
+    if il.get('cour') is None and m >= 26:
+        p = min(12.0, (m - 12) / 2)
+        return ([((x, y, w, p), n, 'n'), ((x + w - p, y + p, p, h - p), e, 'e'),
+                 ((x, y + h - p, w - p, p), s, 's'), ((x, y + p, p, h - 2 * p), o, 'o')],
+                (x + p, y + p, w - 2 * p, h - 2 * p))
+    if il.get('cour') and m >= 26:          # cour couverte (grand magasin): un seul volume, gabarit de la face nord
+        return [((x, y, w, h), max(n, s), 'n')], None
+    if w >= h:                               # îlot mince: deux corps adossés, coin sud-est à la hauteur de la face est
+        c = min(12.0, w / 3)
+        return [((x, y, w, h / 2), n, 'n'), ((x, y + h / 2, w - c, h / 2), s, 's'),
+                ((x + w - c, y + h / 2, c, h / 2), e, 'e')], None
+    c = min(12.0, h / 3)
+    return [((x + w / 2, y, w / 2, h), e, 'e'), ((x, y + c, w / 2, h - c), o, 'o'), ((x, y, w / 2, c), n, 'n')], None
+
+
+CORPS = {}
+COURS = {}
+for _il in ILOTS:
+    CORPS[_il['id']], COURS[_il['id']] = corps_ilot(_il)
+
+
+def porte_cochere(il):
+    """Porte cochère d'un îlot à cour: au milieu de la face sur la rue la plus calme (la plus étroite)."""
+    if COURS.get(il['id']) is None:
+        return None
+    x, y, w, h = il['r']
+    choix = []
+    for f in FACES:
+        v = voisin_face(il['r'], f)
+        if v[0] == 'rue':
+            choix.append((RUE_PAR_ID[v[1]]['l'], f, RUE_PAR_ID[v[1]]['nom']))
+        elif v[0] == 'place':
+            choix.append((99, f, 'sur la place'))
+    if not choix:
+        return None
+    _, f, nom = min(choix)
+    pos = {'n': (x + w / 2, y), 's': (x + w / 2, y + h), 'o': (x, y + h / 2), 'e': (x + w, y + h / 2)}[f]
+    return pos, f, nom
+
+
+def volumes(toit=0.0):
+    """Volumes qui cachent: (rect, hauteur, nom, id). Corniche des corps, plus `toit`."""
+    out = []
+    for il in ILOTS:
+        for r, nv, _ in CORPS[il['id']]:
+            out.append((r, hauteur(nv) + toit, il.get('nom', 'îlot') + ' (%d niv.)' % nv, il['id']))
+    for bid, nom, r, nv, _, _, _ in REPERES:
+        if bid in REPERES_DANS_ILOT:
+            continue
+        h = HAUTEURS_REPERES.get(bid, hauteur(nv) + toit if nv else 8.0)
+        out.append((r, h, nom, bid))
+    return out
+
+
+PLONGEE = 50.0       # degrés, caméra encrée au zoom de jeu (INK_SETTINGS.camera.pitchFarDeg)
+PENTE_RAYON = math.sqrt(2) * math.tan(math.radians(PLONGEE))   # m de hauteur gagnés par pas (1 m en x et en y)
+HAUTEURS_REPERES = {'siege': 36.0, 'hall': 22.0, 'horloge': 50.0, 'rotonde': 11.0, 'radio': 45.0,
+                    'depot-trams': 9.0, 'objets-trouves': 6.0}
+VOLUMES_TOIT = volumes(2.0)
+VOLUMES_CORNICHE = volumes(0.0)
+
+
+def masque(p, vols, h_point=1.2, ignorer=None):
+    tmax = 55.0 / PENTE_RAYON
+    proches = [v for v in vols if v[0][0] < p[0] and v[0][0] + v[0][2] > p[0] - tmax and
+               v[0][1] + v[0][3] > p[1] and v[0][1] < p[1] + tmax]
+    t = 0.25
+    while t < tmax:
+        q = (p[0] - t, p[1] + t)
+        for r, h, nom, bid in proches:
+            if bid == ignorer:
+                continue
+            if dans_rect(q, r) and h > t * PENTE_RAYON + h_point:
+                return nom
+        t += 0.25
+    return None
+
+
+def masque_camera(p, ignorer=None):
+    """Premier volume qui cache p depuis la caméra par défaut (sud-ouest), ou None."""
+    ign = ([il['r'] for il in ILOTS if il['id'] == ignorer] or [b[2] for b in REPERES if b[0] == ignorer])[:1]
+    for x, y, w, h in ign:
+        # Côté de la façade où est le point: une façade nord ou est tourne le dos à la caméra.
+        cotes = {'nord': abs(p[1] - y), 'sud': abs(p[1] - (y + h)), 'ouest': abs(p[0] - x), 'est': abs(p[0] - (x + w))}
+        cote = min(cotes, key=cotes.get)
+        if cote in ('nord', 'est'):
+            return 'sa propre façade, tournée vers %s (dos à la caméra)' % ('le nord' if cote == 'nord' else "l'est")
+    return masque(p, VOLUMES_TOIT, 1.2, ignorer)
+
+
+SEUILS_VISIBLE = {'rue': 0.40, 'boulevard': 0.40, 'secondaire': 0.30, 'quai': 0.30}
+LARGEUR_MIN = {'rue': 14, 'boulevard': 20}
+
+
+@functools.lru_cache(maxsize=None)
+def chaussee_visible():
+    """Par rue: largeur de chaussée visible au sol à la caméra par défaut (sud-ouest, 50 degrés), mesurée en
+    travers tous les 2 m là où le côté qui cache (sud d'une rue est-ouest, ouest d'une rue nord-sud) est bâti.
+    Rend {id: (médiane, min, part médiane, nombre de mesures)}."""
+    out = {}
+    for r in RUES:
+        if r['c'] not in SEUILS_VISIBLE:
+            continue
+        mesures = []
+        for a, b in zip(r['pts'], r['pts'][1:]):
+            lg = dist(a, b)
+            if lg == 0:
+                continue
+            ux, uy = (b[0] - a[0]) / lg, (b[1] - a[1]) / lg
+            horizontale = abs(ux) > abs(uy)
+            t = 2.0
+            while t < lg - 1.0:
+                m = (a[0] + ux * t, a[1] + uy * t)
+                # côté qui cache: sud pour une rue est-ouest, ouest pour une rue nord-sud
+                cote = (0.0, 1.0) if horizontale else (-1.0, 0.0)
+                dehors = (m[0] + cote[0] * (r['l'] / 2 + 1.5), m[1] + cote[1] * (r['l'] / 2 + 1.5))
+                borde = any(dans_rect(dehors, v[0]) for v in VOLUMES_CORNICHE)
+                if borde and not any(dans_rect(m, pl['rect']) for pl in PLACES) and not rue_en(m, sauf=(r['id'],)):
+                    vis = 0.0
+                    s = -r['l'] / 2 + 0.125
+                    while s < r['l'] / 2:
+                        q = (m[0] - cote[0] * s, m[1] - cote[1] * s)
+                        if masque(q, VOLUMES_CORNICHE, 0.0) is None:
+                            vis += 0.25
+                        s += 0.25
+                    mesures.append(vis)
+                t += 2.0
+        if mesures:
+            mesures.sort()
+            med = mesures[len(mesures) // 2]
+            out[r['id']] = (med, mesures[0], med / r['l'], len(mesures))
+        else:
+            out[r['id']] = (r['l'], r['l'], 1.0, 0)
+    return out
+
+
+def bouts_voies():
+    """Contrôle des voies ferrées: chaque bout raccordé à une autre voie, buté, sur la plaque ou au bord."""
+    erreurs = []
+    for v in VOIES:
+        for cle, p in (('debut', v['pts'][0]), ('fin', v['pts'][-1])):
+            if v.get('heurtoir') == cle or v.get('plaque') == cle and dist(p, PLAQUE[0]) <= PLAQUE[1]:
+                continue
+            if p[0] <= 0.5 or p[0] >= L - 0.5 or p[1] <= 0.5 or p[1] >= H - 0.5:
+                continue
+            if any(o is not v and d_poly(p, o['pts']) < 0.6 for o in VOIES):
+                continue
+            erreurs.append('voie %s: bout %s en (%.1f, %.1f) ni raccordé, ni buté, ni au bord' % (v['id'], cle, p[0], p[1]))
+    # Chaque dépôt sur un rail: la remise des locomotives (voies depuis la plaque), le dépôt des trams.
+    rot = [b for b in REPERES if b[0] == 'rotonde'][0][2]
+    if not all(dans_rect((x - 1, y), rot) for x, y in REMISE_VOIES):
+        erreurs.append('remise des locomotives: une voie de la plaque n\'entre pas dans la remise')
+    dep = [b for b in REPERES if b[0] == 'depot-trams'][0][2]
+    if not dans_rect(VOIE_DEPOT_TRAMS[-1], dep) or d_poly(VOIE_DEPOT_TRAMS[0], [p[:2] for p in TRAM['A1']['pts']]) > 0.6:
+        erreurs.append('dépôt des trams: sa voie ne part pas de la ligne ou n\'entre pas dans le dépôt')
+    return erreurs
+
+
+def batiments_rects():
+    out = []
+    for il in ILOTS:
+        for r, _, _ in CORPS[il['id']]:
+            out.append((il['id'], r))
+    for b in REPERES:
+        out.append((b[0], b[2]))
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def tram_controle():
+    """Tram contre bâti, eau, voies ferrées, pente. Rend (erreurs, pentes {tronçon: pente max})."""
+    erreurs = []
+    pentes = {}
+    bats = [(i, r) for i, r in batiments_rects() if i != 'depot-trams']
+    for k, t in TRAM.items():
+        pts = t['pts']
+        pmax = 0.0
+        for i, (a, b) in enumerate(zip(pts, pts[1:])):
+            lg = dist(a, b)
+            if lg == 0:
+                continue
+            pente = abs(b[2] - a[2]) / lg
+            pmax = max(pmax, pente)
+            if pente > PENTE_MAX + 1e-9:
+                erreurs.append('tram %s: pente de %.1f %% entre (%g, %g) et (%g, %g)' % (k, 100 * pente, a[0], a[1], b[0], b[1]))
+            if any(s <= i < e for s, e in t['souterrain']):
+                continue
+            ouvrage = (i, i + 1) in t['ouvrage']
+            ux, uy = (b[0] - a[0]) / lg, (b[1] - a[1]) / lg
+            n = int(lg)
+            for j in range(n + 1):
+                u = j / max(1, n)
+                c = (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)
+                z = a[2] + (b[2] - a[2]) * u
+                for sgn in (-1.4, 0, 1.4):
+                    q = (c[0] - uy * sgn, c[1] + ux * sgn)
+                    for bid, r in bats:
+                        if dans_rect(q, r):
+                            erreurs.append('tram %s traverse %s en (%.0f, %.0f)' % (k, bid, q[0], q[1]))
+                            break
+                    else:
+                        continue
+                    break
+                if sur_eau(c) and not ouvrage:
+                    erreurs.append('tram %s sur l\'eau hors ouvrage en (%.0f, %.0f)' % (k, c[0], c[1]))
+                if sur_voie(c, 1.0) and (not ouvrage or z < GABARIT_RAIL):
+                    erreurs.append('tram %s sur une voie ferrée en (%.0f, %.0f), à %.1f m' % (k, c[0], c[1], z))
+        pentes[k] = pmax
+    # dédoublonner (un même obstacle se signale une fois par tronçon)
+    vus, out = set(), []
+    for e in erreurs:
+        cle = e.split(' en (')[0]
+        if cle not in vus:
+            vus.add(cle)
+            out.append(e)
+    return out, pentes
+
+
+def controle_cours():
+    """Profondeur des corps de bâtiment (14 m au plus, lumière des deux côtés), sauf exception écrite."""
+    erreurs = []
+    for il in ILOTS:
+        for r, nv, f in CORPS[il['id']]:
+            prof = min(r[2], r[3])
+            if prof > 14.01 and not il.get('cour') and il['z'] != 'hauteurs':
+                erreurs.append('îlot %s: corps %s de %.1f m de profondeur (14 m au plus)' % (il['id'], f, prof))
+    for bid, nom, r, nv, porte, z, exc in REPERES:
+        if bid in REPERES_DANS_ILOT or z == 'hauteurs':
+            continue
+        if min(r[2], r[3]) > 14.01 and not exc:
+            erreurs.append('repère %s: %.0f m de profondeur sans cour ni exception écrite' % (bid, min(r[2], r[3])))
+    return erreurs
+
+
 def controler():
     erreurs = []
-    # Îlots et repères: ni sur l'eau, ni sur une rue ou une place, ni dans l'emprise des voies.
-    tout_bati = [('îlot %s %s' % (z, r), r) for z, r, _ in ILOTS] + [('repère %s' % b[0], b[2]) for b in REPERES
-                                                                   if b[0] not in ('hall', 'horloge', 'cite',
-                                                                                   'halles', 'galtier', 'puces',
-                                                                                   'saint-vallier')]
+    # Bâti: ni sur l'eau, ni sur une rue ou une place, ni dans l'emprise des voies (sauf siège et dépôt).
+    tout_bati = [('corps %s' % i, r) for i, r in batiments_rects()
+                 if i not in ('hall', 'horloge', 'objets-trouves') and i not in REPERES_DANS_ILOT]
     for nom, r in tout_bati:
         for p in points_rect(r, 1.0):
             if sur_eau(p):
@@ -556,31 +1137,28 @@ def controler():
             if q:
                 erreurs.append('%s sur %s en %s' % (nom, q, p))
                 break
-            if dans_poly(p, EMPRISE) and not nom.startswith('repère siege') and not nom.startswith('repère rotonde'):
+            if (dans_poly(p, EMPRISE) or sur_voie(p, 1.8)) and nom not in ('corps siege', 'corps rotonde'):
                 erreurs.append('%s dans l\'emprise des voies en %s' % (nom, p))
                 break
-    # Deux îlots ne se chevauchent pas.
-    for i, (z1, r1, _) in enumerate(ILOTS):
-        for z2, r2, _ in ILOTS[i + 1:]:
-            if r1[0] < r2[0] + r2[2] and r2[0] < r1[0] + r1[2] and r1[1] < r2[1] + r2[3] and r2[1] < r1[1] + r1[3]:
-                erreurs.append('îlots qui se chevauchent: %s et %s' % (r1, r2))
-    # Les repères posés hors îlot ne se chevauchent pas entre eux.
-    libres = [b for b in REPERES]
+    # Deux îlots ne se chevauchent pas; les corps restent dans leur îlot.
+    for i, a in enumerate(ILOTS):
+        for b in ILOTS[i + 1:]:
+            if chevauche(a['r'], b['r']):
+                erreurs.append('îlots qui se chevauchent: %s et %s' % (a['id'], b['id']))
+    # Repères hors îlot qui se chevauchent.
+    libres = [b for b in REPERES if b[0] not in REPERES_DANS_ILOT]
     for i, b1 in enumerate(libres):
         for b2 in libres[i + 1:]:
-            r1, r2 = b1[2], b2[2]
-            if r1[0] < r2[0] + r2[2] and r2[0] < r1[0] + r1[2] and r1[1] < r2[1] + r2[3] and r2[1] < r1[1] + r1[3]:
-                if (b1[0], b2[0]) not in (('halles', 'galtier'),) and r1 != r2:
-                    erreurs.append('repères qui se chevauchent: %s et %s' % (b1[0], b2[0]))
+            if chevauche(b1[2], b2[2]):
+                erreurs.append('repères qui se chevauchent: %s et %s' % (b1[0], b2[0]))
     # Noeuds du graphe: jamais dans l'eau (sauf sur un pont), jamais dans un bâtiment.
     ponts = [r for r in RUES if r['c'] == 'pont']
     for k, p in N.items():
         if sur_eau(p) and not any(d_poly(p, r['pts']) <= r['l'] / 2 for r in ponts):
             erreurs.append('noeud %s dans l\'eau' % k)
-        sous_passage = any(r['c'] == 'passage' and d_poly(p, r['pts']) <= r['l'] / 2 for r in RUES)
-        for z, r, _ in ILOTS:
-            if dans_rect(p, r, 0.6) and not sous_passage:
-                erreurs.append('noeud %s dans l\'îlot %s' % (k, r))
+        for bid, r in batiments_rects():
+            if dans_rect(p, r, 0.6) and bid not in ('hall',):
+                erreurs.append('noeud %s dans %s' % (k, bid))
     # Arêtes du graphe: ne traversent l'eau que par un pont.
     for a, b in A:
         pa, pb = N[a], N[b]
@@ -592,8 +1170,7 @@ def controler():
                 break
     # Chaque quartier se rejoint à pied depuis son arrêt.
     for k in N:
-        z = ZONE_NOEUD[k]
-        d, _ = chemin(ARRET_ZONE[z], k)
+        d, _ = chemin(ARRET_ZONE[ZONE_NOEUD[k]], k)
         if d is None:
             erreurs.append('noeud %s hors de portée de son arrêt' % k)
     # Aucun passage à pied entre Gare et Arcades, Quais et Arcades, Quais et Hauteurs, Gare et Hauteurs.
@@ -601,6 +1178,18 @@ def controler():
         d, _ = chemin(ARRET_ZONE[z1], ARRET_ZONE[z2])
         if d is not None:
             erreurs.append('passage à pied interdit entre %s et %s (%d m)' % (z1, z2, d))
+    # B1: largeur des rues principales et chaussée visible.
+    vis = chaussee_visible()
+    for r in RUES:
+        if r['c'] in LARGEUR_MIN and r['l'] < LARGEUR_MIN[r['c']]:
+            erreurs.append('%s: %d m, moins que les %d m d\'une rue principale' % (r['nom'], r['l'], LARGEUR_MIN[r['c']]))
+        if r['id'] in vis and vis[r['id']][2] < SEUILS_VISIBLE[r['c']] - 1e-6:
+            erreurs.append('%s: chaussée visible %.1f m sur %d (%d %%), moins que %d %%' % (
+                r['nom'], vis[r['id']][0], r['l'], round(100 * vis[r['id']][2]), round(100 * SEUILS_VISIBLE[r['c']])))
+    # B2, B3, I1.
+    erreurs += bouts_voies()
+    erreurs += tram_controle()[0]
+    erreurs += controle_cours()
     return erreurs
 
 # ---------------------------------------------------------------------------
@@ -612,55 +1201,29 @@ def aire_poly(poly):
     return abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]))) / 2
 
 
-PLONGEE = 50.0       # degrés, caméra encrée au zoom de jeu (INK_SETTINGS.camera.pitchFarDeg)
-HAUTEURS_REPERES = {'siege': 36.0, 'hall': 22.0, 'horloge': 50.0, 'rotonde': 12.0, 'radio': 45.0}
-
 POINTS_VUS = [  # (libellé, point, bâtiment de la porte à ignorer)
     ('marchepied de l\'autorail (quai 9 bis, x 52)', (52, 311), None),
-    ('milieu du quai 9 bis', (72, 311.5), None), ('porte de la consigne', (95, 311.5), 'hall'),
+    ('milieu du quai 9 bis', (72, 311.5), None), ('porte de la consigne', (97, 311.5), 'hall'),
+    ('rame de banlieue, quai 9 (x 140)', (140, 303), None),
     ('cour du siège (comptage des pas)', (46.5, 300), 'siege'), ('porte du siège', (40, 321), 'siege'),
     ('porte du hall sur la place', (121, 345), 'hall'), ('kiosque', (136, 368), None),
-    ('boîte jaune du matin', (99, 350), None), ('porte et terrasse de la brasserie', (144, 369), 'brasserie'),
-    ('arrêt « Gare »', (205, 349), None), ('porte de la Cité', (127, 450), 'cite'),
+    ('boîte jaune du matin', (99, 350), None), ('porte et terrasse de la brasserie', (144, 370), 'brasserie'),
+    ('arrêt « Gare »', (209, 366), None), ('porte de la Cité', (127, 450), 'cite'),
+    ('porte du dépôt des locomotives', (150, 230), 'rotonde'),
     ('arrêt « Port »', (368, 418), None), ('porte des Bains', (291, 413), 'bains'),
-    ('porte du commissariat', (373, 390), 'commissariat'), ('porte de l\'imprimerie', (342, 356), 'imprimerie'),
-    ('arrêt « Arcades »', (325, 200), None), ('vitrine du Bazar', (339, 173), 'bazar'),
-    ('vitrine de Galtier', (355, 211), 'galtier'), ('porte des Halles (rue des Tramways)', (321, 194), 'halles'),
-    ('arrêt « Hauteurs »', (322, 111), None), ('porte de Valcourt', (309, 107), 'valcourt'),
+    ('porte du commissariat', (374, 390), 'commissariat'), ('porte de l\'imprimerie', (342, 355), 'imprimerie'),
+    ('arrêt « Arcades »', (325, 200), None), ('vitrine du Bazar', (341, 173), 'bazar'),
+    ('vitrine de Galtier', (357, 211), 'galtier'), ('porte des Halles (rue des Tramways)', (319, 194), 'halles'),
+    ('porte des Puces (rue des Abattoirs)', (435, 222), 'puces'),
+    ('arrêt « Hauteurs »', (322, 111), None), ('porte de Valcourt', (309, 104), 'valcourt'),
     ("porte d'Édith", (219, 108), 'edith'), ('jardin de Saint-Vallier', (240, 140), 'saint-vallier'),
 ]
-
-
-def masque_camera(p, ignorer=None):
-    """Premier volume qui cache p depuis la caméra par défaut (sud-ouest), ou None."""
-    pente = math.sqrt(2) * math.tan(math.radians(PLONGEE))   # mètres de hauteur gagnés par pas (1 m en x et en y)
-    vols = [(r, hauteur(nv) + 2.0, 'îlot de %d niveaux' % nv) for _, r, nv in ILOTS]
-    for bid, nom, r, nv, _, _ in REPERES:
-        if bid == ignorer:
-            continue
-        h = HAUTEURS_REPERES.get(bid, hauteur(nv) + 2.0 if nv else 8.0)
-        vols.append((r, h, nom))
-    ign = [b[2] for b in REPERES if b[0] == ignorer]
-    for x, y, w, h in ign:
-        # Côté de la façade où est le point: une façade nord ou est tourne le dos à la caméra.
-        cotes = {'nord': abs(p[1] - y), 'sud': abs(p[1] - (y + h)), 'ouest': abs(p[0] - x), 'est': abs(p[0] - (x + w))}
-        cote = min(cotes, key=cotes.get)
-        if cote in ('nord', 'est'):
-            return 'sa propre façade, tournée vers %s (dos à la caméra)' % ('le nord' if cote == 'nord' else "l'est")
-    t = 0.5
-    while t < 60:
-        q = (p[0] - t, p[1] + t)
-        for r, h, nom in vols:
-            if dans_rect(q, r) and not any(dans_rect(q, g) for g in ign) and h > t * pente + 1.2:
-                return nom
-        t += 0.5
-    return None
 
 
 def mesures():
     out = {}
     out['camera'] = [(lib, masque_camera(p, ign)) for lib, p, ign in POINTS_VUS]
-    # Distances du dossier 03, mesurées sur le graphe.
+    out['visible'] = chaussee_visible()
     paires = [
         ('Gare', 'porte de l\'autorail à la consigne (bout du quai 9 bis)', 'autorail', 'quai-9bis-e', 110),
         ('Gare', 'porte du hall au kiosque', 'hall-porte', 'kiosque', 30), ('Gare', 'hall au siège', 'hall', 'siege', 40),
@@ -668,6 +1231,8 @@ def mesures():
         ('Gare', 'place au dépôt des locomotives', 'place', 'rotonde', 120),
         ('Gare', 'porte du hall à l\'arrêt « Gare »', 'hall-porte', 'arret-gare', 60),
         ('Gare', 'quai 9 bis à la Cité', 'autorail', 'cite', 200),
+        ('Gare', 'porte du siège à l\'arrêt « Gare »', 'siege', 'arret-gare', 182),
+        ('Gare', 'porte du siège à la boîte jaune', 'siege', 'boite-jaune', 79),
         ('Quais', 'arrêt au commissariat', 'arret-port', 'commissariat', 35),
         ('Quais', 'arrêt aux Bains', 'arret-port', 'bains', 50), ('Quais', 'arrêt à la friterie', 'arret-port', 'friterie', 40),
         ('Quais', 'arrêt à l\'imprimerie', 'arret-port', 'imprimerie', 60),
@@ -693,7 +1258,6 @@ def mesures():
         s, mj = temps(d)
         lignes.append((q, lib, doc, d, s, mj))
     out['distances'] = lignes
-    # Passages entre quartiers à pied.
     passages = []
     for lib, a, b, doc in (('halage: place de la Gare à l\'arrêt « Port »', 'place', 'arret-port', '400 m, « 4 à 5 min »'),
                            ('Escaliers: place des Arcades à l\'arrêt « Hauteurs »', 'place-arc', 'arret-hauteurs', '150 m de marches, « 2 min 30 à 3 min 30 »')):
@@ -701,45 +1265,42 @@ def mesures():
         s, mj = temps(d)
         passages.append((lib, doc, d, s, mj, d / COURSE))
     out['passages'] = passages
-    # Tram: longueur des tronçons, vitesse qu'il faudrait pour tenir l'horaire.
     horaire = {'A1': 10, 'A2': 10, 'A3': 10, 'A4': 10, 'B': 8}
     trams = []
+    _, pentes = tram_controle()
     for k, t in TRAM.items():
         lg = sum(dist(a, b) for a, b in zip(t['pts'], t['pts'][1:]))
         s_reel = horaire[k] * S_PAR_HEURE / 60.0
-        trams.append((t['ligne'], t['de'], t['a'], lg, horaire[k], s_reel, lg / s_reel, lg / 7.0))
+        trams.append((t['ligne'], t['de'], t['a'], lg, horaire[k], s_reel, lg / s_reel, lg / 7.0, pentes[k]))
     out['trams'] = trams
-    # Densité bâtie par quartier (îlots seuls, hors eau, voies et espaces verts publics).
     dens = []
     for z in ('gare', 'quais', 'arcades', 'hauteurs'):
         poly = ZONES[z]['poly']
         aire = aire_poly(poly)
-        bati = sum(r[2] * r[3] for zz, r, _ in ILOTS if zz == z)
+        corps = [(r, nv) for il in ILOTS if il['z'] == z for r, nv, _ in CORPS[il['id']]]
+        bati = sum(r[2] * r[3] for r, _ in corps)
+        cours = sum(c[2] * c[3] for il in ILOTS if il['z'] == z for c in [COURS[il['id']]] if c)
         rues = 0
         pas = 2.0
         y = 1.0
-        n_tot = 0
         while y < H:
             x = 1.0
             while x < L:
                 p = (x, y)
-                if dans_poly(p, poly) and not sur_eau(p):
-                    n_tot += 1
-                    if sur_rue(p):
-                        rues += 1
+                if dans_poly(p, poly) and not sur_eau(p) and sur_rue(p):
+                    rues += 1
                 x += pas
             y += pas
-        niv = [nv for zz, r, nv in ILOTS if zz == z]
-        moy = sum(r[2] * r[3] * nv for zz, r, nv in ILOTS if zz == z) / max(1, bati)
-        dens.append((ZONES[z]['nom'], aire, bati, bati / aire, rues * pas * pas, min(niv), max(niv), moy))
+        niv = [nv for _, nv in corps]
+        moy = sum(r[2] * r[3] * nv for r, nv in corps) / max(1, bati)
+        dens.append((ZONES[z]['nom'], aire, bati, bati / aire, cours, rues * pas * pas, min(niv), max(niv), moy))
     out['densite'] = dens
-    # Continuité des façades: part des bords de rue bordés de bâti (échantillon tous les mètres).
     cont = []
-    tout_bati = [r for _, r, _ in ILOTS] + [b[2] for b in REPERES]
+    tout_bati = [r for _, r in batiments_rects()]
     for z in ('gare', 'quais', 'arcades'):
         tot = bord = 0
         for r in RUES:
-            if r['c'] in ('pont', 'escalier', 'passage', 'quai', 'ruelle'):
+            if r['c'] in ('pont', 'escalier', 'passage', 'quai', 'ruelle', 'sentier'):
                 continue
             for a, b in zip(r['pts'], r['pts'][1:]):
                 lg = dist(a, b)
@@ -755,7 +1316,7 @@ def mesures():
                         continue
                     for sgn in (1, -1):
                         p = (m[0] + sgn * nx * (r['l'] / 2 + 1.5), m[1] + sgn * ny * (r['l'] / 2 + 1.5))
-                        if sur_rue(p) or sur_eau(p):
+                        if sur_rue(p) or sur_eau(p) or dans_poly(p, EMPRISE):
                             continue
                         tot += 1
                         if any(dans_rect(p, rr) for rr in tout_bati):
@@ -763,13 +1324,11 @@ def mesures():
                     t += 1
         cont.append((ZONES[z]['nom'], bord / max(1, tot)))
     out['continuite'] = cont
-    # Hiérarchie des voies: longueur par classe.
     hier = {}
     for r in RUES:
         lg = sum(dist(a, b) for a, b in zip(r['pts'], r['pts'][1:]))
         hier.setdefault((r['c'], r['l']), []).append((r['nom'], lg))
     out['hierarchie'] = hier
-    # Aubrune, pour comparer (plan source du jeu).
     au = os.path.join(JEU, 'donnees-src', 'lieux', 'aubrune', 'plan')
     with open(os.path.join(au, 'lieu.json'), encoding='utf-8') as f:
         lieu = json.load(f)
@@ -777,8 +1336,42 @@ def mesures():
         bats = json.load(f)['batiments']
     bati_au = sum(b['rect'][2] * b['rect'][3] for b in bats if b['id'] != 'quai_b')
     out['aubrune'] = (lieu['taille']['largeur'], lieu['taille']['hauteur'], len(bats) - 1, bati_au)
-    # Suite principale.
     out['actes'] = {n: trajets_acte(n) for n in ACTES}
+    out['actes_proposes'] = {n: trajets(n, ACTES_PROPOSES[n], A_PIED_PROPOSE, TRIPORTEUR_PROPOSE) for n in ACTES}
+    # Horaires recalés (section 11): marche du siège à l'arrêt « Gare » et rendez-vous des alibis.
+    d, _ = chemin('siege', 'arret-gare')
+    mj = temps(d)[1]
+    out['alibis'] = [
+        ('Valcourt quitte le siège', 20 * 60 + 15, mj, 21 * 60 + 20, 'Rapide de 21 h 20'),
+        ('le voleur sort du siège', 20 * 60 + 45, mj, 21 * 60 + 48, 'Ceinture de 21 h 48 (talon)'),
+        ('Corbière et Casimir quittent le siège', 20 * 60 + 10, mj, 21 * 60 + 12, 'Ceinture de 21 h 12, supprimée: l\'alibi tombe'),
+    ]
+    out['siege_arret'] = d
+    # Îlots: cours, portes, gabarit par face, entrées.
+    out['ilots'] = []
+    for il in ILOTS:
+        if il['z'] == 'hauteurs':
+            continue
+        faces = {}
+        explicites = {fc: nv for _, nv, fc in CORPS[il['id']]} if 'corps' in il else {}
+        for f in FACES:
+            v = voisin_face(il['r'], f)
+            faces[f] = (explicites.get(f, '-') if explicites else niv_face(il, f), v)
+        cour = COURS[il['id']]
+        pc = porte_cochere(il)
+        portes = dev = 0
+        for f in FACES:
+            v = faces[f][1]
+            if v[0] != 'rue':
+                continue
+            rr = RUE_PAR_ID[v[1]]
+            lg = il['r'][2] if f in ('n', 's') else il['r'][3]
+            portes += max(1, round(lg / 18))
+            if rr.get('commerce') and il.get('rdc') in ('commerces',):
+                dev += round(lg / 6.5)
+            elif rr.get('commerce'):
+                dev += round(lg / 14)
+        out['ilots'].append((il, faces, cour, pc, portes, dev))
     return out
 
 # ---------------------------------------------------------------------------
@@ -791,14 +1384,20 @@ def esc(t):
 
 
 def pts(seq, k=1.0, ox=0.0, oy=0.0):
-    return ' '.join('%.1f,%.1f' % ((x - ox) * k, (y - oy) * k) for x, y in seq)
+    return ' '.join('%.1f,%.1f' % ((p[0] - ox) * k, (p[1] - oy) * k) for p in seq)
 
 
 COUL_RUE = {'boulevard': '#BDB3A3', 'rue': '#CEC5B5', 'secondaire': '#D8D0C2', 'ruelle': '#DDD6C9',
-            'quai': '#CFC6B4', 'passage': '#C9BFAE', 'pont': '#A08A6A', 'escalier': '#9C8E7A'}
+            'quai': '#CFC6B4', 'passage': '#C9BFAE', 'pont': '#A08A6A', 'escalier': '#9C8E7A', 'sentier': '#C8B48E'}
 EAU = '#7FA3BC'
 ENCRE = '#2E2A26'
 FOND = '#FFFDF5'
+COUL_COUR = '#EFE7D4'
+
+
+def coul_niv(nv):
+    g = max(0, min(1, (nv - 2) / 6))
+    return '#%02X%02X%02X' % (int(196 - 70 * g), int(176 - 70 * g), int(150 - 60 * g))
 
 
 class Etiquettes:
@@ -835,15 +1434,132 @@ def svg_texte(x, y, txt, taille, coul=ENCRE, ancre='start', gras=False, fond=Non
     return s + ('</g>' if rot else '')
 
 
+def dessin_ville(o, K, ox=0.0, oy=0.0, detail=False):
+    """Couches communes aux deux plans: terrain, eau, voies, rues, bâti, tram."""
+    def P(seq):
+        return pts(seq, K, ox, oy)
+
+    def R(r, **kw):
+        x, y, w, h = r
+        a = ' '.join('%s="%s"' % (k.replace('_', '-'), v) for k, v in kw.items())
+        return '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" %s/>' % ((x - ox) * K, (y - oy) * K, w * K, h * K, a)
+
+    # Carrière: décor de falaise (front de taille hachuré sur ses bords est et sud)
+    o.append('<polygon points="%s" fill="#CDC3AE" stroke="#A89C84" stroke-width="1" stroke-dasharray="4 3"/>' % P(CARRIERE))
+    for i in range(0, 150, 5):
+        o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#8C7350" stroke-width="0.8"/>' % (
+            (138 - ox) * K, (i - oy) * K, (132 - ox) * K, (i + 3 - oy) * K))
+    for zid, z in ZONES.items():
+        o.append('<polygon points="%s" fill="%s" stroke="#8C7B60" stroke-width="1.2"/>' % (P(z['poly']), z['coul']))
+    for e in ESPACES_VERTS:
+        o.append('<polygon points="%s" fill="#B9CC98" stroke="#7E9A62" stroke-width="0.8"/>' % P(e['poly']))
+    # Cimetière: enclos, allées, cyprès
+    o.append(R(CIMETIERE, fill='#C9CDB6', stroke='#6E6A5A', stroke_width='1.2'))
+    cx, cy, cw, ch = CIMETIERE
+    for i in range(1, 4):
+        o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#A9A48E" stroke-width="%g"/>' % (
+            (cx + cw * i / 4 - ox) * K, (cy - oy) * K, (cx + cw * i / 4 - ox) * K, (cy + ch - oy) * K, 0.8 * K))
+    for j in range(0, int(cw), 8):
+        o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#4F6B45"/>' % ((cx + 4 + j - ox) * K, (cy + ch / 2 - oy) * K, 1.4 * K))
+    o.append('<polygon points="%s" fill="#C2AD86"/>' % P(ESCARPEMENT))
+    for x in range(290, 512, 6):
+        o.append('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="#8C7350" stroke-width="1"/>' % (
+            (x - ox) * K, (123 - oy) * K, (x - 3 - ox) * K, (139 - oy) * K))
+    o.append('<polygon points="%s" fill="#D4CDBE" stroke="#8C8172" stroke-width="1"/>' % P(EMPRISE))
+    o.append('<polygon points="%s" fill="#8C7350"/>' % P(MUR_NEUVE))
+    # Ormes du quai aux Ormes, sur le bord à quai de 7 m entre la chaussée et le canal (relecture M1)
+    for x in range(282, 452, 12):
+        o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#9CB57E" stroke="#5E7A44" stroke-width="0.6"/>' % (
+            (x - ox) * K, (427.5 - oy) * K, 1.8 * K))
+    o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%g" stroke-linejoin="round"/>' % (
+        P(MIRANDE['axe']), EAU, MIRANDE['larg'] * K))
+    o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%g"/>' % (P(CANAL['axe']), EAU, CANAL['larg'] * K))
+    ex, ey, ew, eh = ECLUSE
+    o.append(R((ex, ey + 4, ew, eh - 8), fill='#5F87A3', stroke=ENCRE, stroke_width='1'))
+    # pont du chemin de fer sur la Mirande
+    o.append(R(PONT_RAIL, fill='#BFB6A4', stroke='#6E6354', stroke_width='1'))
+    # Rues et places
+    for r in sorted(RUES, key=lambda r: -r['l']):
+        cap = 'round' if r['c'] in ('escalier', 'sentier') else 'square'
+        dash = ' stroke-dasharray="%g %g"' % (1.2 * K, 0.8 * K) if r['c'] == 'passage' and r['id'] == 'passage-voies' else ''
+        o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%g" stroke-linecap="%s" stroke-linejoin="round"%s/>' % (
+            P(r['pts']), COUL_RUE[r['c']], r['l'] * K, 'butt' if r['c'] == 'pont' or dash else cap, dash))
+    for pl in PLACES:
+        coul = '#E4DED0' if pl['id'].startswith('quai-') else ('#C9D8A8' if pl['id'] == 'square' else '#D9CCAF')
+        o.append(R(pl['rect'], fill=coul, stroke='#9C8B6C', stroke_width='0.8'))
+    # Voies ferrées, heurtoirs, plaque, remise
+    for v in VOIES:
+        o.append('<polyline points="%s" fill="none" stroke="#5B5248" stroke-width="%g"/>' % (P(v['pts']), max(1.2, 0.6 * K)))
+        for cle, idx, idx2 in (('debut', 0, 1), ('fin', -1, -2)):
+            if v.get('heurtoir') == cle:
+                p, q = v['pts'][idx], v['pts'][idx2]
+                lg = dist(p, q)
+                nx, ny = -(q[1] - p[1]) / lg, (q[0] - p[0]) / lg
+                o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="%g"/>' % (
+                    (p[0] - 1.6 * nx - ox) * K, (p[1] - 1.6 * ny - oy) * K, (p[0] + 1.6 * nx - ox) * K,
+                    (p[1] + 1.6 * ny - oy) * K, ENCRE, max(2, 0.8 * K)))
+        for cle, idx in (('debut', 0), ('fin', -1)):
+            p = v['pts'][idx]
+            if any(o2 is not v and d_poly(p, o2['pts']) < 0.6 for o2 in VOIES):
+                o.append('<circle cx="%.1f" cy="%.1f" r="%g" fill="#5B5248"/>' % ((p[0] - ox) * K, (p[1] - oy) * K, max(1.5, 0.7 * K)))
+    (pcx, pcy), pr = PLAQUE
+    o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#8E806C" stroke="%s"/>' % ((pcx - ox) * K, (pcy - oy) * K, pr * K, ENCRE))
+    for x2, y2 in REMISE_VOIES:
+        o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#5B5248" stroke-width="%g"/>' % (
+            (pcx - ox) * K, (pcy - oy) * K, (x2 - ox) * K, (y2 - oy) * K, max(1.2, 0.6 * K)))
+    # Îlots: corps (gris plus sombre = plus haut) et cours
+    for il in ILOTS:
+        for r, nv, _ in CORPS[il['id']]:
+            o.append(R(r, fill=coul_niv(nv), stroke='#5A4A3A', stroke_width='%g' % (0.5 if K < 3 else 0.9)))
+        c = COURS[il['id']]
+        if c:
+            o.append(R(c, fill=COUL_COUR, stroke='#8C7B60', stroke_width='0.6', stroke_dasharray='3 2'))
+        pc = porte_cochere(il)
+        if pc and (detail or K >= 2):
+            (px, py), f, _ = pc
+            if f in ('n', 's'):
+                o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="%g"/>' % (
+                    (px - 1.75 - ox) * K, (py - oy) * K, (px + 1.75 - ox) * K, (py - oy) * K, '#F2C230', max(2, 0.9 * K)))
+            else:
+                o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="%g"/>' % (
+                    (px - ox) * K, (py - 1.75 - oy) * K, (px - ox) * K, (py + 1.75 - oy) * K, '#F2C230', max(2, 0.9 * K)))
+    for bid, nom, (x, y, w, h), nv, porte, z, _ in REPERES:
+        if bid == 'hall':
+            o.append(R((x, y, w, h), fill='#C9D3D6', stroke=ENCRE, stroke_width='1.2', stroke_dasharray='5 2'))
+        elif bid == 'rotonde':
+            o.append(R((x, y, w, h), fill='#A79B88', stroke=ENCRE, stroke_width='1'))
+        elif bid in ('puces',):
+            o.append(R((x, y, w, h), fill='#E6D3A6', stroke=ENCRE, stroke_width='0.8', stroke_dasharray='2 2'))
+        elif bid in ('halles', 'galtier', 'brasserie', 'cite', 'hotel-voyageurs', 'maison-tramways', 'saint-vallier'):
+            o.append(R((x, y, w, h), fill='none', stroke=ENCRE, stroke_width='1.6'))
+        else:
+            o.append(R((x, y, w, h), fill='#7E5F4A', stroke=ENCRE, stroke_width='1.2'))
+    # Tram: rampe, tracés (ouvrages cerclés, tunnels en pointillé), voie du dépôt
+    o.append(R(RAMPE_BD, fill='#B7A58C', stroke='#6E5A40', stroke_width='0.8'))
+    for k, t in TRAM.items():
+        coul = '#B5452F' if t['ligne'] == 'A' else '#2F6E9E'
+        for i, (a, b) in enumerate(zip(t['pts'], t['pts'][1:])):
+            sout = any(s <= i < e for s, e in t['souterrain'])
+            ouv = (i, i + 1) in t['ouvrage']
+            if ouv:
+                o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="%g"/>' % (
+                    (a[0] - ox) * K, (a[1] - oy) * K, (b[0] - ox) * K, (b[1] - oy) * K, '#6E5A40', max(5, 2.4 * K)))
+            o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="%g"%s stroke-linecap="round"/>' % (
+                (a[0] - ox) * K, (a[1] - oy) * K, (b[0] - ox) * K, (b[1] - oy) * K, coul, max(2.4, 0.8 * K),
+                ' stroke-dasharray="%g %g"' % (2 * K, 1.5 * K) if sout else ''))
+    o.append('<polyline points="%s" fill="none" stroke="#B5452F" stroke-width="%g"/>' % (P(VOIE_DEPOT_TRAMS), max(1.6, 0.6 * K)))
+    for nom, r in QUAIS_TRAM.items():
+        o.append(R(r, fill='#F4EFE3', stroke=ENCRE, stroke_width='1'))
+
+
 def dessiner_ensemble(m):
     K = 2.0                      # pixels par mètre
     TOP = 44
-    PAN = 600
+    PAN = 640
     LW, LH = int(L * K), int(H * K)
     o = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (
         LW + PAN, LH + TOP + 10, LW + PAN, LH + TOP + 10), '<rect width="100%%" height="100%%" fill="%s"/>' % FOND]
-    o.append(svg_texte(12, 26, "Hautefonte: plan d'ensemble, 512 x 512 m (1 case = 1 m, tuiles de 32 m), nord en haut", 17, gras=True))
-    # Échelle et nord dans le bandeau.
+    o.append(svg_texte(12, 26, "Hautefonte: plan d'ensemble v2, 512 x 512 m (1 case = 1 m, tuiles de 32 m), nord en haut", 17, gras=True))
     bx = LW + PAN - 510
     o.append('<rect x="%d" y="22" width="%g" height="6" fill="%s"/><rect x="%g" y="22" width="%g" height="6" fill="%s" stroke="%s"/>' % (
         bx, 50 * K, ENCRE, bx + 50 * K, 50 * K, FOND, ENCRE))
@@ -854,90 +1570,57 @@ def dessiner_ensemble(m):
     o.append(svg_texte(nx + 8, 28, 'N', 13, gras=True))
     o.append('<g transform="translate(0,%d)">' % TOP)
     o.append('<rect x="0" y="0" width="%d" height="%d" fill="#E9E4D8"/>' % (LW, LH))
-    # Carrière et hors jeu
-    o.append('<polygon points="%s" fill="#CDC3AE" stroke="#A89C84" stroke-width="1" stroke-dasharray="4 3"/>' % pts(CARRIERE, K))
-    # Zones
-    for z in ZONES.values():
-        o.append('<polygon points="%s" fill="%s" stroke="#8C7B60" stroke-width="1.2"/>' % (pts(z['poly'], K), z['coul']))
-    for e in ESPACES_VERTS:
-        o.append('<polygon points="%s" fill="#B9CC98" stroke="#7E9A62" stroke-width="0.8"/>' % pts(e['poly'], K))
-    # Escarpement
-    o.append('<polygon points="%s" fill="#C2AD86"/>' % pts(ESCARPEMENT, K))
-    for x in range(290, 490, 6):
-        o.append('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="#8C7350" stroke-width="1"/>' % (x * K, 123 * K, (x - 3) * K, 139 * K))
-    # Emprise des voies
-    o.append('<polygon points="%s" fill="#D4CDBE" stroke="#8C8172" stroke-width="1"/>' % pts(EMPRISE, K))
-    # Eau
-    o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%g" stroke-linejoin="round"/>' % (pts(MIRANDE['axe'], K), EAU, MIRANDE['larg'] * K))
-    o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%g"/>' % (pts(CANAL['axe'], K), EAU, CANAL['larg'] * K))
-    ex, ey, ew, eh = ECLUSE
-    o.append('<rect x="%g" y="%g" width="%g" height="%g" fill="#5F87A3" stroke="%s" stroke-width="1"/>' % (ex * K, (ey + 4) * K, ew * K, (eh - 8) * K, ENCRE))
-    # Rues et places
-    for r in sorted(RUES, key=lambda r: -r['l']):
-        cap = 'square' if r['c'] not in ('escalier',) else 'round'
-        o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%g" stroke-linecap="%s" stroke-linejoin="round"/>' % (
-            pts(r['pts'], K), COUL_RUE[r['c']], r['l'] * K, 'butt' if r['c'] == 'pont' else cap))
-    for pl in PLACES:
-        x, y, w, h = pl['rect']
-        o.append('<rect x="%g" y="%g" width="%g" height="%g" fill="#D9CCAF" stroke="#9C8B6C" stroke-width="0.8"/>' % (x * K, y * K, w * K, h * K))
-    # Voies ferrées
-    for v in VOIES:
-        o.append('<polyline points="%s" fill="none" stroke="#5B5248" stroke-width="1.4"/>' % pts(v['pts'], K))
-    # Îlots
-    for z, (x, y, w, h), nv in ILOTS:
-        g = max(0, min(1, (nv - 2) / 6))
-        c = '#%02X%02X%02X' % (int(196 - 70 * g), int(176 - 70 * g), int(150 - 60 * g))
-        o.append('<rect x="%g" y="%g" width="%g" height="%g" fill="%s" stroke="#5A4A3A" stroke-width="0.8"/>' % (x * K, y * K, w * K, h * K, c))
-    # Repères
-    for bid, nom, (x, y, w, h), nv, porte, z in REPERES:
-        if bid in ('hall',):
-            o.append('<rect x="%g" y="%g" width="%g" height="%g" fill="#C9D3D6" stroke="%s" stroke-width="1.2" stroke-dasharray="5 2"/>' % (x * K, y * K, w * K, h * K, ENCRE))
-        elif bid == 'rotonde':
-            o.append('<rect x="%g" y="%g" width="%g" height="%g" fill="#A79B88" stroke="%s" stroke-width="1"/>' % (x * K, y * K, w * K, h * K, ENCRE))
-            o.append('<circle cx="%g" cy="%g" r="%g" fill="#8E806C" stroke="%s"/>' % ((x + 30) * K, (y + 16) * K, 15 * K, ENCRE))
-        else:
-            o.append('<rect x="%g" y="%g" width="%g" height="%g" fill="#7E5F4A" stroke="%s" stroke-width="1.2"/>' % (x * K, y * K, w * K, h * K, ENCRE))
-    # Tram
-    for k, t in TRAM.items():
-        coul = '#B5452F' if t['ligne'] == 'A' else '#2F6E9E'
-        o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="2.4" stroke-linejoin="round"/>' % (pts(t['pts'], K), coul))
-        for i, j in t['souterrain']:
-            o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="5" stroke-dasharray="2 3" opacity="0.9"/>' % (pts(t['pts'][i:j + 1], K), FOND))
+    dessin_ville(o, K)
+    # Zones du prototype (H1 Gare, H1b Arcades)
+    for (x, y, w, h), lib in ((PROTO, 'prototype H1 (Gare)'), (H1B, 'prototype H1b (Arcades)')):
+        o.append('<rect x="%g" y="%g" width="%g" height="%g" fill="none" stroke="#3F6F8F" stroke-width="2.5" stroke-dasharray="10 5"/>' % (
+            x * K, y * K, w * K, h * K))
+    # Flux de foule à la pointe dans toute la ville (relecture I7)
+    o.append('<defs><marker id="fv" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#7A2E20"/></marker></defs>')
+    for seq, k, _ in FLUX_VILLE:
+        o.append('<polyline points="%s" fill="none" stroke="#7A2E20" stroke-width="%g" opacity="0.5" marker-end="url(#fv)" stroke-linejoin="round"/>' % (
+            pts(seq, K), 1 + 1.6 * k))
+    # Repères du halage
+    for (x, y), _ in HALAGE:
+        o.append('<circle cx="%g" cy="%g" r="3.2" fill="#F2C230" stroke="%s" stroke-width="1"/>' % (x * K, y * K, ENCRE))
     for nom, (x, y) in ARRETS.items():
         o.append('<circle cx="%g" cy="%g" r="6" fill="%s" stroke="%s" stroke-width="2"/>' % (x * K, y * K, FOND, ENCRE))
         o.append('<text x="%g" y="%g" font-family="DejaVu Sans" font-size="8" font-weight="bold" text-anchor="middle" fill="%s">T</text>' % (x * K, y * K + 3, ENCRE))
     # Trajets de la suite principale (à pied), décalés par acte
     for n, (lib, coul, _) in ACTES.items():
-        _, _, legs = m['actes'][n]
+        legs = m['actes'][n][2]
         dec = (n - 3) * 1.6
         for p in legs:
             if len(p) < 2:
                 continue
-            o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="2" opacity="0.75" stroke-linejoin="round"/>' % (
+            o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="2" opacity="0.7" stroke-linejoin="round"/>' % (
                 ' '.join('%.1f,%.1f' % ((N[k][0]) * K + dec, (N[k][1]) * K + dec) for k in p), coul))
-    # Grille des tuiles (discrète)
     for i in range(0, L + 1, TUILE):
         o.append('<line x1="%g" y1="0" x2="%g" y2="%g" stroke="%s" stroke-width="0.5" opacity="0.18"/>' % (i * K, i * K, LH, ENCRE))
     for j in range(0, H + 1, TUILE):
         o.append('<line x1="0" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="0.5" opacity="0.18"/>' % (j * K, LW, j * K, ENCRE))
     et = Etiquettes()
-    # Noms des quartiers
-    for (zx, zy), txt in (((40, 500), 'LA GARE'), ((385, 502), 'LES QUAIS'), ((412, 136), 'LES ARCADES'),
-                          ((150, 12), 'LES HAUTEURS')):
+    for (zx, zy), txt in (((60, 506), 'LA GARE'), ((395, 506), 'LES QUAIS'), ((440, 136), 'LES ARCADES'),
+                          ((300, 10), 'LES HAUTEURS')):
         o.append(svg_texte(zx * K, zy * K, txt, 15, gras=True, coul='#5A4632', fond=FOND))
         et.poser(zx * K, zy * K, txt, 15, nom=txt)
-    # Noms d'eau et d'ouvrages
-    for (x, y), txt, rot in (((20, 150), 'la Mirande', 10), ((470, 446), 'Grand Canal', 0),
-                             ((10, 60), 'ancienne carrière (hors jeu)', 0), ((380, 268), 'voies vers Aubrune', 0),
-                             ((150, 266), 'Gare Centrale: voies 1 à 11 et 9 bis', 0),
-                             ((330, 10), 'sommet de la colline: 60 m au-dessus de l\'arrêt', 0),
-                             ((300, 131), 'escarpement, 24 m', 0)):
+    for (x, y), txt, rot in (((20, 150), 'la Mirande', 10), ((476, 452), 'Grand Canal', 0),
+                             ((4, 60), 'ancienne carrière: front de taille de 30 m', 0),
+                             ((4, 72), '(décor vu du belvédère; fond non généré)', 0),
+                             ((440, 276), 'vers Aubrune', 0),
+                             ((124, 205), 'dépôt des locomotives', 0),
+                             ((160, 268), 'Gare Centrale: voies 1 à 11 et 9 bis', 0),
+                             ((402, 10), 'sommet: 60 m au-dessus de l\'arrêt', 0),
+                             ((300, 131), 'escarpement, 24 m', 0), ((160, 30), 'cimetière de la Colline', 0),
+                             ((390, 254), 'mur de la rue Neuve, 6 m', 0), ((396, 309), 'cour des marchandises', 0)):
         o.append(svg_texte(x * K, y * K, txt, 10, coul='#24435A' if 'Mirande' in txt or 'Canal' in txt else ENCRE, rot=rot, fond=FOND))
         et.poser(x * K, y * K, txt, 10, nom=txt)
     for nom, (x, y) in OUVRAGES_TRAM:
         o.append(svg_texte(x * K + 7, y * K + 3, nom, 8.5, coul='#7A2E20', fond=FOND))
         et.poser(x * K + 7, y * K + 3, nom, 8.5, nom=nom)
-    # Pastilles numérotées
+    for (x, y), txt in ((PROTO[0] + 2, PROTO[1] - 3), 'H1'), ((H1B[0] + 2, H1B[1] - 5), 'H1b'):
+        o.append(svg_texte(x * K, y * K, txt, 10, coul='#FFFFFF', gras=True, fond='#3F6F8F'))
+        et.poser(x * K, y * K, txt, 10, nom=txt)
     for num, _, _, (x, y), typ in LIEUX:
         o.append('<circle cx="%g" cy="%g" r="7.5" fill="%s" stroke="%s" stroke-width="1.2"/>' % (x * K, y * K, COUL_LIEU[typ], FOND))
         o.append('<text x="%g" y="%g" font-family="DejaVu Sans" font-size="8.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">%d</text>' % (x * K, y * K + 3, num))
@@ -952,43 +1635,47 @@ def dessiner_ensemble(m):
         o.append('<circle cx="%d" cy="%d" r="6" fill="%s"/>' % (px + 6, y - 4, COUL_LIEU[typ]))
         o.append(svg_texte(px + 6, y - 1, str(num), 7.5, coul='#FFFFFF', ancre='middle', gras=True))
         o.append(svg_texte(px + 16, y, '%s' % nom, 9.5))
-        y += 12.6
+        y += 12.2
     y += 6
     o.append(svg_texte(px, y, 'Légende', 12, gras=True))
     y += 14
+    y0 = y
     for coul, txt in ((COUL_LIEU['histoire'], "lieu d'histoire"), (COUL_LIEU['commerce'], 'commerce'),
                       (COUL_LIEU['service'], 'service, arrêt'), (COUL_LIEU['activite'], 'activité, fête'),
                       (COUL_LIEU['repere'], 'repère, point de vue')):
         o.append('<circle cx="%d" cy="%d" r="5" fill="%s"/>' % (px + 6, y - 4, coul) + svg_texte(px + 16, y, txt, 9.5))
         y += 12
-    col2 = px + 290
-    y2 = y - 60
+    o.append('<circle cx="%d" cy="%d" r="3.2" fill="#F2C230" stroke="%s"/>' % (px + 6, y - 4, ENCRE) + svg_texte(px + 16, y, 'repère du halage', 9.5))
+    y += 12
+    col2 = px + 300
+    y2 = y0
     for coul, txt, larg in (('#B5452F', 'tram A, la Ceinture (sens unique)', 2.4), ('#2F6E9E', 'tram B, la Rapide', 2.4),
-                            ('#5B5248', 'voie ferrée', 1.4), (EAU, 'eau (Mirande, canal)', 6)):
+                            ('#6E5A40', 'ouvrage du tram (pont, viaduc, rampe)', 5), ('#5B5248', 'voie ferrée', 1.4),
+                            (EAU, 'eau (Mirande, canal)', 6), ('#7A2E20', 'flux de foule à la pointe', 3)):
         o.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="%g"/>' % (col2, y2 - 4, col2 + 24, y2 - 4, coul, larg) + svg_texte(col2 + 30, y2, txt, 9.5))
         y2 += 12
-    o.append('<circle cx="%d" cy="%d" r="5" fill="%s" stroke="%s" stroke-width="1.5"/>' % (col2 + 12, y2 - 4, FOND, ENCRE) + svg_texte(col2 + 30, y2, 'arrêt de tram', 9.5))
+    o.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="3" stroke-dasharray="4 3"/>' % (col2, y2 - 4, col2 + 24, y2 - 4, '#B5452F') + svg_texte(col2 + 30, y2, 'tram en tunnel', 9.5))
     y2 += 12
-    o.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="3" stroke-dasharray="2 3"/>' % (col2, y2 - 4, col2 + 24, y2 - 4, ENCRE) + svg_texte(col2 + 30, y2, 'tram en tunnel', 9.5))
-    y += 6
-    o.append(svg_texte(px, y, 'Bâti (gris plus sombre = plus haut), repères en brun', 9.5))
+    o.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#F2C230" stroke-width="3"/>' % (col2, y2 - 4, col2 + 24, y2 - 4) + svg_texte(col2 + 30, y2, 'porte cochère (cour d\'îlot)', 9.5))
+    y2 += 12
+    o.append('<rect x="%d" y="%d" width="24" height="8" fill="none" stroke="#3F6F8F" stroke-width="2" stroke-dasharray="5 3"/>' % (col2, y2 - 9) + svg_texte(col2 + 30, y2, 'zones du prototype (H1, H1b)', 9.5))
+    y = max(y, y2) + 18
+    o.append(svg_texte(px, y, 'Corps de bâtiment (gris plus sombre = plus haut), cours en clair, repères en brun', 9.5))
     y += 12
     for nv in (2, 3, 4, 5, 6):
-        g = max(0, min(1, (nv - 2) / 6))
-        c = '#%02X%02X%02X' % (int(196 - 70 * g), int(176 - 70 * g), int(150 - 60 * g))
-        o.append('<rect x="%d" y="%d" width="22" height="9" fill="%s" stroke="#5A4A3A" stroke-width="0.6"/>' % (px + (nv - 2) * 78, y - 8, c) + svg_texte(px + (nv - 2) * 78 + 26, y, '%d niv.' % nv, 9))
+        o.append('<rect x="%d" y="%d" width="22" height="9" fill="%s" stroke="#5A4A3A" stroke-width="0.6"/>' % (px + (nv - 2) * 78, y - 8, coul_niv(nv)) + svg_texte(px + (nv - 2) * 78 + 26, y, '%d niv.' % nv, 9))
     y += 16
     o.append(svg_texte(px, y, 'Rues: largeur de façade à façade', 9.5, gras=True))
     y += 12
-    for c, txt in (('boulevard', 'boulevard 20 m'), ('rue', 'rue 12 à 14 m'), ('secondaire', 'rue secondaire 8 à 12 m'),
-                   ('ruelle', 'ruelle, passage 4 à 6 m')):
+    for c, txt in (('boulevard', 'boulevard 20 m'), ('rue', 'rue principale 14 m'), ('secondaire', 'rue secondaire 10 à 12 m'),
+                   ('ruelle', 'ruelle, passage 4 à 6 m (en galerie)')):
         o.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="8"/>' % (px, y - 4, px + 24, y - 4, COUL_RUE[c]) + svg_texte(px + 30, y, txt, 9.5))
         y += 12
     y += 6
-    o.append(svg_texte(px, y, 'Trajets à pied de la suite principale', 9.5, gras=True))
+    o.append(svg_texte(px, y, 'Trajets à pied de la suite principale (tracés actuels)', 9.5, gras=True))
     y += 12
     for n, (lib, coul, _) in ACTES.items():
-        pied, trs, _ = m['actes'][n]
+        pied, trs, _, _ = m['actes'][n]
         o.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="3"/>' % (px, y - 4, px + 24, y - 4, coul))
         o.append(svg_texte(px + 30, y, '%s: %d m à pied, %d tronçons de tram' % (lib, pied, len(trs)), 9))
         y += 12
@@ -997,28 +1684,61 @@ def dessiner_ensemble(m):
 
 
 # ---------------------------------------------------------------------------
-# Prototype: zone agrandie (tuiles 0 à 6 en x, 9 à 13 en y)
+# Prototype: zone agrandie (tuiles 0 à 6 en x, 9 à 13 en y) et zone H1b des Arcades
 # ---------------------------------------------------------------------------
 
 PROTO = (0, 288, 224, 160)
+H1B = (288, 160, 96, 96)    # tuiles 9 à 11 en x, 5 à 7 en y: la place des Arcades, la rue des Tramways, la rue Neuve
 
-# Hauteur des façades autour du prototype, en niveaux, par îlot (rappel des îlots ci-dessus) et repères.
 VUES_ARRIVEE = [
     ('V1', 'descente de l\'autorail', (58, 311), 14),
-    ('V2', 'le quai, la rame de 5 h 20 sur la voie 9', (78, 309), 18),
+    ('V2', 'le quai 9, la rame de banlieue de 6 h 31', (128, 307), 18),
     ('V3', 'le hall, la consigne', (112, 330), 18),
     ('V4', 'sortie sur la place (scène à 28 m)', (121, 356), 28),
-    ('V5', 'kiosque, brasserie, premier tram', (150, 360), 18),
+    ('V5', 'kiosque, brasserie, rue des Voyageurs', (150, 375), 18),
 ]
 
-FLUX = [  # (points, intensité 1 à 3, libellé)
-    ([(150, 306), (130, 318), (121, 340), (121, 356)], 3, 'voyageurs des voies 10 et 11'),
-    ([(126, 360), (160, 352), (200, 349)], 3, 'vers le tram'),
-    ([(118, 362), (118, 400), (118, 440)], 2, 'rue de la Lampisterie'),
-    ([(124, 440), (124, 400), (124, 370)], 2, None),
-    ([(110, 360), (93, 348), (90, 332), (40, 326)], 1, 'employés du siège'),
-    ([(198, 440), (198, 360)], 2, None),
+FLUX = [  # (points, intensité 1 à 3, libellé): prototype
+    ([(160, 306), (140, 318), (121, 336), (121, 356)], 3, 'voyageurs de la voie 9 et des voies 10-11'),
+    ([(128, 368), (146, 384), (182, 389), (204, 389)], 3, 'vers le tram'),
+    ([(118, 372), (118, 400), (118, 440)], 2, 'rue de la Lampisterie'),
+    ([(124, 440), (124, 400), (124, 376)], 2, None),
+    ([(110, 360), (93, 348), (90, 332), (44, 327)], 1, 'employés du siège'),
+    ([(194, 440), (194, 396)], 2, None),
     ([(132, 374), (141, 372)], 1, None),
+    ([(160, 352), (196, 352)], 1, 'hôtel, rue de l\'Horloge'),
+]
+
+FLUX_VILLE = [  # (points, intensité 1 à 3, libellé): toute la ville, flux de la pointe du matin et du soir
+    # Gare: la gare vide ses trains, la place se partage entre le tram, la Lampisterie et le halage
+    ([(150, 306), (121, 336), (121, 360)], 3, 'Gare: voies vers la place'),
+    ([(128, 368), (146, 384), (204, 389)], 3, 'Gare: place vers le tram'),
+    ([(121, 380), (121, 450)], 2, 'Gare: Lampisterie, cheminots'),
+    ([(160, 424), (236, 424), (260, 420), (290, 422)], 2, 'halage, triporteurs, promeneurs'),
+    # Quais: l'arrêt, l'école et les Bains, l'imprimerie, l'esplanade les soirs de fête
+    ([(368, 422), (330, 424), (300, 424)], 2, 'Quais: arrêt vers l\'école et les Bains'),
+    ([(368, 412), (368, 366), (342, 362)], 2, 'Quais: arrêt vers l\'imprimerie'),
+    ([(372, 424), (422, 424), (424, 395)], 1, 'Quais: esplanade, péniches'),
+    ([(350, 456), (330, 462)], 1, 'Quais: halle au poisson (matin)'),
+    # Arcades: le salon de la ville
+    ([(325, 206), (340, 192), (372, 188)], 3, 'Arcades: arrêt vers la place'),
+    ([(318, 186), (325, 176), (325, 150)], 2, 'Arcades: Halles, Merciers'),
+    ([(372, 192), (430, 192), (430, 220)], 2, 'Arcades: place vers les Puces'),
+    ([(372, 170), (372, 146), (420, 143)], 1, 'Arcades: Escaliers, rue Basse'),
+    ([(332, 249), (420, 249)], 1, 'Arcades: rue Neuve'),
+    # Hauteurs: le parc, la radio
+    ([(322, 108), (352, 90), (395, 72)], 1, 'Hauteurs: arrêt vers le parc'),
+    ([(300, 111), (220, 111)], 1, 'Hauteurs: Glycines'),
+]
+
+FERMETURES = [  # bords du prototype: ce qui ferme une rue ou un bâtiment coupé (relecture I6)
+    ((0, 320, 0, 334), 'palissade de chantier Belair'), ((0, 413, 0, 427), 'palissade de chantier Belair'),
+    ((42, 448, 54, 448), 'palissade de chantier Belair'), ((114, 448, 128, 448), 'palissade de chantier Belair'),
+    ((188, 448, 208, 448), 'palissade de chantier Belair'), ((224, 413, 224, 427), 'palissade de chantier Belair'),
+    ((224, 318, 224, 358), 'mur pignon (maison des Tramways coupée)'), ((224, 362, 224, 413), 'mur du dépôt des trams'),
+    ((0, 334, 0, 413), 'mur pignon'), ((0, 427, 0, 448), 'mur pignon'), ((6, 448, 42, 448), 'mur pignon'),
+    ((54, 448, 114, 448), 'mur pignon'), ((128, 448, 188, 448), 'mur pignon'), ((208, 448, 224, 448), 'mur pignon'),
+    ((0, 288, 224, 288), 'grille de la Compagnie (voies hors jeu)'),
 ]
 
 
@@ -1028,9 +1748,11 @@ def dessiner_prototype(m):
     TOP = 48
     PAN = 560
     LW, LH = int(pw * K), int(ph * K)
+    K2 = 3.0
+    hauteur_svg = max(LH + TOP + 10, 1240)
     o = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (
-        LW + PAN, LH + TOP + 10, LW + PAN, LH + TOP + 10), '<rect width="100%%" height="100%%" fill="%s"/>' % FOND]
-    o.append(svg_texte(12, 26, 'Hautefonte, zone du prototype: 224 x 160 m (x 0 à 224, y 288 à 448), 35 tuiles de 32 m', 16, gras=True))
+        LW + PAN, hauteur_svg, LW + PAN, hauteur_svg), '<rect width="100%%" height="100%%" fill="%s"/>' % FOND]
+    o.append(svg_texte(12, 26, 'Hautefonte, zone du prototype H1: 224 x 160 m (x 0 à 224, y 288 à 448), 35 tuiles de 32 m', 16, gras=True))
     bx = LW + PAN - 260
     o.append('<rect x="%d" y="24" width="%g" height="6" fill="%s"/><rect x="%g" y="24" width="%g" height="6" fill="%s" stroke="%s"/>' % (
         bx, 10 * K, ENCRE, bx + 10 * K, 10 * K, FOND, ENCRE))
@@ -1051,58 +1773,42 @@ def dessiner_prototype(m):
         a = ' '.join('%s="%s"' % (k.replace('_', '-'), v) for k, v in kw.items())
         return '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" %s/>' % ((x - ox) * K, (y - oy) * K, w * K, h * K, a)
 
-    o.append('<polygon points="%s" fill="#D4CDBE" stroke="#8C8172"/>' % P(EMPRISE))
-    o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%g"/>' % (P(MIRANDE['axe']), EAU, MIRANDE['larg'] * K))
-    # quais de gare entre les voies (bandes claires)
-    for y0, y1 in ((258.7, 264.3), (269.7, 275.3), (280.7, 286.3), (291.7, 297.3)):
-        o.append(R((92, y0, 238, y1 - y0), fill='#E4DED0', stroke='#A89E8E', stroke_width='0.6'))
-    o.append(R((118, 313.5, 38, 2.5), fill='#E4DED0'))
-    for r in sorted(RUES, key=lambda r: -r['l']):
-        o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%g" stroke-linecap="square" stroke-linejoin="round"/>' % (
-            P(r['pts']), COUL_RUE[r['c']], r['l'] * K))
-    for pl in PLACES:
-        o.append(R(pl['rect'], fill='#D9CCAF', stroke='#9C8B6C', stroke_width='1'))
-    for v in VOIES:
-        o.append('<polyline points="%s" fill="none" stroke="#5B5248" stroke-width="3"/>' % P(v['pts']))
-    # heurtoir de la 9 bis, autorail (silhouette pointillée)
-    o.append(R((48, 305.5, 1.2, 3), fill=ENCRE))
+    dessin_ville(o, K, ox, oy, detail=True)
+    # Niveaux inscrits dans chaque corps
+    for il in ILOTS:
+        for r, nv, _ in CORPS[il['id']]:
+            cx, cy = r[0] + r[2] / 2, r[1] + r[3] / 2
+            if PROTO[0] < cx < PROTO[0] + PROTO[2] and PROTO[1] < cy < PROTO[1] + PROTO[3] and min(r[2], r[3]) >= 6:
+                o.append(svg_texte((cx - ox) * K, (cy - oy) * K + 4, '%d' % nv, 11, coul='#FFFFFF', ancre='middle', gras=True))
+    # escaliers du passage sous les voies (un par quai)
+    for q in QUAIS_GARE:
+        x, y, w, h = q['rect']
+        if x < 150 < x + w and q['id'] not in ('quai-9bis',):
+            o.append(R((147.5, y + 1, 5, max(2, h - 2)), fill='#8C7B60', stroke=ENCRE, stroke_width='0.8'))
+    # heurtoir de la 9 bis, autorail, rame de banlieue (silhouettes pointillées)
     o.append(R((49.5, 305.3, 24, 3.4), fill='none', stroke='#6B4A2A', stroke_width='2', stroke_dasharray='6 3'))
-    o.append(R((84, 297.9, 80, 3.6), fill='none', stroke='#3F6F8F', stroke_width='2', stroke_dasharray='6 3'))
-    # grille du quai 9 bis
+    o.append(R((96, 298.2, 80, 3.6), fill='none', stroke='#3F6F8F', stroke_width='2', stroke_dasharray='6 3'))
     o.append('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="2" stroke-dasharray="1 2"/>' % ((49 - ox) * K, (314.2 - oy) * K, (96 - ox) * K, (314.2 - oy) * K, ENCRE))
-    for z, r, nv in ILOTS:
-        g = max(0, min(1, (nv - 2) / 6))
-        c = '#%02X%02X%02X' % (int(196 - 70 * g), int(176 - 70 * g), int(150 - 60 * g))
-        o.append(R(r, fill=c, stroke='#5A4A3A', stroke_width='1'))
-    for bid, nom, r, nv, porte, z in REPERES:
-        if bid == 'hall':
-            o.append(R(r, fill='#C9D3D6', stroke=ENCRE, stroke_width='2', stroke_dasharray='8 3'))
-        elif bid == 'rotonde':
-            continue
-        else:
-            o.append(R(r, fill='#7E5F4A', stroke=ENCRE, stroke_width='1.6'))
-        if porte:
+    # portes des repères
+    for bid, nom, r, nv, porte, z, _ in REPERES:
+        if porte and PROTO[0] <= porte[0] <= PROTO[0] + PROTO[2] and PROTO[1] <= porte[1] <= PROTO[1] + PROTO[3]:
             o.append('<rect x="%.1f" y="%.1f" width="10" height="10" fill="#F2C230" stroke="%s" transform="rotate(45 %.1f %.1f)"/>' % (
                 (porte[0] - ox) * K - 5, (porte[1] - oy) * K - 5, ENCRE, (porte[0] - ox) * K, (porte[1] - oy) * K))
-    # terrasse de la brasserie, consigne, guichet
-    o.append(R((138, 356, 8, 26), fill='#E8C9A0', stroke='#8C6A40', stroke_dasharray='3 2'))
+    # terrasse de la brasserie, consigne
+    o.append(R((138, 357, 8, 26), fill='#E8C9A0', stroke='#8C6A40', stroke_dasharray='3 2'))
     for j in range(4):
-        o.append('<circle cx="%g" cy="%g" r="4" fill="#FFFDF5" stroke="#8C6A40"/>' % ((142 - ox) * K, (360 + 6 * j - oy) * K))
+        o.append('<circle cx="%g" cy="%g" r="4" fill="#FFFDF5" stroke="#8C6A40"/>' % ((142 - ox) * K, (361 + 6 * j - oy) * K))
     o.append(R((97, 318, 14, 3), fill='#A47E58', stroke=ENCRE))
-    # tram et arrêt
-    for k, t in TRAM.items():
-        coul = '#B5452F' if t['ligne'] == 'A' else '#2F6E9E'
-        o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="4" stroke-linejoin="round"/>' % (P(t['pts']), coul))
-    o.append(R((207.5, 341, 3, 16), fill='#F4EFE3', stroke=ENCRE, stroke_width='1.2'))
-    # mobilier: borne-fontaine, réverbères, arbres d'alignement, boîte jaune, kiosque
+    # mobilier: borne-fontaine, boîte jaune, kiosque, arbres d'alignement, réverbères
     o.append('<circle cx="%g" cy="%g" r="9" fill="#5E7F5A" stroke="%s"/>' % ((121 - ox) * K, (364 - oy) * K, ENCRE))
     o.append(R((134, 366, 4, 4), fill='#3F6F8F', stroke=ENCRE, stroke_width='1.5'))
     o.append('<circle cx="%g" cy="%g" r="5" fill="#F2C230" stroke="%s" stroke-width="1.5"/>' % ((99 - ox) * K, (350 - oy) * K, ENCRE))
-    for y in range(362, 448, 12):
-        for x in (189.5, 206.5):
+    for y in ARBRES_BD:
+        for x in (189.5,):
             o.append('<circle cx="%g" cy="%g" r="7" fill="#9CB57E" stroke="#5E7A44"/>' % ((x - ox) * K, (y - oy) * K))
-    for (x, y) in ((100, 346), (146, 346), (100, 382), (146, 382), (113.5, 396), (128.5, 396), (113.5, 420),
-                   (128.5, 420), (113.5, 444), (128.5, 444), (170, 345), (60, 333), (20, 333)):
+    for y in ARBRES_BD_EST:
+        o.append('<circle cx="%g" cy="%g" r="7" fill="#9CB57E" stroke="#5E7A44"/>' % ((206.5 - ox) * K, (y - oy) * K))
+    for (x, y) in REVERBERES:
         o.append('<circle cx="%g" cy="%g" r="3" fill="%s"/>' % ((x - ox) * K, (y - oy) * K, ENCRE))
     # escalier de secours, potence et fenêtre du 512
     o.append(R((45.2, 304, 3, 15), fill='none', stroke=ENCRE, stroke_width='1.2'))
@@ -1114,26 +1820,26 @@ def dessiner_prototype(m):
     # flux de foule
     o.append('<defs><marker id="fl" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#7A2E20"/></marker></defs>')
     for seq, k, _ in FLUX:
-        o.append('<polyline points="%s" fill="none" stroke="#7A2E20" stroke-width="%g" opacity="0.55" marker-end="url(#fl)" stroke-linejoin="round"/>' % (P(seq), 2 + 2.5 * k))
+        o.append('<polyline points="%s" fill="none" stroke="#7A2E20" stroke-width="%g" opacity="0.5" marker-end="url(#fl)" stroke-linejoin="round"/>' % (P(seq), 2 + 2.5 * k))
     # trajet de la première étape
-    _, p1 = chemin('autorail', 'hall')
-    _, p2 = chemin('hall', 'kiosque')
-    _, p3 = chemin('kiosque', 'siege')
-    for p in (p1, p2, p3):
+    for a, b in (('autorail', 'hall'), ('hall', 'kiosque'), ('kiosque', 'siege')):
+        _, p = chemin(a, b)
         o.append('<polyline points="%s" fill="none" stroke="#B5452F" stroke-width="3.5" stroke-dasharray="10 5" stroke-linejoin="round"/>' % P([N[k] for k in p]))
     # points de vue (empreinte au sol de la vue, caméra par défaut au sud-ouest, plongée de 50 degrés)
     for vid, lib, (cx, cy), larg in VUES_ARRIVEE:
         prof = larg * 9 / 16 / math.sin(math.radians(50))
-        ux, uy = 1 / math.sqrt(2), 1 / math.sqrt(2)      # droite de l'écran: vers le sud-est
-        vx, vy = 1 / math.sqrt(2), -1 / math.sqrt(2)     # profondeur: vers le nord-est
+        ux, uy = 1 / math.sqrt(2), 1 / math.sqrt(2)
+        vx, vy = 1 / math.sqrt(2), -1 / math.sqrt(2)
         c = [(cx + sx * larg / 2 * ux + sy * prof / 2 * vx, cy + sx * larg / 2 * uy + sy * prof / 2 * vy)
              for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         o.append('<polygon points="%s" fill="none" stroke="#3F6F8F" stroke-width="2" stroke-dasharray="7 4"/>' % P(c))
-        o.append('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="#3F6F8F" stroke-width="2" marker-end="url(#fl)"/>' % (
-            (cx - 4 * vx - ox) * K, (cy - 4 * vy - oy) * K, (cx + 1 * vx - ox) * K, (cy + 1 * vy - oy) * K))
         o.append('<circle cx="%g" cy="%g" r="11" fill="#3F6F8F"/>' % ((cx - 5 * vx - ox) * K, (cy - 5 * vy - oy) * K))
         o.append(svg_texte((cx - 5 * vx - ox) * K, (cy - 5 * vy - oy) * K + 4, vid, 10, coul='#FFFFFF', ancre='middle', gras=True))
-    # grille des tuiles
+    # fermetures des bords
+    for (x1, y1, x2, y2), lib in FERMETURES:
+        coul = '#C2812B' if 'palissade' in lib else ('#3F6F8F' if 'grille' in lib else '#7A2E20')
+        o.append('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="7" opacity="0.9"/>' % (
+            (x1 - ox) * K, (y1 - oy) * K, (x2 - ox) * K, (y2 - oy) * K, coul))
     for i in range(0, pw + 1, TUILE):
         o.append('<line x1="%g" y1="0" x2="%g" y2="%g" stroke="%s" stroke-width="1" opacity="0.25" stroke-dasharray="3 5"/>' % (i * K, i * K, LH, ENCRE))
     for j in range(0, ph + 1, TUILE):
@@ -1146,12 +1852,13 @@ def dessiner_prototype(m):
         o.append(svg_texte(X, Y, txt, taille, fond=kw.pop('fond', FOND), **kw))
         et.poser(X, Y, txt, taille, ancre=kw.get('ancre', 'start'), nom=txt, rot=kw.get('rot', 0), cadre=(0, 0, LW, LH))
 
-    # Étiquettes: lieux, largeurs, niveaux, distances
-    T(118, 306.6, 'voie 10', 9, coul='#5B5248')
-    T(150, 312.4, 'voie 11', 9, coul='#5B5248')
-    T(166, 302.6, 'voie 9: rame de banlieue de 5 h 20 (80 m)', 9, coul='#3F6F8F')
-    T(52, 303.6, 'autorail 5 h 12 (24 m)', 9, coul='#6B4A2A')
+    T(150, 292.2, 'quai 7-8 (îlot de 7,5 m)', 8.5, coul='#5B5248')
+    
+    T(194, 306.4, 'voie 10 et 11: heurtoirs', 8, coul='#5B5248')
+    T(110, 299.4, 'voie 9: rame de banlieue de 6 h 31 (80 m)', 8.5, coul='#3F6F8F')
+    T(52, 303.6, 'autorail (24 m)', 9, coul='#6B4A2A')
     T(63, 317.4, 'quai 9 bis: 47 x 5 m', 9.5, gras=True)
+    T(116, 314.4, 'quai 9 (latéral)', 9.5, gras=True)
     T(4, 300, 'SIÈGE', 11, gras=True, coul='#FFFFFF', fond='#7E5F4A')
     T(4, 293, '10 niv., 36 m', 9, coul='#FFFFFF', fond='#7E5F4A')
     T(53, 296.6, 'fenêtre du 512, potence', 8.5)
@@ -1159,31 +1866,28 @@ def dessiner_prototype(m):
     T(4, 316.4, 'guichet des badges', 8.5, coul='#FFFFFF', fond='#7E5F4A')
     T(99, 327, 'HALL (verrière, 22 m)', 10, gras=True, fond='#C9D3D6')
     T(99, 322.4, 'consigne', 8.5, fond='#C9D3D6')
-    T(157, 322.6, "tour de l'Horloge", 8.5)
-    T(158, 340.6, '50 m', 8.5, coul='#FFFFFF', fond='#7E5F4A')
-    T(103, 377, 'place de la Gare 50 x 40 m', 10, gras=True, fond='#D9CCAF')
-    T(126, 362, 'kiosque', 8.5, fond='#D9CCAF')
+    T(130, 322.4, 'passage sous les voies', 8.5, fond='#C9D3D6')
+    T(157, 341, '50 m', 8.5, coul='#FFFFFF', fond='#7E5F4A')
+    T(167, 321.4, 'hôtel des Voyageurs', 8, coul='#FFFFFF', fond='#7E5F4A')
+    T(103, 381, 'place de la Gare 50 x 40 m', 10, gras=True, fond='#D9CCAF')
+    T(126, 361.6, 'kiosque', 8.5, fond='#D9CCAF')
     T(102, 355, 'boîte jaune', 8.5, fond='#D9CCAF')
-    T(148, 374, 'BRASSERIE', 9.5, gras=True, coul='#FFFFFF', fond='#7E5F4A')
-    T(148, 379, '5 niv., 17 m', 8.5, coul='#FFFFFF', fond='#7E5F4A')
-    T(130, 356.8, 'terrasse', 8.5, fond='#E8C9A0')
-    T(168, 337.4, 'arrêt « Gare » A et B (quai à l\'est)', 9, gras=True, fond='#F4EFE3')
-    T(130, 404.6, '5 niv., 17 m', 9)
-    T(98, 400, '5 niv.', 9)
-    T(8, 372, '5 niv., 17 m', 9)
-    T(56, 372, '5 niv., 17 m', 9)
-    T(130, 445, 'Cité des cheminots, 6 niv.', 9, coul='#FFFFFF', fond='#7E5F4A')
-    T(56, 446, '5 niv.', 9)
-    T(8, 446, '5 niv.', 9)
-    T(210, 380, '5 niv.', 9)
-    T(218, 346, 'dépôt des trams', 8, coul='#FFFFFF', fond='#7E5F4A', rot=-90)
-    T(116, 412, 'rue de la Lampisterie 14 m', 9, gras=True, rot=-90)
-    T(193, 436, 'boulevard de la Mirande 20 m', 9, gras=True, rot=-90)
-    T(16, 324, 'rue de la Compagnie 12 m', 9, gras=True, fond='#CEC5B5')
-    T(150, 351, "rue de l'Horloge 10 m", 8.5, fond='#D8D0C2')
-    T(184, 404, 'rue du Buffet 12 m', 8.5, rot=-90)
-    T(8, 418, 'rue du Terminus 12 m', 9, gras=True, fond='#CEC5B5')
-    T(50, 410, 'rue des Aiguilleurs 10 m', 8.5, rot=-90)
+    T(148, 382.4, 'BRASSERIE', 9.5, gras=True, coul='#FFFFFF', fond='#7E5F4A')
+    T(129, 356.4, 'terrasse', 8.5, fond='#E8C9A0')
+    T(213, 373, 'arrêt', 8.5, gras=True, fond='#F4EFE3')
+    T(218, 412, 'dépôt des trams', 8, coul='#FFFFFF', fond='#7E5F4A', rot=-90)
+    T(214, 356, 'maison des Tramways', 8, coul='#FFFFFF', fond='#7E5F4A', rot=-90)
+    T(203, 352, 'rampe', 8, rot=-90, fond='#B7A58C')
+    T(130, 445, 'Cité des cheminots', 9, coul='#FFFFFF', fond='#7E5F4A')
+    T(116, 440, 'rue de la Lampisterie 14 m', 9, gras=True, rot=-90)
+    T(193, 446, 'boulevard de la Mirande 20 m', 9, gras=True, rot=-90)
+    T(12, 330, 'rue de la Compagnie 14 m', 9, gras=True, fond='#CEC5B5')
+    T(150, 352.6, "rue de l'Horloge 12 m", 8.5, fond='#D8D0C2')
+    T(150, 392.6, 'rue des Voyageurs 12 m', 8.5, fond='#D8D0C2')
+    T(184, 411, 'rue du Buffet', 8, rot=-90)
+    T(8, 423, 'rue du Terminus 14 m', 9, gras=True, fond='#CEC5B5')
+    T(50, 412, 'rue des Aiguilleurs 12 m', 8.5, rot=-90)
+    T(92, 411, 'rue de la Compagnie 12 m', 8, rot=-90)
     o.append('</g>')
     # Panneau
     px = LW + 14
@@ -1194,8 +1898,10 @@ def dessiner_prototype(m):
                 'Flèches brunes: flux de foule à la pointe (épaisseur = densité).',
                 'Cadres bleus: vue au sol de la caméra par défaut (sud-ouest,',
                 '  plongée 50 degrés, 18 m de large; V4 en scène à 28 m).',
-                'Losange jaune: porte. Points noirs: réverbères. Cercles verts: arbres.',
-                'Pointillés bruns: autorail et rame de banlieue à quai.',
+                'Chiffres blancs: niveaux de chaque corps de bâtiment (bas au nord',
+                '  et à l\'est d\'un îlot, haut au sud et à l\'ouest); cours en clair.',
+                'Losange jaune: porte; trait jaune: porte cochère. Cercles: arbres.',
+                'Bords: orange, palissade Belair; brun, mur pignon; bleu, grille.',
                 'Tirets gris: tuiles de rendu de 32 m.'):
         o.append(svg_texte(px, y, txt, 9.5))
         y += 12.5
@@ -1204,7 +1910,8 @@ def dessiner_prototype(m):
     y += 15
     for a, b, lib in (('autorail', 'quai-9bis-e', "porte de l'autorail à la consigne"), ('hall-porte', 'kiosque', 'porte du hall au kiosque'),
                       ('kiosque', 'siege', 'kiosque au siège'), ('place', 'brasserie', 'place à la brasserie'),
-                      ('hall', 'arret-gare', "hall à l'arrêt « Gare »"), ('place', 'cite', 'place à la Cité')):
+                      ('hall-porte', 'arret-gare', "porte du hall à l'arrêt « Gare »"), ('siege', 'arret-gare', "siège à l'arrêt « Gare »"),
+                      ('place', 'cite', 'place à la Cité')):
         d, _ = chemin(a, b)
         s, mj = temps(d)
         o.append(svg_texte(px, y, '%s: %d m, %s réelles, %s de jeu' % (lib, d, fmt_s(s), fmt_jeu(mj)), 9.5))
@@ -1215,7 +1922,6 @@ def dessiner_prototype(m):
     for vid, lib, _, larg in VUES_ARRIVEE:
         o.append(svg_texte(px, y, '%s  %s' % (vid, lib), 9.5))
         y += 12.5
-    # Intérieur de la brasserie (déporté sur la grille, dessiné ici au 1/1 m = 12 px)
     y += 10
     o.append(svg_texte(px, y, 'Brasserie du Terminus, intérieur (24 x 14 m), 1 case = 1 m', 12, gras=True))
     y += 8
@@ -1226,18 +1932,15 @@ def dessiner_prototype(m):
         o.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="0.4" opacity="0.25"/>' % (bx0 + i * k, by0, bx0 + i * k, by0 + 14 * k, ENCRE))
     for j in range(1, 14):
         o.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="0.4" opacity="0.25"/>' % (bx0, by0 + j * k, bx0 + 24 * k, by0 + j * k, ENCRE))
-    # cloison salle et cuisine (x 16), passe-plat (y 5 à 7)
     o.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="3"/>' % (bx0 + 16 * k, by0, bx0 + 16 * k, by0 + 5 * k, ENCRE))
     o.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="3"/>' % (bx0 + 16 * k, by0 + 7 * k, bx0 + 16 * k, by0 + 14 * k, ENCRE))
     o.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#E9C46A" stroke="%s"/>' % (bx0 + 15 * k, by0 + 5 * k, 2 * k, 2 * k, ENCRE))
-    # comptoir (salle, le long de la cloison), tables (8), fourneaux, plan de travail, évier, réserve
     o.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#A47E58" stroke="%s"/>' % (bx0 + 13 * k, by0 + 8 * k, 2 * k, 5 * k, ENCRE))
     for (tx, ty) in ((2, 2), (6, 2), (10, 2), (2, 6), (6, 6), (10, 6), (2, 10), (6, 10)):
         o.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#FFFDF5" stroke="%s"/>' % (bx0 + tx * k, by0 + ty * k, 2 * k, 2 * k, ENCRE))
     for (tx, ty, w, h, c) in ((22, 1, 2, 6, '#5C6670'), (18, 1, 3, 1, '#A47E58'), (18, 9, 4, 1, '#A47E58'), (22, 9, 2, 2, '#7FA3BC'),
                               (18, 12, 6, 2, '#C9BFAE')):
         o.append('<rect x="%d" y="%d" width="%d" height="%d" fill="%s" stroke="%s"/>' % (bx0 + tx * k, by0 + ty * k, w * k, h * k, c, ENCRE))
-    # porte sur la place (mur ouest, y 7), porte de service (est)
     o.append('<rect x="%d" y="%d" width="6" height="%d" fill="#F2C230" stroke="%s"/>' % (bx0 - 3, by0 + 6 * k, 2 * k, ENCRE))
     o.append('<rect x="%d" y="%d" width="6" height="%d" fill="#F2C230" stroke="%s"/>' % (bx0 + 24 * k - 3, by0 + 11 * k, k, ENCRE))
     for (tx, ty, txt) in ((1, 13.4, 'salle: 8 tables, 32 couverts'), (16.6, 0.8, 'cuisine'), (14.2, 4.6, 'passe-plat'),
@@ -1250,13 +1953,60 @@ def dessiner_prototype(m):
                 "L'intérieur se pose à part sur la grille (annexe), porte reliée à celle du plan."):
         o.append(svg_texte(px, y, txt, 9.5))
         y += 12.5
+    # Zone H1b des Arcades (relecture I6), à 3 px par mètre
+    y += 14
+    o.append(svg_texte(px, y, 'Zone H1b des Arcades: 96 x 96 m (x 288 à 384, y 160 à 256), 9 tuiles', 12, gras=True))
+    y += 8
+    hx, hy, hw, hh = H1B
+    gx, gy = px + 4, y
+    o.append('<g transform="translate(%g,%g)">' % (gx, gy))
+    o.append('<clipPath id="cadre2"><rect x="0" y="0" width="%d" height="%d"/></clipPath><g clip-path="url(#cadre2)">' % (hw * K2, hh * K2))
+    o.append('<rect x="0" y="0" width="%d" height="%d" fill="#EED7A8"/>' % (hw * K2, hh * K2))
+    dessin_ville(o, K2, hx, hy, detail=True)
+    for il in ILOTS:
+        for r, nv, _ in CORPS[il['id']]:
+            cx, cy = r[0] + r[2] / 2, r[1] + r[3] / 2
+            if hx < cx < hx + hw and hy < cy < hy + hh and min(r[2], r[3]) >= 8:
+                o.append(svg_texte((cx - hx) * K2, (cy - hy) * K2 + 4, '%d' % nv, 10, coul='#FFFFFF', ancre='middle', gras=True))
+    o.append('</g>')
+    o.append('<rect x="0" y="0" width="%d" height="%d" fill="none" stroke="#3F6F8F" stroke-width="2"/>' % (hw * K2, hh * K2))
+    o.append('</g>')
+    et2 = Etiquettes()
+
+    def T2(x, y2, txt, taille=9, **kw):
+        X, Y = gx + (x - hx) * K2, gy + (y2 - hy) * K2
+        o.append(svg_texte(X, Y, txt, taille, fond=kw.pop('fond', FOND), **kw))
+        et2.poser(X, Y, txt, taille, ancre=kw.get('ancre', 'start'), nom=txt, rot=kw.get('rot', 0),
+                  cadre=(gx, gy, gx + hw * K2, gy + hh * K2))
+
+    T2(336, 194, 'place des Arcades', 9, gras=True, fond='#D9CCAF')
+    T2(328, 236, 'rue des Tramways 14 m', 8, rot=-90)
+    T2(300, 252, 'rue Neuve 14 m (tram)', 8)
+    T2(334, 229, 'Galtier', 8.5, coul='#FFFFFF', fond='#7E5F4A')
+    T2(294, 186, 'Halles', 8.5, coul='#FFFFFF', fond='#7E5F4A')
+    T2(334, 168, 'Bazar', 8.5, coul='#FFFFFF', fond='#7E5F4A')
+    T2(327, 186, 'arrêt', 8, fond='#F4EFE3')
+    y = gy + hh * K2 + 16
+    for txt in ('Contenu: la place (50 x 40 m), 70 m de la rue des Tramways (la rue témoin des Arcades),',
+                'les Halles, le Bazar, Galtier, l\'arrêt « Arcades » et le tram en mouvement sur la rue Neuve.',
+                'Bords: palissades Belair au bout des rues, murs pignons, mur de la rue Neuve au sud.'):
+        o.append(svg_texte(px, y, txt, 9.5))
+        y += 12.5
     o.append('</svg>')
+    et.boites += et2.boites
+    et.conflits += et2.conflits
     return '\n'.join(o), et
 
+
+ARBRES_BD = [y + 0.5 for y in range(326, 512, 12)]                     # rangée ouest (entre boulevard et Buffet)
+ARBRES_BD_EST = []   # la rangée est cède la place au tram (voie à x 206) et à la rampe
+REVERBERES = [(100, 346), (146, 346), (100, 382), (113.5, 396), (128.5, 396), (113.5, 420), (128.5, 420),
+              (113.5, 444), (128.5, 444), (170, 345), (60, 335), (20, 335), (186, 352), (186, 386), (210, 412)]
 
 # ---------------------------------------------------------------------------
 # 11. Tableaux de plan.md
 # ---------------------------------------------------------------------------
+
 
 def nombre(x, dec=0):
     s = ('%.' + str(dec) + 'f') % x
@@ -1265,7 +2015,7 @@ def nombre(x, dec=0):
 
 def tableaux(m):
     t = {}
-    l = ['| Quartier | Trajet | Dossier 03 | Plan | Marche (réel) | Horloge du jeu |', '|---|---|---|---|---|---|']
+    l = ['| Quartier | Trajet | Dossier 03 (avant) | Plan v2 | Marche (réel) | Horloge du jeu |', '|---|---|---|---|---|---|']
     for q, lib, doc, d, s, mj in m['distances']:
         l.append('| %s | %s | %d m | %d m | %s | %s |' % (q, lib, doc, d, fmt_s(s), fmt_jeu(mj)))
     t['distances'] = '\n'.join(l)
@@ -1273,37 +2023,70 @@ def tableaux(m):
     for lib, doc, d, s, mj, c in m['passages']:
         l.append('| %s | %s | %d m | %s | %s | %s |' % (lib, doc, d, fmt_s(s), fmt_jeu(mj), fmt_s(c)))
     t['passages'] = '\n'.join(l)
-    l = ['| Ligne | Tronçon | Longueur | Horaire (min de jeu) | Durée réelle | Vitesse pour tenir l\'horaire | Durée à 7 m/s |',
-         '|---|---|---|---|---|---|---|']
-    for lig, de, a, lg, h_, s_, v, s7 in m['trams']:
-        l.append('| %s | %s vers %s | %d m | %d | %s | %s m/s (%d km/h) | %s |' % (lig, de, a, lg, h_, fmt_s(s_), nombre(v, 1), round(v * 3.6), fmt_s(s7)))
+    l = ['| Ligne | Tronçon | Longueur | Horaire (min de jeu) | Durée réelle | Vitesse pour tenir l\'horaire | Durée à 7 m/s | Pente la plus forte |',
+         '|---|---|---|---|---|---|---|---|']
+    for lig, de, a, lg, h_, s_, v, s7, pm in m['trams']:
+        l.append('| %s | %s vers %s | %d m | %d | %s | %s m/s (%d km/h) | %s | %s %% |' % (
+            lig, de, a, lg, h_, fmt_s(s_), nombre(v, 1), round(v * 3.6), fmt_s(s7), nombre(100 * pm, 1)))
     t['trams'] = '\n'.join(l)
-    l = ['| Quartier | Surface | Bâti (îlots) | Part bâtie | Rues et places | Niveaux | Niveau moyen pondéré |', '|---|---|---|---|---|---|---|']
-    for nom, aire, bati, part, rues, nmin, nmax, moy in m['densite']:
-        l.append('| %s | %d m² | %d m² | %d %% | %d m² | %d à %d | %s |' % (nom, aire, bati, round(100 * part), rues, nmin, nmax, nombre(moy, 1)))
+    l = ['| Quartier | Surface | Bâti (corps) | Part bâtie | Cours | Rues et places | Niveaux | Niveau moyen pondéré |',
+         '|---|---|---|---|---|---|---|---|']
+    for nom, aire, bati, part, cours, rues, nmin, nmax, moy in m['densite']:
+        l.append('| %s | %d m² | %d m² | %d %% | %d m² | %d m² | %d à %d | %s |' % (nom, aire, bati, round(100 * part), cours, rues, nmin, nmax, nombre(moy, 1)))
     lw, lh, nb, ba = m['aubrune']
-    l.append('| Aubrune (tout le lieu) | %d m² (%d x %d) | %d m² (%d bâtiments) | %s %% | | 1 à 3 | |' % (lw * lh, lw, lh, ba, nb, nombre(100 * ba / (lw * lh), 1)))
+    l.append('| Aubrune (tout le lieu) | %d m² (%d x %d) | %d m² (%d bâtiments) | %s %% | | | 1 à 3 | |' % (lw * lh, lw, lh, ba, nb, nombre(100 * ba / (lw * lh), 1)))
     t['densite'] = '\n'.join(l)
     l = ['| Quartier | Bords de rue bordés de façades |', '|---|---|']
     for nom, c in m['continuite']:
         l.append('| %s | %d %% |' % (nom, round(100 * c)))
     t['continuite'] = '\n'.join(l)
     l = ['| Classe | Largeur | Longueur | Rues |', '|---|---|---|---|']
-    ordre = ['boulevard', 'rue', 'quai', 'secondaire', 'ruelle', 'passage', 'escalier', 'pont']
+    ordre = ['boulevard', 'rue', 'quai', 'secondaire', 'ruelle', 'passage', 'escalier', 'sentier', 'pont']
     for (c, w), rr in sorted(m['hierarchie'].items(), key=lambda kv: (ordre.index(kv[0][0]), -kv[0][1])):
         l.append('| %s | %d m | %d m | %s |' % (c, w, sum(x[1] for x in rr), ', '.join(x[0] for x in rr)))
     t['hierarchie'] = '\n'.join(l)
-    l = ['| Acte | À pied | Marche (réel) | Horloge du jeu | Tronçons de tram |', '|---|---|---|---|---|']
-    for n, (lib, coul, seq) in ACTES.items():
-        pied, trs, _ = m['actes'][n]
-        s, mj = temps(pied)
-        l.append('| %s | %d m | %s | %s | %d (%s) |' % (lib, pied, fmt_s(s), fmt_jeu(mj), len(trs),
-                                                     ', '.join('%s %s-%s' % (a, b[:2], c[:2]) for a, b, c in trs) or 'aucun'))
-    t['actes'] = '\n'.join(l)
+    for cle, src, titre in (('actes', 'actes', 'tracés actuels'), ('actes-proposes', 'actes_proposes', 'variante proposée')):
+        l = ['| Acte | À pied | Marche (réel) | Horloge du jeu | En triporteur | Tronçons de tram |', '|---|---|---|---|---|---|']
+        for n, (lib, coul, seq) in ACTES.items():
+            pied, trs, _, tri = m[src][n]
+            s, mj = temps(pied)
+            l.append('| %s | %d m | %s | %s | %s | %d (%s) |' % (
+                lib, pied, fmt_s(s), fmt_jeu(mj), '%d m' % tri if tri else '', len(trs),
+                ', '.join('%s %s-%s' % (a, b[:2], c[:2]) for a, b, c in trs) or 'aucun'))
+        t[cle] = '\n'.join(l)
     l = ['| Point (hauteur de buste 1,2 m) | Caméra par défaut (sud-ouest, 50 degrés) |', '|---|---|']
     for lib, nom in m['camera']:
         l.append('| %s | %s |' % (lib, 'vu' if nom is None else 'caché par: ' + nom))
     t['camera'] = '\n'.join(l)
+    l = ['| Rue | Classe | Largeur | Chaussée visible (médiane) | Part | Plus faible | Seuil | Mesures |', '|---|---|---|---|---|---|---|---|']
+    for r in RUES:
+        if r['id'] not in m['visible']:
+            continue
+        med, mn, part, nb = m['visible'][r['id']]
+        l.append('| %s | %s | %d m | %s m | %d %% | %s m | %d %% | %d |' % (
+            r['nom'], r['c'], r['l'], nombre(med, 1), round(100 * part), nombre(mn, 1),
+            round(100 * SEUILS_VISIBLE[r['c']]), nb))
+    t['visible'] = '\n'.join(l)
+    l = ['| Îlot | Emprise (x, y, l, p) | Niveaux N / E / S / O | Cour | Porte cochère | Portes d\'immeuble | Devantures |',
+         '|---|---|---|---|---|---|---|']
+    for il, faces, cour, pc, portes, dev in m['ilots']:
+        r = il['r']
+        nom = il.get('nom', il['id'])
+        cour_txt = '%d x %d m' % (cour[2], cour[3]) if cour else (il.get('cour') or 'îlot mince: deux corps adossés')
+        l.append('| %s | %g, %g, %g, %g | %s | %s | %s | %d | %d |' % (
+            nom, r[0], r[1], r[2], r[3], ' / '.join(str(faces[f][0]) for f in FACES), cour_txt,
+            pc[2] if pc else '', portes, dev))
+    t['ilots'] = '\n'.join(l)
+    l = ['| Rendez-vous (section 11) | Départ | Marche jusqu\'à l\'arrêt « Gare » | Arrivée | Tram | Marge |', '|---|---|---|---|---|---|']
+    for lib, dep, mj, tram, nom in m['alibis']:
+        l.append('| %s | %s | %d m, %s de jeu | %s | %s | %s |' % (
+            lib, fmt_heure(dep), m['siege_arret'], fmt_jeu(mj), fmt_heure(dep + mj), nom,
+            ('%d min' % round(tram - dep - mj)) if tram - dep - mj >= 0 else 'manqué'))
+    t['alibis'] = '\n'.join(l)
+    l = ['| Repère du halage | Où |', '|---|---|']
+    for (x, y), lib in HALAGE:
+        l.append('| %s | (%d, %d) |' % (lib, x, y))
+    t['halage'] = '\n'.join(l)
     return t
 
 
@@ -1320,6 +2103,356 @@ def injecter(t):
     with open(chemin_md, 'w', encoding='utf-8') as f:
         f.write(txt)
 
+# ---------------------------------------------------------------------------
+# 12. Source du lieu du prototype (donnees-src/lieux/hautefonte/plan/dehors/), générée depuis ce plan
+# ---------------------------------------------------------------------------
+# Repère du lieu: x du lieu = x du plan, y du lieu = y du plan - 280 (lieu.json, annotations.repere_ville).
+# Le script écrit batiments, eau-et-rail, sols, zones, chemins, nature et reperes; il ne touche ni au
+# mobilier (posé avec l'Atelier), ni à l'histoire, ni aux intérieurs. Les « pourquoi » viennent d'ici.
+
+
+LIEU_DY = 280
+LIEU_CADRE = (0, 280, 224, 168)
+NOM_FACE = {'n': 'nord', 'e': 'est', 's': 'sud', 'o': 'ouest', 'pignon': 'pignon'}
+
+
+def _lieu(p):
+    return [round(p[0], 2), round(p[1] - LIEU_DY, 2)]
+
+
+def _clip_rect(r):
+    x0, y0, w0, h0 = LIEU_CADRE
+    x1, y1 = max(r[0], x0), max(r[1], y0)
+    x2, y2 = min(r[0] + r[2], x0 + w0), min(r[1] + r[3], y0 + h0)
+    if x2 - x1 < 0.5 or y2 - y1 < 0.5:
+        return None
+    return [round(x1, 2), round(y1 - LIEU_DY, 2), round(x2 - x1, 2), round(y2 - y1, 2)]
+
+
+def _clip_ligne(pts_):
+    """Polyligne coupée au cadre du lieu (Liang-Barsky par segment), en coordonnées du lieu."""
+    x0, y0, w0, h0 = LIEU_CADRE
+    out = []
+    for a, b in zip(pts_, pts_[1:]):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        t0, t1, ok = 0.0, 1.0, True
+        for pp, qq in ((-dx, a[0] - x0), (dx, x0 + w0 - a[0]), (-dy, a[1] - y0), (dy, y0 + h0 - a[1])):
+            if pp == 0:
+                ok = ok and qq >= 0
+                continue
+            t = qq / pp
+            if pp < 0:
+                t0 = max(t0, t)
+            else:
+                t1 = min(t1, t)
+        if not ok or t0 > t1:
+            continue
+        pa = (a[0] + dx * t0, a[1] + dy * t0)
+        pb = (a[0] + dx * t1, a[1] + dy * t1)
+        if dist(pa, pb) < 0.01:
+            continue
+        if out and dist(out[-1], pa) < 0.01:
+            out.append(pb)
+        elif not out:
+            out += [pa, pb]
+        else:
+            break
+    return [_lieu(q) for q in out]
+
+
+def _gabarit_txt(nv, note):
+    return {'base': 'immeuble', 'niveaux': nv, 'corniche': hauteur(nv), 'note': note}
+
+
+# Graphe à pied du prototype, plus fin que celui de la ville: (x, y du plan), zone du lieu, impasse.
+PROTO_NOEUDS = {
+    'descente': ((52, 311.5), 'Q', None), 'quai': ((60, 311.5), 'Q', None), 'quai-9bis-e': ((94, 311.5), 'Q', None),
+    'cour-n': ((46.5, 311.5), 'Q', None),
+    'cour': ((46.5, 317), 'Q', 'le bout sud de la cour du siège, contre la grille de la rue: on y vient compter ses pas le long de la façade (étape fenetre-en-trop)'),
+    'tete-quais': ((102, 311), 'Q', None), 'quai-9-o': ((114, 309), 'Q', None), 'quai-9': ((150, 309), 'Q', None),
+    'quai-9-e': ((214, 309), 'Q', 'le bout est du quai 9, sous le viaduc du tram: les heurtoirs des voies 10 et 11 et la tête du quai 10-11'),
+    'hall': ((121, 330), 'G', None), 'hall-porte': ((121, 344), 'G', None), 'hall-ouest': ((96, 330), 'G', None),
+    'place': ((121, 364), 'G', None), 'kiosque': ((131.5, 368), 'G', 'le guichet du kiosque'),
+    'boite-jaune': ((100, 350), 'G', "la boîte jaune du matin, à l'angle nord-ouest de la place"),
+    'place-no': ((96, 349), 'G', None), 'place-ne': ((146, 350), 'G', None), 'brasserie': ((143, 370), 'G', None),
+    'place-se': ((146, 384), 'G', None), 'place-so': ((114, 382), 'G', None),
+    'compagnie-o': ((1, 327), 'G', "la rue de la Compagnie continue vers l'ouest hors du prototype: palissade de chantier Belair"),
+    'siege': ((40, 322), 'G', None), 'aig-n': ((48, 327), 'G', None), 'compagnie-coude': ((90, 327), 'G', None),
+    'comp-349': ((90, 349), 'G', None), 'comp-373': ((90, 373), 'G', None), 'comp-terminus': ((90, 420), 'G', None),
+    'aig-373': ((48, 373), 'G', None), 'aig-terminus': ((48, 420), 'G', None),
+    'aig-s': ((48, 447), 'G', 'la rue des Aiguilleurs continue vers le sud, hors du prototype: palissade de chantier Belair'),
+    'horloge-tour': ((161, 350), 'G', 'la porte de service de la tour'), 'hotel': ((177, 350), 'G', None),
+    'horloge-e': ((182, 350), 'G', None), 'bd-horloge': ((198, 350), 'G', None),
+    'bd-n': ((198, 322), 'G', 'le boulevard bute au nord sur le mur des voies; au-dessus passe le viaduc du tram'),
+    'maison-tramways': ((210, 337), 'G', 'la porte de la maison des Tramways (bureaux de la Compagnie)'),
+    'bd-arret': ((198, 366), 'G', None), 'arret-gare': ((208.5, 366), 'G', 'le quai du tram, au pied de la rampe'),
+    'bd-voyageurs': ((198, 390), 'G', None),
+    'depot-trams': ((210, 386), 'G', 'la porte du dépôt des trams: on y regarde rentrer les voitures'),
+    'bd-terminus': ((198, 420), 'G', None),
+    'bd-s': ((198, 447), 'G', 'le boulevard continue vers le pont des Tramways, hors du prototype: palissade de chantier Belair'),
+    'lamp-n': ((121, 384), 'G', None), 'lamp-voyageurs': ((121, 390), 'G', None), 'lamp-404': ((121, 404), 'G', None),
+    'lamp-terminus': ((121, 420), 'G', None),
+    'lamp-s': ((121, 447), 'G', 'la rue de la Lampisterie continue vers la Cité des cheminots, hors du prototype: palissade de chantier Belair'),
+    'voyageurs-e': ((182, 390), 'G', None), 'buffet-s': ((182, 413), 'G', None), 'terminus-buffet': ((182, 420), 'G', None),
+    'terminus-o': ((1, 420), 'G', "la rue du Terminus continue vers l'ouest hors du prototype: palissade de chantier Belair"),
+    'terminus-24': ((24, 420), 'G', None),
+    'terminus-e': ((223, 420), 'G', 'la rue du Terminus continue vers la passerelle du halage, hors du prototype: palissade de chantier Belair'),
+}
+PROTO_ARETES = [
+    ('descente', 'quai', 'chemin', 'quai 9 bis'), ('quai', 'quai-9bis-e', 'chemin', 'quai 9 bis'),
+    ('descente', 'cour-n', 'sentier', "tête du quai 9 bis, pied de l'escalier de secours"),
+    ('cour-n', 'cour', 'sentier', 'cour du siège'), ('quai-9bis-e', 'tete-quais', 'chemin', 'tête du quai 9'),
+    ('tete-quais', 'quai-9-o', 'chemin', 'quai 9'), ('quai-9-o', 'quai-9', 'chemin', 'quai 9'),
+    ('quai-9', 'quai-9-e', 'chemin', 'quai 9'), ('tete-quais', 'hall', 'rue', 'hall de la Gare Centrale'),
+    ('quai-9', 'hall', 'rue', 'hall de la Gare Centrale, au pied du passage sous les voies'),
+    ('hall', 'hall-porte', 'rue', 'hall de la Gare Centrale'), ('hall', 'hall-ouest', 'rue', 'hall, porte latérale ouest'),
+    ('hall-ouest', 'hall-porte', 'rue', 'hall de la Gare Centrale'),
+    ('hall-ouest', 'compagnie-coude', 'rue', 'hall, porte latérale ouest'),
+    ('hall-porte', 'place', 'rue', 'place de la Gare'), ('place', 'kiosque', 'rue', 'place de la Gare'),
+    ('hall-porte', 'boite-jaune', 'rue', 'place de la Gare'), ('boite-jaune', 'place-no', 'rue', 'place de la Gare'),
+    ('place-no', 'comp-349', 'rue', 'place de la Gare'), ('hall-porte', 'place-ne', 'rue', 'place de la Gare'),
+    ('place', 'place-ne', 'rue', 'place de la Gare'), ('place', 'brasserie', 'rue', 'terrasse de la brasserie'),
+    ('place-ne', 'brasserie', 'rue', 'terrasse de la brasserie'), ('place', 'place-so', 'rue', 'place de la Gare'),
+    ('place-so', 'lamp-n', 'rue', 'place de la Gare'), ('place', 'lamp-n', 'rue', 'place de la Gare'),
+    ('place', 'place-se', 'rue', 'place de la Gare'), ('brasserie', 'place-se', 'rue', 'terrasse de la brasserie'),
+    ('place-no', 'place-se', 'rue', 'place de la Gare'), ('hall-porte', 'place-se', 'rue', 'place de la Gare'),
+    ('place-ne', 'horloge-tour', 'route', "rue de l'Horloge"), ('horloge-tour', 'hotel', 'route', "rue de l'Horloge"),
+    ('hotel', 'horloge-e', 'route', "rue de l'Horloge"), ('horloge-e', 'bd-horloge', 'route', "rue de l'Horloge"),
+    ('bd-n', 'bd-horloge', 'route', 'boulevard de la Mirande'), ('bd-n', 'maison-tramways', 'rue', 'devant la maison des Tramways'),
+    ('bd-horloge', 'bd-arret', 'route', 'boulevard de la Mirande'),
+    ('bd-arret', 'arret-gare', 'rue', "traversée vers l'arrêt « Gare », au pied de la rampe"),
+    ('bd-arret', 'bd-voyageurs', 'route', 'boulevard de la Mirande'),
+    ('bd-voyageurs', 'depot-trams', 'rue', 'traversée vers le dépôt des trams'),
+    ('bd-voyageurs', 'bd-terminus', 'route', 'boulevard de la Mirande'), ('bd-terminus', 'bd-s', 'route', 'boulevard de la Mirande'),
+    ('place-se', 'voyageurs-e', 'route', 'rue des Voyageurs'), ('lamp-voyageurs', 'place-se', 'route', 'rue des Voyageurs'),
+    ('voyageurs-e', 'bd-voyageurs', 'route', 'rue des Voyageurs'), ('horloge-e', 'voyageurs-e', 'route', 'rue du Buffet'),
+    ('voyageurs-e', 'buffet-s', 'route', 'rue du Buffet'), ('buffet-s', 'terminus-buffet', 'route', 'rue du Buffet'),
+    ('compagnie-o', 'siege', 'route', 'rue de la Compagnie'), ('siege', 'aig-n', 'route', 'rue de la Compagnie'),
+    ('aig-n', 'compagnie-coude', 'route', 'rue de la Compagnie'), ('compagnie-coude', 'comp-349', 'route', 'rue de la Compagnie'),
+    ('comp-349', 'comp-373', 'route', 'rue de la Compagnie'), ('comp-373', 'comp-terminus', 'route', 'rue de la Compagnie'),
+    ('aig-n', 'aig-373', 'route', 'rue des Aiguilleurs'), ('aig-373', 'aig-terminus', 'route', 'rue des Aiguilleurs'),
+    ('aig-terminus', 'aig-s', 'route', 'rue des Aiguilleurs'), ('lamp-n', 'lamp-voyageurs', 'route', 'rue de la Lampisterie'),
+    ('lamp-voyageurs', 'lamp-404', 'route', 'rue de la Lampisterie'), ('lamp-404', 'lamp-terminus', 'route', 'rue de la Lampisterie'),
+    ('lamp-terminus', 'lamp-s', 'route', 'rue de la Lampisterie'), ('terminus-o', 'terminus-24', 'route', 'rue du Terminus'),
+    ('terminus-24', 'aig-terminus', 'route', 'rue du Terminus'), ('aig-terminus', 'comp-terminus', 'route', 'rue du Terminus'),
+    ('comp-terminus', 'lamp-terminus', 'route', 'rue du Terminus'), ('lamp-terminus', 'terminus-buffet', 'route', 'rue du Terminus'),
+    ('terminus-buffet', 'bd-terminus', 'route', 'rue du Terminus'), ('bd-terminus', 'terminus-e', 'route', 'rue du Terminus'),
+]
+RAISON_VOIE = {
+    '9': "la voie de banlieue de l'ouest: la rame de 6 h 31 s'arrête le long du quai 9; à l'ouest elle passe au nord du siège",
+    '9 bis': "l'impasse qui double la voie 9 et finit contre la cour du siège (heurtoir en x 48,5): l'autorail d'Aubrune, venu de l'est, y entre par l'aiguillage de x 106,7 sans rebrousser",
+    '10': "impasse de banlieue de l'est: heurtoir à l'ouest (x 218), au bout du quai 9; on y entre par l'est",
+    '11': "impasse de banlieue de l'est: heurtoir à l'ouest (x 218), au bout du quai 9; on y entre par l'est",
+}
+RAISON_QUAI = {
+    'quai-9bis': 'le dernier quai, tout au bout, derrière la consigne: 47 m (recommandation du directeur artistique); une grille le sépare de la rue de la Compagnie',
+    'quai-9': "le quai latéral de la voie 9, contre le hall (relecture B2): la rame de banlieue de 6 h 31 (80 m) s'y arrête, ses voyageurs entrent dans le hall sans traverser de voie",
+    'quai-9-tete': 'la tête du quai 9, entre la consigne et le quai 9 bis: on passe du petit quai au grand sans traverser de voie',
+    'quai-7-8': 'quai en îlot des voies 7 et 8 (7,5 m), desservi par le passage sous les voies; hors jeu dans le prototype',
+    'quai-10-11': "quai en îlot des voies 10 et 11 (impasses de banlieue de l'est); sa tête rejoint le bout du quai 9",
+}
+NOEUD_QUAI = {'quai-9bis': 'quai', 'quai-9': 'quai-9', 'quai-9-tete': 'tete-quais', 'quai-7-8': 'quai-9', 'quai-10-11': 'quai-9-e'}
+
+
+def _ecrire_liste(chemin_f, entete, cle, elems, suite):
+    """Un élément par ligne (convention de donnees-src)."""
+    lignes = ['{', ' "schema": 1,'] + ['%s,' % e for e in entete]
+    if isinstance(elems, list):
+        lignes.append(' "%s": [' % cle)
+        lignes += ['  ' + json.dumps(e, ensure_ascii=False) + (',' if i < len(elems) - 1 else '') for i, e in enumerate(elems)]
+        lignes.append(' ]' + (',' if suite else ''))
+    else:
+        items = list(elems.items())
+        lignes.append(' "%s": {' % cle)
+        lignes += ['  %s: %s%s' % (json.dumps(k, ensure_ascii=False), json.dumps(v, ensure_ascii=False), ',' if i < len(items) - 1 else '')
+                   for i, (k, v) in enumerate(items)]
+        lignes.append(' }' + (',' if suite else ''))
+    for i, (k, v) in enumerate(suite):
+        fin = ',' if i < len(suite) - 1 else ''
+        if isinstance(v, list) and v and isinstance(v[0], dict):
+            lignes.append(' %s: [' % json.dumps(k, ensure_ascii=False))
+            lignes += ['  ' + json.dumps(e, ensure_ascii=False) + (',' if j < len(v) - 1 else '') for j, e in enumerate(v)]
+            lignes.append(' ]' + fin)
+        else:
+            lignes.append(' %s: %s%s' % (json.dumps(k, ensure_ascii=False), json.dumps(v, ensure_ascii=False), fin))
+    lignes.append('}')
+    with open(chemin_f, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(lignes) + '\n')
+
+
+def exporter_prototype():
+    dehors = os.path.join(JEU, 'donnees-src', 'lieux', 'hautefonte', 'plan', 'dehors')
+    pn = dict(PROTO_NOEUDS)
+    pa = list(PROTO_ARETES)
+    rue_noeuds = [k for k, v in pn.items() if v[1] == 'G' and v[2] is None]
+    bats = []
+
+    def plus_proche(p):
+        return min(rue_noeuds, key=lambda k: dist(pn[k][0], p))
+
+    def ajouter(bid, nom, r, porte, noeud, qui, raison, gab, interieur=None):
+        rr = _clip_rect(r)
+        if rr is None:
+            return
+        bats.append({'id': bid, 'nom': nom, 'rect': rr, 'porte': _lieu(porte) if porte else None, 'noeud': noeud,
+                     'qui': qui, 'raison': raison, 'acte': 1, 'ancien': None, 'interieur': interieur, 'sur_rail': None,
+                     'gabarit': gab})
+
+    ajouter('siege', "l'Hôtel de la Compagnie (siège)", (8, 281, 37, 39), (40, 320), 'siege',
+            'Compagnie: guichet des badges, archives, bureau 512',
+            "dans la fourche entre la voie 9 (banlieue de l'ouest) et l'impasse 9 bis, au nord-ouest du quai pour ne pas le cacher à la caméra; porte au sud sur la rue de la Compagnie (14 m), vue par la caméra",
+            {'base': 'immeuble', 'niveaux': 10, 'corniche': 36, 'note': '10 niveaux, 36 m; cour intérieure de 13 x 15 m; potence et escalier de secours de fonte sur la façade est, au droit du heurtoir'})
+    ajouter('tour-horloge', "la tour de l'Horloge", (156, 326, 10, 18), (161, 344), 'horloge-tour', 'personne (carillon)',
+            "accolée au bout est du hall, à l'angle nord-est de la place: elle domine la place sans la cacher (la caméra la voit de dos); porte de service au sud, sur la rue de l'Horloge",
+            {'base': 'tour', 'corniche': 50, 'note': '50 m, cadrans sur les quatre faces; repère par le carillon et l\'ombre (10, ruse 7)'})
+    pn['objets-trouves'] = ((155.5, 321), 'G', 'le guichet des objets trouvés, au bout est du hall')
+    pa.append(('objets-trouves', 'hall', 'rue', 'hall de la Gare Centrale'))
+    ajouter('objets-trouves', 'les objets trouvés', (156, 316, 10, 10), (156, 321), 'objets-trouves', 'Compagnie (objets trouvés)',
+            "le bout est du hall, entre la verrière et l'hôtel des Voyageurs: le guichet ouvre sur le hall",
+            _gabarit_txt(1, 'un niveau au pied de la tour, guichet sur le hall'))
+    ajouter('brasserie', 'la Brasserie du Terminus', (146, 356, 30, 28), (146, 370), 'brasserie', 'brasserie (Midi pile)',
+            "en face de la gare, sur la face est de la place: porte et terrasse regardent l'ouest, donc la caméra et le hall; corps nord de 4 niveaux sur la rue de l'Horloge (il ne cache pas la rue), corps sud de 6 niveaux sur la rue des Voyageurs",
+            {'base': 'immeuble', 'niveaux': 6, 'corniche': hauteur(6), 'note': 'deux corps adossés de 14 m: nord 4 niveaux, sud 6 niveaux; la salle de 24 x 14 m tient dans le corps nord'},
+            'salle de 8 tables (32 couverts), passe-plat, cuisine, réserve: 24 x 14 m au rez-de-chaussée')
+    ajouter('kiosque', 'le kiosque de Nanou', (134, 366, 4, 4), (134, 368), 'kiosque', 'Nanou (journaux)',
+            "au sud-est de la porte du hall, sur le chemin de tous ceux qui sortent; guichet à l'ouest, vers la place et la caméra",
+            {'base': 'kiosque', 'note': 'kiosque à journaux de 4 x 4 m, toit en pavillon'})
+    for q in QUAIS_GARE:
+        if q['id'] in RAISON_QUAI:
+            ajouter(q['id'], 'le ' + q['nom'], q['rect'], None, NOEUD_QUAI[q['id']], 'voyageurs', RAISON_QUAI[q['id']],
+                    {'base': 'quai', 'note': 'plate-forme de 0,55 m, bordure de pierre côté voie'})
+    ajouter('arret-gare', "l'arrêt « Gare » (lignes A et B)", QUAIS_TRAM['Gare'], None, 'arret-gare', 'tram',
+            'au pied de la rampe du viaduc de la Mirande (relecture I5: 41 m de rampe dans la moitié est du boulevard, puis le viaduc; 9,3 % au plus), côté est, contre le dépôt des trams',
+            {'base': 'quai', 'note': 'quai de tram de 16 m, abri à venir'})
+    pn['rampe-pied'] = ((204, 357.5), 'G', 'le pied de la rampe du tram: les voies montent vers le viaduc, les piétons passent au sud')
+    pa.append(('rampe-pied', 'bd-arret', 'rue', 'pied de la rampe du tram'))
+    ajouter('rampe-tram', 'la rampe du viaduc de la Mirande', RAMPE_BD, (204, 357), 'rampe-pied', 'tram',
+            "le tram monte de l'arrêt au viaduc qui enjambe les voies et la Mirande: 41 m dans la moitié est du boulevard, murs de 0 à 3,8 m; on passe au sud de son pied",
+            {'base': 'immeuble', 'niveaux': 1, 'corniche': 3.8, 'note': 'rampe à deux voies entre deux murs, 0 m au sud (y 357) à 3,8 m au nord (y 316), puis le viaduc; volume plein en attendant le modèle de rampe (la « porte » sud est le pied de la rampe)'})
+    ajouter('depot-trams', 'le dépôt des trams', (212, 362, 25, 51), (212, 386), 'depot-trams', 'tram',
+            "contre l'arrêt, entre le boulevard et le quai de la Mirande; sa voie part de la ligne au sud de l'arrêt (aiguillage à y 378) et entre par la porte ouest; seule sa moitié ouest est dans le prototype",
+            _gabarit_txt(2, 'halle de remisage à deux niveaux, grande porte sur le boulevard'))
+    for il in ILOTS:
+        if il['z'] != 'gare' or il['id'] == 'brasserie':
+            continue
+        pc = porte_cochere(il)
+        for r, nv, f in CORPS[il['id']]:
+            if _clip_rect(r) is None:
+                continue
+            porte = None
+            if pc:
+                (px, py), pf, prue = pc
+                dedans = (px + {'o': 0.5, 'e': -0.5}.get(pf, 0), py + {'n': 0.5, 's': -0.5}.get(pf, 0))
+                if dans_rect(dedans, r) and _clip_rect((px - 0.1, py - 0.1, 0.2, 0.2)):
+                    porte = (px, py)
+            if porte:
+                nid, txt, face = 'porte-' + il['id'], "la porte cochère de l'îlot, au bord du trottoir: la cour est derrière", pf
+                nom_arete = 'porte cochère, %s' % prue
+            else:
+                # porte d'immeuble au milieu de la face extérieure du corps (dans le cadre du prototype)
+                c = _clip_rect(r)
+                cx0, cy0, cw, ch = c[0], c[1] + LIEU_DY, c[2], c[3]
+                milieux = {'n': (cx0 + cw / 2, cy0), 's': (cx0 + cw / 2, cy0 + ch), 'o': (cx0, cy0 + ch / 2),
+                           'e': (cx0 + cw, cy0 + ch / 2)}
+                dehors_ = {'n': (0, -1.5), 's': (0, 1.5), 'o': (-1.5, 0), 'e': (1.5, 0)}
+                ordre = [f if f in milieux else 'e'] + ['s', 'o', 'n', 'e']
+                face = next((fc for fc in ordre if sur_rue((milieux[fc][0] + dehors_[fc][0], milieux[fc][1] + dehors_[fc][1]))
+                             and not any(dans_rect((milieux[fc][0] + dehors_[fc][0], milieux[fc][1] + dehors_[fc][1]), rr_)
+                                         for _, rr_ in batiments_rects())), ordre[0])
+                porte = milieux[face]
+                nid, txt = 'porte-%s-%s' % (il['id'], f), "la porte d'immeuble, au bord du trottoir"
+                nom_arete = "porte d'immeuble"
+            pos = (porte[0] + {'o': -0.5, 'e': 0.5}.get(face, 0), porte[1] + {'n': -0.5, 's': 0.5}.get(face, 0))
+            obstacles = [b_[2] for b_ in REPERES] + [rr_ for il_ in ILOTS for rr_, _, _ in CORPS[il_['id']]]
+            libres = [k for k in rue_noeuds if not any(
+                dans_rect((pos[0] + (pn[k][0][0] - pos[0]) * t / 20, pos[1] + (pn[k][0][1] - pos[1]) * t / 20), o_, 0.2)
+                for t in range(1, 20) for o_ in obstacles)]
+            noeud = min(libres or rue_noeuds, key=lambda k: dist(pn[k][0], pos))
+            pn[nid] = (pos, 'G', txt)
+            pa.append((nid, noeud, 'rue', nom_arete))
+            noeud = nid
+            nom = '%s, corps %s' % (il['nom'] if 'nom' in il else 'îlot ' + il['id'].split('-', 1)[-1].replace('-', ' '), NOM_FACE.get(f, f))
+            if il['id'] == 'cite':
+                raison = ("la Cité des cheminots, corps %s (%d niveaux): 6 niveaux sur la rue de la Lampisterie et la tour d'angle "
+                          "nord-ouest qui porte le balcon du cinquième, 4 sur la rue du Terminus pour ne pas la cacher; la cour au milieu" % (NOM_FACE[f], nv))
+            else:
+                raison = ("corps %s de l'îlot, %d niveaux (relecture B1): les faces nord et est d'un îlot restent basses parce qu'elles "
+                          "cachent la rue à la caméra, les faces sud et ouest, vues de face, portent la hauteur de la ville" % (NOM_FACE.get(f, f), nv))
+            cour = COURS[il['id']]
+            ajouter('%s-%s' % (il['id'], f), nom, r, porte, noeud,
+                    'logements, commerces au rez-de-chaussée' if il.get('rdc') == 'commerces' else 'logements', raison,
+                    _gabarit_txt(nv, 'corps de 14 m de profondeur au plus; rez-de-chaussée de 4,2 m, étages de 3,2 m'
+                                 + ('; cour de %d x %d m derrière' % (cour[2], cour[3]) if cour else '')))
+    rails = []
+    for v in VOIES:
+        lp = _clip_ligne(v['pts'])
+        if len(lp) >= 2 and max(q[1] for q in lp) > 0.5:     # une voie posée sur le bord nord du cadre reste dehors
+            rails.append({'id': 'voie-' + v['id'].replace(' ', ''), 'nom': v['nom'], 'pts': lp,
+                          'raison': RAISON_VOIE.get(v['id'], 'voie du faisceau de la Gare Centrale (relecture B2: voies par paires à 4,5 m, quai en îlot de 7,5 m entre deux paires)')})
+    parcelles = [{'nom': 'place de la Gare', 'rect': _clip_rect((96, 344, 50, 40)), 'couleur': '#D9CCAF', 'nature': 'place'},
+                 {'nom': 'hall', 'rect': _clip_rect((96, 316, 60, 28)), 'couleur': '#C9D3D6', 'nature': 'quai'}]
+    for r in RUES_SOL:
+        if r['c'] not in ('rue', 'secondaire', 'boulevard', 'quai'):
+            continue
+        tr = 3 if r['l'] >= 12 else 2
+        ch = r['l'] - 2 * tr
+        for a, b in zip(r['pts'], r['pts'][1:]):
+            rect = ((min(a[0], b[0]), a[1] - ch / 2, abs(b[0] - a[0]), ch) if a[1] == b[1]
+                    else (a[0] - ch / 2, min(a[1], b[1]), ch, abs(b[1] - a[1])))
+            rr = _clip_rect(rect)
+            if rr:
+                parcelles.append({'nom': 'chaussée ' + ('de la ' if r['nom'].startswith('rue') else 'du ') + r['nom'],
+                                  'rect': rr, 'couleur': '#BDB3A3' if r['c'] == 'boulevard' else '#CEC5B5', 'nature': 'route'})
+    sols_suite = [('par_zone', {'E': 'voie', 'Q': 'cour', 'G': 'place'}),
+                  ('par_chemin', {'route': 'paves', 'rue': 'paves', 'chemin': 'dalles', 'sentier': 'dalles', 'voie': 'ballast', 'interieur': 'pierre'}),
+                  ('par_parcelle', {p_['nom']: ('paves' if p_['nom'] == 'place de la Gare' else 'dalles' if p_['nom'] == 'hall' else 'paves-gris')
+                                    for p_ in parcelles}),
+                  ('rects', [])]
+    zones = {
+        'E': {'nom': "L'emprise des voies (hors prototype)", 'acte': 9, 'couleur': '#C9C2B4',
+              'poly': [[0, 0], [224, 0], [224, 36], [218, 36], [218, 21.75], [108, 21.75], [108, 26], [96, 26], [96, 29],
+                       [48.5, 29], [48.5, 1], [45, 1], [45, 40], [0, 40]]},
+        'Q': {'nom': 'Le quai 9 bis, le quai 9 et la cour du siège', 'acte': 1, 'couleur': '#D8CBB0',
+              'poly': [[45, 1], [48.5, 1], [48.5, 29], [96, 29], [96, 26], [108, 26], [108, 21.75], [218, 21.75], [218, 36],
+                       [96, 36], [96, 34], [48.5, 34], [48.5, 39], [45, 39]]},
+        'G': {'nom': 'La Gare: le hall, la place, les rues', 'acte': 1, 'couleur': '#E8D9B5',
+              'poly': [[0, 40], [45, 40], [45, 39], [48.5, 39], [48.5, 34], [96, 34], [96, 36], [224, 36], [224, 168], [0, 168]]}}
+    bordures = {'habillages': {'cloture': 'grille de la Compagnie (quai 9 bis, quai 9, cour du siège, emprise des voies) ou palissade de chantier de Belair Promotion au bout des rues: on voit au travers, on ne passe pas'},
+                'defaut': 'cloture', 'regle': {'E|Q': 'cloture', 'E|G': 'cloture', 'E|bord': 'cloture', 'Q|E': 'cloture', 'G|E': 'cloture',
+                                               'Q|hors': 'cloture', 'Q|bord': 'cloture', 'G|hors': 'cloture', 'G|bord': 'cloture'}, 'exceptions': []}
+    arbres = [{'id': 'tilleul-bd-o-%d' % int(y - LIEU_DY), 'type': 'tilleul', 'x': 189.5, 'y': y - LIEU_DY,
+               'pourquoi': "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir ouest, entre le boulevard et la contre-allée du Buffet; la rangée est cède la place au tram et à sa rampe (plan v2)"}
+              for y in ARBRES_BD if LIEU_CADRE[1] < y < LIEU_CADRE[1] + LIEU_CADRE[3]]
+    points = [
+        {'id': 'arrivee-9bis', 'nom': "quai 9 bis, descente de l'autorail", 'type': 'histoire', 'noeud': 'descente', 'x': 52, 'y': 31.5, 'acte': 1},
+        {'id': 'consigne', 'nom': 'la consigne (coffre commun)', 'type': 'service', 'noeud': 'tete-quais', 'x': 104, 'y': 37.5, 'acte': 1},
+        {'id': 'kiosque', 'nom': 'le kiosque de Nanou', 'type': 'commerce', 'noeud': 'kiosque', 'x': 131.5, 'y': 88, 'acte': 1},
+        {'id': 'boite-jaune', 'nom': 'la boîte aux lettres jaune (matin)', 'type': 'histoire', 'noeud': 'boite-jaune', 'x': 99.5, 'y': 70.5, 'acte': 1},
+        {'id': 'guichet-badges', 'nom': 'le guichet des badges (siège)', 'type': 'histoire', 'noeud': 'siege', 'x': 40, 'y': 42, 'acte': 1},
+        {'id': 'brasserie', 'nom': 'la Brasserie du Terminus', 'type': 'commerce', 'noeud': 'brasserie', 'x': 143, 'y': 90, 'acte': 1},
+        {'id': 'arret-gare', 'nom': "l'arrêt « Gare »", 'type': 'service', 'noeud': 'arret-gare', 'x': 208.5, 'y': 86, 'acte': 1}]
+    reperes_liste = [{'id': 'tour-horloge', 'nom': "la tour de l'Horloge", 'x': 161, 'y': 55, 'h': 50, 'nature': 'clocher',
+                      'raison': "repère de la Gare: 50 m, accolée au hall; elle se lit par le carillon, l'ombre et la carte plus que par l'image (10, ruse 7)"}]
+    noeuds = {}
+    for k, ((x, y), z, imp) in pn.items():
+        d = {'x': round(x, 2), 'y': round(y - LIEU_DY, 2), 'zone': z}
+        if imp:
+            d['impasse'] = imp
+        noeuds[k] = d
+    aretes = [{'a': a, 'b': b, 'classe': c, 'nom': n, 'verrou': None} for a, b, c, n in pa]
+    J = os.path.join
+    _ecrire_liste(J(dehors, 'batiments.json'), [], 'batiments', bats, [])
+    _ecrire_liste(J(dehors, 'eau-et-rail.json'), [' "eaux": []', ' "plans_eau": []'], 'rails', rails, [('ouvrages', [])])
+    _ecrire_liste(J(dehors, 'sols.json'), [], 'parcelles', parcelles, sols_suite)
+    _ecrire_liste(J(dehors, 'nature.json'), [' "vegetation": []'], 'arbres', arbres,
+                  [('ressources', []), ('type_ressource', {'fouille': 'point-de-fouille', 'bois': 'branches'}), ('peche_lieu', [])])
+    _ecrire_liste(J(dehors, 'reperes.json'), [' "reperes": [%s]' % ', '.join(json.dumps(r_, ensure_ascii=False) for r_ in reperes_liste)],
+                  'points_interet', points, [('points_nommes', [])])
+    _ecrire_liste(J(dehors, 'zones.json'), [], 'zones', zones, [('bordures', bordures)])
+    _ecrire_liste(J(dehors, 'chemins.json'), [], 'noeuds', noeuds, [('aretes', aretes), ('verrous', {})])
+    print('prototype écrit: %d bâtiments, %d voies, %d parcelles, %d nœuds, %d arêtes' % (
+        len(bats), len(rails), len(parcelles), len(noeuds), len(aretes)))
+
 
 def main():
     err = controler()
@@ -1332,6 +2465,8 @@ def main():
         f.write(s2)
     if os.path.exists(os.path.join(ICI, 'plan.md')):
         injecter(tableaux(m))
+    if '--prototype' in sys.argv:
+        exporter_prototype()
     for e in err:
         print('ERREUR', e)
     for c in e1.conflits:

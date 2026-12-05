@@ -1823,6 +1823,7 @@ window.atelierPilote = {
       : {
           appels: stats.calls,
           triangles: stats.triangles,
+          programmes: stats.programs,
           tuiles: stats.tiles?.loaded ?? 0,
           pret: stats.warm,
         };

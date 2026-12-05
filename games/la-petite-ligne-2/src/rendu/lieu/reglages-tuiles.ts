@@ -186,6 +186,12 @@ export const GROUND_LOOKS: Readonly<Record<string, GroundLook>> = {
   batiment: { color: '#a59b8c', surface: 'pave' },
   quai: { color: '#cfc4b0', surface: 'pave' },
   lisiere: { color: '#7d9c52', surface: 'herbe' },
+  // Habillages de lisière du plan (grille, mur, clôture): même pied d'herbe que la haie.
+  'lisiere-grille': { color: '#7d9c52', surface: 'herbe' },
+  'lisiere-mur': { color: '#7d9c52', surface: 'herbe' },
+  'lisiere-cloture': { color: '#7d9c52', surface: 'herbe' },
+  // Trottoir d'une rue large (`trottoir` d'une arête du plan): dalle claire, un cran plus claire que la rue.
+  trottoir: { color: '#cfc2a8', surface: 'pave', verge: 0.9 },
   greve: { color: '#d8c79a', surface: 'sable' },
   // Natures de la légende d'Aubrune qui ne sont pas de l'herbe: le carré de terre d'un potager,
   // la vase et les galets d'un bord d'eau.

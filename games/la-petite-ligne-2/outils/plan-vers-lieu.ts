@@ -35,7 +35,24 @@ const PlanSchema = v.looseObject({
   ),
   noeuds: v.record(v.string(), v.looseObject({ x: Num, y: Num, zone: v.string() })),
   aretes: v.array(
-    v.looseObject({ a: v.string(), b: v.string(), classe: v.string(), nom: Name, verrou: Name }),
+    v.looseObject({
+      a: v.string(),
+      b: v.string(),
+      classe: v.string(),
+      nom: Name,
+      verrou: Name,
+      largeur: v.optional(Num),
+      trottoir: v.optional(Num),
+    }),
+  ),
+  habillages_rendus: v.optional(v.array(v.string())),
+  bordures: v.optional(
+    v.record(
+      v.string(),
+      v.array(
+        v.looseObject({ de: v.tuple([Num, Num]), a: v.tuple([Num, Num]), habillage: v.string() }),
+      ),
+    ),
   ),
   verrous: v.record(
     v.string(),
@@ -70,6 +87,8 @@ const PlanSchema = v.looseObject({
       porte: v.nullable(Pt),
       noeud: v.string(),
       interieur: Name,
+      /** Immeuble de ville: la forme posée par le composeur (`ville`), validée par la carte du jeu. */
+      gabarit: v.optional(v.looseObject({ ville: v.optional(v.looseObject({})) })),
       /** États du modèle, condition déjà résolue par le composeur (`when`). */
       etats: v.optional(v.array(v.looseObject({ etat: v.string(), when: v.array(v.unknown()) }))),
       fumee: v.optional(
@@ -121,6 +140,10 @@ const PATH_WIDTH: Readonly<Record<string, number>> = {
   voie: 3,
   interieur: 3,
 };
+/** Habillages de lisière que la carte sait dessiner en volumes (nature `lisiere-<nom>`, `RUN_SORTS`). */
+const DRESSINGS: readonly string[] = ['grille', 'mur', 'cloture'];
+/** Distance maximale (m) entre une case de lisière et le tronçon de bordure qui la déclare. */
+const DRESSING_REACH = 6;
 /** Demi-largeur du ballast autour d'un rail (m). */
 const RAIL_HALF_WIDTH = 1.5;
 /** Ouvrages qu'on ne franchit pas à pied. */
@@ -149,6 +172,50 @@ type Ground = (typeof LEGEND)[number];
 const CODE = Object.fromEntries(LEGEND.map((name, i) => [name, i])) as Record<Ground, number>;
 /** Ce qui bloque la marche. Un verrou fermé bloque en plus (son rectangle, dans `locks`). */
 const SOLID = new Set<number>([CODE['hors-jeu'], CODE.eau, CODE.batiment, CODE.lisiere]);
+
+/**
+ * Habillage déclaré de chaque case de lisière (`habillages_rendus` du plan): la case prend la
+ * nature `lisiere-<habillage>` du tronçon de bordure le plus proche (à `DRESSING_REACH` m au
+ * plus), que le rendu dessine en grille, mur ou clôture. Sans `habillages_rendus`, ou pour une case
+ * dont l'habillage n'est pas de la liste, la lisière reste une haie.
+ */
+function dressLisieres(
+  plan: Plan,
+  ground: Uint8Array,
+  W: number,
+  H: number,
+  codeOf: (name: string) => number,
+  solid: Set<number>,
+): void {
+  const wanted = plan.habillages_rendus ?? [];
+  if (wanted.length === 0) return;
+  const unknown = wanted.filter((name) => !DRESSINGS.includes(name));
+  if (unknown.length > 0)
+    throw new Error(
+      `habillages_rendus: « ${unknown.join(', ')} » inconnu (grille, mur ou cloture)`,
+    );
+  const pieces = Object.values(plan.bordures ?? {})
+    .flat()
+    .filter((b) => wanted.includes(b.habillage));
+  if (pieces.length === 0) return;
+  const all = Object.values(plan.bordures ?? {}).flat();
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x;
+      if (ground[i] !== CODE.lisiere) continue;
+      let best: { habillage: string; d: number } | null = null;
+      for (const b of all) {
+        const d = distToSegment(x + 0.5, y + 0.5, b.de[0], b.de[1], b.a[0], b.a[1]);
+        if (d <= DRESSING_REACH && (best === null || d < best.d))
+          best = { habillage: b.habillage, d };
+      }
+      if (best !== null && wanted.includes(best.habillage)) {
+        const code = codeOf(`lisiere-${best.habillage}`);
+        solid.add(code);
+        ground[i] = code;
+      }
+    }
+}
 
 // ---- Géométrie ----
 
@@ -608,8 +675,13 @@ export function planToMap(
     if (node === undefined) throw new Error(`arête vers un nœud inconnu: ${id}`);
     return [node.x, node.y];
   };
+  const widthOf = (e: { classe: string; largeur?: number | undefined }): number =>
+    e.largeur ?? PATH_WIDTH[e.classe] ?? 2;
+  const sidewalk = new Uint8Array(n);
   for (const e of plan.aretes) {
-    const width = PATH_WIDTH[e.classe] ?? 2;
+    const width = widthOf(e);
+    if (e.trottoir !== undefined && e.trottoir > 0)
+      grid.stampSegment(nodeAt(e.a), nodeAt(e.b), width / 2 + e.trottoir, (i) => (sidewalk[i] = 1));
     // Classe inconnue du terrain (et le tunnel, classé « intérieur » par le plan): dessinée en chemin ou en voie.
     const known = LEGEND.find((name) => name === e.classe);
     const code =
@@ -627,7 +699,7 @@ export function planToMap(
   for (const e of plan.aretes) {
     const act = actOfNode(e.a);
     if (act === 0 || act !== actOfNode(e.b)) continue;
-    grid.stampSegment(nodeAt(e.a), nodeAt(e.b), (PATH_WIDTH[e.classe] ?? 2) / 2, (i) => {
+    grid.stampSegment(nodeAt(e.a), nodeAt(e.b), widthOf(e) / 2, (i) => {
       if (Math.floor(i / W) < H) actOf[i] = act;
     });
   }
@@ -651,6 +723,14 @@ export function planToMap(
     grid.stampRect(px, py, pw, ph, (i) => (field[i] = code));
   }
 
+  // Natures ajoutées au bout de la légende à la demande (les 14 premières ne bougent pas).
+  const codeOf = (name: string): number => {
+    const known = legend.indexOf(name);
+    if (known >= 0) return known;
+    legend.push(name);
+    return legend.length - 1;
+  };
+  const sidewalkCode = sidewalk.includes(1) ? codeOf('trottoir') : -1;
   const ground = new Uint8Array(n);
   for (let i = 0; i < n; i++) {
     const y = Math.floor(i / W);
@@ -664,6 +744,7 @@ export function planToMap(
     else if (water[i] === 1) g = CODE.eau;
     else if (rail[i] === 1) g = CODE.voie;
     else if (building[i] === 2) g = CODE.quai;
+    else if (sidewalk[i] === 1 && sidewalkCode >= 0) g = sidewalkCode;
     else if ((field[i] ?? 0) !== 0) g = field[i] ?? CODE.champ;
     else g = CODE.herbe;
     ground[i] = g;
@@ -744,7 +825,10 @@ export function planToMap(
       if (lower) ground[i] = CODE.lisiere;
     }
 
-  const solidAt = (i: number): boolean => SOLID.has(ground[i] ?? 0);
+  const solid = new Set(SOLID);
+  dressLisieres(plan, ground, W, H, codeOf, solid);
+
+  const solidAt = (i: number): boolean => solid.has(ground[i] ?? 0);
   const blocked = rectsOf(solidAt, W, height);
   // Mur entre le dehors et l'annexe des intérieurs.
   if (options.annex > 0) blocked.push({ x: 0, y: H, w: W, h: 1 });
@@ -855,6 +939,7 @@ export function planToMap(
           rect: { x: b.rect[0], y: b.rect[1], w: b.rect[2], h: b.rect[3] },
           door: b.porte === null ? null : { x: b.porte[0], y: b.porte[1] },
           interior: b.interieur === null ? null : gameId(b.id),
+          ...(b.gabarit?.ville === undefined ? {} : { form: b.gabarit.ville }),
           ...(b.etats === undefined
             ? {}
             : { states: b.etats.map((e) => ({ when: e.when, state: e.etat })) }),

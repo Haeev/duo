@@ -196,6 +196,27 @@ describe('files de modules', () => {
       expect(under(volume.x, volume.y), volume.id).toBe(false);
   });
 
+  it('habillages déclarés: grille, mur et clôture se posent, chacun avec son module', () => {
+    const names = ['herbe', 'lisiere', 'lisiere-grille', 'lisiere-mur', 'lisiere-cloture'];
+    const cells = new Uint8Array(8 * 5);
+    // Quatre rangées de cinq cases: haie, grille, mur, clôture (la première rangée reste en herbe).
+    for (let row = 1; row <= 4; row++) for (let x = 1; x <= 5; x++) cells[row * 8 + x] = row;
+    const small = {
+      width: 8,
+      height: 5,
+      names,
+      looks: names.map(() => ({ color: '#000000', surface: 'herbe' as const })),
+      cells,
+      wild: new Uint8Array(40),
+    };
+    const sorts = new Map<string, string>();
+    for (const cell of layRuns(small).cells.values()) sorts.set(cell.sort, cell.model);
+    expect([...sorts.keys()].sort()).toEqual(['cloture', 'grille', 'haie', 'mur']);
+    expect(sorts.get('mur')).toBe('low-stone-wall');
+    expect(sorts.get('grille')).toBe('fence');
+    expect(RUN_SORTS.grille?.scale?.up).toBeGreaterThan(1.5);
+  });
+
   it('gabarit: une sorte de file factice s’ajoute par une entrée de données', () => {
     const manifest: DecorManifest = {
       ...DECOR_MANIFEST,

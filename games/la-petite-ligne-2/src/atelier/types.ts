@@ -675,6 +675,8 @@ export type ImageFormat = 'png' | 'webp';
 export interface EngineReport {
   readonly appels: number;
   readonly triangles: number;
+  /** Programmes compilés par le moteur (`renderer.info.programs`). */
+  readonly programmes: number;
   readonly tuiles: number;
   readonly pret: boolean;
 }

@@ -77,6 +77,27 @@ export const RUN_SORTS: Readonly<Record<string, RunSort>> = {
     ],
     crest: { amount: 0.28, span: 1.9 },
   },
+  // Habillages déclarés par le plan (`habillages_rendus`, nature `lisiere-<nom>`): formes de
+  // prototype faites des modules livrés, en attendant des modèles à eux (artiste 3D).
+  grille: {
+    pourquoi:
+      'la grille de fer d’une emprise (quai, cour, voies): la barrière livrée, relevée à 1,9 m; on voit au travers, on ne passe pas',
+    on: ['lisiere-grille'],
+    modules: [{ model: 'fence', links: ['w', 'e'] }],
+    scale: { across: 1, up: 1.7 },
+  },
+  mur: {
+    pourquoi:
+      'un mur plein de 2,2 m (le muret livré, relevé): il ferme la vue autant que le passage',
+    on: ['lisiere-mur'],
+    modules: [{ model: 'low-stone-wall', links: ['w', 'e'] }],
+    scale: { across: 1, up: 2.2 },
+  },
+  cloture: {
+    pourquoi: 'la clôture basse d’une propriété ou d’un chantier: la barrière livrée, à sa taille',
+    on: ['lisiere-cloture'],
+    modules: [{ model: 'fence', links: ['w', 'e'] }],
+  },
   rang: {
     pourquoi:
       'les rangs nord-sud du labour, sur la crête d’un billon sur deux (on marche dans le creux), assez fournis pour se lire de la caméra de jeu',

@@ -78,6 +78,11 @@ export const ZonesSchema = v.strictObject({
     /** Les habillages possibles, chacun avec son pourquoi. */
     habillages: v.record(Texte, Pourquoi),
     defaut: Texte,
+    /**
+     * Habillages que la carte dessine en volumes (`grille`, `mur`, `cloture`): la lisière qui les
+     * porte devient une nature `lisiere-<habillage>`. Absent: toute lisière est une haie (Aubrune).
+     */
+    rendus: v.exactOptional(v.array(Texte)),
     /** Habillage par paire « zone|voisin »; voisin: une zone, `hors` (décor) ou `bord` (bord de carte). */
     regle: v.record(Texte, Texte),
     /** Exceptions par position (milieu du tronçon strictement entre les bornes), dans l'ordre. */
@@ -171,6 +176,10 @@ export const CheminsSchema = v.strictObject({
       classe: Texte,
       nom: v.nullable(Texte),
       verrou: v.nullable(Id),
+      /** Largeur de la chaussée (m, 1 à 40); absente: celle de la classe (`PATH_WIDTH`). */
+      largeur: v.exactOptional(v.pipe(Num, v.minValue(1), v.maxValue(40))),
+      /** Trottoir de chaque côté de la chaussée (m, 0,5 à 6); absent: pas de trottoir. */
+      trottoir: v.exactOptional(v.pipe(Num, v.minValue(0.5), v.maxValue(6))),
     }),
   ),
   /** Verrous d'histoire: l'obstacle, ce qui le lève, l'objet posé et la phrase « pas encore ». */
@@ -270,7 +279,9 @@ export const BatimentsSchema = v.strictObject({
       /**
        * Gabarit du modèle: `base` vaut `fiche` quand le bâtiment a sa fiche
        * (`donnees/lieux/<lieu>/batiments/<id>.json`), sinon le nom d'un modèle à part. Largeur,
-       * profondeur et porte se calculent de l'emprise.
+       * profondeur et porte se calculent de l'emprise. `immeuble` avec `niveaux` et `corniche`
+       * (et, facultatifs, `toit` et `facades`): un immeuble de ville à façades peintes, contrôlé
+       * par `immeubles.ts` (gabarit commenté: `donnees-src/_gabarits/immeuble.jsonc`).
        */
       gabarit: v.objectWithRest({ base: Texte }, v.unknown()),
       /**

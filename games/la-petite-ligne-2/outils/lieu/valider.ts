@@ -13,6 +13,7 @@ import {
   type Interieur,
   type PlanSource,
 } from './schema.ts';
+import { fautesImmeuble } from './immeubles.ts';
 import type { Contexte } from './source.ts';
 
 /** Tolérance des comparaisons de longueurs (m). */
@@ -231,6 +232,7 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
     src.zones.bordures.defaut,
     ...Object.values(src.zones.bordures.regle),
     ...src.zones.bordures.exceptions.map((e) => e.habillage),
+    ...(src.zones.bordures.rendus ?? []),
   ])
     if (src.zones.bordures.habillages[habillage] === undefined)
       dire(`${FICHIERS.zones.chemin}: bordures: habillage inconnu « ${habillage} »`);
@@ -253,6 +255,8 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
       dire(
         `${batiments}: « ${b.id} »: gabarit « fiche » sans fiche donnees/lieux/${src.lieu.id}/batiments/${fiche}.json`,
       );
+    for (const faute of fautesImmeuble(b.gabarit))
+      dire(`${batiments}: « ${b.id} »: gabarit: ${faute}`);
     // États et fumée: une condition nommée connue, un état et un conduit que la fiche déclare.
     const habillage = ctx.habillages?.get(fiche);
     const condition = (quand: string, quoi: string): void => {

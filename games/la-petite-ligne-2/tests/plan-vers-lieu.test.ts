@@ -68,3 +68,77 @@ describe('plan vers lieu: ce que le rendu lit', () => {
     expect(old.rails).toEqual([]);
   });
 });
+
+describe('plan vers lieu: largeur des rues et habillage des lisières', () => {
+  interface Edge {
+    a: string;
+    b: string;
+    largeur?: number;
+    trottoir?: number;
+  }
+  interface Dressed {
+    aretes: Edge[];
+    habillages_rendus?: string[];
+  }
+  const untouched = (): void => undefined;
+
+  function converted(edit: (copy: Dressed) => void): ReturnType<typeof legendAndCells> {
+    const copy = structuredClone(plan) as unknown as Dressed;
+    edit(copy);
+    return legendAndCells(planToMap(copy, { place: 'aubrune', annex: 48 }).map);
+  }
+  function legendAndCells(raw: unknown): {
+    legend: string[];
+    at: (x: number, y: number) => string | undefined;
+  } {
+    const parsed = v.parse(MapSchema, JSON.parse(JSON.stringify(raw)));
+    const cells = decodeTerrain(parsed);
+    const legend = parsed.terrain?.legend ?? [];
+    return {
+      legend,
+      at: (x, y) => legend[cells?.[Math.floor(y) * parsed.width + Math.floor(x)] ?? 0],
+    };
+  }
+  const widen = (edit: Partial<Edge>) => (copy: Dressed) => {
+    const edge = copy.aretes.find((e) => e.a === 'gr7' && e.b === 'gr8');
+    if (edge === undefined) throw new Error('arête de la route absente');
+    Object.assign(edge, edit);
+  };
+
+  it('une arête sans largeur garde celle de sa classe (5 m pour une route)', () => {
+    const { at } = converted(untouched);
+    expect(at(283.5, 108)).toBe('route');
+    expect(at(283.5, 113.5)).not.toBe('route');
+  });
+
+  it('une arête peut déclarer sa largeur, avec trottoir de chaque côté', () => {
+    const { at } = converted(widen({ largeur: 14, trottoir: 2 }));
+    expect(at(283.5, 113.5)).toBe('route');
+    expect(at(283.5, 114.5)).toBe('route');
+    expect(at(283.5, 115.5)).toBe('trottoir');
+    expect(at(283.5, 118.5)).not.toBe('trottoir');
+  });
+
+  it('sans trottoir demandé, la légende n’en ajoute pas', () => {
+    expect(converted(widen({ largeur: 14 })).legend).not.toContain('trottoir');
+    expect(converted(untouched).legend).not.toContain('trottoir');
+  });
+
+  it('un habillage déclaré rendu devient une nature de lisière; sinon la haie reste', () => {
+    const base = converted(untouched);
+    expect(base.legend.some((n) => n.startsWith('lisiere-'))).toBe(false);
+    const dressed = converted((copy) => {
+      copy.habillages_rendus = ['cloture'];
+    });
+    expect(dressed.legend).toContain('lisiere-cloture');
+    expect(dressed.legend.slice(0, 14)).toEqual(base.legend.slice(0, 14));
+  });
+
+  it('un habillage inconnu du rendu est refusé', () => {
+    expect(() =>
+      converted((copy) => {
+        copy.habillages_rendus = ['bois'];
+      }),
+    ).toThrow(/inconnu/);
+  });
+});

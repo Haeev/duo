@@ -8,6 +8,13 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Refabriquer le lieu: `pnpm lieu <lieu>` depuis `games/la-petite-ligne-2` (une seconde; `--verifier` pour les contrôles, `--dessins` pour les plans dessinés, `--creer` pour un lieu neuf à partir du gabarit). On ne modifie jamais à la main `donnees/lieux/<lieu>/carte.json` ni les intérieurs fabriqués.
 - Regarder avant de rendre: `pnpm atelier planche <lieu ou intérieur> --sortie <png>` (dessus à l'échelle, quatre angles, caméra du jeu) et `pnpm atelier voir <lieu> --vue jeu|dessus|libre|oeil --cible x,y --largeur m --heure HH:MM --calques ...`. Mode d'emploi: `games/la-petite-ligne-2/outils/atelier/README.md`. Une pose non regardée n'est pas rendue.
 
+## Plan de ville et source de lieu (Hautefonte, 2026-12-05)
+
+- Dans `outils/plan-vers-lieu.ts`, un bâtiment sans `porte` devient une plate-forme (code `quai`, on marche dessus), pas un volume: chaque corps de bâtiment plein a besoin d'une porte sur une face qui donne sur une rue, et d'un nœud à moins de 10 m (sinon « nœud posé sur une case pleine » ou bâtiment plat).
+- Caméra encrée (50 degrés, lacet 45): une façade de hauteur H cache 0,59 H de chaussée mesurée en travers d'une rue est-ouest ou nord-sud. Mesurer la chaussée visible rue par rue (pas seulement aux portes), gabarit par face (faces nord et est basses).
+- `python3 -I` n'ajoute pas le dossier du script à `sys.path`: un second module du même dossier ne s'importe pas; tout garder dans un fichier.
+- Le rendu des lieux plafonne encore les volumes vers 7 m (captures H0): les niveaux du gabarit restent une donnée pour le rendu à venir, à rappeler dans chaque compte rendu.
+
 ## Trois règles de pose d'un intérieur, à croiser avant de chercher à l'œil (maison du garde, 2026-12-04)
 
 - Règle du jeu (`placementRefusal`, `src/simulation/logement/pose.ts`, depuis le 2026-12-04): même forme que la cohérence (`doorKeepClear`): case d'arrivée plus 1 m devant pour une porte ou un escalier de la carte (sens `facing`), case seule pour un point d'ouverture de cloison. Avant, un carré de 1 m autour de chaque point de porte tuait des pièces entières (salle du garde). `pnpm atelier places <type> --dans <intérieur> --pieces salle --pour <id>` donne la liste exacte (`--pieces` restaure la pièce; `--pour pose-0` pour un meuble `furnished`).

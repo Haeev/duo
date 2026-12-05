@@ -61,6 +61,7 @@ function relever(lieu: string, resultat: ResultatLieu, verifier: boolean): numbe
   const { rapport, durees } = fabrication;
   if (rapport.deplaces.length > 0)
     dire(`points déplacés d'une case pleine vers une case libre: ${rapport.deplaces.join(', ')}`);
+  for (const note of rapport.plafonnes) dire(`immeuble plafonné: ${note}`);
   for (const [modele, ids] of rapport.manquants)
     dire(`modèle à créer « ${modele} »: ${ids.join(', ')}`);
   for (const erreur of rapport.erreurs) dire(`ERREUR: ${erreur}`);

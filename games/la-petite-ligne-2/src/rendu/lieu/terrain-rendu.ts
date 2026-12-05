@@ -6,7 +6,7 @@
  */
 import type { LayerName } from '../encre/couches';
 import { TILE_SIZE, decodeTerrain } from '../../donnees/carte';
-import type { MapDef } from '../../donnees/schemas/lieu';
+import type { BuildingForm, MapDef } from '../../donnees/schemas/lieu';
 import type { Sill } from '../../donnees/seuils';
 import type { KeepOut } from './emprises';
 import {
@@ -18,6 +18,7 @@ import {
   type TileSettings,
 } from './reglages-tuiles';
 import { tileRect } from './tuiles';
+import { CITY_SETTINGS, type CitySettings, FACADE_LOOKS, FACADE_ORDER } from './reglages-immeubles';
 import { laidTracks, subtract, trackLayout, TrackPath, type TrackWork } from './aiguillages';
 
 /** Natures déduites par le rendu, ajoutées après celles de la légende. */
@@ -666,7 +667,13 @@ export interface BuildingShape {
     ridge: number;
     alongX: boolean;
     color: string;
+    /** Rendu encré: couche de traits du toit (absente: tuiles). */
+    layer?: LayerName;
+    /** Rangs en travers du faîtage (joints debout du zinc); absent: le long, comme les tuiles. */
+    across?: boolean;
   } | null;
+  /** Immeuble de ville (ADR 0027): un quadrilatère peint par lot de façade; absent: une maison. */
+  readonly facades?: readonly FacadeQuad[];
   readonly wallHeight: number;
   readonly doorSide: Side | null;
   readonly rect: { x: number; y: number; w: number; h: number };
@@ -681,6 +688,32 @@ export interface BuildingShape {
     nx: number;
     nz: number;
   }[];
+}
+
+/**
+ * Un lot de façade d'immeuble: une face verticale plane, peinte par l'atlas des façades (travées
+ * et étages répétés). Coins du bas vus du dehors, de gauche à droite; `u` court le long du lot.
+ */
+export interface FacadeQuad {
+  readonly x0: number;
+  readonly z0: number;
+  readonly x1: number;
+  readonly z1: number;
+  readonly top: number;
+  readonly nx: number;
+  readonly nz: number;
+  /** Colonne de la variante dans l'atlas (`FACADE_ORDER`). */
+  readonly variant: number;
+  /** Hauteur du rez-de-chaussée, d'un étage, largeur d'une travée (m). */
+  readonly ground: number;
+  readonly floor: number;
+  readonly bay: number;
+  /** Place de la porte du bâtiment le long du lot (m), -1 si elle n'y est pas. */
+  readonly door: number;
+  /** Tirage propre au lot (de 0 à 1): portes d'immeuble et fenêtres allumées. */
+  readonly seed: number;
+  /** Teinte du mur, pour un rendu sans atlas. */
+  readonly color: string;
 }
 
 /** Le côté du rectangle le plus proche de la porte. */
@@ -708,6 +741,7 @@ export function buildingShape(
   building: {
     rect: { x: number; y: number; w: number; h: number };
     door: { x: number; y: number } | null;
+    form?: BuildingForm;
   },
   settings: TileSettings = TILE_SETTINGS,
 ): BuildingShape {
@@ -717,6 +751,8 @@ export function buildingShape(
   const glass: BoxItem[] = [];
   const lamps: BuildingShape['lamps'] = [];
   const windows: BuildingShape['windows'] = [];
+  if (building.form !== undefined)
+    return cityShape(id, rect, building.door, building.form, CITY_SETTINGS, settings);
   if (building.door === null) {
     walls.push({
       x: rect.x + rect.w / 2,
@@ -885,6 +921,205 @@ export function buildingShape(
     color: roofColor,
   };
   return { id, walls, glass, roof, wallHeight: height, doorSide: side, rect, lamps, windows };
+}
+
+/**
+ * Un immeuble de ville (ADR 0027): chaque face coupée en lots peints (un quadrilatère chacun),
+ * corniche et bandeau du rez-de-chaussée en saillie, toit de tuiles, de zinc ou en terrasse. Ni
+ * lampe ni fenêtre éclairante: la nuit, les fenêtres s'allument dans la texture.
+ */
+export function cityShape(
+  id: string,
+  rect: { x: number; y: number; w: number; h: number },
+  door: { x: number; y: number } | null,
+  form: BuildingForm,
+  city: CitySettings = CITY_SETTINGS,
+  settings: TileSettings = TILE_SETTINGS,
+): BuildingShape {
+  const top = form.cornice;
+  const ground = form.levels === 1 ? top : Math.min(city.groundFloor, top * 0.6);
+  const [lowest, highest] = city.floorRange;
+  const floor =
+    form.levels === 1
+      ? top
+      : Math.min(highest, Math.max(lowest, (top - ground) / (form.levels - 1)));
+  const salt = Math.floor(hash01(rect.x, rect.y, 11) * 1000);
+  const doorSide = door === null ? null : doorSideOf(rect, door);
+  const walls: BoxItem[] = [];
+  const facades: FacadeQuad[] = [];
+  const faces: readonly {
+    side: Side;
+    left: [number, number];
+    right: [number, number];
+    n: [number, number];
+  }[] = [
+    {
+      side: 'south',
+      left: [rect.x, rect.y + rect.h],
+      right: [rect.x + rect.w, rect.y + rect.h],
+      n: [0, 1],
+    },
+    { side: 'north', left: [rect.x + rect.w, rect.y], right: [rect.x, rect.y], n: [0, -1] },
+    {
+      side: 'east',
+      left: [rect.x + rect.w, rect.y + rect.h],
+      right: [rect.x + rect.w, rect.y],
+      n: [1, 0],
+    },
+    { side: 'west', left: [rect.x, rect.y], right: [rect.x, rect.y + rect.h], n: [-1, 0] },
+  ];
+  const cornice = city.cornice;
+  faces.forEach((face, f) => {
+    const length = Math.hypot(face.right[0] - face.left[0], face.right[1] - face.left[1]);
+    const ux = (face.right[0] - face.left[0]) / length;
+    const uz = (face.right[1] - face.left[1]) / length;
+    // Lots: des immeubles de rapport côte à côte, de largeur égale, aucun sous le minimum.
+    const lots = Math.max(
+      1,
+      Math.min(Math.round(length / city.lot.target), Math.floor(length / city.lot.min)),
+    );
+    const span = length / lots;
+    const start = Math.floor(hash01(salt, f, 21) * form.facades.length);
+    const doorU =
+      door !== null && doorSide === face.side
+        ? (door.x - face.left[0]) * ux + (door.y - face.left[1]) * uz
+        : -1;
+    for (let k = 0; k < lots; k++) {
+      const style = form.facades[(start + k) % form.facades.length] ?? 'pierre-blonde';
+      const look = FACADE_LOOKS[style];
+      const bays = Math.max(1, Math.round(span / look.bay));
+      const u0 = k * span;
+      const local = doorU >= u0 && doorU < u0 + span ? doorU - u0 : -1;
+      facades.push({
+        x0: face.left[0] + ux * u0,
+        z0: face.left[1] + uz * u0,
+        x1: face.left[0] + ux * (u0 + span),
+        z1: face.left[1] + uz * (u0 + span),
+        top,
+        nx: face.n[0],
+        nz: face.n[1],
+        variant: Math.max(0, FACADE_ORDER.indexOf(style)),
+        ground,
+        floor,
+        bay: span / bays,
+        door: local,
+        seed: hash01(salt, f * 16 + k, 22),
+        color: look.wall,
+      });
+    }
+    // Saillies: la corniche au sommet, le bandeau au-dessus du rez-de-chaussée. Les faces nord
+    // et sud débordent aux deux bouts pour fermer les angles.
+    const along = face.side === 'north' || face.side === 'south';
+    const reach = along ? length + cornice.depth * 2 : length;
+    const mx = (face.left[0] + face.right[0]) / 2 + (face.n[0] * cornice.depth) / 2;
+    const mz = (face.left[1] + face.right[1]) / 2 + (face.n[1] * cornice.depth) / 2;
+    walls.push({
+      x: mx,
+      z: mz,
+      base: top - cornice.height,
+      w: along ? reach : cornice.depth,
+      h: cornice.height,
+      d: along ? cornice.depth : reach,
+      yaw: 0,
+      color: cornice.color,
+      layer: 'face',
+    });
+    if (form.levels > 1) {
+      const band = city.band;
+      const bx = (face.left[0] + face.right[0]) / 2 + (face.n[0] * band.depth) / 2;
+      const bz = (face.left[1] + face.right[1]) / 2 + (face.n[1] * band.depth) / 2;
+      const bandReach = along ? length + band.depth * 2 : length;
+      walls.push({
+        x: bx,
+        z: bz,
+        base: ground - band.height / 2,
+        w: along ? bandReach : band.depth,
+        h: band.height,
+        d: along ? band.depth : bandReach,
+        yaw: 0,
+        color: cornice.color,
+        layer: 'face',
+      });
+    }
+  });
+  const short = Math.min(rect.w, rect.h);
+  const alongX = rect.w >= rect.h;
+  let roof: BuildingShape['roof'];
+  if (form.roof === 'terrasse') {
+    const t = city.terrace;
+    // Acrotère: un muret posé sur le nu des façades, tout autour de la dalle.
+    const parapet = (x: number, z: number, w: number, d: number): void => {
+      walls.push({
+        x,
+        z,
+        base: top,
+        w,
+        h: t.parapet,
+        d,
+        yaw: 0,
+        color: t.parapetColor,
+        layer: 'face',
+      });
+    };
+    parapet(rect.x + rect.w / 2, rect.y + t.thickness / 2, rect.w, t.thickness);
+    parapet(rect.x + rect.w / 2, rect.y + rect.h - t.thickness / 2, rect.w, t.thickness);
+    parapet(rect.x + t.thickness / 2, rect.y + rect.h / 2, t.thickness, rect.h - t.thickness * 2);
+    parapet(
+      rect.x + rect.w - t.thickness / 2,
+      rect.y + rect.h / 2,
+      t.thickness,
+      rect.h - t.thickness * 2,
+    );
+    roof = {
+      cx: rect.x + rect.w / 2,
+      cz: rect.y + rect.h / 2,
+      w: rect.w,
+      d: rect.h,
+      base: top + 0.02,
+      ridge: 0,
+      alongX,
+      color: t.color,
+      layer: 'slab',
+    };
+  } else if (form.roof === 'zinc') {
+    const z = city.zinc;
+    roof = {
+      cx: rect.x + rect.w / 2,
+      cz: rect.y + rect.h / 2,
+      w: rect.w + z.overhang * 2,
+      d: rect.h + z.overhang * 2,
+      base: top,
+      ridge: Math.min(z.ridgeMax, short * z.ridgeShare),
+      alongX,
+      color: z.color,
+      layer: 'plain',
+      across: true,
+    };
+  } else {
+    const b = settings.building;
+    roof = {
+      cx: rect.x + rect.w / 2,
+      cz: rect.y + rect.h / 2,
+      w: rect.w + b.overhang * 2 + cornice.depth * 2,
+      d: rect.h + b.overhang * 2 + cornice.depth * 2,
+      base: top,
+      ridge: Math.min(b.ridgeMax, short * b.ridgeShare),
+      alongX,
+      color: pick(b.roofColors, hash01(salt, 2, 13)),
+    };
+  }
+  return {
+    id,
+    walls,
+    glass: [],
+    roof,
+    facades,
+    wallHeight: top,
+    doorSide,
+    rect,
+    lamps: [],
+    windows: [],
+  };
 }
 
 /** Bâtiments rangés par tuile (celle de leur centre). */

@@ -16,6 +16,15 @@ Le plan est la source de `donnees/lieux/<lieu>/plan.json` (plan composé), `cart
 6. `pnpm lieu <lieu>`: valide, fabrique, contrôle. Une faute dit le fichier, l'élément et ce qui cloche; rien n'est écrit tant qu'elle reste.
 7. Regarder le résultat en jeu, puis `pnpm exec vitest run tests/lieu-plan.test.ts` (le plan et les fichiers du jeu concordent).
 
+### Recette: ajouter un immeuble de ville (ADR 0027)
+
+1. Copier la ligne de `_gabarits/immeuble.jsonc` dans `dehors/batiments.json`, sans les commentaires.
+2. Remplir `id`, `nom`, `rect`, `porte` (où se peint la porte cochère), `noeud`, `qui`, `raison`.
+3. `gabarit`: `"base": "immeuble"`, `niveaux` (1 à 8, rez-de-chaussée compris), `corniche` (m: 4,2 m de rez-de-chaussée, puis les étages).
+4. Facultatif: `toit` (`deux-pans` par défaut, `zinc`, `terrasse`), `facades` (une à quatre variantes parmi `pierre-blonde`, `pierre-grise`, `brique`, `enduit-ocre`; toutes par défaut), réparties par lots d'environ 14 m le long des faces.
+5. `pnpm lieu <lieu>`, puis regarder: `pnpm atelier voir <lieu> --vue jeu --cible x,y` (de jour et à `--heure 22:00`: les fenêtres s'allument dans la texture).
+6. Une variante neuve: une entrée dans `FACADE_STYLES` (`src/donnees/schemas/immeubles.ts`) et dans `FACADE_LOOKS` (`src/rendu/lieu/reglages-immeubles.ts`); l'atlas se repeint seul (`src/rendu/lieu/facades-peintes.ts`). Test court: `tests/rendu/immeubles.test.ts`.
+
 ### Recette: ajouter un verrou d'histoire (un obstacle visible qui barre un passage)
 
 1. Dans `dehors/chemins.json`, l'arête barrée prend `"verrou": "V12"`, et `verrous` reçoit l'entrée `V12`: `acte`, `x`, `y` (milieu du passage), `obstacle`, `leve`, `objet`, `modele` (nœud du catalogue des décors), `emprise` (`largeur` en travers du passage, de bord à bord, et `profondeur`, en m: c'est aussi l'emprise de collision), `pas_encore` (la phrase au choc).
@@ -24,6 +33,13 @@ Le plan est la source de `donnees/lieux/<lieu>/plan.json` (plan composé), `cart
 4. `pnpm lieu <lieu>`: la fabrication pose les tronçons (fiche `obstacle-de-verrou`, brique `passage`), ferme d'une lisière le reste du passage jusqu'au premier plein, et dit si le verrou se contourne. Regarde-le: `pnpm atelier voir <lieu> --cible x,y --acte n [--verrous V12] --calques verrous`.
 
 Le « pourquoi » est obligatoire (`pourquoi`, `raison` ou `note` selon l'élément): pourquoi ici, dans ce sens, à cette taille. Un identifiant ne change jamais: les sauvegardes le citent.
+
+### Recette: la largeur d'une rue, l'habillage d'une lisière
+
+1. Largeur: dans `dehors/chemins.json`, l'arête reçoit `"largeur": 20` (chaussée en m, 1 à 40; boulevard 20, rue 12 à 14, ruelle 4 à 6) et, au choix, `"trottoir": 3` (m de chaque côté, nature `trottoir`). Sans `largeur`, la classe décide (route 5, rue 4, chemin 3).
+2. Habillage: dans `dehors/zones.json`, `bordures.rendus` liste les habillages que la carte dessine en volumes parmi `grille`, `mur`, `cloture`; ils doivent aussi être dans `habillages`, déclarés dans `regle` ou `exceptions`.
+3. Sans `rendus` (Aubrune), toute lisière reste une haie. Les formes sont des modules livrés relevés (`RUN_SORTS`, `src/rendu/lieu/reglages-files.ts`), en attendant des modèles à eux.
+4. `pnpm lieu <lieu>`, puis regarde: `pnpm atelier planche <lieu>`.
 
 ### Les fichiers
 

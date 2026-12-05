@@ -22,6 +22,7 @@ import {
   PAQUET,
   type Contexte,
 } from './source.ts';
+import { formeVille } from './immeubles.ts';
 import { validerPlan } from './valider.ts';
 
 export interface Fabrication {
@@ -34,6 +35,8 @@ export interface Fabrication {
     readonly carte: Report;
     readonly deplaces: readonly string[];
     readonly manquants: ReadonlyMap<string, readonly string[]>;
+    /** Immeubles dont le gabarit dessine moins de niveaux que le plan n'en déclare. */
+    readonly plafonnes: readonly string[];
     /** Fautes qui font échouer la fabrication: verrou contourné, fuite vers une zone fermée, nœud coupé. */
     readonly erreurs: readonly string[];
   };
@@ -115,6 +118,10 @@ export async function fabriquer(
       carte: report,
       deplaces: assemblage.deplaces,
       manquants: assemblage.manquants,
+      plafonnes: src.batiments.batiments.flatMap((b) => {
+        const plafond = formeVille(b.gabarit)?.plafond ?? null;
+        return plafond === null ? [] : [`${b.id}: ${plafond}`];
+      }),
       erreurs,
     },
     durees,

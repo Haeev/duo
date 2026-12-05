@@ -17,6 +17,7 @@ import {
   type ShaderMaterial,
   type Texture,
   Vector3,
+  Vector4,
   type WebGLRenderer,
 } from 'three';
 import { keySpan, lightDirection, roomLightDirection, roomMoonShare } from '../lumiere';
@@ -54,6 +55,7 @@ import {
   MAX_WINDOWS,
   type WindowLight,
 } from './matiere';
+import { createFacadeAtlas, facadeAtlasUniform } from '../lieu/facades-peintes';
 import type { RenderSnapshot } from './mesure';
 import { InkMeter } from './panneau-mesure';
 import { createMotes, type Motes } from './particules';
@@ -256,6 +258,8 @@ export class InkKit {
   private readonly depth: ShaderMaterial;
   private readonly layers: DataArrayTexture;
   private readonly noise: DataTexture;
+  /** Atlas des façades peintes (ADR 0027): peint au premier lieu qui a des immeubles. */
+  private facades: DataTexture | null = null;
   private readonly pass: InkPass;
   private readonly sun = new SunShadow();
   private readonly lamp = new LampShadow();
@@ -426,6 +430,22 @@ export class InkKit {
   }
 
   /**
+   * Matériau des façades peintes des immeubles de ville (ADR 0027): un programme à lui, compilé
+   * seulement dans un lieu qui en a. L'atlas se peint au premier appel et sert ensuite à tous.
+   */
+  facadeMaterial(): InkMaterial {
+    this.facades ??= createFacadeAtlas();
+    return new InkMaterial(
+      this.uniforms,
+      { variant: 'facade' },
+      {
+        uFacades: { value: this.facades },
+        uFacadeAtlas: { value: new Vector4(...facadeAtlasUniform()) },
+      },
+    );
+  }
+
+  /**
    * Matériaux d'un personnage: un numéro de pièce à lui, stable où qu'il marche (son contour ne
    * clignote pas), et la zone « peau lisse » pour sa tête (ton clair garanti, aucune arête).
    */
@@ -533,7 +553,10 @@ export class InkKit {
     // avant sa mise à l'échelle; le masque du trait: deux octets par carré de quatre points de côté.
     const points = width * height * scale * scale;
     const inner = points * (this.pass.scaled ? 20 : 16) + points / 8;
-    return Math.round(layers + 128 * 128 * 4 + shadows + inner);
+    // Atlas des façades peintes (mipmaps compris), dans un lieu qui a des immeubles seulement.
+    const atlas = this.facades?.image as { width: number; height: number } | undefined;
+    const facades = atlas === undefined ? 0 : atlas.width * atlas.height * 4 * (4 / 3);
+    return Math.round(layers + 128 * 128 * 4 + shadows + inner + facades);
   }
 
   /**
@@ -858,5 +881,6 @@ export class InkKit {
     this.lamp.dispose();
     this.layers.dispose();
     this.noise.dispose();
+    this.facades?.dispose();
   }
 }

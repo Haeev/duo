@@ -36,6 +36,7 @@ import {
 import type { Ambiance, Surfaces } from './ambiances';
 import { AUX_GLSL } from './contour';
 import { GROUND_SHIFT_SPAN } from '../lieu/reglages-lisieres';
+import { CITY_SETTINGS, FACADE_ROWS } from '../lieu/reglages-immeubles';
 import { RELIEF_SETTINGS } from '../lieu/reglages-relief';
 import {
   fireBeat,
@@ -1132,6 +1133,15 @@ uniform vec4 uInner;
   out vec2 vFaceUv;
   uniform sampler2D uAtlas;
 #endif
+#ifdef FACADE
+  // Façade peinte (ADR 0027): variante, rez-de-chaussée, étage, travée; place le long du lot,
+  // porte et tirage du lot.
+  in vec4 aFacade;
+  in vec3 aSpan;
+  flat out vec4 vFacade;
+  flat out vec2 vFacadeKey;
+  out float vFacadeU;
+#endif
 ${SWAY}
 ${FIRE}
 ${FUSED}
@@ -1148,6 +1158,11 @@ void main() {
     // Passant de la foule: jambes et bras balancés selon sa phase de marche (ADR 0026).
     transformed = crowdPose(transformed, aCrowdPart, aCrowdStep);
     objectNormal = crowdNormal(objectNormal, aCrowdPart, aCrowdStep);
+  #endif
+  #ifdef FACADE
+    vFacade = aFacade;
+    vFacadeKey = aSpan.yz;
+    vFacadeU = aSpan.x;
   #endif
   #ifdef ATLAS
     vUv = uv;
@@ -1373,6 +1388,45 @@ float valueNoise(vec2 p) {
 float snowLayer(float layer) {
   ${snowLayerGlsl()}
 }
+#ifdef FACADE
+uniform sampler2D uFacades;
+// Atlas des façades: colonnes (variantes), rangées, marge d'une case (part de la case), part des
+// fenêtres allumées en pleine nuit.
+uniform vec4 uFacadeAtlas;
+flat in vec4 vFacade;
+flat in vec2 vFacadeKey;
+in float vFacadeU;
+// Couleur peinte du point d'une façade: la travée et l'étage où il tombe choisissent la case de
+// l'atlas (vitrine ou porte au rez-de-chaussée, balcon au premier, étage courant au-dessus); une
+// seule lecture. « lit »: 1 sur une vitre allumée (masque de l'atlas, tirage par fenêtre).
+vec3 facadePaint(out float lit) {
+  float bay = vFacade.w;
+  float s = vFacadeU / bay;
+  float nb = floor(s);
+  float y = vWorld.y;
+  float ground = vFacade.y;
+  float storey = vFacade.z;
+  float level = y < ground ? 0.0 : 1.0 + floor((y - ground) / storey);
+  float t = y < ground ? y / ground : fract((y - ground) / storey);
+  float tall = y < ground ? ground : storey;
+  float row = ${String(FACADE_ROWS.floor)}.0;
+  if (level < 0.5) {
+    // Rez-de-chaussée: la travée de la porte du bâtiment, et quelques autres tirées, sont des
+    // portes d'immeuble; les autres, des vitrines.
+    float doorBay = vFacadeKey.x < 0.0 ? -10.0 : floor(vFacadeKey.x / bay);
+    float entry = max(step(abs(nb - doorBay), 0.5), step(cellHash(vec2(nb * 3.7 + 1.0, vFacadeKey.y * 97.0)), ${CITY_SETTINGS.entryShare.toFixed(3)}));
+    row = entry > 0.5 ? ${String(FACADE_ROWS.entry)}.0 : ${String(FACADE_ROWS.shop)}.0;
+  } else if (level < 1.5) row = ${String(FACADE_ROWS.balcony)}.0;
+  vec2 cell = clamp(vec2(fract(s), t), vec2(uFacadeAtlas.z), vec2(1.0 - uFacadeAtlas.z));
+  vec2 uv = (vec2(vFacade.x, row) + cell) / uFacadeAtlas.xy;
+  // Dérivées prises sur des coordonnées continues: pas de saut de niveau aux bords des cases.
+  vec2 cont = vec2(s, y / tall) / uFacadeAtlas.xy;
+  vec4 texel = textureGrad(uFacades, uv, dFdx(cont), dFdy(cont));
+  float pick = cellHash(vec2(nb * 1.31 + vFacadeKey.y * 53.0, level * 7.13 + vFacadeKey.y * 11.0));
+  lit = step(0.5, texel.a) * step(pick, uFacadeAtlas.w * uWindowGlow.a);
+  return texel.rgb;
+}
+#endif
 #if defined(CHARACTER) || defined(ATLAS)
 // Personnage: ni noir plein ni hachure du décor, des aplats francs et une ombre relevée; un
 // troisième ton dans les creux, des hachures de près seulement, ancrées à lui, et un liseré
@@ -1542,7 +1596,14 @@ void main() {
     if (flatGround < 0.5 && abs(layer - ${String(LAYER.slab)}.0) < 0.5) tuv *= uGroundTones.w;
     tuv /= ${TILE_METRES.toFixed(1)};
     float leafy = step(2.5, kind) * step(kind, 3.5);
-    vec4 drawn = texture(uLayers, vec3(tuv, layer));
+    #ifdef FACADE
+      // Façade peinte: couleur, traits et vitres viennent de l'atlas; ni trait ni tache de couche.
+      float facadeLit = 0.0;
+      base = facadePaint(facadeLit);
+      vec4 drawn = vec4(0.0, 0.0, 0.5, 0.5);
+    #else
+      vec4 drawn = texture(uLayers, vec3(tuv, layer));
+    #endif
     if (flatGround < 0.5 && water < 0.5) {
       // Saison des volumes: feuillage (deux teintes, choisies par objet d'après son numéro de
       // pièce, qui change d'une place à l'autre) et tiges comme l'herbe; neige sur le dessus des
@@ -1645,6 +1706,10 @@ void main() {
     }
     // Le trait peint des textures s'efface quand la vue s'élargit: de loin, un aplat propre.
     color = mix(color, uInk, max(drawn.r * uDetail.x, border) * (1.0 - foam));
+    #ifdef FACADE
+      // Fenêtre allumée la nuit: un aplat chaud, sans lumière réelle.
+      color = mix(color, uWindowGlow.rgb, facadeLit);
+    #endif
     float pane = step(0.5, kind) * step(kind, 1.5);
     float flame = step(1.5, kind) * step(kind, 2.5);
     if (pane > 0.5) {
@@ -1897,7 +1962,7 @@ interface OwnUniforms {
 const NO_INNER = new Vector4(0, 0, 0, 0);
 
 /** `crowd`: les passants instanciés de la foule (ombrés comme un personnage, marche par sommet). */
-export type InkVariant = 'volume' | 'character' | 'atlas' | 'crowd';
+export type InkVariant = 'volume' | 'character' | 'atlas' | 'crowd' | 'facade';
 
 export interface InkMaterialOptions {
   readonly variant?: InkVariant;
@@ -1949,7 +2014,9 @@ export class InkMaterial extends ShaderMaterial {
             ? { CHARACTER: 1 }
             : variant === 'crowd'
               ? { CHARACTER: 1, CROWD: 1 }
-              : {},
+              : variant === 'facade'
+                ? { FACADE: 1 }
+                : {},
       vertexShader: VOLUME_VERTEX,
       fragmentShader: VOLUME_FRAGMENT,
       vertexColors: variant !== 'atlas',

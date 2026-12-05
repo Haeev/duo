@@ -8,6 +8,7 @@
  * d'intérêt et les bâtiments. Le rendu le découpe en tuiles de `TILE_SIZE` m.
  */
 import * as v from 'valibot';
+import { CITY_CORNICE, CITY_LEVELS, FACADE_STYLES, ROOF_STYLES } from './immeubles';
 import {
   FileVersionSchema,
   FiniteSchema,
@@ -62,6 +63,12 @@ export const PlaceSchema = v.strictObject({
   music: v.nullable(v.strictObject({ day: IdSchema, night: IdSchema })),
   /** Coins de pêche du lieu (`schemas/peche.ts`). */
   fishing: v.exactOptional(v.pipe(v.array(FishingSpotSchema), v.maxLength(12))),
+  /**
+   * Le lieu est-il dans le jeu ? `true` par défaut. Un lieu fermé (`false`) est chargé (l'Atelier
+   * et les tests le voient) mais reste hors du jeu: le départ vers lui se comporte comme s'il
+   * n'existait pas (écran « À suivre »), voir `placeIsOpen` (`simulation/voyage`).
+   */
+  open: v.exactOptional(v.boolean()),
   /** Note de placement: pourquoi ce lieu est là et fait ce qu'il fait. Ignorée du moteur (`donnees/pourquoi.ts`). */
   pourquoi: v.exactOptional(TextSchema),
   /**
@@ -288,6 +295,18 @@ export const InterestSchema = v.strictObject({
   y: FiniteSchema,
 });
 
+/**
+ * Gabarit d'un immeuble de ville (ADR 0027): niveaux, hauteur de corniche (m), toit et variantes
+ * de façade, réparties par lot le long de chaque face. Absent: le volume provisoire d'une maison.
+ */
+export const BuildingFormSchema = v.strictObject({
+  levels: v.pipe(IntSchema, v.minValue(CITY_LEVELS.min), v.maxValue(CITY_LEVELS.max)),
+  cornice: v.pipe(FiniteSchema, v.minValue(CITY_CORNICE.min), v.maxValue(CITY_CORNICE.max)),
+  roof: v.picklist(ROOF_STYLES),
+  facades: v.pipe(v.array(v.picklist(FACADE_STYLES)), v.minLength(1), v.maxLength(4)),
+});
+export type BuildingForm = v.InferOutput<typeof BuildingFormSchema>;
+
 /** Bâtiment du plan: emprise, porte sur un mur (`null`: plateforme sans mur), intérieur prévu. */
 export const BuildingSchema = v.strictObject({
   name: v.pipe(v.string(), v.minLength(1), v.maxLength(80)),
@@ -295,6 +314,8 @@ export const BuildingSchema = v.strictObject({
   door: v.nullable(PointSchema),
   /** Identifiant de l'intérieur prévu (`interieurs/<id>.json`, livré plus tard), `null` sans intérieur. */
   interior: v.nullable(IdSchema),
+  /** Immeuble de ville (gabarit du plan, base `immeuble`); absent: volume provisoire d'une maison. */
+  form: v.exactOptional(BuildingFormSchema),
   /**
    * États montrés du modèle livré (`etats` de sa fiche): le premier dont toutes les conditions
    * sont vraies l'emporte, sinon le modèle de base. Lus dans la progression, comme les meubles
