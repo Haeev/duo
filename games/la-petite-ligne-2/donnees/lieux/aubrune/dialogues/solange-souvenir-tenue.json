@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "solange-souvenir-tenue",
+  "villager": "solange",
+  "priority": 30,
+  "when": [
+    {
+      "type": "wears_tag",
+      "tag": "mercerie"
+    }
+  ],
+  "once": "player",
+  "start": "souvenir",
+  "nodes": {
+    "souvenir": {
+      "kind": "line",
+      "speaker": "solange",
+      "text": "Ça vient de chez moi, ça ! Je reconnais mes coutures: elles penchent un peu à gauche, comme moi. Porte-le longtemps, ça me fait de la publicité.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}

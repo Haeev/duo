@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "basile-souvenir-tenue",
+  "villager": "basile",
+  "priority": 30,
+  "when": [
+    {
+      "type": "wears_piece",
+      "pieces": ["shoes-clogs"]
+    }
+  ],
+  "once": "player",
+  "start": "souvenir",
+  "nodes": {
+    "souvenir": {
+      "kind": "line",
+      "speaker": "basile",
+      "text": "Des sabots. Du bois. Bien.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

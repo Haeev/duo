@@ -190,6 +190,8 @@ function direCondition(ctx: Contexte, c: StepCondition): string {
     case 'time_is':
     case 'together':
     case 'weekday_is':
+    case 'wears_piece':
+    case 'wears_tag':
       return `la condition \`${c.type}\``;
     default: {
       const jamais: never = c;

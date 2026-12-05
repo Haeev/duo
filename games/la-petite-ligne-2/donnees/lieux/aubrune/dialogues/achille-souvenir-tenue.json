@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "achille-souvenir-tenue",
+  "villager": "achille",
+  "priority": 30,
+  "when": [
+    {
+      "type": "wears_piece",
+      "pieces": ["accessory-apron"]
+    }
+  ],
+  "once": "player",
+  "start": "souvenir",
+  "nodes": {
+    "souvenir": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Un tablier. Le mien a la farine de trente ans dedans, je ne le lave plus. Le tien, il sent encore le neuf. Ça viendra.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

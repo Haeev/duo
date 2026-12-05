@@ -117,6 +117,20 @@ export function evaluate(ctx: RuleContext, condition: Condition): boolean {
         const def = ctx.content.bags.bags.find((bag) => bag.id === worn?.id);
         return (def?.slots ?? 0) >= condition.slots;
       });
+    case 'wears_piece':
+      return forActor(
+        ctx,
+        (p) =>
+          world.players[p].look?.pieces.some((worn) => condition.pieces.includes(worn.id)) ?? false,
+      );
+    case 'wears_tag':
+      return forActor(
+        ctx,
+        (p) =>
+          world.players[p].look?.pieces.some((worn) =>
+            ctx.content.pieces[worn.id]?.tags.includes(condition.tag),
+          ) ?? false,
+      );
     case 'sown': {
       const objects = world.places[world.common.place]?.objects;
       let sown = 0;

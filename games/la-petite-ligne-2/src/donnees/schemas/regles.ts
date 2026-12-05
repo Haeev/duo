@@ -72,6 +72,13 @@ export type Condition =
   | { type: 'sown'; objects: string[]; crop?: string; count: number }
   | { type: 'bag_slots_at_least'; slots: number }
   /**
+   * Celui qui agit porte (dans son apparence, `look.pieces`) l'une de ces pièces de tenue; sans joueur
+   * qui agit, l'un ou l'autre. Souvenir de tenue (cahier 4.9, R41): « Solange reconnaît son gilet ».
+   */
+  | { type: 'wears_piece'; pieces: string[] }
+  /** Idem pour une catégorie: une pièce portée a cette étiquette du catalogue (`mercerie`, `froid`...). */
+  | { type: 'wears_tag'; tag: string }
+  /**
    * Celui qui agit porte un instrument désaccordé (un peu faux ou faux, `simulation/musique/accord.ts`);
    * sans joueur qui agit, l'un ou l'autre.
    */
@@ -180,6 +187,11 @@ export const ConditionSchema: v.GenericSchema<Condition> = v.lazy(() =>
       type: v.literal('bag_slots_at_least'),
       slots: v.pipe(CountSchema, v.minValue(1)),
     }),
+    v.strictObject({
+      type: v.literal('wears_piece'),
+      pieces: v.pipe(v.array(IdSchema), v.minLength(1), v.maxLength(8)),
+    }),
+    v.strictObject({ type: v.literal('wears_tag'), tag: IdSchema }),
     v.strictObject({ type: v.literal('instrument_out_of_tune') }),
     v.strictObject({
       type: v.literal('money_at_least'),

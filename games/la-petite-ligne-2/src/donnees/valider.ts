@@ -93,6 +93,15 @@ export function checkCondition(
       return;
     case 'bag_slots_at_least':
       return;
+    case 'wears_piece':
+      for (const piece of c.pieces)
+        if (!(piece in content.pieces))
+          problems.push(`${at}: pièce de tenue inconnue « ${piece} »`);
+      return;
+    case 'wears_tag':
+      if (!Object.values(content.pieces).some((piece) => piece.tags.includes(c.tag)))
+        problems.push(`${at}: aucune pièce de tenue n'a l'étiquette « ${c.tag} »`);
+      return;
     case 'sown':
       if (c.crop !== undefined && !(c.crop in content.crops))
         problems.push(`${at}: culture inconnue « ${c.crop} »`);
