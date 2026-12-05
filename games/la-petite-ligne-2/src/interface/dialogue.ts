@@ -13,6 +13,7 @@ import { paginate, Typewriter } from './modeles';
 import { moodOfEmote, portraitMarkup } from './portrait';
 import { UI_TUNING } from './reglages';
 import { blockedText, TEXTS } from './textes';
+import { createKeyReader, type KeysOf } from './touches';
 
 export interface BabbleInfo {
   readonly villager: string;
@@ -50,7 +51,10 @@ export function createDialogue(
   openGuardMs: number,
   /** Nom de l'autre joueur, pour les raisons « chez l'autre » d'une option impossible. */
   otherName: () => string = () => '',
+  /** Touches des actions du manifeste (`duo.input.keysOf`); absent: celles du manifeste livré. */
+  keysOf?: KeysOf,
 ): DialogueWindow {
+  const pad = createKeyReader(keysOf, keyLabel);
   const bust = el('div', { class: 'dlg__bust' });
   const provisional = el('span', {
     class: 'provisoire provisoire--bust',
@@ -161,7 +165,7 @@ export function createDialogue(
   /** La touche qui valide, sous les choix: Entrée pour une décision à deux, sinon Espace. */
   function hintNode(): HTMLElement {
     return el('p', { class: 'choices-hint', 'aria-hidden': 'true' }, [
-      el('span', { class: 'key', text: keyLabel(decision ? 'Enter' : 'Space') }),
+      el('span', { class: 'key', text: pad.label(decision ? 'confirm' : 'act') }),
       el('span', {
         class: 'choices-hint__text',
         text: decision ? TEXTS.dialogue.decide : TEXTS.dialogue.choose,
@@ -184,7 +188,9 @@ export function createDialogue(
 
   /** Espace ou Entrée sur les choix affichés, selon la garde (`garde-choix.ts`). */
   function validate(code: string): void {
-    const outcome = choiceKeyOutcome(code, clock - shownAt, UI_TUNING.choiceGuardMs, decision);
+    // La garde raisonne en Espace (passer le texte) et Entrée (trancher): on lui donne l'action lue.
+    const guarded = pad.is('act', code) ? 'Space' : pad.is('confirm', code) ? 'Enter' : code;
+    const outcome = choiceKeyOutcome(guarded, clock - shownAt, UI_TUNING.choiceGuardMs, decision);
     if (outcome === 'choose') api.choose(focus);
     else if (outcome === 'remind') {
       remindUntil = clock + UI_TUNING.decisionHintMs;
@@ -238,7 +244,7 @@ export function createDialogue(
         page = 0;
         startPage();
       } else writer.revealAll();
-      setText(nextKey, keyLabel('Space'));
+      setText(nextKey, pad.label('act'));
       drawChoices();
     },
     frame(dtMs) {
@@ -269,7 +275,7 @@ export function createDialogue(
       if (current === null) return false;
       if (now - openedAt < openGuardMs) return true;
       const options = current.options;
-      if (code === 'Space') {
+      if (pad.is('act', code)) {
         if (!writer.done) {
           writer.revealAll();
           setText(text, writer.visible);
@@ -285,13 +291,13 @@ export function createDialogue(
         return true;
       }
       if (options.length > 0 && writer.done) {
-        if (code === 'ArrowUp' || code === 'KeyW')
+        if (code === 'ArrowUp' || pad.is('up', code))
           focus = (focus + options.length - 1) % options.length;
-        else if (code === 'ArrowDown' || code === 'KeyS') focus = (focus + 1) % options.length;
-        else if (code === 'Enter') validate(code);
+        else if (code === 'ArrowDown' || pad.is('down', code)) focus = (focus + 1) % options.length;
+        else if (pad.is('confirm', code)) validate(code);
         drawChoices();
       }
-      if (code === 'Backspace' && !pending) {
+      if (pad.is('back', code) && !pending) {
         pending = true;
         send({ type: 'talk_close' });
       }

@@ -5,6 +5,7 @@
  * compteurs, prix, avancement). Tout au clavier, presque sans texte. Propre à chaque joueur; les
  * coups de l'autre joueur sur le même poste font avancer la même barre.
  */
+import type { GameAction } from '../../actions';
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { CraftService } from '../../donnees/schemas/plan';
@@ -15,6 +16,7 @@ import { formatEuros } from '../../simulation/sac/argent';
 import { el, icon } from '../dom';
 import { itemThumb } from '../pictos';
 import { fill } from '../textes';
+import { createKeyReader, type KeysOf } from '../touches';
 import {
   workshopModel,
   type WorkshopModel,
@@ -66,7 +68,10 @@ export function createWorkshopScreen(
   keyLabel: (code: string) => string,
   openGuardMs: number,
   reduced: () => boolean,
+  /** Touches des actions du manifeste (`duo.input.keysOf`); absent: celles du manifeste livré. */
+  keysOf?: KeysOf,
 ): WorkshopScreen {
+  const pad = createKeyReader(keysOf, keyLabel);
   const layer = el('div', { class: 'shop-layer ws-layer' });
   layer.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(
     SYMBOLS,
@@ -99,8 +104,8 @@ export function createWorkshopScreen(
     if (last !== null) render(last.world, last.me, true);
   }
 
-  function keyChip(code: string): HTMLElement {
-    return el('span', { class: 'key', text: keyLabel(code) });
+  function keyAction(action: GameAction): HTMLElement {
+    return el('span', { class: 'key', text: pad.label(action) });
   }
 
   /** Entrée ou Espace: le geste de l'onglet, ou un coup sur l'ouvrage en cours. */
@@ -294,11 +299,13 @@ export function createWorkshopScreen(
             m.tiles.map((t, i) => tileNode(t, i)),
           ),
       el('div', { class: 'shop-foot' }, [
-        m.tabs.length > 1 ? el('span', {}, [keyChip('KeyQ'), keyChip('KeyE'), T.keysTabs]) : null,
-        (m.detail?.colors.length ?? 0) > 1
-          ? el('span', {}, [keyChip('KeyA'), keyChip('KeyD'), T.keysColor])
+        m.tabs.length > 1
+          ? el('span', {}, [keyAction('camera-left'), keyAction('camera-right'), T.keysTabs])
           : null,
-        el('span', {}, [keyChip('Backspace'), T.keysClose]),
+        (m.detail?.colors.length ?? 0) > 1
+          ? el('span', {}, [keyAction('left'), keyAction('right'), T.keysColor])
+          : null,
+        el('span', {}, [keyAction('back'), T.keysClose]),
       ]),
     ]);
 
@@ -359,7 +366,7 @@ export function createWorkshopScreen(
       const verb = working ? T.strike : m.tab === 'sharpen' ? T.turn : T.tabs[m.tab];
       const off = !working && d.state !== 'ok';
       const action = el('button', { class: `shop-btn${off ? ' shop-btn--off' : ''}` }, [
-        keyChip(working ? 'Space' : 'Enter'),
+        keyAction(working ? 'act' : 'confirm'),
         verb,
       ]);
       action.addEventListener('click', confirm);
@@ -497,49 +504,23 @@ export function createWorkshopScreen(
         const next = m.tabs[(i + delta + m.tabs.length) % m.tabs.length];
         if (next !== undefined) setUi({ tab: next, focus: 0, variant: 0 });
       };
-      switch (code) {
-        case 'KeyQ':
-          cycleTab(-1);
-          return true;
-        case 'KeyE':
-          cycleTab(1);
-          return true;
-        case 'KeyA':
-          setUi({ variant: Math.max(0, (m?.variant ?? 0) - 1) });
-          return true;
-        case 'KeyD':
-          setUi({
-            variant: Math.min(
-              Math.max(0, (m?.detail?.colors.length ?? 1) - 1),
-              (m?.variant ?? 0) + 1,
-            ),
-          });
-          return true;
-        case 'ArrowLeft':
-          moveFocus(-1);
-          return true;
-        case 'ArrowRight':
-          moveFocus(1);
-          return true;
-        case 'ArrowUp':
-        case 'KeyW':
-          moveFocus(-COLUMNS);
-          return true;
-        case 'ArrowDown':
-        case 'KeyS':
-          moveFocus(COLUMNS);
-          return true;
-        case 'Enter':
-        case 'Space':
-          confirm();
-          return true;
-        case 'Backspace':
-        case 'Escape':
-          close();
-          return true;
-        default:
-          return true;
-      }
+      if (pad.is('camera-left', code)) cycleTab(-1);
+      else if (pad.is('camera-right', code)) cycleTab(1);
+      else if (pad.is('left', code)) setUi({ variant: Math.max(0, (m?.variant ?? 0) - 1) });
+      else if (pad.is('right', code)) {
+        setUi({
+          variant: Math.min(
+            Math.max(0, (m?.detail?.colors.length ?? 1) - 1),
+            (m?.variant ?? 0) + 1,
+          ),
+        });
+      } else if (code === 'ArrowLeft') moveFocus(-1);
+      else if (code === 'ArrowRight') moveFocus(1);
+      else if (code === 'ArrowUp' || pad.is('up', code)) moveFocus(-COLUMNS);
+      else if (code === 'ArrowDown' || pad.is('down', code)) moveFocus(COLUMNS);
+      else if (pad.is('confirm', code) || pad.is('act', code)) confirm();
+      else if (code === 'Escape' || pad.is('back', code)) close();
+      return true;
     },
     dispose() {
       layer.remove();

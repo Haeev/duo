@@ -8,6 +8,7 @@
  * Z et S (ou les flèches) choisissent, Espace livre la ligne (ou prend le courrier, ou lit une
  * lettre), T livre tout ce qui peut l'être, Retour ferme. Propre à chaque joueur.
  */
+import type { GameAction } from '../../actions';
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { LetterDef } from '../../donnees/schemas/commande';
@@ -19,6 +20,7 @@ import { el } from '../dom';
 import { itemThumb } from '../pictos';
 import { portraitMarkup } from '../portrait';
 import { fill } from '../textes';
+import { createKeyReader, type KeysOf } from '../touches';
 import { entryKey, orderScreenModel, type OrderRow, type OrderScreenModel } from './modele';
 import { ORDER_REFUSALS, ORDER_TEXTS as T } from './textes';
 import './commande.css';
@@ -34,8 +36,6 @@ export interface OrderScreen {
   dispose(): void;
 }
 
-const UP = new Set(['KeyW', 'ArrowUp']);
-const DOWN = new Set(['KeyS', 'ArrowDown']);
 /** Durée d'un refus affiché sous la ligne (ms). */
 const FLASH_MS = 1800;
 
@@ -45,7 +45,12 @@ export function createOrderScreen(
   send: (intent: Intent) => void,
   keyLabel: (code: string) => string,
   openGuardMs: number,
+  /** Touches des actions du manifeste (`duo.input.keysOf`); absent: celles du manifeste livré. */
+  keysOf?: KeysOf,
 ): OrderScreen {
+  const pad = createKeyReader(keysOf, keyLabel);
+  const isUp = (code: string): boolean => code === 'ArrowUp' || pad.is('up', code);
+  const isDown = (code: string): boolean => code === 'ArrowDown' || pad.is('down', code);
   const layer = el('div', { class: 'lpl-order-layer' });
   layer.hidden = true;
   root.append(layer);
@@ -60,6 +65,10 @@ export function createOrderScreen(
   let flash: { text: string; until: number } | null = null;
   let drawn = '';
   let model: OrderScreenModel | null = null;
+
+  function chipOf(action: GameAction): HTMLElement {
+    return el('span', { class: 'key', text: pad.label(action) });
+  }
 
   function chip(code: string): HTMLElement {
     return el('span', { class: 'key', text: keyLabel(code) });
@@ -91,7 +100,7 @@ export function createOrderScreen(
           })
         : state === 'go'
           ? el('span', { class: 'lpl-order-row__state lpl-order-row__state--go' }, [
-              focused ? chip('Space') : null,
+              focused ? chipOf('act') : null,
               `${T.deliver} ${String(row.deliverable)}`,
             ])
           : el('span', {
@@ -159,7 +168,7 @@ export function createOrderScreen(
             class: 'lpl-order-letter__enclosed',
             text: fill(T.enclosed, { objet: letter.enclosed }),
           }),
-      el('p', { class: 'lpl-order-letter__keys' }, [chip('Backspace'), T.keys.back]),
+      el('p', { class: 'lpl-order-letter__keys' }, [chipOf('back'), T.keys.back]),
     ]);
   }
 
@@ -222,10 +231,10 @@ export function createOrderScreen(
         ? null
         : el('p', { class: 'lpl-order-flash', role: 'alert', text: flash.text }),
       el('footer', { class: 'lpl-order-keys' }, [
-        el('span', {}, [chip('KeyW'), chip('KeyS'), T.keys.pick]),
-        el('span', {}, [chip('Space'), T.keys.act]),
+        el('span', {}, [chipOf('up'), chipOf('down'), T.keys.pick]),
+        el('span', {}, [chipOf('act'), T.keys.act]),
         el('span', {}, [chip('KeyT'), T.keys.all]),
-        el('span', {}, [chip('Backspace'), T.keys.close]),
+        el('span', {}, [chipOf('back'), T.keys.close]),
       ]),
     ]);
     const mailEntry =
@@ -238,7 +247,7 @@ export function createOrderScreen(
               tabindex: '-1',
             },
             [
-              current?.kind === 'mail' ? chip('Space') : null,
+              current?.kind === 'mail' ? chipOf('act') : null,
               fill(T.mailWaiting, { n: m.waiting.length }),
             ],
           );
@@ -258,7 +267,7 @@ export function createOrderScreen(
         const b = el(
           'button',
           { class: `lpl-order-envelope${focused ? ' lpl-order-on' : ''}`, tabindex: '-1' },
-          [focused ? chip('Space') : null, letter.from],
+          [focused ? chipOf('act') : null, letter.from],
         );
         b.addEventListener('click', () => {
           focus = `letter:${letter.id}`;
@@ -342,7 +351,7 @@ export function createOrderScreen(
     key(code, now) {
       if (place === null) return false;
       const m = model;
-      if (code === 'Backspace' || code === 'Escape') {
+      if (code === 'Escape' || pad.is('back', code)) {
         if (reading !== null) reading = null;
         else close();
         drawn = '';
@@ -351,11 +360,11 @@ export function createOrderScreen(
       if (m === null || now - openedAt < openGuardMs) return true;
       if (reading !== null) return true;
       const index = focusIndex(m);
-      if (UP.has(code) || DOWN.has(code)) {
-        const next = Math.max(0, Math.min(m.entries.length - 1, index + (UP.has(code) ? -1 : 1)));
+      if (isUp(code) || isDown(code)) {
+        const next = Math.max(0, Math.min(m.entries.length - 1, index + (isUp(code) ? -1 : 1)));
         const entry = m.entries[next];
         focus = entry === undefined ? null : entryKey(entry);
-      } else if (code === 'Space' || code === 'Enter') activate();
+      } else if (pad.is('act', code) || pad.is('confirm', code)) activate();
       else if (code === 'KeyT') {
         for (const row of m.rows)
           if (!row.done && row.deliverable > 0) send({ type: 'order_deliver', line: row.id });

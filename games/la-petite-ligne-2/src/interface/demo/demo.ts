@@ -22,6 +22,7 @@ import { parsePlan } from '../carnet/plan';
 import { memoryFollow } from '../carnet/quetes';
 import { worldSources } from '../carnet/lectures';
 import { createInterface } from '../index';
+import { remapKeys } from '../touches';
 import { histoireFiles, setupHistoire } from './histoire';
 import planAubrune from '../../../donnees/lieux/aubrune/plan.json';
 import { loadPortraits } from '../portrait';
@@ -274,6 +275,8 @@ const ui = createInterface({
     }
   },
   cameraYaw: () => 0,
+  // `?touches=act:KeyJ,back:KeyK`: réaffecte des actions pour la démonstration et les tests.
+  keysOf: remapKeys(new URLSearchParams(location.search).get('touches')),
   notebook: {
     sources:
       sagaDemo === null

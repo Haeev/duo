@@ -4,6 +4,7 @@
  * quantité (Q et D), le total et les prix déjà vus ailleurs (couronne sur le meilleur). Tout au
  * clavier; la souris reste un complément. Propre à chaque joueur.
  */
+import type { GameAction } from '../../actions';
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
@@ -22,6 +23,7 @@ import { EDITOR_TEXTS } from '../editeur/textes';
 import { itemThumb } from '../pictos';
 import { portraitMarkup } from '../portrait';
 import { UI_TUNING } from '../reglages';
+import { createKeyReader, type KeysOf } from '../touches';
 import { fill, refusalText } from '../textes';
 import { shopModel, type ShopModel, type ShopTab, type ShopTile, type ShopUiState } from './modele';
 import { SHOP_TEXTS, shopRefusalText } from './textes';
@@ -47,6 +49,7 @@ const SYMBOLS: Readonly<Record<string, string>> = {
   'tenue-accessory': `<g ${S}><path d="M5 5c3 2 11 2 14 0l1 3c-3 3-13 3-16 0z"/><path d="M13 9l2 11h-3l-1-11"/></g>`,
 };
 const COLUMNS = 6;
+const QUANTITY_ACTIONS: readonly GameAction[] = ['slot-1', 'slot-2', 'slot-3', 'slot-4', 'slot-5'];
 
 export interface ShopScreen {
   isOpen(): boolean;
@@ -68,7 +71,10 @@ export function createShopScreen(
   reduced: () => boolean,
   /** Aperçu du personnage de l'éditeur: vignettes 3D des pièces de tenue. Absent: un picto. */
   preview?: EditorPreviewFactory,
+  /** Touches des actions du manifeste (`duo.input.keysOf`); absent: celles du manifeste livré. */
+  keysOf?: KeysOf,
 ): ShopScreen {
+  const pad = createKeyReader(keysOf, keyLabel);
   const layer = el('div', { class: 'shop-layer' });
   layer.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(
     SYMBOLS,
@@ -219,6 +225,9 @@ export function createShopScreen(
 
   function keyChip(code: string): HTMLElement {
     return el('span', { class: 'key', text: keyLabel(code) });
+  }
+  function keyAction(action: GameAction): HTMLElement {
+    return el('span', { class: 'key', text: pad.label(action) });
   }
 
   function tileNode(tile: ShopTile, index: number, tab: ShopTab, keeperName: string): HTMLElement {
@@ -438,15 +447,15 @@ export function createShopScreen(
           )
         : null,
       el('div', { class: 'shop-foot' }, [
-        el('span', {}, [keyChip('KeyQ'), keyChip('KeyE'), SHOP_TEXTS.keysTabs]),
+        el('span', {}, [keyAction('camera-left'), keyAction('camera-right'), SHOP_TEXTS.keysTabs]),
         // Une pièce de tenue se prend une fois: pas de quantité à régler.
         m.detail?.tile.kind === 'piece'
           ? null
-          : el('span', {}, [keyChip('KeyA'), keyChip('KeyD'), SHOP_TEXTS.keysQty]),
+          : el('span', {}, [keyAction('left'), keyAction('right'), SHOP_TEXTS.keysQty]),
         m.detail?.chest === 'optional'
           ? el('span', {}, [keyChip('KeyV'), SHOP_TEXTS.keysChest])
           : null,
-        el('span', {}, [keyChip('Backspace'), SHOP_TEXTS.keysClose]),
+        el('span', {}, [keyAction('back'), SHOP_TEXTS.keysClose]),
       ]),
     ]);
 
@@ -550,7 +559,7 @@ export function createShopScreen(
         const b = el(
           'button',
           {
-            'aria-label': `${sign < 0 ? SHOP_TEXTS.less : SHOP_TEXTS.more} (${keyLabel(sign < 0 ? 'KeyA' : 'KeyD')})`,
+            'aria-label': `${sign < 0 ? SHOP_TEXTS.less : SHOP_TEXTS.more} (${pad.label(sign < 0 ? 'left' : 'right')})`,
           },
           [icon(sign < 0 ? 'moins' : 'plus')],
         );
@@ -606,7 +615,7 @@ export function createShopScreen(
       const action = mine
         ? el('p', { class: 'shop-mine' }, [icon('tenue'), SHOP_TEXTS.mineShort])
         : el('button', { class: `shop-btn${d.quantity === 0 ? ' shop-btn--off' : ''}` }, [
-            keyChip('Enter'),
+            keyAction('confirm'),
             m.tab === 'buy' ? SHOP_TEXTS.buy : SHOP_TEXTS.sell,
           ]);
       if (!mine) action.addEventListener('click', confirm);
@@ -760,61 +769,32 @@ export function createShopScreen(
       if (now - openedAt < openGuardMs) return true;
       const m = model;
       const count = m?.tiles.length ?? 0;
+      const quantityKey = QUANTITY_ACTIONS.findIndex((action) => pad.is(action, code));
       const moveFocus = (delta: number): void => {
         if (count === 0) return;
         setUi({ focus: Math.min(count - 1, Math.max(0, (m?.focus ?? 0) + delta)), quantity: 1 });
       };
-      switch (code) {
-        case 'KeyQ':
-          setUi({ tab: 'buy', focus: 0, quantity: 1, chest: false });
-          return true;
-        case 'KeyE':
-          setUi({ tab: 'sell', focus: 0, quantity: 1, chest: false });
-          return true;
-        case 'KeyA':
-          setUi({ quantity: Math.max(1, (m?.detail?.quantity ?? 1) - 1) });
-          return true;
-        case 'KeyD':
-          setUi({ quantity: Math.min(m?.detail?.max ?? 1, (m?.detail?.quantity ?? 0) + 1) });
-          return true;
-        case 'Digit1':
-        case 'Digit2':
-        case 'Digit3':
-        case 'Digit4':
-        case 'Digit5':
-          setUi({ quantity: Number(code.slice(5)) });
-          return true;
-        case 'ArrowLeft':
-          moveFocus(-1);
-          return true;
-        case 'ArrowRight':
-          moveFocus(1);
-          return true;
-        case 'ArrowUp':
-        case 'KeyW':
-          moveFocus(-COLUMNS);
-          return true;
-        case 'ArrowDown':
-        case 'KeyS':
-          moveFocus(COLUMNS);
-          return true;
-        case 'KeyV':
-          if (m?.detail?.chest === 'optional') setUi({ chest: !ui.chest });
-          return true;
-        case 'Enter':
-        case 'Space':
-          confirm();
-          return true;
-        case 'KeyP':
-          talk();
-          return true;
-        case 'Backspace':
-          close();
-          return true;
-        default:
-          // Toute autre touche reste à la boutique: la boucle n'envoie ni pas ni geste.
-          return true;
-      }
+      if (pad.is('camera-left', code)) {
+        setUi({ tab: 'buy', focus: 0, quantity: 1, chest: false });
+      } else if (pad.is('camera-right', code)) {
+        setUi({ tab: 'sell', focus: 0, quantity: 1, chest: false });
+      } else if (pad.is('left', code)) {
+        setUi({ quantity: Math.max(1, (m?.detail?.quantity ?? 1) - 1) });
+      } else if (pad.is('right', code)) {
+        setUi({ quantity: Math.min(m?.detail?.max ?? 1, (m?.detail?.quantity ?? 0) + 1) });
+      } else if (quantityKey >= 0) {
+        setUi({ quantity: quantityKey + 1 });
+      } else if (code === 'ArrowLeft') moveFocus(-1);
+      else if (code === 'ArrowRight') moveFocus(1);
+      else if (code === 'ArrowUp' || pad.is('up', code)) moveFocus(-COLUMNS);
+      else if (code === 'ArrowDown' || pad.is('down', code)) moveFocus(COLUMNS);
+      else if (code === 'KeyV') {
+        if (m?.detail?.chest === 'optional') setUi({ chest: !ui.chest });
+      } else if (pad.is('confirm', code) || pad.is('act', code)) confirm();
+      else if (code === 'KeyP') talk();
+      else if (pad.is('back', code)) close();
+      // Toute autre touche reste à la boutique: la boucle n'envoie ni pas ni geste.
+      return true;
     },
     dispose() {
       pieceThumbs.clear();
