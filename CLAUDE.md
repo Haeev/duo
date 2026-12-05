@@ -104,6 +104,8 @@ Jeux originaux uniquement. S'inspirer d'un genre ou d'une mécanique est normal;
 - Chaque livrable visuel est regardé de près, pas seulement à distance de jeu: rien qui dépasse, flotte ou se traverse.
 - Le plan avant le volume (demande du client, 2026-11-10): tout lieu se conçoit d'abord en plan vu du dessus, à l'échelle, avec ses zones, ses chemins, ses bâtiments, ses repères et le trajet des quêtes; le plan est relu (cohérence, distances, raisons d'être) et montré au client avant toute construction en 3D. La carte 3D est générée à partir de ce plan, jamais l'inverse.
 
+- Grandes mais jamais vides (demande du client, 2026-12-05): une carte se doit d'être grande, mais aucune grande étendue ne reste vide. À la caméra du jeu, chaque cadre montre toujours quelque chose à voir, à faire ou avec quoi interagir: une place a son mobilier, ses passants et ses commerces, une rue ses vitrines et ses portes, un chemin ses trouvailles. Chaque plan mesure ses vides (la plus grande surface sans rien à voir ni à faire) et chaque planche regardée de près les signale; un vide voulu (une friche, un silence) s'écrit avec sa raison.
+
 ### L'Atelier: voir avant de poser (demande du client, 2026-12-04)
 
 Le client veut que l'on conçoive « comme des game dev normaux qui placent au visuel des choses sans deviner ni calculer ». Le studio a ses outils pour cela (vision et état: `docs/production/atelier.md`; mode d'emploi: `games/la-petite-ligne-2/outils/atelier/README.md`). Commandes depuis `games/la-petite-ligne-2`:
