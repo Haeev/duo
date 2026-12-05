@@ -39,10 +39,15 @@ describe('gué de dalles', () => {
     // Depuis les verrous (2026-12-05), le gué de 5 x 9 cases a sa partie sous le verrou V3 (5 x
     // 7) en `gue-emporte`: le même gué, aux mêmes pierres, avec sa brèche tant que V3 est fermé.
     // Avant les verrous, ses 45 cases étaient toutes en `gue`.
+    // 2026-12-05 (revue de publication, I1): l'emprise de V3 est la brèche elle-même (5 x 3, rangs
+    // 134 à 136): 15 cases en `gue-emporte` au lieu de 35, les rangs 133 et 137 à 139 gardent leurs
+    // pierres et se marchent.
     expect(at(map, 182, 132)).toBe('gue');
+    expect(at(map, 182, 133)).toBe('gue');
     expect(at(map, 182, 135)).toBe('gue-emporte');
+    expect(at(map, 182, 137)).toBe('gue');
     expect(count(map, 'gue') + count(map, 'gue-emporte')).toBe(45);
-    expect(count(map, 'gue-emporte')).toBe(35);
+    expect(count(map, 'gue-emporte')).toBe(15);
     expect(count(map, 'ouvrage')).toBeGreaterThan(0);
     // La passerelle des Jardins garde ses poutres sans planches sous le verrou V9 (`passerelle-nue`).
     const deck = ['ouvrage', 'gue', 'gue-emporte', 'passerelle-nue'];

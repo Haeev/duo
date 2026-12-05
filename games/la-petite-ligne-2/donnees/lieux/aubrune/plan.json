@@ -41,8 +41,8 @@
         [201.5, 132],
         [201.5, 129.5],
         [187, 130.03],
-        [187, 133],
-        [178, 133],
+        [187, 134],
+        [178, 134],
         [178, 130.35],
         [168, 130.72],
         [168, 125.32],
@@ -50,7 +50,7 @@
         [167, 126],
         [146, 126.5]
       ],
-      "surface_m2": 8824
+      "surface_m2": 8833
     },
     "R": {
       "nom": "La rivière et le bief",
@@ -70,8 +70,12 @@
         [168, 125.32],
         [168, 130.72],
         [178, 130.35],
-        [178, 133],
-        [187, 133],
+        [178, 134],
+        [179, 134],
+        [179, 139.63636],
+        [186, 139.31818],
+        [186, 134],
+        [187, 134],
         [187, 130.03],
         [201.5, 129.5],
         [201.5, 132],
@@ -95,7 +99,7 @@
         [36, 156.5],
         [0, 160.5]
       ],
-      "surface_m2": 5312
+      "surface_m2": 5265
     },
     "V": {
       "nom": "La voie jusqu'au poste d'aiguillage",
@@ -168,6 +172,10 @@
       "poly": [
         [130, 147.5],
         [160, 140.5],
+        [179, 139.63636],
+        [179, 134],
+        [186, 134],
+        [186, 139.31818],
         [204, 138.5],
         [248, 138.5],
         [286, 141.5],
@@ -176,7 +184,7 @@
         [334, 204],
         [130, 204]
       ],
-      "surface_m2": 12715
+      "surface_m2": 12753
     },
     "T": {
       "nom": "Le tunnel",
@@ -737,12 +745,12 @@
     "V3": {
       "acte": 3,
       "x": 182.5,
-      "y": 136,
+      "y": 135.5,
       "obstacle": "le gué emporté par la dernière crue (le milieu manque)",
       "leve": "Paulin Delmas remet les dalles en arrivant par le train (acte 3)",
       "objet": "dalles manquantes",
       "modele": null,
-      "emprise": { "largeur": 5, "profondeur": 7 },
+      "emprise": { "largeur": 5, "profondeur": 3 },
       "pied": "plan",
       "sous": "gue-emporte",
       "pas_encore": "Le milieu du gué a filé avec la crue. Pas encore: l'eau est trop vive pour sauter."
@@ -922,7 +930,7 @@
       "x": 182.5,
       "y": 135,
       "r": 6,
-      "raison": "dans l'axe de la route du passage à niveau: la vieille route passait là avant tout pont. Un gué de dalles: une chaussée de pierres plates posée au fond, à fleur d'eau, sur toute la largeur de la route (5 m) et d'une berge à l'autre (9 m, rangées 131 à 139); rien n'y pousse. La rive nord de l'Aubrune est tenue droite au droit du gué (sommet 182.5, 135.2) pour que le tablier commence et finisse sur une même rangée, sans marche en L; la limite du bourg (zone B) descend jusqu'à la rangée 132, au bord du verrou V3 (rangées 133 à 141), pour qu'aucune lisière (haie) ne pousse sur les dalles"
+      "raison": "dans l'axe de la route du passage à niveau: la vieille route passait là avant tout pont. Un gué de dalles: une chaussée de pierres plates posée au fond, à fleur d'eau, sur toute la largeur de la route (5 m) et d'une berge à l'autre (9 m, rangées 131 à 139); rien n'y pousse. La rive nord de l'Aubrune est tenue droite au droit du gué (sommet 182.5, 135.2) pour que le tablier commence et finisse sur une même rangée, sans marche en L; le gué ne traverse pas la zone de la rivière (R): le bourg (zone B) en tient les rangées 131 à 133, la ferme (zone F) les rangées 134 à 139 et une case d'eau de chaque côté, si bien qu'aucune limite d'acte ne le coupe et qu'aucune lisière (haie) ne pousse sur ses dalles; le verrou V3 ne couvre que la brèche (rangées 134 à 136), on marche sur les pierres jusqu'à son bord, des deux rives (revue de publication du 2026-12-05, I1)"
     },
     {
       "id": "planches_fuite",
@@ -3054,9 +3062,9 @@
       { "de": [206.5, 132], "a": [201.5, 132], "voisin": "R", "habillage": "riviere" },
       { "de": [201.5, 132], "a": [201.5, 129.5], "voisin": "R", "habillage": "riviere" },
       { "de": [201.5, 129.5], "a": [187, 130.03], "voisin": "R", "habillage": "riviere" },
-      { "de": [187, 130.03], "a": [187, 133], "voisin": "R", "habillage": "riviere" },
-      { "de": [187, 133], "a": [178, 133], "voisin": "R", "habillage": "riviere" },
-      { "de": [178, 133], "a": [178, 130.35], "voisin": "R", "habillage": "riviere" },
+      { "de": [187, 130.03], "a": [187, 134], "voisin": "R", "habillage": "riviere" },
+      { "de": [187, 134], "a": [178, 134], "voisin": "F", "habillage": "riviere" },
+      { "de": [178, 134], "a": [178, 130.35], "voisin": "R", "habillage": "riviere" },
       { "de": [178, 130.35], "a": [168, 130.72], "voisin": "R", "habillage": "riviere" },
       { "de": [168, 130.72], "a": [168, 125.32], "voisin": "R", "habillage": "riviere" },
       { "de": [168, 125.32], "a": [167, 125.32], "voisin": "R", "habillage": "riviere" },
@@ -3078,9 +3086,13 @@
       { "de": [167, 125.32], "a": [168, 125.32], "voisin": "B", "habillage": "haie" },
       { "de": [168, 125.32], "a": [168, 130.72], "voisin": "B", "habillage": "haie" },
       { "de": [168, 130.72], "a": [178, 130.35], "voisin": "B", "habillage": "haie" },
-      { "de": [178, 130.35], "a": [178, 133], "voisin": "B", "habillage": "haie" },
-      { "de": [178, 133], "a": [187, 133], "voisin": "B", "habillage": "haie" },
-      { "de": [187, 133], "a": [187, 130.03], "voisin": "B", "habillage": "haie" },
+      { "de": [178, 130.35], "a": [178, 134], "voisin": "B", "habillage": "haie" },
+      { "de": [178, 134], "a": [179, 134], "voisin": "B", "habillage": "haie" },
+      { "de": [179, 134], "a": [179, 139.64], "voisin": "F", "habillage": "riviere" },
+      { "de": [179, 139.64], "a": [186, 139.32], "voisin": "F", "habillage": "riviere" },
+      { "de": [186, 139.32], "a": [186, 134], "voisin": "F", "habillage": "riviere" },
+      { "de": [186, 134], "a": [187, 134], "voisin": "B", "habillage": "haie" },
+      { "de": [187, 134], "a": [187, 130.03], "voisin": "B", "habillage": "haie" },
       { "de": [187, 130.03], "a": [201.5, 129.5], "voisin": "B", "habillage": "haie" },
       { "de": [201.5, 129.5], "a": [201.5, 132], "voisin": "B", "habillage": "haie" },
       { "de": [201.5, 132], "a": [206.5, 132], "voisin": "B", "habillage": "haie" },
@@ -3164,7 +3176,11 @@
     ],
     "F": [
       { "de": [130, 147.5], "a": [160, 140.5], "voisin": "R", "habillage": "riviere" },
-      { "de": [160, 140.5], "a": [204, 138.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [160, 140.5], "a": [179, 139.64], "voisin": "R", "habillage": "riviere" },
+      { "de": [179, 139.64], "a": [179, 134], "voisin": "R", "habillage": "riviere" },
+      { "de": [179, 134], "a": [186, 134], "voisin": "B", "habillage": "riviere" },
+      { "de": [186, 134], "a": [186, 139.32], "voisin": "R", "habillage": "riviere" },
+      { "de": [186, 139.32], "a": [204, 138.5], "voisin": "R", "habillage": "riviere" },
       { "de": [204, 138.5], "a": [248, 138.5], "voisin": "R", "habillage": "riviere" },
       { "de": [248, 138.5], "a": [286, 141.5], "voisin": "R", "habillage": "riviere" },
       { "de": [286, 141.5], "a": [322, 148.5], "voisin": "R", "habillage": "riviere" },
