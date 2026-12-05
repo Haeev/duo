@@ -84,3 +84,12 @@ Rendu sain et déjà pensé pour ce PC: échelle interne adaptative, ombres en p
 4. Forcer `?echelle=1` puis `?echelle=0.7`: la durée de la passe 2 doit suivre les pixels (confirme le coût par pixel).
 5. Marche de 5 minutes avec la courbe de mémoire: dent de scie du ramasse-miettes.
 6. Intérieur éclairé (forge d'Aubrune, foyer allumé, fond `hearthRoom` peint par le nuanceur): coût de la scène plein écran pour les baies.
+
+## Contrôle des constats
+
+| Constat | Verdict | Raison |
+|---|---|---|
+| Cible de scène à deux sorties dont une RG32F, pleine résolution | confirmé | `contour.ts` l.490-508: `count: 2`, sortie auxiliaire `RGFormat` + `FloatType`, profondeur `UnsignedIntType`; `index.ts` l.532-535 compte bien 16 à 20 octets par point; le coût réel sur Ice Lake reste à mesurer (F9, `?echelle=`). |
+| Plancher de l'échelle interne à 0,7 et aucun repli ensuite en style encré | confirmé | `encre/reglages.ts` l.511 donne `[1, 0.85, 0.75, 0.7]` (l.511 et non l.505-510), `moteur.ts` l.980 laisse dormir les ombres Three.js en encre, et la recherche n'a trouvé aucun repli d'ombre propre à l'encre; le commentaire de `qualite.ts` l.70-73 parle de 1366x768 alors que la machine de référence est en 1920x1080 mis à l'échelle, donc il est à clarifier. |
+| Nuanceur de matière: boucles lampes et fenêtres, lectures d'ombre | incertain | Les constantes (`matiere.ts` l.59-60), les boucles (l.658, l.748) et les 3 à 5 lectures d'ombre (l.621-630, l.642-649) existent, mais les boucles sautent les emplacements vides (`continue` l.659, `radius > 0.0` l.751), donc le chiffre d'environ 20 lectures par point est un maximum non mesuré; il manque la mesure de la passe 2 de jour, de nuit et en intérieur. |
+| Carte d'ombre du soleil 2048x2048 redessinée à chaque image | confirmé (réserve) | `ombres.ts` l.317 appelle `renderDepth` à chaque `update` et la taille est 2048 (`encre/reglages.ts` l.110); la passe est déjà sautée quand `sunShadow` est nul (`index.ts` l.778-785, intérieurs), donc le gain ne vaut que dehors, et il n'est pas établi que le jeu de volumes soit stable image à image (habitants et objets animés sur `SUN_LAYER`), ce que la clé de cache devra gérer. |
