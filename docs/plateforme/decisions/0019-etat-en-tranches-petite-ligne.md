@@ -2,7 +2,8 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | proposée (en attente de relecture par le manager) |
+| Statut | acceptée (manager, 2026-12-05), après relecture du code par architecte-technique |
+| Constatée dans le code | dans `games/la-petite-ligne-2/`: `src/reseau/canaux.ts` (canaux, budgets, schémas stricts), `src/reseau/hote.ts` (mesure de chaque message, refus journalisé hors budget, filet de 150 pas, `sendAll`), `src/reseau/progression.ts` (canal 8 par morceaux), `src/simulation/noyau/systemes.ts` (`touch`), `tests/tailles.test.ts`. Depuis: le canal 5 porte l'état des meubles par morceaux (ADR 0022, point 7). |
 | Date | 2026-11-10 |
 | Rédacteur | architecte-technique |
 | À relire par | dev-reseau (porteur du lot L1), dev-gameplay-3d, qa-testeur |

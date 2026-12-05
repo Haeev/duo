@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | proposée (en attente de relecture par le manager) |
+| Statut | proposée (en attente de relecture par le manager); relue dans le code le 2026-12-05: écart constaté, voir la dernière section |
 | Date | 2026-11-10 |
 | Rédacteur | architecte-technique |
 | À relire par | tech-artist et artiste-3d (lot L5), dev-gameplay-3d (lot L6), directeur-artistique, dev-reseau (apparence synchronisée) |
@@ -56,3 +56,11 @@ Dans `technique.md` (version 0.1, avant l'essai 2), j'avais recommandé les 18 o
 - Morphologies enfant et âgé par échelles d'os (l'essai ne les a pas générées; le catalogue en déclare déjà une de chaque).
 - Coût de la fusion à l'exécution et nombre d'appels réels, à mesurer par le lot L6 dans Three.js 0.187.
 - Genre (décision du client du 2026-11-10, après cet ADR): chaque joueur choisit femme ou homme; ce choix règle les accords des textes et la silhouette de départ (`start.shapes` de `reglages.json`), et toutes les pièces restent portables par tous. Les morphologies `adult-f-*` et `adult-m-*` du catalogue sont donc valides; `morphologies.json` est validé par `MorphologiesSchema`.
+
+## Écarts constatés (relecture du code, 2026-12-05)
+
+Le code suit la décision sauf sur les points suivants; l'ADR reste « proposée » jusqu'à ce que chaque écart soit corrigé ou entériné.
+
+| Écart | Où (`games/la-petite-ligne-2/`) | Gravité | Correction conseillée, rang |
+|---|---|---|---|
+| Point 6 (un maillage, un matériau partagé, un appel par personnage et par passe): de près, la tête reste un maillage à part, avec son matériau (`inked.head`), pour ses cibles d'expression: 2 appels par personnage et par passe; le maillage fusionné entier (`whole`) ne sert qu'au niveau de détail lointain. Le README du dossier dit encore « un appel » | `src/rendu/personnages/assemblage.ts` l.1 à 6 et 326 à 336; `src/rendu/personnages/couche.ts` l.418 à 432 et 862 à 870; `src/rendu/personnages/README.md` l.3 | moyenne: le budget du point 7 (28 appels pour 14 personnages, ombres comprises) n'est plus tenu sur le papier (56 de près); la vue entière reste mesurée sous son budget de 200 appels (ADR 0023) | entériner la tête à part par un nouvel ADR et refaire le budget des personnages, après une mesure des appels par passe avec 14 personnages à l'écran; senior (architecte, Opus) avec le tech-artist; README corrigé par un stagiaire (Haiku) |

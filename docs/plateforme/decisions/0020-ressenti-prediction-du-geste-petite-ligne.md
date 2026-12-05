@@ -2,7 +2,8 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | proposée (en attente de relecture par le manager) |
+| Statut | acceptée (manager, 2026-12-05), après relecture du code par architecte-technique |
+| Constatée dans le code | dans `games/la-petite-ligne-2/`: `src/reseau/prediction.ts`, `src/reseau/invite.ts` (geste joué à l'appui, `gesture_started` ignoré pour soi, `refused` coupe le geste), `src/donnees/schemas/reglages.ts` et `src/donnees/valider.ts` (geste courant de 1,5 s au plus), `src/simulation/peche/` (graine de l'hôte, partie jouée chez le pêcheur, résultat rejoué par l'hôte), `src/rendu/camera.ts` et `src/rendu/moteur.ts` (caméra orthographique, rotation et zoom continus). |
 | Date | 2026-11-10 |
 | Rédacteur | architecte-technique |
 | À relire par | dev-reseau (lot L1), dev-gameplay-3d (lots L2 à L4), ux-ui-designer, sound-designer, qa-testeur |

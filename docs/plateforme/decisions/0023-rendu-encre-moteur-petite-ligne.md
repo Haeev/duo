@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | proposée (première tranche livrée, en attente de relecture par le manager) |
+| Statut | proposée (première tranche livrée, en attente de relecture par le manager); relue dans le code le 2026-12-05: écart constaté, voir la dernière section |
 | Date | 2026-11-10; mise à jour du même jour: points 11 à 14 (résolution interne adaptative, outil de mesure, économies sans effet sur l'image, couleurs), après le premier essai du client sur ses deux machines |
 | Rédacteur | tech-artist |
 | À relire par | architecte-technique (cible de rendu, budgets), directeur-artistique (écart à la bible 4.1), dev-gameplay-3d (tuiles, personnages), qa-testeur (parcours en rendu logiciel) |
@@ -155,3 +155,11 @@ Plafond de départ sur Intel intégré: 1600 x 900 (1366 x 768 avant). L'échell
 - Réglage des seuils de l'échelle adaptative sur ces relevés (budget, marges, durées), et choix des paliers.
 - Hausse légère de la saturation et du contraste (`INK_SETTINGS.grade`, proposée et non appliquée): à décider par le directeur artistique sur le montage `encre-perf-proposition-couleurs.jpg`.
 - Lectures de texture par point: sol 9 à 16, volumes 8 à 15, contour une vingtaine; versions économes listées dans `essai-encre.md`.
+
+## Écarts constatés (relecture du code, 2026-12-05)
+
+Le code suit la décision sauf sur les points suivants; l'ADR reste « proposée » jusqu'à ce que chaque écart soit corrigé ou entériné.
+
+| Écart | Où (`games/la-petite-ligne-2/`) | Gravité | Correction conseillée, rang |
+|---|---|---|---|
+| Point 8 (« rien dans `encre/` ne lit les options graphiques »): la part des précipitations suit l'option graphique (`setPrecipitationShare`; l'option basse coupe pluie et neige) | `src/rendu/encre/index.ts` l.5 à 7 et 266; `src/rendu/moteur.ts` l.983 | mineure: l'image diffère d'une machine à l'autre si les deux joueurs n'ont pas la même option, ce que la décision « un seul niveau de rendu » exclut | trancher: retirer l'option (précipitations entières partout, coût à mesurer sur le PC) ou inscrire l'exception dans un ADR qui amende celui-ci; mesure par un junior (tech-artist, Sonnet), décision par un senior (architecte, Opus) puis le manager |

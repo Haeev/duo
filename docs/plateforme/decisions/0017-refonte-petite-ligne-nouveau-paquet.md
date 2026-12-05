@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | proposée (en attente de relecture par le manager) |
+| Statut | proposée (en attente de relecture par le manager); relue dans le code le 2026-12-05: écarts constatés, voir la dernière section |
 | Date | 2026-11-10 |
 | Rédacteur | architecte-technique |
 | À relire par | ingenieur-build (catalogue, CI), dev-gameplay-3d, game-designer, level-designer, qa-testeur |
@@ -57,3 +57,12 @@ Décisions du client du même jour: deux jeux dans Duo pendant la refonte, puis 
 
 - Retrait d'un jeu du catalogue et sort de ses fichiers chez le client: l'ADR 0010 ne le décrit pas (ingenieur-build).
 - Poids du paquet quand trois lieux et 150 pièces de personnage y seront (budget: 150 Mo, 25 Mo par lieu).
+
+## Écarts constatés (relecture du code, 2026-12-05)
+
+Le code suit la décision sauf sur les points suivants; l'ADR reste « proposée » jusqu'à ce que chaque écart soit corrigé ou entériné.
+
+| Écart | Où (`games/la-petite-ligne-2/`) | Gravité | Correction conseillée, rang |
+|---|---|---|---|
+| Point 6: les valeurs de gameplay ne vivent pas seulement dans `reglages.json` et `besoins.json`: une vingtaine de fichiers `reglages*.ts` de la simulation en portent (1 470 lignes: pêche, commerces, habitants, quêtes, cloche, trains, quilles). Réglages typés et commentés, rien en dur dans la logique, mais hors des données et de leur validateur | `src/simulation/*/reglages*.ts` | mineure | trancher: amender par un nouvel ADR (réglages typés en TypeScript admis hors contenu) ou migrer vers `donnees/commun/` avec schéma; décision par un senior (architecte, Opus), migration éventuelle par un junior (Sonnet) |
+| Point 6: le moteur nomme un contenu: la cloche sonne à `aubrune` et attend le fait `aubrune.cloche.juste`; le rendu prend le style de pièce `aubrune` par défaut | `src/simulation/monde/reglages-cloche.ts` l.20 et 24; `src/rendu/lieu/reglages-pieces.ts` l.112 | mineure: un second clocher ou un autre style par défaut demanderait du code | déclarer la cloche dans les données du lieu (brique ou `lieu.json`) et le style par défaut dans `lieu.json`; junior (Sonnet) |

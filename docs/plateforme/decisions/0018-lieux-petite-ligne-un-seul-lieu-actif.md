@@ -2,7 +2,8 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | proposée (en attente de relecture par le manager) |
+| Statut | acceptée (manager, 2026-12-05), après relecture du code par architecte-technique |
+| Constatée dans le code | dans `games/la-petite-ligne-2/`: `src/simulation/noyau/monde.ts` (`createPlaceState`), `src/simulation/voyage/index.ts` (phases du voyage, `leftOn`, `place_loaded`), `src/etat/lieu.ts`, `donnees/lieux/<id>/`, `src/rendu/lieu/lieu.ts` (`ResourceTracker` par lieu), `src/simulation/cultures/pousse.ts` (rattrapage au retour). Réglages qui ont bougé depuis, sans toucher à la décision: `travel.minSeconds` vaut 10 s (20 s écrit ici) et `travel.slowLoadSeconds` 11 s (30 s), dans `donnees/commun/reglages.json`; la scène finit toujours après le chargement des deux machines. Budget de 128 x 128 m levé par l'ADR 0022. |
 | Date | 2026-11-10 |
 | Rédacteur | architecte-technique |
 | À relire par | dev-gameplay-3d (simulation, rendu), dev-reseau, level-designer, game-designer |

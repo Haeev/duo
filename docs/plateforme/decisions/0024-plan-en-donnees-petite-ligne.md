@@ -2,7 +2,8 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | proposée (livrée avec la migration d'Aubrune, en attente de relecture par le manager) |
+| Statut | acceptée (manager, 2026-12-05), après relecture du code par architecte-technique |
+| Constatée dans le code | dans `games/la-petite-ligne-2/`: `donnees-src/lieux/aubrune/plan/`, `donnees-src/_gabarits/plan/`, `outils/lieu/` (`schema.ts`, `valider.ts`, `format.ts`, `chaine.ts`, `operations.ts`), `outils/lieu.ts`, `tests/lieu-plan.test.ts`; `construire_plan.py` et `assembler_lieu.py` retirés. Depuis: opération `poser-ensemble` ajoutée au même module. |
 | Date | 2026-12-04 |
 | Rédacteur | architecte-technique |
 | À relire par | level-designer (il écrit le plan), dev de l'Atelier (opérations, enregistrement), dev-gameplay-3d, qa-testeur |

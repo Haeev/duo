@@ -2,7 +2,8 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | proposée (en attente de relecture par le manager) |
+| Statut | acceptée (manager, 2026-12-05), après relecture du code par architecte-technique |
+| Constatée dans le code | dans `games/la-petite-ligne-2/`: `src/donnees/schemas/lieu.ts` (`MAP_MAX_SIDE`, `TILE_SIZE`, `PLACE_BRICK_OBJECTS_MAX`, `InteriorSchema`), `src/donnees/carte.ts` (`tilesAround`, `withInteriors`), `src/rendu/lieu/tuiles.ts`, `src/reseau/etat-lieu.ts` (canal 5), `src/simulation/habitants/index.ts`, `outils/plan-vers-lieu.ts`, `tests/grands-lieux.test.ts`. Depuis: le point 4 est précisé par l'ADR 0024 (`plan.json` fabriqué par `pnpm lieu`); réglage des habitants lointains: un pas sur 15 au-delà de 28 m (`src/simulation/habitants/reglages.ts`), au lieu d'un sur 10 au-delà de 40 m écrits ici. |
 | Date | 2026-11-10 |
 | Rédacteur | architecte-technique |
 | À relire par | level-designer (plan, outil), dev-gameplay-3d (simulation, rendu), dev-reseau (tranche « lieu »), tech-artist (budgets par tuile), qa-testeur |
