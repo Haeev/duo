@@ -193,6 +193,28 @@ describe('retour des gestes', () => {
     expect(layer.stats().bursts).toBe(0);
   });
 
+  it('couleur: chaque particule est écrite telle que sa fiche, à moins de 10 % sur chaque canal (revue 7, N23)', () => {
+    const channels = (hex: string): number[] =>
+      [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
+    for (const [clip, def] of Object.entries(content.gestureFeedback)) {
+      if (def.particles === null || def.moment !== 'done') continue;
+      const { layer, stage, world, emit } = rig(content);
+      layer.update(1 / 60, world, stage);
+      emit({ type: 'gesture_done', player: 0, clip, target: 'chene' });
+      layer.update(1 / 60, world, stage);
+      const tint = layer.batch()?.geometry.getAttribute('aTint');
+      if (tint === undefined) throw new Error('lot absent');
+      const wanted = def.particles.colors.map(channels);
+      expect(layer.stats().quads, clip).toBe(def.particles.count);
+      for (let q = 0; q < def.particles.count; q += 1) {
+        const got = [tint.getX(q), tint.getY(q), tint.getZ(q)];
+        const near = wanted.some((c) => c.every((v, k) => Math.abs((got[k] ?? 9) - v) <= 0.1));
+        expect(near, `${clip}: quad ${String(q)} ${got.join(',')}`).toBe(true);
+      }
+      layer.dispose();
+    }
+  });
+
   it('même image chez l’hôte et l’invité, plafond du lot tenu, coupé par l’option des effets', () => {
     const a = rig(content);
     const b = rig(content);
