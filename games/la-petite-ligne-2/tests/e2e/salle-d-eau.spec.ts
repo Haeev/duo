@@ -1,7 +1,7 @@
 // Salle d'eau de la maison du garde (cahier 3.3): à l'ardoise de chantier de la troisième pièce,
 // l'hôte apporte les matériaux, paie les 120 € au coffre commun, puis les deux travaillent; la
 // douche paraît chez les deux. L'hôte prend la douche (hygiène remise à 100, savon parfumé usé,
-// bonus « Soigné » à 1,3 retenu), l'invité voit le geste de lavage et la douche de son côté.
+// bonus « Soigné » à 1,25 retenu), l'invité voit le geste de lavage et la douche de son côté.
 // Mise en place permise (dite ici): la sauvegarde « aubrune-cuisine-faite » (voir
 // `fabrique-sauvegardes.prep.ts`) a déjà la cuisine montée, le devis de Basile donné, 120 € au
 // coffre, 2 planches, 6 pierres et un savon chez l'hôte; les joueurs sont posés devant l'ardoise
@@ -169,12 +169,12 @@ test('salle d’eau à deux: chantier payé au coffre, douche et savon parfumé'
       const w = await duo.until(
         side,
         'parfum retenu',
-        (x) => x.progress?.memory?.['besoins.parfum.j' + String(h.index)]?.v === 1.3,
+        (x) => x.progress?.memory?.['besoins.parfum.j' + String(h.index)]?.v === 1.25,
       );
       expect(
         w.progress?.memory?.['besoins.parfum.j' + String(h.index)]?.v,
         `parfum (${side.who})`,
-      ).toBe(1.3);
+      ).toBe(1.25);
     }
     await shot(host, '5-douche-hote');
     expect(duo.errors).toEqual([]);

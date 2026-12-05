@@ -6,7 +6,7 @@
  * Quitter la partie (confirmation dessinée par Duo). Les libellés de touches viennent du manifeste.
  */
 import type { PlatformMenu } from '@duo/sdk';
-import { el } from '../dom';
+import { el, onPointerHover } from '../dom';
 import { createKeyReader, type KeysOf } from '../touches';
 import { GAME_MENU_TEXTS as T } from './textes';
 import './menu-jeu.css';
@@ -78,7 +78,7 @@ export function createGameMenu(
       },
       [text.label, text.help === null ? null : el('small', { text: text.help })],
     );
-    button.addEventListener('mouseenter', () => {
+    onPointerHover(button, () => {
       button.focus();
     });
     button.addEventListener('click', () => {
