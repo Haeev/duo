@@ -171,16 +171,16 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 ### Les trois alibis (extraits)
 
 **`corbiere-alibi`** (5e, 511)
-- CORBIÈRE: Hier soir ? J'ai pris la Ceinture de 21 h 12. Je suis rentré chez moi, aux Hauteurs, à 21 h 42. Juste.
+- CORBIÈRE: Hier soir ? Je suis parti vers 20 h 10. J'ai pris la Ceinture de 21 h 12, descendu aux Hauteurs à 21 h 42, et j'étais chez moi avant 22 h 30. Juste.
 - CORBIÈRE: Je ne mens pas. Je veux dire, je ne mens presque jamais. Je corrige simplement mon emploi du temps.
 
 **`valcourt-alibi`** (9e)
-- VALCOURT: Je suis parti vers 21 h 15. Le veilleur faisait sa ronde, il ne m'a pas vu. La Rapide de 21 h 20, puis la Ceinture. M'enfin, c'est faisable.
+- VALCOURT: Je suis parti vers 20 h 15. Le veilleur faisait sa ronde, il ne m'a pas vu. La Rapide de 21 h 20, puis la Ceinture, et j'étais chez moi avant 22 h. M'enfin, c'est faisable.
 - VALCOURT: Je vous le demande franchement: si j'avais voulu perdre ce registre, je l'aurais mis à la poubelle, pas dans une poche.
 
 **`casimir-alibi`** (3e)
-- CASIMIR: Le service était au bureau. Puis le service a pris la Ceinture de 21 h 12, comme chaque soir. Le service aime l'eau, le soir.
-- AUBIER (après): Le veilleur a vu sa lampe allumée au 3e jusqu'à neuf heures passées. Il le croit monté. Il ne l'a pas vu sortir.
+- CASIMIR: Le service était au bureau. Puis le service est parti vers 20 h 10 et a pris la Ceinture de 21 h 12, comme chaque soir. Le service aime l'eau, le soir.
+- AUBIER (après): Le veilleur a vu sa lampe allumée au 3e jusqu'à huit heures et demie passées. Il le croit monté. Il ne l'a pas vu sortir.
 - CASIMIR: Le service a demandé la clé 17 pour une halte. Le service n'a jamais rendu visite à une halte. Il aurait aimé.
 
 ### `isma-indicateur` (étape `indicateur`)

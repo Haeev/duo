@@ -30,22 +30,22 @@ Aubrune s'écoute avec les oreilles au repos: du vent, un oiseau, une cloche, et
 | Percussions | brosses, glockenspiel | balais, machine à écrire, sonnette de tram, rideaux métalliques |
 | Parole | un babil à la fois | babil des passants mêlé en rumeur, babil net seulement pour qui nous parle |
 
-## 2. L'arrivée: les trente premières secondes (voie 9 bis, 5 h 15 environ)
+## 2. L'arrivée: les trente premières secondes (voie 9 bis, 6 h 30)
 
 Calée sur la table de `10-ressenti-metropole.md`, section 2. La scène est jouée par horodatage (comme le départ de Combe), les sons sont des événements de scène.
 
 | Temps | Son | Fichier | Niveau de jeu (dB) | Note |
 |---|---|---|---|---|
 | 0 à 4 s | le silence de l'autorail (fond d'Aubrune coupé, roulement qui finit); **la rumeur monte de rien à d = 0,20 en 3 s** (elle n'a jamais existé à Aubrune) | `fond-ville`, `foule-babil` | -27, -27,5 | montée linéaire en dB sur 3 s, pas de saut |
-| 4 à 12 s | une rame de banlieue entre au pas sur la voie 9, à 4 m: freins, soupirs d'air, portes, sifflet de chef de train; babil mêlé qui monte d'un coup (d = 0,45) | `rame-entree`, `rame-portes`, `sifflet-chef` | -10, -11, -9 | placée sur la voie 9, passe de gauche à droite en 8 s |
+| 4 à 12 s | la rame de banlieue de 6 h 31 entre au pas sur la voie 9, à 4 m: freins, soupirs d'air, portes, sifflet de chef de train; babil mêlé qui monte d'un coup (d = 0,45) | `rame-entree`, `rame-portes`, `sifflet-chef` | -10, -11, -9 | placée sur la voie 9, passe de gauche à droite en 8 s |
 | 12 à 22 s | haut-parleur qui annonce des villes inconnues, écho long du hall, pas de foule réverbérés, douze horloges au bout du quai (onze tic-tac, la douzième se tait) | `haut-parleur-annonce`, `pas-foule-1`, `horloges-quai` | -14, -12, -26 | l'annonce vient de la verrière (haut, centre) |
-| 22 à 30 s | entrée dans le hall: la réverbération passe de la rue au hall; **le carillon sonne** (voir réserve ci-dessous); puis thème d'arrivée de 5,8 s; la musique attend 5 s | `carillon-quart-2` ou `carillon-heure`, `ville-arrivee` | -10, jingle -3 | la tour est entendue avant d'être vue |
+| 22 à 30 s | entrée dans le hall: la réverbération passe de la rue au hall; **le carillon sonne la demie** (6 h 30, voir la réserve levée ci-dessous); puis thème d'arrivée de 5,8 s; la musique attend 5 s | `carillon-quart-2`, `ville-arrivee` | -10, jingle -3 | la tour est entendue avant d'être vue |
 
 Au moins six sources distinctes sonnent ensemble dans cette fenêtre (rumeur, rame, portes, sifflet, haut-parleur, pigeons à l'envol sur `pigeons-envol`), contre une seule à la fois à l'arrivée de Combe: c'est la mesure du contraste.
 
-**Réserve.** Le dossier 10 écrit que le carillon sonne « la demie » alors que l'arrivée est vers 5 h 15 et qu'il évoque aussi 6 h pour le premier tram. Les trois ne tiennent pas ensemble à l'horloge. Recommandation (question 3): la scène appelle le son qui correspond à l'heure réellement affichée à ce moment-là (le quart de 5 h 15 si c'est 5 h 15), et c'est le game-designer qui cale l'horloge, pas le son qui l'invente.
+**Réserve levée le 2026-12-05** (`plan/plan.md` section 11, cahier 0.5.1, 4.1 bis et CA-C06). L'heure affichée fait foi: l'autorail arrive à **6 h 30**, la scène d'arrivée est une scène d'histoire (horloge figée, cahier 4.3), le carillon sonne **la demie** (`carillon-quart-2`) et aucun son ne dit 5 h 15. La rame de banlieue est celle de **6 h 31** (elle remplace la rame de 5 h 20). Le premier tram qu'on entend n'est plus celui de 6 h: c'est celui de **7 h 00**.
 
-Ensuite, à la sortie sur la place, le premier tram de 6 h part au moment où les joueurs débouchent: `tram-sonnette` (sol puis mi), puis `tram-roulement` qui s'éloigne. Les deux notes de la sonnette sont la cellule du motif de la ville (section 5).
+Ensuite, à la sortie sur la place (vers 7 h 05: 109 m de la porte de l'autorail à la place, 35 minutes de jeu), le tram de 7 h 00 vient de partir: on n'entend que sa `tram-sonnette` (sol puis mi) au loin, puis `tram-roulement` qui s'éloigne. Les deux notes de la sonnette sont la cellule du motif de la ville (section 5).
 
 ## 3. La rumeur: une ville qui ne se tait jamais
 
@@ -143,7 +143,7 @@ Pendant un coup de la tour: `foule-babil` et `fond-ville` baissent de 3 dB, la m
 | Événement | Son | Durée | Boucle | Niveau (dB) | Prio | Variations | Source | Prod |
 |---|---|---|---|---|---|---|---|---|
 | annonce du haut-parleur (départs, arrivées, retards) | `haut-parleur-annonce-1` à `-3`: deux notes de gong (sol, ré), puis un babil de hautbois lent, bande étroite (400 Hz à 3 kHz), un peu de distorsion, écho de hall 1,8 s. **Aucune voix**: l'annonce est inintelligible par construction et se lit à l'écran. Le contour dit la nature: montant (arrivée), plat (départ), descendant et lent (retard) | 6 à 9 s | non | -14 | 2 | 3 contours, hauteur 2 % | numpy (babil), pedalboard | P0 |
-| rame de banlieue entre (5 h 20 chaque jour, et aux horaires de la gare) | `rame-entree`: roulement qui s'étire, freins, soupir | 12 s | non | -10 | 2 | 2 variantes | numpy | P1 |
+| rame de banlieue entre (6 h 31 chaque jour, et aux horaires de la gare) | `rame-entree`: roulement qui s'étire, freins, soupir | 12 s | non | -10 | 2 | 2 variantes | numpy | P1 |
 | portes de la rame, sifflet | `rame-portes`, `sifflet-chef`: portes à main (loquets, claquement), un coup de sifflet de chef de gare (sol 6 long, puis court) | 4 s, 1,2 s | non | -11, -9 | 2, 1 | hauteur 2 % | numpy | P1 |
 | rame qui part | `rame-depart`: sifflet, premier souffle, roulement qui s'éloigne | 14 s | non | -11 | 2 | aucune | numpy | P1 |
 | douzième horloge | `horloges-quai`: onze tic-tac à 60 par minute, légèrement désaccordés entre eux, **placés** le long du quai 9 bis; la douzième, arrêtée à 5 h 12, ne fait aucun bruit et on l'entend à son absence | 12 s | oui | -26 | 3 | aucune | numpy | P2 |
@@ -299,6 +299,6 @@ Fichiers à produire (hors Suno, tous synthèse numpy ou FluidSynth): `fond-vill
 
 1. **Plafond de poids des sons par lieu.** Aubrune consomme 11,09 Mo sur 12 de musique. Recommandation: un plafond propre à chaque lieu, de 10 Mo de musique et 6 Mo d'ambiances et d'effets, sinon Hautefonte ne peut pas entrer.
 2. **Foule: babil mêlé ou passants individuels.** Recommandation: tester d'abord le babil mêlé sur la planche P0, passer aux passants individuels si le résultat sonne jouet.
-3. **L'heure de l'arrivée** (section 2, réserve): quelle heure fait foi, 5 h 15, la demie ou 6 h ? Recommandation: l'heure affichée à l'écran, pas de son qui la contredise.
+3. **L'heure de l'arrivée** (section 2, réserve): tranchée le 2026-12-05, l'heure affichée fait foi: 6 h 30, carillon de la demie, rame de 6 h 31, tram de 7 h 00 qui s'éloigne (`plan/plan.md` section 11).
 4. **Téléchargements Suno**: faut-il réserver tout ce qui reste à Aubrune (famille du bourg) ? Recommandation: non avant un oui du client sur l'essai 1 d'Aubrune; sinon H1 et H2 d'abord.
 5. **Événement du carillon**: la simulation peut-elle envoyer `tower_struck` (quart ou heure, lieu) comme elle envoie `clock_struck` à Aubrune ? Recommandation: oui, même brique, un champ de plus.
