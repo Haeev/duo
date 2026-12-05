@@ -471,6 +471,8 @@ function ensureRenderer(): GameRenderer {
       gestureTime: () => heldGesture,
     }),
     graphics: { ...DEFAULT_GRAPHICS_OPTIONS, preset, neverReduce: true },
+    // Vues à hauteur d'œil et vues libres basses: le dessous des houppiers doit se voir.
+    allFaces: true,
   });
   if (renderer === null) {
     webglMissing = true;

@@ -68,6 +68,20 @@ export interface HarvestLookSettings {
        */
       readonly variants: boolean;
     } | null;
+    /**
+     * Vrai: toute la végétation montrée d'une tuile en un seul maillage regroupé (un appel de
+     * dessin; chaque exemplaire hors du champ est écarté, les autres triés d'avant en arrière), et
+     * toutes ses ombres portées en un autre. Absent ou faux: un maillage instancié par modèle et par
+     * morceau de tuile (`chunk`).
+     */
+    readonly batch?: boolean;
+    /**
+     * Plongée la plus basse de la caméra du jeu (degrés au-dessus de l'horizon, marge comprise):
+     * les faces des modèles montrés qui ne sont tournées vers aucune caméra plus plongeante (dessous
+     * des houppiers, pied des troncs) sont retirées. Les ombres gardent leurs modèles entiers.
+     * Absent ou `null`: rien n'est retiré.
+     */
+    readonly minPitchDeg?: number | null;
   };
 }
 
@@ -137,5 +151,15 @@ export const HARVEST_LOOK: HarvestLookSettings = {
       deepShadow: 'shade',
       variants: false,
     },
+    /**
+     * Budget des tuiles (technique 3.10, 12 appels par tuile): le bois le plus dense montrait 56
+     * maillages instanciés par tuile, ses ombres 19.
+     */
+    batch: true,
+    /**
+     * La caméra du jeu ne descend pas sous 28 degrés (`RENDER_SETTINGS.camera.pitchNearDeg`); 4
+     * degrés de marge pour le vent qui penche les faces. Un tiers des faces d'un arbre allégé.
+     */
+    minPitchDeg: 24,
   },
 };

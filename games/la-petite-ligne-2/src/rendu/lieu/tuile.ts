@@ -2,12 +2,16 @@
  * Une tuile de 32 m d'un grand lieu (ADR 0022): sol par nature de terrain (berges et rails
  * compris) en un maillage, eau animée, décor instancié (une instance par boîte, tronc, houppier),
  * bâtiments en trois maillages fusionnés (murs, vitres et lampes, toits), chacun effaçable par
- * bâtiment. Huit appels de dessin au plus par passe. Construite par étapes (`buildTile` est un
+ * bâtiment; végétation semée regroupée en un maillage (`semis.batch`). Budget: 12 appels de dessin
+ * par passe (`budget.tileCalls`, contrôlé sur les vraies tuiles par `tests/rendu/budget-tuiles.test.ts`).
+ * Construite par étapes (`buildTile` est un
  * générateur) pour étaler le travail sur plusieurs images; tout ce qu'elle crée passe par son
  * `ResourceTracker`.
  */
 import {
-  type BufferGeometry,
+  BatchedMesh,
+  BufferAttribute,
+  BufferGeometry,
   Color,
   Group,
   InstancedMesh,
@@ -129,10 +133,12 @@ interface Plantings {
 
 /** L'instance qui montre un arbre (son houppier s'efface devant le joueur). */
 export interface CrownSlot {
-  readonly mesh: InstancedMesh;
+  readonly mesh: InstancedMesh | BatchedMesh;
   readonly slot: number;
   /** Teinte de la copie effacée (blanc: les couleurs du modèle). */
   readonly color: string;
+  /** Géométrie de l'exemplaire (celle d'un maillage regroupé réunit tous les modèles). */
+  readonly geometry: BufferGeometry;
 }
 
 const matrix = new Matrix4();
@@ -164,6 +170,8 @@ export class TileView {
   readonly group = new Group();
   readonly tracker = new ResourceTracker();
   readonly instanced: InstancedMesh[] = [];
+  /** Végétation regroupée (`semis.batch`): ce qui se montre, puis ce qui porte les ombres. */
+  readonly batched: BatchedMesh[] = [];
   readonly fading: FadingMesh[] = [];
   /** Bâtiments livrés de la tuile, effaçables d'un bloc (par l'identifiant de leurs murs). */
   readonly models = new Map<string, Fadable>();
@@ -175,18 +183,35 @@ export class TileView {
   /** Arbres semés, et l'instance qui montre chacun (même index), pour les effacer devant le joueur. */
   trees: readonly TreeItem[] = [];
   readonly crownSlots: CrownSlot[] = [];
+  /** Triangles et appels de la passe principale (ce qui se dessine à l'écran). */
   triangles = 0;
   calls = 0;
+  /**
+   * Triangles et appels des maillages qui ne portent qu'une ombre (`SHADOW_ONLY`): jamais
+   * dessinés à l'écran, comptés à part pour ne pas gonfler la passe principale.
+   */
+  shadowTriangles = 0;
+  shadowCalls = 0;
 
   constructor(readonly tile: number) {
     this.group.name = `tuile-${String(tile)}`;
   }
 
-  add(mesh: Mesh, instances = 1): void {
-    this.group.add(mesh);
+  add(mesh: Mesh, instances = 1, shadowOnly = false): void {
     const geometry = mesh.geometry;
-    const count = geometry.index?.count ?? geometry.getAttribute('position').count;
-    this.triangles += (count / 3) * instances;
+    this.count(mesh, triangleCount(geometry) * instances, shadowOnly);
+  }
+
+  /** Range un maillage dont on connaît les triangles (maillage regroupé de plusieurs modèles). */
+  count(mesh: Mesh, count: number, shadowOnly = false): void {
+    this.group.add(mesh);
+    if (shadowOnly) {
+      mesh.userData[SHADOW_ONLY] = true;
+      this.shadowTriangles += count;
+      this.shadowCalls += 1;
+      return;
+    }
+    this.triangles += count;
     this.calls += 1;
   }
 
@@ -220,6 +245,8 @@ export class TileView {
     this.models.clear();
     // Libère les tampons d'instances; les géométries unité restent au lieu.
     for (const mesh of this.instanced) mesh.dispose();
+    // Un maillage regroupé a sa propre copie des modèles: elle part avec lui.
+    for (const mesh of this.batched) mesh.dispose();
     this.group.removeFromParent();
     this.group.clear();
     this.tracker.dispose();
@@ -440,6 +467,7 @@ function instances(
   count: number,
   name: string,
   fill: (mesh: InstancedMesh, i: number) => void,
+  shadowOnly = false,
 ): InstancedMesh | null {
   if (count === 0) return null;
   const mesh = new InstancedMesh(geometry, material, count);
@@ -450,7 +478,161 @@ function instances(
   mesh.computeBoundingSphere();
   mesh.receiveShadow = true;
   view.instanced.push(mesh);
-  view.add(mesh, count);
+  view.add(mesh, count, shadowOnly);
+  return mesh;
+}
+
+function triangleCount(geometry: BufferGeometry): number {
+  return (geometry.index?.count ?? geometry.getAttribute('position').count) / 3;
+}
+
+/** Faces gardées par plongée minimale, par géométrie source (les sources restent au lieu). */
+const facing = new WeakMap<BufferGeometry, Map<number, BufferGeometry>>();
+const fa = new Vector3();
+const fb = new Vector3();
+const fc = new Vector3();
+
+/**
+ * La géométrie sans les faces qu'aucune caméra de plongée `minPitchDeg` ou plus ne voit de face:
+ * posée debout (cap et taille seulement), une face dont la normale descend sous l'horizon de plus
+ * de (90 - plongée) degrés tourne le dos à toutes ces caméras, quel que soit le cap. Mêmes
+ * attributs (partagés avec la source), index réduit; plongée `null`: la source telle quelle.
+ */
+export function visibleFaces(source: BufferGeometry, minPitchDeg: number | null): BufferGeometry {
+  if (minPitchDeg === null) return source;
+  const index = source.index;
+  if (index === null) return source;
+  const known = facing.get(source)?.get(minPitchDeg);
+  if (known !== undefined) return known;
+  const limit = -Math.cos((minPitchDeg * Math.PI) / 180);
+  const points = source.getAttribute('position');
+  const kept: number[] = [];
+  for (let i = 0; i + 2 < index.count; i += 3) {
+    const a = index.getX(i);
+    const b = index.getX(i + 1);
+    const c = index.getX(i + 2);
+    fa.fromBufferAttribute(points, a);
+    fb.fromBufferAttribute(points, b).sub(fa);
+    fc.fromBufferAttribute(points, c).sub(fa);
+    fb.cross(fc);
+    const length = fb.length();
+    // Une face dégénérée (sans normale) est gardée telle quelle.
+    if (length > 1e-12 && fb.y / length < limit) continue;
+    kept.push(a, b, c);
+  }
+  let out = source;
+  if (kept.length < index.count) {
+    out = new BufferGeometry();
+    for (const [name, attribute] of Object.entries(source.attributes))
+      out.setAttribute(name, attribute);
+    out.setIndex(new BufferAttribute(Uint32Array.from(kept), 1));
+    out.userData = { ...source.userData };
+    out.computeBoundingBox();
+    out.computeBoundingSphere();
+  }
+  const byPitch = facing.get(source) ?? new Map<number, BufferGeometry>();
+  byPitch.set(minPitchDeg, out);
+  facing.set(source, byPitch);
+  return out;
+}
+
+/** Pose d'une place semée (cap et taille), dans `matrix`. */
+function posePlanting(item: Planting): Matrix4 {
+  rotation.setFromAxisAngle(up, item.yaw);
+  return matrix.compose(
+    position.set(item.x, item.y, item.z),
+    rotation,
+    scale.setScalar(item.scale),
+  );
+}
+
+/**
+ * Végétation d'une tuile regroupée (`semis.batch`): un maillage pour tout ce qui se montre (faces
+ * cachées retirées, aucune ombre portée), un autre, jamais dessiné, pour toutes les ombres (les
+ * versions allégées des arbres, et les souches et buissons dans leur forme entière). Chaque
+ * houppier garde son exemplaire effaçable.
+ */
+function batchPlantings(kit: TileKit, view: TileView, planted: Plantings): void {
+  const look = kit.look ?? HARVEST_LOOK;
+  const manifest = kit.manifest ?? DECOR_MANIFEST;
+  const pitch = look.semis.minPitchDeg ?? null;
+  const shown: { geometry: BufferGeometry; model: string; item: Planting }[] = [];
+  const cast: { geometry: BufferGeometry; item: Planting }[] = [];
+  for (const { model, twinned, list } of planted.shown.values()) {
+    const source = kit.plants?.geometryOf(model) ?? null;
+    if (source === null) continue;
+    const geometry = visibleFaces(source, pitch);
+    for (const item of list) {
+      shown.push({ geometry, model, item });
+      // Sans version allégée pour la porter, la forme entière porte son ombre elle-même.
+      if (!twinned) cast.push({ geometry: source, item });
+    }
+  }
+  for (const { model, list } of planted.casters.values()) {
+    const geometry = kit.plants?.geometryOf(model) ?? null;
+    if (geometry === null) continue;
+    for (const item of list) cast.push({ geometry, item });
+  }
+  const visible = batchOf(
+    view,
+    shown,
+    kit.materials.instanced,
+    'vegetation',
+    false,
+    (mesh, id, { item, model, geometry }) => {
+      if (item.tree === null) return;
+      view.crownSlots[item.tree] = { mesh, slot: id, color: '#ffffff', geometry };
+      // Boîte du houppier: la largeur réelle du modèle tel qu'il est posé.
+      const size = manifest.models[model]?.size;
+      const half = (Math.max(size?.w ?? 2, size?.d ?? 2) * item.scale) / 2;
+      view.crownBoxes[item.tree] = {
+        id: String(item.tree),
+        min: { x: item.x - half, y: item.y, z: item.z - half },
+        max: { x: item.x + half, y: item.y + (size?.h ?? 4) * item.scale, z: item.z + half },
+      };
+    },
+  );
+  // L'ombre est portée par l'autre maillage: celui-ci n'en porte jamais.
+  if (visible !== null) visible.userData.shadowTwin = true;
+  batchOf(view, cast, kit.materials.instanced, 'vegetation-ombre', true);
+}
+
+/** Un maillage regroupé: chaque géométrie distincte une fois, un exemplaire par place. */
+function batchOf<T extends { readonly geometry: BufferGeometry; readonly item: Planting }>(
+  view: TileView,
+  entries: readonly T[],
+  material: Material,
+  name: string,
+  shadowOnly: boolean,
+  each?: (mesh: BatchedMesh, id: number, entry: T) => void,
+): BatchedMesh | null {
+  if (entries.length === 0) return null;
+  const ids = new Map<BufferGeometry, number>();
+  let vertices = 0;
+  let indices = 0;
+  for (const { geometry } of entries) {
+    if (ids.has(geometry)) continue;
+    ids.set(geometry, -1);
+    vertices += geometry.getAttribute('position').count;
+    indices += geometry.index?.count ?? 0;
+  }
+  const mesh = new BatchedMesh(entries.length, vertices, indices, material);
+  mesh.name = name;
+  // Les ombres n'ont pas d'ordre utile; ce qui se montre, d'avant en arrière, épargne des pixels.
+  mesh.sortObjects = !shadowOnly;
+  for (const geometry of ids.keys()) ids.set(geometry, mesh.addGeometry(geometry));
+  let triangles = 0;
+  for (const entry of entries) {
+    const id = mesh.addInstance(ids.get(entry.geometry) ?? 0);
+    mesh.setMatrixAt(id, posePlanting(entry.item));
+    triangles += triangleCount(entry.geometry);
+    each?.(mesh, id, entry);
+  }
+  mesh.computeBoundingBox();
+  mesh.computeBoundingSphere();
+  mesh.receiveShadow = true;
+  view.batched.push(mesh);
+  view.count(mesh, triangles, shadowOnly);
   return mesh;
 }
 
@@ -561,6 +743,7 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
     kit.plants === undefined || kit.plants === null ? null : plantings(kit, decor, tile);
   yield;
   if (planted === null) trunksAndBlobs(kit, view, decor);
+  else if ((kit.look ?? HARVEST_LOOK).semis.batch === true) batchPlantings(kit, view, planted);
   else {
     // Un maillage instancié par modèle tiré et par morceau de tuile: un appel de dessin par forme,
     // quel que soit le nombre, et un bois hors du champ n'est pas dessiné.
@@ -570,9 +753,12 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
       mesh.setMatrixAt(i, matrix);
       mesh.setColorAt(i, color.set('#ffffff'));
     };
+    const pitch = (kit.look ?? HARVEST_LOOK).semis.minPitchDeg ?? null;
     for (const { model, twinned, list } of planted.shown.values()) {
-      const geometry = kit.plants?.geometryOf(model) ?? null;
-      if (geometry === null) continue;
+      const source = kit.plants?.geometryOf(model) ?? null;
+      if (source === null) continue;
+      // Une forme qui porte aussi son ombre la garde entière (la carte d'ombre voit d'en haut).
+      const geometry = twinned ? visibleFaces(source, pitch) : source;
       const shown = instances(
         view,
         geometry,
@@ -584,7 +770,7 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
           if (item === undefined) return;
           pose(mesh, i, item);
           if (item.tree === null) return;
-          view.crownSlots[item.tree] = { mesh, slot: i, color: '#ffffff' };
+          view.crownSlots[item.tree] = { mesh, slot: i, color: '#ffffff', geometry };
           // Boîte du houppier: la largeur réelle du modèle tel qu'il est posé.
           const size = (kit.manifest ?? DECOR_MANIFEST).models[model]?.size;
           const half = (Math.max(size?.w ?? 2, size?.d ?? 2) * item.scale) / 2;
@@ -605,7 +791,7 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
     for (const { model, list } of planted.casters.values()) {
       const geometry = kit.plants?.geometryOf(model) ?? null;
       if (geometry === null) continue;
-      const twin = instances(
+      instances(
         view,
         geometry,
         materials.instanced,
@@ -615,8 +801,8 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
           const item = list[i];
           if (item !== undefined) pose(mesh, i, item);
         },
+        true,
       );
-      if (twin !== null) twin.userData[SHADOW_ONLY] = true;
     }
   }
   yield;
@@ -946,7 +1132,8 @@ function trunksAndBlobs(kit: TileKit, view: TileView, decor: TileDecor): void {
   );
   for (const [i, tree] of decor.trees.entries()) {
     const blob = crownBlob(tree);
-    if (crowns !== null) view.crownSlots.push({ mesh: crowns, slot: i, color: tree.color });
+    if (crowns !== null)
+      view.crownSlots.push({ mesh: crowns, slot: i, color: tree.color, geometry: shapes.blob });
     view.crownBoxes.push({
       id: String(i),
       min: { x: blob.x - blob.rx, y: blob.y - blob.ry, z: blob.z - blob.rz },

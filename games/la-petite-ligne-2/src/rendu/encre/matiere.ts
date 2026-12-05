@@ -1053,6 +1053,7 @@ ${SWAY}
 ${FIRE}
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
+#include <batching_pars_vertex>
 vec3 toScreen(vec3 c) {
   return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
 }
@@ -1074,6 +1075,11 @@ void main() {
   mat4 model = modelMatrix;
   #ifdef USE_INSTANCING
     model = modelMatrix * instanceMatrix;
+  #endif
+  // Végétation d'une tuile regroupée en un seul maillage: la pose de chaque exemplaire.
+  #ifdef USE_BATCHING
+    #include <batching_vertex>
+    model = modelMatrix * batchingMatrix;
   #endif
   // Langue de feu: plus elle monte, plus elle ondule et s'étire; son pied ne bouge pas (il tient
   // aux bûches). Phase tirée de la place de l'objet (deux marmites ne dansent pas ensemble) et du
@@ -1679,6 +1685,7 @@ void main() {
 
 const FLAT_VERTEX = /* glsl */ `
 #include <skinning_pars_vertex>
+#include <batching_pars_vertex>
 uniform float uPush;
 void main() {
   vec3 transformed = position + normalize(normal) * uPush;
@@ -1687,6 +1694,11 @@ void main() {
   mat4 model = modelMatrix;
   #ifdef USE_INSTANCING
     model = modelMatrix * instanceMatrix;
+  #endif
+  // Végétation d'une tuile regroupée en un seul maillage: la pose de chaque exemplaire.
+  #ifdef USE_BATCHING
+    #include <batching_vertex>
+    model = modelMatrix * batchingMatrix;
   #endif
   gl_Position = projectionMatrix * viewMatrix * model * vec4(transformed, 1.0);
 }
@@ -1700,6 +1712,7 @@ in vec4 aInk;
 ${SWAY}
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
+#include <batching_pars_vertex>
 void main() {
   vec3 transformed = position;
   #include <morphinstance_vertex>
@@ -1709,6 +1722,11 @@ void main() {
   mat4 model = modelMatrix;
   #ifdef USE_INSTANCING
     model = modelMatrix * instanceMatrix;
+  #endif
+  // Végétation d'une tuile regroupée en un seul maillage: la pose de chaque exemplaire.
+  #ifdef USE_BATCHING
+    #include <batching_vertex>
+    model = modelMatrix * batchingMatrix;
   #endif
   vec4 world = model * vec4(transformed, 1.0);
   #ifndef USE_SKINNING

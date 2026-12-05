@@ -60,6 +60,7 @@ interface Caster {
   userData: { [SHADOW_ONLY]?: unknown; [FADED_SHADOWLESS]?: unknown };
   isMesh?: boolean;
   isInstancedMesh?: boolean;
+  isBatchedMesh?: boolean;
   isSkinnedMesh?: boolean;
   castShadow: boolean;
   frustumCulled: boolean;
@@ -119,7 +120,9 @@ export class StageSort {
     root.traverseVisible((object) => {
       const mesh = object as Object3D & Caster;
       if (mesh.isMesh !== true) return;
-      const instanced = mesh.isInstancedMesh === true;
+      // Un maillage regroupé (végétation d'une tuile) se range avec les instanciés: mêmes passes.
+      const batched = mesh.isBatchedMesh === true;
+      const instanced = mesh.isInstancedMesh === true || batched;
       const colored = (mesh.instanceColor ?? null) !== null;
       let entry = this.keys.get(mesh);
       if (
@@ -128,7 +131,7 @@ export class StageSort {
         entry.geometry !== mesh.geometry ||
         entry.instanceColor !== colored
       ) {
-        const shape = `${instanced ? 'i' : ''}${colored ? 'c' : ''}${
+        const shape = `${batched ? 'b' : instanced ? 'i' : ''}${colored ? 'c' : ''}${
           mesh.isSkinnedMesh === true ? 's' : ''
         }${mesh.geometry?.morphAttributes?.position !== undefined ? 'm' : ''}`;
         const material = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as
@@ -200,7 +203,7 @@ function worldBounds(mesh: Object3D & Caster): boolean {
   }
   if (!mesh.frustumCulled) return false;
   const own =
-    mesh.isInstancedMesh === true
+    mesh.isInstancedMesh === true || mesh.isBatchedMesh === true
       ? (mesh.boundingSphere ?? null)
       : (mesh.geometry?.boundingSphere ?? null);
   if (own === null) return false;

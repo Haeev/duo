@@ -399,8 +399,12 @@ export const RELIEF_SETTINGS = {
   mesh: {
     /** Subdivision d'une case de sol souple là où le relief change (talus, berge, fossé). */
     fine: 4,
-    /** Côté d'un morceau de sol (m, diviseur de 32): la carte graphique écarte ceux hors du champ. */
-    chunk: 16,
+    /**
+     * Côté d'un morceau de sol (m, diviseur de 32): la carte graphique écarte ceux hors du champ.
+     * 32, un morceau par tuile: écarter un quart de tuile épargnait quelques milliers de triangles
+     * pour trois appels de dessin de plus (budget de 12 appels par tuile, technique 3.10).
+     */
+    chunk: 32,
     /** Écart de hauteur en dessous duquel deux sols sont de plain-pied: pas de marche dessinée (m). */
     flush: 0.004,
     /** Ce qui est posé sur un sol souple s'y enfonce d'autant (m): rien ne flotte sur une pente. */
