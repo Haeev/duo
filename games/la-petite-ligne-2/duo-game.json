@@ -79,7 +79,7 @@
     "maxBytes": 1048576,
     "moments": ["auto", "exit", "manual"],
     "autosaveSeconds": 300,
-    "help": "Le jeu enregistre au coucher, à l'aube, toutes les 5 minutes et en quittant. Tu reprends ta partie là où tu l'as laissée."
+    "help": "Le jeu enregistre au coucher, à l'aube, toutes les 5 minutes et en quittant. Tu reprends ta partie où tu en étais."
   },
   "credits": null
 }
