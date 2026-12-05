@@ -49,6 +49,7 @@ import { type Aimable, TargetHighlight } from './cible';
 import { DecoLayer } from './deco/couche';
 import { PoseEffects, type PoseSpot } from './deco/pose-fx';
 import { GestureFeedbackLayer, type GestureStage } from './gestes/couche';
+import { SignLayer, type SignStage } from './signes/couche';
 import type { DecoMark } from './deco/geometrie';
 import { DECO_VIEW } from './deco/reglages';
 import { jumped, PassageFade } from './passage';
@@ -523,6 +524,12 @@ class Engine implements GameRenderer {
   private readonly poseBounce = (id: string): number => this.poseFx.bounceOf(id);
   /** Réaction de l'objet touché et particules quand un geste porte (`gestes/`), chez les deux joueurs. */
   private readonly gestureFx: GestureFeedbackLayer;
+  /** Onomatopées au-dessus de la tête des habitants (« pff »), lues dans l'état partagé. */
+  private readonly signs: SignLayer;
+  private readonly signStage: SignStage = {
+    groundAt: (x, y) => this.groundAt(x, y),
+    visibleAt: (x, y) => this.visibleAt(x, y),
+  };
   private readonly gestureStage: GestureStage = {
     objectOf: (id) => this.place?.objectOf(id) ?? null,
     groundAt: (x, y) => this.groundAt(x, y),
@@ -696,6 +703,7 @@ class Engine implements GameRenderer {
     this.poseFx = new PoseEffects(this.ink !== null);
     this.scene.add(this.poseFx.points);
     this.gestureFx = new GestureFeedbackLayer(options.view, this.scene, this.ink !== null);
+    this.signs = new SignLayer(this.scene, this.ink !== null);
     this.lockFx = new LockTransitions(options.reducedMotion === true);
     this.characters = (options.characters ?? createStandInCharacters)({
       root: this.scene,
@@ -1423,6 +1431,7 @@ class Engine implements GameRenderer {
       ...(this.vehicles === null ? {} : { riders: this.vehicles.riders }),
     });
     this.gestureFx.update(dt, world, this.gestureStage);
+    this.signs.update(world, this.signStage);
 
     const shown = imposed ?? this.characters.playerPosition(local) ?? body;
     this.target.x = shown.x;
@@ -1817,6 +1826,7 @@ class Engine implements GameRenderer {
     this.decoLayer.dispose();
     this.poseFx.dispose();
     this.gestureFx.dispose();
+    this.signs.dispose();
     this.trip?.dispose();
     this.trip = null;
     this.place?.dispose();

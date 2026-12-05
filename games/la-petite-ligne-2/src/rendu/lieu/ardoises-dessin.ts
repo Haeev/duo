@@ -23,7 +23,7 @@ import type { Content } from '../../donnees/charger';
 import type { ShopLook } from '../../simulation/commerces/prix';
 import { InkMaterial, type InkUniforms } from '../encre/matiere';
 import { isMesh } from '../fondu';
-import fontUrl from '../../interface/polices/grandstander-latin-wght-normal.woff2?url';
+import { sharedFont } from '../police';
 import {
   shopSlates,
   slateStamp,
@@ -44,30 +44,6 @@ function pictoUrl(item: string): string | null {
   for (const [path, url] of Object.entries(PICTOS))
     if (path.endsWith(`/${item}-96.png`)) return url;
   return null;
-}
-
-const fontLoads = new Map<string, Promise<boolean>>();
-
-/** La police est ajoutée au document une seule fois, quel que soit le nombre de lieux visités. */
-function sharedFont(family: string): Promise<boolean> {
-  const known = fontLoads.get(family);
-  if (known !== undefined) return known;
-  let load: Promise<boolean>;
-  if (typeof FontFace === 'undefined' || typeof document === 'undefined') {
-    load = Promise.resolve(false);
-  } else {
-    const face = new FontFace(family, `url(${fontUrl})`, { weight: '100 900' });
-    load = face.load().then(
-      (loaded) => {
-        document.fonts.add(loaded);
-        return true;
-      },
-      // Police introuvable: la craie garde l'écriture de repli.
-      () => false,
-    );
-  }
-  fontLoads.set(family, load);
-  return load;
 }
 
 /** Ce que le calque lit du lieu affiché: l'objet posé pour un identifiant de la carte. */
