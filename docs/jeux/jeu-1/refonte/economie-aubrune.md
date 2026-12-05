@@ -192,11 +192,14 @@ Jours pour payer chaque étape, la moitié du revenu net allant au coffre commun
 | Étape | Prix | Planches achetées | Duo tranquille | Duo médian | Duo appliqué | Cahier (médian) |
 |---|---|---|---|---|---|---|
 | Cuisine | 150 € | 6,40 € | jour 6 | jour 6 | jour 6 | jour 7 |
-| Chambre | 300 € | 9,60 € | jour 12 | jour 11 | jour 11 | jour 16 |
-| Troisième pièce | 450 € | 12,80 € | jour 22 | jour 18 | jour 18 | jour 28 |
-| Étage | 800 € | 16,00 € | jour 39 | jour 31 | jour 31 | jour 51 |
+| Salle d'eau | 120 € | 3,20 € | non recalculé | non recalculé | jour 11 | sans objet |
+| Chambre | 300 € | 9,60 € | non recalculé | non recalculé | jour 13 | jour 16 |
+| Troisième pièce | 450 € | 12,80 € | non recalculé | non recalculé | jour 21 | jour 28 |
+| Étage | 800 € | 16,00 € | jour 42 | non recalculé | jour 34 | jour 51 |
 
-La cuisine ne peut se payer qu'à partir du jour 5 (scène du règlement) et la chambre du jour 11 (scène de la trappe): la cuisine au jour 6 (un jour d'épargne après le devis) et la chambre au jour 11 sont presque au plus tôt. Le pot-au-feu de l'acte 3 (étape `repas`) demande la cuisine payée (section 4.2). Sans elle, Colette renvoie vers Basile (section 4.1). L'étage reste un but au long cours, atteint dans la première année de jeu (56 jours).
+Mise à jour du 5 décembre (décision du client, Q55: on garde le jeu tel qu'il est): la colonne du duo appliqué tient compte de la salle d'eau (120 €, ajoutée le 4 décembre) et du rayon tournant des commerces; elle vient du calcul du manager, que `economie_aubrune.py` ne reproduit pas (il ne se lance plus depuis la salle d'eau). Les colonnes tranquille et médian portaient 6, 12 et 11, 22 et 18, 39 et 31 avant ces ajouts: elles ne valent plus et attendent un nouveau calcul (sauf l'étage du duo tranquille, jour 42). Écart à lever: le jour 11 de la salle d'eau ne colle pas avec l'estimation plus bas (jour 8 pour le duo médian, deux jours d'épargne après la cuisine).
+
+La cuisine ne peut se payer qu'à partir du jour 5 (scène du règlement) et la chambre du jour 11 (scène de la trappe): la cuisine au jour 6 (un jour d'épargne après le devis) est au plus tôt; la chambre, qui passe après la salle d'eau, arrive au jour 13 pour le duo appliqué (jour 11 avant la salle d'eau). Le pot-au-feu de l'acte 3 (étape `repas`) demande la cuisine payée (section 4.2). Sans elle, Colette renvoie vers Basile (section 4.1). L'étage reste un but au long cours, atteint dans la première année de jeu (56 jours).
 
 ### 4.1 Le pot-au-feu attend la cuisine
 
@@ -309,7 +312,7 @@ Données: `donnees/lieux/aubrune/commande.json` (guichet), `commandes/` (six tab
 
 Gain attendu d'une commande livrée en entier (moyenne de 20 000 tirages, saisons comprises): **début** (après l'acte 2: radis, carottes, œufs, bûches, pierres, goujons, ablettes, vairons, œufs au plat, omelettes, cueillette) 60 à 63 € par semaine; **milieu** (acte 3: légumes d'été, perches, tanches, soupe, gratin, friture) 59 à 60 €; **fin** (tout) 57 à 59 €. Le montant reste stable: plus de lignes possibles, pas de lignes plus chères, la commande ne prend pas le pas sur le reste. Le gain se répartit sur des métiers variés, sans plafond de commerçant: un duo qui pêche beaucoup, bloqué par le plafond du café (85 € par jour), y gagne vraiment en plus.
 
-Comparé aux coûts de la maison: environ 60 € par semaine, c'est une demi-journée de revenu d'un duo médian (127 € par jour), versée tout entière au coffre commun, soit environ 13 % de plus au coffre (qui reçoit la moitié du revenu net). L'étage (800 €) passe du jour 31 au jour 28 ou 29 (estimation, hors script) pour un duo médian qui livre chaque semaine; la cuisine (jour 6) et la chambre (jour 11) ne bougent pas, la commande ne commençant qu'après l'acte 2. Pour aider davantage, une seule valeur à monter par ligne: `count` (les prix gardent leurs garde-fous).
+Comparé aux coûts de la maison: environ 60 € par semaine, c'est une demi-journée de revenu d'un duo médian (127 € par jour), versée tout entière au coffre commun, soit environ 13 % de plus au coffre (qui reçoit la moitié du revenu net). L'étage (800 €) gagne environ trois jours (du jour 31 au jour 28 ou 29 avant la salle d'eau, estimation hors script, à recalculer depuis les jours du 5 décembre) pour un duo qui livre chaque semaine; la cuisine (jour 6) et la chambre ne bougent pas, la commande ne commençant qu'après l'acte 2. Pour aider davantage, une seule valeur à monter par ligne: `count` (les prix gardent leurs garde-fous).
 
 Le courrier: au plus deux lettres par passage, quand leurs conditions sont vraies. Huit lettres d'Aubrune: la Compagnie (la halte rouvre; douze lignes livrées, avec un mandat de 20 € une seule fois; l'horaire d'hiver), Margot Delmas (six graines de carotte, avant l'arrivée des Delmas), Berthe Lavergne (sa meule), Le Petit Rail (la première ligne livrée), les pêcheurs de Hautefonte (le premier brochet), Simone Arnal (après l'acte 3). Aucune ne touche au sac postal des « Lettres en retard », qui reste une suite à part.
 
@@ -412,9 +415,9 @@ Modèle du script: la moitié des bourses va aux meubles (le reste: outils, sacs
 | Troisième pièce | 22, puis 25 | 18, puis 21 | 18, puis 21 |
 | Étage | 39, puis 39 | 31, puis 31 | 31, puis 31 |
 | Jardin | 1, puis 14 | 1, puis 10 | 1, puis 10 |
-| **Maison meublée** | **jour 39** | **jour 31** | **jour 31** |
+| **Maison meublée** | **jour 42** | **à recalculer** | **jour 34** |
 
-Lecture (chiffres relancés le 2026-12-04, cuisine à 150 €): les meubles suivent les murs. Un duo médian a toute sa maison meublée au jour 31, le jour même où il paie l'étage; un duo tranquille au jour 39. Les meubles ne rallongent donc pas la maison que le client trouvait lente. Seule la chambre attend une semaine, parce qu'elle arrive en même temps que les grandes pièces de la salle (débloquées par le repas de l'acte 3). Avec 30 % des bourses seulement: jours 33 et 41. La commande du samedi (environ 60 € par semaine au coffre) n'est pas comptée: elle avance encore l'étage.
+Lecture (chiffres relancés le 2026-12-04 avant la salle d'eau; seuls le duo appliqué et l'étage du duo tranquille sont mis à jour le 5 décembre, les autres cases du tableau ci-dessus sont d'avant): les meubles suivent les murs. Un duo appliqué a toute sa maison meublée au jour 34, le jour même où il paie l'étage; un duo tranquille au jour 42. Les meubles ne rallongent donc pas la maison que le client trouvait lente. Seule la chambre attend une semaine, parce qu'elle arrive en même temps que les grandes pièces de la salle (débloquées par le repas de l'acte 3). Avec 30 % des bourses seulement: jours 33 et 41. La commande du samedi (environ 60 € par semaine au coffre) n'est pas comptée: elle avance encore l'étage.
 
 ### 8.4 Le rayon qui tourne (prêt, à brancher)
 
@@ -427,9 +430,9 @@ Proposition, à poser une fois ces deux points réglés (champ `unlock` des lign
 
 | Quand | Pièces | Raison |
 |---|---|---|
-| Printemps | étagère murale garnie, paysage encadré | la cuisine (jour 6) et la chambre (jour 11) se meublent au printemps |
-| Été | miroir sur pied | la troisième pièce (jour 18) |
-| Automne | banc de table, médaillon ovale, tonnelet | l'étage (jour 31) |
+| Printemps | étagère murale garnie, paysage encadré | la cuisine (jour 6) et la chambre (jour 13, duo appliqué) se meublent au printemps |
+| Été | miroir sur pied | la troisième pièce (jour 21, duo appliqué) |
+| Automne | banc de table, médaillon ovale, tonnelet | l'étage (jour 34, duo appliqué) |
 | Hiver | lit simple | la chambre d'amis de l'étage, les visites d'hiver |
 | Amitié de Basile, 2 cœurs (`bond_at_least` 200) | vaisselier | au lieu du repas de l'acte 3: il le garde pour qui revient le voir |
 | Chambre payée (`aubrune.maison-du-garde.chambre`) | lit double, armoire | au lieu du repas de l'acte 3: on les achète quand on a où les mettre |
@@ -511,3 +514,4 @@ La brique n'existe pas: l'événement `collection_completed` part (`collections/
 | 2026-12-04 | Cuisine 150 € à 8 € (cuisinière d'Émile remontée par Basile); bœuf du pot-au-feu offert par Honorine, légumes par Colette. | robot de l'histoire, blocage B1: le duo arrive au pot-au-feu au jour 8 avec environ 32 €. Section 4.2. Revenu par jour inchangé; maison payée deux à trois jours plus tôt. |
 | 2026-12-04 | Cuisine revenue à 150 € (décision du client: « vrai palier d'épargne, annoncé dès l'acte 2 »): annonce dans la scène du règlement, suite « La cuisine d'Émile » au carnet avec le compte du duo; jarret et légumes du pot-au-feu toujours offerts. Pot de confiture de mûres chez Rosalie, 2,00 €, accepté par Honorine et Léon à la place des bocaux d'Odette. | sections 4.2 et 4.3. Robot: devis payé au jour 10 (annonce au jour 4), 167,20 € gagnés par ses gestes; calcul: deux à trois jours pour un duo qui travaille un quart de ses journées. Maison: chiffres d'avant le 2026-12-04 retrouvés (cuisine jour 6, étage jour 31 pour le duo médian). |
 | 2026-12-04 | Salle d'eau: 120 €, 2 planches, 6 pierres, 24 s, après la cuisine (devis de Basile, suite « La salle d'eau » au carnet), douche à 100 en 3 s; savon parfumé à 1,50 € chez Solange, bonus Soigné à 1,3. | plan de fin d'Aubrune, 3.3; section 4.4. Deux jours d'épargne après la cuisine (jour 8 pour le duo médian, calcul); la chambre glisse d'autant si la salle d'eau passe avant. Aucun rachat, aucun effet sur le revenu. |
+| 2026-12-05 | Durées de la maison mises à jour (décision du client, Q55: garder le jeu tel qu'il est): duo appliqué cuisine jour 6, salle d'eau jour 11, chambre jour 13, troisième pièce jour 21, étage jour 34; duo tranquille, étage jour 42. | sections 4.6 et 8 (tableaux des jours); calcul du manager, non rejoué par `economie_aubrune.py`; autres colonnes à recalculer. |

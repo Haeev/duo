@@ -4,7 +4,7 @@
 |---|---|
 | Identifiant | nouveau paquet de jeu à côté de l'ancien, identifiant `la-petite-ligne-2` (manifeste `games/la-petite-ligne-2/duo-game.json`, nom affiché « La Petite Ligne (refonte) »); l'ancien `la-petite-ligne` 0.13.0 est toujours dans le dépôt et son retrait, décidé pour l'Alpha du premier lieu (D8), reste à confirmer |
 | Statut | validé sur le fond par le client le 2026-11-10; questions restantes en section 14 |
-| Version du document | 0.4.1 |
+| Version du document | 0.4.2 |
 | Dernière mise à jour | 2026-12-05 |
 | Rédaction | game-designer (sections 1 à 6, 11, propositions des sections 12 à 14); sections 7 à 10 résumées ici, leurs documents de référence font foi |
 | Sources | réponses du client aux 75 questions: `docs/jeux/jeu-1/refonte/reponses-client-2026-11-10.md` (fait foi; les renvois « R23 » désignent ses réponses); ressenti visé: `docs/jeux/jeu-1/refonte/references-de-ressenti.md`; direction artistique: `bible-artistique.md`; interface: `interface.md`; technique: `technique.md` (même dossier); simulation: `docs/jeux/jeu-1/simulations/refonte_besoins_economie.py` |
@@ -15,7 +15,7 @@
 ## En bref
 
 - **Le jeu**: une vie tranquille à deux (potager, pêche, collections, déco, voisins attachants) portée par une vraie histoire, tendre, drôle et mystérieuse, qui vous mène en train de lieu en lieu.
-- **Surnaturel très doux à Aubrune**: jusqu'au dénouement, tout peut passer pour une coïncidence ou une légende; aucun fantôme au premier lieu.
+- **Surnaturel très doux à Aubrune**: jusqu'au dénouement, tout peut passer pour une coïncidence ou une légende; aucun fantôme au premier lieu (le mot reste permis pour une rumeur que l'histoire dément, comme le « fantôme » du moulin; aucun fantôme n'apparaît avant la fin de l'acte 3).
 - **Trois lieux écrits**: Aubrune (le bourg où l'on apprend tout), Hautefonte (la métropole), Combe-Veilleuse (le village abandonné et hanté). D'autres lieux viendront par mises à jour. Chaque lieu: une grande suite de quêtes, des suites secondaires mémorables, son logement, ses activités, ses fêtes. Objectif: 15 heures de jeu au moins par lieu.
 - **Le fil rouge**: vous avez été embauchés comme gardes de la Petite Ligne par une lettre signée d'un homme disparu depuis trente ans, et le train qui vous a déposés ne figure sur aucun horaire.
 - **Trois besoins qui comptent** (faim, sommeil, hygiène), simples: gêne sous 20 %, blocage à 0 %, petit bonus au-dessus de 50 %.
@@ -175,7 +175,7 @@ Trois jauges de 0 à 100 par joueur. Elles n'apparaissent à l'écran que lorsqu
 | Palier | Faim | Sommeil | Hygiène |
 |---|---|---|---|
 | 0: bloqué | vitesse à 50 %; la touche d'action ne sert plus qu'à manger (et à parler à un commerçant de bouche); le personnage se tient le ventre | vitesse à 50 %; la touche d'action ne sert plus qu'à s'allonger (lit, banc, herbe); il bâille | des mouches tournent autour du personnage; les habitants refusent la conversation (étapes de quête, cadeaux, petites demandes); les commerçants servent quand même, en se pinçant le nez |
-| 1 à 20: malus | vitesse à 80 %, gestes d'outil 25 % plus lents | vitesse à 80 %, fenêtres des mini-jeux réduites de 20 % | chaque habitant fait une remarque (écrite pour lui), aucun point d'amitié gagné, une étape de quête sur dialogue échoue et se retente une fois lavé |
+| 1 à 20: malus | vitesse à 80 %, gestes d'outil 25 % plus lents | vitesse à 80 %, fenêtres des mini-jeux réduites de 20 % | chaque habitant fait une remarque (écrite pour lui) précédée d'un petit signe dessiné « pff » au-dessus de sa tête (décision du client, 5 décembre, Q13), aucun point d'amitié gagné, une étape de quête sur dialogue échoue et se retente une fois lavé |
 | 21 à 50: neutre | rien | rien | rien |
 | 51 à 100: bonus | **Bien nourri**: gestes d'outil 15 % plus rapides | **Bien reposé**: marche et course 10 % plus rapides, fenêtres de pêche et de filet 15 % plus larges | **Soigné**: points d'amitié gagnés multipliés par 1,2 |
 | Les trois au-dessus de 50 | **En pleine forme**: chance de trouver une entrée rare multipliée par 1,25 | | |
@@ -253,8 +253,8 @@ Un sac remplace le précédent (repris à moitié prix). Les lieux suivants pour
 
 | Outil | De base (inusable) | Amélioré | Fin (Hautefonte) | Usure de l'amélioré | Émoussé | Réparation |
 |---|---|---|---|---|---|---|
-| Hache | arbre en 6 coups | 4 coups | 2 coups | 120 coups | 9 coups | meule de la forge: 2 € (atelier « Affûter »); la pierre à aiguiser se vend 1,50 € chez Mado (son usage reste à préciser, question Q12) |
-| Bêche (potager, fouilles) | 1 case en 2 coups d'une seconde | 3 cases en ligne par coup | 9 cases par coup | 150 coups | 1 case en 3 coups | meule, comme la hache |
+| Hache | arbre en 6 coups | 4 coups | 2 coups | 120 coups | 9 coups | meule de la forge: 2 € (atelier « Affûter »), le seul endroit où l'on répare; la pierre à aiguiser n'est plus vendue (décision du 5 décembre, Q12) |
+| Bêche (potager, fouilles) | 1 case en 2 coups d'une seconde | 3 cases en ligne par coup | 9 cases par coup | 150 coups | 1 case en 3 coups | meule de la forge, comme la hache |
 | Arrosoir | 3 cases par plein | 9 cases | 18 cases | 200 arrosages | fuit: 1 case par plein | rustine d'étain (1,50 € chez Mado), posée à l'établi |
 | Canne à pêche | zone de tension étroite | zone 30 % plus large | 60 % plus large | 60 prises | zone plus étroite que la canne de base | bobine de fil neuf (2,50 €, épicerie) |
 | Filet à insectes | portée 1 m | 1,5 m | 2 m | 80 coups | troué: une prise sur deux s'échappe | ficelle (1 €), raccommodé à la maison ou chez Solange |
@@ -295,7 +295,7 @@ Prix d'achat par les commerçants d'Aubrune (en euros, « non » = n'achète pas
 
 Lecture: l'épicerie prend presque tout ce qui se mange, au prix le plus bas; l'artisan ou le café qui en a vraiment besoin paie nettement plus (l'œuf: 1,00 € au fournil contre 0,60 € à l'épicerie; la bûche: 1,40 € chez Basile contre 0,40 € à la forge; la truite: 7,20 € au café contre 2,00 € à l'épicerie). Basile ne rachète pas les planches qu'il vend, et l'épicerie ne rachète plus la pomme qu'elle vend. Les insectes et les fossiles ne se vendent à personne: ils vont au carnet. Chaque commerçant a un plafond de rachat par jour, de 6 € à la ferme des Delmas à 85 € au café.
 
-Puits d'argent (R33): le logement, les meubles et la décoration, les vêtements, les outils, les sacs, les consommables. Embellir un lieu et rouvrir la ligne ne s'achètent jamais: ce sont des récompenses de quêtes.
+Puits d'argent (R33): le logement, les meubles et la décoration, les vêtements, les outils, les sacs, les consommables. Embellir un lieu et rouvrir la ligne ne s'achètent jamais: ce sont des récompenses de quêtes. Exception voulue par le client (5 décembre, Q54): l'achat de la cuisine de la maison du garde (150 €) reste un passage obligé de l'acte 3, car l'étape `repas` (le pot-au-feu) ne se franchit qu'avec la cuisine payée; c'est un achat de logement, un puits d'argent permis, et non un embellissement de lieu ni la réouverture de la ligne, qui restent sans prix.
 
 | Dépense | Prix en euros | Payé par |
 |---|---|---|
@@ -327,13 +327,16 @@ Résultats de la simulation relancée en euros (deux joueurs, la moitié des gai
 | Cuisine | 6 | 6 | 6 |
 | 3 outils améliorés par joueur | 16 | 9 | 7 |
 | Sac de 10 pour chaque joueur | 23 | 14 | 11 |
-| Chambre | 12 | 11 | 11 |
-| Troisième pièce | 22 | 18 | 18 |
-| Étage | 39 | 31 | 31 |
+| Salle d'eau (120 €, ajoutée le 4 décembre) | non recalculé | non recalculé | 11 |
+| Chambre | non recalculé | non recalculé | 13 |
+| Troisième pièce | non recalculé | non recalculé | 21 |
+| Étage | 42 | non recalculé | 34 |
 
-Rythme de la maison accéléré le 11 novembre, à la demande du client (« la maison trop lente »): rachats et plafonds des commerçants d'Aubrune relevés, prix des pièces inchangés. Les quatre lignes de la maison viennent du modèle d'Aubrune (`docs/jeux/jeu-1/simulations/economie_aubrune.py`, détail dans `economie-aubrune.md`), les lignes du sac et des outils de l'ancien modèle. La cuisine ne s'achète qu'après la scène du règlement (jour 5) et la chambre après celle de la trappe (jour 11): les deux arrivent presque au plus tôt.
+Durées recalculées le 5 décembre pour le joueur appliqué, avec la salle d'eau et le rayon tournant des commerces du 4 décembre (décision du client, Q55: on garde le jeu tel qu'il est et le cahier suit); le duo tranquille ne reçoit que son étage (jour 42), les autres cases des colonnes tranquille et médian attendent un nouveau calcul. Les anciennes durées (chambre 11 ou 12, troisième pièce 18 à 22, étage 31 à 39) ne valent plus. Les prix (150, 300, 450 et 800 €) ne changent pas.
 
-Lecture: le sac agrandit surtout le confort (moins d'allers-retours), ce sont les outils qui augmentent le revenu. Les trois duos ont leur cuisine au jour 6, avant le pot-au-feu de l'acte 3 qui la demande (6.3), et leur étage entre les jours 31 et 39, au cours de la troisième saison (14 jours par saison): la maison reste un but au long cours, y compris quand on revient à Aubrune depuis un autre lieu. Le passage à l'euro divise tous les montants par dix sans changer les rapports: les jours du tableau sont les mêmes qu'en version 0.1. Le modèle est grossier (revenu moyen par pile, pas de fêtes ni de commandes du samedi): à recaler au jalon J2.
+Rythme de la maison accéléré le 11 novembre, à la demande du client (« la maison trop lente »): rachats et plafonds des commerçants d'Aubrune relevés, prix des pièces inchangés. Les quatre lignes de la maison viennent du modèle d'Aubrune (`docs/jeux/jeu-1/simulations/economie_aubrune.py`, détail dans `economie-aubrune.md`), les lignes du sac et des outils de l'ancien modèle. La cuisine ne s'achète qu'après la scène du règlement (jour 5) et la chambre après celle de la trappe (jour 11): la cuisine arrive au plus tôt (jour 6); la chambre, qui passe après la salle d'eau, arrive au jour 13 pour un joueur appliqué.
+
+Lecture: le sac agrandit surtout le confort (moins d'allers-retours), ce sont les outils qui augmentent le revenu. Les trois duos ont leur cuisine au jour 6, avant le pot-au-feu de l'acte 3 qui la demande (6.3), et leur étage entre les jours 34 et 42 (joueur appliqué, duo tranquille), au cours de la troisième saison (14 jours par saison): la maison reste un but au long cours, y compris quand on revient à Aubrune depuis un autre lieu. Le passage à l'euro divise tous les montants par dix sans changer les rapports: les jours du tableau sont les mêmes qu'en version 0.1. Le modèle est grossier (revenu moyen par pile, pas de fêtes ni de commandes du samedi): à recaler au jalon J2.
 
 ### 4.7 Activités
 
@@ -634,6 +637,7 @@ Chacune dure 1 heure à 1 h 30, en 4 à 6 étapes.
 Résumé. Document de référence, qui fait foi: `docs/jeux/jeu-1/refonte/bible-artistique.md` (planches dans `planches/`).
 
 - **Fil directeur, décidé par le client le 10 novembre après-midi: une bande dessinée de campagne, encrée à la main, qu'on regarde d'en haut.** Le trait d'encre, les aplats et les hachures donnent du caractère à un monde paisible; la lumière fait l'ambiance. Cela remplace le fil « maquette de train miniature » validé le matin (figurines lisses, aucune texture): la bible 0.2 le dit en section 0.
+- **Moulin, dedans** (décision du 5 décembre, q50): la roue reste lisible du dehors seulement; à l'intérieur, le mécanisme se montre par les meules et les engrenages déjà posés, sans arbre de roue traversant le mur (ni le cahier ni la bible ne le promettaient).
 - **Trois piliers**: encré (contour noir épais et un peu irrégulier, plis, joints et ombres de contact dessinés dans la texture, rien ne brille), trapu (formes anguleuses, un peu de guingois, quincaillerie surdimensionnée, silhouettes reconnaissables vues du dessus), lumineux (une teinte dominante et une lumière par lieu, chaude et claire à Aubrune de jour).
 - **Personnages**: environ 7 têtes de haut (6,8 pour la femme adulte, 6,9 pour l'homme adulte, 5,9 pour l'enfant), mains et pieds grossis de 15 %; corps d'enfant, d'adulte et de personne âgée en 2 ou 3 corpulences (R48), les deux joueurs étant des adultes; **visage dessiné à l'encre dans la texture**, onze expressions par cellules de texture de rechange (la bible 0.2 abandonne les visages en relief à pièces de rechange), et des onomatopées stylisées au-dessus des têtes (R51). Catalogue d'une quinzaine de pièces par catégorie (R50), portables par tous; le choix femme ou homme de l'éditeur ne fait que proposer une silhouette et des pièces de départ (1.5).
 - **Fabrication** (décisions du 10 novembre, d'après l'essai 2: `docs/production/essais-meshy/personnage-modulaire/README.md`, section 8, et la chaîne par gabarits de la bible 0.2, section 5): corps, têtes et vêtements par les scripts du studio (aucun crédit); Meshy réservé aux chapeaux, sacs, accessoires et coiffures élaborées, puis aux meubles, bâtiments et paysage, pièce par pièce et sur preuve.
@@ -665,7 +669,7 @@ Résumé. Document de référence, qui fait foi: `docs/jeux/jeu-1/refonte/interf
 - **Menus de métier** (boutique, basse-cour, cuisine): même charpente, des vignettes à gauche, le détail à droite, les mêmes touches (R31, R64). Noms au survol dans les menus seulement, 4 mots au plus (R65); taille des textes actuelle (R67).
 - **Mode déco** vu du dessus, à la souris (R52). **Éditeur de personnage** avec le choix femme ou homme en première page, modifiable ensuite (1.5).
 - **Accessibilité**: rien n'est dit par la seule couleur ni par la seule animation; tout se fait au clavier sauf le mode déco; lisible à 1366 x 768.
-- Signe de la remarque d'hygiène: « pff » partout (bible, interface et dialogues du jeu). L'écart avec « Pouah » est fermé.
+- Signe de la remarque d'hygiène: « pff » partout (bible, interface et dialogues du jeu), dit dans la réplique et dessiné au-dessus de la tête de l'habitant qui fait la remarque (onomatopée de 1,5 s, décision du 5 décembre). L'écart avec « Pouah » est fermé.
 
 ## 10. Technique (architecte-technique, dev-reseau, tech-artist)
 
@@ -723,7 +727,7 @@ Résumé. Document de référence, qui fait foi: `docs/jeux/jeu-1/refonte/techni
 
 - CA-19: un commerçant ne propose à la vente que les objets de son thème; le même œuf rapporte 0,60 € chez Odette et 1,00 € chez Achille; tout prix affiché est un multiple de 0,10 €.
 - CA-20: le coffre commun ne paie que les achats du foyer; chaque joueur peut y verser et en retirer depuis le carnet, où qu'il soit.
-- CA-21: aucun embellissement de lieu ni réouverture de ligne n'a de prix en euros.
+- CA-21: aucun embellissement de lieu ni réouverture de ligne n'a de prix en euros. Seule exception voulue (5 décembre, Q54): l'achat de la cuisine de la maison du garde (150 €), passage obligé de l'acte 3; la lecture stricte du test n'a donc plus lieu d'être pour cet achat.
 
 **Activités et collections**
 
@@ -745,7 +749,7 @@ Résumé. Document de référence, qui fait foi: `docs/jeux/jeu-1/refonte/techni
 - CA-31: chaque étape de la suite principale d'Aubrune peut être franchie par un joueur seul, sauf le dénouement de l'acte 3; un robot la joue de bout en bout.
 - CA-32: une étape franchie par l'un est marquée chez l'autre dans la seconde, et la scène est relisible au carnet.
 - CA-33: la touche G affiche pendant 3 secondes la flèche de quête, les besoins, la barre d'outils et le repère de l'autre joueur, puis plus rien.
-- CA-36: jusqu'au dénouement de l'acte 3, aucune scène d'Aubrune ne montre de train sans explication proposée par un habitant, et aucun fantôme ni esprit n'apparaît à Aubrune (relecture du script de l'histoire).
+- CA-36: jusqu'au dénouement de l'acte 3, aucune scène d'Aubrune ne montre de train sans explication proposée par un habitant, et aucun fantôme ni esprit n'apparaît à Aubrune (relecture du script de l'histoire). Précision du 5 décembre (Q53): le mot « fantôme » reste permis à Aubrune tant qu'il désigne une rumeur ou une légende que l'histoire dément (la suite « Le fantôme du moulin », titre et identifiants compris); est interdit un fantôme ou un esprit qui apparaît pour de vrai, sans explication, avant la fin de l'acte 3.
 - CA-37: l'éditeur propose femme ou homme; les deux choix donnent accès aux mêmes pièces du catalogue; l'outil de validation ne trouve aucune balise d'accord incomplète ni aucun accord au joueur hors balise; un parcours de l'acte 1 joué en femme puis en homme n'affiche aucun accord fautif.
 - CA-38: le carnet affiche, pour un objet déjà proposé à deux commerçants, les deux prix vus; un commerçant jamais visité montre un point d'interrogation.
 
@@ -800,6 +804,12 @@ Contradictions repérées dans les réponses (C), questions (Q) et décisions aj
 | D14 | Petites activités d'Aubrune (q31) | draisine et quilles | ricochets et balles de foin retirés du contrat | 2026-11-11 |
 | D15 | Musique (q32) | musique jouée sans désaccord | **contre la recommandation**: l'instrument se désaccorde et s'accorde chez Armand, diapason compris (4.5); fait | 2026-11-11 |
 | D16 | Cinq retraits et deux points à acter (q33) | oui à tout | retirés: Armand acheteur, fossile en morceaux, pellicule et appareils améliorés, meule gratuite, repas spécial avec un habitant; actés: sacs offerts, coffre commun depuis le carnet | 2026-11-11 |
+| D17 | Durées de la maison (q55) | garder les durées du 11 novembre | **garder le jeu tel qu'il est et mettre le cahier à jour**: cuisine jour 6, salle d'eau jour 11, chambre jour 13, troisième pièce jour 21, étage jour 34 (jusqu'au jour 42 en jouant tranquillement); prix inchangés (4.6) | 2026-12-05 |
+| D18 | Réparer un outil (q51, Q12) | meule seule, ou pierre qui affûte | **garder la meule seule et retirer la pierre de la vente**: on répare à la meule de la forge pour 2 € (4.5) | 2026-12-05 |
+| D19 | Signe de l'odeur (q52, Q13) | texte seul, ou texte et dessin | **oui**: un petit signe « pff » dessiné au-dessus de la tête de l'habitant qui fait la remarque à un joueur qui sent mauvais (4.4, 9) | 2026-12-05 |
+| D20 | Mot « fantôme » à Aubrune (q53) | renommer la suite du moulin, ou préciser le critère | **le mot reste** tant que ce sont des rumeurs démenties et qu'aucun fantôme n'apparaît avant la fin de l'acte 3 (CA-36) | 2026-12-05 |
+| D21 | Achat de la cuisine (q54) | cuisine offerte par l'histoire, ou passage obligé payant | **l'achat de la cuisine (150 €) reste un passage obligé de l'acte 3**, exception écrite à « rien ne s'achète » (4.6, CA-21) | 2026-12-05 |
+| D22 | Roue du moulin (q50) | arbre de roue visible dans le moulin | **la roue reste lisible du dehors seulement**; dedans, le mécanisme se montre par les meules et les engrenages déjà posés; ni le cahier ni la bible ne promettaient l'arbre de roue dedans (7) | 2026-12-05 |
 
 ### 14.2 Encore ouvert
 
@@ -817,8 +827,8 @@ Ces points ne figurent pas dans les décisions écrites du 10 novembre. Le cahie
 | Q9 | Durée visée par lieu | 10 heures; 15 heures; 20 heures et plus | 15 heures (9 à 10 d'histoire, 6 à 8 de suites secondaires), plus le quotidien sans limite | | |
 | Q10 | Les prix en euros: une pièce de maison à 150 € sonne-t-elle juste ? | échelle actuelle (un œuf 0,60 €, une cuisine 150 €); monter les seuls prix du logement (cuisine 1 500 €) et les revenus avec | l'échelle actuelle: des petits nombres lisibles, dans l'esprit d'un petit monde; à juger en jouant au J2 | | |
 | Q11 | Changer de genre en cours de partie | libre chez Solange; fixé à la création | libre et gratuit | | |
-| Q12 | Pierre à aiguiser: réparer un outil n'importe où, comme l'écrivait le premier cahier ? Aujourd'hui l'outil se répare à la meule de la forge pour 2 €, et la pierre se vend 1,50 € sans servir à affûter (aucune règle ne la lit) | garder la meule seule et faire de la pierre un ingrédient de demande; ou la pierre affûte partout, une fois par pierre | garder la meule seule: un seul geste, un seul lieu, et la pierre reste le petit service de Margot | | |
-| Q13 | Signe de l'odeur: dessiner l'onomatopée « pff » au-dessus de la tête de l'habitant ? Aujourd'hui elle n'existe que dans le texte de sa première réplique | texte seul; texte et onomatopée dessinée | texte et onomatopée dessinée, comme le dit la bible: elle prévient avant la phrase, sans lire | | |
+| Q12 | Pierre à aiguiser: réparer un outil n'importe où, comme l'écrivait le premier cahier ? Aujourd'hui l'outil se répare à la meule de la forge pour 2 €, et la pierre se vend 1,50 € sans servir à affûter (aucune règle ne la lit) | garder la meule seule et faire de la pierre un ingrédient de demande; ou la pierre affûte partout, une fois par pierre | garder la meule seule: un seul geste, un seul lieu, et la pierre reste le petit service de Margot | **garder la meule seule, la pierre n'est plus vendue** | 2026-12-05 |
+| Q13 | Signe de l'odeur: dessiner l'onomatopée « pff » au-dessus de la tête de l'habitant ? Aujourd'hui elle n'existe que dans le texte de sa première réplique | texte seul; texte et onomatopée dessinée | texte et onomatopée dessinée, comme le dit la bible: elle prévient avant la phrase, sans lire | **oui, un petit signe dessiné au-dessus de la tête** | 2026-12-05 |
 
 Points à trancher entre membres, sans le client: les quartiers de Hautefonte face au budget par vue (architecte-technique, level-designer); le classement d'une séance quittée normalement (architecte-technique, 4.11). Réglés: l'étendue d'Aubrune (384 m sur 256 m) et le signe de la remarque d'hygiène (« pff »).
 
@@ -859,3 +869,9 @@ Signalements au manager (création originale): le babil est un procédé de genr
 | 2026-12-05 | 0.4 | 4.9 (retrait C.9): plus de repas spécial partagé avec un habitant | client (11 novembre, q33) |
 | 2026-12-05 | 0.4 | 14.1: décisions D11 à D16 ajoutées (encré, actes 2 et 3, q30 à q33, dont l'accordage gardé contre la recommandation) | client, game-designer |
 | 2026-12-05 | 0.4.1 | 4.6 et 4.9: le besoin du jour sur ardoise (sept commerces, `2e57f7ef`, `d5be9b38`) et le souvenir de tenue (huit habitants, `cf4ce70f`) sont construits, plus seulement prévus; 4.11: texte d'aide de `duo-game.json` corrigé (la partie ne repart plus de zéro, plancher de format à 1); note de correction du choix de genre ajoutée à `reponses-client-2026-11-10.md`; en-tête passé en 0.4.1 | game-designer (mise en conformité), preuves: `86d10722`, `50477848`, `54fc431d` |
+| 2026-12-05 | 0.4.2 | 4.6: durées de la maison mises à jour (cuisine jour 6, salle d'eau jour 11, chambre jour 13, troisième pièce jour 21, étage jour 34, jusqu'au 42), prix inchangés; économie-aubrune.md alignée | client (q55), game-designer |
+| 2026-12-05 | 0.4.2 | 4.5, 14.2 (Q12): la pierre à aiguiser n'est plus vendue, la meule de la forge (2 €) reste le seul endroit où l'on répare | client (q51) |
+| 2026-12-05 | 0.4.2 | 4.4, 9, 14.2 (Q13): petit signe « pff » dessiné au-dessus de la tête de l'habitant qui fait la remarque | client (q52) |
+| 2026-12-05 | 0.4.2 | 1, 12 (CA-36): le mot « fantôme » reste à Aubrune pour des rumeurs démenties, aucun fantôme n'apparaît avant la fin de l'acte 3 | client (q53) |
+| 2026-12-05 | 0.4.2 | 4.6, 12 (CA-21): exception écrite, l'achat de la cuisine (150 €) reste un passage obligé de l'acte 3 | client (q54) |
+| 2026-12-05 | 0.4.2 | 7: la roue du moulin reste lisible du dehors seulement, pas d'arbre de roue dedans | client (q50) |
