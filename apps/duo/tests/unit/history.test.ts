@@ -98,11 +98,28 @@ describe('historique local', () => {
   });
 });
 
+describe('compatibilité de l’historique', () => {
+  it('relit une ancienne entrée et la nouvelle raison d’arrêt en coupure', async () => {
+    const history = new LocalHistory(path.join(work, 'donnees-4'));
+    await history.record(entry({ matchId: 'ancienne', endedAt: '2026-11-10T20:00:00.000Z' }));
+    await history.record(entry({ matchId: 'coupure', reason: 'disconnect-stop' }));
+    expect((await history.recent('la-petite-ligne-2', 3)).map((item) => item.matchId)).toEqual([
+      'coupure',
+      'ancienne',
+    ]);
+  });
+});
+
 describe('entrée vue de chaque machine', () => {
   it('séance quittée, interrompue, ou partie gagnée selon la place', () => {
     expect(historyItem(entry()).result).toBe('session');
     expect(historyItem(entry({ reason: 'crash' })).result).toBe('interrupted');
     expect(historyItem(entry({ play: 'match', reason: 'stopped' })).result).toBe('interrupted');
+    // Séance arrêtée pendant une coupure (I2): interrompue, et non « séance quittée ».
+    expect(historyItem(entry({ reason: 'disconnect-stop' })).result).toBe('interrupted');
+    expect(historyItem(entry({ play: 'match', reason: 'disconnect-stop' })).result).toBe(
+      'interrupted',
+    );
     const won = entry({ play: 'match', reason: 'end', outcome: 'win-host' });
     expect(historyItem(won).result).toBe('won');
     expect(historyItem({ ...won, role: 'guest' }).result).toBe('lost');

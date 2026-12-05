@@ -32,7 +32,7 @@ export const HistoryEntrySchema = v.object({
   endedAt: v.pipe(v.string(), v.isoTimestamp()),
   /** Temps joué hors pauses (horloge de l'hôte). */
   durationMs: v.pipe(v.number(), v.minValue(0)),
-  reason: v.picklist(['stopped', 'crash', 'end', 'guest-gone']),
+  reason: v.picklist(['stopped', 'disconnect-stop', 'crash', 'end', 'guest-gone']),
   outcome: v.nullable(v.picklist(['success', 'failure', 'draw', 'win-host', 'win-guest'])),
   progress: v.nullable(v.pipe(v.number(), v.minValue(0), v.maxValue(1))),
   stats: v.pipe(v.array(HistoryStatSchema), v.maxLength(HISTORY_LIMITS.stats)),

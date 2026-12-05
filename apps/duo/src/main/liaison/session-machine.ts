@@ -36,7 +36,8 @@ export interface MatchState {
   readonly playingSince: number | null;
 }
 
-export type EndReason = 'stopped' | 'crash' | 'load-failed' | 'end' | 'guest-gone';
+export type EndReason =
+  'stopped' | 'disconnect-stop' | 'crash' | 'load-failed' | 'end' | 'guest-gone';
 
 /** Résumé fourni par le jeu de l'hôte à la fin (ADR 0005: `matchEnd`, `sessionEnd`). */
 export interface EndSummary {
