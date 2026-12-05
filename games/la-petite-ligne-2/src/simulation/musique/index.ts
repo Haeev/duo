@@ -441,7 +441,8 @@ function step(sim: SimContext): void {
     gatherAudience(sim, recital);
     const over =
       sessionNowOf(sim.world) !== null
-        ? airNowOf(sim.world, recital.playing) >= recital.playing.score.lengthMs + MUSIC.tailMs
+        ? airNowOf(sim.world, recital.playing) >=
+          recital.playing.score.lengthMs + Math.max(MUSIC.tailMs, MUSIC.hostSlack.late)
         : sim.world.tick >= recital.playing.endTick;
     if (over) finish(sim, recital);
   }

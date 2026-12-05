@@ -165,18 +165,22 @@ export function createVehicleGauge(
   const theirs = el('span', { class: 'token token--other rail__other' });
   const lever = el('div', { class: 'rail__lever', 'aria-hidden': 'true' }, [mine, track, theirs]);
   const line = el('div', { class: 'rail__line' });
+  /** Libellés de touches à rafraîchir: la touche d'une action peut changer pendant la partie. */
+  const labelled: { node: HTMLElement; text: () => string }[] = [];
+  const keyCap = (text: () => string): HTMLElement => {
+    const node = el('span', { class: 'key', text: text() });
+    labelled.push({ node, text });
+    return node;
+  };
   const key = (action: GameAction, label: string): HTMLElement[] => [
-    el('span', { class: 'key', text: pad.label(action) }),
+    keyCap(() => pad.label(action)),
     el('span', { class: 'rail__do', text: label }),
   ];
   const pump = el('span', { class: 'rail__hint' }, key('act', TEXTS.vehicle.pump));
   const brake = el('span', { class: 'rail__hint' }, key('run', TEXTS.vehicle.brake));
   const turn = el('span', { class: 'rail__hint' }, key('run', TEXTS.vehicle.turn));
   const leave = el('span', { class: 'rail__hint' }, [
-    el('span', {
-      class: 'key',
-      text: (['up', 'left', 'down', 'right'] as const).map((a) => pad.label(a)).join(' '),
-    }),
+    keyCap(() => (['up', 'left', 'down', 'right'] as const).map((a) => pad.label(a)).join(' ')),
     el('span', { class: 'rail__do', text: TEXTS.vehicle.leave }),
   ]);
   // Course: la règle en une phrase avant le départ, puis le chrono et les temps.
@@ -184,7 +188,7 @@ export function createVehicleGauge(
   const raceNow = el('div', { class: 'rail__race-now' });
   const rule = el('div', { class: 'rail__rule' });
   const times = el('div', { class: 'rail__times' });
-  const raceKey = el('span', { class: 'key', text: pad.label('confirm') });
+  const raceKey = keyCap(() => pad.label('confirm'));
   const raceDo = el('span', { class: 'rail__do' });
   const raceButton = el('button', { class: 'rail__hint rail__race-button', type: 'button' }, [
     raceKey,
@@ -266,6 +270,7 @@ export function createVehicleGauge(
       const view = hidden ? null : vehicleView(content, world, local);
       show(node, view !== null);
       if (view === null) return;
+      for (const cap of labelled) setText(cap.node, cap.text());
       drawRace(world, local);
       const since = (now - strokeAt) / 1000;
       const at = leverMark(view, since);
