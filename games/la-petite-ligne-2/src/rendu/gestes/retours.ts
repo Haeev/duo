@@ -11,6 +11,7 @@ import type {
   GestureParticles,
   GestureReaction,
 } from '../../donnees/schemas/retour-geste';
+import { allows, type Season } from '../../simulation/outils/saison';
 import { GESTURE_FX, type GestureFxSettings } from './reglages';
 
 export interface ResolvedFeedback {
@@ -46,8 +47,11 @@ function overlay<T extends object>(base: T | null, patch: Patch<T> | null | unde
 function apply(
   feedback: ResolvedFeedback,
   patch: GestureFeedbackOverride | undefined,
+  season: Season | null,
 ): ResolvedFeedback {
   if (patch === undefined) return feedback;
+  // Retouche limitée à des saisons: hors saison, la fiche du clip (ou la retouche précédente).
+  if (season !== null && !allows(patch.seasons ?? [], season)) return feedback;
   return {
     moment: feedback.moment,
     reaction: overlay(feedback.reaction, patch.reaction),
@@ -57,13 +61,15 @@ function apply(
 
 /**
  * Le retour d'un geste: la fiche du clip, retouchée par la fiche du meuble visé puis par celle de
- * sa ressource (la plus précise l'emporte). `null` pour un clip sans fiche.
+ * sa ressource (la plus précise l'emporte). Une retouche à `seasons` ne vaut que dans ces saisons
+ * (`season` null: pas de filtre). `null` pour un clip sans fiche.
  */
 export function feedbackFor(
   content: Pick<Content, 'gestureFeedback' | 'props' | 'resources'>,
   place: FeedbackPlace | null,
   clip: string,
   target: string | null,
+  season: Season | null,
 ): ResolvedFeedback | null {
   const def = content.gestureFeedback[clip];
   if (def === undefined) return null;
@@ -77,7 +83,7 @@ export function feedbackFor(
   const object = fixed ?? place.placed.find((p) => p.id === target);
   if (object === undefined) return feedback;
   const prop = content.props[object.type];
-  feedback = apply(feedback, prop?.feedback);
+  feedback = apply(feedback, prop?.feedback, season);
   // La ressource propre au point de la carte, sinon celle de la brique du meuble (`resourceOf`).
   let resource = fixed?.resource;
   if (resource === undefined)
@@ -86,6 +92,7 @@ export function feedbackFor(
   return apply(
     feedback,
     resource === undefined ? undefined : content.resources[resource]?.feedback,
+    season,
   );
 }
 

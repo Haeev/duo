@@ -6,6 +6,7 @@
  *   pnpm exec vite --port 5181, puis http://localhost:5181/src/rendu/gestes/demo/index.html?scene=arbre
  * API: `window.gestes.ready`, `step(images, dt)`, `strike()` (geste porté), `stats()`.
  */
+import { SEASONS } from '../../../donnees/schemas/prise';
 import { loadContent } from '../../../donnees/charger';
 import { DATA_FILES } from '../../../donnees/fichiers';
 import type { WorldState } from '../../../etat/monde';
@@ -91,6 +92,9 @@ const state = createPlaceState(content, aubrune);
 world.places.aubrune = state;
 world.common.place = 'aubrune';
 world.minutes = 600;
+// `?saison=spring|summer|autumn|winter`: premier jour de la saison (défaut: printemps).
+const saison = SEASONS.indexOf((params.get('saison') ?? 'spring') as (typeof SEASONS)[number]);
+world.common.day = 1 + Math.max(0, saison) * content.settings.clock.seasonDays;
 const target = aubrune.map.objects.find((o) => o.id === scenario.target);
 if (target === undefined) throw new Error(scenario.target);
 const me = world.players[0];
