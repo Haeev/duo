@@ -3,11 +3,11 @@
 | Champ | Valeur |
 |---|---|
 | Identifiant | nouveau paquet de jeu à côté de l'ancien, identifiant `la-petite-ligne-2` (manifeste `games/la-petite-ligne-2/duo-game.json`, nom affiché « La Petite Ligne (refonte) »); l'ancien `la-petite-ligne` 0.13.0 est toujours dans le dépôt et son retrait, décidé pour l'Alpha du premier lieu (D8), reste à confirmer |
-| Statut | validé sur le fond par le client le 2026-11-10; questions restantes en section 14 |
-| Version du document | 0.4.2 |
+| Statut | validé sur le fond par le client le 2026-11-10; chapitres 2 (Hautefonte) et 3 (Combe-Veilleuse) validés par le manager par délégation du client le 2026-12-05 (décisions D23 à D51, section 14.1); questions restantes en section 14.2 |
+| Version du document | 0.5 |
 | Dernière mise à jour | 2026-12-05 |
-| Rédaction | game-designer (sections 1 à 6, 11, propositions des sections 12 à 14); sections 7 à 10 résumées ici, leurs documents de référence font foi |
-| Sources | réponses du client aux 75 questions: `docs/jeux/jeu-1/refonte/reponses-client-2026-11-10.md` (fait foi; les renvois « R23 » désignent ses réponses); ressenti visé: `docs/jeux/jeu-1/refonte/references-de-ressenti.md`; direction artistique: `bible-artistique.md`; interface: `interface.md`; technique: `technique.md` (même dossier); simulation: `docs/jeux/jeu-1/simulations/refonte_besoins_economie.py` |
+| Rédaction | game-designer (sections 1 à 6, 11, propositions des sections 12 à 14); sections 7 à 10 résumées ici, leurs documents de référence font foi; 6.5 et 6.6 résument les dossiers `hautefonte/` et `combe-veilleuse/`, qui font foi pour le détail |
+| Sources | réponses du client aux 75 questions: `docs/jeux/jeu-1/refonte/reponses-client-2026-11-10.md` (fait foi; les renvois « R23 » désignent ses réponses); ressenti visé: `docs/jeux/jeu-1/refonte/references-de-ressenti.md`; direction artistique: `bible-artistique.md`; interface: `interface.md`; technique: `technique.md` (même dossier); simulation: `docs/jeux/jeu-1/simulations/refonte_besoins_economie.py`; chapitres 2 et 3: dossiers `hautefonte/` (01 à 10) et `combe-veilleuse/` (01 à 10), arbitrage `decisions-cahier-0.5.md` (sa section 11, « Arbitrage du manager », fait foi; renvois « A01 » à « A32 » à ses fiches, « HF/05 » ou « CV/05 » au fichier 05 de chaque dossier) |
 | Remplace | pour tout le contenu: `docs/jeux/jeu-1/cahier-des-charges.md` et les documents de conception 0.12 et 0.13, qui deviennent des archives |
 
 > Ce document tranche et chiffre. Chaque valeur est une valeur de départ, réglable, rangée dans un fichier de configuration. Ce que le client doit encore décider est en section 14, avec une recommandation à chaque fois.
@@ -16,7 +16,8 @@
 
 - **Le jeu**: une vie tranquille à deux (potager, pêche, collections, déco, voisins attachants) portée par une vraie histoire, tendre, drôle et mystérieuse, qui vous mène en train de lieu en lieu.
 - **Surnaturel très doux à Aubrune**: jusqu'au dénouement, tout peut passer pour une coïncidence ou une légende; aucun fantôme au premier lieu (le mot reste permis pour une rumeur que l'histoire dément, comme le « fantôme » du moulin; aucun fantôme n'apparaît avant la fin de l'acte 3).
-- **Trois lieux écrits**: Aubrune (le bourg où l'on apprend tout), Hautefonte (la métropole), Combe-Veilleuse (le village abandonné et hanté). D'autres lieux viendront par mises à jour. Chaque lieu: une grande suite de quêtes, des suites secondaires mémorables, son logement, ses activités, ses fêtes. Objectif: 15 heures de jeu au moins par lieu.
+- **Trois lieux écrits**: Aubrune (le bourg où l'on apprend tout), Hautefonte (la métropole, qui doit se ressentir comme telle: foule, tramways, façades qui sortent du cadre, rumeur qui ne s'arrête pas, 6.5), Combe-Veilleuse (le village fantôme lugubre: déserté et silencieux le jour, des esprits qui se montrent la nuit; triste et tendre, jamais effrayant, 6.6). D'autres lieux viendront par mises à jour. Chaque lieu: une grande suite de quêtes, 6 suites secondaires (de 6 à 8), son logement, ses activités, ses fêtes, et un contrat de ressenti chiffré qui se vérifie sur captures. Objectif: 15 heures de jeu au moins par lieu, mesurées au prototype.
+- **Chapitres 2 et 3 validés** par le manager, par délégation du client (2026-12-05): ils entrent en production l'un après l'autre, Hautefonte d'abord, chacun par une fiche d'ouverture (6.0) et un prototype jouable à deux avant tout le reste (13.1).
 - **Le fil rouge**: vous avez été embauchés comme gardes de la Petite Ligne par une lettre signée d'un homme disparu depuis trente ans, et le train qui vous a déposés ne figure sur aucun horaire.
 - **Trois besoins qui comptent** (faim, sommeil, hygiène), simples: gêne sous 20 %, blocage à 0 %, petit bonus au-dessus de 50 %.
 - **Prise en main refaite**: clavier seul pour marcher, une seule touche d'action, caméra proche qui tourne librement, pas de sac au début.
@@ -88,7 +89,13 @@ Le client cite deux références de genre: un jeu de vie paisible très connu (p
 - Aucun rôle imposé: les deux personnages savent tout faire. Chacun a son sac, sa bourse, ses besoins, ses tenues, ses cœurs d'amitié.
 - En commun: l'histoire (une étape franchie par l'un vaut pour les deux), le logement, le coffre commun, le carnet des collections (une prise de l'un s'inscrit pour les deux, avec le prénom de qui l'a trouvée), les plans et les recettes.
 - Liberté totale de déplacement dans le lieu (R9). Trois moments demandent d'être ensemble: prendre le train, sauter la nuit en dormant, partager un repas spécial.
-- Tout geste « à deux » (porter une poutre, scier, lever une vanne) reste faisable seul: à deux il va deux fois plus vite et rapporte 50 % de plus (R12). Exceptions justifiées, listées en 6.3: le train, le repas spécial et les quatre scènes de dénouement.
+- Tout geste « à deux » (porter une poutre, scier, lever une vanne) reste faisable seul: à deux il va deux fois plus vite et rapporte 50 % de plus (R12).
+- **Règle générale « à deux »** (décision D26, A04; ferme C6). Les deux joueurs sont toujours dans la même pièce et la partie se fige si l'un part (4.11): « à deux » ne coûte jamais l'absence de l'autre, seulement sa liberté du moment.
+  - Une étape d'histoire peut être marquée ⚑: les deux au même endroit. Chacune offre « Plus tard », sans coût, et reste ouverte.
+  - Toute étape non marquée ⚑ se franchit seul (CA-31).
+  - Plafond par lieu: Aubrune, 2 (le dénouement de l'acte 3 et l'étape `depart`); Hautefonte, 2 (`conseil` et `classeur`, comptés comme un seul dénouement, puis `en-voiture-2`); Combe-Veilleuse, exception assumée pour la perception à deux (la Veilleuse et le Cornet): au plus 20 étapes ⚑, jamais deux ⚑ d'affilée sans une étape faisable seul entre elles, et toute scène de nuit avec un esprit demande les deux porteurs à moins de 30 m (CV/05 section 0).
+  - Suites secondaires: au plus une scène ⚑ par suite, sa scène finale.
+  - Hors plafond, partout: prendre le train et le repas spécial.
 
 ### 2.2 Ce que montre chaque écran
 
@@ -99,6 +106,7 @@ Le client cite deux références de genre: un jeu de vie paisible très connu (p
 | Dialogue courant (bandeau bas) | pendant les scènes d'histoire à deux | pendant une conversation ordinaire; l'autre voit trois points au-dessus des têtes |
 | Position de l'autre joueur | sur la carte plein écran | |
 | Scènes asymétriques (6.3) | | chacun voit la moitié de l'information: l'un lit les étiquettes des leviers, l'autre voit le signal |
+| Ligne de dialogue à canal (Combe-Veilleuse, D41, A20) | `parole` | `chuchoté` chez le seul porteur du Cornet, `mime` chez le seul porteur de la Veilleuse: le bandeau suit le canal de la ligne (CV/02 section 1) |
 
 ### 2.3 Ce qu'on a intérêt à se dire
 
@@ -107,6 +115,7 @@ Le client cite deux références de genre: un jeu de vie paisible très connu (p
 ### 2.4 Niveaux de jeu différents
 
 - **Aide réglable par joueur**, trois crans (Normal, Coup de pouce, Grand coup de pouce), dans les options, changeable à tout moment, jamais montrée à l'autre: elle élargit les fenêtres des mini-jeux (pêche, cuisine, filet, musique) de 0, 25 et 50 %.
+- **Fenêtre partagée** (D42, A21): quand un mini-jeu a une seule fenêtre pour les deux joueurs (Combe-Veilleuse, CV/09 E18), elle prend le cran le plus généreux des deux, et l'écran le dit chez les deux. Formule en 4.13.
 - Aucun classement, aucun compteur comparé entre les deux joueurs. Les collections sont communes.
 - Un mini-jeu raté ne coûte jamais d'objet rare: au pire un appât, ou un plat « simple » au lieu de « réussi ».
 - Le joueur le plus à l'aise peut prendre le poste difficile d'une scène à deux; les postes s'échangent librement.
@@ -136,6 +145,27 @@ Le client cite deux références de genre: un jeu de vie paisible très connu (p
 
 Ce qui persiste d'un lieu à l'autre: les deux personnages (apparence, tenues, besoins), les sacs et leur contenu, les bourses, le coffre commun (l'argent se verse et se retire depuis le carnet, partout; la consigne de la halte d'Aubrune garde en plus un coffre d'objets commun), les outils, le carnet (collections, recettes, plans, confidences), les cœurs d'amitié. Ce qui reste dans un lieu: le logement et ses meubles, le potager, les bêtes, les coffres de rangement.
 
+### 4.1 bis Les liaisons entre les lieux
+
+Un seul tableau pour toute la ligne (D27, A05). Il remplace les règles locales des dossiers (HF/09 l.28 et l.39, CV/05 l.69 et l.395, CV/08 l.96). Il n'existe dans le jeu qu'à mesure que les lieux de destination sont livrés.
+
+| Liaison | Quand | Durée à l'horloge | Prix | Conditions |
+|---|---|---|---|---|
+| Aubrune et Hautefonte, train de jour | départs de 6 h à 20 h | 2 h | gratuit (carte de ligne) | les deux sur le marchepied |
+| Aubrune et Combe-Veilleuse, train de jour | de 6 h à 20 h, dès la première arrivée à Combe (la ligne est classée à Hautefonte) | 2 h | gratuit | idem |
+| Hautefonte et Combe-Veilleuse, train de jour | de 6 h à 20 h | 4 h (par Aubrune, sans arrêt) | gratuit | idem |
+| Autorail de nuit | départ à 5 h 12 de toute halte en service | arrivée à 6 h 30 à destination, quelle qu'elle soit; on dort sur les banquettes | gratuit | les deux sur le marchepied |
+| Premier départ d'Aubrune | autorail de 5 h 12, après la Veillée | arrivée à 6 h 30 | cartes de ligne | étape `depart` |
+| Premier départ pour Combe-Veilleuse | autorail de 5 h 12, voie 9 bis | arrivée à 6 h 30 | les deux billets du bureau 512, poinçonnés une fois (objet d'histoire du premier voyage seulement) | étape `en-voiture-2` |
+| Train du samedi (Rosalie) | samedi, 10 h 04 à 14 h 40 à Aubrune; après la Grande Veillée, il dessert aussi Combe-Veilleuse (l'Omnibus des trois gares, à confirmer par le client: A06, 14.2) | selon le tableau | gratuit | horaire seulement |
+
+Règles communes:
+
+- Sauter la scène de wagon (train) ou de tram raccourcit la scène, jamais le trajet: l'heure d'arrivée ne change pas (D49, A29; HF/02 l.109).
+- Un départ demandé après 20 h attend le premier train du matin ou l'autorail de 5 h 12.
+- « Retour toujours possible » (4.1) reste vrai partout. Aucun voyage n'est instantané, même après la fin du jeu.
+- À Aubrune, la ligne « Autorail de 5 h 12 » du tableau 4.1 décrit le jeu publié et reste vraie tant qu'aucun autre lieu n'est livré: l'autorail ne prend des voyageurs qu'à partir du jalon où Hautefonte existe (13.1).
+
 ### 4.2 Le logement
 
 | Lieu | Logement | Agrandissement | Décor extérieur |
@@ -148,6 +178,7 @@ Ce qui persiste d'un lieu à l'autre: les deux personnages (apparence, tenues, b
 - **Mode déco** (R52): dans le logement, la touche B passe en vue du dessus; les meubles se glissent à la souris, tournent par quarts de tour à la molette, se rangent dans l'inventaire de la maison. Les deux joueurs peuvent décorer en même temps; un meuble tenu par l'un est verrouillé pour l'autre.
 - **Meubles**: par séries assorties en plusieurs couleurs (R57). Fabriqués à l'établi sur plans dans les villages, achetés en métropole, certains seulement achetables (R59).
 - **Logement lié à l'intrigue**: chaque pièce restaurée livre un indice de l'histoire (5.2). Une pièce n'est jamais qu'un achat.
+- **Exception écrite: le bureau 512 de Hautefonte** (D34, A13). Après le conseil, le bureau 512 (16 m², HF/09 P3) devient une pièce de mémoire décorable, pas un logement: ni lit ni cuisine, un décor limité aux « Lettres de la ligne » (56 lettres écrites, une par jour de l'année du jeu, HF/09 H14) et aux souvenirs de la ligne. C'est une récompense de l'histoire, jamais un achat; l'appartement, lui, ne s'agrandit toujours pas.
 
 ### 4.3 Le temps
 
@@ -159,10 +190,12 @@ Ce qui persiste d'un lieu à l'autre: les deux personnages (apparence, tenues, b
 | Dormir pour passer au lendemain | à partir de 15 h, quand les deux personnages sont au lit: fondu, réveil à 6 h. Un petit lit apparaît dans le cadran de l'horloge dès 15 h | 15 h fixe | R3, validé le 10 novembre |
 | Sieste | à toute heure, seul, sur un lit ou un banc: le temps ne saute pas, le sommeil remonte (4.4) | | permet à l'un de dormir pendant que l'autre veille |
 | Sans dormir | la nuit passe, 6 h sonne, le jour suivant commence où que l'on soit (R4) | | |
+| Dormir hors du logement (D48, A28) | là où la dernière rame est passée (Hautefonte, après 23 h), un « lit de dépannage » par zone éloignée (canapé du studio de la radio, banquette de la loge du Moineau Gris, HF/01 section 4) vaut une nuit sur paillasse, sans autre pénalité; les deux joueurs couchés, même dans deux lits différents du lieu, font sauter la nuit | | on n'est jamais puni d'avoir flâné loin de chez soi |
+| Trajet sauté (D49, A29) | sauter une scène de voyage (train, tram) raccourcit la scène, l'heure d'arrivée ne change pas (4.1 bis) | | une seule horloge |
 | Semaine | 7 jours, du lundi au dimanche; le samedi est le jour du train | | |
 | Saison | 14 jours de jeu, soit 2 semaines (validé le 10 novembre) | fixe | R5; une année de 56 jours dure environ 33 heures réelles si l'on dort presque chaque nuit |
 | Météo | tirée par saison à 6 h, 13 h, 18 h et 21 h (`temps.json`, `weatherSlots`): à chaque créneau, le temps est gardé ou retiré (30 % de changement à Aubrune, `climat.json`). Six temps: beau, couvert, pluie, brume, neige (hiver) et orage (été, compté comme pluie pour l'arrosage) | | sert la rareté (R58) |
-| Pause | Échap (pause de Duo): l'horloge s'arrête pour les deux | | |
+| Pause | bouton Pause du menu du jeu (D53; jusqu'à la Duo 0.4: Échap): l'horloge s'arrête pour les deux | | |
 | Dialogue ordinaire, carnet, boutique | l'horloge continue (le monde ne se met jamais en pause dans un menu); les besoins du joueur qui lit un dialogue sont figés | | on ne perd rien à lire |
 | Scène d'histoire à deux | horloge et besoins figés | | |
 
@@ -180,7 +213,7 @@ Trois jauges de 0 à 100 par joueur. Elles n'apparaissent à l'écran que lorsqu
 | 51 à 100: bonus | **Bien nourri**: gestes d'outil 15 % plus rapides | **Bien reposé**: marche et course 10 % plus rapides, fenêtres de pêche et de filet 15 % plus larges | **Soigné**: points d'amitié gagnés multipliés par 1,2 |
 | Les trois au-dessus de 50 | **En pleine forme**: chance de trouver une entrée rare multipliée par 1,25 | | |
 
-Les cinq bonus cochés par le client (R24) y sont tous, chacun attaché à une jauge. Un bonus dure tant que sa jauge reste au-dessus de 50 (R25). Aucun bonus ne dépasse 25 %: on ne devient pas un dieu parce qu'on a dîné.
+Les cinq bonus cochés par le client (R24) y sont tous, chacun attaché à une jauge. Un bonus dure tant que sa jauge reste au-dessus de 50 (R25). Aucun bonus ne dépasse 25 %: on ne devient pas un dieu parce qu'on a dîné. Le savon parfumé porte Soigné à 1,25, au plafond et pas au-delà (D52, décision du client du 2026-12-05; il montait à 1,3 jusqu'à la 0.23.0). Le cumul de l'aide, des bonus et des malus suit les formules de 4.13.
 
 | Valeur | Départ | Plage | Raison |
 |---|---|---|---|
@@ -188,7 +221,7 @@ Les cinq bonus cochés par le client (R24) y sont tous, chacun attaché à une j
 | Faim: pendant un effort (outil, course) | perte multipliée par 1,5 | 1,2 à 2 | manger a du sens quand on travaille |
 | Sommeil: perte éveillé | 1,6 point par minute | 1,3 à 2 | 52 après une journée, 20 après une journée et une nuit blanche: la nuit blanche se paie pile à l'aube |
 | Hygiène: perte | 1,0 point par minute, plus 1 point par geste salissant (bêcher, fouiller, poulailler, pêche, pluie de boue) | | une toilette par jour suffit |
-| Nuit au lit (saut) | sommeil à 100 (à 80 sur une paillasse), faim moins 15, hygiène moins 10 | | on se lève avec l'envie d'un petit déjeuner |
+| Nuit au lit (saut) | sommeil à 100 (à 80 sur une paillasse ou un lit de dépannage, 4.3), faim moins 15, hygiène moins 10 | | on se lève avec l'envie d'un petit déjeuner |
 | Sieste | plus 6 points de sommeil par minute réelle | 4 à 10 | de 20 à 60 en moins de 7 minutes |
 | En-cas (fruit, pain) | faim plus 10 à plus 25 | | |
 | Plat simple (réchaud) | faim plus 35 | | 2 à 3 par jour tiennent la faim au-dessus de 50 |
@@ -196,7 +229,7 @@ Les cinq bonus cochés par le client (R24) y sont tous, chacun attaché à une j
 | Repas spécial à deux | faim à 100 pour les deux, plus un bonus exclusif (ci-dessous) | | R26 |
 | Se débarbouiller (pompe, rivière, fontaine) | hygiène plus 40, plafonnée à 60, geste de 1,5 seconde | | disponible dès le premier jour |
 | Baquet (maison d'Aubrune) | hygiène à 100, 4 secondes derrière un paravent, l'anneau se remplit sous les yeux; on peut sortir avant la fin et garder ce qui est gagné | | un moment choisi, jamais subi |
-| Douche ou bain (salle d'eau, bains publics de Hautefonte, source chaude de Combe-Veilleuse) | hygiène à 100, 3 secondes; avec un savon parfumé: bonus Soigné porté à 1,3 jusqu'à ce que la jauge repasse sous 50 | | un petit puits d'argent agréable |
+| Douche ou bain (salle d'eau, bains publics de Hautefonte, source chaude de Combe-Veilleuse) | hygiène à 100, 3 secondes; avec un savon parfumé: bonus Soigné porté à 1,25 jusqu'à ce que la jauge repasse sous 50 | | un petit puits d'argent agréable |
 
 **Repas spéciaux à deux** (R26): de gros repas en 4 étapes, cuisinés dans une vraie cuisine sur deux postes en même temps (l'un coupe pendant que l'autre remue; seul, on enchaîne les deux postes, deux fois plus longtemps), puis servis à table. Les deux s'assoient: une animation de repas de 15 secondes (on trinque, on se sert, vapeur et petits bruits de couverts). Le bonus exclusif vaut pour les deux tant que la faim de chacun reste au-dessus de 50.
 
@@ -263,6 +296,14 @@ Un sac remplace le précédent (repris à moitié prix). Les lieux suivants pour
 | Instrument | 3 airs | 6 airs | tous les airs | ne s'use pas, se désaccorde après 20 airs (fausses notes comiques) | | accordé par Armand, gratuit, ou soi-même avec un diapason (plan) |
 
 Prix: amélioré 30 € et des matériaux, à la forge de Mado ou chez l'artisan concerné; fin 120 € à Hautefonte. L'usure restante se lit sur l'icône de l'outil (un petit arc qui se vide, hachuré quand il est usé), jamais par un chiffre. Aucun geste d'outil ne bloque plus de 1,5 seconde: la lenteur d'un outil de base ou émoussé, ce sont des coups en plus, chacun avec sa réponse, et l'on peut s'arrêter entre deux coups.
+
+**Outils fins et réparation par lieu** (D30, A09). Un outil fin s'use 1,5 fois moins vite que l'outil amélioré (une usure 1,5 fois plus grande: 180 coups de hache, 225 de bêche, 300 arrosages, 90 prises, 120 coups de filet, 150 fabrications); émoussé, il travaille comme l'outil de base. La réparation se fait dans un lieu précis de chaque lieu:
+
+| Lieu | Où l'on répare | Prix |
+|---|---|---|
+| Aubrune | la meule de la forge de Mado (inchangé) | 2 € |
+| Hautefonte | la quincaillerie fine du Bazar Pivoine (l'atelier du dépôt en variante, au choix du plan) | 3 €: la ville est plus chère |
+| Combe-Veilleuse | la forge d'Hugo dès que son comptoir ouvre (CV/08 4.2); avant cela, l'établi de la remise T6, avec une pièce à fabriquer (CV/03) | matériaux |
 
 ### 4.6 Économie
 
@@ -338,6 +379,24 @@ Rythme de la maison accéléré le 11 novembre, à la demande du client (« la m
 
 Lecture: le sac agrandit surtout le confort (moins d'allers-retours), ce sont les outils qui augmentent le revenu. Les trois duos ont leur cuisine au jour 6, avant le pot-au-feu de l'acte 3 qui la demande (6.3), et leur étage entre les jours 34 et 42 (duos médian et appliqué: 34; tranquille: 42), au cours de la troisième saison (14 jours par saison): la maison reste un but au long cours, y compris quand on revient à Aubrune depuis un autre lieu. Le passage à l'euro divise tous les montants par dix sans changer les rapports: les jours du tableau sont les mêmes qu'en version 0.1. Le modèle est grossier (revenu moyen par pile, pas de fêtes ni de commandes du samedi): à recaler au jalon J2.
 
+**Économie entre les lieux** (D28, A07). Sacs et objets circulent (4.1); trois règles empêchent qu'un aller-retour en train devienne une ferme à argent:
+
+1. Un objet produit dans un lieu se rachète ailleurs au plus 1,5 fois son meilleur rachat dans son lieu d'origine (formule en 4.13). L'œuf d'Aubrune, racheté 1,00 € au mieux au fournil, se rachète 1,40 € aux Halles de Hautefonte (HF/08 5.3): conforme.
+2. Aucun objet vendu dans un lieu ne se rachète plus cher dans aucun lieu (règle d'Aubrune étendue à toute la ligne). La halle au poisson de Hautefonte vend le gardon 3,00 € et le rachète 2,40 € (HF/08 5.5): conforme.
+3. Les plafonds par commerçant et par jour restent la vraie borne.
+
+Le pont « produits du terroir » reste un plaisir (« 18 œufs en poche rapportent 25 € », HF/08 5.9) sans devenir une boucle.
+
+**Revenus et puits par lieu** (D29, A08; cibles de départ, à vérifier par simulation avant d'écrire un seul prix):
+
+| Lieu | Revenu visé du duo médian, par minute réelle | Puits | État |
+|---|---|---|---|
+| Aubrune | référence: 124 à 130 € par jour de jeu pour le duo (`economie-aubrune.md`, modèle réparé du 5 décembre) | maison, meubles, tenues, outils, sacs (tableau ci-dessus) | publié, inchangé |
+| Hautefonte | 1,2 à 1,5 fois Aubrune, soit environ 150 à 190 € par jour de jeu pour le duo | de quoi absorber sur 25 à 30 jours le revenu plus l'épargne apportée d'Aubrune (environ 2 800 € après la maison, d'après la revue d'équilibrage du 2026-12-05), soit 5 000 à 6 000 € de choses désirables: 45 meubles de ville en six séries, plus chers qu'à Aubrune; tenues de ville; sac de voyage de 15; outils fins; bains toniques; brasserie; tickets de tram avant la gratuité | à refaire: la simulation actuelle (`hautefonte/simulation-economie-hautefonte.py`) donne 26,9 € par jour et par joueur pour le duo médian (HF/08 section 9), 2,4 fois moins qu'Aubrune; les prix de HF/08 section 5 ne sont pas arrêtés avant la nouvelle simulation |
+| Combe-Veilleuse | aucune cible avant l'ouverture des comptoirs | on y vit de son épargne et des gamelles d'Émile (CV/08 4.2, phase 0: rien ne se vend ni ne s'achète), puis les comptoirs des vivants rouvrent un par un (phase 1) | la solitude du lieu passe aussi par l'argent |
+
+Méthode, au jalon H0 (13.1): refaire `simulation-economie-hautefonte.py` sur le modèle réparé d'Aubrune (mêmes profils, même graine), puis une revue d'équilibrage; la ville est chère et on y gagne plus, ce qui est aussi un signal de métropole (6.5).
+
 ### 4.7 Activités
 
 Chaque activité existe dans une forme adaptée au lieu (R28). Règles communes: une touche; une prise nouvelle est fêtée (le personnage la montre, un jingle, une ligne de texte, l'entrée s'écrit au carnet); une prise connue va vite.
@@ -360,10 +419,10 @@ Chaque activité existe dans une forme adaptée au lieu (R28). Règles communes:
 | Lieu | Activités |
 |---|---|
 | Aubrune | quilles au café (2 à 6 €); course de draisine sur la voie, à deux en pompant en alternance, ou seul contre le chrono. Ricochets et balles de foin sont retirés (décision du client du 11 novembre, q31) |
-| Hautefonte | service du midi à la brasserie (prendre et porter les commandes, pourboires); tir à la ficelle de la fête foraine; course de triporteurs; lâcher de journaux à vélo |
+| Hautefonte | service du midi à la brasserie (Midi pile: prendre et porter les commandes, pourboires); tir à la ficelle de la fête foraine; la Vitrine du Bazar Pivoine; cabaret du Moineau Gris. Hors de la version 1 (D44, A24): le lâcher de journaux à vélo (la Tournée, à repenser), la course de triporteurs, qui attend la Tournée, et le Poste (la radio en direct, à reprendre avant prototype); l'étape `tournee` se joue en variante scène |
 | Combe-Veilleuse | cache-cache avec les enfants fantômes; partie de cartes contre un revenant mauvais perdant; allumer les veilleuses de la grand-rue avant minuit |
 
-**Événements** (R35), un par saison et par lieu, de 10 h à 22 h, sans rien à rater (ils reviennent chaque année):
+**Événements** (R35), un par saison et par lieu, de 10 h à 22 h, sans rien à rater (ils reviennent chaque année). Règle générale des fêtes (D35, A14): chaque lieu a un jour de fête fixe dans la saison, jamais le même que les autres lieux; de 10 h à 22 h, ou de 10 h à 2 h quand la fête a une partie de nuit; une activité de repli par fête si sa mécanique propre manque. Jours retenus: Aubrune le jour 13 de la saison (un samedi, livré), Hautefonte le dimanche 14 (jours 14, 28, 42 et 56 de l'année, HF/08 section 2), Combe-Veilleuse le dimanche 7 (jours 7, 21, 35 et 49, de 10 h à 2 h: le jour avec les vivants, la nuit avec les esprits, CV/08 section 5). Le samedi 13 et le dimanche 14 font un week-end de fêtes à 2 h de train l'un de l'autre.
 
 | Lieu | Printemps | Été | Automne | Hiver |
 |---|---|---|---|---|
@@ -388,6 +447,8 @@ Dans le carnet seulement (R55), communes aux deux joueurs. Liste de R56:
 
 Une collection complète dans un lieu donne un meuble trophée unique. Les meubles ne sont pas une collection (non cochés en R56).
 
+Aucun lieu n'ouvre d'onglet de collection en plus (D50, A30): à Combe-Veilleuse, le Livre de réclamations d'Aglaé (12 pièces, CV/08 3.8) se range dans les cartes postales et photos du lieu, même carnet, même gabarit. Les « Lettres de la ligne » du bureau 512 (56 lettres, 4.2) sont une collection de lecture rangée dans la pièce elle-même. Les tickets d'époque de Hautefonte (10, HF/08 3.8) suivent la même règle: leur rangement dans un onglet existant se décide à la fiche d'ouverture du lieu (6.0, point 7).
+
 ### 4.9 Habitants
 
 - **Habitants de la 0.13 gardés et refondus** (décision du 10 novembre): mêmes prénoms et mêmes métiers quand ils servent l'histoire, apparence recomposée depuis le nouveau catalogue, caractère resserré, tous les textes et toutes les quêtes réécrits.
@@ -407,11 +468,12 @@ Une collection complète dans un lieu donne un meuble trophée unique. Les meubl
 - **Confidences** (vérifié: chaque habitant en a deux, aux seuils de 200 et 400 points): à 2 et à 4 cœurs, l'habitant confie quelque chose (un souvenir, un soupçon, un aveu), qui s'écrit à sa page du carnet. Certaines confidences sont des indices: elles ouvrent une étape d'une suite secondaire ou une piste de l'histoire principale. On les obtient par ce qu'on a fait pour lui, jamais en les achetant ni en les échangeant. Elles demandent aussi, selon l'habitant, d'avoir franchi une étape de l'histoire ou entendu la première confidence. Les révélations qu'une étape de quête ouvre après un service rendu (celles d'Honorine, en 6.3) ne passent pas par les cœurs.
 - **Mémoire** (R41): le jeu tient un registre de souvenirs (étapes franchies et choix, premières prises, cadeaux, tenue portée, fois où l'on est venu sale, nuits blanches, fêtes). Chaque habitant a au moins 12 répliques conditionnées par un souvenir, dont 4 sur ce qu'a fait l'autre joueur (« Ta moitié m'a vendu douze œufs hier. Douze ! »). Une réplique de souvenir ne se dit qu'une fois. Livré (5 décembre): le souvenir de tenue, par une condition de données « porte telle pièce » (`src/donnees/schemas/regles.ts`) et une réplique chez huit habitants (Achille, Basile, Colette, Léon, Mado, Margot, Odette, Solange; `dialogues/*-souvenir-tenue.json`), dite une seule fois et seulement à celui qui porte la pièce (`tests/souvenir-de-tenue.test.ts`).
 - **Petites demandes** (R40): au plus une par jour de jeu dans le lieu, portée par un seul habitant, signalée par une bulle (R69), jamais obligatoire, jamais requise par une suite. Moins de 10 % des répliques écrites.
-- **Repeuplement** (R42): Aubrune compte 10 habitants à l'arrivée et 21 à la fin (trois au train de l'acte 2, cinq au deuxième train de l'acte 3, Martial après la Veillée, plus Rosalie et le Contrôleur qui viennent avec les trains); les nouveaux descendent du train après chaque acte, emménagent dans une maison rouverte, et le bourg change (volets ouverts, vitrine rallumée, fumée). À Hautefonte, c'est la clientèle du commerce aidé qui grossit; à Combe-Veilleuse, les vivants reviennent à mesure que les fantômes partent. Le jeu compose aussi des passants depuis le catalogue de pièces, pour les quais et les rues: à Hautefonte, une foule de passants composés (une réplique chacun, jamais deux pareils à l'écran) autour de 20 habitants écrits; règle validée le 10 novembre: 20 habitants écrits par lieu (Aubrune en compte 21, voir 6.2).
+- **Repeuplement** (R42): Aubrune compte 10 habitants à l'arrivée et 21 à la fin (trois au train de l'acte 2, cinq au deuxième train de l'acte 3, Martial après la Veillée, plus Rosalie et le Contrôleur qui viennent avec les trains); les nouveaux descendent du train après chaque acte, emménagent dans une maison rouverte, et le bourg change (volets ouverts, vitrine rallumée, fumée). À Hautefonte, c'est la clientèle du commerce aidé qui grossit, et la foule apprend le nom des gardes (HF/10 1.3); à Combe-Veilleuse, les vivants remontent de Pied-de-Combe un par un, chacun par le fait d'étape écrit à sa fiche, à mesure que les esprits sont apaisés et que les quartiers se rallument (CV/04 section 3). Le jeu compose aussi des passants depuis le catalogue de pièces, pour les quais et les rues: à Hautefonte, une foule de passants composés (une réplique chacun, jamais deux pareils à l'écran) autour de 20 habitants écrits; règle validée le 10 novembre: 20 habitants écrits par lieu (Aubrune en compte 21, voir 6.2).
+- **Deux niveaux d'écriture** (D32, A11; C3 tenu). Un **habitant complet** suit le gabarit d'Aubrune: planning, cœurs, 12 souvenirs dont 4 sur l'autre joueur, deux confidences, cadeaux. Une **figure** a un planning et 6 répliques, sans cœurs (contrôleur de tram, vendeurs, retardataires). Chaque lieu compte 20 habitants complets; les figures et la foule composée s'y ajoutent. Hautefonte: les 20 complets sont ceux qui portent une étape ou une suite, choisis parmi les 25 habitants écrits et les 4 secondaires de HF/04; les autres passent figures. Combe-Veilleuse: 20 complets choisis parmi les quinze esprits, les neuf vivants et Émile (CV/04); les 12 retardataires sont des figures. Une métropole se ressent par la foule (6.5), pas par des fiches complètes de plus.
 
 ### 4.10 Quêtes et suivi
 
-- Une suite principale et 6 suites secondaires par lieu. Une suite se joue en étapes longues; chaque étape passe par une activité (pêcher, photographier, cuisiner, fouiller, veiller la nuit), par un déplacement dans une zone nouvelle ou par une conversation où l'on doit avoir compris quelque chose. Aucune étape ne se réduit à « rapporte N objets », sauf dans l'acte 1 d'Aubrune, qui apprend les gestes (R27).
+- Une suite principale et 6 suites secondaires par lieu, dans une plage de 6 à 8 (D33, A12); la version 1 d'un lieu peut n'en livrer qu'une partie, le reste à la Bêta du lieu (6.5, 6.6). Une suite se joue en étapes longues; chaque étape passe par une activité (pêcher, photographier, cuisiner, fouiller, veiller la nuit), par un déplacement dans une zone nouvelle ou par une conversation où l'on doit avoir compris quelque chose. Aucune étape ne se réduit à « rapporte N objets », sauf dans l'acte 1 d'Aubrune, qui apprend les gestes (R27).
 - Histoire très guidée (R70): la page « Histoire » du carnet dit toujours quoi faire ensuite, en une phrase. Les suites secondaires s'ouvrent par les actes et par les cœurs.
 - **Coup d'œil à la demande** (R68, validé le 10 novembre): la touche G montre pendant 3 secondes une flèche au sol vers l'objectif de la suite choisie au carnet (un losange sur l'objectif s'il est à l'écran), les trois besoins, la barre d'outils et un repère vers l'autre joueur au bord de l'écran. Puis tout disparaît.
 - **Zones qui s'ouvrent**: chaque acte ouvre une partie du lieu (5.2).
@@ -426,8 +488,10 @@ Une collection complète dans un lieu donne un meuble trophée unique. Les meubl
 | Deux joueurs parlent au même habitant | chacun sa conversation, l'habitant se tourne vers le dernier arrivé entre deux pages |
 | L'un dort, l'autre veille | le dormeur fait une sieste (pas de saut); une ligne dit au veilleur « Ta moitié dort. Va te coucher pour passer au lendemain. » |
 | 6 h arrive pendant un mini-jeu ou un dialogue | le jour change à la fin du geste, sans coupure |
-| Faim à 0 sans rien à manger ni un euro | Odette (ou l'équivalent du lieu) offre une soupe par jour: « Ça me fait mal de vous voir comme ça. » |
+| Faim à 0 sans rien à manger ni un euro | Odette (ou l'équivalent du lieu) offre une soupe par jour: « Ça me fait mal de vous voir comme ça. » Équivalents nommés (D30, A09): à Hautefonte, Thuy, à la friterie du Pont-Tournant (soupe de poissons, HF/08 5.6); à Combe-Veilleuse, Émile, qui laisse une soupe de plus sur le marchepied du wagon (CV/08 section 11) |
 | Sommeil à 0 loin d'un lit | on s'allonge dans l'herbe ou sur un banc (sieste à demi-vitesse) |
+| Plus de tram pour rentrer (Hautefonte, après la dernière rame) | le lit de dépannage de la zone (4.3) vaut une nuit sur paillasse, sans autre pénalité (D48, A28) |
+| Lieu fermé à l'heure d'une étape (Hautefonte) | l'étape ne se déclenche pas; le carnet affiche l'objectif suivi de l'heure d'ouverture; un rendez-vous manqué est reporté au lendemain, même heure (HF/05 section 1) |
 | Hygiène à 0 et étape de quête | l'étape attend; le carnet dit « Un brin de toilette d'abord » |
 | Sac plein pendant une récompense de quête | la récompense attend chez l'habitant, sans limite de temps |
 | L'un veut prendre le train, pas l'autre | rien ne part; on peut redescendre du marchepied |
@@ -448,8 +512,22 @@ Une collection complète dans un lieu donne un meuble trophée unique. Les meubl
 | Caméra | orthographique, plongée de 50 degrés au zoom de jeu et au-delà, qui s'abaisse à 35 degrés en zoomant au plus près; largeur de vue de 6 à 28 m, 18 m par défaut; rotation continue de 110 degrés par seconde, suivi avec un léger retard; murs et toits s'effacent en fondu, sans à-coup (`src/rendu/encre/reglages.ts`, `src/rendu/reglages.ts`; décision du client du 10 novembre après-midi) | proche, lisible |
 | Allure | le personnage se penche dans les virages | note de ressenti |
 | Aubrune | 384 m sur 256 m (`carte.json`; plan version 2 validé par le client le 10 novembre), zones ouvertes acte par acte, construite par tuiles autour des joueurs; budgets par vue: 350 000 triangles et 200 appels de dessin (`technique.md` 3.10, `tests/rendu/budget-tuiles.test.ts`) | « des cartes plus grandes » (R27); le budget de 128 m sur 128 m du premier cadrage ne vaut plus par lieu, il vaut par vue |
-| Hautefonte | 4 quartiers reliés par le tramway, chacun dans le budget d'un lieu chargé | |
-| Combe-Veilleuse | un lieu chargé, en étages sur la pente | |
+| Hautefonte | un seul lieu sur une grille de 512 m au plus, en tuiles de 32 m (ADR 0022); ses quatre quartiers (la Gare, les Quais, les Arcades, les Hauteurs) sont des zones de ce lieu, reliées par deux lignes de tramway, la Ceinture et la Rapide (HF/03). Budget par vue en pixels et en lectures de texture d'abord, fixé d'après le relevé F9 avant le plan (6.0, point 3): les façades denses et la foule coûtent plus qu'un pré (HF/10 section 4) | D43, A23: un lieu, une grille; les tuiles d'Aubrune dépassent déjà le budget de triangles dans les bois (`budget-tuiles-2026-12-05.md`) |
+| Combe-Veilleuse | un seul lieu en tuiles (ADR 0022), en six étages sur la pente: de l'ordre de 128 m sur 128 m de plan et 40 à 55 m de dénivelé entre le quai et le col (CV/03 section 1) | même règle; brume et flaques de lumière budgétées en pixels (6.6) |
+
+### 4.13 Formules
+
+Les cumuls écrits une fois pour tous les lieux (D31, A10; D28, A07; D29, A08). Aucune valeur du jeu publié ne change: avec les valeurs d'Aubrune, la fenêtre la plus large possible vaut 1,5 x 1,15 = 1,725 fois la base, sous le plafond, et la plus étroite 0,8 fois la base, au-dessus du plancher.
+
+| Formule | Expression | Bornes | Source |
+|---|---|---|---|
+| Fenêtre d'un mini-jeu | base x (1 + aide) x (1 + bonus de jauge) x (1 - malus de jauge); un seul bonus et un seul malus par jauge | au plus 1,75 x base; au moins 0,6 x base | A10 |
+| Aide | 0; 0,25; 0,50, par joueur (2.4) | fenêtre partagée: le cran le plus généreux des deux | 2.4, A21 |
+| Amitié gagnée | points de base x Soigné (1,2; 1,25 avec le savon parfumé) | Soigné et savon ne se cumulent pas; hygiène sous 20: aucun gain | 4.4, 4.9 |
+| Rachat hors du lieu d'origine | min(prix affiché, 1,5 x meilleur rachat du lieu d'origine) | plafond du commerçant inchangé | A07 |
+| Revenu cible d'un lieu | revenu médian du lieu / revenu médian d'Aubrune, par minute réelle | Hautefonte 1,2 à 1,5; Combe-Veilleuse sans cible avant ses comptoirs | A08 |
+
+Le repas spécial est la seule exception écrite à « aucun bonus ne dépasse 25 % » (CA-11); le savon parfumé est au plafond (D52).
 
 ## 5. Contrôles (game-designer, ux-ui-designer)
 
@@ -470,7 +548,7 @@ Accordé avec `interface.md` (section 4, qui fait foi pour le détail des menus)
 | Dialogue: tout afficher, continuer | Espace | clic gauche |
 | Dans un menu: se déplacer, valider, changer d'onglet | Z, Q, S, D ou flèches; Entrée; A et E | clic |
 | Fermer un menu | Retour arrière (C pour le carnet) | bouton de fermeture |
-| Pause (Duo), pour les deux | Échap (ne ferme aucun menu du jeu) | |
+| Menu du jeu | Échap: ferme l'écran ouvert, sinon ouvre le menu du jeu (Reprendre, Pause pour les deux, Réglages et touches, Quitter la partie); Échap tenue 1 s: pause de Duo (D53, ADR 0025; à partir de la Duo 0.5) | |
 | Mini-jeux | Q, S, D, F et Espace | |
 
 - Reconfiguration des touches: oui. Il n'y a plus de touche Alt (sous Windows, Alt et Espace ouvrent le menu de la fenêtre).
@@ -481,6 +559,25 @@ Accordé avec `interface.md` (section 4, qui fait foi pour le détail des menus)
 - La molette quitte le choix d'outil (usage de la 0.13) pour le zoom: le prologue du train le dit.
 
 ## 6. Contenu (game-designer, level-designer)
+
+### 6.0 Fiche d'ouverture d'un lieu
+
+Un lieu n'entre en production que lorsque chaque ligne de sa fiche est remplie et relue par le manager (D36, A15). Le même gabarit sert aux lieux suivants; il se copie dans le dossier du lieu.
+
+1. **Pitch et fantasme** du lieu, et sa phrase de ressenti (« métropole », « village fantôme lugubre ») traduite en signaux mesurables, chacun avec son chiffre de départ (6.5, 6.6).
+2. **Plan vu du dessus à l'échelle**, regardé par `pnpm atelier planche`, relu (raison d'être de chaque bâtiment, distances, trajets des quêtes), montré au client avant toute 3D.
+3. **Budget de rendu par vue**, en pixels et en lectures de texture d'abord, fixé d'après le dernier relevé F9 (machine de référence du manuel du studio).
+4. **Logement** et ce qu'il permet (pièces, décor, exception éventuelle comme le bureau 512).
+5. **Économie**: commerces, rachats, plafonds, besoins du jour, puits, revenu cible par rapport à Aubrune (4.6, 4.13), simulation relancée et jointe.
+6. **Liaisons**: sa ligne du tableau 4.1 bis.
+7. **Collections** (aucun onglet de plus, 4.8), **fêtes** (jour fixe, 4.7), **activités** avec ce qui les ouvre.
+8. **Habitants**: 20 complets, figures, foule composée (4.9).
+9. **Suites**: principale, 6 secondaires (de 6 à 8), étapes ⚑ dans le plafond du lieu (2.1), durée estimée par étape.
+10. **Volume d'écriture et d'assets**: répliques, documents, lettres; liste d'assets et budget de crédits (A32, à remonter au client).
+11. **Critères d'acceptation du lieu** (12, blocs CA-H et CA-C).
+12. **Raccords** vers et depuis les autres lieux, chacun conditionné par un fait, avec son test court (A22).
+13. **Originalité**: relecture faite, ressemblances signalées.
+14. **Questions ouvertes**, chacune avec une recommandation.
 
 ### 6.1 L'arc général: la Petite Ligne
 
@@ -498,7 +595,7 @@ Accordé avec `interface.md` (section 4, qui fait foi pour le détail des menus)
 
 **Pourquoi nous.** Réponse tendre et drôle, donnée au troisième lieu: vous êtes les seuls à avoir répondu. En trente ans. Et il fallait deux personnes qui tiennent l'une à l'autre: la barrière et la lanterne ne se manœuvrent pas par des gens qui ne s'attendent pas.
 
-**Ton.** Du surnaturel traité avec douceur et humour, dosé par lieu: à Aubrune, on hausse un sourcil et l'on sourit; le contrôleur du 5 h 12 est un petit homme tatillon, vexé par son retard; les esprits du troisième lieu sont de mauvaise foi, personne ne fait peur. Jamais sombre: on ne montre aucune mort, on parle de départs.
+**Ton.** Du surnaturel traité avec douceur et humour, dosé par lieu: à Aubrune, on hausse un sourcil et l'on sourit; le contrôleur du 5 h 12 est un petit homme tatillon, vexé par son retard; les esprits du troisième lieu sont de mauvaise foi, personne ne fait peur. Jamais sombre à Aubrune ni à Hautefonte; à Combe-Veilleuse, lugubre par l'abandon, jamais par la peur (6.6). On ne montre aucune mort, on parle de départs.
 
 **Personnages de la ligne**: le Contrôleur (Anatole, casquette trop grande, on ne voit jamais ses yeux, connaît le règlement par cœur et l'applique à tout); Rosalie Vasseur, mécanicienne du train du samedi (bien vivante, rieuse, ne croit à rien de tout cela).
 
@@ -582,55 +679,121 @@ Chacune dure 1 heure à 1 h 30, en 4 à 6 étapes.
 
 ### 6.5 Hautefonte, la métropole (deuxième lieu)
 
-**Prémisse.** La grande ville au bout de la plaine: tramways, enseignes, quais du canal, grands magasins. Le siège de la Compagnie occupe la Gare Centrale, dix étages de bureaux où plus personne ne sait à quoi sert la Petite Ligne. Vous avez un ordre de mission pour le bureau 512. L'étage 5 s'arrête au bureau 511.
+> Résumé fidèle du dossier `hautefonte/` (01 à 10 et la relecture du 2026-12-04). **Le dossier fait foi pour le détail** (étapes, documents, dialogues, prix, horaires), sauf là où une décision de ce cahier le corrige: ces corrections sont dites ici, avec leur numéro. Arbitrage: `decisions-cahier-0.5.md`, section 11.
 
-**Logement.** Un appartement de fonction au cinquième sans ascenseur: pas une pièce à ajouter, tout à décorer (R11). Vraie cuisine, salle d'eau, balcon à jardinières. Le voisin du dessous tape au plafond quand on joue de la musique après 22 h.
+**Pitch** (HF/01). Une grande ville de pierre blonde où tout le monde est pressé et où deux gardes de ligne sans bureau enquêtent dans des archives, prennent le tramway aux mauvaises correspondances, relancent un petit magasin et finissent par ouvrir une porte cachée derrière un classeur.
 
-**Suite principale, « Le bureau 512 »:**
+**Fantasme du joueur.** « Ce soir, on se perd dans les rues en se donnant rendez-vous au troisième arrêt, on trouve une preuve dans un papier que personne n'avait relu depuis trente ans, et à minuit on joue ensemble la fin d'un feuilleton à la radio. »
 
-1. Au siège, personne ne connaît Émile Lacombe, et pourtant sa signature figure au bas de vos fiches de paie. On vous donne un badge provisoire et l'ordre d'attendre.
-2. Le registre des trains de nuit est volé aux archives. L'inspectrice Clémence Aubier, du commissariat des Quais, vous soupçonne, puis vous embauche: vous seuls savez ce que ce registre contient.
-3. Le directeur veut vendre l'emprise de la Petite Ligne à un promoteur. Sans registre, le 5 h 12 n'a jamais existé.
-4. Le voleur est le vieil archiviste, qui cachait le registre pour le sauver. Rebondissement: c'est lui, jeune comptable, qui avait supprimé le train. Il répare depuis trente ans.
-5. Au conseil de la Compagnie, vous produisez le registre, la photo de Lucie et vos cartes poinçonnées. La ligne est classée. Derrière un classeur du bureau 511, une porte: le bureau 512, une machine à écrire encore tiède, quatre cents lettres revenues « n'habite pas à l'adresse indiquée », et deux billets pour Combe-Veilleuse.
+**Prémisse.** La Compagnie a son siège (dix étages) sur la place de la Gare, à 40 m du hall de la Gare Centrale, pas dans la gare (HF/09 P15). Personne n'y sait à quoi sert la Petite Ligne; l'ascenseur saute le cinquième, et l'étage 5 s'arrête au bureau 511. Le mystère se lit dans des papiers, des tampons et des numéros de bureau qui manquent, jamais dans des ombres: à Hautefonte, la seule chose inexpliquée est l'autorail, et l'on n'y voit jamais d'esprit (HF/01 section 5, HF/09 2.4). Ton: bureaucratie tendre et drôle, aucun méchant (le directeur Valcourt vend pour payer 312 retraites), aucun compte à rebours (le conseil se tient le lendemain du dépôt du dossier).
 
-**Suites secondaires:**
+**Le lieu** (HF/03). Un seul lieu sur une grille de 512 m (ADR 0022, D43): quatre quartiers qui sont des zones, la Gare (voie 9 bis, hall aux douze horloges, siège, brasserie du Terminus, Cité des cheminots, dépôt), les Quais (canal, Bains du Port, friterie du Pont-Tournant, écluse, halle au poisson, Gazette et triporteurs, commissariat), les Arcades (place et fontaine, Halles, Bazar Pivoine face aux Grands Magasins Galtier, Puces, cabaret du Moineau Gris, square de la Gantière) et les Hauteurs (radio et sa tour, parc, pigeonnier, belvédère, rue des Glycines). Deux lignes de tramway les relient: la Ceinture (ligne A, sens unique, 0,50 € puis gratuite après les visas) et la Rapide (ligne B, Gare et Arcades), sur une grille d'horaires fixe où la rame de 21 h 12 n'existe pas; deux passages à pied seulement (le chemin de halage, les Escaliers). Les commerces ont leurs horaires; une étape ne se déclenche jamais dans un lieu fermé (4.11).
 
-- **Au Bazar Pivoine**: un vieux magasin qui périclite face à une grande enseigne. On refait la vitrine (déco), on retrouve les fournisseurs, on tient la caisse un jour de braderie; la clientèle grossit à vue d'œil (R42). Rebondissement: l'enseigne rivale appartient à la sœur de la patronne.
-- **Les affaires de l'inspectrice Aubier**: trois enquêtes absurdes et tendres (le voleur qui ne prend que les chaussures gauches, la statue du square qui change de pose la nuit, le perroquet témoin). Indices par la photo, les fouilles et les confidences.
-- **Le feuilleton de minuit**: l'auteur du feuilleton radio le plus écouté de la ville a disparu avant le dernier épisode. On le cherche, et faute de mieux on joue la fin en direct (musique et choix de répliques à deux).
+**Logement** (HF/03 section 4). Un appartement de fonction de 70 m² au cinquième sans ascenseur (112 marches), 14 rue de la Lampisterie: entrée, séjour et cuisine complète, chambre, salle d'eau, cagibi de l'établi, balcon de 7 m² à quatre jardinières. Rien à agrandir, tout à décorer (R11): 45 meubles en six séries, trois couleurs chacun (HF/08 5.1). Le voisin du dessous tape au plafond après 22 h (il bat la mesure: c'est une suite). Exception écrite: le bureau 512 devient, après le conseil, une pièce de mémoire décorable (4.2, D34). Après la dernière rame, on dort sur place, sans pénalité (4.3, D48).
 
-**Activités propres**: pêche au canal et au port, photo de rue, les puces du dimanche, service à la brasserie, cabaret, tramway entre quartiers, grands magasins (tenues, meubles achetés seulement, sacs de 15, outils fins), bains publics. Peu d'insectes, pas de basse-cour.
+**Suite principale, « Le bureau 512 »** (HF/05: 5 actes, 47 étapes, 9 h 14 estimées, environ 28 à 32 journées de jeu pour un duo médian):
 
-### 6.6 Combe-Veilleuse, le village abandonné et hanté (troisième lieu)
+1. **« Badge provisoire »**: arrivée à la voie 9 bis à l'aube, quatre visas qui sont quatre tutoriels de mécaniques (HF/09 P12), l'appartement; personne ne connaît Émile Lacombe, mais sa signature est au bas des fiches de paie.
+2. **« Le registre volé »**: le registre des trains de nuit disparaît des archives pendant l'inventaire; l'inspectrice Clémence Aubier soupçonne les gardes, puis les embauche; la grille du tramway confond les alibis.
+3. **« Les bonnes raisons »**: le directeur veut vendre l'emprise de la ligne pour payer les retraites; le promoteur est un maquettiste; la Compagnie elle-même avait rouvert la halte d'Aubrune par lettre.
+4. **« Le comptable »**: le vieil archiviste, Alphonse Corbière, avait confié le registre au Contrôleur pour le sauver (repris la nuit à la voie 9 bis, étape `nuit-9bis`, jouable seul); c'est lui qui, jeune comptable en 1987, avait supprimé le train, et il répare depuis trente ans: il tape et poste les lettres d'Émile sans savoir qui les écrit (HF/09 P1, P5).
+5. **« Le conseil »**: trois manches de Rapprochements au conseil (registre et procès-verbaux, photo de Lucie et Indicateur, lettres du Service des haltes); la ligne est classée. Derrière un classeur du bureau 511, le bureau 512, une machine à écrire encore tiède, 416 lettres revenues et deux billets pour Combe-Veilleuse, nommé ici pour la première fois. Étapes ⚑: `conseil` et `classeur` (un seul dénouement), puis `en-voiture-2` (2.1, D26).
 
-**Prémisse.** Le terminus, dans la montagne, sous la brume. Le jour: des maisons vides, des volets qui battent, des jardins retournés à la friche. La nuit: les fenêtres s'allument une à une. Ceux qui attendent le train depuis trente ans sont là, de mauvaise humeur, très polis, et persuadés que c'est vous qui êtes en retard. Le jour sert à explorer et à réparer; la nuit jouable sert à rencontrer.
+Décisions à deux (HF/05 section 9): qui parlera pour Corbière, un mot à Tarride, un mot à Valcourt; aucune mauvaise réponse.
 
-**Logement.** Un wagon de service de la Compagnie sur la voie de garage: deux compartiments et une plateforme à aménager, un poêle. La maison du chef de gare s'y ajoute au fil de l'histoire. Asymétrie: qui porte la lanterne d'Émile voit les fantômes; l'autre ne fait que les entendre (et lit leurs répliques). On se passe la lanterne.
+**Mécaniques propres à la ville** (HF/02; D44, A24), produites dans cet ordre: les **Rapprochements** (deux pupitres, deux documents, on souligne et l'on rapproche, chacun ne voit que le sien), les **correspondances** (tramway, rendez-vous, filatures), **Midi pile** (coup de feu à la brasserie, l'un en salle, l'autre en cuisine), puis la **Vitrine** (relancer le Bazar Pivoine, accueil et réserve). Hors de la version 1: le **Poste** (la radio en direct, à reprendre avant prototype) et la **Tournée** (triporteur et journaux, à repenser), jouée en variante scène dans l'histoire. Chaque mécanique a une variante scène tant qu'elle n'existe pas; le feuilleton de minuit garde une fin sans rythme.
 
-**Suite principale, « Ceux qui attendent »:**
+**Suites secondaires** (HF/06: 6 suites, 50 étapes, 7 h 45). Version 1 (D33, A12): **Au Bazar Pivoine** (une vitrine à relancer, deux sœurs brouillées depuis trente ans de part et d'autre de la place), **Les affaires de l'inspectrice Aubier** (les chaussures gauches, la statue qui bouge, le perroquet témoin), **Le feuilleton de minuit** (l'auteur a disparu, on joue la fin en direct). À la Bêta: **La danseuse du dernier bal** (Zita Marchetti, qui prépare Combe-Veilleuse), **Le voisin du dessous**, **Le dernier numéro** (la Gazette, après la Tournée).
 
-1. Sur le quai, des lanternes entretenues, du thé encore chaud, personne. Quelqu'un de vivant habite ici.
-2. La nuit, les habitants se montrent. Chacun reste pour une raison: une affaire à finir. On reconstitue, maison par maison, pourquoi les vivants sont partis (personne n'a eu peur: on ne s'entendait plus dormir).
-3. Émile, 88 ans, descend enfin du château d'eau. Il n'a rien d'un mystère: un vieil homme têtu qui n'a pas voulu laisser ses voyageurs seuls. Il vous dit pourquoi vous (6.1).
-4. Remettre le terminus en service: la plaque tournante, la pendule, la cloche, et un billet par voyageur, qui ne s'obtient qu'en dénouant son affaire (les suites secondaires nourrissent la principale).
-5. Le 5 h 12 entre en gare. Ceux qui sont prêts montent; ceux dont l'affaire reste à finir attendront le prochain, et il y en aura désormais un chaque nuit. Décision à deux pour Émile: rentrer à Aubrune chez Firmin, ou rester chef de gare. Les vivants reviennent, le village se rallume, de jour cette fois.
+**Habitants** (HF/04; D32, A11). 20 habitants complets, ceux qui portent une étape ou une suite, parmi les 25 écrits et les 4 secondaires; les autres sont des figures; une foule composée autour d'eux.
 
-**Suites secondaires:**
+**Vie quotidienne** (HF/08). Petits métiers de duo (Midi pile, Vitrine, tir à la ficelle, cabaret), pêche au canal et au port (pêche au trou quand le canal gèle), Puces du dimanche, photo de rue, Bains du Port, papillons du parc, jardinières, un rendez-vous par jour de la semaine (paie de 30 € le lundi, cabaret le mardi, arrivage du mercredi, Gazette du jeudi, service du vendredi soir, bain de minuit du samedi, Puces du dimanche), 12 lettres reçues. Repas spécial: la friture du canal (« Beau parleur »). Quatre fêtes le dimanche 14 de chaque saison (4.7, D35). Commande du Service des haltes chaque lundi (3 à 5 lignes à livrer à Aubrune, reportées sans pénalité): appliquée en attendant le client pour sa partie Aubrune (A06, 14.2). Économie: la ville est chère et paie mieux qu'Aubrune (cibles en 4.6, D29); les prix de HF/08 section 5 sont à refaire contre ces cibles. Réparation au Bazar Pivoine, secours de faim chez Thuy (4.5, 4.11).
 
-- **Le dernier bal**: le chef de la fanfare du kiosque veut finir le bal interrompu il y a trente ans. Il faut retrouver les partitions, convaincre les danseurs brouillés, et jouer (musique à deux). Rebondissement: il manquait une danseuse, et elle est vivante, à Hautefonte.
-- **La recette que personne n'a goûtée**: la cuisinière de l'auberge mijote le même plat depuis trente ans sans pouvoir y goûter. Vous cuisinez sous ses ordres, vous mangez pour elle (repas spécial à deux) et vous lui décrivez. Elle n'est jamais contente. C'est le but.
-- **Le facteur qui ne sait pas**: il distribue chaque nuit le même courrier à des boîtes vides et s'étonne que personne ne réponde. Personne n'ose lui dire. Rebondissement: il le sait très bien; il attend une lettre précise, et elle était dans le sac postal d'Aubrune.
+**Ponts** (HF/09 sections 1 et 2). Hautefonte suppose Aubrune sans la modifier (lettres d'Émile, registre de nuit, Anatole, Rosalie et son dépôt, Service des haltes); les répliques ajoutées dans Aubrune (télégramme de Firmin, lettre de Solange, réponse de Lucie, répliques du lundi) attendent l'accord du client (A22, A06). Hautefonte ne dit jamais qu'Émile est vivant et ne nomme Combe-Veilleuse qu'à l'étape `bureau-512` (H7).
 
-**Activités propres**: lucioles et papillons de nuit, pêche au lac de brume, fouilles dans les ruines, photo de ce que l'œil ne voit pas, champignons, source chaude (hygiène), plans anciens à l'établi, la chouette.
+#### Contrat de ressenti: une métropole qui se ressent (D25, A03; HF/10)
+
+Ce qui fait « grande ville » à l'écran coûte surtout en personnages et en lumières sur le PC de référence: on le chiffre avant le plan. À la caméra du jeu (orthographique, 18 m de large par défaut, fenêtre de 1536 x 864 points), une façade de cinq niveaux (17 m) dépasse la hauteur de l'écran: on ne voit jamais le toit d'un immeuble qui fait face à la caméra, et un repère lointain n'entre pas dans le cadre (HF/10 section 0). Huit signaux, tous des **cibles de départ, à recaler après le relevé F9 et la rue témoin** (13.1); chacun se vérifie sur une capture de l'Atelier (`pnpm atelier voir hautefonte --vue jeu`) ou en jeu, Aubrune servant de témoin mesuré de la même façon.
+
+| N° | Signal | Chiffre de départ | Détail (HF/10, section 3) |
+|---|---|---|---|
+| 1 | **Foule** | au zoom par défaut, de 7 h à 20 h, au moins 8 passants à l'écran sur la place de la Gare et la place des Arcades, au moins 14 à midi et à 18 h; au moins 3 hors de ces places; jamais deux passants identiques à l'écran (A03) | plages cibles par quartier (C3): Gare 18 à 28 aux pointes, 8 à 14 au creux; Arcades 12 à 20 à midi; Quais 6 à 12; Hauteurs 2 à 6 (écart avec le plancher de 3, à trancher à la rue témoin); 0 à 4 partout après 23 h; passants à 1,75 m/s au moins, plus vite que les joueurs au pas (C3c); courbe horaire à deux sommets, rapport pointe sur nuit de 5 au moins (C5). Témoin Aubrune: 1 à 3 personnages |
+| 2 | **Mouvement permanent** | un tram dans le champ au moins une fois par minute réelle à tout arrêt de la Ceinture en journée; vélos, triporteurs et péniches en figurants (A03) | au moins 3 véhicules en mouvement par minute réelle place de la Gare, de 7 h à 19 h (C4); la pose d'un tram se calcule de l'heure, même image chez les deux joueurs (C4b); le tram visible roule à vitesse crédible, le trajet entre quartiers est la scène de voyage (HF/10, piège 6) |
+| 3 | **Verticalité** | aucune rue des quartiers Gare et Arcades sans façades de quatre niveaux au moins; le siège à dix étages (A03) | corniche des rues principales à 10 hauteurs de personnage au moins (17 m), toit jamais visible sur une façade qui fait face (C1); rez-de-chaussée commercial à 25 à 30 % de la hauteur de l'écran (C1b); 35 à 60 % du sol dans l'ombre des immeubles à 11 h et 15 h aux Arcades (C1c). La tour de l'Horloge ne peut pas être vue « de chaque quartier » à cette caméra: elle sert de repère par son carillon placé dans l'espace, son ombre, la carte et le coup d'œil G, et ne se montre qu'en scène (HF/10, ruse 7) |
+| 4 | **Bruit de ville** | trois couches d'ambiance par quartier (fond de foule, trafic, signature: haut-parleur, accordéon, sifflet de péniche), jamais de silence entre 6 h et 23 h (A03) | rumeur faite du babil mêlé, sans voix enregistrée; à la pointe, 4 à 6 dB au-dessus de l'ambiance de jour d'Aubrune et toujours 6 dB sous les effets de geste; la nuit, 8 à 10 dB sous la pointe (C5b); bande de la parole (1 à 4 kHz) creusée: les joueurs se parlent dans la pièce |
+| 5 | **Nuit éclairée** | enseignes et vitrines lumineuses en émission dans leur texture, pas en lampes (A03) | au moins 25 sources visibles à 22 h aux Arcades, dont 4 enseignes (C6); aucune enseigne allumée d'un commerce fermé: la lumière dit l'horaire (C6b); fenêtres allumées par la texture, sans lumière ni appel de dessin en plus. Témoin Aubrune: 2 à 6 sources |
+| 6 | **Anonymat** | les passants ne connaissent pas les joueurs; une réplique de foule sur trois ignore le joueur (« Pardon, je suis pressé »), le contraire d'Aubrune (A03) | un passant répond par-dessus l'épaule sans s'arrêter, un habitant écrit se reconnaît à ce qu'il s'arrête; au fil de l'histoire, une part croissante des répliques parle des gardes: la ville apprend leur nom (HF/10 1.3) |
+| 7 | **Échelle par le temps** | aller d'un quartier à l'autre à pied prend plus de 3 minutes réelles, d'où le tram; le plan à l'échelle le montre (A03) | les « minutes à pied » de HF/03 sont recalées sur l'horloge réelle au plan (HF/10 section 5, point 4) |
+| 8 | **Une vue d'arrivée** | au premier matin, depuis la voie 9 bis puis depuis le balcon, un plan large qui montre la ville entière (toile de fond peinte ou vue de l'Atelier), le seul moment où l'on voit la ligne d'horizon (A03) | trente premières secondes mises en scène (HF/10 section 2): rumeur qui monte, rame de banlieue qui entre sur la voie 9, flot de passants, ouverture du hall à 28 m de large, carillon de la demie; propositions de HF/10 à trancher au plan (H0): rame de 5 h 20 chaque jour, quai 9 bis ramené à 50 m, largeur de vue réglable dans les scènes |
+
+Règles qui priment sur les huit signaux: **les deux joueurs se retrouvent en moins de 2 s** sur une capture en niveaux de gris à la pointe de midi, 5 captures sur 5, et leurs anneaux restent distincts dans la foule en simulation de daltonisme (L1, L2: une ville dense où l'on perd son partenaire est un échec); **le coût par point ne dépasse pas Aubrune** (P1: part de l'écran redessinée en transparence au plus celle de la pire vue d'Aubrune; P2: passes de contour et de scène au plus 10 % au-dessus de la place d'Aubrune au F9). Pistes bon marché du dossier, à mesurer avant d'être retenues: façades plates à fenêtres peintes, coupe pochée au lieu du fondu côté caméra, foule instanciée animée par texture, carte de lumière par tuile (HF/10 section 4). Aucun effet plein écran de plus.
+
+### 6.6 Combe-Veilleuse, le village fantôme lugubre (troisième lieu)
+
+> Résumé fidèle du dossier `combe-veilleuse/` (01 à 10 et la relecture du 2026-12-04). **Le dossier fait foi pour le détail** (étapes, Veillées, dialogues, prix), sauf là où une décision de ce cahier le corrige: ces corrections sont dites ici, avec leur numéro. Arbitrage: `decisions-cahier-0.5.md`, section 11. La production de Combe-Veilleuse suit celle de Hautefonte; aucun prototype avant la relecture d'originalité (D51).
+
+**Pitch** (CV/01). Dans un village de montagne où plus personne ne dort depuis trente ans parce que tout le monde attend poliment le même train, vous êtes les deux seuls qui, ensemble, voient et entendent: l'un tient la Veilleuse, l'autre le Cornet, et c'est en vous racontant ce que vous percevez chacun que vous rendez aux morts leur départ et aux vivants leur sommeil.
+
+**Fantasme du joueur.** « Ce soir, on pose la lanterne sur le crochet du wagon, on souffle sur le thé, et à minuit on descend allumer la Grand-Rue pendant que ma moitié, au Cornet, me dit d'où viennent les soupirs. À 5 h 12, on guette ensemble, sur le quai, le train qui ne s'arrête jamais. Et un soir, il s'arrête. »
+
+**Prémisse et surnaturel** (D23, A01: les esprits restent). Le terminus, dans la montagne, sous la brume. « Village fantôme » se lit dans ses deux sens: un village déserté, et des esprits qui se montrent la nuit. **Le jour**: maisons vides, volets qui battent, toits crevés, jardins en friche, aucune silhouette; une seule chose est entretenue, le quai, où le thé fume encore. **La nuit**: à 20 h 30, des fenêtres s'allument d'un vert d'eau pâle, et quinze esprits, de mauvaise humeur et très polis, attendent le 5 h 12 en pensant que c'est vous qui êtes en retard. Chaque nuit, l'autorail crème passe sans s'arrêter: la halte n'est pas en service. La décision D20 (« rumeurs démenties ») ne vise qu'Aubrune; le client peut revenir sur D23 avant la production de Combe-Veilleuse.
+
+**Ton: lugubre par l'abandon, jamais par la peur** (D24, A02). Lugubre veut dire triste et désolé, pas effrayant: un couple joue en soirée, et la peur casserait la vie tranquille. Le lugubre est le point de départ, pas l'état final: chaque quartier apaisé reprend ses couleurs (Brume, Éveil, Habité), et la tristesse devient le moteur du plaisir de rallumer le village. Le jour vide inquiète un peu, la nuit peuplée console. Interdits: aucun sursaut, aucun son ponctuel plus fort que l'ambiance, aucune entité qui fonce vers un joueur, aucune mort montrée ni symbole de mort (croix, tombes, squelettes), aucun mot d'effroi (les esprits disent « partir », jamais « mort »), aucun esprit vaincu ou chassé: on apaise (CV/01 section 7).
+
+**La règle des deux** (CV/02 section 0). Article 1 du service de nuit de la Compagnie: un garde de nuit se compose de deux gardes, l'un à la lanterne, l'autre au cornet. La **Veilleuse** montre les esprits dans sa flaque d'ambre de 6 m (gestes, objets, mimes), sans les chuchotements; le **Cornet** fait entendre les voix jusqu'à 30 m et, seul, les chuchotements, sans rien voir. Les deux porteurs doivent rester à moins de 30 m l'un de l'autre; ils échangent les objets face à face, à moins de 2 m, d'un appui de chacun à moins de 3 s d'écart. Chaque ligne d'un esprit porte un canal (`parole`, `chuchoté`, `mime`), et le bandeau suit le canal (2.2, D41). Seul, Émile n'a jamais vu ni entendu un seul de ses voyageurs: c'est la raison des lettres (CV/09 E3). Tout ce qui demande de percevoir un esprit se fait à deux; le reste se fait seul (2.1, D26).
+
+**Le lieu** (CV/03). Un seul lieu en tuiles (ADR 0022, D43), en six étages sur la pente: le **Terminus** (quai, wagon, bureau, plaque tournante, château d'eau, potager, maison du chef de gare), la **Grand-Rue** (24 veilleuses, auberge, poste, dispensaire, tabac, fruitière), les **Écailles** (carrière d'ardoise, forge), les **Tilleuls** (kiosque, salle des fêtes, école, maison Barral), les **Bains** (lac de brume, source chaude), le **Col** (la Veilleuse de pierre, la cloche des brumes, la voie de brume). Une route en lacets, trois escaliers d'ardoisiers, une crémaillère à remettre en état; les zones s'ouvrent par les actes, jamais par un mur. Pied-de-Combe, hors carte, est le hameau où les familles sont parties de 1987 à 2004.
+
+**Logement** (CV/08 section 8). Un wagon de service de 30 m² sur la voie de garage, avec son poêle et son bout de quai, puis la maison du chef de gare (60 m² plus un étage de deux chambres), habitable à l'acte 5. Quatre séries de meubles (Compagnie, Montagne, Veilleuse, Chef de gare).
+
+**Suite principale, « Ceux qui attendent »** (CV/05: prologue, cinq actes, épilogue; 7 h 20 d'étapes estimées, environ 15 à 17 jours de jeu pour un duo médian jusqu'à la Grande Veillée):
+
+- **Prologue, « Le train de nuit »**: le 5 h 12 de la voie 9 bis, les deux billets du bureau 512; arrivée à 6 h 30 (4.1 bis).
+- **Acte 1, « Le quai chaud »**: un quai entretenu, du thé encore chaud, personne; à 20 h 30, les fenêtres s'allument; le comité d'accueil des esprits; la première veilleuse; l'attente de 5 h 12.
+- **Acte 2, « Le dernier soir »**: on reconstitue, par des objets et des témoignages croisés (la frise du jour), pourquoi les vivants sont partis: personne n'a eu peur, on ne s'entendait plus dormir; on allume toute la Grand-Rue avant minuit.
+- **Acte 3, « Le chef de ligne »**: les esprits font grève; Émile, 88 ans, bien vivant (D39), descend du château d'eau; la vérité des lettres (417 écrites, 416 revenues, la règle des deux); la maison du chef de gare hors d'eau.
+- **Acte 4, « Le règlement »**: le tour des trois gares (Aubrune et Hautefonte, en train), la plaque tournante, la pendule, la cloche des brumes, la réclamation classée; cinq billets, un par étage, obtenus en dénouant une affaire par étage (CV/09 E4).
+- **Acte 5, « 5 h 12 »**: la Veilleuse du col rallumée, le thé des voyageurs; l'autorail s'arrête enfin; ceux qui sont prêts montent, Barthélemy refuse son billet; au matin, les premières fumées.
+- **Épilogue, « La Grande Veillée »**: le samedi, le train des retours amène les habitants d'Aubrune et les invités de Hautefonte (Corbière, Aubier, Zita si elle a promis); Veillées de retrouvailles; décision à deux pour Émile: rentrer à Aubrune avec Firmin, ou rester chef de gare. Invités: 8 en version 1, 17 si le relevé F9 de la scène tient 30 images par seconde (D46, A26). Pas de voyage instantané après la fin: l'Omnibus suit 4.1 bis.
+
+Étapes ⚑: CV/05 section 10 en compte 18 distinctes (19 en comptant deux fois A1.7, scène puis activité). Au plafond de 2.1 (D26), la liste est à reprendre au jalon C0: au plus 20 ⚑, et jamais deux ⚑ d'affilée sans une étape faisable seul entre elles (les actes 1, 3 et 5 en enchaînent aujourd'hui).
+
+**Mécaniques propres** (CV/02): la Veilleuse et le Cornet; les **veilleuses de la Grand-Rue** (24 flammes à garder avant minuit contre les soupirs); le **cache-cache à deux oreilles** (l'ouïe guide la lumière); les **Veillées d'interprète** (un vivant parle à un esprit par votre bouche, 14 Veillées); **le jour retrouvé** (une frise de 4 moments, vu et entendu); **le village qui se rallume** (chaque quartier passe de Brume à Éveil puis Habité); quatre mini-jeux de fête, jouables seul et plus rapides à deux. Hors de la version 1: **la pièce comme avant** (CV/rel section 6).
+
+**Suites secondaires** (CV/06: 8 suites, 4 h 23 à 4 h 53 pour les cinq à billet). Un billet par étage: le Coup de sifflet (Terminus); une des trois de la Grand-Rue (La recette que personne n'a goûtée, Le facteur qui ne sait pas, La dernière donne); une des deux des Écailles (Le dernier cache-cache, La dernière fente); Le dernier bal (Tilleuls); L'ordonnance du lac (Bains). Version 1 (D33, A12): les suites à billet et le Dernier bal, soit 6 suites sur 8; les 2 dernières à la Bêta, choisies à la fiche d'ouverture pour que chaque étage garde un billet possible. Écarts retenus (CV/09 E1, E3 à E7, E9 à E11, E14, E15, D47): le facteur attend la décharge d'un sac de Combe signée par Lucie; les vivants vivent à Pied-de-Combe et montent un par un; pas de bains à restaurer. Les **retardataires** (12 figures en quatre arcs de trois) viennent après la 1.0 du lieu (D45, A25).
+
+**Habitants** (CV/04; D32, A11). Quinze esprits, neuf vivants qui reviennent un à un, Émile; 20 habitants complets parmi eux, les autres en figures. Les esprits ne refusent pas la conversation à hygiène basse (ils ne sentent rien); les vivants suivent 4.4 (CV/09 E8).
+
+**Vie quotidienne** (CV/08). Le jour, chantiers et ruines à démonter, potager de la gare (8 bacs, légumes de brume), fouilles, objets de mémoire; la nuit, veilleuses, cache-cache, la Table du Tour de voie (cartes contre un esprit mauvais perdant), la chouette du château d'eau, les vivants qui montent. Un village sans commerce au début: on vit des gamelles et du mot quotidien d'Émile, les comptoirs des vivants rouvrent un par un (4.6). Repas spécial: la fondue des veilleurs (« Yeux de chat »). Fêtes le dimanche 7 de chaque saison, de 10 h à 2 h (4.7). Réparation à l'établi de la remise puis à la forge d'Hugo, secours de faim par Émile (4.5, 4.11). Aucune étape ne dépend d'une saison, d'une météo ni d'un objet introuvable: l'armoire de dépannage T4 réassortit chaque matin tout consommable de l'histoire jusqu'à 3 exemplaires.
+
+**Ponts** (CV/09 sections 1, 2 et 8). Combe-Veilleuse lit des faits d'Aubrune et de Hautefonte sans modifier leurs textes; les dialogues à ajouter dans Aubrune (Lucie fille d'Aurèle, Marthe et Célestin, Firmin, Ambroise, répliques de fête de la Grande Veillée) attendent l'accord du client (A22). Hautefonte, joué avant, fait foi quand les deux dossiers divergent; Combe plie (CV/09 section 2).
+
+#### Contrat de ressenti: un village fantôme lugubre (D24, A02; CV/10)
+
+Le ressenti visé en une phrase (CV/10 section 1): le jour, un village qui a été quitté et qui s'en souvient, où l'on baisse la voix sans savoir pourquoi et où l'on avance à deux un peu plus près l'un de l'autre; la nuit, des lumières dans ce vide, et l'on comprend qu'il n'était pas vide. Trois mots pour la revue: **déserté**, **en suspens**, **mélancolique**. Tous les chiffres sont des **cibles de départ, à mesurer** sur la planche d'ambiance et au prototype (13.2).
+
+| Pilier (CV/10 section 2) | Ce qui le porte | Critère et chiffre de départ (CV/10 section 4) |
+|---|---|---|
+| P1 L'abandon lisible | toits d'ardoise crevés (le signe numéro un vu d'en haut), volets en trois états, herbes aux joints, vitres noires, enseignes délavées; un tiers des maisons de chaque étage reste à l'abandon jusqu'à la fin, pour que le village rallumé garde ses cicatrices | sur une capture de chaque étage avant Éveil, au zoom de 28 m: au moins 4 signes d'abandon distincts, dont au moins un toit crevé |
+| P2 Le silence et les sons isolés | fond presque vide (vent très bas, ruisseau), un son isolé toutes les 20 à 45 s, jamais à moins de 8 m d'un joueur; de jour, un piano seul toutes les 3 à 5 minutes, pas de musique continue; on s'entend marcher | hors scène et hors geste: sonie momentanée sous -18 LUFS; aucune attaque de moins de 30 ms au-dessus de -24 LUFS; au plus un son isolé par 20 s en moyenne sur 5 minutes enregistrées |
+| P3 Brume, lumière basse, palette éteinte | décor entre L* 20 et 66, tout ce qui compte au-dessus de 75 (lanternes, flaques des joueurs, esprits); décor sous 25 % de saturation; seules l'ambre des lanternes et le vert d'eau sont vives; trois ambiances proposées (jour, crépuscule, nuit), jamais de noir pur | en niveaux de gris, de jour et de nuit: aucune matière de décor au-dessus de L* 66; joueurs, lanternes et objets interactifs détachés d'au moins 20 points de L*; anneaux lisibles en deutéranopie et protanopie; luminance moyenne d'une capture de jour entre 35 et 45 L* |
+| P4 La solitude à deux | le jour, les deux flaques des joueurs sont les seules taches chaudes de l'écran; la flaque de chacun se resserre quand ils sont à plus de 30 m l'un de l'autre; des lieux faits pour deux (le banc face à la combe, la plateforme du wagon, la source chaude): on récompense d'être ensemble, on ne punit jamais d'être seul | sur une capture de jour sans scène, hors quai et wagon, les deux flaques des joueurs sont les deux seules surfaces chaudes |
+| P5 Les traces qui racontent | un objet laissé en plan par maison visitable (table mise pour trois, tricot, calendrier arrêté), chacun avec son « pourquoi » dans le plan | une trace par maison visitable, jamais plus de deux par pièce (`pnpm coherence combe-veilleuse`) |
+| P6 L'inexpliqué discret | un volet qui bat sans vent, une chaise tournée vers le quai, des pas dans la rosée: au plus un par heure de jeu, lent, à plus de 8 m, dans le champ, jamais dans le dos; chacun expliqué avec tendresse au plus tard à l'acte 3 | aucun événement à moins de 8 m d'un joueur ni hors du champ; chacun a son explication écrite avant la fin de l'acte 3 |
+| P7 Les ancres chaudes | le quai entretenu (jamais d'inexpliqué au quai), le wagon et sa fumée, la Veilleuse du col rallumée, les fumées des vivants installés, le samovar du matin | depuis 20 points tirés au hasard sur la pente, au moins une ancre chaude dans le champ ou à moins de 25 m |
+| Ensemble | aucune scène ne fait sursauter | aucune image qui change plus de 30 % de l'écran en moins de 0,5 s hors fondu de scène; aucun son au-dessus de -18 LUFS non provoqué par le joueur |
+
+Garde-fous des esprits (CV/10 section 0.2, option retenue par D23): jamais visibles de jour, jamais hors de la flaque de la Veilleuse, jamais en mouvement vers un joueur, jamais à moins de 1,5 m en apparition. Coût par pixel (CV/10 section 5.2): brume dans le matériau (brume linéaire, brume de hauteur, brume peinte), cartes de brume en dernier recours (6 visibles au plus, chacune sous 5 % de l'écran, toutes sous 15 %), aucune passe plein écran de plus; surface cumulée des flaques de lumière sous 20 % de l'écran, les plus lointaines réduites à un point lumineux peint. À corriger dans le dossier au jalon C0 (CV/10 section 6): le « houuu » du Cornet, le squelette en carton, le chuchotement « qui vous suit », les ruines de décor qui manquent au plan, la seule ambiance de nuit de la bible.
+
+**L'arrivée** (CV/10 section 3): la brume blanche, l'autorail qui repart et s'efface, trois secondes de silence complet (le premier silence du jeu), la brume qui se lève sur les toits crevés, la vapeur du samovar comme seul signe de vie; aucun texte avant 18 s. Hautefonte arrive avec six sources sonores à la fois, Combe-Veilleuse avec une seule.
 
 ### 6.7 Difficulté
 
 | Contenu | Intention | Difficulté (1 à 5) |
 |---|---|---|
 | Aubrune | apprendre tout, sans jamais se sentir en classe | 1 à 2 |
-| Hautefonte | enquêter, parler, décorer; plus de monde, plus d'argent | 2 à 3 |
-| Combe-Veilleuse | la nuit, l'asymétrie, les mini-jeux les plus fins | 3 |
+| Hautefonte | enquêter, parler, se donner rendez-vous, décorer; plus de monde, plus d'argent et plus de dépenses (4.6) | 2 à 3 |
+| Combe-Veilleuse | la nuit, l'asymétrie (voir et entendre), les mini-jeux les plus fins; un lieu triste au départ qu'on rallume | 3 |
 
 ## 7. Direction artistique (directeur-artistique)
 
@@ -642,7 +805,8 @@ Résumé. Document de référence, qui fait foi: `docs/jeux/jeu-1/refonte/bible-
 - **Personnages**: environ 7 têtes de haut (6,8 pour la femme adulte, 6,9 pour l'homme adulte, 5,9 pour l'enfant), mains et pieds grossis de 15 %; corps d'enfant, d'adulte et de personne âgée en 2 ou 3 corpulences (R48), les deux joueurs étant des adultes; **visage dessiné à l'encre dans la texture**, onze expressions par cellules de texture de rechange (la bible 0.2 abandonne les visages en relief à pièces de rechange), et des onomatopées stylisées au-dessus des têtes (R51). Catalogue d'une quinzaine de pièces par catégorie (R50), portables par tous; le choix femme ou homme de l'éditeur ne fait que proposer une silhouette et des pièces de départ (1.5).
 - **Fabrication** (décisions du 10 novembre, d'après l'essai 2: `docs/production/essais-meshy/personnage-modulaire/README.md`, section 8, et la chaîne par gabarits de la bible 0.2, section 5): corps, têtes et vêtements par les scripts du studio (aucun crédit); Meshy réservé aux chapeaux, sacs, accessoires et coiffures élaborées, puis aux meubles, bâtiments et paysage, pièce par pièce et sur preuve.
 - **Les deux joueurs**: écusson du profil Duo sur la poitrine et anneau au sol à la couleur et au symbole du profil, lisibles sans distinguer les teintes.
-- **Lieux**: Aubrune chaude et claire de jour, tendre et un peu passée; Hautefonte vive et dense, pierre blonde, zinc et enseignes; Combe-Veilleuse voilée de brume, avec une seule couleur surnaturelle (un vert d'eau pâle) face à l'ambre des lanternes, et des quartiers qui retrouvent leurs couleurs à mesure qu'on les apaise. L'ambiance sombre est réservée à ce village et à la nuit. La bible y parle d'esprits visibles: ils sont réservés au troisième lieu (6.1).
+- **Lieux**: Aubrune chaude et claire de jour, tendre et un peu passée; Hautefonte vive et dense, pierre blonde, zinc et enseignes; Combe-Veilleuse voilée de brume, avec une seule couleur surnaturelle (un vert d'eau pâle) face à l'ambre des lanternes, et des quartiers qui retrouvent leurs couleurs à mesure qu'on les apaise. L'ambiance sombre est réservée à ce village et à la nuit. La bible y parle d'esprits visibles: ils sont réservés au troisième lieu (6.1, D23).
+- **Ressenti des lieux** (D25, D24): les contrats de 6.5 (métropole: façades qui sortent du cadre, ombres portées, enseignes en émission, foule à palette plus terne que les habitants écrits, `hautefonte/10-ressenti-metropole.md`) et de 6.6 (lugubre lisible: décor entre L* 20 et 66, tout ce qui compte au-dessus de 75, trois ambiances jour, crépuscule et nuit, `combe-veilleuse/10-ressenti-lugubre.md`). La bible doit recevoir une section par lieu et se recaler sur l'ADR 0023 et le PC réel (1920 x 1080, Ice Lake), au lieu de l'UHD 620 à 1366 x 768 qu'elle cite encore (HF/10 section 5, points 6 à 8; CV/10 section 6, points 12 à 14).
 - **Budgets**: plancher de 30 images par seconde sur le PC (validé le 10 novembre); 350 000 triangles, coques de contour comprises, et 200 appels de dessin par vue, 6 000 triangles au plus par personnage assemblé, coque comprise (bible 4.6).
 - **Demandes du design à la direction artistique**: une cible d'action toujours lisible (rebond, liseré); un portrait par habitant pour le bandeau de dialogue; un objet 3D par entrée de collection; l'autorail crème du 5 h 12, qui doit avoir l'air d'un vrai train, sans effet surnaturel.
 
@@ -656,6 +820,9 @@ Résumé. Document de référence, qui fait foi: `docs/jeux/jeu-1/refonte/bible-
 - **Sons du monde entendus par les deux joueurs**, dans tout le lieu: la cloche de Marthe, la sonnerie du passage à niveau, le sifflet du train du samedi (retours R03 et R19 du 4 novembre).
 - **Le 5 h 12**: deux coups de sonnerie et un roulement lointain qu'on peut prendre pour le vent. Jamais de son inquiétant à Aubrune.
 - **Repas spécial**: une petite scène sonore conviviale (couverts, rires, vapeur).
+- **Hautefonte** (6.5, signal 4; HF/10 1.5): une rumeur continue faite du babil mêlé, en trois densités pilotées par la même valeur que le nombre de passants, sans voix enregistrée; trafic (tram et sa sonnette sol-mi, rames, péniches); signature par quartier (haut-parleur, accordéon, sifflet de péniche); le carillon de la tour placé dans l'espace sert de repère; jamais de silence entre 6 h et 23 h; la bande de la parole est creusée pour que les deux joueurs s'entendent dans la pièce. Couleur d'instruments propre et tempo plus vif qu'à Aubrune.
+- **Combe-Veilleuse** (6.6, pilier P2; CV/10 P2): le silence est le premier instrument; un fond presque vide, des sons isolés rares et lointains, un piano seul par intermittence le jour; la nuit, les instruments des esprits. Jamais de son qui fasse sursauter, de gémissement, de cri, de nappe dissonante qui monte.
+- `son.md` ne couvre encore qu'Aubrune: une section par lieu est à écrire par le sound-designer avant le prototype du lieu (HF/10 section 5, point 11; CV/10 section 6, point 15).
 
 ## 9. Interface et HUD (ux-ui-designer)
 
@@ -683,19 +850,22 @@ Résumé. Document de référence, qui fait foi: `docs/jeux/jeu-1/refonte/techni
 - **Caméra libre** sur un angle continu; occultation dehors, ombres stables en rotation, fondu des coupes de murs et de toits.
 - **Personnages modulaires**: squelette commun, pièces fusionnées en un seul maillage par personnage (un appel de dessin par personnage et par passe).
 - **Performances**: 30 images par seconde tenues sur le PC au préréglage Moyenne (plancher validé le 10 novembre), 60 sur le Mac; 350 000 triangles et 200 appels par vue; le lieu se charge par tuiles autour des joueurs (le budget de 128 m sur 128 m du premier cadrage n'est plus une limite de la carte).
-- **Points à caler avec le design**: le découpage de Hautefonte en quartiers face au budget par vue (4.12); le classement d'une séance quittée par « Retour au salon » (4.11). Réglés: l'étendue d'Aubrune (384 m sur 256 m) et la vue (orthographique, 50 degrés).
+- **Grands lieux**: un lieu est une grille de 512 m au plus, en tuiles de rendu de 32 m chargées autour de chaque joueur (ADR 0022); Hautefonte et Combe-Veilleuse suivent cette règle (4.12, D43). Leurs budgets par vue se comptent en pixels et en lectures de texture d'abord, d'après le relevé F9, avant le plan (6.0, point 3).
+- **Points à caler avec le design**: le classement d'une séance quittée par « Retour au salon » (4.11); l'angle réel de la caméra (14.2). Réglés: l'étendue d'Aubrune (384 m sur 256 m), la vue (orthographique), le découpage de Hautefonte (un lieu, quatre zones).
 
 ## 11. Périmètre (game-designer, manager)
 
 - **Version 1 de la refonte** (jalons J1 à J3 et finitions d'Aubrune): Aubrune complet (prologue, trois actes, six suites secondaires, 21 habitants, toutes les activités du tableau 4.7 hors celles retirées le 11 novembre, quatre fêtes, quatre saisons, maison jusqu'à l'étage, collections d'Aubrune), tous les systèmes du socle, le quai de départ vers Hautefonte.
 - **Ensuite, par mises à jour**: Hautefonte, puis Combe-Veilleuse, puis d'autres lieux (R75). Sacs de 25 et 30, outils d'un quatrième rang, nouvelles séries de meubles.
+- **Version 1 de Hautefonte** (13.1): la suite principale entière, les mécaniques Rapprochements, correspondances, Midi pile et Vitrine, 3 suites secondaires (Bazar Pivoine, Aubier, feuilleton), 20 habitants complets et la foule, l'économie de ville, une fête à l'Alpha puis les quatre à la Bêta. À la Bêta du lieu: les 3 autres suites, les 45 meubles. Hors de la version 1: le Poste, la Tournée, la course de triporteurs (D44).
+- **Version 1 de Combe-Veilleuse** (13.2): la suite principale entière, la Veilleuse et le Cornet, les canaux de ligne, les veilleuses, le cache-cache, les Veillées d'interprète, la frise du jour, le village qui se rallume, 6 suites sur 8, la Grande Veillée à 8 invités (17 si le F9 le permet). Hors de la version 1: la pièce comme avant, les retardataires (après la 1.0 du lieu), les 2 dernières suites (à la Bêta).
 - **Hors périmètre**: mode solo; étal ou vente entre joueurs; musée; décoration du bourg; émotes et signaux; déplacement au clic; romance avec les habitants; combats, mort, échec de quête; horloge réelle; croisement de fleurs; reprise des sauvegardes de la 0.13; manette; personnages jouables enfants ou âgés; pièces de catalogue réservées à un genre.
 
 ## 12. Critères d'acceptation (proposition, à rendre testables par qa-testeur)
 
 **Structure et train**
 
-- CA-01: étant donné la ligne vers un lieu rouverte et un seul joueur sur le marchepied, quand il valide « Monter », alors le train ne part pas; il part quand le second valide.
+- CA-01: étant donné la ligne vers un lieu rouverte et un seul joueur sur le marchepied, quand il valide « Monter », alors le train ne part pas; il part quand le second valide. Même règle pour tout train et pour l'autorail de nuit du tableau 4.1 bis.
 - CA-02: étant donné un voyage aller puis retour, quand on revient, alors sacs, bourses, coffre commun, outils, tenues, carnet et cœurs sont identiques, et le logement quitté est dans l'état laissé.
 - CA-03: étant donné 10 jours passés ailleurs, quand on revient à Aubrune, alors aucune plante n'est morte et le pondoir contient au plus 12 œufs.
 
@@ -708,18 +878,18 @@ Résumé. Document de référence, qui fait foi: `docs/jeux/jeu-1/refonte/techni
 
 **Besoins**
 
-- CA-08: une jauge qui passe sous 20 applique le malus du tableau 4.4 dans la seconde et s'affiche; au-dessus de 50, le médaillon s'affiche avec une étoile puis s'efface en 4 secondes; avec le réglage « besoins toujours visibles », les trois médaillons restent affichés.
+- CA-08: une jauge qui arrive dans le palier de malus (de 1 à 20 inclus) applique le malus du tableau 4.4 dans la seconde et s'affiche; de 0 à 20 inclus, son médaillon reste affiché en continu; au-dessus de 50, le médaillon s'affiche avec une étoile puis s'efface en 4 secondes; avec le réglage « besoins toujours visibles », les trois médaillons restent affichés.
 - CA-09: faim à 0, la touche d'action sur un arbre ne fait rien d'autre que le geste de refus; sur un plat, elle mange.
 - CA-10: hygiène sous 20, chaque habitant testé dit sa remarque et aucun point d'amitié n'est gagné; à 0, une étape de quête sur dialogue ne se franchit pas, et se franchit après une toilette.
-- CA-11: aucun bonus cumulé ne dépasse 25 % sur une même valeur, hors repas spécial.
+- CA-11: aucun bonus cumulé ne dépasse 25 % sur une même valeur, hors repas spécial (le savon parfumé porte Soigné à 1,25, au plafond); la largeur d'une fenêtre de mini-jeu suit la formule de 4.13 et reste entre 0,6 et 1,75 fois la base.
 - CA-12: un repas spécial ne donne son bonus exclusif que si les deux personnages sont assis à la même table; il reste cuisinable par un joueur seul.
-- CA-13: le script `refonte_besoins_economie.py` relancé donne les tableaux de 4.4 et 4.6.
+- CA-13: le script `refonte_besoins_economie.py` relancé donne les tableaux de 4.4 et 4.6. Pour Hautefonte, la simulation refaite (`hautefonte/simulation-economie-hautefonte.py`, 4.6) donne un revenu du duo médian de 1,2 à 1,5 fois celui d'Aubrune par minute réelle (CA-H11).
 
 **Prise en main**
 
 - CA-14: aucun clic dans le monde ne déplace le personnage; la caméra tourne de façon continue sur 360 degrés; hors mode déco, tout le jeu se joue sans souris (zoom aux flèches haut et bas compris) et aucune action n'utilise la touche Alt.
 - CA-15: toute cible à portée réagit et affiche son verbe avant l'appui; aucune zone du monde ne propose d'action sans objet visible (balayage automatique de la carte).
-- CA-16: chaque action de la liste des gestes a un son, une animation de l'objet touché et des particules, déclenchés en moins de 0,1 s.
+- CA-16: chaque action de la liste des gestes a un son, une animation de l'objet touché et des particules, déclenchés en moins de 0,1 s. La liste des gestes est celle des clips déclarés par les ressources du monde et les briques de meubles (`games/la-petite-ligne-2/donnees/commun/ressources/` et `donnees/commun/meubles/`), qui jouent `gesture_started` puis `gesture_done`; le test `tests/criteres/ca-16-retour-des-gestes.test.ts` en fait l'inventaire.
 - CA-17: au début d'une partie, le sac n'existe pas et la barre compte 5 emplacements; elle se replie 3 secondes après le dernier changement, sauf réglage contraire; chaque pile respecte le maximum du tableau 4.5.
 - CA-18: un outil de base utilisé 1 000 fois ne change pas; un outil amélioré arrivé à 0 est plus lent que l'outil de base et retrouve ses valeurs après la réparation prévue.
 
@@ -746,7 +916,7 @@ Résumé. Document de référence, qui fait foi: `docs/jeux/jeu-1/refonte/techni
 **Narration**
 
 - CA-30: un duo neuf termine le prologue en moins de 15 minutes sans lire d'autre aide que les bulles d'action.
-- CA-31: chaque étape de la suite principale d'Aubrune peut être franchie par un joueur seul, sauf le dénouement de l'acte 3; un robot la joue de bout en bout.
+- CA-31: chaque étape non marquée ⚑ d'une suite principale peut être franchie par un joueur seul; les étapes ⚑ respectent le plafond de leur lieu (2.1). Aubrune: seuls le dénouement de l'acte 3 et l'étape `depart` demandent les deux joueurs; Hautefonte: `conseil`, `classeur` et `en-voiture-2` (CA-H07); Combe-Veilleuse: au plus 20 étapes ⚑, jamais deux d'affilée sans une étape faisable seul entre elles. Un robot joue chaque suite de bout en bout.
 - CA-32: une étape franchie par l'un est marquée chez l'autre dans la seconde, et la scène est relisible au carnet.
 - CA-33: la touche G affiche pendant 3 secondes la flèche de quête, les besoins, la barre d'outils et le repère de l'autre joueur, puis plus rien.
 - CA-36: jusqu'au dénouement de l'acte 3, aucune scène d'Aubrune ne montre de train sans explication proposée par un habitant, et aucun fantôme ni esprit n'apparaît à Aubrune (relecture du script de l'histoire). Précision du 5 décembre (Q53): le mot « fantôme » reste permis à Aubrune tant qu'il désigne une rumeur ou une légende que l'histoire dément (la suite « Le fantôme du moulin », titre et identifiants compris); est interdit un fantôme ou un esprit qui apparaît pour de vrai, sans explication, avant la fin de l'acte 3.
@@ -758,6 +928,39 @@ Résumé. Document de référence, qui fait foi: `docs/jeux/jeu-1/refonte/techni
 - CA-34: quitter au milieu d'une journée puis reprendre rend l'état du dernier point de sauvegarde, sans objet ni euro dupliqué.
 - CA-35: quand un joueur se déconnecte, l'horloge et les besoins de l'autre se figent; ils reprennent au retour.
 
+**Hautefonte** (D37, A16; à rendre testables par qa-testeur; chiffres de départ de 6.5, à recaler après le F9)
+
+- CA-H01: toute rame de tram suit la grille de HF/03 section 3; la rame de 21 h 12 n'existe pas; aucune étape ne cite un jour de semaine (test de données).
+- CA-H02: chacun des trois alibis de l'étape 24, `alibis` (HF/05), se confronte à la grille sans autre information (test de données).
+- CA-H03: aux Rapprochements, aucun document ne s'affiche chez les deux joueurs à la fois; une validation exige une sélection de chacun, et le second nomme la relation (test réseau court).
+- CA-H04: aucune étape ne se déclenche dans un lieu fermé; le carnet affiche l'heure d'ouverture.
+- CA-H05: après minuit, un joueur aux Hauteurs ou aux Arcades atteint un lit de dépannage et se réveille sans pénalité (robot).
+- CA-H06: aucun objet ne se rachète dans un lieu plus de 1,5 fois son meilleur rachat dans son lieu d'origine; aucun objet vendu ne se rachète plus cher nulle part (test de données sur tous les commerces de la ligne).
+- CA-H07: seules les étapes ⚑ de Hautefonte demandent les deux joueurs; un robot seul joue toutes les autres de bout en bout.
+- CA-H08: au zoom par défaut, de 7 h à 20 h, au moins 8 passants à l'écran sur les places de la Gare et des Arcades (14 à 12 h et à 18 h), jamais deux identiques; un tram dans le champ au moins une fois par minute réelle aux arrêts de la Ceinture (capture automatique, calque `foule`).
+- CA-H09: 30 images par seconde sur le PC place de la Gare à midi et de nuit (relevé F9; à tester chez le client).
+- CA-H10: aucune réplique de Hautefonte ne dit qu'Émile est vivant, et « Combe-Veilleuse » n'apparaît en clair qu'à partir de l'étape `bureau-512` (test de texte).
+- CA-H11: la simulation d'économie de Hautefonte, refaite sur le modèle réparé d'Aubrune, donne au duo médian 1,2 à 1,5 fois le revenu d'Aubrune par minute réelle, et des puits qui absorbent ce revenu plus l'épargne apportée sur 25 à 30 jours (script relancé, 4.6).
+- CA-H12: sur les captures de 6.5, les signaux 3 à 5 tiennent: aucune rue des quartiers Gare et Arcades sous quatre niveaux, au moins 25 sources de lumière visibles à 22 h aux Arcades dont 4 enseignes, aucune enseigne allumée d'un commerce fermé, aucun silence d'ambiance entre 6 h et 23 h (captures de l'Atelier, enregistrement).
+- CA-H13: à la pointe de midi, en niveaux de gris, un testeur qui ne connaît pas la capture trouve les deux joueurs en moins de 2 s, 5 captures sur 5; anneaux distincts en simulation de deutéranopie et de protanopie (revue visuelle).
+
+**Combe-Veilleuse** (D37, A16; chiffres de départ de 6.6, à mesurer)
+
+- CA-C01: un esprit n'est jamais visible de jour ni hors de la flaque de la Veilleuse, n'apparaît jamais à moins de 1,5 m d'un joueur et ne se déplace jamais vers un joueur; aucune scène ne montre une mort ni un symbole de mort (test de données sur les déplacements, relecture du script).
+- CA-C02: une ligne `chuchoté` ne s'affiche que chez le porteur du Cornet, une ligne `mime` que chez le porteur de la Veilleuse, une ligne `parole` chez les deux (test réseau).
+- CA-C03: l'échange de la Veilleuse et du Cornet se fait face à face à moins de 2 m, d'un appui de chacun à moins de 3 s d'écart; au-delà de 30 m entre les deux porteurs, aucun esprit n'est perçu.
+- CA-C04: la nuit, aucun son ponctuel ne dépasse l'ambiance du lieu de plus de 6 dB; aucune entité ne se dirige vers un joueur à plus de 1,5 m/s (mesure du mixage, test de données).
+- CA-C05: sur les captures de nuit, la cible d'action et les deux joueurs restent lisibles (CA-15); la luminance moyenne ne descend pas sous un seuil fixé par le directeur artistique; de jour, elle reste entre 35 et 45 L* (cible de départ, CV/10 5.1).
+- CA-C06: un voyage par l'autorail arrive à 6 h 30; un voyage de jour dure 2 h (4 h depuis Hautefonte).
+- CA-C07: un robot à deux joue la suite principale de bout en bout, sans boucle (billet de Théophile, venue de Jacqueline: CV/rel).
+- CA-C08: l'armoire de dépannage T4 réassortit chaque matin tout consommable de l'histoire jusqu'à 3 exemplaires.
+- CA-C09: chaque vivant arrive par le fait d'étape écrit à sa fiche, jamais avant.
+- CA-C10: 30 images par seconde sur le PC avec les 24 veilleuses allumées et pendant la scène d'arrivée des invités; surface cumulée des flaques de lumière sous 20 % de l'écran (relevé F9; à tester chez le client).
+- CA-C11: hors scène et hors geste, sonie momentanée sous -18 LUFS, aucune attaque de moins de 30 ms au-dessus de -24 LUFS, au plus un son isolé par 20 s en moyenne sur 5 minutes enregistrées (script de mesure du sound-designer).
+- CA-C12: sur une capture de chaque étage avant Éveil, au moins 4 signes d'abandon dont un toit crevé; en niveaux de gris, aucune matière de décor au-dessus de L* 66, et joueurs, lanternes et objets interactifs détachés d'au moins 20 points de L* (planche de l'Atelier, revue visuelle).
+- CA-C13: aucun événement inexpliqué à moins de 8 m d'un joueur ni hors du champ, chacun expliqué avant la fin de l'acte 3; depuis 20 points tirés au hasard sur la pente, au moins une ancre chaude dans le champ ou à moins de 25 m (test court, script de l'Atelier).
+- CA-C14: aucune image ne change plus de 30 % de l'écran en moins de 0,5 s hors fondu de scène (relecture des scènes, enregistrement).
+
 ## 13. Jalons
 
 Un seul découpage: celui de `technique.md` (section 5.1). Le contenu de ce cahier y est rangé ci-dessous. Dates à fixer par le manager.
@@ -767,16 +970,43 @@ Un seul découpage: celui de `technique.md` (section 5.1). Le contenu de ce cahi
 | **J1 Socle** | deux lieux de test en formes simples reliés par un train factice; caméra libre; action à une touche sur trois objets types; trois jauges avec leurs effets; barre et premier sac; un dialogue à choix dans la fenêtre lettre par lettre; un personnage modulaire chez chaque joueur | prise en main (sections 4.12 et 5), paliers des besoins (4.4), barre de 5 et besace (4.5), règle du voyage à deux (4.1); données de test: un habitant (Firmin), le dialogue de la lettre d'embauche avec un choix et une variante d'accord (1.5), manger, se débarbouiller, s'allonger | | |
 | **J2 Vivre** | jour de 30 minutes et nuit jouable, dormir, outils qui s'usent et se réparent, commerces par commerçant, potager, mode déco, sac en 3D, habitants à planning avec cœurs, une première suite de quêtes de 5 étapes, éditeur de personnage | horloge complète (4.3), outils (4.5), économie en euros et mémoire des prix (4.6), potager, amitié et souvenirs (4.9), éditeur avec le choix femme ou homme; la suite de 5 étapes est l'acte 1 d'Aubrune, « Logement fourni », précédé du prologue du train, avec les 10 habitants du départ | | |
 | **J3 Aubrune** (Alpha du premier lieu) | carte et art d'Aubrune, sa suite principale, pêche et cuisine en mini-jeux, basse-cour, collections au carnet, maison à restaurer, musique par heure et météo | actes 2 et 3 et leurs scènes à deux, train du samedi et arrivées d'habitants (20 à la fin), photo, fouilles, insectes, repas spéciaux, confidences, maison jusqu'à l'étage, les six suites secondaires, les quatre fêtes, les petites activités, les collections d'Aubrune; retrait de l'ancien jeu | | |
-| **J4 Métropole** | deuxième lieu réel, appartement, activités de ville, commerce en déclin | Hautefonte (6.5), à détailler dans une version de ce cahier avant production | | |
-| **J5 Village hanté** | troisième lieu | Combe-Veilleuse (6.6), à détailler de même | | |
+| **J4 Métropole** | deuxième lieu réel, appartement, activités de ville, commerce en déclin | Hautefonte (6.5), découpé en jalons H0 à H 1.0 (13.1) | | |
+| **J5 Village fantôme** | troisième lieu | Combe-Veilleuse (6.6), découpé en jalons C0 à C 1.0 (13.2) | | |
 
 À placer par le manager: la Bêta et la 1.0 d'Aubrune (assets et son définitifs, recette sur les deux machines), entre J3 et J4. Si J3 est trop chargé, les suites secondaires et les fêtes peuvent glisser dans cette Bêta sans toucher à l'histoire principale.
+
+Préalable commun aux deux chapitres: le cahier 0.5 relu par un relecteur indépendant, la Bêta d'Aubrune, un relevé F9 sur le PC. Ordre (arbitrage du manager, `decisions-cahier-0.5.md` section 11): Hautefonte d'abord (plan vu du dessus, prototype jouable à deux, rue témoin mesurée sur le PC); la réécriture et la relecture d'originalité de Combe-Veilleuse pendant que Hautefonte avance; le prototype de Combe-Veilleuse dès que Hautefonte est en Alpha. Chaque jalon est présenté au client; le prototype vient toujours avant l'art et le contenu.
+
+### 13.1 Hautefonte
+
+| Jalon | Ce qu'on joue à deux | Contenu | Sortie |
+|---|---|---|---|
+| **H0 Papier** | rien | fiche d'ouverture remplie (6.0); plan vu du dessus des quatre zones et du tram, à l'échelle; simulation d'économie refaite (4.6); budget de foule et de lumières validé par l'architecte et le tech-artist d'après le F9; section sonore de Hautefonte | plan montré au client |
+| **H1 Prototype** | la gare, son parvis (la place de la Gare), une rue (le coin témoin: 60 m d'une rue des Arcades, HF/10 section 6), un commerce et une étape d'histoire, en formes simples, avec la foule à la densité cible | ressenti de métropole sur captures (6.5, CA-H08, CA-H12, CA-H13), rue témoin mesurée sur le PC (CA-H09), qui tranche aussi l'angle de caméra (14.2) | on valide le plaisir à deux et le ressenti de métropole |
+| **H1 bis Prototype des mécaniques** | quartiers Gare et Arcades en formes simples, la Ceinture | actes 1 et 2 (visas, vol, alibis); Rapprochements, correspondances, Midi pile; appartement nu | on valide les mécaniques à deux |
+| **H2 Alpha** | les quatre zones, la Rapide | actes 3 à 5 (`nuit-9bis`, conseil, classeur, bureau 512); la Vitrine; 3 suites (Bazar Pivoine, Aubier, feuilleton); économie et prix; 20 habitants complets; une fête | toutes les fonctions de la version 1, assets provisoires |
+| **H3 Bêta** | tout | art et son définitifs; quatre fêtes; les 3 autres suites; 45 meubles; raccords dans Aubrune s'ils sont accordés (A22) | aucun bug bloquant |
+| **H 1.0** | recette sur les deux machines | | publication |
+
+### 13.2 Combe-Veilleuse
+
+| Jalon | Ce qu'on joue à deux | Contenu | Sortie |
+|---|---|---|---|
+| **C0 Papier** | rien | relecture d'originalité (D51); dossier remis aux décisions de ce cahier (étapes ⚑ au plafond, corrections de CV/10 section 6); fiche d'ouverture; plan des six étages; planche d'ambiance « Combe, trois heures » (même rue, jour, crépuscule, nuit); section sonore de Combe-Veilleuse | plan et planche montrés au client |
+| **C1 Prototype** | le Terminus et la Grand-Rue en formes simples, de jour et de nuit | la Veilleuse et le Cornet, les canaux de ligne, une Veillée d'interprète, les veilleuses de la Grand-Rue; nuit lugubre et brume au budget (CA-C04, CA-C05, CA-C11, CA-C12, F9) | on valide le plaisir à deux et le ton lugubre sans peur |
+| **C2 Alpha** | les six étages | actes 1 à 5, les suites de la version 1, le village qui se rallume, le wagon puis la maison, la frise du jour | toutes les fonctions de la version 1 |
+| **C3 Bêta** | tout | art et son; quatre fêtes; Grande Veillée à 8 invités (17 si le F9 le permet); les 2 dernières suites; raccords s'ils sont accordés | aucun bug bloquant |
+| **C 1.0** | recette | | publication |
+
+Les briques réseau des canaux de ligne peuvent être prototypées par le dev réseau avant C1, sans contenu.
 
 ## 14. Questions ouvertes et décisions
 
 Contradictions repérées dans les réponses (C), questions (Q) et décisions ajoutées par le client (D). Source des décisions: les deux dernières sections de `reponses-client-2026-11-10.md`.
 
 ### 14.1 Décidé
+
+Les décisions D23 à D51 sont celles du manager, qui a reçu du client le 2026-12-05 la validation des chapitres 2 et 3 (« une fois que tu valides bien le chapitre deux et trois du jeu tu peux direct les commencer »); chacune applique une fiche d'arbitrage de `decisions-cahier-0.5.md` (colonne « Question », entre parenthèses), selon sa section 11. Le client peut rouvrir chacune.
 
 | # | Question | Recommandation de la 0.1 | Décision du client | Date |
 |---|---|---|---|---|
@@ -810,29 +1040,67 @@ Contradictions repérées dans les réponses (C), questions (Q) et décisions aj
 | D20 | Mot « fantôme » à Aubrune (q53) | renommer la suite du moulin, ou préciser le critère | **le mot reste** tant que ce sont des rumeurs démenties et qu'aucun fantôme n'apparaît avant la fin de l'acte 3 (CA-36) | 2026-12-05 |
 | D21 | Achat de la cuisine (q54) | cuisine offerte par l'histoire, ou passage obligé payant | **l'achat de la cuisine (150 €) reste un passage obligé de l'acte 3**, exception écrite à « rien ne s'achète » (4.6, CA-21) | 2026-12-05 |
 | D22 | Roue du moulin (q50) | arbre de roue visible dans le moulin | **la roue reste lisible du dehors seulement**; dedans, le mécanisme se montre par les meules et les engrenages déjà posés; ni le cahier ni la bible ne promettaient l'arbre de roue dedans (7) | 2026-12-05 |
+| D23 | Esprits à Combe-Veilleuse (A01) | option 1, garder les esprits visibles la nuit (cahier validé); options 2 et 3: aucun fantôme | **les esprits restent**, visibles la nuit à la Veilleuse; D20 ne vise qu'Aubrune; « village fantôme » dans ses deux sens; triste et tendre, jamais effrayant; le client peut revenir dessus avant la production de Combe-Veilleuse (6.6) | manager par délégation du client, 2026-12-05 |
+| D24 | Combe-Veilleuse « lugubre » (A02) | lugubre par l'abandon (brume, vide, silence), jamais par la peur | adopté: le lugubre est le point de départ et recule à mesure que le village se rallume; interdits écrits (6.6, 8, CA-C04, CA-C05) | manager par délégation du client, 2026-12-05 |
+| D25 | Une métropole qui se ressent (A03) | contrat de huit signaux mesurables | adopté: huit signaux avec leurs chiffres de départ, à recaler après le F9 (6.5, CA-H08, CA-H09, CA-H12, CA-H13) | manager par délégation du client, 2026-12-05 |
+| D26 | Règle « à deux » (ferme C6) (A04) | règle générale des étapes ⚑ avec « Plus tard » et un plafond par lieu | adopté (2.1, CA-31) | manager par délégation du client, 2026-12-05 |
+| D27 | Liaisons entre les lieux (A05) | un tableau unique | adopté: tableau 4.1 bis, arrivée de l'autorail à 6 h 30 partout, aucun voyage instantané | manager par délégation du client, 2026-12-05 |
+| D28 | Prix entre les lieux (A07) | rachat hors du lieu d'origine plafonné à 1,5 fois | adopté, avec la règle anti-boucle d'Aubrune étendue à la ligne (4.6, 4.13, CA-H06) | manager par délégation du client, 2026-12-05 |
+| D29 | Revenus et puits de Hautefonte (A08) | Hautefonte paie 1,2 à 1,5 fois Aubrune par minute, ses puits absorbent l'épargne | adopté comme cibles de départ, à vérifier par la simulation refaite (4.6, CA-H11) | manager par délégation du client, 2026-12-05 |
+| D30 | Réparation, outils fins, secours de faim (A09) | une règle par lieu | adopté (4.5, 4.11) | manager par délégation du client, 2026-12-05 |
+| D31 | Cumul des bonus (A10) | formule multiplicative plafonnée | adopté (4.13); l'exception du savon est retirée par D52 | manager par délégation du client, 2026-12-05 |
+| D32 | Habitants par lieu (A11) | 20 habitants complets plus des figures | adopté; C3 tenu (4.9) | manager par délégation du client, 2026-12-05 |
+| D33 | Suites secondaires par lieu (A12) | 6 par lieu, plage de 6 à 8 | adopté: version 1 de Hautefonte à 3 suites, de Combe-Veilleuse à 6 sur 8 (4.10, 6.5, 6.6, 11) | manager par délégation du client, 2026-12-05 |
+| D34 | Bureau 512 (A13) | pièce de mémoire décorable | adopté, exception écrite à 4.2 | manager par délégation du client, 2026-12-05 |
+| D35 | Fêtes (A14) | un jour fixe par lieu, jamais deux lieux le même jour | adopté: Aubrune le jour 13, Hautefonte le dimanche 14, Combe-Veilleuse le dimanche 7 (4.7) | manager par délégation du client, 2026-12-05 |
+| D36 | Ouverture d'un lieu (A15) | fiche d'ouverture avant toute production | adopté (6.0) | manager par délégation du client, 2026-12-05 |
+| D37 | Critères par lieu (A16) | blocs CA-H et CA-C; corriger CA-08, CA-16, CA-31 | adopté (12) | manager par délégation du client, 2026-12-05 |
+| D38 | Durée visée (ferme Q9) (A17) | 15 h au moins, mesurées au prototype | adopté: 15 h au moins par lieu, sans plafond; rien n'est coupé ni allongé avant la mesure en séance | manager par délégation du client, 2026-12-05 |
+| D39 | Émile vivant (ferme Q3) (A18) | vivant | adopté; Hautefonte ne le dit jamais (CA-H10) | manager par délégation du client, 2026-12-05 |
+| D40 | Noms des lieux (ferme Q5) (A19) | garder Hautefonte et Combe-Veilleuse | adopté; aucune commune de ces noms trouvée; contrôle de marque et de titres de jeux à faire avant toute image publique | manager par délégation du client, 2026-12-05 |
+| D41 | Bandeau qui suit le canal (CV/09 E17) (A20) | oui | adopté (2.2, CA-C02) | manager par délégation du client, 2026-12-05 |
+| D42 | Aide sur une fenêtre partagée (CV/09 E18) (A21) | le cran le plus généreux des deux | adopté (2.4, 4.13) | manager par délégation du client, 2026-12-05 |
+| D43 | Budget de rendu des deux lieux (A23) | un lieu, une grille de 512 m (ADR 0022) | adopté; budgets par vue en pixels d'après le F9 (4.12, 10) | manager par délégation du client, 2026-12-05 |
+| D44 | Mécaniques de Hautefonte (A24) | Rapprochements, correspondances, Midi pile, puis la Vitrine; Poste et Tournée hors de la version 1 | adopté (4.7, 6.5, 11) | manager par délégation du client, 2026-12-05 |
+| D45 | Retardataires de Combe-Veilleuse (A25) | quatre arcs de trois, en figures, hors de la version 1 | adopté (6.6, 11) | manager par délégation du client, 2026-12-05 |
+| D46 | Invités de la Grande Veillée (A26) | 8 en version 1, 17 si le F9 le permet | adopté (6.6, CA-C10) | manager par délégation du client, 2026-12-05 |
+| D47 | Décisions d'écriture des deux dossiers (A27) | les valider en bloc | adopté: Hautefonte P1, P5 à P9, P11 à P15, H6 à H9, H13 à H16; Combe-Veilleuse E1, E3 à E11, E14, E15, (d) et (e), Lucie, Célestin, Barthélemy, les enfants, le titre de fin; raccords entre les deux dossiers (Alphonse Corbière, 416 lettres, « en montant », Hugo Roche, Clovis et Philomène). E3, E5 et E8 valent avec les esprits (D23); ce qui touche Aubrune attend A22 | manager par délégation du client, 2026-12-05 |
+| D48 | Dormir hors du logement (Hautefonte) (A28) | lit de dépannage sans pénalité | adopté (4.3, 4.4, 4.11) | manager par délégation du client, 2026-12-05 |
+| D49 | Saut de voyage (A29) | la scène raccourcit, l'heure d'arrivée ne change pas | adopté comme règle générale (4.1 bis, 4.3) | manager par délégation du client, 2026-12-05 |
+| D50 | Huitième collection de Combe-Veilleuse (CV/09 E13) (A30) | la fondre dans les photos | adopté (4.8) | manager par délégation du client, 2026-12-05 |
+| D51 | Originalité de Combe-Veilleuse (A31) | relecture d'originalité avant le prototype | adopté: relecture obligatoire avant tout prototype; la Veilleuse, le Cornet et le village qui se rallume portent la boucle (14.2, signalements) | manager par délégation du client, 2026-12-05 |
+| D52 | Savon parfumé (q60) | garder 30 % et écrire l'exception | **ramener le savon à 25 %**: Soigné à 1,25 avec le savon, plus aucune exception hors repas spécial (4.4, 4.13, CA-11) | client, 2026-12-05 |
+| D53 | Échap (q59) | fermer le menu ouvert d'abord, la pause ensuite | **Échap appartient au jeu**: il ferme l'écran ouvert, sinon ouvre le menu du jeu, qui propose Pause et Quitter; changement dans Duo (ADR 0025, Duo 0.5) | client, 2026-12-05 |
+| D54 | Suite « La salle d'eau » (q58) | garder l'achat de la pièce | **garder**: une suite facultative peut demander l'achat de sa propre pièce; avant la salle d'eau, on se lave à la pompe ou au baquet | client, 2026-12-05 |
+
+Recommandations de la 0.1 appliquées dans le jeu publié (La Petite Ligne 0.23.0) sans décision écrite du client; elles sortent des questions ouvertes à la 0.5 et restent réversibles si le client les rouvre:
+
+| # | Question | Ce que le jeu applique |
+|---|---|---|
+| C4 | R28 n'a pas coché « fleurs à planter et à croiser », R56 collectionne les fleurs | cueillette seule (4.8) |
+| Q6 | Le titre « La Petite Ligne » | gardé (`technique.md` garde aussi le nom affiché) |
+| Q11 | Changer de genre en cours de partie | libre et gratuit, chez Solange (1.5) |
+
+Closes à la 0.5: C6 (D26), Q3 (D39), Q5 (D40), Q9 (D38), Q8 remplacée par A06 ci-dessous; Q12 et Q13 sont décidées (D18, D19).
 
 ### 14.2 Encore ouvert
 
-Ces points ne figurent pas dans les décisions écrites du 10 novembre. Le cahier applique la recommandation en attendant.
+Ne restent que les trois points hors de la délégation du manager (ils engagent de l'argent réel ou changent ce qui est publié) et ce qui attend une mesure. Le cahier applique la recommandation en attendant, sauf mention.
 
 | # | Question | Options | Recommandation | Décision du client | Date |
 |---|---|---|---|---|---|
-| C4 | R28 n'a pas coché « fleurs à planter et à croiser », R56 collectionne les fleurs | fleurs sauvages à cueillir; ajouter le croisement | cueillette seule (4.8) | | |
-| C6 | R12 « toujours faisables seul » et R9 « certaines quêtes peuvent demander d'être deux » | aucune exception; quelques exceptions | exceptions limitées au train, au repas spécial et à un dénouement par lieu | | |
-| Q3 | Émile est retrouvé vivant au troisième lieu | vivant; esprit lui-même | vivant: des retrouvailles avec Firmin, un ton tendre | | |
-| Q5 | Noms des lieux: Hautefonte, Combe-Veilleuse | les garder; en proposer d'autres | les garder, après vérification d'homonymie (non faite) | | |
-| Q6 | Le titre « La Petite Ligne » | le garder; le changer | le garder: il décrit mieux encore le nouveau jeu (`technique.md` garde aussi le nom affiché) | | |
-| Q7 | Besoin à 0: le blocage est-il assez doux ? | comme écrit; plus sévère; sans blocage | comme écrit, avec la soupe d'Odette en secours | | |
-| Q8 | La commande du train du samedi continue-t-elle dans les autres lieux ? | Aubrune seulement; un équivalent par lieu | un équivalent par lieu, à écrire avec chaque lieu | | |
-| Q9 | Durée visée par lieu | 10 heures; 15 heures; 20 heures et plus | 15 heures (9 à 10 d'histoire, 6 à 8 de suites secondaires), plus le quotidien sans limite | | |
-| Q10 | Les prix en euros: une pièce de maison à 150 € sonne-t-elle juste ? | échelle actuelle (un œuf 0,60 €, une cuisine 150 €); monter les seuls prix du logement (cuisine 1 500 €) et les revenus avec | l'échelle actuelle: des petits nombres lisibles, dans l'esprit d'un petit monde; à juger en jouant au J2 | | |
-| Q11 | Changer de genre en cours de partie | libre chez Solange; fixé à la création | libre et gratuit | | |
-| Q12 | Pierre à aiguiser: réparer un outil n'importe où, comme l'écrivait le premier cahier ? Aujourd'hui l'outil se répare à la meule de la forge pour 2 €, et la pierre se vend 1,50 € sans servir à affûter (aucune règle ne la lit) | garder la meule seule et faire de la pierre un ingrédient de demande; ou la pierre affûte partout, une fois par pierre | garder la meule seule: un seul geste, un seul lieu, et la pierre reste le petit service de Margot | **garder la meule seule, la pierre n'est plus vendue** | 2026-12-05 |
-| Q13 | Signe de l'odeur: dessiner l'onomatopée « pff » au-dessus de la tête de l'habitant ? Aujourd'hui elle n'existe que dans le texte de sa première réplique | texte seul; texte et onomatopée dessinée | texte et onomatopée dessinée, comme le dit la bible: elle prévient avant la phrase, sans lire | **oui, un petit signe dessiné au-dessus de la tête** | 2026-12-05 |
+| A06 | Commande hebdomadaire dans les autres lieux (remplace Q8) | Aubrune seulement; un équivalent par lieu; une commande unique pour la ligne | un équivalent par lieu, jamais deux le même jour: Aubrune le samedi (livré), Hautefonte le lundi (commande du Service des haltes, 3 à 5 lignes livrées à Aubrune, reportées sans pénalité; appliquée par le manager), Combe-Veilleuse aucune avant la Grande Veillée, puis l'Omnibus du samedi. À confirmer par le client: l'Omnibus et les répliques du lundi de Firmin, Odette et Solange, qui changent l'horaire et des dialogues d'Aubrune publiée | | |
+| A22 | Raccords dans Aubrune publiée (répliques et dialogues que Hautefonte et Combe-Veilleuse ajoutent à des habitants livrés) | les accepter; les refuser | une annexe unique « raccords dans Aubrune », chaque raccord conditionné par un fait d'un autre lieu, jamais requis pour finir Aubrune, avec son test court, produite après la Bêta d'Aubrune; l'indice de la lettre « e » qui saute touche la lettre 3 déjà publiée: le faire si le client l'accepte, sinon Hautefonte prend un autre indice (le tampon, la signature « A. C. »). En attendant, aucun texte d'Aubrune ne change | | |
+| A32 | Budget de crédits Meshy et Suno pour les deux lieux | le fixer maintenant; le fixer au jalon Alpha de chaque lieu | le chiffrer au jalon Alpha de chaque lieu (directeur artistique et sound-designer), d'après la fiche d'ouverture (6.0, point 10); aucun crédit dépensé pour ces lieux avant l'accord du client | | |
+| Q7 | Besoin à 0: le blocage est-il assez doux ? | comme écrit; plus sévère; sans blocage | comme écrit, avec la soupe d'Odette en secours (et ses équivalents, 4.11); à juger en séance | | |
+| Q10 | Les prix en euros: une pièce de maison à 150 € sonne-t-elle juste ? | échelle actuelle; monter les prix du logement et les revenus | l'échelle actuelle, à juger en jouant; les prix de Hautefonte suivent les cibles de 4.6 | | |
+| M1 | Angle réel de la caméra: 52 degrés d'élévation dans `src/rendu/reglages.ts`, 28 à 35 degrés cités par l'architecte pour un autre réglage, 50 degrés au cahier (4.12) | | la rue témoin du prototype de Hautefonte tranche, planche à l'appui (13.1); aucun chiffre d'Aubrune ne change avant | | |
+| M2 | Chiffres de départ des contrats de ressenti (6.5, 6.6) et revenus cibles (4.6) | | cibles de départ, à recaler après le relevé F9, la rue témoin, la planche d'ambiance de Combe-Veilleuse et la simulation d'économie refaite; écart connu: plancher de 3 passants hors des places (A03) contre 2 à 6 aux Hauteurs (HF/10) | | |
+| M3 | Durées réelles des chapitres 2 et 3 (D38) | | 9 h 14 et 7 h 45 estimées pour Hautefonte, 14 h 17 d'étapes pour Combe-Veilleuse: mesurées en séance du client au prototype, rien n'est coupé ni allongé avant | | |
 
-Points à trancher entre membres, sans le client: les quartiers de Hautefonte face au budget par vue (architecte-technique, level-designer); le classement d'une séance quittée normalement (architecte-technique, 4.11). Réglés: l'étendue d'Aubrune (384 m sur 256 m) et le signe de la remarque d'hygiène (« pff »).
+Points à trancher entre membres, sans le client: le classement d'une séance quittée normalement (architecte-technique, 4.11); la coupe pochée au lieu du fondu, les automobiles, le quai 9 bis et la largeur de vue des scènes (questions de `hautefonte/10-ressenti-metropole.md` section 7, à trancher au plan de Hautefonte). Réglés: l'étendue d'Aubrune (384 m sur 256 m), le signe de la remarque d'hygiène (« pff »), le découpage de Hautefonte (un lieu, quatre zones, D43).
 
-Signalements au manager (création originale): le babil est un procédé de genre, rendu distinct par les timbres d'instruments; les confidences sont des indices et non une monnaie d'échange, pour ne pas reprendre un mécanisme d'une référence; le logement du troisième lieu est un wagon et non un établissement à remettre en état avec des clients de l'intrigue; l'arrivée se fait par une embauche et non par une panne ou un accident. Le motif du train des défunts est un thème de conte, mais un jeu récent de gestion douce où l'on accompagne des esprits existe: nous nous en écartons par l'enquête sur le village, l'absence de bateau et de constructions pour les esprits, et ce motif n'apparaît pas avant le troisième lieu.
+Signalements au manager (création originale): le babil est un procédé de genre, rendu distinct par les timbres d'instruments; les confidences sont des indices et non une monnaie d'échange, pour ne pas reprendre un mécanisme d'une référence; le logement du troisième lieu est un wagon et non un établissement à remettre en état avec des clients de l'intrigue; l'arrivée se fait par une embauche et non par une panne ou un accident. Le motif du train des défunts est un thème de conte, mais un jeu récent de gestion douce où l'on accompagne des esprits existe: nous nous en écartons par l'enquête sur le village, l'absence de bateau et de constructions pour les esprits, et ce motif n'apparaît pas avant le troisième lieu. Depuis la 0.5 (D51, A31): la boucle « un billet par voyageur, obtenu en dénouant son affaire » et la cuisine pour des esprits restent proches de ce jeu; une relecture d'originalité par le manager est obligatoire avant tout prototype de Combe-Veilleuse, et la signature du lieu (la Veilleuse et le Cornet, perçus à deux; le village qui se rallume par ses quartiers; aucun bateau, aucune construction pour les esprits, aucune liste de demandes quotidiennes) doit porter la boucle. À Hautefonte, « Les affaires de l'inspectrice » et « Le feuilleton de minuit » sont des genres courants: leur originalité tient aux Rapprochements à deux écrans et à la radio à deux postes (HF/09 section 4).
 
 ## 15. Historique
 
@@ -876,3 +1144,15 @@ Signalements au manager (création originale): le babil est un procédé de genr
 | 2026-12-05 | 0.4.2 | 1, 12 (CA-36): le mot « fantôme » reste à Aubrune pour des rumeurs démenties, aucun fantôme n'apparaît avant la fin de l'acte 3 | client (q53) |
 | 2026-12-05 | 0.4.2 | 4.6, 12 (CA-21): exception écrite, l'achat de la cuisine (150 €) reste un passage obligé de l'acte 3 | client (q54) |
 | 2026-12-05 | 0.4.2 | 7: la roue du moulin reste lisible du dehors seulement, pas d'arbre de roue dedans | client (q50) |
+| 2026-12-05 | 0.5 | chapitres 2 et 3 validés par le manager par délégation du client, d'après l'arbitrage de `decisions-cahier-0.5.md` (section 11): décisions D23 à D51 en 14.1, une par arbitrage adopté; aucune règle ni aucun chiffre d'Aubrune publiés ne change | manager par délégation du client, 2026-12-05; game-designer |
+| 2026-12-05 | 0.5 | En bref, 1: Hautefonte, métropole qui se ressent; Combe-Veilleuse, village fantôme lugubre (esprits visibles la nuit, D23; lugubre sans peur, D24); fiche d'ouverture et prototype d'abord | manager (D23 à D25) |
+| 2026-12-05 | 0.5 | 2.1: règle générale « à deux » (étapes ⚑, « Plus tard », plafond par lieu), C6 fermée; 2.2: bandeau qui suit le canal; 2.4: fenêtre partagée au cran le plus généreux | manager (D26, D41, D42) |
+| 2026-12-05 | 0.5 | 4.1 bis: tableau unique des liaisons (autorail arrivé à 6 h 30 partout, 4 h entre Hautefonte et Combe-Veilleuse, aucun voyage instantané); saut de voyage sans changer l'heure | manager (D27, D49) |
+| 2026-12-05 | 0.5 | 4.2: bureau 512 en pièce de mémoire; 4.3, 4.4, 4.11: lit de dépannage, secours de faim et cas de lieu fermé par lieu; 4.5: usure des outils fins et réparation par lieu | manager (D30, D34, D48) |
+| 2026-12-05 | 0.5 | 4.6: économie entre les lieux (rachat plafonné à 1,5 fois, anti-boucle étendue) et revenus cibles par lieu; 4.13 (nouvelle): formules de fenêtre, d'aide, d'amitié, de rachat et de revenu | manager (D28, D29, D31) |
+| 2026-12-05 | 0.5 | 4.7: fêtes à jour fixe par lieu, activités de Hautefonte hors version 1 (Tournée, course, Poste); 4.8: aucun onglet de collection de plus; 4.9: habitants complets et figures; 4.10: 6 suites par lieu, de 6 à 8 | manager (D32, D33, D35, D44, D50) |
+| 2026-12-05 | 0.5 | 4.12, 10: Hautefonte et Combe-Veilleuse en un seul lieu chacun, en tuiles (ADR 0022); le passage « 4 quartiers, chacun dans le budget d'un lieu chargé » est retiré | manager (D43) |
+| 2026-12-05 | 0.5 | 6.0 (nouvelle): fiche d'ouverture d'un lieu; 6.5 et 6.6 réécrites en résumé des dossiers `hautefonte/` et `combe-veilleuse/`, qui font foi pour le détail, avec les contrats de ressenti (huit signaux de la métropole, critères du lugubre) | manager (D24, D25, D36), game-designer |
+| 2026-12-05 | 0.5 | 6.1, 6.7, 7, 8, 11: ton de Combe-Veilleuse, difficulté, ressenti des lieux, intentions sonores des deux lieux, versions 1 des deux chapitres | manager (D24, D25, D33) |
+| 2026-12-05 | 0.5 | 12: CA-01 étendu à l'autorail, CA-08 précisé (palier de 1 à 20 inclus), CA-11 (savon et formule), CA-13 étendu à Hautefonte, CA-16 (fichiers de la liste des gestes), CA-31 réécrit par lieu avec l'étape `depart`; blocs CA-H01 à CA-H13 et CA-C01 à CA-C14 | manager (D37) |
+| 2026-12-05 | 0.5 | 13: jalons H0 à H 1.0 et C0 à C 1.0, prototype d'abord; 14.2: ne restent que A06, A22, A32 et ce qui attend une mesure; C4, Q6 et Q11 notées comme appliquées dans le jeu publié | manager (D36, D38), game-designer |
