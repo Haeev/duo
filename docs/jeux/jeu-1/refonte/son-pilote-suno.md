@@ -54,3 +54,19 @@ Marge: 56 - 49,54 = 6,46 Mo sur les fichiers livrés, mais la musique est à 12 
 - **Téléchargements**: 27 seulement; écouter en ligne, ne télécharger que les candidats.
 
 **Recommandation**: lancer les essais 1 (voie B d'abord) et 3, puis 2; ne passer à l'essai 4 et à la famille du bourg qu'après un oui du client à l'oreille sur l'essai 1.
+
+## 5. Résultats du premier tour (manager, 2026-12-05, 13 h 10)
+
+Crédits: 2 525 avant, 2 501 après (24 dépensés). Téléchargements: 27, aucun dépensé (chacun demande l'accord du client). Écoute par l'analyse de Suno, pas encore par une oreille du studio ni mesurée par nos scripts.
+
+| Essai | Prise (identifiant Suno) | Constat | Avis |
+|---|---|---|---|
+| 1, voie A | `91ee54e0-4fff-4165-9b72-bddd954563aa` | 80 s, sol majeur, 93 BPM au lieu de 96, corde pincée et flûte au lieu de l'accordéon et de la clarinette, pas de voix; mélodie nouvelle, sans le motif du quai | écartée |
+| 1, voie A | `ef77c0d7-17b3-40a3-af76-720e4edf4914` | sifflement humain dans le mixage | refusée |
+| 1, voie B | `74464f1a-45b8-4ab8-82e7-dd4408357cd5` | voix « ooh » sans paroles, fondu final | refusée |
+| 1, voie B | `cb08a779-39f7-4f1f-ae11-46cd879111e4` | reprise de notre rendu: sol majeur, 96 BPM stable, guitare nylon, contrebasse, accordéon, pas de voix; garde le motif 82 s puis le développe; intro de 12 s, fin à partir de 2 min (134 s en tout); pas de clarinette | candidate, à télécharger |
+| 3 | `a773b84f-dca3-4fe0-9ac4-19892592661e` | 4,8 s, huit personnes environ, fin naturelle, une voix faible au fond sans mot intelligible | candidate, à télécharger |
+| 3 | `ec716eab-554e-4ca8-9996-0370f29799e3` | 3,6 s, coupée en plein applaudissement | écartée |
+| 2 | `7ee89a15-eada-4913-aa88-653c74d21ea3`, `1a4b7a5f-0b85-4deb-a172-1688655018d1` | 17 s seulement: l'outil « sons » ne fait pas de boucle de 90 s; analyse automatique en échec | à refaire en génération longue |
+
+Enseignements: la reprise de nos propres rendus (voie B) tient la tonalité, le tempo et le motif, la consigne seule (voie A) non; une prise sur deux a une voix parasite malgré l'exclusion; la reprise rallonge le morceau (134 s pour 82 s), il faudra couper une section de 64 ou 80 s entre 12 s et 2 min.
