@@ -257,6 +257,13 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Étendre une zone sur une case hors-jeu voisine d'un verrou rend cette case franchissable: `closeBeside` la remplit alors de haie (vu sur V10). Un meuble posé sur une masse hors-jeu est refusé par `atelier enregistrer` (« dans aucune zone »), mais `pnpm lieu --verifier` l'accepte; le dire dans le compte rendu.
 - Le compte des haies (`tests/rendu/files.test.ts`) bouge à chaque changement de limite ou de verrou: relever les cases avec un script qui compare les cases `lisiere` de `carte.json` avant et après, et l'écrire dans le commentaire daté.
 
+## Plan d'une ville (Hautefonte, papier, 2026-12-05)
+
+- Horloge du jeu: 125 s réelles par heure (`clock.secondsPerHour`), donc une minute de jeu = 2,1 s = 3,1 m de marche. Les dossiers d'écriture donnent des « minutes à pied » en minutes de jeu: toujours convertir et confronter (un trajet de 80 m coûte 25 min de jeu).
+- Caméra encrée: sud-ouest, plongée 50 degrés au zoom de jeu (`INK_SETTINGS.camera`; le réglage de base dit 28 à 35). Un volume H cache ce qui est à moins de H / 1,7 m au nord-est. Règles de ville: portes et vitrines sur les faces sud et ouest; rue de 12 m, 5 niveaux au plus côté sud; rien de haut au sud-ouest d'un lieu de scène. Le contrôle par rayon doit aussi refuser une porte sur une façade nord ou est (ignorer le bâtiment de la porte ne suffit pas).
+- Tableaux injectés entre marques `<!-- genere:x:debut -->` et `fin`: une expression qui exige un saut de ligne de chaque côté ne trouve pas des marques vides; laisser le second saut hors du groupe.
+- Une sonde qui importe le script de plan laisse un `__pycache__` dans le dossier du livrable: le supprimer.
+
 ## Emprise d'un verrou sur un ouvrage (gué V3, 2026-12-05)
 
 - L'emprise (`emprise` du verrou, `outils/plan-vers-lieu.ts`) pilote quatre choses: la collision (`locks.<id>.rects`), la nature `sous` peinte sur le tablier (`outils/lieu/assembler.ts`), les tronçons visables aux deux bouts (`lockPieces`, ils doivent être atteignables à pied) et la dispense de lisière. La lisière pousse sur toute case non pleine d'un acte plus grand qui touche un acte plus petit, hors emprise: réduire l'emprise fait pousser des haies sur le tablier si une limite de zone le coupe. Corriger d'abord les zones (`dehors/zones.json`) pour qu'aucune limite d'acte ne traverse l'ouvrage hors de l'emprise, en prenant une case d'eau de chaque côté dans la même zone.
