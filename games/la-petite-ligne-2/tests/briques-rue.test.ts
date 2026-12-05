@@ -10,6 +10,17 @@ import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { validateContent } from '../src/donnees/valider';
 import { DATA_SCHEMA } from '../src/etat/monde';
 import { readCard, waitView, windowView } from '../src/interface/rue/modele';
+import { strollsModel } from '../src/interface/carnet/flaneries';
+import { emptyWait, waitShown } from '../src/rendu/rue/attente';
+import { FLOCK_FALLBACK, FLOCKS } from '../src/rendu/rue/reglages';
+import {
+  birdAt,
+  flockCount,
+  flockSeconds,
+  landingSpot,
+  type BirdPose,
+  type FlockGround,
+} from '../src/rendu/rue/troupeau';
 import { refusalText, TEXTS } from '../src/interface/textes';
 import { SLICE_SCHEMAS } from '../src/reseau/canaux';
 import { createGuest } from '../src/reseau/invite';
@@ -78,11 +89,21 @@ const STREET_PROPS: Record<string, { at: number; bricks: Json[] }> = {
   },
 };
 const ROW_Y = 27.5;
+/** Un banc d'abri (attendre et s'asseoir), pour la pose d'attente; à part des cinq briques seules. */
+const BENCH_PROPS: typeof STREET_PROPS = {
+  'banc-abri-essai': {
+    at: 30.5,
+    bricks: [
+      { brick: 'wait', what: 'la rame', every: 12, from: 360, to: 1320 },
+      { brick: 'sit', seats: 2, restPerMinute: 2 },
+    ],
+  },
+};
 
-/** Le contenu du jeu, plus les cinq meubles tirés du gabarit et posés sur la gare d'essai. */
-function streetContent(): Content {
+/** Le contenu du jeu, plus les meubles tirés du gabarit et posés sur la gare d'essai. */
+function streetContent(props: typeof STREET_PROPS = STREET_PROPS): Content {
   const files = dataFiles() as Record<string, Json>;
-  for (const [id, { at, bricks }] of Object.entries(STREET_PROPS)) {
+  for (const [id, { at, bricks }] of Object.entries(props)) {
     for (const file of plan(TEMPLATE_DIR, 'meuble', id, null)) {
       expect(files[file.path], `${file.path} existe déjà`).toBeUndefined();
       // Seules les briques changent: le reste de la fiche est celui du gabarit.
@@ -405,5 +426,143 @@ describe('briques de la rue', () => {
       'wishes-full',
     ])
       expect(TEXTS.refusals[key], key).toBeDefined();
+  });
+});
+
+describe('briques de la rue: rendu et carnet', () => {
+  const pose = (): BirdPose => ({
+    x: 0,
+    y: 0,
+    lift: 0,
+    yaw: 0,
+    pitch: 0,
+    flap: 0,
+    flying: false,
+    scale: 0,
+    visible: false,
+  });
+
+  it('nourrir: le groupe nommé par la fiche accourt de loin, se pose autour des miettes, picore et repart', () => {
+    // Le gabarit d'essai nomme « pigeons »: le rendu le connaît, un nom inconnu a son repli.
+    const brick = content.props['pigeons-essai']?.bricks[0];
+    if (brick?.brick !== 'feed') throw new Error('brique');
+    const look = FLOCKS[brick.flock] ?? FLOCK_FALLBACK;
+    expect(FLOCKS[brick.flock]).toBeDefined();
+    expect(flockCount(look, true)).toBeGreaterThan(flockCount(look, false));
+    const origin = { x: 10, y: 10 };
+    const feeder = { x: 10, y: 11 };
+    const ground: FlockGround = {
+      feet: [feeder, { x: 10.6, y: 11 }],
+      box: { minX: 9.5, minY: 9, maxX: 10.5, maxY: 9.6 },
+    };
+    const seed = 1234;
+    const count = flockCount(look, true);
+    const spots = Array.from({ length: count }, (_, i) =>
+      landingSpot(look, seed, i, count, origin, ground, { x: 0, y: 0 }),
+    );
+    for (let i = 0; i < count; i++) {
+      const a = spots[i];
+      if (a === undefined) continue;
+      // Ni dans les pieds des joueurs, ni sur le meuble solide, et pas trop loin des miettes.
+      for (const foot of ground.feet)
+        expect(Math.hypot(a.x - foot.x, a.y - foot.y)).toBeGreaterThanOrEqual(look.clear - 1e-9);
+      const inBox = a.x > 9.5 && a.x < 10.5 && a.y > 9 && a.y < 9.6;
+      expect(inBox).toBe(false);
+      expect(Math.hypot(a.x - origin.x, a.y - origin.y)).toBeLessThan(look.spread + look.clear);
+    }
+    // Sans gêne autour, deux voisins ne se marchent pas dessus.
+    const open: FlockGround = { feet: [], box: null };
+    const free = Array.from({ length: count }, (_, i) =>
+      landingSpot(look, seed, i, count, origin, open, { x: 0, y: 0 }),
+    );
+    for (let i = 0; i < count; i++)
+      for (let j = i + 1; j < count; j++) {
+        const a = free[i];
+        const b = free[j];
+        if (a !== undefined && b !== undefined)
+          expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(look.gap);
+      }
+    // Le vol: de loin et de haut, posé et picorant, puis plus personne. Même graine, même vol.
+    const p = pose();
+    const end = flockSeconds(look, seed, count);
+    let pecks = 0;
+    let landed = 0;
+    for (let i = 0; i < count; i++) {
+      birdAt(look, seed, i, count, look.arrive.stagger + 0.01, origin, ground, p);
+      if (p.visible) {
+        expect(p.flying).toBe(true);
+        expect(p.lift).toBeGreaterThan(1);
+        expect(Math.hypot(p.x - origin.x, p.y - origin.y)).toBeGreaterThan(3);
+      }
+      for (let t = look.arrive.stagger + look.arrive.seconds[1]; t < end; t += 0.1) {
+        birdAt(look, seed, i, count, t, origin, ground, p);
+        if (p.visible && !p.flying) {
+          landed++;
+          expect(p.lift).toBe(0);
+          if (p.pitch > look.peck.tilt * 0.5) pecks++;
+        }
+      }
+      birdAt(look, seed, i, count, end + 0.01, origin, ground, p);
+      expect(p.visible).toBe(false);
+      const again = pose();
+      birdAt(look, seed, i, count, 5, origin, ground, p);
+      birdAt(look, seed, i, count, 5, origin, ground, again);
+      expect(again).toEqual(p);
+    }
+    expect(landed).toBeGreaterThan(count * 50);
+    expect(pecks).toBeGreaterThan(count * 5);
+  });
+
+  it('attendre: assis quand le meuble a un banc (brique sit), debout sinon; le cadran suit le passage', () => {
+    const benchContent = streetContent({ ...STREET_PROPS, ...BENCH_PROPS });
+    const sim = createSim(benchContent, createWorld(benchContent, SEED, MEMBERS));
+    sim.world.minutes = 603;
+    put(sim, 0, (BENCH_PROPS['banc-abri-essai']?.at ?? 0) - 0.4, ROW_Y + 1.1, NORTH);
+    expect(aimOf(sim, 0)).toMatchObject({ id: 'banc-abri-essai', verb: 'Attendre' });
+    press(sim, 0);
+    const seats = sim.world.places['essai-gare']?.objects['banc-abri-essai']?.sit;
+    expect(seats).toContain(0);
+    const shown = emptyWait();
+    expect(waitShown(benchContent, sim.world, 0, shown)).toBe(true);
+    expect(shown).toMatchObject({ target: 'banc-abri-essai', at: 612, seated: true });
+    expect(shown.left).toBeCloseTo(9 / 12, 2);
+    // L'abri sans banc: on attend debout.
+    before(sim, 1, 'abri-essai');
+    press(sim, 1);
+    expect(waitShown(benchContent, sim.world, 1, shown)).toBe(true);
+    expect(shown).toMatchObject({ target: 'abri-essai', seated: false });
+    // Qui n'attend pas n'a pas de cadran.
+    const idle = createSim(benchContent, createWorld(benchContent, SEED, MEMBERS));
+    expect(waitShown(benchContent, idle.world, 0, shown)).toBe(false);
+  });
+
+  it('carnet, onglet Flâneries: ce que le duo a lu, écouté et chiné, au nom de qui l’a fait', () => {
+    const sim = newStreetSim();
+    expect(strollsModel(content, sim.world, 0)).toEqual({ read: [], heard: [], wishes: [] });
+    before(sim, 1, 'colonne-essai');
+    press(sim, 1);
+    before(sim, 0, 'musicien-essai');
+    press(sim, 0);
+    before(sim, 0, 'vitrine-essai');
+    before(sim, 1, 'vitrine-essai', 0.4);
+    const note = (item: string): Intent => ({ type: 'wish_note', target: 'vitrine-essai', item });
+    stepWith(sim, [
+      { player: 0, intent: note('pomme') },
+      { player: 1, intent: note('pomme') },
+    ]);
+    stepWith(sim, [{ player: 1, intent: note('pain') }]);
+    const mine = strollsModel(content, sim.world, 0);
+    expect(mine.read).toEqual([
+      { id: 'essai.colonne.lue', name: 'Colonne d’affichage', who: 'other' },
+    ]);
+    expect(mine.heard).toEqual([
+      expect.objectContaining({ id: 'air-valse-de-la-minute', who: 'me' }),
+    ]);
+    expect(mine.wishes.map((w) => [w.id, w.who])).toEqual([
+      ['pain', 'other'],
+      ['pomme', 'both'],
+    ]);
+    // Vu de l'autre machine, les rôles s'inversent.
+    expect(strollsModel(content, sim.world, 1).read[0]?.who).toBe('me');
   });
 });

@@ -36,6 +36,7 @@ const TABS = [
   ['quests', 'plume'],
   ['villagers', 'gens'],
   ['collections', 'album'],
+  ['strolls', 'losange'],
   ['map', 'carte'],
   ['outfits', 'tenue'],
   ['settings', 'rouage'],

@@ -75,7 +75,7 @@ describe('CA-24: l’écran du poulailler, un écran, un appui par geste', () =>
       fileURLToPath(new URL('../../src/interface/basse-cour/ecran.ts', import.meta.url)),
       'utf8',
     );
-    const act = /function act\(\): void \{([\s\S]*?)\n  \}/.exec(source)?.[1] ?? '';
+    const act = /function act\(\): void \{([\s\S]*?)\n {2}\}/.exec(source)?.[1] ?? '';
     expect(act.match(/send\(/g)).toHaveLength(3); // remplir, ramasser, caresser: une branche chacun
     expect(act).toContain("send({ type: 'shelter_fill', target })");
     expect(act).toContain("send({ type: 'shelter_collect', target })");
@@ -83,7 +83,7 @@ describe('CA-24: l’écran du poulailler, un écran, un appui par geste', () =>
   });
 
   it('le jeu pose un vrai poulailler à Aubrune, qui porte la brique abri', () => {
-    const files = dataFiles() as Record<string, unknown>;
+    const files = dataFiles();
     const map = files['lieux/aubrune/carte.json'] as { objects: { type: string }[] };
     expect(map.objects.some((o) => o.type === 'poulailler')).toBe(true);
     const props = files['commun/meubles/poulailler.json'] as { bricks: { brick: string }[] };

@@ -6,7 +6,8 @@
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
 
-export type TabId = 'quests' | 'villagers' | 'collections' | 'map' | 'outfits' | 'settings';
+export type TabId =
+  'quests' | 'villagers' | 'collections' | 'strolls' | 'map' | 'outfits' | 'settings';
 
 export interface TabPages {
   /** Page de gauche (sous le jeton et les besoins), ou page unique si `full`. */

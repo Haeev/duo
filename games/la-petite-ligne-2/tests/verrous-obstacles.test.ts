@@ -610,6 +610,7 @@ describe('V10: fermé, l’édicule ne se contourne ni par la pelouse ni par le 
   const content = gameContent();
   const place = content.places.aubrune;
   if (place === undefined) throw new Error('Aubrune absente');
+  const aubrune = place; // type resserré, conservé dans les fonctions déclarées plus bas
   const { width } = place.map;
   const [rect] = place.map.locks?.v10?.rects ?? [];
   if (rect === undefined) throw new Error('emprise de v10 absente');
@@ -620,7 +621,7 @@ describe('V10: fermé, l’édicule ne se contourne ni par la pelouse ni par le 
 
   /** Remplissage depuis la pelouse, limité au cadre autour de l'édicule. */
   function localWalk(open: ReadonlySet<string>): Set<number> {
-    const cells = blockedCells(content, place as NonNullable<typeof place>, open);
+    const cells = blockedCells(content, aubrune, open);
     const seen = new Set<number>([lawn]);
     const queue = [lawn];
     for (const i of queue) {

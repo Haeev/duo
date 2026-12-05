@@ -141,7 +141,7 @@ describe('foule d’Hautefonte: passants', () => {
     expect(night).toBeLessThan(1.5);
   });
 
-  it('jamais dans un mur, un meuble solide ni sur une voie ferrée (sauf le seuil de sa porte)', () => {
+  it('jamais dans un mur, un meuble solide ni sur une voie ferrée; les rails du tram, sur un passage seulement', () => {
     const place = placeOf(content);
     const plan = planOf(content);
     const doors = [
@@ -162,20 +162,46 @@ describe('foule d’Hautefonte: passants', () => {
       [...place.map.blocked, ...solids].some(
         (r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h,
       );
-    const railGap = (x: number, y: number): number => {
-      let best = Infinity;
-      for (const rail of place.map.rails ?? [])
-        for (let i = 1; i < rail.points.length; i++) {
-          const [ax, ay] = rail.points[i - 1] ?? [0, 0];
-          const [bx, by] = rail.points[i] ?? [0, 0];
-          const dx = bx - ax;
-          const dy = by - ay;
-          const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
-          best = Math.min(best, Math.hypot(x - ax - dx * t, y - ay - dy * t));
-        }
-      return best;
+    type Segment = readonly [number, number, number, number];
+    const segmentsOf = (points: readonly (readonly [number, number])[]): Segment[] =>
+      points.slice(1).map((b, i) => {
+        const a = points[i] ?? b;
+        return [a[0], a[1], b[0], b[1]] as const;
+      });
+    const gapTo = (x: number, y: number, [ax, ay, bx, by]: Segment): number => {
+      const dx = bx - ax;
+      const dy = by - ay;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+      return Math.hypot(x - ax - dx * t, y - ay - dy * t);
     };
+    const side = (p: Segment, x: number, y: number): number =>
+      Math.sign((p[2] - p[0]) * (y - p[1]) - (p[3] - p[1]) * (x - p[0]));
+    const crosses = (a: Segment, b: Segment): boolean =>
+      side(a, b[0], b[1]) !== side(a, b[2], b[3]) && side(b, a[0], a[1]) !== side(b, a[2], a[3]);
+    // Deux sortes de rails (décision du manager): la voie sur ballast garde le seuil entier de
+    // 1,8 m; la voie du tram noyée dans la chaussée (`embedded` de la carte) ne se croise que sur
+    // une arête piétonne du plan qui la coupe (un passage), à `crossHalf` m de son axe au plus.
+    // Plus près d'elle que `streetRail` (l'écart de qui la longe), on la traverse.
+    const rails = place.map.rails ?? [];
+    const ballast = rails.filter((r) => r.embedded !== true).flatMap((r) => segmentsOf(r.points));
+    const embedded = rails.filter((r) => r.embedded === true).map((r) => segmentsOf(r.points));
+    const graph = place.map.graph;
+    const footways = (graph?.edges ?? [])
+      .filter((e) => e.kind !== 'route' && e.kind !== 'voie')
+      .flatMap((e) => {
+        const a = graph?.nodes[e.a];
+        const b = graph?.nodes[e.b];
+        return a === undefined || b === undefined ? [] : [[a.x, a.y, b.x, b.y] as const];
+      });
+    // Les passages de chaque voie de tram: les arêtes piétonnes qui la coupent.
+    const passages = embedded.map((track) =>
+      footways.filter((f) => track.some((segment) => crosses(f, segment))),
+    );
+    const near = CROWD.walk.streetRail;
+    const crossHalf = CROWD.walk.band.crossHalf;
     let checked = 0;
+    let onPassage = 0;
+    const strays: string[] = [];
     for (let minutes = 0; minutes < 1440; minutes += 7.3)
       for (const w of at(plan, minutes)) {
         checked++;
@@ -189,11 +215,22 @@ describe('foule d’Hautefonte: passants', () => {
             [0, -0.25],
           ] as const)
             expect(blocked(w.x + ox, w.y + oy), `${String(w.x)}, ${String(w.y)}`).toBe(false);
-        expect(railGap(w.x, w.y)).toBeGreaterThan(1.8);
+        const ballastGap = Math.min(Infinity, ...ballast.map((s) => gapTo(w.x, w.y, s)));
+        expect(ballastGap).toBeGreaterThan(1.8);
+        embedded.forEach((track, k) => {
+          if (Math.min(...track.map((s) => gapTo(w.x, w.y, s))) >= near) return;
+          const on = (passages[k] ?? []).some((f) => gapTo(w.x, w.y, f) <= crossHalf + 1e-6);
+          if (on) onPassage++;
+          else strays.push(`(${w.x.toFixed(1)}, ${w.y.toFixed(1)}) à ${minutes.toFixed(1)} min`);
+        });
         expect(w.x).toBeGreaterThanOrEqual(0);
         expect(w.x).toBeLessThanOrEqual(place.map.outdoor?.w ?? place.map.width);
       }
     expect(checked).toBeGreaterThan(2000);
+    expect(strays.slice(0, 5), 'sur les rails du tram hors d’un passage').toEqual([]);
+    // Le contrôle n'est pas vide: le plan a des voies de tram noyées, et la foule y traverse.
+    expect(embedded.length).toBeGreaterThan(0);
+    expect(onPassage).toBeGreaterThan(0);
   });
 
   it('marche sur les trottoirs le long d’une chaussée: rue de la Lampisterie, rien sur la chaussée', () => {

@@ -1054,5 +1054,55 @@
     "priority": 3,
     "maxVoices": 1,
     "minIntervalMs": 0
+  },
+  "rue-lire": {
+    "files": ["effets/rue-lire-1.ogg", "effets/rue-lire-2.ogg", "effets/rue-lire-3.ogg"],
+    "category": "effects",
+    "volumeDb": -6,
+    "pitchVariation": 0.03,
+    "gainVariationDb": 0.5,
+    "priority": 3,
+    "maxVoices": 1,
+    "minIntervalMs": 300
+  },
+  "rue-ecouter": {
+    "files": ["effets/rue-ecouter.ogg"],
+    "category": "effects",
+    "volumeDb": -12,
+    "pitchVariation": 0,
+    "gainVariationDb": 0,
+    "priority": 3,
+    "maxVoices": 1,
+    "minIntervalMs": 0
+  },
+  "rue-nourrir": {
+    "files": ["effets/rue-nourrir-1.ogg", "effets/rue-nourrir-2.ogg"],
+    "category": "effects",
+    "volumeDb": -11,
+    "pitchVariation": 0.03,
+    "gainVariationDb": 0.5,
+    "priority": 3,
+    "maxVoices": 2,
+    "minIntervalMs": 500
+  },
+  "rue-attendre": {
+    "files": ["effets/rue-attendre.ogg"],
+    "category": "effects",
+    "volumeDb": -6,
+    "pitchVariation": 0,
+    "gainVariationDb": 0.5,
+    "priority": 3,
+    "maxVoices": 1,
+    "minIntervalMs": 0
+  },
+  "rue-chiner": {
+    "files": ["effets/rue-chiner-1.ogg", "effets/rue-chiner-2.ogg", "effets/rue-chiner-3.ogg"],
+    "category": "effects",
+    "volumeDb": -11,
+    "pitchVariation": 0.04,
+    "gainVariationDb": 0.5,
+    "priority": 3,
+    "maxVoices": 2,
+    "minIntervalMs": 300
   }
 }

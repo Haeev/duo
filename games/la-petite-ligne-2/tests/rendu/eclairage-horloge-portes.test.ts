@@ -92,7 +92,7 @@ describe('pièce sans lumière: la condition vient de la porte du dehors (I4)', 
   const lock = [{ type: 'remembered', key: KEY }] as unknown as NonNullable<DoorDef['opens']>;
 
   function variant(outer: Partial<DoorDef>, inner: Partial<DoorDef>): PlaceContent {
-    const base = content.places['aubrune'];
+    const base = content.places.aubrune;
     if (base === undefined) throw new Error('Aubrune absente');
     const doors = { ...(base.map.doors ?? {}) };
     const outerDoor = doors['porte-cafe'];

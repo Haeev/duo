@@ -289,6 +289,7 @@ export const TEXTS = {
       quests: 'Quêtes',
       villagers: 'Habitants',
       collections: 'Collections',
+      strolls: 'Flâneries',
       map: 'Carte',
       outfits: 'Tenues',
       settings: 'Réglages',

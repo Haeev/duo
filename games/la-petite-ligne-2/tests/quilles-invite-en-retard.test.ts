@@ -108,8 +108,10 @@ function laggedMatch(joinLeft: number, lagSeconds = 1.1, joinAtSeconds?: number)
       }
       if (event.type === 'skittles_ended') ended = true;
     }
-    while (delayed[0] !== undefined && delayed[0].at <= now)
-      tables[1]?.onEvent(delayed.shift()?.event as GameEvent);
+    for (let next = delayed[0]; next !== undefined && next.at <= now; next = delayed[0]) {
+      delayed.shift();
+      tables[1]?.onEvent(next.event);
+    }
     for (const me of [0, 1] as const) {
       const table = tables[me];
       if (table === undefined) continue;

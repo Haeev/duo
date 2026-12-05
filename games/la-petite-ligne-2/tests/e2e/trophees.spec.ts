@@ -52,7 +52,7 @@ async function recordNotices(side: Side): Promise<void> {
     const node = document.querySelector('.lpl-ui .notice');
     if (node === null) return;
     new MutationObserver(() => {
-      const text = (node.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const text = node.textContent.replace(/\s+/g, ' ').trim();
       if (text !== '') w.__avis?.push(text);
     }).observe(node, { childList: true, characterData: true, subtree: true });
   });

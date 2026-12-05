@@ -2,7 +2,8 @@
  * Démonstration des briques de la rue sur une vraie simulation, à la gare d'essai, sans rendu
  * 3D: cinq meubles d'essai ajoutés aux données (une colonne, un musicien, des pigeons, un abri,
  * une vitrine). États par l'ancre: `#lire`, `#ecouter`, `#nourrir`, `#attendre` (les deux
- * joueurs à l'abri: l'heure file), `#vitrine` (une envie notée par chacun).
+ * joueurs à l'abri: l'heure file), `#vitrine` (une envie notée par chacun), `#carnet` (l'un lit,
+ * l'autre écoute, chacun note une envie, puis l'onglet Flâneries du carnet).
  * `?joueur=1` montre l'écran de l'invité; `?interface=ancien` le thème clair.
  */
 import { loadContent } from '../../../donnees/charger';
@@ -129,6 +130,7 @@ const target: Readonly<Record<string, string>> = {
   nourrir: 'pigeons-demo',
   attendre: 'abri-demo',
   vitrine: 'vitrine-demo',
+  carnet: 'colonne-demo',
 };
 const here = target[state] ?? 'colonne-demo';
 stand(local, here);
@@ -177,6 +179,38 @@ const scripts: Readonly<Record<string, readonly Beat[]>> = {
   ecouter: [act(local)],
   nourrir: [act(other), act(local)],
   attendre: [act(other), act(local)],
+  carnet: [
+    act(other),
+    () => {
+      stand(local, 'musicien-demo');
+    },
+    act(local),
+    () => {
+      stand(local, 'vitrine-demo');
+      stand(other, 'vitrine-demo', 0.4);
+    },
+    () => {
+      queue.push({
+        player: other,
+        intent: { type: 'wish_note', target: 'vitrine-demo', item: 'pain' },
+      });
+      queue.push({
+        player: local,
+        intent: { type: 'wish_note', target: 'vitrine-demo', item: 'pain' },
+      });
+    },
+    () => {
+      queue.push({
+        player: local,
+        intent: { type: 'wish_note', target: 'vitrine-demo', item: 'hache-forgee' },
+      });
+    },
+    'KeyC',
+    'KeyE',
+    'KeyE',
+    'KeyE',
+    'KeyE',
+  ],
   vitrine: [
     () => {
       queue.push({

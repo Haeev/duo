@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "abri-de-tram",
+  "name": "Abri de tram",
+  "model": "tram-shelter",
+  "size": {
+    "w": 3,
+    "h": 2
+  },
+  "solid": false,
+  "placeable": false,
+  "pourquoi": "Abri de fonte et de verre sur le quai d'un arrêt de tram, ouvert vers la voie (façade de la fiche); on passe et on s'assoit dessous.",
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "wait",
+      "what": "la Ceinture",
+      "every": 12,
+      "from": 330,
+      "to": 1380
+    },
+    {
+      "brick": "sit",
+      "seats": 2,
+      "restPerMinute": 4
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}

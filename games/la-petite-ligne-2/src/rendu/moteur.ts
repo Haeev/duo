@@ -49,6 +49,7 @@ import { type Aimable, TargetHighlight } from './cible';
 import { DecoLayer } from './deco/couche';
 import { PoseEffects, type PoseSpot } from './deco/pose-fx';
 import { GestureFeedbackLayer, type GestureStage } from './gestes/couche';
+import { StreetLayer, type StreetStage } from './rue/couche';
 import { SignLayer, type SignStage } from './signes/couche';
 import type { DecoMark } from './deco/geometrie';
 import { DECO_VIEW } from './deco/reglages';
@@ -540,6 +541,13 @@ class Engine implements GameRenderer {
     groundAt: (x, y) => this.groundAt(x, y),
     visibleAt: (x, y) => this.visibleAt(x, y),
   };
+  /** Briques de la rue: oiseaux nourris qui accourent, cadran de qui attend un passage. */
+  private readonly street: StreetLayer;
+  private readonly streetStage: StreetStage = {
+    groundAt: (x, y) => this.groundAt(x, y),
+    playerPosition: (index) => this.characters.playerPosition(index),
+    visibleAt: (x, y) => this.visibleAt(x, y),
+  };
   private readonly gestureStage: GestureStage = {
     objectOf: (id) => this.place?.objectOf(id) ?? null,
     groundAt: (x, y) => this.groundAt(x, y),
@@ -714,6 +722,12 @@ class Engine implements GameRenderer {
     this.scene.add(this.poseFx.points);
     this.gestureFx = new GestureFeedbackLayer(options.view, this.scene, this.ink !== null);
     this.signs = new SignLayer(this.scene, this.ink !== null);
+    this.street = new StreetLayer(
+      options.view,
+      this.scene,
+      this.standInMaterial,
+      this.ink !== null,
+    );
     this.lockFx = new LockTransitions(options.reducedMotion === true);
     this.characters = (options.characters ?? createStandInCharacters)({
       root: this.scene,
@@ -997,6 +1011,7 @@ class Engine implements GameRenderer {
     // Le rebond du meuble est un mouvement: l'option « animations réduites » le coupe aussi.
     this.poseFx.setEnabled(profile.placeFx && this.options.reducedMotion !== true);
     this.gestureFx.setEnabled(profile.placeFx && this.options.reducedMotion !== true);
+    this.street.setEnabled(this.options.reducedMotion !== true);
     // La taille du tampon est recalculée à la prochaine image.
     this.bufferWidth = 0;
   }
@@ -1035,6 +1050,7 @@ class Engine implements GameRenderer {
   private loadPlace(id: string): void {
     this.highlight.release();
     this.gestureFx.release();
+    this.street.release();
     this.place?.dispose();
     this.place = null;
     this.tiled?.dispose();
@@ -1304,6 +1320,7 @@ class Engine implements GameRenderer {
     if (placeId !== (this.place?.description.id ?? null)) {
       if (placeId === null) {
         this.gestureFx.release();
+        this.street.release();
         this.place?.dispose();
         this.place = null;
         this.tiled?.dispose();
@@ -1451,6 +1468,7 @@ class Engine implements GameRenderer {
       ...(this.vehicles === null ? {} : { riders: this.vehicles.riders }),
     });
     this.gestureFx.update(dt, world, this.gestureStage);
+    this.street.update(dt, world, this.streetStage);
     this.signs.update(world, this.signStage);
 
     const shown = imposed ?? this.characters.playerPosition(local) ?? body;
@@ -1856,6 +1874,7 @@ class Engine implements GameRenderer {
     this.decoLayer.dispose();
     this.poseFx.dispose();
     this.gestureFx.dispose();
+    this.street.dispose();
     this.signs.dispose();
     this.trip?.dispose();
     this.trip = null;

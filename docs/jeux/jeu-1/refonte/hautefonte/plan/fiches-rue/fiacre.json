@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "fiacre",
+  "name": "Fiacre",
+  "model": "hackney-cab",
+  "size": {
+    "w": 2,
+    "h": 6
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Fiacre fermé à l'arrêt et son cheval, à la station d'une place de gare; tête au sud (façade de la fiche), où se tendra le picotin.",
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "feed",
+      "verb": "Donner une carotte",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+        "carotte"
+      ],
+      "flock": "cheval-de-fiacre"
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}

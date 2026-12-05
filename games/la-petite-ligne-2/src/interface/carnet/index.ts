@@ -1,5 +1,5 @@
 /**
- * Onglets du carnet autres que le Sac. `createCarnetTabs` assemble les six onglets sur des
+ * Onglets du carnet autres que le Sac. `createCarnetTabs` assemble les sept onglets sur des
  * sources de lecture étroites (`lectures.ts`); le carnet (`../carnet.ts`) n'en sait rien d'autre
  * que « rends cet onglet, passe-lui cette touche ».
  */
@@ -22,6 +22,7 @@ import type { Tab, TabDeps, TabHint, TabId, TabPages } from './onglet';
 import { createSettingsTab, memorySettings } from './options';
 import { createQuestsTab, memoryFollow, type FollowStore } from './quetes';
 import { createOutfitsTab } from './tenues';
+import { createStrollsTab } from './flaneries';
 import { decisionReminderTexts } from '../rappel-decision';
 import { agendaLines } from '../annonce';
 import { orderReminder } from '../commande/modele';
@@ -105,6 +106,7 @@ export function createCarnetTabs(options: CarnetTabsOptions): CarnetTabs {
       (i, w) => w.players[i].name,
       options.listen ?? null,
     ),
+    strolls: createStrollsTab(deps, options.content, (i, w) => w.players[i].name),
     map: createMapTab(deps, {
       read: (w, l) => sources.map(w, l),
       follow,
