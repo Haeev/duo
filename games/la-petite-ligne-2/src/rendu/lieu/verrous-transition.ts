@@ -55,6 +55,7 @@ export class LockTransitions {
       for (const volume of leaving) {
         const shown = scene.objectOf(volume);
         if (shown?.visible !== true) continue;
+        this.finish(shown);
         const copy = shown.clone();
         copy.name = `${volume}-depart`;
         shown.parent?.add(copy);
@@ -69,6 +70,7 @@ export class LockTransitions {
     for (const volume of this.pending) {
       const object = scene.objectOf(volume);
       if (object === null) continue;
+      this.finish(object);
       const moving = { object, baseY: object.position.y, scaleY: object.scale.y, t: 0 };
       this.arriving.push(moving);
       this.apply(moving, false);
@@ -102,6 +104,17 @@ export class LockTransitions {
   /** Transitions en cours (contrôle). */
   get active(): number {
     return this.leaving.length + this.arriving.length;
+  }
+
+  /** Termine (t = 1) la montée en cours de cet objet: la pose de repos relue ensuite est la vraie. */
+  private finish(object: Object3D): void {
+    for (let i = this.arriving.length - 1; i >= 0; i--) {
+      const moving = this.arriving[i];
+      if (moving?.object !== object) continue;
+      moving.t = 1;
+      this.apply(moving, false);
+      this.arriving.splice(i, 1);
+    }
   }
 
   private apply(moving: Moving, out: boolean): void {

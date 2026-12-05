@@ -61,6 +61,11 @@ export function seatMembers(
   return fillText(SAVE_TEXTS.replacedGuest, { name: player.name, previous: match.previous });
 }
 
+/** Les cases sauvegardées, dans la longueur voulue (cases ajoutées vides, cases en trop perdues). */
+function refit<T>(kept: readonly T[] | undefined, wanted: readonly T[]): T[] {
+  return wanted.map((empty, i) => kept?.[i] ?? empty);
+}
+
 /**
  * Donne leur état de départ aux objets de la carte que la sauvegarde ne connaît pas (meubles
  * ajoutés au lieu depuis) et aux briques ajoutées à un objet connu. Sans cela un banc neuf n'a
@@ -71,10 +76,16 @@ function completeMapObjects(content: Content, world: WorldState): void {
     for (const object of content.places[id]?.map.objects ?? []) {
       const prop = content.props[object.type];
       if (prop === undefined) continue;
-      state.objects[object.id] = {
-        ...initialBrickStates(prop.bricks),
-        ...state.objects[object.id],
-      };
+      const initial = initialBrickStates(prop.bricks);
+      const saved = state.objects[object.id];
+      const merged = { ...initial, ...saved };
+      // Le nombre de places a pu changer depuis la sauvegarde: on recale la longueur sur la donnée.
+      if (initial.sit !== undefined) merged.sit = refit(saved?.sit, initial.sit);
+      if (initial.sleep !== undefined) merged.sleep = refit(saved?.sleep, initial.sleep);
+      // Un rangement ne rétrécit jamais à la reprise: ce qui y était rangé appartient aux joueurs.
+      if (initial.store !== undefined && (saved?.store?.length ?? 0) < initial.store.length)
+        merged.store = refit(saved?.store, initial.store);
+      state.objects[object.id] = merged;
     }
   }
 }

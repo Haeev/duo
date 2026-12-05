@@ -140,9 +140,16 @@ void main() {
 }
 `;
 
+const parsedColors = new Map<string, number>();
+
 function rgb(hex: string, out: Float32Array, at: number): void {
-  // Valeurs de la fiche telles quelles, comme la poussière de pose (`deco/pose-fx.ts`).
-  const value = Number.parseInt(hex.slice(1), 16);
+  // Valeurs de la fiche telles quelles, comme la poussière de pose (`deco/pose-fx.ts`). Chaque
+  // couleur n'est lue qu'une fois (cache) pour ne rien allouer par particule et par image.
+  let value = parsedColors.get(hex);
+  if (value === undefined) {
+    value = Number.parseInt(hex.slice(1), 16);
+    parsedColors.set(hex, value);
+  }
   out[at] = ((value >> 16) & 255) / 255;
   out[at + 1] = ((value >> 8) & 255) / 255;
   out[at + 2] = (value & 255) / 255;
