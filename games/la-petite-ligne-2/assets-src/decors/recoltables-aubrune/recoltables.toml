@@ -2180,6 +2180,13 @@ graine = 1705
 pourquoi = "corde à linge (4 x 1 cases): deux poteaux de 1,85 m à 3 m d'écart, corde à 1,78 m (fléchie de 6 cm), trois draps de 0,9 x 1,2 m tenus par des pinces"
 
 [[modeles]]
+id = "low-stone-wall"
+famille = "mobilier"
+sorte = "muret"
+graine = 1709
+pourquoi = "module de muret de moellons de 1 x 0,4 x 1 m (couvertine comprise), même appareil que l'édicule de l'escalier du tunnel: posé bout à bout de part et d'autre de l'édicule (revue 8, N21), il fait voir ce que la collision fait déjà, on ne contourne pas l'escalier"
+
+[[modeles]]
 id = "flour-sacks"
 famille = "mobilier"
 sorte = "sacs-de-farine"

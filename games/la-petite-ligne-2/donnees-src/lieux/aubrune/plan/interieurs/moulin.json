@@ -16,7 +16,7 @@
  },
  "cloisons": [],
  "meubles": [
-  {"id": "moulin-meules", "type": "meules-du-moulin", "x": 3, "y": 4, "rotation": 0, "pourquoi": "les meules au milieu de la salle, à l'aplomb de la trémie: l'arbre de la roue entre par le pignon sud"},
+  {"id": "moulin-meules", "type": "meules-du-moulin", "x": 3, "y": 4, "rotation": 0, "pourquoi": "les meules au milieu de la salle, leur trémie sur l'archure où l'on vide le grain redescendu du grenier: l'arbre de la roue entre par le pignon sud"},
   {"id": "moulin-sacs", "type": "coffre", "x": 6.5, "y": 6.5, "rotation": 2, "pourquoi": "le coffre aux sacs de farine dans le coin sud-est, tourné vers le nord: on l'aborde par le nord, la caisse du son reste à côté de lui"},
   {"id": "moulin-tamis-coffre", "type": "coffre", "x": 6.5, "y": 2.5, "rotation": 3, "pourquoi": "le coffre à farine et à tamis: la mouture se blute à côté de la meule, puis se range avant d'être ensachée"},
   {"id": "moulin-portrait", "type": "cadre-portrait", "x": 6.5, "y": 3.5, "rotation": 3, "pourquoi": "le portrait de Marguerite, sa mère, face aux meules qui portent son nom"},

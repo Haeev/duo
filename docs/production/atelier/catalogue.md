@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 209 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 210 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -53,7 +53,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `meule` | Meule | poste | 0,6 x 0,75 x 1,04 | 1 x 1 | craft | 0 | 0 |
 | `pupitre` | Pupitre de musique | poste | 0,5 x 0,41 x 1,26 | 1 x 1 | perform | 0 | 0 |
 | `soufflet-de-forge` | Soufflet de forge | poste | 1 x 0,54 x 1,28 | 1 x 1 | - | 1 | 0 |
-| `tremie-du-moulin` | Trémie du moulin | poste | 0,99 x 0,7 x 0,77 | 1 x 1 | - | 1 | 0 |
+| `tremie-du-moulin` | Trémie du moulin | poste | 0,99 x 0,7 x 0,77 | 1 x 1 | - | 0 | 0 |
 | `trophee-recettes` | Pupitre de recettes | poste | 0,5 x 0,4 x 1,17 | 1 x 1 | - | 0 | 0 |
 | `autel` | Autel | installation | 1,97 x 0,97 x 1,31 | 2 x 1 | - | 1 | 0 |
 | `leviers-d-aiguillage` | Leviers d'aiguillage | installation | 1,88 x 0,8 x 1,3 | 2 x 1 | - | 1 | 0 |
@@ -162,6 +162,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `lanterne-de-quai` | Lanterne de quai | exterieur | 0,53 x 0,96 x 3 | 1 x 1 | - | 3 | 0 |
 | `levier-d-aiguille` | Levier d'aiguille | exterieur | 0,96 x 0,44 x 0,68 | 1 x 1 | - | 1 | 0 |
 | `lisse-de-passage-a-niveau` | Lisse de passage à niveau | exterieur | 4,4 x 0,46 x 1,68 | 5 x 1 | barrier | 2 | 0 |
+| `muret` | Muret de pierre | exterieur | 1 x 0,46 x 1 | 1 x 1 | - | 4 | 0 |
 | `nichoir` | Nichoir | exterieur | 0,36 x 0,32 x 1,66 | 1 x 1 | - | 0 | 0 |
 | `obstacle-de-verrou` | Obstacle | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | passage | 37 | 0 |
 | `pompe` | Pompe à eau | exterieur | 0,81 x 0,95 x 1,25 | 1 x 1 | relieve | 3 | 0 |

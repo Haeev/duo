@@ -48,7 +48,11 @@ describe('files de modules', () => {
     // court jusqu'aux bouts de chaque obstacle (et ferme l'herbe à côté d'un sentier).
     // 264 le même jour, après le recalage des emprises: deux haies sous les frênes de V2b (50 et
     // 51; 94), une sous le portail de la berge (142; 124), une devenue chemin (143; 125).
-    expect(count('haie')).toBe(264);
+    // 252 le 2026-12-05 (revue 8, N26): le saule de V1 passe en x 167; la haie de fermeture qui
+    // coupait le potager (x 173, y 119 à 124) et cinq cases de la haie de la berge (x 168 à 172,
+    // y 125, rendues au jardin) partent, la case (167; 125) est sous le saule; celle du pied sud
+    // passe de (173; 130) à (167; 130).
+    expect(count('haie')).toBe(252);
     expect(count('talus')).toBe(0);
     // 141 depuis le même jour: le tablier du gué est un rectangle net, quatre cases de berge en moins.
     // 149 depuis le 2026-12-05: la lisière qui ferme les côtés des obstacles touche l'eau par endroits.

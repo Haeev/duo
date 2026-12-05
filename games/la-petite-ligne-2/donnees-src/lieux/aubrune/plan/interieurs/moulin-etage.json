@@ -7,7 +7,7 @@
  "hauteur": 7,
  "niveau": 1,
  "annexe": {"x": 181, "y": 210},
- "note": "le grain monté en sacs, la trémie au-dessus des meules; le lit de Berthe au coin nord-ouest: le meunier dort au moulin, il entend la meule et la vanne",
+ "note": "le grain monté en sacs par la trappe, redescendu au rez-de-chaussée pour la trémie des meules (la seule du moulin, sur l'archure); le lit de Berthe au coin nord-ouest: le meunier dort au moulin, il entend la meule et la vanne",
  "pieces": [
   ["grenier à grain", [0, 0, 7, 7]]
  ],
@@ -26,10 +26,10 @@
   {"id": "moulin-etage-caisse-ouest", "type": "caisse", "x": 0.5, "y": 3.5, "rotation": 1, "pourquoi": "la caisse des outils de réglage de la meule, entre le lit de Berthe et l'escalier"},
   {"id": "moulin-etage-tonneau", "type": "tonneau", "x": 6.5, "y": 3.5, "rotation": 0, "pourquoi": "le tonneau de son du grenier"},
   {"id": "moulin-etage-tonneau-ouest", "type": "tonneau", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "le tonneau de grain de semence mis de côté, au mur ouest"},
-  {"id": "moulin-etage-sacs-1", "type": "sacs-de-farine", "x": 3.5, "y": 6.5, "rotation": 2, "pourquoi": "les sacs de grain montés à dos d'homme et empilés au sud, loin de la trémie"},
+  {"id": "moulin-etage-sacs-1", "type": "sacs-de-farine", "x": 3.5, "y": 6.5, "rotation": 2, "pourquoi": "les sacs de grain montés à dos d'homme et empilés contre le mur sud, loin de la trappe à sacs où l'on travaille"},
   {"id": "moulin-etage-sacs-2", "type": "sacs-de-farine", "x": 4.5, "y": 6.5, "rotation": 2, "pourquoi": "la deuxième pile de sacs, à la suite de la première"},
   {"id": "moulin-etage-sacs-3", "type": "sacs-de-farine", "x": 5.5, "y": 6.5, "rotation": 2, "pourquoi": "la troisième pile de sacs, vers le coin sud-est du grenier"},
-  {"id": "moulin-etage-sacs-4", "type": "sacs-de-farine", "x": 5.5, "y": 5.5, "rotation": 0, "pourquoi": "une deuxième rangée de sacs derrière la première: le grain de la récolte attend la trémie, assez loin du poste du grenier"},
+  {"id": "moulin-etage-sacs-4", "type": "sacs-de-farine", "x": 5.5, "y": 5.5, "rotation": 0, "pourquoi": "une deuxième rangée de sacs derrière la première: le grain de la récolte attend d'être redescendu à la trémie des meules, assez loin du poste du grenier"},
   {"id": "moulin-etage-sacs-5", "type": "sacs-de-farine", "x": 4.5, "y": 5.5, "rotation": 0, "pourquoi": "la pile voisine, même rangée: les sacs se montent par piles de deux"},
   {"id": "moulin-etage-tonnelet", "type": "tonnelet", "x": 6.5, "y": 5.5, "rotation": 3, "pourquoi": "le tonnelet d'huile pour graisser les engrenages, à la suite du tonneau de son"},
   {"id": "moulin-etage-trappe", "type": "trappe-a-sacs", "x": 4.5, "y": 1.5, "rotation": 0, "pourquoi": "la trappe par où les sacs montent du rez-de-chaussée au palan, près de la bascule et de la porte nord d'en bas"},

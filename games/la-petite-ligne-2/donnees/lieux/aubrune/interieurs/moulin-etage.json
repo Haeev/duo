@@ -108,7 +108,7 @@
       "x": 3.5,
       "y": 6.5,
       "rotation": 2,
-      "pourquoi": "les sacs de grain montés à dos d'homme et empilés au sud, loin de la trémie"
+      "pourquoi": "les sacs de grain montés à dos d'homme et empilés contre le mur sud, loin de la trappe à sacs où l'on travaille"
     },
     {
       "id": "moulin-etage-sacs-2",
@@ -132,7 +132,7 @@
       "x": 5.5,
       "y": 5.5,
       "rotation": 0,
-      "pourquoi": "une deuxième rangée de sacs derrière la première: le grain de la récolte attend la trémie, assez loin du poste du grenier"
+      "pourquoi": "une deuxième rangée de sacs derrière la première: le grain de la récolte attend d'être redescendu à la trémie des meules, assez loin du poste du grenier"
     },
     {
       "id": "moulin-etage-sacs-5",
@@ -176,5 +176,5 @@
       "to": "moulin-esc-moulin-etage"
     }
   },
-  "pourquoi": "le grain monté en sacs, la trémie au-dessus des meules; le lit de Berthe au coin nord-ouest: le meunier dort au moulin, il entend la meule et la vanne"
+  "pourquoi": "le grain monté en sacs par la trappe, redescendu au rez-de-chaussée pour la trémie des meules (la seule du moulin, sur l'archure); le lit de Berthe au coin nord-ouest: le meunier dort au moulin, il entend la meule et la vanne"
 }

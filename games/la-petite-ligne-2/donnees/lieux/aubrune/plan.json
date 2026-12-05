@@ -44,11 +44,11 @@
         [187, 133],
         [178, 133],
         [178, 130.35],
-        [174, 130.5],
-        [174, 125],
+        [168, 130.72],
+        [168, 125.32],
         [146, 126.5]
       ],
-      "surface_m2": 8785
+      "surface_m2": 8817
     },
     "R": {
       "nom": "La rivière et le bief",
@@ -63,8 +63,8 @@
         [134, 126],
         [142, 126],
         [146, 126.5],
-        [174, 125],
-        [174, 130.5],
+        [168, 125.32],
+        [168, 130.72],
         [178, 130.35],
         [178, 133],
         [187, 133],
@@ -91,7 +91,7 @@
         [36, 156.5],
         [0, 160.5]
       ],
-      "surface_m2": 5351
+      "surface_m2": 5319
     },
     "V": {
       "nom": "La voie jusqu'au poste d'aiguillage",
@@ -691,13 +691,19 @@
   "verrous": {
     "V1": {
       "acte": 2,
-      "x": 174,
-      "y": 127,
+      "x": 167.5,
+      "y": 127.5,
       "obstacle": "le saule couché en travers du chemin de la berge",
       "leve": "Achille le fait débiter le jour de la leçon de pêche (acte 2)",
       "objet": "arbre couché",
       "modele": "willow-fallen",
       "emprise": { "largeur": 5, "profondeur": 1 },
+      "pieds": [
+        {
+          "arete": ["bg", "bw2"],
+          "raison": "le saule en travers de la berge en x 167,5, à l'ouest du potager et de la maison (limite des actes 1 et 2 en x 168, revue 8, N26): sa couronne bute sur le bout de la haie de la berge, et rien de plein n'est à moins de 8 m au nord, donc aucune haie de fermeture ne coupe le jardin; la haie de la berge suffit à fermer l'acte 2 côté jardin (level designer, 2026-12-05)"
+        }
+      ],
       "pas_encore": "Le vieux saule barre le chemin. Pas encore: il faudra une scie, et quelqu'un qui sait par où couper."
     },
     "V2": {
@@ -3045,9 +3051,9 @@
       { "de": [187, 130.03], "a": [187, 133], "voisin": "R", "habillage": "riviere" },
       { "de": [187, 133], "a": [178, 133], "voisin": "R", "habillage": "riviere" },
       { "de": [178, 133], "a": [178, 130.35], "voisin": "R", "habillage": "riviere" },
-      { "de": [178, 130.35], "a": [174, 130.5], "voisin": "R", "habillage": "riviere" },
-      { "de": [174, 130.5], "a": [174, 125], "voisin": "R", "habillage": "riviere" },
-      { "de": [174, 125], "a": [146, 126.5], "voisin": "R", "habillage": "riviere" },
+      { "de": [178, 130.35], "a": [168, 130.72], "voisin": "R", "habillage": "riviere" },
+      { "de": [168, 130.72], "a": [168, 125.32], "voisin": "R", "habillage": "riviere" },
+      { "de": [168, 125.32], "a": [146, 126.5], "voisin": "R", "habillage": "riviere" },
       { "de": [146, 126.5], "a": [146, 100.5], "voisin": "M", "habillage": "cloture" }
     ],
     "R": [
@@ -3059,9 +3065,9 @@
       { "de": [130, 125.5], "a": [134, 126], "voisin": "M", "habillage": "cloture" },
       { "de": [134, 126], "a": [142, 126], "voisin": "M", "habillage": "cloture" },
       { "de": [142, 126], "a": [146, 126.5], "voisin": "M", "habillage": "cloture" },
-      { "de": [146, 126.5], "a": [174, 125], "voisin": "B", "habillage": "haie" },
-      { "de": [174, 125], "a": [174, 130.5], "voisin": "B", "habillage": "haie" },
-      { "de": [174, 130.5], "a": [178, 130.35], "voisin": "B", "habillage": "haie" },
+      { "de": [146, 126.5], "a": [168, 125.32], "voisin": "B", "habillage": "haie" },
+      { "de": [168, 125.32], "a": [168, 130.72], "voisin": "B", "habillage": "haie" },
+      { "de": [168, 130.72], "a": [178, 130.35], "voisin": "B", "habillage": "haie" },
       { "de": [178, 130.35], "a": [178, 133], "voisin": "B", "habillage": "haie" },
       { "de": [178, 133], "a": [187, 133], "voisin": "B", "habillage": "haie" },
       { "de": [187, 133], "a": [187, 130.03], "voisin": "B", "habillage": "haie" },
@@ -8080,6 +8086,50 @@
       "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }]
     },
     {
+      "id": "muret-edicule-n",
+      "type": "muret",
+      "modele": "low-stone-wall",
+      "x": 356.5,
+      "y": 28.5,
+      "rotation": 1,
+      "pourquoi": "muret de moellons du pignon nord de l'édicule de l'escalier du tunnel jusqu'aux arbres, sur la case que la collision fermait déjà (revue 8, N21): l'oeil voit qu'on ne fait pas le tour de l'édicule par le nord",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "muret-edicule-s1",
+      "type": "muret",
+      "modele": "low-stone-wall",
+      "x": 356.5,
+      "y": 32.5,
+      "rotation": 1,
+      "pourquoi": "muret de moellons du pignon sud de l'édicule de l'escalier du tunnel jusqu'au pied du talus (y 35), module 1 sur 3, sur la masse que la collision fermait déjà (revue 8, N21): l'oeil voit qu'on ne contourne pas l'édicule par le gravier et l'herbe du sud",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "muret-edicule-s2",
+      "type": "muret",
+      "modele": "low-stone-wall",
+      "x": 356.5,
+      "y": 33.5,
+      "rotation": 1,
+      "pourquoi": "muret de moellons du pignon sud de l'édicule de l'escalier du tunnel jusqu'au pied du talus (y 35), module 2 sur 3, sur la masse que la collision fermait déjà (revue 8, N21): l'oeil voit qu'on ne contourne pas l'édicule par le gravier et l'herbe du sud",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "muret-edicule-s3",
+      "type": "muret",
+      "modele": "low-stone-wall",
+      "x": 356.5,
+      "y": 34.5,
+      "rotation": 1,
+      "pourquoi": "muret de moellons du pignon sud de l'édicule de l'escalier du tunnel jusqu'au pied du talus (y 35), module 3 sur 3, sur la masse que la collision fermait déjà (revue 8, N21): l'oeil voit qu'on ne contourne pas l'édicule par le gravier et l'herbe du sud",
+      "regarde": null,
+      "acte": 3
+    },
+    {
       "id": "panneau-commande",
       "type": "panneau-d-affichage",
       "modele": "chalk-board",
@@ -11623,7 +11673,7 @@
           "x": 3,
           "y": 4,
           "rotation": 0,
-          "pourquoi": "les meules au milieu de la salle, à l'aplomb de la trémie: l'arbre de la roue entre par le pignon sud"
+          "pourquoi": "les meules au milieu de la salle, leur trémie sur l'archure où l'on vide le grain redescendu du grenier: l'arbre de la roue entre par le pignon sud"
         },
         {
           "id": "moulin-sacs",
@@ -11894,7 +11944,7 @@
           "x": 3.5,
           "y": 6.5,
           "rotation": 2,
-          "pourquoi": "les sacs de grain montés à dos d'homme et empilés au sud, loin de la trémie"
+          "pourquoi": "les sacs de grain montés à dos d'homme et empilés contre le mur sud, loin de la trappe à sacs où l'on travaille"
         },
         {
           "id": "moulin-etage-sacs-2",
@@ -11921,7 +11971,7 @@
           "x": 5.5,
           "y": 5.5,
           "rotation": 0,
-          "pourquoi": "une deuxième rangée de sacs derrière la première: le grain de la récolte attend la trémie, assez loin du poste du grenier"
+          "pourquoi": "une deuxième rangée de sacs derrière la première: le grain de la récolte attend d'être redescendu à la trémie des meules, assez loin du poste du grenier"
         },
         {
           "id": "moulin-etage-sacs-5",
@@ -11967,7 +12017,7 @@
       ],
       "porte": null,
       "escaliers": [{ "x": 0.5, "y": 6.5, "vers": "moulin", "regard": 2 }],
-      "note": "le grain monté en sacs, la trémie au-dessus des meules; le lit de Berthe au coin nord-ouest: le meunier dort au moulin, il entend la meule et la vanne"
+      "note": "le grain monté en sacs par la trappe, redescendu au rez-de-chaussée pour la trémie des meules (la seule du moulin, sur l'archure); le lit de Berthe au coin nord-ouest: le meunier dort au moulin, il entend la meule et la vanne"
     },
     {
       "id": "ferme-logis",

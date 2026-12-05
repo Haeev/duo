@@ -21,6 +21,7 @@ import { fabriquer } from '../outils/lieu/chaine';
 import type { PlanSource } from '../outils/lieu/schema';
 import { chargerContexte, dossierPlan, lirePlan } from '../outils/lieu/source';
 import { dataFiles, gameContent, newSim } from './aides';
+import { walkFromArrival } from './aides-acces';
 
 const ctx = chargerContexte('aubrune');
 /** Modèles du catalogue des décors pris pour l'essai: un fermé et des restes livrés. */
@@ -456,5 +457,62 @@ describe('les douze verrous d’Aubrune, fermés', () => {
       });
     }
     expect(faults).toEqual([]);
+  });
+});
+
+// Revue 8, N26 (2026-12-05): le saule de V1 ferme la berge sans couper le potager des joueurs.
+describe('V1: le saule ferme la berge, le jardin reste d’un seul tenant', () => {
+  const content = gameContent();
+  const place = content.places.aubrune;
+  if (place === undefined) throw new Error('Aubrune absente');
+  const { width } = place.map;
+  const potager = place.map.objects.find((o) => o.id === 'potager');
+  if (potager === undefined) throw new Error('potager absent');
+  const at = (x: number, y: number): number => Math.floor(y) * width + Math.floor(x);
+  const lock = place.map.locks?.v1;
+  if (lock === undefined) throw new Error('verrou v1 absent');
+  const [rect] = lock.rects;
+  if (rect === undefined) throw new Error('emprise de v1 absente');
+  /** Une case de la berge de chaque côté du saule, au milieu de son emprise. */
+  const berge = rect.y + Math.floor(rect.h / 2);
+
+  it('fermé, on ne passe pas d’est en ouest, ni par la berge ni par le jardin; levé, si', () => {
+    const closed = walkFromArrival(content, place, new Set()).cells;
+    expect(closed.has(at(rect.x + rect.w, berge))).toBe(true);
+    expect(closed.has(at(rect.x - 1, berge))).toBe(false);
+    // Le bout de l'Île (bw2) et toute la berge de l'acte 2 au nord-ouest restent fermés.
+    const bw2 = place.map.points.bw2;
+    expect(bw2 === undefined ? true : closed.has(at(bw2.x, bw2.y))).toBe(false);
+    // Rien de l'acte 1 n'est enfermé derrière: allée, poulailler, porte de la maison.
+    for (const id of ['jd', 'jo', 'hd']) {
+      const p = place.map.points[id];
+      expect([id, p !== undefined && closed.has(at(p.x, p.y))]).toEqual([id, true]);
+    }
+    const opened = walkFromArrival(content, place, new Set(['v1'])).cells;
+    expect(opened.has(at(rect.x - 1, berge))).toBe(true);
+    expect(opened.has(at(rect.x, berge))).toBe(true);
+  });
+
+  it('les 24 cases du potager sont atteintes à pied, verrous fermés, sans haie ni mur dessus', () => {
+    const def = content.props[potager.type];
+    expect(def?.size).toEqual({ w: 6, h: 4 });
+    const closed = walkFromArrival(content, place, new Set()).cells;
+    const left = potager.x - 3;
+    const top = potager.y - 2;
+    const unreached: string[] = [];
+    for (let cy = 0; cy < 4; cy++)
+      for (let cx = 0; cx < 6; cx++) {
+        // Une case de terre (1 m) chevauche deux rangs de la grille de marche: l'un suffit.
+        const x = left + cx + 0.5;
+        const ys = [top + cy + 0.25, top + cy + 0.75];
+        if (!ys.some((y) => closed.has(at(x, y))))
+          unreached.push(`${String(x)},${String(top + cy + 0.5)}`);
+      }
+    expect(unreached).toEqual([]);
+    // Aucun plein de la carte (haie de lisière, mur) sur la terre ni sur l'allée devant la façade.
+    const overlaps = place.map.blocked.filter(
+      (r) => r.x < left + 6 && r.x + r.w > left && r.y < top + 4 && r.y + r.h > top - 1,
+    );
+    expect(overlaps).toEqual([]);
   });
 });
