@@ -56,10 +56,13 @@ world.common.chest = 18_350;
 me.toolbar = me.toolbar.map(() => null);
 if (me.bag !== null) me.bag.slots = me.bag.slots.map(() => null);
 const rosalie = world.places.aubrune?.villagers.rosalie?.body;
-if (rosalie !== undefined) {
+/** Rosalie marche encore vers son guichet: le joueur la suit, sinon l'écran se ferme (hors de portée). */
+function stayNearRosalie(): void {
+  if (rosalie === undefined) return;
   me.body.x = rosalie.x + 0.8;
   me.body.y = rosalie.y;
 }
+stayNearRosalie();
 const lines = orderView(content, world, 'aubrune')?.lines ?? [];
 const queue: { player: PlayerIndex; intent: Intent }[] = [];
 if (state !== 'vide') {
@@ -115,6 +118,7 @@ for (const listener of listeners) listener(opened);
 
 let last = performance.now();
 function loop(t: number): void {
+  stayNearRosalie();
   step(sim, idle(), queue.splice(0));
   for (const event of sim.events) for (const listener of listeners) listener(event);
   ui.frame(Math.min(0.25, (t - last) / 1000));
