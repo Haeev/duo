@@ -327,6 +327,8 @@ function fillEverything(sim: Sim): void {
     harvest: { work: 1, back: null },
     field: { cells: [], work: null },
     shelter: { feed: 3, nest: [], animals: [], nextId: 0, day: 1 },
+    wait: [612, null],
+    feed: { days: [1, 0], ticks: [40, 0] },
   };
   place.ground.push({ id: 900, stack: { item: 'planche', count: 2 }, x: 3, y: 4 });
   place.nextGroundId = 901;

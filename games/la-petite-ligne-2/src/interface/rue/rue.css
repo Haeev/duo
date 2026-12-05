@@ -1,0 +1,98 @@
+/*
+ * Carte de lecture, vitrine et compte à rebours des briques de la rue. Jetons du thème
+ * (`--paper`, `--ink`...): le thème sombre de `encre/encre.css` s'applique sans rien de plus.
+ * Petits panneaux opaques, sans flou ni transparence (coût par pixel du PC de référence).
+ */
+.lpl-ui .lpl-street-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+.lpl-ui .lpl-street-card {
+  pointer-events: auto;
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 4rem);
+  overflow: auto;
+  padding: 1.25rem 1.5rem 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 0.1875rem solid var(--ink);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-3);
+}
+.lpl-ui .lpl-street-card--window {
+  width: min(36rem, calc(100vw - 2rem));
+}
+.lpl-ui .lpl-street-card h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+.lpl-ui .lpl-street-card__text {
+  margin: 0 0 0.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+.lpl-ui .lpl-street-card__noted,
+.lpl-ui .lpl-street-card__closed {
+  margin: 0 0 0.75rem;
+  font-style: italic;
+}
+.lpl-ui .lpl-street-rows {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+.lpl-ui .lpl-street-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  border: 0.125rem solid transparent;
+  border-radius: 0.625rem;
+}
+.lpl-ui .lpl-street-row--on {
+  border-color: var(--ink);
+  background: var(--paper-raised);
+}
+.lpl-ui .lpl-street-row__name {
+  flex: 1 1 auto;
+  font-weight: 700;
+}
+.lpl-ui .lpl-street-tag {
+  font-size: 0.8125rem;
+  padding: 0 0.375rem;
+  border: 0.0625rem solid var(--ink);
+  border-radius: 0.5rem;
+}
+.lpl-ui .lpl-street-tag--mine {
+  background: var(--paper-sunken);
+}
+.lpl-ui .lpl-street-keys {
+  margin: 0;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 0.875rem;
+}
+.lpl-ui .lpl-street-wait {
+  position: absolute;
+  left: 50%;
+  bottom: 6.5rem;
+  translate: -50% 0;
+  z-index: 30;
+  padding: 0.375rem 0.875rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 0.125rem solid var(--ink);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  pointer-events: none;
+}

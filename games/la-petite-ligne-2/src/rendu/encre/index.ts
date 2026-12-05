@@ -260,6 +260,8 @@ export class InkKit {
   private readonly noise: DataTexture;
   /** Atlas des façades peintes (ADR 0027): peint au premier lieu qui a des immeubles. */
   private facades: DataTexture | null = null;
+  /** Noms peints de l'atlas en cours (rangée des gares): un autre lieu, d'autres noms, repeint. */
+  private facadeSigns = '';
   /** Heure du jeu pour les cadrans peints (x: minutes depuis minuit), partagée par les façades. */
   private readonly clock = new Vector4();
   private readonly pass: InkPass;
@@ -433,10 +435,17 @@ export class InkKit {
 
   /**
    * Matériau des façades peintes des immeubles de ville (ADR 0027): un programme à lui, compilé
-   * seulement dans un lieu qui en a. L'atlas se peint au premier appel et sert ensuite à tous.
+   * seulement dans un lieu qui en a. L'atlas se peint au premier appel et sert ensuite à tous;
+   * il se repeint si le lieu nomme d'autres gares (`signs`, la rangée des noms peints).
    */
-  facadeMaterial(): InkMaterial {
-    this.facades ??= createFacadeAtlas();
+  facadeMaterial(signs: readonly string[] = []): InkMaterial {
+    const key = signs.join('|');
+    if (this.facades !== null && key !== this.facadeSigns) {
+      this.facades.dispose();
+      this.facades = null;
+    }
+    this.facadeSigns = key;
+    this.facades ??= createFacadeAtlas(signs);
     return new InkMaterial(
       this.uniforms,
       { variant: 'facade' },

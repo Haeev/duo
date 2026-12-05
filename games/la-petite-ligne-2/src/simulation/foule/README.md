@@ -10,11 +10,12 @@ Les passants d'une ville: une fonction pure de l'heure, de la graine de la parti
 
 1. Lieu fabriqué depuis un plan: copier `donnees/_gabarits/foule.jsonc` en `donnees-src/lieux/<lieu>/foule.json` (sans les commentaires). Autre lieu: `pnpm nouveau foule foule <lieu>` écrit `donnees/lieux/<lieu>/foule.json`.
 2. Une zone de densité par quartier: repères `{ minute, density }` (pointes, midi, soirée, nuit), en boucle sur minuit.
-3. Un couloir par flux: des nœuds du graphe du plan (`graph` de `carte.json`), une largeur, des passants par sens, la raison de chaque bout (porte, arrêt, quai, bord), un `pourquoi`.
-4. Le long d'une rue: `roadway` (chaussée, par tronçon si besoin), `sidewalk` si un arbre prend le trottoir, `sides` si un seul trottoir est libre.
-5. Facultatif: `kinds` (types et allures), `windows` (vitrines), `stops` (arrêt de tram ou quai à un bout).
-6. `pnpm lieu <lieu>`: le contrôle nomme un nœud absent, un type inconnu, une vitrine hors du couloir, un trottoir dans un mur ou sur une voie.
-7. Regarder: `pnpm atelier voir <lieu> --vue libre --cible x,y --largeur 28 --heure 08:00`.
-8. Tests: `pnpm exec vitest run tests/foule.test.ts tests/foule-ville.test.ts`.
+3. Un couloir par flux: des noms de nœuds du graphe du plan (`graph` de `carte.json`), jamais de coordonnées; entre deux nœuds voisins du fichier, le couloir suit l'arête du plan ou son plus court chemin. Une largeur (elle borne la bande sur une place), des passants par sens, la raison de chaque bout (porte, arrêt, quai, bord), un `pourquoi`.
+4. Les trottoirs se lisent de la carte à chaque fabrication et à chaque chargement (`carte.ts`, `trottoirs.ts`): la bordure où la chaussée finit, la façade, l'autre chaussée, les meubles solides (arbre, banc) qu'on laisse de côté. `sides` (pour tout le couloir ou par tronçon) choisit le trottoir quand un seul est libre. `roadway` et `sidewalk` n'imposent une chaussée que sur une carte sans terrain (essais).
+5. Rails: une voie de tram noyée dans la chaussée se traverse sur une arête piétonne du plan posée sur la chaussée (le passage piéton), jamais en la longeant; une voie ferrée (rail posé sur le ballast, nature `voie`) jamais.
+6. Facultatif: `kinds` (types et allures), `windows` (vitrines), `stops` (arrêt de tram ou quai à un bout). Chaque bout sans porte a ses places (attente, départ, arrivée), réparties entre les couloirs qui y finissent (chacun ses places, prises par numéro de départ).
+7. `pnpm lieu <lieu>`: le contrôle nomme le couloir et le tronçon: nœud absent, tronçon sans chemin, aucun trottoir libre d'un côté, file dans un mur, un meuble, sur une voie ferrée ou le long d'une voie de tram hors d'un passage.
+8. Regarder: `pnpm atelier voir <lieu> --vue libre --cible x,y --largeur 28 --heure 08:00`.
+9. Tests: `pnpm exec vitest run tests/foule.test.ts tests/foule-ville.test.ts`.
 
-Couloirs à trottoirs: `trottoirs.ts` (chaque passant suit sa file, tourne aux coins sur elle, change de file en biais, sort d'une porte par son seuil). Plafond: le rendu cherche jusqu'à `gatherLimit` passants dans la vue et dessine les `cap` plus proches du milieu.
+Couloirs à trottoirs: `trottoirs.ts` (chaque passant suit sa file, tourne aux coins sur elle, change de file en biais, sort d'une porte par son seuil; sa place dans la file et aux bouts suit son numéro de départ). Le rendu écarte en plus chaque passant en marche de ceux qui sont sur sa ligne (`rendu/foule/evitement.ts`, `crowdSpacing`). Plafond: le rendu cherche jusqu'à `gatherLimit` passants dans la vue et dessine les `cap` plus proches du milieu.

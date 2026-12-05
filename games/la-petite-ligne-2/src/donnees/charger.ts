@@ -56,6 +56,7 @@ import { RailVehicleSchema, type RailVehicleDef } from './schemas/vehicule';
 import { RailRaceSchema, type RailRaceDef } from './schemas/course';
 import { CrowdSchema, type CrowdDef } from './schemas/foule';
 import { crowdProblems } from './valider-foule';
+import { crowdSolids, type CrowdBox, type CrowdPropSize } from '../simulation/foule/carte';
 import {
   CafeGameSchema,
   CafeLinesSchema,
@@ -80,6 +81,14 @@ import { validateGestures } from './valider-gestes';
 type ById<T> = Readonly<Record<string, T>>;
 
 /** Un lieu: un dossier autonome branché sur le socle commun. */
+/** Taille et solidité d'un meuble, pour la foule. */
+function propSize(props: ById<PropDef>): (type: string) => CrowdPropSize | undefined {
+  return (type) => {
+    const prop = props[type];
+    return prop === undefined ? undefined : { w: prop.size.w, h: prop.size.h, solid: prop.solid };
+  };
+}
+
 export interface PlaceContent {
   readonly def: PlaceDef;
   /** La carte, intérieurs fusionnés (`withInteriors`): une seule grille pour tout le moteur. */
@@ -110,6 +119,8 @@ export interface PlaceContent {
   readonly requests: RequestContent | null;
   /** Foule d'ambiance (`foule.json`, ADR 0026), `null` sans foule: rien n'est dessiné ni calculé. */
   readonly crowd: CrowdDef | null;
+  /** Emprises des meubles solides de la carte, que la foule contourne (vide sans foule). */
+  readonly crowdSolids: readonly CrowdBox[];
 }
 
 /** Les règles du tirage d'un lieu et ses demandes, dans l'ordre des noms de fichiers. */
@@ -290,7 +301,8 @@ export function loadContent(files: Files): Content {
       problems.push(`${base}: tables de commande ou lettres sans guichet (commande.json)`);
     const crowdPath = `${base}/foule.json`;
     const crowd = crowdPath in files ? parse(CrowdSchema, files, crowdPath, problems) : null;
-    if (crowd !== null && map !== null) problems.push(...crowdProblems(crowdPath, map, crowd));
+    if (crowd !== null && map !== null && def === null)
+      problems.push(...crowdProblems(crowdPath, map, crowd, crowdSolids(map, propSize(props))));
     if (def === null || map === null) continue;
     // Un point ou une porte d'intérieur qui porterait le nom d'un autre l'écraserait à la fusion.
     const seen = new Set([...Object.keys(map.points), ...Object.keys(map.doors ?? {})]);
@@ -305,11 +317,15 @@ export function loadContent(files: Files): Content {
       problems.push(
         `${path}: l'identifiant « ${def.id} » doit être le nom du dossier « ${folder} »`,
       );
+    const placeMap = withInheritedPresence(
+      withSillObjects(withInteriors(map, interiors), props, DOORS.prop, DOORS.width),
+    );
+    // Les meubles solides que la foule contourne, lus une fois (contrôle et passants).
+    const solids = crowd === null ? [] : crowdSolids(placeMap, propSize(props));
+    if (crowd !== null) problems.push(...crowdProblems(crowdPath, placeMap, crowd, solids));
     places[def.id] = {
       def,
-      map: withInheritedPresence(
-        withSillObjects(withInteriors(map, interiors), props, DOORS.prop, DOORS.width),
-      ),
+      map: placeMap,
       interiors,
       villagers,
       dialogues,
@@ -324,6 +340,7 @@ export function loadContent(files: Files): Content {
       orders: desk === null ? null : { desk, tables, letters },
       requests: requestSettings === null ? null : { settings: requestSettings, list: requestList },
       crowd,
+      crowdSolids: solids,
     };
   }
 

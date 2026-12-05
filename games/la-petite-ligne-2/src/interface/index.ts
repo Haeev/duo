@@ -14,6 +14,7 @@ import { formatEuros } from '../simulation/sac/argent';
 import { createShopScreen } from './boutique/ecran';
 import { createWorkshopScreen } from './atelier/ecran';
 import { createOrderScreen } from './commande/ecran';
+import { createStreetScreen } from './rue/ecran';
 import { ORDER_REFUSALS, ORDER_TEXTS } from './commande/textes';
 import { shopRefusalText } from './boutique/textes';
 import { createNotebook, type NotebookExtras } from './carnet';
@@ -328,6 +329,16 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     (player) => nameOf(player),
     keysOf,
   );
+  // Briques de la rue: carte de lecture, vitrine, compte à rebours de l'attente.
+  const street = createStreetScreen(
+    layer,
+    view.content,
+    send,
+    keyLabel,
+    UI_TUNING.openGuardMs,
+    (player) => nameOf(player),
+    keysOf,
+  );
   layer.dataset.motion = reduced() ? 'reduced' : 'full';
   const playerColors = options.playerColors ?? EDITOR_SETTINGS.fallbackAccents;
   const editor = createCharacterEditor(layer, {
@@ -417,6 +428,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     const shownInNotebook = notebook.onEvent(event, me);
     const vehicleNotice = vehicleGauge.onEvent(event, me, now);
     if (vehicleNotice !== null) hud.notice(now, 'train', vehicleNotice);
+    const streetNotice = street.onEvent(event, me, now);
+    if (streetNotice !== null) hud.notice(now, 'info', streetNotice);
     switch (event.type) {
       case 'refused':
         if (event.player === me) dialogue.unlock();
@@ -688,6 +701,13 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'order_opened':
       case 'order_delivered':
       case 'mail_taken':
+      case 'read_opened':
+      case 'listened':
+      case 'fed':
+      case 'wait_started':
+      case 'wait_ended':
+      case 'browse_opened':
+      case 'wish_noted':
         break;
     }
   }
@@ -856,6 +876,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     else if (workshop.isOpen()) used = workshop.key(raw.code, now);
     else if (orderScreen.isOpen()) used = orderScreen.key(raw.code, now);
     else if (worksite.isOpen()) used = worksite.key(raw.code, now);
+    else if (street.isOpen()) used = street.key(raw.code, now);
     else if (notebook.isOpen()) used = notebook.key(raw.code, raw.shiftKey, now);
     else if (sceneLine.key(raw.code, now)) used = true;
     else if (pad.is('glance', raw.code) && !raw.repeat) {
@@ -883,6 +904,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     workshop.isOpen() ||
     orderScreen.isOpen() ||
     worksite.isOpen() ||
+    street.isOpen() ||
     notebook.isOpen() ||
     kitchen.isOpen() ||
     stage.isOpen() ||
@@ -947,6 +969,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       workshop.frame(world, me, now);
       orderScreen.frame(world, me, now);
       worksite.frame(world, me, now);
+      street.frame(world, me);
       kitchen.frame(dtMs);
       stage.frame(dtMs);
       deco.frame();
@@ -955,7 +978,11 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       sceneOverlay.frame(world, me, now);
       sceneLine.frame(world, me, now, dtMs);
       const shopOpen =
-        shop.isOpen() || workshop.isOpen() || orderScreen.isOpen() || worksite.isOpen();
+        shop.isOpen() ||
+        workshop.isOpen() ||
+        orderScreen.isOpen() ||
+        worksite.isOpen() ||
+        street.isOpen();
       const menu =
         notebook.isOpen() ||
         dialogue.isOpen() ||
@@ -1006,6 +1033,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         workshop.isOpen() ||
         orderScreen.isOpen() ||
         worksite.isOpen() ||
+        street.isOpen() ||
         kitchen.isOpen() ||
         stage.isOpen() ||
         deco.isOpen() ||
@@ -1048,6 +1076,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       workshop.dispose();
       orderScreen.dispose();
       worksite.dispose();
+      street.dispose();
       editor.dispose();
       kitchen.dispose();
       stage.dispose();

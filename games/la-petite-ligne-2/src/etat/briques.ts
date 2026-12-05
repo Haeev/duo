@@ -8,6 +8,7 @@ import type { Brick } from '../donnees/schemas/briques';
 import { StackSchema } from './joueur';
 import { FieldStateSchema, HarvestStateSchema } from '../donnees/schemas/recolte-briques';
 import { ShelterStateSchema } from '../donnees/schemas/elevage';
+import { FeedStateSchema, WaitStateSchema } from '../donnees/schemas/rue-briques';
 
 const Seat = v.nullable(PlayerIndexSchema);
 
@@ -27,6 +28,9 @@ export const BrickStatesSchema = v.strictObject({
   field: v.exactOptional(FieldStateSchema),
   /** Abri de la basse-cour (`donnees/schemas/elevage.ts`). */
   shelter: v.exactOptional(ShelterStateSchema),
+  /** Briques de la rue (`donnees/schemas/rue-briques.ts`): qui attend, qui a nourri et quand. */
+  wait: v.exactOptional(WaitStateSchema),
+  feed: v.exactOptional(FeedStateSchema),
 });
 export type BrickStates = v.InferOutput<typeof BrickStatesSchema>;
 
@@ -62,7 +66,16 @@ export function initialBrickStates(bricks: readonly Brick[]): BrickStates {
       case 'worksite':
       case 'barrier':
       case 'skittles':
+      case 'read':
+      case 'listen':
+      case 'browse':
         // Sans mémoire dans le meuble (une partie de quilles vit à côté du monde).
+        break;
+      case 'wait':
+        states.wait = [null, null];
+        break;
+      case 'feed':
+        states.feed = { days: [0, 0], ticks: [0, 0] };
         break;
       case 'harvest':
         states.harvest = { work: 0, back: null };

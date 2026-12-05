@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "boite-aux-lettres-de-ville",
+  "name": "Boîte aux lettres",
+  "model": "pillar-letter-box",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Boîte aux lettres jaune sur pied, à l'angle d'une place ou d'une rue de ville, fente vers le trottoir (façade de la fiche).",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

@@ -45,6 +45,18 @@ Une fiche par meuble (`<id>.json`, gabarit `donnees/_gabarits/meuble.jsonc`, rec
 2. Hauteur et avancée de l'assise au rendu, dans cet ordre: `height` et `front` de la brique (m, facultatifs), puis l'assise mesurée du modèle (`seat` de `decors.json`), puis le dessus du modèle et sa mi-profondeur. Un tabouret ou un banc sans réglage s'assoit donc sur son dessus, au milieu.
 3. Test court: `tests/rendu/personnages.test.ts` (« assise sur le meuble »).
 
+## Un élément de rue (lire, écouter, nourrir, attendre, regarder une vitrine)
+
+1. `pnpm nouveau meuble colonne-du-marche`, puis remplace `bricks` par une brique de la rue (exemples commentés dans `_gabarits/meuble.jsonc`).
+2. Lire: `title`, `texts` (au moins 7 variantes pour un élément de ville, 12-densite.md CA-H25), `rotation` (`day`, `week`, `season`), `notebook` facultatif (fait inscrit au carnet commun).
+3. Écouter: `entry` est un air du carnet (`commun/carnet/`, source `tune`), `hours` ses heures ou `null`.
+4. Nourrir: `accepts` (objets donnés), `clip` et `seconds` du geste (un clip qui a son retour dans `commun/gestes/retours/`), `flock` (groupe animé), `bond` facultatif.
+5. Attendre: `what` (« la rame »), passages toutes les `every` minutes de `from` à `to`; ajoute `{ "brick": "sit", ... }` après elle pour un banc d'abri.
+6. Vitrine: `shop` est un commerce du lieu où la vitrine est posée (le validateur le vérifie).
+7. Pose-la par l'Atelier (`pnpm atelier poser`), avec son `pourquoi`; aucune ligne de code.
+8. Ce qui paie dans la rue passe par `streetEarn` (`src/simulation/rue/gains.ts`): 10 € par jour pour le duo, tous éléments confondus.
+9. Test court: `tests/briques-rue.test.ts` (cinq meubles factices tirés du gabarit, joués à deux, en réseau, sauvegardés).
+
 ## Ajouter un meuble obtenable (fabriqué, acheté ou reçu, puis posé chez soi)
 
 1. `pnpm nouveau meuble-obtenable pouf-bleu` crée `commun/meubles/pouf-bleu.json` (le meuble posé) et `commun/objets/pouf-bleu.json` (l'objet du sac, dont le champ `prop` nomme la fiche). Gabarits commentés: `_gabarits/meuble-obtenable/`.

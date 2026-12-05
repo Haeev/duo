@@ -1,0 +1,136 @@
+# Mobilier de ville (Hautefonte et toute ville à venir): gabarits des modèles encrés.
+#
+# Construire: bash games/la-petite-ligne-2/assets-src/decors/mobilier-ville/construire.sh
+# Recette d'ajout: README.md du dossier.
+#
+# Repère de chaque modèle: x vers l'est, y vers le haut, z vers le sud (la façade d'une fiche de
+# meuble), en mètres; origine au pied, au milieu de l'emprise. Chaque entrée:
+#   id       nœud du GLB, cité par le champ `model` d'une fiche de meuble (anglais, traits d'union)
+#   sorte    forme (une branche de `ville.py`)
+#   graine   tremblé des morceaux (fixe: la même forme à chaque construction)
+#   cases    emprise de la fiche (largeur est-ouest, profondeur nord-sud, en cases de 1 m): le
+#            contrôle refuse un modèle qui en sort
+#   budget   triangles au plus (PC de référence: compter les exemplaires visibles d'un cadre)
+#   lumiere  pour ce qui éclaire: rayon de la flaque (m), `force`, `couleur` (une seule lampe)
+#   assise   pour un siège: hauteur du dessus de l'assise et bord avant (m)
+#   pourquoi sa raison d'être, telle qu'on la lit au manifeste
+
+[teintes]
+# Nuancier de la bible pour Hautefonte (bible-artistique.md, « pierre blonde, brique, zinc, fonte
+# verte, pavés gris; accents des stores rouges et des enseignes moutarde »).
+fonte = ["#2F4A3C", "#3A5A49"]
+fonte_claire = ["#5E8A72"]
+fer = ["#33373B", "#45494E"]
+pierre = ["#D8D3C7", "#CFC8B8"]
+pierre_blonde = ["#EADDBE"]
+moutarde = ["#D4A33E"]
+rouge_store = ["#C5443D"]
+creme = ["#F2E8D2"]
+affiches = ["#EADDBE", "#C5443D", "#F2C55C", "#5F7B88", "#F4EAD2", "#3F6453", "#D98E4A", "#E9E2CF"]
+verre = ["#9FB8BF"]
+glace = ["#94AEB8"]
+vitre_sombre = ["#566E7C"]
+verre_lampe = ["#EFE2B4"]
+bois_lattes = ["#8A5A3A", "#7C5034"]
+bois_sombre = ["#4F3B2E"]
+laque = ["#2A2C2E", "#363A3D"]
+cuir = ["#5A3A2A"]
+robe_baie = ["#6B4A33", "#5C3F2B"]
+crin = ["#2E241D"]
+compagnie = ["#2F5B4A", "#3A6B58"]
+compagnie_bas = ["#1F3A30"]
+toit_tram = ["#8C99A3"]
+jaune_poste = ["#E8B830", "#D9A824"]
+ardoise = ["#3A3C3E"]
+eau = ["#6E97A3"]
+
+[[modeles]]
+id = "advertising-column"
+sorte = "colonne-affiches"
+graine = 3101
+cases = [1, 1]
+budget = 360
+pourquoi = "colonne d'affiches de 3,5 m à toit en dôme (fonte verte, affiches tout autour): elle se lit de loin, de n'importe quel côté, aux carrefours et à la sortie du porche"
+
+[[modeles]]
+id = "triple-candelabra"
+sorte = "candelabre"
+graine = 3103
+cases = [1, 1]
+budget = 480
+lumiere = { rayon = 7.0 }
+pourquoi = "candélabre de place à trois lanternes (4,2 m): les trois verres comptent pour une seule lampe, une flaque plus large que celle d'un réverbère de rue"
+
+[[modeles]]
+id = "hackney-cab"
+sorte = "fiacre"
+graine = 3107
+cases = [2, 6]
+budget = 1100
+pourquoi = "fiacre à l'arrêt et son cheval (attelé, tête au sud): la station du terre-plein attend les voyageurs du porche; la bouche du cheval est au bout sud de l'emprise (z 2,6 m), là où l'on tendra le picotin"
+
+[[modeles]]
+id = "tram-shelter"
+sorte = "abri-tram"
+graine = 3109
+cases = [3, 2]
+budget = 560
+pourquoi = "abri de tram en fonte et verre (3 x 1,5 m, 2,7 m): toit de verre en pente vers l'arrière, fond vitré, banc dessous et horaires au flanc; on attend au sec, face à la voie (sud)"
+
+[[modeles]]
+id = "tram-motor-car"
+sorte = "tram"
+motrice = true
+graine = 3113
+cases = [8, 3]
+budget = 900
+pourquoi = "motrice de tram à l'arrêt de la Compagnie (7,8 m, 2,2 m de large): vert Compagnie, filet moutarde, vitres allumées la nuit, phare au bout ouest, perche au toit penchée vers l'est; posée le long de sa voie (x), statique en attendant le tram qui roule"
+
+[[modeles]]
+id = "tram-trailer"
+sorte = "tram"
+graine = 3117
+cases = [8, 3]
+budget = 800
+pourquoi = "remorque de tram (7,8 m), attelée à l'est de sa motrice: la rame de deux caisses d'un arrêt de ville"
+
+[[modeles]]
+id = "city-bench"
+sorte = "banc-ville"
+graine = 3119
+cases = [2, 1]
+budget = 300
+assise = { hauteur = 0.45, avant = 0.2 }
+pourquoi = "banc de ville (1,9 m): deux pieds de fonte verte, assise et dossier de lattes; on s'y assoit face au sud"
+
+[[modeles]]
+id = "drinking-fountain"
+sorte = "fontaine"
+graine = 3121
+cases = [2, 2]
+budget = 520
+pourquoi = "fontaine à boire de la ville (2,6 m), forme du studio: vasque octogonale de pierre, colonne de fonte à quatre becs et gobelets enchaînés, lanterne à côtes et pomme de pin; on y boit en sortant du train"
+
+[[modeles]]
+id = "tree-grate"
+sorte = "grille-arbre"
+graine = 3123
+cases = [2, 2]
+budget = 160
+pourquoi = "grille d'arbre en fonte (1,6 m de côté, à fleur du pavé): cadre, couronne autour du tronc et rayons; elle dit que l'arbre est planté par la ville"
+
+[[modeles]]
+id = "storm-drain"
+sorte = "bouche-egout"
+graine = 3127
+cases = [1, 1]
+budget = 60
+pourquoi = "bouche d'égout du caniveau: avaloir dans la bordure (fente sombre) et grille de fonte au fil d'eau; posée contre la bordure du trottoir, la fente côté chaussée (sud)"
+
+[[modeles]]
+id = "pillar-letter-box"
+sorte = "boite-jaune"
+graine = 3131
+cases = [1, 1]
+budget = 200
+pourquoi = "boîte aux lettres jaune sur pied (1,45 m): la fente regarde le trottoir (sud), la plaque des levées au-dessus; on la voit de loin, à l'angle des places"

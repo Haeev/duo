@@ -20,7 +20,9 @@
   {"id": "tilleul-terre-plein-so", "type": "tilleul", "x": 112.5, "y": 90.5, "pourquoi": "tilleul en grille du terre-plein (six, aux angles et au milieu des grands côtés), à 8,5 m de l'axe du porche qu'il laisse libre; il ombrage les bancs. Angle sud-ouest, au débouché de la rue de la Lampisterie: le premier arbre que l'on voit en remontant vers la gare"},
   {"id": "tilleul-terre-plein-se", "type": "tilleul", "x": 129.5, "y": 90.5, "pourquoi": "tilleul en grille du terre-plein (six, aux angles et au milieu des grands côtés), à 8,5 m de l'axe du porche qu'il laisse libre; il ombrage les bancs. Angle sud-est, au nord de la rue des Voyageurs"}
  ],
- "ressources": [],
+ "ressources": [
+  {"id": "fouille-ballast-heurtoirs", "nature": "fouille", "x": 216.5, "y": 22.5, "noeud": "quai-9-e", "acte": 1, "fiche": "fouille-ballast", "pourquoi": "au bout est du quai 9, au pied des heurtoirs des voies 10 et 11: le ballast déborde sur la dalle et garde ce qui tombe des rames (clou de voie daté, bouton de livrée, jeton de cantine: la fiche du ballast d'Aubrune). Le seul FAIRE du bout du quai, où le plan mesurait le plus grand vide du hall et des quais (39 m)"}
+ ],
  "type_ressource": {"fouille": "point-de-fouille", "bois": "branches"},
  "peche_lieu": []
 }

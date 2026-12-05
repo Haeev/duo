@@ -158,8 +158,50 @@ export const CITY_SETTINGS = {
   roofInkShare: 0.3,
   /** Part des fenêtres allumées en pleine nuit (elles s'allument une à une avec l'ambiance). */
   litShare: 0.55,
-  /** Atlas peint: côté d'une case (points), une colonne par variante, six rangées. */
+  /** Atlas peint: côté d'une case (points), une colonne par variante, une rangée par sorte de case. */
   atlas: { cell: 320 },
+  /**
+   * Façade de gare (rez-de-chaussée `gare` du gabarit): arcades vitrées en plein cintre, porche
+   * vitré à la travée de la porte, étages à hautes baies sans balcons (rangées de l'atlas), et
+   * deux volumes devant la porte.
+   * - `fronton`: au-dessus de la corniche, centré sur la porte, large de `width` m: un attique
+   *   (hauteur, m) qui porte le nom peint de la gare (`enseigne` du gabarit) sur un bandeau
+   *   sombre, puis un fronton triangulaire (hauteur) à horloge (rayon en part de la hauteur,
+   *   centre en part de la hauteur). Épaisseur en pierre derrière (m). Sans enseigne: pas de
+   *   fronton (une aile de gare n'a pas d'horloge à elle).
+   * - `marquise`: auvent de fer et de verre en saillie devant le porche (largeur en travées,
+   *   avancée, hauteur du dessous, épaisseur du verre et des fers, fers à vitrage, lambrequin,
+   *   deux colonnes de fonte devant).
+   * - `sign`: bandeau et lettres du nom, peints dans l'atlas (une colonne par nom du lieu, le nom
+   *   rangé en `strips` bandes d'une case).
+   */
+  station: {
+    fronton: {
+      width: 10,
+      attic: 2.3,
+      pediment: 2.8,
+      depth: 0.7,
+      dial: { radius: 0.3, center: 0.4 },
+      band: { margin: 0.55, inset: 0.4 },
+      course: 0.5,
+      trim: '#F2E8D2',
+    },
+    marquise: {
+      bays: 1.6,
+      depth: 3.2,
+      under: 3.25,
+      glass: '#A9C1C7',
+      iron: '#2F4A3C',
+      thickness: 0.08,
+      beam: 0.18,
+      /** Écart des fers à vitrage (m), hauteur et teinte du lambrequin. */
+      rib: 0.75,
+      valance: 0.34,
+      valanceColor: '#D4A33E',
+      column: 0.12,
+    },
+    sign: { band: '#2F3B36', letters: '#F2E4C4', strips: 4 },
+  },
 } as const;
 
 /**
@@ -211,18 +253,34 @@ export type CitySettings = typeof CITY_SETTINGS;
 
 /**
  * Rangées de l'atlas: vitrine, porte, étage courant, premier étage (balcon filant), puis le
- * rez-de-chaussée d'un édifice: grande baie, porte monumentale.
+ * rez-de-chaussée d'un édifice: grande baie, porte monumentale; puis la gare: arcade vitrée,
+ * porche, étage de gare (hautes baies sans balcons), et le nom peint d'une gare (`sign`: une
+ * colonne par nom du lieu, pas par variante).
  */
-export const FACADE_ROWS = { shop: 0, entry: 1, floor: 2, balcony: 3, hall: 4, portal: 5 } as const;
-export const FACADE_ROW_COUNT = 6;
+export const FACADE_ROWS = {
+  shop: 0,
+  entry: 1,
+  floor: 2,
+  balcony: 3,
+  hall: 4,
+  portal: 5,
+  arcade: 6,
+  porch: 7,
+  station: 8,
+  sign: 9,
+} as const;
+export const FACADE_ROW_COUNT = 10;
 
 /**
  * Natures peintes par le programme des façades autres qu'un lot de façade (premier nombre de
- * `aFacade`, négatif): pan de zinc, dalle de gravillon, face d'une tour à cadran. Ajouté à la
- * colonne d'un lot: rez-de-chaussée d'édifice.
+ * `aFacade`, négatif): pan de zinc, dalle de gravillon, face d'une tour à cadran, aplat, fronton
+ * de gare (attique au nom peint et horloge). Ajouté à la colonne d'un lot: rez-de-chaussée
+ * d'édifice.
  */
-export const PAINTED_KIND = { zinc: -1, gravel: -2, tower: -3, plain: -4 } as const;
+export const PAINTED_KIND = { zinc: -1, gravel: -2, tower: -3, plain: -4, fronton: -5 } as const;
 export const EDIFICE_SHIFT = 16;
+/** Ajouté à la colonne d'un lot: façade de gare (au-delà de celui d'un édifice). */
+export const STATION_SHIFT = 32;
 
 /** Ordre des variantes dans l'atlas (une colonne chacune). */
 export const FACADE_ORDER: readonly FacadeStyle[] = Object.keys(FACADE_LOOKS) as FacadeStyle[];

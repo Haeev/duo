@@ -14,6 +14,7 @@ import * as v from 'valibot';
 import { CountSchema, FiniteSchema, IdSchema, IntSchema, NeedIdSchema } from './communs';
 import { HARVEST_BRICK_SCHEMAS } from './recolte-briques';
 import { SHELTER_BRICK_SCHEMAS } from './elevage';
+import { STREET_BRICK_SCHEMAS } from './rue-briques';
 import { CRAFT_SERVICES, CRAFT_STATIONS } from './plan';
 
 export const TOOL_KINDS = ['axe', 'spade', 'can', 'rod', 'net', 'hammer', 'camera'] as const;
@@ -124,6 +125,8 @@ export const BRICK_SCHEMAS = [
   ...HARVEST_BRICK_SCHEMAS,
   /** Abri de la basse-cour (`elevage.ts`). */
   ...SHELTER_BRICK_SCHEMAS,
+  /** Briques de la rue: lire, écouter, nourrir, attendre, regarder une vitrine (`rue-briques.ts`). */
+  ...STREET_BRICK_SCHEMAS,
   /** Atelier: fabriquer sur plans, améliorer, réparer ou affûter un outil (`simulation/fabrication/`). */
   v.strictObject({
     brick: v.literal('craft'),

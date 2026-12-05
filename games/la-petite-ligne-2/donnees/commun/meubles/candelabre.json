@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "candelabre",
+  "name": "Candélabre",
+  "model": "triple-candelabra",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "pourquoi": "Candélabre de place à trois lanternes (4,2 m), aligné en rangées sur une place de ville; une seule lampe pour ses trois verres.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

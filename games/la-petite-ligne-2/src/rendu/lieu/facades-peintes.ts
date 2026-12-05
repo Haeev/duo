@@ -737,6 +737,778 @@ function portalCell(b: Brush): void {
   }
 }
 
+/**
+ * Baie vitrée en plein cintre d'une gare, du soubassement jusque sous le bandeau: verre à
+ * petits fers (deux meneaux, une imposte), éventail de rayons dans l'arc, archivolte de pierre et
+ * clé. `doors`: les deux vantaux vitrés d'un porche dans le bas (on entre là).
+ */
+function stationArch(b: Brush, doors: boolean): void {
+  const { paint, mask, look, width, height } = b;
+  wall(b, true);
+  const base = doors ? 0.12 : 0.55;
+  plinth(b, base);
+  const w = Math.min(width - (doors ? 0.5 : 0.75), doors ? 2.9 : 2.5);
+  const x0 = (width - w) / 2;
+  const r = w / 2;
+  const spring = height - 0.42 - r;
+  const opening = (ctx: Ctx, grow: number): void => {
+    ctx.beginPath();
+    ctx.moveTo(x0 - grow, base);
+    ctx.lineTo(x0 - grow, spring);
+    ctx.arc(width / 2, spring, r + grow, Math.PI, 0, true);
+    ctx.lineTo(x0 + w + grow, base);
+    ctx.closePath();
+  };
+  // Archivolte et piédroits de pierre claire, clé saillante.
+  paint.fillStyle = look.trim;
+  opening(paint, 0.2);
+  paint.fill();
+  paint.strokeStyle = look.line;
+  paint.lineWidth = 0.035;
+  paint.stroke();
+  rect(paint, width / 2 - 0.17, spring + r - 0.04, 0.34, 0.4, look.trim);
+  frame(paint, width / 2 - 0.17, spring + r - 0.04, 0.34, 0.4, look.line, 0.03);
+  paint.fillStyle = look.glass;
+  opening(paint, 0);
+  paint.fill();
+  mask.fillStyle = '#fff';
+  opening(mask, 0);
+  mask.fill();
+  // Reflet du ciel en biais.
+  paint.save();
+  opening(paint, 0);
+  paint.clip();
+  paint.globalAlpha = 0.24;
+  paint.fillStyle = '#E8F0F2';
+  paint.beginPath();
+  paint.moveTo(x0, base + 1.2);
+  paint.lineTo(x0 + w * 0.55, spring + r);
+  paint.lineTo(x0 + w * 0.8, spring + r);
+  paint.lineTo(x0, base + 0.5);
+  paint.fill();
+  paint.restore();
+  paint.globalAlpha = 1;
+  const transom = doors ? Math.min(spring, base + 2.5) : spring;
+  if (doors) {
+    // Deux vantaux de bois vitrés sous l'imposte: cadres sombres, panneau plein en bas.
+    for (const ctx of [paint, mask]) {
+      const fill = ctx === mask ? '#000' : look.wood;
+      rect(ctx, x0, base, w, 0.75, fill);
+      for (const px of [x0, width / 2 - 0.06, x0 + w - 0.12])
+        rect(ctx, px, base, 0.12, transom - base, fill);
+    }
+    frame(paint, x0 + 0.12, base + 0.1, w / 2 - 0.25, 0.55, look.line, 0.03);
+    frame(paint, width / 2 + 0.1, base + 0.1, w / 2 - 0.25, 0.55, look.line, 0.03);
+  }
+  for (const ctx of [paint, mask]) {
+    const color = ctx === mask ? '#000' : look.line;
+    // Meneaux, imposte, traverses et rayons de l'éventail: les fers de la baie.
+    for (const k of doors ? [0.5] : [1 / 3, 2 / 3])
+      line(
+        ctx,
+        [
+          [x0 + w * k, base],
+          [x0 + w * k, spring + (k === 0.5 ? r : r * 0.94)],
+        ],
+        color,
+        doors ? 0.06 : 0.04,
+      );
+    line(
+      ctx,
+      [
+        [x0, transom],
+        [x0 + w, transom],
+      ],
+      color,
+      0.05,
+    );
+    if (!doors)
+      for (const k of [0.33, 0.66])
+        line(
+          ctx,
+          [
+            [x0, base + (spring - base) * k],
+            [x0 + w, base + (spring - base) * k],
+          ],
+          color,
+          0.022,
+        );
+    for (let k = 1; k < 8; k++) {
+      const a = Math.PI - (k * Math.PI) / 8;
+      line(
+        ctx,
+        [
+          [width / 2 + Math.cos(a) * r * 0.22, spring + Math.sin(a) * r * 0.22],
+          [width / 2 + Math.cos(a) * r, spring + Math.sin(a) * r],
+        ],
+        color,
+        0.022,
+      );
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 0.025;
+    ctx.beginPath();
+    ctx.arc(width / 2, spring, r * 0.22, Math.PI, 0, true);
+    ctx.stroke();
+  }
+  paint.strokeStyle = look.line;
+  paint.lineWidth = 0.05;
+  opening(paint, 0);
+  paint.stroke();
+}
+
+function arcadeCell(b: Brush): void {
+  stationArch(b, false);
+}
+
+function porchCell(b: Brush): void {
+  stationArch(b, true);
+}
+
+/**
+ * Étage de gare: haute baie à arc surbaissé entre deux pilastres, appui saillant sur une
+ * console, sans balcon ni garde-corps (c'est un bâtiment public, pas un immeuble de rapport).
+ */
+function stationFloorCell(b: Brush): void {
+  const { paint, mask, look, width, height } = b;
+  wall(b, false);
+  stringCourse(b);
+  // Pilastres aux deux bords de la travée: un demi chacun, raccordés d'une case à l'autre.
+  for (const px of [0, width - 0.22]) {
+    rect(paint, px, 0.16, 0.22, height - 0.16, look.trim);
+    line(
+      paint,
+      [
+        [px === 0 ? 0.22 : px, 0.16],
+        [px === 0 ? 0.22 : px, height],
+      ],
+      look.line,
+      0.03,
+    );
+  }
+  const w = Math.min(width - 1.0, look.window.width + 0.25);
+  const x0 = (width - w) / 2;
+  const sill = 0.62;
+  const top = height - 0.5;
+  const rise = 0.22;
+  const opening = (ctx: Ctx, grow: number): void => {
+    ctx.beginPath();
+    ctx.moveTo(x0 - grow, sill - grow * 0.2);
+    ctx.lineTo(x0 - grow, top - rise);
+    ctx.quadraticCurveTo(width / 2, top + rise + grow, x0 + w + grow, top - rise);
+    ctx.lineTo(x0 + w + grow, sill - grow * 0.2);
+    ctx.closePath();
+  };
+  paint.fillStyle = look.trim;
+  opening(paint, 0.16);
+  paint.fill();
+  paint.strokeStyle = look.line;
+  paint.lineWidth = 0.035;
+  paint.stroke();
+  rect(paint, width / 2 - 0.13, top - 0.06, 0.26, 0.3, look.trim);
+  frame(paint, width / 2 - 0.13, top - 0.06, 0.26, 0.3, look.line, 0.03);
+  paint.fillStyle = look.glass;
+  opening(paint, 0);
+  paint.fill();
+  mask.fillStyle = '#fff';
+  opening(mask, 0);
+  mask.fill();
+  paint.save();
+  opening(paint, 0);
+  paint.clip();
+  paint.globalAlpha = 0.26;
+  paint.fillStyle = '#E8F0F2';
+  paint.beginPath();
+  paint.moveTo(x0, sill + 0.7);
+  paint.lineTo(x0 + w * 0.55, top);
+  paint.lineTo(x0 + w * 0.8, top);
+  paint.lineTo(x0, sill + 0.2);
+  paint.fill();
+  paint.restore();
+  paint.globalAlpha = 1;
+  for (const ctx of [paint, mask]) {
+    const color = ctx === mask ? '#000' : look.line;
+    line(
+      ctx,
+      [
+        [width / 2, sill],
+        [width / 2, top + rise * 0.5],
+      ],
+      color,
+      0.04,
+    );
+    for (const k of [0.36, 0.7])
+      line(
+        ctx,
+        [
+          [x0, sill + (top - sill) * k],
+          [x0 + w, sill + (top - sill) * k],
+        ],
+        color,
+        0.025,
+      );
+  }
+  paint.strokeStyle = look.line;
+  paint.lineWidth = 0.045;
+  opening(paint, 0);
+  paint.stroke();
+  // Appui de pierre sur deux consoles.
+  rect(paint, x0 - 0.2, sill - 0.12, w + 0.4, 0.12, look.trim);
+  frame(paint, x0 - 0.2, sill - 0.12, w + 0.4, 0.12, look.line, 0.03);
+  for (const cx of [x0 - 0.05, x0 + w - 0.07]) {
+    rect(paint, cx, sill - 0.3, 0.12, 0.18, look.trim);
+    frame(paint, cx, sill - 0.3, 0.12, 0.18, look.line, 0.025);
+  }
+}
+
+/**
+ * Lettres peintes du nom d'une gare: capitales bâton, traits épais, sur une grille de 4 x 6
+ * (y vers le haut), des polylignes par lettre. Le studio les dessine lui-même: la même image sur
+ * les deux machines, sans police du système.
+ */
+const O_SHAPE: number[][] = [
+  [1, 0],
+  [0, 1],
+  [0, 5],
+  [1, 6],
+  [3, 6],
+  [4, 5],
+  [4, 1],
+  [3, 0],
+  [1, 0],
+];
+const P_SHAPE: number[][] = [
+  [0, 0],
+  [0, 6],
+  [3, 6],
+  [4, 5],
+  [4, 4],
+  [3, 3],
+  [0, 3],
+];
+const C_SHAPE: number[][] = [
+  [4, 5],
+  [3, 6],
+  [1, 6],
+  [0, 5],
+  [0, 1],
+  [1, 0],
+  [3, 0],
+  [4, 1],
+];
+const LETTERS: Readonly<Record<string, readonly (readonly number[])[][]>> = {
+  A: [
+    [
+      [0, 0],
+      [2, 6],
+      [4, 0],
+    ],
+    [
+      [0.8, 2.3],
+      [3.2, 2.3],
+    ],
+  ],
+  B: [
+    [
+      [0, 3],
+      [0, 6],
+      [3, 6],
+      [4, 5],
+      [3.3, 3],
+      [0, 3],
+      [0, 0],
+      [3, 0],
+      [4, 1],
+      [4, 2],
+      [3.3, 3],
+    ],
+  ],
+  C: [C_SHAPE],
+  D: [
+    [
+      [0, 0],
+      [0, 6],
+      [2.4, 6],
+      [4, 4.4],
+      [4, 1.6],
+      [2.4, 0],
+      [0, 0],
+    ],
+  ],
+  E: [
+    [
+      [4, 6],
+      [0, 6],
+      [0, 0],
+      [4, 0],
+    ],
+    [
+      [0, 3],
+      [3, 3],
+    ],
+  ],
+  F: [
+    [
+      [4, 6],
+      [0, 6],
+      [0, 0],
+    ],
+    [
+      [0, 3],
+      [3, 3],
+    ],
+  ],
+  G: [
+    [
+      [4, 5],
+      [3, 6],
+      [1, 6],
+      [0, 5],
+      [0, 1],
+      [1, 0],
+      [3, 0],
+      [4, 1],
+      [4, 2.6],
+      [2.4, 2.6],
+    ],
+  ],
+  H: [
+    [
+      [0, 0],
+      [0, 6],
+    ],
+    [
+      [4, 0],
+      [4, 6],
+    ],
+    [
+      [0, 3],
+      [4, 3],
+    ],
+  ],
+  I: [
+    [
+      [2, 0],
+      [2, 6],
+    ],
+    [
+      [1, 6],
+      [3, 6],
+    ],
+    [
+      [1, 0],
+      [3, 0],
+    ],
+  ],
+  J: [
+    [
+      [4, 6],
+      [4, 1],
+      [3, 0],
+      [1, 0],
+      [0, 1],
+    ],
+  ],
+  K: [
+    [
+      [0, 0],
+      [0, 6],
+    ],
+    [
+      [4, 6],
+      [0, 2.4],
+    ],
+    [
+      [1.4, 3.6],
+      [4, 0],
+    ],
+  ],
+  L: [
+    [
+      [0, 6],
+      [0, 0],
+      [4, 0],
+    ],
+  ],
+  M: [
+    [
+      [0, 0],
+      [0, 6],
+      [2, 2.6],
+      [4, 6],
+      [4, 0],
+    ],
+  ],
+  N: [
+    [
+      [0, 0],
+      [0, 6],
+      [4, 0],
+      [4, 6],
+    ],
+  ],
+  O: [O_SHAPE],
+  P: [P_SHAPE],
+  Q: [
+    O_SHAPE,
+    [
+      [2.6, 1.4],
+      [4.2, -0.4],
+    ],
+  ],
+  R: [
+    P_SHAPE,
+    [
+      [2, 3],
+      [4, 0],
+    ],
+  ],
+  S: [
+    [
+      [4, 5],
+      [3, 6],
+      [1, 6],
+      [0, 5],
+      [0, 4],
+      [1, 3],
+      [3, 3],
+      [4, 2],
+      [4, 1],
+      [3, 0],
+      [1, 0],
+      [0, 1],
+    ],
+  ],
+  T: [
+    [
+      [0, 6],
+      [4, 6],
+    ],
+    [
+      [2, 6],
+      [2, 0],
+    ],
+  ],
+  U: [
+    [
+      [0, 6],
+      [0, 1],
+      [1, 0],
+      [3, 0],
+      [4, 1],
+      [4, 6],
+    ],
+  ],
+  V: [
+    [
+      [0, 6],
+      [2, 0],
+      [4, 6],
+    ],
+  ],
+  W: [
+    [
+      [0, 6],
+      [1, 0],
+      [2, 4],
+      [3, 0],
+      [4, 6],
+    ],
+  ],
+  X: [
+    [
+      [0, 6],
+      [4, 0],
+    ],
+    [
+      [4, 6],
+      [0, 0],
+    ],
+  ],
+  Y: [
+    [
+      [0, 6],
+      [2, 3],
+      [4, 6],
+    ],
+    [
+      [2, 3],
+      [2, 0],
+    ],
+  ],
+  Z: [
+    [
+      [0, 6],
+      [4, 6],
+      [0, 0],
+      [4, 0],
+    ],
+  ],
+  '0': [O_SHAPE],
+  '1': [
+    [
+      [1, 4.6],
+      [2.4, 6],
+      [2.4, 0],
+    ],
+  ],
+  '2': [
+    [
+      [0, 5],
+      [1, 6],
+      [3, 6],
+      [4, 5],
+      [4, 4],
+      [0, 0],
+      [4, 0],
+    ],
+  ],
+  '3': [
+    [
+      [0, 5],
+      [1, 6],
+      [3, 6],
+      [4, 5],
+      [3, 3],
+      [1.6, 3],
+    ],
+    [
+      [3, 3],
+      [4, 2],
+      [4, 1],
+      [3, 0],
+      [1, 0],
+      [0, 1],
+    ],
+  ],
+  '4': [
+    [
+      [3, 0],
+      [3, 6],
+      [0, 2],
+      [4, 2],
+    ],
+  ],
+  '5': [
+    [
+      [4, 6],
+      [0, 6],
+      [0, 3.4],
+      [3, 3.4],
+      [4, 2.4],
+      [4, 1],
+      [3, 0],
+      [0, 0],
+    ],
+  ],
+  '6': [
+    [
+      [4, 5],
+      [3, 6],
+      [1, 6],
+      [0, 5],
+      [0, 1],
+      [1, 0],
+      [3, 0],
+      [4, 1],
+      [4, 2.4],
+      [3, 3.4],
+      [0, 3.4],
+    ],
+  ],
+  '7': [
+    [
+      [0, 6],
+      [4, 6],
+      [1.4, 0],
+    ],
+  ],
+  '8': [
+    [
+      [1, 3],
+      [0, 4],
+      [0, 5],
+      [1, 6],
+      [3, 6],
+      [4, 5],
+      [4, 4],
+      [3, 3],
+      [1, 3],
+      [0, 2],
+      [0, 1],
+      [1, 0],
+      [3, 0],
+      [4, 1],
+      [4, 2],
+      [3, 3],
+    ],
+  ],
+  '9': [
+    [
+      [0, 1],
+      [1, 0],
+      [3, 0],
+      [4, 1],
+      [4, 5],
+      [3, 6],
+      [1, 6],
+      [0, 5],
+      [0, 3.6],
+      [1, 2.6],
+      [4, 2.6],
+    ],
+  ],
+  '-': [
+    [
+      [0.8, 3],
+      [3.2, 3],
+    ],
+  ],
+  '.': [
+    [
+      [1.8, 0],
+      [2.2, 0],
+    ],
+  ],
+  "'": [
+    [
+      [2, 6],
+      [1.6, 4.6],
+    ],
+  ],
+};
+/** Accents: la lettre de base et un trait au-dessus (aigu, grave, circonflexe, tréma, cédille). */
+const ACCENTS: Readonly<Record<string, readonly [string, string]>> = {
+  À: ['A', 'grave'],
+  Â: ['A', 'circ'],
+  Ç: ['C', 'cedille'],
+  É: ['E', 'aigu'],
+  È: ['E', 'grave'],
+  Ê: ['E', 'circ'],
+  Ë: ['E', 'trema'],
+  Î: ['I', 'circ'],
+  Ï: ['I', 'trema'],
+  Ô: ['O', 'circ'],
+  Ù: ['U', 'grave'],
+  Û: ['U', 'circ'],
+  Ü: ['U', 'trema'],
+};
+const MARKS: Readonly<Record<string, readonly (readonly number[])[][]>> = {
+  aigu: [
+    [
+      [1.6, 6.7],
+      [2.6, 7.6],
+    ],
+  ],
+  grave: [
+    [
+      [1.4, 7.6],
+      [2.4, 6.7],
+    ],
+  ],
+  circ: [
+    [
+      [1, 6.7],
+      [2, 7.5],
+      [3, 6.7],
+    ],
+  ],
+  trema: [
+    [
+      [1.1, 7.1],
+      [1.3, 7.1],
+    ],
+    [
+      [2.7, 7.1],
+      [2.9, 7.1],
+    ],
+  ],
+  cedille: [
+    [
+      [2, 0],
+      [2.2, -0.8],
+      [1.4, -1.3],
+    ],
+  ],
+};
+/** Avance d'une lettre et d'une espace (unités de la grille), hauteur de la bande (unités). */
+const LETTER_ADVANCE = 5.6;
+const SPACE_ADVANCE = 3.4;
+const BAND_UNITS = 10;
+
+function glyph(char: string): readonly (readonly number[])[][] {
+  const accent = ACCENTS[char];
+  if (accent !== undefined) return [...(LETTERS[accent[0]] ?? []), ...(MARKS[accent[1]] ?? [])];
+  return LETTERS[char] ?? [];
+}
+
+/**
+ * Peint un nom dans une bande à l'image du bandeau du fronton (`aspect`: largeur sur hauteur du
+ * bandeau tel qu'il est posé), puis la range en `strips` bandes d'une case de l'atlas: la
+ * première en haut de la case, la suivante dessous. Lettres crème sur fond sombre.
+ */
+function paintSign(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  size: number,
+  text: string,
+  aspect: number,
+): void {
+  const sign = CITY_SETTINGS.station.sign;
+  const strips = sign.strips;
+  const band = canvas(size * strips, Math.round(size / strips));
+  band.fillStyle = sign.band;
+  band.fillRect(0, 0, band.canvas.width, band.canvas.height);
+  const widthUnits = BAND_UNITS * aspect;
+  let advance = 0;
+  for (const char of text) advance += char === ' ' ? SPACE_ADVANCE : LETTER_ADVANCE;
+  advance -= LETTER_ADVANCE - 4;
+  // Lettres de 6 unités dans une bande de 10, rapetissées si le nom est long.
+  const fit = Math.min(1, (widthUnits - 2.4) / Math.max(1, advance));
+  const sx = band.canvas.width / widthUnits;
+  const sy = band.canvas.height / BAND_UNITS;
+  band.save();
+  band.setTransform(
+    sx * fit,
+    0,
+    0,
+    -sy * fit,
+    ((widthUnits - advance * fit) / 2) * sx,
+    band.canvas.height - ((BAND_UNITS - 6 * fit) / 2) * sy,
+  );
+  band.strokeStyle = sign.letters;
+  band.lineWidth = 0.95;
+  band.lineCap = 'round';
+  band.lineJoin = 'round';
+  let at = 0;
+  for (const char of text) {
+    if (char === ' ') {
+      at += SPACE_ADVANCE;
+      continue;
+    }
+    for (const stroke of glyph(char)) {
+      band.beginPath();
+      stroke.forEach(([px = 0, py = 0], i) => {
+        if (i === 0) band.moveTo(at + px, py);
+        else band.lineTo(at + px, py);
+      });
+      band.stroke();
+    }
+    at += LETTER_ADVANCE;
+  }
+  band.restore();
+  const h = band.canvas.height;
+  for (let k = 0; k < strips; k++)
+    ctx.drawImage(band.canvas, k * size, 0, size, h, x, y + k * h, size, h);
+}
+
+/** Largeur sur hauteur du bandeau du nom, tel que le fronton le pose. */
+export function signAspect(): number {
+  const f = CITY_SETTINGS.station.fronton;
+  return (f.width - f.band.margin * 2) / (f.attic - f.band.inset * 2);
+}
+
 const PAINTERS: Record<number, (b: Brush) => void> = {
   [FACADE_ROWS.shop]: shopCell,
   [FACADE_ROWS.entry]: entryCell,
@@ -744,18 +1516,29 @@ const PAINTERS: Record<number, (b: Brush) => void> = {
   [FACADE_ROWS.balcony]: balconyCell,
   [FACADE_ROWS.hall]: hallCell,
   [FACADE_ROWS.portal]: portalCell,
+  [FACADE_ROWS.arcade]: arcadeCell,
+  [FACADE_ROWS.porch]: porchCell,
+  [FACADE_ROWS.station]: stationFloorCell,
 };
 
 /** Hauteur nominale d'une case (m): rez-de-chaussée ou étage courant. */
 function cellHeight(row: number): number {
-  return row === FACADE_ROWS.floor || row === FACADE_ROWS.balcony ? 3.2 : CITY_SETTINGS.groundFloor;
+  return row === FACADE_ROWS.floor || row === FACADE_ROWS.balcony || row === FACADE_ROWS.station
+    ? 3.2
+    : CITY_SETTINGS.groundFloor;
 }
 
 /**
  * Peint l'atlas: RVB en valeurs d'écran (le rendu encré peint ainsi), alpha au masque des vitres.
- * Les lignes sont rangées du bas vers le haut (rangée 0 en bas, comme la lit le nuanceur).
+ * Les lignes sont rangées du bas vers le haut (rangée 0 en bas, comme la lit le nuanceur). La
+ * rangée `sign` porte les noms peints des gares du lieu (`signs`, une colonne chacun, dans
+ * l'ordre de `placeSigns`).
  */
-export function paintFacadeAtlas(): { data: Uint8Array; width: number; height: number } {
+export function paintFacadeAtlas(signs: readonly string[] = []): {
+  data: Uint8Array;
+  width: number;
+  height: number;
+} {
   const size = CITY_SETTINGS.atlas.cell;
   const width = size * FACADE_ORDER.length;
   const height = size * FACADE_ROW_COUNT;
@@ -766,6 +1549,16 @@ export function paintFacadeAtlas(): { data: Uint8Array; width: number; height: n
   FACADE_ORDER.forEach((style, col) => {
     const look = FACADE_LOOKS[style];
     for (let row = 0; row < FACADE_ROW_COUNT; row++) {
+      if (row === FACADE_ROWS.sign) {
+        const text = signs[col];
+        const y = (FACADE_ROW_COUNT - 1 - row) * size;
+        if (text !== undefined) paintSign(paint, col * size, y, size, text, signAspect());
+        else {
+          paint.fillStyle = CITY_SETTINGS.station.sign.band;
+          paint.fillRect(col * size, y, size, size);
+        }
+        continue;
+      }
       const metresHigh = cellHeight(row);
       const at = (ctx: Ctx): void => {
         ctx.save();
@@ -807,8 +1600,8 @@ export function paintFacadeAtlas(): { data: Uint8Array; width: number; height: n
 }
 
 /** La texture de l'atlas, filtrée et mipmappée; l'appelant la libère. */
-export function createFacadeAtlas(): DataTexture {
-  const { data, width, height } = paintFacadeAtlas();
+export function createFacadeAtlas(signs: readonly string[] = []): DataTexture {
+  const { data, width, height } = paintFacadeAtlas(signs);
   const texture = new DataTexture(data, width, height, RGBAFormat);
   texture.minFilter = LinearMipmapLinearFilter;
   texture.magFilter = LinearFilter;

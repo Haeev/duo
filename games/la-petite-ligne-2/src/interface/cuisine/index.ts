@@ -453,6 +453,13 @@ export function createKitchen(
       case 'order_renewed':
       case 'order_delivered':
       case 'mail_taken':
+      case 'read_opened':
+      case 'listened':
+      case 'fed':
+      case 'wait_started':
+      case 'wait_ended':
+      case 'browse_opened':
+      case 'wish_noted':
       case 'ate':
       case 'bag_changed':
       case 'brick_used':

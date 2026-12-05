@@ -137,9 +137,16 @@ export const CrowdCorridorSchema = v.strictObject({
   ),
   /**
    * Trottoirs pris, quand il y a une chaussée: les deux (défaut), ou seulement celui de droite
-   * (`right`) ou de gauche (`left`) en allant du premier nœud au dernier (l'autre est barré).
+   * (`right`) ou de gauche (`left`) en allant du premier nœud au dernier (l'autre est barré). Pour
+   * tout le couloir, ou un par tronçon déclaré: on change de trottoir à un nœud, en traversant la
+   * rue au carrefour (jamais une voie de tram hors d'un passage piéton: le contrôle le dit).
    */
-  sides: v.exactOptional(v.picklist(['both', 'right', 'left'])),
+  sides: v.exactOptional(
+    v.union([
+      v.picklist(['both', 'right', 'left']),
+      v.pipe(v.array(v.picklist(['both', 'right', 'left'])), v.minLength(1), v.maxLength(31)),
+    ]),
+  ),
   /**
    * Largeur d'un trottoir (m) le long d'une chaussée, pour tout le couloir ou par tronçon (un
    * arbre d'alignement en prend le bord); absente: celle des réglages (3 m).

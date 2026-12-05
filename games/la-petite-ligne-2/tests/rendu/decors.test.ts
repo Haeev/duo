@@ -62,6 +62,9 @@ describe('décors livrés', () => {
       // Arrivé le 2026-12-05 (commit 04bd6634): les obstacles des verrous d'histoire, fermés et
       // levés. Seul fichier de plus; aucun n'est parti.
       'aubrune-verrous.glb',
+      // Arrivé le 2026-12-05 (lot H0k): le mobilier de ville d'Hautefonte, chaîne
+      // `assets-src/decors/mobilier-ville/`.
+      'ville-mobilier.glb',
     ]);
   });
 

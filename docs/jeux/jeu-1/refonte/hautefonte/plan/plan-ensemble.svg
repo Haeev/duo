@@ -199,9 +199,9 @@
 <polyline points="436.0,627.0 556.0,627.0 576.0,609.0" fill="none" stroke="#5B5248" stroke-width="1.2"/>
 <line x1="436.0" y1="623.8" x2="436.0" y2="630.2" stroke="#2E2A26" stroke-width="2"/>
 <circle cx="576.0" cy="609.0" r="1.5" fill="#5B5248"/>
-<polyline points="97.0,614.0 180.0,614.0 213.4,600.0" fill="none" stroke="#5B5248" stroke-width="1.2"/>
+<polyline points="97.0,614.0 168.0,614.0 201.4,600.0" fill="none" stroke="#5B5248" stroke-width="1.2"/>
 <line x1="97.0" y1="610.8" x2="97.0" y2="617.2" stroke="#2E2A26" stroke-width="2"/>
-<circle cx="213.4" cy="600.0" r="1.5" fill="#5B5248"/>
+<circle cx="201.4" cy="600.0" r="1.5" fill="#5B5248"/>
 <polyline points="216.0,436.0 170.0,476.0" fill="none" stroke="#5B5248" stroke-width="1.2"/>
 <circle cx="170.0" cy="476.0" r="1.5" fill="#5B5248"/>
 <polyline points="768.0,538.0 792.0,560.0 1000.0,560.0" fill="none" stroke="#5B5248" stroke-width="1.2"/>

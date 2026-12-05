@@ -62,6 +62,31 @@ export const CROWD = {
     room: 0.35,
     /** Goût des vitrines quand le fichier ne déclare pas de types de passants (0 à 1). */
     browse: 0.25,
+    /**
+     * Trottoirs lus de la carte (`carte.ts`): on sonde chaque tronçon tous les 0,5 m, hors de
+     * `skip` m à chaque bout (les carrefours), et chaque côté jusqu'à `sidewalkMax` m au-delà de
+     * la bordure. Une chaussée qui s'étend à plus de `kerbMax` m de l'axe est une traversée: on
+     * la passe en restant à `crossHalf` m de l'axe au plus (le passage piéton).
+     */
+    band: { skip: 2, sidewalkMax: 8, kerbMax: 12, crossHalf: 1.8, minWidth: 0.3 },
+    /** Écart gardé à un meuble solide ou à un coin de mur (m): le corps (0,25) et un peu d'air. */
+    solidMargin: 0.4,
+    /** Écart (m) entre un trottoir et l'axe d'une voie ferrée: le gabarit d'un wagon, plus un pas. */
+    railClearance: 2.2,
+    /**
+     * Écart (m) gardé à une voie de tram noyée dans la chaussée quand on la longe; on ne la
+     * traverse que sur un passage piéton (une case de chemin posée sur la chaussée).
+     */
+    streetRail: 1.5,
+    /**
+     * Places d'attente autour d'un arrêt (au bout d'un couloir): au plus `count`, sur une grille
+     * de `gap` m, à moins de `radius` m du nœud, chacune jointe à lui en ligne droite libre. Le
+     * passant prend la place que lui donne son numéro de départ: deux voisins ne se superposent
+     * jamais.
+     */
+    queue: { count: 160, gap: 0.7, radius: 10 },
+    /** Pas (m) entre trois places devant une même vitrine, prises selon le numéro de départ. */
+    windowGap: 0.9,
   },
 } as const;
 

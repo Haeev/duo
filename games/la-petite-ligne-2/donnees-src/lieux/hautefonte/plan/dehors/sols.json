@@ -1,10 +1,11 @@
 {
  "schema": 1,
  "parcelles": [
-  {"nom": "place de la Gare", "rect": [96, 64, 50, 40], "couleur": "#D9CCAF", "nature": "place"},
-  {"nom": "parvis de la Gare", "rect": [96, 50, 60, 14], "couleur": "#D9CCAF", "nature": "place"},
-  {"nom": "porche de la Gare", "rect": [117, 36, 8, 14], "couleur": "#C9D3D6", "nature": "quai"},
+  {"nom": "place de la Gare", "rect": [96, 64, 50, 40], "couleur": "#D9CCAF", "nature": "rue"},
+  {"nom": "parvis de la Gare", "rect": [96, 50, 60, 14], "couleur": "#D9CCAF", "nature": "rue"},
+  {"nom": "porche de la Gare", "rect": [117, 36, 8, 14], "couleur": "#C9D3D6", "nature": "rue"},
   {"nom": "terre-plein de la place", "rect": [111, 74, 20, 18], "couleur": "#CDB98F", "nature": "cour"},
+  {"nom": "cour de la loge", "rect": [63, 63, 12, 61], "couleur": "#D9CCAF", "nature": "rue"},
   {"nom": "chaussée de la rue de la Compagnie", "rect": [6, 43, 84, 8], "couleur": "#CEC5B5", "nature": "route"},
   {"nom": "chaussée de la rue de la Compagnie (le long de la place)", "rect": [87, 47, 6, 86], "couleur": "#CEC5B5", "nature": "route"},
   {"nom": "chaussée de la rue de la Lampisterie", "rect": [117, 104, 8, 64], "couleur": "#CEC5B5", "nature": "route"},
@@ -17,6 +18,6 @@
  ],
  "par_zone": {"E": "voie", "Q": "cour", "G": "place"},
  "par_chemin": {"route": "paves", "rue": "paves", "chemin": "dalles", "sentier": "dalles", "voie": "ballast", "interieur": "pierre"},
- "par_parcelle": {"place de la Gare": "paves", "parvis de la Gare": "paves", "porche de la Gare": "dalles", "terre-plein de la place": "sable", "chaussée de la rue de la Compagnie": "paves-gris", "chaussée de la rue de la Compagnie (le long de la place)": "paves-gris", "chaussée de la rue de la Lampisterie": "paves-gris", "chaussée de la rue de l'Horloge": "paves-gris", "chaussée de la rue des Voyageurs": "paves-gris", "chaussée de la rue du Buffet (contre-allée du boulevard)": "paves-gris", "chaussée du boulevard de la Mirande": "paves-gris", "chaussée de la rue du Terminus": "paves-gris", "chaussée de la rue des Aiguilleurs": "paves-gris"},
+ "par_parcelle": {"place de la Gare": "paves", "parvis de la Gare": "paves", "porche de la Gare": "dalles", "terre-plein de la place": "sable", "cour de la loge": "paves-gris", "chaussée de la rue de la Compagnie": "paves-gris", "chaussée de la rue de la Compagnie (le long de la place)": "paves-gris", "chaussée de la rue de la Lampisterie": "paves-gris", "chaussée de la rue de l'Horloge": "paves-gris", "chaussée de la rue des Voyageurs": "paves-gris", "chaussée de la rue du Buffet (contre-allée du boulevard)": "paves-gris", "chaussée du boulevard de la Mirande": "paves-gris", "chaussée de la rue du Terminus": "paves-gris", "chaussée de la rue des Aiguilleurs": "paves-gris"},
  "rects": []
 }

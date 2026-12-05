@@ -36,8 +36,14 @@
     "facades": ["pierre-blonde", "brique"],
     // Facultatif: le rez-de-chaussée. "commerces" (le défaut): vitrines et portes d'immeuble;
     // "edifice": grandes baies en plein cintre et porte monumentale à la place de la porte du plan,
-    // une seule variante de façade (la première) sur tout le bâtiment (siège, banque, mairie).
+    // une seule variante de façade (la première) sur tout le bâtiment (siège, banque, mairie);
+    // "gare": arcades vitrées en plein cintre, grand porche vitré à la porte, étages à hautes
+    // baies sans balcons, marquise de fer et de verre en saillie devant la porte.
     "rdc": "commerces",
+    // Facultatif, avec "rdc": "gare" seulement: le nom de la gare, en majuscules (24 lettres au
+    // plus), peint sur un fronton à horloge posé sur la corniche au droit de la porte. Sans lui,
+    // pas de fronton (une aile de gare n'a pas d'horloge à elle). Exemple: "GARE CENTRALE".
+    // "enseigne": "GARE CENTRALE",
     "note": "ce qui ne se dit pas dans les champs (une enseigne, un balcon remarquable)"
   }
 }

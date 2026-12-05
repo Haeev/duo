@@ -13,7 +13,7 @@ import {
   PAQUET,
 } from '../outils/lieu/source';
 import { loadContent, type Content, type PlaceContent } from '../src/donnees/charger';
-import { sidestep } from '../src/rendu/foule/evitement';
+import { crowdSpacing, sidestep } from '../src/rendu/foule/evitement';
 import { CROWD_LOOK } from '../src/rendu/foule/reglages';
 import {
   crowdAtTime,
@@ -277,5 +277,90 @@ describe('foule d’Hautefonte: passants', () => {
       expect(w.speed).toBeGreaterThanOrEqual(1.3);
     }
     expect(CROWD.walk.curb).toBeGreaterThan(0);
+  });
+});
+
+describe('foule d’Hautefonte: personne ne se superpose', () => {
+  /** Paires de passants à moins de 0,5 m (deux corps de 0,25 m), positions données par `at`. */
+  function overlaps(
+    walkers: readonly CrowdWalker[],
+    x: (i: number) => number,
+    y: (i: number) => number,
+    keep: (a: CrowdWalker, b: CrowdWalker) => boolean,
+  ): number {
+    let n = 0;
+    for (let i = 0; i < walkers.length; i++)
+      for (let j = i + 1; j < walkers.length; j++) {
+        const a = walkers[i];
+        const b = walkers[j];
+        if (a === undefined || b === undefined || !keep(a, b)) continue;
+        if (Math.hypot(x(i) - x(j), y(i) - y(j)) < 0.5) n++;
+      }
+    return n;
+  }
+
+  it('qui attend (arrêt, hall, vitrine) a sa place: deux passants arrêtés presque jamais au même endroit', () => {
+    const plan = planOf(content);
+    let waiting = 0;
+    let touching = 0;
+    let atStops = 0;
+    for (let minutes = 0; minutes < 1440; minutes += 1) {
+      const out: CrowdWalker[] = [];
+      const n = crowdAtTime(plan, DAY * 1440 + minutes, EVERYWHERE, out, 400);
+      const still = out.slice(0, n).filter((w) => (w.moving ?? 1) === 0);
+      waiting += still.length;
+      touching += overlaps(
+        still,
+        (i) => still[i]?.x ?? 0,
+        (i) => still[i]?.y ?? 0,
+        () => true,
+      );
+      // Aux arrêts (places numérotées), jamais: seules deux vitrines partagées par deux couloirs
+      // peuvent encore réunir deux flâneurs, rarement.
+      const queued = still.filter((w) => w.along >= w.length - 1e-6);
+      atStops += overlaps(
+        queued,
+        (i) => queued[i]?.x ?? 0,
+        (i) => queued[i]?.y ?? 0,
+        () => true,
+      );
+    }
+    expect(waiting).toBeGreaterThan(5000);
+    expect(atStops).toBe(0);
+    expect(touching / waiting).toBeLessThan(0.001);
+  });
+
+  it('en marche, chacun s’écarte des autres: le rendu divise les frôlements par quatre au moins', () => {
+    const plan = planOf(content);
+    let before = 0;
+    let after = 0;
+    for (let minutes = 420; minutes < 1320; minutes += 2) {
+      const out: CrowdWalker[] = [];
+      const n = crowdAtTime(plan, DAY * 1440 + minutes, EVERYWHERE, out, 400);
+      const walkers = out.slice(0, n);
+      const order = Int32Array.from(walkers, (_, i) => i);
+      // Comme le rendu (`couche.ts`): seul qui marche s'écarte.
+      const side = walkers.map((w, i) =>
+        (w.moving ?? 1) > 0
+          ? sidestep(w, [], 0, CROWD_LOOK.avoid, crowdSpacing(w, walkers, order, n, i))
+          : 0,
+      );
+      const moving = (a: CrowdWalker, b: CrowdWalker): boolean =>
+        (a.moving ?? 1) > 0 && (b.moving ?? 1) > 0;
+      before += overlaps(
+        walkers,
+        (i) => walkers[i]?.x ?? 0,
+        (i) => walkers[i]?.y ?? 0,
+        moving,
+      );
+      after += overlaps(
+        walkers,
+        (i) => (walkers[i]?.x ?? 0) + (walkers[i]?.nx ?? 0) * (side[i] ?? 0),
+        (i) => (walkers[i]?.y ?? 0) + (walkers[i]?.ny ?? 0) * (side[i] ?? 0),
+        moving,
+      );
+    }
+    expect(before).toBeGreaterThan(0);
+    expect(after * 4).toBeLessThanOrEqual(before);
   });
 });

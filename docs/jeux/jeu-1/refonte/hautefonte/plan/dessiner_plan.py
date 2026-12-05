@@ -90,7 +90,9 @@ VOIES = [
      'heurtoir': 'debut'},
     {'id': '11', 'nom': 'voie 11 (impasse de banlieue de l\'est)', 'pts': [(218, 313.5), (278, 313.5), (288, 304.5)],
      'heurtoir': 'debut'},
-    {'id': '9 bis', 'nom': 'voie 9 bis', 'pts': [(48.5, 307), (90, 307), (106.7, 300)], 'heurtoir': 'debut'},
+    # 9 bis: aiguillage en x 100,7, déviation à partir de x 84 (H0j, 2026-12-05): avec l'aiguillage en x 106,7, la voie
+    # déviée passait sur l'angle de la grille de la tête du quai 9 (x 96, y 306), relevé du tech-artist.
+    {'id': '9 bis', 'nom': 'voie 9 bis', 'pts': [(48.5, 307), (84, 307), (100.7, 300)], 'heurtoir': 'debut'},
     {'id': 'depot', 'nom': 'voie du dépôt des locomotives', 'pts': [(108, 218), (85, 238)], 'plaque': 'debut'},
     {'id': 'marchandises', 'nom': 'voie de la cour des marchandises', 'pts': [(384, 269), (396, 280), (500, 280)],
      'heurtoir': 'fin'},
@@ -2136,6 +2138,14 @@ SIGNES_MEUBLES = {
 
 def dessiner_mobilier(o, proto, K, ox, oy):
     """Arbres et meubles de la source du lieu (posés à l'Atelier et générés), au plan du prototype."""
+    for il_id, co in COURS_OUVERTES.items():      # la cour ouverte et le passage de sa porte cochère
+        cr = COURS[il_id]
+        (px, py), pf, _ = porte_cochere(next(il for il in ILOTS if il['id'] == il_id))
+        g = co['passage'] / 2
+        pas = (cr[0] + cr[2], py - g, px - cr[0] - cr[2], 2 * g) if pf == 'e' else None
+        for r in [cr] + ([pas] if pas else []):
+            o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" stroke="none"/>' % (
+                (r[0] - ox) * K, (r[1] - oy) * K, r[2] * K, r[3] * K, COUL_RUE['secondaire']))
     for a in proto['arbres']:
         o.append('<circle cx="%g" cy="%g" r="%g" fill="#9CB57E" stroke="#5E7A44" opacity="0.85"/>' % (
             (a['x'] - ox) * K, (a['y'] + LIEU_DY - oy) * K, 2.2 * K))
@@ -2337,6 +2347,7 @@ PROTO_NOEUDS = {
     'hall-ouest': ((100, 331), 'G', None), 'porche-n': ((121, 314.5), 'Q', None), 'porche-s': ((121, 331), 'G', None),
     'parvis-e': ((141, 337), 'G', None),
     'place': ((121, 364), 'G', None), 'kiosque': ((131.5, 368), 'G', 'le guichet du kiosque'),
+    'terre-plein-s': ((121, 368), 'G', None), 'comp-331': ((90, 331), 'G', None),
     'boite-jaune': ((100, 350), 'G', "la boîte jaune du matin, à l'angle nord-ouest de la place"),
     'place-no': ((96, 349), 'G', None), 'place-ne': ((146, 350), 'G', None), 'brasserie': ((143, 370), 'G', None),
     'place-se': ((146, 384), 'G', None), 'place-so': ((114, 382), 'G', None),
@@ -2371,15 +2382,18 @@ PROTO_ARETES = [
     ('quai-9', 'porche-n', 'chemin', 'quai 9, au pied du passage sous les voies'),
     ('porche-n', 'hall', 'rue', 'porche de la Gare Centrale'), ('hall', 'porche-s', 'rue', 'porche de la Gare Centrale'),
     ('porche-s', 'hall-porte', 'rue', 'parvis de la Gare Centrale'), ('porche-s', 'hall-ouest', 'rue', 'parvis de la Gare Centrale'),
-    ('hall-ouest', 'compagnie-coude', 'rue', 'parvis, angle de la rue de la Compagnie'),
+    # Sol d'un seul tenant (H0j, relevé du tech-artist): plus d'arête en biais à travers le trottoir et le terre-plein;
+    # le parvis rejoint la rue de la Compagnie à angle droit, les allées du terre-plein sont droites.
+    ('hall-ouest', 'comp-331', 'rue', 'parvis, angle de la rue de la Compagnie'),
     ('hall-ouest', 'hall-porte', 'rue', 'parvis de la Gare Centrale'), ('parvis-e', 'hall-porte', 'rue', 'parvis de la Gare Centrale'),
     ('parvis-e', 'place-ne', 'rue', 'parvis de la Gare Centrale'),
-    ('hall-porte', 'place', 'rue', 'place de la Gare'), ('place', 'kiosque', 'rue', 'place de la Gare'),
+    ('hall-porte', 'place', 'rue', 'place de la Gare'), ('place', 'terre-plein-s', 'rue', 'allée du terre-plein'),
+    ('terre-plein-s', 'kiosque', 'rue', 'allée du kiosque, à travers le terre-plein'),
+    ('kiosque', 'brasserie', 'rue', 'place de la Gare, du kiosque à la terrasse'),
     ('hall-porte', 'boite-jaune', 'rue', 'place de la Gare'), ('boite-jaune', 'place-no', 'rue', 'place de la Gare'),
     ('place-no', 'comp-349', 'rue', 'place de la Gare'), ('hall-porte', 'place-ne', 'rue', 'place de la Gare'),
-    ('place', 'place-ne', 'rue', 'place de la Gare'), ('place', 'brasserie', 'rue', 'terrasse de la brasserie'),
-    ('place-ne', 'brasserie', 'rue', 'terrasse de la brasserie'), ('place', 'place-so', 'rue', 'place de la Gare'),
-    ('place-so', 'lamp-n', 'rue', 'place de la Gare'), ('place', 'lamp-n', 'rue', 'place de la Gare'),
+    ('place-ne', 'brasserie', 'rue', 'terrasse de la brasserie'),
+    ('place-so', 'lamp-n', 'rue', 'place de la Gare'), ('terre-plein-s', 'lamp-n', 'rue', 'allée du terre-plein'),
     # Pas de diagonale à travers la place (H0g): elles coupaient le terre-plein, le kiosque et la terrasse.
     ('brasserie', 'place-se', 'rue', 'terrasse de la brasserie'),
     ('place-ne', 'horloge-tour', 'route', "rue de l'Horloge"), ('horloge-tour', 'hotel', 'route', "rue de l'Horloge"),
@@ -2394,7 +2408,8 @@ PROTO_ARETES = [
     ('voyageurs-e', 'bd-voyageurs', 'route', 'rue des Voyageurs'), ('horloge-e', 'voyageurs-e', 'route', 'rue du Buffet'),
     ('voyageurs-e', 'buffet-s', 'route', 'rue du Buffet'), ('buffet-s', 'terminus-buffet', 'route', 'rue du Buffet'),
     ('compagnie-o', 'siege', 'route', 'rue de la Compagnie'), ('siege', 'aig-n', 'route', 'rue de la Compagnie'),
-    ('aig-n', 'compagnie-coude', 'route', 'rue de la Compagnie'), ('compagnie-coude', 'comp-349', 'route', 'rue de la Compagnie'),
+    ('aig-n', 'compagnie-coude', 'route', 'rue de la Compagnie'), ('compagnie-coude', 'comp-331', 'route', 'rue de la Compagnie'),
+    ('comp-331', 'comp-349', 'route', 'rue de la Compagnie'),
     ('comp-349', 'comp-373', 'route', 'rue de la Compagnie'), ('comp-373', 'comp-terminus', 'route', 'rue de la Compagnie'),
     ('aig-n', 'aig-373', 'route', 'rue des Aiguilleurs'), ('aig-373', 'aig-terminus', 'route', 'rue des Aiguilleurs'),
     ('aig-terminus', 'aig-s', 'route', 'rue des Aiguilleurs'), ('lamp-n', 'lamp-voyageurs', 'route', 'rue de la Lampisterie'),
@@ -2406,7 +2421,7 @@ PROTO_ARETES = [
 ]
 RAISON_VOIE = {
     '9': "la voie de banlieue de l'ouest: la rame de 6 h 31 s'arrête le long du quai 9; à l'ouest elle passe au nord du siège",
-    '9 bis': "l'impasse qui double la voie 9 et finit contre la cour du siège (heurtoir en x 48,5): l'autorail d'Aubrune, venu de l'est, y entre par l'aiguillage de x 106,7 sans rebrousser",
+    '9 bis': "l'impasse qui double la voie 9 et finit contre la cour du siège (heurtoir en x 48,5): l'autorail d'Aubrune, venu de l'est, y entre par l'aiguillage de x 100,7 sans rebrousser; la déviation (x 84 à 100,7) passe au nord de l'angle de la grille de la tête du quai 9",
     '10': "impasse de banlieue de l'est: heurtoir à l'ouest (x 218), au bout du quai 9; on y entre par l'est",
     '11': "impasse de banlieue de l'est: heurtoir à l'ouest (x 218), au bout du quai 9; on y entre par l'est",
 }
@@ -2508,8 +2523,36 @@ ARETES_TRAM = [('rampe-pied', 'tram-n', 'route', 'voie du tram dans la chaussée
                ('tram-n', 'tram-s', 'route', 'voie du tram dans la chaussée du boulevard'),
                ('tram-s', 'bd-s', 'route', 'voie du tram dans la chaussée du boulevard')]
 LARGEUR_VOIE_TRAM = 3      # la bande pavée où courent les rails, entre la chaussée et le quai de l'arrêt
+# Sol d'un seul tenant (H0j, relevé du tech-artist): une arête peint sa bande de sol par-dessus la parcelle qu'elle
+# traverse. Le porche (8 m) est couvert d'un mur à l'autre par l'arête qui le traverse, sans bandes de quai de 2 m
+# de part et d'autre (une marche de 12 cm dans la salle des pas perdus); la place, le parvis, le porche et la cour de
+# la loge prennent la nature « rue », celle des arêtes qui les traversent: un seul pavage, sans joint en escalier.
+LARGEUR_ARETES = {('porche-n', 'hall'): 8, ('hall', 'porche-s'): 8, ('loge-passage', 'loge-cour'): 4}
+NATURE_SOL_D_UN_TENANT = 'rue'
+# Cours d'îlot ouvertes par leur porte cochère (cahier 12-densite, section 4): la porte cochère devient un passage
+# de 4 m à travers le corps sur la rue (le moteur ne sait pas encore le passage voûté sous un immeuble: le corps est
+# coupé, ses deux moitiés gardent leur porte d'immeuble sur la rue), le graphe entre dans la cour.
+COURS_OUVERTES = {
+    'g-aiguilleurs-e': {
+        'nom': 'cour de la loge', 'passage': 4,
+        'noeuds': {'loge-passage': ((79.5, 373.5), None), 'loge-cour': ((69, 373.5), None),
+                   'loge-cour-n': ((69, 349), "le fond nord de la cour de la loge, sous la remise"),
+                   'loge-cour-s': ((69, 400), "le fond sud de la cour de la loge, l'allée des livraisons")},
+        'aretes': [('comp-373', 'loge-passage', 'rue', 'porte cochère de la cour de la loge'),
+                   ('loge-passage', 'loge-cour', 'rue', 'passage cocher de la cour de la loge'),
+                   ('loge-cour', 'loge-cour-n', 'rue', 'cour de la loge'),
+                   ('loge-cour', 'loge-cour-s', 'rue', 'cour de la loge')],
+        'raison': "la porte cochère de l'îlot des Aiguilleurs est sur la rue de la Compagnie, à 12 m de la place (plan 8 bis): elle mène à une cour habitée, la loge de la concierge à l'entrée (cahier 12-densite, 3.2)",
+    },
+}
 
 GEN_PREFIXES = ('reverbere-rue-', 'lanterne-quai-9-')
+# Ressources du dehors (nature.json): ce qu'on fouille ou ramasse, avec sa fiche (donnees/commun/ressources/).
+RESSOURCES = [
+    {'id': 'fouille-ballast-heurtoirs', 'nature': 'fouille', 'x': 216.5, 'y': 22.5, 'noeud': 'quai-9-e', 'acte': 1,
+     'fiche': 'fouille-ballast',
+     'pourquoi': "au bout est du quai 9, au pied des heurtoirs des voies 10 et 11: le ballast déborde sur la dalle et garde ce qui tombe des rames (clou de voie daté, bouton de livrée, jeton de cantine: la fiche du ballast d'Aubrune). Le seul FAIRE du bout du quai, où le plan mesurait le plus grand vide du hall et des quais (39 m)"},
+]
 REVERBERE_PAS = 27         # m entre deux réverbères d'un même trottoir; l'autre trottoir est décalé d'un demi-pas
 RUES_ECLAIREES = {   # rue: côtés éclairés (+1 côté est ou sud de l'axe, -1 côté ouest ou nord), raison
     'compagnie': ((-1, 1), "la rue des employés du siège"),
@@ -2673,11 +2716,26 @@ def exporter_prototype(ecrire=True):
         if il['z'] != 'gare' or il['id'] == 'brasserie':
             continue
         pc = porte_cochere(il)
+        liste_corps = []
         for r, nv, f in CORPS[il['id']]:
+            if il['id'] in COURS_OUVERTES and pc:
+                (px, py), pf, _ = pc
+                dedans = (px + {'o': 0.5, 'e': -0.5}.get(pf, 0), py + {'n': 0.5, 's': -0.5}.get(pf, 0))
+                if dans_rect(dedans, r):
+                    g = COURS_OUVERTES[il['id']]['passage'] / 2
+                    if pf in ('e', 'o'):
+                        liste_corps += [((r[0], r[1], r[2], py - g - r[1]), nv, f, r, ''),
+                                        ((r[0], py + g, r[2], r[1] + r[3] - py - g), nv, f, r, '2')]
+                    else:
+                        liste_corps += [((r[0], r[1], px - g - r[0], r[3]), nv, f, r, ''),
+                                        ((px + g, r[1], r[0] + r[2] - px - g, r[3]), nv, f, r, '2')]
+                    continue
+            liste_corps.append((r, nv, f, r, ''))
+        for r, nv, f, r_style, suffixe in liste_corps:
             if _clip_rect(r) is None:
                 continue
             porte = None
-            if pc:
+            if pc and not (il['id'] in COURS_OUVERTES):
                 (px, py), pf, prue = pc
                 dedans = (px + {'o': 0.5, 'e': -0.5}.get(pf, 0), py + {'n': 0.5, 's': -0.5}.get(pf, 0))
                 if dans_rect(dedans, r) and _clip_rect((px - 0.1, py - 0.1, 0.2, 0.2)):
@@ -2697,7 +2755,7 @@ def exporter_prototype(ecrire=True):
                              and not any(dans_rect((milieux[fc][0] + dehors_[fc][0], milieux[fc][1] + dehors_[fc][1]), rr_)
                                          for _, rr_ in batiments_rects())), ordre[0])
                 porte = milieux[face]
-                nid, txt = 'porte-%s-%s' % (il['id'], f), "la porte d'immeuble, au bord du trottoir"
+                nid, txt = 'porte-%s-%s%s' % (il['id'], f, suffixe), "la porte d'immeuble, au bord du trottoir"
                 nom_arete = "porte d'immeuble"
             pos = (porte[0] + {'o': -0.5, 'e': 0.5}.get(face, 0), porte[1] + {'n': -0.5, 's': 0.5}.get(face, 0))
             obstacles = [b_[2] for b_ in REPERES] + [rr_ for il_ in ILOTS for rr_, _, _ in CORPS[il_['id']]]
@@ -2716,11 +2774,18 @@ def exporter_prototype(ecrire=True):
                 raison = ("corps %s de l'îlot, %d niveaux (relecture B1): les faces nord et est d'un îlot restent basses parce qu'elles "
                           "cachent la rue à la caméra, les faces sud et ouest, vues de face, portent la hauteur de la ville" % (NOM_FACE.get(f, f), nv))
             cour = COURS[il['id']]
-            ajouter('%s-%s' % (il['id'], f), nom, r, porte, noeud,
+            if il['id'] in COURS_OUVERTES and r != r_style:
+                raison += ("; coupé par le passage de la porte cochère (%d m), qui ouvre la %s sur la rue"
+                           % (COURS_OUVERTES[il['id']]['passage'], COURS_OUVERTES[il['id']]['nom']))
+            ajouter('%s-%s%s' % (il['id'], f, suffixe), nom, r, porte, noeud,
                     'logements, commerces au rez-de-chaussée' if il.get('rdc') == 'commerces' else 'logements', raison,
                     _gabarit_txt(nv, 'corps de 14 m de profondeur au plus; rez-de-chaussée de 4,2 m, étages de 3,2 m'
                                  + ('; cour de %d x %d m derrière' % (cour[2], cour[3]) if cour else ''),
-                                 STYLES[(il['id'], tuple(r))]))
+                                 STYLES[(il['id'], tuple(r_style))]))
+    for il_id, co in COURS_OUVERTES.items():
+        for k, (p, imp) in co['noeuds'].items():
+            pn[k] = (p, 'G', imp)
+        pa.extend(co['aretes'])
     rails = []
     for v in VOIES:
         lp = _clip_ligne(v['pts'])
@@ -2733,10 +2798,12 @@ def exporter_prototype(ecrire=True):
         rails.append({'id': rid, 'nom': nom, 'pts': [_lieu(q) for q in pts_], 'raison': raison})
     pn.update({k: (p, 'G', imp) for k, (p, imp) in NOEUDS_TRAM.items()})
     pa.extend(ARETES_TRAM)
-    parcelles = [{'nom': 'place de la Gare', 'rect': _clip_rect((96, 344, 50, 40)), 'couleur': '#D9CCAF', 'nature': 'place'},
-                 {'nom': 'parvis de la Gare', 'rect': _clip_rect(GARE_PARVIS), 'couleur': '#D9CCAF', 'nature': 'place'},
-                 {'nom': 'porche de la Gare', 'rect': _clip_rect(GARE_PORCHE), 'couleur': '#C9D3D6', 'nature': 'quai'},
+    parcelles = [{'nom': 'place de la Gare', 'rect': _clip_rect((96, 344, 50, 40)), 'couleur': '#D9CCAF', 'nature': NATURE_SOL_D_UN_TENANT},
+                 {'nom': 'parvis de la Gare', 'rect': _clip_rect(GARE_PARVIS), 'couleur': '#D9CCAF', 'nature': NATURE_SOL_D_UN_TENANT},
+                 {'nom': 'porche de la Gare', 'rect': _clip_rect(GARE_PORCHE), 'couleur': '#C9D3D6', 'nature': NATURE_SOL_D_UN_TENANT},
                  {'nom': 'terre-plein de la place', 'rect': _clip_rect(TERRE_PLEIN), 'couleur': '#CDB98F', 'nature': 'cour'}]
+    for il_id, co in COURS_OUVERTES.items():
+        parcelles.append({'nom': co['nom'], 'rect': _clip_rect(COURS[il_id]), 'couleur': '#D9CCAF', 'nature': NATURE_SOL_D_UN_TENANT})
     for r in RUES_SOL:
         if r['c'] not in ('rue', 'secondaire', 'boulevard', 'quai'):
             continue
@@ -2797,12 +2864,16 @@ def exporter_prototype(ecrire=True):
         ar.update(largeur_arete(pn[a][0], pn[b][0], c, n))
         if (a, b, c, n) in ARETES_TRAM:
             ar['largeur'] = LARGEUR_VOIE_TRAM
+        if (a, b) in LARGEUR_ARETES:
+            ar['largeur'] = LARGEUR_ARETES[(a, b)]
         aretes.append(ar)
+    ressources = [dict(r_) for r_ in RESSOURCES]
     J = os.path.join
     with open(J(dehors, 'mobilier.json'), encoding='utf-8') as f:
         poses = [m_ for m_ in json.load(f)['meubles'] if not m_['id'].startswith(GEN_PREFIXES)]
     generes = mobilier_genere(bats, noeuds, arbres, poses)
-    donnees = {'batiments': bats, 'arbres': arbres, 'poses': poses, 'generes': generes, 'rails': rails, 'parcelles': parcelles}
+    donnees = {'batiments': bats, 'arbres': arbres, 'poses': poses, 'generes': generes, 'rails': rails, 'parcelles': parcelles,
+               'points': points, 'noeuds': noeuds, 'aretes': aretes, 'zones': zones, 'ressources': ressources}
     if not ecrire:
         return donnees
     ecrire_mobilier(J(dehors, 'mobilier.json'), poses, generes)
@@ -2810,7 +2881,7 @@ def exporter_prototype(ecrire=True):
     _ecrire_liste(J(dehors, 'eau-et-rail.json'), [' "eaux": []', ' "plans_eau": []'], 'rails', rails, [('ouvrages', [])])
     _ecrire_liste(J(dehors, 'sols.json'), [], 'parcelles', parcelles, sols_suite)
     _ecrire_liste(J(dehors, 'nature.json'), [' "vegetation": []'], 'arbres', arbres,
-                  [('ressources', []), ('type_ressource', {'fouille': 'point-de-fouille', 'bois': 'branches'}), ('peche_lieu', [])])
+                  [('ressources', ressources), ('type_ressource', {'fouille': 'point-de-fouille', 'bois': 'branches'}), ('peche_lieu', [])])
     _ecrire_liste(J(dehors, 'reperes.json'), [' "reperes": [\n%s\n ]' % ',\n'.join('  ' + json.dumps(_js(r_), ensure_ascii=False) for r_ in reperes_liste)],
                   'points_interet', points, [('points_nommes', [])])
     _ecrire_liste(J(dehors, 'zones.json'), [], 'zones', zones, [('bordures', bordures)])
@@ -2820,18 +2891,606 @@ def exporter_prototype(ecrire=True):
     return donnees
 
 
+# ---------------------------------------------------------------------------
+# 13. Densité: « grande, jamais vide » (cahier 12-densite.md, CA-H17 à CA-H19)
+# ---------------------------------------------------------------------------
+# La mesure lit ce que le prototype exporte (mobilier, points d'intérêt, ressources, bâtiments, graphe à pied) et
+# la foule (`donnees-src/lieux/hautefonte/foule.json`, lue sans y toucher). Tout est en coordonnées du lieu.
+# C'est un contrôle: chaque dépassement d'un seuil du cahier est signalé avec ses coordonnées; un vide voulu se
+# déclare dans VIDES_VOULUS, un dépassement accepté dans EXCEPTIONS_DENSITE, chacun avec sa raison. Une exception
+# qui ne couvre plus rien est une erreur (comme au contrôle de cohérence).
+#
+# Ce que chaque élément apporte (cahier 1.2 et 1.5): VOIR, FAIRE, INTERAGIR, et son état:
+#   « actif »: le moteur le sait faire aujourd'hui dans ce lieu (brique et données présentes);
+#   « attente »: il attend une brique nouvelle (read, listen, feed, wait, browse) ou une donnée du lieu (commerce,
+#   étape de quête, fiche de jeu). Il est posé et compté dans la mesure « plan »; la mesure « moteur » ne compte
+#   que les actifs. Les deux sont écrites dans plan.md.
+# Les seuils (cahier 1.3): type: (VOIR, FAIRE, INTERAGIR, trajet max sans rencontre, plus grand vide, rayon du FAIRE).
+SEUILS_DENSITE = {
+    'place': (6, 2, 4, 12, 8, None),
+    'boulevard': (5, 1, 3, 15, 9, None),
+    'rue-commercante': (6, 2, 5, 8, 6, None),
+    'rue-secondaire': (3, 1, 2, 20, 9, 20),       # FAIRE: un dans les 20 m de marche
+    'cour': (3, 1, 2, 15, 8, None),
+    'quai-gare': (4, 1, 2, 20, 9, None),
+    'berge': (3, 1, 2, 25, 12, 30),
+    'parc': (3, 1, 2, 30, 15, 30),
+}
+NOM_ENDROIT = {'place': 'place', 'boulevard': 'boulevard', 'rue-commercante': 'rue commerçante',
+               'rue-secondaire': 'rue secondaire', 'cour': "cour d'îlot", 'quai-gare': 'hall et quai de gare',
+               'berge': 'berge et halage', 'parc': 'parc'}
+HEURES_DENSITE = [('8 h 15', 495), ('12 h 15', 735), ('15 h', 900), ('18 h', 1080), ('22 h', 1320)]
+NUIT_DES = 1260                    # 21 h: règle de nuit (cahier 1.3)
+CADRE_TRAVERS, CADRE_PROF = 9.0, 6.6
+PORTEE_FAIRE, PORTEE_VOIR = 4.0, 8.0
+RAYON_CREUX = 6.6                  # au-delà, aucun élément dans le disque inscrit au cadre
+FOULE_ACTIVE = 0.3
+# Endroits typés du prototype (lieu), dans l'ordre: le premier qui contient une case la classe; ailleurs, rue
+# secondaire. Rectangles (x, y, l, p) en coordonnées du lieu.
+ENDROITS = [
+    ('place', 'parvis de la Gare', (96, 50, 60, 14)),
+    ('place', 'place de la Gare', (96, 64, 50, 40)),
+    ('quai-gare', 'porche de la Gare (salle des pas perdus)', (117, 36, 8, 14)),
+    ('quai-gare', 'quai 9 et sa tête', (96, 21.75, 122, 14.25)),
+    ('rue-commercante', 'rue de la Lampisterie', (114, 104, 14, 88)),
+    ('boulevard', 'boulevard de la Mirande et contre-allée du Buffet', (176, 36, 32, 156)),
+    ('cour', 'cour de la loge (îlot des Aiguilleurs est)', (63, 63, 12, 61)),
+    ('cour', 'cour de la Cité des cheminots', (140, 159, 16, 21)),
+]
+# Vides voulus (cahier 4.1): exclus de la mesure, chacun avec sa raison.
+VIDES_VOULUS = [
+    ('quai 9 bis', (48.5, 29, 47.5, 5),
+     "« personne n'y passe » (HF/03): la coulisse de la Petite Ligne; son calme fait éclater la rame de la voie 9 à 4 m (cahier 4.1). Ses repères (banc, lanternes, avis, horloge) restent posés"),
+    ('cour du siège', (45, 1, 3.5, 38),
+     "lieu de scène (compter ses pas, étape fenetre-en-trop), cachée de la caméra par sa façade (plan, section 9)"),
+    ('chaussée du tram, Ceinture', (204.5, 77, 3, 91),
+     "le tram passe: rien n'y est posé, rien n'y compte (cahier 4.1)"),
+    ('chaussée du tram, Rapide', (200.5, 77, 3, 9),
+     "la voie de la Rapide au pied de la rampe, jusqu'au bout du quai de l'arrêt: le tram y rebrousse (cahier 4.1)"),
+]
+# Dépassements acceptés: (type d'endroit, rectangle où il tombe, mesure « vide » | « trajet » | « cadres », raison).
+EXCEPTIONS_DENSITE = []
+BRIQUES_FAIRE = {'shop', 'harvest', 'gather', 'perform', 'skittles', 'repair', 'relieve', 'cook', 'craft'}
+BRIQUES_INTERAGIR = {'sit', 'open', 'store', 'sleep', 'mirror', 'travel'}
+BRIQUES_NOUVELLES = {'read', 'listen', 'feed', 'wait', 'browse'}
+# Briques existantes qui demandent une donnée du lieu que Hautefonte n'a pas encore (commerce, fiche de jeu).
+BRIQUES_DONNEE_DU_LIEU = {'shop': 'un commerce de Hautefonte (gabarit commerce)',
+                          'gather': "une fiche d'étal de Hautefonte",
+                          'skittles': 'une fiche de jeu de la cour (gabarit jeu-de-cafe)'}
+# Ce que le type de meuble apporte quand sa fiche ne le dit pas par ses briques (détail lisible, brique attendue).
+# type: (voir, faire, interagir, ce qu'il attend ou None, ce que c'est). « brique x »: une brique nouvelle du cahier.
+DENSITE_TYPE = {
+    'panneau-d-affichage': (1, 0, 1, 'brique read', "affiche, colonne, avis, horaires: on lit"),
+    'poteau-indicateur': (1, 0, 1, 'brique read', "plan du quartier, poteau d'arrêt: on lit"),
+    'ardoise-de-boutique': (1, 0, 1, 'brique read', 'ardoise du jour: on lit le plat et le besoin du jour'),
+    'ardoise-a-craie': (1, 0, 1, 'brique read', 'ardoise du jour: on lit'),
+    'journal': (1, 0, 1, 'brique read', 'manchette du jour: on lit'),
+    'horloge-murale': (1, 0, 0, None, "horloge: l'heure se lit"),
+    'pendule': (1, 0, 0, None, "horloge: l'heure se lit"),
+    'corde-a-linge': (1, 0, 0, None, 'linge qui bat'),
+    'caisse-de-legumes': (1, 0, 0, None, 'cagette garnie, détail lisible'),
+    'guichet-de-halte': (1, 1, 1, 'la donnée du guichet (coffre commun de la consigne)', 'guichet: on y dépose'),
+    'etal-de-tourte': (1, 0, 0, None, 'étal garni'),
+    'brasero': (1, 1, 1, 'un commerce de Hautefonte (marchand de marrons, E13)', 'braises et fumée, on achète un cornet'),
+}
+# Par identifiant (préfixe terminé par « - » ou identifiant entier): ce que la fiche du type ne dit pas.
+DENSITE_ID = {
+    'caisse-tout-a-un-euro': (1, 1, 1, "une fiche de ressource « caisse tout à 1 € » (brique harvest existante, E45)", 'on fouille la caisse'),
+    'etal-lampisterie': (1, 0, 1, 'brique browse', 'lampes de table en vente sur le trottoir'),
+    'fleuriste-': (1, 1, 1, 'un commerce de Hautefonte (fleuriste, E18)', 'seaux de fleurs, on achète un bouquet'),
+}
+# Points d'intérêt de l'histoire: ce qu'ils apportent et ce qu'ils attendent.
+DENSITE_POINT = {'commerce': (1, 1, 1, 'un commerce de Hautefonte'), 'histoire': (0, 1, 1, "l'étape de quête"),
+                 'service': (0, 1, 1, 'la donnée du service')}
+# Heures d'activité (minutes de jeu) des éléments qui en ont une: identifiant ou préfixe d'identifiant.
+HORAIRES_DENSITE = {'kiosque': (330, 1260), 'brasserie': (420, 1380), 'terrasse-': (420, 1380),
+                    'arret-': (300, 1440)}
+
+
+def _fiches_meubles():
+    d = os.path.join(JEU, 'donnees', 'commun', 'meubles')
+    out = {}
+    for f in os.listdir(d):
+        if f.endswith('.json'):
+            with open(os.path.join(d, f), encoding='utf-8') as fh:
+                j = json.load(fh)
+            out[f[:-5]] = [b.get('brick') for b in j.get('bricks', [])]
+    return out
+
+
+def apport_element(typ, briques, ident=''):
+    """(voir, faire, interagir, état, ce qui manque) d'un meuble: sa fiche, puis DENSITE_TYPE, puis DENSITE_ID."""
+    v = f = i = 0
+    manque = []
+    for b in briques:
+        if b in BRIQUES_FAIRE:
+            f, i = 1, 1
+        elif b in BRIQUES_INTERAGIR:
+            i = 1
+        if b in BRIQUES_DONNEE_DU_LIEU:
+            manque.append(BRIQUES_DONNEE_DU_LIEU[b])
+    ajouts = [DENSITE_TYPE[typ]] if typ in DENSITE_TYPE else []
+    ajouts += [val for cle, val in DENSITE_ID.items() if ident == cle or (cle.endswith('-') and ident.startswith(cle))]
+    for dv, df, di, attend, _ in ajouts:
+        v, f, i = max(v, dv), max(f, df), max(i, di)
+        if attend:
+            manque.append(attend)
+    return v, f, i, ('attente' if manque else 'actif'), manque
+
+
+def _actif_a(e, minute):
+    for cle, (h0, h1) in HORAIRES_DENSITE.items():
+        if e['id'] == cle or (cle.endswith('-') and e['id'].startswith(cle)):
+            return h0 <= minute < h1
+    return True
+
+
+def elements_densite(proto):
+    """Les éléments comptés: meubles posés, ressources, points d'intérêt, portes d'intérieur (lieu)."""
+    fiches = _fiches_meubles()
+    out = []
+    for m_ in proto['poses'] + proto['generes'] + proto['arbres']:
+        v, f, i, etat, manque = apport_element(m_['type'], fiches.get(m_['type'], []), m_['id'])
+        out.append({'id': m_['id'], 'type': m_['type'], 'x': m_['x'], 'y': m_['y'], 'v': v, 'f': f, 'i': i,
+                    'etat': etat, 'manque': manque})
+    for r_ in proto['ressources']:
+        out.append({'id': r_['id'], 'type': 'ressource-' + r_['nature'], 'x': r_['x'], 'y': r_['y'], 'v': 0, 'f': 1, 'i': 1,
+                    'etat': 'actif', 'manque': []})
+    for p_ in proto['points']:
+        v, f, i, manque = DENSITE_POINT[p_['type']]
+        out.append({'id': p_['id'], 'type': 'point-' + p_['type'], 'x': p_['x'], 'y': p_['y'], 'v': v, 'f': f, 'i': i,
+                    'etat': 'attente', 'manque': [manque]})
+    # Devantures (plan 8 bis): une tous les 6,5 m sur les faces sud et ouest des îlots à rez-de-chaussée commerçant,
+    # sur une rue commerçante; celles des faces nord et est, dos à la caméra, ne comptent pas (cahier 1.2, règle 5):
+    # il leur faut un étal ou une caisse posés sur le trottoir, comptés comme meubles. VOIR seulement, en attente de
+    # l'atlas de vitrines garnies (HF/10, P1): le rendu dessine aujourd'hui des vitrines anonymes.
+    portes_ = [b['porte'] for b in proto['batiments'] if b['porte']]
+    for il in ILOTS:
+        if il['z'] != 'gare' or il.get('rdc') != 'commerces' or il['id'] == 'brasserie':
+            continue
+        x, y, w, h = il['r']
+        for f in ('s', 'o'):
+            v = voisin_face(il['r'], f)
+            if v[0] != 'rue' or not RUE_PAR_ID[v[1]].get('commerce'):
+                continue
+            lg = w if f == 's' else h
+            for k in range(int(lg // 6.5)):
+                s = 3.25 + 6.5 * k
+                p = (x + s, y + h + 0.7) if f == 's' else (x - 0.7, y + s)
+                q = (p[0], p[1] - LIEU_DY)
+                if not (0 < q[0] < LIEU_CADRE[2] and 0 < q[1] < LIEU_CADRE[3]):
+                    continue
+                if any(math.hypot(q[0] - d[0], q[1] - d[1]) < 2 for d in portes_):
+                    continue
+                out.append({'id': 'devanture-%s-%s-%d' % (il['id'], f, k), 'type': 'devanture', 'x': q[0], 'y': q[1],
+                            'v': 1, 'f': 0, 'i': 0, 'etat': 'attente',
+                            'manque': ["vitrine garnie (atlas de vitrines, HF/10 P1); aujourd'hui une vitrine anonyme"]})
+    for b in proto['batiments']:
+        if b.get('interieur') and b['porte']:
+            out.append({'id': 'porte-' + b['id'], 'type': 'porte-interieur', 'x': b['porte'][0], 'y': b['porte'][1],
+                        'v': 0, 'f': 0, 'i': 1, 'etat': 'actif', 'manque': []})
+    return [e for e in out if e['v'] or e['f'] or e['i']]
+
+
+def _densite_foule(zone, minute):
+    keys = zone['keys']
+    if minute <= keys[0]['minute']:
+        return keys[0]['density']
+    for a, b in zip(keys, keys[1:]):
+        if a['minute'] <= minute <= b['minute']:
+            t = (minute - a['minute']) / max(1, b['minute'] - a['minute'])
+            return a['density'] + t * (b['density'] - a['density'])
+    return keys[-1]['density']
+
+
+def couloirs_foule(noeuds):
+    """Couloirs de foule (foule.json, lecture seule): polyligne, bande des trottoirs, zone horaire."""
+    chemin_f = os.path.join(JEU, 'donnees-src', 'lieux', 'hautefonte', 'foule.json')
+    if not os.path.exists(chemin_f):
+        return [], {}
+    with open(chemin_f, encoding='utf-8') as f:
+        j = json.load(f)
+    out = []
+    for cid, c in j.get('corridors', {}).items():
+        pts_ = [(noeuds[n]['x'], noeuds[n]['y']) for n in c['nodes'] if n in noeuds]
+        if len(pts_) < 2:
+            continue
+        rw = c.get('roadway', 0)
+        sw = c.get('sidewalk', None)
+        segs = []
+        for k, (a, b) in enumerate(zip(pts_, pts_[1:])):
+            r0 = rw[k] if isinstance(rw, list) and k < len(rw) else (rw if not isinstance(rw, list) else 0)
+            s0 = sw[k] if isinstance(sw, list) and k < len(sw) else (sw if sw is not None and not isinstance(sw, list) else None)
+            if r0 and s0:
+                segs.append((a, b, r0 / 2, r0 / 2 + s0))
+            else:
+                segs.append((a, b, 0.0, c['width'] / 2))
+        out.append({'id': cid, 'zone': c['zone'], 'segs': segs})
+    return out, j.get('zones', {})
+
+
+def _dans_rect_l(p, r):
+    return r[0] <= p[0] < r[0] + r[2] and r[1] <= p[1] < r[1] + r[3]
+
+
+def grille_densite(proto):
+    """Cases marchables du prototype (atteignables à pied depuis la place), leur type d'endroit et leur vide voulu."""
+    W, H = LIEU_CADRE[2], LIEU_CADRE[3]
+    zones_ = [z['poly'] for k, z in proto['zones'].items() if z['acte'] < 9]
+    pleins = [b['rect'] for b in proto['batiments'] if b['porte'] is not None]
+    rails_ = [r_['pts'] for r_ in proto['rails'] if not r_['id'].startswith('tram-')]
+    marche = set()
+    for y in range(H):
+        for x in range(W):
+            p = (x + 0.5, y + 0.5)
+            if not any(dans_poly(p, z) for z in zones_):
+                continue
+            if any(_dans_rect_l(p, r) for r in pleins):
+                continue
+            if any(d_poly(p, rp) < 1.6 for rp in rails_):
+                continue
+            marche.add((x, y))
+    # atteignables depuis la place (une cour fermée n'est pas du sol marchable)
+    dep = (int(proto['noeuds']['place']['x']), int(proto['noeuds']['place']['y']))
+    vus, pile = {dep}, [dep]
+    while pile:
+        x, y = pile.pop()
+        for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if q in marche and q not in vus:
+                vus.add(q)
+                pile.append(q)
+    cases = {}
+    for (x, y) in vus:
+        p = (x + 0.5, y + 0.5)
+        vv = next((nom for nom, r, _ in VIDES_VOULUS if _dans_rect_l(p, r)), None)
+        typ = next((t for t, _, r in ENDROITS if _dans_rect_l(p, r)), 'rue-secondaire')
+        cases[(x, y)] = (typ, vv)
+    return cases
+
+
+def mesurer_densite(proto, seulement_actifs=False):
+    elems = [e for e in elements_densite(proto) if e['etat'] == 'actif' or not seulement_actifs]
+    cases = grille_densite(proto)
+    couloirs, zones_foule = couloirs_foule(proto['noeuds'])
+    # bande de chaque couloir, une fois
+    bande = {}
+    for c in couloirs:
+        s_ = set()
+        for a, b, d0, d1 in c['segs']:
+            x0, x1 = int(min(a[0], b[0]) - d1 - 1), int(max(a[0], b[0]) + d1 + 1)
+            y0, y1 = int(min(a[1], b[1]) - d1 - 1), int(max(a[1], b[1]) + d1 + 1)
+            for y in range(y0, y1 + 1):
+                for x in range(x0, x1 + 1):
+                    if (x, y) in cases:
+                        d = d_seg((x + 0.5, y + 0.5), a, b)
+                        if d0 - 0.5 <= d <= d1:
+                            s_.add((x, y))
+        bande[c['id']] = s_
+    # distance de chaque case au plus proche élément (sans horaire), par paquets de 8 m
+    seau = {}
+    for e in elems:
+        seau.setdefault((int(e['x'] // 8), int(e['y'] // 8)), []).append(e)
+
+    def proches(p, r):
+        out = []
+        for gx in range(int((p[0] - r) // 8), int((p[0] + r) // 8) + 1):
+            for gy in range(int((p[1] - r) // 8), int((p[1] + r) // 8) + 1):
+                out += seau.get((gx, gy), [])
+        return out
+
+    res = {'heures': {}, 'cases': cases, 'elements': elems}
+    graphe_ = proto['aretes']
+    noeuds = proto['noeuds']
+    for lib, minute in HEURES_DENSITE:
+        nuit = minute >= NUIT_DES
+        actifs = [c for c in couloirs if c['zone'] in zones_foule and _densite_foule(zones_foule[c['zone']], minute) >= FOULE_ACTIVE]
+        foule = set()
+        seau_foule = {}
+        for c in actifs:
+            foule |= bande[c['id']]
+            for a, b, _, _ in c['segs']:
+                n = max(1, int(dist(a, b)))
+                for k in range(n):
+                    q = (a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)
+                    seau_foule.setdefault((int(q[0] // 8), int(q[1] // 8)), []).append(q)
+        R = {}
+        for (x, y), (typ, vv) in cases.items():
+            if vv:
+                continue
+            if (x, y) in foule:
+                R[(x, y)] = 0.0
+                continue
+            p = (x + 0.5, y + 0.5)
+            best = 99.0
+            for rr in (8, 16, 32, 64):
+                for e in proches(p, rr):
+                    if _actif_a(e, minute):
+                        best = min(best, math.hypot(e['x'] - p[0], e['y'] - p[1]))
+                if best <= rr:
+                    break
+            R[(x, y)] = best
+        par_type = {}
+        for (x, y), r in R.items():
+            typ = cases[(x, y)][0]
+            t_ = par_type.setdefault(typ, {'vide': (-1, None), 'creux': [], 'centres': 0, 'ok': 0, 'manque': {}})
+            if r > t_['vide'][0]:
+                t_['vide'] = (r, (x + 0.5, y + 0.5))
+            if r > RAYON_CREUX:
+                t_['creux'].append((x, y))
+        # surface creuse: plus grande composante par type
+        for typ, t_ in par_type.items():
+            reste, best = set(t_['creux']), []
+            while reste:
+                s0 = reste.pop()
+                comp, pile = [s0], [s0]
+                while pile:
+                    x, y = pile.pop()
+                    for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                        if q in reste:
+                            reste.discard(q)
+                            comp.append(q)
+                            pile.append(q)
+                if len(comp) > len(best):
+                    best = comp
+            t_['creux_max'] = best
+        # cadres, centres tous les 2 m
+        for (x, y), (typ, vv) in cases.items():
+            if vv or x % 2 or y % 2:
+                continue
+            p = (x + 0.5, y + 0.5)
+            sv, sf, si, sr = SEUILS_DENSITE[typ][:3] + (SEUILS_DENSITE[typ][5],)
+            voir_t, faire, inter = {}, 0, 0
+            for e in proches(p, max(12, sr or 0)):
+                if not _actif_a(e, minute):
+                    continue
+                dx, dy = e['x'] - p[0], e['y'] - p[1]
+                dans = abs((dx + dy) * 0.7071) <= CADRE_TRAVERS and abs((dx - dy) * 0.7071) <= CADRE_PROF
+                if dans and e['v']:
+                    voir_t[e['type']] = voir_t.get(e['type'], 0) + 1
+                if dans and e['i']:
+                    inter += 1
+                if e['f'] and (dans or (sr and math.hypot(dx, dy) <= sr)):
+                    faire += 1
+            V = sum(voir_t.values())
+            voir = sum(min(c_, max(c_ / 2, V - c_)) for c_ in voir_t.values())
+            lg = 0
+            for gx in range(int((p[0] - 12) // 8), int((p[0] + 12) // 8) + 1):
+                for gy in range(int((p[1] - 12) // 8), int((p[1] + 12) // 8) + 1):
+                    for q in seau_foule.get((gx, gy), []):
+                        dx, dy = q[0] - p[0], q[1] - p[1]
+                        if abs((dx + dy) * 0.7071) <= CADRE_TRAVERS and abs((dx - dy) * 0.7071) <= CADRE_PROF:
+                            lg += 1
+            voir += min(2, lg // 6)
+            if nuit:
+                sv, sf, si = -(-sv // 2), (sf if typ in ('place', 'rue-commercante') else 0), 1
+            t_ = par_type.setdefault(typ, {'vide': (-1, None), 'creux': [], 'creux_max': [], 'centres': 0, 'ok': 0, 'manque': {}})
+            t_['centres'] += 1
+            manque = [n_ for n_, ok in (('voir', voir >= sv), ('faire', faire >= sf), ('interagir', inter >= si)) if not ok]
+            if not manque:
+                t_['ok'] += 1
+            for n_ in manque:
+                t_['manque'].setdefault(n_, []).append(p)
+        # trajet sans rencontre, sur le graphe à pied échantillonné tous les 1 m
+        def rencontre(q):
+            c_ = (int(q[0]), int(q[1]))
+            if c_ not in cases or cases[c_][1]:
+                return None                          # hors du sol mesuré ou vide voulu: coupe le trajet
+            nv = 1 if c_ in foule else 0
+            for e in proches(q, PORTEE_VOIR):
+                if not _actif_a(e, minute):
+                    continue
+                d = math.hypot(e['x'] - q[0], e['y'] - q[1])
+                if (e['f'] or e['i']) and d <= PORTEE_FAIRE:
+                    return True
+                if e['v'] and d <= PORTEE_VOIR:
+                    nv += 1
+            return nv >= 2
+        # Un trajet sans rencontre reste dans un même type d'endroit (il se compare au seuil de ce type): il se
+        # coupe à une rencontre, à un vide voulu et au passage d'un type à l'autre.
+        runs = []        # (longueur, type, point de départ, point d'arrivée, touche a, touche b, arête)
+        libres = []      # arêtes entièrement libres et d'un seul type: (a, b, longueur, type)
+        for ar in graphe_:
+            a, b = noeuds[ar['a']], noeuds[ar['b']]
+            pa_, pb_ = (a['x'], a['y']), (b['x'], b['y'])
+            n = max(1, int(round(dist(pa_, pb_))))
+            ech = [(pa_[0] + (pb_[0] - pa_[0]) * t / n, pa_[1] + (pb_[1] - pa_[1]) * t / n) for t in range(n + 1)]
+            st = [rencontre(q) for q in ech]
+            ty = [cases[(int(q[0]), int(q[1]))][0] if (int(q[0]), int(q[1])) in cases else None for q in ech]
+            k = 0
+            while k <= n:
+                if st[k] is False:
+                    j_ = k
+                    while j_ + 1 <= n and st[j_ + 1] is False and ty[j_ + 1] == ty[k]:
+                        j_ += 1
+                    if k == 0 and j_ == n:
+                        libres.append((ar['a'], ar['b'], n, ty[k]))
+                    else:
+                        runs.append((j_ - k, ty[k], ech[k], ech[j_], k == 0, j_ == n, ar))
+                    k = j_ + 1
+                else:
+                    k += 1
+        # chaînage: un bout libre au départ ou à l'arrivée d'une arête se prolonge par les arêtes libres du même type
+        adj = {}
+        for a, b, n, typ in libres:
+            adj.setdefault((a, typ), []).append((b, n))
+            adj.setdefault((b, typ), []).append((a, n))
+
+        @functools.lru_cache(maxsize=None)
+        def plus_long(nd, typ, vus, prof=0):
+            best_ = (0, None)
+            if prof > 10:
+                return best_
+            for nb, n in adj.get((nd, typ), []):
+                if nb in vus:
+                    continue
+                lg_, fin = plus_long(nb, typ, vus | frozenset([nb]), prof + 1)
+                if n + lg_ > best_[0]:
+                    best_ = (n + lg_, fin or (noeuds[nb]['x'], noeuds[nb]['y']))
+            return best_
+        trajets = []
+        for lg_, typ, p0, p1, deb, fin, ar in runs:
+            vus0 = frozenset([ar['a'], ar['b']])
+            ext0 = plus_long(ar['a'], typ, vus0) if deb else (0, None)
+            ext1 = plus_long(ar['b'], typ, vus0) if fin else (0, None)
+            trajets.append((lg_ + ext0[0] + ext1[0], typ, ext0[1] or p0, ext1[1] or p1))
+        for (nd, typ) in list(adj):
+            lg_, fin_ = plus_long(nd, typ, frozenset([nd]))
+            if lg_:
+                trajets.append((lg_, typ, (noeuds[nd]['x'], noeuds[nd]['y']), fin_))
+        for lg_, typ, p0, p1 in trajets:
+            if typ is None:
+                continue
+            t_ = par_type.setdefault(typ, {'vide': (-1, None), 'creux': [], 'creux_max': [], 'centres': 0, 'ok': 0, 'manque': {}})
+            if lg_ > t_.get('trajet', (-1,))[0]:
+                t_['trajet'] = (lg_, p0, p1)
+        res['heures'][lib] = (minute, nuit, par_type, R)
+    return res
+
+
+def depassements_densite(res):
+    """Les dépassements des seuils (cahier 1.3 et 1.4), avec leurs coordonnées; les exceptions les acceptent."""
+    out, servies = [], set()
+
+    def excepte(typ, p, mesure):
+        for k, (t, r, m_, _) in enumerate(EXCEPTIONS_DENSITE):
+            if t == typ and m_ == mesure and p is not None and _dans_rect_l(p, r):
+                servies.add(k)
+                return True
+        return False
+    for lib, (minute, nuit, par_type, _) in res['heures'].items():
+        for typ, t_ in sorted(par_type.items()):
+            sv, sf, si, trajet_max, vide_max, _ = SEUILS_DENSITE[typ]
+            if nuit and typ != 'place':
+                continue
+            r, p = t_['vide']
+            if r > vide_max and not excepte(typ, p, 'vide'):
+                out.append((lib, typ, 'vide', '%s m en (%s; %s), seuil %d m' % (nombre(r, 1), nombre(p[0], 1), nombre(p[1], 1), vide_max)))
+            if t_.get('creux_max'):
+                xs = [c[0] for c in t_['creux_max']]
+                ys = [c[1] for c in t_['creux_max']]
+                cp = (sum(xs) / len(xs) + 0.5, sum(ys) / len(ys) + 0.5)
+                if not excepte(typ, cp, 'vide'):
+                    out.append((lib, typ, 'creux', '%d m² de x %d à %d, y %d à %d' % (len(xs), min(xs), max(xs) + 1, min(ys), max(ys) + 1)))
+            tr = t_.get('trajet')
+            if tr and tr[0] > trajet_max and not excepte(typ, ((tr[1][0] + tr[2][0]) / 2, (tr[1][1] + tr[2][1]) / 2), 'trajet'):
+                out.append((lib, typ, 'trajet', '%d m de (%s; %s) à (%s; %s), seuil %d m' % (
+                    tr[0], nombre(tr[1][0], 1), nombre(tr[1][1], 1), nombre(tr[2][0], 1), nombre(tr[2][1], 1), trajet_max)))
+            if not nuit and t_['centres']:
+                part = t_['ok'] / t_['centres']
+                if part < 0.95:
+                    pire = max(t_['manque'].items(), key=lambda kv: len(kv[1]))
+                    out.append((lib, typ, 'cadres', '%d %% des centres tiennent (seuil 95 %%); il manque surtout %s (%d centres, par ex. (%s; %s))' % (
+                        round(100 * part), pire[0], len(pire[1]), nombre(pire[1][0][0], 1), nombre(pire[1][0][1], 1))))
+    # un dépassement par type et par mesure: le pire (premier rencontré dans l'ordre des heures), avec ses heures
+    groupes = {}
+    for lib, typ, mes, txt in out:
+        g = groupes.setdefault((typ, mes), [[], txt])
+        g[0].append(lib)
+    out = [(', '.join(h), typ, mes, txt) for (typ, mes), (h, txt) in groupes.items()]
+    erreurs = ['exception de densité qui ne sert plus: %s, %s (%s)' % (t, m_, raison)
+               for k, (t, r, m_, raison) in enumerate(EXCEPTIONS_DENSITE) if k not in servies]
+    erreurs += ['vide voulu sans raison: %s' % nom for nom, _, raison in VIDES_VOULUS if not raison.strip()]
+    return out, erreurs
+
+
+def tableaux_densite(res, res_moteur, deps):
+    t = {}
+    l = ['| Type d\'endroit | Seuils (VOIR, FAIRE, INTERAGIR; trajet; vide) | Heure | Centres qui tiennent (plan / moteur) | Plus grand vide | Surface creuse | Plus long trajet sans rencontre |',
+         '|---|---|---|---|---|---|---|']
+    for typ in SEUILS_DENSITE:
+        for lib, (minute, nuit, par_type, _) in res['heures'].items():
+            if typ not in par_type:
+                continue
+            t_ = par_type[typ]
+            tm = res_moteur['heures'][lib][2].get(typ, {'ok': 0, 'centres': 0})
+            sv, sf, si, tmax, vmax, _ = SEUILS_DENSITE[typ]
+            r, p = t_['vide']
+            tr = t_.get('trajet', (0, None, None))
+            l.append('| %s | %d, %d, %d; %d m; %d m | %s%s | %s / %s | %s m (%s; %s) | %d m² | %d m |' % (
+                NOM_ENDROIT[typ], sv, sf, si, tmax, vmax, lib, ' (nuit)' if nuit else '',
+                '%d %%' % round(100 * t_['ok'] / t_['centres']) if t_['centres'] else '',
+                '%d %%' % round(100 * tm['ok'] / tm['centres']) if tm['centres'] else '',
+                nombre(r, 1), nombre(p[0], 0), nombre(p[1], 0), len(t_.get('creux_max', [])), tr[0]))
+    t['densite-cadres'] = '\n'.join(l)
+    l = ['| Heure | Type | Mesure | Dépassement |', '|---|---|---|---|']
+    for lib, typ, mes, txt in deps:
+        l.append('| %s | %s | %s | %s |' % (lib, NOM_ENDROIT[typ], mes, txt))
+    if len(l) == 2:
+        l.append('| | | | aucun |')
+    t['densite-depassements'] = '\n'.join(l)
+    l = ['| Élément | Type | Où (lieu) | VOIR, FAIRE, INTERAGIR | Ce qu\'il attend |', '|---|---|---|---|---|']
+    dev = [e for e in res['elements'] if e['type'] == 'devanture']
+    if dev:
+        l.append('| %d devantures (plan 8 bis), faces sud et ouest des rues commerçantes | devanture | une tous les 6,5 m | 1, 0, 0 | %s |' % (
+            len(dev), dev[0]['manque'][0]))
+    for e in sorted(res['elements'], key=lambda e: (e['type'], e['id'])):
+        if e['etat'] == 'attente' and e['type'] != 'devanture':
+            l.append('| %s | %s | %s; %s | %d, %d, %d | %s |' % (e['id'], e['type'], nombre(e['x'], 1), nombre(e['y'], 1),
+                                                              e['v'], e['f'], e['i'], ', '.join(e['manque'])))
+    t['densite-attente'] = '\n'.join(l)
+    l = ['| Vide voulu | Où (lieu: x, y, l, p) | Raison |', '|---|---|---|']
+    for nom, r, raison in VIDES_VOULUS:
+        l.append('| %s | %g, %g, %g, %g | %s |' % (nom, r[0], r[1], r[2], r[3], raison))
+    for typ, r, m_, raison in EXCEPTIONS_DENSITE:
+        l.append('| dépassement accepté (%s, %s) | %g, %g, %g, %g | %s |' % (NOM_ENDROIT[typ], m_, r[0], r[1], r[2], r[3], raison))
+    t['densite-vides-voulus'] = '\n'.join(l)
+    return t
+
+
+def dessiner_chaleur(res, heure='12 h 15'):
+    """Carte de chaleur des vides à une heure: R(c) en dégradé, au-dessus du seuil de son type en rouge (SVG)."""
+    _, _, _, R = res['heures'][heure]
+    K = 4
+    W, H = LIEU_CADRE[2], LIEU_CADRE[3]
+    o = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (W * K, H * K + 40, W * K, H * K + 40),
+         '<rect width="100%%" height="100%%" fill="%s"/>' % FOND]
+    for (x, y), (typ, vv) in res['cases'].items():
+        if vv:
+            col = '#C9C9C9'
+        else:
+            r = R.get((x, y), 0)
+            seuil = SEUILS_DENSITE[typ][4]
+            if r > seuil:
+                col = '#C0392B'
+            elif r > RAYON_CREUX:
+                col = '#E59866'
+            else:
+                k = r / RAYON_CREUX
+                col = '#%02X%02X%02X' % (int(120 + 110 * k), int(190 - 20 * k), int(120 - 30 * k))
+        o.append('<rect x="%d" y="%d" width="%d" height="%d" fill="%s"/>' % (x * K, y * K, K, K, col))
+    for e in res['elements']:
+        o.append('<circle cx="%.1f" cy="%.1f" r="2" fill="%s"/>' % (e['x'] * K, e['y'] * K, ENCRE if e['etat'] == 'actif' else '#3F6F8F'))
+    o.append(svg_texte(6, H * K + 16, 'Vides à %s (lieu, 4 px par m): vert < 6,6 m de tout élément actif ou couloir de foule, orange au-delà, rouge au-dessus du seuil du type' % heure, 10))
+    o.append(svg_texte(6, H * K + 32, 'Gris: vides voulus. Points: éléments (noir: actif, bleu: en attente). Source: dessiner_plan.py, section 13 (cahier 12-densite.md, 1.4)', 10))
+    o.append('</svg>')
+    return '\n'.join(o)
+
+
 def main():
     err = controler()
     m = mesures()
     proto = exporter_prototype(ecrire='--prototype' in sys.argv)
+    dens = mesurer_densite(proto)
+    dens_moteur = mesurer_densite(proto, seulement_actifs=True)
+    deps, err_dens = depassements_densite(dens)
+    err += err_dens
     s1, e1 = dessiner_ensemble(m)
     s2, e2 = dessiner_prototype(m, proto)
     with open(os.path.join(ICI, 'plan-ensemble.svg'), 'w', encoding='utf-8') as f:
         f.write(s1)
     with open(os.path.join(ICI, 'plan-prototype.svg'), 'w', encoding='utf-8') as f:
         f.write(s2)
+    with open(os.path.join(ICI, 'plan-densite.svg'), 'w', encoding='utf-8') as f:
+        f.write(dessiner_chaleur(dens))
     if os.path.exists(os.path.join(ICI, 'plan.md')):
-        injecter(tableaux(m))
+        t_ = tableaux(m)
+        t_.update(tableaux_densite(dens, dens_moteur, deps))
+        injecter(t_)
+    for lib, typ, mes, txt in deps:
+        print('DÉPASSEMENT (densité, %s, %s, %s): %s' % (lib, NOM_ENDROIT[typ], mes, txt))
+    print('densité: %d éléments comptés (%d actifs, %d en attente), %d dépassement(s)' % (
+        len(dens['elements']), sum(1 for e in dens['elements'] if e['etat'] == 'actif'),
+        sum(1 for e in dens['elements'] if e['etat'] == 'attente'), len(deps)))
     for e in err:
         print('ERREUR', e)
     for c in e1.conflits:

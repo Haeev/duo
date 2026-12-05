@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "colonne-d-affiches",
+  "name": "Colonne d'affiches",
+  "model": "advertising-column",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Colonne d'affiches ronde de 3,5 m à toit en dôme, aux carrefours et à la sortie du porche d'une ville: elle remplace le chevalet d'affichage (1,5 m) là où une ville l'attend.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

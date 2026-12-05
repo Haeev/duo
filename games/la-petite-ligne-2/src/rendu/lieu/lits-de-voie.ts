@@ -169,7 +169,8 @@ export function layTrackBeds(
     );
   const tracks: BedTrack[] = [];
   for (const rail of rails) {
-    if (rail.tunnel) continue;
+    // Une voie noyée dans la chaussée n'a pas de lit: le pavé va jusqu'au rail.
+    if (rail.tunnel || rail.embedded) continue;
     const n = rail.points.length;
     const xs = new Float64Array(n);
     const ys = new Float64Array(n);

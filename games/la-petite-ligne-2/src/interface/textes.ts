@@ -176,6 +176,13 @@ export const TEXTS = {
     'unknown-plan': 'Plan inconnu',
     'wrong-season': 'Pas la saison',
     'wrong-station': 'Pas le bon poste',
+    // Briques de la rue (`simulation/rue/`).
+    'already-waiting': 'Tu attends déjà',
+    'fed-today': 'Déjà nourris aujourd’hui',
+    'no-window': 'Vitrine vide',
+    'nothing-playing': 'Rien ne joue',
+    'nothing-to-give': 'Rien à leur donner',
+    'wishes-full': 'Liste d’envies pleine',
   } as Readonly<Record<string, string>>,
   refusalDefault: 'Pas possible',
   notices: {

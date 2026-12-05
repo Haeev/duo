@@ -13,11 +13,16 @@ export const ROOF_STYLES = ['deux-pans', 'zinc', 'terrasse'] as const;
 export type RoofStyle = (typeof ROOF_STYLES)[number];
 
 /**
- * Rangée du rez-de-chaussée: vitrines et portes d'immeuble (`commerces`, le défaut), ou grandes
- * baies et porte monumentale d'un édifice (siège, administration, banque).
+ * Rangée du rez-de-chaussée: vitrines et portes d'immeuble (`commerces`, le défaut), grandes
+ * baies et porte monumentale d'un édifice (siège, administration, banque), ou façade de gare:
+ * arcades vitrées en plein cintre, grand porche vitré à la porte, étages sans balcons, marquise
+ * de fer et de verre devant le porche et, avec une `enseigne`, fronton à horloge et nom peint.
  */
-export const GROUND_STYLES = ['commerces', 'edifice'] as const;
+export const GROUND_STYLES = ['commerces', 'edifice', 'gare'] as const;
 export type GroundStyle = (typeof GROUND_STYLES)[number];
+
+/** Enseigne peinte d'un édifice (le nom d'une gare sur son fronton): lettres admises, longueur. */
+export const SIGN_TEXT = { pattern: /^[A-Z0-9ÀÂÇÉÈÊËÎÏÔÙÛÜ' .-]{1,24}$/u, max: 24 } as const;
 
 /** Niveaux d'un immeuble, rez-de-chaussée compris; hauteur de corniche admise (m). */
 export const CITY_LEVELS = { min: 1, max: 10 } as const;

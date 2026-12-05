@@ -139,6 +139,8 @@ export const EauRailSchema = v.strictObject({
       id: Id,
       nom: Texte,
       tunnel: v.exactOptional(v.boolean()),
+      /** Voie noyée dans la chaussée (le tram en ville): rails à fleur du pavé, sans traverses. */
+      noyee: v.exactOptional(v.boolean()),
       pts: v.array(Pt),
       raison: v.exactOptional(Pourquoi),
     }),

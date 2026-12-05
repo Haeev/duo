@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "bouche-d-egout",
+  "name": "Bouche d'égout",
+  "model": "storm-drain",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "pourquoi": "Bouche d'égout d'une rue de ville: la case du caniveau, contre la bordure (nord de la fiche), fente vers la chaussée.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "pose-au-sol"
+  }
+}

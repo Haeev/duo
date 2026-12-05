@@ -31,7 +31,12 @@ const PlanSchema = v.looseObject({
   eaux: v.array(v.looseObject({ id: v.string(), largeur: Num, pts: v.array(Pt) })),
   plans_eau: v.array(v.looseObject({ id: v.string(), cx: Num, cy: Num, rx: Num, ry: Num })),
   rails: v.array(
-    v.looseObject({ id: v.string(), pts: v.array(Pt), tunnel: v.optional(v.boolean()) }),
+    v.looseObject({
+      id: v.string(),
+      pts: v.array(Pt),
+      tunnel: v.optional(v.boolean()),
+      noyee: v.optional(v.boolean()),
+    }),
   ),
   noeuds: v.record(v.string(), v.looseObject({ x: Num, y: Num, zone: v.string() })),
   aretes: v.array(
@@ -896,6 +901,7 @@ export function planToMap(
       id: gameId(r.id),
       points: r.pts.map(([x, y]) => [x, y] as const),
       ...(r.tunnel === true ? { tunnel: true } : {}),
+      ...(r.noyee === true ? { embedded: true } : {}),
     })),
     zones: Object.fromEntries(
       Object.entries(plan.zones).map(([id, z]) => [

@@ -49,6 +49,26 @@
   //     partie mobile "node" du modèle (angles "baissee" et "levee" du manifeste des décors) se
   //     baisse quand le passage à niveau le plus proche sonne; baissée, on ne passe pas de la
   //     route vers la voie (on en sort). Rien à sauvegarder; pas une cible
+  // Briques de la rue (src/simulation/rue/, recette: commun/meubles/README.md, « Un élément de rue »):
+  //   { "brick": "read", "title": "Colonne d'affichage", "texts": ["...", "..."],
+  //     "rotation": "week", "notebook": "hautefonte.colonne.lue" }               lire: une carte
+  //     s'ouvre; le texte tourne ("day", "week", "season"), le même pour les deux joueurs; au moins
+  //     7 variantes pour un élément de ville; "notebook" (facultatif): fait inscrit au carnet commun
+  //     à la première lecture; "verb" (facultatif): « Regarder le plan »
+  //   { "brick": "listen", "entry": "<air du carnet, source tune>",
+  //     "hours": { "from": 600, "to": 1080 } }                                   écouter (hours: null,
+  //     toujours); un air jamais entendu entre aux airs entendus de ce joueur
+  //   { "brick": "feed", "verb": "Émietter du pain", "clip": "reach", "seconds": 0.5,
+  //     "accepts": ["pain"], "flock": "pigeons", "bond": "chat-de-la-cour" }      nourrir: un objet de
+  //     "accepts" quitte le sac au bout du geste, une fois par jour et par joueur; "flock": le groupe
+  //     animé (rendu); "bond" (facultatif): un animal nommé dont le lien monte d'un point par jour
+  //   { "brick": "wait", "what": "la rame", "every": 12, "from": 360, "to": 1320 }   attendre un
+  //     passage (minutes du jour): compte à rebours; l'heure ne file que si les deux attendent le
+  //     même passage. Avec une brique "sit" après elle, qui attend s'assoit (banc d'abri)
+  //   { "brick": "browse", "shop": "<commerce du lieu>" }                      regarder une vitrine:
+  //     assortiment, besoin du jour, nouveauté de la semaine, liste d'envies du carnet
+  // Ce qui rapporte de l'argent dans la rue passe par la règle commune des petits gains
+  // (src/simulation/rue/gains.ts, 10 € par jour pour le duo au plus).
   "bricks": [{ "brick": "sit", "seats": 1, "restPerMinute": 6 }],
   // Règle de pose (contrôle de cohérence, `pnpm coherence <lieu>`): sa famille, puis ses seules
   // exceptions. La famille donne tout le reste (donnees-src/pose/familles.json): siege, banc, table,

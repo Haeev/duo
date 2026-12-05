@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "grille-d-arbre",
+  "name": "Grille d'arbre",
+  "model": "tree-grate",
+  "size": {
+    "w": 2,
+    "h": 2
+  },
+  "solid": false,
+  "placeable": false,
+  "pourquoi": "Grille de fonte au pied d'un arbre de ville, centrée sur le tronc, à fleur du pavé (on marche dessus).",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "pose-au-sol"
+  }
+}

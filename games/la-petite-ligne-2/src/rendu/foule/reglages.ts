@@ -23,6 +23,12 @@ export const CROWD_LOOK = {
      * de côté en glissant, sans saut d'une image à l'autre.
      */
     sideSpeed: 1.4,
+    /**
+     * Entre passants: chacun s'écarte d'un autre passant qui marche sur sa ligne (qui le double,
+     * le croise ou sort du même tram), d'un écart plus court que devant un joueur. Deux corps
+     * (0,25 m de rayon) ne se traversent pas.
+     */
+    crowd: { clearance: 0.6, near: { ahead: 0.9, behind: 0.4 }, fade: 1.2 },
   },
   /**
    * Heure affichée (comme celle des trains, `TRAIN_LOOK`): écart (minutes de jeu) au-delà duquel

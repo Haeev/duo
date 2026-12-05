@@ -15,6 +15,7 @@ import {
   GROUND_STYLES,
   LANDMARK_KINDS,
   ROOF_STYLES,
+  SIGN_TEXT,
 } from './immeubles';
 import {
   FileVersionSchema,
@@ -291,6 +292,8 @@ export const RailTrackSchema = v.strictObject({
   points: v.pipe(v.array(v.tuple([FiniteSchema, FiniteSchema])), v.minLength(2), v.maxLength(256)),
   /** Sous terre (le tunnel): rails sans ciel au-dessus. */
   tunnel: v.optional(v.boolean()),
+  /** Noyée dans la chaussée (le tram en ville): rails à fleur du pavé, sans traverses ni ballast. */
+  embedded: v.optional(v.boolean()),
 });
 
 /** Point d'intérêt du plan (pêche, fouille, banc, service), rattaché à son nœud de chemin. */
@@ -312,8 +315,13 @@ export const CityFormSchema = v.strictObject({
   cornice: v.pipe(FiniteSchema, v.minValue(CITY_CORNICE.min), v.maxValue(CITY_CORNICE.max)),
   roof: v.picklist(ROOF_STYLES),
   facades: v.pipe(v.array(v.picklist(FACADE_STYLES)), v.minLength(1), v.maxLength(4)),
-  /** Rangée du rez-de-chaussée (`commerces` si absente): `edifice`, grandes baies et porte monumentale. */
+  /**
+   * Rangée du rez-de-chaussée (`commerces` si absente): `edifice`, grandes baies et porte
+   * monumentale; `gare`, arcades vitrées, porche, étages sans balcons et marquise.
+   */
   ground: v.exactOptional(v.picklist(GROUND_STYLES)),
+  /** Nom peint sur le fronton d'une gare (majuscules): sans lui, pas de fronton. */
+  sign: v.exactOptional(v.pipe(v.string(), v.regex(SIGN_TEXT.pattern))),
 });
 export type CityForm = v.InferOutput<typeof CityFormSchema>;
 

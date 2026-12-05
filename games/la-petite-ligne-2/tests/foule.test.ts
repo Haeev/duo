@@ -3,7 +3,7 @@
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { ContentError, loadContent, type Content, type PlaceContent } from '../src/donnees/charger';
-import type { CrowdDef } from '../src/donnees/schemas/foule';
+import type { CrowdCorridorDef, CrowdDef } from '../src/donnees/schemas/foule';
 import type { MapDef } from '../src/donnees/schemas/lieu';
 import { crowdProblems } from '../src/donnees/valider-foule';
 import {
@@ -288,5 +288,129 @@ describe('foule: passants calculés de l’heure', () => {
     kept.forEach((walker, i) => {
       expect(out[i]).toBe(walker);
     });
+  });
+});
+
+/**
+ * Une petite ville d'essai dessinée (40 x 40 m): une chaussée est-ouest (y 18 à 26) où court une
+ * voie de tram noyée (y 22), un ballast (y 30 à 34) sous une voie ferrée (y 32), des façades au
+ * nord (y < 12), un arbre sur le trottoir. Les couloirs ne donnent que des nœuds.
+ */
+function townMap(): MapDef {
+  const side = 40;
+  const runs: number[] = [];
+  for (let y = 0; y < side; y++)
+    for (let x = 0; x < side; x++) {
+      const code = y >= 18 && y < 26 ? 1 : y >= 30 && y < 34 ? 2 : 0;
+      const last = runs.length - 2;
+      if (last >= 0 && runs[last] === code) runs[last + 1] = (runs[last + 1] ?? 0) + 1;
+      else runs.push(code, 1);
+    }
+  const line = (y: number): [number, number][] => [
+    [0, y],
+    [40, y],
+  ];
+  return {
+    schema: 1,
+    width: side,
+    height: side,
+    blocked: [{ x: 0, y: 0, w: side, h: 12 }],
+    points: {},
+    objects: [],
+    terrain: { legend: ['herbe', 'route', 'voie'], runs },
+    graph: {
+      nodes: {
+        'nord-o': { x: 2, y: 15 },
+        'nord-e': { x: 38, y: 15 },
+        'axe-o': { x: 2, y: 22 },
+        'axe-e': { x: 38, y: 22 },
+        'passage-n': { x: 10, y: 14 },
+        'passage-s': { x: 10, y: 28 },
+        'fer-n': { x: 25, y: 28 },
+        'fer-s': { x: 25, y: 37 },
+      },
+      edges: [
+        { a: 'axe-o', b: 'axe-e', kind: 'route', lock: null },
+        { a: 'nord-o', b: 'nord-e', kind: 'rue', lock: null },
+        { a: 'passage-n', b: 'passage-s', kind: 'rue', lock: null },
+        { a: 'fer-n', b: 'fer-s', kind: 'rue', lock: null },
+      ],
+    },
+    rails: [
+      { id: 'tram', points: line(22) },
+      { id: 'fer', points: line(32) },
+    ],
+  };
+}
+
+/** L'arbre du trottoir nord (emprise de 1 m), au milieu de la bande où l'on marcherait. */
+const TREE = [{ x: 30, y: 14.5, w: 1, h: 1 }];
+
+function townCrowd(id: string, nodes: string[], extra: Partial<CrowdCorridorDef> = {}): CrowdDef {
+  return crowdFile({
+    corridors: {
+      [id]: {
+        zone: 'centre',
+        nodes,
+        width: 8,
+        capacity: 6,
+        ends: { from: 'a', to: 'b' },
+        pourquoi: 'essai',
+        ...extra,
+      },
+    },
+  });
+}
+
+describe('foule: trottoirs lus de la carte, rails du tram et voies ferrées', () => {
+  it('le trottoir se calcule de la carte (bordure, façade, arbre), sans coordonnée dans le fichier', () => {
+    expect(
+      crowdProblems('foule.json', townMap(), townCrowd('rue', ['axe-o', 'axe-e']), TREE),
+    ).toEqual([]);
+    // Le long d'une façade, sur une place: la largeur du couloir et le mur, l'arbre contourné.
+    expect(
+      crowdProblems('foule.json', townMap(), townCrowd('nord', ['nord-o', 'nord-e']), TREE),
+    ).toEqual([]);
+  });
+
+  it('on traverse la voie du tram sur le passage du plan, on ne la longe pas dans la chaussée', () => {
+    expect(
+      crowdProblems(
+        'foule.json',
+        townMap(),
+        townCrowd('passage', ['passage-n', 'passage-s']),
+        TREE,
+      ),
+    ).toEqual([]);
+    // Chaussée imposée nulle: les files longent les rails au milieu de la chaussée.
+    const along = crowdProblems(
+      'foule.json',
+      townMap(),
+      townCrowd('long', ['axe-o', 'axe-e'], { roadway: 0, width: 4 }),
+      TREE,
+    ).join('\n');
+    expect(along).toMatch(
+      /corridors\.long: tronçon axe-o - axe-e, traverse la voie du tram hors d'un passage piéton/,
+    );
+  });
+
+  it('une voie ferrée sur son ballast reste interdite, même par une arête piétonne du plan', () => {
+    const problems = crowdProblems(
+      'foule.json',
+      townMap(),
+      townCrowd('fer', ['fer-n', 'fer-s']),
+      TREE,
+    ).join('\n');
+    expect(problems).toMatch(/corridors\.fer: tronçon fer-n - fer-s, traverse une voie ferrée/);
+  });
+
+  it('un nœud disparu du plan: une erreur claire qui nomme le couloir et le nœud', () => {
+    const problems = crowdProblems(
+      'foule.json',
+      townMap(),
+      townCrowd('quai', ['axe-o', 'quai-disparu']),
+      TREE,
+    ).join('\n');
+    expect(problems).toMatch(/corridors\.quai: nœud « quai-disparu » absent du graphe/);
   });
 });

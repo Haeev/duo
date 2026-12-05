@@ -27,6 +27,8 @@ type Pt = readonly [number, number];
 export interface LaidTrack {
   readonly id: string;
   readonly tunnel: boolean;
+  /** Noyée dans la chaussée: ni traverses ni ballast, rails à fleur du pavé. */
+  readonly embedded: boolean;
   readonly points: readonly Pt[];
 }
 
@@ -280,7 +282,7 @@ function buildLayout(rails: NonNullable<MapDef['rails']>, settings: TileSettings
         points = atEnd ? smooth.reverse() : smooth;
         junctions.push({ parent, branch: b, atEnd });
       }
-    tracks.push({ id: rail.id, tunnel, points });
+    tracks.push({ id: rail.id, tunnel, embedded: rail.embedded === true, points });
   });
   const paths = tracks.map((t) => new TrackPath(t.points));
   const work = turnoutWork(paths, junctions, settings);

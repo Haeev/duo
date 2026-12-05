@@ -1,11 +1,12 @@
 # Décors: sources des modèles du lieu
 
-Tout ce que le jeu dessine dehors et dans les pièces sort de deux chaînes encrées:
+Tout ce que le jeu dessine dehors et dans les pièces sort de trois chaînes encrées:
 
-| Chaîne                 | Ce qu'elle fait                                                                                                                      | Sorties                                                            |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| `recoltables-aubrune/` | arbres, buissons, récoltes, potager, haies, meubles, mobilier, objets d'intérieur, luminaires, fêtes, ouvrages, trains vus du dehors | `assets/commun/decors/aubrune-*.glb` et le manifeste `decors.json` |
-| `batiments-aubrune/`   | les bâtiments du bourg et le jeu de pièces de façade                                                                                 | `assets/lieux/aubrune/batiments/`                                  |
+| Chaîne                 | Ce qu'elle fait                                                                                                                                         | Sorties                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `recoltables-aubrune/` | arbres, buissons, récoltes, potager, haies, meubles, mobilier, objets d'intérieur, luminaires, fêtes, ouvrages, trains vus du dehors                    | `assets/commun/decors/aubrune-*.glb` et le manifeste `decors.json`        |
+| `batiments-aubrune/`   | les bâtiments du bourg et le jeu de pièces de façade                                                                                                    | `assets/lieux/aubrune/batiments/`                                         |
+| `mobilier-ville/`      | le mobilier de ville d'Hautefonte: colonne d'affiches, candélabre, fiacre, abri et caisses de tram, banc, fontaine, grille, bouche d'égout, boîte jaune | `assets/commun/decors/ville-mobilier.glb` et ses entrées de `decors.json` |
 
 Chacune a son README (recette d'ajout sans code, contrôle, planche sur le rendu du jeu).
 

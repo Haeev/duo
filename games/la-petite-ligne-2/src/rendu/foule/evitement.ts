@@ -22,13 +22,15 @@ function smooth(t: number): number {
 
 /**
  * Décalage (m, le long de la normale `nx`, `ny` du passant) qui l'écarte des `count` premières
- * personnes de `obstacles`. Borné par `maxSide` et par le jeu laissé dans le couloir.
+ * personnes de `obstacles` (et des autres passants, `extra`). Borné par `maxSide` et par le jeu
+ * laissé dans le couloir.
  */
 export function sidestep(
   walker: Readonly<CrowdWalker>,
   obstacles: readonly CrowdObstacle[],
   count: number,
   look: CrowdLook['avoid'] = CROWD_LOOK.avoid,
+  extra = 0,
 ): number {
   let push = 0;
   for (let i = 0; i < count; i++) {
@@ -51,8 +53,49 @@ export function sidestep(
     // Plus elle est près de sa ligne, plus il s'écarte; à `clearance`, plus rien (continu).
     push += away * (look.clearance - gap) * weight;
   }
-  const bounded = Math.max(-look.maxSide, Math.min(look.maxSide, push));
+  // `extra`: l'écart voulu entre passants (`crowdSpacing`), borné avec le reste.
+  const bounded = Math.max(-look.maxSide, Math.min(look.maxSide, push + extra));
   return Math.max(walker.low, Math.min(walker.high, bounded));
+}
+
+/**
+ * Décalage (m, le long de la normale) qui écarte `walker` des autres passants de la vue (`walkers`
+ * aux indices `order[0..count)`, sauf lui-même, `self`): ceux qui sont sur sa ligne, devant ou
+ * juste derrière. Chacun des deux s'écarte de son côté: ils se croisent ou se doublent sans se
+ * traverser. Non borné: `couche.ts` l'ajoute au pas de côté et borne la somme.
+ */
+export function crowdSpacing(
+  walker: Readonly<CrowdWalker>,
+  walkers: readonly Readonly<CrowdWalker>[],
+  order: Int32Array,
+  count: number,
+  self: number,
+  look: CrowdLook['avoid'] = CROWD_LOOK.avoid,
+): number {
+  const near = look.crowd;
+  const reach = near.near.ahead + near.fade;
+  let push = 0;
+  for (let i = 0; i < count; i++) {
+    const index = order[i] ?? -1;
+    if (index === self) continue;
+    const o = walkers[index];
+    if (o === undefined) continue;
+    const dx = o.x - walker.x;
+    const dy = o.y - walker.y;
+    if (Math.abs(dx) > reach || Math.abs(dy) > reach) continue;
+    const ahead = dx * walker.fx + dy * walker.fy;
+    const across = dx * walker.nx + dy * walker.ny;
+    const gap = Math.abs(across);
+    if (gap >= near.clearance) continue;
+    const before = smooth((near.near.ahead + near.fade - ahead) / near.fade);
+    const after = smooth((ahead + near.near.behind + near.fade) / near.fade);
+    const weight = Math.min(before, after);
+    if (weight <= 0) continue;
+    // Pile sur sa ligne: l'identifiant départage, toujours le même côté pour chacun des deux.
+    const away = across > 0 ? -1 : across < 0 ? 1 : walker.id < o.id ? 1 : -1;
+    push += away * (near.clearance - gap) * weight;
+  }
+  return push;
 }
 
 /** Rapproche `from` de `to` d'au plus `step` (valeur absolue). */

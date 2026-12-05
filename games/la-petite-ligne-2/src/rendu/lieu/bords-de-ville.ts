@@ -459,6 +459,22 @@ export class CityGround {
             lo += 0.1;
           while (hi < 40 && road(mx + (alongX ? hi + 0.1 : 0), mz + (alongX ? 0 : hi + 0.1)))
             hi += 0.1;
+          // Une arête qui court dans la longueur de la chaussée (la voie du tram dans le
+          // boulevard) n'est pas une traversée: la chaussée y est plus large le long de l'arête
+          // qu'en travers. Sans ce garde, des bandes blanches couraient tout le long des rails.
+          let left = 0;
+          let right = 0;
+          while (left < 40 && road(mx - (alongX ? 0 : left + 0.1), mz - (alongX ? left + 0.1 : 0)))
+            left += 0.1;
+          while (
+            right < 40 &&
+            road(mx + (alongX ? 0 : right + 0.1), mz + (alongX ? right + 0.1 : 0))
+          )
+            right += 0.1;
+          if (lo + hi > left + right) {
+            start = null;
+            return;
+          }
           this.crossings.push({
             ax: alongX ? mx - lo : mx,
             az: alongX ? mz : mz - lo,

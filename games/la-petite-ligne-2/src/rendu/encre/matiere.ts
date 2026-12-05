@@ -42,6 +42,7 @@ import {
   FACADE_ROWS,
   LANDMARK_SETTINGS,
   PAINTED_KIND,
+  STATION_SHIFT,
 } from '../lieu/reglages-immeubles';
 import { RELIEF_SETTINGS } from '../lieu/reglages-relief';
 import {
@@ -1454,27 +1455,11 @@ vec3 gravelPaint(float pxGrain) {
   float wide = (valueNoise(vWorld.xz * 0.35) - 0.5) * 0.08;
   return vColor * (1.0 + tone * show + wide);
 }
-// Face d'une tour d'horloge: assises de pierre, chaînes d'angle, et le cadran (pourtour de pierre,
-// cadran clair cerclé, douze index, deux aiguilles à l'heure du jeu). « lit »: le cadran s'allume
-// la nuit, pas les aiguilles.
-vec3 towerPaint(float pxU, float pxY, out float ink, out float lit) {
-  float u = vFacadeU;
-  float y = vWorld.y;
-  float width = vFacadeKey.x;
-  float course = ${LANDMARK_SETTINGS.tower.course.toFixed(3)};
-  float row = floor(y / course);
-  vec3 c = vColor;
-  // Chaînes d'angle: un bloc long, un bloc court, d'une assise à l'autre.
-  float quoin = mix(0.75, 0.45, mod(row, 2.0));
-  float corner = max(step(u, quoin), step(width - quoin, u));
-  c = mix(c, ${vec3Of(LANDMARK_SETTINGS.tower.trim)}, corner);
-  ink = paintLine(abs(fract(y / course + 0.5) - 0.5) * course, 0.02, pxY) * 0.35;
-  ink = max(ink, corner * paintLine(min(abs(u - quoin), abs(width - quoin - u)), 0.025, pxU) * 0.6);
-  vec2 p = vec2(u - width * 0.5, y - vFacade.y);
+// Cadran d'horloge peint au point p (repère du centre, m), de rayon R: pourtour de pierre, cadran
+// clair cerclé, douze index, deux aiguilles à l'heure du jeu. « lit »: le cadran s'allume la nuit,
+// pas les aiguilles.
+void dialPaint(vec2 p, float R, float px, inout vec3 c, inout float ink, inout float lit) {
   float r = length(p);
-  float R = vFacade.z;
-  float px = max(pxU, pxY);
-  lit = 0.0;
   if (r < R * 1.22 + px) {
     float surround = 1.0 - smoothstep(R * 1.2 - px, R * 1.2 + px, r);
     c = mix(c, ${vec3Of(LANDMARK_SETTINGS.tower.trim)}, surround);
@@ -1494,6 +1479,68 @@ vec3 towerPaint(float pxU, float pxY, out float ink, out float lit) {
     ink = max(ink, ring);
     lit = face * (1.0 - pen) * uWindowGlow.a;
   }
+}
+// Face d'une tour d'horloge: assises de pierre, chaînes d'angle, et le cadran (pourtour de pierre,
+// cadran clair cerclé, douze index, deux aiguilles à l'heure du jeu). « lit »: le cadran s'allume
+// la nuit, pas les aiguilles.
+vec3 towerPaint(float pxU, float pxY, out float ink, out float lit) {
+  float u = vFacadeU;
+  float y = vWorld.y;
+  float width = vFacadeKey.x;
+  float course = ${LANDMARK_SETTINGS.tower.course.toFixed(3)};
+  float row = floor(y / course);
+  vec3 c = vColor;
+  // Chaînes d'angle: un bloc long, un bloc court, d'une assise à l'autre.
+  float quoin = mix(0.75, 0.45, mod(row, 2.0));
+  float corner = max(step(u, quoin), step(width - quoin, u));
+  c = mix(c, ${vec3Of(LANDMARK_SETTINGS.tower.trim)}, corner);
+  ink = paintLine(abs(fract(y / course + 0.5) - 0.5) * course, 0.02, pxY) * 0.35;
+  ink = max(ink, corner * paintLine(min(abs(u - quoin), abs(width - quoin - u)), 0.025, pxU) * 0.6);
+  vec2 p = vec2(u - width * 0.5, y - vFacade.y);
+  float px = max(pxU, pxY);
+  lit = 0.0;
+  dialPaint(p, vFacade.z, px, c, ink, lit);
+  return c;
+}
+// Fronton de gare (pentagone peint): assises de pierre claire, rampants et base du fronton en
+// bandeau clair cerné, le nom de la gare sur son bandeau sombre (rangée des noms de l'atlas,
+// rangée en bandes, une lecture), et l'horloge dans le tympan, éclairée la nuit comme celle de
+// la tour. vFacade: pied de l'attique, hauteur de l'attique, colonne du nom; vFacadeKey: largeur,
+// hauteur du fronton.
+vec3 frontonPaint(float pxU, float pxY, vec2 signDx, vec2 signDy, vec2 signAt, out float ink, out float lit) {
+  float u = vFacadeU;
+  float y = vWorld.y - vFacade.y;
+  float width = vFacadeKey.x;
+  float attic = vFacade.z;
+  float peak = vFacadeKey.y;
+  float course = ${CITY_SETTINGS.station.fronton.course.toFixed(3)};
+  vec3 c = vColor;
+  float px = max(pxU, pxY);
+  ink = paintLine(abs(fract(y / course + 0.5) - 0.5) * course, 0.02, pxY) * 0.3;
+  lit = 0.0;
+  // Bandeaux: la base du fronton (au-dessus de l'attique) et les deux rampants.
+  float halfW = width * 0.5;
+  float slopeY = attic + peak * (1.0 - abs(u - halfW) / max(halfW, 0.01));
+  float rake = (slopeY - y) * halfW / length(vec2(halfW, peak));
+  float above = step(attic, y);
+  float trim = max(step(abs(y - attic - 0.18), 0.18), step(rake, 0.34) * above);
+  c = mix(c, ${vec3Of(CITY_SETTINGS.station.fronton.trim)}, trim);
+  ink *= 1.0 - trim;
+  ink = max(ink, paintLine(abs(rake - 0.34), 0.03, px) * above);
+  ink = max(ink, paintLine(abs(y - attic - 0.36), 0.03, pxY) * step(0.34, rake));
+  ink = max(ink, paintLine(abs(y - attic), 0.035, pxY));
+  // Nom peint, dans l'attique.
+  float margin = ${CITY_SETTINGS.station.fronton.band.margin.toFixed(3)};
+  float inset = ${CITY_SETTINGS.station.fronton.band.inset.toFixed(3)};
+  if (y > inset && y < attic - inset && u > margin && u < width - margin) {
+    vec4 texel = textureGrad(uFacades, signAt, signDx, signDy);
+    c = texel.rgb;
+  }
+  ink = max(ink, paintLine(min(abs(y - inset), abs(y - attic + inset)), 0.03, pxY) * step(margin, u) * step(u, width - margin));
+  // Horloge dans le tympan.
+  float R = peak * ${CITY_SETTINGS.station.fronton.dial.radius.toFixed(3)};
+  vec2 p = vec2(u - halfW, y - attic - peak * ${CITY_SETTINGS.station.fronton.dial.center.toFixed(3)});
+  dialPaint(p, R, px, c, ink, lit);
   return c;
 }
 // Couleur peinte du point d'une façade: la travée et l'étage où il tombe choisissent la case de
@@ -1520,14 +1567,27 @@ vec3 facadePaint(out float lit, out float ink) {
   float pxGrain = length(fwidth(vWorld.xz)) / ${CITY_SETTINGS.terrace.gravel.grain.toFixed(3)};
   float slope = (y - vFacade.y) / max(vFacade.z - vFacade.y, 0.01);
   float pxSlope = fwidth(slope);
+  // Bandeau du nom d'un fronton: place dans la bande (de 0 à 1), rangée en bandes d'une case
+  // (la première en haut); dérivées prises ici, hors des branches.
+  float strips = ${CITY_SETTINGS.station.sign.strips.toFixed(1)};
+  float bandU = (vFacadeU - ${CITY_SETTINGS.station.fronton.band.margin.toFixed(3)}) / max(vFacadeKey.x - ${(2 * CITY_SETTINGS.station.fronton.band.margin).toFixed(3)}, 0.01);
+  float bandV = (vWorld.y - vFacade.y - ${CITY_SETTINGS.station.fronton.band.inset.toFixed(3)}) / max(vFacade.z - ${(2 * CITY_SETTINGS.station.fronton.band.inset).toFixed(3)}, 0.01);
+  vec2 signCont = vec2(bandU * strips, bandV / strips) / uFacadeAtlas.xy;
+  vec2 signDx = dFdx(signCont);
+  vec2 signDy = dFdy(signCont);
+  float strip = clamp(floor(bandU * strips), 0.0, strips - 1.0);
+  vec2 signCell = vec2(fract(bandU * strips), (strips - 1.0 - strip + clamp(bandV, 0.04, 0.96)) / strips);
+  vec2 signAt = (vec2(max(vFacade.w, 0.0), ${String(FACADE_ROWS.sign)}.0) + clamp(signCell, vec2(uFacadeAtlas.z), vec2(1.0 - uFacadeAtlas.z))) / uFacadeAtlas.xy;
   float kind = vFacade.x;
+  if (kind < ${(PAINTED_KIND.fronton + 0.5).toFixed(1)}) return frontonPaint(pxU, pxY, signDx, signDy, signAt, ink, lit);
   if (kind < ${(PAINTED_KIND.plain + 0.5).toFixed(1)}) return vColor;
   if (kind < ${(PAINTED_KIND.tower + 0.5).toFixed(1)}) return towerPaint(pxU, pxY, ink, lit);
   if (kind < ${(PAINTED_KIND.gravel + 0.5).toFixed(1)}) return gravelPaint(pxGrain);
   if (kind < ${(PAINTED_KIND.zinc + 0.5).toFixed(1)})
     return zincPaint(pxU / ${CITY_SETTINGS.zinc.seam.toFixed(3)}, pxSlope, ink);
-  float edifice = step(${(EDIFICE_SHIFT - 0.5).toFixed(1)}, kind);
-  float column = kind - edifice * ${EDIFICE_SHIFT.toFixed(1)};
+  float station = step(${(STATION_SHIFT - 0.5).toFixed(1)}, kind);
+  float edifice = step(${(EDIFICE_SHIFT - 0.5).toFixed(1)}, kind) * (1.0 - station);
+  float column = kind - edifice * ${EDIFICE_SHIFT.toFixed(1)} - station * ${STATION_SHIFT.toFixed(1)};
   float level = y < ground ? 0.0 : 1.0 + floor((y - ground) / storey);
   float t = y < ground ? y / ground : fract((y - ground) / storey);
   float row = ${String(FACADE_ROWS.floor)}.0;
@@ -1541,7 +1601,10 @@ vec3 facadePaint(out float lit, out float ink) {
     row = entry > 0.5 ? ${String(FACADE_ROWS.entry)}.0 : ${String(FACADE_ROWS.shop)}.0;
     if (edifice > 0.5)
       row = atDoor > 0.5 ? ${String(FACADE_ROWS.portal)}.0 : ${String(FACADE_ROWS.hall)}.0;
-  } else if (level < 1.5) row = ${String(FACADE_ROWS.balcony)}.0;
+    if (station > 0.5)
+      row = atDoor > 0.5 ? ${String(FACADE_ROWS.porch)}.0 : ${String(FACADE_ROWS.arcade)}.0;
+  } else if (station > 0.5) row = ${String(FACADE_ROWS.station)}.0;
+  else if (level < 1.5) row = ${String(FACADE_ROWS.balcony)}.0;
   vec2 cell = clamp(vec2(fract(s), t), vec2(uFacadeAtlas.z), vec2(1.0 - uFacadeAtlas.z));
   vec2 uv = (vec2(column, row) + cell) / uFacadeAtlas.xy;
   vec4 texel = textureGrad(uFacades, uv, contDx, contDy);

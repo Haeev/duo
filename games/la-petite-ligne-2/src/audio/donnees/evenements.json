@@ -116,6 +116,38 @@
       "placed": true
     },
     {
+      "on": "read_opened",
+      "sound": "page",
+      "audience": "own",
+      "placed": true
+    },
+    {
+      "on": "browse_opened",
+      "sound": "clochette-boutique",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "wish_noted",
+      "sound": "choix",
+      "audience": "own",
+      "placed": false
+    },
+    {
+      "on": "fed",
+      "where": { "together": true },
+      "sound": "reussite",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "wait_ended",
+      "where": { "arrived": true },
+      "sound": "cible",
+      "audience": "own",
+      "placed": false
+    },
+    {
       "on": "pockets_full",
       "sound": "sac-plein",
       "audience": "own",

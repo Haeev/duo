@@ -279,6 +279,24 @@
   }
  },
  "models": {
+  "advertising-column": {
+   "bottom": 0.0,
+   "budget": 360,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "colonne d'affiches de 3,5 m à toit en dôme (fonte verte, affiches tout autour): elle se lit de loin, de n'importe quel côté, aux carrefours et à la sortie du porche",
+   "size": {
+    "d": 1.043,
+    "h": 3.62,
+    "w": 1.043
+   },
+   "source": "mobilier-ville",
+   "triangles": 302,
+   "trianglesParMateriau": {
+    "etoffe": 48,
+    "metal": 254
+   }
+  },
   "altar": {
    "bottom": 0.0,
    "budget": 900,
@@ -2058,6 +2076,28 @@
    "trianglesParMateriau": {
     "bois": 192,
     "etoffe": 10
+   }
+  },
+  "city-bench": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "banc de ville (1,9 m): deux pieds de fonte verte, assise et dossier de lattes; on s'y assoit face au sud",
+   "seat": {
+    "front": 0.2,
+    "height": 0.45
+   },
+   "size": {
+    "d": 0.583,
+    "h": 0.856,
+    "w": 1.9
+   },
+   "source": "mobilier-ville",
+   "triangles": 250,
+   "trianglesParMateriau": {
+    "bois": 86,
+    "metal": 164
    }
   },
   "clothesline": {
@@ -4550,6 +4590,26 @@
     "bois": 196
    }
   },
+  "drinking-fountain": {
+   "bottom": 0.0,
+   "budget": 520,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "fontaine à boire de la ville (2,6 m), forme du studio: vasque octogonale de pierre, colonne de fonte à quatre becs et gobelets enchaînés, lanterne à côtes et pomme de pin; on y boit en sortant du train",
+   "size": {
+    "d": 1.663,
+    "h": 2.684,
+    "w": 1.663
+   },
+   "source": "mobilier-ville",
+   "triangles": 504,
+   "trianglesParMateriau": {
+    "flamme": 12,
+    "metal": 368,
+    "pierre": 102,
+    "vitre": 22
+   }
+  },
   "enclume": {
    "bottom": 0.0,
    "budget": 600,
@@ -5402,6 +5462,27 @@
    "trianglesParMateriau": {
     "bois": 120,
     "terre": 86
+   }
+  },
+  "hackney-cab": {
+   "bottom": 0.0,
+   "budget": 1100,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "fiacre à l'arrêt et son cheval (attelé, tête au sud): la station du terre-plein attend les voyageurs du porche; la bouche du cheval est au bout sud de l'emprise (z 2,6 m), là où l'on tendra le picotin",
+   "size": {
+    "d": 4.816,
+    "h": 2.18,
+    "w": 1.64
+   },
+   "source": "mobilier-ville",
+   "triangles": 1098,
+   "trianglesParMateriau": {
+    "bois": 230,
+    "etoffe": 450,
+    "flamme": 16,
+    "metal": 380,
+    "vitre": 22
    }
   },
   "hedge": {
@@ -6620,6 +6701,24 @@
     "etoffe": 7
    }
   },
+  "pillar-letter-box": {
+   "bottom": 0.0,
+   "budget": 200,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "boîte aux lettres jaune sur pied (1,45 m): la fente regarde le trottoir (sud), la plaque des levées au-dessus; on la voit de loin, à l'angle des places",
+   "size": {
+    "d": 0.266,
+    "h": 1.45,
+    "w": 0.42
+   },
+   "source": "mobilier-ville",
+   "triangles": 126,
+   "trianglesParMateriau": {
+    "etoffe": 8,
+    "metal": 118
+   }
+  },
   "plan-de-travail": {
    "bottom": 0.0,
    "budget": 600,
@@ -7612,6 +7711,24 @@
     "bois": 46
    }
   },
+  "storm-drain": {
+   "bottom": 0.0,
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "bouche d'égout du caniveau: avaloir dans la bordure (fente sombre) et grille de fonte au fil d'eau; posée contre la bordure du trottoir, la fente côté chaussée (sud)",
+   "size": {
+    "d": 0.58,
+    "h": 0.16,
+    "w": 0.9
+   },
+   "source": "mobilier-ville",
+   "triangles": 26,
+   "trianglesParMateriau": {
+    "metal": 16,
+    "pierre": 10
+   }
+  },
   "street-lantern": {
    "bottom": 0.0,
    "budget": 300,
@@ -8004,6 +8121,65 @@
     "vitre": 4
    }
   },
+  "tram-motor-car": {
+   "bottom": 0.02,
+   "budget": 900,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "motrice de tram à l'arrêt de la Compagnie (7,8 m, 2,2 m de large): vert Compagnie, filet moutarde, vitres allumées la nuit, phare au bout ouest, perche au toit penchée vers l'est; posée le long de sa voie (x), statique en attendant le tram qui roule",
+   "size": {
+    "d": 2.36,
+    "h": 5.49,
+    "w": 8.04
+   },
+   "source": "mobilier-ville",
+   "triangles": 561,
+   "trianglesParMateriau": {
+    "bois": 196,
+    "flamme": 10,
+    "metal": 339,
+    "vitrage": 16
+   }
+  },
+  "tram-shelter": {
+   "bottom": 0.0,
+   "budget": 560,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "abri de tram en fonte et verre (3 x 1,5 m, 2,7 m): toit de verre en pente vers l'arrière, fond vitré, banc dessous et horaires au flanc; on attend au sec, face à la voie (sud)",
+   "size": {
+    "d": 1.625,
+    "h": 2.728,
+    "w": 2.98
+   },
+   "source": "mobilier-ville",
+   "triangles": 306,
+   "trianglesParMateriau": {
+    "bois": 10,
+    "etoffe": 8,
+    "metal": 270,
+    "vitre": 18
+   }
+  },
+  "tram-trailer": {
+   "bottom": 0.02,
+   "budget": 800,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "remorque de tram (7,8 m), attelée à l'est de sa motrice: la rame de deux caisses d'un arrêt de ville",
+   "size": {
+    "d": 2.36,
+    "h": 3.0,
+    "w": 8.04
+   },
+   "source": "mobilier-ville",
+   "triangles": 500,
+   "trianglesParMateriau": {
+    "bois": 196,
+    "metal": 288,
+    "vitrage": 16
+   }
+  },
   "travel-trunk": {
    "bottom": 0.0,
    "budget": 300,
@@ -8020,6 +8196,50 @@
    "trianglesParMateriau": {
     "bois": 66,
     "metal": 206
+   }
+  },
+  "tree-grate": {
+   "bottom": 0.0,
+   "budget": 160,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "grille d'arbre en fonte (1,6 m de côté, à fleur du pavé): cadre, couronne autour du tronc et rayons; elle dit que l'arbre est planté par la ville",
+   "size": {
+    "d": 1.6,
+    "h": 0.03,
+    "w": 1.6
+   },
+   "source": "mobilier-ville",
+   "triangles": 106,
+   "trianglesParMateriau": {
+    "metal": 104,
+    "terre": 2
+   }
+  },
+  "triple-candelabra": {
+   "bottom": 0.0,
+   "budget": 480,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "light": {
+    "at": [
+     0.0,
+     3.22,
+     0.0
+    ],
+    "radius": 7.0
+   },
+   "pourquoi": "candélabre de place à trois lanternes (4,2 m): les trois verres comptent pour une seule lampe, une flaque plus large que celle d'un réverbère de rue",
+   "size": {
+    "d": 0.554,
+    "h": 4.039,
+    "w": 0.97
+   },
+   "source": "mobilier-ville",
+   "triangles": 408,
+   "trianglesParMateriau": {
+    "flamme": 24,
+    "metal": 384
    }
   },
   "tronc-des-quilles": {

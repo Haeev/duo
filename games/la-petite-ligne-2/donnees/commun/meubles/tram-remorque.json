@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "tram-remorque",
+  "name": "Remorque de tram",
+  "model": "tram-trailer",
+  "size": {
+    "w": 8,
+    "h": 3
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Remorque de tram à l'arrêt (7,8 m), bout à bout à l'est de sa motrice (tram-motrice), sur la même voie.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

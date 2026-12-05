@@ -27,7 +27,7 @@ import {
 } from '../../simulation/foule';
 import { MINUTES_PER_DAY } from '../../simulation/noyau/constantes';
 import type { InkKit } from '../encre';
-import { approach, sidestep, SidestepMemory, type CrowdObstacle } from './evitement';
+import { approach, crowdSpacing, sidestep, SidestepMemory, type CrowdObstacle } from './evitement';
 import { packRgb } from './nuanceur';
 import { CROWD_LOOK, type CrowdLook } from './reglages';
 import { crowdSilhouette } from './silhouette';
@@ -214,7 +214,12 @@ export class CrowdLayer {
     for (let i = 0; i < count; i++) {
       const w = this.walkers[this.order[i] ?? 0];
       if (w === undefined) continue;
-      const target = sidestep(w, this.obstacles, obstacles, avoid);
+      // Qui attend à sa place (arrêt, vitrine) ne bouge pas: les autres s'écartent de lui.
+      const spacing =
+        (w.moving ?? 1) > 0
+          ? crowdSpacing(w, this.walkers, this.order, count, this.order[i] ?? -1, avoid)
+          : 0;
+      const target = sidestep(w, this.obstacles, obstacles, avoid, spacing);
       const side = approach(this.memory.previous(w.id), target, avoid.sideSpeed * dt);
       this.memory.keep(w.id, side);
       const x = w.x + w.nx * side;

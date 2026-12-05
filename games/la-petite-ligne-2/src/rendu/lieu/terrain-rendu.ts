@@ -329,10 +329,14 @@ function graphRails(
 function railTracks(
   map: Pick<MapDef, 'graph' | 'rails'>,
   settings: TileSettings,
-): { paths: readonly TrackPath[]; work: TrackWork | null } {
+): { paths: readonly TrackPath[]; work: TrackWork | null; embedded: readonly boolean[] } {
   if (map.rails !== undefined) {
     const layout = trackLayout(map, settings);
-    return { paths: layout.paths, work: layout.work };
+    return {
+      paths: layout.paths,
+      work: layout.work,
+      embedded: layout.tracks.map((t) => t.embedded),
+    };
   }
   const paths = graphRails(map, settings).map(
     ([ax, ay, bx, by]) =>
@@ -341,7 +345,7 @@ function railTracks(
         [bx, by],
       ]),
   );
-  return { paths, work: null };
+  return { paths, work: null, embedded: paths.map(() => false) };
 }
 
 function pick<T>(list: readonly T[], t: number): T {
@@ -558,7 +562,7 @@ export function fenceRuns(field: GroundField): FenceRun[] {
  * Traverses de la tuile, tous les `sleeperStep` m le long de chaque voie (le pas continue d'un
  * segment à l'autre); traverses longues communes sous un branchement.
  */
-function sleepersOf(
+export function sleepersOf(
   map: Pick<MapDef, 'width' | 'height' | 'graph' | 'rails'>,
   tile: number,
   settings: TileSettings,
@@ -566,11 +570,32 @@ function sleepersOf(
 ): void {
   const rail = settings.rail;
   const { x0, y0, x1, y1 } = tileRect(map, tile);
-  const { paths, work } = railTracks(map, settings);
+  const { paths, work, embedded } = railTracks(map, settings);
   const point = { x: 0, y: 0 };
   const dir = { x: 0, y: 0 };
   paths.forEach((path, track) => {
     if (path.length === 0) return;
+    if (embedded[track] === true) {
+      // Voie noyée: pas de traverses, mais une plaque de fonte entre les files de loin en loin.
+      const plate = settings.rail.embedded.plate;
+      for (let s = plate.every / 2; s < path.length; s += plate.every) {
+        path.point(s, point);
+        path.dir(s, dir);
+        if (point.x < x0 || point.x >= x1 || point.y < y0 || point.y >= y1) continue;
+        out.push({
+          x: point.x,
+          z: point.y,
+          base: 0,
+          w: plate.d,
+          h: plate.h,
+          d: plate.w,
+          yaw: Math.atan2(-dir.y, dir.x),
+          color: plate.color,
+          layer: 'plain',
+        });
+      }
+      return;
+    }
     const skip = work?.skip.get(track);
     const long = work?.long.get(track);
     const steps = Math.floor(path.length / rail.sleeperStep + 1e-9);
@@ -611,8 +636,10 @@ export function railPieces(
   const rail = settings.rail;
   const { x0, y0, x1, y1 } = tileRect(map, tile);
   const out: BoxItem[] = [];
-  const { paths, work } = railTracks(map, settings);
+  const { paths, work, embedded } = railTracks(map, settings);
+  const sunk = rail.embedded;
   paths.forEach((path, track) => {
+    const flush = embedded[track] === true;
     for (let i = 0; i + 1 < path.xs.length; i++) {
       const ax = path.xs[i] ?? 0;
       const ay = path.ys[i] ?? 0;
@@ -640,6 +667,35 @@ export function railPieces(
             const mx = ax + ux * mid;
             const my = ay + uy * mid;
             if (mx < x0 || mx >= x1 || my < y0 || my >= y1) continue;
+            if (flush) {
+              // Champignon à fleur du pavé, et sa gorge sombre du côté intérieur de la voie.
+              const inner = rail.halfGauge - sunk.headWidth / 2 - sunk.groove.width / 2;
+              out.push(
+                {
+                  x: mx - uy * rail.halfGauge * side,
+                  z: my + ux * rail.halfGauge * side,
+                  base: 0,
+                  w: piece + 0.06,
+                  h: sunk.head,
+                  d: sunk.headWidth,
+                  yaw,
+                  color: sunk.color,
+                  layer: 'plain',
+                },
+                {
+                  x: mx - uy * inner * side,
+                  z: my + ux * inner * side,
+                  base: 0,
+                  w: piece + 0.06,
+                  h: sunk.groove.height,
+                  d: sunk.groove.width,
+                  yaw,
+                  color: sunk.groove.color,
+                  layer: 'plain',
+                },
+              );
+              continue;
+            }
             out.push({
               x: mx - uy * rail.halfGauge * side,
               z: my + ux * rail.halfGauge * side,
@@ -656,8 +712,16 @@ export function railPieces(
       }
     }
   });
-  for (const piece of work?.pieces ?? [])
-    if (piece.x >= x0 && piece.x < x1 && piece.z >= y0 && piece.z < y1) out.push({ ...piece });
+  // Pièces d'un branchement (lames, cœur, contre-rails): posées sur les traverses, sauf sur une
+  // voie noyée, où elles affleurent le pavé comme ses rails.
+  const flushPaths = paths.filter((_, track) => embedded[track] === true);
+  for (const piece of work?.pieces ?? []) {
+    if (piece.x < x0 || piece.x >= x1 || piece.z < y0 || piece.z >= y1) continue;
+    const onFlush = flushPaths.some(
+      (path) => Math.abs(path.project(piece.x, piece.z).lat) < rail.halfGauge + 0.5,
+    );
+    out.push(onFlush ? { ...piece, base: 0, h: sunk.head } : { ...piece });
+  }
   return out;
 }
 
@@ -741,6 +805,18 @@ export interface FacadeQuad {
   readonly color: string;
   /** Rez-de-chaussée d'édifice (grandes baies, porte monumentale) plutôt que de commerces. */
   readonly edifice?: boolean;
+  /** Façade de gare: arcades vitrées, porche à la porte, étages sans balcons. */
+  readonly station?: boolean;
+  /**
+   * Fronton de gare posé sur la corniche (`bottom`): hauteur de l'attique et du fronton,
+   * épaisseur (m), colonne du nom peint dans la rangée des noms de l'atlas.
+   */
+  readonly fronton?: {
+    readonly attic: number;
+    readonly peak: number;
+    readonly depth: number;
+    readonly sign: number;
+  };
   /** Face d'une tour d'horloge: pierre peinte et cadran (centre en hauteur, rayon, m). */
   readonly dial?: { readonly y: number; readonly radius: number };
   /** Pied de la face (m); absent: 0. */
@@ -775,6 +851,7 @@ export function buildingShape(
     form?: BuildingForm;
   },
   settings: TileSettings = TILE_SETTINGS,
+  signs: readonly string[] = [],
 ): BuildingShape {
   const b = settings.building;
   const { rect } = building;
@@ -785,7 +862,7 @@ export function buildingShape(
   if (building.form !== undefined)
     return isLandmark(building.form)
       ? landmarkShape(id, rect, building.door, building.form)
-      : cityShape(id, rect, building.door, building.form, CITY_SETTINGS, settings);
+      : cityShape(id, rect, building.door, building.form, CITY_SETTINGS, settings, signs);
   if (building.door === null) {
     walls.push({
       x: rect.x + rect.w / 2,
@@ -956,6 +1033,165 @@ export function buildingShape(
   return { id, walls, glass, roof, wallHeight: height, doorSide: side, rect, lamps, windows };
 }
 
+/** Noms peints des gares d'un lieu (`sign` des immeubles), dans l'ordre de l'atlas, quatre au plus. */
+export function placeSigns(map: Pick<MapDef, 'buildings'>): string[] {
+  const names = new Set<string>();
+  for (const building of Object.values(map.buildings ?? {})) {
+    const form = building.form;
+    if (form !== undefined && 'sign' in form) names.add(form.sign);
+  }
+  return [...names].sort().slice(0, FACADE_ORDER.length);
+}
+
+/**
+ * Le devant d'une gare, sur la face de sa porte: la marquise de fer et de verre en saillie
+ * devant le porche (deux colonnes de fonte, longerons, côtes, verre), et, si le gabarit nomme la
+ * gare, le fronton posé sur la corniche au droit de la porte (attique au nom peint, fronton à
+ * horloge, épaisseur de pierre). Tout dans les murs du bâtiment: effacé avec lui.
+ */
+function stationFront(
+  at: {
+    readonly face: { readonly left: [number, number]; readonly n: [number, number] };
+    readonly length: number;
+    readonly doorU: number;
+    readonly top: number;
+    readonly ground: number;
+    readonly form: CityForm;
+    readonly signs: readonly string[];
+    readonly city: CitySettings;
+  },
+  facades: FacadeQuad[],
+  walls: BoxItem[],
+): void {
+  const { face, length, doorU, top, ground, form, signs, city } = at;
+  const ux = face.n[1] === 0 ? 0 : face.n[1] > 0 ? 1 : -1;
+  const uz = face.n[0] === 0 ? 0 : face.n[0] > 0 ? -1 : 1;
+  const [nx, nz] = face.n;
+  const style = form.facades[0] ?? 'pierre-grise';
+  const look = FACADE_LOOKS[style];
+  const point = (u: number, out: number): [number, number] => [
+    face.left[0] + ux * u + nx * out,
+    face.left[1] + uz * u + nz * out,
+  ];
+  const along = nx === 0;
+  // Marquise: centrée sur la porte, bornée à la face.
+  const m = city.station.marquise;
+  const width = Math.min(length - 0.6, look.bay * m.bays);
+  const mid = Math.min(length - width / 2 - 0.3, Math.max(width / 2 + 0.3, doorU));
+  const under = Math.min(m.under, ground - 0.4);
+  const box = (
+    u: number,
+    out: number,
+    w: number,
+    d: number,
+    base: number,
+    h: number,
+    color: string,
+    layer: LayerName,
+  ): void => {
+    const [x, z] = point(u, out);
+    walls.push({
+      x,
+      z,
+      base,
+      w: along ? w : d,
+      h,
+      d: along ? d : w,
+      yaw: 0,
+      color,
+      layer,
+    });
+  };
+  // Verre posé sur les fers, longerons sur les trois côtés libres, côtes en travers.
+  box(mid, m.depth / 2, width, m.depth, under + m.beam, m.thickness, m.glass, 'plain');
+  box(mid, m.depth - 0.06, width + 0.1, 0.12, under, m.beam + m.thickness + 0.04, m.iron, 'plain');
+  for (const side of [-1, 1]) {
+    box(mid + (side * width) / 2, m.depth / 2, 0.1, m.depth, under, m.beam, m.iron, 'plain');
+    // Colonne de fonte sous l'angle avant, socle et chapiteau.
+    box(
+      mid + side * (width / 2 - 0.15),
+      m.depth - 0.2,
+      m.column,
+      m.column,
+      0,
+      under,
+      m.iron,
+      'plain',
+    );
+    box(
+      mid + side * (width / 2 - 0.15),
+      m.depth - 0.2,
+      m.column * 2.2,
+      m.column * 2.2,
+      0,
+      0.35,
+      m.iron,
+      'plain',
+    );
+  }
+  // Fers à vitrage posés sur le verre (on les voit d'en haut), et lambrequin festonné de tôle
+  // peinte qui pend devant et sur les côtés: ce qui fait lire une marquise et non une table.
+  const ribs = Math.max(2, Math.round(width / m.rib));
+  for (let k = 1; k < ribs; k++)
+    box(
+      mid - width / 2 + (width * k) / ribs,
+      m.depth / 2,
+      0.05,
+      m.depth,
+      under + m.beam,
+      m.thickness + 0.04,
+      m.iron,
+      'plain',
+    );
+  box(
+    mid,
+    m.depth + 0.02,
+    width + 0.14,
+    0.04,
+    under - m.valance,
+    m.valance,
+    m.valanceColor,
+    'plain',
+  );
+  for (const side of [-1, 1])
+    box(
+      mid + side * (width / 2 + 0.07),
+      m.depth / 2,
+      0.04,
+      m.depth,
+      under - m.valance,
+      m.valance,
+      m.valanceColor,
+      'plain',
+    );
+  // Fronton: seulement pour une gare nommée.
+  const sign = form.sign === undefined ? -1 : signs.indexOf(form.sign);
+  if (sign < 0) return;
+  const f = city.station.fronton;
+  const fw = Math.min(f.width, length - 1);
+  const fc = Math.min(length - fw / 2 - 0.5, Math.max(fw / 2 + 0.5, doorU));
+  const [x0, z0] = point(fc - fw / 2, 0);
+  const [x1, z1] = point(fc + fw / 2, 0);
+  facades.push({
+    x0,
+    z0,
+    x1,
+    z1,
+    top: top + f.attic,
+    bottom: top,
+    nx,
+    nz,
+    variant: 0,
+    ground,
+    floor: 0,
+    bay: fw,
+    door: -1,
+    seed: 0,
+    color: f.trim,
+    fronton: { attic: f.attic, peak: f.pediment, depth: f.depth, sign },
+  });
+}
+
 /**
  * Un immeuble de ville (ADR 0027): chaque face coupée en lots peints (un quadrilatère chacun),
  * corniche et bandeau du rez-de-chaussée en saillie, toit de tuiles, de zinc ou en terrasse. Ni
@@ -968,11 +1204,13 @@ export function cityShape(
   form: CityForm,
   city: CitySettings = CITY_SETTINGS,
   settings: TileSettings = TILE_SETTINGS,
+  signs: readonly string[] = [],
 ): BuildingShape {
   const top = form.cornice;
-  // Un édifice est un seul bâtiment: une seule variante sur toutes ses faces, pas des lots de
-  // rapport qui alternent.
-  const edifice = form.ground === 'edifice';
+  // Un édifice (une gare aussi) est un seul bâtiment: une seule variante sur toutes ses faces,
+  // pas des lots de rapport qui alternent.
+  const station = form.ground === 'gare';
+  const edifice = form.ground === 'edifice' || station;
   const alongX = rect.w >= rect.h;
   /** Limites de lots le long du faîtage (murs mitoyens): on y pose les souches. */
   const party: number[] = [];
@@ -1054,8 +1292,11 @@ export function cityShape(
         seed: hash01(salt, f * 16 + k, 22),
         color: look.wall,
         ...(edifice ? { edifice: true } : {}),
+        ...(station ? { station: true } : {}),
       });
     }
+    if (station && doorU >= 0)
+      stationFront({ face, length, doorU, top, ground, form, signs, city }, facades, walls);
     // Saillies: la corniche au sommet, le bandeau au-dessus du rez-de-chaussée. Les faces nord
     // et sud débordent aux deux bouts pour fermer les angles.
     const along = face.side === 'north' || face.side === 'south';
@@ -1519,12 +1760,13 @@ export function buildingsByTile(
 ): Map<number, BuildingShape[]> {
   const out = new Map<number, BuildingShape[]>();
   const cols = Math.ceil(map.width / TILE_SIZE);
+  const signs = placeSigns(map);
   for (const [id, building] of Object.entries(map.buildings ?? {})) {
     const cx = building.rect.x + building.rect.w / 2;
     const cy = building.rect.y + building.rect.h / 2;
     const tile = Math.floor(cy / TILE_SIZE) * cols + Math.floor(cx / TILE_SIZE);
     const list = out.get(tile) ?? [];
-    list.push(buildingShape(id, building, settings));
+    list.push(buildingShape(id, building, settings, signs));
     out.set(tile, list);
   }
   return out;

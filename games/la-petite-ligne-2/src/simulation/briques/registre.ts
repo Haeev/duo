@@ -27,6 +27,7 @@ import { travelBehaviour } from '../voyage/brique';
 import { passageBehaviour } from '../lieux/passage';
 import { shelterBehaviour } from '../elevage/abri';
 import { worksiteBehaviour } from '../logement/chantier';
+import { STREET_BRICKS } from '../rue/briques';
 
 export type {
   Aim,
@@ -61,6 +62,7 @@ export const BRICK_BEHAVIOURS: BrickRegistry = {
   ...CRAFT_BRICKS,
   ...PERFORM_BRICKS,
   ...SKITTLES_BRICKS,
+  ...STREET_BRICKS,
 };
 
 /** Actions sur ce qui n'est pas un meuble: un objet au sol (`pickup`), un habitant (`talk`). */

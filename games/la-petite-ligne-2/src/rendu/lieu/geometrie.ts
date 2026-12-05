@@ -14,7 +14,7 @@ import {
 } from 'three';
 import { inkCode, KIND, LAYER } from '../encre/couches';
 import type { BoxItem, FacadeQuad } from './terrain-rendu';
-import { EDIFICE_SHIFT, PAINTED_KIND } from './reglages-immeubles';
+import { EDIFICE_SHIFT, PAINTED_KIND, STATION_SHIFT } from './reglages-immeubles';
 
 const scratch = new Color();
 
@@ -247,17 +247,19 @@ export class GeometryBuilder {
     const length = Math.hypot(quad.x1 - quad.x0, quad.z1 - quad.z0);
     const bottom = quad.bottom ?? 0;
     this.partCode = inkCode(this.parts++, Math.hypot(length, quad.top));
+    if (quad.fronton !== undefined) {
+      this.frontonShape(quad, color, length);
+      this.partCode = savedPart;
+      return;
+    }
     if (quad.dial !== undefined) {
       // Face de tour: cadran (hauteur du centre, rayon), largeur de la face, tirage.
       this.facadeNow = [PAINTED_KIND.tower, quad.dial.y, quad.dial.radius, quad.seed];
       this.spanNow = [0, length, 0];
     } else {
-      this.facadeNow = [
-        quad.variant + (quad.edifice === true ? EDIFICE_SHIFT : 0),
-        quad.ground,
-        quad.floor,
-        quad.bay,
-      ];
+      const shift =
+        quad.station === true ? STATION_SHIFT : quad.edifice === true ? EDIFICE_SHIFT : 0;
+      this.facadeNow = [quad.variant + shift, quad.ground, quad.floor, quad.bay];
       this.spanNow = [0, quad.door, quad.seed];
     }
     this.quad(
@@ -272,6 +274,89 @@ export class GeometryBuilder {
       [0, 0, length, length],
     );
     this.partCode = savedPart;
+  }
+
+  /**
+   * Fronton de gare: une face peinte en pentagone (attique au nom, fronton triangulaire à
+   * horloge) posée sur la corniche, plus son épaisseur de pierre (deux rampants, deux flancs de
+   * l'attique), d'un seul morceau. Le programme des façades peint la face (`PAINTED_KIND.fronton`):
+   * pied de l'attique, hauteur de l'attique, colonne du nom dans l'atlas; largeur et hauteur du
+   * fronton dans `aSpan`.
+   */
+  private frontonShape(quad: FacadeQuad, color: Color, length: number): void {
+    const f = quad.fronton;
+    if (f === undefined) return;
+    const y0 = quad.bottom ?? 0;
+    const y1 = y0 + f.attic;
+    const y2 = y1 + f.peak;
+    const mx = (quad.x0 + quad.x1) / 2;
+    const mz = (quad.z0 + quad.z1) / 2;
+    const bx = -quad.nx * f.depth;
+    const bz = -quad.nz * f.depth;
+    this.facadeNow = [PAINTED_KIND.fronton, y0, f.attic, f.sign];
+    this.spanNow = [0, length, f.peak];
+    const n: [number, number, number] = [quad.nx, 0, quad.nz];
+    this.quad(
+      [
+        [quad.x0, y1, quad.z0],
+        [quad.x0, y0, quad.z0],
+        [quad.x1, y0, quad.z1],
+        [quad.x1, y1, quad.z1],
+      ],
+      n,
+      [color],
+      [0, 0, length, length],
+    );
+    const start = this.positions.length / 3;
+    for (const [x, y, z, u] of [
+      [quad.x0, y1, quad.z0, 0],
+      [quad.x1, y1, quad.z1, length],
+      [mx, y2, mz, length / 2],
+    ] as const) {
+      this.positions.push(x, y, z);
+      this.normals.push(...n);
+      this.colors.push(color.r, color.g, color.b);
+      this.inks.push(this.layer, this.pieceCode, this.kind, this.partCode);
+      this.pushFacade(u);
+    }
+    this.indices.push(start, start + 1, start + 2);
+    // Épaisseur: aplat de la teinte du fronton (pierre), sans peinture.
+    this.facadeNow = [PAINTED_KIND.plain, 0, 0, 0];
+    const half = length / 2;
+    const slope = Math.hypot(half, f.peak);
+    for (const [ax, az, side] of [
+      [quad.x0, quad.z0, -1],
+      [quad.x1, quad.z1, 1],
+    ] as const) {
+      // Rampant: du coin de l'attique au sommet, sur toute l'épaisseur.
+      const ux = (quad.x1 - quad.x0) / length;
+      const uz = (quad.z1 - quad.z0) / length;
+      const up: [number, number, number] = [
+        (ux * side * f.peak) / slope,
+        half / slope,
+        (uz * side * f.peak) / slope,
+      ];
+      // Les coins tournent dans l'autre sens d'un côté à l'autre: chaque face regarde dehors.
+      const slopeCorners: [number, number, number][] = [
+        [ax, y1, az],
+        [mx, y2, mz],
+        [mx + bx, y2, mz + bz],
+        [ax + bx, y1, az + bz],
+      ];
+      const flankCorners: [number, number, number][] = [
+        [ax + bx, y1, az + bz],
+        [ax + bx, y0, az + bz],
+        [ax, y0, az],
+        [ax, y1, az],
+      ];
+      if (side > 0) {
+        slopeCorners.reverse();
+        flankCorners.reverse();
+      }
+      this.quad(slopeCorners, up, [color]);
+      this.quad(flankCorners, [ux * side, 0, uz * side], [color]);
+    }
+    this.spanNow = [0, -1, 0];
   }
 
   /**

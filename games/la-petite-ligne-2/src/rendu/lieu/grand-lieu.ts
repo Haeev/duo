@@ -78,6 +78,7 @@ import {
   buildingsByTile,
   type GroundField,
   placeGroundField,
+  placeSigns,
   kindAt,
   surfaceAt,
 } from './terrain-rendu';
@@ -545,7 +546,7 @@ export class TiledPlace {
         // Façades peintes (ADR 0027): un programme et un atlas de plus, seulement si le lieu a
         // des immeubles de ville.
         ...(ink !== null && Object.values(map.buildings ?? {}).some((b) => b.form !== undefined)
-          ? { facade: t.track(ink.facadeMaterial()) }
+          ? { facade: t.track(ink.facadeMaterial(placeSigns(map))) }
           : {}),
       },
       shapes: {
@@ -1203,11 +1204,15 @@ export class TiledPlace {
       const linked = view.linkedParts.get(id);
       const shown =
         linked === undefined ? opacity : Math.min(opacity, this.occlusion.opacity(linked));
+      const left = Math.max(0, (shown - faded) / Math.max(1e-3, 1 - faded));
       for (const part of linked === undefined ? [id] : [id, linked]) {
-        for (const mesh of view.fading) mesh.setOpacity(part, shown);
         const stack = view.roofStacks.get(part);
+        // Le toit d'un immeuble de ville (celui qui a ses souches à part) s'en va tout à fait
+        // comme elles: à demi effacé, il voilait la rue derrière l'immeuble d'un film gris rayé
+        // de joints de zinc (la rue « en fantôme »). Effacés, les murs restent seuls en fondu,
+        // devant le fond sombre de l'emprise.
+        for (const mesh of view.fading) mesh.setOpacity(part, stack === undefined ? shown : left);
         if (stack === undefined) continue;
-        const left = Math.max(0, (shown - faded) / Math.max(1e-3, 1 - faded));
         for (const mesh of view.fading) mesh.setOpacity(stack, left);
       }
     }

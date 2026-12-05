@@ -32,6 +32,7 @@ import { requestSystem } from '../demandes/index';
 import { assistSystem } from '../aide/index';
 import { skittlesSystem } from '../quilles/index';
 import { raceSystem } from '../courses/index';
+import { streetSystem } from '../rue/index';
 import type { Intent, StepInput } from './entrees';
 import type { GameEvent } from './evenements';
 
@@ -107,6 +108,8 @@ export const SYSTEMS: readonly GameSystem[] = [
   assistSystem,
   musicSystem,
   skittlesSystem,
+  // Briques de la rue: fin des attentes et heure qui file quand les deux attendent.
+  streetSystem,
   // Après les quêtes et les scènes: elle lit la scène du pas pour ne pas déranger un habitant.
   requestSystem,
   // Après tous les autres: il lit les objets reçus pendant le pas (`item_gained`).

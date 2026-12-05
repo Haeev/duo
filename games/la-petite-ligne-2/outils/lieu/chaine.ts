@@ -60,15 +60,17 @@ async function optionsPrettier(paquet: string): Promise<prettier.Options> {
 async function fabriquerFoule(
   source: unknown,
   carte: Readonly<Record<string, unknown>>,
+  meubles: Contexte['meubles'],
   options: prettier.Options,
 ): Promise<{ readonly texte: string | null; readonly erreurs: readonly string[] }> {
   const chemin = 'foule.json';
   // Le code du jeu s'écrit pour Vite (imports sans extension): sous Node, les crochets le lisent.
   if (process.env.VITEST === undefined) installerCrochets();
-  const [{ CrowdSchema }, { MapSchema }, { crowdProblems }] = await Promise.all([
+  const [{ CrowdSchema }, { MapSchema }, { crowdProblems }, { crowdSolids }] = await Promise.all([
     import('../../src/donnees/schemas/foule.ts'),
     import('../../src/donnees/schemas/lieu.ts'),
     import('../../src/donnees/valider-foule.ts'),
+    import('../../src/simulation/foule/carte.ts'),
   ]);
   const crowd = v.safeParse(CrowdSchema, source);
   if (!crowd.success)
@@ -79,8 +81,14 @@ async function fabriquerFoule(
       ),
     };
   const map = v.safeParse(MapSchema, carte);
+  // Les meubles solides de la carte (fiches de `commun/meubles`): les files les contournent.
   const erreurs = map.success
-    ? crowdProblems(chemin, map.output, crowd.output)
+    ? crowdProblems(
+        chemin,
+        map.output,
+        crowd.output,
+        crowdSolids(map.output, (type) => meubles.get(type)),
+      )
     : [`${chemin}: carte fabriquée illisible, foule non contrôlée`];
   return {
     texte: await prettier.format(`${JSON.stringify(source)}\n`, options),
@@ -126,7 +134,9 @@ export async function fabriquer(
   fichiers.set('plan.json', plan);
   fichiers.set('carte.json', carte);
   const foule =
-    ctx.foule === undefined ? null : await fabriquerFoule(ctx.foule, assemblage.carte, options);
+    ctx.foule === undefined
+      ? null
+      : await fabriquerFoule(ctx.foule, assemblage.carte, ctx.meubles, options);
   if (foule !== null && foule.texte !== null) fichiers.set('foule.json', foule.texte);
   [...assemblage.interieurs.keys()].forEach((id, i) =>
     fichiers.set(`interieurs/${id}.json`, pieces[i] ?? ''),

@@ -276,6 +276,20 @@ export const TILE_SETTINGS = {
       /** Pas des arcs posés (m): une corde de 1 m s'écarte de 3 mm d'un arc de 40 m. */
       chord: 1,
     },
+    /**
+     * Voie noyée dans la chaussée (`embedded` d'une voie de la carte: le tram en ville): ni
+     * traverses ni ballast; le champignon du rail affleure le pavé (`head`: ce qui dépasse, m,
+     * assez pour ne pas être percé par les pavés inégaux), sa gorge sombre court du côté
+     * intérieur, et une plaque de fonte (regard d'écoulement de la voie) revient tous les
+     * `plate.every` m entre les files.
+     */
+    embedded: {
+      head: 0.022,
+      headWidth: 0.07,
+      color: '#A19F99',
+      groove: { width: 0.04, height: 0.016, color: '#2E2B28' },
+      plate: { every: 15, w: 0.9, d: 0.6, h: 0.018, color: '#474B4F' },
+    },
   },
   decor: {
     /** Distance (cases) au chemin, au bâtiment ou à l'eau au-delà de laquelle le bois s'épaissit. */

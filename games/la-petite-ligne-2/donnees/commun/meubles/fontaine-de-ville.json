@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "fontaine-de-ville",
+  "name": "Fontaine",
+  "model": "drinking-fountain",
+  "size": {
+    "w": 2,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Fontaine à boire de la ville (forme du studio), au milieu d'un square ou d'une place; on y boit et on s'y rafraîchit comme à la pompe.",
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "relieve",
+      "verb": "Se débarbouiller",
+      "clip": "wash",
+      "seconds": 4,
+      "need": "hygiene",
+      "amount": 40,
+      "cap": 60
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}

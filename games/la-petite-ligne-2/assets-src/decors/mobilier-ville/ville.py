@@ -1,0 +1,385 @@
+"""Formes du mobilier de ville encré (numpy seul; Blender ne fait que l'écrire, `construire.py`).
+
+Même langage que les récoltables d'Aubrune (`../recoltables-aubrune/formes.py`, dont on reprend
+l'atelier et les outils): des volumes simples, un ton en aplat par morceau, chaque morceau d'un
+seul tenant (le rendu encré trace un trait fin entre deux morceaux). Repère: x vers l'est, y vers
+le haut, z vers le sud (la façade d'une fiche de meuble), en mètres; origine au pied, au milieu de
+l'emprise. Rien sous le sol, pas de dessous (la caméra plonge de 35 à 50 degrés).
+
+Chaque sorte est une fonction `(entree, teintes) -> (atelier, notice)`; la notice va au manifeste
+(`light`, `seat`). Ajouter une sorte: une fonction ici et son nom dans `SORTES`.
+"""
+
+from __future__ import annotations
+
+import math
+import os
+import sys
+
+import numpy as np
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(ICI, "..", "recoltables-aubrune"))
+
+from amenagements import barre, boite, colonne  # noqa: E402
+from formes import Atelier, at, hexa  # noqa: E402
+from mobilier import revolution  # noqa: E402
+
+
+class Teintes:
+    """Nuancier du fichier de gabarits (`[teintes]`): une liste de tons par nom."""
+
+    def __init__(self, table: dict[str, list[str]]):
+        self.table = {nom: [hexa(c) for c in liste] for nom, liste in table.items()}
+
+    def tons(self, nom: str):
+        if nom not in self.table:
+            raise SystemExit(f"teinte inconnue: {nom}")
+        return self.table[nom]
+
+    def un(self, nom: str, rang: int = 0):
+        tons = self.tons(nom)
+        return tons[rang % len(tons)]
+
+
+def _lanterne(s: Atelier, t: Teintes, x, y, z, cote, haut):
+    """Lanterne à quatre vitres (fond, verre `flamme` qui luit la nuit, montants, chapeau en
+    pointe). (x, y, z): milieu du fond. Rend le milieu du verre."""
+    c = cote / 2
+    fonte = t.tons("fonte")
+    boite(s, x - c - 0.025, x + c + 0.025, y - 0.05, y, z - c - 0.025, z + c + 0.025, "metal", fonte[0], tremble=0.0)
+    boite(s, x - c, x + c, y, y + haut, z - c, z + c, "flamme", t.un("verre_lampe"), tremble=0.0, sans="y- y+")
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            boite(s, x + sx * c - 0.016, x + sx * c + 0.016, y, y + haut, z + sz * c - 0.016, z + sz * c + 0.016, "metal", fonte[1], tremble=0.0, sans="y- y+")
+    # Chapeau à peine plus large que la cage: vu de haut, il ne doit pas cacher le verre.
+    d = c + 0.035
+    pts = [(x - d, y + haut, z - d), (x + d, y + haut, z - d), (x + d, y + haut, z + d), (x - d, y + haut, z + d), (x, y + haut + cote * 0.55, z)]
+    s.morceau(pts, [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], "metal", fonte[0], coeur=(x, y + haut - 0.3, z))
+    s.octa(0.035, 0.05, 0.035, at(x, y + haut + cote * 0.55 + 0.025, z), "metal", fonte[1])
+    return (x, y + haut / 2, z)
+
+
+# ---------------------------------------------------------------------------------------------
+def colonne_affiches(e, t: Teintes):
+    """Colonne d'affiches (3,5 m): socle, fût couvert d'affiches en deux rangs (chaque affiche un
+    pan d'une teinte), frise moutarde, corniche, dôme à côtes et épi. Pleine, lisible de partout."""
+    s = Atelier(e["graine"])
+    fonte = t.tons("fonte")
+    affiches = t.tons("affiches")
+    pans = 12
+    revolution(s, [(0.0, 0.5), (0.22, 0.5), (0.3, 0.46)], pans, "metal", [fonte[0]], haut=fonte[0])
+    rang_bas = [affiches[(k * 3) % len(affiches)] for k in range(pans)]
+    rang_haut = [affiches[(k * 5 + 2) % len(affiches)] for k in range(pans)]
+    revolution(s, [(0.3, 0.45), (1.45, 0.45)], pans, "etoffe", rang_bas, phase=0.5)
+    revolution(s, [(1.45, 0.45), (2.6, 0.45)], pans, "etoffe", rang_haut, phase=0.0)
+    revolution(s, [(2.6, 0.47), (2.95, 0.47)], pans, "metal", [t.un("moutarde")])
+    revolution(s, [(2.95, 0.47), (3.0, 0.54), (3.1, 0.54), (3.12, 0.5)], pans, "metal", [fonte[1]])
+    revolution(s, [(3.12, 0.5), (3.28, 0.41), (3.4, 0.25), (3.46, 0.08)], pans, "metal", [t.un("fonte_claire"), fonte[0]], haut=fonte[0])
+    s.tube([(0, 3.44, 0, 0.05), (0, 3.56, 0, 0.035), (0, 3.62, 0, 0.0)], 6, "metal", fonte[1], bouts=(False, False))
+    return s, {}
+
+
+def candelabre(e, t: Teintes):
+    """Candélabre de place à trois lanternes (4,2 m): socle à pans, fût cannelé à bagues, crosse à
+    trois bras (deux en croix vers l'est et l'ouest, un au milieu plus haut). La lumière est une:
+    le foyer au milieu des trois verres."""
+    s = Atelier(e["graine"])
+    fonte = t.tons("fonte")
+    revolution(s, [(0.0, 0.3), (0.18, 0.3), (0.24, 0.24), (0.7, 0.16), (0.82, 0.11)], 8, "metal", [fonte[0], fonte[1]], haut=fonte[0])
+    s.tube([(0, 0.82, 0, 0.08), (0, 3.0, 0, 0.055), (0, 3.15, 0, 0.09)], 8, "metal", fonte[1], bouts=(False, True))
+    for y in (1.25, 2.4):
+        revolution(s, [(y, 0.085), (y + 0.08, 0.085)], 8, "metal", [fonte[0]])
+    foyers = []
+    for cote in (-1, 1):
+        # Bras en col de cygne: monte du fût, s'écarte, retombe au-dessus de la lanterne.
+        s.tube([(0.05 * cote, 3.05, 0, 0.03), (0.18 * cote, 3.28, 0, 0.028), (0.3 * cote, 3.3, 0, 0.026), (0.33 * cote, 3.22, 0, 0.024)], 5, "metal", fonte[0], bouts=(False, True))
+        foyers.append(_lanterne(s, t, 0.33 * cote, 2.86, 0.0, 0.24, 0.3))
+    s.tube([(0, 3.1, 0, 0.05), (0, 3.45, 0, 0.04)], 6, "metal", fonte[0], bouts=(False, True))
+    foyers.append(_lanterne(s, t, 0.0, 3.47, 0.0, 0.28, 0.34))
+    foyer = np.mean(np.array(foyers), axis=0)
+    lumiere = e["lumiere"]
+    light = {"at": [round(float(c), 3) for c in foyer], "radius": float(lumiere["rayon"])}
+    if "couleur" in lumiere:
+        light["color"] = lumiere["couleur"]
+    if "force" in lumiere:
+        light["gain"] = float(lumiere["force"])
+    return s, {"light": light}
+
+
+def _roue(s: Atelier, x, y, z, r, epais, t: Teintes, rayons=8):
+    """Roue de voiture: bandage et jante en un tube court le long de x, moyeu, rayons en croix."""
+    fer = t.tons("fer")
+    s.tube([(x - epais / 2, y, z, r), (x + epais / 2, y, z, r)], 10, "metal", fer[0], bouts=(False, False))
+    s.tube([(x - epais / 2 - 0.005, y, z, r - 0.05), (x + epais / 2 + 0.005, y, z, r - 0.05)], 10, "bois", t.un("bois_sombre"), bouts=(True, True))
+    s.tube([(x - 0.08, y, z, 0.06), (x + 0.08, y, z, 0.05)], 6, "metal", fer[1], bouts=(True, True))
+    for k in range(rayons // 2):
+        a = math.pi * k / (rayons // 2)
+        dy, dz = math.cos(a) * (r - 0.06), math.sin(a) * (r - 0.06)
+        barre(s, (x + epais / 2 + 0.012, y - dy, z - dz), (x + epais / 2 + 0.012, y + dy, z + dz), 0.016, 4, "metal", fer[1], bouts=(False, False))
+
+
+def fiacre(e, t: Teintes):
+    """Fiacre fermé à l'arrêt et son cheval attelé, tête au sud (+z). Caisse de laque sombre à
+    vitres, siège du cocher haut devant, grandes roues derrière, brancards jusqu'au collier. Le
+    cheval baisse un peu la tête: on lui tendra le picotin au bout sud de l'emprise."""
+    s = Atelier(e["graine"])
+    laque = t.tons("laque")
+    fer = t.tons("fer")
+    # Caisse: corps bas, panneaux vitrés, toit bombé débordant.
+    boite(s, -0.62, 0.62, 0.62, 1.32, -2.3, -0.85, "bois", laque[0], tremble=0.002)
+    boite(s, -0.6, 0.6, 1.32, 1.9, -2.28, -0.87, "bois", laque[1], tremble=0.002, sans="y-")
+    for cote in (-1, 1):
+        boite(s, cote * 0.6 - 0.012, cote * 0.6 + 0.012, 1.4, 1.82, -1.9, -1.22, "vitre", t.un("vitre_sombre"), tremble=0.0, sans="y- y+")
+        boite(s, cote * 0.6 - 0.02, cote * 0.6 + 0.02, 0.7, 1.28, -1.62, -1.55, "metal", t.un("moutarde"), tremble=0.0, sans="y- y+")
+    boite(s, -0.5, 0.5, 1.4, 1.82, -0.875, -0.86, "vitre", t.un("vitre_sombre"), tremble=0.0, sans="y- y+ z-")
+    revolution_toit = [(-0.68, 1.9), (-0.4, 2.0), (0.0, 2.04), (0.4, 2.0), (0.68, 1.9)]
+    v = [(x, y, z) for z in (-2.38, -0.78) for x, y in revolution_toit]
+    n = len(revolution_toit)
+    faces = [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)]
+    faces += [tuple(range(n)), tuple(range(n, 2 * n))]
+    s.morceau(v + [], faces, "bois", laque[0], coeur=(0, 1.7, -1.58))
+    # Siège du cocher et son marchepied, lanterne de chaque côté.
+    boite(s, -0.5, 0.5, 0.95, 1.55, -0.85, -0.45, "bois", laque[1], tremble=0.002)
+    boite(s, -0.48, 0.48, 1.55, 1.65, -0.82, -0.4, "etoffe", t.un("cuir"), tremble=0.0)
+    boite(s, -0.5, 0.5, 0.62, 0.68, -0.45, -0.12, "bois", laque[0], tremble=0.0)
+    for cote in (-1, 1):
+        _lanterne(s, t, cote * 0.58, 1.6, -0.5, 0.1, 0.14)
+    # Train de roues: grandes derrière, petites devant; essieux.
+    for cote in (-1, 1):
+        _roue(s, cote * 0.74, 0.56, -1.85, 0.56, 0.05, t, rayons=6)
+        _roue(s, cote * 0.7, 0.42, -0.42, 0.42, 0.05, t, rayons=4)
+    barre(s, (-0.74, 0.56, -1.85), (0.74, 0.56, -1.85), 0.025, 4, "metal", fer[0], bouts=(False, False))
+    barre(s, (-0.7, 0.42, -0.42), (0.7, 0.42, -0.42), 0.025, 4, "metal", fer[0], bouts=(False, False))
+    # Brancards, de la caisse au collier du cheval.
+    for cote in (-1, 1):
+        barre(s, (cote * 0.4, 0.78, -0.2), (cote * 0.4, 1.18, 1.55), 0.028, 5, "bois", t.un("bois_sombre"), bouts=(True, True))
+    # Cheval: tronc, encolure, tête, jambes, queue, crinière, collier.
+    robe = t.tons("robe_baie")
+    crin = t.un("crin")
+    s.tube([(0, 1.22, 0.05, 0.12), (0, 1.27, 0.25, 0.27), (0, 1.3, 0.75, 0.3), (0, 1.3, 1.3, 0.3), (0, 1.32, 1.62, 0.24), (0, 1.34, 1.76, 0.1)], 8, "etoffe", robe[0], bouts=(True, True))
+    s.tube([(0, 1.4, 1.5, 0.24), (0, 1.66, 1.78, 0.19), (0, 1.86, 1.94, 0.14)], 8, "etoffe", robe[1], bouts=(False, True))
+    s.tube([(0, 1.94, 1.9, 0.13), (0, 1.8, 2.14, 0.11), (0, 1.6, 2.34, 0.085), (0, 1.56, 2.4, 0.06)], 8, "etoffe", robe[0], bouts=(True, True))
+    for cote in (-1, 1):
+        s.morceau([(cote * 0.05, 2.02, 1.9), (cote * 0.11, 2.02, 1.96), (cote * 0.09, 2.18, 1.88)], [(0, 1, 2)], "etoffe", robe[1], double=True)
+    s.tube([(0, 2.0, 1.86, 0.05), (0, 1.8, 1.7, 0.07), (0, 1.5, 1.48, 0.07)], 5, "etoffe", crin, bouts=(True, True))
+    s.tube([(0, 1.36, 1.66, 0.25), (0, 1.5, 1.74, 0.23)], 8, "etoffe", t.un("cuir"), bouts=(True, True))
+    for z, cote, pli in ((1.45, -1, 0.0), (1.45, 1, 0.08), (0.42, -1, 0.06), (0.42, 1, -0.04)):
+        x = cote * 0.15
+        s.tube([(x, 1.15, z, 0.09), (x, 0.62, z + pli, 0.06), (x, 0.12, z + pli * 0.5, 0.045)], 6, "etoffe", robe[1], bouts=(False, False))
+        s.tube([(x, 0.13, z + pli * 0.5, 0.06), (x, 0.0, z + pli * 0.5 + 0.02, 0.065)], 6, "etoffe", crin, bouts=(False, True))
+    s.tube([(0, 1.3, 0.08, 0.06), (0, 1.0, 0.0, 0.08), (0, 0.65, -0.05, 0.05)], 6, "etoffe", crin, bouts=(True, True))
+    return s, {}
+
+
+def abri_tram(e, t: Teintes):
+    """Abri de tram (3 x 1,5 m, 2,7 m): quatre colonnes de fonte, toit de verre en pente vers le
+    fond sur un cadre de fonte à crête, fond vitré à meneaux, banc dessous, horaires au flanc est.
+    Ouvert au sud, vers la voie."""
+    s = Atelier(e["graine"])
+    fonte = t.tons("fonte")
+    for x in (-1.4, 1.4):
+        for z in (-0.6, 0.6):
+            haut = 2.62 if z > 0 else 2.38
+            colonne(s, x, z, 0.0, haut, 0.05, 6, "metal", fonte[1], r1=0.04, dessus=fonte[0])
+            boite(s, x - 0.09, x + 0.09, 0.0, 0.14, z - 0.09, z + 0.09, "metal", fonte[0], tremble=0.0)
+    # Toit: cadre (deux longerons, deux traverses) et verre en pente (2,66 m devant, 2,42 au fond).
+    pente = math.atan2(2.66 - 2.42, 1.5)
+    toit = at(0.0, 2.55, 0.0, rx=pente)
+    with s.groupe(toit):
+        s.box(2.9, 0.035, 1.56, at(0, 0, 0), "vitre", t.un("verre"), tremble=0.0, sans="y-")
+        for z in (-0.78, 0.78):
+            s.box(2.96, 0.1, 0.07, at(0, 0.0, z), "metal", fonte[0], tremble=0.0, sans="")
+        for x in (-1.45, -0.48, 0.48, 1.45):
+            s.box(0.06, 0.07, 1.56, at(x, 0.0, 0), "metal", fonte[0], tremble=0.0, sans="y-")
+        # Crête de fonte au bord avant: petits fers de lance.
+        for k in range(13):
+            x = -1.38 + k * 0.23
+            s.morceau([(x - 0.04, 0.05, 0.78), (x + 0.04, 0.05, 0.78), (x, 0.17, 0.78)], [(0, 1, 2)], "metal", fonte[1], double=True)
+        # Bandeau d'enseigne moutarde sous le bord avant.
+        s.box(2.8, 0.16, 0.03, at(0, -0.12, 0.8), "metal", t.un("moutarde"), tremble=0.0, sans="y-")
+    # Fond vitré: deux traverses et trois meneaux, verre entre.
+    boite(s, -1.38, 1.38, 0.35, 2.3, -0.62, -0.6, "vitre", t.un("verre"), tremble=0.0, sans="y- y+")
+    for y in (0.35, 2.3):
+        boite(s, -1.4, 1.4, y - 0.03, y + 0.03, -0.64, -0.58, "metal", fonte[0], tremble=0.0, sans="y-")
+    for x in (-0.47, 0.47):
+        boite(s, x - 0.025, x + 0.025, 0.35, 2.3, -0.64, -0.58, "metal", fonte[0], tremble=0.0, sans="y- y+")
+    # Banc contre le fond, pieds de fonte.
+    boite(s, -1.1, 1.1, 0.42, 0.47, -0.55, -0.2, "bois", t.un("bois_lattes"), tremble=0.0)
+    for x in (-0.95, 0.95):
+        boite(s, x - 0.03, x + 0.03, 0.0, 0.42, -0.5, -0.25, "metal", fonte[0], tremble=0.0)
+    # Horaires au flanc est: panneau crème cerclé, côté voie.
+    boite(s, 1.36, 1.42, 1.0, 1.75, -0.35, 0.35, "metal", fonte[0], tremble=0.0, sans="y-")
+    boite(s, 1.42, 1.44, 1.06, 1.69, -0.29, 0.29, "etoffe", t.un("creme"), tremble=0.0, sans="y- y+")
+    return s, {}
+
+
+def _caisse_tram(s: Atelier, t: Teintes, x0, x1, motrice: bool):
+    """Une caisse de tram le long de x, de x0 à x1: châssis, panneaux bas vert Compagnie, filet
+    moutarde, bandeau de vitres (`vitrage`: allumées la nuit) entre montants crème, bandeau
+    d'enseigne, toit bombé et lanterneau, plates-formes aux bouts, bogies."""
+    vert = t.tons("compagnie")
+    creme = t.un("creme")
+    fer = t.tons("fer")
+    l = x1 - x0
+    w = 1.1
+    boite(s, x0 + 0.3, x1 - 0.3, 0.34, 0.6, -w + 0.12, w - 0.12, "metal", t.un("compagnie_bas"), tremble=0.0)
+    boite(s, x0, x1, 0.6, 1.38, -w, w, "bois", vert[0], tremble=0.002)
+    boite(s, x0 - 0.01, x1 + 0.01, 1.38, 1.46, -w - 0.01, w + 0.01, "metal", t.un("moutarde"), tremble=0.0, sans="y-")
+    boite(s, x0 + 0.04, x1 - 0.04, 1.46, 2.34, -w + 0.04, w - 0.04, "vitrage", t.un("glace"), tremble=0.0, sans="y- y+")
+    n = max(3, int(round((l - 1.2) / 0.9)))
+    for k in range(n + 1):
+        x = x0 + 0.6 + (l - 1.2) * k / n
+        for z in (-w, w):
+            boite(s, x - 0.05, x + 0.05, 1.46, 2.34, z - 0.02, z + 0.02, "bois", creme, tremble=0.0, sans="y- y+")
+    for x in (x0, x1):
+        for z in (-0.62, 0.0, 0.62):
+            boite(s, x - 0.02, x + 0.02, 1.46, 2.34, z - 0.06, z + 0.06, "bois", creme, tremble=0.0, sans="y- y+")
+    boite(s, x0 - 0.01, x1 + 0.01, 2.34, 2.6, -w - 0.01, w + 0.01, "bois", creme, tremble=0.0, sans="y-")
+    profil = [(-w - 0.08, 2.6), (-0.7, 2.76), (0.0, 2.82), (0.7, 2.76), (w + 0.08, 2.6)]
+    v = [(x, y, z) for x in (x0 - 0.12, x1 + 0.12) for z, y in profil]
+    m = len(profil)
+    faces = [(i, i + 1, m + i + 1, m + i) for i in range(m - 1)] + [tuple(range(m)), tuple(range(m, 2 * m))]
+    s.morceau(v, faces, "metal", t.un("toit_tram"), coeur=((x0 + x1) / 2, 2.5, 0.0))
+    boite(s, x0 + 1.0, x1 - 1.0, 2.8, 3.0, -0.45, 0.45, "metal", t.un("toit_tram"), tremble=0.0, sans="y-")
+    boite(s, x0 + 1.02, x1 - 1.02, 2.84, 2.96, -0.46, 0.46, "vitrage", t.un("glace"), tremble=0.0, sans="y- y+")
+    # Bogies: châssis sombre et roues vues du flanc.
+    for xb in (x0 + 1.6, x1 - 1.6):
+        boite(s, xb - 0.9, xb + 0.9, 0.18, 0.36, -0.82, 0.82, "metal", fer[0], tremble=0.0)
+        for dx in (-0.55, 0.55):
+            for z in (-0.78, 0.78):
+                s.tube([(xb + dx, 0.36, z - 0.03 * np.sign(z), 0.34), (xb + dx, 0.36, z + 0.03 * np.sign(z), 0.34)], 10, "metal", fer[1], bouts=(False, True))
+    if motrice:
+        # Phare au bout ouest, perche au toit, inclinée vers l'arrière (est), roulette au bout.
+        boite(s, x0 - 0.06, x0, 1.0, 1.2, -0.12, 0.12, "flamme", t.un("verre_lampe"), tremble=0.0)
+        boite(s, x0 + l * 0.55 - 0.3, x0 + l * 0.55 + 0.3, 3.0, 3.12, -0.3, 0.3, "metal", fer[0], tremble=0.0)
+        barre(s, (x0 + l * 0.55, 3.1, 0.0), (x0 + l * 0.55 + 3.4, 5.4, 0.0), 0.03, 5, "metal", fer[0], bouts=(False, True))
+        s.tube([(x0 + l * 0.55 + 3.4, 5.42, -0.04, 0.07), (x0 + l * 0.55 + 3.4, 5.42, 0.04, 0.07)], 8, "metal", fer[1], bouts=(True, True))
+
+
+def tram(e, t: Teintes):
+    """Une caisse de tram à l'arrêt (7,8 m), motrice ou remorque (`motrice` de l'entrée). Deux
+    fiches posées bout à bout sur la voie font la rame: la motrice à l'ouest de sa remorque (son
+    phare au bout ouest, sa perche penchée vers l'est). Statique."""
+    s = Atelier(e["graine"])
+    _caisse_tram(s, t, -3.9, 3.9, bool(e.get("motrice", False)))
+    return s, {}
+
+
+def banc_ville(e, t: Teintes):
+    """Banc de ville (1,9 m): deux pieds de fonte en S (accoudoir, pied avant, pied arrière qui
+    monte en jambe de dossier), cinq lattes d'assise et trois de dossier, penchées en arrière."""
+    s = Atelier(e["graine"])
+    fonte = t.tons("fonte")
+    lattes = t.tons("bois_lattes")
+    for x in (-0.82, 0.82):
+        barre(s, (x, 0.0, 0.22), (x, 0.43, 0.18), 0.03, 5, "metal", fonte[0], bouts=(False, True))
+        s.tube([(x, 0.0, -0.24, 0.03), (x, 0.42, -0.18, 0.03), (x, 0.85, -0.3, 0.026)], 5, "metal", fonte[0], bouts=(False, True))
+        boite(s, x - 0.03, x + 0.03, 0.4, 0.44, -0.22, 0.24, "metal", fonte[1], tremble=0.0)
+        s.tube([(x, 0.44, 0.24, 0.022), (x, 0.66, 0.2, 0.024), (x, 0.66, -0.12, 0.024), (x, 0.6, -0.2, 0.022)], 5, "metal", fonte[1], bouts=(True, True))
+    for k in range(5):
+        z = 0.19 - k * 0.09
+        boite(s, -0.95, 0.95, 0.44, 0.47, z - 0.038, z + 0.038, "bois", lattes[k % 2], tremble=0.0)
+    for k in range(3):
+        # Lattes du dossier posées devant les jambes de fonte (qui reculent de 28 cm par mètre),
+        # penchées comme elles.
+        y = 0.56 + k * 0.11
+        z = -0.18 - (y - 0.42) * 0.28 + 0.03
+        boite(s, -0.95, 0.95, y - 0.045, y + 0.045, z - 0.015, z + 0.015, "bois", lattes[(k + 1) % 2], tremble=0.0, sans="", rx=-0.27)
+    return s, {"seat": {"height": float(e["assise"]["hauteur"]), "front": float(e["assise"]["avant"])}}
+
+
+def fontaine(e, t: Teintes):
+    """Fontaine à boire (2,6 m), forme du studio: degré et vasque octogonale de pierre, eau au
+    fond, colonne de fonte à bagues, quatre becs en diagonale et leurs gobelets pendus à une
+    chaînette, lanterne à quatre côtes coiffée d'un petit dôme et d'une pomme de pin."""
+    s = Atelier(e["graine"])
+    pierre = t.tons("pierre")
+    fonte = t.tons("fonte")
+    revolution(s, [(0.0, 0.9), (0.12, 0.9), (0.12, 0.82)], 8, "pierre", [pierre[0], pierre[1]], haut=pierre[1])
+    revolution(s, [(0.12, 0.78), (0.52, 0.78), (0.56, 0.84), (0.6, 0.84), (0.6, 0.74)], 8, "pierre", [pierre[1], pierre[0]], haut=None)
+    revolution(s, [(0.48, 0.74), (0.5, 0.74)], 8, "vitre", [t.un("eau")], haut=t.un("eau"))
+    revolution(s, [(0.5, 0.2), (0.7, 0.14), (1.7, 0.1), (1.86, 0.17)], 8, "metal", [fonte[0], fonte[1]], haut=fonte[0])
+    for y in (0.95, 1.35):
+        revolution(s, [(y, 0.125), (y + 0.06, 0.125)], 8, "metal", [fonte[1]])
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        cx, cz = math.cos(a), math.sin(a)
+        barre(s, (cx * 0.1, 1.12, cz * 0.1), (cx * 0.3, 1.06, cz * 0.3), 0.022, 5, "metal", fonte[1], bouts=(False, True))
+        barre(s, (cx * 0.14, 1.2, cz * 0.14), (cx * 0.2, 0.9, cz * 0.2), 0.006, 3, "metal", t.un("fer"), bouts=(False, False))
+        s.tube([(cx * 0.2, 0.82, cz * 0.2, 0.03), (cx * 0.2, 0.9, cz * 0.2, 0.038)], 6, "metal", t.un("fer"), bouts=(True, False))
+    for k in range(4):
+        a = k * math.pi / 2
+        cx, cz = math.cos(a), math.sin(a)
+        s.tube([(cx * 0.13, 1.86, cz * 0.13, 0.025), (cx * 0.2, 2.1, cz * 0.2, 0.022), (cx * 0.1, 2.3, cz * 0.1, 0.02)], 4, "metal", fonte[1], bouts=(False, True))
+    revolution(s, [(1.86, 0.06), (2.3, 0.05)], 6, "flamme", [t.un("verre_lampe")])
+    revolution(s, [(2.28, 0.24), (2.34, 0.24), (2.44, 0.17), (2.5, 0.06)], 8, "metal", [fonte[0]], haut=fonte[0])
+    s.galet(0.05, 0.08, 0.05, at(0, 2.55, 0), "metal", t.un("fonte_claire"), graine=e["graine"], points=10, pose=0.1)
+    return s, {}
+
+
+def grille_arbre(e, t: Teintes):
+    """Grille d'arbre en fonte (1,6 m de côté, 3 cm au-dessus du pavé): un fond de terre sombre,
+    le cadre, la couronne octogonale autour du tronc et huit rayons. Les barres n'ont que leur
+    dessus et leurs flancs (la caméra ne voit pas sous 3 cm)."""
+    s = Atelier(e["graine"])
+    fonte = t.un("fonte", 0)
+    boite(s, -0.78, 0.78, 0.0, 0.012, -0.78, 0.78, "terre", t.un("crin"), tremble=0.0, sans="y- x- x+ z- z+")
+    for x0, x1, z0, z1 in ((-0.8, 0.8, -0.8, -0.72), (-0.8, 0.8, 0.72, 0.8), (-0.8, -0.72, -0.72, 0.72), (0.72, 0.8, -0.72, 0.72)):
+        boite(s, x0, x1, 0.0, 0.03, z0, z1, "metal", fonte, tremble=0.0, sans="y-")
+    for k in range(8):
+        a = k * math.pi / 4
+        ca, sa = math.cos(a), math.sin(a)
+        r0, r1 = 0.36, 0.74 / max(abs(ca), abs(sa))
+        mid = (r0 + r1) / 2
+        s.box(r1 - r0, 0.016, 0.05, at(ca * mid, 0.02, sa * mid, ry=-a), "metal", fonte, tremble=0.0, sans="y- x- x+")
+    v, faces = [], []
+    for k in range(8):
+        a = k * math.pi / 4 + math.pi / 8
+        for r in (0.3, 0.38):
+            v.append((math.cos(a) * r, 0.03, math.sin(a) * r))
+    for k in range(8):
+        j = (k + 1) % 8
+        faces.append((2 * k, 2 * j, 2 * j + 1, 2 * k + 1))
+    s.morceau(v, faces, "metal", fonte, garde=False, coeur=(0, -1.0, 0))
+    return s, {}
+
+
+def bouche_egout(e, t: Teintes):
+    """Bouche d'égout: avaloir de pierre au nu de la bordure (nord), sa fente sombre tournée vers
+    la chaussée (sud), et la grille de fonte au fil d'eau devant."""
+    s = Atelier(e["graine"])
+    boite(s, -0.45, 0.45, 0.0, 0.16, -0.5, -0.3, "pierre", t.un("pierre", 1), tremble=0.0, sans="y-")
+    boite(s, -0.32, 0.32, 0.03, 0.08, -0.3, -0.29, "metal", t.un("crin"), tremble=0.0, sans="y- y+ x- x+ z-")
+    boite(s, -0.3, 0.3, 0.0, 0.015, -0.29, 0.08, "metal", t.un("fer", 0), tremble=0.0, sans="y- x- x+ z-")
+    for k in range(5):
+        x = -0.24 + k * 0.12
+        boite(s, x - 0.015, x + 0.015, 0.015, 0.02, -0.27, 0.06, "metal", t.un("crin"), tremble=0.0, sans="y- x- x+ z- z+")
+    return s, {}
+
+
+def boite_jaune(e, t: Teintes):
+    """Boîte aux lettres jaune sur pied (1,45 m): pied de fonte évasé, caisse jaune à toit en
+    demi-rond, fente sombre et plaque des levées sur la face (sud)."""
+    s = Atelier(e["graine"])
+    jaune = t.tons("jaune_poste")
+    revolution(s, [(0.0, 0.11), (0.06, 0.11), (0.14, 0.06), (0.92, 0.045), (0.95, 0.07)], 8, "metal", [t.un("fonte", 0)], haut=t.un("fonte", 0))
+    boite(s, -0.21, 0.21, 0.95, 1.32, -0.13, 0.13, "metal", jaune[0], tremble=0.0)
+    s.tube([(-0.21, 1.32, 0, 0.13), (0.21, 1.32, 0, 0.13)], 10, "metal", jaune[1], bouts=(True, True))
+    boite(s, -0.13, 0.13, 1.26, 1.29, 0.13, 0.135, "metal", t.un("crin"), tremble=0.0, sans="y- y+ x- x+ z-")
+    boite(s, -0.1, 0.1, 1.04, 1.16, 0.13, 0.136, "etoffe", t.un("creme"), tremble=0.0, sans="y- z-")
+    return s, {}
+
+
+SORTES = {
+    "colonne-affiches": colonne_affiches,
+    "candelabre": candelabre,
+    "fiacre": fiacre,
+    "abri-tram": abri_tram,
+    "tram": tram,
+    "banc-ville": banc_ville,
+    "fontaine": fontaine,
+    "grille-arbre": grille_arbre,
+    "bouche-egout": bouche_egout,
+    "boite-jaune": boite_jaune,
+}

@@ -427,3 +427,14 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Gater une nouveauté de ville par la présence d'une nature propre à la ville (`trottoir`): Aubrune partage `rue`, `route`, `place`, et `pnpm lieu aubrune --verifier` plus deux captures avant et après (écart dans le bruit mesuré entre deux captures du même code) le prouvent.
 - Pierres posées à plat sur des pavés inégaux (± 6 mm): les lever d'au moins 12 mm, sinon des bouts de pavés percent et dessinent des traits noirs.
 - Un `HeightProfile` de boîtes (grossies d'une case de 0,5 m, la marge que le relevé n'ajoute pas) resserre l'occultation d'un repère à socle (la tour) sans toucher à `Occlusion`.
+
+## Gare, mobilier de ville, rails noyés (vérifié le 2026-12-05, lot H0k)
+
+- `pnpm lieu <lieu>` n'écrit rien s'il reste une erreur (même dans `foule.json`, hors de ma mission). Pour regarder quand même: script hors dépôt qui appelle `fabriquerLieu(lieu, { verifier: true })` puis `appliquer(dossier, fichiers, true)` (`outils/lieu/chaine.ts`), et effacer le dossier fabriqué avant de rendre.
+- Session de l'Atelier qui « ne démarre pas » avec un journal vide: la page refuse les données (`données invalides`, `loadContent`). Le voir en ouvrant soi-même `atelier.html?pilote=1` sur un Vite par Playwright et en lisant `pageerror`.
+- Une fiche de meuble a `size.w` de 8 cases au plus: un long véhicule (tram) se fait en plusieurs fiches posées bout à bout.
+- Lettres peintes dans un atlas: pas de police du canevas (elle change d'une machine à l'autre); une police en traits faite main (`LETTERS` de `facades-peintes.ts`). Bande de texte étirée en x dans l'atlas, recomprimée par la pose: peindre dans le repère du bandeau posé (rapport largeur sur hauteur connu).
+- Voile gris sur la rue derrière un immeuble effacé à midi: c'est son ombre portée (vraie), pas un fantôme. Le fantôme était le toit à demi effacé (film gris et joints de zinc): un toit de ville s'efface jusqu'à 0 comme ses souches.
+- Des traverses peuvent cacher un défaut du sol: sans elles (voie noyée), les bandes d'un passage piéton couraient le long de l'arête « voie du tram ». Une traversée vraie est plus courte le long de l'arête qu'en travers.
+- Poids d'un GLB encré: environ 86 octets par triangle (sommets séparés par face, position, normale et couleur en flottants). La famille « décors » de `poids-paquet` n'avait plus que 130 Ko de marge avant ce lot. `tests/rendu/decors.test.ts` liste les GLB un par un (à compléter à chaque fichier neuf, ce n'est pas un seuil).
+- Un `sed` multiligne échoue sans rien dire: patcher par un script Python (`assert old in s`) écrit avec l'outil d'écriture.
