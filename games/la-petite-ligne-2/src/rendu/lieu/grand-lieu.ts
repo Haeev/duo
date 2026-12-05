@@ -6,7 +6,6 @@
  * le joueur local; lueur des fenêtres la nuit; eau animée.
  */
 import {
-  type BatchedMesh,
   Box3,
   BoxGeometry,
   type BufferGeometry,
@@ -16,8 +15,6 @@ import {
   Float32BufferAttribute,
   Group,
   IcosahedronGeometry,
-  InstancedMesh,
-  Matrix4,
   Mesh,
   type Material,
   MeshStandardMaterial,
@@ -73,7 +70,7 @@ import { GeometryBuilder } from './geometrie';
 import { buildRoom } from './piece-geometrie';
 import { type RoomDef, roomFacades, type RoomObstacle, roomPlan } from './pieces';
 import { ROOM_SETTINGS } from './reglages-pieces';
-import { HARVEST_LOOK, type HarvestLookSettings } from './reglages-recoltes';
+import { HARVEST_LOOK, type HarvestLookSettings, vegetationRevision } from './reglages-recoltes';
 import { type SurfaceKind, TILE_SETTINGS, type TileSettings } from './reglages-tuiles';
 import { createRelief, type Relief } from './relief';
 import {
@@ -85,7 +82,14 @@ import {
   surfaceAt,
 } from './terrain-rendu';
 import type { BuildingModel, BuildingSource } from './batiments';
-import { buildTile, type ModeledBuilding, type TileKit, type TilePlants, TileView } from './tuile';
+import {
+  buildTile,
+  type ModeledBuilding,
+  type PlantSlot,
+  type TileKit,
+  type TilePlants,
+  TileView,
+} from './tuile';
 import { TileRing, tileDistance, tileRect } from './tuiles';
 
 /** Compteurs du rendu par tuiles (construits, pas dessinés: la vue n'en montre qu'une partie). */
@@ -103,6 +107,12 @@ export interface TileStats {
   readonly shadowTriangles: number;
   readonly shadowCalls: number;
   readonly worstShadowTriangles: number;
+  /**
+   * Appels réels au pilote de la pire tuile, passe principale (`TileView.driverCalls`: un dessin
+   * multiple de N exemplaires en vaut N), et chemin de la végétation des tuiles construites.
+   */
+  readonly worstDriverCalls: number;
+  readonly vegetation: string;
   /** Lointain et repères: triangles et appels. */
   readonly farTriangles: number;
   readonly farCalls: number;
@@ -113,6 +123,9 @@ export interface TileStats {
     calls: number;
     shadowTriangles: number;
     shadowCalls: number;
+    /** Appels réels au pilote, passe principale et ombres. */
+    driverCalls: number;
+    driverShadowCalls: number;
   }[];
   /** Temps de construction de la dernière image (ms), et la plus longue étape (ms) depuis le chargement. */
   readonly buildMs: number;
@@ -120,8 +133,6 @@ export interface TileStats {
   /** Géométries tenues par les tuiles chargées (contrôle de fuite: le reste doit rester constant). */
   readonly geometries: number;
 }
-
-const hidden = new Matrix4().makeScale(0, 0, 0);
 
 /** Géométrie unité à couleurs de sommets blanches (la couleur vient de l'instance). */
 function white(geometry: BufferGeometry): BufferGeometry {
@@ -155,10 +166,8 @@ function pebbleShape(): BufferGeometry {
 
 interface CrownFade {
   readonly view: TileView;
-  /** L'instance cachée pendant le fondu, et sa matrice à lui rendre. */
-  readonly source: InstancedMesh | BatchedMesh;
-  readonly slot: number;
-  readonly matrix: Matrix4;
+  /** L'exemplaire caché pendant le fondu (il se remontre à la fin). */
+  readonly slot: PlantSlot;
   readonly mesh: Mesh;
   readonly material: FadeMaterial;
   opacity: number;
@@ -297,6 +306,8 @@ export class TiledPlace {
   private readonly probe = { x: 0, y: 0, z: 0 };
   private buildMs = 0;
   private maxStepMs = 0;
+  /** Bascule du chemin de la végétation vue à la dernière image (`vegetationRevision`). */
+  private pathSeen = vegetationRevision();
   /**
    * Version du décor dessiné: elle change quand une tuile arrive ou part, ou qu'une pièce se
    * montre (la carte d'abri du rendu encré se redessine alors).
@@ -528,6 +539,7 @@ export class TiledPlace {
         ground,
         water,
         instanced: t.track(ink?.material() ?? standard(0.9)),
+        batched: t.track(ink?.material() ?? standard(0.9)),
         glass: this.glass,
       },
       shapes: {
@@ -1112,6 +1124,10 @@ export class TiledPlace {
   ): void {
     const change = this.ring.update(x, y, viewRadius);
     for (const tile of change.unload) this.unload(tile);
+    if (this.pathSeen !== vegetationRevision()) {
+      this.pathSeen = vegetationRevision();
+      this.rebuildPlants();
+    }
     for (const tile of change.load) {
       this.pending.set(tile, buildTile(this.kit, tile));
       this.queue.push(tile);
@@ -1153,7 +1169,18 @@ export class TiledPlace {
         continue;
       }
       const before = performance.now();
-      const step = work.next();
+      let step: IteratorResult<void, TileView>;
+      try {
+        step = work.next();
+      } catch (error) {
+        // Une tuile qui ne se construit pas reste vide, sans être recommencée à chaque image ni
+        // casser les suivantes (sa végétation seule qui échoue est attrapée dans `buildTile`).
+        step = { done: true, value: new TileView(tile) };
+        // eslint-disable-next-line no-console -- vraie panne, relevée par le carnet du SDK
+        console.error(
+          `Tuile ${String(tile)} non construite: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
       this.maxStepMs = Math.max(this.maxStepMs, performance.now() - before);
       if (step.done !== true) continue;
       this.queue.shift();
@@ -1163,7 +1190,21 @@ export class TiledPlace {
     this.buildMs = performance.now() - started;
   }
 
+  /**
+   * Bascule du chemin de la végétation (outil de mesure): chaque tuile qui a de la végétation est
+   * refaite par le nouveau chemin; l'ancienne reste montrée jusqu'à ce que la nouvelle soit prête.
+   */
+  private rebuildPlants(): void {
+    for (const [tile, view] of this.views) {
+      if (view.path === null || this.pending.has(tile)) continue;
+      this.pending.set(tile, buildTile(this.kit, tile));
+      this.queue.push(tile);
+    }
+  }
+
   private attach(view: TileView): void {
+    // Tuile refaite (bascule de la végétation): l'ancienne part au moment où la nouvelle arrive.
+    if (this.views.has(view.tile)) this.detach(view.tile);
     this.views.set(view.tile, view);
     this.outside.add(view.group);
     for (const box of view.occluders) {
@@ -1180,6 +1221,11 @@ export class TiledPlace {
       this.pending.delete(tile);
       this.queue = this.queue.filter((t) => t !== tile);
     }
+    this.detach(tile);
+  }
+
+  /** Retire et libère la tuile construite (occultation, fondus, ressources). */
+  private detach(tile: number): void {
     const view = this.views.get(tile);
     if (view === undefined) return;
     for (const box of view.occluders) {
@@ -1263,6 +1309,11 @@ export class TiledPlace {
       }
     }
     for (const [key, fade] of this.crownFades) {
+      // Arbre abattu pendant son fondu: sa copie part tout de suite, rien ne le remontre.
+      if (fade.slot.removed) {
+        this.dropCrownFade(key, fade);
+        continue;
+      }
       if (!seen.has(key)) fade.hidden = false;
       const goal = fade.hidden ? s.fadedOpacity : 1;
       const seconds = fade.hidden ? s.fadeOutSeconds : s.fadeInSeconds;
@@ -1278,9 +1329,7 @@ export class TiledPlace {
 
   private startCrownFade(key: number, view: TileView, index: number): void {
     const part = view.crownSlots[index];
-    if (part === undefined) return;
-    const saved = new Matrix4();
-    part.mesh.getMatrixAt(part.slot, saved);
+    if (part === undefined || part.slot.removed) return;
     const material = this.fadeBase.clone();
     material.color.set(part.color);
     material.transparent = true;
@@ -1288,16 +1337,13 @@ export class TiledPlace {
     material.opacity = 1;
     // La copie partage la géométrie de l'instance (boule ou modèle livré) et prend sa pose.
     const mesh = new Mesh(part.geometry, material);
-    saved.decompose(mesh.position, mesh.quaternion, mesh.scale);
+    part.pose.decompose(mesh.position, mesh.quaternion, mesh.scale);
     mesh.name = 'houppier-fondu';
     view.group.add(mesh);
-    part.mesh.setMatrixAt(part.slot, hidden);
-    if (part.mesh instanceof InstancedMesh) part.mesh.instanceMatrix.needsUpdate = true;
+    part.slot.show(false);
     this.crownFades.set(key, {
       view,
-      source: part.mesh,
       slot: part.slot,
-      matrix: saved,
       mesh,
       material,
       opacity: 1,
@@ -1306,8 +1352,7 @@ export class TiledPlace {
   }
 
   private dropCrownFade(key: number, fade: CrownFade): void {
-    fade.source.setMatrixAt(fade.slot, fade.matrix);
-    if (fade.source instanceof InstancedMesh) fade.source.instanceMatrix.needsUpdate = true;
+    fade.slot.show(true);
     fade.mesh.removeFromParent();
     fade.material.dispose();
     this.crownFades.delete(key);
@@ -1316,6 +1361,11 @@ export class TiledPlace {
   /** Tuiles construites (index) et tuiles tenues par l'anneau. */
   loadedTiles(): number[] {
     return [...this.views.keys()].sort((a, b) => a - b);
+  }
+
+  /** Une tuile construite (contrôle: houppiers, arbres retirés), `undefined` hors de l'anneau. */
+  tileView(tile: number): TileView | undefined {
+    return this.views.get(tile);
   }
 
   stats(): TileStats {
@@ -1329,6 +1379,8 @@ export class TiledPlace {
     let shadowTriangles = 0;
     let shadowCalls = 0;
     let worstShadowTriangles = 0;
+    let worstDriverCalls = 0;
+    const paths = new Set<string>();
     const tiles: TileStats['tiles'][number][] = [];
     for (const view of this.views.values()) {
       triangles += view.triangles;
@@ -1339,13 +1391,19 @@ export class TiledPlace {
       shadowCalls += view.shadowCalls;
       worstShadowTriangles = Math.max(worstShadowTriangles, view.shadowTriangles);
       fading += view.fadedCount();
-      geometries += view.tracker.size;
+      // Un maillage regroupé tient sa propre géométrie, hors du `tracker` (revue de code, M4).
+      geometries += view.tracker.size + view.batched.length;
+      const driver = view.driverCalls();
+      worstDriverCalls = Math.max(worstDriverCalls, driver.main);
+      if (view.path !== null) paths.add(view.path);
       tiles.push({
         tile: view.tile,
         triangles: Math.round(view.triangles),
         calls: view.calls,
         shadowTriangles: Math.round(view.shadowTriangles),
         shadowCalls: view.shadowCalls,
+        driverCalls: driver.main,
+        driverShadowCalls: driver.shadow,
       });
     }
     tiles.sort((a, b) => a.tile - b.tile);
@@ -1359,6 +1417,8 @@ export class TiledPlace {
       shadowTriangles: Math.round(shadowTriangles),
       shadowCalls,
       worstShadowTriangles: Math.round(worstShadowTriangles),
+      worstDriverCalls,
+      vegetation: [...paths].sort().join(', '),
       farTriangles: Math.round(this.farTriangles + this.landmarkTriangles),
       farCalls: (this.far?.geometry.groups.length ?? 0) + this.landmarkCalls,
       fading,

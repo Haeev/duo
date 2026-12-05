@@ -18,6 +18,7 @@ import {
   type PageInfo,
   reportText,
 } from './mesure';
+import { cycleVegetationPath, HARVEST_LOOK, vegetationPath } from '../lieu/reglages-recoltes';
 import { INK_SETTINGS } from './reglages';
 
 /** Ce que le panneau demande au rendu. */
@@ -208,6 +209,14 @@ export class InkMeter {
         this.host?.requestChart();
         note.textContent = `Échelle: ${label}. Mesure remise à zéro.`;
       }),
+      // Comparer sur le PC les chemins de la végétation (revue de code du 2026-12-05, I2): les
+      // tuiles se refont à l'image suivante. En « lot », les appels comptés ici sous-estiment ce
+      // que reçoit le pilote (un dessin multiple compte pour un).
+      this.button('Végétation', () => {
+        const path = cycleVegetationPath(HARVEST_LOOK);
+        this.log.reset();
+        note.textContent = `Végétation: ${path}. Mesure remise à zéro.`;
+      }),
       this.button('Fermer', () => {
         this.toggle();
       }),
@@ -260,7 +269,8 @@ export class InkMeter {
   /** Le relevé en texte (`null` tant que le panneau n'a jamais été ouvert). */
   report(): string | null {
     if (this.host === null || this.machine === null) return null;
-    return reportText(this.log, this.host.snapshot(), this.machine, this.page());
+    const text = reportText(this.log, this.host.snapshot(), this.machine, this.page());
+    return `${text}\nVégétation: ${vegetationPath(HARVEST_LOOK)}`;
   }
 
   private copy(): void {
@@ -375,7 +385,10 @@ export class InkMeter {
     if (now - this.refreshed < INK_SETTINGS.meter.refreshMs) return;
     this.refreshed = now;
     if (this.lines !== null && this.host !== null)
-      this.lines.textContent = liveLines(this.log, this.host.snapshot()).join('\n');
+      this.lines.textContent = [
+        ...liveLines(this.log, this.host.snapshot()),
+        `végétation: ${vegetationPath(HARVEST_LOOK)}`,
+      ].join('\n');
   }
 
   dispose(): void {

@@ -470,6 +470,48 @@ export function applyAmbiance(
 }
 
 /**
+ * Végétation fusionnée d'une tuile (`lieu/tuile.ts`, chemin `fusion`): le cap de l'exemplaire est
+ * rangé décalé de tant dans `aPose.w`. La valeur par défaut d'un attribut absent (w = 1) laisse
+ * ainsi tout autre maillage à sa matrice.
+ */
+export const FUSED_TURN = 8;
+
+/**
+ * Valeurs des attributs de pose pour les maillages qui n'en ont pas (`FUSED`): posées par Three.js
+ * à chaque dessin, elles ne dépendent pas de ce qu'un autre programme a laissé à cet emplacement.
+ */
+function withPoseDefaults<T extends ShaderMaterial>(material: T): T {
+  material.defaultAttributeValues = {
+    ...material.defaultAttributeValues,
+    aPose: [0, 0, 0, 1],
+    aPoseScale: [1],
+  } as ShaderMaterial['defaultAttributeValues'];
+  return material;
+}
+
+/**
+ * Pose de l'exemplaire portée par chaque sommet d'une végétation fusionnée: pied (x, y, z) et cap
+ * plus `FUSED_TURN`; échelle, négative quand l'exemplaire est caché (houppier effacé, arbre abattu).
+ * Le nuanceur en tire ce qu'une instance tire de sa matrice: vent, numéro de contour, hauteur au
+ * pied. Les positions et normales sont déjà posées.
+ */
+const FUSED = /* glsl */ `
+in vec4 aPose;
+in float aPoseScale;
+bool fusedPose() {
+  return aPose.w > ${String(FUSED_TURN)}.0 - 0.5;
+}
+// Le sommet dans le repère de son exemplaire: cap défait (rotation inverse autour de y), échelle ôtée.
+vec3 fusedLocal(vec3 p) {
+  float s = max(abs(aPoseScale), 1e-6);
+  float c = cos(aPose.w - ${String(FUSED_TURN)}.0);
+  float n = sin(aPose.w - ${String(FUSED_TURN)}.0);
+  vec3 d = (p - aPose.xyz) / s;
+  return vec3(d.x * c - d.z * n, d.y, d.x * n + d.z * c);
+}
+`;
+
+/**
  * Le vent, commun au rendu et à la passe d'ombre (sinon l'ombre d'un arbre ne suivrait pas son
  * feuillage). Tout ce qui est souple (nature 3: feuillage, 4: tige) plie selon sa hauteur
  * au-dessus de son pied; chaque pied a sa phase, tirée de sa place.
@@ -1080,6 +1122,7 @@ uniform vec4 uInner;
 #endif
 ${SWAY}
 ${FIRE}
+${FUSED}
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
 #include <batching_pars_vertex>
@@ -1134,6 +1177,14 @@ void main() {
   vec4 world = model * vec4(transformed, 1.0);
   vec3 origin = model[3].xyz;
   vec3 scale2 = vec3(dot(model[0].xyz, model[0].xyz), dot(model[1].xyz, model[1].xyz), dot(model[2].xyz, model[2].xyz));
+  vec3 local = position;
+  #if !defined(USE_INSTANCING) && !defined(USE_BATCHING) && !defined(USE_SKINNING)
+    if (fusedPose()) {
+      origin = (modelMatrix * vec4(aPose.xyz, 1.0)).xyz;
+      scale2 = vec3(aPoseScale * aPoseScale);
+      local = fusedLocal(position);
+    }
+  #endif
 
   // Au-delà de 15 (feu, braise), la nature n'a pas de bascule des traits.
   float swap = step(7.5, aInk.z) * step(aInk.z, 15.5);
@@ -1170,7 +1221,7 @@ void main() {
     vec4 anchor = projectionMatrix * viewMatrix * vec4(origin, 1.0);
     vAnchor = (anchor.xy / anchor.w * 0.5 + 0.5) * uScreen;
   #else
-    world.xyz = sway(world.xyz, origin, kind, vFoot, position);
+    world.xyz = sway(world.xyz, origin, kind, vFoot, local);
   #endif
   vWorld = world.xyz;
   vNormal = normalize(mat3(model) * (objectNormal / max(scale2, vec3(1e-8))));
@@ -1188,6 +1239,10 @@ void main() {
   vSwap = swap;
   gl_Position = projectionMatrix * viewMatrix * world;
   if (tongue && fireOn < 0.02) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+  #if !defined(USE_INSTANCING) && !defined(USE_BATCHING) && !defined(USE_SKINNING)
+    // Exemplaire caché d'une végétation fusionnée: ses sommets sortent du champ.
+    if (fusedPose() && aPoseScale < 0.0) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+  #endif
 }
 `;
 
@@ -1741,6 +1796,7 @@ in vec4 aInk;
   out float vHeight;
 #endif
 ${SWAY}
+${FUSED}
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
 #include <batching_pars_vertex>
@@ -1762,9 +1818,20 @@ void main() {
   vec4 world = model * vec4(transformed, 1.0);
   #ifndef USE_SKINNING
     float kind = aInk.z - step(7.5, aInk.z) * 8.0;
-    world.xyz = sway(world.xyz, model[3].xyz, kind, world.y - model[3].y, position);
+    vec3 foot = model[3].xyz;
+    vec3 local = position;
+    #if !defined(USE_INSTANCING) && !defined(USE_BATCHING)
+      if (fusedPose()) {
+        foot = (modelMatrix * vec4(aPose.xyz, 1.0)).xyz;
+        local = fusedLocal(position);
+      }
+    #endif
+    world.xyz = sway(world.xyz, foot, kind, world.y - foot.y, local);
   #endif
   gl_Position = projectionMatrix * viewMatrix * world;
+  #if !defined(USE_INSTANCING) && !defined(USE_BATCHING) && !defined(USE_SKINNING)
+    if (fusedPose() && aPoseScale < 0.0) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+  #endif
   // Une langue de feu ne porte pas d'ombre (elle éclaire).
   if (aInk.z > ${String(KIND.fire - 0.5)} && aInk.z < ${String(KIND.fire + 0.5)}) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
   #ifdef SHELTER
@@ -1845,6 +1912,7 @@ export class InkMaterial extends ShaderMaterial {
     this.own = own;
     this.color = own.uTint.value;
     this.extra = extra;
+    withPoseDefaults(this);
   }
 
   private readonly extra: Record<string, IUniform>;
@@ -1978,14 +2046,16 @@ export function createFlatMaterial(
 
 /** Matériau des passes d'ombre: profondeur seule, vent, squelette et morphoses compris. */
 export function createDepthMaterial(uniforms: InkUniforms): ShaderMaterial {
-  return new ShaderMaterial({
-    uniforms,
-    glslVersion: GLSL3,
-    vertexShader: DEPTH_VERTEX,
-    fragmentShader: 'void main() {}',
-    colorWrite: false,
-    side: DoubleSide,
-  });
+  return withPoseDefaults(
+    new ShaderMaterial({
+      uniforms,
+      glslVersion: GLSL3,
+      vertexShader: DEPTH_VERTEX,
+      fragmentShader: 'void main() {}',
+      colorWrite: false,
+      side: DoubleSide,
+    }),
+  );
 }
 
 /**
@@ -1993,12 +2063,13 @@ export function createDepthMaterial(uniforms: InkUniforms): ShaderMaterial {
  * cible à un canal; la profondeur garde le plus haut. Feuillage, tiges et feu n'y sont pas.
  */
 export function createShelterMaterial(uniforms: InkUniforms): ShaderMaterial {
-  return new ShaderMaterial({
-    uniforms,
-    glslVersion: GLSL3,
-    defines: { SHELTER: 1 },
-    vertexShader: DEPTH_VERTEX,
-    fragmentShader: /* glsl */ `
+  return withPoseDefaults(
+    new ShaderMaterial({
+      uniforms,
+      glslVersion: GLSL3,
+      defines: { SHELTER: 1 },
+      vertexShader: DEPTH_VERTEX,
+      fragmentShader: /* glsl */ `
 layout(location = 0) out highp vec4 gHeight;
 in float vHeight;
 uniform vec4 uShelter;
@@ -2006,6 +2077,7 @@ void main() {
   gHeight = vec4(vHeight - uShelter.y, 0.0, 0.0, 1.0);
 }
 `,
-    side: DoubleSide,
-  });
+      side: DoubleSide,
+    }),
+  );
 }

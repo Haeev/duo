@@ -5,6 +5,70 @@
  */
 import type { SurfaceKind } from './reglages-tuiles';
 
+/**
+ * Chemin de la végétation semée d'une tuile vers le processeur graphique.
+ * - `fusion`: tout ce qui se montre en un seul maillage fusionné (un vrai appel au pilote, sans
+ *   dessin multiple), ses ombres en un autre. Chaque sommet porte la pose de son exemplaire
+ *   (`aPose`, `aPoseScale`): le nuanceur en tire le vent, le contour et l'effacement, comme pour
+ *   une instance.
+ * - `lot`: un `BatchedMesh` (un appel WebGL, mais un appel au pilote par exemplaire visible quand
+ *   le dessin multiple est émulé, comme sous Direct3D 11).
+ * - `instances`: un `InstancedMesh` par modèle et par morceau de tuile (`chunk`).
+ */
+export type VegetationPath = 'fusion' | 'lot' | 'instances';
+
+export const VEGETATION_PATHS: readonly VegetationPath[] = ['fusion', 'lot', 'instances'];
+
+/** Paramètre d'adresse qui choisit le chemin au lancement (`?vegetation=lot`), pour les mesures. */
+export const VEGETATION_PARAM = 'vegetation';
+
+let forcedPath: VegetationPath | null | undefined;
+let pathRevision = 0;
+
+function isPath(value: string | null): value is VegetationPath {
+  return value !== null && (VEGETATION_PATHS as readonly string[]).includes(value);
+}
+
+/** Chemin imposé à l'exécution (F9 ou adresse), `null` sinon; l'adresse est lue une fois. */
+function forced(): VegetationPath | null {
+  if (forcedPath === undefined) {
+    const asked =
+      typeof window === 'undefined'
+        ? null
+        : new URLSearchParams(window.location.search).get(VEGETATION_PARAM);
+    forcedPath = isPath(asked) ? asked : null;
+  }
+  return forcedPath;
+}
+
+/** Le chemin suivi par les tuiles construites maintenant. */
+export function vegetationPath(look: HarvestLookSettings): VegetationPath {
+  return forced() ?? look.semis.path;
+}
+
+/**
+ * Impose un chemin (`null`: celui des réglages). Les grands lieux reconstruisent leurs tuiles à
+ * l'image suivante (`vegetationRevision` change).
+ */
+export function setVegetationPath(path: VegetationPath | null): void {
+  if (forced() === path) return;
+  forcedPath = path;
+  pathRevision += 1;
+}
+
+/** Passe au chemin suivant (outil de mesure); rend le nouveau chemin. */
+export function cycleVegetationPath(look: HarvestLookSettings): VegetationPath {
+  const at = VEGETATION_PATHS.indexOf(vegetationPath(look));
+  const next = VEGETATION_PATHS[(at + 1) % VEGETATION_PATHS.length] ?? look.semis.path;
+  setVegetationPath(next);
+  return next;
+}
+
+/** Change à chaque bascule: un grand lieu qui le voit changer reconstruit ses tuiles. */
+export function vegetationRevision(): number {
+  return pathRevision;
+}
+
 export interface HarvestLookSettings {
   readonly states: {
     readonly worked: string;
@@ -69,12 +133,10 @@ export interface HarvestLookSettings {
       readonly variants: boolean;
     } | null;
     /**
-     * Vrai: toute la végétation montrée d'une tuile en un seul maillage regroupé (un appel de
-     * dessin; chaque exemplaire hors du champ est écarté, les autres triés d'avant en arrière), et
-     * toutes ses ombres portées en un autre. Absent ou faux: un maillage instancié par modèle et par
-     * morceau de tuile (`chunk`).
+     * Comment la végétation d'une tuile va au processeur graphique (`VegetationPath`); la bascule
+     * de l'outil de mesure (F9) passe outre à l'exécution (`vegetationPath`).
      */
-    readonly batch?: boolean;
+    readonly path: VegetationPath;
     /**
      * Plongée la plus basse de la caméra du jeu (degrés au-dessus de l'horizon, marge comprise):
      * les faces des modèles montrés qui ne sont tournées vers aucune caméra plus plongeante (dessous
@@ -153,9 +215,11 @@ export const HARVEST_LOOK: HarvestLookSettings = {
     },
     /**
      * Budget des tuiles (technique 3.10, 12 appels par tuile): le bois le plus dense montrait 56
-     * maillages instanciés par tuile, ses ombres 19.
+     * maillages instanciés par tuile, ses ombres 19. Le maillage regroupé (`lot`) en montrait un,
+     * mais le pilote du PC (Direct3D 11, sans dessin multiple natif) en reçoit un par arbre: jusqu'à
+     * 186 dans la même tuile (revue de code du 2026-12-05, I2). Fusionnés: un appel réel par tuile.
      */
-    batch: true,
+    path: 'fusion',
     /**
      * La caméra du jeu ne descend pas sous 28 degrés (`RENDER_SETTINGS.camera.pitchNearDeg`); 4
      * degrés de marge pour le vent qui penche les faces. Un tiers des faces d'un arbre allégé.
