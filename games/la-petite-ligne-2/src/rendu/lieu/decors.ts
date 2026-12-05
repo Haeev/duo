@@ -40,6 +40,10 @@ async function loadFromAssets(file: string): Promise<GLTF> {
   return loader.loadAsync(url);
 }
 
+/** Attributs gardés à la fusion d'un modèle aux matériaux nommés (`mergeNamed`). */
+const KEPT: readonly string[] = ['position', 'normal', 'color', 'aInk'];
+const KEPT_TEXTURED: readonly string[] = [...KEPT, 'uv'];
+
 /** Fusionne des morceaux déjà marqués en une géométrie que `inkTag` ne reprendra pas. */
 function joinParts(parts: readonly BufferGeometry[]): BufferGeometry {
   // `inkTag` retient les géométries qu'il a vues: celle-ci lui est montrée vide, puis remplie,
@@ -64,6 +68,8 @@ function joinParts(parts: readonly BufferGeometry[]): BufferGeometry {
  * Parties mobiles (`nodes`: noms de nœuds du manifeste): chaque nœud nommé est fusionné à part et
  * reste un enfant nommé du modèle, posé à son pivot (le jeu le fait tourner). Même pièce de
  * contour que le corps, mêmes couches; un appel de dessin de plus par partie mobile seulement.
+ * Une partie de `textured` garde ses coordonnées de texture (`uv`): le jeu y plaque une image
+ * (la face d'une ardoise de boutique, `ardoises.ts`); les autres les perdent, inutiles à l'encre.
  */
 export function mergeNamed(
   root: Object3D,
@@ -75,12 +81,14 @@ export function mergeNamed(
   index: number,
   materials: Readonly<Record<string, DecorMaterial>>,
   nodes: readonly string[],
+  textured?: readonly string[],
 ): Object3D | null;
 export function mergeNamed(
   root: Object3D,
   index: number,
   materials: Readonly<Record<string, DecorMaterial>>,
   nodes: readonly string[] = [],
+  textured: readonly string[] = [],
 ): Object3D | null {
   root.updateMatrixWorld(true);
   const wanted = new Set(nodes);
@@ -136,9 +144,10 @@ export function mergeNamed(
         ? { partStart }
         : { partStart, layer: LAYER[rule.layer], kind: KIND[rule.kind ?? 'none'] },
     );
-    for (const name of Object.keys(geometry.attributes))
-      if (!['position', 'normal', 'color', 'aInk'].includes(name)) geometry.deleteAttribute(name);
     const owner = ownerOf(mesh);
+    const kept = textured.includes(owner.name) ? KEPT_TEXTURED : KEPT;
+    for (const name of Object.keys(geometry.attributes))
+      if (!kept.includes(name)) geometry.deleteAttribute(name);
     // Une partie mobile garde ses sommets dans son propre repère: elle tourne autour de son pivot.
     if (owner !== root) geometry.applyMatrix4(undo.clone().multiply(owner.matrixWorld).invert());
     parts.get(owner)?.push(geometry);
@@ -195,7 +204,9 @@ export class DecorModels implements ModelSource {
       decorFiles(manifest).map(async (file) => {
         const gltf = await load(file);
         for (const node of gltf.scene.children) {
-          if (manifest.models[node.name] === undefined) continue;
+          const sheet = manifest.models[node.name];
+          if (sheet === undefined) continue;
+          const parts = Object.entries(sheet.nodes ?? {});
           const merged =
             manifest.materials === undefined
               ? null
@@ -203,7 +214,8 @@ export class DecorModels implements ModelSource {
                   node,
                   this.prototypes.size,
                   manifest.materials,
-                  Object.keys(manifest.models[node.name]?.nodes ?? {}),
+                  parts.map(([name]) => name),
+                  parts.filter(([, part]) => part.uv === true).map(([name]) => name),
                 );
           this.prototypes.set(node.name, merged ?? node);
         }

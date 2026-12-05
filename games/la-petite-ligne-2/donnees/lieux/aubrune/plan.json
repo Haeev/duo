@@ -7985,6 +7985,73 @@
       "acte": 3
     },
     {
+      "id": "ardoise-epicerie",
+      "type": "ardoise-de-boutique",
+      "modele": "shop-slate",
+      "x": 194.5,
+      "y": 114.5,
+      "rotation": 0,
+      "pourquoi": "l'ardoise du besoin du jour d'Odette, sur la place contre la façade est de l'épicerie, au nord de la porte, entre les caisses et le dégagement de la porte: face au sud, tournée vers la porte, on la lit en arrivant et l'on entre; collée au mur, elle laisse la place libre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "ardoise-fournil",
+      "type": "ardoise-de-boutique",
+      "modele": "shop-slate",
+      "x": 234.5,
+      "y": 106.5,
+      "rotation": 3,
+      "pourquoi": "l'ardoise du besoin du jour d'Achille, au pied de la façade sud du fournil, à l'est de la porte et à 1 m de son dégagement: face à l'ouest, tournée vers la porte, on la lit en remontant la Grand-Route; collée au mur, elle laisse les quatre mètres de la route libres",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "ardoise-mercerie",
+      "type": "ardoise-de-boutique",
+      "modele": "shop-slate",
+      "x": 237.5,
+      "y": 110.5,
+      "rotation": 3,
+      "pourquoi": "l'ardoise du besoin du jour de Solange, au pied de la façade nord de la mercerie, à l'est de la porte et à 1 m de son dégagement: face à l'ouest, tournée vers la porte; collée au mur, elle laisse la route libre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "ardoise-forge",
+      "type": "ardoise-de-boutique",
+      "modele": "shop-slate",
+      "x": 268.5,
+      "y": 106.5,
+      "rotation": 3,
+      "pourquoi": "l'ardoise du besoin du jour de Mado, au pied de la façade sud de la forge, à l'est de la grande baie et à 1 m de son dégagement (côté ouest, le lumignon de la fête): face à l'ouest, tournée vers la baie; collée au mur, elle laisse la route libre",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "ardoise-atelier-basile",
+      "type": "ardoise-de-boutique",
+      "modele": "shop-slate",
+      "x": 177.5,
+      "y": 86.5,
+      "rotation": 0,
+      "pourquoi": "l'ardoise du besoin du jour de Basile, sous l'auvent de son atelier, au nord de la grande porte, à 1 m du mur et de son dégagement: face au sud, tournée vers la porte; à l'abri de la pluie, hors du sentier qui monte vers le chemin forestier",
+      "regarde": null,
+      "acte": 1
+    },
+    {
+      "id": "ardoise-ferme",
+      "type": "ardoise-de-boutique",
+      "modele": "shop-slate",
+      "x": 206.5,
+      "y": 153.5,
+      "rotation": 3,
+      "pourquoi": "l'ardoise du besoin du jour de Margot, dans la cour au pied de la façade sud du logis, à l'est de la porte et à 1 m de son dégagement: face à l'ouest, tournée vers la porte; posée quand les Delmas habitent la ferme",
+      "regarde": null,
+      "acte": 3,
+      "when": [{ "type": "remembered", "key": "aubrune.decor.gue-refait", "equals": true }]
+    },
+    {
       "id": "panneau-commande",
       "type": "panneau-d-affichage",
       "modele": "chalk-board",

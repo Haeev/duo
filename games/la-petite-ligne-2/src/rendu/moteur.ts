@@ -90,6 +90,7 @@ import {
 import { type TileStats, TiledPlace } from './lieu/grand-lieu';
 import { type ModelSource, PlaceScene } from './lieu/lieu';
 import { ChimneySmoke, smokeSources } from './lieu/fumees';
+import { ShopSlateLayer } from './lieu/ardoises-dessin';
 import { buildingStates, mapSignature, mapStates } from './lieu/presents';
 import {
   fenceVolumes,
@@ -461,6 +462,8 @@ class Engine implements GameRenderer {
   private trains: TrainLayer | null = null;
   /** Fumée des cheminées du lieu (rendu encré), `null` sans cheminée qui fume. */
   private smoke: ChimneySmoke | null = null;
+  /** Ardoises de boutique du lieu (rendu encré), `null` s'il n'en a pas. */
+  private slates: ShopSlateLayer | null = null;
   /** Option des effets: la fumée est-elle dessinée ? */
   private smokeOn = true;
   /** Opacité d'un bâtiment livré (effacé devant le joueur): sa fumée suit. Créée une fois. */
@@ -1009,6 +1012,8 @@ class Engine implements GameRenderer {
     this.skittles = null;
     this.smoke?.dispose();
     this.smoke = null;
+    this.slates?.dispose();
+    this.slates = null;
     this.barriers = null;
     this.signature = Number.NaN;
     this.harvested = Number.NaN;
@@ -1094,6 +1099,10 @@ class Engine implements GameRenderer {
       this.tiled === null ? null : this.waterAt,
     );
     this.scene.add(this.place.root);
+    if (this.ink !== null) {
+      const slates = new ShopSlateLayer(content, id, this.ink.uniforms);
+      this.slates = slates.size > 0 ? slates : null;
+    }
     const barriers = new BarrierLayer(content, place);
     this.barriers = barriers.size > 0 ? barriers : null;
     if (tiled && TrainLayer.wanted(content, id)) {
@@ -1264,6 +1273,8 @@ class Engine implements GameRenderer {
         this.skittles = null;
         this.smoke?.dispose();
         this.smoke = null;
+        this.slates?.dispose();
+        this.slates = null;
         this.barriers = null;
       } else this.loadPlace(placeId);
     }
@@ -1335,6 +1346,8 @@ class Engine implements GameRenderer {
       this.refreshLights(place);
     }
 
+    // Ardoises de boutique: le besoin du jour lu dans l'état transmis, redessiné quand il change.
+    this.slates?.update(place, look);
     // Barrières de passage à niveau: baissées tant que leur passage sonne (état déduit des trains).
     this.barriers?.update(dt, world, place);
 
@@ -1794,6 +1807,8 @@ class Engine implements GameRenderer {
     this.skittles = null;
     this.smoke?.dispose();
     this.smoke = null;
+    this.slates?.dispose();
+    this.slates = null;
     this.characters.dispose();
     this.daylight.dispose();
     this.table.geometry.dispose();

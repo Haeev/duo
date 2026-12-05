@@ -115,6 +115,12 @@ export const MapObjectSchema = v.strictObject({
    */
   resource: v.exactOptional(IdSchema),
   /**
+   * Ardoise de boutique: le commerce de ce lieu dont ce meuble montre le besoin du jour, écrit à la
+   * craie sur la face `slate-face` de son modèle (`rendu/lieu/ardoises.ts`). Écrit dans le plan par
+   * `jeu.shop` du meuble. Absent: rien n'est écrit.
+   */
+  shop: v.exactOptional(IdSchema),
+  /**
    * Objet posé sur un meuble (une lampe sur une table, des bocaux sur une étagère). Deux écritures:
    * l'identifiant d'un autre objet de la même carte (le porteur, dont la fiche déclare `top`: le
    * centre de l'objet doit tomber dans l'emprise du porteur), ou une hauteur en m (sur une
