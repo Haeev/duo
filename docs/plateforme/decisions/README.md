@@ -37,6 +37,7 @@ Chaque décision structurante de la plateforme a son ADR: contexte, au moins deu
 | 0022 | Grands lieux de La Petite Ligne: une grille, des tuiles de rendu, le plan comme source | proposée | architecte-technique (avec level-designer, dev-gameplay-3d, dev-reseau, tech-artist, qa-testeur) | [0022-grands-lieux-tuiles-plan-source-petite-ligne.md](0022-grands-lieux-tuiles-plan-source-petite-ligne.md) |
 | 0023 | Rendu encré dans le moteur de La Petite Ligne: matériau partagé, contour par post-traitement, ambiances en données | proposée | tech-artist (avec architecte-technique, directeur-artistique, dev-gameplay-3d, qa-testeur) | [0023-rendu-encre-moteur-petite-ligne.md](0023-rendu-encre-moteur-petite-ligne.md) |
 | 0024 | Le plan d'un lieu en données (La Petite Ligne): dossier source, chaîne en TypeScript, opérations de l'éditeur | proposée | architecte-technique (avec level-designer, dev de l'Atelier, dev-gameplay-3d, qa-testeur) | [0024-plan-en-donnees-petite-ligne.md](0024-plan-en-donnees-petite-ligne.md) |
+| 0025 | Échap ferme d'abord le menu du jeu; manifeste à 64 actions rangées en groupes (pont 1.2) | proposée | architecte-technique (avec dev-plateforme, dev-gameplay-3d, ux-ui-designer, qa-testeur) | [0025-echap-menus-et-plafond-actions.md](0025-echap-menus-et-plafond-actions.md) |
 
 « Avec » désigne les membres qui doivent relire l'ADR; ils ne l'ont pas encore fait au 2026-10-30. Les ADR 0007 et 0008 étaient en cours de rédaction par dev-reseau à la date de cet index: leur ligne est à compléter (statut, lien) à leur intégration.
 
