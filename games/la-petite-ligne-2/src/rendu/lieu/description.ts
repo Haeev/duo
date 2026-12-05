@@ -46,8 +46,9 @@ export interface SceneVolume {
   /** Quarts de tour: 0 façade au sud, 1 à l'est, 2 au nord, 3 à l'ouest. */
   readonly rotation: 0 | 1 | 2 | 3;
   /**
-   * Cap exact du modèle (radians autour de la verticale), à la place du quart de tour: l'obstacle
-   * d'un verrou en travers d'un chemin en biais. L'emprise reste celle du quart de tour.
+   * Cap exact du modèle (radians autour de la verticale), à la place du quart de tour. L'emprise
+   * reste celle du quart de tour: un modèle long ainsi tourné en sort (les obstacles de verrou
+   * restent donc au quart de tour, `verrous.ts`).
    */
   readonly yaw?: number;
   /** Hauteur du bas du volume au-dessus du sol (un toit, un houppier), et hauteur du volume (m). */
@@ -269,8 +270,10 @@ export function describePlace(
       // Une lampe sur son fût ne cache personne: effacée, elle éteindrait sa lanterne à l'écran.
       // Un objet posé sur un meuble (champ `on`) est du décor: il ne cache personne et ne se vise
       // pas, la cible de la touche d'action reste celle de son porteur.
+      // Un tronçon d'obstacle de verrou non plus: on bute contre lui, il reste toujours visible.
       occludes:
         !isPosed(object) &&
+        !locked.pieces.has(object.id) &&
         DECOR_MANIFEST.models[prop.model]?.light === undefined &&
         !slenderModel(prop.model),
       aimable: !isPosed(object),

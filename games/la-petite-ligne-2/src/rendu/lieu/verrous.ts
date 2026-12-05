@@ -42,16 +42,21 @@ export function openVolumeId(object: string): string {
   return `${object}${LOCK_LOOK.openSuffix}`;
 }
 
-/** Les volumes des verrous, et les objets de la carte qu'ils remplacent (tronçons de repli). */
+/**
+ * Les volumes des verrous, les objets de la carte qu'ils remplacent (tronçons de repli), et tous
+ * les objets d'obstacle (tronçons compris): aucun ne s'efface devant le joueur.
+ */
 export interface LockVolumes {
   readonly volumes: readonly SceneVolume[];
   readonly replaced: ReadonlySet<string>;
+  readonly pieces: ReadonlySet<string>;
 }
 
 /**
- * Volumes des obstacles: modèle livré à chaque pied (visé, il cache un personnage comme un
- * meuble), restes s'ils sont livrés (ni visés ni occultants). Les deux existent toujours; l'état
- * (`lockStates`) dit lequel se dessine.
+ * Volumes des obstacles: modèle livré à chaque pied (visé), restes s'ils sont livrés (ni visés).
+ * Les deux existent toujours; l'état (`lockStates`) dit lequel se dessine. Aucun n'entre dans
+ * l'occultation: fermé, l'obstacle est ce contre quoi le joueur bute; effacé dès qu'on s'en
+ * approche (rayon du joueur vers la caméra, `occultation.ts`), il laissait un mur invisible.
  */
 export function lockVolumes(
   place: PlaceContent,
@@ -59,7 +64,9 @@ export function lockVolumes(
 ): LockVolumes {
   const volumes: SceneVolume[] = [];
   const replaced = new Set<string>();
+  const pieces = new Set<string>();
   for (const [, lock] of locksOf(place)) {
+    for (const object of lockObjects(lock)) pieces.add(object);
     const look = lock.look;
     if (look === undefined) continue;
     const show = lockShow(lock, manifest);
@@ -72,12 +79,13 @@ export function lockVolumes(
           y: site.y,
           w: site.width,
           h: site.depth,
+          // Au quart de tour de l'emprise, jamais au cap exact du chemin: sur un chemin en biais,
+          // un portail de 4 m tourné de 28 degrés sortait d'un mètre de ses cases de collision.
           rotation: site.rotation,
-          yaw: site.yaw,
           base: 0,
           height: manifest.models[model]?.size.h ?? LOCK_LOOK.height,
           shape: 'box',
-          occludes: aimable,
+          occludes: false,
           aimable,
         });
     };
@@ -87,7 +95,7 @@ export function lockVolumes(
     }
     if (show.open !== null) add('open', show.open, false);
   }
-  return { volumes, replaced };
+  return { volumes, replaced, pieces };
 }
 
 /**

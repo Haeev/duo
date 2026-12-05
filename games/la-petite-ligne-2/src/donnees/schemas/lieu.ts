@@ -193,7 +193,8 @@ export const LockSchema = v.strictObject({
   /**
    * Ce que le rendu montre (`rendu/lieu/verrous.ts`): le modèle du catalogue des décors fermé,
    * celui des restes une fois levé (`null`: rien), et un pied par emprise (centre au sol, cap
-   * `yaw` en radians: axe long du modèle en travers du passage, façade vers le côté ouvert).
+   * `yaw` du chemin en radians: axe long du modèle en travers du passage, façade vers le côté
+   * ouvert). Le rendu pose le modèle au quart de tour `rotation`, celui de l'emprise.
    * Absent: les objets de la carte se dessinent seuls, sans transition.
    */
   look: v.exactOptional(

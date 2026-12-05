@@ -2,10 +2,15 @@
 // entrée de données (`verrous` de dehors/chemins.json), reçoit à la fabrication ses objets, son
 // emprise et son modèle, puis se dessine fermé, levé, ou en barrière de repli tant que son modèle
 // attend l'artiste. La règle du catalogue (`pnpm lieu --verifier`) refuse un modèle inconnu.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { Group, type Object3D } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadContent, type Content } from '../src/donnees/charger';
-import { describePlace } from '../src/rendu/lieu/description';
+import { boxOf, describePlace } from '../src/rendu/lieu/description';
+import { DECOR_MANIFEST } from '../src/rendu/lieu/decors-manifeste';
+import { Occlusion } from '../src/rendu/occultation';
+import { lockObjects, locksOf } from '../src/simulation/lieux/verrous';
 import type { PlaceScene } from '../src/rendu/lieu/lieu';
 import { mapStates } from '../src/rendu/lieu/presents';
 import { LOCK_LOOK } from '../src/rendu/lieu/reglages-verrous';
@@ -15,7 +20,7 @@ import { LockTransitions } from '../src/rendu/lieu/verrous-transition';
 import { fabriquer } from '../outils/lieu/chaine';
 import type { PlanSource } from '../outils/lieu/schema';
 import { chargerContexte, dossierPlan, lirePlan } from '../outils/lieu/source';
-import { dataFiles, newSim } from './aides';
+import { dataFiles, gameContent, newSim } from './aides';
 
 const ctx = chargerContexte('aubrune');
 /** Modèles du catalogue des décors pris pour l'essai: un fermé et des restes livrés. */
@@ -132,7 +137,8 @@ describe('obstacles des verrous', () => {
     const volumes = describePlace(content, place, [], undefined, false).volumes;
     const closed = volumes.find((v) => v.id === 'verrou-v99');
     expect(closed?.model).toBe(DELIVERED);
-    expect(closed?.yaw).toBeDefined();
+    // Au quart de tour de son emprise, pas au cap exact du chemin (voir « calage » plus bas).
+    expect(closed?.yaw).toBeUndefined();
     expect(closed?.aimable).toBe(true);
     // Les tronçons de repli ne se dessinent pas: le modèle les remplace.
     expect(volumes.some((v) => v.id === 'verrou-v99-1-2')).toBe(false);
@@ -205,5 +211,187 @@ describe('transition à l’ouverture', () => {
     expect(fx.active).toBe(0);
     expect(root.children.some((c) => c.name === 'verrou-v99-depart')).toBe(false);
     expect(shown.get(openVolumeId('verrou-v99'))?.scale.y).toBe(1);
+  });
+});
+
+// ---- Aubrune telle qu'elle est livrée: les douze verrous ----
+
+/** Emprise au sol d'un nœud racine du GLB (m, repère du modèle: x, z), transformations comprises. */
+function glbFootprints(
+  file: string,
+): Map<string, { x0: number; x1: number; z0: number; z1: number }> {
+  const bytes = readFileSync(file);
+  const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8')) as {
+    scenes: { nodes: number[] }[];
+    nodes: {
+      name?: string;
+      mesh?: number;
+      children?: number[];
+      translation?: number[];
+      rotation?: number[];
+      scale?: number[];
+    }[];
+    meshes: { primitives: { attributes: { POSITION: number } }[] }[];
+    accessors: { min?: number[]; max?: number[] }[];
+  };
+  type M = number[]; // matrice 4 x 4 par colonnes
+  const mul = (a: M, b: M): M =>
+    Array.from({ length: 16 }, (_, i) => {
+      const c = Math.floor(i / 4);
+      const r = i % 4;
+      let t = 0;
+      for (let k = 0; k < 4; k++) t += (a[k * 4 + r] ?? 0) * (b[c * 4 + k] ?? 0);
+      return t;
+    });
+  const local = (n: (typeof json.nodes)[number]): M => {
+    const [x, y, z, w] = n.rotation ?? [0, 0, 0, 1];
+    const [sx, sy, sz] = n.scale ?? [1, 1, 1];
+    const [tx, ty, tz] = n.translation ?? [0, 0, 0];
+    const qx = x ?? 0;
+    const qy = y ?? 0;
+    const qz = z ?? 0;
+    const qw = w ?? 1;
+    const a = sx ?? 1;
+    const b = sy ?? 1;
+    const c = sz ?? 1;
+    return [
+      (1 - 2 * (qy * qy + qz * qz)) * a,
+      2 * (qx * qy + qz * qw) * a,
+      2 * (qx * qz - qy * qw) * a,
+      0,
+      2 * (qx * qy - qz * qw) * b,
+      (1 - 2 * (qx * qx + qz * qz)) * b,
+      2 * (qy * qz + qx * qw) * b,
+      0,
+      2 * (qx * qz + qy * qw) * c,
+      2 * (qy * qz - qx * qw) * c,
+      (1 - 2 * (qx * qx + qy * qy)) * c,
+      0,
+      tx ?? 0,
+      ty ?? 0,
+      tz ?? 0,
+      1,
+    ];
+  };
+  const out = new Map<string, { x0: number; x1: number; z0: number; z1: number }>();
+  for (const root of json.scenes[0]?.nodes ?? []) {
+    const box = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
+    const walk = (i: number, parent: M): void => {
+      const node = json.nodes[i];
+      if (node === undefined) return;
+      const m = mul(parent, local(node));
+      for (const p of node.mesh === undefined ? [] : (json.meshes[node.mesh]?.primitives ?? [])) {
+        const acc = json.accessors[p.attributes.POSITION];
+        const lo = acc?.min ?? [0, 0, 0];
+        const hi = acc?.max ?? [0, 0, 0];
+        for (const cx of [lo[0] ?? 0, hi[0] ?? 0])
+          for (const cy of [lo[1] ?? 0, hi[1] ?? 0])
+            for (const cz of [lo[2] ?? 0, hi[2] ?? 0]) {
+              const x = (m[0] ?? 0) * cx + (m[4] ?? 0) * cy + (m[8] ?? 0) * cz + (m[12] ?? 0);
+              const z = (m[2] ?? 0) * cx + (m[6] ?? 0) * cy + (m[10] ?? 0) * cz + (m[14] ?? 0);
+              box.x0 = Math.min(box.x0, x);
+              box.x1 = Math.max(box.x1, x);
+              box.z0 = Math.min(box.z0, z);
+              box.z1 = Math.max(box.z1, z);
+            }
+      }
+      for (const child of node.children ?? []) walk(child, m);
+    };
+    walk(root, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+    out.set(json.nodes[root]?.name ?? '', box);
+  }
+  return out;
+}
+
+describe('les douze verrous d’Aubrune, fermés', () => {
+  const content = gameContent();
+  const place = content.places.aubrune;
+  if (place === undefined) throw new Error('Aubrune absente');
+  const volumes = describePlace(content, place, [], undefined, false).volumes;
+  const locks = [...locksOf(place)];
+
+  it('un obstacle fermé ne s’efface jamais devant le joueur, même contre lui ou visé de près', () => {
+    // Défaut bloquant du 2026-12-05: le modèle fermé entrait dans l'occultation et s'effaçait
+    // dès que le rayon du joueur vers la caméra le frôlait; restait la collision, invisible.
+    const pieces = new Set(locks.flatMap(([, lock]) => [...lockObjects(lock)]));
+    expect(locks.length).toBe(12);
+    const shown = volumes.filter((v) => pieces.has(v.id));
+    expect(shown.length).toBeGreaterThanOrEqual(locks.length);
+    expect(shown.filter((v) => v.occludes).map((v) => v.id)).toEqual([]);
+    // Le même chemin que la scène: seuls les volumes `occludes` entrent dans l'occultation. Le
+    // joueur contre chaque obstacle, caméra du jeu au sud-est: rien d'un verrou ne s'efface.
+    const occlusion = new Occlusion();
+    for (const v of volumes) if (v.occludes) occlusion.add(boxOf(v));
+    const toCamera = { x: 0.45, y: 0.75, z: 0.48 };
+    for (const v of shown) {
+      for (const [dx, dy] of [
+        [0, 0],
+        [0.8, 0],
+        [-0.8, 0],
+        [0, 0.8],
+        [0, -0.8],
+      ])
+        occlusion.update(1, [{ x: v.x + (dx ?? 0), y: 0, z: v.y + (dy ?? 0) }], toCamera);
+      expect(occlusion.isHidden(v.id)).toBe(false);
+    }
+  });
+
+  it('calage: chaque modèle posé est centré sur son emprise à 0,15 m près, sans en déborder en travers', () => {
+    const fileOf = new Map<string, string>();
+    const sizes = new Map<string, { x0: number; x1: number; z0: number; z1: number }>();
+    for (const [, lock] of locks) {
+      const model = lock.look?.model;
+      const entry = model === undefined ? undefined : DECOR_MANIFEST.models[model];
+      if (model === undefined || entry === undefined) continue;
+      fileOf.set(model, entry.file);
+    }
+    for (const file of new Set(fileOf.values())) {
+      const path = fileURLToPath(new URL(`../assets/commun/decors/${file}`, import.meta.url));
+      for (const [name, box] of glbFootprints(path)) sizes.set(name, box);
+    }
+    const faults: string[] = [];
+    for (const [id, lock] of locks) {
+      const look = lock.look;
+      if (look === undefined) continue;
+      look.sites.forEach((site, i) => {
+        const rect = lock.rects[i];
+        const volume = volumes.find((v) => v.id === site.object);
+        const box = sizes.get(look.model);
+        if (rect === undefined || volume === undefined || box === undefined) {
+          faults.push(`${id}[${String(i)}]: emprise, volume ou modèle introuvable`);
+          return;
+        }
+        // Repère Three.js: rotation autour de Y, x' = x cos + z sin, z' = -x sin + z cos.
+        const a = volume.yaw ?? (volume.rotation * Math.PI) / 2;
+        const xs: number[] = [];
+        const zs: number[] = [];
+        for (const x of [box.x0, box.x1])
+          for (const z of [box.z0, box.z1]) {
+            xs.push(volume.x + x * Math.cos(a) + z * Math.sin(a));
+            zs.push(volume.y - x * Math.sin(a) + z * Math.cos(a));
+          }
+        const mx = (Math.min(...xs) + Math.max(...xs)) / 2;
+        const mz = (Math.min(...zs) + Math.max(...zs)) / 2;
+        const gap = Math.hypot(mx - (rect.x + rect.w / 2), mz - (rect.y + rect.h / 2));
+        if (gap > 0.15) faults.push(`${id}[${String(i)}]: modèle à ${gap.toFixed(2)} m du centre`);
+        // En travers du passage (le long de la largeur de l'emprise), le modèle tient dans ses cases.
+        const across = site.rotation % 2 === 0 ? 'x' : 'y';
+        const lo = across === 'x' ? Math.min(...xs) - rect.x : Math.min(...zs) - rect.y;
+        const hi =
+          across === 'x' ? Math.max(...xs) - rect.x - rect.w : Math.max(...zs) - rect.y - rect.h;
+        const over = Math.max(-lo, hi);
+        if (over > 0.15)
+          faults.push(`${id}[${String(i)}]: déborde de ${over.toFixed(2)} m en travers`);
+        // Dans le sens du passage, un modèle plus épais que ses cases (les frênes couchés de V2b:
+        // 2,2 m pour 2) en sort un peu; un cap en biais, lui, l'en sortait de 0,65 m (V4) à 0,75 m (V6).
+        const lo2 = across === 'y' ? Math.min(...xs) - rect.x : Math.min(...zs) - rect.y;
+        const hi2 =
+          across === 'y' ? Math.max(...xs) - rect.x - rect.w : Math.max(...zs) - rect.y - rect.h;
+        const out = Math.max(-lo2, hi2);
+        if (out > 0.25)
+          faults.push(`${id}[${String(i)}]: sort de ${out.toFixed(2)} m de ses cases`);
+      });
+    }
+    expect(faults).toEqual([]);
   });
 });

@@ -184,7 +184,9 @@
         [350, 56],
         [360, 50],
         [360, 32],
-        [352, 32],
+        [356, 32],
+        [356, 37],
+        [352, 37],
         [352, 40],
         [314, 40],
         [314, 18],
@@ -199,7 +201,7 @@
         [384, 100],
         [296, 100]
       ],
-      "surface_m2": 4612
+      "surface_m2": 4632
     }
   },
   "eaux": [
@@ -3151,8 +3153,10 @@
       { "de": [336, 66], "a": [350, 56], "voisin": "hors", "habillage": "talus" },
       { "de": [350, 56], "a": [360, 50], "voisin": "hors", "habillage": "talus" },
       { "de": [360, 50], "a": [360, 32], "voisin": "hors", "habillage": "talus" },
-      { "de": [360, 32], "a": [352, 32], "voisin": "hors", "habillage": "talus" },
-      { "de": [352, 32], "a": [352, 40], "voisin": "hors", "habillage": "talus" },
+      { "de": [360, 32], "a": [356, 32], "voisin": "hors", "habillage": "talus" },
+      { "de": [356, 32], "a": [356, 37], "voisin": "hors", "habillage": "talus" },
+      { "de": [356, 37], "a": [352, 37], "voisin": "hors", "habillage": "talus" },
+      { "de": [352, 37], "a": [352, 40], "voisin": "hors", "habillage": "talus" },
       { "de": [352, 40], "a": [314, 40], "voisin": "hors", "habillage": "talus" },
       { "de": [314, 40], "a": [314, 18], "voisin": "C", "habillage": "bois" },
       { "de": [314, 18], "a": [352, 18], "voisin": "hors", "habillage": "talus" },
