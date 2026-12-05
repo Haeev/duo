@@ -42,7 +42,14 @@ export const HostSessionSchema = v.object({
     v.object({
       matchId: v.pipe(v.string(), v.maxLength(64)),
       game: SalonGameSchema,
-      reason: v.picklist(['stopped', 'crash', 'load-failed', 'end', 'guest-gone']),
+      reason: v.picklist([
+        'stopped',
+        'disconnect-stop',
+        'crash',
+        'load-failed',
+        'end',
+        'guest-gone',
+      ]),
       by: v.nullable(v.picklist(['host', 'guest'])),
       durationMs: v.pipe(v.number(), v.minValue(0)),
       summary: v.nullable(
@@ -75,7 +82,7 @@ export const GuestIntentSchema = v.variant('type', [
   v.object({ type: v.literal('resume') }),
   v.object({
     type: v.literal('stop'),
-    reason: v.picklist(['stopped', 'crash', 'load-failed', 'end']),
+    reason: v.picklist(['stopped', 'disconnect-stop', 'crash', 'load-failed', 'end']),
   }),
 ]);
 

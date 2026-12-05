@@ -56,7 +56,7 @@ export type LiaisonEvent =
   /** Mesure du lien, chaque seconde tant que l'autre est là, et à chaque perte ou retour. */
   | { readonly type: 'quality'; readonly quality: LinkQualityView };
 
-export type StopReason = 'stopped' | 'crash' | 'load-failed' | 'end';
+export type StopReason = 'stopped' | 'disconnect-stop' | 'crash' | 'load-failed' | 'end';
 
 export interface Liaison {
   /**

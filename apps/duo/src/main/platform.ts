@@ -407,7 +407,8 @@ export class Platform {
         liaison.requestResume();
         return { ok: true };
       case 'match:stop':
-        liaison.stopMatch('stopped');
+        // Arrêt pendant une coupure: raison distincte, l'historique le classe « interrompue » (ADR 0009, point 8).
+        liaison.stopMatch(this.linkUp ? 'stopped' : 'disconnect-stop');
         return { ok: true };
       case 'end:dismiss':
         this.end = null;
@@ -1197,6 +1198,7 @@ export class Platform {
       const byPeer = end.by !== null && end.by !== selfSeat;
       switch (end.reason) {
         case 'stopped':
+        case 'disconnect-stop':
           if (byPeer) this.toast('stopped-match');
           // Une séance se termine normalement par « Retour au salon »; une partie arrêtée n'a pas d'écran de fin (UX 4.1).
           if (isSession) this.showEnd(running, end);
@@ -1377,6 +1379,7 @@ export class Platform {
 export function historyItem(entry: HistoryEntry): HistoryItemView {
   let result: HistoryItemView['result'];
   if (entry.reason === 'crash' || entry.reason === 'guest-gone') result = 'interrupted';
+  else if (entry.reason === 'disconnect-stop') result = 'interrupted';
   else if (entry.reason === 'stopped')
     result = entry.play === 'session' ? 'session' : 'interrupted';
   else {
