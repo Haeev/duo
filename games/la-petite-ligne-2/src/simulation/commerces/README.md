@@ -79,6 +79,16 @@ Chaque achat et chaque vente écrivent dans la mémoire des faits, lue par les d
 
 `pnpm nouveau commerce <id> <lieu>`, remplir d'après le gabarit, poser un comptoir sur la carte ou ajouter l'effet `open_shop` au dialogue du commerçant. Aucun changement de moteur (test « commerce factice »).
 
+## Ardoise du besoin du jour (devant la boutique)
+
+Le meuble `ardoise-de-boutique` écrit à la craie le besoin du jour (`dailyNeed`): pictogramme de l'article, son nom, le signe du bonus; « Fermé » hors des heures ou un jour de fête qui ferme; essuyée tant que le commerce n'est pas tenu. Rendu: `rendu/lieu/ardoises.ts` (ce que dit l'ardoise, lu dans l'état transmis) et `ardoises-dessin.ts` (image, réglages dans `reglages-ardoises.ts`).
+
+1. Poser l'ardoise par l'Atelier, sur le trottoir à côté de la porte, face au sud ou à l'ouest (les seules lues par la caméra du jeu): `pnpm atelier poser <id> ardoise-de-boutique --dans <lieu> --x .. --y .. --rotation 0|3 --pourquoi "..."` (et `--quand` si le commerce n'existe pas dès le début), puis `enregistrer`.
+2. Dans `donnees-src/lieux/<lieu>/plan/dehors/mobilier.json`, ajouter à sa ligne `"jeu": {"shop": "<commerce>"}` (sans toucher aux coordonnées), puis `pnpm lieu <lieu>`.
+3. `pnpm lieu <lieu> --verifier`, regarder la devanture (`pnpm atelier voir <lieu> --vue jeu --cible x,y --largeur 4`), `pnpm exec vitest run tests/rendu/ardoises.test.ts`.
+
+Un autre modèle peut porter l'écriture: un nœud plan `slate-face` déclaré `"uv": true` dans le manifeste des décors.
+
 ## Répliques et commerce conditionnés (recette)
 
 1. Répliques de comptoir: champ `lines` de la fiche (`bought`, `sold`, `noMoney`), plus `refusal` (ce qu'il ne rachète pas). L'écran de boutique les dit à l'achat, à la vente et aux refus `not-enough-money` et `not-wanted` (`shopSays`, `shopSaysRefusal`); sans réplique, son texte commun.

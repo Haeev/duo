@@ -520,6 +520,8 @@ function checkPlace(content: Content, place: PlaceContent, problems: string[]): 
         problems.push(`${where}: commerce inconnu « ${brick.shop} » dans ce lieu`);
     }
     if (o.resource !== undefined) checkOwnResource(content, o.resource, prop, where, problems);
+    if (o.shop !== undefined && !(o.shop in place.shops))
+      problems.push(`${where}: ardoise d'un commerce inconnu « ${o.shop} » dans ce lieu`);
   }
   checkGroups(content, place, problems);
   checkPoses(content, place, problems);
