@@ -87,7 +87,10 @@ def _saule_ferme(s: Atelier, ctx, g):
     # qui fait un saule, et ce qui sépare une couronne d'un bloc de pierre.
     s.galet(0.42, 0.46, 0.42, at(1.75, 0.0, 0.0, 0.4), "bois", ecorce[2], g + 2.2, points=10, pose=0.12)
     saule = ctx.tons("feuille_saule")
-    bosse(s, 1.85, 0.55, 0.0, 0.62, 1.35, g * 1.3, saule[0], pans=7, rz=0.45)
+    # Masse de feuillage large (1,7 m sur 1,2 m, côté bout de l'arbre): un grand dôme qui coiffe la tête
+    # (à la place des trois d'avant, trop étroits) et une masse plus basse côté fût, pour que la couronne se lise comme un saule à la caméra du jeu.
+    bosse(s, 1.8, 0.4, 0.0, 0.8, 1.5, g * 1.9, saule[0], pans=8, rz=0.62)
+    bosse(s, 1.0, 0.45, 0.05, 0.52, 0.8, g * 2.3, saule[2], pans=7, rz=0.45)
     # Rideaux: tige conique (0,15 puis 0,04 m) qui part de l'intérieur du dôme, côtés +z et -z (là où
     # la tête ne les gêne pas), s'écarte jusqu'au bord de l'emprise et tombe à 10 cm du sol.
     for k, (x, sz) in enumerate(((1.6, 1), (2.05, 1), (1.6, -1), (2.05, -1))):
@@ -203,51 +206,6 @@ def _frenes_ouvert(s: Atelier, ctx, g):
     for j in range(3):
         boite(s, 1.3 + j * 0.15, 1.38 + j * 0.15, 0.0, 0.015, 0.7 + penche(g + j, 0.15), 0.75 + penche(g + j, 0.15), "bois", coupe[j % 3], tremble=0.0, ry=j * 1.1)
 
-
-# ====================================================================== V3: le gué emporté
-# Emprise du verrou: tout le gué, 5 m de route (x) sur 7 m d'une rive à l'autre (z). Sous elle, le
-# sol ne dessine plus les dalles (profil `gue-emporte`: le lit nu à -0,26 m, l'eau à -0,16): il
-# garde l'eau et le lit, le modèle ne pose que les pierres. Origine au fond du lit; dessus des
-# pierres à +0,13 (3 cm au-dessus de l'eau, qui est à +0,10).
-# Pourquoi une file de pierres plates et non une dalle: le gué voisin du plan (la rangée de pierres
-# de gué) est le vrai repère du joueur; une dalle à joints réguliers se lisait comme un mur de
-# briques couché (revue 7, N18). Neuf pierres dans l'axe du passage (z), pas de 0,8 m, séparées par
-# 20 à 30 cm d'eau; les trois du milieu manquent (indices 3 à 5), soit 2,6 m d'eau vive à franchir.
-GUE_PAS = 0.8
-GUE_PIERRES = 9
-GUE_MANQUES = (3, 4, 5)
-GUE_HAUT = 0.13
-
-
-def _gue_pierre(s: Atelier, ctx, g, k, neuve):
-    """Pierre plate du gué: enveloppe convexe de 11 points, large en x (1,6 à 2 m, on y pose les deux
-    pieds et la charrette), 54 à 62 cm en z. Un peu de travers et décalée en x au tirage: une file
-    de pierres posées à la main, pas un quadrillage. Flanc enfoncé de moitié (pose 0,5): le dessous
-    n'est pas fait. `neuve`: pierre remise par Paulin, un ton plus clair (x 1,06), même famille."""
-    pierre = ctx.tons("pierre")
-    base = pierre[k % len(pierre)]
-    dessus = ctx.un("pierre_dessus")
-    if neuve:
-        base = ton(base, 1.06)
-    z = (k - (GUE_PIERRES - 1) / 2) * GUE_PAS
-    x = penche(g + k * 2.9, 0.22)
-    rx = entre(0.8, 1.0, g + k * 1.7)
-    rz = entre(0.27, 0.31, g + k * 4.1)
-    s.galet(rx, GUE_HAUT + 0.02, rz, at(x, 0.0, z, penche(g + k * 5.3, 0.1)), "pierre", base, g + k * 3.3, points=7, ecart=0.16, pose=0.5, dessus=dessus)
-
-
-def _gue_ferme(s: Atelier, ctx, g):
-    """Le gué emporté: six pierres plates de part et d'autre, et au milieu trois manques nets où
-    l'eau passe (la nappe est celle du sol: rien ne la couvre)."""
-    for k in range(GUE_PIERRES):
-        if k not in GUE_MANQUES:
-            _gue_pierre(s, ctx, g, k, False)
-
-
-def _gue_ouvert(s: Atelier, ctx, g):
-    """Le gué refait: les neuf pierres, les trois remises par Paulin comprises (un ton plus clair)."""
-    for k in range(GUE_PIERRES):
-        _gue_pierre(s, ctx, g, k, k in GUE_MANQUES)
 
 
 # ====================================================================== portails (V4, V7, V8, V10, V11)
@@ -728,7 +686,7 @@ def _passerelle_planchee(s: Atelier, ctx, g):
 def _portillon_moulin(s: Atelier, ctx, g, ouvert):
     """Portillon de la berge du moulin, entre le mur du moulin et le bout de la haie: un seul vantail
     de planches grises de 1,2 m (celui du portail de la cour, `_vantail_plein`, d'1,07 m de haut)
-    entre deux piliers de moellons de 0,3 m et 1,45 m: 1,8 m en tout, contre 4 m pour le portail
+    entre deux piliers de moellons de 0,3 m et 1,45 m: 1,8 m de piliers à piliers, flanqués de murets bas jusqu'aux 3 m de l'emprise, contre 4 m pour le portail
     de la cour (le même modèle posé dans 2,4 m de passage faisait traverser la haie, revue 7 N19).
     Même famille de matériaux que `gate-padlocked`: moellon clair, bois gris, fer et laiton. Fermé
     d'une chaîne et d'un cadenas côté +z, du piton du pilier de droite au vantail. Ouvert: rabattu
@@ -740,6 +698,10 @@ def _portillon_moulin(s: Atelier, ctx, g, ouvert):
     charniere = xp - cote / 2 - 0.005
     for sgn in (-1, 1):
         _poteau(s, sgn * xp, 0.0, cote, h, "moellon", pierre[sgn > 0], dessus=ctx.un("pierre_dessus"))
+        # Muret de moellons bas (0,9 m) du pilier au bord de l'emprise (3 m): le passage libre
+        # d'un mètre à côté du portillon, que la collision bloquait, est fermé.
+        x0, x1 = sorted((sgn * (xp + cote / 2), sgn * 1.5))
+        boite(s, x0, x1, 0.0, 0.9, -cote / 2, cote / 2, "moellon", pierre[sgn > 0], tremble=0.0, dessus=ctx.un("pierre_dessus"))
     with _ouvre(s, -1, charniere, ouvert, -1, 0.025):
         _vantail_plein(s, ctx, -1, 2 * charniere - 0.01, 0.08, 1.15)
     if not ouvert:
@@ -756,7 +718,6 @@ SORTES = {
     "willow-fallen": (_saule_ferme, _saule_ouvert),
     "brambles-wall": (_ronces_ferme, _ronces_ouvert),
     "ash-trunks-fallen": (_frenes_ferme, _frenes_ouvert),
-    "ford-stones-missing": (_gue_ferme, _gue_ouvert),
     "wicket-mill": (lambda s, c, g: _portillon_moulin(s, c, g, False), lambda s, c, g: _portillon_moulin(s, c, g, True)),
     "gate-padlocked": (lambda s, c, g: _portail_moulin(s, c, g, False), lambda s, c, g: _portail_moulin(s, c, g, True)),
     "forest-barrier": (lambda s, c, g: _barriere(s, c, g, False), lambda s, c, g: _barriere(s, c, g, True)),
