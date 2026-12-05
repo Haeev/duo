@@ -245,6 +245,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       const me = view.localIndex();
       return me === null ? '' : nameOf(me === 0 ? 1 : 0);
     },
+    keysOf,
   );
   const notebook = createNotebook(layer, view.content, send, keyLabel, UI_TUNING.openGuardMs, {
     // Suite suivie: l'état partagé fait foi, « Suivre » part en intention (le coup d'œil la lit).
@@ -276,6 +277,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     UI_TUNING.openGuardMs,
     reduced,
     options.characterPreview,
+    keysOf,
   );
   const workshop = createWorkshopScreen(
     layer,
@@ -284,9 +286,17 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     keyLabel,
     UI_TUNING.openGuardMs,
     reduced,
+    keysOf,
   );
   // Commande de la semaine: écran ouvert par « Livrer la commande » (événement `order_opened`).
-  const orderScreen = createOrderScreen(layer, view.content, send, keyLabel, UI_TUNING.openGuardMs);
+  const orderScreen = createOrderScreen(
+    layer,
+    view.content,
+    send,
+    keyLabel,
+    UI_TUNING.openGuardMs,
+    keysOf,
+  );
   // Chantier d'une pièce du logement (touche d'action devant son ardoise).
   const worksite = createWorksiteScreen(
     layer,

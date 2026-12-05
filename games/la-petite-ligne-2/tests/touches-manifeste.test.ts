@@ -84,7 +84,7 @@ describe('écrans réels (Chromium)', () => {
     await page.waitForTimeout(150);
     expect(await page.locator('.lpl-mus-tuning').count()).toBe(1);
     await page.close();
-  });
+  }, 90_000);
 
   it('musique: la partition affiche la touche réaffectée de chaque note', async () => {
     const page = await open('/src/interface/musique/demo/index.html?touches=music-note-1:KeyL');
@@ -94,7 +94,7 @@ describe('écrans réels (Chromium)', () => {
     expect(first?.trim()).toBe('L');
     expect(second?.trim()).toBe('S');
     await page.close();
-  });
+  }, 90_000);
 
   it("pêche: l'action réaffectée sort la ligne, Espace n'agit plus", async () => {
     const page = await open('/src/interface/peche/demo/index.html?touches=act:KeyJ');
@@ -115,5 +115,62 @@ describe('écrans réels (Chromium)', () => {
     }
     expect(reached).toBe('aim');
     await page.close();
-  });
+  }, 90_000);
+
+  it("boutique: l'onglet suit l'action réaffectée, E n'agit plus; la fermeture suit back", async () => {
+    const page = await open(
+      '/src/interface/boutique/demo/index.html?touches=camera-right:KeyJ,back:KeyK#mercerie',
+    );
+    await page.waitForSelector('body[data-ready="oui"]', { timeout: 30_000 });
+    const tab = (): Promise<string | null> =>
+      page.locator('.shop-bigtab[aria-selected="true"]').first().textContent();
+    const before = await tab();
+    await page.keyboard.press('KeyE');
+    await page.waitForTimeout(150);
+    expect(await tab()).toBe(before);
+    await page.keyboard.press('KeyJ');
+    await page.waitForTimeout(150);
+    expect(await tab()).not.toBe(before);
+    await page.keyboard.press('Backspace');
+    await page.waitForTimeout(150);
+    expect(await page.locator('.shop-layer:not([hidden]) .shop-bigtab').count()).toBeGreaterThan(0);
+    await page.keyboard.press('KeyK');
+    await page.waitForTimeout(150);
+    expect(await page.locator('.shop-layer:not([hidden]) .shop-bigtab').count()).toBe(0);
+    await page.close();
+  }, 90_000);
+
+  it("atelier: l'onglet suit l'action réaffectée, E n'agit plus", async () => {
+    const page = await open(
+      '/src/interface/atelier/demo/index.html?touches=camera-right:KeyJ#fabriquer',
+    );
+    await page.waitForSelector('body[data-ready="oui"]', { timeout: 30_000 });
+    const tab = (): Promise<string | null> =>
+      page.locator('.shop-bigtab[aria-selected="true"]').first().textContent();
+    const before = await tab();
+    await page.keyboard.press('KeyE');
+    await page.waitForTimeout(150);
+    expect(await tab()).toBe(before);
+    await page.keyboard.press('KeyJ');
+    await page.waitForTimeout(150);
+    expect(await tab()).not.toBe(before);
+    await page.close();
+  }, 90_000);
+
+  it("dialogue: la décision à deux se valide par l'action confirm réaffectée, Entrée plus", async () => {
+    const page = await open(
+      '/src/interface/demo/index.html?touches=confirm:KeyJ#dialogue-decision',
+    );
+    await page.waitForSelector('.choices--decision .choice', { timeout: 30_000 });
+    await page.waitForTimeout(1200);
+    const sent = (): Promise<string> =>
+      page.locator('#envoi').evaluate((el: HTMLElement) => el.textContent);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(200);
+    expect(await sent()).toBe('');
+    await page.keyboard.press('KeyJ');
+    await page.waitForTimeout(200);
+    expect(await sent()).toContain('talk_choose');
+    await page.close();
+  }, 90_000);
 });

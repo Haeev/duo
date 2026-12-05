@@ -16,6 +16,7 @@ import type { GameEvent } from '../../../simulation/noyau/evenements';
 import { createWorld } from '../../../simulation/noyau/monde';
 import { createSim, step } from '../../../simulation/noyau/pas';
 import { createInterface } from '../../index';
+import { remapKeys } from '../../touches';
 import { loadPortraits } from '../../portrait';
 
 await loadPortraits();
@@ -103,6 +104,8 @@ const ui = createInterface({
     queue.push({ player: 0, intent });
   },
   cameraYaw: () => 0,
+  // `?touches=act:KeyJ,back:KeyK`: réaffecte des actions pour la démonstration et les tests.
+  keysOf: remapKeys(new URLSearchParams(location.search).get('touches')),
   editorAtStart: false,
 });
 

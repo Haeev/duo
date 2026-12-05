@@ -19,6 +19,7 @@ import { pieceKey } from '../../../simulation/regles/recompenses';
 import { createCharacterPreview } from '../../../rendu/personnages/apercu';
 import { createSim, step } from '../../../simulation/noyau/pas';
 import { createInterface } from '../../index';
+import { remapKeys } from '../../touches';
 import { loadPortraits } from '../../portrait';
 
 // Thème sombre validé par le client, posé comme dans `main.ts`; `?interface=ancien`: l'habillage clair.
@@ -110,6 +111,8 @@ const ui = createInterface({
     queue.push({ player: 0, intent });
   },
   cameraYaw: () => 0,
+  // `?touches=act:KeyJ,back:KeyK`: réaffecte des actions pour la démonstration et les tests.
+  keysOf: remapKeys(new URLSearchParams(location.search).get('touches')),
   // Vignettes 3D des pièces de tenue, comme en jeu (`main.ts`).
   characterPreview: (canvas) => createCharacterPreview(canvas, content),
   // La photo d'identité est faite: la démonstration montre la boutique, pas l'éditeur.
