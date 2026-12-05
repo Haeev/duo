@@ -137,7 +137,7 @@ Modèle: le duo passe une part de sa journée (30 minutes réelles) à récolter
 | Acte 2 (jours 5 à 10) | 98,61 € | 128,17 € | 128,17 € |
 | Acte 3 et après | 100,26 € | 130,37 € | 130,37 € |
 
-Le pain de la journée (deux par joueur) retire 4,80 €: net du pain, acte 1 41,87 €; acte 2 93,81 € (tranquille) et 123,37 € (médian, appliqué); acte 3 95,46 € et 125,57 €.
+Ces chiffres supposent la cuisine pas encore payée (les œufs partent crus au fournil). Cuisine payée (omelettes), le brut du duo médian est de 124,17 € à l'acte 2 et de 124,37 € à l'acte 3 (tranquille 98,80 € et 100,54 €), voir la raison en section 8.2. Le pain de la journée (deux par joueur) retire 4,80 €: net du pain, acte 1 41,87 €; acte 2 93,81 € (tranquille) et 123,37 € (médian, appliqué); acte 3 95,46 € et 125,57 €.
 
 Journée type du duo médian à l'acte 3, cuisine achetée (détail du script, total 124,37 €): radis croquants 22,80 €, omelettes 12,00 € (4,5 plats), bûches 29,17 € (8 des tas de bois à 11,20 €, 12,8 des chênes à 17,97 €), pêche 48,40 € (11,2 poissons), vieilles pièces 6,00 €, pierres 6,00 €. La part de temps de chaque activité n'est pas imprimée par le script: elle n'est plus citée.
 
@@ -389,7 +389,7 @@ Fiches retouchées (données seulement): section `deco` ajoutée à l'armoire (c
 | Grandes pièces | 38 à 58 € | dormir, ranger 20 cases, chauffer; confort 3 à 4 |
 | Établi | 3,20 à 9,40 € de matériaux | le temps et les bûches remplacent l'argent |
 
-Calage. Le revenu net du duo médian (section 3, pain et cuisine compris) est de 41,87 € par jour à l'acte 1, de 119,37 € à l'acte 2 et de 119,57 € à l'acte 3 (`meubles_aubrune.py`, qui retire aussi le pain; le tableau « net du pain » de la section 3 part d'un brut plus haut de 4 €, écart de 4 € entre les deux sorties de script, non expliqué). La moitié va au coffre commun, qui paie les pièces; l'autre moitié, 59,78 € par jour à l'acte 3, reste dans les bourses: c'est elle qui meuble, et c'est sur elle que se comptent les « deux à trois jours » d'une pièce. Listes d'emménagement (ce qu'une pièce « correctement meublée » contient, en gardant au moins 40 % du sol libre):
+Calage. Le revenu net du duo médian (section 3, pain et cuisine compris) est de 41,87 € par jour à l'acte 1, de 119,37 € à l'acte 2 et de 119,57 € à l'acte 3 (`meubles_aubrune.py`, qui reprend `revenu_net` d'`economie_aubrune.py`, cuisine payée). Le tableau « net du pain » de la section 3 (cuisine pas encore payée, œufs vendus crus) est plus haut de 4 € à l'acte 2 (123,37 €) et de 6 € à l'acte 3 (125,57 €): l'écart des deux sorties est expliqué, ce n'est pas une erreur. Une fois la cuisine payée, les œufs deviennent des omelettes (2,80 € chez Colette, contre 1,00 € l'œuf au fournil), et ce café a un plafond de rachat de 85 € par jour: les omelettes en prennent une part, la pêche perd 2 poissons à l'acte 2 et 3 à l'acte 3 (52,60 € au lieu de 61,00 € à l'acte 2), et le total baisse. Les omelettes appauvrissent donc le duo de 4 à 6 € par jour tant que la pêche remplit le plafond de Colette: effet du plafond à confirmer comme voulu (question au manager). La moitié va au coffre commun, qui paie les pièces; l'autre moitié, 59,78 € par jour à l'acte 3, reste dans les bourses: c'est elle qui meuble, et c'est sur elle que se comptent les « deux à trois jours » d'une pièce. Listes d'emménagement (ce qu'une pièce « correctement meublée » contient, en gardant au moins 40 % du sol libre):
 
 | Pièce | Ce qu'on y met | Coût | Jours de bourse | Jours de revenu du duo |
 |---|---|---|---|---|

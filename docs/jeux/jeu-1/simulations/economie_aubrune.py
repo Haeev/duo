@@ -257,6 +257,13 @@ def journee(periode, part, cuisine=False):
     return revenu, repas, detail
 
 
+def revenu_net(periode, part, cuisine=False):
+    """Revenu net du pain d'une journée du duo (centimes): la source unique des revenus, que `meubles_aubrune.py`
+    reprend au lieu de les recalculer. `cuisine`: la cuisine est payée, les œufs deviennent des omelettes."""
+    revenu, repas, _ = journee(periode, part, cuisine)
+    return max(0.0, revenu - repas)
+
+
 def euros(centimes):
     return ('%.2f' % (centimes / 100)).replace('.', ',')
 
@@ -276,12 +283,12 @@ def table_des_prix():
     return '\n'.join(lignes)
 
 
-def table_des_revenus():
+def table_des_revenus(cuisine=False):
     lignes = ['| Période | ' + ' | '.join('%s (%d %%)' % (n, p * 100) for n, p in PROFILS) + ' |', '|---|---|---|---|']
     for periode in PERIODES:
         cellules = []
         for _, part in PROFILS:
-            revenu, repas, _ = journee(periode, part)
+            revenu, repas, _ = journee(periode, part, cuisine)
             cellules.append('%s (net %s)' % (euros(revenu), euros(revenu - repas)))
         lignes.append('| %s | %s |' % (periode['nom'], ' | '.join(cellules)))
     return '\n'.join(lignes)
@@ -410,7 +417,10 @@ def main():
     print('Journée de jeu: %.0f s réelles (%.1f min)\n' % (JOUR_S, JOUR_S / 60))
     print('## Prix\n\n' + table_des_prix() + '\n')
     print('## Une case de potager, culture par culture\n\n' + table_des_cultures() + '\n')
-    print('## Revenu d\'une journée à deux (euros, brut puis net du pain)\n\n' + table_des_revenus() + '\n')
+    print('## Revenu d\'une journée à deux (euros, brut puis net du pain), cuisine pas encore payée: œufs vendus crus\n\n'
+          + table_des_revenus() + '\n')
+    print('## Revenu d\'une journée à deux (euros, brut puis net du pain), cuisine payée: œufs cuisinés en omelettes\n\n'
+          + table_des_revenus(True) + '\n')
     print('## Acte 3, duo médian, saison par saison (potager de saison)\n\n' + table_des_saisons() + '\n')
     for periode in PERIODES:
         print('## Détail, duo médian, %s, cuisine achetée si possible\n\n%s\n' % (periode['nom'], table_du_detail(periode, 0.40)))

@@ -150,8 +150,7 @@ def jour_meuble(part, part_meubles=PART_MEUBLES):
     while a_faire and jour < 400:
         jour += 1
         periode = next(p for p in eco.PERIODES if p['jours'][0] <= jour <= p['jours'][1])
-        revenu, repas, _ = eco.journee(periode, part, jour >= restauree.get('cuisine', 99))
-        net = max(0.0, revenu - repas)
+        net = eco.revenu_net(periode, part, jour >= restauree.get('cuisine', 99))
         bourse += part_meubles * net / 2
         if jour > fin_des_pieces:
             coffre_libre += net / 2
@@ -177,11 +176,10 @@ def main():
     catalogue, n = table_du_catalogue()
     print('## Catalogue (%d meubles obtenables)\n\n%s\n' % (n, catalogue))
     for periode in eco.PERIODES:
-        revenu, repas, _ = eco.journee(periode, 0.40, True)
-        print('Revenu net du duo médian, %s: %s € par jour, dont %s € aux bourses.' % (
-            periode['nom'], eco.euros(revenu - repas), eco.euros((revenu - repas) / 2)))
-    revenu, repas, _ = eco.journee(eco.PERIODES[2], 0.40, True)
-    net = revenu - repas
+        net = eco.revenu_net(periode, 0.40, True)
+        print('Revenu net du duo médian, %s, cuisine payée: %s € par jour, dont %s € aux bourses.' % (
+            periode['nom'], eco.euros(net), eco.euros(net / 2)))
+    net = eco.revenu_net(eco.PERIODES[2], 0.40, True)
     listes, total = table_des_listes(net, net / 2)
     print('\n## Listes d\'emménagement (jours comptés au revenu net de l\'acte 3, duo médian)\n\n' + listes + '\n')
     points, palier = confort_final()

@@ -91,8 +91,8 @@ SACS = [(0, 4), (35, 6), (90, 10)]            # (prix, cases) disponibles à Aub
 OUTILS_AMELIORES = 30     # par outil, gain de vitesse x1,5 sur la récolte
 NB_OUTILS = 3
 REPAS_ACHETES = 1.4        # euros par plat si on ne cuisine pas
-MAISON = [("cuisine", 150), ("chambre", 300), ("troisième pièce", 450), ("étage", 800)]
-MEUBLES_PAR_JOUR = 0.10    # part du revenu commun qui part en meubles et tenues
+# La maison (prix des pièces, salle d'eau, ouvertures de l'histoire, plafonds des commerçants) n'est plus
+# modélisée ici: ses durées viennent d'`economie_aubrune.py`, qui lit les prix dans les données du jeu.
 
 
 def revenu_minute(cases: int, vitesse: float) -> float:
@@ -106,16 +106,12 @@ def simule_economie(part_recolte: float, part_commune: float) -> list:
     cases = [CASES_LIBRES_DEPART, CASES_LIBRES_DEPART]
     sac = [0, 0]
     outils = [0, 0]
-    coffre = 0.0
-    etape = 0
     journal = []
     for jour in range(1, 121):
         for j in (0, 1):
             vitesse = 1.0 + 0.5 * outils[j] / NB_OUTILS
             gain = revenu_minute(cases[j], vitesse) * JOUR * part_recolte - 2 * REPAS_ACHETES * 0.5
-            verse = gain * part_commune
-            coffre += verse * (1 - MEUBLES_PAR_JOUR)
-            bourse[j] += gain - verse
+            bourse[j] += gain * (1 - part_commune)
             if jour >= 2 and sac[j] == 0:                # besace offerte par la quête, jour 2
                 sac[j], cases[j] = 1, CASES_LIBRES_DEPART + SACS[0][1]
                 if j == 1:
@@ -135,10 +131,6 @@ def simule_economie(part_recolte: float, part_commune: float) -> list:
                 sac[j], cases[j] = 3, CASES_LIBRES_DEPART + SACS[2][1]
                 if j == 1:
                     journal.append((jour, "sac de 10, chaque joueur"))
-        if etape < len(MAISON) and coffre >= MAISON[etape][1]:
-            coffre -= MAISON[etape][1]
-            journal.append((jour, "maison: " + MAISON[etape][0]))
-            etape += 1
     return journal
 
 
@@ -168,9 +160,11 @@ def main() -> None:
     for nom, part, commune in [("duo tranquille (25 % de récolte)", 0.25, 0.5),
                                ("duo médian (40 %)", 0.40, 0.5),
                                ("duo appliqué (55 %)", 0.55, 0.5)]:
-        print(f"\n{nom}, moitié des gains versée au coffre commun:")
+        print(f"\n{nom}, moitié des gains versée au coffre commun (sacs et outils seulement):")
         for jour, quoi in simule_economie(part, commune):
             print(f"  jour {jour:3d}: {quoi}")
+    print("\nJours de la maison (cuisine, salle d'eau, chambre, troisième pièce, étage): voir "
+          "economie_aubrune.py, qui lit les prix dans les données du jeu.")
 
 
 if __name__ == "__main__":
