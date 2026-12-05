@@ -726,14 +726,14 @@
       "acte": 3,
       "x": 182.5,
       "y": 136,
-      "obstacle": "le gué emporté par la dernière crue (trois dalles manquent)",
+      "obstacle": "le gué emporté par la dernière crue (le milieu manque)",
       "leve": "Paulin Delmas remet les dalles en arrivant par le train (acte 3)",
       "objet": "dalles manquantes",
       "modele": null,
       "emprise": { "largeur": 5, "profondeur": 7 },
       "pied": "plan",
       "sous": "gue-emporte",
-      "pas_encore": "Trois dalles du gué ont filé avec la crue. Pas encore: l'eau est trop vive pour sauter."
+      "pas_encore": "Le milieu du gué a filé avec la crue. Pas encore: l'eau est trop vive pour sauter."
     },
     "V4": {
       "acte": 3,

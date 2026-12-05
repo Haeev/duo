@@ -4183,7 +4183,7 @@
       "x": 182.5,
       "y": 133.5,
       "rotation": 0,
-      "pourquoi": "le gué emporté par la dernière crue (trois dalles manquent): en travers du passage, fermé jusqu'à l'acte 3"
+      "pourquoi": "le gué emporté par la dernière crue (le milieu manque): en travers du passage, fermé jusqu'à l'acte 3"
     },
     {
       "id": "verrou-v3-1-2",
@@ -4191,7 +4191,7 @@
       "x": 180.5,
       "y": 133.5,
       "rotation": 0,
-      "pourquoi": "le gué emporté par la dernière crue (trois dalles manquent): en travers du passage, fermé jusqu'à l'acte 3"
+      "pourquoi": "le gué emporté par la dernière crue (le milieu manque): en travers du passage, fermé jusqu'à l'acte 3"
     },
     {
       "id": "verrou-v3-1-3",
@@ -4199,7 +4199,7 @@
       "x": 184.5,
       "y": 133.5,
       "rotation": 0,
-      "pourquoi": "le gué emporté par la dernière crue (trois dalles manquent): en travers du passage, fermé jusqu'à l'acte 3"
+      "pourquoi": "le gué emporté par la dernière crue (le milieu manque): en travers du passage, fermé jusqu'à l'acte 3"
     },
     {
       "id": "verrou-v3-1-4",
@@ -4207,7 +4207,7 @@
       "x": 182.5,
       "y": 139.5,
       "rotation": 0,
-      "pourquoi": "le gué emporté par la dernière crue (trois dalles manquent): en travers du passage, fermé jusqu'à l'acte 3"
+      "pourquoi": "le gué emporté par la dernière crue (le milieu manque): en travers du passage, fermé jusqu'à l'acte 3"
     },
     {
       "id": "verrou-v3-1-5",
@@ -4215,7 +4215,7 @@
       "x": 180.5,
       "y": 139.5,
       "rotation": 0,
-      "pourquoi": "le gué emporté par la dernière crue (trois dalles manquent): en travers du passage, fermé jusqu'à l'acte 3"
+      "pourquoi": "le gué emporté par la dernière crue (le milieu manque): en travers du passage, fermé jusqu'à l'acte 3"
     },
     {
       "id": "verrou-v3-1-6",
@@ -4223,7 +4223,7 @@
       "x": 184.5,
       "y": 139.5,
       "rotation": 0,
-      "pourquoi": "le gué emporté par la dernière crue (trois dalles manquent): en travers du passage, fermé jusqu'à l'acte 3"
+      "pourquoi": "le gué emporté par la dernière crue (le milieu manque): en travers du passage, fermé jusqu'à l'acte 3"
     },
     {
       "id": "verrou-v4",
@@ -4984,7 +4984,7 @@
       "object": "verrou-v3",
       "also": ["verrou-v3-1-2", "verrou-v3-1-3", "verrou-v3-1-4", "verrou-v3-1-5", "verrou-v3-1-6"],
       "opens": [{ "type": "remembered", "key": "aubrune.verrou.v3", "equals": true }],
-      "note": "le gué emporté par la dernière crue (trois dalles manquent). Levé: Paulin Delmas remet les dalles en arrivant par le train (acte 3)",
+      "note": "le gué emporté par la dernière crue (le milieu manque). Levé: Paulin Delmas remet les dalles en arrivant par le train (acte 3)",
       "look": {
         "model": null,
         "open": null,
@@ -5008,7 +5008,7 @@
           }
         ]
       },
-      "says": "Trois dalles du gué ont filé avec la crue. Pas encore: l'eau est trop vive pour sauter."
+      "says": "Le milieu du gué a filé avec la crue. Pas encore: l'eau est trop vive pour sauter."
     },
     "v4": {
       "rects": [
