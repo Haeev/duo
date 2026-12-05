@@ -147,3 +147,9 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Dans ce bac à sable, les commandes Bash qui contiennent `git` ou le mot `source` dans un chemin avec d'autres commandes sont refusées: chemins `./source/...` après `cd`, `git status` seul, contrôle des tirets par Grep.
 - Échelles de tons par lieu: en ambiance sombre, 15 points de L* entre base et ombre sont rarement tenables; règle retenue: 11 sous une base de L* 40 (`controle_nuancier.py`).
 - Images d'inspiration d'un jeu existant fournies par le client: les décrire avec des mots, ne jamais les verser au dépôt ni les donner à un outil d'IA, ne pas nommer le jeu dans nos documents.
+
+## Revue 6 d'Aubrune (2026-12-05)
+
+- La caméra du jeu voit les façades sud et ouest seulement: tout objet contre une façade nord ou est (ou derrière une maison au sud-ouest) est caché par le toit. `voir --vue jeu` efface les bâtiments qui cachent la cible: pour juger si un objet se voit de loin, viser 5 à 6 m au sud-est de lui (plus de fantôme). Une vue libre de près à 45 degrés qui ne montre que des tuiles confirme.
+- L'Atelier ne montre ni les trains (scène du voyage seulement) ni les cultures (il ne plante pas, jardins en modules de rang): juger sur les planches de l'artiste et le dire en « non vérifié ».
+- Le `node_modules` peut manquer dans un arbre de travail neuf: `pnpm install --frozen-lockfile --offline` à la racine (moins d'une seconde).
