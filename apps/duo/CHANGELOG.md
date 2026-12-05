@@ -6,6 +6,17 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 
 ## [Non publié]
 
+## [0.4.1] - 2026-12-05
+
+Petite mise à jour de confort, facultative: la vignette d'un jeu se rafraîchit après sa mise à jour, et une séance arrêtée par une coupure est bien classée.
+
+Ton jeu actuel marche aussi avec la 0.4.0. Si tu installes la 0.4.1, mets-la sur les deux ordinateurs pour qu'ils aient la même version. Sauvegardes et jeux sont gardés.
+
+### Corrigé
+
+- Après la mise à jour d'un jeu, sa vignette dans la bibliothèque se recharge au lieu de garder l'ancienne image.
+- Une séance arrêtée parce que la connexion a été coupée apparaît comme « interrompue » dans l'historique du salon.
+
 ## [0.4.0] - 2026-11-11
 
 Duo te prévient désormais quand une nouvelle version est prête, garde l'historique de tes séances dans le salon de chaque jeu, et montre la mise à jour des jeux pendant qu'elle se fait.
