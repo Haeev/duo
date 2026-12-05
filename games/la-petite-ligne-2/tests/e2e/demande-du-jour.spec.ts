@@ -70,24 +70,17 @@ test('petite demande du jour à deux: rendue par l’hôte, soldée chez l’inv
     await shot(guest, '1-bulle-invite');
 
     // L'hôte lui parle: Armand dit sa demande, l'hôte la lui remet.
-    // Première rencontre: la scène d'arrivée d'Armand (priorité 50) passe avant la demande (27),
-    // une fois par joueur. Une première conversation la lit, la seconde porte la demande.
-    let lines: string[] = [];
-    let end = await talkScreen(host);
-    for (let round = 1; round <= 2 && !end.choices.some((c) => c.includes('Tiens')); round++) {
-      expect(await aimAtVillager(duo, h, 'armand', MAP, journal), 'Armand visé').toBe(true);
-      await actUntil(
-        host,
-        'la conversation s’ouvre',
-        async () => (await talkScreen(host)).state === 'closed',
-        async () => (await talkScreen(host)).state !== 'closed',
-      );
-      ({ lines, end } = await readTalk(host));
-      journal.log(
-        `conversation ${String(round)}: ${lines.join(' | ')}; choix: ${end.choices.join(' / ')}`,
-      );
-      if (!end.choices.some((c) => c.includes('Tiens'))) await waitDialoguesClosed(duo, ctx);
-    }
+    // Première rencontre: la scène d'arrivée d'Armand (priorité 50, une fois par joueur) se joue
+    // d'abord, puis la même conversation enchaîne sur la demande (27): une seule conversation.
+    expect(await aimAtVillager(duo, h, 'armand', MAP, journal), 'Armand visé').toBe(true);
+    await actUntil(
+      host,
+      'la conversation s’ouvre',
+      async () => (await talkScreen(host)).state === 'closed',
+      async () => (await talkScreen(host)).state !== 'closed',
+    );
+    const { lines, end } = await readTalk(host);
+    journal.log(`conversation: ${lines.join(' | ')}; choix: ${end.choices.join(' / ')}`);
     expect(lines.join(' ')).toContain('galet veiné');
     expect(
       end.choices.some((c) => c.includes('Tiens')),

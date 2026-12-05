@@ -22,6 +22,9 @@ import { faceToFace, shopClosedLine, shopOffered, talkingShop } from './commerce
 import { exchangeRefusal, type ExchangeRefusal } from './echanges';
 import { DIALOGUES } from './reglages';
 import { orderOffered } from '../commandes/lecture';
+import { todaysRequest } from '../demandes/lecture';
+import { REQUESTS } from '../demandes/reglages';
+import { requestDialogueId } from '../../donnees/demandes';
 
 /** Au-delà, un parcours sans texte est une faute de données: on s'arrête plutôt que boucler. */
 const MAX_SILENT_NODES = 32;
@@ -266,6 +269,33 @@ function refuseGift(
   });
 }
 
+/**
+ * Une scène jouée une seule fois (`once`) vient de s'achever et cet habitant a une demande du jour
+ * ouverte que ce joueur peut entendre: la conversation enchaîne sur elle au lieu de se fermer, pour
+ * qu'on n'ait pas à reparler. L'état reste celui de l'hôte (dialogue et effets sont les siens).
+ */
+function chainRequest(sim: SimContext, player: PlayerIndex, ended: DialogueDef): boolean {
+  const talk = sim.world.players[player].talk;
+  const place = placeContent(sim.content, sim.world);
+  if (ended.once === null || talk === null || place === null) return false;
+  // On lui parle: il est là, inutile de revérifier sa présence (la bulle, elle, la vérifie).
+  const today = todaysRequest(sim.content, sim.world);
+  if (today?.state !== REQUESTS.states.open || today.request.villager !== talk.villager)
+    return false;
+  const next = place.dialogues.find((d) => d.id === requestDialogueId(today.request));
+  if (next === undefined || next.id === ended.id || next.once !== null) return false;
+  if (!isPlayable(sim.world, place, ruleContext(sim, player), next, player)) return false;
+  if (hasNews(next)) {
+    const key = heardKey(place.def.id, next, player);
+    remember(sim, key, heardToday(sim.world, key) + 1, player);
+  }
+  talk.dialogue = next.id;
+  talk.node = next.start;
+  sim.touch('players');
+  enter(sim, player, next, next.start);
+  return true;
+}
+
 /** Avance jusqu'à la prochaine réplique ou au prochain choix; `null`: fin du dialogue. */
 function enter(
   sim: SimContext,
@@ -331,7 +361,8 @@ function enter(
       true,
       onceAuthor(dialogue, player),
     );
-  // Fin naturelle (et non faute de données): le commerçant propose encore sa boutique.
+  // Fin naturelle (et non faute de données): la demande du jour, puis la boutique du commerçant.
+  if (id === null && chainRequest(sim, player, dialogue)) return;
   if (id === null && offerShop(sim, player, dialogue)) return;
   endTalk(sim, player);
 }
