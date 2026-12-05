@@ -1,0 +1,119 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { chromium, type Browser, type Page } from '@playwright/test';
+import { createServer, type ViteDevServer } from 'vite';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import manifest from '../duo-game.json';
+import { createKeyReader, manifestKeys, remapKeys } from '../src/interface/touches';
+
+// Touches des mini-jeux: lues par les actions du manifeste, pas en dur (ligne 3.11b).
+const ACTIONS = new Set(manifest.actions.map((a) => a.id));
+
+describe('lecture des touches par les actions', () => {
+  it('chaque action des mini-jeux est déclarée, avec sa touche par défaut inchangée', () => {
+    const expected: Record<string, string> = {
+      down: 'KeyS',
+      'music-note-1': 'KeyA',
+      'music-note-2': 'KeyS',
+      'music-note-3': 'KeyD',
+      'music-note-4': 'KeyF',
+      'music-tune': 'KeyQ',
+    };
+    for (const [action, code] of Object.entries(expected)) {
+      expect(ACTIONS.has(action)).toBe(true);
+      expect(manifestKeys(action as never)).toEqual([code]);
+    }
+  });
+
+  it("une action réaffectée est reconnue, l'ancienne touche non, et le libellé suit", () => {
+    const pad = createKeyReader(remapKeys('act:KeyJ,down:KeyK'), (code) => `[${code}]`);
+    expect(pad.is('act', 'KeyJ')).toBe(true);
+    expect(pad.is('act', 'Space')).toBe(false);
+    expect(pad.is('down', 'KeyS')).toBe(false);
+    expect(pad.label('down')).toBe('[KeyK]');
+    expect(pad.is('back', 'Backspace')).toBe(true);
+  });
+});
+
+describe('écrans réels (Chromium)', () => {
+  let server: ViteDevServer;
+  let browser: Browser | null = null;
+  let base = '';
+
+  beforeAll(async () => {
+    const root = fileURLToPath(new URL('..', import.meta.url));
+    server = await createServer({
+      root,
+      logLevel: 'silent',
+      server: { port: 0, host: '127.0.0.1' },
+    });
+    await server.listen();
+    const address = server.httpServer?.address();
+    if (address === null || address === undefined || typeof address === 'string')
+      throw new Error('serveur sans adresse');
+    base = `http://127.0.0.1:${String(address.port)}`;
+    // Chromium préinstallé de l'environnement cloud (comme `playwright.config.ts`).
+    const preinstalled = '/opt/pw-browsers/chromium';
+    const executablePath =
+      process.env.DUO_CHROMIUM ?? (existsSync(preinstalled) ? preinstalled : undefined);
+    browser = await chromium.launch(executablePath === undefined ? {} : { executablePath });
+  }, 60_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    await server.close();
+  });
+
+  async function open(path: string): Promise<Page> {
+    if (browser === null) throw new Error('navigateur absent');
+    const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+    await page.goto(`${base}${path}`);
+    return page;
+  }
+
+  it("musique: l'action d'accordage réaffectée ouvre l'accordage, Q plus", async () => {
+    const page = await open(
+      '/src/interface/musique/demo/index.html?ecran=cahier&vivant=1&faux=1&touches=music-tune:KeyJ',
+    );
+    await page.waitForSelector('body[data-ready="oui"]');
+    await page.waitForSelector('.lpl-mus-book');
+    await page.keyboard.press('KeyQ');
+    await page.waitForTimeout(150);
+    expect(await page.locator('.lpl-mus-tuning').count()).toBe(0);
+    await page.keyboard.press('KeyJ');
+    await page.waitForTimeout(150);
+    expect(await page.locator('.lpl-mus-tuning').count()).toBe(1);
+    await page.close();
+  });
+
+  it('musique: la partition affiche la touche réaffectée de chaque note', async () => {
+    const page = await open('/src/interface/musique/demo/index.html?touches=music-note-1:KeyL');
+    await page.waitForSelector('body[data-ready="oui"]');
+    const first = await page.locator('.lpl-mus-keys kbd[data-lane="0"]').textContent();
+    const second = await page.locator('.lpl-mus-keys kbd[data-lane="1"]').textContent();
+    expect(first?.trim()).toBe('L');
+    expect(second?.trim()).toBe('S');
+    await page.close();
+  });
+
+  it("pêche: l'action réaffectée sort la ligne, Espace n'agit plus", async () => {
+    const page = await open('/src/interface/peche/demo/index.html?touches=act:KeyJ');
+    await page.waitForSelector('#ui .lpl-peche', { state: 'attached', timeout: 30_000 });
+    const phase = (): Promise<string> =>
+      page.locator('.lpl-peche').evaluate((el: HTMLElement) => el.dataset.phase ?? 'closed');
+    // L'ancienne touche n'agit jamais; la nouvelle sort la ligne dès qu'une ombre passe.
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Space');
+      await page.waitForTimeout(300);
+      expect(await phase()).toBe('closed');
+    }
+    let reached = 'closed';
+    for (let i = 0; i < 20 && reached === 'closed'; i++) {
+      await page.keyboard.press('KeyJ');
+      await page.waitForTimeout(300);
+      reached = await phase();
+    }
+    expect(reached).toBe('aim');
+    await page.close();
+  });
+});

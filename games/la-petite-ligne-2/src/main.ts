@@ -183,6 +183,7 @@ const ui =
         editorAtStart: !probed,
         skittles: { table: skittles, input: duo.input },
         deco: { render: renderer, keysOf: (action) => duo.input.keysOf(action) },
+        keysOf: (action) => duo.input.keysOf(action),
       });
 // Reprise de partie: ce que la sauvegarde a donné à dire (partie neuve, invité remplacé).
 if (session.notice !== null) ui?.notice(session.notice.message);

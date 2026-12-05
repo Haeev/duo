@@ -29,6 +29,7 @@ import { MUSIC, type Rating, type Verdict } from '../../../simulation/musique/re
 import type { GameEvent } from '../../../simulation/noyau/evenements';
 import { createWorld } from '../../../simulation/noyau/monde';
 import { azertyLabel } from '../../index';
+import { remapKeys } from '../../touches';
 import { createStage } from '../index';
 import '../../interface.css';
 import '../../encre/cadres.css';
@@ -241,6 +242,7 @@ function showScreen(): void {
     local: () => me,
     send: () => undefined,
     keyLabel: azertyLabel,
+    keysOf: remapKeys(params.get('touches')),
     keyTarget: window,
     sessionNow: () => now,
     reduced: () => params.get('mouvement') === 'reduit',
@@ -264,6 +266,16 @@ function showScreen(): void {
     stage.frame(400);
     if (screen === 'cahier') window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyS' }));
     stage.frame(16);
+    // `vivant=1`: l'écran continue de tourner (essai des touches réaffectées, `touches=`).
+    if (params.get('vivant') === '1') {
+      let last = performance.now();
+      const tick = (t: number): void => {
+        stage.frame(t - last);
+        last = t;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
     return;
   }
   if (screen === 'accord') {

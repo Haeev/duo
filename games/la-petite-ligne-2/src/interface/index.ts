@@ -38,6 +38,7 @@ import { createSceneOverlay } from './histoire/scene';
 import { createSceneLine } from './histoire/replique';
 import { createHud, type ProjectToScreen } from './hud';
 import { createVehicleGauge } from './vehicule';
+import type { KeysOf } from './touches';
 import { createRunHint } from './astuce-course';
 import { createDecisionBanner } from './rappel-decision';
 import { createAgendaHud } from './annonce';
@@ -78,6 +79,8 @@ export interface InterfaceOptions {
   readonly projectToScreen?: ProjectToScreen;
   /** Libellé d'une touche selon le clavier réel (`duo.input.keyLabel`). Défaut: AZERTY. */
   readonly keyLabel?: (code: string) => string;
+  /** Touches d'une action du manifeste (`duo.input.keysOf`): pêche, musique, draisine. Absent: manifeste livré. */
+  readonly keysOf?: KeysOf;
   /** Animations réduites (`duo.ui.reducedMotion`); le réglage de l'ordinateur compte aussi. */
   readonly reducedMotion?: boolean;
   /** Branchements des onglets du carnet (sources de lecture, réglages, éditeur de personnage). */
@@ -165,6 +168,7 @@ export function azertyLabel(code: string): string {
 export function createInterface(options: InterfaceOptions): GameInterface {
   const { root, view, send } = options;
   const keyLabel = options.keyLabel ?? azertyLabel;
+  const keysOf = options.keysOf;
   const media =
     typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const reduced = (): boolean =>
@@ -197,6 +201,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     () => {
       send({ type: 'race_toggle' });
     },
+    keysOf,
   );
   // Fêtes et veillées annoncées: avis la veille au soir et à l'ouverture, ligne du coup d'œil.
   const agenda = createAgendaHud(layer, view.content);
@@ -671,6 +676,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     local,
     send,
     keyLabel,
+    ...(keysOf === undefined ? {} : { keysOf }),
     keyTarget,
     reduced,
     openGuardMs: UI_TUNING.openGuardMs,
@@ -736,6 +742,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       keyTarget,
       onCue: (cue: string) => options.onCue?.(cue),
     },
+    ...(keysOf === undefined ? {} : { keysOf }),
     ...(options.projectToScreen === undefined ? {} : { projectToScreen: options.projectToScreen }),
   });
   const skittles =

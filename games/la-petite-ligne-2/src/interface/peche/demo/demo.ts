@@ -1,7 +1,7 @@
 /**
  * Démonstration du mini-jeu de pêche: une vraie simulation d'hôte sur la gare d'essai, l'étang
  * vu de dessus en 2D à la place du rendu 3D, et l'interface complète par-dessus. Jouable au
- * clavier (Espace, Q, D, Retour arrière). `#robot`: un robot appuie sur les touches (captures).
+ * clavier (touches des actions du manifeste; `?touches=act:KeyJ` en réaffecte). `#robot`: un robot appuie sur les touches (captures).
  * Servie par `pnpm --filter @duo/la-petite-ligne-2 dev` à `/src/interface/peche/demo/index.html`.
  */
 import { loadContent } from '../../../donnees/charger';
@@ -17,6 +17,7 @@ import { fishingView } from '../../../simulation/peche/lecture';
 import { aimOf } from '../../../simulation/briques/visee';
 import { createInterface } from '../../index';
 import { loadPortraits } from '../../portrait';
+import { remapKeys } from '../../touches';
 
 // Thème sombre validé par le client, posé comme dans `main.ts`; `?interface=ancien`: l'habillage clair.
 if (new URLSearchParams(location.search).get('interface') !== 'ancien')
@@ -25,7 +26,12 @@ if (new URLSearchParams(location.search).get('interface') !== 'ancien')
 // Portraits dessinés: lot à part, attendu avant toute interface (comme `main.ts`).
 await loadPortraits();
 
-const content = loadContent(DATA_FILES);
+// La partie commence à la gare d'essai, au bord de son étang.
+const settings = DATA_FILES['commun/reglages.json'] as { start: Record<string, unknown> };
+const content = loadContent({
+  ...DATA_FILES,
+  'commun/reglages.json': { ...settings, start: { ...settings.start, place: 'essai-gare' } },
+});
 const world = createWorld(content, 11, [
   { id: 'a', name: 'Camille' },
   { id: 'b', name: 'Sacha' },
@@ -95,6 +101,8 @@ const ui = createInterface({
   },
   cameraYaw: () => 0,
   projectToScreen: (x, y) => project(x, y),
+  keysOf: remapKeys(new URLSearchParams(location.search).get('touches')),
+  editorAtStart: false,
 });
 
 const SIZES = { small: 0.35, medium: 0.55, large: 0.85, huge: 1.2 } as const;

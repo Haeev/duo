@@ -61,6 +61,11 @@
     { "id": "deco-store", "label": "Ranger le meuble (mode déco)", "keys": ["Delete"] },
     { "id": "back", "label": "Fermer un menu", "keys": ["Backspace"] },
     { "id": "confirm", "label": "Valider", "keys": ["Enter"] },
+    { "id": "music-note-1", "label": "Première note (musique)", "keys": ["KeyA"] },
+    { "id": "music-note-2", "label": "Deuxième note (musique)", "keys": ["KeyS"] },
+    { "id": "music-note-3", "label": "Troisième note (musique)", "keys": ["KeyD"] },
+    { "id": "music-note-4", "label": "Quatrième note (musique)", "keys": ["KeyF"] },
+    { "id": "music-tune", "label": "Accorder l'instrument (musique)", "keys": ["KeyQ"] },
     {
       "id": "click",
       "label": "Choisir (menus, mode déco)",
