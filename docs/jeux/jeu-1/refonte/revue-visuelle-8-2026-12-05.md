@@ -40,3 +40,16 @@ Directeur artistique. Images faites par moi: Atelier `voir` (caméra du jeu 960 
 1. N21: murets de l'édicule de V10 jusqu'aux masses de collision, et marches visibles dans la baie ouverte. 2. N26: fermeture du saule sortie du potager, potager de 24 cases d'un seul tenant. Les C (N20 vantail sud, N22 lèvres, N25 couronne, N6, N11, N15, N16, N17) ne bloquent pas 9,0.
 
 Non vérifié: rendu sur l'UHD du PC; obstacles de nuit et sous la pluie; bêchabilité réelle des 24 cases (QA); les deux joueurs avec leurs signes.
+
+## Contre-revue du 5 décembre (N21, N26)
+
+Mes images (Atelier `voir`: caméra du jeu 1536 x 864, vues libres de près, dessus avec `collisions`, passage en gris), fermé en `--acte 1` et levé en `--acte 4 --verrous tous`: `contre-1.webp` (N26), `contre-2.webp` (N21).
+
+- **N26, levé.** Le potager de 6 x 4 cases est d'un seul tenant dans sa bordure, la fenêtre du milieu et sa jardinière sont dégagées. Le saule en x 167,5 barre le chemin de la berge, souche côté rivière, couronne affaissée contre le bout de haie: on lit un arbre tombé dans la haie. Rien ne flotte ni ne se traverse. Levé, il reste des billes et une touffe de couronne contre la haie; l'étendoir (acte 3) tient sur la pelouse à 3 m, le poulailler n'est pas touché. En gris, tronc sombre et couronne claire se détachent du chemin.
+- **N21, levé en partie (B).** Le muret sud court du pignon au pied du talus, se lit à la caméra du jeu et en gris (chaperon clair); le muret nord ferme le pignon contre les arbres (caché par l'édicule à la caméra du jeu, mais les arbres suffisent). On ne croit plus contourner. Les trois marches se voient dans la baie ouverte, et le pictogramme d'escalier au linteau dit la fonction. Échelle juste (muret de 1 m contre l'édicule). Reste: la pelouse au sud-est (x 357 à 360, y 32 à 35), vue en arrivant par l'est, est une pelouse ouverte que la masse de collision ferme sans rien montrer.
+- **N27 masse invisible sur la pelouse sud-est de V10 (B).** Correction: réduire la masse sud à l'emprise du muret (x 356,25 à 356,75, y 32 à 35); la pelouse devient un recoin praticable, fermé par le muret à l'ouest et le talus au sud. Si le level designer doit la garder fermée, la fermer à l'œil (buissons du talus le long de x 360 et y 32).
+- **N28 coude de la haie de la berge (C).** Le bout de haie contre le saule (x 165,2 à 166,8, y 125,2 à 125,8) est décalé de 0,5 m au nord de la haie principale (fin en x 164,8, y 126,1 à 126,85), avec un jour de 0,4 m: vu de dessus, deux haies, pas une. Correction: un massif de raccord de 0,5 x 1 m en x 165, y 125,5 à 126,5, pour un coude franc.
+- **N29 restes du saule et du muret (C).** Levé, les billes sont posées au milieu du chemin (y 128 à 129,5): les rouler sur l'accotement sud, contre la souche. Le premier module du muret sud est plus bas que les deux autres (redan sans pente): même hauteur pour les trois. Marches de la baie: nez de marche plus clair pour qu'elles se lisent à la caméra du jeu.
+- **Notes.** Maison du garde 7,75 vers 8,75 (N28, N29). Tunnel, escalier 8,5 vers 8,75 (N27). **Ensemble 8,97**: 9,0 dès que N27 est levé, les C ne le bloquent pas.
+
+Non vérifié: collision réelle du coude de haie (jour de 0,4 m, à faire tester par le QA); rendu sur l'UHD du PC.
