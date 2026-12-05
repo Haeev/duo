@@ -76,18 +76,27 @@ def _saule_motte(s: Atelier, ctx, g):
 
 def _saule_ferme(s: Atelier, ctx, g):
     """Le vieux saule têtard tombé de la berge en travers du chemin: la motte côté rivière (-x),
-    le fût gris de 0,8 m couché, la tête noueuse côté haie (+x) et la gerbe de ses rejets feuillés
-    jusqu'à 1,9 m. Tout tient dans l'emprise (5 x 1 m): on ne passe ni à côté ni par-dessus."""
+    le fût gris de 0,8 m couché, la tête noueuse côté haie (+x) et sa couronne de saule vert tendre
+    (trois masses et des rideaux tombants) jusqu'à 1,5 m. Tout tient dans l'emprise (5 x 1 m): on ne passe ni à côté ni par-dessus."""
     ecorce = ctx.tons("ecorce_frene")
     _saule_motte(s, ctx, g)
     s.tube([(-2.05, 0.4, 0.0, 0.4), (-0.3, 0.38, 0.04, 0.38), (1.45, 0.34, -0.03, 0.34)], 7, "bois", ecorce[0], bouts=(True, True), coupe=ecorce[1])
-    # La tête du têtard (bourrelet des coupes) et la gerbe serrée de ses rejets feuillés, gris-vert,
-    # dressée jusqu'à 1,9 m (une masse, pas des baguettes: des tiges fines se liraient en pattes).
+    # La tête du têtard (bourrelet des coupes), puis la couronne de saule: vert tendre (le gris-vert
+    # d'avant se lisait comme un rocher, revue 7 N25). Trois masses de rejets étagées sur la tête,
+    # et, tombant de leur pourtour jusqu'au sol, des rideaux de longues feuilles étroites: c'est ce
+    # qui fait un saule, et ce qui sépare une couronne d'un bloc de pierre.
     s.galet(0.42, 0.46, 0.42, at(1.75, 0.0, 0.0, 0.4), "bois", ecorce[2], g + 2.2, points=10, pose=0.12)
-    bosse(s, 1.85, 0.55, 0.0, 0.62, 1.35, g * 1.3, ctx.un("feuille_grise"), pans=6, rz=0.45)
+    saule = ctx.tons("feuille_saule")
+    bosse(s, 1.85, 0.55, 0.0, 0.62, 1.35, g * 1.3, saule[0], pans=7, rz=0.45)
+    # Rideaux: tige conique (0,15 puis 0,04 m) qui part de l'intérieur du dôme, côtés +z et -z (là où
+    # la tête ne les gêne pas), s'écarte jusqu'au bord de l'emprise et tombe à 10 cm du sol.
+    for k, (x, sz) in enumerate(((1.6, 1), (2.05, 1), (1.6, -1), (2.05, -1))):
+        s.tube([(x, 0.85, sz * 0.15, 0.15), (x + 0.08, 0.5, sz * 0.45, 0.12), (x + 0.12, 0.1, sz * 0.48, 0.04)], 3, "feuillage", saule[(k + 1) % 3], rond=True, bouts=(False, True))
     # Deux moignons de branches cassées dressés sur le fût: bois clair au bout.
     for x, z, h in ((-1.3, 0.08, 0.55), (0.2, -0.1, 0.45)):
         s.tube([(x, 0.62, z, 0.075), (x + 0.07, 0.62 + h, z + 0.04, 0.05)], 4, "bois", ecorce[1], bouts=(True, True), coupe=ctx.un("bois_coupe"))
+        # Le rejet feuillé qui repart du moignon (le bout du moignon est dans la touffe).
+        bosse(s, x + 0.07, 0.95, z + 0.04, 0.28, 0.5, g + x, saule[1], pans=5)
 
 
 def _saule_ouvert(s: Atelier, ctx, g):
@@ -197,84 +206,48 @@ def _frenes_ouvert(s: Atelier, ctx, g):
 
 # ====================================================================== V3: le gué emporté
 # Emprise du verrou: tout le gué, 5 m de route (x) sur 7 m d'une rive à l'autre (z). Sous elle, le
-# sol ne dessine plus les dalles (profil `gue-emporte`: le lit nu à -0,26 m, l'eau à -0,16): le
-# modèle les remet toutes, sauf le manque. Origine au fond du lit; dessus des dalles à +0,13 (4 cm
-# au-dessus de l'eau, comme les dalles du gué du plan).
-GUE_X, GUE_Z = 2.5, 3.5
-GUE_MANQUE = 0.6
-GUE_HAUT = 0.12
+# sol ne dessine plus les dalles (profil `gue-emporte`: le lit nu à -0,26 m, l'eau à -0,16): il
+# garde l'eau et le lit, le modèle ne pose que les pierres. Origine au fond du lit; dessus des
+# pierres à +0,13 (3 cm au-dessus de l'eau, qui est à +0,10).
+# Pourquoi une file de pierres plates et non une dalle: le gué voisin du plan (la rangée de pierres
+# de gué) est le vrai repère du joueur; une dalle à joints réguliers se lisait comme un mur de
+# briques couché (revue 7, N18). Neuf pierres dans l'axe du passage (z), pas de 0,8 m, séparées par
+# 20 à 30 cm d'eau; les trois du milieu manquent (indices 3 à 5), soit 2,6 m d'eau vive à franchir.
+GUE_PAS = 0.8
+GUE_PIERRES = 9
+GUE_MANQUES = (3, 4, 5)
+GUE_HAUT = 0.13
 
 
-def _gue_dalles(s: Atelier, ctx, g, z0, z1, rangs, couleur_neuve=None):
-    """Assise de dalles de z0 à z1: un socle (le fond des joints) et, posées dessus, les faces des
-    dalles en rangs décalés, de tons variés, un peu de travers."""
+def _gue_pierre(s: Atelier, ctx, g, k, neuve):
+    """Pierre plate du gué: enveloppe convexe de 11 points, large en x (1,6 à 2 m, on y pose les deux
+    pieds et la charrette), 54 à 62 cm en z. Un peu de travers et décalée en x au tirage: une file
+    de pierres posées à la main, pas un quadrillage. Flanc enfoncé de moitié (pose 0,5): le dessous
+    n'est pas fait. `neuve`: pierre remise par Paulin, un ton plus clair (x 1,06), même famille."""
     pierre = ctx.tons("pierre")
-    # Le fond des joints prend la teinte de l'eau: entre les dalles, on voit l'eau passer (comme
-    # au gué du plan, juste à côté).
-    joint = ton(ctx.un("eau_vive"), 0.9)
-    boite(s, -GUE_X, GUE_X, 0.0, GUE_HAUT, z0, z1, "pierre", joint, tremble=0.0)
-    v, faces, couleurs = [], [], []
-    pas_z = (z1 - z0) / rangs
-    for r in range(rangs):
-        za, zb = z0 + r * pas_z + 0.045, z0 + (r + 1) * pas_z - 0.045
-        n = 3 if couleur_neuve is not None else 6
-        decale = 0.0 if (r % 2 or couleur_neuve is not None) else 0.5
-        bords = sorted({-GUE_X, GUE_X, *[min(GUE_X, max(-GUE_X, -GUE_X + (k + decale) * 2 * GUE_X / n)) for k in range(n + 1)]})
-        for xa, xb in zip(bords, bords[1:]):
-            if xb - xa < 0.2:
-                continue
-            gk = g + r * 7.3 + xa * 3.1
-            # Quatre coins rentrés chacun de 0 à 5 cm: un quadrilatère convexe un peu de travers.
-            c = [0.05 * entre(0, 1, gk + q) for q in range(8)]
-            xa2, xb2 = xa + 0.045, xb - 0.045
-            pts = [(xa2 + c[0], za + c[1]), (xb2 - c[2], za + c[3]), (xb2 - c[4], zb - c[5]), (xa2 + c[6], zb - c[7])]
-            k = len(v)
-            v += [(x, GUE_HAUT + 0.008, z) for x, z in pts]
-            faces.append(tuple(range(k, k + len(pts))))
-            couleurs.append(couleur_neuve if couleur_neuve is not None else pierre[int(entre(0, 2.99, gk))])
-    s.morceau(v, faces, "pierre", couleurs, coeur=(0.0, -1.0, 0.0))
+    base = pierre[k % len(pierre)]
+    dessus = ctx.un("pierre_dessus")
+    if neuve:
+        base = ton(base, 1.06)
+    z = (k - (GUE_PIERRES - 1) / 2) * GUE_PAS
+    x = penche(g + k * 2.9, 0.22)
+    rx = entre(0.8, 1.0, g + k * 1.7)
+    rz = entre(0.27, 0.31, g + k * 4.1)
+    s.galet(rx, GUE_HAUT + 0.02, rz, at(x, 0.0, z, penche(g + k * 5.3, 0.1)), "pierre", base, g + k * 3.3, points=7, ecart=0.16, pose=0.5, dessus=dessus)
 
 
 def _gue_ferme(s: Atelier, ctx, g):
-    """Le gué emporté: les dalles du gué de part et d'autre, et au milieu le manque, une bande
-    d'eau vive de 1,2 m en travers de toute la route, à la place des trois dalles; elle bombe en
-    vagues debout, l'écume court en travers, deux dalles arrachées sont restées de guingois."""
-    _gue_dalles(s, ctx, g, -GUE_Z, -GUE_MANQUE, 5)
-    _gue_dalles(s, ctx, g + 1, GUE_MANQUE, GUE_Z, 5)
-    eau = ctx.tons("eau_vive")
-    ecume = ctx.tons("ecume")
-    nx, nz = 6, 3
-    xs = np.linspace(-GUE_X, GUE_X, nx + 1)
-    zs = np.linspace(-GUE_MANQUE + 0.005, GUE_MANQUE - 0.005, nz + 1)
-    v, faces = [], []
-    for i, x in enumerate(xs):
-        for j, z in enumerate(zs):
-            bord = i in (0, nx) or j in (0, nz)
-            v.append((x, 0.13 if bord else 0.15 + 0.03 * math.sin(i * 1.7 + j * 2.3 + g), z))
-    for i in range(nx):
-        for j in range(nz):
-            a, b, c, d = i * (nz + 1) + j, (i + 1) * (nz + 1) + j, (i + 1) * (nz + 1) + j + 1, i * (nz + 1) + j + 1
-            faces.append((a, b, c, d))
-    # La nappe lissée (les vagues se lisent par l'ombre), puis ses flancs jusqu'au lit.
-    s.morceau(v, faces, "vitre", eau[0], coeur=(0.0, -1.0, 0.0), lisse=True)
-    tour = [i * (nz + 1) for i in range(nx + 1)] + [nx * (nz + 1) + j for j in range(1, nz + 1)]
-    tour += [i * (nz + 1) + nz for i in range(nx - 1, -1, -1)] + [j for j in range(nz - 1, 0, -1)]
-    n = len(tour)
-    flancs = [v[k] for k in tour] + [(v[k][0], 0.0, v[k][2]) for k in tour]
-    s.morceau(flancs, [(m, (m + 1) % n, n + (m + 1) % n, n + m) for m in range(n)], "vitre", ton(eau[2], 0.85), coeur=(0.0, 0.05, 0.0))
-    for k, (x0, x1, z) in enumerate(((-2.3, -0.2, -0.3), (-1.2, 1.0, 0.1), (0.4, 2.35, 0.35))):
-        prisme(s, "x", x0, x1, [(z - 0.07, 0.14), (z + 0.07, 0.14), (z + 0.01, 0.21)], "vitre", ecume[k % len(ecume)])
-    pierre = ctx.tons("pierre")
-    for k, (x, z, a) in enumerate(((1.55, 0.05, 0.5), (-1.35, -0.1, -0.6))):
-        s.galet(0.4, 0.09, 0.28, at(x, 0.0, z, a, 0.0, 0.42 if k == 0 else -0.38), "pierre", pierre[k], g + k * 3.3, points=9, pose=0.05, dessus=ctx.un("pierre_dessus"))
+    """Le gué emporté: six pierres plates de part et d'autre, et au milieu trois manques nets où
+    l'eau passe (la nappe est celle du sol: rien ne la couvre)."""
+    for k in range(GUE_PIERRES):
+        if k not in GUE_MANQUES:
+            _gue_pierre(s, ctx, g, k, False)
 
 
 def _gue_ouvert(s: Atelier, ctx, g):
-    """Le gué refait: les dalles de part et d'autre, et au milieu les trois dalles remises par
-    Paulin (1,6 x 1,1 m, de pierre fraîche), dessus au niveau des autres."""
-    _gue_dalles(s, ctx, g, -GUE_Z, -GUE_MANQUE, 5)
-    _gue_dalles(s, ctx, g + 1, GUE_MANQUE, GUE_Z, 5)
-    _gue_dalles(s, ctx, g + 2, -GUE_MANQUE + 0.004, GUE_MANQUE - 0.004, 1, couleur_neuve=ctx.un("pierre_fraiche"))
+    """Le gué refait: les neuf pierres, les trois remises par Paulin comprises (un ton plus clair)."""
+    for k in range(GUE_PIERRES):
+        _gue_pierre(s, ctx, g, k, k in GUE_MANQUES)
 
 
 # ====================================================================== portails (V4, V7, V8, V10, V11)
@@ -438,35 +411,72 @@ def _grille_compagnie(s: Atelier, ctx, g, ouvert):
 
 
 # ---------------------------------------------------------------------- V10: la porte de l'escalier
-def _porte_escalier(s: Atelier, ctx, g, ouvert):
-    """Tête de l'escalier de service du tunnel: un mur de moellons de 3 m (l'emprise du verrou),
-    une porte à barreaux de 1,1 x 2 m. Fermée d'une chaîne et d'un cadenas DE L'AUTRE CÔTÉ (-z):
-    on les voit entre les barreaux sans pouvoir les atteindre. Plaque émaillée de l'escalier
-    au-dessus de la porte."""
+# Le test de calage (`tests/verrous-obstacles.test.ts`) veut le modèle centré sur son emprise (3 x 1 m)
+# et sorti de 25 cm au plus dans le sens du passage: l'édicule fait donc 1,5 m de profondeur (de -0,75
+# à +0,75), la façade à +0,25..+0,65 (EDI_DZ la décale de sa position locale), le dedans 0,8 m.
+EDI_Z = -1.2
+EDI_DZ = 0.45
+EDI_HAUT_AVANT, EDI_HAUT_ARRIERE = 2.47, 2.87
+EDI_PORTE_Z = 0.12
+
+
+def _edicule(s: Atelier, ctx):
+    """Édicule de pierre de la tête de l'escalier, sur toute la largeur de l'emprise (3 m): la
+    façade (deux jambages de 0,95 m, linteau, plaque émaillée de l'escalier), deux murs latéraux et
+    un mur du fond jusqu'à 2 m en arrière (-z), un toit à une pente (haut côté fond, bas côté
+    façade: l'eau tombe devant, loin du talus du tunnel). Pas de sol modélisé: le sol du lieu est assez sombre
+    vu entre les barreaux, et le paquet des décors est plein. Pourquoi: la porte seule
+    sur le gravier se contournait à l'oeil (revue 7, N21); murée de trois côtés et couverte, la
+    porte est le seul passage et le cadenas garde un escalier qu'on ne voit pas."""
     pierre = ctx.tons("pierre_claire")
-    fer = ctx.un("fer")
+    # Façade: jambages et linteau (la porte, de 1,1 m, est entre les jambages).
     for sgn in (-1, 1):
         x0, x1 = sorted((sgn * 0.55, sgn * 1.5))
-        boite(s, x0, x1, 0.0, 2.3, -0.2, 0.2, "moellon", pierre[1 + (sgn > 0)], tremble=0.0)
-    boite(s, -0.55, 0.55, 2.0, 2.3, -0.2, 0.2, "moellon", pierre[0], tremble=0.0, sans="x- x+")
-    prisme(s, "x", -1.5, 1.5, [(-0.24, 2.3), (0.24, 2.3), (0.0, 2.42)], "moellon", ctx.un("moellon_portail"))
-    # Plaque de l'escalier: émail crème, trois marches noires.
+        boite(s, x0, x1, 0.0, EDI_HAUT_AVANT - 0.01, -0.2, 0.2, "moellon", pierre[1 + (sgn > 0)], tremble=0.0)
+    boite(s, -0.55, 0.55, 2.0, EDI_HAUT_AVANT - 0.01, -0.2, 0.2, "moellon", pierre[0], tremble=0.0, sans="x- x+")
+    # Murs latéraux: la pente du toit (0,16 par mètre) est reprise par leur haut. Ils s'arrêtent à la
+    # façade (z = -0,2), sans la traverser.
+    pente = (EDI_HAUT_ARRIERE - EDI_HAUT_AVANT) / (0.2 - EDI_Z)
+    for sgn in (-1, 1):
+        x0, x1 = sorted((sgn * 1.25, sgn * 1.5))
+        prisme(s, "x", x0, x1, [(EDI_Z, 0.0), (-0.2, 0.0), (-0.2, EDI_HAUT_AVANT + pente * 0.4 - 0.01), (EDI_Z, EDI_HAUT_ARRIERE - 0.01)], "moellon", pierre[2 - (sgn > 0)])
+    boite(s, -1.25, 1.25, 0.0, EDI_HAUT_ARRIERE - 0.01, EDI_Z, EDI_Z + 0.2, "moellon", pierre[0], tremble=0.0, sans="x- x+")
+    # Toit: tuiles, une pente, 10 cm de débord devant, dans la largeur de 3 m.
+    tuile = ctx.tons("tuile")
+
+    def dessous(z):
+        return EDI_HAUT_AVANT + pente * (0.2 - z)
+
+    prisme(s, "x", -1.5, 1.5, [(EDI_Z, dessous(EDI_Z)), (EDI_Z, dessous(EDI_Z) + 0.11), (0.3, dessous(0.3) + 0.11), (0.3, dessous(0.3))], "tuile", tuile[0])
+    # Plaque de l'escalier au-dessus de la porte: émail crème, trois marches noires.
     boite(s, -0.24, 0.24, 2.04, 2.27, 0.2, 0.215, "metal", ctx.un("email"), tremble=0.0, sans="")
     for k in range(3):
-        boite(s, -0.16 + k * 0.1, -0.06 + k * 0.1, 2.08, 2.12 + k * 0.04, 0.214, 0.222, "metal", ctx.un("noir"), tremble=0.0, sans="")
-    with _ouvre(s, -1, 0.547, ouvert, -1, 0.022):
-        _vantail_grille(s, ctx, -1, 1.085, 0.02, 1.98, 4, pointes=False, fer=fer)
-    laiton = ctx.un("laiton")
-    if not ouvert:
-        # Derrière la porte: du piton du jambage droit au montant de la porte.
-        haut = _cadenas(s, 0.36, 1.12, -0.07, laiton, fer)
-        _chaine(s, [(0.549, 1.3, -0.07), (0.45, 1.22, -0.07), haut], fer)
-        _chaine(s, [haut, (0.33, 1.22, -0.05), (0.27, 1.3, -0.015)], fer)
-    else:
-        # La chaîne pend au piton, le cadenas ouvert au bout.
-        bas = 0.78
-        _chaine(s, [(0.549, 1.3, -0.07), (0.53, 1.05, -0.08), (0.53, bas + 0.08, -0.08)], fer)
-        _cadenas(s, 0.53, bas + 0.002, -0.08, laiton, fer, ouvert=True)
+        boite(s, -0.16 + k * 0.1, -0.06 + k * 0.1, 2.08, 2.12 + k * 0.04, 0.214, 0.222, "metal", ctx.un("noir"), tremble=0.0, sans="y- z-")
+
+
+def _porte_escalier(s: Atelier, ctx, g, ouvert):
+    """Tête de l'escalier de service du tunnel: l'édicule (voir `_edicule`, décalé de EDI_DZ vers +z pour tenir centré) et sa porte à barreaux
+    de 1,1 x 2 m, poussée à 12 cm de la façade pour que la chaîne et le cadenas, côté +z (celui où
+    l'on bute), se lisent de la caméra du jeu au lieu de rester au fond de l'embrasure."""
+    with s.groupe(at(0.0, 0.0, EDI_DZ)):
+        fer = ctx.un("fer")
+        laiton = ctx.un("laiton")
+        _edicule(s, ctx)
+        z0 = EDI_PORTE_Z
+        zc = z0 + 0.04
+        with s.groupe(at(0.0, 0.0, z0)):
+            with _ouvre(s, -1, 0.547, ouvert, -1, 0.022):
+                _vantail_grille(s, ctx, -1, 1.085, 0.02, 1.98, 4, pointes=False, fer=fer)
+        if not ouvert:
+            # Du piton du jambage droit au montant de la porte, par le cadenas.
+            haut = _cadenas(s, 0.36, 1.12, zc, laiton, fer)
+            _chaine(s, [(0.549, 1.3, zc), (0.45, 1.22, zc), haut], fer)
+            _chaine(s, [haut, (0.33, 1.22, zc), (0.309, 1.3, z0 + 0.012)], fer)
+        else:
+            # La chaîne pend au piton, le cadenas ouvert au bout.
+            bas = 0.78
+            _chaine(s, [(0.549, 1.3, zc), (0.5, 1.05, zc), (0.47, bas + 0.08, zc)], fer)
+            _cadenas(s, 0.47, bas + 0.002, zc, laiton, fer, ouvert=True)
 
 
 # ---------------------------------------------------------------------- V11: le portillon du poste
@@ -565,60 +575,82 @@ def _barriere(s: Atelier, ctx, g, ouvert):
 
 
 # ====================================================================== V6: le raidillon raviné
-RAVIN_X, RAVIN_H = 1.5, 0.72
-RAVIN_Z = (0.95, 0.72, 0.3, -0.35, -0.95)
-RAVIN_PART = (0.0, 1.0, 0.9, 0.48, 0.0)
+# Pourquoi une tranchée en travers (x) et non une butte: l'orage a creusé le sentier, et la butte de
+# terre claire, de la même valeur que le sentier, disparaissait en niveaux de gris (revue 7, N22).
+# Une ravine se lit par son fond sombre (terre humide, luminance 0,35 contre 0,72 pour le sentier)
+# bordé de deux lèvres de terre rejetée. Le sol du lieu ne se creuse pas sous le modèle: la ravine est
+# donc un fond posé à 1,5 cm et deux lèvres de 16 cm, dont les flancs descendent au fond.
+RAVIN_X = 1.5
+# (z, hauteur, partie): partie = "sol" (lèvre ou bord), "flanc" ou "fond", qui décide de la teinte.
+RAVIN_PROFIL = (
+    (-0.95, 0.0, "sol"),
+    (-0.80, 0.16, "sol"),
+    (-0.62, 0.16, "flanc"),
+    (-0.50, 0.015, "fond"),
+    (0.50, 0.015, "flanc"),
+    (0.62, 0.17, "sol"),
+    (0.80, 0.17, "sol"),
+    (0.95, 0.0, "sol"),
+)
 
 
-def _ravin_h(x, g):
-    t = 1.0 - (x / RAVIN_X) ** 2
-    return 0.0 if t <= 0 else RAVIN_H * t ** 0.3 * (0.9 + 0.2 * math.sin(x * 4.1 + g))
-
-
-def _ravin_terre(s: Atelier, ctx, g, xs, part=1.0):
-    """Bourrelet de terre arrachée en travers du sentier (tranches selon x), front raide côté +z."""
-    terre = ctx.tons("terre_friche")
-    vive = ctx.tons("terre_billon")
+def _ravin_creux(s: Atelier, ctx, g, xs):
+    """Tronçon de ravine de xs[0] à xs[-1]: un champ de hauteurs (profil ci-dessus par tranche en x).
+    Les lèvres s'aplatissent aux bouts (le sentier de 2,2 m est large, la ravine sort de 40 cm de
+    chaque côté et finit en pente douce); le fond reste sombre jusqu'au bout. Normales vers le
+    haut partout (aucune face verticale): le coeur est loin sous le sol."""
+    lèvre = ctx.tons("terre_friche")
+    humide = ctx.tons("terre_mouillee")
     v, faces, couleurs = [], [], []
-    nz = len(RAVIN_Z)
+    nz = len(RAVIN_PROFIL)
     for i, x in enumerate(xs):
-        for j, (z, p) in enumerate(zip(RAVIN_Z, RAVIN_PART)):
-            dz = penche(g + i * 1.3 + j, 0.06) if 0 < j < nz - 1 else 0.0
-            v.append((x, _ravin_h(x, g) * p * part, z + dz))
+        p = min(1.0, (RAVIN_X - abs(x)) / 0.4 + 0.15) if abs(x) < RAVIN_X else 0.0
+        p = max(0.0, min(1.0, p))
+        for j, (z, h, _) in enumerate(RAVIN_PROFIL):
+            dz = penche(g + i * 1.3 + j, 0.04) if 0 < j < nz - 1 else 0.0
+            haut = h if h <= 0.02 else h * p * entre(0.85, 1.15, g + i * 0.7 + j)
+            v.append((x, max(haut, 0.009), z + dz))
     for i in range(len(xs) - 1):
         for j in range(nz - 1):
             a, b, c, d = i * nz + j, (i + 1) * nz + j, (i + 1) * nz + j + 1, i * nz + j + 1
             faces.append((a, b, c, d))
-            # Le front (entre le pied et la lèvre) en terre vive rayée, le dessus en terre du sentier.
-            couleurs.append(vive[0] if j == 0 else terre[j % len(terre)])
-    # Bouts: fermés par la coupe si le bourrelet ne finit pas au sol.
+            parties = (RAVIN_PROFIL[j][2], RAVIN_PROFIL[j + 1][2])
+            if "fond" in parties and "flanc" in parties or parties == ("fond", "fond"):
+                couleurs.append(ton(humide[(i + j) % 3], 0.82))
+            elif "flanc" in parties:
+                couleurs.append(humide[(i + j) % 3])
+            else:
+                couleurs.append(lèvre[(i + j) % 3])
+    # Bouts coupés net (là où la ravine rencontre les marches): une jupe verticale jusqu'au sol,
+    # sinon on voit le dessous de la nappe par le côté.
     for i in (0, len(xs) - 1):
-        if max(v[i * nz + j][1] for j in range(nz)) > 0.005:
-            faces.append(tuple(i * nz + j for j in range(nz)))
-            couleurs.append(vive[0])
-    s.morceau(v, faces, "terre", couleurs, coeur=(float(np.mean(xs)), -0.5, 0.0), lisse=True)
+        if abs(xs[i]) < RAVIN_X - 0.01:
+            k = len(v)
+            v += [(xs[i], 0.0, RAVIN_PROFIL[j][0]) for j in range(nz)]
+            for j in range(nz - 1):
+                faces.append((i * nz + j, i * nz + j + 1, k + j + 1, k + j))
+                couleurs.append(ton(humide[j % 3], 0.9))
+    s.morceau(v, faces, "terre", couleurs, coeur=(float(np.mean(xs)), -6.0, 0.0))
 
 
 def _ravin_ferme(s: Atelier, ctx, g):
-    """Le raidillon raviné: l'orage a creusé le sentier et rejeté sa terre en un bourrelet de 6 m
-    sur toute la trouée de la haie, front de terre vive de 0,7 m qui s'effrite (racines à nu,
-    mottes et cailloux à son pied)."""
-    _ravin_terre(s, ctx, g, np.linspace(-RAVIN_X, RAVIN_X, 9))
-    racine = ctx.un("ecorce_chene")
-    for k, x in enumerate((-0.75, -0.2, 0.35, 0.85)):
-        y = _ravin_h(x, g) * 0.75
-        _tige(s, [(x, y, 0.7), (x + 0.1, y - 0.12, 0.92), (x + 0.15, max(0.03, y - 0.42), 1.02)], 0.022, "bois", racine, pans=3, bouts=(False, True))
-    terre = ctx.tons("terre_billon")
-    for k, x in enumerate((-0.9, 0.05, 0.95)):
-        rr = entre(0.1, 0.17, g + k)
-        s.galet(rr, rr * 0.7, rr, at(x, 0.0, 0.86 + penche(g + k, 0.03), k), "terre" if k % 2 else "pierre", terre[k % 3] if k % 2 else ctx.un("pierre", k), g + k * 1.7, points=8, pose=0.2)
+    """Le raidillon raviné: une tranchée de 1 m de fond sombre en travers du sentier, sur 3 m, deux
+    lèvres de terre claire de chaque côté; des racines à nu pendent du flanc +z (le bas du raidillon,
+    où l'on bute) et des cailloux, que l'eau a roulés, gisent au fond."""
+    _ravin_creux(s, ctx, g, np.linspace(-RAVIN_X, RAVIN_X, 5))
+    racine = ctx.tons("ecorce_chene")
+    for k, x in enumerate((-0.9, -0.3, 0.4, 0.95)):
+        _tige(s, [(x, 0.1, 0.72), (x + 0.02, 0.1, 0.5), (x + 0.07, 0.03, 0.26)], 0.022, "bois", racine[k % 3], pans=3, bouts=(False, True))
+    for k, x in enumerate((-1.0, -0.35, 0.25, 0.8)):
+        rr = entre(0.09, 0.15, g + k)
+        s.galet(rr, rr * 0.6, rr * 0.9, at(x, 0.012, penche(g + k * 2.0, 0.25), k), "pierre", ctx.un("pierre", k), g + k * 1.7, points=8, pose=0.3)
 
 
 def _ravin_ouvert(s: Atelier, ctx, g):
-    """Trois rondins posés en marches par Basile: la terre du bourrelet reste de part et d'autre;
-    au milieu, trois marches de 7 cm calées par des piquets."""
-    _ravin_terre(s, ctx, g, np.linspace(-RAVIN_X, -0.85, 3))
-    _ravin_terre(s, ctx, g, np.linspace(0.85, RAVIN_X, 3))
+    """Trois rondins posés en marches par Basile: la ravine reste de part et d'autre; au milieu,
+    trois marches de 7 cm, calées par des piquets, montent d'un bord à l'autre."""
+    _ravin_creux(s, ctx, g, np.linspace(-RAVIN_X, -0.9, 2))
+    _ravin_creux(s, ctx, g, np.linspace(0.9, RAVIN_X, 2))
     terre = ctx.un("terre_friche", 1)
     ecorce = ctx.tons("ecorce_chene")
     coupe = ctx.tons("bois_coupe")
@@ -692,12 +724,40 @@ def _passerelle_planchee(s: Atelier, ctx, g):
     s.morceau(v, faces, "bois", couleurs, coeur=(0.0, (y0 + y1) / 2, 0.0))
 
 
+# ====================================================================== N19: le portillon de la berge du moulin
+def _portillon_moulin(s: Atelier, ctx, g, ouvert):
+    """Portillon de la berge du moulin, entre le mur du moulin et le bout de la haie: un seul vantail
+    de planches grises de 1,2 m (celui du portail de la cour, `_vantail_plein`, d'1,07 m de haut)
+    entre deux piliers de moellons de 0,3 m et 1,45 m: 1,8 m en tout, contre 4 m pour le portail
+    de la cour (le même modèle posé dans 2,4 m de passage faisait traverser la haie, revue 7 N19).
+    Même famille de matériaux que `gate-padlocked`: moellon clair, bois gris, fer et laiton. Fermé
+    d'une chaîne et d'un cadenas côté +z, du piton du pilier de droite au vantail. Ouvert: rabattu
+    vers -z (le pré, côté berge), contre le pilier de gauche; la chaîne pend au pilier de droite."""
+    pierre = ctx.tons("pierre_claire")
+    fer = ctx.un("fer")
+    laiton = ctx.un("laiton")
+    xp, cote, h = 0.755, 0.3, 1.45
+    charniere = xp - cote / 2 - 0.005
+    for sgn in (-1, 1):
+        _poteau(s, sgn * xp, 0.0, cote, h, "moellon", pierre[sgn > 0], dessus=ctx.un("pierre_dessus"))
+    with _ouvre(s, -1, charniere, ouvert, -1, 0.025):
+        _vantail_plein(s, ctx, -1, 2 * charniere - 0.01, 0.08, 1.15)
+    if not ouvert:
+        haut = _cadenas(s, 0.42, 0.8, 0.085, laiton, fer)
+        _chaine(s, [(charniere - 0.004, 0.98, 0.03), (0.52, 0.92, 0.06), haut], fer)
+        _chaine(s, [haut, (0.38, 0.93, 0.07), (0.34, 0.95, 0.058)], fer)
+    else:
+        _chaine(s, [(charniere - 0.004, 0.98, 0.03), (charniere - 0.014, 0.82, 0.035), (charniere - 0.014, 0.66, 0.035)], fer)
+        _cadenas(s, charniere - 0.014, 0.58, 0.035, laiton, fer, ouvert=True)
+
+
 # ====================================================================== famille
 SORTES = {
     "willow-fallen": (_saule_ferme, _saule_ouvert),
     "brambles-wall": (_ronces_ferme, _ronces_ouvert),
     "ash-trunks-fallen": (_frenes_ferme, _frenes_ouvert),
     "ford-stones-missing": (_gue_ferme, _gue_ouvert),
+    "wicket-mill": (lambda s, c, g: _portillon_moulin(s, c, g, False), lambda s, c, g: _portillon_moulin(s, c, g, True)),
     "gate-padlocked": (lambda s, c, g: _portail_moulin(s, c, g, False), lambda s, c, g: _portail_moulin(s, c, g, True)),
     "forest-barrier": (lambda s, c, g: _barriere(s, c, g, False), lambda s, c, g: _barriere(s, c, g, True)),
     "gully-washout": (_ravin_ferme, _ravin_ouvert),

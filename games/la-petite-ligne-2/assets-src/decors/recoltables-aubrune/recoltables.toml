@@ -276,6 +276,8 @@ pensee = ["#5E3F86", "#E8C24A"]
 giroflee = ["#B5523A", "#C98A3A", "#A8452F"]
 bleuet = ["#4F7CC4", "#5E8BD0"]
 feuille_grise = ["#8FA58A", "#7F9A7E", "#A0B49A"]
+# Saule (verrou N25, revue 7): vert tendre et jaune, assez écarté du gris-vert du rocher mousseux.
+feuille_saule = ["#9CC468", "#8DB95C", "#ABD076"]
 tournesol = ["#E8B832", "#F0C445"]
 coeur_tournesol = ["#5A3A22"]
 nigelle = ["#7FA6DE", "#6F98D4"]
@@ -2348,7 +2350,7 @@ pourquoi = "trappe à sacs du grenier du moulin: trou de 0,66 m cerné d'un chev
 id = "willow-fallen"
 famille = "verrou"
 graine = 3101
-pourquoi = "V1, chemin de la Berge: chemin de 4 m entre la haie et la berge; emprise du verrou 5 x 1 m. Vieux saule têtard tombé de la berge en travers: motte de racines dressée côté rivière (-x), fût gris de 0,8 m couché, tête noueuse et gerbe de rejets feuillés jusqu'à 1,9 m côté haie (+x)"
+pourquoi = "V1, chemin de la Berge: chemin de 4 m entre la haie et la berge; emprise du verrou 5 x 1 m. Vieux saule têtard tombé de la berge en travers: motte de racines dressée côté rivière (-x), fût gris de 0,8 m couché, tête noueuse côté haie (+x) sous une couronne de saule vert tendre (trois masses étagées jusqu'à 1,5 m et huit rideaux de feuilles tombant jusqu'au sol: ce qui la distingue d'un rocher)"
 pourquoi_ouvert = "débité par Achille: la motte et une souche sciée restent au bord de l'eau, trois billes rangées côté rivière, les osiers fagotés côté haie"
 
 [[modeles]]
@@ -2369,15 +2371,22 @@ pourquoi_ouvert = "débités à la hache améliorée: six billes de 1,8 m en pyr
 id = "ford-stones-missing"
 famille = "verrou"
 graine = 3107
-pourquoi = "V3, le gué: route de 5 m; emprise 5 x 7 m (tout le gué, où le sol ne dessine plus les dalles). Les dalles du gué de part et d'autre (dessus à +0,13 au-dessus du lit) et le manque au milieu: eau vive de 5 x 1,2 m, crêtes d'écume, deux dalles arrachées de chant. Origine au fond du lit"
-pourquoi_ouvert = "le gué refait: les mêmes dalles et, au milieu, les trois dalles de pierre fraîche remises par Paulin"
+pourquoi = "V3, le gué: route de 5 m; emprise 5 x 7 m (tout le gué, où le sol ne dessine plus les dalles mais garde l'eau et le lit). Origine au fond du lit. Une file de neuf pierres plates irrégulières dans l'axe du passage (z, pas de 0,8 m, dessus à +0,13), séparées par l'eau; les trois du milieu manquent: 2,6 m d'eau vive à franchir. Rien d'opaque entre les pierres"
+pourquoi_ouvert = "le gué refait: les neuf pierres, les trois remises par Paulin d'un ton plus clair au plus (x 1,06) que les autres"
 
 [[modeles]]
 id = "gate-padlocked"
 famille = "verrou"
 graine = 3109
 pourquoi = "V4, portail de la cour du moulin et portillon de la berge (deux pieds): emprise 4 x 1 m chacun. Deux piliers de moellons de 0,4 m et 2 m, deux vantaux de planches de 1,6 m; chaîne et gros cadenas de laiton au milieu, vers +z (où l'on bute)"
-pourquoi_ouvert = "ouvert par Berthe: vantaux rabattus vers -z contre les piliers, la chaîne pend au vantail de droite"
+pourquoi_ouvert = "ouvert par Berthe: les deux vantaux rabattus du même côté (-z) contre les piliers, la chaîne pend au vantail de droite"
+
+[[modeles]]
+id = "wicket-mill"
+famille = "verrou"
+graine = 3125
+pourquoi = "N19 (revue 7), portillon de la berge du moulin, entre le mur du moulin et le bout de la haie: emprise 2 x 1 m. Un seul vantail de planches grises de 1,2 m entre deux piliers de moellons de 0,3 m (1,8 m en tout), cadenassé comme le portail de la cour (même famille: moellon clair, bois gris, fer, laiton): chaîne et cadenas vers +z"
+pourquoi_ouvert = "ouvert: vantail rabattu vers -z (côté berge) contre le pilier de gauche, la chaîne pend au pilier de droite, cadenas ouvert au bout"
 
 [[modeles]]
 id = "forest-barrier"
@@ -2390,8 +2399,8 @@ pourquoi_ouvert = "perche levée à 76 degrés (jusqu'à 4,4 m), l'écriteau dé
 id = "gully-washout"
 famille = "verrou"
 graine = 3113
-pourquoi = "V6, raidillon du ru: sentier de 2,2 m; emprise 3 x 2 m. L'orage a raviné le sentier: bourrelet de terre de 3 m sur 1,9 m, front de terre vive de 0,7 m tourné vers +z (le bas du raidillon), racines à nu, mottes et cailloux au pied"
-pourquoi_ouvert = "trois rondins posés en marches par Basile au milieu (1,6 m, marches de 7 cm calées par des piquets), la terre arrachée reste de part et d'autre"
+pourquoi = "V6, raidillon du ru: sentier de 2,2 m; emprise 3 x 2 m. L'orage a creusé le sentier: une ravine de 1 m en travers sur 3 m, fond de terre humide sombre (lisible en niveaux de gris contre le sentier clair), lèvres de terre rejetée de 16 cm, racines à nu pendues au flanc +z (le bas du raidillon) et cailloux roulés au fond"
+pourquoi_ouvert = "trois rondins posés en marches par Basile au milieu (1,7 m, marches de 7 cm calées par des piquets), la ravine reste de part et d'autre"
 
 [[modeles]]
 id = "cemetery-gate-locked"
@@ -2418,8 +2427,8 @@ pourquoi_ouvert = "le tablier refait avec les planches de la ferme: plancher de 
 id = "stair-door-chained"
 famille = "verrou"
 graine = 3121
-pourquoi = "V10, tête de l'escalier de service du tunnel: passage de 3 m entre les fourrés; emprise 3 x 1 m. Mur de moellons de 3 m sur 2,4 m, porte à barreaux de 1,1 x 2 m; la chaîne et le cadenas sont de l'autre côté (-z), visibles entre les barreaux, hors d'atteinte; plaque émaillée à trois marches au-dessus de la porte"
-pourquoi_ouvert = "ouverte depuis le tunnel: porte rabattue vers -z, la chaîne pend au piton du jambage, cadenas ouvert au bout"
+pourquoi = "V10, tête de l'escalier de service du tunnel: passage de 3 m entre les fourrés; emprise 3 x 1 m. Édicule de pierre de 3 m de large et 1,5 m de profondeur (de -0,75 à +0,75: le test de calage veut le modèle centré sur son emprise, 25 cm de sortie au plus), couvert d'un toit de tuiles à une pente (2,5 à 2,9 m, bas côté façade); façade à deux jambages et linteau, porte à barreaux de 1,1 x 2 m, chaîne et cadenas côté +z, plaque émaillée à trois marches au-dessus de la porte. On ne la contourne plus: les murs ferment les trois côtés"
+pourquoi_ouvert = "ouverte depuis le tunnel: porte rabattue vers -z à l'intérieur de l'édicule, la chaîne pend au piton du jambage, cadenas ouvert au bout"
 
 [[modeles]]
 id = "wicket-latched"
