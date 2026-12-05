@@ -13,6 +13,9 @@ import { createSim } from '../../src/simulation/noyau/pas';
 import type { WorldState } from '../../src/etat/monde';
 import { markLookRevealed } from '../../src/simulation/regles/apparence';
 import { remember } from '../../src/simulation/regles/memoire';
+import { giveEntry } from '../../src/simulation/regles/recompenses';
+import { obtainedKey, orderView } from '../../src/simulation/commandes/lecture';
+import { calendarOf } from '../../src/simulation/monde/calendrier';
 import { equipBag } from '../../src/simulation/sac/actions';
 import { addItem } from '../../src/simulation/sac/inventaire';
 import { FIXTURES } from './serveur';
@@ -232,4 +235,108 @@ it('fabrique la sauvegarde « aubrune-recette » (briques, salle restaurée, dev
   wait(sim, 1);
   expect(sim.world.common.day).toBe(15);
   write('aubrune-ete', 'Aubrune, premier jour de l’été', sim.world);
+});
+
+it('fabrique la sauvegarde « aubrune-cuisine-faite » (recette, cuisine montée, devis de la salle d’eau, matériaux et savon)', () => {
+  // Parcours de la salle d'eau (`tests/e2e/salle-d-eau.spec.ts`): monter la cuisine au chantier
+  // prend trois minutes en rendu logiciel (`maison.spec.ts` le joue), la salle d'eau est le sujet
+  // ici. Partie « recette » où la cuisine est faite comme le moteur la fait (pièce restaurée et
+  // fait retenu), le devis de Basile donné (`aubrune.maison.salle-d-eau`), 120 € au coffre commun,
+  // de quoi la bâtir (2 planches, 6 pierres) et un savon parfumé pour la douche.
+  const raw = JSON.parse(readFileSync(join(FIXTURES, 'aubrune-recette.json'), 'utf8')) as {
+    data: string;
+  };
+  const world = JSON.parse(raw.data) as WorldState;
+  const sim = createSim(aubruneContent(), world);
+  const ctx = contextOf(sim);
+  const kitchen = world.places.aubrune?.housing?.['maison-du-garde']?.rooms.cuisine;
+  if (kitchen === undefined) throw new Error('cuisine absente de la maison');
+  kitchen.state = 'restored';
+  remember(ctx, 'aubrune.maison-du-garde.cuisine', 'restored', 'duo');
+  remember(ctx, 'aubrune.maison.salle-d-eau', true, 'duo');
+  world.common.chest = 12_000;
+  const [a] = world.players;
+  expect(addItem(sim.content, a, 'planche', 2)).toBe(0);
+  expect(addItem(sim.content, a, 'pierre', 6)).toBe(0);
+  expect(addItem(sim.content, a, 'savon-parfume', 1)).toBe(0);
+  wait(sim, 0.2);
+  write('aubrune-cuisine-faite', 'Aubrune, cuisine faite', world);
+});
+
+it('fabrique la sauvegarde « aubrune-canne » (recette, l’hôte a la canne en main et deux goujons)', () => {
+  // Parcours de la pêche à deux (`tests/e2e/peche-a-deux.spec.ts`): la canne est choisie dans la
+  // barre (case 1) et deux goujons, l'appât de la Baronne, sont dans le sac, comme après la
+  // quête d'Achille; le parcours joue la pêche elle-même.
+  const raw = JSON.parse(readFileSync(join(FIXTURES, 'aubrune-recette.json'), 'utf8')) as {
+    data: string;
+  };
+  const world = JSON.parse(raw.data) as WorldState;
+  const sim = createSim(aubruneContent(), world);
+  const [a] = world.players;
+  const moved = a.toolbar[0] ?? null;
+  a.toolbar[0] = { item: 'canne', count: 1 };
+  a.selected = 0;
+  if (moved !== null) expect(addItem(sim.content, a, moved.item, moved.count)).toBe(0);
+  expect(addItem(sim.content, a, 'goujon', 2)).toBe(0);
+  wait(sim, 0.2);
+  write('aubrune-canne', 'Aubrune, la canne en main', world);
+});
+
+it('fabrique la sauvegarde « aubrune-musique » (recette, un cornet par joueur, deux airs appris)', () => {
+  // Parcours de la musique à deux (`tests/e2e/musique-a-deux.spec.ts`): chacun a un cornet en
+  // main (case 1), le duo connaît « Canon de la répétition » et « Marche de la halte » (comme
+  // après la collecte d'airs); le parcours joue l'air lui-même sur l'estrade de la fanfare.
+  const raw = JSON.parse(readFileSync(join(FIXTURES, 'aubrune-recette.json'), 'utf8')) as {
+    data: string;
+  };
+  const world = JSON.parse(raw.data) as WorldState;
+  const sim = createSim(aubruneContent(), world);
+  for (const player of world.players) {
+    const moved = player.toolbar[0] ?? null;
+    player.toolbar[0] = { item: 'cornet', count: 1 };
+    player.selected = 0;
+    if (moved !== null) expect(addItem(sim.content, player, moved.item, moved.count)).toBe(0);
+  }
+  giveEntry(contextOf(sim), 0, 'air-canon-de-la-repetition');
+  giveEntry(contextOf(sim), 0, 'air-marche-de-la-halte');
+  wait(sim, 0.2);
+  write('aubrune-musique', 'Aubrune, les cornets', world);
+});
+
+it('fabrique la sauvegarde « aubrune-samedi » (recette, un samedi à 10 h 30, commande tirée, de quoi la livrer)', () => {
+  // Parcours de la commande du samedi (`tests/e2e/commande-du-samedi.spec.ts`): la partie
+  // « recette » un samedi à 10 h 30 (Rosalie est au quai de 10 h 04 à 14 h 40), le duo sachant
+  // produire de quoi remplir une commande (faits `objets.obtenu`, comme au milieu de l'histoire),
+  // la commande de la semaine déjà tirée par le moteur, et dans le sac de l'hôte exactement ce
+  // qu'elle demande: le parcours joue la livraison elle-même.
+  const raw = JSON.parse(readFileSync(join(FIXTURES, 'aubrune-recette.json'), 'utf8')) as {
+    data: string;
+  };
+  const world = JSON.parse(raw.data) as WorldState;
+  const content = aubruneContent();
+  const sim = createSim(content, world);
+  const ctx = contextOf(sim);
+  for (const item of [
+    'radis',
+    'carotte',
+    'oeuf',
+    'buche',
+    'pierre',
+    'goujon',
+    'perche',
+    'omelette',
+  ])
+    remember(ctx, obtainedKey(item), true, 'duo');
+  let day = 2;
+  while (calendarOf(content, day).weekday !== 'saturday') day++;
+  world.common.day = day;
+  world.minutes = 630;
+  wait(sim, 1.1);
+  const view = orderView(content, world, 'aubrune');
+  if (view === null) throw new Error('commande non tirée');
+  const host = world.players[0];
+  for (const line of view.lines) expect(addItem(content, host, line.item, line.asked)).toBe(0);
+  // Les deux devant le quai, loin de Rosalie: le parcours les place.
+  wait(sim, 0.2);
+  write('aubrune-samedi', 'Aubrune, samedi 10 h 30', world);
 });
