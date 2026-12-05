@@ -2318,7 +2318,7 @@ famille = "mobilier"
 sorte = "tremie-du-moulin"
 graine = 2501
 budget = 400
-pourquoi = "trémie du grenier du moulin: pyramide renversée de planches de 0,92 m, bord à 1,16 m (on y vide un sac), blé au ras, sur la ceinture d'un bâti de quatre pieds; goulotte de planches vers le coin nord-est, qui entre dans le plancher par un chevêtre et descend aux meules"
+pourquoi = "trémie du grenier du moulin (revue n° 5, N6): caisson de planches de 0,7 m de côté et de 0,5 m de bord, sans pieds, calé dans l'angle nord-est de la case; son entonnoir de planches plonge dans un trou sombre du plancher (le grain descend aux meules d'en bas), blé en cuvette au ras; un sac de toile ouvert, appuyé contre le flanc ouest"
 
 [[modeles]]
 id = "sack-trapdoor"

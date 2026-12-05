@@ -223,7 +223,9 @@ def _coursier_encastre(s: Atelier, ctx):
         boite(s, XV + 0.031, XV + 0.045, y, y + 0.06, za + 0.02, zb - 0.02, "metal", fer[0], tremble=0.0, sans="")
     # Chapeau en deux moises posées sur les poteaux, la fente de la crémaillère entre elles.
     zc = -0.16  # crémaillère, entre les aubes (z <= -0,29) et le poteau sud
-    for z0, z1 in ((zn0, zc - 0.025), (zc + 0.025, zs1)):
+    # Revue n° 5, N11: le chapeau dépasse de 20 cm la joue côté sud, hors de l'ombre de la roue
+    # (à la caméra du jeu la vanne n'était qu'un poteau noir); il porte au-dessus de la joue.
+    for z0, z1 in ((zn0, zc - 0.025), (zc + 0.025, zs1 + 0.20)):
         boite(s, XV - 0.08, XV + 0.08, 0.862, 0.96, z0, z1, "bois", bois[0], tremble=0.0, sans="", dessus=clair)
     # Crémaillère: barre de chêne du haut de la vanne jusque dans la colonne de manoeuvre.
     boite(s, XV - 0.02, XV + 0.02, 0.81, 1.30, zc - 0.02, zc + 0.02, "bois", bois[1], tremble=0.0, sans="")
