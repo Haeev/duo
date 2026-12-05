@@ -170,19 +170,17 @@ function emberLamp(
   volume: SceneVolume,
   options: PlaceLightOptions,
 ): Lamp | null {
-  const materials = manifest.materials;
-  const burns =
-    materials !== undefined &&
-    Object.keys(model.trianglesParMateriau ?? {}).some((name) => materials[name]?.kind === 'ember');
-  if (!burns) return null;
+  if (!burnsEmbers(model, manifest)) return null;
   const s = INK_SETTINGS.emberLamp;
   const scale = volume.scale ?? 1;
-  // Sans verre: le feu du modèle garde son propre allumage, la lampe ne pose que sa flaque.
+  // Son verre (mode `INNER_SCALED`, `Lamp.embers`) ne porte que la part de la braise: le feu
+  // du modèle garde l'allumage de l'ambiance, sauf un foyer couvert (`roomHearth`).
   const rest: PlaceLightOptions = {
     ...(options.outdoor === undefined ? {} : { outdoor: options.outdoor }),
     ...(options.hosts === undefined ? {} : { hosts: options.hosts }),
+    ...(options.glassOf === undefined ? {} : { glassOf: options.glassOf }),
   };
-  return modelLamp(
+  const lamp = modelLamp(
     id,
     {
       at: [0, Math.min(s.maxHeight, model.size.h * s.heightShare), (model.size.d / 2) * s.forward],
@@ -199,5 +197,18 @@ function emberLamp(
     },
     rest,
     model.family,
+  );
+  return { ...lamp, embers: true };
+}
+
+/** Un matériau du modèle est-il une braise (`ember` au manifeste) ? */
+export function burnsEmbers(
+  model: DecorManifest['models'][string],
+  manifest: DecorManifest = DECOR_MANIFEST,
+): boolean {
+  const materials = manifest.materials;
+  return (
+    materials !== undefined &&
+    Object.keys(model.trianglesParMateriau ?? {}).some((name) => materials[name]?.kind === 'ember')
   );
 }

@@ -222,6 +222,14 @@ export const INK_SETTINGS = {
     attachReach: 0.35,
     /** Hauteur où commence l'étage d'un bâtiment à plusieurs niveaux (m au-dessus de son pied). */
     upperFrom: 2.7,
+    /**
+     * Foyer couvert (revue n° 5, N7): un bâtiment dont la fiche allume un foyer (`lumieres.activites`)
+     * garde ses braises sous la cendre quand personne n'y travaille, la nuit comme à la pause; sa
+     * part ne descend pas sous `hearthBanked`. Une seule horloge pour la baie vue de la rue et pour
+     * le foyer vu de l'intérieur (`hearthGoal`, `roomHearth`). Un bâtiment éteint (état `eteint`)
+     * n'a plus de feu du tout.
+     */
+    hearthBanked: 0.2,
   },
 
   /**
@@ -674,12 +682,29 @@ export const INK_SETTINGS = {
       shadowKeep: 0.3,
       /** Hauteur des flammes au-dessus du point du foyer (m): d'où partent les ombres des masses. */
       flameAbove: 0.6,
+      /**
+       * Tache de soleil sur le sol de la baie et de l'atelier (revue n° 5, N8: la caméra du jeu,
+       * qui plonge, ne voit que ce sol): `recess`, creux du modèle entre le nu extérieur du mur et
+       * le fond de baie (m); `gain`, part du ton clair de l'ambiance reçue dans la tache.
+       */
+      sun: { recess: 0.1, gain: 1 },
     },
     /**
      * Flaque posée devant la baie d'un foyer (`lumieres.flaque` de la fiche): part de sa force en
      * plein jour (le soleil l'écrase), pleine quand les lampes du soir atteignent `full`.
      */
-    hearthPool: { day: 0.4, full: 0.4 },
+    hearthPool: {
+      day: 0.4,
+      full: 0.4,
+      /**
+       * Flaque du foyer couvert (`buildingLights.hearthBanked`), revue n° 5, N7: rayon de la lampe
+       * (m; posée à 1 m de haut et 40 cm dans la baie, elle mord environ 1,5 m de pavé devant le
+       * seuil) et force gardée (la braise seule ne la rendrait pas lisible). Au travail: le rayon
+       * de la fiche (`lumieres.flaque.rayon`) et la pleine force.
+       */
+      bankedRadius: 2.1,
+      bankedPower: 0.75,
+    },
     /**
      * Lampe portée par un objet à flamme, par famille de modèle: `flicker`, part de l'intensité qui
      * vacille (la flaque respire aussi un peu: 40 % de cette part sur son rayon); `day`: le feu

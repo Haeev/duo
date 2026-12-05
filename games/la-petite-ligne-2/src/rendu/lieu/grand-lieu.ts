@@ -37,6 +37,7 @@ import { modelLamp, type PlaceLights } from '../encre/lumieres';
 import { SHADOW_ONLY } from '../encre/ombres';
 import {
   INK_INNER,
+  INNER_SCALED,
   type InkHearth,
   type InkInner,
   type Lamp,
@@ -55,7 +56,15 @@ import {
 import { RENDER_SETTINGS } from '../reglages';
 import { ResourceTracker } from '../ressources';
 import { DECOR_MANIFEST } from './decors-manifeste';
-import { type BuildingLight, gameLightSheets, type HearthLamp, hearthLamp } from './eclairage';
+import {
+  type BuildingLight,
+  gameLightSheets,
+  type HearthLamp,
+  hearthGoal,
+  hearthLamp,
+  hearthPoolLook,
+  type LightSheet,
+} from './eclairage';
 import { type Footprint, KeepOut } from './emprises';
 import { type LandmarkPose, landmarkPoses, layRuns, sortAvailable } from './files';
 import { layTrackBeds } from './lits-de-voie';
@@ -169,6 +178,11 @@ interface RoomView {
   readonly lights: PlaceLights;
   /** Aucune fenêtre (cave): il y fait nuit à toute heure, lampes allumées. */
   readonly blind: boolean;
+  /**
+   * Lumière propre de ses murs (mode `INNER_SCALED`): y, part de ses appliques; leurs globes
+   * s'éteignent avec elles (revue n° 5, N9).
+   */
+  readonly inner: InkInner;
 }
 
 const corner = new Vector3();
@@ -210,6 +224,8 @@ interface LitBuilding {
   dark: boolean;
   /** Flaques de son foyer (`lumieres.flaque` de la fiche): elles suivent `hearth`. */
   readonly pools: readonly HearthLamp[];
+  /** Sa fiche (foyer qui couve la nuit: `hearthGoal`). */
+  readonly sheet: LightSheet | undefined;
 }
 
 /** Ouvertures du manifeste, du repère du bâtiment à celui du lieu. */
@@ -420,6 +436,7 @@ export class TiledPlace {
               z: bay.z,
               halfWidth: bay.width / 2,
               sill: bay.sill,
+              height: bay.height,
             };
           this.lit.set(shape.id, {
             inner,
@@ -431,6 +448,7 @@ export class TiledPlace {
             state: null,
             dark: false,
             pools,
+            sheet: sheets?.get(shape.id),
           });
         }
         buildings.set(tile, kept);
@@ -670,9 +688,12 @@ export class TiledPlace {
     const shell = add(built.shell, 'coque');
     shell.castShadow = true;
     shell.userData[SHADOW_ONLY] = true;
+    const inner: InkInner = new Vector4(INNER_SCALED, 1, 0, 1);
     const walls = built.walls.map((wall) => {
       const full = add(wall.full, `mur-${wall.side}`);
       const stub = add(wall.stub, `mur-coupe-${wall.side}`);
+      full.userData[INK_INNER] = inner;
+      stub.userData[INK_INNER] = inner;
       stub.visible = false;
       return { nx: wall.nx, nz: wall.nz, full, stub, front: false };
     });
@@ -683,6 +704,7 @@ export class TiledPlace {
       walls,
       lights: { lamps: plan.lamps, windows: [] },
       blind: plan.walls.every((wall) => wall.openings.every((o) => o.kind !== 'window')),
+      inner,
     };
     this.roomViews.set(room.id, view);
     return view;
@@ -944,9 +966,18 @@ export class TiledPlace {
       const { inner } = entry;
       inner.y = toward(inner.y, goal.ground);
       inner.z = toward(inner.z, goal.upper);
-      entry.hearth.value = toward(entry.hearth.value, goal.hearth ?? 0);
-      for (const w of entry.windows) w.power = w.hearth === true ? entry.hearth.value : inner.y;
-      for (const pool of entry.pools) pool.share = entry.hearth.value;
+      // Une seule horloge du feu, dedans et dehors: travail au foyer, sinon braise couverte.
+      const hearth = toward(
+        entry.hearth.value,
+        hearthGoal(targets.get(id), entry.sheet, entry.dark),
+      );
+      entry.hearth.value = hearth;
+      for (const w of entry.windows) w.power = w.hearth === true ? hearth : inner.y;
+      for (const pool of entry.pools) {
+        const look = hearthPoolLook(hearth, pool.full);
+        pool.share = look.share;
+        pool.radius = look.radius;
+      }
     }
   }
 
@@ -1024,6 +1055,12 @@ export class TiledPlace {
   }
 
   /** Part éclairée du rez-de-chaussée d'un bâtiment (lanterne de sa porte); inconnu: 1. */
+  /** Part d'allumage des appliques de la pièce `room` (0: éteintes), portée par leurs globes. */
+  lightRoomWalls(room: string, share: number): void {
+    const view = this.roomViews.get(room);
+    if (view !== undefined) view.inner.y = share;
+  }
+
   buildingShare(id: string): number {
     return this.lit.get(id)?.inner.y ?? 1;
   }
