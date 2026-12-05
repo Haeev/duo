@@ -136,8 +136,8 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 7 | 0 |
 | `tonneau-des-quilles` | Tonneau des quilles | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | skittles | 1 | 0 |
 | `tonnelet` | Tonnelet | appoint | 0,48 x 0,49 x 0,46 | 1 x 1 | - | 16 | 0 |
-| `ardoise-a-craie` | Ardoise à craie | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 3 | 0 |
-| `ardoise-de-boutique` | Ardoise de boutique | panneau | 0,55 x 0,62 x 0,93 | 1 x 1 | - | 6 | 1 |
+| `ardoise-a-craie` | Ardoise à craie | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 2 | 0 |
+| `ardoise-de-boutique` | Ardoise de boutique | panneau | 0,55 x 0,62 x 0,93 | 1 x 1 | - | 7 | 1 |
 | `ardoise-de-chantier` | Ardoise de chantier | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | worksite | 7 | 0 |
 | `panneau-d-affichage` | Panneau d'affichage | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 2 | 0 |
 | `trophee-tenues` | Mannequin de couture | panneau | 0,5 x 0,5 x 1,6 | 1 x 1 | - | 0 | 0 |

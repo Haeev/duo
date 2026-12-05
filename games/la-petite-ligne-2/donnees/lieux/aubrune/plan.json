@@ -6711,18 +6711,6 @@
       "fete": "soupe"
     },
     {
-      "id": "cafe-ardoise",
-      "type": "ardoise-a-craie",
-      "modele": "chalk-board",
-      "x": 249.5,
-      "y": 111.5,
-      "rotation": 2,
-      "pourquoi": "l'ardoise du plat du jour, sur l'herbe en face du café, au bout ouest de la terrasse, face au nord: on la lit depuis la Grand-Route et depuis la porte du café; hors de la piste (elle s'arrête à x 250,2) et de l'élan des joueurs (à l'est); la façade du café est bordée par la route où rien de solide ne peut se poser",
-      "regarde": null,
-      "acte": 1,
-      "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }]
-    },
-    {
       "id": "tableau-horaires",
       "type": "ardoise-a-craie",
       "modele": "chalk-board",
@@ -8050,6 +8038,18 @@
       "regarde": null,
       "acte": 3,
       "when": [{ "type": "remembered", "key": "aubrune.decor.gue-refait", "equals": true }]
+    },
+    {
+      "id": "ardoise-cafe",
+      "type": "ardoise-de-boutique",
+      "modele": "shop-slate",
+      "x": 249.5,
+      "y": 111.5,
+      "rotation": 3,
+      "pourquoi": "l'ardoise du besoin du jour de Colette (ce qu'elle rachète pour son plat), reprise de l'ancienne ardoise du plat du jour: au bout ouest de la terrasse, sur l'herbe, sur la case 249 entière, tournée à l'ouest vers la Grand-Route; la façade du café est bordée par la route, où rien de solide ne peut se poser, et la caméra du jeu, au sud-ouest, lit cette face; hors de la piste et de l'élan des quilles",
+      "regarde": null,
+      "acte": 1,
+      "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }]
     },
     {
       "id": "panneau-commande",

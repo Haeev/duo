@@ -2870,15 +2870,6 @@
       "pourquoi": "l'ardoise du palmarès, au coin nord-est de la place, face au sud: on la lit depuis le carrefour"
     },
     {
-      "id": "cafe-ardoise",
-      "type": "ardoise-a-craie",
-      "x": 249.5,
-      "y": 111.5,
-      "rotation": 2,
-      "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }],
-      "pourquoi": "l'ardoise du plat du jour, sur l'herbe en face du café, au bout ouest de la terrasse, face au nord: on la lit depuis la Grand-Route et depuis la porte du café; hors de la piste (elle s'arrête à x 250,2) et de l'élan des joueurs (à l'est); la façade du café est bordée par la route où rien de solide ne peut se poser"
-    },
-    {
       "id": "tableau-horaires",
       "type": "ardoise-a-craie",
       "x": 208.5,
@@ -3881,6 +3872,16 @@
       "when": [{ "type": "remembered", "key": "aubrune.decor.gue-refait", "equals": true }],
       "pourquoi": "l'ardoise du besoin du jour de Margot, dans la cour au pied de la façade sud du logis, à l'est de la porte et à 1 m de son dégagement: face à l'ouest, tournée vers la porte; posée quand les Delmas habitent la ferme",
       "shop": "cour-des-delmas"
+    },
+    {
+      "id": "ardoise-cafe",
+      "type": "ardoise-de-boutique",
+      "x": 249.5,
+      "y": 111.5,
+      "rotation": 3,
+      "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }],
+      "pourquoi": "l'ardoise du besoin du jour de Colette (ce qu'elle rachète pour son plat), reprise de l'ancienne ardoise du plat du jour: au bout ouest de la terrasse, sur l'herbe, sur la case 249 entière, tournée à l'ouest vers la Grand-Route; la façade du café est bordée par la route, où rien de solide ne peut se poser, et la caméra du jeu, au sud-ouest, lit cette face; hors de la piste et de l'élan des quilles",
+      "shop": "cafe-de-la-halte"
     },
     {
       "id": "panneau-commande",
