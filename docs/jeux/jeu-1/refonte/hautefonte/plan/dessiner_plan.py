@@ -294,7 +294,8 @@ ILOTS = [
 REPERES = [
     ('siege', 'Hôtel de la Compagnie (siège)', (8, 281, 37, 39), 10, (40, 320), 'gare',
      'cour intérieure de 13 x 15 m (puits de lumière) au centre du bloc'),
-    ('hall', 'Gare Centrale: hall et consigne', (96, 316, 60, 28), None, (121, 344), 'gare', 'hall sous verrière'),
+    ('hall', 'Gare Centrale: bâtiment des voyageurs et salle des pas perdus', (96, 316, 60, 28), None, (121, 344), 'gare',
+     'bâtiment des voyageurs en deux ailes autour du porche, salle des pas perdus sous la verrière derrière (GARE_AILES)'),
     ('objets-trouves', 'objets trouvés', (156, 316, 10, 10), 1, (161, 316), 'gare', None),
     ('horloge', "tour de l'Horloge", (156, 326, 10, 18), None, None, 'gare', None),
     ('brasserie', 'Brasserie du Terminus', (146, 356, 30, 28), 6, (146, 370), 'gare', None),
@@ -332,6 +333,29 @@ REPERES = [
 REPERES_DANS_ILOT = {'cite', 'brasserie', 'hotel-voyageurs', 'maison-tramways', 'halles', 'galtier', 'puces',
                      'saint-vallier', 'bains', 'ecole', 'friterie', 'commissariat', 'imprimerie', 'passementerie',
                      'ecluse', 'bazar', 'belair', 'cabaret', 'corbiere', 'lamy', 'edith'}
+
+# La Gare Centrale en bâtiment (H0g, 2026-12-05): le repère « hall » ci-dessus garde l'emprise de toute la gare
+# côté place. Dedans, le bâtiment des voyageurs est adossé au quai 9 (y 316 à 330): deux ailes de pierre grise de
+# 14 m (corps de 14 m au plus, I1) autour d'un porche de 8 m dans l'axe de la rue de la Lampisterie; devant lui, un
+# parvis de 14 m (y 330 à 344) prolonge la place. Pourquoi adossé au quai et pas au bord de la place: le parvis
+# garde ouverte la diagonale des employés, de la rue de la Compagnie à la rue de l'Horloge, qui fonde les horaires
+# de la section 11 (siège à l'arrêt: 189 m); un bâtiment au bord de la place l'allongeait de 8 à 18 m et faisait
+# manquer leur tram à Valcourt et au voleur. On traverse le bâtiment par le porche (le vestibule et la salle des pas
+# perdus, sous la verrière): une porte d'intérieur ne ferait pas un passage. Le bâtiment cache 8 m du quai 9 à la
+# caméra, comme la verrière de 22 m qu'il remplace (porte de la consigne, section 9).
+GARE_PARVIS = (96, 330, 60, 14)
+GARE_PORCHE = (117, 316, 8, 14)
+GARE_AILES = [  # id, nom, emprise, porte (face sud, sur le parvis), nœud du prototype, qui, raison
+    ('gare-aile-ouest', 'la Gare Centrale, aile ouest (salle des bagages, consigne)', (96, 316, 21, 14), (106, 330),
+     'hall-ouest', 'Compagnie (bagages et consigne)',
+     "l'aile ouest du bâtiment des voyageurs garde la salle des bagages: sa porte s'ouvre sur le parvis, au coin "
+     "de la rue de la Compagnie où les fiacres déposent les malles; le guichet de la consigne ouvre au nord, sur la "
+     "tête du quai 9 (« derrière la consigne », le quai 9 bis)"),
+    ('gare-aile-est', "la Gare Centrale, aile est (guichets des billets, salle d'attente)", (125, 316, 31, 14), (141, 330),
+     'parvis-e', "Compagnie (guichets, salle d'attente)",
+     "l'aile est porte les guichets et la salle d'attente, entre le porche et la tour de l'Horloge qui la termine à "
+     "l'angle nord-est de la place; sa porte regarde le parvis (sud), donc la caméra"),
+]
 
 # ---------------------------------------------------------------------------
 # 4. Le tramway: tracés (x, y, z), arrêts, ouvrages
@@ -470,9 +494,9 @@ HALAGE = [
 N = {
     # Gare
     'autorail': (52, 311), 'quai-9bis-e': (94, 311), 'tete-quais': (104, 310), 'quai-9': (140, 308),
-    'hall': (121, 330), 'hall-porte': (121, 344), 'place': (121, 364), 'kiosque': (136, 368),
+    'hall': (121, 323), 'hall-porte': (121, 344), 'place': (121, 364), 'kiosque': (136, 368),
     'boite-jaune': (99, 350), 'place-no': (96, 349), 'place-se': (146, 384), 'compagnie-coude': (90, 327),
-    'siege': (40, 322), 'cour': (47, 322), 'aig-n': (48, 327), 'hall-ouest': (96, 330),
+    'siege': (40, 322), 'cour': (47, 322), 'aig-n': (48, 327), 'hall-ouest': (96, 330), 'porche-n': (121, 315), 'porche-s': (121, 331),
     'place-ne': (146, 350), 'horloge-e': (182, 350), 'bd-horloge': (198, 350), 'brasserie': (146, 370),
     'lamp-n': (121, 384), 'lamp-voyageurs': (121, 390), 'voyageurs-e': (182, 390), 'bd-voyageurs': (198, 390),
     'arret-gare': (208.5, 366), 'bd-arret': (198, 366), 'lamp-terminus': (121, 420), 'cite': (121, 450), 'lamp-lampistes': (121, 478),
@@ -504,22 +528,23 @@ N = {
 }
 
 A = [
-    ('autorail', 'quai-9bis-e'), ('quai-9bis-e', 'tete-quais'), ('tete-quais', 'quai-9'), ('tete-quais', 'hall'),
-    ('quai-9', 'hall'), ('hall', 'hall-porte'), ('hall-porte', 'place'),
+    ('autorail', 'quai-9bis-e'), ('quai-9bis-e', 'tete-quais'), ('tete-quais', 'quai-9'), ('tete-quais', 'porche-n'),
+    ('quai-9', 'porche-n'), ('porche-n', 'hall'), ('hall', 'porche-s'), ('porche-s', 'hall-porte'),
+    ('porche-s', 'hall-ouest'), ('hall-porte', 'place'),
     ('place', 'kiosque'), ('place', 'boite-jaune'), ('boite-jaune', 'place-no'), ('place-no', 'comp-place'),
     ('comp-place', 'compagnie-coude'), ('compagnie-coude', 'aig-n'), ('aig-n', 'cour'), ('cour', 'siege'),
-    ('aig-n', 'siege'), ('hall-porte', 'place-ne'), ('hall', 'hall-ouest'), ('hall-ouest', 'compagnie-coude'),
+    ('aig-n', 'siege'), ('hall-porte', 'place-ne'), ('hall-ouest', 'hall-porte'), ('hall-ouest', 'compagnie-coude'),
     ('place', 'place-ne'), ('place-ne', 'hotel'), ('hotel', 'horloge-e'), ('horloge-e', 'bd-horloge'),
     ('place', 'brasserie'), ('place-ne', 'brasserie'), ('place', 'lamp-n'), ('place-no', 'place-se'),
     ('hall-porte', 'place-se'), ('place', 'place-se'), ('brasserie', 'place-se'), ('kiosque', 'place-se'),
     ('lamp-n', 'lamp-voyageurs'), ('lamp-voyageurs', 'place-se'), ('place-se', 'voyageurs-e'),
     ('voyageurs-e', 'bd-voyageurs'), ('bd-voyageurs', 'bd-arret'), ('bd-arret', 'arret-gare'), ('bd-horloge', 'bd-arret'),
-    ('hall-ouest', 'hall-porte'), ('compagnie-coude', 'siege'), ('bd-voyageurs', 'depot-trams'),
+    ('compagnie-coude', 'siege'), ('bd-voyageurs', 'depot-trams'),
     ('horloge-e', 'voyageurs-e'), ('voyageurs-e', 'buffet-s'), ('buffet-s', 'terminus-buffet'),
     ('lamp-voyageurs', 'lamp-terminus'), ('lamp-terminus', 'cite'), ('cite', 'lamp-lampistes'),
     ('lamp-terminus', 'terminus-buffet'), ('terminus-buffet', 'bd-terminus'), ('bd-n', 'bd-horloge'),
     ('bd-voyageurs', 'bd-terminus'), ('bd-terminus', 'bd-lampistes'), ('lamp-lampistes', 'bd-lampistes'),
-    ('bd-n', 'maison-tramways'), ('hall', 'passage-s'), ('passage-s', 'passage-n'),
+    ('bd-n', 'maison-tramways'), ('porche-n', 'passage-s'), ('passage-s', 'passage-n'),
     ('passage-n', 'rotonde'), ('bd-terminus', 'quai-mir-terminus'), ('quai-mir-n', 'quai-mir-terminus'),
     ('quai-mir-terminus', 'quai-mir-lampistes'), ('bd-lampistes', 'quai-mir-lampistes'),
     ('aig-n', 'aig-terminus'), ('aig-terminus', 'aig-lampistes'), ('aig-terminus', 'comp-terminus'),
@@ -1625,7 +1650,10 @@ def dessin_ville(o, K, ox=0.0, oy=0.0, detail=False):
                     (px - ox) * K, (py - 1.75 - oy) * K, (px - ox) * K, (py + 1.75 - oy) * K, '#F2C230', max(2, 0.9 * K)))
     for bid, nom, (x, y, w, h), nv, porte, z, _ in REPERES:
         if bid == 'hall':
-            o.append(R((x, y, w, h), fill='#C9D3D6', stroke=ENCRE, stroke_width='1.2', stroke_dasharray='5 2'))
+            o.append(R(GARE_PARVIS, fill='#D9CCAF', stroke='none'))
+            o.append(R(GARE_PORCHE, fill='#C9D3D6', stroke=ENCRE, stroke_width='0.8', stroke_dasharray='3 2'))
+            for _, _, ra, _, _, _, _ in GARE_AILES:
+                o.append(R(ra, fill='#8E8C86', stroke=ENCRE, stroke_width='1.2'))
         elif bid == 'rotonde':
             o.append(R((x, y, w, h), fill='#A79B88', stroke=ENCRE, stroke_width='1'))
         elif bid in ('puces',):
@@ -1842,7 +1870,7 @@ FERMETURES = [  # bords du prototype: ce qui ferme une rue ou un bâtiment coup�
 ]
 
 
-def dessiner_prototype(m):
+def dessiner_prototype(m, proto):
     K = 5.0
     ox, oy, pw, ph = PROTO
     TOP = 48
@@ -1889,8 +1917,8 @@ def dessiner_prototype(m):
     o.append(R((49.5, 305.3, 24, 3.4), fill='none', stroke='#6B4A2A', stroke_width='2', stroke_dasharray='6 3'))
     o.append(R((96, 298.2, 80, 3.6), fill='none', stroke='#3F6F8F', stroke_width='2', stroke_dasharray='6 3'))
     o.append('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="2" stroke-dasharray="1 2"/>' % ((49 - ox) * K, (314.2 - oy) * K, (96 - ox) * K, (314.2 - oy) * K, ENCRE))
-    # portes des repères
-    for bid, nom, r, nv, porte, z, _ in REPERES:
+    # portes des repères et des ailes de la gare
+    for bid, nom, r, nv, porte, z, _ in REPERES + [(a[0], a[1], a[2], 4, a[3], 'gare', None) for a in GARE_AILES]:
         if porte and PROTO[0] <= porte[0] <= PROTO[0] + PROTO[2] and PROTO[1] <= porte[1] <= PROTO[1] + PROTO[3]:
             o.append('<rect x="%.1f" y="%.1f" width="10" height="10" fill="#F2C230" stroke="%s" transform="rotate(45 %.1f %.1f)"/>' % (
                 (porte[0] - ox) * K - 5, (porte[1] - oy) * K - 5, ENCRE, (porte[0] - ox) * K, (porte[1] - oy) * K))
@@ -1898,18 +1926,9 @@ def dessiner_prototype(m):
     o.append(R((138, 357, 8, 26), fill='#E8C9A0', stroke='#8C6A40', stroke_dasharray='3 2'))
     for j in range(4):
         o.append('<circle cx="%g" cy="%g" r="4" fill="#FFFDF5" stroke="#8C6A40"/>' % ((142 - ox) * K, (361 + 6 * j - oy) * K))
-    o.append(R((97, 318, 14, 3), fill='#A47E58', stroke=ENCRE))
-    # mobilier: borne-fontaine, boîte jaune, kiosque, arbres d'alignement, réverbères
-    o.append('<circle cx="%g" cy="%g" r="9" fill="#5E7F5A" stroke="%s"/>' % ((121 - ox) * K, (364 - oy) * K, ENCRE))
+    o.append(R(TERRE_PLEIN, fill='#CDB98F', stroke='#8C6A40', stroke_width='1'))
     o.append(R((134, 366, 4, 4), fill='#3F6F8F', stroke=ENCRE, stroke_width='1.5'))
-    o.append('<circle cx="%g" cy="%g" r="5" fill="#F2C230" stroke="%s" stroke-width="1.5"/>' % ((99 - ox) * K, (350 - oy) * K, ENCRE))
-    for y in ARBRES_BD:
-        for x in (189.5,):
-            o.append('<circle cx="%g" cy="%g" r="7" fill="#9CB57E" stroke="#5E7A44"/>' % ((x - ox) * K, (y - oy) * K))
-    for y in ARBRES_BD_EST:
-        o.append('<circle cx="%g" cy="%g" r="7" fill="#9CB57E" stroke="#5E7A44"/>' % ((206.5 - ox) * K, (y - oy) * K))
-    for (x, y) in REVERBERES:
-        o.append('<circle cx="%g" cy="%g" r="3" fill="%s"/>' % ((x - ox) * K, (y - oy) * K, ENCRE))
+    dessiner_mobilier(o, proto, K, ox, oy)
     # escalier de secours, potence et fenêtre du 512
     o.append(R((45.2, 304, 3, 15), fill='none', stroke=ENCRE, stroke_width='1.2'))
     for j in range(6):
@@ -1964,16 +1983,19 @@ def dessiner_prototype(m):
     T(53, 296.6, 'fenêtre du 512, potence', 8.5)
     T(53, 300, 'et escalier de secours', 8.5)
     T(4, 316.4, 'guichet des badges', 8.5, coul='#FFFFFF', fond='#7E5F4A')
-    T(99, 327, 'HALL (verrière, 22 m)', 10, gras=True, fond='#C9D3D6')
-    T(99, 322.4, 'consigne', 8.5, fond='#C9D3D6')
-    T(130, 322.4, 'passage sous les voies', 8.5, fond='#C9D3D6')
+    T(97, 328.4, 'GARE: aile ouest', 8.5, gras=True, coul='#FFFFFF', fond='#8E8C86')
+    T(127, 328.4, 'GARE: aile est (guichets)', 8.5, gras=True, coul='#FFFFFF', fond='#8E8C86')
+    T(100, 339.6, 'parvis', 8.5, fond='#D9CCAF')
+    T(111.5, 352.6, 'terre-plein, fiacres', 8, fond='#CDB98F')
+    T(97, 321.4, 'consigne (au nord)', 8, coul='#FFFFFF', fond='#8E8C86')
+    T(140, 306.2, 'passage sous les voies', 8, fond='#F4EFE3')
     T(157, 341, '50 m', 8.5, coul='#FFFFFF', fond='#7E5F4A')
     T(167, 321.4, 'hôtel des Voyageurs', 8, coul='#FFFFFF', fond='#7E5F4A')
     T(103, 381, 'place de la Gare 50 x 40 m', 10, gras=True, fond='#D9CCAF')
-    T(126, 361.6, 'kiosque', 8.5, fond='#D9CCAF')
+    T(132.5, 364.4, 'kiosque', 8, fond='#D9CCAF')
     T(102, 355, 'boîte jaune', 8.5, fond='#D9CCAF')
     T(148, 382.4, 'BRASSERIE', 9.5, gras=True, coul='#FFFFFF', fond='#7E5F4A')
-    T(129, 356.4, 'terrasse', 8.5, fond='#E8C9A0')
+    T(138.6, 355.6, 'terrasse', 8, fond='#E8C9A0')
     T(213, 373, 'arrêt', 8.5, gras=True, fond='#F4EFE3')
     T(218, 412, 'dépôt des trams', 8, coul='#FFFFFF', fond='#7E5F4A', rot=-90)
     T(214, 356, 'maison des Tramways', 8, coul='#FFFFFF', fond='#7E5F4A', rot=-90)
@@ -2098,10 +2120,37 @@ def dessiner_prototype(m):
     return '\n'.join(o), et
 
 
-ARBRES_BD = [y + 0.5 for y in range(326, 512, 12)]                     # rangée ouest (entre boulevard et Buffet)
-ARBRES_BD_EST = []   # la rangée est cède la place au tram (voie à x 206) et à la rampe
-REVERBERES = [(100, 346), (146, 346), (100, 382), (113.5, 396), (128.5, 396), (113.5, 420), (128.5, 420),
-              (113.5, 444), (128.5, 444), (170, 345), (60, 335), (20, 335), (186, 352), (186, 386), (210, 412)]
+ARBRES_BD = [y + 0.5 for y in range(326, 512, 12)]  # rangée ouest (entre boulevard et Buffet); l'est cède la place au tram
+
+# Signe de chaque type de meuble sur le plan du prototype: (forme, demi-taille en m, remplissage).
+SIGNES_MEUBLES = {
+    'reverbere': ('rond', 0.45, ENCRE), 'lanterne-de-quai': ('rond', 0.45, '#3F6F8F'),
+    'banc': ('rect', 0.5, '#8C6A40'), 'table-a-manger': ('rond', 0.6, '#FFFDF5'), 'chaise': ('rect', 0.25, '#8C6A40'),
+    'pompe': ('rond', 0.7, '#5E7F5A'), 'boite-aux-lettres': ('rond', 0.6, '#F2C230'),
+    'panneau-d-affichage': ('rond', 0.6, '#C2812B'), 'abreuvoir-de-pierre': ('rect', 0.5, '#7FA6B8'),
+    'poteau-indicateur': ('rect', 0.35, '#3F3F3F'), 'pot-de-fleurs': ('rond', 0.35, '#6E9A4E'),
+    'guichet-de-halte': ('rect', 0.5, '#A47E58'), 'caisse': ('rect', 0.35, '#A47E58'),
+    'ardoise-de-boutique': ('rect', 0.3, '#3F3F3F'),
+}
+
+
+def dessiner_mobilier(o, proto, K, ox, oy):
+    """Arbres et meubles de la source du lieu (posés à l'Atelier et générés), au plan du prototype."""
+    for a in proto['arbres']:
+        o.append('<circle cx="%g" cy="%g" r="%g" fill="#9CB57E" stroke="#5E7A44" opacity="0.85"/>' % (
+            (a['x'] - ox) * K, (a['y'] + LIEU_DY - oy) * K, 2.2 * K))
+    for m_ in proto['poses'] + proto['generes']:
+        forme, t, coul = SIGNES_MEUBLES.get(m_['type'], ('rect', 0.4, '#B5452F'))
+        x, y = (m_['x'] - ox) * K, (m_['y'] + LIEU_DY - oy) * K
+        if m_['type'] == 'banc':
+            w, h = (2, 1) if m_['rotation'] in (0, 2) else (1, 2)
+            o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" stroke="%s" stroke-width="0.6"/>' % (
+                x - w * K / 2, y - h * K / 4, w * K, h * K / 2, coul, ENCRE))
+        elif forme == 'rond':
+            o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" stroke="%s" stroke-width="0.6"/>' % (x, y, t * K, coul, ENCRE))
+        else:
+            o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" stroke="%s" stroke-width="0.6"/>' % (
+                x - t * K, y - t * K, 2 * t * K, 2 * t * K, coul, ENCRE))
 
 # ---------------------------------------------------------------------------
 # 11. Tableaux de plan.md
@@ -2284,7 +2333,9 @@ PROTO_NOEUDS = {
     'cour': ((46.5, 317), 'Q', 'le bout sud de la cour du siège, contre la grille de la rue: on y vient compter ses pas le long de la façade (étape fenetre-en-trop)'),
     'tete-quais': ((102, 311), 'Q', None), 'quai-9-o': ((114, 309), 'Q', None), 'quai-9': ((150, 309), 'Q', None),
     'quai-9-e': ((214, 309), 'Q', 'le bout est du quai 9, sous le viaduc du tram: les heurtoirs des voies 10 et 11 et la tête du quai 10-11'),
-    'hall': ((121, 330), 'G', None), 'hall-porte': ((121, 344), 'G', None), 'hall-ouest': ((96, 330), 'G', None),
+    'hall': ((121, 323), 'G', 'le porche de la Gare Centrale (vestibule et salle des pas perdus)'), 'hall-porte': ((121, 344), 'G', None),
+    'hall-ouest': ((100, 331), 'G', None), 'porche-n': ((121, 314.5), 'Q', None), 'porche-s': ((121, 331), 'G', None),
+    'parvis-e': ((141, 337), 'G', None),
     'place': ((121, 364), 'G', None), 'kiosque': ((131.5, 368), 'G', 'le guichet du kiosque'),
     'boite-jaune': ((100, 350), 'G', "la boîte jaune du matin, à l'angle nord-ouest de la place"),
     'place-no': ((96, 349), 'G', None), 'place-ne': ((146, 350), 'G', None), 'brasserie': ((143, 370), 'G', None),
@@ -2316,19 +2367,21 @@ PROTO_ARETES = [
     ('descente', 'cour-n', 'sentier', "tête du quai 9 bis, pied de l'escalier de secours"),
     ('cour-n', 'cour', 'sentier', 'cour du siège'), ('quai-9bis-e', 'tete-quais', 'chemin', 'tête du quai 9'),
     ('tete-quais', 'quai-9-o', 'chemin', 'quai 9'), ('quai-9-o', 'quai-9', 'chemin', 'quai 9'),
-    ('quai-9', 'quai-9-e', 'chemin', 'quai 9'), ('tete-quais', 'hall', 'rue', 'hall de la Gare Centrale'),
-    ('quai-9', 'hall', 'rue', 'hall de la Gare Centrale, au pied du passage sous les voies'),
-    ('hall', 'hall-porte', 'rue', 'hall de la Gare Centrale'), ('hall', 'hall-ouest', 'rue', 'hall, porte latérale ouest'),
-    ('hall-ouest', 'hall-porte', 'rue', 'hall de la Gare Centrale'),
-    ('hall-ouest', 'compagnie-coude', 'rue', 'hall, porte latérale ouest'),
+    ('quai-9', 'quai-9-e', 'chemin', 'quai 9'), ('tete-quais', 'porche-n', 'chemin', 'tête du quai 9'),
+    ('quai-9', 'porche-n', 'chemin', 'quai 9, au pied du passage sous les voies'),
+    ('porche-n', 'hall', 'rue', 'porche de la Gare Centrale'), ('hall', 'porche-s', 'rue', 'porche de la Gare Centrale'),
+    ('porche-s', 'hall-porte', 'rue', 'parvis de la Gare Centrale'), ('porche-s', 'hall-ouest', 'rue', 'parvis de la Gare Centrale'),
+    ('hall-ouest', 'compagnie-coude', 'rue', 'parvis, angle de la rue de la Compagnie'),
+    ('hall-ouest', 'hall-porte', 'rue', 'parvis de la Gare Centrale'), ('parvis-e', 'hall-porte', 'rue', 'parvis de la Gare Centrale'),
+    ('parvis-e', 'place-ne', 'rue', 'parvis de la Gare Centrale'),
     ('hall-porte', 'place', 'rue', 'place de la Gare'), ('place', 'kiosque', 'rue', 'place de la Gare'),
     ('hall-porte', 'boite-jaune', 'rue', 'place de la Gare'), ('boite-jaune', 'place-no', 'rue', 'place de la Gare'),
     ('place-no', 'comp-349', 'rue', 'place de la Gare'), ('hall-porte', 'place-ne', 'rue', 'place de la Gare'),
     ('place', 'place-ne', 'rue', 'place de la Gare'), ('place', 'brasserie', 'rue', 'terrasse de la brasserie'),
     ('place-ne', 'brasserie', 'rue', 'terrasse de la brasserie'), ('place', 'place-so', 'rue', 'place de la Gare'),
     ('place-so', 'lamp-n', 'rue', 'place de la Gare'), ('place', 'lamp-n', 'rue', 'place de la Gare'),
-    ('place', 'place-se', 'rue', 'place de la Gare'), ('brasserie', 'place-se', 'rue', 'terrasse de la brasserie'),
-    ('place-no', 'place-se', 'rue', 'place de la Gare'), ('hall-porte', 'place-se', 'rue', 'place de la Gare'),
+    # Pas de diagonale à travers la place (H0g): elles coupaient le terre-plein, le kiosque et la terrasse.
+    ('brasserie', 'place-se', 'rue', 'terrasse de la brasserie'),
     ('place-ne', 'horloge-tour', 'route', "rue de l'Horloge"), ('horloge-tour', 'hotel', 'route', "rue de l'Horloge"),
     ('hotel', 'horloge-e', 'route', "rue de l'Horloge"), ('horloge-e', 'bd-horloge', 'route', "rue de l'Horloge"),
     ('bd-n', 'bd-horloge', 'route', 'boulevard de la Mirande'), ('bd-n', 'maison-tramways', 'rue', 'devant la maison des Tramways'),
@@ -2367,8 +2420,20 @@ RAISON_QUAI = {
 NOEUD_QUAI = {'quai-9bis': 'quai', 'quai-9': 'quai-9', 'quai-9-tete': 'tete-quais', 'quai-7-8': 'quai-9', 'quai-10-11': 'quai-9-e'}
 
 
+def _js(e):
+    """Nombres écrits comme les écrit l'Atelier (JavaScript): 4.0 devient 4, pour que les deux outils s'accordent."""
+    if isinstance(e, float) and e.is_integer():
+        return int(e)
+    if isinstance(e, dict):
+        return {k: _js(v) for k, v in e.items()}
+    if isinstance(e, (list, tuple)):
+        return [_js(v) for v in e]
+    return e
+
+
 def _ecrire_liste(chemin_f, entete, cle, elems, suite):
     """Un élément par ligne (convention de donnees-src)."""
+    elems, suite = _js(elems), [(k, _js(v)) for k, v in suite]
     lignes = ['{', ' "schema": 1,'] + ['%s,' % e for e in entete]
     if isinstance(elems, list):
         lignes.append(' "%s": [' % cle)
@@ -2406,7 +2471,146 @@ def largeur_arete(pa_, pb_, classe, nom):
     return {'largeur': r['l'] - 2 * tr, 'trottoir': tr}
 
 
-def exporter_prototype():
+# ---------------------------------------------------------------------------
+# 12 bis. Faire vivre la zone du prototype (H0g): ce qui suit une règle répétée est posé ici; les objets uniques
+# (place, gare, arrêt) sont posés avec l'Atelier et vivent dans mobilier.json sans préfixe généré.
+# ---------------------------------------------------------------------------
+# Terre-plein de la place (plan): 20 x 18 m au milieu de la place, comme le square central d'une place de gare du
+# début du siècle. Pourquoi au milieu et pas sur un bord: la bande sud de la place (10 m) est cachée à la caméra par les
+# façades de 5 niveaux de l'îlot de la Lampisterie (0,59 x 17 m), la bande nord est le parvis où la foule sort du
+# porche; le milieu est la seule partie à la fois vue et libre. Le sol est sablé et se traverse: les allées (porche,
+# kiosque, brasserie, rue de la Lampisterie) y restent pavées. Il porte la borne-fontaine, six tilleuls en grille,
+# quatre bancs et la station de fiacres sur son bord ouest.
+TERRE_PLEIN = (111, 354, 20, 18)
+_RAISON_TILLEUL = ("tilleul en grille du terre-plein (six, aux angles et au milieu des grands côtés), à 8,5 m de l'axe "
+                   "du porche qu'il laisse libre; il ombrage les bancs. ")
+ARBRES_PLACE = [
+    ('tilleul-terre-plein-no', 112.5, 355.5, _RAISON_TILLEUL + "Angle nord-ouest: au-dessus de la tête de la station de fiacres"),
+    ('tilleul-terre-plein-ne', 129.5, 355.5, _RAISON_TILLEUL + "Angle nord-est: son houppier (5,6 m) cache au plus 5 m au nord-est, la colonne de la sortie reste vue"),
+    ('tilleul-terre-plein-o', 112.5, 363.5, _RAISON_TILLEUL + "Milieu du côté ouest: au-dessus de l'abreuvoir des fiacres"),
+    ('tilleul-terre-plein-e', 129.5, 363.5, _RAISON_TILLEUL + "Milieu du côté est: au nord de l'allée du kiosque, qu'il ne coupe pas; le kiosque est au sud-est, hors de son ombre portée à la caméra"),
+    ('tilleul-terre-plein-so', 112.5, 370.5, _RAISON_TILLEUL + "Angle sud-ouest, au débouché de la rue de la Lampisterie: le premier arbre que l'on voit en remontant vers la gare"),
+    ('tilleul-terre-plein-se', 129.5, 370.5, _RAISON_TILLEUL + "Angle sud-est, au nord de la rue des Voyageurs"),
+]
+CONSIGNE = (104, 313.5)    # devant le guichet de la consigne, sur la tête du quai 9 (plan)
+RAILS_TRAM = [   # (id, nom, points du plan, raison): tracés TRAM coupés à la zone du prototype, hors de la rampe
+    ('tram-ceinture', 'voie du tram, Ceinture (A)', [(206, 357), (206, 447.5)],
+     "la Ceinture descend la rampe et longe l'arrêt « Gare » (x 206), puis file au sud dans la chaussée du boulevard vers le pont des Tramways; rails noyés dans le pavé"),
+    ('tram-rapide', 'voie du tram, Rapide (B)', [(202, 357), (202, 366)],
+     "la Rapide descend la rampe sur la voie ouest et rebrousse à l'arrêt (voitures à deux postes de conduite): sa voie s'arrête au droit du quai"),
+    ('tram-depot', 'voie du dépôt des trams', [(206, 378), (212, 386)],
+     "l'aiguillage du dépôt, au sud de l'arrêt: la voie entre par la porte ouest du dépôt"),
+]
+NOEUDS_TRAM = {
+    'tram-n': ((206, 359), None), 'tram-s': ((206, 446.5), "la voie du tram continue vers le pont des Tramways, hors du prototype"),
+}
+ARETES_TRAM = [('rampe-pied', 'tram-n', 'route', 'voie du tram dans la chaussée du boulevard'),
+               ('tram-n', 'tram-s', 'route', 'voie du tram dans la chaussée du boulevard'),
+               ('tram-s', 'bd-s', 'route', 'voie du tram dans la chaussée du boulevard')]
+LARGEUR_VOIE_TRAM = 3      # la bande pavée où courent les rails, entre la chaussée et le quai de l'arrêt
+
+GEN_PREFIXES = ('reverbere-rue-', 'lanterne-quai-9-')
+REVERBERE_PAS = 27         # m entre deux réverbères d'un même trottoir; l'autre trottoir est décalé d'un demi-pas
+RUES_ECLAIREES = {   # rue: côtés éclairés (+1 côté est ou sud de l'axe, -1 côté ouest ou nord), raison
+    'compagnie': ((-1, 1), "la rue des employés du siège"),
+    'compagnie-s': ((-1,), "le trottoir ouest; à l'est, la place a ses candélabres"),
+    'lampisterie': ((-1, 1), "la rue commerçante, la rue témoin"),
+    'horloge': ((-1, 1), "le chemin de l'arrêt du tram, la nuit"),
+    'voyageurs': ((-1, 1), "de la place à l'arrêt du tram"),
+    'buffet': ((-1,), "la contre-allée; le trottoir est porte les tilleuls du boulevard"),
+    'boulevard': ((-1,), "trottoir ouest, entre deux tilleuls sur deux (24 m, le pas des arbres); le côté est porte le tram et la rampe"),
+    'terminus': ((-1, 1), "la rue du halage"),
+    'aiguilleurs': ((-1, 1), "rue de logements"),
+}
+
+
+def _sens_rue(a, b):
+    """Normale unitaire d'un segment de rue, tournée vers le sud ou l'est (+1)."""
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = math.hypot(dx, dy)
+    nx, ny = -dy / n, dx / n
+    if nx < 0 or (nx == 0 and ny < 0):
+        nx, ny = -nx, -ny
+    return nx, ny
+
+
+def mobilier_genere(bats, noeuds, arbres, poses):
+    """Réverbères des rues en quinconce et lanternes du quai 9 (lieu). `poses`: meubles de l'Atelier (lieu)."""
+    out = []
+    obstacles = [(b['rect'][0], b['rect'][1] + LIEU_DY, b['rect'][2], b['rect'][3]) for b in bats if b['porte'] is not None]
+    portes = [(b['porte'][0], b['porte'][1] + LIEU_DY) for b in bats if b['porte'] is not None]
+    pts_noeuds = [(n['x'], n['y'] + LIEU_DY) for n in noeuds.values()]
+    occupes = [(a['x'], a['y'] + LIEU_DY) for a in arbres] + [(m_['x'], m_['y'] + LIEU_DY) for m_ in poses]
+    place = PLACES[0]['rect']
+    x0, y0, w0, h0 = LIEU_CADRE
+
+    def libre(p, rue_id):
+        if not (x0 + 1 <= p[0] <= x0 + w0 - 1 and y0 + 1 <= p[1] <= y0 + h0 - 1):
+            return False
+        if any(dans_rect(p, r, -0.5) for r in obstacles) or dans_rect(p, place, -0.5) or dans_rect(p, GARE_PARVIS):
+            return False
+        if any(d_rue(p, r['pts']) < (r['l'] - 2 * (3 if r['l'] >= 12 else 2)) / 2 + 1.5 for r in RUES_SOL if r['id'] != rue_id):
+            return False      # chaussée d'une rue qui croise, et son bord: on n'éclaire pas le milieu d'un carrefour
+        if any(dist(p, q) < 3 for q in portes) or any(dist(p, q) < 1.5 for q in pts_noeuds):
+            return False
+        if any(dist(p, q) < 2 for q in occupes):
+            return False
+        return not any(d_poly(p, rr[2]) < 2.5 for rr in RAILS_TRAM)
+
+    for r in RUES_SOL:
+        if r['id'] not in RUES_ECLAIREES:
+            continue
+        cotes, raison = RUES_ECLAIREES[r['id']]
+        tr = 3 if r['l'] >= 12 else 2
+        ch = r['l'] - 2 * tr
+        for a, b in zip(r['pts'], r['pts'][1:]):
+            lg = dist(a, b)
+            ux, uy = (b[0] - a[0]) / lg, (b[1] - a[1]) / lg
+            nx, ny = _sens_rue(a, b)
+            for cote in cotes:
+                pas = 24 if r['id'] == 'boulevard' else REVERBERE_PAS
+                s = (16 if r['id'] == 'boulevard' else 8) + (pas / 2 if cote > 0 else 0)
+                while s < lg - 2:
+                    # au bord du trottoir, contre la bordure: les 2 m du côté des façades restent aux passants
+                    p = (a[0] + ux * s + nx * cote * (ch / 2 + 0.5), a[1] + uy * s + ny * cote * (ch / 2 + 0.5))
+                    p = (math.floor(p[0]) + 0.5, math.floor(p[1]) + 0.5)
+                    trouve = None
+                    for decal in (0, 1, -1, 2, -2, 3, -3):     # glisse le long du trottoir jusqu'à une case libre
+                        q = (p[0] + ux * decal, p[1] + uy * decal)
+                        if libre(q, r['id']):
+                            trouve = q
+                            break
+                    if trouve:
+                        occupes.append(trouve)
+                        nom_cote = 'sud' if ny * cote > 0.5 else 'nord' if ny * cote < -0.5 else 'est' if nx * cote > 0 else 'ouest'
+                        out.append({'id': 'reverbere-rue-%s-%d-%d' % (r['id'], int(trouve[0]), int(trouve[1] - LIEU_DY)),
+                                    'type': 'reverbere', 'x': trouve[0], 'y': round(trouve[1] - LIEU_DY, 2), 'rotation': 0,
+                                    'pourquoi': "réverbère de la %s, trottoir %s, au bord de la bordure: un tous les %d m, en quinconce avec l'autre trottoir (règle des rues, plan.md 5.4): %s" % (
+                                        r['nom'], nom_cote, pas, raison),
+                                    'acte': 1})
+                    s += pas
+    # Quai 9: les poteaux de fonte de la marquise portent une lanterne tous les 20 m, à 3,5 m du bord du hall
+    for x in range(110, 220, 20):
+        p = (x + 0.5, 312.5)
+        if abs(p[0] - 150) < 4 or not libre(p, None):
+            continue
+        out.append({'id': 'lanterne-quai-9-%d' % x, 'type': 'lanterne-de-quai', 'x': p[0], 'y': round(p[1] - LIEU_DY, 2), 'rotation': 0,
+                    'pourquoi': "lanterne du quai 9, sur la file des poteaux de la marquise (tous les 20 m, côté salle des pas perdus): la marquise elle-même attend son modèle (plan.md 5.4); le passage sous les voies (x 150) reste dégagé",
+                    'acte': 1})
+    return out
+
+
+def ecrire_mobilier(chemin_f, poses, generes):
+    """mobilier.json: les lignes de l'Atelier telles quelles, puis les lignes générées (réécrites à chaque passe)."""
+    tout = _js(poses + generes)
+    lignes = ['{', ' "schema": 1,', ' "meubles": [']
+    lignes += ['  ' + json.dumps(e, ensure_ascii=False) + (',' if i < len(tout) - 1 else '') for i, e in enumerate(tout)]
+    lignes += [' ]', '}']
+    with open(chemin_f, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(lignes) + '\n')
+
+
+def exporter_prototype(ecrire=True):
     dehors = os.path.join(JEU, 'donnees-src', 'lieux', 'hautefonte', 'plan', 'dehors')
     pn = dict(PROTO_NOEUDS)
     pa = list(PROTO_ARETES)
@@ -2431,11 +2635,18 @@ def exporter_prototype():
     ajouter('tour-horloge', "la tour de l'Horloge", (156, 326, 10, 18), (161, 344), 'horloge-tour', 'personne (carillon)',
             "accolée au bout est du hall, à l'angle nord-est de la place: elle domine la place sans la cacher (la caméra la voit de dos); porte de service au sud, sur la rue de l'Horloge",
             {'base': 'tour', 'corniche': 50, 'note': '50 m, cadrans sur les quatre faces; repère par le carillon et l\'ombre (10, ruse 7)'})
-    pn['objets-trouves'] = ((155.5, 321), 'G', 'le guichet des objets trouvés, au bout est du hall')
-    pa.append(('objets-trouves', 'hall', 'rue', 'hall de la Gare Centrale'))
-    ajouter('objets-trouves', 'les objets trouvés', (156, 316, 10, 10), (156, 321), 'objets-trouves', 'Compagnie (objets trouvés)',
-            "le bout est du hall, entre la verrière et l'hôtel des Voyageurs: le guichet ouvre sur le hall",
-            _gabarit_txt(1, 'un niveau au pied de la tour, guichet sur le hall', STYLE_EDIFICES['objets-trouves']))
+    pn['objets-trouves'] = ((161, 314.5), 'Q', 'le guichet des objets trouvés, sur le quai 9 au pied de la tour')
+    pa.append(('objets-trouves', 'quai-9', 'chemin', 'quai 9'))
+    ajouter('objets-trouves', 'les objets trouvés', (156, 316, 10, 10), (161, 316), 'objets-trouves', 'Compagnie (objets trouvés)',
+            "le bout est du bâtiment des voyageurs, au pied de la tour, entre l'aile est et l'hôtel des Voyageurs: le guichet ouvre au nord sur le quai 9, où l'on perd ses parapluies (porte tournée vers le quai, pas vers la caméra: on la voit depuis le quai)",
+            _gabarit_txt(1, 'un niveau au pied de la tour, guichet sur le quai 9', STYLE_EDIFICES['objets-trouves']))
+    for bid, nom, r, porte, noeud, qui, raison in GARE_AILES:
+        ajouter(bid, nom, r, porte, noeud, qui, raison,
+                {'base': 'immeuble', 'niveaux': 4, 'corniche': hauteur(4), 'toit': 'zinc', 'rdc': 'edifice',
+                 'facades': ['pierre-grise'],
+                 'note': "façade monumentale de pierre grise, grandes baies au rez-de-chaussée (rdc « edifice »); 4 niveaux "
+                         "(13,8 m): face sud sur la place, vue de plein fouet; derrière, elle ne cache que 8 m de la salle des "
+                         "pas perdus. La verrière et la marquise attendent leur modèle (plan.md, 5.4)"})
     ajouter('brasserie', 'la Brasserie du Terminus', (146, 356, 30, 28), (146, 370), 'brasserie', 'brasserie (Midi pile)',
             "en face de la gare, sur la face est de la place: porte et terrasse regardent l'ouest, donc la caméra et le hall; corps nord de 4 niveaux sur la rue de l'Horloge (il ne cache pas la rue), corps sud de 6 niveaux sur la rue des Voyageurs",
             {'base': 'immeuble', 'niveaux': 6, 'corniche': hauteur(6), 'toit': 'zinc', 'facades': ['pierre-blonde', 'enduit-ocre'], 'note': 'deux corps adossés de 14 m: nord 4 niveaux, sud 6 niveaux; la salle de 24 x 14 m tient dans le corps nord'},
@@ -2516,8 +2727,16 @@ def exporter_prototype():
         if len(lp) >= 2 and max(q[1] for q in lp) > 0.5:     # une voie posée sur le bord nord du cadre reste dehors
             rails.append({'id': 'voie-' + v['id'].replace(' ', ''), 'nom': v['nom'], 'pts': lp,
                           'raison': RAISON_VOIE.get(v['id'], 'voie du faisceau de la Gare Centrale (relecture B2: voies par paires à 4,5 m, quai en îlot de 7,5 m entre deux paires)')})
+    # Tram (H0g): les rails dans la chaussée du boulevard, au pied de la rampe et jusqu'au bord sud; sur la rampe,
+    # volume plein en attendant son modèle, les rails ne se posent pas (manque, plan.md 5.4).
+    for rid, nom, pts_, raison in RAILS_TRAM:
+        rails.append({'id': rid, 'nom': nom, 'pts': [_lieu(q) for q in pts_], 'raison': raison})
+    pn.update({k: (p, 'G', imp) for k, (p, imp) in NOEUDS_TRAM.items()})
+    pa.extend(ARETES_TRAM)
     parcelles = [{'nom': 'place de la Gare', 'rect': _clip_rect((96, 344, 50, 40)), 'couleur': '#D9CCAF', 'nature': 'place'},
-                 {'nom': 'hall', 'rect': _clip_rect((96, 316, 60, 28)), 'couleur': '#C9D3D6', 'nature': 'quai'}]
+                 {'nom': 'parvis de la Gare', 'rect': _clip_rect(GARE_PARVIS), 'couleur': '#D9CCAF', 'nature': 'place'},
+                 {'nom': 'porche de la Gare', 'rect': _clip_rect(GARE_PORCHE), 'couleur': '#C9D3D6', 'nature': 'quai'},
+                 {'nom': 'terre-plein de la place', 'rect': _clip_rect(TERRE_PLEIN), 'couleur': '#CDB98F', 'nature': 'cour'}]
     for r in RUES_SOL:
         if r['c'] not in ('rue', 'secondaire', 'boulevard', 'quai'):
             continue
@@ -2532,7 +2751,9 @@ def exporter_prototype():
                                   'rect': rr, 'couleur': '#BDB3A3' if r['c'] == 'boulevard' else '#CEC5B5', 'nature': 'route'})
     sols_suite = [('par_zone', {'E': 'voie', 'Q': 'cour', 'G': 'place'}),
                   ('par_chemin', {'route': 'paves', 'rue': 'paves', 'chemin': 'dalles', 'sentier': 'dalles', 'voie': 'ballast', 'interieur': 'pierre'}),
-                  ('par_parcelle', {p_['nom']: ('paves' if p_['nom'] == 'place de la Gare' else 'dalles' if p_['nom'] == 'hall' else 'paves-gris')
+                  ('par_parcelle', {p_['nom']: ('paves' if p_['nom'] in ('place de la Gare', 'parvis de la Gare')
+                                                else 'dalles' if p_['nom'] == 'porche de la Gare'
+                                                else 'sable' if p_['nom'] == 'terre-plein de la place' else 'paves-gris')
                                     for p_ in parcelles}),
                   ('rects', [])]
     zones = {
@@ -2553,9 +2774,10 @@ def exporter_prototype():
     arbres = [{'id': 'tilleul-bd-o-%d' % int(y - LIEU_DY), 'type': 'tilleul', 'x': 189.5, 'y': y - LIEU_DY,
                'pourquoi': "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir ouest, entre le boulevard et la contre-allée du Buffet; la rangée est cède la place au tram et à sa rampe (plan v2)"}
               for y in ARBRES_BD if LIEU_CADRE[1] < y < LIEU_CADRE[1] + LIEU_CADRE[3]]
+    arbres += [{'id': aid, 'type': 'tilleul', 'x': x, 'y': y - LIEU_DY, 'pourquoi': raison} for aid, x, y, raison in ARBRES_PLACE]
     points = [
         {'id': 'arrivee-9bis', 'nom': "quai 9 bis, descente de l'autorail", 'type': 'histoire', 'noeud': 'descente', 'x': 52, 'y': 31.5, 'acte': 1},
-        {'id': 'consigne', 'nom': 'la consigne (coffre commun)', 'type': 'service', 'noeud': 'tete-quais', 'x': 104, 'y': 37.5, 'acte': 1},
+        {'id': 'consigne', 'nom': 'la consigne (coffre commun)', 'type': 'service', 'noeud': 'tete-quais', 'x': CONSIGNE[0], 'y': CONSIGNE[1] - LIEU_DY, 'acte': 1},
         {'id': 'kiosque', 'nom': 'le kiosque de Nanou', 'type': 'commerce', 'noeud': 'kiosque', 'x': 131.5, 'y': 88, 'acte': 1},
         {'id': 'boite-jaune', 'nom': 'la boîte aux lettres jaune (matin)', 'type': 'histoire', 'noeud': 'boite-jaune', 'x': 99.5, 'y': 70.5, 'acte': 1},
         {'id': 'guichet-badges', 'nom': 'le guichet des badges (siège)', 'type': 'histoire', 'noeud': 'siege', 'x': 40, 'y': 42, 'acte': 1},
@@ -2573,34 +2795,43 @@ def exporter_prototype():
     for a, b, c, n in pa:
         ar = {'a': a, 'b': b, 'classe': c, 'nom': n, 'verrou': None}
         ar.update(largeur_arete(pn[a][0], pn[b][0], c, n))
+        if (a, b, c, n) in ARETES_TRAM:
+            ar['largeur'] = LARGEUR_VOIE_TRAM
         aretes.append(ar)
     J = os.path.join
+    with open(J(dehors, 'mobilier.json'), encoding='utf-8') as f:
+        poses = [m_ for m_ in json.load(f)['meubles'] if not m_['id'].startswith(GEN_PREFIXES)]
+    generes = mobilier_genere(bats, noeuds, arbres, poses)
+    donnees = {'batiments': bats, 'arbres': arbres, 'poses': poses, 'generes': generes, 'rails': rails, 'parcelles': parcelles}
+    if not ecrire:
+        return donnees
+    ecrire_mobilier(J(dehors, 'mobilier.json'), poses, generes)
     _ecrire_liste(J(dehors, 'batiments.json'), [], 'batiments', bats, [])
     _ecrire_liste(J(dehors, 'eau-et-rail.json'), [' "eaux": []', ' "plans_eau": []'], 'rails', rails, [('ouvrages', [])])
     _ecrire_liste(J(dehors, 'sols.json'), [], 'parcelles', parcelles, sols_suite)
     _ecrire_liste(J(dehors, 'nature.json'), [' "vegetation": []'], 'arbres', arbres,
                   [('ressources', []), ('type_ressource', {'fouille': 'point-de-fouille', 'bois': 'branches'}), ('peche_lieu', [])])
-    _ecrire_liste(J(dehors, 'reperes.json'), [' "reperes": [%s]' % ', '.join(json.dumps(r_, ensure_ascii=False) for r_ in reperes_liste)],
+    _ecrire_liste(J(dehors, 'reperes.json'), [' "reperes": [\n%s\n ]' % ',\n'.join('  ' + json.dumps(_js(r_), ensure_ascii=False) for r_ in reperes_liste)],
                   'points_interet', points, [('points_nommes', [])])
     _ecrire_liste(J(dehors, 'zones.json'), [], 'zones', zones, [('bordures', bordures)])
     _ecrire_liste(J(dehors, 'chemins.json'), [], 'noeuds', noeuds, [('aretes', aretes), ('verrous', {})])
-    print('prototype écrit: %d bâtiments, %d voies, %d parcelles, %d nœuds, %d arêtes' % (
-        len(bats), len(rails), len(parcelles), len(noeuds), len(aretes)))
+    print('prototype écrit: %d bâtiments, %d voies, %d parcelles, %d nœuds, %d arêtes, %d meubles posés, %d générés' % (
+        len(bats), len(rails), len(parcelles), len(noeuds), len(aretes), len(poses), len(generes)))
+    return donnees
 
 
 def main():
     err = controler()
     m = mesures()
+    proto = exporter_prototype(ecrire='--prototype' in sys.argv)
     s1, e1 = dessiner_ensemble(m)
-    s2, e2 = dessiner_prototype(m)
+    s2, e2 = dessiner_prototype(m, proto)
     with open(os.path.join(ICI, 'plan-ensemble.svg'), 'w', encoding='utf-8') as f:
         f.write(s1)
     with open(os.path.join(ICI, 'plan-prototype.svg'), 'w', encoding='utf-8') as f:
         f.write(s2)
     if os.path.exists(os.path.join(ICI, 'plan.md')):
         injecter(tableaux(m))
-    if '--prototype' in sys.argv:
-        exporter_prototype()
     for e in err:
         print('ERREUR', e)
     for c in e1.conflits:

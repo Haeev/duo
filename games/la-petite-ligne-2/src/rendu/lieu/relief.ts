@@ -34,6 +34,7 @@ import {
   type ReliefSettings,
 } from './reglages-relief';
 import { type GroundField, hash01, railSegments } from './terrain-rendu';
+import { CityGround } from './bords-de-ville';
 
 export type ReliefMap = Pick<
   MapDef,
@@ -302,6 +303,8 @@ export class Relief {
    * manquent, 2 si la brèche est refermée (verrou levé, `openBreach`), 0 ailleurs.
    */
   private readonly breach: Uint8Array;
+  /** Sol de ville (`bords-de-ville.ts`), `null` hors d'une ville. */
+  readonly city: CityGround | null;
 
   constructor(
     field: GroundField,
@@ -524,6 +527,12 @@ export class Relief {
       },
       settings.bank.round,
     );
+
+    // Sol de ville (trottoirs, bordures, passages, marches des quais hauts): seulement dans un
+    // lieu qui a des trottoirs.
+    this.city = CityGround.present(this, settings.city.natures)
+      ? new CityGround(this, map, settings.city, settings.platformSteps)
+      : null;
   }
 
   /**
@@ -911,6 +920,11 @@ export class Relief {
     const cx = Math.floor(x);
     const cy = Math.floor(y);
     if (cx < 0 || cy < 0 || cx >= this.width || cy >= this.height) return 0;
+    if (this.city !== null) {
+      // Marches au pied d'un quai haut: les pieds montent marche par marche.
+      const step = this.city.stepAt(x, y);
+      if (step !== null) return step;
+    }
     const i = cy * this.width + cx;
     if (this.modes[i] !== RIGID) return this.shiftedAt(cx, cy, x, y);
     const own = this.profiles[this.kinds[i] ?? 0];

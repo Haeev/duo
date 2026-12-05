@@ -502,10 +502,24 @@ function* paving(builder: GeometryBuilder, relief: Relief, rect: Rect): Generato
   ];
   yield;
   let laid = 0;
+  // Ville: bord du trottoir lissé (la nature de chaque pavé se lit de son côté du bord), pavés
+  // tout entiers sous une bordure ou un caniveau laissés de côté, teinte lente de la chaussée.
+  const city = relief.city;
+  const edges =
+    city === null
+      ? []
+      : city.segments({ x0: rect.x0 - 1, y0: rect.y0 - 1, x1: rect.x1 + 1, y1: rect.y1 + 1 });
   for (const slab of relief.slabs(rect)) {
     const [cx, cy] = cellOf(slab);
     const paving = relief.profileAt(cx, cy)?.paving;
-    color.set(relief.lookAt(cx, cy)?.color ?? '#ffffff');
+    if (city === null) color.set(relief.lookAt(cx, cy)?.color ?? '#ffffff');
+    else {
+      if (edges.length > 0 && city.buried(slab, edges)) continue;
+      const mx = (slab.x0 + slab.x1) / 2;
+      const mz = (slab.z0 + slab.z1) / 2;
+      color.set(city.lookAt(mx, mz)?.color ?? relief.lookAt(cx, cy)?.color ?? '#ffffff');
+      color.multiplyScalar(city.roadTone(mx, mz, relief.nameAt(cx, cy)));
+    }
     builder.piece(pieceOf(paving));
     builder.setInk(LAYER[paving?.layer ?? 'face'] + KEEP_INK);
     stone(builder, slab, color, {
@@ -533,6 +547,15 @@ function* paving(builder: GeometryBuilder, relief: Relief, rect: Rect): Generato
     else color.set(relief.lookAt(cx, cy)?.color ?? '#ffffff').multiplyScalar(1.08);
     stone(builder, kerb, color, kerbLook);
     if (++laid % STONES_PER_STEP === 0) yield;
+  }
+  if (city !== null) {
+    // Bordures, caniveaux, lignes de pierre, passages piétons et marches des quais hauts.
+    builder.piece(STONE_PIECE);
+    for (const { slab, color: hexColor } of city.stones(rect, mesh.bury)) {
+      color.set(hexColor);
+      stone(builder, slab, color, kerbLook);
+      if (++laid % STONES_PER_STEP === 0) yield;
+    }
   }
   builder.part(null);
   builder.piece(0);

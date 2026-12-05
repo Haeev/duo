@@ -1,5 +1,8 @@
 // GABARIT: la foule d'ambiance d'un lieu (ADR 0026): des passants qui vont d'un lieu à un autre.
 // Créer: pnpm nouveau foule foule <lieu>   -> donnees/lieux/<lieu>/foule.json (un seul par lieu)
+// Lieu fabriqué depuis un plan (donnees-src/lieux/<lieu>/plan/): écrire la source en
+// donnees-src/lieux/<lieu>/foule.json (JSON sans commentaires); `pnpm lieu <lieu>` la contrôle
+// contre la carte (nœuds, portes, trottoirs hors des murs et des voies) et la copie dans le jeu.
 // Schéma: src/donnees/schemas/foule.ts; contrôles contre la carte: src/donnees/valider-foule.ts.
 // Moteur: src/simulation/foule/ (rien à y toucher). Rendu: src/rendu/foule/ (une seule
 // InstancedMesh pour tout le lieu). Un lieu sans ce fichier n'a pas de foule et n'en paie rien.
@@ -30,6 +33,22 @@
       "pourquoi": "Deux pointes (8 h 15 et 18 h), un plateau à midi, une nuit presque vide (critère C5).",
     },
   },
+  // Facultatif: types de passants (part, allure en m/s, goût des vitrines de 0 à 1). Ils servent
+  // aux couloirs à trottoirs (voir plus bas); sans eux, une seule allure (1,6 à 1,9 m/s).
+  "kinds": {
+    "presse": {
+      "share": 3,
+      "speed": [1.75, 2],
+      "browse": 0.03,
+      "pourquoi": "Employés qui connaissent leur chemin.",
+    },
+    "flaneur": {
+      "share": 1,
+      "speed": [1.3, 1.5],
+      "browse": 0.6,
+      "pourquoi": "Ceux qui font les vitrines.",
+    },
+  },
   // Couloirs: une suite de nœuds du graphe des chemins du plan (`graph` de carte.json, jamais de
   // coordonnées ici). Chaque sens marche sur son trottoir de droite. Contrôles: les nœuds
   // existent, l'axe passe à plus de 1 m de toute porte qu'il ne dessert pas.
@@ -51,6 +70,15 @@
         "to": "Porte cochère des bureaux.",
       },
       "pourquoi": "Pourquoi les gens passent par cette rue, et pas par la voisine.",
+      // Couloir à trottoirs: ajouter un de ces champs (exemples ci-dessous, à recopier sans le
+      // préfixe `_`) fait marcher les passants sur les trottoirs, des deux sens, chacun à sa droite.
+      //   "roadway": 8 (ou un nombre par tronçon, 0 sur une place): la chaussée où l'on ne marche pas
+      //   "sidewalk": 3 (ou un par tronçon): largeur d'un trottoir, moins là où un arbre la prend
+      //   "sides": "right" | "left": un seul trottoir (l'autre barré par une rampe, une terrasse)
+      //   "kinds": ["presse"]: les types de passants de ce couloir
+      //   "windows": [{ "node": "<nœud du couloir>", "offset": 5, "minutes": [1.2, 4], "pourquoi": "..." }]
+      //   "stops": [{ "end": "to", "every": 6, "phase": 1, "spread": 1, "pourquoi": "Arrêt du tram." }]
+      // Un bout posé à moins de 2,5 m d'une porte y entre: les passants sortent du seuil.
     },
   },
 }

@@ -5,5 +5,20 @@
  "paires": [],
  "ordre_histoire": [],
  "antichambres": {},
- "manques": []
+ "manques": [
+  {"besoin": "verrière de la salle des pas perdus (fer et verre, 60 x 14 m, entre les ailes et le quai 9)", "type_a_creer": "toit de verrière de gare (gabarit de bâtiment-plate-forme couvert, on marche dessous)", "en_attendant": "sol de dalles (parcelle « hall ») entre les deux ailes de pierre grise et le quai 9"},
+  {"besoin": "marquise du quai 9 (poteaux de fonte et auvent)", "type_a_creer": "meuble ou gabarit « marquise de quai », 3 m de haut, sur une file de poteaux", "en_attendant": "lanternes de quai (lanterne-quai-9-*) sur la file des poteaux, tous les 20 m"},
+  {"besoin": "façade de gare: fronton, grande horloge de façade, baies cintrées sans balcons d'immeuble", "type_a_creer": "rez-de-chaussée et étages d'édifice public dans les immeubles de ville (rdc « edifice » garde les balcons des étages)", "en_attendant": "ailes de 4 niveaux, pierre grise, rdc « edifice »; l'horloge est celle de la tour de 50 m qui termine l'aile est"},
+  {"besoin": "colonnes d'affiches rondes (3 m) sur la place et à l'arrêt", "type_a_creer": "meuble « colonne d'affiches », plein, 1 x 1", "en_attendant": "panneau-d-affichage (chevalet de 1,5 m): colonne-sortie, colonne-terre-plein, colonne-voyageurs"},
+  {"besoin": "candélabres à plusieurs lanternes alignés sur la place", "type_a_creer": "meuble « candélabre » à trois lanternes, 4 m, lumière comptée comme une seule lampe", "en_attendant": "reverbere (candelabre-porche-*, candelabre-lampisterie-*)"},
+  {"besoin": "abri de l'arrêt « Gare » (auvent de fonte et de verre sur le quai du tram)", "type_a_creer": "meuble ou gabarit « abri de tram », 3 x 1,5 m, on passe dessous", "en_attendant": "banc, poteau d'arrêt et horaires sur le quai (arret-banc, arret-poteau, arret-horaires)"},
+  {"besoin": "fiacres et taxis à la station du terre-plein", "type_a_creer": "véhicules de décor stationnés (fiacre attelé, taxi), 4 x 2 m, pleins", "en_attendant": "poteau de station (fiacres-poteau) et abreuvoir des chevaux (fiacres-abreuvoir); la file des voitures reste vide"},
+  {"besoin": "horloge publique sur colonne, au terre-plein", "type_a_creer": "meuble « horloge publique » (colonne et cadran double, 3,5 m)", "en_attendant": "rien: l'heure se lit à la tour de l'Horloge"},
+  {"besoin": "bouches d'égout dans les bordures, bornes chasse-roues et bornes de refuge", "type_a_creer": "meubles de voirie bas: « bouche d'égout » (au sol, non pleine), « borne » (0,8 m, pleine)", "en_attendant": "rien"},
+  {"besoin": "grilles d'arbres au pied des tilleuls de la place et du boulevard", "type_a_creer": "grille de fonte au sol (non pleine), ou pied d'arbre dans la fiche du tilleul", "en_attendant": "tilleuls sur le sablé du terre-plein et sur le trottoir"},
+  {"besoin": "enseignes en potence et vitrines nommées des commerces (Brasserie du Terminus, lampisterie, café, tabac, mercerie de la rue de la Lampisterie)", "type_a_creer": "meuble mural « enseigne de boutique » à texte ou à motif; nom de commerce peint sur la vitrine d'un rdc « commerces »", "en_attendant": "vitrines anonymes du rez-de-chaussée, ardoise du menu et lanternes de la brasserie; l'enseigne de forge (fer à cheval) ne convient à aucune boutique de la zone"},
+  {"besoin": "rails du tram noyés dans le pavé (sans traverses) et rails sur la rampe", "type_a_creer": "nature de rail « tram » au rendu (gorge dans le pavé), rampe dessinée en ouvrage", "en_attendant": "rails à traverses sur une bande pavée de 3 m (arête « voie du tram dans la chaussée du boulevard »); rien sur la rampe, volume plein"},
+  {"besoin": "traversées piétonnes (passages cloutés) devant le porche, à la rue de l'Horloge et à l'arrêt", "type_a_creer": "nature de sol « passage clouté » qui l'emporte sur la chaussée d'une rue", "en_attendant": "rien: les flux traversent la chaussée pavée"},
+  {"besoin": "foule de la pointe (sortie du porche, file au kiosque, terrasse)", "type_a_creer": "passants composés du moteur (hors du plan)", "en_attendant": "rien: la place se meuble, elle ne se peuple pas encore"}
+ ]
 }

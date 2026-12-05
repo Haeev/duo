@@ -196,7 +196,7 @@ describe('files de modules', () => {
       expect(under(volume.x, volume.y), volume.id).toBe(false);
   });
 
-  it('habillages déclarés: grille, mur et clôture se posent, chacun avec son module', () => {
+  it('habillages déclarés: grille, mur et clôture se posent, chacun avec son module ou sa forme construite', () => {
     const names = ['herbe', 'lisiere', 'lisiere-grille', 'lisiere-mur', 'lisiere-cloture'];
     const cells = new Uint8Array(8 * 5);
     // Quatre rangées de cinq cases: haie, grille, mur, clôture (la première rangée reste en herbe).
@@ -212,9 +212,14 @@ describe('files de modules', () => {
     const sorts = new Map<string, string>();
     for (const cell of layRuns(small).cells.values()) sorts.set(cell.sort, cell.model);
     expect([...sorts.keys()].sort()).toEqual(['cloture', 'grille', 'haie', 'mur']);
-    expect(sorts.get('mur')).toBe('low-stone-wall');
-    expect(sorts.get('grille')).toBe('fence');
-    expect(RUN_SORTS.grille?.scale?.up).toBeGreaterThan(1.5);
+    // Grille de fer forgé et mur de pierre: construits par le moteur d'après leurs mesures
+    // (demande du manager du 2026-12-05: la barrière de bois livrée faisait une clôture).
+    expect(sorts.get('mur')).toBe('');
+    expect(sorts.get('grille')).toBe('');
+    expect(sorts.get('cloture')).toBe('fence');
+    expect(RUN_SORTS.grille?.built?.kind).toBe('grille');
+    expect(RUN_SORTS.grille?.built?.height).toBeGreaterThan(1.5);
+    expect(RUN_SORTS.mur?.built?.height).toBeCloseTo(2.2, 6);
   });
 
   it('gabarit: une sorte de file factice s’ajoute par une entrée de données', () => {

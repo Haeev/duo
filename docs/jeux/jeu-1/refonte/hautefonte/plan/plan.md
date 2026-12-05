@@ -202,10 +202,10 @@ Coordonnées en mètres (x, y), coin nord-ouest ou centre. Les numéros renvoien
 | Dépôt des locomotives (9) | remise x 122 à 182, y 207 à 229; plaque tournante de 18 m en (108, 218) | Sur la bande plate entre les voies et la Mirande. La plaque est raccordée à la voie 1 par la voie du dépôt (aiguillage en x 85); quatre voies en éventail entrent dans la remise; porte de service au sud, sur la cour du dépôt où débouche le passage |
 | Hôtel de la Compagnie, le siège (5, 6) | x 8 à 45, y 281 à 320; 10 niveaux, 36 m | « Contre la gare, pour voir ses trains partir »: dans la fourche des voies; façade est sur toute la longueur de la gare; porte au sud, sur la rue de la Compagnie (vue). Cour intérieure de 13 x 15 m |
 | Cour du siège, escalier de secours, potence du 512 | cour x 45 à 48,5; fenêtre du 512 en (44,5; 304) | Inchangés: on y compte ses pas le long des 37 m de façade; l'escalier de fonte descend de la fenêtre au quai; la corde tombe à côté du marchepied de l'autorail |
-| Hall, consigne (2, 11) | x 96 à 156, y 316 à 344; verrière de 22 m | Au sud des voies, porte au sud sur la place; consigne au bout ouest, contre la tête du quai 9; porte latérale ouest sur la rue de la Compagnie (chemin des employés); objets trouvés au bout est, au pied de la tour |
+| Gare Centrale: bâtiment des voyageurs, porche, parvis (2, 11) | ailes x 96 à 117 et 125 à 156, y 316 à 330 (4 niveaux, pierre grise, rdc « edifice »); porche x 117 à 125; parvis y 330 à 344 | Adossé au quai 9, on le traverse par le porche (vestibule et salle des pas perdus); le parvis garde la diagonale des employés de la rue de la Compagnie à la rue de l'Horloge (section 5.4). Consigne dans l'aile ouest, guichet sur la tête du quai 9; objets trouvés au pied de la tour, guichet sur le quai 9 |
 | Tour de l'Horloge | x 156 à 166, y 326 à 344; 50 m | Accolée au hall, à l'angle nord-est de la place, vue de dos par la caméra; repère par le carillon, l'ombre et la carte |
 | Hôtel des Voyageurs | x 166 à 188, y 316 à 344; 5 niveaux, 4 côté boulevard | Le vide à l'est de la tour (M4): l'hôtel en face de la sortie des trains, comme dans toute grande gare |
-| Place de la Gare | x 96 à 146, y 344 à 384; 50 x 40 m | Devant la porte du hall: borne-fontaine, kiosque (3), boîte jaune (4) à l'angle nord-ouest, sur le chemin du siège |
+| Place de la Gare | x 96 à 146, y 344 à 384; 50 x 40 m | Devant le parvis: terre-plein planté au milieu (borne-fontaine, station de fiacres), kiosque (3), boîte jaune (4) à l'angle nord-ouest, sur le chemin du siège; composition et raisons en 5.4 |
 | Brasserie du Terminus (7) | x 146 à 176, y 356 à 384; corps nord 4 niveaux, corps sud 6 | Sur la face est de la place: porte et terrasse regardent l'ouest (la caméra, le hall). Le corps nord, sur la rue de l'Horloge, reste bas pour ne pas cacher la rue; la salle de 24 x 14 m y tient |
 | Rue de la Compagnie | y 320 à 334 (14 m), puis le long de la place, x 84 à 96 (12 m), jusqu'à la rue du Terminus | La rue des employés du siège; elle longe la grille du quai 9 bis et ferme la bande à l'ouest de la place (M8) |
 | Rue de la Lampisterie (la rue commerçante) | x 114 à 128; 14 m | Du milieu de la face sud de la place, droit vers la Cité: lampisterie, café, tabac, mercerie. La rue témoin de H1 |
@@ -280,7 +280,7 @@ Zone: x 0 à 224, y 288 à 448 (7 x 5 tuiles). Le lieu du jeu couvre y 280 à 44
 | Élément | Mesures | Pourquoi dans le prototype |
 |---|---|---|
 | Quai 9 bis, autorail, voie 9 et sa rame de 6 h 31 | quai 47 x 5 m; autorail 24 m; rame 80 m le long du quai 9 | L'arrivée, les trente premières secondes (10, section 2); étape `arrivee` |
-| Quai 9 et hall | quai 9: 122 x 14 m; hall 60 x 28 m | La foule de la rame entre dans le hall sans traverser de voie; la consigne (coffre commun) |
+| Quai 9 et bâtiment des voyageurs | quai 9: 122 x 14 m; bâtiment 60 x 14 m, porche de 8 m, parvis de 14 m | La foule de la rame passe le porche sans traverser de voie; la consigne (coffre commun) |
 | Place de la Gare, kiosque, boîte jaune | 50 x 40 m | Étape `kiosque`; la foule de la pointe |
 | Siège, cour, escalier de secours | 10 niveaux; cour de 3,5 x 39 m | Étape `guichet`, puis `escalier` en intérieur |
 | Rue de la Lampisterie (rue témoin) | 14 m, faces de 4 niveaux à l'ouest, 5 et 6 à l'est | La rue commerçante; elle tranche le gabarit et l'angle (H1) |
@@ -301,7 +301,57 @@ Zone: x 288 à 384, y 160 à 256 (3 x 3 tuiles, 96 x 96 m): la place (50 x 40 m)
 
 ### 5.3 Report dans la source du lieu
 
-`python3 -I dessiner_plan.py --prototype` écrit, dans `games/la-petite-ligne-2/donnees-src/lieux/hautefonte/plan/dehors/`, les bâtiments (corps d'îlots avec leur porte, repères, quais, rampe, dépôt), les voies, les sols, les zones, le graphe à pied, les arbres et les points d'intérêt de H1, avec leur « pourquoi ». Le mobilier se pose avec l'Atelier (les deux réverbères de la rue de la Compagnie y ont été déplacés de 2 m, sur le nouveau trottoir sud). Le lieu fabriqué (`donnees/lieux/hautefonte/`) n'est pas livré: sa présence rendrait réel le départ vers Hautefonte.
+`python3 -I dessiner_plan.py --prototype` écrit, dans `games/la-petite-ligne-2/donnees-src/lieux/hautefonte/plan/dehors/`, les bâtiments (corps d'îlots avec leur porte, repères, quais, rampe, dépôt), les voies, les sols, les zones, le graphe à pied, les arbres et les points d'intérêt de H1, avec leur « pourquoi ». Le mobilier unique se pose avec l'Atelier; ce qui suit une règle répétée (réverbères des rues, lanternes du quai 9) est écrit par le script dans `mobilier.json`, à la suite des lignes de l'Atelier qu'il garde telles quelles (identifiants `reverbere-rue-*` et `lanterne-quai-9-*`, réécrits à chaque passe; section 5.4). Le lieu fabriqué (`donnees/lieux/hautefonte/`) n'est pas livré: sa présence rendrait réel le départ vers Hautefonte.
+
+### 5.4 Meubler et faire vivre la zone du prototype (H0g, 2026-12-05)
+
+Constat de départ (captures H0d et H0e): la place est belle mais vide, peu de mobilier, la gare n'est pas un bâtiment (le hall était un aplat de dalles). Coordonnées de cette section: celles du lieu (x du plan, y du plan moins 280), sauf mention. Toute ligne de `mobilier.json` porte son « pourquoi »; les tableaux ci-dessous en donnent le résumé.
+
+**La Gare Centrale devient un bâtiment.** Le bâtiment des voyageurs est adossé au quai 9 (y 36 à 50): aile ouest de 21 m (salle des bagages, consigne), porche de 8 m dans l'axe de la rue de la Lampisterie, aile est de 31 m (guichets, salle d'attente) que termine la tour de l'Horloge. Ailes de 4 niveaux (13,8 m), pierre grise, rez-de-chaussée « edifice », toit de zinc, portes au sud sur le parvis (vues par la caméra). Devant, un parvis de 14 m (y 50 à 64) prolonge la place.
+
+| Choix | Pourquoi |
+|---|---|
+| Adossé au quai, pas au bord de la place | Essayé d'abord au bord de la place (y 50 à 64): la diagonale des employés, de la rue de la Compagnie à la rue de l'Horloge, contournait l'aile ouest; le trajet du siège à l'arrêt passait de 189 à 207 m et Valcourt, le voleur, Corbière et Casimir manquaient leur tram (section 11). Adossé au quai, le parvis garde cette diagonale: 189 m, horaires inchangés |
+| Un porche ouvert plutôt qu'une porte | Un intérieur n'a qu'une porte: il ne fait pas un passage. Le porche (sol de dalles) est le vestibule et la salle des pas perdus; la verrière qui le couvrirait attend son modèle (manques) |
+| 4 niveaux | Face sud vue de plein fouet; vers le nord, il cache 8 m du quai 9 (0,59 x 13,8 m), comme la verrière de 22 m qu'il remplace (section 9: porte de la consigne déjà comptée cachée); le jeu estompe le bâtiment devant le joueur |
+| Consigne | Guichet dans le mur nord de l'aile ouest, sur la tête du quai 9 (point `consigne` en 104; 33,5): « derrière la consigne », le quai 9 bis (03) |
+| Objets trouvés | Au pied de la tour, guichet au nord sur le quai 9: on perd ses parapluies sur le quai. Porte tournée vers le quai, donc dos à la caméra: on la voit depuis le quai, la planche le confirme |
+| Marquise du quai 9 | Une file de poteaux tous les 20 m, chacun avec sa lanterne (`lanterne-quai-9-*`, script), le passage sous les voies (x 150) dégagé; l'auvent attend son modèle |
+
+Distances changées par ce choix (tableaux de la section 6, recalculés): hall (désormais le porche) au siège 89 m (81 avant), place au dépôt des locomotives 169 m (160), quai 9 bis à la Cité 204 m (198), actes 1 à 5 de 0 à 33 m de plus. Les horaires de la section 11 ne bougent pas.
+
+**La place de la Gare (50 x 40 m, plus le parvis de 14 m).**
+
+| Élément | Où (lieu) | Pourquoi |
+|---|---|---|
+| Terre-plein sablé de 20 x 18 m | x 111 à 131, y 74 à 92 | Le square central d'une place de gare. Au milieu parce que la bande sud de la place (10 m) est cachée par les façades de 5 niveaux de l'îlot de la Lampisterie et que la bande nord est le parvis où sort la foule: le milieu est la seule partie vue et libre. Il se traverse: les allées du porche, du kiosque, de la brasserie et de la rue de la Lampisterie y restent pavées |
+| Six tilleuls en grille | angles et milieux des grands côtés (x 112,5 et 129,5) | À 8,5 m de l'axe du porche (x 121), qu'ils laissent libre; au sud-ouest du kiosque et de la terrasse, leur houppier ne les cache pas à la caméra |
+| Borne-fontaine | 118,5; 84,5 | Inchangée: « en son centre une borne-fontaine de fonte verte » (03); elle est au milieu du terre-plein |
+| Quatre bancs | 115 et 127; 77,5 et 90,5 | Tournés vers la borne-fontaine, à 4 m des allées |
+| Station de fiacres | poteau 110,5; 73,5, abreuvoir 111,5; 79,5 | Sur le bord ouest du terre-plein, tête au nord vers le porche d'où viennent les voyageurs; l'abreuvoir pour les chevaux qui attendent. Les voitures attendent leur modèle |
+| Candélabres alignés | parvis y 51,5 (x 97,5, 115,5, 126,5, 154,5); place y 65,5 (97,5, 144,5); y 102,5 (97,5, 113,5, 128,5, 144,5) | Trois rangées: le parvis (angles et piliers du porche), le bord nord et le bord sud de la place (angles et débouché de la rue de la Lampisterie). Hors des deux cases devant chaque porte |
+| Colonnes d'affiches | 131,5; 69,5, 108,5; 92,5, 134,5; 93,5 | À la sortie du porche (le premier regard), à l'angle sud-ouest du terre-plein, au sud du kiosque vers la rue des Voyageurs; chacune tournée vers son flux, à 3 m au moins de lui |
+| Bancs du parvis | 111, 134, 148; 50,5 | Dos aux ailes, tournés vers la place, hors des cases devant les portes des ailes (x 106 et 141) |
+| Kiosque de Nanou, boîte jaune | inchangés | Le kiosque au sud-est du porche, guichet à l'ouest; la boîte du matin à l'angle nord-ouest, sur le chemin du siège |
+| Terrasse de la brasserie | six jardinières en x 138,5; ardoise du menu 144,5; 86,5; deux lanternes de porte 145,5; 88,5 et 92,5 | Les jardinières ferment la terrasse côté place et bordent l'allée de la porte (y 87 à 91) sans la fermer; les lanternes éclairent la terrasse jusqu'à 23 h (vu de nuit) |
+| Diagonales retirées du graphe | porche à l'angle sud-est, angle nord-ouest à l'angle sud-est, centre à l'angle sud-est | Elles coupaient le terre-plein, le kiosque et la terrasse; on passe par la brasserie ou la rue des Voyageurs |
+
+**Les rues (règles répétées, par le script).**
+
+| Règle | Où | Pourquoi |
+|---|---|---|
+| Réverbères en quinconce tous les 27 m | les deux trottoirs, au bord de la bordure (les 2 m côté façades restent aux passants); hors des carrefours, des portes (3 m), des nœuds, des rails et des arbres | 49 réverbères dans neuf rues. Boulevard: trottoir ouest seulement, tous les 24 m, au milieu d'un intervalle sur deux entre les tilleuls (le pas des arbres est de 12 m); le côté est porte le tram et la rampe. Contre-allée du Buffet et rue de la Compagnie le long de la place: côté ouest seulement (l'autre trottoir a ses tilleuls ou la place ses candélabres) |
+| Arbres du boulevard | inchangés (tilleuls tous les 12 m, trottoir ouest) | La rangée est cède la place au tram |
+| Rails du tram | Ceinture x 206 de la rampe au bord sud, Rapide x 202 jusqu'à l'arrêt (elle rebrousse), aiguillage du dépôt | Dans une bande pavée de 3 m (arête « voie du tram dans la chaussée du boulevard ») entre la chaussée et le quai de l'arrêt: le rail ne se pose plus sur du ballast. Rien sur la rampe, volume plein |
+| Arrêt « Gare » | banc 209,5; 86, poteau 209,5; 79,5, horaires 209,5; 91,5 | Sur le quai du tram, tournés vers la voie (ouest); l'abri attend son modèle |
+| Boîtes aux lettres | la boîte jaune du matin seulement | La seule que l'histoire demande dans la zone (celle du soir est aux Hauteurs) |
+| Vitrines des commerces nommés | brasserie (rez-de-chaussée « commerces », ardoise, lanternes), kiosque | Les autres boutiques de la rue de la Lampisterie (lampisterie, café, tabac, mercerie) ont leurs vitrines anonymes: enseignes et noms attendent (manques) |
+
+**Ce que le moteur ne sait pas encore dessiner** (déclaré dans `histoire.json`, `manques`, avec ce qui le remplace en attendant): verrière, marquise de quai, façade de gare (fronton, horloge de façade, baies sans balcons d'immeuble), colonne d'affiches ronde, candélabre à plusieurs lanternes, abri de tram, fiacres et taxis, horloge publique, bouches d'égout et bornes, grilles d'arbres, enseignes en potence et vitrines nommées, rails de tram noyés sans traverses et rails sur la rampe, passages cloutés, foule.
+
+**Vue témoin F9** (relevé de performances chez le client): le point de la place où la densité d'objets est la plus forte est **devant la porte de la brasserie, x 140, y 88 (lieu)**: 34 objets à moins de 14 m (la terrasse et ses 16 chaises, 4 tables, 6 jardinières, l'ardoise, les deux lanternes, deux colonnes, le kiosque, les tilleuls est du terre-plein, deux candélabres). Relever F9 à la caméra du jeu, cadrée sur ce point, à midi puis à 21 h 30 (lanternes et fenêtres allumées). Compte du dehors du prototype: 138 objets (121 meubles et 17 tilleuls), 54 sur la place.
+
+**Ce qui se lit comme une grande ville, ce qui manque encore** (captures `captures/2026-12-05-hautefonte-h0g/`). Se lit: la place a une composition (parvis, square planté au milieu, kiosque, terrasse fermée de jardinières, rangées de candélabres), les rues ont un rythme de réverbères, le boulevard ses tilleuls, ses rails et son arrêt meublé; la nuit, les lanternes de la brasserie et du porche dessinent des îlots de lumière. Manque: la foule (le parvis de 14 m et la moitié nord de la place restent un grand vide pavé à 28 m), les véhicules (fiacres, tram à l'arrêt), une façade qui dise « gare » (les ailes ressemblent à des immeubles de rapport), les colonnes qui sont des chevalets de 1,5 m, la nuit où seules les six lampes les plus proches s'allument (`MAX_LAMPS`).
 
 ## 6. Distances et temps de marche, confrontés à l'horloge
 
@@ -312,12 +362,12 @@ Une minute de jeu dure 2,1 s réelles: on y fait 3,1 m. Les distances « du doss
 |---|---|---|---|---|---|
 | Gare | porte de l'autorail à la consigne (bout du quai 9 bis) | 110 m | 42 m | 28 s | 13 min |
 | Gare | porte du hall au kiosque | 30 m | 35 m | 24 s | 11 min |
-| Gare | hall au siège | 40 m | 81 m | 55 s | 26 min |
+| Gare | hall au siège | 40 m | 89 m | 1 min 00 s | 29 min |
 | Gare | place à la brasserie | 30 m | 25 m | 17 s | 8 min |
 | Gare | place à la Cité | 90 m | 86 m | 57 s | 28 min |
-| Gare | place au dépôt des locomotives | 120 m | 160 m | 1 min 47 s | 51 min |
+| Gare | place au dépôt des locomotives | 120 m | 169 m | 1 min 53 s | 54 min |
 | Gare | porte du hall à l'arrêt « Gare » | 60 m | 104 m | 1 min 09 s | 33 min |
-| Gare | quai 9 bis à la Cité | 200 m | 198 m | 2 min 12 s | 1 h 03 |
+| Gare | quai 9 bis à la Cité | 200 m | 204 m | 2 min 17 s | 1 h 06 |
 | Gare | porte du siège à l'arrêt « Gare » | 182 m | 189 m | 2 min 07 s | 1 h 01 |
 | Gare | porte du siège à la boîte jaune | 79 m | 81 m | 54 s | 26 min |
 | Quais | arrêt au commissariat | 35 m | 28 m | 19 s | 9 min |
@@ -422,11 +472,11 @@ Tracés actuels (lieux du dossier 05):
 <!-- genere:actes:debut -->
 | Acte | À pied | Marche (réel) | Horloge du jeu | En triporteur | Tronçons de tram |
 |---|---|---|---|---|---|
-| Acte 1, « Badge provisoire » | 1711 m | 19 min 01 s | 9 h 08 |  | 7 (A ga-qu, A qu-ar, B ar-ga, A ga-qu, A qu-ar, A ar-ha, A ha-ga) |
+| Acte 1, « Badge provisoire » | 1717 m | 19 min 05 s | 9 h 10 |  | 7 (A ga-qu, A qu-ar, B ar-ga, A ga-qu, A qu-ar, A ar-ha, A ha-ga) |
 | Acte 2, « Le registre volé » | 1292 m | 14 min 22 s | 6 h 54 |  | 4 (A ga-qu, A ga-qu, A qu-ar, B ar-ga) |
 | Acte 3, « Les bonnes raisons » | 1690 m | 18 min 47 s | 9 h 01 |  | 1 (A ga-qu) |
-| Acte 4, « Le comptable » | 1285 m | 14 min 17 s | 6 h 51 |  | 4 (A ga-qu, A qu-ar, A ar-ha, A ha-ga) |
-| Acte 5, « Le conseil » | 543 m | 6 min 02 s | 2 h 54 |  | 0 (aucun) |
+| Acte 4, « Le comptable » | 1298 m | 14 min 26 s | 6 h 56 |  | 4 (A ga-qu, A qu-ar, A ar-ha, A ha-ga) |
+| Acte 5, « Le conseil » | 550 m | 6 min 07 s | 2 h 56 |  | 0 (aucun) |
 <!-- genere:actes:fin -->
 
 Variante proposée (relecture I4):
@@ -434,11 +484,11 @@ Variante proposée (relecture I4):
 <!-- genere:actes-proposes:debut -->
 | Acte | À pied | Marche (réel) | Horloge du jeu | En triporteur | Tronçons de tram |
 |---|---|---|---|---|---|
-| Acte 1, « Badge provisoire » | 1711 m | 19 min 01 s | 9 h 08 |  | 7 (A ga-qu, A qu-ar, B ar-ga, A ga-qu, A qu-ar, A ar-ha, A ha-ga) |
+| Acte 1, « Badge provisoire » | 1717 m | 19 min 05 s | 9 h 10 |  | 7 (A ga-qu, A qu-ar, B ar-ga, A ga-qu, A qu-ar, A ar-ha, A ha-ga) |
 | Acte 2, « Le registre volé » | 1480 m | 16 min 27 s | 7 h 54 |  | 6 (A ga-qu, A ga-qu, A qu-ar, B ar-ga, B ga-ar, A ar-ha) |
 | Acte 3, « Les bonnes raisons » | 810 m | 9 min 00 s | 4 h 19 | 567 m | 4 (A ga-qu, A ga-qu, A qu-ar, B ar-ga) |
-| Acte 4, « Le comptable » | 1394 m | 15 min 30 s | 7 h 26 |  | 3 (B ga-ar, A ar-ha, A ha-ga) |
-| Acte 5, « Le conseil » | 543 m | 6 min 02 s | 2 h 54 |  | 0 (aucun) |
+| Acte 4, « Le comptable » | 1427 m | 15 min 51 s | 7 h 37 |  | 3 (B ga-ar, A ar-ha, A ha-ga) |
+| Acte 5, « Le conseil » | 550 m | 6 min 07 s | 2 h 56 |  | 0 (aucun) |
 <!-- genere:actes-proposes:fin -->
 
 **Ce que le game designer devra trancher et reporter** (aucune étape n'est réécrite ici; ce sont des déplacements de lieux et de moyens, l'histoire reste la même):

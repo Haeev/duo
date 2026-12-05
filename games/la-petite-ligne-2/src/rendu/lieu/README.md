@@ -56,6 +56,10 @@ Haies et rangs du labour sont des modules d'un mètre du manifeste des décors (
 
 Repères: `LANDMARK_LOOKS` donne le modèle de chaque nature de repère de la carte (`landmarks.kind`), son orientation (vers la voie, le long de la voie, le long de l'eau, ou cap fixe) et son enfoncement. Il s'efface devant le joueur comme un bâtiment; un grand repère (emprise de `occlusion.profile.minSpan` m et plus: le coteau du tunnel) ne remplit pas sa boîte, et ne s'efface que si le rayon du joueur vers la caméra passe vraiment sous lui (relevé de ses hauteurs, `heightProfile` de `occultation.ts`). Ses emprises et celles des modules écartent le semis (`KeepOut`) et les objets posés au sol (`hidingFootprints`).
 
+Files construites (`files-construites.ts`): une sorte sans modèle livré mais avec `built` (la grille de fer forgé sur mur bahut, le mur de pierre à chaperon de ville) est faite de boîtes d'après ses mesures; chaque case porte deux demi-longueurs vers ses voisines de la même file, barreaux et piliers sont comptés sur la place (pilier aux bouts, aux angles et tous les `every` m). Pour une autre grille ou un autre mur: copier l'entrée `grille` ou `mur` de `RUN_SORTS` et changer ses mesures.
+
+Sols de ville (`bords-de-ville.ts`, réglages `city` et `platformSteps` de `reglages-relief.ts`): seulement dans un lieu qui a une nature de `city.natures` (le trottoir; Aubrune n'en a pas). Le bord du trottoir passe par le milieu des côtés de cases (une marche de grille en biais devient une droite), chaque pavé prend la nature du côté où tombe son milieu, une bordure en saillie et un caniveau le longent contre la chaussée (`kerb.against`), une ligne de pierre à fleur contre un autre sol pavé. Une arête du graphe qui traverse la chaussée y pose un passage piéton d'équerre; la chaussée et la place prennent une teinte lente; un chemin qui entre sur un quai haut y trouve des marches (et les pieds les montent: `Relief.heightAt`).
+
 Ajouter une sorte de file ou une nature de repère (aucun code):
 
 1. Les modèles existent au manifeste (`construire.sh` du dossier des récoltables): modules de 1 m, le long de x, origine au milieu de la case.

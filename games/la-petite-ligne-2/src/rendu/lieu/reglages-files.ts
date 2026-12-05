@@ -50,7 +50,53 @@ export interface RunSort {
    * lisse de `span` m tiré de sa place, continu d'un module à l'autre et d'une tuile à l'autre.
    */
   readonly crest?: { readonly amount: number; readonly span: number };
+  /**
+   * File construite par le moteur d'après ces mesures, sans modèle livré (`modules` vide): une
+   * grille de fer forgé ou un mur de pierre de ville (`files-construites.ts`).
+   */
+  readonly built?: BuiltRun;
 }
+
+/**
+ * Grille de fer forgé sur un mur bahut: barreaux à lance entre deux lisses, piliers de pierre à
+ * chapeau aux bouts, aux angles et tous les `pillar.every` m le long de la file.
+ */
+export interface BuiltGrille {
+  readonly kind: 'grille';
+  /** Haut des lances au-dessus du sol (m). */
+  readonly height: number;
+  /** Mur bahut: hauteur, épaisseur (m), teinte de la pierre. */
+  readonly sill: { readonly height: number; readonly width: number; readonly color: string };
+  /** Barreaux: pas (m, compté sur la place: aucun doublon d'une case à l'autre), section (m). */
+  readonly bar: { readonly pitch: number; readonly size: number };
+  /** Lisses: hauteurs au-dessus du mur bahut et sous les lances (m), section (m). */
+  readonly rail: { readonly low: number; readonly high: number; readonly size: number };
+  /** Lance: hauteur et largeur de la pointe (m), posée de chant (45 degrés). */
+  readonly spear: { readonly height: number; readonly width: number };
+  readonly iron: string;
+  /** Piliers: tous les `every` m (4 à 6), côté, dépassement au-dessus des lances, chapeau. */
+  readonly pillar: {
+    readonly every: number;
+    readonly side: number;
+    readonly above: number;
+    readonly cap: { readonly height: number; readonly over: number; readonly color: string };
+    readonly color: string;
+  };
+}
+
+/** Mur de pierre plein à chaperon (le mur d'une emprise, un mur de soutènement vu du haut). */
+export interface BuiltWall {
+  readonly kind: 'mur';
+  readonly height: number;
+  readonly thickness: number;
+  readonly color: string;
+  /** Chaperon: hauteur, débord de chaque côté (m), teinte. */
+  readonly coping: { readonly height: number; readonly over: number; readonly color: string };
+  /** Chaînes de pierre (pilastres) tous les `every` m: côté de plus, teinte. */
+  readonly pier: { readonly every: number; readonly proud: number; readonly color: string };
+}
+
+export type BuiltRun = BuiltGrille | BuiltWall;
 
 /**
  * Sortes de files, dans l'ordre de priorité: une case appartient à la première qui la prend
@@ -81,17 +127,40 @@ export const RUN_SORTS: Readonly<Record<string, RunSort>> = {
   // prototype faites des modules livrés, en attendant des modèles à eux (artiste 3D).
   grille: {
     pourquoi:
-      'la grille de fer d’une emprise (quai, cour, voies): la barrière livrée, relevée à 1,9 m; on voit au travers, on ne passe pas',
+      'la grille de fer de la Compagnie autour de ses emprises (quai, cour, voies): barreaux à lance sur un mur bahut, piliers de pierre tous les 5 m; on voit au travers, on ne passe pas. Construite par le moteur (la barrière de bois livrée faisait une clôture de campagne)',
     on: ['lisiere-grille'],
-    modules: [{ model: 'fence', links: ['w', 'e'] }],
-    scale: { across: 1, up: 1.7 },
+    modules: [],
+    built: {
+      kind: 'grille',
+      height: 2.1,
+      sill: { height: 0.32, width: 0.34, color: '#B9B2A4' },
+      // 16 cm d'axe en axe: 13 cm de jour entre deux barreaux, on n'y passe pas la tête.
+      bar: { pitch: 0.16, size: 0.028 },
+      rail: { low: 0.12, high: 0.22, size: 0.045 },
+      spear: { height: 0.13, width: 0.06 },
+      iron: '#2C3431',
+      pillar: {
+        every: 5,
+        side: 0.5,
+        above: 0.25,
+        cap: { height: 0.12, over: 0.06, color: '#D2CBBB' },
+        color: '#BDB5A5',
+      },
+    },
   },
   mur: {
     pourquoi:
-      'un mur plein de 2,2 m (le muret livré, relevé): il ferme la vue autant que le passage',
+      'un mur de pierre plein de 2,2 m à chaperon (mur d’emprise, mur de soutènement): il ferme la vue autant que le passage. Construit par le moteur',
     on: ['lisiere-mur'],
-    modules: [{ model: 'low-stone-wall', links: ['w', 'e'] }],
-    scale: { across: 1, up: 2.2 },
+    modules: [],
+    built: {
+      kind: 'mur',
+      height: 2.2,
+      thickness: 0.45,
+      color: '#B3A893',
+      coping: { height: 0.14, over: 0.05, color: '#CFC7B6' },
+      pier: { every: 5, proud: 0.08, color: '#C2B8A4' },
+    },
   },
   cloture: {
     pourquoi: 'la clôture basse d’une propriété ou d’un chantier: la barrière livrée, à sa taille',

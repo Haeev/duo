@@ -3,12 +3,15 @@
  "eaux": [],
  "plans_eau": [],
  "rails": [
-  {"id": "voie-7", "nom": "voie 7", "pts": [[103.84, 0.0], [108.0, 4.5], [224.0, 4.5]], "raison": "voie du faisceau de la Gare Centrale (relecture B2: voies par paires à 4,5 m, quai en îlot de 7,5 m entre deux paires)"},
-  {"id": "voie-8", "nom": "voie 8", "pts": [[98.18, 0.0], [112.0, 15.5], [224.0, 15.5]], "raison": "voie du faisceau de la Gare Centrale (relecture B2: voies par paires à 4,5 m, quai en îlot de 7,5 m entre deux paires)"},
-  {"id": "voie-9", "nom": "voie 9 (banlieue de l'ouest)", "pts": [[56.67, 0.0], [62.0, 4.0], [92.0, 20.0], [224.0, 20.0]], "raison": "la voie de banlieue de l'ouest: la rame de 6 h 31 s'arrête le long du quai 9; à l'ouest elle passe au nord du siège"},
-  {"id": "voie-10", "nom": "voie 10 (impasse de banlieue de l'est)", "pts": [[218.0, 24.5], [224.0, 24.5]], "raison": "impasse de banlieue de l'est: heurtoir à l'ouest (x 218), au bout du quai 9; on y entre par l'est"},
-  {"id": "voie-11", "nom": "voie 11 (impasse de banlieue de l'est)", "pts": [[218.0, 33.5], [224.0, 33.5]], "raison": "impasse de banlieue de l'est: heurtoir à l'ouest (x 218), au bout du quai 9; on y entre par l'est"},
-  {"id": "voie-9bis", "nom": "voie 9 bis", "pts": [[48.5, 27.0], [90.0, 27.0], [106.7, 20.0]], "raison": "l'impasse qui double la voie 9 et finit contre la cour du siège (heurtoir en x 48,5): l'autorail d'Aubrune, venu de l'est, y entre par l'aiguillage de x 106,7 sans rebrousser"}
+  {"id": "voie-7", "nom": "voie 7", "pts": [[103.84, 0], [108, 4.5], [224, 4.5]], "raison": "voie du faisceau de la Gare Centrale (relecture B2: voies par paires à 4,5 m, quai en îlot de 7,5 m entre deux paires)"},
+  {"id": "voie-8", "nom": "voie 8", "pts": [[98.18, 0], [112, 15.5], [224, 15.5]], "raison": "voie du faisceau de la Gare Centrale (relecture B2: voies par paires à 4,5 m, quai en îlot de 7,5 m entre deux paires)"},
+  {"id": "voie-9", "nom": "voie 9 (banlieue de l'ouest)", "pts": [[56.67, 0], [62, 4], [92, 20], [224, 20]], "raison": "la voie de banlieue de l'ouest: la rame de 6 h 31 s'arrête le long du quai 9; à l'ouest elle passe au nord du siège"},
+  {"id": "voie-10", "nom": "voie 10 (impasse de banlieue de l'est)", "pts": [[218, 24.5], [224, 24.5]], "raison": "impasse de banlieue de l'est: heurtoir à l'ouest (x 218), au bout du quai 9; on y entre par l'est"},
+  {"id": "voie-11", "nom": "voie 11 (impasse de banlieue de l'est)", "pts": [[218, 33.5], [224, 33.5]], "raison": "impasse de banlieue de l'est: heurtoir à l'ouest (x 218), au bout du quai 9; on y entre par l'est"},
+  {"id": "voie-9bis", "nom": "voie 9 bis", "pts": [[48.5, 27], [90, 27], [106.7, 20]], "raison": "l'impasse qui double la voie 9 et finit contre la cour du siège (heurtoir en x 48,5): l'autorail d'Aubrune, venu de l'est, y entre par l'aiguillage de x 106,7 sans rebrousser"},
+  {"id": "tram-ceinture", "nom": "voie du tram, Ceinture (A)", "pts": [[206, 77], [206, 167.5]], "raison": "la Ceinture descend la rampe et longe l'arrêt « Gare » (x 206), puis file au sud dans la chaussée du boulevard vers le pont des Tramways; rails noyés dans le pavé"},
+  {"id": "tram-rapide", "nom": "voie du tram, Rapide (B)", "pts": [[202, 77], [202, 86]], "raison": "la Rapide descend la rampe sur la voie ouest et rebrousse à l'arrêt (voitures à deux postes de conduite): sa voie s'arrête au droit du quai"},
+  {"id": "tram-depot", "nom": "voie du dépôt des trams", "pts": [[206, 98], [212, 106]], "raison": "l'aiguillage du dépôt, au sud de l'arrêt: la voie entre par la porte ouest du dépôt"}
  ],
  "ouvrages": []
 }

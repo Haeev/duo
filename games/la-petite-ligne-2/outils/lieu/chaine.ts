@@ -8,6 +8,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
+import * as v from 'valibot';
+import { installerCrochets } from '../analyse/crochets.ts';
 import { planToMap, type Report } from '../plan-vers-lieu.ts';
 import { assembler } from './assembler.ts';
 import { composer, textePlanCompose, type PlanCompose } from './composer.ts';
@@ -50,6 +52,42 @@ async function optionsPrettier(paquet: string): Promise<prettier.Options> {
   return { ...(await prettier.resolveConfig(file)), parser: 'json' };
 }
 
+/**
+ * La foule du lieu (ADR 0026): validée par son schéma et contre la carte fabriquée (nœuds,
+ * portes, trottoirs hors des murs et des voies), puis mise en forme. Le jeu la relit au
+ * chargement avec les mêmes contrôles.
+ */
+async function fabriquerFoule(
+  source: unknown,
+  carte: Readonly<Record<string, unknown>>,
+  options: prettier.Options,
+): Promise<{ readonly texte: string | null; readonly erreurs: readonly string[] }> {
+  const chemin = 'foule.json';
+  // Le code du jeu s'écrit pour Vite (imports sans extension): sous Node, les crochets le lisent.
+  if (process.env.VITEST === undefined) installerCrochets();
+  const [{ CrowdSchema }, { MapSchema }, { crowdProblems }] = await Promise.all([
+    import('../../src/donnees/schemas/foule.ts'),
+    import('../../src/donnees/schemas/lieu.ts'),
+    import('../../src/donnees/valider-foule.ts'),
+  ]);
+  const crowd = v.safeParse(CrowdSchema, source);
+  if (!crowd.success)
+    return {
+      texte: null,
+      erreurs: crowd.issues.map(
+        (issue) => `${chemin}: ${v.getDotPath(issue) ?? '(racine)'}: ${issue.message}`,
+      ),
+    };
+  const map = v.safeParse(MapSchema, carte);
+  const erreurs = map.success
+    ? crowdProblems(chemin, map.output, crowd.output)
+    : [`${chemin}: carte fabriquée illisible, foule non contrôlée`];
+  return {
+    texte: await prettier.format(`${JSON.stringify(source)}\n`, options),
+    erreurs,
+  };
+}
+
 /** Fabrique en mémoire les fichiers du lieu à partir de son plan. Lève `ErreurPlan` si le plan est fautif. */
 export async function fabriquer(
   src: PlanSource,
@@ -87,6 +125,9 @@ export async function fabriquer(
   ]);
   fichiers.set('plan.json', plan);
   fichiers.set('carte.json', carte);
+  const foule =
+    ctx.foule === undefined ? null : await fabriquerFoule(ctx.foule, assemblage.carte, options);
+  if (foule !== null && foule.texte !== null) fichiers.set('foule.json', foule.texte);
   [...assemblage.interieurs.keys()].forEach((id, i) =>
     fichiers.set(`interieurs/${id}.json`, pieces[i] ?? ''),
   );
@@ -94,6 +135,7 @@ export async function fabriquer(
 
   const erreurs = [
     ...assemblage.erreurs,
+    ...(foule?.erreurs ?? []),
     ...Object.entries(report.leaks).map(
       ([zone, cases]) =>
         `fuite: ${cases} cases de la zone ${zone} s'atteignent depuis le quai, verrous fermés`,

@@ -420,3 +420,10 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Une base de gabarit partagée entre lieux (`quai` existe à Aubrune) ne peut pas changer de sens par défaut: un repère de ville qui reprend un nom existant se déclare par un champ explicite (`hauteur`), sinon `pnpm lieu aubrune --verifier` le dit.
 - Le relief (`relief.ts`) retire les bâtiments sans porte des tuiles et les dessine en dalles: une plate-forme plus haute se fait par une nature de sol à son niveau (`quai-ville-<cm>`), pas par une boîte posée dessus (les pieds s'y enfonceraient).
 - Les grands lieux dessinent un volume provisoire pour chaque repère de la carte (`landmarks`) qui n'a pas de bâtiment: une tour déclarée en forme doit être reconnue par `landmarkShown`, sinon deux pignons croisés sortent de son toit.
+
+## Sols de ville (vérifié le 2026-12-05, `lieu/bords-de-ville.ts`, `files-construites.ts`)
+
+- Bord net d'une nature posée en cases: courbe de niveau à 0,5 sur les carrés de quatre milieux de cases (milieux des côtés reliés): un escalier d'un mètre donne la droite x + y = k + 0,5, un bord droit reste au bord des cases. Les pavés (volumes) prennent la nature du côté où tombe leur milieu: zéro coût par pixel. Une bordure posée sur la ligne cache le reste de dents des pavés.
+- Gater une nouveauté de ville par la présence d'une nature propre à la ville (`trottoir`): Aubrune partage `rue`, `route`, `place`, et `pnpm lieu aubrune --verifier` plus deux captures avant et après (écart dans le bruit mesuré entre deux captures du même code) le prouvent.
+- Pierres posées à plat sur des pavés inégaux (± 6 mm): les lever d'au moins 12 mm, sinon des bouts de pavés percent et dessinent des traits noirs.
+- Un `HeightProfile` de boîtes (grossies d'une case de 0,5 m, la marge que le relevé n'ajoute pas) resserre l'occultation d'un repère à socle (la tour) sans toucher à `Occlusion`.

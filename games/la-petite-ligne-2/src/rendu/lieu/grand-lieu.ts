@@ -1191,13 +1191,25 @@ export class TiledPlace {
     }
     this.time.value += dt;
     this.glass.emissiveIntensity = night * this.settings.building.glowNight;
+    const faded = RENDER_SETTINGS.occlusion.fadedOpacity;
     for (const id of this.occlusion.update(dt, subjects, toCamera)) {
       const view = this.views.get(this.partTile.get(id) ?? -1);
       const opacity = this.occlusion.opacity(id);
       this.landmarkFades.get(id)?.apply(opacity, 0);
       if (view === undefined) continue;
-      for (const mesh of view.fading) mesh.setOpacity(id, opacity);
       view.models.get(id)?.apply(opacity, 0);
+      // Immeuble de ville: murs et toit s'effacent ensemble (le plus effacé des deux), et les
+      // souches du toit s'en vont tout à fait plutôt que de rester en fantôme sur lui.
+      const linked = view.linkedParts.get(id);
+      const shown =
+        linked === undefined ? opacity : Math.min(opacity, this.occlusion.opacity(linked));
+      for (const part of linked === undefined ? [id] : [id, linked]) {
+        for (const mesh of view.fading) mesh.setOpacity(part, shown);
+        const stack = view.roofStacks.get(part);
+        if (stack === undefined) continue;
+        const left = Math.max(0, (shown - faded) / Math.max(1e-3, 1 - faded));
+        for (const mesh of view.fading) mesh.setOpacity(stack, left);
+      }
     }
     this.updateCrowns(dt, subjects, toCamera);
   }

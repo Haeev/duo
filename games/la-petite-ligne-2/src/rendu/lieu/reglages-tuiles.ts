@@ -186,9 +186,11 @@ export const GROUND_LOOKS: Readonly<Record<string, GroundLook>> = {
   batiment: { color: '#a59b8c', surface: 'pave' },
   quai: { color: '#cfc4b0', surface: 'pave' },
   lisiere: { color: '#7d9c52', surface: 'herbe' },
-  // Habillages de lisière du plan (grille, mur, clôture): même pied d'herbe que la haie.
-  'lisiere-grille': { color: '#7d9c52', surface: 'herbe' },
-  'lisiere-mur': { color: '#7d9c52', surface: 'herbe' },
+  // Habillages de lisière du plan. La grille et le mur de ville sont posés sur une semelle de
+  // pierre (une bande d'herbe sous une grille de la Compagnie, en pleine gare, n'a pas de
+  // raison d'être); la clôture de chantier, sur le pied d'herbe de la haie.
+  'lisiere-grille': { color: '#a39c8e', surface: 'pave' },
+  'lisiere-mur': { color: '#a39c8e', surface: 'pave' },
   'lisiere-cloture': { color: '#7d9c52', surface: 'herbe' },
   // Trottoir d'une rue large (`trottoir` d'une arête du plan): dalle claire, un cran plus claire que la rue.
   trottoir: { color: '#cfc2a8', surface: 'pave', verge: 0.9 },

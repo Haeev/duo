@@ -29,7 +29,7 @@ import { KIND, LAYER, SWAP } from '../encre/couches';
 import { FUSED_TURN, INK_HEARTH, INK_INNER, type InkHearth, type InkInner } from '../encre/matiere';
 import { SHADOW_ONLY } from '../encre/ombres';
 import { Fadable } from '../fondu';
-import type { OccluderBox } from '../occultation';
+import type { HeightProfile, OccluderBox } from '../occultation';
 import { ResourceTracker } from '../ressources';
 import { FadingMesh, GeometryBuilder } from './geometrie';
 import { CITY_SETTINGS, PAINTED_KIND } from './reglages-immeubles';
@@ -42,6 +42,7 @@ import {
 } from './decors-manifeste';
 import type { KeepOut } from './emprises';
 import type { RunCell, RunLayout } from './files';
+import { builtRunGeometry } from './files-construites';
 import { trackBedGeometry, type TrackBedLayout } from './lits-de-voie';
 import type { RunSort } from './reglages-files';
 import {
@@ -311,6 +312,12 @@ export class TileView {
   /** Maillage de chaque bâtiment livré, par identifiant: sa géométrie suit l'état montré. */
   readonly buildingMeshes = new Map<string, Mesh>();
   readonly occluders: OccluderBox[] = [];
+  /**
+   * Immeubles de ville: partie qui s'efface avec chaque partie effaçable (murs et toit, l'un
+   * avec l'autre), et partie des souches de chaque toit (`<id>-souches`).
+   */
+  readonly linkedParts = new Map<string, string>();
+  readonly roofStacks = new Map<string, string>();
   /** Boîtes des houppiers (même index que `trees`). */
   readonly crownBoxes: (OccluderBox | undefined)[] = [];
   /** Arbres semés, et l'instance qui montre chacun (même index), pour les effacer devant le joueur. */
@@ -572,6 +579,37 @@ function groundOf(kit: TileKit, tile: number): BufferGeometry | null {
 }
 
 /** Pose une boîte du décor sur le sol en relief: son pied s'y enfonce un peu (rien ne flotte). */
+/**
+ * Relevé des hauteurs d'un repère de ville (tour, kiosque) fait de boîtes droites: une tour
+ * sur son socle ne cache que là où passe son fût, pas toute son emprise jusqu'à la corniche.
+ * Cases de 0,5 m; chaque boîte grossie d'une case (la marge de l'occultation, que le relevé
+ * n'ajoute pas de lui-même).
+ */
+export function boxesProfile(
+  boxes: readonly BoxItem[],
+  rect: { x: number; y: number; w: number; h: number },
+  cell = 0.5,
+): HeightProfile {
+  const x0 = rect.x - cell;
+  const z0 = rect.y - cell;
+  const columns = Math.ceil(rect.w / cell) + 2;
+  const rows = Math.ceil(rect.h / cell) + 2;
+  const tops = new Float32Array(columns * rows).fill(Number.NEGATIVE_INFINITY);
+  for (const box of boxes) {
+    const top = box.base + box.h;
+    const i0 = Math.max(0, Math.floor((box.x - box.w / 2 - x0) / cell) - 1);
+    const i1 = Math.min(columns - 1, Math.floor((box.x + box.w / 2 - x0) / cell) + 1);
+    const j0 = Math.max(0, Math.floor((box.z - box.d / 2 - z0) / cell) - 1);
+    const j1 = Math.min(rows - 1, Math.floor((box.z + box.d / 2 - z0) / cell) + 1);
+    for (let j = j0; j <= j1; j++)
+      for (let i = i0; i <= i1; i++) {
+        const k = j * columns + i;
+        tops[k] = Math.max(tops[k] ?? Number.NEGATIVE_INFINITY, top);
+      }
+  }
+  return { x0, z0, cell, columns, rows, tops };
+}
+
 function settle(relief: Relief, item: BoxItem): void {
   const h = relief.heightAt(item.x, item.z);
   if (item.base > 0) {
@@ -1339,7 +1377,11 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
   const runs = kit.runs ?? null;
   if (runs !== null && kit.plants !== undefined && kit.plants !== null)
     for (const [sort, cells] of runs.inTile(kit.map, tile)) {
-      const geometry = runGeometry(cells, kit.plants, relief, runs.sorts[sort]);
+      const built = runs.sorts[sort]?.built;
+      const geometry =
+        built === undefined
+          ? runGeometry(cells, kit.plants, relief, runs.sorts[sort])
+          : builtRunGeometry(cells, runs, built, relief);
       if (geometry === null) continue;
       const mesh = new Mesh(view.tracker.track(geometry), materials.ground);
       mesh.name = `file-${sort}`;
@@ -1484,9 +1526,16 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
         if (roof.form === 'hip') target.hip(shapeOf);
         else if (roof.form === 'flat') target.flat(shapeOf);
         else target.gable(roof);
-        // Souches, faîtage, édicule: dans la partie du toit (ils s'effacent avec lui).
+        // Souches, faîtage, édicule: dans la partie du toit (ils s'effacent avec lui). Sur un
+        // immeuble de ville, une partie à eux (`<id>-souches`): effacés, ils disparaissent tout
+        // à fait au lieu de laisser un fantôme posé sur le fantôme du toit (`roofPartsOf`).
         const onRoof = b.roofBoxes ?? [];
+        const stackId = b.facades !== undefined ? `${b.id}-souches` : roofId;
         if (target === roofs) {
+          if (stackId !== roofId) {
+            roofs.end();
+            roofs.begin(stackId);
+          }
           roofs.setInk(LAYER.roof);
           for (const box of onRoof) roofs.box(box);
           roofs.end();
@@ -1494,27 +1543,45 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
           target.end();
           painted?.setInk(LAYER.wall);
           if (onRoof.length > 0) {
-            roofs.begin(roofId);
+            roofs.begin(stackId);
             roofs.setInk(LAYER.roof);
             for (const box of onRoof) roofs.box(box);
             roofs.end();
           }
         }
+        if (stackId !== roofId) view.roofStacks.set(roofId, stackId);
+        // Immeuble de ville: murs et toit s'effacent ensemble (un toit plein ne flotte pas
+        // au-dessus d'une façade effacée).
+        if (b.facades !== undefined) view.linkedParts.set(roofId, wallId).set(wallId, roofId);
         const o = kit.settings.building.overhang;
+        // Repère de ville (tour, kiosque): la boîte de son toit est celle de son toit (le
+        // pavillon d'une tour sur son fût, pas toute l'emprise du socle).
+        const roofBox =
+          b.landmark === undefined
+            ? {
+                x0: b.rect.x - o,
+                z0: b.rect.y - o,
+                x1: b.rect.x + b.rect.w + o,
+                z1: b.rect.y + b.rect.h + o,
+              }
+            : {
+                x0: roof.cx - roof.w / 2,
+                z0: roof.cz - roof.d / 2,
+                x1: roof.cx + roof.w / 2,
+                z1: roof.cz + roof.d / 2,
+              };
+        const wallProfile = b.landmark === undefined ? undefined : boxesProfile(b.walls, b.rect);
         view.occluders.push(
           {
             id: wallId,
             min: { x: b.rect.x, y: 0, z: b.rect.y },
             max: { x: b.rect.x + b.rect.w, y: b.wallHeight, z: b.rect.y + b.rect.h },
+            ...(wallProfile === undefined ? {} : { profile: wallProfile }),
           },
           {
             id: roofId,
-            min: { x: b.rect.x - o, y: b.wallHeight, z: b.rect.y - o },
-            max: {
-              x: b.rect.x + b.rect.w + o,
-              y: b.wallHeight + roof.ridge,
-              z: b.rect.y + b.rect.h + o,
-            },
+            min: { x: roofBox.x0, y: b.wallHeight, z: roofBox.z0 },
+            max: { x: roofBox.x1, y: b.wallHeight + roof.ridge, z: roofBox.z1 },
           },
         );
       }

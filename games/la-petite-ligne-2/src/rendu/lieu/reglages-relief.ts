@@ -346,6 +346,13 @@ export const RELIEF_SETTINGS = {
       },
       kerb: { width: 0.3, length: 1, height: 0, color: '#ece6d6' },
     },
+    trottoir: {
+      pourquoi:
+        'le trottoir de ville: les pavés de la rue, d’un grès plus clair, posés du même appareil (les rangs continuent de la chaussée au trottoir); bordure et caniveau sont posés le long de son bord lissé (`city`)',
+      level: 0,
+      edge: 'rigide',
+      paving: STREET_PAVING,
+    },
     batiment: {
       pourquoi: 'l’assise d’un bâtiment: plane, et la terre remonte contre le pied de ses murs',
       level: 0,
@@ -533,6 +540,58 @@ export const RELIEF_SETTINGS = {
 
   /** Les pieds montent une marche en douceur: demi-vie du rattrapage de hauteur (s). */
   stepHalfLife: 0.05,
+
+  /**
+   * Sols de ville (rendu seulement: on marche toujours sur les cases). Un lieu est une ville
+   * s'il a au moins une case d'une nature de `natures` (le trottoir): Aubrune n'en a pas, rien
+   * n'y change. Le bord d'un trottoir ne suit plus les marches de la grille: c'est la ligne
+   * droite qui passe par le milieu des côtés de cases (carrés de quatre cases, comme une courbe
+   * de niveau), et les pavés prennent la nature du côté de cette ligne où tombe leur milieu.
+   * Le long de la chaussée (`kerb.against`), une bordure de pierre en saillie et un caniveau;
+   * contre un autre sol pavé (la place, une rue piétonne), une ligne de pierre à fleur.
+   */
+  city: {
+    pourquoi:
+      'en ville, le trottoir est tenu par une bordure de granit et longé d’un caniveau; une marche de grille d’un mètre le long d’une rue en biais se lisait comme une scie (défaut du manager, captures h0e)',
+    natures: ['trottoir'] as readonly string[],
+    kerb: {
+      against: ['route'] as readonly string[],
+      /** Largeur (m), saillie au-dessus de la chaussée (m), teinte. */
+      width: 0.24,
+      height: 0.07,
+      color: '#D6D0C4',
+    },
+    gutter: { width: 0.32, lift: 0.012, color: '#8D877C' },
+    band: { width: 0.2, lift: 0.013, color: '#D9D1C0' },
+    /**
+     * Pierres posées à plat (caniveau, ligne, bandes): leur dessus `lift` m au-dessus du sol,
+     * assez pour couvrir les pavés inégaux (6 mm) sans marche visible.
+     *
+     * Chaussée et place: lente variation de teinte (part, et pas du bruit en m), sans quoi une grande
+     * étendue de pavés tourne à l'aplat.
+     */
+    roadway: { natures: ['route', 'rue', 'place'] as readonly string[], tone: 0.07, span: 9 },
+    /**
+     * Passage piéton: là où une arête du graphe à pied traverse au moins `minRun` m de chaussée,
+     * des bandes claires de `pitch` m (une sur deux) sur `width` m de large, posées à fleur.
+     */
+    crossing: { minRun: 3, width: 3, pitch: 0.5, lift: 0.014, color: '#E4DED0' },
+  },
+
+  /**
+   * Accès d'un quai haut (`quai-ville-<cm>`, plus haut que `minRise` au-dessus du sol voisin):
+   * là où une arête du graphe à pied y entre, des marches de pierre posées au pied du quai,
+   * dans la case basse, aussi larges que `width` m. `tread`: giron d'une marche (m).
+   */
+  platformSteps: {
+    pourquoi:
+      'un quai de 55 cm ne se monte pas d’un pas: trois marches de pierre de 18 cm là où le chemin y entre (défaut du level designer)',
+    minRise: 0.3,
+    tread: 0.3,
+    riser: 0.2,
+    width: 3,
+    color: '#CEC5B2',
+  },
 } as const;
 
 export type ReliefSettings = typeof RELIEF_SETTINGS;

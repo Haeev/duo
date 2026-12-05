@@ -173,6 +173,17 @@ export interface Contexte {
    * doit y être, ou attendre dans `modeles_attendus`. Absent (contexte de test): pas de contrôle.
    */
   readonly decors?: ReadonlySet<string>;
+  /**
+   * Foule d'ambiance du lieu (`donnees-src/lieux/<lieu>/foule.json`, ADR 0026), lue telle quelle:
+   * la fabrication la valide contre la carte et la copie dans `donnees/lieux/<lieu>/`. Absente:
+   * le lieu n'a pas de foule (rien n'est écrit).
+   */
+  readonly foule?: unknown;
+}
+
+/** Source de la foule d'un lieu, hors du dossier du plan (ADR 0026). */
+export function fichierFoule(lieu: string, paquet: string = PAQUET): string {
+  return path.join(paquet, 'donnees-src', 'lieux', lieu, 'foule.json');
 }
 
 /** Les modèles du catalogue des décors; un paquet sans catalogue n'en a aucun. */
@@ -262,5 +273,8 @@ export function chargerContexte(lieu: string, paquet: string = PAQUET): Contexte
     habillages,
     ensembles: chargerEnsembles(paquet),
     decors: chargerCatalogueDecors(paquet),
+    ...(existsSync(fichierFoule(lieu, paquet))
+      ? { foule: lireJson(fichierFoule(lieu, paquet), `donnees-src/lieux/${lieu}/foule.json`) }
+      : {}),
   };
 }

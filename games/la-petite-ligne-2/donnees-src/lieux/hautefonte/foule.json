@@ -1,0 +1,540 @@
+{
+  "schema": 1,
+  "pourquoi": "Une grande gare de passage (prototype H1): les rames vident leurs voyageurs dans le hall, qui débordent sur la place puis se partagent entre la rue des Voyageurs (arrêt « Gare » du tram), la Lampisterie (rue commerçante), l'Horloge et le boulevard (bureaux, hôtel) et la rue de la Compagnie (siège). Flux du plan (plan.md 5.1).",
+  "cap": 60,
+  "zones": {
+    "gare": {
+      "keys": [
+        {
+          "minute": 0,
+          "density": 0.03
+        },
+        {
+          "minute": 300,
+          "density": 0.03
+        },
+        {
+          "minute": 390,
+          "density": 0.35
+        },
+        {
+          "minute": 450,
+          "density": 0.95
+        },
+        {
+          "minute": 510,
+          "density": 1
+        },
+        {
+          "minute": 555,
+          "density": 0.45
+        },
+        {
+          "minute": 630,
+          "density": 0.3
+        },
+        {
+          "minute": 720,
+          "density": 0.6
+        },
+        {
+          "minute": 780,
+          "density": 0.6
+        },
+        {
+          "minute": 840,
+          "density": 0.3
+        },
+        {
+          "minute": 960,
+          "density": 0.4
+        },
+        {
+          "minute": 1035,
+          "density": 0.95
+        },
+        {
+          "minute": 1110,
+          "density": 1
+        },
+        {
+          "minute": 1170,
+          "density": 0.5
+        },
+        {
+          "minute": 1230,
+          "density": 0.3
+        },
+        {
+          "minute": 1320,
+          "density": 0.12
+        },
+        {
+          "minute": 1380,
+          "density": 0.04
+        }
+      ],
+      "pourquoi": "Le hall, la place et les quais: les deux pointes des trains de banlieue (7 h 30 à 8 h 30, 17 h 15 à 18 h 30), un plateau à midi, le creux du matin et de l'après-midi, la dernière rame vers 22 h, presque personne la nuit (critère C5: pointe sur nuit au-dessus de 5)."
+    },
+    "lampisterie": {
+      "keys": [
+        {
+          "minute": 0,
+          "density": 0.02
+        },
+        {
+          "minute": 360,
+          "density": 0.03
+        },
+        {
+          "minute": 420,
+          "density": 0.35
+        },
+        {
+          "minute": 480,
+          "density": 0.6
+        },
+        {
+          "minute": 570,
+          "density": 0.4
+        },
+        {
+          "minute": 660,
+          "density": 0.45
+        },
+        {
+          "minute": 720,
+          "density": 0.7
+        },
+        {
+          "minute": 810,
+          "density": 0.65
+        },
+        {
+          "minute": 900,
+          "density": 0.45
+        },
+        {
+          "minute": 1020,
+          "density": 0.75
+        },
+        {
+          "minute": 1110,
+          "density": 0.85
+        },
+        {
+          "minute": 1200,
+          "density": 0.45
+        },
+        {
+          "minute": 1290,
+          "density": 0.2
+        },
+        {
+          "minute": 1380,
+          "density": 0.04
+        }
+      ],
+      "pourquoi": "La rue commerçante et la rue du Terminus: moins creusée que la gare, elle vit toute la journée (on fait les vitrines entre deux trains), plus fort à midi et à la sortie des bureaux, puis la soirée des cafés."
+    },
+    "bureaux": {
+      "keys": [
+        {
+          "minute": 0,
+          "density": 0.01
+        },
+        {
+          "minute": 390,
+          "density": 0.05
+        },
+        {
+          "minute": 450,
+          "density": 0.9
+        },
+        {
+          "minute": 525,
+          "density": 0.8
+        },
+        {
+          "minute": 570,
+          "density": 0.15
+        },
+        {
+          "minute": 705,
+          "density": 0.3
+        },
+        {
+          "minute": 735,
+          "density": 0.7
+        },
+        {
+          "minute": 810,
+          "density": 0.6
+        },
+        {
+          "minute": 840,
+          "density": 0.15
+        },
+        {
+          "minute": 1020,
+          "density": 0.3
+        },
+        {
+          "minute": 1050,
+          "density": 0.95
+        },
+        {
+          "minute": 1110,
+          "density": 0.7
+        },
+        {
+          "minute": 1170,
+          "density": 0.1
+        },
+        {
+          "minute": 1260,
+          "density": 0.02
+        }
+      ],
+      "pourquoi": "Le siège de la Compagnie, la maison des Tramways, l'hôtel: les employés arrivent avant 9 h, sortent déjeuner à midi et repartent à 17 h 30; personne le soir."
+    },
+    "brasserie": {
+      "keys": [
+        {
+          "minute": 0,
+          "density": 0.02
+        },
+        {
+          "minute": 600,
+          "density": 0.05
+        },
+        {
+          "minute": 690,
+          "density": 0.6
+        },
+        {
+          "minute": 735,
+          "density": 1
+        },
+        {
+          "minute": 810,
+          "density": 0.7
+        },
+        {
+          "minute": 870,
+          "density": 0.1
+        },
+        {
+          "minute": 1140,
+          "density": 0.3
+        },
+        {
+          "minute": 1200,
+          "density": 0.6
+        },
+        {
+          "minute": 1290,
+          "density": 0.4
+        },
+        {
+          "minute": 1380,
+          "density": 0.05
+        }
+      ],
+      "pourquoi": "La brasserie du Terminus: le coup de feu de midi (Midi pile tombe sur la pointe), le dîner de 20 h."
+    }
+  },
+  "kinds": {
+    "presse": {
+      "share": 4,
+      "speed": [1.75, 2],
+      "browse": 0.03,
+      "pourquoi": "Employés et voyageurs du quotidien: ils connaissent le chemin et doublent tout le monde."
+    },
+    "voyageur": {
+      "share": 3,
+      "speed": [1.55, 1.75],
+      "browse": 0.12,
+      "pourquoi": "Voyageurs chargés ou qui cherchent leur rue: un peu moins vite, encore plus vite que les joueurs au pas (1,5 m/s)."
+    },
+    "flaneur": {
+      "share": 2,
+      "speed": [1.3, 1.5],
+      "browse": 0.6,
+      "pourquoi": "Ceux qui font les vitrines: plus lents que les joueurs, ils s'arrêtent devant les magasins de la Lampisterie."
+    },
+    "livreur": {
+      "share": 1,
+      "speed": [1.85, 2.1],
+      "browse": 0,
+      "pourquoi": "Garçons de course et porteurs: les plus rapides, ils ne regardent rien."
+    }
+  },
+  "corridors": {
+    "quai9-arret": {
+      "zone": "gare",
+      "nodes": [
+        "quai-9",
+        "hall",
+        "hall-porte",
+        "place",
+        "lamp-n",
+        "lamp-voyageurs",
+        "voyageurs-e",
+        "bd-voyageurs",
+        "bd-arret",
+        "arret-gare"
+      ],
+      "width": 8,
+      "roadway": [0, 0, 6, 6, 8, 6, 3, 14, 0],
+      "capacity": 40,
+      "kinds": ["presse", "voyageur", "livreur"],
+      "stops": [
+        {
+          "end": "from",
+          "every": 12,
+          "phase": 3,
+          "spread": 4,
+          "pourquoi": "Rames de banlieue au quai 9: les voyageurs descendent ensemble, à chaque arrivée."
+        },
+        {
+          "end": "to",
+          "every": 6,
+          "phase": 1,
+          "spread": 1,
+          "pourquoi": "Arrêt « Gare » de la Ceinture et de la Rapide: on y fait la queue avant chaque passage, on descend du tram à son arrivée."
+        }
+      ],
+      "ends": {
+        "from": "Quai 9: la rame de banlieue (le flux le plus fort du plan).",
+        "to": "Quai de l'arrêt « Gare », au pied de la rampe: on y prend le tram."
+      },
+      "pourquoi": "Le flux de la place à l'arrêt par la rue des Voyageurs (plan.md 5.1): les correspondances entre le train et le tram, qui traversent la place en diagonale. Sa traversée de la contre-allée passe entre deux tilleuls; sur le boulevard, les tilleuls prennent le bord du trottoir (1,6 m libres).",
+      "sidewalk": [3, 3, 8, 3, 3, 3, 1.6, 1.6, 3]
+    },
+    "quais-lampisterie": {
+      "zone": "gare",
+      "nodes": [
+        "quai-9-e",
+        "quai-9",
+        "hall",
+        "hall-porte",
+        "place",
+        "lamp-n",
+        "lamp-voyageurs",
+        "lamp-404",
+        "lamp-terminus",
+        "lamp-s"
+      ],
+      "width": 14,
+      "roadway": [0, 0, 0, 6, 6, 8, 8, 8, 8],
+      "capacity": 40,
+      "stops": [
+        {
+          "end": "from",
+          "every": 15,
+          "phase": 9,
+          "spread": 4,
+          "pourquoi": "Voies 10 et 11, les impasses de la banlieue de l'est: on descend au bout du quai 9."
+        }
+      ],
+      "windows": [
+        {
+          "node": "lamp-voyageurs",
+          "offset": 5,
+          "minutes": [1.2, 4],
+          "pourquoi": "Mercerie au rez-de-chaussée, côté ouest."
+        },
+        {
+          "node": "lamp-404",
+          "offset": -3,
+          "minutes": [1.2, 4],
+          "pourquoi": "Chapellerie, à côté de la porte cochère."
+        },
+        {
+          "node": "lamp-404",
+          "offset": 7,
+          "minutes": [1.2, 4],
+          "pourquoi": "Librairie-papeterie."
+        },
+        {
+          "node": "lamp-terminus",
+          "offset": -6,
+          "minutes": [1.2, 4],
+          "pourquoi": "Horlogerie, au coin de la rue du Terminus."
+        }
+      ],
+      "ends": {
+        "from": "Bout est du quai 9, au pied des heurtoirs des voies 10 et 11.",
+        "to": "Palissade Belair au sud de la rue de la Lampisterie: vers la Cité et le halage, hors du prototype."
+      },
+      "pourquoi": "La rue témoin, la rue commerçante: la Lampisterie dans les deux sens (plan.md 5.1); les vitrines arrêtent les flâneurs. Sur la place, on laisse la borne-fontaine au milieu (bande libre de 6 m).",
+      "sidewalk": [3, 3, 3, 8, 3, 3, 3, 3, 3]
+    },
+    "horloge-boulevard": {
+      "zone": "bureaux",
+      "nodes": [
+        "hall-porte",
+        "place-ne",
+        "horloge-tour",
+        "hotel",
+        "horloge-e",
+        "bd-horloge",
+        "bd-arret",
+        "bd-voyageurs",
+        "bd-terminus",
+        "bd-s"
+      ],
+      "width": 8,
+      "roadway": [0, 6, 6, 6, 6, 14, 14, 14, 14],
+      "sides": "right",
+      "capacity": 28,
+      "kinds": ["presse", "voyageur", "livreur"],
+      "ends": {
+        "from": "Porte du hall: on sort de la gare.",
+        "to": "Palissade au sud du boulevard: vers le pont des Tramways et la ville basse."
+      },
+      "pourquoi": "La rue de l'Horloge devant la tour et l'hôtel, puis le boulevard (plan.md 5.1). Seulement le trottoir de droite en allant vers le sud: le trottoir est du boulevard, au nord de l'arrêt, est pris par la rampe du tram.",
+      "sidewalk": [3, 3, 3, 3, 3, 1.6, 1.6, 1.6, 1.6]
+    },
+    "boulevard": {
+      "zone": "bureaux",
+      "nodes": ["bd-arret", "bd-voyageurs", "bd-terminus", "bd-s"],
+      "width": 20,
+      "roadway": 14,
+      "capacity": 14,
+      "stops": [
+        {
+          "end": "from",
+          "every": 6,
+          "phase": 1,
+          "spread": 1,
+          "pourquoi": "Ceux qui descendent du tram à l'arrêt « Gare » et rentrent vers le sud."
+        }
+      ],
+      "ends": {
+        "from": "Carrefour de l'arrêt « Gare »: on descend du tram.",
+        "to": "Palissade au sud du boulevard."
+      },
+      "pourquoi": "Le boulevard, sur ses deux trottoirs: au sud de l'arrêt, la rampe ne gêne plus.",
+      "sidewalk": 1.6
+    },
+    "siege": {
+      "zone": "bureaux",
+      "nodes": ["quai-9", "hall", "hall-ouest", "compagnie-coude", "aig-n", "siege"],
+      "width": 14,
+      "roadway": [0, 0, 0, 8, 8],
+      "capacity": 22,
+      "kinds": ["presse"],
+      "stops": [
+        {
+          "end": "from",
+          "every": 12,
+          "phase": 3,
+          "spread": 4,
+          "pourquoi": "Les employés de la Compagnie arrivent par la rame de banlieue."
+        }
+      ],
+      "ends": {
+        "from": "Quai 9: la rame de banlieue.",
+        "to": "Porte du siège de la Compagnie, rue de la Compagnie."
+      },
+      "pourquoi": "Les employés du hall au siège (plan.md 5.1), par la sortie ouest du hall et la rue de la Compagnie."
+    },
+    "brasserie": {
+      "zone": "brasserie",
+      "nodes": ["hall-porte", "place-ne", "brasserie", "porte-brasserie"],
+      "width": 2.5,
+      "sides": "right",
+      "capacity": 12,
+      "kinds": ["presse", "voyageur", "flaneur"],
+      "ends": {
+        "from": "Porte du hall.",
+        "to": "Porte de la brasserie du Terminus."
+      },
+      "pourquoi": "Midi pile: on traverse la place pour déjeuner à la brasserie, et on en ressort, le long de la façade, entre le mur et les tables de la terrasse."
+    },
+    "lampisterie-gare": {
+      "zone": "lampisterie",
+      "nodes": ["porte-g-lampisterie-o-n", "place-so", "hall-porte"],
+      "width": 8,
+      "roadway": 0,
+      "capacity": 12,
+      "ends": {
+        "from": "Porte de l'immeuble d'angle de la Lampisterie (logements au-dessus des boutiques).",
+        "to": "Porte du hall: on va prendre son train."
+      },
+      "pourquoi": "Les habitants de l'îlot sur la place vont à la gare et en reviennent, à l'ouest de la borne-fontaine.",
+      "sides": "left"
+    },
+    "hotel-gare": {
+      "zone": "gare",
+      "nodes": ["porte-hotel-voyageurs-o", "hotel", "horloge-tour", "place-ne", "hall-porte"],
+      "width": 12,
+      "roadway": [0, 6, 6, 0],
+      "capacity": 10,
+      "kinds": ["voyageur", "flaneur"],
+      "ends": {
+        "from": "Porte de l'hôtel des Voyageurs, rue de l'Horloge.",
+        "to": "Porte du hall."
+      },
+      "pourquoi": "Les clients de l'hôtel vont à leur train, ou en arrivent."
+    },
+    "terminus": {
+      "zone": "lampisterie",
+      "nodes": [
+        "terminus-o",
+        "terminus-24",
+        "aig-terminus",
+        "comp-terminus",
+        "lamp-terminus",
+        "terminus-buffet",
+        "bd-terminus",
+        "terminus-e"
+      ],
+      "width": 14,
+      "roadway": 8,
+      "capacity": 12,
+      "ends": {
+        "from": "Palissade à l'ouest de la rue du Terminus.",
+        "to": "Palissade à l'est, vers le halage."
+      },
+      "pourquoi": "La rue du Terminus, qui mène au halage: la traverse de la ville basse, moins chargée que la place."
+    },
+    "cite-gare": {
+      "zone": "gare",
+      "nodes": [
+        "porte-cite-o",
+        "lamp-terminus",
+        "lamp-404",
+        "lamp-voyageurs",
+        "lamp-n",
+        "place",
+        "hall-porte"
+      ],
+      "width": 14,
+      "roadway": [0, 8, 8, 8, 6, 6],
+      "sidewalk": [3, 3, 3, 3, 3, 8],
+      "capacity": 16,
+      "windows": [
+        {
+          "node": "lamp-404",
+          "offset": 7,
+          "minutes": [1.2, 4],
+          "pourquoi": "Librairie-papeterie."
+        },
+        {
+          "node": "lamp-voyageurs",
+          "offset": 5,
+          "minutes": [1.2, 4],
+          "pourquoi": "Mercerie au rez-de-chaussée."
+        }
+      ],
+      "ends": {
+        "from": "Porte de la Cité de brique, rue de la Lampisterie: les logements des cheminots.",
+        "to": "Porte du hall: on va prendre son train."
+      },
+      "pourquoi": "Les cheminots logés à la Cité remontent la Lampisterie jusqu'à la gare le matin et en redescendent le soir: la rue témoin vit dans les deux sens."
+    }
+  }
+}

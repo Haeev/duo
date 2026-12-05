@@ -16,6 +16,7 @@ import type { PlaceContent } from '../../donnees/charger';
 import type { CrowdDef, CrowdKey } from '../../donnees/schemas/foule';
 import { MINUTES_PER_DAY } from '../noyau/constantes';
 import { CROWD, type CrowdSettings } from './reglages';
+import { buildLane, nextService, prepareLanes, wantsLanes, type LaneCorridor } from './trottoirs';
 
 /** Un couloir prêt à parcourir: points, longueurs cumulées, emprise et graine propre. */
 export interface CrowdCorridor {
@@ -33,6 +34,8 @@ export interface CrowdCorridor {
   /** Minutes de jeu entre deux départs d'un même sens. */
   readonly headway: number;
   readonly salt: number;
+  /** Couloir à trottoirs (`trottoirs.ts`), `null`: tracé simple, un sens par côté. */
+  readonly lanes: LaneCorridor | null;
   readonly minX: number;
   readonly minY: number;
   readonly maxX: number;
@@ -77,6 +80,11 @@ export interface CrowdWalker {
   /** Vitesse (m/s réelles) et phase du cycle de marche (0 à 1). */
   speed: number;
   cycle: number;
+  /**
+   * Ampleur de la marche: 1 en marche, 0 arrêté (vitrine, arrêt de tram), entre les deux en
+   * freinant. Absente: 1.
+   */
+  moving?: number;
   /** Hachage d'apparence (silhouette, teintes, accessoires), le même sur les deux machines. */
   look: number;
 }
@@ -203,6 +211,12 @@ export function prepareCrowd(
     if (length < 1) continue;
     const halfWidth = def.width / 2;
     const flows = def.flows === 'forward' ? 1 : def.flows === 'backward' ? 2 : 3;
+    const lanes = wantsLanes(def)
+      ? prepareLanes(def, crowd, place.map, xs, ys, cum, settings)
+      : null;
+    const speed = lanes?.meanSpeed ?? meanSpeed;
+    // La file la plus éloignée de l'axe borne l'emprise (un passant peut s'écarter de 0,8 m).
+    const reach = Math.max(halfWidth, (lanes?.maxOut ?? 0) + 1);
     corridors.push({
       id,
       index: corridors.length,
@@ -213,12 +227,13 @@ export function prepareCrowd(
       length,
       halfWidth,
       flows,
-      headway: length / (meanSpeed * secondsPerMinute) / def.capacity,
+      headway: length / (speed * secondsPerMinute) / def.capacity,
       salt: combine(placeSalt, textHash(id)),
-      minX: minX - halfWidth,
-      minY: minY - halfWidth,
-      maxX: maxX + halfWidth,
-      maxY: maxY + halfWidth,
+      lanes,
+      minX: minX - reach,
+      minY: minY - reach,
+      maxX: maxX + reach,
+      maxY: maxY + reach,
     });
   }
   return { place: place.def.id, seed, cap: crowd.cap, secondsPerMinute, corridors, settings };
@@ -293,6 +308,7 @@ function freshWalker(): CrowdWalker {
     length: 0,
     speed: 0,
     cycle: 0,
+    moving: 1,
     look: 0,
   };
 }
@@ -312,12 +328,17 @@ export function crowdAt(
   return crowdAtTime(plan, day * MINUTES_PER_DAY + minutes, rect, out);
 }
 
-/** Comme `crowdAt`, l'heure en minutes depuis le début de la partie (continue à minuit). */
+/**
+ * Comme `crowdAt`, l'heure en minutes depuis le début de la partie (continue à minuit). `limit`:
+ * le plafond du compte (par défaut `cap` du lieu); le rendu en demande plus et garde les plus
+ * proches du milieu de la vue, pour que le plafond ne coupe jamais un couloir entier.
+ */
 export function crowdAtTime(
   plan: CrowdPlan,
   time: number,
   rect: CrowdRect,
   out: CrowdWalker[],
+  limit: number = plan.cap,
 ): number {
   const s = plan.settings;
   const jitter = s.departureJitter;
@@ -332,6 +353,11 @@ export function crowdAtTime(
       corridor.minY > rect.maxY
     )
       continue;
+    if (corridor.lanes !== null) {
+      count = laneWalkers(plan, corridor, corridor.lanes, time, rect, out, count, limit);
+      if (count >= limit) return count;
+      continue;
+    }
     const h = corridor.headway;
     const longest = corridor.length / (minSpeed * plan.secondsPerMinute);
     const laneSpan = Math.max(0, corridor.halfWidth - s.lane.edge - s.lane.inner);
@@ -351,7 +377,7 @@ export function crowdAtTime(
         if (walked >= corridor.length) continue;
         // La densité se lit à l'heure du départ: il est parti ou pas, il ne s'efface pas en route.
         if (unit(mixHash(own + 2)) >= densityAt(corridor.keys, start)) continue;
-        if (count >= plan.cap) return count;
+        if (count >= limit) return count;
         const walker = (out[count] ??= freshWalker());
         const sAxis = dir === 0 ? walked : corridor.length - walked;
         axisAt(corridor, sAxis, s.cornerBlend, walker);
@@ -382,9 +408,262 @@ export function crowdAtTime(
         walker.speed = speed;
         const stride = walked / s.stride + unit(mixHash(own + 4));
         walker.cycle = stride - Math.floor(stride);
+        walker.moving = 1;
         walker.look = mixHash(own + 5);
         count++;
       }
+    }
+  }
+  return count;
+}
+
+/** Écart d'angle le plus court de `from` à `to` (radians, de -π à π). */
+function angleDelta(from: number, to: number): number {
+  const d = (to - from) % (2 * Math.PI);
+  return d > Math.PI ? d - 2 * Math.PI : d < -Math.PI ? d + 2 * Math.PI : d;
+}
+
+/** Où en est un passant de son horaire, à l'heure demandée (écrit par `timeline`). */
+interface Progress {
+  /** Chemin fait sur son tracé (m). */
+  walked: number;
+  /** Minutes passées devant la vitrine où il est arrêté, et la durée de cet arrêt (-1: il marche). */
+  paused: number;
+  pauseLength: number;
+  /** Minutes passées à attendre le tram au bout (-1: il n'attend pas). */
+  waiting: number;
+  /** Place de l'arrêt d'avant et de l'arrêt suivant sur son tracé (m), pour freiner et repartir. */
+  lastStop: number;
+  nextStop: number;
+}
+
+const PROGRESS: Progress = {
+  walked: 0,
+  paused: -1,
+  pauseLength: 0,
+  waiting: -1,
+  lastStop: 0,
+  nextStop: 0,
+};
+
+/**
+ * L'horaire d'un passant: marche à `v` m par minute de jeu depuis `start`, arrêts aux vitrines
+ * qui lui plaisent, puis sortie au bout (faux), ou attente du passage suivant s'il y a un arrêt.
+ */
+function timeline(
+  lanes: LaneCorridor,
+  dir: number,
+  own: number,
+  browse: number,
+  v: number,
+  start: number,
+  elapsed: number,
+  total: number,
+  scale: number,
+  out: Progress,
+): boolean {
+  let budget = v * elapsed;
+  out.paused = -1;
+  out.waiting = -1;
+  out.lastStop = -Infinity;
+  out.nextStop = Infinity;
+  const windows = lanes.windowAt.length;
+  for (let w = 0; w < windows; w++) {
+    const index = dir === 0 ? w : windows - 1 - w;
+    if (unit(mixHash(own + 16 + index)) >= browse) continue;
+    const canonical = (lanes.windowAt[index] ?? 0) * scale;
+    const p = dir === 0 ? canonical : total - canonical;
+    const lo = lanes.windowMin[index] ?? 0;
+    const minutes = lo + unit(mixHash(own + 40 + index)) * ((lanes.windowMax[index] ?? lo) - lo);
+    if (budget <= p) {
+      out.nextStop = p;
+      break;
+    }
+    if (budget < p + v * minutes) {
+      out.walked = p;
+      out.paused = (budget - p) / v;
+      out.pauseLength = minutes;
+      return true;
+    }
+    budget -= v * minutes;
+    out.lastStop = p;
+  }
+  if (budget < total) {
+    out.walked = budget;
+    return true;
+  }
+  const endStop = lanes.stops[dir === 0 ? 1 : 0];
+  if (endStop === null) return false;
+  const since = (budget - total) / v;
+  // Arrivé à l'arrêt `since` minutes plus tôt: il attend le passage suivant, puis il monte.
+  const arrived = start + elapsed - since;
+  if (start + elapsed >= nextService(endStop, arrived)) return false;
+  out.walked = total;
+  out.waiting = since;
+  return true;
+}
+
+/**
+ * Les passants d'un couloir à trottoirs (`trottoirs.ts`) présents à `time` dans `rect`, écrits
+ * dans `out` à partir de `first`; rend le nouveau compte. Départ calé sur le passage du tram pour
+ * qui en descend, allure de son type, file dans son trottoir.
+ */
+function laneWalkers(
+  plan: CrowdPlan,
+  corridor: CrowdCorridor,
+  lanes: LaneCorridor,
+  time: number,
+  rect: CrowdRect,
+  out: CrowdWalker[],
+  first: number,
+  limit: number,
+): number {
+  const s = plan.settings;
+  const walk = s.walk;
+  const spm = plan.secondsPerMinute;
+  const jitter = s.departureJitter;
+  const h = corridor.headway;
+  const { xs, ys } = corridor;
+  const progress = PROGRESS;
+  // Le tracé d'une file est plus long que l'axe d'au plus deux biais par coin.
+  const bound = corridor.length + (xs.length - 1) * (4 * lanes.maxOut + 2 * walk.ramp);
+  let count = first;
+  for (let dir = 0; dir < 2; dir++) {
+    if ((corridor.flows & (dir + 1)) === 0) continue;
+    const startStop = lanes.stops[dir === 0 ? 0 : 1];
+    const endStop = lanes.stops[dir === 0 ? 1 : 0];
+    const longest =
+      bound / (lanes.minSpeed * spm) +
+      lanes.maxPause +
+      (endStop?.every ?? 0) +
+      (startStop === null ? 0 : startStop.every + startStop.spread);
+    const stream = combine(corridor.salt, dir + 1);
+    const phase = unit(combine(stream, 0x51ed));
+    const from = Math.floor((time - longest) / h - phase - jitter);
+    const to = Math.floor(time / h - phase + jitter);
+    for (let j = from; j <= to; j++) {
+      const own = combine(stream, j);
+      const natural = (j + phase + jitter * (2 * unit(own) - 1)) * h;
+      if (natural > time) continue;
+      // La densité se lit à l'heure où il se décide: il part ou pas, il ne s'efface pas en route.
+      if (unit(mixHash(own + 2)) >= densityAt(corridor.keys, natural)) continue;
+      // Descendu d'un tram: il part au passage, un peu après les autres ou un peu avant.
+      const start =
+        startStop === null
+          ? natural
+          : nextService(startStop, natural) + startStop.spread * unit(mixHash(own + 7));
+      if (start > time) continue;
+      const pick = unit(mixHash(own + 6));
+      let kind = 0;
+      while (kind < lanes.kindCum.length - 1 && pick >= (lanes.kindCum[kind] ?? 1)) kind++;
+      const slow = lanes.kindMin[kind] ?? s.speed.min;
+      const speed = slow + unit(mixHash(own + 1)) * ((lanes.kindMax[kind] ?? slow) - slow);
+      const v = speed * spm;
+      // Son trottoir et sa file: il tient sa droite dans le trottoir qu'il a pris.
+      const sigma = lanes.sides !== 0 ? lanes.sides : (mixHash(own + 3) & 1) === 0 ? 1 : -1;
+      const q = ((dir === 0) === sigma > 0 ? 0.5 : 0) + unit(mixHash(own + 8)) * 0.5;
+      const vertices = buildLane(lanes, xs, ys, sigma, q, walk.ramp, walk.doorstep);
+      const total = lanes.vc[vertices - 1] ?? 0;
+      const browse = lanes.kindBrowse[kind] ?? 0;
+      const scale = total / corridor.length;
+      if (!timeline(lanes, dir, own, browse, v, start, time - start, total, scale, progress))
+        continue;
+      if (count >= limit) return count;
+      const walker = (out[count] ??= freshWalker());
+      const walked = progress.walked;
+      // Place sur son tracé (dans le sens du premier nœud au dernier), et le morceau où il est.
+      const at = dir === 0 ? walked : total - walked;
+      let k = 0;
+      while (k < vertices - 2 && (lanes.vc[k + 1] ?? 0) <= at) k++;
+      const ax = lanes.vx[k] ?? 0;
+      const ay = lanes.vy[k] ?? 0;
+      const piece = Math.max(1e-6, (lanes.vc[k + 1] ?? 0) - (lanes.vc[k] ?? 0));
+      const tx = ((lanes.vx[k + 1] ?? 0) - ax) / piece;
+      const ty = ((lanes.vy[k + 1] ?? 0) - ay) / piece;
+      const into = Math.min(piece, Math.max(0, at - (lanes.vc[k] ?? 0)));
+      const x = ax + tx * into;
+      const y = ay + ty * into;
+      if (x < rect.minX || x > rect.maxX || y < rect.minY || y > rect.maxY) continue;
+      // Le regard tourne d'un morceau à l'autre de part et d'autre du sommet.
+      let fx = tx;
+      let fy = ty;
+      if (k > 0) {
+        const prev = Math.max(1e-6, (lanes.vc[k] ?? 0) - (lanes.vc[k - 1] ?? 0));
+        const window = Math.min(walk.yawBlend, piece / 2, prev / 2);
+        if (into < window) {
+          const mix = smooth(0.5 + into / (2 * window));
+          fx = (((lanes.vx[k] ?? 0) - (lanes.vx[k - 1] ?? 0)) / prev) * (1 - mix) + tx * mix;
+          fy = (((lanes.vy[k] ?? 0) - (lanes.vy[k - 1] ?? 0)) / prev) * (1 - mix) + ty * mix;
+        }
+      }
+      if (k + 2 < vertices) {
+        const next = Math.max(1e-6, (lanes.vc[k + 2] ?? 0) - (lanes.vc[k + 1] ?? 0));
+        const window = Math.min(walk.yawBlend, piece / 2, next / 2);
+        const before = piece - into;
+        if (before < window) {
+          const mix = smooth(0.5 - before / (2 * window));
+          fx = fx * (1 - mix) + (((lanes.vx[k + 2] ?? 0) - (lanes.vx[k + 1] ?? 0)) / next) * mix;
+          fy = fy * (1 - mix) + (((lanes.vy[k + 2] ?? 0) - (lanes.vy[k + 1] ?? 0)) / next) * mix;
+        }
+      }
+      const norm = Math.hypot(fx, fy) || 1;
+      fx /= norm;
+      fy /= norm;
+      // Normale du morceau (vers la droite du premier sens), comme celle de l'axe en mode simple.
+      const nx = -ty;
+      const ny = tx;
+      if (dir === 1) {
+        fx = -fx;
+        fy = -fy;
+      }
+      let yaw = Math.atan2(fx, fy);
+      if (progress.paused >= 0) {
+        // Devant la vitrine: tourné vers la façade de son trottoir, le temps de regarder.
+        const facade = Math.atan2(sigma * nx, sigma * ny);
+        const turn =
+          smooth(progress.paused / walk.turn) *
+          smooth((progress.pauseLength - progress.paused) / walk.turn);
+        yaw += angleDelta(yaw, facade) * turn;
+      } else if (progress.waiting >= 0) {
+        yaw +=
+          (unit(mixHash(own + 9)) - 0.5) * 2 * walk.waitYaw * smooth(progress.waiting / walk.turn);
+      }
+      const segment = lanes.vs[k] ?? 0;
+      const sx = xs[segment] ?? 0;
+      const sy = ys[segment] ?? 0;
+      const lateral = (x - sx) * (lanes.nx[segment] ?? 0) + (y - sy) * (lanes.ny[segment] ?? 0);
+      const a = lanes.inner[segment] ?? 0;
+      const b = lanes.outer[segment] ?? 0;
+      walker.x = x;
+      walker.y = y;
+      walker.fx = fx;
+      walker.fy = fy;
+      walker.yaw = yaw;
+      walker.nx = nx;
+      walker.ny = ny;
+      walker.lateral = lateral;
+      // Jeu laissé au pas de côté: rester dans la bande de son trottoir.
+      // Dans un biais (changement de file), il garde au moins `walk.room` de chaque côté: le bord
+      // de chaussée et l'écart au mur couvrent ce pas.
+      walker.low = Math.min(-walk.room, (sigma > 0 ? a : -b) - lateral);
+      walker.high = Math.max(walk.room, (sigma > 0 ? b : -a) - lateral);
+      walker.id = (j * 2 + dir) * 256 + corridor.index;
+      walker.corridor = corridor.index;
+      walker.dir = dir;
+      walker.along = walked;
+      walker.length = total;
+      walker.speed = speed;
+      const stride = walked / s.stride + unit(mixHash(own + 4));
+      walker.cycle = stride - Math.floor(stride);
+      if (progress.paused >= 0 || progress.waiting >= 0) walker.moving = 0;
+      else {
+        // Il freine avant une vitrine ou l'arrêt, et reprend son pas après.
+        let gap = Math.min(walked - progress.lastStop, progress.nextStop - walked);
+        if (endStop !== null) gap = Math.min(gap, total - walked);
+        walker.moving = 0.25 + 0.75 * smooth(gap / walk.easeSteps);
+      }
+      walker.look = mixHash(own + 5);
+      count++;
     }
   }
   return count;

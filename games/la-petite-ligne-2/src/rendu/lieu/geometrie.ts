@@ -579,6 +579,8 @@ export class FadingMesh {
     }
     if (current !== undefined) {
       (current.material as Material & { opacity: number }).opacity = opacity;
+      // Effacée tout à fait (souches d'un toit effacé): plus d'appel du tout.
+      current.mesh.visible = opacity > 0.002;
       return;
     }
     const material = this.material.clone();
@@ -601,6 +603,7 @@ export class FadingMesh {
     mesh.castShadow = this.mesh.castShadow;
     mesh.receiveShadow = true;
     mesh.name = `${this.mesh.name}-fondu`;
+    mesh.visible = opacity > 0.002;
     this.mesh.parent?.add(mesh);
     this.faded.set(id, { mesh, material });
     this.regroup();

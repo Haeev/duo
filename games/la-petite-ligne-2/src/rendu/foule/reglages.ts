@@ -32,6 +32,11 @@ export const CROWD_LOOK = {
   /** Marge autour de la vue où l'on cherche les passants (m): ils entrent déjà posés. */
   viewMargin: 2,
   /**
+   * Passants cherchés au plus dans le rectangle de la vue, avant de garder les `cap` du lieu les
+   * plus proches du milieu (une vue large sur une place à la pointe en compte plus de 60).
+   */
+  gatherLimit: 192,
+  /**
    * Silhouette de prototype (m): pas d'art final, des volumes simples sur les proportions des
    * personnages du jeu. Hanche et épaule sont les pivots des jambes et des bras.
    */

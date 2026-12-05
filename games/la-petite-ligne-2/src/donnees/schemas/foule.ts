@@ -42,6 +42,61 @@ export type CrowdZoneDef = v.InferOutput<typeof CrowdZoneSchema>;
  * dans les deux sens (trottoir de droite pour chacun). Un passant entre par un bout et sort par
  * l'autre; chaque bout a sa raison (porte, arrêt, commerce, bord de carte).
  */
+/**
+ * Type de passant (employé pressé, flâneur, voyageur): sa part dans la foule, son allure et son
+ * goût pour les vitrines. Absent du fichier: un seul type, l'allure de `simulation/foule/reglages.ts`.
+ */
+export const CrowdKindSchema = v.strictObject({
+  /** Poids dans le tirage (relatif aux autres types du couloir). */
+  share: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(100)),
+  /** Allure (m/s réelles), tirée par passant entre ces bornes. */
+  speed: v.pipe(
+    v.tuple([
+      v.pipe(FiniteSchema, v.minValue(0.6), v.maxValue(3)),
+      v.pipe(FiniteSchema, v.minValue(0.6), v.maxValue(3)),
+    ]),
+    v.check(([low, high]) => low <= high, 'allure: la première borne est la plus lente'),
+  ),
+  /** Chance de s'arrêter devant chaque vitrine du couloir (0 à 1). */
+  browse: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(1)),
+  pourquoi: TextSchema,
+});
+export type CrowdKindDef = v.InferOutput<typeof CrowdKindSchema>;
+
+/**
+ * Vitrine d'un couloir: un nœud du couloir, et de combien de mètres au-delà (vers le nœud
+ * suivant; négatif: vers le précédent). Le passant qui s'y arrête se tourne vers la façade de son
+ * trottoir, le temps tiré entre les bornes (minutes de jeu), puis repart.
+ */
+export const CrowdWindowSchema = v.strictObject({
+  node: IdSchema,
+  offset: v.exactOptional(v.pipe(FiniteSchema, v.minValue(-60), v.maxValue(60))),
+  minutes: v.pipe(
+    v.tuple([
+      v.pipe(FiniteSchema, v.minValue(0.05), v.maxValue(30)),
+      v.pipe(FiniteSchema, v.minValue(0.05), v.maxValue(30)),
+    ]),
+    v.check(([low, high]) => low <= high, 'minutes: la première borne est la plus courte'),
+  ),
+  pourquoi: TextSchema,
+});
+
+/**
+ * Arrêt de tram (ou quai) à un bout du couloir: on y arrive et on attend le prochain passage (un
+ * toutes les `every` minutes de jeu, à partir de `phase`), puis on monte; ceux qui partent de ce
+ * bout descendent ensemble d'un tram, au même passage. L'horaire du tram (ADR 0026, lot F5)
+ * reprendra ces deux nombres.
+ */
+export const CrowdStopSchema = v.strictObject({
+  end: v.picklist(['from', 'to']),
+  every: v.pipe(FiniteSchema, v.minValue(1), v.maxValue(120)),
+  phase: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0), v.maxValue(120))),
+  /** Descente étalée sur ces minutes de jeu après le passage (on ne sort pas tous d'une porte). */
+  spread: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0), v.maxValue(10))),
+  pourquoi: TextSchema,
+});
+export type CrowdStopDef = v.InferOutput<typeof CrowdStopSchema>;
+
 export const CrowdCorridorSchema = v.strictObject({
   /** Zone de densité (`zones` de ce fichier). */
   zone: IdSchema,
@@ -50,6 +105,55 @@ export const CrowdCorridorSchema = v.strictObject({
   width: v.pipe(FiniteSchema, v.minValue(2.5), v.maxValue(30)),
   /** Passants présents à la fois dans un sens, à densité 1. */
   capacity: v.pipe(IntSchema, v.minValue(1), v.maxValue(40)),
+  /**
+   * Chaussée au milieu du couloir (m), où l'on ne marche pas: un nombre pour tout le couloir, ou
+   * un par tronçon (entre deux nœuds; 0 sur une place). Présente: chaque passant prend l'un des
+   * deux trottoirs, quel que soit son sens, et y tient sa droite. Absente: un sens par côté.
+   */
+  roadway: v.exactOptional(
+    v.union([
+      v.pipe(FiniteSchema, v.minValue(0), v.maxValue(26)),
+      v.pipe(
+        v.array(v.pipe(FiniteSchema, v.minValue(0), v.maxValue(26))),
+        v.minLength(1),
+        v.maxLength(31),
+      ),
+    ]),
+  ),
+  /** Types de passants de ce couloir (`kinds` du fichier); absent: tous. */
+  kinds: v.exactOptional(v.pipe(v.array(IdSchema), v.minLength(1), v.maxLength(8))),
+  /** Vitrines où l'on s'arrête (selon le goût de chaque type). */
+  windows: v.exactOptional(v.pipe(v.array(CrowdWindowSchema), v.maxLength(16))),
+  /** Arrêts de tram aux bouts (un par bout au plus): on y attend, on en descend. */
+  stops: v.exactOptional(
+    v.pipe(
+      v.array(CrowdStopSchema),
+      v.maxLength(2),
+      v.check(
+        (stops) => new Set(stops.map((stop) => stop.end)).size === stops.length,
+        'arrêts: un seul par bout',
+      ),
+    ),
+  ),
+  /**
+   * Trottoirs pris, quand il y a une chaussée: les deux (défaut), ou seulement celui de droite
+   * (`right`) ou de gauche (`left`) en allant du premier nœud au dernier (l'autre est barré).
+   */
+  sides: v.exactOptional(v.picklist(['both', 'right', 'left'])),
+  /**
+   * Largeur d'un trottoir (m) le long d'une chaussée, pour tout le couloir ou par tronçon (un
+   * arbre d'alignement en prend le bord); absente: celle des réglages (3 m).
+   */
+  sidewalk: v.exactOptional(
+    v.union([
+      v.pipe(FiniteSchema, v.minValue(1.2), v.maxValue(8)),
+      v.pipe(
+        v.array(v.pipe(FiniteSchema, v.minValue(1.2), v.maxValue(8))),
+        v.minLength(1),
+        v.maxLength(31),
+      ),
+    ]),
+  ),
   /** Sens parcourus: les deux (défaut), ou du premier nœud au dernier, ou l'inverse. */
   flows: v.exactOptional(v.picklist(['both', 'forward', 'backward'])),
   /** Raison d'être de chaque bout: d'où viennent et où vont les passants. */
@@ -64,6 +168,13 @@ export const CrowdSchema = v.strictObject({
   /** Passants dessinés à la fois au plus (ADR 0026: 48). */
   cap: v.pipe(IntSchema, v.minValue(1), v.maxValue(CROWD_MAX_SHOWN)),
   zones: v.record(IdSchema, CrowdZoneSchema),
+  /** Types de passants et leur allure; absent: un seul type (réglages de la simulation). */
+  kinds: v.exactOptional(
+    v.pipe(
+      v.record(IdSchema, CrowdKindSchema),
+      v.check((kinds) => Object.keys(kinds).length <= 8, 'types de passants: 8 au plus'),
+    ),
+  ),
   corridors: v.pipe(
     v.record(IdSchema, CrowdCorridorSchema),
     v.check(

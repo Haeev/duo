@@ -154,3 +154,10 @@ Apprentissages durables et vérifiés. Ni avancement ni secret.
 - Un champ ajouté à un objet de l'état à moins de trois noms de profondeur (`places.*.vehicles.*.<champ>`) doit être rempli dans `fillEverything` de `tests/reseau-etat-partage.test.ts`.
 - La draisine ne va au portail du tunnel qu'avec la grille de la Compagnie ouverte (`aubrune.verrou.v8`, acte 3); sans elle, elle s'arrête vers s = 294.
 - Une ligne ajoutée à un tableau de `donnees/README.md` doit tenir dans la largeur des colonnes, sinon Prettier réaligne tout le tableau (70 lignes de diff pour une).
+
+## La Petite Ligne 2: foule d'ambiance (vérifié le 2026-12-05)
+
+- Un outil lancé par `node outils/*.ts` ne peut pas importer statiquement le code du jeu (imports sans extension): `installerCrochets()` de `outils/analyse/crochets.ts` puis `import()` dynamique (pas sous Vitest).
+- `pnpm exec prettier --write src` reformate des README d'autres équipes: viser les fichiers touchés.
+- Les captures de l'Atelier ne sont pas identiques d'un tirage à l'autre (feuillage au vent, poussières: environ 5 000 points sur 960x540): comparer deux tirages du même code avant de conclure à une différence.
+- Les nœuds du graphe d'Hautefonte sont sur l'axe des rues: un couloir de foule doit déclarer sa chaussée (`roadway`) pour que les passants restent sur les trottoirs.

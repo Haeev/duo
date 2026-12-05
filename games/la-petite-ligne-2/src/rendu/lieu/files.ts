@@ -108,6 +108,13 @@ export class RunLayout {
   footprints(manifest: DecorManifest = DECOR_MANIFEST, minHeight = 0): Footprint[] {
     const out: Footprint[] = [];
     for (const cell of this.cells.values()) {
+      const built = this.sorts[cell.sort]?.built;
+      if (built !== undefined) {
+        // File construite: toute sa case, à sa hauteur.
+        if (built.height >= minHeight)
+          out.push({ x0: cell.x, z0: cell.y, x1: cell.x + 1, z1: cell.y + 1 });
+        continue;
+      }
       const size = manifest.models[cell.model]?.size;
       if (size === undefined || size.h < minHeight) continue;
       const across = cell.quarter % 2 === 1;
@@ -154,6 +161,7 @@ export function sortAvailable(
   has: (model: string) => boolean,
   manifest: DecorManifest = DECOR_MANIFEST,
 ): boolean {
+  if (sort.built !== undefined) return true;
   return sort.modules.every((m) =>
     [m.model, ...(manifest.models[m.model]?.variants ?? [])].every(
       (id) => manifest.models[id] !== undefined && has(id),
@@ -230,12 +238,25 @@ export function layRuns(
   for (const [i, id] of owner) {
     const sort = sorts[id];
     if (sort === undefined) continue;
-    if (sort.modules.length === 0) {
-      layout.reserved.add(i);
-      continue;
-    }
     const x = i % width;
     const y = Math.floor(i / width);
+    if (sort.modules.length === 0) {
+      // File construite par le moteur (grille, mur): la case est prise, sans modèle; sa forme
+      // vient de ses voisines au moment de la construire (`files-construites.ts`).
+      if (sort.built !== undefined) {
+        const run = runOf.get(i) ?? i;
+        layout.cells.set(i, {
+          sort: id,
+          x,
+          y,
+          model: '',
+          quarter: 0,
+          mirror: false,
+          piece: 1 + Math.floor(hash01(run % width, Math.floor(run / width), 61) * 62),
+        });
+      } else layout.reserved.add(i);
+      continue;
+    }
     const linked = new Set<Side4>();
     for (const side of SIDES4) {
       const [dx, dz] = OFFSETS[side];

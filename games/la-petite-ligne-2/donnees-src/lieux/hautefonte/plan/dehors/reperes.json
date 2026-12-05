@@ -1,9 +1,11 @@
 {
  "schema": 1,
- "reperes": [{"id": "tour-horloge", "nom": "la tour de l'Horloge", "x": 161, "y": 55, "h": 50, "nature": "clocher", "raison": "repère de la Gare: 50 m, accolée au hall; elle se lit par le carillon, l'ombre et la carte plus que par l'image (10, ruse 7)"}],
+ "reperes": [
+  {"id": "tour-horloge", "nom": "la tour de l'Horloge", "x": 161, "y": 55, "h": 50, "nature": "clocher", "raison": "repère de la Gare: 50 m, accolée au hall; elle se lit par le carillon, l'ombre et la carte plus que par l'image (10, ruse 7)"}
+ ],
  "points_interet": [
   {"id": "arrivee-9bis", "nom": "quai 9 bis, descente de l'autorail", "type": "histoire", "noeud": "descente", "x": 52, "y": 31.5, "acte": 1},
-  {"id": "consigne", "nom": "la consigne (coffre commun)", "type": "service", "noeud": "tete-quais", "x": 104, "y": 37.5, "acte": 1},
+  {"id": "consigne", "nom": "la consigne (coffre commun)", "type": "service", "noeud": "tete-quais", "x": 104, "y": 33.5, "acte": 1},
   {"id": "kiosque", "nom": "le kiosque de Nanou", "type": "commerce", "noeud": "kiosque", "x": 131.5, "y": 88, "acte": 1},
   {"id": "boite-jaune", "nom": "la boîte aux lettres jaune (matin)", "type": "histoire", "noeud": "boite-jaune", "x": 99.5, "y": 70.5, "acte": 1},
   {"id": "guichet-badges", "nom": "le guichet des badges (siège)", "type": "histoire", "noeud": "siege", "x": 40, "y": 42, "acte": 1},

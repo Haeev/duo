@@ -53,6 +53,9 @@ export class CrowdLayer {
   readonly stats: CrowdStats = { shown: 0, triangles: 0 };
   private plan: CrowdPlan | null = null;
   private readonly walkers: CrowdWalker[] = [];
+  /** Passants gardés (indices dans `walkers`, du plus proche au plus loin) et leur distance. */
+  private readonly order: Int32Array;
+  private readonly gap: Float64Array;
   private readonly rect: CrowdRect = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
   private readonly memory: SidestepMemory;
   private readonly obstacles: CrowdObstacle[];
@@ -78,6 +81,8 @@ export class CrowdLayer {
     private readonly look: CrowdLook = CROWD_LOOK,
   ) {
     const cap = place.crowd?.cap ?? 0;
+    this.order = new Int32Array(look.gatherLimit);
+    this.gap = new Float64Array(look.gatherLimit);
     this.geometry = crowdSilhouette(look);
     this.triangles = (this.geometry.getAttribute('position').count / 3) | 0;
     this.steps = new InstancedBufferAttribute(new Float32Array(cap * 4), 4);
@@ -110,6 +115,33 @@ export class CrowdLayer {
   /** Lieu qui déclare une foule (`foule.json`). */
   static wanted(place: PlaceContent): boolean {
     return place.crowd !== null && Object.keys(place.crowd.corridors).length > 0;
+  }
+
+  /**
+   * Range dans `order` les `cap` passants trouvés les plus proches du milieu de la vue (tous s'ils
+   * sont moins nombreux), sans allocation: tri par insertion sur des tableaux préparés.
+   */
+  private nearest(found: number, view: CrowdView, cap: number): number {
+    const order = this.order;
+    const gap = this.gap;
+    const n = Math.min(found, order.length);
+    for (let i = 0; i < n; i++) {
+      const w = this.walkers[i];
+      gap[i] = w === undefined ? Infinity : (w.x - view.x) ** 2 + (w.y - view.y) ** 2;
+      order[i] = i;
+    }
+    if (n <= cap) return n;
+    for (let i = 1; i < n; i++) {
+      const index = order[i] ?? 0;
+      const d = gap[index] ?? 0;
+      let j = i - 1;
+      while (j >= 0 && (gap[order[j] ?? 0] ?? 0) > d) {
+        order[j + 1] = order[j] ?? 0;
+        j--;
+      }
+      order[j + 1] = index;
+    }
+    return cap;
   }
 
   /** Horloge affichée: elle avance à l'image et se recale doucement sur celle de l'état. */
@@ -168,10 +200,10 @@ export class CrowdLayer {
     rect.maxX = view.x + reach;
     rect.minY = view.y - reach;
     rect.maxY = view.y + reach;
-    const count = Math.min(
-      crowdAtTime(plan, time, rect, this.walkers),
-      this.mesh.instanceMatrix.count,
-    );
+    // Plus de passants que le plafond dans le rectangle (vue zoomée en arrière): on garde les plus
+    // proches du milieu de la vue, jamais un couloir entier coupé par l'ordre de la recherche.
+    const found = crowdAtTime(plan, time, rect, this.walkers, this.look.gatherLimit);
+    const count = this.nearest(found, view, this.mesh.instanceMatrix.count);
     const obstacles = this.gather(world, players);
     const matrices = this.mesh.instanceMatrix.array;
     const steps = this.steps.array;
@@ -180,7 +212,7 @@ export class CrowdLayer {
     const build = this.look.build;
     const palette = this.palette;
     for (let i = 0; i < count; i++) {
-      const w = this.walkers[i];
+      const w = this.walkers[this.order[i] ?? 0];
       if (w === undefined) continue;
       const target = sidestep(w, this.obstacles, obstacles, avoid);
       const side = approach(this.memory.previous(w.id), target, avoid.sideSpeed * dt);
@@ -213,7 +245,8 @@ export class CrowdLayer {
       matrices[m + 15] = 1;
       const k = i * 4;
       steps[k] = w.cycle;
-      steps[k + 1] = 1;
+      // Ampleur du pas: 0 devant une vitrine ou à l'arrêt du tram, le pied d'appui au sol.
+      steps[k + 1] = w.moving ?? 1;
       steps[k + 2] = ((shape >>> 16) & 255) / 256 < this.look.hatShare ? 1 : 0;
       steps[k + 3] = 0;
       looks[k] = palette.coats[w.look % palette.coats.length] ?? 0;

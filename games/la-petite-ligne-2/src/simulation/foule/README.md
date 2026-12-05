@@ -8,7 +8,13 @@ Les passants d'une ville: une fonction pure de l'heure, de la graine de la parti
 
 ## Ajouter une foule à un lieu (aucun code)
 
-1. `pnpm nouveau foule foule <lieu>` crée `donnees/lieux/<lieu>/foule.json` depuis `donnees/_gabarits/foule.jsonc`.
-2. Une zone de densité par quartier: repères `{ minute, density }`, en boucle sur minuit.
-3. Un couloir par trottoir à vivre: des nœuds du graphe du plan (`graph` de `carte.json`), une largeur (2,5 m au moins), des passants par sens, la raison de chaque bout, un `pourquoi`.
-4. `pnpm exec vitest run tests/foule.test.ts tests/gabarits.test.ts`, puis `pnpm test`: le validateur nomme un nœud absent, une zone inconnue, un axe à moins de 1 m d'une porte.
+1. Lieu fabriqué depuis un plan: copier `donnees/_gabarits/foule.jsonc` en `donnees-src/lieux/<lieu>/foule.json` (sans les commentaires). Autre lieu: `pnpm nouveau foule foule <lieu>` écrit `donnees/lieux/<lieu>/foule.json`.
+2. Une zone de densité par quartier: repères `{ minute, density }` (pointes, midi, soirée, nuit), en boucle sur minuit.
+3. Un couloir par flux: des nœuds du graphe du plan (`graph` de `carte.json`), une largeur, des passants par sens, la raison de chaque bout (porte, arrêt, quai, bord), un `pourquoi`.
+4. Le long d'une rue: `roadway` (chaussée, par tronçon si besoin), `sidewalk` si un arbre prend le trottoir, `sides` si un seul trottoir est libre.
+5. Facultatif: `kinds` (types et allures), `windows` (vitrines), `stops` (arrêt de tram ou quai à un bout).
+6. `pnpm lieu <lieu>`: le contrôle nomme un nœud absent, un type inconnu, une vitrine hors du couloir, un trottoir dans un mur ou sur une voie.
+7. Regarder: `pnpm atelier voir <lieu> --vue libre --cible x,y --largeur 28 --heure 08:00`.
+8. Tests: `pnpm exec vitest run tests/foule.test.ts tests/foule-ville.test.ts`.
+
+Couloirs à trottoirs: `trottoirs.ts` (chaque passant suit sa file, tourne aux coins sur elle, change de file en biais, sort d'une porte par son seuil). Plafond: le rendu cherche jusqu'à `gatherLimit` passants dans la vue et dessine les `cap` plus proches du milieu.
