@@ -41,14 +41,14 @@ Le récit, comme un habitant le raconterait. L'Aubrune coule d'ouest en est au p
 <!-- genere:zones:debut -->
 | Zone | Ouverte à | Surface | Bâtiments | Points d’intérêt |
 |---|---|---|---|---|
-| Le bourg et le passage à niveau | acte 1 | 8759 m² | 23 | 25 |
-| La rivière et le bief | acte 2 | 5377 m² | 0 | 6 |
+| Le bourg et le passage à niveau | acte 1 | 8785 m² | 23 | 25 |
+| La rivière et le bief | acte 2 | 5351 m² | 0 | 6 |
 | La voie jusqu'au poste d'aiguillage | acte 2 | 2081 m² | 1 | 6 |
 | La Côte | acte 3 | 16551 m² | 1 | 13 |
 | Le moulin | acte 3 | 828 m² | 1 | 2 |
 | La ferme | acte 3 | 12715 m² | 2 | 10 |
-| Le tunnel | acte 3 | 4612 m² | 0 | 6 |
-| **Total jouable** | | **50923 m²** sur 79872 m² de carte (384 x 208 m) | 28 | 68 |
+| Le tunnel | acte 3 | 4632 m² | 0 | 6 |
+| **Total jouable** | | **50943 m²** sur 79872 m² de carte (384 x 208 m) | 28 | 68 |
 <!-- genere:zones:fin -->
 
 ## 3. Principes de level design appliqués
@@ -150,14 +150,14 @@ Posés à l'écart sur la même grille ou coupés en place (ADR 0016), à tranch
 | V1 (acte 2) | x 174, y 127 | le saule couché en travers du chemin de la berge | Achille le fait débiter le jour de la leçon de pêche (acte 2) |
 | V2 (acte 2) | x 170, y 97.5 | les ronces de la tranchée, sur la voie | Firmin donne le but « voie dégagée » (acte 2); hache de base |
 | V2b (acte 2) | x 51, y 97.5 | trois frênes couchés en travers de l'étranglement du poste, sur la ligne, trop gros pour la hache de base | hache améliorée par Mado (acte 2): on bute, on revient avec l'outil |
-| V3 (acte 3) | x 182.5, y 135 | le gué emporté par la dernière crue (trois dalles manquent) | Paulin Delmas remet les dalles en arrivant par le train (acte 3) |
+| V3 (acte 3) | x 182.5, y 136 | le gué emporté par la dernière crue (trois dalles manquent) | Paulin Delmas remet les dalles en arrivant par le train (acte 3) |
 | V4 (acte 3) | x 144, y 110 | le portail de la cour du moulin, cadenassé, et le portillon de la berge | Berthe arrive avec la clé (acte 3) |
-| V5 (acte 3) | x 182.5, y 83 | la barrière forestière de Basile (« coupe en cours ») | Basile vous envoie au bois pour la chambre (acte 3) |
-| V6 (acte 3) | x 220, y 79 | le raidillon du ru, raviné | Basile y pose trois rondins en marches (acte 3) |
-| V7 (acte 3) | x 281, y 63.5 | la porte haute du cimetière, fermée à clé | Marthe prête la clé (acte 3, la coutume) |
+| V5 (acte 3) | x 183, y 83 | la barrière forestière de Basile (« coupe en cours ») | Basile vous envoie au bois pour la chambre (acte 3) |
+| V6 (acte 3) | x 217.5, y 81 | le raidillon du ru, raviné | Basile y pose trois rondins en marches (acte 3) |
+| V7 (acte 3) | x 281.5, y 63.5 | la porte haute du cimetière, fermée à clé | Marthe prête la clé (acte 3, la coutume) |
 | V8 (acte 3) | x 298, y 97.5 | la grille de la Compagnie en travers de la voie (« Ligne fermée ») | Firmin sort enfin la clé avec la lettre (acte 3); Jeanne connaît un trou, trop petit pour vous |
 | V9 (acte 3, raccourci) | x 316, y 142.8 | la passerelle des Jardins, sans tablier | les planches viennent de la ferme: raccourci ouvert depuis la rive sud (acte 3) |
-| V10 (acte 3, raccourci) | x 356, y 30 | l'escalier de service du tunnel, verrouillé de l'intérieur | on tire le verrou depuis le tunnel: raccourci vers le belvédère (acte 3) |
+| V10 (acte 3, raccourci) | x 356, y 30.5 | l'escalier de service du tunnel, verrouillé de l'intérieur | on tire le verrou depuis le tunnel: raccourci vers le belvédère (acte 3) |
 | V11 (acte 2, raccourci) | x 31.2, y 104.5 | le portillon du poste, fermé d'un loquet côté voie | on l'ouvre depuis le poste: raccourci vers la vanne et le retour par la berge (acte 2) |
 <!-- genere:verrous:fin -->
 
@@ -178,7 +178,7 @@ Les obstacles et ce qui les lève sont des propositions au game-designer: le pla
 | l'école-mairie | 7 x 6 m | Armand (acte 2) | sud | au milieu du bourg, sa cour à l'ouest, entre le fournil et le café |
 | la maison de Lucie | 6 x 6 m | Lucie (acte 2) | nord | en face de l'école, porte au nord sur la rue; la boîte aux lettres du bourg est à sa grille |
 | le café de la Halte | 7 x 6 m | Colette (acte 2) | sud | au carrefour de l'Église, terrasse et jeu de quilles au sud, côté soleil |
-| la forge | 6 x 6 m | Mado, Barnabé (acte 3) | sud | sur la Grand-Route, où passent les charrettes, à l'écart des maisons pour le bruit et le feu |
+| la forge | 7 x 6 m | Mado, Barnabé (acte 3) | sud | sur la Grand-Route, où passent les charrettes, à l'écart des maisons pour le bruit et le feu; la cage d'escalier de la chambre de Mado et Barnabé (étage) s'accole au flanc est sur 1 m: il reste 2 m de passage jusqu'à l'atelier d'Ambroise |
 | l'atelier d'Ambroise | 7 x 6 m | Ambroise | sud | ancienne menuiserie de la carte 0.13, reprise pour l'ancien régleur: à l'autre bout de la rue par rapport à la halte, il ne croise pas Firmin |
 | la maison d'Honorine | 6 x 6 m | Honorine | sud | dernière maison avant le passage des Hameaux: de sa fenêtre elle voit la voie, c'est le témoin de la nuit de la fermeture |
 | la maison aux volets clos | 6 x 6 m | réserve (Nour, après la fin) | sud | une maison vide donne un habitant à accueillir plus tard |
@@ -223,9 +223,9 @@ Dijkstra sur le graphe des chemins, tous verrous ouverts. Temps: distance divis�
 | le quai | la ferme | 86 m | 57 s | 27 s |
 | le quai | le Gros Noyer | 112 m | 1 min 15 | 35 s |
 | le quai | la clairière du Vieux Chêne | 74 m | 49 s | 23 s |
-| le quai | l'étang | 73 m | 49 s | 23 s |
-| le quai | la source | 103 m | 1 min 09 | 32 s |
-| le quai | le belvédère | 191 m | 2 min 07 | 1 min 00 |
+| le quai | l'étang | 72 m | 48 s | 22 s |
+| le quai | la source | 102 m | 1 min 08 | 32 s |
+| le quai | le belvédère | 190 m | 2 min 07 | 59 s |
 | le quai | le portail du tunnel | 184 m | 2 min 03 | 58 s |
 | le quai | la cachette d'Émile | 218 m | 2 min 25 | 1 min 08 |
 | la maison | l'épicerie | 44 m | 29 s | 14 s |
@@ -236,8 +236,8 @@ Dijkstra sur le graphe des chemins, tous verrous ouverts. Temps: distance divis�
 | la maison | la ferme | 53 m | 35 s | 17 s |
 | la maison | l'étang | 105 m | 1 min 10 | 33 s |
 | la maison | la cachette d'Émile | 252 m | 2 min 48 | 1 min 19 |
-| le poste d'aiguillage | le moulin | 189 m | 2 min 06 | 59 s |
-| le moulin | la ferme | 96 m | 1 min 04 | 30 s |
+| le poste d'aiguillage | le moulin | 190 m | 2 min 07 | 59 s |
+| le moulin | la ferme | 98 m | 1 min 05 | 31 s |
 | la ferme | l'arrêt du car | 162 m | 1 min 48 | 51 s |
 | le belvédère | l'église | 116 m | 1 min 17 | 36 s |
 | l'étang | l'église | 108 m | 1 min 12 | 34 s |
@@ -249,8 +249,8 @@ Dijkstra sur le graphe des chemins, tous verrous ouverts. Temps: distance divis�
 Densité d'intérêt (plafond visé: jamais plus de 25 s de marche sans rien à faire, soit 37,5 m à 1,5 m/s; c'était 75 m à 3 m/s, et le contrôle tire maintenant le plafond de la vitesse du plan):
 
 <!-- genere:densite:debut -->
-- Réseau de chemins: 2141 m; 96 points d’intérêt et bâtiments, soit un tous les 22,3 m de chemin en moyenne.
-- Distance moyenne, depuis un point quelconque du réseau, au point d’intérêt le plus proche: 6,9 m (5 s à la marche).
+- Réseau de chemins: 2144 m; 96 points d’intérêt et bâtiments, soit un tous les 22,3 m de chemin en moyenne.
+- Distance moyenne, depuis un point quelconque du réseau, au point d’intérêt le plus proche: 7,0 m (5 s à la marche).
 - Pire cas: 28,0 m (19 s à la marche, 9 s à la course), sur le tronçon trav - pne.
 <!-- genere:densite:fin -->
 
@@ -260,10 +260,10 @@ Densité d'intérêt (plafond visé: jamais plus de 25 s de marche sans rien à 
 | Sentier | Forme | Aller | Retour | Total à la marche | Total à la course |
 |---|---|---|---|---|---|
 | Acte 1, « Logement fourni »: le tour du propriétaire | étoile autour de la place | 336 m | sur place | 3 min 44 | 1 min 45 |
-| Acte 2, « La minute d’écart »: la voie jusqu’au signal | sentier linéaire, retour en boucle | 191 m | 212 m | 4 min 29 | 2 min 06 |
-| Acte 2: la pendule et la leçon de pêche | deux allers courts depuis le centre | 270 m | sur place | 3 min 00 | 1 min 25 |
+| Acte 2, « La minute d’écart »: la voie jusqu’au signal | sentier linéaire, retour en boucle | 191 m | 213 m | 4 min 29 | 2 min 06 |
+| Acte 2: la pendule et la leçon de pêche | deux allers courts depuis le centre | 271 m | sur place | 3 min 01 | 1 min 25 |
 | Acte 3, « Ceux qui partent »: le verre de la lanterne | sentier linéaire, retour par le haut | 253 m | 252 m | 5 min 37 | 2 min 38 |
-| Suite « Le fantôme du moulin »: les pas blancs | piste de traces, linéaire | 220 m | sur place | 2 min 26 | 1 min 09 |
+| Suite « Le fantôme du moulin »: les pas blancs | piste de traces, linéaire | 220 m | sur place | 2 min 27 | 1 min 09 |
 | Suite « Les lettres en retard »: la ligne de la draisine | raccourci sur rail | 340 m | sur place | 3 min 47 | 1 min 46 |
 <!-- genere:quetes:fin -->
 
@@ -418,7 +418,7 @@ Une entrée de `assets-src/decors/gabarits.toml` par bâtiment, façades dans le
 | l'école-mairie | `batiments/ecole.json` | 7 x 6 m | 2 | croupe | sud 0.50 | murs pierre_claire, toit lauze, volets bleu, porte bleu |
 | la maison de Lucie | `batiments/lucie.json` | 6 x 6 m | 2 | (modèle) | nord 0.50 | murs enduit, toit tuile, volets bleu, porte bleu |
 | le café de la Halte | `batiments/cafe.json` | 7 x 6 m | 2 | deux-pans | sud 0.50 | murs enduit_ocre, toit tuile, menuiseries rouge_cheminot, porte rouge_cheminot, enseigne rouge_cheminot |
-| la forge | `batiments/forge.json` | 6 x 6 m | 1 | deux-pans | sud 0.50 | murs pierre, toit lauze, porte bois_sombre |
+| la forge | `batiments/forge.json` | 7 x 6 m | 2 | deux-pans | sud 0.43 | murs pierre, toit lauze, porte bois_sombre |
 | l'atelier d'Ambroise | `batiments/horloger.json` | 7 x 6 m | 2 | (modèle) | sud 0.50 | murs pierre_claire, toit tuile, menuiseries bois_sombre, enseigne laiton |
 | la maison d'Honorine | `batiments/honorine.json` | 6 x 6 m | 2 | (modèle) | sud 0.50 | murs enduit_rose, toit tuile, volets sauge, porte sauge |
 | la maison aux volets clos | `batiments/hameau-b.json` | 6 x 6 m | 2 | (modèle) | sud 0.50 | murs enduit, toit tuile, volets bois_gris, porte bois_gris |
@@ -458,7 +458,7 @@ Une entrée de `assets-src/decors/gabarits.toml` par bâtiment, façades dans le
 | reverbere-route-7 | reverbere | `street-lantern` | 313, 111 | sud | la Grand-Route éclairée côté sud, entre les façades, tous les 20 m environ |
 | reverbere-gue | reverbere | `street-lantern` | 179.5, 104.5 | sud | au carrefour du passage à niveau, la nuit du dénouement se joue ici |
 | reverbere-place | reverbere | `street-lantern` | 205.5, 120.4 | sud | au sud de la place, près du banc: la pompe et le banc se trouvent la nuit, et la descente vers la berge |
-| reverbere-parvis | reverbere | `street-lantern` | 257.5, 81 | sud | sur le parvis, à gauche du portail en sortant: on trouve la rue de l'Église en quittant l'office du soir |
+| reverbere-parvis | reverbere | `street-lantern` | 256.5, 81 | sud | sur le parvis, à gauche du portail en sortant, à 3 m de son axe (revue 3, N17): il éclaire la sortie sans se dresser devant le portail à la caméra du jeu; on trouve la rue de l'Église en quittant l'office du soir |
 | lanterne-halte | lanterne-de-porte | `wall-lantern` | 221.2, 105.03 | sud | à droite de la porte de la halte, côté place: la gare se trouve de loin, même le dernier train parti |
 | lanterne-cafe | lanterne-de-porte | `wall-lantern` | 255.4, 106.03 | sud | entre la porte et la vitrine du café: allumée, elle dit que Colette sert encore |
 | lanterne-epicerie | lanterne-de-porte | `wall-lantern` | 194.03, 117.2 | est | à la porte de l'épicerie-pension, côté place: les pensionnaires rentrent à la nuit |
@@ -472,16 +472,10 @@ Une entrée de `assets-src/decors/gabarits.toml` par bâtiment, façades dans le
 | table-tonnelle | table-a-manger | `table-farm` | 197.5, 120 | sud | la tonnelle d'Odette: le souper des pensionnaires |
 | chaise-tonnelle-n | chaise | `chair-farm` | 197, 118.9 | sud | autour de la table de la tonnelle |
 | chaise-tonnelle-s | chaise | `chair-farm` | 198, 121.1 | nord | autour de la table de la tonnelle |
+| cafe-terrasse-chaise-o | chaise | `chair-farm` | 257.5, 111.5 | ouest | la terrasse du café: une chaise à l'est du tonneau qui sert de table, tournée vers lui; hors de la piste de quilles et de la ligne de lancer, sur l'herbe, sans toucher la route |
+| cafe-terrasse-chaise-s | chaise | `chair-farm` | 256.5, 112.5 | nord | la terrasse du café: une seconde chaise au sud du tonneau, face à lui et à la porte du café, à la lisière des jardins de la Rive; hors de la piste (qui s'arrête à x 256) et de ses rigoles, le panneau du carrefour fermant l'est |
 | banc-ponton | banc | `bench-platform` | 201.5, 128.2 | sud | au pied du ponton, face à la rivière et au pigeonnier de l'autre rive |
 | banc-berge | banc | `bench-platform` | 248, 124.4 | sud | face à la rivière, à l'ombre des saules |
-| panneau-1 | (à créer) | `fingerpost` | 179.4, 105 | sud | panneau de carrefour: passage à niveau, Grand-Route, chemin du Moulin, le Gué |
-| panneau-2 | (à créer) | `fingerpost` | 256.4, 111.5 | sud | panneau de carrefour: rue de l'Église, venelle des Jardins |
-| panneau-3 | (à créer) | `fingerpost` | 185.6, 85 | sud | panneau de carrefour: chemin forestier, chemin de la Lisière |
-| panneau-4 | (à créer) | `fingerpost` | 185.6, 123.6 | sud | panneau de carrefour: chemin de la Berge, le Gué |
-| panneau-5 | (à créer) | `fingerpost` | 317, 111.6 | sud | panneau de carrefour: bout de la Grand-Route, chemin des Jardins, l'arrêt du car |
-| panneau-6 | (à créer) | `fingerpost` | 150, 105.4 | sud | panneau de carrefour: chemin du Moulin, portail du moulin |
-| boite-lucie | (à créer) | `letter-box` | 248.4, 110.6 | nord | la boîte aux lettres du bourg, à la grille de Lucie, tournée vers la rue |
-| boite-maison | (à créer) | `letter-box` | 179.6, 113.4 | est | la boîte de la maison du garde, à côté de la porte, tournée vers la route: les lettres des habitants |
 | pompe-jardin | pompe | `water-pump` | 179.5, 121.5 | sud | la pompe du jardin: l'eau de l'arrosoir à deux pas du potager |
 | bois-maison | tas-de-bois | `woodpile` | 167.4, 116.5 | sud | bois de chauffage contre le pignon ouest, à l'abri du vent de pluie |
 | bois-atelier | tas-de-bois | `woodpile` | 171, 93 | sud | les grumes refendues de Basile, au sud de l'atelier |
@@ -492,15 +486,14 @@ Une entrée de `assets-src/decors/gabarits.toml` par bâtiment, façades dans le
 | tronc-clairiere | banc | `bench-platform` | 183, 52.4 | nord | un tronc couché sert de banc face au Vieux Chêne |
 | banc-belvedere | banc | `bench-platform` | 345, 27.6 | ouest | le belvédère regarde le bourg et le clocher, à l'ouest |
 | abreuvoir | pompe | `water-pump` | 201, 185.6 | sud | la pompe et l'abreuvoir des bêtes, au bout de la cour |
-| tonneaux-ferme | tonneau | `barrel` | 196.5, 154.5 | sud | tonneaux de cidre contre le logis |
+| tonneaux-ferme | tonneau | `barrel` | 199.5, 151.5 | sud | tonneau de cidre contre le pignon ouest du logis, au sud du tas de bûches: à l'ombre du pignon, à l'écart de la porte (sud) et de la cour où passent les charrettes |
 | caisses-epicerie | caisse | `crate` | 194.5, 113.5 | sud | cageots de légumes devant la vitrine d'Odette |
-| tonneau-cafe | tonneau | `barrel` | 256.5, 111.5 | sud | le tonneau qui sert de table à la terrasse du café, en face de la porte, de l'autre côté de la Grand-Route (herbe rase, côté soleil, au bout du jeu de quilles): il ne barre plus la route |
-| caillou-greve-1 | caillou | `stone` | 185, 129.4 | sud | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres) |
+| caillou-greve-1 | caillou | `stone` | 185.5, 129.4 | sud | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres); celle-ci tenue sur la grève, hors des pavés de la route du Gué |
 | caillou-greve-2 | caillou | `stone` | 186.6, 129.4 | sud | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres) |
 | caillou-greve-3 | caillou | `stone` | 188.2, 129.4 | sud | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres) |
 | caillou-greve-4 | caillou | `stone` | 189.8, 129.4 | sud | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres) |
 | caillou-greve-5 | caillou | `stone` | 191.4, 129.4 | sud | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres) |
-| caillou-greve-6 | caillou | `stone` | 184, 129.6 | sud | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres) |
+| caillou-greve-6 | caillou | `stone` | 189.5, 128.4 | sud | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres); celle-ci reculée du bord de la route du Gué (elle était posée sur les pavés) au haut de la grève, puis décalée de 1 m à l'ouest pour ne pas se tenir devant le second dépôt de coquilles quand on vient du nord |
 | caillou-ile-1 | caillou | `stone` | 39, 146.4 | sud | pierres plates de la grève de l'Île, au pied de la vanne (i4) |
 | caillou-ile-2 | caillou | `stone` | 41, 146.4 | sud | pierres plates de la grève de l'Île, au pied de la vanne (i4) |
 | caillou-ile-3 | caillou | `stone` | 43, 146.4 | sud | pierres plates de la grève de l'Île, au pied de la vanne (i4) |
@@ -528,24 +521,32 @@ Une entrée de `assets-src/decors/gabarits.toml` par bâtiment, façades dans le
 | panier-talus | panier-a-linge | `laundry-basket` | 197.5, 143.5 | sud | le panier de légumes à écosser, à côté du banc |
 | seau-talus | seau | `bucket` | 192.5, 140.5 | sud | le seau puisé à la rivière, en haut de la berge (Margot descend à la grève le matin) |
 | banc-cheminots | banc | `bench-platform` | 152, 101.5 | nord | le banc des cheminots face à la voie: on y regarde passer les trains |
+| ecole-banc-cour | banc | `bench-platform` | 240, 101.5 | sud | le banc de la cour de l'école, au fond contre la voie, face à la cour et à la Grand-Route: Armand y surveille la récréation |
+| lucie-banc | banc | `bench-platform` | 242.5, 112 | ouest | le banc de Lucie contre le pignon ouest de sa maison, au soleil de l'après-midi, face à l'ouest: elle y trie ses tirages et salue qui monte la Grand-Route |
+| banc-tilleul | banc | `bench-platform` | 201, 121.5 | sud | le banc adossé au tilleul, tourné vers la rivière et le ponton (le banc circulaire autour du tronc est à créer); hors de la rue de la place (x 202 à 205) |
 | bois-cheminots-1 | buches-d-interieur | `indoor-logs` | 157.5, 100.5 | sud | le bois fendu des logements de la Compagnie, au pied de la clôture |
 | bois-cheminots-2 | buches-d-interieur | `indoor-logs` | 158.5, 100.5 | sud | le bois fendu des logements de la Compagnie |
-| cageot-cheminots | caisse-de-legumes | `vegetable-crate` | 147.5, 104.5 | sud | un cageot du jardin des cheminots, au bord de leur chemin |
-| seau-cheminots | seau | `bucket` | 148.5, 104.5 | sud | le seau d'arrosage du jardin des cheminots |
+| cageot-cheminots | caisse-de-legumes | `vegetable-crate` | 147.5, 115.5 | sud | un cageot du jardin des cheminots, à côté de la caisse, au bout du carré |
+| cageot-colette-1 | caisse-de-legumes | `vegetable-crate` | 255.5, 119.5 | sud | la récolte de Colette, posée au bout de l'allée près de l'entrée: elle traverse la Grand-Route et la porte au café d'en face; la rangée 118 reste libre pour passer |
+| cageot-colette-2 | caisse-de-legumes | `vegetable-crate` | 256.5, 119.5 | sud | second cageot de Colette, à côté du premier |
+| seau-cheminots | seau | `bucket` | 148.5, 110.5 | sud | le seau d'arrosage du jardin des cheminots, à côté du tonneau où on le remplit |
 | tonnelet-pension | tonnelet | `small-keg` | 188.5, 121.5 | sud | le tonnelet de cidre d'Odette contre le mur sud de la pension, à l'ombre |
 | panier-pension | panier-a-linge | `laundry-basket` | 191.5, 122.5 | sud | le linge des pensionnaires, qu'Odette étend au soleil de la berge |
 | seau-pension | seau | `bucket` | 190.5, 122.5 | sud | le seau de la lessive, à côté du panier |
-| bois-flotte-1 | buches-d-interieur | `indoor-logs` | 193.5, 128.5 | sud | du bois flotté tiré de la grève, qui sèche au-dessus de l'eau |
-| bois-flotte-2 | buches-d-interieur | `indoor-logs` | 194.5, 128.5 | sud | du bois flotté qui sèche |
 | seau-pompe | seau | `bucket` | 208, 114.5 | sud | le seau sous le bec de la pompe de la place |
 | tonnelet-tonnelle | tonnelet | `small-keg` | 195.5, 122.5 | sud | le cidre du souper de la tonnelle, au pied de la pension |
 | panier-lessive | panier-a-linge | `laundry-basket` | 210.5, 122.5 | sud | la lessive descendue à la rivière, posée en haut de la berge |
+| lavoir-panier | panier-a-linge | `laundry-basket` | 223.5, 119.5 | sud | le panier de linge essoré à côté du baquet, devant le lavoir, sur le chemin du retour vers la Grand-Route |
+| maison-panier-linge | panier-a-linge | `laundry-basket` | 178.5, 122.5 | sud | le panier de linge à côté du baquet, côté jardin, entre la pompe et le potager |
 | seau-lessive | seau | `bucket` | 211.5, 122.5 | sud | le seau de rinçage de la lessive |
 | tonnelet-garage | tonnelet | `small-keg` | 97.5, 94.5 | sud | un tonnelet de graisse d'aiguillage oublié par la Compagnie au bord de la plaine du garage |
+| moulin-tonnelet | tonnelet | `small-keg` | 134.5, 117.5 | sud | le tonnelet de son, sous-produit de la mouture, au bout de la rangée contre la façade |
 | seau-garage | seau | `bucket` | 96.5, 94.5 | sud | le seau de graisse, à côté |
-| cloture-potager-n1 | cloture | `fence` | 211, 152.5 | sud | la clôture du potager de la ferme, côté pré: les bêtes n'y entrent pas |
-| cloture-potager-n2 | cloture | `fence` | 213, 152.5 | sud | la clôture du potager de la ferme, côté pré: les bêtes n'y entrent pas |
-| cloture-potager-n3 | cloture | `fence` | 215, 152.5 | sud | la clôture du potager de la ferme, côté pré: les bêtes n'y entrent pas |
+| seau-colette | seau | `bucket` | 251.5, 119.5 | sud | le seau d'arrosage de Colette au bout ouest de l'allée, au pied de son carré: on le remplit à la rivière par le passage sud |
+| seau-odette | seau | `bucket` | 266.5, 119.5 | sud | le seau d'arrosage d'Odette, dans l'allée au bord de son carré, à deux pas du passage vers la rivière |
+| seau-potager | seau | `bucket` | 177.5, 124.5 | sud | le seau d'arrosage, au coin sud-est du carré, à quelques pas de la pompe du jardin: on le remplit et on arrose sans traverser la terre |
+| cloture-potager-n1 | cloture | `fence` | 211, 152.5 | sud | la clôture du potager de la ferme, côté pré: elle court jusqu'au pied du pigeonnier, dont le mur fait clôture, et laisse la porte ouvrir sur le potager; les bêtes n'y entrent pas |
+| cloture-potager-n3 | cloture | `fence` | 215, 152.5 | sud | la clôture du potager de la ferme, côté pré: elle repart de l'autre angle du pigeonnier, dont le mur fait clôture; les bêtes n'y entrent pas |
 | cloture-potager-n4 | cloture | `fence` | 217, 152.5 | sud | la clôture du potager de la ferme, côté pré: les bêtes n'y entrent pas |
 | cloture-potager-n5 | cloture | `fence` | 219, 152.5 | sud | la clôture du potager de la ferme, côté pré: les bêtes n'y entrent pas |
 | cloture-potager-n6 | cloture | `fence` | 221, 152.5 | sud | la clôture du potager de la ferme, côté pré: les bêtes n'y entrent pas |
@@ -553,6 +554,35 @@ Une entrée de `assets-src/decors/gabarits.toml` par bâtiment, façades dans le
 | cloture-potager-e2 | cloture | `fence` | 222.5, 156 | est | la clôture du potager, côté est; le côté du chemin reste ouvert |
 | cloture-potager-o1 | cloture | `fence` | 209.5, 154 | est | la clôture du potager, côté de la cour |
 | cloture-potager-o2 | cloture | `fence` | 209.5, 156 | est | la clôture du potager, côté de la cour |
+| cloture-jardins-o-n1 | cloture | `fence` | 251, 113.5 | sud | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture basse côté Grand-Route, derrière la piste de quilles (la boule ne file pas dans les rangs); pleine, on n'entre pas par la terrasse du café |
+| cloture-jardins-o-n2 | cloture | `fence` | 253, 113.5 | sud | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture basse côté Grand-Route, derrière la piste de quilles (la boule ne file pas dans les rangs); pleine, on n'entre pas par la terrasse du café |
+| cloture-jardins-o-n3 | cloture | `fence` | 255, 113.5 | sud | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture basse côté Grand-Route, derrière la piste de quilles (la boule ne file pas dans les rangs); pleine, on n'entre pas par la terrasse du café |
+| cloture-jardins-o-n4 | cloture | `fence` | 257, 113.5 | sud | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture basse côté Grand-Route, derrière la piste de quilles (la boule ne file pas dans les rangs); pleine, on n'entre pas par la terrasse du café |
+| cloture-jardins-o-o1 | cloture | `fence` | 250.5, 116 | est | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture côté maison de Lucie; le portillon de Lucie est le jour laissé au nord (250, 114), à deux pas du pignon de sa maison |
+| cloture-jardins-o-o2 | cloture | `fence` | 250.5, 118 | est | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture côté maison de Lucie; le portillon de Lucie est le jour laissé au nord (250, 114), à deux pas du pignon de sa maison |
+| cloture-jardins-o-o3 | cloture | `fence` | 250.5, 120 | est | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture côté maison de Lucie; le portillon de Lucie est le jour laissé au nord (250, 114), à deux pas du pignon de sa maison |
+| cloture-jardins-o-o4 | cloture | `fence` | 250.5, 122 | est | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture côté maison de Lucie; le portillon de Lucie est le jour laissé au nord (250, 114), à deux pas du pignon de sa maison |
+| cloture-jardins-o-e1 | cloture | `fence` | 257.5, 115 | est | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos est |
+| cloture-jardins-o-e2 | cloture | `fence` | 257.5, 117 | est | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos est |
+| cloture-jardins-o-e3 | cloture | `fence` | 257.5, 121 | est | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos est |
+| cloture-jardins-o-e4 | cloture | `fence` | 257.5, 123 | est | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos est |
+| cloture-jardins-o-s1 | cloture | `fence` | 251, 123.5 | sud | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture côté chemin de la Berge; le jour laissé au coin (256, 123) est le passage vers la rivière, où l'on remplit les seaux |
+| cloture-jardins-o-s2 | cloture | `fence` | 253, 123.5 | sud | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture côté chemin de la Berge; le jour laissé au coin (256, 123) est le passage vers la rivière, où l'on remplit les seaux |
+| cloture-jardins-o-s3 | cloture | `fence` | 255, 123.5 | sud | jardins de la Rive, enclos ouest (carrés de Lucie et de Colette): clôture côté chemin de la Berge; le jour laissé au coin (256, 123) est le passage vers la rivière, où l'on remplit les seaux |
+| cloture-jardins-e-o1 | cloture | `fence` | 261.5, 115 | est | jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos ouest |
+| cloture-jardins-e-o2 | cloture | `fence` | 261.5, 117 | est | jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos ouest |
+| cloture-jardins-e-o3 | cloture | `fence` | 261.5, 121 | est | jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos ouest |
+| cloture-jardins-e-o4 | cloture | `fence` | 261.5, 123 | est | jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture le long de la venelle des Jardins; l'entrée est l'allée de 2 m (rangées 118 et 119), en face de celle de l'enclos ouest |
+| cloture-jardins-e-n1 | cloture | `fence` | 262, 113.5 | sud | jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture côté Grand-Route; le portillon de Mado et Barnabé est le jour laissé au bout est (267 et 268, 113), dans l'axe de la porte de la forge |
+| cloture-jardins-e-n2 | cloture | `fence` | 264, 113.5 | sud | jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture côté Grand-Route; le portillon de Mado et Barnabé est le jour laissé au bout est (267 et 268, 113), dans l'axe de la porte de la forge |
+| cloture-jardins-e-n3 | cloture | `fence` | 266, 113.5 | sud | jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture côté Grand-Route; le portillon de Mado et Barnabé est le jour laissé au bout est (267 et 268, 113), dans l'axe de la porte de la forge |
+| cloture-jardins-e-e1 | cloture | `fence` | 268.5, 115 | est | jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture du bout est des jardins, côté pré |
+| cloture-jardins-e-e2 | cloture | `fence` | 268.5, 117 | est | jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture du bout est des jardins, côté pré |
+| cloture-jardins-e-e3 | cloture | `fence` | 268.5, 119 | est | jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture du bout est des jardins, côté pré |
+| cloture-jardins-e-e4 | cloture | `fence` | 268.5, 121 | est | jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture du bout est des jardins, côté pré |
+| cloture-jardins-e-e5 | cloture | `fence` | 268.5, 123 | est | jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture du bout est des jardins, côté pré |
+| cloture-jardins-e-s1 | cloture | `fence` | 263, 123.5 | sud | jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture côté chemin de la Berge; le jour laissé (266 et 267, 123) est le passage vers la rivière, où l'on remplit les seaux |
+| cloture-jardins-e-s2 | cloture | `fence` | 265, 123.5 | sud | jardins de la Rive, enclos est (carrés de Mado et Barnabé, et d'Odette): clôture côté chemin de la Berge; le jour laissé (266 et 267, 123) est le passage vers la rivière, où l'on remplit les seaux |
 | herbes-pre-1 | herbes-hautes | `wild-herbs` | 224.5, 149.5 | sud | l'herbe haute du pré, que la faux n'a pas encore prise |
 | buisson-pre-1 | buisson | `berry-bush-bare` | 229.5, 149.5 | sud | un buisson de la haie vive qui borde le pré au nord |
 | buisson-pre-2 | buisson | `berry-bush-bare` | 232.5, 150.5 | sud | la haie vive du pré |
@@ -582,14 +612,17 @@ Une entrée de `assets-src/decors/gabarits.toml` par bâtiment, façades dans le
 | herbes-talus-3 | herbes-hautes | `wild-herbs` | 196.5, 147.5 | sud | l'herbe haute de la pente |
 | buisson-talus | buisson | `berry-bush-bare` | 199.5, 143.5 | sud | un buisson au coin du logis, côté rivière |
 | buches-pignon | tas-de-buches | `log-pile` | 199.5, 148.5 | sud | les bûches empilées contre le pignon ouest du logis |
-| baquet-margot | baquet-de-lessive | `tub` | 202, 143.5 | sud | le baquet de lessive de Margot, en haut de la berge: elle rince à la rivière |
-| tonneau-cheminots | tonneau | `barrel` | 147.5, 102.5 | sud | le tonneau d'eau de pluie du jardin des cheminots |
+| baquet-margot | baquet-de-lessive | `wash-tub` | 202, 143.5 | sud | le baquet de lessive de Margot, en haut de la berge: elle rince à la rivière |
+| lavoir-baquet | baquet-de-lessive | `wash-tub` | 222.5, 119.5 | sud | un baquet de lessive au soleil devant le lavoir, sur l'herbe au sud: le lavoir reprend du service quand le bourg se repeuple après l'acte 2 |
+| maison-baquet-lessive | baquet-de-lessive | `wash-tub` | 179.5, 122.5 | sud | le baquet de lessive sous le bec de la pompe du jardin: depuis que la chambre est rouverte (acte 3), on lave ses draps chez soi |
+| tonneau-cheminots | tonneau | `barrel` | 149.5, 110.5 | sud | le tonneau d'eau de pluie du jardin des cheminots, sous la descente de gouttière au coin nord-ouest du logement cheminot-o (bout du chéneau nord), au bord du carré bêché |
+| tonneau-lucie | tonneau | `barrel` | 249.5, 116.5 | sud | le tonneau d'eau de pluie de Lucie, sous la descente de gouttière au coin sud-est de sa maison, à trois pas de son portillon: l'eau de son carré |
 | herbes-voie-1 | herbes-hautes | `wild-herbs` | 149.5, 100.5 | sud | l'herbe haute au pied de la clôture de la voie, où la faux ne passe pas |
 | herbes-voie-2 | herbes-hautes | `wild-herbs` | 154.5, 100.5 | sud | l'herbe haute au pied de la clôture |
 | herbes-voie-3 | herbes-hautes | `wild-herbs` | 155.5, 101.5 | sud | l'herbe haute au pied de la clôture |
 | buisson-cheminots | buisson | `berry-bush-bare` | 159.5, 101.5 | sud | un buisson qui ferme le pré à l'est |
 | rocher-cheminots | rocher | `rock` | 153.5, 103.5 | sud | une borne de pierre oubliée par la Compagnie |
-| caisse-cheminots | caisse | `crate` | 150.5, 103.5 | sud | une caisse de la Compagnie qui sert de table au jardin |
+| caisse-cheminots | caisse | `crate` | 146.5, 115.5 | sud | une caisse de la Compagnie qui sert de table au jardin, au bout sud du carré bêché, contre la haie |
 | herbes-cheminots-1 | herbes-hautes | `wild-herbs` | 151.5, 104.5 | sud | l'herbe haute du pré des cheminots |
 | herbes-cheminots-2 | herbes-hautes | `wild-herbs` | 157.5, 104.5 | sud | l'herbe haute du pré des cheminots |
 | herbes-cheminots-3 | herbes-hautes | `wild-herbs` | 143.5, 103.5 | sud | l'herbe haute au bord du jardin |
@@ -610,34 +643,123 @@ Une entrée de `assets-src/decors/gabarits.toml` par bâtiment, façades dans le
 | bloc-oree | gros-rocher-moussu | `boulder-mossy` | 106, 86 | sud | un bloc moussu au pied de la forêt |
 | rocher-oree-1 | rocher-moussu | `rock-mossy` | 110.5, 82.5 | sud | une pierre moussue du sous-bois |
 | rocher-oree-2 | rocher-moussu | `rock-mossy` | 101.5, 81.5 | sud | une pierre moussue du sous-bois |
+| etang-pierre-1 | rocher-moussu | `rock-mossy` | 239.5, 44.5 | sud | pierre qui affleure dans le fond bas de l'étang, côté sud-est: elle dit où l'eau est basse et sert de perchoir au héron; loin du coin de pêche (ouest) |
 | buches-oree | tas-de-buches | `log-pile` | 114.5, 87.5 | sud | les bûches d'une ancienne coupe, laissées à sécher au bord du bois |
+| buches-forge | tas-de-buches | `log-pile` | 269.5, 106.5 | sud | le bois du foyer livré par la Grand-Route, déchargé contre la façade sud juste à l'est de la baie et de l'ardoise: Mado en rentre une brassée à la fois pour le tas d'intérieur près du feu; bouts des bûches vers la rue, il marque le côté est de l'entrée comme l'enseigne le côté ouest; collé au mur, hors du dégagement de la baie, il laisse la route libre |
 | herbes-friche-1 | herbes-hautes | `wild-herbs` | 94.5, 85.5 | sud | l'herbe haute de la friche du garage |
 | herbes-friche-2 | herbes-hautes | `wild-herbs` | 97.5, 87.5 | sud | l'herbe haute de la friche du garage |
 | herbes-friche-3 | herbes-hautes | `wild-herbs` | 95.5, 90.5 | sud | l'herbe haute de la friche du garage |
 | herbes-friche-4 | herbes-hautes | `wild-herbs` | 98.5, 92.5 | sud | l'herbe haute de la friche du garage |
+| cafe-friche-1 | herbes-hautes | `wild-herbs` | 256.6, 112.5 | sud | la terrasse du café en friche tant qu'il est fermé: la touffe pousse à la place de la chaise sud de Colette, sous le tonneau-table, hors de la piste de quilles |
+| cafe-friche-2 | herbes-hautes | `wild-herbs` | 249.5, 112.5 | sud | la terrasse du café en friche tant qu'il est fermé: la touffe pousse à la place de la chaise de Colette, au pied de l'ardoise, sur l'herbe, hors de la piste de quilles |
+| ecole-friche-1 | herbes-hautes | `wild-herbs` | 239.5, 103.5 | sud | la cour de l'école envahie d'herbe tant que l'école est fermée |
+| ecole-friche-2 | herbes-hautes | `wild-herbs` | 240.5, 104.5 | sud | la cour de l'école envahie d'herbe tant que l'école est fermée |
+| ecole-friche-3 | herbes-hautes | `wild-herbs` | 242.5, 101.5 | sud | la cour de l'école envahie d'herbe tant que l'école est fermée |
+| lucie-friche-1 | herbes-hautes | `wild-herbs` | 241.5, 114.5 | sud | l'herbe haute au pignon de la maison vide de Lucie, tant qu'elle n'est pas descendue du premier train |
+| lucie-friche-2 | herbes-hautes | `wild-herbs` | 242.5, 113.5 | sud | l'herbe haute au pignon de la maison vide de Lucie, là où elle posera son banc |
+| moulin-friche-1 | herbes-hautes | `wild-herbs` | 137.5, 117.5 | sud | l'herbe monte au pied de la porte du moulin tant que la vanne est fermée |
+| moulin-friche-2 | herbes-hautes | `wild-herbs` | 135.5, 115.5 | sud | une seconde touffe dans la cour du moulin à l'arrêt |
 | buisson-friche-1 | buisson | `berry-bush-bare` | 93.5, 88.5 | sud | un buisson de la friche |
 | buisson-friche-2 | buisson | `berry-bush-bare` | 96.5, 84.5 | sud | un buisson de la friche |
 | rocher-friche | rocher | `rock` | 98.5, 89.5 | sud | un rocher laissé là quand on a tracé la voie, dans la friche |
-| berge-coquilles-gue-1 | coquilles-de-greve | `stone-b` | 187.5, 129.5 | sud | grève du gué: le courant ralentit avant le gué et dépose les coquilles vides des mulettes sur le gravier |
-| berge-coquilles-gue-2 | coquilles-de-greve | `stone-b` | 190.5, 129.5 | sud | grève du gué, côté aval: second dépôt de coquilles, entre deux pierres plates |
-| berge-galets-gue | galets-veines | `stone-c` | 192.5, 129.5 | sud | bout aval de la grève: les galets veinés de quartz roulés depuis la Côte s'y arrêtent, avec les pierres plates |
+| tableau-horaires | ardoise-a-craie | `chalk-board` | 208.5, 102.5 | sud | le tableau des horaires, rendu au quai le matin du dénouement avec la ligne de 5 h 12 à la craie: à côté de la commande de la semaine, sur la troisième rangée (hors du bord), face au sud comme elle |
+| berge-coquilles-gue-1 | coquilles-de-greve | `shore-shells` | 187.5, 129.5 | sud | grève du gué: le courant ralentit avant le gué et dépose les coquilles vides des mulettes sur le gravier |
+| berge-coquilles-gue-2 | coquilles-de-greve | `shore-shells` | 190.5, 129.5 | sud | grève du gué, côté aval: second dépôt de coquilles, entre deux pierres plates |
+| berge-galets-gue | galets-veines | `veined-pebbles` | 192.5, 129.5 | sud | bout aval de la grève: les galets veinés de quartz roulés depuis la Côte s'y arrêtent, avec les pierres plates |
 | berge-laisse-joncs | laisse-de-crue | `dead-branches-b` | 197.5, 129.5 | sud | au pied des joncs, à côté du bois flotté qui sèche: les joncs retiennent ce que la rivière charrie |
-| berge-tessons-lavoir | tessons-du-lavoir | `stone-b` | 225.5, 119.5 | sud | au pied du lavoir, côté bassin, sur la rive ouest de la rigole: les assiettes rincées au bassin y laissent leurs éclats |
-| berge-tessons-rigole | tessons-du-lavoir | `stone-b` | 226.5, 128.5 | sud | à la bouche de la rigole, où elle rend à l'Aubrune ce qu'on a lavé: les tessons roulés s'arrêtent dans l'angle, sous le saule |
-| berge-plumes-aval | plumes-de-heron | `wild-herbs` | 264.5, 130.5 | sud | sous le saule têtard de l'aval, au sud-est du tronc (vu de la caméra): le héron y pêche à l'aube et y laisse ses plumes |
+| berge-tessons-lavoir | tessons-du-lavoir | `laundry-shards` | 225.5, 119.5 | sud | au pied du lavoir, côté bassin, sur la rive ouest de la rigole: les assiettes rincées au bassin y laissent leurs éclats |
+| berge-tessons-rigole | tessons-du-lavoir | `laundry-shards` | 226.5, 128.5 | sud | à la bouche de la rigole, où elle rend à l'Aubrune ce qu'on a lavé: les tessons roulés s'arrêtent dans l'angle, sous le saule |
+| berge-plumes-aval | plumes-de-heron | `heron-feathers` | 264.5, 130.5 | sud | sous le saule têtard de l'aval, au sud-est du tronc (vu de la caméra): le héron y pêche à l'aube et y laisse ses plumes |
 | berge-laisse-aval | laisse-de-crue | `dead-branches-b` | 272.5, 130.5 | sud | là où la rive s'avance dans le courant: la crue y dépose son bois avant le coude |
-| berge-coquilles-ile | coquilles-de-greve | `stone-b` | 37.5, 146.5 | sud | grève de l'Île, au pied de la vanne: l'eau qui tombe du déversoir y roule les coquilles |
-| berge-galets-ile | galets-veines | `stone-c` | 46.5, 146.5 | sud | bout est de la grève de l'Île, après les pierres plates: les galets du déversoir |
-| berge-mulettes-anse-1 | mulettes-du-bief | `stone-b` | 48.5, 141.5 | sud | l'anse du bief, côté Île: l'eau se calme en sortant de la vanne, les mulettes vivent dans le sable clair (la perle est là) |
-| berge-mulettes-anse-2 | mulettes-du-bief | `stone-b` | 52.5, 141.5 | sud | l'anse du bief, plus à l'est: le second lit de mulettes, au bord du sentier de l'Île sans le toucher |
-| berge-plumes-anse | plumes-de-heron | `wild-herbs` | 56.5, 141.5 | sud | le bout de l'anse, où l'eau est la plus basse: le héron y pêche à l'aube, le martin-pêcheur file au ras de l'eau |
+| berge-coquilles-ile | coquilles-de-greve | `shore-shells` | 37.5, 146.5 | sud | grève de l'Île, au pied de la vanne: l'eau qui tombe du déversoir y roule les coquilles |
+| berge-galets-ile | galets-veines | `veined-pebbles` | 46.5, 146.5 | sud | bout est de la grève de l'Île, après les pierres plates: les galets du déversoir |
+| berge-mulettes-anse-1 | mulettes-du-bief | `river-mussels` | 48.5, 141.5 | sud | l'anse du bief, côté Île: l'eau se calme en sortant de la vanne, les mulettes vivent dans le sable clair (la perle est là) |
+| berge-mulettes-anse-2 | mulettes-du-bief | `river-mussels` | 52.5, 141.5 | sud | l'anse du bief, plus à l'est: le second lit de mulettes, au bord du sentier de l'Île sans le toucher |
+| berge-plumes-anse | plumes-de-heron | `heron-feathers` | 56.5, 141.5 | sud | le bout de l'anse, où l'eau est la plus basse: le héron y pêche à l'aube, le martin-pêcheur file au ras de l'eau |
 | berge-laisse-ile | laisse-de-crue | `dead-branches-b` | 70.5, 145.5 | sud | rive sud de l'Île, face à la rivière: la pointe que la crue recouvre et où elle laisse son bois |
-| berge-limnees-etang-o | limnees-de-l-etang | `stone-b` | 230.5, 46.5 | sud | bord de vase de l'étang, à l'ouest de la bonde: les escargots d'eau des roseaux y laissent leurs coquilles |
-| berge-limnees-etang-e | limnees-de-l-etang | `stone-b` | 242.5, 46.5 | sud | bord de vase de l'étang, à l'est, au pied du sentier de la digue |
-| berge-plumes-etang | plumes-de-heron | `wild-herbs` | 234.5, 47.5 | sud | la vase à l'est de la bonde, eau basse: le héron de l'étang y guette à l'aube |
+| berge-limnees-etang-o | limnees-de-l-etang | `pond-snails` | 230.5, 46.5 | sud | bord de vase de l'étang, à l'ouest de la bonde: les escargots d'eau des roseaux y laissent leurs coquilles |
+| berge-limnees-etang-e | limnees-de-l-etang | `pond-snails` | 242.5, 46.5 | sud | bord de vase de l'étang, à l'est, au pied du sentier de la digue |
+| berge-plumes-etang | plumes-de-heron | `heron-feathers` | 234.5, 47.5 | sud | la vase à l'est de la bonde, eau basse: le héron de l'étang y guette à l'aube |
 | cote-girolles-1 | girolles | `wild-herbs` | 180.5, 26.5 | sud | sous-bois humide à l'est du chemin forestier, au carrefour du haut: les girolles de l'été et de l'automne, le matin |
 | cote-girolles-2 | girolles | `wild-herbs` | 174.5, 29.5 | sud | sous-bois de l'autre côté du chemin, en contrebas: second rond de girolles |
 | estrade-fanfare | estrade-de-fanfare | `bandstand` | 175.5, 102 | est | la fanfare de la halte joue pour les trains: au bout du quai, au coin du passage à niveau et de la Grand-Route, face au quai; le quai (5 m, le train à quai) n'a pas la place de 4 x 3 m, la place a ses fêtes |
+| panneau-1 | poteau-indicateur | `fingerpost` | 178.5, 104.5 | nord | au coin nord-ouest du carrefour de la route et de la Grand-Route, sur l'herbe hors de la chaussée et du chemin du Moulin; la façade au nord: qui descend du quai par le passage à niveau lit passage à niveau, Grand-Route, chemin du Moulin et le Gué en arrivant |
+| panneau-2 | poteau-indicateur | `fingerpost` | 258.5, 112 | nord | sur l'herbe qui borde la Grand-Route au sud, contre l'entrée de la venelle des Jardins (carrefour gr6, en face de la rue de l'Église); la façade au nord, vers la rue que l'on suit; à 2 m du tonneau du café, pour laisser une chaise à la table |
+| panneau-3 | poteau-indicateur | `fingerpost` | 185.4, 89 | sud | au coin nord-est du carrefour (n0) entre le chemin forestier et le chemin de la Lisière, sur l'herbe hors des deux chemins; la façade au sud: on le lit en montant du village; il était 4 m plus haut, sur le chemin forestier, loin de tout embranchement |
+| panneau-4 | poteau-indicateur | `fingerpost` | 185.2, 124.4 | nord | au coin nord-est du carrefour de la route et du chemin de la Berge (bg), sur l'herbe juste au nord du chemin; la façade au nord: on le lit en descendant la route vers le gué |
+| panneau-5 | poteau-indicateur | `fingerpost` | 313, 112 | nord | au bout de la Grand-Route, sur l'herbe au sud de la chaussée, à l'ouest de l'entrée du chemin des Jardins; la façade au nord: on le lit en arrivant de l'ouest au bout du bourg; il était dans le sous-bois, de l'autre côté du chemin |
+| panneau-6 | poteau-indicateur | `fingerpost` | 149.4, 106.3 | est | à l'angle du chemin du Moulin et du portail du moulin (mg), sur l'herbe au nord du chemin; la façade à l'est: on le lit en arrivant du bourg vers le moulin; il était 2 m plus au nord, au milieu du pré |
+| boite-lucie | boite-aux-lettres | `letter-box` | 248.4, 110.6 | nord | la boîte aux lettres du bourg, au coin nord-est de la maison de Lucie, sur le bord de la rue, à 2,4 m de sa porte; la façade au nord, vers la rue où passe le facteur |
+| boite-maison | boite-aux-lettres | `letter-box` | 179.6, 113.4 | est | la boîte de la maison du garde, contre son mur est, à 2 m au nord de la porte, tournée vers la route: les lettres des habitants |
+| tonneau-cafe | tonneau-des-quilles | `barrel` | 256.5, 111.5 | sud | le tonneau qui sert de table à la terrasse du café, en face de la porte, de l'autre côté de la Grand-Route (herbe rase, côté soleil): au bout du jeu de quilles, juste derrière la ligne de lancer, il porte le tronc des lots et les boules; c'est là qu'on paie et qu'on lance la partie; il ne barre pas la route |
+| quilles-tronc | tronc-des-quilles | `tronc-des-quilles` | 256.5, 111.5 | sud | le tronc des lots du jeu de quilles et son plateau à boules, posés sur le tonneau au bout de la piste: on y glisse la mise avant de lancer |
+| quilles-planche | planche-de-quilles | `planche-de-quilles` | 253.5, 112 | sud | la planche du jeu de quilles du café, à plat dans la bande d'herbe en face de la porte de Colette: ligne de lancer à l'est (x 255,6) près du tonneau, butée à l'ouest (x 250,2) contre le pignon aveugle de Lucie; on lance vers le mur, jamais vers la route ni la boîte aux lettres; 5 cm de haut, elle ne gêne pas la marche |
+| quilles-butee | butee-de-quilles | `butee-de-quilles` | 250.5, 112 | sud | la butée du jeu de quilles, planche basse plantée en travers au bout ouest de la piste (x 250,2): elle arrête la boule et les quilles avant le pignon de Lucie |
+| ecole-affiches | panneau-d-affichage | `chalk-board` | 243.5, 104.5 | sud | le panneau des affiches de la mairie, au coin de la cour contre le mur ouest de l'école, face au sud: on le lit depuis la Grand-Route, à 4 m de la porte |
+| maison-corde-a-linge | corde-a-linge | `clothesline` | 166.5, 122 | est | la corde à linge du garde, dans la pelouse derrière la maison (la route est à l'est), au sud-ouest du logis: plein sud, ouverte à l'ouest, le linge sèche jusqu'au soir; tendue nord-sud, les draps sèchent des deux faces; hors de tout passage (1,5 m du sentier, 3,5 m de l'allée); on y vient du baquet de la pompe, panier au bras, par l'allée. Draps lavés chez soi depuis la chambre rouverte (acte 3) |
+| moulin-farine-sacs-1 | sacs-de-farine | `flour-sacks` | 136.5, 117.5 | sud | la farine du jour en sacs de 50 kg contre la façade nord du moulin, à 2 m à l'ouest de la porte, dans la cour où la charrette vient les prendre: les sacs remplacent la caisse, un moulin qui tourne ensache |
+| moulin-farine-sacs-2 | sacs-de-farine | `flour-sacks` | 135.5, 117.5 | sud | une seconde pile de sacs rangée contre la façade à côté de la première, hors de la porte: la charrette charge les deux d'un seul arrêt |
+| lucie-pot-de-fleurs | pot-de-fleurs | `flower-pot` | 246, 117.5 | sud | le pot de géraniums de Lucie au pied de sa façade sud, entre ses deux fenêtres, côté jardin: sa porte donne au nord sur la Grand-Route, hors de vue du jeu; depuis son arrivée (acte 2) la maison est habitée et un pot le dit |
+| garde-pot-de-fleurs | pot-de-fleurs | `flower-pot` | 167.5, 117.5 | sud | le pot de géraniums du garde au pied du pignon ouest, contre le mur, entre le tas de bois et l'angle sud-ouest: la porte est à l'est et le pied du mur sud est le sentier, alors on fleurit l'angle que l'on voit en arrivant par le sentier du pignon; soleil de l'après-midi, hors du sentier et du passage au bois. Depuis la chambre rouverte (acte 3) |
+| ecole-jardiniere | jardiniere-de-fenetre | `window-box` | 245.5, 106.5 | sud | jardinière sur l'appui de la fenêtre ouest de la salle de classe, façade sud sur la Grand-Route: Armand a rouvert l'école (acte 2), les volets sont ouverts et on a fleuri la fenêtre; l'appui est à 1,0 m comme celui du modèle du bâtiment, elle ne gêne pas la porte |
+| lucie-jardiniere | jardiniere-de-fenetre | `window-box` | 244.7, 117.5 | sud | jardinière sur l'appui de la fenêtre ouest du rez-de-chaussée de Lucie, façade sud sur son jardin: depuis son arrivée (acte 2) la maison est habitée, la fenêtre côté soleil est fleurie; au sud pour qu'elle ne soit pas sur la rue |
+| garde-jardiniere | jardiniere-de-fenetre | `window-box` | 173.5, 119.5 | sud | jardinière sur l'appui de la fenêtre du milieu du rez-de-chaussée de la maison du garde, façade sud sur le jardin (la seule que l'on voit du jeu avec l'ouest): depuis que la chambre est rouverte (acte 3) la maison se fleurit; elle est entre le mur et le potager, hors du passage de l'allée |
+| cafe-jardiniere | jardiniere-de-fenetre | `window-box` | 252.5, 106.5 | sud | les géraniums de Colette dans une jardinière accrochée sous sa vitrine ouest, à côté de la porte, côté soleil: le café donne de plain-pied sur la Grand-Route, un pot au sol y serait sur la chaussée; elle paraît avec la réouverture (on ne fleurit pas un café fermé) et laisse la rue libre |
+| portillon-lucie | portillon-de-jardin | `garden-gate` | 250.5, 114.5 | ouest | portillon de Lucie: le jour de 1 m laissé au coin nord-ouest de son enclos, dans l'axe de la clôture côté maison, à deux pas du pignon de sa maison; il ferme le passage et s'ouvre vers son carré |
+| portillon-mado | portillon-de-jardin | `garden-gate` | 267.5, 113.5 | nord | portillon de Mado et Barnabé: le jour de 1 m laissé au bout est de la clôture nord, dans l'axe de la porte de la forge d'en face, battant tourné vers la Grand-Route |
+| cabane-odette | cabane-a-outils | `tool-shed` | 267, 122 | nord | cabane à outils d'Odette: au bout est de son carré, contre la clôture du fond et à côté de son seau, porte au nord sur l'allée; elle borde le potager sans en occuper le milieu |
+| epouvantail-mado | epouvantail | `scarecrow` | 265.5, 116.5 | sud | épouvantail du carré de Mado et Barnabé: planté sur une planche nue au milieu du carré de légumes, face au sud, du côté de l'allée et du portail d'où l'on vient |
+| bordure-mado-s1 | bordure-de-carre | `bed-border` | 262.5, 118 | sud | bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord sud, côté allée, là où la terre du carré s arrête (au nord et à l ouest la clôture tient déjà la terre) |
+| bordure-mado-s2 | bordure-de-carre | `bed-border` | 263.5, 118 | sud | bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord sud, côté allée, là où la terre du carré s arrête (au nord et à l ouest la clôture tient déjà la terre) |
+| bordure-mado-s3 | bordure-de-carre | `bed-border` | 264.5, 118 | sud | bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord sud, côté allée, là où la terre du carré s arrête (au nord et à l ouest la clôture tient déjà la terre) |
+| bordure-mado-s4 | bordure-de-carre | `bed-border` | 265.5, 118 | sud | bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord sud, côté allée, là où la terre du carré s arrête (au nord et à l ouest la clôture tient déjà la terre) |
+| bordure-mado-s5 | bordure-de-carre | `bed-border` | 266.5, 118 | sud | bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord sud, côté allée, là où la terre du carré s arrête (au nord et à l ouest la clôture tient déjà la terre) |
+| bordure-mado-e1 | bordure-de-carre | `bed-border` | 267, 114.5 | est | bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord est, le long du sentier de 1 m qui mène à l allée |
+| bordure-mado-e2 | bordure-de-carre | `bed-border` | 267, 115.5 | est | bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord est, le long du sentier de 1 m qui mène à l allée |
+| bordure-mado-e3 | bordure-de-carre | `bed-border` | 267, 116.5 | est | bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord est, le long du sentier de 1 m qui mène à l allée |
+| bordure-mado-e4 | bordure-de-carre | `bed-border` | 267, 117.5 | est | bordure du carré de Mado et Barnabé: planche de 1 m bout à bout sur le bord est, le long du sentier de 1 m qui mène à l allée |
+| bordure-potager-s1 | bordure-de-carre | `bed-border` | 171.5, 124.5 | sud | bordure du potager des joueurs: planche de 1 m bout à bout sur le bord sud, côté cour de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre |
+| bordure-potager-s2 | bordure-de-carre | `bed-border` | 172.5, 124.5 | sud | bordure du potager des joueurs: planche de 1 m bout à bout sur le bord sud, côté cour de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre |
+| bordure-potager-s3 | bordure-de-carre | `bed-border` | 173.5, 124.5 | sud | bordure du potager des joueurs: planche de 1 m bout à bout sur le bord sud, côté cour de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre |
+| bordure-potager-s4 | bordure-de-carre | `bed-border` | 174.5, 124.5 | sud | bordure du potager des joueurs: planche de 1 m bout à bout sur le bord sud, côté cour de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre |
+| bordure-potager-s5 | bordure-de-carre | `bed-border` | 175.5, 124.5 | sud | bordure du potager des joueurs: planche de 1 m bout à bout sur le bord sud, côté cour de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre |
+| bordure-potager-s6 | bordure-de-carre | `bed-border` | 176.5, 124.5 | sud | bordure du potager des joueurs: planche de 1 m bout à bout sur le bord sud, côté cour de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre |
+| bordure-potager-o1 | bordure-de-carre | `bed-border` | 171, 121 | est | bordure du potager des joueurs: planche de 1 m bout à bout sur le bord ouest de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre |
+| bordure-potager-e1 | bordure-de-carre | `bed-border` | 177, 121 | est | bordure du potager des joueurs: planche de 1 m bout à bout sur le bord est, côté pompe de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre |
+| bordure-potager-o2 | bordure-de-carre | `bed-border` | 171, 122 | est | bordure du potager des joueurs: planche de 1 m bout à bout sur le bord ouest de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre |
+| bordure-potager-e2 | bordure-de-carre | `bed-border` | 177, 122 | est | bordure du potager des joueurs: planche de 1 m bout à bout sur le bord est, côté pompe de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre |
+| bordure-potager-o3 | bordure-de-carre | `bed-border` | 171, 123 | est | bordure du potager des joueurs: planche de 1 m bout à bout sur le bord ouest de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre |
+| bordure-potager-e3 | bordure-de-carre | `bed-border` | 177, 123 | est | bordure du potager des joueurs: planche de 1 m bout à bout sur le bord est, côté pompe de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre |
+| bordure-potager-o4 | bordure-de-carre | `bed-border` | 171, 124 | est | bordure du potager des joueurs: planche de 1 m bout à bout sur le bord ouest de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre |
+| bordure-potager-e4 | bordure-de-carre | `bed-border` | 177, 124 | est | bordure du potager des joueurs: planche de 1 m bout à bout sur le bord est, côté pompe de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre |
+| remise-levier | levier-d-aiguille | `switch-lever` | 202.5, 94 | sud | le levier de l'aiguillage de la remise, côté nord (opposé au quai), sur la bande d'herbe qui borde le ballast, face aux lames où la voie de la remise quitte la voie principale (x 201 à 203, aiguille en x 200 depuis le 2026-12-04): l'aiguilleur le manoeuvre sans marcher sur les rails ni gêner le quai ni les chemins |
+| portillon-venelle-o | portillon-a-deux-vantaux | `garden-gate-double` | 257.5, 119 | est | un seul portillon à deux vantaux ferme l'ouverture de 2 m de la clôture ouest sur la venelle des Jardins (axe y 119, entre les poteaux 118 et 120): un modèle de 2 m remplace deux portillons de 1 m collés, vantail entrouvert côté venelle (est) |
+| portillon-venelle-e | portillon-a-deux-vantaux | `garden-gate-double` | 261.5, 119 | ouest | même ouverture de 2 m sur la clôture est de la venelle (axe y 119): le portillon à deux vantaux la ferme, vantail entrouvert côté venelle (ouest), symétrique de celui de l'enclos ouest |
+| moulin-coursier | goulotte-du-moulin | `mill-flume` | 138, 127.6 | sud | le coursier au pied de la roue, posé au même point que son axe (138; 127,6), pignon sud: l'eau du bief entre par la vanne à l'ouest, côté d'où le bief arrive, et passe sous les aubes qui y trempent; l'auge est au sud du mur, à l'écart du tablier de planches de la rive est et du chemin de la berge |
+| etang-roseaux-1 | roseaux | `reeds` | 232.5, 34 | sud | touffe de roseaux sur la ligne de rive nord, les pieds dans l'eau basse, à l'ouest de l'entrée du ru: l'eau y est calme et peu profonde |
+| etang-roseaux-2 | roseaux | `reeds` | 233.5, 34 | est | deuxième touffe, collée à la première sur la même ligne de rive et tournée d'un quart: les roseaux poussent en bande le long de la rive nord |
+| etang-roseaux-3 | roseaux | `reeds` | 241.5, 34.5 | nord | touffe de l'autre côté de l'entrée du ru, sur la ligne de rive (elle était sur l'herbe, revue 3, L4), les pieds dans l'eau |
+| etang-roseaux-4 | roseaux | `reeds` | 243.8, 36.5 | ouest | dernière touffe sur la ligne de rive est, côté sentier de la digue, les pieds dans l'eau (elle était sur l'herbe, revue 3, L4) |
+| bois-flotte-1 | bois-echoue | `driftwood` | 193.5, 128.5 | sud | une branche grise que la crue a laissée en haut de la grève, au bord du sentier, là où le bois flotté s'échoue |
+| bois-flotte-2 | bois-echoue | `driftwood` | 195.5, 129.5 | est | un second morceau échoué plus bas sur la grève, tourné d'un quart: la crue ne les range pas; hors du sentier |
+| beche-potager-garde | beche-plantee | `spade` | 175.5, 123.5 | sud | la bêche du jardinier plantée dans la terre où il a fini de retourner, à trois pas du seau et de la pompe, un mètre en retrait de la bordure: on la reprend en sortant par le coin sud-est |
+| arrosoir-potager-garde | arrosoir-de-zinc | `watering-can` | 178.5, 123.5 | ouest | l'arrosoir de zinc posé sur l'herbe hors de la bordure, à côté du seau, bec tourné vers le carré: on le remplit à la pompe du jardin, quelques pas plus au nord-est |
+| arrosoir-mado | arrosoir-de-zinc | `watering-can` | 263.5, 119.5 | nord | l'arrosoir de Mado au pied de sa bordure sud, bec tourné vers son carré: elle arrose avant de rentrer à la forge; dans l'allée, à trois mètres du seau d'Odette, hors des portillons |
+| etang-nenuphars-1 | nenuphars | `water-lilies` | 243.5, 38.5 | sud | tache moyenne au pied de la rive est, sous la touffe de roseaux 4, entre la grande tache et les feuilles seules: eau calme et basse, loin du coin de pêche (ouest) |
+| etang-nenuphars-2 | nenuphars | `water-lilies` | 232.5, 35.5 | est | tache moyenne devant les roseaux de la rive nord, à l'ouest de l'entrée du ru: hors du courant, à 6 m du coin de pêche |
+| etang-nenuphars-3 | nenuphars | `water-lilies` | 237.5, 43.5 | nord | petite tache au sud, dans le fond bas, à côté de la grande tache de la pierre qui affleure: les nénuphars prennent racine où l'eau est peu profonde |
+| enseigne-forge | enseigne-de-forge | `forge-sign` | 263.6, 106.5 | sud | l'enseigne de fer de Mado au pignon sud, sur la Grand-Route, entre l'angle ouest et la baie: la potence avance au-dessus de la rue, on lit le fer à cheval de profil en venant de la halte comme de la place |
+| etang-nenuphars-larges-1 | nenuphars-larges | `water-lilies-large` | 241, 37 | sud | la grande tache de l'étang, dans l'anse calme du nord-est entre les roseaux 3 et 4, à l'écart du courant du ru |
+| etang-nenuphars-larges-2 | nenuphars-larges | `water-lilies-large` | 240, 43 | est | tache de 2 m au sud-est, au-dessus de la pierre qui affleure: le fond y remonte, l'eau est basse et calme |
+| etang-nenuphars-petits-1 | nenuphars-petits | `water-lilies-small` | 243.5, 40.5 | est | quelques feuilles seules contre la rive est, au bout de la tache du nord-est: la colonie s'étend le long du bord |
+| etang-nenuphars-petits-2 | nenuphars-petits | `water-lilies-small` | 234.5, 34.5 | nord | feuilles seules au pied de la touffe de roseaux 2, avant le courant du ru: le bord de la colonie de la rive nord |
+| ardoise-epicerie | ardoise-de-boutique | `shop-slate` | 194.5, 122.5 | sud | l'ardoise du besoin du jour d'Odette, sur l'herbe à 1 m au sud de l'angle sud-est de l'épicerie, face au sud: la porte est sur la façade est, que le toit cache à la caméra du jeu (placée au sud-ouest), donc l'ardoise se pose là où le client la voit en longeant la façade, à quelques pas de la porte; hors du dégagement de la porte et de la tonnelle |
+| ardoise-fournil | ardoise-de-boutique | `shop-slate` | 234.5, 106.5 | ouest | l'ardoise du besoin du jour d'Achille, au pied de la façade sud du fournil, à l'est de la porte et à 1 m de son dégagement: face à l'ouest, tournée vers la porte, on la lit en remontant la Grand-Route; collée au mur, elle laisse les quatre mètres de la route libres |
+| ardoise-mercerie | ardoise-de-boutique | `shop-slate` | 230.5, 111.5 | ouest | l'ardoise du besoin du jour de Solange, contre la façade ouest de la mercerie, à 1 m de l'angle nord-ouest, face à l'ouest: la porte ouvre sur la façade nord, que le toit cache à la caméra du jeu (au sud-ouest); l'angle voisin est la face que l'on voit en arrivant par le pont, à quelques pas de la porte; sur l'herbe, hors du passage de la Grand-Route |
+| ardoise-forge | ardoise-de-boutique | `shop-slate` | 268.5, 106.5 | ouest | l'ardoise du besoin du jour de Mado, au pied de la façade sud de la forge, à l'est de la grande baie et à 1 m de son dégagement (côté ouest, le lumignon de la fête): face à l'ouest, tournée vers la baie; collée au mur, elle laisse la route libre |
+| ardoise-atelier-basile | ardoise-de-boutique | `shop-slate` | 179.5, 90.5 | ouest | l'ardoise du besoin du jour de Basile, sur l'herbe devant l'auvent, à 2 m de son bord sud, face à l'ouest vers la porte: sous l'auvent le toit la cachait à la caméra du jeu (au sud-ouest), ici elle se lit depuis le sentier; à 1,5 m du sentier qui monte au chemin forestier, qu'elle ne barre pas |
+| ardoise-ferme | ardoise-de-boutique | `shop-slate` | 206.5, 153.5 | ouest | l'ardoise du besoin du jour de Margot, dans la cour au pied de la façade sud du logis, à l'est de la porte et à 1 m de son dégagement: face à l'ouest, tournée vers la porte; posée quand les Delmas habitent la ferme |
+| ardoise-cafe | ardoise-de-boutique | `shop-slate` | 257.5, 112.5 | ouest | l'ardoise du besoin du jour de Colette (ce qu'elle rachète pour son plat), à l'extrémité est de la terrasse, sur l'herbe, face à l'ouest, à côté de la chaise du sud (reculée de 10 cm pour lui faire place): au bout ouest, la maison de Lucie la cachait à la caméra du jeu (au sud-ouest); la route devant la façade interdit tout solide, d'où l'herbe de la terrasse; hors de la piste des quilles |
 | panneau-commande | panneau-d-affichage | `chalk-board` | 207.5, 102.5 | sud | la commande de la semaine, à la craie, sur la troisième rangée du quai (hors du bord): Rosalie l'écrit à 3 m de son poste, on la lit en montant de la Grand-Route par le passage; face au sud, vers qui arrive |
 <!-- genere:mobilier:fin -->
 
@@ -730,27 +852,27 @@ Posés dans l'annexe sous le dehors (y 210), reliés au dehors par une paire de 
 
 ```text
 C B . B . . . T C
-. * . P . . . * P
-. . . . . C * . .
+. * . P . G . * P
+. . . . . G * . .
 B . . . . . # # .
-. . P . . . T C C
+M . P C . . T C C
 ```
 
-Pièces: salle des pas perdus (5 x 5); guichet (1 x 5); bureau de Firmin (3 x 3); consigne (3 x 2). Meubles: halte-banc (banc), halte-guichet (comptoir, à créer), halte-bureau (table-a-manger), halte-chaise (chaise), halte-consigne (coffre), halte-horloge (horloge-murale), halte-affiche (cadre-paysage), halte-reglement (cadre-portrait), halte-patere (patere), halte-poele (poele), halte-buches (buches-d-interieur), halte-balai (balai), halte-colis (caisse-de-legumes), halte-fut (tonnelet), halte-lampe (lampe-de-table, sur halte-bureau), halte-registres (pile-de-livres, sur halte-bureau), halte-journal (journal, sur halte-bureau). Points: halte-p-guichet (comptoir, Firmin), halte-p-bureau (siege, Firmin), halte-p-banc (siege).
+Pièces: salle des pas perdus (5 x 5); guichet (1 x 5); bureau de Firmin (3 x 3); consigne (3 x 2). Meubles: halte-banc (banc), halte-guichet (guichet-de-halte), halte-bureau (table-a-manger), halte-chaise (chaise), halte-consigne (coffre), halte-horloge (horloge-murale), halte-affiche (cadre-paysage), halte-reglement (cadre-portrait), halte-patere (patere), halte-poele (poele), halte-buches (buches-d-interieur), halte-balai (balai), halte-colis (caisse-de-legumes), halte-fut (tonnelet), halte-lampe (lampe-de-table, sur halte-bureau), halte-registres (pile-de-livres, sur halte-bureau), halte-valise (caisse), halte-malle (malle-de-voyage), halte-journal (journal, sur halte-bureau). Points: halte-p-guichet (comptoir, Firmin), halte-p-bureau (siege, Firmin), halte-p-banc (siege).
 
-**la maison du garde, rez-de-chaussée** (`interieurs/maison-rdc.json`, 10 x 7 m, 70 m², niveau 0): au début, la ruine: la moitié ouest (chambre, troisième pièce) sans toit et encombrée de gravats; on dort dans la salle. L'escalier de l'étage part de la cuisine, celui de la cave de la chambre.
+**la maison du garde, rez-de-chaussée** (`interieurs/maison-rdc.json`, 10 x 7 m, 70 m², niveau 0): au début, la ruine: la moitié ouest (chambre, troisième pièce) sans toit et encombrée de gravats; on dort dans la salle. L'escalier de l'étage part de la cuisine, celui de la cave de la chambre. La salle d'eau (2 x 3 m, payée après la cuisine) est le bout est de la troisième pièce: on y entre de la cuisine par l'ouverture d'un mètre de la cloison; l'eau arrive de la pompe du jardin par le mur sud, l'évacuation repart par le même mur vers la rigole du jardin.
 
 ```text
-. A S . A # T T H P
-. . . B . # C . . P
-. . . . . . T T * P
+. A S B A # T T H P
+. . . . . # C . . P
+. . . . . . T T * E
 E A . . . . . . L C
 . . . . A E . . L L
 . . . . . A . * * S
-. . A . . # R A P C
+. . A P D # R A P C
 ```
 
-Pièces: salle commune et cuisine (5 x 7); chambre (5 x 4); troisième pièce (5 x 3). Meubles: maison-cuisiniere (cuisiniere), maison-plan (plan-de-travail), maison-table (table-a-manger), maison-chaise-1 (chaise), maison-chaise-2 (chaise), lit-de-la-maison (lit-double), maison-armoire (armoire), maison-rechaud (rechaud), maison-rdc-patere (patere), maison-rdc-horloge (horloge-murale), maison-rdc-portrait (cadre-ovale), maison-rdc-panier (panier-a-linge), maison-rdc-seau (seau), maison-rdc-tapis-de-sol (tapis-long), maison-rdc-balai (balai), maison-rdc-seau-gravats (seau), maison-rdc-lampe (lampe-a-petrole, sur maison-table), maison-rdc-pain (corbeille-de-pain, sur maison-table), maison-rdc-journal (journal, sur maison-table), maison-rdc-pots (pots-de-gres, sur maison-plan), maison-chantier-salle (ardoise-de-chantier), maison-chantier-cuisine (ardoise-de-chantier), maison-chantier-chambre (ardoise-de-chantier), maison-chantier-troisieme-piece (ardoise-de-chantier), maison-chantier-etage (ardoise-de-chantier), maison-chantier-cave (ardoise-de-chantier). Points: maison-lit-g (lit), maison-lit-d (lit), maison-cuisine (poste).
+Pièces: salle commune et cuisine (5 x 7); chambre (5 x 4); troisième pièce (3 x 3); salle d'eau (2 x 3). Meubles: maison-cuisiniere (cuisiniere), maison-plan (plan-de-travail), maison-table (table-a-manger), maison-chaise-1 (chaise), maison-chaise-2 (chaise), lit-de-la-maison (lit-double), maison-armoire (armoire), maison-rechaud (rechaud), maison-rdc-patere (patere), maison-rdc-horloge (horloge-murale), maison-rdc-portrait (cadre-ovale), maison-rdc-seau (seau), maison-rdc-tapis-de-sol (tapis-long), maison-rdc-balai (balai), maison-rdc-seau-gravats (seau), maison-chantier-salle-d-eau (ardoise-de-chantier), maison-rdc-lampe (lampe-a-petrole, sur maison-table), maison-rdc-pain (corbeille-de-pain, sur maison-table), maison-rdc-journal (journal, sur maison-table), maison-rdc-pots (pots-de-gres, sur maison-plan), maison-chantier-salle (ardoise-de-chantier), maison-chantier-cuisine (ardoise-de-chantier), maison-chantier-chambre (ardoise-de-chantier), maison-chantier-troisieme-piece (ardoise-de-chantier), maison-chantier-etage (ardoise-de-chantier), maison-rdc-etagere (etagere-murale), maison-douche (douche), maison-porte-serviette (porte-serviette), maison-chantier-cave (ardoise-de-chantier). Points: maison-lit-g (lit), maison-lit-d (lit), maison-cuisine (poste).
 
 **la maison du garde, étage** (`interieurs/maison-etage.json`, 10 x 7 m, 70 m², niveau 1): sous le toit, ouvert à l'acte 2 (chambre d'amis, atelier).
 
@@ -780,34 +902,34 @@ Pièces: cave voûtée (5 x 4). Meubles: cave-coffre (coffre), maison-cave-etage
 **l'épicerie Ferrand** (`interieurs/epicerie-rdc.json`, 7 x 9 m, 63 m², niveau 0): la boutique donne sur la place (porte à l'est), la cuisine derrière.
 
 ```text
-E C . E C C E
+E C C T C C E
 . . . . . . .
 . * C . . . P
 . . C . . . B
 T . . . . . H
 # # # . . # #
-. V V . . P C
-B T T . . . .
-C * T . C T E
+S V V . . P C
+B . . T T . .
+C * C T T C E
 ```
 
-Pièces: boutique (7 x 5); cuisine (7 x 4). Meubles: epicerie-comptoir (comptoir-epicerie), epicerie-rdc-caisse-4 (caisse-de-legumes), epicerie-cuisiniere (cuisiniere), epicerie-table (table-a-manger), epicerie-rdc-etagere-1 (etagere-murale), epicerie-rdc-etagere-2 (etagere-murale), epicerie-rdc-etagere-3 (etagere-murale), epicerie-rdc-caisse-1 (caisse-de-legumes), epicerie-rdc-caisse-2 (caisse-de-legumes), epicerie-rdc-tonnelet (tonnelet), epicerie-rdc-horloge (horloge-murale), epicerie-rdc-balai (balai), epicerie-rdc-portrait (cadre-portrait), epicerie-rdc-buches (buches-d-interieur), epicerie-rdc-seau (seau), epicerie-rdc-vaisselier (vaisselier), epicerie-rdc-panier (panier-a-linge), epicerie-rdc-tonnelet-2 (tonnelet), epicerie-rdc-caisse-3 (caisse-de-legumes), epicerie-rdc-tapis-de-sol (tapis-rond), epicerie-rdc-bocaux (bocaux-de-confiture, sur epicerie-comptoir), epicerie-rdc-boites (boites-a-provisions, sur epicerie-comptoir), epicerie-rdc-pain (corbeille-de-pain, sur epicerie-table), epicerie-rdc-lampe (lampe-a-petrole, sur epicerie-table). Points: odette-comptoir (comptoir, Odette), odette-cuisine (poste, Odette).
+Pièces: boutique (7 x 5); cuisine (7 x 4). Meubles: epicerie-comptoir (comptoir-epicerie), epicerie-rdc-caisse-4 (caisse-de-legumes), epicerie-cuisiniere (cuisiniere), epicerie-table (table-a-manger), epicerie-rdc-etagere-1 (etagere-murale), epicerie-rdc-etagere-2 (etagere-murale), epicerie-rdc-etagere-3 (etagere-murale), epicerie-rdc-caisse-1 (caisse-de-legumes), epicerie-rdc-caisse-2 (caisse-de-legumes), epicerie-rdc-tonnelet (tonnelet), epicerie-rdc-horloge (horloge-murale), epicerie-rdc-balai (balai), epicerie-rdc-portrait (cadre-portrait), epicerie-rdc-buches (buches-d-interieur), epicerie-rdc-seau (seau), epicerie-rdc-vaisselier (vaisselier), epicerie-rdc-panier (panier-a-linge), epicerie-rdc-tonnelet-2 (tonnelet), epicerie-rdc-caisse-3 (caisse-de-legumes), epicerie-rdc-tapis-de-sol (tapis-rond), epicerie-rdc-bocaux (bocaux-de-confiture, sur epicerie-comptoir), epicerie-rdc-boites (boites-a-provisions, sur epicerie-comptoir), epicerie-rdc-pain (corbeille-de-pain, sur epicerie-table), epicerie-rdc-chaise-1 (chaise), epicerie-rdc-chaise-2 (chaise), epicerie-rdc-lampe (lampe-a-petrole, sur epicerie-table). Points: odette-comptoir (comptoir, Odette), odette-cuisine (poste, Odette).
 
 **la pension Ferrand, étage** (`interieurs/epicerie-etage.json`, 7 x 9 m, 63 m², niveau 1): la chambre du premier soir, deux lits simples; l'escalier arrive sur un palier, la chambre d'Odette à côté.
 
 ```text
-L C L C P . P
+L C L C P C P
 L * L * T . .
 . T T T . . .
 . . . . . . C
-. . . . . . E
+P C T T C . E
 # # # # # . .
 L C . . . . .
-L * T T # . .
+L * T A # . .
 P . T T # . E
 ```
 
-Pièces: chambre de la pension (7 x 5); chambre d’Odette (4 x 3); palier (2 x 4). Meubles: lit-pension-1 (lit-simple), lit-pension-2 (lit-simple), odette-lit (lit-simple), epicerie-etage-gravure (cadre-paysage), epicerie-etage-patere (patere), epicerie-etage-portrait (cadre-portrait), epicerie-etage-etagere (etagere-murale), epicerie-etage-panier (panier-a-linge), epicerie-etage-tapis-de-sol (tapis-long), epicerie-etage-tabouret (tabouret-de-ferme), epicerie-etage-odette-panier (panier-a-linge), epicerie-etage-odette-tapis-rond (tapis-rond), epicerie-etage-chevet (caisse), epicerie-etage-odette-chevet (caisse), epicerie-etage-chevet-lampe (lampe-de-table, sur epicerie-etage-chevet), epicerie-etage-odette-livres (pile-de-livres, sur epicerie-etage-odette-chevet), epicerie-etage-odette-lampe (lampe-a-petrole, sur epicerie-etage-odette-chevet). Points: pension-lit-a (lit), pension-lit-b (lit), odette-lit-p (lit, Odette).
+Pièces: chambre de la pension (7 x 5); chambre d’Odette (4 x 3); palier (2 x 4). Meubles: lit-pension-1 (lit-simple), lit-pension-2 (lit-simple), odette-lit (lit-simple), epicerie-etage-gravure (cadre-paysage), epicerie-etage-patere (patere), epicerie-etage-portrait (cadre-portrait), epicerie-etage-etagere (etagere-murale), epicerie-etage-panier (panier-a-linge), epicerie-etage-tapis-de-sol (tapis-long), epicerie-etage-tabouret (tabouret-de-ferme), epicerie-etage-odette-panier (panier-a-linge), epicerie-etage-odette-tapis-rond (tapis-rond), epicerie-etage-chevet (caisse), epicerie-etage-odette-chevet (caisse), epicerie-etage-chevet-lampe (lampe-de-table, sur epicerie-etage-chevet), epicerie-etage-odette-livres (pile-de-livres, sur epicerie-etage-odette-chevet), epicerie-etage-armoire (armoire), epicerie-etage-table (table-a-manger), epicerie-etage-chaise-1 (chaise), epicerie-etage-chaise-2 (chaise), epicerie-etage-poele (poele), epicerie-etage-malle (coffre), epicerie-etage-odette-lampe (lampe-a-petrole, sur epicerie-etage-odette-chevet). Points: pension-lit-a (lit), pension-lit-b (lit), odette-lit-p (lit, Odette).
 
 **le fournil d'Achille** (`interieurs/fournil.json`, 6 x 5 m, 30 m², niveau 0): le four contre le pignon est, côté ru; la boutique sur la rue.
 
@@ -828,43 +950,55 @@ E E . P . P
 . C C . . C
 . . * . . .
 P T T T # *
-S T * . # M
-B . . . . A
+M T * . # .
+B S . A . M
 ```
 
-Pièces: boutique (6 x 3); salon de coiffure (4 x 3); cabine (2 x 3). Meubles: mercerie-comptoir (comptoir-mercerie), mercerie-fauteuil (chaise), mercerie-armoire (armoire), mercerie-miroir (miroir), mercerie-rubans (etagere-murale), mercerie-boutons (etagere-murale), mercerie-patere (patere), mercerie-affiche (cadre-portrait), mercerie-panier (panier-a-linge), mercerie-balai (balai), mercerie-tapis-de-sol (tapis-rond), mercerie-tabouret (tabouret-de-ferme), mercerie-seau (seau), mercerie-boites-boutons (boites-a-provisions, sur mercerie-comptoir), mercerie-bouquet (bouquet, sur mercerie-comptoir), mercerie-patrons (pile-de-livres, sur mercerie-comptoir). Points: solange-comptoir (comptoir, Solange), jeanne-fauteuil (poste, Jeanne), mercerie-cabine (poste).
+Pièces: boutique (6 x 3); salon de coiffure (4 x 3); cabine (2 x 3). Meubles: mercerie-comptoir (comptoir-mercerie), mercerie-fauteuil (chaise), mercerie-armoire (armoire), mercerie-miroir (miroir), mercerie-miroir-salon (miroir), mercerie-rubans (etagere-murale), mercerie-boutons (etagere-murale), mercerie-patere (patere), mercerie-affiche (cadre-portrait), mercerie-panier (panier-a-linge), mercerie-balai (balai), mercerie-tapis-de-sol (tapis-rond), mercerie-tabouret (tabouret-de-ferme), mercerie-seau (seau), mercerie-boites-boutons (boites-a-provisions, sur mercerie-comptoir), mercerie-bouquet (bouquet, sur mercerie-comptoir), mercerie-patrons (pile-de-livres, sur mercerie-comptoir). Points: solange-comptoir (comptoir, Solange), jeanne-fauteuil (poste, Jeanne), mercerie-cabine (poste).
 
-**la forge** (`interieurs/forge.json`, 5 x 5 m, 25 m², niveau 0): foyer au nord sous la hotte; l'enclume est dehors, sous l'auvent.
+**la forge** (`interieurs/forge.json`, 5 x 5 m, 25 m², niveau 0): foyer au nord sous la hotte; l'enclume de travail entre le foyer et la porte, celle des clients dehors, sous l'auvent; l'établi sous la fenêtre ouest; la porte de l'escalier de Mado au mur est, côté sud: la volée droite monte vers le nord dans une cage d'un mètre accolée au pignon est, sous l'appentis du bâtiment à deux niveaux (modèle fait le 2026-12-04).
 
 ```text
-E S F B P
-. T * . E
-C . . * R
-T . . . C
-B . P . T
+T H H H C
+E * * . R
+E E . . S
+C . . . .
+T B P . E
 ```
 
-Pièces: forge (5 x 5). Meubles: forge-foyer (four), forge-haches (ratelier-de-la-forge), forge-coffre (coffre), forge-fers (etagere-murale), forge-patere (patere), forge-outils (etagere-murale), forge-seau (seau), forge-buches (buches-d-interieur), forge-tonnelet (tonnelet), forge-balai (balai), forge-fers-neufs (caisse), forge-tonneau (tonneau), forge-tabouret (tabouret-de-ferme), forge-lampe (lampe-a-petrole, sur forge-coffre), forge-clous (boites-a-provisions, sur forge-coffre). Points: mado-foyer (poste, Mado), mado-etabli (poste, Mado).
+Pièces: forge (5 x 5). Meubles: forge-foyer (foyer-de-forge), forge-haches (ratelier-de-la-forge), forge-coffre (coffre), forge-fers (etagere-murale), forge-patere (patere), forge-outils (etagere-murale), forge-tonnelet (tonnelet), forge-balai (balai), forge-fers-neufs (caisse), forge-tonneau (tonneau), forge-lampe (lampe-a-petrole, sur forge-coffre), forge-etabli (etabli), forge-soufflet (soufflet-de-forge), forge-buches (buches-d-interieur), forge-seau (seau), forge-hotte (hotte-de-forge), forge-enclume (enclume-de-travail), forge-clous (boites-a-provisions, sur forge-coffre). Points: mado-foyer (poste, Mado), mado-etabli (poste, Mado).
 
-**l'atelier de Basile** (`interieurs/atelier-basile.json`, 9 x 7 m, 63 m², niveau 0): atelier d'une pièce, porte à l'est vers l'auvent.
+**la chambre de Mado et Barnabé** (`interieurs/forge-etage.json`, 5 x 5 m, 25 m², niveau 1): étage carré au-dessus de la forge (décisions du client, 2026-12-04; q44: un lit double, Mado et Barnabé y logent ensemble): on y arrive par la porte de la cage d'escalier, au mur est, côté nord, à côté du conduit; le conduit maçonné du foyer traverse la chambre au milieu du mur nord et la chauffe; une fenêtre au sud, sur la Grand-Route.
 
 ```text
-E E . P P S C P E
-. . . . * T . . .
-. . . . . . . . .
-. . . . . . . . P
-. . . . . . . . .
-T . . . . . . . E
-T . B . . . . . B
+. . # P E
+C * . . B
+L L . . A
+L L . . .
+T * . . .
 ```
 
-Pièces: atelier (9 x 7). Meubles: basile-etabli (plan-de-travail), basile-bois (tas-de-bois), basile-haches (etal-de-haches), atelier-basile-rabots (etagere-murale), atelier-basile-outils (etagere-murale), atelier-basile-patere (patere), atelier-basile-planches (etagere-murale), atelier-basile-balai (balai), atelier-basile-seau (seau), atelier-basile-tabouret (tabouret-de-ferme), atelier-basile-buches (buches-d-interieur), atelier-basile-tonnelet (tonnelet), atelier-basile-chevilles (caisse), atelier-basile-carnet (pile-de-livres, sur basile-etabli), atelier-basile-lampe (lampe-a-petrole, sur basile-etabli). Points: basile-p-etabli (poste, Basile).
+Pièces: chambre (5 x 5). Meubles: forge-etage-lampe (lampe-a-petrole, sur forge-etage-chevet), forge-etage-baquet (baquet), forge-etage-armoire (armoire), forge-etage-lit (lit-double), forge-etage-patere (patere), forge-etage-chevet-barnabe (table-de-chevet-miel), forge-etage-chevet (caisse). Points: mado-lit-p (lit, Mado), barnabe-lit-p (lit, Barnabé).
+
+**l'atelier de Basile** (`interieurs/atelier-basile.json`, 9 x 7 m, 63 m², niveau 0): atelier d'une pièce, porte à l'est vers l'auvent; Basile y dort aussi (lit au fond, mur ouest): c'est sa seule maison au plan.
+
+```text
+E E T P P S C P E
+. . . . * . . . .
+. . . . . . . . .
+L L . . . . . . P
+. . . . T T T . .
+T . . . . . C . E
+T . B . M E . . B
+```
+
+Pièces: atelier (9 x 7). Meubles: basile-etabli (plan-de-travail), basile-bois (tas-de-bois), basile-haches (etal-de-haches), atelier-basile-rabots (etagere-murale), atelier-basile-outils (etagere-murale), atelier-basile-patere (patere), atelier-basile-planches (etagere-murale), atelier-basile-balai (balai), atelier-basile-seau (seau), atelier-basile-tabouret (tabouret-de-ferme), atelier-basile-buches (buches-d-interieur), atelier-basile-tonnelet (tonnelet), atelier-basile-chevilles (caisse), atelier-basile-carnet (pile-de-livres, sur basile-etabli), basile-lit (lit-simple), atelier-basile-etagere-en-cours (etagere-sauge), atelier-basile-grumes (tas-de-buches), atelier-basile-table-travail (table-a-manger), basile-chevalet (chevalet-de-sciage), basile-meuble-en-chantier (meuble-en-chantier), atelier-basile-lampe (lampe-a-petrole, sur basile-etabli). Points: basile-p-etabli (poste, Basile).
 
 **le café de la Halte** (`interieurs/cafe.json`, 6 x 5 m, 30 m², niveau 0): salle sur la rue (porte au sud, côté terrasse), comptoir et coin cuisine au nord; allée de 2 m de la porte au comptoir, passage derrière le comptoir à l'est.
 
 ```text
 C E E . * H
-S . . T C .
+. S . T C .
 T C . T . C
 T C . T . T
 T . B P C C
@@ -875,44 +1009,44 @@ Pièces: cuisine et comptoir (6 x 2); salle (6 x 3). Meubles: cafe-cuisiniere (c
 **l'école-mairie** (`interieurs/ecole.json`, 6 x 5 m, 30 m², niveau 0): une seule salle: l'instituteur est aussi secrétaire de mairie (armoire des archives, table du registre); les bancs regardent le tableau, au nord.
 
 ```text
-P . . B . A
-B . T * C .
+P B T T C A
+. . . * . .
 B B . . B B
 T T . . . .
-. S . P B P
+T S . P B P
 ```
 
-Pièces: classe et secrétariat de mairie (6 x 5). Meubles: ecole-tableau (blackboard, à créer), ecole-archives (armoire), ecole-banc-1 (banc), ecole-banc-2 (banc), ecole-table-mairie (table-a-manger), ecole-patere (patere), ecole-poele (poele), ecole-buches (buches-d-interieur), ecole-balai (balai), ecole-seau (seau), ecole-caisse (caisse), ecole-tabouret (tabouret-de-ferme), ecole-registres (pile-de-livres, sur ecole-table-mairie), ecole-lampe (lampe-de-table, sur ecole-table-mairie), ecole-journal (journal, sur ecole-table-mairie), ecole-bouquet (bouquet, sur ecole-table-mairie), ecole-cahiers (pile-de-livres, sur ecole-caisse). Points: armand-tableau (poste, Armand).
+Pièces: classe et secrétariat de mairie (6 x 5). Meubles: ecole-tableau (tableau-noir), ecole-archives (armoire), ecole-banc-1 (banc), ecole-banc-2 (banc), ecole-table-mairie (table-a-manger), ecole-patere (patere), ecole-poele (poele), ecole-buches (buches-d-interieur), ecole-balai (balai), ecole-seau (seau), ecole-caisse (caisse), ecole-tabouret (tabouret-de-ferme), ecole-registres (pile-de-livres, sur ecole-table-mairie), ecole-lampe (lampe-de-table, sur ecole-table-mairie), ecole-journal (journal, sur ecole-table-mairie), ecole-bouquet (bouquet, sur ecole-table-mairie), ecole-cahiers (pile-de-livres, sur ecole-caisse). Points: armand-tableau (poste, Armand).
 
 **l'église Saint-Aubin** (`interieurs/eglise.json`, 20 x 11 m, 220 m², niveau 0): portail latéral au sud, chœur à l'est, clocher à l'ouest: on entre face à l'allée, la corde de la cloche pend dans la base du clocher.
 
 ```text
+# # # # # # A . . C C . . . . . P T . .
 # # # # # # . . . . . . . . . . . . . .
-# # # # # # . . B . . . B . B . . . . .
-# # # # # # . . B . . . B . B . . . . .
-. . . . B # . . . . . . . . . . . . . .
-. . * . . # . . . . . . . . . . . . . .
-E . . . . . . T T T T T T T T T . * A .
+# # # # # # . . B B . B B B B B B . . .
+. . . . B # . . B B . B B B B B B . . .
+. . * . . # . . . . . . . . . . . . . A
+E . . . . . . . . . . . . . . . . * . A
 . . . . . . . . . . . . . . . . . . . .
-. . . . S # . . B . . . B . B . . . . .
-# # # # # # . . B . . . B . B . . . . .
+. . . . S # . . . . . B B B B B B . . .
+# # # # # # . . . . . B B B B B B . . .
 # # # # # # . . . . . . . . . . . . . .
-# # # # # # . . . . P . . . . . . . . .
+# # # # # # C C F . P . C . . . . . . .
 ```
 
-Pièces: base du clocher (5 x 5); nef (12 x 11); chœur (2 x 11). Meubles: eglise-autel (altar, à créer), eglise-banc-1 (banc), eglise-banc-2 (banc), eglise-banc-3 (banc), eglise-banc-4 (banc), eglise-banc-5 (banc), eglise-banc-6 (banc), eglise-tapis-1 (tapis-long), eglise-tapis-2 (tapis-long), eglise-tapis-3 (tapis-long), eglise-balai (balai), eglise-seau (seau). Points: marthe-corde (poste, Marthe), eglise-choeur (poste).
+Pièces: base du clocher (5 x 5); nef (12 x 11); chœur (2 x 11). Meubles: eglise-autel (autel), eglise-balai (balai), eglise-sacristie (armoire), eglise-chaises-1 (chaise), eglise-chaises-2 (chaise), eglise-tronc (coffre), eglise-cierges (tablette), eglise-fonts (fonts-baptismaux), eglise-porte-cierges (porte-cierges), eglise-confessionnal (confessionnal), eglise-banc-nord-1 (banc-d-eglise), eglise-banc-nord-2 (banc-d-eglise), eglise-banc-nord-3 (banc-d-eglise), eglise-banc-nord-4 (banc-d-eglise), eglise-banc-nord-5 (banc-d-eglise), eglise-banc-nord-6 (banc-d-eglise), eglise-banc-nord-7 (banc-d-eglise), eglise-banc-nord-8 (banc-d-eglise), eglise-banc-sud-3 (banc-d-eglise), eglise-banc-sud-4 (banc-d-eglise), eglise-banc-sud-5 (banc-d-eglise), eglise-banc-sud-6 (banc-d-eglise), eglise-banc-sud-7 (banc-d-eglise), eglise-banc-sud-8 (banc-d-eglise), eglise-seau (seau). Points: marthe-corde (poste, Marthe), eglise-choeur (poste).
 
 **la chambre des cloches** (`interieurs/eglise-clocher.json`, 5 x 5 m, 25 m², niveau 1): en haut de l'échelle du sonneur: la cloche au milieu, les abat-son ouverts sur le bourg (la vue de « La robe et la cloche »); le niveau intermédiaire attend l'écriture de la suite.
 
 ```text
+. . C E .
 . . . . .
-. . . . .
-E . B . .
-. . . . .
-. . * . .
+E . C C .
+. . C C .
+. . * . C
 ```
 
-Pièces: chambre des cloches (5 x 5). Meubles: clocher-cloche (bell, à créer). Points: clocher-vue (poste).
+Pièces: chambre des cloches (5 x 5). Meubles: clocher-cloche (cloche), clocher-graisse (pots-de-gres, sur clocher-caisse-outils), clocher-caisse-2 (caisse), clocher-echelle (echelle-de-meunier), clocher-corde (corde-de-cloche), clocher-caisse-outils (caisse). Points: clocher-vue (poste).
 
 **le poste d'aiguillage, rez-de-chaussée** (`interieurs/poste.json`, 5 x 3 m, 15 m², niveau 0): les tringles des leviers descendent vers la voie; l'escalier monte à la cabine.
 
@@ -927,64 +1061,64 @@ Pièces: salle des transmissions (5 x 3). Meubles: poste-coffre (coffre), poste-
 **la cabine des leviers** (`interieurs/poste-cabine.json`, 5 x 3 m, 15 m², niveau 1): les leviers face à la voie (nord), la vitre donne sur le sémaphore: celui du dedans lit les étiquettes, celui du dehors voit le bras.
 
 ```text
-P . L . C
-B . * . .
+B . L L C
+P . * . .
 C . . . E
 ```
 
-Pièces: cabine vitrée (5 x 3). Meubles: poste-leviers (lever-frame, à créer), poste-chaise (chaise), poste-cabine-poele (poele), poste-cabine-buches (buches-d-interieur), poste-cabine-plan-voies (cadre-paysage). Points: poste-cabine-leviers (poste).
+Pièces: cabine vitrée (5 x 3). Meubles: poste-leviers (leviers-d-aiguillage), poste-chaise (chaise), poste-cabine-poele (poele), poste-cabine-buches (buches-d-interieur), poste-cabine-plan-voies (cadre-paysage). Points: poste-cabine-leviers (poste).
 
 **le moulin de la Vanne, salle des meules** (`interieurs/moulin.json`, 7 x 7 m, 49 m², niveau 0): porte au nord sur la cour; les meules au milieu, l'arbre de la roue entre par le pignon sud.
 
 ```text
-. . . P . S .
-. T . . . . .
-. . . . . . .
-. . . . * B C
-. . . M . . T
+. E . P . S S
+S T . . . B S
+T . . . . . C
+C . M M * . B
+. . M M . . T
 . . . . . . .
 E . . . . C C
 ```
 
-Pièces: salle des meules (7 x 7). Meubles: moulin-meules (millstones, à créer), moulin-sacs (coffre), moulin-portrait (cadre-portrait), moulin-balai (balai), moulin-tabouret (tabouret-de-ferme), moulin-seau (seau), moulin-caisse (caisse), moulin-tonneau (tonneau), moulin-lampe (lampe-a-petrole, sur moulin-sacs), moulin-moutures (pile-de-livres, sur moulin-sacs). Points: berthe-meules (poste, Berthe).
+Pièces: salle des meules (7 x 7). Meubles: moulin-meules (meules-du-moulin), moulin-sacs (coffre), moulin-tamis-coffre (coffre), moulin-portrait (cadre-portrait), moulin-balai (balai), moulin-tabouret (tabouret-de-ferme), moulin-seau (seau), moulin-caisse (caisse), moulin-caisse-ouest (caisse), moulin-tonneau (tonneau), moulin-lampe (lampe-a-petrole, sur moulin-sacs), moulin-sacs-nord-1 (sacs-de-farine), moulin-sacs-nord-2 (sacs-de-farine), moulin-sacs-ouest (sacs-de-farine), moulin-etagere-outils (etagere-murale), moulin-tonnelet-ouest (tonnelet), moulin-bascule (bascule-de-meunier), moulin-moutures (pile-de-livres, sur moulin-sacs). Points: berthe-meules (poste, Berthe).
 
 **le grenier du moulin** (`interieurs/moulin-etage.json`, 7 x 7 m, 49 m², niveau 1): le grain monté en sacs, la trémie au-dessus des meules; le lit de Berthe au coin nord-ouest: le meunier dort au moulin, il entend la meule et la vanne.
 
 ```text
-L P . P . . C
-L * . . . . C
+L P T P . . C
+L * . . T . C
 . . . . . . C
-. . . * . . T
-. . . . . . .
-. . . . . . .
-E . . . . . .
+C . . * . . T
+. . T . . . .
+. . . . S S T
+E . . S S S C
 ```
 
-Pièces: grenier à grain (7 x 7). Meubles: moulin-grain-1 (coffre), moulin-grain-2 (coffre), berthe-lit (lit-simple), moulin-etage-patere (patere), moulin-etage-panier (panier-a-linge), moulin-etage-caisse (caisse), moulin-etage-tonneau (tonneau), moulin-etage-lampe (lampe-a-petrole, sur moulin-grain-1). Points: moulin-grenier (poste), berthe-lit-p (lit, Berthe).
+Pièces: grenier à grain (7 x 7). Meubles: moulin-grain-1 (coffre), moulin-grain-2 (coffre), berthe-lit (lit-simple), moulin-etage-patere (patere), moulin-etage-panier (panier-a-linge), moulin-etage-caisse (caisse), moulin-etage-caisse-sud (caisse), moulin-etage-caisse-ouest (caisse), moulin-etage-tonneau (tonneau), moulin-etage-tonneau-ouest (tonneau), moulin-etage-sacs-1 (sacs-de-farine), moulin-etage-sacs-2 (sacs-de-farine), moulin-etage-sacs-3 (sacs-de-farine), moulin-etage-sacs-4 (sacs-de-farine), moulin-etage-sacs-5 (sacs-de-farine), moulin-etage-tonnelet (tonnelet), moulin-etage-tremie (tremie-du-moulin), moulin-etage-trappe (trappe-a-sacs), moulin-etage-lampe (lampe-a-petrole, sur moulin-grain-1). Points: moulin-grenier (poste), berthe-lit-p (lit, Berthe).
 
 **le logis de la ferme Delmas** (`interieurs/ferme-logis.json`, 8 x 5 m, 40 m², niveau 0): une salle commune: la cuisine au nord-ouest, la grande table à l'est de l'allée, la porte au midi sur la cour.
 
 ```text
-C P P E H . . A
-. * . S . C . .
+C P P S H . . A
+. * . . . C . .
 B . . . . T T P
 C . . . . * T .
-T . . B P . . P
+T B C B P . . P
 ```
 
-Pièces: salle commune (8 x 5). Meubles: logis-cuisiniere (cuisiniere), logis-plan (plan-de-travail), logis-table (table-a-manger), logis-chaise-1 (chaise), logis-chaise-2 (chaise), logis-armoire (armoire), ferme-logis-etagere (etagere-murale), ferme-logis-horloge (horloge-murale), ferme-logis-patere (patere), ferme-logis-seau (seau), ferme-logis-buches (buches-d-interieur), ferme-logis-caisse (caisse-de-legumes), ferme-logis-tonnelet (tonnelet), ferme-logis-panier (panier-a-linge), ferme-logis-balai (balai), ferme-logis-tapis-de-sol (tapis-rond), ferme-logis-lampe (lampe-a-petrole, sur logis-table), ferme-logis-pain (corbeille-de-pain, sur logis-table), ferme-logis-pots (pots-de-gres, sur logis-plan). Points: margot-cuisine (poste, Margot), paulin-table (poste, Paulin).
+Pièces: salle commune (8 x 5). Meubles: logis-cuisiniere (cuisiniere), logis-plan (plan-de-travail), logis-table (table-a-manger), logis-chaise-1 (chaise), logis-chaise-2 (chaise), logis-armoire (armoire), ferme-logis-etagere (etagere-murale), ferme-logis-horloge (horloge-murale), ferme-logis-patere (patere), ferme-logis-seau (seau), ferme-logis-buches (buches-d-interieur), ferme-logis-caisse (caisse-de-legumes), ferme-logis-tonnelet (tonnelet), ferme-logis-panier (panier-a-linge), ferme-logis-balai (balai), ferme-logis-tapis-de-sol (tapis-rond), ferme-logis-lampe (lampe-a-petrole, sur logis-table), ferme-logis-pain (corbeille-de-pain, sur logis-table), logis-huche (coffre), logis-baratte (baratte-a-beurre), ferme-logis-pots (pots-de-gres, sur logis-plan). Points: margot-cuisine (poste, Margot), paulin-table (poste, Paulin).
 
 **la maison de Marthe** (`interieurs/marthe.json`, 5 x 5 m, 25 m², niveau 0): la maison de la sonneuse: une salle, le lit au fond contre le mur ouest, la table au midi; 1,5 m libres devant la porte, à l'est sur la rue de l'Église.
 
 ```text
 C C P E P
 L * . . .
-. . T T P
-. C T T .
+R . T T P
+B C T T .
 T T . . S
 ```
 
-Pièces: salle (5 x 5). Meubles: marthe-lit (lit-simple), marthe-table (table-a-manger), marthe-chaise (chaise), marthe-soeur (cadre-ovale), marthe-horloge (horloge-murale), marthe-etagere (etagere-murale), marthe-patere (patere), marthe-panier (panier-a-linge), marthe-seau (seau), marthe-tapis-de-sol (tapis-rond), marthe-chevet (caisse), marthe-lampe (lampe-a-petrole, sur marthe-table), marthe-journal (journal, sur marthe-table), marthe-bouquet (bouquet, sur marthe-table), marthe-missel (pile-de-livres, sur marthe-chevet). Points: marthe-lit-p (lit, Marthe).
+Pièces: salle (5 x 5). Meubles: marthe-lit (lit-simple), marthe-table (table-a-manger), marthe-chaise (chaise), marthe-soeur (cadre-ovale), marthe-horloge (horloge-murale), marthe-etagere (etagere-murale), marthe-patere (patere), marthe-panier (panier-a-linge), marthe-seau (seau), marthe-tapis-de-sol (tapis-rond), marthe-chevet (caisse), marthe-lampe (lampe-a-petrole, sur marthe-table), marthe-journal (journal, sur marthe-table), marthe-bouquet (bouquet, sur marthe-table), marthe-rechaud (rechaud), marthe-buches (buches-d-interieur), marthe-missel (pile-de-livres, sur marthe-chevet). Points: marthe-lit-p (lit, Marthe).
 
 <!-- genere:interieurs:fin -->
 
@@ -1030,12 +1164,12 @@ Types existants seulement (`donnees/commun/meubles` et `ressources`): chênes (`
 <!-- genere:objets_histoire:debut -->
 | Objet | Type du jeu | Où (x, y) | Pourquoi là |
 |---|---|---|---|
-| caillou-greve-1 | caillou | 185, 129.4 | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres) |
+| caillou-greve-1 | caillou | 185.5, 129.4 | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres); celle-ci tenue sur la grève, hors des pavés de la route du Gué |
 | caillou-greve-2 | caillou | 186.6, 129.4 | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres) |
 | caillou-greve-3 | caillou | 188.2, 129.4 | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres) |
 | caillou-greve-4 | caillou | 189.8, 129.4 | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres) |
 | caillou-greve-5 | caillou | 191.4, 129.4 | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres) |
-| caillou-greve-6 | caillou | 184, 129.6 | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres) |
+| caillou-greve-6 | caillou | 189.5, 128.4 | pierres plates de la grève, au pied de la berge et à 10 m du gué: la hache forgée (3 pierres) et le gué (6 pierres); celle-ci reculée du bord de la route du Gué (elle était posée sur les pavés) au haut de la grève, puis décalée de 1 m à l'ouest pour ne pas se tenir devant le second dépôt de coquilles quand on vient du nord |
 | caillou-ile-1 | caillou | 39, 146.4 | pierres plates de la grève de l'Île, au pied de la vanne (i4) |
 | caillou-ile-2 | caillou | 41, 146.4 | pierres plates de la grève de l'Île, au pied de la vanne (i4) |
 | caillou-ile-3 | caillou | 43, 146.4 | pierres plates de la grève de l'Île, au pied de la vanne (i4) |
@@ -1449,7 +1583,7 @@ Coût mesuré: relire la présence des 63 objets (plus les 3 de la maison) prend
 | fete-lumignon-paulin | lumignon | lumignons (nuit) | 181.5, 129.5 | sud | de 20 h 30 à 6 h 00 | oui | au gué, sur la route qui descend à l'eau |
 | fete-lumignon-margot | lumignon | lumignons (nuit) | 180.5, 129.5 | sud | de 20 h 30 à 6 h 00 | oui | au gué, à côté de celui de Paulin |
 | fete-lumignon-leon | lumignon | lumignons (nuit) | 185.5, 127.5 | sud | de 20 h 30 à 6 h 00 | oui | en haut de la grève, au bord du chemin de la berge |
-| fete-lumignon-berthe | lumignon | lumignons (nuit) | 202.5, 129.5 | sud | de 20 h 30 à 6 h 00 | oui | au bout du ponton (le sien part sur l'eau: la lumière qui dérive n'existe pas encore) |
+| fete-lumignon-berthe | lumignon | lumignons (nuit) | 203.5, 131.5 | sud | de 20 h 30 à 6 h 00 | oui | au bout du ponton, sur le dernier madrier côté ouest, hors de l'axe du banc et du chemin du bout (le sien part sur l'eau: la lumière qui dérive n'existe pas encore) |
 | fete-lumignon-martial | lumignon | lumignons (nuit) | 282.5, 74.5 | sud | de 20 h 30 à 6 h 00 | oui | au cimetière, au bord de l'allée, entre les tombes: un seul, pour tous |
 | fete-lumignon-rosalie | lumignon | lumignons (nuit) | 212.5, 101.5 | sud | de 20 h 30 à 22 h 00 | oui | sur le quai, au bout est, face à la locomotive à l'arrêt, jusqu'au départ de 22 h |
 | fete-soupe-marmite-meres | grande-marmite | soupe | 199, 113 | sud | toute la fête | oui | la soupe des mères (Odette et Colette), côté épicerie, à 2 m de la rue: on y goûte depuis la place |
