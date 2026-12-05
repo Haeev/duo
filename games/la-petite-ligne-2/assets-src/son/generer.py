@@ -26,6 +26,7 @@ from scipy.io import wavfile  # noqa: E402
 import dsp  # noqa: E402
 import sons_aubrune  # noqa: E402
 import sons_course  # noqa: E402
+import sons_gestes  # noqa: E402
 import sons_lot3  # noqa: E402
 import sons_quilles  # noqa: E402
 from dsp import SR, env_ar, env_exp, fondu, modes, n_ech, poser, toile  # noqa: E402
@@ -384,6 +385,8 @@ def normaliser(x: np.ndarray, boucle: bool) -> np.ndarray:
 # (tests/sons-fichiers.test.ts).
 QUALITE_VORBIS = {"effets": 2.0, "ambiances": 3.0, "babil": 2.0}
 SR_COUPURE_AMBIANCE = 24000
+QUALITE_FICHIER = {"train-arrive": 0.0, "applaudissements-enthousiastes": 1.0}  # bruits denses: un cran sous 2, sonie inchangée (poids du paquet)
+QUALITE_GESTES = 0.0  # effets `geste-*`: très courts, bruités; le plafond de poids ne laisse pas plus
 
 
 def couper_circulaire(y: np.ndarray, sr_coupure: int) -> np.ndarray:
@@ -399,7 +402,8 @@ def ecrire(dossier: str, nom: str, x: np.ndarray, boucle: bool = False) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / "x.wav"
         wavfile.write(str(wav), sr, y.astype(np.float32))
-        dsp.encoder_ogg(wav, SORTIE / dossier / f"{nom}.ogg", QUALITE_VORBIS[dossier])
+        qualite = QUALITE_GESTES if nom.startswith("geste-") else QUALITE_FICHIER.get(nom, QUALITE_VORBIS[dossier])
+        dsp.encoder_ogg(wav, SORTIE / dossier / f"{nom}.ogg", qualite)
 
 
 def main() -> None:
@@ -448,6 +452,10 @@ def main() -> None:
             ecrire("effets", nom, fab(rng(nom)))
     # Jeu de quilles de la Halte: sons_quilles.py
     for nom, fab in sons_quilles.fichiers():
+        if voulu(nom):
+            ecrire("effets", nom, fab(rng(nom)))
+    # Gestes de récolte et de travail (CA-16): sons_gestes.py
+    for nom, fab in sons_gestes.fichiers():
         if voulu(nom):
             ecrire("effets", nom, fab(rng(nom)))
     # Course de draisine: sons_course.py

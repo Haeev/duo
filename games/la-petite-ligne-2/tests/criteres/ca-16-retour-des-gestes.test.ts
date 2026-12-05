@@ -72,9 +72,9 @@ describe('CA-16: retour des gestes', () => {
     expect(late).toEqual([]);
   });
 
-  // Écart constaté: seuls `wash` (début) et `pickup` (fin) ont une règle à eux; tous les autres
-  // gestes retombent sur le même son de réussite (`reussite`).
-  it.fails('chaque geste a son propre son (règle dédiée dans `evenements.json`)', () => {
+  // Chaque geste a sa règle (sons `geste-*`: assets-src/son/sons_gestes.py);
+  // le son de réussite reste le repli d'un geste futur sans règle.
+  it('chaque geste a son propre son (règle dédiée dans `evenements.json`)', () => {
     const without = sorted(clips.keys()).filter((clip) => dedicated(clip) === undefined);
     expect(without).toEqual([]);
   });

@@ -79,6 +79,66 @@
     "maxVoices": 3,
     "minIntervalMs": 60
   },
+  "geste-hache": {
+    "files": ["effets/geste-hache-1.ogg"],
+    "category": "effects",
+    "volumeDb": -3,
+    "pitchVariation": 0.06,
+    "gainVariationDb": 1.5,
+    "priority": 2,
+    "maxVoices": 2,
+    "minIntervalMs": 120
+  },
+  "geste-beche": {
+    "files": ["effets/geste-beche-1.ogg"],
+    "category": "effects",
+    "volumeDb": -6,
+    "pitchVariation": 0.06,
+    "gainVariationDb": 1.5,
+    "priority": 2,
+    "maxVoices": 2,
+    "minIntervalMs": 120
+  },
+  "geste-cueillette-sol": {
+    "files": ["effets/geste-cueillette-sol-1.ogg"],
+    "category": "effects",
+    "volumeDb": -7,
+    "pitchVariation": 0.06,
+    "gainVariationDb": 1.5,
+    "priority": 2,
+    "maxVoices": 2,
+    "minIntervalMs": 120
+  },
+  "geste-cueillette-main": {
+    "files": ["effets/geste-cueillette-main-1.ogg"],
+    "category": "effects",
+    "volumeDb": -7,
+    "pitchVariation": 0.06,
+    "gainVariationDb": 1.5,
+    "priority": 2,
+    "maxVoices": 2,
+    "minIntervalMs": 120
+  },
+  "geste-cueillette-haut": {
+    "files": ["effets/geste-cueillette-haut-1.ogg"],
+    "category": "effects",
+    "volumeDb": -7,
+    "pitchVariation": 0.06,
+    "gainVariationDb": 1.5,
+    "priority": 2,
+    "maxVoices": 2,
+    "minIntervalMs": 120
+  },
+  "geste-secoue": {
+    "files": ["effets/geste-secoue-1.ogg"],
+    "category": "effects",
+    "volumeDb": -5,
+    "pitchVariation": 0.06,
+    "gainVariationDb": 1.5,
+    "priority": 2,
+    "maxVoices": 2,
+    "minIntervalMs": 120
+  },
   "poser": {
     "files": ["effets/poser.ogg"],
     "category": "effects",
