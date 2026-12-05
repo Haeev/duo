@@ -24,6 +24,12 @@ Apprentissages durables et vérifiés. Ni avancement ni secret.
 - `pnpm atelier journee` (E2): l'acte rejoué par `atelier/monde.ts` ne posait pas les faits écrits par une scène lancée (`play_scene`); corrigé (Jeanne restait « au tunnel » à l'acte 4). La règle `meme-case` compte la case, pas la distance: deux postes sur le même point se gênent même écartés de 0,75 m par `spread`.
 - Un habitant rangé hors de la carte compte « loin » des joueurs: au pas où il ressort, relire `near` sur le pas de sa porte, sinon sa première foulée vaut 15 pas.
 
+## Horloges: pas de simulation contre heure de session (vérifié le 2026-12-05)
+
+- La boucle du SDK borne le rattrapage (`createFixedStepper`, 8 pas à 30 Hz, soit 267 ms): une image plus longue perd du temps de pas pour de bon. La cadence moyenne reste à 30 pas/s, mais `world.tick` retarde ensuite sur l'horloge murale (1,6 s mesurées au lancement d'un air en rendu logiciel). Toute activité jouée chez le joueur sur l'heure de session ou l'horloge audio, puis validée chez l'hôte en pas (`tick - startTick`), se contredit sur machine lente. Musique: corrigée par `bindSessionClock`. Pêche (`timingSlack` 1 s) et quilles (`earlyThrowSeconds` 0,6 s) ont le même schéma, non corrigés.
+- Diagnostiquer dans le parcours e2e: pousser des relevés dans `globalThis.__x` depuis la simulation (temporaire), les lire par `side.game().evaluate`, et comparer `performance.now()` au pas. Patcher le getter `BaseAudioContext.prototype.currentTime` attrape le contexte audio du jeu.
+- Banc déterministe d'une machine lente: horloge murale à la milliseconde, une `createFixedStepper` par machine, images de durée tirée au PRNG, coût par pas, et touches lues à l'image suivante mais datées de leur vrai instant (`tests/musique-machine-lente.test.ts`).
+
 ## Three.js 0.187 (vérifié le 2026-10-31)
 
 - `PCFSoftShadowMap` est retiré (avertissement en console, repli sur `PCFShadowMap`): prendre `PCFShadowMap`, dont `shadow.radius` règle la douceur (5 échantillons Vogel). `shadow.intensity` existe (ombres légères sans toucher aux lumières).

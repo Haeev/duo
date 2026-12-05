@@ -7,7 +7,7 @@ import {
   PlayerIndexSchema,
   TickSchema,
 } from '../../donnees/schemas/communs';
-import { VERDICTS } from './reglages';
+import { MUSIC, VERDICTS } from './reglages';
 
 /** Voix tenue par un joueur: la voix seule, ou l'une des deux voix du duo. */
 export const VoiceSchema = v.picklist(['solo', 0, 1]);
@@ -15,6 +15,7 @@ export type VoiceId = v.InferOutput<typeof VoiceSchema>;
 
 const Count = v.pipe(IntSchema, v.minValue(0), v.maxValue(600));
 const Rating = v.picklist([0, 1, 2, 3]);
+const Scale = v.pipe(v.number(), v.finite(), v.minValue(1), v.maxValue(MUSIC.maxWindowScale));
 
 /** Ce qu'un joueur a fait de l'air, et ce qu'il en retire. */
 const ResultSchema = v.strictObject({
@@ -47,7 +48,9 @@ export const MUSIC_EVENTS = [
   /**
    * L'air part. `voices`: la voix de chaque joueur (`null`: il ne joue pas). `startTick`: premier
    * temps sur l'horloge de l'hôte (elle fait foi pour valider); `startAtMs`: le même instant sur
-   * l'heure de session commune, pour que les deux machines fassent partir l'accompagnement ensemble.
+   * l'heure de session commune, pour que les deux machines fassent partir l'accompagnement ensemble;
+   * c'est aussi sur cette heure que l'hôte valide les notes. `scales`: l'élargissement des fenêtres
+   * de chaque joueur, figé par l'hôte (aide et besoins), pour que sa machine juge avec le même.
    */
   v.strictObject({
     type: v.literal('music_started'),
@@ -55,6 +58,7 @@ export const MUSIC_EVENTS = [
     air: IdSchema,
     leader: PlayerIndexSchema,
     voices: v.tuple([v.nullable(VoiceSchema), v.nullable(VoiceSchema)]),
+    scales: v.optional(v.tuple([v.nullable(Scale), v.nullable(Scale)])),
     startTick: TickSchema,
     startAtMs: v.pipe(v.number(), v.finite(), v.minValue(0)),
   }),

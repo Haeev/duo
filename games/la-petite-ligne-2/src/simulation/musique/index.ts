@@ -1,9 +1,10 @@
 /**
  * Système « musique jouée », chez l'hôte (cahier 4.7). À un endroit où jouer (brique `perform`),
  * instrument en main, un joueur ouvre le cahier de fanfare; l'autre peut le rejoindre pour un
- * duo. L'air se joue sur la machine de chacun (`local.ts`), qui juge ses frappes sur sa propre
- * horloge; l'hôte tient l'horloge de l'air en pas de simulation, valide chaque note annoncée,
- * retient les auditeurs, puis donne le mot de la fin et ce qui va avec.
+ * duo. L'air se joue sur la machine de chacun (`local.ts`), qui juge ses frappes sur l'horloge
+ * de l'air qu'elle montre et fait entendre (heure de session commune); l'hôte valide chaque note
+ * annoncée sur cette même heure de session (`bindSessionClock`), jamais sur ses pas, qui
+ * retardent quand sa machine rame. Il retient les auditeurs, puis donne le mot de la fin.
  *
  * Un air dure moins d'une minute: les airs en cours ne sont ni sauvegardés ni transmis, ils
  * vivent à côté du monde et l'invité les suit par les événements. Ce qui reste (meilleur mot,
@@ -48,8 +49,11 @@ import {
 import { MUSIC, type Rating, type Verdict } from './reglages';
 
 interface Member {
-  /** Aide du joueur (`assistFactor`), figée au lancement de l'air: sa machine juge avec la même. */
-  assist: number;
+  /**
+   * Élargissement des fenêtres du joueur (aide et bonus des besoins), figé au lancement de l'air
+   * et annoncé à sa machine (`music_started.scales`): les deux jugent avec le même.
+   */
+  scale: number;
   voice: VoiceId;
   readonly verdicts: (Verdict | null)[];
   /** Accord de son instrument au lancement de l'air: il règle ce que l'air rapporte. */
@@ -68,6 +72,8 @@ interface Recital {
     readonly score: AirScore;
     readonly startTick: number;
     readonly endTick: number;
+    /** Premier temps sur l'heure de session commune: l'horloge que suivent écran et son. */
+    readonly startAtMs: number;
     /** Secondes d'écoute de chaque habitant. */
     readonly heard: Map<string, number>;
     nextAudienceTick: number;
@@ -80,6 +86,28 @@ interface Stage {
 }
 
 const stages = new WeakMap<WorldState, Stage>();
+
+/** Heure de session commune de l'hôte (`net.sessionTimeMs`), par monde simulé. */
+const sessionClocks = new WeakMap<WorldState, () => number>();
+
+/**
+ * Branche l'hôte sur l'heure de session commune (`session.ts`). Les pas de simulation ne la
+ * suivent pas toujours: la boucle du SDK borne son rattrapage, donc une image trop longue (un
+ * air qui se charge, une machine lente) leur fait perdre du temps pour de bon, alors que l'écran
+ * et le son de chaque machine suivent l'heure de session. Juger une note sur les pas la comptait
+ * alors « envolée » alors que l'écran l'avait montrée juste. Sans horloge branchée (tests,
+ * outils), l'air se compte en pas, comme avant.
+ */
+export function bindSessionClock(world: WorldState, clock: () => number): void {
+  sessionClocks.set(world, clock);
+}
+
+/** Instant de l'air (ms depuis le premier temps) selon l'hôte. */
+function airNowOf(world: WorldState, playing: NonNullable<Recital['playing']>): number {
+  const clock = sessionClocks.get(world);
+  if (clock !== undefined) return clock() - playing.startAtMs;
+  return (world.tick - playing.startTick) * SIM_DT * 1000;
+}
 
 function stageOf(world: WorldState): Stage {
   let stage = stages.get(world);
@@ -151,7 +179,7 @@ export function sitIn(
     };
     stage.recitals.push(recital);
   }
-  recital.members[player] = { assist: 1, voice: 'solo', verdicts: [], tune: 'just' };
+  recital.members[player] = { scale: 1, voice: 'solo', verdicts: [], tune: 'just' };
   sim.emit({
     type: 'music_opened',
     player,
@@ -213,22 +241,37 @@ function go(
     recital.members[0] !== null,
     recital.members[1] !== null,
   ]);
+  const scales: [number | null, number | null] = [null, null];
   for (const p of [0, 1] as const) {
     const member = recital.members[p];
     const voice = voices[p];
     if (member === null || voice === null) continue;
     member.voice = voice;
-    member.assist = assistFactor(sim.world, p);
+    member.scale = windowScaleOf(
+      assistFactor(sim.world, p),
+      modifiersOf(sim.content, sim.world, p).minigame,
+    );
+    scales[p] = member.scale;
     member.verdicts.length = 0;
     const held = heldInstrument(sim.content, sim.world, p);
     member.tune = held === null ? 'just' : tuneState(held.instrument, held.stack);
   }
-  const startTick = sim.world.tick + Math.round(leadMs(score) / 1000 / SIM_DT);
+  const lead = leadMs(score);
+  const startTick = sim.world.tick + Math.round(lead / 1000 / SIM_DT);
+  // Le premier temps proposé par le meneur vaut pour tous s'il est plausible; sinon (horloge
+  // folle, machine trafiquée), l'hôte impose le sien.
+  const clock = sessionClocks.get(sim.world);
+  const due = clock === undefined ? null : clock() + lead;
+  const startAtMs =
+    due === null || Math.abs(intent.startAtMs - due) <= MUSIC.hostSlack.start
+      ? intent.startAtMs
+      : Math.round(due);
   recital.playing = {
     air: intent.air,
     score,
     startTick,
     endTick: startTick + Math.round((score.lengthMs + MUSIC.tailMs) / 1000 / SIM_DT),
+    startAtMs,
     heard: new Map(),
     nextAudienceTick: sim.world.tick,
   };
@@ -238,8 +281,9 @@ function go(
     air: intent.air,
     leader: recital.leader,
     voices,
+    scales,
     startTick,
-    startAtMs: intent.startAtMs,
+    startAtMs,
   });
 }
 
@@ -255,11 +299,10 @@ function note(
   if (member === null || playing === null) return;
   const written = notesOf(playing.score, member.voice)[intent.index];
   if (written === undefined || (member.verdicts[intent.index] ?? null) !== null) return;
-  const scale = windowScaleOf(member.assist, modifiersOf(sim.content, sim.world, player).minigame);
-  let verdict = judge(intent.offsetMs, intent.lane === written[1], windowsOf(scale));
-  // L'horloge de l'air de l'hôte fait foi: une note annoncée bien avant ou bien après son heure
-  // n'a pas pu être jouée là, elle compte comme manquée.
-  const hostMs = (sim.world.tick - playing.startTick) * SIM_DT * 1000;
+  let verdict = judge(intent.offsetMs, intent.lane === written[1], windowsOf(member.scale));
+  // L'heure de l'air chez l'hôte fait foi: une note annoncée bien avant ou bien après l'instant
+  // où la machine dit l'avoir jouée n'a pas pu être jouée là, elle compte comme manquée.
+  const hostMs = airNowOf(sim.world, playing);
   const playedMs = written[0] + (intent.offsetMs ?? 0);
   if (hostMs < playedMs - MUSIC.hostSlack.early || hostMs > playedMs + MUSIC.hostSlack.late)
     verdict = 'missed';
@@ -410,7 +453,10 @@ function step(sim: SimContext): void {
     }
     if (!stage.recitals.includes(recital) || recital.playing === null) continue;
     gatherAudience(sim, recital);
-    if (sim.world.tick >= recital.playing.endTick) finish(sim, recital);
+    const over = sessionClocks.has(sim.world)
+      ? airNowOf(sim.world, recital.playing) >= recital.playing.score.lengthMs + MUSIC.tailMs
+      : sim.world.tick >= recital.playing.endTick;
+    if (over) finish(sim, recital);
   }
 }
 

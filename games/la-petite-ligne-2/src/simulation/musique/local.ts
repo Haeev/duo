@@ -27,6 +27,11 @@ export interface Performance {
   press(lane: number, atMs: number): Hit | null;
   /** L'horloge avance: rend les notes passées sans frappe. */
   advance(atMs: number): Hit[];
+  /**
+   * Le verdict validé par l'hôte pour la note `index`: il fait foi et remplace celui de cette
+   * machine s'ils diffèrent (l'écran ne contredit jamais le décompte). Rend vrai s'il a changé.
+   */
+  confirm(index: number, verdict: Verdict): boolean;
   /** Verdict de chaque note (`null`: pas encore jugée). */
   verdicts(): readonly (Verdict | null)[];
   /** Toutes les notes sont jugées. */
@@ -79,6 +84,11 @@ export function createPerformance(notes: readonly AirNote[], windows: Windows): 
       }
       for (const hit of missed) settle(hit.index, 'missed');
       return missed;
+    },
+    confirm(index, verdict) {
+      if (index < 0 || index >= notes.length || verdicts[index] === verdict) return false;
+      settle(index, verdict);
+      return true;
     },
     verdicts: () => verdicts,
     done: () => first >= notes.length,

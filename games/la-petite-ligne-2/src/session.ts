@@ -22,6 +22,7 @@ import { restoreWorld, snapshotOf, type ResumeNotice } from './sauvegarde/sauveg
 import { provideSessionSummary } from './sauvegarde/seance';
 import type { Aim } from './simulation/briques/types';
 import { aimOf } from './simulation/briques/visee';
+import { bindSessionClock } from './simulation/musique/index';
 import type { Intent, StepInput } from './simulation/noyau/entrees';
 import type { GameEvent } from './simulation/noyau/evenements';
 import { createWorld, type Member } from './simulation/noyau/monde';
@@ -153,6 +154,8 @@ export function createSession(options: SessionOptions): Session {
     }
     const hostSim = createSim(content, world ?? createWorld(content, duo.seed, members));
     sim = hostSim;
+    // La musique jouée se valide sur l'heure de session, celle de l'écran et du son.
+    bindSessionClock(hostSim.world, () => net.sessionTimeMs());
     local = hostSim.world.players[0].member === duo.localPlayer.id ? 0 : 1;
     host = createHost(hostSim, net, duo.log, local, { advance: step });
     duo.saves.provide(() => snapshotOf(hostSim.world, content));
