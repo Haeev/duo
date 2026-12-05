@@ -186,6 +186,10 @@ class Atelier:
         self.tris: list[tuple[str, np.ndarray, np.ndarray, np.ndarray]] = []
         # Parties mobiles: (nom, premier triangle, fin, pivot, réglages pour le jeu).
         self.noeuds: list[tuple[str, int, int, tuple[float, float, float], dict]] = []
+        # Parties à texture posée par le jeu (face d'ardoise): nom du nœud -> (coin bas gauche vu de
+        # face, vecteur vers la droite, vecteur vers le haut), repère du modèle; la longueur des
+        # vecteurs est celle de la face. Seules ces parties reçoivent des UV (0 à 1, haut en haut).
+        self.cartes: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
 
     @contextmanager
     def noeud(self, nom: str, pivot, **reglages):
