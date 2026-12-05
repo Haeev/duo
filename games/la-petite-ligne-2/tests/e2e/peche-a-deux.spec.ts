@@ -78,6 +78,29 @@ async function focus(side: Side): Promise<void> {
   });
 }
 
+/**
+ * Attend, dans la page et à chaque image, que l'ombre remonte (elle se fonce), puis plonge
+ * aussitôt. Pourquoi: la remontée dure 1,8 s et l'hôte juge le plongeon à son arrivée. Sur une
+ * machine chargée, l'écran de l'invité a déjà du retard sur l'hôte; une lecture de plus par
+ * Playwright avant l'appui (plusieurs centaines de ms) faisait arriver le plongeon après la
+ * remontée, et l'hôte répondait « Trop tôt » (elle était déjà repartie au fond).
+ */
+async function plungeWhenRising(side: Side, timeoutMs: number): Promise<boolean> {
+  await focus(side);
+  const risen = await side
+    .game()
+    .waitForFunction(
+      () =>
+        Number(document.querySelector<SVGElement>('.lpl-peche__ombre')?.style.opacity ?? '0') > 0.5,
+      undefined,
+      { polling: 'raf', timeout: timeoutMs },
+    )
+    .then(() => true)
+    .catch(() => false);
+  if (risen) await side.page.keyboard.press(' ', { delay: 40 });
+  return risen;
+}
+
 test('pêche à deux: canne tenue pendant les élans, épuisette dans le bon couloir', async ({
   browser,
 }) => {
@@ -141,10 +164,15 @@ test('pêche à deux: canne tenue pendant les élans, épuisette dans le bon cou
     const netLoop = async (): Promise<void> => {
       let lane = 0;
       let dived = false;
+      let notice = '';
       while (!over && Date.now() < deadline) {
         const n = await netView(guest);
         if (n.phase === 'fete') break;
         if (n.phase !== 'pair-epuisette') continue;
+        if (n.hint !== notice) {
+          notice = n.hint;
+          journal.log(`épuisette: ${notice}`);
+        }
         // L'ombre au fond reste floue (opacité 0,16), elle se fonce à la remontée.
         const rising = n.opacity > 0.5;
         if (!rising) dived = false;
@@ -153,9 +181,10 @@ test('pêche à deux: canne tenue pendant les élans, épuisette dans le bon cou
           const left = n.lane < lane;
           await guest.press(left ? 'KeyA' : 'KeyD', 40);
           lane = left ? (lane === 1 ? 0 : -1) : lane === -1 ? 0 : 1;
-        } else if (rising && !dived) {
-          await guest.press('Space', 40);
-          dived = true;
+        } else if (!dived) {
+          // Dans le bon couloir: les bulles annoncent la remontée, on plonge dès qu'elle paraît.
+          dived = await plungeWhenRising(guest, 4000);
+          if (dived) journal.log('épuisette: plongeon');
         }
       }
     };
