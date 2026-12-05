@@ -50,6 +50,7 @@ import {
   TILE_METRES,
 } from './couches';
 import { INK_SETTINGS } from './reglages';
+import { CROWD_POSE_GLSL, CROWD_TINT_GLSL } from '../foule/nuanceur';
 
 /**
  * Bornes du nuanceur: lampes et fenêtres éclairées prises en compte à la fois, les plus proches
@@ -485,6 +486,11 @@ function withPoseDefaults<T extends ShaderMaterial>(material: T): T {
     ...material.defaultAttributeValues,
     aPose: [0, 0, 0, 1],
     aPoseScale: [1],
+    // Foule (`foule/nuanceur.ts`): la passe d'ombre instanciée lit ces attributs pour tout
+    // maillage instancié; à 0, rien ne bouge.
+    aCrowdPart: [0, 0],
+    aCrowdStep: [0, 0, 0, 0],
+    aCrowdLook: [0, 0, 0, 0],
   } as ShaderMaterial['defaultAttributeValues'];
   return material;
 }
@@ -1098,6 +1104,10 @@ vec3 hearthRoom(vec3 p, vec3 N, vec3 glow, float on) {
 
 const VOLUME_VERTEX = /* glsl */ `
 in vec4 aInk;
+#ifdef CROWD
+${CROWD_POSE_GLSL}
+${CROWD_TINT_GLSL}
+#endif
 uniform vec3 uTint;
 uniform vec4 uOwn;
 out vec3 vWorld;
@@ -1134,6 +1144,11 @@ vec3 toScreen(vec3 c) {
 void main() {
   vec3 transformed = position;
   vec3 objectNormal = normal;
+  #ifdef CROWD
+    // Passant de la foule: jambes et bras balancés selon sa phase de marche (ADR 0026).
+    transformed = crowdPose(transformed, aCrowdPart, aCrowdStep);
+    objectNormal = crowdNormal(objectNormal, aCrowdPart, aCrowdStep);
+  #endif
   #ifdef ATLAS
     vUv = uv;
     vFaceUv = aFaceUv;
@@ -1233,6 +1248,9 @@ void main() {
   #endif
   #ifdef USE_INSTANCING_COLOR
     tint *= instanceColor;
+  #endif
+  #ifdef CROWD
+    tint *= crowdTint(aCrowdPart.x, aCrowdLook);
   #endif
   vColor = toScreen(tint);
   vMeta = vec4(aInk.x, piece, kind, part);
@@ -1805,6 +1823,9 @@ void main() {
 
 const DEPTH_VERTEX = /* glsl */ `
 in vec4 aInk;
+#ifdef USE_INSTANCING
+${CROWD_POSE_GLSL}
+#endif
 #ifdef SHELTER
   out float vHeight;
 #endif
@@ -1815,6 +1836,10 @@ ${FUSED}
 #include <batching_pars_vertex>
 void main() {
   vec3 transformed = position;
+  #ifdef USE_INSTANCING
+    // L'ombre d'un passant de la foule marche avec lui (0 pour tout autre maillage instancié).
+    transformed = crowdPose(transformed, aCrowdPart, aCrowdStep);
+  #endif
   #include <morphinstance_vertex>
   #include <skinbase_vertex>
   #include <morphtarget_vertex>
@@ -1871,7 +1896,8 @@ interface OwnUniforms {
 
 const NO_INNER = new Vector4(0, 0, 0, 0);
 
-export type InkVariant = 'volume' | 'character' | 'atlas';
+/** `crowd`: les passants instanciés de la foule (ombrés comme un personnage, marche par sommet). */
+export type InkVariant = 'volume' | 'character' | 'atlas' | 'crowd';
 
 export interface InkMaterialOptions {
   readonly variant?: InkVariant;
@@ -1916,7 +1942,14 @@ export class InkMaterial extends ShaderMaterial {
     super({
       uniforms: { ...shared, ...extra, ...own },
       glslVersion: GLSL3,
-      defines: variant === 'atlas' ? { ATLAS: 1 } : variant === 'character' ? { CHARACTER: 1 } : {},
+      defines:
+        variant === 'atlas'
+          ? { ATLAS: 1 }
+          : variant === 'character'
+            ? { CHARACTER: 1 }
+            : variant === 'crowd'
+              ? { CHARACTER: 1, CROWD: 1 }
+              : {},
       vertexShader: VOLUME_VERTEX,
       fragmentShader: VOLUME_FRAGMENT,
       vertexColors: variant !== 'atlas',

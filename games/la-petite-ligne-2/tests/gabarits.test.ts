@@ -54,6 +54,7 @@ describe('gabarits', () => {
         'dialogue',
         'entree-de-collection',
         'evenement',
+        'foule',
         'geste',
         'guichet-de-commande',
         'habitant',

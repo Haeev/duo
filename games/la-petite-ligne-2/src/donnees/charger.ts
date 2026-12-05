@@ -54,6 +54,8 @@ import { CropSchema, ResourceSchema, type CropDef, type ResourceDef } from './sc
 import { SceneSchema, type SceneDef } from './schemas/scene';
 import { RailVehicleSchema, type RailVehicleDef } from './schemas/vehicule';
 import { RailRaceSchema, type RailRaceDef } from './schemas/course';
+import { CrowdSchema, type CrowdDef } from './schemas/foule';
+import { crowdProblems } from './valider-foule';
 import {
   CafeGameSchema,
   CafeLinesSchema,
@@ -106,6 +108,8 @@ export interface PlaceContent {
   readonly orders: OrderContent | null;
   /** Petites demandes d'habitants (`demandes.json`, `demandes/`), `null` sans règles (`simulation/demandes/`). */
   readonly requests: RequestContent | null;
+  /** Foule d'ambiance (`foule.json`, ADR 0026), `null` sans foule: rien n'est dessiné ni calculé. */
+  readonly crowd: CrowdDef | null;
 }
 
 /** Les règles du tirage d'un lieu et ses demandes, dans l'ordre des noms de fichiers. */
@@ -284,6 +288,9 @@ export function loadContent(files: Files): Content {
         dialogues.push(requestDialogue(folder, request, requestSettings));
     if (desk === null && (tables.length > 0 || Object.keys(letters).length > 0))
       problems.push(`${base}: tables de commande ou lettres sans guichet (commande.json)`);
+    const crowdPath = `${base}/foule.json`;
+    const crowd = crowdPath in files ? parse(CrowdSchema, files, crowdPath, problems) : null;
+    if (crowd !== null && map !== null) problems.push(...crowdProblems(crowdPath, map, crowd));
     if (def === null || map === null) continue;
     // Un point ou une porte d'intérieur qui porterait le nom d'un autre l'écraserait à la fusion.
     const seen = new Set([...Object.keys(map.points), ...Object.keys(map.doors ?? {})]);
@@ -316,6 +323,7 @@ export function loadContent(files: Files): Content {
       gameLines,
       orders: desk === null ? null : { desk, tables, letters },
       requests: requestSettings === null ? null : { settings: requestSettings, list: requestList },
+      crowd,
     };
   }
 

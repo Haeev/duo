@@ -1,0 +1,56 @@
+// GABARIT: la foule d'ambiance d'un lieu (ADR 0026): des passants qui vont d'un lieu à un autre.
+// Créer: pnpm nouveau foule foule <lieu>   -> donnees/lieux/<lieu>/foule.json (un seul par lieu)
+// Schéma: src/donnees/schemas/foule.ts; contrôles contre la carte: src/donnees/valider-foule.ts.
+// Moteur: src/simulation/foule/ (rien à y toucher). Rendu: src/rendu/foule/ (une seule
+// InstancedMesh pour tout le lieu). Un lieu sans ce fichier n'a pas de foule et n'en paie rien.
+// Les passants ne sont ni sauvegardés ni transmis: chaque machine les calcule de l'heure, de la
+// graine de la partie et de ce fichier. Ils ne bloquent personne et s'écartent des joueurs.
+{
+  "schema": 1,
+  // Pourquoi cette ville a une foule, et où elle se presse.
+  "pourquoi": "Pourquoi des passants ici: qui ils sont, d'où ils viennent, où ils vont.",
+  // Passants dessinés à la fois au plus (64 au plus; l'ADR 0026 vise 48 pour une place pleine).
+  "cap": 48,
+  // Zones de densité: une courbe par quartier, de 0 (personne ne part) à 1 (chaque départ a
+  // lieu), en minutes du jour (480 = 8 h). Les repères s'interpolent et bouclent sur minuit.
+  // La même valeur pilotera la rumeur sonore: ce qu'on voit et ce qu'on entend vont ensemble.
+  "zones": {
+    "exemple-quartier": {
+      "keys": [
+        { "minute": 0, "density": 0.05 },
+        { "minute": 360, "density": 0.05 },
+        { "minute": 495, "density": 0.9 },
+        { "minute": 630, "density": 0.35 },
+        { "minute": 735, "density": 0.7 },
+        { "minute": 900, "density": 0.35 },
+        { "minute": 1080, "density": 1 },
+        { "minute": 1260, "density": 0.25 },
+        { "minute": 1410, "density": 0.05 },
+      ],
+      "pourquoi": "Deux pointes (8 h 15 et 18 h), un plateau à midi, une nuit presque vide (critère C5).",
+    },
+  },
+  // Couloirs: une suite de nœuds du graphe des chemins du plan (`graph` de carte.json, jamais de
+  // coordonnées ici). Chaque sens marche sur son trottoir de droite. Contrôles: les nœuds
+  // existent, l'axe passe à plus de 1 m de toute porte qu'il ne dessert pas.
+  "corridors": {
+    "exemple-rue": {
+      // Zone de densité ci-dessus.
+      "zone": "exemple-quartier",
+      // Du premier bout au dernier (2 à 32 nœuds; un coude se prend en douceur).
+      "nodes": ["exemple-noeud-a", "exemple-noeud-b"],
+      // Largeur libre (m, 2,5 au moins): la place du pas de côté devant un joueur.
+      "width": 4,
+      // Passants à la fois dans chaque sens à densité 1 (1 à 40).
+      "capacity": 6,
+      // Facultatif: "both" (défaut), "forward" (du premier nœud au dernier) ou "backward".
+      "flows": "both",
+      // La raison de chaque bout: un passant entre et sort par là, jamais au milieu de la rue.
+      "ends": {
+        "from": "Arrêt du tram: on en descend pour aller travailler.",
+        "to": "Porte cochère des bureaux.",
+      },
+      "pourquoi": "Pourquoi les gens passent par cette rue, et pas par la voisine.",
+    },
+  },
+}

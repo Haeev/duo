@@ -1,0 +1,239 @@
+/**
+ * La foule d'ambiance à l'écran (ADR 0026): tous les passants d'un lieu dans une seule
+ * `InstancedMesh`, donc un appel de dessin par passe (scène, ombre du soleil; les maillages
+ * instanciés ne portent pas l'ombre de la lampe). Où ils sont: `simulation/foule/` (fonction pure
+ * de l'heure, la même chez l'hôte et l'invité). Ici: l'heure lissée d'une image à l'autre, le pas
+ * de côté devant les personnages (`evitement.ts`), la pose et les teintes de chaque instance.
+ *
+ * Un lieu sans `foule.json` ne crée pas cette couche: aucun programme, aucun appel, aucun coût.
+ * Rien n'est alloué par image.
+ */
+import {
+  type BufferGeometry,
+  DynamicDrawUsage,
+  InstancedBufferAttribute,
+  InstancedMesh,
+  type Material,
+} from 'three';
+import type { Content, PlaceContent } from '../../donnees/charger';
+import type { ReadonlyWorld } from '../../etat/monde';
+import {
+  crowdAtTime,
+  mixHash,
+  prepareCrowd,
+  type CrowdPlan,
+  type CrowdRect,
+  type CrowdWalker,
+} from '../../simulation/foule';
+import { MINUTES_PER_DAY } from '../../simulation/noyau/constantes';
+import type { InkKit } from '../encre';
+import { approach, sidestep, SidestepMemory, type CrowdObstacle } from './evitement';
+import { packRgb } from './nuanceur';
+import { CROWD_LOOK, type CrowdLook } from './reglages';
+import { crowdSilhouette } from './silhouette';
+
+export interface CrowdStats {
+  /** Passants dessinés à cette image. */
+  shown: number;
+  /** Triangles soumis par passe (passants dessinés fois la silhouette). */
+  triangles: number;
+}
+
+/** Vue courante, en coordonnées de la carte: milieu et rayon (m). */
+export interface CrowdView {
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+}
+
+type Point = { readonly x: number; readonly y: number } | null;
+
+export class CrowdLayer {
+  readonly mesh: InstancedMesh;
+  readonly stats: CrowdStats = { shown: 0, triangles: 0 };
+  private plan: CrowdPlan | null = null;
+  private readonly walkers: CrowdWalker[] = [];
+  private readonly rect: CrowdRect = { minX: 0, minY: 0, maxX: 0, maxY: 0 };
+  private readonly memory: SidestepMemory;
+  private readonly obstacles: CrowdObstacle[];
+  private readonly steps: InstancedBufferAttribute;
+  private readonly looks: InstancedBufferAttribute;
+  private readonly geometry: BufferGeometry;
+  private readonly material: Material;
+  private readonly triangles: number;
+  private readonly palette: {
+    readonly coats: readonly number[];
+    readonly legs: readonly number[];
+    readonly hats: readonly number[];
+    readonly skins: readonly number[];
+  };
+  /** Heure affichée, en minutes depuis le début de la partie (continue à minuit). */
+  private shownTime = Number.NaN;
+
+  constructor(
+    private readonly place: PlaceContent,
+    private readonly content: Content,
+    ink: InkKit,
+    private readonly heightAt: (x: number, y: number) => number,
+    private readonly look: CrowdLook = CROWD_LOOK,
+  ) {
+    const cap = place.crowd?.cap ?? 0;
+    this.geometry = crowdSilhouette(look);
+    this.triangles = (this.geometry.getAttribute('position').count / 3) | 0;
+    this.steps = new InstancedBufferAttribute(new Float32Array(cap * 4), 4);
+    this.looks = new InstancedBufferAttribute(new Float32Array(cap * 4), 4);
+    this.steps.setUsage(DynamicDrawUsage);
+    this.looks.setUsage(DynamicDrawUsage);
+    this.geometry.setAttribute('aCrowdStep', this.steps);
+    this.geometry.setAttribute('aCrowdLook', this.looks);
+    this.material = ink.material({ variant: 'crowd' });
+    this.mesh = new InstancedMesh(this.geometry, this.material, cap);
+    this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+    this.mesh.name = 'foule';
+    this.mesh.count = 0;
+    // Les instances bougent à chaque image: pas de sphère englobante figée, la recherche des
+    // passants se borne déjà à la vue.
+    this.mesh.frustumCulled = false;
+    this.mesh.castShadow = true;
+    this.mesh.receiveShadow = true;
+    this.memory = new SidestepMemory(cap);
+    this.obstacles = Array.from({ length: look.avoid.maxObstacles }, () => ({ x: 0, y: 0 }));
+    const p = look.palette;
+    this.palette = {
+      coats: p.coats.map(packRgb),
+      legs: p.legs.map(packRgb),
+      hats: p.hats.map(packRgb),
+      skins: p.skins.map(packRgb),
+    };
+  }
+
+  /** Lieu qui déclare une foule (`foule.json`). */
+  static wanted(place: PlaceContent): boolean {
+    return place.crowd !== null && Object.keys(place.crowd.corridors).length > 0;
+  }
+
+  /** Horloge affichée: elle avance à l'image et se recale doucement sur celle de l'état. */
+  private clock(dt: number, world: ReadonlyWorld): number {
+    const wanted = world.common.day * MINUTES_PER_DAY + world.minutes;
+    const secondsPerHour = this.content.settings.clock.secondsPerHour;
+    if (Number.isNaN(this.shownTime)) this.shownTime = wanted;
+    else this.shownTime += (dt * 60) / secondsPerHour;
+    const gap = wanted - this.shownTime;
+    if (Math.abs(gap) > this.look.clock.snapMinutes) this.shownTime = wanted;
+    else this.shownTime += gap * this.look.clock.catchUp;
+    return this.shownTime;
+  }
+
+  /** Personnes à éviter: les deux joueurs affichés, puis les habitants proches de la vue. */
+  private gather(world: ReadonlyWorld, players: readonly Point[]): number {
+    let n = 0;
+    const max = this.obstacles.length;
+    for (const player of players) {
+      const slot = this.obstacles[n];
+      if (player === null || slot === undefined) continue;
+      slot.x = player.x;
+      slot.y = player.y;
+      n++;
+    }
+    const villagers = world.places[this.place.def.id]?.villagers;
+    if (villagers === undefined) return n;
+    const r = this.rect;
+    for (const id in villagers) {
+      if (n >= max) break;
+      const body = villagers[id]?.body;
+      const slot = this.obstacles[n];
+      if (body === undefined || slot === undefined) continue;
+      if (body.x < r.minX || body.x > r.maxX || body.y < r.minY || body.y > r.maxY) continue;
+      slot.x = body.x;
+      slot.y = body.y;
+      n++;
+    }
+    return n;
+  }
+
+  /**
+   * Une image: les passants de la vue à l'heure de `world` (lissée), écartés des personnages
+   * affichés (`players`: pieds des deux joueurs, `null` s'ils ne sont pas posés).
+   */
+  update(dt: number, world: ReadonlyWorld, view: CrowdView, players: readonly Point[]): void {
+    if (this.plan?.seed !== world.seed) {
+      this.plan = prepareCrowd(this.place, world.seed, this.content.settings.clock.secondsPerHour);
+    }
+    const plan = this.plan;
+    if (plan === null) return;
+    const time = this.clock(dt, world);
+    const reach = view.radius + this.look.viewMargin;
+    const rect = this.rect;
+    rect.minX = view.x - reach;
+    rect.maxX = view.x + reach;
+    rect.minY = view.y - reach;
+    rect.maxY = view.y + reach;
+    const count = Math.min(
+      crowdAtTime(plan, time, rect, this.walkers),
+      this.mesh.instanceMatrix.count,
+    );
+    const obstacles = this.gather(world, players);
+    const matrices = this.mesh.instanceMatrix.array;
+    const steps = this.steps.array;
+    const looks = this.looks.array;
+    const avoid = this.look.avoid;
+    const build = this.look.build;
+    const palette = this.palette;
+    for (let i = 0; i < count; i++) {
+      const w = this.walkers[i];
+      if (w === undefined) continue;
+      const target = sidestep(w, this.obstacles, obstacles, avoid);
+      const side = approach(this.memory.previous(w.id), target, avoid.sideSpeed * dt);
+      this.memory.keep(w.id, side);
+      const x = w.x + w.nx * side;
+      const y = w.y + w.ny * side;
+      const shape = mixHash(w.look ^ 0x5bd1e995);
+      const wide = build.width[0] + ((shape & 255) / 255) * (build.width[1] - build.width[0]);
+      const tall =
+        build.height[0] + (((shape >>> 8) & 255) / 255) * (build.height[1] - build.height[0]);
+      // Matrice colonne par colonne: rotation de `yaw` autour de y, corpulence, place au sol.
+      const c = Math.cos(w.yaw);
+      const s = Math.sin(w.yaw);
+      const m = i * 16;
+      matrices[m] = c * wide;
+      matrices[m + 1] = 0;
+      matrices[m + 2] = -s * wide;
+      matrices[m + 3] = 0;
+      matrices[m + 4] = 0;
+      matrices[m + 5] = tall;
+      matrices[m + 6] = 0;
+      matrices[m + 7] = 0;
+      matrices[m + 8] = s * wide;
+      matrices[m + 9] = 0;
+      matrices[m + 10] = c * wide;
+      matrices[m + 11] = 0;
+      matrices[m + 12] = x;
+      matrices[m + 13] = this.heightAt(x, y);
+      matrices[m + 14] = y;
+      matrices[m + 15] = 1;
+      const k = i * 4;
+      steps[k] = w.cycle;
+      steps[k + 1] = 1;
+      steps[k + 2] = ((shape >>> 16) & 255) / 256 < this.look.hatShare ? 1 : 0;
+      steps[k + 3] = 0;
+      looks[k] = palette.coats[w.look % palette.coats.length] ?? 0;
+      looks[k + 1] = palette.legs[(w.look >>> 8) % palette.legs.length] ?? 0;
+      looks[k + 2] = palette.hats[(w.look >>> 16) % palette.hats.length] ?? 0;
+      looks[k + 3] = palette.skins[(w.look >>> 24) % palette.skins.length] ?? 0;
+    }
+    this.memory.swap();
+    this.mesh.count = count;
+    this.mesh.instanceMatrix.needsUpdate = true;
+    this.steps.needsUpdate = true;
+    this.looks.needsUpdate = true;
+    this.stats.shown = count;
+    this.stats.triangles = count * this.triangles;
+  }
+
+  dispose(): void {
+    this.mesh.removeFromParent();
+    this.mesh.dispose();
+    this.geometry.dispose();
+    this.material.dispose();
+  }
+}

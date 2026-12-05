@@ -107,6 +107,7 @@ import { fenceRuns, placeGroundField } from './lieu/terrain-rendu';
 import { ROOM_SETTINGS } from './lieu/reglages-pieces';
 import { RELIEF_SETTINGS } from './lieu/reglages-relief';
 import { TrainLayer, type TrainStats } from './lieu/trains';
+import { CrowdLayer, type CrowdStats } from './foule/couche';
 import { RailVehicleLayer } from './lieu/vehicules';
 import { BarrierLayer } from './lieu/barrieres';
 import type { TilePlants } from './lieu/tuile';
@@ -222,6 +223,8 @@ export interface RenderStats {
   readonly tiles: TileStats | null;
   /** Trains des événements à l'écran (`lieu/trains.ts`), `null` dans un lieu sans train. */
   readonly trains: TrainStats | null;
+  /** Foule d'ambiance (`foule/couche.ts`, ADR 0026), `null` dans un lieu sans foule. */
+  readonly crowd: CrowdStats | null;
 }
 
 /**
@@ -464,6 +467,13 @@ class Engine implements GameRenderer {
   private tiled: TiledPlace | null = null;
   /** Trains des événements du lieu (grand lieu dont un événement amène un train), `null` sinon. */
   private trains: TrainLayer | null = null;
+  /** Foule d'ambiance du lieu (ADR 0026): seulement s'il la déclare (`foule.json`). */
+  private crowd: CrowdLayer | null = null;
+  /** Pieds affichés des deux joueurs, relus à chaque image pour le pas de côté de la foule. */
+  private readonly crowdPlayers: ({ readonly x: number; readonly y: number } | null)[] = [
+    null,
+    null,
+  ];
   /** Fumée des cheminées du lieu (rendu encré), `null` sans cheminée qui fume. */
   private smoke: ChimneySmoke | null = null;
   /** Ardoises de boutique du lieu (rendu encré), `null` s'il n'en a pas. */
@@ -776,6 +786,7 @@ class Engine implements GameRenderer {
     if (cast === null) return false;
     if (this.place !== null) this.place.root.visible = false;
     if (this.trains !== null) this.trains.root.visible = false;
+    if (this.crowd !== null) this.crowd.mesh.visible = false;
     if (this.vehicles !== null) this.vehicles.root.visible = false;
     if (this.skittles !== null) this.skittles.root.visible = false;
     this.table.visible = false;
@@ -1030,6 +1041,8 @@ class Engine implements GameRenderer {
     this.tiled = null;
     this.trains?.dispose();
     this.trains = null;
+    this.crowd?.dispose();
+    this.crowd = null;
     this.vehicles?.dispose();
     this.vehicles = null;
     this.skittles?.dispose();
@@ -1138,6 +1151,11 @@ class Engine implements GameRenderer {
         this.groundAt,
       );
       this.scene.add(this.trains.root);
+    }
+    // Foule d'ambiance (rendu encré): un lieu sans `foule.json` n'en crée rien.
+    if (this.ink !== null && CrowdLayer.wanted(place)) {
+      this.crowd = new CrowdLayer(place, content, this.ink, this.groundAt);
+      this.scene.add(this.crowd.mesh);
     }
     if (RailVehicleLayer.wanted(place)) {
       this.vehicles = new RailVehicleLayer(
@@ -1292,6 +1310,8 @@ class Engine implements GameRenderer {
         this.tiled = null;
         this.trains?.dispose();
         this.trains = null;
+        this.crowd?.dispose();
+        this.crowd = null;
         this.vehicles?.dispose();
         this.vehicles = null;
         this.skittles?.dispose();
@@ -1496,6 +1516,15 @@ class Engine implements GameRenderer {
       // Dehors seulement: dans une pièce, rien du dehors n'est dessiné.
       this.trains.root.visible = room === null;
       if (room === null) this.trains.update(dt, world, subjects, this.toCamera);
+    }
+    if (this.crowd !== null) {
+      // Dehors seulement, comme les trains.
+      this.crowd.mesh.visible = room === null;
+      if (room === null) {
+        this.crowdPlayers[0] = this.characters.playerPosition(0);
+        this.crowdPlayers[1] = this.characters.playerPosition(1);
+        this.crowd.update(dt, world, this.held, this.crowdPlayers);
+      }
     }
     if (this.vehicles !== null && room === null)
       this.vehicles.occlude(dt, subjects, this.toCamera, this.vehicles.carrying(local));
@@ -1815,6 +1844,7 @@ class Engine implements GameRenderer {
       warm: this.ink?.warm() ?? true,
       tiles: this.tiled?.stats() ?? null,
       trains: this.trains?.stats ?? null,
+      crowd: this.crowd?.stats ?? null,
     };
   }
 
@@ -1835,6 +1865,8 @@ class Engine implements GameRenderer {
     this.tiled = null;
     this.trains?.dispose();
     this.trains = null;
+    this.crowd?.dispose();
+    this.crowd = null;
     this.vehicles?.dispose();
     this.vehicles = null;
     this.skittles?.dispose();

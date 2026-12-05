@@ -175,6 +175,12 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
     folder: 'lieux/<lieu>/lettres',
     inPlace: true,
   },
+  // Foule d'ambiance (ADR 0026, src/simulation/foule/): un fichier par lieu, couloirs et densités.
+  foule: {
+    files: [{ from: 'foule.jsonc', to: 'foule.json' }],
+    folder: 'lieux/<lieu>',
+    inPlace: true,
+  },
   // Petites demandes d'habitants (src/simulation/demandes/): les règles du lieu, puis une fiche par demande.
   'regles-de-demandes': {
     files: [{ from: 'regles-de-demandes.jsonc', to: 'demandes.json' }],
