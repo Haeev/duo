@@ -1,6 +1,6 @@
 /** Intentions de la pêche. Le joueur joue la touche et le combat chez lui, puis envoie le résultat. */
 import * as v from 'valibot';
-import { FiniteSchema, IdSchema } from '../../donnees/schemas/communs';
+import { FiniteSchema, IdSchema, TickSchema } from '../../donnees/schemas/communs';
 import { FISHING } from './reglages';
 
 export const FISHING_INTENTS = [
@@ -11,10 +11,21 @@ export const FISHING_INTENTS = [
     y: FiniteSchema,
     bait: v.exactOptional(IdSchema),
   }),
-  /** Pêche à deux, à la canne: la touche est enfoncée (`down`) ou relâchée. */
-  v.strictObject({ type: v.literal('fish_hold'), down: v.boolean() }),
+  /**
+   * Pêche à deux, à la canne: la touche est enfoncée (`down`) ou relâchée. `tick`: pas que
+   * l'écran du joueur montrait à l'appui (l'hôte juge le geste sur ce pas, `a-deux.ts`).
+   */
+  v.strictObject({
+    type: v.literal('fish_hold'),
+    down: v.boolean(),
+    tick: v.exactOptional(TickSchema),
+  }),
   /** Pêche à deux, à l'épuisette: plongée dans ce couloir (-1 gauche, 0 milieu, 1 droite). */
-  v.strictObject({ type: v.literal('fish_net'), lane: v.picklist([-1, 0, 1]) }),
+  v.strictObject({
+    type: v.literal('fish_net'),
+    lane: v.picklist([-1, 0, 1]),
+    tick: v.exactOptional(TickSchema),
+  }),
   /** Le poisson est ferré: le combat commence (le partenaire voit la canne pliée). */
   v.strictObject({ type: v.literal('fish_hooked') }),
   /**

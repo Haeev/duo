@@ -240,7 +240,8 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
       // À l'épuisette: gauche et droite d'un couloir à l'autre, action pour plonger.
       if (is('left')) netLane = netLane === 1 ? 0 : -1;
       else if (is('right')) netLane = netLane === -1 ? 0 : 1;
-      else if (is('act')) send({ type: 'fish_net', lane: netLane });
+      // Le pas que l'écran montre: l'hôte juge le plongeon sur la remontée vue ici.
+      else if (is('act')) send({ type: 'fish_net', lane: netLane, tick: world.tick });
       else return;
       raw.preventDefault();
       return;

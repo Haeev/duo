@@ -38,6 +38,13 @@ export const PairFightSchema = v.strictObject({
    */
   rodAid: v.exactOptional(v.pipe(FiniteSchema, v.minValue(1), v.maxValue(2))),
   netAid: v.exactOptional(v.pipe(FiniteSchema, v.minValue(1), v.maxValue(2))),
+  /**
+   * Gestes datés (`a-deux.ts`, hôte seulement). `judged`: pas du dernier plongeon raté; un
+   * plongeon montré avant ce pas visait une remontée déjà jugée et ne compte plus. `holdLag`:
+   * retard (pas) de l'écran de la canne à son dernier appui; ses élans se jugent d'autant plus tôt.
+   */
+  judged: v.exactOptional(TickSchema),
+  holdLag: v.exactOptional(v.pipe(IntSchema, v.minValue(0), v.maxValue(600))),
 });
 export type PairFight = v.InferOutput<typeof PairFightSchema>;
 
