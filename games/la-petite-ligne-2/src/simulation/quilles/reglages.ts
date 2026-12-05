@@ -27,6 +27,12 @@ export const SKITTLES = {
   /** Partie: portée du tonneau (m), invitation (s et m), délai de la première boule. */
   reach: 2.5,
   invite: { seconds: 6, radius: 6 },
+  /**
+   * Après la fin affichée de l'invitation, l'hôte attend encore ce délai (s) avant de lancer seul:
+   * l'écran de l'invité a du retard et compte ses 6 s depuis l'invitation reçue. Même ordre que
+   * `gestureMaxAgeSeconds` de la pêche. Le décompte affiché reste à 0.
+   */
+  inviteGraceSeconds: 1.5,
   /** S'éloigner de plus de ce rayon autour du milieu de la planche quitte la partie (m). */
   leaveRadius: 9,
   /** Après le lâcher, la boule roule et les quilles tombent: la boule suivante attend (s). */

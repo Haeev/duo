@@ -3,9 +3,8 @@
 // la hâte (`earlyThrowSeconds`), jamais le retard, et la boule se calcule sur l'angle, l'effet et
 // la force envoyés, pas sur l'instant. Un écran en retard ne fait que lâcher plus tard.
 // Le seul instant jugé contre l'invité est la fin de l'invitation (`invite.seconds`): il compte
-// ses secondes à partir de l'invitation reçue, en retard; s'il accepte au dernier moment de son
-// décompte, l'hôte a déjà lancé la partie seul. Le second test le constate (défaut connu, non
-// corrigé: plan dans le compte rendu du 2026-12-05).
+// ses secondes à partir de l'invitation reçue, en retard. L'hôte attend donc un délai de grâce
+// (`inviteGraceSeconds`) avant de lancer seul; une acceptation reçue pendant la grâce compte.
 // Pas à pas, sans banc: l'invité reçoit les événements `LAG` pas après l'hôte, et ses intentions
 // mettent `TRANSIT` pas à arriver.
 import { fileURLToPath } from 'node:url';
@@ -16,6 +15,7 @@ import { SIM_DT, SIM_HZ } from '../src/simulation/noyau/constantes';
 import { idleInput, type Intent } from '../src/simulation/noyau/entrees';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import { step, type AuthoredIntent, type Sim } from '../src/simulation/noyau/pas';
+import { SKITTLES } from '../src/simulation/quilles/reglages';
 import { createSkittlesTable } from '../src/simulation/quilles/table';
 import { plan } from '../outils/nouveau';
 import { contentWith, newSim } from './aides-l3';
@@ -23,8 +23,7 @@ import { contentWith, newSim } from './aides-l3';
 type Json = Record<string, unknown>;
 const TEMPLATE_DIR = fileURLToPath(new URL('../donnees/_gabarits/', import.meta.url));
 const GOOD = { aimTenths: 0, spin: 0, forceMilli: 700 } as const;
-/** Retard de l'écran de l'invité (1,1 s, le haut du relevé e2e sous charge) et trajet. */
-const LAG = Math.round(1.1 * SIM_HZ);
+/** Trajet des intentions de l'invité; son retard d'écran (0,5 à 1,1 s, relevé e2e sous charge) est un paramètre. */
 const TRANSIT = 3;
 
 /** Le jeu factice de `quilles.test.ts`: le gabarit tel quel et un tonneau dans la gare d'essai. */
@@ -70,13 +69,15 @@ interface Outcome {
   readonly balls: number;
   readonly started: Extract<GameEvent, { type: 'skittles_started' }> | undefined;
   readonly ended: boolean;
+  readonly startedTick: number;
 }
 
 /**
  * L'hôte lance une partie à deux et invite; l'invité accepte quand son décompte affiche `joinLeft`
  * secondes restantes. Chaque lanceur lâche la boule dès que son écran le permet.
  */
-function laggedMatch(joinLeft: number): Outcome {
+function laggedMatch(joinLeft: number, lagSeconds = 1.1, joinAtSeconds?: number): Outcome {
+  const LAG = Math.round(lagSeconds * SIM_HZ);
   const sim = fakeSim();
   const game = sim.content.places['essai-gare']?.games['quilles-essai'];
   if (game === undefined) throw new Error('jeu factice absent');
@@ -89,6 +90,7 @@ function laggedMatch(joinLeft: number): Outcome {
   let rolled = 0;
   let started: Outcome['started'];
   let ended = false;
+  let startedTick = -1;
   let intents: AuthoredIntent[] = [
     { player: 0, intent: { type: 'skittles_start', game: 'quilles-essai', pair: true } },
   ];
@@ -100,7 +102,10 @@ function laggedMatch(joinLeft: number): Outcome {
       tables[0]?.onEvent(event);
       delayed.push({ at: now + LAG, event });
       if (event.type === 'skittles_rolled') rolled += 1;
-      if (event.type === 'skittles_started') started = event;
+      if (event.type === 'skittles_started') {
+        started = event;
+        startedTick = now;
+      }
       if (event.type === 'skittles_ended') ended = true;
     }
     while (delayed[0] !== undefined && delayed[0].at <= now)
@@ -118,6 +123,10 @@ function laggedMatch(joinLeft: number): Outcome {
         joined = true;
         send({ type: 'skittles_join' });
       }
+      if (me === 1 && !joined && joinAtSeconds !== undefined && now >= joinAtSeconds * SIM_HZ) {
+        joined = true;
+        send({ type: 'skittles_join' });
+      }
       if (!table.active() || table.ball() >= game.balls) continue;
       if (!table.ready() || table.thrower() !== me || thrown[me] === table.ball()) continue;
       thrown[me] = table.ball();
@@ -130,7 +139,7 @@ function laggedMatch(joinLeft: number): Outcome {
       if (out !== undefined) intents.push({ player: 1, intent: out.intent });
     }
   }
-  return { sent, rolled, balls: game.balls, started, ended };
+  return { sent, rolled, balls: game.balls, started, ended, startedTick };
 }
 
 describe('quilles: écran de l’invité en retard sur l’hôte', () => {
@@ -142,8 +151,22 @@ describe('quilles: écran de l’invité en retard sur l’hôte', () => {
     expect(outcome.ended).toBe(true);
   });
 
-  it('invitation acceptée au dernier moment de son décompte: l’hôte a déjà lancé seul (défaut connu)', () => {
-    const outcome = laggedMatch(0.3);
+  it('invité en retard (0,5 à 1,1 s) qui accepte à 0,3 s affiché: la partie se joue à deux', () => {
+    for (const lag of [0.5, 0.8, 1.1]) {
+      const outcome = laggedMatch(0.3, lag);
+      expect(outcome.started?.players).toEqual([0, 1]);
+    }
+  });
+
+  it('sans acceptation, la partie seule démarre à la fin de la grâce', () => {
+    const outcome = laggedMatch(-1);
+    expect(outcome.started?.players).toEqual([0, null]);
+    const expected = Math.round((SKITTLES.invite.seconds + SKITTLES.inviteGraceSeconds) * SIM_HZ);
+    expect(Math.abs(outcome.startedTick - expected)).toBeLessThanOrEqual(2);
+  });
+
+  it('acceptation après la grâce: refusée, la partie est déjà seule', () => {
+    const outcome = laggedMatch(-1, 1.1, SKITTLES.invite.seconds + SKITTLES.inviteGraceSeconds + 0.5);
     expect(outcome.started?.players).toEqual([0, null]);
   });
 });

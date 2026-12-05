@@ -702,7 +702,9 @@ function step(sim: SimContext): void {
     return;
   }
   if (match.phase === 'inviting') {
-    if (sim.world.tick >= match.inviteUntil) begin(sim, match, game);
+    // Délai de grâce: une acceptation reçue pendant ce temps reste prise comme normale (join).
+    const grace = Math.round(SKITTLES.inviteGraceSeconds / SIM_DT);
+    if (sim.world.tick >= match.inviteUntil + grace) begin(sim, match, game);
     return;
   }
   // S'éloigner de la planche quitte la partie.
