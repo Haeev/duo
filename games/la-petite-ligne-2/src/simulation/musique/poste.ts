@@ -138,6 +138,7 @@ export type DeskView =
       readonly partner: (VoiceView & { readonly playing: boolean }) | null;
       /** Dernière frappe jugée, pour le mot qui s'efface. */
       readonly last: {
+        readonly index: number;
         readonly verdict: Verdict;
         readonly lane: number;
         readonly atMs: number;
@@ -204,7 +205,7 @@ type State =
       startAtMs: number;
       mine: { voice: VoiceId; game: Performance; timbre: string; cents: number; tune: TuneState };
       partner: Heard | null;
-      last: { verdict: Verdict; lane: number; atMs: number } | null;
+      last: { index: number; verdict: Verdict; lane: number; atMs: number } | null;
     }
   | {
       kind: 'result';
@@ -407,10 +408,13 @@ export function createDesk(options: DeskOptions): Desk {
           break;
         }
         if (state.kind !== 'book' && state.kind !== 'wait') break;
+        // Élargissement figé et annoncé par l'hôte; à défaut, lu ici (aide et besoins).
         const world = options.world();
-        const needs = world === null ? 1 : modifiersOf(content, world, me).minigame;
-        // Aide réglable du joueur (`simulation/aide/`): l'hôte la fige au même instant.
-        const assist = world === null ? 1 : assistFactor(world, me);
+        const scale =
+          event.scales?.[me] ??
+          (world === null
+            ? 1
+            : windowScaleOf(assistFactor(world, me), modifiersOf(content, world, me).minigame));
         state = {
           kind: 'play',
           target: event.target,
@@ -420,7 +424,7 @@ export function createDesk(options: DeskOptions): Desk {
           startAtMs: event.startAtMs,
           mine: {
             voice,
-            game: createPerformance(notesOf(score, voice), windowsOf(windowScaleOf(assist, needs))),
+            game: createPerformance(notesOf(score, voice), windowsOf(scale)),
             timbre: timbreOf(me),
             cents: centsOf(me),
             tune: tuneOf(me),
@@ -433,7 +437,14 @@ export function createDesk(options: DeskOptions): Desk {
         break;
       }
       case 'music_note': {
-        if (event.player === me) break;
+        if (event.player === me) {
+          // Le verdict de l'hôte fait foi: s'il diffère de celui d'ici, l'écran le reprend.
+          if (state.kind === 'play' && state.mine.game.confirm(event.index, event.verdict)) {
+            if (state.last?.index === event.index)
+              state.last = { ...state.last, verdict: event.verdict };
+          }
+          break;
+        }
         if (state.kind === 'play' && state.partner !== null)
           correct(state.partner, event.index, event.verdict);
         else if (state.kind === 'listen' && event.player === state.performer)
@@ -589,7 +600,7 @@ export function createDesk(options: DeskOptions): Desk {
       const hit = game.press(lane, airMs + MUSIC.sound.inputOffsetMs);
       if (hit === null) return null;
       const written = game.notes[hit.index];
-      state.last = { verdict: hit.verdict, lane, atMs: airMs };
+      state.last = { index: hit.index, verdict: hit.verdict, lane, atMs: airMs };
       sendHit(hit);
       if (written !== undefined && hit.verdict !== 'missed')
         sound.note({

@@ -4,7 +4,9 @@
 // de la répétition »; chacun joue sa voix sur les quatre touches A, S, D, F (positions de Q, S, D, F
 // d'un AZERTY), en regardant sa portée: la frappe part quand la note touche le curseur. À la fin,
 // chacun voit le mot de la fin, et les nombres de notes justes de l'autre sont les mêmes chez lui
-// que chez l'intéressé (l'hôte juge pour les deux).
+// que chez l'intéressé (l'hôte juge pour les deux). Ce que la portée a encré juste ou presque est
+// compté juste ou presque à la fin: l'écran et le décompte ne se contredisent pas, même quand la
+// machine d'essai (rendu logiciel) rame et que les pas de l'hôte prennent du retard.
 // Mise en place permise (dite ici): la sauvegarde « aubrune-musique » (un cornet par joueur, deux
 // airs appris, `fabrique-sauvegardes.prep.ts`) et les joueurs posés devant l'estrade.
 import { expect, test } from '@playwright/test';
@@ -48,9 +50,15 @@ async function sheetOf(side: Side): Promise<Sheet | null> {
 
 /**
  * Joue la voix de ce joueur: chaque note non encore jouée que le curseur va atteindre est frappée
- * quand il l'atteint (vitesse du curseur mesurée sur deux relevés), au clavier.
+ * quand il l'atteint (vitesse du curseur mesurée sur deux relevés), au clavier. `inked`: le
+ * dernier verdict que la portée a montré pour chaque note.
  */
-async function play(side: Side, over: () => boolean, hits: number[]): Promise<void> {
+async function play(
+  side: Side,
+  over: () => boolean,
+  hits: number[],
+  inked: Map<number, string>,
+): Promise<void> {
   await side.game().evaluate(() => {
     window.focus();
     document.body.focus();
@@ -66,6 +74,7 @@ async function play(side: Side, over: () => boolean, hits: number[]): Promise<vo
       await side.page.waitForTimeout(80);
       continue;
     }
+    for (const n of now.notes) if (n.v !== '') inked.set(n.i, n.v);
     const speed =
       prev !== null && now.cx > prev.cx && now.t > prev.t
         ? (now.cx - prev.cx) / (now.t - prev.t)
@@ -134,6 +143,8 @@ test('musique à deux: duo sur l’estrade, chacun joue sa voix, mot de la fin c
     const wall0 = Date.now();
     const hostHits: number[] = [];
     const guestHits: number[] = [];
+    const hostInk = new Map<number, string>();
+    const guestInk = new Map<number, string>();
     let ended = false;
     const resultShown = async (): Promise<boolean> =>
       (await uiText(host, '.lpl-mus-result')) !== '' &&
@@ -145,8 +156,8 @@ test('musique à deux: duo sur l’estrade, chacun joue sa voix, mot de la fin c
       }
     })();
     await Promise.all([
-      play(host, () => ended, hostHits),
-      play(guest, () => ended, guestHits),
+      play(host, () => ended, hostHits, hostInk),
+      play(guest, () => ended, guestHits, guestInk),
       watcher,
     ]);
     journal.log(
@@ -172,14 +183,32 @@ test('musique à deux: duo sur l’estrade, chacun joue sa voix, mot de la fin c
     journal.log(`comptes vus de l’invité: ${rowsGuest.join(' / ')}`);
     expect(rowsHost).toHaveLength(2);
     // Chaque voix a été jugée en entier: justes + presque + couacs + envolées = ses notes (le
-    // jugement de l'hôte fait foi, les chiffres de chacun viennent de lui). La justesse dépend de
-    // l'horloge de l'hôte, qui sur cette machine d'essai (rendu logiciel) retarde souvent de plus
-    // de 0,7 s sur l'écran: les notes frappées peuvent alors compter « envolées » (voir le rapport).
+    // jugement de l'hôte fait foi, les chiffres de chacun viennent de lui).
     const total = (row: string | undefined): number =>
       [...(row ?? '').matchAll(/(\d+) (?:justes?|presque|couacs?|envolées?)/g)].reduce(
         (sum, m) => sum + Number(m[1]),
         0,
       );
+    // Justesse: les notes que la portée a encrées justes ou presque (le verdict de l'hôte y est
+    // repris s'il diffère) comptent justes ou presque au décompte, qui en a au moins autant.
+    const good = (row: string | undefined): number =>
+      [...(row ?? '').matchAll(/(\d+) (?:justes?|presque)/g)].reduce(
+        (sum, m) => sum + Number(m[1]),
+        0,
+      );
+    const inkedGood = (inked: Map<number, string>): number =>
+      [...inked.values()].filter((v) => v === 'just' || v === 'early' || v === 'late').length;
+    journal.log(
+      `encrées justes ou presque: hôte ${String(inkedGood(hostInk))}, invité ${String(inkedGood(guestInk))}`,
+    );
+    expect(inkedGood(hostInk), 'des notes de l’hôte encrées justes').toBeGreaterThan(5);
+    expect(inkedGood(guestInk), 'des notes de l’invité encrées justes').toBeGreaterThan(5);
+    expect(good(rowsHost[0]), 'notes justes de l’hôte comptées').toBeGreaterThanOrEqual(
+      inkedGood(hostInk),
+    );
+    expect(good(rowsHost[1]), 'notes justes de l’invité comptées').toBeGreaterThanOrEqual(
+      inkedGood(guestInk),
+    );
     expect(total(rowsHost[0]), 'voix de l’hôte jugée en entier').toBeGreaterThan(hostHits.length);
     expect(total(rowsHost[1]), 'voix de l’invité jugée en entier').toBeGreaterThan(
       guestHits.length,

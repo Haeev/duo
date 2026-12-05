@@ -65,6 +65,10 @@ export function silentSound(sessionNow: () => number): StageSoundPort {
       startAt = spec.startAtMs;
     },
     airNow: () => (startAt === null ? null : sessionNow() - startAt),
+    // Une frappe est datée de son vrai instant (`KeyboardEvent.timeStamp`), même lue une image
+    // lente plus tard: le même instant que celui où l'écran montrait la note sur le curseur.
+    airAt: (timeStampMs) =>
+      startAt === null ? null : sessionNow() - (performance.now() - timeStampMs) - startAt,
     note: () => 0,
     sour: () => undefined,
     level: () => undefined,

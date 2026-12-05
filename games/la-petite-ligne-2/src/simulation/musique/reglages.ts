@@ -32,10 +32,14 @@ export interface MusicSettings {
   /** Distance (m) entre le joueur et l'endroit où il joue; au-delà, il s'arrête. */
   readonly reach: number;
   /**
-   * Tolérance de l'hôte sur l'instant d'une note annoncée par une machine, autour de sa propre
-   * horloge de l'air (ms): le réseau et le recalage des horloges y tiennent largement.
+   * Tolérance de l'hôte (ms), sur l'heure de session commune, celle que suivent l'écran et le son
+   * de chaque machine (jamais sur ses pas de simulation, qui retardent quand la machine rame).
+   * `early` et `late`: écart permis entre l'arrivée d'une note annoncée et l'instant où la machine
+   * dit l'avoir jouée (le réseau, deux images lentes et le recalage des horloges y tiennent).
+   * `start`: écart permis entre le premier temps proposé par le meneur et celui que l'hôte attend;
+   * au-delà, l'hôte impose le sien.
    */
-  readonly hostSlack: { readonly early: number; readonly late: number };
+  readonly hostSlack: { readonly early: number; readonly late: number; readonly start: number };
   /** Poids d'une note dans la justesse d'un joueur (de 0 à 1). */
   readonly weights: Readonly<Record<'just' | 'near' | 'false' | 'missed', number>>;
   /** Justesse à partir de laquelle le mot monte d'un cran (1, 2, 3). */
@@ -137,7 +141,7 @@ export const MUSIC: MusicSettings = {
   countIn: { beats: 4, minMs: 2400 },
   tailMs: 1200,
   reach: 3,
-  hostSlack: { early: 700, late: 1800 },
+  hostSlack: { early: 700, late: 1800, start: 1500 },
   weights: { just: 1, near: 0.8, false: 0.3, missed: 0 },
   ratings: [0.4, 0.65, 0.88],
   // Cahier 4.5: 3, 6 puis tous. Tant que le second lieu n'existe pas (le seul qui donnerait un
