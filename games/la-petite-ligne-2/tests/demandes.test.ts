@@ -11,7 +11,7 @@ import { requestKey } from '../src/simulation/demandes/reglages';
 import { openRequest, sceneCast, todaysRequest } from '../src/simulation/demandes/lecture';
 import { allowedSeasons } from '../src/simulation/demandes/valider';
 import type { Sim } from '../src/simulation/noyau/pas';
-import { recall } from '../src/simulation/regles/memoire';
+import { recall, remember } from '../src/simulation/regles/memoire';
 import { addItem, countItem } from '../src/simulation/sac/inventaire';
 import { plan } from '../outils/nouveau';
 import { act, contentWith, contextOf, wait } from './aides-l3';
@@ -250,6 +250,71 @@ describe("l'histoire passe avant les demandes", () => {
     clearStory(sim);
     wait(sim, 1.1);
     expect(recall(sim.world, requestKey(AUBRUNE, 'etat'))?.v).toBe('open');
+  });
+});
+
+describe("une scène jouée une fois n'escamote pas la demande", () => {
+  /** Colette a une demande ouverte et une scène `once` par joueur, plus prioritaire. */
+  function withArrival(): Content {
+    return contentWith((files) => {
+      aubrune(files);
+      for (const path of Object.keys(files))
+        if (path.startsWith('lieux/aubrune/demandes/')) Reflect.deleteProperty(files, path);
+      const rules = files['lieux/aubrune/demandes.json'] as Json;
+      files['lieux/aubrune/demandes.json'] = { ...rules, chance: 1, firstDay: 1 };
+      files['lieux/aubrune/demandes/factice.json'] = {
+        schema: 1,
+        id: 'factice',
+        villager: 'colette',
+        title: 'Une pomme factice',
+        item: 'pomme',
+        count: 1,
+        when: [],
+        ask: ['Une pomme, vite.'],
+        emote: null,
+        thanks: 'Merci.',
+        reward: { money: 100, items: [], bond: 4 },
+        pourquoi: 'Demande de test.',
+      };
+      files['lieux/aubrune/dialogues/colette-arrivee-test.json'] = {
+        schema: 1,
+        id: 'colette-arrivee-test',
+        villager: 'colette',
+        priority: 90,
+        when: [],
+        once: 'player',
+        start: 'n1',
+        nodes: {
+          n1: { kind: 'line', speaker: 'colette', text: 'Bonjour.', emote: null, next: null },
+        },
+      };
+    });
+  }
+
+  it('la conversation enchaîne sur la demande, une seule fois, pour chaque joueur', () => {
+    const sim = simAt(withArrival(), 7, 4);
+    const lineOf = (): string | undefined => sim.world.players[0].talk?.dialogue;
+    expect(startTalk(contextOf(sim), 0, 'colette')).toBe(true);
+    expect(lineOf()).toBe('colette-arrivee-test');
+    act(sim, 0, { type: 'talk_next' });
+    // Pas de fermeture: la demande suit dans la même conversation.
+    expect(lineOf()).toBe('demande-factice');
+    act(sim, 0, { type: 'talk_next' });
+    expect(talkView(sim.content, sim.world, 0)?.options.map((o) => o.id)).toEqual(['plus-tard']);
+    act(sim, 0, { type: 'talk_choose', option: 'plus-tard' });
+    expect(sim.world.players[0].talk).toBeNull();
+    // La scène ne se rejoue pas: la prochaine conversation porte directement la demande.
+    expect(pickDialogue(sim, 0, 'colette')?.id).toBe('demande-factice');
+    // L'autre joueur a sa propre scène, puis la demande.
+    expect(pickDialogue(sim, 1, 'colette')?.id).toBe('colette-arrivee-test');
+  });
+
+  it('sans demande ouverte, la scène se ferme comme avant', () => {
+    const sim = simAt(withArrival(), 7, 4);
+    remember(contextOf(sim), requestKey(AUBRUNE, 'etat'), 'done', 'duo');
+    expect(startTalk(contextOf(sim), 0, 'colette')).toBe(true);
+    act(sim, 0, { type: 'talk_next' });
+    expect(sim.world.players[0].talk).toBeNull();
   });
 });
 
