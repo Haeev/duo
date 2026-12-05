@@ -121,6 +121,9 @@ describe.skipIf(!hasPython)('CA-13: refonte_besoins_economie.py contre le cahier
   // par CA-13 garde l'ancien rythme: cuisine 11/7/6 (cahier 6/6/6), chambre 26/16/12
   // (cahier 12/11/11), troisième pièce 47/28/21 (cahier 22/18/18), étage 83/51/37 (cahier 39/31/31).
   // Soit le script est mis à jour, soit le critère nomme `economie_aubrune.py` pour ces lignes.
+  // Mise à jour du script bloquée le 2026-12-05: `economie_aubrune.py` ne se lance plus (pièce
+  // `salle-d-eau` absente de sa table d'ouverture) et, sans cette pièce, il sort 6/13/22/39 (tranquille)
+  // et 6/11/19/32 (médian, appliqué), pas les valeurs du cahier: les données ont dérivé depuis.
   it.fails('4.6: les quatre lignes de la maison sortent du script aux jours du tableau (écart connu)', () => {
     const { script, cahier } = jours(['Cuisine', 'Chambre', 'Troisième pièce', 'Étage']);
     expect(script).toEqual(cahier);
