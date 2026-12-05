@@ -45,10 +45,20 @@ const PlanSchema = v.looseObject({
       y: Num,
       obstacle: v.string(),
       leve: v.string(),
-      modele: v.string(),
+      modele: v.nullable(v.string()),
       modele_ouvert: v.optional(v.nullable(v.string())),
       emprise: v.looseObject({ largeur: Num, profondeur: Num }),
       pied: v.optional(v.picklist(['limite', 'plan'])),
+      pieds: v.optional(
+        v.array(
+          v.looseObject({
+            arete: v.tuple([v.string(), v.string()]),
+            modele: v.optional(v.string()),
+            modele_ouvert: v.optional(v.nullable(v.string())),
+            emprise: v.optional(v.looseObject({ largeur: Num, profondeur: Num })),
+          }),
+        ),
+      ),
     }),
   ),
   ouvrages: v.array(v.looseObject({ id: v.string(), nature: v.string(), x: Num, y: Num, r: Num })),
@@ -285,6 +295,8 @@ export interface LockSite {
   readonly rotation: 0 | 1 | 2 | 3;
   /** Axe de la carte en travers du passage (celui de la largeur de l'emprise). */
   readonly across: 'x' | 'y';
+  /** Rang dans `pieds` du verrou du pied qui surcharge modèle et emprise, -1: aucun. */
+  readonly pied?: number;
 }
 
 /** Cap du modèle dont la façade regarde vers (`ux`, `uy`) (repère de la carte, y au sud). */
@@ -326,7 +338,8 @@ function siteAgainst(
  * Où chaque verrou pose son obstacle. `limite`: à chaque passage d'un acte à l'autre le long de
  * ses arêtes (le portail et le portillon du moulin en font deux); `plan`: centré sur le point du
  * verrou, dans l'axe de l'arête verrouillée la plus proche. Sans passage trouvé, au point du verrou.
- * L'emprise est celle de l'obstacle (`emprise` du plan): fermé, on bute contre ce qu'on voit.
+ * L'emprise est celle de l'obstacle (`emprise` du plan, ou celle du pied posé sur cette arête
+ * dans `pieds`): fermé, on bute contre ce qu'on voit.
  */
 function lockSites(
   plan: Plan,
@@ -336,15 +349,23 @@ function lockSites(
 ): LockSite[] {
   const lock = plan.verrous[id];
   if (lock === undefined) return [];
-  const { largeur, profondeur } = lock.emprise;
   const edges = plan.aretes.filter((e) => e.verrou === id);
   const sites: LockSite[] = [];
-  const near = (x: number, y: number): boolean =>
-    sites.some((s) => Math.hypot(s.x - x, s.y - y) < Math.max(largeur, profondeur));
+  // Le pied posé sur une arête peut avoir son modèle et son emprise (`pieds` du verrou).
+  const piedOf = (e: { a: string; b: string }): number =>
+    (lock.pieds ?? []).findIndex(
+      (p) =>
+        (p.arete[0] === e.a && p.arete[1] === e.b) || (p.arete[0] === e.b && p.arete[1] === e.a),
+    );
+  const empriseOf = (pied: number): { largeur: number; profondeur: number } =>
+    lock.pieds?.[pied]?.emprise ?? lock.emprise;
+  const near = (x: number, y: number, size: number): boolean =>
+    sites.some((s) => Math.hypot(s.x - x, s.y - y) < size);
   // Centré sur le point du verrou ramené sur l'arête verrouillée la plus proche (le milieu du
   // passage), dans son axe: un ouvrage entier (`plan`), ou un verrou entre deux cases du même acte.
   const centred = (): LockSite => {
-    let best: { ux: number; uy: number; x: number; y: number; d: number } | null = null;
+    let best: { ux: number; uy: number; x: number; y: number; d: number; pied: number } | null =
+      null;
     for (const e of edges) {
       const [ax, ay] = nodeAt(e.a);
       const [bx, by] = nodeAt(e.b);
@@ -360,12 +381,21 @@ function lockSites(
       // Façade vers le nœud du plus petit acte (le côté d'où l'on arrive); à égalité, vers `a`.
       const sign = actAt(ax, ay) <= actAt(bx, by) ? -1 : 1;
       if (best === null || d < best.d)
-        best = { ux: (sign * (bx - ax)) / len, uy: (sign * (by - ay)) / len, x, y, d };
+        best = {
+          ux: (sign * (bx - ax)) / len,
+          uy: (sign * (by - ay)) / len,
+          x,
+          y,
+          d,
+          pied: piedOf(e),
+        };
     }
     const ux = best?.ux ?? 0;
     const uy = best?.uy ?? 1;
     const cx = best?.x ?? lock.x;
     const cy = best?.y ?? lock.y;
+    const pied = best?.pied ?? -1;
+    const { largeur, profondeur } = empriseOf(pied);
     const alongX = Math.abs(ux) >= Math.abs(uy);
     const w = Math.ceil(largeur - 1e-6);
     const d = Math.ceil(profondeur - 1e-6);
@@ -378,6 +408,7 @@ function lockSites(
       y: rect.y + rect.h / 2,
       ...yawFacing(-ux, -uy),
       across: alongX ? 'y' : 'x',
+      ...(pied < 0 ? {} : { pied }),
     };
   };
   if (lock.pied === 'plan') return [centred()];
@@ -386,6 +417,8 @@ function lockSites(
     const [bx, by] = nodeAt(e.b);
     const len = Math.hypot(bx - ax, by - ay);
     if (len === 0) continue;
+    const pied = piedOf(e);
+    const { largeur, profondeur } = empriseOf(pied);
     const steps = Math.ceil(len * 4);
     for (let k = 1; k <= steps; k++) {
       const t0 = (k - 1) / steps;
@@ -409,11 +442,18 @@ function lockSites(
         largeur,
         profondeur,
       );
-      if (!near(site.x, site.y)) sites.push(site);
+      if (!near(site.x, site.y, Math.max(largeur, profondeur)))
+        sites.push(pied < 0 ? site : { ...site, pied });
     }
   }
   if (sites.length === 0) sites.push(centred());
   return sites;
+}
+
+/** Restes d'un obstacle levé: `<modele>-open` par défaut, rien pour un obstacle sans modèle. */
+function openModel(model: string | null, open: string | null | undefined): string | null {
+  if (model === null) return null;
+  return open === undefined ? `${model}-open` : open;
 }
 
 /** Largeur d'un tronçon d'obstacle (m): celle de la fiche `obstacle-de-verrou` (2 x 1). */
@@ -660,19 +700,29 @@ export function planToMap(
       opens: [{ type: 'remembered', key: `${options.place}.verrou.${gameId(id)}`, equals: true }],
       note: `${lock.obstacle}. Levé: ${lock.leve}`.slice(0, 400),
       // Ce que le rendu montre: modèle fermé, modèle levé, et un pied par emprise, porté par le
-      // premier objet de ce pied.
+      // premier objet de ce pied, avec ses tronçons. Un pied décrit dans `pieds` a son modèle.
+      // Sans modèle (`null`), l'obstacle est le sol: rien ne reste à montrer une fois levé.
       look: {
         model: lock.modele,
-        open: lock.modele_ouvert === undefined ? `${lock.modele}-open` : lock.modele_ouvert,
-        sites: sites.map((s, i) => ({
-          object: pieces.find((p) => p.site === i)?.id ?? '',
-          x: s.x,
-          y: s.y,
-          yaw: s.yaw,
-          rotation: s.rotation,
-          width: s.across === 'x' ? s.rect.w : s.rect.h,
-          depth: s.across === 'x' ? s.rect.h : s.rect.w,
-        })),
+        open: openModel(lock.modele, lock.modele_ouvert),
+        sites: sites.map((s, i) => {
+          const pied = s.pied === undefined ? undefined : lock.pieds?.[s.pied];
+          const model = pied?.modele;
+          return {
+            object: pieces.find((p) => p.site === i)?.id ?? '',
+            pieces: pieces.filter((p) => p.site === i).map((p) => p.id),
+            x: s.x,
+            y: s.y,
+            yaw: s.yaw,
+            rotation: s.rotation,
+            width: s.across === 'x' ? s.rect.w : s.rect.h,
+            depth: s.across === 'x' ? s.rect.h : s.rect.w,
+            ...(model === undefined ? {} : { model }),
+            ...(pied === undefined || (model === undefined && pied.modele_ouvert === undefined)
+              ? {}
+              : { open: openModel(model ?? lock.modele, pied.modele_ouvert) }),
+          };
+        }),
       },
     };
   }

@@ -59,6 +59,9 @@ describe('décors livrés', () => {
       'aubrune-recoltes.glb',
       'aubrune-salle-d-eau.glb',
       'aubrune-trains.glb',
+      // Arrivé le 2026-12-05 (commit 04bd6634): les obstacles des verrous d'histoire, fermés et
+      // levés. Seul fichier de plus; aucun n'est parti.
+      'aubrune-verrous.glb',
     ]);
   });
 

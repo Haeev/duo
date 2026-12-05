@@ -59,7 +59,7 @@ const PlanLu = v.looseObject({
       acte: Num,
       sens: v.optional(v.string()),
       obstacle: v.string(),
-      modele: v.string(),
+      modele: v.nullable(v.string()),
       modele_ouvert: v.optional(v.nullable(v.string())),
       sous: v.optional(v.string()),
       pas_encore: v.string(),
@@ -288,7 +288,8 @@ export function assembler(
   // à ce que le modèle ne montre pas (l'eau vive du gué emporté, le vide sous les poutres). Seule
   // la nature du sol change, comme pour le tablier. Tant que le modèle fermé ou celui des restes
   // attend l'artiste, le tablier reste: la barrière de repli le barre, et une fois levé on
-  // marche sur un tablier dessiné, pas sur l'eau.
+  // marche sur un tablier dessiné, pas sur l'eau. Un verrou sans modèle (le gué emporté) n'a
+  // rien à attendre: sa nature (`gue-emporte`) dessine elle-même la brèche, et la refermera.
   const livre = (modele: string | null): boolean =>
     modele !== null && (ctx.decors === undefined || ctx.decors.has(modele));
   const tabliers = new Set(
@@ -298,9 +299,13 @@ export function assembler(
     ].filter((c) => c >= 0),
   );
   for (const [id, verrou] of Object.entries(plan.verrous)) {
-    const ouvert =
-      verrou.modele_ouvert === undefined ? `${verrou.modele}-open` : verrou.modele_ouvert;
-    if (verrou.sous === undefined || !livre(verrou.modele) || !livre(ouvert)) continue;
+    if (verrou.sous === undefined) continue;
+    // Sans modèle (`modele: null`), l'obstacle est le sol lui-même: sa nature se pose toujours.
+    if (verrou.modele !== null) {
+      const ouvert =
+        verrou.modele_ouvert === undefined ? `${verrou.modele}-open` : verrou.modele_ouvert;
+      if (!livre(verrou.modele) || !livre(ouvert)) continue;
+    }
     const sous = code(idJeu(verrou.sous));
     for (const r of carte.locks[idJeu(id)]?.rects ?? [])
       for (let y = Math.max(0, r.y); y < Math.min(H, r.y + r.h); y++)

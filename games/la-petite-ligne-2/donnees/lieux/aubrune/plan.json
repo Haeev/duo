@@ -439,7 +439,7 @@
       "impasse": "la vanne et le déversoir: on y règle le niveau du bief (suite de la Baronne), on y pêche, on y fait des ricochets"
     },
     "mc": { "x": 138, "y": 113, "zone": "M" },
-    "me": { "x": 144, "y": 117, "zone": "M" },
+    "me": { "x": 143.5, "y": 117, "zone": "M" },
     "gu_n": { "x": 182.5, "y": 130, "zone": "B" },
     "gu_s": { "x": 182.5, "y": 140, "zone": "F" },
     "f1": { "x": 182.5, "y": 150, "zone": "F" },
@@ -498,7 +498,7 @@
     },
     "tw6": { "x": 80, "y": 97.5, "zone": "V" },
     "i5": { "x": 78, "y": 141, "zone": "R" },
-    "mp": { "x": 144, "y": 126.9, "zone": "R" },
+    "mp": { "x": 143.5, "y": 126.5, "zone": "R" },
     "jo": {
       "x": 165.2,
       "y": 119.4,
@@ -729,7 +729,7 @@
       "obstacle": "le gué emporté par la dernière crue (trois dalles manquent)",
       "leve": "Paulin Delmas remet les dalles en arrivant par le train (acte 3)",
       "objet": "dalles manquantes",
-      "modele": "ford-stones-missing",
+      "modele": null,
       "emprise": { "largeur": 5, "profondeur": 7 },
       "pied": "plan",
       "sous": "gue-emporte",
@@ -744,6 +744,15 @@
       "objet": "portail cadenassé",
       "modele": "gate-padlocked",
       "emprise": { "largeur": 4, "profondeur": 1 },
+      "pieds": [
+        {
+          "arete": ["me", "mp"],
+          "modele": "wicket-mill",
+          "modele_ouvert": "wicket-mill-open",
+          "emprise": { "largeur": 3, "profondeur": 1 },
+          "raison": "le portillon de la berge (2 m) dans le passage de 2,4 m entre le mur du moulin et la haie, pas le portail de 4 m de la cour; trois cases (x 142 à 144) centrées sur le chemin en x 143,5 (level designer)"
+        }
+      ],
       "pas_encore": "Le portail du moulin est cadenassé. Pas encore: la clé est partie avec le meunier."
     },
     "V5": {
@@ -2814,7 +2823,7 @@
       ],
       "retour": [],
       "guidage": "les traces de farine au sol font le fil; la piste finit au centre, il n'y a pas de retour à faire",
-      "aller_m": 220.5,
+      "aller_m": 220.4,
       "aller_noeuds": [
         "fc",
         "f1",
@@ -3001,7 +3010,7 @@
     "pire_m": 28,
     "pire_arete": ["trav", "pne"],
     "moyenne_m": 7,
-    "longueur_reseau_m": 2144,
+    "longueur_reseau_m": 2143,
     "points": 96,
     "metres_par_point": 22.3
   },

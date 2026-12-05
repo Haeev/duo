@@ -195,16 +195,22 @@ export const LockSchema = v.strictObject({
    * celui des restes une fois levé (`null`: rien), et un pied par emprise (centre au sol, cap
    * `yaw` du chemin en radians: axe long du modèle en travers du passage, façade vers le côté
    * ouvert). Le rendu pose le modèle au quart de tour `rotation`, celui de l'emprise.
-   * Absent: les objets de la carte se dessinent seuls, sans transition.
+   * Absent: les objets de la carte se dessinent seuls, sans transition. `model` à `null`:
+   * l'obstacle est le sol de son emprise (le gué à la brèche, `relief.ts`), rien ne s'y pose.
+   * Un pied peut avoir son propre modèle et ses restes (`model`, `open`; absents: ceux du verrou)
+   * et nomme ses tronçons (`pieces`; absent: tous les objets du verrou).
    */
   look: v.exactOptional(
     v.strictObject({
-      model: IdSchema,
+      model: v.nullable(IdSchema),
       open: v.nullable(IdSchema),
       sites: v.pipe(
         v.array(
           v.strictObject({
             object: IdSchema,
+            pieces: v.exactOptional(v.pipe(v.array(IdSchema), v.minLength(1), v.maxLength(32))),
+            model: v.exactOptional(IdSchema),
+            open: v.exactOptional(v.nullable(IdSchema)),
             x: FiniteSchema,
             y: FiniteSchema,
             yaw: FiniteSchema,

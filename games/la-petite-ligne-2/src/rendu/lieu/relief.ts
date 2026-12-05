@@ -127,7 +127,7 @@ function check(name: string, profile: ReliefProfile): void {
       !(
         scatter.shrink >= 0 &&
         scatter.shrink <= 0.6 &&
-        // 1: aucune pierre, le fond nu sous l'eau (sous l'obstacle d'un verrou, `gue-emporte`).
+        // 1: aucune planche, l'eau sous les poutres (sous l'obstacle d'un verrou, `passerelle-nue`).
         ((scatter.missing >= 0 && scatter.missing < 0.2) || scatter.missing === 1)
       )
     )
@@ -138,6 +138,14 @@ function check(name: string, profile: ReliefProfile): void {
     if (profile.kerb !== undefined && (1 - 2 * profile.kerb.width) / paving.rows < 0.08)
       fail('rangs de dalles trop étroits entre les bordures');
   }
+  if (
+    profile.breach !== undefined &&
+    (paving === undefined ||
+      !Number.isInteger(profile.breach) ||
+      profile.breach < 1 ||
+      profile.breach > 8)
+  )
+    fail('brèche (`breach`): de 1 à 8 rangs, sur un dallage');
   if (profile.kerb !== undefined && !(profile.kerb.width > 0 && profile.kerb.width < 0.5))
     fail('largeur de bordure hors bornes');
   const furrows = profile.furrows;
@@ -189,6 +197,63 @@ function roughOutline(
   return [a, b, c, d, e, f, g, h];
 }
 
+/**
+ * Cases de brèche d'un profil à brèche (`breach`): les rangs du milieu de l'ouvrage, en travers
+ * de son grand axe (le gué se traverse dans sa longueur: la brèche le coupe d'un bord à l'autre).
+ * L'ouvrage: cases voisines du même dallage (le gué entier, cases levées comprises), pour que
+ * la brèche tombe au milieu du gué et pas seulement de l'emprise du verrou.
+ */
+function breachCells(
+  kinds: Uint8Array,
+  profiles: readonly ReliefProfile[],
+  width: number,
+  height: number,
+): Uint8Array {
+  const out = new Uint8Array(width * height);
+  if (!profiles.some((p) => p.breach !== undefined)) return out;
+  const seen = new Uint8Array(width * height);
+  for (let start = 0; start < width * height; start++) {
+    const rows = profiles[kinds[start] ?? 0]?.breach;
+    if (rows === undefined || seen[start] === 1) continue;
+    const paving = profiles[kinds[start] ?? 0]?.paving;
+    const part = [start];
+    seen[start] = 1;
+    let x0 = width;
+    let y0 = height;
+    let x1 = -1;
+    let y1 = -1;
+    // Le tableau grandit pendant le parcours: l'itérateur suit sa longueur (parcours en largeur).
+    for (const i of part) {
+      const x = i % width;
+      const y = (i - x) / width;
+      x0 = Math.min(x0, x);
+      y0 = Math.min(y0, y);
+      x1 = Math.max(x1, x);
+      y1 = Math.max(y1, y);
+      for (const j of [x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1, i - width, i + width])
+        if (
+          j >= 0 &&
+          j < width * height &&
+          seen[j] === 0 &&
+          profiles[kinds[j] ?? 0]?.paving === paving
+        ) {
+          seen[j] = 1;
+          part.push(j);
+        }
+    }
+    const alongY = y1 - y0 >= x1 - x0;
+    const length = alongY ? y1 - y0 + 1 : x1 - x0 + 1;
+    const from = (alongY ? y0 : x0) + Math.floor((length - Math.min(rows, length)) / 2);
+    for (const i of part) {
+      const x = i % width;
+      const at = alongY ? (i - x) / width : x;
+      const own = profiles[kinds[i] ?? 0]?.breach !== undefined;
+      if (own && at >= from && at < from + rows) out[i] = 1;
+    }
+  }
+  return out;
+}
+
 /** Rotation la plus forte d'une pierre brute sur elle-même (radians, environ 14 degrés). */
 const ROUGH_TURN = 0.25;
 
@@ -232,6 +297,11 @@ export class Relief {
   private readonly spans: readonly { span: number; weight: number }[];
   /** `joins[a * n + b]`: le sol souple de profil a rejoint de plain-pied le sol rigide de profil b. */
   private joins = new Uint8Array(0);
+  /**
+   * Brèche d'un dallage (`breach` du profil, le gué emporté): 1 sur une case dont les pierres
+   * manquent, 2 si la brèche est refermée (verrou levé, `openBreach`), 0 ailleurs.
+   */
+  private readonly breach: Uint8Array;
 
   constructor(
     field: GroundField,
@@ -298,6 +368,7 @@ export class Relief {
     this.lookOf = lookOf;
     this.kinds = new Uint8Array(n);
     for (let i = 0; i < n; i++) this.kinds[i] = profileOfName[lookOf[i] ?? 0] ?? 0;
+    this.breach = breachCells(this.kinds, distinct, this.width, this.height);
 
     // Un bâtiment garde son assise: toute son emprise prend le profil des bâtiments, quelle que
     // soit la nature que la carte a peinte dessous.
@@ -490,6 +561,36 @@ export class Relief {
     return cx < 0 || cy < 0 || cx >= this.width || cy >= this.height
       ? -1
       : (this.kinds[cy * this.width + cx] ?? 0);
+  }
+
+  /**
+   * Referme (`open` vrai: le verrou est levé, les pierres sont remises) ou rouvre la brèche des
+   * cases de `rects` (les emprises d'un verrou). Vrai si une case a changé: les tuiles qui les
+   * couvrent sont à refaire.
+   */
+  openBreach(
+    rects: readonly {
+      readonly x: number;
+      readonly y: number;
+      readonly w: number;
+      readonly h: number;
+    }[],
+    open: boolean,
+  ): boolean {
+    let changed = false;
+    for (const r of rects)
+      for (let y = Math.max(0, r.y); y < Math.min(this.height, r.y + r.h); y++)
+        for (let x = Math.max(0, r.x); x < Math.min(this.width, r.x + r.w); x++) {
+          const i = y * this.width + x;
+          const was = this.breach[i] ?? 0;
+          if (was === 0) continue;
+          const now = open ? 2 : 1;
+          if (was !== now) {
+            this.breach[i] = now;
+            changed = true;
+          }
+        }
+    return changed;
   }
 
   profileAt(cx: number, cy: number): ReliefProfile | null {
@@ -906,12 +1007,25 @@ export class Relief {
         // Rangs égaux entre les bordures: aucun rang réduit à un liseré contre la pierre.
         const top = cy + (north ? kerb : 0);
         const pitch = (cy + 1 - (south ? kerb : 0) - top) / paving.rows;
+        const laid = out.length;
         for (let r = 0; r < paving.rows; r++) {
           const za = top + r * pitch;
           const zb = top + (r + 1) * pitch;
           const span = { xa, xb, za, zb, from: rect.x0, to: rect.x1 };
           this.rowSlabs(profile.level, paving, cy * paving.rows + r, span, out);
         }
+        // Brèche ouverte (le gué emporté): les pierres dont le milieu y tombe ne sont pas posées.
+        // Les autres gardent leur place et leur forme: refermée, la brèche rend le gué entier.
+        let kept = laid;
+        for (let k = laid; k < out.length; k++) {
+          const slab = out[k];
+          if (slab === undefined) continue;
+          const bx = Math.floor((slab.x0 + slab.x1) / 2);
+          const by = Math.floor((slab.z0 + slab.z1) / 2);
+          if (this.breach[by * this.width + bx] === 1) continue;
+          out[kept++] = slab;
+        }
+        out.length = kept;
         cx = end;
       }
     }

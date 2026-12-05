@@ -109,6 +109,12 @@ export interface ReliefProfile {
    */
   readonly joins?: readonly string[];
   readonly paving?: PavingProfile;
+  /**
+   * Dallage: rangs de cases vidés de leurs pierres au milieu de chaque étendue de cette nature,
+   * en travers de son grand axe (le gué emporté), tant que le verrou qui la couvre est fermé
+   * (`Relief.openBreach`). De 1 à 8.
+   */
+  readonly breach?: number;
   readonly kerb?: KerbProfile;
   /**
    * Souple: sillons en vrai relief (un labour). `height`: demi-écart entre crête et creux (m);
@@ -167,6 +173,29 @@ const BUILT: ReliefProfile = {
   pourquoi: 'sol posé par l’homme: plat, au niveau des seuils',
   level: 0,
   edge: 'rigide',
+};
+
+/** Le gué de dalles et son appareil, partagés avec le gué emporté (`gue-emporte`). */
+const FORD: ReliefProfile = {
+  pourquoi:
+    'gué de dalles: de grosses pierres plates et brutes posées au fond de la rivière, leur dessus 4 cm au-dessus de l’eau, l’eau passe entre elles; on y marche de pierre en pierre. Posées une à une (revue n° 2 du 2026-12-04, défaut N13): de 0,4 à 0,9 m, rangs décalés, quelques manques, tons variés',
+  level: -0.26,
+  edge: 'rigide',
+  paving: {
+    length: 0.78,
+    jitter: 0.22,
+    rows: 1,
+    stroke: 0.9,
+    layer: 'face',
+    joint: 0.09,
+    depth: 0.22,
+    uneven: 0.012,
+    tone: 0.28,
+    chamfer: 0.035,
+    rough: 0.13,
+    scatter: { shrink: 0.45, missing: 0.035 },
+    open: true,
+  },
 };
 
 /**
@@ -329,51 +358,16 @@ export const RELIEF_SETTINGS = {
       edge: 'rigide',
       apron: 0.7,
     },
-    gue: {
-      pourquoi:
-        'gué de dalles: de grosses pierres plates et brutes posées au fond de la rivière, leur dessus 4 cm au-dessus de l’eau, l’eau passe entre elles; on y marche de pierre en pierre. Posées une à une (revue n° 2 du 2026-12-04, défaut N13): de 0,4 à 0,9 m, rangs décalés, quelques manques, tons variés',
-      level: -0.26,
-      edge: 'rigide',
-      paving: {
-        length: 0.78,
-        jitter: 0.22,
-        rows: 1,
-        stroke: 0.9,
-        layer: 'face',
-        joint: 0.09,
-        depth: 0.22,
-        uneven: 0.012,
-        tone: 0.28,
-        chamfer: 0.035,
-        rough: 0.13,
-        scatter: { shrink: 0.45, missing: 0.035 },
-        open: true,
-      },
-    },
-    // Sous l'obstacle d'un verrou posé sur un ouvrage (`sous` du verrou, dehors/chemins.json): le
-    // modèle du verrou montre ce qui manque (fermé) ou ce qui a été remis (levé); le sol, lui, ne
-    // dessine plus le tablier. Le niveau reste celui du tablier: une fois levé, on marche à la
-    // hauteur de ce que le modèle remet.
+    gue: FORD,
+    // Sous le verrou V3 (`sous` du verrou, dehors/chemins.json, sans modèle): c'est le même gué,
+    // mêmes pierres au même endroit (le dallage est le même objet, ses rangs continuent d'une
+    // nature à l'autre), avec une brèche franche tant que le verrou est fermé. Levé, les pierres
+    // reviennent (`Relief.openBreach`): c'est le gué (nature `gue`), il n'y en a qu'un à l'image.
     'gue-emporte': {
+      ...FORD,
       pourquoi:
-        'les dalles du gué emportées par la crue (verrou V3): le fond nu sous l’eau vive, au niveau du lit; on y remarche sur les dalles remises par le modèle levé, au niveau du gué',
-      level: -0.26,
-      edge: 'rigide',
-      paving: {
-        length: 0.78,
-        jitter: 0.22,
-        rows: 1,
-        stroke: 0.9,
-        layer: 'face',
-        joint: 0.09,
-        depth: 0.36,
-        uneven: 0.012,
-        tone: 0.28,
-        chamfer: 0.035,
-        rough: 0.13,
-        scatter: { shrink: 0.45, missing: 1 },
-        open: true,
-      },
+        'le gué après la crue (verrou V3, revue visuelle 7, N18): les mêmes pierres, mais trois rangs du milieu emportés, d’une rive de l’ouvrage à l’autre: trois mètres d’eau vive qu’on ne saute pas; la levée les remet',
+      breach: 3,
     },
     'passerelle-nue': {
       pourquoi:

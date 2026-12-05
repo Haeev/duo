@@ -93,6 +93,7 @@ import { type ModelSource, PlaceScene } from './lieu/lieu';
 import { ChimneySmoke, smokeSources } from './lieu/fumees';
 import { ShopSlateLayer } from './lieu/ardoises-dessin';
 import { buildingStates, mapSignature, mapStates } from './lieu/presents';
+import { openGroundLocks } from './lieu/verrous';
 import { LockTransitions } from './lieu/verrous-transition';
 import {
   fenceVolumes,
@@ -1347,6 +1348,8 @@ class Engine implements GameRenderer {
         this.lockFx.after(place);
         // Bâtiments à états (volets clos d'une maison vide...): même lecture de la progression.
         this.tiled?.setBuildingStates(buildingStates(look, placeContent));
+        // Obstacle qui est le sol (le gué emporté): sa brèche se referme quand le verrou se lève.
+        this.tiled?.setOpenLocks(openGroundLocks(look, placeContent));
         this.smoke?.refresh();
       }
       place.setDynamic([

@@ -3,9 +3,11 @@
  * son `look` (fabriqué par `pnpm lieu` depuis `dehors/chemins.json`) et dans l'état partagé (la
  * progression: la même image chez l'hôte et chez l'invité). Logique pure, sans Three.js.
  *
- * Fermé: le modèle du verrou à chacun de ses pieds, axe long en travers du passage; s'il n'est pas
- * encore au catalogue des décors, les tronçons de la carte (fiche `obstacle-de-verrou`) montrent
- * leur barrière de repli. Levé: les restes (`look.open`) s'ils sont livrés, sinon rien.
+ * Fermé: à chaque pied, le modèle du pied (celui du verrou, sauf surcharge), axe long en travers
+ * du passage; s'il n'est pas encore au catalogue des décors, les tronçons de ce pied (fiche
+ * `obstacle-de-verrou`) montrent leur barrière de repli. Levé: les restes s'ils sont livrés,
+ * sinon rien. Sans modèle (`model: null`), l'obstacle est le sol de l'emprise (le gué à la
+ * brèche, refermée à la levée par `GrandLieu.setOpenLocks`): rien ne se pose par-dessus.
  */
 import type { PlaceContent } from '../../donnees/charger';
 import type { LockDef } from '../../donnees/schemas/lieu';
@@ -20,20 +22,53 @@ import type { SceneVolume } from './description';
 import { LOCK_LOOK } from './reglages-verrous';
 import { HARVEST_LOOK } from './reglages-recoltes';
 
-/** Ce qu'un verrou montre selon le catalogue des décors. */
-export interface LockShow {
-  /** Le modèle fermé est livré: il remplace les tronçons de repli. */
-  readonly closed: boolean;
+/** Ce qu'un pied de verrou montre selon le catalogue des décors. */
+export interface SiteShow {
+  /** Le modèle fermé du pied, s'il est livré: il remplace ses tronçons de repli. */
+  readonly closed: string | null;
   /** Les restes, une fois levé (`null`: rien). */
+  readonly open: string | null;
+  /** L'obstacle est le sol (`model: null`): ni modèle ni tronçon de repli, la brèche se voit. */
+  readonly ground: boolean;
+  /** Les tronçons de la carte qui forment ce pied. */
+  readonly pieces: readonly string[];
+}
+
+type LockSite = NonNullable<LockDef['look']>['sites'][number];
+
+export function siteShow(
+  lock: LockDef,
+  site: LockSite,
+  manifest: DecorManifest = DECOR_MANIFEST,
+): SiteShow {
+  const look = lock.look;
+  const pieces = site.pieces ?? lockObjects(lock);
+  if (look === undefined) return { closed: null, open: null, ground: false, pieces };
+  const model = site.model ?? look.model;
+  const open = site.open === undefined ? look.open : site.open;
+  const delivered = (id: string | null): string | null =>
+    id !== null && manifest.models[id] !== undefined ? id : null;
+  return {
+    closed: delivered(model),
+    open: model === null ? null : delivered(open),
+    ground: model === null,
+    pieces,
+  };
+}
+
+/** Ce qu'un verrou montre, tous pieds confondus (calque `verrous` de l'Atelier). */
+export interface LockShow {
+  /** Chaque pied montre son modèle livré, ou le sol (aucune barrière de repli). */
+  readonly closed: boolean;
+  /** Les restes du premier pied, une fois levé (`null`: rien). */
   readonly open: string | null;
 }
 
 export function lockShow(lock: LockDef, manifest: DecorManifest = DECOR_MANIFEST): LockShow {
-  const look = lock.look;
-  if (look === undefined) return { closed: false, open: null };
+  const shows = (lock.look?.sites ?? []).map((site) => siteShow(lock, site, manifest));
   return {
-    closed: manifest.models[look.model] !== undefined,
-    open: look.open !== null && manifest.models[look.open] !== undefined ? look.open : null,
+    closed: shows.length > 0 && shows.every((s) => s.closed !== null || s.ground),
+    open: shows[0]?.open ?? null,
   };
 }
 
@@ -69,11 +104,11 @@ export function lockVolumes(
     for (const object of lockObjects(lock)) pieces.add(object);
     const look = lock.look;
     if (look === undefined) continue;
-    const show = lockShow(lock, manifest);
-    const add = (id: string, model: string, aimable: boolean): void => {
-      for (const site of look.sites)
+    for (const site of look.sites) {
+      const show = siteShow(lock, site, manifest);
+      const add = (id: string, model: string, aimable: boolean): void => {
         volumes.push({
-          id: id === '' ? site.object : openVolumeId(site.object),
+          id,
           model,
           x: site.x,
           y: site.y,
@@ -88,12 +123,13 @@ export function lockVolumes(
           occludes: false,
           aimable,
         });
-    };
-    if (show.closed) {
-      for (const object of lockObjects(lock)) replaced.add(object);
-      add('', look.model, true);
+      };
+      // Le modèle livré, ou le sol lui-même, remplace les tronçons de repli de ce pied.
+      if (show.closed !== null || show.ground)
+        for (const object of show.pieces) replaced.add(object);
+      if (show.closed !== null) add(site.object, show.closed, true);
+      if (show.open !== null) add(openVolumeId(site.object), show.open, false);
     }
-    if (show.open !== null) add('open', show.open, false);
   }
   return { volumes, replaced, pieces };
 }
@@ -112,8 +148,10 @@ export function lockStates(
     if (lock.look === undefined) continue;
     if (isLockDefOpen(look, lock))
       for (const object of lockObjects(lock)) states.set(object, HARVEST_LOOK.gone);
-    else if (lockShow(lock, manifest).open !== null)
-      for (const site of lock.look.sites) states.set(openVolumeId(site.object), HARVEST_LOOK.gone);
+    else
+      for (const site of lock.look.sites)
+        if (siteShow(lock, site, manifest).open !== null)
+          states.set(openVolumeId(site.object), HARVEST_LOOK.gone);
   }
   return states;
 }
@@ -130,15 +168,31 @@ export function lockSignature(look: PlaceLook, place: PlaceContent): number {
   return h;
 }
 
-/** Les volumes qui s'en vont et ceux qui arrivent quand ce verrou change d'état. */
+/**
+ * Les volumes qui s'en vont et ceux qui arrivent quand ce verrou change d'état. Un pied sans
+ * modèle (le sol) n'a rien à animer: c'est sa tuile de sol qui se refait.
+ */
 export function lockSwap(lock: LockDef, open: boolean): { leaving: string[]; arriving: string[] } {
   const look = lock.look;
   if (look === undefined) return { leaving: [], arriving: [] };
-  const closedIds = lockShow(lock).closed
-    ? look.sites.map((s) => s.object)
-    : [...lockObjects(lock)];
-  const openIds = look.sites.map((s) => openVolumeId(s.object));
+  const closedIds: string[] = [];
+  const openIds: string[] = [];
+  for (const site of look.sites) {
+    const show = siteShow(lock, site);
+    if (show.ground) continue;
+    if (show.closed !== null) closedIds.push(site.object);
+    else closedIds.push(...show.pieces);
+    openIds.push(openVolumeId(site.object));
+  }
   return open
     ? { leaving: closedIds, arriving: openIds }
     : { leaving: openIds, arriving: closedIds };
+}
+
+/** Les verrous du lieu dont l'obstacle est le sol (`model: null`) et qui sont levés. */
+export function openGroundLocks(look: PlaceLook, place: PlaceContent): Set<string> {
+  const out = new Set<string>();
+  for (const [id, lock] of locksOf(place))
+    if (lock.look?.model === null && isLockDefOpen(look, lock)) out.add(id);
+  return out;
 }

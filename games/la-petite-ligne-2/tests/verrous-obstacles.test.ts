@@ -156,6 +156,61 @@ describe('obstacles des verrous', () => {
     expect(leves.has(openVolumeId('verrou-v99'))).toBe(false);
   });
 
+  it('un pied surcharge modèle, restes et emprise par données seulement; une arête sans ce verrou est refusée', async () => {
+    const src = withLock(DELIVERED);
+    const verrous = (src.chemins as { verrous: Record<string, Record<string, unknown>> }).verrous;
+    const v99 = verrous.V99;
+    if (v99 === undefined) throw new Error('V99 absent');
+    v99.pieds = [
+      {
+        arete: ['tw4', 'tw2'],
+        modele: REMAINS,
+        modele_ouvert: null,
+        emprise: { largeur: 4, profondeur: 1 },
+        raison: 'essai',
+      },
+    ];
+    const { carte, erreurs } = await carteOf(src);
+    expect(erreurs.join('\n')).toBe('');
+    const lock = carte.locks.v99;
+    expect(lock?.rects.map((r) => r.w * r.h)).toEqual([4]);
+    const site = lock?.look.sites[0] as { model?: string; open?: string | null } | undefined;
+    expect(site?.model).toBe(REMAINS);
+    expect(site?.open).toBeNull();
+    // Le verrou garde ses champs: seul ce pied change.
+    expect(lock?.look.model).toBe(DELIVERED);
+    const content = contentWith(JSON.stringify(carte));
+    const place = content.places.aubrune;
+    if (place === undefined) throw new Error('Aubrune absente');
+    const volumes = describePlace(content, place, [], undefined, false).volumes;
+    expect(volumes.find((v) => v.id === 'verrou-v99')?.model).toBe(REMAINS);
+    expect(volumes.some((v) => v.id === openVolumeId('verrou-v99'))).toBe(false);
+
+    v99.pieds = [{ arete: ['tw2', 'quai'], raison: 'essai' }];
+    expect(await fautes(src)).toMatch(/pied « quai - tw2 »: aucune arête de ce verrou/);
+  });
+
+  it('V4: le portail de la cour et, sur la berge, le portillon qui attend son modèle (repli)', () => {
+    const content = gameContent();
+    const place = content.places.aubrune;
+    const lock = place?.map.locks?.v4;
+    if (place === undefined || lock?.look === undefined) throw new Error('V4 absent');
+    // Le second pied: 3 x 1 (cases x 142 à 144, y 124), centré sur le chemin en x 143,5.
+    expect(lock.rects[1]).toEqual({ x: 142, y: 124, w: 3, h: 1 });
+    const [gate, wicket] = lock.look.sites;
+    expect(gate?.model).toBeUndefined();
+    expect(wicket?.model).toBe('wicket-mill');
+    expect(wicket?.open).toBe('wicket-mill-open');
+    const volumes = describePlace(content, place, [], undefined, false).volumes;
+    expect(volumes.find((v) => v.id === gate?.object)?.model).toBe('gate-padlocked');
+    // `wicket-mill` attend l'artiste: ses deux tronçons montrent la barrière de repli.
+    const pieces = wicket?.pieces ?? [];
+    expect(pieces).toHaveLength(2);
+    expect(pieces.map((id) => volumes.find((v) => v.id === id)?.model)).toEqual(
+      Array(2).fill(LOCK_LOOK.fallback),
+    );
+  });
+
   it('modèle en attente: chaque tronçon montre la barrière de repli, d’un bout à l’autre', async () => {
     const { text } = await carteOf(withLock('obstacle-attendu', { 'obstacle-attendu': 'essai' }));
     const content = contentWith(text);
@@ -339,12 +394,16 @@ describe('les douze verrous d’Aubrune, fermés', () => {
   it('calage: chaque modèle posé est centré sur son emprise à 0,15 m près, sans en déborder en travers', () => {
     const fileOf = new Map<string, string>();
     const sizes = new Map<string, { x0: number; x1: number; z0: number; z1: number }>();
-    for (const [, lock] of locks) {
-      const model = lock.look?.model;
-      const entry = model === undefined ? undefined : DECOR_MANIFEST.models[model];
-      if (model === undefined || entry === undefined) continue;
-      fileOf.set(model, entry.file);
-    }
+    // Le modèle de chaque pied (celui du verrou, sauf surcharge); un pied sans modèle (le sol du
+    // gué emporté) ou dont le modèle attend l'artiste n'a rien à caler.
+    const modelOf = (lock: (typeof locks)[number][1], i: number): string | null =>
+      lock.look?.sites[i]?.model ?? lock.look?.model ?? null;
+    for (const [, lock] of locks)
+      lock.look?.sites.forEach((_, i) => {
+        const model = modelOf(lock, i);
+        const entry = model === null ? undefined : DECOR_MANIFEST.models[model];
+        if (model !== null && entry !== undefined) fileOf.set(model, entry.file);
+      });
     for (const file of new Set(fileOf.values())) {
       const path = fileURLToPath(new URL(`../assets/commun/decors/${file}`, import.meta.url));
       for (const [name, box] of glbFootprints(path)) sizes.set(name, box);
@@ -354,9 +413,11 @@ describe('les douze verrous d’Aubrune, fermés', () => {
       const look = lock.look;
       if (look === undefined) continue;
       look.sites.forEach((site, i) => {
+        const model = modelOf(lock, i);
+        if (model === null || DECOR_MANIFEST.models[model] === undefined) return;
         const rect = lock.rects[i];
         const volume = volumes.find((v) => v.id === site.object);
-        const box = sizes.get(look.model);
+        const box = sizes.get(model);
         if (rect === undefined || volume === undefined || box === undefined) {
           faults.push(`${id}[${String(i)}]: emprise, volume ou modèle introuvable`);
           return;

@@ -36,17 +36,26 @@ describe('gué de dalles', () => {
     const at = (m: MapDef, x: number, y: number): string | undefined =>
       m.terrain?.legend[decodeTerrain(m)?.[y * m.width + x] ?? 0];
     expect(at(tool, 182, 135)).toBe('ouvrage');
-    expect(at(map, 182, 135)).toBe('gue');
-    expect(count(map, 'gue')).toBe(45);
+    // Depuis les verrous (2026-12-05), le gué de 5 x 9 cases a sa partie sous le verrou V3 (5 x
+    // 7) en `gue-emporte`: le même gué, aux mêmes pierres, avec sa brèche tant que V3 est fermé.
+    // Avant les verrous, ses 45 cases étaient toutes en `gue`.
+    expect(at(map, 182, 132)).toBe('gue');
+    expect(at(map, 182, 135)).toBe('gue-emporte');
+    expect(count(map, 'gue') + count(map, 'gue-emporte')).toBe(45);
+    expect(count(map, 'gue-emporte')).toBe(35);
     expect(count(map, 'ouvrage')).toBeGreaterThan(0);
-    expect(count(map, 'ouvrage') + count(map, 'gue')).toBe(count(tool, 'ouvrage'));
+    // La passerelle des Jardins garde ses poutres sans planches sous le verrou V9 (`passerelle-nue`).
+    const deck = ['ouvrage', 'gue', 'gue-emporte', 'passerelle-nue'];
+    expect(deck.reduce((sum, name) => sum + count(map, name), 0)).toBe(count(tool, 'ouvrage'));
     // On traverse comme avant: les mêmes cases bloquées, case pour case.
     expect(JSON.stringify(map.blocked)).toBe(JSON.stringify(tool.blocked));
   });
 
   it('se dessine en pierres brutes sous la nappe, avec une rampe de terre de chaque côté', () => {
     const field = groundField(map);
-    expect(kindAt(field, 182.5, 135.5)).toBe('gue');
+    // Le milieu du gué est sous le verrou V3 (`gue-emporte`, voir plus haut); ses abords non.
+    expect(kindAt(field, 182.5, 131.5)).toBe('gue');
+    expect(kindAt(field, 182.5, 135.5)).toBe('gue-emporte');
     // La route ne tombe plus dans l'eau: deux mètres de rampe de terre, puis les pavés.
     expect(kindAt(field, 182.5, 130.5)).toBe('rampe-de-gue');
     expect(kindAt(field, 182.5, 129.5)).toBe('rampe-de-gue');
