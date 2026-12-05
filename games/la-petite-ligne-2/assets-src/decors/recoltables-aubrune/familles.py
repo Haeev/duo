@@ -1476,6 +1476,8 @@ from fetes import FAMILLES_FETES  # noqa: E402
 from mobilier import FAMILLES_MOBILIER  # noqa: E402
 # Salle d'eau de la maison du garde (douche, porte-serviette): `salle_d_eau.py`.
 from salle_d_eau import FAMILLES_SALLE_D_EAU  # noqa: E402
+# Verrous d'histoire (obstacles des passages fermés et leurs états ouverts): `verrous.py`.
+from verrous import FAMILLES_VERROUS  # noqa: E402
 
 FAMILLES.update(FAMILLES_MOBILIER)
 FAMILLES.update(FAMILLES_SALLE_D_EAU)
@@ -1484,3 +1486,4 @@ FAMILLES.update(FAMILLES_AMENAGEMENTS)
 FAMILLES.update(FAMILLES_INTERIEURS)
 FAMILLES.update(FAMILLES_VEHICULES)
 FAMILLES.update(FAMILLES_FETES)
+FAMILLES.update(FAMILLES_VERROUS)
