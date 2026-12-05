@@ -1,0 +1,116 @@
+// Course de draisine (cahier 3.7, `docs/jeux/jeu-1/refonte/draisine-et-rayon.md`): la course du
+// portail à deux. L'hôte sort la draisine de sa remise d'un appui sur la touche d'action; les deux
+// montent à bord (touche d'action devant la draisine); l'invité prépare la course (Entrée: « Prêts »
+// chez les deux), puis chacun pompe à son tour (Espace, en alternance, au rythme du balancier) jusqu'à
+// l'arrivée: le temps final et le record sont les mêmes chez les deux.
+// Mise en place permise (dite ici): les faits que la suite « Les lettres en retard » et la grille de
+// la Compagnie retiennent (`aubrune.draisine.sortie`, `aubrune.lettres.fini`, `aubrune.verrou.v8`)
+// par la sonde, et les joueurs posés au point de pose (marcher du poste à la halte n'est pas le
+// sujet). Sortir la draisine, monter, préparer, pomper se jouent aux touches.
+import { expect, test } from '@playwright/test';
+import { startDuo, type Side } from '../aides-e2e/duo';
+import { placeAt, probeCall, settle, shot, uiText } from '../aides-e2e/contenu';
+import { Journal, seats } from '../aides-e2e/prologue';
+
+test.use({ viewport: { width: 320, height: 180 } });
+
+/** Devant la remise de la draisine (porte de l'ouest, vue de la halte). */
+const SHED = { x: 219.3, y: 92.5, facing: 0 };
+/** Point de pose de la draisine: la traversée de service, arrêt « halte ». */
+const LAUNCH_X = 214;
+const BOARD = [
+  { x: LAUNCH_X + 0.9, y: 98.6, facing: -Math.PI / 2 },
+  { x: LAUNCH_X - 0.9, y: 98.6, facing: -Math.PI / 2 },
+] as const;
+const RAIL = '.rail';
+/** Meilleur temps du duo (centièmes de seconde), retenu à l'arrivée (`courses.<course>.record`). */
+const RECORD = 'courses.course-du-portail.record';
+
+async function aimLog(side: Side, index: number, journal: Journal, label: string): Promise<void> {
+  const aim = await side.aim(index);
+  journal.log(`${label}: vise ${aim?.id ?? 'rien'} (${aim?.verb ?? '-'})`);
+}
+
+test('course de draisine à deux: sortir, monter, préparer, pomper à tour de rôle, même temps final', async ({
+  browser,
+}) => {
+  test.setTimeout(400_000);
+  const journal = new Journal('draisine-releves.txt');
+  const duo = await startDuo(browser, 'draisine', { save: 'aubrune-recette' });
+  const { host, guest } = duo;
+  try {
+    const [h, g] = await seats(duo);
+    await settle(duo, 'aubrune');
+    for (const key of ['aubrune.draisine.sortie', 'aubrune.lettres.fini', 'aubrune.verrou.v8'])
+      expect(await probeCall(host, 'remember', key, true), `fait ${key}`).toBe(true);
+
+    // Sortir la draisine: devant la remise, la touche d'action.
+    await placeAt(duo, journal, h.index, SHED, 'devant la remise', SHED.facing);
+    await aimLog(host, h.index, journal, 'devant la remise');
+    await host.press('Space');
+    await host.page.waitForTimeout(1500);
+
+    // Les deux montent à bord, au point de pose, face à la draisine.
+    await placeAt(duo, journal, h.index, BOARD[0], 'à la draisine', BOARD[0].facing);
+    await placeAt(duo, journal, g.index, BOARD[1], 'à la draisine', BOARD[1].facing);
+    await aimLog(host, h.index, journal, 'hôte à la draisine');
+    await aimLog(guest, g.index, journal, 'invité à la draisine');
+    await shot(host, '1-avant-bord');
+    await host.press('Space');
+    await guest.press('Space');
+    await host.page.waitForTimeout(2000);
+    for (const side of [host, guest])
+      await expect.poll(async () => await uiText(side, RAIL), { timeout: 20_000 }).not.toBe('');
+    await shot(host, '2-a-bord-hote');
+    await shot(guest, '2-a-bord-invite');
+    journal.log(`rail hôte: ${await uiText(host, RAIL)}`);
+
+    // L'invité prépare la course (Entrée): « Prêts » chez les deux, le chrono attend le premier coup.
+    await guest.press('Enter');
+    for (const side of [host, guest])
+      await expect
+        .poll(async () => await uiText(side, '.rail__race-now'), { timeout: 20_000 })
+        .toContain('Prêts');
+    await shot(guest, '3-prets-invite');
+
+    // Chacun pompe à son tour, au rythme du balancier (un coup toutes les 0,45 s, l'hôte puis
+    // l'invité): le chrono part et la draisine file jusqu'au portail et revient à la halte.
+    const t0 = Date.now();
+    let n = 0;
+    let record: number | null = null;
+    let shown = false;
+    while (record === null && Date.now() - t0 < 200_000) {
+      const side = n % 2 === 0 ? host : guest;
+      await side.page.keyboard.down(' ');
+      await side.page.waitForTimeout(40);
+      await side.page.keyboard.up(' ');
+      n += 1;
+      if (n === 40 && !shown) {
+        shown = true;
+        await shot(host, '4-en-course-hote');
+        await shot(guest, '4-en-course-invite');
+      }
+      const wait = t0 + n * 450 - Date.now();
+      if (wait > 0) await host.page.waitForTimeout(wait);
+      if (n % 5 === 0) {
+        const w = await host.world();
+        const value = w?.progress?.memory?.[RECORD]?.v;
+        if (typeof value === 'number') record = value;
+      }
+    }
+    journal.log(`coups donnés: ${String(n)}, record de l'hôte: ${String(record)}`);
+    expect(record, 'la course est allée à son arrivée').not.toBeNull();
+    // Même record chez l'invité, et même temps affiché.
+    const seen = await duo.until(
+      guest,
+      'record chez l’invité',
+      (w) => w.progress?.memory?.[RECORD]?.v === record,
+    );
+    expect(seen.progress?.memory?.[RECORD]?.v).toBe(record);
+    await shot(host, '5-arrivee-hote');
+    await shot(guest, '5-arrivee-invite');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});

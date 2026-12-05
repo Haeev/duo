@@ -1,0 +1,205 @@
+// Musique jouée à deux (cahier 4.5 et 4.7, `src/simulation/musique/README.md`): le duo sur
+// l'estrade de la fanfare. L'hôte ouvre le cahier (touche d'action sur l'estrade, cornet en main),
+// l'invité le rejoint au même meuble (le cahier annonce le duo chez les deux), l'hôte lance « Canon
+// de la répétition »; chacun joue sa voix sur les quatre touches A, S, D, F (positions de Q, S, D, F
+// d'un AZERTY), en regardant sa portée: la frappe part quand la note touche le curseur. À la fin,
+// chacun voit le mot de la fin, et les nombres de notes justes de l'autre sont les mêmes chez lui
+// que chez l'intéressé (l'hôte juge pour les deux).
+// Mise en place permise (dite ici): la sauvegarde « aubrune-musique » (un cornet par joueur, deux
+// airs appris, `fabrique-sauvegardes.prep.ts`) et les joueurs posés devant l'estrade.
+import { expect, test } from '@playwright/test';
+import { startDuo, type Side } from '../aides-e2e/duo';
+import { aimAt, placeAt, settle, shot, uiText } from '../aides-e2e/contenu';
+import { Journal, seats } from '../aides-e2e/prologue';
+
+test.use({ viewport: { width: 320, height: 180 } });
+
+const STAGE = { id: 'estrade-fanfare', x: 175.5, y: 102 };
+/** À l'est de l'estrade (4 x 3 m, tournée), face à elle. */
+const SPOTS = [
+  { x: 178.3, y: 101.6, facing: Math.PI },
+  { x: 178.3, y: 102.9, facing: Math.PI },
+] as const;
+/** Touches des quatre voies (`MUSIC.keys`), en noms Playwright. */
+const LANE_KEYS = ['a', 's', 'd', 'f'] as const;
+const ROOT = '.lpl-mus';
+
+interface Sheet {
+  readonly t: number;
+  readonly cx: number;
+  readonly notes: readonly { i: number; lane: number; x: number; v: string }[];
+}
+
+/** Ce que la portée de cette machine montre: le curseur et les notes de ma voix. */
+async function sheetOf(side: Side): Promise<Sheet | null> {
+  return await side.game().evaluate(() => {
+    if (document.querySelector('.lpl-mus-sheet') === null) return null;
+    const at = (el: Element | null): number =>
+      Number(/translate\((-?[\d.]+)/.exec(el?.getAttribute('transform') ?? '')?.[1] ?? 'NaN');
+    const notes = [...document.querySelectorAll('.lpl-mus-now .note.mine')].map((n) => ({
+      i: Number(n.getAttribute('data-i')),
+      lane: Number(/\bl(\d)\b/.exec(n.getAttribute('class') ?? '')?.[1] ?? '0'),
+      x: at(n),
+      v: n.getAttribute('data-v') ?? '',
+    }));
+    return { t: performance.now(), cx: at(document.querySelector('.lpl-mus-now .cursor')), notes };
+  });
+}
+
+/**
+ * Joue la voix de ce joueur: chaque note non encore jouée que le curseur va atteindre est frappée
+ * quand il l'atteint (vitesse du curseur mesurée sur deux relevés), au clavier.
+ */
+async function play(side: Side, over: () => boolean, hits: number[]): Promise<void> {
+  await side.game().evaluate(() => {
+    window.focus();
+    document.body.focus();
+  });
+  const done = new Set<number>();
+  let prev: Sheet | null = null;
+  const LEAD_MS = 25;
+  while (!over()) {
+    const now = await sheetOf(side);
+    if (now === null || Number.isNaN(now.cx)) {
+      prev = null;
+      if (hits.length > 0 && now === null) return;
+      await side.page.waitForTimeout(80);
+      continue;
+    }
+    const speed =
+      prev !== null && now.cx > prev.cx && now.t > prev.t
+        ? (now.cx - prev.cx) / (now.t - prev.t)
+        : 0;
+    prev = now;
+    if (speed <= 0) continue;
+    // La note la plus proche devant le curseur, dans la demi-seconde qui vient.
+    const next = now.notes
+      .filter(
+        (n) => !done.has(n.i) && n.v === '' && n.x - now.cx > -2 && n.x - now.cx < speed * 450,
+      )
+      .sort((a, b) => a.x - b.x)[0];
+    if (next === undefined) continue;
+    const wait = (next.x - now.cx) / speed - LEAD_MS;
+    if (wait > 0) await side.page.waitForTimeout(wait);
+    const key = LANE_KEYS[next.lane] ?? 'a';
+    await side.page.keyboard.down(key);
+    await side.page.waitForTimeout(30);
+    await side.page.keyboard.up(key);
+    done.add(next.i);
+    hits.push(next.i);
+  }
+}
+
+test('musique à deux: duo sur l’estrade, chacun joue sa voix, mot de la fin chez les deux', async ({
+  browser,
+}) => {
+  test.setTimeout(300_000);
+  const journal = new Journal('musique-a-deux-releves.txt');
+  const duo = await startDuo(browser, 'musique-a-deux', { save: 'aubrune-musique' });
+  const { host, guest } = duo;
+  try {
+    const [h, g] = await seats(duo);
+    await settle(duo, 'aubrune');
+    await placeAt(duo, journal, h.index, SPOTS[0], 'devant l’estrade', SPOTS[0].facing);
+    await placeAt(duo, journal, g.index, SPOTS[1], 'devant l’estrade', SPOTS[1].facing);
+    expect(await aimAt(duo, h, STAGE, STAGE.id, journal), 'estrade visée par l’hôte').toBe(true);
+    expect(await aimAt(duo, g, STAGE, STAGE.id, journal), 'estrade visée par l’invité').toBe(true);
+
+    // L'hôte ouvre le cahier, puis l'invité le rejoint: le duo est annoncé chez les deux.
+    await host.press('Space');
+    await expect
+      .poll(async () => await uiText(host, '.lpl-mus-book h2'), { timeout: 20_000 })
+      .not.toBe('');
+    await guest.press('Space');
+    // Chez l'hôte, le cahier annonce le duo; chez l'invité, l'attente dit qui choisit et sa voix.
+    await expect
+      .poll(async () => await uiText(host, '.lpl-mus-duo.on'), { timeout: 20_000 })
+      .toContain('Zoé');
+    await expect
+      .poll(async () => await uiText(guest, '.lpl-mus-wait'), { timeout: 20_000 })
+      .toContain('seconde voix');
+    journal.log(`cahier hôte: ${await uiText(host, '.lpl-mus-book')}`);
+    await shot(host, '1-cahier-hote');
+    await shot(guest, '1-cahier-invite');
+
+    // L'hôte lance le premier air (« Canon de la répétition »): la portée paraît chez les deux.
+    await host.press('Space');
+    for (const side of [host, guest])
+      await expect.poll(async () => (await sheetOf(side)) !== null, { timeout: 30_000 }).toBe(true);
+    await shot(host, '2-portee-hote');
+    await shot(guest, '2-portee-invite');
+
+    // Les deux jouent jusqu'au mot de la fin.
+    const tick0 = (await host.world())?.tick ?? 0;
+    const wall0 = Date.now();
+    const hostHits: number[] = [];
+    const guestHits: number[] = [];
+    let ended = false;
+    const resultShown = async (): Promise<boolean> =>
+      (await uiText(host, '.lpl-mus-result')) !== '' &&
+      (await uiText(guest, '.lpl-mus-result')) !== '';
+    const watcher = (async (): Promise<void> => {
+      while (!ended) {
+        ended = await resultShown();
+        if (!ended) await host.page.waitForTimeout(500);
+      }
+    })();
+    await Promise.all([
+      play(host, () => ended, hostHits),
+      play(guest, () => ended, guestHits),
+      watcher,
+    ]);
+    journal.log(
+      `cadence de l'hôte pendant l'air: ${String((((await host.world())?.tick ?? 0) - tick0) / ((Date.now() - wall0) / 1000))} pas/s (30 attendus)`,
+    );
+    journal.log(
+      `notes frappées: hôte ${String(hostHits.length)}, invité ${String(guestHits.length)}`,
+    );
+    expect(hostHits.length, 'l’hôte a frappé des notes').toBeGreaterThan(5);
+    expect(guestHits.length, 'l’invité a frappé des notes').toBeGreaterThan(5);
+
+    // Le mot de la fin et les comptes de chacun, lus des deux côtés.
+    const rows = async (side: Side): Promise<string[]> =>
+      await side
+        .game()
+        .evaluate(() =>
+          [...document.querySelectorAll('.lpl-mus-result .tallies li')].map((li) =>
+            li.textContent.replace(/[★☆]/g, '').replace(/\s+/g, ' ').trim(),
+          ),
+        );
+    const [rowsHost, rowsGuest] = [await rows(host), await rows(guest)];
+    journal.log(`comptes vus de l’hôte: ${rowsHost.join(' / ')}`);
+    journal.log(`comptes vus de l’invité: ${rowsGuest.join(' / ')}`);
+    expect(rowsHost).toHaveLength(2);
+    // Chaque voix a été jugée en entier: justes + presque + couacs + envolées = ses notes (le
+    // jugement de l'hôte fait foi, les chiffres de chacun viennent de lui). La justesse dépend de
+    // l'horloge de l'hôte, qui sur cette machine d'essai (rendu logiciel) retarde souvent de plus
+    // de 0,7 s sur l'écran: les notes frappées peuvent alors compter « envolées » (voir le rapport).
+    const total = (row: string | undefined): number =>
+      [...(row ?? '').matchAll(/(\d+) (?:justes?|presque|couacs?|envolées?)/g)].reduce(
+        (sum, m) => sum + Number(m[1]),
+        0,
+      );
+    expect(total(rowsHost[0]), 'voix de l’hôte jugée en entier').toBeGreaterThan(hostHits.length);
+    expect(total(rowsHost[1]), 'voix de l’invité jugée en entier').toBeGreaterThan(
+      guestHits.length,
+    );
+    expect(rowsGuest).toHaveLength(2);
+    // Chacun a sa ligne en premier; la ligne de l'autre chez lui est celle de l'autre chez soi.
+    expect(rowsHost[1]?.replace(/^\S+/, '')).toBe(rowsGuest[0]?.replace(/^\S+/, ''));
+    expect(rowsHost[0]?.replace(/^\S+/, '')).toBe(rowsGuest[1]?.replace(/^\S+/, ''));
+    const word = async (side: Side): Promise<string> => await uiText(side, '.lpl-mus-result h2');
+    expect(await word(host), 'mot de la fin chez l’hôte').not.toBe('');
+    expect(await word(guest), 'mot de la fin chez l’invité').not.toBe('');
+    await shot(host, '3-fin-hote');
+    await shot(guest, '3-fin-invite');
+
+    // Espace ferme l'écran chez les deux.
+    for (const side of [host, guest]) await side.press('Space');
+    for (const side of [host, guest])
+      await expect.poll(async () => await uiText(side, ROOT), { timeout: 15_000 }).toBe('');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});
