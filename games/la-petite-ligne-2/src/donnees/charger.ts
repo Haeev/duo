@@ -192,7 +192,7 @@ function parseFolder<TSchema extends v.GenericSchema<unknown, { id: string }>>(
   folder: string,
   problems: string[],
 ): Record<string, v.InferOutput<TSchema>> {
-  const out: Record<string, v.InferOutput<TSchema>> = {};
+  const out = Object.create(null) as Record<string, v.InferOutput<TSchema>>;
   const prefix = `${folder}/`;
   for (const path of Object.keys(files).sort()) {
     if (!path.startsWith(prefix) || path.slice(prefix.length).includes('/')) continue;
@@ -232,7 +232,7 @@ export function loadContent(files: Files): Content {
   const airs = parseFolder(PlayableAirSchema, files, 'commun/airs', problems);
   const gestures = parseFolder(GestureDefSchema, files, 'commun/gestes', problems);
 
-  const places: Record<string, PlaceContent> = {};
+  const places = Object.create(null) as Record<string, PlaceContent>;
   for (const path of Object.keys(files).sort()) {
     const folder = PLACE_FILE.exec(path)?.[1];
     if (folder === undefined) continue;
@@ -320,7 +320,7 @@ export function loadContent(files: Files): Content {
     morphologies === null
   )
     throw new ContentError(problems);
-  const pieces: Record<string, PieceDef> = {};
+  const pieces: Record<string, PieceDef> = Object.create(null) as Record<string, PieceDef>;
   for (const piece of catalogue.pieces) {
     if (piece.id in pieces)
       problems.push(`commun/personnages/catalogue.json: pièce « ${piece.id} » en double`);

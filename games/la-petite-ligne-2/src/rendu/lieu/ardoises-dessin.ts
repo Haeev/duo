@@ -46,6 +46,30 @@ function pictoUrl(item: string): string | null {
   return null;
 }
 
+const fontLoads = new Map<string, Promise<boolean>>();
+
+/** La police est ajoutée au document une seule fois, quel que soit le nombre de lieux visités. */
+function sharedFont(family: string): Promise<boolean> {
+  const known = fontLoads.get(family);
+  if (known !== undefined) return known;
+  let load: Promise<boolean>;
+  if (typeof FontFace === 'undefined' || typeof document === 'undefined') {
+    load = Promise.resolve(false);
+  } else {
+    const face = new FontFace(family, `url(${fontUrl})`, { weight: '100 900' });
+    load = face.load().then(
+      (loaded) => {
+        document.fonts.add(loaded);
+        return true;
+      },
+      // Police introuvable: la craie garde l'écriture de repli.
+      () => false,
+    );
+  }
+  fontLoads.set(family, load);
+  return load;
+}
+
 /** Ce que le calque lit du lieu affiché: l'objet posé pour un identifiant de la carte. */
 export interface SlateHost {
   objectOf(id: string): Object3D | null;
@@ -146,6 +170,8 @@ export class ShopSlateLayer {
   private readonly pictos = new Map<string, HTMLCanvasElement | 'loading' | 'missing'>();
   private stamp = Number.NaN;
   private fontReady = false;
+  /** Raison pour laquelle la craie n'a pas pu être injectée, `null` si tout va bien. */
+  chalkError: string | null = null;
   private disposed = false;
 
   constructor(
@@ -245,6 +271,12 @@ export class ShopSlateLayer {
     if (shaders !== null) {
       material.vertexShader = shaders.vertex;
       material.fragmentShader = shaders.fragment;
+    } else if (this.chalkError === null) {
+      this.chalkError = "point d'accroche du nuanceur encré introuvable";
+      // eslint-disable-next-line no-console -- vraie panne, relevée par le carnet du SDK
+      console.error(
+        `Ardoises: craie non injectée, ardoises montrées sans écriture. ${this.chalkError}`,
+      );
     }
     material.name = 'ardoise-de-boutique';
     const view: SlateView = {
@@ -268,20 +300,11 @@ export class ShopSlateLayer {
   }
 
   private loadFont(): void {
-    if (typeof FontFace === 'undefined' || typeof document === 'undefined') return;
-    const face = new FontFace(this.settings.font.family, `url(${fontUrl})`, {
-      weight: '100 900',
+    void sharedFont(this.settings.font.family).then((loaded) => {
+      if (this.disposed || !loaded) return;
+      this.fontReady = true;
+      for (const view of this.views.values()) this.draw(view);
     });
-    face.load().then(
-      (loaded) => {
-        if (this.disposed) return;
-        document.fonts.add(loaded);
-        this.fontReady = true;
-        for (const view of this.views.values()) this.draw(view);
-      },
-      // Police introuvable: la craie garde l'écriture de repli.
-      () => undefined,
-    );
   }
 
   /** La vignette à la craie de cet article, chargée à la première demande. */
