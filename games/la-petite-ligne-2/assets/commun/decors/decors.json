@@ -2273,9 +2273,9 @@
    "file": "aubrune-potager.glb",
    "plants": 3,
    "size": {
-    "d": 0.795,
+    "d": 0.793,
     "h": 0.436,
-    "w": 0.378
+    "w": 0.388
    },
    "source": "recoltables-aubrune",
    "stateOf": {
@@ -2298,7 +2298,7 @@
    "size": {
     "d": 0.848,
     "h": 0.384,
-    "w": 0.386
+    "w": 0.392
    },
    "source": "recoltables-aubrune",
    "stateOf": {
@@ -2319,9 +2319,9 @@
    "file": "aubrune-potager.glb",
    "plants": 3,
    "size": {
-    "d": 0.904,
+    "d": 0.895,
     "h": 0.532,
-    "w": 0.535
+    "w": 0.532
    },
    "source": "recoltables-aubrune",
    "stateOf": {
@@ -2498,7 +2498,7 @@
    "plants": 3,
    "size": {
     "d": 0.803,
-    "h": 0.476,
+    "h": 0.464,
     "w": 0.333
    },
    "source": "recoltables-aubrune",
@@ -2521,8 +2521,8 @@
    "plants": 3,
    "size": {
     "d": 0.843,
-    "h": 0.407,
-    "w": 0.385
+    "h": 0.395,
+    "w": 0.392
    },
    "source": "recoltables-aubrune",
    "stateOf": {
@@ -2544,7 +2544,7 @@
    "plants": 3,
    "size": {
     "d": 0.869,
-    "h": 0.593,
+    "h": 0.573,
     "w": 0.336
    },
    "source": "recoltables-aubrune",
@@ -2657,7 +2657,7 @@
    "plants": 3,
    "size": {
     "d": 0.844,
-    "h": 0.689,
+    "h": 0.682,
     "w": 0.414
    },
    "source": "recoltables-aubrune",
@@ -2723,19 +2723,19 @@
    "file": "aubrune-potager.glb",
    "plants": 6,
    "size": {
-    "d": 0.817,
+    "d": 0.885,
     "h": 0.344,
-    "w": 0.774
+    "w": 0.83
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "crop-muguet",
     "state": "growing"
    },
-   "triangles": 444,
+   "triangles": 438,
    "trianglesParMateriau": {
-    "fleur": 240,
-    "tige": 204
+    "fleur": 192,
+    "tige": 246
    }
   },
   "crop-muguet-1-thirsty": {
@@ -2746,19 +2746,19 @@
    "file": "aubrune-potager.glb",
    "plants": 6,
    "size": {
-    "d": 0.851,
+    "d": 0.894,
     "h": 0.344,
-    "w": 0.846
+    "w": 0.855
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "crop-muguet",
     "state": "thirsty"
    },
-   "triangles": 444,
+   "triangles": 438,
    "trianglesParMateriau": {
-    "fleur": 240,
-    "tige": 204
+    "fleur": 192,
+    "tige": 246
    }
   },
   "crop-muguet-2": {
@@ -2769,7 +2769,7 @@
    "file": "aubrune-potager.glb",
    "plants": 6,
    "size": {
-    "d": 0.876,
+    "d": 0.921,
     "h": 0.409,
     "w": 0.893
    },
@@ -2778,10 +2778,10 @@
     "model": "crop-muguet",
     "state": "ripe"
    },
-   "triangles": 444,
+   "triangles": 438,
    "trianglesParMateriau": {
-    "fleur": 240,
-    "tige": 204
+    "fleur": 192,
+    "tige": 246
    }
   },
   "crop-nigelle-0": {
@@ -2882,9 +2882,9 @@
    "file": "aubrune-potager.glb",
    "plants": 3,
    "size": {
-    "d": 0.872,
-    "h": 0.645,
-    "w": 0.375
+    "d": 0.859,
+    "h": 0.647,
+    "w": 0.373
    },
    "source": "recoltables-aubrune",
    "stateOf": {
@@ -3283,7 +3283,7 @@
    }
   },
   "crop-pomme-de-terre-1": {
-   "bottom": 0.0791,
+   "bottom": 0.0725,
    "budget": 150,
    "cell": true,
    "family": "culture",
@@ -3291,7 +3291,7 @@
    "plants": 3,
    "size": {
     "d": 0.911,
-    "h": 0.266,
+    "h": 0.248,
     "w": 0.534
    },
    "source": "recoltables-aubrune",
@@ -3299,14 +3299,14 @@
     "model": "crop-pomme-de-terre",
     "state": "growing"
    },
-   "triangles": 328,
+   "triangles": 349,
    "trianglesParMateriau": {
-    "feuillage": 76,
+    "feuillage": 97,
     "fleur": 252
    }
   },
   "crop-pomme-de-terre-1-thirsty": {
-   "bottom": 0.0463,
+   "bottom": 0.0046,
    "budget": 150,
    "cell": true,
    "family": "culture",
@@ -3322,13 +3322,13 @@
     "model": "crop-pomme-de-terre",
     "state": "thirsty"
    },
-   "triangles": 76,
+   "triangles": 97,
    "trianglesParMateriau": {
-    "feuillage": 76
+    "feuillage": 97
    }
   },
   "crop-pomme-de-terre-2": {
-   "bottom": 0.0612,
+   "bottom": 0.0528,
    "budget": 150,
    "cell": true,
    "family": "culture",
@@ -3344,9 +3344,9 @@
     "model": "crop-pomme-de-terre",
     "state": "ripe"
    },
-   "triangles": 261,
+   "triangles": 303,
    "trianglesParMateriau": {
-    "feuillage": 158,
+    "feuillage": 200,
     "fruit": 103
    }
   },
@@ -3506,7 +3506,7 @@
    }
   },
   "crop-rose-des-lacombe-1": {
-   "bottom": 0.2474,
+   "bottom": 0.1289,
    "budget": 260,
    "cell": true,
    "family": "culture",
@@ -3514,7 +3514,7 @@
    "plants": 1,
    "size": {
     "d": 0.519,
-    "h": 0.645,
+    "h": 0.504,
     "w": 0.627
    },
    "source": "recoltables-aubrune",
@@ -3522,14 +3522,15 @@
     "model": "crop-rose-des-lacombe",
     "state": "growing"
    },
-   "triangles": 86,
+   "triangles": 118,
    "trianglesParMateriau": {
     "feuillage": 54,
-    "fleur": 32
+    "fleur": 32,
+    "tige": 32
    }
   },
   "crop-rose-des-lacombe-1-thirsty": {
-   "bottom": 0.2256,
+   "bottom": 0.1289,
    "budget": 260,
    "cell": true,
    "family": "culture",
@@ -3537,7 +3538,7 @@
    "plants": 1,
    "size": {
     "d": 0.675,
-    "h": 0.583,
+    "h": 0.457,
     "w": 0.773
    },
    "source": "recoltables-aubrune",
@@ -3545,14 +3546,15 @@
     "model": "crop-rose-des-lacombe",
     "state": "thirsty"
    },
-   "triangles": 86,
+   "triangles": 118,
    "trianglesParMateriau": {
     "feuillage": 54,
-    "fleur": 32
+    "fleur": 32,
+    "tige": 32
    }
   },
   "crop-rose-des-lacombe-2": {
-   "bottom": 0.3839,
+   "bottom": 0.1299,
    "budget": 260,
    "cell": true,
    "family": "culture",
@@ -3560,7 +3562,7 @@
    "plants": 1,
    "size": {
     "d": 0.757,
-    "h": 0.776,
+    "h": 0.743,
     "w": 0.864
    },
    "source": "recoltables-aubrune",
@@ -3568,10 +3570,11 @@
     "model": "crop-rose-des-lacombe",
     "state": "ripe"
    },
-   "triangles": 186,
+   "triangles": 234,
    "trianglesParMateriau": {
     "feuillage": 82,
-    "fleur": 104
+    "fleur": 104,
+    "tige": 48
    }
   },
   "crop-souci-0": {
@@ -3732,125 +3735,125 @@
    }
   },
   "crop-tomate-1": {
-   "bottom": 0.0,
+   "bottom": 0.1133,
    "budget": 150,
    "cell": true,
    "family": "culture",
    "file": "aubrune-potager.glb",
    "plants": 2,
    "size": {
-    "d": 0.963,
-    "h": 1.124,
-    "w": 0.734
+    "d": 0.921,
+    "h": 1.121,
+    "w": 0.784
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "crop-tomate",
     "state": "growing"
    },
-   "triangles": 149,
+   "triangles": 158,
    "trianglesParMateriau": {
-    "bois": 20,
-    "feuillage": 105,
+    "bois": 38,
+    "feuillage": 96,
     "tige": 24
    }
   },
   "crop-tomate-1-thirsty": {
-   "bottom": 0.0,
+   "bottom": 0.1133,
    "budget": 150,
    "cell": true,
    "family": "culture",
    "file": "aubrune-potager.glb",
    "plants": 2,
    "size": {
-    "d": 1.051,
-    "h": 1.124,
-    "w": 0.785
+    "d": 1.007,
+    "h": 1.121,
+    "w": 0.853
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "crop-tomate",
     "state": "thirsty"
    },
-   "triangles": 149,
+   "triangles": 158,
    "trianglesParMateriau": {
-    "bois": 20,
-    "feuillage": 105,
+    "bois": 38,
+    "feuillage": 96,
     "tige": 24
    }
   },
   "crop-tomate-2": {
-   "bottom": 0.0,
+   "bottom": 0.1133,
    "budget": 150,
    "cell": true,
    "family": "culture",
    "file": "aubrune-potager.glb",
    "plants": 2,
    "size": {
-    "d": 0.995,
-    "h": 1.124,
-    "w": 0.767
+    "d": 0.959,
+    "h": 1.121,
+    "w": 0.821
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "crop-tomate",
     "state": "growing"
    },
-   "triangles": 213,
+   "triangles": 222,
    "trianglesParMateriau": {
-    "bois": 20,
-    "feuillage": 105,
+    "bois": 38,
+    "feuillage": 96,
     "fleur": 64,
     "tige": 24
    }
   },
   "crop-tomate-2-thirsty": {
-   "bottom": 0.0,
+   "bottom": 0.1133,
    "budget": 150,
    "cell": true,
    "family": "culture",
    "file": "aubrune-potager.glb",
    "plants": 2,
    "size": {
-    "d": 1.092,
-    "h": 1.124,
-    "w": 0.824
+    "d": 1.054,
+    "h": 1.121,
+    "w": 0.897
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "crop-tomate",
     "state": "thirsty"
    },
-   "triangles": 213,
+   "triangles": 222,
    "trianglesParMateriau": {
-    "bois": 20,
-    "feuillage": 105,
+    "bois": 38,
+    "feuillage": 96,
     "fleur": 64,
     "tige": 24
    }
   },
   "crop-tomate-3": {
-   "bottom": 0.0,
+   "bottom": 0.1133,
    "budget": 150,
    "cell": true,
    "family": "culture",
    "file": "aubrune-potager.glb",
    "plants": 2,
    "size": {
-    "d": 1.026,
-    "h": 1.124,
-    "w": 0.807
+    "d": 0.989,
+    "h": 1.121,
+    "w": 0.857
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "crop-tomate",
     "state": "ripe"
    },
-   "triangles": 297,
+   "triangles": 298,
    "trianglesParMateriau": {
-    "bois": 20,
-    "feuillage": 157,
-    "fruit": 96,
+    "bois": 50,
+    "feuillage": 144,
+    "fruit": 80,
     "tige": 24
    }
   },
@@ -3906,7 +3909,7 @@
    "file": "aubrune-potager.glb",
    "plants": 2,
    "size": {
-    "d": 0.829,
+    "d": 0.841,
     "h": 1.394,
     "w": 0.74
    },
@@ -3952,7 +3955,7 @@
    "file": "aubrune-potager.glb",
    "plants": 2,
    "size": {
-    "d": 0.943,
+    "d": 0.927,
     "h": 1.88,
     "w": 0.813
    },
