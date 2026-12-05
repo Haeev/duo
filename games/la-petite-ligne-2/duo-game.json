@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "la-petite-ligne-2",
   "name": "La Petite Ligne (refonte)",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "sdk": "1.0",
   "view": "iso",
   "engine": "three",
@@ -13,7 +13,7 @@
   "entry": "index.html",
   "thumbnail": "vignette.png",
   "description": "À deux, de lieu en lieu par le train: une histoire à suivre, une maison à refaire, des voisins à aider. Version d'essai de la refonte.",
-  "whatsNew": "Le chantier de la maison se paie enfin (une ardoise devant chaque pièce) et les meubles se posent. À deux: la draisine, la pêche de la Baronne, la musique. Le train du samedi prend vos commandes. Tenues à la mercerie, trouvailles de berge, portraits des habitants. Image plus légère sur les petites cartes graphiques. Mettez à jour les deux ordinateurs et commencez une partie neuve.",
+  "whatsNew": "Les quatre saisons arrivent, avec pluie et neige, et le bourg change au fil de l'histoire. Les habitants rentrent chez eux le soir et te confient de petites demandes. Nouveau: les quilles de la Halte à deux, un trophée par collection complète, des outils tenus en main avec leurs gestes et leurs sons. Le mode déco se fait à la souris, dans la vraie pièce. Mets à jour les deux ordinateurs.",
   "actions": [
     { "id": "up", "label": "Avancer", "keys": ["KeyW"] },
     { "id": "down", "label": "Reculer", "keys": ["KeyS"] },
