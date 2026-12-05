@@ -119,6 +119,10 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Retrouver la cible d'une vue: `pnpm atelier objets aubrune --pres x,y,r` (coordonnées et `pourquoi`); un intérieur se lit dans son propre repère (`voir forge --vue libre --cible 2,0.8 --largeur 4.5`). Gros plans de 3,5 à 5 m pour juger un modèle neuf.
 - Quatre heures d'un intérieur en une image: `montage a.png b.png c.png d.png -tile 2x2 -geometry 960x540+4+4` (tient la limite de 40 captures). Une boucle Bash dans la commande est refusée dans ce garde: écrire le script avec Write et le lancer par `bash script liste.txt`.
 - Les décalques du sol (contours de cailloux) se peignent aussi sur les murs et les objets proches: losanges d'encre au pied des façades, à guetter dans les gros plans.
+- Noter les cibles de chaque vue dans le rapport ou un fichier de liste versionné à côté des captures: la revue suivante doit les retrouver sans tâtonner (en revue 5, il a fallu les reconstruire). Cibles d'Aubrune utiles: coursier 138,127.6; moulin depuis le sud 141,133; forge (caméra) 266,110, baie 266.5,107.5; place 205,117; parvis 257,83, portail 259.5,80 (`--lacet 0`); étang 237,40; gué 183,134; grève 190,129.5; jardins 259,118; lisière 192,88.
+- `--lacet 0` regarde vers le nord (depuis le sud). La caméra du jeu plonge d'environ 50 degrés: un décor posé sur le fond vertical d'une baie ne se voit que de face (`--vue oeil`); juger un correctif de façade à la caméra du jeu, pas sur la capture frontale du livreur.
+- Pour juger un modèle de sous-sol ou d'étage, comparer l'aplomb avec l'autre niveau (`objets moulin` et `objets moulin-etage`, même repère): la trémie de l'étage était à 0,7 m de l'axe des meules.
+- Un `mkdir` mêlé à d'autres commandes est refusé en silence par le garde: le lancer seul, puis vérifier le dossier avant d'y écrire.
 - Le `grep` des tirets du manuel est refusé par le garde du worktree (il contient `.git`): passer par l'outil Grep avec les deux caractères U+2014 et U+2013 dans une classe.
 
 ## Travail en parallèle
