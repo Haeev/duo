@@ -103,6 +103,7 @@ import { TrainLayer, type TrainStats } from './lieu/trains';
 import { RailVehicleLayer } from './lieu/vehicules';
 import { BarrierLayer } from './lieu/barrieres';
 import type { TilePlants } from './lieu/tuile';
+import { HARVEST_LOOK } from './lieu/reglages-recoltes';
 import { TILE_SETTINGS, type SurfaceKind } from './lieu/reglages-tuiles';
 import { Daylight, nightShare } from './lumiere';
 import { DEFAULT_GRAPHICS_OPTIONS, type GraphicsOptions } from './options';
@@ -145,6 +146,11 @@ export interface RenderOptions {
   readonly onReduced?: (options: GraphicsOptions) => void;
   /** Partie de quilles vue de cette machine (quilles, boule, fanion, caméra de la partie). */
   readonly skittles?: SkittlesTable;
+  /**
+   * Vrai: la végétation semée garde toutes ses faces, même celles que la caméra du jeu ne voit
+   * jamais (`semis.minPitchDeg`): un outil qui regarde à hauteur d'œil (l'Atelier) en a besoin.
+   */
+  readonly allFaces?: boolean;
 }
 
 /**
@@ -1038,6 +1044,9 @@ class Engine implements GameRenderer {
           }),
         this.plants(),
         fences.length > 0,
+        this.options.allFaces === true
+          ? { ...HARVEST_LOOK, semis: { ...HARVEST_LOOK.semis, minPitchDeg: null } }
+          : HARVEST_LOOK,
       );
       this.scene.add(this.tiled.root);
     }

@@ -6,6 +6,7 @@
  * le joueur local; lueur des fenêtres la nuit; eau animée.
  */
 import {
+  type BatchedMesh,
   Box3,
   BoxGeometry,
   type BufferGeometry,
@@ -15,7 +16,7 @@ import {
   Float32BufferAttribute,
   Group,
   IcosahedronGeometry,
-  type InstancedMesh,
+  InstancedMesh,
   Matrix4,
   Mesh,
   type Material,
@@ -63,6 +64,7 @@ import { GeometryBuilder } from './geometrie';
 import { buildRoom } from './piece-geometrie';
 import { type RoomDef, roomFacades, type RoomObstacle, roomPlan } from './pieces';
 import { ROOM_SETTINGS } from './reglages-pieces';
+import { HARVEST_LOOK, type HarvestLookSettings } from './reglages-recoltes';
 import { type SurfaceKind, TILE_SETTINGS, type TileSettings } from './reglages-tuiles';
 import { createRelief, type Relief } from './relief';
 import {
@@ -81,16 +83,28 @@ import { TileRing, tileDistance, tileRect } from './tuiles';
 export interface TileStats {
   readonly loaded: number;
   readonly pending: number;
-  /** Triangles et appels de dessin par passe, sommés sur les tuiles chargées, et la pire tuile. */
+  /**
+   * Triangles et appels de dessin de la passe principale, sommés sur les tuiles chargées, et la
+   * pire tuile. Les maillages qui ne portent qu'une ombre n'y sont pas: `shadow*` à part.
+   */
   readonly triangles: number;
   readonly calls: number;
   readonly worstTriangles: number;
   readonly worstCalls: number;
+  readonly shadowTriangles: number;
+  readonly shadowCalls: number;
+  readonly worstShadowTriangles: number;
   /** Lointain et repères: triangles et appels. */
   readonly farTriangles: number;
   readonly farCalls: number;
   readonly fading: number;
-  readonly tiles: readonly { tile: number; triangles: number; calls: number }[];
+  readonly tiles: readonly {
+    tile: number;
+    triangles: number;
+    calls: number;
+    shadowTriangles: number;
+    shadowCalls: number;
+  }[];
   /** Temps de construction de la dernière image (ms), et la plus longue étape (ms) depuis le chargement. */
   readonly buildMs: number;
   readonly maxStepMs: number;
@@ -133,7 +147,7 @@ function pebbleShape(): BufferGeometry {
 interface CrownFade {
   readonly view: TileView;
   /** L'instance cachée pendant le fondu, et sa matrice à lui rendre. */
-  readonly source: InstancedMesh;
+  readonly source: InstancedMesh | BatchedMesh;
   readonly slot: number;
   readonly matrix: Matrix4;
   readonly mesh: Mesh;
@@ -288,6 +302,8 @@ export class TiledPlace {
     plants: TilePlants | null = null,
     /** Vrai si le lieu pose les clôtures de la voie en modèles livrés: les tuiles n'en font pas. */
     modelledFences = false,
+    /** Ce que le rendu montre de la végétation semée (par défaut celui du jeu). */
+    look: HarvestLookSettings = HARVEST_LOOK,
   ) {
     this.ink = ink;
     this.delivered = delivered;
@@ -468,6 +484,7 @@ export class TiledPlace {
       models,
       relief: this.relief,
       plants: ink === null ? null : plants,
+      look,
       fences: !(ink !== null && modelledFences),
       runs,
       beds,
@@ -1233,12 +1250,12 @@ export class TiledPlace {
     material.depthWrite = false;
     material.opacity = 1;
     // La copie partage la géométrie de l'instance (boule ou modèle livré) et prend sa pose.
-    const mesh = new Mesh(part.mesh.geometry, material);
+    const mesh = new Mesh(part.geometry, material);
     saved.decompose(mesh.position, mesh.quaternion, mesh.scale);
     mesh.name = 'houppier-fondu';
     view.group.add(mesh);
     part.mesh.setMatrixAt(part.slot, hidden);
-    part.mesh.instanceMatrix.needsUpdate = true;
+    if (part.mesh instanceof InstancedMesh) part.mesh.instanceMatrix.needsUpdate = true;
     this.crownFades.set(key, {
       view,
       source: part.mesh,
@@ -1253,7 +1270,7 @@ export class TiledPlace {
 
   private dropCrownFade(key: number, fade: CrownFade): void {
     fade.source.setMatrixAt(fade.slot, fade.matrix);
-    fade.source.instanceMatrix.needsUpdate = true;
+    if (fade.source instanceof InstancedMesh) fade.source.instanceMatrix.needsUpdate = true;
     fade.mesh.removeFromParent();
     fade.material.dispose();
     this.crownFades.delete(key);
@@ -1272,15 +1289,27 @@ export class TiledPlace {
     let fading = this.crownFades.size;
     for (const fade of this.landmarkFades.values()) fading += fade.copies;
     let geometries = 0;
-    const tiles: { tile: number; triangles: number; calls: number }[] = [];
+    let shadowTriangles = 0;
+    let shadowCalls = 0;
+    let worstShadowTriangles = 0;
+    const tiles: TileStats['tiles'][number][] = [];
     for (const view of this.views.values()) {
       triangles += view.triangles;
       calls += view.calls;
       worstTriangles = Math.max(worstTriangles, view.triangles);
       worstCalls = Math.max(worstCalls, view.calls);
+      shadowTriangles += view.shadowTriangles;
+      shadowCalls += view.shadowCalls;
+      worstShadowTriangles = Math.max(worstShadowTriangles, view.shadowTriangles);
       fading += view.fadedCount();
       geometries += view.tracker.size;
-      tiles.push({ tile: view.tile, triangles: Math.round(view.triangles), calls: view.calls });
+      tiles.push({
+        tile: view.tile,
+        triangles: Math.round(view.triangles),
+        calls: view.calls,
+        shadowTriangles: Math.round(view.shadowTriangles),
+        shadowCalls: view.shadowCalls,
+      });
     }
     tiles.sort((a, b) => a.tile - b.tile);
     return {
@@ -1290,6 +1319,9 @@ export class TiledPlace {
       calls,
       worstTriangles: Math.round(worstTriangles),
       worstCalls,
+      shadowTriangles: Math.round(shadowTriangles),
+      shadowCalls,
+      worstShadowTriangles: Math.round(worstShadowTriangles),
       farTriangles: Math.round(this.farTriangles + this.landmarkTriangles),
       farCalls: (this.far?.geometry.groups.length ?? 0) + this.landmarkCalls,
       fading,
