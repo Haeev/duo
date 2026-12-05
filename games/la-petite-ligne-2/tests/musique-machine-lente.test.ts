@@ -346,4 +346,34 @@ describe('musique jouée: machine lente', () => {
     expect(after.mine.verdicts[last]).toBe('missed');
     expect(after.last?.verdict).toBe('missed');
   });
+
+  it("l'air n'est pas fini avant la fin de la tolérance tardive de l'hôte (M1)", () => {
+    const sim = stageSim(content);
+    const clock = { now: 100_000 };
+    bindSessionClock(sim.world, () => clock.now);
+    const queue: AuthoredIntent[] = [];
+    const events: GameEvent[] = [];
+    const tick = (): void => {
+      clock.now += 1000 / SIM_HZ;
+      step(sim, [idleInput(0), idleInput(0)], queue.splice(0));
+      events.push(...sim.events);
+    };
+    queue.push({ player: 0, intent: { type: 'use_brick', target: 'pupitre-1', brick: 'perform' } });
+    tick();
+    const score = content.airs[CANON]?.score;
+    if (score === undefined) throw new Error('air absent');
+    const startAt = Math.round(clock.now + leadMs(score));
+    queue.push({ player: 0, intent: { type: 'music_go', air: CANON, startAtMs: startAt } });
+    tick();
+    const finished = (): boolean => events.some((e) => e.type === 'music_finished');
+    const runTo = (ms: number): void => {
+      while (clock.now < ms) tick();
+    };
+    // Après la fin de la queue de silence mais avant la tolérance tardive: une note juste de
+    // l'invité, apprise en retard, peut encore arriver.
+    runTo(startAt + score.lengthMs + Math.min(MUSIC.tailMs + 200, MUSIC.hostSlack.late - 100));
+    expect(finished()).toBe(false);
+    runTo(startAt + score.lengthMs + Math.max(MUSIC.tailMs, MUSIC.hostSlack.late) + 200);
+    expect(finished()).toBe(true);
+  });
 });

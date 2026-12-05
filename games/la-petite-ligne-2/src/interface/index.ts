@@ -875,7 +875,11 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       const shopOpen =
         shop.isOpen() || workshop.isOpen() || orderScreen.isOpen() || worksite.isOpen();
       const menu =
-        notebook.isOpen() || dialogue.isOpen() || shopOpen || skittles?.capturing() === true;
+        notebook.isOpen() ||
+        dialogue.isOpen() ||
+        shopOpen ||
+        stage.isOpen() ||
+        skittles?.capturing() === true;
       // Pendant une scène (hors attente) ou un geste de scène, la touche d'action sert à la
       // scène: pas de bulle d'action.
       const prompt =
