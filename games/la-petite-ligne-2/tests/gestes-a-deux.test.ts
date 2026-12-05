@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadContent } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { jobAt } from '../src/simulation/fabrication/index';
-import { stationOf } from '../src/simulation/fabrication/plans';
+import { planKey, stationOf } from '../src/simulation/fabrication/plans';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { RULES } from '../src/simulation/regles/reglages';
 import { act, wait } from './aides-l3';
@@ -21,6 +21,15 @@ function oakContent(): ReturnType<typeof loadContent> {
   return loadContent(files);
 }
 const content = oakContent();
+
+/** Le diapason d'essai donne 2 pièces: 2 x 1,5 = 3 sans arrondi aléatoire. */
+function benchContent(): ReturnType<typeof loadContent> {
+  const files = dataFiles() as Record<string, { makes: { count: number } }>;
+  const plan = files['commun/plans/diapason.json'];
+  if (plan === undefined) throw new Error('plan de diapason absent');
+  plan.makes.count = 2;
+  return loadContent(files);
+}
 
 function count(sim: Sim, item: string, player: PlayerIndex): number {
   const state = sim.world.players[player];
@@ -78,18 +87,20 @@ describe('gestes à deux', () => {
   });
 
   it('à deux au même établi: l’ouvrage rapporte 1,5 fois plus', () => {
-    const sim = newSim(content);
+    const sim = newSim(benchContent());
     const bench = stationOf(sim, 'etabli-de-gare');
     if (bench === null) throw new Error('établi absent');
     for (const p of [0, 1] as const) {
       sim.world.players[p].body.x = bench.x + (p === 0 ? -0.2 : 0.2);
       sim.world.players[p].body.y = bench.y + 1;
     }
-    sim.world.players[0].toolbar[0] = { item: 'pierre', count: 2 };
+    // Le diapason s'apprend d'un habitant: on le tient pour connu, l'essai porte sur le gain à deux.
+    sim.world.progress.memory[planKey('diapason')] = { v: true, by: 'duo', day: 1 };
+    sim.world.players[0].toolbar[0] = { item: 'planche', count: 1 };
     act(sim, 0, {
       type: 'craft_start',
       target: 'etabli-de-gare',
-      plan: 'pierre-a-aiguiser',
+      plan: 'diapason',
       variant: 0,
     });
     for (let i = 0; i < 10 && jobAt(sim.world, 'etabli-de-gare') !== null; i++) {
@@ -97,7 +108,7 @@ describe('gestes à deux', () => {
         act(sim, p, { type: 'craft_strike', target: 'etabli-de-gare' });
       wait(sim, 1);
     }
-    // Le plan donne 2 pierres à aiguiser; à deux, 3.
-    expect(count(sim, 'pierre-a-aiguiser', 0)).toBe(3);
+    // Le plan d'essai donne 2 diapasons; à deux, 3.
+    expect(count(sim, 'diapason', 0)).toBe(3);
   });
 });

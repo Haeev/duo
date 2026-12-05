@@ -255,6 +255,15 @@ describe('économie d’Aubrune: aucune boucle d’argent', () => {
     }
   });
 
+  it('la pierre à aiguiser n’est plus vendue ni rachetée nulle part (la meule de la forge suffit)', () => {
+    expect(cheapest('pierre-a-aiguiser')).toBeNull();
+    for (const shop of shops)
+      expect(
+        shop.buys.some((line) => 'item' in line && line.item === 'pierre-a-aiguiser'),
+        shop.id,
+      ).toBe(false);
+  });
+
   it('acheter puis revendre ne rapporte jamais, même au besoin du jour, entre amis et après un repas', () => {
     let checked = 0;
     for (const item of Object.keys(content.items)) {

@@ -10,11 +10,6 @@
   },
   "sells": [
     {
-      "item": "pierre-a-aiguiser",
-      "price": 150,
-      "dailyStock": 6
-    },
-    {
       "item": "hache",
       "price": 800,
       "dailyStock": 1,

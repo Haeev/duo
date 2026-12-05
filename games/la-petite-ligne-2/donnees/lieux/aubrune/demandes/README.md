@@ -27,7 +27,7 @@ Une demande est une fiche JSON de ce dossier: un habitant, un objet courant, une
 | Jeanne | 3 coquelicots | printemps, été | 2 pommes + 6 | Teindre un ruban; coquelicots sur la carte |
 | Mado | 2 bûches | toutes | 2,00 € + 6 | Feu de forge à court; bûches ramassées |
 | Léon | 1 goujon | toutes | 2 œufs + 8 | Un enfant veut voir un poisson; pêche |
-| Margot | 1 pierre à aiguiser | toutes | 2,00 € + 6 | Paulin dit non aux faux émoussées; forge |
+| Margot | 1 pierre | toutes | 2,00 € + 6 | Paulin dit non aux faux émoussées; pierre plate pour la meule de la forge |
 | Armand | 1 galet veiné | toutes | 1,50 € + 10 | Bocal de classe; galets au bord de l'eau |
 | Martial | 3 mûres | été, automne | 2,50 € + 6 | Confiture du presbytère; ronces |
 | Honorine | 2 girolles | été, automne | 3,00 € + 6 | Omelette de la doyenne; cueillette du matin |
