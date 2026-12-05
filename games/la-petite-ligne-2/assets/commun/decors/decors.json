@@ -4947,47 +4947,6 @@
     "bois": 134
    }
   },
-  "ford-stones-missing": {
-   "bottom": 0.0,
-   "budget": 500,
-   "family": "verrou",
-   "file": "aubrune-verrous.glb",
-   "pourquoi": "V3, le gué: route de 5 m; emprise 5 x 7 m (tout le gué, où le sol ne dessine plus les dalles mais garde l'eau et le lit). Origine au fond du lit. Une file de neuf pierres plates irrégulières dans l'axe du passage (z, pas de 0,8 m, dessus à +0,13), séparées par l'eau; les trois du milieu manquent: 2,6 m d'eau vive à franchir. Rien d'opaque entre les pierres",
-   "size": {
-    "d": 6.812,
-    "h": 0.138,
-    "w": 1.518
-   },
-   "source": "recoltables-aubrune",
-   "states": {
-    "open": "ford-stones-missing-open"
-   },
-   "triangles": 54,
-   "trianglesParMateriau": {
-    "pierre": 54
-   }
-  },
-  "ford-stones-missing-open": {
-   "bottom": 0.0,
-   "budget": 500,
-   "family": "verrou",
-   "file": "aubrune-verrous.glb",
-   "pourquoi": "le gué refait: les neuf pierres, les trois remises par Paulin d'un ton plus clair au plus (x 1,06) que les autres",
-   "size": {
-    "d": 6.812,
-    "h": 0.138,
-    "w": 1.648
-   },
-   "source": "recoltables-aubrune",
-   "stateOf": {
-    "model": "ford-stones-missing",
-    "state": "open"
-   },
-   "triangles": 81,
-   "trianglesParMateriau": {
-    "pierre": 81
-   }
-  },
   "forest-barrier": {
    "bottom": 0.0,
    "budget": 500,
@@ -8647,21 +8606,21 @@
    "budget": 500,
    "family": "verrou",
    "file": "aubrune-verrous.glb",
-   "pourquoi": "N19 (revue 7), portillon de la berge du moulin, entre le mur du moulin et le bout de la haie: emprise 2 x 1 m. Un seul vantail de planches grises de 1,2 m entre deux piliers de moellons de 0,3 m (1,8 m en tout), cadenassé comme le portail de la cour (même famille: moellon clair, bois gris, fer, laiton): chaîne et cadenas vers +z",
+   "pourquoi": "N19 (revue 7), portillon de la berge du moulin, entre le mur du moulin et le bout de la haie: emprise 3 x 1 m. Un seul vantail de planches grises de 1,2 m entre deux piliers de moellons de 0,3 m (1,8 m), flanqués de deux murets de moellons de 0,9 m jusqu'aux 3 m de l'emprise, cadenassé comme le portail de la cour (même famille: moellon clair, bois gris, fer, laiton): chaîne et cadenas vers +z",
    "size": {
     "d": 0.3,
     "h": 1.45,
-    "w": 1.81
+    "w": 3.0
    },
    "source": "recoltables-aubrune",
    "states": {
     "open": "wicket-mill-open"
    },
-   "triangles": 142,
+   "triangles": 162,
    "trianglesParMateriau": {
     "bois": 52,
     "metal": 70,
-    "moellon": 20
+    "moellon": 40
    }
   },
   "wicket-mill-open": {
@@ -8669,22 +8628,22 @@
    "budget": 500,
    "family": "verrou",
    "file": "aubrune-verrous.glb",
-   "pourquoi": "ouvert: vantail rabattu vers -z (côté berge) contre le pilier de gauche, la chaîne pend au pilier de droite, cadenas ouvert au bout",
+   "pourquoi": "ouvert: vantail rabattu vers -z (côté berge) contre le pilier de gauche, la chaîne pend au pilier de droite, cadenas ouvert au bout; les murets restent",
    "size": {
     "d": 1.34,
     "h": 1.45,
-    "w": 1.81
+    "w": 3.0
    },
    "source": "recoltables-aubrune",
    "stateOf": {
     "model": "wicket-mill",
     "state": "open"
    },
-   "triangles": 130,
+   "triangles": 150,
    "trianglesParMateriau": {
     "bois": 52,
     "metal": 58,
-    "moellon": 20
+    "moellon": 40
    }
   },
   "wild-herbs": {
@@ -8716,20 +8675,20 @@
    "budget": 500,
    "family": "verrou",
    "file": "aubrune-verrous.glb",
-   "pourquoi": "V1, chemin de la Berge: chemin de 4 m entre la haie et la berge; emprise du verrou 5 x 1 m. Vieux saule têtard tombé de la berge en travers: motte de racines dressée côté rivière (-x), fût gris de 0,8 m couché, tête noueuse côté haie (+x) sous une couronne de saule vert tendre (trois masses étagées jusqu'à 1,5 m et huit rideaux de feuilles tombant jusqu'au sol: ce qui la distingue d'un rocher)",
+   "pourquoi": "V1, chemin de la Berge: chemin de 4 m entre la haie et la berge; emprise du verrou 5 x 1 m. Vieux saule têtard tombé de la berge en travers: motte de racines dressée côté rivière (-x), fût gris de 0,8 m couché, tête noueuse côté haie (+x) sous une couronne de saule vert tendre (masses étagées de 1,7 m de large sur 1,2 m de haut et rideaux de feuilles tombant jusqu'au sol: ce qui la distingue d'un rocher)",
    "size": {
-    "d": 1.076,
+    "d": 1.183,
     "h": 1.9,
-    "w": 5.045
+    "w": 5.015
    },
    "source": "recoltables-aubrune",
    "states": {
     "open": "willow-fallen-open"
    },
-   "triangles": 220,
+   "triangles": 244,
    "trianglesParMateriau": {
     "bois": 99,
-    "feuillage": 103,
+    "feuillage": 127,
     "terre": 18
    }
   },
