@@ -1,0 +1,94 @@
+// Sauvegardes de départ des parcours « trophée », « demande du jour » et « miroir » (nouveau
+// fichier: `fabrique-sauvegardes.prep.ts` reste à son auteur). Elles partent de « aubrune-recette »,
+// fabriquée avant par `globalSetup`; `preparer.ts` lance ce fichier avant les parcours concernés.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, it } from 'vitest';
+import { createSim } from '../../src/simulation/noyau/pas';
+import type { WorldState } from '../../src/etat/monde';
+import { markLookRevealed } from '../../src/simulation/regles/apparence';
+import { recordFind } from '../../src/simulation/collections/registre';
+import { openRequest } from '../../src/simulation/demandes/lecture';
+import { addItem } from '../../src/simulation/sac/inventaire';
+import { contentWith, contextOf, wait } from '../aides-l3';
+import { FIXTURES } from './serveur';
+
+type Json = Record<string, unknown>;
+
+const version = (
+  JSON.parse(readFileSync(join(import.meta.dirname, '../../package.json'), 'utf8')) as {
+    version: string;
+  }
+).version;
+
+const content = contentWith((files) => {
+  const settings = files['commun/reglages.json'] as { start: Json };
+  settings.start = { ...settings.start, place: 'aubrune', minute: 6 * 60 + 10 };
+});
+
+function recette(): WorldState {
+  const raw = JSON.parse(readFileSync(join(FIXTURES, 'aubrune-recette.json'), 'utf8')) as {
+    data: string;
+  };
+  return JSON.parse(raw.data) as WorldState;
+}
+
+function write(name: string, label: string, world: WorldState): void {
+  mkdirSync(FIXTURES, { recursive: true });
+  for (const player of [0, 1] as const) markLookRevealed(world, player);
+  writeFileSync(
+    join(FIXTURES, `${name}.json`),
+    JSON.stringify({
+      slot: 1,
+      label,
+      dataSchema: world.schema,
+      gameVersion: version,
+      moment: 'jour',
+      savedAt: new Date().toISOString(),
+      data: JSON.stringify(world),
+    }),
+  );
+}
+
+/** Le dernier objet du carnet des trésors d'Aubrune, par terre devant l'hôte (place du bourg). */
+const TROPHY = { item: 'ammonite', x: 199.5, y: 114.5 } as const;
+
+it('fabrique « aubrune-trophee » (trésors d’Aubrune tous trouvés sauf l’ammonite, posée par terre)', () => {
+  const world = recette();
+  const sim = createSim(content, world);
+  const ctx = contextOf(sim);
+  const entries = Object.values(sim.content.book.entries).filter(
+    (e) => e.category === 'tresors' && e.place === 'aubrune',
+  );
+  expect(entries.length).toBeGreaterThan(2);
+  for (const entry of entries) if (entry.id !== TROPHY.item) recordFind(ctx, 0, entry.id);
+  expect(world.progress.album?.t ?? []).not.toContain('tresors');
+  const ground = world.places.aubrune?.ground;
+  if (ground === undefined) throw new Error('sol d’Aubrune absent');
+  ground.push({ id: 900, stack: { item: TROPHY.item, count: 1 }, x: TROPHY.x, y: TROPHY.y });
+  wait(sim, 0.2);
+  write('aubrune-trophee', 'Aubrune, dernier trésor', world);
+});
+
+it('fabrique « aubrune-demande » (une demande du jour ouverte, l’objet dans le sac de l’hôte)', () => {
+  const world = recette();
+  const sim = createSim(content, world);
+  const seen: string[] = [];
+  for (let day = 3; day < 40; day++) {
+    world.common.day = day;
+    world.minutes = (day - 1) * 1440 + 600;
+    const story = world.common.story;
+    if (story !== undefined) {
+      story.scene = null;
+      story.queue = [];
+    }
+    wait(sim, 1.1);
+    const open = openRequest(sim.content, world);
+    seen.push(`${String(day)}:${open?.request.id ?? '-'}`);
+    if (open === null) continue;
+    expect(addItem(sim.content, world.players[0], open.request.item, open.request.count)).toBe(0);
+    write('aubrune-demande', `Aubrune, demande ${open.request.id}`, world);
+    return;
+  }
+  throw new Error(`aucune demande ouverte: ${seen.join(' ')}`);
+});
