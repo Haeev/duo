@@ -36,6 +36,60 @@
     },
     {
       "on": "gesture_done",
+      "where": {
+        "clip": "chop"
+      },
+      "sound": "geste-hache",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "gesture_done",
+      "where": {
+        "clip": "dig"
+      },
+      "sound": "geste-beche",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "gesture_done",
+      "where": {
+        "clip": "pick-low"
+      },
+      "sound": "geste-cueillette-sol",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "gesture_done",
+      "where": {
+        "clip": "reach"
+      },
+      "sound": "geste-cueillette-main",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "gesture_done",
+      "where": {
+        "clip": "reach-up"
+      },
+      "sound": "geste-cueillette-haut",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "gesture_done",
+      "where": {
+        "clip": "shake"
+      },
+      "sound": "geste-secoue",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "gesture_done",
       "sound": "reussite",
       "audience": "both",
       "placed": true

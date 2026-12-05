@@ -102,7 +102,9 @@ describe('événement vers son', () => {
 
   it('choisit le cas précis avant le général', () => {
     expect(soundForEvent(tables.events, done(0, 'pickup'), 0)?.sound).toBe('ramasser');
-    expect(soundForEvent(tables.events, done(0, 'dig'), 0)?.sound).toBe('reussite');
+    expect(soundForEvent(tables.events, done(0, 'dig'), 0)?.sound).toBe('geste-beche');
+    // Un geste futur sans règle retombe sur le son de réussite.
+    expect(soundForEvent(tables.events, done(0, 'geste-futur'), 0)?.sound).toBe('reussite');
   });
 
   it('distingue ses gestes de ceux de l autre joueur', () => {
