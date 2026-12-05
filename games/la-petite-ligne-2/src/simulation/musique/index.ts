@@ -3,7 +3,7 @@
  * instrument en main, un joueur ouvre le cahier de fanfare; l'autre peut le rejoindre pour un
  * duo. L'air se joue sur la machine de chacun (`local.ts`), qui juge ses frappes sur l'horloge
  * de l'air qu'elle montre et fait entendre (heure de session commune); l'hôte valide chaque note
- * annoncée sur cette même heure de session (`bindSessionClock`), jamais sur ses pas, qui
+ * annoncée sur cette même heure de session (`noyau/heure-session.ts`), jamais sur ses pas, qui
  * retardent quand sa machine rame. Il retient les auditeurs, puis donne le mot de la fin.
  *
  * Un air dure moins d'une minute: les airs en cours ne sont ni sauvegardés ni transmis, ils
@@ -21,6 +21,7 @@ import { addBond } from '../dialogues/amitie';
 import { holdAudience } from '../habitants/ecoute';
 import { showEmote, villagerFactKey } from '../habitants/presence';
 import { SIM_DT } from '../noyau/constantes';
+import { sessionNowOf } from '../noyau/heure-session';
 import type { Intent } from '../noyau/entrees';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { playerFactKey, recall, remember } from '../regles/memoire';
@@ -87,25 +88,10 @@ interface Stage {
 
 const stages = new WeakMap<WorldState, Stage>();
 
-/** Heure de session commune de l'hôte (`net.sessionTimeMs`), par monde simulé. */
-const sessionClocks = new WeakMap<WorldState, () => number>();
-
-/**
- * Branche l'hôte sur l'heure de session commune (`session.ts`). Les pas de simulation ne la
- * suivent pas toujours: la boucle du SDK borne son rattrapage, donc une image trop longue (un
- * air qui se charge, une machine lente) leur fait perdre du temps pour de bon, alors que l'écran
- * et le son de chaque machine suivent l'heure de session. Juger une note sur les pas la comptait
- * alors « envolée » alors que l'écran l'avait montrée juste. Sans horloge branchée (tests,
- * outils), l'air se compte en pas, comme avant.
- */
-export function bindSessionClock(world: WorldState, clock: () => number): void {
-  sessionClocks.set(world, clock);
-}
-
 /** Instant de l'air (ms depuis le premier temps) selon l'hôte. */
 function airNowOf(world: WorldState, playing: NonNullable<Recital['playing']>): number {
-  const clock = sessionClocks.get(world);
-  if (clock !== undefined) return clock() - playing.startAtMs;
+  const now = sessionNowOf(world);
+  if (now !== null) return now - playing.startAtMs;
   return (world.tick - playing.startTick) * SIM_DT * 1000;
 }
 
@@ -260,8 +246,8 @@ function go(
   const startTick = sim.world.tick + Math.round(lead / 1000 / SIM_DT);
   // Le premier temps proposé par le meneur vaut pour tous s'il est plausible; sinon (horloge
   // folle, machine trafiquée), l'hôte impose le sien.
-  const clock = sessionClocks.get(sim.world);
-  const due = clock === undefined ? null : clock() + lead;
+  const now = sessionNowOf(sim.world);
+  const due = now === null ? null : now + lead;
   const startAtMs =
     due === null || Math.abs(intent.startAtMs - due) <= MUSIC.hostSlack.start
       ? intent.startAtMs
@@ -453,9 +439,10 @@ function step(sim: SimContext): void {
     }
     if (!stage.recitals.includes(recital) || recital.playing === null) continue;
     gatherAudience(sim, recital);
-    const over = sessionClocks.has(sim.world)
-      ? airNowOf(sim.world, recital.playing) >= recital.playing.score.lengthMs + MUSIC.tailMs
-      : sim.world.tick >= recital.playing.endTick;
+    const over =
+      sessionNowOf(sim.world) !== null
+        ? airNowOf(sim.world, recital.playing) >= recital.playing.score.lengthMs + MUSIC.tailMs
+        : sim.world.tick >= recital.playing.endTick;
     if (over) finish(sim, recital);
   }
 }

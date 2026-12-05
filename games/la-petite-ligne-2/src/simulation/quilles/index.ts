@@ -17,6 +17,7 @@ import type { CafeGameDef } from '../../donnees/schemas/jeu-de-cafe';
 import type { ReadonlyWorld, WorldState } from '../../etat/monde';
 import { grantProp } from '../collections/registre';
 import { SIM_DT } from '../noyau/constantes';
+import { hostMoment, hostSecondsSince, type HostMoment } from '../noyau/heure-session';
 import type { Intent } from '../noyau/entrees';
 import type { GameEvent } from '../noyau/evenements';
 import { startGesture } from '../noyau/gestes';
@@ -62,6 +63,12 @@ interface Match {
   aim: { aimTenths: number; spin: number; gauge: number | null };
   /** Pas à partir duquel la boule suivante peut partir (la précédente roule encore à l'écran). */
   readyTick: number;
+  /**
+   * Lâcher de la boule précédente et sa durée à l'écran (s): l'écran du lanceur la fait rouler
+   * sur son horloge murale, l'hôte juge donc la boule suivante sur l'heure de session.
+   */
+  rolledAt: HostMoment;
+  rollSeconds: number;
   /** Pas de la fin de partie, une fois la dernière boule jouée (`-1`: pas encore). */
   endTick: number;
   chiefs: number;
@@ -351,6 +358,8 @@ export function startSkittles(
     announced: -1,
     aim: { aimTenths: 0, spin: 0, gauge: null },
     readyTick: 0,
+    rolledAt: { tick: 0, atMs: null },
+    rollSeconds: 0,
     endTick: -1,
     chiefs: 0,
     allDowns: 0,
@@ -448,9 +457,13 @@ function throwBall(
   const game = match === undefined ? null : gameOf(sim.content, sim.world, match.game);
   if (match?.phase !== 'playing' || game === null || match.endTick >= 0) return;
   // Tolérance: la machine du lanceur compte la fin de la boule précédente depuis son lâcher, qui
-  // précède de la latence celui qu'a vu l'hôte.
+  // précède de la latence celui qu'a vu l'hôte. Le temps se lit sur l'heure de session: les pas
+  // de l'hôte retardent quand sa machine rame, l'écran du lanceur non.
   const slack = Math.round(SKITTLES.earlyThrowSeconds / SIM_DT);
-  if (throwerOf(match, match.ball) !== player || sim.world.tick < match.readyTick - slack) return;
+  const ready =
+    sim.world.tick >= match.readyTick - slack ||
+    hostSecondsSince(sim.world, match.rolledAt) + SKITTLES.earlyThrowSeconds >= match.rollSeconds;
+  if (throwerOf(match, match.ball) !== player || !ready) return;
   if (match.placedFor !== match.ball) placePlayers(sim, match, game);
   const model = modelOf(game);
   const t = clampThrow(model, intent);
@@ -495,6 +508,8 @@ function throwBall(
   match.ball += 1;
   match.announced = -1;
   match.readyTick = sim.world.tick + displayTicks(model, roll.steps);
+  match.rolledAt = hostMoment(sim.world);
+  match.rollSeconds = (match.readyTick - sim.world.tick) * SIM_DT;
   if (match.ball >= game.balls) match.endTick = match.readyTick;
 }
 
