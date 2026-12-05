@@ -1,5 +1,7 @@
 # Combe-Veilleuse: les dialogues
 
+Historique: 2026-12-05, game-designer: relecture d'originalité appliquée (12, C16 à C18: « Votre place » au lieu du billet, l'autorail vide et au sol qui disparaît au col, la voie de brume tracée par ses lanternes, la fenêtre rallumée à deux au carnet); en D-42, la dernière réplique d'Anatole passe avant le départ de l'autorail (il parlait « avant de remonter » après le départ); la docteure s'appelle désormais Gilberte et la fille d'Amédée Félicie (12 section 3).
+
 Les conversations écrites, réplique par réplique: toute la suite principale (D-01 à D-48) et les moments forts des huit suites (D-50 à D-90). Aucun fichier de données ici: c'est le texte à mettre en fiches. Le jeu **tutoie chaque joueur**; un personnage qui parle aux deux **dit « vous »** (sans participe accordé: les tournures évitent l'accord, voir cahier 1.5). Un personnage ne tutoie un joueur que dans une ligne balisée (V) ou (C), qui ne s'adresse qu'à lui.
 
 ## Conventions
@@ -129,9 +131,9 @@ BARTHÉLEMY: Huit. Huit veilleuses réveillées. Ma main s'en souvient.
 NARRATION: Tout le monde est sur le quai: les silhouettes alignées, le dos aux lanternes, le regard vers la voie.
 THÉOPHILE: Mesdames et messieurs, il est 5 h 10. Le train est annoncé. Il est annoncé depuis trente ans.
 AGLAÉ (chuchoté): Il passe. Il passe tous les soirs. Ne le regardez pas droit dans les yeux: il se vexe.
-NARRATION (V): Les rails pâles d'une voie de brume fleurissent au-delà du heurtoir, comme du givre.
+NARRATION (V): Au-delà du heurtoir, des lanternes que personne n'entretient s'allument une à une le long de la voie, jusqu'au col.
 NARRATION (C): Tu entends un roulement lointain, comme un tonnerre en pente.
-NARRATION: À 5 h 12, un autorail crème, tout éclairé, traverse le quai sans ralentir. Sur le marchepied, un petit homme à casquette trop grande lève la main et montre sa montre.
+NARRATION: À 5 h 12, un autorail crème, vide et tout éclairé, traverse le quai sans ralentir, file au-delà du heurtoir et remonte la voie vers le col. Sur le marchepied, un petit homme à casquette trop grande lève la main et montre sa montre.
 ANATOLE (passant): Pas d'arrêt! La halte n'est pas en service! Article 3!
 AGLAÉ: Il m'a saluée.
 ZÉNAÏDE: Il m'a saluée. Il m'a saluée, et il est passé.
@@ -146,12 +148,12 @@ NARRATION: Au matin, sous la porte du wagon, un mot: « Maintenant, écoutez. É
 
 ### D-13 `rapport` (G4, jour puis nuit; frise tutorielle d'A2.2)
 NARRATION: De jour, dans le dispensaire, tu as trouvé trois objets: l'enveloppe de la neuvième plainte, la tasse du Relais restée sur le rebord, le rapport signé. À la Veilleuse, ils se rangent sur la table de consultation.
-ERNESTINE: Tirez la langue. À tour de rôle. Ah. Bon. Gardez-la.
+GILBERTE: Tirez la langue. À tour de rôle. Ah. Bon. Gardez-la.
 NARRATION: Elle prend un poignet, puis l'autre, les yeux fermés.
-ERNESTINE: Un pouls. Ça faisait longtemps que je n'en avais pas senti un. Gardez-le.
+GILBERTE: Un pouls. Ça faisait longtemps que je n'en avais pas senti un. Gardez-le.
 > Docteure, on cherche un rapport de salubrité.
-=> ERNESTINE: Je n'ai rien signé.
-ERNESTINE (mime): Elle croise les bras, puis détourne la tête vers l'armoire.
+=> GILBERTE: Je n'ai rien signé.
+GILBERTE (mime): Elle croise les bras, puis détourne la tête vers l'armoire.
 NARRATION: Elle ne cédera pas sans preuve. Il faut retrouver le jour où elle a signé: septembre 1991, trois moments. Chacun place son objet (V) et écoute son témoin (C); un moment ne tinte que complet.
 (frise tutorielle: trois moments, témoignages tous `exacte`, sur le canal chuchoté)
 AURÈLE (chuchoté): Je lui ai porté la neuvième plainte, le matin. Elle l'a lue debout.
@@ -159,13 +161,13 @@ ZÉNAÏDE (chuchoté): Elle a commandé un café noir, à deux heures. Elle n'y 
 BARTHÉLEMY (chuchoté): À dix heures, sa lampe brûlait encore. Je l'ai réveillée deux fois, la lampe.
 NARRATION: Les trois moments se valident. Le jour se rejoue aussitôt, en 90 secondes: le matin, l'après-midi, le soir. Une plume se lève, et un geste manque.
 NARRATION (V): Choisis le geste qui manque dans la liste: fermer, sonner, saluer, signer, siffler, tendre la main. Ta moitié et toi, appuyez dans la même seconde.
-=> [signer] ERNESTINE: ... Si. J'ai signé.
-=> [autre geste] ERNESTINE: Non. Pas ça. Je m'en souviendrais. Réessayez.
+=> [signer] GILBERTE: ... Si. J'ai signé.
+=> [autre geste] GILBERTE: Non. Pas ça. Je m'en souviendrais. Réessayez.
 > Prenez une tisane.
 => NARRATION: Tu poses le sachet de tisane de brume sur la table. La vapeur monte. Elle la respire, les yeux fermés.
-ERNESTINE: ... Thym. Et une pointe de tilleul. Un peu de miel de montagne qu'on n'a pas su mettre. Bien. Vous avez de la tenue.
-ERNESTINE (chuchoté): Neuf plaintes de bruit depuis 1987, une par famille partie. Je les ai comptées. En septembre 1991, j'ai écrit: inhabitable la nuit.
-ERNESTINE: Un diagnostic, voilà tout. Je me suis mal fait comprendre.
+GILBERTE: ... Thym. Et une pointe de tilleul. Un peu de miel de montagne qu'on n'a pas su mettre. Bien. Vous avez de la tenue.
+GILBERTE (chuchoté): Neuf plaintes de bruit depuis 1987, une par famille partie. Je les ai comptées. En septembre 1991, j'ai écrit: inhabitable la nuit.
+GILBERTE: Un diagnostic, voilà tout. Je me suis mal fait comprendre.
 
 ### D-14 `registre` (G3, nuit)
 AURÈLE: Courrier du jour: rien pour vous. Rien pour personne. C'est régulier. Ha!
@@ -429,7 +431,7 @@ ZITA: Vous revenez. Pas encore l'heure d'ouvrir. Mais pour vous...
 NARRATION: Tu poses sur le comptoir le carnet de bal du kiosque, ouvert à la dernière valse: « Zita M. et Hugo R. » Jamais rayé.
 ZITA: ... Zita M. C'est moi. J'avais seize ans. J'ai ouvert le bal avec un vieux monsieur qui sentait le savon: Joseph.
 ZITA: Et pour la dernière valse, il y avait un garçon. Hugo. Quatorze ans, le garçon qui ne savait pas valser. On est partis avant. Par la route de la vallée.
-ZITA: J'ai appris à lire la musique là-haut, avec une jeune femme qui tapait la mesure sur mon genou. Sidonie. Elle devait être bonne professeure.
+ZITA: J'ai appris à lire la musique là-haut, avec une jeune femme qui tapait la mesure sur mon genou. Félicie. Elle devait être bonne professeure.
 ZITA: Je monterai samedi. D'ici là, je peux vous apprendre l'ouverture. Trois pas, un tour, un pas à faire croire qu'on tombe.
 (leçon de pas à deux: Q et D alternés en cadence, puis S et F; trois minutes)
 ZITA: Et ça, c'est ma partition. « La Dernière ». Je l'ai reconstituée morceau par morceau. Il y a la fin.
@@ -500,7 +502,7 @@ NARRATION (C): Barthélemy dit, très bas: « Dites-lui: allumez-la avec moi. »
 NARRATION (V): Barthélemy tend sa main vide vers la pipe d'Émile.
 (chacun dit sa moitié à voix haute, puis appui commun sur « C'est dit. »)
 NARRATION: Tu poses la flamme d'Aubrune dans la première chambre. Ta moitié, celle de Hautefonte, dans la seconde, dans la même seconde que toi. Émile, de sa pipe, allume la troisième.
-NARRATION: Il y a un silence. Puis un son très bas, de cloche lointaine, et les rails pâles se déroulent sur la pente, jusqu'au col.
+NARRATION: Il y a un silence. Puis un son très bas, de cloche lointaine, et les lanternes de la voie s'allument une à une, du col jusqu'au heurtoir, en bas.
 BARTHÉLEMY: ... Voilà. La nuit est petite, pour qui a une lumière.
 
 ### D-24 `le-the-des-voyageurs` (T2, nuit) ⚑
@@ -509,7 +511,7 @@ AGLAÉ: Un thé chaud. Enfin.
 OSCAR: Je précise: je ne triche pas pendant le thé.
 ZÉNAÏDE: Prenez-moi une fondue, mes poulets. Dernier service.
 CLOTHILDE: À la santé de ceux qui partent. Et de ceux qui restent. Et de la grammaire.
-NARRATION: Pendant le thé, la page « Voyageurs » du carnet propose chaque esprit qui a un billet, coché « monte » par défaut. Barthélemy, Titouan, Mélie, Aurèle et Oscar ne sont pas cochés. Vous pouvez en retenir: c'est la même page pour vous deux.
+NARRATION: Pendant le thé, la page « Voyageurs » du carnet propose chaque esprit dont la fenêtre est rallumée, coché « monte » par défaut. Barthélemy, Titouan, Mélie, Aurèle et Oscar ne sont pas cochés. Vous pouvez en retenir: c'est la même page pour vous deux.
 THÉOPHILE: Messieurs, dames. Le train de 5 h 12 est annoncé. À l'heure.
 (un silence qui n'est pas de gêne)
 
@@ -527,7 +529,7 @@ NARRATION: Il l'affiche sous la pendule. La trotteuse approche du douze.
 NARRATION: 5 h 11. Tu retires le cran. La pendule repart.
 
 ### D-41 `l-autorail-s-arrete` (T1, quai, 5 h 12) ⚑ **la scène forte du lieu** (A5.5)
-NARRATION: 5 h 12. Le roulement. Les rails pâles se dessinent. Les lanternes du quai s'allument d'elles-mêmes.
+NARRATION: 5 h 12. Le roulement. Les lanternes de la voie s'allument une à une, du heurtoir au col. Les lanternes du quai s'allument d'elles-mêmes.
 ÉMILE: Voie ouverte!
 V: Veilleuse haute!
 C: Cornet tendu!
@@ -547,8 +549,8 @@ ANATOLE: (ainsi de suite, selon la page « Voyageurs » du carnet, un voyageur �
 (chaque voyageur monte avec un geste et une dernière phrase; en voici trois)
 AGLAÉ: Monsieur Lacombe. Votre thé était excellent. Il y a trente ans qu'il l'est.
 ÉMILE: Merci d'avance, Madame.
-ERNESTINE (mime): Elle monte en peignoir de bain, les yeux déjà fermés, et s'endort sur la banquette avant que la porte se referme.
-ERNESTINE: Une bonne nuit de sommeil. J'en ai besoin.
+GILBERTE (mime): Elle monte en peignoir de bain, les yeux déjà fermés, et s'endort sur la banquette avant que la porte se referme.
+GILBERTE: Une bonne nuit de sommeil. J'en ai besoin.
 AMÉDÉE: (à Joseph et Léontine) En mesure, messieurs, dames. C'est un départ.
 JOSEPH: Je ne marcherai sur aucun pied.
 LÉONTINE: Tu en as déjà marché sur trois.
@@ -559,17 +561,17 @@ THÉOPHILE: (après un silence) Je le fais. J'ai le sifflet. Il était tombé da
 NARRATION (V): Il porte le sifflet à ses lèvres. Il ferme les yeux.
 NARRATION (C): Tu entends le coup de sifflet de départ: net, clair, un seul. Il traverse la combe jusqu'au col.
 THÉOPHILE: ... Départ autorisé.
-ANATOLE: Barthélemy Gouin? Votre billet.
+ANATOLE: Barthélemy Gouin? Votre place.
 BARTHÉLEMY: Non. Quelqu'un doit allumer pour les suivants.
-ANATOLE: Le billet reste valable. Il n'a pas de date.
+ANATOLE: La place reste gardée. Elle n'a pas de date.
 [si Théophile est coché] NARRATION (V): Théophile range le sifflet, monte le dernier, et se retourne une fois: il salue Émile, puis la gare.
 [si Théophile est retenu] THÉOPHILE: Je reste au quai. Un chef de gare donne le départ du suivant.
 ÉMILE: Anatole. Merci. Pour les lettres: quatre cent dix-sept, et pas une de perdue.
 ANATOLE: ... Le terminus me remercie. Je note.
-ANATOLE: (en refermant son registre) Gaspard de Saint-Vallier. Monté sans billet. Il disait qu'on l'attendait. Je lui ai dit que oui.
-NARRATION: L'autorail démarre, très doucement, sur la voie de brume. Il monte. Ses fenêtres s'éloignent comme une rangée de petites lampes qui s'élève dans le brouillard. À la halte des Genêts, au loin, une lumière de plus s'allume à son passage.
-ÉMILE: ... Je ne les ai jamais vus. Je les ai bien vus partir.
+ANATOLE: (en refermant son registre) Gaspard de Saint-Vallier. Monté sans être sur la liste. Il disait qu'on l'attendait. Je lui ai dit que oui.
 ANATOLE: (avant de remonter) Monsieur Lacombe, vous attendrez. Il y en a un chaque nuit désormais.
+NARRATION: L'autorail démarre, très doucement, sur la voie de brume. Il remonte la pente, sur ses rails, et passe le col. Ses fenêtres s'éloignent comme une rangée de petites lampes, puis le col les cache. À la halte des Genêts, au loin, une lumière de plus s'allume à son passage.
+ÉMILE: ... Je ne les ai jamais vus. Je les ai bien vus partir.
 
 ### D-43 `matin-apres` (T1, jour)
 NARRATION: Le matin. Pour la première fois, des cheminées fument.
@@ -586,7 +588,7 @@ PERRINE: On voit de la fumée depuis Pied-de-Combe. Je suis venue voir qui a ral
 ROLAND: Un poêle, puis un autre. De la route, je regardais la combe éteinte. Je suis monté.
 HUGO: Un marteau, ici, ce matin? Je suis monté voir. Ça sonne juste.
 MARGAUX: Paul a vu de la fumée. Il dit que ça fume comme dans un livre. Paul, ne cours pas.
-(si sa suite se joue ensuite, l'étape d'accueil se franchit en lui parlant. Sidonie, Fabrice et Julien n'ont pas d'arrivée du matin: le bal et l'ordonnance sont obligatoires, ils sont déjà montés avant le premier départ.)
+(si sa suite se joue ensuite, l'étape d'accueil se franchit en lui parlant. Félicie, Fabrice et Julien n'ont pas d'arrivée du matin: le bal et l'ordonnance sont obligatoires, ils sont déjà montés avant le premier départ.)
 
 ---
 
@@ -658,7 +660,8 @@ NARRATION (V): Célestin lève une petite lanterne verte.
 (chacun dit sa moitié à voix haute, puis appui commun sur « C'est dit. »: « Je vous attends au feu vert. »)
 => MARTHE: Je ne suis pas pressée. Je suis exacte.
 NARRATION: Elle sonne la cloche des brumes. Un coup, trois respirations, un coup. Célestin s'incline, très bas.
-NARRATION: Sur le carnet, une ligne s'écrit toute seule: « Billet de Célestin Roux: gare. »
+NARRATION: À la cabine d'aiguillage, vous levez l'allumoir à la vitre, dans la même seconde. La fenêtre passe du vert d'eau à l'ambre.
+NARRATION: Sur le carnet, une ligne s'écrit: « Fenêtre de Célestin Roux: rallumée. »
 
 ### D-47 `honorine-oscar` (G5, nuit, comique) Veillée n° 14 (si `combe.donne.excuse`)
 HONORINE: Un tricheur? Montrez-moi ça.
@@ -731,11 +734,11 @@ AMÉDÉE (chuchoté, `exacte`, 21 h 20, 21 h 40 et 21 h 45): J'ai levé la bague
 NARRATION: Dans le carnet de bal: Léopold à la clarinette, Mme Gérandine, Zélie Brunet... et, à la dernière valse, « Zita M. et Hugo R. », jamais rayé.
 NARRATION: Tu répètes la phrase à voix haute. Les deux vieux se taisent, puis regardent chacun un point de la rue.
 
-### D-51a `sidonie-accueil` (Porte basse T13, crépuscule qui suit `combe.bal.partitions`)
+### D-51a `felicie-accueil` (Porte basse T13, crépuscule qui suit `combe.bal.partitions`)
 NARRATION: Au crépuscule, à la Porte basse, une femme s'est arrêtée, la tête penchée, comme on écoute quelque chose de très loin.
-SIDONIE: Je connais cette musique. Je ne savais pas qu'on la jouait encore.
-SIDONIE: Sidonie Clairet. Mon père dirigeait la fanfare. J'avais vingt-deux ans au dernier bal.
-SIDONIE: Je venais écouter. Je ne promets pas de rester.
+FÉLICIE: Je connais cette musique. Je ne savais pas qu'on la jouait encore.
+FÉLICIE: Félicie Clairet. Mon père dirigeait la fanfare. J'avais vingt-deux ans au dernier bal.
+FÉLICIE: Je venais écouter. Je ne promets pas de rester.
 NARRATION: Elle reste. Elle revient chaque soir, jusqu'au bal.
 
 ### D-51 `le-salon` (L4, nuit) ⚑ (pièce comme avant, deux calques)
@@ -750,35 +753,35 @@ JOSEPH: ... C'est confortable.
 LÉONTINE: Il y a de la place pour deux.
 
 ### D-52 `le-bal` (L1, nuit) ⚑ (Le dernier bal)
-(Sidonie, montée au crépuscule après `partitions`, reste jusqu'à la fin du bal et de la Veillée n° 5)
+(Félicie, montée au crépuscule après `partitions`, reste jusqu'à la fin du bal et de la Veillée n° 5)
 AMÉDÉE: Un, deux, trois... Allegro joyeux!
 (rondo de 3 minutes: deux touches chacun, la baguette guide le tempo)
 AMÉDÉE (chuchoté): À la reprise: ralentir. Seulement un souffle.
 [si `la-reine` faite] NARRATION: Tu entends, comme une leçon retenue, la voix de Zita: « Trois pas, un tour, un pas à faire croire qu'on tombe. »
-[sinon] SIDONIE: Ouverture: trois pas, un tour, un faux pas. C'est ma version. Elle est moins bonne que celle de Zita.
+[sinon] FÉLICIE: Ouverture: trois pas, un tour, un faux pas. C'est ma version. Elle est moins bonne que celle de Zita.
 NARRATION: Joseph et Léontine entrent dans le kiosque en se tenant par la main, très raides, très dignes.
-(valse d'ouverture: celle de Zita, ou celle de Sidonie à défaut; puis « La Dernière »)
-[sans la partition de Zita] SIDONIE: Les trois dernières mesures. Je les ai entendues à vingt-deux ans, derrière la porte de la loge.
+(valse d'ouverture: celle de Zita, ou celle de Félicie à défaut; puis « La Dernière »)
+[sans la partition de Zita] FÉLICIE: Les trois dernières mesures. Je les ai entendues à vingt-deux ans, derrière la porte de la loge.
 NARRATION: Elle les fredonne, tout bas, puis plus fort. Les joueurs les reprennent.
-(la valse finale: la partition de Zita en donne la fin; sans elle, les trois dernières mesures chantées par Sidonie)
+(la valse finale: la partition de Zita en donne la fin; sans elle, les trois dernières mesures chantées par Félicie)
 AMÉDÉE: ... Voilà. Ce n'était pas si long. Trente ans, trois mesures.
 
-### D-53 `la-baguette-baissee` (L1, kiosque, nuit, après le bal) Veillée n° 5 (Amédée à Sidonie; Sidonie veille jusqu'à la fin)
-NARRATION: Le kiosque, après le bal. Les pupitres sont rangés par ordre de taille. Sidonie a posé sa clarinette sur ses genoux. Sur le pupitre du chef, une baguette, en travers.
-SIDONIE: Papa? On m'a dit que tu étais là. Je ne vois personne. Mais quelqu'un a rangé les pupitres par ordre de taille. C'est toi.
-**Tour 1** (Amédée à Sidonie) (C lit: « Dites-lui que la baguette est à ... maintenant. », mot caché: **elle**; V voit: Amédée pose la baguette dans la main ouverte de sa fille et lui referme les doigts dessus, la pointe vers le sol)
+### D-53 `la-baguette-baissee` (L1, kiosque, nuit, après le bal) Veillée n° 5 (Amédée à Félicie; Félicie veille jusqu'à la fin)
+NARRATION: Le kiosque, après le bal. Les pupitres sont rangés par ordre de taille. Félicie a posé sa clarinette sur ses genoux. Sur le pupitre du chef, une baguette, en travers.
+FÉLICIE: Papa? On m'a dit que tu étais là. Je ne vois personne. Mais quelqu'un a rangé les pupitres par ordre de taille. C'est toi.
+**Tour 1** (Amédée à Félicie) (C lit: « Dites-lui que la baguette est à ... maintenant. », mot caché: **elle**; V voit: Amédée pose la baguette dans la main ouverte de sa fille et lui referme les doigts dessus, la pointe vers le sol)
 > « La baguette est à vous, maintenant. Tenez-la basse: pas besoin de la lever. »
 > « La baguette est à la Lyre, maintenant. Tenez-la basse: pas besoin de la lever. »
 > « La baguette est à vous, maintenant. Levez-la bien haut, que tout le monde s'arrête. »
-=> [bonne] SIDONIE: Basse. Je la tiens basse depuis le dernier bal. J'ai appris à ne jamais la lever.
+=> [bonne] FÉLICIE: Basse. Je la tiens basse depuis le dernier bal. J'ai appris à ne jamais la lever.
 => AMÉDÉE (mime): Il laisse tomber les épaules, soulagé, comme après un dernier accord.
-=> [mauvaise: la Lyre, contredite par le mot] SIDONIE: À la Lyre? Il n'y a plus de Lyre, papa. Il y a moi.
-=> [mauvaise: levez-la, contredite par le picto] SIDONIE: La lever? C'est en la levant qu'il a tout arrêté. Il ne dirait jamais ça.
+=> [mauvaise: la Lyre, contredite par le mot] FÉLICIE: À la Lyre? Il n'y a plus de Lyre, papa. Il y a moi.
+=> [mauvaise: levez-la, contredite par le picto] FÉLICIE: La lever? C'est en la levant qu'il a tout arrêté. Il ne dirait jamais ça.
 **Tour 2** (tour message d'Amédée, sans options)
 NARRATION (C): Amédée dit, tout bas: « Dites-lui: dirige à ma ... »
 NARRATION (V): Amédée descend du kiosque et s'assoit au premier rang, les bras croisés, comme un spectateur.
 (chacun dit sa moitié à voix haute, puis appui commun sur « C'est dit. »: « Dirige à ma place. »)
-=> SIDONIE: À sa place? Non. À la mienne. Mais je lui garde un banc, au premier rang.
+=> FÉLICIE: À sa place? Non. À la mienne. Mais je lui garde un banc, au premier rang.
 NARRATION (V): Amédée hoche la tête en mesure. Pour la première fois, il n'a rien à diriger.
 
 ### D-54 `fabrice` (L1, kiosque, nuit) Veillée n° 6 (Joseph et Léontine à Fabrice; Fabrice veille jusqu'à la fin)
@@ -843,7 +846,7 @@ AURÈLE (chuchoté): Elle rit comme moi.
 OSCAR: Ça ne compte pas. J'ai éternué.
 OSCAR: Le soleil m'a gêné.
 OSCAR: La carte était mal coupée.
-(cinq excuses à choisir; toute excuse donne le billet d'Oscar)
+(cinq excuses à choisir; toute excuse mène à la fenêtre d'Oscar, rallumée à deux)
 > « Le soleil dans l'œil. »
 > « Un courant d'air dans la botte. »
 > « La carte était mal coupée. »
@@ -898,10 +901,10 @@ NARRATION (V): Clothilde tend un morceau de craie, bien droit.
 => MARGAUX: Je la prends. Je corrigerai gentiment. Je ne promets pas la grammaire.
 CLOTHILDE (chuchoté): La grammaire viendra.
 
-### D-74 `la-nuit-calme` (G4, nuit) Veillée n° 2 (Ernestine à Julien; Julien veille jusqu'à la fin)
+### D-74 `la-nuit-calme` (G4, nuit) Veillée n° 2 (Gilberte à Julien; Julien veille jusqu'à la fin)
 NARRATION: Le dispensaire, la nuit. Un homme de quarante-quatre ans, la main sur le chambranle, regarde dans le vide, vers l'armoire.
-JULIEN: Tante Ernestine? ... Je ne vois rien. Mais ça sent le thym.
-**Tour 1** (Ernestine à Julien) (C lit: « Dites-lui que l'ordonnance disait: ..., dormir, revenir. », mot caché: **quitter**; V voit: Ernestine montre la porte, puis un lit, puis fait marcher deux doigts côte à côte vers la porte)
+JULIEN: Tante Gilberte? ... Je ne vois rien. Mais ça sent le thym.
+**Tour 1** (Gilberte à Julien) (C lit: « Dites-lui que l'ordonnance disait: ..., dormir, revenir. », mot caché: **quitter**; V voit: Gilberte montre la porte, puis un lit, puis fait marcher deux doigts côte à côte vers la porte)
 > « Son ordonnance: quitter la combe, dormir, et revenir à deux. »
 > « Son ordonnance: soigner la combe, dormir, et revenir à deux. »
 > « Son ordonnance: quitter la combe, dormir, et revenir seul. »
@@ -909,21 +912,21 @@ JULIEN: Tante Ernestine? ... Je ne vois rien. Mais ça sent le thym.
 => [mauvaise: soigner, contredite par le mot] JULIEN: Soigner? Elle disait ça à tout le monde. À moi, c'était autre chose.
 => [mauvaise: seul, contredite par le picto] JULIEN: Seul? C'est ce que j'ai fait. Mais à votre air, ce n'est pas ce qu'elle dit.
 JULIEN: Tante, personne ne t'en veut. Ni pour le rapport, ni pour le reste. J'en suis sûr.
-ERNESTINE (chuchoté): ... Il a raison. C'est ennuyeux.
-**Tour 2** (tour message d'Ernestine, sans options)
-NARRATION (C): Ernestine dit, brusque: « Dites-lui: va ... »
-NARRATION (V): Ernestine tape un oreiller invisible.
+GILBERTE (chuchoté): ... Il a raison. C'est ennuyeux.
+**Tour 2** (tour message de Gilberte, sans options)
+NARRATION (C): Gilberte dit, brusque: « Dites-lui: va ... »
+NARRATION (V): Gilberte tape un oreiller invisible.
 (chacun dit sa moitié à voix haute, puis appui commun sur « C'est dit. »: « Va dormir. »)
 => JULIEN: Je dors aux Bains, quand ils seront ouverts. Il n'y a pas de meilleur endroit.
 
 ### D-75 `le-bain` (B3, nuit) ⚑ (L'ordonnance du lac)
-ERNESTINE: Vous voulez que j'y entre? Moi? Le médecin ne se soigne pas.
+GILBERTE: Vous voulez que j'y entre? Moi? Le médecin ne se soigne pas.
 > Allez, Docteure.
 => NARRATION (V): Elle avance dans l'eau chaude, les bras écartés, comme une enfant sur un fil.
-ERNESTINE (chuchoté): C'est chaud. C'est très chaud. C'est... Oh.
-ERNESTINE (mime): Ses épaules descendent. Ses yeux se ferment.
+GILBERTE (chuchoté): C'est chaud. C'est très chaud. C'est... Oh.
+GILBERTE (mime): Ses épaules descendent. Ses yeux se ferment.
 NARRATION (C): Tu entends un seul souffle, très profond.
-ERNESTINE (chuchoté): ... Je n'ai pas dormi depuis mon arrivée. En 1991.
+GILBERTE (chuchoté): ... Je n'ai pas dormi depuis mon arrivée. En 1991.
 NARRATION: Elle dort. Le bassin fume doucement. Toute la combe se tait.
 
 ### D-80 `bien-fendu` (C2, nuit) ⚑ Veillée n° 4
@@ -968,7 +971,8 @@ NARRATION (C): Théophile dit, très bas: « Dites-lui: je sais ... »
 NARRATION (V): Théophile tend à sa fille son sifflet, sans le lâcher.
 (chacun dit sa moitié à voix haute, puis appui commun sur « C'est dit. »: « Je sais qui tu es. »)
 THÉOPHILE: ... Je sais qui tu es.
-NARRATION: Sur le carnet: « Billet de Théophile Mercier: gare. » Éveil du Terminus.
+NARRATION: Au bureau du chef de gare, vous levez l'allumoir à la vitre, dans la même seconde. La fenêtre passe du vert d'eau à l'ambre; Jacqueline, qui ne voit rien, dit seulement: « Tiens. Il a laissé la lampe allumée. »
+NARRATION: Sur le carnet: « Fenêtre de Théophile Mercier: rallumée. » Éveil du Terminus.
 
 ---
 
@@ -976,7 +980,7 @@ NARRATION: Sur le carnet: « Billet de Théophile Mercier: gare. » Éveil du Te
 
 D-11 comité (A1.6); D-12 première veillée (A1.7); D-13 à D-16 pièces du dossier (A2.2 à A2.5); D-17 la rue allumée (A2.6); D-18 la grève (A3.1); D-19 rencontres d'en haut et D-19b on-joue (A3.5); D-20 maison du chef de gare (A3.6); D-21 pendule (A4.3); D-22 cloche (A4.4); D-23 réclamation classée (A4.5); D-24 le thé des voyageurs (A5.2); D-25 répétition (A5.3).
 
-Identifiants ajoutés à la relecture du 2026-12-04: D-26 la plaque (A4.2); D-31b lucie-signe (A4.1a); D-41a 5h11 (A5.4); D-43b arrivée du matin (A5.6); D-49 firmin-theophile (Veillée n° 13); D-51a sidonie-accueil (étape `sidonie`, 06.1); D-53 la-baguette-baissee (Veillée n° 5); D-54 fabrice (Veillée n° 6); D-69 roland-accueil (06.5); D-71 la-craie (Veillée n° 9); D-74 la-nuit-calme (Veillée n° 2); D-84 jacqueline-accueil (04, section 3).
+Identifiants ajoutés à la relecture du 2026-12-04: D-26 la plaque (A4.2); D-31b lucie-signe (A4.1a); D-41a 5h11 (A5.4); D-43b arrivée du matin (A5.6); D-49 firmin-theophile (Veillée n° 13); D-51a felicie-accueil (étape `felicie`, 06.1); D-53 la-baguette-baissee (Veillée n° 5); D-54 fabrice (Veillée n° 6); D-69 roland-accueil (06.5); D-71 la-craie (Veillée n° 9); D-74 la-nuit-calme (Veillée n° 2); D-84 jacqueline-accueil (04, section 3).
 
 ## Contrôles à prévoir (hors de ce fichier)
 

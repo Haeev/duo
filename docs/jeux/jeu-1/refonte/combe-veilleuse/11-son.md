@@ -1,5 +1,7 @@
 # Combe-Veilleuse: direction sonore
 
+Historique: 2026-12-05, game-designer: relecture d'originalité appliquée (12 R1 et R3): le son de l'esprit prêt devient `fenetre-rallumee` (sa fenêtre rallumée à deux remplace le billet); l'autorail de l'arrivée repart au sol vers le col; travelling V4a puis V4b à l'arrivée (plan, incohérence 5).
+
 | Champ | Valeur |
 |---|---|
 | Statut | proposition pour validation du manager; aucun son généré, aucun outil payant appelé |
@@ -93,9 +95,9 @@ Les rôles ne sont pas symétriques à l'écoute (02, section 1).
 | La nuit, canal `chuchoté` | **seul le porteur du Cornet** | `babil-chuchote`: -8 dB, passe-bas 2,8 kHz, notes plus courtes; **se coupe en 0,5 s près de la lumière** (les chuchotements se taisent près de la Veilleuse) |
 | Tendre l'oreille (Espace maintenu) | porteur du Cornet: zoom sonore | `cornet-ecoute`: le fond baisse de 6 dB, un léger creux du 800 Hz, **les voix gagnent 4 dB**, 0,4 s d'attaque; une flèche à l'écran donne la direction |
 | Les deux à plus de 30 m l'un de l'autre | « Rien. Un silence qui attend. »: tout se tait | le babil d'esprits s'efface en 1 s; aucun bruit à la place |
-| Le Murmure | porteur du Cornet, par étage | `murmure-<étage>`: un babil lointain et très bas, **proportionnel à la somme des bruits** du quartier (5, 4, 3, 5, 0, 0 au départ), qui baisse à chaque billet reçu |
+| Le Murmure | porteur du Cornet, par étage | `murmure-<étage>`: un babil lointain et très bas, **proportionnel à la somme des bruits** du quartier (5, 4, 3, 5, 0, 0 au départ), qui baisse à chaque fenêtre rallumée |
 
-Le Murmure est le **thermomètre sonore du village**: quand un esprit reçoit son billet, son babil disparaît du quartier du Cornet, et pendant ce temps le côté « vivant » (fumées, musique, lumières) monte. Tout ce qui se tait est un esprit apaisé, jamais un esprit qui a peur.
+Le Murmure est le **thermomètre sonore du village**: quand la fenêtre d'un esprit est rallumée, son babil disparaît du quartier du Cornet, et pendant ce temps le côté « vivant » (fumées, musique, lumières) monte. Tout ce qui se tait est un esprit apaisé, jamais un esprit qui a peur.
 
 ## 5. Les esprits: aucun effet de peur
 
@@ -116,7 +118,7 @@ Aucun fichier lié à un esprit, à une veillée ou à la nuit de Combe n'utilis
 - **Chaque esprit est un instrument** (04: classe de babil plus instrument propre; ex. cor de montagne pour le chef de gare, clarinette basse pour Oscar, tuba bouncy pour Zénaïde). Ses mots sont les notes du babil d'Aubrune, **mêmes tonalités** (sept notes de sol majeur), un peu plus lentes, avec l'envoi de réverbération court du lieu (0,6 s).
 - **Apparaître**: quand la lanterne révèle un esprit, un seul tintement de verre doux (`esprit-revele`: deux notes, ré 6 puis sol 6, 0,9 s, en glockenspiel étouffé), -18 dB de jeu, attaque de 40 ms. C'est la cousine de `peche-touche` d'Aubrune: **une chose qui arrive, pas un danger**. Quand il s'efface, un tintement unique descendant d'une seconde (sol 6, ré 6), pas de fondu inversé.
 - **Boude, mouchoir, règlement**: les gestes tendres de l'esprit fâché (04) ont chacun un petit son de bois ou de tissu, **jamais de gémissement** (`esprit-mouchoir`: un froissement et une note de clarinette qui s'arrête; `esprit-regle`: deux coups de bois sec).
-- **L'esprit qui a gagné son billet**: `billet-recu`: trois notes de glockenspiel qui montent (sol 5, si 5, ré 6), la quarte qui s'allume, accord de sol tenu 1 s, -12 dB: la première musique chaude de l'histoire d'un esprit.
+- **La fenêtre d'un esprit rallumée à deux** (04 section 0): `fenetre-rallumee`: trois notes de glockenspiel qui montent (sol 5, si 5, ré 6), la quarte qui s'allume, accord de sol tenu 1 s, -12 dB: la première musique chaude de l'histoire d'un esprit.
 - **Le « houuu » croissant du Soupir** (02, mini-jeu des soupirs, l. 78): le dossier écrit un « houuu » qui croît, l'un des rares sons du mini-jeu. Pour qu'il reste tendre: **une note d'ocarina ou de flûte basse (jamais une voix)**, glissando montant d'une seconde (do 4 vers mi 4) sur 2,5 s, **montée limitée à 6 dB** sur ces 2,5 s, jamais de descente grave. Prod P2; question 3.
 - **Le rire d'enfant** (Titouan, chasse aux bruits, 02, 8.4): une **cellule de trois notes de marimba bouncy** (sol 4, si 4, ré 5, 0,5 s), pas un rire enregistré. L'enfant, dans le monde, est joyeux: c'est un rire en notes, jamais en souffle.
 
@@ -178,8 +180,8 @@ Fait suite au voyage depuis Hautefonte: le compartiment de nuit, `trajet` (rails
 | Avant (prologue) | le roulement seul; la rumeur de Hautefonte descend jusqu'à rien en 4 s à la dernière image | `trajet` | -16 |
 | 0 à 4 s | le roulement ralentit; freins doux; **un seul** coup de sifflet, court (sol 6, 0,5 s) | `autorail-freins-doux`, `sifflet-court` | -12, -10 |
 | 4 à 9 s | portière, **pas de deux personnes sur le quai** (`pas-pave` avec réverbération de pierre), la réplique du Contrôleur au babil de cor | `portiere`, `pas-pave`, `babil` | -10, -9 |
-| 9 à 15 s | l'autorail repart, s'éloigne dans la brume; son roulement se fond dans le vent; **puis 3 s de silence** (le fond tombe à -50 dB, section 2.4) | `autorail-part` | -14 |
-| 15 à 20 s | la brume se lève de deux crans (le passe-bas passe de 3,2 kHz à 5 kHz en 5 s); le ruisseau sous la rue; un volet bat deux fois, très loin en haut; la **vapeur du samovar**, seule source de chaleur | `air-vide`, `ruisseau-rue`, `volet`, `vapeur-samovar` | -18, -26, -15, -28 |
+| 9 à 15 s | l'autorail repart, vide, au-delà du heurtoir et s'éloigne dans la brume en remontant vers le col; son roulement se fond dans le vent; **puis 3 s de silence** (le fond tombe à -50 dB, section 2.4) | `autorail-part` | -14 |
+| 15 à 20 s | la brume se lève de deux crans pendant le travelling V4a puis V4b (10 section 3; le passe-bas passe de 3,2 kHz à 5 kHz en 5 s); le ruisseau sous la rue; un volet bat deux fois, très loin en haut; la **vapeur du samovar**, seule source de chaleur | `air-vide`, `ruisseau-rue`, `volet`, `vapeur-samovar` | -18, -26, -15, -28 |
 | 20 à 30 s | les pas des joueurs, qui résonnent; **un corbeau, une fois**; le zoom revient | `pas-pave`, `corbeau` | -9, -15 |
 
 Chaque son est choisi pour ne **jamais** dépasser -18 LUFS en sortie hors geste. `vapeur-samovar`: un sifflement très doux de bouilloire (bande de 3 à 5 kHz) et une bulle, boucle de 12 s, rayon de 10 m, placé sur le quai: c'est **le premier signe de vie**, un son plus net que tout le fond parce que le quai a sa propre netteté (P7). P0.

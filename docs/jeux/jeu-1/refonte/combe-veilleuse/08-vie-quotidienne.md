@@ -1,5 +1,7 @@
 # Combe-Veilleuse: la vie quotidienne
 
+Historique: 2026-12-05, game-designer: relecture d'originalité appliquée (12, C19: aux esprits, seulement le thé, la tisane et les poses, jamais un plat cuisiné); fenêtres rallumées au lieu des billets; chaîne de flamme mesurée sur le plan (incohérence 13); la docteure s'appelle désormais Gilberte et la fille d'Amédée Félicie (12 section 3).
+
 Tout ce qu'on fait quand l'histoire ne demande rien: activités de jour et de nuit, collections, cuisine, achats, fêtes, aménagement, saisons. Les règles communes du cahier (4.3 à 4.9, 4.7 surtout) s'appliquent; on ne décrit ici que ce qui est **propre à Combe-Veilleuse**. Aucun objet de l'histoire n'en dépend (05, section 1): tout ce qui suit est du plaisir ou du bonus.
 
 ## 1. Activités de jour
@@ -39,7 +41,7 @@ Règles complètes: 02, mécanique 3. **Règle des enfants**: tout enfant de moi
 
 ### 2.5 Les visiteurs du soir (les vivants qui montent)
 La règle d'arrivée est unique et vit en 04, section 3; la voici telle qu'elle joue ici.
-- **Première visite.** Un vivant monte à la Porte basse, au crépuscule qui suit le fait d'étape de sa suite (colonne « Première visite » de 04.3), avec une lanterne, pour voir qui a rallumé. Scène courte (3 minutes) qui se joue **à deux**: on l'accueille, on lui montre le village; s'il y a une étape d'accueil (Sidonie), elle se franchit là. Aucune condition d'Éveil ni de murmure pour cette visite.
+- **Première visite.** Un vivant monte à la Porte basse, au crépuscule qui suit le fait d'étape de sa suite (colonne « Première visite » de 04.3), avec une lanterne, pour voir qui a rallumé. Scène courte (3 minutes) qui se joue **à deux**: on l'accueille, on lui montre le village; s'il y a une étape d'accueil (Félicie), elle se franchit là. Aucune condition d'Éveil ni de murmure pour cette visite.
 - **Même soir.** Tous les vivants d'une même suite peuvent venir le même soir. « Un visiteur par soir » ne vaut que hors suite: le vivant d'une suite pas jouée monte un matin après le 5 h 12, un par matin (05 A5.6); si sa suite se joue ensuite, l'étape d'accueil se franchit en lui parlant.
 - **Installation.** Il dort au village et ouvre son comptoir quand le murmure du quartier de son comptoir est à 2 ou moins (04 §1); avant, il redescend à Pied-de-Combe après chaque visite.
 - **Veillée.** Un vivant attendu par une Veillée veille ce soir-là jusqu'à la fin de la scène.
@@ -72,7 +74,7 @@ Luciole d'Italie (20 h à 23 h, été, sans pluie), ver luisant (toute la nuit, 
 Gentiane (été, automne; col), soldanelle (printemps; col, neige fondante), arnica (été; prés), rose des Alpes (été; bains), joubarbe des toits (toute l'année; toits d'ardoise), lys martagon (été; sous-bois), linaigrette (printemps, été; bord du lac), silène acaule (printemps; rochers). Les herbes de l'histoire (thym de ruine, serpolet, ortie de seuil, menthe de brume) ne sont **pas** des fleurs: ce sont des ressources permanentes.
 
 ### 3.5 Recettes (10)
-Soupe de brume (Émile, jour 1), tomme grillée et gratin de brume (Perrine), tisane de brume (suite d'Ernestine), potée des ardoisiers (Hugo), crozets au fromage (livre d'or de l'auberge), tarte aux myrtilles (été, automne), omelette aux orties (printemps), **fondue des veilleurs** (suite de Zénaïde, **repas spécial**), vin chaud de la Veilleuse (Nuit des veilleuses).
+Soupe de brume (Émile, jour 1), tomme grillée et gratin de brume (Perrine), tisane de brume (suite de Gilberte), potée des ardoisiers (Hugo), crozets au fromage (livre d'or de l'auberge), tarte aux myrtilles (été, automne), omelette aux orties (printemps), **fondue des veilleurs** (suite de Zénaïde, **repas spécial**), vin chaud de la Veilleuse (Nuit des veilleuses).
 
 ### 3.6 Cartes postales et photos (12)
 Six vues (viseur de jour): le terminus à 5 h 12, la Grand-Rue allumée, le lac de brume, la Veilleuse du col, la pente vue du belvédère des Tilleuls, **les trois lieux depuis le col** (rare: grand beau, hiver). Six **portraits de veille** (photo de nuit prise par le porteur du Cornet: la silhouette figée apparaît sur le cliché): Théophile et son sifflet, Aglaé et sa voilette, les deux bancs, Titouan et Mélie cachés, Zénaïde et sa marmite, Oscar et ses cartes. Le tableau du carnet compte ces douze entrées et pas une de plus; les autres esprits et les retardataires (par arcs, 06 §9) se photographient en **bonus**, hors tableau.
@@ -81,7 +83,7 @@ Six vues (viseur de jour): le terminus à 5 h 12, la Grand-Rue allumée, le lac 
 La Dernière (la valse du dernier bal), Rondo de la Lyre, Chant des ardoisiers, Berceuse du dispensaire, Sifflet de 5 h 12, Air de la Veilleuse (que fredonne Barthélemy).
 
 ### 3.8 Bonus: le Livre de réclamations (12)
-Une réclamation d'Aglaé par nuit, en rotation: « Le thé était froid. » (la n° 1, datée de la première nuit d'Aglaé avec Émile, fin octobre 1987) « Le train est en retard. » « Les bancs sont durs. » « Le sifflet est trop aigu. » « La Grand-Rue est trop sombre. » « Le comité est trop poli. » « L'horloge ne sonne pas. » « Le facteur est trop ponctuel. » « Le tabac sent la pipe d'un homme qui n'a pas de pipe. » « Le règlement est trop long. » « On ne peut pas s'asseoir sur le vent. » « Le thé est trop chaud. » (la douzième, donnée dès A4.5 avec le billet d'Aglaé, à la lecture de la lettre de regrets).
+Une réclamation d'Aglaé par nuit, en rotation: « Le thé était froid. » (la n° 1, datée de la première nuit d'Aglaé avec Émile, fin octobre 1987) « Le train est en retard. » « Les bancs sont durs. » « Le sifflet est trop aigu. » « La Grand-Rue est trop sombre. » « Le comité est trop poli. » « L'horloge ne sonne pas. » « Le facteur est trop ponctuel. » « Le tabac sent la pipe d'un homme qui n'a pas de pipe. » « Le règlement est trop long. » « On ne peut pas s'asseoir sur le vent. » « Le thé est trop chaud. » (la douzième, donnée dès A4.5 avec la fenêtre rallumée d'Aglaé, à la lecture de la lettre de regrets).
 
 **Récompense de collection complète**: un meuble trophée par collection (cahier 4.8), sans rien de plus.
 
@@ -99,12 +101,12 @@ Une réclamation d'Aglaé par nuit, en rotation: « Le thé était froid. » (la
 
 | Vivant (comptoir) | Ouvre quand | Vend | Achète (€) |
 |---|---|---|---|
-| Jacqueline (buffet de la halle) | à son installation: Terminus à 1 après les billets de Théophile et d'Aglaé, donc avant le premier départ | thé 0,80; tartine 1,20; soupe de brume 2,50; sachets de tisane 1,50 | herbes 0,50; tisane 2,00; menthe 0,60 |
-| Perrine (auberge) | Grand-Rue à 2 ou moins (sa suite plus celle d'Ernestine ou une autre suite de la Grand-Rue) | plat du jour 3,00; assiette de fondue 5,00 (non spéciale); vin chaud (fêtes) | tomme 4,00; omble 6,00; truite 3,50; légumes de brume 0,90; champignon 1,80 |
+| Jacqueline (buffet de la halle) | à son installation: Terminus à 1 après les fenêtres rallumées de Théophile et d'Aglaé, donc avant le premier départ | thé 0,80; tartine 1,20; soupe de brume 2,50; sachets de tisane 1,50 | herbes 0,50; tisane 2,00; menthe 0,60 |
+| Perrine (auberge) | Grand-Rue à 2 ou moins (sa suite plus celle de Gilberte ou une autre suite de la Grand-Rue) | plat du jour 3,00; assiette de fondue 5,00 (non spéciale); vin chaud (fêtes) | tomme 4,00; omble 6,00; truite 3,50; légumes de brume 0,90; champignon 1,80 |
 | Hugo (carreau et forge) | suite de Gaétan finie (Écailles à 2 ou moins) | ardoise 1,20; marteau de fendeur 30,00 (outil amélioré: fendre, démonter); clous 0,10 | ardoise 0,80; ferraille 1,50; fossile 6,00; ciseau 3,00 |
 | Fabrice (brocante) | le bal fini (Tilleuls à 1) | meubles de la série Montagne (6 à 60); lampes | vieille pièce 2,00; trésors 5,00 à 12,00; montre 4,00; meuble ancien 10,00 |
 | Julien (bains, où il dort) | dès que les Bains sont ouverts (acte 4; murmure 0, 04 §3) | savon parfumé 1,50; tisane 2,20; entrée aux cabines (pas de prix) | arnica 1,50; fleurs 0,60 à 1,20; herbes 0,60 |
-| Sidonie (salle des Tilleuls) | le bal fini (Tilleuls à 1) | partitions 3,00; accordage d'instrument (gratuit) | photos 2,00; cartes postales 1,00 |
+| Félicie (salle des Tilleuls) | le bal fini (Tilleuls à 1) | partitions 3,00; accordage d'instrument (gratuit) | photos 2,00; cartes postales 1,00 |
 | Margaux (école) | suite des enfants | cahier 1,20; craie 0,10 | insectes 1,00; fossiles 6,00; fleurs 0,80 |
 | Roland (poste, allumeur) | suite des enfants | huile 1,00; mèches 0,50; lumignons 0,80 | cire de veilleur 1,00 |
 
@@ -119,19 +121,19 @@ Le **dimanche 7 de chaque saison** (jours 7, 21, 35, 49; l'horloge est commune a
 - **Jour**: **concours de pêche** (4 min, à deux: l'un lance, l'autre épuise) pour les vivants; **cueillette des soldanelles**.
 - **Mini-jeu de nuit « Appel et réponse »** (règles chiffrées: 02 §8.1, environ 5 min): le lac montre un motif de halos sur quatre points de l'eau, visible à la Veilleuse; son porteur le refait en levant la lumière (Q, S, D, F, une touche par point); le porteur du Cornet entend une note par lever et la rejoue sur Q, S, D, F, une note par touche, en rythme, et le lac répond d'un halo. **Cinq manches de 3, 4, 5, 6 puis 7 lumières**; fenêtre de 0,4 s par note, aux crans du cahier (0,5 s, 0,6 s), cran le plus généreux des deux. Seul, le lac joue ses notes deux fois plus lentement.
 - **Décision à deux**: **le premier poisson du Réveil**: on le **relâche** (le lac se réveille plus vite) ou on le **donne à Perrine** (la première friture de l'auberge).
-- **Ambiance** (3 lignes): ZÉNAÏDE: « Si le lac se réveille, je veux de la friture. » ERNESTINE: « Un bon bain de lac, trois jours, et on n'en parle plus. » GAÉTAN: « Le lac, c'est une ardoise liquide. »
+- **Ambiance** (3 lignes): ZÉNAÏDE: « Si le lac se réveille, je veux de la friture. » GILBERTE: « Un bon bain de lac, trois jours, et on n'en parle plus. » GAÉTAN: « Le lac, c'est une ardoise liquide. »
 - **Chaque année**: une **ligne** (fil) par joueur; **première fois**: la recette « omelette aux orties » et la photo « le lac de brume au réveil ».
 
 ### 5.2 Bal du kiosque (été, jour 21), le kiosque
 - Ouverte par **Le dernier bal** (06.1). Les vivants dansent le jour (les valses de la Lyre), les esprits la nuit.
-- **Mini-jeu** (02 §8.2, environ 4 min): **musique à deux** (rondo de 3 min, aux fenêtres du cahier, +25 % et +50 % avec l'aide) puis **la valse d'ouverture** et **« La Dernière »** (les deux joueurs dansent la mesure d'ouverture que Zita leur a apprise, ou celle de Sidonie si `hautefonte.zita.promesse` manque). Si la fanfare de la halte d'Aubrune est fondée, elle vient jouer et **ajoute des instruments** au rondo. Seul, la Lyre tient la seconde moitié du rondo.
-- **Décision à deux**: **la première valse**: Joseph et Léontine (« les anciens ») ou Sidonie et Roland (« les jeunes »).
+- **Mini-jeu** (02 §8.2, environ 4 min): **musique à deux** (rondo de 3 min, aux fenêtres du cahier, +25 % et +50 % avec l'aide) puis **la valse d'ouverture** et **« La Dernière »** (les deux joueurs dansent la mesure d'ouverture que Zita leur a apprise, ou celle de Félicie si `hautefonte.zita.promesse` manque). Si la fanfare de la halte d'Aubrune est fondée, elle vient jouer et **ajoute des instruments** au rondo. Seul, la Lyre tient la seconde moitié du rondo.
+- **Décision à deux**: **la première valse**: Joseph et Léontine (« les anciens ») ou Félicie et Roland (« les jeunes »).
 - **Ambiance**: JOSEPH: « Ce soir, je ne marche sur aucun pied. » LÉONTINE: « Il en a déjà trois sur la conscience. » AMÉDÉE: « Une seule fausse note, mais avec conviction. »
 - **Chaque année**: un **jeton de bal** par joueur; **première fois**: une **partition** (« La valse des jeunes ») et la photo « le bal du kiosque ».
 
 ### 5.3 Nuit des veilleuses (automne, jour 35), toute la pente
 - **Pourquoi**: à l'automne, les muletiers rentraient avant les brumes d'hiver; on allumait **toutes** les veilleuses, du col au quai, en chaîne.
-- **Mini-jeu « La chaîne de flamme »** (02 §8.3, de 20 h 30 à 5 h): **60 veilleuses**, du col au quai (jamais plus de 20 visibles ensemble), **six braseros**; la flamme passe de main en main: l'un est le **porte-flamme** (prend au brasero, allume, peut abriter) et l'autre le **gardien** (voit les soupirs et les leurre en levant la Veilleuse); **l'échange des rôles est proposé à chaque brasero, jamais imposé**; une nuit de grand vent d'automne, sans échec. À 5 h, la veilleuse du col est allumée, quel que soit le compte. Seul, on porte la flamme sans gardien.
+- **Mini-jeu « La chaîne de flamme »** (02 §8.3, de 20 h 30 à 5 h): **60 veilleuses**, du col au quai le long des lanternes de jalon (465 m par les escaliers, une veilleuse tous les 7,8 m, au plus 3 ou 4 dans le cadre de jeu), **six braseros** (un tous les 78 m); la flamme passe de main en main: l'un est le **porte-flamme** (prend au brasero, allume, peut abriter) et l'autre le **gardien** (voit les soupirs et les leurre en levant la Veilleuse); **l'échange des rôles est proposé à chaque brasero, jamais imposé**; une nuit de grand vent d'automne, sans échec. À 5 h, la veilleuse du col est allumée, quel que soit le compte. Seul, on porte la flamme sans gardien.
 - **Décision à deux**: **la première veilleuse**: **aux esprits** (elle brûle pour ceux qui partent) ou **aux vivants** (elle brûle pour ceux qui reviennent), écho de la coutume d'Aubrune.
 - **Ambiance**: BARTHÉLEMY: « La nuit est longue. Elle est petite pour qui a une lumière. » ROLAND: « Je les éteignais en passant. Maintenant, je les allume. » ÉMILE: « Merci d'avance. Il y en a soixante. »
 - **Chaque année**: un **lumignon** de la Veilleuse par joueur; **première fois**: le **vin chaud de la Veilleuse** (recette) et l'**Air de la Veilleuse** (musique).
@@ -140,7 +142,7 @@ Le **dimanche 7 de chaque saison** (jours 7, 21, 35, 49; l'horloge est commune a
 - **Pourquoi**: la nuit du Grand silence, **tout le monde se tait une heure** (de 3 h à 4 h) pour que Combe-Veilleuse dorme, une fois par an. Les vivants se couchent sans bouchons.
 - **Mini-jeu « La chasse aux bruits »** (02 §8.4; doux, sans échec; **6 minutes réelles** pour l'heure de 3 h à 4 h): neuf sources de bruit à **calmer en douceur** (une marmite qui chante, un fil qui vibre, un rire d'enfant, un pas de bois, un lit qui grince...): le porteur du Cornet **repère** (flèche vers la plus proche), le porteur de la Veilleuse **voit** la source et agit (Espace, la source pour cible, à moins de 2 m: couvrir d'un linge, poser un coussin, souffler sur une flamme). On marche à demi-vitesse, on parle bas. Seul, on calme les sources qui sont des objets; celles qui sont des esprits attendent les deux joueurs.
 - **Décision à deux**: **qui s'endort en premier**: les **vivants** (les esprits se taisent) ou les **esprits** (les vivants chuchotent: les esprits « essaient » de dormir une heure).
-- **Ambiance**: ERNESTINE: « Je ne dormirai pas. Mais je ferai semblant. » THÉOPHILE (chuchoté): « ... Silence de gare. Je ne siffle pas. » JACQUELINE: « Un: je dors. Deux: je dors. »
+- **Ambiance**: GILBERTE: « Je ne dormirai pas. Mais je ferai semblant. » THÉOPHILE (chuchoté): « ... Silence de gare. Je ne siffle pas. » JACQUELINE: « Un: je dors. Deux: je dors. »
 - **Chaque année**: un **bouchon de cire** doré par joueur (décoratif); **première fois**: la **photo** « la combe qui dort » (rare) et la **neige tranquille** (décor du wagon).
 
 ### 5.5 Durée réelle d'une fête (estimation, à mesurer au prototype)
@@ -219,7 +221,7 @@ Rez-de-chaussée (A5.6, récompense du coup de sifflet): cuisine avec **cuisini�
 
 ## 9. Cadeaux: aux esprits, des vapeurs et des poses
 
-Un esprit **ne prend rien**: on lui offre une **vapeur** (un plat ou une boisson chauds, posés à portée de son souffle) ou une **pose** (un objet qu'il aime, posé à son lieu d'attache, que la Veilleuse montre « regardé »). Un cadeau par jour et par esprit. Les goûts sont à la fiche de chacun (04): **adoré** +30, **aimé** +15, autre +5. Exemples: Théophile adore le thé du quai; Aglaé, le thé chaud; Zénaïde, tout plat chaud; Oscar, un jeu de cartes neuf; Barthélemy, de la cire; Ernestine, une tisane; Gaétan, un ciseau aiguisé; Clothilde, une craie; Amédée, une baguette; les enfants, une bille. **Aux vivants**: les cadeaux d'Aubrune (cahier 4.9), selon leurs goûts (04.3).
+Un esprit **ne prend rien**: on lui offre une **vapeur** (le thé du quai ou une tisane, jamais un plat cuisiné, posés à portée de son souffle) ou une **pose** (un objet qu'il aime, posé à son lieu d'attache, que la Veilleuse montre « regardé »). Aucun esprit ne demande rien; une vapeur ou une pose ne compte qu'une fois par nuit pour un même esprit. La cuisine reste pour les vivants et pour les joueurs (la fondue de Zénaïde, qu'on goûte à sa place). Les goûts sont à la fiche de chacun (04): **adoré** +30, **aimé** +15, autre +5. Exemples: Théophile adore le thé du quai; Aglaé, le thé chaud; Zénaïde, un tablier propre; Oscar, un jeu de cartes neuf; Barthélemy, de la cire; Gilberte, une tisane; Gaétan, un ciseau aiguisé; Clothilde, une craie; Amédée, une baguette; les enfants, une bille. **Aux vivants**: les cadeaux d'Aubrune (cahier 4.9), selon leurs goûts (04.3).
 
 ## 10. Saisons et météo
 

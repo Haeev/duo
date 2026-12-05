@@ -1,5 +1,7 @@
 # Combe-Veilleuse: la suite principale, « Ceux qui attendent »
 
+Historique: 2026-12-05, game-designer: relecture d'originalité appliquée (12, C13 et C14: la fenêtre rallumée remplace le billet, plus de lettre d'adieu en cérémonie; la voie de brume tracée par ses lanternes, l'autorail au sol, vide tant qu'il ne s'arrête pas); « Monte à la placette » (plan, incohérence 8); la docteure s'appelle désormais Gilberte et la fille d'Amédée Félicie (12 section 3).
+
 Développement de `cahier-des-charges.md` 6.6 (cinq temps: le quai, les fenêtres, Émile, le terminus à remettre en service, le 5 h 12). Rien n'y contredit le cahier ni Aubrune; les ajouts sont signalés en 09. Durées: tableau unique en 0.1 (repris en 01 §4.3); environ 15 à 17 jours de jeu jusqu'à la Grande Veillée pour un duo médian (jour 30 min, nuit 20 min). Les dialogues de chaque étape sont en 07, repérés par leur identifiant `D-xx`.
 
 ## 0. Principes
@@ -127,7 +129,7 @@ Objectif de l'acte: comprendre où on est et voir pour la première fois ce que 
 - **Rattrapage**: aucun.
 
 ### A1.7 `premiere-veilleuse` ⚑ scène puis activité (nuit, avant minuit; 13 min)
-- **Objectif**: « Descends à la placette de la Grand-Rue: quelqu'un y attend dans le noir. »
+- **Objectif**: « Monte à la placette de la Grand-Rue: quelqu'un y attend dans le noir. »
 - **Ce qu'on fait**: Barthélemy (visible à la Veilleuse) montre la Grand-Rue sans lumière. Il explique qu'il ne peut pas tenir une flamme: il offre l'**allumoir**. On allume les **huit premières veilleuses** (tutoriel 02, mécanique 2) en gérant **un premier soupir** (l'un le voit venir, l'autre abrite).
 - **Chacun**: la Veilleuse voit les soupirs et crie; le Cornet allume (ou abrite).
 - **Objets**: allumoir (outil), braseros, huit veilleuses.
@@ -136,7 +138,7 @@ Objectif de l'acte: comprendre où on est et voir pour la première fois ce que 
 
 ### A1.8 `l-attente` ⚑ scène (nuit, 5 h; 8 min)
 - **Objectif**: « Retourne sur le quai avant 5 h 12: tout le terminus attend le train. »
-- **Ce qu'on fait**: scène: tous les esprits se rangent sur le quai; Théophile annonce. À 5 h 12, la **voie de brume** fleurit au-delà du heurtoir; **un autorail crème passe en trombe sans s'arrêter**, le Contrôleur salue du marchepied. Un soupir général: « Il m'a salué. Il est passé. » Aglaé inscrit une réclamation.
+- **Ce qu'on fait**: scène: tous les esprits se rangent sur le quai; Théophile annonce. À 5 h 12, les lanternes de la **voie de brume** s'allument une à une au-delà du heurtoir, jusqu'au col; **un autorail crème, vide et tout éclairé, passe en trombe sans s'arrêter**, suit la voie au sol et disparaît au col; le Contrôleur salue du marchepied. Un soupir général: « Il m'a salué. Il est passé. » Aglaé inscrit une réclamation.
 - **Chacun**: la Veilleuse voit l'autorail, le Contrôleur et ses gestes; le Cornet entend le roulement, le sifflet et les commentaires (chuchotés par Oscar: « Il ralentit toujours à l'endroit où personne ne peut monter. »).
 - **Récompense**: la photo « Le terminus à 5 h 12 » (collection), l'**onglet des voyageurs** du carnet. **Fait**: `combe.acte1.fini`. **Débloque**: l'acte 2 par le mot d'Émile n° 2 (« Maintenant, écoutez. »).
 - **Rattrapage**: manqué ou dormi, la scène se rejoue la nuit suivante (tout est répété chaque nuit); l'étape se franchit dès que la scène a été vue à deux, au quai.
@@ -152,16 +154,16 @@ Objectif de l'acte: découvrir **pourquoi les vivants sont partis** (« On ne s'
 - **Ce qu'on fait**: recevoir le dossier; quatre pièces à trouver (A2.2 à A2.5), en parallèle et dans n'importe quel ordre, de jour ou de nuit.
 - **Chacun**: partage libre.
 
-### A2.2 `rapport` (Ernestine, dispensaire G4; **frise tutorielle**, 20 min)
+### A2.2 `rapport` (Gilberte, dispensaire G4; **frise tutorielle**, 20 min)
 - **Objectif**: « Trouve le rapport de salubrité de la docteure, dans l'armoire du dispensaire. » Après la trouvaille de jour, il devient: « À la nuit, montre le rapport à la docteure: elle jure qu'elle n'a rien signé. »
-- **Ce qu'on fait**: le jour, trouver dans le dispensaire les trois **objets de mémoire** de la frise (tutoriel du fil): l'enveloppe de la neuvième plainte (tiroir du bureau), la tasse du Relais restée sur le rebord de la fenêtre, et **le rapport signé** (armoire). La nuit, Ernestine (visible à la Veilleuse) refuse: « Je n'ai rien signé. » D'où la **frise tutorielle** (02, mécanique 5): « Le jour où la docteure a signé » (septembre 1991), trois moments, à la Table de veille déjà en place au dispensaire (la table de consultation). Les témoignages, tous `exacte`, se récoltent de nuit sur le canal chuchoté, auprès de trois esprits déjà rencontrés:
+- **Ce qu'on fait**: le jour, trouver dans le dispensaire les trois **objets de mémoire** de la frise (tutoriel du fil): l'enveloppe de la neuvième plainte (tiroir du bureau), la tasse du Relais restée sur le rebord de la fenêtre, et **le rapport signé** (armoire). La nuit, Gilberte (visible à la Veilleuse) refuse: « Je n'ai rien signé. » D'où la **frise tutorielle** (02, mécanique 5): « Le jour où la docteure a signé » (septembre 1991), trois moments, à la Table de veille déjà en place au dispensaire (la table de consultation). Les témoignages, tous `exacte`, se récoltent de nuit sur le canal chuchoté, auprès de trois esprits déjà rencontrés:
   - **le matin**: vu: l'enveloppe; entendu: Aurèle (« Je lui ai porté la neuvième plainte, le matin. Elle l'a lue debout. »);
   - **l'après-midi**: vu: la tasse; entendu: Zénaïde (« Elle a commandé un café noir, à deux heures. Elle n'y a pas touché. Elle écrivait. »);
   - **le soir**: vu: le rapport; entendu: Barthélemy (« À dix heures, sa lampe brûlait encore. Je l'ai réveillée deux fois, la lampe. »).
-  Frise complète: le jour rejoué (90 s, aussitôt, la même nuit); geste manquant `signer`, appui de chacun dans la même seconde. Ernestine: « ... Si. J'ai signé. » On lui sert alors une **tisane de brume** (vapeur: la tournée de la tisane en miniature) pour qu'elle consente à le lire. Elle en lit trois lignes (chuchotées).
+  Frise complète: le jour rejoué (90 s, aussitôt, la même nuit); geste manquant `signer`, appui de chacun dans la même seconde. Gilberte: « ... Si. J'ai signé. » On lui sert alors une **tisane de brume** (vapeur: la tournée de la tisane en miniature) pour qu'elle consente à le lire. Elle en lit trois lignes (chuchotées).
 - **Chacun**: la Veilleuse place les objets (case « vu »), le Cornet les témoignages (case « entendu »); chacun lit à voix haute ce qu'il tient.
 - **Objets**: les trois objets de mémoire (dispensaire), tisane (armoire T4).
-- **Récompense**: pièce n° 1 « Neuf plaintes de bruit en quatre ans: le village inhabitable la nuit » (rapport signé en septembre 1991); amitié d'Ernestine (+50); page « Jours retrouvés » du carnet. **Rattrapage**: sans tisane, l'armoire d'Émile en refournit; un moment qui tinte ne coûte rien; si on rate la scène de nuit, elle se reprend le soir suivant.
+- **Récompense**: pièce n° 1 « Neuf plaintes de bruit en quatre ans: le village inhabitable la nuit » (rapport signé en septembre 1991); amitié de Gilberte (+50); page « Jours retrouvés » du carnet. **Rattrapage**: sans tisane, l'armoire d'Émile en refournit; un moment qui tinte ne coûte rien; si on rate la scène de nuit, elle se reprend le soir suivant.
 - **Dialogue**: D-13.
 
 ### A2.3 `registre` (Aurèle, poste G3; 12 min)
@@ -240,7 +242,7 @@ Objectif: rencontrer Émile, comprendre la règle des deux et la vérité sur le
 - **Objectif**: « Salue les voyageurs des Écailles et des Tilleuls: sept personnes t'attendent. »
 - **Ce qu'on fait**: les Écailles et les Tilleuls s'ouvrent. Chaque salutation **est** la première étape de la suite correspondante (06): Amédée (`la-baguette`, Le dernier bal; Joseph et Léontine sur leurs bancs y sont présentés), Titouan et Mélie (`on-joue`, Le dernier cache-cache; Clothilde y est présentée), Gaétan (`l-atelier`, La dernière fente). **L'étape se franchit dès la première salutation**; les autres restent proposées, sans double présentation.
 - **Chacun**: partage libre; les deux peuvent se retrouver pour comparer.
-- **Récompense**: ouverture de **cinq suites** (06): le bal, le cache-cache, la fente, l'ordonnance (Ernestine, au dispensaire) et le coup de sifflet (Théophile, au quai: une réplique, sans étape de présentation); les **cachettes de cache-cache**; le chantier de la **crémaillère**; amitié de chacun (+50) à sa salutation. **Rattrapage**: aucun.
+- **Récompense**: ouverture de **cinq suites** (06): le bal, le cache-cache, la fente, l'ordonnance (Gilberte, au dispensaire) et le coup de sifflet (Théophile, au quai: une réplique, sans étape de présentation); les **cachettes de cache-cache**; le chantier de la **crémaillère**; amitié de chacun (+50) à sa salutation. **Rattrapage**: aucun.
 
 ### A3.6 `la-maison-du-chef-de-gare` (jour; 15 min)
 - **Objectif**: « Remets le toit de la maison du chef de gare: il faut quatorze ardoises et six poutres. »
@@ -312,13 +314,13 @@ Le **Règlement de la halte de nuit** liste ce qu'il faut pour que l'autorail s'
 ### A4.5 `la-reclamation-classee` (nuit; 8 min)
 - **Objectif**: « Lis à Aglaé la lettre de regrets de la Compagnie. »
 - **Ce qu'on fait**: en comité, lecture de la **lettre de Valcourt**, le directeur (lue à deux voix, un paragraphe chacun); Aglaé tamponne « Classée. » Elle cède son droit de président à Théophile.
-- **Récompense**: billet d'Aglaé (la voyageuse de première classe); la 12e réclamation de la collection (08.3); amitié (+50). Le billet d'Aglaé est la condition 5: il ne tient pas lieu du voyageur du Terminus (condition 6, Théophile). **Rattrapage**: la lettre se rapporte par le tour des trois gares.
+- **Récompense**: la fenêtre d'Aglaé, rallumée à deux à l'allumoir sitôt la réclamation classée (04 section 0; elle garde en poche son ticket de première classe); la 12e réclamation de la collection (08.3); amitié (+50). La fenêtre d'Aglaé est la condition 5: il ne tient pas lieu du voyageur du Terminus (condition 6, Théophile). **Rattrapage**: la lettre se rapporte par le tour des trois gares.
 - **Dialogue**: D-23.
 
 ### A4.6 `les-cinq-voyageurs` (jour et nuit; les suites, durées en 0.1)
 - **Objectif** (page « Voyageurs à renseigner »): « Mets cinq voyageurs en état de partir: un par étage. »
-- **Les cinq**: Terminus (Théophile: « Le coup de sifflet »; son billet arrive à la fin de `la-lecture`), Grand-Rue (une suite au choix: Zénaïde, Aurèle ou Oscar), Écailles (une suite au choix: Gaétan ou Titouan et Mélie), Tilleuls (Amédée: « Le dernier bal »), Bains (Ernestine: « L'ordonnance du lac »). Détail et récompenses: 06.
-- **Récompense**: un billet par suite dénouée; le quartier passe en **Éveil** quand sa suite est finie; les vivants montent selon la règle unique d'arrivée (04, section 3).
+- **Les cinq**: Terminus (Théophile: « Le coup de sifflet »; sa fenêtre se rallume à la fin de `la-lecture`), Grand-Rue (une suite au choix: Zénaïde, Aurèle ou Oscar), Écailles (une suite au choix: Gaétan ou Titouan et Mélie), Tilleuls (Amédée: « Le dernier bal »), Bains (Gilberte: « L'ordonnance du lac »). Détail et récompenses: 06.
+- **Récompense**: une fenêtre rallumée par suite dénouée (le geste à deux qui clôt la suite, 04 section 0); le quartier passe en **Éveil** quand sa suite est finie; les vivants montent selon la règle unique d'arrivée (04, section 3).
 - **Rattrapage**: les suites non choisies restent ouvertes pour plus tard. Une suite entamée peut être laissée en l'état.
 
 ### A4.7 `service` (jour ou nuit, au quai ou au bureau T3; 3 min)
@@ -331,7 +333,7 @@ Le **Règlement de la halte de nuit** liste ce qu'il faut pour que l'autorail s'
 
 ### A5.1 `la-veilleuse-du-col` ⚑ scène (nuit, dès 20 h 30; 15 min)
 - **Objectif**: « Monte au col avec Émile et rallume la Veilleuse avec les trois flammes. »
-- **Ce qu'on fait**: dès 20 h 30 (la Veilleuse ne montre rien avant), avec Émile et **Barthélemy** (visible à la Veilleuse, entendu au Cornet), on monte à la **Veilleuse de pierre** (C1). La lanterne à trois chambres reçoit **trois flammes**: celle d'Aubrune (un joueur la porte dans sa coquille), celle de Hautefonte (l'autre, dans la seconde coquille de Firmin), celle de Combe (Émile, d'une pipe). **Interprètes** (Veillée n° 12): Barthélemy parle à Émile par les joueurs: « Dites-lui que c'est moi qui l'ai éteinte, en 1993. »; Émile: « Elle n'était pas éteinte, elle attendait. » La Veilleuse du col s'allume: **les rails de brume** se dessinent jusqu'au col.
+- **Ce qu'on fait**: dès 20 h 30 (la Veilleuse ne montre rien avant), avec Émile et **Barthélemy** (visible à la Veilleuse, entendu au Cornet), on monte à la **Veilleuse de pierre** (C1). La lanterne à trois chambres reçoit **trois flammes**: celle d'Aubrune (un joueur la porte dans sa coquille), celle de Hautefonte (l'autre, dans la seconde coquille de Firmin), celle de Combe (Émile, d'une pipe). **Interprètes** (Veillée n° 12): Barthélemy parle à Émile par les joueurs: « Dites-lui que c'est moi qui l'ai éteinte, en 1993. »; Émile: « Elle n'était pas éteinte, elle attendait. » La Veilleuse du col s'allume: les **lanternes de la voie de brume** s'allument une à une, du col jusqu'au heurtoir, en bas.
 - **Chacun**: l'un porte la flamme d'un lieu, l'autre celle d'un autre: ils les posent **ensemble** (Espace dans la même seconde), Émile pose la troisième.
 - **Récompense**: la Veilleuse du col est allumée, **Éveil du Col**, amitié de Barthélemy et d'Émile (+50), photo « La Veilleuse du col ». **Rattrapage**: la scène attend le duo au col, chaque nuit de 20 h 30 à 5 h; les deux flammes sont acquises puisque A4.7 exige la condition 7.
 - **Dialogue**: D-40.
@@ -339,7 +341,7 @@ Le **Règlement de la halte de nuit** liste ce qu'il faut pour que l'autorail s'
 ### A5.2 `le-the-des-voyageurs` ⚑ scène (nuit; 12 min)
 - **Objectif**: « Prépare un thé pour tous les voyageurs avant le départ: ceux qui montent et ceux qui restent. »
 - **Ce qu'on fait**: servir **le thé du quai** à tous (vapeur), dans la halle; chacun prend sa tasse; les mots d'adieu se disent (**adieux anticipés**): Aglaé donne la présidence, Zénaïde apporte sa fondue (à goûter pour de vrai), Oscar rend les cartes, les enfants se cachent derrière Émile.
-- **Qui monte** (règle de départ des esprits): pendant le thé, la page « Voyageurs » du carnet propose chaque esprit qui a un billet, coché « monte » par défaut; le duo peut en retenir autant qu'il veut (un esprit n'est décoché que si les deux joueurs l'ont décoché: les deux voient la même page). Aglaé et Théophile montent par défaut comme les autres; s'ils sont retenus, la scène d'A5.5 suit sa variante (D-41). Les esprits qui ont choisi de rester ne sont pas cochés: Barthélemy (il refuse son billet), Titouan et Mélie (« pour plus tard »), et tout esprit attendu par une Veillée de la Grande Veillée (Aurèle, qui attend Lucie; Oscar, si Honorine est invitée). Aucune limite de départs par nuit (cahier 6.6.5). Un esprit retenu reste prêt: chaque soir ensuite, la page « Voyageurs » permet de le faire monter au 5 h 12 suivant. Les secrets non lus d'un esprit parti restent lisibles au carnet, dans sa **lettre d'adieu**.
+- **Qui monte** (règle de départ des esprits): pendant le thé, la page « Voyageurs » du carnet propose chaque esprit dont la fenêtre est rallumée, coché « monte » par défaut; le duo peut en retenir autant qu'il veut (un esprit n'est décoché que si les deux joueurs l'ont décoché: les deux voient la même page). Aglaé et Théophile montent par défaut comme les autres; s'ils sont retenus, la scène d'A5.5 suit sa variante (D-41). Les esprits qui ont choisi de rester ne sont pas cochés: Barthélemy (il a laissé sa fenêtre vert d'eau et garde la flamme), Titouan et Mélie (« pour plus tard »), et tout esprit attendu par une Veillée de la Grande Veillée (Aurèle, qui attend Lucie; Oscar, si Honorine est invitée). Aucune limite de départs par nuit (cahier 6.6.5). Un esprit retenu reste prêt: chaque soir ensuite, la page « Voyageurs » permet de le faire monter au 5 h 12 suivant. Les secrets non lus d'un esprit parti restent lisibles au carnet, sur sa page de la rubrique « Voyageurs », sans cérémonie; parfois une ligne de sa main au Livre de réclamations.
 - **Chacun**: l'un verse, l'autre porte (deux plateaux), la Veilleuse voit les cadeaux qu'on fait aux voyageurs, le Cornet entend ce qu'ils murmurent.
 - **Récompense**: amitié (+20 à tous). **Rattrapage**: aucun.
 - **Dialogue**: D-24.
@@ -359,7 +361,7 @@ Le **Règlement de la halte de nuit** liste ce qu'il faut pour que l'autorail s'
 
 ### A5.5 `l-autorail-s-arrete` ⚑ scène (nuit, 5 h 12; **scène forte**; 10 min)
 - **Objectif**: « À 5 h 12, lève la Veilleuse: le train va s'arrêter. »
-- **Ce qu'on fait**: les trois gestes en direct. L'**autorail crème** arrive, **s'arrête dans un soupir de freins** devant le quai. Le Contrôleur descend et regarde sa montre: « À l'heure. Pour une fois, on ne dira pas que c'est ma faute. » Il lit la liste (D-41), selon la page « Voyageurs » (A5.2): Aglaé, si elle est cochée, monte la première (première classe: elle exige le compartiment), puis les autres voyageurs cochés, un à la fois dans la flaque de la Veilleuse. Théophile, sur le quai, **donne le coup de sifflet de départ**, le geste manquant (étape `le-coup-de-sifflet` de sa suite, sans autre condition), puis monte s'il est coché. Ernestine, si elle monte, s'endort sur la banquette. **Barthélemy refuse son billet**: « Quelqu'un doit allumer pour les suivants. » Anatole ferme les portes et regarde Émile: « Monsieur Lacombe, vous attendrez. Il y en a un chaque nuit désormais. »
+- **Ce qu'on fait**: les trois gestes en direct. L'**autorail crème** arrive, **s'arrête dans un soupir de freins** devant le quai. Le Contrôleur descend et regarde sa montre: « À l'heure. Pour une fois, on ne dira pas que c'est ma faute. » Il lit la liste (D-41), selon la page « Voyageurs » (A5.2): Aglaé, si elle est cochée, monte la première (première classe: elle exige le compartiment), puis les autres voyageurs cochés, un à la fois dans la flaque de la Veilleuse. Théophile, sur le quai, **donne le coup de sifflet de départ**, le geste manquant (étape `le-coup-de-sifflet` de sa suite, sans autre condition), puis monte s'il est coché. Gilberte, si elle monte, s'endort sur la banquette. **Barthélemy ne monte pas** (sa fenêtre est restée vert d'eau): « Quelqu'un doit allumer pour les suivants. » Anatole ferme les portes et regarde Émile: « Monsieur Lacombe, vous attendrez. Il y en a un chaque nuit désormais. » L'autorail repart sur ses rails, remonte la pente au-delà du heurtoir et disparaît au col, derrière la Veilleuse de pierre.
 - **Chacun**: la Veilleuse voit chaque embarquement (chaque voyageur a son geste final); le Cornet entend les derniers mots (chuchotés à qui ne les entend pas).
 - **Récompense**: la **photo « Le premier départ »**; cette nuit-là, chaque quartier dont un esprit est monté garde ses fenêtres ambre jusqu'au matin (décor); le **fait** `combe.acte5.depart`; la musique **Sifflet de 5 h 12**; les **vivants** des suites pas encore jouées montent un par matin (A5.6); le **Mot d'Émile** change.
 - **Rattrapage**: voir A5.4 (rattrapage unique); si un joueur n'est pas là, la scène l'attend.
@@ -382,7 +384,7 @@ Le **Règlement de la halte de nuit** liste ce qu'il faut pour que l'autorail s'
   3. **Marthe et Célestin** (D-46), avec le « h » (si la carte de Marthe a été lue à Célestin).
   4. **Honorine contre Oscar** aux cartes, Veillée n° 14 comique (elle triche mieux; si `combe.donne.excuse`).
   5. **Répliques de présence**, sans Veillée (scènes déjà jouées ou entre vivants): Ambroise devant sa pendule, Armand et Clothilde, Margaux et Clothilde (la craie), Roland et les enfants (si leur suite est faite); réplique de présence de Clothilde seulement si elle est restée (retenue à la page « Voyageurs »); si Zita est venue et que Hugo est monté, ils dansent enfin « La Dernière ».
-- **5 h 12**: **le deuxième départ**: Aurèle (si sa suite est finie) et Célestin, qui reçoit son billet à la fin de sa Veillée, montent après leurs Veillées; les autres selon la page « Voyageurs ». Avant le départ, Corbière règle à Anatole les quatorze billets N.S.T. (« C'est réglé. Article 12. »); il n'est pas sur la liste des voyageurs. Marthe sonne la **cloche des brumes**: un coup, trois respirations, un coup. Anatole, qui descend déjà de l'autorail à Aubrune et au premier départ, **pour la première fois reste après le départ et demande un thé**. Le décor (les trois lieux): au loin, les lumières de la ligne s'allument une à une jusqu'à Aubrune, dont celle de la halte des Genêts (cinématique de 20 secondes).
+- **5 h 12**: **le deuxième départ**: Aurèle (si sa suite est finie) et Célestin, dont la fenêtre (cabine T12) se rallume à la fin de sa Veillée, montent après leurs Veillées; les autres selon la page « Voyageurs ». Avant le départ, Corbière règle à Anatole les quatorze billets N.S.T. (« C'est réglé. Article 12. »); il n'est pas sur la liste des voyageurs. Marthe sonne la **cloche des brumes**: un coup, trois respirations, un coup. Anatole, qui descend déjà de l'autorail à Aubrune et au premier départ, **pour la première fois reste après le départ et demande un thé**. Le décor (les trois lieux): au loin, les lumières de la ligne s'allument une à une jusqu'à Aubrune, dont celle de la halte des Genêts (cinématique de 20 secondes).
 - **Décision à deux (Émile)**: Anatole demande: « Où le chef de ligne passe-t-il sa retraite? » Les deux joueurs doivent **choisir ensemble**: **rentrer à Aubrune** avec Firmin, ou **rester chef de gare** de Combe. Aucune option n'est mauvaise. Chacun choisit sur son écran; le choix ne se valide que quand les deux réponses sont les mêmes; sinon Anatole attend (« Deux voix, une réponse. ») et la scène reste ouverte.
 
 | Choix | Ce que le lieu garde |
@@ -426,10 +428,10 @@ Ne sont plus ⚑, parce qu'un joueur seul peut les faire (plus lentement): A2.6 
 | # | Qui parle | À qui | Étape (lieu, heure) |
 |---|---|---|---|
 | 1 | les voyageurs | Émile (porte) | A3.2 (T9, nuit) |
-| 2 | Ernestine | Julien | `la-nuit-calme`, suite d'Ernestine (dispensaire G4, nuit) |
+| 2 | Gilberte | Julien | `la-nuit-calme`, suite de Gilberte (dispensaire G4, nuit) |
 | 3 | Zénaïde | Perrine | `la-recette-de-perrine`, suite de Zénaïde (auberge G2, dès 20 h 30) |
 | 4 | Gaétan | Hugo | `bien-fendu`, suite de Gaétan (clocheton C2, nuit, acte 4) |
-| 5 | Amédée | Sidonie | `la-baguette-baissee`, suite du bal (kiosque L1, nuit) |
+| 5 | Amédée | Félicie | `la-baguette-baissee`, suite du bal (kiosque L1, nuit) |
 | 6 | Joseph, Léontine | Fabrice | `la-baguette-baissee`, suite du bal (kiosque L1, même nuit) |
 | 7 | Théophile | Jacqueline | `la-lecture`, suite de Théophile (quai T1, entre 20 h 30 et 23 h, n'importe quelle nuit avant le premier départ) |
 | 8 | Titouan, Mélie | Roland | `la-grande-cachette`, suite des enfants (école L5, sous l'escalier, nuit) |

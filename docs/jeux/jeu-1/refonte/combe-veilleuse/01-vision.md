@@ -1,5 +1,7 @@
 # Combe-Veilleuse: vision
 
+Historique: 2026-12-05, game-designer: relecture d'originalité appliquée (12, C1 à C3: la voie de brume tracée par ses lanternes, l'autorail vide et au sol, le village qui se rallume au lieu de se recolorer; la docteure s'appelle désormais Gilberte et la fille d'Amédée Félicie (12 section 3)); plus de plat goûté par un esprit.
+
 Auteur: game-designer, 2026-12-04. Écriture seule (aucun code, aucune donnée, aucune carte). Source: `cahier-des-charges.md` 6.1 et 6.6, `ecriture-*.md` d'Aubrune, `bible-artistique.md`, demande du client du 2026-12-04. Les neuf fichiers du dossier se lisent dans l'ordre: 01 vision, 02 gameplay exclusif, 03 lieux, 04 personnages, 05 suite principale, 06 suites secondaires, 07 dialogues, 08 vie quotidienne, 09 ponts et questions.
 
 ## 1. En une phrase
@@ -24,13 +26,13 @@ On entend: l'eau (un ruisseau sous la rue, le trop-plein du bassin), un volet, u
 
 ### 3.2 De nuit: les fenêtres s'allument
 
-À 20 h 30, une fenêtre s'allume en haut de la pente, puis une autre, puis dix, d'une lumière **vert d'eau pâle**: la seule couleur surnaturelle du jeu. Des silhouettes pâles s'installent aux tables, sur les bancs, au kiosque, au bout du quai. Elles sont **de mauvaise humeur et très polies**: elles pensent que vous êtes en retard. Elles s'annoncent, se plaignent, se vexent, trichent aux cartes, corrigent votre orthographe, goûtent une soupe qu'elles ne peuvent pas goûter. Aucun fantôme ne surgit, ne poursuit, ne gémit. Les silhouettes sont plates, claires, souriantes ou boudeuses; la nuit est plus sombre que le jour mais jamais noire (encre `#10181A`, vignette forte, hachures croisées dans les coins, toujours une lueur douce).
+À 20 h 30, une fenêtre s'allume en haut de la pente, puis une autre, puis dix, d'une lumière **vert d'eau pâle**: la seule couleur surnaturelle du jeu. Des silhouettes pâles s'installent aux tables, sur les bancs, au kiosque, au bout du quai. Elles sont **de mauvaise humeur et très polies**: elles pensent que vous êtes en retard. Elles s'annoncent, se plaignent, se vexent, trichent aux cartes, corrigent votre orthographe, penchent le nez sur un thé qu'elles ne peuvent pas boire. Aucun fantôme ne surgit, ne poursuit, ne gémit. Les silhouettes sont plates, claires, souriantes ou boudeuses; la nuit est plus sombre que le jour mais jamais noire (encre `#10181A`, vignette forte, hachures croisées dans les coins, toujours une lueur douce).
 
 On entend: des voix de petits instruments (cor, clavecin, trombone, harmonium, carillon, ocarina), un chuchotement qui vous suit, des annonces de gare, un kiosque qui répète en sourdine, des rires d'enfants qui se cachent. Et à 5 h 12, chaque nuit: un roulement lointain.
 
 ### 3.3 Le rituel de 5 h 12
 
-Chaque nuit, tout le terminus se range sur le quai avant 5 h 12. Les rails pâles d'une **voie de brume** fleurissent au-delà du heurtoir. Un vieil autorail crème, tout éclairé, passe en trombe sans s'arrêter. Le Contrôleur, sur le marchepied, soulève sa casquette avec un air désolé et montre sa montre. Il est passé. Tous soupirent: « Il m'a salué. Il m'a salué et il est passé. » C'est le gag et le cœur du lieu. **Tant que la halte n'est pas en service, il ne s'arrête pas.** Le jour où il s'arrête est la fin de l'histoire.
+Chaque nuit, tout le terminus se range sur le quai avant 5 h 12. Les lanternes de la **voie de brume** s'allument une à une au-delà du heurtoir, jusqu'au col. Un vieil autorail crème, vide et tout éclairé, passe en trombe sans s'arrêter. Le Contrôleur, sur le marchepied, soulève sa casquette avec un air désolé et montre sa montre. Il est passé. Tous soupirent: « Il m'a salué. Il m'a salué et il est passé. » C'est le gag et le cœur du lieu. **Tant que la halte n'est pas en service, il ne s'arrête pas.** Le jour où il s'arrête est la fin de l'histoire.
 
 ## 4. Pourquoi on a envie d'y rester 15 heures
 
@@ -49,7 +51,7 @@ Chaque nuit, tout le terminus se range sur le quai avant 5 h 12. Les rails pâle
 
 ### 4.2 Les cinq raisons de rester
 
-1. **Un village qui change sous les yeux.** Chaque esprit apaisé redonne ses couleurs à son quartier; chaque quartier qui dort enfin rappelle un vivant; les volets s'ouvrent, la fumée monte. Au bout de 15 heures, on regarde une pente qu'on a rallumée.
+1. **Un village qui change sous les yeux.** Chaque esprit apaisé rallume sa fenêtre; au matin, son quartier ouvre ses volets; chaque quartier qui dort enfin rappelle un vivant; une cheminée fume, une lampe reste allumée. Au bout de 15 heures, on regarde une pente qu'on a rallumée.
 2. **Une manière de jouer qui n'existe qu'ici.** À deux, on ne perçoit pas la même chose, et chacun a une vraie moitié du monde. Les scènes d'interprète (un vivant parle à un mort par votre bouche) sont drôles quand on se trompe et bouleversantes quand on réussit.
 3. **Des enquêtes tendres.** Personne n'est méchant, tout le monde est coincé par une petite chose (un coup de sifflet jamais donné, une partie de cartes à finir, un cache-cache sans « trouvé »). On reconstitue des journées à partir d'objets et de témoignages croisés.
 4. **Un mystère qui se dénoue pour de bon.** C'est ici que tout le jeu s'éclaire: pourquoi ces lettres, pourquoi ce train, pourquoi vous. Aubrune et Hautefonte reviennent: on y retourne chercher des mots, des flammes, des signatures, et ces gens-là montent à leur tour au terminus.
@@ -100,4 +102,4 @@ Le client le retrouvera comme promis par `cahier-des-charges.md` 6.1: « *Ceux q
 4. **On apaise, on n'exorcise pas, on ne combat pas.** Aucun esprit n'est vaincu, chassé ou détruit. « Apaisé » veut dire: ce qui le retenait est réglé, il peut partir quand il veut, ou rester.
 5. **Les joueurs ne sont jamais les héros solitaires**: ils sont deux gardes qui s'attendent.
 6. **Jamais de mot d'effroi**: pas de « cadavre », « tombe » (une dalle, oui, déjà posée à Aubrune), « mort » prononcé par un esprit sur lui-même (ils disent « partir », « arriver au terminus », « avant mon départ »).
-7. **Originalité**: on emprunte le genre (vie tranquille et enquête douce avec des esprits), on n'emprunte aucun jeu. Les écarts voulus (pas de bateau, pas de constructions pour esprits, pas de liste de demandes quotidiennes, pas d'établissement à remettre en état) sont rappelés en 09.
+7. **Originalité**: on emprunte le genre (vie tranquille et enquête douce avec des esprits), on n'emprunte aucun jeu. Les écarts voulus (pas de bateau, pas de constructions pour esprits, pas de liste de demandes quotidiennes, pas d'établissement à remettre en état) sont rappelés en 09. La relecture d'originalité et la signature du lieu sont en 12.

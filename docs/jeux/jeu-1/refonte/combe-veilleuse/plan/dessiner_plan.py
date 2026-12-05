@@ -381,7 +381,7 @@ LIEUX = [
     ('G1', 'placette de la Fontaine', (34, 160), 'placette'),
     ('G2', 'auberge du Relais (Zénaïde)', (83.5, 144), 'gr-auberge'),
     ('G3', 'la poste (Aurèle)', (112.5, 144), 'gr-poste'),
-    ('G4', 'le dispensaire (Ernestine)', (128.5, 144), 'gr-dispensaire'),
+    ('G4', 'le dispensaire (Gilberte)', (128.5, 144), 'gr-dispensaire'),
     ('G5', 'tabac-café (Oscar)', (97, 144), 'gr-tabac'),
     ('G6', 'fruitière, cave des tommes', (142, 144), 'gr-fruitiere'),
     ('G7', 'fournil (ruine à relever)', (59, 161), 'gr-fournil'),

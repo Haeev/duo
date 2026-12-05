@@ -1,5 +1,7 @@
 # Combe-Veilleuse: gameplay exclusif
 
+Historique: 2026-12-05, game-designer: relecture d'originalité appliquée (12, C4 à C7: la fenêtre rallumée remplace le billet, brique `fenetre_esprit`, le village se rallume au lieu de se recolorer, renvoi à 12); plafond de 20 veilleuses visibles réservé aux caméras de scène (plan, incohérence 13); la docteure s'appelle désormais Gilberte et la fille d'Amédée Félicie (12 section 3).
+
 Ce que ce lieu fait que les deux autres ne font pas. Sept mécaniques, classées de la plus sûre à la plus ambitieuse. Toutes se jouent **à deux, avec une moitié chacun**, au clavier AZERTY (Z Q S D, Espace, A et E, G, B, Tab, X; Q S D F dans les mini-jeux, comme au cahier 5), la souris seulement pour le mode déco (mécanique 6). Aucune n'exige plus de 4 lumières réelles par vue ni de foule: la brume et les halos sont des effets de style, les silhouettes des esprits sont des aplats plats, trois à quatre au plus autour de la Veilleuse. À l'embarquement du premier départ (05 A5.5), les voyageurs entrent dans la flaque un à la fois. Le budget de halos (nombre et surface à l'écran) est à chiffrer par le tech-artist sur le PC de référence, où le coût se compte d'abord en pixels.
 
 ## 0. La règle de la maison: « la Veilleuse ne montre qu'à deux »
@@ -67,7 +69,7 @@ Règles communes:
 
 **Rang: 2.** C'est l'activité de nuit de départ, demandée au cahier (« allumer les veilleuses avant minuit »), plus un tutoriel de la Veilleuse.
 
-**Intention.** Une tâche rejouable de dix minutes, tendre et un peu pressée, qui change la couleur d'une rue et qui se joue vraiment à deux: l'un garde la flamme, l'autre la porte.
+**Intention.** Une tâche rejouable de dix minutes, tendre et un peu pressée, qui rallume une rue et qui se joue vraiment à deux: l'un garde la flamme, l'autre la porte.
 
 **Le décor.** La Grand-Rue porte **24 veilleuses** (petites lampes à huile en niche, sur poteau ou à une fenêtre), chacune avec un surnom et un caractère (8.6): Rosette, la Tête-en-l'air, la Pointilleuse... Trois braseros répartis (bas, milieu, haut) servent de réserve de flamme. Aucune veilleuse n'est une lumière réelle: ce sont des décalques de halo (règle du budget); une seule vraie lumière suit la lanterne de l'allumeur.
 
@@ -77,7 +79,7 @@ Règles communes:
 3. **Les soupirs.** Les esprits soupirent sans y penser (ennui, nostalgie, habitude). Chaque soupir est un petit souffle pâle (un sprite vert d'eau, 4 images) qui descend la rue de la Place vers le bas et souffle ce qu'il touche. Il y en a 4 à 8 par minute selon l'humeur de la nuit (météo: la brume les alourdit, la pluie les éteint, la neige les ralentit).
 4. **Seul le porteur de la Veilleuse voit les soupirs venir.** Il crie ce qu'il voit (« un souffle à gauche! »). Le porteur du Cornet, qui allume (allumoir en main, Cornet dans la barre: il entend, voir section 0), entend un « houuu » croissant et peut **abriter** une veilleuse allumée: Espace maintenu, la veilleuse allumée pour cible (la main en coupe, 1,5 s, on ne bouge plus). **Ou** le porteur de la Veilleuse **lève la lumière** (Espace sans cible): tous les soupirs dans 9 m s'enroulent autour de la lanterne comme des papillons de nuit et glissent loin des veilleuses: c'est le « leurre », 6 s de recharge. Le leurre est à éprouver au prototype: s'il domine la partie, recharge portée à 10 s ou rayon ramené à 6 m.
 5. Il y a donc trois façons de réussir: abriter (surtout pour les veilleuses timides), leurrer (pour les grappes de soupirs), allumer à la chaîne (pour les veilleuses têtues).
-6. **Fin de partie.** À minuit, on compte. 8 veilleuses allumées sur 24: palette un cran plus chaude pour la nuit; 16: Éveil de la Grand-Rue (fenêtres ambre, état durable, étape A2.6); 24: palette pleine. Pas de perdant: on n'échoue jamais, on a une rue plus ou moins éclairée. Barthélemy, qui regarde en silence, dit un mot. L'étape A2.6 de l'histoire se franchit à 16; 24 donne la palette pleine (05).
+6. **Fin de partie.** À minuit, on compte. 8 veilleuses allumées sur 24: la rue un cran plus éclairée pour la nuit; 16: Éveil de la Grand-Rue (fenêtres ambre, état durable, étape A2.6); 24: la rue entière éclairée. Pas de perdant: on n'échoue jamais, on a une rue plus ou moins éclairée. Barthélemy, qui regarde en silence, dit un mot. L'étape A2.6 de l'histoire se franchit à 16; 24 éclaire la rue entière (05).
 7. **Aide réglable** (barème de la section 0): Coup de pouce: l'allumoir garde la flamme 50 s (+25 %); Grand coup de pouce: 60 s (+50 %). Un joueur seul joue sans leurre ni avertissement: c'est plus dur, pas interdit.
 
 **Touches.** Z Q S D, Espace (prendre la flamme au brasero, allumer une veilleuse éteinte, abriter une veilleuse allumée si maintenu, lever la lumière sans cible avec la Veilleuse en main), A et E (tourner la caméra), G (coup d'œil: flèche vers la veilleuse la plus proche éteinte).
@@ -86,7 +88,7 @@ Règles communes:
 
 **Progression.** Acte 1: premier brasero, huit veilleuses, un souffle. Acte 2: la rue entière. Après: variantes: **le vent du col** (rafales au lieu de soupirs, les veilleuses sont plus basses), **la nuit de neige** (les soupirs sont plus nombreux, mais le leurre porte plus loin), **la Nuit des veilleuses** (fête d'automne, 8.5): 60 veilleuses du village, la chaîne de la flamme du col au quai (section 8).
 
-**Récompenses.** La prime du veilleur (1,50 à 6 € à la caisse d'Émile, selon le nombre allumé), de la cire de veilleur (matériau de l'établi), la palette de la rue (Éveil), l'amitié de Barthélemy; à 24, un pas de plus vers la Veilleuse du col (voir 05).
+**Récompenses.** La prime du veilleur (1,50 à 6 € à la caisse d'Émile, selon le nombre allumé), de la cire de veilleur (matériau de l'établi), la rue rallumée (Éveil), l'amitié de Barthélemy; à 24, un pas de plus vers la Veilleuse du col (voir 05).
 
 **Tendre et drôle.** Chaque veilleuse a un caractère: la Timide s'allume seulement si on approche lentement; la Mauvaise Tête s'éteint dès qu'on tourne le dos, sauf si on allume la suivante; la Bavarde grésille sans arrêt; la Rosette fait un petit « tic » quand elle prend. Les soupirs ont des caractères aussi: celui qui pousse un « oh là là » d'Aglaé est le plus gros.
 
@@ -144,7 +146,7 @@ Règles communes:
 
 **Progression.** 14 Veillées dans le jeu (liste en 05 et 06): la première, Émile et les voyageurs (acte 3), la dernière, Lucie et son père (Grande Veillée). Les premières donnent un indice de plus par tour (un second pictogramme qui confirme), les dernières s'en tiennent au strict croisement (un mot caché, un pictogramme, une ambiguïté de sens); toutes suivent la règle des trois options (règle 3).
 
-**Récompenses.** Le dénouement d'une suite (un billet), l'amitié des deux côtés, la page du carnet, parfois un objet (la montre d'Émile remontée, l'« h » au crayon de Marthe). Aucune monnaie.
+**Récompenses.** Le dénouement d'une suite (une fenêtre d'esprit rallumée à deux, 04 section 0), l'amitié des deux côtés, la page du carnet, parfois un objet (la montre d'Émile remontée, l'« h » au crayon de Marthe). Aucune monnaie.
 
 **Tendre et drôle.** Chaque scène d'interprète écrit **deux** contresens drôles et **un** vrai message touchant. Les vivants sont aimables avec les « médiums »: « Vous êtes très gentils de me servir de téléphone. »
 
@@ -165,7 +167,7 @@ Règles communes:
 4. On range les fragments. Un moment ne se valide que **complet**, ses deux cases remplies, et que si elles **se répondent**: l'objet dit « midi » (une assiette encore pleine) et le témoignage dit « avant que la cloche sonne deux heures ». Les deux joueurs doivent se lire à voix haute ce qu'ils tiennent, parce qu'aucun des deux ne voit le fragment de l'autre. Selon la fiabilité: un témoignage `exacte` suffit seul; un `à trous` posé seul laisse le moment incomplet (ni tintement ni validation: « il manque quelque chose ») jusqu'à ce qu'un second témoignage du même moment le rejoigne dans la case; un `enjolivée` posé seul fait tinter le moment et donne un indice, mais posé avec un `à trous` du même moment, les deux se complètent et le moment se valide.
 5. Un moment complet qui ne tient pas « tinte »: ses fragments reviennent dans la liste de leur porteur, et l'esprit hésite d'une main (le porteur de la Veilleuse le voit). On ne perd rien, mais on gagne un **indice** de plus (« ce n'était pas l'après-midi: il y avait encore du jour »). Une case seule ne tinte jamais: on ne peut pas essayer case par case sans se parler.
 6. **Le jour rejoué.** Quand la frise est complète, les moments se rejouent aussitôt en silhouettes dans le quartier, en 90 secondes (passable dès la deuxième vue). À la fin manque **un geste**, pris dans une liste fermée: `fermer`, `sonner`, `saluer`, `signer`, `siffler`, `tendre la main`. C'est le « **geste manquant** ». Le porteur de la Veilleuse voit le moment où il manque; le porteur du Cornet entend le « top » (une phrase, une note). Ils agissent **ensemble**: un appui de chacun sur Espace dans la même seconde (fenêtre partagée: 1,25 s au Coup de pouce, 1,5 s au Grand coup de pouce).
-7. L'étape de frise est franchie: la vérité s'écrit au carnet (page « Jours retrouvés ») et l'étape suivante de la suite s'ouvre. Le billet et l'Éveil du quartier viennent avec la fin de la suite (06), pas avec la frise.
+7. L'étape de frise est franchie: la vérité s'écrit au carnet (page « Jours retrouvés ») et l'étape suivante de la suite s'ouvre. La fenêtre rallumée et l'Éveil du quartier viennent avec la fin de la suite (06), pas avec la frise.
 
 **Touches.** Z Q S D (se déplacer dans la frise), Espace (poser un fragment, valider le geste), A et E (changer de moment), G (coup d'œil: le fragment le plus utile à ranger).
 
@@ -214,11 +216,11 @@ Règles communes:
 
 **Rang: 7, la plus ambitieuse.** C'est la boucle jour-nuit qui relie tout, et ce qui fait changer le village de visage.
 
-**Intention.** Que le joueur **lise** son avancement dans le paysage: un quartier gris-vert qui se réchauffe, des volets qui s'ouvrent, de la fumée, des gens.
+**Intention.** Que le joueur **lise** son avancement dans le paysage: des fenêtres qui passent à l'ambre, des volets qui s'ouvrent, de la fumée, des gens; un quartier qui se rallume, sans vague de couleur.
 
-**Les trois états d'un quartier.** `Brume` (gris-vert, seulement l'ambre des lanternes), `Éveil` (esprit apaisé: palette chaude, fenêtres allumées en ambre la nuit), `Habité` (un vivant est revenu: fleurs aux fenêtres, fumée, son de poêle, sons de jour). La Grand-Rue passe aussi en Éveil à 16 veilleuses (A2.6). Les six quartiers (étages): le Terminus, la Grand-Rue, Les Écailles, Les Tilleuls, Les Bains, Le Col.
+**Les trois états d'un quartier.** `Brume` (gris-vert, seulement l'ambre des lanternes), `Éveil` (fenêtres d'esprits rallumées en ambre la nuit, volets ouverts au matin; décor un cran plus clair, saturation 35 % au plus; les ruines de décor restent éteintes jusqu'à la fin, 10), `Habité` (un vivant est revenu: fleurs aux fenêtres, fumée, son de poêle, sons de jour). La Grand-Rue passe aussi en Éveil à 16 veilleuses (A2.6). Les six quartiers (étages): le Terminus, la Grand-Rue, Les Écailles, Les Tilleuls, Les Bains, Le Col.
 
-**Le Murmure.** Chaque esprit a un **bruit** (0 à 2), la somme par quartier est son **murmure** (au départ: Terminus 5, Grand-Rue 4, Écailles 3, Tilleuls 5, Bains 0, Col 0; poids en 04, section 1). À 2 ou moins, un vivant peut dormir dans ce quartier: c'est le seuil d'installation. Un esprit qui reçoit son billet passe à bruit 0 (qu'il parte ou qu'il reste). Les cinq billets obligatoires et celui d'Aglaé (A4.5) suffisent à mettre chaque quartier à 2 ou moins avant le premier départ (calcul en 04, section 1). Les Bains, à murmure 0 dès le départ, passent en Éveil quand la suite d'Ernestine est finie (`combe.ordonnance.bain`). Le murmure du Terminus influence aussi le sommeil du wagon: au début, un esprit vous réveille à 2 h avec une annonce; les **bouchons de cire** fournis par Émile règlent ce détail (voir 08).
+**Le Murmure.** Chaque esprit a un **bruit** (0 à 2), la somme par quartier est son **murmure** (au départ: Terminus 5, Grand-Rue 4, Écailles 3, Tilleuls 5, Bains 0, Col 0; poids en 04, section 1). À 2 ou moins, un vivant peut dormir dans ce quartier: c'est le seuil d'installation. Un esprit dont la fenêtre est rallumée passe à bruit 0 (qu'il parte ou qu'il reste). Les cinq fenêtres obligatoires et celle d'Aglaé (A4.5) suffisent à mettre chaque quartier à 2 ou moins avant le premier départ (calcul en 04, section 1). Les Bains, à murmure 0 dès le départ, passent en Éveil quand la suite de Gilberte est finie (`combe.ordonnance.bain`). Le murmure du Terminus influence aussi le sommeil du wagon: au début, un esprit vous réveille à 2 h avec une annonce; les **bouchons de cire** fournis par Émile règlent ce détail (voir 08).
 
 **Le jour répare.**
 1. **Ruines à démonter** (vides de souvenirs, signalées au « registre foncier » du bureau du chef de gare, que l'on trouve au premier jour): chaque démontage donne ardoises, planches grises, verre, clous, serrures, une fois par ruine. Un esprit n'y tient pas: la ruine est une carrière de matériaux.
@@ -226,7 +228,7 @@ Règles communes:
 3. **Chantiers de jour** (à deux, 3 à 8 minutes chacun): poser une ardoise (l'un tient l'échelle et dit « un peu plus à droite », l'autre pose), tirer un câble, redresser une poutre. Le marteau de fabrication du cahier est le même outil.
 4. **Les retours** (règle unique, détail en 04, section 3): un vivant venu de Pied-de-Combe (le hameau en contrebas où ont fini la plupart des 31 familles qui ont quitté la combe) monte au village voir « qui a rallumé » au crépuscule qui suit un fait d'étape de sa suite, toujours antérieur à l'étape où on a besoin de lui. Il s'installe pour de bon quand le murmure de son quartier est à 2 ou moins.
 
-**La nuit apaise.** Chaque suite dénouée (4 et 5 en particulier) ramène la couleur du quartier.
+**La nuit apaise.** Chaque suite dénouée (4 et 5 en particulier) se clôt par un geste à deux: on rallume la fenêtre de l'esprit à l'allumoir (appui commun, règle en 04 section 0); le quartier se découvre changé au matin suivant (volets, fumée, lumière aux fenêtres), jamais par une vague qui part de l'esprit.
 
 **La crémaillère.** Un funiculaire à crémaillère des ardoisiers (voir 03) relie le Terminus aux Écailles puis aux Tilleuls; le **remettre en état est un chantier de jour de 15 minutes**, utile mais jamais obligatoire.
 
@@ -240,7 +242,7 @@ Règles communes:
 
 **Tendre et drôle.** Quand un vivant s'installe, **l'esprit voisin soupire de joie et se tait**: le murmure baisse de lui-même. Les vivants sont de bonne foi: « Je ne sens rien... Mais le poêle tire mieux. »
 
-**Briques de données.** `quartier` (états, palette par état, murmure, conditions de passage), `ruine` (état, étapes, matériaux, `garder: bool`), `retour` (vivant, `fait_de_premiere_visite`, quartier, scène d'arrivée), `chantier` (étapes à deux).
+**Briques de données.** `quartier` (états, palette par état, murmure, conditions de passage), `ruine` (état, étapes, matériaux, `garder: bool`), `retour` (vivant, `fait_de_premiere_visite`, quartier, scène d'arrivée), `chantier` (étapes à deux), `fenetre_esprit` (esprit, position, état `vert_d_eau` ou `ambre`), qui tient lieu de billet dans les données.
 
 ---
 
@@ -258,12 +260,12 @@ Les fêtes sont décrites en 08 §5. Leurs mini-jeux ne sont jamais obligatoires
 **8.2 Le rondo et la valse d'ouverture (Bal du kiosque, nuit, environ 4 minutes).**
 1. Le rondo est le mini-jeu de musique à deux du cahier (rythme à quatre touches): l'un tient Q et S, l'autre D et F, pendant 3 minutes, aux fenêtres du cahier.
 2. La baguette d'Amédée, visible à la Veilleuse, donne le tempo; les ralentis s'annoncent au Cornet (« rall... »).
-3. La valse d'ouverture (celle que Zita a apprise aux joueurs, ou Sidonie à défaut, 06): quatre mesures à trois temps; le porteur de la Veilleuse appuie sur Espace au premier temps, le porteur du Cornet aux deux suivants; un pas manqué fait reprendre la mesure, rien de plus.
+3. La valse d'ouverture (celle que Zita a apprise aux joueurs, ou Félicie à défaut, 06): quatre mesures à trois temps; le porteur de la Veilleuse appuie sur Espace au premier temps, le porteur du Cornet aux deux suivants; un pas manqué fait reprendre la mesure, rien de plus.
 4. Échange marqué entre le rondo et la valse. Si la fanfare d'Aubrune est venue, elle ajoute des instruments au son, sans touche de plus.
 5. Seul: la Lyre tient la seconde moitié du rondo, et le joueur fait les trois temps de la valse.
 
 **8.3 « La chaîne de flamme » (Nuit des veilleuses, de 20 h 30 à 5 h, toute la pente).**
-1. 60 veilleuses du col au quai, jamais plus de 20 visibles ensemble; six braseros, un toutes les dix veilleuses.
+1. 60 veilleuses du col au quai, une tous les 7,8 m sur 465 m (plan, section 6); au plus 3 ou 4 dans le cadre de jeu de 18 m, le plafond de 20 visibles ensemble ne vaut que pour une caméra de scène large; six braseros, un toutes les dix veilleuses.
 2. Le **porte-flamme** (Cornet dans la barre, allumoir en main) prend la flamme au brasero et allume; l'allumoir garde la flamme 40 s (50 s puis 60 s avec l'aide). Le **gardien** (Veilleuse) voit les soupirs et les leurre; le porte-flamme peut abriter, comme à la Grand-Rue (mécanique 2).
 3. Nuit de grand vent: les soupirs sont deux fois plus nombreux qu'à la Grand-Rue (8 à 16 par minute).
 4. À chaque brasero, l'échange est proposé (c'est la tradition, Barthélemy le rappelle), jamais imposé. À 5 h, Barthélemy fait allumer celle du col, quel que soit le compte; pas d'échec, paliers de lumière à 20, 40 et 60.
@@ -304,4 +306,4 @@ Les fêtes sont décrites en 08 §5. Leurs mini-jeux ne sont jamais obligatoires
 
 ## Originalité
 
-On a emprunté un genre (la vie tranquille et l'enquête douce avec des esprits), pas un jeu. Ce qui est à nous: la règle des deux (Veilleuse et Cornet), les canaux de ligne (`parole`, `chuchoté`, `mime`), les interprètes entre un vivant et un esprit, la frise du jour à deux rangs (vu et entendu), le calque de souvenir visible d'un seul joueur, le village qui se rallume par ses états et son murmure, les soupirs qui soufflent les veilleuses, le cache-cache à l'oreille. Aucun jeu n'est nommé ni reproduit.
+On a emprunté un genre (la vie tranquille et l'enquête douce avec des esprits), pas un jeu. Ce qui est à nous: la règle des deux (Veilleuse et Cornet), les canaux de ligne (`parole`, `chuchoté`, `mime`), les interprètes entre un vivant et un esprit, la frise du jour à deux rangs (vu et entendu), le calque de souvenir visible d'un seul joueur, le village qui se rallume par ses états et son murmure, les soupirs qui soufflent les veilleuses, le cache-cache à l'oreille. Aucun jeu n'est nommé ni reproduit dans les textes du jeu; les œuvres comparées, les risques et la signature du lieu sont en 12.
