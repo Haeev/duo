@@ -463,6 +463,8 @@ Réponse:  | le jeu est un animal crossing dans son gameplay de farm, collection
 
 ## Décisions du client sur les questions ouvertes (10 novembre, soir)
 
+> Note de correction (2026-12-05): dans la liste ci-dessous, « aucun choix de genre, toutes les pièces vont à tous » est remplacé par la ligne « Correction du client (même soir) » de la même liste: les personnages jouables ont un choix de genre (femme ou homme) dans l'éditeur, qui règle les accords des textes et propose une silhouette et des pièces de départ; toutes les pièces restent portables par tous. Le cahier la suit (`cahier-des-charges.md`, 1.5 et décision D2). Le texte d'origine est laissé tel quel.
+
 - Surnaturel: oui, mais très doux dès Aubrune.
 - Monnaie: l'euro.
 - Habitants de la 0.13: gardés, avec une refonte (apparence et écriture).
