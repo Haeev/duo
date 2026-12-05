@@ -754,16 +754,16 @@
    "size": {
     "d": 2.994,
     "h": 2.554,
-    "w": 3.807
+    "w": 3.802
    },
    "source": "recoltables-aubrune",
    "top": 0.6,
-   "triangles": 610,
+   "triangles": 700,
    "trianglesParMateriau": {
-    "bardage": 8,
-    "bois": 476,
-    "etoffe": 92,
-    "metal": 34
+    "bardage": 10,
+    "bois": 556,
+    "etoffe": 96,
+    "metal": 38
    }
   },
   "bank": {
@@ -4122,17 +4122,17 @@
    "file": "aubrune-fetes.glb",
    "pourquoi": "lisse du passage à niveau baissée en travers de la route (5 cases), enroulée de fleurs: la Fête des barrières fleuries",
    "size": {
-    "d": 0.49,
-    "h": 1.141,
+    "d": 0.493,
+    "h": 1.148,
     "w": 4.883
    },
    "source": "recoltables-aubrune",
-   "triangles": 356,
+   "triangles": 366,
    "trianglesParMateriau": {
     "bois": 112,
     "etoffe": 8,
     "fleur": 120,
-    "metal": 60,
+    "metal": 70,
     "tige": 56
    }
   },
@@ -4274,9 +4274,9 @@
    "file": "aubrune-ouvrages.glb",
    "pourquoi": "pigeonnier de la ferme (10 m): rez de moellons, bandeau contre les rats, envol au sud",
    "size": {
-    "d": 4.206,
+    "d": 4.208,
     "h": 10.0,
-    "w": 4.217
+    "w": 4.208
    },
    "source": "recoltables-aubrune",
    "triangles": 514,
@@ -4344,17 +4344,17 @@
    "file": "aubrune-objets.glb",
    "pourquoi": "vaisselier contre le mur de la salle: buffet bas, assiettes debout sur deux étagères",
    "size": {
-    "d": 0.504,
-    "h": 2.103,
+    "d": 0.5,
+    "h": 2.1,
     "w": 1.38
    },
    "source": "recoltables-aubrune",
    "top": 0.9,
-   "triangles": 300,
+   "triangles": 288,
    "trianglesParMateriau": {
-    "bois": 66,
+    "bois": 78,
     "metal": 16,
-    "vitre": 218
+    "vitre": 194
    }
   },
   "driftwood": {
@@ -5625,11 +5625,11 @@
     "w": 2.925
    },
    "source": "recoltables-aubrune",
-   "triangles": 674,
+   "triangles": 680,
    "trianglesParMateriau": {
-    "bardage": 56,
-    "flamme": 20,
-    "metal": 578,
+    "bardage": 52,
+    "flamme": 16,
+    "metal": 592,
     "vitrage": 16,
     "vitre": 4
    }
@@ -5712,10 +5712,10 @@
     "w": 0.6
    },
    "source": "recoltables-aubrune",
-   "triangles": 148,
+   "triangles": 158,
    "trianglesParMateriau": {
     "bois": 76,
-    "metal": 28,
+    "metal": 38,
     "pierre": 44
    }
   },
@@ -5763,14 +5763,14 @@
    "file": "aubrune-ouvrages.glb",
    "pourquoi": "roue à aubes du moulin (7 m), axe nord-sud: sa face regarde le sud, le bief coule le long de x",
    "size": {
-    "d": 3.304,
+    "d": 3.303,
     "h": 6.984,
     "w": 6.468
    },
    "source": "recoltables-aubrune",
-   "triangles": 700,
+   "triangles": 732,
    "trianglesParMateriau": {
-    "bois": 624,
+    "bois": 656,
     "metal": 56,
     "moellon": 20
    }
@@ -6198,10 +6198,10 @@
     "w": 2.926
    },
    "source": "recoltables-aubrune",
-   "triangles": 958,
+   "triangles": 980,
    "trianglesParMateriau": {
-    "bardage": 42,
-    "metal": 864,
+    "bardage": 40,
+    "metal": 888,
     "vitrage": 52
    }
   },
@@ -6555,11 +6555,11 @@
     "w": 14.4
    },
    "source": "recoltables-aubrune",
-   "triangles": 148,
+   "triangles": 168,
    "trianglesParMateriau": {
     "feuillage": 30,
     "pierre": 72,
-    "terre": 46
+    "terre": 66
    },
    "variants": [
     "rail-cutting-b"
@@ -6577,11 +6577,11 @@
     "w": 14.4
    },
    "source": "recoltables-aubrune",
-   "triangles": 145,
+   "triangles": 165,
    "trianglesParMateriau": {
     "feuillage": 30,
     "pierre": 69,
-    "terre": 46
+    "terre": 66
    }
   },
   "railcar": {
@@ -6605,10 +6605,10 @@
     "w": 2.926
    },
    "source": "recoltables-aubrune",
-   "triangles": 1126,
+   "triangles": 1181,
    "trianglesParMateriau": {
-    "flamme": 60,
-    "metal": 1014,
+    "flamme": 57,
+    "metal": 1072,
     "vitrage": 36,
     "vitre": 16
    }
@@ -6942,13 +6942,13 @@
     "w": 2.829
    },
    "source": "recoltables-aubrune",
-   "triangles": 430,
+   "triangles": 418,
    "trianglesParMateriau": {
     "bois": 260,
     "flamme": 28,
-    "metal": 104,
+    "metal": 110,
     "pierre": 10,
-    "vitre": 28
+    "vitre": 10
    }
   },
   "shop-slate": {
@@ -7226,10 +7226,10 @@
     "w": 0.6
    },
    "source": "recoltables-aubrune",
-   "triangles": 138,
+   "triangles": 150,
    "trianglesParMateriau": {
     "flamme": 8,
-    "metal": 130
+    "metal": 142
    }
   },
   "switch-lever": {
@@ -7323,14 +7323,14 @@
    "size": {
     "d": 9.07,
     "h": 3.38,
-    "w": 2.845
+    "w": 2.842
    },
    "source": "recoltables-aubrune",
-   "triangles": 996,
+   "triangles": 1003,
    "trianglesParMateriau": {
-    "flamme": 50,
-    "metal": 922,
-    "pierre": 16,
+    "flamme": 43,
+    "metal": 937,
+    "pierre": 15,
     "vitre": 8
    }
   },
@@ -8124,12 +8124,12 @@
     "w": 4.9
    },
    "source": "recoltables-aubrune",
-   "triangles": 970,
+   "triangles": 1128,
    "trianglesParMateriau": {
     "bois": 8,
-    "metal": 648,
-    "moellon": 192,
-    "pierre": 122
+    "metal": 704,
+    "moellon": 272,
+    "pierre": 144
    }
   },
   "watering-can": {

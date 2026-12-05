@@ -79,6 +79,7 @@ Feux (`feu.py`, remarques du client du 2026-11-11: « le feu est mal fait, il do
 | `plantes.py`                     | ports des cultures: carotte, poireau, pomme de terre, fleurs                  |
 | `fetes.py`                       | décor des fêtes (meubles du dehors, lumières)                                 |
 | `construire.py`, `construire.sh` | écriture des GLB par Blender, manifeste, puis contrôle                        |
+| `elagage.py`                     | retrait des faces jamais vues (entrées `elaguer = true`: les trains)          |
 | `verifier.py`                    | contrôle sans Blender (GLB, budgets, sol, fiches du jeu, volumes)             |
 | `controle_volumes.py`            | trous vus de dos, pièces qui flottent, pièces qui en traversent une autre     |
 | `feu.py`                         | foyer commun: bûches, braises, langues de flamme                              |
@@ -100,7 +101,7 @@ Pièges vus: deux boîtes jointives au même plan (faces confondues) et le tremb
 
 `[volumes] a_reprendre` (dans `recoltables.toml`) liste les modèles dont les défauts sont connus et pas encore repris: leurs défauts s'affichent en `A REPRENDRE` sans faire échouer la construction; tout autre modèle doit être net. La liste ne fait que rétrécir.
 
-Reprises du 2026-12-04 (119 modèles au relevé, 87 restants, 32 repris: objets d'intérieur, rangements muraux, bûches et tas de bois, tapis, cuisine, comptoirs, étals, lanternes, décor de fête). Les gestes qui reviennent: un objet mural a `appui = "mur"` dans son entrée (la fiche en couche `wall` suffit) et son dos est fermé (`sans=""`), jamais une boîte ou un disque ouvert sur le mur; un cercle de fer fait partie du volume du fût (`revolution` de `mobilier.py`, `cercles`), jamais un anneau ouvert posé autour; une étoffe à une face est `double=True`; une bûche couchée est un `rondin_z` posé sur le sol ou sur deux autres; un tapis est un volume de 12 mm dont la tranche touche le plancher; une chaîne, une patte ou un crochet relie tout ce qui pend. Arbres, buisson à baies et rocher moussu repris le même jour (44 modèles: houppiers en masses fermées, voir « Raisons d'être »; mousse en coussins assis au vrai dessus de la pierre). Cultures reprises le 2026-12-05 (25 modèles, voir « Cultures reprises »). Restent, par famille: véhicules, ouvrages (château d'eau, sémaphore, moulin, pigeonnier), haies (`amenagements.py`), meuble `dresser`, `bandstand`, `meule`, `garden-bed`.
+Reprises du 2026-12-04 (119 modèles au relevé, 87 restants, 32 repris: objets d'intérieur, rangements muraux, bûches et tas de bois, tapis, cuisine, comptoirs, étals, lanternes, décor de fête). Les gestes qui reviennent: un objet mural a `appui = "mur"` dans son entrée (la fiche en couche `wall` suffit) et son dos est fermé (`sans=""`), jamais une boîte ou un disque ouvert sur le mur; un cercle de fer fait partie du volume du fût (`revolution` de `mobilier.py`, `cercles`), jamais un anneau ouvert posé autour; une étoffe à une face est `double=True`; une bûche couchée est un `rondin_z` posé sur le sol ou sur deux autres; un tapis est un volume de 12 mm dont la tranche touche le plancher; une chaîne, une patte ou un crochet relie tout ce qui pend. Arbres, buisson à baies et rocher moussu repris le même jour (44 modèles: houppiers en masses fermées, voir « Raisons d'être »; mousse en coussins assis au vrai dessus de la pierre). Cultures reprises le 2026-12-05 (25 modèles, voir « Cultures reprises »), puis les 18 derniers le même jour (voir « Derniers modèles repris »): il n'en reste aucun.
 
 ## Mobilier repris de l'ancienne chaîne (`mobilier.py`, `aubrune-mobilier.glb`)
 
@@ -186,6 +187,20 @@ Les 25 cultures de `a_reprendre` sont nettes (trou, flotte, traverse) et sortent
 - Dessous d'une calotte vue de côté: `calotte(..., fond=...)` referme le dessous des touffes qui n'ont aucune tige à laisser passer (pomme de terre). Une calotte qu'une tige traverse reste ouverte.
 
 Contrôle rapide sans tout reconstruire: `verifier.py <décors> <donnees> --seuls crop-tomate-3,...`. Le poids des décors est tenu: toute reprise est neutre ou plus légère (relevé: octets cumulés des GLB de `assets/commun/decors/`).
+
+## Derniers modèles repris (2026-12-05): `a_reprendre` est vide
+
+Les 18 derniers (4 véhicules, 7 ouvrages, 7 meubles et aménagements) sont nets; la liste `[volumes] a_reprendre` est vide et doit le rester. Planches avant et après: `bash planche/modeles-repris.sh <dossier>` (une fois sur les GLB d'avant, une fois sur ceux d'après), puis `python3 planche/modeles_repris.py planche <avant> <après> docs/jeux/jeu-1/refonte/captures/modeles-repris-2026-12-05`. Les gestes qui reviennent:
+
+- Ce qui roule est porté: chaque essieu a son arbre entre les roues, bouts dans les moyeux (`essieu` de `vehicules.py`), et les roues tournent à 5 mm des longerons ou des plaques de garde qui les tiennent (`GARDE`, 0,785 m de l'axe; châssis intérieur de la locomotive à 0,655 m); une roue est fermée des deux côtés (sa face du dedans se voit sous la caisse).
+- Poids tenu: les quatre trains ont `elaguer = true` (`elagage.py`, appelé par `construire.py`): les faces que l'on ne voit sous aucun angle au-dessus du sol (rendu au pas de 2 cm, 13 hauteurs, 24 caps) sont retirées. À réserver aux modèles faits de boîtes collées: un modèle dont une face ne se voit que par un joint de quelques millimètres (assises du château d'eau) ne s'élague pas, le joint montrerait le vide.
+- Rien ne pend sans attache: une main courante, un rail de porte, une vitre se posent à 6 mm de la caisse (plaques à `DEMI_LARGE + 0,006`); des marches pendent à une joue de tôle sous le tablier; un feu de tête se pose sur la porte de la boîte à fumée; un cylindre se pend sous le tablier.
+- Un arbre ou une traverse qui passerait à travers une pièce est coupé en tronçons qui finissent dedans (arbre de la roue du moulin dans ses moyeux, arbre de la meule dans la pierre, traverse du réverbère dans le fût); un collier autour d'un mât est un fourreau fermé dessus et ouvert dessous; un chapeau carré se tourne pour couvrir son boîtier carré.
+- Une plaque ne se pose pas à cheval sur une pile à pans (les lits de l'assise la percent): contre le sommet du polygone, 2 mm devant; une plaque de pivot se pose devant l'arête du mât.
+- Un arêtier est un chaperon assis sur les deux pans (ses bouts en dard jusqu'à l'arête), jamais une barre couchée dans l'arête.
+- Un volume ouvert qui laisse un jour se ferme dessus: assises d'une pile (joint de 5 mm), cercles d'une cuve, socle, toit autour d'un poinçon, jupe d'une estrade sous ses planches, boîte à fumée derrière la chaudière, bouts d'un talus de voie (1 mm en retrait: le module voisin les cache).
+- Ce qui est posé sur une terre bosselée prend sa hauteur sous lui (`sol_a` de `_friche`); une flaque s'écarte des mottes.
+- Deux planches qui se touchent n'ont pas de tremblé (le tremblé croise les faces jointives); un pied se pose à 4 mm d'un plancher qui tremble de 2 mm.
 
 ## Livrés sans fiche de jeu (à brancher par le game designer et le level designer)
 

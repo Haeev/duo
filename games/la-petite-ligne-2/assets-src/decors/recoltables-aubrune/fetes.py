@@ -95,13 +95,15 @@ def _couronne(s, y, r_in, r_out, pans, mat, couleur):
 
 
 def _chaise(s, ctx, x, z, cap):
-    """Chaise de musicien, paillée."""
+    """Chaise de musicien, paillée. L'assise s'arrête devant les pieds de derrière (qui montent
+    jusqu'au dossier: ils la perçaient); les pieds se posent à 4 mm du plancher (qui tremble de
+    2 mm), sans tremblé."""
     bois = ctx.tons("bois_meuble")
     with s.groupe(at(x, 0, z, cap)):
-        boite(s, -0.2, 0.2, 0.42, 0.46, -0.2, 0.2, "bois", ctx.un("paille"), dessus=ctx.un("paille", 1))
+        boite(s, -0.2, 0.2, 0.42, 0.46, -0.148, 0.2, "bois", ctx.un("paille"), dessus=ctx.un("paille", 1))
         for sx in (-1, 1):
             for sz in (-1, 1):
-                boite(s, sx * 0.17 - 0.02, sx * 0.17 + 0.02, 0, 0.42 if sz > 0 else 0.92, sz * 0.17 - 0.02, sz * 0.17 + 0.02, "bois", bois[0], sans="y-")
+                boite(s, sx * 0.17 - 0.02, sx * 0.17 + 0.02, 0.004, 0.42 if sz > 0 else 0.92, sz * 0.17 - 0.02, sz * 0.17 + 0.02, "bois", bois[0], sans="y-", tremble=0.0)
         boite(s, -0.17, 0.17, 0.75, 0.88, -0.19, -0.16, "bois", bois[1], sans="y-")
 
 
@@ -138,7 +140,9 @@ def _une_fete(sorte: str, entree: dict, ctx, graine: float, vide: bool):
         w, d, h = 3.8, 2.34, 0.6
         z0 = -0.29
         clair = ctx.tons("bois_clair")
-        boite(s, -w / 2, w / 2, 0, h - 0.06, z0 - d / 2, z0 + d / 2, "bardage", ctx.un("bois_grise"), sans="y- y+")
+        # Jupe fermée dessus (par les joints du plancher, on voyait son dedans), 5 mm sous les
+        # planches: leur tremblé ne la coupe pas.
+        boite(s, -w / 2, w / 2, 0, h - 0.065, z0 - d / 2, z0 + d / 2, "bardage", ctx.un("bois_grise"), sans="y-", tremble=0.002)
         n = 9
         for k in range(n):
             x0 = -w / 2 + k * w / n
@@ -162,15 +166,20 @@ def _une_fete(sorte: str, entree: dict, ctx, graine: float, vide: bool):
         for k, x in enumerate((-1.2, -0.4, 0.4, 1.2)):
             with s.groupe(at(0, h, 0)):
                 _chaise(s, ctx, x, z0 - 0.35 - 0.12 * (k % 2), penche(graine + k, 0.2))
+        # Pupitres: la tige monte jusque dans la tablette (elle s'arrêtait 7 cm dessous), la
+        # partition est posée à plat sur la tablette, toutes deux fermées.
         for x in (-0.8, 0.8):
             with s.groupe(at(0, h, 0)):
-                barre(s, (x, 0, z0 + 0.25), (x, 1.05, z0 + 0.25), 0.012, 3, "metal", fer[0], bouts=(False, True))
-                s.box(0.34, 0.24, 0.015, at(x, 1.12, z0 + 0.25, 0, -0.6), "metal", fer[0], tremble=0.0)
-                s.box(0.28, 0.2, 0.01, at(x, 1.13, z0 + 0.262, 0, -0.6), "etoffe", ctx.un("papier"), tremble=0.0)
+                barre(s, (x, 0, z0 + 0.25), (x, 1.11, z0 + 0.25), 0.012, 3, "metal", fer[0], bouts=(False, True))
+                tablette = at(x, 1.12, z0 + 0.25, 0, -0.6)
+                s.box(0.34, 0.24, 0.015, tablette, "metal", fer[0], tremble=0.0, sans="")
+                s.box(0.28, 0.2, 0.01, tablette @ at(0, 0.01, 0.0125), "etoffe", ctx.un("papier"), tremble=0.0, sans="")
+        # Grosse caisse: fût et cercles de laiton d'un même volume (les cercles posés à part
+        # montraient leur dedans).
         with s.groupe(at(1.35, h, z0 + 0.7)):
-            s.tube([(-0.17, 0.33, 0, 0.32), (0.17, 0.33, 0, 0.32)], 10, "etoffe", ctx.un("peint_rouge"), bouts=(True, True), coupe=ctx.un("creme"))
-            for sx in (-1, 1):
-                s.tube([(sx * 0.17, 0.33, 0, 0.335), (sx * 0.2, 0.33, 0, 0.335)], 10, "bois", ctx.un("laiton"), bouts=(False, False))
+            with s.groupe(at(0, 0.33, 0, rz=math.pi / 2)):
+                revolution(s, [(-0.2, 0.32), (0.2, 0.32)], 10, "etoffe", [ctx.un("peint_rouge")], haut=ctx.un("creme"), bas=ctx.un("creme"), phase=0.0,
+                           cercles=[(-0.2, -0.17), (0.17, 0.2)], cercle_mat="bois", cercle_couleur=ctx.un("laiton"), saillie=0.015)
             for sz in (-1, 1):
                 barre(s, (0, 0, sz * 0.18), (0, 0.06, sz * 0.12), 0.02, 3, "bois", bois[1])
         notice["top"] = h
@@ -225,15 +234,23 @@ def _une_fete(sorte: str, entree: dict, ctx, graine: float, vide: bool):
         boite(s, px - 0.13, px + 0.13, 0, 1.12, -0.13, 0.13, "metal", ctx.un("peint_creme"), dessus=ctx.un("fer"))
         barre(s, (px, py, -0.16), (px, py, 0.16), 0.03, 6, "metal", fer[0])
         boite(s, -2.48, px - 0.05, py - 0.14, py + 0.14, 0.13, 0.25, "metal", fer[0], dessus=ctx.un("fer_clair"))
+        # Bras d'une seule pièce qui s'amincit, peint en bandes: en tronçons, chaque marche de
+        # 2 mm laissait voir le dedans du tronçon plus gros.
         bandes = 9
         long = 4.45
-        for k in range(bandes):
-            x0 = px + k * long / bandes
-            barre(s, (x0, py, 0.19), (x0 + long / bandes, py, 0.19), 0.055 - 0.002 * k, 6, "bois", ctx.un("feu_rouge") if k % 2 == 0 else ctx.un("creme"), bouts=(k == bandes - 1, False))
-        # Fourche d'appui au bout.
+
+        def r_bras(x):
+            return 0.055 - 0.002 * (x - px) / (long / bandes)
+
+        anneaux = [(px + k * long / bandes, py, 0.19, r_bras(px + k * long / bandes)) for k in range(bandes + 1)]
+        teintes = [ctx.un("feu_rouge") if k % 2 == 0 else ctx.un("creme") for k in range(bandes) for _ in range(6)]
+        s.tube(anneaux, 6, "bois", teintes + [ctx.un("creme")], bouts=(False, True))
+        # Fourche d'appui au bout: un montant sous le bras et deux dents de part et d'autre (la
+        # dent seule, à 3 cm du montant, flottait).
         fx = px + long - 0.12
         boite(s, fx - 0.04, fx + 0.04, 0, py - 0.06, 0.15, 0.23, "metal", fer[1], sans="y-")
-        boite(s, fx - 0.04, fx + 0.04, py - 0.06, py + 0.05, 0.1, 0.12, "metal", fer[1])
+        for za, zb in ((0.12, 0.15), (0.23, 0.26)):
+            boite(s, fx - 0.04, fx + 0.04, py - 0.06, py + 0.05, za, zb, "metal", fer[1], tremble=0.0)
         # Guirlande: feuillage et fleurs des prés enroulés autour du bras.
         fleurs = [ctx.un("coquelicot"), ctx.un("ombelle"), ctx.un("bouton_or"), ctx.un("coquelicot", 1)]
         vert = ctx.tons("feuille_potager")
@@ -244,7 +261,10 @@ def _une_fete(sorte: str, entree: dict, ctx, graine: float, vide: bool):
             a = k * 1.9
             y, z = py + math.sin(a) * 0.075, 0.19 + math.cos(a) * 0.075
             if k % 3 == 1:
-                s.feuille((x, y, z), (math.cos(k), 0.6, math.sin(k) * 0.6 + 0.3), 0.11, 0.06, "tige", vert[k % len(vert)], envers=ton(vert[0], 0.75), cambre=0.2)
+                # La feuille part du bras (son pied y entre) et s'en écarte.
+                rb = r_bras(x) - 0.006
+                pied = (x, py + math.sin(a) * rb, 0.19 + math.cos(a) * rb)
+                s.feuille(pied, (0.3 * math.cos(k), math.sin(a) + 0.2, math.cos(a)), 0.11, 0.06, "tige", vert[k % len(vert)], envers=ton(vert[0], 0.75), cambre=0.2)
             else:
                 s.octa(0.065, 0.05, 0.065, at(x, y + 0.01, z, k), "fleur", fleurs[k % len(fleurs)])
         # Le nœud de ruban près du poteau.

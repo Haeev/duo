@@ -1129,9 +1129,10 @@ def repere(entree: dict, ctx: Contexte) -> list[dict]:
             s.tube([(x, 0, z, 0.013), (x + penche(graine + i, 0.05), h, z, 0.01)], 3, "tige", roseau[i % len(roseau)], rond=True)
             s.tube([(x + penche(graine + i, 0.05), h - 0.02, z, 0.036), (x + penche(graine + i, 0.05), h + 0.16, z, 0.03)], 5, "fleur", ctx.un("massette"), bouts=(True, True))
         s.box(0.1, 0.66, 0.1, at(0.24, 0.33, 0.05, 0.3, 0.05, -0.06), "bois", ctx.un("bois_mort"), tremble=0.01, dessus=ctx.un("bois_coupe"))
-        # Le bouchon oublié, pendu au piquet: rouge et blanc, c'est lui qui dit « on pêche ici ».
-        s.octa(0.09, 0.06, 0.09, at(0.26, 0.74, 0.07), "fleur", ctx.un("ombelle"))
-        s.octa(0.08, 0.085, 0.08, at(0.26, 0.82, 0.07), "fleur", ctx.un("coquelicot"))
+        # Le bouchon oublié, coiffé sur la tête du piquet (il y entre d'un centimètre; 3 cm plus
+        # haut, il flottait au-dessus): rouge et blanc, c'est lui qui dit « on pêche ici ».
+        s.octa(0.09, 0.06, 0.09, at(0.26, 0.71, 0.07), "fleur", ctx.un("ombelle"))
+        s.octa(0.08, 0.085, 0.08, at(0.26, 0.79, 0.07), "fleur", ctx.un("coquelicot"))
         return [_modele(entree["id"], s, states={}, variants=[])]
     if sorte == "insectes":
         # Coin à insectes: une touffe de fleurs des champs de 30 à 40 cm (genou d'un adulte),
@@ -1192,16 +1193,23 @@ def _billons(s: Atelier, ctx: Contexte, graine: float, mouille: bool):
             # Les deux pans de la crête: clairs; flancs et talus: plus sombres.
             teintes.append(crete if pos in (1, 2) and not bord else tons[(xi + k) % len(tons)])
     s.morceau(v, faces, "terre", teintes, coeur=(0, -5, 0), lisse=True)
+    mottes = []
     for i in range(3):
         zc = (-0.15, 0.15)[i % 2] + penche(graine + i, 0.02)
         x = -0.3 + i * 0.3 + penche(graine + i * 3, 0.05)
         rr = entre(0.035, 0.05, graine + i * 2.7)
         s.galet(rr, rr * 0.7, rr, at(x, PLANCHE_H - 0.008, zc, i), "terre", tons[(i + 1) % len(tons)], graine + i, points=7, pose=0.25)
+        mottes.append((x, zc, rr))
     if mouille:
-        # L'eau brille encore au fond des sillons.
+        # L'eau brille encore au fond des sillons, à côté des mottes (une motte dans la flaque la
+        # perçait de part en part).
         eau = ctx.un("flaque")
         for i, zc in enumerate((-0.15, 0.15)):
             x = (-0.2, 0.18)[i] + penche(graine + i, 0.08)
+            for mx, mz, rr in mottes:
+                ecart = 0.15 + rr + 0.02
+                if abs(mz - zc) < 0.06 and abs(x - mx) < ecart:
+                    x = mx + ecart if mx < 0.0 else mx - ecart
             y = PLANCHE_H + 0.012
             s.morceau([(x - 0.13, y, zc - 0.022), (x + 0.12, y, zc - 0.028), (x + 0.15, y, zc + 0.02), (x - 0.1, y, zc + 0.03)], [(0, 1, 2, 3)], "terre", eau, coeur=(x, -1, zc))
 
@@ -1233,7 +1241,23 @@ def _friche(s: Atelier, ctx: Contexte, entree: dict, graine: float):
             a = j * (nx + 1) + i
             faces.append((a, a + nx + 1, a + nx + 2, a + 1))
             teintes.append(tons[int(tirage(graine + i * 2.3 + j * 5.9) * len(tons)) % len(tons)])
+    debut_terre = len(s.tris)
     s.morceau(v, faces, "terre", teintes, coeur=(0, -50, 0), lisse=True)
+    terre = np.array([t[1] for t in s.tris[debut_terre:]])
+
+    def sol_a(x: float, z: float) -> float:
+        """Hauteur de la terre bosselée en (x, z): les rosettes s'y posent (à 4,5 cm fixes,
+        elles flottaient au-dessus des creux)."""
+        a, b, c = terre[:, 0], terre[:, 1], terre[:, 2]
+        d = (b[:, 2] - c[:, 2]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 2] - c[:, 2])
+        with np.errstate(divide="ignore", invalid="ignore"):
+            l1 = ((b[:, 2] - c[:, 2]) * (x - c[:, 0]) + (c[:, 0] - b[:, 0]) * (z - c[:, 2])) / d
+            l2 = ((c[:, 2] - a[:, 2]) * (x - c[:, 0]) + (a[:, 0] - c[:, 0]) * (z - c[:, 2])) / d
+        l3 = 1 - l1 - l2
+        dedans = np.nonzero((l1 >= -1e-9) & (l2 >= -1e-9) & (l3 >= -1e-9))[0]
+        k = int(dedans[0])
+        return float(l1[k] * a[k, 1] + l2[k] * b[k, 1] + l3[k] * c[k, 1])
+
     pierres = ctx.tons("pierre")
     dessus = ctx.un("pierre_dessus")
     k = 0
@@ -1271,9 +1295,10 @@ def _friche(s: Atelier, ctx: Contexte, entree: dict, graine: float):
             rr = entre(0.03, 0.045, graine + i)
             s.galet(rr, rr * 0.6, rr, at(x, 0.02, z, i), "pierre", pierres[i % len(pierres)], graine + i, points=7, pose=0.3)
             continue
+        y = sol_a(x, z) + 0.003
         for k in range(3):
             a = graine + i + k * 2.1
-            s.feuille((x, 0.045, z), (math.cos(a), 0.12, math.sin(a)), 0.07, 0.04, "tige", vert[(i + k) % len(vert)], envers=ton(vert[0], 0.75), cambre=0.1)
+            s.feuille((x, y, z), (math.cos(a), 0.12, math.sin(a)), 0.07, 0.04, "tige", vert[(i + k) % len(vert)], envers=ton(vert[0], 0.75), cambre=0.1)
 
 
 def parcelle(entree: dict, ctx: Contexte) -> list[dict]:
