@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "ardoise-de-boutique",
+  "name": "Ardoise de boutique",
+  "model": "shop-slate",
+  "pourquoi": "Chevalet de trottoir à deux pans devant la porte d'un commerce: le commerçant y écrit à la craie ce qu'il rachète ce jour-là, que le passant lit avant d'entrer. 0,55 m de large, 0,9 m de haut, pans à 16 degrés, il tient seul. Le pan avant (+z) porte la face plane slate-face (0,46 x 0,736 m, UV 0 à 1) pour le texte du jeu; le pan arrière est une planche.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": {
+    "family": "panneau"
+  }
+}

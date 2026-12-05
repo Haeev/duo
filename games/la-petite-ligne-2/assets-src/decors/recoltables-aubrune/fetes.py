@@ -352,6 +352,49 @@ def _une_fete(sorte: str, entree: dict, ctx, graine: float, vide: bool):
             boite(s, -0.36, 0.36, -0.5, -0.455, -0.025, 0.075, "bois", sombre, tremble=0.0, sans="")
             boite(s, 0.1, 0.17, -0.455, -0.441, 0.02, 0.04, "etoffe", craie, tremble=0.0, sans="")
             boite(s, -0.2, -0.1, -0.455, -0.435, 0.015, 0.06, "etoffe", ctx.un("feutre"), tremble=0.0, sans="")
+    elif sorte == "ardoise-de-devanture":
+        # Chevalet de trottoir (stop-trottoir) à deux pans, 0,9 m de haut, 0,55 m de large, devant
+        # une boutique: le pan avant porte l'ardoise du besoin du jour (le commerçant y écrit à la
+        # craie ce qu'il rachète), le pan arrière est une planche pleine. Les pans sont articulés
+        # en haut (charnière de bois) et penchés de 16 degrés chacun, écartés de 0,65 m au sol:
+        # il tient seul au vent. 16 degrés, c'est assez couché pour que la caméra de jeu (trois
+        # quarts, en plongée) voie l'ardoise de face sans la raccourcir, et assez droit pour qu'un
+        # passant la lise debout. Avant vers +z, comme les autres devantures.
+        # Face d'ardoise (`slate-face`, nœud du modèle): quadrilatère PLAN de 0,46 x 0,736 m (rapport
+        # 0,625), UV de 0 à 1 sans miroir (haut de l'ardoise en haut de l'image, glTF: v = 0 en haut,
+        # donc `flipY = false` pour une CanvasTexture). Elle n'a que la teinte de l'ardoise: le jeu
+        # y plaque la texture du texte.
+        clair = ctx.un("bois_clair")
+        sombre = ctx.un("bois_sombre")
+        a = math.radians(16.0)
+        sa, ca = math.sin(a), math.cos(a)
+        demi_l, demi_h = 0.275, 0.468  # pan: 0,55 x 0,936 m
+        cy = demi_h * ca + 0.012 * sa  # l'arête arrière du bas touche le sol
+        cz = 0.151
+        haut = cy + demi_h * ca + 0.012 * sa + 0.003
+        # Pan arrière: planche pleine et deux traverses au dos (rien ne traverse, tout se touche).
+        with s.groupe(at(0, cy, -cz, math.pi, -a)):
+            boite(s, -demi_l, demi_l, -demi_h, demi_h, -0.012, 0.012, "bois", bois[1], tremble=0.002, sans="")
+            for y0 in (-0.33, 0.24):
+                boite(s, -0.23, 0.23, y0, y0 + 0.09, 0.012, 0.03, "bois", sombre, tremble=0.0, sans="")
+        # Charnière: un rondin de bois posé à cheval sur les deux arêtes hautes.
+        barre(s, (-0.2, haut, 0.0), (0.2, haut, 0.0), 0.02, 6, "bois", sombre, bouts=(True, True))
+        m = at(0, cy, cz, 0, -a)
+        with s.groupe(m):
+            boite(s, -0.232, 0.232, -0.328, 0.408, -0.012, -0.004, "bois", bois[0], tremble=0.0, sans="")
+            for x0, x1 in ((-demi_l, -0.23), (0.23, demi_l)):
+                boite(s, x0, x1, -demi_h, demi_h, -0.012, 0.02, "bois", clair, tremble=0.002, sans="")
+            boite(s, -0.23, 0.23, 0.408, demi_h, -0.012, 0.02, "bois", clair, tremble=0.002, sans="")
+            # Rigole à craie: le cadre s'avance en tablette sous l'ardoise, une craie posée dessus.
+            boite(s, -0.23, 0.23, -demi_h, -0.328, -0.012, 0.045, "bois", sombre, tremble=0.0, sans="")
+            boite(s, 0.06, 0.15, -0.328, -0.318, 0.01, 0.026, "etoffe", ctx.un("craie"), tremble=0.0, sans="")
+            o = m[:3, :3] @ np.array((-0.23, -0.328, 0.0)) + m[:3, 3]
+            u = m[:3, :3] @ np.array((0.46, 0.0, 0.0))
+            v = m[:3, :3] @ np.array((0.0, 0.736, 0.0))
+            pivot = o + u / 2 + v / 2
+            with s.noeud("slate-face", pivot, uv=True):
+                s.morceau([(-0.23, -0.328, 0.0), (0.23, -0.328, 0.0), (0.23, 0.408, 0.0), (-0.23, 0.408, 0.0)], [(0, 1, 2, 3)], "pierre", ctx.un("ardoise"), coeur=(0.0, 0.0, -1.0), tremble=0.0)
+            s.cartes["slate-face"] = (o, u, v)
     else:
         raise SystemExit(f"{entree['id']}: sorte de décor de fête inconnue « {sorte} »")
     if foyer is not None:
@@ -373,4 +416,4 @@ def fete(entree: dict, ctx) -> list[dict]:
     return out
 
 
-FAMILLES_FETES = {"fete": fete}
+FAMILLES_FETES = {"fete": fete, "devanture": fete}

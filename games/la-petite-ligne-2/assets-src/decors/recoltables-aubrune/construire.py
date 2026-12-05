@@ -68,7 +68,7 @@ def objet(s: Atelier, nom: str):
         dans.update(range(debut, fin))
     ob = _objet([t for i, t in enumerate(s.tris) if i not in dans], nom)
     for nom_noeud, debut, fin, pivot, _ in s.noeuds:
-        enfant = _objet(s.tris[debut:fin], nom_noeud, decale=np.array(pivot))
+        enfant = _objet(s.tris[debut:fin], nom_noeud, decale=np.array(pivot), carte=s.cartes.get(nom_noeud))
         if enfant.name != nom_noeud:
             raise SystemExit(f"{nom}: nom de partie mobile « {nom_noeud} » déjà pris par un autre objet")
         enfant.parent = ob
@@ -76,11 +76,17 @@ def objet(s: Atelier, nom: str):
     return ob
 
 
-def _objet(tris, nom: str, decale=None):
+def _objet(tris, nom: str, decale=None, carte=None):
     employes = [m for m in MATERIAUX if any(t[0] == m for t in tris)]
     rang = {m: i for i, m in enumerate(employes)}
     n = len(tris)
     pos = np.concatenate([t[1] for t in tris])
+    uv = None
+    if carte is not None:
+        # Projection sur la face, avant le décalage au pivot: (0, 0) au coin bas gauche, (1, 1) en haut
+        # à droite (v vers le haut, convention Blender; l'export glTF met le haut de l'image à v = 0).
+        o, u, v = (np.asarray(c, dtype=float) for c in carte)
+        uv = np.stack([(pos - o) @ u / (u @ u), (pos - o) @ v / (v @ v)], axis=1)
     if decale is not None:
         pos = pos - decale
     nor = np.concatenate([t[2] for t in tris])
@@ -100,6 +106,9 @@ def _objet(tris, nom: str, decale=None):
     rgba = np.ones((3 * n, 4), dtype=np.float32)
     rgba[:, :3] = _lineaire(col.astype(np.float64))
     attribut.data.foreach_set("color", rgba.ravel())
+    if uv is not None:
+        couche = me.uv_layers.new(name="UVMap")
+        couche.data.foreach_set("uv", uv.astype(np.float32).ravel())
     for m in employes:
         me.materials.append(materiau(m))
     me.update()
@@ -118,7 +127,7 @@ def exporter(objets, chemin: str):
             enfant.select_set(True)
     bpy.ops.export_scene.gltf(
         filepath=chemin, export_format="GLB", use_selection=True, export_extras=False, export_yup=True,
-        export_apply=True, export_vertex_color="MATERIAL", export_normals=True, export_texcoords=False,
+        export_apply=True, export_vertex_color="MATERIAL", export_normals=True, export_texcoords=True,
         export_animations=False, export_skins=False, export_morph=False,
     )
 

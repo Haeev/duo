@@ -30,6 +30,7 @@ ouvrage = "aubrune-ouvrages"
 objet = "aubrune-objets"
 vehicule = "aubrune-trains"
 fete = "aubrune-fetes"
+devanture = "aubrune-fetes"
 voie = "aubrune-lisieres"
 mobilier = "aubrune-mobilier"
 salle-d-eau = "aubrune-salle-d-eau"
@@ -59,6 +60,8 @@ objet = 150
 vehicule = 2500
 # Décor des fêtes (meubles du dehors posés un jour de fête): comme un meuble.
 fete = 600
+# Devanture des commerces (ardoise du besoin du jour): très léger, un exemplaire par boutique.
+devanture = 200
 # Voie en tranchée: module de 1 m le long de la voie, mais large (ballast, fossés, talus).
 voie = 240
 # Mobilier repris de l'ancienne chaîne (lits, armoire, voiture du train...): `mobilier.py`.
@@ -1182,6 +1185,13 @@ famille = "fete"
 sorte = "ardoise"
 graine = 1249
 pourquoi = "ardoise à craie sur chevalet: la devise de la veillée, le menu du banquet; penchée pour se lire debout"
+
+[[modeles]]
+id = "shop-slate"
+famille = "devanture"
+sorte = "ardoise-de-devanture"
+graine = 1259
+pourquoi = "chevalet de trottoir à deux pans devant une boutique: le commerçant y écrit à la craie ce qu'il cherche à racheter ce jour-là; la face d'ardoise (slate-face) est plane, le jeu y plaque le texte"
 
 # ---------------------------------------------------------------- ouvrages: les repères du lieu
 # Origine au pied, au centre; avant vers +z (la voie, l'eau, le chemin).

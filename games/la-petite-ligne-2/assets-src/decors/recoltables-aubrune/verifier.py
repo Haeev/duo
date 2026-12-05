@@ -119,9 +119,11 @@ def main():
                 erreurs.append(f"{ident}: partie mobile « {e['name']} » posée en {tr}, pivot {attendus[e['name']]['pivot']} au manifeste")
         tris, bas = 0, 1e9
         mini, maxi = [1e9] * 3, [-1e9] * 3
-        prims = [(p, [0.0, 0.0, 0.0]) for p in g["meshes"][noeud["mesh"]]["primitives"]]
-        prims += [(p, tr) for e, tr in enfants if "mesh" in e for p in g["meshes"][e["mesh"]]["primitives"]]
-        for prim, tr in prims:
+        prims = [(p, [0.0, 0.0, 0.0], False) for p in g["meshes"][noeud["mesh"]]["primitives"]]
+        # Une partie à texture posée par le jeu (`uv` dans ses réglages: face d'ardoise) est la
+        # seule à porter des UV, et ils couvrent tout le carré de 0 à 1.
+        prims += [(p, tr, bool(attendus.get(e["name"], {}).get("uv"))) for e, tr in enfants if "mesh" in e for p in g["meshes"][e["mesh"]]["primitives"]]
+        for prim, tr, avec_uv in prims:
             acc = g["accessors"][prim["attributes"]["POSITION"]]
             mini = [min(a, b + d) for a, b, d in zip(mini, acc["min"], tr)]
             maxi = [max(a, b + d) for a, b, d in zip(maxi, acc["max"], tr)]
@@ -129,8 +131,19 @@ def main():
             for voulu in ("POSITION", "NORMAL", "COLOR_0"):
                 if voulu not in attributs:
                     erreurs.append(f"{ident}: attribut {voulu} absent")
-            if "TEXCOORD_0" in attributs:
+            if "TEXCOORD_0" in attributs and not avec_uv:
                 erreurs.append(f"{ident}: UV inutiles (la matière encrée n'en lit pas)")
+            if avec_uv:
+                if "TEXCOORD_0" not in attributs:
+                    erreurs.append(f"{ident}: partie à texture sans UV")
+                else:
+                    from controle_volumes import _accesseur
+                    from controle_volumes import lire_glb as lire_binaire
+
+                    gltf, binaire = lire_binaire(os.path.join(dossier, m["file"]))
+                    uv = _accesseur(gltf, binaire, attributs["TEXCOORD_0"])
+                    if uv.min() < -0.001 or uv.max() > 1.001 or uv.min(0).max() > 0.001 or uv.max(0).min() < 0.999:
+                        erreurs.append(f"{ident}: UV de la face hors du carré 0 à 1 ({uv.min(0)} .. {uv.max(0)})")
             tris += g["accessors"][prim["indices"]]["count"] // 3
             bas = min(bas, g["accessors"][attributs["POSITION"]]["min"][1] + tr[1])
         total += tris
@@ -186,7 +199,7 @@ def main():
             continue
         fiche = lire_json(os.path.join(donnees, "meubles", nom))
         # Meuble de cette chaîne: posé au centre de son emprise, il doit tenir dans ses cases.
-        if fiche["model"] in bornes and miens[fiche["model"]]["family"] in ("meuble", "objet", "fete", "mobilier"):
+        if fiche["model"] in bornes and miens[fiche["model"]]["family"] in ("meuble", "objet", "fete", "mobilier", "devanture"):
 
             mini, maxi = bornes[fiche["model"]]
             demi_w, demi_d = fiche["size"]["w"] / 2 + 0.005, fiche["size"]["h"] / 2 + 0.005

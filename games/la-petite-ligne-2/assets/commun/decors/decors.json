@@ -6948,6 +6948,35 @@
     "vitre": 28
    }
   },
+  "shop-slate": {
+   "bottom": 0.0,
+   "budget": 200,
+   "family": "devanture",
+   "file": "aubrune-fetes.glb",
+   "nodes": {
+    "slate-face": {
+     "pivot": [
+      0.0,
+      0.4916,
+      0.14
+     ],
+     "uv": true
+    }
+   },
+   "pourquoi": "chevalet de trottoir à deux pans devant une boutique: le commerçant y écrit à la craie ce qu'il cherche à racheter ce jour-là; la face d'ardoise (slate-face) est plane, le jeu y plaque le texte",
+   "size": {
+    "d": 0.617,
+    "h": 0.929,
+    "w": 0.553
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 130,
+   "trianglesParMateriau": {
+    "bois": 116,
+    "etoffe": 12,
+    "pierre": 2
+   }
+  },
   "shore-shells": {
    "bottom": 0.0,
    "budget": 900,
