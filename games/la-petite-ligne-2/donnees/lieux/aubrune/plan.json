@@ -8037,10 +8037,10 @@
       "id": "ardoise-forge",
       "type": "ardoise-de-boutique",
       "modele": "shop-slate",
-      "x": 268.5,
+      "x": 265.5,
       "y": 106.5,
-      "rotation": 3,
-      "pourquoi": "l'ardoise du besoin du jour de Mado, au pied de la façade sud de la forge, à l'est de la grande baie et à 1 m de son dégagement (côté ouest, le lumignon de la fête): face à l'ouest, tournée vers la baie; collée au mur, elle laisse la route libre",
+      "rotation": 0,
+      "pourquoi": "l'ardoise du besoin de Mado au pied de la façade sud, à l'ouest de la baie, côté d'où l'on arrive (le bourg et l'église sont à l'ouest): face au sud, elle se lit depuis la rue et à la caméra du jeu, loin du tas de bûches qui reste à l'est; hors du chemin de la porte, elle laisse le seuil libre",
       "regarde": null,
       "acte": 1
     },
@@ -11940,15 +11940,6 @@
           "y": 5.5,
           "rotation": 3,
           "pourquoi": "le tonnelet d'huile pour graisser les engrenages, à la suite du tonneau de son"
-        },
-        {
-          "id": "moulin-etage-tremie",
-          "type": "tremie-du-moulin",
-          "modele": "grain-hopper",
-          "x": 2.5,
-          "y": 4.5,
-          "rotation": 0,
-          "pourquoi": "la trémie où l'on verse le grain, à l'aplomb des meules du rez-de-chaussée: sa goulotte tombe sur l'oeillard"
         },
         {
           "id": "moulin-etage-trappe",
