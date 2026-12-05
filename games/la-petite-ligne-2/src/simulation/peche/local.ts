@@ -195,7 +195,8 @@ export function createLocalFishing(content: Content, player: PlayerIndex): Local
         }
         if (held.reel !== sentDown) {
           sentDown = held.reel;
-          out.push({ type: 'fish_hold', down: sentDown });
+          // Daté du pas montré: l'hôte juge la tenue sur les élans sentis ici.
+          out.push({ type: 'fish_hold', down: sentDown, tick: world.tick });
         }
         return out;
       }

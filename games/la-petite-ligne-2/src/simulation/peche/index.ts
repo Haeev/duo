@@ -34,7 +34,7 @@ import { countHeld } from '../regles/conditions';
 import { remember } from '../regles/memoire';
 import { removeItem } from '../sac/inventaire';
 import type { DeepReadonly } from '../../etat/monde';
-import { judgeNet, missNet, stepPair, type Lane } from './a-deux';
+import { gestureTick, judgeNet, missNet, netAlreadyJudged, stepPair, type Lane } from './a-deux';
 import { baitFactor, uniqueOf } from './uniques';
 import { assistFactor } from '../aide/index';
 
@@ -361,20 +361,30 @@ function stepPairLine(
   return true;
 }
 
-/** Plongeon d'épuisette de `netter` sur la ligne de l'autre joueur. */
-function plungeNet(sim: SimContext, netter: PlayerIndex, at: Lane): void {
+/**
+ * Plongeon d'épuisette de `netter` sur la ligne de l'autre joueur, fait quand son écran montrait
+ * le pas `shown` (absent: geste non daté, jugé sur le pas courant).
+ */
+function plungeNet(
+  sim: SimContext,
+  netter: PlayerIndex,
+  at: Lane,
+  shown: number | undefined,
+): void {
   const fishing = placeOf(sim)?.fishing;
   const angler: PlayerIndex = netter === 0 ? 1 : 0;
   const line = fishing?.lines[angler] ?? null;
   const pair = line?.pair;
   if (fishing === undefined || line === null || pair?.netter !== netter) return;
-  const verdict = judgeNet(line, pair, sim.world.tick, at);
+  const now = sim.world.tick;
+  if (netAlreadyJudged(pair, shown !== undefined && shown <= now ? shown : undefined)) return;
+  const verdict = judgeNet(line, pair, gestureTick(now, shown), at);
   if (verdict === 'landed') {
     const def = fishOf(sim.content, line.catch);
     if (def !== null) land(sim, fishing, angler, line, def, pair.misses);
     return;
   }
-  missNet(pair);
+  missNet(pair, now);
   sim.touch('place');
   sim.emit({ type: 'fish_net_missed', player: netter, reason: verdict });
 }
@@ -397,9 +407,13 @@ export const fishingSystem: GameSystem = {
       const pair = placeOf(sim)?.fishing?.lines[player]?.pair;
       if (pair === undefined || pair.down === intent.down) return;
       pair.down = intent.down;
+      // Retard de l'écran de la canne à cet appui: `stepPair` juge ses élans d'autant plus tôt.
+      const lag = sim.world.tick - gestureTick(sim.world.tick, intent.tick);
+      if (lag > 0) pair.holdLag = lag;
+      else delete pair.holdLag;
       sim.touch('place');
     } else if (intent.type === 'fish_net') {
-      plungeNet(sim, player, intent.lane);
+      plungeNet(sim, player, intent.lane, intent.tick);
     } else if (intent.type === 'fish_cancel') {
       const fishing = placeOf(sim)?.fishing;
       if (fishing === undefined || fishing.lines[player] === null) return;

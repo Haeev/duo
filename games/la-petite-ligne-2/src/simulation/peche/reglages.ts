@@ -82,6 +82,14 @@ export const FISHING = {
     maxSeconds: 75,
     /** Épuisette d'un couloir à l'autre (gauche, milieu, droite), chez le joueur (s). */
     laneSeconds: 0.25,
+    /**
+     * Âge maximal d'un geste daté (s): l'hôte juge un plongeon ou une tenue sur le pas que
+     * l'écran du joueur montrait à l'appui (`tick` de l'intention), pas sur le sien, tant que ce
+     * pas n'est pas plus vieux; au-delà, sur son pas courant. Couvre le retard de l'écran de
+     * l'invité sur une machine lente plus le trajet de l'appui: 1,3 à 2 s relevés à l'arrivée chez
+     * l'hôte dans le parcours e2e sous charge (2026-12-05), d'où 2,5 s plutôt que 1,5 s.
+     */
+    gestureMaxAgeSeconds: 2.5,
   },
   /** Une taille au-dessus de cette part de la plage fait un « gros poisson » (vibration d'écran). */
   bigShare: 0.85,

@@ -9,6 +9,11 @@
  *
  * Les phases sont une fonction pure de la graine de la ligne et du temps: l'hôte et l'invité les
  * lisent sans réseau. Seuls les gestes partent (`fish_hold`, `fish_net`); l'hôte juge.
+ *
+ * Gestes datés: l'écran de l'invité dessine les phases sur le pas de son dernier état reçu, en
+ * retard sur l'hôte (jusqu'à plus d'une seconde sur une machine lente). Chaque geste porte le pas
+ * que l'écran montrait (`tick`), et l'hôte le juge sur ce pas (`gestureTick`) plutôt que sur le
+ * sien: les fenêtres ne changent pas, seule la référence de temps change.
  */
 import { createRandom, deriveSeed } from '@duo/sdk/sim';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
@@ -117,7 +122,29 @@ export function pairWarning(phase: Readonly<PairPhase>): boolean {
 
 export type NetVerdict = 'landed' | 'deep' | 'side' | 'slack';
 
-/** Jugement d'un plongeon d'épuisette dans `at`, au pas `tick`. */
+/**
+ * Pas sur lequel l'hôte juge un geste reçu à son pas `now`, que l'écran du joueur montrait au pas
+ * `shown`: ce pas s'il n'est ni dans le futur ni plus vieux que `gestureMaxAgeSeconds`, sinon
+ * `now` (geste non daté, ou date douteuse: comme un geste sans retard).
+ */
+export function gestureTick(now: number, shown: number | undefined): number {
+  if (shown === undefined || shown > now) return now;
+  return (now - shown) * SIM_DT > P.gestureMaxAgeSeconds ? now : shown;
+}
+
+/**
+ * Le plongeon montré au pas `shown` vise-t-il une remontée déjà jugée ? Un plongeon raté rejoue
+ * le poisson (`missNet`): un geste fait avant, sur l'écran d'alors (double appui, paquet en
+ * retard ou dans le désordre), ne se juge plus, ni pour réussir ni pour une seconde pénalité.
+ */
+export function netAlreadyJudged(
+  pair: DeepReadonly<PairFight>,
+  shown: number | undefined,
+): boolean {
+  return shown !== undefined && shown < (pair.judged ?? pair.since);
+}
+
+/** Jugement d'un plongeon d'épuisette dans `at`, au pas `tick` (`gestureTick`). */
 export function judgeNet(
   line: DeepReadonly<FishingLine>,
   pair: DeepReadonly<PairFight>,
@@ -141,7 +168,8 @@ export function stepPair(
 ): { changed: boolean; escaped: boolean } {
   let changed = false;
   if (pair.tired === null && pair.down) {
-    const phase = pairPhase(line, pair, tick * SIM_DT);
+    // Élans jugés sur le pas que l'écran de la canne montrait (son retard au dernier appui).
+    const phase = pairPhase(line, pair, Math.max(0, tick - (pair.holdLag ?? 0)) * SIM_DT);
     const before = pair.held;
     const aid = pair.rodAid ?? 1;
     if (phase.kind === 'pull') pair.held = Math.min(120, pair.held + SIM_DT);
@@ -155,8 +183,9 @@ export function stepPair(
   return { changed, escaped: (tick - pair.since) * SIM_DT > P.maxSeconds };
 }
 
-/** Après un plongeon raté: elle replonge, un peu reposée. */
-export function missNet(pair: PairFight): void {
+/** Après un plongeon raté au pas `tick`: elle replonge, un peu reposée. */
+export function missNet(pair: PairFight, tick: number): void {
+  pair.judged = tick;
   pair.misses = Math.min(99, pair.misses + 1);
   pair.held = Math.min(pair.held, pairHoldSeconds(pair)) * P.missKeep;
   pair.tired = null;

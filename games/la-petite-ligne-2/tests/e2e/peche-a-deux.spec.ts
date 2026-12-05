@@ -80,10 +80,12 @@ async function focus(side: Side): Promise<void> {
 
 /**
  * Attend, dans la page et à chaque image, que l'ombre remonte (elle se fonce), puis plonge
- * aussitôt. Pourquoi: la remontée dure 1,8 s et l'hôte juge le plongeon à son arrivée. Sur une
- * machine chargée, l'écran de l'invité a déjà du retard sur l'hôte; une lecture de plus par
- * Playwright avant l'appui (plusieurs centaines de ms) faisait arriver le plongeon après la
- * remontée, et l'hôte répondait « Trop tôt » (elle était déjà repartie au fond).
+ * aussitôt, comme un joueur qui la voit. L'hôte juge le plongeon sur le pas que l'écran de
+ * l'invité montrait à l'appui (`fish_net.tick`, gestes datés de `a-deux.ts`): le retard de cet
+ * écran sous charge (0,5 à 1,1 s mesurés) ne le fait plus juger « Trop tôt ». L'appui doit
+ * encore tomber dans la remontée que l'écran montre à cet instant: une lecture de plus par
+ * Playwright avant l'appui (plusieurs centaines de ms) mangerait la remontée, d'où l'attente
+ * dans la page.
  */
 async function plungeWhenRising(side: Side, timeoutMs: number): Promise<boolean> {
   await focus(side);
