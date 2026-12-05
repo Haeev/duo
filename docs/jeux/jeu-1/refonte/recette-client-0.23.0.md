@@ -14,19 +14,19 @@ Touches: Z Q S D marcher, Maj gauche courir, Espace agir (la bulle dit l'action)
 
 **Reprise et maison**
 - [ ] Reprise: ta partie revient au même lieu, à la même heure, avec les mêmes sacs, chez vous deux.
-- [ ] Place d'Aubrune: va au banc sous le tilleul (côté rivière, au sud de la place) et assieds-toi (Espace). Il est neuf: tu dois pouvoir t'y asseoir. Les deux, chacun à votre tour.
+- [ ] Place d'Aubrune: va au banc sous le tilleul, près de la tonnelle (côté rivière) et assieds-toi (Espace). Il est neuf: tu dois pouvoir t'y asseoir. Les deux, chacun à votre tour.
 - [ ] Potager de la maison, au bord de la berge: il est d'un seul tenant, sans haie au milieu. Bêche une case tout au fond: ça marche.
 - [ ] Poulailler: Espace devant. L'écran s'ouvre et tout tient sur un seul écran, sans rien de coupé.
 - [ ] Mode déco (B) dans une pièce: pose et déplace un meuble à la souris, directement dans la pièce. Faites-le à deux en même temps: chacun voit l'autre décorer.
 
 **À deux, le PC en invité (sur le PC surtout)**
-- [ ] Pêche à deux: la compagne aide à l'épuisette ou à la canne. Ses gestes ne doivent jamais être refusés alors qu'elle les fait au bon moment, même si son écran est en retard.
+- [ ] Pêche à deux: ta compagne aide à l'épuisette ou à la canne. Ses gestes ne doivent jamais être refusés alors qu'elle les fait au bon moment, même si son écran est en retard.
 - [ ] Draisine: même chose pour elle (coups de balancier). La jauge de la draisine suit ce que fait chacun, et les coups de l'invitée comptent.
-- [ ] Quilles de la Halte (en face du café, avec Colette): lancer et guetter, chacun son tour. Les gestes de l'invitée comptent, et le tronc et la partie se déroulent comme chez l'hôte.
+- [ ] Quilles de la Halte (en face du café, avec Colette): lancer et guetter, chacun son tour. Les gestes de l'invitée comptent, et la partie se déroule pareil sur les deux écrans.
 - [ ] La bulle de la musique: devant un instrument ou un air, la bulle apparaît au bon moment et l'air se joue à deux sans note refusée à tort. (Si le jeu ne l'a pas encore proposé ce soir, note « pas vu ».)
 
 **Les obstacles de l'histoire**
-- [ ] Saule tombé sur la berge: avant la leçon de pêche d'Achille (acte 2), on ne passe pas, et un message l'explique. Après la leçon, le saule est débité et on passe.
+- [ ] Saule tombé sur la berge: avant la leçon de pêche d'Achille (acte 2), on ne passe pas. Après la leçon, le saule est débité et on passe.
 - [ ] Gué: tant que Paulin n'est pas venu (acte 3), il y a une brèche et on ne traverse pas. Une fois Paulin arrivé, les pierres sont remises et on traverse.
 - [ ] Tunnel: la porte de l'escalier de service est fermée d'une chaîne. Des murets de chaque côté: on ne peut pas la contourner par l'herbe ou le gravier. Une fois ouverte depuis le tunnel, tu montes.
 
