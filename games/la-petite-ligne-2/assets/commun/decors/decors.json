@@ -4964,6 +4964,24 @@
     "tige": 74
    }
   },
+  "floor-plan": {
+   "bottom": 1.05,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "plan d'étage encadré: couloir, onze bureaux et le mur trop épais",
+   "size": {
+    "d": 0.056,
+    "h": 1.85,
+    "w": 1.04
+   },
+   "source": "mobilier-ville",
+   "triangles": 52,
+   "trianglesParMateriau": {
+    "bois": 12,
+    "etoffe": 40
+   }
+  },
   "flour-sacks": {
    "bottom": 0.0,
    "budget": 900,
@@ -5666,6 +5684,25 @@
     "tige": 74
    }
   },
+  "house-rules": {
+   "bottom": 1.08,
+   "budget": 160,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "règlement sous verre dans son cadre doré, cachet rouge",
+   "size": {
+    "d": 0.057,
+    "h": 1.94,
+    "w": 0.62
+   },
+   "source": "mobilier-ville",
+   "triangles": 40,
+   "trianglesParMateriau": {
+    "bois": 12,
+    "etoffe": 26,
+    "vitre": 2
+   }
+  },
   "indoor-logs": {
    "bottom": 0.0,
    "budget": 150,
@@ -5844,6 +5881,24 @@
    "trianglesParMateriau": {
     "etoffe": 20,
     "metal": 190
+   }
+  },
+  "lift-notice": {
+   "bottom": 1.05,
+   "budget": 150,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "avis encadré à bandeau rouge et flèche vers l'escalier",
+   "size": {
+    "d": 0.056,
+    "h": 1.93,
+    "w": 0.66
+   },
+   "source": "mobilier-ville",
+   "triangles": 35,
+   "trianglesParMateriau": {
+    "bois": 12,
+    "etoffe": 23
    }
   },
   "linden-tree": {
@@ -7558,6 +7613,25 @@
     "vitre": 10
    }
   },
+  "service-counter": {
+   "bottom": 0.0,
+   "budget": 500,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "guichet à tablette et grilles de laiton, bandeau émaillé",
+   "size": {
+    "d": 0.68,
+    "h": 1.8,
+    "w": 1.96
+   },
+   "source": "mobilier-ville",
+   "triangles": 172,
+   "trianglesParMateriau": {
+    "bois": 56,
+    "etoffe": 16,
+    "metal": 100
+   }
+  },
   "shop-slate": {
    "bottom": 0.0,
    "budget": 200,
@@ -7676,6 +7750,24 @@
     "bois": 88,
     "metal": 48,
     "terre": 21
+   }
+  },
+  "staff-board": {
+   "bottom": 0.9,
+   "budget": 300,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "tableau du personnel à fiches et jetons, une ligne effacée",
+   "size": {
+    "d": 0.056,
+    "h": 1.96,
+    "w": 1.04
+   },
+   "source": "mobilier-ville",
+   "triangles": 52,
+   "trianglesParMateriau": {
+    "bois": 12,
+    "etoffe": 40
    }
   },
   "stair-door-chained": {

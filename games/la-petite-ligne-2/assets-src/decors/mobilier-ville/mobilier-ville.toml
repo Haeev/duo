@@ -240,3 +240,43 @@ graine = 3203
 cases = [2, 1]
 budget = 260
 pourquoi = "établi du dépôt: étau, sabot de frein, clé, masse et caisse à outils"
+
+[[modeles]]
+id = "service-counter"
+sorte = "guichet"
+graine = 3209
+cases = [2, 1]
+budget = 500
+pourquoi = "guichet à tablette et grilles de laiton, bandeau émaillé"
+
+[[modeles]]
+id = "lift-notice"
+sorte = "avis-mural"
+graine = 3217
+cases = [1, 1]
+budget = 150
+pourquoi = "avis encadré à bandeau rouge et flèche vers l'escalier"
+
+[[modeles]]
+id = "floor-plan"
+sorte = "plan-etage"
+graine = 3221
+cases = [1, 1]
+budget = 260
+pourquoi = "plan d'étage encadré: couloir, onze bureaux et le mur trop épais"
+
+[[modeles]]
+id = "staff-board"
+sorte = "tableau-personnel"
+graine = 3229
+cases = [1, 1]
+budget = 300
+pourquoi = "tableau du personnel à fiches et jetons, une ligne effacée"
+
+[[modeles]]
+id = "house-rules"
+sorte = "reglement"
+graine = 3251
+cases = [1, 1]
+budget = 160
+pourquoi = "règlement sous verre dans son cadre doré, cachet rouge"

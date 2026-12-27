@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "plan-du-cinquieme",
   "name": "Plan de l'étage",
-  "model": "chalk-board",
+  "model": "floor-plan",
   "size": {
     "w": 1,
     "h": 1

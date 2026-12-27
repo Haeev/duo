@@ -2,16 +2,9 @@
 // `pnpm lieu` depuis `donnees-src/lieux/hautefonte/foule.json`, posée sur la carte du prototype.
 // Le lieu n'est pas livré: le test le fabrique en mémoire, comme la chaîne.
 import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fabriquer, type Fabrication } from '../outils/lieu/chaine';
-import {
-  chargerContexte,
-  dossierPlan,
-  fichierFoule,
-  lirePlan,
-  PAQUET,
-} from '../outils/lieu/source';
+import { chargerContexte, dossierPlan, fichierFoule, lirePlan } from '../outils/lieu/source';
 import { loadContent, type Content, type PlaceContent } from '../src/donnees/charger';
 import { crowdSpacing, sidestep } from '../src/rendu/foule/evitement';
 import { CROWD_LOOK } from '../src/rendu/foule/reglages';
@@ -24,6 +17,7 @@ import {
 } from '../src/simulation/foule';
 import { CROWD } from '../src/simulation/foule/reglages';
 import { dataFiles, SEED } from './aides';
+import { addHautefonte } from './aides-hautefonte';
 
 const LIEU = 'hautefonte';
 const DAY = 4;
@@ -37,11 +31,7 @@ let content: Content;
 /** Le contenu du jeu avec Hautefonte fabriqué (deux appels: deux machines). */
 function load(fab: Fabrication): Content {
   const files = dataFiles();
-  for (const [chemin, texte] of fab.fichiers)
-    files[`lieux/${LIEU}/${chemin}`] = JSON.parse(texte) as unknown;
-  files[`lieux/${LIEU}/lieu.json`] = JSON.parse(
-    readFileSync(path.join(PAQUET, 'donnees-src', 'lieux', LIEU, 'lieu-du-jeu.json'), 'utf8'),
-  ) as unknown;
+  addHautefonte(files, fab);
   return loadContent(files);
 }
 

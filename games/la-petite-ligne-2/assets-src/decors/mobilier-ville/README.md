@@ -41,6 +41,11 @@ Triangles comptés au manifeste (`triangles`), budget de l'entrée entre parenth
 | `cales-de-roue`                   | `wheel-chocks`                   | 54 (80)               | deux cales et leur chaîne, à fleur de pas                                                                                                       |
 | `pile-de-traverses`               | `sleeper-stack`                  | 130 (180)             | traverses neuves en trois lits (3 x 2 cases)                                                                                                    |
 | `etabli-de-depot`                 | `depot-workbench`                | 202 (260)             | établi du dépôt, pur décor (aucune brique)                                                                                                      |
+| `guichet-d-accueil`               | `service-counter`                | 172 (500)             | guichet à tablette (0,98 m) et grilles de laiton, milieu ouvert                                                                                 |
+| `avis-de-l-ascenseur`             | `lift-notice`                    | 35 (150)              | avis encadré au mur, flèche vers l'escalier                                                                                                     |
+| `plan-du-cinquieme`               | `floor-plan`                     | 52 (260)              | plan d'étage au mur                                                                                                                             |
+| `tableau-du-personnel`            | `staff-board`                    | 52 (300)              | tableau à fiches et jetons, au mur                                                                                                              |
+| `reglement-du-siege`              | `house-rules`                    | 40 (160)              | règlement sous verre, au mur                                                                                                                    |
 
 ## Ajouter un meuble de ville (aucun code moteur)
 

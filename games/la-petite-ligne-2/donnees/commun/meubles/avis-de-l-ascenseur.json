@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "avis-de-l-ascenseur",
   "name": "Avis de l'ascenseur",
-  "model": "chalk-board",
+  "model": "lift-notice",
   "size": {
     "w": 1,
     "h": 1
