@@ -14,7 +14,16 @@ import { join } from 'node:path';
 import { expect, test, type Browser } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
 import { startDuo, type Duo, type ProbeWorld, type Side } from '../aides-e2e/duo';
-import { settle, uiText } from '../aides-e2e/contenu';
+import { aimAt, loadMapWithInteriors, settle, uiText, walk } from '../aides-e2e/contenu';
+import {
+  calibrateYaw,
+  Journal,
+  me,
+  seats,
+  standSpots,
+  type Point,
+  type Seat,
+} from '../aides-e2e/prologue';
 
 const ROOT = join(import.meta.dirname, '../..');
 const SMALL = { width: 320, height: 180 } as const;
@@ -89,9 +98,23 @@ function onDevServer(browser: Browser): Browser {
 interface ServiceProbe {
   readonly phase: string;
   readonly posts: readonly (string | null)[];
-  readonly tickets: readonly { readonly state: string }[];
+  readonly tables: readonly { readonly state: string }[];
+  readonly clients: readonly { readonly table: number | null; readonly state: string }[];
+  readonly tickets: readonly {
+    readonly id: number;
+    readonly dish: string;
+    readonly plain: boolean;
+    readonly garnished: boolean;
+    readonly state: string;
+  }[];
+  readonly carry: readonly ({ readonly ticket?: number } | null)[];
   readonly swap: unknown;
-  readonly tally: { readonly swaps: number };
+  readonly tally: {
+    readonly swaps: number;
+    readonly served: number;
+    readonly lost: number;
+    readonly tips: number;
+  };
 }
 const serviceOf = (w: ProbeWorld): ServiceProbe | undefined =>
   (w.places.hautefonte as { readonly service?: ServiceProbe } | undefined)?.service;
@@ -130,6 +153,119 @@ test('les deux tabliers pris, le service s’ouvre: chacun son poste, chacun ses
     await expect.poll(() => text(guest, 'tete'), { timeout: 20_000 }).toContain('Cuisine');
     await shot(host, 'ouverture-salle');
     await shot(guest, 'ouverture-cuisine');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});
+
+test('un client de bout en bout, au clavier: commande, plat, passe-plat, table', async ({
+  browser,
+}) => {
+  test.setTimeout(400_000);
+  // Seule la prise des tabliers est préparée: tout le cycle se joue aux touches.
+  const duo = await open(browser, 'midi-tabliers');
+  const { host, guest } = duo;
+  const journal = new Journal('midi-cycle');
+  const map = loadMapWithInteriors('hautefonte');
+  const at = (id: string): Point => {
+    const found = map.objects.find((o) => o.id === id);
+    if (found === undefined) throw new Error(`meuble ${id}`);
+    return found;
+  };
+  const [salle, cuisine] = await seats(duo);
+  /** Se tourner vers un meuble jusqu'à le viser (un meuble où rien n'est à faire ne se vise pas). */
+  const face = async (seat: Seat, id: string): Promise<void> => {
+    expect(await aimAt(duo, seat, at(id), id, journal), id).toBe(true);
+  };
+  /** Chacun va à pied devant son meuble; `null`: il ne bouge pas. */
+  const go = async (a: string | null, b: string | null): Promise<void> => {
+    const world = await duo.host.world();
+    if (world === null) throw new Error('monde absent');
+    const near = (id: string | null, seat: Seat): Point | null => {
+      if (id === null) return null;
+      const here = me(world, seat).body;
+      const spots = standSpots(map, at(id), 4);
+      const gap = (p: Point): number => Math.hypot(p.x - here.x, p.y - here.y);
+      return spots.reduce((x, y) => (gap(x) <= gap(y) ? x : y));
+    };
+    await walk(duo, journal, map, [near(a, salle), near(b, cuisine)], `${a ?? ''} ${b ?? ''}`);
+  };
+  const state = async (): Promise<ServiceProbe> => {
+    const world = await duo.host.world();
+    const found = world === null ? undefined : serviceOf(world);
+    if (found === undefined) throw new Error('service fini trop tôt');
+    return found;
+  };
+  /** Appuie sur Espace jusqu'à ce que l'état réponde: un appui entre deux images se perd. */
+  const act = async (side: Side, done: (s: ServiceProbe) => boolean): Promise<void> => {
+    await expect
+      .poll(
+        async () => {
+          if (done(await state())) return true;
+          await side.press('Space');
+          await side.page.waitForTimeout(500);
+          return done(await state());
+        },
+        { timeout: 40_000, intervals: [300] },
+      )
+      .toBe(true);
+  };
+  try {
+    await calibrateYaw(duo, journal);
+    await go('brasserie-crochet-salle', 'brasserie-crochet-cuisine');
+    await face(salle, 'brasserie-crochet-salle');
+    await face(cuisine, 'brasserie-crochet-cuisine');
+    await host.press('Space');
+    await expect
+      .poll(() => text(guest, 'bandeau'), { timeout: 20_000 })
+      .toContain('a pris la salle');
+    await guest.press('Space');
+    await duo.until(guest, 'service ouvert', (w) => serviceOf(w)?.phase === 'open');
+    // Salle: dresser la table 1 et prendre la commande de qui s'y assoit. La cuisine se place.
+    const table = 'brasserie-table-3';
+    await go(table, 'brasserie-cuisiniere-2');
+    await face(salle, table);
+    await act(host, (s) => s.tables[0]?.state !== 'bare');
+    await duo.until(host, 'un client appelle', (w) =>
+      (serviceOf(w)?.clients ?? []).some((c) => c.table === 1 && c.state === 'calling'),
+    );
+    await act(host, (s) => s.tickets.length > 0);
+    const ticket = (await state()).tickets[0];
+    if (ticket === undefined) throw new Error('aucun ticket');
+    await expect.poll(() => text(guest, 'cote')).toContain(String(ticket.id));
+    expect(await text(host, 'cote')).toContain('Table 1');
+    // Cuisine: le geste, la cuisson, l'assiette, la garniture s'il en faut une.
+    const cold = ticket.dish === 'salade-de-radis';
+    const mine = (s: ServiceProbe): ServiceProbe['tickets'][number] | undefined =>
+      s.tickets.find((t) => t.id === ticket.id);
+    const station = cold ? 'brasserie-plan-2' : 'brasserie-cuisiniere-2';
+    await go('brasserie-passe-plat', cold ? station : null);
+    await face(cuisine, station);
+    await act(guest, (s) => mine(s)?.state !== 'todo');
+    await act(guest, (s) => !['todo', 'gesture'].includes(mine(s)?.state ?? ''));
+    await act(guest, (s) => mine(s)?.state === 'plated');
+    if (!ticket.plain) {
+      await go(null, 'brasserie-plan-2');
+      await face(cuisine, 'brasserie-plan-2');
+      await act(guest, (s) => mine(s)?.garnished === true);
+    }
+    await go(null, 'brasserie-passe-plat');
+    await face(cuisine, 'brasserie-passe-plat');
+    await act(guest, (s) => mine(s)?.state === 'pass');
+    // Salle: elle prend le numéro crié et le porte à la bonne table.
+    await expect.poll(() => text(host, 'pied')).toContain(String(ticket.id));
+    await face(salle, 'brasserie-passe-plat');
+    await act(host, (s) => s.carry[0]?.ticket === ticket.id);
+    await go(table, null);
+    await face(salle, table);
+    await act(host, (s) => s.tally.served === 1);
+    const end = await state();
+    expect(end.tally).toMatchObject({ served: 1, lost: 0 });
+    expect(end.tally.tips).toBeGreaterThan(0);
+    // Toutes les marches ont abouti au clavier: aucune mise en place n'a dépanné le parcours.
+    expect(journal.findings).toEqual([]);
+    await shot(host, 'servi');
     expect(duo.errors).toEqual([]);
   } finally {
     await duo.close();
