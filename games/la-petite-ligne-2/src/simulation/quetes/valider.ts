@@ -402,6 +402,22 @@ function checkDecisionStep(env: Env, step: QuestStepDef, where: string): void {
     );
 }
 
+/** Étape annoncée (`coming`): la dernière de sa suite, et bien impossible à franchir aujourd'hui. */
+function checkComing(
+  env: Env,
+  line: QuestLineDef,
+  step: QuestStepDef,
+  where: string,
+  scope: StepScope,
+): void {
+  if (line.chapters.at(-1)?.steps.at(-1) !== step)
+    env.problems.push(`${where}: étape à venir (\`coming\`) ailleurs qu'en fin de suite`);
+  const missing: string[] = [];
+  checkConditions({ ...env, problems: missing }, step.done, where, scope);
+  if (missing.length === 0)
+    env.problems.push(`${where}: \`done\` peut être vrai, retire \`coming\``);
+}
+
 function checkQuest(env: Env, line: QuestLineDef): void {
   const { place, problems } = env;
   const at = `lieu ${place.def.id}, quête ${line.id}`;
@@ -448,10 +464,9 @@ function checkQuest(env: Env, line: QuestLineDef): void {
         if ('villager' in step.target && !hasVillager(place, step.target.villager))
           problems.push(`${where}: habitant inconnu « ${step.target.villager} »`);
       }
-      checkConditions(env, step.done, where, {
-        quest: line,
-        before: before.get(step.id) ?? earlier,
-      });
+      const scope: StepScope = { quest: line, before: before.get(step.id) ?? earlier };
+      if (step.coming === true) checkComing(env, line, step, where, scope);
+      else checkConditions(env, step.done, where, scope);
       checkEffects(env, [...step.onStart, ...step.onDone], where);
       if (step.decision !== undefined) checkDecisionStep(env, step, where);
       for (const problem of checkAgreementTags(step.objective))

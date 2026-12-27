@@ -121,6 +121,12 @@ export const QuestStepSchema = v.strictObject({
   /** Ce qui franchit l'étape (toutes vraies). */
   done: v.pipe(v.array(StepConditionSchema), v.minLength(1)),
   /**
+   * Étape annoncée mais pas encore jouable: aucune donnée n'écrit encore ce que `done` attend. La
+   * suite reste ouverte, son objectif le dit. Permis à la dernière étape d'une suite seulement; à
+   * retirer dès que `done` peut devenir vrai (le contrôle le réclame).
+   */
+  coming: v.exactOptional(v.literal(true)),
+  /**
    * Décision à deux que l'étape demande (`simulation/quetes/decisions.ts`): chaque joueur choisit
    * une option (effet `choose`), elle n'est prise que si les deux choix concordent; `done` attend
    * alors `{ "type": "decision_is", "decision": "<id>", "state": "agreed" }`. Identifiant unique

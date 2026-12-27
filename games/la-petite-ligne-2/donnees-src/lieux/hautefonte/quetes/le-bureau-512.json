@@ -271,6 +271,32 @@
               "to": "duo"
             }
           ]
+        },
+        {
+          "id": "visas-restants",
+          "objective": "Trois visas restent à obtenir. La Ceinture n'y mène pas encore: ses rames sont en révision.",
+          "target": null,
+          "coming": true,
+          "done": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.acte1.visa-bains",
+              "equals": "fait"
+            },
+            {
+              "type": "remembered",
+              "key": "hautefonte.acte1.visa-bazar",
+              "equals": "fait"
+            },
+            {
+              "type": "remembered",
+              "key": "hautefonte.acte1.visa-radio",
+              "equals": "fait"
+            }
+          ],
+          "together": false,
+          "onStart": [],
+          "onDone": []
         }
       ]
     }

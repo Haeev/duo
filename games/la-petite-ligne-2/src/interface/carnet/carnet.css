@@ -412,7 +412,19 @@
   border: 0.125rem solid var(--ink);
 }
 .lpl-ui .a-cocher__ligne--faite .a-cocher__case {
+  position: relative;
   background: var(--accent);
+}
+.lpl-ui .a-cocher__ligne--faite .a-cocher__case::after {
+  position: absolute;
+  left: 0.3125rem;
+  bottom: 0.1875rem;
+  width: 0.4375rem;
+  height: 0.9375rem;
+  border: solid var(--ink);
+  border-width: 0 0.1875rem 0.1875rem 0;
+  transform: rotate(40deg);
+  content: '';
 }
 .lpl-ui .a-cocher__etat {
   color: var(--ink-muted);

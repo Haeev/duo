@@ -8,6 +8,7 @@ import { worldSources } from '../src/interface/carnet/lectures';
 import { isKnown } from '../src/simulation/cuisine/recettes';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { remember } from '../src/simulation/regles/memoire';
+import { journal } from '../src/simulation/quetes/lecture';
 import { closedReason } from '../src/simulation/service/lecture';
 import {
   converse,
@@ -47,6 +48,17 @@ function visas(sim: Sim, player: PlayerIndex): readonly boolean[] {
     .quests(sim.world, player)
     .find((q) => q.id === QUEST);
   return quest?.checklist?.map((l) => l.done) ?? [];
+}
+
+/** Après la brasserie: la suite n'est pas finie, son objectif annonce ce qui reste, et rien ne la presse. */
+function stillOpen(sim: Sim): void {
+  wait(sim, 2);
+  expect(sim.world.progress.quests[QUEST]).toMatchObject({ done: false, step: 'visas-restants' });
+  for (const p of [0, 1] as const) {
+    const entry = journal(sim.world, content, p).find((q) => q.quest === QUEST);
+    expect(entry).toMatchObject({ done: false, chapter: 'Quatre visas', tracked: true });
+    expect(entry?.steps.map((s) => s.objective).join()).toContain('Trois visas restent à obtenir');
+  }
 }
 
 describe('étape « visas »', () => {
@@ -93,6 +105,8 @@ describe('étape « visa-brasserie »', () => {
       money.map((m, i) => m + (end.shares[i] ?? 0)),
     );
     for (const p of [0, 1] as const) expect(visas(sim, p)).toEqual([true, false, false, false]);
+    // Trois visas restent: la suite est en cours, et le carnet le dit au lieu de « Terminée ».
+    stillOpen(sim);
     // Jeu libre: pas deux fois le même jour, mais chaque midi.
     expect(closedReason(sim, service)).toBe('service-done-today');
     sim.world.common.day += 1;
@@ -134,5 +148,38 @@ describe('étape « visa-brasserie »', () => {
     expect(known(sim)).toBe(false);
     expect(sim.world.players.map((p) => p.money)).toEqual(money);
     expect(visas(sim, 0)).toEqual([true, false, false, false]);
+    stillOpen(sim);
   });
+});
+
+describe('étape annoncée (`coming`)', () => {
+  interface Step {
+    id: string;
+    coming?: true;
+    done: unknown[];
+  }
+  const edited = (edit: (steps: Step[]) => void): Promise<Content> =>
+    openHautefonte((files) => {
+      const line = files[`lieux/${HAUTEFONTE}/quetes/${QUEST}.json`] as {
+        chapters: { steps: Step[] }[];
+      };
+      edit(line.chapters.at(-1)?.steps ?? []);
+    });
+
+  it('se refuse ailleurs qu’en fin de suite, et dès que son but peut être atteint', async () => {
+    await expect(edited((steps) => steps.reverse())).rejects.toThrow('ailleurs qu');
+    await expect(
+      edited((steps) => {
+        const [visas] = steps;
+        const last = steps.at(-1);
+        if (visas !== undefined && last !== undefined) last.done = visas.done;
+      }),
+    ).rejects.toThrow('retire `coming`');
+    // Sans l'annonce, un but impossible reste une erreur, comme avant.
+    await expect(
+      edited((steps) => {
+        delete steps.at(-1)?.coming;
+      }),
+    ).rejects.toThrow('aucune donnée');
+  }, 30_000);
 });
