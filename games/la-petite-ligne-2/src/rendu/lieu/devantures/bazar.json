@@ -1,0 +1,32 @@
+{
+  "id": "bazar",
+  "nom": "Bazar",
+  "enseigne": "BAZAR",
+  "frequence": 1,
+  "indices": [],
+  "couleurs": {
+    "bois": "#B0543F",
+    "lettres": "#F8E9C0",
+    "fond": "#5A4A3C"
+  },
+  "store": ["#C46A50", "#F1E2BE"],
+  "porte": "droite",
+  "etageres": [
+    {
+      "motif": "valise",
+      "nombre": 3,
+      "couleurs": ["#8E6240", "#5F7B88", "#A8763E"]
+    },
+    {
+      "motif": "vase",
+      "nombre": 5,
+      "couleurs": ["#5F93A0", "#D9B24A", "#C0705A"]
+    },
+    {
+      "motif": "boite",
+      "nombre": 6,
+      "couleurs": ["#5E8A72", "#D08A4A", "#4F6E86", "#E3D2A8"]
+    }
+  ],
+  "pourquoi": "Un peu de tout: valises pour les voyageurs, vases, boîtes empilées jusqu'en haut."
+}

@@ -1,0 +1,32 @@
+{
+  "id": "cafe",
+  "nom": "Café",
+  "enseigne": "CAFÉ",
+  "frequence": 0.6,
+  "indices": ["table-a-manger+chaise"],
+  "couleurs": {
+    "bois": "#7A3B34",
+    "lettres": "#F2C55C",
+    "fond": "#5A3E2E"
+  },
+  "store": ["#7E3F38", "#EBD9AE"],
+  "porte": "droite",
+  "etageres": [
+    {
+      "motif": "gateau",
+      "nombre": 3,
+      "couleurs": ["#D9A050", "#B5533F", "#F0D9A8"]
+    },
+    {
+      "motif": "tasse",
+      "nombre": 5,
+      "couleurs": ["#F4EAD2", "#E8DDC4"]
+    },
+    {
+      "motif": "bouteille",
+      "nombre": 8,
+      "couleurs": ["#4F7A5C", "#8C4A3A", "#C99A44", "#5F7B88"]
+    }
+  ],
+  "pourquoi": "Le comptoir vu de la rue: tartes et tasses au premier rang, bouteilles sur l'étagère du haut. Va avec la terrasse posée devant."
+}

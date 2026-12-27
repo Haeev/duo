@@ -1884,6 +1884,25 @@
     "metal": 112
    }
   },
+  "buffer-stop": {
+   "bottom": 0.0,
+   "budget": 200,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "butoir de fin de voie à traverse rouge et deux tampons",
+   "size": {
+    "d": 0.92,
+    "h": 0.941,
+    "w": 1.961
+   },
+   "source": "mobilier-ville",
+   "triangles": 166,
+   "trianglesParMateriau": {
+    "bois": 12,
+    "etoffe": 8,
+    "metal": 146
+   }
+  },
   "butee-de-quilles": {
    "bottom": 0.0,
    "budget": 300,
@@ -2098,6 +2117,24 @@
    "trianglesParMateriau": {
     "bois": 86,
     "metal": 164
+   }
+  },
+  "cloakroom-sign": {
+   "bottom": 0.0,
+   "budget": 150,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "enseigne « CONSIGNE » sur deux pieds, lettres crème sur vert",
+   "size": {
+    "d": 0.25,
+    "h": 2.26,
+    "w": 1.9
+   },
+   "source": "mobilier-ville",
+   "triangles": 120,
+   "trianglesParMateriau": {
+    "etoffe": 60,
+    "metal": 60
    }
   },
   "clothesline": {
@@ -4415,6 +4452,24 @@
     "dead-branches"
    ]
   },
+  "depot-workbench": {
+   "bottom": 0.0,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "établi du dépôt: étau, sabot de frein, clé, masse et caisse à outils",
+   "size": {
+    "d": 0.828,
+    "h": 1.13,
+    "w": 1.843
+   },
+   "source": "mobilier-ville",
+   "triangles": 202,
+   "trianglesParMateriau": {
+    "bois": 76,
+    "metal": 126
+   }
+  },
   "dig-spot": {
    "bottom": 0.0,
    "budget": 200,
@@ -5485,6 +5540,24 @@
     "vitre": 22
    }
   },
+  "headline-stand": {
+   "bottom": 0.0,
+   "budget": 220,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "présentoir du kiosque: la manchette du jour sous son bandeau rouge, et la pile des journaux au pied; on la lit en passant",
+   "size": {
+    "d": 0.739,
+    "h": 1.174,
+    "w": 0.76
+   },
+   "source": "mobilier-ville",
+   "triangles": 158,
+   "trianglesParMateriau": {
+    "etoffe": 120,
+    "metal": 38
+   }
+  },
   "hedge": {
    "bottom": 0.0,
    "budget": 60,
@@ -6055,6 +6128,25 @@
     "moellon": 20
    }
   },
+  "luggage-cart": {
+   "bottom": 0.0,
+   "budget": 450,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "chariot à bagages à deux roues et timon, deux malles sanglées",
+   "size": {
+    "d": 1.0,
+    "h": 1.128,
+    "w": 1.773
+   },
+   "source": "mobilier-ville",
+   "triangles": 369,
+   "trianglesParMateriau": {
+    "bois": 84,
+    "etoffe": 60,
+    "metal": 225
+   }
+  },
   "luggage-van": {
    "bottom": 0.26,
    "budget": 2500,
@@ -6092,6 +6184,26 @@
    "trianglesParMateriau": {
     "bois": 26,
     "metal": 35
+   }
+  },
+  "market-barrow": {
+   "bottom": 0.0,
+   "budget": 800,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "charrette à bras des quatre-saisons: cagettes de pommes, choux, carottes et courges, auvent rayé au fond, brancards pour la rentrer le soir",
+   "size": {
+    "d": 1.04,
+    "h": 1.684,
+    "w": 1.849
+   },
+   "source": "mobilier-ville",
+   "triangles": 578,
+   "trianglesParMateriau": {
+    "bois": 202,
+    "etoffe": 72,
+    "fruit": 160,
+    "metal": 144
    }
   },
   "marmite": {
@@ -6591,6 +6703,24 @@
     "ecorce": 392
    }
   },
+  "oil-can": {
+   "bottom": 0.0,
+   "budget": 240,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "bidon d'huile à bande moutarde, burette et tache",
+   "size": {
+    "d": 0.543,
+    "h": 0.737,
+    "w": 0.736
+   },
+   "source": "mobilier-ville",
+   "triangles": 196,
+   "trianglesParMateriau": {
+    "etoffe": 9,
+    "metal": 187
+   }
+  },
   "oil-lamp": {
    "bottom": 0.0,
    "budget": 150,
@@ -6699,6 +6829,23 @@
    "trianglesParMateriau": {
     "bois": 12,
     "etoffe": 7
+   }
+  },
+  "pigeon-spot": {
+   "bottom": 0.0,
+   "budget": 420,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "le coin des pigeons (miettes, fientes, trois pigeons posés): il dit où émietter son pain, près d'une borne-fontaine ou sous un viaduc; à fleur de sol, on marche au travers",
+   "size": {
+    "d": 1.4,
+    "h": 0.429,
+    "w": 1.284
+   },
+   "source": "mobilier-ville",
+   "triangles": 400,
+   "trianglesParMateriau": {
+    "etoffe": 400
    }
   },
   "pillar-letter-box": {
@@ -7477,6 +7624,23 @@
     "vitre": 26
    }
   },
+  "sleeper-stack": {
+   "bottom": 0.0,
+   "budget": 180,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "pile de traverses neuves en trois lits",
+   "size": {
+    "d": 1.205,
+    "h": 0.613,
+    "w": 2.733
+   },
+   "source": "mobilier-ville",
+   "triangles": 130,
+   "trianglesParMateriau": {
+    "bois": 130
+   }
+  },
   "small-keg": {
    "bottom": 0.0,
    "budget": 150,
@@ -7557,6 +7721,29 @@
     "metal": 140,
     "moellon": 86,
     "tuile": 12
+   }
+  },
+  "station-bench": {
+   "bottom": 0.0,
+   "budget": 360,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "banc de quai de gare (2 m): trois flasques de fonte, larges planches, haut dossier à plaque émaillée de la Compagnie; on s'y assoit face au sud pour attendre la rame",
+   "seat": {
+    "front": 0.2,
+    "height": 0.45
+   },
+   "size": {
+    "d": 0.61,
+    "h": 1.1,
+    "w": 2.03
+   },
+   "source": "mobilier-ville",
+   "triangles": 264,
+   "trianglesParMateriau": {
+    "bois": 54,
+    "etoffe": 8,
+    "metal": 202
    }
   },
   "stone": {
@@ -8793,6 +8980,24 @@
     "metal": 188,
     "pierre": 330,
     "tuile": 52
+   }
+  },
+  "wheel-chocks": {
+   "bottom": 0.0,
+   "budget": 80,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "deux cales de roue moutarde à poignée, reliées par une chaîne",
+   "size": {
+    "d": 0.462,
+    "h": 0.2,
+    "w": 1.073
+   },
+   "source": "mobilier-ville",
+   "triangles": 54,
+   "trianglesParMateriau": {
+    "bois": 12,
+    "metal": 42
    }
   },
   "wicket-latched": {

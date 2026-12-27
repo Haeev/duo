@@ -1,11 +1,12 @@
 /**
  * Atlas des façades peintes des immeubles de ville (ADR 0027, décision C). Une colonne par
- * variante (`FACADE_ORDER`), six rangées: vitrine et porte d'immeuble au rez-de-chaussée,
+ * variante (`FACADE_ORDER`), une rangée par sorte de case: porte d'immeuble au rez-de-chaussée,
  * étage courant, premier étage à balcon filant, puis grande baie et porte monumentale du
  * rez-de-chaussée d'un édifice. Chaque case est une travée sur la hauteur d'un
  * niveau, dessinée en mètres à la manière encrée de la bible: aplats, encadrements clairs, trait
  * sombre, garde-corps de fonte. Le canal alpha porte le masque des vitres (1: vitre), lu la nuit
- * pour allumer les fenêtres une à une, sans lumière réelle.
+ * pour allumer les fenêtres une à une, sans lumière réelle. Les vitrines ont une case par genre de
+ * commerce (`devantures.ts`, `devantures-peintes.ts`), dans leurs rangées à elles.
  *
  * C'est le script source de la texture: elle se peint au chargement d'un lieu qui a des immeubles,
  * jamais ailleurs, et se règle par `reglages-immeubles.ts`. Rien d'aléatoire hors d'un tirage à
@@ -19,7 +20,11 @@ import {
   FACADE_ROW_COUNT,
   FACADE_ROWS,
   type FacadeLook,
+  SHOP_SETTINGS,
 } from './reglages-immeubles';
+import { atlasRows, SHOP_KINDS, type ShopKind, shopCellAt } from './devantures';
+import { paintShop } from './devantures-peintes';
+import { BAND_UNITS, strokeText, textUnits } from './lettres-peintes';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -320,96 +325,6 @@ function balconyCell(b: Brush): void {
   const sill = 0.12 + slab;
   window(b, sill, b.look.window.height + b.look.window.sill - 0.1, true);
   railing(b, 0, b.width, sill, sill + 1.0);
-}
-
-function shopCell(b: Brush): void {
-  const { paint, mask, look, width, height, rnd } = b;
-  wall(b, true);
-  const pier = 0.35;
-  // Piliers clairs aux deux bords: deux vitrines voisines en partagent un.
-  rect(paint, 0, 0, pier / 2, height, look.trim);
-  rect(paint, width - pier / 2, 0, pier / 2, height, look.trim);
-  line(
-    paint,
-    [
-      [pier / 2, 0],
-      [pier / 2, height],
-    ],
-    look.line,
-    0.035,
-  );
-  line(
-    paint,
-    [
-      [width - pier / 2, 0],
-      [width - pier / 2, height],
-    ],
-    look.line,
-    0.035,
-  );
-  // Enseigne en bandeau, lettres suggérées.
-  const sign0 = height - 0.95;
-  const sign1 = height - 0.35;
-  rect(paint, pier / 2, sign0, width - pier, sign1 - sign0, look.sign);
-  frame(paint, pier / 2, sign0, width - pier, sign1 - sign0, look.line, 0.04);
-  paint.globalAlpha = 0.85;
-  let x = pier / 2 + 0.3 + rnd() * 0.3;
-  while (x < width - pier / 2 - 0.5) {
-    const w = 0.12 + rnd() * 0.16;
-    rect(paint, x, sign0 + 0.17, w, 0.26, '#F4EAD2');
-    x += w + 0.08 + (rnd() < 0.2 ? 0.25 : 0);
-  }
-  paint.globalAlpha = 1;
-  // Devanture: soubassement de bois, vitrine, porte vitrée sur un côté.
-  const x0 = pier / 2 + 0.08;
-  const x1 = width - pier / 2 - 0.08;
-  const g0 = 0.5;
-  const g1 = sign0 - 0.12;
-  rect(paint, x0, 0, x1 - x0, sign0 - 0.02, look.wood);
-  rect(paint, x0 + 0.08, g0, x1 - x0 - 0.16, g1 - g0, look.glass);
-  rect(mask, x0 + 0.08, g0, x1 - x0 - 0.16, g1 - g0, '#fff');
-  const doorLeft = rnd() < 0.5;
-  const d0 = doorLeft ? x0 + 0.08 : x1 - 0.08 - 0.95;
-  rect(paint, d0, 0, 0.95, g1, look.glass);
-  rect(mask, d0, 0, 0.95, g1, '#fff');
-  // Étalage: quelques formes au pied de la vitrine.
-  paint.globalAlpha = 0.85;
-  for (let k = 0; k < 6; k++) {
-    const ex = x0 + 0.2 + rnd() * (x1 - x0 - 0.6);
-    if (ex > d0 - 0.2 && ex < d0 + 1.0) continue;
-    rect(
-      paint,
-      ex,
-      g0,
-      0.15 + rnd() * 0.25,
-      0.2 + rnd() * 0.45,
-      ['#C5443D', '#F2C55C', '#EADDBE', '#5E8A72'][k % 4] ?? '#fff',
-    );
-  }
-  paint.globalAlpha = 0.25;
-  paint.fillStyle = '#E8F0F2';
-  paint.beginPath();
-  paint.moveTo(x0 + 0.1, g0 + 1.3);
-  paint.lineTo(x0 + 1.1, g1);
-  paint.lineTo(x0 + 1.5, g1);
-  paint.lineTo(x0 + 0.1, g0 + 0.6);
-  paint.fill();
-  paint.globalAlpha = 1;
-  for (const ctx of [paint, mask]) {
-    const color = ctx === mask ? '#000' : look.line;
-    frame(ctx, x0 + 0.08, g0, x1 - x0 - 0.16, g1 - g0, color, 0.05);
-    frame(ctx, d0, 0, 0.95, g1, color, 0.05);
-    line(
-      ctx,
-      [
-        [d0, 2.3],
-        [d0 + 0.95, 2.3],
-      ],
-      color,
-      0.035,
-    );
-  }
-  frame(paint, x0, 0, x1 - x0, sign0 - 0.02, look.line, 0.045);
 }
 
 function entryCell(b: Brush): void {
@@ -962,487 +877,6 @@ function stationFloorCell(b: Brush): void {
 }
 
 /**
- * Lettres peintes du nom d'une gare: capitales bâton, traits épais, sur une grille de 4 x 6
- * (y vers le haut), des polylignes par lettre. Le studio les dessine lui-même: la même image sur
- * les deux machines, sans police du système.
- */
-const O_SHAPE: number[][] = [
-  [1, 0],
-  [0, 1],
-  [0, 5],
-  [1, 6],
-  [3, 6],
-  [4, 5],
-  [4, 1],
-  [3, 0],
-  [1, 0],
-];
-const P_SHAPE: number[][] = [
-  [0, 0],
-  [0, 6],
-  [3, 6],
-  [4, 5],
-  [4, 4],
-  [3, 3],
-  [0, 3],
-];
-const C_SHAPE: number[][] = [
-  [4, 5],
-  [3, 6],
-  [1, 6],
-  [0, 5],
-  [0, 1],
-  [1, 0],
-  [3, 0],
-  [4, 1],
-];
-const LETTERS: Readonly<Record<string, readonly (readonly number[])[][]>> = {
-  A: [
-    [
-      [0, 0],
-      [2, 6],
-      [4, 0],
-    ],
-    [
-      [0.8, 2.3],
-      [3.2, 2.3],
-    ],
-  ],
-  B: [
-    [
-      [0, 3],
-      [0, 6],
-      [3, 6],
-      [4, 5],
-      [3.3, 3],
-      [0, 3],
-      [0, 0],
-      [3, 0],
-      [4, 1],
-      [4, 2],
-      [3.3, 3],
-    ],
-  ],
-  C: [C_SHAPE],
-  D: [
-    [
-      [0, 0],
-      [0, 6],
-      [2.4, 6],
-      [4, 4.4],
-      [4, 1.6],
-      [2.4, 0],
-      [0, 0],
-    ],
-  ],
-  E: [
-    [
-      [4, 6],
-      [0, 6],
-      [0, 0],
-      [4, 0],
-    ],
-    [
-      [0, 3],
-      [3, 3],
-    ],
-  ],
-  F: [
-    [
-      [4, 6],
-      [0, 6],
-      [0, 0],
-    ],
-    [
-      [0, 3],
-      [3, 3],
-    ],
-  ],
-  G: [
-    [
-      [4, 5],
-      [3, 6],
-      [1, 6],
-      [0, 5],
-      [0, 1],
-      [1, 0],
-      [3, 0],
-      [4, 1],
-      [4, 2.6],
-      [2.4, 2.6],
-    ],
-  ],
-  H: [
-    [
-      [0, 0],
-      [0, 6],
-    ],
-    [
-      [4, 0],
-      [4, 6],
-    ],
-    [
-      [0, 3],
-      [4, 3],
-    ],
-  ],
-  I: [
-    [
-      [2, 0],
-      [2, 6],
-    ],
-    [
-      [1, 6],
-      [3, 6],
-    ],
-    [
-      [1, 0],
-      [3, 0],
-    ],
-  ],
-  J: [
-    [
-      [4, 6],
-      [4, 1],
-      [3, 0],
-      [1, 0],
-      [0, 1],
-    ],
-  ],
-  K: [
-    [
-      [0, 0],
-      [0, 6],
-    ],
-    [
-      [4, 6],
-      [0, 2.4],
-    ],
-    [
-      [1.4, 3.6],
-      [4, 0],
-    ],
-  ],
-  L: [
-    [
-      [0, 6],
-      [0, 0],
-      [4, 0],
-    ],
-  ],
-  M: [
-    [
-      [0, 0],
-      [0, 6],
-      [2, 2.6],
-      [4, 6],
-      [4, 0],
-    ],
-  ],
-  N: [
-    [
-      [0, 0],
-      [0, 6],
-      [4, 0],
-      [4, 6],
-    ],
-  ],
-  O: [O_SHAPE],
-  P: [P_SHAPE],
-  Q: [
-    O_SHAPE,
-    [
-      [2.6, 1.4],
-      [4.2, -0.4],
-    ],
-  ],
-  R: [
-    P_SHAPE,
-    [
-      [2, 3],
-      [4, 0],
-    ],
-  ],
-  S: [
-    [
-      [4, 5],
-      [3, 6],
-      [1, 6],
-      [0, 5],
-      [0, 4],
-      [1, 3],
-      [3, 3],
-      [4, 2],
-      [4, 1],
-      [3, 0],
-      [1, 0],
-      [0, 1],
-    ],
-  ],
-  T: [
-    [
-      [0, 6],
-      [4, 6],
-    ],
-    [
-      [2, 6],
-      [2, 0],
-    ],
-  ],
-  U: [
-    [
-      [0, 6],
-      [0, 1],
-      [1, 0],
-      [3, 0],
-      [4, 1],
-      [4, 6],
-    ],
-  ],
-  V: [
-    [
-      [0, 6],
-      [2, 0],
-      [4, 6],
-    ],
-  ],
-  W: [
-    [
-      [0, 6],
-      [1, 0],
-      [2, 4],
-      [3, 0],
-      [4, 6],
-    ],
-  ],
-  X: [
-    [
-      [0, 6],
-      [4, 0],
-    ],
-    [
-      [4, 6],
-      [0, 0],
-    ],
-  ],
-  Y: [
-    [
-      [0, 6],
-      [2, 3],
-      [4, 6],
-    ],
-    [
-      [2, 3],
-      [2, 0],
-    ],
-  ],
-  Z: [
-    [
-      [0, 6],
-      [4, 6],
-      [0, 0],
-      [4, 0],
-    ],
-  ],
-  '0': [O_SHAPE],
-  '1': [
-    [
-      [1, 4.6],
-      [2.4, 6],
-      [2.4, 0],
-    ],
-  ],
-  '2': [
-    [
-      [0, 5],
-      [1, 6],
-      [3, 6],
-      [4, 5],
-      [4, 4],
-      [0, 0],
-      [4, 0],
-    ],
-  ],
-  '3': [
-    [
-      [0, 5],
-      [1, 6],
-      [3, 6],
-      [4, 5],
-      [3, 3],
-      [1.6, 3],
-    ],
-    [
-      [3, 3],
-      [4, 2],
-      [4, 1],
-      [3, 0],
-      [1, 0],
-      [0, 1],
-    ],
-  ],
-  '4': [
-    [
-      [3, 0],
-      [3, 6],
-      [0, 2],
-      [4, 2],
-    ],
-  ],
-  '5': [
-    [
-      [4, 6],
-      [0, 6],
-      [0, 3.4],
-      [3, 3.4],
-      [4, 2.4],
-      [4, 1],
-      [3, 0],
-      [0, 0],
-    ],
-  ],
-  '6': [
-    [
-      [4, 5],
-      [3, 6],
-      [1, 6],
-      [0, 5],
-      [0, 1],
-      [1, 0],
-      [3, 0],
-      [4, 1],
-      [4, 2.4],
-      [3, 3.4],
-      [0, 3.4],
-    ],
-  ],
-  '7': [
-    [
-      [0, 6],
-      [4, 6],
-      [1.4, 0],
-    ],
-  ],
-  '8': [
-    [
-      [1, 3],
-      [0, 4],
-      [0, 5],
-      [1, 6],
-      [3, 6],
-      [4, 5],
-      [4, 4],
-      [3, 3],
-      [1, 3],
-      [0, 2],
-      [0, 1],
-      [1, 0],
-      [3, 0],
-      [4, 1],
-      [4, 2],
-      [3, 3],
-    ],
-  ],
-  '9': [
-    [
-      [0, 1],
-      [1, 0],
-      [3, 0],
-      [4, 1],
-      [4, 5],
-      [3, 6],
-      [1, 6],
-      [0, 5],
-      [0, 3.6],
-      [1, 2.6],
-      [4, 2.6],
-    ],
-  ],
-  '-': [
-    [
-      [0.8, 3],
-      [3.2, 3],
-    ],
-  ],
-  '.': [
-    [
-      [1.8, 0],
-      [2.2, 0],
-    ],
-  ],
-  "'": [
-    [
-      [2, 6],
-      [1.6, 4.6],
-    ],
-  ],
-};
-/** Accents: la lettre de base et un trait au-dessus (aigu, grave, circonflexe, tréma, cédille). */
-const ACCENTS: Readonly<Record<string, readonly [string, string]>> = {
-  À: ['A', 'grave'],
-  Â: ['A', 'circ'],
-  Ç: ['C', 'cedille'],
-  É: ['E', 'aigu'],
-  È: ['E', 'grave'],
-  Ê: ['E', 'circ'],
-  Ë: ['E', 'trema'],
-  Î: ['I', 'circ'],
-  Ï: ['I', 'trema'],
-  Ô: ['O', 'circ'],
-  Ù: ['U', 'grave'],
-  Û: ['U', 'circ'],
-  Ü: ['U', 'trema'],
-};
-const MARKS: Readonly<Record<string, readonly (readonly number[])[][]>> = {
-  aigu: [
-    [
-      [1.6, 6.7],
-      [2.6, 7.6],
-    ],
-  ],
-  grave: [
-    [
-      [1.4, 7.6],
-      [2.4, 6.7],
-    ],
-  ],
-  circ: [
-    [
-      [1, 6.7],
-      [2, 7.5],
-      [3, 6.7],
-    ],
-  ],
-  trema: [
-    [
-      [1.1, 7.1],
-      [1.3, 7.1],
-    ],
-    [
-      [2.7, 7.1],
-      [2.9, 7.1],
-    ],
-  ],
-  cedille: [
-    [
-      [2, 0],
-      [2.2, -0.8],
-      [1.4, -1.3],
-    ],
-  ],
-};
-/** Avance d'une lettre et d'une espace (unités de la grille), hauteur de la bande (unités). */
-const LETTER_ADVANCE = 5.6;
-const SPACE_ADVANCE = 3.4;
-const BAND_UNITS = 10;
-
-function glyph(char: string): readonly (readonly number[])[][] {
-  const accent = ACCENTS[char];
-  if (accent !== undefined) return [...(LETTERS[accent[0]] ?? []), ...(MARKS[accent[1]] ?? [])];
-  return LETTERS[char] ?? [];
-}
-
-/**
  * Peint un nom dans une bande à l'image du bandeau du fronton (`aspect`: largeur sur hauteur du
  * bandeau tel qu'il est posé), puis la range en `strips` bandes d'une case de l'atlas: la
  * première en haut de la case, la suivante dessous. Lettres crème sur fond sombre.
@@ -1461,11 +895,9 @@ function paintSign(
   band.fillStyle = sign.band;
   band.fillRect(0, 0, band.canvas.width, band.canvas.height);
   const widthUnits = BAND_UNITS * aspect;
-  let advance = 0;
-  for (const char of text) advance += char === ' ' ? SPACE_ADVANCE : LETTER_ADVANCE;
-  advance -= LETTER_ADVANCE - 4;
+  const advance = textUnits(text);
   // Lettres de 6 unités dans une bande de 10, rapetissées si le nom est long.
-  const fit = Math.min(1, (widthUnits - 2.4) / Math.max(1, advance));
+  const fit = Math.min(1, (widthUnits - 2.4) / advance);
   const sx = band.canvas.width / widthUnits;
   const sy = band.canvas.height / BAND_UNITS;
   band.save();
@@ -1481,22 +913,7 @@ function paintSign(
   band.lineWidth = 0.95;
   band.lineCap = 'round';
   band.lineJoin = 'round';
-  let at = 0;
-  for (const char of text) {
-    if (char === ' ') {
-      at += SPACE_ADVANCE;
-      continue;
-    }
-    for (const stroke of glyph(char)) {
-      band.beginPath();
-      stroke.forEach(([px = 0, py = 0], i) => {
-        if (i === 0) band.moveTo(at + px, py);
-        else band.lineTo(at + px, py);
-      });
-      band.stroke();
-    }
-    at += LETTER_ADVANCE;
-  }
+  strokeText(band, text);
   band.restore();
   const h = band.canvas.height;
   for (let k = 0; k < strips; k++)
@@ -1510,7 +927,6 @@ export function signAspect(): number {
 }
 
 const PAINTERS: Record<number, (b: Brush) => void> = {
-  [FACADE_ROWS.shop]: shopCell,
   [FACADE_ROWS.entry]: entryCell,
   [FACADE_ROWS.floor]: floorCell,
   [FACADE_ROWS.balcony]: balconyCell,
@@ -1534,24 +950,37 @@ function cellHeight(row: number): number {
  * rangée `sign` porte les noms peints des gares du lieu (`signs`, une colonne chacun, dans
  * l'ordre de `placeSigns`).
  */
-export function paintFacadeAtlas(signs: readonly string[] = []): {
+export function paintFacadeAtlas(
+  signs: readonly string[] = [],
+  kinds: readonly ShopKind[] = SHOP_KINDS,
+): {
   data: Uint8Array;
   width: number;
   height: number;
 } {
   const size = CITY_SETTINGS.atlas.cell;
   const width = size * FACADE_ORDER.length;
-  const height = size * FACADE_ROW_COUNT;
+  const rows = atlasRows(kinds.length);
+  const height = size * rows;
   const paint = canvas(width, height);
   const mask = canvas(width, height);
   mask.fillStyle = '#000';
   mask.fillRect(0, 0, width, height);
+  // Repère d'une case en mètres: origine au pied gauche, y vers le haut.
+  const enter = (ctx: Ctx, col: number, row: number, wide: number, high: number): void => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(col * size, (rows - 1 - row) * size, size, size);
+    ctx.clip();
+    ctx.translate(col * size, (rows - row) * size);
+    ctx.scale(size / wide, -size / high);
+  };
   FACADE_ORDER.forEach((style, col) => {
     const look = FACADE_LOOKS[style];
     for (let row = 0; row < FACADE_ROW_COUNT; row++) {
       if (row === FACADE_ROWS.sign) {
         const text = signs[col];
-        const y = (FACADE_ROW_COUNT - 1 - row) * size;
+        const y = (rows - 1 - row) * size;
         if (text !== undefined) paintSign(paint, col * size, y, size, text, signAspect());
         else {
           paint.fillStyle = CITY_SETTINGS.station.sign.band;
@@ -1560,17 +989,9 @@ export function paintFacadeAtlas(signs: readonly string[] = []): {
         continue;
       }
       const metresHigh = cellHeight(row);
-      const at = (ctx: Ctx): void => {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(col * size, (FACADE_ROW_COUNT - 1 - row) * size, size, size);
-        ctx.clip();
-        // Repère de la case en mètres: origine au pied gauche, y vers le haut.
-        ctx.translate(col * size, (FACADE_ROW_COUNT - row) * size);
-        ctx.scale(size / look.bay, -size / metresHigh);
-      };
-      at(paint);
-      at(mask);
+      if (PAINTERS[row] === undefined) continue;
+      enter(paint, col, row, look.bay, metresHigh);
+      enter(mask, col, row, look.bay, metresHigh);
       PAINTERS[row]?.({
         paint,
         mask,
@@ -1582,6 +1003,15 @@ export function paintFacadeAtlas(signs: readonly string[] = []): {
       paint.restore();
       mask.restore();
     }
+  });
+  // Vitrines: une case par genre de commerce, la même pour toutes les variantes de façade.
+  kinds.forEach((kind, index) => {
+    const { column, row } = shopCellAt(index);
+    for (const ctx of [paint, mask])
+      enter(ctx, column, row, SHOP_SETTINGS.bay, CITY_SETTINGS.groundFloor);
+    paintShop(paint, mask, kind, SHOP_SETTINGS.bay, CITY_SETTINGS.groundFloor);
+    paint.restore();
+    mask.restore();
   });
   const color = paint.getImageData(0, 0, width, height).data;
   const glass = mask.getImageData(0, 0, width, height).data;
@@ -1615,7 +1045,7 @@ export function createFacadeAtlas(signs: readonly string[] = []): DataTexture {
 export function facadeAtlasUniform(): [number, number, number, number] {
   return [
     FACADE_ORDER.length,
-    FACADE_ROW_COUNT,
+    atlasRows(SHOP_KINDS.length),
     1.5 / CITY_SETTINGS.atlas.cell,
     CITY_SETTINGS.litShare,
   ];

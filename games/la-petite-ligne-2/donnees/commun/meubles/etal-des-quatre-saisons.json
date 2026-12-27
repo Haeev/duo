@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "etal-des-quatre-saisons",
   "name": "Étal des quatre-saisons",
-  "model": "etal",
+  "model": "market-barrow",
   "size": {
     "w": 2,
     "h": 1

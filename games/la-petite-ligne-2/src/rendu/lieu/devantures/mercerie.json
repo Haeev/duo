@@ -1,0 +1,32 @@
+{
+  "id": "mercerie",
+  "nom": "Mercerie",
+  "enseigne": "MERCERIE",
+  "frequence": 1,
+  "indices": [],
+  "couleurs": {
+    "bois": "#80586E",
+    "lettres": "#F6E6D2",
+    "fond": "#6A5663"
+  },
+  "store": ["#EFDFCB", "#96708A"],
+  "porte": "gauche",
+  "etageres": [
+    {
+      "motif": "bobine",
+      "nombre": 7,
+      "couleurs": ["#C0605A", "#5F86A0", "#D9B24A", "#6E9470", "#8A6A94"]
+    },
+    {
+      "motif": "bobine",
+      "nombre": 8,
+      "couleurs": ["#D9A08A", "#4F6E86", "#B98A3E"]
+    },
+    {
+      "motif": "etoffe",
+      "nombre": 5,
+      "couleurs": ["#A85F6E", "#6C8FA0", "#D8C49A", "#7C9A72"]
+    }
+  ],
+  "pourquoi": "Bobines rangées par teinte et étoffes en rouleaux: beaucoup de petites couleurs."
+}

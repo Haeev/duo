@@ -1,0 +1,27 @@
+{
+  "id": "fleuriste",
+  "nom": "Fleuriste",
+  "enseigne": "FLEURS",
+  "frequence": 0.9,
+  "indices": [],
+  "couleurs": {
+    "bois": "#6A7F5C",
+    "lettres": "#FBEFD8",
+    "fond": "#46533E"
+  },
+  "store": ["#F0DDD0", "#C98A86"],
+  "porte": "droite",
+  "etageres": [
+    {
+      "motif": "bouquet",
+      "nombre": 4,
+      "couleurs": ["#D0705F", "#E8C763", "#F4EAD2", "#B07AA0"]
+    },
+    {
+      "motif": "bouquet",
+      "nombre": 5,
+      "couleurs": ["#E3A05A", "#9A78A8", "#E8D9E0"]
+    }
+  ],
+  "pourquoi": "Des seaux de bouquets sur deux rangs: la tache de couleurs vives du trottoir."
+}

@@ -1,0 +1,27 @@
+{
+  "id": "horlogerie",
+  "nom": "Horlogerie",
+  "enseigne": "HORLOGERIE",
+  "frequence": 0.7,
+  "indices": [],
+  "couleurs": {
+    "bois": "#4A3A2C",
+    "lettres": "#E3BE62",
+    "fond": "#2F3B4A"
+  },
+  "store": null,
+  "porte": "droite",
+  "etageres": [
+    {
+      "motif": "horloge",
+      "nombre": 4,
+      "couleurs": ["#C99A44", "#8A5A36", "#D8D3C7"]
+    },
+    {
+      "motif": "horloge",
+      "nombre": 5,
+      "couleurs": ["#8A5A36", "#C99A44", "#6E7F86"]
+    }
+  ],
+  "pourquoi": "Des cadrans à toutes les heures sur fond bleu nuit, le bois sombre d'un métier de précision."
+}

@@ -43,6 +43,23 @@ toit_tram = ["#8C99A3"]
 jaune_poste = ["#E8B830", "#D9A824"]
 ardoise = ["#3A3C3E"]
 eau = ["#6E97A3"]
+# Pigeons posés: les teintes du troupeau animé (`src/rendu/rue/reglages.ts`), éclaircies d'un ton
+# (immobiles sur le pavé, elles noircissaient sous le trait).
+pigeon = ["#A9B0C0"]
+pigeon_tete = ["#76879A"]
+pigeon_aile = ["#858C9C"]
+patte_pigeon = ["#C96A5A"]
+fiente = ["#E9E6DC", "#D5D2C6"]
+miette = ["#E3B96B", "#C99A52"]
+# Les quatre saisons de la charrette.
+pomme = ["#C8402F", "#DA5A38"]
+chou = ["#6E9E52", "#86B466"]
+carotte = ["#E57A2A", "#F08F33"]
+courge = ["#E9B730", "#D89A2A"]
+# Dépôt: bois créosoté des traverses (deux flancs, un dessus), rouille, tache d'huile.
+traverse = ["#5A4030", "#4C362A", "#73533C"]
+rouille = ["#8E4B2C"]
+tache = ["#6E6252"]
 
 [[modeles]]
 id = "advertising-column"
@@ -134,3 +151,92 @@ graine = 3131
 cases = [1, 1]
 budget = 200
 pourquoi = "boîte aux lettres jaune sur pied (1,45 m): la fente regarde le trottoir (sud), la plaque des levées au-dessus; on la voit de loin, à l'angle des places"
+
+[[modeles]]
+id = "pigeon-spot"
+sorte = "coin-pigeons"
+graine = 3137
+cases = [2, 2]
+budget = 420
+pourquoi = "le coin des pigeons (miettes, fientes, trois pigeons posés): il dit où émietter son pain, près d'une borne-fontaine ou sous un viaduc; à fleur de sol, on marche au travers"
+
+[[modeles]]
+id = "station-bench"
+sorte = "banc-gare"
+graine = 3139
+cases = [2, 1]
+budget = 360
+assise = { hauteur = 0.45, avant = 0.2 }
+pourquoi = "banc de quai de gare (2 m): trois flasques de fonte, larges planches, haut dossier à plaque émaillée de la Compagnie; on s'y assoit face au sud pour attendre la rame"
+
+[[modeles]]
+id = "market-barrow"
+sorte = "charrette-quatre-saisons"
+graine = 3149
+cases = [2, 1]
+budget = 800
+pourquoi = "charrette à bras des quatre-saisons: cagettes de pommes, choux, carottes et courges, auvent rayé au fond, brancards pour la rentrer le soir"
+
+[[modeles]]
+id = "headline-stand"
+sorte = "manchette-kiosque"
+graine = 3151
+cases = [1, 1]
+budget = 220
+pourquoi = "présentoir du kiosque: la manchette du jour sous son bandeau rouge, et la pile des journaux au pied; on la lit en passant"
+
+[[modeles]]
+id = "luggage-cart"
+sorte = "chariot-bagages"
+graine = 3163
+cases = [2, 1]
+budget = 450
+pourquoi = "chariot à bagages à deux roues et timon, deux malles sanglées"
+
+[[modeles]]
+id = "cloakroom-sign"
+sorte = "enseigne-consigne"
+graine = 3167
+cases = [2, 1]
+budget = 150
+pourquoi = "enseigne « CONSIGNE » sur deux pieds, lettres crème sur vert"
+
+[[modeles]]
+id = "buffer-stop"
+sorte = "butoir"
+graine = 3169
+cases = [2, 1]
+budget = 200
+pourquoi = "butoir de fin de voie à traverse rouge et deux tampons"
+
+[[modeles]]
+id = "oil-can"
+sorte = "bidon-huile"
+graine = 3181
+cases = [1, 1]
+budget = 240
+pourquoi = "bidon d'huile à bande moutarde, burette et tache"
+
+[[modeles]]
+id = "wheel-chocks"
+sorte = "cales-roue"
+graine = 3187
+cases = [1, 1]
+budget = 80
+pourquoi = "deux cales de roue moutarde à poignée, reliées par une chaîne"
+
+[[modeles]]
+id = "sleeper-stack"
+sorte = "pile-traverses"
+graine = 3191
+cases = [3, 2]
+budget = 180
+pourquoi = "pile de traverses neuves en trois lits"
+
+[[modeles]]
+id = "depot-workbench"
+sorte = "etabli-depot"
+graine = 3203
+cases = [2, 1]
+budget = 260
+pourquoi = "établi du dépôt: étau, sabot de frein, clé, masse et caisse à outils"

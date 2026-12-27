@@ -19,3 +19,13 @@ Les passants d'une ville: une fonction pure de l'heure, de la graine de la parti
 9. Tests: `pnpm exec vitest run tests/foule.test.ts tests/foule-ville.test.ts`.
 
 Couloirs à trottoirs: `trottoirs.ts` (chaque passant suit sa file, tourne aux coins sur elle, change de file en biais, sort d'une porte par son seuil; sa place dans la file et aux bouts suit son numéro de départ). Le rendu écarte en plus chaque passant en marche de ceux qui sont sur sa ligne (`rendu/foule/evitement.ts`, `crowdSpacing`). Plafond: le rendu cherche jusqu'à `gatherLimit` passants dans la vue et dessine les `cap` plus proches du milieu.
+
+## Terrasses de café (aucun code, aucune liste)
+
+`terrasses.ts`: des clients viennent par les couloirs, s'assoient, restent et repartent. Même fonction pure de l'heure et de la graine: rien n'est transmis.
+
+1. Poser une table (`placement.family: "table"`) et des chaises (famille `siege`, brique `sit`) tournées vers elle, à 12,5 m au plus d'un immeuble à boutiques. C'est tout: la terrasse se reconnaît à ses meubles, et la vitrine la plus proche devient un café (`indices` de `devantures/cafe.json`).
+2. Il faut un couloir de `foule.json` à moins de 16 m, en ligne libre jusqu'à la chaise, avec un bout sans arrêt de tram. Sinon la chaise reste vide (une cour fermée, par exemple).
+3. Heures d'ouverture (7 h à 23 h), affluence, durées: `TERRACE` (`reglages.ts`), les mêmes pour toutes.
+4. Un joueur ou un habitant qui prend une chaise occupée: le client n'y est plus dessiné.
+5. Test: `pnpm exec vitest run tests/terrasses.test.ts`.

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "banc-de-quai",
   "name": "Banc de quai",
-  "model": "bench-platform",
+  "model": "station-bench",
   "size": {
     "w": 2,
     "h": 1

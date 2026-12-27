@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "bidon-d-huile",
+  "name": "Bidon d'huile",
+  "model": "oil-can",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "pourquoi": "L'huile des essieux et des aiguilles, posée près de la porte d'atelier du dépôt: on remplit la burette avant la tournée.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

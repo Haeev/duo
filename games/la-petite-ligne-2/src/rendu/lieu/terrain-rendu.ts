@@ -14,6 +14,8 @@ import {
   type MapDef,
 } from '../../donnees/schemas/lieu';
 import type { Sill } from '../../donnees/seuils';
+import type { FacadeStyle } from '../../donnees/schemas/immeubles';
+import { assignShops, type PlacedShop, SHOP_KINDS, type ShopHint, shopHints } from './devantures';
 import type { KeepOut } from './emprises';
 import {
   DEFAULT_LOOK,
@@ -803,6 +805,8 @@ export interface FacadeQuad {
   readonly seed: number;
   /** Teinte du mur, pour un rendu sans atlas. */
   readonly color: string;
+  /** Rez-de-chaussée de commerces: code de chaque travée (`devantures.ts`), de gauche à droite. */
+  readonly bays?: readonly number[];
   /** Rez-de-chaussée d'édifice (grandes baies, porte monumentale) plutôt que de commerces. */
   readonly edifice?: boolean;
   /** Façade de gare: arcades vitrées, porche à la porte, étages sans balcons. */
@@ -852,6 +856,8 @@ export function buildingShape(
   },
   settings: TileSettings = TILE_SETTINGS,
   signs: readonly string[] = [],
+  hints: readonly ShopHint[] = [],
+  placed: PlacedShop[] = [],
 ): BuildingShape {
   const b = settings.building;
   const { rect } = building;
@@ -862,7 +868,17 @@ export function buildingShape(
   if (building.form !== undefined)
     return isLandmark(building.form)
       ? landmarkShape(id, rect, building.door, building.form)
-      : cityShape(id, rect, building.door, building.form, CITY_SETTINGS, settings, signs);
+      : cityShape(
+          id,
+          rect,
+          building.door,
+          building.form,
+          CITY_SETTINGS,
+          settings,
+          signs,
+          hints,
+          placed,
+        );
   if (building.door === null) {
     walls.push({
       x: rect.x + rect.w / 2,
@@ -1205,6 +1221,8 @@ export function cityShape(
   city: CitySettings = CITY_SETTINGS,
   settings: TileSettings = TILE_SETTINGS,
   signs: readonly string[] = [],
+  hints: readonly ShopHint[] = [],
+  placed: PlacedShop[] = [],
 ): BuildingShape {
   const top = form.cornice;
   // Un édifice (une gare aussi) est un seul bâtiment: une seule variante sur toutes ses faces,
@@ -1265,15 +1283,41 @@ export function cityShape(
         ? (door.x - face.left[0]) * ux + (door.y - face.left[1]) * uz
         : -1;
     const long = (face.side === 'north' || face.side === 'south') === alongX;
+    const styleOf = (k: number): FacadeStyle =>
+      form.facades[edifice ? 0 : (start + k) % form.facades.length] ?? 'pierre-blonde';
+    const baysOf = (k: number): number =>
+      Math.max(1, Math.round(span / FACADE_LOOKS[styleOf(k)].bay));
+    // Boutiques: toute la face d'un coup, pour qu'un genre ne revienne pas d'un lot au suivant.
+    const shops = edifice
+      ? null
+      : assignShops(
+          {
+            x: face.left[0],
+            y: face.left[1],
+            ux,
+            uy: uz,
+            nx: face.n[0],
+            ny: face.n[1],
+            lots: Array.from({ length: lots }, (_, k) => ({
+              bays: baysOf(k),
+              bay: span / baysOf(k),
+            })),
+            door: doorU,
+          },
+          form.shops,
+          hints,
+          SHOP_KINDS,
+          placed,
+        );
     for (let k = 0; k < lots; k++) {
-      const style =
-        form.facades[edifice ? 0 : (start + k) % form.facades.length] ?? 'pierre-blonde';
+      const style = styleOf(k);
       if (long && k > 0 && !edifice) {
         const at = alongX ? face.left[0] + ux * k * span : face.left[1] + uz * k * span;
         if (!party.some((p) => Math.abs(p - at) < 0.5)) party.push(at);
       }
       const look = FACADE_LOOKS[style];
-      const bays = Math.max(1, Math.round(span / look.bay));
+      const bays = baysOf(k);
+      const codes = shops?.[k];
       const u0 = k * span;
       const local = doorU >= u0 && doorU < u0 + span ? doorU - u0 : -1;
       facades.push({
@@ -1291,6 +1335,7 @@ export function cityShape(
         door: local,
         seed: hash01(salt, f * 16 + k, 22),
         color: look.wall,
+        ...(codes === undefined ? {} : { bays: codes }),
         ...(edifice ? { edifice: true } : {}),
         ...(station ? { station: true } : {}),
       });
@@ -1755,18 +1800,20 @@ export function landmarkShape(
 
 /** Bâtiments rangés par tuile (celle de leur centre). */
 export function buildingsByTile(
-  map: Pick<MapDef, 'width' | 'height' | 'buildings'>,
+  map: Pick<MapDef, 'width' | 'height' | 'buildings'> & Partial<Pick<MapDef, 'objects'>>,
   settings: TileSettings = TILE_SETTINGS,
 ): Map<number, BuildingShape[]> {
   const out = new Map<number, BuildingShape[]>();
   const cols = Math.ceil(map.width / TILE_SIZE);
   const signs = placeSigns(map);
+  const hints = shopHints({ objects: map.objects ?? [] });
+  const placed: PlacedShop[] = [];
   for (const [id, building] of Object.entries(map.buildings ?? {})) {
     const cx = building.rect.x + building.rect.w / 2;
     const cy = building.rect.y + building.rect.h / 2;
     const tile = Math.floor(cy / TILE_SIZE) * cols + Math.floor(cx / TILE_SIZE);
     const list = out.get(tile) ?? [];
-    list.push(buildingShape(id, building, settings, signs));
+    list.push(buildingShape(id, building, settings, signs, hints, placed));
     out.set(tile, list);
   }
   return out;

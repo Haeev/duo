@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "pile-de-traverses",
+  "name": "Pile de traverses",
+  "model": "sleeper-stack",
+  "size": {
+    "w": 3,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Les traverses de rechange, au bord du gril du dépôt: la Compagnie refait la voie par petits bouts.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

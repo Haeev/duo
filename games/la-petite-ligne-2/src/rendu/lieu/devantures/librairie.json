@@ -1,0 +1,32 @@
+{
+  "id": "librairie",
+  "nom": "Librairie-papeterie",
+  "enseigne": "LIBRAIRIE",
+  "frequence": 1,
+  "indices": [],
+  "couleurs": {
+    "bois": "#3F6453",
+    "lettres": "#F2E4C4",
+    "fond": "#4B3B2C"
+  },
+  "store": ["#4C7461", "#E6DCC0"],
+  "porte": "droite",
+  "etageres": [
+    {
+      "motif": "livre",
+      "nombre": 8,
+      "couleurs": ["#B5533F", "#3E5E7C", "#C99A44", "#5E8A72", "#7A5A78"]
+    },
+    {
+      "motif": "livre",
+      "nombre": 10,
+      "couleurs": ["#5F7B88", "#A86B3E", "#EADDBE", "#6B4A5A"]
+    },
+    {
+      "motif": "livre",
+      "nombre": 11,
+      "couleurs": ["#8C4A3A", "#486B58", "#D4A33E"]
+    }
+  ],
+  "pourquoi": "Des rangs de livres serrés: trois étagères pleines, chaque dos de sa couleur."
+}

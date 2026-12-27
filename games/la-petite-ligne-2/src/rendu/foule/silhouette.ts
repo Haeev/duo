@@ -58,8 +58,11 @@ export function crowdSilhouette(look: CrowdLook = CROWD_LOOK): BufferGeometry {
   const pieces = [
     // Tronc: du pan du manteau aux épaules (il couvre le haut des jambes, comme un manteau).
     box(b.torso.width, b.torso.top - b.coatHem, b.torso.depth, 0, b.coatHem, CROWD_PART.torso, 0),
-    box(b.leg.width, b.hip, b.leg.depth, legX, 0, CROWD_PART.leftLeg, b.hip),
-    box(b.leg.width, b.hip, b.leg.depth, -legX, 0, CROWD_PART.rightLeg, b.hip),
+    // Cuisses puis tibias: droits l'un sous l'autre en marche, pliés au genou sur une chaise.
+    box(b.leg.width, b.hip - b.knee, b.leg.depth, legX, b.knee, CROWD_PART.leftLeg, b.hip),
+    box(b.leg.width, b.hip - b.knee, b.leg.depth, -legX, b.knee, CROWD_PART.rightLeg, b.hip),
+    box(b.leg.width, b.knee, b.leg.depth, legX, 0, CROWD_PART.leftShin, b.hip),
+    box(b.leg.width, b.knee, b.leg.depth, -legX, 0, CROWD_PART.rightShin, b.hip),
     box(
       b.arm.width,
       b.arm.length,

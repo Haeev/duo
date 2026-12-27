@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "etabli-de-depot",
+  "name": "Établi du dépôt",
+  "model": "depot-workbench",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "L'établi de l'atelier sorti contre sa façade: on y redresse une perche ou un frein sans faire rentrer la voiture. Il est à la Compagnie, on n'y travaille pas soi-même.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

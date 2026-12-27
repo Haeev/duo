@@ -1,0 +1,32 @@
+{
+  "id": "cremerie",
+  "nom": "Crèmerie et charcuterie",
+  "enseigne": "CRÈMERIE",
+  "frequence": 0.9,
+  "indices": [],
+  "couleurs": {
+    "bois": "#5F8597",
+    "lettres": "#FBF3DC",
+    "fond": "#C9BFA4"
+  },
+  "store": ["#7FA3B2", "#F4ECD6"],
+  "porte": "gauche",
+  "etageres": [
+    {
+      "motif": "fromage",
+      "nombre": 4,
+      "couleurs": ["#E8C763", "#F0E2B4", "#D9A84A"]
+    },
+    {
+      "motif": "fromage",
+      "nombre": 5,
+      "couleurs": ["#F4EAD2", "#E3B95A"]
+    }
+  ],
+  "pendus": {
+    "motif": "jambon",
+    "nombre": 5,
+    "couleurs": ["#A8553F", "#8C4636"]
+  },
+  "pourquoi": "Meules sur le marbre clair, jambons pendus à la tringle."
+}

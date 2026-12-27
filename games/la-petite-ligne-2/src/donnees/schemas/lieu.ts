@@ -15,6 +15,8 @@ import {
   GROUND_STYLES,
   LANDMARK_KINDS,
   ROOF_STYLES,
+  SHOP_ID,
+  SHOP_LIST_MAX,
   SIGN_TEXT,
 } from './immeubles';
 import {
@@ -332,6 +334,14 @@ export const CityFormSchema = v.strictObject({
   ground: v.exactOptional(v.picklist(GROUND_STYLES)),
   /** Nom peint sur le fronton d'une gare (majuscules): sans lui, pas de fronton. */
   sign: v.exactOptional(v.pipe(v.string(), v.regex(SIGN_TEXT.pattern))),
+  /** Genres de commerce du rez-de-chaussée; absents: déduits du trottoir ou tirés. */
+  shops: v.exactOptional(
+    v.pipe(
+      v.array(v.pipe(v.string(), v.regex(SHOP_ID))),
+      v.minLength(1),
+      v.maxLength(SHOP_LIST_MAX),
+    ),
+  ),
 });
 export type CityForm = v.InferOutput<typeof CityFormSchema>;
 

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "manchette-du-kiosque",
   "name": "Manchette du kiosque",
-  "model": "chalk-board",
+  "model": "headline-stand",
   "size": {
     "w": 1,
     "h": 1

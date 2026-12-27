@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "butoir-de-voie",
+  "name": "Butoir de voie",
+  "model": "buffer-stop",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Au bout d'une voie de garage ou du dépôt: il arrête la voiture qu'on pousse un peu trop fort.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

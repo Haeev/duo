@@ -30,6 +30,17 @@ Triangles comptés au manifeste (`triangles`), budget de l'entrée entre parenth
 | `grille-d-arbre`                  | `tree-grate`                     | 106 (160)             | grille de fonte de 1,6 m à fleur du pavé, centrée sur le tronc                                                                                  |
 | `bouche-d-egout`                  | `storm-drain`                    | 26 (60)               | avaloir dans la bordure et grille au fil d'eau                                                                                                  |
 | `boite-aux-lettres-de-ville`      | `pillar-letter-box`              | 126 (200)             | boîte jaune sur pied, fente vers le trottoir                                                                                                    |
+| `poste-a-pigeons`                 | `pigeon-spot`                    | 400 (420)             | miettes, fientes et trois pigeons posés: le repère de la brique `feed`, à fleur de sol                                                          |
+| `banc-de-quai`                    | `station-bench`                  | 264 (360)             | banc de quai de gare (2 m), plus haut que le banc de ville, plaque émaillée de la Compagnie                                                     |
+| `etal-des-quatre-saisons`         | `market-barrow`                  | 578 (800)             | charrette à bras: cagettes de saison, auvent rayé au fond                                                                                      |
+| `manchette-du-kiosque`            | `headline-stand`                 | 158 (220)             | chevalet à la manchette du jour et pile de journaux                                                                                             |
+| `chariot-a-bagages`               | `luggage-cart`                   | 369 (450)             | chariot à deux roues et timon, deux malles sanglées                                                                                             |
+| `enseigne-de-consigne`            | `cloakroom-sign`                 | 120 (150)             | enseigne « CONSIGNE » sur deux pieds; lettres dans `LETTRES` (`ville.py`)                                                                       |
+| `butoir-de-voie`                  | `buffer-stop`                    | 166 (200)             | fin de voie: traverse rouge et deux tampons face à la voie (sud)                                                                                |
+| `bidon-d-huile`                   | `oil-can`                        | 196 (240)             | bidon, burette et tache; on marche à côté                                                                                                       |
+| `cales-de-roue`                   | `wheel-chocks`                   | 54 (80)               | deux cales et leur chaîne, à fleur de pas                                                                                                       |
+| `pile-de-traverses`               | `sleeper-stack`                  | 130 (180)             | traverses neuves en trois lits (3 x 2 cases)                                                                                                    |
+| `etabli-de-depot`                 | `depot-workbench`                | 202 (260)             | établi du dépôt, pur décor (aucune brique)                                                                                                      |
 
 ## Ajouter un meuble de ville (aucun code moteur)
 

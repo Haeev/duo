@@ -24,6 +24,14 @@ export type GroundStyle = (typeof GROUND_STYLES)[number];
 /** Enseigne peinte d'un édifice (le nom d'une gare sur son fronton): lettres admises, longueur. */
 export const SIGN_TEXT = { pattern: /^[A-Z0-9ÀÂÇÉÈÊËÎÏÔÙÛÜ' .-]{1,24}$/u, max: 24 } as const;
 
+/**
+ * Genres de commerce d'un rez-de-chaussée `commerces`, facultatifs: identifiants des devantures
+ * (`src/rendu/lieu/devantures/<genre>.json`), donnés dans l'ordre aux travées marchandes de
+ * chaque face. Absents: le genre se déduit du mobilier du trottoir, sinon se tire.
+ */
+export const SHOP_ID = /^[a-z][a-z0-9-]{0,31}$/u;
+export const SHOP_LIST_MAX = 12;
+
 /** Niveaux d'un immeuble, rez-de-chaussée compris; hauteur de corniche admise (m). */
 export const CITY_LEVELS = { min: 1, max: 10 } as const;
 export const CITY_CORNICE = { min: 3, max: 40 } as const;
