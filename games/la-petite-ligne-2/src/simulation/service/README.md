@@ -19,7 +19,7 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 
 ## Ajouter un type de client
 
-1. Copie `donnees/_gabarits/client-type.jsonc` dans `lieux/<lieu>/clients/<id>.json`, sans ses commentaires.
+1. `pnpm nouveau client-type <id> <lieu>` crée `lieux/<lieu>/clients/<id>.json`. Lieu pas encore livré (Hautefonte): copie le gabarit dans `donnees-src/lieux/<lieu>/clients/`, sans ses commentaires.
 2. Remplis ses huit champs (nom avec article, patience, tic, plats aimés et détestés, arrivée, départ, apparence).
 3. C'est tout: il vient à tous les niveaux dont `minPatience` ne dépasse pas sa patience.
 
@@ -30,7 +30,7 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 
 ## Ajouter un service
 
-1. Copie `donnees/_gabarits/service.jsonc` dans `lieux/<lieu>/services/<id>.json`.
+1. `pnpm nouveau service <id> <lieu>` crée `lieux/<lieu>/services/<id>.json` (même remarque pour un lieu pas encore livré).
 2. Pose les meubles par l'Atelier: tables et chaises, un passe-plat, deux crochets à brique `apron`, feux, plan de travail, plonge; écris leurs identifiants dans `room`.
 3. Au moins autant de types de clients que de couverts; un niveau sans condition d'abord. `pnpm test`: le chargeur nomme toute faute.
 

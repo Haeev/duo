@@ -1,5 +1,5 @@
 // GABARIT: un type de client d'un service de restaurant (Midi pile).
-// Créer: copier ce fichier, sans ses commentaires, dans lieux/<lieu>/clients/<id>.json
+// Créer: pnpm nouveau client-type <id> <lieu>
 // Schéma: src/donnees/schemas/service.ts; moteur et recette: src/simulation/service/README.md
 // Huit champs suffisent: il paraît au prochain service dont le niveau l'admet, sans une ligne de code.
 {

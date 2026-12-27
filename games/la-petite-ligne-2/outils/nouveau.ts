@@ -154,6 +154,17 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
     folder: 'lieux/<lieu>/jeux',
     inPlace: true,
   },
+  // Service de restaurant à deux postes (src/simulation/service/): sa fiche, et ses types de clients.
+  service: {
+    files: [{ from: 'service.jsonc', to: '<id>.json' }],
+    folder: 'lieux/<lieu>/services',
+    inPlace: true,
+  },
+  'client-type': {
+    files: [{ from: 'client-type.jsonc', to: '<id>.json' }],
+    folder: 'lieux/<lieu>/clients',
+    inPlace: true,
+  },
   logement: {
     files: [{ from: 'logement.jsonc', to: '<id>.json' }],
     folder: 'lieux/<lieu>/logements',

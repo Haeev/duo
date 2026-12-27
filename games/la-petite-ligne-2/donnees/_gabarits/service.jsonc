@@ -1,5 +1,5 @@
 // GABARIT: un service de restaurant à deux postes, salle et cuisine (Midi pile).
-// Créer: copier ce fichier, sans ses commentaires, dans lieux/<lieu>/services/<id>.json
+// Créer: pnpm nouveau service <id> <lieu>
 // Schéma: src/donnees/schemas/service.ts; moteur et recette: src/simulation/service/README.md
 {
   "schema": 1,
