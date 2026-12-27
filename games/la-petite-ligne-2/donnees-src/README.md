@@ -25,6 +25,15 @@ Le plan est la source de `donnees/lieux/<lieu>/plan.json` (plan composé), `cart
 5. `pnpm lieu <lieu>`, puis regarder: `pnpm atelier voir <lieu> --vue jeu --cible x,y` (de jour et à `--heure 22:00`: les fenêtres s'allument dans la texture).
 6. Une variante neuve: une entrée dans `FACADE_STYLES` (`src/donnees/schemas/immeubles.ts`) et dans `FACADE_LOOKS` (`src/rendu/lieu/reglages-immeubles.ts`); l'atlas se repeint seul (`src/rendu/lieu/facades-peintes.ts`). Test court: `tests/rendu/immeubles.test.ts`.
 
+### Recette: ajouter un genre de commerce (une vitrine garnie)
+
+1. Copier `_gabarits/devanture.jsonc` en `src/rendu/lieu/devantures/<genre>.json`, sans les commentaires.
+2. Remplir `enseigne` (le métier, aucune marque), `couleurs`, `store`, `porte`, puis une à trois `etageres`: un motif de `SHOP_MOTIFS` (`src/rendu/lieu/devantures.ts`), un nombre, des couleurs.
+3. `indices`: les meubles du trottoir qui annoncent ce commerce (`caisse-de-legumes`; `table-a-manger+chaise` pour une terrasse). Les travées sans indice sont tirées selon `frequence`.
+4. Pour choisir les boutiques d'un immeuble: `"commerces": ["<genre>", ...]` dans son `gabarit` (dans l'ordre des travées de chaque face).
+5. Regarder de jour et à 21 h 30: `pnpm atelier voir <lieu> --vue jeu --cible x,y --heure 21:30`.
+6. Un motif neuf (le seul cas qui touche au code): une entrée dans `SHOP_MOTIFS` et son dessin dans `MOTIFS` (`devantures-peintes.ts`). Test court: `tests/rendu/devantures.test.ts`.
+
 ### Recette: ajouter un repère de ville (tour d'horloge, kiosque, quai)
 
 1. Copier la ligne de `_gabarits/repere.jsonc` dans `dehors/batiments.json`, sans les commentaires.

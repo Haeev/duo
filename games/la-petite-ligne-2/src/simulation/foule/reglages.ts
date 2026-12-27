@@ -99,3 +99,75 @@ export const CROWD = {
 } as const;
 
 export type CrowdSettings = typeof CROWD;
+
+/**
+ * Terrasses de café (`terrasses.ts`): ce qui vaut pour toutes. Heures en minutes du jour, durées
+ * en minutes de jeu (2 s réelles environ), distances en mètres.
+ */
+export const TERRACE = {
+  /** Heures d'ouverture: personne ne s'assoit avant, tout le monde est levé après. */
+  opens: 420,
+  closes: 1380,
+  /**
+   * Part des tablées qui viennent, selon l'heure: café du matin, presse de midi, creux, sortie
+   * des bureaux, soirée qui s'éteint avant la fermeture.
+   */
+  keys: [
+    { minute: 0, density: 0 },
+    { minute: 420, density: 0.3 },
+    { minute: 510, density: 0.5 },
+    { minute: 600, density: 0.3 },
+    { minute: 680, density: 0.6 },
+    { minute: 715, density: 1 },
+    { minute: 810, density: 1 },
+    { minute: 870, density: 0.45 },
+    { minute: 960, density: 0.5 },
+    { minute: 1010, density: 1 },
+    { minute: 1140, density: 1 },
+    { minute: 1230, density: 0.6 },
+    { minute: 1320, density: 0.25 },
+    { minute: 1380, density: 0 },
+  ],
+  /**
+   * Une tablée à la fois par table: une toutes les `cycle` minutes au plus, retardée au hasard de
+   * `jitter`, qui reste de `stay.min` à `stay.max`. `slack` couvre les derniers arrivés et le
+   * temps de se lever: la somme tient dans le cycle, deux tablées ne se croisent pas à table. Les
+   * tables voisines se relaient (`terrasses.ts`): elles ne sont pas vides en même temps.
+   */
+  cycle: 64,
+  jitter: 3,
+  stay: { min: 40, max: 54 },
+  slack: 7,
+  /** Écart entre deux personnes d'une tablée (elles marchent l'une derrière l'autre). */
+  follow: 0.7,
+  /** Temps pour passer de debout à assis. */
+  settle: 0.7,
+  /** Allure (m/s réelles), plus lente que la foule pressée. */
+  speed: { min: 1.4, max: 1.65 },
+  /** Freinage avant la chaise (m) et longueur d'un cycle de marche (m, comme `CROWD.stride`). */
+  ease: 0.7,
+  stride: 1.5,
+  /** Durée d'un cycle de gestes à table (porter sa tasse, la reposer). */
+  gesture: 4,
+  /** Pas de côté permis en longeant un trottoir; aucun entre les tables. */
+  room: 0.35,
+  /** Table à moins de ceci d'un immeuble à boutiques (l'autre bord d'une contre-allée compris). */
+  shopReach: 12.5,
+  /** Un pas devant une chaise, on est sur la table qu'elle regarde. */
+  chairReach: 1,
+  /** Où l'on se tient à côté de sa chaise, et recul du bassin sur l'assise. */
+  stand: 0.8,
+  back: 0.06,
+  body: 0.24,
+  /**
+   * Du trottoir à la chaise: au plus `laneReach` en ligne libre; traverser la chaussée coûte
+   * comme `roadCost` m de plus; un couloir plus loin de `detour` m que le meilleur ne sert pas;
+   * au plus `longest` m de marche depuis le bout du couloir.
+   */
+  laneReach: 16,
+  roadCost: 12,
+  detour: 5,
+  longest: 260,
+} as const;
+
+export type TerraceSettings = typeof TERRACE;

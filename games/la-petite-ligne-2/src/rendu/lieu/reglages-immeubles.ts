@@ -87,8 +87,6 @@ export const CITY_SETTINGS = {
   floorRange: [2.6, 5.2] as const,
   /** Lot de façade: largeur visée et plus petite largeur (m); une face plus courte fait un lot. */
   lot: { target: 14, min: 8 },
-  /** Part des travées du rez-de-chaussée en porte d'immeuble (les autres en vitrines). */
-  entryShare: 0.18,
   /** Corniche en saillie (m), au sommet de chaque face. */
   cornice: { height: 0.55, depth: 0.4, color: '#F2E8D2' },
   /** Bandeau en saillie au-dessus du rez-de-chaussée (m). */
@@ -251,8 +249,36 @@ export const LANDMARK_SETTINGS = {
 
 export type CitySettings = typeof CITY_SETTINGS;
 
+/** Devantures des boutiques (`devantures.ts`, `devantures-peintes.ts`). */
+export const SHOP_SETTINGS = {
+  /** Part des travées marchandes laissées en porte d'immeuble. */
+  entryShare: 0.18,
+  /** Un genre ne revient pas à moins de ce nombre de travées sur une face. */
+  apart: 5,
+  /** Ni, autant que possible, à moins de ces mètres sur une autre face (coin, rue d'en face). */
+  again: 18,
+  /**
+   * Mobilier qui annonce un commerce: écart (m) entre un meuble et celui qui l'accompagne,
+   * distance à la façade (une terrasse se pose jusqu'à l'autre bord d'une contre-allée).
+   */
+  pairReach: 1.8,
+  hintReach: 12.5,
+  /** Deux indices du même genre à moins de ces mètres annoncent la même boutique. */
+  shop: 6,
+  /** Largeur d'une travée type (m), celle où la case se peint. */
+  bay: 3.6,
+  line: '#2E2622',
+  /**
+   * Le soir: toutes les vitrines s'éclairent avec l'ambiance, jusqu'à `closes` (minutes); ensuite
+   * et jusqu'à `opens`, une part `late` seulement (veilleuses). `tint` et `warmth`: la lumière du
+   * dedans sur l'étalage, et la part de la lueur unie des fenêtres ajoutée par-dessus.
+   */
+  night: { opens: 360, closes: 1380, late: 0.12, tint: [1.16, 1.02, 0.74], warmth: 0.2 },
+} as const;
+
 /**
- * Rangées de l'atlas: vitrine, porte, étage courant, premier étage (balcon filant), puis le
+ * Rangées de l'atlas: vitrines (une colonne par genre de commerce, pas par variante; les genres
+ * au-delà de quatre ont leurs rangées au bout, `atlasRows` de `devantures.ts`), porte, étage courant, premier étage (balcon filant), puis le
  * rez-de-chaussée d'un édifice: grande baie, porte monumentale; puis la gare: arcade vitrée,
  * porche, étage de gare (hautes baies sans balcons), et le nom peint d'une gare (`sign`: une
  * colonne par nom du lieu, pas par variante).

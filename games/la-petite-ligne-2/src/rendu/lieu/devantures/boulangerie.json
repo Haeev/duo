@@ -1,0 +1,32 @@
+{
+  "id": "boulangerie",
+  "nom": "Boulangerie",
+  "enseigne": "BOULANGERIE",
+  "frequence": 1.3,
+  "indices": [],
+  "couleurs": {
+    "bois": "#A8703E",
+    "lettres": "#F6E6BE",
+    "fond": "#4A3626"
+  },
+  "store": ["#EBD9AE", "#B9793F"],
+  "porte": "gauche",
+  "etageres": [
+    {
+      "motif": "miche",
+      "nombre": 4,
+      "couleurs": ["#D9A050", "#C68A3E"]
+    },
+    {
+      "motif": "gateau",
+      "nombre": 4,
+      "couleurs": ["#F0D9A8", "#B5533F", "#F4EAD2"]
+    },
+    {
+      "motif": "baguettes",
+      "nombre": 3,
+      "couleurs": ["#DDA955", "#C98F3F"]
+    }
+  ],
+  "pourquoi": "Le pain du quartier: des miches au premier rang, les gâteaux à hauteur d'œil, les baguettes debout au fond."
+}

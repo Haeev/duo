@@ -36,12 +36,16 @@ import {
 import type { Ambiance, Surfaces } from './ambiances';
 import { AUX_GLSL } from './contour';
 import { GROUND_SHIFT_SPAN } from '../lieu/reglages-lisieres';
+import { SHOP_LIMITS } from '../lieu/devantures';
 import {
   CITY_SETTINGS,
   EDIFICE_SHIFT,
+  FACADE_ORDER,
   FACADE_ROWS,
+  FACADE_ROW_COUNT,
   LANDMARK_SETTINGS,
   PAINTED_KIND,
+  SHOP_SETTINGS,
   STATION_SHIFT,
 } from '../lieu/reglages-immeubles';
 import { RELIEF_SETTINGS } from '../lieu/reglages-relief';
@@ -1142,11 +1146,11 @@ uniform vec4 uInner;
 #endif
 #ifdef FACADE
   // Façade peinte (ADR 0027): variante, rez-de-chaussée, étage, travée; place le long du lot,
-  // porte et tirage du lot.
+  // porte, tirage du lot et codes de ses travées marchandes.
   in vec4 aFacade;
-  in vec3 aSpan;
+  in vec4 aSpan;
   flat out vec4 vFacade;
-  flat out vec2 vFacadeKey;
+  flat out vec3 vFacadeKey;
   out float vFacadeU;
 #endif
 ${SWAY}
@@ -1168,7 +1172,7 @@ void main() {
   #endif
   #ifdef FACADE
     vFacade = aFacade;
-    vFacadeKey = aSpan.yz;
+    vFacadeKey = aSpan.yzw;
     vFacadeU = aSpan.x;
   #endif
   #ifdef ATLAS
@@ -1401,7 +1405,7 @@ uniform sampler2D uFacades;
 // fenêtres allumées en pleine nuit.
 uniform vec4 uFacadeAtlas;
 flat in vec4 vFacade;
-flat in vec2 vFacadeKey;
+flat in vec3 vFacadeKey;
 in float vFacadeU;
 // Heure du jeu (minutes depuis minuit, dans x): les aiguilles des cadrans peints.
 uniform vec4 uClock;
@@ -1548,9 +1552,11 @@ vec3 frontonPaint(float pxU, float pxY, vec2 signDx, vec2 signDy, vec2 signAt, o
 // seule lecture. « lit »: 1 sur une vitre allumée (masque de l'atlas, tirage par fenêtre).
 // « ink »: trait peint hors atlas (joints du zinc, cadran), mêlé à l'encre comme celui des couches.
 // Les autres natures (zinc, gravillon, tour, aplat) se peignent sans lire l'atlas.
-vec3 facadePaint(out float lit, out float ink) {
+// « glow »: teinte de la vitre allumée: la lueur unie d'une fenêtre, ou l'étalage éclairé du dedans.
+vec3 facadePaint(out float lit, out float ink, out vec3 glow) {
   lit = 0.0;
   ink = 0.0;
+  glow = uWindowGlow.rgb;
   float bay = max(vFacade.w, 0.01);
   float s = vFacadeU / bay;
   float nb = floor(s);
@@ -1591,14 +1597,21 @@ vec3 facadePaint(out float lit, out float ink) {
   float level = y < ground ? 0.0 : 1.0 + floor((y - ground) / storey);
   float t = y < ground ? y / ground : fract((y - ground) / storey);
   float row = ${String(FACADE_ROWS.floor)}.0;
+  float shop = 0.0;
   if (level < 0.5) {
-    // Rez-de-chaussée: la travée de la porte du bâtiment, et quelques autres tirées, sont des
-    // portes d'immeuble; les autres, des vitrines. Un édifice: porte monumentale à la porte,
-    // grandes baies ailleurs.
+    // Rez-de-chaussée: chaque travée marchande a son code (4 bits, \`devantures.ts\`): 0 une porte
+    // d'immeuble, sinon le genre de commerce plus un, dont la case ne dépend pas de la variante.
+    // Un édifice: porte monumentale à la porte, grandes baies ailleurs.
     float doorBay = vFacadeKey.x < 0.0 ? -10.0 : floor(vFacadeKey.x / bay);
     float atDoor = step(abs(nb - doorBay), 0.5);
-    float entry = max(atDoor, step(cellHash(vec2(nb * 3.7 + 1.0, vFacadeKey.y * 97.0)), ${CITY_SETTINGS.entryShare.toFixed(3)}));
-    row = entry > 0.5 ? ${String(FACADE_ROWS.entry)}.0 : ${String(FACADE_ROWS.shop)}.0;
+    int code = int((uint(vFacadeKey.z + 0.5) >> (4u * uint(clamp(nb, 0.0, ${(SHOP_LIMITS.bays - 1).toFixed(1)})))) & 15u);
+    row = ${String(FACADE_ROWS.entry)}.0;
+    if (code > 0 && edifice + station < 0.5) {
+      shop = 1.0;
+      int line = (code - 1) / ${String(FACADE_ORDER.length)};
+      column = float((code - 1) - line * ${String(FACADE_ORDER.length)});
+      row = line == 0 ? ${String(FACADE_ROWS.shop)}.0 : float(${String(FACADE_ROW_COUNT)} + line - 1);
+    }
     if (edifice > 0.5)
       row = atDoor > 0.5 ? ${String(FACADE_ROWS.portal)}.0 : ${String(FACADE_ROWS.hall)}.0;
     if (station > 0.5)
@@ -1609,7 +1622,13 @@ vec3 facadePaint(out float lit, out float ink) {
   vec2 uv = (vec2(column, row) + cell) / uFacadeAtlas.xy;
   vec4 texel = textureGrad(uFacades, uv, contDx, contDy);
   float pick = cellHash(vec2(nb * 1.31 + vFacadeKey.y * 53.0, level * 7.13 + vFacadeKey.y * 11.0));
-  lit = step(0.5, texel.a) * step(pick, uFacadeAtlas.w * uWindowGlow.a);
+  // Une vitrine: toutes éclairées jusqu'à la fermeture, puis quelques veilleuses; l'étalage reste
+  // lisible sous la lumière du dedans, sans autre lecture que celle de la case.
+  float open = step(${SHOP_SETTINGS.night.opens.toFixed(1)}, uClock.x) * step(uClock.x, ${SHOP_SETTINGS.night.closes.toFixed(1)});
+  float share = shop > 0.5 ? mix(${SHOP_SETTINGS.night.late.toFixed(3)}, 1.01, open) : uFacadeAtlas.w;
+  lit = step(0.5, texel.a) * step(pick, share * uWindowGlow.a);
+  if (shop > 0.5)
+    glow = min(texel.rgb * vec3(${SHOP_SETTINGS.night.tint.map((x) => x.toFixed(3)).join(', ')}) + uWindowGlow.rgb * ${SHOP_SETTINGS.night.warmth.toFixed(3)}, 1.0);
   return texel.rgb;
 }
 #endif
@@ -1789,7 +1808,8 @@ void main() {
       // pleine en rajoutait jusqu'à les noyer.
       float facadeLit = 0.0;
       float facadeInk = 0.0;
-      base = facadePaint(facadeLit, facadeInk);
+      vec3 facadeGlow = vec3(0.0);
+      base = facadePaint(facadeLit, facadeInk, facadeGlow);
       vec4 drawn = vec4(facadeInk / max(uDetail.x, 0.25), 0.0, 0.5, 0.5);
       inkGain *= abs(vFacade.x - (${PAINTED_KIND.zinc.toFixed(1)})) < 0.5
         ? ${CITY_SETTINGS.roofInkShare.toFixed(3)}
@@ -1900,8 +1920,8 @@ void main() {
     // Le trait peint des textures s'efface quand la vue s'élargit: de loin, un aplat propre.
     color = mix(color, uInk, max(drawn.r * uDetail.x, border) * (1.0 - foam));
     #ifdef FACADE
-      // Fenêtre allumée la nuit: un aplat chaud, sans lumière réelle.
-      color = mix(color, uWindowGlow.rgb, facadeLit);
+      // Fenêtre allumée la nuit: un aplat chaud, ou l'étalage éclairé, sans lumière réelle.
+      color = mix(color, facadeGlow, facadeLit);
     #endif
     float pane = step(0.5, kind) * step(kind, 1.5);
     float flame = step(1.5, kind) * step(kind, 2.5);

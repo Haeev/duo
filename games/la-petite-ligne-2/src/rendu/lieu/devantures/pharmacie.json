@@ -1,0 +1,37 @@
+{
+  "id": "pharmacie",
+  "nom": "Pharmacie",
+  "enseigne": "PHARMACIE",
+  "frequence": 0.6,
+  "indices": [],
+  "couleurs": {
+    "bois": "#4F7D6C",
+    "lettres": "#F4EAD2",
+    "fond": "#DDE3D4"
+  },
+  "store": null,
+  "porte": "gauche",
+  "etageres": [
+    {
+      "motif": "bocal",
+      "nombre": 4,
+      "couleurs": ["#5FA38A", "#D08A4A", "#6C93B5"]
+    },
+    {
+      "motif": "flacon",
+      "nombre": 7,
+      "couleurs": ["#8C5A3A", "#4F7A6A", "#5F7B88"]
+    },
+    {
+      "motif": "bocal",
+      "nombre": 5,
+      "couleurs": ["#E8E2CC", "#C9D6C4"]
+    }
+  ],
+  "pendus": {
+    "motif": "croix",
+    "nombre": 1,
+    "couleurs": ["#3F8A62"]
+  },
+  "pourquoi": "Grands bocaux de couleur et croix verte, fond clair: la seule vitrine blanche de la rue."
+}

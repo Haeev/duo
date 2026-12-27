@@ -1,0 +1,32 @@
+{
+  "id": "luminaires",
+  "nom": "Marchand de lampes",
+  "enseigne": "LAMPES",
+  "frequence": 0.8,
+  "indices": [],
+  "couleurs": {
+    "bois": "#B07A2C",
+    "lettres": "#2E2A24",
+    "fond": "#3B2F28"
+  },
+  "store": ["#D9A84A", "#F3E7C6"],
+  "porte": "gauche",
+  "etageres": [
+    {
+      "motif": "lampe-a-pied",
+      "nombre": 4,
+      "couleurs": ["#E6B955", "#7FA58C", "#D98A5A"]
+    },
+    {
+      "motif": "bocal",
+      "nombre": 5,
+      "couleurs": ["#C99A44", "#8C6A44"]
+    }
+  ],
+  "pendus": {
+    "motif": "lampe",
+    "nombre": 3,
+    "couleurs": ["#F2C55C", "#E8A85A"]
+  },
+  "pourquoi": "Lampes à pied et suspensions allumées: la vitrine la plus claire du soir (la rue en porte le nom)."
+}

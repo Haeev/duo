@@ -4,13 +4,17 @@
  * devient un immeuble à façades peintes; sans eux, il garde le volume provisoire d'une maison.
  * Champs facultatifs: `toit` (`deux-pans` par défaut, `zinc`, `terrasse`), `facades` (variantes,
  * toutes par défaut), `rdc` (`commerces` par défaut, `edifice`, `gare`) et `enseigne` (nom peint au
- * fronton d'une gare, en majuscules). Gabarit commenté:
+ * fronton d'une gare, en majuscules), et `commerces` (genres de boutique du rez-de-chaussée, dans
+ * l'ordre des travées marchandes; un genre est un fichier de `src/rendu/lieu/devantures/`, gabarit
+ * `donnees-src/_gabarits/devanture.jsonc`). Gabarit commenté:
  * `donnees-src/_gabarits/immeuble.jsonc`.
  *
  * Les repères `tour`, `kiosque` et `quai` se déclarent de la même façon (`"base": "tour"`), avec
  * une `hauteur` facultative (m; la tour accepte aussi `corniche`, écrit par les premiers plans).
  * Gabarit commenté: `donnees-src/_gabarits/repere.jsonc`.
  */
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
 import {
   CITY_CORNICE,
   CITY_LEVELS,
@@ -23,6 +27,7 @@ import {
   type LandmarkKind,
   ROOF_STYLES,
   type RoofStyle,
+  SHOP_LIST_MAX,
   SIGN_TEXT,
 } from '../../src/donnees/schemas/immeubles.ts';
 
@@ -34,6 +39,7 @@ export interface FormeImmeuble {
   readonly facades: readonly FacadeStyle[];
   readonly ground?: GroundStyle;
   readonly sign?: string;
+  readonly shops?: readonly string[];
 }
 
 /** Ce que la carte reçoit pour un repère (`LandmarkFormSchema`). */
@@ -43,6 +49,16 @@ export interface FormeRepere {
 }
 
 export type FormeVille = FormeImmeuble | FormeRepere;
+
+const DEVANTURES = path.join(import.meta.dirname, '../../src/rendu/lieu/devantures');
+
+/** Genres de commerce livrés: un fichier chacun. */
+export function genresDeCommerce(dossier: string = DEVANTURES): string[] {
+  return readdirSync(dossier)
+    .filter((nom) => nom.endsWith('.json'))
+    .map((nom) => path.basename(nom, '.json'))
+    .sort();
+}
 
 const ROOF_DEFAUT: RoofStyle = 'deux-pans';
 
@@ -65,7 +81,10 @@ function hauteurRepere(gabarit: Readonly<Record<string, unknown>>): unknown {
 }
 
 /** Fautes du gabarit d'un immeuble ou d'un repère (aucune pour un autre bâtiment). */
-export function fautesImmeuble(gabarit: Readonly<Record<string, unknown>>): string[] {
+export function fautesImmeuble(
+  gabarit: Readonly<Record<string, unknown>>,
+  genres: () => readonly string[] = genresDeCommerce,
+): string[] {
   if (estRepere(gabarit.base)) {
     const borne = LANDMARK_HEIGHTS[gabarit.base];
     const hauteur = hauteurRepere(gabarit);
@@ -80,7 +99,7 @@ export function fautesImmeuble(gabarit: Readonly<Record<string, unknown>>): stri
   }
   if (!immeuble(gabarit)) return [];
   const fautes: string[] = [];
-  const { niveaux, corniche, toit, facades, rdc, enseigne } = gabarit;
+  const { niveaux, corniche, toit, facades, rdc, enseigne, commerces } = gabarit;
   if (typeof niveaux !== 'number' || !Number.isInteger(niveaux) || niveaux < CITY_LEVELS.min)
     fautes.push(`« niveaux » doit être un entier d'au moins ${String(CITY_LEVELS.min)}`);
   if (typeof corniche !== 'number' || corniche < CITY_CORNICE.min || corniche > CITY_CORNICE.max)
@@ -105,6 +124,23 @@ export function fautesImmeuble(gabarit: Readonly<Record<string, unknown>>): stri
     );
   if (enseigne !== undefined && rdc !== 'gare')
     fautes.push('« enseigne »: seulement avec « rdc »: « gare » (le fronton est celui de la gare)');
+  if (commerces !== undefined) {
+    if (rdc === 'edifice' || rdc === 'gare')
+      fautes.push('« commerces »: seulement avec « rdc »: « commerces » (le défaut)');
+    if (
+      !Array.isArray(commerces) ||
+      commerces.length === 0 ||
+      commerces.length > SHOP_LIST_MAX ||
+      !commerces.every((c) => typeof c === 'string')
+    )
+      fautes.push(`« commerces »: une liste de 1 à ${String(SHOP_LIST_MAX)} genres`);
+    else {
+      const connus = genres();
+      for (const genre of commerces)
+        if (!connus.includes(genre))
+          fautes.push(`« commerces »: genre inconnu « ${genre} » (${connus.join(', ')})`);
+    }
+  }
   return fautes;
 }
 
@@ -143,6 +179,9 @@ export function formeVille(
       // Le défaut (`commerces`) ne s'écrit pas dans la carte.
       ...(gabarit.rdc === 'edifice' || gabarit.rdc === 'gare' ? { ground: gabarit.rdc } : {}),
       ...(typeof gabarit.enseigne === 'string' ? { sign: gabarit.enseigne } : {}),
+      ...(Array.isArray(gabarit.commerces)
+        ? { shops: gabarit.commerces.filter((c): c is string => typeof c === 'string') }
+        : {}),
     },
     plafond:
       levels < niveaux
