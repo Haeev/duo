@@ -150,6 +150,10 @@
         {
           "type": "travel_to",
           "place": "hautefonte",
+          "arrival": {
+            "kind": "at",
+            "minute": 390
+          },
           "ending": {
             "id": "a-suivre-hautefonte",
             "title": "À suivre: Hautefonte",

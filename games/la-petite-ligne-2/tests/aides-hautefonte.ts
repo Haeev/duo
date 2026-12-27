@@ -36,17 +36,7 @@ export function storyFiles(): Record<string, Json> {
   return files;
 }
 
-interface TravelEffect {
-  type?: string;
-  place?: string;
-  arrival?: unknown;
-}
-
-/**
- * Le jeu avec Hautefonte ouvert, au départ d'Aubrune au matin de « En voiture ». L'effet
- * `travel_to` de cette scène n'a pas encore d'heure d'arrivée dans les données livrées (sans elle,
- * le trajet prend 2 h): le test y met celle du cahier.
- */
+/** Le jeu avec Hautefonte ouvert, au départ d'Aubrune au matin de « En voiture ». */
 export async function openHautefonte(): Promise<Content> {
   const files = gameDataFiles() as Record<string, Json>;
   const { fichiers, rapport } = await fabriquer(
@@ -61,12 +51,6 @@ export async function openHautefonte(): Promise<Content> {
     ...readJson(path.join(SOURCE, 'lieu-du-jeu.json')),
     open: true,
   };
-  const scene = files['lieux/aubrune/scenes/en-voiture.json'] as {
-    beats: { effects?: TravelEffect[] }[];
-  };
-  for (const effect of scene.beats.flatMap((beat) => beat.effects ?? []))
-    if (effect.type === 'travel_to' && effect.place === HAUTEFONTE)
-      effect.arrival = { kind: 'at', minute: ARRIVAL_MINUTE };
   const settings = files['commun/reglages.json'] as { start: Json };
   settings.start = { ...settings.start, place: 'aubrune', minute: 313 };
   return loadContent(files);
