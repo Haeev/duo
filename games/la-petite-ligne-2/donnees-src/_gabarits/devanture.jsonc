@@ -1,0 +1,32 @@
+// GABARIT: un genre de commerce (la devanture d'une travée de rez-de-chaussée).
+// Ajouter: copier ce fichier en src/rendu/lieu/devantures/<id>.json, retirer les commentaires,
+// remplir. Rien d'autre: la case se peint au chargement et les rues s'en servent (15 genres au
+// plus). Recette: donnees-src/README.md (« Recette: ajouter un genre de commerce »). Schéma:
+// ShopKindSchema de src/rendu/lieu/devantures.ts.
+{
+  // Identifiant: le nom du fichier; "commerces" d'un immeuble le cite.
+  "id": "exemple-devanture",
+  "nom": "Boutique d'exemple",
+  // Lettres peintes au bandeau, en majuscules (14 au plus): le métier, jamais une marque existante.
+  "enseigne": "EXEMPLE",
+  // Poids dans le tirage des travées libres: 1 comme les autres, 0 jamais tiré (il faut le déclarer).
+  "frequence": 1,
+  // Meubles du trottoir qui annoncent ce commerce: un type de meuble, ou "table+chaise" (un meuble
+  // qui en a un autre à moins de 1,8 m). Vide: aucun.
+  "indices": [],
+  // Bois peint, lettres, fond de la vitrine (clair ou sombre: les articles doivent s'en détacher).
+  "couleurs": { "bois": "#5F6F8A", "lettres": "#F4EAD2", "fond": "#3B342E" },
+  // Les deux teintes du store rayé, ou null (pas de store).
+  "store": ["#EADDBE", "#5F6F8A"],
+  // Côté de la porte vitrée: "gauche" ou "droite".
+  "porte": "gauche",
+  // Une à trois étagères, du bas vers le haut: motif (SHOP_MOTIFS), nombre, couleurs à tour de rôle.
+  // Peu d'articles, gros: ils se lisent à la caméra du jeu (4 à 8 par rang).
+  "etageres": [
+    { "motif": "boite", "nombre": 4, "couleurs": ["#C9713C", "#5E8A72"] },
+    { "motif": "vase", "nombre": 5, "couleurs": ["#D9B24A", "#5F93A0"] },
+  ],
+  // Facultatif: articles pendus sous le store (jambon, lampe, croix).
+  "pendus": { "motif": "lampe", "nombre": 2, "couleurs": ["#F2C55C"] },
+  "pourquoi": "ce que la vitrine montre et pourquoi on reconnaît le métier",
+}

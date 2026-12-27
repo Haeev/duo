@@ -40,10 +40,16 @@
     // "gare": arcades vitrées en plein cintre, grand porche vitré à la porte, étages à hautes
     // baies sans balcons, marquise de fer et de verre en saillie devant la porte.
     "rdc": "commerces",
+    // Facultatif, avec "rdc": "commerces": les genres de boutique, donnés dans l'ordre aux travées
+    // marchandes de chaque face (de gauche à droite, vues de la rue), puis repris au début. Un genre
+    // est un fichier de src/rendu/lieu/devantures/ (gabarit: devanture.jsonc). Sans ce champ, la rue
+    // se garnit seule: le mobilier du trottoir dit le commerce (tables et chaises: café; cagettes:
+    // primeurs), les autres travées sont tirées, toujours les mêmes, sans voisines pareilles.
+    // "commerces": ["boulangerie", "librairie"],
     // Facultatif, avec "rdc": "gare" seulement: le nom de la gare, en majuscules (24 lettres au
     // plus), peint sur un fronton à horloge posé sur la corniche au droit de la porte. Sans lui,
     // pas de fronton (une aile de gare n'a pas d'horloge à elle). Exemple: "GARE CENTRALE".
     // "enseigne": "GARE CENTRALE",
-    "note": "ce qui ne se dit pas dans les champs (une enseigne, un balcon remarquable)"
-  }
+    "note": "ce qui ne se dit pas dans les champs (une enseigne, un balcon remarquable)",
+  },
 }

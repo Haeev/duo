@@ -1,0 +1,27 @@
+{
+  "id": "chapelier",
+  "nom": "Chapelier",
+  "enseigne": "CHAPELIER",
+  "frequence": 1,
+  "indices": [],
+  "couleurs": {
+    "bois": "#3E4F66",
+    "lettres": "#F4EAD2",
+    "fond": "#8A7A62"
+  },
+  "store": ["#D8D3C7", "#51647D"],
+  "porte": "gauche",
+  "etageres": [
+    {
+      "motif": "chapeau",
+      "nombre": 3,
+      "couleurs": ["#5A4636", "#3A3F4A", "#8E6B48"]
+    },
+    {
+      "motif": "chapeau",
+      "nombre": 4,
+      "couleurs": ["#C9B48A", "#6E7F6A", "#93564A", "#4A4440"]
+    }
+  ],
+  "pourquoi": "Des chapeaux sur leurs pieds, un modèle par forme: on reconnaît la boutique de l'autre trottoir."
+}

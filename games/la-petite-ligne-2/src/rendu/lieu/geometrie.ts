@@ -13,6 +13,7 @@ import {
   Uint32BufferAttribute,
 } from 'three';
 import { inkCode, KIND, LAYER } from '../encre/couches';
+import { packBays } from './devantures';
 import type { BoxItem, FacadeQuad } from './terrain-rendu';
 import { EDIFICE_SHIFT, PAINTED_KIND, STATION_SHIFT } from './reglages-immeubles';
 
@@ -40,13 +41,14 @@ export class GeometryBuilder {
   private open: { id: string; start: number; vertex: number } | null = null;
   /**
    * Façades peintes (ADR 0027), si le constructeur les demande: par sommet, variante, hauteur du
-   * rez-de-chaussée, d'un étage, largeur de travée (`aFacade`), puis place le long du lot, porte
-   * et tirage du lot (`aSpan`). Tout sommet en porte: les attributs restent alignés.
+   * rez-de-chaussée, d'un étage, largeur de travée (`aFacade`), puis place le long du lot, porte,
+   * tirage du lot et codes de ses travées marchandes (`aSpan`). Tout sommet en porte: les
+   * attributs restent alignés.
    */
   private readonly facadeData: number[] | null;
   private readonly spanData: number[] | null;
   private facadeNow: readonly [number, number, number, number] = [0, 0, 0, 0];
-  private spanNow: readonly [number, number, number] = [0, -1, 0];
+  private spanNow: readonly [number, number, number, number] = [0, -1, 0, 0];
 
   constructor(withFacades = false) {
     this.facadeData = withFacades ? [] : null;
@@ -57,19 +59,19 @@ export class GeometryBuilder {
   private pushFacade(u: number): void {
     if (this.facadeData === null || this.spanData === null) return;
     this.facadeData.push(...this.facadeNow);
-    this.spanData.push(u, this.spanNow[1], this.spanNow[2]);
+    this.spanData.push(u, this.spanNow[1], this.spanNow[2], this.spanNow[3]);
   }
 
   /**
    * Ce que peint le programme des façades sur les faces qui suivent, hors lot de façade: nature
-   * (`PAINTED_KIND`) et ses trois nombres (`aFacade`), puis les deux derniers de `aSpan`.
+   * (`PAINTED_KIND`) et ses trois nombres (`aFacade`), puis les deux du milieu de `aSpan`.
    */
   paintAs(
     facade: readonly [number, number, number, number],
     span: readonly [number, number] = [0, 0],
   ): void {
     this.facadeNow = facade;
-    this.spanNow = [0, span[0], span[1]];
+    this.spanNow = [0, span[0], span[1], 0];
   }
 
   get indexCount(): number {
@@ -255,12 +257,12 @@ export class GeometryBuilder {
     if (quad.dial !== undefined) {
       // Face de tour: cadran (hauteur du centre, rayon), largeur de la face, tirage.
       this.facadeNow = [PAINTED_KIND.tower, quad.dial.y, quad.dial.radius, quad.seed];
-      this.spanNow = [0, length, 0];
+      this.spanNow = [0, length, 0, 0];
     } else {
       const shift =
         quad.station === true ? STATION_SHIFT : quad.edifice === true ? EDIFICE_SHIFT : 0;
       this.facadeNow = [quad.variant + shift, quad.ground, quad.floor, quad.bay];
-      this.spanNow = [0, quad.door, quad.seed];
+      this.spanNow = [0, quad.door, quad.seed, packBays(quad.bays ?? [])];
     }
     this.quad(
       [
@@ -294,7 +296,7 @@ export class GeometryBuilder {
     const bx = -quad.nx * f.depth;
     const bz = -quad.nz * f.depth;
     this.facadeNow = [PAINTED_KIND.fronton, y0, f.attic, f.sign];
-    this.spanNow = [0, length, f.peak];
+    this.spanNow = [0, length, f.peak, 0];
     const n: [number, number, number] = [quad.nx, 0, quad.nz];
     this.quad(
       [
@@ -356,7 +358,7 @@ export class GeometryBuilder {
       this.quad(slopeCorners, up, [color]);
       this.quad(flankCorners, [ux * side, 0, uz * side], [color]);
     }
-    this.spanNow = [0, -1, 0];
+    this.spanNow = [0, -1, 0, 0];
   }
 
   /**
@@ -617,7 +619,7 @@ export class GeometryBuilder {
     geometry.setAttribute('aInk', new Float32BufferAttribute(this.inks, 4));
     if (this.facadeData !== null && this.spanData !== null) {
       geometry.setAttribute('aFacade', new Float32BufferAttribute(this.facadeData, 4));
-      geometry.setAttribute('aSpan', new Float32BufferAttribute(this.spanData, 3));
+      geometry.setAttribute('aSpan', new Float32BufferAttribute(this.spanData, 4));
     }
     geometry.setIndex(new Uint32BufferAttribute(this.indices, 1));
     geometry.computeBoundingSphere();

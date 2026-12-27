@@ -3,7 +3,8 @@
  * `InstancedMesh`, donc un appel de dessin par passe (scène, ombre du soleil; les maillages
  * instanciés ne portent pas l'ombre de la lampe). Où ils sont: `simulation/foule/` (fonction pure
  * de l'heure, la même chez l'hôte et l'invité). Ici: l'heure lissée d'une image à l'autre, le pas
- * de côté devant les personnages (`evitement.ts`), la pose et les teintes de chaque instance.
+ * de côté devant les personnages (`evitement.ts`), la pose et les teintes de chaque instance. Les
+ * clients assis aux terrasses (`simulation/foule/terrasses.ts`) sont des instances comme les autres.
  *
  * Un lieu sans `foule.json` ne crée pas cette couche: aucun programme, aucun appel, aucun coût.
  * Rien n'est alloué par image.
@@ -25,6 +26,7 @@ import {
   type CrowdRect,
   type CrowdWalker,
 } from '../../simulation/foule';
+import { prepareTerraces, terraceGuests, type TerracePlan } from '../../simulation/foule/terrasses';
 import { MINUTES_PER_DAY } from '../../simulation/noyau/constantes';
 import type { InkKit } from '../encre';
 import { approach, crowdSpacing, sidestep, SidestepMemory, type CrowdObstacle } from './evitement';
@@ -52,6 +54,7 @@ export class CrowdLayer {
   readonly mesh: InstancedMesh;
   readonly stats: CrowdStats = { shown: 0, triangles: 0 };
   private plan: CrowdPlan | null = null;
+  private terraces: TerracePlan | null = null;
   private readonly walkers: CrowdWalker[] = [];
   /** Passants gardés (indices dans `walkers`, du plus proche au plus loin) et leur distance. */
   private readonly order: Int32Array;
@@ -184,12 +187,28 @@ export class CrowdLayer {
   }
 
   /**
+   * Un joueur ou un habitant a pris cette chaise (la simulation ne lit pas la foule, ADR 0026: rien
+   * ne la lui refuse): le client la lui laisse plutôt que de s'asseoir dans son corps.
+   */
+  private seatTaken(w: CrowdWalker, count: number): boolean {
+    for (let i = 0; i < count; i++) {
+      const o = this.obstacles[i];
+      if (o !== undefined && Math.hypot(o.x - w.x, o.y - w.y) < this.look.sit.yield) return true;
+    }
+    return false;
+  }
+
+  /**
    * Une image: les passants de la vue à l'heure de `world` (lissée), écartés des personnages
    * affichés (`players`: pieds des deux joueurs, `null` s'ils ne sont pas posés).
    */
   update(dt: number, world: ReadonlyWorld, view: CrowdView, players: readonly Point[]): void {
     if (this.plan?.seed !== world.seed) {
       this.plan = prepareCrowd(this.place, world.seed, this.content.settings.clock.secondsPerHour);
+      this.terraces =
+        this.plan === null
+          ? null
+          : prepareTerraces(this.plan, this.place.map, this.place.crowdSolids, this.content.props);
     }
     const plan = this.plan;
     if (plan === null) return;
@@ -202,7 +221,10 @@ export class CrowdLayer {
     rect.maxY = view.y + reach;
     // Plus de passants que le plafond dans le rectangle (vue zoomée en arrière): on garde les plus
     // proches du milieu de la vue, jamais un couloir entier coupé par l'ordre de la recherche.
-    const found = crowdAtTime(plan, time, rect, this.walkers, this.look.gatherLimit);
+    const limit = this.look.gatherLimit;
+    let found = crowdAtTime(plan, time, rect, this.walkers, limit);
+    if (this.terraces !== null)
+      found = terraceGuests(this.terraces, time, rect, this.walkers, found, limit);
     const count = this.nearest(found, view, this.mesh.instanceMatrix.count);
     const obstacles = this.gather(world, players);
     const matrices = this.mesh.instanceMatrix.array;
@@ -211,9 +233,12 @@ export class CrowdLayer {
     const avoid = this.look.avoid;
     const build = this.look.build;
     const palette = this.palette;
+    let shown = 0;
     for (let i = 0; i < count; i++) {
       const w = this.walkers[this.order[i] ?? 0];
       if (w === undefined) continue;
+      const sitting = w.sitting ?? 0;
+      if (sitting > 0 && this.seatTaken(w, obstacles)) continue;
       // Qui attend à sa place (arrêt, vitrine) ne bouge pas: les autres s'écartent de lui.
       const spacing =
         (w.moving ?? 1) > 0
@@ -231,7 +256,7 @@ export class CrowdLayer {
       // Matrice colonne par colonne: rotation de `yaw` autour de y, corpulence, place au sol.
       const c = Math.cos(w.yaw);
       const s = Math.sin(w.yaw);
-      const m = i * 16;
+      const m = shown * 16;
       matrices[m] = c * wide;
       matrices[m + 1] = 0;
       matrices[m + 2] = -s * wide;
@@ -248,24 +273,25 @@ export class CrowdLayer {
       matrices[m + 13] = this.heightAt(x, y);
       matrices[m + 14] = y;
       matrices[m + 15] = 1;
-      const k = i * 4;
+      const k = shown * 4;
       steps[k] = w.cycle;
       // Ampleur du pas: 0 devant une vitrine ou à l'arrêt du tram, le pied d'appui au sol.
       steps[k + 1] = w.moving ?? 1;
       steps[k + 2] = ((shape >>> 16) & 255) / 256 < this.look.hatShare ? 1 : 0;
-      steps[k + 3] = 0;
+      steps[k + 3] = sitting;
       looks[k] = palette.coats[w.look % palette.coats.length] ?? 0;
       looks[k + 1] = palette.legs[(w.look >>> 8) % palette.legs.length] ?? 0;
       looks[k + 2] = palette.hats[(w.look >>> 16) % palette.hats.length] ?? 0;
       looks[k + 3] = palette.skins[(w.look >>> 24) % palette.skins.length] ?? 0;
+      shown++;
     }
     this.memory.swap();
-    this.mesh.count = count;
+    this.mesh.count = shown;
     this.mesh.instanceMatrix.needsUpdate = true;
     this.steps.needsUpdate = true;
     this.looks.needsUpdate = true;
-    this.stats.shown = count;
-    this.stats.triangles = count * this.triangles;
+    this.stats.shown = shown;
+    this.stats.triangles = shown * this.triangles;
   }
 
   dispose(): void {

@@ -1,0 +1,32 @@
+{
+  "id": "primeurs",
+  "nom": "Primeurs et épicerie",
+  "enseigne": "PRIMEURS",
+  "frequence": 1,
+  "indices": ["caisse-de-legumes"],
+  "couleurs": {
+    "bois": "#6B8248",
+    "lettres": "#F6EBC8",
+    "fond": "#4A412C"
+  },
+  "store": ["#7E9A55", "#F1E8CC"],
+  "porte": "droite",
+  "etageres": [
+    {
+      "motif": "cagette",
+      "nombre": 3,
+      "couleurs": ["#D9713C", "#7FA04A", "#D9B23C"]
+    },
+    {
+      "motif": "cagette",
+      "nombre": 3,
+      "couleurs": ["#B9503C", "#94AE5A", "#C98A3E"]
+    },
+    {
+      "motif": "bocal",
+      "nombre": 6,
+      "couleurs": ["#C96F3A", "#8FA650", "#D9A84A"]
+    }
+  ],
+  "pourquoi": "Cagettes penchées vers la rue, bocaux au-dessus. Va avec les cagettes que l'épicier sort sur le trottoir."
+}

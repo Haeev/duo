@@ -96,6 +96,8 @@ export interface CrowdWalker {
    * freinant. Absente: 1.
    */
   moving?: number;
+  /** Client de terrasse (`terrasses.ts`): 0 debout, 1 assis. Absent: un passant, debout. */
+  sitting?: number;
   /** Hachage d'apparence (silhouette, teintes, accessoires), le même sur les deux machines. */
   look: number;
 }
@@ -129,18 +131,18 @@ export function textHash(text: string): number {
   return h >>> 0;
 }
 
-function combine(a: number, b: number): number {
+export function combine(a: number, b: number): number {
   return mixHash((a ^ Math.imul(b | 0, 0x9e3779b1)) + 0x6d2b79f5);
 }
 
 /** Rang `j` de la suite de Weyl du nombre d'or, décalée de `offset`: de 0 à 1, bien étalée. */
-function weyl(j: number, offset: number): number {
+export function weyl(j: number, offset: number): number {
   const v = j * 0.6180339887498949 + offset;
   return v - Math.floor(v);
 }
 
 /** Part de 0 à 1 (1 exclu) tirée d'un hachage. */
-function unit(h: number): number {
+export function unit(h: number): number {
   return h / 4294967296;
 }
 
@@ -279,7 +281,7 @@ export function prepareCrowd(
   return { place: place.def.id, seed, cap: crowd.cap, secondsPerMinute, corridors, settings };
 }
 
-function smooth(t: number): number {
+export function smooth(t: number): number {
   const c = Math.min(1, Math.max(0, t));
   return c * c * (3 - 2 * c);
 }
@@ -329,7 +331,7 @@ function axisAt(corridor: CrowdCorridor, s: number, blend: number, out: CrowdWal
   out.fy = dy / norm;
 }
 
-function freshWalker(): CrowdWalker {
+export function freshWalker(): CrowdWalker {
   return {
     id: 0,
     corridor: 0,
@@ -349,6 +351,7 @@ function freshWalker(): CrowdWalker {
     speed: 0,
     cycle: 0,
     moving: 1,
+    sitting: 0,
     look: 0,
   };
 }
@@ -449,6 +452,7 @@ export function crowdAtTime(
         const stride = walked / s.stride + unit(mixHash(own + 4));
         walker.cycle = stride - Math.floor(stride);
         walker.moving = 1;
+        walker.sitting = 0;
         walker.look = mixHash(own + 5);
         count++;
       }
@@ -724,6 +728,7 @@ function laneWalkers(
         if (endStop !== null) gap = Math.min(gap, total - walked);
         walker.moving = 0.25 + 0.75 * smooth(gap / walk.easeSteps);
       }
+      walker.sitting = 0;
       walker.look = mixHash(own + 5);
       count++;
     }
