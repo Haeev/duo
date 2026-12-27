@@ -42,5 +42,9 @@
       "item": "soupe-de-legumes",
       "count": 2
     }
+  },
+  "service": {
+    "hint": "un bol qui fume",
+    "garnish": "croûtons"
   }
 }

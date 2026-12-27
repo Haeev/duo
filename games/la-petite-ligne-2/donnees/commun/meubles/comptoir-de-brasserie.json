@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "comptoir-de-brasserie",
+  "name": "Comptoir de la brasserie",
+  "model": "comptoir-cafe",
+  "pourquoi": "Le zinc de la Brasserie du Terminus: Léonce se tient derrière, on lui parle par-dessus, hors du coup de feu comme avant.",
+  "size": { "w": 1, "h": 1 },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "top": 1.0,
+  "bricks": [{ "brick": "desk" }],
+  "placement": {
+    "family": "comptoir",
+    "rooms": ["salle-commune"],
+    "tabletop": { "width": 0.92, "depth": 0.62, "shift": -0.11 }
+  }
+}

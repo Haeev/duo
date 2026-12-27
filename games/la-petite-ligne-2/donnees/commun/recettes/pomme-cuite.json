@@ -14,5 +14,9 @@
     "count": 1
   },
   "seconds": 2,
-  "known": "start"
+  "known": "start",
+  "service": {
+    "hint": "un dessert chaud",
+    "garnish": "miel"
+  }
 }

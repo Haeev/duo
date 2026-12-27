@@ -41,5 +41,9 @@
   },
   "learn": {
     "book": "livre-de-cuisine"
+  },
+  "service": {
+    "hint": "un plat au four",
+    "garnish": "muscade"
   }
 }

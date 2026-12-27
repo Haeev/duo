@@ -18,6 +18,7 @@ import type { SceneDef } from '../../donnees/schemas/scene';
 import { firstBuyKey, shopFacts, soldKey } from '../commerces/faits';
 import { checkAgreementTags } from '../dialogues/accords';
 import { housingFacts } from '../logement/faits';
+import { serviceFacts, SERVICE_FACT_HEAD } from '../service/faits';
 import { playerFactKey } from '../regles/memoire';
 import { isStoryCondition } from './conditions';
 import { decisionKey, previousDecisionKey } from './decisions';
@@ -102,6 +103,8 @@ export function collectFacts(content: Content): Map<string, FactValues> {
       for (const [key, values] of housingFacts(place.def.id, def)) add(key, values);
     for (const shop of Object.values(place.shops))
       for (const [key, values] of shopFacts(content, shop)) add(key, values);
+    for (const def of Object.values(place.services))
+      for (const [key, values] of serviceFacts(def)) add(key, values);
     for (const line of Object.values(place.quests))
       for (const chapter of line.chapters)
         for (const step of chapter.steps) {
@@ -126,6 +129,7 @@ function checkedHeads(content: Content): Set<string> {
   heads.add(decisionKey('x').split('.')[0] ?? '');
   heads.add(firstBuyKey('x').split('.')[0] ?? '');
   heads.add(soldKey('x', 'y').split('.')[0] ?? '');
+  heads.add(SERVICE_FACT_HEAD);
   return heads;
 }
 
@@ -407,6 +411,9 @@ function checkQuest(env: Env, line: QuestLineDef): void {
   const seen = new Set<string>();
   const earlier = new Set<string>();
   for (const chapter of line.chapters) {
+    for (const { text, done } of chapter.checklist ?? [])
+      if (done !== null)
+        checkConditions(env, done, `${at}, acte ${chapter.id}, ligne « ${text} »`, null);
     const ids = chapter.steps.map((s) => s.id);
     // Ouverture simulée: une étape jamais ouverte est une étape sans issue.
     const opened = new Set<string>();

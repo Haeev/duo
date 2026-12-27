@@ -31,5 +31,9 @@
   ],
   "learn": {
     "trial": true
+  },
+  "service": {
+    "hint": "une assiette froide",
+    "garnish": "gros sel"
   }
 }

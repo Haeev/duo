@@ -14,6 +14,7 @@ import { HARVEST_BRICKS } from '../outils/briques';
 import { COOK_BRICKS } from '../cuisine/briques';
 import { CRAFT_BRICKS } from '../fabrication/briques';
 import { PERFORM_BRICKS } from '../musique/briques';
+import { SERVICE_BRICKS } from '../service/briques';
 import { SKITTLES_BRICKS } from '../quilles/briques';
 import { sitBehaviour } from './asseoir';
 import { gatherBehaviour } from './cueillir';
@@ -64,6 +65,7 @@ export const BRICK_BEHAVIOURS: BrickRegistry = {
   ...CRAFT_BRICKS,
   ...PERFORM_BRICKS,
   ...SKITTLES_BRICKS,
+  ...SERVICE_BRICKS,
   ...STREET_BRICKS,
 };
 

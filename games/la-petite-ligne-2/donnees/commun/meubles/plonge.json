@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "plonge",
+  "name": "Plonge",
+  "model": "sink-stone",
+  "pourquoi": "L'évier de pierre où la cuisine lave les assiettes du service: sans assiette propre, rien ne se dresse (Midi pile).",
+  "size": { "w": 1, "h": 1 },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": { "family": "plan-de-travail" }
+}

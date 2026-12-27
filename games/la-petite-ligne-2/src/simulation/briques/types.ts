@@ -74,7 +74,8 @@ export interface EntityBehaviour {
 }
 
 export type AimKind = 'prop' | 'ground' | 'villager' | 'vehicle';
-export type ActionId = BrickId | 'pickup' | 'talk' | 'vehicle';
+/** `service`: ce qu'offre un meuble au poste de ce joueur pendant un service (`simulation/service/`). */
+export type ActionId = BrickId | 'pickup' | 'talk' | 'vehicle' | 'service';
 
 /** La cible de la touche d'action d'un joueur et ce que fera l'appui. */
 export interface Aim {

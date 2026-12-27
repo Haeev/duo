@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "crochet-a-tabliers-cuisine",
+  "name": "Crochet à tabliers de la cuisine",
+  "model": "coat-rack",
+  "pourquoi": "Les tabliers et les casquettes du poste « cuisine », à portée du passe-plat: on y prend son poste avant le coup de feu et on y échange les casquettes à mi-service (Midi pile).",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "apron",
+      "service": "midi-pile",
+      "post": "cuisine"
+    }
+  ],
+  "placement": {
+    "family": "mural",
+    "extent": 0.95
+  }
+}

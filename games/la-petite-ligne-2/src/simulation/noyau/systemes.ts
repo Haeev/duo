@@ -31,6 +31,7 @@ import { orderSystem } from '../commandes/index';
 import { requestSystem } from '../demandes/index';
 import { assistSystem } from '../aide/index';
 import { skittlesSystem } from '../quilles/index';
+import { serviceSystem } from '../service/index';
 import { raceSystem } from '../courses/index';
 import { streetSystem } from '../rue/index';
 import type { Intent, StepInput } from './entrees';
@@ -108,6 +109,8 @@ export const SYSTEMS: readonly GameSystem[] = [
   assistSystem,
   musicSystem,
   skittlesSystem,
+  // Service de restaurant: après les briques (la touche d'action y mène) et les besoins.
+  serviceSystem,
   // Briques de la rue: fin des attentes et heure qui file quand les deux attendent.
   streetSystem,
   // Après les quêtes et les scènes: elle lit la scène du pas pour ne pas déranger un habitant.

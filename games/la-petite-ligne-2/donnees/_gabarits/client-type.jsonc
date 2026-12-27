@@ -1,0 +1,24 @@
+// GABARIT: un type de client d'un service de restaurant (Midi pile).
+// Créer: copier ce fichier, sans ses commentaires, dans lieux/<lieu>/clients/<id>.json
+// Schéma: src/donnees/schemas/service.ts; moteur et recette: src/simulation/service/README.md
+// Huit champs suffisent: il paraît au prochain service dont le niveau l'admet, sans une ligne de code.
+{
+  "schema": 1,
+  "id": "exemple-client",
+  // Comme la salle le désigne, avec son article: « un poisson, sans citron, pour le notaire ».
+  // Deux types d'un même niveau ne portent jamais le même nom.
+  "name": "le notaire",
+  // Secondes réelles avant de perdre patience, à chaque attente (commander, être servi): 30 à 60.
+  "patience": 45,
+  // Ce qu'il dit quand l'attente se fait sentir (110 caractères au plus).
+  "tic": "Je note l'heure. Je ne dis rien. Je la note.",
+  // Recettes marquées "service" qu'il commande plus souvent et paie mieux, et celles qu'il ne
+  // commande jamais.
+  "likes": [],
+  "dislikes": [],
+  // Répliques d'arrivée et de départ (une fois servi).
+  "arrival": "Une table, je vous prie. Avec vue sur la sortie.",
+  "departure": "Conforme. Je laisse un pourboire également conforme.",
+  // Son apparence (mêmes pièces qu'un habitant), ou null: composée d'office d'après son identifiant.
+  "look": null,
+}

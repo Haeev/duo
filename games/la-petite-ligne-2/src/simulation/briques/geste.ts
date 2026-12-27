@@ -4,6 +4,7 @@
  */
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
+import { serviceGesture } from '../service/offres';
 import { SIM_HZ } from '../noyau/constantes';
 import type { Intent } from '../noyau/entrees';
 import { findProp } from '../noyau/obstacles';
@@ -21,6 +22,7 @@ export function gestureOf(
 ): GestureSpec | null {
   if (kind === 'ground') return ENTITY_BEHAVIOURS.pickup.gesture?.(look, player, id) ?? null;
   if (kind === 'villager') return ENTITY_BEHAVIOURS.talk.gesture?.(look, player, id) ?? null;
+  if (action === 'service') return serviceGesture(look, player, id);
   if (kind === 'vehicle' || action === 'pickup' || action === 'talk' || action === 'vehicle')
     return null;
   const placeContent = look.content.places[look.world.common.place];

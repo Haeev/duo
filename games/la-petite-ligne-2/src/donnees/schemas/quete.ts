@@ -167,6 +167,22 @@ export const QuestLineSchema = v.strictObject({
       v.strictObject({
         id: IdSchema,
         title: LabelSchema,
+        /**
+         * Liste à cocher de l'acte, montrée au carnet tant qu'il dure: une ligne par chose à réunir
+         * (les quatre visas). `done`: ce qui la coche, `null` tant que rien dans le jeu ne le peut.
+         */
+        checklist: v.exactOptional(
+          v.pipe(
+            v.array(
+              v.strictObject({
+                text: LabelSchema,
+                done: v.nullable(v.pipe(v.array(StepConditionSchema), v.minLength(1))),
+              }),
+            ),
+            v.minLength(1),
+            v.maxLength(8),
+          ),
+        ),
         steps: v.pipe(v.array(QuestStepSchema), v.minLength(1)),
       }),
     ),

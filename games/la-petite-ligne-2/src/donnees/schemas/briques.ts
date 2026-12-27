@@ -16,6 +16,7 @@ import { HARVEST_BRICK_SCHEMAS } from './recolte-briques';
 import { SHELTER_BRICK_SCHEMAS } from './elevage';
 import { STREET_BRICK_SCHEMAS } from './rue-briques';
 import { CRAFT_SERVICES, CRAFT_STATIONS } from './plan';
+import { PostSchema } from './service';
 
 export const TOOL_KINDS = ['axe', 'spade', 'can', 'rod', 'net', 'hammer', 'camera'] as const;
 export const ToolKindSchema = v.picklist(TOOL_KINDS);
@@ -151,6 +152,11 @@ export const BRICK_SCHEMAS = [
    * (`simulation/quilles/`). `game`: la fiche `jeux/<id>.json` du lieu, qui décrit tout le reste.
    */
   v.strictObject({ brick: v.literal('skittles'), game: IdSchema }),
+  /**
+   * Crochet à tabliers d'un service de restaurant (`services/<id>.json` du lieu): on y prend le
+   * poste `post`; pendant le service, on y échange les casquettes (`simulation/service/`).
+   */
+  v.strictObject({ brick: v.literal('apron'), service: IdSchema, post: PostSchema }),
   /**
    * Chantier d'une pièce de logement: l'objet visible (une ardoise de devis) devant lequel on
    * apporte, paie et travaille. La pièce est celle qui le nomme (`site` de la pièce, dans

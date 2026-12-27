@@ -17,5 +17,9 @@
   "known": "learned",
   "learn": {
     "book": "livre-de-cuisine"
+  },
+  "service": {
+    "hint": "des patates dorées",
+    "garnish": "ail"
   }
 }

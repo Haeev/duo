@@ -63,6 +63,12 @@ import {
   type CafeGameDef,
   type CafeLinesDef,
 } from './schemas/jeu-de-cafe';
+import {
+  ClientTypeSchema,
+  ServiceSchema,
+  type ClientTypeDef,
+  type ServiceDef,
+} from './schemas/service';
 import { SpeciesSchema, type SpeciesDef } from './schemas/elevage';
 import { SettingsSchema, type Settings } from './schemas/reglages';
 import { BagsFileSchema, type BagsFile } from './schemas/sacs';
@@ -110,6 +116,9 @@ export interface PlaceContent {
   /** Jeux de café du lieu (`jeux/<id>.json`: les quilles) et leurs répliques (`jeux/repliques/`). */
   readonly games: ById<CafeGameDef>;
   readonly gameLines: ById<CafeLinesDef>;
+  /** Services de restaurant du lieu (`services/<id>.json`) et types de clients (`clients/<id>.json`). */
+  readonly services: ById<ServiceDef>;
+  readonly clients: ById<ClientTypeDef>;
   /**
    * Commande de la semaine et courrier (`commande.json`, `commandes/`, `lettres/`), `null` si le
    * lieu n'a pas de guichet (`simulation/commandes/`).
@@ -280,6 +289,8 @@ export function loadContent(files: Files): Content {
     const races = parseFolder(RailRaceSchema, files, `${base}/courses`, problems);
     const games = parseFolder(CafeGameSchema, files, `${base}/jeux`, problems);
     const gameLines = parseFolder(CafeLinesSchema, files, `${base}/jeux/repliques`, problems);
+    const services = parseFolder(ServiceSchema, files, `${base}/services`, problems);
+    const clients = parseFolder(ClientTypeSchema, files, `${base}/clients`, problems);
     const deskPath = `${base}/commande.json`;
     const desk = deskPath in files ? parse(OrderDeskSchema, files, deskPath, problems) : null;
     const tables = Object.values(
@@ -337,6 +348,8 @@ export function loadContent(files: Files): Content {
       races,
       games,
       gameLines,
+      services,
+      clients,
       orders: desk === null ? null : { desk, tables, letters },
       requests: requestSettings === null ? null : { settings: requestSettings, list: requestList },
       crowd,

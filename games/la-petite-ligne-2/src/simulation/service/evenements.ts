@@ -1,0 +1,75 @@
+/**
+ * Événements d'un service: les deux machines les reçoivent tous (sons, annonces). L'interface ne
+ * montre à chacun que ce qui regarde son poste; ce qu'un poste voit se lit par `serviceView`.
+ */
+import * as v from 'valibot';
+import { CentsSchema, IdSchema, IntSchema, PlayerIndexSchema } from '../../donnees/schemas/communs';
+import { PostSchema } from '../../donnees/schemas/service';
+
+const Count = v.pipe(IntSchema, v.minValue(0), v.maxValue(99));
+const Ticket = v.pipe(IntSchema, v.minValue(1), v.maxValue(99));
+
+export const SHOUTS = ['start', 'order', 'ready', 'half', 'end'] as const;
+
+export const SERVICE_EVENTS = [
+  /** Un tablier pris (`post`) ou rendu (`null`) avant l'ouverture: l'autre peut prendre le sien. */
+  v.strictObject({
+    type: v.literal('service_apron'),
+    service: IdSchema,
+    player: PlayerIndexSchema,
+    post: v.nullable(PostSchema),
+  }),
+  /** Les deux tabliers sont pris: le service commence. */
+  v.strictObject({ type: v.literal('service_opened'), service: IdSchema }),
+  /** Le patron crie: `line`, l'indice de la réplique dans la liste de ce moment. */
+  v.strictObject({
+    type: v.literal('service_shout'),
+    service: IdSchema,
+    moment: v.picklist(SHOUTS),
+    line: v.pipe(IntSchema, v.minValue(0), v.maxValue(5)),
+  }),
+  /** Un client s'assoit, appelle, ou s'en va sans manger (la salle seule le voit). */
+  v.strictObject({
+    type: v.literal('service_client'),
+    what: v.picklist(['seated', 'calls', 'lost', 'leaves']),
+    client: Ticket,
+    kind: IdSchema,
+    table: Ticket,
+  }),
+  /** Un ticket part en cuisine. */
+  v.strictObject({ type: v.literal('service_ticket'), ticket: Ticket }),
+  /** « Ticket 5 prêt ! »: une assiette au passe-plat (cloche). */
+  v.strictObject({ type: v.literal('service_ready'), ticket: Ticket }),
+  /** Une table servie; `verdict`: ce que le client en dit. */
+  v.strictObject({
+    type: v.literal('service_served'),
+    ticket: Ticket,
+    table: Ticket,
+    tip: CentsSchema,
+    verdict: v.picklist(['good', 'garnish', 'cold']),
+  }),
+  /** L'assiette d'un autre: elle reste en main. */
+  v.strictObject({ type: v.literal('service_wrong'), ticket: Ticket, table: Ticket }),
+  /** Échange demandé, annulé (délai passé ou demande reprise), fait. */
+  v.strictObject({
+    type: v.literal('service_swap'),
+    what: v.picklist(['asked', 'cancelled', 'done']),
+    by: PlayerIndexSchema,
+  }),
+  /**
+   * Fin: pourboires comptés et partagés (`shares`). `finished`: mené jusqu'à la fermeture; sinon
+   * un joueur est sorti, ce qui est gagné reste gagné. `record`: meilleurs pourboires du duo.
+   */
+  v.strictObject({
+    type: v.literal('service_ended'),
+    service: IdSchema,
+    finished: v.boolean(),
+    served: Count,
+    lost: Count,
+    expected: Count,
+    tips: CentsSchema,
+    bonus: CentsSchema,
+    shares: v.tuple([CentsSchema, CentsSchema]),
+    record: v.boolean(),
+  }),
+] as const;

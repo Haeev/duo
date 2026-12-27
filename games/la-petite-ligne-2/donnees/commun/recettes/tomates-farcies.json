@@ -42,5 +42,9 @@
       "item": "tomates-farcies",
       "count": 2
     }
+  },
+  "service": {
+    "hint": "deux légumes farcis",
+    "garnish": "persil"
   }
 }

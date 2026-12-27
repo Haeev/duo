@@ -19,6 +19,7 @@ const DOING: readonly BrickId[] = [
   'gather',
   'perform',
   'skittles',
+  'apron',
   'repair',
   'relieve',
 ];

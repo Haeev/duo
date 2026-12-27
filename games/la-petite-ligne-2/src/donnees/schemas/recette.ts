@@ -32,6 +32,28 @@ export const CookStepSchema = v.strictObject({
 });
 export type CookStep = v.InferOutput<typeof CookStepSchema>;
 
+/**
+ * Version « service » d'un plat (`simulation/service/`): la recette marquée paraît à l'ardoise
+ * d'un restaurant. Son geste est l'une de ses étapes, raccourcie à 3 à 6 s par le moteur.
+ */
+export const DishServiceSchema = v.strictObject({
+  /** Ce que la salle retient du plat, sans son nom: « un poisson », « un bol fumant ». */
+  hint: LabelSchema,
+  /** Garniture ajoutée au plan de travail, sauf si le ticket dit « sans »: « citron ». */
+  garnish: LabelSchema,
+  /**
+   * Geste joué en cuisine. Absent: la première étape de la recette qui se fait à ce poste (cuire
+   * au feu, sinon couper), ou une cuisson pour une recette sans étapes.
+   */
+  gesture: v.exactOptional(v.picklist(COOK_STEP_KINDS)),
+  /**
+   * Plat du chef: absent du livre de recettes tant que le duo ne l'a pas appris (sinon une silhouette
+   * qu'on ne peut pas encore obtenir y paraîtrait).
+   */
+  chef: v.exactOptional(v.literal(true)),
+});
+export type DishServiceDef = v.InferOutput<typeof DishServiceSchema>;
+
 const Steps = v.pipe(v.array(CookStepSchema), v.minLength(1), v.maxLength(6));
 
 export const RecipeSchema = v.strictObject({
@@ -63,5 +85,7 @@ export const RecipeSchema = v.strictObject({
   ),
   /** Seconde part d'un repas à deux, sur un autre poste de la même cuisine. */
   second: v.exactOptional(v.strictObject({ station: StationSchema, inputs: Inputs, steps: Steps })),
+  /** Marquée: elle peut paraître à l'ardoise d'un service de restaurant. */
+  service: v.exactOptional(DishServiceSchema),
 });
 export type RecipeDef = v.InferOutput<typeof RecipeSchema>;

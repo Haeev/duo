@@ -35,5 +35,9 @@
       "item": "omelette",
       "count": 2
     }
+  },
+  "service": {
+    "hint": "des œufs battus",
+    "garnish": "ciboulette"
   }
 }

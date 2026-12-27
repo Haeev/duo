@@ -11,6 +11,7 @@ import { doorstepOf } from '../habitants/planning';
 import { indoorsOf } from '../habitants/rentrer';
 import { doorChain } from '../lieux/traversee';
 import { formatEuros } from '../sac/argent';
+import { evaluateStepAll } from './conditions';
 import { choiceOf, decisionState } from './decisions';
 import { sceneSeenOn } from './faits';
 import { activeSteps, currentChapter, findQuest } from './moteur';
@@ -24,6 +25,12 @@ export interface JournalStep {
   /** Texte accordé pour le joueur qui lit. */
   readonly objective: string;
   readonly together: boolean;
+}
+
+/** Une ligne de la liste à cocher de l'acte (un visa obtenu ou à obtenir). */
+export interface ChecklistLine {
+  readonly text: string;
+  readonly done: boolean;
 }
 
 export interface JournalEntry {
@@ -44,6 +51,8 @@ export interface JournalEntry {
    * carnet; absent: suite seule.
    */
   readonly saga?: { readonly id: string; readonly title: string; readonly act: number };
+  /** Liste à cocher de l'acte en cours (du dernier acte, une fois la suite finie); absente: aucune. */
+  readonly checklist?: readonly ChecklistLine[];
 }
 
 const KIND_ORDER: Readonly<Record<QuestLineDef['kind'], number>> = { main: 0, side: 1, errand: 2 };
@@ -132,6 +141,20 @@ export function objectiveText(
   return text;
 }
 
+function checklistOf(
+  world: ReadonlyWorld,
+  content: Content,
+  line: QuestLineDef,
+  passed: readonly string[],
+): readonly ChecklistLine[] | null {
+  const chapter = currentChapter(line, passed) ?? line.chapters.at(-1);
+  if (chapter?.checklist === undefined) return null;
+  return chapter.checklist.map(({ text, done }) => ({
+    text,
+    done: done !== null && evaluateStepAll({ world, content, actor: null }, done),
+  }));
+}
+
 /** Le carnet du joueur: suites ouvertes, la principale d'abord, les finies à la fin. */
 export function journal(
   world: ReadonlyWorld,
@@ -145,6 +168,7 @@ export function journal(
     if (found === null) continue;
     const { line, place } = found;
     const passed = state.passed ?? [];
+    const checklist = checklistOf(world, content, line, passed);
     out.push({
       quest,
       place,
@@ -163,6 +187,7 @@ export function journal(
       total: line.chapters.reduce((n, c) => n + c.steps.length, 0),
       tracked: tracked === quest,
       ...(line.saga === undefined ? {} : { saga: line.saga }),
+      ...(checklist === null ? {} : { checklist }),
     });
   }
   return out.sort(

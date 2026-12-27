@@ -67,10 +67,12 @@ export function initialBrickStates(bricks: readonly Brick[]): BrickStates {
       case 'worksite':
       case 'barrier':
       case 'skittles':
+      case 'apron':
       case 'read':
       case 'listen':
       case 'browse':
-        // Sans mémoire dans le meuble (une partie de quilles vit à côté du monde).
+        // Sans mémoire dans le meuble (une partie de quilles vit à côté du monde, un service
+        // dans l'état du lieu).
         break;
       case 'wait':
         states.wait = [null, null];

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "sandre-meuniere",
+  "name": "Sandre meunière",
+  "family": "food",
+  "stack": 3,
+  "food": {
+    "hunger": 55
+  },
+  "tool": null
+}

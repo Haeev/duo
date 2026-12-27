@@ -31,6 +31,7 @@ import { validateHousings } from '../simulation/logement/valider';
 import { validatePassages } from '../simulation/lieux/valider';
 import { checkPlans } from '../simulation/fabrication/valider';
 import { validateMusic } from '../simulation/musique/valider';
+import { validateServices } from '../simulation/service/valider';
 import { validateStreet } from '../simulation/rue/valider';
 import { validateOrders } from '../simulation/commandes/valider';
 import { validateRequests } from '../simulation/demandes/valider';
@@ -887,5 +888,6 @@ export function validateContent(content: Content): string[] {
   problems.push(...validatePassages(content));
   problems.push(...validateMusic(content));
   problems.push(...validateStreet(content));
+  problems.push(...validateServices(content, { condition: checkCondition, effect: checkEffect }));
   return problems;
 }

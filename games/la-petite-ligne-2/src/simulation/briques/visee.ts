@@ -23,6 +23,7 @@ import {
   type ReadPlace,
 } from '../noyau/obstacles';
 import { CORE_TUNING } from '../noyau/reglages-noyau';
+import { serviceAim } from '../service/visee';
 import { eachVehicleAim } from '../vehicules/cible';
 import { riddenBy } from '../vehicules/places';
 import { postureOf } from './postures';
@@ -130,6 +131,10 @@ export function aimOf(
   const blockers = currentBlockers(content, world);
   if (placeContent === undefined || place === undefined || blockers === null) return null;
   if (postureOf(place, player) !== null || riddenBy(place, player) !== null) return null;
+
+  // En service, seuls les meubles de son poste se visent.
+  const serving = serviceAim(look, player);
+  if (serving !== undefined) return serving;
 
   const { x: px, y: py, facing } = actor.body;
   const reach = content.settings.reach.action;

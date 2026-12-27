@@ -1,0 +1,52 @@
+// GABARIT: un service de restaurant à deux postes, salle et cuisine (Midi pile).
+// Créer: copier ce fichier, sans ses commentaires, dans lieux/<lieu>/services/<id>.json
+// Schéma: src/donnees/schemas/service.ts; moteur et recette: src/simulation/service/README.md
+{
+  "schema": 1,
+  "id": "exemple-service",
+  "name": "Le service d'exemple",
+  // L'habitant qui crie les ordres et compte les pourboires.
+  "keeper": "cheffe-de-gare",
+  // L'intérieur où il se joue: en sortir l'interrompt.
+  "interior": "salle-d-exemple",
+  // Créneau en minutes du jour. Après "lastStart", on ne prend plus son tablier.
+  "from": 720,
+  "to": 840,
+  "lastStart": 750,
+  // Ce qui l'ouvre (conditions communes, toutes vraies). [] : ouvert dès le premier jour.
+  "when": [],
+  // Les meubles de l'intérieur, par leur identifiant dans la carte (posés par l'Atelier).
+  "room": {
+    // Dans l'ordre de leur numéro: la première est la table 1. "seat": la chaise de son client.
+    // Un niveau à 3 couverts ouvre les 3 premières: mets devant les plus proches du passe-plat.
+    "tables": [{ "table": "exemple-table", "seat": "exemple-chaise" }],
+    "pass": "exemple-passe-plat",
+    // Meubles à brique { "brick": "apron", "service": "<id>", "post": "salle" } (et "cuisine").
+    "hooks": { "salle": "exemple-crochet-salle", "cuisine": "exemple-crochet-cuisine" },
+    // Feux (un plat chacun), plans de travail (plats froids et garnitures), plonge.
+    "cook": ["exemple-feu"],
+    "prep": ["exemple-plan"],
+    "sink": "exemple-plonge",
+  },
+  // Plats toujours à l'ardoise, même inconnus du duo (recettes marquées "service"). Le reste de
+  // l'ardoise se tire parmi les plats marqués que le duo connaît.
+  "house": [],
+  // Niveaux (étoiles): le dernier dont "when" est vrai se joue; le premier est sans condition.
+  // "minPatience": seuls viennent les clients au moins aussi patients (s): 45, personne de
+  // difficile; 30, tout le monde. Il faut au moins autant de types admis que de couverts.
+  "levels": [{ "stars": 1, "when": [], "clients": 8, "covers": 1, "dishes": 2, "minPatience": 45 }],
+  // Pourboire d'une table servie (centimes), et petit bonus par tranche de clients sans attente.
+  "tip": { "min": 20, "max": 100 },
+  "calm": { "every": 5, "cents": 50 },
+  // Dons faits une seule fois, au premier service qui sert au moins "served" clients:
+  // { "id": "<nom>", "served": 6, "effects": [{ "type": "give_recipe", "recipe": "<id>" }] }
+  "rewards": [],
+  // Ce que crie le patron (110 caractères au plus).
+  "lines": {
+    "start": "On ouvre !",
+    "order": ["Une commande, une !"],
+    "ready": ["C'est prêt !"],
+    "half": "On change de poste !",
+    "end": "On ferme !",
+  },
+}

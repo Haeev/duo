@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "sandre-meuniere",
+  "name": "Sandre meunière",
+  "station": "kitchen",
+  "inputs": [
+    {
+      "item": "sandre",
+      "count": 1
+    },
+    {
+      "item": "farine",
+      "count": 1
+    }
+  ],
+  "output": {
+    "item": "sandre-meuniere",
+    "count": 1
+  },
+  "seconds": 18,
+  "known": "learned",
+  "steps": [
+    {
+      "kind": "chop",
+      "count": 4
+    },
+    {
+      "kind": "season",
+      "count": 3
+    },
+    {
+      "kind": "heat",
+      "count": 3
+    },
+    {
+      "kind": "plate",
+      "count": 4
+    }
+  ],
+  "service": {
+    "hint": "un poisson",
+    "garnish": "citron",
+    "chef": true
+  }
+}

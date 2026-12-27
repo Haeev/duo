@@ -1,0 +1,248 @@
+/**
+ * Ce que la touche d'action offre à un poste devant chaque meuble du service. Pur: l'hôte s'en
+ * sert pour agir, l'invité pour montrer la même bulle. Un poste ne vise que ses meubles: la
+ * cuisine ne se voit jamais offrir une table, la salle jamais un feu.
+ */
+import type { Content } from '../../donnees/charger';
+import type { PlayerIndex } from '../../donnees/schemas/communs';
+import type { ServiceDef } from '../../donnees/schemas/service';
+import type { ReadonlyWorld } from '../../etat/monde';
+import type { GestureSpec } from '../briques/types';
+import { dishStation, type DishStation } from './plats';
+import { serviceOf, tableOfObject, type ReadonlyService } from './lecture';
+import { SERVICE } from './reglages';
+
+export type OfferAct =
+  | 'swap'
+  | 'take-order'
+  | 'serve'
+  | 'bread'
+  | 'clear'
+  | 'set'
+  | 'pick-plate'
+  | 'drop-dirty'
+  | 'start-dish'
+  | 'plate-dish'
+  | 'garnish'
+  | 'mise'
+  | 'put-plate'
+  | 'wash';
+
+export interface Offer {
+  readonly act: OfferAct;
+  readonly object: string;
+  readonly verb: string;
+  /** Clé de texte de ce qui manque, `null`: l'appui agit. */
+  readonly refusal: string | null;
+  readonly table?: number;
+  readonly ticket?: number;
+}
+
+interface Look {
+  readonly content: Content;
+  readonly world: ReadonlyWorld;
+}
+
+/** Les meubles que ce poste peut viser, dans l'ordre de la fiche. */
+export function postObjects(def: ServiceDef, post: 'salle' | 'cuisine'): readonly string[] {
+  const { room } = def;
+  return post === 'salle'
+    ? [...room.tables.map((t) => t.table), room.pass, room.hooks.salle]
+    : [...room.cook, ...room.prep, room.sink, room.pass, room.hooks.cuisine];
+}
+
+/** Le plus ancien ticket à faire à ce genre de poste. */
+export function nextTicketFor(
+  content: Content,
+  state: ReadonlyService,
+  station: DishStation,
+): number | null {
+  const ticket = state.tickets.find((t) => {
+    const recipe = content.recipes[t.dish];
+    return t.state === 'todo' && recipe !== undefined && dishStation(recipe) === station;
+  });
+  return ticket?.id ?? null;
+}
+
+function hookOffer(state: ReadonlyService, player: PlayerIndex, object: string): Offer {
+  const mine = state.swap?.by === player;
+  return {
+    act: 'swap',
+    object,
+    verb: mine ? 'Garder ma casquette' : 'Passer ma casquette',
+    refusal: state.carry[player] === null ? null : 'service-hands-full',
+  };
+}
+
+function salleOffer(
+  state: ReadonlyService,
+  def: ServiceDef,
+  player: PlayerIndex,
+  object: string,
+): Offer | null {
+  const carry = state.carry[player];
+  if (object === def.room.pass) {
+    if (carry?.what === 'dirty')
+      return { act: 'drop-dirty', object, verb: 'Rendre la vaisselle', refusal: null };
+    const first = state.tickets.find((t) => t.state === 'pass');
+    if (first === undefined) return null;
+    return {
+      act: 'pick-plate',
+      object,
+      verb: `Prendre le ${String(first.id)}`,
+      refusal: carry === null ? null : 'service-hands-full',
+      ticket: first.id,
+    };
+  }
+  const table = tableOfObject(def, object);
+  if (table === null) return null;
+  const current = state.tables.find((t) => t.id === table);
+  if (current === undefined) return null;
+  const free = carry === null ? null : 'service-hands-full';
+  if (current.state === 'bare')
+    return { act: 'set', object, verb: 'Dresser la table', refusal: free, table };
+  if (current.state === 'dirty')
+    return { act: 'clear', object, verb: 'Débarrasser', refusal: free, table };
+  const client = state.clients.find((c) => c.table === table && c.state !== 'gone');
+  if (client === undefined) return null;
+  if (client.state === 'calling')
+    return { act: 'take-order', object, verb: 'Prendre la commande', refusal: free, table };
+  if (client.state === 'waiting' && carry?.what === 'plate')
+    return { act: 'serve', object, verb: 'Servir', refusal: null, table, ticket: carry.ticket };
+  if (client.state === 'waiting' && carry === null && !client.bread)
+    return { act: 'bread', object, verb: 'Poser du pain', refusal: null, table };
+  return null;
+}
+
+function cuisineOffer(
+  content: Content,
+  world: ReadonlyWorld,
+  state: ReadonlyService,
+  def: ServiceDef,
+  player: PlayerIndex,
+  object: string,
+): Offer | null {
+  const carry = state.carry[player];
+  const plate = carry?.what === 'plate' ? carry.ticket : null;
+  const { room } = def;
+  if (object === room.pass) {
+    if (plate === null) return null;
+    const waiting = state.tickets.filter((t) => t.state === 'pass').length;
+    return {
+      act: 'put-plate',
+      object,
+      verb: 'Poser au passe-plat',
+      refusal: waiting >= SERVICE.passCapacity ? 'service-pass-full' : null,
+      ticket: plate,
+    };
+  }
+  if (object === room.sink) {
+    if (state.plates.dirty === 0) return null;
+    return {
+      act: 'wash',
+      object,
+      verb: 'Laver une assiette',
+      refusal: carry === null ? null : 'service-hands-full',
+    };
+  }
+  const noPlate = state.plates.clean === 0 ? 'service-no-plate' : null;
+  if (room.cook.includes(object)) {
+    const on = state.tickets.find((t) => t.station === object && t.state === 'cooking');
+    if (on !== undefined)
+      return {
+        act: 'plate-dish',
+        object,
+        verb: `Dresser le ${String(on.id)}`,
+        refusal:
+          carry !== null
+            ? 'service-hands-full'
+            : world.tick < on.until
+              ? 'service-cooking'
+              : noPlate,
+        ticket: on.id,
+      };
+    const next = nextTicketFor(content, state, 'cook');
+    if (next === null) return null;
+    return {
+      act: 'start-dish',
+      object,
+      verb: `Cuire le ${String(next)}`,
+      refusal: carry === null ? null : 'service-hands-full',
+      ticket: next,
+    };
+  }
+  if (!room.prep.includes(object)) return null;
+  if (plate !== null) {
+    const ticket = state.tickets.find((t) => t.id === plate);
+    const recipe = ticket === undefined ? undefined : content.recipes[ticket.dish];
+    if (ticket === undefined || ticket.garnished) return null;
+    return {
+      act: 'garnish',
+      object,
+      verb: `Ajouter: ${recipe?.service?.garnish ?? ''}`,
+      refusal: state.garnishes > 0 ? null : 'service-no-garnish',
+      ticket: plate,
+    };
+  }
+  const next = nextTicketFor(content, state, 'prep');
+  if (next === null)
+    return state.garnishes >= SERVICE.garnish.max
+      ? null
+      : { act: 'mise', object, verb: 'Couper des garnitures', refusal: null };
+  return {
+    act: 'start-dish',
+    object,
+    verb: `Préparer le ${String(next)}`,
+    refusal: noPlate,
+    ticket: next,
+  };
+}
+
+/** Ce que ce joueur ferait devant ce meuble du service, `null`: rien. */
+export function offerAt(look: Look, player: PlayerIndex, object: string): Offer | null {
+  const found = serviceOf(look);
+  if (found?.state.phase !== 'open') return null;
+  const { state, def } = found;
+  const post = state.posts[player];
+  if (post === null || state.work[player] !== null) return null;
+  if (object === def.room.hooks[post]) return hookOffer(state, player, object);
+  return post === 'salle'
+    ? salleOffer(state, def, player, object)
+    : cuisineOffer(look.content, look.world, state, def, player, object);
+}
+
+const WORK_OF: Readonly<Partial<Record<OfferAct, keyof typeof SERVICE.work>>> = {
+  'take-order': 'order',
+  bread: 'bread',
+  clear: 'clear',
+  set: 'set',
+  garnish: 'garnish',
+  wash: 'wash',
+};
+
+/** Le geste que lancerait l'appui, pour la prédiction de l'invité; `null`: aucun, ou un mini-jeu. */
+export function serviceGesture(
+  look: Look,
+  player: PlayerIndex,
+  object: string,
+): GestureSpec | null {
+  const act = offerAt(look, player, object)?.act;
+  const kind = act === undefined ? undefined : WORK_OF[act];
+  return kind === undefined ? null : SERVICE.work[kind];
+}
+
+/**
+ * Ce qui attend ce poste en ce moment, où que soit le joueur: ce qui peut se faire tout de suite
+ * (le crochet à part). Vide: il n'a rien à faire. Lu par la mesure du rythme et par les robots.
+ */
+export function pendingOffers(look: Look, player: PlayerIndex): Offer[] {
+  const found = serviceOf(look);
+  const post = found?.state.posts[player] ?? null;
+  if (found === null || post === null) return [];
+  const out: Offer[] = [];
+  for (const object of postObjects(found.def, post)) {
+    const offer = offerAt(look, player, object);
+    if (offer !== null && offer.refusal === null && offer.act !== 'swap') out.push(offer);
+  }
+  return out;
+}

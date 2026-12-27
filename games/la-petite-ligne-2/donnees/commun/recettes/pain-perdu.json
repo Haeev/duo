@@ -32,5 +32,9 @@
       "kind": "plate",
       "count": 4
     }
-  ]
+  ],
+  "service": {
+    "hint": "du pain sucré",
+    "garnish": "cannelle"
+  }
 }

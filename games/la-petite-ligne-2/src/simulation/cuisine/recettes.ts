@@ -110,6 +110,7 @@ export function bookOf(
   return Object.values(content.recipes)
     .filter((recipe) => recipe.station !== 'workbench')
     .map((recipe) => ({ recipe, known: isKnown(world, recipe) }))
+    .filter(({ recipe, known }) => known || recipe.service?.chef !== true)
     .sort((a, b) => Number(b.known) - Number(a.known) || a.recipe.id.localeCompare(b.recipe.id));
 }
 

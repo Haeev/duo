@@ -27,4 +27,9 @@
   // Facultatif. Repas à deux: la seconde part, sur un autre poste de la même cuisine. "after" sur
   // une étape: elle attend l'étape n de la première part (faite trop tôt, un cran de moins).
   // "second": { "station": "kitchen", "inputs": [...], "steps": [{ "kind": "heat", "count": 2, "after": 0 }] },
+  // Facultatif. Plat de restaurant: cette seule ligne le fait paraître à l'ardoise d'un service
+  // (Midi pile, src/simulation/service/). "hint": ce qu'en dit la salle, sans le nommer; "garnish":
+  // la garniture que des clients refusent (« sans citron »). Son geste est l'une de ses "steps",
+  // ramenée à 3 à 6 s ("gesture" pour en imposer une). "chef": true, caché du livre tant qu'inconnu.
+  // "service": { "hint": "un dessert chaud", "garnish": "miel" },
 }
