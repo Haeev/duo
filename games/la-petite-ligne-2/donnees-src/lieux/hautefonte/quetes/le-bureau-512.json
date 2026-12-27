@@ -14,7 +14,7 @@
           "id": "arrivee",
           "objective": "Descends sur le quai de la voie 9 bis, avec ta moitié.",
           "target": {
-            "point": "tete-quais"
+            "point": "consigne"
           },
           "done": [
             {

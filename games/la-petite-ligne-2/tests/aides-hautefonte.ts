@@ -158,7 +158,7 @@ export function arrive(content: Content): Sim {
 export function throughArrival(content: Content, readers: readonly PlayerIndex[] = BOTH): Sim {
   const sim = arrive(content);
   read(sim, awaiting(sim), readers, 200);
-  walkTo(sim, readers[0] ?? 0, 'tete-quais', 3);
+  walkTo(sim, readers[0] ?? 0, 'consigne', 2);
   read(sim, () => passed(sim.world).includes('arrivee'), readers);
   return sim;
 }

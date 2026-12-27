@@ -138,9 +138,9 @@
           "done": [
             {
               "type": "reach",
-              "point": "tete-quais",
+              "point": "consigne",
               "who": "one",
-              "radius": 4
+              "radius": 2.5
             }
           ]
         }

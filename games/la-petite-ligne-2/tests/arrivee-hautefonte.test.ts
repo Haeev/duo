@@ -73,7 +73,7 @@ describe('l’arrivée à Hautefonte et le kiosque, à deux', () => {
     // La valise jusqu'à la consigne: tant que personne n'y est, l'étape attend.
     wait(sim, 2);
     expect(passed(sim.world)).toEqual([]);
-    walkTo(sim, 1, 'tete-quais', 3);
+    walkTo(sim, 1, 'consigne', 2);
     const events = read(sim, () => passed(sim.world).includes('arrivee'));
     expect(events).toContainEqual(
       expect.objectContaining({ type: 'quest_step_done', step: 'arrivee' }),
@@ -156,7 +156,7 @@ describe('la sauvegarde', () => {
     read(start, awaiting(start));
     const sim = resumed(start);
     expect(sim.world.common.story?.scene?.id).toBe('terminus-pour-vous');
-    walkTo(sim, 0, 'tete-quais', 3);
+    walkTo(sim, 0, 'consigne', 2);
     read(sim, () => passed(sim.world).includes('arrivee'));
 
     const between = resumed(sim);
