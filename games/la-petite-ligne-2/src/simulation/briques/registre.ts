@@ -17,6 +17,7 @@ import { PERFORM_BRICKS } from '../musique/briques';
 import { SKITTLES_BRICKS } from '../quilles/briques';
 import { sitBehaviour } from './asseoir';
 import { gatherBehaviour } from './cueillir';
+import { deskBehaviour } from './guichet';
 import { sleepBehaviour } from './dormir';
 import { talkBehaviour } from './parler';
 import { mirrorBehaviour } from './miroir';
@@ -54,6 +55,7 @@ export const BRICK_BEHAVIOURS: BrickRegistry = {
   ...COOK_BRICKS,
   travel: travelBehaviour,
   shop: shopBehaviour,
+  desk: deskBehaviour,
   ...HARVEST_BRICKS,
   mirror: mirrorBehaviour,
   passage: passageBehaviour,

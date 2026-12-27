@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "prudence-hygiene",
+  "villager": "prudence",
+  "priority": 51,
+  "when": [
+    {
+      "type": "not",
+      "condition": {
+        "type": "need_at_least",
+        "need": "hygiene",
+        "value": 21
+      }
+    }
+  ],
+  "once": null,
+  "start": "o",
+  "nodes": {
+    "o": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Aucun article ne parle de l'odeur. C'est un oubli. Je vais en rédiger un. Lave-toi avant qu'il porte ton nom.",
+      "emote": "surprise",
+      "next": null
+    }
+  }
+}

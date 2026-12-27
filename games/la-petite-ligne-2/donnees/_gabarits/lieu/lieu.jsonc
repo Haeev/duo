@@ -27,6 +27,10 @@
   // Facultatif, vrai par défaut. `false`: le lieu est chargé (l'Atelier et les tests le voient) mais
   // reste hors du jeu: un départ vers lui montre l'écran « À suivre », comme s'il n'existait pas.
   // "open": false,
+  // Facultatif: carte du carnet à gagner. L'onglet Carte ne montre le lieu qu'une fois ces conditions
+  // vraies (le plan reçu d'un habitant); avant, il dit "hint": où la trouver. Absent: carte donnée.
+  // "map": { "when": [{ "type": "remembered", "key": "exemple-lieu.plan-recu" }],
+  //          "hint": "Demande un plan au kiosque." },
   // Note de placement (facultative, ignorée du moteur): pourquoi ce lieu existe et est fait ainsi.
   // `pnpm pourquoi` liste ce qui n'en a pas (règle « cohérence du monde » de CLAUDE.md).
   "pourquoi": "Lieu d'exemple: sert de modèle.",

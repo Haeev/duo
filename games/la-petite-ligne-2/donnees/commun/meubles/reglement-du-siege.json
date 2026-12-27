@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "reglement-du-siege",
+  "name": "Règlement affiché",
+  "model": "picture-portrait",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "pourquoi": "Le règlement de la Compagnie, affiché là où l'on attend son tour: un article par jour, choisi par Prudence.",
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire le règlement",
+      "title": "Règlement de la Compagnie",
+      "rotation": "day",
+      "texts": [
+        "Article 1: le règlement s'applique. En cas de doute, il s'applique aussi.",
+        "Article 3: le Contrôleur ne quitte pas son train en ville.",
+        "Article 4: on ne court pas dans la salle des pas perdus. Les pas y sont perdus, pas pressés.",
+        "Article 9: une réclamation se dépose le matin. L'après-midi, on la regrette.",
+        "Article 12: les valises sous la banquette, les pieds pas sur la banquette.",
+        "Article 14 bis, alinéa 3: une personne inconnue du personnel reçoit un badge provisoire.",
+        "Article 17: tout parapluie oublié est réputé en congé pendant un an et un jour.",
+        "Article 22: l'avance est prévue. Ce qui n'est pas prévu est avancé.",
+        "Article 31: l'horloge du hall a raison. Les onze autres aussi."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "mural"
+  }
+}

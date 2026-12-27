@@ -77,6 +77,16 @@ export const PlaceSchema = v.strictObject({
    * n'existait pas (écran « À suivre »), voir `placeIsOpen` (`simulation/voyage`).
    */
   open: v.exactOptional(v.boolean()),
+  /**
+   * Carte du carnet à gagner: l'onglet Carte ne montre ce lieu qu'une fois ces conditions vraies
+   * (le plan de ville reçu); avant, il dit `hint` (où le trouver). Absent: carte donnée d'office.
+   */
+  map: v.exactOptional(
+    v.strictObject({
+      when: v.pipe(v.array(ConditionSchema), v.minLength(1), v.maxLength(8)),
+      hint: TextSchema,
+    }),
+  ),
   /** Note de placement: pourquoi ce lieu est là et fait ce qu'il fait. Ignorée du moteur (`donnees/pourquoi.ts`). */
   pourquoi: v.exactOptional(TextSchema),
   /**

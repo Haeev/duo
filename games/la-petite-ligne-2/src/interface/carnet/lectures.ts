@@ -10,7 +10,7 @@
  * « j'ai quelque chose », conditions de rencontre des collections, plan du lieu, zones fermées.
  */
 import type { AssistLevel } from '../../etat/joueur';
-import type { Content } from '../../donnees/charger';
+import type { Content, PlaceContent } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { bondKey } from '../../etat/progression';
 import { glanceTarget, journal } from '../../simulation/quetes/lecture';
@@ -18,6 +18,9 @@ import { collectionBook } from '../../simulation/collections/registre';
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { GraphicsOptions } from '../../rendu/options';
 import type { QuestLineDef } from '../../donnees/schemas/quete';
+import { interiorAt } from '../../simulation/lieux/index';
+import { doorChain } from '../../simulation/lieux/traversee';
+import { evaluateAll } from '../../simulation/regles/conditions';
 import { RULES } from '../../simulation/regles/reglages';
 import { stowedWasher } from '../../simulation/logement/etat';
 import { fill } from '../textes';
@@ -193,6 +196,13 @@ export interface CarnetSources {
   villagers(world: ReadonlyWorld, local: PlayerIndex): readonly VillagerRead[];
   collections(world: ReadonlyWorld, local: PlayerIndex): readonly CollectionRead[];
   map(world: ReadonlyWorld, local: PlayerIndex): MapRead | null;
+  /**
+   * Où montrer (x, y) sur la carte: la carte dessine le dehors, donc qui est dans un intérieur se
+   * montre à la porte de son bâtiment.
+   */
+  mapSpot?(world: ReadonlyWorld, x: number, y: number): { x: number; y: number };
+  /** Pourquoi la carte du lieu manque encore (`map.hint` du lieu), `null`: rien à en dire. */
+  mapHint?(world: ReadonlyWorld): string | null;
 }
 
 export interface WorldSourcesExtras {
@@ -272,6 +282,21 @@ function waitsForWash(
 }
 
 /** Adaptateurs sur l'état réel; ce qui manque est vide (jamais inventé). */
+/** Le duo a-t-il la carte du lieu où il est (`map` du lieu: donnée d'office, ou gagnée) ? */
+function hasMap(world: ReadonlyWorld, content: Content): boolean {
+  const map = content.places[world.common.place]?.def.map;
+  return map === undefined || evaluateAll({ world, content, actor: null }, map.when);
+}
+
+/** Ce point vu du dehors: lui-même, ou la porte extérieure de l'intérieur où il est. */
+function seenOutdoors(place: PlaceContent, x: number, y: number): { x: number; y: number } {
+  if (interiorAt(place, x, y) === null) return { x, y };
+  const arrival = place.map.points[place.def.station.arrival];
+  const out =
+    arrival === undefined ? null : (doorChain(place, x, y, arrival.x, arrival.y)?.at(-1) ?? null);
+  return out === null ? { x, y } : { x: out.toX, y: out.toY };
+}
+
 export function worldSources(content: Content, extras: WorldSourcesExtras = {}): CarnetSources {
   return {
     quests(world, local) {
@@ -401,23 +426,38 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
       const plan = extras.plans?.[placeId];
       const place = content.places[placeId];
       const state = world.places[placeId];
-      if (plan === undefined || place === undefined) return null;
+      if (plan === undefined || place === undefined || !hasMap(world, content)) return null;
       return {
         plan,
         players: world.players.map((p, i) => ({
           index: i === 0 ? 0 : 1,
           name: p.name,
-          x: p.body.x,
-          y: p.body.y,
+          ...seenOutdoors(place, p.body.x, p.body.y),
         })),
         villagers: place.villagers.flatMap((def) => {
           const slot = state?.villagers[def.id];
           if (slot?.met[local] !== true) return [];
-          return [{ id: def.id, name: def.name, x: slot.body.x, y: slot.body.y, something: false }];
+          return [
+            {
+              id: def.id,
+              name: def.name,
+              ...seenOutdoors(place, slot.body.x, slot.body.y),
+              something: false,
+            },
+          ];
         }),
         closed: extras.closed?.(placeId, world) ?? [],
         night: world.minutes >= UI_TUNING.nightFrom || world.minutes < UI_TUNING.nightUntil,
       };
+    },
+    mapSpot(world, x, y) {
+      const place = content.places[world.common.place];
+      return place === undefined ? { x, y } : seenOutdoors(place, x, y);
+    },
+    mapHint(world) {
+      return hasMap(world, content)
+        ? null
+        : (content.places[world.common.place]?.def.map?.hint ?? null);
     },
   };
 }

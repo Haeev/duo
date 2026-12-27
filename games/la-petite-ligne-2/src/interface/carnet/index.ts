@@ -109,12 +109,14 @@ export function createCarnetTabs(options: CarnetTabsOptions): CarnetTabs {
     strolls: createStrollsTab(deps, options.content, (i, w) => w.players[i].name),
     map: createMapTab(deps, {
       read: (w, l) => sources.map(w, l),
+      hint: (w) => sources.mapHint?.(w) ?? null,
       follow,
       shared,
-      targetOf: (w, l, followed) =>
-        followed === null
-          ? null
-          : (sources.quests(w, l).find((q) => q.id === followed)?.target ?? null),
+      targetOf: (w, l, followed) => {
+        if (followed === null) return null;
+        const target = sources.quests(w, l).find((q) => q.id === followed)?.target ?? null;
+        return target === null ? null : (sources.mapSpot?.(w, target.x, target.y) ?? target);
+      },
     }),
     outfits: createOutfitsTab(deps, options.openEditor ?? (() => undefined)),
     settings: createSettingsTab(deps, settings),

@@ -56,6 +56,7 @@ export function initialBrickStates(bricks: readonly Brick[]): BrickStates {
         break;
       case 'relieve':
       case 'shop':
+      case 'desk':
       case 'cook':
       case 'repair':
       case 'travel':

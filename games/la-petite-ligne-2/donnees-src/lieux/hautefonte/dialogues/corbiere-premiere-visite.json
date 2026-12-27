@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "corbiere-premiere-visite",
+  "villager": "corbiere",
+  "priority": 60,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.escalier",
+      "equals": "ouvert"
+    }
+  ],
+  "once": "duo",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Excusez-moi. Je ne vous attendais pas. Ou plutôt si, mais pas ce jour-là. Entrez, je vous en prie.",
+      "emote": "surprise",
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Alphonse Corbière, archiviste. Je suis le dernier à cet étage. Les autres sont partis en 1990. Je les ai regrettés poliment.",
+      "emote": null,
+      "next": "c"
+    },
+    "c": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "cherche",
+          "text": "On cherche le bureau 512.",
+          "when": [],
+          "effects": [],
+          "next": "n3"
+        },
+        {
+          "id": "que-511",
+          "text": "Il n'y a que le 511 ?",
+          "when": [],
+          "effects": [],
+          "next": "n3"
+        }
+      ]
+    },
+    "n3": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Le 511. C'est mon bureau. Pour le reste... je n'ai plus grand-chose à archiver. J'archive la poussière, par ordre alphabétique.",
+      "emote": null,
+      "next": "n4"
+    },
+    "n4": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Le bureau 512 n'est pas au plan. Je veux dire, il n'y est plus. Peut-être qu'il n'y a jamais été. Un thé ?",
+      "emote": null,
+      "next": "n5"
+    },
+    "n5": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Venez me voir aux archives, au sous-sol. J'ai des plans. Et un grand besoin de compagnie, je l'avoue.",
+      "emote": null,
+      "next": "note"
+    },
+    "note": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "change_bond",
+          "villager": "corbiere",
+          "points": 20,
+          "to": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "hautefonte.acte1.corbiere-visite",
+          "value": "fait",
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

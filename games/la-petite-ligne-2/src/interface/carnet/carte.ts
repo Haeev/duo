@@ -299,6 +299,8 @@ export function overlaySvg(
 
 export interface MapTabOptions {
   readonly read: (world: ReadonlyWorld, local: PlayerIndex) => MapRead | null;
+  /** Où trouver la carte de ce lieu quand le duo ne l'a pas encore, `null`: texte commun. */
+  readonly hint?: (world: ReadonlyWorld) => string | null;
   readonly follow: FollowStore;
   /** Position de la cible de la suite suivie, dans le lieu courant. */
   readonly targetOf: (
@@ -332,17 +334,20 @@ export function createMapTab(deps: TabDeps, options: MapTabOptions): Tab {
   return {
     render(world, local) {
       const read = options.read(world, local);
-      if (read === null)
+      if (read === null) {
+        const hint = options.hint?.(world) ?? null;
         return {
           left: [
             el('div', { class: 'vide' }, [
               icon('carte', 'ic vide__ic'),
               el('h2', { text: T.none }),
+              ...(hint === null ? [] : [el('p', { text: hint })]),
             ]),
           ],
           right: null,
           full: true,
         };
+      }
       const model = mapModel(read);
       const current = placeFor(read, model, local);
       const target = options.targetOf(world, local, options.follow.get());

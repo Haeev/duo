@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "onze-portes",
+  "title": "Onze portes",
+  "together": false,
+  "roles": {
+    "a": "Aux portes",
+    "b": "Au plan mural"
+  },
+  "trigger": {
+    "at": null,
+    "when": [
+      {
+        "type": "remembered",
+        "key": "hautefonte.acte1.escalier",
+        "equals": "ouvert"
+      },
+      {
+        "type": "reach",
+        "point": "palier-cinquieme",
+        "who": "one",
+        "radius": 2.5
+      }
+    ],
+    "repeat": "once"
+  },
+  "beats": [
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "L'étage 5. Onze portes, une poussière dorée, le bruit d'une horloge qui hésite. À la dernière, une lumière.",
+      "emote": null,
+      "sound": "Tic... tac... tic...",
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Tu comptes les portes, du doigt: 501, 502... jusqu'au bout du couloir. Dis ton compte à ta moitié.",
+      "emote": null,
+      "sound": null,
+      "to": "a",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Un plan mural montre l'étage, bureau par bureau. Le dernier carré porte un numéro: dis-le à ta moitié.",
+      "emote": null,
+      "sound": null,
+      "to": "b",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "a",
+      "text": "Onze portes.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "b",
+      "text": "Et le plan s'arrête au 511.",
+      "emote": "question",
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    }
+  ]
+}

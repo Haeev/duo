@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "marchande",
+  "name": "La marchande des quatre-saisons",
+  "temper": "chatty",
+  "look": {
+    "shape": "adult-f-round",
+    "skin": 1,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-round",
+        "colors": [4, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-bob",
+        "colors": [4]
+      },
+      {
+        "slot": "dress",
+        "id": "dress-simple",
+        "colors": [11]
+      },
+      {
+        "slot": "accessory",
+        "id": "accessory-vest",
+        "colors": [8]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-boots",
+        "colors": [1, 1]
+      }
+    ]
+  },
+  "stands": "place-so",
+  "voice": "bouncy",
+  "pocketsFull": "Tu n'as plus un creux ! Vide-toi, je ne bouge pas avant midi.",
+  "life": {
+    "home": "cite-o",
+    "schedule": [
+      {
+        "from": 420,
+        "to": 720,
+        "at": {
+          "object": "ville-etal-marchande",
+          "side": "front"
+        },
+        "activity": "vendre",
+        "gesture": null,
+        "shop": "quatre-saisons"
+      },
+      {
+        "from": 720,
+        "to": 420,
+        "at": {
+          "indoors": "cite-o"
+        },
+        "activity": "rentrer",
+        "gesture": null
+      }
+    ],
+    "greeting": "joy",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": ["bouquet"],
+      "liked": ["soupe-de-legumes"],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}

@@ -10,6 +10,7 @@ Le moteur ne connaît aucun meuble. La touche d'action vise un objet visible (un
 | `geste.ts`                             | geste d'une action, lu sans rien modifier (lancement chez l'hôte, prédiction chez l'invité)        |
 | `index.ts`                             | le système: intentions `act`, `use_brick`, `store_put`, `store_take`; fin des gestes; `player.aim` |
 | `asseoir.ts`, `dormir.ts`, `ranger.ts` | briques `sit`, `sleep`, `store`                                                                    |
+| `guichet.ts`                           | brique `desk`: parler par-dessus un guichet à qui le tient (test: `tests/guichet-tenu.test.ts`)    |
 | `ramasser.ts`, `parler.ts`             | actions `pickup` (objet au sol, avec geste) et `talk` (habitant)                                   |
 | `postures.ts`, `piles.ts`              | places assises ou couchées; piles dans des cases                                                   |
 

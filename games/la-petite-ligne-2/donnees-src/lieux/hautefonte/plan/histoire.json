@@ -1,7 +1,19 @@
 {
  "schema": 1,
  "quetes": [],
- "points_cles": [],
+ "points_cles": [
+  {"noeud": "descente", "nom": "le quai 9 bis"},
+  {"noeud": "tete-quais", "nom": "la consigne"},
+  {"noeud": "hall", "nom": "le hall de la gare"},
+  {"noeud": "kiosque", "nom": "le kiosque de Nanou"},
+  {"noeud": "boite-jaune", "nom": "la boîte aux lettres jaune"},
+  {"noeud": "siege", "nom": "le siège de la Compagnie"},
+  {"noeud": "brasserie", "nom": "la Brasserie du Terminus"},
+  {"noeud": "horloge-tour", "nom": "la tour de l'Horloge"},
+  {"noeud": "arret-gare", "nom": "l'arrêt « Gare » du tram"},
+  {"noeud": "lamp-voyageurs", "nom": "la rue de la Lampisterie"},
+  {"noeud": "place", "nom": "la place de la Gare"}
+ ],
  "paires": [],
  "ordre_histoire": [],
  "antichambres": {},

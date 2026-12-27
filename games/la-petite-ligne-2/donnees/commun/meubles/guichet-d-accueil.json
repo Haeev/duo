@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "guichet-d-accueil",
+  "name": "Guichet d'accueil",
+  "model": "comptoir",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "top": 0.98,
+  "bricks": [
+    {
+      "brick": "desk"
+    }
+  ],
+  "placement": {
+    "family": "comptoir",
+    "tabletop": {
+      "width": 1.9,
+      "depth": 0.68,
+      "shift": -0.09
+    }
+  },
+  "pourquoi": "Un guichet tenu: l'employé se tient derrière, le public parle par-dessus le plateau. Badges du siège, puis consigne et commissariat: un seul meuble pour tous les guichets qui ne vendent rien."
+}

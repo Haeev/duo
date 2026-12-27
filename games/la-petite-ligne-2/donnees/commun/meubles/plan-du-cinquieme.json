@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "plan-du-cinquieme",
+  "name": "Plan de l'étage",
+  "model": "chalk-board",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Le plan du cinquième, sur son panneau au sortir de l'escalier: onze bureaux dessinés, et rien après. Il se compare au couloir, porte par porte.",
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire le plan",
+      "title": "Cinquième étage",
+      "rotation": "season",
+      "texts": [
+        "Onze carrés à la règle, le long d'un couloir de 33 mètres: 501, 502, 503... 510, 511. Après le 511, le dessinateur a tracé un mur. Un peu plus épais que les autres."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

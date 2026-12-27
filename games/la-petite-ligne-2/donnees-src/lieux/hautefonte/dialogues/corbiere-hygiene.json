@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "corbiere-hygiene",
+  "villager": "corbiere",
+  "priority": 51,
+  "when": [
+    {
+      "type": "not",
+      "condition": {
+        "type": "need_at_least",
+        "need": "hygiene",
+        "value": 21
+      }
+    }
+  ],
+  "once": null,
+  "start": "o",
+  "nodes": {
+    "o": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Excuse-moi... les archives craignent l'humidité, et toi, on dirait que tu la crains aussi. Un bain, peut-être ?",
+      "emote": "surprise",
+      "next": null
+    }
+  }
+}

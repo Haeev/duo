@@ -1,0 +1,570 @@
+{
+ "schema": 1,
+ "id": "siege-cinquieme",
+ "batiment": "siege",
+ "nom": "le cinquième étage du siège",
+ "largeur": 33,
+ "hauteur": 8,
+ "niveau": 5,
+ "annexe": {
+  "x": 54,
+  "y": 171
+ },
+ "note": "un couloir de 33 m et onze bureaux, 501 à 511, un tous les 3 m, portes ouvertes au sud sur le couloir: dix sont abandonnés depuis 1990, chacun a gardé une seule chose; le onzième, au bout, est celui de Corbière. On arrive par l'escalier, à l'ouest: tout le couloir est à parcourir, et à compter",
+ "pieces": [
+  [
+   "bureau 501",
+   [
+    0,
+    0,
+    2,
+    4
+   ]
+  ],
+  [
+   "bureau 502",
+   [
+    3,
+    0,
+    2,
+    4
+   ]
+  ],
+  [
+   "bureau 503",
+   [
+    6,
+    0,
+    2,
+    4
+   ]
+  ],
+  [
+   "bureau 504",
+   [
+    9,
+    0,
+    2,
+    4
+   ]
+  ],
+  [
+   "bureau 505",
+   [
+    12,
+    0,
+    2,
+    4
+   ]
+  ],
+  [
+   "bureau 506",
+   [
+    15,
+    0,
+    2,
+    4
+   ]
+  ],
+  [
+   "bureau 507",
+   [
+    18,
+    0,
+    2,
+    4
+   ]
+  ],
+  [
+   "bureau 508",
+   [
+    21,
+    0,
+    2,
+    4
+   ]
+  ],
+  [
+   "bureau 509",
+   [
+    24,
+    0,
+    2,
+    4
+   ]
+  ],
+  [
+   "bureau 510",
+   [
+    27,
+    0,
+    2,
+    4
+   ]
+  ],
+  [
+   "bureau 511",
+   [
+    30,
+    0,
+    3,
+    4
+   ]
+  ],
+  [
+   "couloir",
+   [
+    0,
+    5,
+    33,
+    3
+   ]
+  ]
+ ],
+ "fonctions": {
+  "bureau 501": [
+   "libre"
+  ],
+  "bureau 502": [
+   "libre"
+  ],
+  "bureau 503": [
+   "libre"
+  ],
+  "bureau 504": [
+   "libre"
+  ],
+  "bureau 505": [
+   "libre"
+  ],
+  "bureau 506": [
+   "libre"
+  ],
+  "bureau 507": [
+   "libre"
+  ],
+  "bureau 508": [
+   "libre"
+  ],
+  "bureau 509": [
+   "libre"
+  ],
+  "bureau 510": [
+   "libre"
+  ],
+  "bureau 511": [
+   "bureau"
+  ],
+  "couloir": [
+   "palier"
+  ]
+ },
+ "cloisons": [
+  [
+   2,
+   0,
+   1,
+   4
+  ],
+  [
+   1,
+   4,
+   2,
+   1
+  ],
+  [
+   5,
+   0,
+   1,
+   4
+  ],
+  [
+   4,
+   4,
+   2,
+   1
+  ],
+  [
+   8,
+   0,
+   1,
+   4
+  ],
+  [
+   7,
+   4,
+   2,
+   1
+  ],
+  [
+   11,
+   0,
+   1,
+   4
+  ],
+  [
+   10,
+   4,
+   2,
+   1
+  ],
+  [
+   14,
+   0,
+   1,
+   4
+  ],
+  [
+   13,
+   4,
+   2,
+   1
+  ],
+  [
+   17,
+   0,
+   1,
+   4
+  ],
+  [
+   16,
+   4,
+   2,
+   1
+  ],
+  [
+   20,
+   0,
+   1,
+   4
+  ],
+  [
+   19,
+   4,
+   2,
+   1
+  ],
+  [
+   23,
+   0,
+   1,
+   4
+  ],
+  [
+   22,
+   4,
+   2,
+   1
+  ],
+  [
+   26,
+   0,
+   1,
+   4
+  ],
+  [
+   25,
+   4,
+   2,
+   1
+  ],
+  [
+   29,
+   0,
+   1,
+   4
+  ],
+  [
+   28,
+   4,
+   2,
+   1
+  ],
+  [
+   31,
+   4,
+   2,
+   1
+  ]
+ ],
+ "meubles": [
+  {
+   "id": "c5-501",
+   "type": "chaise",
+   "x": 0.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "bureau 501: on a emporté le bureau, pas la chaise; elle regarde la porte, comme si l'on allait revenir"
+  },
+  {
+   "id": "c5-corb-chaise",
+   "type": "chaise",
+   "x": 32,
+   "y": 1.5,
+   "rotation": 0,
+   "pourquoi": "la chaise de Corbière, dos à ses registres, tournée vers la porte et ses visiteurs"
+  },
+  {
+   "id": "c5-corb-chaise-visiteur",
+   "type": "chaise",
+   "x": 32,
+   "y": 3.5,
+   "rotation": 2,
+   "pourquoi": "la chaise du visiteur, tournée vers le bureau: on y prend le thé"
+  },
+  {
+   "id": "c5-503",
+   "type": "table-a-manger",
+   "x": 7,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "bureau 503: le bureau, contre le mur du fond; le tiroir est resté ouvert"
+  },
+  {
+   "id": "c5-corb-table",
+   "type": "table-a-manger",
+   "x": 32,
+   "y": 2.5,
+   "rotation": 0,
+   "pourquoi": "le bureau de Corbière, au milieu: il y reçoit, donc le plateau est entre lui et la porte"
+  },
+  {
+   "id": "c5-503-lampe",
+   "type": "lampe-de-table",
+   "x": 7,
+   "y": 0.5,
+   "rotation": 0,
+   "on": "c5-503",
+   "pourquoi": "bureau 503: la lampe que personne n'a éteinte, puis que la Compagnie a éteinte pour tout le monde"
+  },
+  {
+   "id": "c5-corb-lampe",
+   "type": "lampe-de-table",
+   "x": 32,
+   "y": 2.5,
+   "rotation": 0,
+   "on": "c5-corb-table",
+   "pourquoi": "la lampe allumée de la dernière porte: on la voit du bout du couloir"
+  },
+  {
+   "id": "c5-504",
+   "type": "caisse",
+   "x": 10.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "bureau 504: un carton du déménagement, jamais descendu"
+  },
+  {
+   "id": "c5-cartons",
+   "type": "caisse",
+   "x": 18.5,
+   "y": 7.5,
+   "rotation": 2,
+   "pourquoi": "les cartons que personne n'est remonté chercher, contre le mur sud, hors du passage"
+  },
+  {
+   "id": "c5-505",
+   "type": "patere",
+   "x": 12.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "bureau 505: une patère et rien dessus"
+  },
+  {
+   "id": "c5-506",
+   "type": "malle-de-voyage",
+   "x": 16.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "bureau 506: la malle de l'inspecteur des haltes; il inspectait, il ne rentrait pas"
+  },
+  {
+   "id": "c5-507",
+   "type": "cadre-portrait",
+   "x": 18.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "bureau 507: un portrait dont on ne sait plus le nom, au mur du fond"
+  },
+  {
+   "id": "c5-508",
+   "type": "tabouret-de-ferme",
+   "x": 21.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "bureau 508: un tabouret, sous la fenêtre: on y montait pour voir partir les trains"
+  },
+  {
+   "id": "c5-509",
+   "type": "armoire",
+   "x": 25.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "bureau 509: l'armoire du comptable adjoint, vide, dos au mur du fond"
+  },
+  {
+   "id": "c5-corb-etagere-1",
+   "type": "etagere-miel",
+   "x": 30.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "les registres de l'archiviste, au mur du fond, rangés par cote"
+  },
+  {
+   "id": "c5-tapis-1",
+   "type": "tapis-long",
+   "x": 5.5,
+   "y": 6.5,
+   "rotation": 0,
+   "pourquoi": "le tapis du couloir, premier lé: usé au milieu, là où quarante employés passaient"
+  },
+  {
+   "id": "c5-tapis-2",
+   "type": "tapis-long",
+   "x": 12.5,
+   "y": 6.5,
+   "rotation": 0,
+   "pourquoi": "le deuxième lé du tapis du couloir"
+  },
+  {
+   "id": "c5-tapis-3",
+   "type": "tapis-long",
+   "x": 19.5,
+   "y": 6.5,
+   "rotation": 0,
+   "pourquoi": "le troisième lé du tapis du couloir"
+  },
+  {
+   "id": "c5-tapis-4",
+   "type": "tapis-long",
+   "x": 26.5,
+   "y": 6.5,
+   "rotation": 0,
+   "pourquoi": "le dernier lé: il mène jusqu'à la lumière du 511"
+  },
+  {
+   "id": "c5-banc-1",
+   "type": "banc-de-ville",
+   "x": 11,
+   "y": 7.5,
+   "rotation": 2,
+   "pourquoi": "le banc des visiteurs du cinquième, dos au mur sud, face aux portes 504 et 505: il n'a plus de visiteurs"
+  },
+  {
+   "id": "c5-banc-2",
+   "type": "banc-de-ville",
+   "x": 25,
+   "y": 7.5,
+   "rotation": 2,
+   "pourquoi": "le second banc, dos au mur sud, face au 509"
+  },
+  {
+   "id": "c5-horloge",
+   "type": "horloge-murale",
+   "x": 32.5,
+   "y": 6.5,
+   "rotation": 3,
+   "pourquoi": "l'horloge du couloir, au mur est, au bout: elle hésite"
+  },
+  {
+   "id": "c5-journaux",
+   "type": "pile-de-livres",
+   "x": 18.5,
+   "y": 7.5,
+   "rotation": 2,
+   "on": "c5-cartons",
+   "pourquoi": "des registres de 1987 posés sur le carton"
+  },
+  {
+   "id": "c5-corb-dossiers",
+   "type": "pile-de-livres",
+   "x": 31.55,
+   "y": 2.5,
+   "rotation": 0,
+   "on": "c5-corb-table",
+   "pourquoi": "la poussière archivée, par ordre alphabétique: une pile sur le bureau"
+  },
+  {
+   "id": "c5-510",
+   "type": "poele",
+   "x": 27.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "bureau 510: le poêle du dernier bureau vide; Corbière le rallume l'hiver et laisse les portes ouvertes"
+  },
+  {
+   "id": "c5-corb-rayon",
+   "type": "etagere-murale",
+   "x": 31.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "les registres de l'archiviste au mur, au-dessus de sa chaise: les cotes 1 à 16; la 17 est au sous-sol"
+  },
+  {
+   "id": "c5-corb-cadre",
+   "type": "cadre-ovale",
+   "x": 32.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "un ovale sans photo, au mur du fond: il dit que le verre est en réparation"
+  },
+  {
+   "id": "c5-plan",
+   "type": "plan-du-cinquieme",
+   "x": 2.5,
+   "y": 5.5,
+   "rotation": 0,
+   "pourquoi": "le plan de l'étage, à la sortie de l'escalier, adossé au mur du bureau 501 et tourné vers le couloir: on le lit avant de compter les portes"
+  },
+  {
+   "id": "c5-502",
+   "type": "etagere-sauge",
+   "x": 3.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "bureau 502: les classeurs vides, dos au mur du fond: trop lourds pour cinq étages à pied"
+  }
+ ],
+ "points": [
+  {
+   "id": "corbiere-511",
+   "x": 30.5,
+   "y": 1.5,
+   "role": "poste",
+   "qui": "Corbière"
+  },
+  {
+   "id": "couloir-511",
+   "x": 29.5,
+   "y": 6.5,
+   "role": "passage",
+   "qui": null
+  },
+  {
+   "id": "palier-cinquieme",
+   "x": 1.5,
+   "y": 6.5,
+   "role": "passage",
+   "qui": null
+  }
+ ],
+ "porte": null,
+ "escaliers": [
+  {
+   "x": 0.5,
+   "y": 6.5,
+   "vers": "siege",
+   "regard": 1
+  }
+ ],
+ "jeu": {
+  "style": "aubrune"
+ },
+ "exceptions": [
+  {
+   "regle": "recoin",
+   "sujet": "case:31,0",
+   "raison": "c'est la place de Corbière, entre son bureau et le mur aux registres: les visiteurs restent devant la table"
+  }
+ ]
+}

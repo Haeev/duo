@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "badge-provisoire",
+  "name": "Badge provisoire n° 511",
+  "family": "supply",
+  "stack": 1,
+  "food": null,
+  "tool": null,
+  "story": true
+}

@@ -67,6 +67,17 @@ export const PlanSchema = v.object({
 });
 export type PlanRead = v.InferOutput<typeof PlanSchema>;
 
+/** Les plans de tous les lieux des données (`lieux/<lieu>/plan.json`), par identifiant de lieu. */
+export function plansOf(files: Readonly<Record<string, unknown>>): Record<string, PlanRead> {
+  const plans: Record<string, PlanRead> = {};
+  for (const [file, raw] of Object.entries(files)) {
+    const place = /^lieux\/([^/]+)\/plan\.json$/.exec(file)?.[1];
+    const plan = place === undefined ? null : parsePlan(raw);
+    if (place !== undefined && plan !== null) plans[place] = plan;
+  }
+  return plans;
+}
+
 /** Lit un plan brut; `null` si le format n'est pas le bon (la carte dit alors « pas de plan »). */
 export function parsePlan(raw: unknown): PlanRead | null {
   const result = v.safeParse(PlanSchema, raw);

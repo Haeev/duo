@@ -92,6 +92,84 @@
               "by": "duo"
             }
           ]
+        },
+        {
+          "id": "guichet",
+          "objective": "Présente ton ordre de mission au guichet des badges, dans le hall du siège (8 h 30 à 18 h, samedi 9 h à 12 h, fermé dimanche).",
+          "target": {
+            "villager": "prudence"
+          },
+          "done": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.acte1.prudence-badge",
+              "equals": "fait"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.guichet",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "give_item",
+              "item": "badge-provisoire",
+              "count": 1,
+              "to": "duo"
+            },
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.guichet",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "escalier",
+          "objective": "Monte voir l'étage 5: l'ascenseur ne s'y arrête plus, prends l'escalier (au fond du hall du siège, à droite des guichets).",
+          "target": {
+            "villager": "corbiere"
+          },
+          "done": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.acte1.corbiere-visite",
+              "equals": "fait"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.escalier",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "give_item",
+              "item": "tasse-de-the",
+              "count": 1,
+              "to": "duo"
+            },
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.escalier",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "play_scene",
+              "scene": "le-the-de-corbiere"
+            }
+          ]
         }
       ]
     }

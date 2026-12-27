@@ -11,6 +11,6 @@
  "annotations": {
   "repere_ville": {"note": "repère du plan de la ville (docs/jeux/jeu-1/refonte/hautefonte/plan): x du lieu = x du plan, y du lieu = y du plan - 280; le prototype couvre x 0 à 224, y 280 à 448 du plan (8 m de plus au nord que le cadre du plan pour que le siège y tienne entier)", "dx": 0, "dy": 280}
  },
- "interieurs": ["brasserie"],
+ "interieurs": ["brasserie", "siege", "siege-cinquieme"],
  "outils": {"documents": null, "controles": [], "dessins": null}
 }

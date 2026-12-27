@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "le-the-de-corbiere",
+  "title": "Trois sucres",
+  "together": false,
+  "roles": null,
+  "trigger": null,
+  "beats": [
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Le thé est brûlant. Corbière y met trois sucres sans jamais en prendre.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    }
+  ]
+}

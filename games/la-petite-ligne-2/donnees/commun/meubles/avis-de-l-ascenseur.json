@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "avis-de-l-ascenseur",
+  "name": "Avis de l'ascenseur",
+  "model": "chalk-board",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "L'ascenseur du siège saute le cinquième étage depuis 1987: l'avis le dit à qui attend devant la grille, et envoie vers l'escalier.",
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'avis",
+      "title": "Ascenseur",
+      "rotation": "season",
+      "texts": [
+        "Étages desservis: 1, 2, 3, 4, 6, 7, 8, 9, 10. Le bouton du 5 est muré. Étiquette: « En travaux depuis 1987. » Pour le cinquième, prendre l'escalier."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "id": "corbiere",
+  "name": "Alphonse Corbière",
+  "temper": "shy",
+  "look": {
+    "shape": "adult-m-slim",
+    "skin": 1,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-round",
+        "colors": [7, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-side-part",
+        "colors": [7]
+      },
+      {
+        "slot": "top",
+        "id": "top-sweater",
+        "colors": [21]
+      },
+      {
+        "slot": "accessory",
+        "id": "accessory-vest",
+        "colors": [23]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-trousers",
+        "colors": [22]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-pebble",
+        "colors": [1, 1]
+      }
+    ]
+  },
+  "stands": "corbiere-511",
+  "voice": "shy",
+  "pocketsFull": "Excuse-moi. Tu n'as plus de place, je crois. Je te le garde au chaud.",
+  "life": {
+    "home": "siege",
+    "schedule": [
+      {
+        "from": 0,
+        "to": 1440,
+        "days": ["sun"],
+        "at": {
+          "indoors": "siege"
+        },
+        "activity": "jardiner",
+        "gesture": null
+      },
+      {
+        "from": 440,
+        "to": 1140,
+        "at": {
+          "point": "corbiere-511"
+        },
+        "activity": "ranger",
+        "gesture": null
+      },
+      {
+        "from": 1140,
+        "to": 440,
+        "at": {
+          "indoors": "siege"
+        },
+        "activity": "rentrer",
+        "gesture": null
+      }
+    ],
+    "greeting": "surprise",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": ["plume-de-heron"],
+      "liked": ["soupe-aux-herbes"],
+      "disliked": ["goujon"]
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}

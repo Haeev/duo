@@ -65,6 +65,8 @@
   //   { "brick": "wait", "what": "la rame", "every": 12, "from": 360, "to": 1320 }   attendre un
   //     passage (minutes du jour): compte à rebours; l'heure ne file que si les deux attendent le
   //     même passage. Avec une brique "sit" après elle, qui attend s'assoit (banc d'abri)
+  //   { "brick": "desk" }   guichet tenu qui ne vend rien: la touche d'action parle à l'habitant qui
+  //       se tient derrière (son planning l'y mène: "at": { "object": "<guichet>", "side": "behind" })
   //   { "brick": "browse", "shop": "<commerce du lieu>" }                      regarder une vitrine:
   //     assortiment, besoin du jour, nouveauté de la semaine, liste d'envies du carnet
   // Ce qui rapporte de l'argent dans la rue passe par la règle commune des petits gains

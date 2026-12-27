@@ -158,6 +158,7 @@ export const TEXTS = {
     'seat-taken': 'Place prise',
     'shelter-full': 'Abri plein',
     'shop-closed': 'C’est fermé',
+    'desk-empty': 'Personne au guichet',
     'skittles-busy': 'Partie en cours',
     'skittles-hours': 'Planche fermée à cette heure',
     'skittles-keeper': 'Personne ne tient le jeu',

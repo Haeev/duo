@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "prudence-dejeuner",
+  "villager": "prudence",
+  "priority": 61,
+  "when": [
+    {
+      "type": "time_is",
+      "from": 720,
+      "to": 780
+    }
+  ],
+  "once": null,
+  "start": "a",
+  "nodes": {
+    "a": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Je déjeune. C'est prévu de midi à une heure. Le guichet rouvre à 13 h, et moi avec.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

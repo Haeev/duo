@@ -11,6 +11,10 @@
   "links": [],
   "activities": [],
   "music": null,
+  "map": {
+    "when": [{ "type": "remembered", "key": "hautefonte.acte1.kiosque", "equals": "fait" }],
+    "hint": "Une ville pareille ne se devine pas. Il te faut un plan: le kiosque de la place de la Gare en a."
+  },
   "open": false,
   "pourquoi": "Chapitre 2, jalon prototype: la zone de l'arrivée seulement (quai 9 bis, hall, place de la Gare, rue de la Lampisterie, brasserie du Terminus, arrêt « Gare », pied du siège), en volumes et aplats. Aucun lien de rail: le lieu reste hors de la progression tant que le chapitre n'est pas ouvert. On descend de l'autorail sur le quai 9 bis, face au sud (la cour du siège et la consigne)."
 }

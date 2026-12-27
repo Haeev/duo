@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "id": "prudence-quotidien",
+  "villager": "prudence",
+  "priority": 0,
+  "when": [],
+  "once": null,
+  "start": "tour",
+  "nodes": {
+    "tour": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.prudence",
+              "equals": 1
+            }
+          ],
+          "next": "b1"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.prudence",
+              "equals": 2
+            }
+          ],
+          "next": "b2"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.prudence",
+              "equals": 3
+            }
+          ],
+          "next": "b3"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.prudence",
+              "equals": 4
+            }
+          ],
+          "next": "b4"
+        }
+      ],
+      "otherwise": "b0"
+    },
+    "b0": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "C'est prévu. Tout est prévu. Sauf toi, ce matin. Je t'ajoute en marge.",
+      "emote": null,
+      "next": "t0"
+    },
+    "t0": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.prudence",
+          "value": 1,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b1": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Je n'ai pas de bureau 512. J'ai un bureau 511 et un fort sentiment d'incomplétude.",
+      "emote": null,
+      "next": "t1"
+    },
+    "t1": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.prudence",
+          "value": 2,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b2": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Deux règlements se contredisent, au troisième étage. Je n'y touche pas. C'est trop beau.",
+      "emote": null,
+      "next": "t2"
+    },
+    "t2": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.prudence",
+          "value": 3,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b3": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Numéro ? ... Non, il n'y a pas de file. Mais si tu avais un numéro, ce serait le tien.",
+      "emote": null,
+      "next": "t3"
+    },
+    "t3": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.prudence",
+          "value": 4,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b4": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "La carte, là, au mur ? Un quai d'Aubrune. Un certain Firmin m'écrivait pour l'horaire. Il écrivait à l'heure.",
+      "emote": null,
+      "next": "t4"
+    },
+    "t4": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.prudence",
+          "value": 0,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

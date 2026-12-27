@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "tasse-de-the",
+  "name": "Tasse de thé",
+  "family": "food",
+  "stack": 3,
+  "food": {
+    "hunger": 5
+  },
+  "tool": null
+}

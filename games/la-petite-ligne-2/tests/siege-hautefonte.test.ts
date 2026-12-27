@@ -1,0 +1,324 @@
+// Hautefonte, suite « Le bureau 512 » (hautefonte/05, étapes `guichet` et `escalier`): le siège de
+// la Compagnie, Prudence à son guichet et ses badges, puis le cinquième étage et Corbière. Avec ce
+// que ces étapes donnent à la ville: la carte gagnée chez Nanou, la charrette des quatre-saisons.
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { Content, PlaceContent } from '../src/donnees/charger';
+import type { PlayerIndex } from '../src/donnees/schemas/communs';
+import { worldSources } from '../src/interface/carnet/lectures';
+import { mapModel } from '../src/interface/carnet/carte';
+import { plansOf } from '../src/interface/carnet/plan';
+import { windowView } from '../src/interface/rue/modele';
+import { aimOf } from '../src/simulation/briques/visee';
+import { isUnlocked } from '../src/simulation/commerces/prix';
+import { SHOP_TUNING } from '../src/simulation/commerces/reglages';
+import { talkView } from '../src/simulation/dialogues/conversation';
+import { isShopOpen } from '../src/simulation/habitants/lecture';
+import { doorRefusal, playerInterior } from '../src/simulation/lieux/index';
+import type { Sim } from '../src/simulation/noyau/pas';
+import { RULES } from '../src/simulation/regles/reglages';
+import { gameDataFiles } from './aides';
+import { unreachableQuestSpots, unreachableStoryElements } from './aides-acces';
+import {
+  askNanou,
+  BOTH,
+  converse,
+  HAUTEFONTE,
+  hautefonteFiles,
+  openHautefonte,
+  owned,
+  passed,
+  QUEST,
+  read,
+  recall,
+  resumed,
+  throughArrival,
+} from './aides-hautefonte';
+import { act, wait } from './aides-l3';
+import { put } from './aides-noyau';
+import { createBench, FAST } from './aides-machine-lente';
+import { visit, visitObject } from './aides-visite';
+
+const DESK = 'siege-guichet-2';
+const BADGE = 'badge-provisoire';
+/** Un mardi (le jour 1 est un lundi) à 9 h: le siège est ouvert, Prudence à son guichet. */
+const TUESDAY = 9;
+
+let content: Content;
+let place: PlaceContent;
+
+beforeAll(async () => {
+  content = await openHautefonte();
+  const found = content.places[HAUTEFONTE];
+  if (found === undefined) throw new Error('lieu absent');
+  place = found;
+  // Fabriquer le lieu prend 4 s seul, davantage quand toute la suite tourne.
+}, 30_000);
+
+/** La partie reprise à ce jour et cette heure: une reprise pose chacun à son poste du moment. */
+function at(sim: Sim, day: number, hour: number): Sim {
+  sim.world.common.day = day;
+  sim.world.minutes = hour * 60;
+  const next = resumed(sim);
+  wait(next, 0.5);
+  return next;
+}
+
+/** Les deux premières étapes jouées, puis le siège ouvert (jouées une fois, reprises ensuite). */
+let ready: Sim | null = null;
+function toDesk(): Sim {
+  if (ready === null) {
+    const sim = throughArrival(content);
+    askNanou(sim, 0, 'plan');
+    wait(sim, 0.5);
+    ready = at(sim, TUESDAY, 9);
+  }
+  expect(recall(ready.world, 'hautefonte.acte1.guichet')).toBe('ouvert');
+  return resumed(ready);
+}
+
+/** Du côté du public, face au plateau du guichet du milieu. */
+function standBefore(sim: Sim, player: PlayerIndex): void {
+  const desk = place.map.objects.find((o) => o.id === DESK);
+  if (desk === undefined) throw new Error('guichet absent');
+  put(sim, player, desk.x, desk.y + 1, -Math.PI / 2);
+}
+
+/** Au guichet, comme un joueur: par la porte, puis la touche d'action sur le plateau. */
+function atDesk(sim: Sim, player: PlayerIndex, choice: string): string[] {
+  visitObject(sim, player, DESK);
+  standBefore(sim, player);
+  return converse(sim, player, choice);
+}
+
+/** Monte au cinquième et va jusqu'au bout du couloir parler à Corbière. */
+function atCorbiere(sim: Sim, readers: readonly PlayerIndex[]): string[] {
+  const { body } = sim.world.players[readers[0] ?? 0];
+  Object.assign(body, place.map.points['palier-cinquieme']);
+  read(sim, () => recall(sim.world, 'scenes.hautefonte.onze-portes') !== undefined, readers, 200);
+  visit(sim, readers[0] ?? 0, 'corbiere');
+  return converse(sim, readers[0] ?? 0, 'cherche');
+}
+
+describe('le guichet des badges et le cinquième, à deux', () => {
+  it('se jouent de l’arrivée jusqu’aux badges, puis au thé de Corbière', () => {
+    const sim = throughArrival(content);
+    askNanou(sim, 0, 'plan');
+    wait(sim, 0.5);
+
+    // Trop tôt: la porte le dit, avec l'heure. Le carnet la dit aussi.
+    const door = place.map.doors?.['porte-siege'];
+    if (door === undefined) throw new Error('porte du siège absente');
+    sim.world.common.day = TUESDAY;
+    sim.world.minutes = 7 * 60 + 30;
+    expect(doorRefusal(sim, 0, door)).toBe('door-locked');
+    expect(door.says).toContain('8 h 30');
+    sim.world.minutes = 8.5 * 60;
+    // Prudence sort de chez elle, passe la porte et rejoint son guichet à pied.
+    wait(sim, 40);
+    expect(doorRefusal(sim, 0, door)).toBeNull();
+
+    visitObject(sim, 0, DESK);
+    standBefore(sim, 0);
+    expect(playerInterior(sim, 0)).toBe('siege');
+    expect(aimOf(sim, 0)).toMatchObject({ action: 'desk', verb: 'Parler', refusal: null });
+    expect([owned(sim, 0, BADGE), owned(sim, 1, BADGE)]).toEqual([0, 0]);
+    const said = converse(sim, 0, 'plus-tard');
+    expect(said.at(-1)).toContain('Sous réserve');
+    wait(sim, 0.5);
+    expect(passed(sim.world)).toEqual(['arrivee', 'kiosque', 'guichet']);
+    // Un badge chacun, même si un seul a parlé.
+    expect([owned(sim, 0, BADGE), owned(sim, 1, BADGE)]).toEqual([1, 1]);
+
+    const bond = sim.world.progress.bonds['j1-corbiere'] ?? 0;
+    expect(atCorbiere(sim, BOTH).at(-1)).toContain('archives');
+    expect(playerInterior(sim, 0)).toBe('siege-cinquieme');
+    read(sim, () => recall(sim.world, 'scenes.hautefonte.le-the-de-corbiere') !== undefined);
+    expect(passed(sim.world)).toEqual(['arrivee', 'kiosque', 'guichet', 'escalier']);
+    expect([owned(sim, 0, 'tasse-de-the'), owned(sim, 1, 'tasse-de-the')]).toEqual([1, 1]);
+    // Vingt points à chacun, un peu plus à qui sent bon.
+    expect((sim.world.progress.bonds['j1-corbiere'] ?? 0) - bond).toBeGreaterThanOrEqual(20);
+  }, 20_000);
+
+  it('l’invité mène l’étape du guichet: les deux machines ont la même progression', () => {
+    const sim = toDesk();
+    visitObject(sim, 1, DESK);
+    standBefore(sim, 1);
+    const bench = createBench(sim, content, FAST, 5);
+    const guest = bench.sides[1];
+    guest.send({ type: 'act' });
+    bench.run(600);
+    expect(sim.world.players[1].talk?.villager).toBe('prudence');
+    for (let i = 0; i < 20 && sim.world.players[1].talk !== null; i++) {
+      const world = guest.world();
+      const view = world === null ? null : talkView(content, world, 1);
+      const option = view?.options.at(0);
+      if (option !== undefined) guest.send({ type: 'talk_choose', option: option.id });
+      else if (view !== null) guest.send({ type: 'talk_next' });
+      bench.run(500);
+    }
+    const done = (): boolean =>
+      guest.world()?.progress.quests[QUEST]?.passed?.includes('guichet') === true;
+    bench.run(3000, done);
+    expect(guest.world()?.progress.quests[QUEST]).toEqual(sim.world.progress.quests[QUEST]);
+    expect([owned(sim, 0, BADGE), owned(sim, 1, BADGE)]).toEqual([1, 1]);
+    bench.dispose();
+  }, 20_000);
+
+  it('un joueur seul franchit les deux étapes (CA-31)', () => {
+    const sim = toDesk();
+    atDesk(sim, 0, 'commencer');
+    wait(sim, 0.5);
+    atCorbiere(sim, [0]);
+    wait(sim, 1);
+    expect(passed(sim.world)).toEqual(['arrivee', 'kiosque', 'guichet', 'escalier']);
+  }, 20_000);
+
+  it('se sauvegarde et se reprend: devant le guichet, badges reçus, puis au cinquième', () => {
+    const before = resumed(toDesk());
+    expect(recall(before.world, 'hautefonte.acte1.guichet')).toBe('ouvert');
+    wait(before, 1);
+    atDesk(before, 0, 'commencer');
+    wait(before, 0.5);
+
+    const after = resumed(before);
+    expect(passed(after.world)).toEqual(['arrivee', 'kiosque', 'guichet']);
+    expect([owned(after, 0, BADGE), owned(after, 1, BADGE)]).toEqual([1, 1]);
+    expect(playerInterior(after, 0)).toBe('siege');
+    atCorbiere(after, BOTH);
+    wait(after, 0.5);
+
+    const end = resumed(after);
+    expect(end.world.progress.quests[QUEST]?.passed).toContain('escalier');
+    wait(end, 2);
+    // L'accueil de Prudence ne se rejoue pas et ne redonne rien.
+    atDesk(end, 1, 'commencer');
+    expect([owned(end, 0, BADGE), owned(end, 1, BADGE)]).toEqual([1, 1]);
+  }, 20_000);
+});
+
+describe('le siège vit à ses heures', () => {
+  it('midi: guichet vide, Prudence déjeune dehors et le dit; dimanche: tout est fermé', () => {
+    let sim = at(toDesk(), TUESDAY, 12);
+    visitObject(sim, 0, DESK);
+    standBefore(sim, 0);
+    expect(aimOf(sim, 0)).toMatchObject({ id: DESK, refusal: 'desk-empty' });
+    visit(sim, 1, 'prudence');
+    expect(playerInterior(sim, 1)).toBeNull();
+    expect(converse(sim, 1, '')[0]).toContain('13 h');
+    expect(passed(sim.world)).not.toContain('guichet');
+    sim = at(sim, TUESDAY, 13);
+    expect(aimOf(sim, 0)).toMatchObject({ id: DESK, refusal: null });
+    const door = place.map.doors?.['porte-siege'];
+    if (door === undefined) throw new Error('porte du siège absente');
+    sim = at(sim, 14, 10);
+    expect(doorRefusal(sim, 1, door)).toBe('door-locked');
+    expect(sim.world.places[HAUTEFONTE]?.villagers.prudence?.life?.presence).toBe('inside');
+  }, 20_000);
+
+  it('tout point de l’histoire s’atteint à pied, étage compris', () => {
+    expect(unreachableQuestSpots(content, place)).toEqual([]);
+    expect(unreachableStoryElements(content, place)).toEqual([]);
+  });
+
+  it('au cinquième, chacun a sa moitié du compte', () => {
+    const scene = place.scenes['onze-portes'];
+    const says = scene?.beats.filter((beat) => beat.do === 'say') ?? [];
+    expect(says.filter((beat) => beat.to === 'a')).toHaveLength(1);
+    expect(says.filter((beat) => beat.to === 'b')).toHaveLength(1);
+  });
+});
+
+describe('le plan de la ville', () => {
+  it('ouvre la carte du carnet: avant, elle dit où trouver un plan; après, elle a ses lieux', async () => {
+    const plans = plansOf(await hautefonteFiles());
+    expect(Object.keys(plans).sort()).toEqual(['aubrune', HAUTEFONTE]);
+    const sources = worldSources(content, { plans });
+    const sim = throughArrival(content);
+    expect(sources.map(sim.world, 0)).toBeNull();
+    expect(sources.mapHint?.(sim.world)).toContain('kiosque');
+    askNanou(sim, 0, 'plan');
+    wait(sim, 0.5);
+    for (const p of BOTH) {
+      const map = sources.map(sim.world, p);
+      if (map === null) throw new Error('carte absente');
+      const names = mapModel(map).places.map((spot) => spot.name);
+      expect(names).toContain('le siège de la Compagnie');
+      expect(names.length).toBeGreaterThanOrEqual(10);
+    }
+    expect(sources.mapHint?.(sim.world)).toBeNull();
+    // Dans le siège, on se montre à sa porte, pas hors de la carte.
+    const inside = at(sim, TUESDAY, 9);
+    visitObject(inside, 0, DESK);
+    const door = place.map.doors?.['porte-siege'];
+    const me = sources.map(inside.world, 0)?.players[0];
+    expect(Math.hypot((me?.x ?? 0) - (door?.x ?? 0), (me?.y ?? 0) - (door?.y ?? 0))).toBeLessThan(
+      2,
+    );
+  }, 20_000);
+
+  it('un lieu sans condition garde sa carte d’office', () => {
+    const files = gameDataFiles();
+    expect(plansOf(files).aubrune).toBeDefined();
+    expect(content.places.aubrune?.def.map).toBeUndefined();
+  });
+});
+
+describe('la charrette des quatre-saisons', () => {
+  const SHOP = 'quatre-saisons';
+
+  it('ouvre de 7 h à midi, et la marchande vend devant son étal', () => {
+    let sim = toDesk();
+    expect(isShopOpen(sim, SHOP)).toBe(true);
+    visit(sim, 0, 'marchande');
+    act(sim, 0, { type: 'act' });
+    expect(sim.world.players[0].talk?.villager).toBe('marchande');
+    act(sim, 0, { type: 'talk_close' });
+    sim = at(sim, TUESDAY, 12.5);
+    expect(isShopOpen(sim, SHOP)).toBe(false);
+  }, 20_000);
+
+  it('l’étal du plan (brique `browse`) se charge et montre ses légumes de saison', async () => {
+    const withStall = await openHautefonte((files) => {
+      const map = files[`lieux/${HAUTEFONTE}/carte.json`] as {
+        objects: { id: string; type: string }[];
+      };
+      const stall = map.objects.find((o) => o.id === 'ville-etal-marchande');
+      if (stall === undefined) throw new Error('étal absent');
+      stall.type = 'etal-des-quatre-saisons';
+    });
+    const sim = at(throughArrival(withStall), TUESDAY, 9);
+    visitObject(sim, 0, 'ville-etal-marchande');
+    expect(aimOf(sim, 0)).toMatchObject({ action: 'browse', refusal: null });
+    const items = windowView(withStall, sim.world, 0, SHOP)?.rows.map((row) => row.item) ?? [];
+    expect(items).toEqual(place.shops[SHOP]?.sells.map((line) => line.item));
+    // La vitrine montre toute l'année; la charrette, elle, ne vend que la saison (le printemps).
+    const onSale = (item: string): boolean => {
+      const line = withStall.places[HAUTEFONTE]?.shops[SHOP]?.sells.find((l) => l.item === item);
+      return line !== undefined && isUnlocked({ content: withStall, world: sim.world }, line, 0);
+    };
+    expect(['radis', 'carotte', 'tomate', 'poireau'].map(onSale)).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+  }, 20_000);
+
+  it('rien ne s’y achète pour se revendre plus cher ailleurs (CA-H06)', () => {
+    const shops = Object.values(content.places).flatMap((p) => Object.values(p.shops));
+    const best = (item: string): number =>
+      Math.max(
+        0,
+        ...shops.map((shop) => {
+          const line = shop.buys.find((buy) => 'item' in buy && buy.item === item);
+          if (line === undefined || !('price' in line)) return 0;
+          const need = (shop.dailyNeeds ?? [item]).includes(item) ? SHOP_TUNING.dailyNeedFactor : 1;
+          const friend = Math.max(1, ...(shop.friendship ?? []).map((tier) => tier.factor));
+          return line.price * need * friend * RULES.needs.betterPrices;
+        }),
+      );
+    for (const id of [SHOP, 'kiosque-de-la-gare'])
+      for (const line of place.shops[id]?.sells ?? [])
+        expect(line.price, line.item).toBeGreaterThanOrEqual(best(line.item));
+  });
+});

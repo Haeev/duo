@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "tableau-du-personnel",
+  "name": "Tableau du personnel",
+  "model": "chalk-board",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Qui travaille à quel étage: ce que cherche des yeux tout visiteur qui entre dans un siège de dix étages.",
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire le tableau",
+      "title": "Hôtel de la Compagnie",
+      "rotation": "week",
+      "texts": [
+        "Rez-de-chaussée: badges. 2e: personnel. 3e: Service des haltes. 9e: direction. 10e: conseil. 5e: une ligne effacée au chiffon.",
+        "Rez-de-chaussée: badges. 3e: Service des haltes, un employé, quatre cents dossiers. 9e: direction. 5e: une ligne effacée, puis repassée à la craie, puis effacée.",
+        "2e: service du personnel. S'adresser au guichet du rez-de-chaussée, qui est aussi le service du personnel.",
+        "Sous-sol: archives. Parler bas. 5e: rien. 512: rien du tout."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

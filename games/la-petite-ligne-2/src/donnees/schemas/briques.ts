@@ -100,6 +100,11 @@ export const BRICK_SCHEMAS = [
    * s'adresse à lui quand il a quelque chose à dire (`simulation/commerces/brique.ts`).
    */
   v.strictObject({ brick: v.literal('shop'), shop: IdSchema, held: v.optional(v.boolean()) }),
+  /**
+   * Guichet tenu: un comptoir qui ne vend rien. Depuis le côté du public, la touche d'action parle
+   * à l'habitant qui se tient derrière (`simulation/briques/guichet.ts`); personne derrière: refus.
+   */
+  v.strictObject({ brick: v.literal('desk') }),
   /** Cuisiner ou fabriquer: les recettes de ce poste. */
   v.strictObject({ brick: v.literal('cook'), station: v.picklist(STATIONS) }),
   /** Ouvrir et fermer (porte, portillon, volet). */

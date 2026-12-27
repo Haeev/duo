@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "prudence",
+  "name": "Prudence Lagrange",
+  "temper": "cheerful",
+  "look": {
+    "shape": "adult-f-medium",
+    "skin": 1,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-round",
+        "colors": [1, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-bun",
+        "colors": [1]
+      },
+      {
+        "slot": "top",
+        "id": "top-sweater",
+        "colors": [14]
+      },
+      {
+        "slot": "accessory",
+        "id": "accessory-vest",
+        "colors": [20]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-skirt",
+        "colors": [20]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-pebble",
+        "colors": [2, 0]
+      }
+    ]
+  },
+  "stands": "siege",
+  "voice": "bright",
+  "pocketsFull": "Tes poches sont pleines. C'est prévu: le règlement me fait garder ton dû au guichet.",
+  "life": {
+    "home": "siege",
+    "schedule": [
+      {
+        "from": 540,
+        "to": 720,
+        "days": ["sat"],
+        "at": {
+          "object": "siege-guichet-2",
+          "side": "behind"
+        },
+        "activity": "tenir-le-guichet",
+        "gesture": null
+      },
+      {
+        "from": 510,
+        "to": 720,
+        "days": ["mon", "tue", "wed", "thu", "fri"],
+        "at": {
+          "object": "siege-guichet-2",
+          "side": "behind"
+        },
+        "activity": "tenir-le-guichet",
+        "gesture": null
+      },
+      {
+        "from": 720,
+        "to": 780,
+        "days": ["mon", "tue", "wed", "thu", "fri"],
+        "at": {
+          "seat": "ville-compagnie-banc-18-40"
+        },
+        "activity": "dejeuner",
+        "gesture": null
+      },
+      {
+        "from": 780,
+        "to": 1050,
+        "days": ["mon", "tue", "wed", "thu", "fri"],
+        "at": {
+          "object": "siege-guichet-2",
+          "side": "behind"
+        },
+        "activity": "classer",
+        "gesture": null
+      },
+      {
+        "from": 1050,
+        "to": 1080,
+        "days": ["mon", "tue", "wed", "thu", "fri"],
+        "at": {
+          "object": "siege-guichet-2",
+          "side": "behind"
+        },
+        "activity": "tamponner",
+        "gesture": null
+      },
+      {
+        "from": 0,
+        "to": 1440,
+        "at": {
+          "indoors": "siege"
+        },
+        "activity": "rentrer",
+        "gesture": null
+      }
+    ],
+    "greeting": "surprise",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": [],
+      "liked": ["soupe-aux-herbes"],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}

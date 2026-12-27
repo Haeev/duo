@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "id": "prudence-badge",
+  "villager": "prudence",
+  "priority": 60,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.guichet",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "time_is",
+        "from": 720,
+        "to": 780
+      }
+    }
+  ],
+  "once": "duo",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Bonjour. Ordre de mission ? Je le tamponne, je le range, je le perds. Je plaisante. Je ne perds rien.",
+      "emote": "joy",
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "... Lacombe, Émile. Garde de ligne. Chef de ligne. Hm. Pas à l'effectif. Pas à l'effectif depuis 1987.",
+      "emote": "question",
+      "next": "c"
+    },
+    "c": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "ecrit",
+          "text": "Il nous a écrit.",
+          "when": [],
+          "effects": [],
+          "next": "n3"
+        },
+        {
+          "id": "bureau",
+          "text": "Il nous attend au bureau 512.",
+          "when": [],
+          "effects": [],
+          "next": "n3"
+        }
+      ]
+    },
+    "n3": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Ah. Un bureau sans employé. C'est rare. Je vais devoir consulter le règlement 14 bis.",
+      "emote": null,
+      "next": "n4"
+    },
+    "n4": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Règlement 14 bis, alinéa 3: une personne inconnue du personnel reçoit un badge provisoire. Vous êtes inconnus. Félicitations.",
+      "emote": "joy",
+      "next": "n5"
+    },
+    "n5": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Le badge porte le numéro 511. Le 512 n'existe pas: j'ai rayé. Vous voyez ? Je rature avec élégance.",
+      "emote": null,
+      "next": "n6"
+    },
+    "n6": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Pour le valider: quatre visas de voisinage. La brasserie, les bains, le bazar, la radio. C'est écrit, je n'y suis pour rien.",
+      "emote": null,
+      "next": "n7"
+    },
+    "n7": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Et ne vous inquiétez pas: un visa vaut pour deux badges. L'administration est bonne mère.",
+      "emote": null,
+      "next": "c2"
+    },
+    "c2": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "commencer",
+          "text": "On commence où ?",
+          "when": [],
+          "effects": [],
+          "next": "n8"
+        },
+        {
+          "id": "plus-tard",
+          "text": "Plus tard, les visas.",
+          "when": [],
+          "effects": [],
+          "next": "n9"
+        }
+      ]
+    },
+    "n8": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Là où l'on a faim, là où l'on sent, là où l'on achète, là où l'on parle. Dans l'ordre que vous voulez.",
+      "emote": null,
+      "next": "note"
+    },
+    "n9": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Alors je tamponne « Sous réserve ». C'est un très beau tampon. Il sert peu.",
+      "emote": null,
+      "next": "note"
+    },
+    "note": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.acte1.prudence-badge",
+          "value": "fait",
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

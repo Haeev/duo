@@ -25,7 +25,7 @@ import { memorySettings } from './interface/carnet/options';
 import { loadUiSettings, saveUiSettings } from './interface/carnet/memoire';
 import { shakeSecondsFor, shakeWanted } from './interface/secousse';
 import { requestCameraShake } from './rendu/camera';
-import { parsePlan } from './interface/carnet/plan';
+import { plansOf } from './interface/carnet/plan';
 import { DEFAULT_GRAPHICS_OPTIONS } from './rendu/options';
 import { SIM_HZ } from './simulation/noyau/constantes';
 import { createSkittlesTable } from './simulation/quilles/table';
@@ -104,13 +104,12 @@ const stageSound = createGameStage({
     duo.log.warn(message, data);
   },
 });
-// Réglages du carnet: volume par le son, qualité par le rendu. Le plan n'existe que pour Aubrune
+// Réglages du carnet: volume par le son, qualité par le rendu. Tout lieu qui a son plan a sa carte
 // (les lieux d'essai n'en ont pas: l'onglet Carte le dit).
 // Vignettes 3D des objets dans les menus (sac, barre, boutique).
 const objectViewer = createGameObjectViewer(content.items, { reducedMotion: duo.ui.reducedMotion });
-const aubrunePlan = parsePlan(DATA_FILES['lieux/aubrune/plan.json']);
-if (aubrunePlan === null) duo.log.warn('plan d’Aubrune illisible: onglet Carte vide');
-const plans = aubrunePlan === null ? {} : { aubrune: aubrunePlan };
+const plans = plansOf(DATA_FILES);
+if (plans.aubrune === undefined) duo.log.warn('plan d’Aubrune illisible: onglet Carte vide');
 const storage = typeof localStorage === 'undefined' ? null : localStorage;
 const settings = memorySettings(
   {

@@ -5,29 +5,35 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content, PlaceContent } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
-import type { WorldState } from '../src/etat/monde';
-import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { talkView } from '../src/simulation/dialogues/conversation';
 import { isShopOpen } from '../src/simulation/habitants/lecture';
 import { trainPoses, type TrainPose } from '../src/simulation/monde/trains';
-import { idleInput } from '../src/simulation/noyau/entrees';
-import type { GameEvent } from '../src/simulation/noyau/evenements';
-import { createSim, type Sim } from '../src/simulation/noyau/pas';
-import { HOOKS } from '../src/simulation/quetes/crochets';
+import type { Sim } from '../src/simulation/noyau/pas';
 import { glanceTarget, journal } from '../src/simulation/quetes/lecture';
-import { recall as recallFact } from '../src/simulation/regles/memoire';
-import { sceneView } from '../src/simulation/scenes/lecture';
-import { queueScene } from '../src/simulation/scenes/lecteur';
-import { MEMBERS, newSim } from './aides';
 import { storyStates, unreachableQuestSpots, unreachableStoryElements } from './aides-acces';
-import { ARRIVAL_MINUTE, HAUTEFONTE, openHautefonte, storyFiles } from './aides-hautefonte';
-import { act, contextOf, wait } from './aides-l3';
+import {
+  ARRIVAL_MINUTE,
+  askNanou,
+  arrive,
+  awaiting,
+  BOTH,
+  HAUTEFONTE,
+  openHautefonte,
+  owned,
+  passed,
+  QUEST,
+  read,
+  recall,
+  resumed,
+  storyFiles,
+  throughArrival,
+  walkTo,
+} from './aides-hautefonte';
+import { wait } from './aides-l3';
 import { createBench, FAST } from './aides-machine-lente';
 import { visit } from './aides-visite';
 
-const QUEST = 'le-bureau-512';
 const SHOP = 'kiosque-de-la-gare';
-const BOTH = [0, 1] as const;
 
 let content: Content;
 let place: PlaceContent;
@@ -37,118 +43,14 @@ beforeAll(async () => {
   const found = content.places[HAUTEFONTE];
   if (found === undefined) throw new Error('lieu absent');
   place = found;
-});
+  // Fabriquer le lieu prend 4 s seul, davantage quand toute la suite tourne.
+}, 30_000);
 
-const recall = (world: WorldState, key: string): unknown => recallFact(world, key)?.v;
-const passed = (world: WorldState): readonly string[] => world.progress.quests[QUEST]?.passed ?? [];
-const plans = (sim: Sim, p: PlayerIndex): number =>
-  [...sim.world.players[p].toolbar, ...(sim.world.players[p].bag?.slots ?? [])].filter(
-    (stack) => stack?.item === 'plan-de-ville',
-  ).length;
-
-/** Chacun de `readers` lit les répliques qui s'adressent à lui, jusqu'à `until`. */
-function read(
-  sim: Sim,
-  until: () => boolean,
-  readers: readonly PlayerIndex[] = BOTH,
-  seconds = 90,
-  heard: readonly [string[], string[]] = [[], []],
-): GameEvent[] {
-  const events: GameEvent[] = [];
-  for (let i = 0; i < seconds * 2 && !until(); i++) {
-    events.push(...wait(sim, 0.5));
-    for (const p of readers) {
-      const view = sceneView(sim.world, content, p);
-      if (view?.beat.kind !== 'say' || !view.beat.mine) continue;
-      heard[p].push(view.beat.text);
-      events.push(...act(sim, p, { type: 'scene_next' }));
-    }
-  }
-  expect(until()).toBe(true);
-  return events;
-}
-
-const awaiting = (sim: Sim) => (): boolean =>
-  sceneView(sim.world, content, 0)?.beat.kind === 'await';
-
-/** Ce joueur marche tout droit vers un point de la carte, comme au clavier. */
-function walkTo(sim: Sim, player: PlayerIndex, point: string, near: number): void {
-  const to = place.map.points[point];
-  if (to === undefined) throw new Error(`point ${point}`);
-  const { body } = sim.world.players[player];
-  for (let i = 0; i < 600 && Math.hypot(to.x - body.x, to.y - body.y) > near; i++) {
-    const go = Math.hypot(to.x - body.x, to.y - body.y);
-    const input = idleInput(sim.world.tick);
-    input.moveX = (to.x - body.x) / go;
-    input.moveY = (to.y - body.y) / go;
-    const idle = idleInput(sim.world.tick);
-    wait(sim, 0.1, player === 0 ? [input, idle] : [idle, input]);
-  }
-  expect(Math.hypot(to.x - body.x, to.y - body.y)).toBeLessThanOrEqual(near);
-}
-
-/** Du quai d'Aubrune au quai 9 bis, par la vraie scène de départ. */
-function arrive(): Sim {
-  const sim = newSim(content);
-  wait(sim, 0.2);
-  const story = sim.world.common.story;
-  if (story !== undefined) {
-    story.scene = null;
-    story.queue = [];
-    story.tracked = ['le-train-de-5h12', 'le-train-de-5h12'];
-  }
-  expect(queueScene(contextOf(sim), 'en-voiture', 0, HOOKS)).toBe(true);
-  read(sim, () => sim.world.common.phase === 'travel');
-  for (const p of BOTH) act(sim, p, { type: 'place_loaded', place: HAUTEFONTE });
-  for (const p of BOTH) act(sim, p, { type: 'act' });
-  for (let i = 0; i < 100 && sim.world.common.phase !== 'day'; i++) wait(sim, 0.1);
-  expect(sim.world.common).toMatchObject({ phase: 'day', place: HAUTEFONTE });
-  return sim;
-}
-
-/** L'étape `arrivee` jouée jusqu'au bout: la scène, le quai, la consigne. */
-function throughArrival(readers: readonly PlayerIndex[] = BOTH): Sim {
-  const sim = arrive();
-  read(sim, awaiting(sim), readers, 200);
-  walkTo(sim, readers[0] ?? 0, 'tete-quais', 3);
-  read(sim, () => passed(sim.world).includes('arrivee'), readers);
-  return sim;
-}
-
-/** Parle à Nanou et suit la conversation jusqu'à sa dernière page. */
-function askNanou(sim: Sim, player: PlayerIndex, choice: string): string[] {
-  visit(sim, player, 'nanou');
-  act(sim, player, { type: 'act' });
-  wait(sim, 0.5);
-  const said: string[] = [];
-  for (let i = 0; i < 20; i++) {
-    const view = talkView(content, sim.world, player);
-    if (view === null) break;
-    if (view.options.length === 0) {
-      said.push(view.text ?? '');
-      act(sim, player, { type: 'talk_next' });
-    } else {
-      const option = view.options.find((o) => o.id === choice) ?? view.options.at(-1);
-      if (option === undefined) throw new Error('choix vide');
-      act(sim, player, { type: 'talk_choose', option: option.id });
-    }
-    wait(sim, 0.3);
-  }
-  expect(talkView(content, sim.world, player)).toBeNull();
-  return said;
-}
-
-function resumed(sim: Sim): Sim {
-  const snapshot = snapshotOf(sim.world, content);
-  const data = JSON.parse(JSON.stringify(snapshot.data)) as unknown;
-  const result = restoreWorld(content, { dataSchema: snapshot.dataSchema, data }, MEMBERS);
-  if (!result.ok) throw new Error(result.reason);
-  return createSim(content, result.world);
-}
+const plans = (sim: Sim, p: PlayerIndex): number => owned(sim, p, 'plan-de-ville');
 
 describe('l’arrivée à Hautefonte et le kiosque, à deux', () => {
   it('se jouent d’Aubrune jusqu’au plan de la ville', () => {
-    const sim = arrive();
+    const sim = arrive(content);
     // Ils suivaient une suite d'Aubrune: celle du lieu où ils arrivent prend la main.
     wait(sim, 0.5);
     expect(sim.world.common.story?.tracked).toEqual([QUEST, QUEST]);
@@ -201,7 +103,7 @@ describe('l’arrivée à Hautefonte et le kiosque, à deux', () => {
   }, 20_000);
 
   it('l’invité mène l’étape: les deux machines ont la même progression', () => {
-    const sim = throughArrival();
+    const sim = throughArrival(content);
     visit(sim, 1, 'nanou');
     const bench = createBench(sim, content, FAST, 5);
     const guest = bench.sides[1];
@@ -225,14 +127,14 @@ describe('l’arrivée à Hautefonte et le kiosque, à deux', () => {
   }, 20_000);
 
   it('un joueur seul franchit les deux étapes (CA-31)', () => {
-    const sim = throughArrival([0]);
+    const sim = throughArrival(content, [0]);
     askNanou(sim, 0, 'plan');
     wait(sim, 0.5);
     expect(passed(sim.world)).toEqual(['arrivee', 'kiosque']);
   }, 20_000);
 
   it('poches pleines: l’étape attend qu’il y ait de la place, le plan n’est pas perdu', () => {
-    const sim = throughArrival();
+    const sim = throughArrival(content);
     const { toolbar } = sim.world.players[1];
     const before = toolbar.map((stack) => (stack === null ? null : { ...stack }));
     toolbar.forEach((_, i) => (toolbar[i] = { item: 'journal', count: 1 }));
@@ -250,7 +152,7 @@ describe('l’arrivée à Hautefonte et le kiosque, à deux', () => {
 
 describe('la sauvegarde', () => {
   it('reprend en pleine scène d’arrivée, puis entre les étapes, puis après la récompense', () => {
-    const start = arrive();
+    const start = arrive(content);
     read(start, awaiting(start));
     const sim = resumed(start);
     expect(sim.world.common.story?.scene?.id).toBe('terminus-pour-vous');
@@ -275,7 +177,7 @@ describe('la sauvegarde', () => {
 
 describe('le monde autour', () => {
   it('l’autorail repart dans la matinée et ne revient pas le lendemain; la rame de 6 h 31, si', () => {
-    const sim = arrive();
+    const sim = arrive(content);
     wait(sim, 1);
     const at = (minutes: number): string[] => {
       const pool: TrainPose[] = [];
@@ -291,7 +193,7 @@ describe('le monde autour', () => {
   }, 20_000);
 
   it('le Contrôleur remonte à la fin de la scène; Nanou suit ses heures', () => {
-    const sim = throughArrival();
+    const sim = throughArrival(content);
     wait(sim, 8);
     expect(sim.world.places[HAUTEFONTE]?.villagers.anatole?.life?.presence).not.toBe('here');
     const openAt = (minutes: number, day: number): boolean => {

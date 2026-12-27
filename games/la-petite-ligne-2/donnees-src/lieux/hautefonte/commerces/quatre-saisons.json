@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "quatre-saisons",
+  "name": "La charrette des quatre-saisons",
+  "keeper": "marchande",
+  "hours": {
+    "from": 420,
+    "to": 720
+  },
+  "sells": [
+    {
+      "item": "pomme-de-terre",
+      "price": 150,
+      "dailyStock": 8
+    },
+    {
+      "item": "carotte",
+      "price": 170,
+      "dailyStock": 6
+    },
+    {
+      "item": "radis",
+      "price": 150,
+      "dailyStock": 6,
+      "unlock": {
+        "type": "season_is",
+        "seasons": ["spring", "summer"]
+      }
+    },
+    {
+      "item": "tomate",
+      "price": 170,
+      "dailyStock": 6,
+      "unlock": {
+        "type": "season_is",
+        "seasons": ["summer", "autumn"]
+      }
+    },
+    {
+      "item": "pomme",
+      "price": 110,
+      "dailyStock": 8,
+      "unlock": {
+        "type": "season_is",
+        "seasons": ["autumn", "winter"]
+      }
+    },
+    {
+      "item": "poireau",
+      "price": 180,
+      "dailyStock": 6,
+      "unlock": {
+        "type": "season_is",
+        "seasons": ["autumn", "winter"]
+      }
+    }
+  ],
+  "buys": [
+    {
+      "item": "radis",
+      "price": 50
+    },
+    {
+      "item": "pomme",
+      "price": 50
+    }
+  ],
+  "dailyBuyCap": 300,
+  "dailyNeeds": ["radis", "pomme"],
+  "refusal": "Ça ne pousse pas, ça ! Moi, je vends ce qui a eu de la terre aux pieds.",
+  "lines": {
+    "bought": "Et voilà ! Cuis-le ce soir, il se vexe vite.",
+    "sold": "Ça sent la campagne. La vraie. Je te le prends.",
+    "noMoney": "Il en manque. Repasse avec la monnaie, le légume n'est pas rancunier."
+  },
+  "talk": {
+    "open": "Montre-moi ta charrette",
+    "leave": "Bonne vente !"
+  }
+}
