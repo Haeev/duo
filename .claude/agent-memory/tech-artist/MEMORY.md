@@ -438,3 +438,9 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Des traverses peuvent cacher un défaut du sol: sans elles (voie noyée), les bandes d'un passage piéton couraient le long de l'arête « voie du tram ». Une traversée vraie est plus courte le long de l'arête qu'en travers.
 - Poids d'un GLB encré: environ 86 octets par triangle (sommets séparés par face, position, normale et couleur en flottants). La famille « décors » de `poids-paquet` n'avait plus que 130 Ko de marge avant ce lot. `tests/rendu/decors.test.ts` liste les GLB un par un (à compléter à chaque fichier neuf, ce n'est pas un seuil).
 - Un `sed` multiligne échoue sans rien dire: patcher par un script Python (`assert old in s`) écrit avec l'outil d'écriture.
+
+## Poids des GLB de décor (vérifié le 2026-12-05)
+
+- Teintes `COLOR_0` des décors: linéaires et hors des valeurs sRGB entières. En `UNSIGNED_BYTE` normalisé, 3,9 % bougent jusqu'à 2,8 pas sRGB (les sombres); en `UNSIGNED_SHORT` normalisé, moins de 0,02 pas. Un attribut de sommet glTF doit être aligné sur 4 octets: `VEC3` de 16 bits = `byteStride` 8, 4 octets gagnés par sommet.
+- `GLTFLoader` rend un tel attribut en `InterleavedBufferAttribute` de `Uint16Array`: `mergeGeometries` et les lecteurs de `.array` cassent. Conversion en `Float32Array` par `getComponent` (dénormalise) à l'arrivée dans `DecorModels` (`floatAttributes`).
+- `voir --vue jeu` au potager n'est pas reproductible d'un appel à l'autre (écart jusqu'à 195 sur 4 000 pixels, un passant et l'eau): comparer avant et après sur plusieurs tirages, ou sur les planches (stables à 1 près).

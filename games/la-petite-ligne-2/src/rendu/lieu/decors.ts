@@ -5,7 +5,7 @@
  * Tant que les fichiers ne sont pas chargés, `instantiate` rend `null` (forme provisoire):
  * attendre `ready` avant d'entrer dans le premier lieu.
  */
-import { BufferGeometry, Group, Mesh, type Object3D } from 'three';
+import { BufferAttribute, BufferGeometry, Group, Mesh, type Object3D } from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inkTag } from '../encre/conversion';
@@ -38,6 +38,37 @@ async function loadFromAssets(file: string): Promise<GLTF> {
   const url = urlOf(file);
   if (url === null) throw new Error(`décors: ${file} absent des assets`);
   return loader.loadAsync(url);
+}
+
+/**
+ * Ramène chaque attribut des maillages d'un GLB de décor en flottants 32 bits, sans normalisation
+ * ni entrelacement. Les GLB rangent leurs teintes en entiers de 16 bits normalisés (moins lourds,
+ * `assets-src/decors/quantifier_couleurs.py`), mais la suite du rendu lit les `.array` en
+ * `Float32Array` (semis des tuiles, `tuile.ts`) et `mergeGeometries` exige des types identiques.
+ * Fait une fois par fichier, à l'arrivée dans `DecorModels`: tout décor passe par là, quel que soit
+ * le chargeur (jeu, Atelier, tests).
+ */
+export function floatAttributes(scene: Object3D): void {
+  const done = new Set<BufferGeometry>();
+  scene.traverse((object) => {
+    if ((object as Partial<Mesh>).isMesh !== true) return;
+    const geometry = (object as Mesh).geometry;
+    if (done.has(geometry)) return;
+    done.add(geometry);
+    for (const [name, attribute] of Object.entries(geometry.attributes)) {
+      if (
+        attribute instanceof BufferAttribute &&
+        attribute.array instanceof Float32Array &&
+        !attribute.normalized
+      )
+        continue;
+      const size = attribute.itemSize;
+      const values = new Float32Array(attribute.count * size);
+      for (let i = 0; i < attribute.count; i++)
+        for (let c = 0; c < size; c++) values[i * size + c] = attribute.getComponent(i, c);
+      geometry.setAttribute(name, new BufferAttribute(values, size));
+    }
+  });
 }
 
 /** Attributs gardés à la fusion d'un modèle aux matériaux nommés (`mergeNamed`). */
@@ -203,6 +234,7 @@ export class DecorModels implements ModelSource {
     this.ready = Promise.all(
       decorFiles(manifest).map(async (file) => {
         const gltf = await load(file);
+        floatAttributes(gltf.scene);
         for (const node of gltf.scene.children) {
           const sheet = manifest.models[node.name];
           if (sheet === undefined) continue;

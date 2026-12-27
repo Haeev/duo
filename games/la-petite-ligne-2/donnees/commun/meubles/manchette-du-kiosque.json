@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "manchette-du-kiosque",
+  "name": "Manchette du kiosque",
+  "model": "chalk-board",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Le chevalet du kiosque à journaux, contre son flanc à côté du guichet: la manchette du jour, gratuite, qu'on lit en passant (12-densite.md, E24). Elle change chaque jour, la même pour les deux.",
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire la manchette",
+      "title": "La Gazette d’Hautefonte",
+      "rotation": "day",
+      "notebook": "hautefonte.manchette-lue",
+      "texts": [
+        "Le viaduc repeint en vert: la Compagnie promet la fin des travaux pour la Saint-Martin.",
+        "Brouillard sur le halage: deux péniches attendent l'écluse depuis l'aube.",
+        "Belair rachète trois immeubles rue du Terminus. Les locataires s'inquiètent.",
+        "La rame de 6 h 31 à l'heure six jours sur sept: record du quai 9.",
+        "Le cabaret de la Mirande affiche complet jusqu'à dimanche.",
+        "Un pigeon voyageur retrouvé à la consigne, une bague au pied et pas d'adresse.",
+        "Les trams de la Ceinture passeront toutes les 12 minutes cet hiver.",
+        "Concours de façades fleuries: le Buffet de la Gare rafle le premier prix.",
+        "La grande horloge du hall retarde de deux minutes. Personne ne sait depuis quand."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

@@ -117,13 +117,13 @@
     },
     {
       "on": "read_opened",
-      "sound": "page",
+      "sound": "rue-lire",
       "audience": "own",
       "placed": true
     },
     {
       "on": "browse_opened",
-      "sound": "clochette-boutique",
+      "sound": "rue-chiner",
       "audience": "both",
       "placed": true
     },
@@ -134,11 +134,30 @@
       "placed": false
     },
     {
+      "on": "listened",
+      "sound": "rue-ecouter",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "fed",
+      "sound": "rue-nourrir",
+      "audience": "both",
+      "placed": true,
+      "also": true
+    },
+    {
       "on": "fed",
       "where": { "together": true },
       "sound": "reussite",
       "audience": "both",
       "placed": true
+    },
+    {
+      "on": "wait_started",
+      "sound": "rue-attendre",
+      "audience": "own",
+      "placed": false
     },
     {
       "on": "wait_ended",

@@ -24,10 +24,12 @@ import numpy as np
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
+sys.path.insert(0, os.path.dirname(ICI))
 
 from elagage import elaguer  # noqa: E402
 from familles import FAMILLES, Contexte  # noqa: E402
 from formes import MATERIAUX, Atelier  # noqa: E402
+from quantifier_couleurs import quantifier  # noqa: E402  (teintes en 16 bits, `assets-src/decors/`)
 
 SOURCE = "recoltables-aubrune"
 
@@ -131,6 +133,8 @@ def exporter(objets, chemin: str):
         export_apply=True, export_vertex_color="MATERIAL", export_normals=True, export_texcoords=True,
         export_animations=False, export_skins=False, export_morph=False,
     )
+    # Blender écrit les teintes en flottants: on les range en 16 bits (budget de poids des décors).
+    quantifier(chemin)
 
 
 def lire_cultures(dossier: str) -> dict[str, dict]:

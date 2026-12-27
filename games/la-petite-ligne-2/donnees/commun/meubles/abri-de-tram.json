@@ -9,9 +9,22 @@
   },
   "solid": false,
   "placeable": false,
-  "pourquoi": "Abri de fonte et de verre sur le quai d'un arrêt de tram, ouvert vers la voie (façade de la fiche); on passe et on s'assoit dessous.",
+  "pourquoi": "Abri de fonte et de verre sur le quai d'un arrêt de tram, ouvert vers la voie (façade de la fiche); on s'assoit dessous pour attendre la Ceinture, toutes les 12 min de 5 h 31 à 22 h 55: un passage sur deux de l'arrêt « Gare » de la foule (l'autre est la Rapide).",
   "series": "ville",
-  "bricks": [],
+  "bricks": [
+    {
+      "brick": "wait",
+      "what": "la Ceinture",
+      "every": 12,
+      "from": 331,
+      "to": 1375
+    },
+    {
+      "brick": "sit",
+      "seats": 2,
+      "restPerMinute": 4
+    }
+  ],
   "placement": {
     "family": "exterieur"
   }

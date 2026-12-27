@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "etal-des-quatre-saisons",
+  "name": "Étal des quatre-saisons",
+  "model": "etal",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "La charrette de la marchande des quatre-saisons, à côté de ses cagettes et de son ardoise: on regarde ce qu'elle a du jour, le besoin écrit à la craie et la nouveauté de la semaine, et l'on note ses envies (12-densite.md, E40).",
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "browse",
+      "shop": "quatre-saisons"
+    }
+  ],
+  "placement": {
+    "family": "etal"
+  }
+}

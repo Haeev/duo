@@ -5,6 +5,8 @@
 import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
+import { soundsForEvent } from '../src/audio/regles';
+import { loadTables } from '../src/audio/table';
 import { loadContent, type Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { validateContent } from '../src/donnees/valider';
@@ -564,5 +566,66 @@ describe('briques de la rue: rendu et carnet', () => {
     ]);
     // Vu de l'autre machine, les rôles s'inversent.
     expect(strollsModel(content, sim.world, 1).read[0]?.who).toBe('me');
+  });
+});
+
+describe('briques de la rue: sons et fiches de ville', () => {
+  it('chaque brique joue son son de rue (sons.json), chez qui agit, et chez l’autre quand il se voit', () => {
+    const fed: GameEvent = {
+      type: 'fed',
+      player: 0,
+      target: 'p',
+      item: 'pain',
+      flock: 'pigeons',
+      together: false,
+      bond: null,
+    };
+    const cases: { event: GameEvent; sound: string; other: boolean }[] = [
+      {
+        event: { type: 'read_opened', player: 0, target: 'c', prop: 'c', variant: 0, noted: false },
+        sound: 'rue-lire',
+        other: false,
+      },
+      {
+        event: { type: 'listened', player: 0, target: 'm', entry: 'air', fresh: true },
+        sound: 'rue-ecouter',
+        other: true,
+      },
+      { event: fed, sound: 'rue-nourrir', other: true },
+      {
+        event: { type: 'wait_started', player: 0, target: 'a', at: 600 },
+        sound: 'rue-attendre',
+        other: false,
+      },
+      {
+        event: { type: 'browse_opened', player: 0, target: 'v', shop: 'mercerie-merigot' },
+        sound: 'rue-chiner',
+        other: true,
+      },
+    ];
+    const table = loadTables().events;
+    for (const { event, sound, other } of cases) {
+      expect(v.safeParse(GameEventSchema, event).success, event.type).toBe(true);
+      expect(soundsForEvent(table, event, 0).map((hit) => hit.sound)).toContain(sound);
+      expect(soundsForEvent(table, event, 1).some((hit) => hit.sound === sound)).toBe(other);
+    }
+    // Nourrir à deux: le son des pigeons, puis la réussite.
+    expect(soundsForEvent(table, { ...fed, together: true }, 0).map((hit) => hit.sound)).toEqual([
+      'rue-nourrir',
+      'reussite',
+    ]);
+  });
+
+  it('les fiches de ville (affiches, kiosque, abri, quai, pigeons, étal) ont leur brique de rue', () => {
+    const real = loadContent(dataFiles());
+    const bricksOf = (id: string): string[] =>
+      real.props[id]?.bricks.map((brick) => brick.brick) ?? [];
+    expect(bricksOf('colonne-d-affiches')).toEqual(['read']);
+    expect(bricksOf('manchette-du-kiosque')).toEqual(['read']);
+    expect(bricksOf('abri-de-tram')).toEqual(['wait', 'sit']);
+    expect(bricksOf('banc-de-quai')).toEqual(['wait', 'sit']);
+    expect(bricksOf('poste-a-pigeons')).toEqual(['feed']);
+    expect(bricksOf('etal-des-quatre-saisons')).toEqual(['browse']);
+    expect(validateContent(real)).toEqual([]);
   });
 });

@@ -85,8 +85,16 @@ export const CROWD = {
      * jamais.
      */
     queue: { count: 160, gap: 0.7, radius: 10 },
-    /** Pas (m) entre trois places devant une même vitrine, prises selon le numéro de départ. */
+    /** Pas (m) entre deux places voisines devant une même vitrine. */
     windowGap: 0.9,
+    /**
+     * Places devant une vitrine, prises selon le numéro de départ `j`: `j` et `j + windowSlots`
+     * partagent la même. Leur file dans le trottoir suit la suite de Weyl du nombre d'or (`u`),
+     * donc elles s'écartent de la distance de `windowSlots` × 0,618 à l'entier le plus proche:
+     * 0,15 pour 3 places (les deux passants l'un dans l'autre), 0,47 pour 4, le plus grand écart
+     * possible. Quatre places de 0,9 m tiennent dans 2,7 m de devanture.
+     */
+    windowSlots: 4,
   },
 } as const;
 

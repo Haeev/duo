@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "poste-a-pigeons",
+  "name": "Pigeons de la place",
+  "model": "pigeon-spot",
+  "size": {
+    "w": 2,
+    "h": 2
+  },
+  "solid": false,
+  "placeable": false,
+  "pourquoi": "Le coin des pigeons, autour d'une borne-fontaine ou sous un viaduc: ils vivent près de l'eau et des miettes. On émiette du pain, ils accourent; à deux en même temps, ils viennent en nombre (12-densite.md, E34). On marche au travers.",
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "feed",
+      "verb": "Émietter du pain",
+      "clip": "reach",
+      "seconds": 0.5,
+      "accepts": ["pain"],
+      "flock": "pigeons"
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}

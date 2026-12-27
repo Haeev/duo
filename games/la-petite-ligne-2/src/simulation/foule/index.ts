@@ -624,7 +624,10 @@ function laneWalkers(
       const total = lanes.vc[vertices - 1] ?? 0;
       const browse = lanes.kindBrowse[kind] ?? 0;
       const scale = total / corridor.length;
-      const shift = (((((j + corridor.index) % 3) + 3) % 3) - 1) * walk.windowGap;
+      // Sa place devant une vitrine suit son numéro de départ (`windowSlots` places de façade).
+      const slots = walk.windowSlots;
+      const slot = (((j + corridor.index) % slots) + slots) % slots;
+      const shift = (slot - (slots - 1) / 2) * walk.windowGap;
       if (!timeline(lanes, dir, own, browse, v, start, time - start, total, scale, shift, progress))
         continue;
       if (count >= limit) return count;

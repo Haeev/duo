@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "banc-de-quai",
+  "name": "Banc de quai",
+  "model": "bench-platform",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Banc de fonte d'un quai de gare, tourné vers la voie: on s'y assoit pour attendre la rame de banlieue, toutes les 12 min de 5 h 27 à 23 h 03, aux arrivées dont la foule voit sortir les voyageurs du hall.",
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "wait",
+      "what": "la rame de banlieue",
+      "every": 12,
+      "from": 327,
+      "to": 1383
+    },
+    {
+      "brick": "sit",
+      "seats": 2,
+      "restPerMinute": 6
+    }
+  ],
+  "placement": {
+    "family": "banc"
+  }
+}

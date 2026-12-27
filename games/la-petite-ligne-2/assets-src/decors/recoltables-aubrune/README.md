@@ -78,7 +78,7 @@ Feux (`feu.py`, remarques du client du 2026-11-11: « le feu est mal fait, il do
 | `amenagements.py`                | haies, talus, rangs du labour, voie, meubles, ouvrages (repères)              |
 | `plantes.py`                     | ports des cultures: carotte, poireau, pomme de terre, fleurs                  |
 | `fetes.py`                       | décor des fêtes (meubles du dehors, lumières)                                 |
-| `construire.py`, `construire.sh` | écriture des GLB par Blender, manifeste, puis contrôle                        |
+| `construire.py`, `construire.sh` | écriture des GLB par Blender, teintes en 16 bits, manifeste, contrôle         |
 | `elagage.py`                     | retrait des faces jamais vues (entrées `elaguer = true`: les trains)          |
 | `verifier.py`                    | contrôle sans Blender (GLB, budgets, sol, fiches du jeu, volumes)             |
 | `controle_volumes.py`            | trous vus de dos, pièces qui flottent, pièces qui en traversent une autre     |
@@ -224,12 +224,12 @@ Dans `decor_bourg.py` (sortes `pot-de-fleurs`, `jardiniere-de-fenetre`, `corde-a
 
 Famille `meuble` (`aubrune-meubles.glb`), sortes `portillon`, `cabane-outils`, `epouvantail`, `bordure-carre` (fonctions `_portillon`... de `amenagements.py`, table `OUVRAGES_JARDIN`). Fiches dans `donnees/commun/meubles/`, famille de pose `exterieur` (`structure` pour la bordure (basse de 15 cm et mince, elle sort des plages de `pose-au-sol`)). Rien n'est posé sur le plan.
 
-| Modèle        | Fiche                 | Emprise | Mesures (le pourquoi)                                                                                              |
-| ------------- | --------------------- | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| Modèle        | Fiche                 | Emprise | Mesures (le pourquoi)                                                                                             |
+| ------------- | --------------------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
 | `garden-gate` | `portillon-de-jardin` | 1 x 1   | 1,00 m de haut; 90 cm entre les poteaux (un adulte passe de face avec un panier); non solide (on le franchit)     |
 | `tool-shed`   | `cabane-a-outils`     | 2 x 2   | 1,5 x 1,2 m au sol, 2 m au faîte, porte de 1,55 m face au sud; l'emprise est plus large que la cabane (toit, pas) |
-| `scarecrow`   | `epouvantail`         | 1 x 1   | 1,70 m (un homme), envergure de 1 m, face au sud                                                                   |
-| `bed-border`  | `bordure-de-carre`    | 1 x 1   | module de 1 m, 15 cm de haut (18 avec les piquets, du côté -z: le côté terre); non solide, on l'enjambe            |
+| `scarecrow`   | `epouvantail`         | 1 x 1   | 1,70 m (un homme), envergure de 1 m, face au sud                                                                  |
+| `bed-border`  | `bordure-de-carre`    | 1 x 1   | module de 1 m, 15 cm de haut (18 avec les piquets, du côté -z: le côté terre); non solide, on l'enjambe           |
 
 Tilleul (`linden-tree`, essence `tilleul`): 5,6 m, houppier de 5,8 m de large (le chêne: 4,6 m et 4,5 m), fût droit de 3 m. Mêmes états que le chêne (`stump`, `winter`, `far`, `shade`). Planche: `bash planche/jardins.sh` (captures WEBP dans `docs/jeux/jeu-1/refonte/captures/modeles-jardins-2026-12-04/`).
 

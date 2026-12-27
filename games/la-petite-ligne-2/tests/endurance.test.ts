@@ -264,16 +264,17 @@ describe('endurance', () => {
       });
       sim.revisions.players += 1;
       await turn(21, 40);
-      // Sous charge, l'instantané peut tarder: on attend l'état réel plutôt qu'un nombre de pas.
-      const wanted = JSON.stringify(sim.world.players[1].staminaMods);
-      for (let at = 40; at < 400; at += 10) {
-        if (JSON.stringify(guest.view.world()?.players[1].staminaMods) === wanted) break;
-        await turn(at + 1, at + 10);
-      }
+      // On fige l'hôte, puis on laisse le réseau se vider: l'invité compare alors le même instant.
+      const drain = async (from: number): Promise<void> => {
+        for (let i = from; i < from + 60; i++) {
+          guest.step(idleInput(i));
+          await new Promise((resolve) => setTimeout(resolve, 5));
+        }
+      };
+      await drain(41);
       const seen = guest.view.world();
       if (seen === null) throw new Error('invité sans état');
       const truth = sim.world.players[1];
-      // Le dernier instantané reçu a un pas de retard au plus: même valeur à la recharge près.
       expect(seen.players[1].stamina).toBeCloseTo(truth.stamina, 2);
       expect(seen.players[1].staminaMods).toEqual(truth.staminaMods);
       expect(fastMessage(sim.world, content, -1).stamina).toEqual([
