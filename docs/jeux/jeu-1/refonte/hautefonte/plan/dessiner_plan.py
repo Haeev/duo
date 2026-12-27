@@ -2532,10 +2532,13 @@ TERRE_PLEIN = (111, 354, 20, 18)
 # (trois travées de 3,5 m): la porte est celle du milieu, la voie arrive au milieu de la porte.
 # Genres de commerce des immeubles (champ « commerces » du gabarit, src/rendu/lieu/devantures/): donnés dans l'ordre aux
 # travées marchandes de CHAQUE face, de gauche à droite vues de la rue, puis repris au début. On ne déclare que les immeubles
-# dont le plan ou la foule nomme une boutique; les autres se garnissent seuls (terrasses: café, cagettes: primeurs). Restent
-# par défaut, faute de genre: le corps est de l'îlot de la Lampisterie ouest (lampisterie, avec mercerie et chapellerie) et le
-# corps sud de l'îlot des Voyageurs (tabac).
+# dont le plan ou la foule nomme une boutique; les autres se garnissent seuls (terrasses: café, cagettes: primeurs).
 COMMERCES_IMMEUBLES = {
+    # Rue de la Lampisterie, côté ouest, du sud au nord: la librairie, la lampisterie derrière son étal (y 121), la chapellerie
+    # après la porte cochère, la mercerie et sa caisse « tout à 1 € » (y 111,5).
+    'g-lampisterie-o-e': ['librairie', 'bazar', 'pharmacie', 'lampisterie', 'chapelier', 'mercerie', 'fleuriste'],
+    # Côté est, au coin de la rue du Terminus: le tabac et son ardoise (y 127,5), puis ses voisines.
+    'g-voyageurs-s': ['tabac', 'journaux', 'cremerie', 'bazar', 'primeurs'],
     'brasserie': ['cafe'],                    # la Brasserie du Terminus, un seul établissement
     'g-voyageurs-e': ['cafe'],                # le Buffet, dont les tables sont sur la contre-allée
     'g-aiguilleurs-e-s': ['cremerie', 'mercerie', 'boulangerie', 'bazar', 'fleuriste'],   # la boulangerie du Terminus derrière son étal
