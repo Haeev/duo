@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "leonce-sans-vous",
+  "title": "Un service sans vous",
+  "together": false,
+  "roles": null,
+  "trigger": {
+    "at": null,
+    "when": [
+      {
+        "type": "remembered",
+        "key": "hautefonte.acte1.visa-brasserie",
+        "equals": "ouvert"
+      },
+      {
+        "type": "remembered",
+        "key": "hautefonte.acte1.leonce-variante",
+        "equals": "demande"
+      }
+    ],
+    "repeat": "once"
+  },
+  "beats": [
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Léonce attrape trois assiettes d'une main, la cloche de l'autre, et disparaît dans la vapeur.",
+      "emote": null,
+      "sound": "Ding !",
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "leonce",
+      "text": "La trois, un poisson ! La une, une soupe ! La deux... la deux dort. On la réveille !",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "leonce",
+      "text": "Ça sort ! Ça sort ! ... Et voilà. Trois couverts, deux brûlures, zéro retour en cuisine.",
+      "emote": "joy",
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "leonce",
+      "text": "Allez, je tamponne: vous avez applaudi au bon moment. La recette, il faudra venir la chercher en tablier.",
+      "emote": null,
+      "sound": "Clong !",
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.acte1.leonce-visa",
+          "value": "fait",
+          "by": "duo"
+        }
+      ]
+    }
+  ]
+}

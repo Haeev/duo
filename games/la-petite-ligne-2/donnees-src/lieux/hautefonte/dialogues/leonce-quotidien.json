@@ -1,0 +1,174 @@
+{
+  "schema": 1,
+  "id": "leonce-quotidien",
+  "villager": "leonce",
+  "priority": 0,
+  "when": [],
+  "once": null,
+  "start": "tour",
+  "nodes": {
+    "tour": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.acte1.visa-brasserie",
+              "equals": "fait"
+            },
+            {
+              "type": "time_is",
+              "from": 720,
+              "to": 751
+            }
+          ],
+          "next": "midi"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.leonce",
+              "equals": 1
+            }
+          ],
+          "next": "b1"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.leonce",
+              "equals": 2
+            }
+          ],
+          "next": "b2"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.leonce",
+              "equals": 3
+            }
+          ],
+          "next": "b3"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.leonce",
+              "equals": 4
+            }
+          ],
+          "next": "b4"
+        }
+      ],
+      "otherwise": "b0"
+    },
+    "midi": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Midi ! Un tablier pour toi, un pour ta moitié: ils sont au mur. Un service par jour, et ça me repose la voix.",
+      "emote": "joy",
+      "next": null
+    },
+    "b0": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Ça sort ! Ça sort, ça sort, ça sort ! ... Oui, ça sort.",
+      "emote": null,
+      "next": "t0"
+    },
+    "t0": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.leonce",
+          "value": 1,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b1": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Chez moi, tout le monde monte et personne ne descend. On dirait un train qui ne bouge pas.",
+      "emote": null,
+      "next": "t1"
+    },
+    "t1": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.leonce",
+          "value": 2,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b2": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Mon sandre est meilleur que votre histoire. Mais votre histoire est belle.",
+      "emote": "joy",
+      "next": "t2"
+    },
+    "t2": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.leonce",
+          "value": 3,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b3": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "J'ai conduit une locomotive vingt ans. Un fourneau, c'est pareil: du feu, de l'eau, et quelqu'un qui attend au bout.",
+      "emote": null,
+      "next": "t3"
+    },
+    "t3": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.leonce",
+          "value": 4,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b4": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Une assiette qui revient en cuisine, je ne dors pas. Je la regarde. Elle me regarde.",
+      "emote": "question",
+      "next": "t4"
+    },
+    "t4": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.leonce",
+          "value": 0,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

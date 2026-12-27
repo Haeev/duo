@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "petit-garcon",
+  "name": "le petit garçon",
+  "patience": 50,
+  "tic": "Je sais compter jusqu'à cent. Je suis à quatre-vingts.",
+  "likes": ["tartine-grillee", "pain-perdu"],
+  "dislikes": ["salade-de-radis"],
+  "arrival": "La même chose que la dame. Mais sans la dame.",
+  "departure": "J'ai tout mangé, même le bord !",
+  "look": {
+    "shape": "child-medium",
+    "skin": 1,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-round",
+        "colors": [2, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-short",
+        "colors": [2]
+      },
+      {
+        "slot": "top",
+        "id": "top-sweater",
+        "colors": [20]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-shorts",
+        "colors": [4]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-boots",
+        "colors": [1, 1]
+      }
+    ]
+  }
+}

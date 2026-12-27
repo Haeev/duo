@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "leonce-visa-rappel",
+  "villager": "leonce",
+  "priority": 59,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.visa-brasserie",
+      "equals": "ouvert"
+    },
+    {
+      "type": "time_is",
+      "from": 720,
+      "to": 751
+    },
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.leonce-consigne",
+      "equals": "fait"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "hautefonte.acte1.leonce-variante",
+        "equals": "demande"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Les tabliers, au mur ! Un crochet pour la salle, un crochet pour la cuisine. Avant la demie, sinon c'est moi qui sers.",
+      "emote": null,
+      "next": "c"
+    },
+    "c": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "on-y-va",
+          "text": "On y va !",
+          "when": [],
+          "effects": [],
+          "next": null
+        },
+        {
+          "id": "sans-nous",
+          "text": "Fais-le sans nous, Léonce. On regarde.",
+          "when": [],
+          "effects": [],
+          "next": "v"
+        }
+      ]
+    },
+    "v": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Regarder ? Bon. Ouvre les yeux, ça va vite. La recette, elle, ne se regarde pas: elle se gagne.",
+      "emote": null,
+      "next": "note"
+    },
+    "note": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.acte1.leonce-variante",
+          "value": "demande",
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

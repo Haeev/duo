@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "gourmand",
+  "name": "le gourmand",
+  "patience": 55,
+  "tic": "Je ne suis pas pressé. J'ai seulement commencé à regarder le pain.",
+  "likes": ["sandre-meuniere"],
+  "dislikes": ["salade-de-radis"],
+  "arrival": "Bonjour. J'ai fait un trou dans ma journée, exprès.",
+  "departure": "Parfait. Je vais aller marcher jusqu'au dessert.",
+  "look": {
+    "shape": "adult-m-round",
+    "skin": 1,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-round",
+        "colors": [1, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-side-part",
+        "colors": [1]
+      },
+      {
+        "slot": "top",
+        "id": "top-cardigan",
+        "colors": [8]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-trousers",
+        "colors": [2]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-pebble",
+        "colors": [1, 0]
+      }
+    ]
+  }
+}

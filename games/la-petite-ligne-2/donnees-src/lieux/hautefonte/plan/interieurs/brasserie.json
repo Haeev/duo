@@ -72,6 +72,11 @@
   {"id": "brasserie-tonneau-1", "type": "tonneau", "x": 17.5, "y": 13.5, "rotation": 0, "pourquoi": "la réserve, au fond de la cuisine contre le mur sud: le vin en tonneau"},
   {"id": "brasserie-tonneau-2", "type": "tonneau", "x": 18.5, "y": 13.5, "rotation": 0, "pourquoi": "second tonneau de la réserve"},
   {"id": "brasserie-caisse-1", "type": "caisse", "x": 22.5, "y": 13.5, "rotation": 0, "pourquoi": "caisses de légumes livrées par la porte de service, rangées dans la réserve"},
+  {"id": "brasserie-plonge", "type": "plonge", "x": 17.5, "y": 3.5, "rotation": 1, "pourquoi": "la plonge contre la cloison, à deux pas du passe-plat: la vaisselle sale qui revient de la salle n'a pas la cuisine à traverser"},
+  {"id": "brasserie-crochet-salle", "type": "crochet-a-tabliers-salle", "x": 13.5, "y": 0.5, "rotation": 0, "pourquoi": "les tabliers de salle, au mur du comptoir, à côté de l'horloge: on y prend son poste sous les yeux de Léonce"},
+  {"id": "brasserie-crochet-cuisine", "type": "crochet-a-tabliers-cuisine", "x": 21.5, "y": 0.5, "rotation": 0, "pourquoi": "les tabliers de cuisine, au bout du plan de travail, avant les fourneaux: on se noue le tablier en entrant"},
+  {"id": "brasserie-comptoir", "type": "comptoir-de-brasserie", "x": 14.5, "y": 2.5, "rotation": 0, "pourquoi": "le zinc de Léonce, entre les tables et le passe-plat (plan: comptoir de x 13 à 15): il voit la porte, la salle et ce qui sort de la cuisine"},
+  {"id": "brasserie-passe-plat", "type": "passe-plat", "x": 17.5, "y": 5.5, "rotation": 3, "pourquoi": "le passe-plat, juste derrière l'ouverture de la cloison: la salle s'accoude dans l'ouverture pour prendre l'assiette que la cuisine pose de l'autre côté; le mètre libre au sud est la porte de service"},
   {"id": "brasserie-caisse-2", "type": "caisse", "x": 23.5, "y": 13.5, "rotation": 0, "pourquoi": "seconde caisse de la réserve, dans le coin sud-est"}
  ],
  "points": [],

@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "cheminot",
+  "name": "le cheminot",
+  "patience": 50,
+  "tic": "Mon train part à 13 h 07. Moi aussi, si possible.",
+  "likes": ["soupe-de-legumes"],
+  "dislikes": [],
+  "arrival": "Debout depuis quatre heures. Assis depuis maintenant.",
+  "departure": "À l'heure ! On devrait vous confier la ligne.",
+  "look": {
+    "shape": "adult-m-medium",
+    "skin": 0,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-square",
+        "colors": [1, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-short",
+        "colors": [0]
+      },
+      {
+        "slot": "hat",
+        "id": "hat-cap",
+        "colors": [2]
+      },
+      {
+        "slot": "top",
+        "id": "top-work-jacket",
+        "colors": [3]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-overalls",
+        "colors": [3]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-boots",
+        "colors": [1, 1]
+      }
+    ]
+  }
+}

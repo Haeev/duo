@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "leonce-visa-trop-tard",
+  "villager": "leonce",
+  "priority": 60,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.visa-brasserie",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "hautefonte.acte1.leonce-variante",
+        "equals": "demande"
+      }
+    },
+    {
+      "type": "time_is",
+      "from": 751,
+      "to": 840
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Trop tard, le coup de feu est parti sans vous. Un service, c'est un train: on monte au départ.",
+      "emote": null,
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Demain, midi pile. Les tabliers sont au mur: la salle d'un côté, la cuisine de l'autre. À prendre avant la demie.",
+      "emote": null,
+      "next": "note"
+    },
+    "note": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.acte1.leonce-consigne",
+          "value": "fait",
+          "by": "duo"
+        }
+      ],
+      "next": "c"
+    },
+    "c": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "revenir",
+          "text": "On reviendra pour midi.",
+          "when": [],
+          "effects": [],
+          "next": null
+        },
+        {
+          "id": "sans-nous",
+          "text": "On ne pourra pas. Tu nous montres ?",
+          "when": [],
+          "effects": [],
+          "next": "v"
+        }
+      ]
+    },
+    "v": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Montrer ? Bon. Un service sans personne, je sais faire: j'ai conduit des trains vides. Regardez bien.",
+      "emote": null,
+      "next": "v2"
+    },
+    "v2": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.acte1.leonce-variante",
+          "value": "demande",
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

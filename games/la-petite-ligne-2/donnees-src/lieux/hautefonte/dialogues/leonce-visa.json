@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "leonce-visa",
+  "villager": "leonce",
+  "priority": 60,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.visa-brasserie",
+      "equals": "ouvert"
+    },
+    {
+      "type": "time_is",
+      "from": 720,
+      "to": 751
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "hautefonte.acte1.leonce-consigne",
+        "equals": "fait"
+      }
+    }
+  ],
+  "once": "duo",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Un visa ? Un service ! Trois couverts, midi pile. Les tabliers sont au mur. Allez, ça sort !",
+      "emote": "joy",
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "L'un prend la salle: il voit les gens. L'autre prend les fourneaux: il voit les papiers. Entre les deux, le passe-plat et vos voix.",
+      "emote": null,
+      "next": "n3"
+    },
+    "n3": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Un ticket a son numéro, une table a le sien. Ce n'est jamais le même. Criez-les, ça donne faim.",
+      "emote": null,
+      "next": "n4"
+    },
+    "n4": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Et à la moitié, ça tourne ! Chacun à son crochet, on échange les casquettes. Le client a toujours raison, sauf quand il a faim.",
+      "emote": null,
+      "next": "note"
+    },
+    "note": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.acte1.leonce-consigne",
+          "value": "fait",
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

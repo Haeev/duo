@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "le-visa-de-leonce",
+  "title": "Le visa de Léonce",
+  "together": false,
+  "roles": null,
+  "trigger": {
+    "at": null,
+    "when": [
+      {
+        "type": "remembered",
+        "key": "hautefonte.acte1.visa-brasserie",
+        "equals": "ouvert"
+      },
+      {
+        "type": "fact_at_least",
+        "key": "services.midi-pile.faits",
+        "value": 1
+      }
+    ],
+    "repeat": "once"
+  },
+  "beats": [
+    {
+      "do": "say",
+      "who": "leonce",
+      "text": "Pas mal. L'assiette sous la cloche, on l'oublie toujours la première fois.",
+      "emote": "joy",
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "leonce",
+      "text": "Voilà ton visa. Tamponné à la louche: c'est réglementaire, chez moi.",
+      "emote": null,
+      "sound": "Clong !",
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "leonce",
+      "text": "Les tabliers restent au mur. Midi, c'est tous les jours, et j'engage toujours deux serveurs de trop.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.acte1.leonce-visa",
+          "value": "fait",
+          "by": "duo"
+        }
+      ]
+    }
+  ]
+}

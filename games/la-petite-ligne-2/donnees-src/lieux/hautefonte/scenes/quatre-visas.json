@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "quatre-visas",
+  "title": "Quatre visas",
+  "together": false,
+  "roles": null,
+  "trigger": null,
+  "beats": [
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Au dos du badge provisoire, quatre cases vides: la brasserie, les bains, le bazar, la radio.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Un visa vaut pour vos deux badges, et l'ordre est libre. La brasserie est la plus proche: elle donne sur la place de la Gare.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    }
+  ]
+}

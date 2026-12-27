@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "leonce",
+  "name": "Léonce Bardet",
+  "temper": "grumpy",
+  "look": {
+    "shape": "adult-m-round",
+    "skin": 1,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-square",
+        "colors": [2, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-short",
+        "colors": [2]
+      },
+      {
+        "slot": "top",
+        "id": "top-work-jacket",
+        "colors": [0]
+      },
+      {
+        "slot": "accessory",
+        "id": "accessory-apron",
+        "colors": [0]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-corduroy",
+        "colors": [2]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-clogs",
+        "colors": [1, 0]
+      }
+    ]
+  },
+  "stands": "place",
+  "voice": "grumpy",
+  "pocketsFull": "Tes poches débordent ! Vide-moi ça, une assiette ne se pose pas sur une pile.",
+  "life": {
+    "home": "brasserie",
+    "schedule": [
+      {
+        "from": 420,
+        "to": 720,
+        "at": {
+          "object": "brasserie-comptoir",
+          "side": "behind"
+        },
+        "activity": "preparer",
+        "gesture": null,
+        "shop": "brasserie-du-terminus"
+      },
+      {
+        "from": 720,
+        "to": 840,
+        "at": {
+          "object": "brasserie-comptoir",
+          "side": "behind"
+        },
+        "activity": "annoncer",
+        "gesture": null
+      },
+      {
+        "from": 840,
+        "to": 1320,
+        "at": {
+          "object": "brasserie-comptoir",
+          "side": "behind"
+        },
+        "activity": "servir",
+        "gesture": null,
+        "shop": "brasserie-du-terminus"
+      },
+      {
+        "from": 1320,
+        "to": 420,
+        "at": {
+          "indoors": "brasserie"
+        },
+        "activity": "rentrer",
+        "gesture": null
+      }
+    ],
+    "greeting": "joy",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": ["sandre"],
+      "liked": ["tarte-aux-pommes", "oeuf-roux"],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}

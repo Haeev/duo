@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "brasserie-du-terminus",
+  "name": "Brasserie du Terminus",
+  "keeper": "leonce",
+  "hours": {
+    "from": 420,
+    "to": 1320
+  },
+  "sells": [
+    {
+      "item": "soupe-de-legumes",
+      "price": 300,
+      "dailyStock": 6
+    },
+    {
+      "item": "sandre",
+      "price": 260,
+      "dailyStock": 3
+    },
+    {
+      "item": "farine",
+      "price": 120,
+      "dailyStock": 6
+    }
+  ],
+  "buys": [],
+  "refusal": "Je n'achète qu'aux Halles, à six heures, et je crie plus fort que les vendeurs.",
+  "lines": {
+    "bought": "Ça sort ! ... Oui, ça sort. C'est pour toi.",
+    "noMoney": "Il manque des sous. L'ardoise, chez moi, c'est pour le menu."
+  },
+  "talk": {
+    "open": "Qu'est-ce qu'il y a à la carte ?",
+    "leave": "Bon service !"
+  }
+}

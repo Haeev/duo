@@ -172,6 +172,107 @@
           ]
         }
       ]
+    },
+    {
+      "id": "quatre-visas",
+      "title": "Quatre visas",
+      "checklist": [
+        {
+          "text": "Le visa de la brasserie (Gare)",
+          "done": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.acte1.visa-brasserie",
+              "equals": "fait"
+            }
+          ]
+        },
+        {
+          "text": "Le visa des bains (Quais)",
+          "done": null
+        },
+        {
+          "text": "Le visa du bazar (Arcades)",
+          "done": null
+        },
+        {
+          "text": "Le visa de la radio (Hauteurs)",
+          "done": null
+        }
+      ],
+      "steps": [
+        {
+          "id": "visas",
+          "objective": "Fais viser ton badge par quatre voisins: la brasserie (Gare), les bains (Quais), le bazar (Arcades), la radio (Hauteurs).",
+          "target": {
+            "villager": "leonce"
+          },
+          "done": [
+            {
+              "type": "scene_seen",
+              "scene": "quatre-visas"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.visas",
+              "value": "ouvert",
+              "by": "duo"
+            },
+            {
+              "type": "play_scene",
+              "scene": "quatre-visas"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.visas",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "visa-brasserie",
+          "objective": "Fais le service du midi à la brasserie pour gagner le visa de Léonce (à deux, tabliers à prendre entre 12 h et 12 h 30).",
+          "target": {
+            "villager": "leonce"
+          },
+          "done": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.acte1.leonce-visa",
+              "equals": "fait"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.visa-brasserie",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.visa-brasserie",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "leonce",
+              "points": 20,
+              "to": "duo"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

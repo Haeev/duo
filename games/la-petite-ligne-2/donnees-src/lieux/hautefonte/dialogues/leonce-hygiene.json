@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "leonce-hygiene",
+  "villager": "leonce",
+  "priority": 61,
+  "when": [
+    {
+      "type": "not",
+      "condition": {
+        "type": "need_at_least",
+        "need": "hygiene",
+        "value": 21
+      }
+    }
+  ],
+  "once": null,
+  "start": "o",
+  "nodes": {
+    "o": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Par la vapeur ! Tu sens le wagon à bestiaux. File te laver, mon sandre a son nez, lui aussi.",
+      "emote": "surprise",
+      "next": null
+    }
+  }
+}

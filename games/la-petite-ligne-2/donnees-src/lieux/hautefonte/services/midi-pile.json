@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "midi-pile",
+  "name": "Midi pile",
+  "keeper": "leonce",
+  "interior": "brasserie",
+  "from": 720,
+  "to": 840,
+  "lastStart": 750,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.leonce-consigne",
+      "equals": "fait"
+    }
+  ],
+  "room": {
+    "tables": [
+      {
+        "table": "brasserie-table-3",
+        "seat": "brasserie-chaise-3-n1"
+      },
+      {
+        "table": "brasserie-table-6",
+        "seat": "brasserie-chaise-6-n1"
+      },
+      {
+        "table": "brasserie-table-5",
+        "seat": "brasserie-chaise-5-n1"
+      },
+      {
+        "table": "brasserie-table-2",
+        "seat": "brasserie-chaise-2-n1"
+      },
+      {
+        "table": "brasserie-table-8",
+        "seat": "brasserie-chaise-8-n1"
+      },
+      {
+        "table": "brasserie-table-4",
+        "seat": "brasserie-chaise-4-n1"
+      },
+      {
+        "table": "brasserie-table-1",
+        "seat": "brasserie-chaise-1-n1"
+      },
+      {
+        "table": "brasserie-table-7",
+        "seat": "brasserie-chaise-7-n1"
+      }
+    ],
+    "pass": "brasserie-passe-plat",
+    "hooks": {
+      "salle": "brasserie-crochet-salle",
+      "cuisine": "brasserie-crochet-cuisine"
+    },
+    "cook": ["brasserie-cuisiniere-1", "brasserie-cuisiniere-2", "brasserie-cuisiniere-3"],
+    "prep": ["brasserie-plan-1", "brasserie-plan-2"],
+    "sink": "brasserie-plonge"
+  },
+  "house": ["sandre-meuniere"],
+  "levels": [
+    {
+      "stars": 1,
+      "when": [],
+      "clients": 8,
+      "covers": 3,
+      "dishes": 3,
+      "minPatience": 45
+    }
+  ],
+  "tip": {
+    "min": 20,
+    "max": 100
+  },
+  "calm": {
+    "every": 5,
+    "cents": 50
+  },
+  "rewards": [
+    {
+      "id": "sandre",
+      "served": 6,
+      "effects": [
+        {
+          "type": "give_recipe",
+          "recipe": "sandre-meuniere"
+        }
+      ]
+    }
+  ],
+  "lines": {
+    "start": "Midi ! Trois couverts, et que ça fume !",
+    "order": [
+      "Ça marche ! Un de plus, un !",
+      "Envoyez la vapeur, on a du monde !",
+      "Bon de commande ! Il est à qui, le feu ?"
+    ],
+    "ready": [
+      "Ça sort ! Ça sort, ça sort !",
+      "Cloche ! Une assiette qui attend, c'est une assiette triste !",
+      "Au passe ! Et chaud devant !"
+    ],
+    "half": "On change ! Chacun à son crochet, on tourne les casquettes !",
+    "end": "Quatorze heures ! Plus personne ne monte ! On compte les sous."
+  }
+}

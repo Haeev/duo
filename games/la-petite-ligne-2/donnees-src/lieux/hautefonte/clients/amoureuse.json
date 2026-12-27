@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "amoureuse",
+  "name": "l'amoureuse",
+  "patience": 60,
+  "tic": "Il a dit midi. Il n'a pas dit quel jour.",
+  "likes": ["pomme-cuite"],
+  "dislikes": [],
+  "arrival": "Une table pour deux. Il arrive. Il arrive toujours après.",
+  "departure": "S'il vient, dites-lui que c'était délicieux.",
+  "look": {
+    "shape": "adult-f-slim",
+    "skin": 2,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-round",
+        "colors": [3, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-bob",
+        "colors": [3]
+      },
+      {
+        "slot": "dress",
+        "id": "dress-sunday",
+        "colors": [14]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-pebble",
+        "colors": [0, 0]
+      }
+    ]
+  }
+}
