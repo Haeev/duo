@@ -44,7 +44,7 @@ describe('la consigne', () => {
     atCounter(sim);
     expect(aimOf(sim, 0)).toMatchObject({ id: DESK, action: 'desk', refusal: null });
     expect(converse(sim, 0, '').join(' ')).toContain('Lamalle');
-    expect(converse(sim, 0, '').join(' ')).toContain('1979');
+    expect(converse(sim, 0, '').join(' ')).toContain('onze hivers');
   });
 
   it('à 2 h, il dort hors champ et le comptoir le dit', () => {

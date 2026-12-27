@@ -211,5 +211,168 @@
     "bonnet": { "couleur": "moutarde", "bas": false },
     "bouche": "sourire", "yeux": "ouverts", "pilosite": null, "lunettes": null, "joues": true,
     "accessoires": ["carotte"]
+  },
+  "nanou": {
+    "note": "Nanou Quinton, 78 ans, kiosquière d'Hautefonte: vive et maligne, chignon blanc, robe prune à col craie, gilet chocolat de sa fiche, le journal du matin sous le menton, sourire en coin et clin d'oeil. Peau pêche.",
+    "tete": "rond",
+    "corpulence": "moyenne",
+    "age": "age",
+    "peau": 1,
+    "cheveux": {
+      "coupe": "chignon",
+      "couleur": "blanc"
+    },
+    "sourcils": {
+      "couleur": "gris",
+      "epais": false
+    },
+    "iris": "brun",
+    "nez": "rond",
+    "haut": {
+      "type": "robe",
+      "couleur": "prune",
+      "col": "craie"
+    },
+    "gilet": "chocolat",
+    "bonnet": null,
+    "bouche": "coin",
+    "yeux": "ouverts",
+    "content": "clin",
+    "pilosite": null,
+    "lunettes": null,
+    "joues": true,
+    "accessoires": [
+      "journaux"
+    ]
+  },
+  "prudence": {
+    "note": "Prudence Lagrange, 49 ans, chef du personnel: chignon brun tiré haut, lunettes rondes, pull marine et gilet chocolat de sa fiche, camée au col et tampon de clôture à la main, sourire à contretemps. Peau pêche.",
+    "tete": "rond",
+    "corpulence": "moyenne",
+    "age": "mur",
+    "peau": 1,
+    "cheveux": {
+      "coupe": "chignon",
+      "couleur": "brun"
+    },
+    "sourcils": {
+      "couleur": "brun",
+      "epais": false
+    },
+    "iris": "noisette",
+    "nez": "pointu",
+    "haut": {
+      "type": "pull",
+      "couleur": "marine"
+    },
+    "gilet": "chocolat",
+    "bonnet": null,
+    "bouche": "sourire",
+    "yeux": "ouverts",
+    "content": "rire",
+    "pilosite": null,
+    "lunettes": "rondes",
+    "joues": false,
+    "accessoires": [
+      "camee",
+      "tampon"
+    ]
+  },
+  "corbiere": {
+    "note": "Alphonse Corbière, 63 ans, archiviste en chef: obligeant et effacé, visage long, raie grise, paupières basses, pull perle et gilet encre de sa fiche, plume derrière l'oreille. Peau pêche.",
+    "tete": "long",
+    "corpulence": "mince",
+    "age": "age",
+    "peau": 1,
+    "cheveux": {
+      "coupe": "raie",
+      "couleur": "gris"
+    },
+    "sourcils": {
+      "couleur": "gris",
+      "epais": false
+    },
+    "iris": "noisette",
+    "nez": "fort",
+    "haut": {
+      "type": "pull",
+      "couleur": "perle"
+    },
+    "gilet": "encre",
+    "bonnet": null,
+    "bouche": "plat",
+    "yeux": "mi-clos",
+    "content": "rire",
+    "pilosite": null,
+    "lunettes": null,
+    "joues": false,
+    "accessoires": [
+      "plume"
+    ]
+  },
+  "marchande": {
+    "note": "La marchande des quatre-saisons: forte femme joviale, carré roux, joues rouges, robe ciel et gilet rose ancien de sa fiche, une carotte à la main. Peau pêche.",
+    "tete": "rond",
+    "corpulence": "ronde",
+    "age": "mur",
+    "peau": 1,
+    "cheveux": {
+      "coupe": "carre",
+      "couleur": "roux"
+    },
+    "sourcils": {
+      "couleur": "roux",
+      "epais": false
+    },
+    "iris": "noisette",
+    "nez": "rond",
+    "haut": {
+      "type": "robe",
+      "couleur": "ciel",
+      "col": "craie"
+    },
+    "gilet": "rose_ancien",
+    "bonnet": null,
+    "bouche": "sourire",
+    "yeux": "ouverts",
+    "content": "rire",
+    "pilosite": null,
+    "lunettes": null,
+    "joues": true,
+    "accessoires": [
+      "carotte"
+    ]
+  },
+  "gaspard": {
+    "note": "Gaspard Lamalle, agent de la consigne: bougon placide, tête carrée, raie châtain et moustache, pull chocolat et gilet marine de sa fiche, une étiquette de bagage pendue au gilet. Peau porcelaine.",
+    "tete": "carre",
+    "corpulence": "ronde",
+    "age": "mur",
+    "peau": 0,
+    "cheveux": {
+      "coupe": "raie",
+      "couleur": "chatain"
+    },
+    "sourcils": {
+      "couleur": "chatain",
+      "epais": true
+    },
+    "iris": "noisette",
+    "nez": "fort",
+    "haut": {
+      "type": "pull",
+      "couleur": "chocolat"
+    },
+    "gilet": "marine",
+    "bonnet": null,
+    "bouche": "plat",
+    "yeux": "ouverts",
+    "content": "clin",
+    "pilosite": "moustache",
+    "lunettes": null,
+    "joues": false,
+    "accessoires": [
+      "etiquette"
+    ]
   }
 }

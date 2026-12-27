@@ -445,6 +445,31 @@ const PROPS = {
   <path d="${P`M${b.x1 - 30} ${b.ty + 4} Q${b.x1 - 14} ${b.ty - 2} ${b.x1 - 8} ${b.ty + 8} L${b.x1 - 42} 228 Q${b.x1 - 46} 226 ${b.x1 - 30} ${b.ty + 4} Z`}" fill="#C0803A"/>
   <path data-w="0.4" fill="none" stroke="${INK}" d="${P`M${b.x1 - 30} ${b.ty + 30} l8 2 M${b.x1 - 34} ${b.ty + 46} l7 2`}"/>`,
   }),
+  // Kiosquière: le journal du matin plié sous le menton.
+  journaux: (g, b) => ({
+    front: `<path d="${P`M${b.x1 - 66} 190 L${b.x1 - 14} 182 L${b.x1 - 6} 232 L${b.x1 - 62} 232 Z`}" fill="#F3EDE0"/>
+  <path data-w="0.8" fill="none" stroke="${INK}" d="${P`M${b.x1 - 58} 198 L${b.x1 - 22} 193`}"/>
+  <path data-w="0.35" fill="none" stroke="${INK}" d="${P`M${b.x1 - 56} 207 l34 -5 M${b.x1 - 55} 214 l34 -5 M${b.x1 - 54} 221 l20 -3`}"/>`,
+  }),
+  // Chef du personnel: le tampon de clôture, tenu droit comme un règlement.
+  tampon: (g, b, { skin }) => ({
+    front: `<path d="${P`M${C - 66} 232 Q${C - 70} 212 ${C - 56} 208 L${C - 30} 208 Q${C - 20} 218 ${C - 28} 232 Z`}" fill="${skin}"/>
+  <path d="${P`M${C - 56} 196 L${C - 30} 196 L${C - 28} 210 L${C - 58} 210 Z`}" fill="#4F3626" data-w="0.6"/>
+  <path d="${P`M${C - 47} 180 L${C - 39} 180 L${C - 40} 196 L${C - 46} 196 Z`}" fill="#8C5A35" data-w="0.6"/>
+  <circle cx="${n(C - 43)}" cy="176" r="8" fill="#8C5A35" data-w="0.6"/>`,
+  }),
+  // Archiviste: la plume d'oie derrière l'oreille.
+  plume: (g) => ({
+    front: `<path d="${P`M${g.ears[1] - 6} ${g.ears[2] + 4} Q${g.ears[1] + 6} ${g.ears[2] - 44} ${g.ears[1] + 30} ${g.ears[2] - 52} Q${g.ears[1] + 26} ${g.ears[2] - 28} ${g.ears[1] + 2} ${g.ears[2] + 6} Z`}" fill="#E9E5DC" data-w="0.6"/>
+  <path data-w="0.5" fill="none" stroke="${INK}" d="${P`M${g.ears[1] - 4} ${g.ears[2] + 4} Q${g.ears[1] + 10} ${g.ears[2] - 30} ${g.ears[1] + 28} ${g.ears[2] - 48}`}"/>`,
+  }),
+  // Agent de consigne: l'étiquette numérotée d'un bagage, au bout de sa ficelle.
+  etiquette: (g, b) => ({
+    front: `<path data-w="0.5" fill="none" stroke="${INK}" d="${P`M${C + 18} ${b.ty + 12} Q${C + 34} ${b.ty + 20} ${C + 36} ${b.ty + 32}`}"/>
+  <path d="${P`M${C + 28} ${b.ty + 32} L${C + 36} ${b.ty + 26} L${C + 56} ${b.ty + 30} L${C + 50} ${b.ty + 56} L${C + 24} ${b.ty + 51} Z`}" fill="#D4A33E" data-w="0.6"/>
+  <circle cx="${n(C + 37)}" cy="${n(b.ty + 33)}" r="2.6" fill="#F3EDE0" data-w="0.35"/>
+  <path data-w="0.8" fill="none" stroke="${INK}" d="${P`M${C + 34} ${b.ty + 40} l12 2 M${C + 32} ${b.ty + 47} l12 2`}"/>`,
+  }),
 };
 
 /* ------------------------------------------------------------------------------------------ */
