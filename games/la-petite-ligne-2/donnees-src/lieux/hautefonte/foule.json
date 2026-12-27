@@ -339,11 +339,13 @@
         "voyageurs-e",
         "bd-voyageurs",
         "bd-arret",
+        "arret-tp-o",
+        "arret-tp-e",
         "arret-gare"
       ],
       "width": 8,
       "capacity": 24,
-      "sides": ["both", "both", "left", "right", "right", "left", "left", "left"],
+      "sides": ["both", "both", "left", "right", "right", "right", "left", "left", "both", "left"],
       "kinds": ["presse", "voyageur", "livreur"],
       "stops": [
         {
@@ -472,6 +474,18 @@
       },
       "pourquoi": "Les clients de l'hôtel vont à leur train, ou en arrivent."
     },
+    "guichets": {
+      "zone": "gare",
+      "nodes": ["hall", "hall-porte", "parvis-e", "guichets"],
+      "width": 5,
+      "capacity": 10,
+      "kinds": ["voyageur", "flaneur"],
+      "ends": {
+        "from": "Le hall (le porche de la gare): on y prend son train, on en descend.",
+        "to": "La porte des guichets des billets, sous la marquise de l'aile est."
+      },
+      "pourquoi": "Le parvis est: on sort du porche, on passe devant la file de voitures et la borne-fontaine, et l'on va prendre son billet aux guichets de l'aile est; dans l'autre sens, on revient au train le billet en main."
+    },
     "terminus": {
       "zone": "lampisterie",
       "nodes": [
@@ -484,6 +498,8 @@
         "bd-terminus",
         "bd-voyageurs",
         "bd-arret",
+        "arret-tp-o",
+        "arret-tp-e",
         "arret-gare"
       ],
       "width": 8,
