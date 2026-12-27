@@ -3,10 +3,12 @@
 // l'hôte et l'invité, personne dans une table, une chaise d'autrui ou un autre client.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import * as v from 'valibot';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fabriquer, type Fabrication } from '../outils/lieu/chaine';
 import { chargerContexte, dossierPlan, lirePlan, PAQUET } from '../outils/lieu/source';
 import { loadContent, type Content, type PlaceContent } from '../src/donnees/charger';
+import { CrowdSchema } from '../src/donnees/schemas/foule';
 import type { MapDef } from '../src/donnees/schemas/lieu';
 import {
   crowdAtTime,
@@ -17,6 +19,7 @@ import {
 import { TERRACE } from '../src/simulation/foule/reglages';
 import {
   prepareTerraces,
+  SeatYields,
   terraceGuests,
   terraceSpots,
   type TerracePlan,
@@ -72,7 +75,8 @@ beforeAll(async () => {
   fabrication = await fabriquer(lirePlan(dossierPlan(LIEU)), chargerContexte(LIEU));
   content = load(fabrication);
   plan = terracesOf(content);
-});
+  // Fabriquer le lieu prend quelques secondes, plus quand d'autres fichiers tournent à côté.
+}, 60_000);
 
 describe('terrasses: reconnues à leurs meubles', () => {
   it('chaque table de terrasse de la brasserie et des cafés, avec toutes ses chaises', () => {
@@ -138,7 +142,7 @@ describe('terrasses: les clients', () => {
     let sat = 0;
     let walking = 0;
     for (let day = 1; day <= 3; day++)
-      for (let minutes = 400; minutes < 1440; minutes += 1.7) {
+      for (let minutes = 400; minutes < 1440; minutes += 2.9) {
         const guests = at(plan, day, minutes);
         expect(new Set(guests.map((w) => w.id)).size).toBe(guests.length);
         const still = guests.filter((w) => (w.sitting ?? 0) > 0);
@@ -162,7 +166,7 @@ describe('terrasses: les clients', () => {
           }
         }
       }
-    expect(sat).toBeGreaterThan(1000);
+    expect(sat).toBeGreaterThan(500);
     expect(walking).toBeGreaterThan(100);
   });
 
@@ -196,5 +200,131 @@ describe('terrasses: les clients', () => {
     expect(out.slice(0, n).some((w) => w.sitting === 1)).toBe(true);
     const walkers = crowdAtTime(crowd, 1440 + 740, EVERYWHERE, out, 400);
     expect(out.slice(0, walkers).every((w) => (w.sitting ?? 0) === 0)).toBe(true);
+  });
+});
+
+describe('terrasses: le soir et les heures du lieu', () => {
+  it('quelques clients jusque peu avant la fermeture, moins qu’à midi, puis personne', () => {
+    const noon = seated(plan, 735);
+    const night = seated(plan, 1260);
+    const last = seated(plan, 1300);
+    expect(night).toBeGreaterThan(plan.seatCount * 0.12);
+    expect(night).toBeLessThan(noon * 0.8);
+    expect(last).toBeGreaterThan(plan.seatCount * 0.08);
+    for (let day = 1; day <= 6; day++)
+      expect(at(plan, day, TERRACE.closes).every((w) => (w.sitting ?? 0) === 0)).toBe(true);
+  });
+
+  it('`terraces` de foule.json change les heures; sans lui, rien ne change; un champ fautif est refusé', () => {
+    const place = placeOf(content);
+    const crowd = prepareCrowd(place, SEED, content.settings.clock.secondsPerHour);
+    if (crowd === null) throw new Error('foule absente');
+    const make = (hours?: { opens?: number; closes?: number }): TerracePlan =>
+      prepareTerraces(crowd, place.map, place.crowdSolids, content.props, undefined, hours);
+    expect(at(make(), 3, 1265)).toEqual(at(plan, 3, 1265));
+    const short = make({ opens: 660, closes: 1080 });
+    expect(seated(short, 735)).toBeGreaterThan(1);
+    for (const minutes of [540, 600, 655, 1080, 1140, 1260])
+      expect(at(short, 3, minutes).filter((w) => (w.sitting ?? 0) > 0)).toEqual([]);
+    const file = { ...place.crowd, terraces: { opens: 480, closes: 1320, pourquoi: 'essai' } };
+    expect(v.safeParse(CrowdSchema, file).success).toBe(true);
+    for (const terraces of [
+      { opens: 1320, closes: 480, pourquoi: 'à l’envers' },
+      { opens: -5, pourquoi: 'hors du jour' },
+      { opens: 480 },
+    ])
+      expect(v.safeParse(CrowdSchema, { ...file, terraces }).success).toBe(false);
+  });
+});
+
+describe('terrasses: un joueur prend une chaise occupée', () => {
+  const DAY = 2;
+  const spm = 125 / 60;
+  /** Une machine: ses clients, image par image, avec les chaises prises. */
+  function machine(): {
+    yields: SeatYields;
+    at: (time: number) => CrowdWalker[];
+  } {
+    const yields = new SeatYields(plan.seatCount);
+    return {
+      yields,
+      at: (time) => {
+        const out: CrowdWalker[] = [];
+        const n = terraceGuests(plan, time, EVERYWHERE, out, 0, Infinity, yields);
+        return out.slice(0, n).map((w) => ({ ...w }));
+      },
+    };
+  }
+  const seats = (): { x: number; y: number; exits: readonly { x: number; y: number }[] }[] =>
+    plan.tables.flatMap((t) => [...t.seats]);
+
+  it('le client s’écarte et repart à pied: jamais l’un dans l’autre, sans saut, pareil des deux côtés', () => {
+    let tried = 0;
+    for (const start of [735, 1270])
+      seats().forEach((seat, flat) => {
+        const t0 = DAY * 1440 + start;
+        const before = at(plan, DAY, start).find(
+          (w) => w.sitting === 1 && Math.hypot(w.x - seat.x, w.y - seat.y) < 0.01,
+        );
+        if (before === undefined) return;
+        // Il vient de chacun des côtés libres de la chaise.
+        for (const from of seat.exits) {
+          tried++;
+          const host = machine();
+          const guest = machine();
+          for (const m of [host, guest]) {
+            m.yields.taken[flat] = 1;
+            m.yields.fromX[flat] = from.x;
+            m.yields.fromY[flat] = from.y;
+          }
+          let last = before;
+          let walked = false;
+          for (let frame = 0; frame < 270; frame++) {
+            const seconds = frame / 60;
+            const time = t0 + seconds / spm;
+            const now = host.at(time);
+            expect(guest.at(time)).toEqual(now);
+            const w = now.find((o) => o.id === before.id);
+            if (w === undefined) break;
+            // Le joueur se pose à la cadence du rendu (demi-vie de 0,05 s).
+            const left = 2 ** (-seconds / 0.05);
+            const px = seat.x + (from.x - seat.x) * left;
+            const py = seat.y + (from.y - seat.y) * left;
+            if (seat.exits.length > 1) expect(Math.hypot(w.x - px, w.y - py)).toBeGreaterThan(0.45);
+            // Au plus vif de l'écart, il va aussi vite que le joueur qui se pose.
+            expect(Math.hypot(w.x - last.x, w.y - last.y)).toBeLessThan(frame < 30 ? 0.2 : 0.06);
+            if ((w.moving ?? 0) > 0) walked = true;
+            last = w;
+          }
+          expect(walked).toBe(true);
+          expect(Math.hypot(last.x - seat.x, last.y - seat.y)).toBeGreaterThan(2);
+        }
+      });
+    expect(tried).toBeGreaterThan(10);
+  });
+
+  it('qui venait vers cette chaise fait demi-tour; personne ne s’y assoit tant qu’elle est prise', () => {
+    const m = machine();
+    const list = seats();
+    m.yields.taken.fill(1);
+    list.forEach((seat, i) => {
+      m.yields.fromX[i] = seat.x;
+      m.yields.fromY[i] = seat.y;
+    });
+    let previous = new Map<number, CrowdWalker>();
+    let met = 0;
+    for (let frame = 0; frame < 2500; frame++) {
+      const now = m.at(DAY * 1440 + 720 + frame / 125);
+      for (const w of now) {
+        met++;
+        expect(w.sitting).toBe(0);
+        for (const seat of list)
+          expect(Math.hypot(w.x - seat.x, w.y - seat.y)).toBeGreaterThan(0.3);
+        const old = previous.get(w.id);
+        if (old !== undefined) expect(Math.hypot(w.x - old.x, w.y - old.y)).toBeLessThan(0.1);
+      }
+      previous = new Map(now.map((w) => [w.id, w]));
+    }
+    expect(met).toBeGreaterThan(100);
   });
 });

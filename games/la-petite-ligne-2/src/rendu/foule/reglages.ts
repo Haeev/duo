@@ -63,10 +63,9 @@ export const CROWD_LOOK = {
   swing: { legs: 0.42, arms: 0.36 },
   /**
    * Assis à une terrasse: hauteur du bassin (dessus d'une chaise, 0,45 m, plus la demi-cuisse),
-   * bras tendus vers la table (radians), et de combien la main droite monte avec la tasse. Un
-   * joueur ou un habitant à moins de `yield` m de la chaise la prend: le client n'y est pas dessiné.
+   * bras tendus vers la table (radians), et de combien la main droite monte avec la tasse.
    */
-  sit: { hip: 0.53, arms: 0.9, sip: 0.22, yield: 0.5 },
+  sit: { hip: 0.53, arms: 0.9, sip: 0.22 },
   /** Corpulence: échelle en largeur et en hauteur tirées par passant. */
   build: { width: [0.9, 1.12], height: [0.93, 1.07] },
   /** Part des passants coiffés d'un chapeau (pièce masquable). */
