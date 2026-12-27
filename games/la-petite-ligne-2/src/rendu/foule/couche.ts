@@ -26,7 +26,12 @@ import {
   type CrowdRect,
   type CrowdWalker,
 } from '../../simulation/foule';
-import { prepareTerraces, terraceGuests, type TerracePlan } from '../../simulation/foule/terrasses';
+import {
+  prepareTerraces,
+  SeatYields,
+  terraceGuests,
+  type TerracePlan,
+} from '../../simulation/foule/terrasses';
 import { MINUTES_PER_DAY } from '../../simulation/noyau/constantes';
 import type { InkKit } from '../encre';
 import { approach, crowdSpacing, sidestep, SidestepMemory, type CrowdObstacle } from './evitement';
@@ -50,11 +55,15 @@ export interface CrowdView {
 
 type Point = { readonly x: number; readonly y: number } | null;
 
+/** Un client délogé s'oublie après ce temps (minutes de jeu): bien plus qu'une visite au café. */
+const YIELD_MEMORY = 240;
+
 export class CrowdLayer {
   readonly mesh: InstancedMesh;
   readonly stats: CrowdStats = { shown: 0, triangles: 0 };
   private plan: CrowdPlan | null = null;
   private terraces: TerracePlan | null = null;
+  private yields: SeatYields | null = null;
   private readonly walkers: CrowdWalker[] = [];
   /** Passants gardés (indices dans `walkers`, du plus proche au plus loin) et leur distance. */
   private readonly order: Int32Array;
@@ -187,15 +196,44 @@ export class CrowdLayer {
   }
 
   /**
-   * Un joueur ou un habitant a pris cette chaise (la simulation ne lit pas la foule, ADR 0026: rien
-   * ne la lui refuse): le client la lui laisse plutôt que de s'asseoir dans son corps.
+   * Chaises de terrasse prises, lues de l'état partagé (la place tenue sur le meuble), et d'où
+   * vient celui qui s'y pose: sa position affichée, encore à côté de la chaise à cette image.
    */
-  private seatTaken(w: CrowdWalker, count: number): boolean {
-    for (let i = 0; i < count; i++) {
-      const o = this.obstacles[i];
-      if (o !== undefined && Math.hypot(o.x - w.x, o.y - w.y) < this.look.sit.yield) return true;
+  private readSeats(
+    terraces: TerracePlan,
+    yields: SeatYields,
+    world: ReadonlyWorld,
+    players: readonly Point[],
+  ): void {
+    const place = world.places[this.place.def.id];
+    let flat = 0;
+    for (const table of terraces.tables)
+      for (const seat of table.seats) {
+        const holder = place?.objects[seat.object]?.sit?.[0] ?? null;
+        yields.taken[flat] = holder === null ? 0 : 1;
+        if (holder !== null) {
+          const from = players[holder];
+          yields.fromX[flat] = from?.x ?? seat.x;
+          yields.fromY[flat] = from?.y ?? seat.y;
+        }
+        flat++;
+      }
+    if (place === undefined) return;
+    for (const id in place.villagers) {
+      const villager = place.villagers[id];
+      const held = villager?.life?.pose === 'sit' ? villager.life.seat?.[0] : undefined;
+      if (villager === undefined || held === undefined) continue;
+      flat = 0;
+      for (const table of terraces.tables)
+        for (const seat of table.seats) {
+          if (seat.object === held) {
+            yields.taken[flat] = 1;
+            yields.fromX[flat] = villager.body.x;
+            yields.fromY[flat] = villager.body.y;
+          }
+          flat++;
+        }
     }
-    return false;
   }
 
   /**
@@ -208,7 +246,15 @@ export class CrowdLayer {
       this.terraces =
         this.plan === null
           ? null
-          : prepareTerraces(this.plan, this.place.map, this.place.crowdSolids, this.content.props);
+          : prepareTerraces(
+              this.plan,
+              this.place.map,
+              this.place.crowdSolids,
+              this.content.props,
+              undefined,
+              this.place.crowd?.terraces,
+            );
+      this.yields = this.terraces === null ? null : new SeatYields(this.terraces.seatCount);
     }
     const plan = this.plan;
     if (plan === null) return;
@@ -223,8 +269,11 @@ export class CrowdLayer {
     // proches du milieu de la vue, jamais un couloir entier coupé par l'ordre de la recherche.
     const limit = this.look.gatherLimit;
     let found = crowdAtTime(plan, time, rect, this.walkers, limit);
-    if (this.terraces !== null)
-      found = terraceGuests(this.terraces, time, rect, this.walkers, found, limit);
+    if (this.terraces !== null && this.yields !== null) {
+      this.readSeats(this.terraces, this.yields, world, players);
+      this.yields.prune(time, YIELD_MEMORY);
+      found = terraceGuests(this.terraces, time, rect, this.walkers, found, limit, this.yields);
+    }
     const count = this.nearest(found, view, this.mesh.instanceMatrix.count);
     const obstacles = this.gather(world, players);
     const matrices = this.mesh.instanceMatrix.array;
@@ -238,7 +287,6 @@ export class CrowdLayer {
       const w = this.walkers[this.order[i] ?? 0];
       if (w === undefined) continue;
       const sitting = w.sitting ?? 0;
-      if (sitting > 0 && this.seatTaken(w, obstacles)) continue;
       // Qui attend à sa place (arrêt, vitrine) ne bouge pas: les autres s'écartent de lui.
       const spacing =
         (w.moving ?? 1) > 0

@@ -105,12 +105,12 @@ export type CrowdSettings = typeof CROWD;
  * en minutes de jeu (2 s réelles environ), distances en mètres.
  */
 export const TERRACE = {
-  /** Heures d'ouverture: personne ne s'assoit avant, tout le monde est levé après. */
+  /** Heures d'ouverture (un lieu peut donner les siennes: `terraces` de `foule.json`): personne ne s'assoit avant, tout le monde est levé après. */
   opens: 420,
   closes: 1380,
   /**
    * Part des tablées qui viennent, selon l'heure: café du matin, presse de midi, creux, sortie
-   * des bureaux, soirée qui s'éteint avant la fermeture. Lue à l'arrivée: qui déjeune à midi un
+   * des bureaux, soirée plus calme qui dure jusqu'à la fermeture. Lue à l'arrivée: qui déjeune à midi un
    * quart est venu une demi-heure plus tôt.
    */
   keys: [
@@ -125,24 +125,32 @@ export const TERRACE = {
     { minute: 960, density: 0.5 },
     { minute: 985, density: 1 },
     { minute: 1140, density: 1 },
-    { minute: 1230, density: 0.6 },
-    { minute: 1320, density: 0.25 },
+    { minute: 1200, density: 0.7 },
+    { minute: 1290, density: 0.6 },
+    { minute: 1355, density: 0.5 },
     { minute: 1380, density: 0 },
   ],
   /**
    * Une tablée à la fois par table: une toutes les `cycle` minutes au plus, retardée au hasard de
-   * `jitter`, qui reste de `stay.min` à `stay.max`. `slack` couvre les derniers arrivés et le
+   * `jitter`, qui reste de `stay.min` à `stay.max` (moins, jusqu'à
+   * `stay.least`, quand la fermeture approche). `slack` couvre les derniers arrivés et le
    * temps de se lever: la somme tient dans le cycle, deux tablées ne se croisent pas à table. Les
    * tables voisines se relaient (`terrasses.ts`): elles ne sont pas vides en même temps.
    */
   cycle: 64,
   jitter: 3,
-  stay: { min: 40, max: 54 },
+  stay: { min: 40, max: 54, least: 18 },
   slack: 7,
   /** Écart entre deux personnes d'une tablée (elles marchent l'une derrière l'autre). */
   follow: 0.7,
   /** Temps pour passer de debout à assis. */
   settle: 0.7,
+  /**
+   * Chaise prise par un joueur ou un habitant: le client s'écarte à la cadence où un personnage
+   * se pose (`smoothHalfLife` du rendu, s), puis s'en va à pied après `yieldSeconds` (s réelles).
+   */
+  yieldHalfLife: 0.05,
+  yieldSeconds: 0.45,
   /** Allure (m/s réelles), plus lente que la foule pressée. */
   speed: { min: 1.4, max: 1.65 },
   /** Freinage avant la chaise (m) et longueur d'un cycle de marche (m, comme `CROWD.stride`). */

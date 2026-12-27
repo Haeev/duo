@@ -33,6 +33,13 @@
       "pourquoi": "Deux pointes (8 h 15 et 18 h), un plateau à midi, une nuit presque vide (critère C5).",
     },
   },
+  // Facultatif: heures des terrasses de café (7 h à 23 h sans ce champ), en minutes du jour. Les
+  // terrasses se reconnaissent à leurs tables et chaises, il n'y a rien d'autre à déclarer.
+  "terraces": {
+    "opens": 420,
+    "closes": 1380,
+    "pourquoi": "Du premier café des employés à la dernière rame.",
+  },
   // Facultatif: types de passants (part, allure en m/s, goût des vitrines de 0 à 1). Ils servent
   // aux couloirs à trottoirs (voir plus bas); sans eux, une seule allure (1,6 à 1,9 m/s).
   "kinds": {

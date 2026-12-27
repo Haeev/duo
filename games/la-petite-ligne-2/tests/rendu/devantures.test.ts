@@ -69,8 +69,10 @@ function recorder(): { ctx: CanvasRenderingContext2D; fills: Set<string>; stroke
 }
 
 describe('devantures: les genres', () => {
-  it('douze genres livrés, tous peints, chacun à ses couleurs; les outils voient les mêmes', () => {
-    expect(SHOP_KINDS.length).toBeGreaterThanOrEqual(12);
+  it('quatorze genres livrés, tous peints, chacun à ses couleurs; les outils voient les mêmes', () => {
+    expect(SHOP_KINDS.length).toBeGreaterThanOrEqual(14);
+    for (const id of ['boulangerie', 'journaux', 'lampisterie', 'tabac'])
+      expect(SHOP_KINDS.map((k) => k.id)).toContain(id);
     expect(SHOP_KINDS.map((k) => k.id)).toEqual(genresDeCommerce());
     for (const kind of SHOP_KINDS) {
       const paint = recorder();

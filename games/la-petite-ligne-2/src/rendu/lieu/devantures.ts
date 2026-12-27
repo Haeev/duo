@@ -38,6 +38,9 @@ export const SHOP_MOTIFS = [
   'fromage',
   'jambon',
   'bouquet',
+  'pipe',
+  'bidon',
+  'journal',
 ] as const;
 export type ShopMotif = (typeof SHOP_MOTIFS)[number];
 

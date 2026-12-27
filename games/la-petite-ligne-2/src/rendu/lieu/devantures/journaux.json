@@ -1,0 +1,32 @@
+{
+  "id": "journaux",
+  "nom": "Marchand de journaux",
+  "enseigne": "JOURNAUX",
+  "frequence": 0.6,
+  "indices": [],
+  "couleurs": {
+    "bois": "#51606A",
+    "lettres": "#F4EAD2",
+    "fond": "#6B5D4A"
+  },
+  "store": ["#6A7B86", "#F1E8CC"],
+  "porte": "gauche",
+  "etageres": [
+    {
+      "motif": "journal",
+      "nombre": 4,
+      "couleurs": ["#F4EAD2", "#EADDBE"]
+    },
+    {
+      "motif": "journal",
+      "nombre": 5,
+      "couleurs": ["#E8DDC4", "#D9C08A", "#CFD8D4"]
+    },
+    {
+      "motif": "livre",
+      "nombre": 9,
+      "couleurs": ["#B5533F", "#5F7B88", "#D4A33E", "#5E8A72"]
+    }
+  ],
+  "pourquoi": "Journaux dressés, gros titres et gravure à la une: le kiosque de la place, en boutique."
+}
