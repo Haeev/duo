@@ -127,7 +127,7 @@ describe('le guichet des badges et le cinquième, à deux', () => {
     expect(atCorbiere(sim, BOTH).at(-1)).toContain('archives');
     expect(playerInterior(sim, 0)).toBe('siege-cinquieme');
     read(sim, () => recall(sim.world, 'scenes.hautefonte.le-the-de-corbiere') !== undefined);
-    expect(passed(sim.world)).toEqual(['arrivee', 'kiosque', 'guichet', 'escalier']);
+    expect(passed(sim.world)).toEqual(['arrivee', 'kiosque', 'guichet', 'visas', 'escalier']);
     expect([owned(sim, 0, 'tasse-de-the'), owned(sim, 1, 'tasse-de-the')]).toEqual([1, 1]);
     // Vingt points à chacun, un peu plus à qui sent bon.
     expect((sim.world.progress.bonds['j1-corbiere'] ?? 0) - bond).toBeGreaterThanOrEqual(20);
@@ -164,7 +164,7 @@ describe('le guichet des badges et le cinquième, à deux', () => {
     wait(sim, 0.5);
     atCorbiere(sim, [0]);
     wait(sim, 1);
-    expect(passed(sim.world)).toEqual(['arrivee', 'kiosque', 'guichet', 'escalier']);
+    expect(passed(sim.world)).toEqual(['arrivee', 'kiosque', 'guichet', 'visas', 'escalier']);
   }, 20_000);
 
   it('se sauvegarde et se reprend: devant le guichet, badges reçus, puis au cinquième', () => {

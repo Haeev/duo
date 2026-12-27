@@ -59,6 +59,8 @@ export interface QuestLineRead {
   readonly saga?: { readonly id: string; readonly title: string; readonly act: number };
   /** Liste à cocher de l'acte (les visas à réunir), absente: aucune. */
   readonly checklist?: readonly { readonly text: string; readonly done: boolean }[];
+  /** Avec une liste à cocher, les buts ouverts ensemble, un par ligne; absents: `step` suffit. */
+  readonly goals?: readonly string[];
 }
 
 // ---------- Habitants ----------
@@ -349,6 +351,11 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
           target,
           ...(entry.saga === undefined ? {} : { saga: entry.saga }),
           ...(entry.checklist === undefined ? {} : { checklist: entry.checklist }),
+          ...(entry.checklist === undefined ||
+          entry.steps.length < 2 ||
+          waitsForWash(dirty, entry, def)
+            ? {}
+            : { goals: entry.steps.map((st) => st.objective) }),
         };
       });
     },

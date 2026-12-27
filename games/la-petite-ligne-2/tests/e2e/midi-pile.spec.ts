@@ -372,3 +372,23 @@ test('14 h: les pourboires sont comptés chez les deux', async ({ browser }) => 
     await duo.close();
   }
 });
+
+test('après le guichet, le carnet montre les deux buts ouverts et les quatre visas', async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+  const duo = await open(browser, 'midi-deux-buts');
+  const { host } = duo;
+  try {
+    await host.press('KeyC');
+    await host.press('KeyE');
+    const page = (): Promise<string> => uiText(host, '.carnet');
+    await expect.poll(page, { timeout: 20_000 }).toContain('Monte voir l');
+    expect(await page()).toContain('Fais le service du midi');
+    expect(await page()).toContain('Le visa de la radio');
+    await shot(host, 'carnet');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});

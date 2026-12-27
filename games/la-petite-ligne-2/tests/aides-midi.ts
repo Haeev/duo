@@ -20,7 +20,12 @@ const TUESDAY = 9;
 export function brasserieAt(
   content: Content,
   minutes: number,
-  options: { readonly briefed?: boolean; readonly seed?: number } = {},
+  options: {
+    readonly briefed?: boolean;
+    readonly seed?: number;
+    /** Faux: Corbière n'a pas encore été vu, l'étape `escalier` est ouverte à côté des visas. */
+    readonly climbed?: boolean;
+  } = {},
 ): Sim {
   const place = content.places[HAUTEFONTE];
   const at = place?.map.points[place.def.station.arrival];
@@ -36,15 +41,17 @@ export function brasserieAt(
     'hautefonte.acte1.visa-brasserie': 'ouvert',
     ...(options.briefed === false ? {} : { 'hautefonte.acte1.leonce-consigne': 'fait' }),
   };
-  for (const step of ['arrivee', 'kiosque', 'guichet', 'escalier', 'visas'])
-    facts[`hautefonte.acte1.${step}`] = 'fait';
+  const passed = ['arrivee', 'kiosque', 'guichet', 'visas'];
+  if (options.climbed === false) facts['hautefonte.acte1.escalier'] = 'ouvert';
+  else passed.push('escalier');
+  for (const step of passed) facts[`hautefonte.acte1.${step}`] = 'fait';
   for (const [key, value] of Object.entries(facts)) remember(contextOf(sim), key, value, 'duo');
   world.progress.quests = {
     [QUEST]: {
       chapter: 'quatre-visas',
-      step: 'visa-brasserie',
+      step: options.climbed === false ? 'escalier' : 'visa-brasserie',
       done: false,
-      passed: ['arrivee', 'kiosque', 'guichet', 'escalier', 'visas'],
+      passed,
     },
   };
   world.common.story = { tracked: [QUEST, QUEST], scene: null, queue: [] };

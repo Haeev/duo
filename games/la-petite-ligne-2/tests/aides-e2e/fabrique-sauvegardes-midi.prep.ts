@@ -92,3 +92,7 @@ it('fabrique « midi-fin »: cinq secondes avant 14 h', () => {
   });
   write('midi-fin', sim.world);
 });
+
+it('fabrique « midi-deux-buts »: le cinquième étage et les visas ouverts ensemble', () => {
+  write('midi-deux-buts', brasserieAt(content, 660, { climbed: false }).world);
+});

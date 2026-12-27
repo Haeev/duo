@@ -129,13 +129,44 @@
               "by": "duo"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "quatre-visas",
+      "title": "Quatre visas",
+      "checklist": [
+        {
+          "text": "Le visa de la brasserie (Gare)",
+          "done": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.acte1.visa-brasserie",
+              "equals": "fait"
+            }
+          ]
         },
+        {
+          "text": "Le visa des bains (Quais)",
+          "done": null
+        },
+        {
+          "text": "Le visa du bazar (Arcades)",
+          "done": null
+        },
+        {
+          "text": "Le visa de la radio (Hauteurs)",
+          "done": null
+        }
+      ],
+      "steps": [
         {
           "id": "escalier",
           "objective": "Monte voir l'étage 5: l'ascenseur ne s'y arrête plus, prends l'escalier (au fond du hall du siège, à droite des guichets).",
           "target": {
             "villager": "corbiere"
           },
+          "after": [],
           "done": [
             {
               "type": "remembered",
@@ -170,43 +201,14 @@
               "scene": "le-the-de-corbiere"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "quatre-visas",
-      "title": "Quatre visas",
-      "checklist": [
-        {
-          "text": "Le visa de la brasserie (Gare)",
-          "done": [
-            {
-              "type": "remembered",
-              "key": "hautefonte.acte1.visa-brasserie",
-              "equals": "fait"
-            }
-          ]
         },
-        {
-          "text": "Le visa des bains (Quais)",
-          "done": null
-        },
-        {
-          "text": "Le visa du bazar (Arcades)",
-          "done": null
-        },
-        {
-          "text": "Le visa de la radio (Hauteurs)",
-          "done": null
-        }
-      ],
-      "steps": [
         {
           "id": "visas",
           "objective": "Fais viser ton badge par quatre voisins: la brasserie (Gare), les bains (Quais), le bazar (Arcades), la radio (Hauteurs).",
           "target": {
             "villager": "leonce"
           },
+          "after": [],
           "done": [
             {
               "type": "scene_seen",

@@ -66,17 +66,20 @@ describe('étape « visas »', () => {
     const sim = brasserieAt(content, 700, { briefed: false });
     const quest = sim.world.progress.quests[QUEST];
     if (quest === undefined) throw new Error('suite absente');
-    // Juste avant la fin de l'étape `escalier`: Corbière a reçu les joueurs, l'acte 2 s'ouvre.
+    // Juste avant la fin de l'étape `guichet`: Prudence a donné les badges, l'acte 2 s'ouvre.
     Object.assign(quest, {
       chapter: 'terminus-pour-vous',
-      step: 'escalier',
-      passed: ['arrivee', 'kiosque', 'guichet'],
+      step: 'guichet',
+      passed: ['arrivee', 'kiosque'],
     });
-    remember(contextOf(sim), `${FACT}.corbiere-visite`, 'fait', 'duo');
+    remember(contextOf(sim), `${FACT}.prudence-badge`, 'fait', 'duo');
     read(sim, () => passed(sim.world).includes('visas'));
     wait(sim, 0.5);
     expect(recall(sim.world, `${FACT}.visas`)).toBe('fait');
-    expect(sim.world.progress.quests[QUEST]?.step).toBe('visa-brasserie');
+    // Le cinquième étage et les visas sont ouverts ensemble: le carnet montre les deux buts.
+    expect(passed(sim.world)).not.toContain('escalier');
+    const goals = journal(sim.world, content, 0).find((q) => q.quest === QUEST)?.steps;
+    expect(goals?.map((s) => s.id)).toEqual(['escalier', 'visa-brasserie']);
     for (const p of [0, 1] as const) expect(visas(sim, p)).toEqual([false, false, false, false]);
   });
 });
@@ -125,6 +128,27 @@ describe('étape « visa-brasserie »', () => {
     state.end = sim.world.tick + 1;
     read(sim, () => passed(sim.world).includes('visa-brasserie'));
     expect(known(sim)).toBe(false);
+  });
+
+  it('se franchit avant d’avoir vu Corbière, et le cinquième étage reste à faire ensuite', () => {
+    const sim = brasserieAt(content, 720, { climbed: false });
+    takeAprons(sim);
+    const state = sim.world.places[HAUTEFONTE]?.service;
+    if (state === undefined) throw new Error('aucun service');
+    state.end = sim.world.tick + 1;
+    read(sim, () => passed(sim.world).includes('visa-brasserie'));
+    expect(passed(sim.world)).not.toContain('escalier');
+    const ids = (): string[] | undefined =>
+      journal(sim.world, content, 0)
+        .find((q) => q.quest === QUEST)
+        ?.steps.map((s) => s.id);
+    expect(ids()).toEqual(['escalier', 'visas-restants']);
+    // Corbière reçoit les joueurs: l'étape passe, sa scène se joue, il ne reste que les visas.
+    remember(contextOf(sim), `${FACT}.corbiere-visite`, 'fait', 'duo');
+    read(sim, () => recall(sim.world, 'scenes.hautefonte.le-the-de-corbiere') !== undefined);
+    expect(passed(sim.world)).toContain('escalier');
+    expect(ids()).toEqual(['visas-restants']);
+    stillOpen(sim);
   });
 
   it('hors créneau, Léonce renvoie à midi et rien n’avance', () => {

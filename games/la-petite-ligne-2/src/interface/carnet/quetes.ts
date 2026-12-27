@@ -77,6 +77,7 @@ export interface QuestDetailModel {
   readonly saga: { readonly title: string; readonly act: number } | null;
   /** Liste à cocher de l'acte, absente: aucune. */
   readonly checklist?: QuestLineRead['checklist'];
+  readonly goals?: QuestLineRead['goals'];
 }
 
 export interface QuestsModel {
@@ -246,6 +247,7 @@ export function questsModel(
             hasTarget: line.target !== null,
             saga: line.saga === undefined ? null : { title: line.saga.title, act: line.saga.act },
             ...(line.checklist === undefined ? {} : { checklist: line.checklist }),
+            ...(line.goals === undefined ? {} : { goals: line.goals }),
           },
   };
 }
@@ -535,7 +537,8 @@ export function createQuestsTab(
         });
         right.push(
           el('div', { class: 'detail detail--quete' }, [
-            art,
+            // Plusieurs buts et la liste: la page garde sa place pour eux.
+            d.goals === undefined ? art : null,
             el('h2', { text: d.title }),
             d.saga === null
               ? null
@@ -543,7 +546,13 @@ export function createQuestsTab(
                   class: 'detail__saga',
                   text: fill(T.sagaAct, { titre: d.saga.title, n: d.saga.act }),
                 }),
-            el('p', { class: 'etape', text: d.step }),
+            d.goals === undefined
+              ? el('p', { class: 'etape', text: d.step })
+              : el(
+                  'ul',
+                  { class: 'buts' },
+                  d.goals.map((text) => el('li', { text })),
+                ),
             d.checklist === undefined ? null : checklistNode(d.checklist),
             d.together && !d.finished
               ? el('p', { class: 'deux-ligne' }, [
