@@ -5485,6 +5485,24 @@
     "vitre": 22
    }
   },
+  "headline-stand": {
+   "bottom": 0.0,
+   "budget": 220,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "présentoir du kiosque: la manchette du jour sous son bandeau rouge, et la pile des journaux au pied; on la lit en passant",
+   "size": {
+    "d": 0.739,
+    "h": 1.174,
+    "w": 0.76
+   },
+   "source": "mobilier-ville",
+   "triangles": 158,
+   "trianglesParMateriau": {
+    "etoffe": 120,
+    "metal": 38
+   }
+  },
   "hedge": {
    "bottom": 0.0,
    "budget": 60,
@@ -6092,6 +6110,26 @@
    "trianglesParMateriau": {
     "bois": 26,
     "metal": 35
+   }
+  },
+  "market-barrow": {
+   "bottom": 0.0,
+   "budget": 800,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "charrette à bras des quatre-saisons: cagettes de pommes, choux, carottes et courges, auvent rayé au fond, brancards pour la rentrer le soir",
+   "size": {
+    "d": 1.04,
+    "h": 1.684,
+    "w": 1.849
+   },
+   "source": "mobilier-ville",
+   "triangles": 578,
+   "trianglesParMateriau": {
+    "bois": 202,
+    "etoffe": 72,
+    "fruit": 160,
+    "metal": 144
    }
   },
   "marmite": {
@@ -7574,6 +7612,29 @@
     "metal": 140,
     "moellon": 86,
     "tuile": 12
+   }
+  },
+  "station-bench": {
+   "bottom": 0.0,
+   "budget": 360,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "banc de quai de gare (2 m): trois flasques de fonte, larges planches, haut dossier à plaque émaillée de la Compagnie; on s'y assoit face au sud pour attendre la rame",
+   "seat": {
+    "front": 0.2,
+    "height": 0.45
+   },
+   "size": {
+    "d": 0.61,
+    "h": 1.1,
+    "w": 2.03
+   },
+   "source": "mobilier-ville",
+   "triangles": 264,
+   "trianglesParMateriau": {
+    "bois": 54,
+    "etoffe": 8,
+    "metal": 202
    }
   },
   "stone": {

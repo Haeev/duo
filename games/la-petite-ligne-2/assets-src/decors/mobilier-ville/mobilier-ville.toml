@@ -51,6 +51,11 @@ pigeon_aile = ["#858C9C"]
 patte_pigeon = ["#C96A5A"]
 fiente = ["#E9E6DC", "#D5D2C6"]
 miette = ["#E3B96B", "#C99A52"]
+# Les quatre saisons de la charrette.
+pomme = ["#C8402F", "#DA5A38"]
+chou = ["#6E9E52", "#86B466"]
+carotte = ["#E57A2A", "#F08F33"]
+courge = ["#E9B730", "#D89A2A"]
 
 [[modeles]]
 id = "advertising-column"
@@ -150,3 +155,28 @@ graine = 3137
 cases = [2, 2]
 budget = 420
 pourquoi = "le coin des pigeons (miettes, fientes, trois pigeons posés): il dit où émietter son pain, près d'une borne-fontaine ou sous un viaduc; à fleur de sol, on marche au travers"
+
+[[modeles]]
+id = "station-bench"
+sorte = "banc-gare"
+graine = 3139
+cases = [2, 1]
+budget = 360
+assise = { hauteur = 0.45, avant = 0.2 }
+pourquoi = "banc de quai de gare (2 m): trois flasques de fonte, larges planches, haut dossier à plaque émaillée de la Compagnie; on s'y assoit face au sud pour attendre la rame"
+
+[[modeles]]
+id = "market-barrow"
+sorte = "charrette-quatre-saisons"
+graine = 3149
+cases = [2, 1]
+budget = 800
+pourquoi = "charrette à bras des quatre-saisons: cagettes de pommes, choux, carottes et courges, auvent rayé au fond, brancards pour la rentrer le soir"
+
+[[modeles]]
+id = "headline-stand"
+sorte = "manchette-kiosque"
+graine = 3151
+cases = [1, 1]
+budget = 220
+pourquoi = "présentoir du kiosque: la manchette du jour sous son bandeau rouge, et la pile des journaux au pied; on la lit en passant"

@@ -409,7 +409,95 @@ def coin_pigeons(e, t: Teintes):
     return s, {}
 
 
+def banc_gare(e, t: Teintes):
+    """Banc de quai de gare (2 m), plus long et plus haut de dossier que le banc de ville: trois
+    flasques de fonte, larges planches, et la plaque émaillée de la Compagnie en haut du dossier."""
+    s = Atelier(e["graine"])
+    fonte = t.tons("fonte")
+    lattes = t.tons("bois_lattes")
+    for x in (-0.98, 0.0, 0.98):
+        barre(s, (x, 0.0, 0.2), (x, 0.43, 0.18), 0.035, 5, "metal", fonte[0], bouts=(False, True))
+        s.tube([(x, 0.0, -0.26, 0.035), (x, 0.42, -0.18, 0.035), (x, 1.04, -0.34, 0.03)], 5, "metal", fonte[0], bouts=(False, True))
+        boite(s, x - 0.035, x + 0.035, 0.39, 0.44, -0.22, 0.23, "metal", fonte[1], tremble=0.0)
+        if x:
+            s.tube([(x, 0.44, 0.22, 0.026), (x, 0.66, 0.18, 0.03), (x, 0.66, -0.2, 0.03)], 5, "metal", fonte[1], bouts=(True, True))
+    for k in range(3):
+        z = 0.15 - k * 0.14
+        boite(s, -1.01, 1.01, 0.44, 0.475, z - 0.062, z + 0.062, "bois", lattes[k % 2], tremble=0.0)
+    for k in range(2):
+        y = 0.62 + k * 0.2
+        z = -0.18 - (y - 0.42) * 0.26 + 0.035
+        boite(s, -1.01, 1.01, y - 0.075, y + 0.075, z - 0.018, z + 0.018, "bois", lattes[(k + 1) % 2], tremble=0.0, sans="", rx=-0.25)
+    boite(s, -0.4, 0.4, 0.93, 1.1, -0.34, -0.3, "metal", t.un("compagnie", 1), tremble=0.0, sans="")
+    boite(s, -0.32, 0.32, 0.98, 1.05, -0.3, -0.292, "etoffe", t.un("creme"), tremble=0.0, sans="y- z-")
+    return s, {"seat": {"height": float(e["assise"]["hauteur"]), "front": float(e["assise"]["avant"])}}
+
+
+def charrette_quatre_saisons(e, t: Teintes):
+    """Charrette à bras de la marchande des quatre-saisons: plateau sur deux grandes roues,
+    brancards à l'est, quatre cagettes pleines et un petit auvent rayé au fond (nord), qui ne cache
+    pas la marchandise."""
+    s = Atelier(e["graine"])
+    bois = t.tons("bois_lattes")
+    sombre = t.un("bois_sombre")
+    boite(s, -0.82, 0.58, 0.55, 0.66, -0.38, 0.38, "bois", bois[0], tremble=0.002, sans="")
+    for z in (-0.44, 0.44):
+        with s.groupe(at(-0.18, 0.0, 0.0, ry=-math.pi / 2)):
+            _roue(s, z, 0.34, 0.0, 0.33, 0.06, t)
+    for z in (-0.3, 0.3):
+        barre(s, (0.56, 0.6, z), (0.98, 0.74, z), 0.028, 5, "bois", sombre)
+    for z in (-0.3, 0.3):
+        barre(s, (0.46, 0.0, z), (0.46, 0.56, z), 0.03, 5, "bois", sombre, bouts=(False, False))
+    # Cagettes: pommes, choux, carottes et courges, chacune sa teinte franche.
+    hasard = np.random.default_rng(int(e["graine"]))
+    for k, (nom, gros) in enumerate((("pomme", 0.07), ("chou", 0.11), ("carotte", 0.065), ("courge", 0.1))):
+        x = -0.65 + k * 0.345
+        boite(s, x - 0.16, x + 0.16, 0.66, 0.75, -0.3, 0.33, "bois", bois[(k + 1) % 2], tremble=0.0, dessus=sombre)
+        rangs = 3 if gros < 0.09 else 2
+        for i in range(2):
+            for j in range(rangs):
+                px = x - 0.07 + 0.14 * i + hasard.uniform(-0.012, 0.012)
+                pz = -0.2 + 0.43 * j / (rangs - 1) + hasard.uniform(-0.015, 0.015)
+                s.octa(gros, gros * 0.85, gros, at(px, 0.77 + gros * 0.3, pz, ry=hasard.uniform(0, 1.5)), "fruit", t.un(nom, i + j))
+    for x in (-0.8, 0.52):
+        barre(s, (x, 0.64, -0.36), (x, 1.62, -0.42), 0.022, 5, "bois", sombre, bouts=(False, True))
+    for k in range(6):
+        x = -0.86 + k * 0.24
+        ton = t.un("rouge_store") if k % 2 == 0 else t.un("creme")
+        boite(s, x, x + 0.24, 1.6, 1.63, -0.52, -0.2, "etoffe", ton, tremble=0.0, sans="", rx=0.35)
+    return s, {}
+
+
+def manchette_kiosque(e, t: Teintes):
+    """Présentoir de la manchette: chevalet de fonte, affiche crème au titre du jour (bandeau
+    rouge du journal, trois lignes noires, une photo) et la pile des journaux au pied."""
+    s = Atelier(e["graine"])
+    fonte = t.tons("fonte")
+    encre = t.un("ardoise")
+    creme = t.un("creme")
+    for x in (-0.34, 0.34):
+        barre(s, (x, 0.0, -0.3), (x, 1.12, -0.06), 0.028, 5, "metal", fonte[0], bouts=(False, True))
+    # Tout ce qui est sur l'affiche penche avec elle: repère au bas du panneau.
+    with s.groupe(at(0.0, 0.3, 0.1, rx=-0.24)):
+        boite(s, -0.38, 0.38, 0.0, 0.9, -0.05, 0.0, "metal", fonte[1], tremble=0.0, sans="")
+        boite(s, -0.33, 0.33, 0.05, 0.85, 0.0, 0.012, "etoffe", creme, tremble=0.0, sans="z-")
+        boite(s, -0.29, 0.29, 0.68, 0.81, 0.012, 0.022, "etoffe", t.un("rouge_store"), tremble=0.0, sans="z-")
+        for k, demi in enumerate((0.28, 0.28, 0.2)):
+            y = 0.58 - k * 0.12
+            boite(s, -0.28, -0.28 + 2 * demi, y - 0.032, y + 0.032, 0.012, 0.022, "etoffe", encre, tremble=0.0, sans="z-")
+        boite(s, -0.28, 0.02, 0.09, 0.23, 0.012, 0.022, "etoffe", t.un("glace"), tremble=0.0, sans="z-")
+    for k in range(4):
+        y = k * 0.04
+        boite(s, -0.2, 0.2, y, y + 0.035, 0.12, 0.4, "etoffe", creme, tremble=0.0, ry=0.06 * (k % 3 - 1))
+    boite(s, -0.16, 0.16, 0.156, 0.162, 0.3, 0.36, "etoffe", encre, tremble=0.0, ry=0.06)
+    boite(s, -0.14, 0.14, 0.156, 0.162, 0.17, 0.25, "etoffe", t.un("rouge_store"), tremble=0.0, ry=0.06)
+    return s, {}
+
+
 SORTES = {
+    "banc-gare": banc_gare,
+    "charrette-quatre-saisons": charrette_quatre_saisons,
+    "manchette-kiosque": manchette_kiosque,
     "coin-pigeons": coin_pigeons,
     "colonne-affiches": colonne_affiches,
     "candelabre": candelabre,

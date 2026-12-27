@@ -31,6 +31,9 @@ Triangles comptés au manifeste (`triangles`), budget de l'entrée entre parenth
 | `bouche-d-egout`                  | `storm-drain`                    | 26 (60)               | avaloir dans la bordure et grille au fil d'eau                                                                                                  |
 | `boite-aux-lettres-de-ville`      | `pillar-letter-box`              | 126 (200)             | boîte jaune sur pied, fente vers le trottoir                                                                                                    |
 | `poste-a-pigeons`                 | `pigeon-spot`                    | 400 (420)             | miettes, fientes et trois pigeons posés: le repère de la brique `feed`, à fleur de sol                                                          |
+| `banc-de-quai`                    | `station-bench`                  | 264 (360)             | banc de quai de gare (2 m), plus haut que le banc de ville, plaque émaillée de la Compagnie                                                     |
+| `etal-des-quatre-saisons`         | `market-barrow`                  | 578 (800)             | charrette à bras: cagettes de saison, auvent rayé au fond                                                                                      |
+| `manchette-du-kiosque`            | `headline-stand`                 | 158 (220)             | chevalet à la manchette du jour et pile de journaux                                                                                             |
 
 ## Ajouter un meuble de ville (aucun code moteur)
 
