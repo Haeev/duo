@@ -2513,6 +2513,39 @@ def largeur_arete(pa_, pb_, classe, nom):
 # kiosque, brasserie, rue de la Lampisterie) y restent pavées. Il porte la borne-fontaine, six tilleuls en grille,
 # quatre bancs et la station de fiacres sur son bord ouest.
 TERRE_PLEIN = (111, 354, 20, 18)
+# Le dépôt des trams (212, 362, 25, 51), en corps: un dépôt n'est pas un immeuble à boutiques mais une rangée de halles
+# à pignon sur la rue, une porte cochère et une voie par halle. Le rez-de-chaussée « edifice » du gabarit donne les
+# baies en plein cintre et la porte monumentale; un seul niveau de 6 m (la hauteur d'une motrice et de sa perche) ôte
+# les balcons et les étages; le toit à deux pans met le pignon sur le boulevard. L'atelier, au nord, est derrière le quai
+# de l'arrêt: aucune voie ne peut y entrer (la courbe couperait le quai), sa porte est à pied. Chaque halle a 10,5 m
+# (trois travées de 3,5 m): la porte est celle du milieu, la voie arrive au milieu de la porte.
+_HALLE = {'base': 'immeuble', 'niveaux': 1, 'corniche': 6, 'toit': 'deux-pans', 'rdc': 'edifice', 'facades': ['brique'],
+          'note': "halle de remisage de brique, un niveau de 6 m, pignon et porte cochère sur le boulevard, une voie par porte"}
+HALLES_DEPOT_Y = [386.75, 397.25, 407.75]      # milieu des portes cochères (plan)
+DEPOT_CORPS = [
+    ('depot-trams-atelier', "l'atelier du dépôt des trams", (212, 362, 25, 19.5), (212, 378.25), 'depot-atelier',
+     "la porte de l'atelier du dépôt: on y entre à pied",
+     "corps nord du dépôt, deux niveaux: l'atelier en bas, le bureau du chef de dépôt au-dessus, d'où il voit l'arrêt; porte à pied "
+     "au sud du quai du tram, sans voie (sa courbe couperait le quai)",
+     {'base': 'immeuble', 'niveaux': 2, 'corniche': 7.5, 'toit': 'terrasse', 'rdc': 'edifice', 'facades': ['brique'],
+      'note': "atelier de brique à grandes baies vitrées, bureau du chef de dépôt à l'étage"}),
+    ('depot-trams', 'le dépôt des trams', (212, 381.5, 25, 10.5), (212, HALLES_DEPOT_Y[0]), 'depot-trams', None,
+     "contre l'arrêt, entre le boulevard et le quai de la Mirande; première halle: sa voie part de la ligne au sud de l'arrêt et "
+     "entre par la porte ouest, vue par la caméra; seule la moitié ouest du dépôt est dans le prototype", _HALLE),
+    ('depot-trams-2', 'la deuxième halle du dépôt des trams', (212, 392, 25, 10.5), (212, HALLES_DEPOT_Y[1]), 'depot-halle-2',
+     "la porte de la deuxième halle du dépôt", "deuxième halle: une porte et une voie par file de voitures, comme dans tout dépôt en rangée", _HALLE),
+    ('depot-trams-3', 'la troisième halle du dépôt des trams', (212, 402.5, 25, 10.5), (212, HALLES_DEPOT_Y[2]), 'depot-halle-3',
+     "la porte de la troisième halle du dépôt", "troisième halle, à l'angle de la rue du Terminus: la dernière file de voitures", _HALLE),
+]
+
+
+def voie_de_halle(y):
+    """La voie d'une halle: elle quitte la Ceinture (x 206) au nord de la porte, tourne de 90 degrés et passe la porte droite."""
+    ray = 5.0
+    arc = [(206 + ray * (1 - math.cos(a)), y - ray + ray * math.sin(a)) for a in (math.radians(9 * k) for k in range(11))]
+    return [(round(px, 2), round(py, 2)) for px, py in arc] + [(213, y)]
+
+
 _RAISON_TILLEUL = ("tilleul en grille du terre-plein (six, aux angles et au milieu des grands côtés), à 8,5 m de l'axe "
                    "du porche qu'il laisse libre; il ombrage les bancs. ")
 ARBRES_PLACE = [
@@ -2529,9 +2562,10 @@ RAILS_TRAM = [   # (id, nom, points du plan, raison): tracés TRAM coupés à la
      "la Ceinture descend la rampe et longe l'arrêt « Gare » (x 206), puis file au sud dans la chaussée du boulevard vers le pont des Tramways; rails noyés dans le pavé"),
     ('tram-rapide', 'voie du tram, Rapide (B)', [(202, 357), (202, 366)],
      "la Rapide descend la rampe sur la voie ouest et rebrousse à l'arrêt (voitures à deux postes de conduite): sa voie s'arrête au droit du quai"),
-    ('tram-depot', 'voie du dépôt des trams', [(206, 378), (212, 386)],
-     "l'aiguillage du dépôt, au sud de l'arrêt: la voie entre par la porte ouest du dépôt"),
-]
+] + [('tram-depot' + ('' if k == 0 else '-%d' % (k + 1)), 'voie de la halle %d du dépôt des trams' % (k + 1), voie_de_halle(y),
+      "l'aiguillage de la halle %d, au sud de l'arrêt: la voie quitte la Ceinture, tourne et entre droite par le milieu de la "
+      "porte cochère; elle file sous la porte (1 m dans la halle), noyée dans le pavé du trottoir" % (k + 1))
+     for k, y in enumerate(HALLES_DEPOT_Y)]
 NOEUDS_TRAM = {
     'tram-n': ((206, 359), None), 'tram-s': ((206, 446.5), "la voie du tram continue vers le pont des Tramways, hors du prototype"),
 }
@@ -2740,7 +2774,7 @@ POSES_DENSITE = [
     ('departs-guichets', 'panneau-d-affichage', 138.5, 50.5, 0,
      "tableau des départs du jour contre l'aile est, à côté de la porte des guichets, tourné vers le parvis (sud): on y "
      "cherche son train avant d'entrer"),
-    ('colonne-porche-o', 'colonne-d-affiches', 113.5, 61.5, 0,
+    ('colonne-porche-o', 'colonne-d-affiches', 113.5, 62.5, 0,
      "colonne d'affiches à la sortie du porche, côté ouest: la première chose qu'on lit en arrivant à Hautefonte"),
     # Le boulevard: le terre-plein des tilleuls (trottoir est de la contre-allée, vu de face) et le trottoir est.
     ('fontaine-bd', 'fontaine-de-ville', 187.5, 77.5, 0,
@@ -2758,11 +2792,11 @@ POSES_DENSITE = [
     ('colonne-depot', 'colonne-d-affiches', 210.5, 131.5, 0,
      "colonne d'affiches au coin du trottoir est et de la rue du Terminus: le programme du cabaret pour qui descend au halage"),
     # Le quai 9, côté voie (la face nord du bâtiment des voyageurs cache 8 m du quai à la caméra: on pose côté voie).
-    ('banc-quai-9-voie-1', 'banc', 160, 24.5, 2,
+    ('banc-quai-9-voie-1', 'banc-de-quai', 160, 24.5, 2,
      "banc du quai 9 côté voie, tourné vers elle (nord): on y attend la rame de banlieue en la regardant venir; côté hall, "
      "les bancs sont cachés par le bâtiment"),
-    ('banc-quai-9-voie-2', 'banc', 196, 24.5, 2, "second banc du quai 9 côté voie, vers le bout est du quai"),
-    ('banc-quai-9-voie-0', 'banc', 113, 24.5, 2,
+    ('banc-quai-9-voie-2', 'banc-de-quai', 196, 24.5, 2, "second banc du quai 9 côté voie, vers le bout est du quai"),
+    ('banc-quai-9-voie-0', 'banc-de-quai', 113, 24.5, 2,
      "banc du quai 9 côté voie, à l'ouest du porche: on y attend la rame de 6 h 31 devant la consigne"),
     ('horaires-tete-quai', 'panneau-d-affichage', 100.5, 24.5, 2,
      "tableau des horaires à la tête du quai 9, face à la voie: l'autorail d'Aubrune et la banlieue de l'ouest"),
@@ -2771,7 +2805,7 @@ POSES_DENSITE = [
     # La cour de la loge: un usage (linge, quilles, bois); on y ajoute de quoi s'y poser.
     ('banc-cour-loge-s', 'banc', 74.5, 96, 3,
      "banc contre le mur ouest de la cour (face vue), au sud des sonnettes: les voisins s'y assoient le soir"),
-    ('linge-cour-loge-n', 'corde-a-linge', 69, 92.5, 0,
+    ('linge-cour-loge-n', 'corde-a-linge', 69, 90.5, 0,
      "seconde corde à linge en travers de la cour, au nord de la première: le jour de lessive, la cour est pavoisée de draps"),
     # La lisière ouest (bande de 6 m entre la palissade de Belair et l'îlot, vue de face): un bout de trottoir où l'on s'arrête.
     ('banc-lisiere-83', 'banc', 0.5, 83, 1,
@@ -2782,6 +2816,179 @@ POSES_DENSITE = [
      "second banc contre la palissade de la lisière ouest, entre deux affiches: on y lit les avis de Belair"),
 ] + [('affiche-lisiere-%d' % y, 'panneau-d-affichage', 0.5, y + 0.5, 1, _RAISON_PALISSADE) for y in (62, 76, 90, 104, 118, 153, 164)]
 
+# 3. Seconde passe (H0q, 2026-12-27): le parvis est, le boulevard, la Lampisterie, les rues hors façades, le quai 9.
+# Ce qui remplit une chaussée de ville est ce qui s'y arrête: voitures à l'arrêt au bord du trottoir (jamais au milieu de la
+# file), et le marché sur le terre-plein central du boulevard. Rien n'est posé contre une façade nord ou est (cachée).
+_VOITURE = "voiture à l'arrêt au bord du trottoir %s, dans le sens de la rue: %s; il reste %s de chaussée libre"
+POSES_DENSITE += [
+    # Le parvis, moitié est: l'îlot entre les trois allées (porche, guichets, rue de l'Horloge), qui restent libres.
+    ('fontaine-parvis-e', 'fontaine-de-ville', 137, 63, 0,
+     "borne-fontaine du parvis est, dans le triangle que laissent libre les allées du porche, des guichets et de la rue de "
+     "l'Horloge: on y remplit sa gourde avant le train"),
+    ('pigeons-parvis-e', 'poste-a-pigeons', 137, 60.5, 0,
+     "pigeons du parvis, au pied de la borne-fontaine: l'eau et les miettes des voyageurs; on leur émiette du pain, on marche au travers"),
+    ('banc-parvis-fontaine', 'banc-de-ville', 134.5, 63, 1,
+     "banc du parvis est, tourné vers la borne-fontaine (est): on y attend quelqu'un qui descend du train, à l'écart du flot"),
+    ('bagages-1', 'caisse', 145.5, 51.5, 0, "caisses de bagages lourds déposées contre l'aile est, à droite de la marquise des guichets: la voiture de l'hôtel les charge"),
+    ('bagages-2', 'caisse', 146.5, 51.5, 0, "seconde caisse de bagages, à côté de la première"),
+    ('bagages-3', 'tonnelet', 145.5, 52.5, 0, "tonnelet d'un représentant en vins, avec les caisses de bagages"),
+    ('direction-porche', 'poteau-indicateur', 128.5, 56.5, 0,
+     "poteau de direction à droite du porche, hors du flot: tram, place, rue de la Lampisterie; qui sort de la gare cherche d'abord son chemin"),
+    ('candelabre-parvis-1', 'candelabre', 131.5, 55.5, 0,
+     "candélabre à trois lanternes du parvis est, sur la file de l'aile est: il éclaire la sortie du porche la nuit"),
+    ('candelabre-parvis-2', 'candelabre', 146.5, 55.5, 0,
+     "second candélabre du parvis est, symétrique du premier de part et d'autre de la porte des guichets"),
+    ('voiture-hotel', 'fiacre', 147.5, 59, 2,
+     "la voiture de l'hôtel des Voyageurs, au bout est du parvis, tournée vers les guichets (nord): elle attend les clients qui "
+     "descendent du train avec leurs malles, à l'écart des deux allées"),
+    # La place: les meubles à actions à côté de ce qu'ils servent (le reste de la place ne bouge pas).
+    ('etal-marchande', 'etal-des-quatre-saisons', 104, 93.5, 0,
+     "l'étal de la marchande des quatre-saisons, au bout de ses cagettes et de son ardoise: on regarde ce qu'elle a du jour (E40)"),
+    ('manchette-kiosque', 'manchette-du-kiosque', 133.5, 86.5, 3,
+     "la manchette du jour, contre le flanc ouest du kiosque de Nanou, à côté du guichet: on la lit en achetant son journal (E24)"),
+    ('pigeons-place', 'poste-a-pigeons', 117, 86.5, 0,
+     "pigeons de la place, au pied de la borne-fontaine du terre-plein, devant le banc: on leur émiette du pain assis à deux pas (E34)"),
+    ('avis-objets-trouves', 'panneau-d-affichage', 155.5, 54.5, 3,
+     "avis des objets trouvés contre la face ouest de la tour de l'Horloge (vue): le guichet est derrière, sur le quai 9"),
+    ('ardoise-terrasse', 'ardoise-de-boutique', 137.5, 81.5, 3,
+     "ardoise de la terrasse de la brasserie, devant ses jardinières, tournée vers la place (ouest): le plat du jour"),
+    ('direction-place-so', 'poteau-indicateur', 113.5, 96.5, 0,
+     "poteau de direction au bas de la place, avant la façade qui cache la suite: rue de la Compagnie à gauche, Lampisterie tout droit"),
+    ('plan-place', 'panneau-d-affichage', 125.5, 73.5, 0,
+     "plan de la place et des tramways, au bord nord du terre-plein, à côté de l'allée du porche (qui reste libre): on le lit en s'écartant du flot"),
+    ('direction-lampisterie', 'poteau-indicateur', 129.5, 98.5, 0,
+     "poteau de direction à l'angle sud-est de la place, où l'on choisit entre la rue de la Lampisterie et la rue des Voyageurs"),
+    # Le boulevard, au nord: une impasse contre la rampe, donc une station: les voitures y tournent et y attendent.
+    ('fiacre-bd-n1', 'fiacre', 198.5, 47, 0,
+     "station de l'hôtel, au fond de l'impasse du boulevard, le long de la rampe (façade ouest, vue): première voiture, tournée vers "
+     "la sortie (sud)"),
+    ('fiacre-bd-n2', 'fiacre', 198.5, 62, 0,
+     "seconde voiture de la station de l'hôtel, en tête de file, tournée vers la sortie (sud)"),
+    ('abreuvoir-bd-n', 'abreuvoir-de-pierre', 199, 55, 3,
+     "abreuvoir de la station, contre le mur de la rampe, entre les deux voitures: les chevaux qui attendent y boivent"),
+    ('avis-rampe', 'panneau-d-affichage', 199.5, 68.5, 3,
+     "avis de la Compagnie des tramways contre le mur de la rampe: défense de monter à pied, prochain départ à l'arrêt « Gare »"),
+    ('colonne-bd-n', 'colonne-d-affiches', 193.5, 66, 0,
+     "colonne d'affiches au bord du trottoir ouest, au coin de la rue de l'Horloge: elle annonce le cabaret à qui débouche sur le boulevard"),
+    # Le milieu du boulevard (x 198 à 200): 14 m de chaussée d'un seul tenant. Ce qui s'y pose est ce qui se pose sur le pavé:
+    # un marché volant et une station de voitures, dans l'axe, signalés par des candélabres. Il reste 6 m de chaussée à
+    # l'ouest et 4 m avant la Ceinture. Pas de banc ni de colonne ici: ils restent sur les trottoirs. Un terre-plein à
+    # bordure demanderait de déplacer les nœuds du boulevard, dont dépendent les couloirs de foule.json.
+    ('marche-candelabre-n', 'candelabre', 199.5, 91.5, 0, "candélabre dans l'axe du boulevard, au sud de la traversée de l'arrêt: il borne le marché volant et l'éclaire l'hiver"),
+    ('marche-cagette-1', 'caisse-de-legumes', 199.5, 93.5, 0, "marché volant du boulevard, première place: les choux du maraîcher de la plaine"),
+    ('marche-etal-1', 'etal-des-quatre-saisons', 199.5, 95, 3,
+     "marché volant, étal du maraîcher dans l'axe du boulevard, tourné vers le trottoir des tilleuls (ouest): on choisit en allant au tram"),
+    ('marche-cagette-2', 'caisse-de-legumes', 199.5, 96.5, 0, "marché volant: les cagettes du maraîcher, de l'autre côté de son étal"),
+    ('marche-cagette-5', 'caisse-de-legumes', 200.5, 94.5, 0, "marché volant: la réserve du maraîcher, derrière son étal"),
+    ('marche-sacs-1', 'sacs-de-farine', 200.5, 95.5, 0, "marché volant: les sacs de pommes de terre du maraîcher, derrière son étal"),
+    ('marche-ardoise-1', 'ardoise-de-boutique', 198.5, 97.5, 3, "ardoise du maraîcher: les prix du matin, tournée vers les tilleuls"),
+    ('marche-tonneau', 'tonneau', 199.5, 100.5, 0, "marché volant, deuxième place: le tonneau de harengs du poissonnier, entre les deux étals"),
+    ('marche-caisse', 'caisse', 199.5, 101.5, 0, "marché volant: les caisses vides du poissonnier, à côté de son tonneau"),
+    ('marche-ardoise-2', 'ardoise-de-boutique', 198.5, 101, 3, "ardoise du poissonnier: l'arrivage du halage, tournée vers les tilleuls"),
+    ('marche-cagette-3', 'caisse-de-legumes', 199.5, 104.5, 0, "marché volant, troisième place: les pommes d'Aubrune, venues par l'autorail"),
+    ('marche-etal-2', 'etal-des-quatre-saisons', 199.5, 106, 3, "marché volant, étal du fruitier, tourné vers le trottoir des tilleuls"),
+    ('marche-cagette-4', 'caisse-de-legumes', 199.5, 107.5, 0, "marché volant: les cagettes du fruitier"),
+    ('marche-cagette-6', 'caisse-de-legumes', 200.5, 105.5, 0, "marché volant: la réserve du fruitier, derrière son étal"),
+    ('marche-pigeons', 'poste-a-pigeons', 199, 110, 0, "pigeons du marché: ils nettoient ce qui tombe des étals; on leur émiette du pain"),
+    ('marche-candelabre-s', 'candelabre', 199.5, 112.5, 0, "candélabre dans l'axe du boulevard, au nord de la traversée du dépôt: il borne le marché au sud"),
+    ('station-candelabre-n', 'candelabre', 199.5, 119.5, 0, "candélabre de tête de la station de voitures, au sud de la traversée du dépôt"),
+    ('station-voiture', 'fiacre', 199.5, 124, 0, "voiture de la station du boulevard, dans l'axe, tournée vers la rue du Terminus (sud): on la prend en descendant du tram"),
+    ('station-fontaine', 'fontaine-de-ville', 199, 129.5, 0, "borne-fontaine de la station de voitures, devant le cheval de tête: cochers et passants y boivent"),
+    ('station-candelabre-s', 'candelabre', 199.5, 133.5, 0, "candélabre dans l'axe, au bord de la rue du Terminus: il borne la station et éclaire le carrefour"),
+    ('musicien-pupitre', 'pupitre', 190.5, 127.5, 1, "pupitre dans la file des tilleuls et des réverbères (le trottoir reste libre), tourné vers la station (est), près des tables du Buffet: on y joue son air pour les consommateurs"),
+    ('sud-candelabre', 'candelabre', 199.5, 148.5, 0, "candélabre dans l'axe du boulevard, au sud de la rue du Terminus"),
+    ('sud-voiture', 'fiacre', 200, 154, 2, "voiture du chantier Belair, dans l'axe, tournée vers la ville (nord): elle a livré les sacs et attend de repartir"),
+    ('sud-sacs-1', 'sacs-de-farine', 199.5, 159.5, 0, "sacs de plâtre du chantier Belair, déchargés au bout du boulevard barré par la palissade"),
+    ('sud-sacs-2', 'sacs-de-farine', 200.5, 159.5, 0, "seconde pile de sacs de plâtre du chantier"),
+    ('sud-caisse-1', 'caisse', 199.5, 161, 0, "caisse d'outils du chantier Belair"),
+    ('sud-tonneau', 'tonneau', 200.5, 161, 0, "tonneau d'eau du chantier: on y gâche le plâtre"),
+    ('sud-avis', 'panneau-d-affichage', 200, 164, 0, "avis de Belair devant la palissade du bout du boulevard, tourné vers la caméra: le boulevard sera prolongé"),
+    # La contre-allée du Buffet: seule sa rive est se voit (4 m sur 12), c'est là qu'on s'arrête.
+    ('voiture-buffet-1', 'fiacre', 184, 82, 0, _VOITURE % ('est de la contre-allée', "un client du Buffet, sur la rive que la caméra voit", '4 m')),
+    ('voiture-buffet-2', 'fiacre', 184, 98, 0, _VOITURE % ('est de la contre-allée', "la voiture d'un voyageur qui dîne au Buffet", '4 m')),
+    ('voiture-buffet-3', 'fiacre', 184, 122, 0, _VOITURE % ('est de la contre-allée', "la livraison du café du Buffet, devant ses tables", '4 m')),
+    # Devant le dépôt: ce qui sert aux voitures, entre deux portes, jamais devant une voie.
+    ('depot-service', 'panneau-d-affichage', 211.5, 103, 3, "tableau de service du dépôt, entre la porte de l'atelier et la première halle: les conducteurs y lisent leur voiture"),
+    ('depot-levier-1', 'levier-d-aiguille', 208.5, 100.5, 3, "levier de l'aiguille de la première halle, à côté de la Ceinture, hors du gabarit des voitures"),
+    ('depot-levier-2', 'levier-d-aiguille', 208.5, 111, 3, "levier de l'aiguille de la deuxième halle"),
+    ('depot-levier-3', 'levier-d-aiguille', 208.5, 121.5, 3, "levier de l'aiguille de la troisième halle"),
+    ('depot-sable-1', 'tonneau', 211.5, 111.5, 0, "tonneau de sable du dépôt, entre deux portes: les trams en répandent sur le rail pour freiner"),
+    ('depot-sable-2', 'tonneau', 211.5, 112.5, 0, "second tonneau de sable du dépôt"),
+    ('depot-lanterne-1', 'lanterne-de-porte', 211.5, 109, 3, "lanterne de la porte de la halle 1 du dépôt, à droite en entrant: les dernières voitures rentrent après 22 h"),
+    ('depot-lanterne-2', 'lanterne-de-porte', 211.5, 119.5, 3, "lanterne de la porte de la halle 2 du dépôt, à droite en entrant: les dernières voitures rentrent après 22 h"),
+    ('depot-lanterne-3', 'lanterne-de-porte', 211.5, 130, 3, "lanterne de la porte de la halle 3 du dépôt, à droite en entrant: les dernières voitures rentrent après 22 h"),
+    ('depot-ardoise', 'ardoise-de-boutique', 211.5, 110, 3, "ardoise du chef de dépôt: les voitures du jour, à l'atelier ou en ligne"),
+    # La maison des Tramways (la ruelle entre elle et l'atelier est cachée par l'atelier: rien n'y est posé).
+    ('tramways-tarifs', 'panneau-d-affichage', 211.5, 60.5, 3, "tarifs et carnets de tickets, à côté de la porte de la maison des Tramways (façade ouest, vue)"),
+    ('tramways-banc', 'banc', 211.5, 69, 3, "banc contre la façade ouest de la maison des Tramways: on y attend l'ouverture du guichet"),
+    ('tramways-plan', 'poteau-indicateur', 211.5, 52, 3, "plan des lignes A et B contre la façade ouest de la maison des Tramways"),
+    ('tramways-avis', 'panneau-d-affichage', 211.5, 43.5, 3, "avis d'embauche des Tramways, au bout de la ruelle de la rampe: on demande des receveurs"),
+    # La Lampisterie: la chaussée vue (rive est) et le bout de la rue.
+    ('voiture-lamp-2', 'fiacre', 124, 121, 0, _VOITURE % ('est de la rue de la Lampisterie', "un client du café, devant ses tables", '6 m')),
+    ('voiture-lamp-3', 'fiacre', 124, 158, 0, _VOITURE % ('est de la rue de la Lampisterie', "on emménage à la Cité, dont la porte est à deux pas", '6 m')),
+    ('colonne-lamp-cite', 'colonne-d-affiches', 127.5, 147.5, 0,
+     "colonne d'affiches à l'angle de la Lampisterie et du Terminus, contre la façade ouest de la Cité (vue): le croisement a sa réclame"),
+    ('chantier-lamp-sacs', 'sacs-de-farine', 120.5, 165.5, 0, "sacs de plâtre du chantier Belair, au bout de la rue barrée par la palissade"),
+    ('chantier-lamp-avis', 'panneau-d-affichage', 121.5, 164.5, 0, "avis de Belair au bout de la rue de la Lampisterie, tourné vers la caméra: ici s'élèvera un immeuble moderne"),
+    ('chantier-lamp-caisse', 'caisse', 122.5, 165.5, 0, "caisse d'outils du chantier Belair, à côté des sacs"),
+    # Rues secondaires: les voitures à l'arrêt sur la rive vue, à mi-chemin des meubles du trottoir.
+    ('voiture-compagnie-1', 'fiacre', 11, 44.5, 1, _VOITURE % ('nord de la rue de la Compagnie', "la voiture d'un ingénieur du siège", '6 m')),
+    ('voiture-compagnie-2', 'fiacre', 29, 44.5, 1, _VOITURE % ('nord de la rue de la Compagnie', "elle attend un visiteur du guichet des badges", '6 m')),
+    ('voiture-compagnie-3', 'fiacre', 60, 44.5, 3, _VOITURE % ('nord de la rue de la Compagnie', "elle repart vers la gare", '6 m')),
+    ('voiture-compagnie-4', 'fiacre', 77, 44.5, 3, _VOITURE % ('nord de la rue de la Compagnie', "elle livre les bagages de l'aile ouest", '6 m')),
+    ('avis-palissade-compagnie', 'panneau-d-affichage', 1.5, 48.5, 1, "permis de bâtir de Belair au bout ouest de la rue de la Compagnie, devant la palissade, tourné vers la rue (est)"),
+    ('voiture-compagnie-s-1', 'fiacre', 92, 58, 0, _VOITURE % ('est de la rue de la Compagnie', "un voyageur de l'aile des bagages y charge sa malle", '4 m')),
+    ('voiture-compagnie-s-2', 'fiacre', 92, 122, 0, _VOITURE % ('est de la rue de la Compagnie', "elle livre l'arrière-boutique de la Lampisterie", '4 m')),
+    ('voiture-aiguilleurs-1', 'fiacre', 50, 68, 0, _VOITURE % ('est de la rue des Aiguilleurs', "le café des Employés reçoit sa livraison", '4 m')),
+    ('voiture-aiguilleurs-2', 'fiacre', 50, 84, 0, _VOITURE % ('est de la rue des Aiguilleurs', "le médecin est chez un locataire", '4 m')),
+    ('voiture-aiguilleurs-3', 'fiacre', 50, 112, 0, _VOITURE % ('est de la rue des Aiguilleurs', "elle prend les chaises du rempailleur", '4 m')),
+    ('voiture-aiguilleurs-4', 'fiacre', 50, 155, 0, _VOITURE % ('est de la rue des Aiguilleurs', "le charbonnier fait sa tournée", '4 m')),
+    ('voiture-voyageurs-1', 'fiacre', 142, 108, 1, _VOITURE % ('nord de la rue des Voyageurs', "elle dépose des clients à la brasserie", '4 m')),
+    ('voiture-voyageurs-2', 'fiacre', 159, 108, 1, _VOITURE % ('nord de la rue des Voyageurs', "elle livre la cuisine de la brasserie", '4 m')),
+    ('voiture-terminus-1', 'fiacre', 65, 137.2, 1, _VOITURE % ('nord de la rue du Terminus', "elle livre la farine de la boulangerie", '6 m')),
+    ('voiture-terminus-2', 'fiacre', 214, 137.2, 1, _VOITURE % ('nord de la rue du Terminus', "elle descend au halage", '6 m')),
+    # Le quai 9, côté voie (la caméra ne voit que ses 6 premiers mètres).
+    ('banc-quai-9-voie-3', 'banc-de-quai', 137.5, 24.5, 2, "banc de quai côté voie, tourné vers elle, à l'est du porche: on y attend la rame de banlieue (E38)"),
+    ('buvette-quai-9', 'etal-de-tourte', 143.5, 24.5, 0, "buvette roulante du quai 9, entre deux bancs, là où l'on attend la rame: café et tourte aux pointes (E16)"),
+    ('cagette-buvette', 'caisse-de-legumes', 144.5, 24.5, 0, "la réserve de la buvette roulante du quai"),
+    ('ardoise-buvette', 'ardoise-de-boutique', 145.5, 24.5, 0, "l'ardoise de la buvette du quai: le café et la part de tourte"),
+    ('banc-quai-9-voie-4', 'banc-de-quai', 183, 24.5, 2, "banc de quai côté voie, entre les horaires et le bout est du quai: on y attend la rame de banlieue (E38)"),
+    ('banc-quai-9-voie-5', 'banc-de-quai', 208, 24.5, 2, "dernier banc de quai, sous le viaduc du tram: on y attend la rame à l'abri de la pluie"),
+    ('pigeons-quai-9', 'poste-a-pigeons', 212, 25.5, 0, "pigeons du quai 9, sous le viaduc du tram: à l'abri de la pluie, ils y nichent (E34)"),
+    ('avis-bout-quai', 'panneau-d-affichage', 216.5, 34.5, 0, "avis au bout du quai 9, hors du passage des voyageurs: les voies 10 et 11 partent de l'autre quai, on ne traverse pas"),
+    # La cour de la loge: ce que les voisins y laissent, contre le mur vu (ouest du corps est).
+    ('cagettes-cour-loge', 'caisse-de-legumes', 74.5, 80, 0, "cagettes de la concierge contre le mur est de la cour (face vue), près de la pompe: elle trie ses légumes à l'eau"),
+    ('semis-cour-loge', 'caisse-de-legumes', 67, 76.5, 0, "cagette de semis de la concierge, dans le carré de cour qui prend le soleil, à trois pas de la pompe"),
+    ('ardoise-lessive', 'ardoise-de-boutique', 67.5, 98.5, 0, "ardoise du tour de lessive, entre les deux cordes à linge: chaque locataire y a son jour"),
+    ('banc-quilles', 'banc', 68, 122.5, 0, "banc des joueurs de quilles, au fond sud de la cour: on y attend son tour en comptant les points"),
+    ('avis-remise', 'panneau-d-affichage', 74.5, 64.5, 3, "avis de la remise à vélos, au fond nord de la cour, contre le mur est (face vue): chacun range le sien"),
+    ('table-cour-loge', 'table-a-manger', 69, 112.5, 0, "la table des voisins, au milieu de la cour, entre le linge et le jeu de quilles: on y dîne l'été"),
+    ('chaise-cour-loge-n1', 'chaise', 68.5, 111.5, 0, "chaise de la table des voisins, côté nord"),
+    ('chaise-cour-loge-n2', 'chaise', 69.5, 111.5, 0, "chaise de la table des voisins, côté nord"),
+    ('chaise-cour-loge-s1', 'chaise', 68.5, 113.5, 2, "chaise de la table des voisins, côté sud"),
+    ('chaise-cour-loge-s2', 'chaise', 69.5, 113.5, 2, "chaise de la table des voisins, côté sud"),
+]
+# L'étal des quatre-saisons (brique browse) montre la vitrine d'un commerce du lieu: sans la fiche « quatre-saisons » dans
+# Hautefonte, le chargeur du jeu refuse le lieu entier. En attendant, sa place est tenue par une table d'étalage (même
+# emprise, comme l'étal de la lampisterie). Quand le commerce existe: l'ajouter ici et relancer avec --prototype.
+COMMERCES_PRETS = set()
+SUBSTITUTS = {'etal-des-quatre-saisons': ('quatre-saisons', 'table-a-manger')}
+
+
+def type_exportable(typ):
+    """Le type à écrire dans le lieu: lui-même, son substitut, ou None (la pose attend). Un meuble dont le modèle n'est pas
+    livré s'afficherait en volume provisoire (une caisse verte): la pose reste dans le plan et n'est pas écrite. Aujourd'hui:
+    « poste-a-pigeons » (modèle « pigeon-spot »). Il suffit de relancer avec --prototype quand le modèle est au manifeste."""
+    commerce, substitut = SUBSTITUTS.get(typ, (None, typ))
+    if commerce is not None and commerce not in COMMERCES_PRETS:
+        typ = substitut
+    with open(os.path.join(JEU, 'donnees', 'commun', 'meubles', typ + '.json'), encoding='utf-8') as fh:
+        modele = json.load(fh)['model']
+    return typ if modele in MODELES_LIVRES else None
+
+
+with open(os.path.join(JEU, 'assets', 'commun', 'decors', 'decors.json'), encoding='utf-8') as f:
+    MODELES_LIVRES = set(json.load(f)['models'])
 
 def mobilier_densite(bats, noeuds, occupes_lieu):
     """Le mobilier de densité (lieu): les rues par règle, puis les compositions uniques. `occupes_lieu`: ce qui est déjà
@@ -2853,6 +3060,10 @@ def mobilier_densite(bats, noeuds, occupes_lieu):
                     k += 1
                 s += PAS_DENSITE
     for pid, typ, x, y, rot, pourquoi in POSES_DENSITE:
+        typ = type_exportable(typ)
+        if typ is None:
+            print('pose en attente de son modèle: ville-%s' % pid)
+            continue
         out.append({'id': 'ville-' + pid, 'type': typ, 'x': x, 'y': y, 'rotation': rot, 'pourquoi': pourquoi, 'acte': 1})
     return out
 
@@ -2925,10 +3136,13 @@ def exporter_prototype(ecrire=True):
     pa.append(('rampe-pied', 'bd-arret', 'rue', 'pied de la rampe du tram'))
     ajouter('rampe-tram', 'la rampe du viaduc de la Mirande', RAMPE_BD, (204, 357), 'rampe-pied', 'tram',
             "le tram monte de l'arrêt au viaduc qui enjambe les voies et la Mirande: 41 m dans la moitié est du boulevard, murs de 0 à 3,8 m; on passe au sud de son pied",
-            {'base': 'immeuble', 'niveaux': 1, 'corniche': 3.8, 'toit': 'terrasse', 'facades': ['pierre-grise'], 'note': 'rampe à deux voies entre deux murs, 0 m au sud (y 357) à 3,8 m au nord (y 316), puis le viaduc; volume plein en attendant le modèle de rampe (la « porte » sud est le pied de la rampe)'})
-    ajouter('depot-trams', 'le dépôt des trams', (212, 362, 25, 51), (212, 386), 'depot-trams', 'tram',
-            "contre l'arrêt, entre le boulevard et le quai de la Mirande; sa voie part de la ligne au sud de l'arrêt (aiguillage à y 378) et entre par la porte ouest; seule sa moitié ouest est dans le prototype",
-            _gabarit_txt(2, 'halle de remisage à deux niveaux, grande porte sur le boulevard', STYLE_EDIFICES['depot-trams']))
+            {'base': 'immeuble', 'niveaux': 1, 'corniche': 3.8, 'toit': 'terrasse', 'rdc': 'edifice', 'facades': ['pierre-grise'], 'note': 'rampe à deux voies entre deux murs, 0 m au sud (y 357) à 3,8 m au nord (y 316), puis le viaduc; volume plein en attendant le modèle de rampe (la « porte » sud est le pied de la rampe)'})
+    for bid, nom, r, porte, noeud, impasse, raison, gab in DEPOT_CORPS:
+        if noeud not in pn:
+            pn[noeud] = ((porte[0] - 1.5, porte[1]), 'G', impasse)
+            pa.append((noeud, 'depot-trams' if porte[1] < 390 else 'bd-e-396' if porte[1] < 400 else 'bd-e-s', 'rue',
+                       'trottoir est du boulevard, devant une porte du dépôt'))
+        ajouter(bid, nom, r, porte, noeud, 'tram', raison, gab)
     for il in ILOTS:
         if il['z'] != 'gare' or il['id'] == 'brasserie':
             continue

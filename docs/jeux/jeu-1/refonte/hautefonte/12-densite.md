@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | proposition, à relire par le manager; rien n'est posé dans le lieu ni écrit dans la source du plan |
+| Statut | posé en deux passes dans la source du plan (H0m le 2026-12-05, H0q le 2026-12-27: section 8) |
 | Date | 2026-12-05 |
 | Auteur | game-designer |
 | Demande | client, 2026-12-05 (CLAUDE.md, « Grandes mais jamais vides »): « les maps se doivent d'être grandes mais pas vides, toujours avoir des choses à voir, à faire, interaction » |
@@ -241,6 +241,10 @@ Lecture: les trajets sans rencontre tombent tous sous leur seuil (1.3). Les plus
 | Vide | Raison |
 |---|---|
 | Le quai 9 bis, hors pigeons, avis et horloge | « Personne n'y passe » (HF/03): c'est la coulisse de la Petite Ligne; son calme fait éclater la rame de la voie 9 à 4 m (HF/10, section 2) |
+| Le flot de sortie du porche: x 117 à 126, y 50 à 74 du lieu (9 m sur 24), prolongé par l'allée du terre-plein x 119 à 123, y 74 à 104 | toute la foule de la gare sort par là: 9 m libres du porche à la place, sans rien au milieu. Il est borné: colonne à l'ouest (113,5; 62,5), poteau de direction (128,5; 56,5) et candélabre à l'est, plan de la place au sud (125,5; 73,5). De jour, les passants le remplissent; la nuit il se vide (les deux dépassements de 22 h sur la place viennent de là) |
+| L'allée des guichets, x 139 à 144, y 53 à 60 | on entre et on sort par la porte de l'aile est avec ses bagages; bornée par la borne-fontaine, la voiture de l'hôtel et la marquise |
+| Le carrefour du boulevard et de la rue du Terminus, x 191 à 205, y 136 à 148 | un croisement reste dégagé: les voitures y tournent, on traverse; borné par les candélabres d'axe (y 133,5 et 148,5) |
+| Les bandes de sol que les façades nord et est cachent à la caméra: rive sud des rues de la Compagnie, de l'Horloge, des Voyageurs et du Terminus, rive ouest des rues des Aiguilleurs et de la Lampisterie, rive ouest de la contre-allée du Buffet et du boulevard nord, rive sud du quai 9 (y 34 à 36), ruelle entre la maison des Tramways et l'atelier du dépôt | ce que l'on y poserait ne se verrait pas (1.2, règle 5): on remplit la rive vue |
 | Les couloirs de foule et les allées de porte | la foule les remplit de jour; les encombrer cacherait les joueurs (CA-H13) et bloquerait le flot; de nuit, ils se vident: c'est l'heure |
 | La chaussée du tram (boulevard, rue des Tramways, rue Neuve) | le tram passe; rien n'y est posé, rien n'y compte |
 | L'emprise des voies | on ne marche pas sur les voies (grille de la Compagnie); on les regarde depuis les grilles |
@@ -283,3 +287,30 @@ L'estimation de 3.3 vient d'un script de simulation court, hors du dépôt (il n
 3. **Attendre à deux accélère l'heure** (comme dormir à deux). Recommandation: oui, seulement si les deux attendent; sinon l'attente d'un tram de 12 minutes de jeu (25 s réelles) se fait en temps réel, ce qui reste court.
 4. **Les seuils de la grille** sont des valeurs de départ. Recommandation: les recaler sur les captures de la rue témoin et sur une soirée de jeu du client, comme les huit signaux de 6.5 (M2).
 5. **Les vides voulus** de 4.1 (quai 9 bis calme, cour fermée, ville après 23 h). Recommandation: les garder; ils donnent du relief au reste et chacun a sa raison écrite.
+
+## 8. Seconde passe posée (H0q, 2026-12-27)
+
+Source: `plan/dessiner_plan.py` (`POSES_DENSITE`, seconde liste, et `DEPOT_CORPS`), un « pourquoi » par pose. Captures: `../captures/2026-12-27-hautefonte-h0q/`.
+
+- **Parvis est**: borne-fontaine et son banc entre les trois allées, voiture de l'hôtel des Voyageurs, bagages, deux candélabres, poteau de direction, avis des objets trouvés.
+- **Boulevard**: au nord, station de voitures et abreuvoir contre la rampe (dont le mur montre des voûtes, plus des vitrines); au milieu de la chaussée, marché volant (y 91 à 113), station (y 119 à 134), matériaux du chantier Belair au bout sud. Pas de terre-plein à bordure: il demanderait de déplacer les nœuds dont dépendent les couloirs de `foule.json`.
+- **Dépôt des trams**: un atelier et trois halles de brique à pignon, une porte cochère et une voie par halle; leviers d'aiguille, sable, tableau de service, lanternes.
+- **Rues**: voitures à l'arrêt sur la rive vue (Lampisterie, Compagnie, Aiguilleurs, Voyageurs, Terminus, contre-allée); bout de la Lampisterie en chantier. **Quai 9**: bancs de quai, buvette. **Cour de la loge**: table des voisins, banc des joueurs, ardoise de lessive.
+- **Meubles à actions**: lire (manchette contre le kiosque, colonnes), attendre (six bancs de quai côté voie, abri de l'arrêt).
+
+**En attente, places déjà écrites dans le générateur**: nourrir (quatre `poste-a-pigeons`: parvis, place, marché, quai 9; le modèle `pigeon-spot` n'est pas livré, il s'afficherait en caisse verte) et chiner (trois `etal-des-quatre-saisons`; le chargeur refuse le lieu sans commerce « quatre-saisons », une table tient la place: `COMMERCES_PRETS`).
+
+### Mesure avant et après (section 13 du script, inchangée)
+
+Dépassements: **23 avant, 18 après** (six sont la part des cadres, un par type). Dans le tableau, 12 h 15; « creux vu » compte les cases à plus de 6,6 m de tout élément que la caméra voit au sol (fonction `masque` du plan; calcul à part, hors du contrôle).
+
+| Zone | Dépassements | Plus grand vide | Creux, total | Creux vu | Trajet sans rencontre |
+|---|---|---|---|---|---|
+| place et parvis | 4, 4 | 11,2 m, 7,2 m | 171 m², 3 m² | 34 m², 2 m² | 20 m, 7 m |
+| boulevard | 4, 3 | 20,2 m, 12,5 m | 1 098 m², 500 m² | 610 m², 202 m² | 121 m, 15 m |
+| rue commerçante | 4, 3 | 12,0 m, 11,0 m | 23 m², 18 m² | 1 m², 1 m² | 10 m, 8 m |
+| rues secondaires | 4, 4 | 22,7 m, 15,8 m | 2 479 m², 1 764 m² | 508 m², 168 m² | 80 m, 47 m |
+| cour de la loge | 3, 1 | 9,6 m, 6,6 m | 119 m², 0 m² | 22 m², 0 m² | 15 m, 3 m |
+| hall et quai 9 | 4, 3 | 13,0 m, 12,8 m | 190 m², 94 m² | 54 m², 9 m² | 29 m, 17 m |
+
+Ce qui reste: la place ne dépasse plus que la nuit (vide, trajet), par une case de creux et par la part des cadres; ailleurs les plus grands vides tombent sur les rives cachées et le carrefour (4.1), que la mesure compte encore puisqu'elle ne modélise pas l'occultation. La part des cadres qui tiennent les trois minimums reste basse (0 à 18 %): il manque surtout VOIR, donc vitrines garnies, pigeons, figures et véhicules en marche.
