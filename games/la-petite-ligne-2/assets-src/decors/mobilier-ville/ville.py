@@ -494,7 +494,172 @@ def manchette_kiosque(e, t: Teintes):
     return s, {}
 
 
+def chariot_bagages(e, t: Teintes):
+    """Chariot à bagages de la consigne: plateau de lattes sur deux roues, ridelle au fond (ouest),
+    timon posé à l'est, deux malles sanglées."""
+    s = Atelier(e["graine"])
+    lattes = t.tons("bois_lattes")
+    fer = t.tons("fer")
+    boite(s, -0.82, 0.42, 0.42, 0.52, -0.36, 0.36, "bois", lattes[0], tremble=0.002, sans="")
+    for z in (-0.42, 0.42):
+        with s.groupe(at(-0.2, 0.0, 0.0, ry=-math.pi / 2)):
+            _roue(s, z, 0.27, 0.0, 0.26, 0.06, t)
+    for z in (-0.3, 0.3):
+        barre(s, (-0.8, 0.5, z), (-0.8, 1.05, z), 0.028, 5, "metal", fer[0], bouts=(False, True))
+    barre(s, (-0.8, 1.0, -0.3), (-0.8, 1.0, 0.3), 0.028, 5, "metal", fer[0])
+    barre(s, (0.4, 0.46, 0.0), (0.92, 0.1, 0.0), 0.03, 5, "metal", fer[0], bouts=(False, True))
+    barre(s, (0.92, 0.1, -0.22), (0.92, 0.1, 0.22), 0.028, 5, "metal", fer[1])
+    boite(s, 0.3, 0.4, 0.0, 0.42, -0.04, 0.04, "metal", fer[0], tremble=0.0)
+    for x0, x1, y0, y1, dz, ton, ry in ((-0.72, 0.22, 0.52, 0.86, 0.29, t.un("cuir"), 0.04), (-0.55, 0.08, 0.86, 1.12, 0.22, t.un("compagnie", 1), -0.09)):
+        boite(s, x0, x1, y0, y1, -dz, dz, "etoffe", ton, tremble=0.003, ry=ry)
+        for x in (x0 + 0.16, x1 - 0.16):
+            boite(s, x - 0.035, x + 0.035, y0, y1 + 0.008, -dz - 0.008, dz + 0.008, "etoffe", t.un("moutarde"), tremble=0.0, ry=ry)
+    return s, {}
+
+
+# Lettres en bâtons (rectangles x0, y0, x1, y1 dans un carré unité): juste celles des enseignes.
+LETTRES = {
+    "C": [(0, 0, 0.3, 1), (0.3, 0.78, 1, 1), (0.3, 0, 1, 0.22)],
+    "O": [(0, 0, 0.3, 1), (0.7, 0, 1, 1), (0.3, 0.78, 0.7, 1), (0.3, 0, 0.7, 0.22)],
+    "N": [(0, 0, 0.28, 1), (0.72, 0, 1, 1), (0.28, 0.56, 0.5, 0.88), (0.5, 0.24, 0.72, 0.56)],
+    "S": [(0, 0.78, 1, 1), (0, 0.39, 1, 0.61), (0, 0, 1, 0.22), (0, 0.61, 0.3, 0.78), (0.7, 0.22, 1, 0.39)],
+    "I": [(0.34, 0, 0.66, 1)],
+    "G": [(0, 0, 0.3, 1), (0.3, 0.78, 1, 1), (0.3, 0, 1, 0.22), (0.7, 0.22, 1, 0.55), (0.5, 0.4, 0.7, 0.55)],
+    "E": [(0, 0, 0.3, 1), (0.3, 0.78, 1, 1), (0.3, 0.4, 0.85, 0.61), (0.3, 0, 1, 0.22)],
+}
+
+
+def _mot(s: Atelier, mot, largeur, haut, pas, z, mat, couleur):
+    """Mot centré sur x, au nu de `z`; chaque lettre d'un seul morceau (aucun trait dedans)."""
+    x = -(len(mot) * largeur + (len(mot) - 1) * pas) / 2
+    for lettre in mot:
+        sommets, faces = [], []
+        for x0, y0, x1, y1 in LETTRES[lettre]:
+            n = len(sommets)
+            a, b = x + x0 * largeur, x + x1 * largeur
+            c, d = (y0 - 0.5) * haut, (y1 - 0.5) * haut
+            sommets += [(a, c, z), (b, c, z), (b, d, z), (a, d, z)]
+            faces.append((n, n + 1, n + 2, n + 3))
+        s.morceau(sommets, faces, mat, couleur, garde=False, coeur=(x + largeur / 2, 0.0, z - 1.0))
+        x += largeur + pas
+
+
+def enseigne_consigne(e, t: Teintes):
+    """Enseigne « CONSIGNE » sur deux pieds de fonte: panneau vert à lettres crème, penché vers
+    le ciel pour se lire sous la caméra."""
+    s = Atelier(e["graine"])
+    fonte = t.tons("fonte")
+    for x in (-0.88, 0.88):
+        barre(s, (x, 0.0, -0.06), (x, 2.12, -0.06), 0.04, 6, "metal", fonte[0], bouts=(False, True))
+        s.octa(0.07, 0.08, 0.07, at(x, 2.18, -0.06), "metal", t.un("moutarde"))
+    with s.groupe(at(0.0, 1.82, 0.02, rx=-0.38)):
+        boite(s, -0.95, 0.95, -0.27, 0.27, -0.05, 0.0, "metal", fonte[1], tremble=0.0, sans="")
+        _mot(s, "CONSIGNE", 0.17, 0.34, 0.052, 0.006, "etoffe", t.un("creme"))
+    return s, {}
+
+
+def butoir(e, t: Teintes):
+    """Butoir de fin de voie: deux montants de rail et leurs jambes de force en arrière (nord),
+    traverse rouge à deux tampons face à la voie (sud)."""
+    s = Atelier(e["graine"])
+    fer = t.tons("fer")
+    for x in (-0.7, 0.7):
+        boite(s, x - 0.06, x + 0.06, 0.0, 0.9, -0.02, 0.1, "metal", fer[1], tremble=0.0)
+        barre(s, (x, 0.75, 0.0), (x, 0.02, -0.42), 0.05, 5, "metal", fer[0], bouts=(False, True))
+        boite(s, x - 0.05, x + 0.05, 0.0, 0.07, -0.48, 0.44, "metal", fer[0], tremble=0.0)
+    boite(s, -0.98, 0.98, 0.66, 0.94, 0.1, 0.28, "bois", t.un("rouge_store"), tremble=0.002, sans="")
+    for x in (-0.55, 0.55):
+        barre(s, (x, 0.8, 0.28), (x, 0.8, 0.38), 0.05, 6, "metal", fer[1], bouts=(False, False))
+        s.tube([(x, 0.8, 0.38, 0.14), (x, 0.8, 0.43, 0.13)], 8, "metal", fer[0], bouts=(True, True))
+    boite(s, -0.12, 0.12, 0.7, 0.9, 0.28, 0.292, "etoffe", t.un("creme"), tremble=0.0, sans="y- z-")
+    return s, {}
+
+
+def bidon_huile(e, t: Teintes):
+    """Bidon d'huile des essieux: fût à bande moutarde, bec et anse, la burette à son pied et la
+    tache qu'ils laissent."""
+    s = Atelier(e["graine"])
+    fonte = t.tons("fonte")
+    fer = t.tons("fer")
+    s.tube([(0.22, 0.004, 0.14, 0.2), (0.22, 0.008, 0.14, 0.0)], 9, "etoffe", t.un("tache"), bouts=(False, False))
+    revolution(s, [(0.0, 0.2), (0.22, 0.21)], 10, "metal", [fonte[1]])
+    revolution(s, [(0.22, 0.215), (0.34, 0.215)], 10, "metal", [t.un("moutarde")])
+    revolution(s, [(0.34, 0.21), (0.52, 0.2), (0.6, 0.09), (0.66, 0.07)], 10, "metal", [fonte[1]], haut=fer[0])
+    barre(s, (-0.13, 0.52, 0.0), (-0.3, 0.7, 0.0), 0.028, 5, "metal", fer[1], bouts=(False, True))
+    s.tube([(0.1, 0.55, 0, 0.018), (0.17, 0.68, 0, 0.018), (0.06, 0.72, 0, 0.018)], 4, "metal", fer[0], bouts=(True, True))
+    s.tube([(0.26, 0.0, 0.2, 0.09), (0.26, 0.13, 0.2, 0.07), (0.26, 0.17, 0.2, 0.02)], 8, "metal", t.un("rouge_store"), bouts=(False, True))
+    barre(s, (0.28, 0.14, 0.2), (0.4, 0.3, 0.26), 0.012, 4, "metal", fer[1], bouts=(False, False))
+    return s, {}
+
+
+def cales_roue(e, t: Teintes):
+    """Paire de cales de roue: deux coins moutarde à poignée, reliés par leur chaîne."""
+    s = Atelier(e["graine"])
+    fer = t.tons("fer")
+    for x, ry in ((-0.24, 0.25), (0.24, math.pi - 0.2)):
+        with s.groupe(at(x, 0.0, 0.0, ry=ry)):
+            v = [(-0.17, 0, -0.11), (0.17, 0, -0.11), (-0.17, 0.2, -0.11), (-0.17, 0, 0.11), (0.17, 0, 0.11), (-0.17, 0.2, 0.11)]
+            f = [(0, 1, 2), (3, 4, 5), (1, 4, 5, 2), (0, 3, 5, 2)]
+            s.morceau(v, f, "bois", t.un("moutarde"), coeur=(-0.06, 0.06, 0.0))
+            barre(s, (-0.17, 0.12, 0.0), (-0.3, 0.13, 0.0), 0.022, 5, "metal", fer[0], bouts=(False, True))
+    s.tube([(-0.3, 0.05, 0.08, 0.014), (-0.05, 0.015, 0.3, 0.014), (0.28, 0.05, 0.14, 0.014)], 4, "metal", fer[1], bouts=(False, False))
+    return s, {}
+
+
+def pile_traverses(e, t: Teintes):
+    """Pile de traverses neuves en trois lits, bouts inégaux, à attendre le prochain chantier."""
+    s = Atelier(e["graine"])
+    tons = t.tons("traverse")
+    hasard = np.random.default_rng(int(e["graine"]))
+    y = 0.0
+    for lit, nombre in enumerate((4, 3, 2)):
+        for k in range(nombre):
+            z = (k - (nombre - 1) / 2) * 0.31
+            x = hasard.uniform(-0.09, 0.09)
+            boite(s, x - 1.3, x + 1.3, y, y + 0.17, z - 0.135, z + 0.135, "bois", tons[(k + lit) % 2], tremble=0.004, dessus=tons[2])
+        if lit < 2:
+            for x in (-0.85, 0.85):
+                boite(s, x - 0.05, x + 0.05, y + 0.17, y + 0.22, -0.3, 0.3, "bois", tons[0], tremble=0.0)
+        y += 0.22
+    return s, {}
+
+
+def etabli_depot(e, t: Teintes):
+    """Établi sorti de l'atelier du dépôt: plateau épais, étau, sabot de frein à redresser, clé,
+    masse et caisse à outils. Un décor: personne d'autre que le dépôt n'y travaille."""
+    s = Atelier(e["graine"])
+    lattes = t.tons("bois_lattes")
+    sombre = t.un("bois_sombre")
+    fer = t.tons("fer")
+    boite(s, -0.92, 0.92, 0.76, 0.88, -0.36, 0.36, "bois", lattes[0], tremble=0.002, sans="")
+    for x in (-0.82, 0.82):
+        for z in (-0.27, 0.27):
+            boite(s, x - 0.05, x + 0.05, 0.0, 0.76, z - 0.05, z + 0.05, "bois", sombre, tremble=0.0)
+    boite(s, -0.82, 0.82, 0.22, 0.28, -0.28, 0.28, "bois", lattes[1], tremble=0.0, sans="")
+    # Étau au bout ouest, mâchoires et vis.
+    for z in (0.2, 0.34):
+        boite(s, -0.84, -0.66, 0.88, 1.08, z - 0.04, z + 0.04, "metal", fer[1], tremble=0.0)
+    barre(s, (-0.75, 0.96, 0.34), (-0.75, 0.96, 0.46), 0.022, 5, "metal", fer[0])
+    barre(s, (-0.75, 0.88, 0.45), (-0.75, 1.04, 0.45), 0.016, 4, "metal", fer[0])
+    # Sabot de frein, clé à molette, masse.
+    s.tube([(-0.36, 0.92, -0.04, 0.05), (-0.22, 0.92, 0.09, 0.06), (-0.04, 0.92, 0.1, 0.05)], 5, "metal", t.un("rouille"), bouts=(True, True))
+    barre(s, (0.06, 0.9, 0.22), (0.36, 0.9, -0.02), 0.022, 4, "metal", fer[1])
+    s.octa(0.07, 0.025, 0.07, at(0.38, 0.9, -0.035), "metal", fer[1])
+    barre(s, (0.06, 0.92, -0.2), (0.34, 0.92, -0.24), 0.022, 4, "bois", sombre)
+    boite(s, 0.32, 0.43, 0.88, 0.98, -0.31, -0.17, "metal", fer[0], tremble=0.0)
+    boite(s, 0.52, 0.86, 0.88, 1.06, -0.2, 0.14, "metal", t.un("rouge_store"), tremble=0.0)
+    barre(s, (0.56, 1.11, -0.03), (0.82, 1.11, -0.03), 0.02, 4, "metal", fer[0])
+    return s, {}
+
+
 SORTES = {
+    "chariot-bagages": chariot_bagages,
+    "enseigne-consigne": enseigne_consigne,
+    "butoir": butoir,
+    "bidon-huile": bidon_huile,
+    "cales-roue": cales_roue,
+    "pile-traverses": pile_traverses,
+    "etabli-depot": etabli_depot,
     "banc-gare": banc_gare,
     "charrette-quatre-saisons": charrette_quatre_saisons,
     "manchette-kiosque": manchette_kiosque,

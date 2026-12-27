@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "enseigne-de-consigne",
+  "name": "Enseigne de la consigne",
+  "model": "cloakroom-sign",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "L'enseigne devant la consigne de la gare: le voyageur chargé la cherche des yeux en sortant du quai.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

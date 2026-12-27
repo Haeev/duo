@@ -56,6 +56,10 @@ pomme = ["#C8402F", "#DA5A38"]
 chou = ["#6E9E52", "#86B466"]
 carotte = ["#E57A2A", "#F08F33"]
 courge = ["#E9B730", "#D89A2A"]
+# Dépôt: bois créosoté des traverses (deux flancs, un dessus), rouille, tache d'huile.
+traverse = ["#5A4030", "#4C362A", "#73533C"]
+rouille = ["#8E4B2C"]
+tache = ["#6E6252"]
 
 [[modeles]]
 id = "advertising-column"
@@ -180,3 +184,59 @@ graine = 3151
 cases = [1, 1]
 budget = 220
 pourquoi = "présentoir du kiosque: la manchette du jour sous son bandeau rouge, et la pile des journaux au pied; on la lit en passant"
+
+[[modeles]]
+id = "luggage-cart"
+sorte = "chariot-bagages"
+graine = 3163
+cases = [2, 1]
+budget = 450
+pourquoi = "chariot à bagages à deux roues et timon, deux malles sanglées"
+
+[[modeles]]
+id = "cloakroom-sign"
+sorte = "enseigne-consigne"
+graine = 3167
+cases = [2, 1]
+budget = 150
+pourquoi = "enseigne « CONSIGNE » sur deux pieds, lettres crème sur vert"
+
+[[modeles]]
+id = "buffer-stop"
+sorte = "butoir"
+graine = 3169
+cases = [2, 1]
+budget = 200
+pourquoi = "butoir de fin de voie à traverse rouge et deux tampons"
+
+[[modeles]]
+id = "oil-can"
+sorte = "bidon-huile"
+graine = 3181
+cases = [1, 1]
+budget = 240
+pourquoi = "bidon d'huile à bande moutarde, burette et tache"
+
+[[modeles]]
+id = "wheel-chocks"
+sorte = "cales-roue"
+graine = 3187
+cases = [1, 1]
+budget = 80
+pourquoi = "deux cales de roue moutarde à poignée, reliées par une chaîne"
+
+[[modeles]]
+id = "sleeper-stack"
+sorte = "pile-traverses"
+graine = 3191
+cases = [3, 2]
+budget = 180
+pourquoi = "pile de traverses neuves en trois lits"
+
+[[modeles]]
+id = "depot-workbench"
+sorte = "etabli-depot"
+graine = 3203
+cases = [2, 1]
+budget = 260
+pourquoi = "établi du dépôt: étau, sabot de frein, clé, masse et caisse à outils"
