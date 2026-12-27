@@ -17,7 +17,9 @@ import {
   arrive,
   awaiting,
   BOTH,
+  buyOver,
   HAUTEFONTE,
+  KIOSK,
   openHautefonte,
   owned,
   passed,
@@ -25,13 +27,13 @@ import {
   read,
   recall,
   resumed,
+  standAtCounter,
   storyFiles,
   throughArrival,
   walkTo,
 } from './aides-hautefonte';
 import { wait } from './aides-l3';
 import { createBench, FAST } from './aides-machine-lente';
-import { visit } from './aides-visite';
 
 const SHOP = 'kiosque-de-la-gare';
 
@@ -102,9 +104,15 @@ describe('l’arrivée à Hautefonte et le kiosque, à deux', () => {
     expect(plans(sim, 1)).toBe(1);
   }, 20_000);
 
+  it('au kiosque, on vient du trottoir, on parle à Nanou par la tablette et on lui achète', () => {
+    const sim = throughArrival(content);
+    askNanou(sim, 0, 'plan');
+    for (const p of BOTH) buyOver(sim, p, KIOSK, SHOP, 'journal');
+  }, 20_000);
+
   it('l’invité mène l’étape: les deux machines ont la même progression', () => {
     const sim = throughArrival(content);
-    visit(sim, 1, 'nanou');
+    standAtCounter(sim, 1, KIOSK);
     const bench = createBench(sim, content, FAST, 5);
     const guest = bench.sides[1];
     guest.send({ type: 'act' });

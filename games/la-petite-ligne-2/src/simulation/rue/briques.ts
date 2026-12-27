@@ -9,6 +9,9 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { DeepReadonly } from '../../etat/monde';
 import type { BrickStates } from '../../etat/briques';
 import type { BrickRegistry, Look } from '../briques/registre';
+import { deskKeeper } from '../briques/guichet';
+import { talkBehaviour, talkTo } from '../briques/parler';
+import type { BrickView } from '../briques/types';
 import { freeSeat, nearestFreeSeat, settle } from '../briques/postures';
 import { recordFind } from '../collections/registre';
 import { shopDef } from '../commerces/prix';
@@ -20,6 +23,20 @@ import { nextPassage, readVariant } from './lecture';
 import { STREET } from './reglages';
 
 type FeedBrick = Extract<Brick, { brick: 'feed' }>;
+type BrowseBrick = Extract<Brick, { brick: 'browse' }>;
+
+/** Le commerçant derrière son étal tenu, s'il a quelque chose à dire; `null`: on regarde l'étal. */
+function stallKeeper(
+  look: Look,
+  player: PlayerIndex,
+  target: BrickView<BrowseBrick>,
+): string | null {
+  const shop = target.params.held === true ? shopDef(look, target.params.shop) : null;
+  const keeper = shop === null ? null : deskKeeper(look, target, shop.keeper);
+  return keeper !== null && talkBehaviour.refuse(look, player, keeper) === null ? keeper : null;
+}
+
+const BROWSE_VERB = 'Regarder la vitrine';
 
 /** L'objet de `accepts` que ce joueur donnera, dans l'ordre de la fiche; `null`: il n'a rien. */
 export function feedItem(look: Look, player: PlayerIndex, brick: FeedBrick): string | null {
@@ -149,12 +166,17 @@ export const STREET_BRICKS: BrickRegistry = {
     },
   },
   browse: {
-    verb: 'Regarder la vitrine',
+    verb: BROWSE_VERB,
+    verbOf(look, player, target) {
+      return stallKeeper(look, player, target) === null ? BROWSE_VERB : talkBehaviour.verb;
+    },
     refuse(look, _player, target) {
       return shopDef(look, target.params.shop) === null ? 'no-window' : null;
     },
     use(sim, player, target) {
-      sim.emit({ type: 'browse_opened', player, target: target.id, shop: target.params.shop });
+      const keeper = stallKeeper(sim, player, target);
+      if (keeper !== null) talkTo(sim, player, keeper);
+      else sim.emit({ type: 'browse_opened', player, target: target.id, shop: target.params.shop });
     },
   },
 };

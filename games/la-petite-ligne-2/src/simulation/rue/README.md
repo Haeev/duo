@@ -2,13 +2,13 @@
 
 Cahier de densité d'Hautefonte (`docs/jeux/jeu-1/refonte/hautefonte/12-densite.md`, section 2.1, CA-H20 à CA-H25) et de Combe-Veilleuse (`combe-veilleuse/13-densite.md`, « lire »). Cinq petites briques réutilisables partout, déclarées dans la fiche d'un meuble: aucun élément de ville n'est un cas particulier du moteur.
 
-| Brique   | Ce qu'elle fait                                                                        | État                                   | Événements                    |
-| -------- | -------------------------------------------------------------------------------------- | -------------------------------------- | ----------------------------- |
-| `read`   | carte de lecture; variante du jour tirée de la graine; fait au carnet à la 1re lecture | aucun (fait `notebook` du duo)         | `read_opened`                 |
-| `listen` | écouter une source à ses heures; l'air entre aux « airs entendus » de ce joueur        | album des collections                  | `listened`                    |
-| `feed`   | geste, un objet de `accepts` quitte le sac; une fois par jour et par joueur            | `feed` (jours, pas), fait `rue.lien.*` | `fed` (`together`, `bond`)    |
-| `wait`   | compte à rebours jusqu'au prochain passage; l'heure ne file que si les deux attendent  | `wait` (minute attendue par joueur)    | `wait_started`, `wait_ended`  |
-| `browse` | vitrine du commerce: assortiment, besoin du jour, nouveauté de la semaine, envies      | faits `envies.<objet>.j<n>`            | `browse_opened`, `wish_noted` |
+| Brique   | Ce qu'elle fait                                                                                                                 | État                                   | Événements                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ----------------------------- |
+| `read`   | carte de lecture; variante du jour tirée de la graine; fait au carnet à la 1re lecture                                          | aucun (fait `notebook` du duo)         | `read_opened`                 |
+| `listen` | écouter une source à ses heures; l'air entre aux « airs entendus » de ce joueur                                                 | album des collections                  | `listened`                    |
+| `feed`   | geste, un objet de `accepts` quitte le sac; une fois par jour et par joueur                                                     | `feed` (jours, pas), fait `rue.lien.*` | `fed` (`together`, `bond`)    |
+| `wait`   | compte à rebours jusqu'au prochain passage; l'heure ne file que si les deux attendent                                           | `wait` (minute attendue par joueur)    | `wait_started`, `wait_ended`  |
+| `browse` | vitrine du commerce: assortiment, besoin du jour, nouveauté de la semaine, envies; `held`: le commerçant derrière, on lui parle | faits `envies.<objet>.j<n>`            | `browse_opened`, `wish_noted` |
 
 | Fichier                          | Rôle                                                                                       |
 | -------------------------------- | ------------------------------------------------------------------------------------------ |

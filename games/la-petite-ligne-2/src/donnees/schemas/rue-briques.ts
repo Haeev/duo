@@ -76,9 +76,10 @@ export const STREET_BRICK_SCHEMAS = [
   /**
    * Regarder une vitrine: l'assortiment du commerce `shop` du lieu, ses prix, le besoin du jour
    * à la craie et la nouveauté de la semaine; un article se note sur la liste d'envies du carnet,
-   * que l'autre joueur voit.
+   * que l'autre joueur voit. `held`: étal tenu; tant que le commerçant est derrière, la touche
+   * d'action parle à lui (et la boutique s'ouvre par son dialogue); absent, l'étal se regarde.
    */
-  v.strictObject({ brick: v.literal('browse'), shop: IdSchema }),
+  v.strictObject({ brick: v.literal('browse'), shop: IdSchema, held: v.optional(v.boolean()) }),
 ] as const;
 
 /** Qui attend à ce meuble: la minute du jour du passage attendu, par joueur (`null`: personne). */
