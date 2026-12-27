@@ -385,11 +385,11 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 <!-- genere:densite-cadres:debut -->
 | Type d'endroit | Seuils (VOIR, FAIRE, INTERAGIR; trajet; vide) | Heure | Centres qui tiennent (plan / moteur) | Plus grand vide | Surface creuse | Plus long trajet sans rencontre |
 |---|---|---|---|---|---|---|
-| place | 6, 2, 4; 12 m; 8 m | 8 h 15 | 7 % / 0 % | 7,1 m (110; 66) | 4 m² | 5 m |
-| place | 6, 2, 4; 12 m; 8 m | 12 h 15 | 7 % / 0 % | 7,1 m (110; 66) | 4 m² | 5 m |
-| place | 6, 2, 4; 12 m; 8 m | 15 h | 7 % / 0 % | 7,1 m (110; 66) | 4 m² | 9 m |
-| place | 6, 2, 4; 12 m; 8 m | 18 h | 7 % / 0 % | 7,1 m (110; 66) | 4 m² | 5 m |
-| place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 25 % / 0 % | 8,1 m (146; 70) | 22 m² | 10 m |
+| place | 6, 2, 4; 12 m; 8 m | 8 h 15 | 5 % / 0 % | 7,1 m (110; 66) | 4 m² | 5 m |
+| place | 6, 2, 4; 12 m; 8 m | 12 h 15 | 5 % / 0 % | 7,1 m (110; 66) | 4 m² | 5 m |
+| place | 6, 2, 4; 12 m; 8 m | 15 h | 5 % / 0 % | 7,1 m (110; 66) | 4 m² | 9 m |
+| place | 6, 2, 4; 12 m; 8 m | 18 h | 5 % / 0 % | 7,1 m (110; 66) | 4 m² | 5 m |
+| place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 19 % / 0 % | 8,1 m (146; 70) | 22 m² | 10 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 6 % / 0 % | 12,5 m (176; 146) | 120 m² | 15 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 6 % / 0 % | 12,5 m (176; 146) | 120 m² | 15 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 4 % / 0 % | 12,5 m (176; 146) | 120 m² | 15 m |
@@ -414,7 +414,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | hall et quai de gare | 4, 1, 2; 20 m; 9 m | 12 h 15 | 9 % / 0 % | 12,8 m (154; 36) | 53 m² | 17 m |
 | hall et quai de gare | 4, 1, 2; 20 m; 9 m | 15 h | 9 % / 0 % | 12,8 m (154; 36) | 53 m² | 17 m |
 | hall et quai de gare | 4, 1, 2; 20 m; 9 m | 18 h | 9 % / 0 % | 12,8 m (154; 36) | 53 m² | 17 m |
-| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 22 h (nuit) | 19 % / 0 % | 12,8 m (154; 36) | 177 m² | 62 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 22 h (nuit) | 11 % / 0 % | 12,8 m (154; 36) | 177 m² | 62 m |
 <!-- genere:densite-cadres:fin -->
 
 <!-- genere:densite-depassements:debut -->
@@ -425,7 +425,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | 8 h 15, 12 h 15, 15 h, 18 h | boulevard | cadres | 6 % des centres tiennent (seuil 95 %); il manque surtout voir (660 centres, par ex. (200,5; 156,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | cour d'îlot | cadres | 7 % des centres tiennent (seuil 95 %); il manque surtout voir (166 centres, par ex. (68,5; 96,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h, 22 h | place | creux | 4 m² de x 109 à 112, y 65 à 67 |
-| 8 h 15, 12 h 15, 15 h, 18 h | place | cadres | 7 % des centres tiennent (seuil 95 %); il manque surtout voir (634 centres, par ex. (104,5; 98,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | place | cadres | 5 % des centres tiennent (seuil 95 %); il manque surtout voir (644 centres, par ex. (104,5; 98,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | vide | 12,8 m en (153,5; 35,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | creux | 53 m² de x 146 à 174, y 34 à 36 |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | cadres | 9 % des centres tiennent (seuil 95 %); il manque surtout voir (395 centres, par ex. (208,5; 34,5)) |
@@ -435,7 +435,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | vide | 15,8 m en (89,5; 146,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | creux | 491 m² de x 6 à 54, y 46 à 136 |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | trajet | 47 m de (48,0; 117,0) à (42,5; 163,5), seuil 20 m |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 18 % des centres tiennent (seuil 95 %); il manque surtout voir (1495 centres, par ex. (92,5; 88,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 18 % des centres tiennent (seuil 95 %); il manque surtout voir (1494 centres, par ex. (92,5; 88,5)) |
 | 22 h | place | vide | 8,1 m en (145,5; 69,5), seuil 8 m |
 <!-- genere:densite-depassements:fin -->
 
@@ -525,8 +525,6 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-voiture-terminus-2 | fiacre | 214,0; 137,2 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-voyageurs-1 | fiacre | 142,0; 108,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-voyageurs-2 | fiacre | 159,0; 108,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
-| ville-consigne-comptoir | guichet-de-halte | 100,0; 28,5 | 1, 1, 1 | la donnée du guichet (coffre commun de la consigne) |
-| ville-tablette-kiosque | guichet-de-halte | 136,0; 91,5 | 1, 1, 1 | la donnée du guichet (coffre commun de la consigne) |
 | affiche-palissade-aiguilleurs | panneau-d-affichage | 52,5; 166,5 | 1, 0, 1 | brique read |
 | affiche-palissade-compagnie | panneau-d-affichage | 1,5; 41,5 | 1, 0, 1 | brique read |
 | affiche-palissade-terminus | panneau-d-affichage | 0,5; 131,5 | 1, 0, 1 | brique read |
@@ -556,10 +554,10 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-avis-rampe | panneau-d-affichage | 199,5; 68,5 | 1, 0, 1 | brique read |
 | ville-avis-remise | panneau-d-affichage | 74,5; 64,5 | 1, 0, 1 | brique read |
 | ville-chantier-lamp-avis | panneau-d-affichage | 121,5; 164,5 | 1, 0, 1 | brique read |
-| ville-consigne-tarifs | panneau-d-affichage | 96,5; 28,5 | 1, 0, 1 | brique read |
+| ville-consigne-tarifs | panneau-d-affichage | 96,5; 33,5 | 1, 0, 1 | brique read |
 | ville-departs-guichets | panneau-d-affichage | 138,5; 50,5 | 1, 0, 1 | brique read |
 | ville-departs-porche | panneau-d-affichage | 114,5; 50,5 | 1, 0, 1 | brique read |
-| ville-depot-service | panneau-d-affichage | 211,5; 103,0 | 1, 0, 1 | brique read |
+| ville-depot-service | panneau-d-affichage | 211,5; 103,5 | 1, 0, 1 | brique read |
 | ville-horaires-quai-9 | panneau-d-affichage | 172,5; 24,5 | 1, 0, 1 | brique read |
 | ville-horaires-tete-quai | panneau-d-affichage | 109,5; 24,5 | 1, 0, 1 | brique read |
 | ville-plan-place | panneau-d-affichage | 117,5; 70,5 | 1, 0, 1 | brique read |
