@@ -10,7 +10,7 @@
  * - racine: `viewBox`, `data-trait` (épaisseur maximale du contour, unités du viewBox),
  *   `data-pas` (pas d'échantillonnage), `data-tremble` (amplitude du tremblement), `data-halo`
  *   (liseré clair autour de la silhouette, 0 pour aucun), `data-mode="picto"` (encre en
- *   `currentColor`, rendu sans enveloppe `<svg>`);
+ *   `currentColor`, rendu sans enveloppe `<svg>`), `data-compact` (contours écrits en écarts);
  * - une forme remplie (`fill` autre que `none`) est peinte puis cernée; `data-w="0"` la laisse
  *   sans contour (ombre, éclat), `data-w="0.6"` amincit son contour;
  * - un trait (`fill="none"`) devient un trait de plume effilé (détails, hachures);
@@ -127,16 +127,37 @@ function inkInPage(opts) {
     }
     return s / 2;
   };
+  // `data-compact`: mêmes points à la même précision, écrits en écarts (deux fois plus courts).
+  const compact = svg.getAttribute('data-compact') !== null;
+  const scale = 10 ** digits;
+  const short = (i) => String(i / scale).replace(/^(-?)0\./, '$1.');
+  /** Nombres accolés: un séparateur seulement là où l'analyse du chemin en a besoin. */
+  const glue = (values) => {
+    let out = '';
+    let previous = '';
+    for (const text of values.map(short)) {
+      const free = text.startsWith('-') || (text.startsWith('.') && previous.includes('.'));
+      out += previous === '' || free ? text : ` ${text}`;
+      previous = text;
+    }
+    return out;
+  };
+  const compactD = (points) => {
+    const ints = points.map((pt) => pt.map((v) => Math.round(Number(v.toFixed(digits)) * scale)));
+    const steps = [];
+    for (let i = 1; i < ints.length; i += 1)
+      steps.push(ints[i][0] - ints[i - 1][0], ints[i][1] - ints[i - 1][1]);
+    return `M${glue(ints[0])}l${glue(steps)}z`;
+  };
   const polyD = (poly) => {
     const p = area(poly) < 0 ? poly.slice().reverse() : poly;
-    let d = `M${f(p[0][0])} ${f(p[0][1])}`;
-    let last = p[0];
+    const kept = [p[0]];
     for (let i = 1; i < p.length; i += 1) {
-      if (dist(p[i], last) < opts.minSeg && i < p.length - 1) continue;
-      d += `L${f(p[i][0])} ${f(p[i][1])}`;
-      last = p[i];
+      if (dist(p[i], kept.at(-1)) < opts.minSeg && i < p.length - 1) continue;
+      kept.push(p[i]);
     }
-    return `${d}Z`;
+    if (compact) return compactD(kept);
+    return `M${kept.map((pt) => `${f(pt[0])} ${f(pt[1])}`).join('L')}Z`;
   };
   const disc = (c, r) => {
     const pts = [];

@@ -3,7 +3,7 @@
   Gaspard Lamalle, agent de la consigne: bougon placide, tête carrée, raie châtain et moustache, pull chocolat et gilet marine de sa fiche, une étiquette de bagage pendue au gilet. Peau porcelaine.
   Calques d'expression: neutre, content, soucieux, surpris, fache.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="1.1" data-tremble="0.45" data-halo="4">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="1.1" data-tremble="0.45" data-halo="4" data-compact="1">
   <path id="haut" d="M2 232 Q6 180 48 164 L142 164 Q184 180 188 232 Z" fill="#5E4233"/>
   <path data-clip="haut" data-w="0" d="M138 154 Q196 182 162 232 L190 232 L190 154 Z" fill="#4F3626"/>
   <path d="M18 232 Q22 182 52 166 L73 164 Q77 200 85 232 Z" fill="#2C3B57"/>

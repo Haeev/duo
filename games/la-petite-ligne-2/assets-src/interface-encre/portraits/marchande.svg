@@ -3,7 +3,7 @@
   La marchande des quatre-saisons: forte femme joviale, carré roux, joues rouges, robe ciel et gilet rose ancien de sa fiche, une carotte à la main. Peau pêche.
   Calques d'expression: neutre, content, soucieux, surpris, fache.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="1.1" data-tremble="0.45" data-halo="4">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="1.1" data-tremble="0.45" data-halo="4" data-compact="1">
   <path id="carre" d="M33 140 Q26 38 95 34 Q164 38 157 140 Q148 146 138 138 L52 138 Q42 146 33 140 Z" fill="#AE5F2E"/>
   <path data-clip="carre" data-w="0" d="M144 46 Q164 86 154 146 L178 146 L178 46 Z" fill="#8C4A2E"/>
   <path id="haut" d="M2 232 Q6 180 48 164 L142 164 Q184 180 188 232 Z" fill="#A9C7D9"/>

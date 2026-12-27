@@ -18,7 +18,9 @@
  *   col claudine) }; `gilet`: couleur ou null; `bonnet`: { `couleur`, `bas` (cache les yeux) };
  * - `bouche`: humeur de repos (sourire, coin, plat); `yeux`: ouverts, mi-clos (endormi), caches;
  *   `content`: rire ou clin (clin d'oeil); `pilosite`: moustache, barbe, trois-jours;
- *   `lunettes`: rondes; `joues`: rougeur au repos; `accessoires`: noms de `PROPS` (le métier).
+ *   `lunettes`: rondes; `joues`: rougeur au repos; `accessoires`: noms de `PROPS` (le métier);
+ * - `compact`: contours encrés écrits en écarts (même dessin, moitié moins d'octets). Les portraits
+ *   d'avant le budget du lot ne le portent pas: ils ne changent pas d'un octet.
  * Couleurs: noms du nuancier 0.2 (`nuancier-v02.json`), tissus et cheveux du catalogue.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -806,7 +808,7 @@ function compose(id, f) {
   ${note}
   Calques d'expression: neutre, content, soucieux, surpris, fache.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="1.1" data-tremble="0.45" data-halo="4">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="1.1" data-tremble="0.45" data-halo="4"${f.compact === true ? ' data-compact="1"' : ''}>
   ${base.join('\n  ')}
 ${exprMarkup}
 </svg>

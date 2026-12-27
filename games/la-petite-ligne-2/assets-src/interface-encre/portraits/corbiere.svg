@@ -3,7 +3,7 @@
   Alphonse Corbière, 63 ans, archiviste en chef: obligeant et effacé, visage long, raie grise, paupières basses, pull perle et gilet encre de sa fiche, plume derrière l'oreille. Peau pêche.
   Calques d'expression: neutre, content, soucieux, surpris, fache.
 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="1.1" data-tremble="0.45" data-halo="4">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="1.1" data-tremble="0.45" data-halo="4" data-compact="1">
   <path id="haut" d="M14 232 Q18 182 60 166 L130 166 Q172 182 176 232 Z" fill="#B9B7B0"/>
   <path data-clip="haut" data-w="0" d="M126 156 Q184 184 150 232 L190 232 L190 156 Z" fill="#8C8E91"/>
   <path d="M30 232 Q34 184 64 168 L73 166 Q77 202 85 232 Z" fill="#26282E"/>
