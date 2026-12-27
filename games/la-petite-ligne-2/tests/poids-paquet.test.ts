@@ -3,7 +3,8 @@
 // 2026-11-11, avec la place du contenu d'Aubrune encore attendu (tenues, modèles repris,
 // vignettes); les dépasser demande une décision (compresser, charger à la demande, ou relever
 // le budget en le disant). Le code fabriqué a son propre
-// garde-fou dans `vite.config.ts` (`codeBudget`).
+// garde-fou dans `vite.config.ts` (`codeBudget`). Les sons et les décors se comptent par lieu
+// (ADR 0029).
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -16,11 +17,40 @@ interface Family {
   /** Dossiers parcourus (récursivement), relatifs au paquet. */
   readonly dirs: readonly string[];
   readonly ext: string;
+  /** Retenus seulement: chemins relatifs qui commencent par l'un de ces préfixes. */
+  readonly only?: readonly string[];
   /** Exclus: chemins relatifs qui commencent par l'un de ces préfixes. */
   readonly skip?: readonly string[];
   readonly maxBytes: number;
   readonly maxFiles: number;
 }
+
+interface Budget {
+  /** Débuts de chemin des fichiers propres au lieu, relatifs au paquet. */
+  readonly prefixes: readonly string[];
+  readonly maxBytes: number;
+  readonly maxFiles: number;
+}
+
+interface Place {
+  readonly id: string;
+  readonly sons: Budget;
+  readonly décors: Budget;
+}
+
+/**
+ * Lieux qui ont leurs propres budgets de sons et de décors (ADR 0029). Aubrune n'y figure pas:
+ * tout ce qu'aucun lieu ne réclame compte dans les familles « sons » et « décors ». Un nouveau
+ * lieu (Combe-Veilleuse) ajoute son entrée quand il livre ses premiers fichiers.
+ */
+const PLACES: readonly Place[] = [
+  // Relevé du 2026-12-27: sons 0,20 Mo et 10 fichiers, décors 0,31 Mo et 1 fichier.
+  {
+    id: 'hautefonte',
+    sons: { prefixes: ['assets/commun/son/effets/rue-'], maxBytes: 0.8 * MO, maxFiles: 40 },
+    décors: { prefixes: ['assets/commun/decors/ville-'], maxBytes: 2.5 * MO, maxFiles: 6 },
+  },
+];
 
 /** Relevé du 2026-11-11 entre parenthèses (Mo de 1 048 576 octets, fichiers). */
 const FAMILIES: readonly Family[] = [
@@ -52,7 +82,14 @@ const FAMILIES: readonly Family[] = [
     maxBytes: 16 * MO,
     maxFiles: 34,
   },
-  { id: 'décors', dirs: ['assets/commun/decors'], ext: '.glb', maxBytes: 8.5 * MO, maxFiles: 22 },
+  {
+    id: 'décors',
+    dirs: ['assets/commun/decors'],
+    ext: '.glb',
+    skip: PLACES.flatMap((place) => place.décors.prefixes),
+    maxBytes: 8.5 * MO,
+    maxFiles: 22,
+  },
   { id: 'objets', dirs: ['assets/commun/objets'], ext: '.glb', maxBytes: 3.2 * MO, maxFiles: 30 },
   {
     id: 'personnages',
@@ -73,12 +110,30 @@ const FAMILIES: readonly Family[] = [
     id: 'sons',
     dirs: ['assets/commun/son'],
     ext: '.ogg',
-    skip: ['assets/commun/son/musique'],
+    skip: ['assets/commun/son/musique', ...PLACES.flatMap((place) => place.sons.prefixes)],
     maxBytes: 1.8 * MO,
     // Plafond du nombre relevé de 120 à 150 par le manager (2026-12-04): les quilles et les gestes
     // ajoutent des effets courts; le poids, lui, garde son plafond.
     maxFiles: 150,
   },
+  ...PLACES.flatMap(({ id, sons, décors }): Family[] => [
+    {
+      id: `sons ${id}`,
+      dirs: ['assets/commun/son'],
+      ext: '.ogg',
+      only: sons.prefixes,
+      maxBytes: sons.maxBytes,
+      maxFiles: sons.maxFiles,
+    },
+    {
+      id: `décors ${id}`,
+      dirs: ['assets/commun/decors'],
+      ext: '.glb',
+      only: décors.prefixes,
+      maxBytes: décors.maxBytes,
+      maxFiles: décors.maxFiles,
+    },
+  ]),
 ];
 
 /** Total des fichiers livrés relevés ici (hors code et polices): 43,0 Mo le 2026-11-11. */
@@ -95,6 +150,7 @@ function filesOf(family: Family): { bytes: number; files: number } {
       if (!entry.isFile() || !entry.name.endsWith(family.ext)) continue;
       const full = path.join(entry.parentPath, entry.name);
       const relative = path.relative(ROOT, full).split(path.sep).join('/');
+      if (family.only?.some((prefix) => relative.startsWith(prefix)) === false) continue;
       if (family.skip?.some((prefix) => relative.startsWith(prefix)) === true) continue;
       bytes += statSync(full).size;
       files += 1;
