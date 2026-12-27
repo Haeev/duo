@@ -110,19 +110,20 @@ export const TERRACE = {
   closes: 1380,
   /**
    * Part des tablées qui viennent, selon l'heure: café du matin, presse de midi, creux, sortie
-   * des bureaux, soirée qui s'éteint avant la fermeture.
+   * des bureaux, soirée qui s'éteint avant la fermeture. Lue à l'arrivée: qui déjeune à midi un
+   * quart est venu une demi-heure plus tôt.
    */
   keys: [
     { minute: 0, density: 0 },
     { minute: 420, density: 0.3 },
     { minute: 510, density: 0.5 },
     { minute: 600, density: 0.3 },
-    { minute: 680, density: 0.6 },
-    { minute: 715, density: 1 },
+    { minute: 650, density: 0.5 },
+    { minute: 680, density: 1 },
     { minute: 810, density: 1 },
     { minute: 870, density: 0.45 },
     { minute: 960, density: 0.5 },
-    { minute: 1010, density: 1 },
+    { minute: 985, density: 1 },
     { minute: 1140, density: 1 },
     { minute: 1230, density: 0.6 },
     { minute: 1320, density: 0.25 },

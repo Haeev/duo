@@ -1601,10 +1601,11 @@ vec3 facadePaint(out float lit, out float ink, out vec3 glow) {
   if (level < 0.5) {
     // Rez-de-chaussée: chaque travée marchande a son code (4 bits, \`devantures.ts\`): 0 une porte
     // d'immeuble, sinon le genre de commerce plus un, dont la case ne dépend pas de la variante.
+    // Un entier exact, lu sans arrondi: 0,5 de plus près de 2^24 donnerait le code voisin.
     // Un édifice: porte monumentale à la porte, grandes baies ailleurs.
     float doorBay = vFacadeKey.x < 0.0 ? -10.0 : floor(vFacadeKey.x / bay);
     float atDoor = step(abs(nb - doorBay), 0.5);
-    int code = int((uint(vFacadeKey.z + 0.5) >> (4u * uint(clamp(nb, 0.0, ${(SHOP_LIMITS.bays - 1).toFixed(1)})))) & 15u);
+    int code = int((uint(vFacadeKey.z) >> (4u * uint(clamp(nb, 0.0, ${(SHOP_LIMITS.bays - 1).toFixed(1)})))) & 15u);
     row = ${String(FACADE_ROWS.entry)}.0;
     if (code > 0 && edifice + station < 0.5) {
       shop = 1.0;

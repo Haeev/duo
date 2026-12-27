@@ -421,9 +421,10 @@ export function terraceGuests(
       if (unit(mixHash(own + 2)) >= density) continue;
       // Une à toutes les places: les heures de presse remplissent les tables.
       const places = table.seats.length;
+      const crowded = 0.55 + 0.45 * density;
       const party = Math.max(
         1,
-        Math.min(places, Math.ceil(unit(mixHash(own + 3)) * places * (0.55 + 0.45 * density))),
+        Math.min(places, Math.round((0.35 + 0.65 * unit(mixHash(own + 3))) * places * crowded)),
       );
       const turn = mixHash(own + 4) % places;
       for (let i = 0; i < party; i++) {

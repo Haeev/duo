@@ -118,6 +118,8 @@ export interface ShopHint {
   readonly x: number;
   readonly y: number;
   readonly kind: string;
+  /** Un ensemble de meubles (une table et sa chaise): il garde sa boutique derrière lui. */
+  readonly paired: boolean;
 }
 
 /**
@@ -142,7 +144,8 @@ export function shopHints(
               o.type === mate &&
               Math.hypot(o.x - object.x, o.y - object.y) <= SHOP_SETTINGS.pairReach,
           );
-        if (paired) out.push({ x: object.x, y: object.y, kind: kind.id });
+        if (paired)
+          out.push({ x: object.x, y: object.y, kind: kind.id, paired: mate !== undefined });
       }
     }
   return out;
@@ -235,10 +238,14 @@ export function assignShops(
       });
       const spot = spots[best];
       if (spot === undefined) continue;
-      // Deux cagettes côte à côte sont le même magasin: la travée voisine l'a déjà.
+      // Deux cagettes côte à côte sont le même magasin: la travée voisine l'a déjà. Une terrasse,
+      // elle, s'étend devant toute la devanture de son café.
       const same =
-        [best - 1, best + 1].some((i) => codes[i] === index + 1) ||
-        placed.some((o) => o.code === index + 1 && Math.hypot(o.x - spot.x, o.y - spot.y) < s.shop);
+        !hint.paired &&
+        ([best - 1, best + 1].some((i) => codes[i] === index + 1) ||
+          placed.some(
+            (o) => o.code === index + 1 && Math.hypot(o.x - spot.x, o.y - spot.y) < s.shop,
+          ));
       if (!same) codes[best] = index + 1;
     }
   // Portes d'immeuble de plus: jamais deux de suite, jamais dans un lot sans autre boutique.
