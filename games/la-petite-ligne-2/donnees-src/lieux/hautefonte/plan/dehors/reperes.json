@@ -5,7 +5,7 @@
  ],
  "points_interet": [
   {"id": "arrivee-9bis", "nom": "quai 9 bis, descente de l'autorail", "type": "histoire", "noeud": "descente", "x": 52, "y": 31.5, "acte": 1},
-  {"id": "consigne", "nom": "la consigne (coffre commun)", "type": "service", "noeud": "tete-quais", "x": 99, "y": 33, "acte": 1},
+  {"id": "consigne", "nom": "la consigne (coffre commun)", "type": "service", "noeud": "tete-quais", "x": 102, "y": 29.80000000000001, "acte": 1},
   {"id": "kiosque", "nom": "le kiosque de Nanou", "type": "commerce", "noeud": "kiosque", "x": 136, "y": 92.7, "acte": 1},
   {"id": "boite-jaune", "nom": "la boîte aux lettres jaune (matin)", "type": "histoire", "noeud": "boite-jaune", "x": 99.5, "y": 70.5, "acte": 1},
   {"id": "guichet-badges", "nom": "le guichet des badges (siège)", "type": "histoire", "noeud": "siege", "x": 40, "y": 42, "acte": 1},
@@ -13,6 +13,6 @@
   {"id": "arret-gare", "nom": "l'arrêt « Gare »", "type": "service", "noeud": "arret-gare", "x": 208.5, "y": 86, "acte": 1}
  ],
  "points_nommes": [
-  {"id": "consigne", "x": 99, "y": 33, "role": "poste", "qui": null, "pourquoi": "devant la malle commune de la consigne, à la tête du quai 9: on y pose les valises en descendant de l'autorail"}
+  {"id": "consigne", "x": 102, "y": 29.80000000000001, "role": "poste", "qui": null, "pourquoi": "devant la malle commune de la consigne, à la tête du quai 9: on y pose les valises en descendant de l'autorail"}
  ]
 }

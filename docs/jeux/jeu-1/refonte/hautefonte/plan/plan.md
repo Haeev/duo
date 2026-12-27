@@ -402,9 +402,9 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 0 % / 0 % | 11,2 m (116; 144) | 141 m² | 13 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 18 % / 0 % | 15,8 m (90; 146) | 491 m² | 47 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 18 % / 0 % | 15,8 m (90; 146) | 491 m² | 47 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 14 % / 0 % | 15,8 m (90; 146) | 650 m² | 47 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 14 % / 0 % | 15,8 m (90; 146) | 648 m² | 47 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 18 % / 0 % | 15,8 m (90; 146) | 491 m² | 47 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 38 % / 0 % | 15,8 m (90; 146) | 1803 m² | 47 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 38 % / 0 % | 15,8 m (90; 146) | 1801 m² | 47 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 8 h 15 | 7 % / 0 % | 6,6 m (74; 124) | 0 m² | 3 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 12 h 15 | 7 % / 0 % | 6,6 m (74; 124) | 0 m² | 3 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 15 h | 7 % / 0 % | 6,6 m (74; 124) | 0 m² | 3 m |
@@ -414,7 +414,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | hall et quai de gare | 4, 1, 2; 20 m; 9 m | 12 h 15 | 9 % / 0 % | 12,8 m (154; 36) | 53 m² | 17 m |
 | hall et quai de gare | 4, 1, 2; 20 m; 9 m | 15 h | 9 % / 0 % | 12,8 m (154; 36) | 53 m² | 17 m |
 | hall et quai de gare | 4, 1, 2; 20 m; 9 m | 18 h | 9 % / 0 % | 12,8 m (154; 36) | 53 m² | 17 m |
-| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 22 h (nuit) | 17 % / 0 % | 12,8 m (154; 36) | 177 m² | 62 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 22 h (nuit) | 19 % / 0 % | 12,8 m (154; 36) | 177 m² | 62 m |
 <!-- genere:densite-cadres:fin -->
 
 <!-- genere:densite-depassements:debut -->
@@ -525,7 +525,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-voiture-terminus-2 | fiacre | 214,0; 137,2 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-voyageurs-1 | fiacre | 142,0; 108,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-voyageurs-2 | fiacre | 159,0; 108,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
-| consigne-guichet | guichet-de-halte | 104,0; 35,5 | 1, 1, 1 | la donnée du guichet (coffre commun de la consigne) |
+| ville-consigne-comptoir | guichet-de-halte | 100,0; 28,5 | 1, 1, 1 | la donnée du guichet (coffre commun de la consigne) |
 | ville-tablette-kiosque | guichet-de-halte | 136,0; 91,5 | 1, 1, 1 | la donnée du guichet (coffre commun de la consigne) |
 | affiche-palissade-aiguilleurs | panneau-d-affichage | 52,5; 166,5 | 1, 0, 1 | brique read |
 | affiche-palissade-compagnie | panneau-d-affichage | 1,5; 41,5 | 1, 0, 1 | brique read |
@@ -556,11 +556,12 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-avis-rampe | panneau-d-affichage | 199,5; 68,5 | 1, 0, 1 | brique read |
 | ville-avis-remise | panneau-d-affichage | 74,5; 64,5 | 1, 0, 1 | brique read |
 | ville-chantier-lamp-avis | panneau-d-affichage | 121,5; 164,5 | 1, 0, 1 | brique read |
+| ville-consigne-tarifs | panneau-d-affichage | 96,5; 28,5 | 1, 0, 1 | brique read |
 | ville-departs-guichets | panneau-d-affichage | 138,5; 50,5 | 1, 0, 1 | brique read |
 | ville-departs-porche | panneau-d-affichage | 114,5; 50,5 | 1, 0, 1 | brique read |
 | ville-depot-service | panneau-d-affichage | 211,5; 103,0 | 1, 0, 1 | brique read |
 | ville-horaires-quai-9 | panneau-d-affichage | 172,5; 24,5 | 1, 0, 1 | brique read |
-| ville-horaires-tete-quai | panneau-d-affichage | 100,5; 24,5 | 1, 0, 1 | brique read |
+| ville-horaires-tete-quai | panneau-d-affichage | 109,5; 24,5 | 1, 0, 1 | brique read |
 | ville-plan-place | panneau-d-affichage | 117,5; 70,5 | 1, 0, 1 | brique read |
 | ville-sud-avis | panneau-d-affichage | 200,0; 164,0 | 1, 0, 1 | brique read |
 | ville-tramways-avis | panneau-d-affichage | 211,5; 43,5 | 1, 0, 1 | brique read |
@@ -571,7 +572,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | boite-jaune | point-histoire | 99,5; 70,5 | 0, 1, 1 | l'étape de quête |
 | guichet-badges | point-histoire | 40,0; 42,0 | 0, 1, 1 | l'étape de quête |
 | arret-gare | point-service | 208,5; 86,0 | 0, 1, 1 | la donnée du service |
-| consigne | point-service | 99,0; 33,0 | 0, 1, 1 | la donnée du service |
+| consigne | point-service | 102,0; 29,8 | 0, 1, 1 | la donnée du service |
 | fleuriste-boulevard-1 | pot-de-fleurs | 190,5; 136,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |
 | fleuriste-boulevard-2 | pot-de-fleurs | 190,5; 135,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |
 | arret-poteau | poteau-indicateur | 209,5; 79,5 | 1, 0, 1 | brique read |

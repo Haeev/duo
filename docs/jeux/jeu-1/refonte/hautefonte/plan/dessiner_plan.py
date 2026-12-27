@@ -2579,9 +2579,10 @@ ARBRES_PLACE = [
     ('tilleul-terre-plein-se', 129.5, 370.5, _RAISON_TILLEUL + "Angle sud-est, au nord de la rue des Voyageurs"),
 ]
 PASSAGE_9BIS = (48.5, 63)    # x du passage dans la grille du quai 9 bis, devant les portes de l'autorail
-# La consigne: on y laisse ses valises à la tête du quai 9. Le point est entre la malle commune et le guichet, sur la bande
-# que la caméra voit encore (à l'ouest de l'aile des bagages, qui cache le sol au sud-est de la ligne x + y = 132).
-CONSIGNE = (99, 313)
+# La consigne, à la tête du quai 9: adossée à la grille nord (y 26 du lieu), façade au sud. L'aile des bagages cache à la
+# caméra les 8 m de sol qui la bordent au nord; seule la bande y 26 à 28 se voit, jusqu'à x 104 (toit). Le passage (y 29,5 à
+# 32,5) reste libre. Le point est devant la malle commune.
+CONSIGNE = (102, 309.8)
 RAILS_TRAM = [   # (id, nom, points du plan, raison): tracés TRAM coupés à la zone du prototype, hors de la rampe
     ('tram-ceinture', 'voie du tram, Ceinture (A)', [(206, 357), (206, 447.5)],
      "la Ceinture descend la rampe et longe l'arrêt « Gare » (x 206), puis file au sud dans la chaussée du boulevard vers le pont des Tramways; rails noyés dans le pavé"),
@@ -2823,7 +2824,7 @@ POSES_DENSITE = [
     ('banc-quai-9-voie-2', 'banc-de-quai', 196, 24.5, 2, "second banc du quai 9 côté voie, vers le bout est du quai"),
     ('banc-quai-9-voie-0', 'banc-de-quai', 113, 24.5, 2,
      "banc du quai 9 côté voie, à l'ouest du porche: on y attend la rame de 6 h 31 devant la consigne"),
-    ('horaires-tete-quai', 'panneau-d-affichage', 100.5, 24.5, 2,
+    ('horaires-tete-quai', 'panneau-d-affichage', 109.5, 24.5, 2,
      "tableau des horaires à la tête du quai 9, face à la voie: l'autorail d'Aubrune et la banlieue de l'ouest"),
     ('horaires-quai-9', 'panneau-d-affichage', 172.5, 24.5, 2,
      "tableau des horaires de la banlieue sur le quai 9, côté voie: on y lit l'heure de la rame"),
@@ -2884,10 +2885,22 @@ POSES_DENSITE += [
      "l'étal de la marchande des quatre-saisons, au bout de ses cagettes et de son ardoise: on regarde ce qu'elle a du jour (E40)"),
     ('tablette-kiosque', 'guichet-de-halte', 136, 91.5, 0,
      "la tablette du guichet du kiosque, à 1 m de son mur sud: Nanou est derrière, le client devant (sud), vus de face par la caméra"),
-    ('coffre-consigne', 'coffre', 97.5, 33.5, 0,
-     "la malle commune de la consigne, au coin de l'aile des bagages, à la tête du quai 9: le coffre des deux joueurs, sur le chemin de tous les trains"),
-    ('manchette-kiosque', 'manchette-du-kiosque', 133.5, 90.5, 0,
-     "la manchette du jour, au coin sud-ouest du kiosque de Nanou, à côté du guichet: on la lit en achetant son journal (E24)"),
+    # La consigne, d'ouest en est: les tarifs, les casiers et le comptoir de l'agent, la malle commune, avec
+    # les bagages enregistrés et la balance derrière; en face, le banc et le candélabre. Il manque au catalogue un chariot à bagages et une enseigne « Consigne ».
+    ('consigne-tarifs', 'panneau-d-affichage', 96.5, 28.5, 0, "tarifs et règlement de la consigne, au bout ouest: c'est ce qu'on lit d'abord en venant du quai 9 bis"),
+    ('consigne-casier-1', 'armoire', 97.5, 26.5, 0, "casier de la consigne, dos à la grille nord, derrière le comptoir: les valises qu'on garde sous clé"),
+    ('consigne-casier-2', 'armoire', 98.5, 26.5, 0, "second casier de la consigne, contre le premier"),
+    ('consigne-comptoir', 'guichet-de-halte', 100, 28.5, 0, "comptoir de la consigne, tourné vers le passage (sud); l'agent se tient derrière, entre lui et les casiers"),
+    ('coffre-consigne', 'coffre', 102, 28.5, 0,
+     "la malle commune, à droite du comptoir, à portée depuis le passage: le coffre des deux joueurs, sur le chemin de tous les trains"),
+    ('consigne-balance', 'bascule-de-meunier', 103.5, 26.5, 0, "balance à bagages: on pèse sa valise avant de la laisser (E27: trois valises et demie)"),
+    ('consigne-bagage-1', 'caisse', 100.5, 26.5, 0, "caisse enregistrée, contre la grille, derrière le comptoir, à côté des casiers"),
+    ('consigne-bagage-2', 'caisse', 101.5, 26.5, 0, "seconde caisse enregistrée, contre la première"),
+    ('consigne-bagage-3', 'sacs-de-farine', 102.5, 26.5, 0, "sacs de voyage entre les caisses et la balance, à reprendre avant la rame"),
+    ('consigne-candelabre', 'candelabre', 97.5, 33.5, 0, "candélabre de la consigne, de l'autre côté du passage, au coin de l'aile des bagages: elle ouvre avant la rame de 6 h 31 et ferme après la dernière"),
+    ('consigne-banc', 'banc-de-ville', 95, 33.5, 2, "banc au bout du quai 9 bis, tourné vers la consigne et la voie (nord): on y attend que l'agent retrouve sa valise"),
+    ('manchette-kiosque', 'manchette-du-kiosque', 139.5, 90.5, 0,
+     "la manchette du jour, tournée vers le passant (sud), au coin sud-est du kiosque de Nanou, à côté du guichet: on la lit en achetant son journal (E24)"),
     ('pigeons-place', 'poste-a-pigeons', 117, 86.5, 0,
      "pigeons de la place, au pied de la borne-fontaine du terre-plein, devant le banc: on leur émiette du pain assis à deux pas (E34)"),
     ('avis-objets-trouves', 'panneau-d-affichage', 155.5, 54.5, 3,
@@ -2952,9 +2965,13 @@ POSES_DENSITE += [
     ('voiture-buffet-3', 'fiacre', 184, 122, 0, _VOITURE % ('est de la contre-allée', "la livraison du café du Buffet, devant ses tables", '4 m')),
     # Devant le dépôt: ce qui sert aux voitures, entre deux portes, jamais devant une voie.
     ('depot-service', 'panneau-d-affichage', 211.5, 103, 3, "tableau de service du dépôt, entre la porte de l'atelier et la première halle: les conducteurs y lisent leur voiture"),
-    ('depot-sable', 'sacs-de-farine', 211.5, 111.5, 0, "sacs de sable du dépôt, entre deux portes: chaque motrice remplit ses sablières avant de sortir (le sable sur le rail la fait freiner)"),
-    ('depot-cales', 'caisse', 211.5, 112.5, 0, "caisse de cales et de sabots de frein: on cale une voiture dès qu'elle s'arrête devant sa halle"),
-    ('depot-huile', 'tonnelet', 211.5, 122.5, 0, "bidon d'huile de graissage des essieux et des aiguilles, à côté du banc des conducteurs"),
+    ('depot-commande', 'leviers-d-aiguillage', 211.5, 112, 3,
+     "bâti de leviers du dépôt, entre deux halles, face à la voie (ouest): l'aiguilleur y commande les aiguilles du gril des trois halles"),
+    ('depot-billes', 'tas-de-buches', 211.5, 114.5, 0,
+     "pile de billes de bois du dépôt, au bord de la deuxième halle: on en cale les roues et on y lève les caisses"),
+    ('depot-etabli', 'etabli', 211.5, 96.5, 3,
+     "établi de l'atelier sorti contre sa façade, au jour, à côté de la porte: on y redresse une perche ou un frein sans faire rentrer la voiture"),
+    ('depot-seau', 'seau', 211.5, 123.5, 0, "seau de graisse des essieux et des aiguilles, à côté du banc des conducteurs"),
     ('depot-levier-1', 'levier-d-aiguille', 208.5, 100.5, 3, "levier de l'aiguille de la première halle, à côté de la Ceinture, hors du gabarit des voitures"),
     ('depot-levier-2', 'levier-d-aiguille', 208.5, 111, 3, "levier de l'aiguille de la deuxième halle"),
     ('depot-levier-3', 'levier-d-aiguille', 208.5, 121.5, 3, "levier de l'aiguille de la troisième halle"),
@@ -3020,8 +3037,7 @@ SUBSTITUTS = {'etal-des-quatre-saisons': ('quatre-saisons', 'table-a-manger')}
 
 def type_exportable(typ):
     """Le type à écrire dans le lieu: lui-même, son substitut, ou None (la pose attend). Un meuble dont le modèle n'est pas
-    livré s'afficherait en volume provisoire (une caisse verte): la pose reste dans le plan et n'est pas écrite. Aujourd'hui:
-    « poste-a-pigeons » (modèle « pigeon-spot »). Il suffit de relancer avec --prototype quand le modèle est au manifeste."""
+    livré s'afficherait en volume provisoire (une caisse verte): la pose reste dans le plan et n'est pas écrite. Il suffit de relancer avec --prototype quand le modèle est au manifeste."""
     commerce, substitut = SUBSTITUTS.get(typ, (None, typ))
     if commerce is not None and commerce not in COMMERCES_PRETS:
         typ = substitut
