@@ -28,6 +28,11 @@ export const SERVICE = {
     eat: 8,
     /** Part des clients qui demandent leur plat sans la garniture. */
     plainShare: 0.45,
+    /**
+     * Deux commandes ouvertes ne sont jamais la même (plat et variante) tant que l'ardoise le
+     * permet: sinon la salle n'a plus à demander quel numéro va à quelle table.
+     */
+    distinctOrders: true as boolean,
     /** Patience rendue par la corbeille de pain (s), une fois par client qui attend son plat. */
     bread: 8,
     /** Patience perdue quand on lui apporte l'assiette d'un autre. */

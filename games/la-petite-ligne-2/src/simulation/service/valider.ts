@@ -67,6 +67,12 @@ export function validateServices(content: Content, check: ServiceCheckers): stri
         `${at}: geste de ${seconds.toFixed(1)} s, attendu entre ${String(min)} et ${String(max)} s`,
       );
   }
+  // Deux plats sous la même vignette: la salle ne pourrait plus les distinguer.
+  const hints = Object.values(content.recipes).flatMap((r) =>
+    r.service === undefined ? [] : [r.service.hint],
+  );
+  for (const hint of new Set(hints.filter((h, i) => hints.indexOf(h) !== i)))
+    problems.push(`commun/recettes: deux plats marqués \`service\` ont la vignette « ${hint} »`);
   for (const place of Object.values(content.places)) {
     const base = `lieux/${place.def.id}`;
     for (const client of Object.values(place.clients)) {

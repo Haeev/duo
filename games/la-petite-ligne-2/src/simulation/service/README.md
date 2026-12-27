@@ -34,6 +34,10 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 2. Pose les meubles par l'Atelier: tables et chaises, un passe-plat, deux crochets à brique `apron`, feux, plan de travail, plonge; écris leurs identifiants dans `room`.
 3. Au moins autant de types de clients que de couverts; un niveau sans condition d'abord. `pnpm test`: le chargeur nomme toute faute.
 
+## Commandes toutes différentes
+
+Deux commandes ouvertes en même temps diffèrent par le plat ou par la variante (`SERVICE.client.distinctOrders`), tant que l'ardoise et les goûts du client le permettent: se dire quel numéro va à quelle table est tout le jeu. Le choix se fait quand la commande part en cuisine. Deux recettes marquées `service` n'ont jamais la même vignette (contrôle au chargement).
+
 ## Rythme mesuré (2026-12-27)
 
-Service d'une étoile, deux robots raisonnables (0,7 s de réflexion entre deux gestes, marche et gestes vrais), 28 graines: 1,9 ticket par minute (8 en 4 min 10), 8 clients servis sur 8, pourboires de 4,10 € à 6,15 €. Plus long temps mort: 9,0 s en salle (les deux premiers clients lisent et attendent leur plat), aucun en cuisine. En tout, la salle a 40 à 58 s de creux par service: le temps de se parler. Ce qui tient la cuisine occupée entre deux tickets: les garnitures d'avance et la vaisselle du matin. Toucher à `SERVICE.arrivals`, `client.eat` ou `plates` demande de relancer `tests/service-rythme.test.ts`.
+Service d'une étoile, deux robots raisonnables (0,7 s de réflexion entre deux gestes, marche et gestes vrais), 28 graines: 1,9 ticket par minute (8 en 4 min 10), 8 clients servis sur 8, pourboires de 4,10 € à 6,15 €. Plus long temps mort: 9,0 s en salle (les deux premiers clients lisent et attendent leur plat), aucun en cuisine. En tout, la salle a 24 à 58 s de creux par service: le temps de se parler. Ce qui tient la cuisine occupée entre deux tickets: les garnitures d'avance et la vaisselle du matin. Toucher à `SERVICE.arrivals`, `client.eat` ou `plates` demande de relancer `tests/service-rythme.test.ts`.

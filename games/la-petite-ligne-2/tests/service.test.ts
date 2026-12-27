@@ -12,6 +12,7 @@ import { recall } from '../src/simulation/regles/memoire';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { arrivalPlan, tipFor } from '../src/simulation/service/index';
+import { withClients } from '../src/rendu/service/clients';
 import { closedReason, serviceOf, serviceView } from '../src/simulation/service/lecture';
 import { SERVICE } from '../src/simulation/service/reglages';
 import { HAUTEFONTE, openHautefonte, resumed } from './aides-hautefonte';
@@ -148,6 +149,46 @@ describe('chaque poste ne reçoit que ses informations', () => {
     expect(withOrder).toBeGreaterThan(50);
     expect(withTicket).toBeGreaterThan(50);
   }, 30_000);
+
+  it('la cuisine ne voit aucun client dans la pièce, la salle les voit tous à leur table', () => {
+    const sim = opened();
+    let seated = 0;
+    playService(sim, undefined, (s) => {
+      const place = s.world.places[HAUTEFONTE];
+      if (place === undefined || s.world.tick % 30 !== 0) return false;
+      const people = Object.keys(place.villagers).length;
+      for (const p of [0, 1] as const) {
+        const drawn = Object.keys(withClients(content, s.world, place, p).villagers).length;
+        const inside = stateOf(s).clients.filter(
+          (c) => c.state !== 'expected' && c.state !== 'gone',
+        ).length;
+        expect(drawn - people).toBe(stateOf(s).posts[p] === 'salle' ? inside : 0);
+        seated += inside;
+      }
+      return serviceOf(s)?.state.tally.served === 6;
+    });
+    expect(seated).toBeGreaterThan(50);
+  }, 30_000);
+
+  it('deux commandes ouvertes ensemble ne sont jamais la même', () => {
+    for (const seed of [2, 5, 7]) {
+      let together = 0;
+      playService(opened(NOON, 0, seed), undefined, (s) => {
+        const view = ([0, 1] as const)
+          .map((p) => serviceView(s, p))
+          .find((v) => v?.post === 'salle');
+        if (view?.post !== 'salle') return false;
+        const orders = view.tables.flatMap((t) =>
+          t.client?.state === 'waiting' ? [(t.client.order ?? '').split(', pour ')[0]] : [],
+        );
+        if (orders.length > 1) together += 1;
+        expect(new Set(orders).size, orders.join(' | ')).toBe(orders.length);
+        return false;
+      });
+      // Le cas s'est bien présenté.
+      expect(together).toBeGreaterThan(100);
+    }
+  }, 60_000);
 
   it('un plat emporté par la salle quitte les papiers de la cuisine', () => {
     const sim = opened();

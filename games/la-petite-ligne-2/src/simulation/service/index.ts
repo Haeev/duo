@@ -447,9 +447,29 @@ function finishWork(sim: SimContext, run: Running, player: PlayerIndex): void {
   sim.emit({ type: 'gesture_done', player, clip, target: current.target });
 }
 
+/**
+ * Un autre client attend déjà la même chose: celui-ci prend, parmi ce qui reste à l'ardoise et ce
+ * qu'il accepte de manger, une commande que personne n'attend. Rien de libre: il garde la sienne.
+ */
+function makeDistinct(sim: SimContext, run: Running, client: ServiceClient): void {
+  if (!SERVICE.client.distinctOrders) return;
+  const { state } = run;
+  const open = state.clients.filter((c) => c !== client && c.state === 'waiting');
+  const taken = (dish: string, plain: boolean): boolean =>
+    open.some((c) => c.dish === dish && c.plain === plain);
+  if (!taken(client.dish, client.plain)) return;
+  const type = sim.content.places[sim.world.common.place]?.clients[client.type];
+  const free = state.menu
+    .filter((dish) => type?.dislikes.includes(dish) !== true)
+    .flatMap((dish) => [false, true].map((plain) => ({ dish, plain })))
+    .filter((o) => !taken(o.dish, o.plain));
+  if (free.length > 0) Object.assign(client, sim.random.pick(free));
+}
+
 /** La commande part en cuisine sous un numéro qui n'est jamais celui de la table. */
 function takeOrder(sim: SimContext, run: Running, client: ServiceClient): void {
   const { state } = run;
+  makeDistinct(sim, run, client);
   if (state.nextTicket === client.table) state.nextTicket += 1;
   const id = state.nextTicket;
   state.nextTicket += 1;
