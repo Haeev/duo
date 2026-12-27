@@ -2,11 +2,11 @@
   <!-- Ticket de tram: étroit, debout, vert d'eau, un tram, bords crantés, confetti du poinçon. -->
   <g transform="rotate(13 48 48)">
     <path id="ticket" d="M27 9 L34 14 L41 9 L48 14 L55 9 L62 14 L69 9 L69 86 L62 81 L55 86 L48 81 L41 86 L34 81 L27 86 Z" fill="#96A98C"/>
-    <path data-clip="ticket" data-w="0" d="M58 4 L76 4 L76 92 L24 92 L24 76 Q56 74 58 4 Z" fill="#6B7F66"/>
-    <path data-clip="ticket" data-w="0" d="M26 20 L70 20 L70 30 L26 30 Z" fill="#F2E8D2"/>
+    <path data-clip="ticket" data-w="0" d="M58 4 L76 4 L76 92 L24 92 L24 76 Q56 74 58 4 Z" fill="#727B6E"/>
+    <path data-clip="ticket" data-w="0" d="M26 20 L70 20 L70 30 L26 30 Z" fill="#F5E6C6"/>
     <path data-w="0.7" fill="none" stroke="#000" d="M33 25 L63 25"/>
     <path d="M34 42 L62 42 L62 62 L34 62 Z" fill="#C5443D"/>
-    <path data-w="0.4" d="M38 46 L46 46 L46 54 L38 54 Z M50 46 L58 46 L58 54 L50 54 Z" fill="#F2E8D2"/>
+    <path data-w="0.4" d="M38 46 L46 46 L46 54 L38 54 Z M50 46 L58 46 L58 54 L50 54 Z" fill="#F5E6C6"/>
     <path data-w="0.6" fill="none" stroke="#000" d="M48 42 L43 34 L55 34"/>
     <circle cx="40" cy="64" r="4" fill="#26282E"/>
     <circle cx="56" cy="64" r="4" fill="#26282E"/>
