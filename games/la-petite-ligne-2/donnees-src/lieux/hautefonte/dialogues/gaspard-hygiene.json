@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "gaspard-hygiene",
+  "villager": "gaspard",
+  "priority": 51,
+  "when": [
+    {
+      "type": "not",
+      "condition": {
+        "type": "need_at_least",
+        "need": "hygiene",
+        "value": 21
+      }
+    }
+  ],
+  "once": null,
+  "start": "a",
+  "nodes": {
+    "a": {
+      "kind": "line",
+      "speaker": "gaspard",
+      "text": "Halte. Je garde les valises, pas les odeurs. La borne-fontaine est sur la place.",
+      "emote": "surprise",
+      "next": null
+    }
+  }
+}

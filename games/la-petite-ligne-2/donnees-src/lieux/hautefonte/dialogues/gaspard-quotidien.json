@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "id": "gaspard-quotidien",
+  "villager": "gaspard",
+  "priority": 0,
+  "when": [],
+  "once": null,
+  "start": "tour",
+  "nodes": {
+    "tour": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.gaspard",
+              "equals": 1
+            }
+          ],
+          "next": "b1"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.gaspard",
+              "equals": 2
+            }
+          ],
+          "next": "b2"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.gaspard",
+              "equals": 3
+            }
+          ],
+          "next": "b3"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.gaspard",
+              "equals": 4
+            }
+          ],
+          "next": "b4"
+        }
+      ],
+      "otherwise": "b0"
+    },
+    "b0": {
+      "kind": "line",
+      "speaker": "gaspard",
+      "text": "J'ai une valise qui attend depuis 1979. Dedans: un seul gant et la moitié d'un saucisson. J'ai gardé le gant.",
+      "emote": null,
+      "next": "t0"
+    },
+    "t0": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.gaspard",
+          "value": 1,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b1": {
+      "kind": "line",
+      "speaker": "gaspard",
+      "text": "Hier, une dame a laissé une cage. Vide, avec un mot: « Il reviendra. » Depuis, je laisse la porte ouverte.",
+      "emote": null,
+      "next": "t1"
+    },
+    "t1": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.gaspard",
+          "value": 2,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b2": {
+      "kind": "line",
+      "speaker": "gaspard",
+      "text": "Objet du jour: une valise pleine de clés. Aucune ne l'ouvre. Je sais, elle était ouverte.",
+      "emote": null,
+      "next": "t2"
+    },
+    "t2": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.gaspard",
+          "value": 3,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b3": {
+      "kind": "line",
+      "speaker": "gaspard",
+      "text": "Un monsieur a oublié son dentier et réclame son parapluie. Chacun ses priorités.",
+      "emote": null,
+      "next": "t3"
+    },
+    "t3": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.gaspard",
+          "value": 4,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    },
+    "b4": {
+      "kind": "line",
+      "speaker": "gaspard",
+      "text": "La malle et les casiers, c'est simple: tu ranges, tu repars, tu reviens. Tout y est. Même le sandwich. Hélas.",
+      "emote": null,
+      "next": "t4"
+    },
+    "t4": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.gaspard",
+          "value": 0,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}
