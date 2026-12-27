@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "gaspard-accueil",
+  "villager": "gaspard",
+  "priority": 60,
+  "when": [],
+  "once": "duo",
+  "start": "a",
+  "nodes": {
+    "a": {
+      "kind": "line",
+      "speaker": "gaspard",
+      "text": "Consigne. Lamalle, Gaspard. Oui, comme la malle. Fais-la maintenant, ta plaisanterie, qu'on soit tranquilles.",
+      "emote": null,
+      "next": "b"
+    },
+    "b": {
+      "kind": "line",
+      "speaker": "gaspard",
+      "text": "La malle à droite du guichet, elle est à vous deux. L'un y range, l'autre y prend. Ça reste dedans.",
+      "emote": null,
+      "next": "c"
+    },
+    "c": {
+      "kind": "line",
+      "speaker": "gaspard",
+      "text": "Les casiers derrière, pareil: tu y ranges tes affaires, elles y restent. Même si tu les oublies. Surtout.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

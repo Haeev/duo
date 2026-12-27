@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "id": "gaspard",
+  "name": "Gaspard Lamalle",
+  "temper": "grumpy",
+  "look": {
+    "shape": "adult-m-round",
+    "skin": 0,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-square",
+        "colors": [2, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-side-part",
+        "colors": [2]
+      },
+      {
+        "slot": "top",
+        "id": "top-sweater",
+        "colors": [20]
+      },
+      {
+        "slot": "accessory",
+        "id": "accessory-vest",
+        "colors": [14]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-trousers",
+        "colors": [2]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-boots",
+        "colors": [2, 0]
+      }
+    ]
+  },
+  "stands": "consigne",
+  "voice": "low",
+  "pocketsFull": "Tes poches sont pleines. Vide-les, je garde ton dû. Garder, c'est mon métier.",
+  "life": {
+    "home": "cite-o",
+    "schedule": [
+      {
+        "from": 300,
+        "to": 720,
+        "at": {
+          "object": "ville-consigne-comptoir",
+          "side": "behind"
+        },
+        "activity": "tenir-la-consigne",
+        "gesture": null
+      },
+      {
+        "from": 720,
+        "to": 780,
+        "at": {
+          "seat": "ville-consigne-banc"
+        },
+        "activity": "dejeuner",
+        "gesture": null
+      },
+      {
+        "from": 780,
+        "to": 1440,
+        "at": {
+          "object": "ville-consigne-comptoir",
+          "side": "behind"
+        },
+        "activity": "tenir-la-consigne",
+        "gesture": null
+      },
+      {
+        "from": 0,
+        "to": 300,
+        "at": {
+          "indoors": "cite-o"
+        },
+        "activity": "dormir",
+        "gesture": null
+      }
+    ],
+    "greeting": "surprise",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": [],
+      "liked": ["soupe-de-legumes"],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}
