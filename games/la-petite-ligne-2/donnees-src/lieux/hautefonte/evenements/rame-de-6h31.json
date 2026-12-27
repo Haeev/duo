@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "rame-de-6h31",
+  "name": "Rame de banlieue de 6 h 31",
+  "kind": "other",
+  "when": {
+    "type": "weekly",
+    "weekday": "monday",
+    "seasons": []
+  },
+  "days": 7,
+  "hours": {
+    "from": 399,
+    "to": 415
+  },
+  "conditions": [],
+  "announce": false,
+  "activates": {
+    "facts": [],
+    "shop": null,
+    "tune": null
+  },
+  "train": {
+    "pourquoi": "La banlieue de l'ouest descend travailler: la rame entre en gare à 6 h 31, chaque matin, et s'arrête à 6 h 39 le long du quai 9, quatre voitures, une cabine à chaque bout. Elle repart vers l'ouest à 6 h 55. Des voies du nord, elle passe devant le quai 9 bis: c'est la première chose que les gardes voient de la ville.",
+    "consist": [
+      {
+        "model": "railcar",
+        "front": 7.26,
+        "back": 7.26
+      },
+      {
+        "model": "passenger-coach",
+        "front": 6.46,
+        "back": 6.46
+      },
+      {
+        "model": "passenger-coach",
+        "front": 6.46,
+        "back": 6.46
+      },
+      {
+        "model": "railcar",
+        "front": 7.26,
+        "back": 7.26,
+        "reversed": true
+      }
+    ],
+    "track": "voie-9",
+    "comesFrom": "start",
+    "leavesTo": "start",
+    "stop": {
+      "point": "quai-9",
+      "vehicle": 1,
+      "shift": 0
+    },
+    "arrival": {
+      "minutes": 8,
+      "distance": 100
+    },
+    "departure": {
+      "minutes": 8,
+      "distance": 100
+    }
+  }
+}

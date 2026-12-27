@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "nanou-accueil",
+  "villager": "nanou",
+  "priority": 60,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.kiosque",
+      "equals": "ouvert"
+    }
+  ],
+  "once": "duo",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Hein ? Ah, des nouveaux. Ça se voit au ticket de consigne. Un plan ? C'est un euro.",
+      "emote": "question",
+      "next": "c"
+    },
+    "c": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "plan",
+          "text": "Un plan, s'il vous plaît.",
+          "when": [],
+          "effects": [],
+          "next": "n2"
+        },
+        {
+          "id": "siege",
+          "text": "Où est le siège de la Compagnie ?",
+          "when": [],
+          "effects": [],
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Le siège ? La grande bâtisse avec dix étages et zéro accueil. Au guichet des badges, vous demandez Prudence.",
+      "emote": null,
+      "next": "n3"
+    },
+    "n3": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Un conseil gratuit: ne demandez jamais le chemin à un cheminot. Il vous dira par où il passait en 1974.",
+      "emote": null,
+      "next": "n4"
+    },
+    "n4": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Et prenez un ticket de tram, un journal. Mon kiosque, c'est la pharmacie des arrivants.",
+      "emote": null,
+      "next": "n5"
+    },
+    "n5": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Les Quais, c'est l'eau. Les Arcades, c'est l'argent. Les Hauteurs, c'est la radio. La Gare, c'est vous.",
+      "emote": null,
+      "next": "fin"
+    },
+    "fin": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Non, gardez votre euro. Gardez le plan aussi. Les gardes ne paient pas le premier plan.",
+      "emote": "joy",
+      "next": "note"
+    },
+    "note": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.acte1.nanou-accueil",
+          "value": "fait",
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

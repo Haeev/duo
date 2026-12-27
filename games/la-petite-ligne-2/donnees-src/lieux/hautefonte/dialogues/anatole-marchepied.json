@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "anatole-marchepied",
+  "villager": "anatole",
+  "priority": 0,
+  "when": [],
+  "once": null,
+  "start": "a",
+  "nodes": {
+    "a": {
+      "kind": "line",
+      "speaker": "anatole",
+      "text": "Article 3: le Contrôleur ne quitte pas son train en ville. Il surveille. Là, par exemple, je te surveille.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

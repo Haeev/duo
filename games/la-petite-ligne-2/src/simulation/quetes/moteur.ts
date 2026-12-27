@@ -83,7 +83,10 @@ function startSteps(
   for (const step of steps) applyStepEffects(sim, actor, step.onStart, hooks);
 }
 
-/** Ouvre une suite (sans effet si elle l'est déjà). Le joueur qui ne suit rien la suit d'office. */
+/**
+ * Ouvre une suite (sans effet si elle l'est déjà). Le joueur qui ne suit rien la suit d'office,
+ * comme celui qui suit encore une suite d'un autre lieu: elle ne le guide plus là où il est.
+ */
 export function openQuest(
   sim: SimContext,
   quest: string,
@@ -104,7 +107,11 @@ export function openQuest(
   syncHeadline(sim, found.line);
   sim.touch('progress');
   const story = storyOf(sim.world);
-  for (const p of [0, 1] as const) story.tracked[p] ??= quest;
+  for (const p of [0, 1] as const) {
+    const tracked = story.tracked[p];
+    if (tracked === null || findQuest(sim.content, tracked)?.place !== sim.world.common.place)
+      story.tracked[p] = quest;
+  }
   sim.touch('common');
   sim.emit({ type: 'quest_opened', quest });
   startSteps(sim, activeSteps(found.line, []), actor, hooks);

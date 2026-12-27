@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "id": "nanou",
+  "name": "Nanou Quinton",
+  "temper": "chatty",
+  "look": {
+    "shape": "elder-medium",
+    "skin": 1,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-round",
+        "colors": [7, 1]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-bun",
+        "colors": [8]
+      },
+      {
+        "slot": "dress",
+        "id": "dress-simple",
+        "colors": [9]
+      },
+      {
+        "slot": "accessory",
+        "id": "accessory-vest",
+        "colors": [20]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-boots",
+        "colors": [2, 0]
+      }
+    ]
+  },
+  "stands": "kiosque",
+  "voice": "bouncy",
+  "pocketsFull": "Hein ? Plus de place ? Vide tes poches, je te le garde sous la pile du matin.",
+  "life": {
+    "home": "kiosque",
+    "schedule": [
+      {
+        "from": 0,
+        "to": 360,
+        "days": ["sun"],
+        "at": {
+          "indoors": "kiosque"
+        },
+        "activity": "dormir",
+        "gesture": null
+      },
+      {
+        "from": 360,
+        "to": 780,
+        "days": ["sun"],
+        "at": {
+          "point": "kiosque"
+        },
+        "activity": "tenir-le-kiosque",
+        "gesture": null,
+        "shop": "kiosque-de-la-gare"
+      },
+      {
+        "from": 780,
+        "to": 1440,
+        "days": ["sun"],
+        "at": {
+          "indoors": "kiosque"
+        },
+        "activity": "rentrer",
+        "gesture": null
+      },
+      {
+        "from": 330,
+        "to": 420,
+        "at": {
+          "point": "kiosque"
+        },
+        "activity": "trier-les-journaux",
+        "gesture": null,
+        "shop": "kiosque-de-la-gare"
+      },
+      {
+        "from": 420,
+        "to": 600,
+        "at": {
+          "point": "kiosque"
+        },
+        "activity": "tenir-le-kiosque",
+        "gesture": null,
+        "shop": "kiosque-de-la-gare"
+      },
+      {
+        "from": 600,
+        "to": 720,
+        "at": {
+          "point": "kiosque"
+        },
+        "activity": "lire",
+        "gesture": null,
+        "shop": "kiosque-de-la-gare"
+      },
+      {
+        "from": 720,
+        "to": 840,
+        "at": {
+          "point": "kiosque"
+        },
+        "activity": "dejeuner",
+        "gesture": null,
+        "shop": "kiosque-de-la-gare"
+      },
+      {
+        "from": 840,
+        "to": 1260,
+        "at": {
+          "point": "kiosque"
+        },
+        "activity": "tenir-le-kiosque",
+        "gesture": null,
+        "shop": "kiosque-de-la-gare"
+      },
+      {
+        "from": 1260,
+        "to": 330,
+        "at": {
+          "indoors": "kiosque"
+        },
+        "activity": "dormir",
+        "gesture": null
+      }
+    ],
+    "greeting": "question",
+    "reactions": [
+      {
+        "act": "runs",
+        "emote": "surprise"
+      },
+      {
+        "act": "dirty",
+        "emote": "smell"
+      }
+    ],
+    "gifts": {
+      "loved": ["plume-de-heron", "plume-de-martin-pecheur"],
+      "liked": ["tarte-aux-pommes", "oeuf"],
+      "disliked": []
+    },
+    "arrives": null,
+    "leaves": null
+  }
+}

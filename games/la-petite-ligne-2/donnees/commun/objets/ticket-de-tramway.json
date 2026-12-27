@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "id": "ticket-de-tramway",
+  "name": "Ticket de tramway",
+  "family": "supply",
+  "stack": 10,
+  "food": null,
+  "tool": null
+}

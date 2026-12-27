@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "autorail-du-premier-matin",
+  "name": "Autorail d'Aubrune",
+  "kind": "other",
+  "when": {
+    "type": "weekly",
+    "weekday": "monday",
+    "seasons": []
+  },
+  "days": 7,
+  "hours": {
+    "from": 390,
+    "to": 410
+  },
+  "conditions": [
+    {
+      "type": "days_since",
+      "key": "hautefonte.autorail.jour",
+      "atMost": 0
+    }
+  ],
+  "announce": false,
+  "activates": {
+    "facts": [],
+    "shop": null,
+    "tune": null
+  },
+  "train": {
+    "pourquoi": "L'autorail qui amène les deux gardes, à 6 h 30: venu de l'est par l'aiguillage de la voie 9, il s'arrête contre le heurtoir de la voie 9 bis, portes devant la descente. Il repart d'où il vient à 6 h 50, une fois le Contrôleur remonté. Seulement le jour de l'arrivée.",
+    "consist": [
+      {
+        "model": "railcar",
+        "front": 7.26,
+        "back": 7.26
+      }
+    ],
+    "track": "voie-9bis",
+    "comesFrom": "end",
+    "leavesTo": "end",
+    "stop": {
+      "point": "quai",
+      "vehicle": 0,
+      "shift": 4
+    },
+    "arrival": {
+      "minutes": 8,
+      "distance": 60
+    },
+    "departure": {
+      "minutes": 8,
+      "distance": 60
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "le-bureau-512",
+  "kind": "main",
+  "title": "Le bureau 512",
+  "giver": null,
+  "requires": [],
+  "chapters": [
+    {
+      "id": "terminus-pour-vous",
+      "title": "Terminus pour vous",
+      "steps": [
+        {
+          "id": "arrivee",
+          "objective": "Descends sur le quai de la voie 9 bis, avec ta moitié.",
+          "target": {
+            "point": "tete-quais"
+          },
+          "done": [
+            {
+              "type": "scene_seen",
+              "scene": "terminus-pour-vous"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.arrivee",
+              "value": "ouvert",
+              "by": "duo"
+            },
+            {
+              "type": "remember",
+              "key": "hautefonte.autorail.jour",
+              "value": true,
+              "by": "duo"
+            },
+            {
+              "type": "remember",
+              "key": "hautefonte.autorail.en-gare",
+              "value": true,
+              "by": "duo"
+            },
+            {
+              "type": "play_scene",
+              "scene": "terminus-pour-vous"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.arrivee",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "kiosque",
+          "objective": "Demande ton chemin à la kiosquière, sur la place de la Gare (de 5 h 30 à 21 h, le dimanche de 6 h à 13 h).",
+          "target": {
+            "villager": "nanou"
+          },
+          "done": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.acte1.nanou-accueil",
+              "equals": "fait"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.kiosque",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "give_item",
+              "item": "plan-de-ville",
+              "count": 1,
+              "to": "duo"
+            },
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.kiosque",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
