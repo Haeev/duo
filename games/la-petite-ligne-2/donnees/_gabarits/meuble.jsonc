@@ -68,7 +68,8 @@
   //   { "brick": "desk" }   guichet tenu qui ne vend rien: la touche d'action parle à l'habitant qui
   //       se tient derrière (son planning l'y mène: "at": { "object": "<guichet>", "side": "behind" })
   //   { "brick": "browse", "shop": "<commerce du lieu>" }                      regarder une vitrine:
-  //     assortiment, besoin du jour, nouveauté de la semaine, liste d'envies du carnet
+  //     assortiment, besoin du jour, nouveauté de la semaine, liste d'envies du carnet. Étal tenu: ajouter
+  //     "held": true; le commerçant derrière ("side": "behind"), on lui parle; absent, on regarde
   // Ce qui rapporte de l'argent dans la rue passe par la règle commune des petits gains
   // (src/simulation/rue/gains.ts, 10 € par jour pour le duo au plus).
   "bricks": [{ "brick": "sit", "seats": 1, "restPerMinute": 6 }],

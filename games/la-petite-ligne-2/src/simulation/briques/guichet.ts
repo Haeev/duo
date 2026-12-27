@@ -18,8 +18,11 @@ type DeskBrick = Extract<Brick, { brick: 'desk' }>;
 /** Écart au plus (m) entre l'habitant et l'emprise du guichet qu'il tient. */
 export const DESK_REACH = 1;
 
-/** L'habitant qui tient ce guichet, `null`: personne. */
-export function deskKeeper(look: Look, target: BrickView<DeskBrick>): string | null {
+/**
+ * L'habitant qui tient ce guichet ou cet étal, `null`: personne. `only`: le seul qui puisse le
+ * tenir (le commerçant d'un étal).
+ */
+export function deskKeeper(look: Look, target: BrickView, only?: string): string | null {
   const def = look.content.props[target.type];
   const villagers = look.world.places[look.world.common.place]?.villagers;
   if (def === undefined || villagers === undefined) return null;
@@ -32,6 +35,7 @@ export function deskKeeper(look: Look, target: BrickView<DeskBrick>): string | n
   let best: string | null = null;
   let nearest = DESK_REACH;
   for (const [id, villager] of Object.entries(villagers)) {
+    if (only !== undefined && id !== only) continue;
     if (isOffstage(villager.life?.presence)) continue;
     // En chemin, il n'est pas encore au guichet (sa pose est transmise: même réponse chez l'invité).
     if (villager.life?.pose === 'walk') continue;

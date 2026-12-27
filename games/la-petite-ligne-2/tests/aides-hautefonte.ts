@@ -9,9 +9,14 @@ import { expect } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import type { WorldState } from '../src/etat/monde';
 import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
+import { standUp } from '../src/simulation/briques/postures';
+import { aimOf } from '../src/simulation/briques/visee';
 import { talkView } from '../src/simulation/dialogues/conversation';
+import { DIALOGUES } from '../src/simulation/dialogues/reglages';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
+import { bodyCollides } from '../src/simulation/noyau/grille';
+import { currentBlockers } from '../src/simulation/noyau/obstacles';
 import { createSim, type Sim } from '../src/simulation/noyau/pas';
 import { HOOKS } from '../src/simulation/quetes/crochets';
 import { recall as recallFact } from '../src/simulation/regles/memoire';
@@ -22,7 +27,7 @@ import { chargerContexte, dossierPlan, lirePlan, PAQUET } from '../outils/lieu/s
 import { loadContent, type Content } from '../src/donnees/charger';
 import { gameDataFiles, MEMBERS, newSim } from './aides';
 import { act, contextOf, wait } from './aides-l3';
-import { visit } from './aides-visite';
+import { put } from './aides-noyau';
 
 export const HAUTEFONTE = 'hautefonte';
 /** L'autorail de nuit dépose ses voyageurs à 6 h 30 (cahier 4.1 bis). */
@@ -189,10 +194,76 @@ export function converse(sim: Sim, player: PlayerIndex, choice: string): string[
   return said;
 }
 
-/** Va parler à Nanou. */
+/**
+ * Au comptoir, du côté du public (façade au sud): à 1 m, face au plateau, là où un joueur tient et
+ * peut venir. Jamais derrière, à la place de qui le tient.
+ */
+export function standAtCounter(sim: Sim, player: PlayerIndex, counter: string): void {
+  const desk = sim.content.places[HAUTEFONTE]?.map.objects.find((o) => o.id === counter);
+  if (desk?.rotation !== 0) throw new Error(`comptoir ${counter} absent ou tourné`);
+  const blockers = currentBlockers(sim.content, sim.world);
+  if (blockers === null) throw new Error('obstacles absents');
+  standUp(contextOf(sim), player);
+  const y = desk.y + 1;
+  expect(bodyCollides(blockers, desk.x, y, sim.content.settings.movement.radius)).toBe(false);
+  put(sim, player, desk.x, y, -Math.PI / 2);
+}
+
+export const KIOSK = 'ville-tablette-kiosque';
+
+/** Va parler à Nanou, par la tablette de son kiosque. */
 export function askNanou(sim: Sim, player: PlayerIndex, choice: string): string[] {
-  visit(sim, player, 'nanou');
+  standAtCounter(sim, player, KIOSK);
   return converse(sim, player, choice);
+}
+
+/**
+ * Achète comme un joueur: il vient du trottoir à pied, tout droit vers le comptoir, qui l'arrête du
+ * côté du public, parle au commerçant, choisit de voir la boutique, puis achète un article.
+ */
+export function buyOver(
+  sim: Sim,
+  player: PlayerIndex,
+  counter: string,
+  shop: string,
+  item: string,
+): void {
+  standAtCounter(sim, player, counter);
+  const me = sim.world.players[player];
+  const from = { x: me.body.x, y: me.body.y };
+  put(sim, player, from.x, from.y + 1.5, -Math.PI / 2);
+  for (let i = 0; i < 30; i++) {
+    const forward = { ...idleInput(sim.world.tick), moveY: -1 };
+    const idle = idleInput(sim.world.tick);
+    wait(sim, 0.1, player === 0 ? [forward, idle] : [idle, forward]);
+  }
+  expect(Math.abs(me.body.x - from.x)).toBeLessThan(0.5);
+  expect(me.body.y).toBeGreaterThan(from.y - 0.6);
+  expect(aimOf(sim, player)).toMatchObject({ id: counter, verb: 'Parler', refusal: null });
+
+  const events: GameEvent[] = [...act(sim, player, { type: 'act' })];
+  for (let i = 0; i < 20; i++) {
+    const view = talkView(sim.content, sim.world, player);
+    if (view === null) break;
+    const option = view.options.find((o) => o.id === DIALOGUES.shopOffer.open);
+    if (view.options.length > 0 && option === undefined) throw new Error('boutique non proposée');
+    events.push(
+      ...act(
+        sim,
+        player,
+        option === undefined ? { type: 'talk_next' } : { type: 'talk_choose', option: option.id },
+      ),
+      ...wait(sim, 0.3),
+    );
+  }
+  expect(events).toContainEqual({ type: 'shop_opened', player, shop });
+  const price = sim.content.places[HAUTEFONTE]?.shops[shop]?.sells.find((l) => l.item === item);
+  if (price === undefined) throw new Error(`${shop} ne vend pas ${item}`);
+  me.money = 1000;
+  const had = owned(sim, player, item);
+  act(sim, player, { type: 'shop_buy', shop, item, count: 1, chest: false });
+  expect(owned(sim, player, item)).toBe(had + 1);
+  expect(me.money).toBe(1000 - price.price);
 }
 
 export function resumed(sim: Sim): Sim {

@@ -21,6 +21,7 @@ import { unreachableQuestSpots, unreachableStoryElements } from './aides-acces';
 import {
   askNanou,
   BOTH,
+  buyOver,
   converse,
   HAUTEFONTE,
   hautefonteFiles,
@@ -31,10 +32,10 @@ import {
   read,
   recall,
   resumed,
+  standAtCounter,
   throughArrival,
 } from './aides-hautefonte';
 import { act, wait } from './aides-l3';
-import { put } from './aides-noyau';
 import { createBench, FAST } from './aides-machine-lente';
 import { visit, visitObject } from './aides-visite';
 
@@ -76,17 +77,10 @@ function toDesk(): Sim {
   return resumed(ready);
 }
 
-/** Du côté du public, face au plateau du guichet du milieu. */
-function standBefore(sim: Sim, player: PlayerIndex): void {
-  const desk = place.map.objects.find((o) => o.id === DESK);
-  if (desk === undefined) throw new Error('guichet absent');
-  put(sim, player, desk.x, desk.y + 1, -Math.PI / 2);
-}
-
 /** Au guichet, comme un joueur: par la porte, puis la touche d'action sur le plateau. */
 function atDesk(sim: Sim, player: PlayerIndex, choice: string): string[] {
   visitObject(sim, player, DESK);
-  standBefore(sim, player);
+  standAtCounter(sim, player, DESK);
   return converse(sim, player, choice);
 }
 
@@ -118,7 +112,7 @@ describe('le guichet des badges et le cinquième, à deux', () => {
     expect(doorRefusal(sim, 0, door)).toBeNull();
 
     visitObject(sim, 0, DESK);
-    standBefore(sim, 0);
+    standAtCounter(sim, 0, DESK);
     expect(playerInterior(sim, 0)).toBe('siege');
     expect(aimOf(sim, 0)).toMatchObject({ action: 'desk', verb: 'Parler', refusal: null });
     expect([owned(sim, 0, BADGE), owned(sim, 1, BADGE)]).toEqual([0, 0]);
@@ -142,7 +136,7 @@ describe('le guichet des badges et le cinquième, à deux', () => {
   it('l’invité mène l’étape du guichet: les deux machines ont la même progression', () => {
     const sim = toDesk();
     visitObject(sim, 1, DESK);
-    standBefore(sim, 1);
+    standAtCounter(sim, 1, DESK);
     const bench = createBench(sim, content, FAST, 5);
     const guest = bench.sides[1];
     guest.send({ type: 'act' });
@@ -200,7 +194,7 @@ describe('le siège vit à ses heures', () => {
   it('midi: guichet vide, Prudence déjeune dehors et le dit; dimanche: tout est fermé', () => {
     let sim = at(toDesk(), TUESDAY, 12);
     visitObject(sim, 0, DESK);
-    standBefore(sim, 0);
+    standAtCounter(sim, 0, DESK);
     expect(aimOf(sim, 0)).toMatchObject({ id: DESK, refusal: 'desk-empty' });
     visit(sim, 1, 'prudence');
     expect(playerInterior(sim, 1)).toBeNull();
@@ -266,35 +260,38 @@ describe('le plan de la ville', () => {
 describe('la charrette des quatre-saisons', () => {
   const SHOP = 'quatre-saisons';
 
-  it('ouvre de 7 h à midi, et la marchande vend devant son étal', () => {
+  const STALL = 'ville-etal-marchande';
+
+  it('ouvre de 7 h à midi: la marchande est derrière son étal, on lui achète de devant', () => {
     let sim = toDesk();
     expect(isShopOpen(sim, SHOP)).toBe(true);
-    visit(sim, 0, 'marchande');
-    act(sim, 0, { type: 'act' });
-    expect(sim.world.players[0].talk?.villager).toBe('marchande');
-    act(sim, 0, { type: 'talk_close' });
+    const stall = place.map.objects.find((o) => o.id === STALL);
+    const keeper = sim.world.places[HAUTEFONTE]?.villagers.marchande?.body;
+    expect(keeper?.y).toBeLessThan((stall?.y ?? 0) - 0.5);
+    for (const p of BOTH) buyOver(sim, p, STALL, SHOP, 'carotte');
+
+    // Partie, l'étal se regarde encore, et rien ne s'y vend.
     sim = at(sim, TUESDAY, 12.5);
     expect(isShopOpen(sim, SHOP)).toBe(false);
+    standAtCounter(sim, 0, STALL);
+    expect(aimOf(sim, 0)).toMatchObject({ id: STALL, verb: 'Regarder la vitrine', refusal: null });
+    const opened = act(sim, 0, { type: 'act' });
+    expect(opened).toContainEqual(expect.objectContaining({ type: 'browse_opened', shop: SHOP }));
+    const had = owned(sim, 0, 'carotte');
+    act(sim, 0, { type: 'shop_buy', shop: SHOP, item: 'carotte', count: 1, chest: false });
+    expect(owned(sim, 0, 'carotte')).toBe(had);
   }, 20_000);
 
-  it('l’étal du plan (brique `browse`) se charge et montre ses légumes de saison', async () => {
-    const withStall = await openHautefonte((files) => {
-      const map = files[`lieux/${HAUTEFONTE}/carte.json`] as {
-        objects: { id: string; type: string }[];
-      };
-      const stall = map.objects.find((o) => o.id === 'ville-etal-marchande');
-      if (stall === undefined) throw new Error('étal absent');
-      stall.type = 'etal-des-quatre-saisons';
-    });
-    const sim = at(throughArrival(withStall), TUESDAY, 9);
-    visitObject(sim, 0, 'ville-etal-marchande');
+  it('l’étal sans sa marchande montre ses légumes, la charrette ne vend que la saison', () => {
+    const sim = at(toDesk(), TUESDAY, 13);
+    standAtCounter(sim, 0, STALL);
     expect(aimOf(sim, 0)).toMatchObject({ action: 'browse', refusal: null });
-    const items = windowView(withStall, sim.world, 0, SHOP)?.rows.map((row) => row.item) ?? [];
+    const items = windowView(content, sim.world, 0, SHOP)?.rows.map((row) => row.item) ?? [];
     expect(items).toEqual(place.shops[SHOP]?.sells.map((line) => line.item));
     // La vitrine montre toute l'année; la charrette, elle, ne vend que la saison (le printemps).
     const onSale = (item: string): boolean => {
-      const line = withStall.places[HAUTEFONTE]?.shops[SHOP]?.sells.find((l) => l.item === item);
-      return line !== undefined && isUnlocked({ content: withStall, world: sim.world }, line, 0);
+      const line = place.shops[SHOP]?.sells.find((l) => l.item === item);
+      return line !== undefined && isUnlocked({ content, world: sim.world }, line, 0);
     };
     expect(['radis', 'carotte', 'tomate', 'poireau'].map(onSale)).toEqual([
       true,

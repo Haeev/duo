@@ -50,7 +50,7 @@
         "to": 720,
         "at": {
           "object": "ville-etal-marchande",
-          "side": "front"
+          "side": "behind"
         },
         "activity": "vendre",
         "gesture": null,
