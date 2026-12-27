@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "kiosque-de-la-gare",
+  "name": "Kiosque de Nanou",
+  "keeper": "nanou",
+  "hours": {
+    "from": 330,
+    "to": 1260
+  },
+  "sells": [
+    {
+      "item": "journal",
+      "price": 50,
+      "dailyStock": null
+    },
+    {
+      "item": "ticket-de-tramway",
+      "price": 50,
+      "dailyStock": null
+    },
+    {
+      "item": "plan-de-ville",
+      "price": 100,
+      "dailyStock": null
+    }
+  ],
+  "buys": [],
+  "refusal": "Hein ? Non, moi, je vends du papier. Le reste, ça tache les journaux.",
+  "lines": {
+    "bought": "Voilà. Et la monnaie, je l'entends très bien, celle-là.",
+    "noMoney": "Hein ? Il en manque. Cette oreille-là compte juste."
+  },
+  "talk": {
+    "open": "Je regarde le kiosque",
+    "leave": "À plus tard, Nanou"
+  }
+}

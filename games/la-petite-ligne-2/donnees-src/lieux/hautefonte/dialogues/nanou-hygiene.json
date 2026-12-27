@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "nanou-hygiene",
+  "villager": "nanou",
+  "priority": 51,
+  "when": [
+    {
+      "type": "not",
+      "condition": {
+        "type": "need_at_least",
+        "need": "hygiene",
+        "value": 21
+      }
+    }
+  ],
+  "once": null,
+  "start": "odeur",
+  "nodes": {
+    "odeur": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Hein ? Je suis sourde d'une oreille, pas du nez. Il y a une borne-fontaine sur la place. Va la saluer de près.",
+      "emote": "surprise",
+      "next": null
+    }
+  }
+}

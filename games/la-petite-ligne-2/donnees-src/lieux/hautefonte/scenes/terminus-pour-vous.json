@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "id": "terminus-pour-vous",
+  "title": "Terminus pour vous",
+  "together": false,
+  "roles": {
+    "a": "Sous l'horloge",
+    "b": "Devant l'horaire"
+  },
+  "trigger": null,
+  "beats": [
+    {
+      "do": "fade",
+      "to": "clear",
+      "seconds": 1
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "L'autorail ralentit. Par la fenêtre, un quai désert, une pendule arrêtée, des pigeons qui regardent l'heure.",
+      "emote": null,
+      "sound": "Pschhh...",
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "walk",
+      "who": "anatole",
+      "to": "descente"
+    },
+    {
+      "do": "say",
+      "who": "anatole",
+      "text": "Hautefonte. Terminus. Pour vous. Les valises, pas la banquette. Article 12.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "a",
+      "text": "Merci, Contrôleur.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "b",
+      "text": "Vous ne descendez pas ?",
+      "emote": "question",
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "anatole",
+      "text": "Article 3: le Contrôleur ne quitte pas son train en ville. Il quitte son train à Aubrune. Dans les villes, il surveille.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "anatole",
+      "text": "Vos cartes de ligne, gardez-les. Ici elles ne servent à rien. Là-bas, elles servent à tout.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "anatole",
+      "text": "Un conseil. Ne cherchez pas le bureau 512 dans l'annuaire. Il n'y est pas. Article 12: ça ne veut rien dire.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.autorail.en-gare",
+          "value": false,
+          "by": "duo"
+        }
+      ]
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Il remonte. L'autorail repart sans bruit. Derrière vous, la douzième horloge est arrêtée sur 5 h 12.",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "La grande aiguille ne tremble même pas. Demande à ta moitié ce que dit l'horaire du quai.",
+      "emote": null,
+      "sound": null,
+      "to": "a",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "L'horaire du quai tient en deux mots. Dis-les à ta moitié: elle regarde l'horloge.",
+      "emote": null,
+      "sound": null,
+      "to": "b",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "b",
+      "text": "« Départs: néant. »",
+      "emote": null,
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "await",
+      "parts": [
+        {
+          "role": "any",
+          "hint": "Porte ta valise jusqu'à la consigne, au bout du quai.",
+          "done": [
+            {
+              "type": "reach",
+              "point": "tete-quais",
+              "who": "one",
+              "radius": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Au bout du quai, le hall de la Gare Centrale: douze horloges, une verrière, deux mille pigeons et pas un pour vous attendre.",
+      "emote": null,
+      "sound": "Dong ! Dong !",
+      "to": "both",
+      "seconds": null
+    }
+  ]
+}

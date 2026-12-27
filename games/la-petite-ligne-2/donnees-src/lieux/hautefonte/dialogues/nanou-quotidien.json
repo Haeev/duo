@@ -1,0 +1,281 @@
+{
+  "schema": 1,
+  "id": "nanou-quotidien",
+  "villager": "nanou",
+  "priority": 0,
+  "when": [],
+  "once": null,
+  "start": "tour",
+  "nodes": {
+    "tour": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.nanou",
+              "equals": 1
+            }
+          ],
+          "next": "b1"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.nanou",
+              "equals": 2
+            }
+          ],
+          "next": "b2"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.nanou",
+              "equals": 3
+            }
+          ],
+          "next": "b3"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.tour.nanou",
+              "equals": 4
+            }
+          ],
+          "next": "b4"
+        }
+      ],
+      "otherwise": "b0"
+    },
+    "b0": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Hein ? Ah, c'est toi. Parle dans l'autre oreille. Non, l'autre.",
+      "emote": null,
+      "next": "t0"
+    },
+    "t0": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.nanou",
+          "value": 1,
+          "by": "duo"
+        }
+      ],
+      "next": "heure"
+    },
+    "b1": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Tu entends ? Un chariot, une valise qui boite, un monsieur en retard. Je les ai toujours dans cet ordre.",
+      "emote": null,
+      "next": "t1"
+    },
+    "t1": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.nanou",
+          "value": 2,
+          "by": "duo"
+        }
+      ],
+      "next": "heure"
+    },
+    "b2": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Le monsieur au chapeau achète le journal et ne lit que la météo. Il sort quand même sans parapluie.",
+      "emote": null,
+      "next": "t2"
+    },
+    "t2": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.nanou",
+          "value": 3,
+          "by": "duo"
+        }
+      ],
+      "next": "heure"
+    },
+    "b3": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Tu cherches ton chemin ? Ne demande pas à un cheminot. Je l'ai déjà dit ? Je le dis à tout le monde.",
+      "emote": null,
+      "next": "t3"
+    },
+    "t3": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.nanou",
+          "value": 4,
+          "by": "duo"
+        }
+      ],
+      "next": "heure"
+    },
+    "b4": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Hein ? Tu as dit quelque chose d'intelligent ? Répète, c'est l'oreille qui m'arrange.",
+      "emote": null,
+      "next": "t4"
+    },
+    "t4": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.tour.nanou",
+          "value": 0,
+          "by": "duo"
+        }
+      ],
+      "next": "heure"
+    },
+    "heure": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "weather_is",
+              "weathers": ["rain", "storm"]
+            },
+            {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "remembered",
+                  "key": "hautefonte.tour.nanou",
+                  "equals": 1
+                },
+                {
+                  "type": "remembered",
+                  "key": "hautefonte.tour.nanou",
+                  "equals": 3
+                }
+              ]
+            }
+          ],
+          "next": "pluie"
+        },
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 330,
+              "to": 420
+            }
+          ],
+          "next": "aube"
+        },
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 420,
+              "to": 600
+            }
+          ],
+          "next": "pointe"
+        },
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 600,
+              "to": 720
+            }
+          ],
+          "next": "lecture"
+        },
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 720,
+              "to": 840
+            }
+          ],
+          "next": "midi"
+        },
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 840,
+              "to": 1080
+            }
+          ],
+          "next": "creux"
+        }
+      ],
+      "otherwise": "soir"
+    },
+    "pluie": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Il pleut. Les gens achètent le journal, le mettent sur la tête et le lisent chez eux. Tout sert.",
+      "emote": null,
+      "next": null
+    },
+    "aube": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Je trie les nouvelles. Les bonnes dessus, les autres dessous. La pile du dessous est plus haute.",
+      "emote": null,
+      "next": null
+    },
+    "pointe": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "C'est la pointe. Tiens-toi au kiosque: à cette heure-ci, la place emporte les gens, et pas toujours au bon train.",
+      "emote": null,
+      "next": null
+    },
+    "lecture": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Entre dix heures et midi, je lis ma marchandise. Je la vends après. Elle est encore tiède.",
+      "emote": null,
+      "next": null
+    },
+    "midi": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Midi. Le sandwich de Léonce fait plus de bruit que la place. C'est dire s'il est bon.",
+      "emote": null,
+      "next": null
+    },
+    "creux": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Après-midi tranquille: douze trains et pas une dispute. Je m'ennuie.",
+      "emote": null,
+      "next": null
+    },
+    "soir": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Dernière pointe. Le matin, ils courent vers la ville. Le soir, ils courent pour la quitter. Moi, je reste assise.",
+      "emote": null,
+      "next": null
+    }
+  }
+}
