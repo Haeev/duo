@@ -30,6 +30,7 @@ Triangles comptés au manifeste (`triangles`), budget de l'entrée entre parenth
 | `grille-d-arbre`                  | `tree-grate`                     | 106 (160)             | grille de fonte de 1,6 m à fleur du pavé, centrée sur le tronc                                                                                  |
 | `bouche-d-egout`                  | `storm-drain`                    | 26 (60)               | avaloir dans la bordure et grille au fil d'eau                                                                                                  |
 | `boite-aux-lettres-de-ville`      | `pillar-letter-box`              | 126 (200)             | boîte jaune sur pied, fente vers le trottoir                                                                                                    |
+| `poste-a-pigeons`                 | `pigeon-spot`                    | 400 (420)             | miettes, fientes et trois pigeons posés: le repère de la brique `feed`, à fleur de sol                                                          |
 
 ## Ajouter un meuble de ville (aucun code moteur)
 

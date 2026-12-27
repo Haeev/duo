@@ -6701,6 +6701,23 @@
     "etoffe": 7
    }
   },
+  "pigeon-spot": {
+   "bottom": 0.0,
+   "budget": 420,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "le coin des pigeons (miettes, fientes, trois pigeons posés): il dit où émietter son pain, près d'une borne-fontaine ou sous un viaduc; à fleur de sol, on marche au travers",
+   "size": {
+    "d": 1.4,
+    "h": 0.429,
+    "w": 1.284
+   },
+   "source": "mobilier-ville",
+   "triangles": 400,
+   "trianglesParMateriau": {
+    "etoffe": 400
+   }
+  },
   "pillar-letter-box": {
    "bottom": 0.0,
    "budget": 200,

@@ -43,6 +43,14 @@ toit_tram = ["#8C99A3"]
 jaune_poste = ["#E8B830", "#D9A824"]
 ardoise = ["#3A3C3E"]
 eau = ["#6E97A3"]
+# Pigeons posés: les teintes du troupeau animé (`src/rendu/rue/reglages.ts`), éclaircies d'un ton
+# (immobiles sur le pavé, elles noircissaient sous le trait).
+pigeon = ["#A9B0C0"]
+pigeon_tete = ["#76879A"]
+pigeon_aile = ["#858C9C"]
+patte_pigeon = ["#C96A5A"]
+fiente = ["#E9E6DC", "#D5D2C6"]
+miette = ["#E3B96B", "#C99A52"]
 
 [[modeles]]
 id = "advertising-column"
@@ -134,3 +142,11 @@ graine = 3131
 cases = [1, 1]
 budget = 200
 pourquoi = "boîte aux lettres jaune sur pied (1,45 m): la fente regarde le trottoir (sud), la plaque des levées au-dessus; on la voit de loin, à l'angle des places"
+
+[[modeles]]
+id = "pigeon-spot"
+sorte = "coin-pigeons"
+graine = 3137
+cases = [2, 2]
+budget = 420
+pourquoi = "le coin des pigeons (miettes, fientes, trois pigeons posés): il dit où émietter son pain, près d'une borne-fontaine ou sous un viaduc; à fleur de sol, on marche au travers"

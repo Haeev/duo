@@ -371,7 +371,46 @@ def boite_jaune(e, t: Teintes):
     return s, {}
 
 
+def _pigeon(s: Atelier, t: Teintes, x, z, cap, picore: bool):
+    """Pigeon posé, immobile, aux teintes du troupeau que le moteur fait accourir, un peu plus
+    dodu: son trait noir mange les formes fines. `cap` 0: bec au sud; `picore`: tête basse."""
+    with s.groupe(at(x, 0.0, z, ry=cap, echelle=1.15)):
+        boite(s, -0.045, 0.045, 0.0, 0.08, -0.015, 0.015, "etoffe", t.un("patte_pigeon"), tremble=0.0, sans="y- y+")
+        s.tube([(0, 0.13, -0.19, 0.012), (0, 0.15, -0.04, 0.11), (0, 0.18, 0.08, 0.075)], 6, "etoffe", t.un("pigeon"), bouts=(False, True))
+        for cote in (-1, 1):
+            s.octa(0.025, 0.05, 0.11, at(cote * 0.095, 0.17, -0.05), "etoffe", t.un("pigeon_aile"))
+        # Cou et tête d'un seul tenant: aucun trait ne les sépare.
+        y, z_tete = (0.11, 0.21) if picore else (0.32, 0.13)
+        milieu = ((0.18 + y) / 2, (0.07 + z_tete) / 2)
+        s.tube([(0, 0.18, 0.06, 0.065), (0, milieu[0], milieu[1], 0.042), (0, y, z_tete, 0.062), (0, y - 0.005, z_tete + 0.06, 0.03)], 6, "etoffe", t.un("pigeon_tete"), bouts=(False, True))
+        bec = (y - 0.06, z_tete + 0.11) if picore else (y - 0.015, z_tete + 0.13)
+        s.tube([(0, y - 0.01, z_tete + 0.055, 0.025), (0, bec[0], bec[1], 0.0)], 4, "etoffe", t.un("patte_pigeon"), bouts=(False, False))
+
+
+def coin_pigeons(e, t: Teintes):
+    """Le coin des pigeons: miettes et fientes à fleur du pavé, trois pigeons posés. Rien qui
+    arrête le pas: on marche au travers."""
+    s = Atelier(e["graine"])
+    hasard = np.random.default_rng(int(e["graine"]))
+
+    def semis(nombre, rayon):
+        for _ in range(nombre):
+            a, r = hasard.uniform(0, 2 * math.pi), rayon * math.sqrt(hasard.uniform(0, 1))
+            yield r * math.cos(a), r * math.sin(a), hasard.uniform(0, math.pi)
+
+    # Fientes: pastilles claires, plates. Miettes: petits grains de pain plus serrés au milieu.
+    for k, (x, z, a) in enumerate(semis(6, 0.85)):
+        s.octa(0.065 + 0.02 * (k % 3), 0.004, 0.045 + 0.015 * (k % 2), at(x, 0.006, z, ry=a), "etoffe", t.un("fiente", k))
+    for k, (x, z, a) in enumerate(semis(8, 0.55)):
+        s.octa(0.045, 0.028, 0.035, at(x, 0.016, z, ry=a), "etoffe", t.un("miette", k))
+    _pigeon(s, t, -0.45, -0.15, 1.3, False)
+    _pigeon(s, t, 0.4, -0.4, 0.6, False)
+    _pigeon(s, t, 0.25, 0.4, -2.0, True)
+    return s, {}
+
+
 SORTES = {
+    "coin-pigeons": coin_pigeons,
     "colonne-affiches": colonne_affiches,
     "candelabre": candelabre,
     "fiacre": fiacre,
