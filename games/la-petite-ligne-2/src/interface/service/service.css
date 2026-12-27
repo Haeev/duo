@@ -34,6 +34,7 @@
 }
 .lpl-service__voile-mot {
   position: absolute;
+  width: max-content;
   max-width: 15rem;
   transform: translate(-50%, -50%);
   color: var(--ink-muted);

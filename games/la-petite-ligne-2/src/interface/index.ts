@@ -47,7 +47,7 @@ import { createDecisionBanner } from './rappel-decision';
 import { createAgendaHud } from './annonce';
 import { fitScale, promptModel } from './modeles';
 import { createFishingOverlay } from './peche/index';
-import { createServiceScreen } from './service/index';
+import { createServiceScreenOnDemand } from './service/a-la-demande';
 import { createSkittlesOverlay, type SkittlesInput } from './quilles/index';
 import type { SkittlesTable } from '../simulation/quilles/table';
 import { createStage, type StageSoundPort } from './musique/index';
@@ -856,7 +856,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           onCue: (cue: string) => options.onCue?.(cue),
         });
   // Service de restaurant (Midi pile): ce que le poste de ce joueur a le droit de voir.
-  const service = createServiceScreen({
+  const service = createServiceScreenOnDemand({
     layer,
     content: view.content,
     world: view.world,

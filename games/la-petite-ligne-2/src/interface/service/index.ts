@@ -338,7 +338,8 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     show(veilText, middle !== null);
     if (middle === null) return;
     setText(veilText, fill(T.hidden[view.post], { nom: nameOf(view.partner) }));
-    veilText.style.left = `${middle.x.toFixed(0)}px`;
+    // Jamais tassé contre un bord de l'écran.
+    veilText.style.left = `clamp(8rem, ${middle.x.toFixed(0)}px, 100% - 8rem)`;
     veilText.style.top = `${middle.y.toFixed(0)}px`;
   }
 
