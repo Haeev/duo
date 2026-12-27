@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "cales-de-roue",
+  "name": "Cales de roue",
+  "model": "wheel-chocks",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "pourquoi": "Au pied des voitures garées au dépôt: on les glisse sous les roues pour la nuit.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}
