@@ -302,7 +302,7 @@ Source: `plan/dessiner_plan.py` (`POSES_DENSITE`, `DEPOT_CORPS`, `BD_AXE`, `PASS
 - **Nourrir**: quatre coins de pigeons (parvis, place, marché, quai 9 sous le viaduc).
 
 - **Chiner**: trois `etal-des-quatre-saisons` (la marchande de la place, deux places au marché du terre-plein), un mètre libre derrière chacun pour qui le tient.
-- **Vitrines** (`COMMERCES_IMMEUBLES`): café à la brasserie et au Buffet, boulangerie et ses voisines rue du Terminus, horlogerie à l'angle de la Cité, librairie rue du Terminus sud. Restent par défaut: la lampisterie (avec la mercerie et la chapellerie du même corps) et le tabac, dont les genres n'existent pas encore.
+- **Vitrines** (`COMMERCES_IMMEUBLES`): café à la brasserie et au Buffet, boulangerie et ses voisines rue du Terminus, horlogerie à l'angle de la Cité, librairie rue du Terminus sud; rue de la Lampisterie, librairie, lampisterie derrière son étal, chapellerie et mercerie à l'ouest, tabac à l'est. Le café de la Lampisterie et celui des Employés viennent de leurs terrasses. Les terrasses gardent leurs heures par défaut (7 h à 23 h, celles de la brasserie).
 
 ### Mesure avant et après (section 13 du script, inchangée)
 
