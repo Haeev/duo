@@ -2530,6 +2530,18 @@ TERRE_PLEIN = (111, 354, 20, 18)
 # les balcons et les étages; le toit à deux pans met le pignon sur le boulevard. L'atelier, au nord, est derrière le quai
 # de l'arrêt: aucune voie ne peut y entrer (la courbe couperait le quai), sa porte est à pied. Chaque halle a 10,5 m
 # (trois travées de 3,5 m): la porte est celle du milieu, la voie arrive au milieu de la porte.
+# Genres de commerce des immeubles (champ « commerces » du gabarit, src/rendu/lieu/devantures/): donnés dans l'ordre aux
+# travées marchandes de CHAQUE face, de gauche à droite vues de la rue, puis repris au début. On ne déclare que les immeubles
+# dont le plan ou la foule nomme une boutique; les autres se garnissent seuls (terrasses: café, cagettes: primeurs). Restent
+# par défaut, faute de genre: le corps est de l'îlot de la Lampisterie ouest (lampisterie, avec mercerie et chapellerie) et le
+# corps sud de l'îlot des Voyageurs (tabac).
+COMMERCES_IMMEUBLES = {
+    'brasserie': ['cafe'],                    # la Brasserie du Terminus, un seul établissement
+    'g-voyageurs-e': ['cafe'],                # le Buffet, dont les tables sont sur la contre-allée
+    'g-aiguilleurs-e-s': ['cremerie', 'mercerie', 'boulangerie', 'bazar', 'fleuriste'],   # la boulangerie du Terminus derrière son étal
+    'cite-o': ['horlogerie', 'mercerie', 'chapelier', 'pharmacie', 'cremerie'],           # l'horlogerie du Terminus, à l'angle nord
+    'g-terminus-2-n': ['librairie', 'pharmacie', 'bazar', 'mercerie', 'cremerie'],        # la librairie au présentoir, à l'angle est
+}
 _HALLE = {'base': 'immeuble', 'niveaux': 1, 'corniche': 6, 'toit': 'deux-pans', 'rdc': 'edifice', 'facades': ['brique'],
           'note': "halle de remisage de brique, un niveau de 6 m, pignon et porte cochère sur le boulevard, une voie par porte"}
 HALLES_DEPOT_Y = [386.75, 397.25, 407.75]      # milieu des portes cochères (plan)
@@ -2586,8 +2598,8 @@ CONSIGNE = (102, 309.8)
 RAILS_TRAM = [   # (id, nom, points du plan, raison): tracés TRAM coupés à la zone du prototype, hors de la rampe
     ('tram-ceinture', 'voie du tram, Ceinture (A)', [(206, 357), (206, 447.5)],
      "la Ceinture descend la rampe et longe l'arrêt « Gare » (x 206), puis file au sud dans la chaussée du boulevard vers le pont des Tramways; rails noyés dans le pavé"),
-    ('tram-rapide', 'voie du tram, Rapide (B)', [(202, 357), (202, 366)],
-     "la Rapide descend la rampe sur la voie ouest et rebrousse à l'arrêt (voitures à deux postes de conduite): sa voie s'arrête au droit du quai"),
+    ('tram-rapide', 'voie du tram, Rapide (B)', [(202, 357), (202, 362.6)],
+     "la Rapide descend la rampe sur la voie ouest et rebrousse à l'arrêt (voitures à deux postes de conduite): sa voie s'arrête sur un butoir, avant la traversée des piétons"),
 ] + [('tram-depot' + ('' if k == 0 else '-%d' % (k + 1)), 'voie de la halle %d du dépôt des trams' % (k + 1), voie_de_halle(y),
       "l'aiguillage de la halle %d, au sud de l'arrêt: la voie quitte la Ceinture, tourne et entre droite par le milieu de la "
       "porte cochère; elle file sous la porte (1 m dans la halle), noyée dans le pavé du trottoir" % (k + 1))
@@ -2603,7 +2615,8 @@ LARGEUR_VOIE_TRAM = 3      # la bande pavée où courent les rails, entre la cha
 # traverse. Le porche (8 m) est couvert d'un mur à l'autre par l'arête qui le traverse, sans bandes de quai de 2 m
 # de part et d'autre (une marche de 12 cm dans la salle des pas perdus); la place, le parvis, le porche et la cour de
 # la loge prennent la nature « rue », celle des arêtes qui les traversent: un seul pavage, sans joint en escalier.
-LARGEUR_ARETES = {('porche-n', 'hall'): 8, ('hall', 'porche-s'): 8, ('loge-passage', 'loge-cour'): 4}
+LARGEUR_ARETES = {('porche-n', 'hall'): 8, ('hall', 'porche-s'): 8, ('loge-passage', 'loge-cour'): 4,
+                  ('rampe-pied', 'bd-arret'): 5}      # 5 m: sinon une seule case de terre-plein reste isolée au pied du butoir de la Rapide
 NATURE_SOL_D_UN_TENANT = 'rue'
 # Cours d'îlot ouvertes par leur porte cochère (cahier 12-densite, section 4): la porte cochère devient un passage
 # de 4 m à travers le corps sur la rue (le moteur ne sait pas encore le passage voûté sous un immeuble: le corps est
@@ -2883,14 +2896,16 @@ POSES_DENSITE += [
     # La place: les meubles à actions à côté de ce qu'ils servent (le reste de la place ne bouge pas).
     ('etal-marchande', 'etal-des-quatre-saisons', 104, 93.5, 0,
      "l'étal de la marchande des quatre-saisons, au bout de ses cagettes et de son ardoise: on regarde ce qu'elle a du jour (E40)"),
-    ('tablette-kiosque', 'guichet-de-halte', 136, 91.5, 0,
+    ('tablette-kiosque', 'guichet-d-accueil', 136, 91.5, 0,
      "la tablette du guichet du kiosque, à 1 m de son mur sud: Nanou est derrière, le client devant (sud), vus de face par la caméra"),
-    # La consigne, d'ouest en est: les tarifs, les casiers et le comptoir de l'agent, la malle commune, avec
-    # les bagages enregistrés et la balance derrière; en face, le banc et le candélabre. Il manque au catalogue un chariot à bagages et une enseigne « Consigne ».
-    ('consigne-tarifs', 'panneau-d-affichage', 96.5, 28.5, 0, "tarifs et règlement de la consigne, au bout ouest: c'est ce qu'on lit d'abord en venant du quai 9 bis"),
+    # La consigne, d'ouest en est: le chariot, l'enseigne, les casiers et le comptoir de l'agent, la malle commune, avec
+    # les bagages enregistrés et la balance derrière; en face, le banc, les tarifs et le candélabre.
+    ('consigne-tarifs', 'panneau-d-affichage', 96.5, 33.5, 0, "tarifs et règlement de la consigne, entre le banc et le candélabre, en face du comptoir: on les lit en attendant"),
+    ('consigne-enseigne', 'enseigne-de-consigne', 97.5, 29, 0, "l'enseigne de la consigne, au bord du passage: le voyageur chargé la voit en sortant du quai 9 bis comme du quai 9"),
+    ('consigne-chariot', 'chariot-a-bagages', 94.5, 29.5, 0, "le chariot de la consigne, rangé contre la grille au bout du quai 9 bis, chargé: il attend le prochain train, hors du passage"),
     ('consigne-casier-1', 'armoire', 97.5, 26.5, 0, "casier de la consigne, dos à la grille nord, derrière le comptoir: les valises qu'on garde sous clé"),
     ('consigne-casier-2', 'armoire', 98.5, 26.5, 0, "second casier de la consigne, contre le premier"),
-    ('consigne-comptoir', 'guichet-de-halte', 100, 28.5, 0, "comptoir de la consigne, tourné vers le passage (sud); l'agent se tient derrière, entre lui et les casiers"),
+    ('consigne-comptoir', 'guichet-d-accueil', 100, 28.5, 0, "comptoir de la consigne, tourné vers le passage (sud); l'agent se tient derrière, entre lui et les casiers"),
     ('coffre-consigne', 'coffre', 102, 28.5, 0,
      "la malle commune, à droite du comptoir, à portée depuis le passage: le coffre des deux joueurs, sur le chemin de tous les trains"),
     ('consigne-balance', 'bascule-de-meunier', 103.5, 26.5, 0, "balance à bagages: on pèse sa valise avant de la laisser (E27: trois valises et demie)"),
@@ -2932,8 +2947,8 @@ POSES_DENSITE += [
     ('marche-etal-1', 'etal-des-quatre-saisons', 199.5, 95, 3,
      "marché du terre-plein, étal du maraîcher sur le terre-plein, tourné vers le trottoir des tilleuls (ouest): on choisit en allant au tram"),
     ('marche-cagette-2', 'caisse-de-legumes', 199.5, 96.5, 0, "marché du terre-plein: les cagettes du maraîcher, de l'autre côté de son étal"),
-    ('marche-cagette-5', 'caisse-de-legumes', 200.5, 94.5, 0, "marché du terre-plein: la réserve du maraîcher, derrière son étal"),
-    ('marche-sacs-1', 'sacs-de-farine', 200.5, 95.5, 0, "marché du terre-plein: les sacs de pommes de terre du maraîcher, derrière son étal"),
+    ('marche-cagette-5', 'caisse-de-legumes', 200.5, 93.5, 0, "marché du terre-plein: la réserve du maraîcher, derrière son étal"),
+    ('marche-sacs-1', 'sacs-de-farine', 200.5, 96.5, 0, "marché du terre-plein: les sacs de pommes de terre du maraîcher, derrière son étal"),
     ('marche-ardoise-1', 'ardoise-de-boutique', 198.5, 97.5, 3, "ardoise du maraîcher: les prix du matin, tournée vers les tilleuls"),
     ('marche-tonneau', 'tonneau', 199.5, 100.5, 0, "marché du terre-plein, deuxième place: le tonneau de harengs du poissonnier, entre les deux étals"),
     ('marche-caisse', 'caisse', 199.5, 101.5, 0, "marché du terre-plein: les caisses vides du poissonnier, à côté de son tonneau"),
@@ -2941,7 +2956,7 @@ POSES_DENSITE += [
     ('marche-cagette-3', 'caisse-de-legumes', 199.5, 104.5, 0, "marché du terre-plein, troisième place: les pommes d'Aubrune, venues par l'autorail"),
     ('marche-etal-2', 'etal-des-quatre-saisons', 199.5, 106, 3, "marché du terre-plein, étal du fruitier, tourné vers le trottoir des tilleuls"),
     ('marche-cagette-4', 'caisse-de-legumes', 199.5, 107.5, 0, "marché du terre-plein: les cagettes du fruitier"),
-    ('marche-cagette-6', 'caisse-de-legumes', 200.5, 105.5, 0, "marché du terre-plein: la réserve du fruitier, derrière son étal"),
+    ('marche-cagette-6', 'caisse-de-legumes', 200.5, 104.5, 0, "marché du terre-plein: la réserve du fruitier, derrière son étal"),
     ('marche-pigeons', 'poste-a-pigeons', 199, 110, 0, "pigeons du marché: ils nettoient ce qui tombe des étals; on leur émiette du pain"),
     ('marche-candelabre-s', 'candelabre', 199.5, 112.5, 0, "candélabre du terre-plein, au nord de la traversée du dépôt: il borne le marché au sud"),
     ('station-candelabre-n', 'candelabre', 199.5, 119.5, 0, "candélabre de tête de la station de voitures, au sud de la traversée du dépôt"),
@@ -2964,17 +2979,16 @@ POSES_DENSITE += [
     ('voiture-buffet-2', 'fiacre', 184, 98, 0, _VOITURE % ('est de la contre-allée', "la voiture d'un voyageur qui dîne au Buffet", '4 m')),
     ('voiture-buffet-3', 'fiacre', 184, 122, 0, _VOITURE % ('est de la contre-allée', "la livraison du café du Buffet, devant ses tables", '4 m')),
     # Devant le dépôt: ce qui sert aux voitures, entre deux portes, jamais devant une voie.
-    ('depot-service', 'panneau-d-affichage', 211.5, 103, 3, "tableau de service du dépôt, entre la porte de l'atelier et la première halle: les conducteurs y lisent leur voiture"),
+    ('depot-service', 'panneau-d-affichage', 211.5, 103.5, 3, "tableau de service du dépôt, entre la porte de l'atelier et la première halle: les conducteurs y lisent leur voiture"),
+    ('depot-etabli', 'etabli-de-depot', 211.5, 96.5, 3,
+     "établi de l'atelier sorti contre sa façade, au jour, à côté de la porte: on y redresse une perche ou un frein sans faire rentrer la voiture"),
+    ('depot-bidon', 'bidon-d-huile', 211.5, 102.5, 0, "bidon d'huile des essieux et des aiguilles, entre la porte de l'atelier et le tableau de service: on y remplit la burette avant la tournée"),
+    ('depot-cales', 'cales-de-roue', 211.5, 110.5, 3, "cales de roue à côté de la porte de la première halle: on les glisse sous la voiture qui attend devant"),
+    ('depot-traverses', 'pile-de-traverses', 211, 124, 1, "traverses de rechange du gril, contre la façade entre la deuxième et la troisième halle: les aiguilles s'usent, on les reprend par petits bouts"),
+    ('butoir-rapide', 'butoir-de-voie', 202, 83, 0,
+     "butoir au bout de la voie de la Rapide, qui rebrousse au pied de la rampe: il arrête la voiture avant la traversée des piétons"),
     ('depot-commande', 'leviers-d-aiguillage', 211.5, 112, 3,
      "bâti de leviers du dépôt, entre deux halles, face à la voie (ouest): l'aiguilleur y commande les aiguilles du gril des trois halles"),
-    ('depot-billes', 'tas-de-buches', 211.5, 114.5, 0,
-     "pile de billes de bois du dépôt, au bord de la deuxième halle: on en cale les roues et on y lève les caisses"),
-    ('depot-etabli', 'etabli', 211.5, 96.5, 3,
-     "établi de l'atelier sorti contre sa façade, au jour, à côté de la porte: on y redresse une perche ou un frein sans faire rentrer la voiture"),
-    ('depot-seau', 'seau', 211.5, 123.5, 0, "seau de graisse des essieux et des aiguilles, à côté du banc des conducteurs"),
-    ('depot-levier-1', 'levier-d-aiguille', 208.5, 100.5, 3, "levier de l'aiguille de la première halle, à côté de la Ceinture, hors du gabarit des voitures"),
-    ('depot-levier-2', 'levier-d-aiguille', 208.5, 111, 3, "levier de l'aiguille de la deuxième halle"),
-    ('depot-levier-3', 'levier-d-aiguille', 208.5, 121.5, 3, "levier de l'aiguille de la troisième halle"),
     ('depot-lanterne-1', 'lanterne-de-porte', 211.5, 109, 3, "lanterne de la porte de la halle 1 du dépôt, à droite en entrant: les dernières voitures rentrent après 22 h"),
     ('depot-lanterne-2', 'lanterne-de-porte', 211.5, 119.5, 3, "lanterne de la porte de la halle 2 du dépôt, à droite en entrant: les dernières voitures rentrent après 22 h"),
     ('depot-lanterne-3', 'lanterne-de-porte', 211.5, 130, 3, "lanterne de la porte de la halle 3 du dépôt, à droite en entrant: les dernières voitures rentrent après 22 h"),
@@ -3028,10 +3042,9 @@ POSES_DENSITE += [
     ('chaise-cour-loge-s1', 'chaise', 68.5, 113.5, 2, "chaise de la table des voisins, côté sud"),
     ('chaise-cour-loge-s2', 'chaise', 69.5, 113.5, 2, "chaise de la table des voisins, côté sud"),
 ]
-# L'étal des quatre-saisons (brique browse) montre la vitrine d'un commerce du lieu: sans la fiche « quatre-saisons » dans
-# Hautefonte, le chargeur du jeu refuse le lieu entier. En attendant, sa place est tenue par une table d'étalage (même
-# emprise, comme l'étal de la lampisterie). Quand le commerce existe: l'ajouter ici et relancer avec --prototype.
-COMMERCES_PRETS = set()
+# L'étal des quatre-saisons (brique browse) montre la vitrine d'un commerce du lieu: sans sa fiche dans
+# donnees-src/lieux/hautefonte/commerces/, le chargeur du jeu refuse le lieu entier; une table tiendrait alors sa place.
+COMMERCES_PRETS = {f[:-5] for f in os.listdir(os.path.join(JEU, 'donnees-src', 'lieux', 'hautefonte', 'commerces')) if f.endswith('.json')}
 SUBSTITUTS = {'etal-des-quatre-saisons': ('quatre-saisons', 'table-a-manger')}
 
 
@@ -3160,7 +3173,7 @@ def exporter_prototype(ecrire=True):
             return
         bats.append({'id': bid, 'nom': nom, 'rect': rr, 'porte': _lieu(porte) if porte else None, 'noeud': noeud,
                      'qui': qui, 'raison': raison, 'acte': 1, 'ancien': None, 'interieur': interieur, 'sur_rail': None,
-                     'gabarit': gab})
+                     'gabarit': dict(gab, commerces=COMMERCES_IMMEUBLES[bid]) if bid in COMMERCES_IMMEUBLES else gab})
 
     ajouter('siege', "l'Hôtel de la Compagnie (siège)", (8, 281, 37, 39), (40, 320), 'siege',
             'Compagnie: guichet des badges, archives, bureau 512',
