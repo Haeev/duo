@@ -1,12 +1,10 @@
 // Terrasses de café (`simulation/foule/terrasses.ts`): la carte d'Hautefonte fabriquée en mémoire,
 // comme `foule-ville.test.ts`. Reconnues à leurs meubles, occupées selon l'heure, identiques chez
 // l'hôte et l'invité, personne dans une table, une chaise d'autrui ou un autre client.
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import * as v from 'valibot';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fabriquer, type Fabrication } from '../outils/lieu/chaine';
-import { chargerContexte, dossierPlan, lirePlan, PAQUET } from '../outils/lieu/source';
+import { chargerContexte, dossierPlan, lirePlan } from '../outils/lieu/source';
 import { loadContent, type Content, type PlaceContent } from '../src/donnees/charger';
 import { CrowdSchema } from '../src/donnees/schemas/foule';
 import type { MapDef } from '../src/donnees/schemas/lieu';
@@ -25,6 +23,7 @@ import {
   type TerracePlan,
 } from '../src/simulation/foule/terrasses';
 import { dataFiles, SEED } from './aides';
+import { addHautefonte } from './aides-hautefonte';
 
 const LIEU = 'hautefonte';
 const EVERYWHERE: CrowdRect = { minX: -1e4, minY: -1e4, maxX: 1e4, maxY: 1e4 };
@@ -35,11 +34,7 @@ let plan: TerracePlan;
 
 function load(fab: Fabrication): Content {
   const files = dataFiles();
-  for (const [chemin, texte] of fab.fichiers)
-    files[`lieux/${LIEU}/${chemin}`] = JSON.parse(texte) as unknown;
-  files[`lieux/${LIEU}/lieu.json`] = JSON.parse(
-    readFileSync(path.join(PAQUET, 'donnees-src', 'lieux', LIEU, 'lieu-du-jeu.json'), 'utf8'),
-  ) as unknown;
+  addHautefonte(files, fab);
   return loadContent(files);
 }
 

@@ -652,7 +652,118 @@ def etabli_depot(e, t: Teintes):
     return s, {}
 
 
+def guichet(e, t: Teintes):
+    """Guichet d'administration ou de gare (2 m): comptoir de bois à panneaux, tablette à 0,98 m,
+    grilles de laiton sur les côtés et bandeau émaillé. Le milieu reste ouvert: on se parle, on
+    pose une lampe ou des formulaires sur la tablette."""
+    s = Atelier(e["graine"])
+    bois = t.tons("bois_lattes")
+    sombre = t.un("bois_sombre")
+    laiton = t.un("moutarde")
+    boite(s, -0.95, 0.95, 0.0, 0.92, -0.4, 0.16, "bois", bois[1], tremble=0.002)
+    boite(s, -0.96, 0.96, 0.0, 0.1, -0.41, 0.19, "bois", sombre, tremble=0.0)
+    for x in (-0.62, 0.0, 0.62):
+        boite(s, x - 0.24, x + 0.24, 0.22, 0.74, 0.16, 0.175, "bois", bois[0], tremble=0.0, sans="y- z-")
+    boite(s, -0.98, 0.98, 0.92, 0.98, -0.43, 0.25, "bois", sombre, tremble=0.0, sans="")
+    for x in (-0.93, -0.42, 0.42, 0.93):
+        barre(s, (x, 0.98, 0.17), (x, 1.68, 0.17), 0.028, 5, "metal", t.un("fonte", 0), bouts=(False, False))
+    for cote in (-1, 1):
+        for k in range(3):
+            x = cote * (0.55 + k * 0.125)
+            barre(s, (x, 0.98, 0.17), (x, 1.6, 0.17), 0.015, 4, "metal", laiton, bouts=(False, False))
+    boite(s, -0.97, 0.97, 1.6, 1.8, 0.13, 0.21, "metal", t.un("compagnie", 0), tremble=0.0, sans="")
+    boite(s, -0.34, 0.34, 1.64, 1.76, 0.21, 0.218, "etoffe", t.un("creme"), tremble=0.0, sans="y- z-")
+    boite(s, -0.24, 0.24, 1.685, 1.715, 0.218, 0.224, "etoffe", t.un("ardoise"), tremble=0.0, sans="y- z-")
+    return s, {}
+
+
+def _cadre(s: Atelier, t: Teintes, largeur, bas, haut, bois, fond):
+    """Cadre accroché au mur nord de sa case (dos à z = -0,5). Rend de quoi dessiner sur sa
+    feuille: `trait(x0, x1, y0, y1, teinte)`, x depuis le milieu, y depuis le sol."""
+    boite(s, -largeur / 2, largeur / 2, bas, haut, -0.5, -0.455, "bois", bois, tremble=0.0, sans="")
+    b = 0.055
+    boite(s, -largeur / 2 + b, largeur / 2 - b, bas + b, haut - b, -0.455, -0.447, "etoffe", fond, tremble=0.0, sans="z-")
+    rang = [0]
+
+    def trait(x0, x1, y0, y1, teinte):
+        # Chaque trait un peu devant le précédent: deux aplats au même nu clignoteraient.
+        rang[0] += 1
+        z = -0.447 + rang[0] * 0.0002
+        s.morceau([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], [(0, 1, 2, 3)], "etoffe", teinte, garde=False, coeur=((x0 + x1) / 2, (y0 + y1) / 2, z - 1.0))
+
+    return trait
+
+
+def avis_mural(e, t: Teintes):
+    """Avis encadré: bandeau rouge, lignes, et la flèche qui envoie vers l'escalier."""
+    s = Atelier(e["graine"])
+    encre, rouge = t.un("ardoise"), t.un("rouge_store")
+    trait = _cadre(s, t, 0.66, 1.05, 1.93, t.un("bois_sombre"), t.un("creme"))
+    trait(-0.24, 0.24, 1.7, 1.83, rouge)
+    for k, fin in enumerate((0.22, 0.18, 0.22, 0.04)):
+        y = 1.6 - k * 0.09
+        trait(-0.23, fin, y - 0.02, y + 0.02, encre)
+    trait(-0.2, 0.08, 1.17, 1.23, rouge)
+    s.morceau([(0.08, 1.13, -0.444), (0.22, 1.2, -0.444), (0.08, 1.27, -0.444)], [(0, 1, 2)], "etoffe", rouge, garde=False, coeur=(0.1, 1.2, -1.0))
+    return s, {}
+
+
+def plan_etage(e, t: Teintes):
+    """Plan d'étage encadré: le couloir, ses onze bureaux, et le mur trop épais après le 511."""
+    s = Atelier(e["graine"])
+    encre = t.un("ardoise")
+    trait = _cadre(s, t, 1.04, 1.05, 1.85, t.un("bois_sombre"), t.un("creme"))
+    trait(-0.3, 0.3, 1.7, 1.75, encre)
+    trait(-0.44, 0.36, 1.4, 1.46, t.un("glace"))
+    for k in range(6):
+        x = -0.44 + k * 0.135
+        trait(x, x + 0.11, 1.49, 1.63, t.un("moutarde"))
+    for k in range(5):
+        x = -0.44 + k * 0.135
+        trait(x, x + 0.11, 1.23, 1.37, t.un("moutarde"))
+    trait(0.37, 0.43, 1.2, 1.66, encre)
+    trait(-0.44, -0.39, 1.14, 1.19, t.un("rouge_store"))
+    return s, {}
+
+
+def tableau_personnel(e, t: Teintes):
+    """Tableau du personnel: planche à glissières, une fiche par service et son jeton de présence;
+    la cinquième ligne est effacée."""
+    s = Atelier(e["graine"])
+    creme, encre = t.un("creme"), t.un("ardoise")
+    trait = _cadre(s, t, 1.04, 0.9, 1.96, t.un("bois_lattes"), t.un("compagnie", 0))
+    trait(-0.34, 0.34, 1.76, 1.86, creme)
+    trait(-0.24, 0.24, 1.795, 1.825, encre)
+    for k in range(5):
+        y = 1.66 - k * 0.15
+        efface = k == 2
+        trait(-0.42, 0.24, y - 0.055, y + 0.055, t.un("glace") if efface else creme)
+        if not efface:
+            trait(-0.37, -0.37 + (0.5, 0.38, 0, 0.44, 0.32)[k], y - 0.015, y + 0.015, encre)
+            trait(0.31, 0.41, y - 0.045, y + 0.045, t.un("moutarde") if k % 3 else t.un("rouge_store"))
+    return s, {}
+
+
+def reglement(e, t: Teintes):
+    """Règlement sous verre: cadre doré, titre, articles serrés, cachet rouge et reflet."""
+    s = Atelier(e["graine"])
+    encre = t.un("ardoise")
+    trait = _cadre(s, t, 0.62, 1.08, 1.94, t.un("moutarde"), t.un("creme"))
+    trait(-0.2, 0.2, 1.76, 1.83, encre)
+    for k, fin in enumerate((0.21, 0.16, 0.21, 0.19, 0.21, 0.08)):
+        y = 1.68 - k * 0.075
+        trait(-0.21, fin, y - 0.013, y + 0.013, encre)
+    trait(0.08, 0.2, 1.17, 1.27, t.un("rouge_store"))
+    s.morceau([(-0.24, 1.55, -0.443), (-0.15, 1.55, -0.443), (0.02, 1.88, -0.443), (-0.07, 1.88, -0.443)], [(0, 1, 2, 3)], "vitre", t.un("verre"), garde=False, coeur=(-0.1, 1.7, -1.0))
+    return s, {}
+
+
 SORTES = {
+    "guichet": guichet,
+    "avis-mural": avis_mural,
+    "plan-etage": plan_etage,
+    "tableau-personnel": tableau_personnel,
+    "reglement": reglement,
     "chariot-bagages": chariot_bagages,
     "enseigne-consigne": enseigne_consigne,
     "butoir": butoir,

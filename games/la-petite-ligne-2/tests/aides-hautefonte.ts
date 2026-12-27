@@ -17,7 +17,7 @@ import { HOOKS } from '../src/simulation/quetes/crochets';
 import { recall as recallFact } from '../src/simulation/regles/memoire';
 import { sceneView } from '../src/simulation/scenes/lecture';
 import { queueScene } from '../src/simulation/scenes/lecteur';
-import { fabriquer } from '../outils/lieu/chaine';
+import { fabriquer, type Fabrication } from '../outils/lieu/chaine';
 import { chargerContexte, dossierPlan, lirePlan, PAQUET } from '../outils/lieu/source';
 import { loadContent, type Content } from '../src/donnees/charger';
 import { gameDataFiles, MEMBERS, newSim } from './aides';
@@ -50,21 +50,25 @@ export function storyFiles(): Record<string, Json> {
   return files;
 }
 
+/**
+ * Pose dans `files` le lieu entier, comme le jeu le lira: la carte fabriquée, l'histoire et les
+ * commerces, et sa fiche (fermé, comme dans le jeu livré).
+ */
+export function addHautefonte(files: Record<string, unknown>, fab: Fabrication): void {
+  for (const [chemin, texte] of fab.fichiers)
+    files[`lieux/${HAUTEFONTE}/${chemin}`] = JSON.parse(texte) as Json;
+  Object.assign(files, storyFiles());
+  files[`lieux/${HAUTEFONTE}/lieu.json`] = readJson(path.join(SOURCE, 'lieu-du-jeu.json'));
+}
+
 /** Les fichiers du jeu avec Hautefonte ouvert, au départ d'Aubrune au matin de « En voiture ». */
 export async function hautefonteFiles(): Promise<Record<string, Json>> {
   const files = gameDataFiles() as Record<string, Json>;
-  const { fichiers, rapport } = await fabriquer(
-    lirePlan(dossierPlan(HAUTEFONTE)),
-    chargerContexte(HAUTEFONTE),
-  );
-  if (rapport.erreurs.length > 0) throw new Error(rapport.erreurs.join('\n'));
-  for (const [chemin, texte] of fichiers)
-    files[`lieux/${HAUTEFONTE}/${chemin}`] = JSON.parse(texte) as Json;
-  Object.assign(files, storyFiles());
-  files[`lieux/${HAUTEFONTE}/lieu.json`] = {
-    ...readJson(path.join(SOURCE, 'lieu-du-jeu.json')),
-    open: true,
-  };
+  const fab = await fabriquer(lirePlan(dossierPlan(HAUTEFONTE)), chargerContexte(HAUTEFONTE));
+  if (fab.rapport.erreurs.length > 0) throw new Error(fab.rapport.erreurs.join('\n'));
+  addHautefonte(files, fab);
+  const place = `lieux/${HAUTEFONTE}/lieu.json`;
+  files[place] = { ...files[place], open: true };
   const settings = files['commun/reglages.json'] as { start: Json };
   settings.start = { ...settings.start, place: 'aubrune', minute: 313 };
   return files;

@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "tableau-du-personnel",
   "name": "Tableau du personnel",
-  "model": "chalk-board",
+  "model": "staff-board",
   "size": {
     "w": 1,
     "h": 1

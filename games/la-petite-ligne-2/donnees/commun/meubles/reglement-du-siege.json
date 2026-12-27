@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "reglement-du-siege",
   "name": "Règlement affiché",
-  "model": "picture-portrait",
+  "model": "house-rules",
   "size": {
     "w": 1,
     "h": 1

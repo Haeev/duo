@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "guichet-d-accueil",
   "name": "Guichet d'accueil",
-  "model": "comptoir",
+  "model": "service-counter",
   "size": {
     "w": 2,
     "h": 1

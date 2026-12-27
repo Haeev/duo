@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 232 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 237 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -66,6 +66,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `comptoir-epicerie` | Comptoir de l'épicerie | comptoir | 1,9 x 0,68 x 1,23 | 2 x 1 | shop | 1 | 0 |
 | `comptoir-fournil` | Comptoir du fournil | comptoir | 1,91 x 0,68 x 1,19 | 2 x 1 | shop | 1 | 0 |
 | `comptoir-mercerie` | Comptoir de la mercerie | comptoir | 1,9 x 0,68 x 1,08 | 2 x 1 | shop | 1 | 0 |
+| `guichet-d-accueil` | Guichet d'accueil | comptoir | 1,96 x 0,68 x 1,8 | 2 x 1 | desk | 0 | 2 |
 | `guichet-de-halte` | Guichet de la halte | comptoir | 1,9 x 0,69 x 1,28 | 2 x 1 | - | 1 | 0 |
 | `etal-de-haches` | Râtelier de haches | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 2 | 0 |
 | `etal-de-haches-forgees` | Râtelier de haches forgées | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 0 | 0 |
@@ -99,6 +100,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `patere` | Patère et manteaux | mural | 0,94 x 0,32 x 1,75 | 1 x 1 | - | 13 | 0 |
 | `porte-bagages` | Porte-bagages | mural | 2,6 x 0,4 x 2,02 | 3 x 1 | - | 0 | 0 |
 | `porte-bagages-vide` | Porte-bagages | mural | 2,6 x 0,4 x 2,02 | 3 x 1 | - | 0 | 0 |
+| `reglement-du-siege` | Règlement affiché | mural | 0,62 x 0,06 x 1,94 | 1 x 1 | read | 0 | 0 |
 | `rideau-de-porte` | Rideau de passage | mural | 0,96 x 0,09 x 2,13 | 1 x 1 | - | 0 | 0 |
 | `tableau-noir` | Tableau noir | mural | 1,9 x 0,13 x 2 | 2 x 1 | - | 1 | 0 |
 | `trophee-cartes-postales` | Cadre de cartes postales | mural | 0,7 x 0,04 x 1,85 | 1 x 1 | - | 0 | 0 |
@@ -142,8 +144,11 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `ardoise-a-craie` | Ardoise à craie | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 2 | 0 |
 | `ardoise-de-boutique` | Ardoise de boutique | panneau | 0,55 x 0,62 x 0,93 | 1 x 1 | - | 7 | 1 |
 | `ardoise-de-chantier` | Ardoise de chantier | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | worksite | 7 | 0 |
+| `avis-de-l-ascenseur` | Avis de l'ascenseur | panneau | 0,66 x 0,06 x 1,93 | 1 x 1 | read | 0 | 0 |
 | `manchette-du-kiosque` | Manchette du kiosque | panneau | 0,76 x 0,74 x 1,17 | 1 x 1 | read | 0 | 0 |
 | `panneau-d-affichage` | Panneau d'affichage | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 2 | 0 |
+| `plan-du-cinquieme` | Plan de l'étage | panneau | 1,04 x 0,06 x 1,85 | 1 x 1 | read | 0 | 0 |
+| `tableau-du-personnel` | Tableau du personnel | panneau | 1,04 x 0,06 x 1,96 | 1 x 1 | read | 0 | 0 |
 | `trophee-tenues` | Mannequin de couture | panneau | 0,5 x 0,5 x 1,6 | 1 x 1 | - | 0 | 0 |
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `bordure-de-carre` | Bordure de carré | structure | 1 x 0,07 x 0,18 | 1 x 1 | - | 23 | 0 |
