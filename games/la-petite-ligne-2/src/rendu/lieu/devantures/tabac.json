@@ -1,0 +1,32 @@
+{
+  "id": "tabac",
+  "nom": "Tabac",
+  "enseigne": "TABAC",
+  "frequence": 0.7,
+  "indices": [],
+  "couleurs": {
+    "bois": "#96392F",
+    "lettres": "#F8E9C0",
+    "fond": "#4E3B2A"
+  },
+  "store": ["#B04A3C", "#F1E2BE"],
+  "porte": "droite",
+  "etageres": [
+    {
+      "motif": "pipe",
+      "nombre": 4,
+      "couleurs": ["#6B4329", "#A8693C", "#3E3A36"]
+    },
+    {
+      "motif": "boite",
+      "nombre": 5,
+      "couleurs": ["#C9A24A", "#5E8A72", "#A8503C"]
+    },
+    {
+      "motif": "boite",
+      "nombre": 6,
+      "couleurs": ["#4F6E86", "#D9B87A", "#8C4A3A"]
+    }
+  ],
+  "pourquoi": "Pipes au premier rang, boîtes de fer empilées derrière: la devanture rouge brique se repère de loin."
+}

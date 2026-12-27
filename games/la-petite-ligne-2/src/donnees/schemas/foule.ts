@@ -169,12 +169,33 @@ export const CrowdCorridorSchema = v.strictObject({
 });
 export type CrowdCorridorDef = v.InferOutput<typeof CrowdCorridorSchema>;
 
+const CrowdMinuteSchema = v.pipe(IntSchema, v.minValue(0), v.maxValue(1440));
+
+/**
+ * Terrasses de café du lieu, facultatif: heures d'ouverture (minutes du jour) et, au besoin,
+ * affluence. Sans ce champ: les valeurs de `simulation/foule/reglages.ts` (`TERRACE`).
+ */
+export const CrowdTerracesSchema = v.pipe(
+  v.strictObject({
+    opens: v.exactOptional(CrowdMinuteSchema),
+    closes: v.exactOptional(CrowdMinuteSchema),
+    keys: v.exactOptional(CrowdZoneSchema.entries.keys),
+    pourquoi: TextSchema,
+  }),
+  v.check(
+    (t) => (t.opens ?? 0) < (t.closes ?? 1440),
+    'terrasses: `opens` vient avant `closes`, le même jour',
+  ),
+);
+
 export const CrowdSchema = v.strictObject({
   schema: FileVersionSchema,
   pourquoi: TextSchema,
   /** Passants dessinés à la fois au plus (ADR 0026: 48). */
   cap: v.pipe(IntSchema, v.minValue(1), v.maxValue(CROWD_MAX_SHOWN)),
   zones: v.record(IdSchema, CrowdZoneSchema),
+  /** Heures des terrasses de café; absent: celles des réglages. */
+  terraces: v.exactOptional(CrowdTerracesSchema),
   /** Types de passants et leur allure; absent: un seul type (réglages de la simulation). */
   kinds: v.exactOptional(
     v.pipe(

@@ -11,6 +11,7 @@
  * `foule.json`, depuis un bout qui a sa raison (une porte, un bord), quitte son trottoir devant la
  * terrasse, s'assoit, reste, se lève et repart. Personne n'apparaît ni ne disparaît à table.
  */
+import type { CrowdKey } from '../../donnees/schemas/foule';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { type CrowdBox, crowdGround, type CrowdGround, GROUND, groundAt } from './carte';
 import {
@@ -48,7 +49,16 @@ export interface TerraceRoute {
   readonly lane: number;
 }
 
+/** Un côté libre de la chaise par où se lever, et les trajets qui en repartent. */
+export interface TerraceExit {
+  readonly x: number;
+  readonly y: number;
+  readonly departures: readonly TerraceRoute[];
+}
+
 export interface TerraceSeat {
+  /** La chaise (identifiant de l'objet de la carte): on y lit si un joueur l'a prise. */
+  readonly object: string;
   readonly x: number;
   readonly y: number;
   /** Cap de qui est assis (sens de `Object3D.rotation.y`), tourné vers la table. */
@@ -58,6 +68,8 @@ export interface TerraceSeat {
   readonly standY: number;
   readonly arrivals: readonly TerraceRoute[];
   readonly departures: readonly TerraceRoute[];
+  /** Tous les côtés libres; le premier est celui de `standX`, `standY`. */
+  readonly exits: readonly TerraceExit[];
 }
 
 export interface TerraceTable {
@@ -77,6 +89,57 @@ export interface TerracePlan {
   readonly offset: number;
   readonly secondsPerMinute: number;
   readonly settings: TerraceSettings;
+  /** Heures du lieu (`terraces` de `foule.json`), sinon celles des réglages. */
+  readonly hours: TerraceHours;
+}
+
+/** Heures d'une terrasse: ouverture, fermeture (minutes du jour), affluence. */
+export interface TerraceHours {
+  readonly opens: number;
+  readonly closes: number;
+  readonly keys: readonly CrowdKey[];
+}
+
+/** Un client délogé: quand, d'où, et par où il s'en va. */
+interface Leaver {
+  readonly since: number;
+  /** En chemin vers une chaise déjà prise, il fait demi-tour sur son trajet d'arrivée. */
+  readonly back: boolean;
+  /** Il n'y avait déjà plus personne quand on est arrivé: rien à montrer. */
+  readonly gone: boolean;
+  readonly x: number;
+  readonly y: number;
+  readonly yaw: number;
+  readonly sitting: number;
+  readonly along: number;
+  readonly exit: TerraceExit | null;
+}
+
+/**
+ * Les chaises prises par un joueur ou un habitant. La simulation ne lit pas la foule (ADR 0026):
+ * rien ne refuse une chaise occupée. Le client la cède: il s'écarte du côté opposé à qui vient
+ * s'asseoir, à la même cadence que lui, puis repart par le trottoir. L'appelant écrit `taken` à
+ * chaque image, dans l'ordre des chaises du plan, depuis l'état partagé (la place tenue sur le
+ * meuble): l'hôte et l'invité voient partir le même client.
+ */
+export class SeatYields {
+  /** 1 si la chaise est prise; d'où vient celui qui la prend. */
+  readonly taken: Uint8Array;
+  readonly fromX: Float64Array;
+  readonly fromY: Float64Array;
+  readonly leavers = new Map<number, Leaver>();
+
+  constructor(seats: number) {
+    this.taken = new Uint8Array(seats);
+    this.fromX = new Float64Array(seats);
+    this.fromY = new Float64Array(seats);
+  }
+
+  /** Oublie les clients d'un autre moment (nuit sautée, vieille visite). */
+  prune(time: number, minutes: number): void {
+    for (const [id, leaver] of this.leavers)
+      if (Math.abs(time - leaver.since) > minutes) this.leavers.delete(id);
+  }
 }
 
 /** Avant d'un meuble selon son quart de tour: 0 au sud, 1 à l'est, 2 au nord, 3 à l'ouest. */
@@ -93,6 +156,7 @@ export interface TerraceSpot {
   readonly x: number;
   readonly y: number;
   readonly chairs: readonly {
+    readonly id: string;
     readonly x: number;
     readonly y: number;
     readonly fx: number;
@@ -148,7 +212,7 @@ export function terraceSpots(
       if (Math.abs(px - table.x) > hw + 1e-6 || Math.abs(py - table.y) > hh + 1e-6) return [];
       if (taken.has(chair.id)) return [];
       taken.add(chair.id);
-      return [{ x: chair.x, y: chair.y, fx, fy }];
+      return [{ id: chair.id, x: chair.x, y: chair.y, fx, fy }];
     });
     if (own.length > 0) out.push({ id: table.id, x: table.x, y: table.y, chairs: own });
   }
@@ -300,6 +364,7 @@ export function prepareTerraces(
   solids: readonly CrowdBox[],
   props: Readonly<Record<string, TerraceProp>>,
   settings: TerraceSettings = TERRACE,
+  hours: Partial<TerraceHours> = {},
 ): TerracePlan {
   const tables: TerraceTable[] = [];
   let seatCount = 0;
@@ -313,29 +378,38 @@ export function prepareTerraces(
     spot.chairs.forEach((chair, i) => {
       const { x, y, fx, fy } = chair;
       const s = settings.stand;
-      // À côté de la chaise, à défaut derrière: la première place où un corps tient.
-      for (const [standX, standY] of [
+      const pick = combine(salt, i + 1) >>> 8;
+      // À côté de la chaise, à défaut derrière: les places où un corps tient.
+      let arrivals: readonly TerraceRoute[] = [];
+      const exits: TerraceExit[] = [];
+      for (const [px, py] of [
         [x - fy * s, y + fx * s],
         [x + fy * s, y - fx * s],
         [x - fx * s, y - fy * s],
       ] as const) {
-        if (!clear(ground, standX, standY, true, settings.body)) continue;
-        const pick = combine(salt, i + 1) >>> 8;
-        const arrivals = routesTo(plan, ground, standX, standY, pick, false, settings);
-        const departures = routesTo(plan, ground, standX, standY, pick + 7, true, settings);
-        if (arrivals.length === 0 || departures.length === 0) continue;
+        if (!clear(ground, px, py, true, settings.body)) continue;
+        const departures = routesTo(plan, ground, px, py, pick + 7, true, settings);
+        if (departures.length === 0) continue;
+        if (exits.length === 0) {
+          arrivals = routesTo(plan, ground, px, py, pick, false, settings);
+          if (arrivals.length === 0) continue;
+        }
+        exits.push({ x: px, y: py, departures });
         for (const route of [...arrivals, ...departures]) longest = Math.max(longest, route.length);
-        seats.push({
-          x: x - fx * settings.back,
-          y: y - fy * settings.back,
-          yaw: Math.atan2(fx, fy),
-          standX,
-          standY,
-          arrivals,
-          departures,
-        });
-        break;
       }
+      const stand = exits[0];
+      if (stand === undefined) return;
+      seats.push({
+        object: chair.id,
+        x: x - fx * settings.back,
+        y: y - fy * settings.back,
+        yaw: Math.atan2(fx, fy),
+        standX: stand.x,
+        standY: stand.y,
+        arrivals,
+        departures: stand.departures,
+        exits,
+      });
     });
     if (seats.length === 0) continue;
     seatCount += seats.length;
@@ -343,7 +417,18 @@ export function prepareTerraces(
     tables.push({ id: spot.id, x: spot.x, y: spot.y, salt, seats, reach });
   }
   const offset = unit(combine(plan.seed, textHash(plan.place)));
-  return { tables, seatCount, offset, secondsPerMinute: plan.secondsPerMinute, settings };
+  return {
+    tables,
+    seatCount,
+    offset,
+    secondsPerMinute: plan.secondsPerMinute,
+    settings,
+    hours: {
+      opens: hours.opens ?? settings.opens,
+      closes: hours.closes ?? settings.closes,
+      keys: hours.keys ?? settings.keys,
+    },
+  };
 }
 
 /** Place et cap à `along` m sur un trajet, écrits dans `out`; `back`: parcouru à l'envers. */
@@ -380,10 +465,80 @@ function follow(route: TerraceRoute, along: number, back: boolean, out: CrowdWal
   out.yaw = Math.atan2(out.fx, out.fy);
 }
 
+function inRect(w: Readonly<CrowdWalker>, r: CrowdRect): boolean {
+  return w.x >= r.minX && w.x <= r.maxX && w.y >= r.minY && w.y <= r.maxY;
+}
+
 /** Écart d'angle le plus court (radians). */
 function angleGap(from: number, to: number): number {
   const d = (to - from) % (2 * Math.PI);
   return d > Math.PI ? d - 2 * Math.PI : d < -Math.PI ? d + 2 * Math.PI : d;
+}
+
+/** Le côté de la chaise le plus loin de qui vient s'y asseoir. */
+function farExit(seat: TerraceSeat, fromX: number, fromY: number): TerraceExit | null {
+  let best: TerraceExit | null = null;
+  let gap = -Infinity;
+  for (const exit of seat.exits) {
+    const d = Math.hypot(exit.x - fromX, exit.y - fromY);
+    if (d > gap + 1e-6) {
+      gap = d;
+      best = exit;
+    }
+  }
+  return best;
+}
+
+/**
+ * Pose d'un client délogé, écrite dans `w`; faux quand il est parti. Il s'écarte comme un
+ * personnage se pose (même demi-vie, `yieldHalfLife`), du côté opposé: les deux corps ne se
+ * rencontrent pas; puis il s'éloigne à pied.
+ */
+function leaverPose(
+  leaver: Leaver,
+  come: TerraceRoute,
+  pick: number,
+  v: number,
+  time: number,
+  plan: TerracePlan,
+  w: CrowdWalker,
+): boolean {
+  if (leaver.gone || time < leaver.since) return false;
+  const s = plan.settings;
+  const since = time - leaver.since;
+  const turning = smooth(since / s.settle);
+  if (leaver.back) {
+    const walked = leaver.along - since * v;
+    if (walked <= 0) return false;
+    follow(come, come.length - walked, true, w);
+    w.yaw = leaver.yaw + angleGap(leaver.yaw, w.yaw) * turning;
+    w.moving = 1;
+    w.sitting = 0;
+    w.along = walked;
+    w.length = come.length;
+    w.corridor = come.corridor;
+    return true;
+  }
+  const exit = leaver.exit;
+  const go = exit?.departures[pick % exit.departures.length];
+  if (exit === null || go === undefined) return false;
+  const hop = s.yieldSeconds / plan.secondsPerMinute;
+  const walked = Math.max(0, (since - hop) * v);
+  if (walked >= go.length) return false;
+  follow(go, walked, true, w);
+  w.yaw = leaver.yaw + angleGap(leaver.yaw, w.yaw) * turning;
+  w.sitting = 0;
+  w.moving = since < hop ? 0 : 0.25 + 0.75 * smooth(walked / s.ease);
+  if (since < hop) {
+    const left = 2 ** ((-since * plan.secondsPerMinute) / s.yieldHalfLife);
+    w.x = exit.x + (leaver.x - exit.x) * left;
+    w.y = exit.y + (leaver.y - exit.y) * left;
+    w.sitting = leaver.sitting * left;
+  }
+  w.along = walked;
+  w.length = go.length;
+  w.corridor = go.corridor;
+  return true;
 }
 
 /**
@@ -398,8 +553,10 @@ export function terraceGuests(
   out: CrowdWalker[],
   first = 0,
   limit = Infinity,
+  yields: SeatYields | null = null,
 ): number {
   const s = plan.settings;
+  const { opens, closes, keys } = plan.hours;
   let count = first;
   let seatBase = 0;
   let rank = 0;
@@ -415,9 +572,13 @@ export function terraceGuests(
       const own = combine(table.salt, n);
       const start = (n + phase) * s.cycle + unit(own) * s.jitter;
       const minute = ((start % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
-      const stay = s.stay.min + unit(mixHash(own + 1)) * (s.stay.max - s.stay.min);
-      const density = densityAt(s.keys, minute);
-      if (minute < s.opens || minute + stay + s.slack > s.closes) continue;
+      // Les derniers venus restent moins: tout le monde est levé à la fermeture.
+      const stay = Math.min(
+        s.stay.min + unit(mixHash(own + 1)) * (s.stay.max - s.stay.min),
+        closes - s.slack - minute,
+      );
+      const density = densityAt(keys, minute);
+      if (minute < opens || stay < s.stay.least) continue;
       if (unit(mixHash(own + 2)) >= density) continue;
       // Une à toutes les places: les heures de presse remplissent les tables.
       const places = table.seats.length;
@@ -441,9 +602,30 @@ export function terraceGuests(
         const come = seat.arrivals[mixHash(own + 5) % seat.arrivals.length];
         const go = seat.departures[mixHash(own + 6) % seat.departures.length];
         if (come === undefined || go === undefined) continue;
-        if (time < sit - come.length / v || time > rise + s.settle + go.length / v) continue;
+        // Négatif: jamais l'identifiant d'un passant de couloir.
+        const id = -2 - (n * plan.seatCount + base + seatIndex);
+        const left = yields?.leavers.get(id);
+        if (
+          left === undefined &&
+          (time < sit - come.length / v || time > rise + s.settle + go.length / v)
+        )
+          continue;
         if (count >= limit) return count;
         const w = (out[count] ??= freshWalker());
+        w.id = id;
+        w.dir = 0;
+        w.lateral = 0;
+        w.speed = speed;
+        w.look = mixHash(guest + 5);
+        if (left !== undefined) {
+          if (!leaverPose(left, come, mixHash(own + 6), v, time, plan, w)) continue;
+          w.low = 0;
+          w.high = 0;
+          const stride = w.along / s.stride + unit(guest);
+          w.cycle = stride - Math.floor(stride);
+          if (inRect(w, rect)) count++;
+          continue;
+        }
         let sitting = 0;
         let walked: number;
         let route = come;
@@ -472,25 +654,37 @@ export function terraceGuests(
           sitting = smooth((t - 0.4) / 0.6);
           walked = route.length;
         }
-        if (w.x < rect.minX || w.x > rect.maxX || w.y < rect.minY || w.y > rect.maxY) continue;
+        const flat = base + seatIndex;
+        if (yields !== null && yields.taken[flat] === 1 && time <= rise + s.settle) {
+          // Sa chaise est prise: à partir d'ici, son départ ne dépend plus que de cet instant.
+          const fromX = yields.fromX[flat] ?? seat.x;
+          const fromY = yields.fromY[flat] ?? seat.y;
+          yields.leavers.set(id, {
+            since: time,
+            back: time < sit,
+            // Déjà assis dessus quand on arrive dans le lieu: le client est parti depuis longtemps.
+            gone: time >= sit && Math.hypot(fromX - seat.x, fromY - seat.y) < s.body,
+            x: w.x,
+            y: w.y,
+            yaw: w.yaw,
+            sitting,
+            along: walked,
+            exit: farExit(seat, fromX, fromY),
+          });
+          if (time >= sit && Math.hypot(fromX - seat.x, fromY - seat.y) < s.body) continue;
+        }
         const onLane = (time < sit ? walked : route.length - walked) < route.lane;
         const side = onLane && sitting === 0 && w.moving === 1 ? s.room : 0;
-        w.lateral = 0;
         w.low = -side;
         w.high = side;
-        // Négatif: jamais l'identifiant d'un passant de couloir.
-        w.id = -2 - (n * plan.seatCount + base + seatIndex);
         w.corridor = route.corridor;
-        w.dir = 0;
         w.along = walked;
         w.length = route.length;
-        w.speed = speed;
         const stride =
           sitting > 0 ? time / s.gesture + unit(guest) : walked / s.stride + unit(guest);
         w.cycle = stride - Math.floor(stride);
         w.sitting = sitting;
-        w.look = mixHash(guest + 5);
-        count++;
+        if (inRect(w, rect)) count++;
       }
     }
   }

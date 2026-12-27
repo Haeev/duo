@@ -12,7 +12,6 @@
  * jamais ailleurs, et se règle par `reglages-immeubles.ts`. Rien d'aléatoire hors d'un tirage à
  * graine fixe: la même texture à chaque fois.
  */
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat } from 'three';
 import {
   CITY_SETTINGS,
   FACADE_LOOKS,
@@ -1027,26 +1026,4 @@ export function paintFacadeAtlas(
     }
   }
   return { data, width, height };
-}
-
-/** La texture de l'atlas, filtrée et mipmappée; l'appelant la libère. */
-export function createFacadeAtlas(signs: readonly string[] = []): DataTexture {
-  const { data, width, height } = paintFacadeAtlas(signs);
-  const texture = new DataTexture(data, width, height, RGBAFormat);
-  texture.minFilter = LinearMipmapLinearFilter;
-  texture.magFilter = LinearFilter;
-  texture.generateMipmaps = true;
-  texture.anisotropy = 4;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-/** Uniformes de l'atlas pour le nuanceur: colonnes, rangées, marge d'une case, part allumée. */
-export function facadeAtlasUniform(): [number, number, number, number] {
-  return [
-    FACADE_ORDER.length,
-    atlasRows(SHOP_KINDS.length),
-    1.5 / CITY_SETTINGS.atlas.cell,
-    CITY_SETTINGS.litShare,
-  ];
 }

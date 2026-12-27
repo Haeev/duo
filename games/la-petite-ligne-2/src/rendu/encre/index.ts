@@ -55,7 +55,7 @@ import {
   MAX_WINDOWS,
   type WindowLight,
 } from './matiere';
-import { createFacadeAtlas, facadeAtlasUniform } from '../lieu/facades-peintes';
+import { createFacadeAtlas, facadeAtlasUniform } from '../lieu/atlas-facades';
 import type { RenderSnapshot } from './mesure';
 import { InkMeter } from './panneau-mesure';
 import { createMotes, type Motes } from './particules';
