@@ -75,6 +75,8 @@ export interface QuestDetailModel {
   readonly hasTarget: boolean;
   /** L'histoire dont c'est un acte (titre et numéro), `null`: suite seule. */
   readonly saga: { readonly title: string; readonly act: number } | null;
+  /** Liste à cocher de l'acte, absente: aucune. */
+  readonly checklist?: QuestLineRead['checklist'];
 }
 
 export interface QuestsModel {
@@ -243,6 +245,7 @@ export function questsModel(
             canFollow: !line.finished,
             hasTarget: line.target !== null,
             saga: line.saga === undefined ? null : { title: line.saga.title, act: line.saga.act },
+            ...(line.checklist === undefined ? {} : { checklist: line.checklist }),
           },
   };
 }
@@ -446,6 +449,21 @@ function reminderNode(r: QuestReminder): HTMLElement {
   );
 }
 
+/** La liste à cocher de l'acte: une ligne par chose à réunir, tamponnée quand elle l'est. */
+function checklistNode(lines: NonNullable<QuestLineRead['checklist']>): HTMLElement {
+  return el(
+    'ul',
+    { class: 'a-cocher' },
+    lines.map((line) =>
+      el('li', { class: `a-cocher__ligne${line.done ? ' a-cocher__ligne--faite' : ''}` }, [
+        el('i', { class: 'a-cocher__case' }),
+        el('span', { text: line.text }),
+        el('span', { class: 'a-cocher__etat', text: line.done ? T.lineDone : T.lineTodo }),
+      ]),
+    ),
+  );
+}
+
 export function createQuestsTab(
   deps: TabDeps,
   lines: (world: ReadonlyWorld, local: PlayerIndex) => readonly QuestLineRead[],
@@ -526,6 +544,7 @@ export function createQuestsTab(
                   text: fill(T.sagaAct, { titre: d.saga.title, n: d.saga.act }),
                 }),
             el('p', { class: 'etape', text: d.step }),
+            d.checklist === undefined ? null : checklistNode(d.checklist),
             d.together && !d.finished
               ? el('p', { class: 'deux-ligne' }, [
                   el('i', { class: 'token' }),

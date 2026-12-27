@@ -57,6 +57,8 @@ export interface QuestLineRead {
    * les suites d'une même histoire en une carte. Absent: suite seule.
    */
   readonly saga?: { readonly id: string; readonly title: string; readonly act: number };
+  /** Liste à cocher de l'acte (les visas à réunir), absente: aucune. */
+  readonly checklist?: readonly { readonly text: string; readonly done: boolean }[];
 }
 
 // ---------- Habitants ----------
@@ -346,6 +348,7 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
           together: entry.steps.some((st) => st.together),
           target,
           ...(entry.saga === undefined ? {} : { saga: entry.saga }),
+          ...(entry.checklist === undefined ? {} : { checklist: entry.checklist }),
         };
       });
     },

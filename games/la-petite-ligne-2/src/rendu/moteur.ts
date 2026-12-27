@@ -123,6 +123,8 @@ import { occlusionSubject } from './occultation';
 import { RENDER_SETTINGS } from './reglages';
 import { TRIP_SETTINGS } from './voyage/reglages';
 import { TripScene } from './voyage/scene';
+import { withClients } from './service/clients';
+import { ServiceLayer } from './service/couche';
 import { SkittlesLayer } from './quilles/couche';
 import type { SkittlesTable } from '../simulation/quilles/table';
 import { laneToWorld } from '../simulation/quilles/index';
@@ -486,6 +488,8 @@ class Engine implements GameRenderer {
   /** Véhicules de voie des joueurs (`lieu/vehicules.ts`), `null` dans un lieu qui n'en a pas. */
   private vehicles: RailVehicleLayer | null = null;
   private skittles: SkittlesLayer | null = null;
+  /** Assiettes d'un service de restaurant: seulement dans un lieu qui en a un. */
+  private service: ServiceLayer | null = null;
   /** Caméra de la partie de quilles: part du glissement (0 à 1), cadrage d'avant et cadrage visé. */
   private skittlesBlend = 0;
   private skittlesSaved: { yaw: number; width: number } | null = null;
@@ -803,6 +807,7 @@ class Engine implements GameRenderer {
     if (this.crowd !== null) this.crowd.mesh.visible = false;
     if (this.vehicles !== null) this.vehicles.root.visible = false;
     if (this.skittles !== null) this.skittles.root.visible = false;
+    if (this.service !== null) this.service.root.visible = false;
     this.table.visible = false;
     this.trip.root.visible = true;
 
@@ -1063,6 +1068,8 @@ class Engine implements GameRenderer {
     this.vehicles = null;
     this.skittles?.dispose();
     this.skittles = null;
+    this.service?.dispose();
+    this.service = null;
     this.smoke?.dispose();
     this.smoke = null;
     this.slates?.dispose();
@@ -1190,6 +1197,10 @@ class Engine implements GameRenderer {
         this.smoke.setEnabled(this.smokeOn);
         this.scene.add(this.smoke.mesh);
       }
+    }
+    if (Object.keys(place.services).length > 0) {
+      this.service = new ServiceLayer(content, this.standInMaterial, this.ink !== null);
+      this.scene.add(this.service.root);
     }
     if (SkittlesLayer.wanted(place)) {
       this.skittles = new SkittlesLayer(
@@ -1333,6 +1344,8 @@ class Engine implements GameRenderer {
         this.vehicles = null;
         this.skittles?.dispose();
         this.skittles = null;
+        this.service?.dispose();
+        this.service = null;
         this.smoke?.dispose();
         this.smoke = null;
         this.slates?.dispose();
@@ -1460,13 +1473,14 @@ class Engine implements GameRenderer {
     this.characters.update({
       dt,
       world,
-      place: state,
+      place: this.service === null ? state : withClients(view.content, world, state, local),
       cameraYaw: this.rig.yawAngle(),
       visibleAt: this.visibleAt,
       hidden: imposed?.hidePlayers ?? this.hidden,
       ground: (this.tiled?.relief ?? null) === null ? null : this.groundAt,
       ...(this.vehicles === null ? {} : { riders: this.vehicles.riders }),
     });
+    this.service?.update(world, local, (index) => this.characters.playerPosition(index));
     this.gestureFx.update(dt, world, this.gestureStage);
     this.street.update(dt, world, this.streetStage);
     this.signs.update(world, this.signStage);
@@ -1890,6 +1904,8 @@ class Engine implements GameRenderer {
     this.vehicles = null;
     this.skittles?.dispose();
     this.skittles = null;
+    this.service?.dispose();
+    this.service = null;
     this.smoke?.dispose();
     this.smoke = null;
     this.slates?.dispose();

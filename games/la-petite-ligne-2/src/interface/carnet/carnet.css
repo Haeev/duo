@@ -380,6 +380,49 @@
   height: 1rem;
 }
 
+/* Liste à cocher d'un acte (les quatre visas du badge). */
+.lpl-ui .a-cocher {
+  display: grid;
+  gap: 0.375rem;
+  width: 24rem;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lpl-ui .a-cocher__ligne {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr auto;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0.625rem;
+  border: 0.125rem dashed var(--line);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 650;
+  text-align: left;
+}
+.lpl-ui .a-cocher__ligne--faite {
+  border-style: solid;
+  background: var(--soft-green);
+}
+.lpl-ui .a-cocher__case {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 0.125rem solid var(--ink);
+}
+.lpl-ui .a-cocher__ligne--faite .a-cocher__case {
+  background: var(--accent);
+}
+.lpl-ui .a-cocher__etat {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+.lpl-ui .a-cocher__ligne--faite .a-cocher__etat {
+  color: var(--ink);
+  font-weight: 800;
+}
+
 /* Habitants */
 .lpl-ui .portraits {
   display: grid;

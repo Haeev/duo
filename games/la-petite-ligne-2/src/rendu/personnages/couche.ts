@@ -80,6 +80,7 @@ import { heldToolFor, type HeldTool, type HeldToolLibrary, loadHeldTools } from 
 import { ActivityWatch, GestureIndex } from './activites';
 import type { GestureDef } from '../../donnees/schemas/geste';
 import { villagerView } from '../../simulation/habitants/lecture';
+import { clientLook } from '../service/clients';
 import { lookRevealed } from '../../simulation/regles/apparence';
 
 interface Shared {
@@ -603,18 +604,21 @@ export class AssembledCharacters implements CharacterLayer {
     id: string,
     library: CharacterLibrary,
   ): { ref: unknown; look: () => Look } {
-    const def = this.view.content.places[placeId]?.villagers.find((v) => v.id === id);
+    const guest = clientLook(this.view.content, placeId, id);
+    // Un client de restaurant: sa fiche, sinon une apparence tirée de son type.
+    const def = guest ?? this.view.content.places[placeId]?.villagers.find((v) => v.id === id);
+    const seed = guest?.kind ?? id;
     if (def?.look !== null && def?.look !== undefined) {
       const look = def.look;
       return { ref: look, look: () => look };
     }
     return {
-      ref: id,
+      ref: seed,
       look: () => {
-        let look = this.composed.get(id);
+        let look = this.composed.get(seed);
         if (look === undefined) {
-          look = composeLook(id, library.catalogue, {}, this.settings);
-          this.composed.set(id, look);
+          look = composeLook(seed, library.catalogue, {}, this.settings);
+          this.composed.set(seed, look);
         }
         return look;
       },
@@ -1093,7 +1097,8 @@ export class AssembledCharacters implements CharacterLayer {
         this.hold(figure, STILL, null);
         continue;
       }
-      const seated = life?.pose === 'sit' && seatId !== null;
+      // Un client n'a que l'état donné par le rendu (`service/clients.ts`), pas de planning.
+      const seated = (life?.pose ?? state.life?.pose) === 'sit' && seatId !== null;
       const posture: Posture = seated
         ? { kind: 'sit' }
         : standingPosture(state.body.speed, life?.gesture ?? null, this.settings);

@@ -32,6 +32,9 @@ export const CARNET_TEXTS = {
     followKeys: 'suivre',
     doneStep: 'Tout est dit. Merci pour ton aide.',
     place: 'Où',
+    /** Liste à cocher d'un acte (les visas). */
+    lineDone: 'Visé',
+    lineTodo: 'À obtenir',
   },
   villagers: {
     unknown: 'Pas encore rencontré·e',

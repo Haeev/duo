@@ -1,0 +1,599 @@
+/**
+ * Écran d'un service de restaurant (Midi pile, hautefonte/02 section 3). Il ne lit que
+ * `serviceView`: ce que le poste de ce joueur a le droit de voir. À la salle, les vignettes, les
+ * humeurs au-dessus des tables et les numéros du passe-plat; à la cuisine, les tickets au mot près,
+ * les feux, les assiettes. L'autre côté de la cloison est voilé: on se parle.
+ *
+ * Le geste de cuisine naît de l'état (`work` et sa graine), jamais d'un événement: un joueur qui
+ * revient après une coupure retrouve le sien.
+ */
+import type { Content } from '../../donnees/charger';
+import type { PlayerIndex } from '../../donnees/schemas/communs';
+import type { Post, ServiceDef } from '../../donnees/schemas/service';
+import type { ReadonlyWorld } from '../../etat/monde';
+import { assistFactor } from '../../simulation/aide/index';
+import { modifiersOf } from '../../simulation/besoins/jauges';
+import { createMinigame, windowScaleOf, type Minigame } from '../../simulation/cuisine/minijeu';
+import type { Intent } from '../../simulation/noyau/entrees';
+import type { GameEvent } from '../../simulation/noyau/evenements';
+import {
+  serviceOf,
+  serviceView,
+  type CuisineView,
+  type SalleView,
+  type ServiceView,
+} from '../../simulation/service/lecture';
+import { dishGesture, MISE, ticketText } from '../../simulation/service/plats';
+import { formatEuros } from '../../simulation/sac/argent';
+import { cookPicto, gaugeHtml } from '../cuisine/jauge';
+import { el, setText, show, toggle } from '../dom';
+import type { ProjectToScreen } from '../hud';
+import { fill } from '../textes';
+import { isBack, type KeysOf } from '../touches';
+import { SERVICE_TEXTS as T } from './textes';
+import './service.css';
+
+export interface ServiceScreenOptions {
+  readonly layer: HTMLElement;
+  readonly content: Content;
+  readonly world: () => ReadonlyWorld | null;
+  readonly local: () => PlayerIndex | null;
+  readonly send: (intent: Intent) => void;
+  readonly keyLabel: (code: string) => string;
+  readonly keysOf?: KeysOf;
+  readonly keyTarget: Pick<Window, 'addEventListener' | 'removeEventListener'>;
+  readonly projectToScreen?: ProjectToScreen;
+  /** Vrai pendant une scène ou un dialogue. */
+  readonly busy?: () => boolean;
+  readonly calm?: () => boolean;
+  readonly onCue?: (cue: string) => void;
+}
+
+export interface ServiceScreen {
+  frame(dtMs: number): void;
+  onEvent(event: GameEvent): void;
+  /** Le geste de cuisine ou la carte de fin a le clavier. */
+  isOpen(): boolean;
+  /** Un poste est tenu: la barre d'outils et la météo s'effacent. */
+  active(): boolean;
+  dispose(): void;
+}
+
+type Ended = Extract<GameEvent, { type: 'service_ended' }>;
+
+/** Durées d'affichage (s) et hauteurs des étiquettes du monde (m). */
+const SHOUT_S = 3.5;
+const NOTE_S = 3;
+const BRIEF_S = 9;
+const END_GUARD_S = 0.6;
+const HEIGHT = { client: 1.9, table: 1.05, pass: 1.15, fire: 1.25, veil: 1.3 } as const;
+
+/** Bas de l'en-tête et de sa consigne, plus la hauteur d'une bulle (px de l'interface). */
+const UNDER_HEAD = 200;
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+function escape(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+}
+
+function setHtml(node: HTMLElement, html: string): void {
+  if (node.dataset.html === html) return;
+  node.dataset.html = html;
+  node.innerHTML = html;
+}
+
+/** Enveloppe convexe de points de l'écran (le voile de l'autre côté de la cloison). */
+export function hull(points: readonly { x: number; y: number }[]): { x: number; y: number }[] {
+  const sorted = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const half = (list: readonly { x: number; y: number }[]): { x: number; y: number }[] => {
+    const out: { x: number; y: number }[] = [];
+    for (const p of list) {
+      for (;;) {
+        const a = out.at(-2);
+        const b = out.at(-1);
+        if (a === undefined || b === undefined) break;
+        if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) > 0) break;
+        out.pop();
+      }
+      out.push(p);
+    }
+    out.pop();
+    return out;
+  };
+  return [...half(sorted), ...half([...sorted].reverse())];
+}
+
+type Project = (x: number, y: number, h: number) => { x: number; y: number } | null;
+
+/**
+ * Prolonge la projection hors de l'écran (elle y rend `null`, or les bouts d'une pièce y sont
+ * souvent): caméra orthographique, donc trois pas d'un mètre pris près du joueur suffisent.
+ */
+export function extend(
+  project: Project,
+  x: number,
+  y: number,
+): ((x: number, y: number, h: number) => { x: number; y: number }) | null {
+  const o = project(x, y, 0);
+  const right = project(x + 1, y, 0);
+  const down = project(x, y + 1, 0);
+  const up = project(x, y, 1);
+  if (o === null || right === null || down === null || up === null) return null;
+  const along = (axis: 'x' | 'y', px: number, py: number, h: number): number =>
+    o[axis] +
+    (px - x) * (right[axis] - o[axis]) +
+    (py - y) * (down[axis] - o[axis]) +
+    h * (up[axis] - o[axis]);
+  return (px, py, h) => ({ x: along('x', px, py, h), y: along('y', px, py, h) });
+}
+
+export function createServiceScreen(options: ServiceScreenOptions): ServiceScreen {
+  const { content, send, keyLabel } = options;
+  const root = el('div', { class: 'lpl-service' });
+  root.hidden = true;
+  options.layer.append(root);
+  const veil = document.createElementNS(SVG, 'svg');
+  veil.setAttribute('class', 'lpl-service__voile');
+  const shape = document.createElementNS(SVG, 'path');
+  veil.append(shape);
+  const veilText = el('div', { class: 'lpl-service__voile-mot' });
+  const tags = el('div', { class: 'lpl-service__monde' });
+  const head = el('div', { class: 'lpl-service__tete' });
+  const side = el('div', { class: 'lpl-service__cote' });
+  const foot = el('div', { class: 'lpl-service__pied' });
+  const hand = el('div', { class: 'lpl-service__main' });
+  const banner = el('div', { class: 'lpl-service__bandeau' });
+  const shout = el('div', { class: 'lpl-service__cri' });
+  const note = el('div', { class: 'lpl-service__note' });
+  const desk = el('div', { class: 'lpl-service__geste' });
+  root.append(veil, veilText, tags, head, side, foot, hand, banner, shout, note, desk);
+  const card = el('div', { class: 'lpl-service__fin' });
+  card.hidden = true;
+  options.layer.append(card);
+
+  let shoutLeft = 0;
+  let noteLeft = 0;
+  let briefLeft = 0;
+  let briefFor: Post | null = null;
+  let game: { readonly key: string; readonly title: string; readonly play: Minigame } | null = null;
+  let ended: { readonly event: Ended; age: number } | null = null;
+  let showing = false;
+
+  /** Une scène ou un dialogue se joue: le compte des pourboires attend son tour. */
+  const waiting = (): boolean => options.busy?.() ?? false;
+  const nameOf = (player: PlayerIndex): string => options.world()?.players[player].name ?? '';
+
+  function say(node: HTMLElement, html: string): void {
+    setHtml(node, html);
+    show(node, html !== '');
+  }
+
+  function tell(text: string): void {
+    say(note, escape(text));
+    noteLeft = NOTE_S;
+  }
+
+  // ---------- Geste de cuisine
+
+  function windowScale(world: ReadonlyWorld, me: PlayerIndex): number {
+    const needs = modifiersOf(content, world, me).minigame;
+    return windowScaleOf(needs, assistFactor(world, me), options.calm?.() ?? false);
+  }
+
+  /** Suit le travail de ce joueur dans l'état: le mini-jeu s'ouvre et se ferme avec lui. */
+  function syncGame(world: ReadonlyWorld, me: PlayerIndex): void {
+    const state = serviceOf({ content, world })?.state;
+    const work = state?.work[me];
+    if (state === undefined || work?.kind !== 'gesture') {
+      game = null;
+      return;
+    }
+    const key = `${String(work.ticket)}:${String(work.since)}`;
+    if (game?.key === key) return;
+    const ticket = state.tickets.find((t) => t.id === work.ticket);
+    const recipe = ticket === undefined ? undefined : content.recipes[ticket.dish];
+    game = {
+      key,
+      title:
+        ticket === undefined || recipe === undefined
+          ? T.mise
+          : `${String(ticket.id)}. ${ticketText(recipe, ticket.plain)}`,
+      play: createMinigame({
+        steps: [recipe === undefined ? MISE : dishGesture(recipe)],
+        seed: work.seed,
+        windowScale: windowScale(world, me),
+      }),
+    };
+  }
+
+  function drawGame(): void {
+    if (game === null || game.play.view().finished) {
+      say(desk, '');
+      return;
+    }
+    const v = game.play.view();
+    say(
+      desk,
+      `<div class="lpl-cook-desk"><p class="lpl-service__plat">${escape(game.title)}</p><div class="lpl-cook-stage">${cookPicto(v.kind, 'big now')}</div>${gaugeHtml(game.play, keyLabel)}<p class="lpl-service__retour"><kbd>${keyLabel(options.keysOf?.('back')[0] ?? 'Backspace')}</kbd> ${T.cancel}</p></div>`,
+    );
+  }
+
+  // ---------- Étiquettes du monde
+
+  function objectAt(id: string): { x: number; y: number } | null {
+    const place = content.places[options.world()?.common.place ?? ''];
+    return place?.map.objects.find((o) => o.id === id) ?? null;
+  }
+
+  function project(x: number, y: number, h: number): { x: number; y: number } | null {
+    const at = options.projectToScreen?.(x, y, h) ?? null;
+    if (at === null) return null;
+    const zoom = Number(options.layer.style.zoom) || 1;
+    return { x: at.x / zoom, y: at.y / zoom };
+  }
+
+  function tag(object: string, height: number, cls: string, html: string, dy = 0): string {
+    const o = objectAt(object);
+    const at = o === null ? null : project(o.x, o.y + dy, height);
+    if (at === null) return '';
+    // Client assis au fond: sa bulle passerait sous l'en-tête, elle se met à côté de lui.
+    const aside = cls.startsWith('client') && at.y < UNDER_HEAD;
+    return `<div class="lpl-service__etiquette ${cls}${aside ? ' a-cote' : ''}" style="left:${at.x.toFixed(0)}px;top:${(aside ? UNDER_HEAD : at.y).toFixed(0)}px">${html}</div>`;
+  }
+
+  function salleTags(view: SalleView, def: ServiceDef): string {
+    let html = '';
+    for (const t of view.tables) {
+      const seat = def.room.tables[t.number - 1]?.seat ?? t.object;
+      const c = t.client;
+      const number = `<b>${String(t.number)}</b>`;
+      if (c === null) {
+        const word = t.state === 'dirty' ? T.over.dirty : t.state === 'bare' ? T.over.bare : '';
+        html += tag(t.object, HEIGHT.table, `table ${t.state}`, number + escape(word));
+        continue;
+      }
+      html += tag(t.object, HEIGHT.table, 'table taken', number);
+      const word =
+        c.state === 'calling'
+          ? c.mood === 'calm'
+            ? T.over.calling
+            : T.mood[c.mood]
+          : c.state === 'waiting'
+            ? T.mood[c.mood]
+            : c.state === 'eating'
+              ? T.over.eating
+              : '';
+      const says = c.says === null ? '' : `<span>${escape(c.says)}</span>`;
+      if (word !== '' || says !== '')
+        html += tag(
+          seat,
+          HEIGHT.client,
+          `client ${c.state} ${c.mood}`,
+          `${word === '' ? '' : `<em>${escape(word)}</em>`}${says}`,
+        );
+    }
+    return html + passTags(view, def);
+  }
+
+  function passTags(view: ServiceView, def: ServiceDef): string {
+    if (view.pass.length === 0) return '';
+    return tag(
+      def.room.pass,
+      HEIGHT.pass,
+      'passe',
+      view.pass.map((n) => `<b>${String(n)}</b>`).join(''),
+    );
+  }
+
+  function cuisineTags(view: CuisineView, def: ServiceDef): string {
+    let html = '';
+    for (const t of view.tickets) {
+      if (t.state !== 'cooking' || t.station === null) continue;
+      const done = t.cooked >= 1;
+      html += tag(
+        t.station,
+        HEIGHT.fire,
+        `feu${done ? ' pret' : ''}${t.over ? ' brule' : ''}`,
+        `<b>${String(t.number)}</b><i style="--part:${(t.cooked * 100).toFixed(0)}%"></i>`,
+      );
+    }
+    return html + passTags(view, def);
+  }
+
+  /** Voile posé sur l'autre pièce: on n'en voit rien, on s'en parle. */
+  function drawVeil(view: ServiceView, def: ServiceDef, world: ReadonlyWorld): void {
+    const place = content.places[world.common.place];
+    const pass = objectAt(def.room.pass);
+    const interior = place?.interiors.find((i) => i.id === def.interior);
+    let path = '';
+    let middle: { x: number; y: number } | null = null;
+    if (pass !== null && interior !== undefined) {
+      const { x, y } = interior.at;
+      // Vu de la salle, le passe-plat reste découvert: c'est là qu'elle vient chercher.
+      const wall = pass.x + (view.post === 'salle' ? 0.75 : -0.75);
+      const [x0, x1] = view.post === 'salle' ? [wall, x + interior.width] : [x, wall];
+      const y1 = y + interior.height;
+      const me = world.players[view.partner === 0 ? 1 : 0];
+      const at = extend(project, me.body.x, me.body.y);
+      const corners =
+        at === null
+          ? []
+          : [
+              at(x0, y, 0),
+              at(x1, y, 0),
+              at(x0, y1, 0),
+              at(x1, y1, 0),
+              at(x0, y, HEIGHT.veil),
+              at(x1, y, HEIGHT.veil),
+            ];
+      if (corners.length >= 3) {
+        path = `M${hull(corners)
+          .map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+          .join('L')}Z`;
+        middle = project(view.post === 'salle' ? wall + 2.5 : wall - 2.5, pass.y + 2, 0.6);
+      }
+    }
+    if (shape.getAttribute('d') !== path) shape.setAttribute('d', path);
+    show(veilText, middle !== null);
+    if (middle === null) return;
+    setText(veilText, fill(T.hidden[view.post], { nom: nameOf(view.partner) }));
+    veilText.style.left = `${middle.x.toFixed(0)}px`;
+    veilText.style.top = `${middle.y.toFixed(0)}px`;
+  }
+
+  // ---------- Panneaux
+
+  function headHtml(view: ServiceView): string {
+    const left = Math.ceil(view.secondsLeft);
+    const time = `${String(Math.floor(left / 60))}:${String(left % 60).padStart(2, '0')}`;
+    const tail =
+      view.post === 'salle'
+        ? `<span>${view.served === 1 ? T.servedOne : fill(T.served, { n: view.served })}</span><span class="sous">${formatEuros(view.tips)}</span>`
+        : `<span>${T.plates} <b>${String(view.plates.clean)}</b></span><span>${T.dirty} <b>${String(view.plates.dirty)}</b></span><span>${T.garnishes} <b>${String(view.garnishes)}</b></span>`;
+    return `<b class="poste">${T.posts[view.post]}</b><i class="temps" style="--part:${(view.progress * 100).toFixed(1)}%"></i><span>${time}</span>${tail}`;
+  }
+
+  function sideHtml(view: ServiceView): string {
+    if (view.post === 'salle') {
+      const orders = view.tables.flatMap((t) =>
+        t.client?.state === 'waiting' ? [{ ...t.client, n: t.number }] : [],
+      );
+      const rows = orders.map(
+        (o) =>
+          `<li class="${o.mood}"><small>${fill(T.table, { n: o.n })}</small><span>${escape(o.order ?? '')}</span></li>`,
+      );
+      return `<h3>${T.orders}</h3><ul>${rows.length === 0 ? `<li class="rien">${T.noOrder}</li>` : rows.join('')}</ul>`;
+    }
+    const rows = view.tickets.map((t) => {
+      const state =
+        t.state === 'todo'
+          ? T.state.todo[t.at]
+          : t.state === 'cooking'
+            ? t.over
+              ? T.state.over
+              : t.cooked >= 1
+                ? T.state.ready
+                : T.state.cooking
+            : t.state === 'plated'
+              ? T.state.plated
+              : T.state.gesture;
+      const hot = t.state === 'cooking' && t.cooked >= 1;
+      return `<li class="ticket ${t.state}${hot ? ' pret' : ''}"><b>${String(t.number)}</b><span>${escape(t.text)}</span><small>${state}</small></li>`;
+    });
+    return `<h3>${T.tickets}</h3><ul>${rows.length === 0 ? `<li class="rien">${T.noTicket}</li>` : rows.join('')}</ul>`;
+  }
+
+  function footHtml(view: ServiceView): string {
+    const pass =
+      view.pass.length === 0
+        ? `<em>${T.passEmpty}</em>`
+        : view.pass.map((n) => `<b>${String(n)}</b>`).join('');
+    const door =
+      view.post === 'salle' && view.door > 0
+        ? `<p>${view.door === 1 ? T.door.one : fill(T.door.many, { n: view.door })}</p>`
+        : '';
+    return `<p class="passe">${T.pass} ${pass}</p>${door}`;
+  }
+
+  function handHtml(view: ServiceView): string {
+    if (view.carry === null) return '';
+    const what =
+      view.carry.what === 'plate' ? fill(T.carryPlate, { n: view.carry.ticket }) : T.carryDirty;
+    let more = '';
+    if (view.post === 'cuisine') {
+      const t = view.tickets.find((x) => x.number === view.carry?.ticket);
+      if (t !== undefined)
+        more = `<span>${escape(t.text)}</span>${t.garnished ? `<span class="fait">${escape(fill(T.withGarnish, { garniture: t.garnish }))}</span>` : ''}`;
+    }
+    return `<b>${what}</b>${more}<span class="touche"><kbd>${keyLabel(options.keysOf?.('stow')[0] ?? 'KeyX')}</kbd> ${T.drop}</span>`;
+  }
+
+  function bannerHtml(view: ServiceView): string {
+    if (view.swap !== null) {
+      const s = Math.ceil(view.swap.seconds);
+      const text = view.swap.mine ? T.swap.mine : T.swap.theirs;
+      return `<b class="echange">${escape(fill(text, { nom: nameOf(view.partner), s }))}</b>`;
+    }
+    if (briefLeft > 0) return escape(T.brief[view.post]);
+    return view.swapDue ? `<b>${T.swap.due}</b>` : '';
+  }
+
+  /** Avant l'ouverture: à qui manque le tablier. */
+  function gatheringHtml(world: ReadonlyWorld, me: PlayerIndex): string {
+    const state = serviceOf({ content, world })?.state;
+    if (state?.phase !== 'gathering') return '';
+    const other: PlayerIndex = me === 0 ? 1 : 0;
+    const mine = state.posts[me];
+    const theirs = state.posts[other];
+    if (mine !== null)
+      return `<b>${T.mine[mine]}</b> ${escape(fill(T.waiting[mine === 'salle' ? 'cuisine' : 'salle'], { nom: nameOf(other) }))}`;
+    return theirs === null
+      ? ''
+      : `<b>${escape(fill(T.offered[theirs], { nom: nameOf(other) }))}</b>`;
+  }
+
+  function endHtml(event: Ended, me: PlayerIndex): string {
+    const e = T.end;
+    return `<h2>${event.finished ? e.title : e.stopped}</h2>
+      <p>${fill(e.served, { n: event.served, max: event.expected })}</p>
+      ${event.lost > 0 ? `<p>${fill(e.lost, { n: event.lost })}</p>` : ''}
+      <p class="sous">${e.tips} <b>${formatEuros(event.tips)}</b></p>
+      ${event.bonus > 0 ? `<p><small>${fill(e.bonus, { sous: formatEuros(event.bonus) })}</small></p>` : ''}
+      <p>${e.share} <b>${formatEuros(event.shares[me])}</b></p>
+      ${event.record ? `<p class="record">${e.record}</p>` : ''}
+      <p class="touche"><kbd>${keyLabel('Space')}</kbd> ${e.close}</p>`;
+  }
+
+  // ---------- Clavier et événements
+
+  function onKey(raw: Event, down: boolean): void {
+    if (!(raw instanceof KeyboardEvent)) return;
+    if (ended !== null && !waiting()) {
+      raw.preventDefault();
+      if (
+        down &&
+        !raw.repeat &&
+        ended.age > END_GUARD_S &&
+        (raw.code === 'Space' || raw.code === 'Enter' || isBack(raw.code, options.keysOf))
+      )
+        ended = null;
+      return;
+    }
+    if (game !== null) {
+      raw.preventDefault();
+      if (raw.repeat) return;
+      if (down && isBack(raw.code, options.keysOf)) {
+        send({ type: 'service_gesture_cancel' });
+        return;
+      }
+      game.play.key(raw.code, down);
+      return;
+    }
+    const drop = options.keysOf?.('stow') ?? ['KeyX'];
+    const me = options.local();
+    const world = options.world();
+    if (!down || raw.repeat || !drop.includes(raw.code) || me === null || world === null) return;
+    if ((serviceView({ content, world }, me)?.carry ?? null) !== null)
+      send({ type: 'service_drop' });
+  }
+  const onDown = (e: Event): void => {
+    onKey(e, true);
+  };
+  const onUp = (e: Event): void => {
+    onKey(e, false);
+  };
+  options.keyTarget.addEventListener('keydown', onDown);
+  options.keyTarget.addEventListener('keyup', onUp);
+
+  function onEvent(event: GameEvent): void {
+    const me = options.local();
+    const world = options.world();
+    if (me === null || world === null) return;
+    if (event.type === 'service_ended') {
+      ended = { event, age: 0 };
+      game = null;
+      options.onCue?.('choix');
+      return;
+    }
+    if (event.type === 'service_shout') {
+      const def = content.places[world.common.place]?.services[event.service];
+      const lines = def?.lines[event.moment];
+      const text = typeof lines === 'string' ? lines : lines?.[event.line];
+      const keeper = content.places[world.common.place]?.villagers.find(
+        (v) => v.id === def?.keeper,
+      );
+      if (text === undefined) return;
+      say(shout, `<b>${escape(keeper?.name.split(' ')[0] ?? '')}</b> ${escape(text)}`);
+      shoutLeft = SHOUT_S;
+      return;
+    }
+    if (event.type === 'service_swap') {
+      const post = serviceOf({ content, world })?.state.posts[me];
+      if (event.what === 'cancelled') tell(T.swap.cancelled);
+      else if (event.what === 'done') {
+        // Chez l'invité, l'état de l'échange arrive un peu après l'événement: le poste se dit à
+        // l'image, quand il a vraiment changé (`frame`).
+        briefFor = post ?? null;
+      }
+      return;
+    }
+    const post = serviceView({ content, world }, me)?.post;
+    if (post === undefined) return;
+    if (event.type === 'service_served') {
+      const words = T.verdicts[event.verdict][post];
+      tell(fill(words, { n: event.ticket, sous: formatEuros(event.tip) }));
+    } else if (event.type === 'service_wrong' && post === 'salle') tell(T.wrong);
+    else if (event.type === 'service_client' && post === 'salle' && event.what === 'lost')
+      tell(fill(T.lost, { n: event.table }));
+  }
+
+  return {
+    onEvent,
+    isOpen() {
+      return game !== null || (ended !== null && !waiting());
+    },
+    active() {
+      return showing;
+    },
+    frame(dtMs) {
+      const dt = dtMs / 1000;
+      const world = options.world();
+      const me = options.local();
+      if (world === null || me === null) return;
+      const closing = ended !== null && !waiting();
+      if (ended !== null && closing) {
+        ended.age += dt;
+        setHtml(card, endHtml(ended.event, me));
+      }
+      show(card, closing);
+      shoutLeft -= dt;
+      noteLeft -= dt;
+      briefLeft -= dt;
+      if (shoutLeft <= 0) say(shout, '');
+      if (noteLeft <= 0) say(note, '');
+      const look = { content, world };
+      const view = serviceView(look, me);
+      const def = serviceOf(look)?.def;
+      const gathering = gatheringHtml(world, me);
+      showing = view !== null;
+      show(root, view !== null || gathering !== '' || shoutLeft > 0);
+      toggle(root, 'lpl-service--ouvert', view !== null);
+      if (view === null || def === undefined) {
+        game = null;
+        briefFor = null;
+        for (const node of [tags, head, side, foot, hand, desk]) say(node, '');
+        shape.setAttribute('d', '');
+        show(veilText, false);
+        say(banner, gathering);
+        return;
+      }
+      if (briefFor !== view.post) {
+        // Nouveau poste: dire ce qu'il voit.
+        if (briefFor !== null) tell(fill(T.swap.done, { poste: T.posts[view.post].toLowerCase() }));
+        briefFor = view.post;
+        briefLeft = BRIEF_S;
+      }
+      syncGame(world, me);
+      if (game !== null) {
+        const grade = game.play.update(dt);
+        if (grade !== null) send({ type: 'service_gesture', grade });
+      }
+      drawVeil(view, def, world);
+      setHtml(tags, view.post === 'salle' ? salleTags(view, def) : cuisineTags(view, def));
+      show(tags, true);
+      say(head, headHtml(view));
+      say(side, sideHtml(view));
+      say(foot, footHtml(view));
+      say(hand, handHtml(view));
+      say(banner, bannerHtml(view));
+      drawGame();
+    },
+    dispose() {
+      options.keyTarget.removeEventListener('keydown', onDown);
+      options.keyTarget.removeEventListener('keyup', onUp);
+      root.remove();
+      card.remove();
+    },
+  };
+}

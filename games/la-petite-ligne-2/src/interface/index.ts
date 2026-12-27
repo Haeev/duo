@@ -47,6 +47,7 @@ import { createDecisionBanner } from './rappel-decision';
 import { createAgendaHud } from './annonce';
 import { fitScale, promptModel } from './modeles';
 import { createFishingOverlay } from './peche/index';
+import { createServiceScreen } from './service/index';
 import { createSkittlesOverlay, type SkittlesInput } from './quilles/index';
 import type { SkittlesTable } from '../simulation/quilles/table';
 import { createStage, type StageSoundPort } from './musique/index';
@@ -708,6 +709,16 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'wait_ended':
       case 'browse_opened':
       case 'wish_noted':
+      case 'service_apron':
+      case 'service_client':
+      case 'service_ended':
+      case 'service_opened':
+      case 'service_ready':
+      case 'service_served':
+      case 'service_shout':
+      case 'service_swap':
+      case 'service_ticket':
+      case 'service_wrong':
         break;
     }
   }
@@ -844,8 +855,23 @@ export function createInterface(options: InterfaceOptions): GameInterface {
             : { projectToScreen: options.projectToScreen }),
           onCue: (cue: string) => options.onCue?.(cue),
         });
+  // Service de restaurant (Midi pile): ce que le poste de ce joueur a le droit de voir.
+  const service = createServiceScreen({
+    layer,
+    content: view.content,
+    world: view.world,
+    local,
+    send,
+    keyLabel,
+    keyTarget: screenKeys,
+    ...(keysOf === undefined ? {} : { keysOf }),
+    ...(options.projectToScreen === undefined ? {} : { projectToScreen: options.projectToScreen }),
+    busy: () => sceneLine.inScene() || dialogue.isOpen(),
+    onCue: (cue: string) => options.onCue?.(cue),
+  });
   const offEvents = view.onEvent((event) => {
     fishing.onEvent(event);
+    service.onEvent(event);
     options.skittles?.table.onEvent(event);
     skittles?.onEvent(event);
     onEvent(event);
@@ -864,7 +890,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       if (!raw.repeat && chapterEnd.key(raw.code, now)) raw.preventDefault();
       return;
     }
-    if (kitchen.isOpen() || coop.isOpen() || stage.isOpen()) return;
+    if (kitchen.isOpen() || coop.isOpen() || stage.isOpen() || service.isOpen()) return;
     // Les quilles lisent leurs touches par les actions du manifeste: rien d'autre ne s'ouvre.
     if (skittles?.capturing() === true) return;
     if (raw.repeat && (raw.code === 'Space' || raw.code === 'Enter')) return;
@@ -908,6 +934,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     notebook.isOpen() ||
     kitchen.isOpen() ||
     stage.isOpen() ||
+    service.isOpen() ||
     coop.isOpen() ||
     chapterEnd.isOpen();
 
@@ -954,6 +981,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       dialogueScreens.frame();
       fishing.frame(dtMs / 1000);
       skittles?.frame(dtMs / 1000);
+      service.frame(dtMs);
       dialogue.sync(
         talkView(view.content, world, me),
         now,
@@ -988,6 +1016,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         dialogue.isOpen() ||
         shopOpen ||
         stage.isOpen() ||
+        service.isOpen() ||
         skittles?.capturing() === true;
       // Pendant une scène (hors attente) ou un geste de scène, la touche d'action sert à la
       // scène: pas de bulle d'action.
@@ -1015,7 +1044,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       agenda.frame(
         now,
         world,
-        notebook.isOpen() || shopOpen || editor.isOpen() || chapterEnd.isOpen(),
+        notebook.isOpen() || shopOpen || editor.isOpen() || chapterEnd.isOpen() || service.active(),
         now < glanceUntil,
       );
       if (runHint.frame(dtMs / 1000, world, me, menu || sceneLine.inScene()))
@@ -1023,6 +1052,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       layer.classList.toggle('lpl-ui--menu', notebook.isOpen() || shopOpen);
       layer.classList.toggle('lpl-ui--scene', sceneLine.inScene());
       layer.classList.toggle('lpl-ui--deco', deco.isOpen());
+      layer.classList.toggle('lpl-ui--service', service.active());
     },
     capturing() {
       return (
@@ -1039,6 +1069,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         deco.isOpen() ||
         fishing.capturing() ||
         skittles?.capturing() === true ||
+        service.isOpen() ||
         coop.isOpen() ||
         chapterEnd.isOpen() ||
         sceneLine.capturing() ||
@@ -1065,6 +1096,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       offEvents();
       fishing.dispose();
       skittles?.dispose();
+      service.dispose();
       keyTarget.removeEventListener('keydown', onKey);
       hud.dispose();
       vehicleGauge.dispose();
