@@ -142,7 +142,7 @@ describe('terrasses: les clients', () => {
     let sat = 0;
     let walking = 0;
     for (let day = 1; day <= 3; day++)
-      for (let minutes = 400; minutes < 1440; minutes += 2.9) {
+      for (let minutes = 400; minutes < 1440; minutes += 1.7) {
         const guests = at(plan, day, minutes);
         expect(new Set(guests.map((w) => w.id)).size).toBe(guests.length);
         const still = guests.filter((w) => (w.sitting ?? 0) > 0);
@@ -166,7 +166,7 @@ describe('terrasses: les clients', () => {
           }
         }
       }
-    expect(sat).toBeGreaterThan(500);
+    expect(sat).toBeGreaterThan(1000);
     expect(walking).toBeGreaterThan(100);
   });
 
