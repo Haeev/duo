@@ -1050,7 +1050,7 @@
         },
         {
           "id": "belvedere",
-          "objective": "Tire le verrou de l'escalier de service et monte au belvédère de l'Éperon.",
+          "objective": "Prends l'escalier de la deuxième niche et monte au belvédère de l'Éperon.",
           "target": {
             "point": "bv"
           },

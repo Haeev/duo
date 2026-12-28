@@ -76,3 +76,11 @@ describe('« va dormir »', () => {
       expect(passed(sim, quest)).toContain(step);
     });
 });
+
+it('le belvédère: l’objectif mène à l’escalier de la niche, sans verrou à tirer', () => {
+  const objective = content.places.aubrune?.quests[ACT_3]?.chapters
+    .flatMap((c) => c.steps)
+    .find((s) => s.id === 'belvedere')?.objective;
+  expect(objective).toMatch(/escalier de la deuxième niche.*belvédère/);
+  expect(objective).not.toMatch(/verrou/);
+});
