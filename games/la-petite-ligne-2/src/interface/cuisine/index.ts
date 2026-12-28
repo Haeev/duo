@@ -502,6 +502,7 @@ export function createKitchen(
       case 'shop_opened':
       case 'shop_sold':
       case 'sleep_waiting':
+      case 'alarm_set':
       case 'store_opened':
       case 'talk_ended':
       case 'talk_page':

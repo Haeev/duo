@@ -7,11 +7,12 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { BeatDef, GestureDef } from '../../donnees/schemas/scene';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { chapterEndView } from '../../simulation/quetes/lecture';
+import { doorChain } from '../../simulation/lieux/traversee';
 import { STORY } from '../../simulation/quetes/reglages';
 import { lookRevealed } from '../../simulation/regles/apparence';
+import { gestureSpot } from '../../simulation/scenes/attente';
 import { sceneView } from '../../simulation/scenes/lecture';
 import { moodOfEmote, type PortraitMood } from '../portrait';
-import { HISTOIRE_SETTINGS } from './reglages';
 
 function otherOf(player: PlayerIndex): PlayerIndex {
   return player === 0 ? 1 : 0;
@@ -57,13 +58,18 @@ export interface GestureModel {
   readonly down: boolean;
   /** Durée demandée (s) pour `hold` et `stand`, `null` pour `press`. */
   readonly seconds: number | null;
-  /** `stand`: le point à atteindre (m), le rayon et la distance du joueur à ce point. */
+  /**
+   * Le point où faire ce geste (ou la porte à prendre pour y aller), son rayon et la distance du
+   * joueur (m); `null`: il se fait n'importe où.
+   */
   readonly target: {
     readonly x: number;
     readonly y: number;
     readonly radius: number;
     readonly distance: number;
   } | null;
+  /** `choose`: les options, dans l'ordre des touches 1 à 4; vide chez l'autre joueur, et ailleurs. */
+  readonly options: readonly string[];
 }
 
 export interface SceneRowModel {
@@ -91,6 +97,34 @@ export interface SceneCardModel {
   readonly ensemble: boolean;
   /** Toutes les consignes sont faites. */
   readonly allDone: boolean;
+  /** Ce que ce joueur vient de voir après une mauvaise option, `null`: rien. */
+  readonly note: string | null;
+}
+
+/** Où une consigne envoie son joueur. */
+interface MeetingPoint {
+  readonly point: string;
+  readonly radius: number;
+}
+
+/** Devant une porte à prendre, on y est à moins de cela (m). */
+const DOOR_RADIUS = 0.5;
+
+/** Le chemin vers un rendez-vous: le point même, ou la porte à prendre s'il est dans une autre pièce. */
+function wayTo(
+  content: Content,
+  placeId: string,
+  meeting: MeetingPoint,
+  body: { readonly x: number; readonly y: number },
+): GestureModel['target'] {
+  const place = content.places[placeId];
+  const at = place?.map.points[meeting.point];
+  if (place === undefined || at === undefined) return null;
+  const hop = doorChain(place, body.x, body.y, at.x, at.y)?.[0];
+  const x = hop?.fromX ?? at.x;
+  const y = hop?.fromY ?? at.y;
+  const radius = hop === undefined ? meeting.radius : DOOR_RADIUS;
+  return { x, y, radius, distance: Math.hypot(body.x - x, body.y - y) };
 }
 
 /** Les parties d'une attente qui visent ce joueur, dans l'ordre où `sceneView` les liste. */
@@ -98,7 +132,7 @@ function partsOf(
   world: ReadonlyWorld,
   content: Content,
   player: PlayerIndex,
-): { readonly gesture: GestureDef | null }[] {
+): { readonly gesture: GestureDef | null; readonly reach: MeetingPoint | null }[] {
   const run = world.common.story?.scene ?? null;
   if (run === null) return [];
   const def = content.places[run.place]?.scenes[run.id];
@@ -107,7 +141,23 @@ function partsOf(
   const role = def.roles === null ? null : run.roleA === player ? 'a' : 'b';
   return beat.parts
     .filter((part) => part.role === 'any' || part.role === role)
-    .map((part) => ({ gesture: part.gesture ?? null }));
+    .map((part) => {
+      const gesture = part.gesture ?? null;
+      const reach = part.done.find((c) => c.type === 'reach');
+      const at =
+        gesture?.type === 'stand'
+          ? gesture
+          : (reach ??
+            // Un geste sans lieu se fait là où se joue la scène: qui s'en éloigne voit où revenir.
+            (gesture?.type === 'hold' || gesture?.type === 'press'
+              ? (gestureSpot({ world, content }, run, part.role, player) ?? undefined)
+              : undefined));
+      return {
+        gesture,
+        reach:
+          at === undefined ? null : { point: at.point, radius: at.radius ?? STORY.reachRadius },
+      };
+    });
 }
 
 function rowsFor(
@@ -126,23 +176,17 @@ function rowsFor(
     let gesture: GestureModel | null = null;
     if (hint.gesture !== null) {
       let target: GestureModel['target'] = null;
-      if (def?.type === 'stand' && run !== null) {
-        const at = content.places[run.place]?.map.points[def.point];
-        const body = world.players[player].body;
-        if (at !== undefined)
-          target = {
-            x: at.x,
-            y: at.y,
-            radius: def.radius ?? STORY.reachRadius,
-            distance: Math.hypot(body.x - at.x, body.y - at.y),
-          };
-      }
+      const reach = defs[i]?.reach ?? null;
+      if (reach !== null && run !== null)
+        target = wayTo(content, run.place, reach, world.players[player].body);
       gesture = {
         type: hint.gesture.type,
         progress: hint.gesture.progress,
         down: hint.gesture.down,
-        seconds: def !== null && def.type !== 'press' ? def.seconds : null,
+        seconds: def?.type === 'hold' || def?.type === 'stand' ? def.seconds : null,
         target,
+        options:
+          def?.type === 'choose' && who === 'me' ? def.options.map((option) => option.label) : [],
       };
     }
     const active = gesture !== null && (gesture.down || gesture.progress > 0);
@@ -188,28 +232,9 @@ export function sceneCardModel(
       together !== null &&
       gestures.length >= 2 &&
       gestures.every((row) => row.done || row.gesture?.down === true),
+    note: view.beat.note,
     allDone: rows.length > 0 && rows.every((row) => row.done),
   };
-}
-
-/**
- * Avancement montré (0 à 1). Le joueur voit sa touche répondre tout de suite: tant qu'elle est
- * tenue, la jauge avance sans attendre l'état de l'hôte (qui peut arriver une image plus tard chez
- * l'invité), sans jamais afficher « fait » avant lui. `heldMs`: durée de la touche tenue ici
- * (`null`: relâchée).
- */
-export function shownProgress(row: SceneRowModel, heldMs: number | null): number {
-  const gesture = row.gesture;
-  if (row.done) return 1;
-  if (gesture === null) return 0;
-  if (row.who !== 'me' || heldMs === null) return gesture.progress;
-  if (gesture.type === 'hold' && gesture.seconds !== null)
-    return Math.max(
-      gesture.progress,
-      Math.min(HISTOIRE_SETTINGS.echoCap, heldMs / 1000 / gesture.seconds),
-    );
-  if (gesture.type === 'press' && heldMs <= HISTOIRE_SETTINGS.pressEchoMs) return 1;
-  return gesture.progress;
 }
 
 // ---------- Répliques des scènes ----------
@@ -330,15 +355,4 @@ export function sceneScreenModel(
     fade: view.fade,
     fadeSeconds: def?.do === 'fade' ? def.seconds : null,
   };
-}
-
-/** État montré d'une consigne, avec l'écho de la touche tenue. */
-export function shownState(row: SceneRowModel, heldMs: number | null): RowState {
-  if (row.done) return 'done';
-  if (row.state === 'active') return 'active';
-  const echo =
-    row.who === 'me' &&
-    heldMs !== null &&
-    (row.gesture?.type === 'hold' || row.gesture?.type === 'press');
-  return echo ? 'active' : 'idle';
 }

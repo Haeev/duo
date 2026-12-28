@@ -136,4 +136,18 @@ describe('répliques des scènes', () => {
     wait(sim, 0.6);
     expect(sim.world.common.story?.scene ?? null).toBeNull();
   });
+
+  it('un « lu » parti pour la réplique d’avant ne vaut pas pour la suivante (AT04)', () => {
+    const sim = started();
+    const run = sim.world.common.story?.scene;
+    expect(run?.beat).toBe(0);
+    for (const p of [0, 1] as const) act(sim, p, { type: 'scene_next' });
+    expect(sim.world.common.story?.scene?.beat).toBe(1);
+    act(sim, 1, { type: 'scene_next', at: { scene: 'repliques', beat: 0 } });
+    expect(sim.world.common.story?.scene?.read).toEqual([false, false]);
+    act(sim, 1, { type: 'scene_next', at: { scene: 'autre', beat: 1 } });
+    expect(sim.world.common.story?.scene?.read).toEqual([false, false]);
+    act(sim, 1, { type: 'scene_next', at: { scene: 'repliques', beat: 1 } });
+    expect(sim.world.common.story?.scene?.read).toEqual([false, true]);
+  });
 });

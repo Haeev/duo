@@ -147,6 +147,18 @@ describe('partie (F05, F06)', () => {
     expect(stopped.salon?.guestJoined).toBe(true);
   });
 
+  it('HS06: la veille de l’hôte ne compte pas, qu’il s’arrête au réveil ou rejoue ensuite', () => {
+    const beats: [SessionInput, number][] = [
+      [{ type: 'beat' }, 5000],
+      [{ type: 'beat' }, 35_000],
+    ];
+    const morning = 35_000 + 8 * 3_600_000;
+    const stop: SessionInput = { type: 'stop', seat: 'host', reason: 'stopped' };
+    expect(run([...beats, [stop, morning]], loaded).lastEnd?.durationMs).toBe(30_000);
+    const later = run([...beats, [{ type: 'beat' }, morning], [stop, morning + 10_000]], loaded);
+    expect(later.lastEnd?.durationMs).toBe(40_000);
+  });
+
   it('le résumé arrivé après l’arrêt complète la fin, une fois, et passe la liaison', () => {
     const stopped = run([[{ type: 'stop', seat: 'host', reason: 'stopped' }, 70_000]], loaded);
     expect(stopped.lastEnd?.summary).toBeNull();

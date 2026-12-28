@@ -509,7 +509,10 @@ function* paving(builder: GeometryBuilder, relief: Relief, rect: Rect): Generato
     city === null
       ? []
       : city.segments({ x0: rect.x0 - 1, y0: rect.y0 - 1, x1: rect.x1 + 1, y1: rect.y1 + 1 });
-  for (const slab of relief.slabs(rect)) {
+  yield;
+  const slabs = yield* relief.slabSteps(rect);
+  yield;
+  for (const slab of slabs) {
     const [cx, cy] = cellOf(slab);
     const paving = relief.profileAt(cx, cy)?.paving;
     if (city === null) color.set(relief.lookAt(cx, cy)?.color ?? '#ffffff');
@@ -551,7 +554,10 @@ function* paving(builder: GeometryBuilder, relief: Relief, rect: Rect): Generato
   if (city !== null) {
     // Bordures, caniveaux, lignes de pierre, passages piétons et marches des quais hauts.
     builder.piece(STONE_PIECE);
-    for (const { slab, color: hexColor } of city.stones(rect, mesh.bury)) {
+    yield;
+    const stones = city.stones(rect, mesh.bury);
+    yield;
+    for (const { slab, color: hexColor } of stones) {
       color.set(hexColor);
       stone(builder, slab, color, kerbLook);
       if (++laid % STONES_PER_STEP === 0) yield;
@@ -616,7 +622,9 @@ export function* reliefGround(relief: Relief, rect: Rect): Generator<void, Buffe
       yield;
     }
   }
+  yield;
   bankRoots(builder, relief, rect);
   yield* paving(builder, relief, rect);
-  return builder.build();
+  yield;
+  return yield* builder.steps();
 }

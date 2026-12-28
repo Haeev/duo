@@ -40,6 +40,11 @@
       "seconds": null
     },
     {
+      "do": "walk",
+      "who": "ambroise",
+      "to": "quai"
+    },
+    {
       "do": "say",
       "who": "ambroise",
       "text": "Il est dix heures et quelques. Je dis « et quelques » exprès: un jour par an, la pendule a le droit de souffler.",

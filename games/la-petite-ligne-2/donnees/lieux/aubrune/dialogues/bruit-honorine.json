@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "bruit-honorine",
+  "villager": "honorine",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.bruit.honorine",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.bruit.honorine-dit"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "honorine",
+      "text": "Un chat qui vole haut ? Je l'ai connu ! Il portait un képi, et saluait avant d'atterrir. Raconte-le à Firmin.",
+      "emote": null,
+      "next": "dit"
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.honorine-dit",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

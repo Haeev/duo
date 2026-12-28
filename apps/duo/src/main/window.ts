@@ -10,6 +10,8 @@ export type PlatformLayer =
   | { readonly kind: 'full'; readonly focus: boolean }
   /** Bandeau d'indication en haut, le jeu garde le clavier. */
   | { readonly kind: 'hint' }
+  /** Bandeau de sauvegarde (M-22): plus large que l'indice, le jeu garde le clavier. */
+  | { readonly kind: 'band' }
   /** Masquée: le jeu reçoit clavier et souris. */
   | { readonly kind: 'hidden' };
 
@@ -20,6 +22,8 @@ export interface AppWindowOptions {
   readonly devTools: boolean;
   readonly isMac: boolean;
   readonly onClose: (event: Electron.Event) => void;
+  /** Windows s'arrête ou ferme la session (`null`: trop tard pour demander un délai). */
+  readonly onSystemEnd: (event: Electron.Event | null) => void;
   readonly onClosed: () => void;
   readonly onLauncherLoaded: () => void;
   readonly onFullscreenChange: (fullscreen: boolean) => void;
@@ -28,6 +32,8 @@ export interface AppWindowOptions {
 
 const HINT_WIDTH = 360;
 const HINT_HEIGHT = 72;
+const BAND_WIDTH = 720;
+const BAND_HEIGHT = 120;
 
 export class AppWindow {
   readonly window: BaseWindow;
@@ -95,6 +101,12 @@ export class AppWindow {
     this.window.on('close', (event) => {
       options.onClose(event);
     });
+    this.window.on('query-session-end', (event) => {
+      options.onSystemEnd(event);
+    });
+    this.window.on('session-end', () => {
+      options.onSystemEnd(null);
+    });
     this.window.on('closed', () => {
       options.onClosed();
     });
@@ -144,6 +156,18 @@ export class AppWindow {
     this.platformView.webContents.focus();
   }
 
+  /** Vue réduite à une bande centrée en haut: le reste de l'écran reste au jeu. */
+  private layoutTop(bounds: Rectangle, wanted: number, height: number): void {
+    const width = Math.min(wanted, bounds.width);
+    this.platformView.setBounds({
+      x: Math.round((bounds.width - width) / 2),
+      y: 0,
+      width,
+      height,
+    });
+    this.platformView.setVisible(true);
+  }
+
   private layout(): void {
     if (this.window.isDestroyed()) return;
     const bounds = this.contentBounds();
@@ -153,13 +177,10 @@ export class AppWindow {
         this.platformView.setVisible(true);
         break;
       case 'hint':
-        this.platformView.setBounds({
-          x: Math.round((bounds.width - HINT_WIDTH) / 2),
-          y: 0,
-          width: Math.min(HINT_WIDTH, bounds.width),
-          height: HINT_HEIGHT,
-        });
-        this.platformView.setVisible(true);
+        this.layoutTop(bounds, HINT_WIDTH, HINT_HEIGHT);
+        break;
+      case 'band':
+        this.layoutTop(bounds, BAND_WIDTH, BAND_HEIGHT);
         break;
       case 'hidden':
         this.platformView.setVisible(false);

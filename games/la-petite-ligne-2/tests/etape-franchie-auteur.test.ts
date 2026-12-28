@@ -1,15 +1,14 @@
-// CJ01 et CJ05 (revue du lot C): ROUGE tant que `stepActor` (`simulation/quetes/moteur.ts`) donne au
-// joueur 0 toute étape à condition commune. Hors de la suite rapide (pas de `.test.ts`): à renommer
-// en `tests/etape-franchie-auteur.test.ts` avec la correction du moteur (retirer un `../` aux imports).
+// CJ01 et CJ05 (revue du lot C): la ligne « Étape franchie » va à celui qui n'a pas fait le geste, que
+// ce soit l'hôte ou l'invité, pour une étape à condition commune (semis, vente).
 import { describe, expect, it } from 'vitest';
-import type { PlayerIndex } from '../../src/donnees/schemas/communs';
-import { stepLine } from '../../src/interface/etape-franchie';
-import type { GameEvent } from '../../src/simulation/noyau/evenements';
-import type { Sim } from '../../src/simulation/noyau/pas';
-import { remember } from '../../src/simulation/regles/memoire';
-import { AUBRUNE, afterStory, aubruneContent, talk } from '../aides-fetes';
-import { act, contextOf, wait } from '../aides-l3';
-import { visitObject } from '../aides-visite';
+import type { PlayerIndex } from '../src/donnees/schemas/communs';
+import { stepLine } from '../src/interface/etape-franchie';
+import type { GameEvent } from '../src/simulation/noyau/evenements';
+import type { Sim } from '../src/simulation/noyau/pas';
+import { remember } from '../src/simulation/regles/memoire';
+import { AUBRUNE, afterStory, aubruneContent, talk } from './aides-fetes';
+import { act, contextOf, wait } from './aides-l3';
+import { CELLS, workCell } from './aides-potager';
 
 const content = aubruneContent();
 const QUEST = 'le-train-de-5h12';
@@ -56,18 +55,19 @@ describe('« Étape franchie »: la ligne va à celui qui n’a pas agi', () => 
   for (const author of [0, 1] as const) {
     it(`semis des radis par le joueur ${String(author)}`, () => {
       const sim = at('potager');
-      // Le même joueur bêche puis sème, comme en jeu.
-      hold(sim, author, 'beche', 1);
-      visitObject(sim, author, 'potager');
-      const tilled = (): boolean =>
-        (sim.world.places[AUBRUNE]?.objects.potager?.field?.cells ?? []).some((c) => c !== null);
-      for (let i = 0; i < 12 && !tilled(); i++) {
-        act(sim, author, { type: 'act' });
-        wait(sim, 1.6);
-      }
-      expect(tilled()).toBe(true);
-      hold(sim, author, 'graines-radis', 3);
-      const events = [...act(sim, author, { type: 'act' }), ...wait(sim, 3)];
+      // Le même joueur bêche puis sème les six cases, comme en jeu; la dernière franchit l'étape.
+      const last = CELLS.length - 1;
+      const events: GameEvent[] = [];
+      CELLS.forEach(([column, row], i) => {
+        hold(sim, author, 'beche', 1);
+        workCell(sim, column, row, 2, author);
+        hold(sim, author, 'graines-radis', 1);
+        if (i < last) workCell(sim, column, row, 1, author);
+        else {
+          workCell(sim, column, row, 0, author);
+          events.push(...act(sim, author, { type: 'act' }), ...wait(sim, 3));
+        }
+      });
       expect(events.some((e) => e.type === 'plot_changed' && e.player === author)).toBe(true);
       expectLine(sim, events, 'potager', author);
     });

@@ -3,7 +3,9 @@
 // dépend que de cette interface; `LocalLiaison` en est une implémentation
 // provisoire pour deux instances (sur la même machine, ou à une adresse donnée).
 import type { Profile } from '../../shared/state';
-import type { EndSummary, HostSession, SalonGame } from './session-machine';
+import type { HistoryMessage } from '../data/history-wire';
+import type { SaveMessage } from '../data/save-wire';
+import type { EndSummary, HostSession, SalonGame, StopReason } from './session-machine';
 
 export interface LocalIdentity {
   readonly machineId: string;
@@ -44,6 +46,9 @@ export interface LinkQualityView {
   readonly clockOffsetMs: number;
 }
 
+/** Ce que les deux machines s'échangent pour garder les mêmes données (ADR 0030). */
+export type DuoDataMessage = SaveMessage | HistoryMessage;
+
 export type LiaisonEvent =
   /** Présence: `null` quand l'autre n'est pas visible. */
   | { readonly type: 'peer'; readonly peer: PeerInfo | null }
@@ -53,10 +58,14 @@ export type LiaisonEvent =
   | { readonly type: 'sessions'; readonly sessions: SessionsView }
   /** Message du jeu de l'autre machine. */
   | { readonly type: 'game'; readonly message: GameRelayMessage }
+  /** Liaison établie ou rétablie avec l'autre Duo: les sauvegardes se comparent (ADR 0030). */
+  | { readonly type: 'connected' }
+  /** Sauvegardes et historique: message de l'autre machine. */
+  | { readonly type: 'save'; readonly message: DuoDataMessage }
   /** Mesure du lien, chaque seconde tant que l'autre est là, et à chaque perte ou retour. */
   | { readonly type: 'quality'; readonly quality: LinkQualityView };
 
-export type StopReason = 'stopped' | 'disconnect-stop' | 'crash' | 'load-failed' | 'end';
+export type { StopReason } from './session-machine';
 
 export interface Liaison {
   /**
@@ -65,6 +74,8 @@ export interface Liaison {
    * (0 chez l'hôte, l'écart d'horloge mesuré par la liaison chez l'invité).
    */
   sessionOffsetMs(): number;
+  /** Avance de l'horloge de l'autre machine sur celle-ci, mesurée par la liaison; 0 sans mesure. */
+  peerClockAheadMs(): number;
   /** Démarre l'écoute et la recherche de l'autre ordinateur (après l'accord réseau de E03). */
   start(identity: LocalIdentity): Promise<void>;
   /** Prévient l'autre (fermeture propre), puis ferme tout. */
@@ -83,6 +94,8 @@ export interface Liaison {
 
   /** Le jeu est prêt sur cette machine. */
   reportLoaded(): void;
+  /** Hôte, en jeu: cette machine est éveillée. Sans effet chez l'invité. */
+  beat(): void;
   requestPause(): void;
   requestResume(): void;
   /** Arrête la partie; `summary`: résumé du jeu de l'hôte (fin de partie ou de séance). */
@@ -94,6 +107,9 @@ export interface Liaison {
   reportSummary(matchId: string, summary: EndSummary): void;
   /** Relaie un message du jeu vers l'instance de l'autre machine. */
   sendGame(message: GameRelayMessage): void;
+
+  /** Message des sauvegardes ou de l'historique vers l'autre machine; `false` sans liaison. */
+  sendSave(message: DuoDataMessage): boolean;
 
   subscribe(listener: (event: LiaisonEvent) => void): () => void;
 }

@@ -11,6 +11,7 @@ import type { Sim } from '../src/simulation/noyau/pas';
 import { remember } from '../src/simulation/regles/memoire';
 import { equipBag, giveItem } from '../src/simulation/sac/actions';
 import { act, contentWith, contextOf, wait } from './aides-l3';
+import { doGestures } from './aides-scenes';
 import { visit } from './aides-visite';
 import { newSim } from './aides';
 
@@ -80,6 +81,7 @@ function playScene(sim: Sim, id: string): void {
         const who: PlayerIndex = part.role === 'b' ? (run.roleA === 0 ? 1 : 0) : run.roleA;
         for (const c of part.done) if (c.type === 'reach') moveTo(sim, who, c.point);
       }
+    doGestures(sim);
     for (const p of [0, 1] as const) act(sim, p, { type: 'scene_next' });
     wait(sim, 0.25);
   }
@@ -124,6 +126,7 @@ function visible(sim: Sim, villager: string): boolean {
 function nightThenMorning(sim: Sim, minute = 540): void {
   for (const p of [0, 1] as const) sim.world.players[p].needs.sleep = 100;
   wait(sim, 0.5);
+  sim.world.common.day += 1;
   sim.world.minutes = minute;
 }
 
@@ -259,7 +262,7 @@ describe('écriture des actes 2 et 3 d’Aubrune', () => {
     carry(sim, 0, { goujon: 2 });
     talk(sim, 0, 'achille');
     carry(sim, 0, { radis: 6, oeuf: 4, goujon: 3, buche: 5 });
-    expect(talk(sim, 0, 'firmin')[0]).toBe('firmin-commande#n1');
+    expect(talk(sim, 0, 'firmin')[0]).toBe('firmin-radis-merci#a1');
     expect(sim.world.progress.quests[ACT_2]?.chapter).toBe('le-premier-train');
 
     // Le premier train: la pendule repart, trois voyageurs descendent, la lettre de Rosalie.

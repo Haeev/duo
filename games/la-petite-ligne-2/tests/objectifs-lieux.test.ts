@@ -54,7 +54,11 @@ describe('objectifs et repères', () => {
     const wrong: string[] = [];
     let seen = 0;
     for (const { where, place, step } of steps()) {
-      if (!step.done.some((c) => c.type === 'need_at_least' && c.need === 'sleep')) continue;
+      // « Va dormir »: une jauge à remonter, ou une nuit à passer depuis l'ouverture de l'étape.
+      const sleeps = step.done.some(
+        (c) => (c.type === 'need_at_least' && c.need === 'sleep') || c.type === 'days_since',
+      );
+      if (!sleeps) continue;
       seen++;
       const spot = targetSpot(place, step.target);
       const map = content.places[place]?.map;

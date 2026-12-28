@@ -8,6 +8,7 @@ import net from 'node:net';
 import type { Journal } from '../../journal';
 import type { Profile } from '../../../shared/state';
 import type {
+  DuoDataMessage,
   GameRelayMessage,
   Liaison,
   LiaisonEvent,
@@ -28,7 +29,7 @@ import {
   type SessionInput,
   type SessionTools,
 } from '../session-machine';
-import { MAX_LINE_BYTES, decodeWire, type GuestIntent, type WireMessage } from './wire';
+import { MAX_LINE_BYTES, decodeWire, encodeWire, type GuestIntent, type WireMessage } from './wire';
 
 export const DEFAULT_LIAISON_PORT = 39430;
 
@@ -73,7 +74,7 @@ class Link {
   }
 
   send(message: WireMessage): void {
-    if (!this.closed) this.socket.write(`${JSON.stringify(message)}\n`);
+    if (!this.closed) this.socket.write(`${encodeWire(message)}\n`);
   }
 
   close(): void {
@@ -184,6 +185,10 @@ export class LocalLiaison implements Liaison {
   }
 
   /** Liaison provisoire: chaque machine garde son horloge (écart nul). */
+  peerClockAheadMs(): number {
+    return 0;
+  }
+
   sessionOffsetMs(): number {
     return 0;
   }
@@ -228,6 +233,11 @@ export class LocalLiaison implements Liaison {
     this.route({ type: 'loaded', seat: 'host' }, { type: 'loaded' });
   }
 
+  beat(): void {
+    const next = reduceSession(this.own, { type: 'beat' }, Date.now(), this.tools);
+    this.own = { ...next, rev: this.own.rev };
+  }
+
   requestPause(): void {
     this.route({ type: 'pause', seat: 'host' }, { type: 'pause' });
   }
@@ -251,6 +261,12 @@ export class LocalLiaison implements Liaison {
       mode: message.mode,
       data: message.data,
     });
+  }
+
+  sendSave(message: DuoDataMessage): boolean {
+    if (this.link === null) return false;
+    this.link.send({ t: 'save', save: message });
+    return true;
   }
 
   private joinedPeer(): boolean {
@@ -286,9 +302,12 @@ export class LocalLiaison implements Liaison {
     if (deadline === null) return;
     this.deadlineTimer = setTimeout(
       () => {
+        this.deadlineTimer = null;
         this.applyOwn({ type: 'tick' });
+        // Minuteur sonné une fraction trop tôt: le tick n'a rien changé, on réarme.
+        this.armDeadline();
       },
-      Math.max(0, deadline - Date.now()),
+      Math.max(0, deadline - Date.now()) + 1,
     );
   }
 
@@ -461,6 +480,9 @@ export class LocalLiaison implements Liaison {
           message: { channel: message.channel, mode: message.mode, data: message.data },
         });
         return;
+      case 'save':
+        this.emit({ type: 'save', message: message.save });
+        return;
       case 'bye':
         this.onBye();
         return;
@@ -539,6 +561,7 @@ export class LocalLiaison implements Liaison {
     }
     this.link?.send({ t: 'session', session: toWire(this.own, Date.now()) });
     this.emitSessions();
+    this.emit({ type: 'connected' });
   }
 
   private onClosed(link: Link): void {

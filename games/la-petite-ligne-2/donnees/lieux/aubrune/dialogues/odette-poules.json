@@ -8,6 +8,13 @@
       "type": "remembered",
       "key": "aubrune.acte1.poules",
       "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.poules.nombre"
+      }
     }
   ],
   "once": null,
@@ -120,7 +127,7 @@
     "pondu": {
       "kind": "line",
       "speaker": "odette",
-      "text": "Elles ont pondu dans le panier, de saisissement. Six œufs. Tiens !",
+      "text": "Elles ont pondu dans le panier, de saisissement. Six œufs: trois à me vendre, trois à garder pour Achille. Tiens !",
       "emote": "joy",
       "next": "fin"
     },

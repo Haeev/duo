@@ -92,7 +92,7 @@ Dossier `app.getPath('userData')` (`~/Library/Application Support/Duo` sous macO
 ### 3. Sauvegardes
 
 - Une **révision** est un fichier immuable `<sha256>.json`: exactement les octets JSON transmis par le jeu, nommés par leur SHA-256. La plateforme ne les interprète pas (pas d'analyse de 20 Mo dans le principal); elle contrôle leur taille: au plus le `maxBytes` du manifeste, et au plus 32 Mio (33 554 432 octets) par emplacement, plafond de la plateforme (H-16).
-- La **tête** `head.json` décrit l'emplacement: numéro de révision (compteur), empreinte courante, empreinte parente, ancêtres (les 64 dernières empreintes), libellé et progression donnés par le jeu, version du jeu, `dataSchema`, taille, date d'écriture (horloge de l'hôte, pour l'affichage seulement), machine qui a écrit, suppression éventuelle, et la liste des copies de secours (empreinte, révision, libellé, date, raison: `previous`, `replaced`, `deleted` ou `conflict`).
+- La **tête** `head.json` décrit l'emplacement: numéro de révision (compteur), empreinte courante, empreinte parente, ancêtres (les dernières empreintes, 512 depuis l'ADR 0030), libellé et progression donnés par le jeu, version du jeu, `dataSchema`, taille, date d'écriture (horloge de l'hôte, pour l'affichage seulement), machine qui a écrit, suppression éventuelle, et la liste des copies de secours (empreinte, révision, libellé, date, raison: `previous`, `replaced`, `deleted` ou `conflict`).
 - **Écrire** (hôte seulement, au moment déclaré et dans l'emplacement choisi au salon): si l'empreinte ne change pas, rien n'est écrit; sinon la révision est écrite, puis la tête passe à la révision suivante, l'ancienne courante rejoint les copies de secours (`previous`).
 - **Copies de secours**: les trois révisions précédentes (F07), plus les cinq plus récentes copies `replaced`, `deleted` ou `conflict`. Au démarrage, un ménage supprime les révisions qu'aucune tête ne cite. Les deux machines appliquent la même règle à la même tête: leurs fiches de jeu sont identiques (CA-PF-030).
 - **Remplacer** un emplacement plein par une nouvelle partie (après confirmation, M-33): révision suivante, l'ancien contenu en copie `replaced`. **Supprimer** (après confirmation): révision suivante marquée supprimée, l'ancien contenu en copie `deleted`.
@@ -155,6 +155,8 @@ Si les deux machines ont perdu leurs données en même temps, rien ne peut être
 ### 10. Scores (F09)
 
 Le score cumulé est une fonction pure de l'historique du duo, recalculée à l'affichage: victoires de chaque membre par jeu et au total, égalités, pour les jeux `versus`; nombre de parties et dernière progression déclarée pour les jeux `coop`. Les entrées `interrupted` ne comptent pour rien dans le score (ni victoire, ni égalité, ni nombre de parties, ni progression); l'historique les affiche « interrompue » avec leur durée (CA-PF-062, CA-PF-067).
+
+Amendement proposé (ADR 0030, point 6, à valider par le client): une séance d'un jeu `session` compte dès 5 minutes, quelle que soit sa fin, et l'avancement n'est plus un total. Tant qu'il n'a pas répondu, la règle ci-dessus s'applique.
 
 ### 11. Format du dossier et migrations
 
