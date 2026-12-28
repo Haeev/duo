@@ -38,6 +38,13 @@
           "key": "aubrune.voisins.marthe-remis",
           "value": true,
           "by": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.marthe-livre",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
         }
       ],
       "next": "a1"

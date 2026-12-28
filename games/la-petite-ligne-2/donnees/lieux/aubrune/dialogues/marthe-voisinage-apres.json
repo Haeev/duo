@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "marthe-voisinage-apres",
+  "villager": "marthe",
+  "priority": 45,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.marthe",
+      "equals": "fait"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.marthe-livre",
+        "of": "actor"
+      }
+    }
+  ],
+  "once": "player",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "marthe",
+      "text": "Ta moitié est venue pour le bol. ... Alors tu sais. Bon. Ça fait deux qui savent, et deux qui se taisent. Merci.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

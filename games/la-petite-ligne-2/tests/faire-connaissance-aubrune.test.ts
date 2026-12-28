@@ -226,6 +226,25 @@ describe('faire connaissance', () => {
     for (const p of sim.world.players) expect(countHeld(p, 'savon-parfume')).toBe(1);
   });
 
+  it('celui qui n’a pas livré est salué aussi, une fois: le bourg connaît les deux', () => {
+    const sim = arrival();
+    const gifts = [
+      ['jeanne', 'coquille-de-riviere'],
+      ['achille', 'bois-flotte'],
+      ['ambroise', 'galet-veine'],
+      ['marthe', 'tesson-de-faience'],
+    ] as const;
+    gifts.forEach(([villager, item], i) => {
+      const giver: PlayerIndex = i % 2 === 0 ? 0 : 1;
+      const other: PlayerIndex = giver === 0 ? 1 : 0;
+      giveItem(contextOf(sim), giver, item, 1);
+      expect(talk(sim, giver, villager)).toContain(`${villager}-voisinage-merci#a1`);
+      expect(talk(sim, giver, villager)[0]).not.toContain('voisinage');
+      expect(talk(sim, other, villager)[0]).toBe(`${villager}-voisinage-apres#n1`);
+      expect(talk(sim, other, villager)[0]).not.toContain('voisinage');
+    });
+  });
+
   it('négligée, chaque demande se dit une fois à chacun et ne cache plus rien', () => {
     const sim = arrival();
     for (const villager of ['jeanne', 'achille', 'ambroise', 'marthe']) {

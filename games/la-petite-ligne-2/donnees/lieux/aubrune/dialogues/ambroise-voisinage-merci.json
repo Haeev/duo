@@ -38,6 +38,13 @@
           "key": "aubrune.voisins.ambroise-remis",
           "value": true,
           "by": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.ambroise-livre",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
         }
       ],
       "next": "a1"

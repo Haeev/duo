@@ -38,6 +38,13 @@
           "key": "aubrune.voisins.jeanne-remis",
           "value": true,
           "by": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.jeanne-livre",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
         }
       ],
       "next": "a1"
