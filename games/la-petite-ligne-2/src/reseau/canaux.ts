@@ -97,6 +97,8 @@ export const FastSchema = v.strictObject({
   /** Dernière commande de l'invité jouée par l'hôte (réconciliation de la prédiction), -1 avant la première. */
   ack: v.pipe(IntSchema, v.minValue(-1)),
   minutes: FiniteSchema,
+  /** Jour de cette heure: lu dans « commun », il passait l'aube avant ou après elle. */
+  day: v.pipe(IntSchema, v.minValue(1)),
   /** Lieu de ces positions: pendant un voyage, l'invité écarte un instantané d'un lieu qu'il n'a pas encore. */
   place: IdSchema,
   players: v.tuple([MoverSchema, MoverSchema]),

@@ -36,9 +36,8 @@ function sceneForGuest(run: SceneRun): SceneRun {
  * Ce que l'invité lit de l'histoire: la scène qui se joue, la rame et ses heures, les suites
  * suivies, la fin de chapitre, et où mène un départ demandé (chaque machine en charge les lots
  * d'avance, `foreseenPlaces`). Restent chez l'hôte (il les sauvegarde): la file, les scènes rangées,
- * la fin et l'heure du départ, qui a appelé la rame et ce qui la retient. Huit
- * scènes rangées feraient à elles seules deux fois le budget de la tranche, et une tranche hors
- * budget ne part pas: l'écran de l'invité se figerait.
+ * la fin et l'heure du départ, qui a appelé la rame et ce qui la retient. Huit scènes rangées
+ * feraient à elles seules deux fois le budget de la tranche, renvoyé à chaque changement.
  */
 function commonForGuest(common: CommonState): CommonState {
   if (common.story === undefined) return common;
@@ -147,6 +146,7 @@ export function fastMessage(world: WorldState, content: Content, ack: number): F
     tick: world.tick,
     ack,
     minutes: world.minutes,
+    day: world.common.day,
     place: world.common.place,
     players: [
       [a.body.x, a.body.y, a.body.facing, a.body.speed],

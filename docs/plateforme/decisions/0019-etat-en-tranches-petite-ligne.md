@@ -31,7 +31,7 @@ La 0.13 envoie son état en un seul message JSON, jusqu'à 5 fois par seconde, d
 |---|---|---|---|---|
 | 0 `guestInput` | commandes et intentions de l'invité | fiable | chaque pas | 2 048 |
 | 1 `common` | phase, lieu courant, jour, météo, coffre, voyage | dernier | au pas du changement | 1 024 |
-| 2 `fast` | lieu, positions des joueurs et des habitants du lieu, heure, jauges des besoins, accusé | dernier | chaque pas | 3 072 |
+| 2 `fast` | lieu, positions des joueurs et des habitants du lieu, heure et jour, jauges des besoins, accusé | dernier | chaque pas | 3 072 |
 | 3 `events` | événements du pas | fiable | au pas où ils naissent | 4 096 |
 | 4 `players` | sac, barre, argent, apparence, geste, dialogue, visée, paliers des besoins | dernier | au pas du changement | 8 192 |
 | 5 | libre depuis l'intégration du lot L1 (la progression part sur le canal 8) | | | |

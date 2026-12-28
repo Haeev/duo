@@ -303,7 +303,8 @@ export function createGuest(
       seed: common.seed,
       rng: [0, 0, 0, 0],
       minutes: fast.minutes,
-      common: unpackCommon(common.common, content),
+      // Le jour va avec l'heure: du même message, sinon l'aube se voit deux fois.
+      common: { ...unpackCommon(common.common, content), day: fast.day },
       players: [playerFrom(players.players[0], fast, 0), playerFrom(players.players[1], fast, 1)],
       progress: known,
       places: { [place.id]: placeFrom(content, place.id, place.place, fast) },
@@ -358,13 +359,17 @@ export function createGuest(
       const id = shown.common.place;
       const current = shown.places[id];
       let villagers = current?.villagers;
-      let minutes = shown.minutes;
+      let { minutes } = shown;
+      let { day } = shown.common;
       if (sample !== null) {
         const { a, b, t } = sample;
         lerpMover(a.players[0], b.players[0], t, bodies[0]);
         lerpMover(a.players[1], b.players[1], t, bodies[1]);
         minutes = a.minutes + (b.minutes - a.minutes) * t;
         if (Math.abs(b.minutes - a.minutes) > 720) minutes = b.minutes;
+        // Le jour de jeu change à l'aube: entre deux instantanés, celui de l'heure montrée.
+        const { dayStart } = content.settings.clock;
+        day = a.day !== b.day && minutes < dayStart && b.minutes >= dayStart ? a.day : b.day;
         if (current !== undefined) {
           const moved: PlaceState['villagers'] = {};
           const order = content.places[id]?.villagers ?? [];
@@ -383,6 +388,7 @@ export function createGuest(
       if (me !== null && !behind(w)) walk.render(dt, alpha, bodies[me]);
       return {
         ...shown,
+        common: { ...shown.common, day },
         minutes,
         players: [
           { ...shown.players[0], body: bodies[0] },

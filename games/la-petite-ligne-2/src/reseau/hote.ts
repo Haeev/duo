@@ -133,8 +133,11 @@ export function createHost(
   const queue = createCommandQueue(settings.input);
   const switchListeners = new Set<(change: PlaceSwitch) => void>();
   const largest: Record<string, number> = {};
-  /** Canaux dont le dernier message dépassait son budget: dit une fois, pas à chaque pas. */
-  const over = new Set<Budgeted>();
+  /**
+   * Canaux dont le dernier message dépassait son budget, et s'il est parti quand même: chaque
+   * changement se journalise, pas chaque pas.
+   */
+  const over = new Map<Budgeted, boolean>();
   /** Progression (à plat, `progressDoc`) telle que l'invité la connaît après la dernière révision envoyée. */
   let sentProgress: Record<string, unknown> | null = null;
   let progressRev = -1;
@@ -161,9 +164,9 @@ export function createHost(
     largest[channel] = Math.max(largest[channel] ?? 0, bytes);
     const sendable = bytes <= SDK_MESSAGE_BYTES;
     if (bytes > budget) {
-      if (!over.has(channel))
+      if (over.get(channel) !== sendable)
         log.error('message hors budget', { channel, bytes, budget, sendable });
-      over.add(channel);
+      over.set(channel, sendable);
       return sendable;
     }
     over.delete(channel);

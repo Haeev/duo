@@ -16,6 +16,7 @@ import {
 import { NET_SETTINGS } from '../src/reseau/reglages';
 import { byteLength, currentPlace, sliceMessage } from '../src/reseau/tranches';
 import { foreseenPlaces } from '../src/simulation/voyage/index';
+import { gameMinutes } from '../src/simulation/monde/trains-appeles';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import { createPlaceState } from '../src/simulation/noyau/monde';
 import { step, type Sim } from '../src/simulation/noyau/pas';
@@ -80,6 +81,7 @@ function pair(sim: Sim, conditions: Conditions, advance?: Parameters<typeof crea
     guest,
     log,
     link,
+    now: () => clock.now,
     run(steps: number, each?: () => void): void {
       for (let i = 0; i < steps; i++) {
         clock.now += 1000 / 30;
@@ -328,6 +330,53 @@ describe('message au-dessus de son budget', () => {
     sim.world.players[0].name = name;
     duo.run(5);
     expect(duo.guest.world()?.players[0].money).toBe(77);
+  });
+});
+
+describe('journal des tailles', () => {
+  it('trop lourd puis refusé: chaque changement se lit au carnet (AV04)', () => {
+    const sim = newSim(content);
+    const duo = pair(sim, { latencyMs: 0, jitterMs: 0, lossPercent: 0 });
+    const said: unknown[] = [];
+    duo.log.error = (_message, data) => said.push(data);
+    duo.guest.dispose();
+    const { name } = sim.world.players[0];
+    for (const [size, sendable] of [
+      [BUDGET_BYTES.players, true],
+      [SDK_LIMIT, false],
+      [BUDGET_BYTES.players, true],
+    ] as const) {
+      sim.world.players[0].name = 'n'.repeat(size);
+      for (let i = 0; i < 3; i++) {
+        sim.revisions.players += 1;
+        duo.host.step(idleInput(0));
+      }
+      expect(said.splice(0)).toMatchObject([{ channel: 'players', sendable }]);
+    }
+    sim.world.players[0].name = name;
+  });
+});
+
+describe('aube chez l’invité', () => {
+  it('le jour affiché est celui de l’heure affichée: la rame qui repart ne clignote pas (AV01)', () => {
+    const sim = newSim(content);
+    sim.world.minutes = 358;
+    sim.world.common.day = 10;
+    const duo = pair(sim, { latencyMs: 80, jitterMs: 20, lossPercent: 0 });
+    duo.run(30);
+    let last = 0;
+    duo.run(400, () => {
+      const w = duo.guest.render(duo.now(), 0);
+      if (w === null) return;
+      const at = gameMinutes({ content, world: w });
+      if (last > 0)
+        expect(Math.abs(at - last), `${String(w.minutes)} j${String(w.common.day)}`).toBeLessThan(
+          5,
+        );
+      last = at;
+    });
+    expect(sim.world.common.day).toBe(11);
+    expect(duo.guest.world()?.common.day).toBe(11);
   });
 });
 
