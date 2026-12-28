@@ -30,7 +30,7 @@ import type { GameAction } from '../actions';
 import { createDialogue, type BabbleInfo } from './dialogue';
 import { createDialogueScreens } from './ecrans-dialogue';
 import { isDecisionChoice } from './garde-choix';
-import { createStepLines } from './etape-franchie';
+import { createStepLines } from './carnet/recits-a-la-demande';
 import { eatPrompt } from './manger';
 import { notebookCue } from './sons-carnet';
 import type { UiSettings } from './carnet/lectures';
@@ -53,7 +53,8 @@ import { fitScale, promptModel } from './modeles';
 import { createFishingOverlay } from './peche/index';
 import { createArchiveScreenOnDemand } from './rapprochements/a-la-demande';
 import { createServiceScreenOnDemand } from './service/a-la-demande';
-import { createSkittlesOverlay, type SkittlesInput } from './quilles/index';
+import { createSkittlesOverlayOnDemand } from './quilles/a-la-demande';
+import type { SkittlesInput } from './quilles/index';
 import type { SkittlesTable } from '../simulation/quilles/table';
 import { createStage, type StageSoundPort } from './musique/index';
 import { spriteMarkup } from './pictos';
@@ -870,7 +871,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   const skittles =
     options.skittles === undefined
       ? null
-      : createSkittlesOverlay({
+      : createSkittlesOverlayOnDemand({
           layer,
           content: view.content,
           world: view.world,

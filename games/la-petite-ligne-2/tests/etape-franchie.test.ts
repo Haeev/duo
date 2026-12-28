@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { stepLine } from '../src/interface/etape-franchie';
+import { createStepLines, createStoryLot } from '../src/interface/carnet/recits-a-la-demande';
 import { createInterface } from '../src/interface/index';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
@@ -72,12 +73,14 @@ function doneBy(by: PlayerIndex, quest: string, step: string) {
 
 describe('ligne « Étape franchie »', () => {
   for (const speaker of [0, 1] as const)
-    it(`le joueur ${String(speaker)} parle seul: la ligne paraît chez l’autre, une fois`, () => {
+    it(`le joueur ${String(speaker)} parle seul: la ligne paraît chez l’autre, une fois`, async () => {
       const page = installDom();
       const sim = atStep();
       const screens = [screen(page, sim, 0), screen(page, sim, 1)] as const;
       const other = screens[speaker === 0 ? 1 : 0];
       // Partie chargée en cours d'histoire: aucune ligne pour les étapes déjà franchies.
+      for (const s of screens) s.notice();
+      await vi.dynamicImportSettled();
       for (const s of screens) expect(s.notice(1)).not.toContain('Étape franchie');
 
       const dialogue = placeOf(content).dialogues.find((d) => d.id === 'honorine-confidence');
@@ -107,15 +110,49 @@ describe('ligne « Étape franchie »', () => {
       expect(other.notice(12)).not.toContain('Étape franchie');
     });
 
-  it('chez l’invité, l’événement précède la progression: la ligne attend l’état et dit tout', () => {
+  it('chez l’invité, l’événement précède la progression: la ligne attend l’état et dit tout', async () => {
     const page = installDom();
     const sim = atStep();
     const guest = screen(page, sim, 1);
+    guest.notice();
+    await vi.dynamicImportSettled();
     guest.emit([doneBy(0, QUEST, STEP)]);
     expect(guest.notice(0.5)).not.toContain('Étape franchie');
     remember(contextOf(sim), 'entendu.aubrune.honorine-confidence.j0', 1, 0);
     sim.world.progress.quests[QUEST]?.passed?.push(STEP);
     expect(guest.notice()).toContain('À relire au carnet.');
+  });
+
+  it('lot pas encore là, ou en échec: la ligne attend, on réessaie, elle paraît une fois', async () => {
+    const sim = afterStory(content, []);
+    let clock = 0;
+    let tries = 0;
+    const lot = createStoryLot(
+      () => {
+        tries += 1;
+        return tries === 1
+          ? Promise.reject(new Error('lot absent'))
+          : import('../src/interface/carnet/recits-lot');
+      },
+      () => clock,
+    );
+    const lines = createStepLines(content, lot);
+    lines.onEvent(doneBy(0, QUEST, STEP));
+    const frame = async (): Promise<string | null> => {
+      const line = lines.frame(sim.world, 1);
+      for (const s of screens) s.notice();
+      await vi.dynamicImportSettled();
+      return line?.text ?? null;
+    };
+    expect(await frame()).toBeNull();
+    // Échec: pas de nouvel essai à chaque image, un seul plus tard.
+    for (let i = 0; i < 5; i++) expect(await frame()).toBeNull();
+    expect(tries).toBe(1);
+    clock = 6000;
+    expect(await frame()).toBeNull();
+    expect(tries).toBe(2);
+    expect(await frame()).toMatch(/^Étape franchie/);
+    expect(await frame()).toBeNull();
   });
 
   it('sans conversation manquée, la ligne ne dit que l’étape; rien si les deux y étaient', () => {

@@ -604,7 +604,7 @@ export function createQuestsTab(
     },
     signature(world, local) {
       return JSON.stringify([
-        stories?.isOpen() === true ? stories.signature(world) : null,
+        stories?.signature(world) ?? null,
         lines(world, local),
         reminders(world, local),
         agenda(world).map((l) => l.sentence),

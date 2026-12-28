@@ -20,7 +20,7 @@ import {
 } from './lectures';
 import type { Tab, TabDeps, TabHint, TabId, TabPages } from './onglet';
 import { createSettingsTab, memorySettings } from './options';
-import { createStoryReader } from './recits';
+import { createStoryReaderOnDemand } from './recits-a-la-demande';
 import { createQuestsTab, memoryFollow, type FollowStore } from './quetes';
 import { createOutfitsTab } from './tenues';
 import { createStrollsTab } from './flaneries';
@@ -100,7 +100,7 @@ export function createCarnetTabs(options: CarnetTabsOptions): CarnetTabs {
         ];
       },
       (w) => agendaLines(options.content, w),
-      createStoryReader(deps, options.content),
+      createStoryReaderOnDemand(deps, options.content),
     ),
     villagers: createVillagersTab(deps, (w, l) => sources.villagers(w, l), shared),
     collections: createCollectionsTab(

@@ -50,29 +50,3 @@ export function stepLine(
   const ms = Math.min(READING.maxMs, READING.baseMs + text.length * READING.perCharMs);
   return { text, extraMs: Math.max(0, ms - UI_TUNING.noticeMs) };
 }
-
-export interface StepLines {
-  onEvent(event: StepDone): void;
-  /** Une image: la ligne à montrer maintenant, `null`: aucune. */
-  frame(world: ReadonlyWorld, me: PlayerIndex): StepLine | null;
-}
-
-/**
- * Chez l'invité, l'événement arrive avant la progression qui porte l'étape et qui a entendu quoi:
- * la ligne attend cet état, sinon elle oublierait de dire qu'une conversation est à relire.
- */
-export function createStepLines(content: Content): StepLines {
-  const waiting: StepDone[] = [];
-  return {
-    onEvent(event) {
-      waiting.push(event);
-    },
-    frame(world, me) {
-      const at = waiting.findIndex(
-        (e) => world.progress.quests[e.quest]?.passed?.includes(e.step) === true,
-      );
-      const [event] = at < 0 ? [] : waiting.splice(at, 1);
-      return event === undefined ? null : stepLine(world, content, me, event);
-    },
-  };
-}

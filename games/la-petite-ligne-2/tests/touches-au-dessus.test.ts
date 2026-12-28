@@ -290,9 +290,15 @@ function paired(angler: PlayerIndex): Bench {
   return b;
 }
 
+/** L'écran des quilles est un lot à la demande: une image le réclame, puis il arrive. */
+async function loaded(b: Bench): Promise<void> {
+  b.frames();
+  await vi.dynamicImportSettled();
+}
+
 interface Activity {
   readonly name: string;
-  start(): Bench;
+  start(): Bench | Promise<Bench>;
   /** L'activité est toujours là, dans le même état. */
   state(b: Bench): unknown;
   /** Une intention de l'activité: aucune ne doit partir. */
@@ -362,9 +368,10 @@ const ACTIVITIES: readonly Activity[] = [
   },
   {
     name: 'quilles, au lancer',
-    start() {
+    async start() {
       const b = bench();
       b.emit(started(false));
+      await loaded(b);
       b.frames(40);
       return b;
     },
@@ -373,9 +380,10 @@ const ACTIVITIES: readonly Activity[] = [
   },
   {
     name: 'quilles, carte de fin',
-    start() {
+    async start() {
       const b = bench();
       b.emit(started(true), ENDED);
+      await loaded(b);
       b.frames(3);
       return b;
     },
@@ -384,9 +392,10 @@ const ACTIVITIES: readonly Activity[] = [
   },
   {
     name: 'invitation aux quilles',
-    start() {
+    async start() {
       const b = bench();
       b.emit(INVITED);
+      await loaded(b);
       b.frames(3);
       return b;
     },
@@ -429,13 +438,13 @@ afterEach(() => {
 describe('aucune touche n’atteint l’activité sous un écran ouvert', () => {
   for (const activity of ACTIVITIES)
     for (const above of activity.name.includes('quilles') ? [MENU] : [MENU, BOOK])
-      it(`${above.name} au-dessus de: ${activity.name}`, () => {
-        let b = activity.start();
+      it(`${above.name} au-dessus de: ${activity.name}`, async () => {
+        let b = await activity.start();
         const before = activity.state(b);
         for (const code of activity.keys ?? ALL_KEYS) {
           if (activity.brief === true) {
             b.ui.dispose();
-            b = activity.start();
+            b = await activity.start();
           }
           if (!above.isOpen(b)) {
             above.open(b);
@@ -461,8 +470,8 @@ describe('aucune touche n’atteint l’activité sous un écran ouvert', () => 
         }
       });
 
-  it('écran refermé, l’activité retrouve ses touches', () => {
-    const fishing = activityOf('pêche, visée').start();
+  it('écran refermé, l’activité retrouve ses touches', async () => {
+    const fishing = await activityOf('pêche, visée').start();
     fishing.escape();
     fishing.frames(12);
     fishing.tap('Backspace');
@@ -472,7 +481,7 @@ describe('aucune touche n’atteint l’activité sous un écran ouvert', () => 
     fishing.frames(2);
     expect(fishing.fishingPhase()).toBe('closed');
 
-    const skittles = activityOf('quilles, au lancer').start();
+    const skittles = await activityOf('quilles, au lancer').start();
     skittles.escape();
     skittles.frames(12);
     // Espace sur « Reprendre »: le menu se ferme, la boule ne part pas; un nouvel appui la dose.
@@ -486,8 +495,8 @@ describe('aucune touche n’atteint l’activité sous un écran ouvert', () => 
     expect(skittles.sent.some((i) => i.type === 'skittles_throw')).toBe(true);
   });
 
-  it('une boule en cours de dosage est reposée quand le menu s’ouvre', () => {
-    const b = activityOf('quilles, au lancer').start();
+  it('une boule en cours de dosage est reposée quand le menu s’ouvre', async () => {
+    const b = await activityOf('quilles, au lancer').start();
     b.down('Space');
     b.frames(5);
     expect(b.table.gauge()).not.toBeNull();
@@ -499,9 +508,10 @@ describe('aucune touche n’atteint l’activité sous un écran ouvert', () => 
     expect(b.sent.some((i) => i.type === 'skittles_throw')).toBe(false);
   });
 
-  it('le lanceur ouvre le menu en plein dosage: le guetteur reçoit la jauge reposée, une fois', () => {
+  it('le lanceur ouvre le menu en plein dosage: le guetteur reçoit la jauge reposée, une fois', async () => {
     const b = bench();
     b.emit(started(true));
+    await loaded(b);
     b.frames(40);
     b.down('Space');
     b.frames(8);
@@ -558,11 +568,12 @@ describe('aucune touche n’atteint l’activité sous un écran ouvert', () => 
     expect(b.cues).toContain('peche-moulinet');
   });
 
-  it('une invitation aux quilles reçue carnet ouvert laisse les touches au carnet', () => {
+  it('une invitation aux quilles reçue carnet ouvert laisse les touches au carnet', async () => {
     const b = bench();
     b.tap('KeyC');
     b.frames(12);
     b.emit(INVITED);
+    await loaded(b);
     b.frames(2);
     b.sent.length = 0;
     b.tap('Space');

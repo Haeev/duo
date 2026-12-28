@@ -250,7 +250,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     }
   });
 
-  it('au carnet de l’autre joueur: compté comme manqué, ouvert par D, refermé par Q', () => {
+  it('au carnet de l’autre joueur: compté comme manqué, ouvert par D, refermé par Q', async () => {
     const sim = confidence(0);
     if (sim.world.common.story) sim.world.common.story.tracked = [null, 'la-minute-d-ecart'];
     const page = installDom();
@@ -261,6 +261,10 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     const shown = (): string => page.body.textContent;
     book.frame(sim.world, 1);
     book.open(0, 'quests');
+    // Le lot de la relecture arrive carnet ouvert: la page se redessine avec son bouton.
+    expect(shown()).not.toContain('Relire');
+    await vi.dynamicImportSettled();
+    book.frame(sim.world, 1);
     expect(shown()).toContain('1 conversation entendue sans toi');
     expect(shown()).toContain('relire');
     expect(book.key('KeyD', false, 1000)).toBe(true);
