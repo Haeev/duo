@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "dalle-des-lacombe",
+  "name": "Dalle des Lacombe",
+  "model": "grave-lacombe",
+  "size": {
+    "w": 2,
+    "h": 3
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "La tombe de la famille des gardes: cinq noms et la place d'Émile, laissée nue. Firmin la fleurit le jeudi.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

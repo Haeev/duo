@@ -162,7 +162,13 @@ export const RENDER_SETTINGS = {
      * clocher, le sonneur se tient contre elle, et effacée elle flottait en fantôme à côté de lui
      * (restes de la revue n° 2, 2026-12-04).
      */
-    slender: ['fingerpost', 'platform-sign', 'lampion-pole', 'bell-rope'] as readonly string[],
+    slender: [
+      'fingerpost',
+      'platform-sign',
+      'crossing-sign',
+      'lampion-pole',
+      'bell-rope',
+    ] as readonly string[],
   },
 
   target: {

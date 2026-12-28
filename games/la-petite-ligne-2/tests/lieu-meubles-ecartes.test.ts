@@ -36,13 +36,13 @@ describe('meubles du plan écartés à la fabrication', () => {
     expect(poses.get('croix-pn-eglise')).toBe('croix-de-saint-andre');
   });
 
-  it('tout autre meuble du dehors est fabriqué: seuls manquent ceux dont le modèle reste à créer', () => {
+  it('tout autre meuble du dehors est fabriqué: plus aucun ne manque', () => {
     const poses = objets(fabrication);
     const absents = plan.mobilier.meubles.filter((m) => !poses.has(m.id)).map((m) => m.id);
     const annonces = [...fabrication.rapport.manquants.values()].flat();
     expect(absents.sort()).toEqual([...annonces].sort());
-    // La liste ne fait que se vider: un meuble de plus ici est un meuble perdu.
-    expect(absents.sort()).toEqual(['wagon-oublie']);
+    // Le dernier, le wagon oublié, est posé: un meuble ici est un meuble perdu.
+    expect(absents).toEqual([]);
   });
 
   it('un meuble sans type dont le modèle est livré arrête la fabrication, en le nommant', async () => {
@@ -55,6 +55,28 @@ describe('meubles du plan écartés à la fabrication', () => {
         ),
       },
     };
-    await expect(fabriquer(fautif, ctx)).rejects.toThrow(/caisse-commande.*crate/);
+    // Le message dit le fichier, l'élément, le modèle et le type à écrire.
+    await expect(fabriquer(fautif, ctx)).rejects.toThrow(
+      /dehors\/mobilier\.json: « caisse-commande »: sans type.*« crate ».*« caisse »/,
+    );
+  });
+
+  it('un meuble d’intérieur au type inconnu dont le modèle est livré est refusé de même', async () => {
+    const halte = plan.interieurs.halte;
+    const premier = halte?.meubles[0];
+    if (halte === undefined || premier === undefined) throw new Error('la halte est vide');
+    const fautif: PlanSource = {
+      ...plan,
+      interieurs: {
+        ...plan.interieurs,
+        halte: {
+          ...halte,
+          meubles: [{ ...premier, type: 'caise', modele: 'crate' }, ...halte.meubles.slice(1)],
+        },
+      },
+    };
+    await expect(fabriquer(fautif, ctx)).rejects.toThrow(
+      /interieurs\/halte\.json: .*type « caise » sans fiche.*« caisse »/,
+    );
   });
 });

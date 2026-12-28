@@ -51,6 +51,32 @@
       102
      ]
     ]
+   },
+   "construit": {
+    "praticable": 1349,
+    "vide_total": 221,
+    "plus_grand_vide": 73,
+    "ou": [
+     83,
+     101
+    ],
+    "suivants": [
+     [
+      55,
+      43,
+      91
+     ],
+     [
+      40,
+      22,
+      99
+     ],
+     [
+      25,
+      60,
+      86
+     ]
+    ]
    }
   },
   "cimetiere": {
@@ -65,40 +91,40 @@
     "suivants": []
    },
    "apres": {
-    "praticable": 578,
-    "vide_total": 21,
-    "plus_grand_vide": 11,
+    "praticable": 517,
+    "vide_total": 8,
+    "plus_grand_vide": 7,
     "ou": [
-     293,
+     294,
      60
     ],
     "suivants": [
      [
-      6,
-      294,
-      64
-     ],
-     [
-      3,
-      295,
-      83
-     ],
-     [
       1,
-      279,
-      60
+      295,
+      63
      ]
     ]
+   },
+   "construit": {
+    "praticable": 546,
+    "vide_total": 3,
+    "plus_grand_vide": 3,
+    "ou": [
+     295,
+     60
+    ],
+    "suivants": []
    }
   },
   "ligne-morte": {
    "avant": {
     "praticable": 3339,
-    "vide_total": 2977,
-    "plus_grand_vide": 2965,
+    "vide_total": 2911,
+    "plus_grand_vide": 2899,
     "ou": [
-     341,
-     78
+     342,
+     77
     ],
     "suivants": [
      [
@@ -171,8 +197,8 @@
     "suivants": []
    },
    "apres": {
-    "praticable": 2838,
-    "vide_total": 349,
+    "praticable": 2810,
+    "vide_total": 340,
     "plus_grand_vide": 132,
     "ou": [
      172,
@@ -180,9 +206,9 @@
     ],
     "suivants": [
      [
-      65,
+      56,
       171,
-      182
+      181
      ],
      [
       55,
@@ -215,28 +241,28 @@
     ]
    },
    "apres": {
-    "praticable": 6037,
-    "vide_total": 673,
-    "plus_grand_vide": 125,
+    "praticable": 6039,
+    "vide_total": 862,
+    "plus_grand_vide": 209,
     "ou": [
-     242,
-     189
+     311,
+     159
     ],
     "suivants": [
+     [
+      153,
+      260,
+      157
+     ],
+     [
+      125,
+      242,
+      189
+     ],
      [
       105,
       261,
       181
-     ],
-     [
-      104,
-      300,
-      160
-     ],
-     [
-      76,
-      315,
-      178
      ]
     ]
    }

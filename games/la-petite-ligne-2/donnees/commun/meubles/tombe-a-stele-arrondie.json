@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "tombe-a-stele-arrondie",
+  "name": "Tombe à stèle arrondie",
+  "model": "grave-rounded",
+  "size": {
+    "w": 1,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Une tombe du cimetière d'Aubrune, de pierre blonde comme les maisons du bourg.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "tombe-a-stele-droite",
+  "name": "Tombe à stèle droite",
+  "model": "grave-square",
+  "size": {
+    "w": 1,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Une tombe du cimetière d'Aubrune, son pied vers l'allée: Martial en lit le nom le matin.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

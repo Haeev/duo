@@ -139,6 +139,43 @@ describe('maison pleine', () => {
     expect(saveAndShare(sim)).toEqual({ host: 200, guest: 200 });
   });
 
+  it('surplus d’une partie 0.24.0: une table qui porte une lampe reste, ou part après elle', () => {
+    for (const [others, tableStays] of [
+      [205, true],
+      [0, false],
+    ] as const) {
+      const sim = decoSim();
+      for (const p of [0, 1] as const)
+        act(sim, p, { type: 'deco_mode', housing: HOUSE, on: false });
+      const place = placeOf(sim);
+      place.placed = [];
+      // La lampe, ancienne, a été déplacée sur une table posée bien après elle.
+      place.placed.push({ id: 'pose-900', type: 'lampe-essai', x: 30, y: 8, rotation: 0 });
+      fill(sim, others);
+      // Sans autre meuble à ranger, tout le reste est un coffre plein: lampe et table partent.
+      if (others === 0)
+        for (let i = 0; i < 200; i++) {
+          const id = `pose-${String(1000 + i)}`;
+          place.placed.push({ id, type: 'cadre-essai', x: 3.5, y: 3.5, rotation: 0 });
+          place.objects[id] = { store: [{ item: 'planche', count: 1 }] };
+        }
+      place.placed.push({ id: 'pose-901', type: 'table-essai', x: 30, y: 8, rotation: 0 });
+      const snapshot = snapshotOf(sim.world);
+      const restored = restoreWorld(
+        content,
+        { dataSchema: snapshot.dataSchema, data: structuredClone(snapshot.data) },
+        MEMBERS,
+      );
+      if (!restored.ok) throw new Error(restored.reason);
+      const after = restored.world.places[PLACE]?.placed ?? [];
+      expect(after).toHaveLength(PLACED_MAX);
+      const left = after.map((p) => p.id);
+      expect(left.includes('pose-901'), String(others)).toBe(tableStays);
+      // Une lampe posée a toujours sa table dessous.
+      if (left.includes('pose-900')) expect(left).toContain('pose-901');
+    }
+  });
+
   it('un logement neuf dans un lieu plein garde ses meubles de départ à l’inventaire', () => {
     const base = content.places[PLACE];
     const def = base?.housings[HOUSE];

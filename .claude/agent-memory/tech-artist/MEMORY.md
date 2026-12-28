@@ -444,3 +444,12 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Teintes `COLOR_0` des décors: linéaires et hors des valeurs sRGB entières. En `UNSIGNED_BYTE` normalisé, 3,9 % bougent jusqu'à 2,8 pas sRGB (les sombres); en `UNSIGNED_SHORT` normalisé, moins de 0,02 pas. Un attribut de sommet glTF doit être aligné sur 4 octets: `VEC3` de 16 bits = `byteStride` 8, 4 octets gagnés par sommet.
 - `GLTFLoader` rend un tel attribut en `InterleavedBufferAttribute` de `Uint16Array`: `mergeGeometries` et les lecteurs de `.array` cassent. Conversion en `Float32Array` par `getComponent` (dénormalise) à l'arrivée dans `DecorModels` (`floatAttributes`).
 - `voir --vue jeu` au potager n'est pas reproductible d'un appel à l'autre (écart jusqu'à 195 sur 4 000 pixels, un passant et l'eau): comparer avant et après sur plusieurs tirages, ou sur les planches (stables à 1 près).
+
+## Coût du rendu encré (vérifié le 2026-12-28, lot J, `docs/jeux/jeu-1/refonte/lot-j-rendu-2026-12-28.md`)
+
+- Three.js trie les opaques par `renderOrder`, puis `material.id`, puis profondeur: un matériau créé tôt (sol, table) passe avant ce qui le cache. Les sols ont leur rang (`GROUND_ORDER`, `table.ts`), sous celui des calques mêlés rangés parmi les opaques (2 et plus).
+- Images reproductibles au point près: figer `uTime` par une sonde Vite et passer par `window.atelier.voir` (`outils/mesure-rendu/banc.ts`). Même répartition des vues entre les pages d'un relevé à l'autre: l'ordre des vues change quelques points.
+- `onBeforeRender` d'un maillage passe avant l'envoi de son index (`WebGLBindingStates.setup`): on peut y réécrire une plage d'index et la `drawRange` pour la caméra de la passe, sans image de retard. Les attributs, eux, partent plus tôt (`WebGLObjects.update`).
+- Une passe d'ombre se reconnaît au calque de sa caméra; sa direction du soleil est l'axe arrière de cette caméra.
+- Budget par vue dans Node: `tests/rendu/vue-aubrune.ts` (vrai tri, vraie carte d'ombre, moteur de façade qui compte) tombe à 1 % du vrai moteur.
+- La plus longue image d'une première sortie était la compilation d'un programme (166 ms sur 250), pas les tuiles: profiler avant de conclure.
