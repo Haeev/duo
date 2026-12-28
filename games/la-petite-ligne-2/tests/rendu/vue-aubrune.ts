@@ -1,0 +1,361 @@
+/**
+ * Aubrune vue par la caméra du jeu, dans Node: les vraies tuiles et les vrais meubles de la carte,
+ * le vrai tri des passes (`StageSort`, listes de Three.js) et la vraie carte d'ombre du soleil,
+ * avec un moteur de façade qui compte au lieu de dessiner. Sert aux budgets par vue (triangles,
+ * appels de dessin) et au compte des points calculés pour rien.
+ */
+import {
+  type Camera,
+  Frustum,
+  type InstancedMesh,
+  type Material,
+  Matrix4,
+  type Mesh,
+  MeshStandardMaterial,
+  type Object3D,
+  OrthographicCamera,
+  Scene,
+  Vector3,
+  type WebGLRenderer,
+} from 'three';
+import { WebGLRenderLists } from 'three/src/renderers/webgl/WebGLRenderLists.js';
+import type { InkUniforms } from '../../src/rendu/encre/matiere';
+import { StageSort, SunShadow } from '../../src/rendu/encre/ombres';
+import { CameraRig, towardCamera, viewRadius } from '../../src/rendu/camera';
+import { gameCameraSettings } from '../../src/rendu/moteur';
+import { describePlace } from '../../src/rendu/lieu/description';
+import { Spaces } from '../../src/rendu/lieu/espaces';
+import type { TiledPlace } from '../../src/rendu/lieu/grand-lieu';
+import { PlaceScene } from '../../src/rendu/lieu/lieu';
+import { fenceVolumes, markerVolumes } from '../../src/rendu/lieu/recoltes';
+import { RELIEF_SETTINGS } from '../../src/rendu/lieu/reglages-relief';
+import { TILE_SETTINGS } from '../../src/rendu/lieu/reglages-tuiles';
+import { fenceRuns, placeGroundField } from '../../src/rendu/lieu/terrain-rendu';
+import { keySpan, lightDirection } from '../../src/rendu/lumiere';
+import { RENDER_SETTINGS } from '../../src/rendu/reglages';
+import { createTable } from '../../src/rendu/table';
+import { gameContent } from '../aides';
+import { buildAubrune } from './tuiles-aubrune';
+
+/** Fenêtre du PC de référence. */
+const ASPECT = 1536 / 864;
+
+export interface PassCount {
+  readonly triangles: number;
+  readonly calls: number;
+}
+
+export interface ViewCount {
+  readonly scene: PassCount;
+  readonly shadow: PassCount;
+  /** Toutes passes comprises, comme le budget (`INK_SETTINGS.budget`). */
+  readonly triangles: number;
+  readonly calls: number;
+}
+
+interface DrawItem {
+  readonly object: Mesh;
+  readonly start: number;
+  readonly count: number;
+  readonly instances: number;
+}
+
+type Hook = (
+  renderer: unknown,
+  scene: unknown,
+  camera: Camera,
+  geometry: unknown,
+  material: unknown,
+  group: unknown,
+) => void;
+
+export class AubruneView {
+  readonly scene = new Scene();
+  readonly camera = new OrthographicCamera();
+  private readonly stage = new StageSort();
+  private readonly lists = new (WebGLRenderLists as unknown as new () => WebGLRenderLists)();
+  private readonly sun = new SunShadow();
+  private readonly toSun = new Vector3();
+  private radius = 0;
+  private readonly focus = new Vector3();
+
+  constructor(
+    readonly tiled: TiledPlace,
+    readonly place: PlaceScene,
+    readonly table: Mesh,
+  ) {
+    this.scene.add(table, tiled.root, place.root);
+  }
+
+  /** Pose la caméra du jeu au-dessus de (x, y): tuiles construites, passes triées. */
+  look(x: number, y: number, width: number, minutes = 720): void {
+    const settings = gameCameraSettings('encre');
+    const rig = new CameraRig(settings);
+    rig.set(settings.defaultYawDeg, width);
+    const pose = { ...rig.pose(), x, y };
+    const dir = towardCamera(pose);
+    this.radius = viewRadius(pose, ASPECT);
+    this.focus.set(x, 0, y);
+    const { camera } = this;
+    camera.left = -width / 2;
+    camera.right = width / 2;
+    camera.top = width / 2 / ASPECT;
+    camera.bottom = -camera.top;
+    camera.near = settings.near;
+    camera.far = settings.far;
+    camera.position.set(
+      x + dir.x * settings.distance,
+      settings.focusHeight + dir.y * settings.distance,
+      y + dir.z * settings.distance,
+    );
+    camera.lookAt(x, settings.focusHeight, y);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    this.table.position.set(x, -RELIEF_SETTINGS.tableDrop, y);
+    const { from, to, t } = keySpan(minutes, RENDER_SETTINGS.lightKeys);
+    const other = lightDirection(to.azimuthDeg, to.elevationDeg, new Vector3());
+    lightDirection(from.azimuthDeg, from.elevationDeg, this.toSun).lerp(other, t).normalize();
+    this.tiled.update(0.016, x, y, this.radius, 0, [], dir);
+    this.scene.updateMatrixWorld();
+    // Mise en route étalée des programmes: une famille de maillages par image.
+    do this.stage.sort(this.scene, { camera, toSun: this.toSun, sun: true });
+    while (this.stage.pending);
+  }
+
+  /** Ce que Three.js dessinerait par cette caméra, dans son ordre. */
+  private items(camera: Camera): DrawItem[] {
+    const frustum = new Frustum().setFromProjectionMatrix(
+      new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    );
+    const at = new Vector3();
+    const list = this.lists.get(this.scene, 0);
+    list.init();
+    this.scene.traverseVisible((object: Object3D) => {
+      const mesh = object as Mesh;
+      if ((object as Partial<Mesh>).isMesh !== true || !mesh.layers.test(camera.layers)) return;
+      if (mesh.frustumCulled && !frustum.intersectsObject(mesh)) return;
+      const z = at
+        .setFromMatrixPosition(mesh.matrixWorld)
+        .applyMatrix4(camera.matrixWorldInverse)
+        .applyMatrix4(camera.projectionMatrix).z;
+      const push = (material: Material | undefined, group: unknown): void => {
+        if (material?.visible !== true) return;
+        (list.push as (...args: unknown[]) => void)(
+          mesh,
+          mesh.geometry,
+          material,
+          0,
+          z,
+          group,
+          camera,
+        );
+      };
+      if (Array.isArray(mesh.material))
+        for (const group of mesh.geometry.groups)
+          push(mesh.material[group.materialIndex ?? 0], group);
+      else push(mesh.material, null);
+    });
+    (list.sort as unknown as (a: null, b: null) => void)(null, null);
+    return list.opaque.map((item) => {
+      const mesh = item.object as Mesh;
+      const { geometry } = mesh;
+      // Le moment où Three.js laisse un maillage régler ce qu'il dessine pour cette caméra.
+      (mesh.onBeforeRender as Hook)(null, this.scene, camera, geometry, item.material, item.group);
+      const total = geometry.index?.count ?? geometry.getAttribute('position').count;
+      const group = item.group as { start: number; count: number } | null;
+      const range = geometry.drawRange;
+      const start = Math.max(range.start, group?.start ?? 0);
+      const end = Math.min(
+        total,
+        range.start + range.count,
+        group === null ? Infinity : group.start + group.count,
+      );
+      return {
+        object: mesh,
+        start,
+        count: Math.max(0, end - start),
+        instances: (mesh as Partial<InstancedMesh>).isInstancedMesh
+          ? (mesh as InstancedMesh).count
+          : 1,
+      };
+    });
+  }
+
+  private pass(camera: Camera): PassCount {
+    let triangles = 0;
+    let calls = 0;
+    for (const { count, instances } of this.items(camera)) {
+      if (count === 0 || instances === 0) continue;
+      triangles += (count / 3) * instances;
+      calls += 1;
+    }
+    return { triangles, calls };
+  }
+
+  /** Triangles et appels de la vue posée par `look`, ombre du soleil comprise. */
+  count(): ViewCount {
+    let shadow: PassCount = { triangles: 0, calls: 0 };
+    const renderer = {
+      setRenderTarget: () => undefined,
+      clear: () => undefined,
+      render: (_scene: Scene, camera: Camera) => {
+        shadow = this.pass(camera);
+      },
+    } as unknown as WebGLRenderer;
+    const uniforms = {
+      uSunDir: { value: this.toSun },
+      uShadowMap: { value: null },
+      uShadowTexel: { value: 0 },
+      uShadowMatrix: { value: new Matrix4() },
+    } as unknown as InkUniforms;
+    this.sun.update(
+      renderer,
+      this.scene,
+      new MeshStandardMaterial(),
+      uniforms,
+      this.focus,
+      this.radius,
+    );
+    const scene = this.pass(this.camera);
+    return {
+      scene,
+      shadow,
+      triangles: scene.triangles + shadow.triangles,
+      calls: scene.calls + shadow.calls,
+    };
+  }
+
+  /**
+   * Points opaques calculés pour cette vue, en écrans: un tampon de profondeur logiciel reçoit les
+   * maillages dans l'ordre de dessin; chaque point qui passe le test a coûté son nuanceur.
+   */
+  shaded(width = 240): { total: number; of(name: (mesh: Mesh) => boolean): number } {
+    const height = Math.round(width / ASPECT);
+    const depth = new Float32Array(width * height).fill(Infinity);
+    const costs = new Map<Mesh, number>();
+    const full = new Matrix4();
+    const view = new Matrix4().multiplyMatrices(
+      this.camera.projectionMatrix,
+      this.camera.matrixWorldInverse,
+    );
+    const instance = new Matrix4();
+    for (const { object, start, count, instances } of this.items(this.camera)) {
+      const { geometry } = object;
+      const points = geometry.getAttribute('position');
+      const index = geometry.index;
+      const screen = new Float32Array(points.count * 3);
+      let cost = 0;
+      for (let n = 0; n < instances; n++) {
+        full.multiplyMatrices(view, object.matrixWorld);
+        if ((object as Partial<InstancedMesh>).isInstancedMesh) {
+          (object as InstancedMesh).getMatrixAt(n, instance);
+          full.multiply(instance);
+        }
+        const m = full.elements;
+        for (let v = 0; v < points.count; v++) {
+          const x = points.getX(v);
+          const y = points.getY(v);
+          const z = points.getZ(v);
+          for (let row = 0; row < 3; row++)
+            screen[v * 3 + row] =
+              (m[row] ?? 0) * x +
+              (m[row + 4] ?? 0) * y +
+              (m[row + 8] ?? 0) * z +
+              (m[row + 12] ?? 0);
+          screen[v * 3] = ((screen[v * 3] ?? 0) * 0.5 + 0.5) * width;
+          screen[v * 3 + 1] = ((screen[v * 3 + 1] ?? 0) * 0.5 + 0.5) * height;
+        }
+        for (let i = start; i + 2 < start + count; i += 3)
+          cost += fill(
+            screen,
+            index === null ? i : index.getX(i),
+            index === null ? i + 1 : index.getX(i + 1),
+            index === null ? i + 2 : index.getX(i + 2),
+            depth,
+            width,
+            height,
+          );
+      }
+      costs.set(object, (costs.get(object) ?? 0) + cost);
+    }
+    const sum = (keep: (mesh: Mesh) => boolean): number => {
+      let points = 0;
+      for (const [mesh, cost] of costs) if (keep(mesh)) points += cost;
+      return points / (width * height);
+    };
+    return { total: sum(() => true), of: sum };
+  }
+}
+
+/** Remplit un triangle tourné vers la caméra; rend le nombre de points qui passent la profondeur. */
+function fill(
+  s: Float32Array,
+  a: number,
+  b: number,
+  c: number,
+  depth: Float32Array,
+  width: number,
+  height: number,
+): number {
+  const ax = s[a * 3] ?? 0;
+  const ay = s[a * 3 + 1] ?? 0;
+  const bx = s[b * 3] ?? 0;
+  const by = s[b * 3 + 1] ?? 0;
+  const cx = s[c * 3] ?? 0;
+  const cy = s[c * 3 + 1] ?? 0;
+  const area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+  if (!(area > 0)) return 0;
+  const x0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5));
+  const x1 = Math.min(width - 1, Math.floor(Math.max(ax, bx, cx) - 0.5));
+  const y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5));
+  const y1 = Math.min(height - 1, Math.floor(Math.max(ay, by, cy) - 0.5));
+  const az = s[a * 3 + 2] ?? 0;
+  const bz = s[b * 3 + 2] ?? 0;
+  const cz = s[c * 3 + 2] ?? 0;
+  let shaded = 0;
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) {
+      const px = x + 0.5;
+      const py = y + 0.5;
+      const u = ((bx - px) * (cy - py) - (cx - px) * (by - py)) / area;
+      const v = ((cx - px) * (ay - py) - (ax - px) * (cy - py)) / area;
+      const w = 1 - u - v;
+      if (u < 0 || v < 0 || w < 0) continue;
+      const z = u * az + v * bz + w * cz;
+      const at = y * width + x;
+      if (z > (depth[at] ?? 0)) continue;
+      depth[at] = z;
+      shaded += 1;
+    }
+  return shaded;
+}
+
+/** Monte Aubrune comme `moteur.ts` (`loadPlace`): tuiles, meubles de la carte et table. */
+export async function buildAubruneView(): Promise<AubruneView> {
+  // Le matériau commun de l'encre naît avant ceux des tuiles: Three.js trie sur ce rang.
+  const volume = new MeshStandardMaterial({ vertexColors: true });
+  const { place: tiled, models } = await buildAubrune();
+  const content = gameContent();
+  const place = content.places.aubrune;
+  if (place === undefined) throw new Error('Aubrune absente du contenu');
+  const { map } = place;
+  const fences = fenceVolumes(fenceRuns(placeGroundField(map, TILE_SETTINGS)));
+  const description = describePlace(
+    content,
+    place,
+    [...markerVolumes(content, 'aubrune'), ...fences],
+    undefined,
+    false,
+  );
+  const scene = new PlaceScene(
+    description,
+    { ground: volume, standIn: volume, ink: volume },
+    models,
+    false,
+    (x, y) => tiled.heightAt(x, y),
+    (x, y) => tiled.waterSurfaceAt(x, y),
+  );
+  const spaces = new Spaces(map, place.interiors);
+  scene.showWhere((v) => spaces.shows(null, v.x, v.y));
+  return new AubruneView(tiled, scene, createTable(volume, true));
+}

@@ -15,7 +15,6 @@ import {
   NeutralToneMapping,
   OrthographicCamera,
   PCFShadowMap,
-  PlaneGeometry,
   SRGBColorSpace,
   Scene,
   type ToneMapping,
@@ -61,10 +60,7 @@ import {
   inkSupported,
   type InkFrame,
   type InkLights,
-  inkTag,
-  KIND,
   type Lamp,
-  LAYER,
   type RenderStyle,
 } from './encre/index';
 import { type LampHost, placeLights } from './encre/lumieres';
@@ -121,6 +117,7 @@ import { type DisplaySurface, renderPixelSize, usefulResolutionSteps } from './q
 import { closedViewWidth, floorExtent } from './cadrage';
 import { occlusionSubject } from './occultation';
 import { RENDER_SETTINGS } from './reglages';
+import { createTable } from './table';
 import { TRIP_SETTINGS } from './voyage/reglages';
 import { TripScene } from './voyage/scene';
 import { withClients } from './service/clients';
@@ -703,15 +700,7 @@ class Engine implements GameRenderer {
     // Brume toujours présente (un seul jeu de programmes), sans effet hors des grands lieux.
     this.scene.fog = this.fog;
 
-    const half = RENDER_SETTINGS.ground.tableHalfSize;
-    const tableGeometry = new PlaneGeometry(half * 2, half * 2).rotateX(-Math.PI / 2);
-    // En encre, la table prolonge le sol du lieu (même carte du sol, même herbe).
-    if (this.ink !== null) inkTag(tableGeometry, { layer: LAYER.grass, kind: KIND.ground });
-    this.table = new Mesh(tableGeometry, this.tableMaterial);
-    // En encre la table est le sol hors des tuiles (plancher des pièces compris): à fleur du sol.
-    this.table.position.y =
-      this.ink === null ? -RENDER_SETTINGS.ground.thickness : -INK_SETTINGS.ground.tableDrop;
-    this.table.receiveShadow = true;
+    this.table = createTable(this.tableMaterial, this.ink !== null);
     this.scene.add(this.table);
 
     this.daylight = new Daylight(this.scene);
