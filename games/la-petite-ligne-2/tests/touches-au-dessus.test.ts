@@ -14,8 +14,10 @@ import { aimOf } from '../src/simulation/briques/visee';
 import type { Intent } from '../src/simulation/noyau/entrees';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import { step, type Sim } from '../src/simulation/noyau/pas';
+import { remember } from '../src/simulation/regles/memoire';
 import { createSkittlesTable, type SkittlesTable } from '../src/simulation/quilles/table';
-import { wait } from './aides-l3';
+import { act, contentWith, contextOf, wait } from './aides-l3';
+import { rodInHand } from './aides-peche-a-deux';
 import { gameContent, newSim } from './aides';
 import { installDom, type FakePage } from './aides-dom';
 
@@ -206,6 +208,87 @@ const INVITED: GameEvent = {
   seconds: 60,
 };
 
+/** Les touches que la ligne lit, et celles qui referment ou valident l'écran au-dessus. */
+const LINE_KEYS = ['Space', 'KeyA', 'KeyD', 'KeyS', 'Backspace', 'Enter', 'KeyC', 'KeyQ'];
+
+/** Touches de la ligne montrées enfoncées (gauche, droite, moulinet, épuisette). */
+function steering(b: Bench): number {
+  return b.page.body.querySelectorAll('.lpl-peche .lpl-peche--appui').length;
+}
+
+/** Ferre le poisson: un appui quand le bouchon plonge, comme un joueur qui le voit. */
+function hooked(): Bench {
+  const b = bench(atThePond());
+  b.tap('Space');
+  b.tap('Space');
+  const plunging = (): boolean =>
+    b.page.body.querySelector('.lpl-peche')?.classList.contains('lpl-peche--plonge') === true;
+  for (let i = 0; i < 900 && !plunging(); i++) b.frames();
+  b.tap('Space');
+  expect(b.fishingPhase()).toBe('fight');
+  return b;
+}
+
+/** Une carpe unique de l'étang, à la pomme, à deux (comme `peche-a-deux-machine-lente.test.ts`). */
+function withOldCarp(files: Record<string, Record<string, unknown>>): void {
+  files['commun/prises/vieille-carpe.json'] = {
+    schema: 1,
+    id: 'vieille-carpe',
+    kind: 'fish',
+    item: 'carpe',
+    places: ['essai-gare'],
+    hours: { from: 600, to: 720 },
+    weathers: [],
+    seasons: [],
+    rarity: 'rare',
+    difficulty: 4,
+    fish: {
+      force: 0.8,
+      nervousness: 0.4,
+      rhythm: { pull: 2, rest: 1.2 },
+      stamina: 15,
+      feints: 1,
+      sizeCm: { min: 60, max: 70 },
+      shadow: 'huge',
+    },
+    unique: {
+      spot: 'etang',
+      when: [{ type: 'remembered', key: 'essai-gare.carpe.affut' }],
+      bait: 'pomme',
+      crew: 'pair',
+      fact: 'essai-gare.carpe.sortie',
+      toBag: true,
+    },
+  };
+}
+const carpContent = contentWith(withOldCarp);
+
+/** Pêche à deux en cours, ce joueur à la canne (0) ou à l'épuisette (1). */
+function paired(angler: PlayerIndex): Bench {
+  const sim = newSim(carpContent);
+  sim.world.common.day = 15;
+  sim.world.minutes = 630;
+  sim.world.common.weather = 'clear';
+  rodInHand(sim, 0, { x: 6.5, y: 28.2, facing: Math.PI / 2 });
+  rodInHand(sim, 1, { x: 8.5, y: 28.2, facing: Math.PI / 2 });
+  remember(contextOf(sim), 'essai-gare.carpe.affut', true, 'duo');
+  sim.world.players[angler].toolbar[1] = { item: 'pomme', count: 1 };
+  wait(sim, 0.1);
+  const line = (): unknown => sim.world.places['essai-gare']?.fishing?.lines[angler]?.pair;
+  const at = sim.world.players[angler].body;
+  const cast = { x: at.x, y: at.y + 2.5 };
+  if (angler === 1) act(sim, 1, { type: 'fish_cast', ...cast, bait: 'pomme' });
+  const b = bench(sim);
+  if (angler === 0) {
+    b.tap('Space');
+    b.tap('Space');
+  }
+  for (let i = 0; i < 1500 && line() === undefined; i++) b.frames();
+  b.frames(3);
+  expect(b.fishingPhase()).toBe(angler === 0 ? 'pair-canne' : 'pair-epuisette');
+  return b;
+}
+
 interface Activity {
   readonly name: string;
   start(): Bench;
@@ -213,6 +296,8 @@ interface Activity {
   state(b: Bench): unknown;
   /** Une intention de l'activité: aucune ne doit partir. */
   readonly mine: RegExp;
+  /** Seulement ces touches (partie longue à mettre en place); absent: toutes. */
+  readonly keys?: readonly string[];
   /** Une touche par partie neuve: l'activité finit d'elle-même si on la laisse (poisson parti). */
   readonly brief?: true;
 }
@@ -251,6 +336,30 @@ const ACTIVITIES: readonly Activity[] = [
     brief: true,
   },
   {
+    name: 'pêche, poisson ferré',
+    start: hooked,
+    state: (b) => b.fishingPhase(),
+    mine: /^(fish_|act$)/,
+    brief: true,
+    keys: LINE_KEYS,
+  },
+  {
+    name: 'pêche à deux, à la canne',
+    start: () => paired(0),
+    state: (b) => b.fishingPhase(),
+    mine: /^(fish_|act$)/,
+    brief: true,
+    keys: LINE_KEYS,
+  },
+  {
+    name: 'pêche à deux, à l’épuisette',
+    start: () => paired(1),
+    state: (b) => b.fishingPhase(),
+    mine: /^(fish_|act$)/,
+    brief: true,
+    keys: LINE_KEYS,
+  },
+  {
     name: 'quilles, au lancer',
     start() {
       const b = bench();
@@ -285,6 +394,12 @@ const ACTIVITIES: readonly Activity[] = [
   },
 ];
 
+function activityOf(name: string): Activity {
+  const found = ACTIVITIES.find((a) => a.name === name);
+  if (found === undefined) throw new Error(name);
+  return found;
+}
+
 interface Above {
   readonly name: string;
   open(b: Bench): void;
@@ -316,7 +431,7 @@ describe('aucune touche n’atteint l’activité sous un écran ouvert', () => 
       it(`${above.name} au-dessus de: ${activity.name}`, () => {
         let b = activity.start();
         const before = activity.state(b);
-        for (const code of ALL_KEYS) {
+        for (const code of activity.keys ?? ALL_KEYS) {
           if (activity.brief === true) {
             b.ui.dispose();
             b = activity.start();
@@ -328,10 +443,15 @@ describe('aucune touche n’atteint l’activité sous un écran ouvert', () => 
           }
           expect(above.isOpen(b), `ouvert avant ${code}`).toBe(true);
           b.sent.length = 0;
+          b.cues.length = 0;
           b.down(code);
           b.frames(3);
+          expect(steering(b), `${code} sous ${above.name}`).toBe(0);
           b.page.key('keydown', code, true);
           b.frames(2);
+          // Écran refermé par la touche, ses répétitions comprises: rien ne mouline ni ne tire.
+          expect(steering(b), `${code} tenue`).toBe(0);
+          expect(b.cues, `${code} sous ${above.name}`).not.toContain('peche-moulinet');
           b.up(code);
           b.frames(2);
           const leaked = b.sent.map((i) => i.type).filter((t) => activity.mine.test(t));
@@ -341,8 +461,7 @@ describe('aucune touche n’atteint l’activité sous un écran ouvert', () => 
       });
 
   it('écran refermé, l’activité retrouve ses touches', () => {
-    const fishing = ACTIVITIES[1]?.start();
-    if (fishing === undefined) throw new Error('pêche');
+    const fishing = activityOf('pêche, visée').start();
     fishing.escape();
     fishing.frames(12);
     fishing.tap('Backspace');
@@ -352,8 +471,7 @@ describe('aucune touche n’atteint l’activité sous un écran ouvert', () => 
     fishing.frames(2);
     expect(fishing.fishingPhase()).toBe('closed');
 
-    const skittles = ACTIVITIES[3]?.start();
-    if (skittles === undefined) throw new Error('quilles');
+    const skittles = activityOf('quilles, au lancer').start();
     skittles.escape();
     skittles.frames(12);
     // Espace sur « Reprendre »: le menu se ferme, la boule ne part pas; un nouvel appui la dose.
@@ -368,8 +486,7 @@ describe('aucune touche n’atteint l’activité sous un écran ouvert', () => 
   });
 
   it('une boule en cours de dosage est reposée quand le menu s’ouvre', () => {
-    const b = ACTIVITIES[3]?.start();
-    if (b === undefined) throw new Error('quilles');
+    const b = activityOf('quilles, au lancer').start();
     b.down('Space');
     b.frames(5);
     expect(b.table.gauge()).not.toBeNull();
@@ -379,6 +496,65 @@ describe('aucune touche n’atteint l’activité sous un écran ouvert', () => 
     b.frames(4);
     expect(b.table.gauge()).toBeNull();
     expect(b.sent.some((i) => i.type === 'skittles_throw')).toBe(false);
+  });
+
+  it('le lanceur ouvre le menu en plein dosage: le guetteur reçoit la jauge reposée, une fois', () => {
+    const b = bench();
+    b.emit(started(true));
+    b.frames(40);
+    b.down('Space');
+    b.frames(8);
+    const aims = (): unknown[] =>
+      b.sent.flatMap((i) => (i.type === 'skittles_aim' ? [i.gauge] : []));
+    expect(aims().at(-1)).not.toBeNull();
+    expect(aims().length).toBeGreaterThan(0);
+    b.sent.length = 0;
+    b.escape();
+    b.frames(10);
+    expect(aims()).toEqual([null]);
+  });
+
+  it('pêche: une touche tenue est lâchée par l’écran et ne repart que d’un nouvel appui', () => {
+    const b = hooked();
+    b.down('Space');
+    b.down('KeyA');
+    b.frames(2);
+    expect(steering(b)).toBeGreaterThan(0);
+    b.escape();
+    b.frames(12);
+    expect(steering(b)).toBe(0);
+    b.up('KeyA');
+    b.up('Space');
+    // Espace tenu sur « Reprendre »: ses répétitions ne moulinent pas.
+    b.cues.length = 0;
+    b.down('Space');
+    for (let i = 0; i < 4; i++) {
+      b.page.key('keydown', 'Space', true);
+      b.frames();
+    }
+    expect(b.menuOpen()).toBe(false);
+    expect(b.cues).not.toContain('peche-moulinet');
+    b.up('Space');
+    b.frames();
+    b.down('Space');
+    b.frames();
+    expect(b.cues).toContain('peche-moulinet');
+  });
+
+  it('pêche: un relâchement perdu dans Duo n’avale pas l’appui suivant', () => {
+    const b = hooked();
+    b.escape();
+    b.frames(12);
+    // Deux crans plus bas: « Réglages et touches », validé par Espace; Duo prend le clavier.
+    b.tap('KeyS');
+    b.tap('KeyS');
+    b.down('Space');
+    b.frames(2);
+    expect(b.menuOpen()).toBe(false);
+    b.cues.length = 0;
+    b.down('Space');
+    b.frames();
+    expect(b.cues).toContain('peche-moulinet');
   });
 
   it('une invitation aux quilles reçue carnet ouvert laisse les touches au carnet', () => {

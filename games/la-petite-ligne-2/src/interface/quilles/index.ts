@@ -600,7 +600,14 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       const blocked = options.blocked?.() === true;
       if (blocked || wasBlocked) {
         // Il faudra relâcher la touche qui referme l'écran avant de doser de nouveau.
-        if (holding) table.setGauge(null);
+        if (holding) {
+          table.setGauge(null);
+          // Le guetteur voit la jauge par la visée envoyée: sans ce dernier envoi, elle s'y figerait.
+          if (role === 'thrower') {
+            sentAim = { aimTenths: Math.round(aimValue), spin, gauge: null };
+            send({ type: 'skittles_aim', ...sentAim });
+          }
+        }
         holding = false;
         held = 0;
         armed = false;

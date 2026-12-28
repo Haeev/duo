@@ -242,7 +242,12 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
       swallowed.add(raw.code);
       releaseKeys();
       return;
-    } else if (swallowed.has(raw.code)) return;
+    } else if (swallowed.has(raw.code)) {
+      // Un appui neuf (pas une répétition) compte: le relâchement a pu se perdre dans Duo, qui
+      // prend le clavier quand le menu mène à la pause ou aux réglages.
+      if (raw.repeat) return;
+      swallowed.delete(raw.code);
+    }
     const is = (action: GameAction): boolean => pad.is(action, raw.code);
     if (is('left')) keys.left = down;
     else if (is('right')) keys.right = down;
