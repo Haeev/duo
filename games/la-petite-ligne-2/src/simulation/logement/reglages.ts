@@ -50,8 +50,11 @@ export interface HousingTuning {
     readonly fullCopies: number;
     /** Seuils des paliers 1, 2, 3...: le palier 0 est la maison nue, jamais une faute. */
     readonly tiers: readonly number[];
-    /** Points de sommeil en plus au réveil, par palier, dans un lit du logement. */
-    readonly sleepBonusPerLevel: number;
+    /**
+     * Points de sommeil par minute en plus, par palier, à la sieste dans un lit du logement. Avec les
+     * 6 points de base, le dernier palier atteint 10: le haut de la plage du cahier (4.4).
+     */
+    readonly napBonusPerLevel: number;
   };
   /** Cadence d'envoi du meuble en main pendant le glissé (ms): l'autre voit le geste. */
   readonly dragSendMs: number;
@@ -100,7 +103,7 @@ export const HOUSING_TUNING: HousingTuning = {
     defaultProp: 1,
     fullCopies: 2,
     tiers: [8, 18, 32, 50],
-    sleepBonusPerLevel: 4,
+    napBonusPerLevel: 1,
   },
   dragSendMs: 100,
   support: { coverage: 0.5, probe: 0.1, sample: 0.25 },

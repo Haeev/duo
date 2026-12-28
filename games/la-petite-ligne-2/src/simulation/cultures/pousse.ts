@@ -5,9 +5,10 @@
  */
 import type { CropDef } from '../../donnees/schemas/recolte';
 import type { Plot } from '../../donnees/schemas/recolte-briques';
+import { weatherAt } from '../monde/meteo';
 import type { SimContext } from '../noyau/systemes';
 import { HARVEST_TUNING } from '../outils/reglages';
-import { allows, isRaining, seasonOf } from '../outils/saison';
+import { allows, seasonOf } from '../outils/saison';
 import { isRipe } from './potager';
 
 /** Avance une parcelle jusqu'au jour `today`; `true` si elle a changé. */
@@ -49,10 +50,14 @@ export function growFields(sim: SimContext): void {
   const { world } = sim;
   const place = world.places[world.common.place];
   if (place === undefined) return;
-  const key = `${world.common.place}:${String(world.common.day)}:${world.common.weather}`;
+  // La météo de l'heure, pas `common.weather`: au changement de jour, le temps du monde ne l'a pas
+  // encore mise à jour à ce pas, et la pluie de la nuit arroserait le matin sec.
+  const { day } = world.common;
+  const weather = weatherAt(sim.content, world.seed, world.common.place, day, world.minutes);
+  const key = `${world.common.place}:${String(day)}:${weather}`;
   if (seen.get(world) === key) return;
   seen.set(world, key);
-  const rain = isRaining(sim);
+  const rain = sim.content.time.file.wateringWeathers.includes(weather);
   let changed = false;
   for (const id in place.objects) {
     const field = place.objects[id]?.field;
