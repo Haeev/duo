@@ -1,0 +1,163 @@
+diff --git a/games/la-petite-ligne-2/src/rendu/camera.ts b/games/la-petite-ligne-2/src/rendu/camera.ts
+index d0892b9c..bade1096 100644
+--- a/games/la-petite-ligne-2/src/rendu/camera.ts
++++ b/games/la-petite-ligne-2/src/rendu/camera.ts
+@@ -220,6 +220,14 @@ export class CameraRig {
+     this.y += (goal.y - this.y) * k;
+   }
+ 
++  /**
++   * Point qu'une scène fait regarder, `null` hors de ce regard: ce qui le cache s'efface aussi,
++   * tant que la vue est plus près de lui que du joueur.
++   */
++  gaze(): FocusPoint | null {
++    return this.look > 0.5 ? this.lookAt : null;
++  }
++
+   private goal(target: CameraTarget, bounds: MapBounds): { x: number; y: number } {
+     const s = this.settings;
+     const ahead = Math.min(s.lookAheadMax, target.speed * s.lookAheadSeconds);
+diff --git a/games/la-petite-ligne-2/src/rendu/moteur.ts b/games/la-petite-ligne-2/src/rendu/moteur.ts
+index 419ddcbb..0658dc5d 100644
+--- a/games/la-petite-ligne-2/src/rendu/moteur.ts
++++ b/games/la-petite-ligne-2/src/rendu/moteur.ts
+@@ -118,7 +118,7 @@ import { DEFAULT_GRAPHICS_OPTIONS, type GraphicsOptions } from './options';
+ import { QualityGovernor, sizeSettingsOf, type RenderProfile } from './options-graphiques';
+ import { type DisplaySurface, renderPixelSize, usefulResolutionSteps } from './qualite';
+ import { closedViewWidth, floorExtent } from './cadrage';
+-import { occlusionSubject } from './occultation';
++import { occlusionSubject, occlusionSubjects } from './occultation';
+ import { RENDER_SETTINGS } from './reglages';
+ import { createTable } from './table';
+ import { TRIP_SETTINGS } from './voyage/reglages';
+@@ -414,8 +414,8 @@ function fillHeld(
+ const VERTICAL_PITCH = (80 * Math.PI) / 180;
+ /** Vue imposée: ni fondu ni image retenue, tout se pose d'un coup. */
+ const NO_PASSAGE = { exposure: 1, hold: false, cut: false } as const;
+-/** Vue imposée hors du jeu: aucun sujet, donc rien ne s'efface devant lui. */
+-const NO_SUBJECTS: readonly { x: number; y: number; z: number }[] = [];
++/** Dans une pièce, le sol est plat. */
++const FLAT = (): number => 0;
+ 
+ function tripCast(world: ReadonlyWorld, place: DeepReadonly<PlaceState>): TripCast {
+   const bodies: [Body, Body] = [
+@@ -594,7 +594,7 @@ class Engine implements GameRenderer {
+   private readonly resolveAim = (id: string): Aimable | null =>
+     this.place?.aimable(id) ?? this.vehicles?.aimable(id) ?? this.characters.aimable(id);
+   private frameMs = 0;
+-  private readonly subjects: { x: number; y: number; z: number }[] = [{ x: 0, y: 0, z: 0 }];
++  private readonly subjects: { x: number; y: number; z: number }[] = [];
+   private readonly toCamera = { x: 0, y: 1, z: 0 };
+   private readonly background = new Color();
+   /** Exposition des fondus au noir (sommeil, train), de 0 à 1. */
+@@ -1526,20 +1526,20 @@ class Engine implements GameRenderer {
+       imposed === null ? null : this.characters.playerPosition(local),
+       local,
+     );
+-    const subjects = feet === null ? NO_SUBJECTS : this.subjects;
++    // Une scène fait regarder ailleurs: ce qui cache ce point s'efface aussi.
++    const subjects = occlusionSubjects(
++      feet,
++      imposed === null && room === null ? this.rig.gaze() : null,
++      // Les pieds sont sur le sol affiché: un meuble bas le reste aussi sur un sol en relief.
++      room === null ? this.groundAt : FLAT,
++      this.subjects,
++    );
+ 
+     // En encre la table suit la vue: elle lit le sol dans la carte du lieu, où qu'elle soit.
+     if (this.ink !== null) {
+       this.table.position.x = pose.x;
+       this.table.position.z = pose.y;
+     }
+-    const subject = this.subjects[0];
+-    if (subject !== undefined && feet !== null) {
+-      subject.x = feet.x;
+-      // Ses pieds sont sur le sol affiché: un meuble bas le reste aussi sur un sol en relief.
+-      subject.y = room === null ? this.groundAt(feet.x, feet.y) : 0;
+-      subject.z = feet.y;
+-    }
+     place.applyOcclusion(place.occlusion.update(dt, subjects, this.toCamera));
+     const radius = imposed?.reach ?? viewRadius(pose, this.aspect);
+     this.held.x = pose.x;
+diff --git a/games/la-petite-ligne-2/src/rendu/occultation.ts b/games/la-petite-ligne-2/src/rendu/occultation.ts
+index 0d7f9cfd..86420e00 100644
+--- a/games/la-petite-ligne-2/src/rendu/occultation.ts
++++ b/games/la-petite-ligne-2/src/rendu/occultation.ts
+@@ -199,6 +199,23 @@ interface Entry {
+   opacity: number;
+ }
+ 
++/**
++ * Sujets de l'effacement: les pieds du joueur (`null`: personne, une vue de plan), et le point
++ * qu'une scène fait regarder, posé sur le sol affiché. `out` est réutilisé d'une image à l'autre.
++ */
++export function occlusionSubjects(
++  feet: { readonly x: number; readonly y: number } | null,
++  gaze: { readonly x: number; readonly y: number } | null,
++  groundAt: (x: number, y: number) => number,
++  out: { x: number; y: number; z: number }[],
++): readonly Vec3[] {
++  out.length = 0;
++  if (feet === null) return out;
++  for (const spot of [feet, gaze])
++    if (spot !== null) out.push({ x: spot.x, y: groundAt(spot.x, spot.y), z: spot.y });
++  return out;
++}
++
+ /**
+  * Pieds du personnage d'où se juge l'effacement (x, y de la carte), `null`: personne, rien ne
+  * s'efface. En jeu (`view` absente), le joueur local. Vue imposée par un outil: « comme en jeu »
+diff --git a/games/la-petite-ligne-2/tests/rendu/effacement-scene.test.ts b/games/la-petite-ligne-2/tests/rendu/effacement-scene.test.ts
+new file mode 100644
+index 00000000..084e9d2a
+--- /dev/null
++++ b/games/la-petite-ligne-2/tests/rendu/effacement-scene.test.ts
+@@ -0,0 +1,48 @@
++// Pendant un regard de scène, ce qui cache le sujet filmé s'efface comme ce qui cache le joueur
++// (relecture du lot A, AR11); hors scène, le joueur seul.
++import { afterEach, describe, expect, it } from 'vitest';
++import { CameraRig, type CameraTarget } from '../../src/rendu/camera';
++import { gameCameraSettings } from '../../src/rendu/moteur';
++import { Occlusion, occlusionSubjects } from '../../src/rendu/occultation';
++import { suggestFocus } from '../../src/rendu/regard';
++
++const PLAYER: CameraTarget = { x: 100, y: 100, facing: 0, speed: 0 };
++const WAGON = { x: 104, y: 100 };
++const BOUNDS = { width: 384, height: 208 };
++const toCamera = { x: 0, y: 0.7, z: 0.7 };
++
++afterEach(() => {
++  suggestFocus(null);
++});
++
++describe('sujets de l’effacement pendant une scène', () => {
++  it('efface ce qui cache le point regardé, puis le rend quand la vue revient', () => {
++    const rig = new CameraRig(gameCameraSettings('encre'));
++    const occlusion = new Occlusion();
++    // Un volume au sud du wagon seulement, entre lui et la caméra.
++    occlusion.add({ id: 'rame', min: { x: 103, y: 0, z: 101 }, max: { x: 105, y: 3, z: 102 } });
++    const run = (seconds: number): number => {
++      let count = 0;
++      for (let t = 0; t < seconds; t += 0.05) {
++        rig.update(0.05, {}, PLAYER, BOUNDS);
++        const subjects = occlusionSubjects(PLAYER, rig.gaze(), () => 0.4, []);
++        for (const s of subjects) expect(s.y).toBe(0.4);
++        count = subjects.length;
++        occlusion.update(0.05, subjects, toCamera);
++      }
++      return count;
++    };
++    expect(run(2)).toBe(1);
++    expect(occlusion.isHidden('rame')).toBe(false);
++    suggestFocus({ ...WAGON, key: 1 });
++    expect(run(2)).toBe(2);
++    expect(occlusion.isHidden('rame')).toBe(true);
++    suggestFocus(null);
++    expect(run(3)).toBe(1);
++    expect(occlusion.isHidden('rame')).toBe(false);
++  });
++
++  it('une vue de plan n’efface rien', () => {
++    expect(occlusionSubjects(null, WAGON, () => 0, [{ x: 1, y: 1, z: 1 }])).toEqual([]);
++  });
++});
