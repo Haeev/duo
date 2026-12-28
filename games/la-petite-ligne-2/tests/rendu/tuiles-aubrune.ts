@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { MeshStandardMaterial } from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import type { Content } from '../../src/donnees/charger';
 import type { InkKit } from '../../src/rendu/encre/index';
 import { PlaceBuildings } from '../../src/rendu/lieu/batiments';
 import { DecorModels } from '../../src/rendu/lieu/decors';
@@ -45,12 +46,26 @@ export interface AubruneTiles {
 
 /** Monte Aubrune et construit toutes ses tuiles (un rayon de vue qui couvre la carte). */
 export async function buildAubrune(): Promise<AubruneTiles> {
+  const built = await buildPlace(gameContent(), 'aubrune');
+  const { map } = built.place;
+  const reach = Math.hypot(map.width, map.height);
+  for (let i = 0; i < 4; i++)
+    built.place.update(0.016, map.width / 2, map.height / 2, reach, 0, [], { x: 0, y: 1, z: 0 });
+  const stats = built.place.stats();
+  if (stats.pending > 0) throw new Error('tuiles encore en construction');
+  return { ...built, stats };
+}
+
+/** Monte un grand lieu de `content`, sans construire encore aucune tuile. */
+export async function buildPlace(
+  content: Content,
+  id: string,
+): Promise<Pick<AubruneTiles, 'place' | 'models'>> {
   const buildings = new PlaceBuildings(undefined, (url) => parseFile(diskPath(url)));
   const models = new DecorModels(DECOR_MANIFEST, (file) => parseFile(DECORS + file));
   await Promise.all([buildings.ready, models.ready]);
-  const content = gameContent();
-  const place = content.places.aubrune;
-  if (place === undefined) throw new Error('Aubrune absente du contenu');
+  const place = content.places[id];
+  if (place === undefined) throw new Error(`${id} absent du contenu`);
   const map = place.map;
   const fences =
     models.instantiate(TILE_SETTINGS.decor.fenceModel) !== null
@@ -59,7 +74,7 @@ export async function buildAubrune(): Promise<AubruneTiles> {
   const description = describePlace(
     content,
     place,
-    [...markerVolumes(content, 'aubrune'), ...fences],
+    [...markerVolumes(content, id), ...fences],
     undefined,
     false,
   );
@@ -78,6 +93,7 @@ export async function buildAubrune(): Promise<AubruneTiles> {
   // Encre réduite au nécessaire: les tuiles ne lisent que ses matériaux (compte des triangles).
   const ink = {
     material: () => new MeshStandardMaterial(),
+    facadeMaterial: () => new MeshStandardMaterial(),
     backdrop: new MeshStandardMaterial(),
   } as unknown as InkKit;
   const tiled = new TiledPlace(
@@ -85,15 +101,10 @@ export async function buildAubrune(): Promise<AubruneTiles> {
     TILE_SETTINGS,
     ink,
     place.interiors,
-    { place: 'aubrune', source: buildings },
+    { place: id, source: buildings },
     obstacles,
     { geometryOf: (model) => models.geometryOf(model) },
     fences.length > 0,
   );
-  const reach = Math.hypot(map.width, map.height);
-  for (let i = 0; i < 4; i++)
-    tiled.update(0.016, map.width / 2, map.height / 2, reach, 0, [], { x: 0, y: 1, z: 0 });
-  const stats = tiled.stats();
-  if (stats.pending > 0) throw new Error('tuiles encore en construction');
-  return { place: tiled, stats, models };
+  return { place: tiled, models };
 }

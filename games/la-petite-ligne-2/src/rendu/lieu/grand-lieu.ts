@@ -26,7 +26,7 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { tileGrid, tilesAround } from '../../donnees/carte';
+import { tileGrid } from '../../donnees/carte';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { DOORS, doorSills } from '../../donnees/seuils';
 import type { InkKit } from '../encre/index';
@@ -95,7 +95,7 @@ import {
 } from './tuile';
 import type { Spot } from './sorties';
 import type { Eye } from './tri-exemplaires';
-import { TileRing, tileDistance, tileRect } from './tuiles';
+import { TileRing, tileRect } from './tuiles';
 
 /** Compteurs du rendu par tuiles (construits, pas dessinés: la vue n'en montre qu'une partie). */
 export interface TileStats {
@@ -357,7 +357,6 @@ export class TiledPlace {
     this.field = placeGroundField(map, settings);
     // Le relief est une affaire du rendu encré: l'ancien rendu garde son sol plan.
     this.relief = ink === null ? null : createRelief(this.field, map);
-    this.ring = new TileRing(map, settings.ring);
     const t = this.tracker;
     const standard = (roughness: number): MeshStandardMaterial =>
       new MeshStandardMaterial({ vertexColors: true, roughness });
@@ -417,6 +416,20 @@ export class TiledPlace {
           tile,
           list.filter((shape) => shape.doorSide !== null && shape.landmark !== 'quai'),
         );
+    // Tout ce qui se dresse sur ses tuiles, modèles livrés compris; un quai est du relief.
+    this.ring = new TileRing(
+      map,
+      settings.ring,
+      new Map(
+        [...buildings].map(([tile, list]) => [
+          tile,
+          list.map(({ rect, wallHeight, roof }) => ({
+            ...rect,
+            height: wallHeight + (roof?.ridge ?? 0),
+          })),
+        ]),
+      ),
+    );
     const models = new Map<number, ModeledBuilding[]>();
     const sheets = delivered === null ? null : gameLightSheets(delivered.place);
     if (ink !== null && delivered !== null)
@@ -1193,9 +1206,9 @@ export class TiledPlace {
       return;
     this.readyFor = { spots, viewRadius };
     const near = (tile: number): number =>
-      Math.min(...spots.map(({ x, y }) => tileDistance(this.map, tile, x, y)));
+      Math.min(...spots.map(({ x, y }) => this.ring.distance(tile, x, y)));
     const reach = viewRadius + this.settings.ring.loadMargin;
-    const wanted = new Set(spots.flatMap(({ x, y }) => tilesAround(this.map, x, y, reach)));
+    const wanted = new Set(spots.flatMap(({ x, y }) => [...this.ring.around(x, y, reach)]));
     for (const tile of this.prepared)
       if (!wanted.has(tile)) {
         this.prepared.delete(tile);
@@ -1250,12 +1263,11 @@ export class TiledPlace {
       this.queue.push(tile);
     }
     if (this.queue.length > 1)
-      this.queue.sort((a, b) => tileDistance(this.map, a, x, y) - tileDistance(this.map, b, x, y));
-    this.build((tile) => tileDistance(this.map, tile, x, y) <= viewRadius);
+      this.queue.sort((a, b) => this.ring.distance(a, x, y) - this.ring.distance(b, x, y));
+    this.build((tile) => this.ring.distance(tile, x, y) <= viewRadius);
     if (this.farDirty) this.regroupFar();
     for (const [tile, view] of this.views) {
-      const cast =
-        tileDistance(this.map, tile, x, y) <= viewRadius + this.settings.ring.shadowMargin;
+      const cast = this.ring.distance(tile, x, y) <= viewRadius + this.settings.ring.shadowMargin;
       if (this.shadowed.get(tile) !== cast) {
         this.shadowed.set(tile, cast);
         view.setShadows(cast);
