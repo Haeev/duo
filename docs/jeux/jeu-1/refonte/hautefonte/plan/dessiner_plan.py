@@ -2384,7 +2384,7 @@ POSES_VILLE = [
     ('suite-lamp-cagette', 'caisse-de-legumes', 127.5, 455.5, 0, "cagettes sorties devant une boutique de la Cité: le commerce continue après la palissade"),
     ('suite-bd-reverbere', 'reverbere', 189.5, 457.5, 0, "réverbère du boulevard, trottoir ouest, à la suite de la rangée (24 m)"),
     ('suite-bd-voiture', 'fiacre', 193, 462, 0, "voiture sur la file ouest du boulevard, vers le pont des Tramways"),
-    ('suite-bd-caisse', 'caisse', 206.5, 470.5, 0, "caisse d'un livreur sur le trottoir est du boulevard, contre l'îlot"),
+    ('suite-bd-caisse', 'caisse', 189.5, 468.5, 0, "caisse d'un livreur sur le trottoir ouest du boulevard, contre l'îlot: à l'est, la Ceinture longe les façades"),
     ('suite-terminus-reverbere-n', 'reverbere', 231.5, 415.5, 0, "réverbère de la rue du Terminus, trottoir nord, avant le quai de la Mirande"),
     ('suite-terminus-voiture', 'fiacre', 233, 417.2, 1, "voiture qui monte du halage par la rue du Terminus, au bord du trottoir nord"),
     ('suite-quai-reverbere', 'reverbere', 238.5, 432.5, 0, "réverbère du quai de la Mirande, au coin de la rue du Terminus"),
@@ -3040,7 +3040,7 @@ POSES_DENSITE += [
     ('marche-etal-1', 'etal-des-quatre-saisons', 199.5, 365, 3,
      "marché du terre-plein, étal du maraîcher sur le terre-plein, tourné vers le trottoir des tilleuls (ouest): on choisit en allant au tram"),
     ('marche-cagette-2', 'caisse-de-legumes', 199.5, 366.5, 0, "marché du terre-plein: les cagettes du maraîcher, de l'autre côté de son étal"),
-    ('marche-cagette-5', 'caisse-de-legumes', 200.5, 363.5, 0, "marché du terre-plein: la réserve du maraîcher, derrière son étal"),
+    ('marche-cagette-5', 'caisse-de-legumes', 199.5, 362.5, 0, "marché du terre-plein: la réserve du maraîcher, derrière son étal"),
     ('marche-sacs-1', 'sacs-de-farine', 200.5, 366.5, 0, "marché du terre-plein: les sacs de pommes de terre du maraîcher, derrière son étal"),
     ('marche-ardoise-1', 'ardoise-de-boutique', 198.5, 367.5, 3, "ardoise du maraîcher: les prix du matin, tournée vers les tilleuls"),
     ('marche-tonneau', 'tonneau', 199.5, 380.5, 0, "marché du terre-plein, deuxième place: le tonneau de harengs du poissonnier, entre les deux étals"),
@@ -3122,7 +3122,7 @@ POSES_DENSITE += [
     ('banc-quai-9-voie-4', 'banc-de-quai', 183, 304.5, 2, "banc de quai côté voie, entre les horaires et le bout est du quai: on y attend la rame de banlieue (E38)"),
     ('banc-quai-9-voie-5', 'banc-de-quai', 208, 304.5, 2, "dernier banc de quai, sous le viaduc du tram: on y attend la rame à l'abri de la pluie"),
     ('pigeons-quai-9', 'poste-a-pigeons', 212, 305.5, 0, "pigeons du quai 9, sous le viaduc du tram: à l'abri de la pluie, ils y nichent (E34)"),
-    ('avis-bout-quai', 'panneau-d-affichage', 216.5, 314.5, 0, "avis au bout du quai 9, hors du passage des voyageurs: les voies 10 et 11 partent de l'autre quai, on ne traverse pas"),
+    ('avis-bout-quai', 'panneau-d-affichage', 215.5, 314.5, 0, "avis au bout du quai 9, hors du passage des voyageurs: les voies 10 et 11 partent de l'autre quai, on ne traverse pas"),
     # La cour de la loge: ce que les voisins y laissent, contre le mur vu (ouest du corps est).
     ('cagettes-cour-loge', 'caisse-de-legumes', 74.5, 360, 0, "cagettes de la concierge contre le mur est de la cour (face vue), près de la pompe: elle trie ses légumes à l'eau"),
     ('semis-cour-loge', 'caisse-de-legumes', 67, 356.5, 0, "cagette de semis de la concierge, dans le carré de cour qui prend le soleil, à trois pas de la pompe"),
@@ -3182,6 +3182,7 @@ POSES_DENSITE += [('nuit-' + pid, 'etal-bache', x, y, rot, "%s, bâché du soir 
                   for pid, x, y, rot, quoi in (('etal-marchande', 104, 373.5, 0, "l'étal de la marchande des quatre-saisons"),
                                                ('marche-etal-1', 199.5, 365, 3, "l'étal du maraîcher"), ('marche-etal-2', 199.5, 386, 3, "l'étal du fruitier"))]
 POSES_DENSITE += [
+    ('portail-tram', 'portail-du-tram', 206, 449.5, 2, "portail de la palissade sur la Ceinture, vantaux calés ouverts côté chantier: Belair a barré le boulevard, la Compagnie a refusé qu'on barre sa ligne (avis 14 bis); la rame y passe jour et nuit"),
     ('arche-porche', 'arche-du-porche', 121, 329.5, 0, "l'arche entre les deux ailes, au nu de la façade, large comme le porche (8 m): « Gare Centrale » et l'horloge se lisent de toute la place"),
 ]
 # Présences selon l'heure (dehors/conditions.json): un étal ne reste pas garni quand sa marchande est partie (S39).
@@ -3306,7 +3307,7 @@ def ecrire_mobilier(chemin_f, poses, generes):
 
 def palissades(bats):
     """La palissade de Belair (accord de la maître, 2026-12-28): des panneaux de 2 m bout à bout sur la rangée de lisière, au
-    bout de chaque rue et le long de tout le bord ouest; des affiches là où il passe du monde. Les cours, qu'on n'atteint pas, n'en ont pas."""
+    bout de chaque rue et le long de tout le bord ouest; des affiches là où il passe du monde. Les cours, qu'on n'atteint pas, n'en ont pas. Le tram passe par son portail (POSES_DENSITE)."""
     murs = [(b['rect'][0], b['rect'][1], b['rect'][2], b['rect'][3]) for b in bats if b['porte'] is not None]
     rues_v = [(42, 54), (114, 128), (188, 204)]            # rues qui butent au sud (x)
     rues_h = [(320, 334), (413, 427)]                      # rues qui butent à l'ouest et à l'est (y)
@@ -3527,8 +3528,8 @@ def exporter_prototype(ecrire=True):
                                'noeud': 'quai-9-e', 'qui': 'la ville à venir', 'raison': "le quai continue avec ses voies, hors de la Gare bâtie",
                                'acte': 9, 'ancien': None, 'interieur': None, 'sur_rail': None,
                                'gabarit': {'base': 'quai', 'hauteur': 0.55, 'note': 'plate-forme de 0,55 m, bordure de pierre côté voie'}})
-    rails.append({'id': 'tram-ceinture-sud', 'nom': 'voie du tram, Ceinture (A) (suite)', 'noyee': True, 'pts': [_lieu((206, 449)), _lieu((206, 512))],
-                  'raison': "la Ceinture continue vers le pont des Tramways, derrière la grille du tram"})
+    rails.append({'id': 'tram-ceinture-sud', 'nom': 'voie du tram, Ceinture (A) (suite)', 'noyee': True, 'pts': [_lieu((206, 447.5)), _lieu((206, 512))],
+                  'raison': "la Ceinture continue vers le pont des Tramways, au-delà du portail"})
     pn.update({k: (p, 'G', imp) for k, (p, imp) in NOEUDS_TRAM.items()})
     pa.extend(ARETES_TRAM)
     for bout in BOUTS_DE_RUE:
@@ -3562,13 +3563,13 @@ def exporter_prototype(ecrire=True):
             rects.append({'sol': sol, 'rect': [round(v, 2) for v in rect],
                           'pourquoi': '%s: la rue continue après la palissade, à la même largeur' % r['nom']})
     # La rangée de la palissade: le sol de la rue passe dessous (sinon l'habillage de lisière y met une clôture de champ et son herbe).
-    # La case reste un obstacle; la grille du tram (x 204 à 208) garde la sienne.
+    # La case reste un obstacle, au portail du tram aussi: la rame le franchit, pas les piétons.
     sous = "sous la palissade de Belair: le sol de la rue ou de la cour continue, la case ne se franchit pas"
-    for rect in ((0, 448, 204, 1), (208, 448, 17, 1), (224, 316, 1, 132)):
+    for rect in ((0, 448, 225, 1), (224, 316, 1, 132)):
         rects.append({'sol': 'place', 'rect': list(rect), 'pourquoi': sous})
     for sol, rect in (('trottoir', (42, 448, 3, 1)), ('route', (45, 448, 6, 1)), ('trottoir', (51, 448, 3, 1)),
                       ('trottoir', (114, 448, 3, 1)), ('route', (117, 448, 8, 1)), ('trottoir', (125, 448, 3, 1)),
-                      ('trottoir', (188, 448, 3, 1)), ('route', (191, 448, 13, 1)),
+                      ('trottoir', (188, 448, 3, 1)), ('route', (191, 448, 17, 1)),
                       ('trottoir', (224, 413, 1, 3)), ('route', (224, 416, 1, 8)), ('trottoir', (224, 424, 1, 3))):
         rects.append({'sol': sol, 'rect': list(rect), 'pourquoi': sous})
     sols_suite = [('par_zone', {'E': 'voie', 'Q': 'cour', 'G': 'place', 'V': 'place'}),
@@ -3601,10 +3602,7 @@ def exporter_prototype(ecrire=True):
                                                'Q|hors': 'cloture', 'Q|bord': 'cloture', 'G|hors': 'cloture', 'G|bord': 'cloture',
                                                'G|V': 'cloture', 'V|G': 'cloture', 'Q|V': 'grille', 'V|Q': 'grille',
                                                'V|E': 'grille', 'E|V': 'grille', 'V|hors': 'cloture', 'V|bord': 'cloture'},
-                 'exceptions': [{'zone': z_, 'voisin': v_, 'x_min': 204, 'x_max': 208, 'habillage': 'grille',
-                                 'pourquoi': "la grille du tram en travers de la Ceinture: une palissade ne barre pas une ligne qui roule, "
-                                             "la grille s'ouvre devant la rame (avis 14 bis de la Compagnie)"}
-                                for z_, v_ in (('G', 'V'), ('V', 'G'))]}
+                 'exceptions': []}
     arbres = [{'id': 'tilleul-bd-o-%d' % y_du_nom(y), 'type': 'tilleul', 'x': 190.5, 'y': y - LIEU_DY,
                'pourquoi': "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir ouest, entre le boulevard et la contre-allée du Buffet, au bord de la chaussée (2 m de trottoir libre derrière la rangée, où passe la foule); la rangée est cède la place au tram et à sa rampe (plan v2)"}
               for y in ARBRES_BD if LIEU_CADRE[1] < y < LIEU_CADRE[1] + LIEU_CADRE[3]]

@@ -414,10 +414,10 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 15 h | 7 % / 0 % | 6,6 m (74; 404) | 0 m² | 3 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 18 h | 7 % / 0 % | 6,6 m (74; 404) | 0 m² | 3 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 22 h (nuit) | 43 % / 6 % | 6,6 m (74; 404) | 0 m² | 3 m |
-| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 8 h 15 | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 17 m |
-| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 12 h 15 | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 17 m |
-| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 15 h | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 17 m |
-| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 18 h | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 17 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 8 h 15 | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 16 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 12 h 15 | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 16 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 15 h | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 16 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 18 h | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 16 m |
 | hall et quai de gare | 4, 1, 2; 20 m; 9 m | 22 h (nuit) | 11 % / 0 % | 12,8 m (154; 316) | 177 m² | 62 m |
 <!-- genere:densite-cadres:fin -->
 
@@ -556,7 +556,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-affiche-lisiere-62 | panneau-d-affichage | 1,5; 342,5 | 1, 0, 1 | brique read |
 | ville-affiche-lisiere-76 | panneau-d-affichage | 1,5; 356,5 | 1, 0, 1 | brique read |
 | ville-affiche-lisiere-90 | panneau-d-affichage | 1,5; 370,5 | 1, 0, 1 | brique read |
-| ville-avis-bout-quai | panneau-d-affichage | 216,5; 314,5 | 1, 0, 1 | brique read |
+| ville-avis-bout-quai | panneau-d-affichage | 215,5; 314,5 | 1, 0, 1 | brique read |
 | ville-avis-objets-trouves | panneau-d-affichage | 155,5; 334,5 | 1, 0, 1 | brique read |
 | ville-avis-palissade-compagnie | panneau-d-affichage | 1,5; 328,5 | 1, 0, 1 | brique read |
 | ville-avis-rampe | panneau-d-affichage | 199,5; 348,5 | 1, 0, 1 | brique read |

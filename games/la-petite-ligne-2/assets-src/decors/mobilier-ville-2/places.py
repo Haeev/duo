@@ -330,6 +330,32 @@ def arche_porche(e, t: Teintes):
     return s, {}
 
 
+# --------------------------------------------------------------------------------- portail
+def portail_tram(e, t: Teintes):
+    """Portail de la voie du tram, ouvert: deux piliers de pierre au bout de la case, deux vantaux de fer
+    de 1,7 m rabattus d'équerre vers le nord, le long des rails. Rien au-dessus (le fil passe) ni entre
+    les vantaux: 3,3 m libres pour une rame de 2,3 m."""
+    s = Atelier(e["graine"])
+    fonte, pierre = t.tons("fonte"), t.tons("pierre")
+    for c in (-1, 1):
+        for demi, y0, y1, ton in ((0.2, 0.0, 0.3, pierre[1]), (0.17, 0.3, 2.0, pierre[0]), (0.2, 2.0, 2.16, pierre[1])):
+            x = c * (2.0 - demi)
+            boite(s, x - demi, x + demi, y0, y1, 0.98 - demi, 0.98 + demi, "pierre", ton, tremble=0.0)
+        # Vantail ouvert: gonds au pilier, bout libre au nord, tenu par un arrêt au sol.
+        x, z0, z1 = c * 1.7, -0.95, 0.78
+        for z in (z0, z1 - 0.06):
+            boite(s, x - 0.03, x + 0.03, 0.08, 1.8, z, z + 0.06, "metal", fonte[0], tremble=0.0, sans="y-")
+        for y in (0.16, 0.95, 1.6):
+            boite(s, x - 0.025, x + 0.025, y, y + 0.06, z0 + 0.06, z1 - 0.06, "metal", fonte[1], tremble=0.0, sans="z- z+")
+        for z in np.linspace(z0 + 0.3, z1 - 0.3, 5):
+            boite(s, x - 0.014, x + 0.014, 0.22, 1.86, z - 0.014, z + 0.014, "metal", fonte[0], tremble=0.0, sans="y- y+")
+        boite(s, x - 0.05, x + 0.05, 0.0, 0.14, z0 - 0.04, z0 + 0.04, "metal", fonte[1], tremble=0.0)
+        # Disque rouge et crème au bout du vantail: le conducteur voit qu'il est rabattu.
+        for y0, y1, ton in ((1.02, 1.3, t.un("rouge_store")), (1.3, 1.52, t.un("creme"))):
+            boite(s, x - 0.035, x + 0.035, y0, y1, z0 + 0.08, z0 + 0.4, "metal", ton, tremble=0.0)
+    return s, {}
+
+
 # -------------------------------------------------------------------------------- plaques
 def plaque(e, t: Teintes):
     """Plaque émaillée de porte: numéro bleu sur crème, cerclée de bleu, centrée à 1,7 m, dos au
@@ -349,4 +375,5 @@ SORTES = {
     "charrette-bachee": charrette_bachee,
     "arche-porche": arche_porche,
     "plaque": plaque,
+    "portail-tram": portail_tram,
 }

@@ -1,5 +1,5 @@
-// P19 partie neuve: du train de nuit au quai d'Aubrune. Deux joueurs (hôte « Loïc », invité
-// « Zoé ») jouent le prologue entier d'une vraie partie neuve, sans sauvegarde de départ: ils
+// P19 partie neuve: du train de nuit au quai d'Aubrune. Deux joueurs (hôte « Alix », invité
+// « Noa ») jouent le prologue entier d'une vraie partie neuve, sans sauvegarde de départ: ils
 // marchent au clavier, lisent les répliques par la touche d'action, passent par l'éditeur de
 // personnage, mangent, dorment, descendent. Le parcours s'écrit sur les identifiants (quête
 // `terminus`, scènes, étapes, points de la carte), jamais sur des positions: la planification se

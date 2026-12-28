@@ -30,7 +30,7 @@ import numpy as np
 
 from amenagements import _modele, _table, barre, boite, colonne, glace_reflet, orientees, prisme
 from formes import Atelier, at, entre, penche, ton
-from decor_bourg import DECOR_BOURG
+from decor_bourg import DECOR_BOURG, muret
 from lettres import GLYPHES
 from ligne_oubliee import LIGNE_OUBLIEE
 from decors_revue2 import DECORS_REVUE2
@@ -1581,6 +1581,8 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
         _leviers(s, ctx)
     elif sorte == "meules":
         _meules(s, ctx)
+    elif sorte == "muret":
+        muret(s, ctx, entree.get("longueur", 1.0))
     elif sorte in DECOR_BOURG:
         DECOR_BOURG[sorte](s, ctx)
     elif sorte in LIGNE_OUBLIEE:

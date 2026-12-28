@@ -58,6 +58,8 @@ Le « pourquoi » est obligatoire (`pourquoi`, `raison` ou `note` selon l'élém
 3. Sans `rendus` (Aubrune), toute lisière reste une haie. Les formes sont des modules livrés relevés (`RUN_SORTS`, `src/rendu/lieu/reglages-files.ts`), en attendant des modèles à eux.
 4. `pnpm lieu <lieu>`, puis regarde: `pnpm atelier planche <lieu>`.
 
+Rien ne se pose sur une voie: `pnpm lieu` refuse un meuble ou un arbre du dehors sur l'emprise d'un rail de train ou de tram. Les largeurs et ce qui fait partie de la voie (butoir, portail), avec sa raison, sont dans `donnees-src/pose/voies.json`.
+
 ### Les fichiers
 
 | Fichier                   | Contenu                                                                                                                                                                                                                                                                                       |

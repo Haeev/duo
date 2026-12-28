@@ -170,3 +170,11 @@ graine = 511
 cases = [1, 1]
 budget = 60
 pourquoi = "plaque du bureau 511"
+
+[[modeles]]
+id = "tram-gate"
+sorte = "portail-tram"
+graine = 4031
+cases = [4, 3]
+budget = 520
+pourquoi = "la voie du tram passe entre ses vantaux ouverts"

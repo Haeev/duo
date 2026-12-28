@@ -6971,6 +6971,24 @@
     "bois": 672
    }
   },
+  "lost-axle": {
+   "bottom": 0.0,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "essieu de wagon dételé dans l'herbe (1,6 m): deux roues à boudin à l'écartement de la voie, rouillées, une cale de bois",
+   "size": {
+    "d": 0.823,
+    "h": 0.8,
+    "w": 1.602
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 250,
+   "trianglesParMateriau": {
+    "bois": 10,
+    "metal": 240
+   }
+  },
   "low-stone-wall": {
    "bottom": 0.0,
    "budget": 900,
@@ -9175,6 +9193,57 @@
     "stone-b"
    ]
   },
+  "stone-wall-3": {
+   "bottom": 0.0,
+   "budget": 60,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "pan de muret de 3 m, même appareil que le module de 1 m: un mur long en peu d'appels de dessin",
+   "size": {
+    "d": 0.46,
+    "h": 1.0,
+    "w": 3.0
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 20,
+   "trianglesParMateriau": {
+    "moellon": 20
+   }
+  },
+  "stone-wall-5": {
+   "bottom": 0.0,
+   "budget": 60,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "pan de muret de 5 m, même appareil que le module de 1 m",
+   "size": {
+    "d": 0.46,
+    "h": 1.0,
+    "w": 5.0
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 20,
+   "trianglesParMateriau": {
+    "moellon": 20
+   }
+  },
+  "stone-wall-corner": {
+   "bottom": 0.0,
+   "budget": 60,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "angle de deux pans de muret, dans une case de 1 m",
+   "size": {
+    "d": 0.73,
+    "h": 1.0,
+    "w": 0.73
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 36,
+   "trianglesParMateriau": {
+    "moellon": 36
+   }
+  },
   "stoneware-pots": {
    "bottom": 0.0,
    "budget": 150,
@@ -9675,6 +9744,19 @@
     "etoffe": 64,
     "vitre": 4
    }
+  },
+  "tram-gate": {
+   "budget": 520,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "la voie du tram passe entre ses vantaux ouverts",
+   "size": {
+    "d": 2.17,
+    "h": 2.16,
+    "w": 4.0
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 288
   },
   "tram-motor-car": {
    "bottom": 0.02,

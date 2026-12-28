@@ -26,7 +26,7 @@ from construire import exporter, objet, vider  # noqa: E402  (chaîne des récol
 SOURCE = "mobilier-ville-2"
 FICHIER = "ville-places.glb"
 MARGE = 0.05
-POIDS_MAX = 230_000
+POIDS_MAX = 255_000  # le plafond qui compte est celui des décors de la ville: 2,5 Mio, 6 fichiers
 
 
 def lire(*chemin):
