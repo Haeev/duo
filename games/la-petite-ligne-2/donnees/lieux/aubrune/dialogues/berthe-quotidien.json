@@ -26,6 +26,29 @@
               "type": "remembered",
               "key": "aubrune.tour.berthe",
               "equals": 2
+            },
+            {
+              "type": "any",
+              "conditions": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.fantome.demasque"
+                },
+                {
+                  "type": "remembered",
+                  "key": "aubrune.fantome.fini"
+                }
+              ]
+            }
+          ],
+          "next": "b2-apres"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.tour.berthe",
+              "equals": 2
             }
           ],
           "next": "b2"
@@ -244,6 +267,13 @@
       "text": "Je dors au grenier, au-dessus de la meule. Si elle s'arrête, je me réveille. C'est le silence qui fait du bruit.",
       "emote": null,
       "next": null
+    },
+    "b2-apres": {
+      "kind": "line",
+      "speaker": "berthe",
+      "text": "Bonjour. La farine ne disparaît plus. Je compte quand même: ma meule s'ennuie quand je ne compte pas.",
+      "emote": null,
+      "next": "t2"
     }
   }
 }
