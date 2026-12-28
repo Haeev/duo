@@ -57,6 +57,10 @@ async function gesture(
         while (await going()) await page.waitForTimeout(200);
         await page.keyboard.up(' ');
       }
+      if (part.gesture?.type === 'choose') {
+        await page.waitForTimeout(1500);
+        while (await going()) await side.press(`Digit${String(part.gesture.answer + 1)}`, 250);
+      }
       if (part.gesture?.type === 'press') {
         await page.waitForTimeout((longest + 0.5) * 1000);
         while (await going()) {
@@ -74,6 +78,28 @@ interface Shot {
   readonly name: string;
   readonly side?: 'host' | 'guest' | 'both';
   readonly delayMs?: number;
+  /** Rame que l'invité doit avoir reçue à ce moment. */
+  readonly train?: string;
+}
+
+/** L'invité a bien la rame dans son état, au même endroit que l'hôte. */
+async function expectTrain(duo: Duo, event: string): Promise<void> {
+  const trainOf = (w: unknown): unknown =>
+    (w as { common?: { story?: { train?: { event?: string } } } } | null)?.common?.story?.train
+      ?.event;
+  expect(trainOf(await duo.guest.world()), 'rame chez l’invité').toBe(event);
+  expect(trainOf(await duo.host.world()), 'rame chez l’hôte').toBe(event);
+}
+
+/** Celui qui parle est dans le cadre chez l'invité: à moins de 12 m d'un des deux joueurs. */
+async function expectSpeaker(duo: Duo, who: string): Promise<void> {
+  if (who === 'narrator' || who === 'a' || who === 'b') return;
+  const world = await duo.guest.world();
+  const body = world?.places.aubrune?.villagers?.[who]?.body;
+  const gaps = (world?.players ?? []).map((p) =>
+    body === undefined ? Infinity : Math.hypot(p.body.x - body.x, p.body.y - body.y),
+  );
+  expect(Math.min(...gaps), `${who} est là`).toBeLessThan(12);
 }
 
 function matches(beat: BeatDef, when: string): boolean {
@@ -96,9 +122,14 @@ async function play(duo: Duo, id: string, shots: readonly Shot[]): Promise<numbe
   let last = -1;
   while (Date.now() < deadline) {
     const scene = (await duo.host.world())?.common.story?.scene ?? null;
-    if (scene?.id !== id || scene.beat === undefined) return roleA;
-    const beat = def.beats[scene.beat];
-    if (beat === undefined) return roleA;
+    const beat = scene?.id === id ? def.beats[scene.beat ?? -1] : undefined;
+    if (scene?.id !== id || scene.beat === undefined || beat === undefined) {
+      expect(
+        left.map((s) => s.when),
+        'chaque photo a trouvé son moment',
+      ).toEqual([]);
+      return roleA;
+    }
     if (scene.beat !== last) {
       last = scene.beat;
       if (beat.do === 'await')
@@ -110,6 +141,8 @@ async function play(duo: Duo, id: string, shots: readonly Shot[]): Promise<numbe
       if (shot !== undefined) {
         left.splice(i, 1);
         await duo.host.page.waitForTimeout(shot.delayMs ?? 1200);
+        if (shot.train !== undefined) await expectTrain(duo, shot.train);
+        if (beat.do === 'say') await expectSpeaker(duo, beat.who);
         if (shot.side !== 'guest') await duo.host.shot(`${shot.name}-hote`);
         if (shot.side === 'guest' || shot.side === 'both')
           await duo.guest.shot(`${shot.name}-invite`);
@@ -149,7 +182,7 @@ test('l’autorail crème: l’invité à la barrière, l’hôte à la lanterne
   const roleA = await play(duo, 'l-autorail-creme', [
     { when: 'tourne la manivelle', name: '1-gestes', side: 'both' },
     { when: 'camera', name: '2-il-arrive', delayMs: 3000 },
-    { when: 'De la brume', name: '3-a-quai', side: 'both' },
+    { when: 'De la brume', name: '3-a-quai', side: 'both', train: 'autorail-de-la-veillee' },
     { when: 'Vos lettres', name: '4-controleur', side: 'both' },
     { when: 'Il remonte', name: '5-il-repart', delayMs: 3000 },
   ]);
@@ -172,7 +205,7 @@ const OTHERS: readonly { id: string; save: string; at: string; shots: readonly S
       { when: 'Tiens l', name: '1-gestes', side: 'both' },
       { when: 'camera', name: '0-debut' },
       { when: 'Un sifflet', name: '2-sifflet', delayMs: 2500 },
-      { when: "il s'arrête", name: '3-en-gare', side: 'both' },
+      { when: "il s'arrête", name: '3-en-gare', side: 'both', train: 'train-du-samedi' },
       { when: 'Trois voyageurs', name: '4-voyageurs', side: 'both' },
     ],
   },
@@ -181,7 +214,7 @@ const OTHERS: readonly { id: string; save: string; at: string; shots: readonly S
     save: 'scene-cinq',
     at: 'quai',
     shots: [
-      { when: 'Descendent', name: '1-descendent', side: 'both' },
+      { when: 'Descendent', name: '1-descendent', side: 'both', train: 'train-du-samedi' },
       { when: 'Berthe Lavergne', name: '2-berthe' },
       { when: 'Mado ! J', name: '3-barnabe' },
     ],
@@ -192,7 +225,12 @@ const OTHERS: readonly { id: string; save: string; at: string; shots: readonly S
     at: 'quai',
     shots: [
       { when: 'frappe le triangle', name: '1-gestes', side: 'both' },
-      { when: 'La fanfare de la halte', name: '2-face-a-la-locomotive', side: 'both' },
+      {
+        when: 'La fanfare de la halte',
+        name: '2-face-a-la-locomotive',
+        side: 'both',
+        train: 'train-du-samedi',
+      },
       { when: 'Rosalie reprend', name: '3-depart', delayMs: 3000 },
     ],
   },
@@ -202,7 +240,7 @@ const OTHERS: readonly { id: string; save: string; at: string; shots: readonly S
     save: 'scene-leviers',
     at: 'pg',
     shots: [
-      { when: 'Tire le premier', name: '1-premier-levier', side: 'both' },
+      { when: 'Par quel levier', name: '1-choix', side: 'both' },
       { when: 'Porte le nid', name: '2-le-nid', side: 'both' },
       { when: 'Clac. Le bras', name: '3-voie-libre', side: 'both' },
     ],
@@ -214,6 +252,7 @@ const OTHERS: readonly { id: string; save: string; at: string; shots: readonly S
     shots: [
       { when: 'Glisse le pied', name: '1-gestes', side: 'both' },
       { when: 'La troisième lame', name: '2-la-trappe' },
+      { when: 'Cave.', name: '3-basile', side: 'both' },
     ],
   },
   {
