@@ -112,7 +112,7 @@ Dernier jour de l'année: la ville allume ses vitrines. Concours des plus belles
 | Journée | **Concours des vitrines**: les gardes décorent la vitrine d'un commerce (celui qu'ils ont relancé, ou le Bazar à défaut), jugée par trois passants | La Vitrine en mode concours |
 | 17 h | **Le Tram des Lumières**: Jo emmène les deux joueurs avec les habitants dans un tram illuminé; chaque arrêt, un tableau vivant (le tour de la Ceinture se joue en scène de voyage sautable: 40 minutes de jeu, 84 s réelles; sauter raccourcit la scène, l'heure ne change pas) | l'un regarde à gauche, l'autre à droite; ils se disent ce qu'ils voient |
 | Décision (Valcourt) | **la devise de la Compagnie sous la tour**: « À l'heure, ou presque. » ou « On a de la place. » (la même devise qu'à Aubrune a un cousin ici) | à deux |
-| 22 h à 2 h, clôture | scène `le-toast-de-minuit`: au belvédère (à 120 m de l'arrêt « Hauteurs », 1 min 20 s réelles, 38 minutes de jeu), on trinque au premier coup du carillon de la tour de l'Horloge; à l'heure qui sonne, on lance des lumignons; la dernière rame est passée, on dort au studio de la radio (retour de nuit) | l'un lève le verre, l'autre tient le lumignon |
+| 22 h à 2 h, clôture | scène `le-toast-de-minuit`: on prend la Ceinture de 22 h 00 à la Gare; au belvédère (à 143 m de l'arrêt « Hauteurs », 1 min 35 s réelles, 46 minutes de jeu), on trinque au premier coup du carillon de la tour de l'Horloge; à l'heure qui sonne, on lance des lumignons; la dernière rame est passée, on dort au studio de la radio (retour de nuit) | l'un lève le verre, l'autre tient le lumignon |
 
 - **Chaque année**: une guirlande de lumignons (décor), un gâteau de la nouvelle année (Hortense), un billet de quai poinçonné (échangeable à Aubrune contre un souvenir).
 - **La première fois**: la recette du **chocolat de Hortense**, une écharpe de lumières (tenue).
@@ -353,3 +353,12 @@ Un rendez-vous par jour, jamais une obligation (01, section 3). Valeurs de dépa
 | Vendredi | service du soir de Midi pile, 19 h à 21 h, avec une grande table | pourboires doublés sur la grande table (jusqu'à 14 €) |
 | Samedi | le bain de minuit des Bains du Port, 22 h à 23 h 30 (la course de triporteurs, samedi 16 h, s'y ajoutera quand la Tournée repensée sera livrée) | un savon parfumé offert par Mamadou et l'hygiène à 100 au réveil (bonus Soigné) |
 | Dimanche | les Puces, 8 h à 18 h (les fêtes tombent le dimanche 14) | une caisse neuve et ses trouvailles, 1 à 9 € |
+
+## Corrections du 2026-12-28
+
+Report des incohérences de `plan/quartiers/README.md` (section 7), variante la plus proche retenue par le manager.
+
+| N° | Avant | Après |
+|---|---|---|
+| H2 | belvédère à 120 m, 1 min 20 s, 38 min | 143 m, 1 min 35 s, 46 min |
+| H5 | aucune rame dite (celle de 23 h 30 arrive à 0 h 16) | Ceinture de 22 h 00 à la Gare |

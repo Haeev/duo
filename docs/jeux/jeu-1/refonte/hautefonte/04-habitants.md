@@ -172,7 +172,7 @@ Habitants secondaires: Philomène Rousselot (19, apprentie du Bazar), Hippolyte 
 **14. Clovis Delbecque, 26 ans, chef des porteurs de la Gazette.**
 - **Caractère.** Énergique, siffle les adresses comme des noms de chiens, ne marche jamais. Roule à toute allure, ralentit pour les vieilles dames.
 - **Répliques types.** « Allez, la boîte jaune, deux rues ! » / « Mon triporteur a des opinions. Je les respecte, surtout dans les virages. » / « Tu veux de l'élan ? Je te prête mon dos. » (en parlant du triporteur)
-- **Journée.** 5 h imprimerie; 6 h à 8 h tournée (créneau unique: départ du garage des triporteurs de l'imprimerie des Quais vers 6 h 10, chemin de halage, boîte jaune de la place de la Gare vers 6 h 55, retour par le halage; 413 m du garage à la boîte, tenables en triporteur seulement: 44 minutes de jeu, contre 2 h 12 à pied, `plan/plan.md` section 11); 8 h 10 Ceinture au Port jusqu'aux Hauteurs (8 h 30), l'exemplaire d'Édith; 8 h 42 Ceinture aux Hauteurs, à la Gare à 8 h 52; 9 h à 12 h livraison de la brasserie; 14 h à 17 h entraînement du Circuit; samedi 16 h course; dimanche: Puces.
+- **Journée.** 5 h imprimerie; 6 h à 8 h tournée (créneau unique: départ du garage des triporteurs de l'imprimerie des Quais vers 6 h 10, chemin de halage, boîte jaune de la place de la Gare vers 6 h 55, retour par le halage; 413 m du garage à la boîte, tenables en triporteur seulement: 44 minutes de jeu, contre 2 h 12 à pied, `plan/plan.md` section 11); 8 h 10 Ceinture au Port jusqu'aux Hauteurs (8 h 30), l'exemplaire d'Édith; 9 h 42 Ceinture aux Hauteurs, à la Gare à 9 h 52; 10 h à 12 h livraison de la brasserie; 14 h à 17 h entraînement du Circuit; samedi 16 h course; dimanche: Puces.
 - **Adore:** un gâteau; aime: friture, œuf; déteste: la pluie sur ses chaussures.
 - **Secret.** (2 cœurs) Chaque matin, après sa tournée, il monte par la Ceinture porter un exemplaire de la Gazette à une adresse qui n'est pas abonnée. (4 cœurs) C'est chez Édith Sauvage, aux Hauteurs, la voix de la radio autrefois: « Elle n'entend plus. Elle lit le journal à voix haute chaque matin. »
 - **Liens.** Hector, Nanou, Édith. **Avec Aubrune:** Lucie la factrice l'admire.
@@ -309,3 +309,11 @@ Types de passants (une réplique chacun, jamais deux fois la même à l'écran),
 - **Tendre sans le dire**: Marcel et Raymonde; Thuy et Minh (cartes postales); Lazare et Marius (airs); Zita et un bal (valse).
 - **Ceux qui ne se parlent pas**: Odile et Hortense.
 - **Ceux qui attendent**: Éléonore (son mari), Prudence (une ligne), Casimir (une halte), Léonce (un retardataire), Cyprien (un pigeon).
+
+## Corrections du 2026-12-28
+
+Report des incohérences de `plan/quartiers/README.md` (section 7), variante la plus proche retenue par le manager.
+
+| N° | Avant | Après |
+|---|---|---|
+| H4 | retour par la Ceinture de 8 h 42 (Gare 8 h 52), livraison 9 h à 12 h | Ceinture de 9 h 42 (Gare 9 h 52), livraison 10 h à 12 h |

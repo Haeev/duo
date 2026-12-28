@@ -222,12 +222,13 @@ Coordonnées en mètres (x, y), coin nord-ouest ou centre. Les numéros renvoien
 
 | Élément | Où | Pourquoi |
 |---|---|---|
-| Grand Canal, écluse Sainte-Barbe (16) | axe y 440, 18 m; sas x 452 à 472 | L'eau entre par la prise sur la Mirande à l'ouest, les péniches par l'écluse à l'est |
+| Grand Canal, écluse Sainte-Barbe (16) | axe y 440, 18 m; sas de 28 m (x 452 à 480), bajoyers de 4 m, deux jeux de portes; bief aval 2 m plus bas (correction P9, section 11.5; `plan-ensemble.png` non refait) | L'eau entre par la prise sur la Mirande à l'ouest, les péniches par l'écluse à l'est |
 | Quai aux Ormes (23), quai des Tanneurs | 412 à 424 (12 m) et bord à quai de 7 m planté d'ormes; 453 à 463 (10 m) | Les deux rives; péniches amarrées au nord, à l'ombre des ormes |
-| Pont tournant | x 345 à 355 | Au milieu du canal; la Ceinture le franchit; il s'ouvre de 21 h 20 à 21 h 30 |
+| Pont tournant | pivot sur la rive sud (350; 451); volée de 22 m rangée le long du quai des Tanneurs (x 351 à 373), 15 m d'eau libres (correction P8, section 11.5; `plan-ensemble.png` non refait) | Au milieu du canal; la Ceinture le franchit; il s'ouvre de 21 h 20 à 21 h 30 |
 | Arrêt « Port » (12) | (368; 418), quai aux Ormes, au pied de la rue du Port | La Ceinture longe la rive sud, passe le pont tournant et monte la rue du Port vers le pont du Port (rampe de 70 m, 8 %) |
 | Place de la Tête-de-Pont | x 276 à 312, y 463 à 486 | Au débouché du pont des Tramways: le tram y tourne en courbe de 20 m sans toucher un bâtiment (B3) |
 | Bains du Port (14), école communale | dans l'îlot x 276 à 361, y 366 à 412 | À la prise d'eau du canal; portes au sud sur le quai (vues) |
+| Arche basse de la rue du Port | 2,4 m, moitié nord de la rue | La rampe du pont du Port coupe la rue des Marchandises: les piétons passent dessous, les charrettes font le tour (correction P3) |
 | Commissariat (13), imprimerie et garage des triporteurs (18), passementerie (19) | voir le plan | Inchangés dans leur raison; l'imprimerie est sur la rue de l'Imprimerie (12 m) |
 | Esplanade des péniches (20) | x 392 à 457, y 366 à 412 | La place des fêtes du quartier |
 | Halle au poisson (17), circuit des Tanneurs (21) | halle x 316 à 346 sur le quai des Tanneurs; boucle de 274 m autour de l'ancienne tannerie | « On vend le poisson où on le sort » |
@@ -241,11 +242,12 @@ Coordonnées en mètres (x, y), coin nord-ouest ou centre. Les numéros renvoien
 | Place des Arcades, fontaine (25) | x 332 à 382, y 172 à 212 | Le salon de la ville |
 | Arrêt « Arcades », quais 1 et 2 (24) | rue des Tramways, quai central x 323 à 327, y 192 à 208 | Les deux lignes s'y croisent: la Rapide sur la voie ouest (x 321,5), la Ceinture sur la voie est (x 328,5); vu par la caméra, devant le pignon vitré des Halles |
 | Halles (26) | x 292 à 318, y 172 à 212 | Une halle de 14 x 40 m derrière un front de 4 niveaux sur la rue des Tramways; face à l'arrêt, le pignon vitré de la halle (2 niveaux) laisse voir l'arrêt (relecture I2) |
-| Bazar Pivoine (27), Galtier (28), Belair (29), cabaret (31) | inchangés dans leur raison | Bazar à l'angle nord-ouest de la place (vitrine au sud); Galtier sur la face sud, sous verrière; Belair au premier étage de l'immeuble d'angle nord-est (6 niveaux); le cabaret au fond du passage des Lampions |
+| Bazar Pivoine (27), Galtier (28), Belair (29), cabaret (31) | inchangés dans leur raison | Bazar à l'angle nord-ouest de la place (vitrine au sud); Galtier sur la face sud, sous verrière; Belair au premier étage de l'immeuble d'angle nord-est (5 niveaux, correction P6); le cabaret au fond du passage des Lampions |
 | Rue des Tramways, rue Neuve | 14 m | Les deux rues du tram; la rue Neuve longe le mur de soutènement sur les voies (6 m) |
-| Rues des Merciers, de la Fontaine, des Abattoirs, des Puces, montée des Escaliers | 12 m | La trame de la vieille ville |
+| Rues des Merciers, de la Fontaine, des Abattoirs, des Puces, montée des Escaliers | 12 m | La trame de la vieille ville. Rue des Merciers: la Ceinture passe à 1,1 m du Bazar, qui n'a de ce côté (est) que des glaces sans porte; le trottoir est à l'ouest (correction P4) |
 | Square du Chardon, la Gantière (32) | 25 x 25 m, x 452 à 477, y 146 à 171 | Au bout de la rue Basse, au calme, bâti sur trois côtés (relecture I2) |
-| Cour des Anciens Abattoirs, Puces (30) | îlot x 436 à 512, y 202 à 242; cour de 52 x 16 m | Les Puces dans la cour, derrière des immeubles de 4 et 5 niveaux; porte cochère sur la rue des Puces, entrée de service sur la rue des Abattoirs |
+| Talus boisé de la colline | x 276 à 290, y 150 à 250 | Entre la Mirande et les Arcades, là où le tram sort de terre: décor hors jeu (correction P7) |
+| Cour des Anciens Abattoirs, Puces (30) | îlot x 436 à 512, y 202 à 242; cour de 52 x 16 m | Les Puces dans la cour, derrière des immeubles de 4 et 5 niveaux; entrée du public sur la rue des Abattoirs, porche des voitures sur la rue des Puces (correction P5) |
 | Rue Basse | y 140 à 146, ruelle en galerie | Au pied de l'escarpement; arcades au rez-de-chaussée (M7) |
 | Montée et Escaliers (33) | de l'angle nord-est de la place, puis 140 marches en sept volées de 2 m de large, palier tous les 20 marches | La vieille ville montait au moulin de la colline (M9) |
 
@@ -256,7 +258,7 @@ Coordonnées en mètres (x, y), coin nord-ouest ou centre. Les numéros renvoien
 | Escarpement | y 122 à 140 | La falaise de pierre blonde, 24 m |
 | Avenue du Parc, arrêt « Hauteurs » (34) | y 104 à 118 (14 m); arrêt en (322; 111) | La terrasse au haut de l'escarpement; le tram sort du tunnel de la Colline |
 | Parc de la Colline (36), tour hertzienne (35), pigeonnier (37), herboristerie (40), maison de Valcourt (41) | voir le plan | Inchangés dans leur raison; le parc va jusqu'au bord est |
-| Belvédère (38) et son chemin | (292; 34); lacets de 77 m depuis le jardin des simples | Le point de vue sur la ville; il regarde la Gare par-dessus la Mirande et, au nord-ouest, le front de taille de la carrière (relecture I3) |
+| Belvédère (38) et son chemin | (292; 34); lacets de 102 m depuis le jardin des simples | Le point de vue sur la ville; il regarde la Gare par-dessus la Mirande et, au nord-ouest, le front de taille de la carrière (relecture I3) |
 | Cimetière de la Colline (44) | x 152 à 248, y 16 à 78; allée du Cimetière depuis la rue des Glycines | Dans la carrière haute; un lieu calme, cyprès, allées; décor qui donne au nord-ouest une raison d'être |
 | Rue des Glycines (39, 42, 43) | y 107 à 115 | Pavillons de Corbière, Lamy, Édith au nord, villa de Saint-Vallier au sud (2 niveaux, son jardin vu par la caméra) |
 
@@ -269,7 +271,7 @@ Coordonnées en mètres (x, y), coin nord-ouest ou centre. Les numéros renvoien
 | Rampe du boulevard et viaduc de la Mirande | 41 m de rampe dans la moitié est du boulevard (0 à 3,8 m), puis le viaduc enjambe le faisceau et le coude de la Mirande et arrive **de plain-pied** sur la rue Neuve (les Arcades sont à + 6 m). Hauteur libre de 5,5 m au-dessus de chaque voie; pente 9,3 % au plus. Les voies 10 et 11 commencent à l'est du viaduc (heurtoirs en x 218) pour qu'il n'ait à franchir d'abord que la voie 9 |
 | Pont des Tramways, place de la Tête-de-Pont | La Ceinture franchit la Mirande au sud (rue des Lampistes), tourne dans la place en courbe de 20 m et longe le quai des Tanneurs |
 | Pont du Port | La Ceinture monte la rue du Port en rampe de 70 m (8 %) et passe sur les deux voies d'Aubrune |
-| Tunnel de la Colline et seconde galerie | Montée de 24 m des Arcades aux Hauteurs en boucle de 30 m de rayon (323 m, 9,1 %); la descente par une seconde galerie sous les Glycines (8,8 %), qui débouche au-dessus de la rue Neuve, à l'ouest des Halles. Les tracés en surface ne touchent aucune maison (B3) |
+| Tunnel de la Colline et seconde galerie | Montée de 24 m des Arcades aux Hauteurs en boucle de 30 m de rayon (323 m, 9,1 %); la descente par une seconde galerie sous les Glycines (8,8 %), qui débouche au-dessus de la rue Neuve, à l'ouest des Halles. Les tracés en surface ne touchent aucune maison (B3). Corrections P1 et P2 (section 11.5, `plan-ensemble.png` non refait): h-glycines-ne2 devient la « Maison du Tunnel » (le tram traverse son rez-de-chaussée) et la pension est posée sur un soubassement de 2 m; à la montée, tranchée de 22 m (x 324 à 346), bouche sous une butte de 2,5 m qui ferme le trottoir nord de x 346 à 357, herboristerie sur un perron de 1,6 m |
 | Pas de piéton sur ces ouvrages | Ils appartiennent à la Compagnie: grille à chaque tête, « règlement 14 bis ». C'est ce qui rend vraie la règle « pas de passage à pied » (03) |
 | Chemin de halage et passerelle | Seul passage à pied entre la Gare et les Quais: rue du Terminus, quai de la Mirande, passerelle de 28 m, quai aux Ormes |
 
@@ -625,7 +627,7 @@ Une minute de jeu dure 2,1 s réelles: on y fait 3,1 m. Les distances « du doss
 | Hauteurs | arrêt au parc | 40 m | 14 m | 10 s | 5 min |
 | Hauteurs | arrêt au pigeonnier | 90 m | 89 m | 1 min 00 s | 29 min |
 | Hauteurs | arrêt à l'herboristerie | 60 m | 43 m | 29 s | 14 min |
-| Hauteurs | arrêt au belvédère | 130 m | 116 m | 1 min 18 s | 37 min |
+| Hauteurs | arrêt au belvédère | 130 m | 143 m | 1 min 35 s | 46 min |
 | Hauteurs | arrêt à la rue des Glycines (Saint-Vallier) | 100 m | 82 m | 55 s | 26 min |
 | Hauteurs | arrêt à la maison d'Édith | 120 m | 103 m | 1 min 09 s | 33 min |
 | Hauteurs | arrêt à la maison de Valcourt | 70 m | 13 m | 9 s | 4 min |
@@ -837,7 +839,7 @@ Chaque îlot: niveaux de ses faces nord, est, sud, ouest (règle de la section 2
 | Halles couvertes | 292, 172, 26, 40 | - / 4 / - / 2 | halle couverte de 14 x 40 m derrière un front de 4 niveaux sur la rue des Tramways; face à l'arrêt, le pignon vitré de la halle (2 niveaux) laisse l'arrêt à la vue |  | 2 | 6 |
 | a-neuve-o | 292, 212, 26, 30 | 5 / 4 / 5 / 5 | 12 x 16 m | rue des Tramways | 3 | 9 |
 | Grands Magasins Galtier | 332, 212, 50, 30 | 5 / 5 / 6 / 5 | grand magasin: la cour est couverte d'une verrière (le hall des rayons), jour zénithal |  | 5 | 13 |
-| a-belair | 382, 172, 42, 14 | 5 / 4 / 5 / 6 | îlot mince: deux corps adossés |  | 3 | 8 |
+| a-belair | 382, 172, 42, 14 | 5 / 4 / 5 / 5 | îlot mince: deux corps adossés |  | 3 | 8 |
 | a-fontaine | 382, 198, 42, 44 | 4 / 4 / 5 / 5 | 18 x 20 m | rue des Abattoirs | 6 | 19 |
 | a-chardon-o | 436, 146, 16, 44 | 3 / 5 / 5 / 5 | îlot mince: deux corps adossés |  | 4 | 11 |
 | a-chardon-e | 477, 146, 35, 44 | 3 / 5 / 5 / 6 | 12 x 21 m | rue Basse | 4 | 4 |
@@ -1025,6 +1027,25 @@ Les 15 incohérences du plan (section 10) sont toutes traitées: 1 (ligne 17), 2
 | `hautefonte/10-ressenti-metropole.md` | l.142 à l.151, l.155, l.222 | arrivée à 6 h 30 et non 5 h 15; rame de banlieue de 6 h 31; premier tram: celui de 7 h 00 (sonnette qui s'éloigne) et non celui de 6 h |
 | `hautefonte/11-son.md` | section 2 (réserve), question 3 | carillon de la demie; `carillon-quart-2` et la sonnette du premier tram à recaler; l'heure affichée fait foi |
 | `plan.md` | sections 4.1, 5 et 6 | la rame de 5 h 20 sur la voie 9 (sections 4.1, 5); non modifiées: le plan n'est complété que par cette annexe |
+
+### 11.5 Corrections du 2026-12-28
+
+Report des incohérences de `quartiers/README.md` (section 7), variante la plus proche retenue par le manager. `plan-ensemble.png` et `dessiner_plan.py` ne sont pas refaits: le dessin n'est plus à jour pour le pont tournant (P8), l'écluse (P9) et les tunnels (P1, P2); les tableaux des sections 6 et 8 bis sont engendrés par le script, qui écraserait les corrections H2 et P6 à sa prochaine exécution.
+
+| N° | Avant | Après |
+|---|---|---|
+| H2 | arrêt au belvédère 116 m, 1 min 18 s, 37 min (section 6) | 143 m, 1 min 35 s, 46 min |
+| H2 | chemin du belvédère compté 77 m | 102 m |
+| P1 | seconde galerie qui crève h-glycines-ne2 et h-glycines-ne (P1) | Maison du Tunnel et soubassement de 2 m |
+| P2 | rail sous le sol au droit de l'herboristerie (+ 25,3 à + 27,0 pour + 30) | tranchée de 22 m (x 324 à 346), butte de 2,5 m, perron de 1,6 m |
+| P3 | rampe qui coupe la rue des Marchandises, sans passage | arche basse de 2,4 m pour les piétons |
+| P4 | porte et trottoir non dits, voie à 1,1 m de la façade | côté est: glaces sans porte; trottoir à l'ouest |
+| P5 | porte cochère rue des Puces, entrée de service rue des Abattoirs | entrée du public rue des Abattoirs, porche des voitures rue des Puces |
+| P6 | Belair, 6 niveaux | 5 niveaux |
+| P6 | a-belair, faces 5 / 4 / 5 / 6 (section 8 bis) | 5 / 4 / 5 / 5 |
+| P7 | terrain non défini | talus boisé, décor hors jeu |
+| P8 | tablier de 10 m sur pivot central (x 345 à 355) | pivot rive sud (350; 451), volée de 22 m (x 351 à 373) |
+| P9 | sas de 20 m (x 452 à 472) | sas de 28 m (x 452 à 480), bajoyers de 4 m, deux jeux de portes, bief aval 2 m plus bas |
 
 ## 12. Questions pour le client et le manager
 
