@@ -28,4 +28,19 @@ describe('ordre de dessin des sols', () => {
       expect(table, `table en (${String(x)}, ${String(y)})`).toBeLessThan(0.01);
     }
   });
+
+  it('ne calcule pas le sol sous les arbres d’un bois serré', () => {
+    aubrune.look(60, 60, 14);
+    const ground = aubrune.shaded().of((mesh) => mesh.name === 'sol');
+    expect(ground).toBeLessThan(0.3);
+  });
+
+  it('tient le nombre d’écrans calculés, en moyenne des vues', () => {
+    let sum = 0;
+    for (const [x, y, width] of VIEWS) {
+      aubrune.look(x, y, width);
+      sum += aubrune.shaded().total;
+    }
+    expect(sum / VIEWS.length).toBeLessThan(1.7);
+  });
 });

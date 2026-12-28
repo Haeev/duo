@@ -66,6 +66,7 @@ import {
   tileSemis,
   type TreeItem,
 } from './terrain-rendu';
+import { GROUND_ORDER } from '../table';
 import { tileRect } from './tuiles';
 
 export interface TileMaterials {
@@ -1302,6 +1303,7 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
     if (flat !== null) {
       const mesh = new Mesh(view.tracker.track(flat), materials.ground);
       mesh.name = 'sol';
+      mesh.renderOrder = GROUND_ORDER.tiles;
       mesh.receiveShadow = true;
       view.add(mesh);
     }
@@ -1316,6 +1318,7 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
         if (shaped === null) continue;
         const mesh = new Mesh(view.tracker.track(shaped), materials.ground);
         mesh.name = 'sol';
+        mesh.renderOrder = GROUND_ORDER.tiles;
         mesh.receiveShadow = true;
         mesh.userData.ground = true;
         view.add(mesh);
