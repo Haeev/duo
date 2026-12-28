@@ -232,34 +232,42 @@ export class DecorModels implements ModelSource {
     /** Autre chargement à attendre avec les décors (bâtiments des lieux). */
     also: Promise<void> = Promise.resolve(),
   ) {
-    this.ready = Promise.all(
-      decorFiles(manifest).map(async (file) => {
-        const gltf = await load(file);
-        floatAttributes(gltf.scene);
-        for (const node of gltf.scene.children) {
-          const sheet = manifest.models[node.name];
-          if (sheet === undefined) continue;
-          const parts = Object.entries(sheet.nodes ?? {});
-          const merged =
-            manifest.materials === undefined
-              ? null
-              : mergeNamed(
-                  node,
-                  this.prototypes.size,
-                  manifest.materials,
-                  parts.map(([name]) => name),
-                  parts.filter(([, part]) => part.uv === true).map(([name]) => name),
-                );
-          this.prototypes.set(node.name, merged ?? node);
-        }
-      }),
-    )
-      .then(
-        () => undefined,
-        // Un fichier manquant ou abîmé: ses modèles restent en formes provisoires, la partie continue.
-        () => undefined,
-      )
-      .then(() => also);
+    // Les fichiers se chargent ensemble mais se rangent dans l'ordre du manifeste: le numéro de
+    // pièce d'un modèle (contour, teinte d'un buisson) est son rang, le même à chaque lancement et
+    // chez les deux joueurs, quel que soit le fichier arrivé le premier.
+    let turn = Promise.resolve();
+    for (const file of decorFiles(manifest)) {
+      // Un fichier manquant ou abîmé: ses modèles restent en formes provisoires, la partie continue.
+      const loading = load(file).catch(() => null);
+      turn = turn
+        .then(async () => {
+          const gltf = await loading;
+          if (gltf !== null) this.store(gltf);
+        })
+        .catch(() => undefined);
+    }
+    this.ready = turn.then(() => also);
+  }
+
+  private store(gltf: GLTF): void {
+    const { manifest } = this;
+    floatAttributes(gltf.scene);
+    for (const node of gltf.scene.children) {
+      const sheet = manifest.models[node.name];
+      if (sheet === undefined) continue;
+      const parts = Object.entries(sheet.nodes ?? {});
+      const merged =
+        manifest.materials === undefined
+          ? null
+          : mergeNamed(
+              node,
+              this.prototypes.size,
+              manifest.materials,
+              parts.map(([name]) => name),
+              parts.filter(([, part]) => part.uv === true).map(([name]) => name),
+            );
+      this.prototypes.set(node.name, merged ?? node);
+    }
   }
 
   /**
