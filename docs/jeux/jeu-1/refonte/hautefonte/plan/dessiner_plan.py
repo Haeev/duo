@@ -2753,7 +2753,7 @@ COURS_OUVERTES = {
 GEN_PREFIXES = ('reverbere-rue-', 'lanterne-quai-9-', 'ville-', 'arc-')
 # Ressources du dehors (nature.json): ce qu'on fouille ou ramasse, avec sa fiche (donnees/commun/ressources/).
 RESSOURCES = [
-    {'id': 'fouille-ballast-heurtoirs', 'nature': 'fouille', 'x': 216.5, 'y': 304, 'noeud': 'quai-9-e', 'acte': 1,
+    {'id': 'fouille-ballast-heurtoirs', 'nature': 'fouille', 'x': 215.5, 'y': 304.5, 'noeud': 'quai-9-e', 'acte': 1,
      'fiche': 'fouille-ballast',
      'pourquoi': "au bout est du quai 9, au pied des heurtoirs des voies 10 et 11: le ballast déborde sur la dalle et garde ce qui tombe des rames (clou de voie daté, bouton de livrée, jeton de cantine: la fiche du ballast d'Aubrune). Le seul FAIRE du bout du quai, où le plan mesurait le plus grand vide du hall et des quais (39 m)"},
 ]
@@ -2992,10 +2992,10 @@ POSES_DENSITE += [
     ('porteur-sacs', 'sacs-de-farine', 135.5, 334.5, 0, "sacs postaux à charger, avec les bagages des porteurs"),
     ('porteur-caisse-3', 'caisse', 146.5, 333.5, 0, "caisses d'un représentant, à hauteur de la voiture de l'hôtel qui va les charger"),
     ('porteur-tonnelet', 'tonnelet', 147.5, 333.5, 0, "tonnelet d'échantillons du même représentant (en vins)"),
-    ('gateaux-parvis', 'etal-de-tourte', 127.5, 332.5, 0,
+    ('gateaux-parvis', 'etal-de-tourte', 129.5, 332.5, 0,
      "la marchande de tourtes du parvis, contre l'aile est, à droite du porche et hors du flot: on mange en sortant du train"),
-    ('gateaux-cagette', 'caisse-de-legumes', 128.5, 332.5, 0, "les pommes de la marchande du parvis, à côté de son étal"),
-    ('gateaux-ardoise', 'ardoise-de-boutique', 129.5, 332.5, 0, "l'ardoise de la marchande du parvis: la part de tourte et la pomme"),
+    ('gateaux-cagette', 'caisse-de-legumes', 130.5, 332.5, 0, "les pommes de la marchande du parvis, à côté de son étal"),
+    ('gateaux-ardoise', 'ardoise-de-boutique', 131.5, 332.5, 0, "l'ardoise de la marchande du parvis: la part de tourte et la pomme"),
     ('grille-tilleul-parvis', 'grille-d-arbre', 139.5, 341, 0, "grille de fonte au pied du tilleul du parvis: on marche dessus"),
     ('banc-parvis-tilleul', 'banc-de-ville', 141.5, 342, 1, "banc à l'ombre du tilleul du parvis, tourné vers la rue de l'Horloge (est): on y guette sa voiture"),
     ('banc-parvis-fontaine', 'banc-de-ville', 134.5, 343, 1,
@@ -3225,31 +3225,33 @@ POSES_DENSITE += [
 ]
 # Quai 9, devant les objets trouvés: de quoi s'arrêter entre la tour et l'hôtel des Voyageurs (21 m sans rencontre).
 POSES_DENSITE += [
-    ('objets-trouves-banc', 'banc-de-quai', 164.5, 312.5, 0, "banc à trois pas du guichet des objets trouvés, au bord du passage: on y attend que l'on retrouve son parapluie"),
-    ('objets-trouves-liste', 'panneau-d-affichage', 157.5, 311.5, 0, "la liste des objets trouvés de la semaine, à trois pas du guichet, hors de l'ombre du bâtiment: on la lit avant de déranger"),
+    ('objets-trouves-banc', 'banc-de-ville', 164.5, 312.5, 0, "banc à trois pas du guichet des objets trouvés, au bord du passage: on y attend que l'on retrouve son parapluie"),
+    ('quai-9-banc-aile', 'banc-de-ville', 152.5, 312.5, 0, "banc du quai 9 devant l'aile est, à mi-chemin du porche et des objets trouvés: on y pose sa valise"),
+    ('objets-trouves-liste', 'liste-des-objets-trouves', 157.5, 311.5, 0, "la liste des objets trouvés de la semaine, à trois pas du guichet, hors de l'ombre du bâtiment: on la lit avant de déranger"),
 ]
 # La ville la nuit: un feu là où quelqu'un veille, à côté d'un banc ou d'une voiture; le jour, la place est à un autre.
+# Chacun brûle aux heures où quelqu'un le garde (figures-de-nuit.md), pas plus.
 FEUX_DE_NUIT = [
-    ('parvis', 128.5, 332.5, "brasero des porteurs, à la place de l'étal de tourtes: ils attendent les derniers trains devant le porche"),
-    ('marche', 199.5, 383.5, "brasero du veilleur du marché, entre les deux étals bâchés: il garde la marchandise jusqu'à l'aube"),
-    ('cochers', 199.5, 338.5, "brasero des cochers, à côté de l'abreuvoir et de leurs voitures: après le dernier tram, on rentre en fiacre"),
-    ('boulevard-s', 199.5, 434, "brasero du gardien du chantier, à côté du banc et de ses sacs: Belair a peur pour ses planches"),
-    ('compagnie', 85.5, 321.5, "brasero du garde-voie, contre la grille du quai 9 bis, à la place de l'étal du soir: il attend le premier autorail"),
-    ('rempailleur', 52.5, 401.5, "le rempailleur brûle ses chutes de bois dans un brasero, le soir venu, à côté de ses chaises: la rue s'y chauffe"),
-    ('cour-loge', 71.5, 393.5, "brasero de la cour, au bout de la table: on y finit la soirée entre voisins, les fenêtres au-dessus"),
-    ('terminus', 95.5, 420, "brasero des balayeurs de nuit, sur le refuge, entre le candélabre et la colonne: leur pause au milieu du carrefour, hors des roues"),
-    ('cite', 127.5, 439.7, "brasero des cheminots devant la Cité, à deux pas de la porte du dortoir: on s'y réchauffe en rentrant de service"),
-    ('quai-9', 162, 304, "brasero du chef de manœuvre, à côté du banc du quai 9: les wagons se trient la nuit"),
+    ('parvis', 129.5, 332.5, 'feu-des-porteurs', "brasero des porteurs, à la place de l'étal de tourtes: ils attendent les derniers trains devant le porche"),
+    ('marche', 199.5, 383.5, 'feu-de-garde', "brasero du veilleur du marché, entre les deux étals bâchés: il garde la marchandise jusqu'à l'aube"),
+    ('cochers', 199.5, 338.5, 'feu-des-cochers', "brasero des cochers, à côté de l'abreuvoir et de leurs voitures: après le dernier tram, on rentre en fiacre"),
+    ('boulevard-s', 199.5, 434, 'feu-de-garde', "brasero du gardien du chantier, à côté du banc et de ses sacs: Belair a peur pour ses planches"),
+    ('compagnie', 36.5, 321.5, 'feu-de-garde', "brasero du veilleur du siège, à trois pas de la porte: dix étages de dossiers, un seul homme la nuit"),
+    ('rempailleur', 52.5, 401.5, 'feu-du-rempailleur', "le rempailleur brûle ses chutes de bois dans un brasero, le soir venu, à côté de ses chaises: la rue s'y chauffe"),
+    ('cour-loge', 71.5, 393.5, 'feu-de-la-cour', "brasero de la cour, au bout de la table: on y finit la soirée entre voisins, les fenêtres au-dessus"),
+    ('terminus', 98.5, 425.5, 'feu-des-balayeurs', "brasero des balayeurs de nuit, sur le trottoir sud, à côté du passage et hors de son axe: leur pause au carrefour"),
+    ('cite', 127.5, 439.7, 'feu-des-services', "brasero des cheminots devant la Cité, à deux pas de la porte du dortoir: on s'y réchauffe en rentrant de service"),
+    ('quai-9', 162, 304, 'feu-des-services', "brasero du chef de manœuvre, à côté du banc du quai 9: les wagons se trient la nuit"),
 ]
-POSES_DENSITE += [('feu-' + i, 'brasero', x, y, 0, pq, 'veillee') for i, x, y, pq in FEUX_DE_NUIT]
-# Ce qu'une métropole montre encore après 21 h: l'heure éclairée, ses affiches, de quoi manger, et le lait avant l'aube.
+POSES_DENSITE += [('feu-' + i, 'brasero', x, y, 0, pq, quand) for i, x, y, quand, pq in FEUX_DE_NUIT]
+# Ce qu'une métropole montre encore après 21 h: ses affiches éclairées et de quoi manger. Pas d'horloge de rue: les
+# aiguilles du modèle ne tournent pas (relecture PS01).
 POSES_DENSITE += [
-    ('bd-horloge-terminus', 'horloge-sur-pied', 188.5, 424.5, 0, "horloge lumineuse au coin de la rue du Terminus: on y vérifie, de loin, s'il reste une rame (la dernière part à 23 h)"),
-    ('bd-colonne-terminus', 'colonne-d-affiches', 188.5, 426.6, 0, "colonne d'affiches sous l'horloge, qui l'éclaire la nuit: le programme du cabaret se lit à l'heure où l'on y va"),
-    ('lamp-horloge', 'horloge-sur-pied', 127.5, 425.8, 0, "l'horloge sur pied de l'horlogerie du Terminus, à l'angle de la Cité: son enseigne, réglée chaque matin, éclairée la nuit"),
-    ('lamp-tourtes-soir', 'etal-de-tourte', 127.5, 409.2, 0, "la marchande de tourtes du parvis, le soir: à 20 h elle suit les gens dans la rue de la Lampisterie, près du réverbère du tabac, elle remballe à 23 h", 'soir-des-tourtes'),
-    ('bd-laitier', 'charrette-de-livraison', 184.4, 410, 1, "charrette du laitier devant le Buffet, de 3 h à 6 h: le lait arrive avant les premiers voyageurs, le livreur du jour prend ensuite la place", 'tournee-du-lait'),
-    ('dortoir-parvis', 'avis-du-dortoir', 127, 334.3, 0, "l'avis du dortoir à la sortie de la gare, sous le réverbère du porche, donc lisible la nuit: qui débarque sans lit sait où dormir, et que c'est gratuit"),
+    ('bd-candelabre-terminus', 'candelabre', 188.5, 424.5, 0, "candélabre au coin de la rue du Terminus: il éclaire l'angle, le trottoir et la colonne d'affiches"),
+    ('bd-colonne-terminus', 'colonne-d-affiches', 190.5, 424.5, 0, "colonne d'affiches sur la ligne des tilleuls, à deux pas du candélabre: le programme du cabaret se lit à l'heure où l'on y va, le trottoir reste libre"),
+    ('lamp-candelabre-cite', 'candelabre', 125.5, 428.5, 0, "candélabre au bord de la Lampisterie, au sud du passage: l'angle de la Cité et la colonne d'affiches s'éclairent"),
+    ('lamp-tourtes-soir', 'etal-de-tourtes-du-soir', 127.5, 409.5, 3, "la marchande de tourtes du parvis, le soir: à 20 h elle suit les gens rue de la Lampisterie, près du réverbère du tabac; elle se tient au sud de sa table, et remballe à 23 h", 'soir-des-tourtes'),
+    ('dortoir-parvis', 'avis-du-dortoir', 127.5, 333.5, 0, "l'avis du dortoir à la sortie de la gare, à côté du réverbère du porche, donc lisible la nuit: qui débarque sans lit sait où dormir, et que c'est gratuit"),
 ]
 # Présences selon l'heure (dehors/conditions.json): un étal ne reste pas garni quand sa marchande est partie (S39).
 CONDITIONS = {
@@ -3261,18 +3263,28 @@ CONDITIONS = {
                               'when': [{'type': 'time_is', 'from': 405, 'to': 1140}]},
     'quatre-saisons-pliee': {'pourquoi': "à 19 h la marchande a tout rentré: sa charrette reste bâchée jusqu'à la livraison des Halles, à 6 h 45",
                              'when': [{'type': 'time_is', 'from': 1140, 'to': 405}]},
-    'veillee': {'pourquoi': "on allume les feux de rue à 20 h, quand les étals sont rentrés, et on les éteint à 5 h",
-                'when': [{'type': 'time_is', 'from': 1200, 'to': 300}]},
+    'feu-de-garde': {'pourquoi': "les feux de garde (marché, chantier, siège) brûlent toute la nuit, de 20 h à 5 h: quelqu'un y veille",
+        'when': [{'type': 'time_is', 'from': 1200, 'to': 300}]},
+    'feu-des-porteurs': {'pourquoi': "les porteurs se chauffent de 20 h à 23 h 30, jusqu'aux derniers voyageurs",
+        'when': [{'type': 'time_is', 'from': 1200, 'to': 1410}]},
+    'feu-des-cochers': {'pourquoi': "les cochers attendent de 21 h à 3 h ceux qui n'ont plus de tram",
+        'when': [{'type': 'time_is', 'from': 1260, 'to': 180}]},
+    'feu-du-rempailleur': {'pourquoi': "le rempailleur brûle ses chutes de 20 h à 22 h 30, puis va se coucher",
+        'when': [{'type': 'time_is', 'from': 1200, 'to': 1350}]},
+    'feu-de-la-cour': {'pourquoi': "la cour veille de 20 h à 23 h",
+        'when': [{'type': 'time_is', 'from': 1200, 'to': 1380}]},
+    'feu-des-balayeurs': {'pourquoi': "les balayeurs passent de 23 h à 5 h, quand la rue est vide",
+        'when': [{'type': 'time_is', 'from': 1380, 'to': 300}]},
+    'feu-des-services': {'pourquoi': "les services de nuit se relaient au feu de 21 h à 5 h (Cité, quai 9)",
+        'when': [{'type': 'time_is', 'from': 1260, 'to': 300}]},
     'soir-des-tourtes': {'pourquoi': "la marchande de tourtes quitte le parvis à 19 h et vend rue de la Lampisterie de 20 h à 23 h",
                          'when': [{'type': 'time_is', 'from': 1200, 'to': 1380}]},
-    'tournee-du-lait': {'pourquoi': "le laitier livre de 3 h à 6 h, avant l'ouverture du Buffet",
-                        'when': [{'type': 'time_is', 'from': 180, 'to': 360}]},
     'jour-des-pigeons': {'pourquoi': "les pigeons se posent de 6 h 30 à 20 h; la nuit ils dorment sous le viaduc",
                          'when': [{'type': 'time_is', 'from': 390, 'to': 1200}]},
-    'livraisons': {'pourquoi': "on livre de 6 h à 19 h; la nuit, les charrettes sont remisées et la rue se vide",
-                   'when': [{'type': 'time_is', 'from': 360, 'to': 1140}]},
-    'etal-du-soir': {'pourquoi': "l'étal des invendus s'installe à 14 h et remballe à 19 h: il couvre la sortie des bureaux, sur le chemin de ceux qui ne passent pas par la place",
-                     'when': [{'type': 'time_is', 'from': 840, 'to': 1140}]},
+    'livraisons': {'pourquoi': "on livre de 6 h à 19 h, sauf le dimanche; la nuit, les charrettes sont remisées et la rue se vide",
+                   'when': [{'type': 'time_is', 'from': 360, 'to': 1140}, {'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']}]},
+    'etal-du-soir': {'pourquoi': "l'étal des invendus s'installe à 14 h et remballe à 19 h, du lundi au vendredi: il couvre la sortie des bureaux, sur le chemin de ceux qui ne passent pas par la place",
+                     'when': [{'type': 'time_is', 'from': 840, 'to': 1140}, {'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday']}]},
     'boutiques-ouvertes': {'pourquoi': "ce qu'un commerçant sort sur le trottoir, il le rentre: de 8 h à 19 h",
                            'when': [{'type': 'time_is', 'from': 480, 'to': 1140}]},
 }

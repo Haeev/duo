@@ -41,8 +41,10 @@ interface Boite {
 const EPSILON = 1e-6;
 /** Pas auquel une caisse avance sur sa voie (m). */
 const PAS = 0.25;
-/** Distance d'un butoir au bout de sa voie, et d'un portail à l'axe de la sienne (m). */
+/** Ce qu'une voie garde libre au-delà de son bout, où se tient un butoir; écart d'un portail à l'axe (m). */
 const BOUT = 1.5;
+/** Autour d'un bout, la portion de clôture qui le ferme: la largeur d'un train et la garde (m). */
+const DEMI_CLOTURE = 2.2;
 const AXE = 0.1;
 /** Un module de lisière tient au milieu de sa case: demi-épaisseur de ses piliers (m). */
 const DEMI_PILIER = 0.25;
@@ -75,6 +77,46 @@ function pointA(pts: readonly Point[], s: number): Point {
     reste -= d;
   }
   return pts[0] ?? [0, 0];
+}
+
+/** Les vrais bouts d'une voie: un point qu'une autre voie touche (tunnel compris) se franchit. */
+function boutsDe(voie: Voie, toutes: readonly Voie[]): Point[] {
+  const ends = [voie.pts[0], voie.pts.at(-1)].filter((p) => p !== undefined);
+  return ends.filter(
+    (p) =>
+      !toutes.some(
+        (autre) =>
+          autre !== voie &&
+          autre.pts.some((q, i) => {
+            const a = autre.pts[i - 1] ?? q;
+            const [dx, dy] = [q[0] - a[0], q[1] - a[1]];
+            const d2 = dx * dx + dy * dy;
+            const s =
+              d2 === 0
+                ? 0
+                : Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / d2));
+            return Math.hypot(a[0] + dx * s - p[0], a[1] + dy * s - p[1]) <= AXE;
+          }),
+      ),
+  );
+}
+
+/** La garde au-delà d'un bout: une rame qui s'arrête trop loin ne doit rien y trouver qu'un butoir. */
+function garde(voie: Voie, bout: Point, regles: ReglesVoies): Pose | null {
+  const caisse = voie.noyee === true ? regles.caisses.tram : regles.caisses.train;
+  const voisin = bout === voie.pts[0] ? voie.pts[1] : voie.pts.at(-2);
+  if (voisin === undefined) return null;
+  const d = Math.hypot(bout[0] - voisin[0], bout[1] - voisin[1]);
+  if (d === 0) return null;
+  const [ux, uy] = [(bout[0] - voisin[0]) / d, (bout[1] - voisin[1]) / d];
+  return {
+    x: bout[0] + (ux * BOUT) / 2,
+    y: bout[1] + (uy * BOUT) / 2,
+    ux,
+    uy,
+    demiLong: BOUT / 2,
+    demiLarge: caisse.largeur / 2 + caisse.marge,
+  };
 }
 
 /**
@@ -139,36 +181,50 @@ function morsure(p: Pose, b: Boite): number {
 function emprises(
   src: PlanSource,
   regles: ReglesVoies,
-): { readonly voie: Voie; readonly mord: (b: Boite) => number }[] {
+): {
+  readonly voie: Voie;
+  readonly bouts: readonly Point[];
+  /** Ce que la caisse balaie en roulant; `mord` y ajoute la garde au-delà des bouts. */
+  readonly survole: (b: Boite) => number;
+  readonly mord: (b: Boite) => number;
+}[] {
   return src.eauRail.rails
     .filter((voie) => voie.tunnel !== true)
     .map((voie) => {
+      const bouts = boutsDe(voie, src.eauRail.rails);
       const poses = balayage(voie, regles);
-      const portee = Math.max(0, ...poses.map((p) => p.demiLong + p.demiLarge));
+      const portee = Math.max(0, ...poses.map((p) => p.demiLong + p.demiLarge)) + BOUT;
       const xs = voie.pts.map((p) => p[0]);
       const ys = voie.pts.map((p) => p[1]);
       const [x0, x1] = [Math.min(...xs) - portee, Math.max(...xs) + portee];
       const [y0, y1] = [Math.min(...ys) - portee, Math.max(...ys) + portee];
-      const mord = (b: Boite): number => {
-        if (b.x + b.demiX < x0 || b.x - b.demiX > x1 || b.y + b.demiY < y0 || b.y - b.demiY > y1)
-          return 0;
-        let pire = 0;
-        for (const p of poses) pire = Math.max(pire, morsure(p, b));
-        return pire;
-      };
-      return { voie, mord };
+      const gardes = bouts.map((p) => garde(voie, p, regles)).filter((p) => p !== null);
+      const mordent =
+        (caisses: readonly Pose[]) =>
+        (b: Boite): number => {
+          if (b.x + b.demiX < x0 || b.x - b.demiX > x1 || b.y + b.demiY < y0 || b.y - b.demiY > y1)
+            return 0;
+          let pire = 0;
+          for (const p of caisses) pire = Math.max(pire, morsure(p, b));
+          return pire;
+        };
+      return { voie, bouts, survole: mordent(poses), mord: mordent([...poses, ...gardes]) };
     });
 }
 
 /** Ce type de meuble, posé ici et dans ce sens, est-il à sa place sur cette voie ? */
-function aSaPlace(regle: PlaceSurVoie | undefined, voie: Voie, b: Boite): boolean {
+function aSaPlace(
+  regle: PlaceSurVoie | undefined,
+  voie: Voie,
+  bouts: readonly Point[],
+  b: Boite,
+): boolean {
   if (regle === undefined) return false;
   if (regle.place === 'voie') return regle.voies.includes(voie.id);
-  if (regle.place === 'bout')
-    return [voie.pts[0], voie.pts.at(-1)].some(
-      (p) => p !== undefined && Math.hypot(p[0] - b.x, p[1] - b.y) <= BOUT,
-    );
-  // En travers: centré sur l'axe, le grand côté d'équerre à la voie.
+  // Un butoir ferme un bout, un portail s'ouvre n'importe où: tous deux le grand côté d'équerre à la voie.
+  const auBout = regle.place === 'bout';
+  if (auBout && !bouts.some((p) => Math.hypot(p[0] - b.x, p[1] - b.y) <= BOUT)) return false;
+  const depasse = auBout ? BOUT : b.demiX + b.demiY;
   return voie.pts.some((q, i) => {
     const a = voie.pts[i - 1];
     if (a === undefined) return false;
@@ -178,7 +234,7 @@ function aSaPlace(regle: PlaceSurVoie | undefined, voie: Voie, b: Boite): boolea
     const long = (b.x - a[0]) * ux + (b.y - a[1]) * uy;
     const ecart = Math.abs((b.y - a[1]) * ux - (b.x - a[0]) * uy);
     const equerre = b.demiX > b.demiY ? Math.abs(uy) : Math.abs(ux);
-    return ecart <= AXE && equerre > 0.99 && long >= -b.demiY - b.demiX && long <= d + b.demiX;
+    return ecart <= AXE && equerre > 0.99 && long >= -depasse && long <= d + depasse;
   });
 }
 
@@ -207,10 +263,10 @@ export function fautesVoies(
   ];
   for (const pose of poses) {
     const b = boite(pose.type, pose.x, pose.y, pose.rotation);
-    for (const { voie, mord } of voies) {
+    for (const { voie, bouts, mord } of voies) {
       const creux = mord(b);
       const regle = pose.type === null ? undefined : regles.permis.get(pose.type);
-      if (creux <= EPSILON || aSaPlace(regle, voie, b)) continue;
+      if (creux <= EPSILON || aSaPlace(regle, voie, bouts, b)) continue;
       if (regles.objets.get(pose.id) === voie.id) continue;
       fautes.push(
         `dehors/${pose.dans}.json: « ${pose.id} » (${fr(pose.x)}; ${fr(pose.y)}) est sur l'emprise de la voie « ${voie.id} »: ce qui y roule mord de ${fr(creux)} m dessus${regle === undefined ? '' : ' (admis sur une voie, mais pas à cette place)'}`,
@@ -227,7 +283,7 @@ export function fautesVoies(
         );
   }
   // Une rame ne survole pas un trottoir: la dernière parcelle qui couvre une case décide de son sol.
-  for (const { voie, mord } of voies) {
+  for (const { voie, survole } of voies) {
     if (voie.noyee !== true) continue;
     const mordues: string[] = [];
     const xs = voie.pts.map((p) => p[0]);
@@ -238,7 +294,10 @@ export function fautesVoies(
         const sol = src.sols.parcelles.findLast(
           ({ rect: [rx, ry, rw, rh] }) => cx >= rx && cx < rx + rw && cy >= ry && cy < ry + rh,
         );
-        if (sol?.nature === 'trottoir' && mord({ x: cx, y: cy, demiX: 0.5, demiY: 0.5 }) > EPSILON)
+        if (
+          sol?.nature === 'trottoir' &&
+          survole({ x: cx, y: cy, demiX: 0.5, demiY: 0.5 }) > EPSILON
+        )
           mordues.push(`(${String(x)}; ${String(y)})`);
       }
     if (mordues.length > 0)
@@ -268,18 +327,13 @@ export function fautesCarteVoies(
     const siennes = src.chemins.aretes.filter((e) => e.verrou?.toLowerCase() === id.toLowerCase());
     return siennes.length > 0 && siennes.every((e) => e.classe === 'voie');
   };
-  for (const { voie, mord } of emprises(src, regles)) {
+  for (const { voie, bouts, mord } of emprises(src, regles)) {
     const mordues: string[] = [];
     for (const [i, sol] of carte.sols.entries()) {
       if (sol?.startsWith('lisiere-') !== true) continue;
       const [x, y] = [i % carte.largeur, Math.floor(i / carte.largeur)];
       // Au bout d'une voie, la clôture la ferme, comme un butoir: rien n'y roule plus loin.
-      if (
-        [voie.pts[0], voie.pts.at(-1)].some(
-          (p) => p !== undefined && Math.hypot(p[0] - x - 0.5, p[1] - y - 0.5) <= BOUT,
-        )
-      )
-        continue;
+      if (bouts.some((p) => Math.hypot(p[0] - x - 0.5, p[1] - y - 0.5) <= DEMI_CLOTURE)) continue;
       if (mord({ x: x + 0.5, y: y + 0.5, demiX: DEMI_PILIER, demiY: DEMI_PILIER }) > EPSILON)
         mordues.push(`(${String(x)}; ${String(y)})`);
     }

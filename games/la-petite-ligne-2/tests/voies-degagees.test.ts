@@ -35,7 +35,7 @@ describe('voies dégagées', () => {
     }).not.toThrow();
   });
 
-  it('une caisse sur la Ceinture est refusée, avec sa voie et la distance à tenir', () => {
+  it('une caisse sur la Ceinture est refusée, avec sa voie et de combien la rame mord', () => {
     const [faute, ...reste] = fautes(avec('caisse', 206.5, 470.5));
     expect(reste).toEqual([]);
     expect(faute).toMatch(/essai-voie.*tram-ceinture-sud.*mord de 1,3 m/);
@@ -69,6 +69,10 @@ describe('voies dégagées', () => {
     );
     expect(fautes(avec('butoir-de-voie', 62, 284)).join()).toMatch(/voie-9 .*pas à cette place/);
     expect(fautes(avec('butoir-de-voie', 202, 363))).toEqual([]);
+    // Tourné le long de la voie, il ne ferme rien; où la Ceinture se poursuit, il n'y a pas de bout.
+    expect(fautes(avec('butoir-de-voie', 202, 363, 1)).join()).toMatch(/tram-rapide.*pas à cette/);
+    for (const y of [446.2, 447.5, 448.8])
+      expect(fautes(avec('butoir-de-voie', 206, y)).join(), String(y)).toMatch(/tram-ceinture/);
     const portail = (edit: object): PlanSource => ({
       ...plan,
       mobilier: {
@@ -80,6 +84,13 @@ describe('voies dégagées', () => {
     });
     expect(fautes(portail({ rotation: 1 })).join()).toMatch(/ville-portail-tram/);
     expect(fautes(portail({ x: 206.5 })).join()).toMatch(/ville-portail-tram/);
+  });
+
+  it('au-delà du bout d’une voie, un mètre et demi reste libre; en ligne droite, la largeur du train', () => {
+    expect(fautes(avec('caisse', 202, 363.2)).join()).toMatch(/essai-voie.*tram-rapide/);
+    expect(fautes(avec('caisse', 202, 364.7))).toEqual([]);
+    expect(fautes(avec('caisse', 160, 301.9)).join()).toMatch(/essai-voie.*voie-9 /);
+    expect(fautes(avec('caisse', 160, 302.1))).toEqual([]);
   });
 
   it('un bâtiment et une ressource sur une voie sont refusés comme un meuble', () => {

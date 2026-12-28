@@ -12,14 +12,14 @@ Vrai rendu du jeu par l'Atelier. `avant-apres-*`: 22 m de large, à 12 h 15, 8 h
 | `portail-du-tram` | (206; 448), en haut à gauche l'avant (la Ceinture passait au travers d'une grille), puis l'après à 12 h 15, 8 h 15, 22 h 30 et deux vues libres: vantaux calés ouverts, 3,3 m pour une rame de 2,3 m |
 | `reprise-boulevard-terrasse` | reprise du soir, à 12 h 15, 22 h 30 et 23 h 30: arrêt, terrasse (éclairée toute la nuit, vide après 23 h), passage piéton à y 379,4 et marché revenu à sa place, bout nord du boulevard, angle de l'Horloge, Buffet, rue des Aiguilleurs, loge. Les planches `avant-apres-*` montrent encore le premier étal 10 m plus au nord |
 | `livraisons-cireur-etal` | à 12 h 15: charrettes du livreur (carrefour, Buffet, Aiguilleurs) et poste du cireur; à 15 h 30: étal du soir, rue de la Compagnie; îlots du dépôt reculés pour la courbe du tram, de jour, à 22 h 30 et du dessus |
-| `cinquieme-avant-apres` | S19: style administration, numéros 501 à 511, plan de l'étage contre le mur est |
+| `cinquieme-avant-apres` | S19: style administration, numéros 501 à 511, plan de l'étage (alors contre le mur est; depuis, au mur nord, face au palier) |
 | `dortoir` | S07: 14 rue de la Lampisterie, quatre lits, à midi, 8 h 15 et 22 h 30, et sa porte dans la rue |
 | `releve-six-points-avant-apres` | relecture de 21 h 25, à gauche 7c723454, à droite l'après: portail de jour et à 22 h 30 (2 m de trottoir à l'est), terrasse à 22 h 30, chantier derrière la palissade ouest, traverses du dépôt remontées hors du passage piéton, place sans pigeons la nuit |
 | `releve-monde-avant-apres` | arche (piles pleines, roue de la Compagnie à la place du cadran figé), étal de la marchande à 15 h (alors bâché dès 14 h; depuis, garni jusqu'à 19 h), marché du terre-plein à 22 h 30 (tonneau et caisses rentrés) |
 | `releve-dortoir-plan` | le panneau du dortoir au nord de la porte du 14 (en haut), et le plan du cinquième revenu face au palier |
 | `chantier-ouest` | le chantier Belair derrière la palissade ouest, vu du quai 9 bis (en haut à gauche: caché par le siège), de la rue de la Compagnie (deux vues) et de la rue du Terminus |
-| `feux-de-nuit` | à 22 h 30, les dix braseros de la ville (allumés de 20 h à 5 h): parvis, marché, cochers, chantier du boulevard, garde-voie, rempailleur, cour de la loge, refuge du Terminus, Cité, quai 9; puis le quai 9 de jour (banc et liste des objets trouvés) et l'étal de la marchande encore garni à 18 h 30 |
-| `nuit-metropole` | l'avis du dortoir à la sortie de la gare, de jour et à 22 h 30; à 22 h 30, horloges lumineuses et colonnes d'affiches (boulevard, angle de la Cité); étal de tourtes du soir à 21 h; laitier à 4 h |
+| `feux-de-nuit` | à 22 h 30, les dix braseros de la ville (avant relecture: depuis, chacun a ses heures, celui du Terminus est sur le trottoir, celui de la Compagnie devant le siège): parvis, marché, cochers, chantier du boulevard, garde-voie, rempailleur, cour de la loge, refuge du Terminus, Cité, quai 9; puis le quai 9 de jour (banc et liste des objets trouvés) et l'étal de la marchande encore garni à 18 h 30 |
+| `nuit-metropole` | parvis de jour et à 22 h 15 (étal de tourtes ou feu des porteurs, avis du dortoir à côté du réverbère); à 22 h 30, candélabre et colonne d'affiches au coin du boulevard, angle de la Cité; étal de tourtes du soir à 21 h; feu des balayeurs à 23 h 30, hors du passage; feu du veilleur du siège; quai 9 de jour (bancs, liste des objets trouvés) |
 
 À voir encore:
 
