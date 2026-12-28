@@ -67,10 +67,10 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 | Étoiles | Clients | Tables | Tickets par minute | Servis (moyenne, pire) | Pourboires (moins, moyenne, plus) | Plus long temps mort (salle, cuisine) |
 | ------- | ------- | ------ | ------------------ | ---------------------- | --------------------------------- | ------------------------------------- |
 | 1       | 8       | 3      | 1,9                | 100 %, 100 %           | 5,15 €, 5,52 €, 5,95 €            | 8 s, 0 s                              |
-| 2       | 14      | 4      | 3,4                | 98 %, 86 %             | 6,05 €, 8,07 €, 8,85 €            | 0 s, 0 s                              |
-| 3       | 20      | 5      | 4,8                | 92 %, 75 %             | 8,55 €, 10,58 €, 13,05 €          | 0 s, 0 s                              |
-| 4       | 24      | 5      | 5,8                | 89 %, 75 %             | 10,85 €, 12,65 €, 14,50 €         | 0 s, 0 s                              |
-| 5       | 24      | 5      | 5,8                | 88 %, 67 %             | 9,30 €, 12,17 €, 14,40 €          | 0 s, 2 s                              |
+| 2       | 14      | 4      | 3,4                | 98 %, 86 %             | 6,05 €, 8,08 €, 8,85 €            | 0 s, 0 s                              |
+| 3       | 20      | 5      | 4,8                | 93 %, 70 %             | 8,50 €, 10,77 €, 13,15 €          | 0 s, 0 s                              |
+| 4       | 24      | 5      | 5,8                | 90 %, 79 %             | 10,85 €, 12,89 €, 15,05 €         | 0 s, 2 s                              |
+| 5       | 24      | 5      | 5,8                | 89 %, 75 %             | 9,75 €, 12,46 €, 14,40 €          | 0 s, 2 s                              |
 
 - À une étoile, le duo du tutoriel (5 graines) sert aussi tout le monde, pour 3,90 € à 4,55 €.
 - Cinq étoiles: 26 services sur 28 servent au moins 80 % des clients (25 à quatre étoiles); les perdus sont les clients difficiles (pressé, critique, dame au chapeau). Le critique repart content plus d'une fois sur deux.

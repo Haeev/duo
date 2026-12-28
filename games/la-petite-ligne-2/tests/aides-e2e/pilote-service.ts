@@ -23,9 +23,12 @@ const PILOT = {
   nudge: 70,
   /** Temps de lire et de se décider entre deux gestes (ms). */
   think: 250,
-  /** Durée d'un appui, et attente de sa réponse (ms). */
+  /**
+   * Durée d'un appui, et attente de sa réponse (ms). En rendu logiciel (sept images par seconde),
+   * l'appui de l'invité met près d'une seconde à revenir de l'hôte: plus court, on appuyait deux fois.
+   */
   press: 180,
-  answer: 900,
+  answer: 2_000,
 } as const;
 
 /** Le contenu du jeu, lieu monté compris: ce que lisent les robots. */
@@ -77,6 +80,20 @@ export async function playServiceByKeys(
       held = keys;
       if (up.length + down.length > 0) await changeKeys(side, up, down);
     };
+    // Un appui entre deux images longues se perd: tenu, puis on attend que l'hôte réponde.
+    const act = async (code: string, name: string, state: ReadonlyService): Promise<void> => {
+      const before = signature(state, player);
+      await side.press(code, PILOT.press);
+      const until = Date.now() + PILOT.answer;
+      let answered = false;
+      while (!answered && Date.now() < until) {
+        const now = await look();
+        const after = now === null ? null : serviceOf(now);
+        answered = after === null || signature(after.state, player) !== before;
+      }
+      if (answered) done[player].push(name);
+      else missed[player] += 1;
+    };
     let goal = '';
     let path: { x: number; y: number }[] = [];
     await side.game().evaluate(() => {
@@ -101,8 +118,7 @@ export async function playServiceByKeys(
       if (state.posts[player] === 'salle' && carry?.what === 'plate')
         if (robots.heard(sim, carry.ticket) === null) {
           await hold([]);
-          await side.press('KeyX');
-          done[player].push('drop');
+          await act('KeyX', 'drop', state);
           continue;
         }
       const wanted = robots.choose(sim, player);
@@ -129,18 +145,7 @@ export async function playServiceByKeys(
           await side.page.waitForTimeout(150);
           continue;
         }
-        // Un appui entre deux images longues se perd: tenu, puis on attend que l'hôte réponde.
-        const before = signature(state, player);
-        await side.press('Space', PILOT.press);
-        const until = Date.now() + PILOT.answer;
-        let answered = false;
-        while (!answered && Date.now() < until) {
-          const now = await look();
-          const after = now === null ? null : serviceOf(now);
-          answered = after === null || signature(after.state, player) !== before;
-        }
-        if (answered) done[player].push(wanted.offer);
-        else missed[player] += 1;
+        await act('Space', wanted.offer, state);
         goal = '';
         await side.page.waitForTimeout(PILOT.think);
         continue;
