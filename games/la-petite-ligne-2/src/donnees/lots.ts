@@ -1,0 +1,23 @@
+/** Les lots des lieux (ADR 0029): quels lieux en ont, et comment lire leurs fiches. */
+import lots from 'virtual:lots/lieux';
+
+const PREFIX = '/donnees/';
+
+/** Chemins depuis la racine du paquet, ramenés à `donnees/`. */
+export function dataTable(
+  files: Readonly<Record<string, unknown>>,
+): Readonly<Record<string, unknown>> {
+  return Object.fromEntries(
+    Object.entries(files).map(([path, value]) => [path.slice(PREFIX.length), value]),
+  );
+}
+
+/** Les lieux dont le contenu n'est pas au démarrage. */
+export const lotPlaces: ReadonlySet<string> = new Set(Object.keys(lots));
+
+/** Les fiches du lot d'un lieu, par chemin relatif à `donnees/`. */
+export async function placeFiles(place: string): Promise<Readonly<Record<string, unknown>>> {
+  const lot = lots[place];
+  if (lot === undefined) throw new Error(`lieu sans lot: ${place}`);
+  return dataTable(await lot.files());
+}

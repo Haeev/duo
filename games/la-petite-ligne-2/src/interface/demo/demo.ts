@@ -11,7 +11,7 @@
  * Les onglets lisent un état factice (`carnet/fictif.ts`) et le vrai plan d'Aubrune.
  */
 import { loadContent } from '../../donnees/charger';
-import { DATA_FILES } from '../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../donnees/fichiers-outils';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { WorldState } from '../../etat/monde';
 import type { Aim } from '../../simulation/briques/types';
@@ -34,7 +34,7 @@ if (new URLSearchParams(location.search).get('interface') !== 'ancien')
 // Portraits dessinés: lot à part, attendu avant toute interface (comme `main.ts`).
 await loadPortraits();
 
-const content = loadContent({ ...DATA_FILES, ...histoireFiles() });
+const content = loadContent({ ...ALL_DATA_FILES, ...histoireFiles() });
 const world: WorldState = createWorld(content, 7, [
   { id: 'a', name: 'Camille' },
   { id: 'b', name: 'Sacha' },

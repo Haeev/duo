@@ -12,7 +12,7 @@
  * `qualite` (`high` par défaut), `echelle` (netteté du rendu encré, 1 par défaut).
  */
 import { type Content, loadContent, type PlaceContent } from '../donnees/charger';
-import { DATA_FILES } from '../donnees/fichiers';
+import { ALL_DATA_FILES } from '../donnees/fichiers-outils';
 import { floorExtent } from '../rendu/cadrage';
 import { INK_SETTINGS } from '../rendu/encre/reglages';
 import { createRenderer, gameDecorModels, type GameRenderer } from '../rendu/index';
@@ -187,7 +187,7 @@ function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 // ---------------------------------------------------------------------------------------------
 // État de la page
 
-const base: Readonly<Files> = DATA_FILES;
+const base: Readonly<Files> = ALL_DATA_FILES;
 let files: Files = { ...base };
 /** Les données du dépôt, telles que la page les a chargées: « avant » de `comparer`. */
 const baseContent: Content = loadContent(base);

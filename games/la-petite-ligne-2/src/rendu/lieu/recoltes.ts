@@ -409,7 +409,8 @@ export function markerVolumes(
   return out;
 }
 
-const groundModels = new WeakMap<Content, Map<string, string | null>>();
+/** Par table de meubles: un lieu qui arrive (ADR 0029) la remplace, et le calcul se refait. */
+const groundModels = new WeakMap<Content['props'], Map<string, string | null>>();
 
 /**
  * Le modèle d'un objet posé au sol: celui du meuble qu'on récolte pour l'avoir, quand ce meuble
@@ -422,7 +423,7 @@ export function groundModelOf(
   settings: HarvestLookSettings = HARVEST_LOOK,
   manifest: DecorManifest = DECOR_MANIFEST,
 ): string | null {
-  let table = groundModels.get(content);
+  let table = groundModels.get(content.props);
   if (table === undefined) {
     table = new Map();
     const byResource = new Map<string, string>();
@@ -437,7 +438,7 @@ export function groundModelOf(
       if (resource.after !== settings.gone || only === undefined || model === undefined) continue;
       if (!table.has(only)) table.set(only, model);
     }
-    groundModels.set(content, table);
+    groundModels.set(content.props, table);
   }
   return table.get(item) ?? null;
 }

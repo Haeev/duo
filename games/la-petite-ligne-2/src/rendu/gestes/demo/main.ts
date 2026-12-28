@@ -8,7 +8,7 @@
  */
 import { SEASONS } from '../../../donnees/schemas/prise';
 import { loadContent } from '../../../donnees/charger';
-import { DATA_FILES } from '../../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../donnees/fichiers-outils';
 import type { WorldState } from '../../../etat/monde';
 import type { GameView } from '../../../session';
 import type { GameEvent } from '../../../simulation/noyau/evenements';
@@ -81,7 +81,7 @@ const params = new URLSearchParams(window.location.search);
 const scenario = SCENARIOS[params.get('scene') ?? 'arbre'] ?? SCENARIOS.arbre;
 if (scenario === undefined) throw new Error('scène inconnue');
 
-const content = loadContent(DATA_FILES);
+const content = loadContent(ALL_DATA_FILES);
 const world: WorldState = createWorld(content, 7, [
   { id: 'essai-a', name: 'Joueur 1' },
   { id: 'essai-b', name: 'Joueur 2' },

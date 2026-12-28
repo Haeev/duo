@@ -8,8 +8,10 @@
  * L'histoire peut aussi faire partir les deux joueurs (effet `travel_to`, `takeDeparture`).
  */
 import type { Content } from '../../donnees/charger';
+import { placeCard } from '../../donnees/lieux';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { TripArrival } from '../../donnees/schemas/trajet';
+import type { ReadonlyWorld } from '../../etat/monde';
 import { wakeUp } from '../besoins/soins';
 import { endTalk } from '../briques/parler';
 import { postureOf, standUp } from '../briques/postures';
@@ -37,10 +39,28 @@ export function onPlatform(look: Look, player: PlayerIndex): boolean {
   return Math.hypot(x - at.x, y - at.y) <= platformRadius;
 }
 
-/** Le lieu existe-t-il dans le jeu ? Un lieu fermé (`open: false`) est chargé mais reste inatteignable. */
+/** Le lieu existe-t-il dans le jeu ? Un lieu fermé (`open: false`) est connu mais inatteignable. */
 export function placeIsOpen(content: Content, id: string): boolean {
-  const place = content.places[id];
-  return place !== undefined && place.def.open !== false;
+  const card = placeCard(content, id);
+  return card !== undefined && card.open !== false;
+}
+
+/**
+ * Les lieux où la partie s'apprête à aller: monter à bord, départ demandé par l'histoire, scène en
+ * cours ou en file qui en demande un. Chaque machine charge leurs lots d'avance (ADR 0029); si un
+ * lieu n'est pas encore là au moment du départ, le départ l'attend. Un lieu fermé n'y est jamais.
+ */
+export function foreseenPlaces(content: Content, world: ReadonlyWorld): string[] {
+  const { travel, story, place } = world.common;
+  const to: string[] = [];
+  if (travel !== null) to.push(travel.to);
+  if (story?.departure !== undefined) to.push(story.departure.to);
+  const scenes = content.places[place]?.scenes;
+  for (const id of [story?.scene?.id, ...(story?.queue ?? [])])
+    for (const beat of (id === undefined ? undefined : scenes?.[id]?.beats) ?? [])
+      if (beat.do === 'effects')
+        for (const effect of beat.effects) if (effect.type === 'travel_to') to.push(effect.place);
+  return to.filter((id) => placeIsOpen(content, id));
 }
 
 /**
@@ -142,10 +162,13 @@ function takeDeparture(sim: SimContext): void {
   }
   const from = Math.max(departure.since, heldUntil.get(world) ?? 0);
   if ((world.tick - from) / SIM_HZ < STORY.departureDelaySeconds) return;
+  const open = placeIsOpen(sim.content, departure.to);
+  // Les lots du lieu arrivent encore: le départ les attend, il ne se perd pas.
+  if (open && sim.content.places[departure.to] === undefined) return;
   delete story.departure;
   heldUntil.delete(world);
   sim.touch('common');
-  if (placeIsOpen(sim.content, departure.to)) {
+  if (open) {
     depart(sim, departure.to, departure.arrival);
     return;
   }
@@ -287,6 +310,8 @@ export const travelSystem: GameSystem = {
         if (!travel.boarded[player]) continue;
         if (Math.hypot(input.moveX, input.moveY) >= CORE_TUNING.moveDeadzone) unboard(sim, player);
       }
+      // Les deux sont à bord et attendaient les lots du lieu: on part dès qu'il est là.
+      if (travel.boarded[0] && travel.boarded[1]) depart(sim, travel.to);
       return;
     }
     const elapsed = (world.tick - (travel.since ?? world.tick)) / SIM_HZ;
