@@ -35,7 +35,6 @@ export const ARCHIVE_TEXTS = {
     ready: '{nom} attend ton détail',
     confirm: '{nom} attend ta réponse: {touche}',
     word: '{nom} attend ton mot',
-    theirWord: '{nom} choisit le mot',
   },
   mine: {
     ready: 'Ton choix est posé. {nom} doit valider le sien.',

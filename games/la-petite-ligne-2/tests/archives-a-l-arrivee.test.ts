@@ -8,6 +8,7 @@ import { PAQUET } from '../outils/lieu/source';
 import { readLots } from '../outils/lots-lieux';
 import { loadContent, type Content } from '../src/donnees/charger';
 import { createPlaceLoader, type PlaceLoader } from '../src/donnees/lieux-a-la-demande';
+import { hasBoard } from '../src/interface/carnet/enquete';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { storyOf } from '../src/simulation/quetes/faits';
 import { archivesAt, boardPages, isCaseClosed } from '../src/simulation/rapprochements/lecture';
@@ -15,6 +16,7 @@ import { remember } from '../src/simulation/regles/memoire';
 import { newSim } from './aides';
 import { HAUTEFONTE, hautefonteFiles } from './aides-hautefonte';
 import { act, contextOf, wait } from './aides-l3';
+import { createBench, FAST } from './aides-machine-lente';
 import { CASE, caseDef, DESK_503, DESK_511, sitAt, solve, stateOf } from './aides-rapprochements';
 
 type Files = Record<string, unknown>;
@@ -108,6 +110,15 @@ describe('archives et lots de lieu', () => {
     travel(sim, 'aubrune');
     // Le Tableau suit le duo: il se lit aussi ailleurs.
     expect(boardPages(sim).map((p) => [p.id, p.threads.length])).toEqual([[CASE, 2]]);
+    // L'invité ne reçoit que le lieu courant: son carnet montre pourtant le même dossier.
+    const bench = createBench(sim, content, FAST, 5);
+    bench.run(1500);
+    const world = bench.guest.world();
+    if (world === null) throw new Error('invité sans état');
+    expect(Object.keys(world.places)).toEqual(['aubrune']);
+    expect(hasBoard(content, world)).toBe(true);
+    expect(boardPages({ content, world })).toEqual(boardPages(sim));
+    bench.dispose();
     await places.load([HAUTEFONTE]);
     travel(sim, HAUTEFONTE);
     expect(read).toEqual([HAUTEFONTE]);
