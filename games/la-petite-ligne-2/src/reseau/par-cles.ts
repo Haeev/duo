@@ -220,6 +220,17 @@ export function createKeyedAssembler<TSchema extends v.GenericSchema>(
   let staging: Doc | null = null;
   let stagingRev = -1;
   let nextPart = 0;
+  const reported = new Set<string>();
+
+  /** Une révision refusée fige l'état chez l'invité: elle se dit, une fois par champ fautif. */
+  function report(issue: v.BaseIssue<unknown>): void {
+    const path = v.getDotPath(issue) ?? 'racine';
+    const field = path.replace(/\d+/g, '*');
+    if (reported.has(field)) return;
+    reported.add(field);
+    // eslint-disable-next-line no-console -- vraie panne, relevée par le carnet du SDK
+    console.error(`État reçu refusé, l’affichage ne suit plus. ${path}: ${issue.message}`);
+  }
 
   return {
     receive(part) {
@@ -243,7 +254,10 @@ export function createKeyedAssembler<TSchema extends v.GenericSchema>(
       if (nextPart < part.parts) return null;
       const done = v.safeParse(schema, staging);
       staging = null;
-      if (!done.success) return null;
+      if (!done.success) {
+        report(done.issues[0]);
+        return null;
+      }
       current = { target: part.target, tick: part.tick, state: done.output };
       applied = part.rev;
       return current;

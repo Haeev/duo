@@ -61,10 +61,25 @@ export const PlotSchema = v.strictObject({
 });
 export type Plot = v.InferOutput<typeof PlotSchema>;
 
-/** Terre cultivable: une case par mètre carré de l'emprise (`null`: pas bêchée), et le coup en cours. */
+/** Bêchage commencé sur une case: les coups s'y cumulent, de qui qu'ils viennent. */
+const TillingSchema = v.strictObject({ cell: v.pipe(IntSchema, v.minValue(0)), points: IntSchema });
+export type Tilling = v.InferOutput<typeof TillingSchema>;
+
+/** Terre cultivable: une case par mètre carré de l'emprise (`null`: pas bêchée), et les cases commencées. */
 export const FieldStateSchema = v.strictObject({
   cells: v.pipe(v.array(v.nullable(PlotSchema)), v.maxLength(64)),
-  /** Bêchage commencé sur une case (les coups se cumulent), `null`: aucun. */
-  work: v.nullable(v.strictObject({ cell: v.pipe(IntSchema, v.minValue(0)), points: IntSchema })),
+  /**
+   * Cases commencées, une avance chacune (à deux, chacun bêche la sienne); `null`: aucune. Jusqu'à la
+   * 0.24.0, une seule avance par potager: cette forme est relue comme une liste d'une case.
+   */
+  work: v.nullable(
+    v.union([
+      v.pipe(v.array(TillingSchema), v.maxLength(64)),
+      v.pipe(
+        TillingSchema,
+        v.transform((one): Tilling[] => [one]),
+      ),
+    ]),
+  ),
 });
 export type FieldState = v.InferOutput<typeof FieldStateSchema>;

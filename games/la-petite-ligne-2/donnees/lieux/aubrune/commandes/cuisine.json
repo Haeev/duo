@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "cuisine",
   "name": "Cuisine",
-  "pourquoi": "Les plats que le duo a déjà réussis (la ligne n'apparaît qu'après le premier). Un plat rapporte plus que ses ingrédients livrés crus, pour que cuisiner paie. Garde-fous (economie-aubrune.md, 2): sous le prix du café quand il le vend (omelette sous 3,50), et sous le prix d'achat de ses ingrédients quand tous s'achètent (pommes sautées sous 2,80, soupe de légumes sous 2,40 la part). Le pot-au-feu et la tourte, repas spéciaux, ne se vendent nulle part: ils ne se commandent pas.",
+  "pourquoi": "Les plats déjà réussis (la ligne n'apparaît qu'après le premier). Un plat paie plus que ses ingrédients crus, sauf la soupe (tout s'y achète) et la tarte (rachetée 1,70 au fournil; la commande ne dépasse pas 1,3 fois un rachat). Sous le prix du café quand il le vend (omelette sous 3,50), sous celui des ingrédients quand tous s'achètent (pommes sautées sous 2,80). Chaque plat attend la saison de ses ingrédients, ou l'étal des Delmas. Pot-au-feu et tourte ne se commandent pas.",
   "lines": [
     {
       "id": "omelette",
@@ -32,7 +32,15 @@
         "max": 5
       },
       "price": 250,
-      "when": []
+      "when": [
+        {
+          "type": "any",
+          "conditions": [
+            { "type": "season_is", "seasons": ["spring", "summer"] },
+            { "type": "remembered", "key": "aubrune.acte3.train2" }
+          ]
+        }
+      ]
     },
     {
       "id": "soupe-de-legumes",
@@ -42,7 +50,7 @@
         "max": 5
       },
       "price": 230,
-      "when": []
+      "when": [{ "type": "remembered", "key": "aubrune.acte3.train2" }]
     },
     {
       "id": "salade-de-radis",
@@ -52,7 +60,7 @@
         "max": 4
       },
       "price": 300,
-      "when": []
+      "when": [{ "type": "season_is", "seasons": ["spring", "autumn"] }]
     },
     {
       "id": "friture",
@@ -82,7 +90,7 @@
         "max": 3
       },
       "price": 990,
-      "when": []
+      "when": [{ "type": "season_is", "seasons": ["spring", "summer", "autumn"] }]
     },
     {
       "id": "gratin",
@@ -91,8 +99,16 @@
         "min": 2,
         "max": 4
       },
-      "price": 420,
-      "when": []
+      "price": 510,
+      "when": [
+        {
+          "type": "any",
+          "conditions": [
+            { "type": "season_is", "seasons": ["spring", "summer"] },
+            { "type": "remembered", "key": "aubrune.acte3.train2" }
+          ]
+        }
+      ]
     },
     {
       "id": "matelote",
@@ -101,8 +117,16 @@
         "min": 1,
         "max": 2
       },
-      "price": 900,
-      "when": []
+      "price": 1600,
+      "when": [
+        {
+          "type": "any",
+          "conditions": [
+            { "type": "season_is", "seasons": ["autumn", "winter"] },
+            { "type": "remembered", "key": "aubrune.acte3.train2" }
+          ]
+        }
+      ]
     },
     {
       "id": "tarte-aux-pommes",
@@ -121,8 +145,8 @@
         "min": 2,
         "max": 3
       },
-      "price": 250,
-      "when": []
+      "price": 290,
+      "when": [{ "type": "season_is", "seasons": ["summer", "autumn"] }]
     },
     {
       "id": "tomates-farcies",
@@ -131,8 +155,8 @@
         "min": 2,
         "max": 3
       },
-      "price": 450,
-      "when": []
+      "price": 610,
+      "when": [{ "type": "season_is", "seasons": ["spring", "summer"] }]
     }
   ]
 }
