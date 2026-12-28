@@ -16,6 +16,7 @@ import { act, contentWith, contextOf, wait } from './aides-l3';
 import { run, send } from './aides-noyau';
 import { CELLS, workCell } from './aides-potager';
 import { lieDown, propsWithBrick } from './aides-prologue';
+import { doGestures } from './aides-scenes';
 import { visit } from './aides-visite';
 import { newSim } from './aides';
 
@@ -105,6 +106,7 @@ function talk(sim: Sim, player: PlayerIndex, villager: string, option?: string):
 /** Lit les répliques de la scène en cours jusqu'à sa fin (les attentes se font à côté). */
 function playScene(sim: Sim, guard = 40): void {
   for (let i = 0; i < guard && sim.world.common.story?.scene; i++) {
+    doGestures(sim);
     for (const p of [0, 1] as const) {
       const view = sceneView(sim.world, sim.content, p);
       if (view?.beat.kind === 'say' && view.beat.mine) act(sim, p, { type: 'scene_next' });

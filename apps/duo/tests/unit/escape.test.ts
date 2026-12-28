@@ -1,7 +1,13 @@
 // Échap au jeu (pont 1.2, ADR 0025, partie A), côté principal: garde-fous G1 (accusé en 1 s) et
 // G2 (Échap tenue 1 s) en horloge simulée, puis l'hébergement du jeu avec un faux Electron.
 import { EventEmitter } from 'node:events';
-import type { GameMessage, PlatformMessage } from '@duo/protocol';
+import {
+  InitMessageSchema,
+  type GameMessage,
+  type InitMessage,
+  type PlatformMessage,
+} from '@duo/protocol';
+import * as v from 'valibot';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ESCAPE_ACK_TIMEOUT_MS,
@@ -9,6 +15,57 @@ import {
   EscapeGuard,
   type EscapePauseCause,
 } from '../../src/main/game-host/escape-guard';
+
+/** Schéma strict de `init` tel que le jeu 0.24.0 l'embarque (pont 1.2), recopié: figé. */
+const Whole = v.pipe(v.number(), v.integer());
+const Slot12 = v.pipe(Whole, v.minValue(1), v.maxValue(10));
+const Id12 = v.pipe(v.string(), v.minLength(1), v.maxLength(64));
+const Part12 = v.pipe(v.number(), v.minValue(0), v.maxValue(1));
+const Player12 = v.strictObject({
+  id: Id12,
+  role: v.picklist(['host', 'guest']),
+  name: Id12,
+  color: v.string(),
+  colorHex: v.pipe(v.string(), v.hexColor()),
+  local: v.boolean(),
+});
+const InitSchema12 = v.strictObject({
+  type: v.literal('init'),
+  bridge: v.string(),
+  matchId: Id12,
+  role: v.picklist(['host', 'guest']),
+  localPlayerId: Id12,
+  players: v.tuple([Player12, Player12]),
+  seed: v.pipe(Whole, v.minValue(0), v.maxValue(0xffff_ffff)),
+  game: v.strictObject({
+    id: v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]{1,31}$/)),
+    version: v.string(),
+  }),
+  settings: v.strictObject({
+    volumes: v.strictObject({
+      master: Part12,
+      music: Part12,
+      effects: Part12,
+      interface: Part12,
+    }),
+    uiScale: v.picklist([1, 1.25, 1.5]),
+    reducedMotion: v.boolean(),
+    bindings: v.record(v.string(), v.pipe(v.array(v.string()), v.maxLength(4))),
+  }),
+  saveSlot: v.nullable(Slot12),
+  save: v.nullable(
+    v.strictObject({
+      slot: Slot12,
+      label: v.pipe(v.string(), v.maxLength(40)),
+      progress: v.exactOptional(Part12),
+      dataSchema: v.pipe(Whole, v.minValue(1)),
+      gameVersion: v.string(),
+      data: v.instance(ArrayBuffer),
+    }),
+  ),
+  clockOffsetMs: v.pipe(v.number(), v.finite()),
+  notebook: v.exactOptional(v.strictObject({ enabled: v.boolean() })),
+});
 
 class FakeContents extends EventEmitter {
   readonly posted: unknown[] = [];
@@ -60,7 +117,7 @@ vi.mock('electron', () => ({
   powerSaveBlocker: { start: () => 1, stop: () => undefined },
 }));
 
-const { GameHost } = await import('../../src/main/game-host/game-host');
+const { GameHost, forBridge } = await import('../../src/main/game-host/game-host');
 const { bridgeCodec } = await import('../../src/main/game-host/bridge');
 
 beforeEach(() => {
@@ -204,6 +261,8 @@ describe('hébergement du jeu: Échap au jeu (faux Electron)', () => {
       escape: ReturnType<typeof vi.fn>;
       escapeOwner: ReturnType<typeof vi.fn>;
       menuRequest: ReturnType<typeof vi.fn>;
+      saveIgnored: ReturnType<typeof vi.fn>;
+      saveRefused: ReturnType<typeof vi.fn>;
     };
     routable: { value: boolean };
     fromGame(message: GameMessage): void;
@@ -211,7 +270,39 @@ describe('hébergement du jeu: Échap au jeu (faux Electron)', () => {
     escapes(): number[];
   }
 
-  function launch(gameBridge: string): Harness {
+  function fullInit(save: InitMessage['save']): InitMessage {
+    return {
+      type: 'init',
+      bridge: '1.2',
+      matchId: 'partie-1',
+      role: 'host',
+      localPlayerId: 'a',
+      players: [
+        { id: 'a', role: 'host', name: 'Alex', color: 'orb', colorHex: '#5CE1E6', local: true },
+        {
+          id: 'b',
+          role: 'guest',
+          name: 'Sacha',
+          color: 'sun',
+          colorHex: '#FC663F',
+          local: false,
+        },
+      ],
+      seed: 1,
+      game: { id: 'jeu-essai', version: '1.0.0' },
+      settings: {
+        volumes: { master: 1, music: 1, effects: 1, interface: 1 },
+        uiScale: 1,
+        reducedMotion: false,
+        bindings: {},
+      },
+      saveSlot: null,
+      save,
+      clockOffsetMs: 0,
+    };
+  }
+
+  function launch(gameBridge: string, save: InitMessage['save'] = null): Harness {
     electron.ports.length = 0;
     electron.views.length = 0;
     const routable = { value: true };
@@ -219,6 +310,8 @@ describe('hébergement du jeu: Échap au jeu (faux Electron)', () => {
       escape: vi.fn(),
       escapeOwner: vi.fn(),
       menuRequest: vi.fn(),
+      saveIgnored: vi.fn(),
+      saveRefused: vi.fn(),
     };
     const host = new GameHost({
       window: { contentView: { addChildView: vi.fn(), removeChildView: vi.fn() } } as never,
@@ -241,46 +334,21 @@ describe('hébergement du jeu: Échap au jeu (faux Electron)', () => {
         toggleFullscreen: vi.fn(),
         net: vi.fn(),
         saveWrite: () => Promise.resolve('ok'),
+        saveFailed: vi.fn(),
+        sessionProgress: vi.fn(),
+        storageWrite: vi.fn(),
         matchEnd: vi.fn(),
         sessionEnd: vi.fn(),
         escapeRoutable: () => routable.value,
         ...events,
       },
     });
-    host.launch(
-      'jeu-essai',
-      'duo-game://jeu-essai/index.html',
-      {
-        type: 'init',
-        bridge: '1.2',
-        matchId: 'partie-1',
-        role: 'host',
-        localPlayerId: 'a',
-        players: [
-          { id: 'a', role: 'host', name: 'Alex', color: 'orb', colorHex: '#5CE1E6', local: true },
-          {
-            id: 'b',
-            role: 'guest',
-            name: 'Sacha',
-            color: 'sun',
-            colorHex: '#FC663F',
-            local: false,
-          },
-        ],
-        seed: 1,
-        game: { id: 'jeu-essai', version: '1.0.0' },
-        settings: {
-          volumes: { master: 1, music: 1, effects: 1, interface: 1 },
-          uiScale: 1,
-          reducedMotion: false,
-          bindings: {},
-        },
-        saveSlot: null,
-        save: null,
-        clockOffsetMs: 0,
-      },
-      { x: 0, y: 0, width: 800, height: 600 },
-    );
+    host.launch('jeu-essai', 'duo-game://jeu-essai/index.html', fullInit(save), {
+      x: 0,
+      y: 0,
+      width: 800,
+      height: 600,
+    });
     const view = electron.views[0] as { webContents: FakeContents };
     const port = electron.ports[0] as FakePort;
     const fromGame = (message: GameMessage): void => {
@@ -320,6 +388,79 @@ describe('hébergement du jeu: Échap au jeu (faux Electron)', () => {
         port.sent.flatMap((message) => (message.type === 'escape' ? [message.seq] : [])),
     };
   }
+
+  it('HR08: un vieux jeu qui dit au journal n’avoir pas repris la sauvegarde est entendu', () => {
+    const save = {
+      slot: 1,
+      label: 'Jour 40',
+      dataSchema: 2,
+      gameVersion: '0.24.0',
+      data: new ArrayBuffer(2),
+    };
+    const say = (h: ReturnType<typeof launch>, message: string): void => {
+      h.fromGame({ type: 'log', level: 'warn', message });
+    };
+    const h = launch('1.2', save);
+    say(h, 'rendu léger');
+    expect(h.events.saveIgnored).not.toHaveBeenCalled();
+    say(h, 'sauvegarde non reprise, partie neuve {"reason":"damaged"}');
+    say(h, 'sauvegarde illisible: nouvelle partie');
+    expect(h.events.saveIgnored).toHaveBeenCalledTimes(2);
+    // Partie neuve choisie: il n'y avait rien à reprendre.
+    const fresh = launch('1.2');
+    say(fresh, 'sauvegarde illisible: nouvelle partie');
+    expect(fresh.events.saveIgnored).not.toHaveBeenCalled();
+  });
+
+  it('HS14: une seule ligne de journal ne vaut pas refus pour un jeu qui a `saveRefused`', () => {
+    const save = {
+      slot: 1,
+      label: 'Jour 40',
+      dataSchema: 2,
+      gameVersion: '0.25.0',
+      data: new ArrayBuffer(2),
+    };
+    const h = launch('1.3', save);
+    h.fromGame({ type: 'log', level: 'warn', message: 'sauvegarde illisible: refusée' });
+    expect(h.events.saveIgnored).not.toHaveBeenCalled();
+    h.fromGame({ type: 'saveRefused', message: 'Format inconnu.' });
+    expect(h.events.saveRefused).toHaveBeenCalledWith('Format inconnu.');
+  });
+
+  it('HR11: chaque champ de `init` est connu du pont 1.2, ou retiré par `forBridge`', () => {
+    const added = Object.keys(InitMessageSchema.entries).filter(
+      (key) => !(key in InitSchema12.entries),
+    );
+    // Un champ neuf doit être ajouté ici ET retiré par `forBridge`: le jeu 0.24.0 le refuserait.
+    expect(added).toEqual(['storage']);
+    const full = Object.fromEntries(added.map((key) => [key, {}]));
+    const sent = forBridge({ ...fullInit(null), ...full }, '1.2');
+    for (const key of added) expect(sent).not.toHaveProperty(key);
+  });
+
+  it('HR11: l’`init` vraiment envoyé à un jeu 1.2, sauvegarde et carnet compris, tient dans son schéma', () => {
+    const save = {
+      slot: 1,
+      label: 'Jour 40',
+      progress: 0.4,
+      dataSchema: 2,
+      gameVersion: '0.24.0',
+      data: new ArrayBuffer(2),
+    };
+    const h = launch('1.2', save);
+    const sent = h.port.sent.find((message) => message.type === 'init');
+    expect(sent).toHaveProperty('notebook');
+    expect(sent).toHaveProperty('save.label', 'Jour 40');
+    expect(v.is(InitSchema12, sent)).toBe(true);
+  });
+
+  it('HR11: un `init` complet, passé par `forBridge`, tient dans le schéma strict du pont 1.2', () => {
+    const init = { ...fullInit(null), storage: { reglages: '1' } };
+    expect(v.is(InitSchema12, init)).toBe(false);
+    expect(v.is(InitSchema12, forBridge(init, '1.2'))).toBe(true);
+    for (const bridge of ['1.2', '1.3', '1.4']) expect(bridgeCodec.accepts(bridge)).toBe(true);
+    expect(bridgeCodec.accepts('2.0')).toBe(false);
+  });
 
   it('jeu du pont 1.1 (pas d’annonce): pause immédiate, aucun message escape', () => {
     const h = launch('1.1');

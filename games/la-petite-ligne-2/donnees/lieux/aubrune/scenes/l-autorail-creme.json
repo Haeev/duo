@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "l-autorail-creme",
   "title": "L'autorail crème",
-  "together": true,
+  "together": false,
   "roles": {
     "a": "À la barrière",
     "b": "À la lanterne"
@@ -14,6 +14,11 @@
         "type": "remembered",
         "key": "aubrune.acte3.veillee",
         "equals": "ouvert"
+      },
+      {
+        "type": "time_is",
+        "from": 312,
+        "to": 355
       },
       {
         "type": "reach",
@@ -33,7 +38,7 @@
     {
       "do": "say",
       "who": "narrator",
-      "text": "5 h 12 à la pendule du quai. Au clocher, trois coups: pas un de plus, pas une minute de retard.",
+      "text": "La nuit du 5 h 12. Au clocher, trois coups: pas un de plus, pas un de moins. Marthe est à l'heure, elle.",
       "emote": null,
       "sound": "Dong ! Dong ! Dong !",
       "to": "both",
@@ -44,7 +49,7 @@
       "parts": [
         {
           "role": "a",
-          "hint": "Baisse la barrière.",
+          "hint": "À la barrière, tourne la manivelle: appuie et tiens.",
           "done": [
             {
               "type": "reach",
@@ -52,11 +57,15 @@
               "who": "one",
               "radius": 3
             }
-          ]
+          ],
+          "gesture": {
+            "type": "hold",
+            "seconds": 2.5
+          }
         },
         {
           "role": "b",
-          "hint": "Lève la lanterne, au bout du quai.",
+          "hint": "Au bout du quai, lève la lanterne: appuie et tiens.",
           "done": [
             {
               "type": "reach",
@@ -64,9 +73,19 @@
               "who": "one",
               "radius": 3
             }
-          ]
+          ],
+          "gesture": {
+            "type": "hold",
+            "seconds": 2.5
+          }
         }
-      ]
+      ],
+      "together": 0.5
+    },
+    {
+      "do": "train",
+      "move": "arrive",
+      "event": "autorail-de-la-veillee"
     },
     {
       "do": "say",
@@ -91,7 +110,18 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 4
+      "seconds": null
+    },
+    {
+      "do": "train",
+      "move": "wait"
+    },
+    {
+      "do": "camera",
+      "focus": {
+        "point": "quai"
+      },
+      "seconds": null
     },
     {
       "do": "say",
@@ -114,13 +144,20 @@
       ]
     },
     {
+      "do": "camera",
+      "focus": {
+        "villager": "anatole"
+      },
+      "seconds": null
+    },
+    {
       "do": "wait",
       "seconds": 2
     },
     {
       "do": "say",
       "who": "anatole",
-      "text": "Aubrune. Trente ans et quatre minutes de retard. On va encore dire que c'est ma faute.",
+      "text": "Aubrune. Trente ans de retard, et des minutes. On va encore dire que c'est ma faute.",
       "emote": "anger",
       "sound": null,
       "to": "both",
@@ -202,6 +239,21 @@
           "by": "duo"
         }
       ]
+    },
+    {
+      "do": "camera",
+      "focus": {
+        "point": "quai"
+      },
+      "seconds": null
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "train",
+      "move": "leave"
     },
     {
       "do": "say",

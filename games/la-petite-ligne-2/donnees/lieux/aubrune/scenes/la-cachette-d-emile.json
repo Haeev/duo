@@ -53,6 +53,30 @@
       "seconds": null
     },
     {
+      "do": "await",
+      "parts": [
+        {
+          "role": "a",
+          "hint": "Dégage la boîte du creux du mur: appuie et tiens.",
+          "done": [],
+          "gesture": {
+            "type": "hold",
+            "seconds": 2
+          }
+        },
+        {
+          "role": "b",
+          "hint": "Lève la lampe à hauteur de ses mains: appuie et tiens.",
+          "done": [],
+          "gesture": {
+            "type": "hold",
+            "seconds": 2
+          }
+        }
+      ],
+      "together": 0.5
+    },
+    {
       "do": "say",
       "who": "narrator",
       "text": "Une boîte en fer de la Compagnie. Dedans, roulé dans un horaire de 1987: un verre de lanterne, intact.",

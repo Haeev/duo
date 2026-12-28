@@ -11,6 +11,7 @@ import type { Sim } from '../src/simulation/noyau/pas';
 import { remember } from '../src/simulation/regles/memoire';
 import { equipBag, giveItem } from '../src/simulation/sac/actions';
 import { act, contentWith, contextOf, wait } from './aides-l3';
+import { doGestures } from './aides-scenes';
 import { visit } from './aides-visite';
 import { newSim } from './aides';
 
@@ -80,6 +81,7 @@ function playScene(sim: Sim, id: string): void {
         const who: PlayerIndex = part.role === 'b' ? (run.roleA === 0 ? 1 : 0) : run.roleA;
         for (const c of part.done) if (c.type === 'reach') moveTo(sim, who, c.point);
       }
+    doGestures(sim);
     for (const p of [0, 1] as const) act(sim, p, { type: 'scene_next' });
     wait(sim, 0.25);
   }

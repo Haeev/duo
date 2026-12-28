@@ -1,5 +1,6 @@
 // Compatibilité des deux jeux et messages refusés (ADR 0006, MA2 de la revue du 2026-11-11).
 import { startLocalDuo, type LocalDuo } from '@duo/sdk-dev';
+import type { Net } from '@duo/sdk';
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 import manifest from '../duo-game.json';
@@ -14,9 +15,12 @@ import {
   schemaFingerprint,
   type CompatHello,
 } from '../src/reseau/compatibilite';
+import { createHost } from '../src/reseau/hote';
+import { createGuest } from '../src/reseau/invite';
 import { createSession, type Session, type SessionAlert } from '../src/session';
 import { idleInput } from '../src/simulation/noyau/entrees';
-import { gameContent } from './aides';
+import { gameContent, newSim } from './aides';
+import { memoryLog } from './aides-reseau';
 
 const content = gameContent();
 const HELLO = localHello(manifest.id, manifest.version);
@@ -52,6 +56,28 @@ describe('empreinte des schémas', () => {
     expect(schemaFingerprint([a])).not.toBe(schemaFingerprint([b]));
     expect(compareVersions('0.21.0', '0.22.0')).toBeLessThan(0);
     expect(compareVersions('0.10.0', '0.9.3')).toBeGreaterThan(0);
+  });
+
+  it('porte sur chaque message qui voyage vraiment (AV03)', () => {
+    const opened: unknown[] = [];
+    const net = {
+      role: 'host',
+      sessionTimeMs: () => 0,
+      quality: () => ({ rttMs: 0, jitterMs: 0, state: 'good' }),
+      channel: (_id: number, options: { schema: unknown }) => {
+        opened.push(options.schema);
+        return { id: _id, send: () => undefined, onMessage: () => () => undefined };
+      },
+    } as unknown as Net;
+    createHost(newSim(content), net, memoryLog(), 0).dispose();
+    createGuest(content, net, 'membre').dispose();
+    const known = MESSAGE_SCHEMAS.flatMap((s): unknown[] =>
+      typeof s === 'object' && s !== null && !('kind' in s)
+        ? Object.values(s as Record<string, unknown>)
+        : [s],
+    );
+    expect(opened.length).toBeGreaterThan(6);
+    for (const schema of opened) expect(known).toContain(schema);
   });
 });
 

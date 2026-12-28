@@ -112,6 +112,14 @@
       "y": 6,
       "rotation": 3,
       "pourquoi": "la dernière niche, au pied de l'éboulis: la boîte d'Émile"
+    },
+    {
+      "id": "tunnel-niche-2",
+      "type": "niche-de-l-escalier",
+      "x": 4.5,
+      "y": 14.5,
+      "rotation": 3,
+      "pourquoi": "la deuxième niche, entre la première et la cachette: la porte de l'escalier de service, sa plaque et sa lampe"
     }
   ],
   "doors": {
@@ -123,10 +131,18 @@
       "width": 3
     },
     "tunnel-escalier": {
-      "x": 0.5,
+      "x": 4.5,
       "y": 14.5,
-      "facing": 1,
-      "to": "passage-tunnel-escalier"
+      "facing": 3,
+      "to": "passage-tunnel-escalier",
+      "opens": [
+        {
+          "type": "remembered",
+          "key": "aubrune.verrou.v10",
+          "equals": true
+        }
+      ],
+      "says": "La porte de l'escalier de service est fermée. Pas encore: la cachette d'Émile d'abord, au fond, à deux."
     }
   },
   "pourquoi": "une galerie de 5 m sur 36, du portail (au sud) à l'éboulis (au nord), aux distances du plan: 16 m jusqu'à la première niche, 5,5 m jusqu'à l'escalier de service, 12,5 m jusqu'à la cachette; il y fait noir, une lampe par niche. Pièce à part, sans bâtiment: le coteau est au-dessus"

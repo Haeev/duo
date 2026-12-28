@@ -12,6 +12,7 @@ import { alarmIsSet } from '../src/simulation/scenes/reveil';
 import { isLying, lieDown } from './aides-prologue';
 import { standUp } from '../src/simulation/briques/postures';
 import { act, contextOf, wait } from './aides-l3';
+import { playThrough, sceneNow } from './aides-scenes';
 import {
   ACT_1,
   ACT_3,
@@ -125,6 +126,31 @@ describe('le réveil de 5 h', () => {
       );
     });
   }
+
+  it('final manqué, puis recouchés: le réveil sonne de nouveau, et la scène se joue jusqu’au bout', () => {
+    const sim = evening('veillee', 'aubrune.acte3.veillee');
+    toBed(sim);
+    for (const p of [0, 1] as const) moveTo(sim, p, 'pn-s');
+    wait(sim, 27);
+    expect(sceneNow(sim)?.id).toBe('l-autorail-creme');
+    // Ils s'en vont sans avoir touché à la barrière: l'heure passe, la scène s'efface.
+    for (const p of [0, 1] as const) moveTo(sim, p, 'portail');
+    sim.world.minutes = 700;
+    let missed = false;
+    for (let i = 0; i < 90 * 30 && !missed; i++) {
+      const heard = act(sim, 0, { type: 'scene_next' });
+      missed = heard.some((e) => e.type === 'scene_ended' && e.missed === true);
+    }
+    expect(missed).toBe(true);
+    sim.world.minutes = 21 * 60;
+    for (const p of [0, 1] as const) sim.world.players[p].needs.sleep = 40;
+    toBed(sim);
+    expect(Math.floor(sim.world.minutes)).toBe(5 * 60);
+    for (const p of [0, 1] as const) moveTo(sim, p, 'pn-s');
+    wait(sim, 27);
+    expect(sceneNow(sim)?.id).toBe('l-autorail-creme');
+    expect(playThrough(sim, 'l-autorail-creme')).toBe(true);
+  });
 
   it('qui se recouche après le réveil ne paie pas la nuit deux fois, et se lève à 6 h', () => {
     const sim = evening('depart', 'aubrune.acte3.depart');

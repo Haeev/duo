@@ -11,6 +11,7 @@
 import { fnv1a32, type Net } from '@duo/sdk';
 import * as v from 'valibot';
 import {
+  CommonWireSchema,
   EventsSchema,
   FastSchema,
   GuestInputSchema,
@@ -24,9 +25,10 @@ export const COMPAT_CHANNEL = 9;
 
 /**
  * Protocole du jeu: à incrémenter pour un changement incompatible que les schémas ne voient pas
- * (sens d'un champ, ordre des habitants du canal rapide).
+ * (sens d'un champ, ordre des habitants du canal rapide). 2: les annonces de « commun » voyagent
+ * par leur rang, et le canal rapide porte le jour.
  */
-export const NET_PROTOCOL = 1;
+export const NET_PROTOCOL = 2;
 
 /** Sans carte de l'autre au bout de ce nombre de pas, il a un jeu d'avant cette vérification. */
 export const COMPAT_WAIT_STEPS = 90;
@@ -114,6 +116,7 @@ export const MESSAGE_SCHEMAS: readonly unknown[] = [
   GuestInputSchema,
   FastSchema,
   EventsSchema,
+  CommonWireSchema,
   SLICE_SCHEMAS,
   ProgressPartSchema,
   PlacePartSchema,

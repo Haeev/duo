@@ -228,7 +228,7 @@ Le test joue l'histoire en donnant aux joueurs ce qu'ils auraient récolté; en 
 
 ## 8. Ce que le moteur ne permet pas encore (le texte l'attend)
 
-1. **Mini-jeux des scènes à deux** (leviers, pose longue, barrière et lanterne): les rôles reçoivent chacun leur moitié de l'information et doivent se parler, mais aucun geste n'est demandé (pas de choix ni de saisie dans une scène).
+1. **Mini-jeux des scènes à deux** (leviers, pose longue, barrière et lanterne): les rôles reçoivent chacun leur moitié de l'information et doivent se parler. Fait le 28 décembre 2026: les gestes à maintenir et la brique « choisir » (`choose`, gabarit `_gabarits/scene.jsonc`); aux leviers, une mauvaise réponse ne fait rien avancer et le geste se refait.
 2. **Voyage par un effet**: la scène `en-voiture` finit au noir puis revient à Aubrune, faute de Hautefonte et d'un effet `travel_to`.
 3. **Objets d'histoire** sans place dans le sac (règlement, bras du signal, registre, verre, lanterne, cartes de ligne, lettres): ce sont des faits. Les cartes de ligne devront devenir un vrai titre de transport.
 4. **Amitié gagnée par un service**: aucun effet ne donne de points d'amitié; les services ouvrent donc les confidences par des faits.

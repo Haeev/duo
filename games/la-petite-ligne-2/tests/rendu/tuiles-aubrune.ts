@@ -3,9 +3,10 @@
  * vraie carte, vrais modèles de végétation et de bâtiments lus sur le disque, emprises des meubles.
  * Sert au test de budget des tuiles et au relevé (`docs/jeux/jeu-1/refonte/budget-tuiles-*.md`).
  */
+import '../../src/rendu/lieu/immeubles-ville';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MeshStandardMaterial } from 'three';
+import { MeshStandardMaterial, Vector4 } from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import type { Content } from '../../src/donnees/charger';
 import type { InkKit } from '../../src/rendu/encre/index';
@@ -96,6 +97,7 @@ export async function buildPlace(
     // Le nom dit le programme (`InkVariant`) que la vraie encre donnerait.
     material: (options: { variant?: string } = {}) =>
       new MeshStandardMaterial({ name: options.variant ?? 'volume' }),
+    houses: new Vector4(),
     facadeMaterial: () => new MeshStandardMaterial({ name: 'facade' }),
     backdrop: new MeshStandardMaterial(),
   } as unknown as InkKit;
