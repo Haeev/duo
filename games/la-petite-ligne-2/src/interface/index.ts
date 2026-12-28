@@ -710,6 +710,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'browse_opened':
       case 'wish_noted':
       case 'service_apron':
+      case 'service_bell':
+      case 'service_changed':
+      case 'service_rushed':
       case 'service_client':
       case 'service_ended':
       case 'service_opened':

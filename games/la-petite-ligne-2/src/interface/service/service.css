@@ -86,6 +86,16 @@
   border: 0.125rem solid var(--line);
 }
 
+.lpl-service__tete .etoiles,
+.lpl-service__fin .etoiles {
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+.lpl-service__tete .aide {
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+}
+
 /* Les papiers du poste. */
 .lpl-service__cote {
   position: absolute;
@@ -144,6 +154,21 @@
 }
 .lpl-service__cote li.ticket.pret {
   background: #f3dc9c;
+}
+.lpl-service__cote li.ticket em {
+  color: #962b1b;
+  font-style: normal;
+  font-weight: 850;
+}
+.lpl-service__cote .ardoise {
+  margin: 0.5rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+.lpl-service__cote .ardoise b {
+  color: var(--accent);
 }
 
 .lpl-service__pied {
@@ -346,6 +371,12 @@
 .lpl-service__fin .record {
   color: var(--accent);
   font-weight: 800;
+}
+.lpl-service__fin .gazette {
+  max-width: 24rem;
+  font-size: 1rem;
+  font-style: italic;
+  text-align: center;
 }
 .lpl-service__fin .touche {
   margin-top: 0.5rem;

@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "presse",
+  "name": "le pressé",
+  "patience": 30,
+  "tic": "C'est prêt ? Et là ? Et là ? Et maintenant ?",
+  "likes": ["tartine-grillee", "croque-du-terminus"],
+  "dislikes": ["gratin-de-pommes-de-terre"],
+  "arrival": "Bonjour merci au revoir. Je gagne du temps.",
+  "departure": "Parfait-merci-gardez-tout-à-demain !",
+  "look": {
+    "shape": "adult-m-slim",
+    "skin": 1,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-square",
+        "colors": [0, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-side-part",
+        "colors": [0]
+      },
+      {
+        "slot": "top",
+        "id": "top-tee",
+        "colors": [0]
+      },
+      {
+        "slot": "accessory",
+        "id": "accessory-vest",
+        "colors": [23, 2, 1]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-trousers",
+        "colors": [22]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-pebble",
+        "colors": [1, 0]
+      }
+    ]
+  },
+  "served": "Mmh-mmh-mmh. Pardon. Je mâche entre deux phrases.",
+  "lost": "Mon train est parti. Dedans, il y avait moi.",
+  "quirks": {
+    "read": 1,
+    "eat": 4,
+    "loud": true
+  },
+  "stars": {
+    "from": 3,
+    "to": 5
+  }
+}

@@ -24,6 +24,7 @@ function checkRoom(content: Content, place: PlaceContent, def: ServiceDef, at: s
     ...room.tables.flatMap((t): [string, string | null][] => [
       [t.table, null],
       [t.seat, 'sit'],
+      ...(t.across === undefined ? [] : [[t.across, 'sit'] satisfies [string, string]]),
     ]),
     [room.pass, null],
     [room.hooks.salle, 'apron'],
@@ -80,6 +81,13 @@ export function validateServices(content: Content, check: ServiceCheckers): stri
       for (const id of [...client.likes, ...client.dislikes]) recipe(id, at);
       for (const id of client.likes)
         if (client.dislikes.includes(id)) problems.push(`${at}: « ${id} » aimé et détesté`);
+      const { copies } = client.quirks ?? {};
+      if (copies !== undefined && (copies === client.id || place.clients[copies] === undefined))
+        problems.push(`${at}: copie un type de client inconnu, ou lui-même (« ${copies} »)`);
+      if (client.quirks?.whim !== undefined && client.whim === undefined)
+        problems.push(`${at}: il change d'avis sans le dire (réplique \`whim\`)`);
+      if (client.stars !== undefined && client.stars.from > client.stars.to)
+        problems.push(`${at}: étoiles, \`from\` au-delà de \`to\``);
     }
     for (const def of Object.values(place.services)) {
       const at = `${base}/services/${def.id}.json`;
@@ -91,7 +99,22 @@ export function validateServices(content: Content, check: ServiceCheckers): stri
       if (!(def.from <= def.lastStart && def.lastStart < def.to))
         problems.push(`${at}: créneau impossible (from, lastStart, to)`);
       if (def.tip.min > def.tip.max) problems.push(`${at}: pourboire, min au-delà de max`);
-      for (const id of def.house) recipe(id, at);
+      for (const id of [...def.house, ...(def.impose ?? [])]) recipe(id, at);
+      if (def.levels.some((l) => l.imposed === true) && def.impose === undefined)
+        problems.push(`${at}: un niveau impose un plat, \`impose\` n'en donne aucun`);
+      if (def.levels.some((l, i) => i > 0 && l.stars <= (def.levels[i - 1]?.stars ?? 0)))
+        problems.push(`${at}: les niveaux vont du plus petit nombre d'étoiles au plus grand`);
+      for (const session of def.sessions ?? []) {
+        const where = `${at}, créneau ${session.id}`;
+        if (!(session.from <= session.lastStart && session.lastStart < session.to))
+          problems.push(`${where}: créneau impossible (from, lastStart, to)`);
+        if (def.from < session.to && session.from < def.to)
+          problems.push(`${where}: il empiète sur celui de la fiche`);
+        for (const c of session.when) check.condition(content, c, where, problems);
+        for (const id of session.guests ?? [])
+          if (place.clients[id] === undefined)
+            problems.push(`${where}: type de client inconnu « ${id} »`);
+      }
       for (const c of def.when) check.condition(content, c, at, problems);
       for (const level of def.levels) {
         const where = `${at}, ${String(level.stars)} étoile(s)`;
@@ -114,6 +137,9 @@ export function validateServices(content: Content, check: ServiceCheckers): stri
       const wanted = Math.max(0, (def.levels[0]?.dishes ?? 0) - def.house.length);
       if (first.length < wanted)
         problems.push(`${at}: pas assez de plats marqués \`service\` connus dès le début`);
+      for (const reward of def.rewards)
+        for (const c of reward.when ?? [])
+          check.condition(content, c, `${at}, don ${reward.id}`, problems);
       for (const reward of def.rewards)
         for (const e of reward.effects)
           check.effect(content, e, `${at}, don ${reward.id}`, problems);

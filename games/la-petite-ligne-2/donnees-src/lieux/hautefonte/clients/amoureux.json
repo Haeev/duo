@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "amoureux",
+  "name": "les deux amoureux",
+  "patience": 55,
+  "tic": "On attend ? Ah bon. On n'avait pas vu.",
+  "likes": ["pomme-cuite", "pain-perdu"],
+  "dislikes": [],
+  "arrival": "Il est venu ! Une assiette, deux fourchettes.",
+  "departure": "On s'en va par deux. On a oublié le parapluie. Tant mieux.",
+  "look": {
+    "shape": "adult-f-slim",
+    "skin": 2,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-round",
+        "colors": [3, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-bob",
+        "colors": [3]
+      },
+      {
+        "slot": "dress",
+        "id": "dress-sunday",
+        "colors": [1, 0]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-pebble",
+        "colors": [0, 0]
+      }
+    ]
+  },
+  "served": "Prends la première bouchée. Non, toi. Non, toi.",
+  "lost": "Viens. On vivra d'amour. Et d'un sandwich.",
+  "quirks": {
+    "read": 6,
+    "eat": 11
+  },
+  "stars": {
+    "from": 2,
+    "to": 5
+  },
+  "companion": {
+    "shape": "adult-m-slim",
+    "skin": 0,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-round",
+        "colors": [1, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-side-part",
+        "colors": [4]
+      },
+      {
+        "slot": "top",
+        "id": "top-cardigan",
+        "colors": [4]
+      },
+      {
+        "slot": "bottom",
+        "id": "bottom-trousers",
+        "colors": [2]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-pebble",
+        "colors": [1, 0]
+      }
+    ]
+  }
+}

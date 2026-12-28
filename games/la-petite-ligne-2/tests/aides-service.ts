@@ -17,15 +17,26 @@ import { bodyCollides } from '../src/simulation/noyau/grille';
 import { currentBlockers } from '../src/simulation/noyau/obstacles';
 import { step, type Sim } from '../src/simulation/noyau/pas';
 import { serviceOf, serviceView } from '../src/simulation/service/lecture';
-import { pendingOffers, type Offer } from '../src/simulation/service/offres';
-import { dishGesture, MISE } from '../src/simulation/service/plats';
+import { offerAt, pendingOffers, type Offer } from '../src/simulation/service/offres';
+import { dishGesture, gestureAim, MISE } from '../src/simulation/service/plats';
 import { HAUTEFONTE } from './aides-hautefonte';
 import { contextOf } from './aides-l3';
 
 const PLAYERS = [0, 1] as const;
 /** Ce que fait un poste d'abord: ce qui attend dehors avant ce qui attend chez soi. */
 const ORDER: Readonly<Record<Post, readonly Offer['act'][]>> = {
-  salle: ['serve', 'drop-dirty', 'pick-plate', 'take-order', 'clear', 'set', 'bread'],
+  salle: [
+    'serve',
+    'serve-bell',
+    'drop-dirty',
+    'pick-plate',
+    'take-order',
+    'pick-bell',
+    'clear',
+    'set',
+    'bread',
+    'fold',
+  ],
   cuisine: ['garnish', 'put-plate', 'plate-dish', 'start-dish', 'wash', 'mise'],
 };
 
@@ -34,8 +45,14 @@ export interface RobotSettings {
   readonly think: number;
   /** Échange de postes à la mi-service. */
   readonly swap: boolean;
+  /**
+   * Duo attentif: il coupe les coins au lieu de suivre les cases, court dès deux mètres, et coupe
+   * des garnitures avant d'en manquer. Même temps de réflexion.
+   */
+  readonly attentive?: boolean;
 }
 export const REASONABLE: RobotSettings = { think: 0.7, swap: true };
+export const ATTENTIVE: RobotSettings = { think: 0.7, swap: true, attentive: true };
 
 interface Robot {
   think: number;
@@ -127,6 +144,26 @@ export function pathTo(sim: Sim, player: PlayerIndex, id: string): { x: number; 
   throw new Error(`aucun chemin du joueur ${String(player)} vers ${id}`);
 }
 
+/** Ce joueur peut-il aller tout droit jusqu'à ce point, sans meuble ni habitant sur la route ? */
+function isStraight(
+  sim: Sim,
+  from: { readonly x: number; readonly y: number },
+  to: { readonly x: number; readonly y: number } | undefined,
+): boolean {
+  const b = currentBlockers(sim.content, sim.world);
+  if (to === undefined || b === null) return false;
+  const { radius } = sim.content.settings.movement;
+  const people = Object.values(sim.world.places[HAUTEFONTE]?.villagers ?? {}).map((v) => v.body);
+  const steps = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 0.2);
+  for (let i = 1; i <= steps; i++) {
+    const x = from.x + ((to.x - from.x) * i) / steps;
+    const y = from.y + ((to.y - from.y) * i) / steps;
+    if (bodyCollides(b, x, y, radius + 0.04)) return false;
+    if (people.some((v) => Math.hypot(v.x - x, v.y - y) < 0.8)) return false;
+  }
+  return true;
+}
+
 /** Les deux postes, et leurs robots: rend la commande et les intentions du pas de chacun. */
 export function createRobots(settings: RobotSettings = REASONABLE): {
   drive(sim: Sim, player: PlayerIndex, view?: WorldState): { input: StepInput; intents: Intent[] };
@@ -165,6 +202,26 @@ export function createRobots(settings: RobotSettings = REASONABLE): {
         return heard(sim, view.carry.ticket) === o.object;
       return true;
     });
+    // Il relance la cuisine pour qui s'impatiente, s'il a les mains vides et n'a rien à porter.
+    if (settings.attentive === true && view.post === 'salle' && view.carry === null) {
+      const first = offers.some((o) => o.act === 'pick-plate');
+      const cross = view.tables.find(
+        (t) =>
+          t.client?.state === 'waiting' &&
+          t.client.mood !== 'calm' &&
+          offerAt(sim, player, t.object)?.act === 'rush',
+      );
+      if (!first && cross !== undefined) return { offer: 'rush', object: cross.object };
+    }
+    // Une garniture d'avance avant de dresser: sinon l'assiette part sans.
+    const short =
+      settings.attentive === true &&
+      view.post === 'cuisine' &&
+      view.garnishes === 0 &&
+      view.carry === null &&
+      view.tickets.some((t) => !t.text.includes(', sans '));
+    const mise = short ? offers.find((o) => o.act === 'mise') : undefined;
+    if (mise !== undefined) return { offer: 'mise', object: mise.object };
     for (const act of ORDER[view.post]) {
       const same = offers.filter((o) => o.act === act);
       if (same.length === 0) continue;
@@ -194,7 +251,11 @@ export function createRobots(settings: RobotSettings = REASONABLE): {
         if (robot.game?.key !== key) {
           const ticket = found.state.tickets.find((t) => t.id === work.ticket);
           const recipe = ticket === undefined ? undefined : sim.content.recipes[ticket.dish];
-          const steps = [recipe === undefined ? MISE : dishGesture(recipe)];
+          const steps = [
+            recipe === undefined
+              ? MISE
+              : dishGesture(recipe, gestureAim(found.def, found.state.stars)),
+          ];
           robot.game = {
             key,
             play: createMinigame({ steps, seed: work.seed, windowScale: 1 }),
@@ -234,13 +295,17 @@ export function createRobots(settings: RobotSettings = REASONABLE): {
       }
       const { body } = sim.world.players[player];
       const target = objectAt(sim, wanted.object);
+      if (settings.attentive === true)
+        while (robot.path.length > 1 && isStraight(sim, body, robot.path[1])) robot.path.shift();
       const next = robot.path[0];
       if (next !== undefined && Math.hypot(next.x - body.x, next.y - body.y) > 0.12) {
         const d = Math.hypot(next.x - body.x, next.y - body.y);
         input.moveX = (next.x - body.x) / d;
         input.moveY = (next.y - body.y) / d;
         // Il court les longs trajets, comme on court en salle; il marche les courts.
-        input.run = robot.path.length > 3;
+        input.run =
+          robot.path.length > 3 ||
+          (settings.attentive === true && gapTo(target, body.x, body.y) > 2);
         return { input, intents };
       }
       if (next !== undefined && robot.path.length > 1) {

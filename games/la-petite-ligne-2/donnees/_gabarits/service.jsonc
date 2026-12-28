@@ -34,13 +34,25 @@
   // Niveaux (étoiles): le dernier dont "when" est vrai se joue; le premier est sans condition.
   // "minPatience": seuls viennent les clients au moins aussi patients (s): 45, personne de
   // difficile; 30, tout le monde. Il faut au moins autant de types admis que de couverts.
+  // Facultatif, pour un niveau plus chargé: "start" (ce que crie le patron à l'ouverture), "imposed"
+  // (un plat de "impose" en plus à l'ardoise), "pace" { "every", "atLeast", "tail", "wave" } (écart
+  // entre deux arrivées, le plus court, la fin sans arrivée, combien poussent la porte d'entrée de
+  // jeu), "aim" et "cook" (geste et cuisson, s), "plates" { "clean", "dirty" }, "batch" (deux tickets
+  // du même plat d'un geste), "rush" (la salle relance un ticket), "help" { "tables", "dishes",
+  // "garnishes", "orders" } (un coup de main du patron toutes les tant de secondes).
   "levels": [{ "stars": 1, "when": [], "clients": 8, "covers": 1, "dishes": 2, "minPatience": 45 }],
   // Pourboire d'une table servie (centimes), et petit bonus par tranche de clients sans attente.
   "tip": { "min": 20, "max": 100 },
   "calm": { "every": 5, "cents": 50 },
   // Dons faits une seule fois, au premier service qui sert au moins "served" clients:
   // { "id": "<nom>", "served": 6, "effects": [{ "type": "give_recipe", "recipe": "<id>" }] }
+  // "when" en plus: ces conditions doivent être vraies à la fermeture.
   "rewards": [],
+  // Facultatif: "impose": ["<recette>"] (plats imposés), "bond": { "finished": 5, "success": 10 }
+  // (amitié du patron), et d'autres créneaux du même service, au même endroit:
+  // "sessions": [{ "id": "soir", "name": "Service du soir", "from": 1140, "to": 1260,
+  //   "lastStart": 1170, "stars": 4, "when": [], "seasonDays": [14], "guests": ["<client>"],
+  //   "toast": true, "lines": { "start": "Bonsoir !" } }]
   // Ce que crie le patron (110 caractères au plus).
   "lines": {
     "start": "On ouvre !",
@@ -48,5 +60,6 @@
     "ready": ["C'est prêt !"],
     "half": "On change de poste !",
     "end": "On ferme !",
+    // Facultatif: "imposed", "lost", "bell" (l'assiette oubliée), "toast", chacun une liste.
   },
 }

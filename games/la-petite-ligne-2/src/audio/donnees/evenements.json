@@ -46,6 +46,39 @@
       "placed": false
     },
     {
+      "on": "service_changed",
+      "sound": "rue-service-ticket",
+      "actor": "to",
+      "audience": "own",
+      "placed": false
+    },
+    {
+      "on": "service_rushed",
+      "sound": "rue-service-ticket",
+      "actor": "to",
+      "audience": "own",
+      "placed": false
+    },
+    {
+      "on": "service_bell",
+      "where": {
+        "what": "out"
+      },
+      "sound": "rue-service-cloche",
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "service_bell",
+      "where": {
+        "what": "eaten"
+      },
+      "sound": "rue-service-assiette",
+      "actor": "to",
+      "audience": "own",
+      "placed": false
+    },
+    {
       "on": "service_served",
       "sound": "rue-service-assiette",
       "actor": "to",

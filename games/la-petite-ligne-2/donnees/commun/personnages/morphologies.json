@@ -152,7 +152,8 @@
     "hat-straw": [0, 0],
     "accessory-scarf": [0, 0],
     "accessory-neckerchief": [0],
-    "accessory-apron": [0, 0]
+    "accessory-apron": [0, 0],
+    "accessory-apron-terminus": [0, 0]
   },
   "files": {
     "body": 313816,

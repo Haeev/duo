@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "leonce-deux-etoiles",
+  "villager": "leonce",
+  "priority": 48,
+  "when": [
+    {
+      "type": "fact_at_least",
+      "key": "services.midi-pile.reussis",
+      "value": 2
+    }
+  ],
+  "once": "duo",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Deux étoiles ! Quatre couverts, et du beau monde: la dame au chapeau. Elle change d'avis comme on change de voie.",
+      "emote": "joy",
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Quand elle change, crie-le à la cuisine. Un ticket corrigé à temps, c'est une assiette sauvée.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

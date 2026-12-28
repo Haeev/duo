@@ -21,4 +21,18 @@
   "departure": "Conforme. Je laisse un pourboire également conforme.",
   // Son apparence (mêmes pièces qu'un habitant), ou null: composée d'office d'après son identifiant.
   "look": null,
+  // ---- Facultatif (retire les // de ce qui te sert).
+  // Ce qu'il dit à la première bouchée, et s'il s'en va sans manger:
+  // "served": "Je note: chaud.",
+  // "lost": "Je note: rien. Heure: trop tard.",
+  // Il ne vient qu'entre ces étoiles (bornes comprises); sans ce champ, à toutes:
+  // "stars": { "from": 3, "to": 5 },
+  // Ses manies, à combiner: secondes à lire l'ardoise et à manger, secondes avant de changer d'avis
+  // (avec la réplique "whim"), type de client dont il copie la commande, tout ou rien au pourboire,
+  // ticket pressé d'office:
+  // "quirks": { "read": 3, "eat": 8, "whim": 7, "copies": "gourmand", "strict": true, "loud": true },
+  // "whim": "Réflexion faite, non.",
+  // Qui s'assoit en face de lui (une apparence, comme "look"): "companion": { ... },
+  // Ce qu'il écrit du service, lu à la fermeture (servi parfaitement, sinon):
+  // "review": { "good": "« Exact. »", "bad": "« Approximatif. »" },
 }

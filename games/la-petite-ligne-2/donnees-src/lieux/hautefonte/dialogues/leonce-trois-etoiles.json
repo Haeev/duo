@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "leonce-trois-etoiles",
+  "villager": "leonce",
+  "priority": 49,
+  "when": [
+    {
+      "type": "fact_at_least",
+      "key": "services.midi-pile.reussis",
+      "value": 4
+    }
+  ],
+  "once": "duo",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Trois étoiles ! J'impose un plat par jour. Vous ne le connaissez pas ? Moi non plus, ça le rend modeste.",
+      "emote": "joy",
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "J'ai engagé deux serveurs de trop. L'un range les tables, l'autre lave. Ils ne savent pas lequel est lequel.",
+      "emote": null,
+      "next": "n3"
+    },
+    "n3": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Et méfie-toi du monsieur à la serviette: il est de la Gazette. Il note tout. Même la nappe.",
+      "emote": "question",
+      "next": null
+    }
+  }
+}

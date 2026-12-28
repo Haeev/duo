@@ -49,6 +49,8 @@ export const ClientSchema = v.strictObject({
   since: TickSchema,
   /** Le pain est sur sa table: il a gagné un peu de patience, une seule fois. */
   bread: v.boolean(),
+  /** Client dont il a copié la commande, `null`: il a choisi seul. */
+  copies: v.nullable(Number_),
 });
 export type ServiceClient = v.InferOutput<typeof ClientSchema>;
 
@@ -71,18 +73,32 @@ export const TicketSchema = v.strictObject({
   until: TickSchema,
   /** Son client est parti: l'assiette n'attend plus personne. */
   orphan: v.boolean(),
+  /** Son client a changé d'avis (une fois au plus): la cuisine le voit sur le papier. */
+  changed: v.boolean(),
+  /** La salle l'a relancé: il passe avant les autres. */
+  rushed: v.boolean(),
 });
 export type ServiceTicket = v.InferOutput<typeof TicketSchema>;
 
-/** Ce que porte un joueur: une assiette dressée, ou la vaisselle sale d'une table. */
+/** Ce que porte un joueur: une assiette dressée, la vaisselle sale d'une table, l'assiette oubliée. */
 export const CarrySchema = v.variant('what', [
   v.strictObject({ what: v.literal('plate'), ticket: Number_ }),
   v.strictObject({ what: v.literal('dirty'), table: Number_ }),
+  v.strictObject({ what: v.literal('bell') }),
 ]);
 export type ServiceCarry = v.InferOutput<typeof CarrySchema>;
 
 /** Travaux qui prennent du temps; `gesture`: le mini-jeu de cuisine, joué sur la machine du joueur. */
-export const WORK_KINDS = ['order', 'bread', 'clear', 'set', 'garnish', 'wash', 'gesture'] as const;
+export const WORK_KINDS = [
+  'order',
+  'bread',
+  'clear',
+  'set',
+  'fold',
+  'garnish',
+  'wash',
+  'gesture',
+] as const;
 export const WorkSchema = v.strictObject({
   kind: v.picklist(WORK_KINDS),
   target: IdSchema,
@@ -94,11 +110,16 @@ export const WorkSchema = v.strictObject({
 });
 export type ServiceWork = v.InferOutput<typeof WorkSchema>;
 
+/** L'assiette oubliée d'un service passé: cachée, au passe-plat sous sa cloche, en main, mangée. */
+export const BELL_STATES = ['hidden', 'pass', 'carried', 'eaten'] as const;
+
 const Pair = <T extends v.GenericSchema>(schema: T): v.TupleSchema<[T, T], undefined> =>
   v.tuple([schema, schema]);
 
 export const ServiceStateSchema = v.strictObject({
   id: IdSchema,
+  /** Créneau joué (`sessions` de la fiche), `null`: celui de la fiche. */
+  session: v.nullable(IdSchema),
   /** `gathering`: un seul tablier est pris; `open`: le service tourne. */
   phase: v.picklist(['gathering', 'open']),
   posts: Pair(v.nullable(PostSchema)),
@@ -108,8 +129,12 @@ export const ServiceStateSchema = v.strictObject({
   end: TickSchema,
   /** Le patron a crié la mi-service. */
   halfTold: v.boolean(),
+  /** Le toast du patron est porté (créneaux `toast`). */
+  toasted: v.boolean(),
   /** L'ardoise du jour (recettes). */
   menu: v.pipe(v.array(IdSchema), v.maxLength(5)),
+  /** Celui de ses plats que le patron impose. */
+  imposed: v.nullable(IdSchema),
   tables: v.pipe(
     v.array(v.strictObject({ id: Number_, state: v.picklist(TABLE_STATES) })),
     v.maxLength(8),
@@ -120,6 +145,8 @@ export const ServiceStateSchema = v.strictObject({
   plates: v.strictObject({ clean: Count, dirty: Count }),
   /** Garnitures coupées d'avance, prêtes à poser. */
   garnishes: Count,
+  /** Serviettes pliées d'avance: chacune fait patienter le prochain client assis. */
+  napkins: Count,
   carry: Pair(v.nullable(CarrySchema)),
   work: Pair(v.nullable(WorkSchema)),
   /** Échange de postes demandé: par qui, et le pas où la demande tombe. */
@@ -135,6 +162,12 @@ export const ServiceStateSchema = v.strictObject({
     tips: CentsSchema,
     swaps: Count,
   }),
+  /** L'assiette oubliée qui ressort aujourd'hui. */
+  bell: v.nullable(v.strictObject({ dish: IdSchema, state: v.picklist(BELL_STATES) })),
+  /** Pas où chaque coup de main (serveurs de trop, patron) finit ce qu'il fait. */
+  help: v.strictObject({ tables: TickSchema, dishes: TickSchema, garnishes: TickSchema }),
+  /** Le client qui écrit sur le service a été servi, et tout était parfait ou non. */
+  review: v.nullable(v.strictObject({ type: IdSchema, good: v.boolean() })),
   /** Facteur de patience de l'aide partagée (le plus haut réglage des deux), figé à l'ouverture. */
   patience: v.pipe(FiniteSchema, v.minValue(1), v.maxValue(2)),
 });

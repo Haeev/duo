@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "dame-au-chapeau",
+  "name": "la dame au chapeau",
+  "patience": 40,
+  "tic": "Mon chapeau s'impatiente. Moi, je suis la patience même.",
+  "likes": ["sandre-meuniere", "soupe-de-legumes"],
+  "dislikes": ["tartine-grillee"],
+  "arrival": "Une table pour moi. Une chaise pour mon chapeau.",
+  "departure": "Mon chapeau a trouvé cela très correct.",
+  "look": {
+    "shape": "adult-f-round",
+    "skin": 1,
+    "pieces": [
+      {
+        "slot": "body",
+        "id": "body-base",
+        "colors": []
+      },
+      {
+        "slot": "head",
+        "id": "head-round",
+        "colors": [8, 0]
+      },
+      {
+        "slot": "hair",
+        "id": "hair-bun",
+        "colors": [8]
+      },
+      {
+        "slot": "hat",
+        "id": "hat-straw",
+        "colors": [1, 1]
+      },
+      {
+        "slot": "dress",
+        "id": "dress-sunday",
+        "colors": [3, 2]
+      },
+      {
+        "slot": "shoes",
+        "id": "shoes-pebble",
+        "colors": [1, 0]
+      }
+    ]
+  },
+  "served": "Hum. Un rien. Mais un rien de bonne maison.",
+  "lost": "Venez, chapeau. Nous dînerons où l'on salue.",
+  "whim": "J'ai changé d'avis. C'est mon droit, et c'est mon âge.",
+  "quirks": {
+    "whim": 7
+  },
+  "stars": {
+    "from": 2,
+    "to": 5
+  }
+}

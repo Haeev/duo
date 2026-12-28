@@ -17,13 +17,14 @@ import { createMinigame, windowScaleOf, type Minigame } from '../../simulation/c
 import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import {
+  linesOf,
   serviceOf,
   serviceView,
   type CuisineView,
   type SalleView,
   type ServiceView,
 } from '../../simulation/service/lecture';
-import { dishGesture, MISE, ticketText } from '../../simulation/service/plats';
+import { dishGesture, gestureAim, MISE, ticketText } from '../../simulation/service/plats';
 import { formatEuros } from '../../simulation/sac/argent';
 import { cookPicto, gaugeHtml } from '../cuisine/jauge';
 import { el, setText, show, toggle } from '../dom';
@@ -66,7 +67,14 @@ const SHOUT_S = 3.5;
 const NOTE_S = 3;
 const BRIEF_S = 9;
 const END_GUARD_S = 0.6;
+/** Étoiles à partir desquelles la consigne dit les tours de main plutôt que les bases. */
+const TRICKS_FROM = 3;
 const HEIGHT = { client: 1.9, table: 1.05, pass: 1.15, fire: 1.25, veil: 1.3 } as const;
+
+/** Étoiles d'un service, pleines puis vides. */
+function stars(count: number): string {
+  return '★'.repeat(count) + '☆'.repeat(5 - count);
+}
 
 /** Bas de l'en-tête et de sa consigne, plus la hauteur d'une bulle (px de l'interface). */
 const UNDER_HEAD = 200;
@@ -183,9 +191,10 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
 
   /** Suit le travail de ce joueur dans l'état: le mini-jeu s'ouvre et se ferme avec lui. */
   function syncGame(world: ReadonlyWorld, me: PlayerIndex): void {
-    const state = serviceOf({ content, world })?.state;
+    const found = serviceOf({ content, world });
+    const state = found?.state;
     const work = state?.work[me];
-    if (state === undefined || work?.kind !== 'gesture') {
+    if (found === null || state === undefined || work?.kind !== 'gesture') {
       game = null;
       return;
     }
@@ -193,14 +202,22 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     if (game?.key === key) return;
     const ticket = state.tickets.find((t) => t.id === work.ticket);
     const recipe = ticket === undefined ? undefined : content.recipes[ticket.dish];
+    // Un second ticket du même plat, parti du même geste.
+    const together = state.tickets
+      .filter((t) => t.state === 'gesture' && t.station === work.target)
+      .map((t) => String(t.id));
     game = {
       key,
       title:
         ticket === undefined || recipe === undefined
           ? T.mise
-          : `${String(ticket.id)}. ${ticketText(recipe, ticket.plain)}`,
+          : together.length > 1
+            ? `${together.join(' et ')}. ${recipe.name}`
+            : `${String(ticket.id)}. ${ticketText(recipe, ticket.plain)}`,
       play: createMinigame({
-        steps: [recipe === undefined ? MISE : dishGesture(recipe)],
+        steps: [
+          recipe === undefined ? MISE : dishGesture(recipe, gestureAim(found.def, state.stars)),
+        ],
         seed: work.seed,
         windowScale: windowScale(world, me),
       }),
@@ -277,12 +294,12 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
   }
 
   function passTags(view: ServiceView, def: ServiceDef): string {
-    if (view.pass.length === 0) return '';
+    if (view.pass.length === 0 && !view.bell) return '';
     return tag(
       def.room.pass,
       HEIGHT.pass,
       'passe',
-      view.pass.map((n) => `<b>${String(n)}</b>`).join(''),
+      view.pass.map((n) => `<b>${String(n)}</b>`).join('') + (view.bell ? '<b>?</b>' : ''),
     );
   }
 
@@ -350,9 +367,19 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     const time = `${String(Math.floor(left / 60))}:${String(left % 60).padStart(2, '0')}`;
     const tail =
       view.post === 'salle'
-        ? `<span>${view.served === 1 ? T.servedOne : fill(T.served, { n: view.served })}</span><span class="sous">${formatEuros(view.tips)}</span>`
+        ? `<span>${view.served === 1 ? T.servedOne : fill(T.served, { n: view.served })}</span><span class="sous">${formatEuros(view.tips)}</span><span>${T.napkins} <b>${String(view.napkins)}</b></span>`
         : `<span>${T.plates} <b>${String(view.plates.clean)}</b></span><span>${T.dirty} <b>${String(view.plates.dirty)}</b></span><span>${T.garnishes} <b>${String(view.garnishes)}</b></span>`;
-    return `<b class="poste">${T.posts[view.post]}</b><i class="temps" style="--part:${(view.progress * 100).toFixed(1)}%"></i><span>${time}</span>${tail}`;
+    const assist =
+      view.assist > 0 ? `<span class="aide">${fill(T.assist, { n: view.assist })}</span>` : '';
+    return `<b class="poste">${T.posts[view.post]}</b><span class="etoiles" title="${escape(view.name)}">${stars(view.stars)}</span><i class="temps" style="--part:${(view.progress * 100).toFixed(1)}%"></i><span>${time}</span>${tail}${assist}`;
+  }
+
+  /** L'ardoise du jour, dans les mots du poste: des vignettes en salle, des noms en cuisine. */
+  function boardHtml(view: ServiceView): string {
+    const lines = view.board.map(
+      (l) => `${escape(l.text)}${l.imposed ? ` <b>(${T.imposed})</b>` : ''}`,
+    );
+    return `<p class="ardoise"><b>${T.board}</b> ${lines.join(', ')}</p>`;
   }
 
   function sideHtml(view: ServiceView): string {
@@ -364,9 +391,13 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
         (o) =>
           `<li class="${o.mood}"><small>${fill(T.table, { n: o.n })}</small><span>${escape(o.order ?? '')}</span></li>`,
       );
-      return `<h3>${T.orders}</h3><ul>${rows.length === 0 ? `<li class="rien">${T.noOrder}</li>` : rows.join('')}</ul>`;
+      return `<h3>${T.orders}</h3><ul>${rows.length === 0 ? `<li class="rien">${T.noOrder}</li>` : rows.join('')}</ul>${boardHtml(view)}`;
     }
-    const rows = view.tickets.map((t) => {
+    // Les pressés en tête, comme la cuisine les prendra.
+    const tickets = [...view.tickets].sort(
+      (a, b) => Number(b.rushed && b.state === 'todo') - Number(a.rushed && a.state === 'todo'),
+    );
+    const rows = tickets.map((t) => {
       const state =
         t.state === 'todo'
           ? T.state.todo[t.at]
@@ -380,16 +411,17 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
               ? T.state.plated
               : T.state.gesture;
       const hot = t.state === 'cooking' && t.cooked >= 1;
-      return `<li class="ticket ${t.state}${hot ? ' pret' : ''}"><b>${String(t.number)}</b><span>${escape(t.text)}</span><small>${state}</small></li>`;
+      return `<li class="ticket ${t.state}${hot ? ' pret' : ''}"><b>${String(t.number)}</b><span>${escape(t.text)}</span><small>${state}${t.rushed && t.state === 'todo' ? ` <em>${T.rushed}</em>` : ''}${t.changed ? ` <em>${T.changed}</em>` : ''}</small></li>`;
     });
-    return `<h3>${T.tickets}</h3><ul>${rows.length === 0 ? `<li class="rien">${T.noTicket}</li>` : rows.join('')}</ul>`;
+    return `<h3>${T.tickets}</h3><ul>${rows.length === 0 ? `<li class="rien">${T.noTicket}</li>` : rows.join('')}</ul>${boardHtml(view)}`;
   }
 
   function footHtml(view: ServiceView): string {
     const pass =
-      view.pass.length === 0
+      view.pass.length === 0 && !view.bell
         ? `<em>${T.passEmpty}</em>`
-        : view.pass.map((n) => `<b>${String(n)}</b>`).join('');
+        : view.pass.map((n) => `<b>${String(n)}</b>`).join('') +
+          (view.bell ? ` <em>${T.bell}</em>` : '');
     const door =
       view.post === 'salle' && view.door > 0
         ? `<p>${view.door === 1 ? T.door.one : fill(T.door.many, { n: view.door })}</p>`
@@ -400,7 +432,11 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
   function handHtml(view: ServiceView): string {
     if (view.carry === null) return '';
     const what =
-      view.carry.what === 'plate' ? fill(T.carryPlate, { n: view.carry.ticket }) : T.carryDirty;
+      view.carry.what === 'plate'
+        ? fill(T.carryPlate, { n: view.carry.ticket })
+        : view.carry.what === 'bell'
+          ? T.carryBell
+          : T.carryDirty;
     let more = '';
     if (view.post === 'cuisine') {
       const t = view.tickets.find((x) => x.number === view.carry?.ticket);
@@ -416,7 +452,8 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       const text = view.swap.mine ? T.swap.mine : T.swap.theirs;
       return `<b class="echange">${escape(fill(text, { nom: nameOf(view.partner), s }))}</b>`;
     }
-    if (briefLeft > 0) return escape(T.brief[view.post]);
+    if (briefLeft > 0)
+      return escape(view.stars >= TRICKS_FROM ? T.tricks[view.post] : T.brief[view.post]);
     return view.swapDue ? `<b>${T.swap.due}</b>` : '';
   }
 
@@ -427,8 +464,10 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     const other: PlayerIndex = me === 0 ? 1 : 0;
     const mine = state.posts[me];
     const theirs = state.posts[other];
+    // Un jour sur deux, le tablier trop grand change de dos.
+    const tooBig = world.common.day % 2 === me ? ` ${escape(T.tooBig)}` : '';
     if (mine !== null)
-      return `<b>${T.mine[mine]}</b> ${escape(fill(T.waiting[mine === 'salle' ? 'cuisine' : 'salle'], { nom: nameOf(other) }))}`;
+      return `<b>${T.mine[mine]}</b>${tooBig} ${escape(fill(T.waiting[mine === 'salle' ? 'cuisine' : 'salle'], { nom: nameOf(other) }))}`;
     return theirs === null
       ? ''
       : `<b>${escape(fill(T.offered[theirs], { nom: nameOf(other) }))}</b>`;
@@ -436,13 +475,21 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
 
   function endHtml(event: Ended, me: PlayerIndex): string {
     const e = T.end;
+    const review =
+      event.review === null
+        ? undefined
+        : content.places[options.world()?.common.place ?? '']?.clients[event.review.type]?.review;
+    const quote = event.review?.good === true ? review?.good : review?.bad;
     return `<h2>${event.finished ? e.title : e.stopped}</h2>
+      <p class="etoiles">${stars(event.stars)}</p>
       <p>${fill(e.served, { n: event.served, max: event.expected })}</p>
       ${event.lost > 0 ? `<p>${fill(e.lost, { n: event.lost })}</p>` : ''}
       <p class="sous">${e.tips} <b>${formatEuros(event.tips)}</b></p>
       ${event.bonus > 0 ? `<p><small>${fill(e.bonus, { sous: formatEuros(event.bonus) })}</small></p>` : ''}
       <p>${e.share} <b>${formatEuros(event.shares[me])}</b></p>
       ${event.record ? `<p class="record">${e.record}</p>` : ''}
+      ${quote === undefined ? '' : `<p class="gazette">${escape(quote)}</p>`}
+      ${event.rise === null ? '' : `<p class="record">${fill(e.rise, { n: event.rise, etoiles: stars(event.rise) })}</p>`}
       <p class="touche"><kbd>${keyLabel('Space')}</kbd> ${e.close}</p>`;
   }
 
@@ -499,7 +546,8 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     }
     if (event.type === 'service_shout') {
       const def = content.places[world.common.place]?.services[event.service];
-      const lines = def?.lines[event.moment];
+      const lines =
+        def === undefined ? undefined : linesOf(def, event.stars, event.session)[event.moment];
       const text = typeof lines === 'string' ? lines : lines?.[event.line];
       const keeper = content.places[world.common.place]?.villagers.find(
         (v) => v.id === def?.keeper,
@@ -524,9 +572,20 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     if (event.type === 'service_served') {
       const words = T.verdicts[event.verdict][post];
       tell(fill(words, { n: event.ticket, sous: formatEuros(event.tip) }));
-    } else if (event.type === 'service_wrong' && post === 'salle') tell(T.wrong);
-    else if (event.type === 'service_client' && post === 'salle' && event.what === 'lost')
-      tell(fill(T.lost, { n: event.table }));
+    } else if (event.type === 'service_changed') {
+      const garnish = content.recipes[event.dish]?.service?.garnish ?? '';
+      const words = fill(event.plain ? T.withoutIt : T.withIt, { garniture: garnish });
+      const n = post === 'salle' ? event.table : event.ticket;
+      tell(fill(T.changes[post], { n, quoi: words }));
+    } else if (event.type === 'service_rushed') tell(fill(T.rushes[post], { n: event.ticket }));
+    else if (event.type === 'service_bell' && event.what === 'eaten')
+      tell(fill(T.bellEaten[post], { sous: formatEuros(event.tip) }));
+    else if (event.type === 'service_wrong' && post === 'salle') tell(T.wrong);
+    else if (event.type === 'service_client' && post === 'salle' && event.what === 'lost') {
+      const quote = content.places[world.common.place]?.clients[event.kind]?.lost;
+      const gone = fill(T.lost, { n: event.table });
+      tell(quote === undefined ? gone : `${gone}. « ${quote} »`);
+    }
   }
 
   return {

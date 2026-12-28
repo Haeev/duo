@@ -392,3 +392,97 @@ test('après le guichet, le carnet montre les deux buts ouverts et les quatre vi
     await duo.close();
   }
 });
+
+// ---- Trois étoiles et au-delà (`etoiles-*`): les six types de clients, à deux navigateurs.
+
+test('trois étoiles, salle et cuisine: la dame, son copieur, le couple; puis le pressé et le critique', async ({
+  browser,
+}) => {
+  test.setTimeout(400_000);
+  const first = await open(browser, 'etoiles-couple');
+  try {
+    await expect.poll(() => text(first.host, 'tete'), { timeout: 20_000 }).toContain('★★★☆☆');
+    await expect
+      .poll(() => text(first.host, 'cote'), { timeout: 20_000 })
+      .toContain('la même chose que la dame au chapeau');
+    expect(await text(first.host, 'cote')).toContain('imposé');
+    await shot(first.host, 'etoiles-salle-couple');
+    expect(first.errors).toEqual([]);
+  } finally {
+    await first.close();
+  }
+  const second = await open(browser, 'etoiles-presse');
+  try {
+    await expect
+      .poll(() => text(second.guest, 'cote'), { timeout: 20_000 })
+      .toContain('changé d’avis');
+    await shot(second.host, 'etoiles-salle-presse');
+    await shot(second.guest, 'etoiles-cuisine');
+    expect(second.errors).toEqual([]);
+  } finally {
+    await second.close();
+  }
+});
+
+test('l’assiette oubliée se prend au passe-plat, deux tickets du même plat partent d’un geste', async ({
+  browser,
+}) => {
+  test.setTimeout(400_000);
+  const bell = await open(browser, 'etoiles-cloche');
+  try {
+    await expect.poll(() => text(bell.host, 'pied'), { timeout: 20_000 }).toContain('cloche');
+    await shot(bell.host, 'etoiles-cloche');
+    await bell.host.press('Space');
+    await expect
+      .poll(() => text(bell.host, 'main'), { timeout: 20_000 })
+      .toContain('assiette oubliée');
+    expect(bell.errors).toEqual([]);
+  } finally {
+    await bell.close();
+  }
+  const double = await open(browser, 'etoiles-double');
+  try {
+    await double.guest.press('Space');
+    await expect
+      .poll(() => text(double.guest, 'geste'), { timeout: 20_000 })
+      .toMatch(/^\d+ et \d+\. /);
+    await shot(double.guest, 'etoiles-double');
+    expect(double.errors).toEqual([]);
+  } finally {
+    await double.close();
+  }
+});
+
+test('la fin d’un service à trois étoiles: la Gazette, et la quatrième étoile', async ({
+  browser,
+}) => {
+  test.setTimeout(240_000);
+  const duo = await open(browser, 'etoiles-fin');
+  try {
+    for (const side of [duo.host, duo.guest])
+      await expect.poll(() => text(side, 'fin'), { timeout: 90_000 }).toMatch(/Gazette/);
+    expect(await text(duo.guest, 'fin')).toContain('4 étoiles');
+    await shot(duo.host, 'etoiles-fin');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});
+
+test('la soirée spéciale: le toast de Léonce', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const duo = await open(browser, 'etoiles-fete');
+  try {
+    const toast = duo.until(
+      duo.host,
+      'toast porté',
+      (w) => (serviceOf(w) as { readonly toasted?: boolean } | undefined)?.toasted === true,
+    );
+    await duo.host.page.setViewportSize(REFERENCE);
+    await toast;
+    await duo.host.shot('etoiles-fete');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});

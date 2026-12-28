@@ -18,6 +18,17 @@ export const SERVICE_TEXTS = {
     cuisine:
       'Tu vois les tickets, pas les gens. Dis à la salle le numéro et le plat: elle trouvera la table.',
   },
+  /** À partir de trois étoiles, ce qui est nouveau à chaque poste. */
+  tricks: {
+    salle:
+      'Un client s’impatiente ? Relance la cuisine depuis sa table. Et dis tout haut qui a changé d’avis.',
+    cuisine: 'Deux tickets du même plat partent ensemble sur un feu. Les tickets pressés d’abord !',
+  },
+  /** Taille unique: elle ne va jamais aux deux. */
+  tooBig: 'Il est trop grand pour toi. Léonce dit: « Tu grandiras. »',
+  board: 'Ardoise',
+  imposed: 'imposé',
+  assist: 'Aide partagée: {n} %',
   orders: 'Commandes',
   noOrder: 'Aucune commande en cours',
   tickets: 'Tickets',
@@ -25,12 +36,14 @@ export const SERVICE_TEXTS = {
   table: 'Table {n}',
   pass: 'Au passe-plat',
   passEmpty: 'rien',
+  bell: 'une cloche oubliée',
   door: { one: '1 client attend une table', many: '{n} clients attendent une table' },
   served: '{n} servis',
   servedOne: '1 servi',
   plates: 'Assiettes propres',
   dirty: 'À laver',
   garnishes: 'Garnitures',
+  napkins: 'Serviettes',
   /** Où en est un ticket. */
   state: {
     todo: { cook: 'à cuire', prep: 'à préparer' },
@@ -40,10 +53,13 @@ export const SERVICE_TEXTS = {
     over: 'ça brûle !',
     plated: 'en main',
   },
+  changed: 'il a changé d’avis !',
+  rushed: 'pressé !',
   withGarnish: '+ {garniture}',
   garnished: '{garniture} posée',
   carryPlate: 'En main: le {n}',
   carryDirty: 'En main: vaisselle sale',
+  carryBell: 'En main: l’assiette oubliée. Trouve quelqu’un qui n’a rien commandé.',
   drop: 'lâcher',
   mise: 'Garnitures coupées d’avance',
   cancel: 'laisser',
@@ -60,6 +76,20 @@ export const SERVICE_TEXTS = {
   },
   wrong: '« Ce n’est pas à moi, ça. »',
   lost: 'Table {n}: parti sans manger',
+  changes: {
+    salle: 'Table {n} change d’avis: {quoi}. Dis-le à la cuisine !',
+    cuisine: 'Le {n} change d’avis: {quoi}.',
+  },
+  withIt: 'avec {garniture}',
+  withoutIt: 'sans {garniture}',
+  rushes: {
+    salle: 'Cuisine relancée: le {n} passe en tête.',
+    cuisine: 'La salle réclame le {n} !',
+  },
+  bellEaten: {
+    salle: '« Je n’avais rien commandé. C’est très bon, rien. » +{sous}',
+    cuisine: 'L’assiette oubliée a trouvé preneur.',
+  },
   swap: {
     due: 'On change ! Va au crochet de ton côté.',
     mine: 'Casquette levée. {nom} a {s} s pour lever la sienne.',
@@ -76,6 +106,7 @@ export const SERVICE_TEXTS = {
     bonus: 'dont {sous} de bonus: personne n’a attendu',
     share: 'Ta part',
     record: 'Votre meilleur service !',
+    rise: '{etoiles} La brasserie passe à {n} étoiles !',
     close: 'continuer',
   },
   hidden: { salle: 'La cuisine: {nom} s’en occupe', cuisine: 'La salle: {nom} s’en occupe' },

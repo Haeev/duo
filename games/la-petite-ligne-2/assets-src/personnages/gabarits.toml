@@ -650,3 +650,13 @@ evasement = 0.025
 suivi = 0.9
 zones = [{ id = "toile", famille = "tissus", couleurs = ["lin", "craie", "ciel", "bleu_de_travail", "ficelle"], defaut = "lin" }, { id = "liens", famille = "tissus", couleurs = ["ficelle", "craie", "coquelicot", "marine"], defaut = "ficelle" }]
 tags = ["a-gagner", "travail"]
+
+# Même volume que le tablier, autres couleurs: aucun triangle de plus au paquet (`comme`).
+[[pieces]]
+id = "accessory-apron-terminus"
+nom = "Tablier du Terminus"
+description = "Le tablier de la Brasserie du Terminus, lie-de-vin en salle, crème en cuisine. Taille unique: celle de Léonce."
+slot = "accessory"
+comme = "accessory-apron"
+zones = [{ id = "toile", famille = "tissus", couleurs = ["brique", "craie", "encre"], defaut = "brique" }, { id = "liens", famille = "tissus", couleurs = ["craie", "brique", "moutarde"], defaut = "craie" }]
+tags = ["a-gagner", "travail"]
