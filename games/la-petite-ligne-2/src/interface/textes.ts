@@ -39,6 +39,8 @@ export const TEXTS = {
     boardTo: 'Monter vers {lieu}',
     unboard: 'Descendre',
     skipTrip: 'Passer le trajet',
+    /** Un plat en main et rien à viser: la touche d'action le mange. */
+    eat: 'Manger',
     waitOther: 'On attend {nom}',
   },
   /** Raison d'un refus (clé de la simulation): 4 mots au plus. */
@@ -125,6 +127,7 @@ export const TEXTS = {
     'not-enough-money': 'Pas assez d’argent',
     'not-furniture': 'Pas un meuble',
     'not-here': 'Pas à ce poste',
+    'not-hungry': 'Tu n’as plus faim',
     'not-needed': 'Pas besoin',
     'not-on-platform': 'Va sur le quai',
     'not-ripe': 'Pas encore mûr',
@@ -238,6 +241,11 @@ export const TEXTS = {
       plan: 'Nouveau plan : {nom}',
       piece: 'Nouvelle pièce dans ta garde-robe : {nom}',
     },
+    /** Étape franchie par l'autre joueur (`etape-franchie.ts`); `doneMissed`: dans une conversation que celui-ci n'a pas entendue. */
+    step: {
+      done: 'Étape franchie : {etape}',
+      doneMissed: 'Étape franchie : {etape} À relire au carnet.',
+    },
     /** Rappel de la course, une fois (`astuce-course.ts`); `{touche}` selon le clavier réel. */
     runHint: 'Maintiens {touche} pour courir (ça creuse un peu l’appétit)',
   },
@@ -344,6 +352,25 @@ export const TEXTS = {
     deposit: 'Verser',
     withdraw: 'Retirer',
     nothing: 'Choisis une case',
+  },
+  /** « Déjà raconté »: relecture des conversations et des scènes, onglet Quêtes (`carnet/recits.ts`). */
+  told: {
+    title: 'Déjà raconté',
+    open: 'Relire ({n})',
+    /** Conversations que l'autre a entendues sans toi. */
+    missedOne: '1 conversation entendue sans toi',
+    missed: '{n} conversations entendues sans toi',
+    heardBy: 'Entendu par {nom}',
+    heardBoth: 'Entendu par vous deux',
+    talk: 'Conversation',
+    scene: 'Scène à deux',
+    /** Qui parlait, quand la partie ne l'a pas retenu. */
+    oneOfYou: 'L’un de vous',
+    /** Plusieurs réponses étaient possibles: elles sont toutes montrées. */
+    eitherOr: 'On pouvait dire :',
+    openKeys: 'relire',
+    pickKeys: 'choisir',
+    backKeys: 'retour aux quêtes',
   },
   store: {
     label: 'Rangement',

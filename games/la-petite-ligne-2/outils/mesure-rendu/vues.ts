@@ -74,5 +74,29 @@ export const CONTROLES: readonly VueFixe[] = [
   },
 ];
 
+const VILLE_LIEUX = [
+  ['place', 125, 354, 28],
+  ['parvis', 140, 336, 18],
+  ['brasserie', 141, 370, 18],
+  ['tour', 161, 347, 18],
+  ['lampisterie', 116, 396, 18],
+  ['aiguilleurs', 48, 398, 18],
+  ['consigne', 104, 322, 18],
+] as const;
+
+/**
+ * Hautefonte, fabriquée à la main dans `donnees/` le temps de la mesure (`donnees-src/lieux/
+ * hautefonte/README.md`): la ville au plein jour, au flot du matin et la nuit.
+ */
+export const VILLE: readonly VueFixe[] = ['12:15', '08:15', '22:30'].flatMap((heure) =>
+  VILLE_LIEUX.map(([nom, x, y, largeur]) => ({
+    nom: `${nom}-${heure.replace(':', 'h')}`,
+    lieu: 'hautefonte',
+    cible: { x, y },
+    largeur,
+    heure,
+  })),
+);
+
 /** Taille des images et du canevas mesuré: la fenêtre du PC de référence (points CSS). */
 export const TAILLE = { largeur: 1536, hauteur: 864 } as const;

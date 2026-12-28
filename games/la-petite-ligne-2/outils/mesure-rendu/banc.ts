@@ -18,7 +18,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { type Browser, chromium, type Page } from '@playwright/test';
 import { createServer, type Plugin, type ViteDevServer } from 'vite';
-import { CONTROLES, TAILLE, VUES, type VueFixe } from './vues.ts';
+import { CONTROLES, TAILLE, VILLE, VUES, type VueFixe } from './vues.ts';
 
 const PAQUET = path.resolve(import.meta.dirname, '..', '..');
 const CHROMIUM = '/opt/pw-browsers/chromium';
@@ -148,7 +148,10 @@ async function images(dossier: string, vues: readonly VueFixe[]): Promise<void> 
   const releves = Object.fromEntries(
     parts.flatMap((part) => Object.entries(part)).sort(([a], [b]) => a.localeCompare(b)),
   );
-  writeFileSync(path.join(dossier, 'releves.json'), `${JSON.stringify(releves, null, 2)}\n`);
+  writeFileSync(
+    path.join(dossier, `releves${filtre === undefined ? '' : `-${filtre}`}.json`),
+    `${JSON.stringify(releves, null, 2)}\n`,
+  );
   process.stdout.write(`${JSON.stringify(releves, null, 2)}\n`);
 }
 
@@ -171,15 +174,24 @@ async function scenario(nom: 'arrivee' | 'sortie' | 'fuites', tours: number): Pr
   process.stdout.write(`${JSON.stringify(resultat, null, 1)}\n`);
 }
 
-const [commande, premier, second] = process.argv.slice(2);
+const LISTES: Readonly<Record<string, readonly VueFixe[]>> = {
+  controles: CONTROLES,
+  ville: VILLE,
+};
+const [commande, premier, second, filtre] = process.argv.slice(2);
 if (commande === 'images' && premier !== undefined) {
-  await images(path.resolve(premier), second === 'controles' ? CONTROLES : VUES);
+  const vues = LISTES[second ?? ''] ?? VUES;
+  // Un morceau de nom (« 22h30 ») n'en prend qu'une partie.
+  await images(
+    path.resolve(premier),
+    vues.filter(({ nom }) => nom.includes(filtre ?? '')),
+  );
 } else if (commande === 'arrivee' || commande === 'sortie')
   await scenario(commande, Number(premier ?? 2));
 else if (commande === 'fuites') await scenario('fuites', Number(premier ?? 20));
 else {
   process.stderr.write(
-    'usage: banc.ts images <dossier> [controles] | arrivee | sortie | fuites [tours]\n',
+    'usage: banc.ts images <dossier> [controles|ville [partie du nom]] | arrivee | sortie | fuites [tours]\n',
   );
   process.exitCode = 2;
 }

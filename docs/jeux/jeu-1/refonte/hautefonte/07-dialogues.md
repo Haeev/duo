@@ -55,7 +55,7 @@ Auteur: game-designer, 2026-12-04. Les conversations de toute la suite principal
 - {joueur}: (choix) « On cherche le bureau 512. » / « Il n'y a que le 511 ? »
   - CORBIÈRE: Le 511. C'est mon bureau. Pour le reste... je n'ai plus grand-chose à archiver. J'archive la poussière, par ordre alphabétique.
 - CORBIÈRE: Le bureau 512 n'est pas au plan. Je veux dire, il n'y est plus. Peut-être qu'il n'y a jamais été. Un thé ?
-- CORBIÈRE: Venez me voir aux archives, au sous-sol. J'ai des plans. Et un grand besoin de compagnie, je l'avoue.
+- CORBIÈRE: Les archives sont au sous-sol. Fermées, pour l'instant. Revenez plutôt me voir ici, au 511. J'ai un grand besoin de compagnie, je l'avoue.
 - NARRATION: Le thé est brûlant. Corbière y met trois sucres sans jamais en prendre.
 
 ### `prudence-visas` (guichet; étape `visas-complets`)
