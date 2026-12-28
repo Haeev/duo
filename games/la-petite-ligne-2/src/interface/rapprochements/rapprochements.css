@@ -658,6 +658,41 @@
   font-size: 1.3125rem;
   line-height: 1.4;
 }
+.lpl-archives__carte .trouve small {
+  color: #a3261d;
+  font-size: 1.0625rem;
+  font-weight: 750;
+}
+/* La conclusion se pose sur le Tableau, ses ficelles au-dessus d'elle. */
+.lpl-archives__carte:has(.conclu) {
+  background: #b98d5a radial-gradient(rgb(90 58 28 / 0.4) 12%, transparent 14%) 0 0 / 0.75rem
+    0.75rem;
+  border: 0.75rem solid #6b4727;
+}
+.lpl-archives__carte > .conclu {
+  width: 60rem;
+  padding: 4.5rem 3rem 1.75rem;
+}
+.lpl-archives__carte .conclu h2 {
+  font-size: 2.25rem;
+}
+.lpl-archives__carte .conclu ol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.625rem 0.875rem;
+  margin: 1.25rem 0 1.5rem;
+}
+.lpl-archives__carte .conclu li {
+  padding: 0.375rem 0.75rem;
+  background: #f1e3bd;
+  border-top: 0.1875rem solid var(--crayon);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.lpl-archives__carte .conclu .lpl-papier__tampon {
+  font-size: 1.5rem;
+}
 .lpl-archives__carte .touches {
   margin-top: 1.25rem;
 }

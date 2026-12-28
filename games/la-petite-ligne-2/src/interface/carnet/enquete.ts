@@ -6,7 +6,7 @@ import type { Content } from '../../donnees/charger';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { boardPages } from '../../simulation/rapprochements/lecture';
 import { el } from '../dom';
-import { boardPageHtml } from '../rapprochements/tableau';
+import { boardPageHtml, conclusionHtml } from '../rapprochements/tableau';
 import type { Tab } from './onglet';
 
 export function hasBoard(content: Content, world: ReadonlyWorld): boolean {
@@ -20,14 +20,18 @@ export function createBoardTab(content: Content): Tab {
       // Le dossier en cours à gauche, sinon le dernier conclu; les autres en face.
       const open = pages.findIndex((p) => !p.closed);
       const first = open >= 0 ? open : pages.length - 1;
-      const nodes = pages.map((page) => {
-        const node = el('div', { class: 'enquete' });
-        node.innerHTML = boardPageHtml(page);
-        return node;
-      });
+      const page = pages[first];
+      const node = (html: string): HTMLElement => {
+        const box = el('div', { class: 'enquete' });
+        box.innerHTML = html;
+        return box;
+      };
+      if (page === undefined) return { left: [], right: [], full: false };
+      const end = conclusionHtml(page);
+      const others = pages.filter((p) => p !== page).map((p) => node(boardPageHtml(p)));
       return {
-        left: nodes.slice(first, first + 1),
-        right: nodes.filter((_, i) => i !== first),
+        left: [node(boardPageHtml(page, false))],
+        right: end === '' ? others : [node(end), ...others],
         full: false,
       };
     },

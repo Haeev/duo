@@ -23,16 +23,20 @@ export function threadHtml(thread: ThreadView, withFact = true): string {
   </div>`;
 }
 
-export function boardPageHtml(page: BoardPage): string {
+export function conclusionHtml(page: BoardPage): string {
+  const lines = page.conclusion.map((c) => `<p>${escapeHtml(c)}</p>`).join('');
+  return lines === '' ? '' : `<div class="lpl-tableau__conclusion">${lines}</div>`;
+}
+
+export function boardPageHtml(page: BoardPage, withEnd = true): string {
   const threads =
     page.threads.length === 0
       ? `<p class="lpl-tableau__vide">${escapeHtml(T.boardEmpty)}</p>`
       : page.threads.map((t) => threadHtml(t)).join('');
-  const end = page.conclusion.map((c) => `<p>${escapeHtml(c)}</p>`).join('');
   return `<section class="lpl-tableau__page">
     <h2>${escapeHtml(page.title)} <small>${String(page.threads.length)}/${String(page.total)}</small></h2>
     <p class="lpl-tableau__question">${escapeHtml(page.question)}</p>
     <div class="lpl-tableau__fils">${threads}</div>
-    ${end === '' ? '' : `<div class="lpl-tableau__conclusion">${end}</div>`}
+    ${withEnd ? conclusionHtml(page) : ''}
   </section>`;
 }

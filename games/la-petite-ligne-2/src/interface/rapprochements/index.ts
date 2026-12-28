@@ -464,7 +464,7 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
       const helped = event.helped ? `<small>${say(T.helped, { nom: keeper })}</small>` : '';
       cards.push({
         age: 0,
-        html: `<div class="trouve"><h2>${say(T.found)}</h2>${helped}${threadHtml(thread)}<p class="touches">${key('act')} ${say(T.keys.next)}</p></div>`,
+        html: `<div class="trouve"><small>${say(T.found)}</small><h2>${escapeHtml(thread.thread)}</h2>${helped}${threadHtml(thread)}<p class="touches">${key('act')} ${say(T.keys.next)}</p></div>`,
       });
       cue('carnet-ouvre');
     } else if (event.type === 'archive_closed') {
@@ -472,7 +472,7 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
       const lines = def.conclusion.map((c) => `<p>${escapeHtml(c)}</p>`).join('');
       cards.push({
         age: 0,
-        html: `<div class="conclu"><small>${escapeHtml(def.question)}</small><h2>${say(T.closed)}</h2>${lines}<span class="lpl-papier__tampon red">${say(T.closed)}</span><p class="touches">${key('act')} ${say(T.keys.next)}</p></div>`,
+        html: `<div class="conclu"><h2>${escapeHtml(def.question)}</h2><ol>${def.links.map((l) => `<li>${escapeHtml(l.thread)}</li>`).join('')}</ol>${lines}<span class="lpl-papier__tampon red">${say(T.closed)}</span><p class="touches">${key('act')} ${say(T.keys.next)}</p></div>`,
       });
     } else if (event.type === 'archive_missed' && reading) {
       const text =
