@@ -33,29 +33,12 @@ import { createSession, type Session } from '../src/session';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import { HOOKS } from '../src/simulation/quetes/crochets';
 import { storyOf } from '../src/simulation/quetes/faits';
-import type { Sim } from '../src/simulation/noyau/pas';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 import { foreseenPlaces } from '../src/simulation/voyage';
 import { dataFiles, newSim } from './aides';
 import { contextOf, wait } from './aides-l3';
+import { askToLeave, shareAll, type Files } from './aides-lots';
 import { HAUTEFONTE, hautefonteFiles, storyFiles } from './aides-hautefonte';
-
-type Files = Record<string, unknown>;
-
-/** Les fiches du démarrage et le lot du lieu, partagés comme le fait la fabrication. */
-function share(
-  files: Files,
-  place: string,
-  props: readonly string[],
-): { start: Files; lot: Files } {
-  const start: Files = {};
-  const lot: Files = {};
-  for (const [file, value] of Object.entries(files)) {
-    const own = file.startsWith(`lieux/${place}/`) && file !== `lieux/${place}/lieu.json`;
-    (own || props.includes(`/donnees/${file}`) ? lot : start)[file] = value;
-  }
-  return { start, lot };
-}
 
 const declared = readLots(PAQUET).find((l) => l.place === HAUTEFONTE);
 if (declared === undefined) throw new Error('Hautefonte sans lot.json');
@@ -80,15 +63,6 @@ function machine(
   return { content, places, read };
 }
 
-/** L'histoire demande le départ, sans attendre la fin des scènes du premier matin. */
-function askToLeave(sim: Sim, ending: string | null): void {
-  wait(sim, 0.2);
-  const story = storyOf(sim.world);
-  story.scene = null;
-  story.queue = [];
-  story.departure = { to: HAUTEFONTE, since: sim.world.tick, ending };
-}
-
 describe('lots de Hautefonte', () => {
   let files: Files;
   let start: Files;
@@ -96,9 +70,12 @@ describe('lots de Hautefonte', () => {
 
   beforeAll(async () => {
     files = await hautefonteFiles();
-    ({ start, lot } = share(files, HAUTEFONTE, declared.props));
+    const shared = shareAll(files, [declared]);
+    start = shared.start;
     // La foule n'a rien à voir avec les lots et son contrôle est long: un seul test la garde.
-    lot = Object.fromEntries(Object.entries(lot).filter(([file]) => !file.endsWith('/foule.json')));
+    lot = Object.fromEntries(
+      Object.entries(shared.lotOf(HAUTEFONTE)).filter(([file]) => !file.endsWith('/foule.json')),
+    );
     await loadStartPortraits();
   });
 
@@ -109,7 +86,7 @@ describe('lots de Hautefonte', () => {
     expect(content.places[HAUTEFONTE]).toBeUndefined();
     expect(content.awaited[HAUTEFONTE]?.name).toBe('Hautefonte');
     const sim = newSim(content);
-    askToLeave(sim, 'a-suivre-hautefonte');
+    askToLeave(sim, HAUTEFONTE, 'a-suivre-hautefonte');
     places.request(foreseenPlaces(content, sim.world));
     const events = wait(sim, 3);
     expect(events.map((e) => e.type)).toContain('chapter_ended');
@@ -170,7 +147,7 @@ describe('lots de Hautefonte', () => {
       if (sim === null) throw new Error('hôte sans simulation');
       await play(host, guest, () => guest.view.world() !== null);
       expect([mine.read, theirs.read]).toEqual([[], []]);
-      askToLeave(sim, null);
+      askToLeave(sim, HAUTEFONTE, null);
       sim.revisions.common += 1;
       await play(host, guest, () => {
         // Ce que chaque écran lirait à cet instant: jamais le lieu sans ses fiches ni ses portraits.
@@ -200,7 +177,7 @@ describe('lots de Hautefonte', () => {
       if (sim === null) throw new Error('hôte sans simulation');
       await play(host, guest, () => guest.view.world() !== null);
       const before = guest.view.world()?.players.map((p) => ({ ...p.body }));
-      askToLeave(sim, null);
+      askToLeave(sim, HAUTEFONTE, null);
       sim.revisions.common += 1;
       let apart = 0;
       await play(host, guest, () => {
@@ -225,7 +202,7 @@ describe('lots de Hautefonte', () => {
     const before = machine(start, lot);
     await before.places.load([HAUTEFONTE]);
     const sim = newSim(before.content);
-    askToLeave(sim, null);
+    askToLeave(sim, HAUTEFONTE, null);
     wait(sim, 2);
     const snapshot = snapshotOf(sim.world, before.content);
     const saved = {
@@ -262,7 +239,7 @@ describe('lots de Hautefonte', () => {
   });
 
   it('le lieu arrivé après coup est le même que lu au démarrage, foule comprise', async () => {
-    const { content, places } = machine(start, share(files, HAUTEFONTE, declared.props).lot);
+    const { content, places } = machine(start, shareAll(files, [declared]).lotOf(HAUTEFONTE));
     await places.load([HAUTEFONTE]);
     const whole = loadContent(files);
     expect(content).toEqual(whole);
@@ -295,6 +272,48 @@ describe('lots de Hautefonte', () => {
       const id = path.basename(file, '.json');
       expect(declared.portraits.includes(id), id).toBe(!elsewhere.has(id));
     }
+  });
+});
+
+describe('chaque lieu à lots du paquet', () => {
+  let files: Files;
+  const lots = readLots(PAQUET);
+  /** Les lieux à lots dont le contenu est là: Hautefonte assemblée, et tout lieu monté. */
+  const mounted = (): typeof lots => lots.filter((l) => `lieux/${l.place}/lieu.json` in files);
+
+  beforeAll(async () => {
+    files = await hautefonteFiles();
+  });
+
+  it('le démarrage se lit sans eux, puis chacun arrive seul', async () => {
+    const present = mounted();
+    expect(present.map((l) => l.place)).toContain(HAUTEFONTE);
+    const { start, lotOf } = shareAll(files, lots);
+    for (const { place } of present) {
+      const content = loadContent(start, new Set(present.map((l) => l.place)));
+      const places = createPlaceLoader({ content, read: (id) => Promise.resolve(lotOf(id)) });
+      await places.load([place]);
+      expect(content.places[place], place).toBeDefined();
+    }
+  });
+
+  it('aucun autre lieu ni le socle ne cite un meuble réservé', () => {
+    const owner = new Map(
+      lots.flatMap(({ place, props }) => props.map((p) => [path.basename(p, '.json'), place])),
+    );
+    const { start, lotOf } = shareAll(files, lots);
+    const cited: string[] = [];
+    const walk = (file: string, here: string | null, node: unknown): void => {
+      if (typeof node === 'string') {
+        const place = owner.get(node);
+        if (place !== undefined && place !== here) cited.push(`${file}: « ${node} » (${place})`);
+      } else if (typeof node === 'object' && node !== null)
+        for (const value of Object.values(node)) walk(file, here, value);
+    };
+    for (const [file, data] of Object.entries(start)) walk(file, null, data);
+    for (const { place } of lots)
+      for (const [file, data] of Object.entries(lotOf(place))) walk(file, place, data);
+    expect(cited).toEqual([]);
   });
 });
 
@@ -368,14 +387,30 @@ describe('gabarit: un lieu de plus', () => {
     ]);
   });
 
+  it('une série sans meuble ou un portrait sans dessin sont refusés en les nommant', () => {
+    const file = `donnees-src/lieux/${ID}/lot.json`;
+    const lot = {
+      schema: 1,
+      series: ['factice'],
+      portraits: ['visage-factice'],
+      pourquoi: 'essai',
+    };
+    write(file, JSON.stringify({ ...lot, series: ['facitce'] }));
+    expect(() => readLots(paquet)).toThrow(/lieu-factice\/lot\.json: série « facitce »/);
+    write(file, JSON.stringify({ ...lot, portraits: ['habitant-du-lieu'] }));
+    expect(() => readLots(paquet)).toThrow(/lot\.json: portrait « habitant-du-lieu » sans dessin/);
+    write(file, JSON.stringify(lot));
+    expect(readLots(paquet)).toHaveLength(1);
+  });
+
   it('le lieu du gabarit, arrivé par son lot, est jouable comme les autres', async () => {
     const files = dataFiles();
     for (const file of plan(path.join(PAQUET, 'donnees', '_gabarits'), 'lieu', ID, null))
       files[file.path] = file.value;
-    const { start, lot } = share(files, ID, []);
+    const { start, lotOf } = shareAll(files, [{ place: ID, props: [] }]);
     const content = loadContent(start, new Set([ID]));
     expect(content.places[ID]).toBeUndefined();
-    const places = createPlaceLoader({ content, read: () => Promise.resolve(lot) });
+    const places = createPlaceLoader({ content, read: () => Promise.resolve(lotOf(ID)) });
     await places.load([ID]);
     expect(content.places[ID]?.map.points.descente).toBeDefined();
     expect(content.awaited[ID]).toBeUndefined();

@@ -73,13 +73,13 @@ Budgets ajoutés (lieu monté; règle: relevé plus 15 %, arrondi aux 50 000 oct
 | sources, fiches hautefonte | 729 473 octets, 134 fichiers | 850 000, 160 fichiers |
 | sources, portraits hautefonte | 0,33 Mo, 6 fichiers | 1,4 Mo, 24 fichiers |
 
-Démarrage après le changement, lieu fermé: `fichiers` 1 760 181 octets (79 819 de marge, contre 33 284), `portraits-dessins` 2 308 518 (341 482, contre 51 715), `index` 2 650 344 (49 656, contre 52 504: le chargeur y ajoute 2 848 octets).
+Démarrage après le changement, lieu fermé: `fichiers` 1 760 181 octets (79 819 de marge, contre 33 284), `portraits-dessins` 2 308 518 (341 482, contre 51 715), `index` 2 650 434 (49 566, contre 52 504: le chargeur y ajoute 2 938 octets).
 
 ### Conséquences
 
-- `content.props`, `places`, `awaited`, `time` et `book` sont remplacés quand un lieu arrive: le code les relit sur `content` et n'en garde pas de copie.
-- Un lieu à lots peut citer le contenu d'un lieu visité avant lui (les lots se chargent dans l'ordre des voyages), jamais celui d'un lieu qu'on peut ne pas avoir vu; Aubrune et le socle commun ne citent d'un lieu à lots que son nom, ses points et ses objets de photo.
-- Un meuble d'une série réservée à un lieu ne se cite pas ailleurs: le démarrage s'arrête sur « meuble inconnu ». Un personnage qui se montre dans deux lieux garde son portrait au démarrage (Anatole).
+- `content.props`, `places`, `awaited`, `time` et `book` sont remplacés quand un lieu arrive: le code les relit sur `content` et n'en garde pas de copie; une table qu'on en tire se garde sous la table d'origine (`WeakMap`, exemple: `allShops`).
+- Un lieu à lots ne cite que le démarrage et lui-même: chacun se charge seul. Aubrune et le socle commun ne citent d'un lieu à lots que son nom, ses points et ses objets de photo.
+- Un meuble d'une série réservée à un lieu ne se cite pas ailleurs. En jeu, la faute arrête le démarrage si elle est dans un lieu sans lot ou dans le socle, mais seulement le voyage si elle est dans un autre lieu à lots: `tests/lots-lieux.test.ts` la refuse avant, partout. Un personnage qui se montre dans deux lieux garde son portrait au démarrage (Anatole).
 - L'avancement de l'histoire (`storyProgress`) compte les suites des lieux présents: celle d'un lieu à lots n'y entre qu'à l'arrivée, si elle a une `saga` (Hautefonte n'en a pas aujourd'hui).
 - L'Atelier et les pages de démonstration lisent tout d'un coup (`src/donnees/fichiers-outils.ts`).
 - Le code propre à Hautefonte reste dans `index`: environ 110 000 octets (foule 54 000, service 28 000, rue 27 000, immeubles 3 000). Les façades, les devantures et l'écran du service sont déjà des lots à part. En sortir le reste demande d'enregistrer après coup les systèmes de simulation, les briques et les contrôles de données, aujourd'hui importés d'office: gain de 4 % au plus, sur le code qui fait autorité chez l'hôte. Non fait.
@@ -92,6 +92,6 @@ Démarrage après le changement, lieu fermé: `fichiers` 1 760 181 octets (79 81
 4. `portraits`: les habitants qu'on ne rencontre que là.
 5. Monter le lieu dans `donnees/lieux/<lieu>/`, puis `pnpm build`: les lots `fiches-<lieu>` et `portraits-<lieu>` apparaissent.
 6. Au-delà de 256 Ko, la fabrication refuse un lot sans budget: ajouter sa ligne à `CODE_BUDGET` (`vite.config.ts`), relevé plus 15 %, en le disant.
-7. Ajouter l'entrée du lieu dans `PLACES` (`tests/poids-paquet.test.ts`): sons, décors, fiches, portraits.
+7. Ajouter l'entrée du lieu dans `PLACES` (`tests/poids-paquet.test.ts`): `fiches`, et ce qu'il a de `sons`, `décors` et `portraits`. Un lieu à lots sans entrée fait échouer le test.
 8. `pnpm vitest run tests/lots-lieux.test.ts tests/poids-paquet.test.ts`.
 9. Aucun fichier de `src/` à toucher: s'il en faut un, c'est le moteur qui est à corriger.

@@ -19,6 +19,7 @@ import type { Plugin } from 'vite';
 const PREFIX = 'virtual:lots/';
 const PORTRAITS = '/assets/commun/interface/portraits';
 const PROPS = '/donnees/commun/meubles';
+const drawing = (id: string): string => `${PORTRAITS}/${id}.svg`;
 
 const Id = v.pipe(v.string(), v.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/));
 
@@ -72,6 +73,12 @@ export function readLots(root: string): PlaceLot[] {
       if (other !== undefined) throw new Error(`${file}: ${claim} déjà dans le lot de ${other}`);
       owners.set(claim, place);
     }
+    for (const id of series)
+      if (!seriesOf.has(id))
+        throw new Error(`${file}: série « ${id} » d'aucun meuble de ${PROPS.slice(1)}/`);
+    for (const id of portraits)
+      if (!existsSync(path.join(root, drawing(id))))
+        throw new Error(`${file}: portrait « ${id} » sans dessin (${drawing(id).slice(1)})`);
     lots.push({ place, props: series.flatMap((id) => seriesOf.get(id) ?? []), portraits });
   }
   return lots;
@@ -84,7 +91,6 @@ const filesGlob = (patterns: readonly string[]): string =>
 const drawingsGlob = (patterns: readonly string[]): string =>
   `export default ${glob(patterns, ", query: '?raw'")};\n`;
 
-const drawing = (id: string): string => `${PORTRAITS}/${id}.svg`;
 /** La fiche `lieu.json` reste au démarrage: le quai doit savoir si le lieu existe et s'il est ouvert. */
 const cardOf = (place: string): string => `/donnees/lieux/${place}/lieu.json`;
 

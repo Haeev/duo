@@ -95,8 +95,6 @@ export function createShopScreen(
   let message: { text: string; until: number; mood: 'yes' | 'no' | 'joy' } | null = null;
   let last: { world: ReadonlyWorld; me: PlayerIndex } | null = null;
 
-  const shops = allShops(content);
-
   /**
    * Vignettes des pièces de tenue, faites par l'aperçu de l'éditeur (même rendu, même cadrage que
    * ses cases) sur la silhouette et la peau du joueur, puis l'aperçu est libéré aussitôt: aucun
@@ -115,7 +113,7 @@ export function createShopScreen(
   }
   function makeThumbs(world: ReadonlyWorld, me: PlayerIndex): void {
     if (preview === undefined || thumbsBusy || thumbsFailed || ui === null) return;
-    const lines = shops.get(ui.shop)?.pieces ?? [];
+    const lines = allShops(content).get(ui.shop)?.pieces ?? [];
     const { shape, skin } = lookOf(world, me);
     const missing = lines.filter((l) => !pieceThumbs.has(thumbKey(l.piece, shape, skin)));
     if (missing.length === 0) return;
@@ -162,11 +160,11 @@ export function createShopScreen(
 
   /** La réplique du commerçant de la boutique ouverte (sa fiche), à défaut le texte commun. */
   function keeperSays(moment: ShopMoment, common: string): string {
-    const shop = ui === null ? undefined : shops.get(ui.shop);
+    const shop = ui === null ? undefined : allShops(content).get(ui.shop);
     return (shop === undefined ? null : shopSays(shop, moment)) ?? common;
   }
   function keeperRefuses(reason: string): string {
-    const shop = ui === null ? undefined : shops.get(ui.shop);
+    const shop = ui === null ? undefined : allShops(content).get(ui.shop);
     return (
       (shop === undefined ? null : shopSaysRefusal(shop, reason)) ??
       shopRefusalText(reason) ??
