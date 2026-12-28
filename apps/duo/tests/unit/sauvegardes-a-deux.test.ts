@@ -328,7 +328,8 @@ describe('cas limites de la relecture du 28 décembre 2026', () => {
       await store(...args);
     };
     await openSalon(net, a, b);
-    for (const count of [5, 6, 10]) await b.saves.write(GAME_ID, save(count), members);
+    // La même partie, que l'autre a continuée.
+    for (const count of [4, 5, 6, 10]) await b.saves.write(GAME_ID, save(count), members);
     const head = await b.saves.head(GAME_ID);
     if (head === null) throw new Error('tête absente');
     await until(net, 'comparées', () => a.state().salon?.saveSyncing === false);

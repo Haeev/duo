@@ -34,9 +34,15 @@ export const SaveMessageSchema = v.variant('k', [
   v.object({ k: v.literal('busy') }),
   /**
    * Cette machine a une partie de ce jeu faite avec un autre ordinateur: en cours, ou mise de côté à
-   * l'instant (`aside`) par celle des deux joueurs présents. Rien d'elle ne sort.
+   * l'instant (`aside`) par celle des deux joueurs présents. `kept`: reprise exprès, celle des deux
+   * joueurs ne prend pas sa place. Rien d'elle ne sort.
    */
-  v.object({ k: v.literal('elsewhere'), game: Game, aside: v.boolean() }),
+  v.object({
+    k: v.literal('elsewhere'),
+    game: Game,
+    aside: v.boolean(),
+    kept: v.optional(v.boolean()),
+  }),
   /** L'hôte a choisi de jouer sans la partie d'en face, ou y renonce. */
   v.object({ k: v.literal('without'), game: Game, on: v.boolean() }),
   /** Partie finie: la sauvegarde de sortie de l'hôte est écrite (sa tête est déjà partie), ou non. */

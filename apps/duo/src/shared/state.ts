@@ -140,7 +140,7 @@ export type SaveNoteView =
    * Partie faite avec un autre ordinateur (PC remplacé, dossier de Duo refait): ici, en face, ou
    * mise de côté en face par la partie des deux joueurs présents.
    */
-  | { readonly kind: 'elsewhere'; readonly where: 'here' | 'there' | 'there-aside' }
+  | { readonly kind: 'elsewhere'; readonly where: 'here' | 'there' | 'there-kept' | 'there-aside' }
   /** Deux parties que rien ne départage: l'hôte choisit laquelle continue. */
   | {
       readonly kind: 'choice';
@@ -303,8 +303,12 @@ export type NoticeView =
   | {
       readonly kind: 'save-not-received';
       readonly gameName: string;
-      /** `choice`: deux parties différentes sont apparues entre-temps. */
-      readonly cause: Extract<SaveNoteView, { kind: 'unreceived' }>['cause'] | 'choice';
+      /**
+       * `choice`: deux parties différentes sont apparues entre-temps; `replaced`: une autre partie a
+       * pris la place de celle que le salon montrait.
+       */
+      readonly cause:
+        Extract<SaveNoteView, { kind: 'unreceived' }>['cause'] | 'choice' | 'replaced';
     }
   /** Chez l'invité: l'hôte n'a pas pu reprendre la partie, rien n'a commencé. */
   | { readonly kind: 'peer-save-refused'; readonly gameName: string }

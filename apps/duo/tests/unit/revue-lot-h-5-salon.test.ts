@@ -298,7 +298,7 @@ describe('HW01, HW02, HV04: un silence n’est pas un Duo trop ancien', () => {
     b.saves.head = async (gameId) => {
       if (first) {
         first = false;
-        await new Promise((resolve) => setTimeout(resolve, 4000));
+        await new Promise((resolve) => setTimeout(resolve, 5000));
       }
       return head(gameId);
     };
@@ -634,5 +634,145 @@ describe('HU04, HU05, HX06: historique', () => {
     };
     expect(file.reason).toBe('stopped');
     expect((await a.history.recent(GAME_ID, 1))[0]?.reason).toBe('disconnect-stop');
+  });
+});
+
+describe('relecture interne: chemins encore muets ou bloqués', () => {
+  const abime = (machine: Machine, sha256: string): Promise<void> =>
+    writeFile(path.join(slot(machine.dir), `${sha256}.json`), 'abîmée');
+
+  it('tête illisible ici, partie plus ancienne en face: reprise, et dite aux deux', async () => {
+    const { net, a, b } = await pair();
+    await peerAhead(a, b);
+    for (const name of ['head.json', 'head.json.bak'])
+      await writeFile(path.join(slot(b.dir), name), '{');
+    await refresh(b);
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await until(net, 'dit aux deux', () => kind(a) === 'fallback' && kind(b) === 'fallback');
+    expect([await current(a), await current(b)]).toEqual(['Compteur 1', 'Compteur 1']);
+  });
+
+  it('courante abîmée et parties différentes: la précédente d’ici continue, l’autre est dite', async () => {
+    const { net, a, b } = await pair();
+    const members = { members: [a.machineId, b.machineId] };
+    for (const count of [1, 2, 3]) await a.saves.write(GAME_ID, save(count), members);
+    const last = await a.saves.write(GAME_ID, save(4), { ...members, over: new Date() });
+    for (let count = 40; count < 49; count += 1) await b.saves.write(GAME_ID, save(count), members);
+    await abime(a, last.sha256);
+    await refresh(a, b);
+    await together(net, a, b);
+    await eventually(net, 'accord', async () => (await current(b)) === 'Compteur 3');
+    expect(await current(a)).toBe('Compteur 3');
+    expect((await a.saves.backups(GAME_ID)).map((copy) => copy.label)).toContain('Compteur 48');
+  });
+
+  for (const previous of [true, false])
+    it(`choix à faire, courante d’ici abîmée, ${previous ? 'précédente lisible' : 'rien d’autre'}: pas de blocage`, async () => {
+      const dirs = { a: await tempDir('A'), b: await tempDir('B') };
+      await legacy(dirs.b, 40, 240, '2026-11-15T21:00:00.000Z');
+      const { net, a, b } = await pair({}, dirs);
+      if (previous) await a.saves.write(GAME_ID, save(11), { alone: true });
+      const last = await a.saves.write(GAME_ID, save(12), { alone: true });
+      await abime(a, last.sha256);
+      await refresh(a, b);
+      await together(net, a, b);
+      await openSalon(net, a, b);
+      if (previous) {
+        await until(net, 'choix', () => kind(a) === 'choice');
+        expect(await a.platform.handleIntent('salon:choose-save', { keep: 'here' })).toEqual({
+          ok: true,
+        });
+      }
+      await play(net, a, b);
+      expect(a.game.count).toBe(previous ? 11 : 40);
+    });
+
+  it('une autre partie prend la place entre « C’est parti » et le lancement: retour au salon', async () => {
+    const { net, a, b } = await pair();
+    const members = { members: [a.machineId, b.machineId] };
+    await a.saves.write(GAME_ID, save(1), members);
+    for (const count of [40, 41, 42]) await b.saves.write(GAME_ID, save(count), members);
+    await refresh(a, b);
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const store = a.saves.storeRevision.bind(a.saves);
+    a.saves.storeRevision = async (...args) => {
+      await gate;
+      await store(...args);
+    };
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    a.liaison.setReady(true);
+    b.liaison.setReady(true);
+    await until(net, 'lancement', () => a.state().match !== null);
+    release();
+    await until(net, 'retour', () => a.state().notice !== null);
+    expect(a.state().notice).toMatchObject({ kind: 'save-not-received', cause: 'replaced' });
+    expect(a.game.init).toBeNull();
+    await until(net, 'dit', () => kind(a) === 'conflict');
+  });
+
+  it('partie d’un autre ordinateur reprise exprès: une comparaison ne défait pas ce choix', async () => {
+    const { net, a, b } = await pair();
+    await a.saves.write(GAME_ID, save(480), { members: [a.machineId, 'ancien-pc'] });
+    await a.saves.write(GAME_ID, save(3), {
+      members: [a.machineId, b.machineId],
+      replaces: 'replaced',
+    });
+    await refresh(a, b);
+    await together(net, a, b);
+    await eventually(net, 'commune', async () => (await current(b)) === 'Compteur 3');
+    await openSalon(net, a, b);
+    const copy = (await a.saves.backups(GAME_ID)).find((item) => item.label === 'Compteur 480');
+    await a.platform.handleIntent('salon:restore-save', { id: copy?.sha256 ?? '' });
+    await until(net, 'dit aux deux', () => kind(a) === 'elsewhere');
+    await b.platform.handleIntent('salon:retry-saves', null);
+    await settle(net, 1500);
+    expect(await current(a)).toBe('Compteur 480');
+    expect(kind(a)).toBe('elsewhere');
+    expect(kind(b)).toBe('elsewhere');
+    // Rien à livrer: elle ne sort pas d'ici.
+    expect(a.platform.busy).toBe(false);
+  });
+
+  it('« Réessayer » après l’accord: l’invité n’en garde pas un faux message', async () => {
+    const { net, a, b } = await pair();
+    await peerAhead(a, b);
+    a.saves.storeRevision = () => Promise.reject(locked());
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await until(net, 'dit', () => kind(a) === 'unreceived' && kind(b) === 'undelivered');
+    await a.platform.handleIntent('salon:accept-older', null);
+    await until(net, 'prévenu', () => JSON.stringify(note(b)).includes('"without":true'));
+    await a.platform.handleIntent('salon:retry-saves', null);
+    await settle(net, 500);
+    await until(net, 'dit encore', () => kind(a) === 'unreceived' && kind(b) === 'undelivered');
+    expect(note(a)).toMatchObject({ accepted: false });
+    expect(note(b)).toMatchObject({ without: false });
+  });
+
+  it('copie écartée reprise: un avis déjà lu ne revient pas chez l’invité', async () => {
+    const { net, a, b } = await pair();
+    const members = { members: [a.machineId, b.machineId] };
+    // Deux divergences déjà lues: la plus récente est ensuite reprise par l'hôte.
+    for (const count of [1, 2])
+      await a.saves.write(GAME_ID, save(count), { ...members, replaces: 'conflict' });
+    await a.saves.write(GAME_ID, save(3), { ...members, replaces: 'conflict' });
+    await refresh(a);
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await until(net, 'dit', () => kind(a) === 'conflict' && kind(b) === 'conflict');
+    await play(net, a, b);
+    await backToSalon(net, a, b);
+    expect([note(a), note(b)]).toEqual([null, null]);
+    await a.platform.handleIntent('end:dismiss', null);
+    const copy = (await a.saves.backups(GAME_ID)).find((item) => item.label === 'Compteur 2');
+    await a.platform.handleIntent('salon:restore-save', { id: copy?.sha256 ?? '' });
+    await eventually(net, 'suivie', async () => (await current(b)) === 'Compteur 2');
+    await settle(net, 500);
+    expect(note(b)).toBeNull();
   });
 });

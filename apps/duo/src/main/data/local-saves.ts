@@ -21,6 +21,7 @@ import {
   headFromFile,
   headToFile,
   nextHead,
+  previousOf,
   sameHead,
   type BackupReason,
   type HeadContent,
@@ -106,7 +107,6 @@ interface OpenHead {
   /** Révisions, citées ou non, à mettre dans `anciennes/` à la prochaine écriture. */
   readonly toArchive: readonly string[];
   readonly unreadable: boolean;
-  readonly recovered: boolean;
 }
 
 export function sha256Of(data: Uint8Array): string {
@@ -149,7 +149,7 @@ export class LocalSaves {
     const read = await readJsonSafe(file, HeadFileSchema, new Date(), (value) => ({
       ...value,
       keepUncited: true,
-      recovered: true,
+      rescued: true as const,
     }));
     if (read.status === 'ok' && read.from === 'backup')
       this.onProblem('head-recovered', gameId, new Error('head.json repris de sa copie'));
@@ -159,7 +159,6 @@ export class LocalSaves {
         keepUncited: true,
         toArchive: [],
         unreadable: read.status === 'invalid' || (await this.hadHead(gameId)),
-        recovered: false,
       };
     const head = headFromFile(read.value);
     if (head.writtenAt === UNKNOWN_DATE) head.writtenAt = await this.fileDate(gameId, head.sha256);
@@ -174,7 +173,6 @@ export class LocalSaves {
         ...(legacy ? [head.sha256, ...read.value.previous] : []),
       ],
       unreadable: false,
-      recovered: read.value.recovered === true,
     };
   }
 
@@ -206,7 +204,9 @@ export class LocalSaves {
       .filter((copy) => copy.reason !== 'previous' && !cited.has(copy.sha256))
       .map((copy) => copy.sha256);
     const wanted = [...new Set([...open.toArchive, ...evicted])];
-    const kept = await this.archiveCopies(gameId, wanted, cited);
+    // Copiées, pas déplacées: si la tête ne s'écrit pas, l'ancienne les cite encore. Le ménage qui la
+    // suit retire les originaux.
+    const kept = await this.archiveCopies(gameId, wanted, new Set([...cited, ...evicted]));
     const complete = !open.keepUncited || (await this.archiveUncited(gameId, head));
     const archived = kept.length === 0 && complete;
     await writeJsonSafe(path.join(this.slotDir(gameId), 'head.json'), {
@@ -248,7 +248,10 @@ export class LocalSaves {
           // de courant juste après ne doit pas laisser une copie vide pour seul exemplaire.
           const data = await withRetries(() => readFile(from));
           if (sha256Of(data) === sha256) await writeFileSafe(to, data, { backup: false });
-          else this.onProblem('archive-damaged', gameId, new Error(sha256));
+          else {
+            this.onProblem('archive-damaged', gameId, new Error(sha256));
+            await writeFileSafe(`${to}.abime`, data, { backup: false });
+          }
         } else await withRetries(() => rename(from, to));
       } catch (error) {
         // Fichier absent ou déjà rangé: rien à protéger de plus.
@@ -348,8 +351,7 @@ export class LocalSaves {
   ): Promise<{ copy: SaveHead | SaveBackup; data: Uint8Array; fallback: boolean } | null> {
     const current = await this.loadRevision(gameId, head.sha256);
     if (current !== null) return { copy: head, data: current, fallback: false };
-    for (const copy of head.backups) {
-      if (copy.reason !== 'previous') continue;
+    for (const copy of previousOf(head)) {
       const data = await this.loadRevision(gameId, copy.sha256);
       if (data !== null) return { copy, data, fallback: true };
     }
@@ -358,7 +360,7 @@ export class LocalSaves {
 
   status(gameId: string): Promise<SaveStatus> {
     return this.exclusive(gameId, async () => {
-      const { head, unreadable, recovered } = await this.openHead(gameId);
+      const { head, unreadable } = await this.openHead(gameId);
       if (head === null) return { kind: unreadable ? 'unreadable' : 'empty' };
       const found = await this.readable(gameId, head);
       if (found === null) return { kind: 'unreadable' };
@@ -367,7 +369,7 @@ export class LocalSaves {
         summary: summaryOf(found.copy, head),
         head,
         fallback: found.fallback,
-        recovered,
+        recovered: head.rescued === true,
       };
     });
   }
@@ -469,6 +471,36 @@ export class LocalSaves {
       );
       await this.writeHead(gameId, restored, open);
       return restored;
+    });
+  }
+
+  /**
+   * La courante est abîmée: la précédente lisible la plus récente reprend sa place pour de bon, et la
+   * tête dit qu'une sauvegarde manque. `null`: aucune ne se lit.
+   */
+  fallBack(gameId: string): Promise<SaveHead | null> {
+    return this.exclusive(gameId, async () => {
+      const open = await this.openHead(gameId);
+      const { head } = open;
+      const found = head === null ? null : await this.readable(gameId, head);
+      if (head === null || !found?.fallback) return null;
+      const { copy, data } = found;
+      const next = nextHead(
+        head,
+        {
+          sha256: copy.sha256,
+          label: copy.label ?? PREVIOUS_LABEL,
+          progress: copy.progress,
+          dataSchema: copy.dataSchema,
+          gameVersion: copy.gameVersion,
+          size: data.byteLength,
+          writtenAt: copy.writtenAt ?? head.writtenAt,
+          members: copy.members ?? head.members,
+        },
+        { rescued: true, ...(head.over === undefined ? {} : { over: head.over }) },
+      );
+      await this.writeHead(gameId, next, open);
+      return next;
     });
   }
 

@@ -470,17 +470,21 @@ export const t = {
       pasRecue: (cause: DepartCause): string =>
         cause === 'choice'
           ? fr`Vos deux ordinateurs ont deux parties différentes.`
-          : cause === 'silent'
-            ? fr`Les sauvegardes des deux ordinateurs n'ont pas pu être comparées.`
-            : cause === 'unread'
-              ? fr`L'autre ordinateur n'arrive pas à lire sa sauvegarde.`
-              : fr`La partie de l'autre ordinateur n'a pas pu arriver ici à temps.`,
+          : cause === 'replaced'
+            ? fr`Une autre partie est arrivée de l'autre ordinateur et a pris la place de celle que vous alliez continuer.`
+            : cause === 'silent'
+              ? fr`Les sauvegardes des deux ordinateurs n'ont pas pu être comparées.`
+              : cause === 'unread'
+                ? fr`L'autre ordinateur n'arrive pas à lire sa sauvegarde.`
+                : fr`La partie de l'autre ordinateur n'a pas pu arriver ici à temps.`,
       pasRecueSuite: (cause: DepartCause): string =>
         cause === 'choice'
           ? fr`Rien n'a commencé et rien n'a été effacé. Choisis dans le salon celle que vous continuez.`
-          : sansEssai(cause)
-            ? fr`Rien n'a commencé et rien n'a été effacé. Fais héberger l'autre joueur, ou choisis dans le salon de jouer sans elle.`
-            : fr`Rien n'a commencé et rien n'a été effacé. Le salon propose de réessayer.`,
+          : cause === 'replaced'
+            ? fr`Rien n'a commencé et rien n'a été effacé. Le salon dit laquelle continue, et laquelle est mise de côté.`
+            : sansEssai(cause)
+              ? fr`Rien n'a commencé et rien n'a été effacé. Fais héberger l'autre joueur, ou choisis dans le salon de jouer sans elle.`
+              : fr`Rien n'a commencé et rien n'a été effacé. Le salon propose de réessayer.`,
       chezHote: (name: string): string =>
         fr`La partie n'a pas pu être reprise sur l'ordinateur ${de(name)}. Rien n'a commencé et rien n'a été effacé : ${name} choisit la suite dans le salon.`,
     },

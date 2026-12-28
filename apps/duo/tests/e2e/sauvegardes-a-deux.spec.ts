@@ -174,7 +174,8 @@ test('HR17: sauvegarde refusée par le jeu: les deux au salon, rien d’écrit, 
     });
     await camille.platform.screenshot({ path: path.join(OUT, '19-electron-partie-refusee.png') });
     await camille.platform.getByTestId('sauvegarde-refusee-compris').click();
-    await sacha.platform.getByTestId('arret-jeu-compris').click();
+    await expect(sacha.platform.getByText('n’a pas pu être reprise')).toBeVisible();
+    await sacha.platform.getByTestId('sauvegarde-refusee-compris').click();
     await expect(camille.platform.getByTestId('ecran-salon-hote')).toBeVisible();
     await expect(sacha.platform.getByTestId('ecran-salon-invite')).toBeVisible();
     expect([await headText(camille), await headText(sacha)]).toEqual(before);

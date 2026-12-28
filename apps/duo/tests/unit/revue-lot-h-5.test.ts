@@ -1,7 +1,7 @@
 // Cinquième tranche du lot H: constats HV, HW, HX et HY de la relecture du 28 décembre 2026,
 // 23 h 15. Règle de fond: Duo n'efface jamais une partie que les joueurs n'ont pas choisi
 // d'effacer, et n'en remplace jamais une sans que les deux salons le disent.
-import { readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocalSaves, type SaveWrite } from '../../src/main/data/local-saves';
@@ -173,5 +173,49 @@ describe('HT03, HV07: ce qui est abîmé se dit', () => {
     expect(problems.filter((event) => event === 'head-recovered')).toHaveLength(1);
     await saves.write(GAME_ID, save('3'), BOTH);
     expect(await saves.status(GAME_ID)).toMatchObject({ kind: 'ok', recovered: false });
+  });
+});
+
+describe('relecture interne: copies et places', () => {
+  it('les précédentes d’une partie écartée ne prennent pas celles de la partie qui continue', async () => {
+    const [mac, pc] = [new LocalSaves(await tempDir('A')), new LocalSaves(await tempDir('B'))];
+    for (const day of [1, 2, 3]) await mac.write(GAME_ID, save(`M${String(day)}`), BOTH);
+    await mac.write(GAME_ID, save('M4'), { ...BOTH, over: new Date() });
+    for (let day = 1; day <= 9; day += 1) await pc.write(GAME_ID, save(`P${String(day)}`), BOTH);
+    const head = await agree(mac, pc);
+    expect(head.label).toBe('M4');
+    const previous = head.backups.filter((copy) => copy.reason === 'previous');
+    expect(previous.map((copy) => copy.label)).toEqual(['M3', 'M2', 'M1']);
+  });
+
+  it('partie neuve abîmée: la précédente d’une autre partie ne se fait pas passer pour elle', async () => {
+    const dir = await tempDir('A');
+    const saves = new LocalSaves(dir);
+    for (const day of [1, 2]) await saves.write(GAME_ID, save(`ancienne ${String(day)}`), BOTH);
+    const fresh = await saves.write(GAME_ID, save('neuve'), { ...BOTH, replaces: 'replaced' });
+    await writeFile(path.join(slot(dir), `${fresh.sha256}.json`), 'abîmée');
+    expect((await saves.status(GAME_ID)).kind).toBe('unreadable');
+    expect((await saves.backups(GAME_ID)).map((copy) => copy.label)).toContain('ancienne 2');
+  });
+
+  it('partie remplacée aux joueurs inconnus: elle prend ceux de la partie neuve', async () => {
+    const saves = new LocalSaves(await tempDir('A'));
+    await saves.write(GAME_ID, save('sans joueurs'));
+    const head = await saves.write(GAME_ID, save('neuve'), { ...BOTH, replaces: 'replaced' });
+    expect(head.backups[0]).toMatchObject({ label: 'sans joueurs', members: BOTH.members });
+  });
+
+  it('tête impossible à écrire: la copie qui devait sortir se reprend toujours', async () => {
+    const dir = await tempDir('A');
+    const saves = new LocalSaves(dir);
+    await saves.write(GAME_ID, save('60 heures'), BOTH);
+    for (let game = 0; game < HEAD_LIMITS.setAside; game += 1)
+      await saves.write(GAME_ID, save(`essai ${String(game)}`), { ...BOTH, replaces: 'replaced' });
+    // Le fichier temporaire de la tête est un dossier: son écriture échoue.
+    await mkdir(path.join(slot(dir), 'head.json.tmp'));
+    await expect(
+      saves.write(GAME_ID, save('dernier'), { ...BOTH, replaces: 'replaced' }),
+    ).rejects.toThrow();
+    expect((await saves.backups(GAME_ID)).map((copy) => copy.label)).toContain('60 heures');
   });
 });

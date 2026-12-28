@@ -32,7 +32,7 @@ function noteText(note: SaveNoteView, role: SalonView['role'], peerName: string)
     case 'elsewhere': {
       const texts = t.sauvegardes.ailleurs;
       if (note.where === 'here') return role === 'host' ? texts.ici : texts.iciInvite(peerName);
-      return note.where === 'there' ? enFace(role, peerName) : texts.enFaceDeCote(peerName);
+      return note.where !== 'there-aside' ? enFace(role, peerName) : texts.enFaceDeCote(peerName);
     }
     case 'choice':
       return role === 'host' ? t.sauvegardes.choix.hote : t.sauvegardes.choix.invite(peerName);

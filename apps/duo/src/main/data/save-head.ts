@@ -102,6 +102,8 @@ const marks = {
   over: v.optional(DateSchema),
   /** Copie reprise exprès: une partie qui en descend, sans connaître ce choix, ne l'annule pas. */
   restored: v.optional(v.literal(true)),
+  /** Une sauvegarde plus récente était abîmée: les deux salons le disent, jusqu'à la suivante. */
+  rescued: v.optional(v.literal(true)),
 };
 
 /** Tête complète: celle qu'on écrit et celle qui voyage d'une machine à l'autre. */
@@ -143,8 +145,7 @@ const StoredHeadSchema = v.object({
   alone: v.fallback(marks.alone, undefined),
   over: v.fallback(marks.over, undefined),
   restored: v.fallback(marks.restored, undefined),
-  /** Tête revenue de sa copie: la dernière sauvegarde manque, et le salon le dit. */
-  recovered: v.optional(v.boolean()),
+  rescued: v.fallback(marks.rescued, undefined),
   /**
    * Des révisions que la tête ne cite pas attendent d'être rangées dans `anciennes/`: aucune ne
    * s'efface tant que ce marqueur est là.
@@ -198,7 +199,6 @@ export function headFromFile(file: HeadFile): SaveHead {
   const core = { ...rest };
   delete core.keepUncited;
   delete core.toArchive;
-  delete core.recovered;
   return {
     ...core,
     ...(backups === undefined ? { alone: true as const } : {}),
@@ -323,6 +323,7 @@ export function nextHead(
     readonly alone?: boolean;
     readonly over?: string;
     readonly restored?: boolean;
+    readonly rescued?: boolean;
   },
 ): SaveHead {
   const reason = options.reason ?? 'previous';
@@ -337,6 +338,7 @@ export function nextHead(
     ...((options.alone ?? current?.alone === true) ? { alone: true as const } : {}),
     ...(options.over === undefined ? {} : { over: options.over }),
     ...(options.restored === true ? { restored: true as const } : {}),
+    ...(options.rescued === true ? { rescued: true as const } : {}),
     ancestors:
       current === null
         ? []
@@ -346,7 +348,11 @@ export function nextHead(
         ? []
         : capped(
             [
-              backupOf(current, reason, revision),
+              // Joueurs jamais enregistrés: ceux qui la remplacent sont ceux qui l'avaient en commun.
+              {
+                ...backupOf(current, reason, revision),
+                members: current.members ?? (reason === 'previous' ? null : content.members),
+              },
               ...current.backups.map((copy) =>
                 copy.sha256 === options.loaded ? { ...copy, reason, at: revision } : copy,
               ),
@@ -402,6 +408,25 @@ export function agreed(head: SaveHead): SaveHead {
   return common;
 }
 
+/**
+ * Copies à reprendre d'une tête qui s'efface: les parties mises de côté. Ses sauvegardes précédentes
+ * prendraient les places de celles qui continuent, et passeraient pour elles si la courante s'abîme.
+ */
+function asideOf(head: SaveHead): SaveBackup[] {
+  return head.backups.filter((copy) => copy.reason !== 'previous');
+}
+
+/** Sauvegardes précédentes de la partie en cours, sans celles d'une partie qu'elle a remplacée. */
+export function previousOf(head: SaveHead): SaveBackup[] {
+  const since = Math.max(
+    -1,
+    ...head.backups
+      .filter((copy) => copy.reason === 'replaced' || copy.reason === 'refused')
+      .map((copy) => copy.at),
+  );
+  return head.backups.filter((copy) => copy.reason === 'previous' && copy.at > since);
+}
+
 /** `won` continue, `lost` rejoint les parties mises de côté, avec un numéro qui dépasse les deux. */
 function setApart(won: SaveHead, lost: SaveHead, step: number): SaveHead {
   // Numéro démesuré en face: il est faux, et le suivre épuiserait les nôtres.
@@ -422,7 +447,7 @@ function setApart(won: SaveHead, lost: SaveHead, step: number): SaveHead {
         // Plus récente que toute autre copie: la partie écartée à l'instant a toujours sa place.
         backupOf(lost, 'conflict', Math.min(HEAD_LIMITS.revision, revision + 1)),
         ...won.backups,
-        ...lost.backups,
+        ...asideOf(lost),
       ],
       won.sha256,
     ),
@@ -475,7 +500,13 @@ export function mergeHeads(first: SaveHead, second: SaveHead): HeadMerge {
               0,
               HEAD_LIMITS.ancestors,
             ),
-            backups: capped([...won.backups, ...lost.backups], won.sha256),
+            ...(relation === 'same' && (first.rescued ?? second.rescued) === true
+              ? { rescued: true as const }
+              : {}),
+            backups: capped(
+              [...won.backups, ...(relation === 'same' ? lost.backups : asideOf(lost))],
+              won.sha256,
+            ),
           },
   };
 }
