@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "passe-plat",
   "name": "Passe-plat",
-  "model": "etal-bare",
-  "pourquoi": "La tablette percée dans la cloison entre la salle et la cuisine de la brasserie: la cuisine y pose l'assiette prête, la salle la prend de l'autre côté. C'est la seule chose que les deux postes du service partagent (Midi pile).",
+  "model": "serving-hatch",
+  "pourquoi": "Le meuble de passage dans l'ouverture de la cloison, entre la salle et la cuisine de la brasserie: la cuisine pose l'assiette prête sur la tablette de zinc, près de la sonnette, la salle la prend de l'autre côté. C'est la seule chose que les deux postes du service partagent (Midi pile).",
   "size": {
     "w": 1,
     "h": 1
@@ -11,14 +11,14 @@
   "solid": true,
   "placeable": false,
   "series": "ville",
-  "top": 0.8,
+  "top": 0.94,
   "bricks": [],
   "placement": {
     "family": "comptoir",
     "rooms": ["salle-commune", "cuisine"],
     "tabletop": {
-      "width": 0.84,
-      "depth": 0.62,
+      "width": 0.7,
+      "depth": 0.7,
       "shift": 0
     }
   }

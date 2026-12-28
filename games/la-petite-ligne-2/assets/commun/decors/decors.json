@@ -515,6 +515,44 @@
     "ecorce": 345
    }
   },
+  "apron-rack-dining": {
+   "bottom": 0.75,
+   "budget": 420,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "porte-tabliers de la salle: planche rouge, deux longs tabliers blancs de garçon et leur torchon, deux casquettes noires à bandeau moutarde",
+   "size": {
+    "d": 0.242,
+    "h": 1.793,
+    "w": 0.96
+   },
+   "source": "mobilier-ville",
+   "triangles": 318,
+   "trianglesParMateriau": {
+    "bois": 36,
+    "etoffe": 236,
+    "metal": 46
+   }
+  },
+  "apron-rack-kitchen": {
+   "bottom": 0.75,
+   "budget": 420,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "porte-tabliers de la cuisine: planche bleue, deux tabliers bleus à bavette et poche, deux casquettes bleues à bandeau blanc",
+   "size": {
+    "d": 0.242,
+    "h": 1.793,
+    "w": 0.96
+   },
+   "source": "mobilier-ville",
+   "triangles": 330,
+   "trianglesParMateriau": {
+    "bois": 36,
+    "etoffe": 248,
+    "metal": 46
+   }
+  },
   "ash-tree": {
    "bottom": 0.0,
    "budget": 1200,
@@ -1799,6 +1837,26 @@
    "trianglesParMateriau": {
     "feuillage": 30,
     "tige": 42
+   }
+  },
+  "brasserie-counter": {
+   "bottom": 0.0,
+   "budget": 450,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "zinc de brasserie (1 m): pompe à deux becs et égouttoir du côté du serveur (nord), barre de laiton où le client pose le pied (sud), deux bocks servis et les soucoupes qui comptent les verres",
+   "size": {
+    "d": 0.813,
+    "h": 1.298,
+    "w": 0.97
+   },
+   "source": "mobilier-ville",
+   "top": 1.0,
+   "triangles": 414,
+   "trianglesParMateriau": {
+    "bois": 56,
+    "metal": 192,
+    "vitre": 166
    }
   },
   "brazier": {
@@ -7582,6 +7640,27 @@
     "tige": 44
    }
   },
+  "scullery-sink": {
+   "bottom": 0.0,
+   "budget": 450,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "plonge de grès émaillé à deux bacs (mousse pour laver, eau claire pour rincer), égouttoir rainuré, col de cygne de laiton, pieds de fonte",
+   "size": {
+    "d": 0.73,
+    "h": 1.093,
+    "w": 0.96
+   },
+   "source": "mobilier-ville",
+   "top": 0.86,
+   "triangles": 406,
+   "trianglesParMateriau": {
+    "bois": 22,
+    "etoffe": 10,
+    "metal": 238,
+    "vitre": 136
+   }
+  },
   "semaphore": {
    "bottom": 0.0,
    "budget": 2500,
@@ -7630,6 +7709,26 @@
     "bois": 56,
     "etoffe": 16,
     "metal": 100
+   }
+  },
+  "serving-hatch": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "passe-plat (0,94 m), fini sur ses quatre faces: tablette de zinc nue pour quatre assiettes en carré, sonnette au coin de la cuisine, torchon au flanc pour essuyer le bord des assiettes",
+   "size": {
+    "d": 0.95,
+    "h": 1.022,
+    "w": 0.95
+   },
+   "source": "mobilier-ville",
+   "top": 0.94,
+   "triangles": 237,
+   "trianglesParMateriau": {
+    "bois": 106,
+    "etoffe": 26,
+    "metal": 105
    }
   },
   "shop-slate": {

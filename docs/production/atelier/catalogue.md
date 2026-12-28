@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 237 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 242 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -47,6 +47,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `poele` | Poêle à bois | chauffage | 0,56 x 0,77 x 2,42 | 1 x 1 | - | 4 | 1 |
 | `etabli` | Établi | plan-de-travail | 1,91 x 0,82 x 0,97 | 2 x 1 | craft | 1 | 0 |
 | `plan-de-travail` | Plan de travail | plan-de-travail | 1,87 x 0,62 x 0,98 | 2 x 1 | cook | 5 | 0 |
+| `plonge` | Plonge | plan-de-travail | 0,96 x 0,73 x 1,09 | 1 x 1 | - | 0 | 1 |
 | `bascule-de-meunier` | Bascule de meunier | poste | 0,92 x 0,64 x 1,2 | 1 x 1 | - | 1 | 0 |
 | `chevalet-de-sciage` | Chevalet de sciage | poste | 1 x 0,54 x 0,76 | 1 x 1 | - | 1 | 0 |
 | `enclume` | Forge | poste | 0,68 x 0,67 x 0,86 | 1 x 1 | craft | 1 | 0 |
@@ -63,11 +64,13 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `trappe-a-sacs` | Trappe à sacs | installation | 0,9 x 0,87 x 1,98 | 1 x 1 | - | 1 | 0 |
 | `comptoir-buvette` | Comptoir de buvette | comptoir | 1,9 x 0,69 x 1,28 | 2 x 1 | shop | 0 | 0 |
 | `comptoir-cafe` | Comptoir du café | comptoir | 0,92 x 0,63 x 1,25 | 1 x 1 | shop | 1 | 0 |
+| `comptoir-de-brasserie` | Comptoir de la brasserie | comptoir | 0,97 x 0,81 x 1,3 | 1 x 1 | desk | 0 | 0 |
 | `comptoir-epicerie` | Comptoir de l'épicerie | comptoir | 1,9 x 0,68 x 1,23 | 2 x 1 | shop | 1 | 0 |
 | `comptoir-fournil` | Comptoir du fournil | comptoir | 1,91 x 0,68 x 1,19 | 2 x 1 | shop | 1 | 0 |
 | `comptoir-mercerie` | Comptoir de la mercerie | comptoir | 1,9 x 0,68 x 1,08 | 2 x 1 | shop | 1 | 0 |
 | `guichet-d-accueil` | Guichet d'accueil | comptoir | 1,96 x 0,68 x 1,8 | 2 x 1 | desk | 0 | 2 |
 | `guichet-de-halte` | Guichet de la halte | comptoir | 1,9 x 0,69 x 1,28 | 2 x 1 | - | 1 | 0 |
+| `passe-plat` | Passe-plat | comptoir | 0,95 x 0,95 x 1,02 | 1 x 1 | - | 0 | 0 |
 | `etal-de-haches` | Râtelier de haches | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 2 | 0 |
 | `etal-de-haches-forgees` | Râtelier de haches forgées | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 0 | 0 |
 | `etal-de-soupe` | Marmite de soupe | etal | 0,69 x 0,66 x 0,87 | 1 x 1 | gather | 0 | 0 |
@@ -90,6 +93,8 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `cadre-ovale` | Médaillon ovale | mural | 0,38 x 0,06 x 1,88 | 1 x 1 | - | 2 | 0 |
 | `cadre-paysage` | Paysage encadré | mural | 0,67 x 0,04 x 1,81 | 1 x 1 | - | 5 | 0 |
 | `cadre-portrait` | Portrait encadré | mural | 0,37 x 0,04 x 1,86 | 1 x 1 | - | 6 | 0 |
+| `crochet-a-tabliers-cuisine` | Crochet à tabliers de la cuisine | mural | 0,96 x 0,24 x 1,79 | 1 x 1 | apron | 0 | 0 |
+| `crochet-a-tabliers-salle` | Crochet à tabliers de la salle | mural | 0,96 x 0,24 x 1,79 | 1 x 1 | apron | 0 | 0 |
 | `echelle-de-meunier` | Échelle de meunier | mural | 0,54 x 0,52 x 2,5 | 1 x 1 | - | 1 | 0 |
 | `enseigne-de-forge` | Enseigne de forge | mural | 0,12 x 0,98 x 3,16 | 1 x 1 | - | 1 | 0 |
 | `etagere-murale` | Étagère garnie | mural | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 20 | 0 |

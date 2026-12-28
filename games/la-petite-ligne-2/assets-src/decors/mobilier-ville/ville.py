@@ -758,7 +758,220 @@ def reglement(e, t: Teintes):
     return s, {}
 
 
+def comptoir_brasserie(e, t: Teintes):
+    """Zinc de brasserie, une case: caisson d'acajou à panneaux, dessus de zinc à bourrelet (1 m),
+    barre de laiton où le client pose le pied (sud), pompe à deux becs tournés vers le serveur
+    (nord) au-dessus de son égouttoir, deux bocks servis et la pile de soucoupes."""
+    s = Atelier(e["graine"])
+    acajou = t.tons("acajou")
+    zinc = t.tons("zinc")
+    laiton = t.tons("laiton")
+    boite(s, -0.42, 0.42, 0.0, 0.1, -0.36, 0.1, "bois", t.un("bois_sombre"), tremble=0.0)
+    boite(s, -0.45, 0.45, 0.1, 0.93, -0.4, 0.15, "bois", acajou[0], tremble=0.002)
+    for x in (-0.215, 0.215):
+        boite(s, x - 0.17, x + 0.17, 0.3, 0.82, 0.15, 0.168, "bois", acajou[1], tremble=0.0, sans="y- z-")
+    for cote in (-1, 1):
+        a, b = sorted((cote * 0.45, cote * 0.464))
+        boite(s, a, b, 0.3, 0.82, -0.31, 0.06, "bois", acajou[1], tremble=0.0, sans="y-")
+    # Dessus de zinc et son bourrelet, du côté où l'on s'accoude.
+    boite(s, -0.48, 0.48, 0.93, 1.0, -0.45, 0.24, "metal", zinc[1], tremble=0.0, sans="", dessus=zinc[0])
+    s.tube([(-0.485, 0.965, 0.245, 0.036), (0.485, 0.965, 0.245, 0.036)], 6, "metal", zinc[1], bouts=(True, True))
+    # Repose-pieds: barre de laiton à 18 cm du sol, tenue au caisson par trois pattes.
+    s.tube([(-0.46, 0.18, 0.34, 0.026), (0.46, 0.18, 0.34, 0.026)], 6, "metal", laiton[0], bouts=(True, True))
+    for x in (-0.36, 0.0, 0.36):
+        barre(s, (x, 0.24, 0.14), (x, 0.18, 0.34), 0.018, 4, "metal", laiton[1], bouts=(False, False))
+    # Pompe: égouttoir, colonne, traverse, deux becs vers le nord, deux poignées de faïence.
+    boite(s, -0.38, -0.02, 1.0, 1.016, -0.42, -0.24, "metal", t.un("fer"), tremble=0.0)
+    s.tube([(-0.2, 1.0, -0.17, 0.05), (-0.2, 1.02, -0.17, 0.028), (-0.2, 1.18, -0.17, 0.026)], 8, "metal", laiton[0])
+    s.tube([(-0.37, 1.185, -0.17, 0.032), (-0.03, 1.185, -0.17, 0.032)], 8, "metal", laiton[0], bouts=(True, True))
+    for x, ton in ((-0.31, t.un("rouge_store")), (-0.09, t.un("creme"))):
+        s.tube([(x, 1.195, -0.2, 0.02), (x, 1.195, -0.31, 0.02), (x, 1.15, -0.33, 0.016)], 5, "metal", laiton[1], bouts=(False, True))
+        s.tube([(x, 1.205, -0.17, 0.018), (x, 1.245, -0.165, 0.038), (x, 1.292, -0.155, 0.03)], 6, "vitre", ton, bouts=(False, True))
+    # Deux bocks servis, mousse au ras du bord, côté client.
+    for x, z in ((0.12, 0.08), (0.27, 0.0)):
+        colonne(s, x, z, 1.0, 1.1, 0.042, 7, "vitre", t.un("biere"), r1=0.048, haut=False)
+        colonne(s, x, z, 1.1, 1.135, 0.052, 7, "vitre", t.un("creme"))
+    # Soucoupes empilées: une par verre bu, l'addition se compte dessus.
+    for k in range(2):
+        s.tube([(0.33, 1.0 + k * 0.03, -0.28, 0.05), (0.33, 1.03 + k * 0.03, -0.28, 0.08)], 8, "vitre", t.un("creme") if k else t.un("rouge_store"), bouts=(False, True))
+    return s, {"top": 1.0}
+
+
+def passe_plat(e, t: Teintes):
+    """Passe-plat, une case: meuble carré à panneaux sur ses quatre faces (on le voit de la salle
+    comme de la cuisine), tablette de zinc nue à 0,94 m bordée de laiton: quatre assiettes y
+    tiennent en carré. Au coin de la cuisine la sonnette (« c'est prêt »), au flanc est le torchon
+    qui essuie le bord des assiettes."""
+    s = Atelier(e["graine"])
+    fonte = t.tons("fonte")
+    zinc = t.tons("zinc")
+    laiton = t.tons("laiton")
+    boite(s, -0.37, 0.37, 0.0, 0.1, -0.37, 0.37, "bois", t.un("bois_sombre"), tremble=0.0)
+    boite(s, -0.41, 0.41, 0.1, 0.87, -0.41, 0.41, "bois", fonte[1], tremble=0.002)
+    clair = t.un("fonte_claire")
+    for k in range(4):
+        with s.groupe(at(0.0, 0.0, 0.0, ry=k * math.pi / 2)):
+            for x in (-0.19, 0.19):
+                boite(s, x - 0.15, x + 0.15, 0.22, 0.78, 0.41, 0.424, "bois", clair, tremble=0.0, sans="y- z-")
+    boite(s, -0.475, 0.475, 0.87, 0.92, -0.475, 0.475, "metal", laiton[0], tremble=0.0, sans="")
+    boite(s, -0.46, 0.46, 0.92, 0.94, -0.46, 0.46, "metal", zinc[1], tremble=0.0, dessus=zinc[0])
+    # Sonnette de comptoir: socle, timbre, bouton. À 0,31 m du centre de l'assiette voisine (rayon 0,17).
+    x, z = 0.4, -0.4
+    s.tube([(x, 0.94, z, 0.055), (x, 0.957, z, 0.055)], 8, "bois", t.un("bois_sombre"), bouts=(False, True))
+    s.tube([(x, 0.957, z, 0.048), (x, 0.985, z, 0.043), (x, 1.003, z, 0.02)], 8, "metal", laiton[0], bouts=(False, True))
+    s.tube([(x, 1.0, z, 0.01), (x, 1.022, z, 0.013)], 5, "metal", t.un("fer"), bouts=(False, True))
+    # Torchon à liteau rouge sur sa tringle, au flanc est.
+    barre(s, (0.452, 0.76, -0.26), (0.452, 0.76, 0.26), 0.012, 5, "metal", laiton[1])
+    for z in (-0.24, 0.24):
+        barre(s, (0.41, 0.76, z), (0.452, 0.76, z), 0.01, 4, "metal", laiton[1], bouts=(False, False))
+    boite(s, 0.436, 0.47, 0.4, 0.78, -0.12, 0.12, "etoffe", t.un("creme"), tremble=0.0)
+    for y in (0.45, 0.52):
+        boite(s, 0.434, 0.473, y, y + 0.03, -0.121, 0.121, "etoffe", t.un("rouge_store"), tremble=0.0, sans="y- y+")
+    return s, {"top": 0.94}
+
+
+def plonge(e, t: Teintes):
+    """Plonge de restaurant, une case: timbre de grès émaillé à deux bacs (on lave dans la mousse,
+    on rince à l'eau claire), égouttoir rainuré au bout, dosseret, col de cygne pivotant, pieds de
+    fonte et tuyaux de vidange."""
+    s = Atelier(e["graine"])
+    gres = t.tons("gres_emaille")
+    fonte = t.tons("fonte")
+    laiton = t.tons("laiton")
+    y0, y1 = 0.56, 0.86
+    z0, z1 = -0.45, 0.27
+    boite(s, -0.48, 0.48, y0, y1, z0, z1, "vitre", gres[1], tremble=0.0, sans="y- y+")
+    # Dessus d'un seul tenant, percé des deux bacs (bandes entre les bords).
+    bacs = ((-0.43, -0.155), (-0.105, 0.17))
+    b0, b1 = -0.33, 0.21
+    v, f = [], []
+
+    def plan(xa, xb, za, zb, y):
+        n = len(v)
+        v.extend([(xa, y, za), (xa, y, zb), (xb, y, zb), (xb, y, za)])
+        f.append((n, n + 1, n + 2, n + 3))
+
+    plan(-0.48, 0.48, z0, b0, y1)
+    plan(-0.48, 0.48, b1, z1, y1)
+    for xa, xb in ((-0.48, bacs[0][0]), (bacs[0][1], bacs[1][0]), (bacs[1][1], 0.48)):
+        plan(xa, xb, b0, b1, y1)
+    s.morceau(v, f, "vitre", gres[0], garde=False, coeur=(0.0, -5.0, 0.0))
+    for (xa, xb), eau, niveau in zip(bacs, (t.un("eau_savon"), t.un("eau")), (0.8, 0.77)):
+        coins = [(xa, b0), (xb, b0), (xb, b1), (xa, b1)]
+        v = [(x, y, z) for y in (niveau, y1) for x, z in coins]
+        mx, mz = (xa + xb) / 2, (b0 + b1) / 2
+        faces = []
+        for k in range(4):
+            j = (k + 1) % 4
+            q = (k, j, 4 + j, 4 + k)
+            p = np.array([v[i] for i in q])
+            n = np.cross(p[1] - p[0], p[2] - p[0])
+            # Parois vues du dedans: tournées vers le milieu du bac.
+            faces.append(q if np.dot(n, np.array((mx, p[:, 1].mean(), mz)) - p.mean(0)) > 0 else q[::-1])
+        s.morceau(v, faces, "vitre", gres[1], garde=True)
+        s.morceau(v[:4], [(0, 1, 2, 3)], "vitre", eau, coeur=(mx, -5.0, mz))
+    # Mousse du bac à laver, en paquets qui dépassent à peine de l'eau.
+    for x, z, r in ((-0.355, -0.24, 0.07), (-0.25, -0.2, 0.05), (-0.34, -0.12, 0.05), (-0.225, 0.13, 0.06)):
+        s.tube([(x, 0.8, z, r), (x, 0.8 + r * 0.45, z, r * 0.6)], 7, "vitre", t.un("mousse_savon"), bouts=(False, True))
+    # Égouttoir: rainures creusées vers le bac, brosse posée dessus.
+    for k in range(6):
+        z = -0.28 + k * 0.09
+        s.morceau([(0.21, y1 + 0.0015, z - 0.01), (0.21, y1 + 0.0015, z + 0.01), (0.44, y1 + 0.0015, z + 0.01), (0.44, y1 + 0.0015, z - 0.01)], [(0, 1, 2, 3)], "vitre", t.un("gres_rainure"), coeur=(0.3, -5.0, z))
+    with s.groupe(at(0.33, y1, 0.02, ry=0.5)):
+        boite(s, -0.035, 0.035, 0.0, 0.03, -0.06, 0.06, "etoffe", t.un("miette"), tremble=0.0)
+        boite(s, -0.04, 0.04, 0.03, 0.055, -0.07, 0.07, "bois", t.un("bois_lattes"), tremble=0.0)
+        boite(s, -0.014, 0.014, 0.032, 0.052, -0.21, -0.07, "bois", t.un("bois_lattes"), tremble=0.0, sans="")
+    # Dosseret, robinetterie: deux croisillons, col de cygne tourné vers le bac à rincer.
+    boite(s, -0.48, 0.48, y1, 1.03, z0 - 0.01, z0 + 0.03, "vitre", gres[0], tremble=0.0)
+    zr = z0 + 0.06
+    barre(s, (-0.27, 0.95, zr), (0.01, 0.95, zr), 0.022, 6, "metal", laiton[0])
+    for x, ton in ((-0.27, t.un("rouge_store")), (0.01, t.un("eau"))):
+        barre(s, (x, 0.95, z0 + 0.03), (x, 0.95, zr + 0.05), 0.018, 5, "metal", laiton[1])
+        s.tube([(x, 0.95, zr + 0.045, 0.036), (x, 0.95, zr + 0.065, 0.03)], 7, "metal", ton, bouts=(False, True))
+    s.tube([(-0.13, 0.95, zr, 0.02), (-0.13, 1.03, zr, 0.02), (-0.1, 1.075, zr + 0.07, 0.02), (-0.03, 1.07, zr + 0.18, 0.02), (0.0, 0.98, zr + 0.22, 0.018)], 6, "metal", laiton[0], bouts=(False, True))
+    # Pieds de fonte, traverses, et le tuyau de chaque bac jusqu'au sol.
+    for x in (-0.43, 0.43):
+        for z in (-0.39, 0.21):
+            colonne(s, x, z, 0.0, y0 + 0.01, 0.026, 6, "metal", fonte[1], r1=0.036, haut=False)
+        barre(s, (x, 0.16, -0.39), (x, 0.16, 0.21), 0.016, 4, "metal", fonte[0], bouts=(False, False))
+    barre(s, (-0.43, 0.16, -0.09), (0.43, 0.16, -0.09), 0.016, 4, "metal", fonte[0], bouts=(False, False))
+    for x in (-0.29, 0.03):
+        s.tube([(x, 0.0, -0.2, 0.026), (x, y0 + 0.01, -0.2, 0.026)], 6, "metal", t.un("zinc", 1))
+    return s, {"top": 0.86}
+
+
+def _pan_d_etoffe(s: Atelier, x, dos, rangs, couleur, plis=0.02, colonnes=5):
+    """Étoffe pendue: `rangs` = [(y, demi-largeur, saillie)] de haut en bas; la face ondule en plis
+    réguliers, les côtés rejoignent le dos (plan `dos`, sans face: il est contre le mur)."""
+    v, faces = [], []
+    for rang, (y, demi, saillie) in enumerate(rangs):
+        for k in range(colonnes):
+            creux = plis * min(1, rang) * (1 if k % 2 else -1)
+            v.append((x - demi + 2 * demi * k / (colonnes - 1), y, dos + saillie + creux))
+        v += [(x - demi, y, dos), (x + demi, y, dos)]
+    n = colonnes + 2
+    for i in range(len(rangs) - 1):
+        a, b = i * n, (i + 1) * n
+        faces += [(a + k, a + k + 1, b + k + 1, b + k) for k in range(colonnes - 1)]
+        faces += [(a + colonnes, a, b, b + colonnes), (a + colonnes - 1, a + colonnes + 1, b + colonnes + 1, b + colonnes - 1)]
+    faces.append((*range(colonnes), colonnes + 1, colonnes))
+    ys = [r[0] for r in rangs]
+    s.morceau(v, faces, "etoffe", couleur, coeur=(x, (max(ys) + min(ys)) / 2, dos - 0.02))
+
+
+def _casquette(s: Atelier, x, y, z, fond, bandeau):
+    """Casquette plate posée sur sa visière et son bandeau: bandeau, calotte débordante, visière au sud."""
+    s.tube([(x, y, z, 0.082), (x, y + 0.035, z, 0.082)], 8, "etoffe", bandeau)
+    s.tube([(x, y + 0.035, z, 0.082), (x, y + 0.06, z, 0.105), (x, y + 0.088, z, 0.085)], 8, "etoffe", fond, bouts=(False, True))
+    pts = [(x + math.sin(a) * r, y + h, z + math.cos(a) * r * 1.02) for r, h in ((0.078, 0.022), (0.135, 0.004)) for a in (-0.95, -0.4, 0.4, 0.95)]
+    s.morceau(pts, [(k, k + 1, k + 5, k + 4) for k in range(3)], "etoffe", bandeau, coeur=(x, y - 5.0, z))
+
+
+def crochet_tabliers(e, t: Teintes):
+    """Porte-tabliers d'un poste de service (`poste`: salle ou cuisine), au mur nord de sa case:
+    tablette à casquettes (1,7 m), deux crochets de laiton, deux tabliers pendus qui s'arrêtent à
+    0,75 m du sol. Le poste se lit deux fois, par la teinte et par la coupe: tablier blanc de
+    garçon, long et ample, torchon à la ceinture; tablier bleu à bavette et poche en cuisine."""
+    s = Atelier(e["graine"])
+    salle = e["poste"] == "salle"
+    mur = -0.5
+    laiton = t.tons("laiton")
+    peint = t.un("rouge_store") if salle else t.un("bleu_cuisine", 1)
+    # Planche (saillie de 5 cm: devant les poteaux et le lambris du mur), tablette et ses consoles.
+    boite(s, -0.47, 0.47, 1.5, 1.68, mur, mur + 0.05, "bois", peint, tremble=0.0, sans="")
+    boite(s, -0.48, 0.48, 1.68, 1.705, mur, mur + 0.235, "bois", t.un("bois_lattes"), tremble=0.0, sans="")
+    for x in (-0.44, 0.0, 0.44):
+        s.morceau([(x + d, y, z) for d in (-0.012, 0.012) for y, z in ((1.68, mur + 0.05), (1.68, mur + 0.2), (1.54, mur + 0.05))],
+                  [(0, 1, 2), (3, 4, 5), (1, 4, 5, 2)], "bois", t.un("bois_sombre"), coeur=(x, 1.64, mur + 0.08))
+    etoffe = t.un("tablier_blanc") if salle else t.un("bleu_cuisine")
+    dos = mur + 0.052
+    for x in (-0.23, 0.23):
+        s.tube([(x, 1.57, mur + 0.05, 0.013), (x, 1.555, mur + 0.13, 0.013), (x, 1.6, mur + 0.145, 0.013)], 5, "metal", laiton[0], bouts=(False, True))
+        # La bride passe sur le crochet et descend aux deux coins du tablier.
+        haut, demi = (1.47, 0.07) if salle else (1.4, 0.1)
+        for cote in (-1, 1):
+            barre(s, (x, 1.565, mur + 0.115), (x + cote * demi * 0.8, haut - 0.01, mur + 0.09), 0.009, 4, "etoffe", etoffe, bouts=(False, False))
+        if salle:
+            _pan_d_etoffe(s, x, dos, [(1.47, 0.07, 0.06), (1.32, 0.13, 0.08), (0.75, 0.2, 0.11)], etoffe)
+            # Torchon à liteau passé à la ceinture.
+            boite(s, x + 0.02, x + 0.12, 1.0, 1.34, mur + 0.15, mur + 0.175, "etoffe", t.un("creme"), tremble=0.0)
+            boite(s, x + 0.018, x + 0.122, 1.04, 1.08, mur + 0.149, mur + 0.178, "etoffe", t.un("rouge_store"), tremble=0.0, sans="y- y+ z-")
+        else:
+            _pan_d_etoffe(s, x, dos, [(1.4, 0.1, 0.06), (1.16, 0.11, 0.07), (1.12, 0.18, 0.08), (0.75, 0.2, 0.1)], etoffe, plis=0.012)
+            # Grande poche de la cuisine, d'un ton plus sombre.
+            boite(s, x - 0.1, x + 0.1, 0.9, 1.06, mur + 0.14, mur + 0.168, "etoffe", t.un("bleu_cuisine", 1), tremble=0.0)
+        if salle:
+            _casquette(s, x, 1.705, mur + 0.115, t.un("laque", 1), t.un("moutarde"))
+        else:
+            _casquette(s, x, 1.705, mur + 0.115, t.un("bleu_cuisine"), t.un("tablier_blanc"))
+    return s, {}
+
+
 SORTES = {
+    "comptoir-brasserie": comptoir_brasserie,
+    "passe-plat": passe_plat,
+    "plonge": plonge,
+    "crochet-tabliers": crochet_tabliers,
     "guichet": guichet,
     "avis-mural": avis_mural,
     "plan-etage": plan_etage,

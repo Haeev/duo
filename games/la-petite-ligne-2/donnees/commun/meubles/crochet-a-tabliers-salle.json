@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "crochet-a-tabliers-salle",
   "name": "Crochet à tabliers de la salle",
-  "model": "coat-rack",
+  "model": "apron-rack-dining",
   "pourquoi": "Les tabliers et les casquettes du poste « salle », à portée du passe-plat: on y prend son poste avant le coup de feu et on y échange les casquettes à mi-service (Midi pile).",
   "size": {
     "w": 1,

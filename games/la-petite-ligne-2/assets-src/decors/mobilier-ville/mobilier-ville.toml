@@ -60,6 +60,18 @@ courge = ["#E9B730", "#D89A2A"]
 traverse = ["#5A4030", "#4C362A", "#73533C"]
 rouille = ["#8E4B2C"]
 tache = ["#6E6252"]
+# Brasserie: zinc du dessus et de sa tranche, laiton poli, acajou des panneaux, grès émaillé.
+zinc = ["#A9B4BA", "#8593A0"]
+laiton = ["#DDAE4A", "#B98A35"]
+acajou = ["#7A4630", "#955A3C"]
+biere = ["#D99A2E"]
+gres_emaille = ["#E8ECE8", "#CDD6D4"]
+gres_rainure = ["#93A3A6"]
+eau_savon = ["#A9C6CC"]
+mousse_savon = ["#F7FAFA"]
+# Les deux postes de service: blanc en salle, bleu en cuisine (étoffe, puis bois peint et poche).
+tablier_blanc = ["#F6F1E4"]
+bleu_cuisine = ["#4F78A8", "#35567F"]
 
 [[modeles]]
 id = "advertising-column"
@@ -280,3 +292,45 @@ graine = 3251
 cases = [1, 1]
 budget = 160
 pourquoi = "règlement sous verre dans son cadre doré, cachet rouge"
+
+[[modeles]]
+id = "brasserie-counter"
+sorte = "comptoir-brasserie"
+graine = 3253
+cases = [1, 1]
+budget = 450
+pourquoi = "zinc de brasserie (1 m): pompe à deux becs et égouttoir du côté du serveur (nord), barre de laiton où le client pose le pied (sud), deux bocks servis et les soucoupes qui comptent les verres"
+
+[[modeles]]
+id = "serving-hatch"
+sorte = "passe-plat"
+graine = 3257
+cases = [1, 1]
+budget = 300
+pourquoi = "passe-plat (0,94 m), fini sur ses quatre faces: tablette de zinc nue pour quatre assiettes en carré, sonnette au coin de la cuisine, torchon au flanc pour essuyer le bord des assiettes"
+
+[[modeles]]
+id = "scullery-sink"
+sorte = "plonge"
+graine = 3259
+cases = [1, 1]
+budget = 450
+pourquoi = "plonge de grès émaillé à deux bacs (mousse pour laver, eau claire pour rincer), égouttoir rainuré, col de cygne de laiton, pieds de fonte"
+
+[[modeles]]
+id = "apron-rack-dining"
+sorte = "crochet-tabliers"
+poste = "salle"
+graine = 3271
+cases = [1, 1]
+budget = 420
+pourquoi = "porte-tabliers de la salle: planche rouge, deux longs tabliers blancs de garçon et leur torchon, deux casquettes noires à bandeau moutarde"
+
+[[modeles]]
+id = "apron-rack-kitchen"
+sorte = "crochet-tabliers"
+poste = "cuisine"
+graine = 3299
+cases = [1, 1]
+budget = 420
+pourquoi = "porte-tabliers de la cuisine: planche bleue, deux tabliers bleus à bavette et poche, deux casquettes bleues à bandeau blanc"

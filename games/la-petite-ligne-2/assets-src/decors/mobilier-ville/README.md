@@ -8,11 +8,11 @@ bash games/la-petite-ligne-2/assets-src/decors/mobilier-ville/construire.sh   (2
 
 Sortie: `assets/commun/decors/ville-mobilier.glb` et ses entrées du manifeste commun `decors.json` (`source: "mobilier-ville"`). Les entrées des autres chaînes, la table `materials` et les cultures ne changent pas: les modèles d'Aubrune restent identiques à l'octet. Le script finit par `CONSTRUCTION mobilier-ville: N modèles, T triangles, 0 erreur(s)`; il échoue sur un budget dépassé, un modèle qui sort de ses cases, un matériau inconnu du manifeste ou un modèle qu'aucune fiche ne cite.
 
-| Fichier               | Rôle                                                                                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mobilier-ville.toml` | gabarits: une entrée par modèle (`id`, `sorte`, `graine`, `cases`, `budget`, `pourquoi`, au besoin `lumiere`, `assise`, `motrice`) et le nuancier |
-| `ville.py`            | les formes (numpy seul), une fonction par `sorte`                                                                                                 |
-| `construire_ville.py` | l'écriture en GLB par Blender (`duo-python`), les contrôles et le manifeste                                                                       |
+| Fichier               | Rôle                                                                                                                                                       |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mobilier-ville.toml` | gabarits: une entrée par modèle (`id`, `sorte`, `graine`, `cases`, `budget`, `pourquoi`, au besoin `lumiere`, `assise`, `motrice`, `poste`) et le nuancier |
+| `ville.py`            | les formes (numpy seul), une fonction par `sorte`                                                                                                          |
+| `construire_ville.py` | l'écriture en GLB par Blender (`duo-python`), les contrôles et le manifeste                                                                                |
 
 ## Les modèles et leur budget
 
@@ -32,7 +32,7 @@ Triangles comptés au manifeste (`triangles`), budget de l'entrée entre parenth
 | `boite-aux-lettres-de-ville`      | `pillar-letter-box`              | 126 (200)             | boîte jaune sur pied, fente vers le trottoir                                                                                                    |
 | `poste-a-pigeons`                 | `pigeon-spot`                    | 400 (420)             | miettes, fientes et trois pigeons posés: le repère de la brique `feed`, à fleur de sol                                                          |
 | `banc-de-quai`                    | `station-bench`                  | 264 (360)             | banc de quai de gare (2 m), plus haut que le banc de ville, plaque émaillée de la Compagnie                                                     |
-| `etal-des-quatre-saisons`         | `market-barrow`                  | 578 (800)             | charrette à bras: cagettes de saison, auvent rayé au fond                                                                                      |
+| `etal-des-quatre-saisons`         | `market-barrow`                  | 578 (800)             | charrette à bras: cagettes de saison, auvent rayé au fond                                                                                       |
 | `manchette-du-kiosque`            | `headline-stand`                 | 158 (220)             | chevalet à la manchette du jour et pile de journaux                                                                                             |
 | `chariot-a-bagages`               | `luggage-cart`                   | 369 (450)             | chariot à deux roues et timon, deux malles sanglées                                                                                             |
 | `enseigne-de-consigne`            | `cloakroom-sign`                 | 120 (150)             | enseigne « CONSIGNE » sur deux pieds; lettres dans `LETTRES` (`ville.py`)                                                                       |
@@ -46,6 +46,11 @@ Triangles comptés au manifeste (`triangles`), budget de l'entrée entre parenth
 | `plan-du-cinquieme`               | `floor-plan`                     | 52 (260)              | plan d'étage au mur                                                                                                                             |
 | `tableau-du-personnel`            | `staff-board`                    | 52 (300)              | tableau à fiches et jetons, au mur                                                                                                              |
 | `reglement-du-siege`              | `house-rules`                    | 40 (160)              | règlement sous verre, au mur                                                                                                                    |
+| `comptoir-de-brasserie`           | `brasserie-counter`              | 414 (450)             | zinc à 1 m: pompe et égouttoir côté serveur (nord), repose-pieds de laiton côté clients (sud)                                                   |
+| `passe-plat`                      | `serving-hatch`                  | 237 (300)             | tablette nue à 0,94 m, quatre faces finies, sonnette au coin de la cuisine; quatre assiettes en carré sans la toucher                           |
+| `plonge`                          | `scullery-sink`                  | 406 (450)             | grès émaillé, un bac de mousse et un d'eau claire, égouttoir, col de cygne; dos au mur                                                          |
+| `crochet-a-tabliers-salle`        | `apron-rack-dining`              | 318 (420)             | tablette à casquettes et tabliers blancs, au mur; sorte `crochet-tabliers`, `poste = "salle"`                                                   |
+| `crochet-a-tabliers-cuisine`      | `apron-rack-kitchen`             | 330 (420)             | le même au poste `cuisine`: tabliers bleus à bavette et poche                                                                                   |
 
 ## Ajouter un meuble de ville (aucun code moteur)
 
