@@ -1,8 +1,11 @@
 // CJ04 (revue du lot C): l'écran des quilles arrive après la partie, ou son chargement échoue. Les
 // événements se rejouent sans laisser de carte impossible à fermer, et l'essai se refait plus tard.
+// Joué sur le lot commun des écrans tardifs (`late.skittles`).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { GameAction } from '../src/actions';
-import { createSkittlesOverlayOnDemand } from '../src/interface/quilles/a-la-demande';
+import { createLot, RETRY_DELAYS_MS } from '../src/interface/a-la-demande';
+import { createLateScreens, screenLot, type ScreenLot } from '../src/interface/ecrans-tardifs';
+import { createKeyReader } from '../src/interface/touches';
 import type { SkittlesOverlay } from '../src/interface/quilles/index';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Intent } from '../src/simulation/noyau/entrees';
@@ -56,9 +59,27 @@ function bench(failures = 0): Bench {
   let down: GameAction | null = null;
   let tries = 0;
   const table = createSkittlesTable(content, () => 0);
-  const screen = createSkittlesOverlayOnDemand(
-    {
-      layer: page.body as unknown as HTMLElement,
+  const clock = { now: 0 };
+  const layer = page.body as unknown as HTMLElement;
+  const label = (code: string): string => code;
+  const late = createLateScreens({
+    lot: createLot<ScreenLot>(
+      () => {
+        tries += 1;
+        return tries <= failures ? Promise.reject(new Error('lot absent')) : screenLot.load();
+      },
+      () => clock.now,
+    ),
+    layer,
+    now: () => clock.now,
+    world: () => sim.world,
+    local: () => 0,
+    pad: createKeyReader(undefined, label),
+    onTrouble: () => undefined,
+  });
+  const screen = late.skittles(table, (lot) =>
+    lot.createSkittlesOverlay({
+      layer,
       content,
       world: () => sim.world,
       local: () => 0,
@@ -69,16 +90,12 @@ function bench(failures = 0): Bench {
         pointer: { x: 0, y: 0, left: false },
       },
       send: (intent) => sent.push(intent),
-      keyLabel: (code) => code,
-    },
-    () => {
-      tries += 1;
-      return tries <= failures
-        ? Promise.reject(new Error('lot absent'))
-        : import('../src/interface/quilles/index');
-    },
+      keyLabel: label,
+    }),
   );
   const frame = async (seconds = 0.1): Promise<void> => {
+    clock.now += seconds * 1000;
+    late.frame();
     screen.frame(seconds);
     await vi.dynamicImportSettled();
   };
@@ -116,8 +133,7 @@ describe('écran des quilles à la demande', () => {
   it('partie commencée et finie avant le lot: la carte de fin paraît et se ferme', async () => {
     const b = bench();
     b.emit(STARTED, ENDED);
-    await b.frame();
-    await b.frame();
+    for (let i = 0; i < 4; i++) await b.frame();
     expect(card(b)).toBe(true);
     expect(b.table.ended()).not.toBeNull();
     await b.tap('back');
@@ -128,8 +144,7 @@ describe('écran des quilles à la demande', () => {
   it('partie en cours à l’arrivée du lot: l’écran la reprend, sans carte', async () => {
     const b = bench();
     b.emit(STARTED, ENDED, STARTED);
-    await b.frame();
-    await b.frame();
+    for (let i = 0; i < 4; i++) await b.frame();
     expect(b.table.active()).toBe(true);
     expect(b.table.ended()).toBeNull();
     expect(b.screen.capturing()).toBe(true);
@@ -137,14 +152,18 @@ describe('écran des quilles à la demande', () => {
     expect(b.sent).toContainEqual({ type: 'skittles_quit' });
   });
 
-  it('chargement raté: la partie avance, un seul nouvel essai, cinq secondes plus tard', async () => {
+  it('chargement raté: la partie avance, un seul nouvel essai après l’attente', async () => {
     const b = bench(1);
     b.emit(STARTED);
     await b.frame();
-    for (let i = 0; i < 40; i++) await b.frame(0.1);
+    await b.frame();
+    expect(b.tries()).toBe(1);
+    const steps = (RETRY_DELAYS_MS[0] ?? 0) / 100;
+    for (let i = 0; i < steps - 2; i++) await b.frame();
     expect(b.tries()).toBe(1);
     expect(b.screen.capturing()).toBe(false);
-    for (let i = 0; i < 15; i++) await b.frame(0.1);
+    expect(b.table.active()).toBe(true);
+    for (let i = 0; i < 5; i++) await b.frame();
     expect(b.tries()).toBe(2);
     expect(b.screen.capturing()).toBe(true);
   });

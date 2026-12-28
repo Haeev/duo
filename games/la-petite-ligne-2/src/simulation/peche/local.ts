@@ -19,7 +19,7 @@ import {
   type FightInput,
   type FightState,
 } from './combat';
-import { heldRod, shadowsNow, spotInFront } from './lecture';
+import { shadowsNow, spotInFront } from './lecture';
 import { fishOf } from './ombres';
 import { FISHING } from './reglages';
 import { baitItems, uniqueOf } from './uniques';
@@ -59,18 +59,7 @@ export interface LocalFishing {
   update(dt: number, world: ReadonlyWorld): Intent[];
 }
 
-/** Peut-on sortir la canne ici ? (canne en main, eau devant, pas de ligne, des ombres.) */
-export function canStartFishing(
-  content: Content,
-  world: ReadonlyWorld,
-  player: PlayerIndex,
-): boolean {
-  if (heldRod(content, world, player) === null) return false;
-  const spot = spotInFront(content, world, player);
-  if (spot === null) return false;
-  if ((world.places[world.common.place]?.fishing?.lines[player] ?? null) !== null) return false;
-  return shadowsNow(content, world, spot).length > 0;
-}
+export { canStartFishing } from './lecture';
 
 /** Appâts possibles pour ce joueur: sans appât, puis chaque objet-appât qu'il a sur lui. */
 export function baitChoices(

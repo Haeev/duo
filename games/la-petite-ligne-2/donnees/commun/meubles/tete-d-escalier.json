@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "tete-d-escalier",
+  "name": "Escalier de service",
+  "model": "stair-head",
+  "size": {
+    "w": 3,
+    "h": 3
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "La sortie de l'escalier du tunnel, derrière la porte du belvédère.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}
