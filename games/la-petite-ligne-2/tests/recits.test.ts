@@ -87,7 +87,9 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
         .flatMap((s) => s.done.flatMap((c) => (c.type === 'talked' ? [c.dialogue] : [])));
       const told = toldStories(sim.world, content, quest).map((s) => s.id);
       // L'acte 1 attend des faits plutôt que des répliques depuis C46: trois conversations y restent.
-      expect(talks?.length).toBeGreaterThan(quest === 'le-train-de-5h12' ? 2 : 5);
+      if (quest === 'le-train-de-5h12')
+        expect(talks).toEqual(['firmin-lettre', 'odette-pension', 'firmin-matin']);
+      else expect(talks?.length).toBeGreaterThan(5);
       for (const id of talks ?? []) expect(told).toContain(id);
     }
   });
