@@ -6,6 +6,9 @@
  * de côté devant les personnages (`evitement.ts`), la pose et les teintes de chaque instance. Les
  * clients assis aux terrasses (`simulation/foule/terrasses.ts`) sont des instances comme les autres.
  *
+ * Le calcul des passants arrive avec le lieu (`simulation/foule/porte.ts`, ADR 0031): cette couche ne
+ * se crée que dans un lieu entier, donc après lui.
+ *
  * Un lieu sans `foule.json` ne crée pas cette couche: aucun programme, aucun appel, aucun coût.
  * Rien n'est alloué par image.
  */
@@ -18,20 +21,9 @@ import {
 } from 'three';
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { ReadonlyWorld } from '../../etat/monde';
-import {
-  crowdAtTime,
-  mixHash,
-  prepareCrowd,
-  type CrowdPlan,
-  type CrowdRect,
-  type CrowdWalker,
-} from '../../simulation/foule';
-import {
-  prepareTerraces,
-  SeatYields,
-  terraceGuests,
-  type TerracePlan,
-} from '../../simulation/foule/terrasses';
+import type { CrowdPlan, CrowdRect, CrowdWalker } from '../../simulation/foule';
+import { crowdSystem } from '../../simulation/foule/porte';
+import type { SeatYields, TerracePlan } from '../../simulation/foule/terrasses';
 import { MINUTES_PER_DAY } from '../../simulation/noyau/constantes';
 import type { InkKit } from '../encre';
 import { approach, crowdSpacing, sidestep, SidestepMemory, type CrowdObstacle } from './evitement';
@@ -74,6 +66,7 @@ const YIELD_MEMORY = 240;
 export class CrowdLayer {
   readonly mesh: InstancedMesh;
   readonly stats: CrowdStats = { shown: 0, triangles: 0 };
+  private readonly engine: NonNullable<ReturnType<typeof crowdSystem.now>>;
   private plan: CrowdPlan | null = null;
   private terraces: TerracePlan | null = null;
   private yields: SeatYields | null = null;
@@ -105,6 +98,9 @@ export class CrowdLayer {
     private readonly heightAt: (x: number, y: number) => number,
     private readonly look: CrowdLook = CROWD_LOOK,
   ) {
+    const engine = crowdSystem.now();
+    if (engine === null) throw new Error('foule dessinée avant son moteur (`foule/porte.ts`)');
+    this.engine = engine;
     const cap = place.crowd?.cap ?? 0;
     this.order = new Int32Array(look.gatherLimit);
     this.gap = new Float64Array(look.gatherLimit);
@@ -261,11 +257,15 @@ export class CrowdLayer {
     hold: CrowdHold | null = null,
   ): void {
     if (this.plan?.seed !== world.seed) {
-      this.plan = prepareCrowd(this.place, world.seed, this.content.settings.clock.secondsPerHour);
+      this.plan = this.engine.prepareCrowd(
+        this.place,
+        world.seed,
+        this.content.settings.clock.secondsPerHour,
+      );
       this.terraces =
         this.plan === null
           ? null
-          : prepareTerraces(
+          : this.engine.prepareTerraces(
               this.plan,
               this.place.map,
               this.place.crowdSolids,
@@ -273,7 +273,8 @@ export class CrowdLayer {
               undefined,
               this.place.crowd?.terraces,
             );
-      this.yields = this.terraces === null ? null : new SeatYields(this.terraces.seatCount);
+      this.yields =
+        this.terraces === null ? null : new this.engine.SeatYields(this.terraces.seatCount);
     }
     const plan = this.plan;
     if (plan === null) return;
@@ -287,11 +288,19 @@ export class CrowdLayer {
     // Plus de passants que le plafond dans le rectangle (vue zoomée en arrière): on garde les plus
     // proches du milieu de la vue, jamais un couloir entier coupé par l'ordre de la recherche.
     const limit = this.look.gatherLimit;
-    let found = crowdAtTime(plan, time, rect, this.walkers, limit);
+    let found = this.engine.crowdAtTime(plan, time, rect, this.walkers, limit);
     if (this.terraces !== null && this.yields !== null) {
       this.readSeats(this.terraces, this.yields, world, players);
       this.yields.prune(time, YIELD_MEMORY);
-      found = terraceGuests(this.terraces, time, rect, this.walkers, found, limit, this.yields);
+      found = this.engine.terraceGuests(
+        this.terraces,
+        time,
+        rect,
+        this.walkers,
+        found,
+        limit,
+        this.yields,
+      );
     }
     const count = this.nearest(found, view, this.mesh.instanceMatrix.count);
     const obstacles = this.gather(world, players);
@@ -318,7 +327,7 @@ export class CrowdLayer {
       const lag = hold === null ? 0 : hold.lagOf(w.id, w.x, w.y, w.fx, w.fy, pace, dt);
       const x = w.x + w.nx * side - w.fx * lag;
       const y = w.y + w.ny * side - w.fy * lag;
-      const shape = mixHash(w.look ^ 0x5bd1e995);
+      const shape = this.engine.mixHash(w.look ^ 0x5bd1e995);
       const wide = build.width[0] + ((shape & 255) / 255) * (build.width[1] - build.width[0]);
       const tall =
         build.height[0] + (((shape >>> 8) & 255) / 255) * (build.height[1] - build.height[0]);

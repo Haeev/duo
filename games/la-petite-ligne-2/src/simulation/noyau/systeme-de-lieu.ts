@@ -6,9 +6,10 @@
  */
 import type { GameSystem } from './systemes';
 
-/** Ce que le module d'un moteur montre au moins; le reste est à lui. */
+/** Ce que le jeu attend du module d'un moteur; le reste est à lui. */
 export interface PlaceEngine {
-  readonly system: GameSystem;
+  /** Ce qu'il fait à chaque pas; `undefined` s'il ne fait que répondre (la foule). */
+  readonly system: GameSystem | undefined;
 }
 
 export interface PlaceSystem<T extends PlaceEngine = PlaceEngine> {
@@ -19,7 +20,7 @@ export interface PlaceSystem<T extends PlaceEngine = PlaceEngine> {
   load(): Promise<void>;
   /** Donne le moteur sans attendre (Atelier, démonstrations, tests: `systemes-de-lieu-tous.ts`). */
   provide(engine: T): void;
-  /** Sa place dans `SYSTEMS`: il s'y exécute à son rang dès que son moteur est là. */
+  /** Sa place dans `SYSTEMS`, si son moteur a un `system`: il s'y exécute à son rang dès que son moteur est là. */
   readonly system: GameSystem;
 }
 
@@ -40,14 +41,27 @@ export function placeSystem<T extends PlaceEngine>(
     system: {
       id,
       step(sim) {
-        engine?.system.step?.(sim);
+        engine?.system?.step?.(sim);
       },
       intent(sim, player, intent) {
-        engine?.system.intent?.(sim, player, intent);
+        engine?.system?.intent?.(sim, player, intent);
       },
       interrupt(sim, player, why) {
-        engine?.system.interrupt?.(sim, player, why);
+        engine?.system?.interrupt?.(sim, player, why);
       },
     },
   };
+}
+
+/** Pourquoi les fiches d'un système ne se lisent pas: son moteur n'est pas là. */
+export function closedDoor(
+  door: Pick<PlaceSystem, 'id'>,
+  files: Readonly<Record<string, unknown>>,
+  path: string,
+): string {
+  const place = /^lieux\/[^/]+/.exec(path)?.[0] ?? '';
+  const { systems } = (files[`${place}/lieu.json`] ?? {}) as { readonly systems?: unknown };
+  return Array.isArray(systems) && systems.includes(door.id)
+    ? `${path}: système « ${door.id} » déclaré, mais pas chargé avant la lecture (ADR 0031)`
+    : `${path}: le lieu doit déclarer \`"systems": ["${door.id}"]\` (lieu.json)`;
 }

@@ -54,10 +54,11 @@ import { CropSchema, ResourceSchema, type CropDef, type ResourceDef } from './sc
 import { SceneSchema, type SceneDef } from './schemas/scene';
 import { RailVehicleSchema, type RailVehicleDef } from './schemas/vehicule';
 import { RailRaceSchema, type RailRaceDef } from './schemas/course';
-import { CrowdSchema, type CrowdDef } from './schemas/foule';
-import { crowdChecks } from './valider-foule';
+import type { CrowdDef } from './schemas/foule';
 import { drain, type Steps } from './etapes';
-import { crowdSolids, type CrowdBox, type CrowdPropSize } from '../simulation/foule/carte';
+import type { CrowdBox, CrowdPropSize } from '../simulation/foule/carte';
+import { crowdSystem } from '../simulation/foule/porte';
+import { closedDoor } from '../simulation/noyau/systeme-de-lieu';
 import {
   CafeGameSchema,
   CafeLinesSchema,
@@ -293,10 +294,18 @@ function* readPlace(
   if (desk === null && (tables.length > 0 || Object.keys(letters).length > 0))
     problems.push(`${base}: tables de commande ou lettres sans guichet (commande.json)`);
   const crowdPath = `${base}/foule.json`;
-  const crowd = crowdPath in files ? parse(CrowdSchema, files, crowdPath, problems) : null;
-  if (crowd !== null && map !== null && def === null)
+  const crowds = crowdPath in files ? crowdSystem.now() : null;
+  if (crowdPath in files && crowds === null)
+    problems.push(closedDoor(crowdSystem, files, crowdPath));
+  const crowd = crowds === null ? null : parse(crowds.CrowdSchema, files, crowdPath, problems);
+  if (crowds !== null && crowd !== null && map !== null && def === null)
     problems.push(
-      ...(yield* crowdChecks(crowdPath, map, crowd, crowdSolids(map, propSize(props)))),
+      ...(yield* crowds.crowdChecks(
+        crowdPath,
+        map,
+        crowd,
+        crowds.crowdSolids(map, propSize(props)),
+      )),
     );
   if (def === null || map === null) return null;
   // Un point ou une porte d'intérieur qui porterait le nom d'un autre l'écraserait à la fusion.
@@ -316,8 +325,11 @@ function* readPlace(
     withSillObjects(withInteriors(map, interiors), props, DOORS.prop, DOORS.width),
   );
   // Les meubles solides que la foule contourne, lus une fois (contrôle et passants).
-  const solids = crowd === null ? [] : crowdSolids(placeMap, propSize(props));
-  if (crowd !== null) problems.push(...(yield* crowdChecks(crowdPath, placeMap, crowd, solids)));
+  let solids: readonly CrowdBox[] = [];
+  if (crowds !== null && crowd !== null) {
+    solids = crowds.crowdSolids(placeMap, propSize(props));
+    problems.push(...(yield* crowds.crowdChecks(crowdPath, placeMap, crowd, solids)));
+  }
   return {
     def,
     map: placeMap,

@@ -29,6 +29,7 @@ import {
 } from './schemas/temps';
 
 import type { RendezvousDef, TramLineDef, TramStopDef } from './schemas/tramway';
+import { closedDoor } from '../simulation/noyau/systeme-de-lieu';
 import { tram } from '../simulation/tramway/porte';
 
 type ById<T> = Readonly<Record<string, T>>;
@@ -102,12 +103,7 @@ function loadTrams(files: Files, base: string, problems: string[]): TramNetwork 
   if (!Object.keys(files).some((path) => path.startsWith(`${base}/tramway/`))) return null;
   const engine = tram.now();
   if (engine === null) {
-    const { systems } = (files[`${base}/lieu.json`] ?? {}) as { readonly systems?: unknown };
-    problems.push(
-      Array.isArray(systems) && systems.includes(tram.id)
-        ? `${base}/tramway: système « ${tram.id} » déclaré, mais pas chargé avant la lecture (ADR 0031)`
-        : `${base}/tramway: le lieu doit déclarer \`"systems": ["${tram.id}"]\` (lieu.json)`,
-    );
+    problems.push(closedDoor(tram, files, `${base}/tramway`));
     return null;
   }
   const sheets = parseFolder(engine.TramSheetSchema, files, `${base}/tramway`, problems);

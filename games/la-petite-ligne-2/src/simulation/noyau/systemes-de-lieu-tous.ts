@@ -3,7 +3,10 @@
  * les tests, qui lisent toutes les fiches ensemble. Le jeu ne l'importe jamais: il les chargerait
  * tous au démarrage.
  */
+import * as foule from '../foule/moteur';
+import { crowdSystem } from '../foule/porte';
 import * as tramway from '../tramway/moteur';
 import { tram } from '../tramway/porte';
 
+crowdSystem.provide(foule);
 tram.provide(tramway);

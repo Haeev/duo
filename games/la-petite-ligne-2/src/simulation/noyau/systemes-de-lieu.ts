@@ -2,10 +2,11 @@
  * Les systèmes de lieu du jeu (ADR 0031), par le nom que `lieu.json` leur donne dans `systems`. En
  * ajouter un: sa porte dans son dossier, une ligne ici, une dans `systemes-de-lieu-tous.ts`.
  */
+import { crowdSystem } from '../foule/porte';
 import { tram } from '../tramway/porte';
 import type { PlaceSystem } from './systeme-de-lieu';
 
-const DOORS: readonly PlaceSystem[] = [tram];
+const DOORS: readonly PlaceSystem[] = [crowdSystem, tram];
 
 export const PLACE_SYSTEMS: ReadonlyMap<string, PlaceSystem> = new Map(
   DOORS.map((door) => [door.id, door]),

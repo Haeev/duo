@@ -20,6 +20,8 @@ import {
   systemsWanted,
 } from '../src/simulation/noyau/systemes-de-lieu';
 import { SYSTEMS } from '../src/simulation/noyau/systemes';
+import type { CrowdWalker } from '../src/simulation/foule';
+import { crowdSystem } from '../src/simulation/foule/porte';
 import { tram } from '../src/simulation/tramway/porte';
 import { gameDataFiles, newSim } from './aides';
 import { contextOf, wait } from './aides-l3';
@@ -28,24 +30,26 @@ import { HAUTEFONTE, hautefonteFiles } from './aides-hautefonte';
 import { atDoor, inTown } from './aides-tram';
 
 type Engine = NonNullable<ReturnType<typeof tram.now>>;
+type CrowdEngine = NonNullable<ReturnType<typeof crowdSystem.now>>;
 
 let start: Files;
 let lot: Files;
+let whole: Files;
 
 beforeAll(async () => {
   const declared = readLots(PAQUET).find((l) => l.place === HAUTEFONTE);
   if (declared === undefined) throw new Error('Hautefonte sans lot.json');
   const shared = shareAll(await hautefonteFiles(), [declared]);
   start = shared.start;
-  // La foule n'a rien à voir avec les systèmes et son contrôle est long.
-  lot = Object.fromEntries(
-    Object.entries(shared.lotOf(HAUTEFONTE)).filter(([file]) => !file.endsWith('/foule.json')),
-  );
+  whole = shared.lotOf(HAUTEFONTE);
+  // Le contrôle de la foule est long: seuls les tests qui la regardent la gardent.
+  lot = Object.fromEntries(Object.entries(whole).filter(([file]) => !file.endsWith('/foule.json')));
 }, 30_000);
 
 // Les aides des tests ouvrent toutes les portes: ici, on repart comme le jeu, portes fermées.
 beforeEach(() => {
   tram.provide(null as unknown as Engine);
+  crowdSystem.provide(null as unknown as CrowdEngine);
 });
 
 interface Machine {
@@ -55,12 +59,15 @@ interface Machine {
   readonly log: string[];
 }
 
-function machine(systems: (ids: readonly string[]) => Promise<void> = loadPlaceSystems): Machine {
+function machine(
+  systems: (ids: readonly string[]) => Promise<void> = loadPlaceSystems,
+  files: Files = lot,
+): Machine {
   const log: string[] = [];
   const content = loadContent(start, new Set([HAUTEFONTE]));
   const places = createPlaceLoader({
     content,
-    read: () => Promise.resolve(lot),
+    read: () => Promise.resolve(files),
     systems: async (ids) => {
       await systems(ids);
       log.push(`systèmes ${ids.join()}, lieu ${HAUTEFONTE in content.places ? 'là' : 'absent'}`);
@@ -70,7 +77,7 @@ function machine(systems: (ids: readonly string[]) => Promise<void> = loadPlaceS
   return { content, places, log };
 }
 
-const ARRIVED = ['systèmes tramway, lieu absent', `lieu ${HAUTEFONTE}`];
+const ARRIVED = ['systèmes foule,tramway, lieu absent', `lieu ${HAUTEFONTE}`];
 
 describe('systèmes de lieu', () => {
   it('Aubrune ne charge rien de plus: ni système demandé, ni moteur, ni erreur', async () => {
@@ -80,7 +87,8 @@ describe('systèmes de lieu', () => {
     const content = loadContent(files);
     expect(content.places.aubrune).toBeDefined();
     expect(content.places.aubrune?.def.systems).toBeUndefined();
-    expect(tram.now()).toBeNull();
+    expect([tram.now(), crowdSystem.now()]).toEqual([null, null]);
+    expect(content.places.aubrune?.crowd).toBeNull();
     // Hautefonte connue mais pas encore visitée: rien non plus.
     expect(systemsWanted(start, new Set([HAUTEFONTE]))).toEqual([]);
     machine();
@@ -156,10 +164,55 @@ describe('systèmes de lieu', () => {
     30_000,
   );
 
+  it('une partie reprise à Hautefonte retrouve sa foule, la même chez les deux joueurs', async () => {
+    const seen = async (seed: number): Promise<string[]> => {
+      crowdSystem.provide(null as unknown as CrowdEngine);
+      const { content, places } = machine(loadPlaceSystems, whole);
+      expect(crowdSystem.now()).toBeNull();
+      await places.load([HAUTEFONTE]);
+      const engine = crowdSystem.now();
+      const place = content.places[HAUTEFONTE];
+      if (engine === null || place === undefined) throw new Error('foule sans moteur');
+      const plan = engine.prepareCrowd(place, seed, content.settings.clock.secondsPerHour);
+      if (plan === null) throw new Error('foule absente');
+      return [480, 750, 1110, 1380].map((minutes) => {
+        const out: CrowdWalker[] = [];
+        const all = { minX: 0, minY: 0, maxX: 1000, maxY: 1000 };
+        const n = engine.crowdAtTime(plan, 3 * 1440 + minutes, all, out, 400);
+        return out
+          .slice(0, n)
+          .map((w) => `${String(w.id)} ${w.x.toFixed(3)} ${w.y.toFixed(3)} ${String(w.look)}`)
+          .join('\n');
+      });
+    };
+    const host = await seen(41);
+    expect(host[0]?.split('\n').length).toBeGreaterThan(20);
+    expect(await seen(41)).toEqual(host);
+    expect(await seen(42)).not.toEqual(host);
+  }, 30_000);
+
+  it('chaque lieu déclare les systèmes dont il a les fiches', async () => {
+    const files = await hautefonteFiles();
+    const FILES: Readonly<Record<string, RegExp>> = {
+      foule: /\/foule\.json$/,
+      tramway: /\/tramway\//,
+    };
+    expect(Object.keys(FILES).sort()).toEqual([...PLACE_SYSTEMS.keys()].sort());
+    for (const card of Object.keys(files).filter((file) =>
+      /^lieux\/[^/]+\/lieu\.json$/.test(file),
+    )) {
+      const folder = card.slice(0, -'lieu.json'.length);
+      const used = Object.keys(FILES).filter((id) =>
+        Object.keys(files).some((file) => file.startsWith(folder) && FILES[id]?.test(file)),
+      );
+      expect((files[card] as { systems?: string[] }).systems ?? [], card).toEqual(used);
+    }
+  });
+
   it('un moteur qui ne se charge pas: le lieu reste fermé et la faute le nomme', async () => {
     const broken = placeSystem<PlaceEngine>('tramway', () => Promise.reject(new Error('coupé')));
     const { content, places, log } = machine((ids) =>
-      loadPlaceSystems(ids, new Map([['tramway', broken]])),
+      loadPlaceSystems(ids, new Map([...PLACE_SYSTEMS, ['tramway', broken]])),
     );
     const said = `le lieu « ${HAUTEFONTE} » ne peut pas s'ouvrir: système de lieu « tramway » illisible`;
     await expect(places.load([HAUTEFONTE])).rejects.toThrow(said);
@@ -184,7 +237,9 @@ describe('systèmes de lieu', () => {
     await expect(loadPlaceSystems(['telepherique'])).rejects.toThrow('« telepherique »');
     expect(() => loadContent(with_(undefined))).toThrow('"systems": ["tramway"]');
     await tram.load();
-    expect(() => loadContent(with_(['tramway', 'telepherique']))).toThrow('« telepherique »');
+    expect(() => loadContent(with_(['foule', 'tramway', 'telepherique']))).toThrow(
+      '« telepherique »',
+    );
   });
 
   it('le gabarit suffit: porte fermée, rien; ouverte, son moteur s’exécute à son rang', async () => {
@@ -208,8 +263,10 @@ describe('systèmes de lieu', () => {
     door.system.step?.(sim);
     expect(steps).toBe(1);
     expect(door.now()?.greet(sim)).toBe('jour 1');
-    // Chaque porte déclarée a sa place dans l'ordre des pas.
-    for (const { system } of PLACE_SYSTEMS.values()) expect(SYSTEMS).toContain(system);
+    // Chaque porte dont le moteur agit à chaque pas a sa place dans leur ordre, et elle seule.
+    await loadPlaceSystems(PLACE_SYSTEMS.keys());
+    for (const door of PLACE_SYSTEMS.values())
+      expect(SYSTEMS.includes(door.system), door.id).toBe(door.now()?.system !== undefined);
   });
 });
 

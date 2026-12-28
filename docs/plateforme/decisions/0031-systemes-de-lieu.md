@@ -22,14 +22,25 @@ L'ADR 0029 fait arriver les fiches et les portraits d'un lieu avec lui, mais son
 
 Option 3.
 
-- **La porte** (`placeSystem(id, lire)`) est tout ce que le démarrage connaît d'un système: son nom, de quoi le charger, son moteur ou `null` (`now()`), et sa place dans `SYSTEMS`, donc son rang dans le pas, qui ne dépend pas de l'ordre d'arrivée.
-- **Le lieu déclare** ses systèmes dans `lieu.json` (`"systems": ["tramway"]`), fiche lue au démarrage même quand le lieu attend.
+- **La porte** (`placeSystem(id, lire)`) est tout ce que le démarrage connaît d'un système: son nom, de quoi le charger, son moteur ou `null` (`now()`), et, s'il agit à chaque pas, sa place dans `SYSTEMS`, donc son rang, qui ne dépend pas de l'ordre d'arrivée.
+- **Le lieu déclare** ses systèmes dans `lieu.json` (`"systems": ["foule", "tramway"]`), fiche lue au démarrage même quand le lieu attend.
 - **Le chargeur de lieux** (`lieux-a-la-demande.ts`) charge moteurs et fiches ensemble, et ne contrôle les fiches qu'ensuite. Le lieu n'entre dans `content` qu'après: ni l'hôte ni l'invité ne peuvent y jouer un pas sans son moteur. La reprise d'une partie passe par le même chemin.
 - **Un échec** laisse le lieu hors du contenu; la séance s'arrête en nommant le lieu et le système, comme pour une fiche fausse (ADR 0029).
 - **Un lieu du démarrage** peut en déclarer aussi: `src/main.ts` les charge avant de lire le contenu.
 - **L'Atelier, les démonstrations et les tests**, qui lisent tout d'un coup, importent `systemes-de-lieu-tous.ts`. Le jeu ne l'importe jamais.
 
 Restent au démarrage, exprès: le schéma d'état et les événements d'un système (la sauvegarde et le réseau les lisent avant tout lieu), et les images, sons et textes d'annonce qui sont dans des tables communes.
+
+## Mesures (2026-12-28)
+
+| | Démarrage (octets) |
+|---|---|
+| base sans le tramway | 2 688 331 |
+| avec le tramway, tout au démarrage | 2 730 197 |
+| tramway en système de lieu | 2 712 687 |
+| foule en système de lieu aussi | 2 677 459 |
+
+Le moteur du tramway pèse 11 394 octets et celui de la foule 36 180; ils se chargent avec Hautefonte. Le rendu de la foule reste au démarrage: il partage Three.js et le nuanceur encré avec tout le reste.
 
 ## Conséquences
 
@@ -40,11 +51,11 @@ Restent au démarrage, exprès: le schéma d'état et les événements d'un syst
 ## Recette: ajouter un système de lieu
 
 1. Copier `src/simulation/noyau/_gabarit-systeme-de-lieu.ts` dans `src/simulation/<systeme>/`.
-2. `moteur.ts`: exporte `system`, et ce que les autres lui demandent.
+2. `moteur.ts`: exporte `system` (`undefined` s'il ne fait rien à chaque pas, comme la foule), et ce que les autres lui demandent.
 3. `porte.ts`: une ligne, `placeSystem<typeof Engine>('<systeme>', () => import('./moteur'))`.
 4. `noyau/systemes-de-lieu.ts`: la porte dans `DOORS`.
 5. `noyau/systemes-de-lieu-tous.ts`: `porte.provide(moteur)`.
-6. `noyau/systemes.ts`: `porte.system` à son rang dans `SYSTEMS`.
+6. `noyau/systemes.ts`: `porte.system` à son rang dans `SYSTEMS`, s'il en a un.
 7. Ailleurs, remplacer les imports du moteur par `porte.now()?.`.
 8. Chaque lieu qui s'en sert: `"systems": ["<systeme>"]` dans son `lieu.json`.
 9. `pnpm vitest run tests/systemes-de-lieu.test.ts`, puis `pnpm build`.
