@@ -411,6 +411,14 @@ export function createKitchen(
       case 'service_swap':
       case 'service_ticket':
       case 'service_wrong':
+      case 'archive_closed':
+      case 'archive_hinted':
+      case 'archive_linked':
+      case 'archive_missed':
+      case 'archive_ready':
+      case 'archive_rescue':
+      case 'archive_seated':
+      case 'archive_sent':
       case 'ate':
       case 'bag_changed':
       case 'brick_used':

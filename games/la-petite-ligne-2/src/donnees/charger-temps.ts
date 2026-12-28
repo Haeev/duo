@@ -18,6 +18,7 @@ import {
   type NatureDef,
   type PhotoSubjectDef,
 } from './schemas/collections';
+import { ArchiveFileSchema, type ArchiveContent } from './schemas/rapprochements';
 import {
   CalendarEventSchema,
   ClimateSchema,
@@ -45,6 +46,8 @@ export interface BookContent {
   readonly photos: ById<PhotoSubjectDef>;
   /** Zones de terrain par lieu (lieu sans `nature.json`: aucune zone). */
   readonly nature: ById<NatureDef>;
+  /** Dossiers d'archives et leurs pièces, par lieu (page « Tableau » du duo; vide sans `archives/`). */
+  readonly archives: ById<ArchiveContent>;
 }
 
 function parseAt<T extends v.GenericSchema>(
@@ -84,12 +87,14 @@ function parseFolder<T extends v.GenericSchema<unknown, { id: string }>>(
 
 const PLACE_FILE = /^lieux\/([^/]+)\/lieu\.json$/;
 
-/** Le temps d'un lieu et ses zones de terrain. */
+/** Le temps d'un lieu, ses zones de terrain et ses archives. */
 interface PlaceTime {
   readonly climate: ClimateDef | null;
   readonly events: readonly CalendarEventDef[];
   /** Absent: aucune zone (lieu sans `nature.json`). */
   readonly nature: NatureDef | null;
+  /** Dossiers d'archives et leurs pièces (vide sans `archives/`). */
+  readonly archives: ArchiveContent;
 }
 
 export function readPlaceTime(
@@ -99,6 +104,7 @@ export function readPlaceTime(
   problems: string[],
 ): PlaceTime {
   const base = `lieux/${place}`;
+  const sheets = Object.values(parseFolder(ArchiveFileSchema, files, `${base}/archives`, problems));
   return {
     climate:
       `${base}/climat.json` in files
@@ -109,6 +115,10 @@ export function readPlaceTime(
         ? parseAt(NatureSchema, files, `${base}/nature.json`, problems)
         : null,
     events: Object.values(parseFolder(CalendarEventSchema, files, `${base}/evenements`, problems)),
+    archives: {
+      cases: Object.fromEntries(sheets.flatMap((s) => (s.type === 'dossier' ? [[s.id, s]] : []))),
+      pieces: Object.fromEntries(sheets.flatMap((s) => (s.type === 'piece' ? [[s.id, s]] : []))),
+    },
   };
 }
 
@@ -128,6 +138,7 @@ export function loadTimeAndBook(
   const climates: Record<string, ClimateDef> = {};
   const events: Record<string, readonly CalendarEventDef[]> = {};
   const nature: Record<string, NatureDef> = {};
+  const archives: Record<string, ArchiveContent> = {};
   for (const path of Object.keys(files).sort()) {
     const place = PLACE_FILE.exec(path)?.[1];
     if (place === undefined || apart.has(place)) continue;
@@ -135,6 +146,7 @@ export function loadTimeAndBook(
     if (time.climate !== null) climates[place] = time.climate;
     if (time.nature !== null) nature[place] = time.nature;
     events[place] = time.events;
+    archives[place] = time.archives;
   }
   if (file === null || categories === null) return null;
   return {
@@ -145,6 +157,7 @@ export function loadTimeAndBook(
       insects: parseFolder(InsectSchema, files, 'commun/insectes', problems),
       photos: parseFolder(PhotoSubjectSchema, files, 'commun/photos', problems),
       nature,
+      archives,
     },
   };
 }

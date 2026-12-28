@@ -138,17 +138,22 @@ export interface SlotModel {
 }
 
 /**
- * Taille d'interface réellement appliquée: celle du réglage, sauf carnet ouvert dans une fenêtre
- * trop petite pour la contenir (le carnet passe avant la taille, sans jamais descendre sous 1).
+ * Taille d'interface réellement appliquée: celle du réglage, sauf carnet ou pupitre d'archives ouvert dans
+ * une fenêtre trop petite pour le contenir (il passe avant la taille, sans jamais descendre sous 1).
  */
 export function fitScale(
   factor: number,
   notebookOpen: boolean,
   width: number,
   height: number,
+  /** Encombrement de l'écran à contenir (px); défaut: le carnet. */
+  size: { readonly width: number; readonly height: number } = {
+    width: UI_TUNING.notebookWidthPx,
+    height: UI_TUNING.notebookHeightPx,
+  },
 ): number {
   if (!notebookOpen) return factor;
-  const fit = Math.min(width / UI_TUNING.notebookWidthPx, height / UI_TUNING.notebookHeightPx);
+  const fit = Math.min(width / size.width, height / size.height);
   return Math.max(1, Math.min(factor, fit));
 }
 

@@ -27,6 +27,7 @@ import { VEHICLE_EVENTS } from '../vehicules/evenements';
 import { MUSIC_EVENTS } from '../musique/evenements';
 import { ORDER_EVENTS } from '../commandes/evenements';
 import { SKITTLES_EVENTS } from '../quilles/evenements';
+import { ARCHIVE_EVENTS } from '../rapprochements/evenements';
 import { SERVICE_EVENTS } from '../service/evenements';
 import { RACE_EVENTS } from '../courses/evenements';
 import { STREET_EVENTS } from '../rue/evenements';
@@ -102,5 +103,6 @@ export const GameEventSchema = v.variant('type', [
   ...RACE_EVENTS,
   ...STREET_EVENTS,
   ...SERVICE_EVENTS,
+  ...ARCHIVE_EVENTS,
 ]);
 export type GameEvent = v.InferOutput<typeof GameEventSchema>;

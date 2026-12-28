@@ -94,6 +94,7 @@ describe('pas de simulation vide', () => {
       'musique',
       'quilles',
       'service',
+      'rapprochements',
       'rue',
       'demandes',
       'commandes',

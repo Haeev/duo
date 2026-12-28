@@ -11,6 +11,7 @@ import { exhaustedActionRefusal } from '../besoins/blocage';
 import { isObjectAbsent } from '../lieux/presents';
 import { startGesture } from '../noyau/gestes';
 import { findProp, footprintOf, type PropInstance } from '../noyau/obstacles';
+import { takeDesk } from '../rapprochements/index';
 import { useService } from '../service/index';
 import { refuseVehicle, useVehicle } from '../vehicules/cible';
 import { riddenBy } from '../vehicules/places';
@@ -86,7 +87,11 @@ function perform(
   let use: (() => void) | null = null;
   if (kind === 'prop') {
     const found =
-      action === 'pickup' || action === 'talk' || action === 'vehicle' || action === 'service'
+      action === 'pickup' ||
+      action === 'talk' ||
+      action === 'vehicle' ||
+      action === 'service' ||
+      action === 'archive'
         ? null
         : propBrick(sim, id, action);
     const behaviour =
@@ -141,6 +146,10 @@ function begin(
   if (Math.hypot(dx, dy) > 1e-6) actor.body.facing = Math.atan2(dy, dx);
   if (action === 'service') {
     useService(sim, player, id);
+    return;
+  }
+  if (action === 'archive') {
+    takeDesk(sim, player, id);
     return;
   }
   const spec = gestureOf(sim, player, kind, id, action);

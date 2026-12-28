@@ -21,6 +21,7 @@ import { MUSIC_INTENTS } from '../musique/intentions';
 import { ORDER_INTENTS } from '../commandes/intentions';
 import { ASSIST_INTENTS } from '../aide/intentions';
 import { SKITTLES_INTENTS } from '../quilles/intentions';
+import { ARCHIVE_INTENTS } from '../rapprochements/intentions';
 import { SERVICE_INTENTS } from '../service/intentions';
 import { RACE_INTENTS } from '../courses/intentions';
 import { STREET_INTENTS } from '../rue/intentions';
@@ -73,5 +74,6 @@ export const IntentSchema = v.variant('type', [
   ...RACE_INTENTS,
   ...STREET_INTENTS,
   ...SERVICE_INTENTS,
+  ...ARCHIVE_INTENTS,
 ]);
 export type Intent = v.InferOutput<typeof IntentSchema>;

@@ -20,6 +20,7 @@ import type { SceneDef } from '../../donnees/schemas/scene';
 import { firstBuyKey, shopFacts, soldKey } from '../commerces/faits';
 import { checkAgreementTags } from '../dialogues/accords';
 import { housingFacts } from '../logement/faits';
+import { archiveFacts, ARCHIVE_FACT_HEAD } from '../rapprochements/faits';
 import { serviceFacts, SERVICE_FACT_HEAD } from '../service/faits';
 import { playerFactKey } from '../regles/memoire';
 import { isStoryCondition } from './conditions';
@@ -81,7 +82,7 @@ export function collectFacts(content: Content): Map<string, FactValues> {
     if (known === null || values === null) facts.set(key, null);
     else facts.set(key, new Set([...(known ?? []), ...values]));
   };
-  walk([content.items, content.props, content.places], (node) => {
+  walk([content.items, content.props, content.places, content.book.archives], (node) => {
     if ((node.type !== 'remember' && node.type !== 'bump') || typeof node.key !== 'string') return;
     const value = node.value;
     let values: FactValues;
@@ -107,6 +108,9 @@ export function collectFacts(content: Content): Map<string, FactValues> {
       for (const [key, values] of shopFacts(content, shop)) add(key, values);
     for (const def of Object.values(place.services))
       for (const [key, values] of serviceFacts(def)) add(key, values);
+    const archives = content.book.archives[place.def.id];
+    if (archives !== undefined)
+      for (const [key, values] of archiveFacts(archives)) add(key, values);
     for (const line of Object.values(place.quests))
       for (const chapter of line.chapters)
         for (const step of chapter.steps) {
@@ -132,6 +136,7 @@ function checkedHeads(content: Content): Set<string> {
   heads.add(firstBuyKey('x').split('.')[0] ?? '');
   heads.add(soldKey('x', 'y').split('.')[0] ?? '');
   heads.add(SERVICE_FACT_HEAD);
+  heads.add(ARCHIVE_FACT_HEAD);
   return heads;
 }
 
@@ -593,6 +598,10 @@ export function* storyChecks(content: Content, base: BaseCheckers): Steps<string
       yield;
     }
     for (const scene of Object.values(place.scenes)) checkScene(env, scene);
+    yield;
+    for (const def of Object.values(content.book.archives[place.def.id]?.cases ?? {}))
+      for (const c of def.when)
+        checkCondition(env, c, `lieux/${place.def.id}/archives/${def.id}.json`, null);
     yield;
     checkMapFacts(env);
     yield;
