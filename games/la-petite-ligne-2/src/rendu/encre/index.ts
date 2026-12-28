@@ -55,6 +55,7 @@ import {
   MAX_WINDOWS,
   type WindowLight,
 } from './matiere';
+import type { PaintedSign } from '../lieu/terrain-rendu';
 import { createFacadeAtlas, facadeAtlasUniform } from '../lieu/atlas-facades';
 import type { RenderSnapshot } from './mesure';
 import { InkMeter } from './panneau-mesure';
@@ -438,8 +439,8 @@ export class InkKit {
    * seulement dans un lieu qui en a. L'atlas se peint au premier appel et sert ensuite à tous;
    * il se repeint si le lieu nomme d'autres gares (`signs`, la rangée des noms peints).
    */
-  facadeMaterial(signs: readonly string[] = []): InkMaterial {
-    const key = signs.join('|');
+  facadeMaterial(signs: readonly PaintedSign[] = []): InkMaterial {
+    const key = JSON.stringify(signs);
     if (this.facades !== null && key !== this.facadeSigns) {
       this.facades.dispose();
       this.facades = null;

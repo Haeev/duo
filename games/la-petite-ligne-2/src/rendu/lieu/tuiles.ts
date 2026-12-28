@@ -43,18 +43,54 @@ export interface RingChange {
 
 type RingSettings = typeof TILE_SETTINGS.ring;
 
+/** Emprise au sol d'un bâtiment et hauteur de ses murs (m). */
+export interface TileExtent {
+  readonly height: number;
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
 export class TileRing {
   private readonly held = new Set<number>();
 
   constructor(
     private readonly map: MapSize,
     private readonly settings: RingSettings = TILE_SETTINGS.ring,
+    /**
+     * Bâtiments rangés dans chaque tuile: un bâtiment n'est que dans une tuile (celle de son
+     * centre) mais peut en déborder de trente mètres. La tuile compte alors jusqu'où il va: elle
+     * se charge dès que son emprise approche, pas quand on arrive à son milieu. Et un immeuble
+     * planté devant la vue y montre son toit avant son pied: sa hauteur couchée au sol compte.
+     */
+    private readonly extents: ReadonlyMap<number, readonly TileExtent[]> = new Map(),
   ) {}
+
+  /** Distance (m) du point (x, y) à la tuile et à ce qui est rangé dedans, 0 dedans. */
+  distance(tile: number, x: number, y: number): number {
+    let gap = tileDistance(this.map, tile, x, y);
+    for (const r of this.extents.get(tile) ?? []) {
+      const dx = Math.max(r.x - x, 0, x - r.x - r.w);
+      const dy = Math.max(r.y - y, 0, y - r.y - r.h);
+      const lean = r.height * this.settings.lean;
+      gap = Math.min(gap, Math.max(0, Math.hypot(dx, dy) - lean));
+    }
+    return gap;
+  }
+
+  /** Tuiles à moins de `radius` (m) du point, débords des bâtiments compris. */
+  around(x: number, y: number, radius: number): Set<number> {
+    const out = new Set(tilesAround(this.map, x, y, radius));
+    for (const tile of this.extents.keys())
+      if (!out.has(tile) && this.distance(tile, x, y) <= radius) out.add(tile);
+    return out;
+  }
 
   /** Nouvelle position du joueur local et rayon de vue (m): ce qui entre et ce qui sort. */
   update(x: number, y: number, viewRadius: number): RingChange {
-    const wanted = tilesAround(this.map, x, y, viewRadius + this.settings.loadMargin);
-    const keep = new Set(tilesAround(this.map, x, y, viewRadius + this.settings.unloadMargin));
+    const wanted = this.around(x, y, viewRadius + this.settings.loadMargin);
+    const keep = this.around(x, y, viewRadius + this.settings.unloadMargin);
     const load: number[] = [];
     for (const tile of wanted) {
       if (this.held.has(tile)) continue;
@@ -67,7 +103,7 @@ export class TileRing {
       unload.push(tile);
     }
     for (const tile of unload) this.held.delete(tile);
-    load.sort((a, b) => tileDistance(this.map, a, x, y) - tileDistance(this.map, b, x, y));
+    load.sort((a, b) => this.distance(a, x, y) - this.distance(b, x, y));
     return { load, unload };
   }
 

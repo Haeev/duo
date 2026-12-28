@@ -1,5 +1,5 @@
 /**
- * Aubrune vue par la caméra du jeu, dans Node: les vraies tuiles et les vrais meubles de la carte,
+ * Un grand lieu vu par la caméra du jeu, dans Node: les vraies tuiles et les vrais meubles de la carte,
  * le vrai tri des passes (`StageSort`, listes de Three.js) et la vraie carte d'ombre du soleil,
  * avec un moteur de façade qui compte au lieu de dessiner. Sert aux budgets par vue (triangles,
  * appels de dessin) et au compte des points calculés pour rien.
@@ -19,6 +19,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { WebGLRenderLists } from 'three/src/renderers/webgl/WebGLRenderLists.js';
+import type { Content } from '../../src/donnees/charger';
 import type { InkUniforms } from '../../src/rendu/encre/matiere';
 import { StageSort, SunShadow } from '../../src/rendu/encre/ombres';
 import { CameraRig, towardCamera, viewRadius } from '../../src/rendu/camera';
@@ -35,7 +36,7 @@ import { keySpan, lightDirection } from '../../src/rendu/lumiere';
 import { RENDER_SETTINGS } from '../../src/rendu/reglages';
 import { createTable } from '../../src/rendu/table';
 import { gameContent } from '../aides';
-import { buildAubrune } from './tuiles-aubrune';
+import { buildPlace } from './tuiles-aubrune';
 
 /** Fenêtre du PC de référence. */
 const ASPECT = 1536 / 864;
@@ -69,7 +70,7 @@ type Hook = (
   group: unknown,
 ) => void;
 
-export class AubruneView {
+export class PlaceView {
   readonly scene = new Scene();
   readonly camera = new OrthographicCamera();
   private readonly stage = new StageSort();
@@ -115,7 +116,9 @@ export class AubruneView {
     const { from, to, t } = keySpan(minutes, RENDER_SETTINGS.lightKeys);
     const other = lightDirection(to.azimuthDeg, to.elevationDeg, new Vector3());
     lightDirection(from.azimuthDeg, from.elevationDeg, this.toSun).lerp(other, t).normalize();
-    this.tiled.update(0.016, x, y, this.radius, 0, [], dir);
+    // Toutes les tuiles de l'anneau: celles d'à côté portent leur ombre dans la vue.
+    do this.tiled.update(0.016, x, y, this.radius, 0, [], dir);
+    while (this.tiled.stats().pending > 0);
     this.scene.updateMatrixWorld();
     // Mise en route étalée des programmes: une famille de maillages par image.
     do this.stage.sort(this.scene, { camera, toSun: this.toSun, sun: true });
@@ -335,20 +338,24 @@ function fill(
   return shaded;
 }
 
-/** Monte Aubrune comme `moteur.ts` (`loadPlace`): tuiles, meubles de la carte et table. */
-export async function buildAubruneView(): Promise<AubruneView> {
+/** Monte Aubrune comme `moteur.ts` (`loadPlace`): meubles de la carte, table, tuiles à la vue. */
+export function buildAubruneView(): Promise<PlaceView> {
+  return buildPlaceView(gameContent(), 'aubrune');
+}
+
+/** Monte un grand lieu de `content` (la ville, assemblée en mémoire, passe par le même code). */
+export async function buildPlaceView(content: Content, id: string): Promise<PlaceView> {
   // Le matériau commun de l'encre naît avant ceux des tuiles: Three.js trie sur ce rang.
   const volume = new MeshStandardMaterial({ vertexColors: true });
-  const { place: tiled, models } = await buildAubrune();
-  const content = gameContent();
-  const place = content.places.aubrune;
-  if (place === undefined) throw new Error('Aubrune absente du contenu');
+  const { place: tiled, models } = await buildPlace(content, id);
+  const place = content.places[id];
+  if (place === undefined) throw new Error(`${id} absent du contenu`);
   const { map } = place;
   const fences = fenceVolumes(fenceRuns(placeGroundField(map, TILE_SETTINGS)));
   const description = describePlace(
     content,
     place,
-    [...markerVolumes(content, 'aubrune'), ...fences],
+    [...markerVolumes(content, id), ...fences],
     undefined,
     false,
   );
@@ -364,7 +371,7 @@ export async function buildAubruneView(): Promise<AubruneView> {
   scene.groupFixed(tiled.eye, (v) => spaces.shows(null, v.x, v.y));
   scene.showWhere((v) => spaces.shows(null, v.x, v.y));
   while (scene.regroup());
-  const view = new AubruneView(tiled, scene, createTable(volume, true));
+  const view = new PlaceView(tiled, scene, createTable(volume, true));
   tiled.eye.camera = view.camera;
   return view;
 }

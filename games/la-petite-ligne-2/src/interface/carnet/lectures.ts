@@ -46,6 +46,8 @@ export interface QuestLineRead {
   readonly giver: { readonly id: string; readonly name: string } | null;
   readonly chapters: readonly QuestChapterRead[];
   readonly finished: boolean;
+  /** Suite d'une fête passée: elle attend la prochaine, rien à suivre d'ici là (`journal`). */
+  readonly resting?: true;
   /** L'étape courante en une phrase (vide si finie). */
   readonly step: string;
   /** L'étape exige les deux joueurs ensemble. */
@@ -275,10 +277,14 @@ function targetOf(
 /** Une étape ouverte se franchit en parlant à un habitant, et l'hygiène la ferait échouer. */
 function waitsForWash(
   dirty: boolean,
-  entry: { readonly done: boolean; readonly steps: readonly { readonly id: string }[] },
+  entry: {
+    readonly done: boolean;
+    readonly resting?: true;
+    readonly steps: readonly { readonly id: string }[];
+  },
   def: QuestLineDef | undefined,
 ): boolean {
-  if (!dirty || entry.done || def === undefined) return false;
+  if (!dirty || entry.done || entry.resting === true || def === undefined) return false;
   const open = new Set(entry.steps.map((st) => st.id));
   return def.chapters.some((c) =>
     c.steps.some((st) => open.has(st.id) && st.target !== null && 'villager' in st.target),
@@ -324,7 +330,10 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
         const target =
           glance?.quest === entry.quest
             ? { x: glance.target.x, y: glance.target.y }
-            : entry.done || place === undefined || entry.place !== world.common.place
+            : entry.done ||
+                entry.resting === true ||
+                place === undefined ||
+                entry.place !== world.common.place
               ? null
               : targetOf(place, firstDef?.target ?? null);
         return {
@@ -338,6 +347,7 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
             state: entry.done || i < index ? 'done' : i === index ? 'current' : 'todo',
           })),
           finished: entry.done,
+          ...(entry.resting === undefined ? {} : { resting: entry.resting }),
           step: waitsForWash(dirty, entry, def)
             ? fill(
                 washer === null ? CARNET_TEXTS.quests.washFirst : CARNET_TEXTS.quests.washStowed,

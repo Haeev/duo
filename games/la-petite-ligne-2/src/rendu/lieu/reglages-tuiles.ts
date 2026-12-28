@@ -221,6 +221,12 @@ export const TILE_SETTINGS = {
     buildMsPerFrame: 4,
     /** Ombres portées seulement par les tuiles à moins de (rayon de vue + `shadowMargin`). */
     shadowMargin: 4,
+    /**
+     * Mètres de sol que couvre à l'écran un mètre de bâtiment: un toit de 20 m paraît quand son
+     * pied est encore à 20 m sous le bord du cadre. À la plongée du jeu (50 degrés) il en faut
+     * 0,84; vue de tout près (35 degrés), 1,43, dont `loadMargin` couvre le reste.
+     */
+    lean: 1,
   },
   budget: {
     /** Par tuile (technique 3.10): triangles du décor et du terrain, appels par passe. */

@@ -1,0 +1,178 @@
+// C01 et C45 de l'audit du 28 décembre 2026: la suite d'une fête continue quand on ferme la
+// conversation juste après le vote à deux, et le carnet ne demande plus une chose impossible une
+// fois la fête passée.
+import { describe, expect, it, vi } from 'vitest';
+import { decisionReminders, glanceTarget, journal } from '../src/simulation/quetes/lecture';
+import { remember } from '../src/simulation/regles/memoire';
+import { giveItem } from '../src/simulation/sac/actions';
+import type { Sim } from '../src/simulation/noyau/pas';
+import { worldSources } from '../src/interface/carnet/lectures';
+import { questsModel, toggleFollow } from '../src/interface/carnet/quetes';
+import {
+  afterStory,
+  aubruneContent,
+  both,
+  dayAt,
+  placeOf,
+  playScene,
+  talk,
+  YEAR,
+} from './aides-fetes';
+import { contextOf, wait } from './aides-l3';
+
+vi.setConfig({ testTimeout: 60_000 });
+
+const content = aubruneContent();
+const FEASTS = [
+  ['la-fete-des-barrieres-fleuries', 13, 'les-lisses-en-fleurs', 'honorine', 'enfants', 'passage'],
+  ['la-nuit-des-lumignons', 27, 'la-cire-et-la-meche', 'marthe', 'reviennent', 'pour-qui'],
+  ['le-concours-de-la-soupe', 41, 'les-marmites-de-la-place', 'honorine', 'moulin', 'louche'],
+  ['la-veillee-d-hiver', 55, 'l-appel-du-registre', 'firmin', 'de-la-place', 'devise'],
+] as const;
+const QUESTS = FEASTS.map((f) => f[0]);
+const DATES = ['13 du printemps', '13 de l’été', '13 de l’automne', '13 de l’hiver'];
+
+function passed(sim: Sim, quest: string): readonly string[] {
+  return sim.world.progress.quests[quest]?.passed ?? [];
+}
+
+/** Le jour de la fête, sa scène d'ouverture déjà vue (écrite dans l'état, sans la jouer). */
+function opened(quest: string, day: number, scene: string): Sim {
+  const sim = afterStory(content, QUESTS);
+  dayAt(sim, day, 640);
+  remember(contextOf(sim), `scenes.aubrune.${scene}`, day, 'duo');
+  wait(sim, 0.4);
+  expect(passed(sim, quest)).toEqual(['ouverture']);
+  return sim;
+}
+
+describe('C01: fermer la conversation juste après le vote à deux', () => {
+  for (const [quest, day, scene, judge, option, step] of FEASTS)
+    it(`${quest}: la décision prise suffit à franchir l’étape`, () => {
+      const sim = opened(quest, day, scene);
+      talk(sim, 0, judge, option);
+      expect(passed(sim, quest)).not.toContain(step);
+      // Le second vote pareil, puis touche Retour sur la première réplique qui suit.
+      const seen = talk(sim, 1, judge, option, `dit-${option}`);
+      expect(seen.at(-1)).toContain(`#dit-${option}`);
+      expect(passed(sim, quest)).toContain(step);
+    });
+
+  it('la fête des barrières jouée à deux va au bout, récompense comprise', () => {
+    const sim = afterStory(content, QUESTS);
+    const [quest, day, opening, judge, option] = FEASTS[0];
+    dayAt(sim, day, 640);
+    both(sim, 'pn-s');
+    wait(sim, 1);
+    playScene(sim, opening);
+    expect(giveItem(contextOf(sim), 0, 'coquelicot', 3)).toBe(3);
+    talk(sim, 0, 'firmin');
+    talk(sim, 1, judge, option);
+    talk(sim, 0, judge, option, 'dit-');
+    expect(passed(sim, quest)).toEqual(expect.arrayContaining(['ouverture', 'bouquet', 'passage']));
+    sim.world.minutes = 1025;
+    both(sim, 'pn-s');
+    wait(sim, 1);
+    playScene(sim, 'la-barriere-se-leve');
+    expect(sim.world.progress.quests[quest]?.done).toBe(true);
+    expect(sim.world.progress.memory['cuisine.recette.omelette-aux-herbes']).toBeDefined();
+  });
+
+  // L'état d'une vraie partie bloquée: activité faite, deux voix pareilles, clôture déjà jouée.
+  const STUCK = [
+    ['bouquet', 'premier-passage', 'aubrune.barrieres.premier', 'la-barriere-se-leve'],
+    ['coquilles', 'lumignon-des-gardes', 'aubrune.lumignons.pour', 'le-lumignon-de-la-barriere'],
+    ['marmite', 'louche-des-gardes', 'aubrune.concours.laureate', 'tous-premiers'],
+    ['pommes', 'devise-de-la-halte', 'aubrune.halte.devise', 'la-lanterne-et-la-cloche'],
+  ] as const;
+  for (const [i, [quest, day, scene, , option, step]] of FEASTS.entries())
+    it(`${quest}: une partie de la 0.24.0 bloquée après le vote va au bout, récompenses comprises`, () => {
+      const stuck = STUCK[i];
+      if (stuck === undefined) throw new Error(quest);
+      const [activity, decision, fact, closing] = stuck;
+      const sim = opened(quest, day, scene);
+      const state = sim.world.progress.quests[quest];
+      state?.passed?.push(activity);
+      const ctx = contextOf(sim);
+      for (const p of [0, 1] as const)
+        remember(ctx, `decisions.${decision}.j${String(p)}`, option, p);
+      remember(ctx, `decisions.${decision}`, option, 'duo');
+      remember(ctx, fact, option, 'duo');
+      remember(ctx, `scenes.aubrune.${closing}`, day, 'duo');
+      expect(passed(sim, quest)).not.toContain(step);
+      const money =
+        sim.world.players[0].money + sim.world.players[1].money + sim.world.common.chest;
+      dayAt(sim, day + 1, 660);
+      expect(sim.world.progress.quests[quest]?.done).toBe(true);
+      const has = (item: string): boolean =>
+        sim.world.players.every((p) =>
+          [...p.toolbar, ...(p.bag?.slots ?? [])].some((s) => s?.item === item),
+        );
+      const memory = sim.world.progress.memory;
+      if (i === 0) {
+        expect(memory['cuisine.recette.omelette-aux-herbes']).toBeDefined();
+        expect(has('omelette')).toBe(true);
+      } else if (i === 1)
+        expect(Object.keys(memory).some((k) => k.endsWith('.lanterne'))).toBe(true);
+      else if (i === 2) {
+        const after =
+          sim.world.players[0].money + sim.world.players[1].money + sim.world.common.chest;
+        expect(after - money).toBeGreaterThanOrEqual(1000);
+        expect(has('soupe-aux-herbes')).toBe(true);
+      } else expect(has('tourte-du-quai')).toBe(true);
+    });
+
+  it('aucune étape de fête n’attend un dialogue que sa propre décision rend injouable', () => {
+    for (const line of Object.values(placeOf(content).quests))
+      for (const step of line.chapters.flatMap((c) => c.steps)) {
+        if (step.decision === undefined) continue;
+        for (const c of step.done) {
+          if (c.type !== 'talked') continue;
+          const when = placeOf(content).dialogues.find((d) => d.id === c.dialogue)?.when ?? [];
+          const closed = when.some(
+            (w) => w.type === 'not' && JSON.stringify(w).includes(`"${step.decision?.id ?? ''}"`),
+          );
+          expect(closed, `${line.id}/${step.id}`).toBe(false);
+        }
+      }
+  });
+});
+
+describe('C45: une fête passée ne demande plus rien au carnet', () => {
+  for (const [i, [quest, day, scene]] of FEASTS.entries())
+    it(`${quest}: le lendemain, le carnet donne le jour du retour et ne guide plus`, () => {
+      const sim = opened(quest, day, scene);
+      const objective = (): string =>
+        journal(sim.world, content, 0)
+          .find((e) => e.quest === quest)
+          ?.steps.map((s) => s.objective)
+          .join(' ') ?? '';
+      const during = objective();
+      expect(during).not.toContain(DATES[i]);
+      if (sim.world.common.story) sim.world.common.story.tracked = [quest, quest];
+      expect(glanceTarget(sim.world, content, 0)).not.toBeNull();
+
+      dayAt(sim, day + 1, 660);
+      expect(objective()).toContain(DATES[i]);
+      expect(objective()).not.toContain(during.slice(0, 20));
+      expect(glanceTarget(sim.world, content, 0)).toBeNull();
+      // Ni suivie, ni proposée au suivi, et derrière les suites où il y a quelque chose à faire.
+      const lines = worldSources(content).quests(sim.world, 0);
+      expect(toggleFollow(lines, null, quest)).toBeNull();
+      const model = questsModel(lines, quest, quest);
+      expect(model.detail).toMatchObject({ canFollow: false, followed: false, together: false });
+
+      // L'an suivant, le jour dit, l'étape revient telle quelle.
+      dayAt(sim, day + YEAR, 660);
+      expect(objective()).toBe(during);
+    });
+
+  it('un vote resté en attente n’est plus rappelé après la fête', () => {
+    const [quest, day, scene, judge, option] = FEASTS[0];
+    const sim = opened(quest, day, scene);
+    talk(sim, 0, judge, option);
+    expect(decisionReminders(sim.world, content, 1)).toHaveLength(1);
+    dayAt(sim, day + 1, 660);
+    expect(decisionReminders(sim.world, content, 1)).toEqual([]);
+  });
+});

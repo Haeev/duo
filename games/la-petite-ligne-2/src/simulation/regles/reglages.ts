@@ -27,6 +27,15 @@ export interface RulesSettings {
     readonly specialMealHunger: number;
     /** Le bonus du repas tient tant que la faim reste au-dessus de ce seuil (strictement). */
     readonly specialMealKeepAbove: number;
+    /** Quand un plat ne servirait à rien, il n'est pas mangé (`besoins/manger.ts`). */
+    readonly eating: {
+      /** À partir de cette faim, le ventre est plein: un plat de plus ne ferait que disparaître. */
+      readonly fullFrom: number;
+      /** Souffle manquant à partir duquel un plat qui en rend sert encore (part de la jauge). */
+      readonly staminaGap: number;
+      /** Un renfort déjà actif se reprend quand il en reste au plus cette part de sa durée. */
+      readonly renewBelow: number;
+    };
     /** Part de chance d'un exemplaire en plus (`extra_catch`). */
     readonly extraCatchChance: number;
     /** Multiplicateur des prix de rachat (`better_prices`). */
@@ -117,6 +126,7 @@ export const RULES: RulesSettings = {
     dirtyGestureLoss: 1,
     specialMealHunger: 100,
     specialMealKeepAbove: 50,
+    eating: { fullFrom: 95, staminaGap: 0.05, renewBelow: 0.5 },
     extraCatchChance: 0.1,
     betterPrices: 1.1,
     exhausted: {

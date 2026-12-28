@@ -143,11 +143,18 @@ export const CITY_SETTINGS = {
     lantern: { w: 1.8, d: 3.0, h: 0.55, frame: '#4E5A52' },
   },
   /**
-   * Fond d'un immeuble effacé devant le joueur: une dalle sombre et pleine à l'aplomb de
-   * l'emprise, sous le volume (invisible tant qu'il est plein). Le fondu montre ce fond plutôt
-   * que le dallage de la rue, qui laissait croire à une coque vide.
+   * Fond d'un immeuble effacé devant le joueur: son emprise en pierre sombre hachurée, comme un
+   * plan d'architecte, et le pied de ses murs (hauteur, épaisseur, retrait derrière le nu de la
+   * façade, m). Le tout est caché tant que l'immeuble est plein. Le fondu montre ce fond plutôt
+   * que le dallage de la rue, qui laissait croire à une coque vide. `hatch`: pas des hachures (m)
+   * et leur encre.
    */
-  hollow: { color: '#2E2A27', top: 0.12 },
+  hollow: {
+    color: '#7A7265',
+    top: 0.12,
+    foot: { height: 0.5, thickness: 0.42, inset: 0.06, color: '#CDBFA4' },
+    hatch: { step: 0.62, ink: 0.5 },
+  },
   /**
    * Part des hachures et des noirs de l'ombre gardée sur les façades peintes (l'atlas porte déjà
    * ses traits), et sur le zinc, vu en biais: ses pans à l'ombre se couvraient de points noirs.
@@ -228,6 +235,20 @@ export const LANDMARK_SETTINGS = {
     finial: { height: 2.2, width: 0.16, color: '#25392F' },
     /** Assises de pierre peintes (m). */
     course: 0.55,
+    /**
+     * Pied, sur la face de la porte: soubassement, petit avant-corps qui porte la porte de service
+     * (marche, encadrement), la plaque au nom de la tour et une horloge basse que la caméra voit
+     * quand les cadrans du haut sont hors du cadre. Meurtrières de l'escalier. En mètres.
+     */
+    foot: {
+      base: { height: 0.9, proud: 0.12, color: '#A79E8E' },
+      front: { width: 3.4, height: 6.7, proud: 0.3 },
+      step: { width: 1.9, depth: 0.28, height: 0.16 },
+      door: { width: 1.2, height: 2.2, frame: 0.2, color: '#3F6453', iron: '#25392F' },
+      plaque: { y: 2.72, width: 2.9, height: 0.5, band: '#25392F', letters: '#F2E4C4' },
+      dial: { y: 4.9, radius: 0.95 },
+      slit: { width: 0.24, height: 1.3, rows: [2.1, 7.6, 11.4], color: '#3A3530' },
+    },
   },
   /**
    * Kiosque à journaux: caisse vert sombre, frise d'enseigne, affiches sur les faces, toit en
@@ -269,11 +290,26 @@ export const SHOP_SETTINGS = {
   bay: 3.6,
   line: '#2E2622',
   /**
-   * Le soir: toutes les vitrines s'éclairent avec l'ambiance, jusqu'à `closes` (minutes); ensuite
+   * Devanture d'un commerce tenu (il a une fiche): un seul bandeau par face à la place des
+   * enseignes répétées (pied et hauteur, m; largeur du nom peint; saillie), et une entrée en
+   * volume dans la travée de porte (piédroits, vantaux vitrés).
+   */
+  tenant: {
+    base: 3.18,
+    height: 0.66,
+    name: 9.6,
+    proud: 0.09,
+    pier: 0.5,
+    door: 1.9,
+    glass: '#5A4636',
+  },
+  /**
+   * Le soir: les vitrines s'éclairent avec l'ambiance, jusqu'à l'heure de la fiche du commerce
+   * tenu là (`tradingHouses`), sinon `closes` (minutes, décision du 2026-12-28: 21 h); ensuite
    * et jusqu'à `opens`, une part `late` seulement (veilleuses). `tint` et `warmth`: la lumière du
    * dedans sur l'étalage, et la part de la lueur unie des fenêtres ajoutée par-dessus.
    */
-  night: { opens: 360, closes: 1380, late: 0.12, tint: [1.16, 1.02, 0.74], warmth: 0.2 },
+  night: { opens: 360, closes: 1260, late: 0.12, tint: [1.16, 1.02, 0.74], warmth: 0.2 },
 } as const;
 
 /**
@@ -300,10 +336,19 @@ export const FACADE_ROW_COUNT = 10;
 /**
  * Natures peintes par le programme des façades autres qu'un lot de façade (premier nombre de
  * `aFacade`, négatif): pan de zinc, dalle de gravillon, face d'une tour à cadran, aplat, fronton
- * de gare (attique au nom peint et horloge). Ajouté à la colonne d'un lot: rez-de-chaussée
+ * de gare (attique au nom peint et horloge), plaque (un nom peint, ou une vitre qui suit les heures
+ * du commerce), fond d'un immeuble effacé. Ajouté à la colonne d'un lot: rez-de-chaussée
  * d'édifice.
  */
-export const PAINTED_KIND = { zinc: -1, gravel: -2, tower: -3, plain: -4, fronton: -5 } as const;
+export const PAINTED_KIND = {
+  zinc: -1,
+  gravel: -2,
+  tower: -3,
+  plain: -4,
+  fronton: -5,
+  plaque: -6,
+  hollow: -7,
+} as const;
 export const EDIFICE_SHIFT = 16;
 /** Ajouté à la colonne d'un lot: façade de gare (au-delà de celui d'un édifice). */
 export const STATION_SHIFT = 32;
