@@ -5,15 +5,18 @@
 // saison ne vend une graine que dans une saison où elle se sème.
 import { describe, expect, it } from 'vitest';
 import type { PlaceContent } from '../src/donnees/charger';
-import { linesOf, obtainedKey, orderView } from '../src/simulation/commandes/lecture';
+import { deliveredKey, linesOf, obtainedKey, orderView } from '../src/simulation/commandes/lecture';
 import { renewOrder } from '../src/simulation/commandes';
 import { basePrice } from '../src/simulation/commerces/prix';
+import { isRipe } from '../src/simulation/cultures/potager';
 import { drawRequest } from '../src/simulation/demandes';
 import { openRequest } from '../src/simulation/demandes/lecture';
 import { REQUESTS, requestKey } from '../src/simulation/demandes/reglages';
 import { startTalk, talkView } from '../src/simulation/dialogues/conversation';
 import { calendarOf } from '../src/simulation/monde/calendrier';
 import type { Sim } from '../src/simulation/noyau/pas';
+import { evaluateAll } from '../src/simulation/regles/conditions';
+import { applyEffects } from '../src/simulation/regles/effets';
 import { remember } from '../src/simulation/regles/memoire';
 import { countItem, removeItem } from '../src/simulation/sac/inventaire';
 import { act, contentWith, contextOf, wait } from './aides-l3';
@@ -43,28 +46,39 @@ function quietSim(seed: number): Sim {
   return sim;
 }
 
-/** Saisons où un plat ou un poisson s'obtient: prises, cultures et cueillette des données. */
-const SEASONS_OF: Readonly<Record<string, readonly string[]>> = {
-  chevesne: ['spring', 'summer'],
-  tanche: ['summer', 'autumn'],
-  truite: ['spring', 'summer', 'autumn'],
-  vairon: ['spring', 'summer', 'autumn'],
-  brochet: ['summer', 'autumn', 'winter'],
-  'truite-grillee': ['spring', 'summer', 'autumn'],
-  'salade-de-radis': ['spring', 'autumn'],
-  'tomates-farcies': ['spring', 'summer'],
-  'compotee-de-mures': ['summer', 'autumn'],
-};
-/** Plats dont un légume ne pousse pas toute l'année: hors saison, seul l'étal des Delmas le vend. */
-const FROM_STALL: Readonly<Record<string, readonly string[]>> = {
-  gratin: ['spring', 'summer'],
-  'pommes-sautees': ['spring', 'summer'],
-  matelote: ['autumn', 'winter'],
-  'soupe-de-legumes': [],
-};
+const ALL: readonly string[] = ['spring', 'summer', 'autumn', 'winter'];
+/** L'étal des Delmas, ouvert avec leur arrivée: il vend ses légumes toute l'année. */
+const STALL = 'cour-des-delmas';
 
-/** Toutes les commandes de 52 semaines: saison de livraison de chaque ligne demandée. */
-function yearOfOrders(seed: number, stall: boolean): string[] {
+/** Saisons où un objet s'obtient, calculées des prises, cultures, ressources, recettes et étals. */
+function seasonsOf(item: string, stall: boolean): readonly string[] {
+  const recipe = Object.values(content.recipes).find((r) => r.output.item === item);
+  if (recipe !== undefined) {
+    const inputs = [...recipe.inputs, ...(recipe.second?.inputs ?? [])];
+    return inputs.reduce<readonly string[]>(
+      (common, i) => common.filter((s) => seasonsOf(i.item, stall).includes(s)),
+      ALL,
+    );
+  }
+  const sources: (readonly string[])[] = [];
+  for (const prise of Object.values(content.catches))
+    if (prise.item === item) sources.push(prise.seasons);
+  for (const crop of Object.values(content.crops))
+    if (crop.qualities.some((q) => q.item === item)) sources.push(crop.seasons);
+  for (const resource of Object.values(content.resources))
+    for (const loot of resource.loot) if (loot.item === item) sources.push(loot.seasons);
+  for (const [id, shop] of Object.entries(aubrune().shops))
+    if ((id !== STALL || stall) && shop.sells.some((l) => l.item === item)) sources.push([]);
+  // Sans source saisonnière connue (œufs, bois, pierres): toute l'année.
+  if (sources.length === 0 || sources.some((s) => s.length === 0)) return ALL;
+  return ALL.filter((season) => sources.some((s) => s.includes(season)));
+}
+
+/**
+ * Toutes les commandes de 52 semaines, chacune livrée en entier avant la suivante (sans quoi les
+ * reports remplissent le carnet et plus rien n'est tiré).
+ */
+function yearOfOrders(seed: number, stall: boolean, drawn: Set<string>): string[] {
   const sim = quietSim(seed);
   const ctx = contextOf(sim);
   const orders = aubrune().orders;
@@ -79,25 +93,30 @@ function yearOfOrders(seed: number, stall: boolean): string[] {
     sim.world.common.day = due - 7 > 0 ? due - 7 : 1;
     renewOrder(ctx, AUBRUNE, orders, due);
     const season = calendarOf(content, due).season;
-    for (const line of orderView(content, sim.world, AUBRUNE)?.lines ?? []) {
-      const own = SEASONS_OF[line.item];
-      const bought = FROM_STALL[line.item];
-      const ok =
-        (own === undefined || own.includes(season)) &&
-        (bought === undefined || bought.includes(season) || stall);
-      if (!ok) faults.push(`graine ${String(seed)}, jour ${String(due)}: ${line.item} (${season})`);
+    const lines = orderView(content, sim.world, AUBRUNE)?.lines ?? [];
+    if (lines.length < orders.desk.lines.min)
+      faults.push(`graine ${String(seed)}, jour ${String(due)}: ${String(lines.length)} lignes`);
+    for (const line of lines) {
+      drawn.add(line.id);
+      if (!seasonsOf(line.item, stall).includes(season))
+        faults.push(`graine ${String(seed)}, jour ${String(due)}: ${line.item} (${season})`);
+      remember(ctx, deliveredKey(AUBRUNE, line.id), line.asked, 'duo');
     }
   }
   return faults;
 }
 
 describe('commande du samedi et saisons (C10)', () => {
-  it('sur 52 semaines, rien de hors saison, lignes reportées comprises', () => {
+  it('sur 52 semaines livrées, chaque ligne sort, aucune hors saison', () => {
+    const drawn = new Set<string>();
     const faults = [1, 2, 3, 4, 5, 6, 7, 8].flatMap((seed) => [
-      ...yearOfOrders(seed, false),
-      ...yearOfOrders(seed, true),
+      ...yearOfOrders(seed, false, drawn),
+      ...yearOfOrders(seed, true, drawn),
     ]);
     expect(faults).toEqual([]);
+    const orders = aubrune().orders;
+    if (orders === null) throw new Error('guichet absent');
+    expect([...linesOf(orders).keys()].filter((id) => !drawn.has(id))).toEqual([]);
   });
 
   it('une ligne reportée devenue hors saison est retirée sans pénalité, les autres restent', () => {
@@ -234,6 +253,51 @@ describe('le panier de Margot (C52)', () => {
   });
 });
 
+describe('le panier du Concours de la soupe (C52)', () => {
+  it('un joueur qui a tout mangé retrouve un second panier le jour même, jamais un troisième', () => {
+    const sim = quietSim(5);
+    const ctx = contextOf(sim);
+    remember(ctx, 'aubrune.acte3.train2', true, 'duo');
+    for (const key of ['aubrune.acte3.fini', 'aubrune.soupe.fini']) remember(ctx, key, true, 'duo');
+    remember(ctx, 'aubrune.concours.marmite', 'ouvert', 'duo');
+    const carrots = (): number => countItem(sim.world.players[0], 'carotte');
+    const dialogue = aubrune().dialogues.find((d) => d.id === 'margot-panier');
+    if (dialogue === undefined) throw new Error('margot-panier absent');
+    // 13e jour de l'automne, midi: le concours est ouvert.
+    sim.world.common.day = 2 * content.settings.clock.seasonDays + 13;
+    sim.world.minutes = 720;
+    wait(sim, 1.1);
+    const rules = () => ({ world: sim.world, content, actor: 0 as const });
+    const take = (): boolean => {
+      if (!evaluateAll(rules(), dialogue.when)) return false;
+      let id: string | null = dialogue.start;
+      while (id !== null) {
+        const node: (typeof dialogue.nodes)[string] | undefined = dialogue.nodes[id];
+        if (node === undefined) break;
+        if (node.kind === 'branch')
+          id = node.cases.find((c) => evaluateAll(rules(), c.when))?.next ?? node.otherwise;
+        else if (node.kind === 'effects') {
+          applyEffects(ctx, 0, node.effects);
+          id = node.next;
+        } else break;
+      }
+      return true;
+    };
+    const eatAll = (): void => {
+      for (const item of ['carotte', 'poireau', 'pomme-de-terre'])
+        removeItem(sim.world.players[0], item, countItem(sim.world.players[0], item));
+    };
+    expect(take()).toBe(true);
+    expect(carrots()).toBe(1);
+    eatAll();
+    expect(take()).toBe(true);
+    expect(carrots()).toBe(1);
+    eatAll();
+    expect(take()).toBe(false);
+    expect(carrots()).toBe(0);
+  });
+});
+
 describe('un rayon de saison ne vend que des graines à semer (C54)', () => {
   // Reste connu, même défaut hors des fichiers du lot F: l'épicerie propose le tournesol (été) au
   // printemps. À retirer d'ici quand la ligne sera corrigée.
@@ -250,5 +314,69 @@ describe('un rayon de saison ne vend que des graines à semer (C54)', () => {
             faults.push(`${shop.id}: ${line.item} (${season})`);
       }
     expect(faults.filter((f) => !KNOWN.includes(f))).toEqual([]);
+  });
+});
+
+describe('la première commande d’une saison laisse le temps de cultiver (C10)', () => {
+  const FIRST_DUE = 6;
+  const SEASON_DAYS = content.settings.clock.seasonDays;
+
+  /** Sème le premier jour de la saison, arrose (ou non) chaque jour, regarde le samedi. */
+  function ripeOnSaturday(crop: string, first: number, watered: boolean): boolean {
+    const sim = quietSim(1);
+    sim.world.common.day = first;
+    const state = sim.world.places[AUBRUNE];
+    if (state === undefined) throw new Error('lieu');
+    state.objects.potager = {
+      field: {
+        cells: [{ crop, growth: 0, watered, days: 0, wet: 0, day: first }],
+        work: null,
+      },
+    };
+    const plot = () => {
+      const cell = sim.world.places[AUBRUNE]?.objects.potager?.field?.cells[0];
+      if (cell === null || cell === undefined) throw new Error('parcelle');
+      return cell;
+    };
+    for (let day = first + 1; day < first + FIRST_DUE; day++) {
+      sim.world.common.day = day;
+      sim.world.minutes = 600;
+      wait(sim, 0.2);
+      // Sans arrosage, un temps sec chaque jour: la pluie ne doit pas aider le résultat.
+      plot().watered = watered;
+    }
+    sim.world.common.day = first + FIRST_DUE - 1;
+    wait(sim, 0.2);
+    const def = content.crops[crop];
+    if (def === undefined) throw new Error(crop);
+    return isRipe(def, plot().growth);
+  }
+
+  /** Cultures demandées dès le premier samedi d'une saison qui suit une saison sans semis. */
+  function fresh(): [string, number][] {
+    const orders = aubrune().orders;
+    if (orders === null) throw new Error('guichet absent');
+    const items = new Set([...linesOf(orders).values()].map(({ line }) => line.item));
+    for (const recipe of Object.values(content.recipes))
+      if (items.has(recipe.output.item)) for (const i of recipe.inputs) items.add(i.item);
+    const out: [string, number][] = [];
+    for (const crop of Object.values(content.crops)) {
+      if (!crop.qualities.some((q) => items.has(q.item))) continue;
+      ALL.forEach((season, index) => {
+        const before = ALL[(index + ALL.length - 1) % ALL.length] ?? '';
+        const seasons = crop.seasons as readonly string[];
+        if (seasons.includes(season) && !seasons.includes(before))
+          out.push([crop.id, 1 + (ALL.length + index) * SEASON_DAYS]);
+      });
+    }
+    return out;
+  }
+
+  it('arrosée chaque jour, chaque culture demandée est mûre au premier samedi', () => {
+    const cases = fresh();
+    expect(cases.map(([crop]) => crop)).toEqual(
+      expect.arrayContaining(['tomate', 'poireau', 'tournesol', 'radis']),
+    );
+    expect(cases.filter(([crop, first]) => !ripeOnSaturday(crop, first, true))).toEqual([]);
   });
 });
