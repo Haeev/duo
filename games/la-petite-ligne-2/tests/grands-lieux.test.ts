@@ -48,8 +48,11 @@ describe('plan vers lieu (Aubrune)', () => {
     // 121 depuis le 2026-12-04: deux nœuds de plus au bord de la place (chemins du Lavoir et du Ponton).
     // 124 depuis le 2026-12-04 (restes de la revue n° 2): le bord est du parvis (`pv_e`) et les
     // deux coudes du sentier de l'Île redressé (`i1b`, `i2b`).
-    expect(Object.keys(map.graph?.nodes ?? {})).toHaveLength(124);
-    expect(Object.keys(map.interests ?? {})).toHaveLength(68);
+    // 122 et 66 depuis le 2026-12-28: les trois nœuds du tunnel et leurs deux points d'intérêt
+    // viennent avec leur pièce, à l'assemblage (`lieu-passages.test.ts`); la courette de
+    // l'escalier (`es`) en ajoute un.
+    expect(Object.keys(map.graph?.nodes ?? {})).toHaveLength(122);
+    expect(Object.keys(map.interests ?? {})).toHaveLength(66);
     expect(Object.keys(map.buildings ?? {})).toHaveLength(28);
     expect(map.terrain && terrainProblem(map.terrain, map.width, map.height)).toBeNull();
   });

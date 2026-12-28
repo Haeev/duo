@@ -434,6 +434,26 @@
   {"id": "mur-cimetiere-angle-no", "type": "muret-d-angle", "x": 271.5, "y": 66.5, "rotation": 0, "pourquoi": "l'angle du mur: il joint les deux pans, sans jour", "acte": 1},
   {"id": "mur-cimetiere-angle-se", "type": "muret-d-angle", "x": 290.5, "y": 80.5, "rotation": 2, "pourquoi": "l'angle du mur: il joint les deux pans, sans jour", "acte": 1},
   {"id": "mur-cimetiere-angle-ne", "type": "muret-d-angle", "x": 290.5, "y": 66.5, "rotation": 3, "pourquoi": "l'angle du mur: il joint les deux pans, sans jour", "acte": 1},
-  {"id": "mur-cimetiere-angle-so", "type": "muret-d-angle", "x": 271.5, "y": 80.5, "rotation": 1, "pourquoi": "l'angle du mur: il joint les deux pans, sans jour", "acte": 1}
+  {"id": "mur-cimetiere-angle-so", "type": "muret-d-angle", "x": 271.5, "y": 80.5, "rotation": 1, "pourquoi": "l'angle du mur: il joint les deux pans, sans jour", "acte": 1},
+  {"id": "escalier-du-tunnel", "type": "tete-d-escalier", "x": 360.5, "y": 30.5, "rotation": 3, "pourquoi": "la sortie de l'escalier de service, prise dans le talus, face à la porte à la chaîne: on débouche dans la courette, puis au belvédère", "acte": 3},
+  {"id": "fil-1", "type": "poteau-du-telegraphe", "x": 301.5, "y": 91.5, "rotation": 0, "pourquoi": "le premier poteau, juste derrière la grille de la Compagnie: le fil commence là", "acte": 3},
+  {"id": "fil-2", "type": "poteau-du-telegraphe", "x": 317.5, "y": 88.5, "rotation": 0, "pourquoi": "à 6,8 m de l'axe, côté coteau, comme toute la ligne", "acte": 3},
+  {"id": "fil-3", "type": "poteau-du-telegraphe", "x": 334.5, "y": 82.5, "rotation": 0, "pourquoi": "à 6 m de l'axe, après la guérite", "acte": 3},
+  {"id": "fil-4", "type": "poteau-du-telegraphe", "x": 345.5, "y": 73.5, "rotation": 0, "pourquoi": "à 6 m de l'axe, avant le signal", "acte": 3},
+  {"id": "fil-5", "type": "poteau-du-telegraphe", "x": 352.5, "y": 61.5, "rotation": 0, "pourquoi": "le dernier avant le coteau: le fil passe la colline", "acte": 3},
+  {"id": "depot-traverses", "type": "traverses-empilees", "x": 309.5, "y": 90, "rotation": 0, "pourquoi": "le long de la voie, à 5 m de l'axe: la dernière réparation, posée où le train de travaux l'a laissée", "acte": 3},
+  {"id": "borne-kilometre-5", "type": "borne-kilometrique", "x": 306.5, "y": 93.5, "rotation": 0, "pourquoi": "au bord du fossé: cinq kilomètres depuis l'embranchement", "acte": 3},
+  {"id": "signal-carre", "type": "signal-carre", "x": 351.5, "y": 68.5, "rotation": 0, "pourquoi": "à gauche de la voie en allant vers le tunnel, face au sud d'où l'on arrive, à 5 m de l'axe: il protège le portail, fermé", "acte": 3},
+  {"id": "fond-traverses", "type": "traverses-empilees", "x": 356.5, "y": 81.5, "rotation": 1, "pourquoi": "à l'extérieur de la courbe, là où le wagonnet les a basculées", "acte": 3},
+  {"id": "fond-rocher", "type": "gros-rocher", "x": 363.5, "y": 69, "rotation": 0, "pourquoi": "tombé du coteau, dehors de la courbe: la tranchée se referme", "acte": 3},
+  {"id": "fond-ronces", "type": "ronces", "x": 342.5, "y": 93.5, "rotation": 0, "pourquoi": "la friche gagne sur le côté sud: mûres de l'été et de l'automne", "acte": 3},
+  {"id": "fond-essieu", "type": "essieu-perdu", "x": 334.5, "y": 97.5, "rotation": 0, "pourquoi": "un essieu versé dans l'herbe, sous le talus de la courbe", "acte": 3},
+  {"id": "guerite-du-cantonnier", "type": "guerite-du-cantonnier", "x": 325.5, "y": 88, "rotation": 0, "pourquoi": "au milieu de la courbe, hors du ballast: le cantonnier voyait les deux bouts de son canton; la baie au sud, sur la voie", "acte": 3},
+  {"id": "guerite-banc", "type": "banc-de-ferme", "x": 323, "y": 88.5, "rotation": 0, "pourquoi": "contre la guérite, à l'abri, face à la voie: la pause du cantonnier", "acte": 3},
+  {"id": "pierre-levee", "type": "pierre-levee", "x": 119, "y": 23, "rotation": 0, "pourquoi": "la Pierre Levée, trois pas au-dessus du point où l'on fouille à son pied: le lieu portait son nom sans la pierre", "acte": 3},
+  {"id": "oratoire-de-la-source", "type": "oratoire-de-la-source", "x": 240, "y": 16.5, "rotation": 0, "pourquoi": "au-dessus de la source, tourné vers le sentier et vers le ru qui en part", "acte": 3},
+  {"id": "roche-aux-fossiles", "type": "gros-rocher", "x": 266, "y": 50, "rotation": 0, "pourquoi": "la roche dont tombent les fossiles, à deux pas du point de fouille, au nord du sentier des Crêtes", "acte": 3},
+  {"id": "coupe-chevalet", "type": "chevalet-de-sciage", "x": 163.5, "y": 56.5, "rotation": 1, "pourquoi": "le chevalet de Basile au milieu de sa coupe: on y débite ce qu'on abat autour", "acte": 3},
+  {"id": "abreuvoir-du-haut", "type": "abreuvoir-de-pierre", "x": 272.5, "y": 23.5, "rotation": 0, "pourquoi": "l'auge des prés du Haut, au bord du sentier: les bêtes montaient ici l'été", "acte": 3}
  ]
 }

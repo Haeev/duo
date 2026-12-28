@@ -32,6 +32,7 @@ from amenagements import _modele, _table, barre, boite, colonne, glace_reflet, o
 from formes import Atelier, at, entre, penche, ton
 from decor_bourg import DECOR_BOURG, muret
 from lettres import GLYPHES
+from ligne_morte import LIGNE_MORTE
 from ligne_oubliee import LIGNE_OUBLIEE
 from decors_revue2 import DECORS_REVUE2
 from decors_revue2b import DECORS_REVUE2B
@@ -1585,6 +1586,8 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
         muret(s, ctx, entree.get("longueur", 1.0))
     elif sorte in DECOR_BOURG:
         DECOR_BOURG[sorte](s, ctx)
+    elif sorte in LIGNE_MORTE:
+        LIGNE_MORTE[sorte](s, ctx)
     elif sorte in LIGNE_OUBLIEE:
         LIGNE_OUBLIEE[sorte](s, ctx)
     elif sorte in DECORS_REVUE2:

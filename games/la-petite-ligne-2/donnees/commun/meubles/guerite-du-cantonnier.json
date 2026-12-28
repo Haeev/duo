@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "guerite-du-cantonnier",
+  "name": "Guérite du cantonnier",
+  "model": "lineman-hut",
+  "size": {
+    "w": 3,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Abri de pierre au milieu de la courbe de la ligne morte (scène la-guerite).",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}
