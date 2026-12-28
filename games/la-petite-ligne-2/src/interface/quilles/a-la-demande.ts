@@ -4,12 +4,18 @@
  * sans lui et les événements reçus sont rejoués. Un échec ne casse rien: on réessaie plus tard.
  */
 import type { GameEvent } from '../../simulation/noyau/evenements';
+import type * as Skittles from './index';
 import type { SkittlesOverlay, SkittlesOverlayOptions } from './index';
 
 /** Délai avant de retenter un chargement qui a échoué (s). */
 const RETRY_S = 5;
 
-export function createSkittlesOverlayOnDemand(options: SkittlesOverlayOptions): SkittlesOverlay {
+type Lot = typeof Skittles;
+
+export function createSkittlesOverlayOnDemand(
+  options: SkittlesOverlayOptions,
+  read: () => Promise<Lot> = () => import('./index'),
+): SkittlesOverlay {
   let screen: SkittlesOverlay | null = null;
   let loading = false;
   let wait = 0;
@@ -19,10 +25,13 @@ export function createSkittlesOverlayOnDemand(options: SkittlesOverlayOptions): 
   async function load(): Promise<void> {
     loading = true;
     try {
-      const { createSkittlesOverlay } = await import('./index');
+      const { createSkittlesOverlay } = await read();
       if (disposed) return;
       screen = createSkittlesOverlay(options);
-      for (const event of early.splice(0)) screen.onEvent(event);
+      // Partie finie entre-temps: sa fin seule compte. Rejouer son début effacerait, dans la table
+      // déjà à jour, la fin que la carte montre: elle ne se fermerait plus.
+      const last = early.findLastIndex((event) => event.type === 'skittles_ended');
+      for (const event of early.splice(0).slice(Math.max(0, last))) screen.onEvent(event);
     } catch {
       wait = RETRY_S;
     } finally {
