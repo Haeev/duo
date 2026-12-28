@@ -82,6 +82,23 @@ describe('étapes de fabrication d’une tuile', () => {
     expect(list.at(20_001)).toBe(20_001);
   });
 
+  it('une petite liste reste petite, et garde ses nombres en grandissant', () => {
+    const list = new Numbers();
+    for (let i = 0; i < 300; i++) list.push(i);
+    // Une case de mur: cinq listes de quelques centaines de nombres, pas 64 Ko chacune.
+    expect(list.bytes).toBeLessThanOrEqual(4096);
+    for (let i = 300; i < 9000; i++) {
+      list.push(i);
+      if (i % 7 === 0) expect(list.at(i - 299)).toBe(i - 299);
+    }
+    expect(list.bytes).toBe(2 * 8192 * 8);
+    const copy = drain(list.copyTo(new Float32Array(list.length)));
+    expect(copy.every((value, i) => value === i)).toBe(true);
+    const small = new Numbers();
+    small.push(...Array.from({ length: 256 }, (_, i) => i));
+    expect([...drain(small.copyTo(new Uint32Array(256)))].at(-1)).toBe(255);
+  });
+
   it('les bornes et la réunion par étapes sont celles de Three.js', () => {
     const [a, b] = [cloud(9_000), cloud(20_000)];
     const whole = new BufferGeometry();
