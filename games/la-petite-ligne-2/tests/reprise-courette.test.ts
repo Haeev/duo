@@ -1,0 +1,155 @@
+// Personne ne reste enfermé (KP01, 2026-12-28): une partie enregistrée dans l'ancien tunnel à ciel
+// ouvert (0.24.0) se réveille là d'où l'on marche jusqu'au quai, et aucune zone d'Aubrune n'est
+// close sur un joueur que le déblocage croirait libre.
+import { describe, expect, it } from 'vitest';
+import type { Sim } from '../src/simulation/noyau/pas';
+import { freePlayer } from '../src/simulation/noyau/deblocage';
+import { isBlockedCell } from '../src/simulation/noyau/grille';
+import { currentBlockers } from '../src/simulation/noyau/obstacles';
+import { createSim } from '../src/simulation/noyau/pas';
+import { closedDoorSet } from '../src/simulation/lieux/chemins';
+import { newSim } from './aides';
+import { contentWith } from './aides-l3';
+import { send } from './aides-noyau';
+
+const CONTENT = contentWith((files) => {
+  const settings = files['commun/reglages.json'] as { start: Record<string, unknown> };
+  settings.start = { ...settings.start, place: 'aubrune', minute: 600 };
+});
+const PLACE = CONTENT.places.aubrune;
+if (PLACE === undefined) throw new Error('Aubrune absente');
+const { map } = PLACE;
+const W = map.width;
+const QUAI = map.points[PLACE.def.station.arrival] ?? { x: 0, y: 0 };
+const VERROUS = Object.keys(map.locks ?? {});
+const AVANT_LA_SCENE = VERROUS.filter((id) => id !== 'v10');
+
+function partie(ouverts: readonly string[]): Sim {
+  const sim = newSim(CONTENT);
+  if (sim.world.common.story !== undefined) sim.world.common.story.scene = null;
+  for (const id of ouverts)
+    sim.world.progress.memory[`aubrune.verrou.${id}`] = { v: true, by: 'duo', day: 1 };
+  return sim;
+}
+
+/**
+ * Cases d'où l'on marche jusqu'au quai, par les seules portes qui s'ouvrent: une marche de proche
+ * en proche écrite à part du code qu'elle juge.
+ */
+function versLeQuai(sim: Sim): Set<number> {
+  const b = currentBlockers(sim.content, sim.world);
+  if (b === null || PLACE === undefined) throw new Error('obstacles absents');
+  const closes = closedDoorSet(sim, PLACE, '');
+  const portes = Object.entries(map.doors ?? {});
+  const seen = new Set<number>();
+  const pile = [Math.floor(QUAI.y) * W + Math.floor(QUAI.x)];
+  for (let i = pile.pop(); i !== undefined; i = pile.pop()) {
+    if (seen.has(i)) continue;
+    seen.add(i);
+    const [x, y] = [i % W, Math.floor(i / W)];
+    const ici = [
+      [x, y],
+      [x + 1, y],
+      [x - 1, y],
+      [x, y + 1],
+      [x, y - 1],
+    ] as const;
+    for (const [cx, cy] of ici) {
+      if (!isBlockedCell(b, cx, cy)) pile.push(cy * W + cx);
+      // Une porte mène ici depuis sa jumelle, si la jumelle s'ouvre.
+      for (const [, porte] of portes) {
+        const jumelle = map.doors?.[porte.to];
+        if (Math.floor(porte.x) !== cx || Math.floor(porte.y) !== cy) continue;
+        if (jumelle === undefined || closes.has(porte.to)) continue;
+        const [jx, jy] = [Math.floor(jumelle.x), Math.floor(jumelle.y)];
+        for (const [dx, dy] of [
+          [0, 0],
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ] as const)
+          if (!isBlockedCell(b, jx + dx, jy + dy)) pile.push((jy + dy) * W + jx + dx);
+      }
+    }
+  }
+  return seen;
+}
+const caseDe = (sim: Sim): number => {
+  const { x, y } = sim.world.players[0].body;
+  return Math.floor(y) * W + Math.floor(x);
+};
+const poser = (sim: Sim, x: number, y: number): void => {
+  sim.world.players[0].body = { x, y, facing: 0, speed: 0 };
+};
+
+describe('reprise d’une partie enregistrée dans l’ancien tunnel', () => {
+  for (const [nom, ouverts] of [
+    ['V10 fermé', AVANT_LA_SCENE],
+    ['V10 ouvert', VERROUS],
+  ] as const)
+    it(`${nom}: on se réveille là d’où l’on marche jusqu’au quai`, () => {
+      const bons = versLeQuai(partie(ouverts));
+      for (let y = 17.5; y < 42; y += 4)
+        for (const x of [360.5, 364.5, 367.5]) {
+          const avant = partie(ouverts);
+          poser(avant, x, y);
+          const sim = createSim(CONTENT, avant.world);
+          expect(bons.has(caseDe(sim)), `(${String(x)}; ${String(y)})`).toBe(true);
+        }
+    });
+
+  it('« me débloquer » sort de la courette close, et refuse à qui peut marcher', () => {
+    const sim = partie(AVANT_LA_SCENE);
+    poser(sim, 358.5, 31.5);
+    expect(send(sim, 0, { type: 'unstick' })).toContainEqual({ type: 'unstuck', player: 0 });
+    expect(versLeQuai(sim).has(caseDe(sim))).toBe(true);
+    const libre = partie(VERROUS);
+    poser(libre, 358.5, 31.5);
+    expect(send(libre, 0, { type: 'unstick' })).toContainEqual(
+      expect.objectContaining({ type: 'refused', reason: 'not-stuck' }),
+    );
+  });
+});
+
+describe('balayage: aucune zone close que le déblocage croirait libre', () => {
+  // Verrous levés à l'entrée de chaque acte, puis avant et après la scène de la cachette.
+  const ACTE_2 = ['v1', 'v2', 'v2b', 'v11'];
+  for (const [nom, ouverts] of [
+    ['actes 1 et 2 à leur entrée', []],
+    ['acte 3 à son entrée', ACTE_2],
+    ['cachette, V10 fermé', AVANT_LA_SCENE],
+    ['tout ouvert', VERROUS],
+  ] as const)
+    it(nom, () => {
+      const sim = partie(ouverts);
+      const bons = versLeQuai(sim);
+      const b = currentBlockers(sim.content, sim.world);
+      if (b === null) throw new Error('obstacles absents');
+      // Une case par zone close suffit: toutes ses cases ont le même sort.
+      const vues = new Set<number>();
+      const fautes: string[] = [];
+      for (let i = 0; i < W * map.height; i++) {
+        const [x, y] = [i % W, Math.floor(i / W)];
+        if (bons.has(i) || vues.has(i) || isBlockedCell(b, x, y)) continue;
+        const pile = [i];
+        for (let j = pile.pop(); j !== undefined; j = pile.pop()) {
+          if (vues.has(j)) continue;
+          vues.add(j);
+          for (const [dx, dy] of [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ] as const) {
+            const [cx, cy] = [(j % W) + dx, Math.floor(j / W) + dy];
+            if (!isBlockedCell(b, cx, cy)) pile.push(cy * W + cx);
+          }
+        }
+        poser(sim, x + 0.5, y + 0.5);
+        if (!freePlayer(sim.content, sim.world, 0) || !bons.has(caseDe(sim)))
+          fautes.push(`(${String(x)}; ${String(y)})`);
+      }
+      expect(fautes).toEqual([]);
+    });
+});

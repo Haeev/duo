@@ -580,7 +580,7 @@ export const InterieurSchema = v.strictObject({
   /**
    * Passages vers le dehors sans bâtiment (la bouche d'un tunnel, une tête d'escalier): la case de
    * la pièce et le regard de qui entre, la case du dehors et le regard de qui sort, le nœud des
-   * chemins qui y mène et le verrou qui ferme ce chemin.
+   * chemins qui y mène. Gabarit: `donnees-src/_gabarits/plan/passage.jsonc`.
    */
   passages: v.exactOptional(
     v.array(
@@ -591,7 +591,13 @@ export const InterieurSchema = v.strictObject({
         regard: Rotation,
         dehors: v.strictObject({ x: Num, y: Num, regard: Rotation }),
         noeud: Id,
+        /**
+         * Verrou qui ferme ce passage dans les deux sens; il ferme aussi une arête du dehors, où se
+         * dresse son obstacle. L'arête du plan vers la pièce porte le même.
+         */
         verrou: v.exactOptional(Id),
+        /** Phrase dite devant le passage fermé; absente: le « pas encore » du verrou. */
+        refus: v.exactOptional(Texte),
         /** Largeur du passage (m), des deux côtés; absente: celle des réglages du jeu. */
         largeur: v.exactOptional(v.pipe(Num, v.minValue(0.6), v.maxValue(4))),
         pourquoi: Pourquoi,
@@ -650,6 +656,15 @@ export function idJeu(id: string): string {
 /** Chemin du fichier d'un intérieur dans le dossier du plan. */
 export function cheminInterieur(id: string): string {
   return `interieurs/${id}.json`;
+}
+
+/** Longueur la plus grande d'un identifiant du jeu. */
+export const ID_MAX = 40;
+
+/** Les deux portes qu'un passage fabrique: dans la pièce (`iid`, identifiant du jeu), et dehors. */
+export function nomsDuPassage(iid: string, passage: string): { ici: string; dehors: string } {
+  const ici = `${iid}-${idJeu(passage)}`;
+  return { ici, dehors: `passage-${ici}` };
 }
 
 /** Une faute du plan, dite en clair: le fichier, le champ, ce qui cloche. */

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "niche-de-l-escalier",
+  "name": "Niche",
+  "model": "tunnel-niche-stairs",
+  "size": {
+    "w": 3,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "La deuxième niche: la porte de l'escalier de service s'ouvre dedans, on la traverse.",
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
+}

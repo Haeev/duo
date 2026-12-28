@@ -433,6 +433,16 @@ export function createFakePlatform(options: FakePlatformOptions): FakePlatform {
       case 'notebookTyping':
       case 'notebookWrite':
         return;
+      // Pont 1.3: sans `init.storage`, le SDK garde les réglages dans le stockage de la page.
+      case 'storageWrite':
+      case 'sessionProgress':
+        return;
+      case 'saveFailed':
+        log('error', `sauvegarde ${message.moment} non écrite: ${message.status}`);
+        return;
+      case 'saveRefused':
+        fail(message.message, true);
+        return;
       // Pont 1.2 (ADR 0025): dans la page du faux hôte, Échap arrive au SDK par le DOM et va
       // directement au gestionnaire du jeu; la fausse plateforme n'envoie jamais `escape`.
       case 'escapeOwner':
