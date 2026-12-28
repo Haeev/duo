@@ -793,6 +793,9 @@ class Engine implements GameRenderer {
       this.characters.reset();
       this.highlight.release();
       this.cutFade = TRIP_SETTINGS.fadeSeconds;
+      // Cette image aussi: l'exposition a été calculée avant de savoir que le trajet commence.
+      this.fade = 0;
+      this.renderer.toneMappingExposure = 0;
     }
     const cast = this.tripCast;
     if (cast === null) return false;

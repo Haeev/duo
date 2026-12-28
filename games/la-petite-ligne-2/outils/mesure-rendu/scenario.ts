@@ -49,6 +49,8 @@ declare global {
 
 /** Trente images par seconde: le plancher du jeu, et un pas de simulation par image. */
 const DT = 1 / 30;
+/** Pas de la prochaine image: la durée de la précédente si elle a été plus longue, comme en jeu. */
+let pas = DT;
 const content = loadContent(DATA_FILES);
 let world: WorldState | null = null;
 
@@ -109,8 +111,9 @@ async function jouer(
   for (let i = 0; i < images; i++) {
     avant();
     const debut = performance.now();
-    r.frame(DT);
+    r.frame(pas);
     const ms = performance.now() - debut;
+    pas = Math.max(DT, ms / 1000);
     image = Math.max(image, ms);
     const stats = r.stats();
     tuiles = Math.max(tuiles, stats.tiles?.buildMs ?? 0);
