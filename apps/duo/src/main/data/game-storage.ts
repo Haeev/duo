@@ -19,8 +19,11 @@ interface Pending {
 export class GameStorageFiles {
   private readonly pending = new Map<string, Pending>();
   private readonly writing = new Set<Promise<void>>();
-  /** Jeux dont la lecture a échoué: relus avant d'écrire, pour ne rien effacer. */
-  private readonly unread = new Set<string>();
+  /**
+   * Jeux dont la lecture du lancement a échoué: ce que le disque portait et que le jeu n'a jamais
+   * vu ni écrit (`null`: pas encore relu). Une clé qu'il a écrite est à lui: il peut la retirer.
+   */
+  private readonly unread = new Map<string, StorageEntries | null>();
 
   constructor(
     private readonly dir: string,
@@ -40,7 +43,7 @@ export class GameStorageFiles {
       this.unread.delete(gameId);
       return entries;
     } catch (error) {
-      this.unread.add(gameId);
+      this.unread.set(gameId, null);
       throw error;
     }
   }
@@ -52,7 +55,10 @@ export class GameStorageFiles {
 
   /** Écrit; si la lecture du lancement avait échoué, complète avec ce qui est sur le disque. */
   private async store(gameId: string, entries: StorageEntries): Promise<void> {
-    const kept = this.unread.has(gameId) ? await this.read(gameId) : {};
+    const unread = this.unread.get(gameId);
+    const known = unread === undefined ? {} : (unread ?? (await this.read(gameId)));
+    const kept = Object.fromEntries(Object.entries(known).filter(([key]) => !(key in entries)));
+    if (unread !== undefined) this.unread.set(gameId, kept);
     const all = { ...kept, ...entries };
     await writeJsonSafe(this.file(gameId), {
       schema: 1,

@@ -95,6 +95,7 @@ const DELIVERY_WAIT_MS = 3000;
 /** Fermeture en pleine partie: attente de la fin décidée par l'hôte, puis du résumé du jeu. */
 const CLOSING_END_MS = 2500;
 const CLOSING_SUMMARY_MS = 2500;
+const SAVE_WAIT_MS = 10_000;
 /** Période du marqueur de partie en cours: ce qu'une coupure de courant fait perdre de durée. */
 const LIVE_MARK_MS = 30_000;
 
@@ -226,6 +227,9 @@ export class Platform {
   private wakers: (() => void)[] = [];
   private liveTimer: ReturnType<typeof setInterval> | null = null;
   private readonly historyWrites = new Set<Promise<void>>();
+  private readonly saveWrites = new Set<Promise<unknown>>();
+  /** Historique demandé pendant une lecture: à relire ensuite. */
+  private readonly historyStale = new Set<string>();
   private lastLayer: PlatformLayer['kind'] | null = null;
   private liaisonStarted = false;
   private window: AppWindow | null = null;
@@ -281,6 +285,10 @@ export class Platform {
         const running = this.running;
         if (running?.game.manifest.id !== gameId || running.role !== 'guest') return;
         this.noteSaveTrouble(running, 'copy', writeFailureOf(error));
+      },
+      onCopies: (gameId) => {
+        this.copies.delete(gameId);
+        this.publish();
       },
       onProgress: () => {
         this.publish();
@@ -347,7 +355,12 @@ export class Platform {
     net: (channel, mode, data) => {
       this.deps.liaison.sendGame({ channel, mode, data });
     },
-    saveWrite: (request) => this.onSaveWrite(request),
+    saveWrite: (request) => {
+      const write = this.onSaveWrite(request);
+      this.saveWrites.add(write);
+      void write.finally(() => this.saveWrites.delete(write));
+      return write;
+    },
     saveFailed: (moment, status) => {
       const running = this.running ?? this.stopping;
       if (running?.role !== 'host') return;
@@ -472,6 +485,11 @@ export class Platform {
     this.publish();
     try {
       await this.endBeforeClosing();
+      // Le jeu n'attend sa dernière écriture que 2 s; un antivirus peut la tenir plus longtemps.
+      await Promise.race([
+        Promise.all(this.saveWrites),
+        new Promise((resolve) => setTimeout(resolve, SAVE_WAIT_MS)),
+      ]);
       if (this.lastWritten !== null) {
         const { gameId, head } = this.lastWritten;
         await this.sync.delivered(gameId, head, DELIVERY_WAIT_MS);
@@ -484,23 +502,27 @@ export class Platform {
     }
     this.sync.disconnect();
     this.historySync.disconnect();
-    await this.deps.gameStorage.flush();
-    await this.deps.liaison.stop();
-    await this.deps.journal.flush();
-    this.closed = true;
+    try {
+      await this.deps.gameStorage.flush();
+      await this.deps.liaison.stop();
+      await this.deps.journal.flush();
+    } finally {
+      // Quoi qu'il arrive, la fenêtre peut maintenant se fermer.
+      this.closed = true;
+    }
   }
 
   private async endBeforeClosing(): Promise<void> {
     const running = this.running;
-    if (running?.started === true) {
+    if (running !== null) {
       this.deps.liaison.stopMatch(this.linkUp ? 'stopped' : 'disconnect-stop');
       await this.waitUntil(() => this.running !== running, CLOSING_END_MS);
     }
     if (running !== null && this.running === running) {
-      // Pas encore commencée, ou l'hôte ne répond plus: la séance s'inscrit au moins ici.
+      // L'hôte ne répond plus: une séance commencée s'inscrit au moins ici.
       if (running.started) this.recordLocal(running, this.linkUp ? 'stopped' : 'disconnect-stop');
       this.stopTimers();
-      await this.gameHost?.stop('quit', running.role === 'host');
+      await this.gameHost?.stop('quit', running.started && running.role === 'host');
       this.running = null;
     }
     await this.stopped;
@@ -1241,7 +1263,10 @@ export class Platform {
         if (event.up) {
           if (this.running !== null) this.running.peerBack = true;
           else if (this.salonView() !== null) this.toast('back');
-          if (this.pendingStop !== null) this.deps.liaison.stopMatch(this.pendingStop.reason);
+          // Plantage pendant la coupure: l'hôte l'apprend au retour du lien, pour cette partie seule.
+          const stop = this.pendingStop;
+          if (stop !== null && this.active()?.session.match?.matchId === stop.matchId)
+            this.deps.liaison.stopMatch(stop.reason);
         }
         this.reconcileMatch();
         break;
@@ -1512,6 +1537,7 @@ export class Platform {
       return;
     }
     this.handledMatches.add(matchId);
+    this.pendingStop = null;
     this.conflicts.delete(game.manifest.id);
     this.end = null;
     this.notice = null;
@@ -1717,7 +1743,10 @@ export class Platform {
   }
 
   private loadHistory(gameId: string): void {
-    if (this.historyLoading.has(gameId)) return;
+    if (this.historyLoading.has(gameId)) {
+      this.historyStale.add(gameId);
+      return;
+    }
     this.historyLoading.add(gameId);
     void this.deps.history
       .all(gameId)
@@ -1739,6 +1768,7 @@ export class Platform {
       )
       .finally(() => {
         this.historyLoading.delete(gameId);
+        if (this.historyStale.delete(gameId)) this.loadHistory(gameId);
         this.publish();
       });
   }
@@ -1889,7 +1919,7 @@ export class Platform {
         case 'disconnect-stop':
           if (byPeer) this.toast('stopped-match');
           // Une séance se termine normalement par « Retour au salon »; une partie arrêtée n'a pas d'écran de fin (UX 4.1).
-          if (isSession) this.showEnd(running, end);
+          if (isSession && running.started) this.showEnd(running, end);
           break;
         case 'end':
           this.showEnd(running, end);
@@ -1929,21 +1959,29 @@ export class Platform {
       end?.reason === 'crash' ? 'peer-crash' : end?.reason === 'end' ? 'end' : 'stopped';
     this.stopping = running;
     // Séance arrêtée par la plateforme: le jeu de l'hôte répond par son résumé (`sessionEnd`).
-    const awaitEnd = running.role === 'host' && isSession && end !== null && end.reason !== 'end';
+    const awaitEnd =
+      running.role === 'host' &&
+      running.started &&
+      isSession &&
+      end !== null &&
+      end.reason !== 'end';
     this.stopped = host.stop(reason, saveOnStop, awaitEnd).then(() => {
       if (this.stopping === running) this.stopping = null;
       if (saveOnStop) this.reportExitSave(running);
-      void this.refreshSaveSummaries().then(() => {
-        // Retour au salon après une séance: l'hôte propose de continuer la sauvegarde écrite.
-        const salon = this.sessions.own.salon;
-        const save = salon === null ? null : this.saveSummary(salon.game.id);
-        if (running.role === 'host' && salon !== null && save !== null && !this.quitting) {
-          this.deps.liaison.selectSave('continue', save);
-        }
-        if (!this.quitting) this.sync.resume();
-        this.publish();
-      });
+      void this.offerSave(running);
     });
+  }
+
+  /** Partie finie, quelle que soit sa fin: le salon de l'hôte propose de continuer ce qui est écrit. */
+  private async offerSave(running: RunningMatch): Promise<void> {
+    await this.refreshSaveSummaries();
+    if (this.quitting) return;
+    const { salon, match } = this.sessions.own;
+    const save = salon === null ? null : this.saveSummary(salon.game.id);
+    if (running.role === 'host' && salon !== null && match === null && save !== null)
+      this.deps.liaison.selectSave('continue', save);
+    this.sync.resume();
+    this.publish();
   }
 
   private onGameFailure(failure: GameFailure): void {
@@ -1969,7 +2007,7 @@ export class Platform {
     this.stopTimers();
     this.gameHost?.destroy();
     this.deps.liaison.stopMatch(reason);
-    this.sync.resume();
+    void Promise.all(this.saveWrites).then(() => this.offerSave(running));
     this.publish();
   }
 

@@ -43,6 +43,8 @@ export interface SaveSyncDeps {
   readonly onConflict: (gameId: string, kept: SaveHead, other: SaveHead) => void;
   /** Cette machine n'a pas pu écrire la copie reçue. */
   readonly onCopyFailure: (gameId: string, error: unknown) => void;
+  /** Des copies mises de côté sont arrivées ici. */
+  readonly onCopies: (gameId: string) => void;
   /** Avancement de l'échange (salon à republier). */
   readonly onProgress: () => void;
   readonly journal: Journal;
@@ -463,7 +465,7 @@ export class SaveSync {
         return;
       }
     }
-    if (this.epoch === epoch) this.deps.onProgress();
+    if (this.epoch === epoch) this.deps.onCopies(gameId);
   }
 
   // Transfert d'une révision ----------------------------------------------------

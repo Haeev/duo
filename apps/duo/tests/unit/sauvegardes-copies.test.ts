@@ -152,6 +152,7 @@ async function two(
         onChange: () => Promise.resolve(),
         onConflict: (_game, kept, other) => conflicts.push(`${kept.label} > ${other.label}`),
         onCopyFailure: (_game, error) => failures.push(error),
+        onCopies: () => undefined,
         onProgress: () => undefined,
         journal: { write: () => undefined, flush: () => Promise.resolve() },
         partTimeoutMs: 200,

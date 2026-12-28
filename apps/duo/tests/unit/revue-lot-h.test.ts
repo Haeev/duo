@@ -131,6 +131,23 @@ describe('HR12: quitter Duo est une façon ordinaire de finir la soirée', () =>
     await until(net, 'fermée', () => first && second);
     expect(a.platform.interceptClose('window')).toBe(false);
   });
+
+  it('une dernière écriture en échec n’empêche jamais la fenêtre de se fermer', async () => {
+    const { net, a, b } = await pair();
+    running = { net, machines: [b] };
+    const stop = a.liaison.stop.bind(a.liaison);
+    a.liaison.stop = async () => {
+      await stop();
+      throw new Error('déjà fermée');
+    };
+    let done = false;
+    void a.platform
+      .shutdown()
+      .catch(() => undefined)
+      .then(() => (done = true));
+    await until(net, 'fermée', () => done);
+    expect(a.platform.interceptClose('window')).toBe(false);
+  });
 });
 
 describe('HR02: les révisions de Duo 0.4 ne s’effacent jamais sans avoir été rangées', () => {
@@ -566,5 +583,115 @@ describe('mineurs', () => {
       ...(await readdir(path.join(slot(dir), 'anciennes'))),
     ];
     for (const sha of refused) expect(kept).toContain(`${sha}.json`);
+  });
+});
+
+describe('relecture de la seconde tranche', () => {
+  const crash = (machine: Machine): void => {
+    machine.platform.gameEvents.failure({ reason: 'crashed', detail: '' });
+  };
+
+  it('plantage après « Nouvelle partie »: le salon propose de continuer celle-ci', async () => {
+    const { net, a, b } = await pair();
+    await openSalon(net, a, b);
+    await play(net, a, b);
+    a.game.count = 40;
+    await backToSalon(net, a, b);
+    for (const machine of [a, b]) await machine.platform.handleIntent('end:dismiss', null);
+    await a.platform.handleIntent('salon:save-choice', { choice: 'new' });
+    await play(net, a, b);
+    a.game.count = 7;
+    await a.game.save('auto');
+    crash(a);
+    await until(net, 'partie neuve proposée', () => {
+      const salon = a.state().salon;
+      return salon?.saveChoice === 'continue' && salon.save?.label === 'Compteur 7';
+    });
+    for (const machine of [a, b]) await machine.platform.handleIntent('notice:dismiss', null);
+    await play(net, a, b);
+    expect(a.game.count).toBe(7);
+  });
+
+  it('plantage, puis coupure pendant la partie suivante: elle n’est pas arrêtée', async () => {
+    const { net, a, b } = await pair();
+    await openSalon(net, a, b);
+    await play(net, a, b);
+    crash(b);
+    await until(net, 'finie', () => a.state().match === null);
+    for (const machine of [a, b]) await machine.platform.handleIntent('notice:dismiss', null);
+    await settle(net, 500);
+    await play(net, a, b);
+    net.cut('192.168.1.10', '192.168.1.20');
+    await until(net, 'coupure', () => b.state().match?.phase === 'link-lost');
+    net.restore('192.168.1.10', '192.168.1.20');
+    await until(net, 'retour', () => b.state().match?.phase === 'paused');
+    await settle(net, 1000);
+    expect(a.state().match?.phase).toBe('paused');
+    expect(b.state().match?.phase).toBe('paused');
+  });
+
+  it('quitter pendant le chargement n’écrit rien par-dessus la partie', async () => {
+    const { net, a, b } = await pair();
+    await openSalon(net, a, b);
+    await play(net, a, b);
+    a.game.count = 40;
+    await backToSalon(net, a, b);
+    for (const machine of [a, b]) await machine.platform.handleIntent('end:dismiss', null);
+    await a.platform.handleIntent('salon:save-choice', { choice: 'new' });
+    // L'invité ne finit jamais de charger.
+    b.liaison.reportLoaded = () => undefined;
+    for (const machine of [a, b])
+      await machine.platform.handleIntent('salon:ready', { ready: true });
+    await until(net, 'chargement', () => a.game.init !== null && a.state().match !== null);
+    await settle(net, 200);
+    await shutdown(net, a);
+    expect((await a.saves.summary(GAME_ID))?.label).toBe('Compteur 40');
+    expect(await a.history.all(GAME_ID)).toHaveLength(1);
+  });
+
+  it('la fermeture attend une sauvegarde de sortie plus lente que le jeu', async () => {
+    const { net, a, b } = await pair();
+    await openSalon(net, a, b);
+    await play(net, a, b);
+    a.game.count = 9;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const write = a.saves.write.bind(a.saves);
+    a.saves.write = async (...args) => {
+      await gate;
+      return write(...args);
+    };
+    // Comme le SDK au bout d'1,5 s: le résumé part sans attendre l'écriture, la vue est détruite.
+    a.game.exitSave = false;
+    const stop = a.game.host.stop.bind(a.game.host);
+    a.game.host.stop = async (...args) => {
+      void a.game.save('exit');
+      await stop(...args);
+    };
+    let closed = false;
+    void a.platform.shutdown().then(() => (closed = true));
+    await settle(net, 500);
+    expect(closed).toBe(false);
+    release();
+    await until(net, 'fermée', () => closed);
+    for (const machine of [a, b])
+      expect((await machine.saves.summary(GAME_ID))?.label).toBe('Compteur 9');
+  });
+
+  it('une clé retirée par le jeu ne revient pas après une lecture ratée au lancement', async () => {
+    const files = new GameStorageFiles(await tempDir('cles'), () => undefined);
+    files.save(GAME_ID, { volume: '40', qualite: 'basse' });
+    await files.flush();
+    const read = vi.spyOn(files as unknown as { read(id: string): Promise<unknown> }, 'read');
+    read.mockRejectedValueOnce(locked());
+    await expect(files.load(GAME_ID)).rejects.toThrow();
+    files.save(GAME_ID, { volume: '10', essai: '1' });
+    await files.flush();
+    files.save(GAME_ID, { volume: '10' });
+    await files.flush();
+    // « qualite », que le jeu n'a jamais vue, reste; « essai », qu'il a retirée, ne revient pas.
+    expect(await files.load(GAME_ID)).toEqual({ volume: '10', qualite: 'basse' });
   });
 });
