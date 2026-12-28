@@ -152,66 +152,12 @@
           ]
         },
         {
-          "id": "souper",
-          "objective": "Va souper chez Odette, sous la tonnelle.",
-          "target": {
-            "villager": "odette"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "odette-souper",
-              "node": "fin"
-            }
-          ],
-          "together": false,
-          "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.souper",
-              "value": "ouvert",
-              "by": "duo"
-            }
-          ],
-          "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.souper",
-              "value": "fait",
-              "by": "duo"
-            }
-          ]
-        },
-        {
-          "id": "nuit-pension",
-          "objective": "Dors à la pension: deux lits à l'étage de l'épicerie, par l'escalier du fond de la cuisine. On se couche dès {coucher}.",
-          "target": {
-            "point": "pension-lit-a"
-          },
-          "done": [
-            {
-              "type": "need_at_least",
-              "need": "sleep",
-              "value": 95
-            }
-          ],
-          "together": false,
-          "onStart": [],
-          "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.nuit-pension",
-              "value": "fait",
-              "by": "duo"
-            }
-          ]
-        },
-        {
           "id": "outils",
           "objective": "Basile prête des outils: passe à son atelier, de l'autre côté de la voie.",
           "target": {
             "villager": "basile"
           },
+          "after": ["pompe"],
           "done": [
             {
               "type": "remembered",
@@ -262,12 +208,169 @@
           ]
         },
         {
+          "id": "besaces",
+          "objective": "Solange a quelque chose pour vous, à la mercerie.",
+          "target": {
+            "villager": "solange"
+          },
+          "after": ["outils"],
+          "done": [
+            {
+              "type": "bag_slots_at_least",
+              "slots": 4
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.besaces",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.besaces",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "graines",
+          "objective": "Demande des graines à Odette pour le potager.",
+          "target": {
+            "villager": "odette"
+          },
+          "after": ["debroussailler"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.acte1.graines-recues"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.graines",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.graines",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "potager",
+          "objective": "Au potager, derrière la maison: bêche et sème six cases, toutes à la fois. Un radis met quatre jours, deux arrosé. Odette redonne des graines.",
+          "target": {
+            "point": "jd"
+          },
+          "after": ["graines"],
+          "done": [
+            {
+              "type": "sown",
+              "objects": ["potager"],
+              "count": 6
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.potager",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.potager",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "souper",
+          "objective": "Ce soir, va souper chez Odette, sous la tonnelle. D'ici là, la journée est à vous.",
+          "target": {
+            "villager": "odette"
+          },
+          "after": ["pompe"],
+          "done": [
+            {
+              "type": "remembered",
+              "key": "aubrune.acte1.soupe-servie"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.souper",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.souper",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "nuit-pension",
+          "objective": "Dors à la pension, à l'étage de l'épicerie. On se couche à deux dès {coucher}. D'ici là: le jardin, le bois à couper, les voisins.",
+          "target": {
+            "point": "pension-lit-a"
+          },
+          "after": ["souper"],
+          "done": [
+            {
+              "type": "days_since",
+              "key": "aubrune.acte1.pompe",
+              "atLeast": 1
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.nuit-pension",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.nuit-pension",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
           "id": "abattre",
           "objective": "Besace au dos, porte six bûches à Basile. Les chênes de la lisière en donnent à la hache; les tas de bois, quelques-unes par jour.",
           "target": {
             "point": "lis"
           },
-          "after": ["besaces"],
+          "after": ["besaces", "nuit-pension"],
           "done": [
             {
               "type": "deliver",
@@ -296,37 +399,6 @@
               "type": "give_item",
               "item": "planche",
               "count": 8
-            }
-          ]
-        },
-        {
-          "id": "besaces",
-          "objective": "Solange a quelque chose pour vous, à la mercerie.",
-          "target": {
-            "villager": "solange"
-          },
-          "after": ["outils"],
-          "done": [
-            {
-              "type": "bag_slots_at_least",
-              "slots": 4
-            }
-          ],
-          "together": false,
-          "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.besaces",
-              "value": "ouvert",
-              "by": "duo"
-            }
-          ],
-          "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.besaces",
-              "value": "fait",
-              "by": "duo"
             }
           ]
         },
@@ -368,81 +440,16 @@
           ]
         },
         {
-          "id": "graines",
-          "objective": "Demande des graines à Odette pour le potager.",
-          "target": {
-            "villager": "odette"
-          },
-          "after": ["debroussailler"],
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "odette-graines",
-              "node": "fin"
-            }
-          ],
-          "together": false,
-          "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.graines",
-              "value": "ouvert",
-              "by": "duo"
-            }
-          ],
-          "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.graines",
-              "value": "fait",
-              "by": "duo"
-            }
-          ]
-        },
-        {
-          "id": "potager",
-          "objective": "Bêche le premier carré du potager, derrière la maison, et sème les radis.",
-          "target": {
-            "point": "jd"
-          },
-          "done": [
-            {
-              "type": "sown",
-              "objects": ["potager"],
-              "crop": "radis",
-              "count": 1
-            }
-          ],
-          "together": false,
-          "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.potager",
-              "value": "ouvert",
-              "by": "duo"
-            }
-          ],
-          "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.potager",
-              "value": "fait",
-              "by": "duo"
-            }
-          ]
-        },
-        {
           "id": "poules",
           "objective": "Odette a deux poules de trop. Va les chercher.",
           "target": {
             "villager": "odette"
           },
-          "after": ["potager"],
+          "after": ["potager", "nuit-pension"],
           "done": [
             {
-              "type": "talked",
-              "dialogue": "odette-poules",
-              "node": "fin"
+              "type": "remembered",
+              "key": "aubrune.poules.nombre"
             }
           ],
           "together": false,
@@ -465,7 +472,7 @@
         },
         {
           "id": "vente-odette",
-          "objective": "Vends trois œufs à Odette.",
+          "objective": "Vends trois œufs à Odette. Garde les trois autres: Achille en veut aussi.",
           "target": {
             "villager": "odette"
           },
@@ -497,7 +504,7 @@
         },
         {
           "id": "vente-achille",
-          "objective": "Va voir si Achille paie vraiment « n'importe quoi ».",
+          "objective": "Va voir si Achille paie vraiment « n'importe quoi »: porte-lui les trois œufs qui te restent.",
           "target": {
             "villager": "achille"
           },
@@ -529,7 +536,7 @@
         },
         {
           "id": "premiere-nuit",
-          "objective": "Première nuit dans la maison: couchez-vous dans la pièce au toit neuf.",
+          "objective": "Première nuit dans la maison: couchez-vous dès {coucher}, dans la pièce au toit neuf. D'ici là: arrose, coupe du bois, fais un tour au bourg.",
           "target": {
             "point": "maison-lit-g"
           },

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "bruit-marthe",
+  "villager": "marthe",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.bruit.marthe",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.bruit.marthe-dit"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "marthe",
+      "text": "Le chat d'Achille a volé... Volé ? Vole ? Un chat, ça ne vole pas. Demande à Basile, lui au moins ne rira pas.",
+      "emote": null,
+      "next": "dit"
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.marthe-dit",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

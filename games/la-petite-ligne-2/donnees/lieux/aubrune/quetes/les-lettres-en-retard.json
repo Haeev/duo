@@ -345,6 +345,11 @@
             {
               "type": "give_recipe",
               "recipe": "tarte-aux-pommes"
+            },
+            {
+              "type": "give_item",
+              "item": "livre-de-cuisine",
+              "count": 1
             }
           ]
         },

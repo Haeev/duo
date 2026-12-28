@@ -7,12 +7,15 @@ import { IdSchema, PlayerIndexSchema } from '../../donnees/schemas/communs';
 
 export const QUEST_EVENTS = [
   v.strictObject({ type: v.literal('quest_opened'), quest: IdSchema }),
-  /** Étape franchie pour les deux; `by`: le joueur au nom de qui elle passe. */
+  /**
+   * Étape franchie pour les deux; `by`: le joueur dont le geste a rempli la dernière condition,
+   * `null`: étape commune, sans auteur connu.
+   */
   v.strictObject({
     type: v.literal('quest_step_done'),
     quest: IdSchema,
     step: IdSchema,
-    by: PlayerIndexSchema,
+    by: v.nullable(PlayerIndexSchema),
   }),
   v.strictObject({ type: v.literal('quest_done'), quest: IdSchema }),
   /** Un départ vers un lieu à venir montre l'écran de fin de chapitre (`chapterEndView`). */
