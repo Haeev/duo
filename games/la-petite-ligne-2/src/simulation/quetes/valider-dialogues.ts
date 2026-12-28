@@ -18,15 +18,9 @@ import { prerequisites } from './moteur';
  * `tests/valider-dialogues.test.ts`.
  */
 export const DIALOGUE_EXCEPTIONS: Readonly<Record<string, string>> = {
-  'fin-injouable:honorine-premier-passage': 'C01, fête des barrières fleuries (lot C)',
-  'fin-injouable:marthe-pour-qui': 'C01, Nuit des lumignons (lot C)',
-  'fin-injouable:honorine-louche': 'C01, Concours de la soupe (lot C)',
-  'fin-injouable:firmin-devise': 'C01, Veillée du premier train (lot C)',
   'don-repetable:controleur-chariot':
     'voulu: le seul repas du prologue, sans limite pour que l’étape « manger » ne se bloque jamais',
   'don-repetable:potager': 'lieu d’essai (essai-halte), hors du jeu',
-  'reponse-masquee:marthe-oeuf>marthe-pour-qui':
-    'admis: la Nuit des lumignons attend la fin de l’acte 3, l’œuf est à l’acte 2',
 };
 
 type Report = (rule: string, dialogue: DialogueDef, text: string, hidden?: string) => void;
