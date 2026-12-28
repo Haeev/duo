@@ -30,7 +30,7 @@ import { createVirtualLink, memoryLog } from './aides-reseau';
 import { act, contextOf, wait } from './aides-l3';
 import { put } from './aides-noyau';
 import { HAUTEFONTE, owned, recall, resumed } from './aides-hautefonte';
-import { atDoor, inTown, tramContent, until } from './aides-tram';
+import { atDoor, byStop, inTown, putByStop, tramContent, until } from './aides-tram';
 
 let content: Content;
 let place: PlaceContent;
@@ -211,7 +211,9 @@ describe('la foule et les rames', () => {
     const hold = new CrowdYield(place);
     const rames: RamePose[] = [];
     const walkers: CrowdWalker[] = [];
-    const rect = { minX: 198, minY: 77.6, maxX: 212, maxY: 168 };
+    const near = byStop(content, -10.5, -8.4);
+    const far = byStop(content, 3.5, 82);
+    const rect = { minX: near.x, minY: near.y, maxX: far.x, maxY: far.y };
     const dt = 1 / 20;
     const perStep = (dt * 60) / content.settings.clock.secondsPerHour;
     const hits: string[] = [];
@@ -296,10 +298,10 @@ describe('un trajet', () => {
     expect(rideNow(sim, 1)).toBeNull();
     for (const p of [0, 1] as const) {
       const { x, y } = sim.world.players[p].body;
-      expect(x).toBeGreaterThan(208);
-      expect(x).toBeLessThan(211);
-      expect(y).toBeGreaterThan(78);
-      expect(y).toBeLessThan(94);
+      expect(x).toBeGreaterThan(byStop(content, -0.5, 0).x);
+      expect(x).toBeLessThan(byStop(content, 2.5, 0).x);
+      expect(y).toBeGreaterThan(byStop(content, 0, -8).y);
+      expect(y).toBeLessThan(byStop(content, 0, 8).y);
     }
   });
 
@@ -393,7 +395,7 @@ describe('un trajet', () => {
     run(1);
     expect(seen).toContain('tram_alighted');
     expect(rideNow({ content, world: world() }, 1)).toBeNull();
-    expect(world().players[1].body.x).toBeGreaterThan(208);
+    expect(world().players[1].body.x).toBeGreaterThan(byStop(content, -0.5, 0).x);
     expect(log.entries.filter((e) => e.level === 'error')).toEqual([]);
   });
 
@@ -422,7 +424,7 @@ describe('un trajet', () => {
     wait(sim, 0.1);
     expect(aimOf(sim, 0)).toMatchObject({ id: 'tram-ceinture', refusal: 'tram-line-closed' });
     sim.world.minutes = h(10, 10);
-    put(sim, 0, 200, 80.7, 0);
+    putByStop(sim, 0, -8.5, -5.3, 0);
     wait(sim, 0.1);
     expect(aimOf(sim, 0)).toMatchObject({ id: 'tram-rapide', refusal: 'tram-line-closed' });
   });
@@ -453,7 +455,7 @@ describe('un trajet', () => {
 
   it('un joueur surpris sur la voie est écarté, jamais traversé', () => {
     const sim = inTown(content, h(10, 11.9));
-    put(sim, 0, 206, 120, 0);
+    putByStop(sim, 0, -2.5, 34, 0);
     for (let t = 0; t < 12; t += 0.1) {
       wait(sim, 0.1);
       const { x, y } = sim.world.players[0].body;
@@ -495,7 +497,9 @@ describe('les rendez-vous', () => {
       const sim = given(h(16, 41));
       const other = rider === 0 ? 1 : 0;
       board(sim, rider);
-      put(sim, other, 161, 71.5, -Math.PI / 2);
+      const tower = place.map.points['horloge-tour'];
+      if (tower === undefined) throw new Error('point « horloge-tour » absent');
+      put(sim, other, tower.x, tower.y, -Math.PI / 2);
       const early = until(sim, h(16, 46.8));
       expect(early.some((e) => e.type === 'rendezvous_met')).toBe(false);
       const events = until(sim, h(16, 47.5));
@@ -563,7 +567,7 @@ describe('ce qui se lit', () => {
     expect(nextTram(sim, 0)?.lines).toEqual([{ name: 'la Ceinture', at: h(10, 24) }]);
     // Sous l'abri, on attend la rame qui se présente: elle repart à l'heure dite.
     expect(shelterPassage(sim, 'ville-abri-arret')).toBe(h(10, 16));
-    put(sim, 0, 208.6, 91.5, 0);
+    putByStop(sim, 0, 0.1, 5.5, 0);
     wait(sim, 0.1);
     expect(aimOf(sim, 0)).toMatchObject({ id: 'arret-horaires', verb: 'Lire l’horaire' });
     expect(act(sim, 0, { type: 'act' })).toContainEqual({

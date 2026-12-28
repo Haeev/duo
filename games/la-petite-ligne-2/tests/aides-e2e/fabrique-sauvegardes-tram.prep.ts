@@ -9,8 +9,7 @@ import { rideNow } from '../../src/simulation/tramway/lecture';
 import { remember } from '../../src/simulation/regles/memoire';
 import type { Sim } from '../../src/simulation/noyau/pas';
 import { act, contextOf, wait } from '../aides-l3';
-import { put } from '../aides-noyau';
-import { atDoor, inTown, tramContent, until } from '../aides-tram';
+import { atDoor, inTown, putByStop, tramContent, until } from '../aides-tram';
 import { FIXTURES } from './serveur';
 
 const version = (
@@ -65,7 +64,7 @@ it('fabrique « tram-voyage », « tram-seul » et « tram-nuit »', () => {
   until(both, h(10, 12.5));
   write('tram-voyage', both.world);
   const alone = boarded(h(10, 6), [1]);
-  put(alone, 0, 208.9, 89.3, Math.PI / 2);
+  putByStop(alone, 0, 0.4, 3.3, Math.PI / 2);
   until(alone, h(10, 12.5));
   write('tram-seul', alone.world);
   const night = boarded(h(21, 29), [0, 1]);
@@ -76,8 +75,8 @@ it('fabrique « tram-voyage », « tram-seul » et « tram-nuit »', () => {
 it('fabrique « tram-horaires »: devant le panneau, un rendez-vous donné', () => {
   const sim = inTown(content, h(16, 30));
   remember(contextOf(sim), 'rendez-vous.neuf-secondes.ouvert', true, 'duo');
-  put(sim, 0, 208.6, 91.5, 0);
-  put(sim, 1, 210.4, 91.5, Math.PI);
+  putByStop(sim, 0, 0.1, 5.5, 0);
+  putByStop(sim, 1, 1.9, 5.5, Math.PI);
   wait(sim, 0.2);
   write('tram-horaires', sim.world);
 });

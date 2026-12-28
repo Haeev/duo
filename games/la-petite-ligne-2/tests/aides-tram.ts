@@ -41,9 +41,22 @@ export function inTown(content: Content, minutes: number, open = true): Sim {
   return sim;
 }
 
+/** Une place dite depuis le point « arret-gare »: les tests suivent la carte si elle bouge. */
+export function byStop(content: Content, dx: number, dy: number): { x: number; y: number } {
+  const point = content.places[HAUTEFONTE]?.map.points['arret-gare'];
+  if (point === undefined) throw new Error('point « arret-gare » absent');
+  return { x: point.x + dx, y: point.y + dy };
+}
+
+/** Pose ce joueur à `dx`, `dy` mètres du point de l'arrêt. */
+export function putByStop(sim: Sim, p: PlayerIndex, dx: number, dy: number, facing: number): void {
+  const { x, y } = byStop(sim.content, dx, dy);
+  put(sim, p, x, y, facing);
+}
+
 /** Sur le quai, devant la portière `door` (0: la première de la motrice), face à la rame. */
 export function atDoor(sim: Sim, player: PlayerIndex, door = 0): void {
-  put(sim, player, 208.45, [91.2, 87.4, 84.6, 80.8][door] ?? 91.2, Math.PI);
+  putByStop(sim, player, -0.05, [5.2, 1.4, -1.4, -5.2][door] ?? 5.2, Math.PI);
 }
 
 /** Avance jusqu'à `minutes` (minute du jour), au plus `limit` secondes de simulation. */

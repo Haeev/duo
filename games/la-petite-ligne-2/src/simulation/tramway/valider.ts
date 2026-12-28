@@ -68,6 +68,7 @@ export function validateTrams(content: Content, check: TramCheckers): string[] {
     for (const stop of Object.values(network.stops)) {
       const at = file(stop.id);
       const { platform } = stop;
+      if (stop.works !== undefined) point(stop.works.origin, `${at}, ouvrages`);
       if (platform === null) {
         if (stop.closed === null)
           problems.push(`${at}: sans quai sur la carte, l'arrêt doit dire pourquoi (\`closed\`)`);

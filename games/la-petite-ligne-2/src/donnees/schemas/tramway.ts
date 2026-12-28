@@ -187,7 +187,7 @@ const QuaySchema = v.strictObject({
 });
 export type TramQuay = v.InferOutput<typeof QuaySchema>;
 
-/** Point du fil: x et y de la carte, hauteur au-dessus du sol (m). */
+/** Point du fil: x et y depuis l'origine des ouvrages (`works.origin`), hauteur au-dessus du sol (m). */
 const WirePoint = v.tuple([
   FiniteSchema,
   FiniteSchema,
@@ -219,6 +219,8 @@ export const TramStopSchema = v.strictObject({
   /** Fil de contact et ses consoles, portails des voies (rendu seul). */
   works: v.exactOptional(
     v.strictObject({
+      /** Point nommé de la carte d'où se mesurent tous les x et y: les ouvrages suivent l'arrêt. */
+      origin: IdSchema,
       pourquoi: TextSchema,
       wires: v.pipe(v.array(v.pipe(v.array(WirePoint), v.minLength(2))), v.maxLength(8)),
       /** Consoles: du mur (premier point) au fil (second). */

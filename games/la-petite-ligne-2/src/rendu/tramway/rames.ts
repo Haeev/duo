@@ -146,6 +146,7 @@ export class TramLayer {
     this.root.name = 'tramway';
     const network = content.time.trams[place.def.id];
     const seen = new Set<string>();
+    const brackets: [WirePath[number], WirePath[number]][] = [];
     for (const stop of Object.values(network?.stops ?? {})) {
       for (const quay of stop.platform?.quays ?? []) {
         const line = network?.lines[quay.line];
@@ -154,14 +155,24 @@ export class TramLayer {
         for (let i = 0; i < TRAM_LOOK.spare; i++) this.views.push(this.buildRame(line, i));
       }
       if (stop.works === undefined) continue;
-      this.wires.push(...stop.works.wires);
+      const origin = place.map.points[stop.works.origin];
+      if (origin === undefined) continue;
+      const placed = ([x, y, z]: WirePath[number]): WirePath[number] => [
+        origin.x + x,
+        origin.y + y,
+        z,
+      ];
+      this.wires.push(...stop.works.wires.map((wire) => wire.map(placed)));
+      for (const [wall, hold] of stop.works.brackets) brackets.push([placed(wall), placed(hold)]);
       stop.works.portals.forEach((portal, i) => {
         const key = `${stop.id}-${String(i)}`;
         const model = models?.instantiate(portal.model, key) ?? null;
         // Sans modèle livré: rien, le mur du plan reste ce qu'il est.
         if (model === null) return;
         const object = materials.ink === null ? model : inkifyModel(model, materials.ink);
-        object.position.set(portal.x, this.heightAt(portal.x, portal.y + 0.5), portal.y);
+        const x = origin.x + portal.x;
+        const y = origin.y + portal.y;
+        object.position.set(x, this.heightAt(x, y + 0.5), y);
         object.rotation.y = (portal.rotation * Math.PI) / 2;
         object.traverse((child) => {
           if (!isMesh(child)) return;
@@ -171,9 +182,7 @@ export class TramLayer {
         this.root.add(object);
       });
     }
-    this.buildWires(
-      Object.values(network?.stops ?? {}).flatMap((stop) => stop.works?.brackets ?? []),
-    );
+    this.buildWires(brackets);
   }
 
   static wanted(content: Content, placeId: string): boolean {
