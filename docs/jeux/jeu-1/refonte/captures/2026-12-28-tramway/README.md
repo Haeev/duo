@@ -10,3 +10,20 @@ Vrai rendu du jeu. 01 à 03: Atelier (`pnpm atelier voir hautefonte`). 04 à 10:
 - 09, 10: l'Indicateur du carnet au même instant ou presque: chaque joueur n'a que sa moitié du billet.
 
 Mesures: rame de 2,3 m de large et 3,05 m de haut, deux caisses; 2 800 triangles par rame. À l'écran de l'arrêt, trois rames, le fil et les portails ajoutent 11 000 à 12 600 triangles (sur 92 000) et 35 à 40 appels de dessin (sur 59), ombres comprises.
+
+## Demandes au plan d'Hautefonte (rien n'y a été touché)
+
+- Bord du quai de l'arrêt: le passer de x 208 à x 207,4 (axe de la voie: x 206). Les 85 cm d'écart sont comblés aujourd'hui par le marchepied des rames, à 13 cm près.
+- Passage piéton de l'arrêt (y 86): la rame à quai le barre 8 minutes sur 12. Le mettre au sud du quai (y 94 ou plus) et relier `bd-arret` à `bd-o-arret` dans le graphe des piétons.
+- `rampe-tram`: un bâtiment fermé à toit plat. Il faut une vraie rampe; les portails posés par le rendu en masquent la tête. Pour la Rapide, seule la porte avant dépasse.
+- Bout sud de la voie (206, 168): la ville s'arrête sur du noir et la rame y disparaît à la vue de qui s'y tient. Fermer la vue (porche, palissade, pont).
+- Poteaux ou consoles du fil: absents du plan, dessinés par le rendu sur les façades.
+- `ville-depot-lanterne-1`: devant le vantail de la halle 1 du dépôt, à déplacer.
+
+## Écarts au dossier
+
+- Le rendez-vous d'Isma demande les Quais: remplacé par « Neuf secondes », qui tient dans le quartier de la Gare.
+- Aide: la tolérance du rendez-vous s'élargit; les attentes ne sont pas réduites. Pas de filature.
+- La Rapide roule mais reste fermée: rien ne donne encore les visas complets, donc le badge.
+- Jo ne parle à quai qu'entre 14 h et 15 h, et remercie le lendemain. Pas encore de portrait.
+- Foule: elle monte à une rame toutes les 6 minutes (`tests/foule-ville.test.ts`), l'horaire en donne une toutes les 12: une fois sur deux, elle attend.
