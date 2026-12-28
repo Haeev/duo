@@ -1,0 +1,18 @@
+// GABARIT: une arête du graphe à pied (un chemin entre deux nœuds de "noeuds").
+// Ajouter: copier la ligne dans "aretes" de donnees-src/lieux/<lieu>/plan/dehors/chemins.json (un élément par
+// ligne), retirer les commentaires, remplir, puis `pnpm lieu <lieu>`. Schéma: outils/lieu/schema.ts.
+// Test court: tests/plan-vers-lieu.test.ts.
+{
+  "a": "porte-exemple",
+  "b": "rue-exemple",
+  // "route" (chaussée, 5 m), "rue" (pavé piéton, 4 m), "chemin" (3 m), "sentier" (2 m).
+  "classe": "rue",
+  "nom": null,
+  // null, ou un verrou de "verrous".
+  "verrou": null,
+  // Facultatif: largeur de la chaussée (m), et trottoir de chaque côté (m).
+  "largeur": 4,
+  // Facultatif: false, et l'arête se marche sans rien peindre. Pour une porte de l'autre côté d'un trottoir (sinon
+  // son chemin coupe la bordure) et pour une rue dessinée au cordeau par des parcelles « trottoir » et « route ».
+  "peint": false
+}
