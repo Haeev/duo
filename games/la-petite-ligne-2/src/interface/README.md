@@ -32,6 +32,8 @@ Carnet en petite fenêtre: chaque page a une zone `.page__zone` qui défile (mol
 
 Limite connue de « Déjà raconté » (`carnet/recits.ts`): les scènes `la-veillee-du-quai` et `le-banc-du-samedi` ne tiennent à aucune quête, elles ne se relisent donc pas au carnet.
 
+Autre limite acceptée: une partie enregistrée avant le souvenir `decisions.<id>.avant`, déjà en troisième année ou plus, n'a pas l'avant-dernier vote de ses fêtes. La relecture y passe le rappel de l'an dernier jusqu'à la prochaine réouverture de la fête; aucune migration, le vote n'a été retenu nulle part.
+
 Touches (manifeste): G coup d'œil, C carnet; dans le carnet A et E onglets, Z Q S D ou flèches, Espace prendre puis poser, Entrée manger, P poser, T donner, V verser et R retirer au coffre (Maj: par 10 €), Retour fermer.
 
 ## Onglets du carnet: se brancher
