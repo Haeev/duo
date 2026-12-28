@@ -38,11 +38,12 @@ interface Budget extends Limits {
 
 interface Place {
   readonly id: string;
-  readonly sons: Budget;
-  readonly décors: Budget;
+  /** Absent: le lieu n'a rien à lui dans cette famille. */
+  readonly sons?: Budget;
+  readonly décors?: Budget;
   /** Sources de ses deux lots (`lot.json` du lieu): les fichiers viennent de la déclaration. */
   readonly fiches: Limits;
-  readonly portraits: Limits;
+  readonly portraits?: Limits;
 }
 
 /** Ce que les lots déclarés réclament, en débuts de chemin relatifs au paquet. */
@@ -116,7 +117,7 @@ const FAMILIES: readonly Family[] = [
     id: 'décors',
     dirs: ['assets/commun/decors'],
     ext: '.glb',
-    skip: PLACES.flatMap((place) => place.décors.prefixes),
+    skip: PLACES.flatMap((place) => place.décors?.prefixes ?? []),
     maxBytes: 8.5 * MO,
     maxFiles: 22,
   },
@@ -140,44 +141,50 @@ const FAMILIES: readonly Family[] = [
     id: 'sons',
     dirs: ['assets/commun/son'],
     ext: '.ogg',
-    skip: ['assets/commun/son/musique', ...PLACES.flatMap((place) => place.sons.prefixes)],
+    skip: ['assets/commun/son/musique', ...PLACES.flatMap((place) => place.sons?.prefixes ?? [])],
     maxBytes: 1.8 * MO,
     // Plafond du nombre relevé de 120 à 150 par le manager (2026-12-04): les quilles et les gestes
     // ajoutent des effets courts; le poids, lui, garde son plafond.
     maxFiles: 150,
   },
-  ...PLACES.flatMap(({ id, sons, décors, fiches, portraits }): Family[] => [
-    {
-      id: `fiches ${id}`,
-      dirs: ['donnees'],
-      ext: '.json',
-      only: LOTS.get(id)?.fiches ?? [],
-      ...fiches,
-    },
-    {
-      id: `portraits ${id}`,
-      dirs: ['assets/commun/interface/portraits'],
-      ext: '.svg',
-      only: LOTS.get(id)?.portraits ?? [],
-      ...portraits,
-    },
-    {
-      id: `sons ${id}`,
-      dirs: ['assets/commun/son'],
-      ext: '.ogg',
-      only: sons.prefixes,
-      maxBytes: sons.maxBytes,
-      maxFiles: sons.maxFiles,
-    },
-    {
-      id: `décors ${id}`,
-      dirs: ['assets/commun/decors'],
-      ext: '.glb',
-      only: décors.prefixes,
-      maxBytes: décors.maxBytes,
-      maxFiles: décors.maxFiles,
-    },
-  ]),
+  ...PLACES.flatMap(({ id, sons, décors, fiches, portraits }): Family[] => {
+    const own: Family[] = [
+      {
+        id: `fiches ${id}`,
+        dirs: ['donnees'],
+        ext: '.json',
+        only: LOTS.get(id)?.fiches ?? [],
+        ...fiches,
+      },
+    ];
+    if (portraits !== undefined)
+      own.push({
+        id: `portraits ${id}`,
+        dirs: ['assets/commun/interface/portraits'],
+        ext: '.svg',
+        only: LOTS.get(id)?.portraits ?? [],
+        ...portraits,
+      });
+    if (sons !== undefined)
+      own.push({
+        id: `sons ${id}`,
+        dirs: ['assets/commun/son'],
+        ext: '.ogg',
+        only: sons.prefixes,
+        maxBytes: sons.maxBytes,
+        maxFiles: sons.maxFiles,
+      });
+    if (décors !== undefined)
+      own.push({
+        id: `décors ${id}`,
+        dirs: ['assets/commun/decors'],
+        ext: '.glb',
+        only: décors.prefixes,
+        maxBytes: décors.maxBytes,
+        maxFiles: décors.maxFiles,
+      });
+    return own;
+  }),
 ];
 
 /** Total des fichiers livrés relevés ici (hors code et polices): 43,0 Mo le 2026-11-11. */
@@ -208,6 +215,19 @@ describe('poids du paquet', () => {
   afterAll(() => {
     // Relevé pour les comptes rendus (lu par `vitest run tests/poids-paquet.test.ts`).
     process.stdout.write(`poids par famille: ${JSON.stringify(measured)}\n`);
+  });
+
+  it('chaque lieu à lots a ses budgets', () => {
+    // Sans entrée, ses fichiers sortiraient des familles communes sans entrer dans aucune autre.
+    for (const [place, lot] of LOTS) {
+      const budgets = PLACES.find((p) => p.id === place);
+      expect(
+        budgets,
+        `${place}: entrée absente de PLACES (ADR 0029, recette, étape 7)`,
+      ).toBeDefined();
+      if (lot.portraits.length > 0)
+        expect(budgets?.portraits, `${place}: budget de portraits absent`).toBeDefined();
+    }
   });
 
   it('chaque famille tient son budget de poids et de nombre de fichiers', () => {

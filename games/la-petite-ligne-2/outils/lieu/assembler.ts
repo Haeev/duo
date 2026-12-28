@@ -209,8 +209,15 @@ export function assembler(
   const W = carte.width;
   const H = plan.taille.hauteur;
   const manquants = new Map<string, string[]>();
+  // Un meuble écarté ne l'est que si son modèle reste à créer: livré au catalogue, il ne lui
+  // manque qu'un type, et l'écarter en silence viderait le lieu (constat C76).
+  const oublies: string[] = [];
   const manque = (modele: string, id: string): void => {
-    manquants.set(modele, [...(manquants.get(modele) ?? []), id]);
+    if (ctx.decors?.has(modele) === true)
+      oublies.push(
+        `meuble « ${id} »: son modèle « ${modele} » est livré au catalogue des décors, mais son type n'a pas de fiche; donne-lui le type d'une fiche de donnees/commun/meubles/`,
+      );
+    else manquants.set(modele, [...(manquants.get(modele) ?? []), id]);
   };
   const typeConnu = (type: string | null): type is string => type !== null && ctx.meubles.has(type);
 
@@ -528,6 +535,7 @@ export function assembler(
     }
     pieces.set(iid, room);
   }
+  if (oublies.length > 0) throw new ErreurPlan(oublies);
   carte.doors = portes;
   // Le bâtiment nomme son intérieur de plain-pied.
   for (const it of Object.values(src.interieurs))

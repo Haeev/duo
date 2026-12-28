@@ -110,6 +110,8 @@ const Option = v.strictObject({
   profondeur: v.exactOptional(Metres),
   longueur: v.exactOptional(Metres),
   diametre: v.exactOptional(Metres),
+  /** Horloge (`pendule`) arrêtée: l'heure du cadran, `h:mm`. Absente: une heure de jour tirée. */
+  heure: v.exactOptional(v.pipe(v.string(), v.regex(/^([01]?\d|2[0-3]):[0-5]\d$/))),
   accroche: v.exactOptional(Metres),
   monte: v.exactOptional(Metres),
   sommet: v.exactOptional(Metres),
