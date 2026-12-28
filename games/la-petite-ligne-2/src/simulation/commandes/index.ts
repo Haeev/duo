@@ -30,6 +30,7 @@ import {
   dueDayOf,
   dueKey,
   lettersIn,
+  linesOf,
   linesDoneKey,
   mailKey,
   mailVisitKey,
@@ -65,12 +66,19 @@ export function renewOrder(
   due: number,
 ): void {
   const before = orderView(sim.content, sim.world, place);
-  const carried = (before?.lines ?? []).filter((l) => l.delivered < l.asked);
+  // Les conditions se lisent au jour de la livraison, pas du tirage: une saison peut finir entre
+  // les deux (on ne demande pas un poisson qui ne mordra plus).
+  const world = { ...sim.world, common: { ...sim.world.common, day: due } };
+  const ctx = { world, content: sim.content, actor: null };
+  const defs = linesOf(orders);
+  // Une ligne reportée devenue impossible sort sans pénalité, pour ne pas bloquer une place.
+  const carried = (before?.lines ?? []).filter(
+    (l) => l.delivered < l.asked && evaluateAll(ctx, defs.get(l.id)?.line.when ?? []),
+  );
   for (const line of before?.lines ?? []) {
     forget(sim, askedKey(place, line.id));
     forget(sim, deliveredKey(place, line.id));
   }
-  const ctx = { world: sim.world, content: sim.content, actor: null };
   const eligible = (line: OrderLineDef): boolean =>
     obtained(sim, place, orders, line.item) && evaluateAll(ctx, line.when);
   const drawn = drawOrder(

@@ -23,7 +23,7 @@ const LIEU = 'hautefonte';
 const DAY = 4;
 const EVERYWHERE: CrowdRect = { minX: -1e4, minY: -1e4, maxX: 1e4, maxY: 1e4 };
 /** La place de la Gare vue à la caméra du jeu, largeur de 28 m (scène de la sortie du hall). */
-const PLACE_VIEW: CrowdRect = { minX: 107, minY: 70, maxX: 135, maxY: 98 };
+const PLACE_VIEW: CrowdRect = { minX: 107, minY: 350, maxX: 135, maxY: 378 };
 
 let fabrication: Fabrication;
 let content: Content;
@@ -226,8 +226,8 @@ describe('foule d’Hautefonte: passants', () => {
   it('marche sur les trottoirs le long d’une chaussée: rue de la Lampisterie, rien sur la chaussée', () => {
     const plan = planOf(content);
     // Rue de 14 m (x 114 à 128), chaussée de 8 m au milieu (x 117 à 125), entre le carrefour de
-    // la rue des Voyageurs (y 116) et celui de la rue du Terminus (y 133 à 147).
-    const street: CrowdRect = { minX: 112, minY: 118, maxX: 130, maxY: 132 };
+    // la rue des Voyageurs (y 396) et celui de la rue du Terminus (y 413 à 427).
+    const street: CrowdRect = { minX: 112, minY: 398, maxX: 130, maxY: 412 };
     let total = 0;
     const sides = new Set<number>();
     for (let minutes = 420; minutes < 1320; minutes += 3)
@@ -246,7 +246,7 @@ describe('foule d’Hautefonte: passants', () => {
     let browsing = 0;
     let facingShop = 0;
     for (let minutes = 600; minutes < 1200; minutes += 2)
-      for (const w of at(plan, minutes, { minX: 112, minY: 105, maxX: 130, maxY: 140 }))
+      for (const w of at(plan, minutes, { minX: 112, minY: 385, maxX: 130, maxY: 420 }))
         if ((w.moving ?? 1) === 0) {
           browsing++;
           // Sur le trottoir, contre la façade de son côté: il regarde vers elle (est ou ouest),
@@ -259,7 +259,7 @@ describe('foule d’Hautefonte: passants', () => {
     expect(facingShop / browsing).toBeGreaterThan(0.7);
     // Arrêt « Gare »: le tram passe toutes les 6 minutes depuis la minute 1. Juste avant un
     // passage, une file attend sur le quai; juste après, ceux qui attendaient sont montés.
-    const stopRect: CrowdRect = { minX: 205, minY: 76, maxX: 212, maxY: 96 };
+    const stopRect: CrowdRect = { minX: 205, minY: 356, maxX: 212, maxY: 376 };
     let queued = 0;
     for (const service of [469, 475, 481, 487, 493, 1063, 1069, 1075]) {
       const before = at(plan, service - 0.05, stopRect).filter((w) => (w.moving ?? 1) === 0);
@@ -289,7 +289,7 @@ describe('foule d’Hautefonte: passants', () => {
 
   it('s’écarte d’un joueur posé sur sa ligne sans quitter son trottoir, et ne ralentit pas', () => {
     const plan = planOf(content);
-    const walkers = at(plan, 1080, { minX: 112, minY: 118, maxX: 130, maxY: 132 }).filter(
+    const walkers = at(plan, 1080, { minX: 112, minY: 398, maxX: 130, maxY: 412 }).filter(
       (w) => (w.moving ?? 1) === 1,
     );
     expect(walkers.length).toBeGreaterThan(3);

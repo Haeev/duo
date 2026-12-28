@@ -10,13 +10,15 @@ import { canSkipNight, skipToMorning } from '../noyau/horloge';
 import { findProp } from '../noyau/obstacles';
 import type { SimContext } from '../noyau/systemes';
 import { freeSeat, nearestFreeSeat, postureOf, settle } from './postures';
+import { heldInDeco } from './tenu';
 import type { BrickBehaviour } from './types';
 
 type SleepBrick = Extract<Brick, { brick: 'sleep' }>;
 
 export const sleepBehaviour: BrickBehaviour<SleepBrick> = {
   verb: 'Se coucher',
-  refuse(_look, _player, target) {
+  refuse(look, _player, target) {
+    if (heldInDeco(look, target.id)) return 'deco-held-by-other';
     return freeSeat(target.states.sleep) < 0 ? 'bed-taken' : null;
   },
   use(sim, player, target) {

@@ -1,23 +1,36 @@
 {
  "schema": 1,
  "parcelles": [
-  {"nom": "place de la Gare", "rect": [96, 64, 50, 40], "couleur": "#D9CCAF", "nature": "rue"},
-  {"nom": "parvis de la Gare", "rect": [96, 50, 60, 14], "couleur": "#D9CCAF", "nature": "rue"},
-  {"nom": "porche de la Gare", "rect": [117, 36, 8, 14], "couleur": "#C9D3D6", "nature": "rue"},
-  {"nom": "terre-plein de la place", "rect": [111, 74, 20, 18], "couleur": "#CDB98F", "nature": "cour"},
-  {"nom": "cour de la loge", "rect": [63, 63, 12, 61], "couleur": "#D9CCAF", "nature": "rue"},
-  {"nom": "chaussée de la rue de la Compagnie", "rect": [6, 43, 84, 8], "couleur": "#CEC5B5", "nature": "route"},
-  {"nom": "chaussée de la rue de la Compagnie (le long de la place)", "rect": [87, 47, 6, 86], "couleur": "#CEC5B5", "nature": "route"},
-  {"nom": "chaussée de la rue de la Lampisterie", "rect": [117, 104, 8, 64], "couleur": "#CEC5B5", "nature": "route"},
-  {"nom": "chaussée de la rue de l'Horloge", "rect": [146, 67, 42, 6], "couleur": "#CEC5B5", "nature": "route"},
-  {"nom": "chaussée de la rue des Voyageurs", "rect": [128, 107, 60, 6], "couleur": "#CEC5B5", "nature": "route"},
-  {"nom": "chaussée de la rue du Buffet (contre-allée du boulevard)", "rect": [179, 76, 6, 57], "couleur": "#CEC5B5", "nature": "route"},
-  {"nom": "chaussée du boulevard de la Mirande", "rect": [191, 36, 14, 132], "couleur": "#BDB3A3", "nature": "route"},
-  {"nom": "chaussée de la rue du Terminus", "rect": [6, 136, 218, 8], "couleur": "#CEC5B5", "nature": "route"},
-  {"nom": "chaussée de la rue des Aiguilleurs", "rect": [45, 54, 6, 114], "couleur": "#CEC5B5", "nature": "route"}
+  {"nom": "place de la Gare", "rect": [96, 344, 50, 40], "couleur": "#D9CCAF", "nature": "rue"},
+  {"nom": "parvis de la Gare", "rect": [96, 330, 60, 14], "couleur": "#D9CCAF", "nature": "rue"},
+  {"nom": "porche de la Gare", "rect": [117, 316, 8, 14], "couleur": "#C9D3D6", "nature": "rue"},
+  {"nom": "terre-plein de la place", "rect": [111, 354, 20, 18], "couleur": "#CDB98F", "nature": "cour"},
+  {"nom": "cour de la loge", "rect": [63, 343, 12, 61], "couleur": "#D9CCAF", "nature": "rue"},
+  {"nom": "chaussée de la rue de la Compagnie", "rect": [6, 323, 84, 8], "couleur": "#CEC5B5", "nature": "route"},
+  {"nom": "chaussée de la rue de la Compagnie (le long de la place)", "rect": [87, 327, 6, 86], "couleur": "#CEC5B5", "nature": "route"},
+  {"nom": "chaussée de la rue de la Lampisterie", "rect": [117, 384, 8, 64], "couleur": "#CEC5B5", "nature": "route"},
+  {"nom": "chaussée de la rue de l'Horloge", "rect": [146, 347, 42, 6], "couleur": "#CEC5B5", "nature": "route"},
+  {"nom": "chaussée de la rue des Voyageurs", "rect": [128, 387, 60, 6], "couleur": "#CEC5B5", "nature": "route"},
+  {"nom": "chaussée de la rue du Buffet (contre-allée du boulevard)", "rect": [179, 356, 6, 57], "couleur": "#CEC5B5", "nature": "route"},
+  {"nom": "chaussée du boulevard de la Mirande", "rect": [191, 316, 14, 132], "couleur": "#BDB3A3", "nature": "route"},
+  {"nom": "chaussée de la rue du Terminus", "rect": [6, 416, 218, 8], "couleur": "#CEC5B5", "nature": "route"},
+  {"nom": "chaussée de la rue des Aiguilleurs", "rect": [45, 334, 6, 114], "couleur": "#CEC5B5", "nature": "route"}
  ],
- "par_zone": {"E": "voie", "Q": "cour", "G": "place"},
+ "par_zone": {"E": "voie", "Q": "cour", "G": "place", "V": "place"},
  "par_chemin": {"route": "paves", "rue": "paves", "chemin": "dalles", "sentier": "dalles", "voie": "ballast", "interieur": "pierre"},
  "par_parcelle": {"place de la Gare": "paves", "parvis de la Gare": "paves", "porche de la Gare": "dalles", "terre-plein de la place": "sable", "cour de la loge": "paves-gris", "chaussée de la rue de la Compagnie": "paves-gris", "chaussée de la rue de la Compagnie (le long de la place)": "paves-gris", "chaussée de la rue de la Lampisterie": "paves-gris", "chaussée de la rue de l'Horloge": "paves-gris", "chaussée de la rue des Voyageurs": "paves-gris", "chaussée de la rue du Buffet (contre-allée du boulevard)": "paves-gris", "chaussée du boulevard de la Mirande": "paves-gris", "chaussée de la rue du Terminus": "paves-gris", "chaussée de la rue des Aiguilleurs": "paves-gris"},
- "rects": []
+ "rects": [
+  {"sol": "trottoir", "rect": [42, 449, 3, 63], "pourquoi": "rue des Aiguilleurs: la rue continue après la palissade, à la même largeur"},
+  {"sol": "route", "rect": [45, 449, 6, 63], "pourquoi": "rue des Aiguilleurs: la rue continue après la palissade, à la même largeur"},
+  {"sol": "trottoir", "rect": [51, 449, 3, 63], "pourquoi": "rue des Aiguilleurs: la rue continue après la palissade, à la même largeur"},
+  {"sol": "trottoir", "rect": [114, 449, 3, 63], "pourquoi": "rue de la Lampisterie: la rue continue après la palissade, à la même largeur"},
+  {"sol": "route", "rect": [117, 449, 8, 63], "pourquoi": "rue de la Lampisterie: la rue continue après la palissade, à la même largeur"},
+  {"sol": "trottoir", "rect": [125, 449, 3, 63], "pourquoi": "rue de la Lampisterie: la rue continue après la palissade, à la même largeur"},
+  {"sol": "trottoir", "rect": [188, 449, 3, 63], "pourquoi": "boulevard de la Mirande: la rue continue après la palissade, à la même largeur"},
+  {"sol": "route", "rect": [191, 449, 14, 63], "pourquoi": "boulevard de la Mirande: la rue continue après la palissade, à la même largeur"},
+  {"sol": "trottoir", "rect": [205, 449, 3, 63], "pourquoi": "boulevard de la Mirande: la rue continue après la palissade, à la même largeur"},
+  {"sol": "trottoir", "rect": [225, 413, 12, 3], "pourquoi": "rue du Terminus: la rue continue après la palissade, à la même largeur"},
+  {"sol": "route", "rect": [225, 416, 12, 8], "pourquoi": "rue du Terminus: la rue continue après la palissade, à la même largeur"},
+  {"sol": "trottoir", "rect": [225, 424, 12, 3], "pourquoi": "rue du Terminus: la rue continue après la palissade, à la même largeur"}
+ ]
 }

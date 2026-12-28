@@ -21,7 +21,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { loadContent } from '../../../donnees/charger';
-import { DATA_FILES } from '../../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../donnees/fichiers-outils';
 import { createPlaceState, createWorld } from '../../../simulation/noyau/monde';
 import { RENDER_SETTINGS } from '../../reglages';
 import { AssembledCharacters } from '../couche';
@@ -40,7 +40,7 @@ const api: DemoApi = { ready: false, stats: {} };
 window.personnages = api;
 
 const view = new URLSearchParams(window.location.search).get('vue') ?? 'pres';
-const content = loadContent(DATA_FILES);
+const content = loadContent(ALL_DATA_FILES);
 const library = await loadCharacterLibrary(content.catalogue, content.morphologies);
 
 const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });

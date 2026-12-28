@@ -11,6 +11,7 @@ import { exhaustedActionRefusal } from '../besoins/blocage';
 import { isObjectAbsent } from '../lieux/presents';
 import { startGesture } from '../noyau/gestes';
 import { findProp, footprintOf, type PropInstance } from '../noyau/obstacles';
+import { takeDesk } from '../rapprochements/index';
 import { useService } from '../service/index';
 import { refuseVehicle, useVehicle } from '../vehicules/cible';
 import { riddenBy } from '../vehicules/places';
@@ -86,7 +87,11 @@ function perform(
   let use: (() => void) | null = null;
   if (kind === 'prop') {
     const found =
-      action === 'pickup' || action === 'talk' || action === 'vehicle' || action === 'service'
+      action === 'pickup' ||
+      action === 'talk' ||
+      action === 'vehicle' ||
+      action === 'service' ||
+      action === 'archive'
         ? null
         : propBrick(sim, id, action);
     const behaviour =
@@ -96,6 +101,11 @@ function perform(
         clip !== null && behaviour.recheckAtEnd === false
           ? null
           : behaviour.refuse(sim, player, found.target);
+      // L'autre a pu changer la cible pendant le geste (plante récoltée): la touche ferait alors autre
+      // chose que ce que le joueur a demandé (semer). Un geste qui n'est plus le même ne fait rien.
+      const now =
+        behaviour.recheckAtEnd === false ? null : behaviour.gesture?.(sim, player, found.target);
+      if (clip !== null && refusal === null && now && now.clip !== clip) refusal = 'gone';
       const place = sim.world.places[sim.world.common.place];
       // L'état des briques du meuble, modifiable: créé s'il manquait (meuble sans mémoire).
       const states = place === undefined ? {} : (place.objects[id] ??= {});
@@ -141,6 +151,10 @@ function begin(
   if (Math.hypot(dx, dy) > 1e-6) actor.body.facing = Math.atan2(dy, dx);
   if (action === 'service') {
     useService(sim, player, id);
+    return;
+  }
+  if (action === 'archive') {
+    takeDesk(sim, player, id);
     return;
   }
   const spec = gestureOf(sim, player, kind, id, action);

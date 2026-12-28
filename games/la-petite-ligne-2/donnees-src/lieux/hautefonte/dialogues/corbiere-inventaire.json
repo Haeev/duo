@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "id": "corbiere-inventaire",
+  "villager": "corbiere",
+  "priority": 60,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte2.inventaire",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "hautefonte.acte2.corbiere-consigne",
+        "equals": "fait"
+      }
+    }
+  ],
+  "once": "duo",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Excusez-moi. Un pneumatique du neuvième. M. Valcourt veut sa liste pour demain: ce que l'on garde, ce que l'on jette.",
+      "emote": "surprise",
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Il y a mis la cote 17. Le registre des trains de nuit. On ne jette pas celui-là. Mais « on ne jette pas », ce n'est pas un motif.",
+      "emote": null,
+      "next": "n3"
+    },
+    "n3": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Trouvez-m'en un. Dans les papiers. Un vrai, avec une date et un tampon. Pas trop de motifs non plus. Un seul suffira.",
+      "emote": null,
+      "next": "c"
+    },
+    "c": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "voir",
+          "text": "On peut voir la cote 17 ?",
+          "when": [],
+          "effects": [],
+          "next": "n4"
+        },
+        {
+          "id": "comment",
+          "text": "On commence comment ?",
+          "when": [],
+          "effects": [],
+          "next": "n5"
+        }
+      ]
+    },
+    "n4": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Elle est au sous-sol, dans son étui, sous clé. Je... non. Elle est timide. Commencez par ceux qui parlent d'elle.",
+      "emote": null,
+      "next": "n5"
+    },
+    "n5": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "L'un s'assoit ici, au 511. L'autre au 503, au bout du couloir. Le tube pneumatique relie les deux. Il tousse, mais il livre.",
+      "emote": null,
+      "next": "n6"
+    },
+    "n6": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Chacun a ses papiers. Vous ne verrez pas ceux de l'autre: il faudra vous parler. C'est le règlement. C'est aussi le plaisir.",
+      "emote": null,
+      "next": "note"
+    },
+    "note": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.acte2.corbiere-consigne",
+          "value": "fait",
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

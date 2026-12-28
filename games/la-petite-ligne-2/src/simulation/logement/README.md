@@ -4,17 +4,17 @@ Le moteur ne nomme aucun logement: tout vient de `donnees/lieux/<lieu>/logements
 
 | Fichier | Rôle |
 |---|---|
-| `reglages.ts` | pas de grille, seuil des portes, vitesse à deux, paliers de confort, bonus de sommeil |
+| `reglages.ts` | pas de grille, seuil des portes, vitesse à deux, paliers de confort, sieste plus rapide par palier |
 | `pose.ts` | règles de pose pures (aperçu chez chacun, décision chez l'hôte): zone, pièce restaurée, fonction débloquée, couche, surface, appui et voisinage de la famille, nombre par pièce, porte, passage libre. `placementVerdict` rend la raison et le meuble qui gêne. `housingPart`: le morceau du logement autour d'un point (rez-de-chaussée, étage, cave, jardin) |
 | `familles.ts` | familles de pose (`donnees-src/pose/familles.json`, validées au chargement) et règle résolue d'une fiche (`donnees/pose-regles.ts`, la même que le contrôle de cohérence de l'Atelier) |
 | `chantier.ts` | brique `worksite` (l'objet du chantier d'une pièce), lectures pures de l'étape en cours et de son refus, portée de la pièce ou de son chantier |
 | `etat.ts` | création, confort, palier, logement d'un point |
-| `index.ts` | le système: intentions `housing_supply`, `housing_pay`, `housing_work`, `furniture_stow`, `deco_*`; travail par pas; bonus de sommeil à l'aube |
+| `index.ts` | le système: intentions `housing_supply`, `housing_pay`, `housing_work`, `furniture_stow`, `deco_*`; travail par pas; bonus de sieste; limite de meubles du lieu (`PLACED_MAX`, refus `deco-house-full`) |
 | `valider.ts` | contrôles entre fichiers (objets, meubles, pièces, chantiers, objets meubles et leur fiche) |
 
 Restauration: une étape demande ses matériaux (apportés par l'un ou l'autre, en plusieurs fois), son prix (coffre commun, puis la bourse de qui paie), son travail (plus vite à deux, bouger l'arrête) et ses conditions d'histoire. La dernière étape restaure la pièce et retient le fait `<lieu>.<logement>.<pièce>`. Une pièce `absent` est un agrandissement (nouvelle pièce, étage); un appartement n'a que des pièces `restored`.
 
-Confort: pièces restaurées et meubles posés par les joueurs (les copies d'un même meuble au-delà de deux comptent pour moitié). Chaque palier atteint retient `<lieu>.<logement>.confort-<n>` (condition `remembered` des quêtes), jamais retiré. Au réveil dans un lit du logement: sommeil plus `palier x sleepBonusPerLevel`.
+Confort: pièces restaurées et meubles posés par les joueurs (les copies d'un même meuble au-delà de deux comptent pour moitié). Chaque palier atteint retient `<lieu>.<logement>.confort-<n>` (condition `remembered` des quêtes), jamais retiré. À la sieste dans un lit du logement: `palier x napBonusPerLevel` points de sommeil par minute en plus (6 à 10 en tout, plage du cahier 4.4); le réveil d'une nuit sautée ne change pas, il est déjà plein.
 
 Mode déco à deux: le meuble en main (`held`) est le verrou; sa position part dans la tranche « lieu », l'autre voit le geste. Ce qui est posé sur une surface la suit quand on la déplace; une table chargée, un coffre plein, une chaise occupée ne se rangent pas. Une coupure (pause, liaison perdue, départ d'un joueur) rend le meuble tenu à sa place, ou à l'inventaire s'il en sortait.
 

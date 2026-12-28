@@ -191,12 +191,29 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
 
   // ---- chemins
   const chemins = FICHIERS.chemins.chemin;
-  for (const [id, n] of Object.entries(src.chemins.noeuds)) zone(n.zone, chemins, `nœud « ${id} »`);
+  for (const [id, n] of Object.entries(src.chemins.noeuds)) {
+    zone(n.zone, chemins, `nœud « ${id} »`);
+    // Les contrôles d'accès lisent la case du nœud: hors de la carte, il n'en a pas.
+    if (n.x < 0 || n.x >= largeur || n.y < 0 || n.y >= hauteur)
+      dire(
+        `${chemins}: nœud « ${id} » hors de la carte (${fr(n.x)}; ${fr(n.y)}) pour ${largeur} x ${hauteur} m`,
+      );
+  }
   for (const a of src.chemins.aretes) {
     noeud(a.a, chemins, 'arête');
     noeud(a.b, chemins, 'arête');
     if (a.verrou !== null && !verrous.has(a.verrou))
       dire(`${chemins}: arête ${a.a} - ${a.b}: verrou inconnu « ${a.verrou} »`);
+  }
+  const liaisons = src.chemins.liaisons ?? [];
+  for (const id of doublons(liaisons.map((l) => l.id)))
+    dire(`${chemins}: identifiant en double « ${id} » (liaisons)`);
+  for (const l of liaisons) {
+    noeud(l.a, chemins, `liaison « ${l.id} »`);
+    noeud(l.b, chemins, `liaison « ${l.id} »`);
+    if (l.a === l.b) dire(`${chemins}: liaison « ${l.id} »: ses deux bouts sont le même nœud`);
+    if (l.verrou !== null && !verrous.has(l.verrou))
+      dire(`${chemins}: liaison « ${l.id} »: verrou inconnu « ${l.verrou} »`);
   }
   for (const [id, verrou] of Object.entries(src.chemins.verrous)) {
     if (verrou.modele === null && verrou.sous === undefined)

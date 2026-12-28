@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "traverses-empilees",
+  "name": "Traverses empilées",
+  "model": "sleeper-stack",
+  "size": {
+    "w": 3,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "gare",
+  "pourquoi": "Les traverses neuves que la Compagnie n'a jamais posées à Aubrune. Même modèle qu'à Hautefonte, dont la fiche ne se charge que là-bas.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

@@ -4,18 +4,17 @@
  * construit depuis ses données (ADR 0018). Le moteur ne nomme aucun contenu: tout vient des
  * données et des réglages.
  */
+import type { Mesh } from 'three';
 import {
   ACESFilmicToneMapping,
   AgXToneMapping,
   Color,
   Fog,
   type Material,
-  Mesh,
   MeshStandardMaterial,
   NeutralToneMapping,
   OrthographicCamera,
   PCFShadowMap,
-  PlaneGeometry,
   SRGBColorSpace,
   Scene,
   type ToneMapping,
@@ -61,10 +60,7 @@ import {
   inkSupported,
   type InkFrame,
   type InkLights,
-  inkTag,
-  KIND,
   type Lamp,
-  LAYER,
   type RenderStyle,
 } from './encre/index';
 import { type LampHost, placeLights } from './encre/lumieres';
@@ -95,6 +91,7 @@ import { type ModelSource, PlaceScene } from './lieu/lieu';
 import { ChimneySmoke, smokeSources } from './lieu/fumees';
 import { ShopSlateLayer } from './lieu/ardoises-dessin';
 import { buildingStates, mapSignature, mapStates } from './lieu/presents';
+import { outdoorExits, type Spot } from './lieu/sorties';
 import { openGroundLocks } from './lieu/verrous';
 import { LockTransitions } from './lieu/verrous-transition';
 import {
@@ -121,6 +118,7 @@ import { type DisplaySurface, renderPixelSize, usefulResolutionSteps } from './q
 import { closedViewWidth, floorExtent } from './cadrage';
 import { occlusionSubject } from './occultation';
 import { RENDER_SETTINGS } from './reglages';
+import { createTable } from './table';
 import { TRIP_SETTINGS } from './voyage/reglages';
 import { TripScene } from './voyage/scene';
 import { withClients } from './service/clients';
@@ -627,6 +625,8 @@ class Engine implements GameRenderer {
   private spaces: Spaces | null = null;
   /** Espace dessiné: la pièce du joueur local, `null` dehors; `undefined`: pas encore posé. */
   private room: string | null | undefined = undefined;
+  /** Portes du dehors où mène la pièce affichée: les tuiles s'y construisent d'avance. */
+  private exits: readonly Spot[] = [];
   private bounds: MapBounds = { width: 1, height: 1 };
   /** Fondu des passages de porte: le joueur local déplacé d'un coup. */
   private readonly passage = new PassageFade();
@@ -703,15 +703,7 @@ class Engine implements GameRenderer {
     // Brume toujours présente (un seul jeu de programmes), sans effet hors des grands lieux.
     this.scene.fog = this.fog;
 
-    const half = RENDER_SETTINGS.ground.tableHalfSize;
-    const tableGeometry = new PlaneGeometry(half * 2, half * 2).rotateX(-Math.PI / 2);
-    // En encre, la table prolonge le sol du lieu (même carte du sol, même herbe).
-    if (this.ink !== null) inkTag(tableGeometry, { layer: LAYER.grass, kind: KIND.ground });
-    this.table = new Mesh(tableGeometry, this.tableMaterial);
-    // En encre la table est le sol hors des tuiles (plancher des pièces compris): à fleur du sol.
-    this.table.position.y =
-      this.ink === null ? -RENDER_SETTINGS.ground.thickness : -INK_SETTINGS.ground.tableDrop;
-    this.table.receiveShadow = true;
+    this.table = createTable(this.tableMaterial, this.ink !== null);
     this.scene.add(this.table);
 
     this.daylight = new Daylight(this.scene);
@@ -843,6 +835,10 @@ class Engine implements GameRenderer {
     this.characters.update({ dt, world: cast.world, place: cast.place, cameraYaw: pose.yaw });
     this.poseCamera(pose);
     this.trip.fade(dt, frame.players, this.toCamera);
+    // Le bourg se construit derrière, autour du quai où l'on descendra: rien ne fige à l'arrivée.
+    const landing = world.players[this.options.view.localIndex() ?? 0].body;
+    this.prepareOutside([landing]);
+    this.place?.regroup();
     this.highlight.update(dt, null, this.resolveAim);
     this.daylight.update(world.minutes, pose.x, pose.y, viewRadius(pose, this.aspect));
     this.background.copy(this.daylight.tableColor);
@@ -853,6 +849,11 @@ class Engine implements GameRenderer {
     this.draw(dt, world, pose.x, pose.y, viewRadius(pose, this.aspect), this.tripLights);
     this.measure(dt);
     return true;
+  }
+
+  /** Construit d'avance, un peu par image, les tuiles de la première image dehors. */
+  private prepareOutside(spots: readonly Spot[]): void {
+    if (spots.length > 0) this.tiled?.prepare(spots, viewRadius(this.rig.pose(), this.aspect));
   }
 
   /** Arrivée: le train disparaît, le lieu revient, les personnages se posent au quai d'arrivée. */
@@ -880,6 +881,11 @@ class Engine implements GameRenderer {
   private showSpace(room: string | null, place: PlaceScene): void {
     this.room = room;
     this.bounds = this.spaces?.bounds(room) ?? place.description;
+    const map = this.options.view.content.places[place.description.id]?.map;
+    this.exits =
+      room === null || this.spaces === null || map === undefined
+        ? []
+        : outdoorExits(map, this.spaces, room);
     place.showWhere(this.spaces === null ? null : this.volumeShown);
     this.tiled?.showRoom(room);
     this.refreshLights(place);
@@ -1089,6 +1095,7 @@ class Engine implements GameRenderer {
     );
     this.spaces = null;
     this.room = undefined;
+    this.exits = [];
     this.forgetPassage();
     this.ink?.setGround(null, 1, 1);
     this.ink?.setShelterRoots([]);
@@ -1141,6 +1148,7 @@ class Engine implements GameRenderer {
           ? { ...HARVEST_LOOK, semis: { ...HARVEST_LOOK.semis, minPitchDeg: null } }
           : HARVEST_LOOK,
       );
+      this.tiled.eye.camera = this.camera;
       this.scene.add(this.tiled.root);
     }
     this.place = new PlaceScene(
@@ -1159,6 +1167,10 @@ class Engine implements GameRenderer {
       this.tiled === null ? null : this.waterAt,
     );
     this.scene.add(this.place.root);
+    if (this.ink !== null && this.tiled !== null) {
+      const { spaces } = this;
+      this.place.groupFixed(this.tiled.eye, (v) => spaces?.shows(null, v.x, v.y) ?? true);
+    }
     if (this.ink !== null) {
       const slates = new ShopSlateLayer(content, id, this.ink.uniforms);
       this.slates = slates.size > 0 ? slates : null;
@@ -1522,6 +1534,7 @@ class Engine implements GameRenderer {
       subject.z = feet.y;
     }
     place.applyOcclusion(place.occlusion.update(dt, subjects, this.toCamera));
+    place.regroup();
     const radius = imposed?.reach ?? viewRadius(pose, this.aspect);
     this.held.x = pose.x;
     this.held.y = pose.y;
@@ -1532,6 +1545,7 @@ class Engine implements GameRenderer {
       this.tiled?.viewRoom(this.toCamera);
       if (this.tiled !== null) place.cutDoors(this.toCamera, ROOM_SETTINGS.frontDot);
       this.lightRoom(room, world, placeContent);
+      this.prepareOutside(this.exits);
     } else {
       this.tiled?.update(
         dt,

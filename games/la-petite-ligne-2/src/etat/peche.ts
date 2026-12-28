@@ -12,8 +12,11 @@ import {
   TickSchema,
 } from '../donnees/schemas/communs';
 
-/** `<vague>-<rang>`; `<vague>-u<rang>` pour l'ombre d'une prise unique. */
-const ShadowIdSchema = v.pipe(v.string(), v.regex(/^\d{1,9}-u?\d$/));
+/**
+ * `<vague>-<coin>-<rang>`; `<vague>-u<rang>` pour l'ombre d'une prise unique. Sans le coin: une
+ * partie de la 0.24.0 ou d'avant, toujours lue (ces ombres s'oublient à la vague suivante).
+ */
+const ShadowIdSchema = v.pipe(v.string(), v.regex(/^\d{1,9}-(?:[a-z][a-z0-9-]{0,39}-)?u?\d$/));
 
 /**
  * Pêche à deux (prise unique `crew: "pair"`), tenue par l'hôte: l'un à la canne (le joueur de la
@@ -77,7 +80,7 @@ export type FishingLine = v.InferOutput<typeof FishingLineSchema>;
 
 export const FishingPlaceStateSchema = v.strictObject({
   seed: v.pipe(IntSchema, v.minValue(0)),
-  /** Ombres parties (prises ou effrayées) de la vague en cours, `<vague>-<rang>`. */
+  /** Ombres parties (prises ou effrayées) de la vague en cours, dans tous les coins du lieu. */
   taken: v.pipe(v.array(ShadowIdSchema), v.maxLength(64)),
   lines: v.tuple([v.nullable(FishingLineSchema), v.nullable(FishingLineSchema)]),
 });

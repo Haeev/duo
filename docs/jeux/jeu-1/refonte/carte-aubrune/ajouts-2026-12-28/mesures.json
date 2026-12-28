@@ -1,0 +1,276 @@
+{
+ "cadre": [
+  18.0,
+  13.2
+ ],
+ "secteurs": {
+  "voie": {
+   "avant": {
+    "praticable": 1389,
+    "vide_total": 799,
+    "plus_grand_vide": 753,
+    "ou": [
+     68,
+     94
+    ],
+    "suivants": [
+     [
+      40,
+      22,
+      99
+     ],
+     [
+      6,
+      21,
+      89
+     ]
+    ]
+   },
+   "apres": {
+    "praticable": 1346,
+    "vide_total": 201,
+    "plus_grand_vide": 78,
+    "ou": [
+     83,
+     101
+    ],
+    "suivants": [
+     [
+      55,
+      43,
+      91
+     ],
+     [
+      40,
+      22,
+      99
+     ],
+     [
+      20,
+      63,
+      102
+     ]
+    ]
+   },
+   "construit": {
+    "praticable": 1349,
+    "vide_total": 221,
+    "plus_grand_vide": 73,
+    "ou": [
+     83,
+     101
+    ],
+    "suivants": [
+     [
+      55,
+      43,
+      91
+     ],
+     [
+      40,
+      22,
+      99
+     ],
+     [
+      25,
+      60,
+      86
+     ]
+    ]
+   }
+  },
+  "cimetiere": {
+   "avant": {
+    "praticable": 645,
+    "vide_total": 384,
+    "plus_grand_vide": 384,
+    "ou": [
+     287,
+     71
+    ],
+    "suivants": []
+   },
+   "apres": {
+    "praticable": 517,
+    "vide_total": 8,
+    "plus_grand_vide": 7,
+    "ou": [
+     294,
+     60
+    ],
+    "suivants": [
+     [
+      1,
+      295,
+      63
+     ]
+    ]
+   },
+   "construit": {
+    "praticable": 546,
+    "vide_total": 3,
+    "plus_grand_vide": 3,
+    "ou": [
+     295,
+     60
+    ],
+    "suivants": []
+   }
+  },
+  "ligne-morte": {
+   "avant": {
+    "praticable": 3339,
+    "vide_total": 2911,
+    "plus_grand_vide": 2899,
+    "ou": [
+     342,
+     77
+    ],
+    "suivants": [
+     [
+      11,
+      315,
+      100
+     ],
+     [
+      1,
+      310,
+      100
+     ]
+    ]
+   },
+   "apres": {
+    "praticable": 1775,
+    "vide_total": 121,
+    "plus_grand_vide": 50,
+    "ou": [
+     369,
+     60
+    ],
+    "suivants": [
+     [
+      26,
+      323,
+      98
+     ],
+     [
+      14,
+      337,
+      75
+     ],
+     [
+      11,
+      315,
+      100
+     ]
+    ]
+   }
+  },
+  "tunnel": {
+   "avant": {
+    "praticable": 384,
+    "vide_total": 160,
+    "plus_grand_vide": 160,
+    "ou": [
+     364,
+     25
+    ],
+    "suivants": []
+   },
+   "apres": {
+    "praticable": 44,
+    "vide_total": 0,
+    "plus_grand_vide": 0,
+    "ou": null,
+    "suivants": []
+   }
+  },
+  "ferme-ouest": {
+   "avant": {
+    "praticable": 3729,
+    "vide_total": 2321,
+    "plus_grand_vide": 2321,
+    "ou": [
+     155,
+     178
+    ],
+    "suivants": []
+   },
+   "apres": {
+    "praticable": 2810,
+    "vide_total": 340,
+    "plus_grand_vide": 132,
+    "ou": [
+     172,
+     153
+    ],
+    "suivants": [
+     [
+      56,
+      171,
+      181
+     ],
+     [
+      55,
+      153,
+      192
+     ],
+     [
+      55,
+      133,
+      175
+     ]
+    ]
+   }
+  },
+  "ferme-est": {
+   "avant": {
+    "praticable": 8722,
+    "vide_total": 5897,
+    "plus_grand_vide": 5896,
+    "ou": [
+     273,
+     180
+    ],
+    "suivants": [
+     [
+      1,
+      223,
+      166
+     ]
+    ]
+   },
+   "apres": {
+    "praticable": 6039,
+    "vide_total": 862,
+    "plus_grand_vide": 209,
+    "ou": [
+     311,
+     159
+    ],
+    "suivants": [
+     [
+      153,
+      260,
+      157
+     ],
+     [
+      125,
+      242,
+      189
+     ],
+     [
+      105,
+      261,
+      181
+     ]
+    ]
+   }
+  }
+ },
+ "points_coupes": [
+  "tu1",
+  "tu2",
+  "tu3"
+ ]
+}

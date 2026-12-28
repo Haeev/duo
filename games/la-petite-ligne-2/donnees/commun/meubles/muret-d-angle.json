@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "muret-d-angle",
+  "name": "Muret de pierre, angle",
+  "model": "stone-wall-corner",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Angle de deux pans de mur bas (cimetière d'Aubrune): il ferme le coin.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

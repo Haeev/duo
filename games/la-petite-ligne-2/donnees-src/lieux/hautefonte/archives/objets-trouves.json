@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "type": "piece",
+  "id": "objets-trouves",
+  "title": "Objets trouvés",
+  "look": "notebook",
+  "from": "Bureau des objets trouvés",
+  "date": "Hiver 1987",
+  "lines": [
+    "Parapluie noir, étiquette n° {parapluie}. Jamais réclamé.",
+    "Un gant de mécanicien, ramassé {gant}.",
+    "Une paire de {pantoufles}, sur le quai, encore tièdes.",
+    "Un chat. Le chat est reparti avec un voyageur.",
+    "Tenu par {commis}, qui a tout rangé et rien rendu."
+  ],
+  "fields": [
+    {
+      "id": "parapluie",
+      "kind": "number",
+      "text": "512",
+      "value": "512",
+      "zoom": null
+    },
+    {
+      "id": "gant",
+      "kind": "address",
+      "text": "voie 9 bis",
+      "value": "voie-9-bis",
+      "zoom": null
+    },
+    {
+      "id": "pantoufles",
+      "kind": "mention",
+      "text": "pantoufles à carreaux",
+      "value": "pantoufles-a-carreaux",
+      "zoom": null
+    },
+    {
+      "id": "commis",
+      "kind": "name",
+      "text": "Lucette Patère",
+      "value": "lucette-patere",
+      "zoom": null
+    }
+  ],
+  "stamp": null,
+  "note": "Le chat avait un titre de transport. Je n'invente rien.",
+  "onSite": false,
+  "misleading": false
+}

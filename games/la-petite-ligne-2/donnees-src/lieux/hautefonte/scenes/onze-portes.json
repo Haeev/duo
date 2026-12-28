@@ -37,7 +37,7 @@
     {
       "do": "say",
       "who": "narrator",
-      "text": "Tu comptes les portes, du doigt: 501, 502... jusqu'au bout du couloir. Dis ton compte à ta moitié.",
+      "text": "Aux portes, un doigt compte: 501, 502... jusqu'au bout du couloir. Le compte se dit à l'autre.",
       "emote": null,
       "sound": null,
       "to": "a",
@@ -46,7 +46,7 @@
     {
       "do": "say",
       "who": "narrator",
-      "text": "Un plan mural montre l'étage, bureau par bureau. Le dernier carré porte un numéro: dis-le à ta moitié.",
+      "text": "Un plan mural montre l'étage, bureau par bureau. Le dernier carré porte un numéro. Il se dit à l'autre.",
       "emote": null,
       "sound": null,
       "to": "b",

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "panneau-de-gare",
+  "name": "Panneau de gare",
+  "model": "platform-sign",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "gare",
+  "pourquoi": "La plaque du nom de la halte, au dos du quai: elle ne se manœuvre pas, on ne part que du poteau de quai (brique « travel »).",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}
