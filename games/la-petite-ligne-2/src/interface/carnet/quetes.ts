@@ -100,6 +100,9 @@ interface QuestGroup {
   readonly finished: boolean;
 }
 
+/** Une suite qu'on peut suivre: ni finie, ni celle d'une fête passée qui attend la prochaine. */
+const followable = (line: QuestLineRead): boolean => !line.finished && line.resting !== true;
+
 function groupQuests(lines: readonly QuestLineRead[]): QuestGroup[] {
   const groups: QuestLineRead[][] = [];
   const bySaga = new Map<string, QuestLineRead[]>();
@@ -128,7 +131,7 @@ function groupQuests(lines: readonly QuestLineRead[]): QuestGroup[] {
 function card(group: QuestGroup, followed: string | null): QuestCardModel {
   const { lead } = group;
   const saga = lead.saga;
-  const isFollowed = group.lines.some((l) => l.id === followed && !l.finished);
+  const isFollowed = group.lines.some((l) => l.id === followed && followable(l));
   if (saga === undefined || group.lines.length === 0)
     return {
       id: lead.id,
@@ -150,7 +153,7 @@ function card(group: QuestGroup, followed: string | null): QuestCardModel {
     open: l === lead && !l.finished,
     step: l.step,
     pearls: l.chapters.map((c) => c.state),
-    followed: l.id === followed && !l.finished,
+    followed: l.id === followed && followable(l),
     together: l.together && !l.finished,
   }));
   return {
@@ -169,16 +172,18 @@ function card(group: QuestGroup, followed: string | null): QuestCardModel {
 
 /**
  * Les cartes dans l'ordre d'affichage: la principale (une histoire réunit ses actes en une carte),
- * puis les autres, en cours avant finies.
+ * puis les autres: en cours, puis celles d'une fête passée, puis finies.
  */
 function orderGroups(lines: readonly QuestLineRead[]): QuestGroup[] {
   const groups = groupQuests(lines);
   const mains = groups.filter((g) => g.lead.kind === 'main');
   const main = mains.find((g) => !g.finished) ?? mains[0];
   const rest = groups.filter((g) => g !== main);
-  const active = rest.filter((g) => !g.finished);
+  const active = rest.filter((g) => followable(g.lead));
+  const resting = rest.filter((g) => !g.finished && !followable(g.lead));
   const done = rest.filter((g) => g.finished);
-  return main === undefined ? [...active, ...done] : [main, ...active, ...done];
+  const others = [...active, ...resting, ...done];
+  return main === undefined ? others : [main, ...others];
 }
 
 /** Les suites à plat, dans l'ordre d'affichage (les actes d'une histoire se suivent, du premier au dernier). */
@@ -193,8 +198,8 @@ export function defaultQuest(
 ): string | null {
   const ordered = orderQuests(lines);
   return (
-    ordered.find((l) => l.id === followed && !l.finished)?.id ??
-    ordered.find((l) => !l.finished)?.id ??
+    ordered.find((l) => l.id === followed && followable(l))?.id ??
+    ordered.find(followable)?.id ??
     ordered[0]?.id ??
     null
   );
@@ -242,8 +247,8 @@ export function questsModel(
             step: line.finished ? T.doneStep : line.step,
             finished: line.finished,
             together: line.together,
-            followed: line.id === followed && !line.finished,
-            canFollow: !line.finished,
+            followed: line.id === followed && followable(line),
+            canFollow: followable(line),
             hasTarget: line.target !== null,
             saga: line.saga === undefined ? null : { title: line.saga.title, act: line.saga.act },
             ...(line.checklist === undefined ? {} : { checklist: line.checklist }),
@@ -288,7 +293,7 @@ export function toggleFollow(
   id: string,
 ): string | null {
   const line = lines.find((l) => l.id === id);
-  if (line === undefined || line.finished) return followed;
+  if (line === undefined || !followable(line)) return followed;
   return followed === id ? null : id;
 }
 

@@ -96,11 +96,6 @@
               "type": "decision_is",
               "decision": "lumignon-des-gardes",
               "state": "agreed"
-            },
-            {
-              "type": "talked",
-              "dialogue": "marthe-pour-qui",
-              "node": "fin"
             }
           ],
           "decision": {
