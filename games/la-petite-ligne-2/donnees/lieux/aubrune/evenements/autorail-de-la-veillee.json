@@ -27,7 +27,7 @@
     "tune": null
   },
   "train": {
-    "pourquoi": "La nuit de la scène « L'autorail crème » (acte 3), l'autorail se montre pour de vrai, à l'heure: la scène écrit elle-même ses faits, l'événement n'amène que la rame.",
+    "pourquoi": "La nuit de la scène « L'autorail crème » (acte 3), l'autorail se montre pour de vrai. C'est la scène qui l'appelle, une fois la barrière baissée et la lanterne levée: il n'arrive jamais avant ses gardes, et ne repart qu'après le dernier mot du Contrôleur.",
     "consist": [
       {
         "model": "railcar",
@@ -44,12 +44,13 @@
       "shift": 0
     },
     "arrival": {
-      "minutes": 8,
+      "minutes": 4,
       "distance": 100
     },
     "departure": {
       "minutes": 8,
       "distance": 100
     }
-  }
+  },
+  "called": true
 }

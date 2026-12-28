@@ -43,6 +43,7 @@ export function minutesSinceDawn(content: Content, minutes: number): number {
 
 /** L'événement a lieu ce jour-là (date ou règle, durée comprise), sans regarder ses conditions. */
 export function occursOn(content: Content, event: CalendarEventDef, day: number): boolean {
+  if (event.called === true) return false;
   for (let back = 0; back < event.days && day - back >= 1; back++) {
     const date = calendarOf(content, day - back);
     const when = event.when;

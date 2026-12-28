@@ -3,11 +3,19 @@
  * (`common.story.scene`) part chez l'invité, qui l'affiche en même temps. Rien n'est figé: les
  * joueurs gardent la main, une réplique ne retient jamais plus que `maxLineSeconds`, et une
  * reconnexion reprend au temps en cours (il est dans l'état et dans la sauvegarde). Une scène
- * quittée (changement de lieu) est abandonnée sans être comptée vue: son déclencheur la rejouera.
+ * quittée (changement de lieu) est abandonnée sans être comptée vue si son déclencheur peut la
+ * rejouer; sinon elle attend le retour. Une scène qui attend une venue cède la place (`attente.ts`).
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
-import type { BeatDef, GestureDef, SceneDef, SceneRun } from '../../donnees/schemas/scene';
+import type {
+  BeatDef,
+  GestureDef,
+  GestureRun,
+  SceneDef,
+  SceneRun,
+} from '../../donnees/schemas/scene';
 import { stepOut } from '../habitants/rentrer';
+import { isOffstage } from '../../etat/habitants';
 import { doorChain } from '../lieux/traversee';
 import { bodyCollides } from '../noyau/grille';
 import { placeBlockers } from '../noyau/obstacles';
@@ -20,32 +28,23 @@ import { applyStepEffects, type StoryHooks } from '../quetes/effets';
 import { sceneKey, sceneSeenOn, storyOf } from '../quetes/faits';
 import { STORY } from '../quetes/reglages';
 import type { Spot } from '../voyage/arrivee';
-import { SCENE_STAGING } from './reglages';
+import {
+  atGesture,
+  canYield,
+  choicePart,
+  inWindow,
+  missedItsHour,
+  notePresence,
+  peopleThere,
+  returningScene,
+} from './attente';
+import { SCENE_STAGING, SCENE_WAITING } from './reglages';
+import { mendTrains } from './reprise';
+import { audienceOf, playerOfRole } from './roles';
+import { callTrain, releaseTrain, stepCalledTrain, trainIsStopped } from './trains';
 
 /** Au-delà, une suite de temps instantanés est une faute de données: on reprend au pas suivant. */
 const MAX_INSTANT_BEATS = 64;
-
-function other(player: PlayerIndex): PlayerIndex {
-  return player === 0 ? 1 : 0;
-}
-
-/** Ce qu'il faut d'une scène en cours pour savoir qui tient quel rôle. */
-export interface RoleHolder {
-  readonly roleA: PlayerIndex;
-}
-
-/** Le joueur qui tient un rôle, `null`: l'un ou l'autre. */
-export function playerOfRole(run: RoleHolder, role: 'a' | 'b' | 'any'): PlayerIndex | null {
-  if (role === 'any') return null;
-  return role === 'a' ? run.roleA : other(run.roleA);
-}
-
-/** Joueurs à qui s'adresse une réplique. */
-export function audienceOf(run: RoleHolder, to: 'both' | 'a' | 'b'): readonly PlayerIndex[] {
-  if (to === 'both') return [0, 1];
-  const p = playerOfRole(run, to);
-  return p === null ? [0, 1] : [p];
-}
 
 function sceneDef(sim: SimContext, run: SceneRun): SceneDef | null {
   return sim.content.places[run.place]?.scenes[run.id] ?? null;
@@ -70,6 +69,57 @@ function start(sim: SimContext, scene: SceneDef, by: PlayerIndex, hooks: StoryHo
   runBeats(sim, hooks);
 }
 
+/** Range la scène en cours, à son temps; `false`: plus de place, elle reste. */
+function suspend(sim: SimContext, run: SceneRun): boolean {
+  const story = storyOf(sim.world);
+  const paused = story.paused ?? [];
+  if (paused.length >= SCENE_WAITING.max) return false;
+  // Un geste en cours repart de zéro: ses pas de début ne valent plus rien au retour.
+  delete run.gestures;
+  run.camera = null;
+  story.paused = [...paused, run];
+  story.scene = null;
+  sim.touch('common');
+  return true;
+}
+
+/** Reprend une scène rangée; celle qui se joue, s'il y en a une, prend sa place dans l'attente. */
+function resume(sim: SimContext, index: number): void {
+  const story = storyOf(sim.world);
+  const run = story.paused?.[index];
+  if (run === undefined) return;
+  forget(sim, index);
+  if (story.scene !== null && !suspend(sim, story.scene)) return;
+  run.since = sim.world.tick;
+  story.scene = run;
+  sim.touch('common');
+}
+
+/** Retire une scène rangée; la liste vide s'efface de l'état. */
+function forget(sim: SimContext, index: number): void {
+  const story = storyOf(sim.world);
+  const left = (story.paused ?? []).filter((_, i) => i !== index);
+  if (left.length === 0) delete story.paused;
+  else story.paused = left;
+  sim.touch('common');
+}
+
+/** La place est-elle libre pour une autre scène (vide, ou tenue par une scène qui peut céder) ? */
+function stageFree(sim: SimContext): boolean {
+  const run = sim.world.common.story?.scene ?? null;
+  if (run === null) return true;
+  const def = sceneDef(sim, run);
+  return def !== null && canYield(sim, def, run);
+}
+
+/** Lance la scène; celle qui attendait sur la place se range. */
+function takeStage(sim: SimContext, def: SceneDef, by: PlayerIndex, hooks: StoryHooks): boolean {
+  const run = storyOf(sim.world).scene;
+  if (run !== null && !suspend(sim, run)) return false;
+  start(sim, def, by, hooks);
+  return true;
+}
+
 /** Lance une scène du lieu, ou la met en file si une autre se joue. */
 export function queueScene(
   sim: SimContext,
@@ -81,22 +131,31 @@ export function queueScene(
   if (def === undefined) return false;
   const story = storyOf(sim.world);
   if (story.scene?.id === scene || story.queue.includes(scene)) return false;
-  if (story.scene === null && (!def.together || playersTogether(sim.world))) {
-    start(sim, def, by, hooks);
+  const place = sim.world.common.place;
+  if (story.paused?.some((run) => run.id === scene && run.place === place) === true) return false;
+  if (
+    (!def.together || playersTogether(sim.world)) &&
+    stageFree(sim) &&
+    takeStage(sim, def, by, hooks)
+  )
     return true;
-  }
   if (story.queue.length >= 4) return false;
   story.queue.push(scene);
   sim.touch('common');
   return true;
 }
 
-function finish(sim: SimContext, run: SceneRun, completed: boolean): void {
+function finish(sim: SimContext, run: SceneRun, completed: boolean, missed = false): void {
   const story = storyOf(sim.world);
   story.scene = null;
   sim.touch('common');
   if (completed) remember(sim, sceneKey(run.place, run.id), sim.world.common.day, 'duo');
-  sim.emit({ type: 'scene_ended', scene: run.id, completed });
+  sim.emit({
+    type: 'scene_ended',
+    scene: run.id,
+    completed,
+    ...(missed ? { missed: true as const } : {}),
+  });
 }
 
 function nextBeat(sim: SimContext, run: SceneRun): void {
@@ -114,39 +173,65 @@ function nextBeat(sim: SimContext, run: SceneRun): void {
  * Où s'arrête un acteur envoyé vers `point`: au point même s'il est loin des joueurs; sinon en
  * face d'eux, à distance de conversation de leur milieu, sur une place libre (ni mur, ni meuble,
  * ni joueur à moins de `playerClearance`). La règle vaut pour tout point et toute scène: un acteur
- * ne se pose jamais sur les joueurs.
+ * ne se pose jamais sur les joueurs, ni sur un autre habitant arrêté là (`who`: l'acteur lui-même).
  */
 export function stageSpot(
   sim: SimContext,
   run: SceneRun,
   point: Spot,
+  who?: string,
 ): Spot & { facing: number | null } {
   const [a, b] = sim.world.players.map((p) => p.body);
   if (a === undefined || b === undefined) return { ...point, facing: null };
-  const { talkDistance, playerClearance, bodyRadius, steps } = SCENE_STAGING;
+  const { talkDistance, playerClearance, actorClearance, bodyRadius, steps } = SCENE_STAGING;
   const near = (x: number, y: number, d: number): boolean =>
     Math.hypot(a.x - x, a.y - y) < d || Math.hypot(b.x - x, b.y - y) < d;
-  if (!near(point.x, point.y, talkDistance)) return { ...point, facing: null };
-  const mx = (a.x + b.x) / 2;
-  const my = (a.y + b.y) / 2;
-  // En face: dans le sens où regardent les joueurs; à défaut, du côté d'où vient le point.
-  const fx = Math.cos(a.facing) + Math.cos(b.facing);
-  const fy = Math.sin(a.facing) + Math.sin(b.facing);
-  const first =
-    Math.hypot(fx, fy) > 0.5 ? Math.atan2(fy, fx) : Math.atan2(point.y - my, point.x - mx);
   const content = sim.content.places[run.place];
   const state = sim.world.places[run.place];
+  const taken = (x: number, y: number): boolean =>
+    who !== undefined &&
+    Object.entries(state?.villagers ?? {}).some(
+      ([id, v]) =>
+        id !== who &&
+        !isOffstage(v.life?.presence) &&
+        v.life?.pose !== 'walk' &&
+        Math.hypot(v.body.x - x, v.body.y - y) < actorClearance,
+    );
   const blockers =
     content === undefined || state === undefined
       ? null
       : placeBlockers(sim.content, content, state, sim.world);
+  if (!near(point.x, point.y, talkDistance)) {
+    if (!taken(point.x, point.y)) return { ...point, facing: null };
+    // Un autre acteur y est déjà: juste à côté, sur la première place libre.
+    for (let k = 0; k < steps; k++) {
+      const angle = (2 * Math.PI * k) / steps;
+      const x = point.x + Math.cos(angle) * actorClearance * 1.2;
+      const y = point.y + Math.sin(angle) * actorClearance * 1.2;
+      if (near(x, y, playerClearance) || taken(x, y)) continue;
+      if (blockers !== null && bodyCollides(blockers, x, y, bodyRadius)) continue;
+      return { x, y, facing: null };
+    }
+    return { ...point, facing: null };
+  }
+  // Côte à côte: en face de leur milieu. Séparés: en face de celui qui est au point, sinon
+  // l'acteur s'arrêterait à mi-chemin de l'un et de l'autre, devant personne.
+  const nearest = gap(a, point) <= gap(b, point) ? a : b;
+  const pair = gap(a, b) <= talkDistance * 2 ? [a, b] : [nearest, nearest];
+  const mx = pair.reduce((sum, p) => sum + p.x, 0) / 2;
+  const my = pair.reduce((sum, p) => sum + p.y, 0) / 2;
+  // En face: dans le sens où regardent les joueurs; à défaut, du côté d'où vient le point.
+  const fx = pair.reduce((sum, p) => sum + Math.cos(p.facing), 0);
+  const fy = pair.reduce((sum, p) => sum + Math.sin(p.facing), 0);
+  const first =
+    Math.hypot(fx, fy) > 0.5 ? Math.atan2(fy, fx) : Math.atan2(point.y - my, point.x - mx);
   for (let k = 0; k < steps; k++) {
     // 0, +1, -1, +2, -2...: au plus près d'en face.
     const turn = (k % 2 === 1 ? 1 : -1) * Math.ceil(k / 2);
     const angle = first + (2 * Math.PI * turn) / steps;
     const x = mx + Math.cos(angle) * talkDistance;
     const y = my + Math.sin(angle) * talkDistance;
-    if (near(x, y, playerClearance)) continue;
+    if (near(x, y, playerClearance) || taken(x, y)) continue;
     if (blockers !== null && bodyCollides(blockers, x, y, bodyRadius)) continue;
     return { x, y, facing: Math.atan2(my - y, mx - x) };
   }
@@ -246,7 +331,7 @@ function walk(sim: SimContext, run: SceneRun, who: string, to: string, elapsed: 
     const life = place.villagers.find((v) => v.id === who)?.life;
     if (stepOut(place, life, villager, villager.life)) sim.touch('place');
   }
-  const point = stageSpot(sim, run, target);
+  const point = stageSpot(sim, run, target, who);
   const body = villager.body;
   // Il n'est pas dans la pièce de la scène (derrière son comptoir, au lit): il en sort par les
   // portes et arrive devant la dernière, puis marche. Sans cela il traverserait la carte en ligne droite.
@@ -295,9 +380,18 @@ function walk(sim: SimContext, run: SceneRun, who: string, to: string, elapsed: 
   return false;
 }
 
+/** Relâchée depuis si peu (un message de l'invité en retard) que le geste tenu continue. */
+function stillHeld(sim: SimContext, g: GestureRun): boolean {
+  if (!g.down) return false;
+  g.offSince ??= sim.world.tick;
+  if ((sim.world.tick - g.offSince) * sim.dt < SCENE_WAITING.releaseGraceSeconds) return true;
+  delete g.offSince;
+  return false;
+}
+
 /**
  * Suit le geste d'une partie (touche d'action tenue, position du joueur) et dit s'il est réussi
- * maintenant. Chaque début, arrêt ou expiration part en événement `scene_gesture`.
+ * maintenant; `here`: ses autres conditions sont réunies (il est au rendez-vous). Chaque début, arrêt ou expiration part en événement `scene_gesture`.
  */
 function followGesture(
   sim: SimContext,
@@ -306,25 +400,31 @@ function followGesture(
   gesture: GestureDef,
   player: PlayerIndex,
   window: number | undefined,
+  here: boolean,
 ): boolean {
   run.gestures ??= [
     { down: false, since: null },
     { down: false, since: null },
   ];
   const g = run.gestures[part === 0 ? 0 : 1];
+  if (gesture.type === 'choose') return g.tried === gesture.answer;
   const tick = sim.world.tick;
   const emit = (state: 'start' | 'stop' | 'expired'): void => {
     sim.touch('common');
     sim.emit({ type: 'scene_gesture', scene: run.id, part, player, state });
   };
   let down: boolean;
-  if (gesture.type === 'stand') {
+  if (!here) {
+    down = false;
+    if (gesture.type === 'press') g.since = null;
+  } else if (gesture.type === 'stand') {
     const at = sim.content.places[run.place]?.map.points[gesture.point];
     const body = sim.world.players[player].body;
     down =
       at !== undefined &&
       Math.hypot(body.x - at.x, body.y - at.y) <= (gesture.radius ?? STORY.reachRadius);
-  } else down = sim.inputs[player].act;
+  } else down = sim.inputs[player].act || (gesture.type === 'hold' && stillHeld(sim, g));
+  if (down && sim.inputs[player].act) delete g.offSince;
   if (down !== g.down) {
     g.down = down;
     // Un appui reste valable après qu'on a lâché la touche; tenir et se tenir s'arrêtent.
@@ -365,7 +465,8 @@ function beatDone(sim: SimContext, run: SceneRun, beat: BeatDef, hooks: StoryHoo
     case 'camera':
       run.camera = {
         focus: beat.focus,
-        until: sim.world.tick + Math.round(beat.seconds / sim.dt),
+        until:
+          sim.world.tick + Math.round((beat.seconds ?? SCENE_STAGING.heldLookSeconds) / sim.dt),
       };
       sim.touch('common');
       return true;
@@ -384,11 +485,19 @@ function beatDone(sim: SimContext, run: SceneRun, beat: BeatDef, hooks: StoryHoo
         const ctx: RuleContext = { world: sim.world, content: sim.content, actor: player };
         // Sans geste, ou acquise hors d'un geste ensemble: la partie ne change plus.
         if (run.parts[i] === true && (part.gesture === undefined || window === undefined)) return;
+        // Les conditions d'abord: hors du rendez-vous, le geste ne compte pas (jauge vide). Un
+        // geste sans lieu se fait là où se joue la scène, pas à l'autre bout du bourg.
+        const placeless =
+          (part.gesture?.type === 'hold' || part.gesture?.type === 'press') &&
+          !part.done.some((c) => c.type === 'reach');
+        const here =
+          evaluateStepAll(ctx, part.done) &&
+          (!placeless || player === null || atGesture(sim, run, part.role, player));
         const ok =
           (part.gesture === undefined ||
             player === null ||
-            followGesture(sim, run, i, part.gesture, player, window)) &&
-          evaluateStepAll(ctx, part.done);
+            followGesture(sim, run, i, part.gesture, player, window, here)) &&
+          here;
         if (ok === run.parts[i]) return;
         run.parts[i] = ok;
         sim.touch('common');
@@ -403,6 +512,11 @@ function beatDone(sim: SimContext, run: SceneRun, beat: BeatDef, hooks: StoryHoo
       });
       return beat.parts.every((_, i) => run.parts[i] === true);
     }
+    case 'train':
+      if (beat.move === 'arrive' && beat.event !== undefined)
+        callTrain(sim, run, beat.event, beat.while ?? null);
+      if (beat.move === 'leave') releaseTrain(sim);
+      return beat.move !== 'wait' || trainIsStopped(sim);
     case 'effects':
       // Les dons ne tombent jamais au sol: poches pleines, ils attendent la place (`quetes/dons.ts`).
       applyWithGifts(
@@ -424,7 +538,8 @@ function runBeats(sim: SimContext, hooks: StoryHooks): void {
     if (run === null) return;
     const def = sceneDef(sim, run);
     if (def === null || run.place !== sim.world.common.place) {
-      finish(sim, run, false);
+      // Lancée par une étape, rien ne la relancerait: elle attend qu'on revienne dans son lieu.
+      if (def?.trigger !== null || !suspend(sim, run)) finish(sim, run, false);
       return;
     }
     const beat = def.beats[run.beat];
@@ -437,10 +552,16 @@ function runBeats(sim: SimContext, hooks: StoryHooks): void {
   }
 }
 
-/** Heure dans la fenêtre d'un déclencheur (elle peut passer minuit). */
-function inWindow(minutes: number, at: number): boolean {
-  const late = (minutes - at + 1440) % 1440;
-  return late < STORY.triggerLateMinutes;
+/**
+ * À qui revient le rôle `a` d'une scène que le monde déclenche: au joueur 1 s'il est déjà au
+ * rendez-vous de la première attente (la barrière) ou l'autre au sien (la lanterne), sinon au
+ * joueur 0. Personne n'a à échanger sa place.
+ */
+function fittingRoleA(sim: SimContext, scene: SceneDef): PlayerIndex {
+  const beat = scene.beats.find((b) => b.do === 'await');
+  if (scene.roles === null || beat?.do !== 'await') return 0;
+  const score = (roleA: PlayerIndex): number => peopleThere(sim, { roleA }, beat);
+  return score(1) > score(0) ? 1 : 0;
 }
 
 /** Déclencheurs de monde des scènes du lieu: heure, histoire, présence des deux. */
@@ -456,33 +577,112 @@ function checkTriggers(sim: SimContext, hooks: StoryHooks): void {
     if (trigger.at !== null && !inWindow(sim.world.minutes, trigger.at)) continue;
     if (scene.together && !playersTogether(sim.world)) continue;
     if (!evaluateStepAll(either, trigger.when)) continue;
-    queueScene(sim, scene.id, 0, hooks);
+    queueScene(sim, scene.id, fittingRoleA(sim, scene), hooks);
   }
 }
 
-/** Un pas: la scène en cours avance, sinon la file ou un déclencheur en lance une. */
+/** Lance la première scène de la file qui peut partir. */
+function takeFromQueue(sim: SimContext, hooks: StoryHooks): void {
+  const story = storyOf(sim.world);
+  const place = sim.content.places[sim.world.common.place];
+  for (const id of [...story.queue]) {
+    const def = place?.scenes[id];
+    const ready = def !== undefined && (!def.together || playersTogether(sim.world));
+    if (def !== undefined && !ready) continue;
+    story.queue = story.queue.filter((queued) => queued !== id);
+    sim.touch('common');
+    if (def !== undefined && takeStage(sim, def, 0, hooks)) return;
+  }
+}
+
+/** Les attentes dont l'heure est passée s'effacent, et le disent; leur déclencheur les rejouera. */
+function dropMissed(sim: SimContext): void {
+  const story = sim.world.common.story;
+  if (story === undefined) return;
+  const missed = (run: SceneRun): boolean => {
+    const def = sceneDef(sim, run);
+    if (def !== null) notePresence(sim, def, run);
+    return def === null || missedItsHour(sim, def, run);
+  };
+  for (let i = (story.paused?.length ?? 0) - 1; i >= 0; i--) {
+    const run = story.paused?.[i];
+    if (run === undefined || !missed(run)) continue;
+    forget(sim, i);
+    if (sceneDef(sim, run) !== null)
+      sim.emit({ type: 'scene_ended', scene: run.id, completed: false, missed: true });
+  }
+  if (story.scene !== null && missed(story.scene))
+    finish(sim, story.scene, false, sceneDef(sim, story.scene) !== null);
+}
+
+/**
+ * Un pas: la file ou un déclencheur prend la place si elle est libre ou cédée, une scène rangée
+ * revient, et la scène en cours avance.
+ */
 export function stepScenes(sim: SimContext, hooks: StoryHooks, checkNow: boolean): void {
-  const story = sim.world.common.story ?? null;
-  if (story !== null && story.scene === null && story.queue.length > 0) {
-    const place = sim.content.places[sim.world.common.place];
-    const next = story.queue[0];
-    const def = next === undefined ? undefined : place?.scenes[next];
-    if (def === undefined) {
-      story.queue.shift();
-      sim.touch('common');
-    } else if (!def.together || playersTogether(sim.world)) {
-      story.queue.shift();
-      start(sim, def, 0, hooks);
+  const story = sim.world.common.story;
+  if (story !== undefined && story.queue.length > 0 && stageFree(sim)) takeFromQueue(sim, hooks);
+  if (checkNow) {
+    mendTrains(sim);
+    stepCalledTrain(sim);
+    dropMissed(sim);
+    if (stageFree(sim)) checkTriggers(sim, hooks);
+    // Un départ demandé passe d'abord: une scène rangée le retiendrait jusqu'à ce qu'on y aille.
+    if (story?.paused !== undefined && story.departure === undefined) {
+      const back = returningScene(sim, (run) => sceneDef(sim, run));
+      if (back !== null) resume(sim, back);
     }
   }
   if ((sim.world.common.story?.scene ?? null) !== null) runBeats(sim, hooks);
-  else if (checkNow) checkTriggers(sim, hooks);
+}
+
+/** Le temps que montrait l'écran du joueur quand il a appuyé. */
+interface BeatMark {
+  readonly scene: string;
+  readonly beat: number;
+}
+
+/** L'intention vise-t-elle encore le temps en cours ? Sans repère, elle vise toujours celui-ci. */
+function stillAt(run: SceneRun | null, at: BeatMark | undefined): boolean {
+  return at === undefined || (run?.id === at.scene && run.beat === at.beat);
+}
+
+/** Intention « j'ai choisi cette option » d'un joueur: la bonne finit sa partie, une autre se note. */
+export function sceneChoose(
+  sim: SimContext,
+  player: PlayerIndex,
+  option: number,
+  hooks: StoryHooks,
+  at?: BeatMark,
+): void {
+  const run = sim.world.common.story?.scene ?? null;
+  if (!stillAt(run, at)) return;
+  const beat = run === null ? undefined : sceneDef(sim, run)?.beats[run.beat];
+  if (run === null || beat?.do !== 'await') return;
+  const part = choicePart({ world: sim.world, content: sim.content }, run, beat, player);
+  if (part === null || option >= part.gesture.options.length) return;
+  run.gestures ??= [
+    { down: false, since: null },
+    { down: false, since: null },
+  ];
+  run.gestures[part.index === 0 ? 0 : 1].tried = option;
+  sim.touch('common');
+  if (option !== part.gesture.answer) {
+    const { id: scene } = run;
+    sim.emit({ type: 'scene_gesture', scene, part: part.index, player, state: 'wrong' });
+  }
+  runBeats(sim, hooks);
 }
 
 /** Intention « réplique lue » d'un joueur. */
-export function sceneNext(sim: SimContext, player: PlayerIndex, hooks: StoryHooks): void {
+export function sceneNext(
+  sim: SimContext,
+  player: PlayerIndex,
+  hooks: StoryHooks,
+  at?: BeatMark,
+): void {
   const run = sim.world.common.story?.scene ?? null;
-  if (run === null || run.read[player]) return;
+  if (run === null || run.read[player] || !stillAt(run, at)) return;
   const beat = sceneDef(sim, run)?.beats[run.beat];
   if (beat?.do !== 'say' || !audienceOf(run, beat.to).includes(player)) return;
   if (!run.read.some(Boolean)) run.readAt = sim.world.tick;

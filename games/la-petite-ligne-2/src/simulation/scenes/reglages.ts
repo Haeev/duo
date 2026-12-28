@@ -13,6 +13,17 @@ export interface SceneStaging {
    * pas de longue attente sans rien à lire; la caméra de la scène le suit pendant ce temps).
    */
   readonly walkBudgetSeconds: number;
+  /** Écart entre deux acteurs posés par la scène (m): jamais deux corps au même point. */
+  readonly actorClearance: number;
+  /**
+   * Laisse d'un acteur qui n'a pas encore joué (m): au-delà, il ne s'éloigne plus des joueurs
+   * (cinq voyageurs descendus du train ne partent pas avant leur réplique).
+   */
+  readonly leash: number;
+  /** Au-delà (m), un acteur est hors du cadre: rien ne se voit s'il suit encore son planning. */
+  readonly sight: number;
+  /** Durée d'un regard sans durée écrite (s): il tient jusqu'au suivant ou la fin de la scène. */
+  readonly heldLookSeconds: number;
   /** Pas pressé le plus vif (m/s), sous la course franche du rendu (`runTo`). */
   readonly hurrySpeed: number;
 }
@@ -22,6 +33,41 @@ export const SCENE_STAGING: SceneStaging = {
   playerClearance: 1.2,
   bodyRadius: 0.3,
   steps: 12,
+  actorClearance: 0.8,
+  leash: 6,
+  sight: 12,
+  heldLookSeconds: 36_000,
   walkBudgetSeconds: 4,
   hurrySpeed: 4.5,
+};
+
+/** Réglages des scènes qui attendent les joueurs (`attente.ts`). */
+export interface SceneWaitingSettings {
+  /**
+   * Une attente où personne n'est présent depuis ce délai (s) est tenue pour délaissée: elle peut
+   * céder la place à une autre scène, et rend leur liberté aux habitants qu'elle retenait.
+   */
+  readonly idleSeconds: number;
+  /**
+   * L'heure d'une scène passée, un joueur resté dans le secteur de son déclencheur (sans être sur
+   * place) la garde encore ce temps, en minutes de jeu: il lisait la consigne, il n'est pas parti.
+   */
+  readonly nearbyMinutes: number;
+  /** Un joueur à moins de cela (m) d'un point où la scène se joue y est présent. */
+  readonly stageRadius: number;
+  /**
+   * Touche lue relâchée moins longtemps que cela (s): le geste tenu continue. L'hôte ne devine
+   * jamais la touche de l'invité: sans cette marge, chaque message en retard le remettait à zéro.
+   */
+  readonly releaseGraceSeconds: number;
+  /** Scènes rangées en attente au plus (borne aussi le schéma de l'état). */
+  readonly max: number;
+}
+
+export const SCENE_WAITING: SceneWaitingSettings = {
+  idleSeconds: 60,
+  nearbyMinutes: 60,
+  stageRadius: 10,
+  releaseGraceSeconds: 0.4,
+  max: 8,
 };

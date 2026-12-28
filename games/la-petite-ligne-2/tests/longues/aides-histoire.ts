@@ -309,9 +309,19 @@ export class Story {
       for (const p of BOTH)
         if (walked[p] !== null) r.note(`scène ${key}: j${String(p)} ${walked[p]}`);
     }
+    for (const part of beat.parts)
+      if (part.gesture?.type === 'choose')
+        r.send(playerOf(part.role), { type: 'scene_choose', option: part.gesture.answer });
+    const going = r.world.common.story?.scene ?? null;
+    if (going?.beat !== run.beat) return;
     const gestures = beat.parts
       .map((part, index) => ({ part, index, player: playerOf(part.role) }))
-      .filter((g) => g.part.gesture !== undefined && g.part.gesture.type !== 'stand');
+      .filter(
+        (g) =>
+          g.part.gesture !== undefined &&
+          g.part.gesture.type !== 'stand' &&
+          g.part.gesture.type !== 'choose',
+      );
     const holdFor = Math.max(
       0,
       ...gestures.map((g) => (g.part.gesture?.type === 'hold' ? g.part.gesture.seconds : 0)),
