@@ -43,6 +43,13 @@
           "when": [],
           "effects": [],
           "next": "n3"
+        },
+        {
+          "id": "plus-tard",
+          "text": "Plus tard, on ne fait que passer.",
+          "when": [],
+          "effects": [],
+          "next": "passage"
         }
       ]
     },
@@ -63,7 +70,14 @@
     "n5": {
       "kind": "line",
       "speaker": "corbiere",
-      "text": "Venez me voir aux archives, au sous-sol. J'ai des plans. Et un grand besoin de compagnie, je l'avoue.",
+      "text": "Les archives sont au sous-sol. Fermées, pour l'instant. Revenez plutôt me voir ici, au 511. J'ai un grand besoin de compagnie, je l'avoue.",
+      "emote": null,
+      "next": "note"
+    },
+    "passage": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Passez, passez. Le 512 n'est pas au plan, de toute façon. Moi, je suis au 511. Revenez quand vous voudrez. Avant dix-neuf heures.",
       "emote": null,
       "next": "note"
     },

@@ -1,6 +1,6 @@
 /**
- * Les manifestes des modèles livrés portent des notes pour le studio (pourquoi un modèle existe, de
- * quelle source il sort, son budget de triangles). Le jeu ne les lit pas: elles restent dans les
+ * Les manifestes des modèles livrés et les cartes des lieux portent des notes pour le studio (pourquoi
+ * un modèle existe ou un meuble est là, de quelle source il sort, son budget de triangles). Le jeu ne les lit pas: elles restent dans les
  * fichiers, où l'Atelier et les contrôles les lisent, et sont ôtées de la fabrication seulement
  * (ADR 0029). N'entre dans `NOTES` qu'un champ absent du schéma que lit le jeu;
  * `tests/notes-de-production.test.ts` vérifie qu'il voit le même manifeste avec et sans.
@@ -29,8 +29,22 @@ export const NOTES: readonly Notes[] = [
   },
 ];
 
-/** Le manifeste sans ses notes, `null` si ce fichier n'en a pas à ôter. */
+/** Plan, carte et intérieurs d'un lieu: le « pourquoi » de chaque élément, à toute profondeur. */
+const PLACE_MAP = /\/donnees\/lieux\/[^/]+\/(plan|carte|interieurs\/[^/]+)\.json$/;
+
+function withoutReasons(node: unknown): unknown {
+  if (Array.isArray(node)) return node.map(withoutReasons);
+  if (typeof node !== 'object' || node === null) return node;
+  return Object.fromEntries(
+    Object.entries(node)
+      .filter(([field]) => field !== 'pourquoi')
+      .map(([field, value]) => [field, withoutReasons(value)]),
+  );
+}
+
+/** Le fichier sans ses notes, `null` si ce fichier n'en a pas à ôter. */
 export function stripNotes(file: string, text: string): unknown {
+  if (PLACE_MAP.test(file)) return withoutReasons(JSON.parse(text));
   const notes = NOTES.find((entry) => entry.file.test(file));
   if (notes === undefined) return null;
   const manifest = JSON.parse(text) as Record<string, unknown>;

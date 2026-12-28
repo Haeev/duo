@@ -170,15 +170,15 @@ test('D1 décision à deux: désaccord vu par les deux, puis accord', async ({ b
     .toContain('Tu as choisi');
   await expect
     .poll(async () => await uiText(host, BANNER), { timeout: 30_000 })
-    .toContain('Zoé a choisi');
+    .toContain('Noa a choisi');
   await shot(host, '1-une-voix-hote');
 
   // L'hôte dit « à l'eau »: désaccord. Chacun voit son choix et celui de l'autre.
   expect(await aimAtVillager(duo, h, 'achille', MAP, journal), 'Achille visé (hôte)').toBe(true);
   await say(duo, h, 'relâche', journal);
   for (const [side, other] of [
-    [host, 'Zoé'],
-    [guest, 'Loïc'],
+    [host, 'Noa'],
+    [guest, 'Alix'],
   ] as const) {
     await expect.poll(async () => await uiText(side, BANNER), { timeout: 30_000 }).toContain('Toi');
     const text = await uiText(side, BANNER);
