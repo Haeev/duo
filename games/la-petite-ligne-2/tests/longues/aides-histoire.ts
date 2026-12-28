@@ -129,6 +129,12 @@ export class Story {
    * ce qui manquait est fait (la pièce est payée), l'étape se retente le jour même.
    */
   idle: (() => boolean) | null = null;
+  /** Qui va voir l'habitant d'une étape: un seul dans une suite facultative (à deux, le robot se gêne dans une porte étroite). */
+  private visitors: readonly P[] = BOTH;
+  /** Une suite facultative à avancer quand l'histoire attend le lit (`null`: rien). */
+  spare: (() => void) | null = null;
+  /** Temps sans rien à faire avant l'heure du lit, en minutes de jeu. */
+  readonly gaps: { readonly day: number; readonly from: string; readonly minutes: number }[] = [];
   /** Le tour de potager du matin, arrosoir en main (`null`: ce duo n'arrose jamais). */
   water: (() => void) | null = null;
 
@@ -398,7 +404,14 @@ export class Story {
         if (r.world.players[p].needs.hunger < 55) this.feed(p, 75);
         if (r.world.minutes < from && r.world.players[p].needs.hygiene < 50) this.wash(p);
       }
-      if (r.world.minutes >= start && r.world.minutes < from) this.waitUntilMinute(from + 3);
+      // Ce que le carnet propose encore se fait avant d'attendre; le reste est un temps mort.
+      if (r.world.minutes >= start && r.world.minutes < from) this.spare?.();
+      if (r.world.minutes >= start && r.world.minutes < from) {
+        const minutes = Math.round(from - r.world.minutes);
+        this.gaps.push({ day: r.world.common.day, from: r.clock(), minutes });
+        r.note(`TEMPS MORT: ${String(minutes)} min de jeu avant le lit`);
+        this.waitUntilMinute(from + 3);
+      }
     }
     const day = r.world.common.day;
     const awake = r.world.minutes < r.content.settings.clock.dayStart;
@@ -1418,7 +1431,14 @@ export class Story {
           return this.followTarget(step, done);
         }
         let reason: Outcome = OK;
-        for (const source of sources) {
+        // Une autre façon de payer (des pommes pour des radis) peut n'être pas encore admise: on revient.
+        let tomorrow = false;
+        // On ne réunit rien pour un échange qui n'est pas ouvert (heure, saison, délai): objets mis à part.
+        const open = sources.filter((x) =>
+          x.dialogue.when.every((w) => JSON.stringify(w).includes('"item_in_bag"') || this.holds(w)),
+        );
+        for (const source of open.length > 0 ? open : sources) {
+          if (done()) break;
           for (const p of BOTH) {
             if (done() && p === 1 && c.of !== 'actor') break;
             let short: Outcome = OK;
@@ -1428,6 +1448,7 @@ export class Story {
             }
             if (short !== OK) {
               reason = short;
+              if (short === TOMORROW) tomorrow = true;
               continue;
             }
             const said = this.say(
@@ -1443,6 +1464,7 @@ export class Story {
           }
           if (done()) return OK;
         }
+        if (tomorrow && !done()) return TOMORROW;
         return reason;
       }
       case 'need_at_least': {
@@ -1502,8 +1524,19 @@ export class Story {
         return this.followTarget(step, done, true);
       case 'event_is':
         return `l'étape attend la fête ${JSON.stringify(c.events)}; on est ${r.clock()}, ${r.season()}`;
-      case 'posture':
-        return this.lieDown();
+      case 'posture': {
+        if (c.posture === 'sleep') return this.lieDown();
+        // S'asseoir: le banc le plus proche du repère de l'étape.
+        const at = step.target !== null && 'point' in step.target ? r.point(step.target.point) : r.world.players[0].body;
+        const seats = r.place.map.objects
+          .filter((o) => r.content.props[o.type]?.bricks.some((b) => b.brick === 'sit') === true)
+          .sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y));
+        const seat = seats[0];
+        if (seat === undefined) return 'aucun siège dans le lieu';
+        const used = r.use(0, seat.id);
+        r.wait(1);
+        return used.failure ?? OK;
+      }
       default:
         return this.followTarget(step, done);
     }
@@ -1524,18 +1557,20 @@ export class Story {
       this.keptFor = quest;
       // Ce qu'une vente de l'histoire reprendra (les œufs d'Odette) ne se mange pas avant elle.
       const line = r.place.quests[quest];
+      const sold = new Set(Object.values(r.place.shops).flatMap((shop) => shop.sells.map((l) => l.item)));
       for (const s of line?.chapters.flatMap((ch) => ch.steps) ?? [])
         for (const c of s.done)
           if (c.type === 'remembered')
             for (const source of this.dialoguesWith((e) => e.type === 'remember' && e.key === c.key))
-              for (const need of source.needs) this.kept.add(need.item);
+              // Ce qui se rachète (les pommes) reste de la nourriture comme une autre.
+              for (const need of source.needs) if (!sold.has(need.item)) this.kept.add(need.item);
     }
     for (const c of step.done) if (c.type === 'deliver' || c.type === 'item_in_bag') this.kept.add(c.item);
     const target = step.target;
     if (!this.visited.has(id) && target !== null && 'villager' in target && step.done.some((c) => c.type !== 'talked')) {
       this.visited.add(id);
       // Chacun sa conversation: ce qui se donne là (outils, sac, recette) se donne par joueur.
-      for (const p of BOTH) {
+      for (const p of this.visitors) {
         const seen = this.talkWithHours(p, target.villager, null);
         if (seen.failure !== null) r.note(`repère ${target.villager} (joueur ${String(p)}): ${seen.failure}`);
         this.settle();
@@ -1614,6 +1649,31 @@ export class Story {
     if (!done()) r.cheatPass(quest, step.id, id);
     r.wait(1);
     this.settle();
+  }
+
+  /** Fait ce qui peut l'être maintenant dans une suite facultative, sans passer de nuit. */
+  playOpenSteps(quest: string): void {
+    const r = this.robot;
+    const line = r.place.quests[quest];
+    const [kept, keptFor] = [[...this.kept], this.keptFor];
+    const tried = new Set<string>();
+    this.visitors = [0];
+    while (line !== undefined) {
+      const state = r.world.progress.quests[quest];
+      if (state === undefined || state.done) break;
+      const waits = (s: QuestStepDef): boolean => s.done.some((c) => c.type === 'quest_step' || c.type === 'days_since');
+      const step = activeSteps(line, state.passed ?? []).find((s) => !tried.has(s.id) && !waits(s));
+      if (step === undefined) break;
+      tried.add(step.id);
+      r.context = `${quest}.${step.id}`;
+      this.readStep(quest, step);
+      const outcome = this.solve(quest, step);
+      if (!this.isPassed(quest, step.id)) r.note(`${quest}.${step.id}: laissé (${outcome}${this.waitWhy === '' ? '' : `, ${this.waitWhy}`})`);
+    }
+    this.kept.clear();
+    for (const item of kept) this.kept.add(item);
+    this.keptFor = keptFor;
+    this.visitors = BOTH;
   }
 
   /** Joue une suite jusqu'au bout. Rend vrai si elle est finie. */

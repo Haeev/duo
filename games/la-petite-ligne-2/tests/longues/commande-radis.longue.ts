@@ -36,6 +36,12 @@ describe('la commande de radis', () => {
         expect(game.lines[ACT_1]).toBe(true);
         expect(game.robot.blocked).toEqual([]);
         expect(game.robot.cheats).toEqual([]);
+        // Jour d'arrivée et lendemain: moins de dix minutes réelles sans rien à faire.
+        const hour = game.robot.content.settings.clock.secondsPerHour;
+        const early = game.story.gaps.filter((g) => g.day <= 3);
+        expect(early.length).toBeGreaterThan(0);
+        for (const gap of early)
+          expect((gap.minutes / 60) * (hour / 60), `temps mort ${gap.from}`).toBeLessThan(10);
         if (ACT_1_ONLY) return;
         expect(game.lines[ACT_2]).toBe(true);
         expect(game.robot.passed.some((s) => s.step === 'commande-jardin')).toBe(true);

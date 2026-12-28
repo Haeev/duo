@@ -32,6 +32,8 @@ export const PROLOGUE = 'terminus';
 export const ACT_1 = 'le-train-de-5h12';
 export const ACT_2 = 'la-minute-d-ecart';
 export const ACT_3 = 'ceux-qui-partent';
+/** La suite facultative des premiers jours, jouée quand l'histoire attend le lit. */
+export const NEIGHBOURS = 'faire-connaissance';
 export const MAIN_LINES = [ACT_1, ACT_2, ACT_3] as const;
 export const SIDE_LINES = [
   'les-lettres-en-retard',
@@ -88,6 +90,8 @@ export interface GameOptions {
   readonly onMoment?: (name: string, robot: Robot, story: Story) => void;
   /** Suites à jouer après le prologue (défaut: tout). */
   readonly lines?: readonly string[];
+  /** `false`: le duo néglige la suite facultative « Faire connaissance ». */
+  readonly neighbours?: boolean;
   /** Le duo arrose son potager chaque jour (défaut: jamais, la pluie seule). */
   readonly waters?: boolean;
   /** Reprise d'un instantané (mise au point): la partie continue de là. */
@@ -220,6 +224,10 @@ export function createGame(options: GameOptions = {}): Game {
       story.pendingMoments.push('samedi-de-commande');
     }
   };
+  if (options.neighbours !== false)
+    story.spare = () => {
+      story.playOpenSteps(NEIGHBOURS);
+    };
   if (options.waters === true)
     story.water = () => {
       const strokes = waterField(story, 'potager');
