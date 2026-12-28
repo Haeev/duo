@@ -5,13 +5,8 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fabriquer, type Fabrication } from '../outils/lieu/chaine.ts';
-import {
-  chargerContexte,
-  dossierPlan,
-  lirePlan,
-  type Contexte,
-  type PlanSource,
-} from '../outils/lieu/source.ts';
+import type { PlanSource } from '../outils/lieu/schema.ts';
+import { chargerContexte, dossierPlan, lirePlan, type Contexte } from '../outils/lieu/source.ts';
 
 interface Objet {
   readonly id: string;
