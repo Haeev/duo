@@ -9,7 +9,8 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { Effect } from '../../donnees/schemas/regles';
 import type { PlayerState } from '../../etat/joueur';
 import type { ReadonlyWorld } from '../../etat/monde';
-import { addItem, removeItem } from '../sac/inventaire';
+import { removeAccepted } from '../regles/belle-qualite';
+import { addItem } from '../sac/inventaire';
 
 export type ExchangeRefusal =
   | 'pockets-full'
@@ -63,7 +64,7 @@ export function exchangeRefusal(
       const state = pockets[p];
       switch (effect.type) {
         case 'take_item':
-          if (!removeItem(state, effect.item, effect.count))
+          if (!removeAccepted(look.content, state, effect.item, effect.count))
             return refusal(actor, p, 'missing-item');
           break;
         case 'give_item':

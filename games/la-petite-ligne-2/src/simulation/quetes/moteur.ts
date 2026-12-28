@@ -12,8 +12,9 @@ import type { SimContext } from '../noyau/systemes';
 import type { Effect } from '../../donnees/schemas/regles';
 import type { PlayerState } from '../../etat/joueur';
 import { exchangeRefusal, type ExchangeRefusal } from '../dialogues/echanges';
+import { removeAccepted } from '../regles/belle-qualite';
 import type { RuleContext } from '../regles/conditions';
-import { removeItem } from '../sac/inventaire';
+import { recall } from '../regles/memoire';
 import { STORY } from './reglages';
 import { evaluateStepAll, playersTogether } from './conditions';
 import { applyStepEffects, type StoryHooks } from './effets';
@@ -120,6 +121,7 @@ export function openQuest(
 
 /** Retire des poches les objets des conditions `deliver` de l'étape; `true` si l'un l'a été. */
 function takeDelivered(
+  content: Content,
   players: readonly [PlayerState, PlayerState],
   step: QuestStepDef,
   actor: PlayerIndex,
@@ -131,7 +133,7 @@ function takeDelivered(
     for (const p of order) {
       const player = players[p];
       if (player.talk?.villager !== c.villager) continue;
-      if (removeItem(player, c.item, c.count)) {
+      if (removeAccepted(content, player, c.item, c.count)) {
         changed = true;
         break;
       }
@@ -142,7 +144,7 @@ function takeDelivered(
 
 /** Remet à l'habitant les objets des conditions `deliver` de l'étape. */
 function handOver(sim: SimContext, step: QuestStepDef, actor: PlayerIndex): void {
-  if (takeDelivered(sim.world.players, step, actor)) sim.touch('players');
+  if (takeDelivered(sim.content, sim.world.players, step, actor)) sim.touch('players');
 }
 
 /**
@@ -161,7 +163,7 @@ export function stepGiftRefusal(
     structuredClone(look.world.players[0]) as PlayerState,
     structuredClone(look.world.players[1]) as PlayerState,
   ];
-  takeDelivered(players, step, actor);
+  takeDelivered(look.content, players, step, actor);
   return exchangeRefusal(
     { world: { ...look.world, players }, content: look.content },
     actor,
@@ -216,6 +218,18 @@ function stepActor(sim: SimContext, step: QuestStepDef): PlayerIndex | null {
   return evaluateStepAll(either, step.done) ? 0 : null;
 }
 
+/**
+ * Une étape ouverte a toujours écrit les faits de son ouverture (`remember` de `onStart`): une
+ * sauvegarde d'avant un remaniement de l'ordre des étapes peut en avoir une ouverte sans qu'elle ait
+ * jamais commencé, et les dialogues qui lisent ce fait resteraient muets.
+ */
+function healOpening(sim: SimContext, step: QuestStepDef, hooks: StoryHooks): void {
+  const missing = step.onStart.filter(
+    (e) => e.type === 'remember' && e.of === undefined && recall(sim.world, e.key) === null,
+  );
+  if (missing.length > 0) applyStepEffects(sim, 0, missing, hooks);
+}
+
 /** Ouvre ce qui doit l'être et franchit ce qui est fait, dans le lieu où l'on joue. */
 export function checkQuests(sim: SimContext, hooks: StoryHooks): void {
   const place = sim.content.places[sim.world.common.place];
@@ -229,6 +243,7 @@ export function checkQuests(sim: SimContext, hooks: StoryHooks): void {
     const state = sim.world.progress.quests[line.id];
     if (state === undefined || state.done) continue;
     for (const step of activeSteps(line, passedOf(sim.world, line.id))) {
+      healOpening(sim, step, hooks);
       const actor = stepActor(sim, step);
       if (actor === null) continue;
       // Un don d'étape ne tombe jamais au sol: l'étape attend qu'il y ait de la place.
