@@ -6,6 +6,7 @@ import { freeSeat, postureOf, settle } from '../src/simulation/briques/postures'
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { matchOf } from '../src/simulation/quilles/index';
+import { createSkittlesTable } from '../src/simulation/quilles/table';
 import { SKITTLES } from '../src/simulation/quilles/reglages';
 import { act, contentWith, contextOf, wait } from './aides-l3';
 import { newSim } from './aides';
@@ -84,8 +85,9 @@ describe('quilles: celui qui invite puis s’en va (C63)', () => {
     invite(sim);
     const away = walkAway(sim);
     const events = wait(sim, AFTER);
+    expect(events.filter((e) => e.type === 'skittles_ended')).toEqual([]);
     expect(events).toContainEqual(
-      expect.objectContaining({ type: 'skittles_ended', refund: true }),
+      expect.objectContaining({ type: 'refused', player: 1, reason: 'gone' }),
     );
     expect(events.filter((e) => e.type === 'skittles_started')).toEqual([]);
     expect(matchOf(sim.world)).toBeNull();
@@ -98,8 +100,9 @@ describe('quilles: celui qui invite puis s’en va (C63)', () => {
     invite(sim);
     sim.world.players[0].talk = { villager: 'colette', dialogue: 'essai', node: 'essai' };
     const events = act(sim, 1);
+    expect(events.filter((e) => e.type === 'skittles_ended')).toEqual([]);
     expect(events).toContainEqual(
-      expect.objectContaining({ type: 'skittles_ended', refund: true }),
+      expect.objectContaining({ type: 'refused', player: 1, reason: 'gone' }),
     );
     expect(matchOf(sim.world)).toBeNull();
   });
@@ -125,5 +128,43 @@ describe('quilles: celui qui invite puis s’en va (C63)', () => {
     wait(sim, AFTER);
     expect(matchOf(sim.world)?.phase).toBe('playing');
     expect(sim.world.players[0].money).toBe(800);
+  });
+
+  it('en pleine conversation avec Colette: aucune carte ne prend le clavier, Espace ne relance rien', () => {
+    const sim = cafeSim();
+    const tables = ([0, 1] as const).map((me) => createSkittlesTable(content, () => me));
+    const hear = (events: readonly GameEvent[]): void => {
+      for (const event of events) for (const table of tables) table.onEvent(event);
+    };
+    hear(invite(sim));
+    expect(tables[1]?.invited()).not.toBeNull();
+    const talk = { villager: 'colette', dialogue: 'essai', node: 'essai' };
+    sim.world.players[0].talk = talk;
+    hear(act(sim, 1));
+    // La carte de fin s'ouvre sur `ended`, qui retient aussi la caméra: rien n'a commencé, rien ne finit.
+    for (const [me, table] of tables.entries()) {
+      expect(table.ended()).toBeNull();
+      expect(table.holdsCamera(me === 0 ? 0 : 1)).toBe(false);
+      expect(table.invited()).toBeNull();
+    }
+    // Même loin de l'autre joueur, un appui en conversation n'ouvre pas une partie seul.
+    Object.assign(sim.world.players[1].body, { x: 230, y: 112 });
+    const again = invite(sim);
+    expect(again).toContainEqual(expect.objectContaining({ type: 'refused', reason: 'busy' }));
+    expect(matchOf(sim.world)).toBeNull();
+    expect(sim.world.players[0].money).toBe(1000);
+    expect(sim.world.players[0].talk).toEqual(talk);
+  });
+
+  it('personne ne peut payer: un refus chacun, pas de carte de fin', () => {
+    const sim = cafeSim();
+    const table = createSkittlesTable(content, () => 1);
+    for (const player of sim.world.players) player.money = 0;
+    for (const event of invite(sim)) table.onEvent(event);
+    const events = act(sim, 1, { type: 'skittles_join' });
+    for (const event of events) table.onEvent(event);
+    expect(events.filter((e) => e.type === 'skittles_ended')).toEqual([]);
+    expect(events.filter((e) => e.type === 'refused')).toHaveLength(2);
+    expect(table.invited()).toBeNull();
   });
 });

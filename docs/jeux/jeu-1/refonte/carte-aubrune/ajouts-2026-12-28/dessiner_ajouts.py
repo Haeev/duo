@@ -49,7 +49,7 @@ def boite(m, t):
         ('ellipse cx="%g" cy="%g" rx="%g" ry="%g"' % (x, y, w / 2, h / 2)) if rond else ('rect x="%g" y="%g" width="%g" height="%g"' % (x - w / 2, y - h / 2, w, h)), c, 0.09 * t)]
     if m['type'] in ('frene', 'pommier-d-automne'):
         s.insert(0, '<circle cx="%g" cy="%g" r="2.6" fill="#6E9A5B" opacity="0.55"/>' % (x, y))
-    if not rond and m['type'] not in ('gros-rocher', 'pile-de-traverses', 'borne', 'muret', 'cloture', 'essieu', 'eboulis', 'arrosoir-de-zinc', 'beche-plantee'):
+    if not rond and m['type'] not in ('gros-rocher', 'pile-de-traverses', 'borne', 'muret', 'cloture', 'muret-3', 'muret-5', 'essieu', 'eboulis', 'arrosoir-de-zinc', 'beche-plantee'):
         dx, dy = ((0, 1), (1, 0), (0, -1), (-1, 0))[m['rotation'] % 4]
         px, py = x + dx * w / 2, y + dy * h / 2
         s.append('<path d="M%g,%g L%g,%g M%g,%g L%g,%g L%g,%g" fill="none" stroke="#2E2A26" stroke-width="%g"/>' % (

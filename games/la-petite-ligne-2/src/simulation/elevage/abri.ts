@@ -468,7 +468,8 @@ export function renameRefusal(look: Look, id: string, animal: number, name: stri
   if (state?.animals.some((one) => one.id === animal) !== true) return 'no-target';
   const clean = cleanAnimalName(name);
   if (clean === null) return 'name-empty';
-  return isPromised(look, id, state, clean) ? 'name-taken' : null;
+  if (isPromised(look, id, state, clean)) return 'name-promised';
+  return state.animals.some((one) => one.id !== animal && one.name === clean) ? 'name-taken' : null;
 }
 
 export function rename(sim: SimContext, id: string, animal: number, name: string): string | null {

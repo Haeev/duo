@@ -4757,7 +4757,7 @@
    "size": {
     "d": 0.305,
     "h": 2.752,
-    "w": 1.111
+    "w": 0.985
    },
    "source": "recoltables-aubrune",
    "triangles": 126,
@@ -5603,6 +5603,27 @@
     "metal": 224
    }
   },
+  "forgotten-wagon": {
+   "bottom": 0.0053,
+   "budget": 1100,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "le wagon oublié de la voie de garage (6,5 m tampons compris): caisse de planches délavées, montants rouillés, lierre au coin sud-ouest, porte roulante ouverte au sud (1,5 x 1,8 m); dedans, une couverture, trois caramels et quarante et un bâtons à la craie au fond, à hauteur d'enfant assise",
+   "size": {
+    "d": 2.8,
+    "h": 3.31,
+    "w": 6.45
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 1074,
+   "trianglesParMateriau": {
+    "bardage": 110,
+    "bois": 12,
+    "etoffe": 132,
+    "metal": 520,
+    "mousse": 300
+   }
+  },
   "founder-bust": {
    "bottom": 0.0,
    "budget": 420,
@@ -5876,6 +5897,79 @@
    "trianglesParMateriau": {
     "bois": 18,
     "vitre": 16
+   }
+  },
+  "grave-cross": {
+   "bottom": 0.0,
+   "budget": 120,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "tombe simple (1 x 2 m) à croix de pierre",
+   "size": {
+    "d": 1.874,
+    "h": 1.12,
+    "w": 0.846
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 84,
+   "trianglesParMateriau": {
+    "pierre": 74,
+    "terre": 10
+   }
+  },
+  "grave-lacombe": {
+   "bottom": 0.0,
+   "budget": 400,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "la dalle des Lacombe (2 x 2,6 m): LACOMBE en capitales lisibles à plat, cinq prénoms en blocs qu'on devine, la place nue dessous, des dahlias frais; on la lit du pied, depuis l'allée",
+   "size": {
+    "d": 2.548,
+    "h": 0.76,
+    "w": 1.965
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 250,
+   "trianglesParMateriau": {
+    "mousse": 64,
+    "pierre": 170,
+    "terre": 16
+   }
+  },
+  "grave-rounded": {
+   "bottom": 0.0,
+   "budget": 120,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "tombe simple (1 x 2 m) à stèle arrondie, de pierre blonde",
+   "size": {
+    "d": 1.877,
+    "h": 0.96,
+    "w": 0.847
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 88,
+   "trianglesParMateriau": {
+    "pierre": 78,
+    "terre": 10
+   }
+  },
+  "grave-square": {
+   "bottom": 0.0,
+   "budget": 120,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "tombe simple (1 x 2 m) à stèle droite, en bâtière: bordure de pierre, gravier",
+   "size": {
+    "d": 1.873,
+    "h": 0.96,
+    "w": 0.846
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 72,
+   "trianglesParMateriau": {
+    "pierre": 62,
+    "terre": 10
    }
   },
   "great-clock": {
@@ -7757,16 +7851,16 @@
    "budget": 900,
    "family": "mobilier",
    "file": "aubrune-mobilier.glb",
-   "pourquoi": "poteau de quai: deux colonnettes de fonte et la plaque émaillée du nom de la halte, à 2,2 m (on la lit du train)",
+   "pourquoi": "poteau de quai: deux colonnettes de fonte et la plaque émaillée du nom de la halte (`texte`, une autre gare copie l'entrée et change le nom), à 2,2 m (on la lit du train)",
    "size": {
-    "d": 0.17,
+    "d": 0.171,
     "h": 2.79,
     "w": 0.98
    },
    "source": "recoltables-aubrune",
-   "triangles": 122,
+   "triangles": 234,
    "trianglesParMateriau": {
-    "metal": 122
+    "metal": 234
    }
   },
   "pneumatic-post": {

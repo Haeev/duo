@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { loadContent, type Content } from '../src/donnees/charger';
 import type { Plot } from '../src/donnees/schemas/recolte-briques';
-import { weatherAt } from '../src/simulation/monde/meteo';
+import { wateredOn, weatherAt } from '../src/simulation/monde/meteo';
 import { skipToMorning } from '../src/simulation/noyau/horloge';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { dataFiles, newSim } from './aides';
@@ -117,6 +117,35 @@ describe('potager et météo du matin', () => {
     expect(plot().watered).toBe(true);
     sleep(sim);
     expect(plot()).toMatchObject({ watered: false, growth: before + 2 });
+  });
+
+  it('couchés tôt: la pluie de la soirée sautée compte double, comme si on l’avait vue', () => {
+    const [seed, day] = find(
+      (s, d) =>
+        ![dayStart, 900, 1000].some((m) => rains(weather(s, d, m))) &&
+        wateredOn(content, s, 'essai-gare', d),
+    );
+    const { sim, plot } = sown(seed, day - 1);
+    sleep(sim);
+    sim.world.minutes = 1000;
+    wait(sim, 0.2);
+    const before = { ...plot() };
+    expect(before.watered).toBe(false);
+    sleep(sim);
+    expect(plot()).toMatchObject({ growth: before.growth + 2, wet: before.wet + 1 });
+  });
+
+  it('en voyage: chaque jour de pluie de l’absence compte double, chaque jour sec une fois', () => {
+    const [seed, first] = find((s, d) => {
+      const rainy = [0, 1, 2].filter((i) => wateredOn(content, s, 'essai-gare', d + i)).length;
+      return rainy === 1 && !wateredOn(content, s, 'essai-gare', d);
+    });
+    const { sim, plot } = sown(seed, first);
+    plot().watered = false;
+    sim.world.common.day = first + 3;
+    sim.world.minutes = dayStart;
+    wait(sim, 0.2);
+    expect(plot()).toMatchObject({ days: 3, wet: 1, growth: 4 });
   });
 
   it('au retour d’un voyage, les jours manqués comptent secs et le matin sec n’arrose pas', () => {
