@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { enregistrerOperations } from '../outils/atelier/enregistrement';
-import { retoucher } from '../outils/atelier/retouche';
+import { retoucher } from '../outils/lieu/retouche';
+import { enregistrer } from '../outils/lieu/chaine';
 import { PAQUET } from '../outils/lieu/source';
 import type { SourceOperation } from '../src/atelier/types';
 
@@ -147,6 +148,32 @@ describe('enregistrer: rien d’autre que la pose', () => {
       { paquet },
     );
     expect(changed(before, photo(paquet))).toEqual([]);
+  }, 60_000);
+});
+
+// La même règle à la source: la chaîne des lieux (`outils/lieu`), sans passer par l'Atelier.
+describe('les opérations de la chaîne des lieux', () => {
+  const chair = (dans: string, id: string, x = 3.5, y = 8.5): unknown => ({
+    op: 'poser',
+    dans,
+    meuble: { id, type: 'chaise', x, y, rotation: 0, pourquoi: 'essai' },
+  });
+
+  it('ne change l’octet d’aucun autre fichier du plan', async () => {
+    const before = photo(plan());
+    await enregistrer('hautefonte', [chair('siege', 'essai-chaine')], { paquet });
+    expect(changed(before, photo(plan()))).toEqual(['interieurs/siege.json']);
+  }, 60_000);
+
+  it('dans un fichier en retrait, n’ajoute que les lignes de l’objet', async () => {
+    const before = photo(plan());
+    const text = read('interieurs/siege-cinquieme.json');
+    await enregistrer('hautefonte', [chair('siege-cinquieme', 'essai-chaine-c5', 7.5, 6.5)], {
+      paquet,
+    });
+    expect(changed(before, photo(plan()))).toEqual(['interieurs/siege-cinquieme.json']);
+    const after = read('interieurs/siege-cinquieme.json');
+    expect(after.split('\n').length - text.split('\n').length).toBe(8);
   }, 60_000);
 });
 

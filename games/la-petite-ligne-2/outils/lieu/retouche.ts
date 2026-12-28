@@ -1,10 +1,10 @@
 /**
  * Retouche d'un texte JSON: seules les valeurs qui ont changé entre `avant` et `apres` sont
  * réécrites; le reste (retraits, ordre des clés, listes sur une ligne) reste à l'octet. Sert à
- * l'Atelier pour un fichier du plan qui n'a pas la mise en forme de `outils/lieu/format.ts`.
+ * écrire un fichier du plan qui n'a pas la mise en forme de `format.ts` (`source.ts`).
  */
 import { isDeepStrictEqual } from 'node:util';
-import { enLigne } from '../lieu/format.ts';
+import { enLigne } from './format.ts';
 
 interface Member {
   /** Clé d'un objet, `null` dans une liste. */
