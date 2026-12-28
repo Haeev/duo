@@ -1,7 +1,7 @@
 // Les scènes à deux de l'histoire, jouées par deux machines avec le vrai rendu: chacun lit ses
 // répliques et tient sa touche; les trains annoncés sont à l'écran, ceux qui parlent aussi, chez
 // l'hôte comme chez l'invité. Dans « L'autorail crème », c'est l'invité qui tient la barrière.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
@@ -10,11 +10,20 @@ import { startDuo, type Duo, type Side } from '../aides-e2e/duo';
 
 const ROOT = join(import.meta.dirname, '../..');
 const PLACE = join(ROOT, 'donnees/lieux/aubrune');
-const points = (
-  JSON.parse(readFileSync(join(PLACE, 'carte.json'), 'utf8')) as {
-    points: Record<string, { x: number; y: number }>;
+type Points = Record<string, { readonly x: number; readonly y: number }>;
+
+/** Les points du lieu, ceux des pièces ramenés à la carte comme le fait le chargement du jeu. */
+function readPoints(): Points {
+  const read = (file: string): unknown => JSON.parse(readFileSync(join(PLACE, file), 'utf8'));
+  const all: Points = { ...(read('carte.json') as { points: Points }).points };
+  for (const file of readdirSync(join(PLACE, 'interieurs'))) {
+    const room = read(`interieurs/${file}`) as { at: { x: number; y: number }; points: Points };
+    for (const [name, p] of Object.entries(room.points))
+      all[name] = { x: room.at.x + p.x, y: room.at.y + p.y };
   }
-).points;
+  return all;
+}
+const points = readPoints();
 
 function sceneOf(id: string): SceneDef {
   return JSON.parse(readFileSync(join(PLACE, 'scenes', `${id}.json`), 'utf8')) as SceneDef;
@@ -73,7 +82,7 @@ async function gesture(
 }
 
 interface Shot {
-  /** Début de la réplique, ou nature du temps, où la photo se prend. */
+  /** Début de la réplique, ou nature du temps (qui dure: une caméra passe), où la photo se prend. */
   readonly when: string;
   readonly name: string;
   readonly side?: 'host' | 'guest' | 'both';
@@ -181,7 +190,7 @@ test('l’autorail crème: l’invité à la barrière, l’hôte à la lanterne
   expect(guest).toBe(1);
   const roleA = await play(duo, 'l-autorail-creme', [
     { when: 'tourne la manivelle', name: '1-gestes', side: 'both' },
-    { when: 'camera', name: '2-il-arrive', delayMs: 3000 },
+    { when: 'train', name: '2-il-arrive', delayMs: 3000 },
     { when: 'De la brume', name: '3-a-quai', side: 'both', train: 'autorail-de-la-veillee' },
     { when: 'Vos lettres', name: '4-controleur', side: 'both' },
     { when: 'Il remonte', name: '5-il-repart', delayMs: 3000 },
@@ -202,8 +211,8 @@ const OTHERS: readonly { id: string; save: string; at: string; shots: readonly S
     save: 'scene-pendule',
     at: 'quai-e',
     shots: [
+      { when: 'Lacombe.', name: '0-debut' },
       { when: 'Tiens l', name: '1-gestes', side: 'both' },
-      { when: 'camera', name: '0-debut' },
       { when: 'Un sifflet', name: '2-sifflet', delayMs: 2500 },
       { when: "il s'arrête", name: '3-en-gare', side: 'both', train: 'train-du-samedi' },
       { when: 'Trois voyageurs', name: '4-voyageurs', side: 'both' },
@@ -250,7 +259,7 @@ const OTHERS: readonly { id: string; save: string; at: string; shots: readonly S
     save: 'scene-trappe',
     at: 'hd',
     shots: [
-      { when: 'Glisse le pied', name: '1-gestes', side: 'both' },
+      { when: 'glisse le pied', name: '1-gestes', side: 'both' },
       { when: 'La troisième lame', name: '2-la-trappe' },
       { when: 'Cave.', name: '3-basile', side: 'both' },
     ],
