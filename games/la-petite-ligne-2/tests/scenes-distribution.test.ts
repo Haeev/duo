@@ -123,10 +123,11 @@ describe('distribution des scènes', () => {
     ['les-lisses-en-fleurs', 13, 'pn-s'],
     ['les-marmites-de-la-place', 41, 'pl'],
     ['l-appel-du-registre', 55, 'quai'],
+    ['la-cire-et-la-meche', 27, 'pv'],
   ];
   for (const [scene, day, point] of feasts)
     it(`${scene}: la fête attend ses orateurs (C64)`, () => {
-      const sim = quietAubrune(content, 590, day, ['acte3.fini', 'soupe.fini']);
+      const sim = quietAubrune(content, 540, day, ['acte3.fini', 'soupe.fini']);
       both(sim, point);
       wait(sim, 20);
       let started = false;

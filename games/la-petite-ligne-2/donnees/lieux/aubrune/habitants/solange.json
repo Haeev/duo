@@ -79,7 +79,7 @@
         "gesture": null
       },
       {
-        "from": 600,
+        "from": 555,
         "to": 1230,
         "days": ["sat"],
         "seasons": ["summer"],
@@ -87,7 +87,7 @@
           {
             "type": "event_is",
             "events": ["nuit-des-lumignons"],
-            "when": "begun"
+            "when": "today"
           }
         ],
         "at": {

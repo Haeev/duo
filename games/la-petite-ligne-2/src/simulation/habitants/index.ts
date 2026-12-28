@@ -583,6 +583,11 @@ function backToPost(
   sim.touch('place');
 }
 
+/** Distance (m) au joueur le plus proche. */
+function playerGap(sim: SimContext, x: number, y: number): number {
+  return Math.min(...sim.world.players.map((p) => Math.hypot(p.body.x - x, p.body.y - y)));
+}
+
 /** Attendu dans la scène qui se joue, son trajet l'emmène-t-il trop loin des joueurs ? */
 function leaving(
   sim: SimContext,
@@ -591,10 +596,8 @@ function leaving(
 ): boolean {
   const target = rt.route?.points[rt.next];
   if (target === undefined) return false;
-  const gap = (x: number, y: number): number =>
-    Math.min(...sim.world.players.map((p) => Math.hypot(p.body.x - x, p.body.y - y)));
-  const now = gap(body.x, body.y);
-  return now > SCENE_STAGING.leash && gap(target.x, target.y) > now;
+  const now = playerGap(sim, body.x, body.y);
+  return now > SCENE_STAGING.leash && playerGap(sim, target.x, target.y) > now;
 }
 
 function liveOne(
@@ -644,7 +647,10 @@ function liveOne(
     snap || (tick + index) % VILLAGERS.planEveryTicks < (near ? 1 : VILLAGERS.farEveryTicks);
   // Une scène le retient: son planning attend la fin; menée par elle, sa marche d'avant s'oublie.
   const onStage = state.presence === 'here' || state.presence === 'arriving';
-  const hold = snap || !onStage ? 'free' : sceneHold(sim, def.id);
+  const called = snap || !onStage ? 'free' : sceneHold(sim, def.id);
+  // Attendu mais encore loin (la scène part à la minute où son planning l'y envoie): qu'il vienne.
+  const hold =
+    called === 'cast' && playerGap(sim, body.x, body.y) > SCENE_STAGING.sight ? 'free' : called;
   if (hold === 'placed') {
     rt.route = null;
     state.presence = 'here';

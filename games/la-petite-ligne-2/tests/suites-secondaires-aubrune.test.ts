@@ -599,7 +599,7 @@ describe('écriture des suites secondaires d’Aubrune', () => {
     wait(sim, 1);
     playScene(sim, 'le-concert-du-quai');
     expect(sim.world.progress.quests[Q]?.done).toBe(true);
-    expect(fact(sim, 'aubrune.train.en-gare')).not.toBe(true);
+    expect(fact(sim, 'aubrune.train.en-gare')).toBeUndefined();
     expect(sim.world.players.map((p, i) => p.money - (money[i] ?? 0))).toEqual([1000, 1000]);
   });
 

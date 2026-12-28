@@ -38,6 +38,11 @@
       "seconds": 3
     },
     {
+      "do": "walk",
+      "who": "ambroise",
+      "to": "quai-e"
+    },
+    {
       "do": "say",
       "who": "ambroise",
       "text": "Lacombe.",
