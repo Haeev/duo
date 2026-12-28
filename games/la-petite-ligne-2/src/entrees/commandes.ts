@@ -9,6 +9,7 @@ import type { GameAction } from '../actions';
 import type { CameraInput } from '../rendu/camera';
 import type { GameView } from '../session';
 import type { StepInput } from '../simulation/noyau/entrees';
+import { gestureTakesKey } from '../simulation/scenes/attente';
 import { riddenBy } from '../simulation/vehicules/places';
 import { INPUT_TUNING, type InputTuning } from './reglages';
 
@@ -135,7 +136,13 @@ export function createControls(options: ControlsOptions): Controls {
       const picked = SLOTS.map((action) => input.wasPressed(action));
       if (!captured) {
         // Daté du pas que l'écran montre: l'hôte juge un geste minuté (balancier) sur ce pas.
-        if (act) view.send(world === null ? { type: 'act' } : { type: 'act', tick: world.tick });
+        // Un geste demandé par une scène prend la touche: tenue, elle part avec les commandes du pas.
+        const taken =
+          world !== null &&
+          local !== null &&
+          gestureTakesKey({ world, content: view.content }, local);
+        if (act && !taken)
+          view.send(world === null ? { type: 'act' } : { type: 'act', tick: world.tick });
         picked.forEach((pressed, slot) => {
           if (pressed) view.send({ type: 'select_slot', slot });
         });

@@ -69,7 +69,7 @@
       "parts": [
         {
           "role": "a",
-          "hint": "Tiens l'échelle, sous la pendule.",
+          "hint": "Tiens l'échelle, sous la pendule: appuie et tiens.",
           "done": [
             {
               "type": "reach",
@@ -77,11 +77,15 @@
               "who": "one",
               "radius": 4
             }
-          ]
+          ],
+          "gesture": {
+            "type": "hold",
+            "seconds": 2.5
+          }
         },
         {
           "role": "b",
-          "hint": "Passe la clé de remontage à Ambroise.",
+          "hint": "Quand l'échelle ne bouge plus, passe la clé à Ambroise: appuie.",
           "done": [
             {
               "type": "reach",
@@ -89,9 +93,13 @@
               "who": "one",
               "radius": 4
             }
-          ]
+          ],
+          "gesture": {
+            "type": "press"
+          }
         }
-      ]
+      ],
+      "together": 0.5
     },
     {
       "do": "say",

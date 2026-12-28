@@ -6,6 +6,9 @@
  * seul écrit l'état.
  */
 import type { BeatDef, SceneDef, SceneRun } from '../../donnees/schemas/scene';
+import type { PlayerIndex } from '../../donnees/schemas/communs';
+import type { Look as BrickLook } from '../briques/types';
+import { SIM_DT } from '../noyau/constantes';
 import { evaluateStepAll } from '../quetes/conditions';
 import { STORY } from '../quetes/reglages';
 import type { SimContext } from '../noyau/systemes';
@@ -15,6 +18,7 @@ import { playerOfRole, type RoleHolder } from './roles';
 type AwaitBeat = Extract<BeatDef, { do: 'await' }>;
 type Part = AwaitBeat['parts'][number];
 type Look = Pick<SimContext, 'world' | 'content' | 'dt'>;
+type Place = Pick<BrickLook, 'world' | 'content'>;
 
 /** L'attente où en est cette scène, `null` si elle n'attend pas les joueurs. */
 export function awaitOf(def: SceneDef, run: SceneRun): AwaitBeat | null {
@@ -37,7 +41,7 @@ function placesOf(part: Part): Part['done'] {
 }
 
 /** Le joueur de cette partie est-il à son rendez-vous ? `null`: elle n'en donne pas. */
-function isThere(look: Look, run: RoleHolder, part: Part): boolean | null {
+function isThere(look: Place, run: RoleHolder, part: Part): boolean | null {
   const places = placesOf(part);
   if (places.length === 0) return null;
   const actor = playerOfRole(run, part.role);
@@ -122,4 +126,23 @@ export function returningScene(
     last ??= i;
   }
   return current === null ? last : null;
+}
+
+/**
+ * La touche d'action de ce joueur sert-elle au geste que la scène lui demande ? Alors elle ne vise
+ * plus rien d'autre (parler à l'habitant d'en face couperait le geste). Loin du rendez-vous, ou
+ * devant un geste délaissé, elle reste la touche de tous les jours. Vaut chez l'hôte et l'invité.
+ */
+export function gestureTakesKey(look: Place, player: PlayerIndex): boolean {
+  const run = look.world.common.story?.scene ?? null;
+  if (run === null) return false;
+  const beat = look.content.places[run.place]?.scenes[run.id]?.beats[run.beat];
+  if (beat?.do !== 'await') return false;
+  return beat.parts.some((part) => {
+    const type = part.gesture?.type;
+    if (type !== 'hold' && type !== 'press') return false;
+    if (playerOfRole(run, part.role) !== player) return false;
+    const there = isThere(look, run, part);
+    return there ?? (look.world.tick - run.since) * SIM_DT < SCENE_WAITING.idleSeconds;
+  });
 }

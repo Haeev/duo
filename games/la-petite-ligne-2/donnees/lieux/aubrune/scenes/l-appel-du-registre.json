@@ -12,9 +12,7 @@
     "when": [
       {
         "type": "event_is",
-        "events": [
-          "veillee-du-premier-train"
-        ],
+        "events": ["veillee-du-premier-train"],
         "when": "begun"
       },
       {

@@ -203,3 +203,28 @@ export function speakersOf(sim: Sim, id: string, lineSeconds = 4): string[] {
   if (!playThrough(sim, id, { lineSeconds, visit })) far.push(`${id}: pas vue jusqu'au bout`);
   return far;
 }
+
+/**
+ * Fait le geste que la scène demande maintenant, s'il y en a un: ceux qui tiennent d'abord, puis
+ * l'appui de l'autre. Les joueurs sont déjà à leur place. Pour les tests qui lisent une scène.
+ */
+export function doGestures(sim: Sim): void {
+  const run = sceneNow(sim);
+  const beat =
+    run === null ? undefined : sim.content.places[run.place]?.scenes[run.id]?.beats[run.beat];
+  if (run === null || beat?.do !== 'await') return;
+  const holders: PlayerIndex[] = [];
+  const pressers: PlayerIndex[] = [];
+  let seconds = 0;
+  for (const part of beat.parts) {
+    if (part.gesture?.type === 'press') pressers.push(roleOf(run, part.role));
+    if (part.gesture?.type !== 'hold') continue;
+    holders.push(roleOf(run, part.role));
+    seconds = Math.max(seconds, part.gesture.seconds);
+  }
+  if (holders.length + pressers.length === 0) return;
+  const steps = (s: number): number => Math.round(s / SIM_DT);
+  for (let i = 0; i < steps(0.2); i++) stepHeld(sim, []);
+  for (let i = 0; i < steps(seconds + 0.3); i++) stepHeld(sim, holders);
+  for (let i = 0; i < steps(0.15); i++) stepHeld(sim, [...holders, ...pressers]);
+}

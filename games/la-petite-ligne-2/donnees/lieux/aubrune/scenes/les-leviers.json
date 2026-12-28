@@ -59,11 +59,31 @@
     {
       "do": "say",
       "who": "narrator",
-      "text": "Tu tires le premier levier. Demande à ta moitié ce qui bouge, dehors.",
+      "text": "Commence par le premier levier. Puis demande à ta moitié ce qui bouge, dehors.",
       "emote": null,
       "sound": null,
       "to": "a",
       "seconds": null
+    },
+    {
+      "do": "await",
+      "parts": [
+        {
+          "role": "a",
+          "hint": "Tire le premier levier: appuie.",
+          "done": [
+            {
+              "type": "reach",
+              "point": "po",
+              "who": "one",
+              "radius": 4
+            }
+          ],
+          "gesture": {
+            "type": "press"
+          }
+        }
+      ]
     },
     {
       "do": "say",
@@ -77,11 +97,32 @@
     {
       "do": "say",
       "who": "narrator",
-      "text": "Le deuxième, alors. Il résiste. Tu tires des deux mains.",
+      "text": "Le deuxième, alors. Il résiste: il faudra y mettre les deux mains.",
       "emote": null,
       "sound": null,
       "to": "a",
       "seconds": null
+    },
+    {
+      "do": "await",
+      "parts": [
+        {
+          "role": "a",
+          "hint": "Tire le deuxième levier: appuie et tiens.",
+          "done": [
+            {
+              "type": "reach",
+              "point": "po",
+              "who": "one",
+              "radius": 4
+            }
+          ],
+          "gesture": {
+            "type": "hold",
+            "seconds": 1.5
+          }
+        }
+      ]
     },
     {
       "do": "say",
@@ -97,7 +138,7 @@
       "parts": [
         {
           "role": "a",
-          "hint": "Tiens le levier, sans forcer.",
+          "hint": "Tiens le deuxième levier, sans forcer, jusqu'à ce que ta moitié ait fini: appuie et tiens.",
           "done": [
             {
               "type": "reach",
@@ -105,11 +146,15 @@
               "who": "one",
               "radius": 4
             }
-          ]
+          ],
+          "gesture": {
+            "type": "hold",
+            "seconds": 1.5
+          }
         },
         {
           "role": "b",
-          "hint": "Porte le nid à l'abri, sur le rebord du poste.",
+          "hint": "Porte le nid à l'abri, sur le rebord du poste: vas-y, puis appuie.",
           "done": [
             {
               "type": "reach",
@@ -117,9 +162,13 @@
               "who": "one",
               "radius": 4
             }
-          ]
+          ],
+          "gesture": {
+            "type": "press"
+          }
         }
-      ]
+      ],
+      "together": 0.5
     },
     {
       "do": "say",
