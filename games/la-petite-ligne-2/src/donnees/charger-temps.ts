@@ -210,8 +210,10 @@ export function validateTimeAndBook(content: Content): string[] {
     const t = photo.target;
     if (t.type === 'point' || t.type === 'object') {
       const place = content.places[t.place];
-      if (place === undefined) problems.push(`${at}: lieu inconnu « ${t.place} »`);
-      else if (t.type === 'point' && !(t.point in place.map.points))
+      // Lieu encore dans ses lots: son point ou son objet se contrôle à l'arrivée.
+      if (place === undefined) {
+        if (!placeIsKnown(content, t.place)) problems.push(`${at}: lieu inconnu « ${t.place} »`);
+      } else if (t.type === 'point' && !(t.point in place.map.points))
         problems.push(`${at}: point inconnu « ${t.point} »`);
       else if (t.type === 'object' && !place.map.objects.some((o) => o.id === t.object))
         problems.push(`${at}: objet de carte inconnu « ${t.object} »`);

@@ -92,13 +92,14 @@ function refusal(kind: keyof typeof REFUSAL_TEXT, reason: string): RestoreResult
 
 /**
  * Les lieux dont une sauvegarde a besoin avant d'être reprise: celui où l'on joue et tous ceux où
- * l'on est allé (le carnet et les contrôles de reprise les lisent). Vide si elle est illisible.
+ * l'on est allé (le carnet et les contrôles de reprise les lisent), dans l'ordre
+ * des voyages: un lieu peut citer ceux d'avant. Vide si elle est illisible.
  */
 export function savedPlaces(loaded: Pick<LoadedSave, 'dataSchema' | 'data'>): string[] {
   const read = readSave(loaded);
   if (!read.ok) return [];
   const { common, progress, places } = read.world;
-  return [common.place, ...progress.opened, ...Object.keys(places)];
+  return [...progress.opened, ...Object.keys(places), common.place];
 }
 
 /**

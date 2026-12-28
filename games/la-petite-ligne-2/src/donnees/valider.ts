@@ -27,7 +27,7 @@ import { validateVillagerLives } from '../simulation/habitants/valider';
 import { isFactKey, playerFactKey } from '../simulation/regles/memoire';
 import { WARDROBE } from '../simulation/regles/recompenses';
 import { decisionOptions } from '../simulation/quetes/decisions';
-import { validateStory } from '../simulation/quetes/valider';
+import { storyChecks } from '../simulation/quetes/valider';
 import { checkRecipes } from '../simulation/cuisine/valider';
 import { validateHousings } from '../simulation/logement/valider';
 import { validatePassages } from '../simulation/lieux/valider';
@@ -897,7 +897,9 @@ export function* contentChecks(content: Content): Steps<string[]> {
   problems.push(...validateVillagerLives(content, checkCondition));
   yield;
   // Suites de quêtes et scènes: références, et aucune suite qui puisse se bloquer.
-  problems.push(...validateStory(content, { condition: checkCondition, effect: checkEffect }));
+  problems.push(
+    ...(yield* storyChecks(content, { condition: checkCondition, effect: checkEffect })),
+  );
   yield;
   problems.push(...validateHousings(content));
   yield;

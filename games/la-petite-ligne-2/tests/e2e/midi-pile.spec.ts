@@ -34,7 +34,7 @@ test.skip(
   'Hautefonte n’est pas montée dans donnees/ (lieu pas encore livré)',
 );
 
-test.beforeAll(async () => {
+test.beforeAll(() => {
   test.setTimeout(120_000);
   const made = spawnSync(
     'pnpm',

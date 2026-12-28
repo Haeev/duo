@@ -190,12 +190,22 @@ export function createGuest(
     return missing.length > 0;
   }
 
+  /**
+   * L'état affiché est encore celui du lieu quitté (les lots du nouveau arrivent): les positions
+   * reçues parlent déjà du nouveau et n'ont rien à faire dans l'ancien.
+   */
+  function behind(w: WorldState): boolean {
+    return common !== null && w.common.place !== common.common.place;
+  }
+
   function onCommon(message: SliceMessage<'common'>): void {
     const before = common?.common.place ?? null;
     common = message;
     stale = true;
     const to = message.common.place;
-    needPlaces([to]);
+    // En voyage, le lieu d'arrivée se demande tout de suite. Au premier état, on attend de savoir où
+    // l'on est déjà allé (`assemble`): les lieux se chargent dans l'ordre des voyages.
+    if (assembled !== null) needPlaces([to]);
     if (before === null || before === to) return;
     // Bascule: rien de l'ancien lieu ne s'applique au nouveau (instantanés, prédiction, geste).
     placeSince = message.tick;
@@ -217,7 +227,7 @@ export function createGuest(
     stepsSinceFast = 0;
     snapshots.push(message, now());
     const w = world();
-    if (me === null || w === null) return;
+    if (me === null || w === null || behind(w)) return;
     walk.reconcile(withGesture(w), w.players[me].body, message.ack);
     // L'hôte a joué la commande de l'intention sans confirmer le geste: il ne viendra pas.
     if (gesture !== null && gesture.confirmed === null && gesture.seq !== null)
@@ -278,7 +288,7 @@ export function createGuest(
     if (place.id !== common.common.place || fast.place !== place.id || fast.tick < placeSince)
       return assembled;
     // Ses fiches arrivent encore: rien ne s'affiche à moitié (ni habitant, ni portrait manquant).
-    if (needPlaces([place.id, ...known.opened])) {
+    if (needPlaces([...known.opened, place.id])) {
       waitsForPlaces = true;
       return assembled;
     }
@@ -342,7 +352,7 @@ export function createGuest(
       const dt = lastRender === null ? 0 : Math.max(0, (nowMs - lastRender) / 1000);
       lastRender = nowMs;
       const shown = withGesture(w);
-      const sample = snapshots.sample(nowMs);
+      const sample = behind(w) ? null : snapshots.sample(nowMs);
       const bodies = [moverOf(shown.players[0].body), moverOf(shown.players[1].body)] as const;
       const id = shown.common.place;
       const current = shown.places[id];
@@ -369,7 +379,7 @@ export function createGuest(
           villagers = moved;
         }
       }
-      if (me !== null) walk.render(dt, alpha, bodies[me]);
+      if (me !== null && !behind(w)) walk.render(dt, alpha, bodies[me]);
       return {
         ...shown,
         minutes,
@@ -413,7 +423,7 @@ export function createGuest(
         if (gesture.age > settings.prediction.gestureTimeoutTicks) gesture = null;
       }
       const w = world();
-      if (w === null) return;
+      if (w === null || behind(w)) return;
       walk.step(withGesture(w), frame);
     },
     onEvent(listener) {

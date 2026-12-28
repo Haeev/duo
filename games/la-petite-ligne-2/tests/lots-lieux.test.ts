@@ -64,6 +64,7 @@ if (declared === undefined) throw new Error('Hautefonte sans lot.json');
 function machine(
   start: Files,
   lot: Files,
+  lateMs = 0,
 ): { content: Content; places: PlaceLoader; read: string[] } {
   const read: string[] = [];
   const content = loadContent(start, new Set([HAUTEFONTE]));
@@ -72,6 +73,7 @@ function machine(
     read: async (place) => {
       read.push(place);
       await loadPlacePortraits(place);
+      await new Promise((resolve) => setTimeout(resolve, lateMs));
       return lot;
     },
   });
@@ -183,6 +185,37 @@ describe('lots de Hautefonte', () => {
       expect(Object.keys(guest.view.world()?.places[HAUTEFONTE]?.villagers ?? {})).toContain(
         'nanou',
       );
+      host.dispose();
+      guest.dispose();
+    });
+  });
+
+  it('un invité plus lent que l’hôte garde le lieu quitté tel quel jusqu’à l’arrivée', async () => {
+    const mine = machine(start, lot);
+    const theirs = machine(start, lot, 1500);
+    await together(async (duo) => {
+      const host = createSession({ duo: duo.hostGame, ...mine });
+      const guest = createSession({ duo: duo.guestGame, ...theirs });
+      const sim = host.hostSim();
+      if (sim === null) throw new Error('hôte sans simulation');
+      await play(host, guest, () => guest.view.world() !== null);
+      const before = guest.view.world()?.players.map((p) => ({ ...p.body }));
+      askToLeave(sim, null);
+      sim.revisions.common += 1;
+      let apart = 0;
+      await play(host, guest, () => {
+        const shown = guest.view.frame(1);
+        if (shown?.common.place === HAUTEFONTE) return true;
+        if (sim.world.common.place === HAUTEFONTE) {
+          apart += 1;
+          shown?.players.forEach((p, i) => {
+            const was = before?.[i] ?? { x: NaN, y: NaN };
+            expect(Math.hypot(p.body.x - was.x, p.body.y - was.y)).toBeLessThan(1);
+          });
+        }
+        return false;
+      });
+      expect(apart).toBeGreaterThan(20);
       host.dispose();
       guest.dispose();
     });
