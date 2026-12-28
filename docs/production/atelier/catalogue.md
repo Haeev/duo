@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 327 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 338 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -21,7 +21,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tabouret-sauge` | Tabouret sauge | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
 | `banc` | Banc | banc | 1,7 x 0,53 x 0,88 | 2 x 1 | perform, sit | 17 | 0 |
 | `banc-d-eglise` | Banc d'église | banc | 2 x 0,86 x 0,97 | 2 x 1 | sit | 14 | 0 |
-| `banc-de-ferme` | Banc de ferme | banc | 1,86 x 0,36 x 0,45 | 2 x 1 | sit | 2 | 0 |
+| `banc-de-ferme` | Banc de ferme | banc | 1,86 x 0,36 x 0,45 | 2 x 1 | sit | 3 | 0 |
 | `banc-de-hall` | Banc de hall | banc | 1,94 x 0,61 x 0,98 | 2 x 1 | sit | 0 | 0 |
 | `banc-de-quai` | Banc de quai | banc | 2,03 x 0,61 x 1,1 | 2 x 1 | wait, sit | 0 | 1 |
 | `banc-de-table` | Banc de table | banc | 1,6 x 0,32 x 0,46 | 2 x 1 | sit | 4 | 0 |
@@ -68,7 +68,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `plonge` | Plonge | plan-de-travail | 0,96 x 0,73 x 1,09 | 1 x 1 | - | 0 | 1 |
 | `bascule-de-meunier` | Bascule de meunier | poste | 0,92 x 0,64 x 1,2 | 1 x 1 | - | 1 | 0 |
 | `billot-de-boucher` | Billot de boucher | poste | 0,65 x 0,61 x 0,98 | 1 x 1 | - | 0 | 0 |
-| `chevalet-de-sciage` | Chevalet de sciage | poste | 1 x 0,54 x 0,76 | 1 x 1 | - | 1 | 0 |
+| `chevalet-de-sciage` | Chevalet de sciage | poste | 1 x 0,54 x 0,76 | 1 x 1 | - | 2 | 0 |
 | `enclume` | Forge | poste | 0,68 x 0,67 x 0,86 | 1 x 1 | craft | 1 | 0 |
 | `enclume-de-travail` | Enclume | poste | 0,68 x 0,67 x 0,86 | 1 x 1 | - | 1 | 0 |
 | `fonts-baptismaux` | Fonts baptismaux | poste | 0,8 x 0,8 x 1 | 1 x 1 | - | 1 | 0 |
@@ -219,9 +219,12 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `bordure-de-carre` | Bordure de carré | structure | 1 x 0,07 x 0,18 | 1 x 1 | - | 23 | 0 |
 | `cloche` | Cloche | structure | 1 x 1 x 1,74 | 1 x 1 | - | 1 | 0 |
 | `colonne-de-marbre` | Colonne de marbre | structure | 0,8 x 0,8 x 3,6 | 1 x 1 | - | 0 | 0 |
+| `eboulis-du-tunnel` | Éboulis | structure | 4,8 x 3,95 x 2,17 | 5 x 4 | - | 1 | 0 |
 | `goulotte-du-moulin` | Coursier du moulin | structure | 4,99 x 2,98 x 1,7 | 5 x 3 | - | 1 | 0 |
 | `horloge-sur-pied` | Horloge sur pied | structure | 0,76 x 0,76 x 2,95 | 1 x 1 | - | 0 | 0 |
 | `lampadaire-a-globes` | Lampadaire à globes | structure | 0,63 x 0,63 x 2,09 | 1 x 1 | - | 0 | 0 |
+| `niche-de-la-boite` | Niche | structure | 1,64 x 0,32 x 1,92 | 2 x 1 | - | 1 | 0 |
+| `niche-de-tunnel` | Niche | structure | 1,64 x 0,32 x 1,92 | 2 x 1 | - | 1 | 0 |
 | `paroi-a-fenetre` | Paroi à fenêtre | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `paroi-au-plan-de-ligne` | Paroi au plan de la ligne | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `paroi-de-voiture` | Paroi de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
@@ -231,13 +234,14 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `porte-de-voiture` | Porte de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `poste-pneumatique` | Poste pneumatique | structure | 0,9 x 0,56 x 3,6 | 1 x 1 | read | 0 | 0 |
 | `potelets-a-cordon` | Potelets à cordon | structure | 1,95 x 0,26 x 0,98 | 2 x 1 | - | 0 | 0 |
-| `abreuvoir-de-pierre` | Abreuvoir de pierre | exterieur | 0,96 x 0,81 x 1,17 | 1 x 1 | - | 0 | 0 |
+| `abreuvoir-de-pierre` | Abreuvoir de pierre | exterieur | 0,96 x 0,81 x 1,17 | 1 x 1 | - | 1 | 0 |
 | `abri-de-tram` | Abri de tram | exterieur | 2,98 x 1,63 x 2,73 | 3 x 2 | wait, sit | 0 | 2 |
 | `arrosoir-de-zinc` | Arrosoir de zinc | exterieur | 0,25 x 0,8 x 0,47 | 1 x 1 | - | 3 | 0 |
 | `beche-plantee` | Bêche plantée | exterieur | 0,33 x 0,23 x 1,1 | 1 x 1 | - | 1 | 0 |
 | `bidon-d-huile` | Bidon d'huile | exterieur | 0,74 x 0,54 x 0,74 | 1 x 1 | - | 0 | 0 |
 | `boite-aux-lettres` | Boîte aux lettres | exterieur | 0,38 x 0,34 x 1,39 | 1 x 1 | - | 2 | 0 |
 | `boite-aux-lettres-de-ville` | Boîte aux lettres | exterieur | 0,42 x 0,27 x 1,45 | 1 x 1 | - | 0 | 0 |
+| `borne-kilometrique` | Borne kilométrique | exterieur | 0,48 x 0,26 x 0,8 | 1 x 1 | - | 1 | 0 |
 | `butee-de-quilles` | Fond de piste des quilles | exterieur | 1 x 1,5 x 0,33 | 1 x 2 | - | 1 | 0 |
 | `butoir-de-voie` | Butoir de voie | exterieur | 1,96 x 0,92 x 0,94 | 2 x 1 | - | 0 | 0 |
 | `cabane-a-outils` | Cabane à outils | exterieur | 1,7 x 1,68 x 2 | 2 x 2 | - | 1 | 0 |
@@ -252,12 +256,13 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `dalle-des-lacombe` | Dalle des Lacombe | exterieur | 1,97 x 2,55 x 0,76 | 2 x 3 | - | 1 | 0 |
 | `enseigne-de-consigne` | Enseigne de la consigne | exterieur | 1,9 x 0,25 x 2,26 | 2 x 1 | - | 0 | 0 |
 | `epouvantail` | Épouvantail | exterieur | 0,99 x 0,42 x 1,7 | 1 x 1 | - | 1 | 0 |
-| `essieu-perdu` | Essieu de wagon | exterieur | 1,6 x 0,82 x 0,8 | 2 x 1 | - | 1 | 0 |
+| `essieu-perdu` | Essieu de wagon | exterieur | 1,6 x 0,82 x 0,8 | 2 x 1 | - | 2 | 0 |
 | `etabli-de-depot` | Établi du dépôt | exterieur | 1,84 x 0,83 x 1,13 | 2 x 1 | - | 0 | 0 |
 | `etal-de-marche` | Étal de marché | exterieur | 2,92 x 1,8 x 2,42 | 3 x 2 | - | 0 | 0 |
 | `fiacre` | Fiacre | exterieur | 1,64 x 4,82 x 2,18 | 2 x 6 | - | 0 | 0 |
 | `fontaine-de-ville` | Fontaine | exterieur | 1,66 x 1,66 x 2,68 | 2 x 2 | relieve | 0 | 0 |
 | `fontaine-des-arcades` | Fontaine des Arcades | exterieur | 5,34 x 5,34 x 2,94 | 6 x 6 | - | 0 | 0 |
+| `guerite-du-cantonnier` | Guérite du cantonnier | exterieur | 2,95 x 1,94 x 2,57 | 3 x 2 | - | 1 | 0 |
 | `heurtoir` | Heurtoir | exterieur | 1,96 x 0,92 x 0,94 | 2 x 1 | - | 1 | 0 |
 | `lanterne-de-quai` | Lanterne de quai | exterieur | 0,53 x 0,96 x 3 | 1 x 1 | - | 3 | 0 |
 | `levier-d-aiguille` | Levier d'aiguille | exterieur | 0,96 x 0,44 x 0,68 | 1 x 1 | - | 2 | 0 |
@@ -268,9 +273,11 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `muret-de-5-m` | Muret de pierre, 5 m | exterieur | 5 x 0,46 x 1 | 5 x 1 | - | 4 | 0 |
 | `nichoir` | Nichoir | exterieur | 0,36 x 0,32 x 1,66 | 1 x 1 | - | 0 | 0 |
 | `obstacle-de-verrou` | Obstacle | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | passage | 37 | 0 |
+| `oratoire-de-la-source` | Oratoire de la source | exterieur | 1,24 x 0,98 x 1,98 | 2 x 1 | - | 1 | 0 |
 | `palissade-aux-affiches` | Palissade aux affiches | exterieur | 2 x 0,23 x 1,9 | 2 x 1 | - | 0 | 0 |
 | `palissade-de-chantier` | Palissade de chantier | exterieur | 2 x 0,23 x 1,9 | 2 x 1 | - | 0 | 0 |
 | `panneau-de-gare` | Panneau de gare | exterieur | 0,98 x 0,17 x 2,79 | 1 x 1 | - | 1 | 0 |
+| `pierre-levee` | La Pierre Levée | exterieur | 1,57 x 1,4 x 2,67 | 2 x 2 | - | 1 | 0 |
 | `pile-de-traverses` | Pile de traverses | exterieur | 2,73 x 1,21 x 0,61 | 3 x 2 | - | 0 | 0 |
 | `pompe` | Pompe à eau | exterieur | 0,81 x 0,95 x 1,25 | 1 x 1 | relieve | 4 | 0 |
 | `portillon-a-deux-vantaux` | Portillon à deux vantaux | exterieur | 1,99 x 0,52 x 1,1 | 2 x 1 | - | 2 | 0 |
@@ -279,22 +286,26 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `pot-de-fleurs` | Pot de fleurs | exterieur | 0,36 x 0,34 x 0,61 | 1 x 1 | - | 2 | 0 |
 | `pot-de-fleurs-essai` | Pot de fleurs | exterieur | sans modèle | 1 x 1 | - | 0 | 1 |
 | `poteau-de-quai` | Poteau de quai | exterieur | 0,98 x 0,17 x 2,79 | 1 x 1 | travel | 1 | 0 |
+| `poteau-du-telegraphe` | Poteau du télégraphe | exterieur | 0,97 x 0,44 x 6 | 1 x 1 | - | 5 | 1 |
 | `poteau-indicateur` | Poteau indicateur | exterieur | 0,92 x 0,35 x 2,62 | 1 x 1 | - | 6 | 0 |
 | `poulailler` | Poulailler | exterieur | 2,97 x 1,95 x 1,52 | 3 x 2 | shelter | 1 | 0 |
 | `poulailler-d-essai` | Poulailler d'essai | exterieur | 2,97 x 1,95 x 1,52 | 3 x 2 | shelter | 0 | 0 |
 | `puits` | Puits | exterieur | 1,64 x 1,52 x 2,36 | 2 x 2 | - | 0 | 0 |
 | `reverbere` | Réverbère | exterieur | 0,6 x 0,44 x 3,28 | 1 x 1 | - | 10 | 0 |
+| `signal-carre` | Signal carré | exterieur | 0,98 x 0,76 x 4,5 | 1 x 1 | - | 1 | 1 |
 | `terre-cultivable` | Terre cultivable | exterieur | 5,99 x 3,98 x 0,28 | 6 x 4 | field | 1 | 0 |
+| `tete-d-escalier` | Escalier de service | exterieur | 2,82 x 2,58 x 2,25 | 3 x 3 | - | 1 | 0 |
 | `tombe-a-croix` | Tombe à croix | exterieur | 0,85 x 1,87 x 1,12 | 1 x 2 | - | 5 | 0 |
 | `tombe-a-stele-arrondie` | Tombe à stèle arrondie | exterieur | 0,85 x 1,88 x 0,96 | 1 x 2 | - | 5 | 0 |
 | `tombe-a-stele-droite` | Tombe à stèle droite | exterieur | 0,85 x 1,87 x 0,96 | 1 x 2 | - | 6 | 0 |
 | `tram-motrice` | Motrice de tram | exterieur | 8,04 x 2,36 x 5,49 | 8 x 3 | - | 0 | 1 |
 | `tram-remorque` | Remorque de tram | exterieur | 8,04 x 2,36 x 3 | 8 x 3 | - | 0 | 1 |
-| `traverses-empilees` | Traverses empilées | exterieur | 2,73 x 1,21 x 0,61 | 3 x 2 | - | 1 | 0 |
+| `traverses-empilees` | Traverses empilées | exterieur | 2,73 x 1,21 x 0,61 | 3 x 2 | - | 3 | 0 |
 | `wagon-oublie` | Wagon oublié | exterieur | 6,45 x 2,8 x 3,31 | 7 x 3 | - | 1 | 0 |
 | `bouche-d-egout` | Bouche d'égout | pose-au-sol | 0,9 x 0,58 x 0,16 | 1 x 1 | - | 0 | 0 |
 | `grille-d-arbre` | Grille d'arbre | pose-au-sol | 1,6 x 1,6 x 0,03 | 2 x 2 | - | 0 | 0 |
 | `planche-de-quilles` | Planche de quilles | pose-au-sol | 4,8 x 1,41 x 0,07 | 5 x 2 | - | 1 | 0 |
+| `voie-de-tunnel` | Voie ferrée | pose-au-sol | 2,41 x 4 x 0,09 | 3 x 4 | - | 8 | 0 |
 | `banderole` | Banderole | fete | 3,93 x 0,13 x 3,2 | 4 x 1 | - | 2 | 0 |
 | `brasero` | Brasero | fete | 0,79 x 0,8 x 1,1 | 1 x 1 | - | 1 | 0 |
 | `estrade-de-fanfare` | Estrade de la fanfare | fete | 3,8 x 2,99 x 2,55 | 4 x 3 | perform | 1 | 0 |
@@ -317,7 +328,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `galets-veines` | Galets veinés | nature | 0,76 x 0,59 x 0,12 | 1 x 1 | harvest | 2 | 0 |
 | `girolles` | Girolles | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | harvest | 2 | 0 |
 | `gros-chene` | Gros chêne | nature | 6,29 x 6,59 x 5,81 | 2 x 2 | harvest | 2 | 0 |
-| `gros-rocher` | Gros rocher | nature | 1,42 x 1,42 x 0,96 | 2 x 2 | - | 0 | 0 |
+| `gros-rocher` | Gros rocher | nature | 1,42 x 1,42 x 0,96 | 2 x 2 | - | 2 | 0 |
 | `gros-rocher-moussu` | Gros rocher moussu | nature | 1,45 x 1,43 x 0,86 | 2 x 2 | - | 3 | 0 |
 | `herbes-hautes` | Herbes hautes | nature | 0,73 x 0,7 x 0,37 | 1 x 1 | - | 42 | 0 |
 | `laisse-de-crue` | Laisse de crue | nature | 0,91 x 0,81 x 0,26 | 1 x 1 | harvest | 3 | 0 |
@@ -332,7 +343,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `pommier-d-automne` | Pommier | nature | 4,26 x 4,3 x 3,17 | 1 x 1 | harvest | 1 | 0 |
 | `rocher` | Rocher | nature | 0,93 x 0,7 x 0,48 | 1 x 1 | - | 6 | 0 |
 | `rocher-moussu` | Rocher moussu | nature | 0,96 x 0,88 x 0,5 | 1 x 1 | - | 5 | 0 |
-| `ronces` | Ronces à mûres | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 4 | 0 |
+| `ronces` | Ronces à mûres | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 5 | 0 |
 | `ronces-maison` | Ronces | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 2 | 0 |
 | `roseaux` | Roseaux | nature | 0,78 x 0,73 x 1,73 | 1 x 1 | - | 4 | 0 |
 | `tessons-du-lavoir` | Tessons au fond de la rigole | nature | 0,78 x 0,58 x 0,03 | 1 x 1 | harvest | 2 | 0 |

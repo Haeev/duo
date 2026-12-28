@@ -166,14 +166,14 @@ describe('vraie fabrication', () => {
       for (const match of read(name).matchAll(/(?:from|import)\s*["`]\.\/([^"`]+\.js)["`]/g))
         startup.add(match[1] ?? '');
     expect(startup.size).toBeGreaterThan(1);
-    // Plan de repli sans WebGL2, écran du service.
-    for (const late of ['ecran-socle', 'repere-essai', 'service'])
+    // Plan de repli sans WebGL2, écran du service, les douze écrans d'activité.
+    for (const late of ['ecran-socle', 'repere-essai', 'service', 'ecrans-lot'])
       expect(
         readdirSync(folder).filter((n) => n.startsWith(`${late}-`) && n.endsWith('.js')).length,
         `lot « ${late} »`,
       ).toBeGreaterThan(0);
     for (const name of startup)
-      expect(name).not.toMatch(/^(ecran-socle|repere-essai|service|fiches|portraits)-/);
+      expect(name).not.toMatch(/^(ecran-socle|repere-essai|service|ecrans-lot|fiches|portraits)-/);
   });
 
   it.skipIf(!available)(

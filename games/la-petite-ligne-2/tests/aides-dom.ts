@@ -5,6 +5,11 @@
  * voit se contrôle dans un navigateur (`tests/e2e/`).
  */
 import { vi } from 'vitest';
+import { screenLot } from '../src/interface/ecrans-tardifs';
+
+// Le lot des écrans est déjà là, comme après la première image: les essais d'écrans restent
+// directs. Son absence s'essaie à part (`ecrans-tardifs.test.ts`), par `screenLot` des options.
+await screenLot.load();
 
 const VOID = new Set(['br', 'hr', 'img', 'input']);
 
@@ -338,6 +343,7 @@ const fakeDocument = Object.assign(new EventTarget(), {
   documentElement: null as unknown as FakeElement,
   createElement: (tag: string) => make(tag, false),
   createElementNS: (_ns: string, tag: string) => make(tag, true),
+  createComment: () => new FakeNode(),
   createTextNode: (text: string) => new FakeText(text),
   querySelector: (selector: string) => fakeDocument.body.querySelector(selector),
   querySelectorAll: (selector: string) => fakeDocument.body.querySelectorAll(selector),
