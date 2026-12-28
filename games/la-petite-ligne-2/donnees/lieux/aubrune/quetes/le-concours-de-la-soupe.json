@@ -18,7 +18,7 @@
       "steps": [
         {
           "id": "ouverture",
-          "objective": "C'est le Concours de la soupe: retrouve ta moitié sur la place, deux marmites et une doyenne vous y attendent.",
+          "objective": "C'est le Concours de la soupe: retrouve ta moitié sur la place avant 17 h, deux marmites et une doyenne vous y attendent.",
           "target": {
             "point": "pl"
           },
