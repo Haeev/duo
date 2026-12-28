@@ -467,6 +467,23 @@ function fillEverything(sim: Sim): void {
     tally: { served: 3, lost: 1, calm: 2, tips: 185, swaps: 1 },
     patience: 1.25,
   };
+  // Dossier d'archives en cours: un choix validé, l'autre pupitre qui nomme, un papier en route.
+  place.archives = {
+    'dossier-essai': {
+      desks: [
+        { player: 0, pick: { piece: 'bon-essai', field: 'heure' }, ready: true, since: 5000 },
+        { player: 1, pick: { piece: 'liste-essai', field: null }, ready: false, since: 5100 },
+      ],
+      papers: [
+        { id: 'bon-essai', desk: 0, at: 'open', until: 4000 },
+        { id: 'liste-essai', desk: 1, at: 'open', until: 4000 },
+        { id: 'carnet-essai', desk: 1, at: 'tube', until: 5400 },
+      ],
+      links: [{ id: 'premier-essai', way: 1 }],
+      naming: 1,
+      hint: { level: 3, since: 4900, rescue: 0 },
+    },
+  };
   place.vehicles = {
     draisine: {
       out: true,
