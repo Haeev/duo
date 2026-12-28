@@ -68,7 +68,7 @@ export type PeerCopy = 'up-to-date' | 'pending' | 'failed' | 'unsupported' | 'un
 export interface Unreceived {
   /** `null`: l'autre machine n'arrive pas à lire la sienne, on ne sait pas ce qu'elle contient. */
   readonly head: SaveHead | null;
-  readonly cause: WriteFailure | 'transfer' | 'too-large' | 'unread';
+  readonly cause: WriteFailure | 'transfer' | 'too-large' | 'unread' | 'damaged';
 }
 
 /** Résultat de la recherche d'une révision, ici puis en face. */
@@ -101,6 +101,7 @@ export class SaveSync {
     string,
     { sha: string | null; revision: number; ok: boolean }
   >();
+  private readonly receivedHeads = new Map<string, number>();
   private readonly missed = new Map<string, Unreceived>();
   /** Jeux dont la sauvegarde d'ici n'a pas pu se lire à la dernière comparaison. */
   private readonly unreadHere = new Set<string>();
@@ -203,6 +204,11 @@ export class SaveSync {
     return known?.sha === sha256 ? 'up-to-date' : 'pending';
   }
 
+  /** Têtes reçues de l'autre machine pour ce jeu depuis le lancement de Duo. */
+  received(gameId: string): number {
+    return this.receivedHeads.get(gameId) ?? 0;
+  }
+
   /** Attend que ce jeu soit comparé, `timeoutMs` au plus. */
   async settled(gameId: string, timeoutMs: number): Promise<void> {
     await this.waitFor(() => !this.isBusy(gameId), timeoutMs);
@@ -297,10 +303,21 @@ export class SaveSync {
           revision: known?.revision ?? 0,
           ok: message.ok,
         });
+        this.noteRevision(message.game, message.revision ?? 0, 0);
         this.changed();
         return;
       }
     }
+  }
+
+  /**
+   * Retient le numéro de la partie d'en face, même quand elle n'arrive pas: ce qu'on joue ici doit
+   * le dépasser. Un saut démesuré sur `base` (notre numéro) n'est pas suivi.
+   */
+  private noteRevision(gameId: string, revision: number, base: number): void {
+    const known = this.peerHeads.get(gameId);
+    if (known === undefined || revision > Math.max(base, known.revision) + HEAD_LIMITS.jump) return;
+    known.revision = Math.max(known.revision, revision);
   }
 
   private async answerCompare(): Promise<void> {
@@ -310,6 +327,7 @@ export class SaveSync {
       try {
         const head = await this.ownHead(gameId, peerId);
         if (this.epoch !== epoch) return;
+        if (this.unreadHere.delete(gameId)) this.changed();
         if (head !== null) this.sendHead(gameId, head);
       } catch (error) {
         this.log('sync-read-failed', gameId, error);
@@ -326,7 +344,10 @@ export class SaveSync {
     const { saves, selfId } = this.deps;
     const head = await saves.head(gameId);
     if (head === null) return null;
-    if (head.members !== null) return shared(head, peerId) ? head : null;
+    if (head.members !== null) {
+      await this.claim(gameId, head.members);
+      return shared(head, peerId) ? head : null;
+    }
     const members = await saves.membersOf(gameId, head, selfId, peerId);
     if (members === null) return head;
     // Retenu dans la tête: la prochaine comparaison n'a plus à relire la révision.
@@ -337,8 +358,25 @@ export class SaveSync {
           { ...current, members: [...members] }
         : null,
     );
-    if (claimed?.sha256 === head.sha256) await this.deps.onClaim(gameId, members);
+    if (claimed?.sha256 === head.sha256) await this.claim(gameId, members);
     return claimed !== null && shared(claimed, peerId) ? claimed : null;
+  }
+
+  /**
+   * Donne aux séances de Duo 0.4 les joueurs de la partie. Sans effet une fois fait; en échec, la
+   * comparaison suivante recommence, et la sauvegarde n'en souffre pas.
+   */
+  private async claim(gameId: string, members: readonly string[]): Promise<void> {
+    try {
+      await this.deps.onClaim(gameId, members);
+    } catch (error) {
+      this.log('history-claim-failed', gameId, error);
+    }
+  }
+
+  /** Avant d'héberger: reconnaît les joueurs d'une partie 0.4, que la première écriture changerait. */
+  async recognize(gameId: string): Promise<void> {
+    if (this.peerId !== null) await this.ownHead(gameId, this.peerId);
   }
 
   private onHead(gameId: string, head: SaveHead): void {
@@ -349,6 +387,7 @@ export class SaveSync {
       revision: this.peerRevision(gameId),
       ok: true,
     });
+    this.receivedHeads.set(gameId, this.received(gameId) + 1);
     this.busy.set(gameId, (this.busy.get(gameId) ?? 0) + 1);
     this.changed();
     const previous = this.queues.get(gameId) ?? Promise.resolve();
@@ -358,6 +397,7 @@ export class SaveSync {
         this.log('sync-failed', gameId, error);
         const own = await this.deps.saves.head(gameId).catch(() => null);
         if (this.epoch !== epoch) return;
+        this.noteRevision(gameId, head.revision, own?.revision ?? 0);
         // Leur partie est en retard sur celle d'ici: rien d'important ne manque.
         if (own !== null && shared(own, peerId) && mergeHeads(own, head).head.sha256 === own.sha256)
           return;
@@ -377,16 +417,24 @@ export class SaveSync {
   /** Remet la copie d'ici d'accord avec la tête reçue. */
   private async absorb(
     gameId: string,
-    theirs: SaveHead,
+    received: SaveHead,
     peerId: string,
     epoch: number,
   ): Promise<void> {
     const { saves } = this.deps;
     const stored = await saves.head(gameId);
-    if (theirs.revision > (stored?.revision ?? 0) + HEAD_LIMITS.jump) {
-      this.log('sync-revision-refused', gameId, String(theirs.revision));
-      this.notReceived(gameId, theirs, 'transfer', stored);
-      return;
+    let theirs = received;
+    if (received.revision > (stored?.revision ?? 0) + HEAD_LIMITS.jump) {
+      this.log('sync-revision-refused', gameId, String(received.revision));
+      if (stored === null || !related(stored, received)) {
+        this.notReceived(gameId, received, 'damaged', stored);
+        return;
+      }
+      // Même partie, seul son numéro est faux: la lignée suffit, avec un numéro d'ici.
+      theirs = {
+        ...received,
+        revision: stored.revision + (stored.sha256 === received.sha256 ? 0 : 1),
+      };
     }
     this.peerHeads.set(gameId, { sha: theirs.sha256, revision: theirs.revision, ok: true });
     const mine = stored === null ? null : await this.ownHead(gameId, peerId);
@@ -411,8 +459,17 @@ export class SaveSync {
       } else this.notReceived(gameId, theirs, found, mine);
       return;
     }
-    if (merge?.relation === 'diverged')
-      if ((await this.ensure(gameId, theirs.sha256, theirs.size, epoch)) !== 'here') return;
+    if (merge?.relation === 'diverged' && mine !== null) {
+      const other = await this.ensure(gameId, theirs.sha256, theirs.size, epoch);
+      if (this.epoch !== epoch) return;
+      if (other !== 'here') {
+        // La nôtre l'emporte et l'autre n'est pas arrivée: elle reste en copie chez lui. Les deux
+        // savent qu'elle existe; la prochaine comparaison ira la chercher.
+        this.sayConflict(gameId, mine, theirs);
+        this.sendHave(gameId, mine);
+        return;
+      }
+    }
     if (this.epoch !== epoch) return;
 
     const progress = { skipped: false };
@@ -433,7 +490,7 @@ export class SaveSync {
     if (written === null || progress.skipped) return;
     this.missed.delete(gameId);
     if (this.epoch !== epoch) return;
-    this.deps.send({ k: 'have', game: gameId, sha: written.sha256, ok: true });
+    this.sendHave(gameId, written);
     if (written.sha256 !== mine?.sha256) {
       this.deps.journal.write('info', 'saves', 'sync-applied', {
         game: gameId,
@@ -444,14 +501,29 @@ export class SaveSync {
     await this.deps.onChange(gameId);
     if (merge?.relation === 'diverged' && mine !== null) {
       const [kept, other] = merge.winner === 'first' ? [mine, theirs] : [theirs, mine];
-      this.deps.journal.write('warn', 'saves', 'sync-conflict', {
-        game: gameId,
-        kept: kept.revision,
-        other: other.revision,
-      });
-      this.deps.onConflict(gameId, kept, other);
+      this.sayConflict(gameId, kept, other);
     }
     void this.fetchSetAside(gameId, written.backups, epoch);
+  }
+
+  private sayConflict(gameId: string, kept: SaveHead, other: SaveHead): void {
+    this.deps.journal.write('warn', 'saves', 'sync-conflict', {
+      game: gameId,
+      kept: kept.revision,
+      other: other.revision,
+    });
+    this.deps.onConflict(gameId, kept, other);
+    this.changed();
+  }
+
+  private sendHave(gameId: string, head: SaveHead): void {
+    this.deps.send({
+      k: 'have',
+      game: gameId,
+      sha: head.sha256,
+      ok: true,
+      revision: head.revision,
+    });
   }
 
   /** La partie de l'autre n'est pas arrivée: retenu ici pour le salon, et dit en face. */
@@ -488,7 +560,7 @@ export class SaveSync {
     if (written?.sha256 !== theirs.sha256 || this.epoch !== epoch) return;
     this.missed.delete(gameId);
     this.sendHead(gameId, written);
-    this.deps.send({ k: 'have', game: gameId, sha: written.sha256, ok: true });
+    this.sendHave(gameId, written);
     await this.deps.onChange(gameId);
   }
 
@@ -667,6 +739,11 @@ export class SaveSync {
  */
 function mayLeave(copy: SaveBackup, head: SaveHead, peerId: string): boolean {
   return copy.members === null ? head.members === null : copy.members.includes(peerId);
+}
+
+/** Même contenu, ou l'une descend de l'autre. */
+function related(a: SaveHead, b: SaveHead): boolean {
+  return a.sha256 === b.sha256 || a.ancestors.includes(b.sha256) || b.ancestors.includes(a.sha256);
 }
 
 function sharedWith(members: readonly string[] | null, peerId: string): boolean {

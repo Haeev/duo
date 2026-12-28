@@ -85,6 +85,8 @@ const PLATFORM_MAX_SAVE_BYTES = 33_554_432;
 const HISTORY_SHOWN = 3;
 /** Entrées de la fenêtre de tout l'historique, au plus. */
 const HISTORY_FULL = 500;
+/** Avance prise sur une partie d'en face dont on ignore le numéro. */
+const UNREAD_LEAD = 10_000;
 /** Bandeau d'un échec de sauvegarde par-dessus le jeu. */
 const SAVE_BAND_MS = 10_000;
 
@@ -165,6 +167,14 @@ interface RunningMatch {
   summary: EndSummary | null;
   /** Résumé donné avec la sauvegarde en cours d'écriture. */
   nextSummary: EndSummary | null;
+  /** Le jeu joint un résumé à ses sauvegardes (SDK du pont 1.3). */
+  tellsProgress: boolean;
+  /** Une sauvegarde de cette séance au moins est écrite. */
+  savedOnce: boolean;
+  /** Le jeu a répondu à l'arrêt par son résumé. */
+  answered: boolean;
+  /** Numéro que la partie doit dépasser: celle de l'autre, laissée en connaissance de cause. */
+  floor: number;
   /** Sauvegarde de sortie: attendue, écrite, ou en échec. */
   exitSave: 'none' | 'ok' | 'failed';
   lastSavedAt: number | null;
@@ -228,6 +238,14 @@ export class Platform {
   private wakers: (() => void)[] = [];
   private liveTimer: ReturnType<typeof setInterval> | null = null;
   private readonly historyWrites = new Set<Promise<void>>();
+  /** Résumés de fin qui attendent une écriture. */
+  private readonly reports = new Set<Promise<void>>();
+  /** Invité, partie finie: ce qu'on attend de l'hôte, et jusqu'à quand. */
+  private exitSaveWait: {
+    readonly gameId: string;
+    readonly received: number;
+    readonly until: number;
+  } | null = null;
   private readonly saveWrites = new Set<Promise<unknown>>();
   /** Historique demandé pendant une lecture: à relire ensuite. */
   private readonly historyStale = new Set<string>();
@@ -392,6 +410,7 @@ export class Platform {
     sessionProgress: (message) => {
       const running = this.running ?? this.stopping;
       if (running?.role !== 'host') return;
+      running.tellsProgress = true;
       running.nextSummary = { outcome: null, stats: message.stats, progress: message.progress };
     },
     matchEnd: (message) => {
@@ -428,11 +447,8 @@ export class Platform {
       // décidée, ici et chez l'autre (historique, écran de fin).
       const target = this.running ?? this.stopping;
       if (!message.finished && target?.role === 'host') {
-        // Sauvegarde de sortie en échec: la suite repartira de la précédente, le résumé aussi.
-        this.deps.liaison.reportSummary(
-          target.matchId,
-          target.exitSave === 'failed' ? (target.summary ?? { outcome: null, stats: [] }) : summary,
-        );
+        target.answered = true;
+        this.reportEnd(target, summary);
       }
     },
   };
@@ -491,12 +507,30 @@ export class Platform {
    */
   private unfinished(): boolean {
     if (this.running !== null || this.stopping !== null) return true;
-    if (this.deps.platform === 'darwin') return false;
+    return this.deps.platform !== 'darwin' && this.unsaved();
+  }
+
+  /** Écriture en cours, ou copie encore en route entre les deux machines. */
+  private unsaved(): boolean {
     const last = this.lastWritten;
     return (
       this.saveWrites.size > 0 ||
       this.historyWrites.size > 0 ||
+      this.reports.size > 0 ||
+      this.awaitsExitSave() ||
       (last !== null && this.sync.peerCopy(last.gameId, last.head.sha256) === 'pending')
+    );
+  }
+
+  /** Invité: la sauvegarde de sortie de l'hôte n'est pas encore entière ici. */
+  private awaitsExitSave(): boolean {
+    const wait = this.exitSaveWait;
+    return (
+      wait !== null &&
+      this.linkUp &&
+      this.peer !== null &&
+      Date.now() < wait.until &&
+      (this.sync.received(wait.gameId) === wait.received || this.sync.isBusy(wait.gameId))
     );
   }
 
@@ -522,7 +556,7 @@ export class Platform {
 
   /** Quelque chose reste à ranger: le système peut attendre un peu. */
   get busy(): boolean {
-    return !this.closed && (this.quitting || this.unfinished());
+    return !this.closed && (this.quitting || this.unfinished() || this.unsaved());
   }
 
   /** Le système s'arrête ou ferme la session: même fin, sans question, dans le délai qu'il laisse. */
@@ -543,6 +577,7 @@ export class Platform {
     try {
       await this.endBeforeClosing();
       await this.atMost(Promise.all(this.saveWrites), this.timings.closingWritesMs);
+      await Promise.all(this.reports);
       if (this.lastWritten !== null) {
         const { gameId, head } = this.lastWritten;
         await this.sync.delivered(gameId, head, this.timings.deliveryMs);
@@ -601,9 +636,8 @@ export class Platform {
         this.timings.closingSummaryMs,
       );
     }
-    // La sauvegarde de sortie de l'hôte, annoncée avant le résumé: qu'elle soit entière ici aussi.
-    if (running?.role === 'guest' && this.linkUp)
-      await this.sync.settled(running.game.manifest.id, this.timings.deliveryMs);
+    // Invité, même si la partie est finie depuis un instant: la sauvegarde de sortie de l'hôte.
+    await this.waitUntil(() => !this.awaitsExitSave(), this.timings.exitSaveMs);
   }
 
   /** Attend `check`, revu à chaque publication, `timeoutMs` au plus. */
@@ -1667,6 +1701,10 @@ export class Platform {
       loadedSha: null,
       summary: null,
       nextSummary: null,
+      tellsProgress: false,
+      savedOnce: false,
+      answered: false,
+      floor: 0,
       exitSave: 'none',
       lastSavedAt: null,
       saveTrouble: null,
@@ -1764,6 +1802,17 @@ export class Platform {
         return 'not-received';
       // L'accord valait pour ce départ: le prochain se redemande si rien n'est arrivé.
       this.acceptedOlder.delete(gameId);
+      await this.sync.recognize(gameId).catch((error: unknown) => {
+        this.deps.journal.write('warn', 'saves', 'recognize-failed', {
+          game: gameId,
+          message: error instanceof Error ? error.message : String(error),
+        });
+      });
+      // Ce soir l'emporte sur la partie laissée en face (ADR 0030, point 3). Numéro inconnu, parce
+      // qu'elle n'a pas pu se lire là-bas: on prend une avance franche.
+      if (missed !== null)
+        running.floor =
+          missed.head?.revision ?? (this.slotHead(gameId)?.revision ?? 0) + UNREAD_LEAD;
       running.saveTaken = true;
       const stored = await this.deps.saves.read(gameId);
       const members = (await this.deps.saves.head(gameId))?.members ?? null;
@@ -1974,8 +2023,10 @@ export class Platform {
       async (stored) => {
         this.historySync.announce(stored);
         this.loadHistory(entry.gameId);
-        // La vraie fin est inscrite: le marqueur ne doit plus la raconter autrement.
-        if (this.running === null) await this.deps.history.keepLive(null).catch(() => undefined);
+        // La vraie fin est inscrite: le marqueur ne doit plus la raconter autrement. Tant que le
+        // résumé manque, il porte encore le dernier connu, au cas où tout s'arrête là.
+        if (this.running === null && !this.reportPending(entry))
+          await this.deps.history.keepLive(null).catch(() => undefined);
       },
       (error: unknown) => {
         this.deps.journal.write('error', 'platform', 'history-write-failed', {
@@ -2025,6 +2076,14 @@ export class Platform {
   private finishRunning(running: RunningMatch, end: MatchEnd | null): void {
     this.running = null;
     this.pendingStop = null;
+    if (running.role === 'guest' && running.started && this.declares(running.game, 'exit')) {
+      const gameId = running.game.manifest.id;
+      this.exitSaveWait = {
+        gameId,
+        received: this.sync.received(gameId),
+        until: Date.now() + this.timings.exitSaveMs,
+      };
+    }
     this.stopTimers();
     const host = this.gameHost;
     const gameName = running.game.manifest.name;
@@ -2089,8 +2148,59 @@ export class Platform {
     this.stopped = host.stop(reason, saveOnStop, awaitEnd).then(() => {
       if (this.stopping === running) this.stopping = null;
       if (saveOnStop) this.reportExitSave(running);
+      // Page figée, jeu tombé pendant l'arrêt: ce que la dernière sauvegarde contient.
+      if (running.role === 'host' && running.started && !running.answered)
+        this.reportEnd(running, null);
       void this.offerSave(running);
     });
+  }
+
+  /**
+   * Résumé de la séance arrêtée: celui du jeu (`given`) si sa sauvegarde de sortie est écrite, sinon
+   * celui de la dernière qui l'est, d'où la partie repartira. Attend une écriture encore en route.
+   */
+  private reportEnd(running: RunningMatch, given: EndSummary | null): void {
+    const report = (): void => {
+      const kept =
+        running.exitSave === 'failed' || this.saveWrites.size > 0
+          ? (running.summary ?? this.withoutProgress(running, given))
+          : (given ?? running.summary);
+      if (kept !== null) this.deps.liaison.reportSummary(running.matchId, kept);
+      this.clearLive();
+    };
+    if (this.saveWrites.size === 0) {
+      report();
+      return;
+    }
+    const work = this.atMost(Promise.all(this.saveWrites), this.timings.closingWritesMs).then(
+      report,
+    );
+    this.reports.add(work);
+    void work.finally(() => this.reports.delete(work));
+  }
+
+  /** Sauvegarde de sortie perdue, sans résumé intermédiaire. */
+  private withoutProgress(running: RunningMatch, given: EndSummary | null): EndSummary | null {
+    // Un vieux jeu (pont 1.2) n'en donne jamais: s'il a enregistré, son résumé est presque juste.
+    if (running.savedOnce && !running.tellsProgress) return given;
+    return given === null ? null : { outcome: null, stats: [] };
+  }
+
+  private reportPending(entry: HistoryEntry): boolean {
+    return (
+      entry.role === 'host' &&
+      this.recorded.get(entry.matchId)?.summarized === false &&
+      (this.stopping?.matchId === entry.matchId || this.reports.size > 0)
+    );
+  }
+
+  /** Efface le marqueur de partie en cours, une fois la vraie fin inscrite. */
+  private clearLive(): void {
+    const cleared = Promise.all(this.historyWrites).then(async () => {
+      if (this.running === null) await this.deps.history.keepLive(null).catch(() => undefined);
+    });
+    this.historyWrites.add(cleared);
+    void cleared.finally(() => this.historyWrites.delete(cleared));
   }
 
   /** Partie finie, quelle que soit sa fin: le salon de l'hôte propose de continuer ce qui est écrit. */
@@ -2227,9 +2337,10 @@ export class Platform {
           onWritten: () => {
             running.replaces = null;
             running.loadedSha = null;
+            running.savedOnce = true;
             if (summary !== null) running.summary = summary;
           },
-          floor: this.sync.peerRevision(id),
+          floor: Math.max(running.floor, this.sync.peerRevision(id)),
           ...(running.members === null ? {} : { members: running.members }),
         },
       );

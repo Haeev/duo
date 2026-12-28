@@ -93,6 +93,14 @@ describe('typographie du fichier de textes (UX 0.3)', () => {
       expect(text, text).toMatch(/copie de (la|votre) partie/i);
   });
 
+  it('le score dit pourquoi une séance ne compte pas, selon la règle en vigueur', () => {
+    const plain = (text: string): string => text.replace(/\s/g, ' ');
+    expect(plain(t.score.nonComptees(1, true, null))).toBe('1 séance interrompue, non comptée');
+    expect(plain(t.score.nonComptees(2, true, 5))).toBe(
+      '2 séances de moins de 5 min, non comptées',
+    );
+  });
+
   it('ne retouche pas les pseudos', () => {
     expect(fr`${"L'Ami"} a rejoint le salon : ${'oui'} !`).toBe(
       `L'Ami a rejoint le salon${NBSP}: oui${NNBSP}!`,

@@ -51,19 +51,24 @@ function MissingActions({
   if (note?.kind !== 'unreceived' && note?.kind !== 'undelivered') return null;
   const texts = t.sauvegardes.pasRecue;
   const host = salon.role === 'host' && note.kind === 'unreceived';
+  // Trop grosse ou abîmée là-bas: recommencer donnerait la même réponse.
+  const retry =
+    note.kind === 'undelivered' || (note.cause !== 'too-large' && note.cause !== 'damaged');
   return (
     <div class="ligne-actions">
-      <button
-        type="button"
-        class="bouton bouton-secondaire"
-        data-testid="sauvegarde-reessayer"
-        disabled={salon.saveSyncing}
-        onClick={() => {
-          void send('salon:retry-saves', null);
-        }}
-      >
-        {texts.reessayer}
-      </button>
+      {retry && (
+        <button
+          type="button"
+          class="bouton bouton-secondaire"
+          data-testid="sauvegarde-reessayer"
+          disabled={salon.saveSyncing}
+          onClick={() => {
+            void send('salon:retry-saves', null);
+          }}
+        >
+          {texts.reessayer}
+        </button>
+      )}
       {host && !note.accepted && (
         <button
           type="button"

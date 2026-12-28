@@ -245,7 +245,7 @@ describe('HS11 et HS12: « mise de côté, pas effacée »', () => {
     const third = a.game.save('auto');
     expect(await first).toBe('write-error');
     await second;
-    await third;
+    expect(await third).toBe('ok');
     for (let count = 3; count <= 8; count += 1) {
       a.game.count = count;
       await a.game.save('auto');
@@ -295,7 +295,7 @@ describe('HR01: chemins encore muets', () => {
     await openSalon(net, a, b);
     await until(net, 'dit', () => a.state().salon?.saveNote?.kind === 'unreceived');
     expect(said(a)).toMatchObject({ label: 'Compteur 40', cause: 'transfer' });
-    expect(said(b)).toMatchObject({ kind: 'undelivered' });
+    await until(net, 'dit à l’invité', () => b.state().salon?.saveNote?.kind === 'undelivered');
   });
 
   for (const failure of ['transfert', 'écriture'] as const)
@@ -536,14 +536,15 @@ describe('HR13: ce qu’un plantage laisse de la séance', () => {
       entry('coupée', { reason: 'crash', stats: [{ label: 'Jours', value: '5' }] }),
       entry('courte', { durationMs: 60_000, stats: [{ label: 'Jours', value: '1' }] }),
     ];
-    expect(SCORE_RULES).toEqual({ sessions: 'played', minSessionMs: 300_000 });
-    expect(scoreOf(list, SCORE_RULES)).toMatchObject({
+    // Le cahier validé (F08, Q5) tant que le client n'a pas répondu.
+    expect(SCORE_RULES).toEqual({ sessions: 'finished', minSessionMs: 300_000 });
+    expect(scoreOf(list, { ...SCORE_RULES, sessions: 'played' })).toMatchObject({
       sessions: 2,
       ignored: 1,
       minMinutes: 5,
       stats: [{ label: 'Jours', value: 7 }],
     });
-    expect(scoreOf(list, { ...SCORE_RULES, sessions: 'finished' })).toMatchObject({
+    expect(scoreOf(list, SCORE_RULES)).toMatchObject({
       sessions: 2,
       ignored: 1,
       minMinutes: null,

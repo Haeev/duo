@@ -3,8 +3,7 @@
 // l'autre machine est tenue à jour par `save-sync.ts`; ici, on ne connaît que le disque.
 // Tout ce qui touche un emplacement passe par sa file: jamais deux lectures-écritures mêlées.
 import { createHash } from 'node:crypto';
-import { constants } from 'node:fs';
-import { copyFile, mkdir, readdir, readFile, rename, stat } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rename, stat } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
 import type { SaveSummary } from '../../shared/state';
@@ -38,7 +37,7 @@ const REVISION_FILE = /^([0-9a-f]{64})\.json$/;
 /** Révisions de Duo 0.4 et parties refusées: gardées à part, jamais effacées. */
 const UNCITED_DIR = 'anciennes';
 /** Taille d'`anciennes/`, par jeu, au-delà de laquelle le journal le signale. */
-const ARCHIVE_WARN_BYTES = 500_000_000;
+export const ARCHIVE_WARN_BYTES = 500_000_000;
 
 export interface StoredSave {
   readonly summary: SaveSummary;
@@ -115,6 +114,7 @@ export class LocalSaves {
     /** Ménage qui échoue: sans danger pour la partie, dit au journal. */
     private readonly onProblem: (event: string, gameId: string, error: unknown) => void = () =>
       undefined,
+    private readonly archiveWarnBytes = ARCHIVE_WARN_BYTES,
   ) {}
 
   private slotDir(gameId: string): string {
@@ -231,9 +231,10 @@ export class LocalSaves {
       try {
         await mkdir(path.join(dir, UNCITED_DIR), { recursive: true });
         if (cited.has(sha256)) {
-          // Copie puis renommage: une copie coupée en route ne passe pas pour la bonne.
-          await withRetries(() => copyFile(from, `${to}.tmp`, constants.COPYFILE_FICLONE));
-          await withRetries(() => rename(`${to}.tmp`, to));
+          // Relue, vérifiée et forcée sur le disque avant que la tête ne la dise rangée: une coupure
+          // de courant juste après ne doit pas laisser une copie vide pour seul exemplaire.
+          const data = await withRetries(() => readFile(from));
+          if (sha256Of(data) === sha256) await writeFileSafe(to, data, { backup: false });
         } else await withRetries(() => rename(from, to));
       } catch (error) {
         // Fichier absent ou déjà rangé: rien à protéger de plus.
@@ -267,7 +268,7 @@ export class LocalSaves {
       const names = await readdir(dir).catch(() => [] as string[]);
       let bytes = 0;
       for (const name of names) bytes += (await stat(path.join(dir, name))).size;
-      if (bytes > ARCHIVE_WARN_BYTES)
+      if (bytes > this.archiveWarnBytes)
         this.onProblem('archive-large', gameId, new Error(`${String(bytes)} octets`));
     } catch (error) {
       this.onProblem('archive-not-measured', gameId, error);

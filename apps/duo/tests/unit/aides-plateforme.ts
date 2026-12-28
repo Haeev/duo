@@ -59,6 +59,8 @@ export class FakeGame {
   refuses: string | null = null;
   /** Vieux jeu (pont 1.2): commence une partie neuve et ne le dit qu'au journal. */
   ignoresSave = false;
+  /** `false`: jeu d'avant le pont 1.3, sans résumé joint à ses sauvegardes. */
+  tellsProgress = true;
   stats: { label: string; value: string }[] = [];
   progress = 0.25;
   private platform: Platform | null = null;
@@ -71,11 +73,12 @@ export class FakeGame {
     const platform = this.platform;
     if (platform === null) throw new Error('jeu non branché');
     // Comme @duo/sdk: le résumé de la séance part avec chaque sauvegarde.
-    platform.gameEvents.sessionProgress({
-      type: 'sessionProgress',
-      stats: this.stats,
-      progress: this.progress,
-    });
+    if (this.tellsProgress)
+      platform.gameEvents.sessionProgress({
+        type: 'sessionProgress',
+        stats: this.stats,
+        progress: this.progress,
+      });
     return platform.gameEvents.saveWrite({
       moment,
       label: `Compteur ${String(this.count)}`,

@@ -14,10 +14,10 @@ export interface ScoreRules {
 }
 
 /**
- * Le seul réglage à changer selon la réponse du client (ADR 0030, point 6): `played` est la
- * proposition du manager, `finished` la règle du cahier.
+ * Le seul réglage à changer selon la réponse du client (ADR 0030, point 6): `finished` est la règle
+ * du cahier validé, active; `played` la proposition du manager.
  */
-export const SCORE_RULES: ScoreRules = { sessions: 'played', minSessionMs: 5 * 60_000 };
+export const SCORE_RULES: ScoreRules = { sessions: 'finished', minSessionMs: 5 * 60_000 };
 
 /** Lignes de statistiques additionnées montrées au plus. */
 const MAX_STATS = 6;

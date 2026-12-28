@@ -140,7 +140,7 @@ export type SaveNoteView =
       /** Vides (`unread`): l'autre ordinateur n'arrive pas à lire la sienne. */
       readonly label: string;
       readonly writtenAt: number | null;
-      readonly cause: SaveTroubleView['cause'] | 'transfer' | 'unread';
+      readonly cause: SaveTroubleView['cause'] | 'transfer' | 'unread' | 'damaged';
       /** Hôte: il a choisi de lancer malgré tout. */
       readonly accepted: boolean;
     }

@@ -544,6 +544,7 @@ type PasRecueCause = Extract<SaveNoteView, { kind: 'unreceived' }>['cause'];
 
 function causePasRecue(cause: PasRecueCause): string {
   if (cause === 'transfer' || cause === 'unread') return fr`le transfert s'est arrêté`;
+  if (cause === 'damaged') return fr`la fiche de cette sauvegarde est abîmée là-bas`;
   return t.sauvegardes.cause[cause];
 }
 

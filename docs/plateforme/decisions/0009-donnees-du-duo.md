@@ -156,7 +156,7 @@ Si les deux machines ont perdu leurs données en même temps, rien ne peut être
 
 Le score cumulé est une fonction pure de l'historique du duo, recalculée à l'affichage: victoires de chaque membre par jeu et au total, égalités, pour les jeux `versus`; nombre de parties et dernière progression déclarée pour les jeux `coop`. Les entrées `interrupted` ne comptent pour rien dans le score (ni victoire, ni égalité, ni nombre de parties, ni progression); l'historique les affiche « interrompue » avec leur durée (CA-PF-062, CA-PF-067).
 
-Amendement proposé (ADR 0030, point 6, à valider par le client): une séance d'un jeu `session` compte dès 5 minutes, quelle que soit sa fin, et l'avancement n'est plus un total.
+Amendement proposé (ADR 0030, point 6, à valider par le client): une séance d'un jeu `session` compte dès 5 minutes, quelle que soit sa fin, et l'avancement n'est plus un total. Tant qu'il n'a pas répondu, la règle ci-dessus s'applique.
 
 ### 11. Format du dossier et migrations
 

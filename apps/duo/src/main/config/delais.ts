@@ -23,6 +23,8 @@ export interface Timings {
   readonly closingWritesMs: number;
   /** Dernière sauvegarde reçue par l'autre machine. */
   readonly deliveryMs: number;
+  /** Invité: sauvegarde de sortie de l'hôte, à compter de la fin (2 s pour son jeu, puis l'envoi). */
+  readonly exitSaveMs: number;
   /** Tout compris: passé ce délai, Duo se ferme quoi qu'il arrive. Annoncé à l'écran. */
   readonly closingTotalMs: number;
   /**
@@ -39,6 +41,7 @@ export const TIMINGS: Timings = {
   closingSummaryMs: 2500,
   closingWritesMs: 10_000,
   deliveryMs: 3000,
+  exitSaveMs: 5000,
   closingTotalMs: CLOSING_MAX_SECONDS * 1000,
   systemClosingMs: 4500,
   beatMs: PLAY_CLOCK.beatMs,

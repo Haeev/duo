@@ -11,7 +11,7 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 - Votre partie est gardée sur les deux ordinateurs: l'un ou l'autre peut héberger, vous la retrouvez là où vous l'aviez laissée. Il faut cette version de Duo des deux côtés.
 - Si la partie la plus avancée n'arrive pas d'un ordinateur à l'autre, le salon le dit aux deux, propose « Réessayer » et demande confirmation avant de jouer sans elle.
 - Dans le salon, « Reprendre une autre sauvegarde »: les précédentes et les parties mises de côté.
-- Dans le salon, « Toutes vos séances réunies »: vos séances de 5 minutes ou plus, votre temps de jeu ensemble et le total de ce que vous avez fait. « Voir les séances » ouvre tout l'historique, le même sur les deux ordinateurs.
+- Dans le salon, « Toutes vos séances réunies »: vos séances, votre temps de jeu ensemble et le total de ce que vous avez fait. « Voir les séances » ouvre tout l'historique, le même sur les deux ordinateurs.
 - Les jeux peuvent garder tes réglages (volume, qualité graphique) d'une séance à l'autre.
 
 ### Corrigé

@@ -353,7 +353,7 @@ describe('HR13 et HR15: ce qui compte dans le score', () => {
     stats: [{ label: 'Jours vécus', value: '2' }],
     ...more,
   });
-  const rules = SCORE_RULES;
+  const rules = { ...SCORE_RULES, sessions: 'played' as const };
 
   it('une séance compte dès 5 minutes, quelle que soit sa fin', () => {
     const total = scoreOf(
@@ -457,7 +457,12 @@ describe('HR14: le même historique sur les deux écrans', () => {
     const common = (machine: Machine): unknown =>
       machine.state().salon?.fullHistory?.filter((item) => !item.elsewhere);
     expect(common(a)).toEqual(common(b));
+    expect(common(a)).toHaveLength(3);
     expect(other?.history).toHaveLength(3);
+    // Le temps suit le compte affiché; les sommes aussi (la séance du tiers n'en porte pas).
+    const sums = [{ label: 'Jours vécus', value: 8 }];
+    expect(mine?.total).toMatchObject({ durationMs: 4 * 3_600_000, stats: sums });
+    expect(other?.total).toMatchObject({ durationMs: 3 * 3_600_000, stats: sums });
   });
 
   it('une entrée reçue hors limites est refusée', async () => {

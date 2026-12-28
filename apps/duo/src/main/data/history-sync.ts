@@ -8,6 +8,7 @@ import {
   ENTRIES_PER_MESSAGE,
   MAX_ENTRIES_PER_GAME,
   REFS_PER_MESSAGE,
+  readEntries,
   type HistoryMessage,
 } from './history-wire';
 
@@ -129,7 +130,13 @@ export class HistorySync {
         return;
       }
       case 'h-entries':
-        await this.absorb(message.entries, peerId);
+        {
+          const { entries, refused } = readEntries(message.entries);
+          // Souvent une horloge fausse, ici ou en face: le journal est la seule trace.
+          if (refused > 0)
+            this.deps.journal.write('warn', 'history', 'entries-refused', { refused });
+          await this.absorb(entries, peerId);
+        }
         return;
     }
   }

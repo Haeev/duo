@@ -100,7 +100,7 @@ const SALON: SalonView = {
   total: {
     sessions: 12,
     ignored: 1,
-    minMinutes: 5,
+    minMinutes: null,
     elsewhere: 0,
     durationMs: 14 * 3_600_000 + 20 * 60_000,
     stats: [

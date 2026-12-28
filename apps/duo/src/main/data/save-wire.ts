@@ -33,6 +33,13 @@ export const SaveMessageSchema = v.variant('k', [
   /** La révision demandée n'est plus lisible ici. */
   v.object({ k: v.literal('missing'), game: Game, sha: Sha }),
   /** Tête en vigueur après traitement: `ok` faux si cette machine n'a pas pu l'écrire. */
-  v.object({ k: v.literal('have'), game: Game, sha: v.nullable(Sha), ok: v.boolean() }),
+  v.object({
+    k: v.literal('have'),
+    game: Game,
+    sha: v.nullable(Sha),
+    ok: v.boolean(),
+    /** Numéro de cette tête: celui que la partie jouée en face devra dépasser. */
+    revision: v.optional(SaveHeadSchema.entries.revision),
+  }),
 ]);
 export type SaveMessage = v.InferOutput<typeof SaveMessageSchema>;
