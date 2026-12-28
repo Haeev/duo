@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "plaque-502",
+  "name": "Plaque du bureau 502",
+  "model": "door-plate-502",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "pourquoi": "Le numéro du bureau 502, au mur près de sa porte: les portes du cinquième se comptent.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "mural"
+  }
+}
