@@ -1,6 +1,6 @@
 # Aubrune: plan des ajouts (lot K, 28 décembre 2026)
 
-Proposition au client. **La voie de garage et le cimetière sont posés dans le jeu** (28 décembre 2026, voir « Posé » plus bas); le reste ne l'est pas. Répond aux constats C30 à C36 de l'audit du 28 décembre 2026.
+Proposition au client. **Posés dans le jeu le 28 décembre 2026** (voir « Posé » plus bas): la voie de garage, le cimetière, le tunnel et les objets de la ligne morte. En attente de la réponse du client: les talus de la ligne morte et toute la ferme. Répond aux constats C30 à C36 de l'audit du 28 décembre 2026.
 
 ## Les planches
 
@@ -32,6 +32,40 @@ Mesuré sur la carte du jeu, meubles solides fermés au pas. Le plus grand vide 
 | Cimetière, 28 m | 53 | 137 | 265 599 | 270 937 |
 | Voie de garage, 18 m | 44 | 50 | 423 151 | 427 374 |
 | Voie de garage, 28 m | 47 | 60 | 427 218 | 433 766 |
+
+## Posé: la ligne morte (sans talus), le tunnel, la Côte
+
+| Secteur | Plus grand vide avant | construit | Remarque |
+|---|---|---|---|
+| Ligne morte | 2 965 m² | 812 m² vers (372 ; 82), puis 462 vers (317 ; 72) | objets seuls; les deux vides restants sont ceux que les talus fermeraient (50 m² avec eux) |
+| Tunnel, dehors | 160 m² | 0 m² | la tranchée à ciel ouvert au nord du portail n'existe plus |
+| Côte | 11 106 m² d'un seul tenant | 10 561 m² | voir plus bas |
+
+**Le tunnel** est une pièce de 5 m sur 36, sans bâtiment, reliée au dehors par deux passages: la bouche et l'escalier de service (gabarit: `passages` d'un intérieur, `dans` d'un nœud des chemins, `donnees-src/README.md`). Les points tu1, tu2 et tu3 gardent leur nom et leurs distances: quêtes, scène et poste de Jeanne n'ont pas changé. L'escalier sort dans la courette, derrière la porte à la chaîne: V10 ferme toujours le belvédère. Deux niches bâties sur le mur est (la première, la dernière avec la boîte d'Émile); la deuxième est l'ouverture de l'escalier, à l'ouest. La brume de l'éboulis n'est pas faite: le rendu n'en a pas dans une pièce. La voie au nord de la butte est retirée du plan, sans toucher à `lits-de-voie.ts`.
+
+**La ligne morte**: guérite et banc, cinq poteaux, signal carré, borne, deux piles de traverses, essieu, rocher, ronces. La guérite est reculée à (325,5 ; 88) pour ne pas mordre sur le ballast.
+
+**La Côte: un vide voulu.** C'est un bois de coteau: chaque écran y est plein d'arbres semés, que la mesure ne compte pas. Le silence du bois se garde; ce qui manquait, ce sont les choses aux lieux qui portent un nom. Cinq éléments posés:
+
+| Élément | Place | Pourquoi |
+|---|---|---|
+| Pierre Levée (modèle neuf) | (119 ; 23) | on y fouille « à la Pierre Levée », il n'y avait pas de pierre |
+| Oratoire de la source (modèle neuf) | (240 ; 16,5) | le plan dit « la source et l'oratoire », là où naît le ru |
+| Rocher | (266 ; 50) | la roche aux fossiles, à deux pas de sa fouille |
+| Chevalet de sciage | (163,5 ; 56,5) | la coupe de Basile, où l'on abat huit bûches |
+| Auge de pierre | (272,5 ; 23,5) | les prés du Haut, où montaient les bêtes |
+
+| Vue (1536x864, sans habitants) | Appels avant | après | Triangles avant | après |
+|---|---|---|---|---|
+| Guérite, 18 m / 28 m | 60 / 53 | 60 / 58 | 152 086 / 192 665 | 152 086 / 197 371 |
+| Signal, 18 m / 28 m | 43 / 51 | 49 / 58 | 135 345 / 165 248 | 131 614 / 161 951 |
+| Portail, 18 m / 28 m | 41 / 48 | 47 / 54 | 118 942 / 153 759 | 117 603 / 142 300 |
+| Belvédère, 18 m / 28 m | 41 / 44 | 40 / 43 | 134 551 / 187 242 | 130 515 / 181 406 |
+| Pierre Levée, 18 m / 28 m | 29 / 38 | 29 / 38 | 97 131 / 140 882 | 96 780 / 140 531 |
+| Source, 18 m / 28 m | 31 / 38 | 33 / 41 | 99 035 / 132 955 | 99 350 / 133 255 |
+| Dans le tunnel | | 25 au plus | | 5 543 au plus |
+
+Rien de plus à poser au quai, à ses abords ni au bourg: leurs constats (C37, C76) sont traités depuis le temps 1.
 
 ## Lire les planches
 

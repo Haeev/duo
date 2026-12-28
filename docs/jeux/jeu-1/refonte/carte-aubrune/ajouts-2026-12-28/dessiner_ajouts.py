@@ -279,5 +279,7 @@ if __name__ == '__main__':
     RES = MV.calculer()
     TAB = MV.resume(RES)
     for SEC in AJ['secteurs']:
+        if SEC['id'] in MV.CONSTRUITS:
+            continue  # posé: sa planche reste celle du plan validé, le jeu fait foi
         planche(SEC, RES, TAB)
     interieur_du_tunnel()

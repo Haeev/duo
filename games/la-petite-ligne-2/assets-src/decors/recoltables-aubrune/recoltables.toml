@@ -1955,6 +1955,22 @@ budget = 900
 pourquoi = "éboulis qui ferme le tunnel (5 x 4 m); le rail de droite brille au pied"
 
 [[modeles]]
+id = "standing-stone"
+famille = "mobilier"
+sorte = "pierre-levee"
+graine = 2663
+budget = 160
+pourquoi = "la Pierre Levée de la Côte: un bloc dressé de 2,6 m"
+
+[[modeles]]
+id = "spring-shrine"
+famille = "mobilier"
+sorte = "oratoire"
+graine = 2671
+budget = 260
+pourquoi = "l'oratoire de la source: niche de pierre, bassin au pied, un bouquet"
+
+[[modeles]]
 id = "music-stand"
 famille = "mobilier"
 sorte = "pupitre"

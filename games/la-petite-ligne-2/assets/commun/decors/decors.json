@@ -8818,6 +8818,28 @@
     "terre": 21
    }
   },
+  "spring-shrine": {
+   "bottom": 0.0,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "l'oratoire de la source: niche de pierre, bassin au pied, un bouquet",
+   "size": {
+    "d": 0.98,
+    "h": 1.98,
+    "w": 1.24
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 170,
+   "trianglesParMateriau": {
+    "moellon": 12,
+    "mousse": 48,
+    "pierre": 76,
+    "terre": 16,
+    "tuile": 8,
+    "vitre": 10
+   }
+  },
   "square-signal": {
    "bottom": 0.0,
    "budget": 420,
@@ -8945,6 +8967,24 @@
     "flamme": 304,
     "metal": 482,
     "vitre": 10
+   }
+  },
+  "standing-stone": {
+   "bottom": 0.0,
+   "budget": 160,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "la Pierre Levée de la Côte: un bloc dressé de 2,6 m",
+   "size": {
+    "d": 1.395,
+    "h": 2.667,
+    "w": 1.569
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 115,
+   "trianglesParMateriau": {
+    "mousse": 48,
+    "pierre": 67
    }
   },
   "station-bench": {
@@ -9999,15 +10039,15 @@
    "pourquoi": "éboulis qui ferme le tunnel (5 x 4 m); le rail de droite brille au pied",
    "size": {
     "d": 3.95,
-    "h": 2.036,
+    "h": 2.166,
     "w": 4.8
    },
    "source": "recoltables-aubrune",
-   "triangles": 561,
+   "triangles": 504,
    "trianglesParMateriau": {
     "bois": 30,
     "metal": 20,
-    "pierre": 491,
+    "pierre": 434,
     "terre": 20
    }
   },

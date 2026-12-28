@@ -43,7 +43,10 @@ function fautesInterieur(
   const fichier = cheminInterieur(cle);
   if (it.id !== cle) dire(`${fichier}: « id » vaut « ${it.id} », le fichier s'appelle « ${cle} »`);
   const batiment = src.batiments.batiments.find((b) => b.id === it.batiment);
-  if (batiment === undefined)
+  if (it.batiment === null) {
+    if (it.porte !== null)
+      dire(`${fichier}: une pièce sans bâtiment n'a pas de « porte », mais des « passages »`);
+  } else if (batiment === undefined)
     dire(`${fichier}: bâtiment inconnu « ${it.batiment} » (dehors/batiments.json)`);
   else if (it.porte !== null && batiment.porte === null)
     dire(`${fichier}: porte vers le dehors, mais le bâtiment « ${it.batiment} » n'a pas de porte`);
@@ -96,8 +99,18 @@ function fautesInterieur(
         `${fichier}: l'escalier vers « ${e.vers} » n'a pas son retour dans ${cheminInterieur(e.vers)}`,
       );
   }
-  if (it.porte === null && it.escaliers.length === 0)
-    dire(`${fichier}: ni porte ni escalier, on n'y entre pas`);
+  for (const p of it.passages ?? []) {
+    if (!dedans(p.x, p.y)) dire(`${fichier}: le passage « ${p.id} » est hors des murs`);
+    const { x, y } = p.dehors;
+    if (x < 0 || x >= src.lieu.taille.largeur || y < 0 || y >= src.lieu.taille.hauteur)
+      dire(`${fichier}: le passage « ${p.id} » sort hors de la carte (${fr(x)}; ${fr(y)})`);
+    if (!Object.hasOwn(src.chemins.noeuds, p.noeud))
+      dire(`${fichier}: le passage « ${p.id} » mène à un nœud inconnu « ${p.noeud} »`);
+    if (p.verrou !== undefined && !Object.hasOwn(src.chemins.verrous, p.verrou))
+      dire(`${fichier}: le passage « ${p.id} » a un verrou inconnu « ${p.verrou} »`);
+  }
+  if (it.porte === null && it.escaliers.length === 0 && (it.passages ?? []).length === 0)
+    dire(`${fichier}: ni porte, ni escalier, ni passage: on n'y entre pas`);
   const { largeur, hauteur } = src.lieu.taille;
   if (
     it.annexe.x < 0 ||
@@ -193,6 +206,10 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
   const chemins = FICHIERS.chemins.chemin;
   for (const [id, n] of Object.entries(src.chemins.noeuds)) {
     zone(n.zone, chemins, `nœud « ${id} »`);
+    if (n.dans !== undefined && !src.interieurs[n.dans]?.points.some((p) => p.id === idJeu(id)))
+      dire(
+        `${chemins}: nœud « ${id} »: « dans » veut un point du même nom dans l'intérieur « ${n.dans} »`,
+      );
     // Les contrôles d'accès lisent la case du nœud: hors de la carte, il n'en a pas.
     if (n.x < 0 || n.x >= largeur || n.y < 0 || n.y >= hauteur)
       dire(
@@ -400,7 +417,10 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
       `identifiant de meuble en double dans le lieu: « ${id} » (dehors et intérieurs confondus)`,
     );
   const points = [
-    ...Object.keys(src.chemins.noeuds).map(idJeu),
+    // Un nœud souterrain (`dans`) et son point dans la pièce sont le même lieu.
+    ...Object.entries(src.chemins.noeuds)
+      .filter(([, n]) => n.dans === undefined)
+      .map(([id]) => idJeu(id)),
     ...src.reperes.points_nommes.map((p) => p.id),
     ...src.nature.ressources.filter((r) => r.x !== undefined).map((r) => idJeu(r.id)),
     ...places.flatMap((it) => it.points.map((p) => p.id)),

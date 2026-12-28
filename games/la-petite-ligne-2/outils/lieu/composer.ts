@@ -227,6 +227,7 @@ function interieur(it: Interieur, ctx: Contexte): Record<string, unknown> {
     points: it.points,
     porte: it.porte === null ? null : [it.porte.x, it.porte.y, it.porte.regard],
     escaliers: it.escaliers.map((e) => ({ x: e.x, y: e.y, vers: e.vers, regard: e.regard })),
+    ...(it.passages === undefined ? {} : { passages: it.passages }),
     note: it.note,
   };
 }

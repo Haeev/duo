@@ -13,6 +13,6 @@
   "pourquoi": "Un coupon de voie à fleur de dalle, dans le tunnel.",
   "bricks": [],
   "placement": {
-    "family": "tapis"
+    "family": "pose-au-sol"
   }
 }

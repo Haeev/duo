@@ -164,6 +164,32 @@
       100
      ]
     ]
+   },
+   "construit": {
+    "praticable": 3299,
+    "vide_total": 1324,
+    "plus_grand_vide": 812,
+    "ou": [
+     372,
+     82
+    ],
+    "suivants": [
+     [
+      462,
+      317,
+      72
+     ],
+     [
+      15,
+      322,
+      98
+     ],
+     [
+      11,
+      315,
+      100
+     ]
+    ]
    }
   },
   "tunnel": {
@@ -179,6 +205,13 @@
    },
    "apres": {
     "praticable": 44,
+    "vide_total": 0,
+    "plus_grand_vide": 0,
+    "ou": null,
+    "suivants": []
+   },
+   "construit": {
+    "praticable": 77,
     "vide_total": 0,
     "plus_grand_vide": 0,
     "ou": null,
@@ -268,9 +301,5 @@
    }
   }
  },
- "points_coupes": [
-  "tu1",
-  "tu2",
-  "tu3"
- ]
+ "points_coupes": []
 }

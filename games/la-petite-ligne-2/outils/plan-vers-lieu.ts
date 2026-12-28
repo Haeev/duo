@@ -38,7 +38,11 @@ const PlanSchema = v.looseObject({
       noyee: v.optional(v.boolean()),
     }),
   ),
-  noeuds: v.record(v.string(), v.looseObject({ x: Num, y: Num, zone: v.string() })),
+  noeuds: v.record(
+    v.string(),
+    // `dans`: sous terre, dans un intérieur (rien ne se perce au dehors, l'assemblage le place).
+    v.looseObject({ x: Num, y: Num, zone: v.string(), dans: v.optional(v.string()) }),
+  ),
   aretes: v.array(
     v.looseObject({
       a: v.string(),
@@ -684,8 +688,10 @@ export function planToMap(
   };
   const widthOf = (e: { classe: string; largeur?: number | undefined }): number =>
     e.largeur ?? PATH_WIDTH[e.classe] ?? 2;
+  const under = (id: string): boolean => plan.noeuds[id]?.dans !== undefined;
+  const surface = plan.aretes.filter((e) => !under(e.a) && !under(e.b));
   const sidewalk = new Uint8Array(n);
-  for (const e of plan.aretes) {
+  for (const e of surface) {
     const width = widthOf(e);
     if (e.trottoir !== undefined && e.trottoir > 0)
       grid.stampSegment(nodeAt(e.a), nodeAt(e.b), width / 2 + e.trottoir, (i) => (sidewalk[i] = 1));
@@ -703,7 +709,7 @@ export function planToMap(
   // Un chemin entre deux nœuds du même acte appartient à cet acte, même s'il mord sur une zone
   // voisine (le ponton avance sur la rivière): ses bords seront une lisière, pas une fuite.
   const actOfNode = (id: string): number => plan.zones[plan.noeuds[id]?.zone ?? '']?.acte ?? 0;
-  for (const e of plan.aretes) {
+  for (const e of surface) {
     const act = actOfNode(e.a);
     if (act === 0 || act !== actOfNode(e.b)) continue;
     grid.stampSegment(nodeAt(e.a), nodeAt(e.b), widthOf(e) / 2, (i) => {
@@ -895,6 +901,7 @@ export function planToMap(
   const blockedNodes: string[] = [];
   const firstActCut: string[] = [];
   for (const [id, node] of Object.entries(plan.noeuds)) {
+    if (under(id)) continue;
     const i = cellOf(node.x, node.y);
     if (solidAt(i)) blockedNodes.push(id);
     else if (open[i] !== 1) unreachableNodes.push(id);
@@ -903,7 +910,9 @@ export function planToMap(
 
   const runs = encode(ground);
   const nodes = Object.fromEntries(
-    Object.entries(plan.noeuds).map(([id, p]) => [gameId(id), { x: p.x, y: p.y }]),
+    Object.entries(plan.noeuds)
+      .filter(([id]) => !under(id))
+      .map(([id, p]) => [gameId(id), { x: p.x, y: p.y }]),
   );
   const map = {
     schema: 1,
@@ -934,7 +943,8 @@ export function planToMap(
     locks,
     graph: {
       nodes,
-      edges: plan.aretes.map((e) => ({
+      // Les nœuds souterrains viennent avec leur pièce, à l'assemblage: ses passages font le lien.
+      edges: surface.map((e) => ({
         a: gameId(e.a),
         b: gameId(e.b),
         kind: e.classe,
@@ -954,10 +964,13 @@ export function planToMap(
       ]),
     ),
     interests: Object.fromEntries(
-      plan.points_interet.map((p) => [
-        gameId(p.id),
-        { name: p.nom, kind: gameId(p.type), node: gameId(p.noeud), x: p.x, y: p.y },
-      ]),
+      // Celui d'un nœud souterrain vient avec sa pièce, à l'assemblage.
+      plan.points_interet
+        .filter((p) => !under(p.noeud))
+        .map((p) => [
+          gameId(p.id),
+          { name: p.nom, kind: gameId(p.type), node: gameId(p.noeud), x: p.x, y: p.y },
+        ]),
     ),
     buildings: Object.fromEntries(
       plan.batiments.map((b) => [

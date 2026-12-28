@@ -11,7 +11,8 @@ d'habillage, les rails, les lisières, les repères de quête sans objet. La mes
 Deux nombres par secteur: la plus grande surface d'un seul tenant de cases au cadre vide (m²), et le
 total de ces cases. Le calcul lit la carte fabriquée; « après » y ajoute `ajouts.json`.
 Les objets de ce lot déjà posés (POSES) sont ôtés de la carte pour ces deux mesures. Les secteurs
-construits en reçoivent une troisième, « construit »: la carte entière, ses meubles solides fermés au pas.
+construits gardent ces deux mesures, relues de mesures.json (le sol a pu changer depuis), et en reçoivent une
+troisième, « construit »: la carte entière, ses meubles solides fermés au pas.
 """
 import json
 import math
@@ -23,9 +24,11 @@ import numpy as np
 ICI = os.path.dirname(os.path.abspath(__file__))
 JEU = os.path.join(ICI, '..', '..', '..', '..', '..', '..', 'games', 'la-petite-ligne-2')
 LARGE, PROFOND = 18.0, 18.0 * 9 / 16 / math.sin(math.radians(50))
-CONSTRUITS = ('voie', 'cimetiere')
+CONSTRUITS = ('voie', 'cimetiere', 'ligne-morte', 'tunnel')
 # Débuts des identifiants posés par ce lot, à compléter à chaque pose.
-POSES = ('wagon-', 'garage-', 'dalle-des-lacombe', 'tombe-', 'mur-cimetiere-', 'cimetiere-')
+POSES = ('wagon-', 'garage-', 'dalle-des-lacombe', 'tombe-', 'mur-cimetiere-', 'cimetiere-',
+         'escalier-du-tunnel', 'guerite-', 'fil-', 'depot-traverses', 'borne-kilometre-5', 'signal-carre', 'fond-',
+         'pierre-levee', 'oratoire-', 'roche-aux-fossiles', 'coupe-chevalet', 'abreuvoir-du-haut')
 PLEINS = ('hors-jeu', 'eau', 'batiment', 'lisiere')
 
 
@@ -152,9 +155,11 @@ def calculer():
     pts = presents()
     ferme = np.zeros((H, L), bool)
     for c in AJOUTS['contours']:
+        if c['secteur'] == 'tunnel':
+            continue  # posé: le sol de la zone T s'arrête déjà au portail
         ferme |= polygone(c['poly'])
     for m in AJOUTS['meubles']:
-        if m.get('dans') is None and m['solide']:
+        if m.get('dans') is None and m['solide'] and m['secteur'] != 'tunnel':
             ferme |= rectangles([(m['x'] - m['w'] / 2 + 0.01, m['y'] - m['h'] / 2 + 0.01, m['w'] - 0.02, m['h'] - 0.02)])
     apres_libre = atteintes(plein | ferme)
     plus = [(m['x'], m['y']) for m in AJOUTS['meubles'] if m.get('dans') is None and not m.get('quand')]
@@ -165,15 +170,16 @@ def calculer():
 
 
 def resume(r):
-    out = {}
+    out, releve = {}, lire(ICI, 'mesures.json')['secteurs']
     for s in AJOUTS['secteurs']:
         x0, y0, w, h = s['mesure']
         m = np.zeros((H, L), bool)
         m[y0:y0 + h, x0:x0 + w] = True
         if 'hors_zone' in s:
             m &= ~polygone(PLAN['zones'][s['hors_zone']]['poly'])
-        ligne = {}
-        for quand in ('avant', 'apres') + (('construit',) if s['id'] in CONSTRUITS else ()):
+        pose = s['id'] in CONSTRUITS
+        ligne = {q: releve[s['id']][q] for q in ('avant', 'apres')} if pose else {}
+        for quand in ('construit',) if pose else ('avant', 'apres'):
             v = r[quand] & m
             mor = morceaux(v)
             ligne[quand] = {'praticable': int((r[quand + '_libre'] & m).sum()), 'vide_total': int(v.sum()),
@@ -194,6 +200,10 @@ if __name__ == '__main__':
             c = v['construit']
             print('%-10s construit: praticable %5d, plus grand vide %4d m² %s, total %4d %s' % (
                 k, c['praticable'], c['plus_grand_vide'], c['ou'], c['vide_total'], c['suivants']))
+    cote = polygone(PLAN['zones']['C']['poly'])
+    for quand in ('avant', 'construit'):
+        v = res[quand] & cote
+        print('la Côte, %s: vide %d m² sur %d, plus grand %s' % (quand, v.sum(), (res[quand + '_libre'] & cote).sum(), morceaux(v)[:4]))
     # Rien ne doit être coupé: les nœuds et les points du plan atteints avant le restent.
     perdus = [n for n, p in CARTE['points'].items() if p['y'] < H and res['avant_libre'][int(p['y']), int(p['x'])]
               and not (res['apres_libre'] & res['construit_libre'])[int(p['y']), int(p['x'])]]

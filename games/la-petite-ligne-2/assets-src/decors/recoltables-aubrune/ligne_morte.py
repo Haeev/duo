@@ -150,6 +150,51 @@ def _tete_d_escalier(s, ctx):
     return {}
 
 
+# ====================================================================== sur la Côte
+
+
+def _pierre_levee(s, ctx):
+    """La Pierre Levée: un bloc dressé de 2,6 m, un peu penché, sa pierre de calage au pied."""
+    p = ctx.tons("pierre_dalle")
+    bas = [(-0.62, -0.3), (0.05, -0.42), (0.6, -0.22), (0.58, 0.24), (0.0, 0.4), (-0.58, 0.26)]
+    rangs = ((0.0, 1.0, 0.0), (0.9, 1.04, 0.05), (1.8, 0.82, 0.12), (2.35, 0.56, 0.17), (2.6, 0.22, 0.2))
+    n = len(bas)
+    v = [(x * k + d, y + 0.07 * tirage(i * 3.1 + j * 7.7), z * k) for j, (y, k, d) in enumerate(rangs) for i, (x, z) in enumerate(bas)]
+    v = [(x, 0.0 if y < 0.1 else y, z) for x, y, z in v]
+    faces = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(rangs) - 1) for i in range(n)]
+    faces.append(tuple(range((len(rangs) - 1) * n, len(rangs) * n)))
+    s.morceau(v, faces, "pierre", p[0], coeur=(0.05, 1.2, 0.0), dessus=p[2])
+    s.galet(0.3, 0.2, 0.24, at(-0.72, 0.0, 0.52), "pierre", p[1], 5.0, points=11)
+    for k, (x, y, z, r) in enumerate(((0.45, 0.04, 0.42, 0.16), (-0.3, 0.04, -0.5, 0.18))):
+        s.masse(x, y, z, r, 23 + k * 7, ctx.tons("mousse")[k], mat="mousse", segments=6, rangs=1)
+    return {}
+
+
+def _oratoire(s, ctx):
+    """L'oratoire de la source: un petit édicule de pierre à niche, son bassin au pied où l'eau
+    sourd, un bouquet laissé là."""
+    p = ctx.tons("pierre_claire")
+    boite(s, -0.62, 0.62, 0, 0.3, -0.48, 0.1, "pierre", p[1], tremble=0.0)
+    boite(s, -0.48, 0.48, 0.3, 0.9, -0.46, 0.0, "moellon", p[0], tremble=0.0, sans="")
+    # La niche: deux jambages, le fond sombre, un linteau, le toit à deux pentes.
+    for c in (-1, 1):
+        a, b = sorted((c * 0.48, c * 0.26))
+        boite(s, a, b, 0.9, 1.5, -0.46, 0.0, "pierre", p[0], tremble=0.0, sans="")
+    boite(s, -0.26, 0.26, 0.9, 1.5, -0.46, -0.36, "pierre", ctx.un("fond"), tremble=0.0, sans="")
+    prisme(s, "z", -0.5, 0.06, [(-0.58, 1.5), (0.58, 1.5), (0.0, 1.98)], "tuile", ctx.un("pierre_dalle"))
+    # Le bassin, et l'eau.
+    for a, b, c, d in ((-0.6, 0.6, 0.42, 0.48), (-0.6, -0.5, 0.1, 0.42), (0.5, 0.6, 0.1, 0.42)):
+        boite(s, a, b, 0, 0.26, c, d, "pierre", p[2], tremble=0.0)
+    boite(s, -0.5, 0.5, 0, 0.17, 0.1, 0.42, "vitre", ctx.un("eau_vive"), tremble=0.0)
+    # Le bouquet, dans la niche.
+    colonne(s, 0.0, -0.18, 0.9, 1.04, 0.05, 6, "terre", ctx.un("terre_cuite_pot"), r1=0.065)
+    s.masse(0.0, 1.07, -0.18, 0.11, 31, ctx.un("feuille_dahlia"), mat="mousse", segments=6, rangs=1)
+    for k in range(3):
+        a = k / 3 * math.tau
+        s.octa(0.04, 0.035, 0.04, at(math.cos(a) * 0.05, 1.12, -0.18 + math.sin(a) * 0.05), "mousse", ctx.tons("ombelle")[k % 2])
+    return {}
+
+
 # ====================================================================== dans le tunnel
 LONG = 4.0  # un coupon de voie
 RAIL = 0.72  # du rail à l'axe, comme dehors
@@ -207,12 +252,12 @@ def _eboulis(s, ctx, graine):
     boite(s, -RAIL - 0.035, -RAIL + 0.035, 0.035, 0.09, 0.2, 2.0, "metal", ctx.un("rouille_wagon"), tremble=0.0)
     boite(s, RAIL - 0.035, RAIL + 0.035, 0.035, 0.09, 0.2, 2.0, "metal", ctx.un("rouille_wagon"), tremble=0.0, dessus=ctx.un("coquille"))
     # Le talus de terre et de gravats, de la voûte au milieu de la voie: les blocs s'y enfoncent.
-    pied = [(-1.95, 0.0), (0.75, 0.0), (0.3, 0.32), (-0.6, 1.0), (-1.25, 1.62), (-1.95, 1.75)]
+    pied = [(-1.95, 0.0), (0.75, 0.0), (0.3, 0.32), (-0.6, 1.0), (-1.25, 1.62), (-1.95, 1.62)]
     prisme(s, "x", -2.4, 2.4, pied, "terre", ctx.un("terre_mouillee"), dessus=ctx.un("terre_mouillee_dessus"))
-    pente = ((-1.55, 1.5, 6, 0.42), (-0.95, 1.18, 6, 0.44), (-0.3, 0.6, 6, 0.42), (0.3, 0.2, 6, 0.32), (1.0, 0.0, 5, 0.17))
+    pente = ((-1.32, 1.4, 5, 0.6), (-0.85, 0.98, 5, 0.66), (-0.2, 0.42, 5, 0.6), (0.36, 0.06, 5, 0.42), (1.02, 0.0, 6, 0.18))
     for i, (z, y, n, r) in enumerate(pente):
         for k in range(n):
-            t = graine + i * 13.7 + k * 5.1
+            t = graine + i * 13.7 + k * 5.5
             rr = r * (0.8 + 0.36 * tirage(t + 1))
             x = -2.4 + 4.8 * (k + 0.5) / n + (tirage(t) - 0.5) * 0.24
             x = max(-2.45 + rr, min(2.45 - rr, x))
@@ -221,6 +266,8 @@ def _eboulis(s, ctx, graine):
 
 
 LIGNE_MORTE = {
+    "pierre-levee": _pierre_levee,
+    "oratoire": _oratoire,
     "guerite": _guerite,
     "signal-carre": _signal_carre,
     "poteau-telegraphique": lambda s, ctx: _poteau(s, ctx, 3.0),
