@@ -1150,6 +1150,88 @@ html[data-motion='reduced'] *::after {
   line-height: var(--type-body-large-line-height);
 }
 
+/* Salon: sauvegardes et score (ADR 0030) ------------------------------------- */
+
+.ligne-icone {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.ligne-icone .icone {
+  margin-top: 0.15em;
+}
+
+.note-sauvegarde {
+  color: var(--color-error);
+}
+
+.ligne-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.choix-sauvegarde .lien,
+.carte-historique .lien {
+  align-self: flex-start;
+}
+
+.ligne-actions .lien {
+  align-self: center;
+}
+
+.copies-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(50vh, 26rem);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.copie-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.copie-detail {
+  display: block;
+}
+
+.copie-ligne .bouton {
+  flex: none;
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.bandeau-sauvegarde {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 44rem;
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-surface);
+  border-radius: var(--radius-medium);
+}
+
+.bandeau-echec {
+  box-shadow: 0 0 0 2px var(--color-error);
+}
+
+.bandeau-succes {
+  box-shadow: 0 0 0 2px var(--color-success);
+}
+
 /* Salon: quoi de neuf -------------------------------------------------------- */
 
 .carte-nouveautes {
