@@ -48,6 +48,11 @@ export interface SceneWaitingSettings {
    * céder la place à une autre scène, et rend leur liberté aux habitants qu'elle retenait.
    */
   readonly idleSeconds: number;
+  /**
+   * L'heure d'une scène passée, un joueur resté dans le secteur de son déclencheur (sans être sur
+   * place) la garde encore ce temps, en minutes de jeu: il lisait la consigne, il n'est pas parti.
+   */
+  readonly nearbyMinutes: number;
   /** Un joueur à moins de cela (m) d'un point où la scène se joue y est présent. */
   readonly stageRadius: number;
   /**
@@ -61,6 +66,7 @@ export interface SceneWaitingSettings {
 
 export const SCENE_WAITING: SceneWaitingSettings = {
   idleSeconds: 60,
+  nearbyMinutes: 60,
   stageRadius: 10,
   releaseGraceSeconds: 0.4,
   max: 8,

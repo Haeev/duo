@@ -142,23 +142,46 @@ function onStage(
   });
 }
 
-/** Dernier pas où un joueur était à la scène. Chez l'hôte seul, hors de l'état: reparti de zéro. */
-const lastPresence = new WeakMap<SceneRun, number>();
+/**
+ * Derniers pas où un joueur était à la scène: `here`, sur place (la scène tient sa place et ses
+ * acteurs); `nearby`, encore dans le secteur qui l'a déclenchée (elle ne s'abandonne pas). Chez
+ * l'hôte seul, hors de l'état: une partie rouverte les compte depuis son premier pas.
+ */
+interface Presence {
+  here: number;
+  nearby: number;
+}
+const presences = new WeakMap<SceneRun, Presence>();
+
+function presenceOf(look: Look, run: SceneRun): Presence {
+  const known = presences.get(run);
+  if (known !== undefined) return known;
+  const fresh = { here: look.world.tick, nearby: look.world.tick };
+  presences.set(run, fresh);
+  return fresh;
+}
 
 /** À appeler à chaque contrôle: note si quelqu'un est à son poste, sur place, ou fait le geste. */
 export function notePresence(look: Look, def: SceneDef, run: SceneRun): void {
   const beat = awaitOf(def, run);
   if (beat === null) return;
-  const present =
+  const here =
     run.gestures?.some((g) => g.down) === true ||
     peopleThere(look, run, beat) > 0 ||
-    ([0, 1] as const).some((p) => onStage(look, def, run, p) || whereItBegan(look, def, p));
-  if (present) lastPresence.set(run, look.world.tick);
+    ([0, 1] as const).some((p) => onStage(look, def, run, p));
+  const seen = presenceOf(look, run);
+  if (here) seen.here = look.world.tick;
+  if (here || ([0, 1] as const).some((p) => whereItBegan(look, def, p)))
+    seen.nearby = look.world.tick;
 }
 
-/** Depuis combien de temps (s) personne n'est à cette attente. */
+function since(look: Look, run: SceneRun, tick: number): number {
+  return (look.world.tick - Math.max(run.since, tick)) * look.dt;
+}
+
+/** Depuis combien de temps (s) personne n'est sur place, à cette attente. */
 export function idleFor(look: Look, run: SceneRun): number {
-  return (look.world.tick - Math.max(run.since, lastPresence.get(run) ?? 0)) * look.dt;
+  return since(look, run, presenceOf(look, run).here);
 }
 
 /**
@@ -181,22 +204,44 @@ export function inWindow(minutes: number, at: number): boolean {
   return late < STORY.triggerLateMinutes;
 }
 
+/** Minutes de jeu écoulées depuis la fin de la fenêtre d'un déclencheur; 0: elle y est encore. */
+function minutesLate(look: Look, def: SceneDef): number {
+  const { trigger } = def;
+  if (trigger === null) return 0;
+  const ctx = { world: look.world, content: look.content, actor: null };
+  const past = (end: number): number => (look.world.minutes - end + 1440) % 1440;
+  let late = 0;
+  if (trigger.at !== null && !inWindow(look.world.minutes, trigger.at))
+    late = past(trigger.at + STORY.triggerLateMinutes);
+  for (const c of trigger.when) {
+    if (evaluateStepAll(ctx, [c])) continue;
+    if (c.type === 'time_is') late = Math.max(late, past(c.to));
+    // La fête est finie: rien à attendre d'elle avant la prochaine.
+    if (c.type === 'event_is') late = Number.POSITIVE_INFINITY;
+  }
+  return late;
+}
+
 /**
- * L'heure de la scène est-elle passée pendant qu'elle attendait une venue ? Alors on l'abandonne:
- * son déclencheur la rejouera à son heure (pas d'autorail en plein midi). Jamais après des effets
- * (ils ne se rejouent pas), ni tant que quelqu'un est là: le délai `idleSeconds` court depuis la
- * dernière présence. Une partie acquise n'y change rien: sinon le guet de 23 h reprendrait à midi.
+ * L'heure de la scène (ou sa fête) est-elle passée pendant qu'elle attendait les joueurs quelque
+ * part, à un rendez-vous ou pour un geste ? Alors on l'abandonne: son déclencheur la rejouera (pas
+ * d'autorail en plein midi). Jamais après des effets (ils ne se rejouent pas), ni tant que
+ * quelqu'un est sur place, ni, `nearbyMinutes` durant, tant que quelqu'un est encore dans le
+ * secteur. Une partie acquise n'y change rien: sinon le guet de 23 h reprendrait à midi.
  */
 export function missedItsHour(look: Look, def: SceneDef, run: SceneRun): boolean {
   const beat = awaitOf(def, run);
-  const trigger = def.trigger;
-  if (beat === null || trigger === null) return false;
-  if (!beat.parts.some((part) => placesOf(part).length > 0)) return false;
-  if (def.beats.slice(0, run.beat).some((b) => b.do === 'effects')) return false;
-  if (idleFor(look, run) < SCENE_WAITING.idleSeconds) return false;
-  if (trigger.at !== null && !inWindow(look.world.minutes, trigger.at)) return true;
-  const hours = trigger.when.filter((c) => c.type === 'time_is');
-  return !evaluateStepAll({ world: look.world, content: look.content, actor: null }, hours);
+  if (beat === null) return false;
+  const somewhere = beat.parts.some(
+    (part) =>
+      placesOf(part).length > 0 ||
+      (part.gesture !== undefined && gestureSpots(def, run.beat, part.role).length > 0),
+  );
+  if (!somewhere || def.beats.slice(0, run.beat).some((b) => b.do === 'effects')) return false;
+  const late = minutesLate(look, def);
+  if (late === 0 || idleFor(look, run) < SCENE_WAITING.idleSeconds) return false;
+  if (late > SCENE_WAITING.nearbyMinutes) return true;
+  return since(look, run, presenceOf(look, run).nearby) >= SCENE_WAITING.idleSeconds;
 }
 
 /**
@@ -257,8 +302,8 @@ export function choiceTakesKeys(look: Place, player: PlayerIndex): boolean {
 
 /**
  * Le geste de touche que la scène demande à ce joueur, là où il est; `null`: aucun. La touche
- * d'action ne vise alors plus rien d'autre (parler à l'habitant d'en face couperait le geste). Loin du rendez-vous, elle
- * reste la touche de tous les jours. Vaut chez l'hôte et l'invité.
+ * d'action ne vise alors plus rien d'autre (parler à l'habitant d'en face couperait le geste). Loin
+ * du rendez-vous, elle reste la touche de tous les jours. Vaut chez l'hôte et l'invité.
  */
 export function gestureAsked(look: Place, player: PlayerIndex): 'hold' | 'press' | null {
   const run = look.world.common.story?.scene ?? null;

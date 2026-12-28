@@ -621,12 +621,7 @@ function dropMissed(sim: SimContext): void {
  */
 export function stepScenes(sim: SimContext, hooks: StoryHooks, checkNow: boolean): void {
   const story = sim.world.common.story;
-  if (story !== undefined && story.queue.length > 0) {
-    // Partie rouverte: qui est à son poste compte avant que la file ne prenne la place.
-    const def = story.scene === null ? null : sceneDef(sim, story.scene);
-    if (story.scene !== null && def !== null) notePresence(sim, def, story.scene);
-    if (stageFree(sim)) takeFromQueue(sim, hooks);
-  }
+  if (story !== undefined && story.queue.length > 0 && stageFree(sim)) takeFromQueue(sim, hooks);
   if (checkNow) {
     mendTrains(sim);
     stepCalledTrain(sim);

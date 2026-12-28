@@ -6,7 +6,8 @@ import { sceneCardModel } from '../src/interface/histoire/modele';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { HOOKS } from '../src/simulation/quetes/crochets';
-import { gestureTakesKey } from '../src/simulation/scenes/attente';
+import { canYield, gestureTakesKey } from '../src/simulation/scenes/attente';
+import { sceneHold } from '../src/simulation/scenes/distribution';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 import { SCENE_WAITING } from '../src/simulation/scenes/reglages';
 import { contextOf, wait } from './aides-l3';
@@ -129,7 +130,8 @@ describe('présence des joueurs pendant une attente', () => {
     both(sim, 'gr3');
     wait(sim, 0.5);
     expect(sceneNow(sim)?.id).toBe('la-main-dans-le-sel');
-    sim.world.minutes = 1430;
+    // La fenêtre se ferme à 1 410; ils ont encore `nearbyMinutes` pour aller à leur poste.
+    sim.world.minutes = 1412;
     wait(sim, LONG);
     expect(sceneNow(sim)?.id).toBe('la-main-dans-le-sel');
   });
@@ -218,9 +220,87 @@ describe('présence des joueurs pendant une attente', () => {
     both(sim, 'mado-enclume');
     wait(sim, 0.5);
     playThrough(sim, 'la-coulee', { until: 8 });
+    // Fermée après une longue attente: l'état garde le début du geste, pas la dernière présence.
+    for (let i = 0; i < LONG * 30; i++) stepHeld(sim, []);
     sim = reopen(sim);
     wait(sim, 2);
     for (const who of ['mado', 'marthe', 'honorine']) expect(gapTo(sim, who), who).toBeLessThan(3);
     expect(speakersOf(sim, 'la-coulee', 2, 5)).toEqual([]);
+  });
+
+  /** Joue jusqu'à ce que la scène s'efface, et rend ce que les joueurs en ont lu. */
+  function untilMissed(sim: Sim, seconds: number): string[] {
+    const told: string[] = [];
+    for (let i = 0; i < seconds * 30; i++) {
+      stepHeld(sim, []);
+      for (const e of sim.events) if (e.type === 'scene_ended' && e.missed) told.push(e.scene);
+    }
+    return told;
+  }
+
+  it('rester devant chez soi ne garde pas le final jusqu’à midi (AU01)', () => {
+    const sim = vigil();
+    moveTo(sim, 0, 'hd');
+    moveTo(sim, 1, 'portail');
+    sim.world.minutes = 355 + SCENE_WAITING.nearbyMinutes - 5;
+    wait(sim, LONG / 9);
+    expect(sceneNow(sim)?.id, 'encore dans le délai').toBe('l-autorail-creme');
+    sim.world.minutes = 700;
+    expect(untilMissed(sim, LONG)).toEqual(['l-autorail-creme']);
+  });
+
+  it('un guet délaissé dans le secteur laisse passer les autres scènes (AU02)', () => {
+    const sim = quietAubrune(content, 1350, 3);
+    open(sim, 'aubrune.soupe.guet');
+    both(sim, 'gr3');
+    wait(sim, 0.5);
+    playThrough(sim, 'la-main-dans-le-sel', { until: 8 });
+    expect(sceneNow(sim)?.beat).toBe(8);
+    open(sim, 'aubrune.fanfare.repetition');
+    both(sim, 'gr5');
+    // À l'heure du guet: c'est la place cédée qu'on juge, pas l'abandon.
+    for (let i = 0; i < LONG * 30; i++) {
+      sim.world.minutes = 1355;
+      stepHeld(sim, []);
+    }
+    const [def, run] = [content.places[AUBRUNE]?.scenes['la-main-dans-le-sel'], sceneNow(sim)];
+    if (def === undefined || run?.id !== def.id) throw new Error('le guet s’est effacé');
+    expect(canYield(contextOf(sim), def, run)).toBe(true);
+    expect(sceneHold(contextOf(sim), 'honorine')).toBe('free');
+    sim.world.minutes = 500;
+    wait(sim, 2);
+    expect(sceneNow(sim)?.id).toBe('la-repetition-de-la-fanfare');
+  });
+
+  it('le géant pâle quitté au geste ne se joue pas à 14 h (AU03)', () => {
+    const sim = quietAubrune(content, 1400, 3);
+    open(sim, 'aubrune.fantome.premier-guet');
+    both(sim, 'guet-moulin');
+    wait(sim, 0.5);
+    playThrough(sim, 'le-geant-pale', { until: 5 });
+    both(sim, 'portail');
+    sim.world.minutes = 1410;
+    expect(untilMissed(sim, 30)).toEqual([]);
+    sim.world.minutes = 840;
+    expect(untilMissed(sim, LONG)).toEqual(['le-geant-pale']);
+    expect(sceneNow(sim)).toBeNull();
+  });
+
+  it('les lisses laissées ne se baissent pas hors fête, et la prochaine s’annonce (AU03)', () => {
+    for (const later of ['le soir même', 'le lendemain']) {
+      const sim = quietAubrune(content, 640, 13, ['acte3.fini', 'soupe.fini']);
+      both(sim, 'pn-s');
+      for (let i = 0; i < 100 && sceneNow(sim)?.id !== 'les-lisses-en-fleurs'; i++) wait(sim, 0.5);
+      const beat = (content.places[AUBRUNE]?.scenes['les-lisses-en-fleurs']?.beats ?? []).findIndex(
+        (b) => b.do === 'await',
+      );
+      playThrough(sim, 'les-lisses-en-fleurs', { until: beat });
+      expect(sceneNow(sim)).toMatchObject({ id: 'les-lisses-en-fleurs', beat });
+      both(sim, 'portail');
+      if (later === 'le lendemain') sim.world.common.day += 1;
+      sim.world.minutes = later === 'le lendemain' ? 700 : 1080;
+      expect(untilMissed(sim, LONG), later).toEqual(['les-lisses-en-fleurs']);
+      expect(missedText(content, AUBRUNE, 'les-lisses-en-fleurs')).toMatch(/prochaine fête/);
+    }
   });
 });
