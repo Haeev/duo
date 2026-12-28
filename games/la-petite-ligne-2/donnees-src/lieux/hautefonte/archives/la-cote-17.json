@@ -136,7 +136,7 @@
       "relation": "agree",
       "hint": "Avant l'aube, deux métiers ont noté la même minute: l'un voit passer, l'autre fait taire.",
       "thread": "5 h 12",
-      "fact": "À 5 h 12, voie 9 bis, une lanterne attendait et une horloge se taisait. Pour quelqu'un."
+      "fact": "À 5 h 12, une lanterne attendait. Voie 9 bis, une horloge se taisait."
     },
     {
       "id": "tableau-muet",
@@ -224,8 +224,8 @@
       ],
       "relation": "contradict",
       "hint": "Le tableau est catégorique sur la voie 9 bis. Le fer, lui, n'est pas d'accord.",
-      "thread": "Le tableau se tait",
-      "fact": "Voie 9 bis, dit le tableau: aucun train, et personne avant 6 h 55. Un autre papier prouve le contraire. Le tableau ne ment pas: il se tait."
+      "thread": "Un silence officiel",
+      "fact": "Officiellement, rien ne passait. Un papier de service prouve le contraire. Quelqu'un savait, et n'a rien dit."
     },
     {
       "id": "sans-titre",
@@ -351,6 +351,10 @@
         {
           "piece": "bordereau-du-controleur",
           "field": "train"
+        },
+        {
+          "piece": "bordereau-du-controleur",
+          "field": "voyageurs"
         }
       ],
       "b": [
@@ -359,12 +363,16 @@
           "field": null
         }
       ],
-      "text": "Il n'y est pas, c'est juste. Mais un tableau s'abrège. Voyez la liste officielle, qui prétend les nommer tous."
+      "text": "Rien de tel au tableau, c'est juste. Mais un tableau s'abrège. Voyez la liste officielle, qui prétend les nommer tous."
     },
     {
       "a": [
         {
           "piece": "liste-du-directeur",
+          "field": "premier"
+        },
+        {
+          "piece": "tableau-des-departs",
           "field": "premier"
         }
       ],
@@ -414,6 +422,10 @@
       "a": [
         {
           "piece": "liste-du-directeur",
+          "field": "premier"
+        },
+        {
+          "piece": "tableau-des-departs",
           "field": "premier"
         }
       ],
@@ -466,6 +478,25 @@
         }
       ],
       "text": "C'est bien la Marée qu'il entend. Ce n'est pas elle qui le réveille. Relisez-le, il écrit bien."
+    },
+    {
+      "a": [
+        {
+          "piece": "reglage-des-horloges",
+          "field": "silence-4"
+        }
+      ],
+      "b": [
+        {
+          "piece": "nomenclature-des-trains",
+          "field": "n4"
+        },
+        {
+          "piece": "nomenclature-des-trains",
+          "field": "h4"
+        }
+      ],
+      "text": "La marée a un nom, un numéro et une horloge qui se tait pour elle. Tout est en règle. Cherchez plutôt ce qui ne l'est pas."
     },
     {
       "a": [
@@ -804,6 +835,29 @@
         }
       ],
       "text": "Un gant de mécanicien là où aucun train ne passe. On l'aura jeté d'un nuage. Ou pas. Un gant ne prouve rien, hélas."
+    },
+    {
+      "a": [
+        {
+          "piece": "liste-du-directeur",
+          "field": "premier"
+        }
+      ],
+      "b": [
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "valeur"
+        },
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "titre"
+        },
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "duree"
+        }
+      ],
+      "text": "Cette fiche, sous le nez du directeur: c'est l'idée. Mais répondez plutôt à ce qu'il écrit de la cote 17."
     },
     {
       "a": [

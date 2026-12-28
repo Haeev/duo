@@ -235,8 +235,8 @@ export interface StartOptions {
 
 /** Profils fixes: ceux d'une sauvegarde de départ (les joueurs sont reconnus par leur identifiant). */
 const PROFILES = [
-  { id: 'membre-a', name: 'Loïc', color: 'orb' },
-  { id: 'membre-b', name: 'Zoé', color: 'crescent' },
+  { id: 'membre-a', name: 'Alix', color: 'orb' },
+  { id: 'membre-b', name: 'Noa', color: 'crescent' },
 ] as const;
 
 export async function startDuo(
@@ -279,7 +279,7 @@ export async function startDuo(
   const [hostPage, guestPage] = pages;
   onGuestPage?.(guestPage);
   await hostPage.goto('/');
-  await hostPage.getByLabel('Ton pseudo').fill('Loïc');
+  await hostPage.getByLabel('Ton pseudo').fill('Alix');
   await hostPage
     .getByRole('button', {
       name: save === undefined && !resumed ? 'Héberger' : 'Héberger et continuer',
@@ -287,7 +287,7 @@ export async function startDuo(
     })
     .click();
   await guestPage.goto('/');
-  await guestPage.getByLabel('Ton pseudo').fill('Zoé');
+  await guestPage.getByLabel('Ton pseudo').fill('Noa');
   await guestPage.getByRole('button', { name: 'Rejoindre' }).click();
   for (const page of pages)
     await expect(page.locator('.vue')).toHaveAttribute('data-statut', 'running', {

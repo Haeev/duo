@@ -95,3 +95,16 @@ Démarrage après le changement, lieu fermé: `fichiers` 1 760 181 octets (79 81
 7. Ajouter l'entrée du lieu dans `PLACES` (`tests/poids-paquet.test.ts`): `fiches`, et ce qu'il a de `sons`, `décors` et `portraits`. Un lieu à lots sans entrée fait échouer le test.
 8. `pnpm vitest run tests/lots-lieux.test.ts tests/poids-paquet.test.ts`.
 9. Aucun fichier de `src/` à toucher: s'il en faut un, c'est le moteur qui est à corriger.
+
+## Amendement du 2026-12-28 (soir): budget du démarrage
+
+Le plafond du lot `index` (2 700 000) ne change pas, mais il ne dit pas tout: `index` importe d'office d'autres lots. Le découper en morceaux toujours chargés le ferait baisser sans alléger le démarrage.
+
+- **Budget du démarrage** (`STARTUP_BUDGET`, `vite.config.ts`): `index` plus tout ce qu'il importe d'office. Valeur provisoire 2 700 000 octets, à valider par le client.
+- **Aucun média recopié en base64**: 14 petits sons (moins de 4 Ko) l'étaient; ils sont servis en fichiers du paquet, comme les autres. La fabrication refuse désormais tout média recopié.
+- **Notes de production** (`outils/notes-de-production.ts`): ôtées des manifestes à la fabrication seulement, les fichiers sources restent entiers. Décors: `pourquoi`, `source`, `budget`. Bâtiments: `trianglesParMateriau`. Plans, cartes et intérieurs des lieux: chaque `pourquoi` (facultatif au schéma, lu par l'Atelier seul). Restent parce que le jeu les lit: `trianglesParMateriau` des décors (les modèles à braise éclairent, `burnsEmbers`) et `budget` des bâtiments (exigé par le schéma). `tests/notes-de-production.test.ts` vérifie que le jeu lit le même manifeste avec et sans.
+
+| Relevé (octets, Hautefonte fermée) | Avant | Après |
+|---|---|---|
+| démarrage | 2 816 121 | 2 676 346 |
+| dont `index` | 2 671 436 | 2 531 661 |

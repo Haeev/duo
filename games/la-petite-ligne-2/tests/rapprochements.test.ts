@@ -16,9 +16,7 @@ import {
   SEND,
   settleCursor,
 } from '../src/interface/rapprochements/curseur';
-import { bondKey } from '../src/etat/progression';
 import { hasBoard } from '../src/interface/carnet/enquete';
-import { modifiersOf } from '../src/simulation/besoins/jauges';
 import { aimOf } from '../src/simulation/briques/visee';
 import type { Sim } from '../src/simulation/noyau/pas';
 import type { Intent } from '../src/simulation/noyau/entrees';
@@ -61,10 +59,20 @@ import {
   stateOf,
   viewOf,
 } from './aides-rapprochements';
+import {
+  bondOf,
+  hintsHideTheOther,
+  hintsToTheEnd,
+  of,
+  PLAYERS,
+  ref,
+  rewardOf,
+  robotTriesAll,
+  skip,
+} from './aides-parties-rapprochements';
 import { visit, visitObject } from './aides-visite';
 
 type Json = Record<string, unknown>;
-const PLAYERS = [0, 1] as const;
 
 let files: Record<string, Json>;
 let content: Content;
@@ -73,21 +81,9 @@ beforeAll(async () => {
   content = loadContent(files);
 }, 30_000);
 
-/** Points d'amitié de ce joueur avec Corbière. */
-const bondOf = (sim: Sim, p: PlayerIndex): number =>
-  sim.world.progress.bonds[bondKey('corbiere', p)] ?? 0;
-/** Les vingt points du dossier, un peu plus pour qui sent bon. */
-const rewardOf = (sim: Sim, p: PlayerIndex): number =>
-  Math.round(20 * modifiersOf(content, sim.world, p).bond);
 const shownIds = (sim: Sim): readonly string[] =>
   isCaseClosed(sim.world, CASE) ? links() : stateOf(sim, CASE).links.map((l) => l.id);
 const links = (): string[] => caseDef(content, CASE).links.map((l) => l.id);
-const of = <T extends GameEvent['type']>(
-  events: readonly GameEvent[],
-  type: T,
-): Extract<GameEvent, { type: T }>[] =>
-  events.filter((e): e is Extract<GameEvent, { type: T }> => e.type === type);
-const ref = (piece: string, field: string | null): ArchiveRef => ({ piece, field });
 
 describe('la suite, de la paie à la conclusion', () => {
   it('Prudence paie, le tutoriel se joue, Corbière explique, le dossier se conclut à deux', () => {
@@ -188,6 +184,10 @@ describe('chacun ses papiers', () => {
     expect(secrets).toBeGreaterThan(40);
   });
 
+  it('ni un indice, ni un événement ne dit ce que l’autre a sous les yeux', () => {
+    hintsHideTheOther(content, skip);
+  });
+
   it('de l’autre, on voit qu’il a choisi, jamais quoi; un papier envoyé change de mains', () => {
     const sim = bothSeated(content);
     act(sim, 1, { type: 'archive_move', piece: 'tableau-des-departs', to: 'open' });
@@ -272,88 +272,47 @@ describe('nommer la relation', () => {
     act(sim, 0, { type: 'archive_cancel' });
     expect(viewOf(sim, 0).ready).toBe(false);
   });
+
+  it('quitter le pupitre en nommant la relation: l’autre n’attend plus de mot, rien n’est perdu', () => {
+    const sim = bothSeated(content);
+    const [first] = caseDef(content, CASE).links;
+    if (first === undefined) throw new Error('vide');
+    const sides = sidesOf(caseDef(content, CASE), first);
+    for (const p of PLAYERS) {
+      choose(
+        () => viewOf(sim, p),
+        (intent) => act(sim, p, intent),
+        sides[p],
+      );
+      act(sim, p, { type: 'archive_confirm' });
+    }
+    expect(viewOf(sim, 0).naming).toBe('theirs');
+    act(sim, 1, { type: 'archive_leave' });
+    expect(viewOf(sim, 0)).toMatchObject({ naming: null, ready: true, partner: { player: null } });
+    // Revenu, puis éloigné sans rien dire: pareil.
+    sitAt(sim, 1, DESK_503);
+    act(sim, 1, { type: 'archive_confirm' });
+    expect(viewOf(sim, 0).naming).toBe('theirs');
+    const landing = content.places[HAUTEFONTE]?.map.points['palier-cinquieme'];
+    Object.assign(sim.world.players[1].body, landing);
+    wait(sim, 0.2);
+    expect(viewOf(sim, 0)).toMatchObject({ naming: null, ready: true });
+    sitAt(sim, 1, DESK_503);
+    act(sim, 1, { type: 'archive_confirm' });
+    const named = act(sim, 1, { type: 'archive_relation', relation: first.relation });
+    expect(of(named, 'archive_linked')).toHaveLength(1);
+  });
 });
 
 describe('aucune impasse', () => {
   it('trois indices gradués, puis l’archiviste s’en charge, jusqu’à la conclusion', () => {
-    const sim = bothSeated(content);
-    const ask = (p: PlayerIndex): GameEvent[] => askHint(sim, p);
-    // Juste avant la conclusion: la compagnie de Corbière en donne aussi, un peu, au fil du temps.
-    let bonds: number[] = [];
-    expect(viewOf(sim, 0).hint).toMatchObject({ level: 0, text: null, titles: [] });
-    ask(0);
-    // 1: une phrase, la même des deux côtés, sans nom de papier.
-    for (const p of PLAYERS) expect(viewOf(sim, p).hint).toMatchObject({ level: 1, titles: [] });
-    expect(viewOf(sim, 1).hint.text).toBe(caseDef(content, CASE).links[0]?.hint);
-    expect(of(ask(1), 'refused')[0]?.reason).toBe('archive-hint-later');
-    wait(sim, ARCHIVES.hint.wait);
-    // 2: chacun apprend lequel de SES papiers regarder.
-    ask(1);
-    expect(viewOf(sim, 0).hint.titles).toEqual(['Liste du directeur']);
-    expect(viewOf(sim, 1).hint.titles).toEqual(['Tableau des départs']);
-    act(sim, 0, { type: 'archive_move', piece: 'liste-du-directeur', to: 'open' });
-    expect(viewOf(sim, 0).open[0]?.glow).toEqual([]);
-    wait(sim, ARCHIVES.hint.wait);
-    // 3: le champ clignote.
-    ask(0);
-    expect(viewOf(sim, 0).open[0]?.glow).toEqual(['premier']);
-    expect(viewOf(sim, 0).hint.rescue).toBe(true);
-    wait(sim, ARCHIVES.hint.wait);
-    expect(of(ask(0), 'refused')[0]?.reason).toBe('archive-hint-later');
-    wait(sim, ARCHIVES.hint.rescueWait - ARCHIVES.hint.wait);
-    // L'archiviste ne s'en charge que si les deux le veulent; insister seul n'y change rien.
-    expect(of(ask(0), 'archive_rescue')).toHaveLength(1);
-    expect(viewOf(sim, 0).hint.asked).toBe('mine');
-    expect(viewOf(sim, 1).hint.asked).toBe('theirs');
-    expect(of(ask(0), 'archive_linked')).toEqual([]);
-    const rescued = of(ask(1), 'archive_linked');
-    expect(rescued).toEqual([
-      { type: 'archive_linked', case: CASE, link: 'premier-depart', way: 0, helped: true },
-    ]);
-    // Rien que des indices, joueur 1: le dossier entier se conclut, récompense comprise.
-    for (let i = 0; i < 40 && !isCaseClosed(sim.world, CASE); i++) {
-      bonds = PLAYERS.map((p) => bondOf(sim, p));
-      ask(1);
-      if (viewOf(sim, 0).hint.asked === 'theirs') ask(0);
-      else wait(sim, ARCHIVES.hint.wait * (viewOf(sim, 1).hint.level === 3 ? 4 : 1));
-    }
-    expect(isCaseClosed(sim.world, CASE)).toBe(true);
-    expect(PLAYERS.map((p) => bondOf(sim, p))).toEqual(
-      bonds.map((b, i) => b + rewardOf(sim, i === 0 ? 0 : 1)),
-    );
-  }, 20_000);
+    hintsToTheEnd(content, skip);
+  });
 
   it('un robot qui essaie tout, sans rien comprendre, finit le dossier', () => {
-    const sim = bothSeated(content);
-    const refsAt = (p: PlayerIndex): ArchiveRef[] => {
-      const { desk } = viewOf(sim, p);
-      return stateOf(sim, CASE)
-        .papers.filter((x) => x.desk === desk)
-        .flatMap((x) => [
-          ref(x.id, null),
-          ...(archivesAt(content, HAUTEFONTE).pieces[x.id]?.fields ?? []).map((f) =>
-            ref(x.id, f.id),
-          ),
-        ]);
-    };
-    let tries = 0;
-    const sweep = (): boolean => {
-      wait(sim, 3);
-      const before = stateOf(sim, CASE).links.length;
-      for (const a of refsAt(0))
-        for (const b of refsAt(1))
-          for (const relation of ['agree', 'contradict', 'lack'] as const) {
-            tries += 1;
-            attempt(sim, [a, b], relation);
-            if (isCaseClosed(sim.world, CASE)) return true;
-            if (stateOf(sim, CASE).links.length > before) return true;
-          }
-      return false;
-    };
-    for (let i = 0; i < 6 && !isCaseClosed(sim.world, CASE); i++) expect(sweep()).toBe(true);
-    expect(isCaseClosed(sim.world, CASE)).toBe(true);
-    expect(tries).toBeGreaterThan(50);
-  }, 20_000);
+    // Toutes les paires sont jugées; les trouvailles et un essai raté sur cent passent par les gestes.
+    robotTriesAll(content, 100);
+  });
 
   it('seul, on va d’un pupitre à l’autre: le choix validé y attend', () => {
     const sim = caseOpen(content);
@@ -431,6 +390,8 @@ describe('à deux machines, et le lendemain', () => {
       host.send({ type: 'archive_relation', relation: link.relation });
       bench.run(300);
     }
+    // La progression part au plus deux fois par seconde: la fin du dossier y arrive au tour suivant.
+    bench.run(600);
     const world = guest.world();
     if (world === null) throw new Error('invité sans état');
     expect(isCaseClosed(world, CASE)).toBe(true);
@@ -617,6 +578,19 @@ describe('chaque paire juste a sa réponse', () => {
     expect(denied).toEqual([]);
   });
 
+  it('les paires justes hors du chemin ont leur marginale', () => {
+    for (const [a, b] of [
+      [ref('reglage-des-horloges', 'silence-4'), ref('nomenclature-des-trains', 'n4')],
+      [ref('reglage-des-horloges', 'silence-4'), ref('nomenclature-des-trains', 'h4')],
+      [ref('liste-du-directeur', 'premier'), ref('fiche-de-la-cote-17', 'valeur')],
+      [ref('bordereau-du-controleur', 'voyageurs'), ref('tableau-des-departs', null)],
+      [ref('reglage-des-horloges', 'silence-12'), ref('tableau-des-departs', 'premier')],
+      [ref('reclamation-du-cinquieme', 'heure'), ref('reglage-des-horloges', 'silence-12')],
+    ] as const)
+      for (const relation of ['agree', 'contradict', 'lack'] as const)
+        expect(verdict(a, b, relation), `${a.piece} + ${b.piece}`).toMatchObject({ why: 'aside' });
+  });
+
   it('la marginale dite est celle de la paire; « exact mais inutile » répond au reste', () => {
     const sim = bothSeated(content);
     const [miss] = of(
@@ -704,7 +678,7 @@ describe('deux appuis à la fois', () => {
     const sim = bothSeated(content);
     for (const seconds of [ARCHIVES.hint.wait, ARCHIVES.hint.wait, ARCHIVES.hint.rescueWait]) {
       askHint(sim, 0);
-      wait(sim, seconds);
+      skip(sim, seconds);
     }
     askHint(sim, 0);
     const stale = { type: 'archive_hint', links: 0, level: 3 } as const;
@@ -712,6 +686,21 @@ describe('deux appuis à la fois', () => {
     expect(of(events, 'archive_linked')).toHaveLength(1);
     expect(of(events, 'archive_hinted')).toEqual([]);
     expect(viewOf(sim, 0).hint.level).toBe(0);
+  });
+});
+
+describe('« Plus tard » chez Corbière', () => {
+  it('abrège sa première visite et sa consigne, sans rien fermer', () => {
+    for (const [open, done] of [
+      ['hautefonte.acte1.escalier', 'hautefonte.acte1.corbiere-visite'],
+      ['hautefonte.acte2.inventaire', 'hautefonte.acte2.corbiere-consigne'],
+    ] as const) {
+      const sim = siegeWith(content, { [open]: 'ouvert' });
+      visit(sim, 0, 'corbiere');
+      // Dit où revenir, puis laisse partir.
+      expect(converse(sim, 0, 'plus-tard').at(-1)).toContain('511');
+      expect(recall(sim.world, done)).toBe('fait');
+    }
   });
 });
 
@@ -788,8 +777,11 @@ describe('gabarits et contrôles', () => {
       ],
     };
     edit(file);
+    // Sans la foule: elle ne sait rien des archives, et son contrôle fait l'essentiel du chargement.
+    const { [`lieux/${HAUTEFONTE}/foule.json`]: crowd, ...lean } = files;
+    expect(crowd).toBeDefined();
     return loadContent({
-      ...files,
+      ...lean,
       [`${base}/exemple-piece.json`]: template('piece-d-archives'),
       [`${base}/exemple-piece-2.json`]: { ...template('piece-d-archives'), id: 'exemple-piece-2' },
       [`${base}/factice.json`]: file,

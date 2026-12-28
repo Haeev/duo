@@ -141,9 +141,9 @@ export async function startDuo(
     });
   }
   const probe = probeGuest(guest);
-  await profile(host, opts.hostName ?? 'Loïc');
+  await profile(host, opts.hostName ?? 'Alix');
   await host.getByRole('button', { name: opts.hostButton ?? 'Héberger', exact: true }).click();
-  await profile(guest, opts.guestName ?? 'Zoé');
+  await profile(guest, opts.guestName ?? 'Noa');
   await guest.getByRole('button', { name: 'Rejoindre' }).click();
   await expect(host.locator('.vue')).toHaveAttribute('data-statut', 'running', { timeout: 60_000 });
   await expect(guest.locator('.vue')).toHaveAttribute('data-statut', 'running', { timeout: 60_000 });

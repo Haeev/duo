@@ -395,6 +395,18 @@
   {"id": "ville-chaise-cour-loge-n1", "type": "chaise", "x": 68.5, "y": 391.5, "rotation": 0, "pourquoi": "chaise de la table des voisins, côté nord", "acte": 1},
   {"id": "ville-chaise-cour-loge-n2", "type": "chaise", "x": 69.5, "y": 391.5, "rotation": 0, "pourquoi": "chaise de la table des voisins, côté nord", "acte": 1},
   {"id": "ville-chaise-cour-loge-s1", "type": "chaise", "x": 68.5, "y": 393.5, "rotation": 2, "pourquoi": "chaise de la table des voisins, côté sud", "acte": 1},
-  {"id": "ville-chaise-cour-loge-s2", "type": "chaise", "x": 69.5, "y": 393.5, "rotation": 2, "pourquoi": "chaise de la table des voisins, côté sud", "acte": 1}
+  {"id": "ville-chaise-cour-loge-s2", "type": "chaise", "x": 69.5, "y": 393.5, "rotation": 2, "pourquoi": "chaise de la table des voisins, côté sud", "acte": 1},
+  {"id": "ville-suite-aig-reverbere", "type": "reverbere", "x": 53.5, "y": 456.5, "rotation": 0, "pourquoi": "premier réverbère de la rue des Aiguilleurs après la palissade: la nuit, la rue s'éclaire plus loin qu'on ne va", "acte": 9},
+  {"id": "ville-suite-aig-voiture", "type": "fiacre", "x": 50, "y": 461, "rotation": 0, "pourquoi": "voiture à l'arrêt au bord du trottoir est, derrière la palissade: on habite et on livre de ce côté aussi", "acte": 9},
+  {"id": "ville-suite-lamp-reverbere-o", "type": "reverbere", "x": 115.5, "y": 455.5, "rotation": 0, "pourquoi": "réverbère de la rue de la Lampisterie, trottoir ouest, à la suite de la rangée de la Gare", "acte": 9},
+  {"id": "ville-suite-lamp-reverbere-e", "type": "reverbere", "x": 126.5, "y": 466.5, "rotation": 0, "pourquoi": "réverbère de la rue de la Lampisterie, trottoir est, en quinconce avec l'autre", "acte": 9},
+  {"id": "ville-suite-lamp-voiture", "type": "fiacre", "x": 124, "y": 460, "rotation": 0, "pourquoi": "voiture arrêtée devant la Cité des cheminots, dans le sens de la rue: la rue commerçante ne finit pas à la palissade", "acte": 9},
+  {"id": "ville-suite-lamp-cagette", "type": "caisse-de-legumes", "x": 127.5, "y": 455.5, "rotation": 0, "pourquoi": "cagettes sorties devant une boutique de la Cité: le commerce continue après la palissade", "acte": 9},
+  {"id": "ville-suite-bd-reverbere", "type": "reverbere", "x": 189.5, "y": 457.5, "rotation": 0, "pourquoi": "réverbère du boulevard, trottoir ouest, à la suite de la rangée (24 m)", "acte": 9},
+  {"id": "ville-suite-bd-voiture", "type": "fiacre", "x": 193, "y": 462, "rotation": 0, "pourquoi": "voiture sur la file ouest du boulevard, vers le pont des Tramways", "acte": 9},
+  {"id": "ville-suite-bd-caisse", "type": "caisse", "x": 206.5, "y": 470.5, "rotation": 0, "pourquoi": "caisse d'un livreur sur le trottoir est du boulevard, contre l'îlot", "acte": 9},
+  {"id": "ville-suite-terminus-reverbere-n", "type": "reverbere", "x": 231.5, "y": 415.5, "rotation": 0, "pourquoi": "réverbère de la rue du Terminus, trottoir nord, avant le quai de la Mirande", "acte": 9},
+  {"id": "ville-suite-terminus-voiture", "type": "fiacre", "x": 233, "y": 417.2, "rotation": 1, "pourquoi": "voiture qui monte du halage par la rue du Terminus, au bord du trottoir nord", "acte": 9},
+  {"id": "ville-suite-quai-reverbere", "type": "reverbere", "x": 238.5, "y": 432.5, "rotation": 0, "pourquoi": "réverbère du quai de la Mirande, au coin de la rue du Terminus", "acte": 9}
  ]
 }

@@ -15,7 +15,7 @@ const context = { gameId: 'la-petite-ligne', details: { duo: '0.3.0' } };
 describe('carnet de séance, côté plateforme (pont 1.1)', () => {
   it('écrit une note en deux envois dans un seul dossier daté, accents et espaces compris', async () => {
     const dir = await tempDir();
-    const root = path.join(dir, 'Documents de Zoé', 'Duo', 'carnet-de-seance');
+    const root = path.join(dir, 'Documents de Noé', 'Duo', 'carnet-de-seance');
     const store = await createNotebookStore({
       root,
       settingsFile: path.join(dir, 'carnet-de-seance.json'),

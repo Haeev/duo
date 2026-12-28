@@ -1,0 +1,207 @@
+// Ce que la fabrication laisse au studio (ADR 0029): les notes des manifestes n'y sont plus et le jeu
+// lit pourtant les mêmes manifestes; aucun son n'est recopié dans le code, et chacun des petits
+// fichiers servis à la place se décode et sonne, sans Internet, depuis une vraie fabrication.
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { chromium } from '@playwright/test';
+import * as v from 'valibot';
+import { build } from 'vite';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { NOTES, stripNotes } from '../outils/notes-de-production';
+import { BuildingManifestSchema } from '../src/donnees/schemas/batiment';
+import { loadContent } from '../src/donnees/charger';
+import { plansOf } from '../src/interface/carnet/plan';
+import { DecorManifestSchema } from '../src/rendu/lieu/decors-manifeste';
+import { hautefonteFiles } from './aides-hautefonte';
+
+const PKG = path.join(import.meta.dirname, '..');
+const DECORS = path.join(PKG, 'assets', 'commun', 'decors', 'decors.json');
+const PLACES = path.join(PKG, 'assets', 'lieux');
+const SOUNDS = path.join(PKG, 'assets', 'commun', 'son', 'effets');
+/** Seuil sous lequel Vite recopiait un fichier dans le code. */
+const SMALL = 4096;
+
+const preinstalled = '/opt/pw-browsers/chromium';
+const executablePath =
+  process.env.DUO_CHROMIUM ?? (existsSync(preinstalled) ? preinstalled : undefined);
+const available = executablePath !== undefined || existsSync(chromium.executablePath());
+if (!available) process.stderr.write('notes-de-production: aucun Chromium, sons non joués.\n');
+
+const manifests = [
+  { file: DECORS, schema: DecorManifestSchema },
+  ...readdirSync(PLACES)
+    .map((place) => path.join(PLACES, place, 'batiments', 'batiments.json'))
+    .filter((file) => existsSync(file))
+    .map((file) => ({ file, schema: BuildingManifestSchema })),
+];
+
+describe('notes de production', () => {
+  it('ôtées, le jeu lit exactement les mêmes manifestes', () => {
+    expect(manifests.length).toBeGreaterThan(1);
+    for (const { file, schema } of manifests) {
+      const text = readFileSync(file, 'utf8');
+      const light = stripNotes(file, text);
+      expect(light, file).not.toBeNull();
+      expect(JSON.stringify(light).length, file).toBeLessThan(
+        JSON.stringify(JSON.parse(text)).length,
+      );
+      expect(v.parse(schema, light), file).toEqual(v.parse(schema, JSON.parse(text)));
+    }
+  });
+
+  it('sans les « pourquoi » des cartes, le jeu lit exactement les mêmes lieux', async () => {
+    // Hautefonte assemblée en mémoire, tous les autres lieux du paquet.
+    const files = await hautefonteFiles();
+    const light = Object.fromEntries(
+      Object.entries(files).map(([file, data]) => [
+        file,
+        stripNotes(`/donnees/${file}`, JSON.stringify(data)) ?? data,
+      ]),
+    );
+    const maps = Object.keys(files).filter((f) =>
+      /^lieux\/[^/]+\/((carte|plan)\.json|interieurs\/)/.test(f),
+    );
+    expect(maps.some((f) => f.includes('/hautefonte/interieurs/'))).toBe(true);
+    for (const file of maps) expect(JSON.stringify(light[file]), file).not.toContain('"pourquoi":');
+    expect(plansOf(files).aubrune).toBeDefined();
+    expect(plansOf(light)).toEqual(plansOf(files));
+    const whole = loadContent(files);
+    const played = loadContent(light);
+    const bare = (map: unknown): unknown =>
+      JSON.parse(
+        JSON.stringify(map, (key, value: unknown) => (key === 'pourquoi' ? undefined : value)),
+      );
+    for (const [id, place] of Object.entries(whole.places)) {
+      const { map, interiors, ...rest } = place;
+      const other = played.places[id];
+      expect(bare(other?.map), id).toEqual(bare(map));
+      expect(bare(other?.interiors), id).toEqual(bare(interiors));
+      expect({ ...other, map: undefined, interiors: undefined }, id).toEqual({
+        ...rest,
+        map: undefined,
+        interiors: undefined,
+      });
+    }
+  });
+
+  it('un autre fichier n’est pas touché', () => {
+    expect(stripNotes('/x/donnees/commun/meubles/banc.json', '{"pourquoi":"assise"}')).toBeNull();
+  });
+});
+
+describe('vraie fabrication', () => {
+  let out: string;
+  let server: Server;
+  let base = '';
+
+  beforeAll(async () => {
+    out = mkdtempSync(path.join(tmpdir(), 'duo-fabrication-'));
+    await build({
+      root: PKG,
+      configFile: path.join(PKG, 'vite.config.ts'),
+      logLevel: 'silent',
+      build: { outDir: out, emptyOutDir: true },
+    });
+    server = createServer((request, response) => {
+      const name = path.basename(request.url ?? '');
+      const file = path.join(out, 'assets', name);
+      if (name === 'vide.html')
+        response.setHeader('content-type', 'text/html').end('<body></body>');
+      else if (existsSync(file)) response.end(readFileSync(file));
+      else response.writeHead(404).end();
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const address = server.address();
+    if (typeof address !== 'object' || address === null) throw new Error('serveur sans adresse');
+    base = `http://127.0.0.1:${String(address.port)}`;
+  }, 60_000);
+
+  afterAll(() => {
+    server.close();
+    rmSync(out, { recursive: true, force: true });
+  });
+
+  it('ne contient ni note ni média recopié', () => {
+    const code = readdirSync(path.join(out, 'assets'))
+      .filter((name) => name.endsWith('.js') || name.endsWith('.css'))
+      .map((name) => readFileSync(path.join(out, 'assets', name), 'utf8'))
+      .join('\n');
+    expect(/data:[\w/.+-]+;base64,[A-Za-z0-9+/=]{64}/.exec(code)?.[0] ?? null).toBeNull();
+    const note = (
+      JSON.parse(readFileSync(DECORS, 'utf8')) as {
+        models: Record<string, { pourquoi?: string }>;
+      }
+    ).models['advertising-column']?.pourquoi;
+    expect(note?.length).toBeGreaterThan(20);
+    // En booléen: un échec n'imprime pas toute la fabrication.
+    expect(code.includes(note ?? ''), 'note de décor').toBe(false);
+    const aubrune = readFileSync(
+      path.join(PKG, 'donnees', 'lieux', 'aubrune', 'carte.json'),
+      'utf8',
+    );
+    const reason = (JSON.parse(aubrune) as { objects: { pourquoi?: string }[] }).objects
+      .map((object) => object.pourquoi ?? '')
+      .find((text) => /^[a-z ]{20,}/.test(text));
+    expect(reason).toBeDefined();
+    expect(code.includes(reason ?? ''), 'pourquoi de la carte').toBe(false);
+    expect(NOTES.flatMap((entry) => entry.fields)).not.toContain('triangles');
+  });
+
+  it.skipIf(!available)(
+    'chaque petit son est servi, se décode et sonne, sans Internet',
+    async () => {
+      const small = readdirSync(SOUNDS)
+        .filter((name) => name.endsWith('.ogg') && statSync(path.join(SOUNDS, name)).size < SMALL)
+        .map((name) => name.slice(0, -'.ogg'.length));
+      expect(small.length).toBeGreaterThan(10);
+      const built = readdirSync(path.join(out, 'assets'));
+      const served = small.map((id) => {
+        const bytes = readFileSync(path.join(SOUNDS, `${id}.ogg`));
+        const file = built.find(
+          (name) =>
+            name.startsWith(`${id}-`) &&
+            name.endsWith('.ogg') &&
+            readFileSync(path.join(out, 'assets', name)).equals(bytes),
+        );
+        if (file === undefined) throw new Error(`${id}.ogg absent de la fabrication`);
+        return file;
+      });
+      const browser = await chromium.launch(executablePath === undefined ? {} : { executablePath });
+      try {
+        const page = await browser.newPage();
+        const outside: string[] = [];
+        await page.route(
+          (url) => url.origin !== base,
+          (route) => {
+            outside.push(route.request().url());
+            return route.abort();
+          },
+        );
+        await page.goto(`${base}/vide.html`);
+        const loudest = await page.evaluate(async (files) => {
+          const peaks: number[] = [];
+          for (const file of files) {
+            const response = await fetch(`/assets/${file}`);
+            const context = new OfflineAudioContext(1, 48_000, 48_000);
+            const source = context.createBufferSource();
+            source.buffer = await context.decodeAudioData(await response.arrayBuffer());
+            source.connect(context.destination);
+            source.start();
+            const heard = (await context.startRendering()).getChannelData(0);
+            peaks.push(heard.reduce((peak, value) => Math.max(peak, Math.abs(value)), 0));
+          }
+          return peaks;
+        }, served);
+        loudest.forEach((peak, i) => {
+          expect(peak, served[i]).toBeGreaterThan(0.01);
+        });
+        expect(outside).toEqual([]);
+      } finally {
+        await browser.close();
+      }
+    },
+    60_000,
+  );
+});

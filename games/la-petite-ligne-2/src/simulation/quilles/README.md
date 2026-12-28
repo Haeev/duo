@@ -23,7 +23,7 @@ Conception: `docs/jeux/jeu-1/refonte/quilles-du-cafe.md` (le contrat). Fiche d'A
 
 ## Déroulement et messages
 
-1. Touche d'action au tonneau: `startSkittles`. L'autre à 6 m reçoit `skittles_invited` (6 s pour `skittles_join`), sinon on joue seul. Les mises partent (`skittles_started`: ordre des lanceurs, cran du pli, tronc, planche du dimanche, pour l'honneur).
+1. Touche d'action au tonneau: `startSkittles`. L'autre à 6 m reçoit `skittles_invited` (6 s pour `skittles_join`), sinon on joue seul. L'inviteur s'éloigne ou se met à parler: l'invitation tombe sans `skittles_ended` (rien n'a commencé), l'invité reçoit le refus `gone`. Les mises partent (`skittles_started`: ordre des lanceurs, cran du pli, tronc, planche du dimanche, pour l'honneur).
 2. Le lanceur vise (`skittles_aim`, 10 par seconde au plus, avec la jauge tenue: la trace du guetteur la suit), le guetteur annonce (`skittles_announce`), le lanceur lâche (`skittles_throw`): l'hôte borne, calcule la boule et annonce `skittles_rolled` (quilles tombées, première touchée, points). La boule suivante attend la fin de l'affichage (tolérance `earlyThrowSeconds` pour la latence), comptée sur l'heure de session (`noyau/heure-session.ts`) comme l'écran du lanceur la compte sur son horloge: les pas de l'hôte perdent du temps quand sa machine rame, et une boule permise à l'écran était ignorée (test: `tests/quilles-machine-lente.test.ts`).
 3. Fin (`skittles_ended`): lot payé par le tronc (partagé, centime impair au premier lanceur), record, quille d'honneur une fois, proposition de la planche du dimanche après trois parties ratées. Quitter avant la première boule rend les mises; après, l'autre finit seul.
 
