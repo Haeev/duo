@@ -35,9 +35,11 @@ Sur les 138 points du graphe de la carte (trois heures, vue de 28 m, compte dans
 | Lieu | Points | Pire vue, triangles | Pire vue, appels | Points au-dessus de 200 000 triangles |
 |---|---|---|---|---|
 | Aubrune | 138 | 297 057 (n1, 7 h 30) | 103 | 69 |
-| Hautefonte | 120 | 242 598 (bout du quai 9) | 73 | 23 |
+| Hautefonte | 120 | 288 697 (bout du quai 9, 18 h) | 73 | 17 |
 
-Le total de 350 000 triangles est tenu par le décor seul, hors personnages. La part réservée au décor (200 000, technique 3.10) ne l'est pas: à la moitié des points d'Aubrune, elle est dépassée. Avec les 120 000 triangles réservés aux personnages, la pire vue irait jusqu'à 417 000. Les tests bornent maintenant le décor à 300 000 triangles à Aubrune et 245 000 à Hautefonte (`tests/rendu/plafonds.ts`), des plafonds qui ne peuvent que descendre. À un même point, le compte varie de quelques pour cent selon le chemin suivi (tuiles gardées, marge du tri).
+Le total de 350 000 triangles est tenu par le décor seul, hors personnages. La part réservée au décor (200 000, technique 3.10) ne l'est pas: à la moitié des points d'Aubrune, elle est dépassée. Avec les 120 000 triangles réservés aux personnages, la pire vue irait jusqu'à 417 000. Les tests bornent maintenant le décor à 300 000 triangles à Aubrune et 292 000 à Hautefonte (`tests/rendu/plafonds.ts`), des plafonds qui ne peuvent que descendre. À un même point, le compte varie de quelques pour cent selon le chemin suivi (tuiles gardées, marge du tri).
+
+À Hautefonte, le bout du quai 9 montrait 242 598 triangles avant que la ville continue derrière les palissades (516a049a).
 
 Une part de la hausse est attribuée à S01 (par comparaison avec le code d'avant, sans l'isoler): un immeuble se charge dès que son emprise approche, donc plus de tuiles portent leur ombre (point porte-ecole à 18 h: 255 754 puis 277 786).
 
@@ -56,7 +58,7 @@ Géométries et textures du moteur après huit tours entre Aubrune et un autre l
 
 ## Reste
 
-- Une étape de construction dépasse encore la limite de 4 ms: le lit de voie d'une tuile, découpé depuis par module, garde une fusion finale (32,9 puis 13,5 ms au pire en ville, dans Node).
+- Les étapes de construction trop longues sont découpées (`etapes.ts`): aucune ne passe 2 ms dans Node, meilleur temps de six passages (32,9 ms à l'origine).
 - Une partie reprise dehors construit toujours ses tuiles en vue d'un bloc, au chargement: rien n'y laisse le temps de les préparer.
 - Sortir d'une pièce dans la seconde qui suit un chargement peut trouver la préparation inachevée: les tuiles en vue manquantes se finissent alors d'un bloc, comme avant (pas de trou à l'écran).
 - Le dallage se recouvre lui-même (fond des joints sous les dalles): 1,3 écran de sol calculé sur la place et le quai.
