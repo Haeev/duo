@@ -1,6 +1,6 @@
 # Aubrune: plan des ajouts (lot K, 28 décembre 2026)
 
-Proposition à montrer au client avant toute construction. Rien ici n'est posé dans le jeu. Répond aux constats C30 à C36 de l'audit du 28 décembre 2026.
+Proposition au client. **La voie de garage et le cimetière sont posés dans le jeu** (28 décembre 2026, voir « Posé » plus bas); le reste ne l'est pas. Répond aux constats C30 à C36 de l'audit du 28 décembre 2026.
 
 ## Les planches
 
@@ -9,9 +9,29 @@ Proposition à montrer au client avant toute construction. Rien ici n'est posé 
 | `secteur-voie.png` | C30 | 753 m² | 78 m² | 1 389 m² | 1 346 m² |
 | `secteur-cimetiere.png` | C31 | 384 m² | 7 m² | 645 m² | 517 m² |
 | `secteur-tunnel.png` (dehors), `secteur-tunnel-dedans.png` | C32 | 160 m² | 0 m² | 384 m² | 44 m² dehors, plus 170 m² environ dedans |
-| `secteur-ligne-morte.png` | C33, C36 | 2 965 m² | 50 m² | 3 339 m² | 1 775 m² |
+| `secteur-ligne-morte.png` | C33, C36 | 2 965 m² (2 899 depuis la pose du cimetière) | 50 m² | 3 339 m² | 1 775 m² |
 | `secteur-ferme-ouest.png` | C34, C35 | 2 321 m² | 132 m² | 3 729 m² | 2 810 m² |
 | `secteur-ferme-est.png` | C34, C35 | 5 896 m² | 209 m² | 8 722 m² | 6 039 m² |
+
+## Posé: la voie de garage et le cimetière
+
+| Secteur | Plus grand vide avant | prévu | construit | Sol praticable construit |
+|---|---|---|---|---|
+| Voie de garage | 753 m² | 78 m² | 73 m² | 1 349 m² |
+| Cimetière | 384 m² | 7 m² | 3 m² | 546 m² |
+
+Mesuré sur la carte du jeu, meubles solides fermés au pas. Le plus grand vide de la voie est au sud des rails, vers (83 ; 101): le talus de la ligne, sans raison d'y aller.
+
+Écarts avec le plan: positions ajustées de moins de 1,5 m; le mur fait 1 m de haut (le `muret` livré) et non 80 cm; quatre pièces d'angle ajoutées, car deux pans droits laissaient 25 cm de jour à chaque coin; le mur de l'est et celui de l'ouest font 5 + 5 + 3 m. Les planches montrent le plan, le jeu fait foi: `../../captures/2026-12-28-aubrune-lot-k/`.
+
+| Vue (1536x864, sans habitants) | Appels avant | après | Triangles avant | après |
+|---|---|---|---|---|
+| Cimetière, 18 m | 71 | 71 | 172 386 | 172 834 |
+| Cimetière, 28 m | 53 | 137 | 265 599 | 270 937 |
+| Voie de garage, 18 m | 44 | 50 | 423 151 | 427 374 |
+| Voie de garage, 28 m | 47 | 60 | 427 218 | 433 766 |
+
+## Lire les planches
 
 Chaque planche porte, à l'échelle, chaque élément à sa place et dans son sens, puis par lieu: à voir, à faire, à ramasser, quête ou texte, pourquoi là. La raison de chaque élément est dans `ajouts.json` (108 éléments, 24 lieux).
 
@@ -45,7 +65,7 @@ Triangles: estimation, par comparaison avec les modèles livrés (clôture: 50, 
 | guérite | 2,6 x 2,2 x 2,8 | 1 | 600 | porte ouverte, étagère garnie |
 | signal carré | 1 x 1 x 4,5 | 1 | 200 | damier rouge et blanc rouillé |
 | poteau télégraphique | 0,3 x 1,2 x 6 | 5 | 120 | bouts de fil compris |
-| essieu | 1,6 x 1 x 1 | 2 | 180 | |
+| essieu | 1,6 x 0,8 x 0,8 | 2 | 250 (mesuré) | fabriqué: `lost-axle`, un posé |
 | borne (2 textes) | 0,5 x 0,4 x 0,8 | 2 | 60 | |
 | balle de foin | 1,5 x 1,5 x 1,2 | 9 | 120 | |
 | charrette à foin | 3,6 x 1,8 x 2 | 1 | 600 | brique s'asseoir, deux places |
@@ -55,12 +75,12 @@ Triangles: estimation, par comparaison avec les modèles livrés (clôture: 50, 
 | ruche | 0,6 x 0,6 x 1 | 5 | 90 | |
 | galerie: voie, arceaux, niche, éboulis, boîte d'Émile | 5 x 34 | 1 lot | 2 500 en tout | seule dans sa pièce |
 | Gros Noyer | 8 x 8 x 7 | 1 | 1 200 | un vrai noyer: branche basse à l'est (2,4 m du sol, 3,8 m de long), sans tirage de cap ni de taille; remplace le chêne |
-| muret de cimetière (3 m et 5 m) | 0,5 x 0,8 de haut | 14 | 60 | pierre sèche; 4 bouts de 1 m avec le `muret` livré |
+| muret de cimetière (3 m, 5 m, angle) | 0,46 x 1 de haut | 18 | 20 et 36 (mesuré) | fabriqués; 4 bouts de 1 m avec le `muret` livré |
 | rang de blé, 1,3 m de haut | module 1 m | tuiles | 60 | fusionné par tuile, comme le labour |
 
 **Face aux budgets.** Par vue: 350 000 triangles et 200 appels, toutes passes comprises (`src/rendu/encre/reglages.ts`).
 - Triangles: un écran ajoute au plus 3 000 triangles environ (le cimetière: 17 tombes), soit 1 % du budget. La voie du poste est déjà au-dessus du budget (612 563 au point tw3 à la vue par défaut, constat C70, lot J): le wagon y ajoute 900, sans changer l'ordre de grandeur, mais il ne règle rien.
-- Appels, mesurés dans l'Atelier, vue de 28 m: cimetière complet 53 puis 93, wagon 47 puis 49, pour 200. Le mur du cimetière en ajouterait une quarantaine (18 pans, estimé). Les stèles se posent donc une par une.
+- Appels, mesurés dans l'Atelier, vue de 28 m: cimetière complet, mur compris, 53 puis 137; wagon 47 puis 60, pour 200. Les stèles se posent donc une par une.
 - Poids: 16 modèles et le lot de la galerie, 0,3 à 0,5 Mo estimés, à contrôler avec `tests/poids-paquet.test.ts`.
 - Pixels: rien de transparent ni d'éclairé en plus dehors. Les trois lampes du tunnel sont dans une pièce seule.
 
@@ -106,7 +126,7 @@ Triangles: estimation, par comparaison avec les modèles livrés (clôture: 50, 
 
 - La caméra de la scène du wagon vise tw3 (63 ; 97,5): le wagon est au bord de l'image. Viser (69 ; 95): fichier des scènes, donc à la maître.
 - Les saisons: blé, balles de foin et coquelicots toute l'année, ou selon la saison ? Voir les chiffres des deux cas plus haut.
-- Les fiches `butoir-de-voie` et `pile-de-traverses` ne se chargent qu'à Hautefonte (série « ville », ADR 0029). Aubrune a sa fiche `heurtoir`; il lui en faudra une pour les traverses.
+- Les fiches `butoir-de-voie` et `pile-de-traverses` ne se chargent qu'à Hautefonte (série « ville », ADR 0029). Aubrune a ses fiches `heurtoir` et `traverses-empilees`.
 - Les deux points de fouille du ballast portent la fiche `fouille-ballast`; celui du labour, une table à choisir.
 - Le frêne du pré bas se pose sans récolte, sinon le repère se fait couper.
 

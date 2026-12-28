@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "muret-de-5-m",
+  "name": "Muret de pierre, 5 m",
+  "model": "stone-wall-5",
+  "size": {
+    "w": 5,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Pan de mur bas (cimetière d'Aubrune): cinq murets d'un seul tenant.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

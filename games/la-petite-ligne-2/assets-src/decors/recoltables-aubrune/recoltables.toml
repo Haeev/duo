@@ -1849,6 +1849,40 @@ budget = 120
 pourquoi = "tombe simple (1 x 2 m) à croix de pierre"
 
 [[modeles]]
+id = "lost-axle"
+famille = "mobilier"
+sorte = "essieu-perdu"
+graine = 2557
+budget = 260
+pourquoi = "essieu de wagon dételé dans l'herbe (1,6 m): deux roues à boudin à l'écartement de la voie, rouillées, une cale de bois"
+
+[[modeles]]
+id = "stone-wall-3"
+famille = "mobilier"
+sorte = "muret"
+longueur = 3.0
+graine = 2563
+budget = 60
+pourquoi = "pan de muret de 3 m, même appareil que le module de 1 m: un mur long en peu d'appels de dessin"
+
+[[modeles]]
+id = "stone-wall-5"
+famille = "mobilier"
+sorte = "muret"
+longueur = 5.0
+graine = 2569
+budget = 60
+pourquoi = "pan de muret de 5 m, même appareil que le module de 1 m"
+
+[[modeles]]
+id = "stone-wall-corner"
+famille = "mobilier"
+sorte = "muret-d-angle"
+graine = 2579
+budget = 60
+pourquoi = "angle de deux pans de muret, dans une case de 1 m"
+
+[[modeles]]
 id = "music-stand"
 famille = "mobilier"
 sorte = "pupitre"

@@ -51,6 +51,32 @@
       102
      ]
     ]
+   },
+   "construit": {
+    "praticable": 1349,
+    "vide_total": 196,
+    "plus_grand_vide": 73,
+    "ou": [
+     83,
+     101
+    ],
+    "suivants": [
+     [
+      55,
+      43,
+      91
+     ],
+     [
+      40,
+      22,
+      99
+     ],
+     [
+      20,
+      63,
+      102
+     ]
+    ]
    }
   },
   "cimetiere": {
@@ -79,16 +105,26 @@
       63
      ]
     ]
+   },
+   "construit": {
+    "praticable": 546,
+    "vide_total": 3,
+    "plus_grand_vide": 3,
+    "ou": [
+     295,
+     60
+    ],
+    "suivants": []
    }
   },
   "ligne-morte": {
    "avant": {
     "praticable": 3339,
-    "vide_total": 2977,
-    "plus_grand_vide": 2965,
+    "vide_total": 2911,
+    "plus_grand_vide": 2899,
     "ou": [
-     341,
-     78
+     342,
+     77
     ],
     "suivants": [
      [
