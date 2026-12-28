@@ -307,7 +307,7 @@ def controler_habillage(it):
     W, H = it['largeur'], it['hauteur']
     cloison = {(x, y) for cx, cy, cw, ch in it['cloisons'] for x in range(cx, cx + cw) for y in range(cy, cy + ch)}
     devant = set()
-    portes = ([tuple(it['porte'])] if it['porte'] else []) + [(e['x'], e['y'], e['regard']) for e in it['escaliers']]
+    portes = ([tuple(it['porte'])] if it['porte'] else []) + [(e['x'], e['y'], e['regard']) for e in it['escaliers'] + it.get('passages', [])]
     for px, py, r in portes:
         dx, dy = ((0, 1), (1, 0), (0, -1), (-1, 0))[r]
         devant |= {(int(px) + k * dx, int(py) + k * dy) for k in (1, 2)}
@@ -323,7 +323,9 @@ def controler_habillage(it):
         if m.get('on') is not None:
             continue
         if deco is None and fiche.get('size'):
-            deco = {'layer': 'floor'}
+            # À plat au sol et non solide (tapis, voie du tunnel): on marche dessus, un point peut s'y tenir.
+            a_plat = not fiche.get('solid') and (fiche.get('placement') or {}).get('family') in ('tapis', 'pose-au-sol')
+            deco = {'layer': 'rug' if a_plat else 'floor'}
         if not deco:
             continue
         assise = any(b.get('brick') == 'sit' for b in fiche.get('bricks') or [])
@@ -384,7 +386,8 @@ def controler(d, md=None):
         z = d['zones'].get(nn['zone'])
         if not z:
             err.append("noeud %s: zone inconnue" % i)
-        elif not dans(z['poly'], nn['x'], nn['y']):
+        # Un nœud souterrain (`dans`) est sous la colline: aucun sol de sa zone ne le porte.
+        elif not nn.get('dans') and not dans(z['poly'], nn['x'], nn['y']):
             err.append("noeud %s (%g, %g): annoncé dans la zone %s mais hors de son contour" % (i, nn['x'], nn['y'], nn['zone']))
 
     # ---- 1. bâtiments: emprises, portes, accès
@@ -613,7 +616,7 @@ def controler(d, md=None):
                 if (vx * fx + vy * fy) / max(1e-9, math.hypot(vx, vy)) < 0.5:
                     err.append("objet %s: tourne le dos (ou le flanc) à ce qu'il regarde" % m['id'])
         for it in d['interieurs']:
-            if not it['porte'] and not it['escaliers']:
+            if not it['porte'] and not it['escaliers'] and not it.get('passages'):
                 err.append("intérieur %s: ni porte ni escalier" % it['id'])
             err += controler_habillage(it)
         info.append("version 2: %d lisières habillées, %d objets de lieu, %d intérieurs, %d ressources" % (
@@ -780,10 +783,14 @@ def etapes_ordonnees(suites, scenes):
 
 class Grille:
     """La grille du lieu telle que le jeu la lit: murs (`blocked`), verrous fermés, zones (la première l'emporte)."""
-    def __init__(self, carte):
+    def __init__(self, carte, interieurs=()):
         from collections import deque
         self.deque = deque
         self.c = carte
+        # Passages d'une même pièce sans bâtiment (la bouche d'un tunnel, son escalier): par nom de pièce, les cases
+        # du dehors. En atteindre une mène aux autres.
+        self.passages = {it['id']: [int(p['dehors']['y']) * carte['width'] + int(p['dehors']['x']) for p in it['passages']]
+                         for it in interieurs if it.get('passages')}
         self.W, self.H = carte['width'], carte['height']
         W, H = self.W, self.H
         self.base = bytearray(W * H)
@@ -822,6 +829,11 @@ class Grille:
         file = self.deque([s])
         while file:
             i = file.popleft(); x = i % W
+            for cases in self.passages.values():
+                if i in cases:
+                    for j in cases:
+                        if not vu[j] and not mur[j]:
+                            vu[j] = 1; file.append(j)
             for j in ((i + 1) if x < W - 1 else -1, (i - 1) if x > 0 else -1, i + W, i - W):
                 if 0 <= j < W * H and not vu[j] and not mur[j]:
                     vu[j] = 1; file.append(j)
@@ -841,6 +853,12 @@ class Grille:
 
     def touche(self, vu, x, y):
         return bool(vu[int(y) * self.W + int(x)])
+
+    def touche_noeud(self, vu, nn):
+        """Un nœud du dehors par sa case; un nœud souterrain (`dans`) par un passage de sa pièce."""
+        if nn.get('dans'):
+            return any(vu[i] for i in self.passages.get(nn['dans'], []))
+        return self.touche(vu, nn['x'], nn['y'])
 
 
 def etats_histoire(lus):
@@ -866,7 +884,7 @@ def controler_histoire(d, carte, fiches):
     err, info = [], []
     suites, scenes = fiches
     _, etapes = etapes_ordonnees(suites, scenes)
-    G = Grille(carte)
+    G = Grille(carte, d['interieurs'])
     N = d['noeuds']
     zone_jeu = {gid(k): k for k in d['zones']}
     verrou_jeu = {gid(k): k for k in d['verrous']}
@@ -919,7 +937,7 @@ def controler_histoire(d, carte, fiches):
             if not ouverte_histoire and p >= PART_OUVERTE:
                 err.append("état %s: la zone %s est ouverte (%.0f %%) avant l'étape qui l'ouvre" % (nom, z, 100 * p))
         for k, nn in N.items():
-            g_ = G.touche(vu, nn['x'], nn['y'])
+            g_ = G.touche_noeud(vu, nn)
             if g_ and k not in gr:
                 err.append("état %s: le nœud %s (zone %s) est atteint à pied, le graphe le dit fermé: un verrou se contourne" % (nom, k, nn['zone']))
             elif k in gr and not g_:
@@ -946,7 +964,7 @@ def controler_histoire(d, carte, fiches):
             else:
                 err.append("étape %s: point %s inconnu de la carte" % (k, c)); continue
             nb += 1
-            if not G.touche(vu, nn['x'], nn['y']):
+            if not G.touche_noeud(vu, nn):
                 err.append("étape %s: sa cible %s n'est pas atteignable quand l'étape s'ouvre (verrous ouverts: %s)" % (k, c, ','.join(sorted(ouverts)) or '-'))
     info.append("histoire: %d étapes lues, %d lèvent un verrou ou ouvrent une zone, %d états contrôlés, %d cibles atteignables à leur ouverture" % (
         len(etapes), len(lus), len(etats), nb))

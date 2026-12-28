@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "eboulis-du-tunnel",
+  "name": "Éboulis",
+  "model": "tunnel-rubble",
+  "size": {
+    "w": 5,
+    "h": 4
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Le fond du tunnel: la voie continue derrière.",
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
+}
