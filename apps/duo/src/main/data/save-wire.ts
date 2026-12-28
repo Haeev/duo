@@ -6,6 +6,17 @@ import { SaveHeadSchema } from './save-head';
 /** Octets bruts par morceau: 64 Kio une fois en base64, sous la trame de 128 Kio de la liaison. */
 export const PART_BYTES = 48 * 1024;
 
+/** Ce qui empêche une partie d'arriver d'une machine à l'autre. */
+export const MISS_CAUSES = [
+  'disk-full',
+  'locked',
+  'other',
+  'transfer',
+  'too-large',
+  'damaged',
+] as const;
+export type MissCause = (typeof MISS_CAUSES)[number];
+
 const Game = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]{1,31}$/));
 const Sha = v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/));
 const Offset = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(64 * 1024 * 1024));
@@ -19,6 +30,21 @@ export const SaveMessageSchema = v.variant('k', [
   v.object({ k: v.literal('compared') }),
   /** Cette machine a une sauvegarde de ce jeu, mais n'arrive pas à la lire (fichier tenu). */
   v.object({ k: v.literal('unread'), game: Game }),
+  /** Travail long en cours (rangement, lecture lente): ne pas conclure du silence. */
+  v.object({ k: v.literal('busy') }),
+  /**
+   * Cette machine a une partie de ce jeu faite avec un autre ordinateur: en cours, ou mise de côté à
+   * l'instant (`aside`) par celle des deux joueurs présents. Rien d'elle ne sort.
+   */
+  v.object({ k: v.literal('elsewhere'), game: Game, aside: v.boolean() }),
+  /** L'hôte a choisi de jouer sans la partie d'en face, ou y renonce. */
+  v.object({ k: v.literal('without'), game: Game, on: v.boolean() }),
+  /** Partie finie: la sauvegarde de sortie de l'hôte est écrite (sa tête est déjà partie), ou non. */
+  v.object({
+    k: v.literal('exit'),
+    match: v.pipe(v.string(), v.minLength(1), v.maxLength(64)),
+    ok: v.boolean(),
+  }),
   /** Demande un morceau d'une révision: c'est toujours celui qui reçoit qui mène le transfert. */
   v.object({ k: v.literal('want'), game: Game, sha: Sha, offset: Offset }),
   v.object({
@@ -40,6 +66,8 @@ export const SaveMessageSchema = v.variant('k', [
     ok: v.boolean(),
     /** Numéro de cette tête: celui que la partie jouée en face devra dépasser. */
     revision: v.optional(SaveHeadSchema.entries.revision),
+    /** Pourquoi elle n'a pas pu être reçue. */
+    cause: v.optional(v.picklist(MISS_CAUSES)),
   }),
 ]);
 export type SaveMessage = v.InferOutput<typeof SaveMessageSchema>;

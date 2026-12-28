@@ -7,23 +7,32 @@ import { gunzip, gzip } from 'node:zlib';
 import { promisify } from 'node:util';
 import type { Journal } from '../journal';
 import { PLATFORM_MAX_SAVE_BYTES, type LocalSaves } from './local-saves';
-import { writeFailureOf, type WriteFailure } from './safe-write';
+import { writeFailureOf } from './safe-write';
 import {
   HEAD_LIMITS,
+  agreed,
+  chosenHead,
   contentOf,
   mergeHeads,
+  needsChoice,
   nextHead,
   sameHead,
   type SaveBackup,
   type SaveHead,
 } from './save-head';
-import { PART_BYTES, type SaveMessage } from './save-wire';
+import { PART_BYTES, type MissCause, type SaveMessage } from './save-wire';
 
 const zip = promisify(gzip);
 const unzip = promisify(gunzip);
 
-/** Sans réponse à `compare`, l'autre Duo ne sait pas recopier les sauvegardes (0.4 et avant). */
-const COMPARE_TIMEOUT_MS = 4000;
+/**
+ * Silence au bout duquel la comparaison n'aboutit pas. Large: un premier rangement ou un antivirus
+ * prennent leur temps, et l'autre Duo dit pendant ce temps qu'il travaille.
+ */
+const COMPARE_TIMEOUT_MS = 20_000;
+/** Un travail long se dit à cette période, et pas indéfiniment: un disque peut ne jamais répondre. */
+const BUSY_MS = 2000;
+const BUSY_MAX_MS = 60_000;
 const PART_TIMEOUT_MS = 4000;
 const PART_TRIES = 3;
 
@@ -40,8 +49,13 @@ export interface SaveSyncDeps {
   readonly frozen: (gameId: string) => boolean;
   /** La sauvegarde de ce jeu a changé ici, venue de l'autre machine. */
   readonly onChange: (gameId: string) => Promise<void>;
-  /** Les deux copies avaient divergé: `kept` est gardée, `other` mise de côté. */
-  readonly onConflict: (gameId: string, kept: SaveHead, other: SaveHead) => void;
+  /**
+   * Deux parties différentes: `kept` continue, `other` est mise de côté. `here`: elle est aussi sur
+   * ce disque; sinon elle n'existe que chez l'autre.
+   */
+  readonly onConflict: (gameId: string, kept: SaveHead, other: SaveHead, here: boolean) => void;
+  /** Invité: l'hôte joue sans la partie d'ici, ou y renonce. */
+  readonly onWithout?: (gameId: string, on: boolean) => void;
   /** Cette machine n'a pas pu écrire la copie reçue. */
   readonly onCopyFailure: (gameId: string, error: unknown) => void;
   /** Une sauvegarde de Duo 0.4 vient de dire à qui elle est: ses séances sont aux mêmes joueurs. */
@@ -53,22 +67,35 @@ export interface SaveSyncDeps {
   readonly journal: Journal;
   readonly compareTimeoutMs?: number;
   readonly partTimeoutMs?: number;
+  readonly busyMs?: number;
 }
 
 /**
  * `off`: pas d'autre machine; `comparing`: comparaison en cours; `ready`: comparé;
- * `unsupported`: l'autre Duo ne répond pas, chaque machine garde sa copie.
+ * `unsupported`: l'autre Duo est trop ancien, chaque machine garde sa copie; `silent`: il devrait
+ * répondre et ne le fait pas.
  */
-export type SyncPhase = 'off' | 'comparing' | 'ready' | 'unsupported';
+export type SyncPhase = 'off' | 'comparing' | 'ready' | 'unsupported' | 'silent';
 
 /** Copie de la partie chez l'autre: à jour, en route, ou absente (échec, Duo trop ancien). */
 export type PeerCopy = 'up-to-date' | 'pending' | 'failed' | 'unsupported' | 'unknown';
 
 /** Partie plus avancée chez l'autre, que cette machine n'a pas pu recevoir (HR01). */
 export interface Unreceived {
-  /** `null`: l'autre machine n'arrive pas à lire la sienne, on ne sait pas ce qu'elle contient. */
+  /** `null` (`unread`, `silent`): on ne sait pas ce que l'autre machine a. */
   readonly head: SaveHead | null;
-  readonly cause: WriteFailure | 'transfer' | 'too-large' | 'unread' | 'damaged';
+  readonly cause: MissCause | 'unread' | 'silent';
+  /** Une autre partie, et non la suite de celle d'ici. */
+  readonly other: boolean;
+}
+
+/** Tête d'ici, vue de la paire présente. */
+interface Own {
+  readonly head: SaveHead | null;
+  /** Une partie est là, mais faite avec un autre ordinateur. */
+  readonly foreign: boolean;
+  /** Rangement d'une partie de Duo 0.4, encore en route. */
+  readonly settled: Promise<void>;
 }
 
 /** Résultat de la recherche d'une révision, ici puis en face. */
@@ -99,9 +126,8 @@ export class SaveSync {
   private readonly busy = new Map<string, number>();
   private readonly peerHeads = new Map<
     string,
-    { sha: string | null; revision: number; ok: boolean }
+    { sha: string | null; revision: number; ok: boolean; cause?: MissCause | undefined }
   >();
-  private readonly receivedHeads = new Map<string, number>();
   private readonly missed = new Map<string, Unreceived>();
   /** Jeux dont la sauvegarde d'ici n'a pas pu se lire à la dernière comparaison. */
   private readonly unreadHere = new Set<string>();
@@ -109,6 +135,20 @@ export class SaveSync {
   private waiters: (() => void)[] = [];
   /** Une tête reçue pendant une partie hébergée ici n'a pas été suivie. */
   private skipped = false;
+  /** L'autre machine attend une réponse à `compare`. */
+  private answerDue = false;
+  /** Rangements de parties de Duo 0.4 en cours: les joueurs de leurs séances en dépendent. */
+  private settling = 0;
+  /** Parties laissées en face en connaissance de cause, valables pour cette comparaison seulement. */
+  private readonly accepted = new Map<string, string>();
+  /** Parties d'en face que rien ne départage de celle d'ici: les joueurs choisissent. */
+  private readonly choices = new Map<string, SaveHead>();
+  private readonly foreignHere = new Set<string>();
+  private readonly foreignThere = new Map<string, 'current' | 'aside'>();
+  /** Invité: jeux que l'hôte joue sans la partie d'ici. */
+  private readonly without = new Set<string>();
+  /** Parties dont l'hôte a dit ce qu'est devenue la sauvegarde de sortie. */
+  private exits: readonly string[] = [];
 
   constructor(private readonly deps: SaveSyncDeps) {}
 
@@ -116,20 +156,67 @@ export class SaveSync {
     return this.phaseValue;
   }
 
-  /** Les deux machines se voient (nouvelle liaison), ou la comparaison est à refaire. */
-  connect(peerId: string): void {
+  /**
+   * Les deux machines se voient (nouvelle liaison), ou la comparaison est à refaire. `shares`: la
+   * version de l'autre Duo sait partager les sauvegardes.
+   */
+  connect(peerId: string, shares = true): void {
+    const due = this.answerDue;
     this.reset();
     this.peerId = peerId;
+    this.shares = shares;
+    if (shares) this.startComparing();
+    else {
+      this.phaseValue = 'unsupported';
+      this.deps.journal.write('info', 'saves', 'sync-unsupported');
+      this.deps.send({ k: 'compare' });
+    }
+    // La réponse que l'autre attendait s'est arrêtée avec la comparaison précédente.
+    if (due) void this.answerCompare();
+    this.changed();
+  }
+
+  private shares = true;
+
+  private startComparing(): void {
     this.phaseValue = 'comparing';
+    this.armCompare();
+    this.deps.send({ k: 'compare' });
+  }
+
+  private armCompare(): void {
+    if (this.compareTimer !== null) clearTimeout(this.compareTimer);
     this.compareTimer = setTimeout(() => {
       this.compareTimer = null;
       if (this.phaseValue !== 'comparing') return;
-      this.phaseValue = 'unsupported';
-      this.deps.journal.write('info', 'saves', 'sync-unsupported');
+      this.phaseValue = 'silent';
+      this.deps.journal.write('warn', 'saves', 'sync-silent');
       this.changed();
     }, this.deps.compareTimeoutMs ?? COMPARE_TIMEOUT_MS);
-    this.deps.send({ k: 'compare' });
-    this.changed();
+  }
+
+  /** Un message est arrivé: l'autre Duo sait partager les sauvegardes, et il est là. */
+  private heard(): void {
+    if (this.phaseValue === 'comparing') this.armCompare();
+    else if (this.phaseValue === 'silent' || this.phaseValue === 'unsupported') {
+      this.shares = true;
+      this.startComparing();
+      this.changed();
+    }
+  }
+
+  /** Dit à l'autre, tant que `work` dure, de ne pas prendre ce silence pour une panne. */
+  private async working<T>(work: Promise<T>): Promise<T> {
+    const since = Date.now();
+    const timer = setInterval(() => {
+      if (Date.now() - since > BUSY_MAX_MS) clearInterval(timer);
+      else this.deps.send({ k: 'busy' });
+    }, this.deps.busyMs ?? BUSY_MS);
+    try {
+      return await work;
+    } finally {
+      clearInterval(timer);
+    }
   }
 
   private isFrozen(gameId: string): boolean {
@@ -144,6 +231,7 @@ export class SaveSync {
   }
 
   disconnect(): void {
+    this.answerDue = false;
     if (this.phaseValue === 'off') return;
     this.reset();
     this.changed();
@@ -158,6 +246,11 @@ export class SaveSync {
     this.peerHeads.clear();
     this.missed.clear();
     this.unreadHere.clear();
+    this.accepted.clear();
+    this.choices.clear();
+    this.foreignHere.clear();
+    this.foreignThere.clear();
+    this.without.clear();
     this.outgoing = null;
     this.skipped = false;
     for (const fetch of [...this.fetches.values()]) fetch.finish(null);
@@ -170,24 +263,109 @@ export class SaveSync {
 
   /** Attend que toutes les sauvegardes soient comparées, `timeoutMs` au plus. */
   async allSettled(timeoutMs: number): Promise<void> {
-    await this.waitFor(() => this.phaseValue !== 'comparing' && this.busy.size === 0, timeoutMs);
+    await this.waitFor(
+      () => this.phaseValue !== 'comparing' && this.busy.size === 0 && this.settling === 0,
+      timeoutMs,
+    );
   }
 
   /** Ce que l'autre a de plus avancé et qui n'est pas arrivé ici. */
   unreceived(gameId: string): Unreceived | null {
-    return this.missed.get(gameId) ?? null;
+    const missed = this.missed.get(gameId);
+    if (missed !== undefined) return missed;
+    // Il devrait répondre: sa partie est peut-être plus récente que celle d'ici.
+    return this.phaseValue === 'silent' ? { head: null, cause: 'silent', other: false } : null;
   }
 
-  /** L'autre machine n'a pas pu recevoir la partie d'ici, ou celle-ci n'a pas pu se lire. */
-  undelivered(gameId: string): boolean {
-    return this.unreadHere.has(gameId) || this.peerHeads.get(gameId)?.ok === false;
+  /** Pourquoi l'autre machine n'a pas la partie d'ici; `null`: rien à signaler. */
+  undelivered(gameId: string): MissCause | 'unread' | null {
+    if (this.unreadHere.has(gameId)) return 'unread';
+    const known = this.peerHeads.get(gameId);
+    return known?.ok === false ? (known.cause ?? 'transfer') : null;
+  }
+
+  /** L'hôte joue sans la partie d'en face, en connaissance de cause; dit aussi à l'autre. */
+  accept(gameId: string): boolean {
+    const missed = this.unreceived(gameId);
+    if (missed === null) return false;
+    this.accepted.set(gameId, acceptanceKey(missed));
+    this.deps.send({ k: 'without', game: gameId, on: true });
+    return true;
+  }
+
+  /** Fin de l'accord: retiré par l'hôte, ou consommé par un lancement. */
+  withdraw(gameId: string): void {
+    if (this.accepted.delete(gameId)) this.deps.send({ k: 'without', game: gameId, on: false });
+  }
+
+  /** Plus rien ne manque: l'accord donné pour ce manque tombe avec lui. */
+  private arrived(gameId: string): void {
+    this.missed.delete(gameId);
+    this.withdraw(gameId);
+  }
+
+  /** L'accord vaut pour ce manque-là, pas pour une autre panne survenue depuis. */
+  isAccepted(gameId: string): boolean {
+    const missed = this.unreceived(gameId);
+    return missed !== null && this.accepted.get(gameId) === acceptanceKey(missed);
+  }
+
+  /** Invité: l'hôte joue sans la partie d'ici. */
+  playsWithout(gameId: string): boolean {
+    return this.without.has(gameId);
+  }
+
+  /** Partie d'en face que rien ne départage de celle d'ici. */
+  choice(gameId: string): SaveHead | null {
+    return this.choices.get(gameId) ?? null;
+  }
+
+  /** Les joueurs ont choisi laquelle continue: l'autre est mise de côté, sur les deux machines. */
+  async choose(gameId: string, keep: 'here' | 'there'): Promise<SaveHead | null> {
+    const theirs = this.choices.get(gameId);
+    const { epoch } = this;
+    if (theirs === undefined) return null;
+    const written = await this.deps.saves.updateHead(gameId, (current) =>
+      current === null
+        ? null
+        : keep === 'here'
+          ? chosenHead(current, theirs)
+          : chosenHead(theirs, current),
+    );
+    if (written === null || this.epoch !== epoch) return written;
+    this.choices.delete(gameId);
+    this.sendHead(gameId, written);
+    await this.deps.onChange(gameId);
+    this.changed();
+    return written;
+  }
+
+  /** Partie faite avec un autre ordinateur, ici ou en face. */
+  elsewhere(gameId: string): 'here' | 'there' | 'there-aside' | null {
+    if (this.foreignHere.has(gameId)) return 'here';
+    const there = this.foreignThere.get(gameId);
+    return there === undefined ? null : there === 'aside' ? 'there-aside' : 'there';
+  }
+
+  /** Une partie commence: ce que le salon disait de la précédente est lu. */
+  forgetSetAside(gameId: string): void {
+    if (this.foreignThere.get(gameId) === 'aside') this.foreignThere.delete(gameId);
+  }
+
+  /** Hôte, partie finie: ce qu'est devenue la sauvegarde de sortie, après l'envoi de sa tête. */
+  sayExit(matchId: string, ok: boolean): void {
+    if (this.peerId !== null) this.deps.send({ k: 'exit', match: matchId, ok });
+  }
+
+  exitTold(matchId: string): boolean {
+    return this.exits.includes(matchId);
   }
 
   /** Recommence l'échange dans les deux sens (bouton « Réessayer », de l'une ou l'autre place). */
   retry(): void {
     if (this.peerId === null) return;
-    this.connect(this.peerId);
-    void this.answerCompare();
+    this.answerDue = true;
+    this.connect(this.peerId, this.shares);
   }
 
   peerRevision(gameId: string): number {
@@ -198,15 +376,12 @@ export class SaveSync {
   peerCopy(gameId: string, sha256: string | null): PeerCopy {
     if (this.phaseValue === 'off') return 'unknown';
     if (this.phaseValue === 'unsupported') return 'unsupported';
-    if (sha256 === null) return 'unknown';
+    if (sha256 === null || this.phaseValue === 'silent') return 'unknown';
+    // Elle n'a pas pu se lire pour partir: rien n'est en route.
+    if (this.unreadHere.has(gameId)) return 'failed';
     const known = this.peerHeads.get(gameId);
     if (known !== undefined && !known.ok) return 'failed';
     return known?.sha === sha256 ? 'up-to-date' : 'pending';
-  }
-
-  /** Têtes reçues de l'autre machine pour ce jeu depuis le lancement de Duo. */
-  received(gameId: string): number {
-    return this.receivedHeads.get(gameId) ?? 0;
   }
 
   /** Attend que ce jeu soit comparé, `timeoutMs` au plus. */
@@ -216,11 +391,13 @@ export class SaveSync {
 
   /** Attend que l'autre machine ait `head`, ou plus récent, `timeoutMs` au plus (fermeture). */
   async delivered(gameId: string, head: SaveHead, timeoutMs: number): Promise<void> {
-    await this.waitFor(
-      () =>
-        this.peerCopy(gameId, head.sha256) !== 'pending' ||
-        this.peerRevision(gameId) > head.revision,
-      timeoutMs,
+    await this.waitFor(() => this.isDelivered(gameId, head), timeoutMs);
+  }
+
+  /** L'autre machine a `head`, ou plus récent; vrai aussi quand elle ne l'aura pas. */
+  isDelivered(gameId: string, head: SaveHead): boolean {
+    return (
+      this.peerCopy(gameId, head.sha256) !== 'pending' || this.peerRevision(gameId) > head.revision
     );
   }
 
@@ -248,12 +425,14 @@ export class SaveSync {
   async announceStored(gameId: string): Promise<void> {
     const { peerId, epoch } = this;
     if (peerId === null) return;
-    const head = await this.ownHead(gameId, peerId);
+    const { head, settled } = await this.ownHead(gameId, peerId);
     if (head !== null && this.epoch === epoch) this.announce(gameId, head);
+    await settled;
   }
 
   announce(gameId: string, head: SaveHead): void {
     if (this.peerId === null || !shared(head, this.peerId)) return;
+    this.foreignHere.delete(gameId);
     this.sendHead(gameId, head);
     this.changed();
   }
@@ -267,12 +446,36 @@ export class SaveSync {
   }
 
   receive(message: SaveMessage): void {
+    // Arrivé avant que la liaison ne soit annoncée ici: `connect` répondra.
+    if (message.k === 'compare') this.answerDue = true;
+    if (this.peerId === null) return;
+    this.heard();
     switch (message.k) {
       case 'compare':
         void this.answerCompare();
         return;
+      case 'busy':
+        for (const fetch of this.fetches.values()) {
+          fetch.tries = 0;
+          this.armFetch(fetch);
+        }
+        return;
+      case 'elsewhere':
+        this.foreignThere.set(message.game, message.aside ? 'aside' : 'current');
+        this.changed();
+        return;
+      case 'without':
+        if (message.on) this.without.add(message.game);
+        else this.without.delete(message.game);
+        this.deps.onWithout?.(message.game, message.on);
+        this.changed();
+        return;
+      case 'exit':
+        this.exits = [...this.exits, message.match].slice(-8);
+        this.changed();
+        return;
       case 'compared':
-        if (this.phaseValue !== 'comparing' && this.phaseValue !== 'unsupported') return;
+        if (this.phaseValue !== 'comparing') return;
         if (this.compareTimer !== null) clearTimeout(this.compareTimer);
         this.compareTimer = null;
         this.phaseValue = 'ready';
@@ -283,7 +486,7 @@ export class SaveSync {
         return;
       case 'unread':
         if (this.deps.games().includes(message.game)) {
-          this.missed.set(message.game, { head: null, cause: 'unread' });
+          this.missed.set(message.game, { head: null, cause: 'unread', other: false });
           this.changed();
         }
         return;
@@ -302,8 +505,12 @@ export class SaveSync {
           sha: message.sha,
           revision: known?.revision ?? 0,
           ok: message.ok,
+          cause: message.cause,
         });
         this.noteRevision(message.game, message.revision ?? 0, 0);
+        // Elle se lit de nouveau là-bas: on demande ce qu'elle contient.
+        if (message.ok && this.missed.get(message.game)?.cause === 'unread')
+          this.deps.send({ k: 'compare' });
         this.changed();
         return;
       }
@@ -323,12 +530,27 @@ export class SaveSync {
   private async answerCompare(): Promise<void> {
     const { epoch, peerId } = this;
     if (peerId === null) return;
+    await this.working(this.answer(epoch, peerId));
+  }
+
+  /** Têtes d'abord, rangement ensuite: l'autre salon attend la réponse. */
+  private async answer(epoch: number, peerId: string): Promise<void> {
+    const settling: Promise<void>[] = [];
     for (const gameId of this.deps.games()) {
       try {
-        const head = await this.ownHead(gameId, peerId);
+        const { head, foreign, settled } = await this.ownHead(gameId, peerId);
         if (this.epoch !== epoch) return;
+        if (head === null && !foreign && (await this.deps.saves.unreadable(gameId)))
+          throw new Error('tête illisible');
+        if (this.epoch !== epoch) return;
+        settling.push(settled);
         if (this.unreadHere.delete(gameId)) this.changed();
         if (head !== null) this.sendHead(gameId, head);
+        if (foreign) {
+          this.foreignHere.add(gameId);
+          this.deps.send({ k: 'elsewhere', game: gameId, aside: false });
+          this.changed();
+        }
       } catch (error) {
         this.log('sync-read-failed', gameId, error);
         if (this.epoch !== epoch) return;
@@ -336,30 +558,47 @@ export class SaveSync {
         this.deps.send({ k: 'unread', game: gameId });
       }
     }
-    if (this.epoch === epoch) this.deps.send({ k: 'compared' });
+    if (this.epoch !== epoch) return;
+    this.answerDue = false;
+    this.deps.send({ k: 'compared' });
+    for (const gameId of this.accepted.keys())
+      if (this.isAccepted(gameId)) this.deps.send({ k: 'without', game: gameId, on: true });
+    await Promise.all(settling);
   }
 
   /** Tête de ce jeu, si la partie est bien celle des deux joueurs présents. */
-  private async ownHead(gameId: string, peerId: string): Promise<SaveHead | null> {
+  private async ownHead(gameId: string, peerId: string): Promise<Own> {
     const { saves, selfId } = this.deps;
+    const own = (head: SaveHead, settled = Promise.resolve()): Own => {
+      const ours = shared(head, peerId);
+      return { head: ours ? head : null, foreign: !ours, settled };
+    };
     const head = await saves.head(gameId);
-    if (head === null) return null;
-    if (head.members !== null) {
-      await this.claim(gameId, head.members);
-      return shared(head, peerId) ? head : null;
-    }
+    if (head === null) return { head: null, foreign: false, settled: Promise.resolve() };
+    if (head.members !== null) return own(head, this.claim(gameId, head.members));
     const members = await saves.membersOf(gameId, head, selfId, peerId);
-    if (members === null) return head;
-    // Retenu dans la tête: la prochaine comparaison n'a plus à relire la révision.
-    const claimed = await saves.updateHead(gameId, (current) =>
-      current?.sha256 === head.sha256 && current.members === null
-        ? // Les copies de Duo 0.4 gardent leurs joueurs inconnus: il empilait aussi les parties
-          // d'un autre duo. Celle qu'on reprend passe ici à son tour.
-          { ...current, members: [...members] }
-        : null,
-    );
-    if (claimed?.sha256 === head.sha256) await this.claim(gameId, members);
-    return claimed !== null && shared(claimed, peerId) ? claimed : null;
+    if (members === null) return own(head);
+    return own({ ...head, members: [...members] }, this.retain(gameId, head, members));
+  }
+
+  /** Retient dans la tête les joueurs lus dans une sauvegarde de Duo 0.4, qui se range alors. */
+  private async retain(gameId: string, head: SaveHead, members: readonly string[]): Promise<void> {
+    this.settling += 1;
+    try {
+      const claimed = await this.deps.saves.updateHead(gameId, (current) =>
+        current?.sha256 === head.sha256 && current.members === null
+          ? // Les copies de Duo 0.4 gardent leurs joueurs inconnus: il empilait aussi les parties
+            // d'un autre duo. Celle qu'on reprend passe ici à son tour.
+            { ...current, members: [...members] }
+          : null,
+      );
+      if (claimed?.sha256 === head.sha256) await this.claim(gameId, members);
+    } catch (error) {
+      this.log('sync-retain-failed', gameId, error);
+    } finally {
+      this.settling -= 1;
+      this.changed();
+    }
   }
 
   /**
@@ -367,16 +606,20 @@ export class SaveSync {
    * comparaison suivante recommence, et la sauvegarde n'en souffre pas.
    */
   private async claim(gameId: string, members: readonly string[]): Promise<void> {
+    this.settling += 1;
     try {
       await this.deps.onClaim(gameId, members);
     } catch (error) {
       this.log('history-claim-failed', gameId, error);
+    } finally {
+      this.settling -= 1;
+      this.changed();
     }
   }
 
   /** Avant d'héberger: reconnaît les joueurs d'une partie 0.4, que la première écriture changerait. */
   async recognize(gameId: string): Promise<void> {
-    if (this.peerId !== null) await this.ownHead(gameId, this.peerId);
+    if (this.peerId !== null) await (await this.ownHead(gameId, this.peerId)).settled;
   }
 
   private onHead(gameId: string, head: SaveHead): void {
@@ -387,7 +630,6 @@ export class SaveSync {
       revision: this.peerRevision(gameId),
       ok: true,
     });
-    this.receivedHeads.set(gameId, this.received(gameId) + 1);
     this.busy.set(gameId, (this.busy.get(gameId) ?? 0) + 1);
     this.changed();
     const previous = this.queues.get(gameId) ?? Promise.resolve();
@@ -398,12 +640,14 @@ export class SaveSync {
         const own = await this.deps.saves.head(gameId).catch(() => null);
         if (this.epoch !== epoch) return;
         this.noteRevision(gameId, head.revision, own?.revision ?? 0);
-        // Leur partie est en retard sur celle d'ici: rien d'important ne manque.
-        if (own !== null && shared(own, peerId) && mergeHeads(own, head).head.sha256 === own.sha256)
+        const merge = own !== null && shared(own, peerId) ? mergeHeads(own, head) : null;
+        if (own !== null && merge?.head.sha256 === own.sha256 && !needsChoice(own, head)) {
+          // La nôtre continue. Leur partie était en retard, ou une autre, qui reste alors chez eux.
+          if (merge.relation === 'diverged') this.sayConflict(gameId, own, head, false);
           return;
-        this.missed.set(gameId, { head, cause: writeFailureOf(error) });
+        }
         this.deps.onCopyFailure(gameId, error);
-        this.deps.send({ k: 'have', game: gameId, sha: null, ok: false });
+        this.notReceived(gameId, head, writeFailureOf(error), own);
       })
       .finally(() => {
         const left = (this.busy.get(gameId) ?? 1) - 1;
@@ -437,14 +681,20 @@ export class SaveSync {
       };
     }
     this.peerHeads.set(gameId, { sha: theirs.sha256, revision: theirs.revision, ok: true });
-    const mine = stored === null ? null : await this.ownHead(gameId, peerId);
-    if (mine === null && stored !== null) {
+    const own = await this.ownHead(gameId, peerId);
+    await own.settled;
+    const mine = own.head;
+    if (own.foreign) {
       // Ici, une partie jouée avec quelqu'un d'autre: la leur la remplace, la nôtre reste de côté.
       await this.adoptOver(gameId, theirs, 'replaced', epoch);
       return;
     }
+    if (mine !== null && needsChoice(mine, theirs)) {
+      await this.offerChoice(gameId, mine, theirs, epoch);
+      return;
+    }
     const merge = mine === null ? null : mergeHeads(mine, theirs);
-    const goal = merge?.head ?? theirs;
+    const goal = merge?.head ?? agreed(theirs);
 
     // Tout ce que la nouvelle tête désigne doit être là avant qu'elle ne change.
     const found = await this.ensure(gameId, goal.sha256, goal.size, epoch);
@@ -465,7 +715,7 @@ export class SaveSync {
       if (other !== 'here') {
         // La nôtre l'emporte et l'autre n'est pas arrivée: elle reste en copie chez lui. Les deux
         // savent qu'elle existe; la prochaine comparaison ira la chercher.
-        this.sayConflict(gameId, mine, theirs);
+        this.sayConflict(gameId, mine, theirs, false);
         this.sendHave(gameId, mine);
         return;
       }
@@ -476,7 +726,7 @@ export class SaveSync {
     const written = await saves.updateHead(gameId, (current) => {
       const next =
         current === null
-          ? theirs
+          ? goal
           : mine === null || !sameHead(current, mine)
             ? mergeHeads(current, theirs).head
             : goal;
@@ -488,9 +738,12 @@ export class SaveSync {
       return next;
     });
     if (written === null || progress.skipped) return;
-    this.missed.delete(gameId);
     if (this.epoch !== epoch) return;
+    this.arrived(gameId);
+    this.choices.delete(gameId);
     this.sendHave(gameId, written);
+    // L'autre salon doit le dire aussi: sa tête cite alors la même partie écartée.
+    if (merge?.relation === 'diverged') this.sendHead(gameId, written);
     if (written.sha256 !== mine?.sha256) {
       this.deps.journal.write('info', 'saves', 'sync-applied', {
         game: gameId,
@@ -501,18 +754,40 @@ export class SaveSync {
     await this.deps.onChange(gameId);
     if (merge?.relation === 'diverged' && mine !== null) {
       const [kept, other] = merge.winner === 'first' ? [mine, theirs] : [theirs, mine];
-      this.sayConflict(gameId, kept, other);
+      this.sayConflict(gameId, kept, other, true);
     }
     void this.fetchSetAside(gameId, written.backups, epoch);
   }
 
-  private sayConflict(gameId: string, kept: SaveHead, other: SaveHead): void {
+  /** Deux parties sans lien, aux numéros sans valeur l'un pour l'autre: rien ne change sans choix. */
+  private async offerChoice(
+    gameId: string,
+    mine: SaveHead,
+    theirs: SaveHead,
+    epoch: number,
+  ): Promise<void> {
+    const found = await this.ensure(gameId, theirs.sha256, theirs.size, epoch);
+    if (this.epoch !== epoch) return;
+    if (found !== 'here') {
+      this.notReceived(gameId, theirs, found, mine);
+      return;
+    }
+    if (this.isFrozen(gameId)) return;
+    this.arrived(gameId);
+    this.choices.set(gameId, theirs);
+    this.deps.journal.write('info', 'saves', 'sync-choice', { game: gameId });
+    this.sendHave(gameId, mine);
+    this.changed();
+  }
+
+  private sayConflict(gameId: string, kept: SaveHead, other: SaveHead, here: boolean): void {
     this.deps.journal.write('warn', 'saves', 'sync-conflict', {
       game: gameId,
       kept: kept.revision,
       other: other.revision,
+      here,
     });
-    this.deps.onConflict(gameId, kept, other);
+    this.deps.onConflict(gameId, kept, other, here);
     this.changed();
   }
 
@@ -530,11 +805,12 @@ export class SaveSync {
   private notReceived(
     gameId: string,
     theirs: SaveHead,
-    cause: Unreceived['cause'],
+    cause: MissCause,
     mine: SaveHead | null,
   ): void {
-    this.missed.set(gameId, { head: theirs, cause });
-    this.deps.send({ k: 'have', game: gameId, sha: mine?.sha256 ?? null, ok: false });
+    const other = mine !== null && mergeHeads(mine, theirs).relation === 'diverged';
+    this.missed.set(gameId, { head: theirs, cause, other });
+    this.deps.send({ k: 'have', game: gameId, sha: mine?.sha256 ?? null, ok: false, cause });
   }
 
   /**
@@ -553,15 +829,23 @@ export class SaveSync {
       return;
     }
     const content = contentOf(theirs);
+    const before = reason === 'replaced' ? await this.deps.saves.head(gameId) : null;
     const written = await this.deps.saves.updateHead(gameId, (current) =>
       // Relu ici, dans la file de l'emplacement: la partie a pu se charger pendant le transfert.
-      this.isFrozen(gameId) ? null : nextHead(current, content, { reason, floor: theirs.revision }),
+      this.isFrozen(gameId)
+        ? null
+        : nextHead(current, content, { reason, floor: theirs.revision, alone: false }),
     );
     if (written?.sha256 !== theirs.sha256 || this.epoch !== epoch) return;
-    this.missed.delete(gameId);
+    this.arrived(gameId);
     this.sendHead(gameId, written);
     this.sendHave(gameId, written);
     await this.deps.onChange(gameId);
+    if (before === null || this.epoch !== epoch) return;
+    // Les deux salons disent qu'une partie faite avec un autre ordinateur a laissé sa place.
+    this.foreignHere.delete(gameId);
+    this.deps.send({ k: 'elsewhere', game: gameId, aside: true });
+    this.sayConflict(gameId, written, before, true);
   }
 
   /** Copies mises de côté qui manquent ici: recopiées sans presser, pour qu'elles vivent aux deux endroits. */
@@ -632,13 +916,17 @@ export class SaveSync {
   }
 
   private ask(fetch: Fetch): void {
+    this.armFetch(fetch);
+    this.deps.send({ k: 'want', game: fetch.gameId, sha: fetch.sha, offset: fetch.received });
+  }
+
+  private armFetch(fetch: Fetch): void {
     if (fetch.timer !== null) clearTimeout(fetch.timer);
     fetch.timer = setTimeout(() => {
       fetch.tries += 1;
       if (fetch.tries >= PART_TRIES) fetch.finish(null);
       else this.ask(fetch);
     }, this.deps.partTimeoutMs ?? PART_TIMEOUT_MS);
-    this.deps.send({ k: 'want', game: fetch.gameId, sha: fetch.sha, offset: fetch.received });
   }
 
   private onPart(message: Extract<SaveMessage, { k: 'part' }>): void {
@@ -684,8 +972,7 @@ export class SaveSync {
     let outgoing = this.outgoing;
     try {
       if (outgoing?.sha !== sha) {
-        const allowed = await this.mayGive(gameId, sha, peerId);
-        const data = allowed ? await this.deps.saves.revision(gameId, sha) : null;
+        const data = await this.working(this.give(gameId, sha, peerId));
         if (this.epoch !== epoch) return;
         if (data === null) {
           this.deps.send({ k: 'missing', game: gameId, sha });
@@ -711,6 +998,11 @@ export class SaveSync {
       data: outgoing.data.subarray(offset, end).toString('base64'),
     });
     if (end === outgoing.data.byteLength) this.outgoing = null;
+  }
+
+  private async give(gameId: string, sha: string, peerId: string): Promise<Uint8Array | null> {
+    const allowed = await this.mayGive(gameId, sha, peerId);
+    return allowed ? this.deps.saves.revision(gameId, sha) : null;
   }
 
   /** Seules les révisions d'une partie commune, citées par la tête, sortent de cette machine. */
@@ -752,4 +1044,9 @@ function sharedWith(members: readonly string[] | null, peerId: string): boolean 
 
 function shared(head: SaveHead, peerId: string): boolean {
   return sharedWith(head.members, peerId);
+}
+
+/** Ce que l'hôte accepte de laisser de côté: cette partie-là, ou celle qu'on ne connaît pas. */
+function acceptanceKey(missed: Unreceived): string {
+  return missed.head?.sha256 ?? missed.cause;
 }

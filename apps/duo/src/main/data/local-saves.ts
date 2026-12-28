@@ -34,7 +34,7 @@ export const PLATFORM_MAX_SAVE_BYTES = 33_554_432;
 
 const GameIdSchema = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]{1,31}$/));
 const REVISION_FILE = /^([0-9a-f]{64})\.json$/;
-/** Révisions de Duo 0.4 et parties refusées: gardées à part, jamais effacées. */
+/** Révisions de Duo 0.4 et parties mises de côté sans place: gardées à part, jamais effacées. */
 const UNCITED_DIR = 'anciennes';
 /** Taille d'`anciennes/`, par jeu, au-delà de laquelle le journal le signale. */
 export const ARCHIVE_WARN_BYTES = 500_000_000;
@@ -76,6 +76,10 @@ export interface WriteOptions {
   readonly onWritten?: () => void;
   /** Plus haute révision connue chez l'autre machine. */
   readonly floor?: number;
+  /** Partie jamais comparée avec l'autre machine; par défaut, comme la révision précédente. */
+  readonly alone?: boolean;
+  /** Début de la soirée jouée en laissant de côté la partie d'en face. */
+  readonly over?: Date | null;
 }
 
 /** Ce que l'emplacement a de lisible, pour le salon. */
@@ -88,6 +92,8 @@ export type SaveStatus =
       readonly summary: SaveSummary;
       readonly head: SaveHead;
       readonly fallback: boolean;
+      /** Tête abîmée, revenue de sa copie: la dernière sauvegarde manque à la partie. */
+      readonly recovered: boolean;
     };
 
 /** Copie de secours présente sur ce disque, proposée à la reprise. */
@@ -100,6 +106,7 @@ interface OpenHead {
   /** Révisions, citées ou non, à mettre dans `anciennes/` à la prochaine écriture. */
   readonly toArchive: readonly string[];
   readonly unreadable: boolean;
+  readonly recovered: boolean;
 }
 
 export function sha256Of(data: Uint8Array): string {
@@ -142,13 +149,17 @@ export class LocalSaves {
     const read = await readJsonSafe(file, HeadFileSchema, new Date(), (value) => ({
       ...value,
       keepUncited: true,
+      recovered: true,
     }));
+    if (read.status === 'ok' && read.from === 'backup')
+      this.onProblem('head-recovered', gameId, new Error('head.json repris de sa copie'));
     if (read.status !== 'ok')
       return {
         head: null,
         keepUncited: true,
         toArchive: [],
         unreadable: read.status === 'invalid' || (await this.hadHead(gameId)),
+        recovered: false,
       };
     const head = headFromFile(read.value);
     if (head.writtenAt === UNKNOWN_DATE) head.writtenAt = await this.fileDate(gameId, head.sha256);
@@ -163,6 +174,7 @@ export class LocalSaves {
         ...(legacy ? [head.sha256, ...read.value.previous] : []),
       ],
       unreadable: false,
+      recovered: read.value.recovered === true,
     };
   }
 
@@ -185,14 +197,15 @@ export class LocalSaves {
    * Écrit la tête, puis fait le ménage. Ce qui ne doit jamais s'effacer se range AVANT que la tête
    * neuve ne soit écrite: un rangement en échec ou interrompu reste noté dans la tête, et aucun
    * ménage n'a lieu. Trois sortes: toute révision écrite par Duo 0.4, celles d'une tête perdue, et
-   * une partie refusée par le jeu qui n'a plus de place.
+   * toute partie mise de côté ou refusée par le jeu qui n'a plus de place: seules les sauvegardes
+   * précédentes d'une même partie s'effacent.
    */
   private async writeHead(gameId: string, head: SaveHead, open: OpenHead): Promise<void> {
     const cited = new Set([head.sha256, ...head.backups.map((copy) => copy.sha256)]);
-    const refused = (open.head?.backups ?? [])
-      .filter((copy) => copy.reason === 'refused' && !cited.has(copy.sha256))
+    const evicted = (open.head?.backups ?? [])
+      .filter((copy) => copy.reason !== 'previous' && !cited.has(copy.sha256))
       .map((copy) => copy.sha256);
-    const wanted = [...new Set([...open.toArchive, ...refused])];
+    const wanted = [...new Set([...open.toArchive, ...evicted])];
     const kept = await this.archiveCopies(gameId, wanted, cited);
     const complete = !open.keepUncited || (await this.archiveUncited(gameId, head));
     const archived = kept.length === 0 && complete;
@@ -235,6 +248,7 @@ export class LocalSaves {
           // de courant juste après ne doit pas laisser une copie vide pour seul exemplaire.
           const data = await withRetries(() => readFile(from));
           if (sha256Of(data) === sha256) await writeFileSafe(to, data, { backup: false });
+          else this.onProblem('archive-damaged', gameId, new Error(sha256));
         } else await withRetries(() => rename(from, to));
       } catch (error) {
         // Fichier absent ou déjà rangé: rien à protéger de plus.
@@ -312,6 +326,11 @@ export class LocalSaves {
     return this.exclusive(gameId, async () => (await this.openHead(gameId)).head);
   }
 
+  /** Une sauvegarde existe ici, et sa tête ne se lit pas: à ne pas prendre pour une absence. */
+  unreadable(gameId: string): Promise<boolean> {
+    return this.exclusive(gameId, async () => (await this.openHead(gameId)).unreadable);
+  }
+
   /** Tête telle que le fichier la porte, empreintes précédentes comprises. */
   async readHead(gameId: string): Promise<HeadFile | null> {
     const head = await this.head(gameId);
@@ -339,7 +358,7 @@ export class LocalSaves {
 
   status(gameId: string): Promise<SaveStatus> {
     return this.exclusive(gameId, async () => {
-      const { head, unreadable } = await this.openHead(gameId);
+      const { head, unreadable, recovered } = await this.openHead(gameId);
       if (head === null) return { kind: unreadable ? 'unreadable' : 'empty' };
       const found = await this.readable(gameId, head);
       if (found === null) return { kind: 'unreadable' };
@@ -348,6 +367,7 @@ export class LocalSaves {
         summary: summaryOf(found.copy, head),
         head,
         fallback: found.fallback,
+        recovered,
       };
     });
   }
@@ -400,6 +420,8 @@ export class LocalSaves {
       const head = nextHead(current, content, {
         ...(replaces === null ? {} : { reason: replaces, loaded: options.loaded ?? null }),
         ...(options.floor === undefined ? {} : { floor: options.floor }),
+        ...(options.alone === undefined ? {} : { alone: options.alone }),
+        ...((options.over ?? null) === null ? {} : { over: options.over?.toISOString() ?? '' }),
       });
       await this.writeHead(gameId, head, open);
       options.onWritten?.();
@@ -443,7 +465,7 @@ export class LocalSaves {
           // octets le diront avant qu'elle ne sorte d'ici (`membersOf`).
           members: copy.members,
         },
-        { reason: 'replaced', floor },
+        { reason: 'replaced', floor, restored: true },
       );
       await this.writeHead(gameId, restored, open);
       return restored;

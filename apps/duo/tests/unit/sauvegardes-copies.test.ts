@@ -299,7 +299,7 @@ describe('échange entre les deux machines', () => {
     a.sync.connect(B);
     expect(a.sync.isBusy(GAME_ID)).toBe(true);
     await a.sync.settled(GAME_ID, 2000);
-    expect(a.sync.phase).toBe('unsupported');
+    expect(a.sync.phase).toBe('silent');
     expect(await label(a)).toBe('jour 1');
   });
 

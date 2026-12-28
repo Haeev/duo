@@ -55,6 +55,24 @@ export const HistoryEntrySchema = v.object({
 
 export type HistoryEntry = v.InferOutput<typeof HistoryEntrySchema>;
 
+/**
+ * Entrée sur le disque. Duo 0.4.0 met de côté comme abîmé un fichier dont il ne connaît pas la
+ * raison: un arrêt pendant une coupure s'y écrit `stopped`, avec un champ qu'il ignore.
+ */
+const EntryFileSchema = v.pipe(
+  v.object({
+    ...HistoryEntrySchema.entries,
+    cut: v.fallback(v.optional(v.literal(true)), undefined),
+  }),
+  v.transform(({ cut, ...entry }): HistoryEntry =>
+    cut === true && entry.reason === 'stopped' ? { ...entry, reason: 'disconnect-stop' } : entry,
+  ),
+);
+
+function entryToFile(entry: HistoryEntry): unknown {
+  return entry.reason === 'disconnect-stop' ? { ...entry, reason: 'stopped', cut: true } : entry;
+}
+
 /** Issue d'une entrée, vue de cette machine. */
 export function resultOf(entry: HistoryEntry): HistoryItemView['result'] {
   switch (entry.reason) {
@@ -215,7 +233,9 @@ export class LocalHistory {
     const file =
       known?.file ??
       path.join(this.gameDir(entry.gameId), `${compactTime(entry.endedAt)}-${entry.matchId}.json`);
-    await writeFileSafe(file, `${JSON.stringify(entry, null, 2)}\n`, { backup: false });
+    await writeFileSafe(file, `${JSON.stringify(entryToFile(entry), null, 2)}\n`, {
+      backup: false,
+    });
     (await this.load(entry.gameId)).set(entry.matchId, { entry, file });
     return entry;
   }
@@ -278,7 +298,7 @@ export class LocalHistory {
         batch.map(async (name) => {
           const file = path.join(this.gameDir(gameId), name);
           try {
-            const read = await readJsonSafe(file, HistoryEntrySchema);
+            const read = await readJsonSafe(file, EntryFileSchema);
             return read.status === 'ok' ? { entry: read.value, file } : null;
           } catch {
             // Fichier tenu par un autre programme: la prochaine lecture recommencera.
@@ -309,13 +329,14 @@ export class LocalHistory {
   async keepLive(entry: HistoryEntry | null): Promise<void> {
     await this.exclusive(async () => {
       if (entry === null) await removeFile(this.liveFile());
-      else await writeFileSafe(this.liveFile(), JSON.stringify(entry), { backup: false });
+      else
+        await writeFileSafe(this.liveFile(), JSON.stringify(entryToFile(entry)), { backup: false });
     });
   }
 
   /** Partie restée ouverte au dernier arrêt (coupure de courant, plantage de Duo): inscrite ici. */
   async recoverLive(): Promise<HistoryEntry | null> {
-    const read = await readJsonSafe(this.liveFile(), HistoryEntrySchema);
+    const read = await readJsonSafe(this.liveFile(), EntryFileSchema);
     if (read.status !== 'ok') return null;
     const entry = await this.record(read.value);
     await this.keepLive(null);
@@ -342,7 +363,7 @@ export class LocalHistory {
       from += batch.length;
       const reads = await Promise.all(
         batch.map((name) =>
-          readJsonSafe(path.join(this.gameDir(gameId), name), HistoryEntrySchema).catch(() => null),
+          readJsonSafe(path.join(this.gameDir(gameId), name), EntryFileSchema).catch(() => null),
         ),
       );
       for (const read of reads)

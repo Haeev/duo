@@ -19,6 +19,8 @@ export const INTENT_SCHEMAS: {
   'salon:history': v.object({ open: v.boolean() }),
   'salon:retry-saves': NoArgument,
   'salon:accept-older': NoArgument,
+  'salon:await-older': NoArgument,
+  'salon:choose-save': v.object({ keep: v.picklist(['here', 'there']) }),
   'salon:join': NoArgument,
   'salon:leave': NoArgument,
   'salon:ready': v.object({ ready: v.boolean() }),

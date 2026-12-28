@@ -1,7 +1,7 @@
 // Salon (E08), hôte et invité: les deux joueurs, le jeu, la sauvegarde, le départ
 // quand c'est dit des deux côtés, puis le compte à rebours (UX section 2).
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { AppState, Profile, SalonNews, SalonView } from '../../shared/state';
 import { send } from '../bridge';
 import { durationRange, fr, t } from '../textes';
@@ -130,6 +130,19 @@ export function Salon({
     `${salon.game.id}:${seconds === null ? 'salon' : 'decompte'}`,
   );
 
+  // Fenêtre vraiment à l'écran: sa raison d'être peut disparaître sans que personne ne la ferme
+  // (l'autre joueur réessaie, le compte à rebours part). Échap doit alors répondre au salon.
+  const saveWindow =
+    seconds !== null ||
+    (saveDialog === 'new' && salon.save === null) ||
+    (saveDialog === 'older' && salon.saveNote?.kind !== 'unreceived') ||
+    (saveDialog === 'copies' && !host)
+      ? null
+      : saveDialog;
+  useEffect(() => {
+    if (saveWindow === null) setSaveDialog(null);
+  }, [saveWindow]);
+
   const leave = (): void => {
     if (host) void send('salon:close', null);
     else void send('salon:leave', null);
@@ -139,13 +152,15 @@ export function Salon({
     else setConfirmLeave(true);
   };
   useEscape(
-    confirmLeave || notesOpen || saveDialog !== null || salon.fullHistory !== null
+    confirmLeave
       ? null
       : seconds !== null
         ? () => {
             void send('salon:ready', { ready: false });
           }
-        : askLeave,
+        : notesOpen || saveWindow !== null || salon.fullHistory !== null
+          ? null
+          : askLeave,
   );
 
   const selfCard = (
@@ -297,7 +312,7 @@ export function Salon({
           }}
         />
       )}
-      {saveDialog === 'new' && salon.save !== null && seconds === null && (
+      {saveWindow === 'new' && salon.save !== null && (
         <NewGameDialog
           label={salon.save.label}
           onClose={() => {
@@ -305,7 +320,7 @@ export function Salon({
           }}
         />
       )}
-      {saveDialog === 'older' && salon.saveNote?.kind === 'unreceived' && seconds === null && (
+      {saveWindow === 'older' && salon.saveNote?.kind === 'unreceived' && (
         <OlderGameDialog
           label={salon.saveNote.label}
           peerName={peerName}
@@ -314,7 +329,7 @@ export function Salon({
           }}
         />
       )}
-      {saveDialog === 'copies' && seconds === null && (
+      {saveWindow === 'copies' && (
         <CopiesDialog
           salon={salon}
           onClose={() => {

@@ -12,6 +12,7 @@ import type { HistoryEntry } from '../../src/main/data/local-history';
 import { LocalSaves, type SaveWrite } from '../../src/main/data/local-saves';
 import { SaveMessageSchema } from '../../src/main/data/save-wire';
 import { SCORE_RULES, scoreOf } from '../../src/main/data/score';
+import { NetworkLiaison } from '../../src/main/liaison/network-liaison';
 import {
   GAME_ID,
   backToSalon,
@@ -517,14 +518,15 @@ describe('mineurs', () => {
   });
 
   it('HR10: le Duo d’en face ne partage pas les sauvegardes: l’invité le lit aussi', async () => {
-    const { net, a, b } = await pair();
-    // Un hôte 0.4: il ne répond à aucun message des sauvegardes.
-    a.liaison.sendSave = () => true;
+    // Un hôte 0.4: aucun message des sauvegardes ne part jamais de lui.
+    const mute = vi.spyOn(NetworkLiaison.prototype, 'sendSave').mockReturnValue(true);
+    const { net, a, b } = await pair({ appVersion: '0.4.0' });
     b.platform.handleIntent('salon:retry-saves', null).catch(() => undefined);
     await openSalon(net, a, b);
     await eventually(net, 'dit à l’invité', () =>
       Promise.resolve(b.state().salon?.peerCopy === 'unsupported'),
     );
+    mute.mockRestore();
   });
 
   it('HR05: réglages momentanément illisibles au lancement: rien n’est écrasé', async () => {

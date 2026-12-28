@@ -5,7 +5,7 @@
 import type { Profile } from '../../shared/state';
 import type { HistoryMessage } from '../data/history-wire';
 import type { SaveMessage } from '../data/save-wire';
-import type { EndSummary, HostSession, SalonGame } from './session-machine';
+import type { EndSummary, HostSession, SalonGame, StopReason } from './session-machine';
 
 export interface LocalIdentity {
   readonly machineId: string;
@@ -65,7 +65,7 @@ export type LiaisonEvent =
   /** Mesure du lien, chaque seconde tant que l'autre est là, et à chaque perte ou retour. */
   | { readonly type: 'quality'; readonly quality: LinkQualityView };
 
-export type StopReason = 'stopped' | 'disconnect-stop' | 'crash' | 'load-failed' | 'end';
+export type { StopReason } from './session-machine';
 
 export interface Liaison {
   /**
@@ -74,6 +74,8 @@ export interface Liaison {
    * (0 chez l'hôte, l'écart d'horloge mesuré par la liaison chez l'invité).
    */
   sessionOffsetMs(): number;
+  /** Avance de l'horloge de l'autre machine sur celle-ci, mesurée par la liaison; 0 sans mesure. */
+  peerClockAheadMs(): number;
   /** Démarre l'écoute et la recherche de l'autre ordinateur (après l'accord réseau de E03). */
   start(identity: LocalIdentity): Promise<void>;
   /** Prévient l'autre (fermeture propre), puis ferme tout. */

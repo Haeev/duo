@@ -127,25 +127,62 @@ export interface SaveCopyView {
 /** Ce que Duo a à dire de la sauvegarde à l'ouverture du salon. */
 export type SaveNoteView =
   /** Les deux ordinateurs avaient deux parties différentes (M-21). */
-  | { readonly kind: 'conflict'; readonly kept: string; readonly other: string }
+  | {
+      readonly kind: 'conflict';
+      readonly kept: string;
+      readonly other: string;
+      /** La partie mise de côté n'est que sur l'autre ordinateur. */
+      readonly absent?: true;
+      /** Elle avait été faite avec un autre ordinateur. */
+      readonly foreign?: true;
+    }
+  /**
+   * Partie faite avec un autre ordinateur (PC remplacé, dossier de Duo refait): ici, en face, ou
+   * mise de côté en face par la partie des deux joueurs présents.
+   */
+  | { readonly kind: 'elsewhere'; readonly where: 'here' | 'there' | 'there-aside' }
+  /** Deux parties que rien ne départage: l'hôte choisit laquelle continue. */
+  | {
+      readonly kind: 'choice';
+      readonly here: SaveChoiceView;
+      readonly there: SaveChoiceView;
+    }
   /** La dernière sauvegarde est abîmée: la version précédente sera reprise (M-20). */
   | { readonly kind: 'fallback'; readonly label: string }
   /** Aucune version lisible ici (M-20). */
   | { readonly kind: 'unreadable' }
   /** Écrite par une version plus récente du jeu: ni lue ni remplacée (M-34). */
   | { readonly kind: 'newer'; readonly version: string }
-  /** L'autre ordinateur a une partie plus avancée, qui n'a pas pu arriver ici. */
+  /** L'autre ordinateur a une suite de la partie, ou une autre, qui n'a pas pu arriver ici. */
   | {
       readonly kind: 'unreceived';
-      /** Vides (`unread`): l'autre ordinateur n'arrive pas à lire la sienne. */
+      /** Vides (`unread`, `silent`): on ne sait pas ce que l'autre ordinateur a. */
       readonly label: string;
       readonly writtenAt: number | null;
-      readonly cause: SaveTroubleView['cause'] | 'transfer' | 'unread' | 'damaged';
+      readonly cause: SaveTroubleView['cause'] | 'transfer' | 'unread' | 'damaged' | 'silent';
+      /** Une autre partie, et non la suite de celle d'ici. */
+      readonly other: boolean;
       /** Hôte: il a choisi de lancer malgré tout. */
       readonly accepted: boolean;
     }
-  /** Invité: la partie d'ici est plus avancée, et l'hôte n'a pas pu la recevoir. */
-  | { readonly kind: 'undelivered'; readonly label: string };
+  /** La partie d'ici n'a pas pu arriver en face (chez l'hôte: seulement si elle n'a pas pu se lire). */
+  | {
+      readonly kind: 'undelivered';
+      readonly label: string;
+      readonly cause: SaveTroubleView['cause'] | 'transfer' | 'unread' | 'damaged';
+      /** Invité: l'hôte a choisi de jouer sans elle. */
+      readonly without: boolean;
+    };
+
+/** L'une des deux parties entre lesquelles l'hôte choisit. */
+export interface SaveChoiceView {
+  readonly label: string;
+  readonly progress: number | null;
+  /** Dernière sauvegarde. */
+  readonly writtenAt: number;
+  /** Durée de la séance où elle a été écrite; `null`: inconnue. */
+  readonly durationMs: number | null;
+}
 
 /** Écriture impossible (M-22): la partie continue, ce qui suit `lastSavedAt` n'est pas gardé. */
 export interface SaveTroubleView {
@@ -263,7 +300,14 @@ export type NoticeView =
       readonly message: string | null;
     }
   /** Partie plus avancée de l'autre ordinateur pas arrivée à temps: rien n'a commencé. */
-  | { readonly kind: 'save-not-received'; readonly gameName: string }
+  | {
+      readonly kind: 'save-not-received';
+      readonly gameName: string;
+      /** `choice`: deux parties différentes sont apparues entre-temps. */
+      readonly cause: Extract<SaveNoteView, { kind: 'unreceived' }>['cause'] | 'choice';
+    }
+  /** Chez l'invité: l'hôte n'a pas pu reprendre la partie, rien n'a commencé. */
+  | { readonly kind: 'peer-save-refused'; readonly gameName: string }
   | { readonly kind: 'load-failed'; readonly gameName: string; readonly where: 'self' | 'peer' };
 
 /** Notification: le texte est choisi par l'interface (fichier de textes unique, ADR 0012). */

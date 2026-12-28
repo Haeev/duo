@@ -47,6 +47,11 @@ const SettingsFileSchema = v.object({
     v.record(v.pipe(v.string(), v.maxLength(64)), v.pipe(v.string(), v.maxLength(32))),
     {},
   ),
+  /** Dernière partie mise de côté par Duo que le salon de chaque jeu a dite (son empreinte). */
+  seenConflicts: v.optional(
+    v.record(v.pipe(v.string(), v.maxLength(64)), v.pipe(v.string(), v.maxLength(64))),
+    {},
+  ),
 });
 
 export type SettingsFile = v.InferOutput<typeof SettingsFileSchema>;
@@ -59,6 +64,7 @@ export const DEFAULT_SETTINGS: SettingsFile = {
   setupDone: false,
   fullscreen: false,
   seenGameVersions: {},
+  seenConflicts: {},
 };
 
 export interface MachineData {

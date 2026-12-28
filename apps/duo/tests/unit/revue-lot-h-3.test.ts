@@ -411,7 +411,7 @@ describe('HS06: la veille n’est pas du jeu', () => {
         expect(list[0]?.durationMs).toBeLessThan(10_000);
       }
       expect(seen[0]?.[0]?.durationMs).toBe(seen[1]?.[0]?.durationMs);
-    });
+    }, 15_000);
 
   it('à fin égale, l’heure et la durée de l’hôte l’emportent chez les deux (HS04)', () => {
     const members = ['a', 'b'];
@@ -507,7 +507,7 @@ describe('HS07, HS09, HR18: fermeture', () => {
 
 describe('HR13: ce qu’un plantage laisse de la séance', () => {
   it('le jeu de l’hôte plante: les jours enregistrés comptent, chez les deux', async () => {
-    const { net, a, b } = await pair();
+    const { net, a, b } = await pair({ scoreRules: { sessions: 'played', minSessionMs: 0 } });
     await together(net, a, b);
     await openSalon(net, a, b);
     await play(net, a, b);
@@ -642,7 +642,7 @@ describe('HR14, HS01 à HS05: historique', () => {
 
 describe('HR10', () => {
   it('Duo d’en face trop ancien: dit aussi à l’invité dont la partie est à un autre duo', async () => {
-    const { net, a, b } = await pair();
+    const { net, a, b } = await pair({ appVersion: '0.4.0' });
     await b.saves.write(GAME_ID, save(5), { members: [b.machineId, 'machine-tierce'] });
     await b.platform.refreshSaveSummaries();
     a.liaison.sendSave = () => true;

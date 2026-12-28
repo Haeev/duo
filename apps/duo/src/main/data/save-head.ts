@@ -5,7 +5,8 @@
 import * as v from 'valibot';
 
 export const HEAD_LIMITS = {
-  ancestors: 64,
+  /** Des dizaines d'heures de retard: la même partie ne passe pas pour une autre. */
+  ancestors: 512,
   previous: 3,
   setAside: 5,
   refused: 3,
@@ -90,12 +91,26 @@ export const UNKNOWN_DATE = '1970-01-01T00:00:00.000Z';
 
 const BACKUP_PLACES = HEAD_LIMITS.previous + HEAD_LIMITS.setAside + HEAD_LIMITS.refused;
 
+/** Ce que la lignée ne dit pas; absents d'une tête sur laquelle les deux machines sont d'accord. */
+const marks = {
+  /**
+   * Cette machine n'a jamais comparé la partie avec l'autre (Duo 0.4, ou autre Duo trop ancien): son
+   * numéro compte ses propres écritures, et ne dit rien face à une autre partie.
+   */
+  alone: v.optional(v.literal(true)),
+  /** Soirée jouée en laissant de côté la partie d'en face: la dernière de ces soirées l'emporte. */
+  over: v.optional(DateSchema),
+  /** Copie reprise exprès: une partie qui en descend, sans connaître ce choix, ne l'annule pas. */
+  restored: v.optional(v.literal(true)),
+};
+
 /** Tête complète: celle qu'on écrit et celle qui voyage d'une machine à l'autre. */
 export const SaveHeadSchema = v.object({
   ...coreEntries,
   ancestors: v.pipe(v.array(Sha), v.maxLength(HEAD_LIMITS.ancestors)),
   members: Members,
   backups: v.pipe(v.array(BackupSchema), v.maxLength(BACKUP_PLACES)),
+  ...marks,
 });
 export type SaveHead = v.InferOutput<typeof SaveHeadSchema>;
 
@@ -125,6 +140,11 @@ const StoredHeadSchema = v.object({
   ancestors: v.optional(SaveHeadSchema.entries.ancestors),
   members: v.optional(Members),
   backups: v.optional(v.array(v.unknown())),
+  alone: v.fallback(marks.alone, undefined),
+  over: v.fallback(marks.over, undefined),
+  restored: v.fallback(marks.restored, undefined),
+  /** Tête revenue de sa copie: la dernière sauvegarde manque, et le salon le dit. */
+  recovered: v.optional(v.boolean()),
   /**
    * Des révisions que la tête ne cite pas attendent d'être rangées dans `anciennes/`: aucune ne
    * s'efface tant que ce marqueur est là.
@@ -178,8 +198,10 @@ export function headFromFile(file: HeadFile): SaveHead {
   const core = { ...rest };
   delete core.keepUncited;
   delete core.toArchive;
+  delete core.recovered;
   return {
     ...core,
+    ...(backups === undefined ? { alone: true as const } : {}),
     ancestors: ancestors ?? unique(previous).slice(0, HEAD_LIMITS.ancestors),
     members: members ?? null,
     backups:
@@ -261,7 +283,10 @@ export function backupOf(head: SaveHead, reason: SaveBackup['reason'], at: numbe
   };
 }
 
-export type HeadContent = Omit<SaveHead, 'schema' | 'revision' | 'ancestors' | 'backups'>;
+export type HeadContent = Omit<
+  SaveHead,
+  'schema' | 'revision' | 'ancestors' | 'backups' | keyof typeof marks
+>;
 
 /** Ce qu'une tête dit de sa révision courante, sans sa lignée. */
 export function contentOf(head: SaveHead): HeadContent {
@@ -294,6 +319,10 @@ export function nextHead(
      */
     readonly loaded?: string | null;
     readonly floor?: number;
+    /** Jamais comparée avec l'autre machine; par défaut, comme la courante. */
+    readonly alone?: boolean;
+    readonly over?: string;
+    readonly restored?: boolean;
   },
 ): SaveHead {
   const reason = options.reason ?? 'previous';
@@ -305,6 +334,9 @@ export function nextHead(
     schema: 1,
     revision,
     ...content,
+    ...((options.alone ?? current?.alone === true) ? { alone: true as const } : {}),
+    ...(options.over === undefined ? {} : { over: options.over }),
+    ...(options.restored === true ? { restored: true as const } : {}),
     ancestors:
       current === null
         ? []
@@ -347,10 +379,74 @@ function ahead(a: SaveHead, b: SaveHead): boolean {
   return a.writtenAt >= b.writtenAt;
 }
 
-/** Remet deux têtes d'accord (ADR 0009, point 7): commutatif, sans horloge. */
+/** `head` descend-elle de `other`, en connaissant aussi la reprise volontaire dont elle vient ? */
+function knows(head: SaveHead, other: SaveHead): boolean {
+  const at = head.ancestors.indexOf(other.sha256);
+  if (at < 0) return false;
+  const before = other.restored === true ? other.ancestors[0] : undefined;
+  // Une reprise remet la copie devant celle qu'elle remplace: l'ordre inverse date d'avant ce choix.
+  return before === undefined || head.ancestors.indexOf(before) > at;
+}
+
+/** Sans lien entre elles: la dernière soirée jouée exprès sans l'autre, sinon le plus grand numéro. */
+function prevails(a: SaveHead, b: SaveHead): boolean {
+  const [mine, theirs] = [a.over ?? '', b.over ?? ''];
+  return mine === theirs ? ahead(a, b) : mine > theirs;
+}
+
+/** Tête sur laquelle les deux machines sont d'accord: son numéro et sa lignée suffisent. */
+export function agreed(head: SaveHead): SaveHead {
+  const common = { ...head };
+  delete common.alone;
+  delete common.over;
+  return common;
+}
+
+/** `won` continue, `lost` rejoint les parties mises de côté, avec un numéro qui dépasse les deux. */
+function setApart(won: SaveHead, lost: SaveHead, step: number): SaveHead {
+  // Numéro démesuré en face: il est faux, et le suivre épuiserait les nôtres.
+  const known = lost.revision > won.revision + HEAD_LIMITS.jump ? 0 : lost.revision;
+  const revision = Math.min(
+    HEAD_LIMITS.revision,
+    known > won.revision ? known + 1 : won.revision + step,
+  );
+  return {
+    ...agreed(won),
+    revision,
+    ancestors: unique([lost.sha256, ...won.ancestors, ...lost.ancestors]).slice(
+      0,
+      HEAD_LIMITS.ancestors,
+    ),
+    backups: capped(
+      [
+        // Plus récente que toute autre copie: la partie écartée à l'instant a toujours sa place.
+        backupOf(lost, 'conflict', Math.min(HEAD_LIMITS.revision, revision + 1)),
+        ...won.backups,
+        ...lost.backups,
+      ],
+      won.sha256,
+    ),
+  };
+}
+
+/** Deux parties que rien ne départage: c'est aux joueurs de choisir laquelle continue. */
+export function needsChoice(first: SaveHead, second: SaveHead): boolean {
+  return (
+    first.alone === true &&
+    second.alone === true &&
+    mergeHeads(first, second).relation === 'diverged'
+  );
+}
+
+/** Choix des joueurs: la suite de `kept` se rattrape des deux côtés, `other` est mise de côté. */
+export function chosenHead(kept: SaveHead, other: SaveHead): SaveHead {
+  return setApart(kept, other, 1);
+}
+
+/** Remet deux têtes d'accord (ADR 0009, point 7; ADR 0030, point 3): commutatif. */
 export function mergeHeads(first: SaveHead, second: SaveHead): HeadMerge {
-  const firstKnows = first.ancestors.includes(second.sha256);
-  const secondKnows = second.ancestors.includes(first.sha256);
+  const firstKnows = knows(first, second);
+  const secondKnows = knows(second, first);
   let relation: HeadRelation;
   let winner: 'first' | 'second';
   if (first.sha256 === second.sha256) {
@@ -358,32 +454,29 @@ export function mergeHeads(first: SaveHead, second: SaveHead): HeadMerge {
     winner = ahead(first, second) ? 'first' : 'second';
   } else if (firstKnows !== secondKnows) {
     relation = winner = firstKnows ? 'first' : 'second';
-  } else {
+  } else if (firstKnows) {
     // Chacune cite l'autre: une copie de secours a été reprise entre-temps, le numéro départage.
-    winner = ahead(first, second) ? 'first' : 'second';
-    relation = firstKnows ? winner : 'diverged';
+    relation = winner = ahead(first, second) ? 'first' : 'second';
+  } else {
+    relation = 'diverged';
+    winner = prevails(first, second) ? 'first' : 'second';
   }
   const [won, lost] = winner === 'first' ? [first, second] : [second, first];
-  const copies = [...won.backups, ...lost.backups];
-  if (relation === 'diverged') {
-    // Une seule copie par partie écartée: la plus avancée de sa lignée suffit.
-    const known = new Set(lost.ancestors);
-    const kept = copies.filter((copy) => copy.reason !== 'conflict' || !known.has(copy.sha256));
-    copies.splice(0, copies.length, backupOf(lost, 'conflict', won.revision), ...kept);
-  }
   return {
     relation,
     winner,
-    head: {
-      ...won,
-      members: won.members ?? (relation === 'diverged' ? null : lost.members),
-      ancestors: unique(
-        relation === 'diverged'
-          ? [lost.sha256, ...won.ancestors, ...lost.ancestors]
-          : [...won.ancestors, ...lost.ancestors],
-      ).slice(0, HEAD_LIMITS.ancestors),
-      backups: capped(copies, won.sha256),
-    },
+    head:
+      relation === 'diverged'
+        ? setApart(won, lost, 0)
+        : {
+            ...agreed(won),
+            members: won.members ?? lost.members,
+            ancestors: unique([...won.ancestors, ...lost.ancestors]).slice(
+              0,
+              HEAD_LIMITS.ancestors,
+            ),
+            backups: capped([...won.backups, ...lost.backups], won.sha256),
+          },
   };
 }
 

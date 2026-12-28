@@ -29,7 +29,7 @@ import {
   type SessionInput,
   type SessionTools,
 } from '../session-machine';
-import { MAX_LINE_BYTES, decodeWire, type GuestIntent, type WireMessage } from './wire';
+import { MAX_LINE_BYTES, decodeWire, encodeWire, type GuestIntent, type WireMessage } from './wire';
 
 export const DEFAULT_LIAISON_PORT = 39430;
 
@@ -74,7 +74,7 @@ class Link {
   }
 
   send(message: WireMessage): void {
-    if (!this.closed) this.socket.write(`${JSON.stringify(message)}\n`);
+    if (!this.closed) this.socket.write(`${encodeWire(message)}\n`);
   }
 
   close(): void {
@@ -185,6 +185,10 @@ export class LocalLiaison implements Liaison {
   }
 
   /** Liaison provisoire: chaque machine garde son horloge (écart nul). */
+  peerClockAheadMs(): number {
+    return 0;
+  }
+
   sessionOffsetMs(): number {
     return 0;
   }

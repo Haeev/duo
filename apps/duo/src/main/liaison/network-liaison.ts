@@ -33,7 +33,13 @@ import type {
   SessionsView,
   StopReason,
 } from './liaison';
-import { GuestIntentSchema, HostSessionSchema, type GuestIntent } from './local/wire';
+import {
+  GuestIntentSchema,
+  HostSessionSchema,
+  intentToWire,
+  sessionToWire,
+  type GuestIntent,
+} from './local/wire';
 import {
   EMPTY_SESSION,
   nextDeadline,
@@ -225,6 +231,11 @@ export class NetworkLiaison implements Liaison {
     this.link?.updateProfile({ pseudo: profile.pseudo, color: profile.color });
   }
 
+  peerClockAheadMs(): number {
+    const quality = this.link?.quality() ?? null;
+    return typeof quality?.rttMs === 'number' ? quality.clockOffsetMs : 0;
+  }
+
   sessionOffsetMs(): number {
     // L'hôte de la partie (ou du salon) donne l'heure; l'invité la lit par l'écart d'horloge.
     if (this.own.match !== null || this.own.salon !== null) return 0;
@@ -345,11 +356,15 @@ export class NetworkLiaison implements Liaison {
   }
 
   private sendIntent(intent: GuestIntent): void {
-    if (this.link?.sendApp('intent', { intent }) === true) this.counters.appSent += 1;
+    if (this.link?.sendApp('intent', { intent: intentToWire(intent) }) === true)
+      this.counters.appSent += 1;
   }
 
   private sendOwnSession(): void {
-    if (this.link?.sendApp('session', { session: this.own, sentAt: this.now() }) === true) {
+    if (
+      this.link?.sendApp('session', { session: sessionToWire(this.own), sentAt: this.now() }) ===
+      true
+    ) {
       this.counters.appSent += 1;
     }
   }

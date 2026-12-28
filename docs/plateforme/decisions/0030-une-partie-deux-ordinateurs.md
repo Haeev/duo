@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | proposée. Décisions du manager du 2026-12-28 aux points 1 à 9, après relecture (HR01 à HR22); la définition du score (point 6) reste à valider par le client |
+| Statut | proposée. Décisions du manager du 2026-12-28 aux points 1 à 9, après relectures (HR01 à HR22, HV01 à HY10); la définition du score (point 6) reste à valider par le client |
 | Date | 2026-12-28 |
 | Rédacteur | lot H des corrections d'Aubrune (sauvegardes, historique et Duo) |
 | À relire par | manager, dev-plateforme, dev-reseau, lot I (réglages du jeu, C26) |
@@ -27,15 +27,17 @@ Contraintes: réseau local seul; les deux joueurs gardent leur partie 0.24.0 et 
 
 ## Décision
 
+**Règle de fond.** Duo n'efface jamais une partie que les joueurs n'ont pas choisi d'effacer, et ne remplace jamais la partie courante par une autre sans que les deux salons le disent. Tout ce qui suit s'y plie.
+
 ### 1. Où vit la partie
 
-Un emplacement par jeu et par machine, au même endroit que Duo 0.4. La tête `head.json` gagne `ancestors` (64 empreintes), `members` (les machines des deux joueurs) et `backups` (copies de secours avec libellé, date et raison: `previous`, `replaced`, `conflict`, `refused`). Elle garde `previous`, que Duo 0.4 exige: les deux versions relisent les têtes l'une de l'autre, donc aucune migration du dossier. Trois copies précédentes et cinq copies mises de côté au plus; le reste est effacé après chaque écriture. Une partie que le jeu n'a pas su reprendre (`refused`) a ses trois places à elle, et au-delà va dans `anciennes/`: elle n'est jamais effacée.
+Un emplacement par jeu et par machine, au même endroit que Duo 0.4. La tête `head.json` gagne `ancestors` (512 empreintes: des dizaines d'heures de retard restent un simple rattrapage), `members` (les machines des deux joueurs) et `backups` (copies de secours avec libellé, date et raison: `previous`, `replaced`, `conflict`, `refused`). Trois marques facultatives: `alone` (partie jamais comparée avec l'autre machine), `over` (soirée jouée exprès sans la partie d'en face) et `restored` (copie reprise exprès). Elle garde `previous`, que Duo 0.4 exige: les deux versions relisent les têtes l'une de l'autre, donc aucune migration du dossier. Trois sauvegardes précédentes, cinq parties mises de côté et trois parties refusées par le jeu (`refused`) sont citées. Au-delà, seule une sauvegarde précédente **de la même partie** s'efface; une partie mise de côté ou refusée qui perd sa place va dans `anciennes/`, sur chaque machine qui l'a, et n'est jamais effacée.
 
-**Aucune révision écrite par Duo 0.4 n'est jamais effacée.** N'importe laquelle peut être une partie recouverte par erreur: celles que la tête ne citait plus sont déplacées dans `anciennes/`; la courante et ses trois précédentes, qui sortiraient des places en quelques écritures, y sont copiées, relues et forcées sur le disque avant que la tête ne les dise rangées. Le rangement se fait **avant** la première tête neuve. S'il échoue (fichier tenu par l'antivirus), c'est dit au journal, la tête garde la marque `keepUncited` et la liste `toArchive`, aucun ménage n'a lieu, et l'écriture suivante recommence. Même protection quand la tête a dû être reprise de sa copie `.bak`.
+**Aucune révision écrite par Duo 0.4 n'est jamais effacée.** N'importe laquelle peut être une partie recouverte par erreur: celles que la tête ne citait plus sont déplacées dans `anciennes/`; la courante et ses trois précédentes, qui sortiraient des places en quelques écritures, y sont copiées, relues et forcées sur le disque avant que la tête ne les dise rangées. Le rangement se fait **avant** la première tête neuve. S'il échoue (fichier tenu par l'antivirus), c'est dit au journal, la tête garde la marque `keepUncited` et la liste `toArchive`, aucun ménage n'a lieu, et l'écriture suivante recommence. Même protection quand la tête a dû être reprise de sa copie `.bak`; le salon dit alors que la dernière sauvegarde manque, jusqu'à la suivante. Une révision abîmée au moment d'être rangée laisse une ligne au journal (`archive-damaged`).
 
 Une tête est validée pour de bon, qu'elle vienne du réseau ou du disque: date réelle, numéro de révision borné à un milliard, taille sous le plafond du manifeste du jeu. Reçue fausse, elle est refusée; relue fausse du disque, sa date est remplacée par celle du fichier et son numéro par le plus grand connu, une copie de secours à la date fausse garde sa place, et la partie reste lisible. Un numéro reçu qui dépasse le nôtre de plus d'un million n'est pas suivi, il épuiserait les numéros: si c'est la même partie, Duo garde son contenu avec un numéro d'ici; sinon il la dit abîmée.
 
-**Taille d'`anciennes/`** (règle proposée). Le dossier ne grandit que de deux façons: une fois pour toutes à la mise à jour depuis Duo 0.4, puis d'une partie refusée par un vieux jeu, une au plus par lancement. Au-delà de 500 Mo pour un jeu, Duo le signale au journal (`archive-large`) et n'efface rien. L'étape suivante, à faire quand le cas se présentera: le salon dit la place prise et propose d'ouvrir la liste, partie par partie, avec sa date; seul un joueur efface, après confirmation.
+**Taille d'`anciennes/`** (accepté comme report par le manager, HS14: le dossier n'a pas de borne). Il grandit une fois pour toutes à la mise à jour depuis Duo 0.4, puis d'une partie mise de côté ou refusée à la fois, quand les places sont prises. Au-delà de 500 Mo pour un jeu, Duo le signale au journal (`archive-large`) et n'efface rien. L'étape suivante, à faire quand le cas se présentera: le salon dit la place prise et propose d'ouvrir la liste, partie par partie, avec sa date; seul un joueur efface, après confirmation.
 
 Récupérer une partie qui s'y trouve se fait pour l'instant avec le studio, Duo fermé: remettre le fichier `<empreinte>.json` dans le dossier du jeu, et le citer dans `backups` de `head.json` avec la raison `replaced`. Il apparaît alors dans « Reprendre une autre sauvegarde ».
 
@@ -43,18 +45,25 @@ Le passage à `duos/<duoId>/` et le rattachement d'une machine remplacée (ADR 0
 
 ### 2. Comment elle passe d'une machine à l'autre
 
-Type de message `save` de la liaison: `compare`, `head`, `compared`, `want`, `part`, `missing`, `have`, `unread`.
+Type de message `save` de la liaison: `compare`, `head`, `compared`, `want`, `part`, `missing`, `have`, `unread`, `busy`, `elsewhere`, `without`, `exit`.
 
 - À chaque connexion, chaque machine demande à l'autre ses têtes. Après chaque écriture, l'hôte envoie la sienne.
 - Celle à qui il manque une révision la demande morceau par morceau (gzip, base64, taille annoncée vérifiée). La révision n'est rangée qu'entière et son empreinte vérifiée; la tête ne change qu'après.
 - Une partie jouée avec quelqu'un d'autre ne sort pas de la machine: `members` fait foi. Pour une sauvegarde de Duo 0.4, qui ne le dit pas, Duo cherche l'identifiant des deux machines dans les octets (le jeu les enregistre). Ses copies précédentes gardent leurs joueurs inconnus, car 0.4 empilait aussi les parties d'un autre duo: elles ne sortent pas, et celle qu'on reprend passe le même contrôle avant d'être annoncée.
 - Le salon attend la fin de la comparaison avant « C'est parti ». Si une version plus avancée arrive pendant le lancement, l'hôte l'attend avant de charger (60 s au plus, puis retour au salon; un transfert qui n'avance plus abandonne au bout de 12 s).
-- Une partie plus avancée qui n'a pas pu arriver chez l'hôte (transfert arrêté, disque plein, dossier bloqué, partie trop grosse) se dit aux deux joueurs, avec « Réessayer », y compris quand l'hôte a une partie jouée avec un autre duo. Même règle quand l'autre machine n'arrive pas à lire sa propre sauvegarde (`unread`). Le départ est bloqué tant que l'hôte n'a pas choisi, dans une fenêtre de confirmation, de jouer sans elle. Elle reste alors en copie sur les deux machines dès que l'échange aboutit. À la fermeture, Duo laisse 3 s au plus à l'autre machine pour recevoir la dernière sauvegarde.
+- **Un silence n'est pas un Duo trop ancien.** La version de l'autre Duo est connue dès la poignée de main: avant la 0.4.1, il ne partage rien et le salon le dit; à partir d'elle, il doit répondre. S'il se tait 20 s, le salon dit que la comparaison n'a pas abouti, garde le départ, et propose « Réessayer » ou de jouer sans elle. Un travail long (premier rangement, disque lent) se dit toutes les 2 s (`busy`, une minute au plus). La tête part avant le rangement des anciennes révisions. Une comparaison relancée d'un côté ne perd pas la réponse due à l'autre.
+- Une partie plus avancée qui n'a pas pu arriver chez l'hôte (transfert arrêté, disque plein, dossier bloqué, partie trop grosse) se dit aux deux joueurs, avec « Réessayer », y compris quand l'hôte a une partie jouée avec un autre duo. Même règle quand l'autre machine n'arrive pas à lire sa propre sauvegarde (`unread`). Le départ est bloqué tant que l'hôte n'a pas choisi, dans une fenêtre de confirmation, de jouer sans elle. L'accord vaut pour ce manque et cette comparaison seulement; l'invité l'apprend (`without`), repasse à « Pas encore », et l'hôte peut y renoncer. La partie laissée reste alors en copie sur les deux machines dès que l'échange aboutit. À la fermeture, Duo laisse 3 s au plus à l'autre machine pour recevoir la dernière sauvegarde.
 - Une fois la sauvegarde chargée, la tête de l'hôte ne change plus que par la partie: ce qui arrive est comparé à la fin.
 
 ### 3. Deux copies différentes
 
-Règle de l'ADR 0009, point 7, sans horloge: celle qui descend de l'autre l'emporte, sans rien dire; si aucune ne descend de l'autre, le plus grand numéro de révision gagne (à égalité, la plus petite empreinte), l'autre est mise de côté sur les deux machines, et le salon le dit. Quand chacune cite l'autre (une copie reprise entre-temps), le numéro départage. Une écriture prend toujours un numéro supérieur à celui connu en face: la partie jouée ce soir l'emporte sur une copie qu'on n'a pas pu aller chercher. Ce numéro est retenu même quand la partie n'arrive pas, et chaque réponse `have` le rappelle; s'il est inconnu, parce que la sauvegarde n'a pas pu se lire en face, la première écriture prend 10 000 numéros d'avance. Si deux parties diffèrent et que l'autre n'arrive pas, le salon le dit quand même: elle reste en copie chez l'autre, et la comparaison suivante ira la chercher.
+Règle de l'ADR 0009, point 7: celle qui descend de l'autre l'emporte, sans rien dire; si aucune ne descend de l'autre, le plus grand numéro de révision gagne (à égalité, la plus petite empreinte), l'autre est mise de côté sur les deux machines, et le salon le dit. Quand chacune cite l'autre (une copie reprise entre-temps), le numéro départage. Une copie reprise exprès n'est pas annulée par une partie qui en descend sans connaître ce choix. Une écriture prend toujours un numéro supérieur à celui connu en face: la partie jouée ce soir l'emporte sur une copie qu'on n'a pas pu aller chercher. Ce numéro est retenu même quand la partie n'arrive pas, et chaque réponse `have` le rappelle. Quand il est inconnu ou faux, le numéro ne suffit plus: une soirée jouée exprès sans la partie d'en face porte sa date (`over`), et la dernière de ces soirées l'emporte. C'est le seul endroit où des horloges se comparent, à l'échelle d'une soirée.
+
+L'avis se lit dans la tête, pas en mémoire: il se dit encore si Duo est relancé avant l'ouverture du salon, et s'efface une fois la partie lancée (`seenConflicts` des réglages de la machine). Quand la partie écartée n'est pas arrivée ici, il dit sur quel ordinateur elle est, avec « Réessayer ».
+
+**Première rencontre de deux parties de Duo 0.4.** Leurs numéros comptent les écritures de chaque machine: ils ne disent ni laquelle est récente, ni laquelle est avancée. Si les deux têtes sont `alone` et sans lien, Duo ne tranche pas: le départ est gardé, les deux salons montrent les deux parties (lieu et jour donnés par le jeu, avancement, dernière sauvegarde, durée de la dernière séance quand l'historique la connaît), et l'hôte choisit, à la souris ou au clavier. L'autre est mise de côté sur les deux machines.
+
+**Partie faite avec un autre ordinateur** (PC remplacé, dossier de Duo refait). Elle ne sort pas de sa machine, mais les deux salons disent où elle est (`elsewhere`) et qui doit héberger pour la continuer, avant qu'une partie neuve ne commence. Si une partie des deux joueurs présents prend sa place, les deux salons le disent aussi.
 
 ### 4. Partie neuve et reprise d'une copie
 
@@ -99,12 +108,14 @@ L'historique est **répliqué**: union des identifiants de séance (`h-list`, `h
 
 - L'échange a lieu à chaque connexion, après les sauvegardes, puis dès qu'une séance s'inscrit; si le lien revient en pleine partie, il attend la fin. Chaque machine lit son historique du disque une seule fois.
 - Deux inscriptions de la même séance se complètent par une règle qui donne le même résultat des deux côtés: la fin la mieux connue, puis, à fin égale, celle de l'hôte (raison, durée, date de son horloge); le résumé le plus complet. La place (hôte ou invité) reste celle de chaque machine.
-- Bornes: entrée validée par schéma, jeu installé, 5000 séances par jeu, 7 jours de durée, pas de date à plus d'un jour dans le futur, 40 entrées par message. Une entrée écartée est dite au journal: c'est le plus souvent l'horloge d'une des machines qui est fausse, et la séance revient une fois l'heure remise.
+- Bornes: entrée validée par schéma, jeu installé, 5000 séances par jeu, 7 jours de durée, pas de date à plus d'un jour dans le futur, écart d'horloge entre les deux machines compris (mesuré par la liaison), 40 entrées par message. Une entrée écartée est dite au journal: c'est le plus souvent l'horloge d'une des machines qui est fausse, et la séance revient une fois l'heure remise.
 - `members` dit entre quelles machines la séance a eu lieu. Une séance avec un autre ordinateur ne sort pas, mais **reste affichée et comptée** chez celui qui l'a, avec la mention « Avec un autre ordinateur ».
 - **Identifiant de machine changé** (ordinateur remplacé, dossier de données refait): vu de l'ordinateur resté intact, son ancien partenaire est « un autre ordinateur ». Rien ne disparaît chez lui, et l'écart avec l'écran de l'autre est expliqué par la mention. Les séances que l'autre connaît encore lui sont rattachées d'elles-mêmes (il cite leur numéro). Le rattachement des autres, et de la partie elle-même, sera proposé plus tard (ADR 0009, point 9).
 - Une séance de Duo 0.4, qui ne dit pas avec qui, reçoit les joueurs de la sauvegarde 0.4 du même jeu, au moment où Duo les reconnaît. Si 0.4 avait servi avec deux personnes différentes pour ce jeu, les séances sont toutes attribuées à la dernière: 0.4 n'a rien gardé qui permette de les distinguer.
 
 **Quitter Duo est une façon ordinaire de finir la soirée.** La croix et Cmd+Q, chez l'hôte comme chez l'invité, passent par la même fin que « Retour au salon » (sauvegarde de sortie, résumé, inscription chez les deux) avant de couper la liaison; l'invité qui ferme juste après la fin attend de même la sauvegarde de sortie de l'hôte (5 s au plus); Duo affiche « Duo enregistre et se ferme » pendant ces quelques secondes, et une seconde fermeture attend la même fin. Pour un arrêt brutal, un marqueur local de partie en cours (`historique-local/en-cours.json`, réécrit au départ, à chaque pause et toutes les 30 s) devient une séance interrompue au lancement suivant.
+
+L'hôte dit à l'invité ce qu'est devenue la sauvegarde de sortie (`exit`, après l'envoi de sa tête): l'invité n'attend ni moins, ni pour rien face à un Duo 0.4.
 
 - **Plafond.** La fermeture dure 20 s au plus, quoi que fasse le disque; l'écran l'annonce. Les délais sont dans `config/delais.ts`.
 - **Arrêt du système.** Windows prévient la fenêtre (`query-session-end`), macOS l'application (`shutdown`): s'il reste quelque chose à ranger, Duo demande un délai et tente la même fin, sans question, en 4,5 s au plus. Windows propose de forcer l'arrêt d'une application qui le retient plus de 5 s.
@@ -124,11 +135,26 @@ Ajouts: `init.storage`, `storageWrite`, `saveFailed`, `saveRefused`, `sessionPro
 | 0.4 (pont 1.1) | neuf (pont 1.3) | tourne; réglages gardés le temps d'une partie, échec dit par le jeu, pas de copie |
 | neuf d'un côté, 0.4 de l'autre | | on joue; la partie et l'historique ne se partagent pas, et le salon du Duo neuf le dit, qu'il héberge ou non |
 
+### 10. Rester lisible par Duo 0.4.0
+
+La 0.4.0 publiée jette en entier un message dont une valeur lui est inconnue, et met de côté comme abîmé un fichier d'historique dans le même cas. Donc aucune valeur neuve dans un champ qu'elle connaît:
+
+- sur le réseau, l'arrêt pendant une coupure part comme `stopped` avec `detail: "cut"`, et la partie que l'hôte n'a pas pu reprendre comme `load-failed` avec `detail: "save"`; la 0.4.0 ignore `detail`;
+- dans l'historique, l'arrêt pendant une coupure s'écrit `stopped` avec `cut: true`.
+
+`tests/unit/compat-duo-0-4-0.test.ts` passe chaque état et chaque intention émis au schéma de la 0.4.0, recopié sans retouche.
+
+### 11. Publication
+
+- Cette version de l'application porte le pont 1.3: elle s'appelle **0.5.0**, jamais 0.4.1 (la 0.4.0 publiée est au pont 1.1). La section [0.4.1] du journal des versions, jamais publiée, est à fondre dans [0.5.0] ce jour-là.
+- Elle sort **avant** le jeu qui se sert du pont 1.3, et s'installe sur les deux ordinateurs le même jour.
+- Reste à faire côté outillage: `outils/preparer-release.mjs` accepte aujourd'hui un tag 0.4.x sur ce code. Il doit échouer si la version est une 0.4 et que `BRIDGE_VERSION` vaut 1.3 ou plus.
+
 ## Conséquences
 
 - Les deux ordinateurs doivent avoir le Duo neuf pour partager la partie.
 - Un arrêt brutal peut faire perdre jusqu'à 30 s de durée à la séance; la partie, elle, en est à sa dernière sauvegarde.
-- La première rencontre après la mise à jour peut révéler deux parties différentes: la règle du point 3 s'applique, rien n'est effacé.
+- La première rencontre après la mise à jour peut révéler deux parties différentes: les joueurs choisissent (point 3), rien n'est effacé.
 - Une sauvegarde de Duo 0.4 qui n'enregistre pas les identifiants des machines est partagée avec le premier Duo rencontré.
 
 - Un jeu d'avant le pont 1.3 (0.24.0) ne sait pas rendre une sauvegarde qu'il refuse: il commence une partie neuve qui avance dans la même lignée. Duo reconnaît la ligne que ces jeux écrivent au journal (« sauvegarde non reprise », « sauvegarde illisible ») et range la partie refusée à part (point 1), chez les deux. La ligne n'est écoutée que d'un jeu d'avant le pont 1.3, au chargement, une fois.

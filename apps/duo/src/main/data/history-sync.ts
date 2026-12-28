@@ -24,6 +24,8 @@ export interface HistorySyncDeps {
   readonly ready: () => Promise<void>;
   readonly sharesGame: (gameId: string) => boolean;
   readonly onChange: (gameId: string) => void;
+  /** Avance de l'horloge de l'autre machine sur celle-ci. */
+  readonly peerAheadMs: () => number;
   readonly journal: Journal;
 }
 
@@ -131,7 +133,7 @@ export class HistorySync {
       }
       case 'h-entries':
         {
-          const { entries, refused } = readEntries(message.entries);
+          const { entries, refused } = readEntries(message.entries, this.deps.peerAheadMs());
           // Souvent une horloge fausse, ici ou en face: le journal est la seule trace.
           if (refused > 0)
             this.deps.journal.write('warn', 'history', 'entries-refused', { refused });

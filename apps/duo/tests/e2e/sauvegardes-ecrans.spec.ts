@@ -103,9 +103,7 @@ test('C16 et C19: copie chez l’autre, score cumulé et historique complet', as
   await expect(page.getByTestId('sauvegarde-copie')).toContainText('aussi chez Sacha');
   await expect(page.getByTestId('salon-score')).toContainText('Toutes vos séances réunies');
   await expect(page.getByTestId('salon-score')).toContainText('12 séances');
-  await expect(page.getByTestId('salon-score')).toContainText(
-    '1 séance interrompue, non comptée',
-  );
+  await expect(page.getByTestId('salon-score')).toContainText('1 séance interrompue, non comptée');
   await expect(page.getByTestId('salon-score')).not.toContainText('Avancement');
   await expect(page.getByTestId('sauvegarde-avancement')).toContainText('35');
   await fits(page);
@@ -131,6 +129,113 @@ test('divergence: dite, et l’autre sauvegarde se reprend', async () => {
   await shot(page, '05-reprendre-une-autre-sauvegarde');
   await page.getByTestId('copie-reprendre').first().click();
   await expect(page.getByTestId('copies-liste')).toHaveCount(0);
+  await page.close();
+});
+
+const intentions = (page: Page): Promise<string[]> =>
+  page.evaluate(
+    () => (globalThis as { __fauxPontIntentions?: string[] }).__fauxPontIntentions ?? [],
+  );
+
+test('HX03: deux parties sans lien: montrées aux deux, l’hôte choisit au clavier', async () => {
+  const page = await open('salon-choix', { width: 1536, height: 1000 });
+  await expect(page.getByTestId('sauvegarde-note')).toContainText('deux parties différentes');
+  await expect(page.getByTestId('salon-pret')).toBeDisabled();
+  await expect(page.getByTestId('salon-aide')).toContainText('Choisis d’abord');
+  const first = page.getByTestId('choix-partie').first();
+  await expect(first).toContainText('Aubrune, jour 12');
+  await expect(first).toContainText('dernière sauvegarde hier');
+  await expect(first).toContainText('dernière séance de 1');
+  await fits(page);
+  await shot(page, '22-choisir-entre-deux-parties');
+  await page.getByTestId('choix-continuer').nth(1).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('choix-parties')).toHaveCount(0);
+  await expect(page.getByTestId('salon-pret')).toBeEnabled();
+  expect(await intentions(page)).toContain('salon:choose-save');
+  await page.close();
+  const guest = await open('salon-choix-invite', { width: 1280, height: 900 });
+  await expect(guest.getByTestId('sauvegarde-note')).toContainText('C’est à Sacha de choisir');
+  await expect(guest.getByTestId('choix-partie')).toHaveCount(2);
+  await expect(guest.getByTestId('choix-continuer')).toHaveCount(0);
+  await fits(guest);
+  await shot(guest, '23-choix-vu-de-l-invite');
+  await guest.close();
+});
+
+test('HV03, HY04, HY05: partie ailleurs, écartée mais absente, laissée par l’hôte', async () => {
+  const host = await open('salon-partie-ailleurs', { width: 1280, height: 900 });
+  await expect(host.getByTestId('sauvegarde-note')).toContainText('c’est à Sacha d’héberger');
+  await fits(host);
+  await shot(host, '24-partie-ailleurs-en-face');
+  await host.close();
+  const guest = await open('salon-partie-ailleurs-invite', { width: 1280, height: 900 });
+  await expect(guest.getByTestId('sauvegarde-note')).toContainText('c’est à toi d’héberger');
+  await fits(guest);
+  await guest.close();
+  const absent = await open('salon-divergence-absente', { width: 1280, height: 900 });
+  await expect(absent.getByTestId('sauvegarde-note')).toContainText(
+    'restée sur l’ordinateur de Sacha',
+  );
+  await absent.getByTestId('sauvegarde-reessayer').click();
+  expect(await intentions(absent)).toContain('salon:retry-saves');
+  await fits(absent);
+  await shot(absent, '25-partie-ecartee-restee-en-face');
+  await absent.close();
+  const left = await open('salon-partie-laissee', { width: 1280, height: 900 });
+  await expect(left.getByTestId('sauvegarde-note')).toContainText('a choisi de jouer sans');
+  await fits(left);
+  await shot(left, '26-l-hote-joue-sans-vue-de-l-invite');
+  await left.close();
+  const refused = await open('partie-refusee-chez-hote');
+  await expect(refused.getByText('Sacha choisit la suite')).toBeVisible();
+  await shot(refused, '27-reprise-impossible-chez-l-hote');
+  await refused.close();
+});
+
+test('HY03, HY05, HY07: jamais « Réessaie » sans bouton, et l’accord se retire', async () => {
+  const big = await open('salon-partie-trop-grosse', { width: 1280, height: 900 });
+  await expect(big.getByTestId('sauvegarde-reessayer')).toHaveCount(0);
+  await expect(big.getByTestId('salon-aide')).not.toContainText('Réessaie');
+  await expect(big.getByTestId('salon-aide')).toContainText('Fais héberger');
+  await big.close();
+  const failed = await open('salon-copie-echouee', { width: 1280, height: 900 });
+  await failed.getByTestId('copie-reessayer').click();
+  expect(await intentions(failed)).toContain('salon:retry-saves');
+  await failed.close();
+  const page = await open('salon-partie-pas-recue', { width: 1280, height: 900 });
+  await page.getByTestId('sauvegarde-sans-elle').click();
+  await page.getByTestId('sans-elle-confirmer').click();
+  await expect(page.getByTestId('salon-pret')).toBeEnabled();
+  await page.getByTestId('sauvegarde-attendre').click();
+  await expect(page.getByTestId('salon-pret')).toBeDisabled();
+  await page.close();
+});
+
+test('HY01: Échap répond toujours, même si une fenêtre disparaît d’elle-même', async () => {
+  const page = await open('salon-partie-arrivee-entre-temps', { width: 1280, height: 900 });
+  await page.getByTestId('sauvegarde-sans-elle').click();
+  await expect(page.getByTestId('sans-elle-confirmer')).toBeVisible();
+  await expect(page.getByTestId('sans-elle-confirmer')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('fenetre-action')).toBeVisible();
+  await page.close();
+  const countdown = await open('salon-decompte-historique');
+  await expect(countdown.getByTestId('decompte')).toBeVisible();
+  await countdown.keyboard.press('Escape');
+  await expect.poll(() => intentions(countdown)).toContain('salon:ready');
+  await countdown.close();
+});
+
+test('HY02: tout l’historique se lit au clavier', async () => {
+  const page = await open('salon-historique');
+  await page.getByTestId('historique-fermer').focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByTestId('historique-complet')).toBeFocused();
+  const last = page.getByTestId('historique-complet').getByTestId('historique-entree').last();
+  await expect(last).not.toBeInViewport();
+  await page.keyboard.press('End');
+  await expect(last).toBeInViewport();
   await page.close();
 });
 

@@ -40,8 +40,10 @@ export interface MatchState {
   readonly beatAt?: number | undefined;
 }
 
+/** `save-refused`: la partie choisie n'a pas pu être reprise chez l'hôte, rien n'a commencé. */
 export type EndReason =
-  'stopped' | 'disconnect-stop' | 'crash' | 'load-failed' | 'end' | 'guest-gone';
+  'stopped' | 'disconnect-stop' | 'crash' | 'load-failed' | 'save-refused' | 'end' | 'guest-gone';
+export type StopReason = Exclude<EndReason, 'guest-gone'>;
 
 /** Résumé fourni par le jeu de l'hôte à la fin (ADR 0005: `matchEnd`, `sessionEnd`). */
 export interface EndSummary {
@@ -88,7 +90,7 @@ export type SessionInput =
   | {
       readonly type: 'stop';
       readonly seat: Seat;
-      readonly reason: Exclude<EndReason, 'guest-gone'>;
+      readonly reason: StopReason;
       readonly summary?: EndSummary | undefined;
     }
   | { readonly type: 'summary'; readonly matchId: string; readonly summary: EndSummary }

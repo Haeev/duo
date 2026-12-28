@@ -135,8 +135,8 @@ export function createSession(options: SessionOptions): Session {
     if (rejection.count === 1) duo.log.warn('réseau: message refusé par son schéma', rejection);
     raise({ kind: 'rejected', text: COMPAT_TEXTS.rejected.replaceAll('{nom}', peerName) });
   });
-  const saveNotice = createSaveNotice(net, () => {
-    raise({ kind: 'save', text: SAVE_TEXTS.unsaved });
+  const saveNotice = createSaveNotice(net, (kind) => {
+    raise({ kind: 'save', text: SAVE_TEXTS[kind] });
   });
   const compat = createCompatCheck(
     duo.net,
@@ -201,7 +201,9 @@ export function createSession(options: SessionOptions): Session {
         warn: (message, details) => {
           duo.log.warn(message, details);
         },
-        failed: saveFailed,
+        failed: () => {
+          saveNotice.announce('unprepared');
+        },
       });
     }
     host.sendAll();
@@ -262,7 +264,7 @@ export function createSession(options: SessionOptions): Session {
   const offStart = duo.on('start', () => {
     compat.resend();
     host?.resume();
-    if (refusal === 'unsaved') saveNotice.announce();
+    if (refusal === 'unsaved') saveNotice.announce('unsaved');
   });
   const offResume = duo.on('resume', () => {
     paused = false;
@@ -275,7 +277,7 @@ export function createSession(options: SessionOptions): Session {
   const offPause = duo.on('pause', ({ reason }) => {
     paused = true;
     if (blocked()) return;
-    if (refusal === 'unsaved') saveNotice.announce();
+    if (refusal === 'unsaved') saveNotice.announce('unsaved');
     if (host !== null) {
       const events = host.pause(reason);
       saves?.notify(events);

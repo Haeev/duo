@@ -132,6 +132,7 @@ const UNRECEIVED = {
   label: 'Aubrune, jour 40, 21 h 05',
   writtenAt: Date.now() - 3_600_000,
   cause: 'locked',
+  other: false,
   accepted: false,
 } as const;
 
@@ -299,6 +300,8 @@ function scenarioState(name: string | null): AppState {
           peerCopy: 'unsupported',
         },
       };
+    // La partie manquante arrive deux secondes et demie après l'ouverture (`createFakeBridge`).
+    case 'salon-partie-arrivee-entre-temps':
     case 'salon-partie-pas-recue':
       return { ...BASE, salon: { ...SALON, peerCopy: null, saveNote: UNRECEIVED } };
     case 'salon-partie-illisible-en-face':
@@ -327,9 +330,107 @@ function scenarioState(name: string | null): AppState {
           role: 'guest',
           setAside: [],
           peerCopy: null,
-          saveNote: { kind: 'undelivered', label: UNRECEIVED.label },
+          saveNote: {
+            kind: 'undelivered',
+            label: UNRECEIVED.label,
+            cause: 'locked',
+            without: false,
+          },
         },
       };
+    case 'salon-decompte-historique':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          selfReady: true,
+          fullHistory: SALON.history,
+          countdownEndsAt: Date.now() + 60_000,
+        },
+      };
+    case 'salon-choix':
+    case 'salon-choix-invite':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          role: name === 'salon-choix' ? 'host' : 'guest',
+          setAside: [],
+          peerCopy: null,
+          saveNote: {
+            kind: 'choice',
+            here: {
+              label: 'Aubrune, jour 12, 18 h 20',
+              progress: 0.12,
+              writtenAt: Date.now() - 86_400_000,
+              durationMs: 80 * 60_000,
+            },
+            there: {
+              label: 'Aubrune, jour 40, 21 h 05',
+              progress: 0.35,
+              writtenAt: Date.now() - 40 * 86_400_000,
+              durationMs: null,
+            },
+          },
+        },
+      };
+    case 'salon-partie-ailleurs':
+    case 'salon-partie-ailleurs-invite':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          role: name === 'salon-partie-ailleurs' ? 'host' : 'guest',
+          saveChoice: 'new',
+          save: null,
+          setAside: [],
+          peerCopy: null,
+          saveNote: {
+            kind: 'elsewhere',
+            where: name === 'salon-partie-ailleurs' ? 'there' : 'here',
+          },
+        },
+      };
+    case 'salon-divergence-absente':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          setAside: [],
+          saveNote: {
+            kind: 'conflict',
+            kept: 'Aubrune, jour 40, 21 h 05',
+            other: 'Aubrune, jour 2, 9 h 30',
+            absent: true,
+          },
+        },
+      };
+    case 'salon-partie-laissee':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          role: 'guest',
+          setAside: [],
+          peerCopy: null,
+          peerReady: false,
+          saveNote: {
+            kind: 'undelivered',
+            label: UNRECEIVED.label,
+            cause: 'locked',
+            without: true,
+          },
+        },
+      };
+    case 'salon-partie-trop-grosse':
+      return {
+        ...BASE,
+        salon: { ...SALON, peerCopy: null, saveNote: { ...UNRECEIVED, cause: 'too-large' } },
+      };
+    case 'salon-copie-echouee':
+      return { ...BASE, salon: { ...SALON, peerCopy: 'failed' } };
+    case 'partie-refusee-chez-hote':
+      return { ...BASE, notice: { kind: 'peer-save-refused', gameName: GAME.name } };
     case 'fermeture':
       return { ...BASE, match: MATCH, closing: true };
     case 'salon-historique':
@@ -393,6 +494,10 @@ export function createFakeBridge(scenario: string | null): DuoApi {
     for (const listener of listeners) listener(state);
   };
   const ok: IntentResult = { ok: true };
+  if (scenario === 'salon-partie-arrivee-entre-temps')
+    setTimeout(() => {
+      if (state.salon !== null) update({ ...state, salon: { ...state.salon, saveNote: null } });
+    }, 2500);
   return {
     invoke(channel, arg) {
       // Trace lue par les tests d'interface (Chromium seul) pour vérifier les intentions envoyées.
@@ -430,6 +535,22 @@ export function createFakeBridge(scenario: string | null): DuoApi {
             });
           break;
         case 'salon:retry-saves':
+          break;
+        case 'salon:choose-save':
+          if (state.salon?.saveNote?.kind === 'choice') {
+            const kept = state.salon.saveNote[(arg as { keep: 'here' | 'there' }).keep];
+            update({
+              ...state,
+              salon: { ...state.salon, save: kept, saveNote: null, peerCopy: 'up-to-date' },
+            });
+          }
+          break;
+        case 'salon:await-older':
+          if (state.salon?.saveNote?.kind === 'unreceived')
+            update({
+              ...state,
+              salon: { ...state.salon, saveNote: { ...state.salon.saveNote, accepted: false } },
+            });
           break;
         case 'salon:accept-older':
           if (state.salon?.saveNote?.kind === 'unreceived')

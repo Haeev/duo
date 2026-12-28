@@ -11,6 +11,8 @@ export const PLAY_CLOCK = {
 } as const;
 
 export interface Timings {
+  /** Silence de l'autre Duo au bout duquel la comparaison des sauvegardes n'aboutit pas. */
+  readonly compareMs: number;
   /**
    * Attente au plus de la sauvegarde de l'autre machine, avant de charger la partie. Large: une
    * sauvegarde qui n'avance plus abandonne d'elle-même bien avant (`SaveSync`).
@@ -36,6 +38,7 @@ export interface Timings {
 }
 
 export const TIMINGS: Timings = {
+  compareMs: 20_000,
   syncWaitMs: 60_000,
   closingEndMs: 2500,
   closingSummaryMs: 2500,

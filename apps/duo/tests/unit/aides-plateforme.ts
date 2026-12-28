@@ -202,7 +202,6 @@ export async function bootMachine(
     appUpdate: null,
     requestQuit: () => undefined,
     now: () => driver.clock.now(),
-    scoreRules: { sessions: 'played', minSessionMs: 0 },
     ...options.deps,
   });
   game.bind(platform);

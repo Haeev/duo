@@ -124,8 +124,19 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
         message="M-21"
         back={{ label: t.arretJeu.compris, testId: 'sauvegarde-refusee-compris', onClick: dismiss }}
       >
-        <p>{t.sauvegardes.refusee.pasRecue}</p>
-        <p class="texte-second">{t.sauvegardes.refusee.pasRecueSuite}</p>
+        <p>{t.sauvegardes.refusee.pasRecue(notice.cause)}</p>
+        <p class="texte-second">{t.sauvegardes.refusee.pasRecueSuite(notice.cause)}</p>
+      </Dialog>
+    );
+  }
+  if (notice.kind === 'peer-save-refused') {
+    return (
+      <Dialog
+        title={t.sauvegardes.refusee.titre}
+        message="M-20"
+        back={{ label: t.arretJeu.compris, testId: 'sauvegarde-refusee-compris', onClick: dismiss }}
+      >
+        <p>{t.sauvegardes.refusee.chezHote(peerName ?? '')}</p>
       </Dialog>
     );
   }

@@ -164,6 +164,7 @@ describe('HR01: divergence dont l’autre moitié n’arrive pas', () => {
       kind: 'conflict',
       kept: 'Compteur 3',
       other: 'Compteur 40',
+      absent: true,
     });
     expect(await current(a)).toBe('Compteur 3');
   });

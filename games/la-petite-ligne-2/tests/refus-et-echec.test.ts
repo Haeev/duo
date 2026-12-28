@@ -163,6 +163,37 @@ describe('écriture en échec (C18)', () => {
     expect(await alertsWith(false)).toEqual([]);
   });
 
+  it('HY10: le jeu n’arrive pas à la préparer: dit aux deux, sans accuser le disque', async () => {
+    const duo = await startLocalDuo<GameAction>({ manifest, seed: 5 });
+    try {
+      const host = createSession({ duo: duo.hostGame, content });
+      const guest = createSession({ duo: duo.guestGame, content });
+      const seen: [string[], string[]] = [[], []];
+      host.onAlert((alert) => seen[0].push(alert.text));
+      guest.onAlert((alert) => seen[1].push(alert.text));
+      await duo.start();
+      const world = host.view.world();
+      if (world === null) throw new Error('monde absent');
+      Object.defineProperty(world, 'minutes', {
+        get: () => {
+          throw new Error('état impossible à résumer');
+        },
+      });
+      expect(await host.saveNow()).toBe('write-error');
+      await vi.waitFor(() => {
+        expect(seen.map((alerts) => alerts.length)).toEqual([1, 1]);
+      });
+      for (const [text] of seen) {
+        expect(text).toContain('préparer la sauvegarde');
+        expect(text).not.toContain('disque');
+      }
+      host.dispose();
+      guest.dispose();
+    } finally {
+      duo.dispose();
+    }
+  });
+
   it('un instantané qui lève une erreur est signalé, pas seulement journalisé', async () => {
     const failed = vi.fn();
     const trigger = createSaveTrigger({
