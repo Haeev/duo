@@ -34,14 +34,14 @@ Sur les 138 points du graphe de la carte (trois heures, vue de 28 m, compte dans
 
 | Lieu | Points | Pire vue, triangles | Pire vue, appels | Points au-dessus de 200 000 triangles |
 |---|---|---|---|---|
-| Aubrune | 138 | 297 057 (n1, 7 h 30) | 103 | 69 |
-| Hautefonte | 120 | 288 697 (bout du quai 9, 18 h) | 73 | 17 |
+| Aubrune | 138 | 199 496 (tw5, 7 h 30) | 98 | 0 |
+| Hautefonte | 126 | 129 258 (bout du quai 9, 7 h 30) | 83 | 0 |
 
-Le total de 350 000 triangles est tenu par le décor seul, hors personnages. La part réservée au décor (200 000, technique 3.10) ne l'est pas: à la moitié des points d'Aubrune, elle est dépassée. Avec les 120 000 triangles réservés aux personnages, la pire vue irait jusqu'à 417 000. Les tests bornent maintenant le décor à 300 000 triangles à Aubrune et 292 000 à Hautefonte (`tests/rendu/plafonds.ts`), des plafonds qui ne peuvent que descendre. À un même point, le compte varie de quelques pour cent selon le chemin suivi (tuiles gardées, marge du tri).
+Le décor tient sa part (200 000 triangles, technique 3.10) à tous les points des deux lieux, à 7 h 30, midi, 18 h et 22 h 30. Avec les 120 000 réservés aux personnages et les 30 000 des effets, le total de 350 000 est tenu si ces deux parts le sont: elles ne sont pas mesurées ici. Les tests bornent le décor à 200 000 triangles à Aubrune et 136 000 à Hautefonte (`tests/rendu/plafonds.ts`).
 
-À Hautefonte, le bout du quai 9 montrait 242 598 triangles avant que la ville continue derrière les palissades (516a049a).
+Ce qui a changé après un premier relevé (278 040 et 290 387 triangles): le dallage, le ballast et les files (haies, murs, grilles) n'envoient plus que les morceaux que la vue montre, et le sol lointain ne se dessine que pendant qu'une tuile se construit. L'image est la même. Au quai 9, les 47 000 triangles venus avec la ville derrière les palissades (516a049a) étaient du dallage (21 000), du ballast (20 900) et des traverses (7 700), pas des objets posés.
 
-Une part de la hausse est attribuée à S01 (par comparaison avec le code d'avant, sans l'isoler): un immeuble se charge dès que son emprise approche, donc plus de tuiles portent leur ombre (point porte-ecole à 18 h: 255 754 puis 277 786).
+Le compte d'un même point variait de 13 % selon le chemin suivi (263 653 à 297 057 au point n1): un tri d'exemplaires reste valable 3 m autour de la vue qui l'a fait, et des tuiles de la vue précédente restaient chargées. Chaque point se mesure maintenant depuis le même état.
 
 L'audit comptait 715 993 triangles et 228 appels. Son essai prenait une caméra à 35 et 30 degrés de plongée, celle de l'ancien rendu, au lieu de 50 (27,5 m de sol en profondeur au lieu de 20,6 à 28 m de large), gardait les 96 tuiles porteuses d'ombre, et parcourait 167 points au lieu des 138 du graphe. Ces écarts vont tous vers un compte trop haut; leur part exacte n'a pas été mesurée.
 
@@ -52,7 +52,7 @@ L'audit comptait 715 993 triangles et 228 appels. Son essai prenait une caméra 
 | Pendant le trajet | 98 et 166 ms | 168 et 159 ms |
 | Dans la pièce, avant de sortir | 59 et 45 ms | 163 et 45 ms |
 
-La compilation des programmes du dehors n'a pas disparu, ni été étalée: elle est déplacée dans l'attente, d'un bloc par programme. Mesurée avec la vraie durée des images (le banc imposait 1/30 s), la plus longue image tombe à la onzième du trajet (172 ms, premier essai; 37 ms au second), quand le fondu de 0,35 s finit: elle n'est donc pas toujours cachée. Une partie reprise dans une pièce n'a pas de fondu (194 puis 42 ms). La première image du trajet, dessinée à pleine lumière avant le fondu, est maintenant noire.
+La compilation des programmes du dehors se fait au noir: au départ, à l'arrivée et quand une partie s'ouvre, l'image reste noire tant que des programmes attendent (3 s au plus), puis la lumière remonte. Au banc, avec la vraie durée des images, la plus longue image du trajet dure encore 165 ms, au noir; la plus longue image visible, 9 ms (172 avant). Dans une pièce après une reprise: 59 ms au noir, 12 ms visible (194 avant).
 
 Géométries et textures du moteur après huit tours entre Aubrune et un autre lieu, pièces comprises (`banc.ts fuites 8`): 51, 65, 63, 63, 66, 63, 67, 63 géométries, 13 puis 17 textures. Rien ne monte.
 
