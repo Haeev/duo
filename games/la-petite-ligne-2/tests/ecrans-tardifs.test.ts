@@ -12,7 +12,9 @@ import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { aimOf } from '../src/simulation/briques/visee';
 import type { Intent } from '../src/simulation/noyau/entrees';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
+import { SIM_DT } from '../src/simulation/noyau/constantes';
 import type { Sim } from '../src/simulation/noyau/pas';
+import { createLocalFishing } from '../src/simulation/peche/local';
 import { createSkittlesTable } from '../src/simulation/quilles/table';
 import { gameContent, MEMBERS, newSim } from './aides';
 import { installDom, type FakeElement } from './aides-dom';
@@ -457,6 +459,45 @@ describe('écrans à la demande', () => {
       before.key('Backspace');
       before.frames();
     }
+  });
+
+  it('partie enregistrée en plein combat de pêche: reprise sans ligne fantôme, la canne resert', async () => {
+    installDom();
+    const sim = newSim(gameContent());
+    sim.world.common.day = 15;
+    sim.world.minutes = 600;
+    sim.world.common.weather = 'clear';
+    rodInHand(sim, 0, { x: 6.5, y: 28.2, facing: Math.PI / 2 });
+    wait(sim, 0.1);
+    // La partie du pêcheur, jouée jusqu'au ferrage: un appui pour lancer, un quand ça plonge.
+    const fishing = createLocalFishing(sim.content, 0);
+    fishing.press();
+    for (let i = 0; i < 1500 && fishing.phase().kind !== 'fight'; i++) {
+      const phase = fishing.phase();
+      if (phase.kind === 'bite' && phase.plunge) fishing.press();
+      act(sim, 0, ...fishing.update(SIM_DT, sim.world));
+    }
+    expect(fishing.phase().kind).toBe('fight');
+    expect(sim.world.places['essai-gare']?.fishing?.lines[0], 'ligne chez l’hôte').not.toBeNull();
+
+    const { dataSchema, data } = snapshotOf(sim.world, sim.content);
+    const loaded = { dataSchema, data: JSON.parse(JSON.stringify(data)) as unknown };
+    const restored = restoreWorld(sim.content, loaded, MEMBERS);
+    if (!restored.ok) throw new Error(restored.reason);
+    const resumed: Sim = { ...sim, world: restored.world };
+    wait(resumed, 0.1);
+    const held = heldLot();
+    const m = machine(resumed, 0, held.lot);
+    const phase = (): string => m.root.querySelector('.lpl-peche')?.dataset.phase ?? '';
+    m.frames(3);
+    expect(m.ui.capturing(), 'le pêcheur est libre avant le lot').toBe(false);
+    m.key('Space');
+    m.key('Space', 'keyup');
+    expect(m.ui.capturing(), 'la canne resert').toBe(true);
+    await held.arrive();
+    m.frames(2);
+    expect(phase()).toBe('aim');
+    expect(m.sent.filter((i) => i.type.startsWith('fish_'))).toEqual([]);
   });
 
   it('retour au salon puis nouvelle partie: aucun écouteur en double, rien ne naît après coup', async () => {
