@@ -1,7 +1,8 @@
 /**
  * Deux vraies parties de la 0.24.0 (`tests/donnees/sauvegardes-0.24.0/`) menées au bout de leur acte
  * par de vrais gestes, sans blocage ni triche: de la nuit à la pension à la première nuit dans la
- * maison (BR14), et de la nuit du train au départ, réveil mis au coucher (BR01, BR06).
+ * maison (BR14), et de la nuit du train au départ. Le robot veille cette nuit-là: le réveil choisi au
+ * coucher se joue dans `tests/premier-jour-et-reveil-aubrune.test.ts`.
  *
  *   pnpm exec vitest run --config vitest.longues.config.ts tests/longues/reprise-0-24
  */
