@@ -9,7 +9,7 @@ Proposition au client. **La voie de garage et le cimetière sont posés dans le 
 | `secteur-voie.png` | C30 | 753 m² | 78 m² | 1 389 m² | 1 346 m² |
 | `secteur-cimetiere.png` | C31 | 384 m² | 7 m² | 645 m² | 517 m² |
 | `secteur-tunnel.png` (dehors), `secteur-tunnel-dedans.png` | C32 | 160 m² | 0 m² | 384 m² | 44 m² dehors, plus 170 m² environ dedans |
-| `secteur-ligne-morte.png` | C33, C36 | 2 965 m² (2 899 depuis la pose du cimetière) | 50 m² | 3 339 m² | 1 775 m² |
+| `secteur-ligne-morte.png` | C33, C36 | 2 965 m² | 50 m² | 3 339 m² | 1 775 m² |
 | `secteur-ferme-ouest.png` | C34, C35 | 2 321 m² | 132 m² | 3 729 m² | 2 810 m² |
 | `secteur-ferme-est.png` | C34, C35 | 5 896 m² | 209 m² | 8 722 m² | 6 039 m² |
 
@@ -22,7 +22,7 @@ Proposition au client. **La voie de garage et le cimetière sont posés dans le 
 
 Mesuré sur la carte du jeu, meubles solides fermés au pas. Le plus grand vide de la voie est au sud des rails, vers (83 ; 101): le talus de la ligne, sans raison d'y aller.
 
-**Pas posé: le point de fouille du ballast** (61,5 ; 89,5). Un septième point ajoute 1 € par jour au revenu calculé par `simulations/economie_aubrune.py`: la troisième pièce de la maison tombe au jour 20, le cahier validé dit 21 (test CA-13). À décider avec l'économie.
+**Pas posé: le point de fouille du ballast** (61,5 ; 89,5). Un septième point ajoute 1 € par jour au revenu calculé par `simulations/economie_aubrune.py`: la troisième pièce de la maison tombe au jour 20, le cahier validé dit 21 (test CA-13). Décision de la maître: on s'en passe, ici et à la ligne morte (même effet). Retiré du plan et de la planche.
 
 Écarts avec le plan: positions ajustées de moins de 1,5 m; le mur fait 1 m de haut (le `muret` livré) et non 80 cm; quatre pièces d'angle ajoutées, car deux pans droits laissaient 25 cm de jour à chaque coin; le mur de l'est et celui de l'ouest font 5 + 5 + 3 m. Les planches montrent le plan, le jeu fait foi: `../../captures/2026-12-28-aubrune-lot-k/`.
 
@@ -42,7 +42,7 @@ Chaque planche porte, à l'échelle, chaque élément à sa place et dans son se
 Quatre réserves:
 - le gain vient pour beaucoup des lisières avancées: avec les mêmes objets et les lisières actuelles, il resterait 2 959 m² vides à l'est de la ferme, 813 sur la ligne morte et 758 à l'ouest de la ferme;
 - **ces chiffres supposent les balles de foin dehors toute l'année.** Si elles suivent la saison, il reste sans elles 938 m² vides à l'ouest de la ferme et 474 m² à l'est (681 si les coquelicots passent aussi). Recommandation: des balles toute l'année, Paulin les laisse au pré; sinon, un objet permanent au milieu de chaque pré;
-- une bêche compte autant qu'un wagon: sans les petits objets (bêche, coquelicots, bornes, points de fouille), le vide de l'est de la ferme remonte à 813 m². C'est le secteur le plus maigre;
+- une bêche compte autant qu'un wagon: sans les petits objets (bêche, coquelicots, bornes, point de fouille), le vide de l'est de la ferme remonte à 813 m². C'est le secteur le plus maigre;
 - les trois points du tunnel (tu1, tu2, tu3) sortent du dehors: ils passent dans la galerie.
 
 **Hors du lot, relevé au passage**: la même mesure trouve un vide de 12 110 m² dans la Côte (11 634 après ces ajouts), 272 m² vers (121 ; 110) et 207 m² vers (33 ; 122). La Côte est couverte de bois semé, que la mesure ne compte pas; à regarder à part.
@@ -129,7 +129,7 @@ Triangles: estimation, par comparaison avec les modèles livrés (clôture: 50, 
 - La caméra de la scène du wagon vise tw3 (63 ; 97,5): le wagon est au bord de l'image. Viser (69 ; 95): fichier des scènes, donc à la maître.
 - Les saisons: blé, balles de foin et coquelicots toute l'année, ou selon la saison ? Voir les chiffres des deux cas plus haut.
 - Les fiches `butoir-de-voie` et `pile-de-traverses` ne se chargent qu'à Hautefonte (série « ville », ADR 0029). Aubrune a ses fiches `heurtoir` et `traverses-empilees`.
-- Les deux points de fouille du ballast portent la fiche `fouille-ballast`; celui du labour, une table à choisir.
+- Le point de fouille du labour (ferme) aurait le même effet sur l'économie que ceux du ballast, retirés: à remplacer si la ferme se construit.
 - Le frêne du pré bas se pose sans récolte, sinon le repère se fait couper.
 
 ## Relecture croisée

@@ -87,6 +87,8 @@ def existants(vue):
     x0, y0, w, h = vue
     s = []
     for o in MV.CARTE['objects']:
+        if o['id'].startswith(MV.POSES):
+            continue
         if o.get('when') or not (x0 <= o['x'] <= x0 + w and y0 <= o['y'] <= y0 + h) or o['type'] == 'obstacle-de-verrou':
             continue
         t = DP.TAILLES.get(o['type'], {'w': 1, 'h': 1})

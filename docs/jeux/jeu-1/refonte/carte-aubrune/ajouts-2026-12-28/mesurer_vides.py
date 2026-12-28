@@ -10,8 +10,8 @@ Ne comptent pas: les décors de fête ou d'histoire (conditionnels), les arbres 
 d'habillage, les rails, les lisières, les repères de quête sans objet. La mesure est donc sévère.
 Deux nombres par secteur: la plus grande surface d'un seul tenant de cases au cadre vide (m²), et le
 total de ces cases. Le calcul lit la carte fabriquée; « après » y ajoute `ajouts.json`.
-Les secteurs déjà posés (CONSTRUITS) gardent leurs deux mesures d'avant la pose, relues de mesures.json,
-et en reçoivent une troisième, « construit »: la carte seule, ses meubles solides fermés au pas.
+Les objets de ce lot déjà posés (POSES) sont ôtés de la carte pour ces deux mesures. Les secteurs
+construits en reçoivent une troisième, « construit »: la carte entière, ses meubles solides fermés au pas.
 """
 import json
 import math
@@ -24,6 +24,8 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 JEU = os.path.join(ICI, '..', '..', '..', '..', '..', '..', 'games', 'la-petite-ligne-2')
 LARGE, PROFOND = 18.0, 18.0 * 9 / 16 / math.sin(math.radians(50))
 CONSTRUITS = ('voie', 'cimetiere')
+# Débuts des identifiants posés par ce lot, à compléter à chaque pose.
+POSES = ('wagon-', 'garage-', 'dalle-des-lacombe', 'tombe-', 'mur-cimetiere-', 'cimetiere-')
 PLEINS = ('hors-jeu', 'eau', 'batiment', 'lisiere')
 
 
@@ -91,10 +93,11 @@ def atteintes(plein, depart=(204, 102)):
     return vu
 
 
-def presents():
+def presents(construit=False):
     """Points à voir: chaque chose est échantillonnée tous les mètres sur son emprise."""
     pts = [(o['x'], o['y']) for o in CARTE['objects']
-           if not o.get('when') and o['type'] not in ('obstacle-de-verrou', 'terre-cultivable')]
+           if not o.get('when') and o['type'] not in ('obstacle-de-verrou', 'terre-cultivable')
+           and (construit or not o['id'].startswith(POSES))]
     pts += [(r['x'], r['y']) for r in PLAN['reperes']]
     for b in PLAN['batiments']:
         x, y, w, h = b['rect']
@@ -151,27 +154,26 @@ def calculer():
     for c in AJOUTS['contours']:
         ferme |= polygone(c['poly'])
     for m in AJOUTS['meubles']:
-        if m.get('dans') is None and m['solide'] and m['secteur'] not in CONSTRUITS:
+        if m.get('dans') is None and m['solide']:
             ferme |= rectangles([(m['x'] - m['w'] / 2 + 0.01, m['y'] - m['h'] / 2 + 0.01, m['w'] - 0.02, m['h'] - 0.02)])
     apres_libre = atteintes(plein | ferme)
-    plus = [(m['x'], m['y']) for m in AJOUTS['meubles'] if m.get('dans') is None and not m.get('quand') and m['secteur'] not in CONSTRUITS]
+    plus = [(m['x'], m['y']) for m in AJOUTS['meubles'] if m.get('dans') is None and not m.get('quand')]
     construit_libre = atteintes(plein | solides())
     av, ap = cadre_vide(avant_libre, pts), cadre_vide(apres_libre, pts + plus)
     return dict(avant_libre=avant_libre, apres_libre=apres_libre, construit_libre=construit_libre,
-                avant=av, apres=ap, construit=cadre_vide(construit_libre, pts), ferme=ferme)
+                avant=av, apres=ap, construit=cadre_vide(construit_libre, presents(True)), ferme=ferme)
 
 
 def resume(r):
-    out, releve = {}, lire(ICI, 'mesures.json')['secteurs']
+    out = {}
     for s in AJOUTS['secteurs']:
         x0, y0, w, h = s['mesure']
         m = np.zeros((H, L), bool)
         m[y0:y0 + h, x0:x0 + w] = True
         if 'hors_zone' in s:
             m &= ~polygone(PLAN['zones'][s['hors_zone']]['poly'])
-        pose = s['id'] in CONSTRUITS
-        ligne = {q: releve[s['id']][q] for q in ('avant', 'apres')} if pose else {}
-        for quand in ('construit',) if pose else ('avant', 'apres'):
+        ligne = {}
+        for quand in ('avant', 'apres') + (('construit',) if s['id'] in CONSTRUITS else ()):
             v = r[quand] & m
             mor = morceaux(v)
             ligne[quand] = {'praticable': int((r[quand + '_libre'] & m).sum()), 'vide_total': int(v.sum()),

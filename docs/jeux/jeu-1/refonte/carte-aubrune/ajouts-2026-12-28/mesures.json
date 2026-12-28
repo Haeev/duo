@@ -28,7 +28,7 @@
    },
    "apres": {
     "praticable": 1346,
-    "vide_total": 201,
+    "vide_total": 223,
     "plus_grand_vide": 78,
     "ou": [
      83,
@@ -46,9 +46,9 @@
       99
      ],
      [
-      20,
-      63,
-      102
+      22,
+      60,
+      85
      ]
     ]
    },
@@ -120,11 +120,11 @@
   "ligne-morte": {
    "avant": {
     "praticable": 3339,
-    "vide_total": 2911,
-    "plus_grand_vide": 2899,
+    "vide_total": 2977,
+    "plus_grand_vide": 2965,
     "ou": [
-     342,
-     77
+     341,
+     78
     ],
     "suivants": [
      [
