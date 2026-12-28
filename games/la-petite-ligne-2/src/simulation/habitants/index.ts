@@ -32,6 +32,7 @@ import { sceneHold } from '../scenes/distribution';
 import { SCENE_STAGING } from '../scenes/reglages';
 import { arrivalFrame } from '../voyage/arrivee';
 import { inTrainWay, segmentAcrossStoppedTrain, trainsPresent } from '../monde/trains';
+import { footboardNear } from '../monde/marchepied';
 import { crossesClosedBarrier } from '../monde/barrieres';
 
 /** Ce qui ne se sauvegarde pas: le trajet en cours et les minuteries. */
@@ -352,7 +353,10 @@ function updatePresence(
     return true;
   }
   if (gone && state.presence !== 'leaving') {
-    const platform = content.map.points[content.def.station.platform];
+    // Son train est à quai: il y remonte; sinon il s'en va par le quai.
+    const platform =
+      footboardNear(sim, content, body.x, body.y) ??
+      content.map.points[content.def.station.platform];
     state.presence = 'leaving';
     state.entry = -1;
     leaveSeat(sim, state);

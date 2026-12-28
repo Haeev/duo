@@ -289,6 +289,27 @@ function fillEverything(sim: Sim): void {
     tracked: ['suite-essai', null],
     scene: null,
     queue: ['scene-essai'],
+    paused: [
+      {
+        id: 'scene-en-attente',
+        place: 'essai-gare',
+        beat: 1,
+        since: 2,
+        roleA: 1,
+        read: [false, false],
+        parts: [true, false],
+        camera: null,
+        fade: 'clear',
+      },
+    ],
+    train: {
+      event: 'train-essai',
+      place: 'essai-gare',
+      scene: 'scene-en-attente',
+      from: 612.5,
+      to: null,
+      while: 'essai.train.en-gare',
+    },
     departure: {
       to: 'essai-halte',
       since: 3,

@@ -249,7 +249,7 @@
     },
     {
       "do": "wait",
-      "seconds": 2
+      "seconds": 4
     },
     {
       "do": "train",

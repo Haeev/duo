@@ -180,6 +180,27 @@ describe('l’autorail crème (C05)', () => {
     expect(sceneNow(sim)).toMatchObject({ id: 'l-autorail-creme', roleA: 1 });
   });
 
+  it('le Contrôleur est remonté quand l’autorail repart', () => {
+    const sim = vigil(311.8);
+    both(sim, 'pn-s');
+    wait(sim, 1);
+    const anatole = (): string | undefined =>
+      sim.world.places[AUBRUNE]?.villagers.anatole?.life?.presence;
+    const beats = content.places[AUBRUNE]?.scenes['l-autorail-creme']?.beats ?? [];
+    const leave = beats.findIndex((b) => b.do === 'train' && b.move === 'leave');
+    playThrough(sim, 'l-autorail-creme', { until: leave - 1 });
+    expect(['here', 'arriving', 'leaving']).toContain(anatole());
+    // Il va au marchepied, au bord de la voie, et n'est plus là quand la rame s'ébranle.
+    let last = 0;
+    for (let i = 0; i < 150 && anatole() !== 'away'; i++) {
+      last = sim.world.places[AUBRUNE]?.villagers.anatole?.body.y ?? 0;
+      stepHeld(sim, []);
+      if (anatole() !== 'away') expect(onTrack(sim)).toBe('autorail-de-la-veillee:stopped');
+    }
+    expect(anatole()).toBe('away');
+    expect(last).toBeLessThan(100.3);
+  });
+
   it.each([311.8, 338])(
     'la rame est là jusqu’à ses derniers mots, même lus lentement (%d)',
     (at) => {

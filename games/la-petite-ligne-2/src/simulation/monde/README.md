@@ -48,7 +48,7 @@ Passages à niveau: là où une voie à ciel ouvert croise une case de route ou 
 
 La pose le long des rails (`trackOf`, `poseOnTrack`) et l'annonce d'un train sur une voie (`minutesToTrain`) servent aussi aux véhicules de voie des joueurs (`simulation/vehicules/`: la draisine cède toujours la voie).
 
-Rame appelée par une scène (`trains-appeles.ts`): un temps `train` fait entrer en gare la rame d'un événement à l'heure où la scène se joue; `common.story.train` ne garde que ses heures d'arrivée et de départ. La même rame au calendrier et appelée ne se montre qu'une fois (à quai l'emporte). `called: true` sur un événement: jamais au calendrier, seulement sur appel.
+Rame appelée par une scène (`trains-appeles.ts`): un temps `train` fait entrer en gare la rame d'un événement à l'heure où la scène se joue; `common.story.train` ne garde que ses heures d'arrivée et de départ. La même rame au calendrier et appelée ne se montre qu'une fois (à quai l'emporte). `called: true` sur un événement: jamais au calendrier, seulement sur appel. Un habitant qui repart quand une rame est à quai va au marchepied (`marchepied.ts`), pas au milieu du quai.
 
 Ajouter un train (aucun code):
 
