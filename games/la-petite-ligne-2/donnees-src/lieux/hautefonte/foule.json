@@ -340,23 +340,11 @@
         "bd-voyageurs",
         "bd-terminus",
         "terminus-buffet",
-        "lamp-terminus",
-        "lamp-s"
+        "porte-cite-e"
       ],
       "width": 8,
       "capacity": 24,
-      "sides": [
-        "both",
-        "both",
-        "left",
-        "right",
-        "right",
-        "right",
-        "right",
-        "right",
-        "right",
-        "both"
-      ],
+      "sides": ["both", "both", "left", "right", "right", "right", "right", "right", "both"],
       "kinds": ["presse", "voyageur", "livreur"],
       "stops": [
         {
@@ -369,9 +357,9 @@
       ],
       "ends": {
         "from": "Le hall (le porche de la gare): on sort du train, ou on va le prendre.",
-        "to": "Le bout sud de la Lampisterie: la Cité des cheminots."
+        "to": "La porte est de la Cité des cheminots, rue du Terminus: on y loge."
       },
-      "pourquoi": "Du train à la ville (plan.md 5.1): l'allée du porche, la rue des Voyageurs, le boulevard, trottoir ouest, et le retour vers la Cité par la rue du Terminus. Le passage piéton de l'arrêt n'est plus un flux: la rame à quai le barre huit minutes sur douze, et personne ne la traverse."
+      "pourquoi": "Du train à la ville (plan.md 5.1): l'allée du porche, la rue des Voyageurs, le boulevard, trottoir ouest, puis la rue du Terminus jusqu'à la porte de la Cité. Le passage piéton de l'arrêt n'est plus un flux: la rame à quai le barre huit minutes sur douze, et personne ne la traverse."
     },
     "horloge-boulevard": {
       "zone": "bureaux",
