@@ -5,6 +5,7 @@
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ChapterEndDef, QuestLineDef, StepEffect } from '../../donnees/schemas/quete';
+import type { CalendarEventDef, Season } from '../../donnees/schemas/temps';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { agreeFor } from '../dialogues/accords';
 import { doorstepOf } from '../habitants/planning';
@@ -46,6 +47,11 @@ export interface JournalEntry {
   readonly passed: number;
   readonly total: number;
   readonly tracked: boolean;
+  /**
+   * Suite d'une fête, un jour où la fête n'a pas lieu: ses étapes attendent la prochaine, `steps`
+   * dit seulement quand elle revient, et rien n'est à suivre d'ici là. Absent: suite ordinaire.
+   */
+  readonly resting?: true;
   /**
    * Histoire dont cette suite est un acte (`saga` des données), pour regrouper les suites au
    * carnet; absent: suite seule.
@@ -155,6 +161,44 @@ function checklistOf(
   }));
 }
 
+const SEASON_OF: Readonly<Record<Season, string>> = {
+  spring: 'du printemps',
+  summer: 'de l’été',
+  autumn: 'de l’automne',
+  winter: 'de l’hiver',
+};
+
+/** Texte d'une suite au repos; `{nom}`: le nom de la fête dans l'agenda. */
+const RESTING_TEXT =
+  '{nom}\u00a0: c’est fini pour cette fois. La suite reprend à la prochaine, le {jour} {saison}.';
+
+/**
+ * La fête qu'attend cette suite, un jour où elle n'a pas lieu; `null`: suite ordinaire, ou fête en
+ * cours. Lu dans les données: une suite qu'ouvre un événement daté (`requires`, `event_is`) ne se
+ * joue que ce jour-là, et ses habitants n'en parlent plus le lendemain.
+ */
+function restingFeast(
+  world: ReadonlyWorld,
+  content: Content,
+  line: QuestLineDef,
+  place: string,
+): CalendarEventDef | null {
+  for (const c of line.requires) {
+    if (c.type !== 'event_is' || c.when !== 'begun') continue;
+    if (evaluateStepAll({ world, content, actor: null }, [c])) continue;
+    const event = content.time.events[place]?.find((e) => c.events.includes(e.id));
+    if (event?.when.type === 'date') return event;
+  }
+  return null;
+}
+
+function restingText(event: CalendarEventDef): string {
+  if (event.when.type !== 'date') return event.name;
+  return RESTING_TEXT.replace('{nom}', event.name)
+    .replace('{jour}', String(event.when.day))
+    .replace('{saison}', SEASON_OF[event.when.season]);
+}
+
 /** Le carnet du joueur: suites ouvertes, la principale d'abord, les finies à la fin. */
 export function journal(
   world: ReadonlyWorld,
@@ -169,6 +213,7 @@ export function journal(
     const { line, place } = found;
     const passed = state.passed ?? [];
     const checklist = checklistOf(world, content, line, passed);
+    const feast = state.done ? null : restingFeast(world, content, line, place);
     out.push({
       quest,
       place,
@@ -178,14 +223,17 @@ export function journal(
       chapter: state.done ? null : (currentChapter(line, passed)?.title ?? null),
       steps: state.done
         ? []
-        : activeSteps(line, passed).map((s) => ({
-            id: s.id,
-            objective: objectiveText(world, content, player, s.objective, place),
-            together: s.together,
-          })),
+        : feast !== null
+          ? [{ id: state.step, objective: restingText(feast), together: false }]
+          : activeSteps(line, passed).map((s) => ({
+              id: s.id,
+              objective: objectiveText(world, content, player, s.objective, place),
+              together: s.together,
+            })),
       passed: passed.length,
       total: line.chapters.reduce((n, c) => n + c.steps.length, 0),
       tracked: tracked === quest,
+      ...(feast === null ? {} : { resting: true as const }),
       ...(line.saga === undefined ? {} : { saga: line.saga }),
       ...(checklist === null ? {} : { checklist }),
     });
@@ -193,6 +241,7 @@ export function journal(
   return out.sort(
     (a, b) =>
       Number(a.done) - Number(b.done) ||
+      Number(a.resting ?? false) - Number(b.resting ?? false) ||
       KIND_ORDER[a.kind] - KIND_ORDER[b.kind] ||
       a.quest.localeCompare(b.quest),
   );
@@ -251,6 +300,7 @@ export function glanceTarget(
   const found = findQuest(content, quest);
   if (state === undefined || state.done || found === null) return null;
   if (found.place !== world.common.place) return null;
+  if (restingFeast(world, content, found.line, found.place) !== null) return null;
   const place = content.places[found.place];
   if (place === undefined) return null;
   for (const step of activeSteps(found.line, state.passed ?? [])) {
@@ -342,6 +392,8 @@ export function decisionReminders(
     const found = findQuest(content, quest);
     const place = found === null ? undefined : content.places[found.place];
     if (found === null || place === undefined) continue;
+    // La fête est passée: l'habitant n'écoute plus ce choix avant la prochaine.
+    if (restingFeast(world, content, found.line, found.place) !== null) continue;
     for (const step of activeSteps(found.line, progress.passed ?? [])) {
       const decision = step.decision?.id;
       if (decision === undefined) continue;

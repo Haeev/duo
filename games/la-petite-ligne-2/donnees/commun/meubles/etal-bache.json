@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "etal-bache",
+  "name": "Étal bâché",
+  "model": "covered-barrow",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "La charrette des quatre-saisons fermée pour la nuit: elle remplace l'étal hors des heures d'ouverture, à la même place.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "etal"
+  }
+}

@@ -11,6 +11,6 @@
  "annotations": {
   "repere_ville": {"note": "un seul repère, celui du plan de la ville (docs/jeux/jeu-1/refonte/hautefonte/plan): x et y du lieu = x et y du plan, dehors de 512 x 512 m; la Gare, seule construite, occupe x 0 à 224, y 280 à 448 (8 m de plus au nord que le cadre du plan pour que le siège y tienne entier)", "dx": 0, "dy": 0}
  },
- "interieurs": ["brasserie", "siege", "siege-cinquieme"],
+ "interieurs": ["brasserie", "gare-dortoir", "siege", "siege-cinquieme"],
  "outils": {"documents": null, "controles": [], "dessins": null}
 }

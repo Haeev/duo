@@ -1,7 +1,7 @@
 // Mode déco refait (chantier 4.1), à deux joueurs dans la maison du garde d'Aubrune (salle
 // restaurée de la sauvegarde « aubrune-recette »): l'hôte sort une chaise de l'inventaire d'un clic,
 // la mène à la souris au milieu de la salle, la tourne à la molette et la pose d'un clic; l'invité
-// la voit. L'invité la saisit au clavier: elle est verrouillée chez l'hôte (« Zoé tient déjà ce
+// la voit. L'invité la saisit au clavier: elle est verrouillée chez l'hôte (« Noa tient déjà ce
 // meuble »), puis l'invité la lâche (Retour arrière) et elle revient à sa place. L'hôte la range
 // d'un clic droit: elle retourne dans l'inventaire de la maison, chez les deux.
 import { expect, test } from '@playwright/test';
@@ -136,7 +136,7 @@ test('mode déco à deux: poser, tourner, verrou, ranger', async ({ browser }) =
     await pointAt(host, SPOT.x - 0.5, SPOT.y, 0.4);
     await host.page.mouse.down({ button: 'right' });
     await host.page.mouse.up({ button: 'right' });
-    await expect.poll(() => bubble(host)).toContain('Zoé tient déjà ce meuble');
+    await expect.poll(() => bubble(host)).toContain('Noa tient déjà ce meuble');
     // L'invité la lâche: elle revient à sa place.
     await guest.press('Backspace');
     await until(

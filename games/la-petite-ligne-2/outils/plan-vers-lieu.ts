@@ -52,6 +52,7 @@ const PlanSchema = v.looseObject({
       verrou: Name,
       largeur: v.optional(Num),
       trottoir: v.optional(Num),
+      peint: v.optional(v.boolean()),
     }),
   ),
   /** Liaisons entre deux arrêts (tram): hors du graphe, lues par le seul contrôle d'accès. */
@@ -677,7 +678,9 @@ export function planToMap(
     if (!NOT_CROSSABLE.has(o.nature))
       grid.stampSegment([o.x, o.y], [o.x, o.y], o.r, (i) => (crossing[i] = 1));
   const rail = new Uint8Array(n);
-  for (const r of plan.rails) grid.stampPolyline(r.pts, RAIL_HALF_WIDTH, (i) => (rail[i] = 1));
+  // Une voie noyée (le tram) court dans le pavé: ni ballast ni changement de sol sous elle.
+  for (const r of plan.rails)
+    if (r.noyee !== true) grid.stampPolyline(r.pts, RAIL_HALF_WIDTH, (i) => (rail[i] = 1));
   // Chemin: code de terrain de la classe la plus large qui passe sur la case.
   const path = new Uint8Array(n);
   const pathWidth = new Float32Array(n);
@@ -692,6 +695,7 @@ export function planToMap(
   const surface = plan.aretes.filter((e) => !under(e.a) && !under(e.b));
   const sidewalk = new Uint8Array(n);
   for (const e of surface) {
+    if (e.peint === false) continue;
     const width = widthOf(e);
     if (e.trottoir !== undefined && e.trottoir > 0)
       grid.stampSegment(nodeAt(e.a), nodeAt(e.b), width / 2 + e.trottoir, (i) => (sidewalk[i] = 1));

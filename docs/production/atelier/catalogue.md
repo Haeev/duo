@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 315 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 333 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -98,6 +98,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `zinc-de-bar` | Zinc de bar | comptoir | 2 x 0,81 x 1,29 | 2 x 1 | - | 0 | 0 |
 | `zinc-de-bar-a-pompe` | Zinc à pompe | comptoir | 2 x 0,81 x 1,3 | 2 x 1 | - | 0 | 0 |
 | `zinc-de-caisse` | Zinc à caisse | comptoir | 0,99 x 0,81 x 1,3 | 1 x 1 | - | 0 | 0 |
+| `etal-bache` | Étal bâché | etal | 1,82 x 1,04 x 1,12 | 2 x 1 | - | 0 | 0 |
 | `etal-de-haches` | Râtelier de haches | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 2 | 0 |
 | `etal-de-haches-forgees` | Râtelier de haches forgées | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 0 | 0 |
 | `etal-de-soupe` | Marmite de soupe | etal | 0,69 x 0,66 x 0,87 | 1 x 1 | gather | 0 | 0 |
@@ -135,6 +136,17 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `patere` | Patère et manteaux | mural | 0,94 x 0,32 x 1,75 | 1 x 1 | - | 13 | 0 |
 | `pateres-de-salle` | Patères de salle | mural | 0,94 x 0,25 x 1,83 | 1 x 1 | - | 0 | 0 |
 | `pilastre-de-marbre` | Pilastre de marbre | mural | 0,62 x 0,18 x 3,6 | 1 x 1 | - | 0 | 0 |
+| `plaque-501` | Plaque du bureau 501 | mural | 0,62 x 0,03 x 1,9 | 1 x 1 | - | 0 | 0 |
+| `plaque-502` | Plaque du bureau 502 | mural | 0,62 x 0,03 x 1,9 | 1 x 1 | - | 0 | 0 |
+| `plaque-503` | Plaque du bureau 503 | mural | 0,62 x 0,03 x 1,9 | 1 x 1 | - | 0 | 0 |
+| `plaque-504` | Plaque du bureau 504 | mural | 0,62 x 0,03 x 1,9 | 1 x 1 | - | 0 | 0 |
+| `plaque-505` | Plaque du bureau 505 | mural | 0,62 x 0,03 x 1,9 | 1 x 1 | - | 0 | 0 |
+| `plaque-506` | Plaque du bureau 506 | mural | 0,62 x 0,03 x 1,9 | 1 x 1 | - | 0 | 0 |
+| `plaque-507` | Plaque du bureau 507 | mural | 0,62 x 0,03 x 1,9 | 1 x 1 | - | 0 | 0 |
+| `plaque-508` | Plaque du bureau 508 | mural | 0,62 x 0,03 x 1,9 | 1 x 1 | - | 0 | 0 |
+| `plaque-509` | Plaque du bureau 509 | mural | 0,62 x 0,03 x 1,9 | 1 x 1 | - | 0 | 0 |
+| `plaque-510` | Plaque du bureau 510 | mural | 0,62 x 0,03 x 1,9 | 1 x 1 | - | 0 | 0 |
+| `plaque-511` | Plaque du bureau 511 | mural | 0,62 x 0,03 x 1,9 | 1 x 1 | - | 0 | 0 |
 | `porte-bagages` | Porte-bagages | mural | 2,6 x 0,4 x 2,02 | 3 x 1 | - | 0 | 0 |
 | `porte-bagages-vide` | Porte-bagages | mural | 2,6 x 0,4 x 2,02 | 3 x 1 | - | 0 | 0 |
 | `reglement-du-siege` | Règlement affiché | mural | 0,62 x 0,06 x 1,94 | 1 x 1 | read | 0 | 0 |
@@ -199,6 +211,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tableau-du-personnel` | Tableau du personnel | panneau | 1,04 x 0,06 x 1,96 | 1 x 1 | read | 0 | 0 |
 | `trophee-tenues` | Mannequin de couture | panneau | 0,5 x 0,5 x 1,6 | 1 x 1 | - | 0 | 0 |
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
+| `arche-du-porche` | Arche du porche | structure | 8 x 0,9 x 6,66 | 8 x 1 | - | 0 | 0 |
 | `ascenseur-a-grille` | Ascenseur à grille | structure | 1,94 x 0,8 x 2,81 | 2 x 1 | - | 0 | 0 |
 | `bordure-de-carre` | Bordure de carré | structure | 1 x 0,07 x 0,18 | 1 x 1 | - | 23 | 0 |
 | `cloche` | Cloche | structure | 1 x 1 x 1,74 | 1 x 1 | - | 1 | 0 |
@@ -212,6 +225,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `paroi-a-fenetre` | Paroi à fenêtre | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `paroi-au-plan-de-ligne` | Paroi au plan de la ligne | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `paroi-de-voiture` | Paroi de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
+| `portail-du-tram` | Portail du tram | structure | 4 x 2,17 x 2,16 | 4 x 3 | - | 0 | 0 |
 | `porte` | Porte | structure | sans modèle | 1 x 1 | passage | 0 | 1 |
 | `porte-de-voiture` | Porte de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `poste-pneumatique` | Poste pneumatique | structure | 0,9 x 0,56 x 3,6 | 1 x 1 | read | 0 | 0 |
@@ -239,8 +253,10 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `epouvantail` | Épouvantail | exterieur | 0,99 x 0,42 x 1,7 | 1 x 1 | - | 1 | 0 |
 | `essieu-perdu` | Essieu de wagon | exterieur | 1,6 x 0,82 x 0,8 | 2 x 1 | - | 2 | 0 |
 | `etabli-de-depot` | Établi du dépôt | exterieur | 1,84 x 0,83 x 1,13 | 2 x 1 | - | 0 | 0 |
+| `etal-de-marche` | Étal de marché | exterieur | 2,92 x 1,8 x 2,42 | 3 x 2 | - | 0 | 0 |
 | `fiacre` | Fiacre | exterieur | 1,64 x 4,82 x 2,18 | 2 x 6 | - | 0 | 0 |
 | `fontaine-de-ville` | Fontaine | exterieur | 1,66 x 1,66 x 2,68 | 2 x 2 | relieve | 0 | 0 |
+| `fontaine-des-arcades` | Fontaine des Arcades | exterieur | 5,34 x 5,34 x 2,94 | 6 x 6 | - | 0 | 0 |
 | `guerite-du-cantonnier` | Guérite du cantonnier | exterieur | 2,95 x 1,94 x 2,57 | 3 x 2 | - | 1 | 0 |
 | `heurtoir` | Heurtoir | exterieur | 1,96 x 0,92 x 0,94 | 2 x 1 | - | 1 | 0 |
 | `lanterne-de-quai` | Lanterne de quai | exterieur | 0,53 x 0,96 x 3 | 1 x 1 | - | 3 | 0 |
@@ -253,6 +269,8 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `nichoir` | Nichoir | exterieur | 0,36 x 0,32 x 1,66 | 1 x 1 | - | 0 | 0 |
 | `obstacle-de-verrou` | Obstacle | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | passage | 37 | 0 |
 | `oratoire-de-la-source` | Oratoire de la source | exterieur | 1,24 x 0,98 x 1,98 | 2 x 1 | - | 1 | 0 |
+| `palissade-aux-affiches` | Palissade aux affiches | exterieur | 2 x 0,23 x 1,9 | 2 x 1 | - | 0 | 0 |
+| `palissade-de-chantier` | Palissade de chantier | exterieur | 2 x 0,23 x 1,9 | 2 x 1 | - | 0 | 0 |
 | `panneau-de-gare` | Panneau de gare | exterieur | 0,98 x 0,17 x 2,79 | 1 x 1 | - | 1 | 0 |
 | `pierre-levee` | La Pierre Levée | exterieur | 1,57 x 1,4 x 2,67 | 2 x 2 | - | 1 | 0 |
 | `pile-de-traverses` | Pile de traverses | exterieur | 2,73 x 1,21 x 0,61 | 3 x 2 | - | 0 | 0 |

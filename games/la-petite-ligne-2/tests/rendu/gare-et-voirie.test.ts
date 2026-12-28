@@ -241,7 +241,7 @@ describe('mobilier de ville', () => {
       const model = DECOR_MANIFEST.models[fiche.model];
       expect(model, fiche.id).toBeDefined();
       if (model === undefined) continue;
-      expect(model.file).toBe('ville-mobilier.glb');
+      expect(['ville-mobilier.glb', 'ville-places.glb']).toContain(model.file);
       expect(model.triangles).toBeLessThanOrEqual(BUDGETS[fiche.model] ?? 0);
       expect(model.size.w).toBeLessThanOrEqual(fiche.size.w + 0.1);
       expect(model.size.d).toBeLessThanOrEqual(fiche.size.h + 0.1);

@@ -381,13 +381,22 @@ function bedShape(source: BufferGeometry, from: number | undefined): BedShape {
  * Modules d'une tuile fusionnés en un maillage posé à l'origine du lieu. `geometryOf`: le modèle
  * livré (attributs du rendu encré compris); `heightAt`: le sol affiché; `field`: les natures.
  */
-export function trackBedGeometry(
+export function trackBedGeometry(...args: Parameters<typeof trackBedSteps>): BufferGeometry | null {
+  const work = trackBedSteps(...args);
+  for (;;) {
+    const step = work.next();
+    if (step.done === true) return step.value;
+  }
+}
+
+/** `trackBedGeometry` par étapes: la main est rendue après chaque module (budget par image). */
+export function* trackBedSteps(
   layout: TrackBedLayout,
   modules: readonly BedModule[],
   geometryOf: (model: string) => BufferGeometry | null,
   heightAt: (x: number, y: number) => number,
   field: GroundField,
-): BufferGeometry | null {
+): Generator<void, BufferGeometry | null> {
   const s = layout.settings;
   const over = new Set(s.over);
   const parts: BufferGeometry[] = [];
@@ -527,6 +536,7 @@ export function trackBedGeometry(
       ink.setY(i, size * 64 + track.piece);
     }
     parts.push(part);
+    yield;
   }
   if (parts.length === 0) return null;
   const merged = mergeGeometries(parts);

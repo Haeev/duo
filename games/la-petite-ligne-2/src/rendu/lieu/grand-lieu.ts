@@ -26,7 +26,7 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { tileGrid, tilesAround } from '../../donnees/carte';
+import { tileGrid } from '../../donnees/carte';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { DOORS, doorSills } from '../../donnees/seuils';
 import type { InkKit } from '../encre/index';
@@ -63,6 +63,7 @@ import {
   hearthLamp,
   hearthPoolLook,
   type LightSheet,
+  type TradingHouse,
 } from './eclairage';
 import { type Footprint, KeepOut } from './emprises';
 import { type LandmarkPose, landmarkPoses, layRuns, sortAvailable } from './files';
@@ -95,7 +96,7 @@ import {
 } from './tuile';
 import type { Spot } from './sorties';
 import type { Eye } from './tri-exemplaires';
-import { TileRing, tileDistance, tileRect } from './tuiles';
+import { TileRing, tileRect } from './tuiles';
 
 /** Compteurs du rendu par tuiles (construits, pas dessinés: la vue n'en montre qu'une partie). */
 export interface TileStats {
@@ -214,6 +215,16 @@ function landmarkProfile(mesh: Mesh, cell: number): HeightProfile {
   return heightProfile(world, mesh.geometry.index?.array ?? null, cell);
 }
 
+/** Vie d'un lieu, lue dans ses données, que son décor montre. */
+export interface PlaceLife {
+  /** Le lieu a une foule d'ambiance (`foule.json`). */
+  readonly crowd: boolean;
+  /** Immeubles où un commerce est tenu (`tradingHouses`). */
+  readonly houses: ReadonlyMap<string, TradingHouse>;
+}
+
+const QUIET: PlaceLife = { crowd: false, houses: new Map() };
+
 const NO_LIGHTS: PlaceLights = { lamps: [], windows: [] };
 const DARK: BuildingLight = { ground: 0, upper: 0 };
 /** Clé d'un houppier en fondu: `tuile * CROWN_KEY + index` (moins de CROWN_KEY arbres par tuile). */
@@ -274,11 +285,12 @@ export class TiledPlace {
   private readonly pending = new Map<number, Generator<void, TileView>>();
   private queue: number[] = [];
   /**
-   * Amorce: une boîte instanciée de taille nulle, en scène pendant `prepare`. Le programme des
-   * volumes instanciés du dehors (décor, semis) se compile ainsi pendant le trajet ou au chargement
-   * dans une pièce, et non d'un bloc au premier pas dehors. Elle ne couvre aucun point.
+   * Amorces: une boîte de taille nulle par famille de matériau que le dehors ajoute (volumes
+   * instanciés, façades peintes, foule), en scène pendant `prepare`. Leur programme se compile
+   * ainsi pendant le trajet ou au chargement dans une pièce, une famille par image, et non au
+   * premier pas dehors. Elles ne couvrent aucun point.
    */
-  private readonly primer: InstancedMesh;
+  private readonly primers = new Group();
   /** Tuiles construites d'avance (`prepare`), cachées jusqu'à la prochaine image dehors. */
   private readonly prepared = new Set<number>();
   /** Ce qui a fini d'être préparé (`prepare`): rien à recalculer tant que rien n'a changé. */
@@ -348,6 +360,8 @@ export class TiledPlace {
     modelledFences = false,
     /** Ce que le rendu montre de la végétation semée (par défaut celui du jeu). */
     look: HarvestLookSettings = HARVEST_LOOK,
+    /** Ce que la vie du lieu change à ses bâtiments (rendu encré). */
+    private readonly life: PlaceLife = QUIET,
   ) {
     this.ink = ink;
     this.delivered = delivered;
@@ -357,7 +371,6 @@ export class TiledPlace {
     this.field = placeGroundField(map, settings);
     // Le relief est une affaire du rendu encré: l'ancien rendu garde son sol plan.
     this.relief = ink === null ? null : createRelief(this.field, map);
-    this.ring = new TileRing(map, settings.ring);
     const t = this.tracker;
     const standard = (roughness: number): MeshStandardMaterial =>
       new MeshStandardMaterial({ vertexColors: true, roughness });
@@ -408,7 +421,7 @@ export class TiledPlace {
               this.relief.edges.rows,
             ),
           );
-    const buildings = buildingsByTile(map, settings);
+    const buildings = buildingsByTile(map, settings, life.houses);
     // Sol en relief: une plateforme (le quai, et le quai de ville déclaré, monté à sa hauteur par
     // le relief) est faite de dalles et de bordures, plus d'une boîte.
     if (this.relief !== null)
@@ -417,6 +430,20 @@ export class TiledPlace {
           tile,
           list.filter((shape) => shape.doorSide !== null && shape.landmark !== 'quai'),
         );
+    // Tout ce qui se dresse sur ses tuiles, modèles livrés compris; un quai est du relief.
+    this.ring = new TileRing(
+      map,
+      settings.ring,
+      new Map(
+        [...buildings].map(([tile, list]) => [
+          tile,
+          list.map(({ rect, wallHeight, roof }) => ({
+            ...rect,
+            height: wallHeight + (roof?.ridge ?? 0),
+          })),
+        ]),
+      ),
+    );
     const models = new Map<number, ModeledBuilding[]>();
     const sheets = delivered === null ? null : gameLightSheets(delivered.place);
     if (ink !== null && delivered !== null)
@@ -563,7 +590,7 @@ export class TiledPlace {
         // Façades peintes (ADR 0027): un programme et un atlas de plus, seulement si le lieu a
         // des immeubles de ville.
         ...(ink !== null && Object.values(map.buildings ?? {}).some((b) => b.form !== undefined)
-          ? { facade: t.track(ink.facadeMaterial(placeSigns(map))) }
+          ? { facade: t.track(ink.facadeMaterial(placeSigns(map, life.houses))) }
           : {}),
       },
       shapes: {
@@ -586,17 +613,31 @@ export class TiledPlace {
             }),
       },
     };
-    this.primer = new InstancedMesh(this.kit.shapes.box, this.kit.materials.instanced, 1);
-    this.primer.name = 'amorce';
-    this.primer.setMatrixAt(0, new Matrix4().makeScale(0, 0, 0));
-    this.primer.setColorAt(0, new Color('#ffffff'));
-    this.primer.frustumCulled = false;
-    this.primer.castShadow = true;
-    this.primer.receiveShadow = true;
-    this.primer.visible = false;
-    this.root.add(this.primer);
+    this.primers.name = 'amorces';
+    this.primers.visible = false;
+    this.root.add(this.primers);
+    this.addPrimer(this.kit.materials.instanced, 'instances', true);
+    const { facade } = this.kit.materials;
+    if (facade !== undefined) this.addPrimer(facade, 'facades', false);
+    if (ink !== null && life.crowd)
+      this.addPrimer(t.track(ink.material({ variant: 'crowd' })), 'foule', true, false);
     this.far = this.buildFar();
     this.buildLandmarks();
+  }
+
+  /** Une amorce: les mêmes attributs d'instance que ce qu'elle annonce, donc le même programme. */
+  private addPrimer(material: Material, name: string, instanced: boolean, tinted = true): void {
+    const { box } = this.kit.shapes;
+    const mesh = instanced ? new InstancedMesh(box, material, 1) : new Mesh(box, material);
+    if (mesh instanceof InstancedMesh) {
+      mesh.setMatrixAt(0, new Matrix4().makeScale(0, 0, 0));
+      if (tinted) mesh.setColorAt(0, new Color('#ffffff'));
+    } else mesh.scale.setScalar(0);
+    mesh.name = `amorce-${name}`;
+    mesh.frustumCulled = false;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    this.primers.add(mesh);
   }
 
   /** Surface de l'eau: ondulation par la normale, calculée dans le nuanceur (aucun coût au processeur). */
@@ -1138,14 +1179,19 @@ export class TiledPlace {
     return entry === undefined ? 1 : this.occlusion.opacity(entry.wall);
   }
 
-  /** Part éclairée du rez-de-chaussée d'un bâtiment (lanterne de sa porte); inconnu: 1. */
   /** Part d'allumage des appliques de la pièce `room` (0: éteintes), portée par leurs globes. */
   lightRoomWalls(room: string, share: number): void {
     const view = this.roomViews.get(room);
     if (view !== undefined) view.inner.y = share;
   }
 
-  buildingShare(id: string): number {
+  /**
+   * Part éclairée du rez-de-chaussée d'un bâtiment (lanterne de sa porte) à cette minute: un
+   * commerce tenu en ville suit les heures de sa fiche, comme ses vitrines; inconnu: 1.
+   */
+  buildingShare(id: string, minutes: number): number {
+    const house = this.life.houses.get(id);
+    if (house !== undefined) return minutes >= house.from && minutes < house.to ? 1 : 0;
     return this.lit.get(id)?.inner.y ?? 1;
   }
 
@@ -1184,18 +1230,19 @@ export class TiledPlace {
   /**
    * Construit d'avance, dans la limite de temps par image, les tuiles autour de `spots` (le quai
    * d'arrivée pendant le trajet, les sorties de la pièce où l'on est): la première image dehors
-   * n'a plus à les construire d'un bloc. Rien n'en est montré avant `update`.
+   * n'a plus à les construire d'un bloc. Rien n'en est montré avant `update`. Vrai si cette image
+   * y a passé du temps: l'appelant garde alors ses autres travaux pour la suivante.
    */
-  prepare(spots: readonly Spot[], viewRadius: number): void {
-    this.primer.visible = true;
+  prepare(spots: readonly Spot[], viewRadius: number): boolean {
+    this.primers.visible = true;
     const ready = this.readyFor;
     if (this.queue.length === 0 && ready?.spots === spots && ready.viewRadius === viewRadius)
-      return;
+      return false;
     this.readyFor = { spots, viewRadius };
     const near = (tile: number): number =>
-      Math.min(...spots.map(({ x, y }) => tileDistance(this.map, tile, x, y)));
+      Math.min(...spots.map(({ x, y }) => this.ring.distance(tile, x, y)));
     const reach = viewRadius + this.settings.ring.loadMargin;
-    const wanted = new Set(spots.flatMap(({ x, y }) => tilesAround(this.map, x, y, reach)));
+    const wanted = new Set(spots.flatMap(({ x, y }) => [...this.ring.around(x, y, reach)]));
     for (const tile of this.prepared)
       if (!wanted.has(tile)) {
         this.prepared.delete(tile);
@@ -1207,9 +1254,10 @@ export class TiledPlace {
       this.pending.set(tile, buildTile(this.kit, tile));
       this.queue.push(tile);
     }
-    if (this.queue.length === 0) return;
+    if (this.queue.length === 0) return false;
     this.queue.sort((a, b) => near(a) - near(b));
     this.build(() => false);
+    return true;
   }
 
   /** Retour dehors: ce qui a été préparé et sert se montre, le reste est rendu. */
@@ -1235,7 +1283,7 @@ export class TiledPlace {
     subjects: readonly Vec3[],
     toCamera: Vec3,
   ): void {
-    this.primer.visible = false;
+    this.primers.visible = false;
     this.readyFor = null;
     const change = this.ring.update(x, y, viewRadius);
     for (const tile of change.unload) this.unload(tile);
@@ -1250,12 +1298,11 @@ export class TiledPlace {
       this.queue.push(tile);
     }
     if (this.queue.length > 1)
-      this.queue.sort((a, b) => tileDistance(this.map, a, x, y) - tileDistance(this.map, b, x, y));
-    this.build((tile) => tileDistance(this.map, tile, x, y) <= viewRadius);
+      this.queue.sort((a, b) => this.ring.distance(a, x, y) - this.ring.distance(b, x, y));
+    this.build((tile) => this.ring.distance(tile, x, y) <= viewRadius);
     if (this.farDirty) this.regroupFar();
     for (const [tile, view] of this.views) {
-      const cast =
-        tileDistance(this.map, tile, x, y) <= viewRadius + this.settings.ring.shadowMargin;
+      const cast = this.ring.distance(tile, x, y) <= viewRadius + this.settings.ring.shadowMargin;
       if (this.shadowed.get(tile) !== cast) {
         this.shadowed.set(tile, cast);
         view.setShadows(cast);
@@ -1564,7 +1611,7 @@ export class TiledPlace {
   }
 
   dispose(): void {
-    this.primer.dispose();
+    for (const mesh of this.primers.children) if (mesh instanceof InstancedMesh) mesh.dispose();
     for (const fade of this.landmarkFades.values()) fade.dispose();
     this.landmarkFades.clear();
     for (const tile of [...this.views.keys()]) this.unload(tile);

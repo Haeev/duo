@@ -403,7 +403,15 @@ describe("vie quotidienne des habitants d'Aubrune", () => {
   it("aucun dialogue du quotidien ne passe devant une étape d'histoire", () => {
     const p = place();
     const byId = new Map(p.dialogues.map((d) => [d.id, d]));
-    const steps = new Set(typed(p.quests, 'talked').map((c) => String(c.dialogue)));
+    // Attendus par une étape (`talked`), ou qui offrent la décision à deux d'une étape: les votes
+    // des fêtes se franchissent par la seule décision (audit du 28 décembre 2026, C01).
+    const decided = new Set(typed(p.quests, 'decision_is').map((c) => String(c.decision)));
+    const steps = new Set([
+      ...typed(p.quests, 'talked').map((c) => String(c.dialogue)),
+      ...p.dialogues
+        .filter((d) => typed(d.nodes, 'choose').some((e) => decided.has(String(e.decision))))
+        .map((d) => d.id),
+    ]);
     expect(steps.size).toBeGreaterThanOrEqual(80);
     for (const id of steps) {
       const d = byId.get(id);
