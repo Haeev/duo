@@ -64,8 +64,8 @@ describe('tuiles construites d’avance', () => {
     expect(shownTiles()).toHaveLength(after.length);
   });
 
-  it('met en scène de quoi compiler le programme du dehors, le temps de la préparation', () => {
-    const primer = aubrune.place.root.getObjectByName('amorce');
+  it('met en scène de quoi compiler les programmes du dehors, le temps de la préparation', () => {
+    const primer = aubrune.place.root.getObjectByName('amorces');
     leave();
     expect(primer?.visible).toBe(false);
     aubrune.place.prepare([QUAY], RADIUS);

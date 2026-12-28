@@ -92,8 +92,10 @@ export async function buildPlace(
     });
   // Encre réduite au nécessaire: les tuiles ne lisent que ses matériaux (compte des triangles).
   const ink = {
-    material: () => new MeshStandardMaterial(),
-    facadeMaterial: () => new MeshStandardMaterial(),
+    // Le nom dit le programme (`InkVariant`) que la vraie encre donnerait.
+    material: (options: { variant?: string } = {}) =>
+      new MeshStandardMaterial({ name: options.variant ?? 'volume' }),
+    facadeMaterial: () => new MeshStandardMaterial({ name: 'facade' }),
     backdrop: new MeshStandardMaterial(),
   } as unknown as InkKit;
   const tiled = new TiledPlace(
@@ -105,6 +107,8 @@ export async function buildPlace(
     obstacles,
     { geometryOf: (model) => models.geometryOf(model) },
     fences.length > 0,
+    undefined,
+    { crowd: place.crowd !== null },
   );
   return { place: tiled, models };
 }
