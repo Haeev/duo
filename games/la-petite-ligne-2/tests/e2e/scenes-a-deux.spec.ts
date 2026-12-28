@@ -318,3 +318,31 @@ for (const name of ['wagon', 'semaphore', 'maison'])
     expect(duo.errors).toEqual([]);
     await duo.close();
   });
+
+// Le lot des écrans illisible chez l'invité, à la première lecture (AT01): la partie ne s'arrête
+// pas, on réessaie, et la réplique s'affiche.
+test('écrans illisibles une fois chez l’invité: la scène reprend', async ({ browser }) => {
+  const duo = await startDuo(browser, 'illisible', { save: 'scene-coulee' });
+  let refused = 0;
+  await duo.guest.page.route('**/ecrans-*.js', async (route) => {
+    refused += 1;
+    if (refused === 1) await route.abort('failed');
+    else await route.continue();
+  });
+  for (const p of [0, 1]) await goTo(duo, p, 'mado-enclume');
+  await duo.until(duo.host, 'la coulée', (w) => w.common.story?.scene?.id === 'la-coulee', 60_000);
+  await expect
+    .poll(
+      () =>
+        Promise.all(
+          duo.guest.page
+            .frames()
+            .map((f) => f.locator('.scene-line:not([hidden]), .scene-card').count()),
+        ).then((n) => n.reduce((a, b) => a + b, 0)),
+      { timeout: 60_000 },
+    )
+    .toBeGreaterThan(0);
+  expect(refused, 'relu après l’échec').toBeGreaterThan(1);
+  expect((await duo.guest.world())?.common.story?.scene?.id).toBe('la-coulee');
+  await duo.close();
+});

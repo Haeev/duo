@@ -99,6 +99,14 @@ describe('gestes à deux de l’histoire principale', () => {
     expect(playThrough(sim, id)).toBe(true);
   });
 
+  it('le final ne compte pas les minutes: la scène dure, l’horloge du jeu avance (AR24)', () => {
+    const said = (scenes['l-autorail-creme']?.beats ?? []).flatMap((b) =>
+      b.do === 'say' ? [b.text] : [],
+    );
+    expect(said.join(' ')).toMatch(/Trente ans de retard/);
+    expect(said.join(' ')).not.toMatch(/(quatre|cinq|six|\d+) minutes/i);
+  });
+
   it('les leviers: la cabine choisit deux fois puis retient, dehors on regarde et on porte le nid', () => {
     const own = (role: 'a' | 'b'): string[] =>
       (scenes['les-leviers']?.beats ?? []).flatMap((b) =>
