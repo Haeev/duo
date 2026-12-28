@@ -38,9 +38,9 @@ Triangles: estimation, par comparaison avec les modèles livrés (clôture: 50, 
 
 | Modèle | Taille (m) | Exemplaires | Triangles l'un | Remarque |
 |---|---|---|---|---|
-| wagon oublié | 7 x 2,6 x 3,4 | 1 | 900 | partir du fourgon livré (`luggage-van`): lierre, porte ouverte, craie |
-| dalle des Lacombe | 2 x 2,6 x 1,2 | 1 | 300 | cinq noms, place nue, dahlias |
-| stèle (3 formes) | 1 x 2 x 1,1 | 16 | 100 | |
+| wagon oublié | 6,5 x 2,8 x 3,3 | 1 | 1 074 (mesuré) | fabriqué: `forgotten-wagon` |
+| dalle des Lacombe | 2 x 2,6 x 0,8 | 1 | 250 (mesuré) | fabriquée: LACOMBE se lit, les cinq prénoms sont des blocs |
+| tombe (3 formes) | 0,85 x 1,9 x 1,1 | 16 | 72 à 88 (mesuré) | fabriquées, une par une: les appels tiennent |
 | guérite | 2,6 x 2,2 x 2,8 | 1 | 600 | porte ouverte, étagère garnie |
 | signal carré | 1 x 1 x 4,5 | 1 | 200 | damier rouge et blanc rouillé |
 | poteau télégraphique | 0,3 x 1,2 x 6 | 5 | 120 | bouts de fil compris |
@@ -57,7 +57,7 @@ Triangles: estimation, par comparaison avec les modèles livrés (clôture: 50, 
 
 **Face aux budgets.** Par vue: 350 000 triangles et 200 appels, toutes passes comprises (`src/rendu/encre/reglages.ts`).
 - Triangles: un écran ajoute au plus 3 000 triangles environ (le cimetière: 17 tombes), soit 1 % du budget. La voie du poste est déjà au-dessus du budget (612 563 au point tw3 à la vue par défaut, constat C70, lot J): le wagon y ajoute 900, sans changer l'ordre de grandeur, mais il ne règle rien.
-- Appels: le point chargé est le cimetière, 20 objets, donc une quarantaine d'appels avec l'ombre. À mesurer là en premier; si besoin, livrer les stèles par rang de quatre (4 modèles posés au lieu de 16).
+- Appels, mesurés dans l'Atelier, vue de 28 m: cimetière complet 53 puis 93, wagon 47 puis 49, pour 200. Les stèles se posent donc une par une.
 - Poids: 16 modèles et le lot de la galerie, 0,3 à 0,5 Mo estimés, à contrôler avec `tests/poids-paquet.test.ts`.
 - Pixels: rien de transparent ni d'éclairé en plus dehors. Les trois lampes du tunnel sont dans une pièce seule.
 

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "wagon-oublie",
+  "name": "Wagon oublié",
+  "model": "forgotten-wagon",
+  "size": {
+    "w": 7,
+    "h": 3
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "gare",
+  "pourquoi": "Le wagon de service laissé sur la voie de garage: la cachette de Jeanne, quarante et un bâtons à la craie. Sa porte s'ouvre vers la ligne, d'où l'on arrive.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

@@ -31,6 +31,7 @@ import numpy as np
 from amenagements import _modele, _table, barre, boite, colonne, glace_reflet, orientees, prisme
 from formes import Atelier, at, entre, penche, ton
 from decor_bourg import DECOR_BOURG
+from ligne_oubliee import LIGNE_OUBLIEE
 from decors_revue2 import DECORS_REVUE2
 from decors_revue2b import DECORS_REVUE2B
 from decors_revue3 import DECORS_REVUE3
@@ -255,7 +256,7 @@ def _poteau_quai(s, ctx):
 
 def _croix_saint_andre(s, ctx):
     """Croix de Saint-André d'un passage à niveau non gardé (2,75 m): poteau de bois blanchi sur
-    son dé de pierre, deux planches de 1,30 m croisées à 2,20 m, blanches à bouts rouges, au-dessus
+    son dé de pierre, deux planches de 1,14 m croisées à 2,20 m, blanches à bouts rouges, au-dessus
     des têtes. Les bouts rouges et le croisement se lisent des deux côtés de la route. Un X vu de
     face (+z): la croix se tourne vers qui arrive par la route."""
     blanc, rouge, fer = ctx.un("creme"), ctx.un("feu_rouge"), ctx.un("fer")
@@ -263,7 +264,7 @@ def _croix_saint_andre(s, ctx):
     boite(s, -0.055, 0.055, 0.141, 2.75, -0.055, 0.055, "bois", ctx.un("peint_creme"), tremble=0.002)
     # Pied goudronné: le bois qui touche la pierre mouillée.
     boite(s, -0.062, 0.062, 0.141, 0.42, -0.062, 0.062, "bois", fer, tremble=0.0)
-    y, demi, bout = 2.2, 0.65, 0.24
+    y, demi, bout = 2.2, 0.57, 0.21
     # Une planche devant le poteau, l'autre derrière: elles ne se traversent pas.
     for angle, z in ((math.radians(38), 0.0725), (-math.radians(38), -0.0725)):
         with s.groupe(at(0, y, z, 0, 0, angle)):
@@ -1574,6 +1575,8 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
         _meules(s, ctx)
     elif sorte in DECOR_BOURG:
         DECOR_BOURG[sorte](s, ctx)
+    elif sorte in LIGNE_OUBLIEE:
+        LIGNE_OUBLIEE[sorte](s, ctx)
     elif sorte in DECORS_REVUE2:
         notice.update(DECORS_REVUE2[sorte](s, ctx))
     elif sorte in DECORS_REVUE2B:
