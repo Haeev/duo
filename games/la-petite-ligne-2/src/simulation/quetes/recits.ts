@@ -86,6 +86,21 @@ function heardBy(
   return [by(0), by(1)];
 }
 
+/**
+ * À qui le récit a été dit. Une livraison ouverte par les deux: l'un a pu n'entendre que la
+ * demande, et le moteur ne retient pas qui a remis l'objet. On ne l'attribue alors à personne.
+ */
+function toldTo(
+  world: ReadonlyWorld,
+  place: string,
+  step: QuestStepDef,
+  dialogue: DialogueDef,
+): readonly [boolean, boolean] {
+  const heard = heardBy(world, place, dialogue);
+  const delivery = step.done.some((c) => c.type === 'deliver' && c.villager === dialogue.villager);
+  return delivery && heard[0] && heard[1] ? [false, false] : heard;
+}
+
 function stepTalks(
   world: ReadonlyWorld,
   place: PlaceContent,
@@ -137,7 +152,7 @@ export function toldStories(world: ReadonlyWorld, content: Content, quest: strin
         kind: 'talk',
         id: d.id,
         title: place.villagers.find((v) => v.id === d.villager)?.name ?? d.villager,
-        heard: heardBy(world, found.place, d),
+        heard: toldTo(world, found.place, step, d),
       });
     for (const s of stepScenes(world, place, step))
       add({ ...at, kind: 'scene', id: s.id, title: s.title, heard: [true, true] });
@@ -215,6 +230,19 @@ function dialogueLines(
   const { nodes } = dialogue;
   const say = (text: string): string => agreeFor(world, player, text);
 
+  /** Faits que la conversation écrit (le panier du jour déjà pris, par exemple). */
+  const written = new Set(
+    Object.values(nodes)
+      .flatMap((n) =>
+        n.kind === 'effects'
+          ? n.effects
+          : n.kind === 'choice'
+            ? n.options.flatMap((o) => o.effects)
+            : [],
+      )
+      .flatMap((e) => (e.type === 'remember' || e.type === 'bump' ? [e.key] : [])),
+  );
+
   /** Nœuds atteints depuis `from`, le plus proche d'abord. */
   function reached(from: string | null): readonly string[] {
     const seen = from === null ? [] : [from];
@@ -243,6 +271,8 @@ function dialogueLines(
     if (c.type === 'all') return c.conditions.every(held);
     if (c.type === 'any') return c.conditions.some(held);
     if (c.type === 'item_in_bag') return at.delivered.has(c.item);
+    // Un fait que cette conversation écrit elle-même n'était pas encore là quand elle s'est dite.
+    if ('key' in c && written.has(c.key)) return false;
     if (c.type !== 'decision_is') return now(c);
     const option = decided(c.decision);
     if (c.state === 'split') return false;

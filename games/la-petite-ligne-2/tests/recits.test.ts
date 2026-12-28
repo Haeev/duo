@@ -177,6 +177,34 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     }
   });
 
+  it('le panier de Margot se relit tel qu’il a été donné, le jour même comme le lendemain', () => {
+    const sim = afterStory(content, []);
+    remember(contextOf(sim), 'entendu.aubrune.margot-panier.j0', 1, 0);
+    const read = (): string => {
+      const story = toldStories(sim.world, content, 'le-concours-de-la-soupe').find(
+        (s) => s.id === 'margot-panier',
+      );
+      if (story === undefined) throw new Error('récit absent');
+      return texts(toldLines(sim.world, content, 1, story)).join(' ');
+    };
+    remember(contextOf(sim), 'aubrune.concours.panier.j0', true, 0);
+    const today = read();
+    expect(today).toContain('Le panier du concours');
+    expect(today).not.toContain('Un second panier');
+    sim.world.common.day += 1;
+    expect(read()).toBe(today);
+  });
+
+  it('livraison ouverte par les deux: le récit ne prétend pas que chacun a tout entendu', () => {
+    const sim = afterStory(content, []);
+    for (const p of [0, 1] as const)
+      remember(contextOf(sim), `entendu.aubrune.marthe-oeuf.j${String(p)}`, 1, p);
+    const story = toldStories(sim.world, content, 'la-minute-d-ecart').find(
+      (s) => s.id === 'marthe-oeuf',
+    );
+    expect(story?.heard).toEqual([false, false]);
+  });
+
   it('au retour d’une fête, le vote relu est celui de la première année', () => {
     const sim = afterStory(content, []);
     for (const [quest, dialogue] of [

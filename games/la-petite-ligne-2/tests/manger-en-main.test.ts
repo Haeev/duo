@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { eatPrompt } from '../src/interface/manger';
 import { refusalText, TEXTS } from '../src/interface/textes';
 import { aimOf } from '../src/simulation/briques/visee';
+import { eatRefusal } from '../src/simulation/besoins/manger';
+import { RULES } from '../src/simulation/regles/reglages';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { gameContent, newSim } from './aides';
 import { act, wait } from './aides-l3';
@@ -153,6 +155,38 @@ describe('C59: manger le ventre plein ne détruit plus le plat', () => {
       for (const boost of [me.staminaMods.capacity, me.staminaMods.recovery])
         if (boost !== null) boost.until = sim.world.tick + 30;
       expect(eats(), item).toBe(true);
+    }
+  });
+
+  it('les seuils viennent des réglages: les changer change le refus', () => {
+    const eating = RULES.needs.eating as {
+      fullFrom: number;
+      staminaGap: number;
+      renewBelow: number;
+    };
+    const saved = { ...eating };
+    try {
+      const sim = holding('omelette', 60);
+      const me = sim.world.players[0];
+      const refused = (): string | null => eatRefusal(sim, 0, 'omelette');
+      me.stamina = 1;
+      expect(refused()).toBeNull();
+      act(sim, 0, { type: 'act' });
+      me.needs.hunger = 60;
+      me.stamina = 2;
+      expect(refused()).toBeNull();
+      eating.fullFrom = 50;
+      expect(refused()).toBe('not-hungry');
+      eating.renewBelow = 1;
+      expect(refused()).toBeNull();
+      const bread = (): string | null => eatRefusal(sim, 0, 'pain');
+      me.staminaMods.capacity = null;
+      me.stamina = 0.9;
+      expect(bread()).toBeNull();
+      eating.staminaGap = 0.2;
+      expect(bread()).toBe('not-hungry');
+    } finally {
+      Object.assign(eating, saved);
     }
   });
 
