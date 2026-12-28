@@ -4,9 +4,16 @@
  */
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
-import type { BeatDef, Focus, GestureDef, GestureRun, Role } from '../../donnees/schemas/scene';
+import type {
+  BeatDef,
+  Focus,
+  GestureDef,
+  GestureRun,
+  Role,
+  SceneRun,
+} from '../../donnees/schemas/scene';
 import { SIM_DT } from '../noyau/constantes';
-import type { ReadonlyWorld } from '../../etat/monde';
+import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import { agreeFor } from '../dialogues/accords';
 import { audienceOf, playerOfRole } from './roles';
 
@@ -41,6 +48,8 @@ export type SceneBeatView =
       }[];
       /** Les gestes doivent réussir ensemble, à ce délai près (s); `null`: chacun à son tour. */
       readonly together: number | null;
+      /** Ce que ce joueur voit après une mauvaise option (`choose`), `null`: rien. */
+      readonly note: string | null;
     }
   | { readonly kind: 'other' };
 
@@ -72,6 +81,7 @@ function gestureView(
   run: GestureRun | undefined,
 ): { type: GestureDef['type']; progress: number; down: boolean } | null {
   if (gesture === undefined) return null;
+  if (gesture.type === 'choose') return { type: 'choose', progress: 0, down: false };
   const since = run?.since ?? null;
   const down = run?.down ?? false;
   if (since === null) return { type: gesture.type, progress: 0, down };
@@ -79,6 +89,23 @@ function gestureView(
   const elapsed = (world.tick - since) * SIM_DT;
   const progress = gesture.seconds <= 0 ? 1 : Math.min(1, elapsed / gesture.seconds);
   return { type: gesture.type, progress, down };
+}
+
+/** Ce que la dernière option choisie montre à ce rôle. */
+function noteOf(
+  run: DeepReadonly<SceneRun>,
+  beat: Extract<BeatDef, { do: 'await' }>,
+  role: Role | null,
+  agree: (text: string) => string,
+): string | null {
+  if (role === null) return null;
+  for (const [i, { gesture }] of beat.parts.entries()) {
+    const tried = run.gestures?.[i === 0 ? 0 : 1].tried;
+    if (gesture?.type !== 'choose' || tried === undefined || tried === gesture.answer) continue;
+    const says = gesture.options[tried]?.says;
+    if (says !== undefined) return agree(says[role]);
+  }
+  return null;
 }
 
 export function sceneView(
@@ -119,6 +146,7 @@ export function sceneView(
           : [],
       ),
       together: beat.together ?? null,
+      note: noteOf(run, beat, role, (text) => agreeFor(world, player, text)),
     };
   }
   const wanted = run.camera !== null && run.camera.until > world.tick ? run.camera : null;

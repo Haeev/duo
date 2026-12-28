@@ -13,7 +13,6 @@ import {
   aubruneContent,
   both,
   playThrough,
-  pointOf,
   quietAubrune,
   sceneNow,
   stepHeld,
@@ -96,7 +95,7 @@ describe('lieu des gestes de scène', () => {
     const row = sceneCardModel(sim.world, content, 0)?.rows.find((r) => r.who === 'me');
     expect(row?.gesture).toMatchObject({ progress: 0, down: false });
     const target = row?.gesture?.target;
-    const door = pointOf(sim, 'porte-maison');
+    const door = place.map.doors?.['porte-maison-maison-rdc'] ?? { x: 0, y: 0 };
     expect(target).toBeDefined();
     expect(Math.hypot((target?.x ?? 0) - door.x, (target?.y ?? 0) - door.y)).toBeLessThan(2);
     expect(target?.distance).toBeLessThan(8);

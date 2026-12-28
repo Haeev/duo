@@ -9,7 +9,7 @@ import type { GameAction } from '../actions';
 import type { CameraInput } from '../rendu/camera';
 import type { GameView } from '../session';
 import type { StepInput } from '../simulation/noyau/entrees';
-import { gestureTakesKey } from '../simulation/scenes/attente';
+import { choiceTakesKeys, gestureTakesKey } from '../simulation/scenes/attente';
 import { riddenBy } from '../simulation/vehicules/places';
 import { INPUT_TUNING, type InputTuning } from './reglages';
 
@@ -143,8 +143,16 @@ export function createControls(options: ControlsOptions): Controls {
           gestureTakesKey({ world, content: view.content }, local);
         if (act && !taken)
           view.send(world === null ? { type: 'act' } : { type: 'act', tick: world.tick });
+        // Un choix de scène prend les touches 1 à 4, le temps de choisir.
+        const choosing =
+          world !== null &&
+          local !== null &&
+          picked.some(Boolean) &&
+          choiceTakesKeys({ world, content: view.content }, local);
         picked.forEach((pressed, slot) => {
-          if (pressed) view.send({ type: 'select_slot', slot });
+          if (!pressed) return;
+          if (!choosing) view.send({ type: 'select_slot', slot });
+          else if (slot < 4) view.send({ type: 'scene_choose', option: slot });
         });
         if (next && me !== null && me.toolbar.length > 0)
           view.send({ type: 'select_slot', slot: ((me.selected ?? -1) + 1) % me.toolbar.length });

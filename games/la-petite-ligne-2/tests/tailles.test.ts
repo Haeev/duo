@@ -40,7 +40,8 @@ function worstStory(): StoryState {
       ...run('la-repetition-de-la-fanfare'),
       readAt: tick,
       gestures: [
-        { down: true, since: tick, offSince: tick },
+        // Un choix raté d'un côté, un geste tenu de l'autre: la paire la plus longue.
+        { down: false, since: null, tried: 3 },
         { down: true, since: tick, offSince: tick },
       ],
     },

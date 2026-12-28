@@ -79,6 +79,31 @@
       ],
       "together": 0.5,
     },
+    // Choix (« choose »): un rôle choisit avec les touches 1 à 4, l'autre voit l'effet. "answer": le
+    // rang de la bonne option (0 pour la première). Chaque mauvaise option raconte à chacun ce qu'il
+    // en voit ("says") et ne coûte rien. Sans "together". Pour que les joueurs se parlent, donne à un
+    // rôle ce qui manque à l'autre (l'ordre à l'un, les étiquettes à l'autre), par des répliques "to".
+    {
+      "do": "await",
+      "parts": [
+        {
+          "role": "a",
+          "hint": "Quel fil d'abord ? Demande à ta moitié.",
+          "done": [],
+          "gesture": {
+            "type": "choose",
+            "options": [
+              {
+                "label": "Le fil rouge",
+                "says": { "a": "Il ne se passe rien.", "b": "Une poule traverse le quai." },
+              },
+              { "label": "Le fil bleu" },
+            ],
+            "answer": 1,
+          },
+        },
+      ],
+    },
     // Un train entre en gare pour la scène: la rame d'un événement du lieu qui a un `train`.
     //   { "do": "train", "move": "arrive", "event": "train-du-samedi" }   elle approche, la scène continue
     //   { "do": "train", "move": "wait" }                                 attend qu'elle soit arrêtée

@@ -68,20 +68,35 @@ describe('gestes à deux de l’histoire principale', () => {
     for (const part of parts.parts)
       for (const c of part.done)
         if (c.type === 'reach') moveTo(sim, roleOf(run, part.role), c.point);
-    // L'un tient seul: rien. L'autre s'y met: la scène avance.
-    for (let i = 0; i < 120; i++) stepHeld(sim, [run.roleA]);
-    expect(sceneNow(sim)?.beat).toBe(beat);
+    // Chacun tient seul, tour à tour: rien.
+    const alone = (player: PlayerIndex): void => {
+      for (let i = 0; i < 120; i++) stepHeld(sim, i % 40 < 34 ? [player] : []);
+      for (let i = 0; i < 20; i++) stepHeld(sim, []);
+      expect(sceneNow(sim)?.beat, `joueur ${String(player)} seul`).toBe(beat);
+    };
+    alone(0);
+    alone(1);
+    // Postes échangés: quand ils diffèrent, les deux gestes au mauvais endroit ne valent rien.
+    const spots = parts.parts.map((p) => p.done.find((c) => c.type === 'reach')?.point ?? '');
+    if (spots[0] !== spots[1]) {
+      const at = sim.world.players.map((p) => ({ x: p.body.x, y: p.body.y }));
+      Object.assign(sim.world.players[0].body, at[1]);
+      Object.assign(sim.world.players[1].body, at[0]);
+      for (let i = 0; i < 120; i++) stepHeld(sim, [0, 1]);
+      expect(sceneNow(sim)?.beat, 'postes échangés').toBe(beat);
+    }
+    // Chacun à sa place, ensemble: la scène avance.
     expect(playThrough(sim, id)).toBe(true);
   });
 
-  it('les leviers: la cabine tire les deux leviers, dehors on regarde et on porte le nid', () => {
+  it('les leviers: la cabine choisit deux fois puis retient, dehors on regarde et on porte le nid', () => {
     const own = (role: 'a' | 'b'): string[] =>
       (scenes['les-leviers']?.beats ?? []).flatMap((b) =>
         b.do === 'await'
           ? b.parts.flatMap((p) => (p.role === role && p.gesture ? [p.gesture.type] : []))
           : [],
       );
-    expect(own('a')).toEqual(['press', 'hold', 'hold']);
+    expect(own('a')).toEqual(['choose', 'choose', 'hold']);
     expect(own('b')).toEqual(['press']);
   });
 
@@ -109,6 +124,7 @@ describe('geste tenu par l’invité à travers le réseau', () => {
     const at = (): Sim => {
       const sim = begin('la-trappe', 'hd');
       playThrough(sim, 'la-trappe', { until: gestureBeat('la-trappe') });
+      both(sim, 'maison-lit-g');
       return sim;
     };
     const jittery = at();
@@ -153,6 +169,7 @@ describe('touche d’action pendant un geste de scène', () => {
   it('fait le geste demandé, sans ouvrir la conversation d’en face', () => {
     const sim = begin('la-trappe', 'hd');
     playThrough(sim, 'la-trappe', { until: gestureBeat('la-trappe') });
+    both(sim, 'maison-lit-g');
     for (const p of [0, 1] as const) expect(press(sim, p)).toEqual([]);
   });
 

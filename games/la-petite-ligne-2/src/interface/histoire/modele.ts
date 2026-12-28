@@ -68,6 +68,8 @@ export interface GestureModel {
     readonly radius: number;
     readonly distance: number;
   } | null;
+  /** `choose`: les options, dans l'ordre des touches 1 à 4; vide chez l'autre joueur, et ailleurs. */
+  readonly options: readonly string[];
 }
 
 export interface SceneRowModel {
@@ -95,6 +97,8 @@ export interface SceneCardModel {
   readonly ensemble: boolean;
   /** Toutes les consignes sont faites. */
   readonly allDone: boolean;
+  /** Ce que ce joueur vient de voir après une mauvaise option, `null`: rien. */
+  readonly note: string | null;
 }
 
 /** Où une consigne envoie son joueur. */
@@ -172,8 +176,10 @@ function rowsFor(
         type: hint.gesture.type,
         progress: hint.gesture.progress,
         down: hint.gesture.down,
-        seconds: def !== null && def.type !== 'press' ? def.seconds : null,
+        seconds: def?.type === 'hold' || def?.type === 'stand' ? def.seconds : null,
         target,
+        options:
+          def?.type === 'choose' && who === 'me' ? def.options.map((option) => option.label) : [],
       };
     }
     const active = gesture !== null && (gesture.down || gesture.progress > 0);
@@ -219,6 +225,7 @@ export function sceneCardModel(
       together !== null &&
       gestures.length >= 2 &&
       gestures.every((row) => row.done || row.gesture?.down === true),
+    note: view.beat.note,
     allDone: rows.length > 0 && rows.every((row) => row.done),
   };
 }

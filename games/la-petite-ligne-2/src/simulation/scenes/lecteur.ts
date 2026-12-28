@@ -30,6 +30,7 @@ import { STORY } from '../quetes/reglages';
 import type { Spot } from '../voyage/arrivee';
 import {
   canYield,
+  choicePart,
   inWindow,
   missedItsHour,
   notePresence,
@@ -400,6 +401,7 @@ function followGesture(
     { down: false, since: null },
   ];
   const g = run.gestures[part === 0 ? 0 : 1];
+  if (gesture.type === 'choose') return g.tried === gesture.answer;
   const tick = sim.world.tick;
   const emit = (state: 'start' | 'stop' | 'expired'): void => {
     sim.touch('common');
@@ -616,6 +618,31 @@ export function stepScenes(sim: SimContext, hooks: StoryHooks, checkNow: boolean
     }
   }
   if ((sim.world.common.story?.scene ?? null) !== null) runBeats(sim, hooks);
+}
+
+/** Intention « j'ai choisi cette option » d'un joueur: la bonne finit sa partie, une autre se note. */
+export function sceneChoose(
+  sim: SimContext,
+  player: PlayerIndex,
+  option: number,
+  hooks: StoryHooks,
+): void {
+  const run = sim.world.common.story?.scene ?? null;
+  const beat = run === null ? undefined : sceneDef(sim, run)?.beats[run.beat];
+  if (run === null || beat?.do !== 'await') return;
+  const part = choicePart({ world: sim.world, content: sim.content }, run, beat, player);
+  if (part === null || option >= part.gesture.options.length) return;
+  run.gestures ??= [
+    { down: false, since: null },
+    { down: false, since: null },
+  ];
+  run.gestures[part.index === 0 ? 0 : 1].tried = option;
+  sim.touch('common');
+  if (option !== part.gesture.answer) {
+    const { id: scene } = run;
+    sim.emit({ type: 'scene_gesture', scene, part: part.index, player, state: 'wrong' });
+  }
+  runBeats(sim, hooks);
 }
 
 /** Intention « réplique lue » d'un joueur. */

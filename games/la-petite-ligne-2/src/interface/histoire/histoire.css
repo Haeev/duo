@@ -340,6 +340,29 @@
 .lpl-ui .scene-card[data-state='ensemble'] .scene-row--other .scene-row__what {
   color: var(--ink);
 }
+.lpl-ui .scene-choices {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lpl-ui .scene-choices[hidden],
+.lpl-ui .scene-card__note[hidden] {
+  display: none;
+}
+.lpl-ui .scene-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lpl-ui .scene-choice__label {
+  font-weight: 700;
+}
+.lpl-ui .scene-card__note {
+  margin: 0;
+  font-style: italic;
+}
 .lpl-ui .scene-card__msg {
   margin: 0;
   padding: 0.125rem 0.625rem;

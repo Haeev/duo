@@ -13,7 +13,7 @@ import { idleInput } from '../src/simulation/noyau/entrees';
 import { createSim, step, type Sim } from '../src/simulation/noyau/pas';
 import { remember } from '../src/simulation/regles/memoire';
 import { MEMBERS, newSim } from './aides';
-import { contentWith, contextOf, wait } from './aides-l3';
+import { act, contentWith, contextOf, wait } from './aides-l3';
 
 type Json = Record<string, unknown>;
 
@@ -125,6 +125,17 @@ export function roleOf(run: SceneRun, role: 'a' | 'b' | 'any'): PlayerIndex {
   return role === 'b' ? (run.roleA === 0 ? 1 : 0) : run.roleA;
 }
 
+/** Choisit la bonne option de l'attente en cours, si elle en demande une (deux joueurs qui se parlent). */
+export function chooseRight(sim: Sim): void {
+  const run = sceneNow(sim);
+  const beat =
+    run === null ? undefined : sim.content.places[run.place]?.scenes[run.id]?.beats[run.beat];
+  if (run === null || beat?.do !== 'await') return;
+  for (const part of beat.parts)
+    if (part.gesture?.type === 'choose')
+      act(sim, roleOf(run, part.role), { type: 'scene_choose', option: part.gesture.answer });
+}
+
 /**
  * Joue la scène en cours jusqu'au bout, `lineSeconds` par réplique. `visit` est appelé à l'entrée
  * de chaque temps. Rend `true` si elle a été vue jusqu'à sa fin.
@@ -169,6 +180,8 @@ export function playThrough(
       });
     }
     inBeat += 1;
+    if (inBeat === 15) chooseRight(sim);
+    if (sceneNow(sim)?.beat !== beat) continue;
     stepHeld(sim, held, inBeat * SIM_DT > (options.lineSeconds ?? 0.3));
   }
   throw new Error(`la scène ${id} ne finit pas (temps ${String(beat)})`);
@@ -232,6 +245,7 @@ export function doGestures(sim: Sim): void {
   const holders: PlayerIndex[] = [];
   const pressers: PlayerIndex[] = [];
   let seconds = 0;
+  chooseRight(sim);
   for (const part of beat.parts) {
     if (part.gesture?.type === 'press') pressers.push(roleOf(run, part.role));
     if (part.gesture?.type !== 'hold') continue;

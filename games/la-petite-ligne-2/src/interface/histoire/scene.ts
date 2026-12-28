@@ -71,11 +71,16 @@ export function createSceneOverlay(options: SceneOverlayOptions): SceneOverlay {
     ]),
     togetherText,
   ]);
+  /** Options d'un choix (`choose`), chacune avec sa touche; ce qu'une erreur montre à ce joueur. */
+  const choices = el('ol', { class: 'scene-choices' });
+  const note = el('p', { class: 'scene-card__note', role: 'status', 'aria-live': 'polite' });
   const message = el('p', { class: 'scene-card__msg', role: 'status', 'aria-live': 'polite' });
   const card = el('section', { class: 'scene-card', 'aria-label': T.label }, [
     role,
     hint,
     rows,
+    choices,
+    note,
     together,
     message,
   ]);
@@ -115,7 +120,7 @@ export function createSceneOverlay(options: SceneOverlayOptions): SceneOverlay {
         ? el('span', { class: 'pastille' })
         : null;
     const gauge =
-      gesture === null
+      gesture === null || gesture.type === 'choose'
         ? null
         : el('span', {
             class: 'gauge',
@@ -155,6 +160,16 @@ export function createSceneOverlay(options: SceneOverlayOptions): SceneOverlay {
     role.hidden = m.roleName === null;
     setText(hint, mineRow?.gesture === null || mineRow === undefined ? '' : mineRow.text);
     hint.hidden = mineRow?.gesture === null || mineRow === undefined;
+    const offered = mineRow?.gesture?.options ?? [];
+    choices.replaceChildren(
+      ...offered.map((label, i) =>
+        el('li', { class: 'scene-choice' }, [
+          el('span', { class: 'key', text: keyLabel(`Digit${String(i + 1)}`) }),
+          el('span', { class: 'scene-choice__label', text: label }),
+        ]),
+      ),
+    );
+    choices.hidden = offered.length === 0;
     setText(togetherText, fill(T.togetherWait, { nom: other?.name ?? '' }));
     together.hidden = m.together === null || !m.hasGesture;
   }
@@ -162,7 +177,8 @@ export function createSceneOverlay(options: SceneOverlayOptions): SceneOverlay {
   function verbFor(row: SceneRowModel, state: RowState, node: RowNodes): void {
     const gesture = row.gesture;
     let text: string;
-    if (row.who === 'other' || gesture === null) text = row.text;
+    if (gesture?.type === 'choose') text = row.who === 'other' ? T.verb.choosing : T.verb.choose;
+    else if (row.who === 'other' || gesture === null) text = row.text;
     else if (gesture.type === 'hold')
       text = state === 'idle' ? T.verb.hold : state === 'active' ? T.verb.holding : T.done;
     else if (gesture.type === 'press') text = state === 'idle' ? T.verb.press : T.verb.pressed;
@@ -216,6 +232,8 @@ export function createSceneOverlay(options: SceneOverlayOptions): SceneOverlay {
         ensemble ? T.togetherNow : fill(T.togetherWait, { nom: other?.name ?? '' }),
       );
     }
+    note.hidden = m.note === null;
+    setText(note, m.note ?? '');
     const showMessage = now < messageUntil && !ensemble;
     message.hidden = !showMessage;
     if (!showMessage && message.textContent !== '') message.textContent = '';

@@ -27,6 +27,8 @@ export const HISTOIRE_TEXTS = {
       pressed: 'Appuyé',
       stand: 'Va sur le point marqué',
       standing: 'Reste là',
+      choose: 'Choisis avec les touches',
+      choosing: 'Choisit',
     },
     away: 'à {n} m',
     state: { idle: 'Pas encore', active: 'En cours', done: 'Fait' },

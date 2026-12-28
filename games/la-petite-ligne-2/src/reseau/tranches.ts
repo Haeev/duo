@@ -1,6 +1,6 @@
 /** Passage de l'état aux messages de tranche, et retour. Pur: testé sans réseau. */
 import type { Content } from '../donnees/charger';
-import type { SceneRun, StoryState } from '../donnees/schemas/scene';
+import type { GestureRun, SceneRun, StoryState } from '../donnees/schemas/scene';
 import type { CommonState } from '../etat/commun';
 import { slowOf } from '../etat/joueur';
 import { slowOfPlace } from '../etat/lieu';
@@ -25,14 +25,11 @@ function sceneForGuest(run: SceneRun): SceneRun {
   const { gestures, ...shown } = run;
   delete shown.readAt;
   if (gestures === undefined) return shown;
-  const [a, b] = gestures;
-  return {
-    ...shown,
-    gestures: [
-      { down: a.down, since: a.since },
-      { down: b.down, since: b.since },
-    ],
-  };
+  const seen = (g: GestureRun): GestureRun =>
+    g.tried === undefined
+      ? { down: g.down, since: g.since }
+      : { down: g.down, since: g.since, tried: g.tried };
+  return { ...shown, gestures: [seen(gestures[0]), seen(gestures[1])] };
 }
 
 /**

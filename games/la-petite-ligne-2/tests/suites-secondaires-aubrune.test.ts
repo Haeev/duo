@@ -188,7 +188,7 @@ function playScene(sim: Sim, id: string): void {
         const who: PlayerIndex = part.role === 'b' ? (run.roleA === 0 ? 1 : 0) : run.roleA;
         for (const c of part.done) if (c.type === 'reach') moveTo(sim, who, c.point);
         if (part.gesture?.type === 'press') pressers.push(who);
-        else if (part.gesture !== undefined) {
+        else if (part.gesture !== undefined && part.gesture.type !== 'choose') {
           if (part.gesture.type === 'stand') moveTo(sim, who, part.gesture.point);
           else holders.push(who);
           seconds = Math.max(seconds, part.gesture.seconds);

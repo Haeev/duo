@@ -52,6 +52,25 @@ export const GestureSchema = v.variant('type', [
     radius: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.5), v.maxValue(10))),
     seconds: Seconds,
   }),
+  /**
+   * `choose`: choisir parmi `options` (touches 1 à 4). Seul le joueur du rôle les lit; `answer`
+   * est le rang de la bonne. Une autre ne coûte rien: `says` raconte à chaque rôle ce qu'il en
+   * voit, et c'est en se le disant que les deux joueurs trouvent.
+   */
+  v.strictObject({
+    type: v.literal('choose'),
+    options: v.pipe(
+      v.array(
+        v.strictObject({
+          label: LabelSchema,
+          says: v.exactOptional(v.strictObject({ a: TextSchema, b: TextSchema })),
+        }),
+      ),
+      v.minLength(2),
+      v.maxLength(4),
+    ),
+    answer: v.pipe(IntSchema, v.minValue(0), v.maxValue(3)),
+  }),
 ]);
 export type GestureDef = v.InferOutput<typeof GestureSchema>;
 
@@ -61,6 +80,8 @@ export const GestureRunSchema = v.strictObject({
   since: v.nullable(TickSchema),
   /** Pas où la touche s'est lue relâchée pour la première fois; absent: tenue, ou geste arrêté. */
   offSince: v.exactOptional(TickSchema),
+  /** `choose`: rang de la dernière option choisie; absent: aucune encore. */
+  tried: v.exactOptional(v.pipe(IntSchema, v.minValue(0), v.maxValue(3))),
 });
 export type GestureRun = v.InferOutput<typeof GestureRunSchema>;
 

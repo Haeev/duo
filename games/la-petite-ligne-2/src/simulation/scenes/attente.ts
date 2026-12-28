@@ -5,7 +5,7 @@
  * place est libre, ou dès qu'un joueur arrive à son rendez-vous. Lectures pures: `lecteur.ts`
  * seul écrit l'état.
  */
-import type { BeatDef, SceneDef, SceneRun } from '../../donnees/schemas/scene';
+import type { BeatDef, GestureDef, SceneDef, SceneRun } from '../../donnees/schemas/scene';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { Look as BrickLook } from '../briques/types';
 import { evaluateStepAll } from '../quetes/conditions';
@@ -171,6 +171,30 @@ export function returningScene(
     last ??= i;
   }
   return current === null ? last : null;
+}
+
+type Choice = Extract<GestureDef, { type: 'choose' }>;
+
+/** Le choix que cette attente demande à ce joueur, s'il est à son poste; `null`: aucun. */
+export function choicePart(
+  look: Place,
+  run: RoleHolder,
+  beat: AwaitBeat,
+  player: PlayerIndex,
+): { readonly index: number; readonly gesture: Choice } | null {
+  for (const [index, part] of beat.parts.entries()) {
+    if (part.gesture?.type !== 'choose' || playerOfRole(run, part.role) !== player) continue;
+    if (isThere(look, run, part) !== false) return { index, gesture: part.gesture };
+  }
+  return null;
+}
+
+/** Les touches 1 à 4 de ce joueur servent-elles à un choix de la scène, et non à sa barre ? */
+export function choiceTakesKeys(look: Place, player: PlayerIndex): boolean {
+  const run = look.world.common.story?.scene ?? null;
+  if (run === null) return false;
+  const beat = look.content.places[run.place]?.scenes[run.id]?.beats[run.beat];
+  return beat?.do === 'await' && choicePart(look, run, beat, player) !== null;
 }
 
 /**
