@@ -6,8 +6,10 @@
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
+import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import type { StepLine } from '../etape-franchie';
+import { UI_TUNING } from '../reglages';
 import type { TabDeps } from './onglet';
 import type { StoryReader } from './recits';
 import type * as Recits from './recits-lot';
@@ -57,13 +59,14 @@ export const storyLot = createStoryLot();
 export function createStoryReaderOnDemand(
   deps: TabDeps,
   content: Content,
+  send: (intent: Intent) => void,
   lot: StoryLot = storyLot,
 ): StoryReader {
   let reader: StoryReader | null = null;
   const ready = (): StoryReader | null => {
     if (reader !== null) return reader;
     lot.load();
-    return (reader = lot.get()?.createStoryReader(deps, content) ?? null);
+    return (reader = lot.get()?.createStoryReader(deps, content, send) ?? null);
   };
   return {
     isOpen: () => reader?.isOpen() ?? false,
@@ -83,33 +86,83 @@ export function createStoryReaderOnDemand(
   };
 }
 
+/** Une ligne prête pour la file du HUD: son texte s'écrit quand elle paraît (`Hud.queueNotice`). */
+export interface ReadyLine {
+  readonly text: () => string;
+  readonly extraMs: () => number;
+}
+
 export interface StepLines {
   onEvent(event: StepDone): void;
-  /** Une image: la ligne à montrer maintenant, `null`: aucune. */
-  frame(world: ReadonlyWorld, me: PlayerIndex): StepLine | null;
+  /** Une image: la ligne à mettre dans la file maintenant, `null`: aucune. */
+  frame(world: ReadonlyWorld, me: PlayerIndex): ReadyLine | null;
 }
 
 /**
  * Lignes « Étape franchie » en attente. Chez l'invité, l'événement arrive avant la progression qui
  * porte l'étape et qui a entendu quoi: la ligne attend cet état, et le lot qui sait l'écrire.
+ *
+ * Le HUD n'en a jamais plus d'une d'avance: c'est en paraissant qu'elle s'écrit, d'après l'état du
+ * moment (rien « à relire » qui l'ait déjà été), qu'elle dit au carnet quel récit D ouvrira, et
+ * qu'elle résume les autres s'il y en a trop, ou si elles attendent depuis longtemps.
  */
-export function createStepLines(content: Content, lot: StoryLot = storyLot): StepLines {
+export function createStepLines(
+  content: Content,
+  lot: StoryLot = storyLot,
+  now: () => number = () => performance.now(),
+): StepLines {
   const waiting: StepDone[] = [];
+  let ready: { readonly event: StepDone; readonly at: number }[] = [];
+  let given = false;
+  let last: { readonly world: ReadonlyWorld; readonly me: PlayerIndex } | null = null;
+
+  function next(lines: Lot): ReadyLine {
+    let taken: readonly StepDone[] | null = null;
+    const write = (): StepLine | null => {
+      if (last === null) return null;
+      const { world, me } = last;
+      if (taken === null) {
+        const { maxLines, staleMs } = UI_TUNING.stepLine;
+        const old = now() - (ready[0]?.at ?? now()) > staleMs;
+        const all = ready.length > maxLines || old;
+        taken = (all ? ready : ready.slice(0, 1)).map((r) => r.event);
+        ready = ready.slice(taken.length);
+        given = false;
+      }
+      return lines.stepsLine(
+        taken.flatMap((event) => lines.stepLine(world, content, me, event) ?? []),
+      );
+    };
+    return {
+      text() {
+        const line = write();
+        if (line !== null && line.story !== null) lines.announceStory(line.story);
+        return line?.text ?? '';
+      },
+      extraMs: () => write()?.extraMs ?? 0,
+    };
+  }
+
   return {
     onEvent(event) {
       waiting.push(event);
     },
     frame(world, me) {
-      const { stepLine } = lot.get() ?? {};
-      if (stepLine === undefined) {
+      last = { world, me };
+      const lines = lot.get();
+      if (lines === null) {
         lot.load();
         return null;
       }
-      const at = waiting.findIndex(
-        (e) => world.progress.quests[e.quest]?.passed?.includes(e.step) === true,
-      );
-      const [event] = at < 0 ? [] : waiting.splice(at, 1);
-      return event === undefined ? null : stepLine(world, content, me, event);
+      for (const event of waiting.splice(0)) {
+        if (world.progress.quests[event.quest]?.passed?.includes(event.step) !== true)
+          waiting.push(event);
+        else if (lines.stepLine(world, content, me, event) !== null)
+          ready.push({ event, at: now() });
+      }
+      if (given || ready.length === 0) return null;
+      given = true;
+      return next(lines);
     },
   };
 }

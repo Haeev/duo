@@ -7,6 +7,7 @@
  */
 import { Box3, BufferAttribute, BufferGeometry, DynamicDrawUsage, Vector3 } from 'three';
 import { FUSED_TURN } from '../encre/matiere';
+import { boundsSteps, drain } from './etapes';
 import type { FusedPiece } from './tri-exemplaires';
 
 const TAU = Math.PI * 2;
@@ -115,6 +116,11 @@ export class FusedBuilder {
   }
 
   build(): BufferGeometry {
+    return drain(this.steps());
+  }
+
+  /** La géométrie finie, par étapes (`etapes.ts`). */
+  *steps(): Generator<void, BufferGeometry> {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(this.positions, 3));
     geometry.setAttribute('normal', new BufferAttribute(this.normals, 3));
@@ -123,8 +129,9 @@ export class FusedBuilder {
     geometry.setAttribute('aPose', new BufferAttribute(this.poses, 4));
     geometry.setAttribute('aPoseScale', this.flags);
     geometry.setIndex(new BufferAttribute(this.faces, 1));
-    geometry.computeBoundingBox();
-    geometry.computeBoundingSphere();
+    const box = new Box3();
+    for (const piece of this.pieces) box.union(piece.box);
+    yield* boundsSteps(geometry, box);
     return geometry;
   }
 }

@@ -9,6 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
+import { bouchesParGroupe } from './lieu/bouches.ts';
 
 // ---- Le plan (format `plan-de-lieu`, version 1, composé par `outils/lieu/composer.ts`) ----
 
@@ -66,6 +67,26 @@ const PlanSchema = v.looseObject({
       ),
     ),
   ),
+  /** Les pièces: seul compte ici ce qui les relie au dehors et entre elles. */
+  interieurs: v.optional(
+    v.array(
+      v.looseObject({
+        id: v.string(),
+        batiment: v.optional(v.nullable(v.string())),
+        porte: v.optional(v.unknown()),
+        escaliers: v.optional(v.array(v.looseObject({ vers: v.string() }))),
+        passages: v.optional(
+          v.array(
+            v.looseObject({
+              id: v.string(),
+              dehors: v.looseObject({ x: Num, y: Num, regard: v.number() }),
+              verrou: v.optional(v.string()),
+            }),
+          ),
+        ),
+      }),
+    ),
+  ),
   verrous: v.record(
     v.string(),
     v.looseObject({
@@ -100,7 +121,12 @@ const PlanSchema = v.looseObject({
       noeud: v.string(),
       interieur: Name,
       /** Immeuble de ville: la forme posée par le composeur (`ville`), validée par la carte du jeu. */
-      gabarit: v.optional(v.looseObject({ ville: v.optional(v.looseObject({})) })),
+      gabarit: v.optional(
+        v.looseObject({
+          facade_porte: v.optional(v.string()),
+          ville: v.optional(v.looseObject({})),
+        }),
+      ),
       /** États du modèle, condition déjà résolue par le composeur (`when`). */
       etats: v.optional(v.array(v.looseObject({ etat: v.string(), when: v.array(v.unknown()) }))),
       fumee: v.optional(
@@ -428,7 +454,9 @@ function lockSites(
 ): LockSite[] {
   const lock = plan.verrous[id];
   if (lock === undefined) return [];
-  const edges = plan.aretes.filter((e) => e.verrou === id);
+  // L'obstacle se dresse au dehors: l'arête d'un passage porte le même verrou, mais c'est sa porte qui ferme.
+  const under = (n: string): boolean => plan.noeuds[n]?.dans !== undefined;
+  const edges = plan.aretes.filter((e) => e.verrou === id && !under(e.a) && !under(e.b));
   const sites: LockSite[] = [];
   // Le pied posé sur une arête peut avoir son modèle et son emprise (`pieds` du verrou).
   const piedOf = (e: { a: string; b: string }): number =>
@@ -641,6 +669,8 @@ export interface Report {
   readonly blockedEdges: string[];
   /** Nœuds du premier acte hors d'atteinte depuis le quai, verrous fermés: le début du jeu serait coupé. */
   readonly firstActCut: string[];
+  /** Passages d'une pièce sans bâtiment qui ne s'ouvrent pas sur un sol atteint: des phrases. */
+  readonly badPassages: readonly string[];
 }
 
 export function planToMap(
@@ -879,6 +909,10 @@ export function planToMap(
     const [bx, by] = nodeAt(l.b);
     return { a: cellOf(ax, ay), b: cellOf(bx, by), locked: l.verrou !== null };
   });
+  // Bouches d'un même groupe de pièces: en atteindre une mène aux autres, par la galerie.
+  const galleries = bouchesParGroupe(plan.interieurs ?? [], plan.batiments).map((mouths) =>
+    mouths.map((m) => ({ cell: cellOf(m.x, m.y), locked: m.verrou !== null })),
+  );
   const flood = (start: number, closed: boolean): Uint8Array => {
     const seen = new Uint8Array(n);
     fill(seen, start, closed);
@@ -891,6 +925,15 @@ export function planToMap(
         if (solidAt(other) || (closed && inLock[other] === 1)) continue;
         fill(seen, other, closed);
         grown = true;
+      }
+      for (const mouths of galleries) {
+        const usable = mouths.filter((m) => !(closed && m.locked));
+        if (!usable.some((m) => seen[m.cell] === 1)) continue;
+        for (const { cell } of usable) {
+          if (seen[cell] === 1 || solidAt(cell) || (closed && inLock[cell] === 1)) continue;
+          fill(seen, cell, closed);
+          grown = true;
+        }
       }
     }
     return seen;
@@ -934,6 +977,25 @@ export function planToMap(
         inside += length / (steps + 1);
     if (inside >= 0.5) blockedEdges.push(`${e.a} - ${e.b} (${inside.toFixed(1)} m dans le plein)`);
   }
+
+  // Un passage s'ouvre sur du sol: sa case, et celle où l'on fait son premier pas dehors.
+  const AHEAD = [
+    [0, 1],
+    [1, 0],
+    [0, -1],
+    [-1, 0],
+  ] as const;
+  const badPassages: string[] = [];
+  for (const it of plan.interieurs ?? [])
+    for (const p of it.passages ?? []) {
+      const [dx, dy] = AHEAD[p.dehors.regard] ?? [0, 0];
+      const at = `interieurs/${it.id}.json: le passage « ${p.id} »`;
+      const cells = [cellOf(p.dehors.x, p.dehors.y), cellOf(p.dehors.x + dx, p.dehors.y + dy)];
+      if (cells.some((i) => i < 0 || i >= W * H || solidAt(i)))
+        badPassages.push(`${at} sort sur une case pleine, ou face à une case pleine`);
+      else if (cells.some((i) => open[i] !== 1))
+        badPassages.push(`${at} sort là où l'on ne va pas depuis le quai, verrous ouverts`);
+    }
 
   const runs = encode(ground);
   const nodes = Object.fromEntries(
@@ -1035,6 +1097,7 @@ export function planToMap(
       blockedNodes,
       blockedEdges,
       firstActCut,
+      badPassages,
     },
   };
 }

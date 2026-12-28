@@ -46,7 +46,8 @@ import { handleEscape } from './menu-jeu/echap';
 import { createRunHint } from './astuce-course';
 import { createDecisionBanner } from './rappel-decision';
 import { createAgendaHud } from './annonce';
-import { fitScale, promptModel } from './modeles';
+import { findProp } from '../simulation/noyau/obstacles';
+import { fitScale, formatClock, promptModel } from './modeles';
 import { createArchiveScreenOnDemand } from './rapprochements/a-la-demande';
 import { createServiceScreenOnDemand } from './service/a-la-demande';
 import type { SkittlesInput, SkittlesOverlay } from './quilles/index';
@@ -558,6 +559,26 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           }),
         );
         break;
+      case 'alarm_set': {
+        const world = view.world();
+        const here = world?.common.place ?? '';
+        const map = view.content.places[here];
+        const state = world?.places[here];
+        const bed = map && state ? findProp(map, state, event.target) : null;
+        const says = view.content.props[bed?.type ?? '']?.bricks.find(
+          (b) => b.brick === 'alarm',
+        )?.says;
+        if (says !== undefined)
+          hud.notice(
+            now,
+            'lit',
+            fill(event.on ? says.set : says.off, {
+              nom: nameOf(event.player),
+              heure: formatClock(event.minutes),
+            }),
+          );
+        break;
+      }
       case 'item_given':
         if (event.to === me)
           hud.notice(
@@ -594,7 +615,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
             : event.kind === 'plan'
               ? c.plans[event.id]?.name
               : c.pieces[event.id]?.name;
-        hud.notice(now, 'info', fill(TEXTS.notices.reward[event.kind], { nom: name ?? event.id }));
+        hud.queueNotice('info', fill(TEXTS.notices.reward[event.kind], { nom: name ?? event.id }));
         break;
       }
       case 'order_renewed':
@@ -633,8 +654,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           );
         break;
       case 'trophy_granted':
-        hud.notice(
-          now,
+        hud.queueNotice(
           'sac',
           fill(DECO_TEXTS.trophy, {
             meuble: view.content.props[event.prop]?.name ?? event.prop,
@@ -1159,8 +1179,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
             }) ??
             (fishing.capturing() ? null : eatPrompt(view.content, world, me, pad.label('act'))));
       const stepped = stepLines.frame(world, me);
-      // Un avis dure depuis l'heure qu'on lui donne: la phrase reste le temps de se lire.
-      if (stepped !== null) hud.notice(now + stepped.extraMs, 'plume', stepped.text);
+      // Une étape attend son tour: après l'avis en cours, une par une, le temps de se lire.
+      if (stepped !== null) hud.queueNotice('plume', stepped.text, stepped.extraMs);
       hud.frame({
         now,
         world,

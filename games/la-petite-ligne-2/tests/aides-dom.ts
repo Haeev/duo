@@ -231,6 +231,11 @@ export class FakeElement extends FakeNode {
     return this.querySelectorAll(selector)[0] ?? null;
   }
 
+  /** Sans feuille de style, seul `hidden` cache; `visibility` d'un style en ligne compte aussi. */
+  checkVisibility(): boolean {
+    if (this.hidden || this.style.visibility === 'hidden') return false;
+    return this.parentNode?.checkVisibility() ?? true;
+  }
   getBoundingClientRect(): Record<string, number> {
     return { x: 0, y: 0, left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 };
   }
@@ -341,6 +346,9 @@ const fakeDocument = Object.assign(new EventTarget(), {
   visibilityState: 'visible',
   body: null as unknown as FakeElement,
   documentElement: null as unknown as FakeElement,
+  /** Ce qui est devant, à tout point de la page: les essais l'écrivent (aucune mise en page). */
+  front: null as FakeElement | null,
+  elementFromPoint: () => fakeDocument.front,
   createElement: (tag: string) => make(tag, false),
   createElementNS: (_ns: string, tag: string) => make(tag, true),
   createComment: () => new FakeNode(),
@@ -352,6 +360,8 @@ const fakeDocument = Object.assign(new EventTarget(), {
 export interface FakePage {
   readonly body: FakeElement;
   readonly window: EventTarget;
+  /** Met cet élément devant tous les autres, `null`: plus rien. */
+  cover(node: FakeElement | null): void;
   /** Une touche enfoncée ou relâchée, reçue par `window` comme dans la page du jeu. */
   key(type: 'keydown' | 'keyup', code: string, repeat?: boolean): void;
 }
@@ -368,6 +378,7 @@ export function installDom(): FakePage {
   fakeDocument.body = make('body', false);
   fakeDocument.documentElement = make('html', false);
   fakeDocument.activeElement = null;
+  fakeDocument.front = null;
   const globals: Record<string, unknown> = {
     window,
     document: fakeDocument,
@@ -389,6 +400,9 @@ export function installDom(): FakePage {
   return {
     body: fakeDocument.body,
     window,
+    cover(node) {
+      fakeDocument.front = node;
+    },
     key(type, code, repeat = false) {
       window.dispatchEvent(new FakeKeyboardEvent(type, { code, repeat }));
     },

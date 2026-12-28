@@ -1,6 +1,6 @@
 /**
  * Ce que l'histoire a déjà raconté, à relire au carnet (cahier 4.10 et CA-32): les conversations
- * d'une suite, entendues par un seul des deux joueurs, et ses scènes. Rien n'est écrit dans l'état:
+ * d'une suite, entendues par un seul des deux joueurs, et ses scènes. Aucun texte n'est retenu:
  * tout se déduit des étapes franchies, des faits « entendu » et des fiches, donc une partie d'avant
  * cette page s'y retrouve entière, chez l'hôte comme chez l'invité.
  *
@@ -20,8 +20,9 @@ import { agreeFor } from '../dialogues/accords';
 import { heardKey, onceKey } from '../dialogues/conversation';
 import { evaluateAll } from '../regles/conditions';
 import { recall } from '../regles/memoire';
-import { decisionTaken, previousDecision } from './decisions';
-import { sceneSeenOn } from './faits';
+import { beforeDecision, decisionTaken, previousDecision } from './decisions';
+import { deliveredBy, sceneSeenOn } from './faits';
+import { storyReadKey } from './index';
 import { findQuest } from './moteur';
 
 /** Un récit de la suite: une conversation ou une scène, dans l'ordre des étapes franchies. */
@@ -86,6 +87,25 @@ function heardBy(
   return [by(0), by(1)];
 }
 
+/**
+ * À qui le récit a été dit. Une livraison ouverte par les deux: l'un n'a entendu que la demande,
+ * le récit est à celui qui a remis l'objet. Une partie d'avant ce souvenir ne le dit pas: on ne
+ * l'attribue alors à personne.
+ */
+function toldTo(
+  world: ReadonlyWorld,
+  place: string,
+  quest: string,
+  step: QuestStepDef,
+  dialogue: DialogueDef,
+): readonly [boolean, boolean] {
+  const heard = heardBy(world, place, dialogue);
+  const delivery = step.done.some((c) => c.type === 'deliver' && c.villager === dialogue.villager);
+  if (!delivery || !heard[0] || !heard[1]) return heard;
+  const by = deliveredBy(world, quest, step.id);
+  return [by === 0, by === 1];
+}
+
 function stepTalks(
   world: ReadonlyWorld,
   place: PlaceContent,
@@ -137,12 +157,19 @@ export function toldStories(world: ReadonlyWorld, content: Content, quest: strin
         kind: 'talk',
         id: d.id,
         title: place.villagers.find((v) => v.id === d.villager)?.name ?? d.villager,
-        heard: heardBy(world, found.place, d),
+        heard: toldTo(world, found.place, quest, step, d),
       });
     for (const s of stepScenes(world, place, step))
       add({ ...at, kind: 'scene', id: s.id, title: s.title, heard: [true, true] });
   }
   return [...out.values()];
+}
+
+/**
+ * Ce joueur l'a relu au carnet: retenu dans la partie (`story_read`), donc d'une séance à l'autre.
+ */
+export function readBy(world: ReadonlyWorld, story: ToldStory, player: PlayerIndex): boolean {
+  return recall(world, storyReadKey(story.place, story.id, player)) !== null;
 }
 
 /** Ce joueur ne l'a pas entendu, l'autre oui. */
@@ -215,6 +242,19 @@ function dialogueLines(
   const { nodes } = dialogue;
   const say = (text: string): string => agreeFor(world, player, text);
 
+  /** Faits que la conversation écrit (le panier du jour déjà pris, par exemple). */
+  const written = new Set(
+    Object.values(nodes)
+      .flatMap((n) =>
+        n.kind === 'effects'
+          ? n.effects
+          : n.kind === 'choice'
+            ? n.options.flatMap((o) => o.effects)
+            : [],
+      )
+      .flatMap((e) => (e.type === 'remember' || e.type === 'bump' ? [e.key] : [])),
+  );
+
   /** Nœuds atteints depuis `from`, le plus proche d'abord. */
   function reached(from: string | null): readonly string[] {
     const seen = from === null ? [] : [from];
@@ -243,10 +283,17 @@ function dialogueLines(
     if (c.type === 'all') return c.conditions.every(held);
     if (c.type === 'any') return c.conditions.some(held);
     if (c.type === 'item_in_bag') return at.delivered.has(c.item);
+    // Un fait que cette conversation écrit elle-même n'était pas encore là quand elle s'est dite.
+    if ('key' in c && written.has(c.key)) return false;
     if (c.type !== 'decision_is') return now(c);
     const option = decided(c.decision);
     if (c.state === 'split') return false;
-    if (c.state === 'last') return decisionTaken(world, c.decision) !== null && now(c);
+    if (c.state === 'last') {
+      if (decisionTaken(world, c.decision) !== null) return now(c);
+      // Rouverte et pas encore reprise: l'an dernier d'alors est l'année d'avant.
+      const before = beforeDecision(world, c.decision);
+      return before !== null && (c.option === undefined || c.option === before);
+    }
     if (option === null) return now(c);
     return c.option === undefined || c.option === option;
   }

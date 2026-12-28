@@ -9,19 +9,25 @@ import type { ReadonlyWorld } from '../etat/monde';
 import type { GameEvent } from '../simulation/noyau/evenements';
 import { stepText } from '../simulation/quetes/lecture';
 import { findQuest } from '../simulation/quetes/moteur';
-import { missedBy, toldStories } from '../simulation/quetes/recits';
+import { missedBy, readBy, toldStories, type ToldStory } from '../simulation/quetes/recits';
+import { announceStory } from './carnet/recits';
 import { UI_TUNING } from './reglages';
 import { fill, TEXTS } from './textes';
 
-type StepDone = Extract<GameEvent, { type: 'quest_step_done' }>;
-
-/** Temps de lecture (ms): un objectif est une phrase entière, plus longue qu'un avis ordinaire. */
-const READING = { baseMs: 2000, perCharMs: 60, maxMs: 9000 } as const;
+export type StepDone = Extract<GameEvent, { type: 'quest_step_done' }>;
 
 export interface StepLine {
   readonly text: string;
   /** Durée à ajouter à celle d'un avis ordinaire (`UI_TUNING.noticeMs`). */
   readonly extraMs: number;
+  /** La conversation que la ligne dit de relire, `null`: aucune, ou déjà relue. */
+  readonly story: ToldStory | null;
+}
+
+function line(text: string, story: ToldStory | null): StepLine {
+  const { baseMs, perCharMs, maxMs } = UI_TUNING.stepLine;
+  const ms = Math.min(maxMs, baseMs + text.length * perCharMs);
+  return { text, extraMs: Math.max(0, ms - UI_TUNING.noticeMs), story };
 }
 
 /**
@@ -42,11 +48,21 @@ export function stepLine(
   if (step === undefined || objective === null) return null;
   if (step.together || step.decision !== undefined) return null;
   if (step.done.some((c) => c.type === 'scene_seen')) return null;
-  const missed = toldStories(world, content, event.quest).some(
-    (s) => s.step === event.step && s.kind === 'talk' && missedBy(s, me),
-  );
+  const story =
+    toldStories(world, content, event.quest).find(
+      (s) => s.step === event.step && s.kind === 'talk' && missedBy(s, me) && !readBy(world, s, me),
+    ) ?? null;
   const { done, doneMissed } = TEXTS.notices.step;
-  const text = fill(missed ? doneMissed : done, { etape: objective });
-  const ms = Math.min(READING.maxMs, READING.baseMs + text.length * READING.perCharMs);
-  return { text, extraMs: Math.max(0, ms - UI_TUNING.noticeMs) };
+  return line(fill(story !== null ? doneMissed : done, { etape: objective }), story);
 }
+
+/** Une ligne pour plusieurs étapes; elle dit de relire si l'une d'elles a une conversation manquée. */
+export function stepsLine(lines: readonly StepLine[]): StepLine | null {
+  const [first] = lines;
+  if (first === undefined || lines.length === 1) return first ?? null;
+  const story = lines.find((l) => l.story !== null)?.story ?? null;
+  const { several, severalMissed } = TEXTS.notices.step;
+  return line(fill(story !== null ? severalMissed : several, { n: lines.length }), story);
+}
+
+export { announceStory };

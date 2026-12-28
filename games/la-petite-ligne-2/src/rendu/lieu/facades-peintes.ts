@@ -921,6 +921,9 @@ export function signAspect(): number {
   return (f.width - f.band.margin * 2) / (f.attic - f.band.inset * 2);
 }
 
+/** Rangées de l'atlas livré. */
+export const ATLAS_ROWS = atlasRows(SHOP_KINDS.length);
+
 const PAINTERS: Record<number, (b: Brush) => void> = {
   [FACADE_ROWS.entry]: entryCell,
   [FACADE_ROWS.floor]: floorCell,

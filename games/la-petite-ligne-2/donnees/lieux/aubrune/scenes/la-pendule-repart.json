@@ -38,6 +38,11 @@
       "seconds": 3
     },
     {
+      "do": "walk",
+      "who": "ambroise",
+      "to": "quai-e"
+    },
+    {
       "do": "say",
       "who": "ambroise",
       "text": "Lacombe.",
@@ -69,7 +74,7 @@
       "parts": [
         {
           "role": "a",
-          "hint": "Tiens l'échelle, sous la pendule.",
+          "hint": "Tiens l'échelle, sous la pendule: appuie et tiens.",
           "done": [
             {
               "type": "reach",
@@ -77,11 +82,15 @@
               "who": "one",
               "radius": 4
             }
-          ]
+          ],
+          "gesture": {
+            "type": "hold",
+            "seconds": 2.5
+          }
         },
         {
           "role": "b",
-          "hint": "Passe la clé de remontage à Ambroise.",
+          "hint": "Quand l'échelle ne bouge plus, passe la clé à Ambroise: appuie.",
           "done": [
             {
               "type": "reach",
@@ -89,9 +98,13 @@
               "who": "one",
               "radius": 4
             }
-          ]
+          ],
+          "gesture": {
+            "type": "press"
+          }
         }
-      ]
+      ],
+      "together": 0.5
     },
     {
       "do": "say",
@@ -150,8 +163,10 @@
       ]
     },
     {
-      "do": "wait",
-      "seconds": 1
+      "do": "train",
+      "move": "arrive",
+      "event": "train-du-samedi",
+      "while": "aubrune.train.en-gare"
     },
     {
       "do": "say",
@@ -167,7 +182,18 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 4
+      "seconds": null
+    },
+    {
+      "do": "train",
+      "move": "wait"
+    },
+    {
+      "do": "camera",
+      "focus": {
+        "point": "quai"
+      },
+      "seconds": null
     },
     {
       "do": "effects",
@@ -175,12 +201,6 @@
         {
           "type": "remember",
           "key": "aubrune.train.en-gare",
-          "value": true,
-          "by": "duo"
-        },
-        {
-          "type": "remember",
-          "key": "aubrune.acte2.train",
           "value": true,
           "by": "duo"
         }
@@ -211,6 +231,24 @@
       "emote": null,
       "sound": null,
       "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.acte2.train",
+          "value": true,
+          "by": "duo"
+        }
+      ]
+    },
+    {
+      "do": "camera",
+      "focus": {
+        "point": "quai"
+      },
       "seconds": null
     },
     {

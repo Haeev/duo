@@ -11,8 +11,11 @@
  */
 import * as v from 'valibot';
 import type { MapDef } from '../../donnees/schemas/lieu';
+import { ENTRY_CODE, SHOP_LIMITS } from './codes-de-travee';
 import { SHOP_ID, SIGN_TEXT } from '../../donnees/schemas/immeubles';
 import { FACADE_ORDER, FACADE_ROW_COUNT, FACADE_ROWS, SHOP_SETTINGS } from './reglages-immeubles';
+
+export { ENTRY_CODE, packBays, SHOP_LIMITS } from './codes-de-travee';
 
 /** Motifs d'étalage que le studio sait peindre (`devantures-peintes.ts`). */
 export const SHOP_MOTIFS = [
@@ -67,11 +70,6 @@ export const ShopKindSchema = v.strictObject({
 });
 export type ShopKind = v.InferOutput<typeof ShopKindSchema>;
 
-/** Code d'une travée qui n'est pas une boutique: porte d'immeuble. */
-export const ENTRY_CODE = 0;
-/** Travées d'un lot et genres au plus: quatre bits par travée dans un flottant exact (24 bits). */
-export const SHOP_LIMITS = { bays: 6, kinds: 15 } as const;
-
 /** Lit et range les genres (par identifiant): la même liste sur les deux machines. */
 export function readShopKinds(files: Readonly<Record<string, unknown>>): readonly ShopKind[] {
   const kinds = Object.entries(files).map(([file, value]) => {
@@ -105,15 +103,6 @@ export function shopCellAt(index: number): { readonly column: number; readonly r
     column: index % columns,
     row: line === 0 ? FACADE_ROWS.shop : FACADE_ROW_COUNT + line - 1,
   };
-}
-
-/** Range les codes des travées d'un lot dans un nombre (4 bits chacun, la première en bas). */
-export function packBays(codes: readonly number[]): number {
-  let packed = 0;
-  const last = codes[codes.length - 1] ?? ENTRY_CODE;
-  // Les places libres répètent la dernière travée: un point au bord du lot lit la bonne case.
-  for (let i = SHOP_LIMITS.bays - 1; i >= 0; i--) packed = packed * 16 + (codes[i] ?? last);
-  return packed;
 }
 
 /** Indice de commerce posé sur le trottoir: une place, et le genre qu'il annonce. */

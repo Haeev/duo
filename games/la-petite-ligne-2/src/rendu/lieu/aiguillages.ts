@@ -59,6 +59,20 @@ export class TrackPath {
     this.length = this.at[n - 1] ?? 0;
   }
 
+  /** La voie passe-t-elle à moins de `reach` m de ce point ? */
+  within(at: { readonly x: number; readonly y: number }, reach: number): boolean {
+    for (let i = 0; i + 1 < this.xs.length; i++) {
+      const ax = this.xs[i] ?? 0;
+      const ay = this.ys[i] ?? 0;
+      const dx = (this.xs[i + 1] ?? ax) - ax;
+      const dy = (this.ys[i + 1] ?? ay) - ay;
+      const t = ((at.x - ax) * dx + (at.y - ay) * dy) / Math.max(1e-9, dx * dx + dy * dy);
+      const k = Math.min(1, Math.max(0, t));
+      if (Math.hypot(ax + dx * k - at.x, ay + dy * k - at.y) < reach) return true;
+    }
+    return false;
+  }
+
   /** Segment qui porte `s` (le dernier pour `s` au bout). */
   segmentAt(s: number): number {
     let lo = 0;

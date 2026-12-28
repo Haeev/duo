@@ -138,7 +138,7 @@
         "gesture": null
       },
       {
-        "from": 600,
+        "from": 555,
         "to": 1320,
         "days": ["sat"],
         "seasons": ["winter"],
@@ -146,7 +146,7 @@
           {
             "type": "event_is",
             "events": ["veillee-du-premier-train"],
-            "when": "begun"
+            "when": "today"
           }
         ],
         "at": {

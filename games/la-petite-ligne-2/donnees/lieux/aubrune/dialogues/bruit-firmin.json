@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "bruit-firmin",
+  "villager": "firmin",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.bruit.firmin",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.bruit.firmin-dit"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Un képi volé ? MON képi ? ... Il est sur ma tête. Article 4: rien ne se vole sans formulaire. Qui dit ça ? Mado ?",
+      "emote": null,
+      "next": "dit"
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.firmin-dit",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

@@ -13,7 +13,12 @@ import {
   type Rectangle,
   type Session,
 } from 'electron';
-import { parseBridgeVersion, type MenuPanel, type NotebookStatus } from '@duo/protocol';
+import {
+  parseBridgeVersion,
+  type MenuPanel,
+  type NotebookStatus,
+  type StorageEntries,
+} from '@duo/protocol';
 import type { Journal } from '../journal';
 import type { NotebookFile, NotebookStore } from '../notebook';
 import type {
@@ -44,6 +49,7 @@ export interface SaveWriteRequest {
 }
 
 export type MatchEndMessage = Extract<GameMessage, { type: 'matchEnd' }>;
+export type SessionProgressMessage = Extract<GameMessage, { type: 'sessionProgress' }>;
 export type SessionEndMessage = Extract<GameMessage, { type: 'sessionEnd' }>;
 
 export interface GameHostEvents {
@@ -65,6 +71,16 @@ export interface GameHostEvents {
   /** Message pour l'instance du jeu sur l'autre machine: texte JSON relayé tel quel. */
   net(channel: number, mode: 'reliable' | 'latest', data: string): void;
   saveWrite(request: SaveWriteRequest): Promise<SaveStatus>;
+  /** Sauvegarde qui n'est pas arrivée jusqu'ici: trop grosse, ou jeu en faute (pont 1.3). */
+  saveFailed(moment: SaveMoment, status: 'too-large' | 'write-error'): void;
+  /** Le jeu ne peut pas reprendre la sauvegarde de `init` (pont 1.3). */
+  saveRefused(message: string): void;
+  /** Un jeu d'avant le pont 1.3 a commencé une partie neuve faute de lire la sauvegarde. */
+  saveIgnored(): void;
+  /** Réglages que le jeu garde sur cette machine (pont 1.3). */
+  storageWrite(entries: StorageEntries): void;
+  /** Résumé de la séance à cette sauvegarde, qui suit aussitôt (pont 1.3). */
+  sessionProgress(message: SessionProgressMessage): void;
   matchEnd(message: MatchEndMessage): void;
   sessionEnd(message: SessionEndMessage): void;
 }
@@ -82,6 +98,18 @@ export interface GameHostDeps {
   readonly notebook?: NotebookStore;
   /** Versions et système joints à chaque note du carnet. */
   readonly notebookDetails?: () => Readonly<Record<string, unknown>>;
+}
+
+/**
+ * Un jeu d'avant le pont 1.3 (La Petite Ligne 0.24, Deux tabliers) ne sait dire qu'au journal
+ * qu'il n'a pas repris la sauvegarde: « sauvegarde non reprise, partie neuve », « sauvegarde
+ * illisible: nouvelle partie ».
+ */
+const IGNORED_SAVE_LOG = /^sauvegarde (non reprise|illisible)\b/;
+
+/** Vrai si ce message du journal d'un jeu dit que la sauvegarde reçue n'a pas été reprise. */
+export function saysSaveIgnored(message: string): boolean {
+  return IGNORED_SAVE_LOG.test(message);
 }
 
 const STOP_SAVE_GRACE_MS = 2000;
@@ -105,6 +133,8 @@ export class GameHost {
   private notebookShotFromKey = false;
   /** Le jeu en cours a reçu l'offre du carnet (pont 1.1). */
   private notebookOffered = false;
+  /** Le jeu en cours sait rendre une sauvegarde qu'il ne peut pas reprendre (pont 1.3). */
+  private refusesSaves = false;
   private readonly watchdog: Watchdog;
   /** Échap au jeu qui l'a prise, et ses garde-fous (pont 1.2). */
   private readonly escapeGuard: EscapeGuard;
@@ -134,6 +164,7 @@ export class GameHost {
     this.notebookTyping = false;
     this.notebookShot = null;
     this.notebookOffered = false;
+    this.refusesSaves = false;
     this.escapeGuard.reset();
     this.init = init;
     const { journal } = this.deps;
@@ -348,7 +379,10 @@ export class GameHost {
           sdk: message.sdk,
         });
         this.escapeGuard.setGameBridge(message.bridge);
-        if (this.init !== null) this.send(this.withNotebook(this.init, message.bridge));
+        this.refusesSaves = atLeast13(message.bridge);
+        if (this.init !== null) {
+          this.send(this.withNotebook(forBridge(this.init, message.bridge), message.bridge));
+        }
         return;
       case 'loading':
         this.watchdog.heartbeat();
@@ -404,6 +438,18 @@ export class GameHost {
             }
           });
         return;
+      case 'saveFailed':
+        events.saveFailed(message.moment, message.status);
+        return;
+      case 'saveRefused':
+        events.saveRefused(message.message);
+        return;
+      case 'storageWrite':
+        events.storageWrite(message.entries);
+        return;
+      case 'sessionProgress':
+        events.sessionProgress(message);
+        return;
       case 'matchEnd':
         events.matchEnd(message);
         return;
@@ -419,6 +465,13 @@ export class GameHost {
           game: gameId,
           message: message.message,
         });
+        // Un jeu du pont 1.3 le dit par `saveRefused`.
+        if (
+          !this.refusesSaves &&
+          (this.init?.save ?? null) !== null &&
+          saysSaveIgnored(message.message)
+        )
+          events.saveIgnored();
         return;
       case 'net':
         events.net(message.channel, message.mode, message.data);
@@ -523,4 +576,17 @@ export class GameHost {
     this.notebookOffered = true;
     return { ...init, notebook: { enabled: store.enabled() } };
   }
+}
+
+/** `init` sans les champs que le schéma strict d'un jeu plus ancien refuserait (pont 1.3: `storage`). */
+export function forBridge(init: InitMessage, gameBridge: string): InitMessage {
+  if (atLeast13(gameBridge)) return init;
+  const older: InitMessage = { ...init };
+  delete older.storage;
+  return older;
+}
+
+function atLeast13(bridge: string): boolean {
+  const version = parseBridgeVersion(bridge);
+  return version !== null && (version.major > 1 || version.minor >= 3);
 }

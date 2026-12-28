@@ -15,6 +15,7 @@ import {
   type Blockers,
   type Vec2,
 } from './grille';
+import { closedDoorSet } from '../lieux/chemins';
 import { currentBlockers } from './obstacles';
 
 const anchor: Vec2 = { x: 0, y: 0 };
@@ -33,11 +34,18 @@ const AROUND = [
 ] as const;
 
 /**
- * Cases reliées au point d'arrivée du lieu (le quai): de là, on rejoint tout ce qui se joue. Une
- * porte atteinte relie la pièce de sa jumelle, même fermée à clé: qui est entré dans une maison
- * n'y est pas coincé (on ressort toujours), il y reparaît donc à la reprise.
+ * Cases d'où l'on rejoint à pied le point d'arrivée du lieu (le quai): de là, tout se joue. Une
+ * porte atteinte relie la pièce de sa jumelle si l'on peut en RESSORTIR: qui est entré dans une
+ * maison fermée à clé depuis n'y est pas coincé, il y reparaît donc à la reprise. `shut`: portes
+ * qui ne s'ouvrent pas à qui se tient devant elles (la courette du tunnel, verrou tiré).
  */
-function connected(b: Blockers, arrivalX: number, arrivalY: number, doors?: Doors): Set<number> {
+function connected(
+  b: Blockers,
+  arrivalX: number,
+  arrivalY: number,
+  doors?: Doors,
+  shut?: ReadonlySet<string>,
+): Set<number> {
   const blocked = isBlockedCell(b, Math.floor(arrivalX), Math.floor(arrivalY));
   if (blocked && !nearestFreeCell(b, arrivalX, arrivalY, anchor)) return new Set();
   const seen = blocked
@@ -50,7 +58,7 @@ function connected(b: Blockers, arrivalX: number, arrivalY: number, doors?: Door
     for (const id of pending) {
       const door = doors[id];
       const twin = door === undefined ? undefined : doors[door.to];
-      if (door === undefined || twin === undefined) continue;
+      if (door === undefined || twin === undefined || shut?.has(door.to) === true) continue;
       const dx = Math.floor(door.x);
       const dy = Math.floor(door.y);
       if (!AROUND.some(([ox, oy]) => seen.has((dy + oy) * b.width + dx + ox))) continue;
@@ -77,9 +85,12 @@ export function isStuck(
   arrivalX: number,
   arrivalY: number,
   doors?: Doors,
+  shut?: ReadonlySet<string>,
 ): boolean {
   if (bodyCollides(b, x, y, radius)) return true;
-  return !connected(b, arrivalX, arrivalY, doors).has(Math.floor(y) * b.width + Math.floor(x));
+  return !connected(b, arrivalX, arrivalY, doors, shut).has(
+    Math.floor(y) * b.width + Math.floor(x),
+  );
 }
 
 /**
@@ -94,10 +105,11 @@ export function unstickSpot(
   arrivalY: number,
   out: Vec2,
   doors?: Doors,
+  shut?: ReadonlySet<string>,
 ): boolean {
   let best = Number.POSITIVE_INFINITY;
   let bestIndex = Number.POSITIVE_INFINITY;
-  for (const i of connected(b, arrivalX, arrivalY, doors)) {
+  for (const i of connected(b, arrivalX, arrivalY, doors, shut)) {
     const cx = i % b.width;
     const cy = (i - cx) / b.width;
     const d = (cx + 0.5 - x) ** 2 + (cy + 0.5 - y) ** 2;
@@ -118,12 +130,13 @@ export function freePlayer(content: Content, world: WorldState, player: PlayerIn
   const place = content.places[world.common.place];
   const arrival = place?.map.points[place.def.station.arrival];
   const b = currentBlockers(content, world);
-  if (b === null || arrival === undefined) return false;
+  if (place === undefined || b === null || arrival === undefined) return false;
   const body = world.players[player].body;
   const radius = content.settings.movement.radius;
-  const doors = place?.map.doors;
-  if (!isStuck(b, body.x, body.y, radius, arrival.x, arrival.y, doors)) return false;
-  if (!unstickSpot(b, body.x, body.y, arrival.x, arrival.y, spot, doors)) return false;
+  const doors = place.map.doors;
+  const shut = closedDoorSet({ content, world }, place, '');
+  if (!isStuck(b, body.x, body.y, radius, arrival.x, arrival.y, doors, shut)) return false;
+  if (!unstickSpot(b, body.x, body.y, arrival.x, arrival.y, spot, doors, shut)) return false;
   body.x = spot.x;
   body.y = spot.y;
   body.speed = 0;

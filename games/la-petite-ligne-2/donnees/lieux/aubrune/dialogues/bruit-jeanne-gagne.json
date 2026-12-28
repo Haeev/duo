@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "bruit-jeanne-gagne",
+  "villager": "jeanne",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.bruit.jeanne-gagne",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.bruit.jeanne-gagne-dit"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "jeanne",
+      "text": "« Firmin a avalé son képi » ! Et ça partait d'un croissant ! Et Achille n'a même pas de chat !",
+      "emote": "joy",
+      "next": "dit"
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.jeanne-gagne-dit",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "jeanne",
+      "text": "J'ai gagné, mais tout le bourg vous a parlé: vous aussi. Solange donne deux savons. Elle dit que ce n'est pas un message.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

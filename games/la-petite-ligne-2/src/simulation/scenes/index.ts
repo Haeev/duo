@@ -8,10 +8,11 @@ import type { Intent } from '../noyau/entrees';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { HOOKS } from '../quetes/crochets';
 import { STORY } from '../quetes/reglages';
-import { sceneNext, stepScenes } from './lecteur';
+import { sceneChoose, sceneNext, stepScenes } from './lecteur';
 
 function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
-  if (intent.type === 'scene_next') sceneNext(sim, player, HOOKS);
+  if (intent.type === 'scene_next') sceneNext(sim, player, HOOKS, intent.at);
+  if (intent.type === 'scene_choose') sceneChoose(sim, player, intent.option, HOOKS, intent.at);
 }
 
 export const sceneSystem: GameSystem = {

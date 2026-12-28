@@ -28,8 +28,11 @@ import { currentEntry, goalOf, type Goal } from './planning';
 import { attend, giveGift, showEmote } from './presence';
 import { goInside, indoorsOf, stepOut } from './rentrer';
 import { VILLAGERS } from './reglages';
+import { sceneHold } from '../scenes/distribution';
+import { SCENE_STAGING } from '../scenes/reglages';
 import { arrivalFrame } from '../voyage/arrivee';
 import { inTrainWay, segmentAcrossStoppedTrain, trainsPresent } from '../monde/trains';
+import { footboardNear } from '../monde/marchepied';
 import { crossesClosedBarrier } from '../monde/barrieres';
 
 /** Ce qui ne se sauvegarde pas: le trajet en cours et les minuteries. */
@@ -301,6 +304,9 @@ function head(
   state.pose = 'walk';
 }
 
+/** Largeur du quai (m): en deçà, rien ne sépare un habitant du marchepied de son train. */
+const BOARDING_REACH = 6;
+
 /** Présence: absent jusqu'à son arrivée par le train, reparti quand l'histoire le veut. */
 function updatePresence(
   sim: SimContext,
@@ -350,7 +356,13 @@ function updatePresence(
     return true;
   }
   if (gone && state.presence !== 'leaving') {
-    const platform = content.map.points[content.def.station.platform];
+    // Son train est à quai: il y remonte; sinon il s'en va par le quai.
+    const footboard = footboardNear(sim, content, body.x, body.y);
+    const platform = footboard ?? content.map.points[content.def.station.platform];
+    // Déjà sur le quai: droit au marchepied, sans repasser par le chemin du graphe.
+    const straight =
+      footboard !== null &&
+      Math.hypot(footboard.x - body.x, footboard.y - body.y) <= BOARDING_REACH;
     state.presence = 'leaving';
     state.entry = -1;
     leaveSeat(sim, state);
@@ -361,18 +373,20 @@ function updatePresence(
     rt.route =
       platform === undefined
         ? null
-        : findRoute(
-            sim.content,
-            content,
-            place,
-            body.x,
-            body.y,
-            platform.x,
-            platform.y,
-            closedLockSet(sim),
-            NO_DOORS,
-            trainAvoid(sim, content),
-          );
+        : straight
+          ? { points: [{ x: platform.x, y: platform.y }], doors: [] }
+          : findRoute(
+              sim.content,
+              content,
+              place,
+              body.x,
+              body.y,
+              platform.x,
+              platform.y,
+              closedLockSet(sim),
+              NO_DOORS,
+              trainAvoid(sim, content),
+            );
     rt.next = 0;
     rt.trainWait = 0;
     sim.touch('place');
@@ -521,16 +535,10 @@ function partnerOf(
 }
 
 /**
- * À son poste mais plus à sa place: une scène l'a mené ailleurs, ou on l'a poussé. Pas pendant
- * une scène (elle le place elle-même), ni en conversation, ni assis.
+ * À son poste mais plus à sa place: une scène l'a mené ailleurs, ou on l'a poussé (une scène qui
+ * se joue retient les siens avant d'arriver ici). Pas en conversation, ni assis.
  */
-function strayed(
-  sim: SimContext,
-  villager: VillagerState,
-  state: VillagerLifeState,
-  rt: Runtime,
-): boolean {
-  if ((sim.world.common.story?.scene ?? null) !== null) return false;
+function strayed(villager: VillagerState, state: VillagerLifeState, rt: Runtime): boolean {
   if (state.presence !== 'here' || state.seat !== null || villager.talkingWith !== null)
     return false;
   if (rt.route !== null || rt.goal === null) return false;
@@ -573,6 +581,23 @@ function backToPost(
   state.gesture = null;
   state.pose = 'walk';
   sim.touch('place');
+}
+
+/** Distance (m) au joueur le plus proche. */
+function playerGap(sim: SimContext, x: number, y: number): number {
+  return Math.min(...sim.world.players.map((p) => Math.hypot(p.body.x - x, p.body.y - y)));
+}
+
+/** Attendu dans la scène qui se joue, son trajet l'emmène-t-il trop loin des joueurs ? */
+function leaving(
+  sim: SimContext,
+  body: { readonly x: number; readonly y: number },
+  rt: Runtime,
+): boolean {
+  const target = rt.route?.points[rt.next];
+  if (target === undefined) return false;
+  const now = playerGap(sim, body.x, body.y);
+  return now > SCENE_STAGING.leash && playerGap(sim, target.x, target.y) > now;
 }
 
 function liveOne(
@@ -620,9 +645,21 @@ function liveOne(
   }
   const plan =
     snap || (tick + index) % VILLAGERS.planEveryTicks < (near ? 1 : VILLAGERS.farEveryTicks);
+  // Une scène le retient: son planning attend la fin; menée par elle, sa marche d'avant s'oublie.
+  const onStage = state.presence === 'here' || state.presence === 'arriving';
+  // Partie rouverte en pleine scène: qui elle avait mené à sa place y reste.
+  const cast = onStage ? sceneHold(sim, def.id) : 'free';
+  const called = snap && cast !== 'placed' ? 'free' : cast;
+  // Attendu mais encore loin (la scène part à la minute où son planning l'y envoie): qu'il vienne.
+  const hold =
+    called === 'cast' && playerGap(sim, body.x, body.y) > SCENE_STAGING.sight ? 'free' : called;
+  if (hold === 'placed') {
+    rt.route = null;
+    state.presence = 'here';
+  }
   if (plan) {
     const follows = updatePresence(sim, content, place, def, life, villager, state, rt, snap);
-    if (follows) {
+    if (follows && hold === 'free') {
       const entry = currentEntry(sim, life);
       const home = state.presence === 'inside' ? indoorsOf(life, state.entry) : null;
       if (entry !== state.entry && home !== null && indoorsOf(life, entry) === home) {
@@ -644,7 +681,7 @@ function liveOne(
           rt,
           snap && state.presence === 'here',
         );
-      } else if (strayed(sim, villager, state, rt))
+      } else if (strayed(villager, state, rt))
         backToPost(sim, content, place, def.id, state, rt, villager.body);
     }
   }
@@ -669,11 +706,12 @@ function liveOne(
   // De même quand il écoute un joueur qui joue de la musique (`ecoute.ts`).
   const listening = listeningTo(sim.world, def.id);
   const busy = villager.talkingWith !== null || listening !== null;
-  if (rt.route !== null && state.pose !== (busy ? 'stand' : 'walk')) {
-    state.pose = busy ? 'stand' : 'walk';
+  const still = busy || (hold === 'cast' && leaving(sim, body, rt));
+  if (rt.route !== null && state.pose !== (still ? 'stand' : 'walk')) {
+    state.pose = still ? 'stand' : 'walk';
     sim.touch('place');
   }
-  const arrived = !busy && walk(sim, content, place, def.id, villager, rt, dt, near);
+  const arrived = !still && walk(sim, content, place, def.id, villager, rt, dt, near);
   // Arrêté au bord de la voie: au bout d'un moment, un autre chemin (un autre passage) s'il y en a.
   if (rt.trainWait > VILLAGERS.trainRetrySeconds && rt.route !== null) {
     rt.trainWait = 0;
@@ -693,7 +731,7 @@ function liveOne(
     if (state.presence === 'arriving') state.presence = 'here';
     settle(sim, place, def.id, life, villager, state, rt);
   }
-  if (busy) body.speed = 0;
+  if (still) body.speed = 0;
   if (near || state.gaze !== null || listening !== null) {
     const partner = partnerOf(content, place, def.id, life, state);
     attend(

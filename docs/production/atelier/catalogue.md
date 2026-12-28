@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 341 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 342 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -108,9 +108,9 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `etal-des-quatre-saisons` | Étal des quatre-saisons | etal | 1,85 x 1,04 x 1,68 | 2 x 1 | browse | 0 | 1 |
 | `ratelier-de-la-forge` | Râtelier de la forge | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | shop | 1 | 0 |
 | `banquette` | Couchette | lit | 1 x 2 x 1,15 | 1 x 2 | sleep | 0 | 0 |
-| `lit-double` | Lit double | lit | 1,51 x 2 x 0,95 | 2 x 2 | sleep | 2 | 0 |
+| `lit-double` | Lit double | lit | 1,51 x 2 x 0,95 | 2 x 2 | sleep, alarm | 2 | 0 |
 | `lit-double-essai` | Lit double | lit | sans modèle | 2 x 2 | sleep | 0 | 1 |
-| `lit-simple` | Lit simple | lit | 1 x 2,01 x 0,95 | 1 x 2 | sleep | 6 | 0 |
+| `lit-simple` | Lit simple | lit | 1 x 2,01 x 0,95 | 1 x 2 | sleep, alarm | 6 | 0 |
 | `baignoire` | Baignoire sur pieds | toilette | 1,5 x 0,72 x 0,81 | 2 x 1 | relieve | 0 | 0 |
 | `baquet` | Baquet | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | relieve | 2 | 0 |
 | `baquet-de-lessive` | Baquet de lessive | toilette | 0,9 x 0,82 x 0,45 | 1 x 1 | - | 3 | 0 |
@@ -226,6 +226,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `grille-anti-pietons` | Grille de voie | structure | 3,32 x 1 x 0,06 | 4 x 1 | read | 0 | 0 |
 | `horloge-sur-pied` | Horloge sur pied | structure | 0,76 x 0,76 x 2,95 | 1 x 1 | - | 0 | 0 |
 | `lampadaire-a-globes` | Lampadaire à globes | structure | 0,63 x 0,63 x 2,09 | 1 x 1 | - | 0 | 0 |
+| `niche-de-l-escalier` | Niche | structure | 1,84 x 0,48 x 2,04 | 3 x 1 | - | 1 | 0 |
 | `niche-de-la-boite` | Niche | structure | 1,64 x 0,32 x 1,92 | 2 x 1 | - | 1 | 0 |
 | `niche-de-tunnel` | Niche | structure | 1,64 x 0,32 x 1,92 | 2 x 1 | - | 1 | 0 |
 | `paroi-a-fenetre` | Paroi à fenêtre | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
@@ -297,7 +298,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `reverbere` | Réverbère | exterieur | 0,6 x 0,44 x 3,28 | 1 x 1 | - | 10 | 0 |
 | `signal-carre` | Signal carré | exterieur | 0,98 x 0,76 x 4,5 | 1 x 1 | - | 1 | 1 |
 | `terre-cultivable` | Terre cultivable | exterieur | 5,99 x 3,98 x 0,28 | 6 x 4 | field | 1 | 0 |
-| `tete-d-escalier` | Escalier de service | exterieur | 2,82 x 2,58 x 2,25 | 3 x 3 | - | 1 | 0 |
+| `tete-d-escalier` | Escalier de service | exterieur | 2,82 x 2,78 x 2,25 | 3 x 3 | - | 1 | 0 |
 | `tombe-a-croix` | Tombe à croix | exterieur | 0,85 x 1,87 x 1,12 | 1 x 2 | - | 5 | 0 |
 | `tombe-a-stele-arrondie` | Tombe à stèle arrondie | exterieur | 0,85 x 1,88 x 0,96 | 1 x 2 | - | 5 | 0 |
 | `tombe-a-stele-droite` | Tombe à stèle droite | exterieur | 0,85 x 1,87 x 0,96 | 1 x 2 | - | 6 | 0 |

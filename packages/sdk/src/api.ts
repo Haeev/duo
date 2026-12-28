@@ -259,6 +259,11 @@ export interface LoadedSave {
   readonly data: unknown;
 }
 
+export interface SaveFailure {
+  readonly moment: SaveMoment;
+  readonly status: Exclude<SaveStatus, 'ok'>;
+}
+
 export interface HostSaves {
   /** Emplacement ouvert à l'écriture, `null` si le jeu n'a pas de sauvegarde. */
   readonly slot: number | null;
@@ -269,8 +274,39 @@ export interface HostSaves {
    * pause, sortie. `null`: rien à enregistrer pour l'instant.
    */
   provide(provider: () => SaveSnapshot | null): void;
+  /**
+   * Pont 1.3: Duo veille sur les sauvegardes. Il dit lui-même au joueur qu'une écriture a échoué,
+   * et accepte `refuse`. Faux (Duo 0.4): c'est au jeu de le dire (`onFailure`).
+   */
+  readonly guarded: boolean;
+  /**
+   * Le jeu ne peut pas reprendre `loaded` (format inconnu, données abîmées): Duo arrête le
+   * chargement, montre `message` et ramène au salon, sans toucher à la sauvegarde. À appeler avant
+   * `ready()`; le jeu ne commence alors rien d'autre. Rend `false` sans rien faire si `guarded` est
+   * faux: le jeu décide seul.
+   */
+  refuse(message: string): boolean;
+  /** Chaque écriture qui a échoué, demandée par le jeu ou par la plateforme. */
+  onFailure(listener: (failure: SaveFailure) => void): Unsubscribe;
   /** Écrit tout de suite, à un moment déclaré dans le manifeste (`level-end`, `manual`, ...). */
   write(moment: SaveMoment, snapshot: SaveSnapshot): Promise<SaveStatus>;
+}
+
+// Réglages gardés par le jeu (pont 1.3).
+
+/**
+ * Réglages du jeu gardés sur cette machine, d'une partie à l'autre, chez l'hôte comme chez
+ * l'invité. Mêmes méthodes que `localStorage`, que Duo efface à la fin de chaque partie (ADR
+ * 0004): un jeu passe de l'un à l'autre sans autre changement. Rien ne part sur le réseau. Limites:
+ * 32 clés, 64 Kio en tout. Ce qui est relu se valide, comme toute donnée externe.
+ */
+export interface GameStorage {
+  /** Vrai si Duo garde ces réglages. Faux (Duo 0.4, faux hôte): ils valent pour la page. */
+  readonly durable: boolean;
+  getItem(key: string): string | null;
+  /** Lève une `RangeError` au-delà des limites, sans rien changer. */
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
 }
 
 // Résultats (hôte seulement).
@@ -290,6 +326,10 @@ export interface MatchResult {
  * Résumé d'une séance: avancement (0 à 1) et trois statistiques au plus, libellé de
  * 32 caractères et valeur de 16 (« Jours vécus », « 3 »). Le SDK coupe ce qui dépasse.
  * La plateforme le range dans l'historique et le montre à l'écran de fin et dans le salon.
+ *
+ * Score cumulé (ADR 0030): d'une séance à l'autre, Duo additionne les statistiques de même libellé
+ * dont la valeur est un nombre entier. Un nombre qui ne s'additionne pas (un record, une moyenne)
+ * s'écrit donc avec son unité (« 3,2 kg »).
  */
 export interface SessionSummary {
   readonly progress?: number;
@@ -442,6 +482,8 @@ interface DuoContextBase<TAction extends string> {
   readonly net: Net;
   readonly audio: Audio;
   readonly assets: Assets;
+  /** Réglages du jeu gardés sur cette machine d'une partie à l'autre (pont 1.3). */
+  readonly storage: GameStorage;
   readonly log: Logger;
   readonly notebook: Notebook;
   /** Menu du jeu: pause commune, réglages et sortie de partie fournis par Duo (pont 1.2). */

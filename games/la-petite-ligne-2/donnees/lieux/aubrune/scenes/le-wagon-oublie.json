@@ -9,7 +9,11 @@
     {
       "do": "camera",
       "focus": {
-        "point": "tw3"
+        "point": "wagon-vue"
+      },
+      "offset": {
+        "x": 0,
+        "y": -2.5
       },
       "seconds": 3
     },

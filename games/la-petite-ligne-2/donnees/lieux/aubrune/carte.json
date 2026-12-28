@@ -11,10 +11,11 @@
     { "x": 238, "y": 24, "w": 3, "h": 1 },
     { "x": 238, "y": 25, "w": 2, "h": 4 },
     { "x": 356, "y": 28, "w": 1, "h": 1 },
-    { "x": 360, "y": 28, "w": 24, "h": 7 },
+    { "x": 359, "y": 28, "w": 25, "h": 4 },
     { "x": 237, "y": 29, "w": 3, "h": 1 },
     { "x": 237, "y": 30, "w": 2, "h": 3 },
     { "x": 356, "y": 32, "w": 1, "h": 3 },
+    { "x": 360, "y": 32, "w": 24, "h": 3 },
     { "x": 233, "y": 33, "w": 6, "h": 1 },
     { "x": 230, "y": 34, "w": 12, "h": 1 },
     { "x": 229, "y": 35, "w": 14, "h": 1 },
@@ -376,7 +377,7 @@
     "te3": { "x": 344, "y": 84 },
     "te4": { "x": 356, "y": 70 },
     "portail": { "x": 362, "y": 52 },
-    "es": { "x": 358.5, "y": 30.5 },
+    "es": { "x": 357.5, "y": 30.5 },
     "tw6": { "x": 80, "y": 97.5 },
     "i5": { "x": 78, "y": 141 },
     "mp": { "x": 143.5, "y": 126.5 },
@@ -4342,14 +4343,6 @@
       "pourquoi": "l'angle du mur: il joint les deux pans, sans jour"
     },
     {
-      "id": "escalier-du-tunnel",
-      "type": "tete-d-escalier",
-      "x": 360.5,
-      "y": 30.5,
-      "rotation": 3,
-      "pourquoi": "la sortie de l'escalier de service, prise dans le talus, face à la porte à la chaîne: on débouche dans la courette, puis au belvédère"
-    },
-    {
       "id": "fil-1",
       "type": "poteau-du-telegraphe",
       "x": 301.5,
@@ -4390,28 +4383,12 @@
       "pourquoi": "le dernier avant le coteau: le fil passe la colline"
     },
     {
-      "id": "depot-traverses",
-      "type": "traverses-empilees",
-      "x": 309.5,
-      "y": 90,
-      "rotation": 0,
-      "pourquoi": "le long de la voie, à 5 m de l'axe: la dernière réparation, posée où le train de travaux l'a laissée"
-    },
-    {
       "id": "borne-kilometre-5",
       "type": "borne-kilometrique",
       "x": 306.5,
       "y": 93.5,
       "rotation": 0,
       "pourquoi": "au bord du fossé: cinq kilomètres depuis l'embranchement"
-    },
-    {
-      "id": "signal-carre",
-      "type": "signal-carre",
-      "x": 351.5,
-      "y": 68.5,
-      "rotation": 0,
-      "pourquoi": "à gauche de la voie en allant vers le tunnel, face au sud d'où l'on arrive, à 5 m de l'axe: il protège le portail, fermé"
     },
     {
       "id": "fond-traverses",
@@ -4422,28 +4399,12 @@
       "pourquoi": "à l'extérieur de la courbe, là où le wagonnet les a basculées"
     },
     {
-      "id": "fond-rocher",
-      "type": "gros-rocher",
-      "x": 363.5,
-      "y": 69,
-      "rotation": 0,
-      "pourquoi": "tombé du coteau, dehors de la courbe: la tranchée se referme"
-    },
-    {
       "id": "fond-ronces",
       "type": "ronces",
       "x": 342.5,
       "y": 93.5,
       "rotation": 0,
       "pourquoi": "la friche gagne sur le côté sud: mûres de l'été et de l'automne"
-    },
-    {
-      "id": "fond-essieu",
-      "type": "essieu-perdu",
-      "x": 334.5,
-      "y": 97.5,
-      "rotation": 0,
-      "pourquoi": "un essieu versé dans l'herbe, sous le talus de la courbe"
     },
     {
       "id": "guerite-du-cantonnier",
@@ -4500,6 +4461,46 @@
       "y": 23.5,
       "rotation": 0,
       "pourquoi": "l'auge des prés du Haut, au bord du sentier: les bêtes montaient ici l'été"
+    },
+    {
+      "id": "fond-essieu",
+      "type": "essieu-perdu",
+      "x": 334.5,
+      "y": 97.5,
+      "rotation": 0,
+      "pourquoi": "un essieu laissé dans la friche, à 7 m de la voie: personne n'est revenu le chercher"
+    },
+    {
+      "id": "depot-traverses",
+      "type": "traverses-empilees",
+      "x": 309.5,
+      "y": 90,
+      "rotation": 0,
+      "pourquoi": "le long de la voie, à 6,5 m de l'axe: la dernière réparation, posée où le train de travaux l'a laissée"
+    },
+    {
+      "id": "fond-rocher",
+      "type": "gros-rocher",
+      "x": 363.5,
+      "y": 69,
+      "rotation": 0,
+      "pourquoi": "un gros bloc de la friche, au dehors de la courbe, à 7 m de la voie: les poseurs l'ont roulé là pour passer"
+    },
+    {
+      "id": "signal-carre",
+      "type": "signal-carre",
+      "x": 351.5,
+      "y": 68.5,
+      "rotation": 0,
+      "pourquoi": "à gauche de la voie en allant vers le tunnel, face au sud d'où l'on arrive, à 4,4 m de l'axe: il protège le portail, fermé"
+    },
+    {
+      "id": "escalier-du-tunnel",
+      "type": "tete-d-escalier",
+      "x": 360.5,
+      "y": 30.5,
+      "rotation": 3,
+      "pourquoi": "la sortie de l'escalier de service, prise dans le talus: on monte par ses marches, on débouche dans la courette face à la porte à la chaîne, puis au belvédère"
     },
     {
       "id": "vieux-chene",
@@ -5055,11 +5056,11 @@
       4, 21, 7, 9, 2, 21, 2, 6, 3, 21, 11, 15, 11, 6, 5, 15, 10, 21, 32, 22, 38, 0, 132, 21, 21, 5,
       9, 21, 41, 5, 8, 21, 47, 6, 3, 21, 9, 9, 2, 21, 3, 6, 2, 21, 11, 15, 14, 6, 4, 15, 8, 21, 32,
       22, 38, 0, 132, 21, 21, 5, 5, 21, 49, 5, 5, 21, 46, 6, 2, 21, 10, 9, 2, 21, 3, 6, 3, 21, 10,
-      15, 16, 6, 4, 15, 6, 21, 32, 22, 42, 0, 1, 22, 3, 0, 124, 21, 21, 5, 5, 21, 51, 5, 3, 21, 46,
-      6, 2, 21, 9, 9, 3, 21, 4, 6, 2, 21, 10, 15, 18, 6, 4, 15, 4, 21, 32, 22, 34, 6, 11, 22, 1, 0,
-      124, 21, 22, 5, 5, 21, 50, 5, 4, 21, 44, 6, 2, 21, 10, 9, 2, 21, 5, 6, 3, 21, 9, 15, 20, 6, 4,
-      15, 2, 21, 32, 22, 30, 6, 16, 0, 124, 21, 23, 5, 5, 21, 50, 5, 3, 21, 44, 6, 2, 21, 10, 9, 2,
-      21, 6, 6, 2, 21, 9, 15, 22, 6, 4, 21, 32, 22, 26, 6, 19, 22, 1, 0, 124, 21, 24, 5, 5, 21, 49,
+      15, 16, 6, 4, 15, 6, 21, 32, 22, 42, 0, 1, 22, 2, 0, 125, 21, 21, 5, 5, 21, 51, 5, 3, 21, 46,
+      6, 2, 21, 9, 9, 3, 21, 4, 6, 2, 21, 10, 15, 18, 6, 4, 15, 4, 21, 32, 22, 34, 6, 10, 22, 1, 0,
+      125, 21, 22, 5, 5, 21, 50, 5, 4, 21, 44, 6, 2, 21, 10, 9, 2, 21, 5, 6, 3, 21, 9, 15, 20, 6, 4,
+      15, 2, 21, 32, 22, 30, 6, 15, 0, 125, 21, 23, 5, 5, 21, 50, 5, 3, 21, 44, 6, 2, 21, 10, 9, 2,
+      21, 6, 6, 2, 21, 9, 15, 22, 6, 4, 21, 32, 22, 26, 6, 18, 22, 1, 0, 125, 21, 24, 5, 5, 21, 49,
       5, 3, 21, 44, 6, 2, 21, 10, 9, 2, 21, 6, 6, 2, 21, 9, 15, 23, 6, 5, 21, 30, 22, 22, 6, 8, 22,
       12, 0, 1, 22, 3, 0, 124, 21, 25, 5, 5, 21, 48, 5, 4, 21, 43, 6, 2, 21, 6, 9, 6, 21, 7, 6, 2,
       21, 8, 15, 25, 6, 5, 21, 28, 22, 18, 6, 8, 22, 16, 0, 1, 22, 3, 0, 124, 21, 26, 5, 5, 21, 48,
@@ -5506,8 +5507,10 @@
         [356, 29],
         [357, 29],
         [357, 28],
-        [360, 28],
-        [360.02, 28],
+        [359, 28],
+        [359, 32],
+        [360, 32],
+        [360.02, 32],
         [360.02, 50],
         [368, 50],
         [368, 52],
@@ -5949,7 +5952,7 @@
       "te3": { "x": 344, "y": 84 },
       "te4": { "x": 356, "y": 70 },
       "portail": { "x": 362, "y": 52 },
-      "es": { "x": 358.5, "y": 30.5 },
+      "es": { "x": 357.5, "y": 30.5 },
       "tw6": { "x": 80, "y": 97.5 },
       "i5": { "x": 78, "y": 141 },
       "mp": { "x": 143.5, "y": 126.5 },
@@ -6036,7 +6039,7 @@
       "passage-tunnel-bouche": { "x": 362.5, "y": 50.5 },
       "tunnel-bouche": { "x": 220.5, "y": 245.5 },
       "passage-tunnel-escalier": { "x": 358.5, "y": 30.5 },
-      "tunnel-escalier": { "x": 218.5, "y": 224.5 },
+      "tunnel-escalier": { "x": 222.5, "y": 224.5 },
       "tu1": { "x": 220.5, "y": 229.5 },
       "tu2": { "x": 220.5, "y": 224.5 },
       "tu3": { "x": 220.5, "y": 215.5 }
@@ -6350,7 +6353,7 @@
       { "a": "portail", "b": "passage-tunnel-bouche", "kind": "chemin", "lock": null },
       { "a": "passage-tunnel-bouche", "b": "tunnel-bouche", "kind": "porte", "lock": null },
       { "a": "es", "b": "passage-tunnel-escalier", "kind": "chemin", "lock": null },
-      { "a": "passage-tunnel-escalier", "b": "tunnel-escalier", "kind": "porte", "lock": null },
+      { "a": "passage-tunnel-escalier", "b": "tunnel-escalier", "kind": "porte", "lock": "v10" },
       { "a": "tunnel-bouche", "b": "tunnel-escalier", "kind": "interieur", "lock": null },
       { "a": "tunnel-bouche", "b": "tu1", "kind": "interieur", "lock": null },
       { "a": "tunnel-bouche", "b": "tu2", "kind": "interieur", "lock": null },
@@ -6808,8 +6811,8 @@
       "name": "le signal carré, rouillé",
       "kind": "histoire",
       "node": "te4",
-      "x": 359,
-      "y": 71
+      "x": 351.5,
+      "y": 68.5
     },
     "saule-ile": {
       "name": "le saule têtard de l'Île (coin de pêche du bief)",
@@ -7141,6 +7144,13 @@
       "to": "tunnel-bouche",
       "width": 3
     },
-    "passage-tunnel-escalier": { "x": 358.5, "y": 30.5, "facing": 3, "to": "tunnel-escalier" }
+    "passage-tunnel-escalier": {
+      "x": 358.5,
+      "y": 30.5,
+      "facing": 3,
+      "to": "tunnel-escalier",
+      "opens": [{ "type": "remembered", "key": "aubrune.verrou.v10", "equals": true }],
+      "says": "La porte de l'escalier de service est fermée. Pas encore: la cachette d'Émile d'abord, au fond, à deux."
+    }
   }
 }

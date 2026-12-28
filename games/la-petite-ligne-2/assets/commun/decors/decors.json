@@ -9129,10 +9129,10 @@
    "states": {
     "open": "stair-door-chained-open"
    },
-   "triangles": 250,
+   "triangles": 244,
    "trianglesParMateriau": {
     "metal": 152,
-    "moellon": 86,
+    "moellon": 80,
     "tuile": 12
    }
   },
@@ -9152,31 +9152,32 @@
     "model": "stair-door-chained",
     "state": "open"
    },
-   "triangles": 238,
+   "triangles": 232,
    "trianglesParMateriau": {
     "metal": 140,
-    "moellon": 86,
+    "moellon": 80,
     "tuile": 12
    }
   },
   "stair-head": {
    "bottom": 0.0,
-   "budget": 260,
+   "budget": 320,
    "family": "mobilier",
    "file": "aubrune-mobilier.glb",
-   "pourquoi": "tête de l'escalier de service du tunnel, prise dans le talus: trois marches, puis le noir",
+   "pourquoi": "tête de l'escalier de service du tunnel, prise dans le talus: on monte par ses marches (30 cm de giron), main courante de fer",
    "size": {
-    "d": 2.58,
+    "d": 2.78,
     "h": 2.25,
     "w": 2.82
    },
    "source": "recoltables-aubrune",
-   "triangles": 180,
+   "triangles": 276,
    "trianglesParMateriau": {
+    "metal": 64,
     "moellon": 44,
     "mousse": 84,
-    "pierre": 42,
-    "terre": 10
+    "pierre": 72,
+    "terre": 12
    }
   },
   "standing-clock": {
@@ -10297,6 +10298,25 @@
     "braise": 22,
     "metal": 86,
     "pierre": 138
+   }
+  },
+  "tunnel-niche-stairs": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "la deuxième niche: l'arc de pierre autour de la porte de l'escalier de service, plaque aux trois marches, lampe au jambage",
+   "size": {
+    "d": 0.48,
+    "h": 2.04,
+    "w": 1.84
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 200,
+   "trianglesParMateriau": {
+    "braise": 22,
+    "metal": 82,
+    "pierre": 96
    }
   },
   "tunnel-portal": {

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "jeanne-voisinage-apres",
+  "villager": "jeanne",
+  "priority": 45,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.jeanne",
+      "equals": "fait"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.jeanne-livre",
+        "of": "actor"
+      }
+    }
+  ],
+  "once": "player",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "jeanne",
+      "text": "Ta moitié est passée avec la coquille ! Je t'ai mis dans le carnet aussi, juste à côté. Au stylo, pareil.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}

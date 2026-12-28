@@ -1,0 +1,76 @@
+// GABARIT: une pièce sans bâtiment (tunnel, grotte, souterrain) et ses passages vers le dehors.
+// Ajouter, dans donnees-src/lieux/<lieu>/plan/ (commentaires retirés), puis `pnpm lieu <lieu>`:
+//   "noeuds" et "aretes" dans dehors/chemins.json; "interieur" dans interieurs/<id>.json, son id dans
+//   "interieurs" de lieu.json. Schéma: outils/lieu/schema.ts. Test court: tests/lieu-passages.test.ts.
+{
+  "noeuds": {
+    // Devant chaque passage, au dehors, à 10 m au plus de sa case.
+    "versant-ouest": { "x": 36.5, "y": 24.5, "zone": "bourg" },
+    "versant-est": { "x": 46.5, "y": 24.5, "zone": "bourg" },
+    // Sous terre: sa vraie place (pour les distances), et `dans`: la pièce, qui a un point du même nom.
+    "grotte-coeur": { "x": 41.5, "y": 24.5, "zone": "bourg", "dans": "grotte" }
+  },
+  "aretes": [
+    { "a": "quai", "b": "versant-ouest", "classe": "sentier", "nom": null, "verrou": null },
+    // Une arête du dehors vers le sous-sol par passage, avec le même verrou que lui.
+    {
+      "a": "versant-ouest",
+      "b": "grotte-coeur",
+      "classe": "interieur",
+      "nom": "la grotte",
+      "verrou": null
+    },
+    {
+      "a": "grotte-coeur",
+      "b": "versant-est",
+      "classe": "interieur",
+      "nom": "la grotte",
+      "verrou": null
+    }
+  ],
+  "interieur": {
+    "schema": 1,
+    "id": "grotte",
+    // Aucun bâtiment, donc pas de porte: des passages.
+    "batiment": null,
+    "nom": "la grotte",
+    "largeur": 8,
+    "hauteur": 5,
+    "niveau": 0,
+    // Une place libre sous le dehors, à une case au moins des autres pièces.
+    "annexe": { "x": 2, "y": 50 },
+    "note": "une grotte d'un versant à l'autre: on la traverse au lieu de contourner la butte",
+    "pieces": [["grotte", [0, 0, 8, 5]]],
+    "fonctions": { "grotte": ["local-technique"] },
+    "cloisons": [],
+    "meubles": [],
+    "points": [{ "id": "grotte-coeur", "x": 4.5, "y": 2.5, "role": "histoire", "qui": null }],
+    "porte": null,
+    "escaliers": [],
+    "passages": [
+      {
+        "id": "ouest",
+        // La case de la pièce, et le regard de qui ENTRE (0 sud, 1 est, 2 nord, 3 ouest).
+        "x": 0.5,
+        "y": 2.5,
+        "regard": 1,
+        // La case du dehors, libre, et le regard de qui SORT.
+        "dehors": { "x": 38.5, "y": 24.5, "regard": 3 },
+        "noeud": "versant-ouest",
+        "pourquoi": "la bouche du versant ouest, face au quai"
+        // Facultatif: "largeur" (m, 0.6 à 4); "verrou" (il ferme aussi une arête du dehors) et "refus", la
+        // phrase dite devant le passage fermé (absente: « pas_encore » du verrou).
+      },
+      {
+        "id": "est",
+        "x": 7.5,
+        "y": 2.5,
+        "regard": 3,
+        "dehors": { "x": 44.5, "y": 24.5, "regard": 1 },
+        "noeud": "versant-est",
+        "pourquoi": "la bouche de l'autre versant"
+      }
+    ],
+    "jeu": { "style": "cave" }
+  }
+}

@@ -4,11 +4,19 @@
  */
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
-import type { BeatDef, Focus, GestureDef, GestureRun, Role } from '../../donnees/schemas/scene';
+import type {
+  BeatDef,
+  Focus,
+  GestureDef,
+  GestureRun,
+  SceneDef,
+  Role,
+  SceneRun,
+} from '../../donnees/schemas/scene';
 import { SIM_DT } from '../noyau/constantes';
-import type { ReadonlyWorld } from '../../etat/monde';
+import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import { agreeFor } from '../dialogues/accords';
-import { audienceOf, playerOfRole } from './lecteur';
+import { audienceOf, playerOfRole } from './roles';
 
 export type SceneBeatView =
   | {
@@ -41,6 +49,8 @@ export type SceneBeatView =
       }[];
       /** Les gestes doivent réussir ensemble, à ce délai près (s); `null`: chacun à son tour. */
       readonly together: number | null;
+      /** Ce que ce joueur voit après une mauvaise option (`choose`), `null`: rien. */
+      readonly note: string | null;
     }
   | { readonly kind: 'other' };
 
@@ -51,7 +61,7 @@ export interface SceneView {
   readonly roleName: string | null;
   readonly beat: SceneBeatView;
   /** Caméra suggérée tant qu'elle dure, `null`: libre. */
-  readonly camera: { readonly x: number; readonly y: number } | null;
+  readonly camera: { readonly x: number; readonly y: number; readonly key: number } | null;
   readonly fade: 'black' | 'clear';
 }
 
@@ -66,12 +76,22 @@ function focusAt(
   return body === undefined ? null : { x: body.x, y: body.y };
 }
 
+/** Le décalage écrit au dernier temps `camera` joué: il se lit dans les données, pas dans l'état. */
+function offsetOf(def: SceneDef, beat: number): { readonly x: number; readonly y: number } {
+  for (let i = Math.min(beat, def.beats.length - 1); i >= 0; i--) {
+    const at = def.beats[i];
+    if (at?.do === 'camera') return at.offset ?? { x: 0, y: 0 };
+  }
+  return { x: 0, y: 0 };
+}
+
 function gestureView(
   world: ReadonlyWorld,
   gesture: GestureDef | undefined,
   run: GestureRun | undefined,
 ): { type: GestureDef['type']; progress: number; down: boolean } | null {
   if (gesture === undefined) return null;
+  if (gesture.type === 'choose') return { type: 'choose', progress: 0, down: false };
   const since = run?.since ?? null;
   const down = run?.down ?? false;
   if (since === null) return { type: gesture.type, progress: 0, down };
@@ -79,6 +99,23 @@ function gestureView(
   const elapsed = (world.tick - since) * SIM_DT;
   const progress = gesture.seconds <= 0 ? 1 : Math.min(1, elapsed / gesture.seconds);
   return { type: gesture.type, progress, down };
+}
+
+/** Ce que la dernière option choisie montre à ce rôle. */
+function noteOf(
+  run: DeepReadonly<SceneRun>,
+  beat: Extract<BeatDef, { do: 'await' }>,
+  role: Role | null,
+  agree: (text: string) => string,
+): string | null {
+  if (role === null) return null;
+  for (const [i, { gesture }] of beat.parts.entries()) {
+    const tried = run.gestures?.[i === 0 ? 0 : 1].tried;
+    if (gesture?.type !== 'choose' || tried === undefined || tried === gesture.answer) continue;
+    const says = gesture.options[tried]?.says;
+    if (says !== undefined) return agree(says[role]);
+  }
+  return null;
 }
 
 export function sceneView(
@@ -119,12 +156,15 @@ export function sceneView(
           : [],
       ),
       together: beat.together ?? null,
+      note: noteOf(run, beat, role, (text) => agreeFor(world, player, text)),
     };
   }
+  const wanted = run.camera !== null && run.camera.until > world.tick ? run.camera : null;
+  const at = wanted === null ? null : focusAt(world, content, run.place, wanted.focus);
+  // `until` distingue deux temps `camera`: qui a refusé l'un (il marche) accepte le suivant.
+  const off = offsetOf(def, run.beat);
   const camera =
-    run.camera !== null && run.camera.until > world.tick
-      ? focusAt(world, content, run.place, run.camera.focus)
-      : null;
+    wanted === null || at === null ? null : { x: at.x + off.x, y: at.y + off.y, key: wanted.until };
   return {
     scene: def.id,
     title: def.title,

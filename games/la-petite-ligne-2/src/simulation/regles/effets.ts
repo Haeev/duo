@@ -13,8 +13,8 @@ import { equipBag, giveItem } from '../sac/actions';
 import { changeBond } from '../dialogues/amitie';
 import { effectTargets } from '../dialogues/echanges';
 import { earn, pay } from '../sac/argent';
-import { removeItem } from '../sac/inventaire';
 import { revealLook } from './apparence';
+import { removeAccepted } from './belle-qualite';
 import { bump, playerFactKey, remember } from './memoire';
 import { giveEntry, givePiece, givePlan, giveRecipe } from './recompenses';
 import { choose } from '../quetes/decisions';
@@ -35,7 +35,8 @@ export function applyEffect(sim: SimContext, actor: PlayerIndex, effect: Effect)
       return;
     case 'take_item':
       for (const p of effectTargets(actor, effect.to))
-        if (removeItem(sim.world.players[p], effect.item, effect.count)) sim.touch('players');
+        if (removeAccepted(sim.content, sim.world.players[p], effect.item, effect.count))
+          sim.touch('players');
       return;
     case 'give_money':
       for (const p of effectTargets(actor, effect.to)) earn(sim, p, effect.amount);

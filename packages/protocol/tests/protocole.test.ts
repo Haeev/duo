@@ -111,10 +111,11 @@ describe('messages du pont', () => {
 });
 
 describe('pont 1.2: Échap au jeu et menu du jeu (ADR 0025)', () => {
-  it('annonce le pont 1.2, compatible avec les jeux 1.0 et 1.1', () => {
-    expect(BRIDGE_VERSION).toBe('1.2');
+  it('annonce le pont 1.3, compatible avec les jeux 1.0, 1.1 et 1.2', () => {
+    expect(BRIDGE_VERSION).toBe('1.3');
     expect(isBridgeCompatible('1.0', BRIDGE_VERSION)).toBe(true);
     expect(isBridgeCompatible('1.1', BRIDGE_VERSION)).toBe(true);
+    expect(isBridgeCompatible('1.2', BRIDGE_VERSION)).toBe(true);
     expect(isBridgeCompatible('1.2', '1.1')).toBe(false);
   });
 
