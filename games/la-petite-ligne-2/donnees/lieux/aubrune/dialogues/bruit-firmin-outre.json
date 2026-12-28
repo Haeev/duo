@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "bruit-firmin-outre",
+  "villager": "firmin",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.bruit.firmin-outre",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.bruit.firmin-outre-dit"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Odette me présente ses condoléances. Pour un képi ! Il me faut deux témoins, sur ce quai. Deux ! Article 9.",
+      "emote": null,
+      "next": "dit"
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.firmin-outre-dit",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

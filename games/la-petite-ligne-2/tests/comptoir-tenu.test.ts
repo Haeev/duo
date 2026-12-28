@@ -71,6 +71,24 @@ function counterContent(): Content {
       'player',
       'Tiens, c’est pour toi.',
     );
+    // Le chargement veut une donnée qui écrive ces deux faits; le test les écrit, celle-ci jamais.
+    files['lieux/aubrune/dialogues/odette-essai-source.json'] = {
+      ...oneLine(
+        'odette-essai-source',
+        0,
+        [{ type: 'money_at_least', amount: 10_000_000 }],
+        null,
+        'x',
+      ),
+      start: 'e1',
+      nodes: {
+        e1: {
+          kind: 'effects',
+          effects: [GIFT, MEMORY].map((key) => ({ type: 'remember', key, value: true, by: 'duo' })),
+          next: null,
+        },
+      },
+    };
     files['lieux/aubrune/dialogues/odette-essai-souvenir.json'] = oneLine(
       'odette-essai-souvenir',
       30,

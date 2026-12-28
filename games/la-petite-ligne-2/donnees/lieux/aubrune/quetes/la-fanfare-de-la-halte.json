@@ -224,9 +224,9 @@
           },
           "done": [
             {
-              "type": "need_at_least",
-              "need": "sleep",
-              "value": 95
+              "type": "days_since",
+              "key": "aubrune.fanfare.nuit",
+              "atLeast": 1
             }
           ],
           "together": false,

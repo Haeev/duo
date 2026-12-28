@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "bruit-basile",
+  "villager": "basile",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.bruit.basile",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.bruit.basile-dit"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "basile",
+      "text": "Un chat. Qui vole.",
+      "emote": null,
+      "next": "dit"
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.basile-dit",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "basile",
+      "text": "... Haut ? Demande à Honorine.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

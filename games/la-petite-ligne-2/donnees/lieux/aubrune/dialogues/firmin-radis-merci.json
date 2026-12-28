@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "firmin-radis-merci",
+  "villager": "firmin",
+  "priority": 61,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.acte2.commande-jardin",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.acte2.legumes-donnes"
+      }
+    },
+    {
+      "type": "item_in_bag",
+      "item": "radis",
+      "count": 4
+    }
+  ],
+  "once": null,
+  "start": "prise",
+  "nodes": {
+    "prise": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_item",
+          "item": "radis",
+          "count": 4
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.acte2.legumes-donnes",
+          "value": "radis",
+          "by": "duo"
+        }
+      ],
+      "next": "a1"
+    },
+    "a1": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Radis, quatre. Fanes comprises. Je coche, je signe, et je les range par taille.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "mado-voisinage",
+  "villager": "mado",
+  "priority": 45,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.mado",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.mado-dit"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "mado",
+      "text": "Ha ! Les gardes ! Mon soufflet a deux poignées et je n'ai que deux bras, déjà pris. Une poignée chacun, approchez !",
+      "emote": null,
+      "next": "dit"
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.mado-dit",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "fin"
+    },
+    "fin": {
+      "kind": "line",
+      "speaker": "mado",
+      "text": "À deux, hein ! Seul, il tousse. Ho... hisse ! Ho... hisse ! Tant que je ne ris pas, vous soufflez.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}

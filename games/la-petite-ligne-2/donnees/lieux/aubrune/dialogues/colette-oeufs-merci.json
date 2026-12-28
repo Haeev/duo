@@ -23,17 +23,6 @@
       "speaker": "colette",
       "text": "Deux beaux œufs ! Je n'ouvrirai pas le four. Je regarderai par le carreau. Ça ne compte pas, le carreau.",
       "emote": "joy",
-      "next": "a2"
-    },
-    "a2": {
-      "kind": "effects",
-      "effects": [
-        {
-          "type": "give_item",
-          "item": "livre-de-cuisine",
-          "count": 1
-        }
-      ],
       "next": "a3"
     },
     "a3": {

@@ -20,6 +20,7 @@ import { sitBehaviour } from './asseoir';
 import { gatherBehaviour } from './cueillir';
 import { deskBehaviour } from './guichet';
 import { sleepBehaviour } from './dormir';
+import { alarmBehaviour } from './reveil';
 import { talkBehaviour } from './parler';
 import { mirrorBehaviour } from './miroir';
 import { pickupBehaviour } from './ramasser';
@@ -50,6 +51,7 @@ export const BRICK_BEHAVIOURS: BrickRegistry = {
   gather: gatherBehaviour,
   sit: sitBehaviour,
   sleep: sleepBehaviour,
+  alarm: alarmBehaviour,
   store: storeBehaviour,
   ...NEEDS_BRICKS,
   ...BAG_BRICKS,

@@ -5,6 +5,7 @@
  * (`botAct`, `createAngler`): seules leurs notes et leur journal partent à la simulation, comme
  * en vrai.
  */
+import { fieldView } from '../../src/simulation/cultures/potager';
 import { botAct, createMinigame } from '../../src/simulation/cuisine/minijeu';
 import { capLeft, isTrading, offerFor } from '../../src/simulation/commerces/prix';
 import { partOf } from '../../src/simulation/cuisine/recettes';
@@ -399,6 +400,35 @@ export function tendField(story: Story, player: P, field: string, seed: string |
   }
   r.emptyHands(player);
   return sown;
+}
+
+/** Arrose tout ce qui a soif, arrosoir en main; rend le nombre de coups. */
+export function waterField(story: Story, field: string): number {
+  const r = story.robot;
+  const thirsty = (): boolean => (fieldView(r.sim, field) ?? []).some((x) => x.thirsty);
+  const player = ([0, 1] as const).find((p) =>
+    r.slots(p).some((s) => s.stack !== null && r.content.items[s.stack.item]?.tool?.kind === 'can'),
+  );
+  const can = player === undefined ? undefined : r.slots(player).find((s) => s.stack !== null && r.content.items[s.stack.item]?.tool?.kind === 'can');
+  const object = r.place.map.objects.find((o) => o.id === field);
+  const held = can?.stack?.item;
+  if (player === undefined || held === undefined || object === undefined || !thirsty()) return 0;
+  if (r.reach(player, field) !== null) return 0;
+  let strokes = 0;
+  for (const spot of r.spotsFor(player, field).slice(0, 28)) {
+    if (!thirsty()) break;
+    if (r.walkTo(player, spot, 0.1) !== null) continue;
+    r.hold(player, held);
+    r.face(player, object);
+    const aim = r.aim(player);
+    if (aim?.id !== field || aim.verb !== 'Arroser' || aim.refusal !== null) continue;
+    r.press(player);
+    r.finishGesture(player);
+    r.wait(0.15);
+    strokes += 1;
+  }
+  r.emptyHands(player);
+  return strokes;
 }
 
 function crop(story: Story, player: P, item: string, count: number): Outcome | null {

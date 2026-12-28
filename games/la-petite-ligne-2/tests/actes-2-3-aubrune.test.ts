@@ -126,6 +126,7 @@ function visible(sim: Sim, villager: string): boolean {
 function nightThenMorning(sim: Sim, minute = 540): void {
   for (const p of [0, 1] as const) sim.world.players[p].needs.sleep = 100;
   wait(sim, 0.5);
+  sim.world.common.day += 1;
   sim.world.minutes = minute;
 }
 
@@ -261,7 +262,7 @@ describe('écriture des actes 2 et 3 d’Aubrune', () => {
     carry(sim, 0, { goujon: 2 });
     talk(sim, 0, 'achille');
     carry(sim, 0, { radis: 6, oeuf: 4, goujon: 3, buche: 5 });
-    expect(talk(sim, 0, 'firmin')[0]).toBe('firmin-commande#n1');
+    expect(talk(sim, 0, 'firmin')[0]).toBe('firmin-radis-merci#a1');
     expect(sim.world.progress.quests[ACT_2]?.chapter).toBe('le-premier-train');
 
     // Le premier train: la pendule repart, trois voyageurs descendent, la lettre de Rosalie.

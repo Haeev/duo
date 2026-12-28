@@ -135,8 +135,9 @@ const DIALOGUES: Json[] = [
   dialogue('d-ok', CHEFFE, 1),
   porte('d-porte', 3, true),
   porte('d-porte-ok', 4, false),
-  // Fait que personne n'écrit, contre un fait écrit par la suite d'essai.
-  dialogue('d-orphelin', CHEFFE, 2, { when: [vrai('essai-gare.analyse.inconnu', true)] }),
+  // Fait que personne n'écrit, contre un fait écrit par la suite d'essai. Le chargement le refuse
+  // aussi (BS20): la condition s'ajoute donc une fois les données chargées.
+  dialogue('d-orphelin', CHEFFE, 2),
   dialogue('d-fait-ok', CHEFFE, 2, { when: [vrai('essai-gare.sonnerie', 'finie')] }),
 ];
 
@@ -150,7 +151,11 @@ beforeAll(() => {
   const files = dataFiles();
   for (const q of QUETES) files[`lieux/${LIEU}/quetes/${String(q.id)}.json`] = q;
   for (const d of DIALOGUES) files[`lieux/${LIEU}/dialogues/${String(d.id)}.json`] = d;
-  constats = analyserQuetes(loadContent(files), LIEU, null, chargerReglages()).constats;
+  const content = loadContent(files);
+  content.places[LIEU]?.dialogues
+    .find((d) => d.id === 'd-orphelin')
+    ?.when.push({ type: 'remembered', key: 'essai-gare.analyse.inconnu', equals: true });
+  constats = analyserQuetes(content, LIEU, null, chargerReglages()).constats;
 });
 
 describe('analyse des quêtes', () => {
