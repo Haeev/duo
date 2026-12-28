@@ -42,8 +42,13 @@ export interface SceneWaitingSettings {
    * céder la place à une autre scène, et rend leur liberté aux habitants qu'elle retenait.
    */
   readonly idleSeconds: number;
+  /**
+   * Touche lue relâchée moins longtemps que cela (s): le geste tenu continue. L'hôte ne devine
+   * jamais la touche de l'invité: sans cette marge, chaque message en retard le remettait à zéro.
+   */
+  readonly releaseGraceSeconds: number;
   /** Scènes rangées en attente au plus (borne aussi le schéma de l'état). */
   readonly max: number;
 }
 
-export const SCENE_WAITING: SceneWaitingSettings = { idleSeconds: 60, max: 8 };
+export const SCENE_WAITING: SceneWaitingSettings = { idleSeconds: 60, releaseGraceSeconds: 0.4, max: 8 };

@@ -59,6 +59,8 @@ export type GestureDef = v.InferOutput<typeof GestureSchema>;
 export const GestureRunSchema = v.strictObject({
   down: v.boolean(),
   since: v.nullable(TickSchema),
+  /** Pas où la touche s'est lue relâchée pour la première fois; absent: tenue, ou geste arrêté. */
+  offSince: v.exactOptional(TickSchema),
 });
 export type GestureRun = v.InferOutput<typeof GestureRunSchema>;
 

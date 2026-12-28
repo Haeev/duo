@@ -7,7 +7,7 @@
  * rejouer; sinon elle attend le retour. Une scène qui attend une venue cède la place (`attente.ts`).
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
-import type { BeatDef, GestureDef, SceneDef, SceneRun } from '../../donnees/schemas/scene';
+import type { BeatDef, GestureDef, GestureRun, SceneDef, SceneRun } from '../../donnees/schemas/scene';
 import { stepOut } from '../habitants/rentrer';
 import { isOffstage } from '../../etat/habitants';
 import { doorChain } from '../lieux/traversee';
@@ -359,6 +359,15 @@ function walk(sim: SimContext, run: SceneRun, who: string, to: string, elapsed: 
   return false;
 }
 
+/** Relâchée depuis si peu (un message de l'invité en retard) que le geste tenu continue. */
+function stillHeld(sim: SimContext, g: GestureRun): boolean {
+  if (!g.down) return false;
+  g.offSince ??= sim.world.tick;
+  if ((sim.world.tick - g.offSince) * sim.dt < SCENE_WAITING.releaseGraceSeconds) return true;
+  delete g.offSince;
+  return false;
+}
+
 /**
  * Suit le geste d'une partie (touche d'action tenue, position du joueur) et dit s'il est réussi
  * maintenant. Chaque début, arrêt ou expiration part en événement `scene_gesture`.
@@ -388,7 +397,8 @@ function followGesture(
     down =
       at !== undefined &&
       Math.hypot(body.x - at.x, body.y - at.y) <= (gesture.radius ?? STORY.reachRadius);
-  } else down = sim.inputs[player].act;
+  } else down = sim.inputs[player].act || (gesture.type === 'hold' && stillHeld(sim, g));
+  if (down && sim.inputs[player].act) delete g.offSince;
   if (down !== g.down) {
     g.down = down;
     // Un appui reste valable après qu'on a lâché la touche; tenir et se tenir s'arrêtent.

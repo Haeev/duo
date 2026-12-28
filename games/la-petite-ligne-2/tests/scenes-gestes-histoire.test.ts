@@ -103,6 +103,27 @@ describe('gestes à deux de l’histoire principale', () => {
   });
 });
 
+describe('geste tenu par l’invité à travers le réseau', () => {
+  // L'hôte ne devine jamais la touche d'action: un message en retard d'un pas se lit « relâchée ».
+  it('un message en retard ne remet pas le geste à zéro, un vrai relâchement si', () => {
+    const at = (): Sim => {
+      const sim = begin('la-trappe', 'hd');
+      playThrough(sim, 'la-trappe', { until: gestureBeat('la-trappe') });
+      return sim;
+    };
+    const jittery = at();
+    const beat = sceneNow(jittery)?.beat ?? -1;
+    for (let i = 0; i < 75; i++) stepHeld(jittery, i % 7 === 0 ? [0] : [0, 1]);
+    expect(sceneNow(jittery)?.beat).toBeGreaterThan(beat);
+
+    const released = at();
+    for (let i = 0; i < 45; i++) stepHeld(released, [0, 1]);
+    for (let i = 0; i < 20; i++) stepHeld(released, [0]);
+    for (let i = 0; i < 30; i++) stepHeld(released, [0, 1]);
+    expect(sceneNow(released)?.beat).toBe(beat);
+  });
+});
+
 describe('touche d’action pendant un geste de scène', () => {
   function press(sim: Sim, player: PlayerIndex): string[] {
     const sent: string[] = [];
