@@ -1,5 +1,6 @@
 // Midi pile: les constats de la revue d'Hautefonte du 2026-12-28 (S03, S04, S06, S08, S21, S23, S25,
 // S27), chacun tenu par un test court.
+import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { soundsForEvent } from '../src/audio/regles';
 import { loadTables } from '../src/audio/table';
@@ -17,6 +18,15 @@ import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
 import { act, contextOf, wait } from './aides-l3';
 import { brasserieAt, HOOKS, SERVICE_ID, takeAprons } from './aides-midi';
 import { ATTENTIVE, playService, standAt } from './aides-service';
+
+/** Les clips que porte vraiment le corps des personnages (en-tête JSON du GLB). */
+function bodyClips(): string[] {
+  const glb = readFileSync(new URL('../assets/commun/personnages/body.glb', import.meta.url));
+  const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8')) as {
+    animations: { name: string }[];
+  };
+  return json.animations.map((a) => a.name);
+}
 
 const { events: table } = loadTables();
 let content: Content;
@@ -68,10 +78,7 @@ describe('S04, sons du service', () => {
     }
     const clips = Object.values(SERVICE.work).map((w) => w.clip);
     for (const clip of [...clips, SERVICE.gesture.clip]) {
-      expect(
-        Object.values(content.gestures).some((g) => g.match.clip === clip),
-        clip,
-      ).toBe(true);
+      expect(bodyClips(), clip).toContain(clip);
       const feedback = feedbackFor(content, null, clip, null, null);
       expect(feedback?.reaction ?? null).toBeNull();
       expect(feedback?.particles?.shape).not.toBe('leaf');
@@ -145,32 +152,20 @@ it('S21: la même mauvaise assiette ne coûte sa patience qu’une fois, et la s
 });
 
 it('S23: crochets inversés, meuble en double et service inconnu se refusent au chargement', async () => {
-  const broken = (edit: (room: Record<string, unknown>) => void): Promise<Content> =>
-    openHautefonte((files) => {
-      edit(
-        (
-          files[`lieux/${HAUTEFONTE}/services/${SERVICE_ID}.json`] as {
-            room: Record<string, unknown>;
-          }
-        ).room,
-      );
-    });
-  await expect(
-    broken((room) => {
-      room.hooks = { salle: HOOKS.cuisine, cuisine: HOOKS.salle };
-    }),
-  ).rejects.toThrow('donne le poste « cuisine »');
-  await expect(
-    broken((room) => {
-      room.sink = 'brasserie-plan-1';
-    }),
-  ).rejects.toThrow('nommé deux fois');
-  await expect(
-    openHautefonte((files) => {
-      const hook = files['commun/meubles/crochet-a-tabliers-salle.json'] as { bricks: object[] };
-      hook.bricks = [{ brick: 'apron', service: 'service-fantome', post: 'salle' }];
-    }),
-  ).rejects.toThrow('service inconnu « service-fantome »');
+  // Les trois fautes d'un coup: un chargement du contenu entier prend plusieurs secondes.
+  const refusal: unknown = await openHautefonte((files) => {
+    const { room } = files[`lieux/${HAUTEFONTE}/services/${SERVICE_ID}.json`] as {
+      room: Record<string, unknown>;
+    };
+    room.hooks = { salle: HOOKS.cuisine, cuisine: HOOKS.salle };
+    room.sink = 'brasserie-plan-1';
+    const hook = files['commun/meubles/crochet-a-tabliers-salle.json'] as { bricks: object[] };
+    hook.bricks = [{ brick: 'apron', service: 'service-fantome', post: 'salle' }];
+  }).catch((error: unknown) => error);
+  const text = String(refusal);
+  expect(text).toContain('donne le poste « cuisine »');
+  expect(text).toContain('nommé deux fois');
+  expect(text).toContain('service inconnu « service-fantome »');
 }, 20_000);
 
 it('S25: le tablier d’un autre service ne se mêle pas à celui qui attend', () => {

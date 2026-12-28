@@ -28,7 +28,7 @@
     {
       "on": "gesture_started",
       "where": {
-        "clip": "plonge"
+        "clip": "laver-assiette"
       },
       "sound": "rue-service-vaisselle",
       "audience": "both",

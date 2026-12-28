@@ -100,7 +100,7 @@ describe('les sons du service', () => {
       const wash: GameEvent = {
         type: 'gesture_started',
         player: 0,
-        clip: 'plonge',
+        clip: 'laver-assiette',
         target: 'brasserie-plonge',
       };
       expect(heard([wash], p)).toEqual(['vaisselle']);

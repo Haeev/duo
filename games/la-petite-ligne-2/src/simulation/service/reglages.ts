@@ -63,7 +63,7 @@ export const SERVICE = {
     mood: { calm: 0.5, uneasy: 0.2 },
   },
   /**
-   * Travaux: chacun sa durée et son geste. Les clips sont ceux du service (`commun/gestes/`), jamais
+   * Travaux: chacun sa durée et son geste. Les clips sont ceux du service (`gestes.py`), jamais
    * ceux de la récolte ou de la toilette, dont ils prendraient les sons et les feuilles. La vaisselle
    * se quitte en marchant.
    */
@@ -74,7 +74,7 @@ export const SERVICE = {
     set: { seconds: 1.4, clip: 'dresser', long: false },
     fold: { seconds: 2, clip: 'servir', long: false },
     garnish: { seconds: 0.8, clip: 'dresser', long: false },
-    wash: { seconds: 3, clip: 'plonge', long: true },
+    wash: { seconds: 3, clip: 'laver-assiette', long: true },
   },
   gesture: {
     /** Un geste d'Aubrune raccourci: entre `min` et `max` s, au plus près de `aim`. */
@@ -83,7 +83,7 @@ export const SERVICE = {
     aim: 4.5,
     /** Allures essayées quand un niveau vise plus court (bornées par `CookStepSchema`: 1,5). */
     paces: [1.15, 1.3, 1.45],
-    clip: 'au-piano',
+    clip: 'cook-stir',
     /** Au-delà, l'hôte finit le geste avec la plus petite note (joueur parti, machine figée). */
     giveUp: 20,
     /** Part de la durée visée en dessous de laquelle une note n'est pas acceptée. */

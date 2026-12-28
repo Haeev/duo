@@ -23,7 +23,7 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 - **Heures**: on prend son tablier de 12 h à 13 h (`lastStart`), le soir de 19 h à 20 h. Pris tard, il reste moins de clients, donc le service ne compte pas toujours comme réussi: la part se compte sur les clients du niveau.
 - **Besoins**: un joueur à bout (faim, sommeil) ne peut pas prendre un tablier, mais un service commencé va au bout. La visée du service passe avant le contrôle des besoins, exprès: personne ne reste bloqué en plein coup de feu.
 - **Un client perdu** rend 5 s de patience à tous ceux qui attendent (`client.solace`): un coup de feu mal parti ne vide pas la salle.
-- **Gestes et sons**: les clips du service (`servir`, `dresser`, `plonge`, `au-piano`, dans `commun/gestes/`) sont à lui. Le système n'émet pas `gesture_done`: il hériterait des sons et des feuilles de la cueillette.
+- **Gestes et sons**: `servir`, `dresser` et `laver-assiette` sont des clips à lui (`assets-src/personnages/gestes.py`), et la cuisson prend `cook-stir`, cuillère en main (`commun/gestes/au-piano.json`). Le système n'émet pas `gesture_done`: il hériterait des sons et des feuilles de la cueillette.
 
 ## Ajouter un type de client
 
