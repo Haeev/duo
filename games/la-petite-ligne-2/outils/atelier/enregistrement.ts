@@ -11,11 +11,11 @@
  * Tout ou rien: traduction, plan obtenu, contrôle de cohérence et fabrication sont jugés avant
  * d'écrire quoi que ce soit. Utilisé par le serveur de la session (pilote et page à la main).
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as prettier from 'prettier';
 import type { SourceOperation } from '../../src/atelier/types';
-import { enregistrer } from '../lieu/chaine.ts';
+import { appliquer, fabriquer } from '../lieu/chaine.ts';
 import { dans as dansPolygone } from '../lieu/geometrie.ts';
 import {
   appliquerOperations,
@@ -23,7 +23,14 @@ import {
   type Operation as OperationPlan,
 } from '../lieu/operations.ts';
 import { ErreurPlan, type PlanSource } from '../lieu/schema.ts';
-import { chargerContexte, dossierPlan, lirePlan, PAQUET } from '../lieu/source.ts';
+import {
+  chargerContexte,
+  dossierLieu,
+  dossierPlan,
+  lirePlan,
+  PAQUET,
+  textesDuPlan,
+} from '../lieu/source.ts';
 import {
   type CibleControle,
   chargerFiches,
@@ -31,6 +38,7 @@ import {
   type DiagnosticControle,
   lancerControle,
 } from './controle.ts';
+import { retoucher } from './retouche.ts';
 
 /** Une demande que la source refuse: rien n'est écrit, `fautes` dit pourquoi. */
 export class RefusEnregistrement extends Error {
@@ -339,6 +347,28 @@ async function texteJson(paquet: string, fichier: string, data: unknown): Promis
   return prettier.format(`${JSON.stringify(data, null, 2)}\n`, options);
 }
 
+/**
+ * Les fichiers du plan à réécrire, avec leur texte: ceux dont le contenu change, et eux seuls. Un
+ * fichier qui avait la mise en forme de la chaîne la garde; un autre est retouché sur place.
+ */
+function textesChanges(dossier: string, avant: PlanSource, apres: PlanSource): Map<string, string> {
+  const anciens = textesDuPlan(avant);
+  const textes = new Map<string, string>();
+  for (const [chemin, neuf] of textesDuPlan(apres)) {
+    const ancien = anciens.get(chemin);
+    if (ancien === neuf) continue;
+    const file = path.join(dossier, chemin);
+    const disque = existsSync(file) ? readFileSync(file, 'utf8') : null;
+    textes.set(
+      chemin,
+      disque === null || ancien === undefined || disque === ancien
+        ? neuf
+        : retoucher(disque, JSON.parse(ancien), JSON.parse(neuf)),
+    );
+  }
+  return textes;
+}
+
 export interface OptionsEnregistrement {
   readonly paquet?: string;
   /** Raison d'enregistrer malgré une erreur du contrôle de cohérence. */
@@ -429,24 +459,31 @@ export async function enregistrerOperations(
   const textes = new Map<string, string>();
   for (const [fichier, doc] of traduction.logements)
     textes.set(fichier, await texteJson(paquet, fichier, doc));
-  let source: string[] = [];
+  const source: string[] = [];
   let fabriques: string[] = [];
-  if (traduction.plan.length > 0) {
-    let resultat: Awaited<ReturnType<typeof enregistrer>>;
+  const dossier = dossierPlan(traduction.lieu, paquet);
+  const aEcrire = textesChanges(dossier, avant, apres);
+  if (aEcrire.size > 0) {
+    let fabrication: Awaited<ReturnType<typeof fabriquer>>;
     try {
-      resultat = await enregistrer(traduction.lieu, traduction.plan, { paquet });
+      fabrication = await fabriquer(apres, chargerContexte(traduction.lieu, paquet), paquet);
     } catch (error) {
       if (error instanceof ErreurPlan) return refus(error.fautes, controle);
       throw error;
     }
-    if (resultat.fabrication.rapport.erreurs.length > 0)
+    if (fabrication.rapport.erreurs.length > 0)
       return refus(
-        resultat.fabrication.rapport.erreurs.map((e) => `fabrication: ${e}`),
+        fabrication.rapport.erreurs.map((e) => `fabrication: ${e}`),
         controle,
       );
-    const planDir = path.relative(paquet, dossierPlan(traduction.lieu, paquet));
-    source = resultat.source.map((chemin) => path.join(planDir, chemin).split(path.sep).join('/'));
-    fabriques = resultat.changements
+    const planDir = path.relative(paquet, dossier);
+    for (const [chemin, texte] of aEcrire) {
+      const file = path.join(dossier, chemin);
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, texte);
+      source.push(path.join(planDir, chemin).split(path.sep).join('/'));
+    }
+    fabriques = appliquer(dossierLieu(traduction.lieu, paquet), fabrication.fichiers, true)
       .filter((c) => c.etat !== 'inchangé')
       .map((c) => `donnees/lieux/${traduction.lieu}/${c.chemin}`);
   }
