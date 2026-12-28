@@ -30,5 +30,6 @@ export const COOP_TEXTS = {
     'not-enough-money': 'Pas assez d’argent',
     'name-empty': 'Il lui faut un nom',
     'name-taken': 'Ce nom est déjà pris',
+    'name-promised': 'Ce nom est réservé',
   } as Readonly<Record<string, string>>,
 } as const;
