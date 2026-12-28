@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import type { WorldState } from '../src/etat/monde';
-import { DATA_SCHEMA } from '../src/etat/monde';
 import { restoreWorld } from '../src/sauvegarde/sauvegarde';
 import { fieldView } from '../src/simulation/cultures/potager';
 import { skipToMorning } from '../src/simulation/noyau/horloge';
@@ -34,7 +33,7 @@ const CANS = ['arrosoir', 'arrosoir-cuivre'];
 function load(name: string): Sim {
   const path = fileURLToPath(new URL(`./donnees/sauvegardes-0.24.0/${name}.json`, import.meta.url));
   const data = JSON.parse(readFileSync(path, 'utf8')) as unknown;
-  const restored = restoreWorld(content, { dataSchema: DATA_SCHEMA, data }, MEMBERS);
+  const restored = restoreWorld(content, { dataSchema: 2, data }, MEMBERS);
   if (!restored.ok) throw new Error(`${name}: ${restored.reason}`);
   return createSim(content, restored.world);
 }

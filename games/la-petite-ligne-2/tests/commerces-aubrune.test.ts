@@ -205,6 +205,19 @@ describe('commerces d’Aubrune', () => {
     expect(sold).toBeGreaterThanOrEqual(40);
   });
 
+  it('l’arrosoir de la forge: verrouillé avant la scène d’Émile, en vente après', () => {
+    const sim = newSim(content);
+    wait(sim, 0.2);
+    const forge = aubrune().shops['forge-cazals'];
+    if (forge === undefined) throw new Error('forge absente');
+    goTo(sim, 0, forge);
+    sim.world.players[0].money = 10_000;
+    const intent = { type: 'shop_buy', shop: forge.id, item: 'arrosoir', count: 1 } as const;
+    expect(refusals(act(sim, 0, { ...intent, chest: false }))).toEqual([`locked (${forge.id})`]);
+    remember(contextOf(sim), 'aubrune.acte1.arrosoirs', true, 'duo');
+    expect(refusals(act(sim, 0, { ...intent, chest: false }))).toEqual([]);
+  });
+
   it('pas assez d’argent, article verrouillé par l’histoire, plafond du jour', () => {
     const sim = newSim(content);
     wait(sim, 0.2);

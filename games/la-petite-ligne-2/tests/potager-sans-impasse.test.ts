@@ -4,7 +4,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { DATA_SCHEMA } from '../src/etat/monde';
 import { restoreWorld } from '../src/sauvegarde/sauvegarde';
 import { calendarOf } from '../src/simulation/monde/calendrier';
 import { createSim, type Sim } from '../src/simulation/noyau/pas';
@@ -124,11 +123,48 @@ describe('l’étape du potager n’a pas d’impasse', () => {
     talk(sim, 1, 'odette');
     const held = sim.world.players.map((p) => countHeld(p, 'graines-radis'));
     expect(held).toEqual([0, 0]);
+    // Le lendemain, une graine en poche suffit à ne rien recevoir; vide, on en reçoit.
+    sim.world.common.day += 1;
+    giveItem(contextOf(sim), 0, 'graines-radis', 1);
+    talk(sim, 0, 'odette');
+    expect(countHeld(sim.world.players[0], 'graines-radis')).toBe(1);
+    sim.world.players[0].toolbar.fill(null);
+    talk(sim, 0, 'odette');
+    expect(countHeld(sim.world.players[0], 'graines-radis')).toBe(3);
     // Rien à y gagner: aucun commerce ne rachète une graine.
     const bought = Object.values(content.places.aubrune?.shops ?? {}).flatMap((s) =>
       s.buys.map((b) => ('item' in b ? b.item : b.family)),
     );
     expect(bought.filter((id) => id === 'seed' || SEEDS.includes(id))).toEqual([]);
+  });
+
+  for (const [season, seed] of [
+    ['spring', 'graines-radis'],
+    ['summer', 'graines-carotte'],
+    ['autumn', 'graines-radis'],
+    ['winter', 'graines-poireau'],
+  ] as const)
+    it(`${season}: les six premières graines d’Odette se sèment ce jour-là`, () => {
+      const steps = stepsOf(ACT_1);
+      const sim = aubruneAt(content, { [ACT_1]: steps.slice(0, steps.indexOf('graines')) });
+      sim.world.common.day = FIRST_DAY[season];
+      openStep(sim, 'aubrune.acte1.graines');
+      talk(sim, 0, 'odette', 'prendre');
+      expect(countHeld(sim.world.players[0], seed)).toBe(6);
+      expect(passed(sim, ACT_1)).toContain('graines');
+      const [[column, row]] = CELLS;
+      hold(sim, 'beche');
+      workCell(sim, column, row, 2);
+      hold(sim, seed, 1);
+      workCell(sim, column, row, 1);
+      expect(field(sim).cells[row * 6 + column]?.crop).toBe(seed.replace('graines-', ''));
+    });
+
+  it('trois radis récoltés avant de semer les trois derniers: un retard, pas une impasse', () => {
+    const sim = gardening('spring');
+    // Les trois premiers sont mangés, leurs cases sont vides; trois graines restent en poche.
+    giveItem(contextOf(sim), 0, 'graines-radis', 3);
+    expect(garden(sim)).toBeLessThanOrEqual(2);
   });
 
   for (const planted of [0, 1, 6])
@@ -138,7 +174,7 @@ describe('l’étape du potager n’a pas d’impasse', () => {
         import.meta.url,
       );
       const data = JSON.parse(readFileSync(fileURLToPath(path), 'utf8')) as unknown;
-      const restored = restoreWorld(content, { dataSchema: DATA_SCHEMA, data }, MEMBERS);
+      const restored = restoreWorld(content, { dataSchema: 2, data }, MEMBERS);
       if (!restored.ok) throw new Error(restored.reason);
       const sim = createSim(content, restored.world);
       perennials(sim, planted);
@@ -151,7 +187,10 @@ describe('l’étape du potager n’a pas d’impasse', () => {
 
 describe('la commande n’attend jamais une saison', () => {
   function order(day: number): Sim {
-    const sim = aubruneAt(content, { [ACT_2]: stepsOf(ACT_2).slice(0, 3) });
+    const done = stepsOf(ACT_2);
+    const sim = aubruneAt(content, {
+      [ACT_2]: done.slice(0, done.indexOf('commande-jardin')),
+    });
     sim.world.common.day = day;
     openStep(sim, 'aubrune.acte2.commande-jardin');
     giveItem(contextOf(sim), 0, 'oeuf', 4);
@@ -178,6 +217,35 @@ describe('la commande n’attend jamais une saison', () => {
     expect(passed(sim, ACT_2)).toContain('commande-jardin');
     expect(countHeld(sim.world.players[0], 'pomme')).toBe(4);
     expect(countHeld(sim.world.players[0], 'radis')).toBe(0);
+  });
+
+  it('printemps, potager plein de vivaces: quatre pommes, deux jours plus tard, suffisent', () => {
+    const sim = order(3);
+    perennials(sim, 6);
+    // Firmin dit pourquoi il attend, une fois; puis il redit la commande.
+    expect(talk(sim, 0, 'firmin')[0]).toBe('firmin-pommes-trop-tot#n1');
+    expect(talk(sim, 0, 'firmin')[0]).toBe('firmin-commande#n1');
+    expect(countHeld(sim.world.players[0], 'pomme')).toBe(4);
+    sim.world.common.day += 2;
+    talk(sim, 0, 'firmin');
+    expect(passed(sim, ACT_2)).toContain('commande-jardin');
+    expect(countHeld(sim.world.players[0], 'pomme')).toBe(0);
+  });
+
+  it('les radis remis sans les œufs: Firmin ne réclame plus que les œufs', () => {
+    const sim = order(3);
+    for (const slots of sim.world.players.map((p) => p.toolbar))
+      slots.forEach((s, i) => {
+        if (s?.item === 'oeuf' || s?.item === 'pomme') slots[i] = null;
+      });
+    giveItem(contextOf(sim), 0, 'radis', 4);
+    expect(talk(sim, 0, 'firmin')).toContain('firmin-radis-merci#a1');
+    expect(passed(sim, ACT_2)).not.toContain('commande-jardin');
+    for (const p of [0, 1] as const)
+      expect(talk(sim, p, 'firmin')[0]).toBe('firmin-commande-oeufs#n1');
+    giveItem(contextOf(sim), 1, 'oeuf', 4);
+    talk(sim, 1, 'firmin');
+    expect(passed(sim, ACT_2)).toContain('commande-jardin');
   });
 
   it('les pommes s’achètent chez Odette en toute saison, sans condition', () => {
