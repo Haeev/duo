@@ -182,6 +182,8 @@ export const CheminsSchema = v.strictObject({
       largeur: v.exactOptional(v.pipe(Num, v.minValue(1), v.maxValue(40))),
       /** Trottoir de chaque côté de la chaussée (m, 0,5 à 6); absent: pas de trottoir. */
       trottoir: v.exactOptional(v.pipe(Num, v.minValue(0.5), v.maxValue(6))),
+      /** `false`: l'arête se marche mais ne peint aucun sol; ce que les parcelles ont posé dessous reste (un trottoir devant une porte). */
+      peint: v.exactOptional(v.literal(false)),
     }),
   ),
   /**
