@@ -18,8 +18,6 @@ import type { Hold } from '../../etat/logement';
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { DecoMark } from '../../rendu/deco/geometrie';
 import { DECO_VIEW } from '../../rendu/deco/reglages';
-import { DECOR_MANIFEST } from '../../rendu/lieu/decors-manifeste';
-import { housingAt } from '../../simulation/logement/etat';
 import {
   autoFacing,
   boxOf,
@@ -49,6 +47,7 @@ import {
   type Ray,
 } from './modele';
 import { itemThumb, thumbUrl } from '../pictos';
+import { decoHousingFor } from './logement';
 import { decoPicto } from './pictos';
 import { DECO_UI } from './reglages';
 import { DECO_TEXTS } from './textes';
@@ -84,6 +83,8 @@ export interface DecoOptions {
   /** Touches d'une action du manifeste (`duo.input.keysOf`); absentes: celles du manifeste livré. */
   readonly keysOf?: (action: GameAction) => readonly string[];
   readonly render?: DecoRenderPort | null;
+  /** Hauteur d'un modèle de décor (m), `null`: inconnue. Donnée ici: sa fiche reste au rendu. */
+  readonly modelHeight: (model: string) => number | null;
   /** Mémoire de la machine (carte d'accueil déjà vue); absente: montrée à chaque ouverture. */
   readonly storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
 }
@@ -704,7 +705,7 @@ export function createDecoMode(options: DecoOptions): DecoMode {
     return movable(world).flatMap((m) => {
       const def = content.props[m.type];
       if (def === undefined) return [];
-      const h = DECOR_MANIFEST.models[def.model]?.size.h ?? null;
+      const h = options.modelHeight(def.model);
       return [{ id: m.id, box: m.box, ...pickHeights(def, h) }];
     });
   }
@@ -1110,18 +1111,4 @@ export function createDecoMode(options: DecoOptions): DecoMode {
     },
   };
   return mode;
-}
-
-/** Le logement où se tient ce joueur (pièce ou jardin), `null`: pas chez lui. */
-export function decoHousingFor(
-  content: Content,
-  world: ReadonlyWorld | null,
-  player: PlayerIndex | null,
-): string | null {
-  if (world === null || player === null) return null;
-  const place = content.places[world.common.place];
-  const state = world.places[world.common.place];
-  if (place === undefined || state === undefined) return null;
-  const { x, y } = world.players[player].body;
-  return housingAt(place, state, x, y)?.id ?? null;
 }
