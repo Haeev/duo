@@ -93,6 +93,7 @@ import {
   type TilePlants,
   TileView,
 } from './tuile';
+import type { Spot } from './sorties';
 import type { Eye } from './tri-exemplaires';
 import { TileRing, tileDistance, tileRect } from './tuiles';
 
@@ -280,6 +281,8 @@ export class TiledPlace {
   private readonly primer: InstancedMesh;
   /** Tuiles construites d'avance (`prepare`), cachées jusqu'à la prochaine image dehors. */
   private readonly prepared = new Set<number>();
+  /** Ce qui a fini d'être préparé (`prepare`): rien à recalculer tant que rien n'a changé. */
+  private readyFor: { readonly spots: readonly Spot[]; readonly viewRadius: number } | null = null;
   /** Tuile de chaque partie effaçable (murs, toit) pour appliquer l'occultation. */
   private readonly partTile = new Map<string, number>();
   private readonly far: Mesh | null;
@@ -1183,8 +1186,12 @@ export class TiledPlace {
    * d'arrivée pendant le trajet, les sorties de la pièce où l'on est): la première image dehors
    * n'a plus à les construire d'un bloc. Rien n'en est montré avant `update`.
    */
-  prepare(spots: readonly { readonly x: number; readonly y: number }[], viewRadius: number): void {
+  prepare(spots: readonly Spot[], viewRadius: number): void {
     this.primer.visible = true;
+    const ready = this.readyFor;
+    if (this.queue.length === 0 && ready?.spots === spots && ready.viewRadius === viewRadius)
+      return;
+    this.readyFor = { spots, viewRadius };
     const near = (tile: number): number =>
       Math.min(...spots.map(({ x, y }) => tileDistance(this.map, tile, x, y)));
     const reach = viewRadius + this.settings.ring.loadMargin;
@@ -1229,6 +1236,7 @@ export class TiledPlace {
     toCamera: Vec3,
   ): void {
     this.primer.visible = false;
+    this.readyFor = null;
     const change = this.ring.update(x, y, viewRadius);
     for (const tile of change.unload) this.unload(tile);
     if (this.pathSeen !== vegetationRevision()) {
