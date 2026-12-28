@@ -65,8 +65,16 @@ describe('notes de production', () => {
     );
     expect(maps.some((f) => f.includes('/hautefonte/interieurs/'))).toBe(true);
     for (const file of maps) expect(JSON.stringify(light[file]), file).not.toContain('"pourquoi":');
-    expect(plansOf(files).aubrune).toBeDefined();
-    expect(plansOf(light)).toEqual(plansOf(files));
+    const plans = plansOf(files);
+    expect(Object.keys(plans)).toEqual(expect.arrayContaining(['aubrune', 'hautefonte']));
+    expect(plansOf(light)).toEqual(plans);
+    // La part lue est petite: un plan de nouveau entier se verrait ici.
+    const size = (file: string, table: Record<string, unknown>): number =>
+      JSON.stringify(table[file]).length;
+    for (const id of Object.keys(plans)) {
+      const file = `lieux/${id}/plan.json`;
+      expect(size(file, light), file).toBeLessThan(size(file, files) / 4);
+    }
     const whole = loadContent(files);
     const played = loadContent(light);
     const bare = (map: unknown): unknown =>
