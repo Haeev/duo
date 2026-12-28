@@ -65,6 +65,8 @@ describe('décors livrés', () => {
       // Arrivé le 2026-12-05 (lot H0k): le mobilier de ville d'Hautefonte, chaîne
       // `assets-src/decors/mobilier-ville/`.
       'ville-mobilier.glb',
+      // Arrivé le 2026-12-28 : la rame du tramway d'Hautefonte.
+      'ville-tramway.glb',
     ]);
   });
 
