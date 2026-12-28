@@ -99,8 +99,6 @@ export const TEXTS = {
     'missing-materials': 'Il manque des matériaux',
     'instrument-too-simple': 'Instrument trop simple',
     'music-playing': 'Air en cours',
-    'name-empty': 'Il lui faut un nom',
-    'name-taken': 'Ce nom est déjà pris',
     'need-instrument': 'Il faut un instrument',
     'need-tuner': 'Il faut un diapason',
     'need-rod': 'Il faut une canne',
@@ -237,8 +235,11 @@ export const TEXTS = {
       plan: 'Nouveau plan : {nom}',
       piece: 'Nouvelle pièce dans ta garde-robe : {nom}',
     },
-    /** Étape franchie par l'autre dans une conversation que ce joueur n'a pas entendue. */
-    toldElsewhere: '{nom} a parlé avec {habitant} : à relire au carnet',
+    /** Étape franchie par l'autre joueur (`etape-franchie.ts`); `doneMissed`: dans une conversation que celui-ci n'a pas entendue. */
+    step: {
+      done: 'Étape franchie : {etape}',
+      doneMissed: 'Étape franchie : {etape} À relire au carnet.',
+    },
     /** Rappel de la course, une fois (`astuce-course.ts`); `{touche}` selon le clavier réel. */
     runHint: 'Maintiens {touche} pour courir (ça creuse un peu l’appétit)',
   },

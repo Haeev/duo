@@ -3,12 +3,37 @@
 // affamé, un joueur prend son pain en main et le mange par la touche d'action, sans cible.
 // Mise en place permise (dite ici): les sauvegardes « aubrune-acte2 » et « aubrune-recette », les
 // joueurs posés à l'endroit étudié, la faim réglée par la sonde.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Browser } from '@playwright/test';
 import { startDuo, type Side } from '../aides-e2e/duo';
 import { settle } from '../aides-e2e/contenu';
 import { readToEnd, talkScreen } from '../aides-e2e/conversation';
 
 test.use({ viewport: { width: 320, height: 180 } });
+
+/** Prénoms d'essai des captures versionnées (dépôt public), à la place de ceux de `startDuo`. */
+const NEUTRAL: Readonly<Record<string, string>> = { Loïc: 'Camille', Zoé: 'Sacha' };
+
+/** Un navigateur dont les pages saisissent ces prénoms au champ du pseudo. */
+function neutral(browser: Browser): Browser {
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (options) => {
+    const context = await newContext(options);
+    const newPage = context.newPage.bind(context);
+    context.newPage = async () => {
+      const page = await newPage();
+      const getByLabel = page.getByLabel.bind(page);
+      page.getByLabel = (text, opts) => {
+        const field = getByLabel(text, opts);
+        const fillField = field.fill.bind(field);
+        field.fill = (value, o) => fillField(NEUTRAL[value] ?? value, o);
+        return field;
+      };
+      return page;
+    };
+    return context;
+  };
+  return browser;
+}
 
 /** Capture en 1536 x 864, la fenêtre du PC; le reste se joue en petite fenêtre (`settle`). */
 async function wide(side: Side, name: string, ready?: () => Promise<void>): Promise<void> {
@@ -20,20 +45,20 @@ async function wide(side: Side, name: string, ready?: () => Promise<void>): Prom
 const small = (side: Side): Promise<void> => side.page.setViewportSize({ width: 320, height: 180 });
 
 test('l’autre joueur relit au carnet la conversation qu’il a manquée', async ({ browser }) => {
-  const duo = await startDuo(browser, 'c43-relire', { save: 'aubrune-acte2' });
+  const duo = await startDuo(neutral(browser), 'c43-relire', { save: 'aubrune-acte2' });
   const { host, guest } = duo;
   await settle(duo, 'aubrune');
   const hi = await host.local();
   // À 6 h 10, Firmin dort: à 10 h, il est à son poste. On se place à côté de lui, où qu'il aille.
   await duo.setMinutes(600);
-  let aimed = false;
+  let talking = false;
   const around = [
     [0, 1],
     [1, 0],
     [-1, 0],
     [0, -1],
   ] as const;
-  for (let i = 0; i < 60 && !aimed; i++) {
+  for (let i = 0; i < 60 && !talking; i++) {
     const firmin = (await host.world())?.places.aubrune?.villagers?.firmin?.body;
     const [dx, dy] = around[i % around.length] ?? around[0];
     if (firmin === undefined || firmin.x < 0) {
@@ -42,15 +67,21 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
     }
     await duo.teleport(hi, firmin.x + dx, firmin.y + dy, Math.atan2(-dy, -dx));
     await host.page.waitForTimeout(400);
-    aimed = (await host.aim(hi))?.id === 'firmin';
+    if ((await host.aim(hi))?.id !== 'firmin') continue;
+    // Il marche peut-être encore: l'appui se rejoue si la conversation ne s'est pas ouverte.
+    await host.press('Space');
+    await host.page.waitForTimeout(1000);
+    talking = (await talkScreen(host)).state !== 'closed';
   }
-  expect(aimed, 'Firmin visé').toBe(true);
-  await host.press('Space');
-  await expect.poll(async () => (await talkScreen(host)).state).not.toBe('closed');
+  expect(talking, 'conversation avec Firmin').toBe(true);
   await readToEnd(host);
   await duo.until(guest, 'étape franchie chez l’invité', (w) =>
     (w.progress?.quests['la-minute-d-ecart']?.passed ?? []).includes('occupation'),
   );
+
+  // Une seule ligne chez l'invité: l'étape franchie, et où la relire. Rien chez l'hôte.
+  await expect(guest.game().locator('.lpl-ui .notice')).toContainText('À relire au carnet');
+  await expect(host.game().locator('.lpl-ui .notice')).not.toContainText('Étape franchie');
 
   await guest.press('KeyC');
   const book = guest.game().locator('.lpl-ui .carnet');
@@ -59,7 +90,7 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
   await expect(book.locator('.relire__manque')).toContainText('sans toi');
   await wide(guest, '1-quete-relire');
   await guest.press('KeyD');
-  await expect(book.locator('.recit.focus')).toContainText('Entendu par Loïc');
+  await expect(book.locator('.recit.focus')).toContainText('Entendu par Camille');
   await expect(book.locator('.recit-page p').first()).not.toBeEmpty();
   await guest.page.waitForTimeout(400);
   await wide(guest, '2-conversation-relue');
@@ -74,7 +105,7 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
 });
 
 test('un plat en main, sans cible: la touche d’action le mange', async ({ browser }) => {
-  const duo = await startDuo(browser, 'c21-manger', { save: 'aubrune-recette' });
+  const duo = await startDuo(neutral(browser), 'c21-manger', { save: 'aubrune-recette' });
   const { host } = duo;
   await settle(duo, 'aubrune');
   const hi = await host.local();
@@ -89,6 +120,7 @@ test('un plat en main, sans cible: la touche d’action le mange', async ({ brow
     await host.press('KeyX');
     await host.press('Digit1');
     await expect(bubble).toContainText('Manger');
+    await host.page.waitForTimeout(700);
   });
   await host.press('Space');
   const after = await duo.until(host, 'mangé', (w) => (w.players[hi]?.needs.hunger ?? 0) > 30);

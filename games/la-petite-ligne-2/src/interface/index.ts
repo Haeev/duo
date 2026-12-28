@@ -29,6 +29,7 @@ import type { GameAction } from '../actions';
 import { createDialogue, type BabbleInfo } from './dialogue';
 import { createDialogueScreens } from './ecrans-dialogue';
 import { isDecisionChoice } from './garde-choix';
+import { createStepLines } from './etape-franchie';
 import { eatPrompt } from './manger';
 import { notebookCue } from './sons-carnet';
 import type { UiSettings } from './carnet/lectures';
@@ -60,7 +61,6 @@ import { passageSays } from '../simulation/lieux/index';
 import { parseVehicleAim } from '../simulation/vehicules/cible';
 import { hydrateThumbnails, type ObjectViewer } from '../rendu/objets/index';
 import { glanceTarget } from '../simulation/quetes/lecture';
-import { missedBy, toldStories } from '../simulation/quetes/recits';
 import { lookRevealed } from '../simulation/regles/apparence';
 
 import './interface.css';
@@ -209,6 +209,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
 
   let now = 0;
   const hud = createHud(layer, view.content, keyLabel, options.projectToScreen);
+  // Étapes franchies par l'autre joueur: une ligne chacune.
+  const stepLines = createStepLines(view.content);
   const decisionBanner = createDecisionBanner(layer, view.content);
   // Indicateur de rythme de la draisine, pour qui est à bord.
   const vehicleGauge = createVehicleGauge(
@@ -536,21 +538,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'order_renewed':
         hud.notice(now, 'info', ORDER_TEXTS.notice);
         break;
-      case 'quest_step_done': {
-        // L'autre a franchi l'étape dans une conversation: ce joueur sait où la retrouver.
-        const world = view.world();
-        if (event.by === me || world === null) break;
-        const told = toldStories(world, view.content, event.quest).find(
-          (s) => s.step === event.step && s.kind === 'talk' && missedBy(s, me),
-        );
-        if (told !== undefined)
-          hud.notice(
-            now,
-            'plume',
-            fill(TEXTS.notices.toldElsewhere, { nom: nameOf(other), habitant: told.title }),
-          );
+      case 'quest_step_done':
+        stepLines.onEvent(event);
         break;
-      }
       case 'mirror_opened': {
         const world = view.world();
         if (event.player === me && world !== null && lookRevealed(world, me))
@@ -1060,6 +1050,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
               board: keyLabel('Space'),
             }) ??
             (fishing.capturing() ? null : eatPrompt(view.content, world, me, pad.label('act'))));
+      const stepped = stepLines.frame(world, me);
+      // Un avis dure depuis l'heure qu'on lui donne: la phrase reste le temps de se lire.
+      if (stepped !== null) hud.notice(now + stepped.extraMs, 'plume', stepped.text);
       hud.frame({
         now,
         world,
