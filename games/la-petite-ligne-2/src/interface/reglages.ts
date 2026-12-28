@@ -69,6 +69,8 @@ export interface UiTuning {
    */
   readonly notebookWidthPx: number;
   readonly notebookHeightPx: number;
+  /** Pupitre d'archives à l'échelle 1 (px): deux papiers entiers, sans défilement. */
+  readonly archiveDeskPx: { readonly width: number; readonly height: number };
   /** Bulle d'une petite demande au-dessus de l'habitant (`hud.ts`). */
   readonly requestBubble: {
     /**
@@ -115,5 +117,6 @@ export const UI_TUNING: UiTuning = {
   nameWords: 4,
   notebookWidthPx: 1260,
   notebookHeightPx: 640,
+  archiveDeskPx: { width: 1536, height: 864 },
   requestBubble: { height: 2.1, range: 14, stackGap: 16 },
 };

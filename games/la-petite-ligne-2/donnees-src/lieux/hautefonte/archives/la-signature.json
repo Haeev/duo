@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "type": "dossier",
+  "id": "la-signature",
+  "title": "La signature",
+  "question": "Qui signe votre paie ?",
+  "keeper": "prudence",
+  "desks": [
+    {
+      "object": "c5-503",
+      "name": "côté fenêtre"
+    },
+    {
+      "object": "c5-503",
+      "name": "côté couloir"
+    }
+  ],
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.fiche-de-paie"
+    }
+  ],
+  "lesson": true,
+  "carrier": {
+    "name": "par-dessus la table",
+    "seconds": 1
+  },
+  "pieces": [
+    {
+      "piece": "fiche-de-paie",
+      "desk": 0,
+      "arrives": 0
+    },
+    {
+      "piece": "lettre-d-embauche",
+      "desk": 1,
+      "arrives": 0
+    }
+  ],
+  "links": [
+    {
+      "id": "meme-main",
+      "ways": [
+        {
+          "a": {
+            "piece": "fiche-de-paie",
+            "field": "signature"
+          },
+          "b": {
+            "piece": "lettre-d-embauche",
+            "field": "signature"
+          }
+        }
+      ],
+      "relation": "agree",
+      "hint": "Chacun a un papier signé. Compare la forme des lettres: la boucle du L, l'accent du É.",
+      "thread": "Même main",
+      "fact": "La fiche de paie et la lettre d'embauche sont signées de la même main."
+    }
+  ],
+  "asides": [
+    {
+      "a": [
+        {
+          "piece": "fiche-de-paie",
+          "field": "badge"
+        }
+      ],
+      "b": [
+        {
+          "piece": "lettre-d-embauche",
+          "field": "poste"
+        }
+      ],
+      "text": "Un garde a un badge, un badge a un garde. Le règlement est satisfait. L'enquête, non."
+    },
+    {
+      "a": [
+        {
+          "piece": "fiche-de-paie",
+          "field": "montant"
+        }
+      ],
+      "b": [
+        {
+          "piece": "lettre-d-embauche",
+          "field": "logement"
+        }
+      ],
+      "text": "Payé et logé. C'est un emploi, ce n'est pas encore un indice."
+    },
+    {
+      "a": [
+        {
+          "piece": "fiche-de-paie",
+          "field": "caisse"
+        }
+      ],
+      "b": [
+        {
+          "piece": "lettre-d-embauche",
+          "field": "signature"
+        }
+      ],
+      "text": "La caisse et le signataire: nous y viendrons. D'abord, qui signe quoi ?"
+    }
+  ],
+  "margins": {
+    "unrelated": [
+      "Règlement 9: deux papiers sans rapport ne font pas un rapport.",
+      "Rien à signaler. Je le signale quand même.",
+      "Refusé, avec les félicitations du guichet."
+    ],
+    "relation": ["Les bons papiers. Le mauvais mot. Reprenez le mot, gardez les papiers."],
+    "whole": ["Montrez-moi le papier entier. Le règlement aime les papiers entiers."],
+    "idle": ["Exact. Et parfaitement inutile. Je vous comprends."],
+    "known": ["Déjà tamponné. Je ne tamponne pas deux fois. Si. Mais pas aujourd'hui."]
+  },
+  "conclusion": [
+    "Celui qui signe votre paie est celui qui vous a embauchés: Émile Lacombe.",
+    "Il n'est plus à l'effectif depuis 1987. Et la caisse 512/D, qui paie, n'existe pas."
+  ],
+  "effects": []
+}

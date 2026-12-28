@@ -1,0 +1,35 @@
+// GABARIT: une pièce d'archives, un papier que l'on lit et que l'on rapproche d'un autre.
+// Créer: pnpm nouveau piece-d-archives <id> <lieu>
+// Schéma: src/donnees/schemas/rapprochements.ts; moteur et recette: src/simulation/rapprochements/README.md
+{
+  "schema": 1,
+  "type": "piece",
+  "id": "exemple-piece",
+  "title": "Bon de sortie",
+  // Allure: "typed" (machine à écrire), "printed" (imprimé), "notebook" (carnet), "card" (fiche
+  // cartonnée), "letter" (lettre à la main), "form" (formulaire rempli).
+  "look": "form",
+  // En-tête: d'où vient le papier. Date: jamais d'année d'aujourd'hui, le jeu est sans date.
+  "from": "Magasin de la gare",
+  "date": "Un lundi",
+  // Trois à huit lignes. {champ} y pose un champ souligné, chacun exactement une fois.
+  "lines": [
+    "Sorti du magasin: une clé, n° {cle}.",
+    "Remise à {heure}, contre signature.",
+    "Le magasin aimerait la revoir un jour.",
+  ],
+  // Deux à six champs. "kind": name, date, number, stamp, hand (écriture ou signature), address,
+  // amount, hour, mention. "text": ce qu'on lit. "value": ce qui se compare, jamais montré: deux
+  // champs qui concordent ont la même. "zoom": ce que la loupe montre en plus, ou null.
+  "fields": [
+    { "id": "cle", "kind": "number", "text": "17", "value": "17", "zoom": null },
+    { "id": "heure", "kind": "hour", "text": "20 h 20", "value": "20:20", "zoom": null },
+  ],
+  // Tampon ("red", "violet", "blue") et marginale au crayon, ou null.
+  "stamp": { "text": "Sorti", "ink": "red" },
+  "note": null,
+  // Vrai: ne quitte pas son pupitre (consultation sur place).
+  "onSite": false,
+  // Vrai: papier trompeur; le chargement exige alors qu'un « contredit » le démasque.
+  "misleading": false,
+}

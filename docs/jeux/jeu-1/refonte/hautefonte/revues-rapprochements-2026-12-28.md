@@ -362,3 +362,154 @@ L'autre joueur: absent, lit, a choisi, attend, avec un texte en plus de la coule
 - **Preuves**: Aucun contrôle affaibli: dans gabarits, pas et reseau-etat-partage le lot n'ajoute que des lignes; vite.config.ts et tests/poids-paquet.test.ts sont intacts. Constats faits à la lecture, aucun test lancé.
 Papiers, choix, essais, dialogues et conclusion passent par des intentions (act), jamais par écriture dans l'état du dossier; seuls les faits de départ et la place des joueurs sont posés directement. Sont réellement affirmés: relation fausse puis reprise, papier entier, trois indices et secours, joueur seul aux deux pupitres et à la table, invité qui mène sur liaison simulée, table fermée après le tutoriel, reprise en plein dossier, fiches fausses refusées au chargement.
 Les parcours à deux navigateurs, s'ils tournent lieu monté, prouvent écran, clavier et liaison sur trois moments (leçon, premier rapprochement, dernier rapprochement) à partir de sauvegardes; ils ne prouvent ni le trajet de quête, ni les rapprochements 1 et 3 à 5, ni l'envoi d'un papier.
+
+
+## Second contrôle, après correction (b0005a2, 28 décembre au soir)
+
+Quatre contrôleurs ont relu chacun onze constats, en lecture seule, sur la branche fusionnée. Résultat: 37 corrigés, 7 corrigés en partie (R04, R06, R13, R26, R36, R38, R39), aucun non corrigé. Suite entière sur l'ensemble fusionné: 1 961 tests verts sur 1 961. Ci-dessous, les constats en partie corrigés et ceux dont le contrôleur signale un reste, puis les régressions relevées.
+
+**R02** (corrigé). Reste: Mineur: si le lien est déjà établi par le rail (visite-de-la-voie arrive une vague avant le bordereau), la paire voyageurs + 6 h 55 répond « Déjà au Tableau » (verdict known, lecture.ts:140). La trouvaille n'est pas niée, mais elle n'est pas saluée. Voir aussi liste.premier + fiche.valeur, sous R04.
+
+- Preuve relue: la-cote-17.json:141-229: le lien « contredit » tableau-muet admet bordereau.train et bordereau.voyageurs contre tableau.voie-9-bis, tableau.premier et liste.premier (l.164-223), et son fait couvre l'heure (« personne avant 6 h 55 », l.228). judge() cherche dans toutes les façons (src/simulation/rapprochements/lecture.ts:133-138). Test: tests/rapprochements.test.ts:576-586 (les six paires).
+
+**R03** (corrigé). Reste: Aucun test ne garde cette paire: les valeurs diffèrent (05:21 et 05:12) et reclamation.heure n'est pas dans la liste du test « aucune paire de même valeur » (tests/rapprochements.test.ts:594-604). L'y ajouter telle quelle ferait échouer d'autres croisements; une assertion dédiée suffit.
+
+- Preuve relue: la-cote-17.json:470-492: la marginale de reclamation.heure avec reglage.silence-12, carnet.passage ou bordereau.train dit « Neuf minutes avant 5 h 21: 5 h 12. Il a l'oreille, et vous aussi. L'heure est bonne ». La marginale « Relisez-le » (l.451-469) mène donc à une paire reconnue.
+
+**R04** (partiel). Reste: 1) Ajouter une marginale silence-4 + n4 (et h4). 2) Paire non citée au rapport mais plus visible: liste-du-directeur.premier (« aucun voyageur ne part avant 6 h 55 ») + fiche-de-la-cote-17.valeur (« train de 5 h 12 »), directe entre les pupitres 0 et 1 à la dernière vague, rend « unrelated »; la marginale l.808-838 couvre tableau.premier mais pas liste.premier. 3) Plus accessoire: bordereau.voyageurs + tableau entier (directe) et silence-12 + tableau.premier (après envoi) rendent aussi « unrelated », alors que leurs équivalents (bordereau.train + tableau entier, silence-12 + liste.premier) ont une marginale.
+
+- Preuve relue: Traité: (a) heures de la nomenclature devenues des champs h1, h4, h9, h12 de type hour, donc « idle » répond (nomenclature-des-trains.json:19-52; lecture.ts:155-159); (b), (c) et (e) marginales l.538-579, 595-609, 793-807 et 839-901 de la-cote-17.json; (d) bordereau.voyageurs admis dans sans-titre (l.253-262) et bordereau entier + nomenclature entière (l.625-639); (f) liste entière + fiche entière (l.640-658). Tests: tests/rapprochements.test.ts:588-618 et 634-639. Non traité: reglage.silence-4 + nomenclature.n4, citée au (a), n'a ni lien ni marginale. Les types diffèrent (hour et name), donc judge() rend encore « unrelated », alors que le réglage dit « pour le train de marée » et la nomenclature « N° 4: la Marée ». Le test ne la voit pas: il ne compare que les valeurs égales et une liste de champs du 5 h 12.
+
+**R05** (corrigé). Reste: Aucun contrôle automatique de cette règle. Le test l.588-618 empêche seulement que carnet.passage + bordereau.train retombe sur « sans rapport », pas sur « idle ».
+
+- Preuve relue: la-cote-17.json:332 (carnet.passage + tableau.voie-9-bis) ne cite plus le Service de la voie. L.347 (carnet.passage + tableau entier): « elle viendra, si elle n'est pas déjà là ». L.362 (bordereau.train + tableau entier) renvoie à la liste officielle, arrivée à la même vague 2 que le bordereau. carnet.passage + bordereau.train a sa marginale (l.398-412), placée avant « idle » dans judge() (lecture.ts:141-144). Règle écrite dans src/simulation/rapprochements/README.md, étape 6. Les autres marginales relues ne renvoient à aucun papier absent.
+
+**R06** (partiel). Reste: Le lieu de la lanterne reste affirmé sans papier pour le dire avant bon-d-huile (vague 3). Le plus simple, qui garde la marginale l.332, est de réécrire le fait: « À 5 h 12, une lanterne attendait. Voie 9 bis, une horloge se taisait. » Écrire la voie dans le carnet obligerait à revoir cette marginale, voire à admettre la paire avec tableau.voie-9-bis. Aucun test.
+
+- Preuve relue: L'heure et l'indice sont corrigés. la-cote-17.json:139: « À 5 h 12, voie 9 bis, une lanterne attendait et une horloge se taisait » (plus d'allumage à 5 h 12). L.137: « Avant l'aube, deux métiers ont noté la même minute: l'un voit passer, l'autre fait taire » (plus de « voie 9 bis » ni de « l'un allume »). Le lieu ne l'est pas: carnet-du-lampiste.json n'a pas changé et ne nomme jamais la voie 9 bis, alors que le fait l.139 y place toujours la lanterne. La marginale l.332 le souligne même: « le carnet ne dit pas sur quelle voie ».
+
+**R07** (corrigé). Reste: Réserve faible: la première ligne (« Tout train de la Compagnie porte un numéro et un titre ») face au bordereau (« Numéro du train: néant ») laisse un argument pour « contredit ». Ces mots ne sont pas des champs, et la réponse reste la marge « relation », choix conservés. Pas de test sur ce texte.
+
+- Preuve relue: nomenclature-des-trains.json, dernière ligne: « Fin de la liste. Relue deux fois. Personne ne s'est plaint. » remplace « Un train absent de cette liste n'existe pas ». La liste se tait au lieu de nier, première correction proposée. La définition de « manque » (src/interface/rapprochements/textes.ts:6) correspond à la paire.
+
+**R08** (corrigé). Reste: Rien de nécessaire. Le texte de la conclusion n'est gardé par aucun test.
+
+- Preuve relue: Même correction que R01: fiche-de-la-cote-17.json (l.12 « 1951 à 1987 », champ valeur « seul relevé, nuit par nuit »), la-cote-17.json:289-316 (lien seul-releve, fait et indice), l.925-929 (conclusion, « Ni le tableau ni la liste officielle ne l'avouent »), dialogues/corbiere-apres-la-cote-17.json n1. bordereau.train + fiche.valeur répond l.718: « Le contrôleur l'a noté une nuit. La fiche parle de toutes les autres. »
+
+**R10** (corrigé). Reste: Mineur: l'événement archive_rescue n'est pas traité par l'écran (interface/rapprochements/index.ts:488-539), donc aucun son chez l'autre. La demande ne paraît que dans le billet d'indice, masqué jusqu'à 6 s par une marginale. L'accès direct du joueur seul après 60 s n'a pas de test propre.
+
+- Preuve relue: src/simulation/rapprochements/index.ts:210-217: si l'autre pupitre est occupé, le premier appui pose hint.rescue et n'établit rien; seul l'appui de l'autre conclut, et insister seul ne change rien. Pupitre vide: accès direct après l'attente. Attente portée à 60 s (reglages.ts:17, hintWait dans lecture.ts:279-281). La proposition s'annule au départ d'un joueur (index.ts:230, 253, 329). L'autre lit « {autre} veut laisser faire {nom}. {touche} pour accepter » (textes.ts:62; interface/rapprochements/index.ts:224-227). Tests: tests/rapprochements.test.ts:301-312 (attente et double accord) et l.702-716 (appuis simultanés, demande périmée).
+
+**R11** (corrigé). Reste: Réserve assumée: l'horloge commune n'est ni ralentie ni suspendue, à trancher par le manager. Non annoncés: la fermeture du marchand à midi et le départ de Corbière à 19 h. Rendu à l'écran non vérifié (lecture seule).
+
+- Preuve relue: Le minimum demandé est fait. Heure du jeu dans l'en-tête du pupitre (src/interface/rapprochements/index.ts:158, rapprochements.css:136-141). Rendez-vous annoncé 90 minutes de jeu avant, puis « c'est l'heure, jusqu'à... » (lecture.ts:423-437, reglages.ts:22, interface/rapprochements/index.ts:204-212, textes.ts:71-74), seulement si le service est ouvert au duo et pas déjà fait ce jour (closedReason, src/simulation/service/lecture.ts:46-54). Tests: tests/rapprochements.test.ts:690-699; tests/e2e/rapprochements.spec.ts lit l'heure dans l'en-tête, mais ce parcours est sauté tant que donnees/lieux/hautefonte n'existe pas (c'est le cas).
+
+**R12** (corrigé). Reste: Rien pour ce constat. nextRank ne regarde que les archives des lieux chargés, sans effet tant que Hautefonte est le seul lieu à archives.
+
+- Preuve relue: src/interface/carnet/enquete.ts:20 prend pages[0]. src/simulation/rapprochements/lecture.ts:385-408 trie les pages: dossiers entamés d'abord (rang infini), puis conclus par rang décroissant. Ce rang est écrit à la conclusion (index.ts:182-183 du même dossier de simulation, threadMemo et nextRank, lecture.ts:50-71). Test: tests/rapprochements.test.ts:138-143, « Le plus récent d'abord », ordre [la-cote-17, la-signature].
+
+**R13** (partiel). Reste: Chez l'INVITÉ, un dossier entamé mais pas conclu disparaît du carnet dès qu'on quitte Hautefonte. Son monde ne contient que le lieu courant (src/reseau/invite.ts:308, places: { [place.id]: ... }), donc look.world.places['hautefonte'] est absent et boardPages écarte le dossier (lecture.ts:389-390). L'hôte, lui, le voit encore. Si aucun dossier n'est conclu, l'onglet Enquête n'existe que chez l'hôte. Les dossiers conclus se lisent bien des deux côtés, car leurs faits sont dans progress. Cette différence n'est pas dans les réserves déclarées et aucun test ne la couvre côté invité. Le commentaire de enquete.ts:3 et celui de carnet.ts (« dans ce lieu ») sont à mettre à jour.
+
+- Preuve relue: boardPages (lecture.ts:385-408) parcourt désormais tous les lieux de content.book.archives, et hasBoard (enquete.ts:12-14, lu par src/interface/carnet.ts:138) garde l'onglet hors de Hautefonte. Test: tests/archives-a-l-arrivee.test.ts:108-110, mais sur le monde de l'hôte seulement. La réserve annoncée (lieu pas revisité depuis le lancement) paraît levée dans le code: l'hôte recharge les lieux déjà visités (src/main.ts:64-66, src/sauvegarde/sauvegarde.ts:98-103, progress.opened) et l'invité les demande aussi (src/reseau/invite.ts:291).
+
+**R14** (corrigé). Reste: Écart mineur: après une avance touchée du mardi au dimanche, le premier lundi ne paie pas (moins de 7 jours) et rien ne le dit au joueur. Le test fixe ce choix (lundi 15 refusé après le mardi 9). La conception (05-suite-principale.md:170) dit « tous les lundis, sans limite ».
+
+- Preuve relue: Nouveau dialogue donnees-src/lieux/hautefonte/dialogues/prudence-paie-du-lundi.json: once null, weekday_is monday, days_since hautefonte.paie.versee d'au moins 7, 3000 (30 €) à chacun. Le fait est posé une première fois par prudence-paie.json (nœud « note ») puis à chaque versement. Test: tests/rapprochements.test.ts:718-741, « revient chaque lundi, pas deux fois la même semaine ».
+
+**R16** (corrigé). Reste: Aucun test ne garde ce comportement: le parcours e2e ferme la loupe avant de valider (tests/e2e/rapprochements.spec.ts:203-212). Vérifié par lecture seulement.
+
+- Preuve relue: src/interface/rapprochements/index.ts:445-447 met zoomed à faux à l'appui sur valider. Lignes 571-574, frame() ferme la loupe dès que view.naming n'est pas null, et le Tableau au début du choix du mot. Les trois mots, « Ton choix est posé » et la marginale ne sont donc plus masqués par la loupe.
+
+**R17** (corrigé). Reste: Aucun test pour le cas indice affiché puis validation: l'e2e vérifie « Ton choix est posé » sans indice (rapprochements.spec.ts:212). Une marginale ou un refus en cours peut encore couvrir le billet 6 s au plus, mais « Validé » reste visible sur le papier.
+
+- Preuve relue: src/interface/rapprochements/index.ts:249-251: l'attente s'affiche avant l'indice (waiting + hint). Le détail validé porte la mention « Validé » (papier.ts:46-48, attribut data-valide, dessiné par rapprochements.css:351-360) et le papier entier aussi (index.ts:201).
+
+**R18** (corrigé). Reste: Aucun test. La correction ouvre un effet de bord chez l'autre joueur (voir régressions).
+
+- Preuve relue: src/interface/rapprochements/index.ts:275-279: pendant le choix du mot, la barre ne montre que « reprendre », « Tableau » et « Échap quitter », sans I. Lignes 389-394, back() traite Échap avant le mot et envoie archive_leave, donc Échap quitte vraiment. C Tableau fonctionne aussi dans cet état (ligne 429, avant la branche du mot).
+
+**R19** (corrigé). Reste: Aucun test. Retour arrière depuis la colonne de gauche quitte toujours le pupitre (index.ts:395), mais la barre du bas l'annonce et le message donne l'ordre des gestes. Le texte court « Pupitre plein » (src/interface/textes.ts:160) ne sert plus que de repli si le refus vient de l'hôte.
+
+- Preuve relue: src/interface/rapprochements/textes.ts, deskFull: « Ton pupitre est plein. Va sur un papier ({droite}) et pose-le ({retour}). », affiché par take() avec les touches réelles (index.ts:363-364, pad.label('right') et pad.label('back')), au clavier comme à la souris.
+
+**R20** (corrigé). Reste: Vérifié par calcul, pas à l'image: aucune capture à 1,15 retrouvée. tests/carnet-equiper.test.ts:15-19 couvre fitScale avec la taille du carnet, pas avec celle du pupitre. Conséquence assumée: sur le PC de référence, le réglage n'agrandit plus rien au pupitre; seule la loupe agrandit.
+
+- Preuve relue: src/interface/index.ts:984-991 borne le zoom quand archives.isOpen(), avec UI_TUNING.archiveDeskPx = 1536 x 864 (src/interface/reglages.ts:120); fitScale dans src/interface/modeles.ts:144-159. Calcul: sur la fenêtre de référence de 1536x864, « très grande » donne min(1,15; 1) = 1, soit la mise en page normale déjà capturée. En 1920x1080, 1,15 passe entier (limite 1,25).
+
+**R21** (corrigé). Reste: Les états « attend ton détail » et « attend ton mot » n'ont pas de test. L'e2e n'a pas été lancé ici, et il est sauté tant que donnees/lieux/hautefonte/ n'est pas monté (c'est le cas dans ce dépôt). Le texte theirWord (textes.ts:38) n'est utilisé nulle part: à retirer.
+
+- Preuve relue: src/interface/rapprochements/index.ts:139-150 distingue trois états et la ligne 157 passe la touche réelle (pad.label('confirm')). textes.ts:35-37: « attend ton détail », « attend ta réponse: {touche} », « attend ton mot ». Refus: « Choisis d'abord un détail » (src/interface/textes.ts:163). Test: l'e2e rapprochements.spec.ts:252-254 vérifie l'état avec un détail choisi, cohérent avec la sauvegarde « papiers-fin » où l'invité a un choix.
+
+**R23** (corrigé). Reste: Rien. Aucun test ne garde ce texte (normal pour une phrase).
+
+- Preuve relue: donnees-src/lieux/hautefonte/archives/la-cote-17.json:139 dit maintenant « À 5 h 12, voie 9 bis, une lanterne attendait et une horloge se taisait. Pour quelqu'un. ». C'est compatible avec carnet-du-lampiste.json (allumée 5 h 05, passage 5 h 12, éteinte 5 h 20) et reglage-des-horloges.json (horloge n° 12, 5 h 12). Une recherche de « lanterne » et « 5 h 12 » dans les données de Hautefonte ne trouve plus aucun texte qui place l'allumage à 5 h 12.
+
+**R24** (corrigé). Reste: Le HTML de la carte n'est pas testé avec une paire autre que la première. Le e2e ne passe que par le carnet et l'horloge.
+
+- Preuve relue: judge renvoie le rang de la paire retenue (src/simulation/rapprochements/lecture.ts, `return { link: exact, way: wayOf(exact) }`). establish l'écrit dans l'état et dans l'événement (src/simulation/rapprochements/index.ts, `state.links.push({ id: link.id, way })` et `archive_linked` avec `way`; schéma dans evenements.ts). La carte de réussite dessine cette paire: src/interface/rapprochements/index.ts, onEvent, `threadsOf(archives, def, [{ id: event.link, way: event.way }])`. Test: tests/rapprochements.test.ts, « le Tableau montre la paire que les joueurs ont reliée, avant et après la conclusion » (vérifie way: 1 dans l'événement et les titres des papiers).
+
+**R25** (corrigé). Reste: Rien sur les textes visés. Point voisin: un papier en route (`button.route`, opacity 0.6) descend à environ 4,3 à 4,8 selon l'endroit du dégradé, donc juste à la limite. Aucun test ne garde les contrastes.
+
+- Preuve relue: src/interface/rapprochements/rapprochements.css, `.lpl-archives__cote .tube`: dégradé éclairci (#a88b4f, #dcc284, #cdb06c, #a88b4f), encre #1f170b. L'opacité est retirée de `h3 small` (0.875rem, gras 700) et `.parti` est en gras 700 sans opacité. Contrastes recalculés: 5,5 au plus sombre (#a88b4f), 8,5 et 10,2 ailleurs, donc au-dessus de 4,5 sur toute la largeur.
+
+**R26** (partiel). Reste: La hauteur du trait par rapport au pied des lettres dépend du padding haut (0.5rem) et des mesures de la police Caveat, non lisibles ici. Mon estimation (ascendante 0,96, descendante 0,30, supposées) met la ligne de base à 1 ou 2 px du trait, ce qui serait bon. À confirmer par une capture du carnet, à plat et dans la loupe, avec un champ choisi. Aucun test.
+
+- Preuve relue: rapprochements.css, `.lpl-papier--notebook`: réglures au pas de 2rem, police 1.625rem avec interligne 2rem. En-tête, h3, champs et marginale sont tous à line-height 2rem, sans marge entre paragraphes ni sous l'en-tête, et la marginale est décalée de 2rem sans rotation. Tout est donc un multiple exact du pas: le décalage qui grandissait de ligne en ligne a disparu. Les deux carnets (carnet-du-lampiste, objets-trouves) passent par cette règle, ainsi que la loupe.
+
+**R27** (corrigé). Reste: Rien. Les autres légendes `.touches` (Tableau, cartes) n'ont qu'une touche. Pas de test de mise en page.
+
+- Preuve relue: src/interface/rapprochements/index.ts, loupeHtml: chaque paire touche et libellé est dans son propre <span>. rapprochements.css: `.lpl-archives .touches span + span { margin-left: 1.25rem; }`. La règle fautive `kbd + kbd { margin-left: 0 !important }` n'existe plus, et kbd garde une marge droite de 0.1875rem.
+
+**R29** (corrigé). Reste: Rien. L'ancien format de `links` (liste de textes) n'est pas migré, mais Hautefonte n'est pas livré (pas de donnees/lieux/hautefonte): seule une partie d'essai avec un dossier ouvert serait touchée.
+
+- Preuve relue: src/etat/rapprochements.ts: `links` est une liste de { id, way }. lecture.ts, threadsOf lit `link.ways[rank]` au lieu de la première façon. Après la conclusion, le souvenir `archives.<id>.ficelles` garde les rangs (threadMemo et readMemo dans lecture.ts, écrit dans establish, index.ts). boardPages sert le Tableau et l'onglet Enquête (src/interface/carnet/enquete.ts), donc les deux montrent la même paire. L'aide de l'archiviste prend la façon 0, et valider.ts refuse un dossier où cette première façon arrive après une autre. Test: « le Tableau montre la paire que les joueurs ont reliée, avant et après la conclusion » (carnet du lampiste avec nomenclature).
+
+**R32** (corrigé). Reste: Limite commune à toutes les quêtes: seules les familles de faits contrôlées (préfixe d'un lieu ou du moteur) sont vérifiées. Une faute dans le préfixe lui-même passerait encore.
+
+- Preuve relue: src/simulation/quetes/valider.ts:602-604 (storyChecks) passe chaque `when` de dossier par checkCondition, qui appelle le contrôle de base (références) puis checkFact (« aucune donnée n'écrit le fait »). Retirer l'appel de rapprochements/valider.ts n'a donc rien fait perdre: storyChecks reçoit le checkCondition de donnees/valider.ts:902. Test: même test des fiches fausses, clé `hautefonte.acte2.corbiere-consignes`, attendu `/factice\.json: condition impossible/`.
+
+**R33** (corrigé). Reste: Aucun test ne garde les nouveaux comportements: deux dossiers ouverts sur un même meuble, meuble conditionné, pupitres dans deux intérieurs. Le README ne parle pas du partage d'un meuble entre dossiers, seul le gabarit le fait.
+
+- Preuve relue: Texte: donnees/_gabarits/dossier-d-archives.jsonc dit « deux meubles du même intérieur, toujours présents (pas de meuble à "when") » et explique le cas de deux dossiers ouverts sur un même meuble. Le README du moteur, étape 4, dit « deux meubles toujours présents du même intérieur, ou deux fois la même table ». Code: src/simulation/rapprochements/visee.ts, caseAtDesk retient le premier dossier qui a une place libre, et takeDesk comme eachArchiveDesk passent par lui. nearestPoint ignore un meuble absent (isObjectAbsent). valider.ts refuse un pupitre conditionné et deux pupitres hors du même intérieur.
+
+**R34** (corrigé). Reste: Aucun test ne garde ce retour à l'onglet 0: hiddenTab n'est cité dans aucun fichier de tests/.
+
+- Preuve relue: src/interface/carnet.ts:619: open() remet tab à 0 si hiddenTab(tab, last.world). `last` est rafraîchi à chaque image même carnet fermé (carnet.ts:664, avant le retour sur mode closed), donc le contrôle porte bien sur le lieu courant. De plus boardPages parcourt maintenant tous les lieux connus de la séance (simulation/rapprochements/lecture.ts:385-407): l'onglet ne se vide plus au simple changement de lieu.
+
+**R35** (corrigé). Reste: La phrase aloneAway n'est couverte par aucun test (lessonStep n'est affirmé que pour 'open', tests/rapprochements.test.ts:111). Aucun dossier livré ne l'emploie aujourd'hui.
+
+- Preuve relue: src/interface/textes.ts:165: 'archive-on-the-way' vaut « Encore en route ». src/interface/rapprochements/textes.ts:90-91 a deux phrases (alone, aloneAway), choisies par view.sameTable dans curseur.ts:74. Plus aucun « dans le tube » dans les textes affichés.
+
+**R36** (partiel). Reste: 1) Le branchement n'est gardé que par le parcours à deux navigateurs, toujours sauté (tests/e2e/rapprochements.spec.ts:22-25; donnees/lieux ne contient pas hautefonte): retirer reading.reads à la ligne 505 laisserait la suite rapide verte. 2) L'étape avant ouverture n'est écrite qu'en commentaire du spec (ligne 8): donnees-src/lieux/hautefonte/README.md, étape 5 « Ouvrir le lieu », ne cite que midi-pile.spec.ts. Y ajouter rapprochements.spec.ts.
+
+- Preuve relue: La règle est sortie dans une fonction pure, src/interface/rapprochements/lecture-en-cours.ts (LATE_S = 3), branchée dans index.ts:505 et 553. Elle est testée dans l'ordre état retiré puis événements: tests/rapprochements.test.ts:666-675. Casser LATE_S ferait maintenant échouer la suite rapide.
+
+**R37** (corrigé). Reste: Par la voie normale, l'assertion est « au moins » (la compagnie de Corbière donne aussi des points): seul le test de l'issue de secours prouve le montant exact. Les deux voies passent par le même establish.
+
+- Preuve relue: tests/rapprochements.test.ts:77-81 (bondOf, rewardOf). Voie normale: lignes 127-132, gain d'au moins la récompense pour chacun des deux joueurs. Issue de secours: lignes 314-323, égalité exacte pour les deux. Retirer applyEffects (simulation/rapprochements/index.ts, establish) ferait échouer les deux tests.
+
+**R38** (partiel). Reste: 1) `known` (ligne 174) contient view.hint: une fuite par l'indice, l'exemple même du constat, serait écartée comme déjà connue. Le test ne demande d'ailleurs aucun indice, donc hint.text y reste nul. 2) Le contenu des événements archive_* n'est toujours affirmé par aucun test. À la lecture, leurs schémas stricts (evenements.ts) ne portent ni papier ni champ: aucune fuite constatée, c'est le garde-fou qui reste incomplet.
+
+- Preuve relue: tests/rapprochements.test.ts:172-188: le test cherche maintenant l'identifiant de chaque papier de l'autre, et le texte, la valeur et la loupe de ses champs, avec un minimum de 40 secrets contrôlés.
+
+**R39** (partiel). Reste: 1) Réserve déclarée: la partie à l'aveugle n'a pas été rejouée après la réécriture, donc la compréhension de l'énigme n'est pas prouvée. 2) Le relevé a des limites: la liste `same` (lignes 594-604) est tenue à la main, les papiers entiers (« manque ») n'y sont pas, et seul la-cote-17 est couvert. Une fiche nouvelle qui contredit une autre sans même valeur ne serait pas signalée.
+
+- Preuve relue: En-tête corrigé: tests/aides-rapprochements.ts:1-5 dit que `solve` connaît la réponse. La paire citée (bordereau/voyageurs contre tableau/voie-9-bis) est une façon admise de `tableau-muet` dans la-cote-17.json, gardée par tests/rapprochements.test.ts:576-586. Un relevé des paires refusées existe: lignes 588-618. Recette mise à jour: simulation/rapprochements/README.md, étape 6.
+
+**R41** (corrigé). Reste: Le titre du test voisin (ligne 486) annonce encore « à 50 % la phrase vient aussi » alors qu'il n'envoie que 'nudge': cosmétique.
+
+- Preuve relue: tests/rapprochements.test.ts:500-510: niveau 'big' (1,5, simulation/aide/reglages.ts:13). La phrase est présente après 21 s à ce pupitre, nulle à l'autre, et de nouveau nulle après un geste.
+
+**R44** (corrigé). Reste: Exécution non vérifiée ici (lecture seule): ce parcours est sauté tant que Hautefonte n'est pas montée (voir R36). Le message du commit b0005a25 dit les dix captures refaites après corrections, mais je n'ai vu aucun journal d'exécution.
+
+- Preuve relue: tests/e2e/rapprochements.spec.ts:233-240: appui sur Escape, écran de l'hôte fermé, « Alix n'est pas à son pupitre » lu chez l'invité, puis Espace pour se rasseoir et papier retrouvé avec « 5 h 12 ». Cohérent avec le code: back(v, escape) envoie archive_leave (interface/rapprochements/index.ts).
+
+
+### Régressions signalées par les contrôleurs
+
+- Aucune régression bloquante ou importante trouvée sur R01 à R11.
+- Cosmétique, src/interface/rapprochements/index.ts:331-345: le billet de rendez-vous (meeting) n'est pas dans la liste parts masquée quand la vue devient null. À la conclusion d'un dossier, s'il était affiché, il reste figé sous le voile de la carte finale jusqu'à sa fermeture. Déduit du code, non vu à l'écran.
+- Mineure, issue de la correction de R18: Échap pendant le choix du mot envoie maintenant archive_leave au lieu de archive_cancel (src/interface/rapprochements/index.ts:393). Or archive_leave ne remet pas state.naming à null (src/simulation/rapprochements/index.ts:327-329). L'autre joueur continue donc de lire « X nomme la relation. Dites-la à voix haute » (interface index.ts:245) alors que le voyant dit que X n'est pas à son pupitre. Sa touche Entrée reste sans effet (simulation index.ts:285-290) jusqu'à ce qu'il fasse Retour arrière (reprendre) ou que X revienne. Pas d'impasse, mais une attente trompeuse. L'état existait déjà quand on s'éloignait du pupitre (stepSeats, index.ts:252-253); Échap le rend courant. Correction proposée: dans archive_leave et stepSeats, remettre naming à null si le pupitre quitté était celui qui nommait, avec un test.
+- Écart entre les deux machines, issu de la correction incomplète de R13 (pas une perte par rapport à avant): hors de Hautefonte, un dossier en cours se voit au carnet de l'hôte mais pas à celui de l'invité (src/reseau/invite.ts:308 ne garde que le lieu courant).
+- Mineur, texte de la-cote-17.json, lien « tableau-muet »: il admet maintenant deux paires avec la liste du directeur (6 h 55) contre le bordereau (train de 5 h 12, quatorze voyageurs). La carte et le Tableau montrent alors bien la liste du directeur, mais le fait affiché dessous parle du tableau des départs (« Voie 9 bis, dit le tableau: aucun train [...] Le tableau ne ment pas: il se tait. »), un papier que les joueurs n'ont pas relié. Rien n'est bloqué. Correction possible: un fait qui convient aux deux sources, ou un texte propre à ces deux façons.
+- Aucune autre régression trouvée par lecture sur R23 à R33. Aucun test n'a été lancé (interdit par la consigne): les tests cités ont été lus, pas rejoués.
