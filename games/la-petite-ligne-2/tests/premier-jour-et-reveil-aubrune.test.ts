@@ -46,6 +46,18 @@ describe('le premier jour', () => {
       expect(objective(ACT_1, step)).toMatch(/\{coucher\}.*D'ici là/);
   });
 
+  it('dormir avant de souper compte: au matin, la soupe prise, la nuit est faite', () => {
+    const sim = aubruneAt(content, { [ACT_1]: ['quai', 'lettre', 'maison', 'pension', 'pompe'] });
+    wait(sim, 0.3);
+    sim.world.minutes = 15 * 60 + 5;
+    for (const p of [0, 1] as const) lieDown(sim, p, `lit-pension-${String(p + 1)}`);
+    wait(sim, 0.3);
+    expect(Math.floor(sim.world.minutes)).toBe(6 * 60);
+    sim.world.minutes = 7 * 60 + 30;
+    talk(sim, 0, 'odette', 'merci');
+    expect(passed(sim, ACT_1)).toEqual(expect.arrayContaining(['souper', 'nuit-pension']));
+  });
+
   it('l’histoire garde sa nuit à la pension: le toit, les poules et la première nuit viennent après', () => {
     const day1 = stepsOf(ACT_1).filter((id) =>
       ['quai', 'lettre', 'maison', 'pension', 'pompe', 'outils', 'debroussailler', 'besaces']

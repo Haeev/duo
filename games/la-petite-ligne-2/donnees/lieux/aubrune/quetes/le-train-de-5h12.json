@@ -342,7 +342,7 @@
           "done": [
             {
               "type": "days_since",
-              "key": "aubrune.acte1.nuit-pension",
+              "key": "aubrune.acte1.pompe",
               "atLeast": 1
             }
           ],
