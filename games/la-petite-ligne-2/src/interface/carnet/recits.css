@@ -1,0 +1,109 @@
+/* « Déjà raconté »: la liste des récits d'une suite (à gauche) et le texte choisi (à droite). */
+.lpl-ui .recit-page :is(h2, p),
+.lpl-ui .recits__titre,
+.lpl-ui .recits__suite {
+  margin: 0;
+}
+.lpl-ui .recits__suite {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+.lpl-ui .recits {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.625rem 0.375rem 0;
+}
+.lpl-ui .recit {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.375rem 0.75rem;
+  text-align: left;
+  background: var(--paper-raised);
+  border: 0.125rem solid var(--line);
+  border-radius: 0.75rem;
+}
+.lpl-ui .recit.focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 0.1875rem var(--brass);
+}
+.lpl-ui .recit__corps {
+  display: grid;
+  min-width: 0;
+}
+.lpl-ui .recit__titre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 650;
+}
+.lpl-ui .recit__qui {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+/* Ce qu'on n'a pas entendu: un trait plein à gauche, en plus du texte qui le dit. */
+.lpl-ui .recit--manque {
+  border-left: 0.375rem solid var(--brass);
+}
+.lpl-ui .recit-page {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.25rem 0.5rem 0.5rem;
+  text-align: left;
+}
+.lpl-ui .recit-page__etape {
+  padding-bottom: 0.5rem;
+  border-bottom: 0.0625rem solid var(--line);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+.lpl-ui .recit__ligne p {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.lpl-ui .recit__ligne--voix p {
+  font-style: italic;
+}
+.lpl-ui .recit__nom {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+.lpl-ui .recit__choix {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 0.75rem;
+  border-left: 0.1875rem solid var(--line);
+}
+.lpl-ui .recit__au-choix {
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+.lpl-ui .recit__option {
+  display: grid;
+  gap: 0.25rem;
+}
+.lpl-ui .recit__question {
+  font-weight: 750;
+}
+/* Sous le détail d'une suite: le bouton qui ouvre la relecture. */
+.lpl-ui .relire {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+}
+.lpl-ui .relire__manque {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}

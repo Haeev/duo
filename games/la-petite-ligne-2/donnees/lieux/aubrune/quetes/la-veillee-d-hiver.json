@@ -96,11 +96,6 @@
               "type": "decision_is",
               "decision": "devise-de-la-halte",
               "state": "agreed"
-            },
-            {
-              "type": "talked",
-              "dialogue": "firmin-devise",
-              "node": "fin"
             }
           ],
           "decision": {
