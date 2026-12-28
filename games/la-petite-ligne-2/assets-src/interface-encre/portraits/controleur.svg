@@ -1,6 +1,6 @@
 <!--
   Généré par generer-portraits.mjs depuis portraits/fiches.json: ne pas retoucher ce fichier.
-  Le Contrôleur (Anatole), la cinquantaine, contrôleur du train de nuit: visage maigre et long, bonnet chocolat trop grand enfoncé jusqu'aux yeux (on ne voit jamais ses yeux), pull chocolat et gilet perle de sa fiche, plaque de laiton, pince à poinçonner à la main. Peau pêche. Il se distingue de Firmin (même tenue) par le visage long, glabre, et le bonnet bas.
+  Le Contrôleur (Anatole), la cinquantaine, contrôleur du train de nuit: visage maigre et long, casquette de contrôleur perle à liseré chocolat, visière enfoncée jusqu'aux yeux (on ne voit jamais ses yeux), pull chocolat et gilet perle de sa fiche, plaque de laiton, pince à poinçonner à la main. Peau pêche. Il se distingue de Firmin (même tenue) par le visage long, glabre, et la casquette basse.
   Calques d'expression: neutre, content, soucieux, surpris, fache.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 230" data-trait="6" data-pas="1.1" data-tremble="0.45" data-halo="4">
@@ -20,15 +20,13 @@
   <path data-w="0.35" fill="none" stroke="#000" d="M79 122 Q73 136 76 144 M111 122 Q117 136 114 144"/>
   <path data-w="0" d="M96 102 L104 122 Q97 126 91 123 Z" fill="#E0AE86"/>
   <path data-w="0.55" fill="none" stroke="#000" d="M94 100 L87 122 Q93 126 101 122"/>
-  <path d="M50 100 Q48 114 55 120 L61 104 Z" fill="#2B2523" data-w="0.5"/>
-  <path d="M140 100 Q142 114 135 120 L129 104 Z" fill="#231A17" data-w="0.5"/>
-  <circle id="pompon" cx="95" cy="20" r="12" fill="#8F3B34"/>
-  <path id="bonnet" d="M47 94 Q43 28 95 26 Q147 28 143 94 Z" fill="#5E4233"/>
-  <path data-clip="bonnet" data-w="0" d="M117 22 Q149 48 143 94 L169 94 L169 22 Z" fill="#4F3626"/>
-  <path data-w="0.4" fill="none" stroke="#000" d="M73 36 Q69 56 71 88 M99 30 L99 86 M125 38 Q129 56 127 88"/>
-  <path id="revers" d="M43 108 Q95 98 147 108 L145 88 Q95 78 45 88 Z" fill="#5E4233"/>
-  <path data-clip="revers" data-w="0" d="M125 74 L159 74 L159 114 L135 114 Z" fill="#4F3626"/>
-  <path data-w="0.4" fill="none" stroke="#000" d="M53 84.2 l0 14 M63.5 83.2 l0 14 M74 82.1 l0 14 M84.5 81.1 l0 14 M95 80 l0 14 M105.5 81.1 l0 14 M116 82.1 l0 14 M126.5 83.2 l0 14 M137 84.2 l0 14"/>
+  <path d="M50 86 Q48 106 54 114 L60 90 Z" fill="#2B2523" data-w="0.5"/>
+  <path d="M140 86 Q142 106 136 114 L130 90 Z" fill="#231A17" data-w="0.5"/>
+  <path id="calotte" d="M48 76 Q37 64 43 56 Q57 26 95 26 Q133 26 147 56 Q153 64 142 76 Z" fill="#B9B7B0"/>
+  <path data-clip="calotte" data-w="0" d="M119 18 Q147 56 125 76 L169 76 L169 18 Z" fill="#8C8E91"/>
+  <path d="M48 75 Q95 67 142 75 L141 89 Q95 81 49 89 Z" fill="#B9B7B0"/>
+  <path d="M48 75 Q95 67 142 75 L142 80 Q95 72 48 80 Z" fill="#5E4233" data-w="0.4"/>
+  <path id="visiere" d="M58 87 Q95 79 132 87 Q129 105 95 107 Q61 105 58 87 Z" fill="#4F3626"/>
   <path d="M125 188 L143 186 L145 196 L127 198 Z" fill="#C8A150" data-w="0.5"/>
   <path data-w="0.35" fill="none" stroke="#000" d="M130 192 L140 191"/>
   <path d="M33 232 Q25 212 41 204 L65 204 Q77 214 67 232 Z" fill="#EFC7A6"/>
