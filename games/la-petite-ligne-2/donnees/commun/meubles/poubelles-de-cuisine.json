@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "poubelles-de-cuisine",
+  "name": "Poubelles de cuisine",
+  "model": "kitchen-bins",
+  "pourquoi": "Deux bacs de zinc près de la réserve: les épluchures sortent par la porte de service.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "appoint",
+    "rooms": ["cuisine", "reserve"]
+  }
+}

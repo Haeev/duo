@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="760" font-family="DejaVu Sans, sans-serif">
+<rect width="1560" height="760" fill="#f7f2e6"/>
+<text x="50" y="34" font-size="22" font-weight="bold" fill="#2a1f1a">le hall du siège: avant</text>
+<text x="50" y="58" font-size="13" fill="#2a1f1a">20 x 12 m, nord en haut, un carreau = 1 m. Cercle rouge: le plus grand vide.</text>
+<rect x="50.0" y="84.0" width="880.0" height="528.0" fill="#fffdf6" stroke="#2a1f1a" stroke-width="5"/>
+<path d="M94 84V612" stroke="#e4dccb"/>
+<path d="M138 84V612" stroke="#e4dccb"/>
+<path d="M182 84V612" stroke="#e4dccb"/>
+<path d="M226 84V612" stroke="#e4dccb"/>
+<path d="M270 84V612" stroke="#e4dccb"/>
+<path d="M314 84V612" stroke="#e4dccb"/>
+<path d="M358 84V612" stroke="#e4dccb"/>
+<path d="M402 84V612" stroke="#e4dccb"/>
+<path d="M446 84V612" stroke="#e4dccb"/>
+<path d="M490 84V612" stroke="#e4dccb"/>
+<path d="M534 84V612" stroke="#e4dccb"/>
+<path d="M578 84V612" stroke="#e4dccb"/>
+<path d="M622 84V612" stroke="#e4dccb"/>
+<path d="M666 84V612" stroke="#e4dccb"/>
+<path d="M710 84V612" stroke="#e4dccb"/>
+<path d="M754 84V612" stroke="#e4dccb"/>
+<path d="M798 84V612" stroke="#e4dccb"/>
+<path d="M842 84V612" stroke="#e4dccb"/>
+<path d="M886 84V612" stroke="#e4dccb"/>
+<path d="M50 128H930" stroke="#e4dccb"/>
+<path d="M50 172H930" stroke="#e4dccb"/>
+<path d="M50 216H930" stroke="#e4dccb"/>
+<path d="M50 260H930" stroke="#e4dccb"/>
+<path d="M50 304H930" stroke="#e4dccb"/>
+<path d="M50 348H930" stroke="#e4dccb"/>
+<path d="M50 392H930" stroke="#e4dccb"/>
+<path d="M50 436H930" stroke="#e4dccb"/>
+<path d="M50 480H930" stroke="#e4dccb"/>
+<path d="M50 524H930" stroke="#e4dccb"/>
+<path d="M50 568H930" stroke="#e4dccb"/>
+<rect x="270.0" y="84.0" width="44.0" height="220.0" fill="#8d8272"/>
+<rect x="666.0" y="84.0" width="44.0" height="220.0" fill="#8d8272"/>
+<rect x="491.8" y="393.8" width="40.5" height="128.5" fill="#d98e7a" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="381.8" y="349.8" width="128.5" height="40.5" fill="#d98e7a" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="315.8" y="261.8" width="84.5" height="40.5" fill="#7fa68c" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="491.8" y="261.8" width="84.5" height="40.5" fill="#7fa68c" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="315.8" y="85.8" width="40.5" height="40.5" fill="#c9a06a" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="359.8" y="85.8" width="40.5" height="40.5" fill="#c9a06a" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="447.8" y="85.8" width="84.5" height="40.5" fill="#c9a06a" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="117.8" y="569.8" width="84.5" height="40.5" fill="#c9a06a" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="469.8" y="129.8" width="40.5" height="40.5" fill="#c9a06a" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="139.8" y="525.8" width="40.5" height="40.5" fill="#c9a06a" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="623.8" y="85.8" width="40.5" height="40.5" fill="#c9a06a" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="51.8" y="151.8" width="40.5" height="84.5" fill="#7fa68c" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="51.8" y="305.8" width="40.5" height="84.5" fill="#7fa68c" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="887.8" y="393.8" width="40.5" height="84.5" fill="#7fa68c" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="271.8" y="437.8" width="84.5" height="40.5" fill="#7fa68c" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="623.8" y="437.8" width="84.5" height="40.5" fill="#7fa68c" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="271.8" y="481.8" width="84.5" height="40.5" fill="#7fa68c" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="623.8" y="481.8" width="84.5" height="40.5" fill="#7fa68c" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="51.8" y="85.8" width="40.5" height="40.5" fill="#c9a06a" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="711.8" y="85.8" width="40.5" height="40.5" fill="#c9a06a" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="579.8" y="569.8" width="40.5" height="40.5" fill="#c9a06a" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="887.8" y="305.8" width="40.5" height="40.5" fill="#7fa68c" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="755.8" y="85.8" width="40.5" height="40.5" fill="#7fa68c" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="887.8" y="525.8" width="40.5" height="40.5" fill="#c9a06a" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="51.8" y="547.8" width="40.5" height="40.5" fill="#c9a06a" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="227.8" y="85.8" width="40.5" height="40.5" fill="#c9a06a" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="799.8" y="85.8" width="40.5" height="40.5" fill="#c9a06a" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="403.8" y="261.8" width="84.5" height="40.5" fill="#7fa68c" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="535.8" y="85.8" width="40.5" height="9.7" fill="#8fb0c4" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="918.6" y="217.8" width="9.7" height="40.5" fill="#8fb0c4" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="95.8" y="85.8" width="40.5" height="9.7" fill="#8fb0c4" fill-opacity="0.9" stroke="#a8322a" stroke-width="2"/>
+<rect x="183.8" y="85.8" width="40.5" height="9.7" fill="#8fb0c4" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="918.6" y="393.8" width="9.7" height="40.5" fill="#8fb0c4" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="918.6" y="437.8" width="9.7" height="40.5" fill="#8fb0c4" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<rect x="918.6" y="481.8" width="9.7" height="40.5" fill="#8fb0c4" fill-opacity="0.9" stroke="#3a2f28" stroke-width="1"/>
+<circle cx="512.0" cy="590.0" r="9" fill="#2f5b4a"/><text x="524.0" y="594.0" font-size="12" fill="#2f5b4a">porte</text>
+<rect x="886.0" y="84.0" width="44.0" height="44.0" fill="#2f5b4a" fill-opacity="0.7"/>
+<circle cx="490.0" cy="469.0" r="132.0" fill="#c0392b" fill-opacity="0.08" stroke="#c0392b" stroke-width="2.5"/>
+<path d="M50 638h220" stroke="#2a1f1a" stroke-width="4"/><text x="278" y="643" font-size="13">5 m</text>
+<text x="960" y="90" font-size="14" fill="#2a1f1a" font-weight='bold'>plus grand vide: disque de 6,0 m; rectangle de 44 m²</text>
+<text x="960" y="109" font-size="12.5" fill="#2a1f1a">cadre le moins garni: 8 choses à voir; au moins 4 à faire</text>
+<text x="960" y="126.5" font-size="12.5" fill="#2a1f1a">35 meubles, 17 avec lesquels on interagit (bord rouge)</text>
+<text x="960" y="144.0" font-size="12.5" fill="#2a1f1a">vert: ville; brun: commun; bleu: au mur; rose: au sol; jaune: pendu</text>
+</svg>

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "tableau-des-services",
+  "name": "Tableau des services",
+  "model": "services-board",
+  "pourquoi": "Dix étages, un service par ligne: on le lit avant de demander son chemin.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire le tableau",
+      "title": "Services de la Compagnie",
+      "rotation": "season",
+      "texts": [
+        "Hall: guichets, badges, réclamations. Sous-sol: archives. 2e: personnel. 3e: Service des haltes. 5e: (la ligne est vide, les lettres ont laissé leur trace). 9e: direction. 10e: salle du conseil."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "mural",
+    "extent": 1.86
+  }
+}

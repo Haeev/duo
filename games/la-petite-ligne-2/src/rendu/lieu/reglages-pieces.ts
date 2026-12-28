@@ -191,6 +191,59 @@ export const ROOM_STYLES: Readonly<Record<string, RoomStyle>> = {
     },
     lamps: { every: 7, height: 2.1, radius: 4.6 },
   },
+  brasserie: {
+    ...base,
+    pourquoi:
+      'grande brasserie de gare: plafond haut, lambris d’acajou à cimaise de laiton, enduit crème, carreaux de ciment sable et vert de gris, assez sourds pour détacher le marbre des tables, qu’on lave entre deux services',
+    height: 3.4,
+    wall: { color: '#f0dfb8', layer: 'plain' },
+    wainscot: { height: 1.05, color: '#7a4630', board: 0.5, railColor: '#c99b41' },
+    plinth: { height: 0.2, out: 0.03, color: '#3a2a22' },
+    timber: null,
+    floor: {
+      kind: 'carreaux',
+      colors: ['#b9a88a', '#7f9181'],
+      size: 0.5,
+      joint: 0.012,
+      jointColor: '#8f8672',
+    },
+    windows: {
+      ...base.windows,
+      width: 1.2,
+      sill: 1.15,
+      height: 1.7,
+      frameColor: '#7a4630',
+      curtains: null,
+    },
+    lamps: { every: 5, height: 2.0, radius: 3.8 },
+  },
+  administration: {
+    ...base,
+    pourquoi:
+      'hall d’une grande administration: plafond très haut, murs de pierre claire sur soubassement de marbre gris, grands carreaux de marbre en damier pâle, hautes baies nues',
+    height: 3.8,
+    wall: { color: '#ece3cf', layer: 'plain' },
+    wainscot: { height: 1.1, color: '#a9b0a6', board: 1.0, railColor: '#c99b41' },
+    plinth: { height: 0.25, out: 0.05, color: '#5f6a63' },
+    timber: null,
+    floor: {
+      kind: 'carreaux',
+      colors: ['#eee8da', '#c3c8bc'],
+      size: 1,
+      joint: 0.012,
+      jointColor: '#9aa096',
+    },
+    windows: {
+      ...base.windows,
+      bay: 4,
+      width: 1.1,
+      sill: 1.25,
+      height: 2.0,
+      frameColor: '#2f4a3c',
+      curtains: null,
+    },
+    lamps: { every: 6, height: 2.2, radius: 4.6 },
+  },
 };
 
 /** Le style d'une pièce: celui de son champ `style`, sinon (absent ou inconnu) celui par défaut. */

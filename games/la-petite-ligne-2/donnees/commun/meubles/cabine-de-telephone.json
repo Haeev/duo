@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "cabine-de-telephone",
+  "name": "Cabine de téléphone",
+  "model": "telephone-booth",
+  "pourquoi": "Une cabine à jetons dans l'attente: on prévient chez soi qu'on sera en retard, c'est-à-dire à l'heure des guichets.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire la notice",
+      "title": "Téléphone à jetons",
+      "rotation": "season",
+      "texts": [
+        "Prendre un jeton au guichet 3. Le guichet 3 est fermé. Pour demander l'ouverture du guichet 3, téléphoner."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "armoire",
+    "clearance": {
+      "front": 0.75
+    }
+  }
+}

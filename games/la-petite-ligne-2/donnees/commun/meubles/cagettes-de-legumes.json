@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "cagettes-de-legumes",
+  "name": "Cagettes de légumes",
+  "model": "vegetable-crates",
+  "pourquoi": "Le marché du matin: choux, carottes, pommes et farine, posés près de la table où on les épluche.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "installation",
+    "support": "against",
+    "use": null,
+    "tall": false,
+    "rooms": ["cuisine", "reserve"]
+  }
+}

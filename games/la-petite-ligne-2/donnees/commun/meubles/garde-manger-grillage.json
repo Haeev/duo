@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "garde-manger-grillage",
+  "name": "Garde-manger grillagé",
+  "model": "meat-safe",
+  "pourquoi": "Fromages et bocaux à l'air et à l'abri des mouches.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "armoire",
+    "rooms": ["cuisine", "reserve"]
+  }
+}

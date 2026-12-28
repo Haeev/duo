@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "colonne-de-marbre",
+  "name": "Colonne de marbre",
+  "model": "marble-column",
+  "pourquoi": "Elle porte les neuf étages au-dessus du hall: on les pose par paires, dans l'axe de la porte.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
+}

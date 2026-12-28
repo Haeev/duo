@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "zinc-de-caisse",
+  "name": "Zinc à caisse",
+  "model": "zinc-till",
+  "pourquoi": "Le bout du comptoir où l'on règle: la caisse enregistreuse est du côté de Léonce, sa fenêtre du côté du client.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "top": 1.0,
+  "bricks": [],
+  "placement": {
+    "family": "comptoir",
+    "rooms": ["salle-commune", "cafe"],
+    "use": {
+      "sides": ["front"]
+    },
+    "tabletop": {
+      "width": 0.9,
+      "depth": 0.62,
+      "shift": -0.11
+    }
+  }
+}

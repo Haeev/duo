@@ -8,11 +8,12 @@ bash games/la-petite-ligne-2/assets-src/decors/mobilier-ville/construire.sh   (2
 
 Sortie: `assets/commun/decors/ville-mobilier.glb` et ses entrées du manifeste commun `decors.json` (`source: "mobilier-ville"`). Les entrées des autres chaînes, la table `materials` et les cultures ne changent pas: les modèles d'Aubrune restent identiques à l'octet. Le script finit par `CONSTRUCTION mobilier-ville: N modèles, T triangles, 0 erreur(s)`; il échoue sur un budget dépassé, un modèle qui sort de ses cases, un matériau inconnu du manifeste ou un modèle qu'aucune fiche ne cite.
 
-| Fichier               | Rôle                                                                                                                                                       |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mobilier-ville.toml` | gabarits: une entrée par modèle (`id`, `sorte`, `graine`, `cases`, `budget`, `pourquoi`, au besoin `lumiere`, `assise`, `motrice`, `poste`) et le nuancier |
-| `ville.py`            | les formes (numpy seul), une fonction par `sorte`                                                                                                          |
-| `construire_ville.py` | l'écriture en GLB par Blender (`duo-python`), les contrôles et le manifeste                                                                                |
+| Fichier                | Rôle                                                                                                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mobilier-ville.toml`  | gabarits: une entrée par modèle (`id`, `sorte`, `graine`, `cases`, `budget`, `pourquoi`, au besoin `lumiere`, `assise`, `motrice`, `poste`) et le nuancier |
+| `ville.py`             | les formes (numpy seul), une fonction par `sorte`                                                                                                          |
+| `grands_interieurs.py` | la suite des formes: brasserie de gare et hall d'administration (mêmes règles, mêmes outils)                                                               |
+| `construire_ville.py`  | l'écriture en GLB par Blender (`duo-python`), les contrôles et le manifeste                                                                                |
 
 ## Les modèles et leur budget
 
@@ -52,11 +53,22 @@ Triangles comptés au manifeste (`triangles`), budget de l'entrée entre parenth
 | `crochet-a-tabliers-salle`        | `apron-rack-dining`              | 318 (420)             | tablette à casquettes et tabliers blancs, au mur; sorte `crochet-tabliers`, `poste = "salle"`                                                   |
 | `crochet-a-tabliers-cuisine`      | `apron-rack-kitchen`             | 330 (420)             | le même au poste `cuisine`: tabliers bleus à bavette et poche                                                                                   |
 
+### Grands intérieurs (lot H0w)
+
+49 modèles de plus pour la Brasserie du Terminus et le hall du siège, formes dans `grands_interieurs.py`; triangles, budget et raison d'être de chacun: `mobilier-ville.toml` et le manifeste. Ce qu'il faut savoir avant de les poser:
+
+- **Contre un mur du devant** (sud, ouest), la caméra voit le dos: banquette, banc de hall, vestiaire, casier et vitrine ont le leur fini; un objet mural n'y va jamais (le mur est coupé bas).
+- **`zinc-de-bar` et `zinc-de-bar-a-pompe`** s'alignent bout à bout (2 m), arrière-bar un mètre derrière.
+- **Lumière**: `lampadaire-a-globes`, `zinc-de-bar-a-pompe`, `desserte-de-salle` et `horloge-sur-pied` portent une lampe (`lumiere`). Le rendu garde les six plus proches du point visé, appliques comprises: les répartir, ne pas les grouper.
+- **Rien ne pend au plafond**: la caméra ne le montre jamais, un lustre se lit comme un objet qui flotte (revue du directeur artistique). La lumière monte du sol, d'un comptoir ou d'un mur.
+- **Hauteurs réglées sur le plafond du style de pièce** (3,8 m pour `administration`): `colonne-de-marbre`, `pilastre-de-marbre`, `poste-pneumatique` (`hauteur` dans le gabarit).
+- **`table-de-brasserie`**: plateau à 0,75 m comme `table-a-manger`, lampe au milieu; les assiettes du service se posent aux quatre places, jamais au centre.
+
 ## Ajouter un meuble de ville (aucun code moteur)
 
 1. Dans `mobilier-ville.toml`, copier l'entrée `[[modeles]]` la plus proche (même `sorte`), changer `id` (anglais, traits d'union) et `graine`.
 2. `cases`: l'emprise de sa fiche (largeur, profondeur); `budget`: ses triangles au plus; `pourquoi`: sa raison d'être.
-3. Une forme nouvelle: une fonction dans `ville.py` et son nom dans `SORTES` (origine au pied, façade vers +z, matériaux de la table du manifeste).
+3. Une forme nouvelle: une fonction dans `ville.py` (ou `grands_interieurs.py`) et son nom dans `SORTES` (origine au pied, façade vers +z, matériaux de la table du manifeste).
 4. Copier une fiche voisine de `donnees/commun/meubles/` (série `ville`), changer `id`, `name`, `"model": "<id>"`, `size`, `pourquoi`.
 5. `bash construire.sh`: 0 erreur.
 6. `pnpm exec vitest run tests/rendu/gare-et-voirie.test.ts` (chaque fiche de la série `ville` a son modèle, sous son budget, dans ses cases).

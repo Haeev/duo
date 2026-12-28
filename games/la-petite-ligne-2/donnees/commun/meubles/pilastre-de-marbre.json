@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "pilastre-de-marbre",
+  "name": "Pilastre de marbre",
+  "model": "marble-pilaster",
+  "pourquoi": "Il répond aux colonnes sur le mur et sépare ce qu'on y accroche.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "mural",
+    "extent": 0.62
+  }
+}

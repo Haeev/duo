@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "gueridon-de-marbre",
+  "name": "Guéridon de marbre",
+  "model": "marble-pedestal",
+  "pourquoi": "Petite table ronde pour un café et un journal, quand on n'est pas venu déjeuner.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "top": 0.75,
+  "bricks": [],
+  "deco": {
+    "layer": "floor",
+    "surface": true,
+    "where": "indoor",
+    "comfort": 3
+  },
+  "placement": {
+    "family": "table",
+    "tabletop": {
+      "width": 0.5,
+      "depth": 0.5
+    }
+  }
+}

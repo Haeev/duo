@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "vitrine-de-la-maquette",
+  "name": "Vitrine de la maquette",
+  "model": "model-showcase",
+  "pourquoi": "La première locomotive de la Compagnie, au dixième: ce que les enfants regardent pendant que les parents attendent.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Regarder la maquette",
+      "title": "Locomotive n° 1",
+      "rotation": "week",
+      "texts": [
+        "Maquette au dixième, faite par les apprentis du dépôt. Il manque une bielle: elle est au Service des pièces, qui attend le formulaire.",
+        "Une petite étiquette, sous le tender: « Elle roule. Ne pas le dire au directeur. »"
+      ]
+    }
+  ],
+  "placement": {
+    "family": "installation"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "horloge-sur-pied",
+  "name": "Horloge sur pied",
+  "model": "standing-clock",
+  "pourquoi": "Au milieu du hall, sur la mosaïque: quatre cadrans et quatre globes, pour que l'on se donne rendez-vous sous l'heure.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
+}

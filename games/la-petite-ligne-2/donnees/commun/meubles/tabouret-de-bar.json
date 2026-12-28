@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "tabouret-de-bar",
+  "name": "Tabouret de bar",
+  "model": "bar-stool",
+  "pourquoi": "On s'y perche devant le zinc entre deux trains: assise de moleskine, pieds sur l'anneau de laiton.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "sit",
+      "seats": 1,
+      "restPerMinute": 6
+    }
+  ],
+  "placement": {
+    "family": "siege"
+  }
+}

@@ -73,6 +73,24 @@ mousse_savon = ["#F7FAFA"]
 tablier_blanc = ["#F6F1E4"]
 bleu_cuisine = ["#4F78A8", "#35567F"]
 
+# Grands intérieurs: bois courbé et cannage, marbre (clair, veiné, socle), moleskine, cuivre,
+# miroir (fond, reflet), feuilles de palme, bronze, liqueurs, manteaux.
+bois_courbe = ["#5E3722", "#7A4A2C"]
+cannage = ["#D9B67A"]
+bois_clair = ["#D3AC74", "#B88A55"]
+marbre = ["#EFEAE0", "#DDD6CA", "#9DA39B"]
+moleskine = ["#A93A35", "#BF4A40"]
+tapis_rouge = ["#A5383A", "#7E2A30"]
+cuivre = ["#C9783F", "#A65C30"]
+miroir = ["#B9CED0", "#DCE8E6"]
+palme = ["#4F8453", "#669A5C", "#3E7049"]
+bronze = ["#6F6A4E", "#837C5A"]
+liqueurs = ["#4F7A52", "#A8452F", "#D9A23C", "#7B4A2E", "#6E97A3", "#8C3B4A"]
+manteaux = ["#3F4B5C", "#6B4A3A", "#8A7A5C", "#7B3B3B", "#D4A33E"]
+sandre = ["#B9C0BC"]
+viande = ["#B65648"]
+toile_sac = ["#D8C49C"]
+
 [[modeles]]
 id = "advertising-column"
 sorte = "colonne-affiches"
@@ -334,3 +352,410 @@ graine = 3299
 cases = [1, 1]
 budget = 420
 pourquoi = "porte-tabliers de la cuisine: planche bleue, deux tabliers bleus à bavette et poche, deux casquettes bleues à bandeau blanc"
+
+# ---- Grands intérieurs (brasserie de gare, hall d'administration): formes dans `grands_interieurs.py`.
+
+[[modeles]]
+id = "bistro-chair"
+sorte = "chaise-bistrot"
+graine = 4001
+cases = [1, 1]
+budget = 260
+assise = { hauteur = 0.45, avant = 0.19 }
+pourquoi = "Chaise de bois courbé des cafés de ville: légère, elle se tire d'une main et se range en rang."
+
+[[modeles]]
+id = "brasserie-table"
+sorte = "table-brasserie"
+graine = 4007
+cases = [2, 1]
+budget = 240
+pourquoi = "Table de quatre couverts, marbre cerclé de laiton sur pieds de fonte: elle se lave d'un coup d'éponge entre deux trains."
+
+[[modeles]]
+id = "marble-pedestal"
+sorte = "gueridon"
+graine = 4013
+cases = [1, 1]
+budget = 220
+pourquoi = "Petite table ronde pour un café et un journal, quand on n'est pas venu déjeuner."
+
+[[modeles]]
+id = "zinc-bar"
+sorte = "zinc"
+graine = 4019
+cases = [2, 1]
+budget = 560
+pourquoi = "Module de deux mètres du grand bar: on l'aligne bout à bout, le client perché devant sur son tabouret, le garçon derrière, seul côté à garder libre. Percolateur de cuivre."
+
+[[modeles]]
+id = "zinc-bar-taps"
+sorte = "zinc"
+graine = 4025
+cases = [2, 1]
+budget = 600
+pompe = true
+lumiere = { rayon = 6.5 }
+pourquoi = "Le même module avec la colonne à bière: trois becs, un par brasseur de la ville."
+
+[[modeles]]
+id = "zinc-till"
+sorte = "zinc-caisse"
+graine = 4031
+cases = [1, 1]
+budget = 360
+pourquoi = "Le bout du comptoir où l'on règle: la caisse enregistreuse est du côté de Léonce, sa fenêtre du côté du client."
+
+[[modeles]]
+id = "bar-stool"
+sorte = "tabouret-bar"
+graine = 4037
+cases = [1, 1]
+budget = 330
+assise = { hauteur = 0.6, avant = 0.17 }
+pourquoi = "On s'y perche devant le zinc entre deux trains: assise de moleskine, pieds sur l'anneau de laiton."
+
+[[modeles]]
+id = "back-bar"
+sorte = "arriere-bar"
+graine = 4043
+cases = [2, 1]
+budget = 1080
+pourquoi = "Derrière le garçon, à portée de bras: les bouteilles devant leur miroir, les verres et les tiroirs dessous."
+
+[[modeles]]
+id = "moleskine-banquette"
+sorte = "banquette"
+graine = 4049
+cases = [2, 1]
+budget = 260
+assise = { hauteur = 0.45, avant = 0.24 }
+pourquoi = "On y attend sa table ou son train, dos au mur, la salle devant soi."
+
+[[modeles]]
+id = "grand-mirror"
+sorte = "grand-miroir"
+graine = 4055
+cases = [2, 1]
+budget = 80
+pourquoi = "Une salle de brasserie se double dans ses miroirs: on y surveille la porte sans se retourner."
+
+[[modeles]]
+id = "coat-hooks"
+sorte = "pateres"
+graine = 4061
+cases = [1, 1]
+budget = 260
+pourquoi = "Entre deux tables, à hauteur de main: le manteau reste sous les yeux de son propriétaire."
+
+[[modeles]]
+id = "coat-tree"
+sorte = "porte-manteau"
+graine = 4067
+cases = [1, 1]
+budget = 420
+pourquoi = "Près d'une porte ou au bout d'un rang, pour qui n'a pas de patère."
+
+[[modeles]]
+id = "cloakroom-rail"
+sorte = "vestiaire"
+graine = 4073
+cases = [2, 1]
+budget = 480
+pourquoi = "On se défait en entrant: manteaux sur le portant, chapeaux dessus, valises dessous, à deux pas de la porte."
+
+[[modeles]]
+id = "day-slate"
+sorte = "ardoise-murale"
+graine = 4079
+cases = [1, 1]
+budget = 80
+pourquoi = "Le menu écrit à la craie par Léonce, lisible de la salle: ce que les clients lisent avant d'appeler."
+
+[[modeles]]
+id = "potted-palm"
+sorte = "palmier"
+graine = 4085
+cases = [1, 1]
+budget = 420
+pourquoi = "La plante verte des halls et des grandes salles: elle remplit un angle sans gêner le passage."
+
+[[modeles]]
+id = "service-sideboard"
+sorte = "desserte"
+graine = 4091
+cases = [2, 1]
+budget = 660
+lumiere = { rayon = 6.5 }
+pourquoi = "Assiettes, carafes, pain et couverts entre la cuisine et les tables: le garçon s'y sert sans repasser le passe-plat."
+
+[[modeles]]
+id = "globe-lamp-stand"
+sorte = "lampadaire-globes"
+graine = 4097
+cases = [1, 1]
+budget = 660
+lumiere = { rayon = 7.0 }
+pourquoi = "Cinq globes d'opale sur un pied de fonte, entre deux tables: la salle brille le soir jusque dans les miroirs."
+
+[[modeles]]
+id = "brasserie-range"
+sorte = "fourneau"
+graine = 4103
+cases = [2, 1]
+budget = 460
+pourquoi = "Les fonds et les soupes y mijotent depuis cinq heures du matin; le service, lui, cuit sur les trois feux."
+
+[[modeles]]
+id = "prep-table"
+sorte = "table-preparation"
+graine = 4109
+cases = [3, 1]
+budget = 800
+pourquoi = "Au milieu de la cuisine, on épluche et on dresse à plusieurs, des deux côtés."
+
+[[modeles]]
+id = "kitchen-duckboard"
+sorte = "caillebotis"
+graine = 4115
+cases = [3, 1]
+budget = 220
+pourquoi = "Devant les feux et les plans: on y reste debout deux heures sans glisser ni se geler les pieds."
+
+[[modeles]]
+id = "butcher-block"
+sorte = "billot"
+graine = 4121
+cases = [1, 1]
+budget = 200
+pourquoi = "La viande arrive entière des Halles: on la coupe ici, loin des légumes."
+
+[[modeles]]
+id = "pan-rack"
+sorte = "casserolier"
+graine = 4127
+cases = [2, 1]
+budget = 900
+pourquoi = "Les cuivres rangés par taille, à côté des feux: on tend le bras sans chercher."
+
+[[modeles]]
+id = "cold-room"
+sorte = "glaciere"
+graine = 4133
+cases = [2, 1]
+budget = 300
+pourquoi = "Glacière de brasserie: poisson en bas, beurre en haut, deux pains de glace livrés chaque matin."
+
+[[modeles]]
+id = "meat-safe"
+sorte = "garde-manger"
+graine = 4139
+cases = [1, 1]
+budget = 360
+pourquoi = "Fromages et bocaux à l'air et à l'abri des mouches."
+
+[[modeles]]
+id = "kitchen-bins"
+sorte = "poubelle"
+graine = 4145
+cases = [1, 1]
+budget = 480
+pourquoi = "Deux bacs de zinc près de la réserve: les épluchures sortent par la porte de service."
+
+[[modeles]]
+id = "vegetable-crates"
+sorte = "cagettes"
+graine = 4151
+cases = [2, 1]
+budget = 460
+pourquoi = "Le marché du matin: choux, carottes, pommes et farine, posés près de la table où on les épluche."
+
+[[modeles]]
+id = "bottle-rack"
+sorte = "casier-bouteilles"
+graine = 4157
+cases = [2, 1]
+budget = 800
+pourquoi = "La cave de tous les jours, couchée dans la réserve: la vraie est sous la salle."
+
+[[modeles]]
+id = "marble-column"
+sorte = "colonne-marbre"
+graine = 4163
+cases = [1, 1]
+budget = 260
+hauteur = 3.6
+pourquoi = "Elle porte les neuf étages au-dessus du hall: on les pose par paires, dans l'axe de la porte."
+
+[[modeles]]
+id = "marble-pilaster"
+sorte = "pilastre"
+graine = 4169
+cases = [1, 1]
+budget = 80
+hauteur = 3.6
+pourquoi = "Il répond aux colonnes sur le mur et sépare ce qu'on y accroche."
+
+[[modeles]]
+id = "great-clock"
+sorte = "grande-horloge"
+graine = 4175
+cases = [2, 1]
+budget = 360
+pourquoi = "Dans l'axe des guichets, au-dessus des employés: tout le hall lit la même heure, et la Compagnie avec."
+
+[[modeles]]
+id = "services-board"
+sorte = "tableau-services"
+graine = 4181
+cases = [2, 1]
+budget = 140
+pourquoi = "Dix étages, un service par ligne: on le lit avant de demander son chemin."
+
+[[modeles]]
+id = "pneumatic-post"
+sorte = "poste-pneumatique"
+graine = 4187
+cases = [1, 1]
+budget = 680
+hauteur = 3.6
+pourquoi = "Un papier glissé dans une cartouche monte au neuvième en onze secondes; la réponse prend trois jours."
+
+[[modeles]]
+id = "cage-lift"
+sorte = "ascenseur"
+graine = 4193
+cases = [2, 1]
+budget = 820
+pourquoi = "L'ascenseur du siège: sa grille est tirée, sa flèche hésite entre le quatre et le six. L'avis voisin dit pourquoi."
+
+[[modeles]]
+id = "hall-bench"
+sorte = "banc-hall"
+graine = 4199
+cases = [2, 1]
+budget = 200
+assise = { hauteur = 0.45, avant = 0.2 }
+pourquoi = "Banc verni des administrations: haut dossier, assise droite, on y attend son numéro sans s'endormir."
+
+[[modeles]]
+id = "passage-carpet"
+sorte = "tapis-passage"
+graine = 4205
+cases = [2, 2]
+budget = 60
+jeu = 0.2
+pourquoi = "Il mène de la porte aux guichets et garde le marbre des semelles mouillées."
+
+[[modeles]]
+id = "standing-clock"
+sorte = "horloge-pied"
+graine = 4211
+cases = [1, 1]
+budget = 980
+lumiere = { rayon = 6.5 }
+pourquoi = "Au milieu du hall, sur la mosaïque: quatre cadrans et quatre globes, pour que l'on se donne rendez-vous sous l'heure."
+
+[[modeles]]
+id = "newspaper-table"
+sorte = "table-journaux"
+graine = 4217
+cases = [2, 1]
+budget = 260
+pourquoi = "Entre deux bancs d'attente: les journaux de la semaine, que l'on relit faute de mieux."
+
+[[modeles]]
+id = "archive-boxes"
+sorte = "cartons-archives"
+graine = 4223
+cases = [1, 1]
+budget = 280
+pourquoi = "Des dossiers ficelés que personne n'a rouverts: une administration se reconnaît à ses cartons."
+
+[[modeles]]
+id = "office-safe"
+sorte = "coffre-fort"
+graine = 4229
+cases = [1, 1]
+budget = 360
+pourquoi = "Les badges vierges et les tampons de la Compagnie, sous combinaison: la combinaison est affichée derrière."
+
+[[modeles]]
+id = "company-mosaic"
+sorte = "mosaique"
+graine = 4235
+cases = [3, 3]
+budget = 520
+pourquoi = "La roue de la Compagnie incrustée au milieu du hall, sous le lustre: le point où l'on se donne rendez-vous."
+
+[[modeles]]
+id = "rope-posts"
+sorte = "potelets"
+graine = 4241
+cases = [2, 1]
+budget = 320
+pourquoi = "Le cordon sépare les files devant les guichets: une file par guichet, même quand un seul est tenu."
+
+[[modeles]]
+id = "pedestal-desk"
+sorte = "bureau-ministre"
+graine = 4247
+cases = [2, 1]
+budget = 260
+pourquoi = "Bureau d'administration à deux caissons: les tiroirs ferment à clé, les clés sont dans l'autre bureau."
+
+[[modeles]]
+id = "typewriter"
+sorte = "machine-ecrire"
+graine = 4253
+cases = [1, 1]
+budget = 260
+pourquoi = "Une lettre de la Compagnie se tape en trois exemplaires; la feuille en cours est restée dans le chariot."
+
+[[modeles]]
+id = "card-index"
+sorte = "fichier-tiroirs"
+graine = 4259
+cases = [2, 1]
+budget = 1100
+pourquoi = "Trente tiroirs de fiches du personnel, classés à la main; un tiroir reste ouvert, on y cherchait quelqu'un."
+
+[[modeles]]
+id = "telephone-booth"
+sorte = "cabine-telephone"
+graine = 4265
+cases = [1, 1]
+budget = 460
+pourquoi = "Une cabine à jetons dans l'attente: on prévient chez soi qu'on sera en retard, c'est-à-dire à l'heure des guichets."
+
+[[modeles]]
+id = "founder-bust"
+sorte = "buste"
+graine = 4271
+cases = [1, 1]
+budget = 420
+pourquoi = "Le premier homme de la Compagnie, coiffé d'une casquette de chef de train: il regarde qui monte et qui renonce."
+
+[[modeles]]
+id = "model-showcase"
+sorte = "vitrine-maquette"
+graine = 4277
+cases = [2, 1]
+budget = 760
+pourquoi = "La première locomotive de la Compagnie, au dixième: ce que les enfants regardent pendant que les parents attendent."
+
+[[modeles]]
+id = "cast-iron-radiator"
+sorte = "radiateur"
+graine = 4283
+cases = [1, 1]
+budget = 220
+pourquoi = "Le chauffage central de l'immeuble: plus de poêle dans un hall de dix étages, la chaudière est au sous-sol."
+
+[[modeles]]
+id = "umbrella-stand"
+sorte = "porte-parapluies"
+graine = 4289
+cases = [1, 1]
+budget = 420
+pourquoi = "Cinq parapluies en congé pour un an et un jour (article 17), près de la porte où on les oublie."

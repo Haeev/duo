@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "mosaique-de-la-compagnie",
+  "name": "Mosaïque de la Compagnie",
+  "model": "company-mosaic",
+  "pourquoi": "La roue de la Compagnie incrustée au milieu du hall, sous le lustre: le point où l'on se donne rendez-vous.",
+  "size": {
+    "w": 3,
+    "h": 3
+  },
+  "solid": false,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "tapis"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "cartons-d-archives",
+  "name": "Cartons d'archives",
+  "model": "archive-boxes",
+  "pourquoi": "Des dossiers ficelés que personne n'a rouverts: une administration se reconnaît à ses cartons.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "appoint"
+  }
+}

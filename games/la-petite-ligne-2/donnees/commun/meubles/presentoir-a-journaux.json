@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "presentoir-a-journaux",
+  "name": "Présentoir à journaux",
+  "model": "newspaper-table",
+  "pourquoi": "Entre deux bancs d'attente: les journaux de la semaine, que l'on relit faute de mieux.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire un journal",
+      "title": "Le Petit Rail, vieux numéros",
+      "rotation": "day",
+      "texts": [
+        "« Le tram n° 1 à l'heure pour la troisième journée consécutive. La Compagnie ouvre une enquête. »",
+        "« Mots croisés, problème 212. » Il est rempli. Toutes les réponses sont « ATTENDRE ».",
+        "« Petites annonces: échange parapluie noir contre parapluie noir. Se présenter au siège avec le sien. »"
+      ]
+    }
+  ],
+  "placement": {
+    "family": "installation",
+    "tall": false,
+    "use": {
+      "sides": ["front", "back"]
+    }
+  }
+}

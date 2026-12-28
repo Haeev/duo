@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "fichier-a-tiroirs",
+  "name": "Fichier à tiroirs",
+  "model": "card-index",
+  "pourquoi": "Trente tiroirs de fiches du personnel, classés à la main; un tiroir reste ouvert, on y cherchait quelqu'un.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "armoire"
+  }
+}

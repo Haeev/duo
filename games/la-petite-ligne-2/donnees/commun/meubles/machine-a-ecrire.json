@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "machine-a-ecrire",
+  "name": "Machine à écrire",
+  "model": "typewriter",
+  "pourquoi": "Une lettre de la Compagnie se tape en trois exemplaires; la feuille en cours est restée dans le chariot.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "objet-pose",
+    "extent": 0.46,
+    "depth": 0.36
+  }
+}

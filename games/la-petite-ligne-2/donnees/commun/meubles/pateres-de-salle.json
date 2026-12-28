@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "pateres-de-salle",
+  "name": "Patères de salle",
+  "model": "coat-hooks",
+  "pourquoi": "Entre deux tables, à hauteur de main: le manteau reste sous les yeux de son propriétaire.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "mural",
+    "extent": 0.94
+  }
+}

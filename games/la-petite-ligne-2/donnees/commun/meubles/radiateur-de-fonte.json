@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "radiateur-de-fonte",
+  "name": "Radiateur de fonte",
+  "model": "cast-iron-radiator",
+  "pourquoi": "Le chauffage central de l'immeuble: plus de poêle dans un hall de dix étages, la chaudière est au sous-sol.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "appoint"
+  }
+}

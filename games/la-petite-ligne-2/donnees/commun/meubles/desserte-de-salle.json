@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "desserte-de-salle",
+  "name": "Desserte de salle",
+  "model": "service-sideboard",
+  "pourquoi": "Assiettes, carafes, pain et couverts entre la cuisine et les tables: le garçon s'y sert sans repasser le passe-plat.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "installation",
+    "support": "back",
+    "use": {
+      "sides": ["front"]
+    },
+    "tall": false,
+    "rooms": ["salle-commune", "cafe"]
+  }
+}

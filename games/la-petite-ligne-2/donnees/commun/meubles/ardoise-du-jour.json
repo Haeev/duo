@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "ardoise-du-jour",
+  "name": "Ardoise du jour",
+  "model": "day-slate",
+  "pourquoi": "Le menu écrit à la craie par Léonce, lisible de la salle: ce que les clients lisent avant d'appeler.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'ardoise",
+      "title": "Aujourd'hui au Terminus",
+      "rotation": "day",
+      "texts": [
+        "Soupe de légumes, sandre meunière, pomme cuite. Le tout servi avant votre train, pas après.",
+        "Omelette aux herbes, pommes sautées, pain perdu. La direction rappelle que le pain perdu se retrouve toujours.",
+        "Tomates farcies, salade de radis. En bas, à la craie rouge: « Rapide de 12 h 40: commander MAINTENANT. »",
+        "Gratin de pommes de terre, tartine grillée, café. Quelqu'un a corrigé une faute. Quelqu'un d'autre l'a remise.",
+        "Plat du jour: celui d'hier, mais mieux. Signé Léonce."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "mural",
+    "extent": 0.92
+  }
+}

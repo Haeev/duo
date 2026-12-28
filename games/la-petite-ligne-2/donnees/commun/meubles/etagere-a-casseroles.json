@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "etagere-a-casseroles",
+  "name": "Étagère à casseroles",
+  "model": "pan-rack",
+  "pourquoi": "Les cuivres rangés par taille, à côté des feux: on tend le bras sans chercher.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "armoire",
+    "rooms": ["cuisine"]
+  }
+}

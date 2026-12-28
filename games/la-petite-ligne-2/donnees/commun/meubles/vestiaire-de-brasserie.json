@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "vestiaire-de-brasserie",
+  "name": "Vestiaire",
+  "model": "cloakroom-rail",
+  "pourquoi": "On se défait en entrant: manteaux sur le portant, chapeaux dessus, valises dessous, à deux pas de la porte.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "armoire",
+    "rooms": ["salle-commune", "cafe"]
+  }
+}

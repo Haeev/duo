@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "banc-de-hall",
+  "name": "Banc de hall",
+  "model": "hall-bench",
+  "pourquoi": "Banc verni des administrations: haut dossier, assise droite, on y attend son numéro sans s'endormir.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "sit",
+      "seats": 2,
+      "restPerMinute": 6
+    }
+  ],
+  "placement": {
+    "family": "banc"
+  }
+}

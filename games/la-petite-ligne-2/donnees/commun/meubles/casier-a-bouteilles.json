@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "casier-a-bouteilles",
+  "name": "Casier à bouteilles",
+  "model": "bottle-rack",
+  "pourquoi": "La cave de tous les jours, couchée dans la réserve: la vraie est sous la salle.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "installation",
+    "support": "back",
+    "use": {
+      "sides": ["front"]
+    },
+    "tall": false,
+    "rooms": ["reserve", "cuisine"]
+  }
+}

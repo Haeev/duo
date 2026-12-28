@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "zinc-de-bar-a-pompe",
+  "name": "Zinc à pompe",
+  "model": "zinc-bar-taps",
+  "pourquoi": "Le même module avec la colonne à bière: trois becs, un par brasseur de la ville.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "top": 1.0,
+  "bricks": [],
+  "placement": {
+    "family": "comptoir",
+    "rooms": ["salle-commune", "cafe"],
+    "use": {
+      "sides": ["back"]
+    },
+    "tabletop": {
+      "width": 1.9,
+      "depth": 0.62,
+      "shift": -0.11
+    }
+  }
+}

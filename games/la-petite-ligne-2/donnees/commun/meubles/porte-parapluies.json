@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "porte-parapluies",
+  "name": "Porte-parapluies",
+  "model": "umbrella-stand",
+  "pourquoi": "Cinq parapluies en congé pour un an et un jour (article 17), près de la porte où on les oublie.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'étiquette",
+      "title": "Parapluies oubliés",
+      "rotation": "season",
+      "texts": [
+        "Article 17: réputés en congé un an et un jour. En bas, au crayon: « Le noir a repris le travail lundi. »"
+      ]
+    }
+  ],
+  "placement": {
+    "family": "appoint"
+  }
+}

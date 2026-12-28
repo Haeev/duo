@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "id": "poste-pneumatique",
+  "name": "Poste pneumatique",
+  "model": "pneumatic-post",
+  "pourquoi": "Un papier glissé dans une cartouche monte au neuvième en onze secondes; la réponse prend trois jours.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire une cartouche",
+      "title": "Tubes de la Compagnie",
+      "rotation": "day",
+      "texts": [
+        "« Du 2e au 9e: pour signature. » Au dos, d'une autre main: « Du 9e au 2e: signature de qui ? »",
+        "« Du 3e à tous les étages: qui a pris l'agrafeuse du Service des haltes ? » Cartouche revenue vide.",
+        "« Des archives au hall: prière de ne plus envoyer de sandwich par le tube. »",
+        "« Du hall au 5e. » L'étiquette est toute neuve. Le tube du 5e, lui, est bouché depuis longtemps."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "structure",
+    "support": "back",
+    "use": {
+      "sides": ["front"]
+    }
+  }
+}

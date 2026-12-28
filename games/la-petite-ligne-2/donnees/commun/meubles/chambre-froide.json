@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "chambre-froide",
+  "name": "Chambre froide",
+  "model": "cold-room",
+  "pourquoi": "Glacière de brasserie: poisson en bas, beurre en haut, deux pains de glace livrés chaque matin.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'étiquette",
+      "title": "Chambre froide",
+      "rotation": "day",
+      "texts": [
+        "Sandre: midi. Beurre: Léonce. Dessert du fond: ne pas toucher, signé Léonce. En dessous: « Trop tard. »",
+        "Glace livrée à cinq heures, deux pains. Le livreur a écrit: « Il fait meilleur dedans que dehors. »",
+        "Tomates en haut, radis en bas, et la porte se ferme. Souligné trois fois."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "armoire",
+    "rooms": ["cuisine", "reserve"]
+  }
+}

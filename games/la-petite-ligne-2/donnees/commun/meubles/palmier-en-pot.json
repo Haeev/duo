@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "palmier-en-pot",
+  "name": "Palmier en pot",
+  "model": "potted-palm",
+  "pourquoi": "La plante verte des halls et des grandes salles: elle remplit un angle sans gêner le passage.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "appoint",
+    "tall": false
+  }
+}

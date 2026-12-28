@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "tapis-de-passage",
+  "name": "Tapis de passage",
+  "model": "passage-carpet",
+  "pourquoi": "Il mène de la porte aux guichets et garde le marbre des semelles mouillées.",
+  "size": {
+    "w": 2,
+    "h": 2
+  },
+  "solid": false,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "tapis"
+  }
+}

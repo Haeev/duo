@@ -999,3 +999,9 @@ SORTES = {
     "bouche-egout": bouche_egout,
     "boite-jaune": boite_jaune,
 }
+
+# Les grands intérieurs (brasserie, hall d'administration): leurs formes reprennent les outils
+# ci-dessus, d'où l'import en fin de fichier.
+from grands_interieurs import SORTES as SORTES_INTERIEURS  # noqa: E402
+
+SORTES.update(SORTES_INTERIEURS)

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "table-de-brasserie",
+  "name": "Table de brasserie",
+  "model": "brasserie-table",
+  "pourquoi": "Table de quatre couverts, marbre cerclé de laiton sur pieds de fonte: elle se lave d'un coup d'éponge entre deux trains.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "top": 0.75,
+  "bricks": [],
+  "deco": {
+    "layer": "floor",
+    "surface": true,
+    "where": "indoor",
+    "comfort": 3
+  },
+  "placement": {
+    "family": "table",
+    "tabletop": {
+      "width": 1.4,
+      "depth": 0.78
+    }
+  }
+}

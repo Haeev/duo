@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "fourneau-de-brasserie",
+  "name": "Fourneau à marmites",
+  "model": "brasserie-range",
+  "pourquoi": "Les fonds et les soupes y mijotent depuis cinq heures du matin; le service, lui, cuit sur les trois feux.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "installation",
+    "support": "back",
+    "clearance": {
+      "front": 1
+    },
+    "use": {
+      "sides": ["front"]
+    },
+    "rooms": ["cuisine"]
+  }
+}

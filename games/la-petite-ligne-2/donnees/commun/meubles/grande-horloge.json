@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "grande-horloge",
+  "name": "Grande horloge du hall",
+  "model": "great-clock",
+  "pourquoi": "Dans l'axe des guichets, au-dessus des employés: tout le hall lit la même heure, et la Compagnie avec.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "mural",
+    "extent": 1.9
+  }
+}

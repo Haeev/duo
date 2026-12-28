@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "grand-miroir",
+  "name": "Grand miroir de salle",
+  "model": "grand-mirror",
+  "pourquoi": "Une salle de brasserie se double dans ses miroirs: on y surveille la porte sans se retourner.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "mural",
+    "extent": 1.84
+  }
+}

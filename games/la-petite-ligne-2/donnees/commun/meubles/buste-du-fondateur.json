@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "buste-du-fondateur",
+  "name": "Buste du fondateur",
+  "model": "founder-bust",
+  "pourquoi": "Le premier homme de la Compagnie, coiffé d'une casquette de chef de train: il regarde qui monte et qui renonce.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire la plaque",
+      "title": "Au fondateur",
+      "rotation": "season",
+      "texts": [
+        "« Il posa la première traverse, puis demanda où allait la ligne. » Don du personnel, retenu sur le salaire du personnel."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

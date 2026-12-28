@@ -553,6 +553,23 @@
     "metal": 46
    }
   },
+  "archive-boxes": {
+   "bottom": 0.0,
+   "budget": 280,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Des dossiers ficelés que personne n'a rouverts: une administration se reconnaît à ses cartons.",
+   "size": {
+    "d": 0.725,
+    "h": 0.872,
+    "w": 0.934
+   },
+   "source": "mobilier-ville",
+   "triangles": 160,
+   "trianglesParMateriau": {
+    "etoffe": 160
+   }
+  },
   "ash-tree": {
    "bottom": 0.0,
    "budget": 1200,
@@ -843,6 +860,26 @@
     "bois": 150
    }
   },
+  "back-bar": {
+   "bottom": 0.0,
+   "budget": 1080,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Derrière le garçon, à portée de bras: les bouteilles devant leur miroir, les verres et les tiroirs dessous.",
+   "size": {
+    "d": 0.54,
+    "h": 2.1,
+    "w": 2.0
+   },
+   "source": "mobilier-ville",
+   "triangles": 1048,
+   "trianglesParMateriau": {
+    "bois": 150,
+    "etoffe": 160,
+    "metal": 58,
+    "vitre": 680
+   }
+  },
   "bandstand": {
    "bottom": 0.0,
    "budget": 1200,
@@ -1003,6 +1040,28 @@
    "triangles": 158,
    "trianglesParMateriau": {
     "pierre": 158
+   }
+  },
+  "bar-stool": {
+   "bottom": 0.0,
+   "budget": 330,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "On s'y perche devant le zinc entre deux trains: assise de moleskine, pieds sur l'anneau de laiton.",
+   "seat": {
+    "front": 0.17,
+    "height": 0.6
+   },
+   "size": {
+    "d": 0.4,
+    "h": 0.6,
+    "w": 0.38
+   },
+   "source": "mobilier-ville",
+   "triangles": 194,
+   "trianglesParMateriau": {
+    "etoffe": 48,
+    "metal": 146
    }
   },
   "barrel": {
@@ -1499,6 +1558,27 @@
     "ecorce": 559
    }
   },
+  "bistro-chair": {
+   "bottom": 0.0,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Chaise de bois courbé des cafés de ville: légère, elle se tire d'une main et se range en rang.",
+   "seat": {
+    "front": 0.19,
+    "height": 0.45
+   },
+   "size": {
+    "d": 0.432,
+    "h": 0.913,
+    "w": 0.412
+   },
+   "source": "mobilier-ville",
+   "triangles": 150,
+   "trianglesParMateriau": {
+    "bois": 150
+   }
+  },
   "blackboard": {
    "bottom": 0.88,
    "budget": 900,
@@ -1575,6 +1655,25 @@
     "metal": 12,
     "tige": 24,
     "vitre": 38
+   }
+  },
+  "bottle-rack": {
+   "bottom": 0.0,
+   "budget": 800,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "La cave de tous les jours, couchée dans la réserve: la vraie est sous la salle.",
+   "size": {
+    "d": 0.52,
+    "h": 0.95,
+    "w": 1.9
+   },
+   "source": "mobilier-ville",
+   "top": 0.95,
+   "triangles": 574,
+   "trianglesParMateriau": {
+    "bois": 94,
+    "vitre": 480
    }
   },
   "boulder": {
@@ -1859,6 +1958,44 @@
     "vitre": 166
    }
   },
+  "brasserie-range": {
+   "bottom": 0.0,
+   "budget": 460,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Les fonds et les soupes y mijotent depuis cinq heures du matin; le service, lui, cuit sur les trois feux.",
+   "size": {
+    "d": 0.92,
+    "h": 1.33,
+    "w": 1.94
+   },
+   "source": "mobilier-ville",
+   "triangles": 317,
+   "trianglesParMateriau": {
+    "etoffe": 10,
+    "metal": 307
+   }
+  },
+  "brasserie-table": {
+   "bottom": 0.0,
+   "budget": 240,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Table de quatre couverts, marbre cerclé de laiton sur pieds de fonte: elle se lave d'un coup d'éponge entre deux trains.",
+   "size": {
+    "d": 0.8,
+    "h": 0.98,
+    "w": 1.42
+   },
+   "source": "mobilier-ville",
+   "top": 0.75,
+   "triangles": 224,
+   "trianglesParMateriau": {
+    "etoffe": 22,
+    "metal": 164,
+    "vitre": 38
+   }
+  },
   "brazier": {
    "bottom": 0.0,
    "budget": 600,
@@ -1961,6 +2098,26 @@
     "metal": 146
    }
   },
+  "butcher-block": {
+   "bottom": 0.0,
+   "budget": 200,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "La viande arrive entière des Halles: on la coupe ici, loin des légumes.",
+   "size": {
+    "d": 0.612,
+    "h": 0.984,
+    "w": 0.652
+   },
+   "source": "mobilier-ville",
+   "top": 0.82,
+   "triangles": 136,
+   "trianglesParMateriau": {
+    "bois": 66,
+    "etoffe": 52,
+    "metal": 18
+   }
+  },
   "butee-de-quilles": {
    "bottom": 0.0,
    "budget": 300,
@@ -1994,6 +2151,64 @@
    "trianglesParMateriau": {
     "bois": 99,
     "metal": 84
+   }
+  },
+  "cage-lift": {
+   "bottom": 0.0,
+   "budget": 820,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "L'ascenseur du siège: sa grille est tirée, sa flèche hésite entre le quatre et le six. L'avis voisin dit pourquoi.",
+   "size": {
+    "d": 0.8,
+    "h": 2.81,
+    "w": 1.94
+   },
+   "source": "mobilier-ville",
+   "triangles": 605,
+   "trianglesParMateriau": {
+    "bois": 30,
+    "etoffe": 27,
+    "flamme": 22,
+    "metal": 506,
+    "vitre": 20
+   }
+  },
+  "card-index": {
+   "bottom": 0.0,
+   "budget": 1100,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Trente tiroirs de fiches du personnel, classés à la main; un tiroir reste ouvert, on y cherchait quelqu'un.",
+   "size": {
+    "d": 0.61,
+    "h": 1.76,
+    "w": 1.96
+   },
+   "source": "mobilier-ville",
+   "triangles": 862,
+   "trianglesParMateriau": {
+    "bois": 322,
+    "etoffe": 240,
+    "metal": 300
+   }
+  },
+  "cast-iron-radiator": {
+   "bottom": 0.0,
+   "budget": 220,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Le chauffage central de l'immeuble: plus de poêle dans un hall de dix étages, la chaudière est au sous-sol.",
+   "size": {
+    "d": 0.31,
+    "h": 0.82,
+    "w": 0.924
+   },
+   "source": "mobilier-ville",
+   "triangles": 157,
+   "trianglesParMateriau": {
+    "metal": 145,
+    "vitre": 12
    }
   },
   "cemetery-gate-locked": {
@@ -2177,6 +2392,25 @@
     "metal": 164
    }
   },
+  "cloakroom-rail": {
+   "bottom": 0.0,
+   "budget": 480,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "On se défait en entrant: manteaux sur le portant, chapeaux dessus, valises dessous, à deux pas de la porte.",
+   "size": {
+    "d": 0.44,
+    "h": 1.86,
+    "w": 1.92
+   },
+   "source": "mobilier-ville",
+   "triangles": 454,
+   "trianglesParMateriau": {
+    "bois": 24,
+    "etoffe": 348,
+    "metal": 82
+   }
+  },
   "cloakroom-sign": {
    "bottom": 0.0,
    "budget": 150,
@@ -2214,6 +2448,25 @@
     "metal": 86
    }
   },
+  "coat-hooks": {
+   "bottom": 0.92,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Entre deux tables, à hauteur de main: le manteau reste sous les yeux de son propriétaire.",
+   "size": {
+    "d": 0.247,
+    "h": 1.828,
+    "w": 0.939
+   },
+   "source": "mobilier-ville",
+   "triangles": 203,
+   "trianglesParMateriau": {
+    "bois": 12,
+    "etoffe": 122,
+    "metal": 69
+   }
+  },
   "coat-rack": {
    "bottom": 0.62,
    "budget": 300,
@@ -2231,6 +2484,44 @@
     "bois": 12,
     "etoffe": 92,
     "metal": 40
+   }
+  },
+  "coat-tree": {
+   "bottom": 0.0,
+   "budget": 420,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Près d'une porte ou au bout d'un rang, pour qui n'a pas de patère.",
+   "size": {
+    "d": 0.525,
+    "h": 1.91,
+    "w": 0.669
+   },
+   "source": "mobilier-ville",
+   "triangles": 387,
+   "trianglesParMateriau": {
+    "bois": 239,
+    "etoffe": 148
+   }
+  },
+  "cold-room": {
+   "bottom": 0.0,
+   "budget": 300,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Glacière de brasserie: poisson en bas, beurre en haut, deux pains de glace livrés chaque matin.",
+   "size": {
+    "d": 0.765,
+    "h": 2.02,
+    "w": 1.96
+   },
+   "source": "mobilier-ville",
+   "triangles": 214,
+   "trianglesParMateriau": {
+    "bois": 64,
+    "etoffe": 10,
+    "metal": 120,
+    "vitre": 20
    }
   },
   "company-gate": {
@@ -2272,6 +2563,23 @@
    "triangles": 270,
    "trianglesParMateriau": {
     "metal": 270
+   }
+  },
+  "company-mosaic": {
+   "bottom": 0.006,
+   "budget": 520,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "La roue de la Compagnie incrustée au milieu du hall, sous le lustre: le point où l'on se donne rendez-vous.",
+   "size": {
+    "d": 2.92,
+    "h": 0.006,
+    "w": 2.92
+   },
+   "source": "mobilier-ville",
+   "triangles": 440,
+   "trianglesParMateriau": {
+    "etoffe": 440
    }
   },
   "comptoir": {
@@ -4458,6 +4766,24 @@
     "metal": 222
    }
   },
+  "day-slate": {
+   "bottom": 0.98,
+   "budget": 80,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Le menu écrit à la craie par Léonce, lisible de la salle: ce que les clients lisent avant d'appeler.",
+   "size": {
+    "d": 0.055,
+    "h": 2.12,
+    "w": 0.92
+   },
+   "source": "mobilier-ville",
+   "triangles": 46,
+   "trianglesParMateriau": {
+    "bois": 12,
+    "etoffe": 34
+   }
+  },
   "dead-branches": {
    "bottom": 0.0,
    "budget": 300,
@@ -5258,6 +5584,25 @@
     "metal": 224
    }
   },
+  "founder-bust": {
+   "bottom": 0.0,
+   "budget": 420,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Le premier homme de la Compagnie, coiffé d'une casquette de chef de train: il regarde qui monte et qui renonce.",
+   "size": {
+    "d": 0.68,
+    "h": 1.82,
+    "w": 0.68
+   },
+   "source": "mobilier-ville",
+   "triangles": 332,
+   "trianglesParMateriau": {
+    "etoffe": 30,
+    "metal": 270,
+    "vitre": 32
+   }
+  },
   "four": {
    "bottom": 0.0,
    "budget": 600,
@@ -5451,6 +5796,32 @@
     "moellon": 36
    }
   },
+  "globe-lamp-stand": {
+   "bottom": 0.0,
+   "budget": 660,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "light": {
+    "at": [
+     0.0,
+     1.78,
+     0.0
+    ],
+    "radius": 7.0
+   },
+   "pourquoi": "Cinq globes d'opale sur un pied de fonte, entre deux tables: la salle brille le soir jusque dans les miroirs.",
+   "size": {
+    "d": 0.634,
+    "h": 2.087,
+    "w": 0.634
+   },
+   "source": "mobilier-ville",
+   "triangles": 645,
+   "trianglesParMateriau": {
+    "flamme": 380,
+    "metal": 265
+   }
+  },
   "grain-hopper": {
    "bottom": 0.0,
    "budget": 400,
@@ -5468,6 +5839,43 @@
     "bois": 142,
     "etoffe": 108,
     "pierre": 2
+   }
+  },
+  "grand-mirror": {
+   "bottom": 1.05,
+   "budget": 80,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Une salle de brasserie se double dans ses miroirs: on y surveille la porte sans se retourner.",
+   "size": {
+    "d": 0.057,
+    "h": 2.38,
+    "w": 1.84
+   },
+   "source": "mobilier-ville",
+   "triangles": 34,
+   "trianglesParMateriau": {
+    "bois": 18,
+    "vitre": 16
+   }
+  },
+  "great-clock": {
+   "bottom": 1.66,
+   "budget": 360,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Dans l'axe des guichets, au-dessus des employés: tout le hall lit la même heure, et la Compagnie avec.",
+   "size": {
+    "d": 0.166,
+    "h": 3.04,
+    "w": 1.9
+   },
+   "source": "mobilier-ville",
+   "triangles": 220,
+   "trianglesParMateriau": {
+    "etoffe": 106,
+    "metal": 78,
+    "vitre": 36
    }
   },
   "great-oak-tree": {
@@ -5614,6 +6022,28 @@
     "flamme": 16,
     "metal": 380,
     "vitre": 22
+   }
+  },
+  "hall-bench": {
+   "bottom": 0.0,
+   "budget": 200,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Banc verni des administrations: haut dossier, assise droite, on y attend son numéro sans s'endormir.",
+   "seat": {
+    "front": 0.2,
+    "height": 0.45
+   },
+   "size": {
+    "d": 0.61,
+    "h": 0.98,
+    "w": 1.94
+   },
+   "source": "mobilier-ville",
+   "triangles": 112,
+   "trianglesParMateriau": {
+    "bois": 104,
+    "metal": 8
    }
   },
   "headline-stand": {
@@ -5818,6 +6248,41 @@
    "trianglesParMateriau": {
     "etoffe": 48,
     "vitre": 48
+   }
+  },
+  "kitchen-bins": {
+   "bottom": 0.0,
+   "budget": 480,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Deux bacs de zinc près de la réserve: les épluchures sortent par la porte de service.",
+   "size": {
+    "d": 0.711,
+    "h": 0.74,
+    "w": 0.85
+   },
+   "source": "mobilier-ville",
+   "triangles": 460,
+   "trianglesParMateriau": {
+    "etoffe": 24,
+    "metal": 436
+   }
+  },
+  "kitchen-duckboard": {
+   "bottom": 0.0,
+   "budget": 220,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Devant les feux et les plans: on y reste debout deux heures sans glisser ni se geler les pieds.",
+   "size": {
+    "d": 0.8,
+    "h": 0.04,
+    "w": 2.88
+   },
+   "source": "mobilier-ville",
+   "triangles": 180,
+   "trianglesParMateriau": {
+    "bois": 180
    }
   },
   "lampion-garland": {
@@ -6299,6 +6764,61 @@
     "metal": 35
    }
   },
+  "marble-column": {
+   "bottom": 0.0,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Elle porte les neuf étages au-dessus du hall: on les pose par paires, dans l'axe de la porte.",
+   "size": {
+    "d": 0.8,
+    "h": 3.6,
+    "w": 0.8
+   },
+   "source": "mobilier-ville",
+   "triangles": 250,
+   "trianglesParMateriau": {
+    "metal": 88,
+    "vitre": 162
+   }
+  },
+  "marble-pedestal": {
+   "bottom": 0.0016,
+   "budget": 220,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Petite table ronde pour un café et un journal, quand on n'est pas venu déjeuner.",
+   "size": {
+    "d": 0.76,
+    "h": 0.75,
+    "w": 0.741
+   },
+   "source": "mobilier-ville",
+   "top": 0.75,
+   "triangles": 151,
+   "trianglesParMateriau": {
+    "metal": 83,
+    "vitre": 68
+   }
+  },
+  "marble-pilaster": {
+   "bottom": 0.0,
+   "budget": 80,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Il répond aux colonnes sur le mur et sépare ce qu'on y accroche.",
+   "size": {
+    "d": 0.18,
+    "h": 3.6,
+    "w": 0.62
+   },
+   "source": "mobilier-ville",
+   "triangles": 54,
+   "trianglesParMateriau": {
+    "metal": 12,
+    "vitre": 42
+   }
+  },
   "market-barrow": {
    "bottom": 0.0,
    "budget": 800,
@@ -6365,6 +6885,25 @@
     "flamme": 130,
     "metal": 162,
     "pierre": 13
+   }
+  },
+  "meat-safe": {
+   "bottom": 0.0,
+   "budget": 360,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Fromages et bocaux à l'air et à l'abri des mouches.",
+   "size": {
+    "d": 0.52,
+    "h": 1.85,
+    "w": 0.94
+   },
+   "source": "mobilier-ville",
+   "triangles": 274,
+   "trianglesParMateriau": {
+    "bois": 102,
+    "etoffe": 88,
+    "vitre": 84
    }
   },
   "meule": {
@@ -6516,6 +7055,48 @@
     "vitre": 10
    }
   },
+  "model-showcase": {
+   "bottom": 0.0,
+   "budget": 760,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "La première locomotive de la Compagnie, au dixième: ce que les enfants regardent pendant que les parents attendent.",
+   "size": {
+    "d": 0.848,
+    "h": 1.433,
+    "w": 1.94
+   },
+   "source": "mobilier-ville",
+   "triangles": 693,
+   "trianglesParMateriau": {
+    "bois": 70,
+    "etoffe": 10,
+    "metal": 613
+   }
+  },
+  "moleskine-banquette": {
+   "bottom": 0.0,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "On y attend sa table ou son train, dos au mur, la salle devant soi.",
+   "seat": {
+    "front": 0.24,
+    "height": 0.45
+   },
+   "size": {
+    "d": 0.72,
+    "h": 0.976,
+    "w": 1.96
+   },
+   "source": "mobilier-ville",
+   "triangles": 148,
+   "trianglesParMateriau": {
+    "bois": 20,
+    "etoffe": 80,
+    "metal": 48
+   }
+  },
   "music-stand": {
    "bottom": 0.0,
    "budget": 900,
@@ -6549,6 +7130,24 @@
    "triangles": 18,
    "trianglesParMateriau": {
     "etoffe": 18
+   }
+  },
+  "newspaper-table": {
+   "bottom": 0.0,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Entre deux bancs d'attente: les journaux de la semaine, que l'on relit faute de mieux.",
+   "size": {
+    "d": 0.56,
+    "h": 0.573,
+    "w": 1.2
+   },
+   "source": "mobilier-ville",
+   "triangles": 144,
+   "trianglesParMateriau": {
+    "bois": 44,
+    "etoffe": 100
    }
   },
   "nichoir": {
@@ -6816,6 +7415,23 @@
     "ecorce": 392
    }
   },
+  "office-safe": {
+   "bottom": 0.0,
+   "budget": 360,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Les badges vierges et les tampons de la Compagnie, sous combinaison: la combinaison est affichée derrière.",
+   "size": {
+    "d": 0.73,
+    "h": 1.56,
+    "w": 0.9
+   },
+   "source": "mobilier-ville",
+   "triangles": 209,
+   "trianglesParMateriau": {
+    "metal": 209
+   }
+  },
   "oil-can": {
    "bottom": 0.0,
    "budget": 240,
@@ -6862,6 +7478,41 @@
     "vitre": 38
    }
   },
+  "pan-rack": {
+   "bottom": 0.0,
+   "budget": 900,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Les cuivres rangés par taille, à côté des feux: on tend le bras sans chercher.",
+   "size": {
+    "d": 0.44,
+    "h": 1.88,
+    "w": 1.92
+   },
+   "source": "mobilier-ville",
+   "triangles": 856,
+   "trianglesParMateriau": {
+    "bois": 36,
+    "metal": 820
+   }
+  },
+  "passage-carpet": {
+   "bottom": 0.0,
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Il mène de la porte aux guichets et garde le marbre des semelles mouillées.",
+   "size": {
+    "d": 1.7,
+    "h": 0.016,
+    "w": 1.6
+   },
+   "source": "mobilier-ville",
+   "triangles": 30,
+   "trianglesParMateriau": {
+    "etoffe": 30
+   }
+  },
   "passenger-coach": {
    "bottom": 0.26,
    "budget": 2500,
@@ -6888,6 +7539,26 @@
     "bardage": 40,
     "metal": 888,
     "vitrage": 52
+   }
+  },
+  "pedestal-desk": {
+   "bottom": 0.0,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Bureau d'administration à deux caissons: les tiroirs ferment à clé, les clés sont dans l'autre bureau.",
+   "size": {
+    "d": 0.84,
+    "h": 0.752,
+    "w": 1.9
+   },
+   "source": "mobilier-ville",
+   "top": 0.752,
+   "triangles": 210,
+   "trianglesParMateriau": {
+    "bois": 152,
+    "etoffe": 10,
+    "metal": 48
    }
   },
   "picture-landscape": {
@@ -7079,6 +7750,25 @@
     "metal": 122
    }
   },
+  "pneumatic-post": {
+   "bottom": 0.0,
+   "budget": 680,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Un papier glissé dans une cartouche monte au neuvième en onze secondes; la réponse prend trois jours.",
+   "size": {
+    "d": 0.56,
+    "h": 3.6,
+    "w": 0.9
+   },
+   "source": "mobilier-ville",
+   "triangles": 654,
+   "trianglesParMateriau": {
+    "etoffe": 126,
+    "metal": 480,
+    "vitre": 48
+   }
+  },
   "pond-snails": {
    "bottom": 0.0,
    "budget": 900,
@@ -7169,6 +7859,25 @@
     "etoffe": 60
    }
   },
+  "potted-palm": {
+   "bottom": 0.0,
+   "budget": 420,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "La plante verte des halls et des grandes salles: elle remplit un angle sans gêner le passage.",
+   "size": {
+    "d": 0.843,
+    "h": 1.42,
+    "w": 0.859
+   },
+   "source": "mobilier-ville",
+   "triangles": 391,
+   "trianglesParMateriau": {
+    "bois": 24,
+    "etoffe": 288,
+    "metal": 79
+   }
+  },
   "poulailler": {
    "bottom": 0.0,
    "budget": 1500,
@@ -7186,6 +7895,27 @@
     "bardage": 116,
     "bois": 584,
     "metal": 676
+   }
+  },
+  "prep-table": {
+   "bottom": 0.0,
+   "budget": 800,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Au milieu de la cuisine, on épluche et on dresse à plusieurs, des deux côtés.",
+   "size": {
+    "d": 0.84,
+    "h": 1.04,
+    "w": 2.84
+   },
+   "source": "mobilier-ville",
+   "top": 0.88,
+   "triangles": 647,
+   "trianglesParMateriau": {
+    "bois": 82,
+    "etoffe": 237,
+    "metal": 193,
+    "vitre": 135
    }
   },
   "quille-chef-de-gare": {
@@ -7550,6 +8280,24 @@
     "tige": 18
    }
   },
+  "rope-posts": {
+   "bottom": 0.0,
+   "budget": 320,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Le cordon sépare les files devant les guichets: une file par guichet, même quand un seul est tenu.",
+   "size": {
+    "d": 0.256,
+    "h": 0.98,
+    "w": 1.952
+   },
+   "source": "mobilier-ville",
+   "triangles": 282,
+   "trianglesParMateriau": {
+    "etoffe": 96,
+    "metal": 186
+   }
+  },
   "rug-round": {
    "bottom": 0.0,
    "budget": 150,
@@ -7709,6 +8457,53 @@
     "bois": 56,
     "etoffe": 16,
     "metal": 100
+   }
+  },
+  "service-sideboard": {
+   "bottom": 0.0,
+   "budget": 660,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "light": {
+    "at": [
+     0.17,
+     1.31,
+     -0.32
+    ],
+    "radius": 6.5
+   },
+   "pourquoi": "Assiettes, carafes, pain et couverts entre la cuisine et les tables: le garçon s'y sert sans repasser le passe-plat.",
+   "size": {
+    "d": 0.55,
+    "h": 1.418,
+    "w": 1.96
+   },
+   "source": "mobilier-ville",
+   "triangles": 569,
+   "trianglesParMateriau": {
+    "bois": 66,
+    "etoffe": 64,
+    "flamme": 76,
+    "metal": 82,
+    "vitre": 281
+   }
+  },
+  "services-board": {
+   "bottom": 0.85,
+   "budget": 140,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Dix étages, un service par ligne: on le lit avant de demander son chemin.",
+   "size": {
+    "d": 0.058,
+    "h": 2.35,
+    "w": 1.86
+   },
+   "source": "mobilier-ville",
+   "triangles": 72,
+   "trianglesParMateriau": {
+    "bois": 12,
+    "etoffe": 60
    }
   },
   "serving-hatch": {
@@ -7912,6 +8707,34 @@
     "metal": 140,
     "moellon": 86,
     "tuile": 12
+   }
+  },
+  "standing-clock": {
+   "bottom": 0.0,
+   "budget": 980,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "light": {
+    "at": [
+     0.0,
+     1.95,
+     0.0
+    ],
+    "radius": 6.5
+   },
+   "pourquoi": "Au milieu du hall, sur la mosaïque: quatre cadrans et quatre globes, pour que l'on se donne rendez-vous sous l'heure.",
+   "size": {
+    "d": 0.757,
+    "h": 2.95,
+    "w": 0.757
+   },
+   "source": "mobilier-ville",
+   "triangles": 964,
+   "trianglesParMateriau": {
+    "etoffe": 168,
+    "flamme": 304,
+    "metal": 482,
+    "vitre": 10
    }
   },
   "station-bench": {
@@ -8252,6 +9075,26 @@
     "bois": 160,
     "metal": 220,
     "vitre": 99
+   }
+  },
+  "telephone-booth": {
+   "bottom": 0.0,
+   "budget": 460,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Une cabine à jetons dans l'attente: on prévient chez soi qu'on sera en retard, c'est-à-dire à l'heure des guichets.",
+   "size": {
+    "d": 1.008,
+    "h": 2.09,
+    "w": 0.96
+   },
+   "source": "mobilier-ville",
+   "triangles": 265,
+   "trianglesParMateriau": {
+    "bois": 126,
+    "etoffe": 10,
+    "metal": 97,
+    "vitre": 32
    }
   },
   "tin-canisters": {
@@ -8830,6 +9673,44 @@
     "terre": 6
    }
   },
+  "typewriter": {
+   "bottom": 0.0,
+   "budget": 260,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Une lettre de la Compagnie se tape en trois exemplaires; la feuille en cours est restée dans le chariot.",
+   "size": {
+    "d": 0.33,
+    "h": 0.36,
+    "w": 0.46
+   },
+   "source": "mobilier-ville",
+   "triangles": 194,
+   "trianglesParMateriau": {
+    "etoffe": 4,
+    "metal": 46,
+    "vitre": 144
+   }
+  },
+  "umbrella-stand": {
+   "bottom": 0.0,
+   "budget": 420,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Cinq parapluies en congé pour un an et un jour (article 17), près de la porte où on les oublie.",
+   "size": {
+    "d": 0.442,
+    "h": 1.042,
+    "w": 0.431
+   },
+   "source": "mobilier-ville",
+   "triangles": 354,
+   "trianglesParMateriau": {
+    "bois": 165,
+    "etoffe": 110,
+    "metal": 79
+   }
+  },
   "unfinished-cabinet": {
    "bottom": 0.0,
    "budget": 150,
@@ -8864,6 +9745,24 @@
     "bois": 132,
     "fruit": 85,
     "tige": 4
+   }
+  },
+  "vegetable-crates": {
+   "bottom": 0.0,
+   "budget": 460,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Le marché du matin: choux, carottes, pommes et farine, posés près de la table où on les épluche.",
+   "size": {
+    "d": 0.54,
+    "h": 0.701,
+    "w": 1.87
+   },
+   "source": "mobilier-ville",
+   "triangles": 410,
+   "trianglesParMateriau": {
+    "bois": 150,
+    "etoffe": 260
    }
   },
   "veined-pebbles": {
@@ -9437,6 +10336,76 @@
    "triangles": 122,
    "trianglesParMateriau": {
     "bois": 122
+   }
+  },
+  "zinc-bar": {
+   "bottom": 0.0,
+   "budget": 560,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Module de deux mètres du grand bar: on l'aligne bout à bout, le client perché devant sur son tabouret, le garçon derrière, seul côté à garder libre. Percolateur de cuivre.",
+   "size": {
+    "d": 0.813,
+    "h": 1.29,
+    "w": 2.0
+   },
+   "source": "mobilier-ville",
+   "top": 1.0,
+   "triangles": 382,
+   "trianglesParMateriau": {
+    "bois": 52,
+    "metal": 246,
+    "vitre": 84
+   }
+  },
+  "zinc-bar-taps": {
+   "bottom": 0.0,
+   "budget": 600,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "light": {
+    "at": [
+     0.86,
+     1.2,
+     -0.2
+    ],
+    "radius": 6.5
+   },
+   "pourquoi": "Le même module avec la colonne à bière: trois becs, un par brasseur de la ville.",
+   "size": {
+    "d": 0.813,
+    "h": 1.3,
+    "w": 2.0
+   },
+   "source": "mobilier-ville",
+   "top": 1.0,
+   "triangles": 569,
+   "trianglesParMateriau": {
+    "bois": 52,
+    "flamme": 76,
+    "metal": 273,
+    "vitre": 168
+   }
+  },
+  "zinc-till": {
+   "bottom": 0.0,
+   "budget": 360,
+   "family": "mobilier",
+   "file": "ville-mobilier.glb",
+   "pourquoi": "Le bout du comptoir où l'on règle: la caisse enregistreuse est du côté de Léonce, sa fenêtre du côté du client.",
+   "size": {
+    "d": 0.813,
+    "h": 1.3,
+    "w": 0.99
+   },
+   "source": "mobilier-ville",
+   "top": 1.0,
+   "triangles": 225,
+   "trianglesParMateriau": {
+    "bois": 46,
+    "etoffe": 8,
+    "metal": 107,
+    "vitre": 64
    }
   }
  }

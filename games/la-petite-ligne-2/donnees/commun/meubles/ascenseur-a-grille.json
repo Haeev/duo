@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "ascenseur-a-grille",
+  "name": "Ascenseur à grille",
+  "model": "cage-lift",
+  "pourquoi": "L'ascenseur du siège: sa grille est tirée, sa flèche hésite entre le quatre et le six. L'avis voisin dit pourquoi.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
+}

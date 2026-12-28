@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "porte-manteau-perroquet",
+  "name": "Porte-manteau perroquet",
+  "model": "coat-tree",
+  "pourquoi": "Près d'une porte ou au bout d'un rang, pour qui n'a pas de patère.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "armoire",
+    "support": "against",
+    "clearance": {},
+    "use": {
+      "sides": ["front", "back", "left", "right"]
+    }
+  }
+}

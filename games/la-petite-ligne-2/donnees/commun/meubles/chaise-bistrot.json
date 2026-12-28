@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "chaise-bistrot",
+  "name": "Chaise de bistrot",
+  "model": "bistro-chair",
+  "pourquoi": "Chaise de bois courbé des cafés de ville: légère, elle se tire d'une main et se range en rang.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "sit",
+      "seats": 1,
+      "restPerMinute": 6
+    }
+  ],
+  "placement": {
+    "family": "siege"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "bureau-ministre",
+  "name": "Bureau ministre",
+  "model": "pedestal-desk",
+  "pourquoi": "Bureau d'administration à deux caissons: les tiroirs ferment à clé, les clés sont dans l'autre bureau.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "top": 0.752,
+  "bricks": [],
+  "deco": {
+    "layer": "floor",
+    "surface": true,
+    "where": "indoor",
+    "comfort": 3
+  },
+  "placement": {
+    "family": "table",
+    "tabletop": {
+      "width": 1.8,
+      "depth": 0.76
+    }
+  }
+}

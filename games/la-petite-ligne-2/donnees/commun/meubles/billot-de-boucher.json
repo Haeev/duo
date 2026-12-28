@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "billot-de-boucher",
+  "name": "Billot de boucher",
+  "model": "butcher-block",
+  "pourquoi": "La viande arrive entière des Halles: on la coupe ici, loin des légumes.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "poste",
+    "rooms": ["cuisine"]
+  }
+}

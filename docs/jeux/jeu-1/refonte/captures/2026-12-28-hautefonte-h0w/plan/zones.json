@@ -1,0 +1,43 @@
+{
+ "dit": "Intentions des deux pièces, écrites avant la pose: zones, circulations et raison d'être de chaque groupe. Repère de la pièce, en mètres (x vers l'est, y vers le sud). Dessiné par plan_interieurs.py.",
+ "brasserie": {
+  "circulations": [
+   {"nom": "du passe-plat aux rangs A et B", "rect": [2, 4, 14, 2]},
+   {"nom": "entre les rangs B et C", "rect": [1, 9, 11, 2]},
+   {"nom": "allée ouest, de la porte", "rect": [1, 1, 1, 13]},
+   {"nom": "allée entre les tables", "rect": [4, 1, 2, 12]},
+   {"nom": "allée entre les tables", "rect": [8, 1, 2, 10]},
+   {"nom": "devant le comptoir et vers le bar", "rect": [12, 3, 2, 7]},
+   {"nom": "cuisine: plonge, plans, feux, passe", "rect": [18, 1, 5, 6]}
+  ],
+  "zones": [
+   {"nom": "comptoir et caisse", "rect": [14, 0, 2, 3], "pourquoi": "Léonce tient la porte, la salle et le passe du regard; on règle à côté de lui, jamais au milieu de la salle"},
+   {"nom": "grand bar", "rect": [12, 10, 4, 4], "pourquoi": "le voyageur seul boit debout ou perché entre deux trains: quatre mètres de zinc dans l'angle que les tables n'occupent pas, bouteilles et miroir derrière"},
+   {"nom": "attente et vestiaire", "rect": [0, 4, 1, 7], "pourquoi": "on se défait et on attend sa table de part et d'autre de la porte, hors des allées du service"},
+   {"nom": "coin des habitués", "rect": [9, 11, 2, 3], "pourquoi": "un café et un journal sans prendre une table de quatre: hors du plan de salle du service"},
+   {"nom": "desserte", "rect": [15, 7, 1, 2], "pourquoi": "pain, couverts et carafes au débouché du passe-plat, à côté du trajet et non dessus"},
+   {"nom": "mur des miroirs", "rect": [0, 0, 14, 1], "pourquoi": "la salle se double, les manteaux pendent entre deux miroirs; rien au sol sous les chaises"},
+   {"nom": "mur des feux et du froid", "rect": [23, 1, 1, 10], "pourquoi": "feux, marmites, cuivres puis chambre froide: du plus chaud au plus froid en s'éloignant du passe"},
+   {"nom": "table de préparation", "rect": [18.5, 7.5, 3, 1], "pourquoi": "l'îlot où l'on dresse à plusieurs, au sud du trajet des cuisiniers"},
+   {"nom": "réserve et livraisons", "rect": [17, 8, 7, 6], "pourquoi": "ce qui arrive des Halles et ce qui repart aux poubelles, loin du passe"}
+  ]
+ },
+ "siege": {
+  "circulations": [
+   {"nom": "de la porte aux guichets", "rect": [8, 5, 5, 7]},
+   {"nom": "vers l'attente", "rect": [1, 5, 3, 6]},
+   {"nom": "vers l'escalier et l'ascenseur", "rect": [17, 1, 2, 9]},
+   {"nom": "traversée du hall", "rect": [1, 6, 18, 1]},
+   {"nom": "passage de service de Prudence", "rect": [12, 1, 2, 5]}
+  ],
+  "zones": [
+   {"nom": "guichets", "rect": [6, 4, 6, 3], "pourquoi": "trois guichets alignés dans l'axe de la porte, un cordon entre les files"},
+   {"nom": "bureau de Prudence", "rect": [6, 0, 8, 4], "pourquoi": "fiches, machine à écrire, tubes: l'administration travaille sous la grande horloge, à la vue du public"},
+   {"nom": "nef", "rect": [4, 7, 13, 5], "pourquoi": "quatre colonnes portent les étages et tiennent le milieu; la mosaïque et l'horloge sur pied marquent le rendez-vous"},
+   {"nom": "attente", "rect": [0, 0, 5, 5], "pourquoi": "bancs, tableau des services, téléphone, règlement: tout ce qu'on lit quand on attend"},
+   {"nom": "montée", "rect": [15, 0, 5, 5], "pourquoi": "ascenseur, avis et escalier côte à côte: on comprend d'un regard pourquoi l'on monte à pied; le fondateur, contre la cloison, regarde passer"},
+   {"nom": "formulaires", "rect": [0, 10, 4, 2], "pourquoi": "on écrit près de la porte, à la lumière, avant de prendre la file"},
+   {"nom": "maquette", "rect": [16, 11, 4, 1], "pourquoi": "ce que regardent les enfants pendant que les parents attendent, à l'écart du passage"}
+  ]
+ }
+}

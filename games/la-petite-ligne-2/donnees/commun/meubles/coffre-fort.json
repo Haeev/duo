@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "coffre-fort",
+  "name": "Coffre-fort",
+  "model": "office-safe",
+  "pourquoi": "Les badges vierges et les tampons de la Compagnie, sous combinaison: la combinaison est affichée derrière.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "armoire"
+  }
+}

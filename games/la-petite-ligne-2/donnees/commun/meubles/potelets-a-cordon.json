@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "potelets-a-cordon",
+  "name": "Potelets à cordon",
+  "model": "rope-posts",
+  "pourquoi": "Le cordon sépare les files devant les guichets: une file par guichet, même quand un seul est tenu.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
+}

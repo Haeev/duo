@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "zinc-de-bar",
+  "name": "Zinc de bar",
+  "model": "zinc-bar",
+  "pourquoi": "Module de deux mètres du grand bar: on l'aligne bout à bout, le client perché devant sur son tabouret, le garçon derrière, seul côté à garder libre. Percolateur de cuivre.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "top": 1.0,
+  "bricks": [],
+  "placement": {
+    "family": "comptoir",
+    "rooms": ["salle-commune", "cafe"],
+    "use": {
+      "sides": ["back"]
+    },
+    "tabletop": {
+      "width": 1.9,
+      "depth": 0.62,
+      "shift": -0.11
+    }
+  }
+}

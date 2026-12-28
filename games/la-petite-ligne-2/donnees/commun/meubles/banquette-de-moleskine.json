@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "banquette-de-moleskine",
+  "name": "Banquette de moleskine",
+  "model": "moleskine-banquette",
+  "pourquoi": "On y attend sa table ou son train, dos au mur, la salle devant soi.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [
+    {
+      "brick": "sit",
+      "seats": 2,
+      "restPerMinute": 6
+    }
+  ],
+  "placement": {
+    "family": "banc",
+    "tall": false
+  }
+}

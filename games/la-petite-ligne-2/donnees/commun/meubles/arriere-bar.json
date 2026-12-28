@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "arriere-bar",
+  "name": "Arrière-bar",
+  "model": "back-bar",
+  "pourquoi": "Derrière le garçon, à portée de bras: les bouteilles devant leur miroir, les verres et les tiroirs dessous.",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "armoire",
+    "rooms": ["salle-commune", "cafe"]
+  }
+}

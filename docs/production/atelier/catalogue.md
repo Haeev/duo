@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 242 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 291 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -12,27 +12,44 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 |---|---|---|---|---|---|---|---|
 | `banquette-de-train` | Banquette de train | siege | 1 x 0,64 x 1,22 | 1 x 1 | sit | 0 | 0 |
 | `chaise` | Chaise | siege | 0,43 x 0,42 x 0,92 | 1 x 1 | sit | 22 | 0 |
+| `chaise-bistrot` | Chaise de bistrot | siege | 0,41 x 0,43 x 0,91 | 1 x 1 | sit | 0 | 0 |
 | `chaise-essai` | Chaise paillée | siege | sans modèle | 1 x 1 | sit | 0 | 2 |
+| `tabouret-de-bar` | Tabouret de bar | siege | 0,38 x 0,4 x 0,6 | 1 x 1 | sit | 0 | 0 |
 | `tabouret-de-ferme` | Tabouret de ferme | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 6 | 0 |
 | `tabouret-miel` | Tabouret miel | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
 | `tabouret-sauge` | Tabouret sauge | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
 | `banc` | Banc | banc | 1,7 x 0,53 x 0,88 | 2 x 1 | perform, sit | 16 | 0 |
 | `banc-d-eglise` | Banc d'église | banc | 2 x 0,86 x 0,97 | 2 x 1 | sit | 14 | 0 |
 | `banc-de-ferme` | Banc de ferme | banc | 1,86 x 0,36 x 0,45 | 2 x 1 | sit | 2 | 0 |
+| `banc-de-hall` | Banc de hall | banc | 1,94 x 0,61 x 0,98 | 2 x 1 | sit | 0 | 0 |
 | `banc-de-quai` | Banc de quai | banc | 2,03 x 0,61 x 1,1 | 2 x 1 | wait, sit | 0 | 1 |
 | `banc-de-table` | Banc de table | banc | 1,6 x 0,32 x 0,46 | 2 x 1 | sit | 4 | 0 |
 | `banc-de-ville` | Banc de ville | banc | 1,9 x 0,58 x 0,86 | 2 x 1 | sit | 0 | 0 |
+| `banquette-de-moleskine` | Banquette de moleskine | banc | 1,96 x 0,72 x 0,98 | 2 x 1 | sit | 0 | 0 |
+| `bureau-ministre` | Bureau ministre | table | 1,9 x 0,84 x 0,75 | 2 x 1 | - | 0 | 0 |
+| `gueridon-de-marbre` | Guéridon de marbre | table | 0,74 x 0,76 x 0,75 | 1 x 1 | - | 0 | 0 |
 | `table-a-manger` | Table à manger | table | 1,41 x 0,8 x 0,75 | 2 x 1 | - | 11 | 0 |
 | `table-de-banquet` | Table du banquet | table | 2,88 x 0,89 x 0,97 | 3 x 1 | - | 2 | 0 |
+| `table-de-brasserie` | Table de brasserie | table | 1,42 x 0,8 x 0,98 | 2 x 1 | - | 0 | 0 |
+| `table-de-preparation` | Table de préparation | table | 2,84 x 0,84 x 1,04 | 3 x 1 | - | 0 | 0 |
 | `table-essai` | Table de ferme | table | sans modèle | 2 x 1 | - | 0 | 1 |
 | `tablette` | Tablette | table | 0,45 x 0,55 x 0,75 | 1 x 1 | - | 1 | 0 |
 | `table-de-chevet-miel` | Table de chevet miel | chevet | 0,48 x 0,61 x 0,75 | 1 x 1 | - | 1 | 0 |
 | `table-de-chevet-sauge` | Table de chevet sauge | chevet | 0,48 x 0,61 x 0,75 | 1 x 1 | - | 0 | 0 |
 | `armoire` | Armoire | armoire | 0,99 x 0,61 x 1,95 | 1 x 1 | store | 7 | 0 |
+| `arriere-bar` | Arrière-bar | armoire | 2 x 0,54 x 2,1 | 2 x 1 | - | 0 | 0 |
+| `cabine-de-telephone` | Cabine de téléphone | armoire | 0,96 x 1,01 x 2,09 | 1 x 1 | read | 0 | 0 |
+| `chambre-froide` | Chambre froide | armoire | 1,96 x 0,77 x 2,02 | 2 x 1 | read | 0 | 0 |
+| `coffre-fort` | Coffre-fort | armoire | 0,9 x 0,73 x 1,56 | 1 x 1 | - | 0 | 0 |
 | `confessionnal` | Confessionnal | armoire | 1,2 x 0,93 x 1,99 | 2 x 1 | - | 1 | 0 |
+| `etagere-a-casseroles` | Étagère à casseroles | armoire | 1,92 x 0,44 x 1,88 | 2 x 1 | - | 0 | 0 |
 | `etagere-miel` | Étagère miel | armoire | 0,88 x 0,35 x 1,45 | 1 x 1 | - | 0 | 0 |
 | `etagere-sauge` | Étagère sauge | armoire | 0,88 x 0,35 x 1,45 | 1 x 1 | - | 1 | 0 |
+| `fichier-a-tiroirs` | Fichier à tiroirs | armoire | 1,96 x 0,61 x 1,76 | 2 x 1 | - | 0 | 0 |
+| `garde-manger-grillage` | Garde-manger grillagé | armoire | 0,94 x 0,52 x 1,85 | 1 x 1 | - | 0 | 0 |
+| `porte-manteau-perroquet` | Porte-manteau perroquet | armoire | 0,67 x 0,53 x 1,91 | 1 x 1 | - | 0 | 0 |
 | `vaisselier` | Vaisselier | armoire | 1,38 x 0,5 x 2,1 | 2 x 1 | - | 1 | 0 |
+| `vestiaire-de-brasserie` | Vestiaire | armoire | 1,92 x 0,44 x 1,86 | 2 x 1 | - | 0 | 0 |
 | `buffet-essai` | Buffet bas | coffre | sans modèle | 2 x 1 | - | 0 | 1 |
 | `coffre` | Coffre | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 11 | 0 |
 | `coffre-a-linge-miel` | Coffre à linge miel | coffre | 0,86 x 0,48 x 0,57 | 1 x 1 | store | 0 | 0 |
@@ -49,6 +66,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `plan-de-travail` | Plan de travail | plan-de-travail | 1,87 x 0,62 x 0,98 | 2 x 1 | cook | 5 | 0 |
 | `plonge` | Plonge | plan-de-travail | 0,96 x 0,73 x 1,09 | 1 x 1 | - | 0 | 1 |
 | `bascule-de-meunier` | Bascule de meunier | poste | 0,92 x 0,64 x 1,2 | 1 x 1 | - | 1 | 0 |
+| `billot-de-boucher` | Billot de boucher | poste | 0,65 x 0,61 x 0,98 | 1 x 1 | - | 0 | 0 |
 | `chevalet-de-sciage` | Chevalet de sciage | poste | 1 x 0,54 x 0,76 | 1 x 1 | - | 1 | 0 |
 | `enclume` | Forge | poste | 0,68 x 0,67 x 0,86 | 1 x 1 | craft | 1 | 0 |
 | `enclume-de-travail` | Enclume | poste | 0,68 x 0,67 x 0,86 | 1 x 1 | - | 1 | 0 |
@@ -59,9 +77,15 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tremie-du-moulin` | Trémie du moulin | poste | 0,99 x 0,7 x 0,77 | 1 x 1 | - | 0 | 0 |
 | `trophee-recettes` | Pupitre de recettes | poste | 0,5 x 0,4 x 1,17 | 1 x 1 | - | 0 | 0 |
 | `autel` | Autel | installation | 1,97 x 0,97 x 1,31 | 2 x 1 | - | 1 | 0 |
+| `cagettes-de-legumes` | Cagettes de légumes | installation | 1,87 x 0,54 x 0,7 | 2 x 1 | - | 0 | 0 |
+| `casier-a-bouteilles` | Casier à bouteilles | installation | 1,9 x 0,52 x 0,95 | 2 x 1 | - | 0 | 0 |
+| `desserte-de-salle` | Desserte de salle | installation | 1,96 x 0,55 x 1,42 | 2 x 1 | - | 0 | 0 |
+| `fourneau-de-brasserie` | Fourneau à marmites | installation | 1,94 x 0,92 x 1,33 | 2 x 1 | - | 0 | 0 |
 | `leviers-d-aiguillage` | Leviers d'aiguillage | installation | 1,88 x 0,8 x 1,3 | 2 x 1 | - | 1 | 0 |
 | `meules-du-moulin` | Meules du moulin | installation | 1,92 x 1,93 x 1,88 | 2 x 2 | - | 1 | 0 |
+| `presentoir-a-journaux` | Présentoir à journaux | installation | 1,2 x 0,56 x 0,57 | 2 x 1 | read | 0 | 0 |
 | `trappe-a-sacs` | Trappe à sacs | installation | 0,9 x 0,87 x 1,98 | 1 x 1 | - | 1 | 0 |
+| `vitrine-de-la-maquette` | Vitrine de la maquette | installation | 1,94 x 0,85 x 1,43 | 2 x 1 | read | 0 | 0 |
 | `comptoir-buvette` | Comptoir de buvette | comptoir | 1,9 x 0,69 x 1,28 | 2 x 1 | shop | 0 | 0 |
 | `comptoir-cafe` | Comptoir du café | comptoir | 0,92 x 0,63 x 1,25 | 1 x 1 | shop | 1 | 0 |
 | `comptoir-de-brasserie` | Comptoir de la brasserie | comptoir | 0,97 x 0,81 x 1,3 | 1 x 1 | desk | 0 | 0 |
@@ -71,6 +95,9 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `guichet-d-accueil` | Guichet d'accueil | comptoir | 1,96 x 0,68 x 1,8 | 2 x 1 | desk | 0 | 2 |
 | `guichet-de-halte` | Guichet de la halte | comptoir | 1,9 x 0,69 x 1,28 | 2 x 1 | - | 1 | 0 |
 | `passe-plat` | Passe-plat | comptoir | 0,95 x 0,95 x 1,02 | 1 x 1 | - | 0 | 0 |
+| `zinc-de-bar` | Zinc de bar | comptoir | 2 x 0,81 x 1,29 | 2 x 1 | - | 0 | 0 |
+| `zinc-de-bar-a-pompe` | Zinc à pompe | comptoir | 2 x 0,81 x 1,3 | 2 x 1 | - | 0 | 0 |
+| `zinc-de-caisse` | Zinc à caisse | comptoir | 0,99 x 0,81 x 1,3 | 1 x 1 | - | 0 | 0 |
 | `etal-de-haches` | Râtelier de haches | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 2 | 0 |
 | `etal-de-haches-forgees` | Râtelier de haches forgées | etal | 0,93 x 0,43 x 1,45 | 1 x 1 | gather | 0 | 0 |
 | `etal-de-soupe` | Marmite de soupe | etal | 0,69 x 0,66 x 0,87 | 1 x 1 | gather | 0 | 0 |
@@ -89,6 +116,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `miroir` | Miroir sur pied | miroir | 0,85 x 0,47 x 1,64 | 1 x 1 | mirror | 2 | 0 |
 | `applique` | Applique | mural | 0,14 x 0,17 x 1,66 | 1 x 1 | - | 0 | 0 |
 | `arbre-de-roue` | Arbre de roue | mural | 0,4 x 0,9 x 2,38 | 1 x 1 | - | 0 | 0 |
+| `ardoise-du-jour` | Ardoise du jour | mural | 0,92 x 0,06 x 2,12 | 1 x 1 | read | 0 | 0 |
 | `cadre-essai` | Cadre du quai | mural | sans modèle | 1 x 1 | - | 0 | 1 |
 | `cadre-ovale` | Médaillon ovale | mural | 0,38 x 0,06 x 1,88 | 1 x 1 | - | 2 | 0 |
 | `cadre-paysage` | Paysage encadré | mural | 0,67 x 0,04 x 1,81 | 1 x 1 | - | 5 | 0 |
@@ -98,15 +126,20 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `echelle-de-meunier` | Échelle de meunier | mural | 0,54 x 0,52 x 2,5 | 1 x 1 | - | 1 | 0 |
 | `enseigne-de-forge` | Enseigne de forge | mural | 0,12 x 0,98 x 3,16 | 1 x 1 | - | 1 | 0 |
 | `etagere-murale` | Étagère garnie | mural | 0,84 x 0,22 x 1,72 | 1 x 1 | - | 20 | 0 |
+| `grand-miroir` | Grand miroir de salle | mural | 1,84 x 0,06 x 2,38 | 2 x 1 | - | 0 | 0 |
+| `grande-horloge` | Grande horloge du hall | mural | 1,9 x 0,17 x 3,04 | 2 x 1 | - | 0 | 0 |
 | `horloge-murale` | Horloge murale | mural | 0,36 x 0,13 x 2,25 | 1 x 1 | - | 8 | 0 |
 | `hotte-de-forge` | Hotte de forge | mural | 1,5 x 0,8 x 2,55 | 3 x 1 | - | 1 | 0 |
 | `jardiniere-de-fenetre` | Jardinière de fenêtre | mural | 0,9 x 0,26 x 1,46 | 1 x 1 | - | 4 | 0 |
 | `lanterne-de-porte` | Lanterne de porte | mural | 0,38 x 0,53 x 2,62 | 1 x 1 | - | 3 | 0 |
 | `patere` | Patère et manteaux | mural | 0,94 x 0,32 x 1,75 | 1 x 1 | - | 13 | 0 |
+| `pateres-de-salle` | Patères de salle | mural | 0,94 x 0,25 x 1,83 | 1 x 1 | - | 0 | 0 |
+| `pilastre-de-marbre` | Pilastre de marbre | mural | 0,62 x 0,18 x 3,6 | 1 x 1 | - | 0 | 0 |
 | `porte-bagages` | Porte-bagages | mural | 2,6 x 0,4 x 2,02 | 3 x 1 | - | 0 | 0 |
 | `porte-bagages-vide` | Porte-bagages | mural | 2,6 x 0,4 x 2,02 | 3 x 1 | - | 0 | 0 |
 | `reglement-du-siege` | Règlement affiché | mural | 0,62 x 0,06 x 1,94 | 1 x 1 | read | 0 | 0 |
 | `rideau-de-porte` | Rideau de passage | mural | 0,96 x 0,09 x 2,13 | 1 x 1 | - | 0 | 0 |
+| `tableau-des-services` | Tableau des services | mural | 1,86 x 0,06 x 2,35 | 2 x 1 | read | 0 | 0 |
 | `tableau-noir` | Tableau noir | mural | 1,9 x 0,13 x 2 | 2 x 1 | - | 1 | 0 |
 | `trophee-cartes-postales` | Cadre de cartes postales | mural | 0,7 x 0,04 x 1,85 | 1 x 1 | - | 0 | 0 |
 | `trophee-insectes` | Boîte à papillons | mural | 0,4 x 0,06 x 1,75 | 1 x 1 | - | 0 | 0 |
@@ -120,6 +153,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `lampe-a-petrole` | Lampe à pétrole | objet-pose | 0,17 x 0,14 x 0,38 | 1 x 1 | - | 10 | 0 |
 | `lampe-de-table` | Lampe de table | objet-pose | 0,32 x 0,32 x 0,44 | 1 x 1 | - | 4 | 0 |
 | `lampe-essai` | Lampe à pétrole | objet-pose | sans modèle | 1 x 1 | - | 0 | 1 |
+| `machine-a-ecrire` | Machine à écrire | objet-pose | 0,46 x 0,33 x 0,36 | 1 x 1 | - | 0 | 0 |
 | `pendule` | Pendule | objet-pose | 0,41 x 0,17 x 0,41 | 1 x 1 | - | 1 | 0 |
 | `pile-de-livres` | Pile de livres | objet-pose | 0,26 x 0,2 x 0,19 | 1 x 1 | - | 8 | 0 |
 | `pots-de-gres` | Pots de grès | objet-pose | 0,38 x 0,28 x 0,24 | 1 x 1 | - | 4 | 0 |
@@ -128,6 +162,9 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `trophee-fleurs` | Vase des quatre saisons | objet-pose | 0,25 x 0,21 x 0,43 | 1 x 1 | - | 0 | 0 |
 | `trophee-musiques` | Boîte à musique | objet-pose | 0,26 x 0,2 x 0,15 | 1 x 1 | - | 0 | 0 |
 | `trophee-tresors` | Vitrine de fossiles | objet-pose | 0,4 x 0,25 x 0,2 | 1 x 1 | - | 0 | 0 |
+| `caillebotis-de-cuisine` | Caillebotis de cuisine | tapis | 2,88 x 0,8 x 0,04 | 3 x 1 | - | 0 | 0 |
+| `mosaique-de-la-compagnie` | Mosaïque de la Compagnie | tapis | 2,92 x 2,92 x 0,01 | 3 x 3 | - | 0 | 0 |
+| `tapis-de-passage` | Tapis de passage | tapis | 1,6 x 1,7 x 0,02 | 2 x 2 | - | 0 | 0 |
 | `tapis-essai` | Tapis tressé | tapis | sans modèle | 2 x 2 | - | 0 | 1 |
 | `tapis-long` | Chemin de couloir | tapis | 2,72 x 0,72 x 0,01 | 3 x 1 | - | 4 | 0 |
 | `tapis-rond` | Tapis rond tressé | tapis | 1,8 x 1,8 x 0,01 | 2 x 2 | - | 5 | 0 |
@@ -136,9 +173,14 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `buches-d-interieur` | Bûches rangées | appoint | 0,5 x 0,6 x 0,31 | 1 x 1 | - | 13 | 0 |
 | `caisse` | Caisse | appoint | 0,74 x 0,54 x 0,6 | 1 x 1 | - | 17 | 0 |
 | `caisse-de-legumes` | Cagette de légumes | appoint | 0,63 x 0,43 x 0,27 | 1 x 1 | - | 13 | 0 |
+| `cartons-d-archives` | Cartons d'archives | appoint | 0,93 x 0,73 x 0,87 | 1 x 1 | - | 0 | 0 |
+| `palmier-en-pot` | Palmier en pot | appoint | 0,86 x 0,84 x 1,42 | 1 x 1 | - | 0 | 0 |
 | `panier-a-linge` | Panier à linge | appoint | 0,44 x 0,44 x 0,45 | 1 x 1 | - | 14 | 0 |
 | `porte-cierges` | Porte-cierges | appoint | 0,52 x 0,55 x 1,11 | 1 x 1 | - | 1 | 0 |
+| `porte-parapluies` | Porte-parapluies | appoint | 0,43 x 0,44 x 1,04 | 1 x 1 | read | 0 | 0 |
 | `porte-serviette` | Porte-serviette | appoint | 0,49 x 0,28 x 1 | 1 x 1 | - | 1 | 0 |
+| `poubelles-de-cuisine` | Poubelles de cuisine | appoint | 0,85 x 0,71 x 0,74 | 1 x 1 | - | 0 | 0 |
+| `radiateur-de-fonte` | Radiateur de fonte | appoint | 0,92 x 0,31 x 0,82 | 1 x 1 | - | 0 | 0 |
 | `sacs-de-farine` | Sacs de farine | appoint | 0,87 x 0,75 x 0,4 | 1 x 1 | - | 10 | 0 |
 | `seau` | Seau | appoint | 0,31 x 0,3 x 0,41 | 1 x 1 | - | 24 | 0 |
 | `tas-de-bois` | Tas de bois | appoint | 0,85 x 0,46 x 0,78 | 1 x 1 | gather | 3 | 0 |
@@ -150,20 +192,27 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `ardoise-de-boutique` | Ardoise de boutique | panneau | 0,55 x 0,62 x 0,93 | 1 x 1 | - | 7 | 1 |
 | `ardoise-de-chantier` | Ardoise de chantier | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | worksite | 7 | 0 |
 | `avis-de-l-ascenseur` | Avis de l'ascenseur | panneau | 0,66 x 0,06 x 1,93 | 1 x 1 | read | 0 | 0 |
+| `buste-du-fondateur` | Buste du fondateur | panneau | 0,68 x 0,68 x 1,82 | 1 x 1 | read | 0 | 0 |
 | `manchette-du-kiosque` | Manchette du kiosque | panneau | 0,76 x 0,74 x 1,17 | 1 x 1 | read | 0 | 0 |
 | `panneau-d-affichage` | Panneau d'affichage | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 2 | 0 |
 | `plan-du-cinquieme` | Plan de l'étage | panneau | 1,04 x 0,06 x 1,85 | 1 x 1 | read | 0 | 0 |
 | `tableau-du-personnel` | Tableau du personnel | panneau | 1,04 x 0,06 x 1,96 | 1 x 1 | read | 0 | 0 |
 | `trophee-tenues` | Mannequin de couture | panneau | 0,5 x 0,5 x 1,6 | 1 x 1 | - | 0 | 0 |
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
+| `ascenseur-a-grille` | Ascenseur à grille | structure | 1,94 x 0,8 x 2,81 | 2 x 1 | - | 0 | 0 |
 | `bordure-de-carre` | Bordure de carré | structure | 1 x 0,07 x 0,18 | 1 x 1 | - | 23 | 0 |
 | `cloche` | Cloche | structure | 1 x 1 x 1,74 | 1 x 1 | - | 1 | 0 |
+| `colonne-de-marbre` | Colonne de marbre | structure | 0,8 x 0,8 x 3,6 | 1 x 1 | - | 0 | 0 |
 | `goulotte-du-moulin` | Coursier du moulin | structure | 4,99 x 2,98 x 1,7 | 5 x 3 | - | 1 | 0 |
+| `horloge-sur-pied` | Horloge sur pied | structure | 0,76 x 0,76 x 2,95 | 1 x 1 | - | 0 | 0 |
+| `lampadaire-a-globes` | Lampadaire à globes | structure | 0,63 x 0,63 x 2,09 | 1 x 1 | - | 0 | 0 |
 | `paroi-a-fenetre` | Paroi à fenêtre | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `paroi-au-plan-de-ligne` | Paroi au plan de la ligne | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `paroi-de-voiture` | Paroi de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `porte` | Porte | structure | sans modèle | 1 x 1 | passage | 0 | 1 |
 | `porte-de-voiture` | Porte de voiture | structure | 1 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
+| `poste-pneumatique` | Poste pneumatique | structure | 0,9 x 0,56 x 3,6 | 1 x 1 | read | 0 | 0 |
+| `potelets-a-cordon` | Potelets à cordon | structure | 1,95 x 0,26 x 0,98 | 2 x 1 | - | 0 | 0 |
 | `abreuvoir-de-pierre` | Abreuvoir de pierre | exterieur | 0,96 x 0,81 x 1,17 | 1 x 1 | - | 0 | 0 |
 | `abri-de-tram` | Abri de tram | exterieur | 2,98 x 1,63 x 2,73 | 3 x 2 | wait, sit | 0 | 2 |
 | `arrosoir-de-zinc` | Arrosoir de zinc | exterieur | 0,25 x 0,8 x 0,47 | 1 x 1 | - | 2 | 0 |
