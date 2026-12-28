@@ -19,6 +19,13 @@ import { FishingPlaceStateSchema } from './peche';
 import { ServiceStateSchema } from './service';
 import { RailVehiclesSchema } from './vehicules';
 
+/**
+ * Meubles posés au plus par lieu, tous logements confondus. C'est une règle de jeu, tenue par le
+ * mode déco avant la pose, et non une borne du schéma: une partie qui en contient davantage doit
+ * se charger et passer chez l'invité entière, jamais être refusée pour un nombre de meubles.
+ */
+export const PLACED_MAX = 200;
+
 const villagerSlow = {
   /** Déjà rencontré par chaque joueur. */
   met: v.tuple([v.boolean(), v.boolean()]),
@@ -68,7 +75,7 @@ const placeSlow = {
   /** Jour du départ des joueurs, pour le rattrapage au retour; `null`: ils y sont. */
   leftOn: v.nullable(v.pipe(IntSchema, v.minValue(1))),
   /** Meubles posés par les joueurs. */
-  placed: v.pipe(v.array(PlacedPropSchema), v.maxLength(200)),
+  placed: v.array(PlacedPropSchema),
   nextPlacedId: v.pipe(IntSchema, v.minValue(0)),
   /** État des briques de chaque meuble (carte et joueurs), par identifiant d'instance. */
   objects: v.record(IdSchema, BrickStatesSchema),

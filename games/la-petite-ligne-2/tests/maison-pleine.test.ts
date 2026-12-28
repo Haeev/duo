@@ -1,0 +1,183 @@
+// La maison pleine (C14): la limite de meubles posés se dit à la sortie de l'inventaire et à la
+// pose; ni la sauvegarde ni le réseau ne refusent un lieu entier pour un nombre de meubles.
+import * as v from 'valibot';
+import { describe, expect, it, vi } from 'vitest';
+import type { PlayerIndex } from '../src/donnees/schemas/communs';
+import { PLACED_MAX } from '../src/etat/lieu';
+import { createHost } from '../src/reseau/hote';
+import { createGuest } from '../src/reseau/invite';
+import { createKeyedAssembler, keyedParts } from '../src/reseau/par-cles';
+import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
+import { idleInput } from '../src/simulation/noyau/entrees';
+import type { Sim } from '../src/simulation/noyau/pas';
+import { createSim } from '../src/simulation/noyau/pas';
+import { gameContent, MEMBERS, newSim } from './aides';
+import { act, wait } from './aides-l3';
+import { createVirtualLink, memoryLog } from './aides-reseau';
+
+const PLACE = 'essai-gare';
+const HOUSE = 'maison-essai';
+const content = gameContent();
+
+function at(sim: Sim, player: PlayerIndex, x: number, y: number): void {
+  sim.world.players[player].body = { x, y, facing: 0, speed: 0 };
+}
+
+function housing(sim: Sim) {
+  const state = sim.world.places[PLACE]?.housing?.[HOUSE];
+  if (state === undefined) throw new Error('logement absent');
+  return state;
+}
+
+function placeOf(sim: Sim) {
+  const state = sim.world.places[PLACE];
+  if (state === undefined) throw new Error('lieu');
+  return state;
+}
+
+/** Maison restaurée, les deux joueurs dedans en mode déco, cinq chaises en réserve. */
+function decoSim(): Sim {
+  const sim = newSim(content);
+  wait(sim, 1 / 30);
+  for (const room of Object.values(housing(sim).rooms)) room.state = 'restored';
+  at(sim, 0, 29.5, 11);
+  at(sim, 1, 30.5, 11);
+  for (const p of [0, 1] as const) act(sim, p, { type: 'deco_mode', housing: HOUSE, on: true });
+  housing(sim).stock['chaise-essai'] = 5;
+  return sim;
+}
+
+/** Complète `placed` jusqu'à `total` avec des cadres loin de la maison, où rien ne gêne. */
+function fill(sim: Sim, total: number): void {
+  const place = placeOf(sim);
+  while (place.placed.length < total) {
+    const n = place.nextPlacedId++;
+    place.placed.push({
+      id: `pose-${String(n)}`,
+      type: 'cadre-essai',
+      x: 3.5,
+      y: 3.5,
+      rotation: 0,
+    });
+    place.objects[`pose-${String(n)}`] = {};
+  }
+}
+
+const take = (x: number, y: number) =>
+  ({ type: 'deco_take', housing: HOUSE, prop: 'chaise-essai', x, y, rotation: 0 }) as const;
+const drop = { type: 'deco_drop', housing: HOUSE } as const;
+
+function refusals(events: Sim['events']): string[] {
+  return events.flatMap((e) => (e.type === 'refused' ? [e.reason] : []));
+}
+
+/** Sauvegarde, relecture, puis synchronisation chez l'invité: le nombre de meubles des deux côtés. */
+function saveAndShare(sim: Sim): { host: number; guest: number } {
+  const snapshot = snapshotOf(sim.world);
+  const restored = restoreWorld(
+    content,
+    { dataSchema: snapshot.dataSchema, data: JSON.parse(JSON.stringify(snapshot.data)) as unknown },
+    MEMBERS,
+  );
+  if (!restored.ok) throw new Error(restored.reason);
+  expect(restored.notice).toBeNull();
+  const loaded = createSim(content, restored.world);
+  const clock = { now: 0 };
+  const link = createVirtualLink(
+    { latencyMs: 20, jitterMs: 0, lossPercent: 0 },
+    3,
+    () => clock.now,
+  );
+  const host = createHost(loaded, link.host, memoryLog(), 0);
+  const guest = createGuest(content, link.guest, MEMBERS[1].id, { now: () => clock.now });
+  host.sendAll();
+  for (let i = 0; i < 60; i++) {
+    clock.now += 1000 / 30;
+    link.deliver(clock.now);
+    host.step(idleInput(0));
+    guest.step(idleInput(i + 1));
+    link.deliver(clock.now);
+  }
+  const seen = guest.world()?.places[PLACE]?.placed.length ?? -1;
+  guest.dispose();
+  return { host: placeOf(loaded).placed.length, guest: seen };
+}
+
+describe('maison pleine', () => {
+  it('200 meubles se sauvegardent, se rechargent et passent chez l’invité', () => {
+    const sim = decoSim();
+    fill(sim, PLACED_MAX);
+    expect(PLACED_MAX).toBe(200);
+    expect(saveAndShare(sim)).toEqual({ host: 200, guest: 200 });
+  });
+
+  it('une partie qui en contient déjà 205 se charge entière et passe chez l’invité', () => {
+    const sim = decoSim();
+    fill(sim, 205);
+    expect(saveAndShare(sim)).toEqual({ host: 205, guest: 205 });
+  });
+
+  it('le 201e est refusé à la sortie de l’inventaire, rien n’est perdu', () => {
+    const sim = decoSim();
+    fill(sim, PLACED_MAX);
+    expect(refusals(act(sim, 0, take(29.5, 9.5)))).toEqual(['deco-house-full']);
+    expect(housing(sim).held[0]).toBeNull();
+    expect(housing(sim).stock['chaise-essai']).toBe(5);
+  });
+
+  it('le 201e est refusé à la pose aussi, le meuble reste en main et s’annule', () => {
+    const sim = decoSim();
+    fill(sim, PLACED_MAX - 1);
+    act(sim, 0, take(29.5, 9.5));
+    fill(sim, PLACED_MAX);
+    expect(refusals(act(sim, 0, drop))).toEqual(['deco-house-full']);
+    expect(placeOf(sim).placed).toHaveLength(PLACED_MAX);
+    expect(housing(sim).held[0]?.type).toBe('chaise-essai');
+    act(sim, 0, { type: 'deco_cancel', housing: HOUSE });
+    expect(housing(sim).stock['chaise-essai']).toBe(5);
+  });
+
+  it('à 199, le meuble que l’autre tient compte déjà', () => {
+    const sim = decoSim();
+    fill(sim, PLACED_MAX - 1);
+    expect(refusals(act(sim, 0, take(29.5, 9.5)))).toEqual([]);
+    expect(refusals(act(sim, 1, take(30.5, 9.5)))).toEqual(['deco-house-full']);
+    expect(refusals(act(sim, 0, drop))).toEqual([]);
+    expect(placeOf(sim).placed).toHaveLength(PLACED_MAX);
+    expect(refusals(act(sim, 1, take(30.5, 9.5)))).toEqual(['deco-house-full']);
+  });
+
+  it('à 200, déplacer reste permis et ranger rouvre une place', () => {
+    const sim = decoSim();
+    act(sim, 0, take(29.5, 9.5));
+    act(sim, 0, drop);
+    const chair = placeOf(sim).placed.find((p) => p.type === 'chaise-essai');
+    const id = chair?.id ?? '';
+    fill(sim, PLACED_MAX);
+    act(sim, 0, { type: 'deco_grab', housing: HOUSE, prop: id });
+    act(sim, 0, { type: 'deco_move', housing: HOUSE, x: 30.5, y: 9.5, rotation: 0 });
+    expect(refusals(act(sim, 0, drop))).toEqual([]);
+    expect(placeOf(sim).placed.find((p) => p.id === id)).toMatchObject({ x: 30.5 });
+    expect(refusals(act(sim, 0, { type: 'deco_store', housing: HOUSE, prop: id }))).toEqual([]);
+    expect(refusals(act(sim, 0, take(29.5, 9.5)))).toEqual([]);
+    expect(refusals(act(sim, 0, drop))).toEqual([]);
+    expect(placeOf(sim).placed).toHaveLength(PLACED_MAX);
+  });
+});
+
+describe('révision refusée chez l’invité', () => {
+  it('se dit dans la console avec le champ fautif, une seule fois par champ', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const assembler = createKeyedAssembler(
+      v.strictObject({ items: v.record(v.string(), v.number()) }),
+    );
+    for (let rev = 0; rev < 3; rev++) {
+      const head = { target: 'lieu', rev, baseRev: rev - 1, tick: rev };
+      for (const part of keyedParts(null, { items: { abc: 'x' } }, head, 10_000).parts)
+        expect(assembler.receive(part)).toBeNull();
+    }
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(String(spy.mock.calls[0]?.[0])).toMatch(/items\.abc.*Invalid type/s);
+    spy.mockRestore();
+  });
+});

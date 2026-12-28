@@ -9,7 +9,7 @@ import type { HousingDef, RoomDef } from '../../donnees/schemas/logement';
 import { initialBrickStates } from '../../etat/briques';
 import type { PlayerState } from '../../etat/joueur';
 import type { HousingState } from '../../etat/logement';
-import type { PlaceState } from '../../etat/lieu';
+import { PLACED_MAX, type PlaceState } from '../../etat/lieu';
 import { postureOf } from '../briques/postures';
 import { SIM_HZ } from '../noyau/constantes';
 import type { Intent } from '../noyau/entrees';
@@ -457,6 +457,14 @@ function placedProp(ctx: Ctx, id: string): PlaceState['placed'][number] | null {
   return ctx.pstate.placed.find((p) => p.id === id) ?? null;
 }
 
+/** Lieu plein, en comptant les meubles sortis de l'inventaire et encore en main. */
+function houseFull(ctx: Ctx): boolean {
+  let count = ctx.pstate.placed.length;
+  for (const housing of Object.values(ctx.pstate.housing ?? {}))
+    count += housing.held.filter((held) => held !== null && held.prop === null).length;
+  return count >= PLACED_MAX;
+}
+
 function release(sim: SimContext, player: PlayerIndex, ctx: Ctx): void {
   const held = ctx.state.held[player];
   if (held === null) return;
@@ -560,6 +568,10 @@ function decoIntent(sim: SimContext, player: PlayerIndex, ctx: Ctx, intent: Inte
         refuse(sim, player, 'deco-not-in-stock');
         return;
       }
+      if (houseFull(ctx)) {
+        refuse(sim, player, 'deco-house-full');
+        return;
+      }
       // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- inventaire indexé par type: un type épuisé disparaît
       if (count === 1) delete ctx.state.stock[intent.prop];
       else ctx.state.stock[intent.prop] = count - 1;
@@ -612,9 +624,18 @@ function decoIntent(sim: SimContext, player: PlayerIndex, ctx: Ctx, intent: Inte
       }
       const exclude = new Set<string>();
       const existing = held.prop === null ? null : placedProp(ctx, held.prop);
+      if (existing === null && ctx.pstate.placed.length >= PLACED_MAX) {
+        refuse(sim, player, 'deco-house-full');
+        return;
+      }
       if (existing !== null) {
         exclude.add(existing.id);
         for (const top of propsOnTop(sim.content, ctx.pstate, existing)) exclude.add(top.id);
+        // Quelqu'un a pu s'y installer depuis la prise: le meuble ne part pas sous lui.
+        if ([...exclude].some((id) => inUse(ctx, id))) {
+          refuse(sim, player, 'deco-in-use', existing.id);
+          return;
+        }
       }
       const query = {
         content: sim.content,
