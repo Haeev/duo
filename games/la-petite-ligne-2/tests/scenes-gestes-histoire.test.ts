@@ -231,6 +231,45 @@ describe('touche d’action pendant un geste de scène', () => {
     }
   });
 
+  it('un appui demandé: neuf à l’arrivée, et jamais perdu s’il est bref (AU05, AV02)', () => {
+    const id = 'la-repetition-de-la-fanfare';
+    const sim = begin(id, 'gr5');
+    playThrough(sim, id, {
+      until: (scenes[id]?.beats ?? []).findIndex((b) => b.do === 'await'),
+    });
+    const state = { down: true, pressed: false, time: 0 };
+    const controls = createControls({
+      input: {
+        isDown: (action: GameAction) => action === 'act' && state.down,
+        wasPressed: (action: GameAction) => {
+          const was = action === 'act' && state.pressed;
+          if (was) state.pressed = false;
+          return was;
+        },
+        pointer: { right: false, movementX: 0, wheel: 0 },
+      } as never,
+      view: {
+        content,
+        world: () => sim.world,
+        localIndex: () => 0,
+        send: () => undefined,
+      } as unknown as GameView,
+      now: () => state.time,
+    });
+    // Touche tenue de loin jusque dans le rayon.
+    both(sim, 'pl');
+    expect(controls.step().act).toBe(true);
+    both(sim, 'gr5');
+    for (let i = 0; i < 5; i++) expect(controls.step().act, 'tenue depuis plus loin').toBe(false);
+    state.down = false;
+    state.time = 1000;
+    expect(controls.step().act).toBe(false);
+    // Enfoncée et relâchée entre deux pas.
+    state.pressed = true;
+    expect(controls.step().act, 'appui bref').toBe(true);
+    expect(controls.step().act).toBe(false);
+  });
+
   it('reste la touche de tous les jours loin du rendez-vous, et hors d’un geste', () => {
     const sim = begin('la-trappe', 'hd');
     expect(press(sim, 0)).toEqual(['act']);

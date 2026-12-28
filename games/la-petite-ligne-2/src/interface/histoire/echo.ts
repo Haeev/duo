@@ -3,7 +3,7 @@ import type { RowState, SceneRowModel } from './modele';
 import { HISTOIRE_SETTINGS } from './reglages';
 
 /** Hors du rendez-vous, l'hôte ne compte pas le geste: la touche n'y répond pas non plus. */
-function answers(row: SceneRowModel): boolean {
+export function answers(row: SceneRowModel): boolean {
   const target = row.gesture?.target ?? null;
   return row.who === 'me' && (target === null || target.distance <= target.radius);
 }

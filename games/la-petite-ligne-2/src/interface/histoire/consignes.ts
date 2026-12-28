@@ -14,7 +14,7 @@ import { el, setAttr, setText, toggle } from '../dom';
 import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
-import { shownProgress, shownState } from './echo';
+import { answers, shownProgress, shownState } from './echo';
 import { missedText } from './manquee';
 import { HISTOIRE_SETTINGS } from './reglages';
 import { HISTOIRE_TEXTS } from './textes';
@@ -95,6 +95,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   let beatKey = '';
   /** Touche d'action tenue ici depuis cet instant (`performance.now`), `null`: relâchée. */
   let heldAt: number | null = null;
+  /** Le joueur était à son rendez-vous à l'image précédente. */
+  let wasThere = false;
   let latest: { world: ReadonlyWorld; me: PlayerIndex; now: number } | null = null;
   let model: SceneCardModel | null = null;
   let frozen: SceneCardModel | null = null;
@@ -313,11 +315,15 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
           beatKey = key;
           doneBy.clear();
           messageUntil = 0;
-          // Touche déjà tenue quand le geste s'ouvre: le maintien commence maintenant, comme chez
-          // l'hôte; un appui, lui, est à refaire.
-          const mine = model.rows.find((r) => r.who === 'me')?.gesture;
-          if (heldAt !== null) heldAt = mine?.type === 'hold' ? performance.now() : null;
+          wasThere = false;
         }
+        // Touche déjà tenue quand le geste s'ouvre, ou à l'arrivée au rendez-vous: le maintien
+        // commence maintenant, comme chez l'hôte; un appui, lui, est à refaire.
+        const mine = model.rows.find((r) => r.who === 'me' && r.gesture !== null);
+        const there = mine !== undefined && answers(mine);
+        if (there && !wasThere && heldAt !== null)
+          heldAt = mine.gesture?.type === 'hold' ? performance.now() : null;
+        wasThere = there;
         frozen = model;
       }
       if (next !== signature || !visible) {

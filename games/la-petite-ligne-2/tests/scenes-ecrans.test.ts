@@ -225,4 +225,27 @@ describe('consignes des scènes', () => {
       cards.dispose();
     }
   });
+
+  it('arriver au rendez-vous Espace déjà tenu: la jauge part de zéro (AU04)', async () => {
+    const sim = quietAubrune(content, 700);
+    both(sim, 'n2');
+    queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
+    playThrough(sim, 'la-draisine', { until: 4 });
+    both(sim, 'portail');
+    const cards = overlay(here);
+    const shown = (): number => {
+      cards.frame(sim.world, 0, 0);
+      const gauge = page.body.querySelector('.scene-row--me .gauge');
+      return Number(gauge?.getAttribute('aria-valuenow'));
+    };
+    shown();
+    page.key('keydown', 'Space');
+    expect(shown()).toBe(0);
+    await new Promise((done) => setTimeout(done, 600));
+    both(sim, 'n2');
+    expect(shown()).toBeLessThan(10);
+    await new Promise((done) => setTimeout(done, 400));
+    expect(shown(), 'puis elle avance').toBeGreaterThan(10);
+    cards.dispose();
+  });
 });

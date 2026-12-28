@@ -85,6 +85,8 @@ export function createControls(options: ControlsOptions): Controls {
   // relâchée et que le délai en temps réel soit passé: un Espace tardif ne rouvre pas la conversation.
   let actLocked = false;
   let unlockAt = 0;
+  /** L'appui que la scène demandait au pas précédent (scène et temps), `null`: aucun. */
+  let pressAsked: string | null = null;
 
   return {
     step() {
@@ -133,6 +135,11 @@ export function createControls(options: ControlsOptions): Controls {
         captured || world === null || local === null
           ? null
           : gestureAsked({ world, content: view.content }, local);
+      const run = world?.common.story?.scene ?? null;
+      const press = asked === 'press' && run !== null ? `${run.id}:${String(run.beat)}` : null;
+      // On arrive au rendez-vous touche déjà tenue: cet appui-là n'était pas pour la scène.
+      if (press !== null && press !== pressAsked && input.isDown('act') && !act) actLocked = true;
+      pressAsked = press;
       if (asked === 'hold' || (asked === 'press' && act)) actLocked = false;
       if (actLocked) {
         if (!input.isDown('act') && now() >= unlockAt) actLocked = false;
@@ -176,7 +183,8 @@ export function createControls(options: ControlsOptions): Controls {
         moveX: captured ? 0 : move.moveX,
         moveY: captured ? 0 : move.moveY,
         run: !captured && input.isDown('run'),
-        act: !captured && !actLocked && input.isDown('act'),
+        // Un appui bref, relâché avant ce pas, compte pour le geste demandé: il dure un pas.
+        act: !captured && !actLocked && (input.isDown('act') || (asked !== null && act)),
       };
     },
   };
