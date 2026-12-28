@@ -122,6 +122,24 @@ describe('C59: manger le ventre plein ne détruit plus le plat', () => {
       expect(eatPrompt(content, sim.world, 0, 'Espace')).toBeNull();
     });
 
+  it('ventre et souffle pleins, un renfort déjà actif ne se remange pas avant la moitié', () => {
+    for (const item of ['omelette', 'soupe-de-legumes', 'tarte-aux-pommes']) {
+      const sim = holding(item, 100, 3);
+      const me = sim.world.players[0];
+      me.stamina = 1;
+      const eats = (): boolean => act(sim, 0, { type: 'act' }).some((e) => e.type === 'ate');
+      expect(eats(), item).toBe(true);
+      me.stamina = 2;
+      expect(eatPrompt(content, sim.world, 0, 'Espace'), item).toBeNull();
+      expect(eats(), item).toBe(false);
+      expect(me.toolbar[0]?.count, item).toBe(2);
+      // Le renfort touche à sa fin: un plat de plus sert de nouveau.
+      for (const boost of [me.staminaMods.capacity, me.staminaMods.recovery])
+        if (boost !== null) boost.until = sim.world.tick + 30;
+      expect(eats(), item).toBe(true);
+    }
+  });
+
   it('un plat qui rend du souffle se mange encore, tant qu’il en manque', () => {
     const sim = holding('pain', 100);
     sim.world.players[0].stamina = 1;

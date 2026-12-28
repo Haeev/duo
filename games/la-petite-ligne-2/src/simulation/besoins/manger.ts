@@ -7,7 +7,9 @@
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { Look } from '../briques/types';
 import { postureOf } from '../briques/postures';
+import { SIM_HZ } from '../noyau/constantes';
 import type { SimContext } from '../noyau/systemes';
+import { RULES } from '../regles/reglages';
 import type { SlotRef } from '../sac/cases';
 import { stackAt, takeOne } from '../sac/inventaire';
 import { postOf } from '../service/lecture';
@@ -15,12 +17,16 @@ import { riddenBy } from '../vehicules/places';
 import { applyFoodStamina, staminaCapacity } from './endurance';
 import { relieveNeed } from './soins';
 
-export const EATING = {
-  /** À partir de cette faim, le ventre est plein: un plat de plus ne ferait que disparaître. */
-  fullFrom: 95,
-  /** Souffle manquant à partir duquel un plat qui en rend sert encore (part de la jauge). */
-  staminaGap: 0.05,
-} as const;
+/** Ce renfort apporterait quelque chose: aucun d'actif, plus fort, ou l'actif touche à sa fin. */
+function boostHelps(
+  active: { readonly strength: number; readonly until: number } | null,
+  offered: { readonly strength: number; readonly seconds: number },
+  tick: number,
+): boolean {
+  if (active === null || tick >= active.until || offered.strength > active.strength) return true;
+  const left = (active.until - tick) / SIM_HZ;
+  return left <= offered.seconds * RULES.needs.eating.renewBelow;
+}
 
 /** Pourquoi ce joueur ne peut pas manger cet objet maintenant (clé de texte), `null`: il peut. */
 export function eatRefusal(
@@ -31,11 +37,31 @@ export function eatRefusal(
   const food = item === null ? null : (look.content.items[item]?.food ?? null);
   if (food === null) return 'not-edible';
   const state = look.world.players[player];
-  if (food.hunger > 0 && state.needs.hunger < EATING.fullFrom) return null;
+  const { fullFrom, staminaGap } = RULES.needs.eating;
+  const { tick } = look.world;
+  const mods = state.staminaMods;
+  if (food.hunger > 0 && state.needs.hunger < fullFrom) return null;
   const { capacity, recovery, refill } = food.stamina ?? {};
-  if (capacity !== undefined || recovery !== undefined) return null;
-  const missing = staminaCapacity(state.staminaMods, look.world.tick) - state.stamina;
-  return refill !== undefined && missing > EATING.staminaGap ? null : 'not-hungry';
+  if (
+    capacity !== undefined &&
+    boostHelps(
+      mods.capacity && { strength: mods.capacity.extra, until: mods.capacity.until },
+      { strength: capacity.extra, seconds: capacity.seconds },
+      tick,
+    )
+  )
+    return null;
+  if (
+    recovery !== undefined &&
+    boostHelps(
+      mods.recovery && { strength: mods.recovery.factor, until: mods.recovery.until },
+      { strength: recovery.factor, seconds: recovery.seconds },
+      tick,
+    )
+  )
+    return null;
+  const missing = staminaCapacity(mods, tick) - state.stamina;
+  return refill !== undefined && missing > staminaGap ? null : 'not-hungry';
 }
 
 /** Une scène demande un geste ou se raconte: la touche d'action est à elle. */
