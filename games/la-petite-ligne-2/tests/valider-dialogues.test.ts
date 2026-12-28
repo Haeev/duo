@@ -27,6 +27,13 @@ describe('contrôle des dialogues au chargement', () => {
       expect(why, id).toMatch(/^(C\d\d, .*\(lot [A-Z]\)|voulu: |admis: |lieu d’essai)/);
   });
 
+  it('une exception qui ne sert plus se retire de la liste', () => {
+    const used = new Set<string>();
+    for (const place of Object.values(contentWith(() => undefined).places))
+      checkDialogues(place, [], used);
+    expect([...used].sort()).toEqual(Object.keys(DIALOGUE_EXCEPTIONS).sort());
+  });
+
   it('refuse un don qui se répète', () => {
     expect(
       problems((d) => {
@@ -55,7 +62,6 @@ describe('contrôle des dialogues au chargement', () => {
   it('refuse une réplique d’attente qui cache une étape d’une autre suite', () => {
     const said = problems((d) => {
       d('colette-repas-attente').priority = 60;
-      d('colette-repas-attente').when.pop();
     });
     expect(said).toContain('colette-repas-attente (reponse-masquee)');
     expect(said).toContain('colette-baronne');

@@ -12,8 +12,10 @@ import { givesSomething, guardsAgainst } from '../dialogues/dons-uniques';
 import { prerequisites } from './moteur';
 
 /**
- * Exceptions: `<règle>:<dialogue>`, et pourquoi. Les défauts en attente d'un autre chantier (« lot »)
- * se retirent dès que leur donnée est corrigée; les autres sont voulues.
+ * Exceptions: `<règle>:<dialogue>` (`>` et la réplique cachée pour `reponse-masquee`), et pourquoi.
+ * Les défauts en attente d'un autre chantier (« lot ») se retirent dès que leur donnée est corrigée;
+ * les autres sont voulues. Une exception qui ne sert plus fait échouer
+ * `tests/valider-dialogues.test.ts`.
  */
 export const DIALOGUE_EXCEPTIONS: Readonly<Record<string, string>> = {
   'fin-injouable:honorine-premier-passage': 'C01, fête des barrières fleuries (lot C)',
@@ -23,9 +25,11 @@ export const DIALOGUE_EXCEPTIONS: Readonly<Record<string, string>> = {
   'don-repetable:controleur-chariot':
     'voulu: le seul repas du prologue, sans limite pour que l’étape « manger » ne se bloque jamais',
   'don-repetable:potager': 'lieu d’essai (essai-halte), hors du jeu',
-  'reponse-masquee:marthe-oeuf':
-    'admis: un œuf à cuire, à l’acte 2; la Nuit des lumignons n’arrive qu’au jour 27',
+  'reponse-masquee:marthe-oeuf>marthe-pour-qui':
+    'admis: la Nuit des lumignons attend la fin de l’acte 3, l’œuf est à l’acte 2',
 };
+
+type Report = (rule: string, dialogue: DialogueDef, text: string, hidden?: string) => void;
 
 interface Block {
   readonly effects: readonly Effect[];
@@ -123,11 +127,7 @@ function openedBy(when: readonly Condition[], facts: ReadonlyMap<string, StepRef
   return refs;
 }
 
-function checkGifts(
-  dialogue: DialogueDef,
-  opened: readonly StepRef[],
-  report: (rule: string, dialogue: DialogueDef, text: string) => void,
-): void {
+function checkGifts(dialogue: DialogueDef, opened: readonly StepRef[], report: Report): void {
   if (dialogue.once !== null) return;
   const gifts = blocksOf(dialogue).filter((b) => givesSomething(b.effects));
   if (gifts.length === 0) return;
@@ -160,12 +160,7 @@ function checkGifts(
 }
 
 /** Une étape attend un nœud que le dialogue, une fois son choix fait, ne peut plus rejouer. */
-function checkAwaitedNode(
-  dialogue: DialogueDef,
-  ref: StepRef,
-  node: string,
-  report: (rule: string, dialogue: DialogueDef, text: string) => void,
-): void {
+function checkAwaitedNode(dialogue: DialogueDef, ref: StepRef, node: string, report: Report): void {
   if (dialogue.once !== null) return;
   const lost = blocksOf(dialogue).some(
     (b) =>
@@ -225,7 +220,7 @@ function checkMasking(
   place: PlaceContent,
   facts: ReadonlyMap<string, StepRef>,
   awaited: readonly { readonly dialogue: DialogueDef; readonly ref: StepRef }[],
-  report: (rule: string, dialogue: DialogueDef, text: string) => void,
+  report: Report,
 ): void {
   const before = stepsBefore(place);
   const follows = (a: StepRef, b: StepRef): boolean =>
@@ -233,8 +228,9 @@ function checkMasking(
   place.dialogues.forEach((dialogue, order) => {
     if (dialogue.once !== null) return;
     const opened = openedBy(dialogue.when, facts);
-    // Ouvert par la seule étape: il se répète tant qu'elle dure (un objet en poche le limiterait).
-    if (opened.length === 0 || opened.length !== dialogue.when.length) return;
+    // Un fait écrit dure: seul ce qui se consomme ou redevient faux (un objet en poche, une heure, un
+    // `not`) empêche la réplique de se répéter tant que l'étape reste ouverte.
+    if (opened.length === 0 || dialogue.when.some((c) => c.type !== 'remembered')) return;
     const waiting = opened.filter(
       (ref) =>
         ref.step.done.some((c) => c.type === 'deliver') &&
@@ -256,16 +252,22 @@ function checkMasking(
           'reponse-masquee',
           dialogue,
           `se répète tant que l'étape ${met.step.id} dure et cache « ${hidden.id} », attendu par ${ref.quest}/${ref.step.id}`,
+          hidden.id,
         );
     }
   });
 }
 
-/** Les problèmes d'un lieu, hors défauts connus. */
-export function checkDialogues(place: PlaceContent, problems: string[]): void {
-  const report = (rule: string, dialogue: DialogueDef, text: string): void => {
-    if (Object.hasOwn(DIALOGUE_EXCEPTIONS, `${rule}:${dialogue.id}`)) return;
-    problems.push(`lieu ${place.def.id}, dialogue ${dialogue.id} (${rule}): ${text}`);
+/** Les problèmes d'un lieu, hors exceptions; `used` reçoit les exceptions qui ont servi. */
+export function checkDialogues(
+  place: PlaceContent,
+  problems: string[],
+  used = new Set<string>(),
+): void {
+  const report: Report = (rule, dialogue, text, hidden) => {
+    const key = `${rule}:${dialogue.id}${hidden === undefined ? '' : `>${hidden}`}`;
+    if (Object.hasOwn(DIALOGUE_EXCEPTIONS, key)) used.add(key);
+    else problems.push(`lieu ${place.def.id}, dialogue ${dialogue.id} (${rule}): ${text}`);
   };
   const facts = openingFacts(place);
   for (const dialogue of place.dialogues)
