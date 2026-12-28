@@ -18,6 +18,7 @@ import {
   type DecorManifest,
   type DecorMaterial,
   decorFiles,
+  firstPiece,
   jitterOf,
   shownModel,
 } from './decors-manifeste';
@@ -232,25 +233,23 @@ export class DecorModels implements ModelSource {
     /** Autre chargement à attendre avec les décors (bâtiments des lieux). */
     also: Promise<void> = Promise.resolve(),
   ) {
-    // Les fichiers se chargent ensemble mais se rangent dans l'ordre du manifeste: le numéro de
-    // pièce d'un modèle (contour, teinte d'un buisson) est son rang, le même à chaque lancement et
-    // chez les deux joueurs, quel que soit le fichier arrivé le premier.
-    let turn = Promise.resolve();
-    for (const file of decorFiles(manifest)) {
-      // Un fichier manquant ou abîmé: ses modèles restent en formes provisoires, la partie continue.
-      const loading = load(file).catch(() => null);
-      turn = turn
-        .then(async () => {
-          const gltf = await loading;
-          if (gltf !== null) this.store(gltf);
-        })
-        .catch(() => undefined);
-    }
-    this.ready = turn.then(() => also);
+    this.ready = Promise.all(
+      decorFiles(manifest).map(async (file) => {
+        this.store(file, await load(file));
+      }),
+    )
+      .then(
+        () => undefined,
+        // Un fichier manquant ou abîmé: ses modèles restent en formes provisoires, la partie continue.
+        () => undefined,
+      )
+      .then(() => also);
   }
 
-  private store(gltf: GLTF): void {
+  /** Range les modèles d'un fichier; leur numéro de pièce ne dépend ni de son arrivée ni des autres. */
+  private store(file: string, gltf: GLTF): void {
     const { manifest } = this;
+    let piece = firstPiece(file);
     floatAttributes(gltf.scene);
     for (const node of gltf.scene.children) {
       const sheet = manifest.models[node.name];
@@ -261,7 +260,7 @@ export class DecorModels implements ModelSource {
           ? null
           : mergeNamed(
               node,
-              this.prototypes.size,
+              piece++,
               manifest.materials,
               parts.map(([name]) => name),
               parts.filter(([, part]) => part.uv === true).map(([name]) => name),

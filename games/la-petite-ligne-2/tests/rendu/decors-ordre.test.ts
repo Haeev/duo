@@ -60,11 +60,13 @@ describe('numéro de pièce des décors', () => {
     expect(await pieces([...files].reverse())).toEqual(first);
   });
 
-  it('un fichier abîmé ne prive pas de ceux d’après', async () => {
+  it('ne change pas quand un autre fichier gagne ou perd des décors', async () => {
     const files = decorFiles(manifest);
-    const after = manifest.models;
-    const kept = await pieces(files, files[0]);
-    for (const name of kept.keys()) expect(after[name]?.file).not.toBe(files[0]);
-    expect(kept.size).toBeGreaterThan(0);
+    const all = await pieces(files);
+    // Un fichier abîmé ne livre rien: les modèles des autres gardent leur numéro.
+    const fewer = await pieces(files, files[0]);
+    expect(fewer.size).toBeGreaterThan(0);
+    expect(fewer.size).toBeLessThan(all.size);
+    for (const [name, piece] of fewer) expect(piece, name).toBe(all.get(name));
   });
 });
