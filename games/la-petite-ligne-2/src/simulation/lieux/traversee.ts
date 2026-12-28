@@ -63,8 +63,51 @@ function sidesOf(place: PlaceContent): readonly DoorSide[] {
 }
 
 /**
+ * Longueur à pied entre deux points d'un même endroit: à vol d'oiseau dans une pièce, par le graphe
+ * des chemins au dehors (deux bouches d'un tunnel sont proches sous la colline, loin par-dessus).
+ */
+function walkLength(place: PlaceContent, ax: number, ay: number, bx: number, by: number): number {
+  const straight = Math.hypot(bx - ax, by - ay);
+  const graph = place.map.graph;
+  if (graph === undefined || areaAt(place, ax, ay) !== OUTSIDE) return straight;
+  const nodes = Object.entries(graph.nodes).filter(([, n]) => areaAt(place, n.x, n.y) === OUTSIDE);
+  const near = (x: number, y: number): string | undefined =>
+    nodes.reduce<{ id?: string; d: number }>(
+      (best, [id, n]) => {
+        const d = Math.hypot(n.x - x, n.y - y);
+        return d < best.d ? { id, d } : best;
+      },
+      { d: Number.POSITIVE_INFINITY },
+    ).id;
+  const from = near(ax, ay);
+  const to = near(bx, by);
+  if (from === undefined || to === undefined || from === to) return straight;
+  const at = new Map(nodes);
+  const cost = new Map([[from, 0]]);
+  const done = new Set<string>();
+  for (;;) {
+    let here: string | undefined;
+    for (const [id, c] of cost)
+      if (!done.has(id) && (here === undefined || c < (cost.get(here) ?? 0))) here = id;
+    if (here === undefined) return Number.POSITIVE_INFINITY;
+    const total = cost.get(here) ?? 0;
+    if (here === to) return total;
+    done.add(here);
+    const n = at.get(here);
+    for (const e of graph.edges) {
+      const next = e.a === here ? e.b : e.b === here ? e.a : undefined;
+      const m = next === undefined ? undefined : at.get(next);
+      if (next === undefined || n === undefined || m === undefined) continue;
+      const c = total + Math.hypot(m.x - n.x, m.y - n.y);
+      if (c < (cost.get(next) ?? Number.POSITIVE_INFINITY)) cost.set(next, c);
+    }
+  }
+}
+
+/**
  * Les portes à franchir de (fx, fy) à (tx, ty), dans l'ordre: aucune dans la même pièce, `null`
- * si rien ne relie les deux. Le moins de portes possible; à égalité, l'ordre des identifiants.
+ * si rien ne relie les deux. Le moins de portes possible; à égalité, l'ordre des identifiants, et, pour
+ * sortir d'une pièce, le trajet le plus court à pied.
  * `shut`: portes qu'on ne prend pas (fermées pour cet habitant, `lieux/chemins.ts`).
  */
 export function doorChain(
@@ -88,7 +131,23 @@ export function doorChain(
     for (const side of all) {
       if (side.area !== area || shut.has(side.id)) continue;
       const other = byId.get(side.to);
-      if (other === undefined || other.area === from || via.has(other.area)) continue;
+      if (other === undefined || other.area === from) continue;
+      const known = via.get(other.area);
+      if (known !== undefined) {
+        // Une pièce à deux sorties: on garde la plus proche du but. En entrant, l'ordre des portes
+        // reste: d'ici on ne sait pas laquelle est verrouillée (`shut` le dit à qui le sait).
+        if (known.before !== area || area === OUTSIDE) continue;
+        const entry = via.get(area)?.hop;
+        const [ex, ey] = entry === undefined ? [fx, fy] : [entry.toX, entry.toY];
+        const length = (x0: number, y0: number, x1: number, y1: number): number =>
+          walkLength(place, ex, ey, x0, y0) +
+          (other.area === goal ? walkLength(place, x1, y1, tx, ty) : 0);
+        const { hop } = known;
+        if (
+          length(hop.fromX, hop.fromY, hop.toX, hop.toY) <= length(side.x, side.y, other.x, other.y)
+        )
+          continue;
+      }
       via.set(other.area, {
         hop: {
           door: side.id,
@@ -100,7 +159,7 @@ export function doorChain(
         },
         before: area,
       });
-      queue.push(other.area);
+      if (known === undefined) queue.push(other.area);
     }
   }
   const chain: DoorHop[] = [];
