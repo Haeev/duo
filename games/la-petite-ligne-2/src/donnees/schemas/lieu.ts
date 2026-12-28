@@ -32,7 +32,7 @@ import {
 import { ConditionSchema } from './regles';
 
 /** Côté maximal d'une carte, en cases de 1 m (ADR 0022; 128 avant les grands lieux). */
-export const MAP_MAX_SIDE = 512;
+export const MAP_MAX_SIDE = 576;
 /** Côté d'une tuile de rendu, en m (ADR 0022): le rendu ne garde que les tuiles proches du joueur local. */
 export const TILE_SIZE = 32;
 /** Côté maximal d'un intérieur, en cases (ADR 0022). */
