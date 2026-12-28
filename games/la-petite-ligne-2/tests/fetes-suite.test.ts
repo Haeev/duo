@@ -78,14 +78,49 @@ describe('C01: fermer la conversation juste après le vote à deux', () => {
     expect(sim.world.progress.memory['cuisine.recette.omelette-aux-herbes']).toBeDefined();
   });
 
-  it('une partie de la 0.24.0 restée bloquée après le vote repart d’elle-même', () => {
-    const [quest, day, scene, , option, step] = FEASTS[0];
-    const sim = opened(quest, day, scene);
-    remember(contextOf(sim), 'decisions.premier-passage', option, 'duo');
-    expect(passed(sim, quest)).not.toContain(step);
-    dayAt(sim, day + 1, 660);
-    expect(passed(sim, quest)).toContain(step);
-  });
+  // L'état d'une vraie partie bloquée: activité faite, deux voix pareilles, clôture déjà jouée.
+  const STUCK = [
+    ['bouquet', 'premier-passage', 'aubrune.barrieres.premier', 'la-barriere-se-leve'],
+    ['coquilles', 'lumignon-des-gardes', 'aubrune.lumignons.pour', 'le-lumignon-de-la-barriere'],
+    ['marmite', 'louche-des-gardes', 'aubrune.concours.laureate', 'tous-premiers'],
+    ['pommes', 'devise-de-la-halte', 'aubrune.halte.devise', 'la-lanterne-et-la-cloche'],
+  ] as const;
+  for (const [i, [quest, day, scene, , option, step]] of FEASTS.entries())
+    it(`${quest}: une partie de la 0.24.0 bloquée après le vote va au bout, récompenses comprises`, () => {
+      const stuck = STUCK[i];
+      if (stuck === undefined) throw new Error(quest);
+      const [activity, decision, fact, closing] = stuck;
+      const sim = opened(quest, day, scene);
+      const state = sim.world.progress.quests[quest];
+      state?.passed?.push(activity);
+      const ctx = contextOf(sim);
+      for (const p of [0, 1] as const)
+        remember(ctx, `decisions.${decision}.j${String(p)}`, option, p);
+      remember(ctx, `decisions.${decision}`, option, 'duo');
+      remember(ctx, fact, option, 'duo');
+      remember(ctx, `scenes.aubrune.${closing}`, day, 'duo');
+      expect(passed(sim, quest)).not.toContain(step);
+      const money =
+        sim.world.players[0].money + sim.world.players[1].money + sim.world.common.chest;
+      dayAt(sim, day + 1, 660);
+      expect(sim.world.progress.quests[quest]?.done).toBe(true);
+      const has = (item: string): boolean =>
+        sim.world.players.every((p) =>
+          [...p.toolbar, ...(p.bag?.slots ?? [])].some((s) => s?.item === item),
+        );
+      const memory = sim.world.progress.memory;
+      if (i === 0) {
+        expect(memory['cuisine.recette.omelette-aux-herbes']).toBeDefined();
+        expect(has('omelette')).toBe(true);
+      } else if (i === 1)
+        expect(Object.keys(memory).some((k) => k.endsWith('.lanterne'))).toBe(true);
+      else if (i === 2) {
+        const after =
+          sim.world.players[0].money + sim.world.players[1].money + sim.world.common.chest;
+        expect(after - money).toBeGreaterThanOrEqual(1000);
+        expect(has('soupe-aux-herbes')).toBe(true);
+      } else expect(has('tourte-du-quai')).toBe(true);
+    });
 
   it('aucune étape de fête n’attend un dialogue que sa propre décision rend injouable', () => {
     for (const line of Object.values(placeOf(content).quests))

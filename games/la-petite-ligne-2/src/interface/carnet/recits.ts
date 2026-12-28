@@ -24,7 +24,7 @@ const T = TEXTS.told;
 export interface StoryReader {
   /** La page de relecture est ouverte (elle remplace alors les deux pages de l'onglet). */
   isOpen(): boolean;
-  /** Combien de récits cette suite a déjà, et combien ce joueur n'a pas entendus. */
+  /** Combien de récits cette suite a déjà, et combien ce joueur n'a ni entendus ni relus. */
   counts(world: ReadonlyWorld, local: PlayerIndex, quest: string): { all: number; missed: number };
   open(world: ReadonlyWorld, local: PlayerIndex, quest: string): void;
   close(): void;
@@ -38,6 +38,14 @@ export interface StoryReader {
 export function createStoryReader(deps: TabDeps, content: Content): StoryReader {
   let quest: string | null = null;
   let index = 0;
+  /**
+   * Récits déjà ouverts ici, le temps de la séance: rien dans l'état partagé, et le stockage du
+   * navigateur ne survit pas à la partie (Duo l'efface).
+   */
+  const read = new Set<string>();
+  const keyOf = (s: ToldStory): string => `${s.place}/${s.kind}/${s.id}`;
+  const unread = (s: ToldStory, local: PlayerIndex): boolean =>
+    missedBy(s, local) && !read.has(keyOf(s));
 
   const list = (world: ReadonlyWorld): readonly ToldStory[] =>
     quest === null ? [] : toldStories(world, content, quest);
@@ -89,14 +97,14 @@ export function createStoryReader(deps: TabDeps, content: Content): StoryReader 
     isOpen: () => quest !== null,
     counts(world, local, id) {
       const all = toldStories(world, content, id);
-      return { all: all.length, missed: all.filter((s) => missedBy(s, local)).length };
+      return { all: all.length, missed: all.filter((s) => unread(s, local)).length };
     },
     open(world, local, id) {
       const all = toldStories(world, content, id);
       if (all.length === 0) return;
       quest = id;
-      // D'abord ce qu'on a manqué, sinon le dernier récit.
-      const missed = all.findIndex((s) => missedBy(s, local));
+      // D'abord ce qu'on a manqué et pas encore relu, sinon le dernier récit.
+      const missed = all.findIndex((s) => unread(s, local));
       index = missed >= 0 ? missed : all.length - 1;
       deps.invalidate();
     },
@@ -106,8 +114,10 @@ export function createStoryReader(deps: TabDeps, content: Content): StoryReader 
     render(world, local, title) {
       const all = list(world);
       index = Math.max(0, Math.min(all.length - 1, index));
+      const story = all[index];
+      if (story !== undefined) read.add(keyOf(story));
       const rows = all.map((story, i) => {
-        const missed = missedBy(story, local);
+        const missed = unread(story, local);
         const row = el(
           'button',
           {
@@ -129,7 +139,6 @@ export function createStoryReader(deps: TabDeps, content: Content): StoryReader 
         });
         return row;
       });
-      const story = all[index];
       const step =
         story === undefined || quest === null
           ? null

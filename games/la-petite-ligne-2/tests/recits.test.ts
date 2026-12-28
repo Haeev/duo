@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createNotebook } from '../src/interface/carnet';
 import { azertyLabel } from '../src/interface/index';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
-import { startTalk } from '../src/simulation/dialogues/conversation';
+import type { DialogueDef } from '../src/donnees/schemas/dialogue';
+import { heardKey, onceKey, startTalk } from '../src/simulation/dialogues/conversation';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { missedBy, toldLines, toldStories, type ToldLine } from '../src/simulation/quetes/recits';
 import { remember } from '../src/simulation/regles/memoire';
@@ -14,6 +15,10 @@ import { act, contextOf, wait } from './aides-l3';
 
 const content = aubruneContent();
 const DASHES = new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`);
+
+function onceOrHeard(d: DialogueDef): string {
+  return d.once === null ? heardKey(AUBRUNE, d, 0) : onceKey(AUBRUNE, d, 0);
+}
 
 /** Tous les textes d'un récit, questions au choix comprises. */
 function texts(lines: readonly ToldLine[]): string[] {
@@ -90,7 +95,13 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     const sim = afterStory(content, []);
     for (const scene of Object.keys(placeOf(content).scenes))
       remember(contextOf(sim), `scenes.${AUBRUNE}.${scene}`, 1, 'duo');
+    // Tous les dialogues ont été entendus: ceux qu'aucune étape n'attend par `talked` (livraisons,
+    // votes des fêtes) n'entrent dans la liste qu'à ce prix.
+    for (const d of placeOf(content).dialogues)
+      remember(contextOf(sim), onceOrHeard(d), d.once === null ? 1 : true, 0);
+    remember(contextOf(sim), 'aubrune.maison-du-garde.cuisine', 'restored', 'duo');
     let scenes = 0;
+    const handed: string[] = [];
     for (const quest of Object.keys(placeOf(content).quests))
       for (const story of toldStories(sim.world, content, quest)) {
         const where = `${quest}/${story.id}`;
@@ -101,7 +112,37 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
           scenes += 1;
           continue;
         }
-        const node = placeOf(content).dialogues.find((d) => d.id === story.id)?.nodes.fin;
+        // Le même texte pour les deux, quoi que chacun ait en poche.
+        sim.world.players[1].toolbar.fill(null);
+        const empty = toldLines(sim.world, content, 1, story);
+        sim.world.players[1].toolbar[0] = { item: 'buche', count: 8 };
+        sim.world.players[1].toolbar[1] = { item: 'pierre', count: 8 };
+        expect(toldLines(sim.world, content, 1, story), where).toEqual(empty);
+        const nodes = placeOf(content).dialogues.find((d) => d.id === story.id)?.nodes ?? {};
+        const step = placeOf(content)
+          .quests[quest]?.chapters.flatMap((c) => c.steps)
+          .find((s) => s.id === story.step);
+        const delivery = Object.values(nodes).some(
+          (n) =>
+            n.kind === 'branch' &&
+            n.cases.some((c) =>
+              c.when.some(
+                (w) =>
+                  w.type === 'item_in_bag' &&
+                  step?.done.some((d) => d.type === 'deliver' && d.item === w.item),
+              ),
+            ),
+        );
+        // Une livraison se relit remise (`a1` et la suite), jamais comme la demande (`n1`).
+        if (delivery) {
+          handed.push(story.id);
+          for (const [id, n] of Object.entries(nodes)) {
+            if (n.kind !== 'line' || n.text.includes('[[')) continue;
+            if (/^a\d/.test(id)) expect(lines, `${where}#${id}`).toContain(n.text);
+            if (/^n\d/.test(id)) expect(lines, `${where}#${id}`).not.toContain(n.text);
+          }
+        }
+        const node = nodes.fin;
         if (node?.kind === 'line' && !node.text.includes('[['))
           expect(
             lines.filter((t) => t === node.text),
@@ -109,6 +150,69 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
           ).toHaveLength(1);
       }
     expect(scenes).toBeGreaterThan(30);
+    expect(handed.sort()).toEqual([
+      'achille-fosse',
+      'basile-coupe',
+      'basile-cuisine',
+      'colette-repas',
+      'mado-bras',
+      'mado-forge',
+      'marthe-oeuf',
+      'paulin-gue',
+    ]);
+  });
+
+  it('l’œuf remis à Marthe se relit avec son aveu, les poches vides, chez les deux', () => {
+    const sim = afterStory(content, []);
+    remember(contextOf(sim), 'entendu.aubrune.marthe-oeuf.j0', 1, 0);
+    const story = toldStories(sim.world, content, 'la-minute-d-ecart').find(
+      (s) => s.id === 'marthe-oeuf',
+    );
+    if (story === undefined) throw new Error('récit absent');
+    for (const reader of [0, 1] as const) {
+      const lines = texts(toldLines(sim.world, content, reader, story)).join(' ');
+      expect(lines).toContain('Ne le lui dis pas');
+      expect(lines).toContain('quarante ans');
+      expect(lines).not.toContain('Alors je sonne midi');
+    }
+  });
+
+  it('au retour d’une fête, le vote relu est celui de la première année', () => {
+    const sim = afterStory(content, []);
+    for (const [quest, dialogue] of [
+      ['la-fete-des-barrieres-fleuries', 'honorine-premier-passage'],
+      ['la-nuit-des-lumignons', 'marthe-pour-qui'],
+      ['le-concours-de-la-soupe', 'honorine-louche'],
+      ['la-veillee-d-hiver', 'firmin-devise'],
+    ] as const) {
+      const decision = placeOf(content)
+        .quests[quest]?.chapters.flatMap((c) => c.steps)
+        .find((s) => s.decision !== undefined)?.decision;
+      const taken = decision?.options[0];
+      if (decision === undefined || taken === undefined) throw new Error(quest);
+      remember(contextOf(sim), `entendu.aubrune.${dialogue}.j0`, 1, 0);
+      remember(contextOf(sim), `decisions.${decision.id}`, taken, 'duo');
+      const read = (): string[] => {
+        const story = toldStories(sim.world, content, quest).find((s) => s.id === dialogue);
+        if (story === undefined) throw new Error(dialogue);
+        return texts(toldLines(sim.world, content, 1, story));
+      };
+      const first = read();
+      const nodes = placeOf(content).dialogues.find((d) => d.id === dialogue)?.nodes ?? {};
+      // « Ta moitié m'a déjà dit son idée » se dit les deux années.
+      const common = nodes.autre?.kind === 'line' ? nodes.autre.text : '';
+      const again = Object.entries(nodes).flatMap(([id, n]) =>
+        id.startsWith('an-') && n.kind === 'line' && n.text !== common ? [n.text] : [],
+      );
+      expect(again.length).toBeGreaterThan(3);
+      expect(
+        first.filter((t) => again.includes(t)),
+        dialogue,
+      ).toEqual([]);
+      Reflect.deleteProperty(sim.world.progress.memory, `decisions.${decision.id}`);
+      remember(contextOf(sim), `decisions.${decision.id}.precedente`, taken, 'duo');
+      expect(read(), dialogue).toEqual(first);
+    }
   });
 
   it('une décision à deux se relit telle qu’elle a été prise', () => {
@@ -168,6 +272,8 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(shown()).not.toContain('Et il est parti derrière. À pied, sur la voie.');
     book.key('KeyA', false, 1200);
     expect(shown()).not.toContain('Déjà raconté');
+    // Relue, elle n'est plus comptée.
+    expect(shown()).not.toContain('sans toi');
     // A et E restent les touches d'onglet, même pendant la relecture.
     book.key('KeyD', false, 1300);
     book.key('KeyE', false, 1400);

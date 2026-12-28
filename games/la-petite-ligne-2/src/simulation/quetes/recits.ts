@@ -4,7 +4,8 @@
  * tout se déduit des étapes franchies, des faits « entendu » et des fiches, donc une partie d'avant
  * cette page s'y retrouve entière, chez l'hôte comme chez l'invité.
  *
- * Le chemin pris dans une conversation n'est pas retenu par le moteur. Une décision à deux et un
+ * Le chemin pris dans une conversation n'est pas retenu par le moteur. Un objet que l'étape a fait
+ * remettre l'a été: on relit la remise, jamais une variante qui dépendrait des poches de qui lit. Une décision à deux et un
  * choix qui a laissé un fait se relisent tels qu'ils ont été tranchés; les autres questions au
  * choix (deux façons de répondre qui se rejoignent) se montrent toutes, chacune avec sa réponse.
  */
@@ -29,6 +30,7 @@ export interface ToldStory {
   /** Identifiant du dialogue ou de la scène. */
   readonly id: string;
   readonly place: string;
+  readonly quest: string;
   /** Étape franchie à laquelle il tient. */
   readonly step: string;
   /** L'habitant de la conversation, ou le titre de la scène. */
@@ -128,7 +130,7 @@ export function toldStories(world: ReadonlyWorld, content: Content, quest: strin
   };
   for (const step of found.line.chapters.flatMap((c) => c.steps)) {
     if (!passed.includes(step.id)) continue;
-    const at = { place: found.place, step: step.id };
+    const at = { place: found.place, quest, step: step.id };
     for (const d of stepTalks(world, place, step))
       add({
         ...at,
@@ -174,7 +176,18 @@ export function toldLines(
     });
   }
   const dialogue = place.dialogues.find((d) => d.id === story.id);
-  return dialogue === undefined ? [] : dialogueLines(world, content, player, dialogue, nameOf);
+  if (dialogue === undefined) return [];
+  const step = findQuest(content, story.quest)
+    ?.line.chapters.flatMap((c) => c.steps)
+    .find((s) => s.id === story.step);
+  const delivered = new Set(
+    (step?.done ?? []).flatMap((c) => (c.type === 'deliver' ? [c.item] : [])),
+  );
+  return dialogueLines(world, content, player, dialogue, nameOf, {
+    delivered,
+    // Celui qui a parlé, pas celui qui lit: le texte est le même pour les deux.
+    actor: story.heard[1] && !story.heard[0] ? 1 : 0,
+  });
 }
 
 /** Nœuds qui suivent celui-ci, tous les cas confondus. */
@@ -184,12 +197,20 @@ function nexts(node: DialogueNode): (string | null)[] {
   return [node.next];
 }
 
+/** Ce qu'on sait du moment où la conversation s'est dite, le présent ne le disant plus. */
+interface ToldAt {
+  /** Objets que l'étape a fait remettre: ils étaient dans les poches, ils n'y sont plus. */
+  readonly delivered: ReadonlySet<string>;
+  readonly actor: PlayerIndex;
+}
+
 function dialogueLines(
   world: ReadonlyWorld,
   content: Content,
   player: PlayerIndex,
   dialogue: DialogueDef,
   nameOf: (id: string) => string,
+  at: ToldAt,
 ): ToldLine[] {
   const { nodes } = dialogue;
   const say = (text: string): string => agreeFor(world, player, text);
@@ -212,13 +233,26 @@ function dialogueLines(
   const decided = (decision: string): string | null =>
     decisionTaken(world, decision) ?? previousDecision(world, decision);
 
-  function holds(when: readonly Condition[]): boolean {
-    return when.every((c) =>
-      c.type === 'decision_is' && c.state === 'agreed' && c.option !== undefined
-        ? decided(c.decision) === c.option
-        : evaluateAll({ world, content, actor: player }, [c]),
-    );
+  /**
+   * La condition telle qu'elle était quand la conversation a conclu l'étape. Rien ne se lit dans
+   * les poches du présent. Une décision se relit prise: qui l'a conclue avait déjà le choix de
+   * l'autre, et l'an dernier n'existe pas pour celle qui attend d'être reprise.
+   */
+  function held(c: Condition): boolean {
+    if (c.type === 'not') return !held(c.condition);
+    if (c.type === 'all') return c.conditions.every(held);
+    if (c.type === 'any') return c.conditions.some(held);
+    if (c.type === 'item_in_bag') return at.delivered.has(c.item);
+    if (c.type !== 'decision_is') return now(c);
+    const option = decided(c.decision);
+    if (c.state === 'split') return false;
+    if (c.state === 'last') return decisionTaken(world, c.decision) !== null && now(c);
+    if (option === null) return now(c);
+    return c.option === undefined || c.option === option;
   }
+
+  const now = (c: Condition): boolean => evaluateAll({ world, content, actor: at.actor }, [c]);
+  const holds = (when: readonly Condition[]): boolean => when.every(held);
 
   /** L'option contredit ce que la partie a retenu (décision prise, fait écrit). */
   function contradicted(option: Extract<DialogueNode, { kind: 'choice' }>['options'][number]) {
