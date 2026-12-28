@@ -12,7 +12,8 @@
  * Décision rejouable (`reopens` de l'étape: des événements du calendrier): à chaque début d'une
  * occurrence de l'un d'eux (chaque année pour une fête), elle se rouvre. La décision prise passe
  * dans `decisions.<id>.precedente` (condition `decision_is` à l'état `last`: « comme l'an
- * dernier »), les choix de chacun s'effacent.
+ * dernier »), les choix de chacun s'effacent; celle d'avant encore passe dans `.avant`, pour que le
+ * carnet relise la conversation telle qu'elle s'est dite.
  */
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
@@ -20,7 +21,11 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import type { SimContext } from '../noyau/systemes';
 import { forget, remember } from '../regles/memoire';
 
-export const DECISIONS = { memoryPrefix: 'decisions.', previous: 'precedente' } as const;
+export const DECISIONS = {
+  memoryPrefix: 'decisions.',
+  previous: 'precedente',
+  before: 'avant',
+} as const;
 
 export function decisionKey(decision: string, player?: PlayerIndex): string {
   const base = `${DECISIONS.memoryPrefix}${decision}`;
@@ -30,6 +35,11 @@ export function decisionKey(decision: string, player?: PlayerIndex): string {
 /** Le souvenir de la décision prise à l'occurrence précédente (décision rejouable). */
 export function previousDecisionKey(decision: string): string {
   return `${decisionKey(decision)}.${DECISIONS.previous}`;
+}
+
+/** Le souvenir de l'occurrence d'avant la précédente: ce que `last` valait quand on l'a prise. */
+export function beforeDecisionKey(decision: string): string {
+  return `${decisionKey(decision)}.${DECISIONS.before}`;
 }
 
 function textAt(world: ReadonlyWorld, key: string): string | null {
@@ -54,6 +64,11 @@ export function decisionTaken(world: ReadonlyWorld, decision: string): string | 
 /** L'option prise à l'occurrence précédente d'une décision rejouable, `null`: aucune. */
 export function previousDecision(world: ReadonlyWorld, decision: string): string | null {
   return textAt(world, previousDecisionKey(decision));
+}
+
+/** L'option de l'occurrence d'avant la précédente, `null`: aucune. */
+export function beforeDecision(world: ReadonlyWorld, decision: string): string | null {
+  return textAt(world, beforeDecisionKey(decision));
 }
 
 /** Où en est la décision: personne n'a choisi, un seul, deux avis, ou prise. */
@@ -99,7 +114,11 @@ export function reopenDecision(sim: SimContext, decision: string): void {
   const keys = [decisionKey(decision), decisionKey(decision, 0), decisionKey(decision, 1)];
   if (!keys.some((key) => key in memory)) return;
   const taken = decisionTaken(sim.world, decision);
-  if (taken !== null) remember(sim, previousDecisionKey(decision), taken, 'duo');
+  if (taken !== null) {
+    const previous = previousDecision(sim.world, decision);
+    if (previous !== null) remember(sim, beforeDecisionKey(decision), previous, 'duo');
+    remember(sim, previousDecisionKey(decision), taken, 'duo');
+  }
   for (const key of keys) forget(sim, key);
 }
 

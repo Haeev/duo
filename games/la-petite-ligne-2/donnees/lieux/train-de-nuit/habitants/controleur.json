@@ -19,8 +19,8 @@
       },
       {
         "slot": "hat",
-        "id": "hat-beanie-pompom",
-        "colors": [20]
+        "id": "hat-cap",
+        "colors": [5]
       },
       {
         "slot": "top",
