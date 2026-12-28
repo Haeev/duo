@@ -12,6 +12,7 @@ Une maison de plus = une fiche de plus. Aucune ligne de ce fichier ne nomme un b
 from __future__ import annotations
 
 import math
+import re
 
 import numpy as np
 
@@ -859,11 +860,11 @@ def _option(s: Atelier, c: Corps, o: dict, graine, ident):
             if c.profil(cote) is not None or c.forme == "appentis":
                 raise FicheInvalide(f"{ident}: un fronton d'horloge se pose côté égout, pas sur le pignon {cote}")
             with s.groupe(m):
-                R.fronton_horloge(s, T, c.haut, c.pente, graine, o.get("diametre", 0.7))
+                R.fronton_horloge(s, T, c.haut, c.pente, graine, o.get("diametre", 0.7), heure_du_cadran(ident, o))
         else:
             m, _c, _l = mur(3.0)
             with s.groupe(m):
-                P.horloge(s, T, o.get("diametre", 0.8), graine)
+                P.horloge(s, T, o.get("diametre", 0.8), graine, heure_du_cadran(ident, o))
     elif piece == "drapeau":
         m, _c, _l = mur(2.9)
         with s.groupe(m):
@@ -912,6 +913,16 @@ def _option(s: Atelier, c: Corps, o: dict, graine, ident):
         m, _c, _l = mur()
         with s.groupe(m):
             P.contrefort(s, T, o.get("monte", c.haut * 0.8), graine)
+
+
+def heure_du_cadran(ident, option):
+    """L'heure écrite d'une horloge arrêtée (`heure`, « h:mm »), ou `None`: l'horloge tire la sienne."""
+    if "heure" not in option:
+        return None
+    lue = re.fullmatch(r"([01]?\d|2[0-3]):([0-5]\d)", str(option["heure"]))
+    if lue is None:
+        raise FicheInvalide(f"{ident}: heure d'horloge « {option['heure']} » illisible (attendu: « 5:12 »)")
+    return int(lue[1]), int(lue[2])
 
 
 def auvent(s: Atelier, T, largeur, profondeur, accroche, graine):

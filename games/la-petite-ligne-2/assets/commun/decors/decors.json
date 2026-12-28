@@ -4748,6 +4748,25 @@
     "tige": 56
    }
   },
+  "crossing-sign": {
+   "bottom": 0.0,
+   "budget": 200,
+   "family": "mobilier",
+   "file": "aubrune-mobilier.glb",
+   "pourquoi": "croix de Saint-André du passage à niveau non gardé (2,75 m): deux planches blanches à bouts rouges croisées à 2,20 m, au-dessus des têtes, tournées vers qui arrive par la route et lisibles des deux côtés",
+   "size": {
+    "d": 0.305,
+    "h": 2.752,
+    "w": 1.111
+   },
+   "source": "recoltables-aubrune",
+   "triangles": 126,
+   "trianglesParMateriau": {
+    "bois": 76,
+    "metal": 40,
+    "pierre": 10
+   }
+  },
   "cuisiniere": {
    "bottom": 0.0,
    "budget": 600,
