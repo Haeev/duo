@@ -14,9 +14,6 @@ import { inkTag } from '../../src/rendu/encre/conversion';
 import type { PlaceDescription, SceneVolume } from '../../src/rendu/lieu/description';
 import { type ModelSource, PlaceScene } from '../../src/rendu/lieu/lieu';
 import { HARVEST_LOOK } from '../../src/rendu/lieu/reglages-recoltes';
-import { gameContent } from '../aides';
-import { INK_SETTINGS } from '../../src/rendu/encre/reglages';
-import { buildAubruneView } from './vue-aubrune';
 
 const ink = new MeshStandardMaterial();
 
@@ -249,28 +246,4 @@ describe('meubles fixes réunis par carré', () => {
     expect(freed.has(second)).toBe(true);
     expect(freed.has(shared)).toBe(false);
   });
-});
-
-describe('appels de dessin par vue d’Aubrune', () => {
-  /**
-   * Part du budget de 200 appels laissée au décor: les 21 habitants (deux maillages chacun, dans la
-   * scène et dans l'ombre) tiennent dans le reste, même tous réunis sur la place.
-   */
-  const DECOR_CALLS = INK_SETTINGS.budget.calls - 21 * 2 * 2;
-
-  it('laisse la place des habitants dans le budget, en vue de 28 m', async () => {
-    const aubrune = await buildAubruneView();
-    const nodes = gameContent().places.aubrune?.map.graph?.nodes ?? {};
-    const over: string[] = [];
-    for (const id of ['gr6', 'gr5', 'porte-cafe', 'bj', 'quai', 'quai-o', 'porte-eglise', 'pl']) {
-      const node = nodes[id];
-      if (node === undefined) throw new Error(`point absent: ${id}`);
-      for (const minutes of [450, 720, 1080]) {
-        aubrune.look(node.x, node.y, 28, minutes);
-        const { calls } = aubrune.count();
-        if (calls > DECOR_CALLS) over.push(`${id} à ${String(minutes)}: ${String(calls)}`);
-      }
-    }
-    expect(over).toEqual([]);
-  }, 20_000);
 });

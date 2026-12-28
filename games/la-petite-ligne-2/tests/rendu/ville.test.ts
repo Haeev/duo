@@ -4,10 +4,10 @@
 import { InstancedMesh, Mesh, type Object3D } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { PlaceContent } from '../../src/donnees/charger';
-import { INK_SETTINGS } from '../../src/rendu/encre/reglages';
 import { Spaces } from '../../src/rendu/lieu/espaces';
 import { outdoorExits } from '../../src/rendu/lieu/sorties';
 import { openHautefonte } from '../aides-hautefonte';
+import { DECOR_CALLS, DECOR_CEILING } from './plafonds';
 import { buildPlaceView, type PlaceView } from './vue-aubrune';
 
 /** Place, parvis, rues, consigne, et les points du plan les plus chargés (relevé du 2026-12-28). */
@@ -34,7 +34,7 @@ beforeAll(async () => {
 }, 20_000);
 
 describe('Hautefonte: budget par vue', () => {
-  it('tient le budget d’Aubrune: triangles, appels et écrans calculés, hors personnages', () => {
+  it('tient les plafonds du décor: triangles, appels et écrans calculés', () => {
     const over: string[] = [];
     const screens: number[] = [];
     for (const [name, x, y] of SPOTS)
@@ -47,13 +47,11 @@ describe('Hautefonte: budget par vue', () => {
         const { triangles, calls } = city.count();
         screens.push(city.shaded().total);
         const at = `${name}, ${String(width)} m, ${String(minutes)}`;
-        if (triangles > INK_SETTINGS.budget.triangles) over.push(`${at}: ${String(triangles)}`);
-        // Les habitants et la foule ont le reste des appels, comme à Aubrune.
-        if (calls > INK_SETTINGS.budget.calls - 21 * 2 * 2)
-          over.push(`${at}: ${String(calls)} appels`);
+        if (triangles > (DECOR_CEILING.hautefonte ?? 0)) over.push(`${at}: ${String(triangles)}`);
+        if (calls > DECOR_CALLS) over.push(`${at}: ${String(calls)} appels`);
       }
     expect(over).toEqual([]);
-    // Le même plafond que les vues d'Aubrune (`ordre-des-sols.test.ts`).
+    // Le même plafond que les vues d'Aubrune (`budget-vues.test.ts`).
     expect(screens.reduce((a, b) => a + b, 0) / screens.length).toBeLessThan(1.7);
   });
 });
