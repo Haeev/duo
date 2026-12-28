@@ -42,7 +42,7 @@ import {
 import type { KeepOut } from './emprises';
 import type { RunCell, RunLayout } from './files';
 import { builtRunGeometry } from './files-construites';
-import { trackBedGeometry, type TrackBedLayout } from './lits-de-voie';
+import { type TrackBedLayout, trackBedSteps } from './lits-de-voie';
 import type { RunSort } from './reglages-files';
 import {
   HARVEST_LOOK,
@@ -1343,7 +1343,7 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
   const beds = kit.beds ?? null;
   const plants = kit.plants ?? null;
   if (beds !== null && plants !== null) {
-    const geometry = trackBedGeometry(
+    const geometry = yield* trackBedSteps(
       beds,
       beds.inTile(tile),
       (model) => plants.geometryOf(model),
@@ -1443,6 +1443,8 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
     walls.setInk(LAYER.wall);
     painted?.setInk(LAYER.wall);
     for (const b of buildings) {
+      // Un immeuble par étape: une tuile de ville en porte quatre ou cinq.
+      yield;
       const wallId = `${b.id}-murs`;
       const roofId = `${b.id}-toit`;
       walls.begin(wallId);
@@ -1563,6 +1565,7 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
     if (painted !== null && materials.facade !== undefined)
       parts.push([painted, materials.facade, 'facades']);
     for (const [builder, material, name] of parts) {
+      yield;
       const geometry = builder.build();
       if (geometry === null) continue;
       const fading = new FadingMesh(view.tracker.track(geometry), material, builder.ranges);
