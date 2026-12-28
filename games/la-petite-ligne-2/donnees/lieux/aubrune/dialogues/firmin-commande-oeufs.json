@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "firmin-commande-oeufs",
+  "villager": "firmin",
+  "priority": 59,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.acte2.commande-jardin",
+      "equals": "ouvert"
+    },
+    {
+      "type": "remembered",
+      "key": "aubrune.acte2.legumes-donnes"
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Le potager: coché. Restent quatre œufs. Pour les autres lignes du bon, consulte ton carnet: lui, il est à l'heure.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

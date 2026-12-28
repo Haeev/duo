@@ -9,6 +9,8 @@ import type { WorldState } from '../../src/etat/monde';
 import { markLookRevealed } from '../../src/simulation/regles/apparence';
 import { recordFind } from '../../src/simulation/collections/registre';
 import { openRequest } from '../../src/simulation/demandes/lecture';
+import { remember } from '../../src/simulation/regles/memoire';
+import { offeredAlarm } from '../../src/simulation/scenes/reveil';
 import { addItem } from '../../src/simulation/sac/inventaire';
 import { contentWith, contextOf, wait } from '../aides-l3';
 import { FIXTURES } from './serveur';
@@ -91,4 +93,26 @@ it('fabrique « aubrune-demande » (une demande du jour ouverte, l’objet dans 
     return;
   }
   throw new Error(`aucune demande ouverte: ${seen.join(' ')}`);
+});
+
+it('fabrique « aubrune-depart » (dernière étape de l’histoire: le train de 5 h 12 attend le duo)', () => {
+  const world = recette();
+  const sim = createSim(content, world);
+  const quest = 'ceux-qui-partent';
+  const steps = sim.content.places.aubrune?.quests[quest]?.chapters.flatMap((c) => c.steps) ?? [];
+  const at = steps.findIndex((s) => s.id === 'depart');
+  expect(at).toBeGreaterThan(0);
+  world.progress.quests[quest] = {
+    chapter: '',
+    step: 'depart',
+    done: false,
+    passed: steps.slice(0, at).map((s) => s.id),
+  };
+  const chapter = sim.content.places.aubrune?.quests[quest]?.chapters.at(-1);
+  world.progress.quests[quest].chapter = chapter?.id ?? '';
+  remember(contextOf(sim), 'aubrune.acte3.depart', 'ouvert', 'duo');
+  wait(sim, 0.2);
+  expect(world.progress.quests[quest].done).toBe(false);
+  expect(offeredAlarm(sim)).toBe(5 * 60);
+  write('aubrune-depart', 'Aubrune, le départ', world);
 });

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "ambroise-voisinage-apres",
+  "villager": "ambroise",
+  "priority": 45,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.ambroise",
+      "equals": "fait"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.ambroise-livre",
+        "of": "actor"
+      }
+    }
+  ],
+  "once": "player",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "ambroise",
+      "text": "Ta moitié m'a apporté le galet. Quarante-deux grammes. À vous deux, vous faites un bon contrepoids. Je ne le dirai qu'une fois.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

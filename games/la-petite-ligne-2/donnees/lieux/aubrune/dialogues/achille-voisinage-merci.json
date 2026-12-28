@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "achille-voisinage-merci",
+  "villager": "achille",
+  "priority": 46,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.achille",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.achille-remis"
+      }
+    },
+    {
+      "type": "item_in_bag",
+      "item": "bois-flotte",
+      "count": 1
+    }
+  ],
+  "once": null,
+  "start": "prise",
+  "nodes": {
+    "prise": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_item",
+          "item": "bois-flotte",
+          "count": 1
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.achille-remis",
+          "value": true,
+          "by": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.achille-livre",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
+        }
+      ],
+      "next": "a1"
+    },
+    "a1": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Mmh, merci. Regarde: bleu. On dirait qu'il rêve. Demain, le pain te dira bonjour par ton nom.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}

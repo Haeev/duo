@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "id": "odette-graines-encore",
+  "villager": "odette",
+  "priority": 61,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.acte1.potager",
+      "equals": "ouvert"
+    },
+    {
+      "type": "days_since",
+      "key": "aubrune.acte1.graines",
+      "atLeast": 1
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "days_since",
+        "key": "aubrune.acte1.graines-redonnees",
+        "atMost": 0
+      }
+    },
+    {
+      "type": "any",
+      "conditions": [
+        {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "season_is",
+              "seasons": ["spring", "autumn"]
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "item_in_bag",
+                "item": "graines-radis",
+                "count": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "season_is",
+              "seasons": ["summer"]
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "item_in_bag",
+                "item": "graines-carotte",
+                "count": 1
+              }
+            }
+          ]
+        },
+        {
+          "type": "all",
+          "conditions": [
+            {
+              "type": "season_is",
+              "seasons": ["winter"]
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "item_in_bag",
+                "item": "graines-poireau",
+                "count": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "odette",
+      "text": "Rien dans tes poches ? Regarde dans celles de ta moitié. ... Allez, trois graines de plus. Un potager, ça se sème à deux.",
+      "emote": null,
+      "next": "tri"
+    },
+    "tri": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "season_is",
+              "seasons": ["summer"]
+            }
+          ],
+          "next": "ete"
+        },
+        {
+          "when": [
+            {
+              "type": "season_is",
+              "seasons": ["winter"]
+            }
+          ],
+          "next": "hiver"
+        }
+      ],
+      "otherwise": "radis"
+    },
+    "radis": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "graines-radis",
+          "count": 3
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.acte1.graines-redonnees",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "fin"
+    },
+    "ete": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "graines-carotte",
+          "count": 3
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.acte1.graines-redonnees",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "saison"
+    },
+    "hiver": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "graines-poireau",
+          "count": 3
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.acte1.graines-redonnees",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "saison"
+    },
+    "saison": {
+      "kind": "line",
+      "speaker": "odette",
+      "text": "Ce n'est pas la saison des radis: sème ça à la place. La terre n'est pas regardante, moi non plus.",
+      "emote": null,
+      "next": null
+    },
+    "fin": {
+      "kind": "line",
+      "speaker": "odette",
+      "text": "Repasse demain s'il en manque. Et ne dis rien à Firmin, il me demanderait un reçu.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

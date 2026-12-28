@@ -12,7 +12,7 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { DialogueDef } from '../../donnees/schemas/dialogue';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { activeSteps } from '../quetes/moteur';
-import { countHeld } from '../regles/conditions';
+import { countAccepted } from '../regles/belle-qualite';
 import { awaitsAnswer, heardThisDay, playableDialogues } from './conversation';
 
 interface StoryLook {
@@ -86,7 +86,7 @@ export function isStoryLine(look: StoryLook, player: PlayerIndex, dialogue: Dial
         if (
           c.type === 'deliver' &&
           c.villager === dialogue.villager &&
-          countHeld(actor, c.item) >= c.count
+          countAccepted(look.content, actor, c.item) >= c.count
         )
           return true;
   }

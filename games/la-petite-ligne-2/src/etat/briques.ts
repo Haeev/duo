@@ -71,6 +71,7 @@ export function initialBrickStates(bricks: readonly Brick[]): BrickStates {
       case 'read':
       case 'listen':
       case 'browse':
+      case 'alarm':
         // Sans mémoire dans le meuble (une partie de quilles vit à côté du monde, un service
         // dans l'état du lieu).
         break;
