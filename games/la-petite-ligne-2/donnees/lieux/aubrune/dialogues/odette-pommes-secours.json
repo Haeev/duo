@@ -27,7 +27,7 @@
       "condition": {
         "type": "item_in_bag",
         "item": "pomme-cuite",
-        "count": 1
+        "count": 2
       }
     },
     {

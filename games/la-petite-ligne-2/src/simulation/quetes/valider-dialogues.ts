@@ -8,7 +8,7 @@ import type { PlaceContent } from '../../donnees/charger';
 import type { DialogueDef } from '../../donnees/schemas/dialogue';
 import type { QuestStepDef } from '../../donnees/schemas/quete';
 import type { Condition, Effect } from '../../donnees/schemas/regles';
-import { givesSomething, guardsAgainst } from '../dialogues/dons-uniques';
+import { giftGuards, givesSomething, guardsAgainst } from '../dialogues/dons-uniques';
 import { prerequisites } from './moteur';
 
 /**
@@ -122,20 +122,17 @@ function openedBy(when: readonly Condition[], facts: ReadonlyMap<string, StepRef
 }
 
 function checkGifts(dialogue: DialogueDef, opened: readonly StepRef[], report: Report): void {
-  if (dialogue.once !== null) return;
-  const gifts = blocksOf(dialogue).filter((b) => givesSomething(b.effects));
+  if (dialogue.once === 'duo') return;
+  // Joué une fois par joueur, seul un don fait aux deux (`to: "duo"`) peut partir deux fois.
+  const gifts = blocksOf(dialogue).filter(
+    (b) =>
+      givesSomething(b.effects) &&
+      (dialogue.once === null || b.effects.some((e) => e.type === 'give_item' && e.to === 'duo')),
+  );
   if (gifts.length === 0) return;
   // Le fait écrit avec le don ferme le dialogue (`when`), ou l'aiguille ailleurs (`branch`).
-  const turned = Object.values(dialogue.nodes).flatMap((node) =>
-    node.kind === 'branch'
-      ? node.cases.flatMap((c) =>
-          c.when.map((condition): Condition => ({ type: 'not', condition })),
-        )
-      : [],
-  );
-  const kept = gifts.every((b) =>
-    [...dialogue.when, ...turned].some((c) => b.effects.some((e) => guardsAgainst(c, e))),
-  );
+  const guards = giftGuards(dialogue);
+  const kept = gifts.every((b) => guards.some((c) => b.effects.some((e) => guardsAgainst(c, e))));
   if (!kept)
     report(
       'don-repetable',
@@ -145,7 +142,7 @@ function checkGifts(dialogue: DialogueDef, opened: readonly StepRef[], report: R
   const delivered = opened.find((ref) =>
     ref.step.done.some((c) => c.type === 'deliver' && c.villager === dialogue.villager),
   );
-  if (delivered !== undefined)
+  if (dialogue.once === null && delivered !== undefined)
     report(
       'don-perdu',
       dialogue,

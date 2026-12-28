@@ -2,7 +2,7 @@
 // appuis des deux joueurs, et il ne se perd pas.
 import { describe, expect, it } from 'vitest';
 import { countHeld } from '../src/simulation/regles/conditions';
-import { remember } from '../src/simulation/regles/memoire';
+import { recall, remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { act, contextOf, wait } from './aides-l3';
@@ -117,6 +117,41 @@ describe('les pommes de la veillée', () => {
     eat(sim);
     open(sim, 0, 'odette');
     expect(apples(sim)).toEqual([0, 0]);
+  });
+
+  it('une seule pomme cuite en poche ne prive pas du secours: Colette en veut deux', () => {
+    const sim = festival();
+    open(sim, 0, 'odette');
+    act(sim, 0, { type: 'talk_close' });
+    eat(sim);
+    giveItem(contextOf(sim), 0, 'pomme-cuite', 1);
+    expect(open(sim, 0, 'odette')).toBe('odette-pommes-secours');
+  });
+});
+
+describe('les clarinettes d’Armand (C46, BS21)', () => {
+  it('à deux sur les pages du don: une chacun, pas deux, et la conversation ne revient plus', () => {
+    const steps = content.places.aubrune?.quests[ACT_1]?.chapters[0]?.steps.map((s) => s.id) ?? [];
+    const sim = aubruneAt(content, { [ACT_1]: steps });
+    sim.world.progress.bonds.armand = 900;
+    for (const p of [0, 1] as const)
+      remember(contextOf(sim), `dialogues.aubrune.armand-secret-squelette.j${String(p)}`, true, p);
+    wait(sim, 0.2);
+    const dialogue = content.places.aubrune?.dialogues.find(
+      (d) => d.id === 'armand-secret-redactions',
+    );
+    expect(dialogue).toBeDefined();
+    const place = content.places.aubrune;
+    if (dialogue === undefined || place === undefined) throw new Error('armand');
+    // Les deux lisent jusqu'à la page d'avant le don, puis tournent la page l'un après l'autre.
+    for (const p of [0, 1] as const) {
+      moveTo(sim, p, 'pl');
+      sim.world.players[p].talk = { villager: 'armand', dialogue: dialogue.id, node: 'etui-2' };
+    }
+    for (const p of [0, 1] as const) act(sim, p, { type: 'talk_next' });
+    expect(sim.world.players.map((p) => countHeld(p, 'clarinette'))).toEqual([1, 1]);
+    expect(sim.world.players[1].talk).toBeNull();
+    expect(recall(sim.world, `dialogues.aubrune.${dialogue.id}.j1`)?.v).toBe(true);
   });
 });
 

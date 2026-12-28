@@ -42,6 +42,58 @@ describe('contrôle des dialogues au chargement', () => {
     ).toContain('odette-graines (don-repetable)');
   });
 
+  it('refuse un nom de fait mal écrit, sous un `not`, dans une option ou sur un article', () => {
+    expect(
+      problems((d) => {
+        d('firmin-radis-merci').when.push({
+          type: 'not',
+          condition: { type: 'remembered', key: 'aubrune.acte2.legumes-donnees' },
+        });
+      }),
+    ).toContain(
+      "firmin-radis-merci: aucune donnée n'écrit le fait « aubrune.acte2.legumes-donnees »",
+    );
+    expect(
+      problems((d) => {
+        const node = d('odette-vente').nodes.choix;
+        if (node?.kind === 'choice')
+          node.options[0]?.when.push({ type: 'remembered', key: 'aubrune.acte1.vente-odete' });
+      }),
+    ).toContain('dialogue odette-vente: aucune donnée');
+    const shop = (): unknown =>
+      contentWith((files: Record<string, Json>) => {
+        const forge = files['lieux/aubrune/commerces/forge-cazals.json'] as unknown as {
+          sells: { item: string; unlock?: unknown }[];
+        };
+        for (const line of forge.sells)
+          if (line.item === 'arrosoir')
+            line.unlock = { type: 'remembered', key: 'aubrune.acte1.arosoirs' };
+      });
+    expect(shop).toThrow(/article arrosoir: aucune donnée/);
+  });
+
+  it('refuse un don fait aux deux qu’une conversation par joueur peut répéter', () => {
+    expect(
+      problems((d) => {
+        const node = d('armand-secret-redactions').nodes.etui;
+        if (node?.kind === 'branch')
+          node.cases[0]?.when.splice(0, 1, { type: 'money_at_least', amount: 1 });
+      }),
+    ).toContain('armand-secret-redactions (don-repetable)');
+  });
+
+  it('refuse un réveil au choix sans scène d’avant l’aube', () => {
+    const load = (): unknown =>
+      contentWith((files: Record<string, Json>) => {
+        const line = files['lieux/aubrune/quetes/ceux-qui-partent.json'] as unknown as {
+          chapters: { steps: { id: string; alarm?: string }[] }[];
+        };
+        const first = line.chapters[0]?.steps[0];
+        if (first !== undefined) first.alarm = 'asked';
+      });
+    expect(load).toThrow(/`alarm` sans scène d'avant l'aube/);
+  });
+
   it('accepte une paie qui revient à intervalle: son fait daté la referme', () => {
     expect(
       problems((d) => {
