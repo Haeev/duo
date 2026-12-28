@@ -1,0 +1,27 @@
+/**
+ * Dons d'histoire donnés une seule fois: le bloc d'effets qui donne écrit un fait, et le `when` du
+ * dialogue exclut ce fait. Lu par la conversation (deux joueurs devant le même don) et par le
+ * contrôle au chargement (`quetes/valider-dons.ts`).
+ */
+import type { Condition, Effect } from '../../donnees/schemas/regles';
+
+/** Le bloc met un objet ou de l'argent dans une poche sans rien reprendre en échange. */
+export function givesSomething(effects: readonly Effect[]): boolean {
+  return (
+    effects.some((e) => e.type === 'give_item' || e.type === 'give_money') &&
+    !effects.some((e) => e.type === 'take_item' || e.type === 'take_money')
+  );
+}
+
+/** Cette condition devient fausse dès que l'effet a écrit son fait (`not remembered`, `not days_since`). */
+export function guardsAgainst(condition: Condition, effect: Effect): boolean {
+  if (condition.type !== 'not') return false;
+  if (effect.type !== 'remember' && effect.type !== 'bump') return false;
+  const { condition: inner } = condition;
+  if (inner.type !== 'remembered' && inner.type !== 'days_since') return false;
+  if (inner.key !== effect.key || inner.of !== effect.of) return false;
+  if (inner.type === 'days_since') return (inner.atLeast ?? 0) === 0;
+  return (
+    inner.equals === undefined || (effect.type === 'remember' && inner.equals === effect.value)
+  );
+}

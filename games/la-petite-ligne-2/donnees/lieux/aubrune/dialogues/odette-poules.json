@@ -8,6 +8,13 @@
       "type": "remembered",
       "key": "aubrune.acte1.poules",
       "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.poules.nombre"
+      }
     }
   ],
   "once": null,

@@ -8,6 +8,13 @@
       "type": "remembered",
       "key": "aubrune.acte1.graines",
       "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.acte1.graines-recues"
+      }
     }
   ],
   "once": null,
@@ -32,6 +39,12 @@
               "type": "give_item",
               "item": "graines-radis",
               "count": 6
+            },
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.graines-recues",
+              "value": true,
+              "by": "duo"
             }
           ],
           "next": "fin"
