@@ -1,0 +1,122 @@
+// C17 et C18 (audit du 28 décembre 2026), côté jeu: une sauvegarde refusée n'est jamais remplacée
+// par une partie neuve, et une écriture qui échoue ne reste pas muette, que Duo sache le dire
+// (pont 1.3) ou non (Duo 0.4, déjà installé chez les joueurs).
+import { createMemoryStore, startLocalDuo } from '@duo/sdk-dev';
+import type { HostContext } from '@duo/sdk';
+import { describe, expect, it, vi } from 'vitest';
+import manifest from '../duo-game.json';
+import type { GameAction } from '../src/actions';
+import { DATA_SCHEMA } from '../src/etat/monde';
+import { createSaveTrigger } from '../src/sauvegarde/declencheur';
+import { createSession, type SessionAlert } from '../src/session';
+import { gameContent } from './aides';
+
+const content = gameContent();
+type Host = HostContext<GameAction>;
+
+async function damagedStore() {
+  const store = createMemoryStore();
+  await store.write(manifest.id, {
+    slot: 1,
+    label: 'Aubrune, jour 40',
+    dataSchema: DATA_SCHEMA,
+    gameVersion: '0.24.0',
+    moment: 'exit',
+    savedAt: '2026-12-27T20:00:00.000Z',
+    data: '{"schema":2,"abime":true}',
+  });
+  return store;
+}
+
+/** Le contexte réel, dont les sauvegardes se comportent comme devant un Duo 0.4. */
+function facingOldDuo(duo: Host): Host {
+  return new Proxy(duo, {
+    get: (target, key) =>
+      key === 'saves'
+        ? { ...target.saves, guarded: false, refuse: () => false }
+        : (Reflect.get(target, key) as unknown),
+  });
+}
+
+function hostOf(duo: { hostGame: unknown }): Host {
+  return duo.hostGame as Host;
+}
+
+describe('sauvegarde refusée (C17)', () => {
+  it('Duo 1.3: rendue à la plateforme, rien ne démarre ni ne s’écrit', async () => {
+    const store = await damagedStore();
+    const duo = await startLocalDuo<GameAction>({ manifest, seed: 5, store });
+    try {
+      const refuse = vi.spyOn(hostOf(duo).saves, 'refuse');
+      const host = createSession({ duo: duo.hostGame, content });
+      expect(refuse).toHaveBeenCalledWith(expect.stringContaining('abîmée'));
+      expect(refuse).toHaveReturnedWith(true);
+      expect(host.blocked()).toBe(true);
+      expect(await host.saveNow()).toBe('refused');
+      host.dispose();
+    } finally {
+      duo.dispose();
+    }
+    expect((await store.read(manifest.id, 1))?.label).toBe('Aubrune, jour 40');
+  });
+
+  it('Duo 0.4: partie neuve annoncée comme non enregistrée, l’ancienne reste intacte', async () => {
+    const store = await damagedStore();
+    const duo = await startLocalDuo<GameAction>({ manifest, seed: 5, store });
+    try {
+      const provide = vi.spyOn(hostOf(duo).saves, 'provide');
+      const host = createSession({ duo: facingOldDuo(hostOf(duo)), content });
+      expect(host.blocked()).toBe(false);
+      expect(host.notice?.message).toMatch(/abîmée.*ne sera pas enregistrée/);
+      expect(provide).not.toHaveBeenCalled();
+      expect(await host.saveNow()).toBe('refused');
+      host.dispose();
+    } finally {
+      duo.dispose();
+    }
+    expect((await store.read(manifest.id, 1))?.label).toBe('Aubrune, jour 40');
+  });
+});
+
+describe('écriture en échec (C18)', () => {
+  async function alertsWith(old: boolean): Promise<SessionAlert[]> {
+    const store = createMemoryStore();
+    store.write = () => Promise.reject(new Error('disque plein'));
+    const duo = await startLocalDuo<GameAction>({ manifest, seed: 5, store });
+    const alerts: SessionAlert[] = [];
+    try {
+      const context = old ? facingOldDuo(hostOf(duo)) : duo.hostGame;
+      const host = createSession({ duo: context, content });
+      host.onAlert((alert) => alerts.push(alert));
+      expect(await host.saveNow()).toBe('write-error');
+      host.dispose();
+    } finally {
+      duo.dispose();
+    }
+    return alerts;
+  }
+
+  it('Duo 0.4: le jeu le dit lui-même à l’écran', async () => {
+    expect(await alertsWith(true)).toEqual([
+      { kind: 'save', text: expect.stringContaining('n’a pas pu être écrite') as unknown },
+    ]);
+  });
+
+  it('Duo 1.3: Duo le dit, le jeu ne le répète pas', async () => {
+    expect(await alertsWith(false)).toEqual([]);
+  });
+
+  it('un instantané qui lève une erreur est signalé, pas seulement journalisé', async () => {
+    const failed = vi.fn();
+    const trigger = createSaveTrigger({
+      target: { write: () => Promise.resolve('ok') },
+      snapshot: () => {
+        throw new Error('boum');
+      },
+      warn: () => undefined,
+      failed,
+    });
+    expect(await trigger.saveNow()).toBe('write-error');
+    expect(failed).toHaveBeenCalledTimes(1);
+  });
+});

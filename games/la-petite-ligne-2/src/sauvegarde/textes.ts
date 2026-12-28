@@ -13,14 +13,19 @@ export const SAVE_TEXTS = {
   },
   refused: {
     olderStage:
-      'Cette partie d’essai date d’une étape précédente du jeu et ne peut plus être reprise. Une partie neuve commence.',
+      'Cette partie d’essai date d’une étape précédente du jeu et ne peut plus être reprise.',
     newer:
-      'Cette sauvegarde vient d’une version plus récente du jeu. Mets le jeu à jour pour la reprendre. Une partie neuve commence.',
-    damaged: 'Cette sauvegarde est abîmée et ne peut pas être lue. Une partie neuve commence.',
-    otherDuo: 'Cette sauvegarde appartient à un autre duo. Une partie neuve commence.',
-    unknownPlace:
-      'Cette sauvegarde se déroule dans un lieu que le jeu ne connaît plus. Une partie neuve commence.',
+      'Cette sauvegarde vient d’une version plus récente du jeu. Mets le jeu à jour pour la reprendre.',
+    damaged: 'Cette sauvegarde est abîmée et ne peut pas être lue.',
+    otherDuo: 'Cette sauvegarde appartient à un autre duo.',
+    unknownPlace: 'Cette sauvegarde se déroule dans un lieu que le jeu ne connaît plus.',
   },
+  /** Duo trop ancien pour revenir au salon après un refus: la partie neuve n'est pas enregistrée. */
+  refusedAnyway:
+    'Une partie neuve commence, mais elle ne sera pas enregistrée : ta sauvegarde reste intacte.',
+  /** Échec d'écriture, dit par le jeu quand Duo ne sait pas le dire lui-même. */
+  failed:
+    'La sauvegarde n’a pas pu être écrite sur cet ordinateur. La partie continue, mais vérifie la place libre sur le disque.',
   replacedGuest:
     '{name} prend la place de {previous}. Le personnage est à recréer, le reste est repris.',
 } as const;

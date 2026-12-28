@@ -20,6 +20,7 @@ import { createHost, type Host } from './reseau/hote';
 import { createSaveTrigger, type SaveTrigger } from './sauvegarde/declencheur';
 import { restoreWorld, snapshotOf, type ResumeNotice } from './sauvegarde/sauvegarde';
 import { provideSessionSummary } from './sauvegarde/seance';
+import { SAVE_TEXTS } from './sauvegarde/textes';
 import type { Aim } from './simulation/briques/types';
 import { aimOf } from './simulation/briques/visee';
 import { bindSessionClock } from './simulation/noyau/heure-session';
@@ -64,9 +65,12 @@ export interface SessionOptions {
   readonly compatWaitSteps?: number;
 }
 
-/** Ce que le joueur doit savoir du réseau: jeux incompatibles (partie arrêtée) ou message refusé. */
+/**
+ * Ce que le joueur doit savoir tout de suite: jeux incompatibles (partie arrêtée), message refusé,
+ * ou sauvegarde impossible quand Duo ne le dit pas lui-même (`save`).
+ */
 export interface SessionAlert {
-  readonly kind: 'incompatible' | 'rejected';
+  readonly kind: 'incompatible' | 'rejected' | 'save';
   readonly text: string;
 }
 
@@ -105,6 +109,8 @@ export function createSession(options: SessionOptions): Session {
   let notice: ResumeNotice | null = null;
   let saves: SaveTrigger | null = null;
   let paused = false;
+  /** Sauvegarde refusée: `returned` si Duo ramène au salon, `unsaved` si la partie neuve ne s'écrit pas. */
+  let refusal: 'returned' | 'unsaved' | null = null;
 
   // Compatibilité des deux jeux et messages refusés (ADR 0006, MA2 de la revue du 2026-11-11).
   const peerName = duo.remotePlayer.name;
@@ -131,6 +137,7 @@ export function createSession(options: SessionOptions): Session {
     raise({ kind: 'incompatible', text });
   });
   const blocked = (): boolean => {
+    if (refusal === 'returned') return true;
     const kind = compat.verdict().kind;
     return kind !== 'waiting' && kind !== 'ok';
   };
@@ -146,11 +153,21 @@ export function createSession(options: SessionOptions): Session {
       const restored = restoreWorld(content, loaded, members);
       notice = restored.notice;
       if (restored.ok) world = restored.world;
-      else
-        duo.log.warn('sauvegarde non reprise, partie neuve', {
+      else {
+        // Jamais d'écriture par-dessus une sauvegarde qu'on n'a pas su lire: le salon de Duo
+        // laisse choisir; un Duo plus ancien joue une partie neuve, dite et non enregistrée.
+        refusal = duo.saves.refuse(restored.notice.message) ? 'returned' : 'unsaved';
+        if (refusal === 'unsaved')
+          notice = {
+            kind: 'refused',
+            message: `${restored.notice.message} ${SAVE_TEXTS.refusedAnyway}`,
+          };
+        duo.log.warn('sauvegarde non reprise', {
           reason: restored.reason,
           dataSchema: loaded.dataSchema,
+          then: refusal,
         });
+      }
     }
     const hostSim = createSim(content, world ?? createWorld(content, duo.seed, members));
     sim = hostSim;
@@ -158,15 +175,22 @@ export function createSession(options: SessionOptions): Session {
     bindSessionClock(hostSim.world, () => net.sessionTimeMs());
     local = hostSim.world.players[0].member === duo.localPlayer.id ? 0 : 1;
     host = createHost(hostSim, net, duo.log, local, { advance: step });
-    duo.saves.provide(() => snapshotOf(hostSim.world, content));
     provideSessionSummary(duo.results, content, () => hostSim.world);
-    saves = createSaveTrigger({
-      target: duo.saves,
-      snapshot: () => snapshotOf(hostSim.world, content),
-      warn: (message, details) => {
-        duo.log.warn(message, details);
-      },
-    });
+    if (refusal === null) {
+      const saveFailed = (): void => {
+        raise({ kind: 'save', text: SAVE_TEXTS.failed });
+      };
+      duo.saves.provide(() => snapshotOf(hostSim.world, content));
+      if (!duo.saves.guarded) duo.saves.onFailure(saveFailed);
+      saves = createSaveTrigger({
+        target: duo.saves,
+        snapshot: () => snapshotOf(hostSim.world, content),
+        warn: (message, details) => {
+          duo.log.warn(message, details);
+        },
+        failed: saveFailed,
+      });
+    }
     host.sendAll();
   } else {
     const g = createGuest(content, net, duo.localPlayer.id, {

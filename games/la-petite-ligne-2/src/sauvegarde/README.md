@@ -16,15 +16,20 @@ L'état complet (tous les lieux) en JSON, un seul emplacement, écrit par l'hôt
 - Coucher (un joueur se met au lit: `brick_used` de la brique `sleep`), aube (`day_started`) et arrivée en train (`train_arrived`): moment `auto`, lancé après le pas (jamais dedans). Les deux couchés à l'heure permise: la nuit saute dans le même pas, une seule écriture voit le matin.
 - Toutes les 300 s (`autosaveSeconds`), à chaque pause et à la fermeture: le fournisseur `saves.provide` du SDK.
 - Sur demande: `session.saveNow()` (moment `manual`, hôte seulement; chez l'invité: `refused`). Le bouton ou la touche est à brancher par l'interface (L7).
-- Un échec d'écriture est journalisé, jamais fatal; la plateforme garde les copies de secours précédentes (ADR 0009).
+- Un échec d'écriture n'est jamais fatal, jamais muet: Duo le dit au joueur (pont 1.3, `duo.saves.guarded`); face à un Duo plus ancien, le jeu le dit lui-même (alerte `save` de la séance). La plateforme garde les copies de secours précédentes (ADR 0009).
+- Après un refus, rien ne s'écrit par-dessus la sauvegarde: `duo.saves.refuse` ramène au salon, où l'hôte choisit; face à un Duo plus ancien, une partie neuve commence, annoncée comme non enregistrée.
 
 ## Fiche du salon
 
-`label` (40 caractères): `Lieu, jour N, H h MM (Prénom et Prénom)`. Si c'est trop long, les prénoms sautent, puis le nom du lieu est coupé. `progress` (0 à 1, `seance.ts`): étapes franchies sur toutes les étapes des suites principales en actes (`kind: "main"` avec `saga`: aujourd'hui l'histoire d'Aubrune); la plateforme le reprend dans l'historique et le score cumulé. `sessionSummary` résume une séance en trois nombres (jours vécus, étapes de quête franchies, entrées de collection ajoutées) depuis le relevé `tallyOf` de son ouverture; `provideSessionSummary` le remet à Duo quand la plateforme arrête la séance (SDK, `results.provideSummary`).
+`label` (40 caractères): `Lieu, jour N, H h MM (Prénom et Prénom)`. Si c'est trop long, les prénoms sautent, puis le nom du lieu est coupé. `progress` (0 à 1, `seance.ts`): étapes franchies sur toutes les étapes des suites principales en actes (`kind: "main"` avec `saga`: aujourd'hui l'histoire d'Aubrune); la plateforme le garde avec la sauvegarde. `sessionSummary` résume une séance en trois nombres (jours vécus, étapes de quête franchies, entrées de collection ajoutées) depuis le relevé `tallyOf` de son ouverture; `provideSessionSummary` le remet à Duo quand la plateforme arrête la séance (SDK, `results.provideSummary`), qui l'inscrit dans l'historique et en tire le score cumulé du salon: séances, temps de jeu, dernier avancement, et la somme de chacun des trois nombres (ADR 0030).
 
 ## Reprise
 
 L'hôte relit, remet d'aplomb (`settleForResume`: gestes, dialogues et cible oubliés; un voyage en cours se termine, heures comprises; un départ sur le marchepied s'annule), puis envoie l'état complet à l'invité (`host.sendAll`). Les positions des habitants sont enregistrées avec le lieu.
+
+**Prénoms**: un personnage créé garde le prénom choisi dans l'éditeur; seul un personnage pas encore créé prend le pseudo de Duo.
+
+**Les deux machines**: Duo tient la même partie sur les deux ordinateurs (ADR 0030); l'un ou l'autre peut héberger, le jeu retrouve chaque joueur par son identifiant.
 
 **Invité différent** (règle proposée, à valider par le client): les deux joueurs actuels figurent dans la sauvegarde (n'importe quel rôle): rien à faire. Un seul y figure: l'autre prend la place du personnage absent (position, sac, argent, besoins, quêtes, amitiés gardés; apparence et genre à refaire), et un message le dit. Aucun n'y figure: refus (autre duo), partie neuve.
 
@@ -32,7 +37,7 @@ L'hôte relit, remet d'aplomb (`settleForResume`: gestes, dialogues et cible oub
 
 - `DATA_SCHEMA` (`src/etat/monde.ts`) est la version courante. La monter oblige à: ajouter `MIGRATIONS[n]` (de `n` à `n + 1`, pure), ranger `tests/donnees/sauvegarde-v<n+1>.json`, et le test `sauvegarde.test.ts` vérifie les deux. Une référence n'est jamais régénérée.
 - Version 2 (2026-11-11): l'apparence d'un joueur se révèle à la photo du prologue (fait `joueurs.apparence.j<n>`). `MIGRATIONS[1]` retient ce fait pour les deux joueurs d'une partie de la version 1 (elle avait commencé par l'éditeur: les personnages restent visibles). Test: `tests/photo-prologue.test.ts`.
-- Pendant la refonte, `STAGE_FLOOR` est la plus ancienne version reprise. Plus ancienne: refus poli avec message, partie neuve, écriture qui continue (ADR 0017). À l'Alpha: `STAGE_FLOOR = 1`, migrations seules.
+- Pendant la refonte, `STAGE_FLOOR` est la plus ancienne version reprise. Plus ancienne: refus poli avec message, retour au salon, sauvegarde intacte (ADR 0030, qui remplace sur ce point l'écriture par-dessus de l'ADR 0017). À l'Alpha: `STAGE_FLOOR = 1`, migrations seules.
 - Sauvegarde d'un format plus récent ou abîmée: même refus, message différent. Rien ne plante.
 
 ## Tailles et durées (mesurées, `pnpm test` affiche la ligne)
