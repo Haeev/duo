@@ -163,6 +163,27 @@ describe('meubles fixes réunis par carré', () => {
     expect(shown(s, 'a', 2)).toEqual(JOINED);
   });
 
+  it('reprend un meuble prêté à un geste dès qu’on ne le demande plus', () => {
+    const s = scene();
+    for (let i = 0; i < 3; i++) {
+      expect(s.lend('c')?.visible).toBe(true);
+      s.regroup();
+      expect(shown(s, 'c', 6)).toEqual(APART);
+    }
+    s.regroup();
+    expect(shown(s, 'c', 6)).toEqual(JOINED);
+    // Prêté juste après un changement d'état: il n'a pas encore de place dans son carré.
+    s.setStates(new Map([['a', 'chipped']]));
+    s.lend('a');
+    while (s.regroup());
+    expect(shown(s, 'a', 2)).toEqual(JOINED);
+    // Une barrière garde sa prise, même si un geste passe par elle.
+    s.objectOf('c');
+    s.lend('c');
+    for (let i = 0; i < 3; i++) s.regroup();
+    expect(shown(s, 'c', 6)).toEqual(APART);
+  });
+
   it('montre tout de suite un changement d’état, et ne garde rien d’un meuble parti', () => {
     const s = scene();
     s.setStates(
@@ -180,11 +201,15 @@ describe('meubles fixes réunis par carré', () => {
     expect(shown(s, 'c', 6)).toEqual(JOINED);
   });
 
-  it('attend qu’un meuble visé revienne au repos pour refaire son carré', () => {
+  it('refait un carré sans attendre un meuble visé, qui y rentre une fois au repos', () => {
     const s = scene();
     s.setStates(new Map([['a', 'chipped']]));
     s.aimable('b')?.setGlow(0.1);
+    // Les autres sont réunis tout de suite (JR02), et rien n'est refait tant que la visée dure.
+    expect(s.regroup()).toBe(true);
     expect(s.regroup()).toBe(false);
+    expect(shown(s, 'a', 2)).toEqual(JOINED);
+    expect(shown(s, 'c', 6)).toEqual(JOINED);
     expect(shown(s, 'b', 4)).toEqual(APART);
     s.aimable('b')?.setGlow(0);
     expect(s.regroup()).toBe(true);

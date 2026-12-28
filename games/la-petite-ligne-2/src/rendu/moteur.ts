@@ -553,7 +553,7 @@ class Engine implements GameRenderer {
     visibleAt: (x, y) => this.visibleAt(x, y),
   };
   private readonly gestureStage: GestureStage = {
-    objectOf: (id) => this.place?.objectOf(id) ?? null,
+    objectOf: (id) => this.place?.lend(id) ?? null,
     groundAt: (x, y) => this.groundAt(x, y),
     playerPosition: (index) => this.characters.playerPosition(index),
   };
