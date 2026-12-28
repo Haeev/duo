@@ -17,6 +17,9 @@ import type { Sill } from '../../donnees/seuils';
 import type { FacadeStyle } from '../../donnees/schemas/immeubles';
 import { assignShops, type PlacedShop, SHOP_KINDS, type ShopHint, shopHints } from './devantures';
 import type { KeepOut } from './emprises';
+import type { TradingHouse } from './eclairage';
+import { type BayRun, fitBays } from './travees';
+import { SIGN_TEXT } from '../../donnees/schemas/immeubles';
 import {
   DEFAULT_LOOK,
   GROUND_LOOKS,
@@ -31,6 +34,7 @@ import {
   type CitySettings,
   FACADE_LOOKS,
   FACADE_ORDER,
+  SHOP_SETTINGS,
   LANDMARK_SETTINGS,
 } from './reglages-immeubles';
 import { laidTracks, subtract, trackLayout, TrackPath, type TrackWork } from './aiguillages';
@@ -761,6 +765,8 @@ export interface BuildingShape {
   } | null;
   /** Immeuble de ville (ADR 0027): un quadrilatère peint par lot de façade; absent: une maison. */
   readonly facades?: readonly FacadeQuad[];
+  /** Plaques peintes devant une façade (nom d'un commerce tenu, pied d'une tour). */
+  readonly plates?: readonly FacadeQuad[];
   /** Volumes posés sur le toit (souches, faîtage, édicule): ils s'effacent avec le toit. */
   readonly roofBoxes?: readonly BoxItem[];
   /** Repère de ville (tour, kiosque, quai) dessiné par `landmarkShape`. */
@@ -825,6 +831,12 @@ export interface FacadeQuad {
   readonly dial?: { readonly y: number; readonly radius: number };
   /** Pied de la face (m); absent: 0. */
   readonly bottom?: number;
+  /** Travées inégales du lot qui porte la porte (`fitBays`); absent: toutes de largeur `bay`. */
+  readonly runs?: readonly BayRun[];
+  /** Commerce tenu ici: heures d'ouverture (minutes); absent: celles de `SHOP_SETTINGS.night`. */
+  readonly hours?: readonly [number, number];
+  /** Plaque peinte: colonne du nom dans l'atlas, ou -1 (une vitre unie, allumée aux heures). */
+  readonly plaque?: { readonly sign: number };
 }
 
 /** Le côté du rectangle le plus proche de la porte. */
@@ -853,11 +865,13 @@ export function buildingShape(
     rect: { x: number; y: number; w: number; h: number };
     door: { x: number; y: number } | null;
     form?: BuildingForm;
+    name?: string;
   },
   settings: TileSettings = TILE_SETTINGS,
-  signs: readonly string[] = [],
+  signs: readonly PaintedSign[] = [],
   hints: readonly ShopHint[] = [],
   placed: PlacedShop[] = [],
+  house?: TradingHouse,
 ): BuildingShape {
   const b = settings.building;
   const { rect } = building;
@@ -867,7 +881,14 @@ export function buildingShape(
   const windows: BuildingShape['windows'] = [];
   if (building.form !== undefined)
     return isLandmark(building.form)
-      ? landmarkShape(id, rect, building.door, building.form)
+      ? landmarkShape(
+          id,
+          rect,
+          building.door,
+          building.form,
+          LANDMARK_SETTINGS,
+          signColumn(signs, plateName(building.name)),
+        )
       : cityShape(
           id,
           rect,
@@ -878,6 +899,7 @@ export function buildingShape(
           signs,
           hints,
           placed,
+          house,
         );
   if (building.door === null) {
     walls.push({
@@ -1049,14 +1071,177 @@ export function buildingShape(
   return { id, walls, glass, roof, wallHeight: height, doorSide: side, rect, lamps, windows };
 }
 
-/** Noms peints des gares d'un lieu (`sign` des immeubles), dans l'ordre de l'atlas, quatre au plus. */
-export function placeSigns(map: Pick<MapDef, 'buildings'>): string[] {
+/** Un nom peint: celui d'une gare (son bandeau de fronton), ou une plaque à ses proportions. */
+export type PaintedSign =
+  | string
+  | {
+      readonly text: string;
+      /** Largeur sur hauteur de la plaque posée. */
+      readonly aspect: number;
+      readonly band: string;
+      readonly letters: string;
+    };
+
+/** Nom d'un repère sur sa plaque: sans l'article, en capitales; vide s'il ne se peint pas. */
+function plateName(name = ''): string {
+  const text = name.replace(/^(l[ae]s? |l')/u, '').toUpperCase();
+  return SIGN_TEXT.pattern.test(text) ? text : '';
+}
+
+function signColumn(signs: readonly PaintedSign[], text: string): number {
+  return signs.findIndex((sign) => typeof sign !== 'string' && sign.text === text);
+}
+
+/**
+ * Noms peints d'un lieu, dans l'ordre de l'atlas, autant que de colonnes: les gares (`sign` des
+ * immeubles), puis les commerces tenus (`houses`), puis les tours.
+ */
+export function placeSigns(
+  map: Pick<MapDef, 'buildings'>,
+  houses: ReadonlyMap<string, TradingHouse> = new Map(),
+): PaintedSign[] {
   const names = new Set<string>();
-  for (const building of Object.values(map.buildings ?? {})) {
+  const plates = new Map<string, PaintedSign>();
+  const towers = new Map<string, PaintedSign>();
+  const { tenant } = SHOP_SETTINGS;
+  const { plaque } = LANDMARK_SETTINGS.tower.foot;
+  for (const [id, building] of Object.entries(map.buildings ?? {})) {
     const form = building.form;
-    if (form !== undefined && 'sign' in form) names.add(form.sign);
+    if (form === undefined) continue;
+    if ('sign' in form) names.add(form.sign);
+    const house = houses.get(id);
+    if (house !== undefined && house.name !== '' && !isLandmark(form) && form.ground === undefined)
+      plates.set(house.name, {
+        text: house.name,
+        aspect: tenant.name / tenant.height,
+        ...bandOf(form),
+      });
+    const text = plateName(building.name);
+    if (isLandmark(form) && form.kind === 'tour' && text !== '')
+      towers.set(text, {
+        text,
+        aspect: plaque.width / plaque.height,
+        band: plaque.band,
+        letters: plaque.letters,
+      });
   }
-  return [...names].sort().slice(0, FACADE_ORDER.length);
+  const sorted = (of: Map<string, PaintedSign>): PaintedSign[] =>
+    [...of.keys()].sort().flatMap((key) => of.get(key) ?? []);
+  return [...[...names].sort(), ...sorted(plates), ...sorted(towers)].slice(0, FACADE_ORDER.length);
+}
+
+/** Teintes du bandeau d'un commerce tenu: celles du genre que le plan déclare. */
+function shopLook(form: CityForm): (typeof SHOP_KINDS)[number] | undefined {
+  return SHOP_KINDS.find((kind) => kind.id === form.shops?.[0]) ?? SHOP_KINDS[0];
+}
+
+function bandOf(form: CityForm): { band: string; letters: string } {
+  const look = shopLook(form)?.couleurs;
+  return { band: look?.bois ?? '#5E3F2C', letters: look?.lettres ?? '#F2E4C4' };
+}
+
+/** Pose des volumes et des plaques le long d'une face: `u` m de son bout gauche, `out` en avant. */
+function frontPen(
+  face: { readonly left: [number, number]; readonly n: [number, number] },
+  walls: BoxItem[],
+  plates: FacadeQuad[],
+): {
+  point: (u: number, out: number) => [number, number];
+  box: (
+    u: number,
+    out: number,
+    w: number,
+    d: number,
+    base: number,
+    h: number,
+    color: string,
+    layer?: LayerName,
+  ) => void;
+  quad: (
+    u: number,
+    out: number,
+    w: number,
+    base: number,
+    h: number,
+    color: string,
+    more: Partial<FacadeQuad>,
+  ) => void;
+} {
+  const [nx, nz] = face.n;
+  const point = (u: number, out: number): [number, number] => [
+    face.left[0] + nz * u + nx * out,
+    face.left[1] - nx * u + nz * out,
+  ];
+  return {
+    point,
+    box: (u, out, w, d, base, h, color, layer = 'plain') => {
+      const [x, z] = point(u, out);
+      const along = nx === 0;
+      walls.push({ x, z, base, w: along ? w : d, h, d: along ? d : w, yaw: 0, color, layer });
+    },
+    quad: (u, out, w, base, h, color, more) => {
+      const [x0, z0] = point(u - w / 2, out);
+      const [x1, z1] = point(u + w / 2, out);
+      plates.push({
+        x0,
+        z0,
+        x1,
+        z1,
+        top: base + h,
+        bottom: base,
+        nx,
+        nz,
+        variant: 0,
+        ground: h,
+        floor: 0,
+        bay: w,
+        door: -1,
+        seed: 0,
+        color,
+        ...more,
+      });
+    },
+  };
+}
+
+/**
+ * Devanture d'un commerce tenu, sur une face de boutiques: un seul bandeau, le nom peint au droit
+ * de la porte (ou au milieu), et dans la travée de porte une entrée en volume: piédroits, panneau
+ * de bois, deux vantaux vitrés et leur imposte. Les vitres s'éteignent à l'heure de la fiche.
+ */
+function tenantFront(
+  pen: ReturnType<typeof frontPen>,
+  length: number,
+  doorway: { readonly u: number; readonly width: number } | null,
+  form: CityForm,
+  sign: number,
+  hours: readonly [number, number],
+): void {
+  const t = SHOP_SETTINGS.tenant;
+  const { band, letters } = bandOf(form);
+  const name = Math.min(t.name, length - 0.4);
+  const mid = Math.min(length - name / 2 - 0.2, Math.max(name / 2 + 0.2, doorway?.u ?? length / 2));
+  pen.box(length / 2, t.proud / 2, length - 0.1, t.proud, t.base, t.height, band);
+  if (sign >= 0)
+    pen.quad(mid, t.proud + 0.015, name, t.base, t.height, band, { plaque: { sign }, hours });
+  if (doorway === null) return;
+  const { u, width } = doorway;
+  const frame = '#4A2620';
+  pen.box(u, 0.03, width, 0.06, 0, t.base, band);
+  for (const side of [-1, 1]) {
+    // Piédroits sur socle: les lanternes s'y accrochent.
+    pen.box(u + side * (width / 2 + 0.1), 0.08, t.pier, 0.16, 0, t.base, band);
+    pen.box(u + side * (width / 2 + 0.1), 0.1, t.pier + 0.06, 0.2, 0, 0.34, frame);
+    // Un vantail: cadre, vitre, panneau du bas, poignée de laiton.
+    const leaf = t.door / 2;
+    const at = u + (side * leaf) / 2;
+    pen.box(at, 0.05, leaf - 0.02, 0.1, 0, 2.3, frame);
+    pen.quad(at, 0.112, leaf - 0.26, 0.72, 1.44, t.glass, { plaque: { sign: -1 }, hours });
+    pen.box(at, 0.06, leaf - 0.26, 0.12, 0.14, 0.44, band);
+    pen.box(u + side * 0.08, 0.08, 0.05, 0.14, 1.05, 0.34, letters);
+  }
+  pen.box(u, 0.05, t.door + 0.02, 0.1, 2.3, t.base - 2.3, frame);
+  pen.quad(u, 0.112, t.door - 0.22, 2.42, t.base - 2.54, t.glass, { plaque: { sign: -1 }, hours });
 }
 
 /**
@@ -1073,51 +1258,21 @@ function stationFront(
     readonly top: number;
     readonly ground: number;
     readonly form: CityForm;
-    readonly signs: readonly string[];
+    readonly signs: readonly PaintedSign[];
     readonly city: CitySettings;
   },
   facades: FacadeQuad[],
   walls: BoxItem[],
 ): void {
   const { face, length, doorU, top, ground, form, signs, city } = at;
-  const ux = face.n[1] === 0 ? 0 : face.n[1] > 0 ? 1 : -1;
-  const uz = face.n[0] === 0 ? 0 : face.n[0] > 0 ? -1 : 1;
   const [nx, nz] = face.n;
-  const style = form.facades[0] ?? 'pierre-grise';
-  const look = FACADE_LOOKS[style];
-  const point = (u: number, out: number): [number, number] => [
-    face.left[0] + ux * u + nx * out,
-    face.left[1] + uz * u + nz * out,
-  ];
-  const along = nx === 0;
+  const look = FACADE_LOOKS[form.facades[0] ?? 'pierre-grise'];
+  const { point, box } = frontPen(face, walls, facades);
   // Marquise: centrée sur la porte, bornée à la face.
   const m = city.station.marquise;
   const width = Math.min(length - 0.6, look.bay * m.bays);
   const mid = Math.min(length - width / 2 - 0.3, Math.max(width / 2 + 0.3, doorU));
   const under = Math.min(m.under, ground - 0.4);
-  const box = (
-    u: number,
-    out: number,
-    w: number,
-    d: number,
-    base: number,
-    h: number,
-    color: string,
-    layer: LayerName,
-  ): void => {
-    const [x, z] = point(u, out);
-    walls.push({
-      x,
-      z,
-      base,
-      w: along ? w : d,
-      h,
-      d: along ? d : w,
-      yaw: 0,
-      color,
-      layer,
-    });
-  };
   // Verre posé sur les fers, longerons sur les trois côtés libres, côtes en travers.
   box(mid, m.depth / 2, width, m.depth, under + m.beam, m.thickness, m.glass, 'plain');
   box(mid, m.depth - 0.06, width + 0.1, 0.12, under, m.beam + m.thickness + 0.04, m.iron, 'plain');
@@ -1220,11 +1375,14 @@ export function cityShape(
   form: CityForm,
   city: CitySettings = CITY_SETTINGS,
   settings: TileSettings = TILE_SETTINGS,
-  signs: readonly string[] = [],
+  signs: readonly PaintedSign[] = [],
   hints: readonly ShopHint[] = [],
   placed: PlacedShop[] = [],
+  /** Le commerce tenu dans l'immeuble: son nom en façade et ses heures. */
+  house?: TradingHouse,
 ): BuildingShape {
   const top = form.cornice;
+  const hours = house === undefined ? undefined : ([house.from, house.to] as const);
   // Un édifice (une gare aussi) est un seul bâtiment: une seule variante sur toutes ses faces,
   // pas des lots de rapport qui alternent.
   const station = form.ground === 'gare';
@@ -1242,6 +1400,7 @@ export function cityShape(
   const doorSide = door === null ? null : doorSideOf(rect, door);
   const walls: BoxItem[] = [];
   const facades: FacadeQuad[] = [];
+  const plates: FacadeQuad[] = [];
   const faces: readonly {
     side: Side;
     left: [number, number];
@@ -1285,8 +1444,22 @@ export function cityShape(
     const long = (face.side === 'north' || face.side === 'south') === alongX;
     const styleOf = (k: number): FacadeStyle =>
       form.facades[edifice ? 0 : (start + k) % form.facades.length] ?? 'pierre-blonde';
-    const baysOf = (k: number): number =>
-      Math.max(1, Math.round(span / FACADE_LOOKS[styleOf(k)].bay));
+    // Limites des lots; celle qui tomberait dans la travée de porte passe à son bord.
+    const cuts = Array.from({ length: lots + 1 }, (_, k) => k * span);
+    for (let k = 1; k < lots; k++) {
+      const gap = k * span - doorU;
+      const wide = FACADE_LOOKS[styleOf(gap < 0 ? k : k - 1)].bay;
+      if (doorU >= 0 && Math.abs(gap) < wide) cuts[k] = doorU + (gap < 0 ? -wide / 2 : wide / 2);
+    }
+    /** Travées du lot `k`, d'un bout à l'autre: égales, ou calées sur la porte. */
+    const runsOf = (k: number): readonly BayRun[] => {
+      const [u0, u1] = [cuts[k] ?? 0, cuts[k + 1] ?? length];
+      const { bay } = FACADE_LOOKS[styleOf(k)];
+      if (doorU > u0 && doorU < u1) return fitBays(doorU - u0, u1 - doorU, bay);
+      const bays = Math.max(1, Math.round((u1 - u0) / bay));
+      return [{ bays, bay: (u1 - u0) / bays, door: false }];
+    };
+    const runs = Array.from({ length: lots }, (_, k) => runsOf(k));
     // Boutiques: toute la face d'un coup, pour qu'un genre ne revienne pas d'un lot au suivant.
     const shops = edifice
       ? null
@@ -1298,9 +1471,10 @@ export function cityShape(
             uy: uz,
             nx: face.n[0],
             ny: face.n[1],
-            lots: Array.from({ length: lots }, (_, k) => ({
-              bays: baysOf(k),
-              bay: span / baysOf(k),
+            lots: runs.map((list) => ({
+              bays: list.reduce((sum, run) => sum + run.bays, 0),
+              bay: 0,
+              widths: list.flatMap((run) => Array.from({ length: run.bays }, () => run.bay)),
             })),
             door: doorU,
           },
@@ -1316,29 +1490,44 @@ export function cityShape(
         if (!party.some((p) => Math.abs(p - at) < 0.5)) party.push(at);
       }
       const look = FACADE_LOOKS[style];
-      const bays = baysOf(k);
+      const list = runs[k] ?? [];
+      const bays = list.reduce((sum, run) => sum + run.bays, 0);
       const codes = shops?.[k];
-      const u0 = k * span;
-      const local = doorU >= u0 && doorU < u0 + span ? doorU - u0 : -1;
+      const u0 = cuts[k] ?? 0;
+      const wide = (cuts[k + 1] ?? length) - u0;
+      const local = doorU >= u0 && doorU < u0 + wide ? doorU - u0 : -1;
       facades.push({
         x0: face.left[0] + ux * u0,
         z0: face.left[1] + uz * u0,
-        x1: face.left[0] + ux * (u0 + span),
-        z1: face.left[1] + uz * (u0 + span),
+        x1: face.left[0] + ux * (u0 + wide),
+        z1: face.left[1] + uz * (u0 + wide),
         top,
         nx: face.n[0],
         nz: face.n[1],
         variant: Math.max(0, FACADE_ORDER.indexOf(style)),
         ground,
         floor,
-        bay: span / bays,
+        bay: wide / bays,
         door: local,
         seed: hash01(salt, f * 16 + k, 22),
         color: look.wall,
         ...(codes === undefined ? {} : { bays: codes }),
         ...(edifice ? { edifice: true } : {}),
         ...(station ? { station: true } : {}),
+        ...(local < 0 ? {} : { runs: list }),
+        ...(hours === undefined ? {} : { hours }),
       });
+    }
+    if (hours !== undefined && house !== undefined && !edifice) {
+      const doorway = runs.flat().find((run) => run.door);
+      tenantFront(
+        frontPen(face, walls, plates),
+        length,
+        doorway === undefined ? null : { u: doorU, width: doorway.bay },
+        form,
+        signColumn(signs, house.name),
+        hours,
+      );
     }
     if (station && doorU >= 0)
       stationFront({ face, length, doorU, top, ground, form, signs, city }, facades, walls);
@@ -1589,6 +1778,7 @@ export function cityShape(
     roof,
     roofBoxes,
     facades,
+    ...(plates.length > 0 ? { plates } : {}),
     wallHeight: top,
     doorSide,
     rect,
@@ -1607,9 +1797,12 @@ export function landmarkShape(
   door: { x: number; y: number } | null,
   form: LandmarkForm,
   look: typeof LANDMARK_SETTINGS = LANDMARK_SETTINGS,
+  /** Colonne de l'atlas où son nom est peint (-1: aucune plaque). */
+  sign = -1,
 ): BuildingShape {
   const walls: BoxItem[] = [];
   const facades: FacadeQuad[] = [];
+  const plates: FacadeQuad[] = [];
   const cx = rect.x + rect.w / 2;
   const cz = rect.y + rect.h / 2;
   const doorSide = door === null ? null : doorSideOf(rect, door);
@@ -1631,6 +1824,7 @@ export function landmarkShape(
     roof,
     landmark: form.kind,
     ...(facades.length > 0 ? { facades } : {}),
+    ...(plates.length > 0 ? { plates } : {}),
     wallHeight,
     doorSide,
     rect,
@@ -1759,6 +1953,8 @@ export function landmarkShape(
       dial: { y: dialY, radius },
     });
   });
+  if (door !== null && doorSide !== null)
+    towerFoot(rect, side, door, doorSide, sign, look, walls, plates);
   // Corniche sous le toit, bandeau sous l'étage des cadrans.
   box(
     side + t.cornice.depth * 2,
@@ -1798,14 +1994,95 @@ export function landmarkShape(
   );
 }
 
+/**
+ * Pied d'une tour (`LANDMARK_SETTINGS.tower.foot`): c'est tout ce que la caméra du jeu en voit.
+ * Soubassement sur le pourtour, et sur la face de la porte un petit avant-corps: porte de service
+ * encadrée et sa marche, plaque au nom, horloge basse. Meurtrières de l'escalier sur le fût.
+ */
+function towerFoot(
+  rect: { x: number; y: number; w: number; h: number },
+  side: number,
+  door: { x: number; y: number },
+  doorSide: Side,
+  sign: number,
+  look: typeof LANDMARK_SETTINGS,
+  walls: BoxItem[],
+  plates: FacadeQuad[],
+): void {
+  const { foot, trim, plinth, wall } = look.tower;
+  const { base, front, step, door: leaf, plaque, dial, slit } = foot;
+  const cx = rect.x + rect.w / 2;
+  const cz = rect.y + rect.h / 2;
+  walls.push({
+    x: cx,
+    z: cz,
+    base: 0,
+    w: rect.w + base.proud * 2,
+    h: base.height,
+    d: rect.h + base.proud * 2,
+    yaw: 0,
+    color: base.color,
+    layer: 'wall',
+  });
+  const normals = { south: [0, 1], north: [0, -1], east: [1, 0], west: [-1, 0] } as const;
+  for (const [name, [nx, nz]] of Object.entries(normals)) {
+    const long = nx === 0 ? rect.w : rect.h;
+    const deep = nx === 0 ? rect.h : rect.w;
+    // Meurtrières: l'escalier monte dans le fût, une par volée; la première éclaire le socle.
+    const middle: [number, number] = [cx - (nz * long) / 2, cz + (nx * long) / 2];
+    const pen = frontPen(
+      { left: [middle[0] + (nx * deep) / 2, middle[1] + (nz * deep) / 2], n: [nx, nz] },
+      walls,
+      plates,
+    );
+    for (const y of slit.rows) {
+      const low = y + slit.height < plinth.height;
+      const out = low ? 0 : (side - deep) / 2;
+      const spots = low ? [long * 0.16, long * 0.84] : [long / 2];
+      for (const u of spots) {
+        pen.box(u, out + 0.02, slit.width + 0.24, 0.04, y - 0.12, slit.height + 0.24, trim);
+        pen.box(u, out + 0.03, slit.width, 0.06, y, slit.height, slit.color);
+      }
+    }
+    if (name !== doorSide) continue;
+    const at = nx === 0 ? (door.x - middle[0]) * nz : (middle[1] - door.y) * nx;
+    const p = front.proud;
+    pen.box(at, p / 2, front.width, p, 0, front.height, wall, 'wall');
+    pen.box(at, p / 2 + 0.05, front.width + 0.1, p + 0.1, 0, base.height, base.color, 'wall');
+    // Couronnement de l'avant-corps, et sa deuxième assise en retrait.
+    pen.box(at, p / 2 + 0.08, front.width + 0.3, p + 0.16, front.height, 0.26, trim, 'face');
+    pen.box(at, p / 2, front.width - 0.5, p, front.height + 0.26, 0.2, trim, 'face');
+    pen.quad(at, p + 0.012, front.width, base.height, front.height - base.height, wall, {
+      dial: { y: dial.y, radius: dial.radius },
+    });
+    // Porte de service: marche, encadrement de pierre, vantail de bois à deux pentures de fer.
+    pen.box(at, p + step.depth / 2, step.width, step.depth, 0, step.height, trim, 'face');
+    const sill = step.height;
+    const w = leaf.width + leaf.frame * 2;
+    pen.box(at, p + 0.07, w, 0.14, 0, sill + leaf.height + leaf.frame, trim, 'face');
+    pen.box(at, p + 0.08, leaf.width, 0.16, sill, leaf.height, leaf.color, 'wood');
+    for (const y of [0.4, 1.7])
+      pen.box(at - 0.1, p + 0.09, leaf.width - 0.3, 0.18, sill + y, 0.08, leaf.iron);
+    pen.box(at + leaf.width / 2 - 0.16, p + 0.1, 0.07, 0.2, sill + 1.0, 0.2, '#D4A33E');
+    pen.box(at, p + 0.03, plaque.width + 0.14, 0.06, plaque.y - 0.07, plaque.height + 0.14, trim);
+    if (sign >= 0)
+      pen.quad(at, p + 0.075, plaque.width, plaque.y, plaque.height, plaque.band, {
+        plaque: { sign },
+        hours: [0, 0],
+      });
+  }
+}
+
 /** Bâtiments rangés par tuile (celle de leur centre). */
 export function buildingsByTile(
-  map: Pick<MapDef, 'width' | 'height' | 'buildings'> & Partial<Pick<MapDef, 'objects'>>,
+  map: Pick<MapDef, 'width' | 'height' | 'buildings'> & Partial<Pick<MapDef, 'objects' | 'doors'>>,
   settings: TileSettings = TILE_SETTINGS,
+  houses: ReadonlyMap<string, TradingHouse> = new Map(),
 ): Map<number, BuildingShape[]> {
   const out = new Map<number, BuildingShape[]>();
   const cols = Math.ceil(map.width / TILE_SIZE);
-  const signs = placeSigns(map);
+  const signs = placeSigns(map, houses);
+  const passages = Object.values(map.doors ?? {});
   const hints = shopHints({ objects: map.objects ?? [] });
   const placed: PlacedShop[] = [];
   for (const [id, building] of Object.entries(map.buildings ?? {})) {
@@ -1813,7 +2090,15 @@ export function buildingsByTile(
     const cy = building.rect.y + building.rect.h / 2;
     const tile = Math.floor(cy / TILE_SIZE) * cols + Math.floor(cx / TILE_SIZE);
     const list = out.get(tile) ?? [];
-    list.push(buildingShape(id, building, settings, signs, hints, placed));
+    // Le passage où l'on entre, quand il y en a un: la porte dessinée est à sa place exacte.
+    const at = building.door;
+    const door =
+      at === null || building.form === undefined
+        ? at
+        : (passages.find((d) => Math.hypot(d.x - at.x, d.y - at.y) < 1.5) ?? at);
+    list.push(
+      buildingShape(id, { ...building, door }, settings, signs, hints, placed, houses.get(id)),
+    );
     out.set(tile, list);
   }
   return out;

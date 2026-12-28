@@ -6,7 +6,7 @@ import { checkPseudo, filterPseudoInput } from '../../src/shared/pseudo';
 
 describe('pseudo (F01, H-01)', () => {
   it('accepte les accents, Œ et Ç, chiffres, espaces intérieures, trait d’union et apostrophes', () => {
-    for (const pseudo of ['Hélène', 'Œdipe', 'Çà et là', 'Jean-Luc', "Lou'", 'N’Golo', 'Zoé 2']) {
+    for (const pseudo of ['Hélène', 'Œdipe', 'Çà et là', 'Jean-Luc', "Lou'", 'N’Golo', 'Noé 2']) {
       expect(checkPseudo(pseudo)).toEqual({ ok: true, value: pseudo });
     }
   });

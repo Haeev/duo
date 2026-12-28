@@ -44,6 +44,11 @@ export interface SkittlesOverlayOptions {
   readonly send: (intent: Intent) => void;
   readonly keyLabel: (code: string) => string;
   readonly projectToScreen?: ProjectToScreen;
+  /**
+   * Un écran s'est ouvert au-dessus de la partie (menu du jeu, carnet): il a les touches et la
+   * souris. Une boule en cours de dosage est reposée, jamais lancée. Absent: jamais.
+   */
+  readonly blocked?: () => boolean;
   readonly onCue?: (cue: string) => void;
 }
 
@@ -204,6 +209,8 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
   let held = 0;
   /** Il faut relâcher la touche d'action avant de doser (l'appui qui a lancé la partie). */
   let armed = false;
+  /** Écran au-dessus à l'image précédente: l'appui qui vient de le refermer n'est pas pour la partie. */
+  let wasBlocked = false;
   let sentAim = { aimTenths: 0, spin: 0, gauge: null as number | null };
   let sendLeft = 0;
   let bannerLeft = 0;
@@ -590,7 +597,22 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       const invited = inviteDismissed ? null : table.invited();
       const visible = w !== null && me !== null && (role !== null || cardOpen || invited !== null);
       root.hidden = !visible;
-      if (w !== null && me !== null && dt > 0) handleInput(dt, w, me, role);
+      const blocked = options.blocked?.() === true;
+      if (blocked || wasBlocked) {
+        // Il faudra relâcher la touche qui referme l'écran avant de doser de nouveau.
+        if (holding) {
+          table.setGauge(null);
+          // Le guetteur voit la jauge par la visée envoyée: sans ce dernier envoi, elle s'y figerait.
+          if (role === 'thrower') {
+            sentAim = { aimTenths: Math.round(aimValue), spin, gauge: null };
+            send({ type: 'skittles_aim', ...sentAim });
+          }
+        }
+        holding = false;
+        held = 0;
+        armed = false;
+        wasBlocked = blocked;
+      } else if (w !== null && me !== null && dt > 0) handleInput(dt, w, me, role);
       for (const action of WATCHED) previous.set(action, options.input?.isDown(action) ?? false);
       if (!visible) return;
       const zoom = Number(options.layer.style.zoom) || 1;

@@ -21,6 +21,7 @@ import { createNotebook, type NotebookExtras } from './carnet';
 import { UI_SCALE_FACTOR } from './carnet/lectures';
 import { createKitchen } from './cuisine/index';
 import { createCoopScreen } from './basse-cour/ecran';
+import { COOP_TEXTS } from './basse-cour/textes';
 import { createWorksiteScreen } from './chantier/ecran';
 import { SITE_TEXTS } from './chantier/textes';
 import { DECO_TEXTS } from './deco/textes';
@@ -29,6 +30,9 @@ import type { GameAction } from '../actions';
 import { createDialogue, type BabbleInfo } from './dialogue';
 import { createDialogueScreens } from './ecrans-dialogue';
 import { isDecisionChoice } from './garde-choix';
+import { createStepLines } from './carnet/recits-a-la-demande';
+import { eatPrompt } from './manger';
+import { notebookCue } from './sons-carnet';
 import type { UiSettings } from './carnet/lectures';
 import { createCharacterEditor, type EditorPreviewFactory } from './editeur/editeur';
 import { EDITOR_SETTINGS } from './editeur/reglages';
@@ -49,7 +53,8 @@ import { fitScale, promptModel } from './modeles';
 import { createFishingOverlay } from './peche/index';
 import { createArchiveScreenOnDemand } from './rapprochements/a-la-demande';
 import { createServiceScreenOnDemand } from './service/a-la-demande';
-import { createSkittlesOverlay, type SkittlesInput } from './quilles/index';
+import { createSkittlesOverlayOnDemand } from './quilles/a-la-demande';
+import type { SkittlesInput } from './quilles/index';
 import type { SkittlesTable } from '../simulation/quilles/table';
 import { createStage, type StageSoundPort } from './musique/index';
 import { spriteMarkup } from './pictos';
@@ -65,6 +70,9 @@ import './interface.css';
 import './carnet/carnet.css';
 import './encre/cadres.css';
 import './encre/encre.css';
+
+/** Refus propres à la basse-cour (nom d'une poule): leurs phrases vivent dans son dossier. */
+const COOP_REFUSALS: Readonly<Record<string, string>> = COOP_TEXTS.refusals;
 
 /** Refus d'un passage fermé: la phrase `says` du verrou ou de la porte remplace le texte générique. */
 const PASSAGE_REASONS: ReadonlySet<string> = new Set(['not-yet', 'door-locked', 'shop-closed']);
@@ -207,6 +215,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
 
   let now = 0;
   const hud = createHud(layer, view.content, keyLabel, options.projectToScreen);
+  // Étapes franchies par l'autre joueur: une ligne chacune.
+  const stepLines = createStepLines(view.content);
   const decisionBanner = createDecisionBanner(layer, view.content);
   // Indicateur de rythme de la draisine, pour qui est à bord.
   const vehicleGauge = createVehicleGauge(
@@ -410,7 +420,12 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       const says = passageSays({ content: view.content, world }, target);
       if (says !== null) return says;
     }
-    return ORDER_REFUSALS[reason] ?? shopRefusalText(reason) ?? refusalText(reason);
+    return (
+      ORDER_REFUSALS[reason] ??
+      shopRefusalText(reason) ??
+      COOP_REFUSALS[reason] ??
+      refusalText(reason)
+    );
   }
 
   function onEvent(event: GameEvent): void {
@@ -535,6 +550,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'order_renewed':
         hud.notice(now, 'info', ORDER_TEXTS.notice);
         break;
+      case 'quest_step_done':
+        stepLines.onEvent(event);
+        break;
       case 'mirror_opened': {
         const world = view.world();
         if (event.player === me && world !== null && lookRevealed(world, me))
@@ -614,7 +632,6 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'need_tier':
       case 'quest_done':
       case 'quest_opened':
-      case 'quest_step_done':
       case 'scene_beat':
       case 'scene_ended':
       case 'scene_gesture':
@@ -800,6 +817,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     keyTarget,
     busy: () =>
       editor.isOpen() ||
+      gameMenu?.isOpen() === true ||
       deco.isOpen() ||
       dialogue.isOpen() ||
       shop.isOpen() ||
@@ -847,6 +865,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       keyLabel,
       keyTarget,
       onCue: (cue: string) => options.onCue?.(cue),
+      // Une réplique ou un geste de scène prend aussi la touche d'action, canne en main ou non.
+      blocked: () => covered() || sceneLine.capturing() || sceneOverlay.active(),
     },
     ...(keysOf === undefined ? {} : { keysOf }),
     ...(options.projectToScreen === undefined ? {} : { projectToScreen: options.projectToScreen }),
@@ -854,7 +874,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   const skittles =
     options.skittles === undefined
       ? null
-      : createSkittlesOverlay({
+      : createSkittlesOverlayOnDemand({
           layer,
           content: view.content,
           world: view.world,
@@ -867,6 +887,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
             ? {}
             : { projectToScreen: options.projectToScreen }),
           onCue: (cue: string) => options.onCue?.(cue),
+          blocked: covered,
         });
   // Service de restaurant (Midi pile): ce que le poste de ce joueur a le droit de voir.
   const service = createServiceScreenOnDemand({
@@ -919,8 +940,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     }
     if (kitchen.isOpen() || coop.isOpen() || stage.isOpen() || service.isOpen()) return;
     if (archives.isOpen()) return;
-    // Les quilles lisent leurs touches par les actions du manifeste: rien d'autre ne s'ouvre.
-    if (skittles?.capturing() === true) return;
+    // Les quilles lisent leurs touches par les actions du manifeste: rien d'autre ne s'ouvre. Une
+    // invitation reçue écran ouvert attend: les touches restent à l'écran.
+    if (skittles?.capturing() === true && !closableOpen()) return;
     if (raw.repeat && (raw.code === 'Space' || raw.code === 'Enter')) return;
     let used = false;
     if (editor.isOpen()) used = editor.key(raw);
@@ -950,22 +972,33 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   keyTarget.addEventListener('keydown', onKey);
 
   /** Un écran de l'interface qui se ferme par Retour ou Échap est ouvert (hors menu du jeu). */
-  const closableOpen = (): boolean =>
-    editor.isOpen() ||
-    deco.isOpen() ||
-    dialogue.isOpen() ||
-    shop.isOpen() ||
-    workshop.isOpen() ||
-    orderScreen.isOpen() ||
-    worksite.isOpen() ||
-    street.isOpen() ||
-    notebook.isOpen() ||
-    kitchen.isOpen() ||
-    stage.isOpen() ||
-    service.isOpen() ||
-    archives.isOpen() ||
-    coop.isOpen() ||
-    chapterEnd.isOpen();
+  function closableOpen(): boolean {
+    return (
+      editor.isOpen() ||
+      deco.isOpen() ||
+      dialogue.isOpen() ||
+      shop.isOpen() ||
+      workshop.isOpen() ||
+      orderScreen.isOpen() ||
+      worksite.isOpen() ||
+      street.isOpen() ||
+      notebook.isOpen() ||
+      kitchen.isOpen() ||
+      stage.isOpen() ||
+      service.isOpen() ||
+      archives.isOpen() ||
+      coop.isOpen() ||
+      chapterEnd.isOpen()
+    );
+  }
+
+  /**
+   * Un écran couvre l'activité en cours (pêche, quilles): il lui prend toutes les touches. Aucune
+   * touche ne fait deux choses à la fois.
+   */
+  function covered(): boolean {
+    return gameMenu?.isOpen() === true || closableOpen();
+  }
 
   /** Rend Échap à l'écran ouvert, par le chemin de ses touches (`isBack`), sans passer par le DOM. */
   const closeScreen = (): void => {
@@ -974,7 +1007,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     for (const listener of [...ownKeyListeners]) listener(back);
   };
 
-  let notebookWasOpen = false;
+  let notebookWas = notebook.opened();
   const assistSync = createAssistSync();
   return {
     notice(text) {
@@ -1020,10 +1053,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       );
       dialogue.frame(dtMs);
       notebook.frame(world, me);
-      if (notebook.isOpen() !== notebookWasOpen) {
-        notebookWasOpen = notebook.isOpen();
-        options.onCue?.(notebookWasOpen ? 'carnet-ouvre' : 'carnet-ferme');
-      }
+      const cue = notebookCue(notebookWas, notebook.opened());
+      notebookWas = notebook.opened();
+      if (cue !== null) options.onCue?.(cue);
       shop.frame(world, me, now);
       workshop.frame(world, me, now);
       orderScreen.frame(world, me, now);
@@ -1055,10 +1087,14 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       const prompt =
         menu || sceneOverlay.active() || sceneLine.hidesPrompt()
           ? null
-          : promptModel(view.content, world, me, view.aim(me), {
+          : (promptModel(view.content, world, me, view.aim(me), {
               act: keyLabel('Space'),
               board: keyLabel('Space'),
-            });
+            }) ??
+            (fishing.capturing() ? null : eatPrompt(view.content, world, me, pad.label('act'))));
+      const stepped = stepLines.frame(world, me);
+      // Un avis dure depuis l'heure qu'on lui donne: la phrase reste le temps de se lire.
+      if (stepped !== null) hud.notice(now + stepped.extraMs, 'plume', stepped.text);
       hud.frame({
         now,
         world,
