@@ -7,6 +7,7 @@
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { postureOf } from '../briques/postures';
 import { interiorAt } from '../lieux/portes';
+import { EARLY_WAKE_KEY } from '../noyau/horloge';
 import type { SimContext } from '../noyau/systemes';
 import { playerFactKey, recall, remember } from './memoire';
 import { RULES } from './reglages';
@@ -28,7 +29,10 @@ export function noteMemories(sim: SimContext): void {
   const { world, content } = sim;
   if (world.common.phase !== 'day') return;
   const placeState = world.places[world.common.place];
-  const dawn = sim.events?.some((e) => e.type === 'day_started' && !e.slept) === true;
+  const dawn =
+    sim.events?.some((e) => e.type === 'day_started' && !e.slept) === true &&
+    // Levés par le réveil d'une scène de 5 h 12: ils ont dormi.
+    recall(world, EARLY_WAKE_KEY)?.day !== world.common.day - 1;
   if (dawn)
     for (const p of [0, 1] as const)
       if (placeState === undefined || postureOf(placeState, p)?.kind !== 'sleep')

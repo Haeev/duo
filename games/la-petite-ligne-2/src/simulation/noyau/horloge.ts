@@ -1,10 +1,14 @@
 /**
  * L'horloge du jeu. Une seule heure pour tous les lieux; la nuit se joue comme le jour et le
- * lendemain arrive seul à l'aube, où que l'on soit. Dormir à deux saute au matin (brique `sleep`).
+ * lendemain arrive seul à l'aube, où que l'on soit. Dormir à deux saute au matin (brique `sleep`), ou
+ * à l'heure du réveil quand une scène attend le duo avant l'aube.
  * Rythme et bornes dans `reglages.json` (`clock`): à 125 s par heure de jeu, le jour (6 h à
  * 20 h 30) dure 30 min 12 s réelles et la nuit 19 min 48 s.
  */
 import type { Settings } from '../../donnees/schemas/reglages';
+import { standUp } from '../briques/postures';
+import { remember } from '../regles/memoire';
+import { earlyWake } from '../scenes/reveil';
 import { MINUTES_PER_DAY } from './constantes';
 import type { SimContext } from './systemes';
 
@@ -44,8 +48,24 @@ export function advanceClock(sim: SimContext): void {
   addMinutes(sim, (sim.dt * 60) / sim.content.settings.clock.secondsPerHour);
 }
 
-/** Les deux joueurs dorment: réveil à l'aube du lendemain. */
+/** Fait daté du jour où le réveil a sonné avant l'aube: la nuit a été dormie, elle n'est pas blanche. */
+export const EARLY_WAKE_KEY = 'sommeil.reveil-tot';
+
+/**
+ * Les deux joueurs dorment: réveil à l'aube du lendemain, ou plus tôt si une scène les attend avant
+ * elle (`scenes/reveil.ts`). Le réveil sonne: ils se lèvent, et le jour suivant viendra à l'aube.
+ * L'événement est celui d'une nuit dormie (fondu, sauvegarde), au jour en cours.
+ */
 export function skipToMorning(sim: SimContext): void {
-  sim.world.minutes = sim.content.settings.clock.dayStart;
-  startDay(sim, true);
+  const early = earlyWake(sim);
+  if (early === null) {
+    sim.world.minutes = sim.content.settings.clock.dayStart;
+    startDay(sim, true);
+    return;
+  }
+  sim.world.minutes = early;
+  for (const player of [0, 1] as const) standUp(sim, player);
+  remember(sim, EARLY_WAKE_KEY, true, 'duo');
+  sim.touch('players');
+  sim.emit({ type: 'day_started', day: sim.world.common.day, slept: true });
 }
