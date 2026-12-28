@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "palissade-aux-affiches",
+  "name": "Palissade aux affiches",
+  "model": "site-hoarding-posters",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "La même palissade, là où passe du monde: réclame de Belair Promotion côté rue (sud), spectacle et avis au dos.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

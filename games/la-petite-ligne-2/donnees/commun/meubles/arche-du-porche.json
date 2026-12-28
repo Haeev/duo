@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "arche-du-porche",
+  "name": "Arche du porche",
+  "model": "station-arch",
+  "size": {
+    "w": 8,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "pourquoi": "Entre les deux ailes de la gare: elle dit « gare » à qui arrive par la place (sud) et donne l'heure des deux côtés; on passe dessous.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
+}
