@@ -1,6 +1,6 @@
 /**
  * Onglet Enquête: le Tableau des dossiers d'archives (`simulation/rapprochements/`), une page par
- * dossier, le plus récent d'abord. Un lieu pas encore chargé dans cette séance n'y paraît pas. Le signet ne paraît qu'au premier dossier entamé.
+ * dossier, le plus récent d'abord, où que soit le duo. Le signet paraît au premier dossier entamé.
  */
 import type { Content } from '../../donnees/charger';
 import type { ReadonlyWorld } from '../../etat/monde';

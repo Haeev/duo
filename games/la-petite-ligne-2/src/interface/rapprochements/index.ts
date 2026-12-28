@@ -328,7 +328,7 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
 
   function draw(world: ReadonlyWorld): void {
     const v = view;
-    const parts = [head, side, ...slots, strings, slip, naming, foot];
+    const parts = [head, side, ...slots, strings, slip, meeting, naming, foot];
     for (const node of parts) show(node, v !== null);
     if (v !== null) {
       setHtml(head, headHtml(v, world.minutes));
