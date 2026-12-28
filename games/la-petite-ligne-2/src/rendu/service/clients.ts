@@ -11,8 +11,9 @@ import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import { postOf, serviceOf } from '../../simulation/service/lecture';
 
 const PREFIX = 'client';
-/** À l'entrée, faute de table: une file le long du mur, à partir de la porte (m). */
-const QUEUE = { x: 0.9, first: 1.6, step: 0.9, beside: 0.7 } as const;
+/** File d'attente (m): écart entre deux clients, et celui d'un couple, côte à côte. */
+const QUEUE = { step: 0.9, beside: 0.7 } as const;
+const TOWARD = { north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0] } as const;
 
 const COMPANION = 'compagnon';
 
@@ -75,13 +76,16 @@ export function withClients(
     const pair = clients?.[client.type]?.companion !== undefined;
     if (client.table === null) {
       if (interior === undefined) continue;
-      // La porte est au milieu du mur ouest: la file s'allonge vers le sud, dos au mur.
-      const y = interior.at.y + interior.height / 2 + QUEUE.first + waiting * QUEUE.step;
-      guests[id] = figure(interior.at.x + QUEUE.x, y, 0, null);
+      // Où l'on attend et vers où la file s'allonge: la fiche du service le dit.
+      const { queue } = def.room;
+      const [dx, dy] = TOWARD[queue.toward];
+      const x = interior.at.x + queue.x + dx * waiting * QUEUE.step;
+      const y = interior.at.y + queue.y + dy * waiting * QUEUE.step;
+      guests[id] = figure(x, y, 0, null);
       if (pair)
         guests[clientId(client.type, client.id, true)] = figure(
-          interior.at.x + QUEUE.x + QUEUE.beside,
-          y,
+          x + Math.abs(dy) * QUEUE.beside,
+          y + Math.abs(dx) * QUEUE.beside,
           0,
           null,
         );

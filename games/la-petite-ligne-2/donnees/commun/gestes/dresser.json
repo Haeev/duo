@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "dresser",
+  "pourquoi": "Dresser ou débarrasser une table, ajouter une garniture: on pose ou on prend un objet à plat, la table ne bouge pas.",
+  "activity": "gesture",
+  "match": {
+    "clip": "dresser"
+  },
+  "clip": "reach",
+  "tool": null
+}

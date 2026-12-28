@@ -4,7 +4,8 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 
 | Fichier                 | Rôle                                                                                                     |
 | ----------------------- | -------------------------------------------------------------------------------------------------------- |
-| `index.ts`              | le système de l'hôte: tabliers, arrivées, travaux, pourboires, échange de postes, fermeture              |
+| `index.ts`              | l'entrée du système: le moteur se charge avec les lots du lieu (`loadService`, `src/main.ts`)            |
+| `moteur.ts`             | le système de l'hôte: tabliers, arrivées, travaux, pourboires, échange de postes, fermeture              |
 | `lecture.ts`            | pur: heures, humeur, et `serviceView`: ce que CE poste a le droit de voir (rien d'autre ne va à l'écran) |
 | `offres.ts`, `visee.ts` | purs: ce que la touche d'action offre à ce poste devant chaque meuble, et le meuble visé                 |
 | `plats.ts`              | purs: poste, geste raccourci (celui de `cuisine/minijeu.ts`), ticket et vignette d'une recette `service` |
@@ -16,6 +17,13 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 État: `etat/service.ts`, dans le lieu (`place.service`), entier sur les deux machines et dans la sauvegarde. La séparation des informations se fait à la lecture: l'interface et le rendu passent par `serviceView`, jamais par l'état. Rien à déclarer pour les coupures: la pause suspend, la reprise d'une sauvegarde rend le geste en cours (ticket à refaire) et garde tout le reste.
 
 Écran: `src/interface/service/`. Clients et assiettes: `src/rendu/service/`. Tests: `tests/service.test.ts`, `tests/service-rythme.test.ts` (deux robots), `tests/visa-brasserie.test.ts`.
+
+## Règles à savoir
+
+- **Heures**: on prend son tablier de 12 h à 13 h (`lastStart`), le soir de 19 h à 20 h. Pris tard, il reste moins de clients, donc le service ne compte pas toujours comme réussi: la part se compte sur les clients du niveau.
+- **Besoins**: un joueur à bout (faim, sommeil) ne peut pas prendre un tablier, mais un service commencé va au bout. La visée du service passe avant le contrôle des besoins, exprès: personne ne reste bloqué en plein coup de feu.
+- **Un client perdu** rend 5 s de patience à tous ceux qui attendent (`client.solace`): un coup de feu mal parti ne vide pas la salle.
+- **Gestes et sons**: les clips du service (`servir`, `dresser`, `plonge`, `au-piano`, dans `commun/gestes/`) sont à lui. Le système n'émet pas `gesture_done`: il hériterait des sons et des feuilles de la cueillette.
 
 ## Ajouter un type de client
 
@@ -32,7 +40,7 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 ## Ajouter un service
 
 1. `pnpm nouveau service <id> <lieu>` crée `lieux/<lieu>/services/<id>.json` (même remarque pour un lieu pas encore livré).
-2. Pose les meubles par l'Atelier: tables et chaises, un passe-plat, deux crochets à brique `apron`, feux, plan de travail, plonge; écris leurs identifiants dans `room`.
+2. Pose les meubles par l'Atelier: tables et chaises, un passe-plat, deux crochets à brique `apron`, feux, plan de travail, plonge; écris leurs identifiants dans `room`, avec le côté de la cuisine (`kitchen`) et le début de la file (`queue`).
 3. Au moins autant de types de clients que de couverts; un niveau sans condition d'abord. `pnpm test`: le chargeur nomme toute faute.
 
 ## Commandes toutes différentes
@@ -43,7 +51,7 @@ Deux commandes ouvertes en même temps diffèrent par le plat ou par la variante
 
 Un niveau (`levels`) est une ligne de champs: conditions, clients, tables ouvertes, rythme, coups de main. Un créneau (`sessions`: le soir, la fête du 14) rejoue les mêmes niveaux à d'autres heures, avec ses répliques, ses invités et ses propres faits (`faits-soir`, `jour-soir`).
 
-- **Ce qui ouvre une étoile**: le nombre de services réussis (`reussis`: au moins 75 % des clients attendus servis), tous créneaux ensemble. Un service raté ne compte pas et ne coûte rien. Quand l'acte 2 et la première suite secondaire seront en données, leurs faits s'ajoutent au `when` du niveau (`any`).
+- **Ce qui ouvre une étoile**: le nombre de services réussis (`reussis`: au moins 75 % des clients attendus servis), tous créneaux ensemble. Un service raté ne compte pas et ne coûte rien. **Provisoire** (2, 4, 7 et 11 services réussis): le cahier ouvre les étoiles par l'histoire; quand l'acte 2 et la première suite secondaire seront en données, leurs faits s'ajoutent au `when` du niveau (`any`).
 - **Plat imposé** (`imposed`, `impose`): un quatrième plat, connu du duo ou non. On le commande et on le paie comme un plat aimé.
 - **Coups de main** (`help`): les « deux serveurs de trop » refont une table, lavent une assiette, notent la commande de qui appelle depuis longtemps; Léonce coupe une garniture. Chacun à son allure, donc les joueurs gagnent à les devancer.
 - **Cuisine chargée**: `batch`, deux tickets du même plat partent d'un geste; `rush`, la salle relance un ticket qui passe en tête.

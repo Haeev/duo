@@ -20,6 +20,7 @@ import { currentBlockers } from '../src/simulation/noyau/obstacles';
 import { createSim, type Sim } from '../src/simulation/noyau/pas';
 import { HOOKS } from '../src/simulation/quetes/crochets';
 import { recall as recallFact } from '../src/simulation/regles/memoire';
+import { loadService } from '../src/simulation/service/index';
 import { sceneView } from '../src/simulation/scenes/lecture';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 import { fabriquer, type Fabrication } from '../outils/lieu/chaine';
@@ -68,6 +69,8 @@ export function addHautefonte(files: Record<string, unknown>, fab: Fabrication):
 
 /** Les fichiers du jeu avec Hautefonte ouvert, au départ d'Aubrune au matin de « En voiture ». */
 export async function hautefonteFiles(): Promise<Record<string, Json>> {
+  // Comme le jeu à l'entrée du lieu (`src/main.ts`).
+  await loadService();
   const files = gameDataFiles() as Record<string, Json>;
   const fab = await fabriquer(lirePlan(dossierPlan(HAUTEFONTE)), chargerContexte(HAUTEFONTE));
   if (fab.rapport.erreurs.length > 0) throw new Error(fab.rapport.erreurs.join('\n'));

@@ -404,6 +404,7 @@ function fillEverything(sim: Sim): void {
         since: 4550,
         bread: true,
         copies: null,
+        refused: [6],
       },
       {
         id: 2,
@@ -416,6 +417,7 @@ function fillEverything(sim: Sim): void {
         since: 5000,
         bread: false,
         copies: 1,
+        refused: [],
       },
     ],
     tickets: [

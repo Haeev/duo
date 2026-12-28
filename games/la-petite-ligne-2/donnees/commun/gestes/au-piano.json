@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "au-piano",
+  "pourquoi": "Le geste d'un plat pendant un service: devant le feu ou le plan, la cuillère de bois à la main, comme à la cuisine de la maison.",
+  "activity": "gesture",
+  "match": {
+    "clip": "au-piano"
+  },
+  "clip": "cook-stir",
+  "tool": {
+    "model": "held-spoon"
+  }
+}

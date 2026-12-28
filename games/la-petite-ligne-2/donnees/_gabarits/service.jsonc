@@ -21,6 +21,11 @@
     // Un niveau à 3 couverts ouvre les 3 premières: mets devant les plus proches du passe-plat.
     "tables": [{ "table": "exemple-table", "seat": "exemple-chaise" }],
     "pass": "exemple-passe-plat",
+    // De quel côté du passe-plat est la cuisine: north, east, south ou west (chaque poste a l'autre voilé).
+    "kitchen": "east",
+    // Où attend le premier client sans table, en mètres depuis le coin nord-ouest de l'intérieur, et
+    // vers où la file s'allonge: près de la porte, hors du passage.
+    "queue": { "x": 1, "y": 3, "toward": "south" },
     // Meubles à brique { "brick": "apron", "service": "<id>", "post": "salle" } (et "cuisine").
     "hooks": { "salle": "exemple-crochet-salle", "cuisine": "exemple-crochet-cuisine" },
     // Feux (un plat chacun), plans de travail (plats froids et garnitures), plonge.

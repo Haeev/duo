@@ -221,6 +221,15 @@ export const ServiceSchema = v.strictObject({
     ),
     /** Le passe-plat: la seule chose que les deux postes partagent. */
     pass: IdSchema,
+    /** Où est la cuisine, vue du passe-plat: la salle ne la voit pas, et l'inverse. */
+    kitchen: v.picklist(['north', 'east', 'south', 'west']),
+    /** Où attend le premier client sans table (m, depuis le coin nord-ouest de l'intérieur). */
+    queue: v.strictObject({
+      x: FiniteSchema,
+      y: FiniteSchema,
+      /** Vers où la file s'allonge. */
+      toward: v.picklist(['north', 'east', 'south', 'west']),
+    }),
     /** Crochets à tabliers: on y prend son poste, on y échange les casquettes. */
     hooks: v.strictObject({ salle: IdSchema, cuisine: IdSchema }),
     /** Feux (un plat chacun), plans de travail, plonge. */

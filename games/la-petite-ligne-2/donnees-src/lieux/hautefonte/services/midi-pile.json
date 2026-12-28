@@ -6,7 +6,7 @@
   "interior": "brasserie",
   "from": 720,
   "to": 840,
-  "lastStart": 750,
+  "lastStart": 780,
   "when": [
     {
       "type": "remembered",
@@ -58,6 +58,12 @@
       }
     ],
     "pass": "brasserie-passe-plat",
+    "kitchen": "east",
+    "queue": {
+      "x": 0.9,
+      "y": 8.6,
+      "toward": "south"
+    },
     "hooks": {
       "salle": "brasserie-crochet-salle",
       "cuisine": "brasserie-crochet-cuisine"
@@ -316,7 +322,7 @@
       "name": "Service du soir",
       "from": 1140,
       "to": 1260,
-      "lastStart": 1170,
+      "lastStart": 1200,
       "stars": 4,
       "when": [
         {
@@ -336,7 +342,7 @@
       "name": "Soirée spéciale",
       "from": 1140,
       "to": 1260,
-      "lastStart": 1170,
+      "lastStart": 1200,
       "stars": 4,
       "when": [],
       "seasonDays": [14],

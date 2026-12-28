@@ -47,6 +47,19 @@ function checkRoom(content: Content, place: PlaceContent, def: ServiceDef, at: s
     )
       problems.push(`${at}: le meuble « ${id} » n'a pas la brique « ${brick} »`);
   }
+  for (const post of ['salle', 'cuisine'] as const) {
+    const object = place.map.objects.find((o) => o.id === room.hooks[post]);
+    const apron = content.props[object?.type ?? '']?.bricks.find((b) => b.brick === 'apron');
+    if (apron?.brick !== 'apron') continue;
+    if (apron.service !== def.id || apron.post !== post)
+      problems.push(
+        `${at}: le crochet « ${room.hooks[post]} » donne le poste « ${apron.post} » de « ${apron.service} », pas « ${post} » de « ${def.id} »`,
+      );
+  }
+  // Un meuble, un rôle: la touche d'action n'en offre qu'un.
+  const roles = named.map(([id]) => id);
+  for (const id of new Set(roles.filter((r, i) => roles.indexOf(r) !== i)))
+    problems.push(`${at}: meuble « ${id} » nommé deux fois`);
   return problems;
 }
 
@@ -76,6 +89,10 @@ export function validateServices(content: Content, check: ServiceCheckers): stri
     problems.push(`commun/recettes: deux plats marqués \`service\` ont la vignette « ${hint} »`);
   for (const place of Object.values(content.places)) {
     const base = `lieux/${place.def.id}`;
+    for (const o of place.map.objects)
+      for (const b of content.props[o.type]?.bricks ?? [])
+        if (b.brick === 'apron' && place.services[b.service] === undefined)
+          problems.push(`${base}/carte.json, ${o.id}: service inconnu « ${b.service} »`);
     for (const client of Object.values(place.clients)) {
       const at = `${base}/clients/${client.id}.json`;
       for (const id of [...client.likes, ...client.dislikes]) recipe(id, at);

@@ -67,9 +67,14 @@ const SHOUT_S = 3.5;
 const NOTE_S = 3;
 const BRIEF_S = 9;
 const END_GUARD_S = 0.6;
+/** Une scène née du service (le visa) commence juste après lui: la carte lui laisse le pas (s). */
+const END_WAIT_S = 0.4;
 /** Étoiles à partir desquelles la consigne dit les tours de main plutôt que les bases. */
 const TRICKS_FROM = 3;
 const HEIGHT = { client: 1.9, table: 1.05, pass: 1.15, fire: 1.25, veil: 1.3 } as const;
+
+/** Du passe-plat à la cloison qui sépare les deux postes (m). */
+const WALL = 0.75;
 
 /** Étoiles d'un service, pleines puis vides. */
 function stars(count: number): string {
@@ -198,13 +203,13 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
   let briefLeft = 0;
   let briefFor: Post | null = null;
   let game: { readonly key: string; readonly title: string; readonly play: Minigame } | null = null;
-  let ended: { readonly event: Ended; age: number } | null = null;
+  let ended: { readonly event: Ended; age: number; wait: number } | null = null;
   let showing = false;
   /** Bas et bord droit des papiers du poste, relevés quand ils changent. */
   let papers = { bottom: 0, right: 0 };
 
   /** Une scène ou un dialogue se joue: le compte des pourboires attend son tour. */
-  const waiting = (): boolean => options.busy?.() ?? false;
+  const waiting = (): boolean => (options.busy?.() ?? false) || (ended !== null && ended.wait > 0);
   const nameOf = (player: PlayerIndex): string => options.world()?.players[player].name ?? '';
 
   function say(node: HTMLElement, html: string): void {
@@ -402,27 +407,33 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     if (pass !== null && interior !== undefined) {
       const { x, y } = interior.at;
       // Vu de la salle, le passe-plat reste découvert: c'est là qu'elle vient chercher.
-      const wall = pass.x + (view.post === 'salle' ? 0.75 : -0.75);
-      const [x0, x1] = view.post === 'salle' ? [wall, x + interior.width] : [x, wall];
-      const y1 = y + interior.height;
+      const { kitchen } = def.room;
+      const across = kitchen === 'east' || kitchen === 'west';
+      const into =
+        (kitchen === 'east' || kitchen === 'south' ? 1 : -1) * (view.post === 'salle' ? 1 : -1);
+      const wall = (across ? pass.x : pass.y) + into * WALL;
+      const far = { x: x + interior.width, y: y + interior.height };
+      const [x0, x1] = !across ? [x, far.x] : into > 0 ? [wall, far.x] : [x, wall];
+      const [y0, y1] = across ? [y, far.y] : into > 0 ? [wall, far.y] : [y, wall];
       const me = world.players[view.partner === 0 ? 1 : 0];
       const at = extend(project, me.body.x, me.body.y);
       const corners =
         at === null
           ? []
           : [
-              at(x0, y, 0),
-              at(x1, y, 0),
+              at(x0, y0, 0),
+              at(x1, y0, 0),
               at(x0, y1, 0),
               at(x1, y1, 0),
-              at(x0, y, HEIGHT.veil),
-              at(x1, y, HEIGHT.veil),
+              at(x0, y0, HEIGHT.veil),
+              at(x1, y0, HEIGHT.veil),
             ];
       if (corners.length >= 3) {
         path = `M${hull(corners)
           .map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
           .join('L')}Z`;
-        middle = project(view.post === 'salle' ? wall + 2.5 : wall - 2.5, pass.y + 2, 0.6);
+        const deep = wall + into * 2.5;
+        middle = across ? project(deep, pass.y + 2, 0.6) : project(pass.x + 2, deep, 0.6);
       }
     }
     if (shape.getAttribute('d') !== path) shape.setAttribute('d', path);
@@ -559,7 +570,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     const quote = event.review?.good === true ? review?.good : review?.bad;
     return `<h2>${event.finished ? e.title : e.stopped}</h2>
       <p class="etoiles">${stars(event.stars)}</p>
-      <p>${fill(e.served, { n: event.served, max: event.expected })}</p>
+      <p>${fill(event.served === 0 ? e.servedNone : event.served === 1 ? e.servedOne : e.served, { n: event.served, max: event.expected })}</p>
       ${event.lost > 0 ? `<p>${event.lost === 1 ? e.lostOne : fill(e.lost, { n: event.lost })}</p>` : ''}
       <p class="sous">${e.tips} <b>${formatEuros(event.tips)}</b></p>
       ${event.bonus > 0 ? `<p><small>${fill(e.bonus, { sous: formatEuros(event.bonus) })}</small></p>` : ''}
@@ -616,7 +627,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     const world = options.world();
     if (me === null || world === null) return;
     if (event.type === 'service_ended') {
-      ended = { event, age: 0 };
+      ended = { event, age: 0, wait: END_WAIT_S };
       game = null;
       options.onCue?.('choix');
       return;
@@ -636,7 +647,13 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     }
     if (event.type === 'service_swap') {
       const post = serviceOf({ content, world })?.state.posts[me];
-      if (event.what === 'cancelled') tell(T.swap.cancelled);
+      if (event.what === 'expired') tell(T.swap.expired);
+      else if (event.what === 'cancelled')
+        tell(
+          event.by === me
+            ? T.swap.cancelled.mine
+            : fill(T.swap.cancelled.theirs, { nom: nameOf(event.by) }),
+        );
       else if (event.what === 'done') {
         // Chez l'invité, l'état de l'échange arrive un peu après l'événement: le poste se dit à
         // l'image, quand il a vraiment changé (`frame`).
@@ -678,6 +695,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       const world = options.world();
       const me = options.local();
       if (world === null || me === null) return;
+      if (ended !== null) ended.wait -= dt;
       const closing = ended !== null && !waiting();
       if (ended !== null && closing) {
         ended.age += dt;
@@ -713,7 +731,12 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       }
       syncGame(world, me);
       if (game !== null) {
+        const { kind, lastMarkAge } = game.play.view();
         const grade = game.play.update(dt);
+        const after = game.play.view();
+        // Chaque coup s'entend, comme à la cuisine de la maison.
+        if (after.lastMark !== null && after.lastMarkAge < lastMarkAge)
+          options.onCue?.(kind === 'season' || kind === 'plate' ? 'choix' : `cuisine-${kind}`);
         if (grade !== null) send({ type: 'service_gesture', grade });
       }
       drawVeil(view, def, world);

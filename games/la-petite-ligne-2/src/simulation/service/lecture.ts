@@ -108,7 +108,8 @@ export function currentSlot(
     ? 'service-done-today'
     : !at(slot)
       ? 'service-hours'
-      : minutes > slot.lastStart
+      : // « Avant une heure » dure tant que l'horloge montre 13 h 00.
+        Math.floor(minutes) > slot.lastStart
         ? 'service-too-late'
         : null;
   return { session, reason };

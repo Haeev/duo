@@ -46,12 +46,12 @@ export const SERVICE_EVENTS = [
     session: v.nullable(IdSchema),
   }),
   /**
-   * Un client s'assoit, appelle, s'impatiente (`fidgets`: il passe au dernier cran de sa
+   * Un client s'assoit (la porte), s'impatiente (`fidgets`: il passe au dernier cran de sa
    * patience), ou s'en va (la salle seule le voit).
    */
   v.strictObject({
     type: v.literal('service_client'),
-    what: v.picklist(['seated', 'calls', 'fidgets', 'lost', 'leaves']),
+    what: v.picklist(['seated', 'fidgets', 'lost']),
     to: PlayerIndexSchema,
     client: Ticket,
     kind: IdSchema,
@@ -93,11 +93,16 @@ export const SERVICE_EVENTS = [
     to: PlayerIndexSchema,
   }),
   /** L'assiette d'un autre: elle reste en main. */
-  v.strictObject({ type: v.literal('service_wrong'), ticket: Ticket, table: Ticket }),
-  /** Échange demandé, annulé (délai passé ou demande reprise), fait. */
+  v.strictObject({
+    type: v.literal('service_wrong'),
+    ticket: Ticket,
+    table: Ticket,
+    to: PlayerIndexSchema,
+  }),
+  /** Échange demandé, repris par qui l'a demandé, éteint au bout du délai, fait. */
   v.strictObject({
     type: v.literal('service_swap'),
-    what: v.picklist(['asked', 'cancelled', 'done']),
+    what: v.picklist(['asked', 'cancelled', 'expired', 'done']),
     by: PlayerIndexSchema,
   }),
   /**

@@ -20,7 +20,7 @@
             {
               "type": "time_is",
               "from": 720,
-              "to": 751
+              "to": 781
             }
           ],
           "next": "midi"
@@ -39,7 +39,7 @@
             {
               "type": "time_is",
               "from": 1140,
-              "to": 1171
+              "to": 1201
             }
           ],
           "next": "soir"

@@ -28,7 +28,7 @@ import {
 } from '../src/simulation/service/lecture';
 import { offerAt } from '../src/simulation/service/offres';
 import { SERVICE } from '../src/simulation/service/reglages';
-import { tipFor } from '../src/simulation/service/index';
+import { tipFor } from '../src/simulation/service/moteur';
 import { HAUTEFONTE, openHautefonte, resumed } from './aides-hautefonte';
 import { act, contextOf, wait } from './aides-l3';
 import { createBench, FAST } from './aides-machine-lente';
@@ -105,6 +105,7 @@ function seatOnly(sim: Sim, types: readonly string[], dish: string): ServiceClie
     until: sim.world.tick + 40 * SIM_HZ,
     bread: false,
     copies: null,
+    refused: [],
   }));
   for (const t of state.tables) t.state = t.id <= types.length ? 'taken' : 'set';
   return state.clients;
@@ -178,7 +179,7 @@ describe('le service du soir et la soirée spéciale', () => {
     expect(reason(EVENING, 9, 4)).toBeNull();
     expect(reason(EVENING, 9, 3)).toBe('service-hours');
     expect(reason(EVENING, SATURDAY, 4)).toBe('service-hours');
-    expect(reason(EVENING + 40, 9, 4)).toBe('service-too-late');
+    expect(reason(EVENING + 70, 9, 4)).toBe('service-too-late');
     const feast = brasserieAt(content, EVENING, { day: FEAST, wins: STARS_AT[4] });
     expect(currentSlot(feast, def())).toMatchObject({ session: { id: 'fete' }, reason: null });
     expect(reason(EVENING, FEAST + 7, 4)).toBe('service-hours');

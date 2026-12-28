@@ -51,6 +51,8 @@ export const ClientSchema = v.strictObject({
   bread: v.boolean(),
   /** Client dont il a copié la commande, `null`: il a choisi seul. */
   copies: v.nullable(Number_),
+  /** Tickets d'un autre qu'on lui a déjà apportés. */
+  refused: v.pipe(v.array(Number_), v.maxLength(24)),
 });
 export type ServiceClient = v.InferOutput<typeof ClientSchema>;
 

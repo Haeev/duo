@@ -26,14 +26,19 @@ function valid(amount: number): boolean {
 }
 
 /** Ajoute à la bourse, sans dépasser le plafond; renvoie ce qui est vraiment entré. */
-export function earn(sim: SimContext, player: PlayerIndex, cents: number): number {
+export function earn(sim: SimContext, player: PlayerIndex, cents: number, by?: 'service'): number {
   if (!valid(cents)) return 0;
   const state = sim.world.players[player];
   const added = Math.min(cents, RULES.money.max - state.money);
   if (added <= 0) return 0;
   state.money += added;
   sim.touch('players');
-  sim.emit({ type: 'money_changed', who: player, delta: added });
+  sim.emit({
+    type: 'money_changed',
+    who: player,
+    delta: added,
+    ...(by === undefined ? {} : { by }),
+  });
   return added;
 }
 

@@ -20,7 +20,7 @@ export const SERVICE = {
     bell: 'cloche',
     bellAt: 'cloche-au',
   },
-  /** Part des clients attendus à servir pour qu'un service soit réussi. */
+  /** Part des clients du niveau à servir pour qu'un service soit réussi (pris tard, il ne l'est pas). */
   success: 0.75,
   /**
    * L'assiette oubliée au passe-plat à la fermeture: elle ressort tant de services plus tard, passé
@@ -52,20 +52,29 @@ export const SERVICE = {
     distinctOrders: true as boolean,
     /** Patience rendue par la corbeille de pain (s), une fois par client qui attend son plat. */
     bread: 8,
-    /** Patience perdue quand on lui apporte l'assiette d'un autre. */
+    /** Patience perdue quand on lui apporte l'assiette d'un autre (une fois par assiette). */
     wrongPlate: 6,
+    /**
+     * Un client s'en va: Léonce offre un verre à ceux qui restent (s). Un coup de feu mal parti ne
+     * fait pas fuir toute la salle.
+     */
+    solace: 5,
     /** Humeur: content au-dessus de `calm` de sa patience, inquiet au-dessus de `uneasy`, puis fâché. */
     mood: { calm: 0.5, uneasy: 0.2 },
   },
-  /** Travaux: chacun sa durée et son animation. La vaisselle se quitte en marchant. */
+  /**
+   * Travaux: chacun sa durée et son geste. Les clips sont ceux du service (`commun/gestes/`), jamais
+   * ceux de la récolte ou de la toilette, dont ils prendraient les sons et les feuilles. La vaisselle
+   * se quitte en marchant.
+   */
   work: {
-    order: { seconds: 1.2, clip: 'reach', long: false },
-    bread: { seconds: 1, clip: 'reach', long: false },
-    clear: { seconds: 1, clip: 'reach', long: false },
-    set: { seconds: 1.4, clip: 'reach', long: false },
-    fold: { seconds: 2, clip: 'reach', long: false },
-    garnish: { seconds: 0.8, clip: 'reach', long: false },
-    wash: { seconds: 3, clip: 'wash', long: true },
+    order: { seconds: 1.2, clip: 'servir', long: false },
+    bread: { seconds: 1, clip: 'servir', long: false },
+    clear: { seconds: 1, clip: 'dresser', long: false },
+    set: { seconds: 1.4, clip: 'dresser', long: false },
+    fold: { seconds: 2, clip: 'servir', long: false },
+    garnish: { seconds: 0.8, clip: 'dresser', long: false },
+    wash: { seconds: 3, clip: 'plonge', long: true },
   },
   gesture: {
     /** Un geste d'Aubrune raccourci: entre `min` et `max` s, au plus près de `aim`. */
@@ -74,7 +83,7 @@ export const SERVICE = {
     aim: 4.5,
     /** Allures essayées quand un niveau vise plus court (bornées par `CookStepSchema`: 1,5). */
     paces: [1.15, 1.3, 1.45],
-    clip: 'cuisiner',
+    clip: 'au-piano',
     /** Au-delà, l'hôte finit le geste avec la plus petite note (joueur parti, machine figée). */
     giveUp: 20,
     /** Part de la durée visée en dessous de laquelle une note n'est pas acceptée. */
