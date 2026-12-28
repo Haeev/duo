@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1940" height="1649" viewBox="0 0 1940 1649">
 <rect width="100%" height="100%" fill="#FFFDF5"/>
-<text x="12" y="24" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#2E2A26">Le cimetière: les tombes et la dalle des Lacombe (C31)</text>
+<text x="12" y="24" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#2E2A26">Le cimetière: les tombes et la dalle des Lacombe</text>
 <path d="M1260,30 L1260,8 M1260,4 l-5,9 h10 Z" stroke="#2E2A26" stroke-width="2" fill="#2E2A26"/><text x="1268" y="26" font-family="DejaVu Sans" font-size="12" font-weight="bold">N</text>
 <rect x="1300" y="18" width="387.5" height="6" fill="#2E2A26"/><text x="1300" y="13" font-family="DejaVu Sans" font-size="11">10 m</text>
 <svg x="0" y="36" width="1240" height="1046.25" viewBox="266 60 32 27">
@@ -924,26 +924,21 @@
 <line x1="266" y1="60" x2="298" y2="60" stroke="#2E2A26" stroke-width="0.04" opacity="0.35"/>
 <line x1="266" y1="70" x2="298" y2="70" stroke="#2E2A26" stroke-width="0.04" opacity="0.35"/>
 <line x1="266" y1="80" x2="298" y2="80" stroke="#2E2A26" stroke-width="0.04" opacity="0.35"/>
-<text x="270.107" y="60.6933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">x 270</text><text x="270.107" y="60.6933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="#2E2A26">x 270</text>
-<text x="280.107" y="60.6933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">x 280</text><text x="280.107" y="60.6933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="#2E2A26">x 280</text>
-<text x="290.107" y="60.6933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">x 290</text><text x="290.107" y="60.6933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="#2E2A26">x 290</text>
-<text x="266.16" y="69.8667" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">y 70</text><text x="266.16" y="69.8667" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="#2E2A26">y 70</text>
-<text x="266.16" y="79.8667" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">y 80</text><text x="266.16" y="79.8667" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="#2E2A26">y 80</text>
 <rect x="180" y="197" width="5" height="8" fill="#B9A27A" stroke="#D9622B" stroke-width="0.25" stroke-dasharray="1 0.6"/>
-<polygon points="296,66 296,84 304,84 322,79.5 335,72 344,62 350,56 336,66" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.186667" stroke-dasharray="0.64 0.266667"/>
-<polygon points="384,58 376,58 371,62 367,75 353,91 339,101 384,101" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.186667" stroke-dasharray="0.64 0.266667"/>
-<polygon points="358,8 370,8 370,51 358,51" fill="#3F6453" fill-opacity="0.55" stroke="#3F6453" stroke-width="0.186667" stroke-dasharray="0.64 0.266667"/>
-<polygon points="129,179 150,179 150,205 129,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.186667" stroke-dasharray="0.64 0.266667"/>
-<polygon points="149,196 176,196 176,205 149,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.186667" stroke-dasharray="0.64 0.266667"/>
-<polygon points="189,188 198,188 198,205 189,205" fill="#D9B44A" fill-opacity="0.55" stroke="#D9B44A" stroke-width="0.186667" stroke-dasharray="0.64 0.266667"/>
-<polygon points="197,193 270,193 270,205 197,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.186667" stroke-dasharray="0.64 0.266667"/>
-<polygon points="266,166 269,166 269,194 266,194" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.186667" stroke-dasharray="0.64 0.266667"/>
-<polygon points="269,182 335,182 335,205 269,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.186667" stroke-dasharray="0.64 0.266667"/>
-<polygon points="321,163 335,163 335,183 321,183" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.186667" stroke-dasharray="0.64 0.266667"/>
+<polygon points="296,66 296,84 304,84 322,79.5 335,72 344,62 350,56 336,66" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.186667"/>
+<polygon points="384,58 376,58 371,62 367,75 353,91 339,101 384,101" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.186667"/>
+<polygon points="358,8 370,8 370,51 358,51" fill="#3F6453" fill-opacity="0.55" stroke="#3F6453" stroke-width="0.186667"/>
+<polygon points="129,179 150,179 150,205 129,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="149,196 176,196 176,205 149,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="189,188 198,188 198,205 189,205" fill="#D9B44A" fill-opacity="0.55" stroke="#D9B44A" stroke-width="0.186667"/>
+<polygon points="198,193 270,193 270,205 198,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="266,166 269,166 269,194 266,194" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="269,182 335,182 335,205 269,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="321,163 335,163 335,183 321,183" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
 <rect x="65.5" y="92.2" width="7" height="2.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M69,94.8 L69,95.28 M68.8133,95.0667 L69,95.28 L69.1867,95.0667" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <rect x="69" y="94.9" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M69.5,95.9 L69.5,96.38 M69.3133,96.1667 L69.5,96.38 L69.6867,96.1667" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
-<rect x="56" y="94" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M56.5,95 L56.5,95.48 M56.3133,95.2667 L56.5,95.48 L56.6867,95.2667" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
-<rect x="91.5" y="93" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M91.5,93.5 L91.02,93.5 M91.2333,93.6867 L91.02,93.5 L91.2333,93.3133" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
+<rect x="56" y="94" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M57,94.5 L57.48,94.5 M57.2667,94.3133 L57.48,94.5 L57.2667,94.6867" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
+<rect x="92" y="92.5" width="1" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M92,93.5 L91.52,93.5 M91.7333,93.6867 L91.52,93.5 L91.7333,93.3133" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <rect x="83" y="88.5" width="3" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <rect x="76.2" y="88.5" width="1.6" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <ellipse cx="61.5" cy="89.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
@@ -965,8 +960,8 @@
 <rect x="273" y="70" width="2" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M273,70.5 L272.52,70.5 M272.733,70.6867 L272.52,70.5 L272.733,70.3133" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <rect x="273" y="72" width="2" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M273,72.5 L272.52,72.5 M272.733,72.6867 L272.52,72.5 L272.733,72.3133" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <rect x="273" y="74" width="2" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M273,74.5 L272.52,74.5 M272.733,74.6867 L272.52,74.5 L272.733,74.3133" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
-<rect x="285" y="79.8" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M285.5,80.8 L285.5,81.28 M285.313,81.0667 L285.5,81.28 L285.687,81.0667" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
-<rect x="286" y="79.8" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
+<rect x="280" y="78.7" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M280.5,79.7 L280.5,80.18 M280.313,79.9667 L280.5,80.18 L280.687,79.9667" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
+<rect x="281" y="78.7" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <rect x="273" y="76.5" width="1" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M274,77.5 L274.48,77.5 M274.267,77.3133 L274.48,77.5 L274.267,77.6867" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <rect x="324.7" y="87.3" width="2.6" height="2.2" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M326,89.5 L326,89.98 M325.813,89.7667 L326,89.98 L326.187,89.7667" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <rect x="328" y="88.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M329,89.5 L329,89.98 M328.813,89.7667 L329,89.98 L329.187,89.7667" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
@@ -978,13 +973,12 @@
 <rect x="307.5" y="88.5" width="3" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <rect x="306.2" y="93.3" width="0.6" height="0.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <ellipse cx="313.5" cy="86.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
-<rect x="350.9" y="67.5" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M350.9,68 L350.42,68 M350.633,68.1867 L350.42,68 L350.633,67.8133" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
+<rect x="350.9" y="67.5" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M351.4,68.5 L351.4,68.98 M351.213,68.7667 L351.4,68.98 L351.587,68.7667" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <rect x="355.5" y="80" width="2" height="3" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <rect x="362.5" y="68" width="2" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <ellipse cx="342" cy="93.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <rect x="333.2" y="96" width="1.6" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
-<rect x="352.5" y="79.4" width="0.6" height="0.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
-<rect x="355.6" y="29.4" width="2.4" height="2.4" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M355.6,30.6 L355.12,30.6 M355.333,30.7867 L355.12,30.6 L355.333,30.4133" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
+<rect x="355.75" y="29" width="1.5" height="3" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M356.5,32 L356.5,32.48 M356.313,32.2667 L356.5,32.48 L356.687,32.2667" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <rect x="157" y="156.6" width="3.6" height="1.8" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M158.8,158.4 L158.8,158.88 M158.613,158.667 L158.8,158.88 L158.987,158.667" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <ellipse cx="151" cy="163" rx="0.75" ry="0.75" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <ellipse cx="157" cy="164" rx="0.75" ry="0.75" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
@@ -995,11 +989,9 @@
 <ellipse cx="173.5" cy="170" rx="0.75" ry="0.75" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <rect x="142.5" y="149" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M143.5,149 L143.5,148.52 M143.687,148.733 L143.5,148.52 L143.313,148.733" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <circle cx="137" cy="155" r="2.6" fill="#6E9A5B" opacity="0.55"/><ellipse cx="137" cy="155" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
-<rect x="171" y="148" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
-<rect x="172" y="148" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <rect x="164" y="188" width="1.6" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M164.8,189 L164.8,189.48 M164.613,189.267 L164.8,189.48 L164.987,189.267" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <rect x="186.1" y="193.9" width="1.2" height="1.2" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M186.1,194.5 L185.62,194.5 M185.833,194.687 L185.62,194.5 L185.833,194.313" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
-<rect x="178.5" y="195.5" width="1" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M179.5,196.5 L179.98,196.5 M179.767,196.313 L179.98,196.5 L179.767,196.687" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
+<rect x="178" y="196.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M179,197.5 L179,197.98 M178.813,197.767 L179,197.98 L179.187,197.767" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <rect x="180" y="199.7" width="5" height="0.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M182.5,200.3 L182.5,200.78 M182.313,200.567 L182.5,200.78 L182.687,200.567" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <rect x="178" y="199.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <rect x="176" y="199.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
@@ -1012,8 +1004,7 @@
 <rect x="237.5" y="174.5" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M238,175.5 L238,175.98 M237.813,175.767 L238,175.98 L238.187,175.767" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <rect x="226.5" y="183.5" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <ellipse cx="250.5" cy="166.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
-<rect x="254.5" y="183.5" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M255,184.5 L255,184.98 M254.813,184.767 L255,184.98 L255.187,184.767" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
-<rect x="240.5" y="191" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M241,192 L241,192.48 M240.813,192.267 L241,192.48 L241.187,192.267" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
+<ellipse cx="254" cy="184.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <rect x="270" y="167" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M271,167.5 L271.48,167.5 M271.267,167.313 L271.48,167.5 L271.267,167.687" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <rect x="270" y="169" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M271,169.5 L271.48,169.5 M271.267,169.313 L271.48,169.5 L271.267,169.687" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <rect x="270" y="171" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M271,171.5 L271.48,171.5 M271.267,171.313 L271.48,171.5 L271.267,171.687" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
@@ -1029,19 +1020,21 @@
 <rect x="260" y="151.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/><path d="M261,151.5 L261,151.02 M261.187,151.233 L261,151.02 L260.813,151.233" fill="none" stroke="#2E2A26" stroke-width="0.0693333"/>
 <circle cx="276" cy="152.5" r="2.6" fill="#6E9A5B" opacity="0.55"/><ellipse cx="276" cy="152.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
 <circle cx="291" cy="151.5" r="2.6" fill="#6E9A5B" opacity="0.55"/><ellipse cx="291" cy="151.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.048"/>
-<circle cx="270" cy="82.5" r="0.16" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.0533333"/>
-<text x="270.32" y="83.1933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">pv_e</text><text x="270.32" y="83.1933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="middle" fill="#4A4034">pv_e</text>
-<circle cx="276" cy="81.5" r="0.16" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.0533333"/>
-<text x="276.32" y="82.1933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">cs</text><text x="276.32" y="82.1933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="middle" fill="#4A4034">cs</text>
-<circle cx="281" cy="74" r="0.16" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.0533333"/>
-<text x="281.32" y="74.6933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">ci</text><text x="281.32" y="74.6933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="middle" fill="#4A4034">ci</text>
-<circle cx="281.5" cy="66.5" r="0.16" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.0533333"/>
-<text x="281.82" y="67.1933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">cn</text><text x="281.82" y="67.1933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="middle" fill="#4A4034">cn</text>
+<text x="270.107" y="60.6933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">x 270</text><text x="270.107" y="60.6933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="#2E2A26">x 270</text>
+<text x="280.107" y="60.6933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">x 280</text><text x="280.107" y="60.6933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="#2E2A26">x 280</text>
+<text x="290.107" y="60.6933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">x 290</text><text x="290.107" y="60.6933" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="#2E2A26">x 290</text>
+<text x="266.16" y="69.8667" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">y 70</text><text x="266.16" y="69.8667" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="#2E2A26">y 70</text>
+<text x="266.16" y="79.8667" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">y 80</text><text x="266.16" y="79.8667" font-family="DejaVu Sans" font-size="0.506667" text-anchor="start" fill="#2E2A26">y 80</text>
 <polygon points="269.963,72.309 282.691,85.037 292.037,75.691 279.309,62.963" fill="none" stroke="#1F3A8A" stroke-width="0.117333" stroke-dasharray="0.48 0.32"/><circle cx="281" cy="74" r="0.35" fill="#1F3A8A"/>
 <text x="281" y="74.8533" font-family="DejaVu Sans" font-size="0.506667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.141867" stroke-linejoin="round" opacity="0.9">un écran</text><text x="281" y="74.8533" font-family="DejaVu Sans" font-size="0.506667" text-anchor="middle" fill="#1F3A8A">un écran</text>
 <circle cx="282.6" cy="73.25" r="0.666667" fill="#FFFDF5" stroke="#9B2F1E" stroke-width="0.106667"/><text x="282.6" y="73.5433" font-family="DejaVu Sans" font-size="0.8" font-weight="bold" text-anchor="middle" fill="#9B2F1E">1</text>
 <circle cx="282.5" cy="70.5" r="0.666667" fill="#FFFDF5" stroke="#9B2F1E" stroke-width="0.106667"/><text x="282.5" y="70.7933" font-family="DejaVu Sans" font-size="0.8" font-weight="bold" text-anchor="middle" fill="#9B2F1E">2</text>
-<circle cx="284.113" cy="80.3" r="0.666667" fill="#FFFDF5" stroke="#9B2F1E" stroke-width="0.106667"/><text x="284.113" y="80.5933" font-family="DejaVu Sans" font-size="0.8" font-weight="bold" text-anchor="middle" fill="#9B2F1E">3</text>
+<circle cx="280.5" cy="77.9733" r="0.666667" fill="#FFFDF5" stroke="#9B2F1E" stroke-width="0.106667"/><text x="280.5" y="78.2667" font-family="DejaVu Sans" font-size="0.8" font-weight="bold" text-anchor="middle" fill="#9B2F1E">3</text>
+<text x="285" y="74.89" font-family="DejaVu Sans" font-size="0.453333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.126933" stroke-linejoin="round" opacity="0.9">la dalle des Lacombe</text><text x="285" y="74.89" font-family="DejaVu Sans" font-size="0.453333" text-anchor="middle" fill="#2E2A26">la dalle des Lacombe</text>
+<text x="284.9" y="69.64" font-family="DejaVu Sans" font-size="0.453333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.126933" stroke-linejoin="round" opacity="0.9">stèle et sa tombe</text><text x="284.9" y="69.64" font-family="DejaVu Sans" font-size="0.453333" text-anchor="middle" fill="#2E2A26">stèle et sa tombe</text>
+<text x="280.5" y="80.34" font-family="DejaVu Sans" font-size="0.453333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.126933" stroke-linejoin="round" opacity="0.9">pompe</text><text x="280.5" y="80.34" font-family="DejaVu Sans" font-size="0.453333" text-anchor="middle" fill="#2E2A26">pompe</text>
+<text x="283.301" y="79.36" font-family="DejaVu Sans" font-size="0.453333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.126933" stroke-linejoin="round" opacity="0.9">arrosoir</text><text x="283.301" y="79.36" font-family="DejaVu Sans" font-size="0.453333" text-anchor="middle" fill="#2E2A26">arrosoir</text>
+<text x="273.5" y="79.14" font-family="DejaVu Sans" font-size="0.453333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.126933" stroke-linejoin="round" opacity="0.9">banc</text><text x="273.5" y="79.14" font-family="DejaVu Sans" font-size="0.453333" text-anchor="middle" fill="#2E2A26">banc</text>
 </svg>
 <text x="1258" y="69.16" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">Constats traités: C31</text>
 <text x="1258" y="85" font-family="DejaVu Sans" font-size="12" fill="#9B2F1E" font-weight="bold">Plus grand vide: 384 m² avant, 11 m² après (un écran = 238 m²).</text>
@@ -1052,27 +1045,31 @@
 <text x="1282" y="135.52" font-family="DejaVu Sans" font-size="11" fill="#2E2A26">modèle déjà livré, à poser</text>
 <rect x="1258" y="140.52" width="16" height="11" fill="#6B625A"/>
 <text x="1282" y="150.52" font-family="DejaVu Sans" font-size="11" fill="#2E2A26">déjà en place</text>
-<text x="1258" y="164.38" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Flèche: la façade. Emprises à l'échelle, une maille = 10 m. Zone tiretée: lisière avancée.</text>
-<text x="1258" y="190.54" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">1. La dalle des Lacombe</text>
-<text x="1284" y="204.4" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À voir: une dalle grise plus large que les autres, cinq noms gravés, la pierre nue sous le dernier, des dahlias</text>
-<text x="1284" y="218.26" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">frais</text>
-<text x="1284" y="232.12" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À faire: lire la dalle (étape existante, à 4 m de ci); planter la bouture de Marthe à la place nue</text>
-<text x="1284" y="245.98" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Quête ou texte: Ceux qui partent, étape « dalle »; don du rosier de Marthe; Firmin y passe le jeudi</text>
-<text x="1284" y="259.84" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Pourquoi là: au bord de l'allée, au point « la tombe des Lacombe » du plan (284 ; 73): on y tombe sans chercher;</text>
-<text x="1284" y="273.7" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">la face gravée vers l'allée, donc vers le joueur et vers la caméra</text>
-<text x="1258" y="299.86" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">2. Les rangées</text>
-<text x="1284" y="313.72" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À voir: seize tombes en quatre rangs, trois formes de stèle (droite, arrondie, croix de pierre), toutes tournées</text>
-<text x="1284" y="327.58" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">du même côté</text>
-<text x="1284" y="341.44" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À faire: longer les rangs</text>
-<text x="1284" y="355.3" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Quête ou texte: Martial lit les noms à voix haute le matin; la nuit des lumignons se tient « entre les tombes »</text>
-<text x="1284" y="369.16" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Pourquoi là: un cimetière de bourg: des rangs serrés de part et d'autre d'une allée, un mètre entre deux tombes;</text>
-<text x="1284" y="383.02" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">le regard passe entre les rangs jusqu'au clocher</text>
-<text x="1258" y="409.18" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">3. Le point d'eau</text>
-<text x="1284" y="423.04" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À voir: une pompe, un arrosoir, un banc</text>
-<text x="1284" y="436.9" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À faire: prendre l'eau, s'asseoir</text>
-<text x="1284" y="450.76" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Quête ou texte: Martial: « Le matin, j'arrose au cimetière »; Firmin et lui « arrosent côte à côte » le jeudi</text>
-<text x="1284" y="464.62" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Pourquoi là: l'eau se prend à l'entrée, on remonte arroser; le banc est au bas de la côte, dos à la haie, face</text>
-<text x="1284" y="478.48" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">aux tombes</text>
+<text x="1258" y="165.7" font-family="DejaVu Sans" font-size="11.5" fill="#2E2A26">Flèche: la façade. Emprises à l'échelle, une maille = 10 m. Bord vert ou brun: lisière avancée. V7, V8,</text>
+<text x="1258" y="180.88" font-family="DejaVu Sans" font-size="11.5" fill="#2E2A26">V10: portes de l'histoire, inchangées.</text>
+<text x="1258" y="207.04" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">1. La dalle des Lacombe</text>
+<text x="1284" y="222.88" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: une dalle grise plus large que les autres, cinq noms gravés, la pierre nue sous le</text>
+<text x="1284" y="238.72" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">dernier, des dahlias frais</text>
+<text x="1284" y="254.56" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: lire la dalle (étape existante, à 4 m de ci); planter la bouture de Marthe à la place nue</text>
+<text x="1284" y="270.4" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: Ceux qui partent, étape « dalle »; don du rosier de Marthe; Firmin y passe le</text>
+<text x="1284" y="286.24" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">jeudi</text>
+<text x="1284" y="302.08" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: au bord de l'allée, au point « la tombe des Lacombe » du plan (284 ; 73): on y tombe</text>
+<text x="1284" y="317.92" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">sans chercher; la face gravée vers l'allée, donc vers le joueur et vers la caméra</text>
+<text x="1258" y="344.08" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">2. Les rangées</text>
+<text x="1284" y="359.92" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: seize tombes en quatre rangs, trois formes de stèle (droite, arrondie, croix de pierre),</text>
+<text x="1284" y="375.76" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">toutes tournées du même côté</text>
+<text x="1284" y="391.6" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: longer les rangs</text>
+<text x="1284" y="407.44" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: Martial lit les noms à voix haute le matin; la nuit des lumignons se tient « entre</text>
+<text x="1284" y="423.28" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">les tombes »</text>
+<text x="1284" y="439.12" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: un cimetière de bourg: des rangs serrés de part et d'autre d'une allée, un mètre</text>
+<text x="1284" y="454.96" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">entre deux tombes; le regard passe entre les rangs jusqu'au clocher</text>
+<text x="1258" y="481.12" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">3. Le point d'eau</text>
+<text x="1284" y="496.96" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: une pompe, un arrosoir, un banc</text>
+<text x="1284" y="512.8" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: se rafraîchir, s'asseoir</text>
+<text x="1284" y="528.64" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: Martial: « Le matin, j'arrose au cimetière »; Firmin et lui « arrosent côte à côte</text>
+<text x="1284" y="544.48" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">» le jeudi</text>
+<text x="1284" y="560.32" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: l'eau se prend à l'entrée, on remonte arroser; le banc est au bas de la côte, dos à</text>
+<text x="1284" y="576.16" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">la haie, face aux tombes</text>
 <text x="4" y="1107.25" font-family="DejaVu Sans" font-size="13" font-weight="bold" fill="#2E2A26">Avant: en rouge, les endroits d'où l'écran ne montre rien (384 m²)</text>
 <svg x="0" y="1116.25" width="608" height="513" viewBox="266 60 32 27">
 <rect x="0" y="0" width="384" height="208" fill="#B7CC8E"/>
@@ -1992,7 +1989,7 @@
 <rect x="0" y="0" width="384" height="208" fill="#FFFDF5" opacity="0.45"/>
 <path d="M273,60h25v1h-25zM274,61h24v1h-24zM280,62h3v1h-3zM296,62h2v1h-2zM276,63h20v1h-20zM277,64h19v1h-19zM278,65h18v1h-18zM279,66h17v1h-17zM297,66h1v1h-1zM280,67h16v1h-16zM297,67h1v1h-1zM281,68h15v1h-15zM297,68h1v1h-1zM281,69h15v1h-15zM297,69h1v1h-1zM281,70h15v1h-15zM297,70h1v1h-1zM281,71h15v1h-15zM297,71h1v1h-1zM281,72h15v1h-15zM297,72h1v1h-1zM281,73h15v1h-15zM297,73h1v1h-1zM281,74h15v1h-15zM297,74h1v1h-1zM281,75h15v1h-15zM297,75h1v1h-1zM281,76h15v1h-15zM297,76h1v1h-1zM281,77h15v1h-15zM297,77h1v1h-1zM281,78h15v1h-15zM297,78h1v1h-1zM281,79h15v1h-15zM297,79h1v1h-1zM281,80h15v1h-15zM297,80h1v1h-1zM280,81h16v1h-16zM297,81h1v1h-1zM279,82h17v1h-17zM297,82h1v1h-1zM278,83h18v1h-18zM297,83h1v1h-1zM277,84h9v1h-9zM287,84h9v1h-9zM297,84h1v1h-1zM276,85h9v1h-9zM288,85h8v1h-8zM297,85h1v1h-1zM275,86h9v1h-9zM289,86h7v1h-7zM297,86h1v1h-1z" fill="#C62828" fill-opacity="0.6"/>
 </svg>
-<text x="636" y="1107.25" font-family="DejaVu Sans" font-size="13" font-weight="bold" fill="#2E2A26">Après: en rouge, les endroits d'où l'écran ne montre rien (18 m²)</text>
+<text x="636" y="1107.25" font-family="DejaVu Sans" font-size="13" font-weight="bold" fill="#2E2A26">Après: en rouge, les endroits d'où l'écran ne montre rien (21 m²)</text>
 <svg x="632" y="1116.25" width="608" height="513" viewBox="266 60 32 27">
 <rect x="0" y="0" width="384" height="208" fill="#B7CC8E"/>
 <rect x="0" y="0" width="384" height="208" fill="#A7B38F"/>
@@ -2915,7 +2912,7 @@
 <polygon points="129,179 150,179 150,205 129,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="149,196 176,196 176,205 149,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="189,188 198,188 198,205 189,205" fill="#D9B44A" fill-opacity="0.45"/>
-<polygon points="197,193 270,193 270,205 197,205" fill="#4F7244" fill-opacity="0.45"/>
+<polygon points="198,193 270,193 270,205 198,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="266,166 269,166 269,194 266,194" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="269,182 335,182 335,205 269,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="321,163 335,163 335,183 321,183" fill="#4F7244" fill-opacity="0.45"/>
@@ -2944,8 +2941,8 @@
 <circle cx="274" cy="70.5" r="0.266667" fill="#D9622B"/>
 <circle cx="274" cy="72.5" r="0.266667" fill="#D9622B"/>
 <circle cx="274" cy="74.5" r="0.266667" fill="#D9622B"/>
-<circle cx="285.5" cy="80.3" r="0.266667" fill="#2F7F86"/>
-<circle cx="286.5" cy="80.3" r="0.266667" fill="#2F7F86"/>
+<circle cx="280.5" cy="79.2" r="0.266667" fill="#2F7F86"/>
+<circle cx="281.5" cy="79.2" r="0.266667" fill="#2F7F86"/>
 <circle cx="273.5" cy="77.5" r="0.266667" fill="#2F7F86"/>
 <circle cx="326" cy="88.4" r="0.266667" fill="#D9622B"/>
 <circle cx="329" cy="89" r="0.266667" fill="#2F7F86"/>
@@ -2962,8 +2959,7 @@
 <circle cx="363.5" cy="69" r="0.266667" fill="#2F7F86"/>
 <circle cx="342" cy="93.5" r="0.266667" fill="#2F7F86"/>
 <circle cx="334" cy="96.5" r="0.266667" fill="#D9622B"/>
-<circle cx="352.8" cy="79.7" r="0.266667" fill="#D9622B"/>
-<circle cx="356.8" cy="30.6" r="0.266667" fill="#D9622B"/>
+<circle cx="356.5" cy="30.5" r="0.266667" fill="#2F7F86"/>
 <circle cx="158.8" cy="157.5" r="0.266667" fill="#D9622B"/>
 <circle cx="151" cy="163" r="0.266667" fill="#D9622B"/>
 <circle cx="157" cy="164" r="0.266667" fill="#D9622B"/>
@@ -2974,11 +2970,9 @@
 <circle cx="173.5" cy="170" r="0.266667" fill="#D9622B"/>
 <circle cx="143.5" cy="149.5" r="0.266667" fill="#2F7F86"/>
 <circle cx="137" cy="155" r="0.266667" fill="#2F7F86"/>
-<circle cx="171.5" cy="148.5" r="0.266667" fill="#2F7F86"/>
-<circle cx="172.5" cy="148.5" r="0.266667" fill="#2F7F86"/>
 <circle cx="164.8" cy="188.5" r="0.266667" fill="#D9622B"/>
 <circle cx="186.7" cy="194.5" r="0.266667" fill="#D9622B"/>
-<circle cx="179" cy="196.5" r="0.266667" fill="#2F7F86"/>
+<circle cx="179" cy="197" r="0.266667" fill="#2F7F86"/>
 <circle cx="182.5" cy="200" r="0.266667" fill="#D9622B"/>
 <circle cx="179" cy="200" r="0.266667" fill="#2F7F86"/>
 <circle cx="177" cy="200" r="0.266667" fill="#2F7F86"/>
@@ -2991,8 +2985,7 @@
 <circle cx="238" cy="175" r="0.266667" fill="#2F7F86"/>
 <circle cx="227" cy="184" r="0.266667" fill="#2F7F86"/>
 <circle cx="250.5" cy="166.5" r="0.266667" fill="#2F7F86"/>
-<circle cx="255" cy="184" r="0.266667" fill="#2F7F86"/>
-<circle cx="241" cy="191.5" r="0.266667" fill="#2F7F86"/>
+<circle cx="254" cy="184.5" r="0.266667" fill="#2F7F86"/>
 <circle cx="270.5" cy="167.5" r="0.266667" fill="#D9622B"/>
 <circle cx="270.5" cy="169.5" r="0.266667" fill="#D9622B"/>
 <circle cx="270.5" cy="171.5" r="0.266667" fill="#D9622B"/>
@@ -3008,6 +3001,6 @@
 <circle cx="261" cy="152" r="0.266667" fill="#2F7F86"/>
 <circle cx="276" cy="152.5" r="0.266667" fill="#2F7F86"/>
 <circle cx="291" cy="151.5" r="0.266667" fill="#2F7F86"/>
-<path d="M279,60h1v1h-1zM290,60h8v1h-8zM291,61h7v1h-7zM296,62h2v1h-2zM293,63h3v1h-3zM294,64h2v1h-2zM295,65h1v1h-1zM279,84h1v1h-1zM278,85h3v1h-3zM277,86h5v1h-5z" fill="#C62828" fill-opacity="0.6"/>
+<path d="M279,60h1v1h-1zM290,60h8v1h-8zM291,61h7v1h-7zM296,62h2v1h-2zM293,63h3v1h-3zM294,64h2v1h-2zM295,65h1v1h-1zM295,82h1v1h-1zM294,83h2v1h-2zM293,84h2v1h-2zM292,85h2v1h-2zM277,86h1v1h-1zM291,86h2v1h-2z" fill="#C62828" fill-opacity="0.6"/>
 </svg>
 </svg>

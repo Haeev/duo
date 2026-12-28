@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1940" height="2006" viewBox="0 0 1940 2006">
 <rect width="100%" height="100%" fill="#FFFDF5"/>
-<text x="12" y="24" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#2E2A26">Le tunnel couvert: ce que l'on voit du dehors (C32)</text>
+<text x="12" y="24" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#2E2A26">Le tunnel couvert: ce que l'on voit du dehors</text>
 <path d="M1260,30 L1260,8 M1260,4 l-5,9 h10 Z" stroke="#2E2A26" stroke-width="2" fill="#2E2A26"/><text x="1268" y="26" font-family="DejaVu Sans" font-size="12" font-weight="bold">N</text>
 <rect x="1300" y="18" width="229.63" height="6" fill="#2E2A26"/><text x="1300" y="13" font-family="DejaVu Sans" font-size="11">10 m</text>
 <svg x="0" y="36" width="1240" height="1285.93" viewBox="330 8 54 56">
@@ -930,27 +930,17 @@
 <line x1="330" y1="40" x2="384" y2="40" stroke="#2E2A26" stroke-width="0.04" opacity="0.35"/>
 <line x1="330" y1="50" x2="384" y2="50" stroke="#2E2A26" stroke-width="0.04" opacity="0.35"/>
 <line x1="330" y1="60" x2="384" y2="60" stroke="#2E2A26" stroke-width="0.04" opacity="0.35"/>
-<text x="340.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">x 340</text><text x="340.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">x 340</text>
-<text x="350.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">x 350</text><text x="350.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">x 350</text>
-<text x="360.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">x 360</text><text x="360.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">x 360</text>
-<text x="370.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">x 370</text><text x="370.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">x 370</text>
-<text x="380.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">x 380</text><text x="380.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">x 380</text>
-<text x="330.27" y="19.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">y 20</text><text x="330.27" y="19.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">y 20</text>
-<text x="330.27" y="29.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">y 30</text><text x="330.27" y="29.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">y 30</text>
-<text x="330.27" y="39.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">y 40</text><text x="330.27" y="39.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">y 40</text>
-<text x="330.27" y="49.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">y 50</text><text x="330.27" y="49.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">y 50</text>
-<text x="330.27" y="59.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">y 60</text><text x="330.27" y="59.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">y 60</text>
 <rect x="180" y="197" width="5" height="8" fill="#B9A27A" stroke="#D9622B" stroke-width="0.25" stroke-dasharray="1 0.6"/>
-<polygon points="296,66 296,84 304,84 322,79.5 335,72 344,62 350,56 336,66" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.315" stroke-dasharray="1.08 0.45"/>
-<polygon points="384,58 376,58 371,62 367,75 353,91 339,101 384,101" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.315" stroke-dasharray="1.08 0.45"/>
-<polygon points="358,8 370,8 370,51 358,51" fill="#3F6453" fill-opacity="0.55" stroke="#3F6453" stroke-width="0.315" stroke-dasharray="1.08 0.45"/>
-<polygon points="129,179 150,179 150,205 129,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.315" stroke-dasharray="1.08 0.45"/>
-<polygon points="149,196 176,196 176,205 149,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.315" stroke-dasharray="1.08 0.45"/>
-<polygon points="189,188 198,188 198,205 189,205" fill="#D9B44A" fill-opacity="0.55" stroke="#D9B44A" stroke-width="0.315" stroke-dasharray="1.08 0.45"/>
-<polygon points="197,193 270,193 270,205 197,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.315" stroke-dasharray="1.08 0.45"/>
-<polygon points="266,166 269,166 269,194 266,194" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.315" stroke-dasharray="1.08 0.45"/>
-<polygon points="269,182 335,182 335,205 269,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.315" stroke-dasharray="1.08 0.45"/>
-<polygon points="321,163 335,163 335,183 321,183" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.315" stroke-dasharray="1.08 0.45"/>
+<polygon points="296,66 296,84 304,84 322,79.5 335,72 344,62 350,56 336,66" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.315"/>
+<polygon points="384,58 376,58 371,62 367,75 353,91 339,101 384,101" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.315"/>
+<polygon points="358,8 370,8 370,51 358,51" fill="#3F6453" fill-opacity="0.55" stroke="#3F6453" stroke-width="0.315"/>
+<polygon points="129,179 150,179 150,205 129,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="149,196 176,196 176,205 149,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="189,188 198,188 198,205 189,205" fill="#D9B44A" fill-opacity="0.55" stroke="#D9B44A" stroke-width="0.315"/>
+<polygon points="198,193 270,193 270,205 198,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="266,166 269,166 269,194 266,194" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="269,182 335,182 335,205 269,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="321,163 335,163 335,183 321,183" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
 <rect x="344.5" y="26.6" width="1" height="2" fill="#6B625A" fill-opacity="0.55" stroke="#FFFDF5" stroke-width="0.08"/>
 <rect x="356" y="28" width="1" height="1" fill="#6B625A" fill-opacity="0.55" stroke="#FFFDF5" stroke-width="0.08"/>
 <rect x="356" y="32" width="1" height="1" fill="#6B625A" fill-opacity="0.55" stroke="#FFFDF5" stroke-width="0.08"/>
@@ -958,8 +948,8 @@
 <rect x="356" y="34" width="1" height="1" fill="#6B625A" fill-opacity="0.55" stroke="#FFFDF5" stroke-width="0.08"/>
 <rect x="65.5" y="92.2" width="7" height="2.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M69,94.8 L69,95.61 M68.685,95.25 L69,95.61 L69.315,95.25" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="69" y="94.9" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M69.5,95.9 L69.5,96.71 M69.185,96.35 L69.5,96.71 L69.815,96.35" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
-<rect x="56" y="94" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M56.5,95 L56.5,95.81 M56.185,95.45 L56.5,95.81 L56.815,95.45" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
-<rect x="91.5" y="93" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M91.5,93.5 L90.69,93.5 M91.05,93.815 L90.69,93.5 L91.05,93.185" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
+<rect x="56" y="94" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M57,94.5 L57.81,94.5 M57.45,94.185 L57.81,94.5 L57.45,94.815" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
+<rect x="92" y="92.5" width="1" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M92,93.5 L91.19,93.5 M91.55,93.815 L91.19,93.5 L91.55,93.185" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="83" y="88.5" width="3" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="76.2" y="88.5" width="1.6" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <ellipse cx="61.5" cy="89.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
@@ -981,8 +971,8 @@
 <rect x="273" y="70" width="2" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M273,70.5 L272.19,70.5 M272.55,70.815 L272.19,70.5 L272.55,70.185" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="273" y="72" width="2" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M273,72.5 L272.19,72.5 M272.55,72.815 L272.19,72.5 L272.55,72.185" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="273" y="74" width="2" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M273,74.5 L272.19,74.5 M272.55,74.815 L272.19,74.5 L272.55,74.185" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
-<rect x="285" y="79.8" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M285.5,80.8 L285.5,81.61 M285.185,81.25 L285.5,81.61 L285.815,81.25" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
-<rect x="286" y="79.8" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
+<rect x="280" y="78.7" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M280.5,79.7 L280.5,80.51 M280.185,80.15 L280.5,80.51 L280.815,80.15" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
+<rect x="281" y="78.7" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="273" y="76.5" width="1" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M274,77.5 L274.81,77.5 M274.45,77.185 L274.81,77.5 L274.45,77.815" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="324.7" y="87.3" width="2.6" height="2.2" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M326,89.5 L326,90.31 M325.685,89.95 L326,90.31 L326.315,89.95" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="328" y="88.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M329,89.5 L329,90.31 M328.685,89.95 L329,90.31 L329.315,89.95" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
@@ -994,13 +984,12 @@
 <rect x="307.5" y="88.5" width="3" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="306.2" y="93.3" width="0.6" height="0.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <ellipse cx="313.5" cy="86.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
-<rect x="350.9" y="67.5" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M350.9,68 L350.09,68 M350.45,68.315 L350.09,68 L350.45,67.685" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
+<rect x="350.9" y="67.5" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M351.4,68.5 L351.4,69.31 M351.085,68.95 L351.4,69.31 L351.715,68.95" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="355.5" y="80" width="2" height="3" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="362.5" y="68" width="2" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <ellipse cx="342" cy="93.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="333.2" y="96" width="1.6" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
-<rect x="352.5" y="79.4" width="0.6" height="0.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
-<rect x="355.6" y="29.4" width="2.4" height="2.4" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M355.6,30.6 L354.79,30.6 M355.15,30.915 L354.79,30.6 L355.15,30.285" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
+<rect x="355.75" y="29" width="1.5" height="3" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M356.5,32 L356.5,32.81 M356.185,32.45 L356.5,32.81 L356.815,32.45" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="157" y="156.6" width="3.6" height="1.8" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M158.8,158.4 L158.8,159.21 M158.485,158.85 L158.8,159.21 L159.115,158.85" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <ellipse cx="151" cy="163" rx="0.75" ry="0.75" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <ellipse cx="157" cy="164" rx="0.75" ry="0.75" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
@@ -1011,11 +1000,9 @@
 <ellipse cx="173.5" cy="170" rx="0.75" ry="0.75" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="142.5" y="149" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M143.5,149 L143.5,148.19 M143.815,148.55 L143.5,148.19 L143.185,148.55" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <circle cx="137" cy="155" r="2.6" fill="#6E9A5B" opacity="0.55"/><ellipse cx="137" cy="155" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
-<rect x="171" y="148" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
-<rect x="172" y="148" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="164" y="188" width="1.6" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M164.8,189 L164.8,189.81 M164.485,189.45 L164.8,189.81 L165.115,189.45" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="186.1" y="193.9" width="1.2" height="1.2" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M186.1,194.5 L185.29,194.5 M185.65,194.815 L185.29,194.5 L185.65,194.185" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
-<rect x="178.5" y="195.5" width="1" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M179.5,196.5 L180.31,196.5 M179.95,196.185 L180.31,196.5 L179.95,196.815" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
+<rect x="178" y="196.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M179,197.5 L179,198.31 M178.685,197.95 L179,198.31 L179.315,197.95" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="180" y="199.7" width="5" height="0.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M182.5,200.3 L182.5,201.11 M182.185,200.75 L182.5,201.11 L182.815,200.75" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="178" y="199.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="176" y="199.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
@@ -1028,8 +1015,7 @@
 <rect x="237.5" y="174.5" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M238,175.5 L238,176.31 M237.685,175.95 L238,176.31 L238.315,175.95" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="226.5" y="183.5" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <ellipse cx="250.5" cy="166.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
-<rect x="254.5" y="183.5" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M255,184.5 L255,185.31 M254.685,184.95 L255,185.31 L255.315,184.95" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
-<rect x="240.5" y="191" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M241,192 L241,192.81 M240.685,192.45 L241,192.81 L241.315,192.45" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
+<ellipse cx="254" cy="184.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="270" y="167" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M271,167.5 L271.81,167.5 M271.45,167.185 L271.81,167.5 L271.45,167.815" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="270" y="169" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M271,169.5 L271.81,169.5 M271.45,169.185 L271.81,169.5 L271.45,169.815" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="270" y="171" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M271,171.5 L271.81,171.5 M271.45,171.185 L271.81,171.5 L271.45,171.815" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
@@ -1045,19 +1031,20 @@
 <rect x="260" y="151.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M261,151.5 L261,150.69 M261.315,151.05 L261,150.69 L260.685,151.05" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <circle cx="276" cy="152.5" r="2.6" fill="#6E9A5B" opacity="0.55"/><ellipse cx="276" cy="152.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <circle cx="291" cy="151.5" r="2.6" fill="#6E9A5B" opacity="0.55"/><ellipse cx="291" cy="151.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
-<circle cx="348" cy="30.5" r="0.27" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.09"/>
-<text x="348.54" y="31.67" font-family="DejaVu Sans" font-size="0.855" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">bv</text><text x="348.54" y="31.67" font-family="DejaVu Sans" font-size="0.855" text-anchor="middle" fill="#4A4034">bv</text>
-<circle cx="362" cy="52" r="0.27" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.09"/>
-<text x="362.54" y="53.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">portail</text><text x="362.54" y="53.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="middle" fill="#4A4034">portail</text>
-<circle cx="363.5" cy="36" r="0.27" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.09"/>
-<text x="364.04" y="37.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">tu1</text><text x="364.04" y="37.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="middle" fill="#4A4034">tu1</text>
-<circle cx="364" cy="30.5" r="0.27" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.09"/>
-<text x="364.54" y="31.67" font-family="DejaVu Sans" font-size="0.855" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">tu2</text><text x="364.54" y="31.67" font-family="DejaVu Sans" font-size="0.855" text-anchor="middle" fill="#4A4034">tu2</text>
-<circle cx="364" cy="18" r="0.27" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.09"/>
-<text x="364.54" y="19.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">tu3</text><text x="364.54" y="19.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="middle" fill="#4A4034">tu3</text>
+<text x="340.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">x 340</text><text x="340.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">x 340</text>
+<text x="350.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">x 350</text><text x="350.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">x 350</text>
+<text x="360.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">x 360</text><text x="360.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">x 360</text>
+<text x="370.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">x 370</text><text x="370.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">x 370</text>
+<text x="380.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">x 380</text><text x="380.18" y="9.17" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">x 380</text>
+<text x="330.27" y="19.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">y 20</text><text x="330.27" y="19.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">y 20</text>
+<text x="330.27" y="29.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">y 30</text><text x="330.27" y="29.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">y 30</text>
+<text x="330.27" y="39.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">y 40</text><text x="330.27" y="39.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">y 40</text>
+<text x="330.27" y="49.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">y 50</text><text x="330.27" y="49.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">y 50</text>
+<text x="330.27" y="59.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">y 60</text><text x="330.27" y="59.775" font-family="DejaVu Sans" font-size="0.855" text-anchor="start" fill="#2E2A26">y 60</text>
 <polygon points="332.963,28.309 345.691,41.037 355.037,31.691 342.309,18.963" fill="none" stroke="#1F3A8A" stroke-width="0.198" stroke-dasharray="0.81 0.54"/><circle cx="344" cy="30" r="0.35" fill="#1F3A8A"/>
 <text x="344" y="31.44" font-family="DejaVu Sans" font-size="0.855" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.2394" stroke-linejoin="round" opacity="0.9">un écran</text><text x="344" y="31.44" font-family="DejaVu Sans" font-size="0.855" text-anchor="middle" fill="#1F3A8A">un écran</text>
-<circle cx="359.14" cy="30.6" r="1.125" fill="#FFFDF5" stroke="#9B2F1E" stroke-width="0.18"/><text x="359.14" y="31.095" font-family="DejaVu Sans" font-size="1.35" font-weight="bold" text-anchor="middle" fill="#9B2F1E">1</text>
+<circle cx="358.84" cy="30.5" r="1.125" fill="#FFFDF5" stroke="#9B2F1E" stroke-width="0.18"/><text x="358.84" y="30.995" font-family="DejaVu Sans" font-size="1.35" font-weight="bold" text-anchor="middle" fill="#9B2F1E">1</text>
+<text x="356.5" y="33.08" font-family="DejaVu Sans" font-size="0.765" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.2142" stroke-linejoin="round" opacity="0.9">l'édicule de l'escalier</text><text x="356.5" y="33.08" font-family="DejaVu Sans" font-size="0.765" text-anchor="middle" fill="#2E2A26">l'édicule de l'escalier</text>
 </svg>
 <text x="1258" y="69.16" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">Constats traités: C32</text>
 <text x="1258" y="85" font-family="DejaVu Sans" font-size="12" fill="#9B2F1E" font-weight="bold">Plus grand vide: 160 m² avant, 0 m² après (un écran = 238 m²).</text>
@@ -1068,24 +1055,26 @@
 <text x="1282" y="135.52" font-family="DejaVu Sans" font-size="11" fill="#2E2A26">modèle déjà livré, à poser</text>
 <rect x="1258" y="140.52" width="16" height="11" fill="#6B625A"/>
 <text x="1282" y="150.52" font-family="DejaVu Sans" font-size="11" fill="#2E2A26">déjà en place</text>
-<text x="1258" y="164.38" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Flèche: la façade. Emprises à l'échelle, une maille = 10 m. Zone tiretée: lisière avancée.</text>
-<text x="1258" y="190.54" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">1. L'escalier de service</text>
-<text x="1284" y="204.4" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À voir: la petite porte de l'escalier dans le rocher, au bord du belvédère</text>
-<text x="1284" y="218.26" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À faire: sortir du tunnel par en haut (verrou V10, inchangé)</text>
-<text x="1284" y="232.12" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Quête ou texte: Ceux qui partent, « Tire le verrou de l'escalier de service »</text>
-<text x="1284" y="245.98" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Pourquoi là: l'escalier débouche où il débouchait: l'édicule remplace les 8 m de tranchée ouverte entre le</text>
-<text x="1284" y="259.84" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">tunnel et le belvédère</text>
-<text x="1258" y="286" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">2. Dedans: le tunnel</text>
-<text x="1284" y="299.86" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À voir: une galerie voûtée de 5 m sur 34, les rails au milieu, une lampe par niche, l'éboulis au fond et sa</text>
-<text x="1284" y="313.72" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">brume</text>
-<text x="1284" y="327.58" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À faire: marcher à deux avec une lampe, lire, ouvrir la boîte d'Émile, tirer le verrou</text>
-<text x="1284" y="341.44" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À ramasser: le verre de la lanterne (existant)</text>
-<text x="1284" y="355.3" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Quête ou texte: Ceux qui partent, de « Entre, jusqu'à la première niche » à la cachette d'Émile (tu1, tu2, tu3)</text>
-<text x="1284" y="369.16" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Pourquoi là: mêmes distances que le plan validé: portail, première niche à 16 m, escalier à 21,5 m, cachette à</text>
-<text x="1284" y="383.02" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">34 m</text>
-<text x="1258" y="409.18" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">Lisières</text>
-<text x="1284" y="423.04" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">coteau-du-tunnel (bois): le tunnel passe sous l'Éperon: le bois du coteau se referme au-dessus de lui, plus de</text>
-<text x="1284" y="436.9" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">voie à ciel ouvert</text>
+<text x="1258" y="165.7" font-family="DejaVu Sans" font-size="11.5" fill="#2E2A26">Flèche: la façade. Emprises à l'échelle, une maille = 10 m. Bord vert ou brun: lisière avancée. V7, V8,</text>
+<text x="1258" y="180.88" font-family="DejaVu Sans" font-size="11.5" fill="#2E2A26">V10: portes de l'histoire, inchangées.</text>
+<text x="1258" y="207.04" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">1. L'escalier de service</text>
+<text x="1284" y="222.88" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: la petite porte de l'escalier dans le rocher, au bord du belvédère</text>
+<text x="1284" y="238.72" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: sortir du tunnel par en haut (verrou V10, inchangé)</text>
+<text x="1284" y="254.56" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: Ceux qui partent, « Tire le verrou de l'escalier de service »</text>
+<text x="1284" y="270.4" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: l'escalier débouche où il débouchait: l'édicule en place ferme les 8 m de tranchée</text>
+<text x="1284" y="286.24" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">ouverte entre le tunnel et le belvédère</text>
+<text x="1258" y="312.4" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">2. Dedans: le tunnel</text>
+<text x="1284" y="328.24" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: une galerie voûtée de 5 m sur 34, les rails au milieu, une lampe par niche, l'éboulis au</text>
+<text x="1284" y="344.08" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">fond et sa brume</text>
+<text x="1284" y="359.92" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: marcher à deux avec une lampe, lire, ouvrir la boîte d'Émile, tirer le verrou</text>
+<text x="1284" y="375.76" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À ramasser: le verre de la lanterne (existant)</text>
+<text x="1284" y="391.6" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: Ceux qui partent, de « Entre, jusqu'à la première niche » à la cachette d'Émile</text>
+<text x="1284" y="407.44" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">(tu1, tu2, tu3)</text>
+<text x="1284" y="423.28" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: mêmes distances que le plan validé: portail, première niche à 16 m, escalier à 21,5</text>
+<text x="1284" y="439.12" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">m, cachette à 34 m</text>
+<text x="1258" y="465.28" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">Lisières</text>
+<text x="1284" y="481.12" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">le coteau du tunnel (bois): le tunnel passe sous l'Éperon: le bois du coteau se referme au-dessus</text>
+<text x="1284" y="496.96" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">de lui, plus de voie à ciel ouvert</text>
 <text x="4" y="1346.93" font-family="DejaVu Sans" font-size="13" font-weight="bold" fill="#2E2A26">Avant: en rouge, les endroits d'où l'écran ne montre rien (160 m²)</text>
 <svg x="0" y="1355.93" width="608" height="630.519" viewBox="330 8 54 56">
 <rect x="0" y="0" width="384" height="208" fill="#B7CC8E"/>
@@ -2928,7 +2917,7 @@
 <polygon points="129,179 150,179 150,205 129,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="149,196 176,196 176,205 149,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="189,188 198,188 198,205 189,205" fill="#D9B44A" fill-opacity="0.45"/>
-<polygon points="197,193 270,193 270,205 197,205" fill="#4F7244" fill-opacity="0.45"/>
+<polygon points="198,193 270,193 270,205 198,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="266,166 269,166 269,194 266,194" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="269,182 335,182 335,205 269,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="321,163 335,163 335,183 321,183" fill="#4F7244" fill-opacity="0.45"/>
@@ -2957,8 +2946,8 @@
 <circle cx="274" cy="70.5" r="0.45" fill="#D9622B"/>
 <circle cx="274" cy="72.5" r="0.45" fill="#D9622B"/>
 <circle cx="274" cy="74.5" r="0.45" fill="#D9622B"/>
-<circle cx="285.5" cy="80.3" r="0.45" fill="#2F7F86"/>
-<circle cx="286.5" cy="80.3" r="0.45" fill="#2F7F86"/>
+<circle cx="280.5" cy="79.2" r="0.45" fill="#2F7F86"/>
+<circle cx="281.5" cy="79.2" r="0.45" fill="#2F7F86"/>
 <circle cx="273.5" cy="77.5" r="0.45" fill="#2F7F86"/>
 <circle cx="326" cy="88.4" r="0.45" fill="#D9622B"/>
 <circle cx="329" cy="89" r="0.45" fill="#2F7F86"/>
@@ -2975,8 +2964,7 @@
 <circle cx="363.5" cy="69" r="0.45" fill="#2F7F86"/>
 <circle cx="342" cy="93.5" r="0.45" fill="#2F7F86"/>
 <circle cx="334" cy="96.5" r="0.45" fill="#D9622B"/>
-<circle cx="352.8" cy="79.7" r="0.45" fill="#D9622B"/>
-<circle cx="356.8" cy="30.6" r="0.45" fill="#D9622B"/>
+<circle cx="356.5" cy="30.5" r="0.45" fill="#2F7F86"/>
 <circle cx="158.8" cy="157.5" r="0.45" fill="#D9622B"/>
 <circle cx="151" cy="163" r="0.45" fill="#D9622B"/>
 <circle cx="157" cy="164" r="0.45" fill="#D9622B"/>
@@ -2987,11 +2975,9 @@
 <circle cx="173.5" cy="170" r="0.45" fill="#D9622B"/>
 <circle cx="143.5" cy="149.5" r="0.45" fill="#2F7F86"/>
 <circle cx="137" cy="155" r="0.45" fill="#2F7F86"/>
-<circle cx="171.5" cy="148.5" r="0.45" fill="#2F7F86"/>
-<circle cx="172.5" cy="148.5" r="0.45" fill="#2F7F86"/>
 <circle cx="164.8" cy="188.5" r="0.45" fill="#D9622B"/>
 <circle cx="186.7" cy="194.5" r="0.45" fill="#D9622B"/>
-<circle cx="179" cy="196.5" r="0.45" fill="#2F7F86"/>
+<circle cx="179" cy="197" r="0.45" fill="#2F7F86"/>
 <circle cx="182.5" cy="200" r="0.45" fill="#D9622B"/>
 <circle cx="179" cy="200" r="0.45" fill="#2F7F86"/>
 <circle cx="177" cy="200" r="0.45" fill="#2F7F86"/>
@@ -3004,8 +2990,7 @@
 <circle cx="238" cy="175" r="0.45" fill="#2F7F86"/>
 <circle cx="227" cy="184" r="0.45" fill="#2F7F86"/>
 <circle cx="250.5" cy="166.5" r="0.45" fill="#2F7F86"/>
-<circle cx="255" cy="184" r="0.45" fill="#2F7F86"/>
-<circle cx="241" cy="191.5" r="0.45" fill="#2F7F86"/>
+<circle cx="254" cy="184.5" r="0.45" fill="#2F7F86"/>
 <circle cx="270.5" cy="167.5" r="0.45" fill="#D9622B"/>
 <circle cx="270.5" cy="169.5" r="0.45" fill="#D9622B"/>
 <circle cx="270.5" cy="171.5" r="0.45" fill="#D9622B"/>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1940" height="989" viewBox="0 0 1940 989">
 <rect width="100%" height="100%" fill="#FFFDF5"/>
-<text x="12" y="24" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#2E2A26">La ferme, à l'est: les champs, le rucher et le pré bas (C34, C35)</text>
+<text x="12" y="24" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#2E2A26">La ferme, à l'est: les champs, le rucher et le pré bas</text>
 <path d="M1260,30 L1260,8 M1260,4 l-5,9 h10 Z" stroke="#2E2A26" stroke-width="2" fill="#2E2A26"/><text x="1268" y="26" font-family="DejaVu Sans" font-size="12" font-weight="bold">N</text>
 <rect x="1300" y="18" width="83.7838" height="6" fill="#2E2A26"/><text x="1300" y="13" font-family="DejaVu Sans" font-size="11">10 m</text>
 <svg x="0" y="36" width="1240" height="603.243" viewBox="190 136 148 72">
@@ -940,38 +940,17 @@
 <line x1="190" y1="180" x2="338" y2="180" stroke="#2E2A26" stroke-width="0.04" opacity="0.35"/>
 <line x1="190" y1="190" x2="338" y2="190" stroke="#2E2A26" stroke-width="0.04" opacity="0.35"/>
 <line x1="190" y1="200" x2="338" y2="200" stroke="#2E2A26" stroke-width="0.04" opacity="0.35"/>
-<text x="200.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 200</text><text x="200.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 200</text>
-<text x="210.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 210</text><text x="210.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 210</text>
-<text x="220.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 220</text><text x="220.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 220</text>
-<text x="230.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 230</text><text x="230.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 230</text>
-<text x="240.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 240</text><text x="240.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 240</text>
-<text x="250.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 250</text><text x="250.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 250</text>
-<text x="260.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 260</text><text x="260.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 260</text>
-<text x="270.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 270</text><text x="270.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 270</text>
-<text x="280.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 280</text><text x="280.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 280</text>
-<text x="290.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 290</text><text x="290.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 290</text>
-<text x="300.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 300</text><text x="300.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 300</text>
-<text x="310.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 310</text><text x="310.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 310</text>
-<text x="320.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 320</text><text x="320.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 320</text>
-<text x="330.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 330</text><text x="330.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 330</text>
-<text x="190.74" y="139.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">y 140</text><text x="190.74" y="139.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">y 140</text>
-<text x="190.74" y="149.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">y 150</text><text x="190.74" y="149.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">y 150</text>
-<text x="190.74" y="159.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">y 160</text><text x="190.74" y="159.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">y 160</text>
-<text x="190.74" y="169.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">y 170</text><text x="190.74" y="169.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">y 170</text>
-<text x="190.74" y="179.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">y 180</text><text x="190.74" y="179.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">y 180</text>
-<text x="190.74" y="189.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">y 190</text><text x="190.74" y="189.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">y 190</text>
-<text x="190.74" y="199.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">y 200</text><text x="190.74" y="199.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">y 200</text>
 <rect x="180" y="197" width="5" height="8" fill="#B9A27A" stroke="#D9622B" stroke-width="0.25" stroke-dasharray="1 0.6"/>
-<polygon points="296,66 296,84 304,84 322,79.5 335,72 344,62 350,56 336,66" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.863333" stroke-dasharray="2.96 1.23333"/>
-<polygon points="384,58 376,58 371,62 367,75 353,91 339,101 384,101" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.863333" stroke-dasharray="2.96 1.23333"/>
-<polygon points="358,8 370,8 370,51 358,51" fill="#3F6453" fill-opacity="0.55" stroke="#3F6453" stroke-width="0.863333" stroke-dasharray="2.96 1.23333"/>
-<polygon points="129,179 150,179 150,205 129,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.863333" stroke-dasharray="2.96 1.23333"/>
-<polygon points="149,196 176,196 176,205 149,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.863333" stroke-dasharray="2.96 1.23333"/>
-<polygon points="189,188 198,188 198,205 189,205" fill="#D9B44A" fill-opacity="0.55" stroke="#D9B44A" stroke-width="0.863333" stroke-dasharray="2.96 1.23333"/>
-<polygon points="197,193 270,193 270,205 197,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.863333" stroke-dasharray="2.96 1.23333"/>
-<polygon points="266,166 269,166 269,194 266,194" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.863333" stroke-dasharray="2.96 1.23333"/>
-<polygon points="269,182 335,182 335,205 269,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.863333" stroke-dasharray="2.96 1.23333"/>
-<polygon points="321,163 335,163 335,183 321,183" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.863333" stroke-dasharray="2.96 1.23333"/>
+<polygon points="296,66 296,84 304,84 322,79.5 335,72 344,62 350,56 336,66" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.863333"/>
+<polygon points="384,58 376,58 371,62 367,75 353,91 339,101 384,101" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.863333"/>
+<polygon points="358,8 370,8 370,51 358,51" fill="#3F6453" fill-opacity="0.55" stroke="#3F6453" stroke-width="0.863333"/>
+<polygon points="129,179 150,179 150,205 129,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="149,196 176,196 176,205 149,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="189,188 198,188 198,205 189,205" fill="#D9B44A" fill-opacity="0.55" stroke="#D9B44A" stroke-width="0.863333"/>
+<polygon points="198,193 270,193 270,205 198,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="266,166 269,166 269,194 266,194" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="269,182 335,182 335,205 269,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="321,163 335,163 335,183 321,183" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
 <rect x="200.5" y="185.1" width="1" height="1" fill="#6B625A" fill-opacity="0.55" stroke="#FFFDF5" stroke-width="0.08"/>
 <rect x="199" y="151" width="1" height="1" fill="#6B625A" fill-opacity="0.55" stroke="#FFFDF5" stroke-width="0.08"/>
 <rect x="236" y="162" width="1" height="1" fill="#6B625A" fill-opacity="0.55" stroke="#FFFDF5" stroke-width="0.08"/>
@@ -1027,8 +1006,8 @@
 <rect x="201.5" y="143" width="1" height="1" fill="#6B625A" fill-opacity="0.55" stroke="#FFFDF5" stroke-width="0.08"/>
 <rect x="65.5" y="92.2" width="7" height="2.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M69,94.8 L69,97.02 M68.1367,96.0333 L69,97.02 L69.8633,96.0333" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <rect x="69" y="94.9" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M69.5,95.9 L69.5,98.12 M68.6367,97.1333 L69.5,98.12 L70.3633,97.1333" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
-<rect x="56" y="94" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M56.5,95 L56.5,97.22 M55.6367,96.2333 L56.5,97.22 L57.3633,96.2333" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
-<rect x="91.5" y="93" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M91.5,93.5 L89.28,93.5 M90.2667,94.3633 L89.28,93.5 L90.2667,92.6367" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
+<rect x="56" y="94" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M57,94.5 L59.22,94.5 M58.2333,93.6367 L59.22,94.5 L58.2333,95.3633" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
+<rect x="92" y="92.5" width="1" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M92,93.5 L89.78,93.5 M90.7667,94.3633 L89.78,93.5 L90.7667,92.6367" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <rect x="83" y="88.5" width="3" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <rect x="76.2" y="88.5" width="1.6" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <ellipse cx="61.5" cy="89.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
@@ -1050,8 +1029,8 @@
 <rect x="273" y="70" width="2" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M273,70.5 L270.78,70.5 M271.767,71.3633 L270.78,70.5 L271.767,69.6367" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <rect x="273" y="72" width="2" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M273,72.5 L270.78,72.5 M271.767,73.3633 L270.78,72.5 L271.767,71.6367" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <rect x="273" y="74" width="2" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M273,74.5 L270.78,74.5 M271.767,75.3633 L270.78,74.5 L271.767,73.6367" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
-<rect x="285" y="79.8" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M285.5,80.8 L285.5,83.02 M284.637,82.0333 L285.5,83.02 L286.363,82.0333" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
-<rect x="286" y="79.8" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
+<rect x="280" y="78.7" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M280.5,79.7 L280.5,81.92 M279.637,80.9333 L280.5,81.92 L281.363,80.9333" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
+<rect x="281" y="78.7" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <rect x="273" y="76.5" width="1" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M274,77.5 L276.22,77.5 M275.233,76.6367 L276.22,77.5 L275.233,78.3633" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <rect x="324.7" y="87.3" width="2.6" height="2.2" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M326,89.5 L326,91.72 M325.137,90.7333 L326,91.72 L326.863,90.7333" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <rect x="328" y="88.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M329,89.5 L329,91.72 M328.137,90.7333 L329,91.72 L329.863,90.7333" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
@@ -1063,13 +1042,12 @@
 <rect x="307.5" y="88.5" width="3" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <rect x="306.2" y="93.3" width="0.6" height="0.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <ellipse cx="313.5" cy="86.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
-<rect x="350.9" y="67.5" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M350.9,68 L348.68,68 M349.667,68.8633 L348.68,68 L349.667,67.1367" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
+<rect x="350.9" y="67.5" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M351.4,68.5 L351.4,70.72 M350.537,69.7333 L351.4,70.72 L352.263,69.7333" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <rect x="355.5" y="80" width="2" height="3" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <rect x="362.5" y="68" width="2" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <ellipse cx="342" cy="93.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <rect x="333.2" y="96" width="1.6" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
-<rect x="352.5" y="79.4" width="0.6" height="0.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
-<rect x="355.6" y="29.4" width="2.4" height="2.4" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M355.6,30.6 L353.38,30.6 M354.367,31.4633 L353.38,30.6 L354.367,29.7367" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
+<rect x="355.75" y="29" width="1.5" height="3" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M356.5,32 L356.5,34.22 M355.637,33.2333 L356.5,34.22 L357.363,33.2333" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <rect x="157" y="156.6" width="3.6" height="1.8" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M158.8,158.4 L158.8,160.62 M157.937,159.633 L158.8,160.62 L159.663,159.633" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <ellipse cx="151" cy="163" rx="0.75" ry="0.75" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <ellipse cx="157" cy="164" rx="0.75" ry="0.75" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
@@ -1080,11 +1058,9 @@
 <ellipse cx="173.5" cy="170" rx="0.75" ry="0.75" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <rect x="142.5" y="149" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M143.5,149 L143.5,146.78 M144.363,147.767 L143.5,146.78 L142.637,147.767" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <circle cx="137" cy="155" r="2.6" fill="#6E9A5B" opacity="0.55"/><ellipse cx="137" cy="155" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
-<rect x="171" y="148" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
-<rect x="172" y="148" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <rect x="164" y="188" width="1.6" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M164.8,189 L164.8,191.22 M163.937,190.233 L164.8,191.22 L165.663,190.233" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <rect x="186.1" y="193.9" width="1.2" height="1.2" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M186.1,194.5 L183.88,194.5 M184.867,195.363 L183.88,194.5 L184.867,193.637" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
-<rect x="178.5" y="195.5" width="1" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M179.5,196.5 L181.72,196.5 M180.733,195.637 L181.72,196.5 L180.733,197.363" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
+<rect x="178" y="196.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M179,197.5 L179,199.72 M178.137,198.733 L179,199.72 L179.863,198.733" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <rect x="180" y="199.7" width="5" height="0.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M182.5,200.3 L182.5,202.52 M181.637,201.533 L182.5,202.52 L183.363,201.533" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <rect x="178" y="199.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <rect x="176" y="199.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
@@ -1097,8 +1073,7 @@
 <rect x="237.5" y="174.5" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M238,175.5 L238,177.72 M237.137,176.733 L238,177.72 L238.863,176.733" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <rect x="226.5" y="183.5" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <ellipse cx="250.5" cy="166.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
-<rect x="254.5" y="183.5" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M255,184.5 L255,186.72 M254.137,185.733 L255,186.72 L255.863,185.733" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
-<rect x="240.5" y="191" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M241,192 L241,194.22 M240.137,193.233 L241,194.22 L241.863,193.233" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
+<ellipse cx="254" cy="184.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <rect x="270" y="167" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M271,167.5 L273.22,167.5 M272.233,166.637 L273.22,167.5 L272.233,168.363" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <rect x="270" y="169" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M271,169.5 L273.22,169.5 M272.233,168.637 L273.22,169.5 L272.233,170.363" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <rect x="270" y="171" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M271,171.5 L273.22,171.5 M272.233,170.637 L273.22,171.5 L272.233,172.363" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
@@ -1114,20 +1089,27 @@
 <rect x="260" y="151.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/><path d="M261,151.5 L261,149.28 M261.863,150.267 L261,149.28 L260.137,150.267" fill="none" stroke="#2E2A26" stroke-width="0.320667"/>
 <circle cx="276" cy="152.5" r="2.6" fill="#6E9A5B" opacity="0.55"/><ellipse cx="276" cy="152.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
 <circle cx="291" cy="151.5" r="2.6" fill="#6E9A5B" opacity="0.55"/><ellipse cx="291" cy="151.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.222"/>
-<circle cx="198" cy="159" r="0.74" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.246667"/>
-<text x="199.48" y="162.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">fc</text><text x="199.48" y="162.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="#4A4034">fc</text>
-<circle cx="198" cy="167" r="0.74" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.246667"/>
-<text x="199.48" y="170.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">fc2</text><text x="199.48" y="170.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="#4A4034">fc2</text>
-<circle cx="226" cy="160" r="0.74" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.246667"/>
-<text x="227.48" y="163.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">fe1</text><text x="227.48" y="163.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="#4A4034">fe1</text>
-<circle cx="264" cy="158" r="0.74" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.246667"/>
-<text x="265.48" y="161.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">fe2</text><text x="265.48" y="161.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="#4A4034">fe2</text>
-<circle cx="302" cy="156" r="0.74" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.246667"/>
-<text x="303.48" y="159.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">fe3</text><text x="303.48" y="159.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="#4A4034">fe3</text>
-<circle cx="316" cy="151" r="0.74" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.246667"/>
-<text x="317.48" y="154.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">pj_s</text><text x="317.48" y="154.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="#4A4034">pj_s</text>
-<circle cx="198" cy="184" r="0.74" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.246667"/>
-<text x="199.48" y="187.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">fs1</text><text x="199.48" y="187.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="#4A4034">fs1</text>
+<text x="200.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 200</text><text x="200.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 200</text>
+<text x="210.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 210</text><text x="210.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 210</text>
+<text x="220.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 220</text><text x="220.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 220</text>
+<text x="230.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 230</text><text x="230.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 230</text>
+<text x="240.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 240</text><text x="240.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 240</text>
+<text x="250.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 250</text><text x="250.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 250</text>
+<text x="260.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 260</text><text x="260.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 260</text>
+<text x="270.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 270</text><text x="270.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 270</text>
+<text x="280.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 280</text><text x="280.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 280</text>
+<text x="290.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 290</text><text x="290.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 290</text>
+<text x="300.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 300</text><text x="300.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 300</text>
+<text x="310.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 310</text><text x="310.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 310</text>
+<text x="320.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 320</text><text x="320.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 320</text>
+<text x="330.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">x 330</text><text x="330.493" y="139.207" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">x 330</text>
+<text x="190.74" y="139.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">y 140</text><text x="190.74" y="139.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">y 140</text>
+<text x="190.74" y="149.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">y 150</text><text x="190.74" y="149.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">y 150</text>
+<text x="190.74" y="159.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">y 160</text><text x="190.74" y="159.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">y 160</text>
+<text x="190.74" y="169.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">y 170</text><text x="190.74" y="169.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">y 170</text>
+<text x="190.74" y="179.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">y 180</text><text x="190.74" y="179.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">y 180</text>
+<text x="190.74" y="189.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">y 190</text><text x="190.74" y="189.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">y 190</text>
+<text x="190.74" y="199.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">y 200</text><text x="190.74" y="199.383" font-family="DejaVu Sans" font-size="2.34333" text-anchor="start" fill="#2E2A26">y 200</text>
 <polygon points="226.963,173.309 239.691,186.037 249.037,176.691 236.309,163.963" fill="none" stroke="#1F3A8A" stroke-width="0.542667" stroke-dasharray="2.22 1.48"/><circle cx="238" cy="175" r="0.35" fill="#1F3A8A"/>
 <text x="238" y="178.947" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.656133" stroke-linejoin="round" opacity="0.9">un écran</text><text x="238" y="178.947" font-family="DejaVu Sans" font-size="2.34333" text-anchor="middle" fill="#1F3A8A">un écran</text>
 <circle cx="203.5" cy="179.927" r="3.08333" fill="#FFFDF5" stroke="#9B2F1E" stroke-width="0.493333"/><text x="203.5" y="181.283" font-family="DejaVu Sans" font-size="3.7" font-weight="bold" text-anchor="middle" fill="#9B2F1E">1</text>
@@ -1135,59 +1117,77 @@
 <circle cx="264.087" cy="171.5" r="3.08333" fill="#FFFDF5" stroke="#9B2F1E" stroke-width="0.493333"/><text x="264.087" y="172.857" font-family="DejaVu Sans" font-size="3.7" font-weight="bold" text-anchor="middle" fill="#9B2F1E">3</text>
 <circle cx="300" cy="168.327" r="3.08333" fill="#FFFDF5" stroke="#9B2F1E" stroke-width="0.493333"/><text x="300" y="169.683" font-family="DejaVu Sans" font-size="3.7" font-weight="bold" text-anchor="middle" fill="#9B2F1E">4</text>
 <circle cx="261" cy="146.327" r="3.08333" fill="#FFFDF5" stroke="#9B2F1E" stroke-width="0.493333"/><text x="261" y="147.683" font-family="DejaVu Sans" font-size="3.7" font-weight="bold" text-anchor="middle" fill="#9B2F1E">5</text>
+<text x="202.5" y="189.06" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.587067" stroke-linejoin="round" opacity="0.9">abreuvoir de pierre</text><text x="202.5" y="189.06" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="#2E2A26">abreuvoir de pierre</text>
+<text x="208" y="192.46" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.587067" stroke-linejoin="round" opacity="0.9">frêne</text><text x="208" y="192.46" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="#2E2A26">frêne</text>
+<text x="238" y="184.38" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.587067" stroke-linejoin="round" opacity="0.9">épouvantail</text><text x="238" y="184.38" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="#2E2A26">épouvantail</text>
+<text x="227" y="187.46" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.587067" stroke-linejoin="round" opacity="0.9">bêche plantée</text><text x="227" y="187.46" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="#2E2A26">bêche plantée</text>
+<text x="250.5" y="169.96" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.587067" stroke-linejoin="round" opacity="0.9">tonneau d'eau</text><text x="250.5" y="169.96" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="#2E2A26">tonneau d'eau</text>
+<text x="254" y="187.96" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.587067" stroke-linejoin="round" opacity="0.9">point de fouille</text><text x="254" y="187.96" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="#2E2A26">point de fouille</text>
+<text x="270.5" y="165.767" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.587067" stroke-linejoin="round" opacity="0.9">ruche de bois</text><text x="270.5" y="165.767" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="#2E2A26">ruche de bois</text>
+<text x="284.406" y="174.693" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.587067" stroke-linejoin="round" opacity="0.9">coquelicots</text><text x="284.406" y="174.693" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="#2E2A26">coquelicots</text>
+<text x="281" y="180.21" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.587067" stroke-linejoin="round" opacity="0.9">balle de foin ronde</text><text x="281" y="180.21" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="#2E2A26">balle de foin ronde</text>
+<text x="300" y="177.46" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.587067" stroke-linejoin="round" opacity="0.9">frêne</text><text x="300" y="177.46" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="#2E2A26">frêne</text>
+<text x="322.422" y="169.74" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.587067" stroke-linejoin="round" opacity="0.9">cabane à outils</text><text x="322.422" y="169.74" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="#2E2A26">cabane à outils</text>
+<text x="317" y="164.96" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.587067" stroke-linejoin="round" opacity="0.9">banc de ferme</text><text x="317" y="164.96" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="#2E2A26">banc de ferme</text>
+<text x="246" y="155.96" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.587067" stroke-linejoin="round" opacity="0.9">pommier</text><text x="246" y="155.96" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="#2E2A26">pommier</text>
+<text x="261" y="155.46" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.587067" stroke-linejoin="round" opacity="0.9">banc de ferme</text><text x="261" y="155.46" font-family="DejaVu Sans" font-size="2.09667" text-anchor="middle" fill="#2E2A26">banc de ferme</text>
 </svg>
 <text x="1258" y="69.16" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">Constats traités: C34, C35</text>
-<text x="1258" y="85" font-family="DejaVu Sans" font-size="12" fill="#9B2F1E" font-weight="bold">Plus grand vide: 5896 m² avant, 104 m² après (un écran = 238 m²).</text>
-<text x="1258" y="99.52" font-family="DejaVu Sans" font-size="11" fill="#2E2A26">Sol praticable: 8722 m² avant, 6031 m² après.</text>
+<text x="1258" y="85" font-family="DejaVu Sans" font-size="12" fill="#9B2F1E" font-weight="bold">Plus grand vide: 5896 m² avant, 125 m² après (un écran = 238 m²).</text>
+<text x="1258" y="99.52" font-family="DejaVu Sans" font-size="11" fill="#2E2A26">Sol praticable: 8722 m² avant, 6037 m² après.</text>
 <rect x="1258" y="110.52" width="16" height="11" fill="#D9622B"/>
 <text x="1282" y="120.52" font-family="DejaVu Sans" font-size="11" fill="#2E2A26">modèle neuf, à fabriquer</text>
 <rect x="1258" y="125.52" width="16" height="11" fill="#2F7F86"/>
 <text x="1282" y="135.52" font-family="DejaVu Sans" font-size="11" fill="#2E2A26">modèle déjà livré, à poser</text>
 <rect x="1258" y="140.52" width="16" height="11" fill="#6B625A"/>
 <text x="1282" y="150.52" font-family="DejaVu Sans" font-size="11" fill="#2E2A26">déjà en place</text>
-<text x="1258" y="164.38" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Flèche: la façade. Emprises à l'échelle, une maille = 10 m. Zone tiretée: lisière avancée.</text>
-<text x="1258" y="190.54" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">1. L'abreuvoir</text>
-<text x="1284" y="204.4" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À voir: deux auges de pierre sous la pompe, un frêne</text>
-<text x="1284" y="218.26" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À faire: prendre l'eau</text>
-<text x="1284" y="232.12" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À ramasser: frêne: bois</text>
-<text x="1284" y="245.98" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Quête ou texte: repère « l'abreuvoir (pompe de la ferme) », les bêtes de Paulin</text>
-<text x="1284" y="259.84" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Pourquoi là: les auges se remplissent à la pompe déjà posée (201 ; 185,6), à l'ombre du frêne</text>
-<text x="1258" y="286" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">2. Les champs de Paulin</text>
-<text x="1284" y="299.86" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À voir: l'épouvantail au milieu des rangs, la bêche plantée au bout de la parcelle, le tonneau d'eau</text>
-<text x="1284" y="313.72" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À faire: reconnaître les parcelles à louer</text>
-<text x="1284" y="327.58" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À ramasser: coquelicots de la tournière (existant)</text>
-<text x="1284" y="341.44" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Quête ou texte: repère « les champs (location) »</text>
-<text x="1284" y="355.3" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Pourquoi là: l'épouvantail au centre des rangs qu'il garde; l'outil et l'eau au bord, là où on les laisse</text>
-<text x="1258" y="381.46" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">3. Le rucher</text>
-<text x="1284" y="395.32" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À voir: cinq ruches de bois peint en ligne, une bande de coquelicots</text>
-<text x="1284" y="409.18" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À faire: regarder (le miel: plus tard, si le client le veut)</text>
-<text x="1284" y="423.04" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À ramasser: coquelicots</text>
-<text x="1284" y="436.9" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Quête ou texte: repère « les ruches » du plan</text>
-<text x="1284" y="450.76" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Pourquoi là: dos à la haie qui coupe le vent d'ouest, entrée au levant, à 8 m du chemin des Champs: assez près</text>
-<text x="1284" y="464.62" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">pour les voir, assez loin pour ne pas être piqué</text>
-<text x="1258" y="490.78" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">4. Le pré bas</text>
-<text x="1284" y="504.64" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À voir: deux balles de foin tardif, un frêne seul, la cabane de fauche</text>
-<text x="1284" y="518.5" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À faire: chercher les papillons (existant)</text>
-<text x="1284" y="532.36" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À ramasser: papillons (existant), bois du frêne</text>
-<text x="1284" y="546.22" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Quête ou texte: repère « le pré bas (papillons) »</text>
-<text x="1284" y="560.08" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Pourquoi là: le pré humide se fauche en dernier, après les papillons: deux balles seulement; la cabane garde la</text>
-<text x="1284" y="573.94" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">faux et le râteau, près du chemin</text>
-<text x="1258" y="600.1" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">5. Le chemin des Champs</text>
-<text x="1284" y="613.96" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À voir: des pommiers de haie, un banc à mi-chemin</text>
-<text x="1284" y="627.82" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À faire: s'asseoir face au bourg, cueillir en automne</text>
-<text x="1284" y="641.68" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À ramasser: pommes en automne</text>
-<text x="1284" y="655.54" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Quête ou texte: retour par la passerelle des Jardins (V9)</text>
-<text x="1284" y="669.4" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Pourquoi là: des fruitiers le long du chemin, à l'usage de qui passe: le chemin est long de 120 m, il lui faut</text>
-<text x="1284" y="683.26" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">des étapes</text>
-<text x="1258" y="709.42" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">Lisières</text>
-<text x="1284" y="723.28" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">haie-des-champs (haie): les champs de Paulin finissent sur une haie, comme tout champ de bocage, et non sur dix</text>
-<text x="1284" y="737.14" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">mètres d'herbe vide</text>
-<text x="1284" y="751" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">haie-du-rucher (haie): haie de parcelle entre les champs et le pré bas: elle coupe le vent d'ouest devant les</text>
-<text x="1284" y="764.86" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">ruches</text>
-<text x="1284" y="778.72" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">haie-du-pre-bas (haie): le pré bas s'arrête où finit l'herbe à papillons: au sud, vingt mètres de pré sans</text>
-<text x="1284" y="792.58" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">raison d'être</text>
-<text x="1284" y="806.44" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">haie-de-l-est (haie): même haie, tournée au nord vers la passerelle des Jardins: elle ramène vers le retour au</text>
-<text x="1284" y="820.3" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">bourg</text>
+<text x="1258" y="165.7" font-family="DejaVu Sans" font-size="11.5" fill="#2E2A26">Flèche: la façade. Emprises à l'échelle, une maille = 10 m. Bord vert ou brun: lisière avancée. V7, V8,</text>
+<text x="1258" y="180.88" font-family="DejaVu Sans" font-size="11.5" fill="#2E2A26">V10: portes de l'histoire, inchangées.</text>
+<text x="1258" y="207.04" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">1. L'abreuvoir</text>
+<text x="1284" y="222.88" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: deux auges de pierre près de la pompe, un frêne</text>
+<text x="1284" y="238.72" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: se rafraîchir à la pompe</text>
+<text x="1284" y="254.56" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À ramasser: frêne: bois</text>
+<text x="1284" y="270.4" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: repère « l'abreuvoir (pompe de la ferme) », les bêtes de Paulin</text>
+<text x="1284" y="286.24" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: les auges se remplissent à la pompe déjà posée (201 ; 185,6), à l'ombre du frêne</text>
+<text x="1258" y="312.4" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">2. Les champs de Paulin</text>
+<text x="1284" y="328.24" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: l'épouvantail au milieu des rangs, la bêche plantée au bout de la parcelle, le tonneau</text>
+<text x="1284" y="344.08" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">d'eau</text>
+<text x="1284" y="359.92" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: fouiller le bout du labour</text>
+<text x="1284" y="375.76" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À ramasser: coquelicots de la tournière (existant); la trouvaille du labour (table à choisir au</text>
+<text x="1284" y="391.6" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">temps 2)</text>
+<text x="1284" y="407.44" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: repère « les champs (location) »</text>
+<text x="1284" y="423.28" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: l'épouvantail au centre des rangs qu'il garde; l'outil et l'eau au bord, là où on les</text>
+<text x="1284" y="439.12" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">laisse</text>
+<text x="1258" y="465.28" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">3. Le rucher</text>
+<text x="1284" y="481.12" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: cinq ruches de bois peint en ligne, une bande de coquelicots</text>
+<text x="1284" y="496.96" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: regarder (le miel: plus tard, si le client le veut)</text>
+<text x="1284" y="512.8" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À ramasser: coquelicots</text>
+<text x="1284" y="528.64" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: repère « les ruches » du plan</text>
+<text x="1284" y="544.48" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: dos à la haie qui coupe le vent d'ouest, entrée au levant, à 8 m du chemin des</text>
+<text x="1284" y="560.32" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Champs: assez près pour les voir, assez loin pour ne pas être piqué</text>
+<text x="1258" y="586.48" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">4. Le pré bas</text>
+<text x="1284" y="602.32" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: deux balles de foin tardif, un frêne seul, la cabane de fauche</text>
+<text x="1284" y="618.16" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: chercher les papillons (existant)</text>
+<text x="1284" y="634" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À ramasser: papillons (existant)</text>
+<text x="1284" y="649.84" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: repère « le pré bas (papillons) »</text>
+<text x="1284" y="665.68" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: le pré humide se fauche en dernier, après les papillons: deux balles seulement; la</text>
+<text x="1284" y="681.52" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">cabane garde la faux et le râteau, au coin du pré</text>
+<text x="1258" y="707.68" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">5. Le chemin des Champs</text>
+<text x="1284" y="723.52" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: des pommiers de haie, un banc à mi-chemin</text>
+<text x="1284" y="739.36" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: s'asseoir face à l'eau, cueillir en automne</text>
+<text x="1284" y="755.2" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À ramasser: pommes en automne</text>
+<text x="1284" y="771.04" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: retour par la passerelle des Jardins (V9)</text>
+<text x="1284" y="786.88" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: des fruitiers le long du chemin, à l'usage de qui passe: le chemin est long de 120 m,</text>
+<text x="1284" y="802.72" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">il lui faut des étapes</text>
+<text x="1258" y="828.88" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">Lisières</text>
+<text x="1284" y="844.72" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">la haie des champs (haie de 2 à 3 m, puis le champ voisin, en décor): les champs de Paulin</text>
+<text x="1284" y="860.56" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">finissent sur une haie, comme tout champ de bocage, et non sur dix mètres d'herbe vide</text>
+<text x="1284" y="876.4" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">la haie du rucher (haie de 2 à 3 m, puis le champ voisin, en décor): haie de parcelle entre les</text>
+<text x="1284" y="892.24" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">champs et le pré bas: elle coupe le vent d'ouest devant les ruches</text>
+<text x="1284" y="908.08" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">la haie du pré bas (haie de 2 à 3 m, puis le champ voisin, en décor): le pré bas s'arrête où finit</text>
+<text x="1284" y="923.92" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">l'herbe à papillons: au sud, vingt mètres de pré sans raison d'être</text>
+<text x="1284" y="939.76" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">la haie de l'est (haie de 2 à 3 m, puis le champ voisin, en décor): même haie, tournée au nord</text>
+<text x="1284" y="955.6" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">vers la passerelle des Jardins: elle ramène vers le retour au bourg</text>
 <text x="4" y="664.243" font-family="DejaVu Sans" font-size="13" font-weight="bold" fill="#2E2A26">Avant: en rouge, les endroits d'où l'écran ne montre rien (5897 m²)</text>
 <svg x="0" y="673.243" width="608" height="295.784" viewBox="190 136 148 72">
 <rect x="0" y="0" width="384" height="208" fill="#B7CC8E"/>
@@ -2107,7 +2107,7 @@
 <rect x="0" y="0" width="384" height="208" fill="#FFFDF5" opacity="0.45"/>
 <path d="M242,148h1v1h-1zM245,148h1v1h-1zM248,148h1v1h-1zM251,148h1v1h-1zM254,148h1v1h-1zM257,148h1v1h-1zM260,148h1v1h-1zM241,149h21v1h-21zM264,149h1v1h-1zM267,149h1v1h-1zM270,149h1v1h-1zM273,149h1v1h-1zM242,150h34v1h-34zM278,150h1v1h-1zM281,150h1v1h-1zM284,150h1v1h-1zM243,151h45v1h-45zM290,151h1v1h-1zM243,152h51v1h-51zM296,152h1v1h-1zM242,153h56v1h-56zM300,153h1v1h-1zM241,154h61v1h-61zM304,154h1v1h-1zM241,155h66v1h-66zM309,155h1v1h-1zM312,155h1v1h-1zM317,155h1v1h-1zM240,156h74v1h-74zM316,156h3v1h-3zM241,157h79v1h-79zM322,157h1v1h-1zM242,158h82v1h-82zM243,159h82v1h-82zM327,159h1v1h-1zM244,160h85v1h-85zM245,161h85v1h-85zM246,162h87v1h-87zM247,163h87v1h-87zM247,164h87v1h-87zM226,165h2v1h-2zM246,165h88v1h-88zM223,166h1v1h-1zM225,166h4v1h-4zM245,166h89v1h-89zM224,167h8v1h-8zM244,167h90v1h-90zM224,168h9v1h-9zM243,168h91v1h-91zM224,169h10v1h-10zM242,169h92v1h-92zM223,170h12v1h-12zM241,170h93v1h-93zM222,171h14v1h-14zM240,171h94v1h-94zM223,172h14v1h-14zM239,172h95v1h-95zM224,173h110v1h-110zM202,174h1v1h-1zM224,174h110v1h-110zM201,175h3v1h-3zM223,175h111v1h-111zM201,176h4v1h-4zM222,176h112v1h-112zM202,177h4v1h-4zM221,177h113v1h-113zM203,178h4v1h-4zM220,178h114v1h-114zM204,179h4v1h-4zM219,179h115v1h-115zM205,180h4v1h-4zM218,180h116v1h-116zM206,181h4v1h-4zM217,181h117v1h-117zM207,182h4v1h-4zM216,182h118v1h-118zM208,183h4v1h-4zM214,183h120v1h-120zM209,184h125v1h-125zM210,185h124v1h-124zM211,186h123v1h-123zM212,187h122v1h-122zM194,188h1v1h-1zM211,188h123v1h-123zM193,189h3v1h-3zM210,189h124v1h-124zM192,190h5v1h-5zM209,190h125v1h-125zM191,191h7v1h-7zM208,191h126v1h-126zM190,192h9v1h-9zM207,192h127v1h-127zM190,193h10v1h-10zM206,193h128v1h-128zM190,194h11v1h-11zM205,194h129v1h-129zM190,195h12v1h-12zM204,195h130v1h-130zM190,196h144v1h-144zM190,197h144v1h-144zM190,198h144v1h-144zM190,199h144v1h-144zM190,200h144v1h-144zM190,201h144v1h-144zM190,202h144v1h-144zM190,203h144v1h-144z" fill="#C62828" fill-opacity="0.6"/>
 </svg>
-<text x="636" y="664.243" font-family="DejaVu Sans" font-size="13" font-weight="bold" fill="#2E2A26">Après: en rouge, les endroits d'où l'écran ne montre rien (563 m²)</text>
+<text x="636" y="664.243" font-family="DejaVu Sans" font-size="13" font-weight="bold" fill="#2E2A26">Après: en rouge, les endroits d'où l'écran ne montre rien (673 m²)</text>
 <svg x="632" y="673.243" width="608" height="295.784" viewBox="190 136 148 72">
 <rect x="0" y="0" width="384" height="208" fill="#B7CC8E"/>
 <rect x="0" y="0" width="384" height="208" fill="#A7B38F"/>
@@ -3030,7 +3030,7 @@
 <polygon points="129,179 150,179 150,205 129,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="149,196 176,196 176,205 149,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="189,188 198,188 198,205 189,205" fill="#D9B44A" fill-opacity="0.45"/>
-<polygon points="197,193 270,193 270,205 197,205" fill="#4F7244" fill-opacity="0.45"/>
+<polygon points="198,193 270,193 270,205 198,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="266,166 269,166 269,194 266,194" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="269,182 335,182 335,205 269,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="321,163 335,163 335,183 321,183" fill="#4F7244" fill-opacity="0.45"/>
@@ -3059,8 +3059,8 @@
 <circle cx="274" cy="70.5" r="1.23333" fill="#D9622B"/>
 <circle cx="274" cy="72.5" r="1.23333" fill="#D9622B"/>
 <circle cx="274" cy="74.5" r="1.23333" fill="#D9622B"/>
-<circle cx="285.5" cy="80.3" r="1.23333" fill="#2F7F86"/>
-<circle cx="286.5" cy="80.3" r="1.23333" fill="#2F7F86"/>
+<circle cx="280.5" cy="79.2" r="1.23333" fill="#2F7F86"/>
+<circle cx="281.5" cy="79.2" r="1.23333" fill="#2F7F86"/>
 <circle cx="273.5" cy="77.5" r="1.23333" fill="#2F7F86"/>
 <circle cx="326" cy="88.4" r="1.23333" fill="#D9622B"/>
 <circle cx="329" cy="89" r="1.23333" fill="#2F7F86"/>
@@ -3077,8 +3077,7 @@
 <circle cx="363.5" cy="69" r="1.23333" fill="#2F7F86"/>
 <circle cx="342" cy="93.5" r="1.23333" fill="#2F7F86"/>
 <circle cx="334" cy="96.5" r="1.23333" fill="#D9622B"/>
-<circle cx="352.8" cy="79.7" r="1.23333" fill="#D9622B"/>
-<circle cx="356.8" cy="30.6" r="1.23333" fill="#D9622B"/>
+<circle cx="356.5" cy="30.5" r="1.23333" fill="#2F7F86"/>
 <circle cx="158.8" cy="157.5" r="1.23333" fill="#D9622B"/>
 <circle cx="151" cy="163" r="1.23333" fill="#D9622B"/>
 <circle cx="157" cy="164" r="1.23333" fill="#D9622B"/>
@@ -3089,11 +3088,9 @@
 <circle cx="173.5" cy="170" r="1.23333" fill="#D9622B"/>
 <circle cx="143.5" cy="149.5" r="1.23333" fill="#2F7F86"/>
 <circle cx="137" cy="155" r="1.23333" fill="#2F7F86"/>
-<circle cx="171.5" cy="148.5" r="1.23333" fill="#2F7F86"/>
-<circle cx="172.5" cy="148.5" r="1.23333" fill="#2F7F86"/>
 <circle cx="164.8" cy="188.5" r="1.23333" fill="#D9622B"/>
 <circle cx="186.7" cy="194.5" r="1.23333" fill="#D9622B"/>
-<circle cx="179" cy="196.5" r="1.23333" fill="#2F7F86"/>
+<circle cx="179" cy="197" r="1.23333" fill="#2F7F86"/>
 <circle cx="182.5" cy="200" r="1.23333" fill="#D9622B"/>
 <circle cx="179" cy="200" r="1.23333" fill="#2F7F86"/>
 <circle cx="177" cy="200" r="1.23333" fill="#2F7F86"/>
@@ -3106,8 +3103,7 @@
 <circle cx="238" cy="175" r="1.23333" fill="#2F7F86"/>
 <circle cx="227" cy="184" r="1.23333" fill="#2F7F86"/>
 <circle cx="250.5" cy="166.5" r="1.23333" fill="#2F7F86"/>
-<circle cx="255" cy="184" r="1.23333" fill="#2F7F86"/>
-<circle cx="241" cy="191.5" r="1.23333" fill="#2F7F86"/>
+<circle cx="254" cy="184.5" r="1.23333" fill="#2F7F86"/>
 <circle cx="270.5" cy="167.5" r="1.23333" fill="#D9622B"/>
 <circle cx="270.5" cy="169.5" r="1.23333" fill="#D9622B"/>
 <circle cx="270.5" cy="171.5" r="1.23333" fill="#D9622B"/>
@@ -3123,6 +3119,6 @@
 <circle cx="261" cy="152" r="1.23333" fill="#2F7F86"/>
 <circle cx="276" cy="152.5" r="1.23333" fill="#2F7F86"/>
 <circle cx="291" cy="151.5" r="1.23333" fill="#2F7F86"/>
-<path d="M251,148h1v1h-1zM301,154h1v1h-1zM304,154h1v1h-1zM300,155h7v1h-7zM309,155h1v1h-1zM240,156h1v1h-1zM255,156h1v1h-1zM269,156h2v1h-2zM285,156h2v1h-2zM299,156h10v1h-10zM241,157h1v1h-1zM254,157h3v1h-3zM270,157h2v1h-2zM284,157h4v1h-4zM298,157h10v1h-10zM322,157h1v1h-1zM242,158h1v1h-1zM253,158h5v1h-5zM271,158h2v1h-2zM283,158h3v1h-3zM288,158h1v1h-1zM297,158h10v1h-10zM323,158h1v1h-1zM243,159h1v1h-1zM253,159h6v1h-6zM272,159h2v1h-2zM282,159h3v1h-3zM289,159h1v1h-1zM296,159h10v1h-10zM324,159h1v1h-1zM327,159h1v1h-1zM254,160h6v1h-6zM281,160h3v1h-3zM290,160h1v1h-1zM295,160h12v1h-12zM325,160h4v1h-4zM255,161h6v1h-6zM280,161h3v1h-3zM291,161h1v1h-1zM294,161h12v1h-12zM326,161h4v1h-4zM256,162h6v1h-6zM279,162h3v1h-3zM292,162h13v1h-13zM327,162h6v1h-6zM257,163h5v1h-5zM278,163h3v1h-3zM293,163h5v1h-5zM299,163h5v1h-5zM258,164h3v1h-3zM279,164h1v1h-1zM294,164h3v1h-3zM300,164h3v1h-3zM226,165h2v1h-2zM259,165h1v1h-1zM295,165h1v1h-1zM301,165h1v1h-1zM223,166h1v1h-1zM225,166h4v1h-4zM224,167h8v1h-8zM224,168h8v1h-8zM224,169h7v1h-7zM242,169h2v1h-2zM223,170h7v1h-7zM243,170h2v1h-2zM259,170h1v1h-1zM222,171h7v1h-7zM244,171h2v1h-2zM258,171h2v1h-2zM223,172h5v1h-5zM245,172h2v1h-2zM257,172h3v1h-3zM320,172h1v1h-1zM224,173h1v1h-1zM226,173h1v1h-1zM246,173h2v1h-2zM256,173h4v1h-4zM319,173h2v1h-2zM202,174h1v1h-1zM227,174h1v1h-1zM247,174h2v1h-2zM255,174h5v1h-5zM318,174h3v1h-3zM203,175h1v1h-1zM228,175h1v1h-1zM248,175h2v1h-2zM256,175h5v1h-5zM317,175h4v1h-4zM204,176h1v1h-1zM229,176h1v1h-1zM249,176h1v1h-1zM257,176h5v1h-5zM316,176h5v1h-5zM205,177h1v1h-1zM230,177h1v1h-1zM248,177h1v1h-1zM258,177h5v1h-5zM293,177h1v1h-1zM309,177h1v1h-1zM315,177h6v1h-6zM231,178h1v1h-1zM247,178h1v1h-1zM259,178h5v1h-5zM292,178h3v1h-3zM308,178h3v1h-3zM314,178h7v1h-7zM232,179h1v1h-1zM246,179h1v1h-1zM260,179h5v1h-5zM291,179h5v1h-5zM307,179h5v1h-5zM313,179h8v1h-8zM233,180h1v1h-1zM245,180h1v1h-1zM261,180h5v1h-5zM290,180h7v1h-7zM306,180h15v1h-15zM234,181h1v1h-1zM244,181h1v1h-1zM262,181h4v1h-4zM289,181h9v1h-9zM305,181h16v1h-16zM235,182h1v1h-1zM243,182h1v1h-1zM263,182h3v1h-3zM214,183h3v1h-3zM242,183h3v1h-3zM264,183h2v1h-2zM213,184h5v1h-5zM243,184h3v1h-3zM265,184h1v1h-1zM214,185h5v1h-5zM244,185h3v1h-3zM215,186h5v1h-5zM245,186h3v1h-3zM265,186h1v1h-1zM216,187h5v1h-5zM246,187h3v1h-3zM264,187h2v1h-2zM217,188h5v1h-5zM247,188h3v1h-3zM263,188h3v1h-3zM218,189h5v1h-5zM248,189h3v1h-3zM262,189h4v1h-4zM219,190h5v1h-5zM249,190h3v1h-3zM261,190h5v1h-5zM218,191h7v1h-7zM250,191h3v1h-3zM260,191h6v1h-6zM198,192h1v1h-1zM217,192h9v1h-9zM231,192h2v1h-2zM251,192h3v1h-3zM259,192h7v1h-7z" fill="#C62828" fill-opacity="0.6"/>
+<path d="M251,148h1v1h-1zM301,154h1v1h-1zM304,154h1v1h-1zM300,155h7v1h-7zM309,155h1v1h-1zM240,156h1v1h-1zM255,156h1v1h-1zM269,156h2v1h-2zM285,156h2v1h-2zM299,156h10v1h-10zM241,157h1v1h-1zM254,157h3v1h-3zM270,157h2v1h-2zM284,157h4v1h-4zM298,157h10v1h-10zM322,157h1v1h-1zM242,158h1v1h-1zM253,158h5v1h-5zM271,158h2v1h-2zM283,158h3v1h-3zM288,158h1v1h-1zM297,158h10v1h-10zM323,158h1v1h-1zM243,159h1v1h-1zM253,159h6v1h-6zM272,159h2v1h-2zM282,159h3v1h-3zM289,159h1v1h-1zM296,159h10v1h-10zM324,159h1v1h-1zM327,159h1v1h-1zM254,160h6v1h-6zM281,160h3v1h-3zM290,160h1v1h-1zM295,160h12v1h-12zM325,160h4v1h-4zM255,161h6v1h-6zM280,161h3v1h-3zM291,161h1v1h-1zM294,161h12v1h-12zM326,161h4v1h-4zM256,162h6v1h-6zM279,162h3v1h-3zM292,162h13v1h-13zM327,162h6v1h-6zM257,163h5v1h-5zM278,163h3v1h-3zM293,163h5v1h-5zM299,163h5v1h-5zM258,164h3v1h-3zM279,164h1v1h-1zM294,164h3v1h-3zM300,164h3v1h-3zM226,165h2v1h-2zM259,165h1v1h-1zM295,165h1v1h-1zM301,165h1v1h-1zM223,166h1v1h-1zM225,166h4v1h-4zM224,167h8v1h-8zM224,168h8v1h-8zM224,169h7v1h-7zM242,169h2v1h-2zM223,170h7v1h-7zM243,170h2v1h-2zM259,170h1v1h-1zM222,171h7v1h-7zM244,171h2v1h-2zM258,171h2v1h-2zM223,172h5v1h-5zM245,172h2v1h-2zM257,172h3v1h-3zM320,172h1v1h-1zM224,173h1v1h-1zM226,173h1v1h-1zM246,173h2v1h-2zM256,173h4v1h-4zM319,173h2v1h-2zM202,174h1v1h-1zM227,174h1v1h-1zM247,174h2v1h-2zM255,174h5v1h-5zM318,174h3v1h-3zM203,175h1v1h-1zM228,175h1v1h-1zM248,175h2v1h-2zM254,175h7v1h-7zM317,175h4v1h-4zM204,176h1v1h-1zM229,176h1v1h-1zM255,176h7v1h-7zM316,176h5v1h-5zM205,177h1v1h-1zM230,177h1v1h-1zM256,177h7v1h-7zM293,177h1v1h-1zM309,177h1v1h-1zM315,177h6v1h-6zM231,178h1v1h-1zM257,178h7v1h-7zM292,178h3v1h-3zM308,178h3v1h-3zM314,178h7v1h-7zM232,179h1v1h-1zM258,179h7v1h-7zM291,179h5v1h-5zM307,179h5v1h-5zM313,179h8v1h-8zM233,180h1v1h-1zM259,180h7v1h-7zM290,180h7v1h-7zM306,180h15v1h-15zM234,181h1v1h-1zM260,181h6v1h-6zM289,181h9v1h-9zM305,181h16v1h-16zM235,182h1v1h-1zM261,182h5v1h-5zM214,183h3v1h-3zM236,183h1v1h-1zM242,183h2v1h-2zM262,183h4v1h-4zM213,184h5v1h-5zM237,184h1v1h-1zM241,184h4v1h-4zM263,184h3v1h-3zM214,185h5v1h-5zM238,185h1v1h-1zM240,185h6v1h-6zM264,185h2v1h-2zM215,186h5v1h-5zM237,186h10v1h-10zM265,186h1v1h-1zM216,187h5v1h-5zM236,187h12v1h-12zM264,187h2v1h-2zM217,188h5v1h-5zM235,188h14v1h-14zM263,188h3v1h-3zM218,189h5v1h-5zM234,189h16v1h-16zM262,189h4v1h-4zM219,190h5v1h-5zM233,190h18v1h-18zM261,190h5v1h-5zM218,191h7v1h-7zM232,191h20v1h-20zM260,191h6v1h-6zM198,192h1v1h-1zM217,192h9v1h-9zM231,192h22v1h-22zM259,192h7v1h-7z" fill="#C62828" fill-opacity="0.6"/>
 </svg>
 </svg>

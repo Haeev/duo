@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1940" height="1014" viewBox="0 0 1940 1014">
 <rect width="100%" height="100%" fill="#FFFDF5"/>
-<text x="12" y="24" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#2E2A26">La voie de garage du poste: le wagon oublié (C30)</text>
+<text x="12" y="24" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#2E2A26">La voie de garage du poste: le wagon oublié</text>
 <path d="M1260,30 L1260,8 M1260,4 l-5,9 h10 Z" stroke="#2E2A26" stroke-width="2" fill="#2E2A26"/><text x="1268" y="26" font-family="DejaVu Sans" font-size="12" font-weight="bold">N</text>
 <rect x="1300" y="18" width="238.462" height="6" fill="#2E2A26"/><text x="1300" y="13" font-family="DejaVu Sans" font-size="11">10 m</text>
 <svg x="0" y="36" width="1240" height="620" viewBox="52 82 52 26">
@@ -925,24 +925,17 @@
 <line x1="100" y1="82" x2="100" y2="108" stroke="#2E2A26" stroke-width="0.04" opacity="0.35"/>
 <line x1="52" y1="90" x2="104" y2="90" stroke="#2E2A26" stroke-width="0.04" opacity="0.35"/>
 <line x1="52" y1="100" x2="104" y2="100" stroke="#2E2A26" stroke-width="0.04" opacity="0.35"/>
-<text x="60.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">x 60</text><text x="60.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="#2E2A26">x 60</text>
-<text x="70.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">x 70</text><text x="70.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="#2E2A26">x 70</text>
-<text x="80.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">x 80</text><text x="80.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="#2E2A26">x 80</text>
-<text x="90.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">x 90</text><text x="90.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="#2E2A26">x 90</text>
-<text x="100.173" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">x 100</text><text x="100.173" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="#2E2A26">x 100</text>
-<text x="52.26" y="89.7833" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">y 90</text><text x="52.26" y="89.7833" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="#2E2A26">y 90</text>
-<text x="52.26" y="99.7833" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">y 100</text><text x="52.26" y="99.7833" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="#2E2A26">y 100</text>
 <rect x="180" y="197" width="5" height="8" fill="#B9A27A" stroke="#D9622B" stroke-width="0.25" stroke-dasharray="1 0.6"/>
-<polygon points="296,66 296,84 304,84 322,79.5 335,72 344,62 350,56 336,66" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.303333" stroke-dasharray="1.04 0.433333"/>
-<polygon points="384,58 376,58 371,62 367,75 353,91 339,101 384,101" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.303333" stroke-dasharray="1.04 0.433333"/>
-<polygon points="358,8 370,8 370,51 358,51" fill="#3F6453" fill-opacity="0.55" stroke="#3F6453" stroke-width="0.303333" stroke-dasharray="1.04 0.433333"/>
-<polygon points="129,179 150,179 150,205 129,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.303333" stroke-dasharray="1.04 0.433333"/>
-<polygon points="149,196 176,196 176,205 149,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.303333" stroke-dasharray="1.04 0.433333"/>
-<polygon points="189,188 198,188 198,205 189,205" fill="#D9B44A" fill-opacity="0.55" stroke="#D9B44A" stroke-width="0.303333" stroke-dasharray="1.04 0.433333"/>
-<polygon points="197,193 270,193 270,205 197,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.303333" stroke-dasharray="1.04 0.433333"/>
-<polygon points="266,166 269,166 269,194 266,194" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.303333" stroke-dasharray="1.04 0.433333"/>
-<polygon points="269,182 335,182 335,205 269,205" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.303333" stroke-dasharray="1.04 0.433333"/>
-<polygon points="321,163 335,163 335,183 321,183" fill="#4F7244" fill-opacity="0.55" stroke="#4F7244" stroke-width="0.303333" stroke-dasharray="1.04 0.433333"/>
+<polygon points="296,66 296,84 304,84 322,79.5 335,72 344,62 350,56 336,66" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.303333"/>
+<polygon points="384,58 376,58 371,62 367,75 353,91 339,101 384,101" fill="#8C6A45" fill-opacity="0.55" stroke="#8C6A45" stroke-width="0.303333"/>
+<polygon points="358,8 370,8 370,51 358,51" fill="#3F6453" fill-opacity="0.55" stroke="#3F6453" stroke-width="0.303333"/>
+<polygon points="129,179 150,179 150,205 129,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="149,196 176,196 176,205 149,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="189,188 198,188 198,205 189,205" fill="#D9B44A" fill-opacity="0.55" stroke="#D9B44A" stroke-width="0.303333"/>
+<polygon points="198,193 270,193 270,205 198,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="266,166 269,166 269,194 266,194" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="269,182 335,182 335,205 269,205" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
+<polygon points="321,163 335,163 335,183 321,183" fill="#A7B38F" fill-opacity="0.95" stroke="#4F7244" stroke-width="1.8"/>
 <rect x="97" y="94" width="1" height="1" fill="#6B625A" fill-opacity="0.55" stroke="#FFFDF5" stroke-width="0.08"/>
 <rect x="96" y="94" width="1" height="1" fill="#6B625A" fill-opacity="0.55" stroke="#FFFDF5" stroke-width="0.08"/>
 <rect x="101" y="87" width="1" height="1" fill="#6B625A" fill-opacity="0.55" stroke="#FFFDF5" stroke-width="0.08"/>
@@ -956,8 +949,8 @@
 <rect x="98" y="89" width="1" height="1" fill="#6B625A" fill-opacity="0.55" stroke="#FFFDF5" stroke-width="0.08"/>
 <rect x="65.5" y="92.2" width="7" height="2.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M69,94.8 L69,95.58 M68.6967,95.2333 L69,95.58 L69.3033,95.2333" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <rect x="69" y="94.9" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M69.5,95.9 L69.5,96.68 M69.1967,96.3333 L69.5,96.68 L69.8033,96.3333" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
-<rect x="56" y="94" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M56.5,95 L56.5,95.78 M56.1967,95.4333 L56.5,95.78 L56.8033,95.4333" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
-<rect x="91.5" y="93" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M91.5,93.5 L90.72,93.5 M91.0667,93.8033 L90.72,93.5 L91.0667,93.1967" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
+<rect x="56" y="94" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M57,94.5 L57.78,94.5 M57.4333,94.1967 L57.78,94.5 L57.4333,94.8033" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
+<rect x="92" y="92.5" width="1" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M92,93.5 L91.22,93.5 M91.5667,93.8033 L91.22,93.5 L91.5667,93.1967" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <rect x="83" y="88.5" width="3" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <rect x="76.2" y="88.5" width="1.6" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <ellipse cx="61.5" cy="89.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
@@ -979,8 +972,8 @@
 <rect x="273" y="70" width="2" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M273,70.5 L272.22,70.5 M272.567,70.8033 L272.22,70.5 L272.567,70.1967" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <rect x="273" y="72" width="2" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M273,72.5 L272.22,72.5 M272.567,72.8033 L272.22,72.5 L272.567,72.1967" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <rect x="273" y="74" width="2" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M273,74.5 L272.22,74.5 M272.567,74.8033 L272.22,74.5 L272.567,74.1967" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
-<rect x="285" y="79.8" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M285.5,80.8 L285.5,81.58 M285.197,81.2333 L285.5,81.58 L285.803,81.2333" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
-<rect x="286" y="79.8" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
+<rect x="280" y="78.7" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M280.5,79.7 L280.5,80.48 M280.197,80.1333 L280.5,80.48 L280.803,80.1333" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
+<rect x="281" y="78.7" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <rect x="273" y="76.5" width="1" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M274,77.5 L274.78,77.5 M274.433,77.1967 L274.78,77.5 L274.433,77.8033" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <rect x="324.7" y="87.3" width="2.6" height="2.2" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M326,89.5 L326,90.28 M325.697,89.9333 L326,90.28 L326.303,89.9333" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <rect x="328" y="88.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M329,89.5 L329,90.28 M328.697,89.9333 L329,90.28 L329.303,89.9333" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
@@ -992,13 +985,12 @@
 <rect x="307.5" y="88.5" width="3" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <rect x="306.2" y="93.3" width="0.6" height="0.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <ellipse cx="313.5" cy="86.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
-<rect x="350.9" y="67.5" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M350.9,68 L350.12,68 M350.467,68.3033 L350.12,68 L350.467,67.6967" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
+<rect x="350.9" y="67.5" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M351.4,68.5 L351.4,69.28 M351.097,68.9333 L351.4,69.28 L351.703,68.9333" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <rect x="355.5" y="80" width="2" height="3" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <rect x="362.5" y="68" width="2" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <ellipse cx="342" cy="93.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <rect x="333.2" y="96" width="1.6" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
-<rect x="352.5" y="79.4" width="0.6" height="0.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
-<rect x="355.6" y="29.4" width="2.4" height="2.4" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M355.6,30.6 L354.82,30.6 M355.167,30.9033 L354.82,30.6 L355.167,30.2967" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
+<rect x="355.75" y="29" width="1.5" height="3" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M356.5,32 L356.5,32.78 M356.197,32.4333 L356.5,32.78 L356.803,32.4333" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <rect x="157" y="156.6" width="3.6" height="1.8" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M158.8,158.4 L158.8,159.18 M158.497,158.833 L158.8,159.18 L159.103,158.833" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <ellipse cx="151" cy="163" rx="0.75" ry="0.75" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <ellipse cx="157" cy="164" rx="0.75" ry="0.75" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
@@ -1009,11 +1001,9 @@
 <ellipse cx="173.5" cy="170" rx="0.75" ry="0.75" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <rect x="142.5" y="149" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M143.5,149 L143.5,148.22 M143.803,148.567 L143.5,148.22 L143.197,148.567" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <circle cx="137" cy="155" r="2.6" fill="#6E9A5B" opacity="0.55"/><ellipse cx="137" cy="155" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
-<rect x="171" y="148" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
-<rect x="172" y="148" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <rect x="164" y="188" width="1.6" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M164.8,189 L164.8,189.78 M164.497,189.433 L164.8,189.78 L165.103,189.433" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <rect x="186.1" y="193.9" width="1.2" height="1.2" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M186.1,194.5 L185.32,194.5 M185.667,194.803 L185.32,194.5 L185.667,194.197" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
-<rect x="178.5" y="195.5" width="1" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M179.5,196.5 L180.28,196.5 M179.933,196.197 L180.28,196.5 L179.933,196.803" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
+<rect x="178" y="196.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M179,197.5 L179,198.28 M178.697,197.933 L179,198.28 L179.303,197.933" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <rect x="180" y="199.7" width="5" height="0.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M182.5,200.3 L182.5,201.08 M182.197,200.733 L182.5,201.08 L182.803,200.733" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <rect x="178" y="199.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <rect x="176" y="199.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
@@ -1026,8 +1016,7 @@
 <rect x="237.5" y="174.5" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M238,175.5 L238,176.28 M237.697,175.933 L238,176.28 L238.303,175.933" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <rect x="226.5" y="183.5" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <ellipse cx="250.5" cy="166.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
-<rect x="254.5" y="183.5" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M255,184.5 L255,185.28 M254.697,184.933 L255,185.28 L255.303,184.933" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
-<rect x="240.5" y="191" width="1" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M241,192 L241,192.78 M240.697,192.433 L241,192.78 L241.303,192.433" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
+<ellipse cx="254" cy="184.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <rect x="270" y="167" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M271,167.5 L271.78,167.5 M271.433,167.197 L271.78,167.5 L271.433,167.803" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <rect x="270" y="169" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M271,169.5 L271.78,169.5 M271.433,169.197 L271.78,169.5 L271.433,169.803" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <rect x="270" y="171" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M271,171.5 L271.78,171.5 M271.433,171.197 L271.78,171.5 L271.433,171.803" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
@@ -1043,15 +1032,26 @@
 <rect x="260" y="151.5" width="2" height="1" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/><path d="M261,151.5 L261,150.72 M261.303,151.067 L261,150.72 L260.697,151.067" fill="none" stroke="#2E2A26" stroke-width="0.112667"/>
 <circle cx="276" cy="152.5" r="2.6" fill="#6E9A5B" opacity="0.55"/><ellipse cx="276" cy="152.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
 <circle cx="291" cy="151.5" r="2.6" fill="#6E9A5B" opacity="0.55"/><ellipse cx="291" cy="151.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.078"/>
-<circle cx="63" cy="97.5" r="0.26" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.0866667"/>
-<text x="63.52" y="98.6267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">tw3</text><text x="63.52" y="98.6267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="middle" fill="#4A4034">tw3</text>
-<circle cx="80" cy="97.5" r="0.26" fill="#FFFDF5" stroke="#2E2A26" stroke-width="0.0866667"/>
-<text x="80.52" y="98.6267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">tw6</text><text x="80.52" y="98.6267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="middle" fill="#4A4034">tw6</text>
+<text x="60.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">x 60</text><text x="60.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="#2E2A26">x 60</text>
+<text x="70.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">x 70</text><text x="70.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="#2E2A26">x 70</text>
+<text x="80.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">x 80</text><text x="80.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="#2E2A26">x 80</text>
+<text x="90.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">x 90</text><text x="90.1733" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="#2E2A26">x 90</text>
+<text x="100.173" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">x 100</text><text x="100.173" y="83.1267" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="#2E2A26">x 100</text>
+<text x="52.26" y="89.7833" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">y 90</text><text x="52.26" y="89.7833" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="#2E2A26">y 90</text>
+<text x="52.26" y="99.7833" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">y 100</text><text x="52.26" y="99.7833" font-family="DejaVu Sans" font-size="0.823333" text-anchor="start" fill="#2E2A26">y 100</text>
 <polygon points="50.963,101.309 63.691,114.037 73.037,104.691 60.309,91.963" fill="none" stroke="#1F3A8A" stroke-width="0.190667" stroke-dasharray="0.78 0.52"/><circle cx="62" cy="103" r="0.35" fill="#1F3A8A"/>
 <text x="62" y="104.387" font-family="DejaVu Sans" font-size="0.823333" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.230533" stroke-linejoin="round" opacity="0.9">un écran</text><text x="62" y="104.387" font-family="DejaVu Sans" font-size="0.823333" text-anchor="middle" fill="#1F3A8A">un écran</text>
 <circle cx="69" cy="89.34" r="1.08333" fill="#FFFDF5" stroke="#9B2F1E" stroke-width="0.173333"/><text x="69" y="89.8167" font-family="DejaVu Sans" font-size="1.3" font-weight="bold" text-anchor="middle" fill="#9B2F1E">1</text>
 <circle cx="56.5" cy="92.5067" r="1.08333" fill="#FFFDF5" stroke="#9B2F1E" stroke-width="0.173333"/><text x="56.5" y="92.9833" font-family="DejaVu Sans" font-size="1.3" font-weight="bold" text-anchor="middle" fill="#9B2F1E">2</text>
 <circle cx="77" cy="87.0067" r="1.08333" fill="#FFFDF5" stroke="#9B2F1E" stroke-width="0.173333"/><text x="77" y="87.4833" font-family="DejaVu Sans" font-size="1.3" font-weight="bold" text-anchor="middle" fill="#9B2F1E">3</text>
+<text x="69" y="91.7667" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.206267" stroke-linejoin="round" opacity="0.9">le wagon oublié</text><text x="69" y="91.7667" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="#2E2A26">le wagon oublié</text>
+<text x="69.5" y="96.94" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.206267" stroke-linejoin="round" opacity="0.9">caisse</text><text x="69.5" y="96.94" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="#2E2A26">caisse</text>
+<text x="61.1037" y="94.76" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.206267" stroke-linejoin="round" opacity="0.9">levier d'aiguille</text><text x="61.1037" y="94.76" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="#2E2A26">levier d'aiguille</text>
+<text x="92.5" y="95.54" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.206267" stroke-linejoin="round" opacity="0.9">heurtoir</text><text x="92.5" y="95.54" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="#2E2A26">heurtoir</text>
+<text x="84.5" y="91.54" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.206267" stroke-linejoin="round" opacity="0.9">pile de traverses</text><text x="84.5" y="91.54" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="#2E2A26">pile de traverses</text>
+<text x="77" y="90.54" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.206267" stroke-linejoin="round" opacity="0.9">essieu de wagon</text><text x="77" y="90.54" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="#2E2A26">essieu de wagon</text>
+<text x="61.5" y="91.04" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.206267" stroke-linejoin="round" opacity="0.9">point de fouille</text><text x="61.5" y="91.04" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="#2E2A26">point de fouille</text>
+<text x="73.5" y="85.5667" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.206267" stroke-linejoin="round" opacity="0.9">ronces à mûres</text><text x="73.5" y="85.5667" font-family="DejaVu Sans" font-size="0.736667" text-anchor="middle" fill="#2E2A26">ronces à mûres</text>
 </svg>
 <text x="1258" y="69.16" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">Constats traités: C30</text>
 <text x="1258" y="85" font-family="DejaVu Sans" font-size="12" fill="#9B2F1E" font-weight="bold">Plus grand vide: 753 m² avant, 78 m² après (un écran = 238 m²).</text>
@@ -1062,27 +1062,32 @@
 <text x="1282" y="135.52" font-family="DejaVu Sans" font-size="11" fill="#2E2A26">modèle déjà livré, à poser</text>
 <rect x="1258" y="140.52" width="16" height="11" fill="#6B625A"/>
 <text x="1282" y="150.52" font-family="DejaVu Sans" font-size="11" fill="#2E2A26">déjà en place</text>
-<text x="1258" y="164.38" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Flèche: la façade. Emprises à l'échelle, une maille = 10 m. Zone tiretée: lisière avancée.</text>
-<text x="1258" y="190.54" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">1. Le wagon oublié</text>
-<text x="1284" y="204.4" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À voir: un wagon couvert de la Compagnie mangé par le lierre, porte entrouverte au sud; sur la paroi, 41 bâtons</text>
-<text x="1284" y="218.26" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">à la craie par paquets de cinq, « 5 h 12 » au-dessus</text>
-<text x="1284" y="232.12" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À faire: monter sur la caisse et lire (scène existante à tw3)</text>
-<text x="1284" y="245.98" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À ramasser: rien: les trois caramels sont à Jeanne</text>
-<text x="1284" y="259.84" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Quête ou texte: La minute d'écart, « Va voir » (la-minute-d-ecart, scène le-wagon-oublie, caméra sur tw3)</text>
-<text x="1284" y="273.7" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Pourquoi là: sur la voie de garage, dans l'axe des rails, là où la Compagnie l'a laissé; porte vers la ligne:</text>
-<text x="1284" y="287.56" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">c'est de là que l'on arrive et que la caméra regarde</text>
-<text x="1258" y="313.72" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">2. L'aiguille de la voie de garage</text>
-<text x="1284" y="327.58" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À voir: le levier à contrepoids au droit des lames</text>
-<text x="1284" y="341.44" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À faire: rien de plus: un repère</text>
-<text x="1284" y="355.3" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Quête ou texte: repère « l'aiguille » du plan (56 ; 95,5), aujourd'hui sans objet</text>
-<text x="1284" y="369.16" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Pourquoi là: une voie de garage a une aiguille, et une aiguille a son levier, du côté de la voie déviée</text>
-<text x="1258" y="395.32" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">3. Le bout de la voie de garage</text>
-<text x="1284" y="409.18" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À voir: le heurtoir au bout des rails, les traverses neuves jamais posées, un essieu dans l'herbe</text>
-<text x="1284" y="423.04" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À faire: fouiller le ballast</text>
-<text x="1284" y="436.9" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">À ramasser: boulons et plaques (fiche fouille-ballast, déjà livrée)</text>
-<text x="1284" y="450.76" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Quête ou texte: La minute d'écart: on y passe deux fois; la roue du brasero de Mado vient de là (« une vieille</text>
-<text x="1284" y="464.62" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">roue de wagon »)</text>
-<text x="1284" y="478.48" font-family="DejaVu Sans" font-size="10.5" fill="#2E2A26">Pourquoi là: la Compagnie a tout laissé le jour de la fermeture: le chantier de la voie s'est arrêté là</text>
+<text x="1258" y="165.7" font-family="DejaVu Sans" font-size="11.5" fill="#2E2A26">Flèche: la façade. Emprises à l'échelle, une maille = 10 m. Bord vert ou brun: lisière avancée. V7, V8,</text>
+<text x="1258" y="180.88" font-family="DejaVu Sans" font-size="11.5" fill="#2E2A26">V10: portes de l'histoire, inchangées.</text>
+<text x="1258" y="207.04" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">1. Le wagon oublié</text>
+<text x="1284" y="222.88" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: un wagon couvert de la Compagnie mangé par le lierre, porte entrouverte au sud; sur la</text>
+<text x="1284" y="238.72" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">paroi, 41 bâtons à la craie par paquets de cinq, « 5 h 12 » au-dessus</text>
+<text x="1284" y="254.56" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: lire (scène existante à tw3; au temps 2, viser le wagon, 69 ; 95: de tw3 il est au bord</text>
+<text x="1284" y="270.4" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">de l'image)</text>
+<text x="1284" y="286.24" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À ramasser: rien: les trois caramels sont à Jeanne</text>
+<text x="1284" y="302.08" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: La minute d'écart, « Va voir » (la-minute-d-ecart, scène le-wagon-oublie, caméra</text>
+<text x="1284" y="317.92" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">sur tw3)</text>
+<text x="1284" y="333.76" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: sur la voie de garage, dans l'axe des rails, là où la Compagnie l'a laissé; porte</text>
+<text x="1284" y="349.6" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">vers la ligne: c'est de là que l'on arrive et que la caméra regarde</text>
+<text x="1258" y="375.76" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">2. L'aiguille de la voie de garage</text>
+<text x="1284" y="391.6" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: le levier à contrepoids au droit des lames</text>
+<text x="1284" y="407.44" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: rien de plus: un repère</text>
+<text x="1284" y="423.28" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: repère « l'aiguille » du plan (56 ; 95,5), aujourd'hui sans objet</text>
+<text x="1284" y="439.12" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: une voie de garage a une aiguille, et une aiguille a son levier, du côté de la voie</text>
+<text x="1284" y="454.96" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">déviée</text>
+<text x="1258" y="481.12" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">3. Le bout de la voie de garage</text>
+<text x="1284" y="496.96" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: le heurtoir au bout des rails, les traverses neuves jamais posées, un essieu dans l'herbe</text>
+<text x="1284" y="512.8" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: fouiller le ballast</text>
+<text x="1284" y="528.64" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À ramasser: pièce, clou daté, bouton, jeton (fiche fouille-ballast, à porter par ce point)</text>
+<text x="1284" y="544.48" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: La minute d'écart: on y passe deux fois; la roue du brasero de Mado vient de là («</text>
+<text x="1284" y="560.32" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">une vieille roue de wagon »)</text>
+<text x="1284" y="576.16" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: la Compagnie a tout laissé le jour de la fermeture: le chantier de la voie s'est</text>
+<text x="1284" y="592" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">arrêté là</text>
 <text x="4" y="681" font-family="DejaVu Sans" font-size="13" font-weight="bold" fill="#2E2A26">Avant: en rouge, les endroits d'où l'écran ne montre rien (799 m²)</text>
 <svg x="0" y="690" width="608" height="304" viewBox="52 82 52 26">
 <rect x="0" y="0" width="384" height="208" fill="#B7CC8E"/>
@@ -2925,7 +2930,7 @@
 <polygon points="129,179 150,179 150,205 129,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="149,196 176,196 176,205 149,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="189,188 198,188 198,205 189,205" fill="#D9B44A" fill-opacity="0.45"/>
-<polygon points="197,193 270,193 270,205 197,205" fill="#4F7244" fill-opacity="0.45"/>
+<polygon points="198,193 270,193 270,205 198,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="266,166 269,166 269,194 266,194" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="269,182 335,182 335,205 269,205" fill="#4F7244" fill-opacity="0.45"/>
 <polygon points="321,163 335,163 335,183 321,183" fill="#4F7244" fill-opacity="0.45"/>
@@ -2954,8 +2959,8 @@
 <circle cx="274" cy="70.5" r="0.433333" fill="#D9622B"/>
 <circle cx="274" cy="72.5" r="0.433333" fill="#D9622B"/>
 <circle cx="274" cy="74.5" r="0.433333" fill="#D9622B"/>
-<circle cx="285.5" cy="80.3" r="0.433333" fill="#2F7F86"/>
-<circle cx="286.5" cy="80.3" r="0.433333" fill="#2F7F86"/>
+<circle cx="280.5" cy="79.2" r="0.433333" fill="#2F7F86"/>
+<circle cx="281.5" cy="79.2" r="0.433333" fill="#2F7F86"/>
 <circle cx="273.5" cy="77.5" r="0.433333" fill="#2F7F86"/>
 <circle cx="326" cy="88.4" r="0.433333" fill="#D9622B"/>
 <circle cx="329" cy="89" r="0.433333" fill="#2F7F86"/>
@@ -2972,8 +2977,7 @@
 <circle cx="363.5" cy="69" r="0.433333" fill="#2F7F86"/>
 <circle cx="342" cy="93.5" r="0.433333" fill="#2F7F86"/>
 <circle cx="334" cy="96.5" r="0.433333" fill="#D9622B"/>
-<circle cx="352.8" cy="79.7" r="0.433333" fill="#D9622B"/>
-<circle cx="356.8" cy="30.6" r="0.433333" fill="#D9622B"/>
+<circle cx="356.5" cy="30.5" r="0.433333" fill="#2F7F86"/>
 <circle cx="158.8" cy="157.5" r="0.433333" fill="#D9622B"/>
 <circle cx="151" cy="163" r="0.433333" fill="#D9622B"/>
 <circle cx="157" cy="164" r="0.433333" fill="#D9622B"/>
@@ -2984,11 +2988,9 @@
 <circle cx="173.5" cy="170" r="0.433333" fill="#D9622B"/>
 <circle cx="143.5" cy="149.5" r="0.433333" fill="#2F7F86"/>
 <circle cx="137" cy="155" r="0.433333" fill="#2F7F86"/>
-<circle cx="171.5" cy="148.5" r="0.433333" fill="#2F7F86"/>
-<circle cx="172.5" cy="148.5" r="0.433333" fill="#2F7F86"/>
 <circle cx="164.8" cy="188.5" r="0.433333" fill="#D9622B"/>
 <circle cx="186.7" cy="194.5" r="0.433333" fill="#D9622B"/>
-<circle cx="179" cy="196.5" r="0.433333" fill="#2F7F86"/>
+<circle cx="179" cy="197" r="0.433333" fill="#2F7F86"/>
 <circle cx="182.5" cy="200" r="0.433333" fill="#D9622B"/>
 <circle cx="179" cy="200" r="0.433333" fill="#2F7F86"/>
 <circle cx="177" cy="200" r="0.433333" fill="#2F7F86"/>
@@ -3001,8 +3003,7 @@
 <circle cx="238" cy="175" r="0.433333" fill="#2F7F86"/>
 <circle cx="227" cy="184" r="0.433333" fill="#2F7F86"/>
 <circle cx="250.5" cy="166.5" r="0.433333" fill="#2F7F86"/>
-<circle cx="255" cy="184" r="0.433333" fill="#2F7F86"/>
-<circle cx="241" cy="191.5" r="0.433333" fill="#2F7F86"/>
+<circle cx="254" cy="184.5" r="0.433333" fill="#2F7F86"/>
 <circle cx="270.5" cy="167.5" r="0.433333" fill="#D9622B"/>
 <circle cx="270.5" cy="169.5" r="0.433333" fill="#D9622B"/>
 <circle cx="270.5" cy="171.5" r="0.433333" fill="#D9622B"/>

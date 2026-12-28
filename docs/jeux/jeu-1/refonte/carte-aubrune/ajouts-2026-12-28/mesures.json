@@ -66,7 +66,7 @@
    },
    "apres": {
     "praticable": 578,
-    "vide_total": 18,
+    "vide_total": 21,
     "plus_grand_vide": 11,
     "ou": [
      293,
@@ -77,6 +77,11 @@
       6,
       294,
       64
+     ],
+     [
+      3,
+      295,
+      83
      ],
      [
       1,
@@ -109,7 +114,7 @@
     ]
    },
    "apres": {
-    "praticable": 1773,
+    "praticable": 1775,
     "vide_total": 121,
     "plus_grand_vide": 50,
     "ou": [
@@ -166,14 +171,19 @@
     "suivants": []
    },
    "apres": {
-    "praticable": 2834,
-    "vide_total": 242,
-    "plus_grand_vide": 62,
+    "praticable": 2838,
+    "vide_total": 349,
+    "plus_grand_vide": 132,
     "ou": [
-     171,
-     181
+     172,
+     153
     ],
     "suivants": [
+     [
+      65,
+      171,
+      182
+     ],
      [
       55,
       153,
@@ -183,11 +193,6 @@
       55,
       133,
       175
-     ],
-     [
-      26,
-      166,
-      154
      ]
     ]
    }
@@ -210,28 +215,28 @@
     ]
    },
    "apres": {
-    "praticable": 6031,
-    "vide_total": 563,
-    "plus_grand_vide": 104,
+    "praticable": 6037,
+    "vide_total": 673,
+    "plus_grand_vide": 125,
     "ou": [
-     300,
-     160
+     242,
+     189
     ],
     "suivants": [
+     [
+      105,
+      261,
+      181
+     ],
+     [
+      104,
+      300,
+      160
+     ],
      [
       76,
       315,
       178
-     ],
-     [
-      55,
-      260,
-      177
-     ],
-     [
-      54,
-      219,
-      188
      ]
     ]
    }
