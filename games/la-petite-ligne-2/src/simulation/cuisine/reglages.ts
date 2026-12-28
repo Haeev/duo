@@ -23,8 +23,10 @@ export interface CookingSettings {
   readonly reach: number;
   /** Les deux postes d'un repas à deux sont dans la même cuisine: à moins de cette distance (m). */
   readonly kitchenRadius: number;
-  /** Part de la durée visée en dessous de laquelle l'hôte refuse une part finie (borne anti-triche). */
+  /** Part de la durée visée en dessous de laquelle une part finie est jugée bâclée (borne anti-triche). */
   readonly minFraction: number;
+  /** Note donnée à chaque étape d'une part bâclée: plat simple, jamais de plat perdu. */
+  readonly hastyGrade: Quality;
   /** Moyenne des notes à partir de laquelle le plat est bon, puis parfait. */
   readonly goodFrom: number;
   readonly perfectFrom: number;
@@ -48,6 +50,7 @@ export const COOKING: CookingSettings = {
   reach: 2.5,
   kitchenRadius: 6,
   minFraction: 0.4,
+  hastyGrade: 1,
   goodFrom: 1.8,
   perfectFrom: 2.6,
   maxWindowScale: 2.5,
