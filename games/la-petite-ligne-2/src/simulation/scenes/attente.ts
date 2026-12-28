@@ -117,7 +117,7 @@ export function returningScene(
   let last: number | null = null;
   for (let i = paused.length - 1; i >= 0; i--) {
     const run = paused[i];
-    if (run === undefined || run.place !== look.world.common.place) continue;
+    if (run?.place !== look.world.common.place) continue;
     if (here(run)) return i;
     last ??= i;
   }

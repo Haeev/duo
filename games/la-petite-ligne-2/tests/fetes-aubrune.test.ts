@@ -573,7 +573,7 @@ describe('fêtes d’Aubrune', () => {
     const sim = aubrune(['veillee.premiere']);
     const feast = FEASTS[0];
     if (feast === undefined) throw new Error('fête');
-    dayAt(sim, feast.day, 640);
+    dayAt(sim, feast.day, 650);
     both(sim, feast.point);
     wait(sim, 1);
     playScene(sim, feast.opening);
@@ -587,14 +587,14 @@ describe('fêtes d’Aubrune', () => {
     expect(talk(sim, 0, 'firmin')[0]).not.toContain('bouquet');
     expect(count(sim, 0, 'coquelicot')).toBe(3);
     // L'an suivant, faute de fleurs, des radis: la suite reprend où elle en était.
-    dayAt(sim, feast.day + YEAR, 640);
+    dayAt(sim, feast.day + YEAR, 650);
     carry(sim, 0, { radis: 3 });
     expect(talk(sim, 0, 'firmin')[0]).toBe('firmin-bouquet-radis#a1');
     expect(fact(sim, 'aubrune.barrieres.garniture')).toBe('radis');
     // Sans la guerre de la soupe finie, pas de concours: le fait du jour reste vide.
     const bare = aubrune(['veillee.premiere']);
     delete bare.world.progress.memory['aubrune.soupe.fini'];
-    dayAt(bare, 41, 640);
+    dayAt(bare, 41, 650);
     expect(dayOf(bare)).toBe('aucune');
   });
 
