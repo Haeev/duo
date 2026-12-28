@@ -7,7 +7,8 @@
  */
 import type { PlaceContent } from '../../donnees/charger';
 import { evaluateAll } from '../regles/conditions';
-import { tramLinks, type TramLink } from '../tramway/liaisons';
+import type { TramLink } from '../tramway/liaisons';
+import { tram } from '../tramway/porte';
 import { zoneKey } from '../quetes/faits';
 import { PLACES } from './reglages';
 import { lockCount, markClosedLocks, refreshLockStates, type PlaceLook } from './verrous';
@@ -35,6 +36,7 @@ interface ZoneCache {
 }
 
 const caches = new WeakMap<PlaceContent, ZoneCache>();
+const NO_TRAMS: readonly TramLink[] = [];
 
 /** Le point (x, y) est-il dans le polygone ? (règle pair-impair) */
 export function insidePolygon(
@@ -149,7 +151,7 @@ export function fillReach(
 
 /** Les liaisons que les joueurs peuvent prendre aujourd'hui (ligne ouverte par l'histoire). */
 function openTrams(look: PlaceLook, place: PlaceContent): readonly TramLink[] {
-  const list = tramLinks(look.content, place.def.id);
+  const list = tram.now()?.tramLinks(look.content, place.def.id) ?? NO_TRAMS;
   if (list.length === 0) return list;
   const scope = { world: look.world, content: look.content, actor: null };
   return list.filter((link) => link.lines.some((line) => evaluateAll(scope, line.open)));

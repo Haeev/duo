@@ -14,7 +14,8 @@ import type { ReadPlace } from '../noyau/obstacles';
 import { footprintOf } from '../noyau/obstacles';
 import { edgePassable } from '../lieux/chemins';
 import { areaAt, doorChain } from '../lieux/traversee';
-import { tramLinks, type TramLink } from '../tramway/liaisons';
+import type { TramLink } from '../tramway/liaisons';
+import { tram } from '../tramway/porte';
 
 const NONE: ReadonlySet<string> = new Set();
 
@@ -370,7 +371,7 @@ function tramRoute(
   ty: number,
   closed: ReadonlySet<string>,
 ): Route | null {
-  const trams = tramLinks(content, place.def.id);
+  const trams = tram.now()?.tramLinks(content, place.def.id) ?? [];
   return trams.length === 0 ? null : graphRoute(place, fx, fy, tx, ty, closed, null, trams);
 }
 

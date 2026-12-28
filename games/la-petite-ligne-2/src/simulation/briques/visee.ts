@@ -27,7 +27,7 @@ import { seatOf } from '../rapprochements/lecture';
 import { eachArchiveDesk } from '../rapprochements/visee';
 import { serviceAim } from '../service/visee';
 import { eachVehicleAim } from '../vehicules/cible';
-import { boardStop, eachRameAim, TRAM_VERBS } from '../tramway/cible';
+import { tram } from '../tramway/porte';
 import { isAboard } from '../tramway/places';
 import { postureOf } from './postures';
 import { groundAimId } from './ramasser';
@@ -173,10 +173,11 @@ export function aimOf(
     best = { kind, id, action: picked.action, verb: picked.verb, refusal: picked.refusal, x, y };
   };
 
+  const trams = tram.now();
   const considerProp = (prop: PropInstance): void => {
     const def = content.props[prop.type];
     if (def === undefined) return;
-    const board = boardStop(look, prop.id) !== null;
+    const board = trams !== null && trams.boardStop(look, prop.id) !== null;
     if (def.bricks.length === 0 && !board) return;
     // Parti avec sa ressource (ronces arrachées): plus dessiné, plus visé.
     if (harvestedAway(content, def, place, prop.id, world.common.day)) return;
@@ -186,7 +187,7 @@ export function aimOf(
     const y = Math.max(prop.y - size.h / 2, Math.min(py, prop.y + size.h / 2));
     consider('prop', prop.id, x, y, () => {
       if (board && !boarded)
-        return { action: 'tram', verb: TRAM_VERBS.read, refusal: null, tool: false };
+        return { action: 'tram', verb: trams.TRAM_VERBS.read, refusal: null, tool: false };
       const chosen = chooseBrick(look, player, place, prop, def, registry);
       if (chosen === null) return null;
       const { brick, behaviour, refusal, tool } = chosen;
@@ -213,7 +214,7 @@ export function aimOf(
       return offered === null ? null : { action: 'vehicle', ...offered, tool: false };
     });
   });
-  eachRameAim(look, placeContent, player, (id, x, y, offer) => {
+  trams?.eachRameAim(look, placeContent, player, (id, x, y, offer) => {
     consider('vehicle', id, x, y, () => ({ action: 'tram', ...offer(), tool: false }));
   });
   const { pickup, talk } = ENTITY_BEHAVIOURS;

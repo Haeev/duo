@@ -5,7 +5,7 @@
  */
 import type { Content } from '../donnees/charger';
 import type { ReadonlyWorld } from '../etat/monde';
-import { rideNow } from '../simulation/tramway/lecture';
+import { tram } from '../simulation/tramway/porte';
 import type { HeldDef, JointsDef } from './schemas';
 
 /** L'allure à jouer pour cette valeur: le son et sa vitesse de lecture; `null` sous le premier seuil. */
@@ -33,7 +33,7 @@ function fastestVehicle(world: ReadonlyWorld): number {
 
 /** 1 tant que ce joueur est à bord d'une rame qui roule entre deux arrêts. */
 function tramRiding(world: ReadonlyWorld, content: Content, local: 0 | 1 | null): number {
-  const now = local === null ? null : rideNow({ content, world }, local);
+  const now = local === null ? null : (tram.now()?.rideNow({ content, world }, local) ?? null);
   return now?.view.phase === 'rolling' ? 1 : 0;
 }
 

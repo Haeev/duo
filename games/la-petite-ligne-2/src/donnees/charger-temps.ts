@@ -28,12 +28,8 @@ import {
   type TimeFile,
 } from './schemas/temps';
 
-import {
-  TramSheetSchema,
-  type RendezvousDef,
-  type TramLineDef,
-  type TramStopDef,
-} from './schemas/tramway';
+import type { RendezvousDef, TramLineDef, TramStopDef } from './schemas/tramway';
+import { tram } from '../simulation/tramway/porte';
 
 type ById<T> = Readonly<Record<string, T>>;
 type Files = Readonly<Record<string, unknown>>;
@@ -103,17 +99,14 @@ function parseFolder<T extends v.GenericSchema<unknown, { id: string }>>(
 
 /** Les fiches `tramway/` d'un lieu, `null` s'il n'en a pas. */
 function loadTrams(files: Files, base: string, problems: string[]): TramNetwork | null {
-  const sheets = Object.values(parseFolder(TramSheetSchema, files, `${base}/tramway`, problems));
-  if (sheets.length === 0) return null;
-  const lines: Record<string, TramLineDef> = {};
-  const stops: Record<string, TramStopDef> = {};
-  const meetings: Record<string, RendezvousDef> = {};
-  for (const sheet of sheets) {
-    if (sheet.kind === 'ligne-de-tram') lines[sheet.id] = sheet;
-    else if (sheet.kind === 'arret') stops[sheet.id] = sheet;
-    else meetings[sheet.id] = sheet;
+  if (!Object.keys(files).some((path) => path.startsWith(`${base}/tramway/`))) return null;
+  const engine = tram.now();
+  if (engine === null) {
+    problems.push(`${base}/tramway: le lieu doit déclarer \`"systems": ["tramway"]\` (lieu.json)`);
+    return null;
   }
-  return { lines, stops, meetings };
+  const sheets = parseFolder(engine.TramSheetSchema, files, `${base}/tramway`, problems);
+  return engine.networkOfSheets(Object.values(sheets));
 }
 
 const PLACE_FILE = /^lieux\/([^/]+)\/lieu\.json$/;

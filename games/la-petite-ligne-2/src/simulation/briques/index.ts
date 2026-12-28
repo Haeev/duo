@@ -14,7 +14,7 @@ import { findProp, footprintOf, type PropInstance } from '../noyau/obstacles';
 import { takeDesk } from '../rapprochements/index';
 import { useService } from '../service/index';
 import { refuseVehicle, useVehicle } from '../vehicules/cible';
-import { useTram } from '../tramway/index';
+import { tram } from '../tramway/porte';
 import { isAboard } from '../tramway/places';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { sleepThroughNight } from './dormir';
@@ -156,7 +156,7 @@ function begin(
     return;
   }
   if (action === 'tram') {
-    useTram(sim, player, id);
+    tram.now()?.useTram(sim, player, id);
     return;
   }
   if (action === 'archive') {

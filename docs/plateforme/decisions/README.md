@@ -42,6 +42,7 @@ Chaque décision structurante de la plateforme a son ADR: contexte, au moins deu
 | 0027 | Lire la hauteur d'une ville sous la caméra de La Petite Ligne: angle mesuré, façades peintes, coupe pochée à faire valider contre le fondu | proposée (une option demande l'avis du client) | architecte-technique (avec tech-artist, directeur-artistique, level-designer, dev-gameplay-3d, qa-testeur) | [0027-hauteur-de-la-ville-sous-la-camera.md](0027-hauteur-de-la-ville-sous-la-camera.md) |
 | 0028 | Relief en étages (La Petite Ligne, Combe-Veilleuse et Hautefonte): une altitude de base par étage sous le relief fin, simulation en plan, talus qui ne cachent rien | proposée (deux questions pour le client) | architecte-technique (avec dev-gameplay-3d, tech-artist, level-designer, game-designer, qa-testeur) | [0028-relief-en-etages.md](0028-relief-en-etages.md) |
 | 0029 | Budgets de poids par lieu, portraits et fiches chargés à l'arrivée (La Petite Ligne) | acceptée (2026-12-27, étendue le 2026-12-28) | session « Petites tâches » (décision du client) | [0029-budgets-de-poids-par-lieu.md](0029-budgets-de-poids-par-lieu.md) |
+| 0031 | Systèmes de lieu, chargés avec le lieu (La Petite Ligne) | proposée | session du tramway d'Hautefonte (relecture: architecte-technique) | [0031-systemes-de-lieu.md](0031-systemes-de-lieu.md) |
 
 « Avec » désigne les membres qui doivent relire l'ADR; ils ne l'ont pas encore fait au 2026-10-30. Les ADR 0007 et 0008 étaient en cours de rédaction par dev-reseau à la date de cet index: leur ligne est à compléter (statut, lien) à leur intégration.
 

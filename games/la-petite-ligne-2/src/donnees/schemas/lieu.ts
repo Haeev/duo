@@ -74,6 +74,11 @@ export const PlaceSchema = v.strictObject({
   /** Coins de pêche du lieu (`schemas/peche.ts`). */
   fishing: v.exactOptional(v.pipe(v.array(FishingSpotSchema), v.maxLength(12))),
   /**
+   * Systèmes de simulation qui ne servent que dans des lieux comme lui (`tramway`): chargés avec
+   * lui, avant qu'on y joue (ADR 0031, `simulation/noyau/systemes-de-lieu.ts`).
+   */
+  systems: v.exactOptional(v.pipe(v.array(IdSchema), v.maxLength(8))),
+  /**
    * Le lieu est-il dans le jeu ? `true` par défaut. Un lieu fermé (`false`) est chargé (l'Atelier
    * et les tests le voient) mais reste hors du jeu: le départ vers lui se comporte comme s'il
    * n'existait pas (écran « À suivre »), voir `placeIsOpen` (`simulation/voyage`).

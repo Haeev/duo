@@ -15,7 +15,7 @@ import {
   type Blockers,
   type Vec2,
 } from './grille';
-import { doorsAndTrams } from '../tramway/liaisons';
+import { tram } from '../tramway/porte';
 import { currentBlockers } from './obstacles';
 
 const anchor: Vec2 = { x: 0, y: 0 };
@@ -126,7 +126,7 @@ export function freePlayer(content: Content, world: WorldState, player: PlayerIn
   if (b === null || arrival === undefined) return false;
   const body = world.players[player].body;
   const radius = content.settings.movement.radius;
-  const doors = doorsAndTrams(content, world.common.place);
+  const doors = tram.now()?.doorsAndTrams(content, world.common.place) ?? place?.map.doors;
   if (!isStuck(b, body.x, body.y, radius, arrival.x, arrival.y, doors)) return false;
   if (!unstickSpot(b, body.x, body.y, arrival.x, arrival.y, spot, doors)) return false;
   body.x = spot.x;

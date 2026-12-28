@@ -420,7 +420,11 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     if (network === undefined || target === null) return null;
     if (reason === 'tram-stop-closed') return network.stops[target]?.closed ?? null;
     if (reason === 'tram-line-closed')
-      return network.lines[target.replace(/^tram-/, '')]?.closed ?? null;
+      // La cible nomme la ligne et l'arrêt (`rameAimId`).
+      return (
+        Object.values(network.lines).find((line) => target.startsWith(`tram-${line.id}-`))
+          ?.closed ?? null
+      );
     return null;
   }
 

@@ -3,6 +3,7 @@
  * lira. La carte sort du plan (la chaîne de `pnpm lieu`), l'histoire du dossier
  * `donnees-src/lieux/hautefonte/` (un sous-dossier par type de contenu, comme dans `donnees/`).
  */
+import '../src/simulation/noyau/systemes-de-lieu-tous';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect } from 'vitest';

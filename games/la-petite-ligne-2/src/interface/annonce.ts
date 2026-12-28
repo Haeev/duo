@@ -10,7 +10,7 @@ import type { Content } from '../donnees/charger';
 import type { CalendarEventDef } from '../donnees/schemas/temps';
 import type { ReadonlyWorld } from '../etat/monde';
 import { eventsOn } from '../simulation/monde/agenda';
-import { nextTram } from '../simulation/tramway/lecture';
+import { tram } from '../simulation/tramway/porte';
 import { el, setAttr, setText, show } from './dom';
 import { fill } from './textes';
 import './annonce.css';
@@ -179,7 +179,7 @@ export function agendaLineNode(line: AgendaLine, variant: 'coup-d-oeil' | 'carne
 
 /** Le prochain tram de chaque ligne ouverte, au coup d'œil: « La Ceinture, 14 h 24, dans 7 min ». */
 function tramLines(content: Content, world: ReadonlyWorld): AgendaLine[] {
-  return (nextTram({ content, world }, 0)?.lines ?? []).map((line) => {
+  return (tram.now()?.nextTram({ content, world }, 0)?.lines ?? []).map((line) => {
     const left = Math.max(1, Math.ceil(line.at - world.minutes));
     const detail = `${formatHour(line.at)}, dans ${String(left)}${NBSP}min`;
     const name = capitalize(line.name);

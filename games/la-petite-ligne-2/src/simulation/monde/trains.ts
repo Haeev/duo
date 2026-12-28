@@ -18,7 +18,8 @@ import type { CalendarEventDef, TrainDef } from '../../donnees/schemas/temps';
 import type { Look } from '../briques/types';
 import { decodeTerrain } from '../../donnees/carte';
 import { MINUTES_PER_DAY } from '../noyau/constantes';
-import { ramePoses, type RamePose } from '../tramway/rames';
+import { tram } from '../tramway/porte';
+import type { RamePose } from '../tramway/rames';
 import { eventsOn } from './agenda';
 import { TRAINS, type TrainSettings } from './reglages-trains';
 
@@ -354,7 +355,7 @@ function current(look: Look, place: PlaceContent): Seen {
     memo.minutes = world.minutes;
     memo.day = world.common.day;
     const trains = trainPoses(look, place.def.id, world.minutes, memo.trains);
-    const rames = ramePoses(look.content, place.def.id, world.minutes, memo.rames);
+    const rames = tram.now()?.ramePoses(look.content, place.def.id, world.minutes, memo.rames) ?? 0;
     memo.pool.length = 0;
     memo.pool.push(...memo.trains.slice(0, trains), ...memo.rames.slice(0, rames));
     memo.count = memo.pool.length;
