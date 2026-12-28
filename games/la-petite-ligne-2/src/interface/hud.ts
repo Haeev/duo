@@ -69,6 +69,11 @@ export interface Hud {
   glance(now: number): void;
   refusal(now: number, text: string): void;
   notice(now: number, iconId: string, text: string): void;
+  /**
+   * Un avis qui attend son tour: il paraît après l'avis en cours et les précédents de la file, dure
+   * `extraMs` de plus qu'un avis ordinaire, et son temps ne court que visible (pas sous un menu).
+   */
+  queueNotice(iconId: string, text: string, extraMs: number): void;
   money(now: number, text: string): void;
   dispose(): void;
 }
@@ -163,6 +168,17 @@ export function createHud(
   let refusalText = '';
   let noticeUntil = -1;
   let gainUntil = -1;
+  /** File des avis qui attendent; `turn`: celui qui a la place, avec le temps qu'il lui reste. */
+  const queued: { readonly iconId: string; readonly text: string; left: number }[] = [];
+  let turn: (typeof queued)[number] | null = null;
+  let noticeDrawn = '';
+  let lastNow: number | null = null;
+
+  function drawNotice(iconId: string, text: string): void {
+    if (noticeDrawn !== iconId) noticeIcon.replaceChildren(icon(iconId));
+    noticeDrawn = iconId;
+    setText(noticeText, text);
+  }
 
   function drawToolbar(world: ReadonlyWorld, local: PlayerIndex): void {
     const me = world.players[local];
@@ -317,7 +333,15 @@ export function createHud(
         requestBubble.style.top = `${String(Math.round(top))}px`;
       }
 
-      show(notice, now < noticeUntil && !menu);
+      const elapsed = Math.max(0, now - (lastNow ?? now));
+      lastNow = now;
+      const plain = now < noticeUntil;
+      if (!plain && !menu) {
+        if (turn !== null) turn.left -= elapsed;
+        if (turn === null || turn.left <= 0) turn = queued.shift() ?? null;
+        if (turn !== null) drawNotice(turn.iconId, turn.text);
+      }
+      show(notice, (plain || turn !== null) && !menu);
 
       show(glanceLayer, glancing && !menu);
       if (glancing) {
@@ -370,9 +394,13 @@ export function createHud(
       refusalUntil = now + UI_TUNING.refusalMs;
     },
     notice(now, iconId, text) {
-      noticeIcon.replaceChildren(icon(iconId));
-      setText(noticeText, text);
+      drawNotice(iconId, text);
       noticeUntil = now + UI_TUNING.noticeMs;
+      // L'avis de la file coupé en route reprend ensuite, le temps de se lire.
+      if (turn !== null) turn.left = Math.max(turn.left, UI_TUNING.noticeMs / 2);
+    },
+    queueNotice(iconId, text, extraMs) {
+      queued.push({ iconId, text, left: UI_TUNING.noticeMs + extraMs });
     },
     money(now, text) {
       setText(gain, text);

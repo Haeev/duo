@@ -10,13 +10,11 @@ import type { GameEvent } from '../simulation/noyau/evenements';
 import { stepText } from '../simulation/quetes/lecture';
 import { findQuest } from '../simulation/quetes/moteur';
 import { missedBy, toldStories } from '../simulation/quetes/recits';
+import { announceStory } from './carnet/recits';
 import { UI_TUNING } from './reglages';
 import { fill, TEXTS } from './textes';
 
 type StepDone = Extract<GameEvent, { type: 'quest_step_done' }>;
-
-/** Temps de lecture (ms): un objectif est une phrase entière, plus longue qu'un avis ordinaire. */
-const READING = { baseMs: 2000, perCharMs: 60, maxMs: 9000 } as const;
 
 export interface StepLine {
   readonly text: string;
@@ -42,11 +40,13 @@ export function stepLine(
   if (step === undefined || objective === null) return null;
   if (step.together || step.decision !== undefined) return null;
   if (step.done.some((c) => c.type === 'scene_seen')) return null;
-  const missed = toldStories(world, content, event.quest).some(
+  const missed = toldStories(world, content, event.quest).find(
     (s) => s.step === event.step && s.kind === 'talk' && missedBy(s, me),
   );
+  if (missed !== undefined) announceStory(missed);
   const { done, doneMissed } = TEXTS.notices.step;
-  const text = fill(missed ? doneMissed : done, { etape: objective });
-  const ms = Math.min(READING.maxMs, READING.baseMs + text.length * READING.perCharMs);
+  const text = fill(missed !== undefined ? doneMissed : done, { etape: objective });
+  const { baseMs, perCharMs, maxMs } = UI_TUNING.stepLine;
+  const ms = Math.min(maxMs, baseMs + text.length * perCharMs);
   return { text, extraMs: Math.max(0, ms - UI_TUNING.noticeMs) };
 }

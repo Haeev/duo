@@ -43,6 +43,12 @@ export interface UiTuning {
   /** Message court sous la bulle (refus) et avis en haut à droite (ms). */
   readonly refusalMs: number;
   readonly noticeMs: number;
+  /** Temps de lecture de la ligne « Étape franchie » (une phrase entière): `baseMs` plus la longueur. */
+  readonly stepLine: {
+    readonly baseMs: number;
+    readonly perCharMs: number;
+    readonly maxMs: number;
+  };
   /**
    * Réplique de comptoir dans l'écran de boutique: durée au moins `baseMs`, allongée de
    * `perCharMs` par caractère (une phrase de la fiche du commerce se lit en entier), `maxMs` au plus.
@@ -107,6 +113,7 @@ export const UI_TUNING: UiTuning = {
   worksiteFeel: { almostS: 5, littleS: 20, whileS: 60 },
   refusalMs: 1600,
   noticeMs: 4000,
+  stepLine: { baseMs: 2000, perCharMs: 60, maxMs: 9000 },
   shopSay: { baseMs: 1800, perCharMs: 55, maxMs: 7000 },
   reminderReadMs: 250,
   moneyFloatMs: 1200,

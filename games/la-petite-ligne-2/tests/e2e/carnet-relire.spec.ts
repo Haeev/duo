@@ -3,37 +3,12 @@
 // affamé, un joueur prend son pain en main et le mange par la touche d'action, sans cible.
 // Mise en place permise (dite ici): les sauvegardes « aubrune-acte2 » et « aubrune-recette », les
 // joueurs posés à l'endroit étudié, la faim réglée par la sonde.
-import { expect, test, type Browser } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { startDuo, type Side } from '../aides-e2e/duo';
 import { settle } from '../aides-e2e/contenu';
 import { readToEnd, talkScreen } from '../aides-e2e/conversation';
 
 test.use({ viewport: { width: 320, height: 180 } });
-
-/** Prénoms d'essai des captures versionnées (dépôt public), à la place de ceux de `startDuo`. */
-const NEUTRAL: Readonly<Record<string, string>> = { Loïc: 'Camille', Zoé: 'Sacha' };
-
-/** Un navigateur dont les pages saisissent ces prénoms au champ du pseudo. */
-function neutral(browser: Browser): Browser {
-  const newContext = browser.newContext.bind(browser);
-  browser.newContext = async (options) => {
-    const context = await newContext(options);
-    const newPage = context.newPage.bind(context);
-    context.newPage = async () => {
-      const page = await newPage();
-      const getByLabel = page.getByLabel.bind(page);
-      page.getByLabel = (text, opts) => {
-        const field = getByLabel(text, opts);
-        const fillField = field.fill.bind(field);
-        field.fill = (value, o) => fillField(NEUTRAL[value] ?? value, o);
-        return field;
-      };
-      return page;
-    };
-    return context;
-  };
-  return browser;
-}
 
 /** Capture en 1536 x 864, la fenêtre du PC; le reste se joue en petite fenêtre (`settle`). */
 async function wide(side: Side, name: string, ready?: () => Promise<void>): Promise<void> {
@@ -45,7 +20,7 @@ async function wide(side: Side, name: string, ready?: () => Promise<void>): Prom
 const small = (side: Side): Promise<void> => side.page.setViewportSize({ width: 320, height: 180 });
 
 test('l’autre joueur relit au carnet la conversation qu’il a manquée', async ({ browser }) => {
-  const duo = await startDuo(neutral(browser), 'c43-relire', { save: 'aubrune-acte2' });
+  const duo = await startDuo(browser, 'c43-relire', { save: 'aubrune-acte2' });
   const { host, guest } = duo;
   await settle(duo, 'aubrune');
   const hi = await host.local();
@@ -90,7 +65,7 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
   await expect(book.locator('.relire__manque')).toContainText('sans toi');
   await wide(guest, '1-quete-relire');
   await guest.press('KeyD');
-  await expect(book.locator('.recit.focus')).toContainText('Entendu par Camille');
+  await expect(book.locator('.recit.focus')).toContainText('Entendu par Alix');
   await expect(book.locator('.recit-page p').first()).not.toBeEmpty();
   await guest.page.waitForTimeout(400);
   await wide(guest, '2-conversation-relue');
@@ -105,7 +80,7 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
 });
 
 test('un plat en main, sans cible: la touche d’action le mange', async ({ browser }) => {
-  const duo = await startDuo(neutral(browser), 'c21-manger', { save: 'aubrune-recette' });
+  const duo = await startDuo(browser, 'c21-manger', { save: 'aubrune-recette' });
   const { host } = duo;
   await settle(duo, 'aubrune');
   const hi = await host.local();
