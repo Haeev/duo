@@ -8,6 +8,7 @@
  *   À l'Alpha, `STAGE_FLOOR` passe à 1 et les migrations deviennent la seule voie.
  */
 import * as v from 'valibot';
+import { PLACED_MAX } from '../etat/lieu';
 import { DATA_SCHEMA, WorldSchema, type WorldState } from '../etat/monde';
 
 /** Plus ancien format encore repris, dans l'étape en cours de la refonte. */
@@ -47,6 +48,53 @@ function revealBothLooks(data: unknown): unknown {
 
 /** `MIGRATIONS[n]`: de la version `n` à `n + 1`. */
 export const MIGRATIONS: MigrationTable = { 1: revealBothLooks };
+
+/** Un meuble que l'on peut ranger sans rien perdre: ni contenu, ni joueur dessus. */
+function isIdle(states: unknown): boolean {
+  if (!isRecord(states)) return true;
+  return ['store', 'sit', 'sleep'].every((brick) => {
+    const slots = states[brick];
+    return !Array.isArray(slots) || slots.every((slot) => slot === null);
+  });
+}
+
+/**
+ * Jusqu'à la 0.24.0, rien n'arrêtait le mode déco à `PLACED_MAX` meubles: une telle partie est
+ * valide, mais le schéma la refuserait entière. Les derniers posés retournent à l'inventaire du
+ * logement du lieu, rien n'est perdu. Sans effet sous la limite, et ne modifie pas `data`.
+ */
+function stowSurplus(data: unknown): unknown {
+  if (!isRecord(data) || !isRecord(data.places)) return data;
+  const places: Record<string, unknown> = { ...data.places };
+  let changed = false;
+  for (const [id, place] of Object.entries(data.places)) {
+    if (!isRecord(place) || !Array.isArray(place.placed) || place.placed.length <= PLACED_MAX)
+      continue;
+    const [home] = Object.entries(isRecord(place.housing) ? place.housing : {});
+    if (home === undefined || !isRecord(home[1]) || !isRecord(home[1].stock)) continue;
+    const held = new Set(
+      (Array.isArray(home[1].held) ? home[1].held : []).map((h: unknown) =>
+        isRecord(h) ? h.prop : null,
+      ),
+    );
+    const stock: Record<string, unknown> = { ...home[1].stock };
+    const objects: Record<string, unknown> = isRecord(place.objects) ? { ...place.objects } : {};
+    const placed: unknown[] = [...(place.placed as unknown[])];
+    for (let i = placed.length - 1; i >= 0 && placed.length > PLACED_MAX; i--) {
+      const prop = placed[i];
+      if (!isRecord(prop) || typeof prop.id !== 'string' || typeof prop.type !== 'string') continue;
+      if (held.has(prop.id) || !isIdle(objects[prop.id])) continue;
+      const count = stock[prop.type];
+      stock[prop.type] = (typeof count === 'number' ? count : 0) + 1;
+      Reflect.deleteProperty(objects, prop.id);
+      placed.splice(i, 1);
+    }
+    const housing = { ...(place.housing as object), [home[0]]: { ...home[1], stock } };
+    places[id] = { ...place, placed, objects, housing };
+    changed = true;
+  }
+  return changed ? { ...data, places } : data;
+}
 
 export type ReadFailure = 'older-stage' | 'newer' | 'damaged';
 export type ReadResult =
@@ -93,7 +141,7 @@ export function readSave(
       };
     }
   }
-  const parsed = v.safeParse(WorldSchema, data);
+  const parsed = v.safeParse(WorldSchema, stowSurplus(data));
   if (!parsed.success) {
     const issue = parsed.issues[0];
     return {

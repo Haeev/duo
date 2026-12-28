@@ -9,7 +9,7 @@
  * Solange a un souvenir pas encore entendu (pastille sur « Parler »).
  */
 import { loadContent } from '../../../donnees/charger';
-import { DATA_FILES } from '../../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../donnees/fichiers-outils';
 import type { PlayerIndex } from '../../../donnees/schemas/communs';
 import { bondKey } from '../../../etat/progression';
 import { idleInput, type Intent } from '../../../simulation/noyau/entrees';
@@ -29,7 +29,7 @@ if (new URLSearchParams(location.search).get('interface') !== 'ancien')
 // Portraits dessinés: lot à part, attendu avant toute interface (comme `main.ts`).
 await loadPortraits();
 
-const files: Record<string, unknown> = { ...DATA_FILES };
+const files: Record<string, unknown> = { ...ALL_DATA_FILES };
 files['lieux/essai-gare/habitants/boulanger-demo.json'] = {
   schema: 1,
   id: 'boulanger-demo',

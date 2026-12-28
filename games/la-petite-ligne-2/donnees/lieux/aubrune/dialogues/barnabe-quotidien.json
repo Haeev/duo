@@ -26,6 +26,20 @@
               "type": "remembered",
               "key": "aubrune.tour.barnabe",
               "equals": 2
+            },
+            {
+              "type": "remembered",
+              "key": "aubrune.fantome.fini"
+            }
+          ],
+          "next": "b2-apres"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.tour.barnabe",
+              "equals": 2
             }
           ],
           "next": "b2"
@@ -248,6 +262,13 @@
       "text": "La nuit, la forge craque en refroidissant. Mado dit que c'est le métal. Moi, je dis que la maison s'étire.",
       "emote": null,
       "next": null
+    },
+    "b2-apres": {
+      "kind": "line",
+      "speaker": "barnabe",
+      "text": "Bonjour. Tu sens cette odeur de beurre chaud ? C'est de la brioche. Je le dis tout haut, maintenant. Ça fait un bien fou.",
+      "emote": null,
+      "next": "t2"
     }
   }
 }

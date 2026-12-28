@@ -15,6 +15,7 @@ import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { CafeGameDef } from '../../donnees/schemas/jeu-de-cafe';
 import type { ReadonlyWorld, WorldState } from '../../etat/monde';
+import { standUp } from '../briques/postures';
 import { grantProp } from '../collections/registre';
 import { SIM_DT } from '../noyau/constantes';
 import { hostMoment, hostSecondsSince, type HostMoment } from '../noyau/heure-session';
@@ -168,6 +169,8 @@ function placePlayers(sim: SimContext, match: Match, game: CafeGameDef): void {
   const facing = laneFacing(game);
   for (const player of [0, 1] as const) {
     if (!match.present[player]) continue;
+    // Invité depuis la terrasse: la chaise se libère avant d'aller sur la piste.
+    standUp(sim, player);
     const spot = player === thrower ? SKITTLES.spots.thrower : SKITTLES.spots.watcher;
     const at = laneToWorld(game, spot[0], spot[1]);
     const body = sim.world.players[player].body;
@@ -308,6 +311,17 @@ function begin(sim: SimContext, match: Match, game: CafeGameDef): void {
   speak(sim, match, game, match.pair ? ['start', 'start-pair'] : ['start', 'start-solo']);
 }
 
+/** Celui qui invite est parti ailleurs ou s'est mis à discuter: on ne le rappelle pas de force. */
+function inviterGone(sim: SimContext, match: Match, game: CafeGameDef): boolean {
+  const inviter = sim.world.players[match.order[0]];
+  const start = startObject(sim.content, sim.world, game);
+  return (
+    start === null ||
+    inviter.talk !== null ||
+    distance(inviter.body.x, inviter.body.y, start.x, start.y) > SKITTLES.invite.radius
+  );
+}
+
 /** Lancer une partie à ce jeu (brique du tonneau, ou intention). */
 export function startSkittles(
   sim: SimContext,
@@ -381,9 +395,19 @@ export function startSkittles(
 
 function join(sim: SimContext, player: PlayerIndex): void {
   const match = matches.get(sim.world);
-  if (match?.phase !== 'inviting' || match.order[0] === player) return;
+  // Invitation déjà annulée: l'acceptation arrive trop tard.
+  if (match === undefined) {
+    refuse(sim, player, 'gone', null);
+    return;
+  }
+  if (match.phase !== 'inviting' || match.order[0] === player) return;
   const game = gameOf(sim.content, sim.world, match.game);
   if (game === null) return;
+  if (inviterGone(sim, match, game)) {
+    refund(sim, match, game);
+    refuse(sim, player, 'gone', game.place.start);
+    return;
+  }
   const start = startObject(sim.content, sim.world, game);
   const body = sim.world.players[player].body;
   if (start === null || distance(body.x, body.y, start.x, start.y) > SKITTLES.invite.radius) {
@@ -702,6 +726,10 @@ function step(sim: SimContext): void {
     return;
   }
   if (match.phase === 'inviting') {
+    if (inviterGone(sim, match, game)) {
+      refund(sim, match, game);
+      return;
+    }
     // Délai de grâce: une acceptation reçue pendant ce temps reste prise comme normale (join).
     const grace = Math.round(SKITTLES.inviteGraceSeconds / SIM_DT);
     if (sim.world.tick >= match.inviteUntil + grace) begin(sim, match, game);

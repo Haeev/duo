@@ -4,6 +4,7 @@
  * nourriture, prise dans le sac puis dans les coffres du lieu), ramasser tout le nid, caresser
  * une bête. Lecture pour le rendu et l'interface: `shelterView`.
  */
+import type { Content } from '../../donnees/charger';
 import type { Brick } from '../../donnees/schemas/briques';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { Animal, ShelterState, SpeciesDef } from '../../donnees/schemas/elevage';
@@ -11,10 +12,11 @@ import type { DeepReadonly } from '../../etat/monde';
 import type { BrickBehaviour, Look } from '../briques/types';
 import { findProp } from '../noyau/obstacles';
 import type { SimContext } from '../noyau/systemes';
-import { recall } from '../regles/memoire';
+import { recall, remember } from '../regles/memoire';
 import { giveItem } from '../sac/actions';
 import { pay } from '../sac/argent';
 import { countItem, removeItem } from '../sac/inventaire';
+import { cleanAnimalName } from './intentions';
 import { FARM_TUNING } from './reglages';
 
 export type ShelterBrick = Extract<Brick, { brick: 'shelter' }>;
@@ -304,6 +306,55 @@ export function pet(
   return null;
 }
 
+type StoryNames = ReadonlyMap<string, ReadonlySet<string>>;
+const storyNamesOf = new WeakMap<Content, StoryNames>();
+
+/** Prénoms que l'histoire donne à cet abri (effets `adopt_animal` des lieux), lus une seule fois. */
+function storyNames(content: Content, shelter: string): ReadonlySet<string> {
+  let known = storyNamesOf.get(content);
+  if (known === undefined) {
+    const found = new Map<string, Set<string>>();
+    const visit = (node: unknown): void => {
+      if (typeof node !== 'object' || node === null) return;
+      if ('type' in node && node.type === 'adopt_animal' && 'shelter' in node && 'name' in node)
+        found.set(
+          String(node.shelter),
+          (found.get(String(node.shelter)) ?? new Set()).add(String(node.name)),
+        );
+      for (const child of Object.values(node)) visit(child);
+    };
+    for (const place of Object.values(content.places))
+      visit([place.dialogues, place.quests, place.scenes, place.requests]);
+    known = found;
+    storyNamesOf.set(content, known);
+  }
+  return known.get(shelter) ?? new Set();
+}
+
+/** Fait retenu quand une bête de l'histoire perd son prénom: elle a bien été donnée. */
+function giftKey(shelter: string, name: string): string {
+  const slug = name
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  return `elevage.${shelter}.${slug}`;
+}
+
+/** Bête de l'histoire déjà donnée: elle est là sous son prénom, ou elle a été renommée depuis. */
+function giftGiven(look: Look, shelter: string, state: ReadShelter, name: string): boolean {
+  return (
+    state.animals.some((one) => one.name === name) ||
+    recall(look.world, giftKey(shelter, name)) !== null
+  );
+}
+
+/** Prénom gardé pour une bête que l'histoire n'a pas encore donnée. */
+function isPromised(look: Look, shelter: string, state: ReadShelter, name: string): boolean {
+  return storyNames(look.content, shelter).has(name) && !giftGiven(look, shelter, state, name);
+}
+
 /** Une bête arrive (achat, cadeau de l'histoire): nom proposé libre, robe tirée au sort. */
 export function adoptAnimal(
   sim: SimContext,
@@ -315,7 +366,7 @@ export function adoptAnimal(
   if (ref.state.animals.length >= placeLimit(sim, ref.params)) return 'shelter-full';
   const taken = new Set(ref.state.animals.map((one) => one.name));
   const name =
-    ref.species.names.find((one) => !taken.has(one)) ??
+    ref.species.names.find((one) => !taken.has(one) && !isPromised(sim, id, ref.state, one)) ??
     `${ref.species.names[0] ?? ref.species.name} ${String(ref.state.nextId + 1)}`;
   const robe = sim.random.pick(ref.species.robes).id;
   const animal = ref.state.nextId;
@@ -366,9 +417,10 @@ function findShelter(
 }
 
 /**
- * Une bête offerte par l'histoire arrive, nommée, dans l'abri dit. Déjà là (même nom): rien, pour
- * qu'un dialogue redit ou une option choisie par les deux ne la donne pas deux fois. Rend le refus,
- * ou `null`.
+ * Une bête offerte par l'histoire arrive, nommée, dans l'abri dit. Déjà donnée (là, ou renommée
+ * depuis): rien, pour qu'un dialogue redit ou une option choisie par les deux ne la donne pas deux
+ * fois. Un cadeau ne se perd pas: il passe outre les places, que seuls les achats respectent. Rend
+ * le refus, ou `null`.
  */
 export function adoptStoryAnimal(
   sim: SimContext,
@@ -379,9 +431,9 @@ export function adoptStoryAnimal(
   const species = sim.content.species[gift.species];
   if (found === null || species === undefined || found.params.species !== gift.species)
     return 'no-target';
-  const { params, state } = found;
-  if (state.animals.some((one) => one.name === gift.name)) return null;
-  if (state.animals.length >= placeLimit(sim, params)) return 'shelter-full';
+  const { state } = found;
+  if (giftGiven(sim, gift.shelter, state, gift.name)) return null;
+  if (state.animals.length >= FARM_TUNING.maxAnimals) return 'shelter-full';
   const robe =
     species.robes.find((one) => one.id === gift.robe)?.id ?? sim.random.pick(species.robes).id;
   const animal = state.nextId;
@@ -410,10 +462,24 @@ export function buy(sim: SimContext, player: PlayerIndex, id: string): string | 
   return adoptAnimal(sim, player, id);
 }
 
+/** Ce qui empêcherait de donner ce nom, ou `null`. Pur. */
+export function renameRefusal(look: Look, id: string, animal: number, name: string): string | null {
+  const state = readShelter(look, id)?.state;
+  if (state?.animals.some((one) => one.id === animal) !== true) return 'no-target';
+  const clean = cleanAnimalName(name);
+  if (clean === null) return 'name-empty';
+  return isPromised(look, id, state, clean) ? 'name-taken' : null;
+}
+
 export function rename(sim: SimContext, id: string, animal: number, name: string): string | null {
+  const refusal = renameRefusal(sim, id, animal, name);
+  const clean = cleanAnimalName(name);
   const found = writeShelter(sim, id)?.state.animals.find((one) => one.id === animal);
-  if (found === undefined) return 'no-target';
-  found.name = name;
+  if (refusal !== null || clean === null || found === undefined) return refusal ?? 'no-target';
+  if (clean === found.name) return null;
+  if (storyNames(sim.content, id).has(found.name))
+    remember(sim, giftKey(id, found.name), true, 'duo');
+  found.name = clean;
   sim.touch('place');
   return null;
 }

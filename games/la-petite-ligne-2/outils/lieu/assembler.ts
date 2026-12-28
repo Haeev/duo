@@ -53,6 +53,9 @@ const PlanLu = v.looseObject({
   zones: v.record(v.string(), v.looseObject({ poly: v.array(v.tuple([Num, Num])) })),
   noeuds: v.record(v.string(), v.looseObject({ x: Num, y: Num, zone: v.string() })),
   aretes: v.array(v.looseObject({ a: v.string(), b: v.string(), verrou: v.nullable(v.string()) })),
+  liaisons: v.optional(
+    v.array(v.looseObject({ a: v.string(), b: v.string(), verrou: v.nullable(v.string()) })),
+  ),
   verrous: v.record(
     v.string(),
     v.looseObject({
@@ -206,8 +209,23 @@ export function assembler(
   const W = carte.width;
   const H = plan.taille.hauteur;
   const manquants = new Map<string, string[]>();
-  const manque = (modele: string, id: string): void => {
-    manquants.set(modele, [...(manquants.get(modele) ?? []), id]);
+  // Un meuble écarté ne l'est que si son modèle reste à créer: livré au catalogue, il ne lui
+  // manque qu'un type, et l'écarter en silence viderait le lieu (constat C76).
+  const oublies: string[] = [];
+  const manque = (ou: string, type: string | null, modele: string, id: string): void => {
+    if (ctx.decors?.has(modele) !== true) {
+      manquants.set(modele, [...(manquants.get(modele) ?? []), id]);
+      return;
+    }
+    const fiches = [...ctx.meubles].filter(([, f]) => f.model === modele).map(([nom]) => nom);
+    const ecrit = type === null ? 'sans type' : `type « ${type} » sans fiche`;
+    const remede =
+      fiches.length === 0
+        ? 'aucune fiche ne l’emploie, crée-la dans donnees/commun/meubles/'
+        : `donne-lui l’un de ces types: ${fiches.map((nom) => `« ${nom} »`).join(', ')}`;
+    oublies.push(
+      `${ou}: « ${id} »: ${ecrit}, alors que son modèle « ${modele} » est livré au catalogue des décors; ${remede}`,
+    );
   };
   const typeConnu = (type: string | null): type is string => type !== null && ctx.meubles.has(type);
 
@@ -331,7 +349,7 @@ export function assembler(
           ...jeuDehors.get(m.id),
         }),
       );
-    else manque(m.modele, m.id);
+    else manque('dehors/mobilier.json', m.type, m.modele, m.id);
   }
   for (const a of plan.arbres) {
     if (typeConnu(a.type))
@@ -343,7 +361,7 @@ export function assembler(
         rotation: 0,
         pourquoi: debut(a.pourquoi, NOTE_MAX),
       });
-    else manque(a.type, a.id);
+    else manque('dehors/nature.json', a.type, a.type, a.id);
   }
   for (const r of plan.ressources) {
     const type = plan.type_ressource[r.nature];
@@ -470,7 +488,7 @@ export function assembler(
       // Comme au dehors, l'objet fabriqué garde sa note de placement (le moteur l'ignore, `pnpm pourquoi` la lit).
       if (typeConnu(m.type))
         room.objects.push(objet(m, m.type, { pourquoi: debut(m.pourquoi, NOTE_MAX), ...m.jeu }));
-      else manque(m.modele ?? String(m.type), m.id);
+      else manque(`interieurs/${it.id}.json`, m.type, m.modele ?? String(m.type), m.id);
     }
     let entree: string | null = null;
     if (it.porte !== null) {
@@ -525,6 +543,7 @@ export function assembler(
     }
     pieces.set(iid, room);
   }
+  if (oublies.length > 0) throw new ErreurPlan(oublies);
   carte.doors = portes;
   // Le bâtiment nomme son intérieur de plain-pied.
   for (const it of Object.values(src.interieurs))
@@ -613,7 +632,8 @@ export function assembler(
 
 /**
  * Pour chaque verrou fermé (avec ceux des actes suivants et les raccourcis): le graphe dit quels
- * nœuds restent fermés; la marche sur la grille ne doit pas les atteindre depuis le quai.
+ * nœuds restent fermés; la marche sur la grille ne doit pas les atteindre depuis le quai. Les
+ * liaisons (le tram) comptent des deux côtés: elles mènent d'un arrêt atteint à l'autre.
  */
 function eprouverVerrous(
   plan: v.InferOutput<typeof PlanLu>,
@@ -640,6 +660,13 @@ function eprouverVerrous(
       voisins.get(a.a)?.push(a.b);
       voisins.get(a.b)?.push(a.a);
     }
+    const liaisons = (plan.liaisons ?? []).filter(
+      (l) => l.verrou === null || !fermes.has(l.verrou),
+    );
+    for (const l of liaisons) {
+      voisins.get(l.a)?.push(l.b);
+      voisins.get(l.b)?.push(l.a);
+    }
     const vus = new Set(['quai']);
     const pile = ['quai'];
     for (let u = pile.pop(); u !== undefined; u = pile.pop())
@@ -653,17 +680,35 @@ function eprouverVerrous(
       for (const r of carte.locks[idJeu(k)]?.rects ?? [])
         for (let y = Math.max(0, r.y); y < Math.min(H, r.y + r.h); y++)
           for (let x = Math.max(0, r.x); x < Math.min(W, r.x + r.w); x++) bloque[y * W + x] = 1;
-    const depart = Math.trunc(quai.y) * W + Math.trunc(quai.x);
+    const caseDe = (id: string): number => {
+      const n = plan.noeuds[id];
+      return n === undefined ? -1 : Math.trunc(n.y) * W + Math.trunc(n.x);
+    };
     const atteint = new Uint8Array(W * H);
-    atteint[depart] = 1;
-    const cases = [depart];
-    for (let i = cases.pop(); i !== undefined; i = cases.pop()) {
-      const x = i % W;
-      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W])
-        if (j >= 0 && j < W * H && atteint[j] === 0 && bloque[j] === 0) {
-          atteint[j] = 1;
-          cases.push(j);
-        }
+    const marcher = (depart: number): void => {
+      atteint[depart] = 1;
+      const cases = [depart];
+      for (let i = cases.pop(); i !== undefined; i = cases.pop()) {
+        const x = i % W;
+        for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W])
+          if (j >= 0 && j < W * H && atteint[j] === 0 && bloque[j] === 0) {
+            atteint[j] = 1;
+            cases.push(j);
+          }
+      }
+    };
+    marcher(caseDe('quai'));
+    // Le tram mène d'un arrêt atteint à l'autre: la grille repart de là, jusqu'à stabilité.
+    for (let gagne = true; gagne;) {
+      gagne = false;
+      for (const l of liaisons) {
+        const [a, b] = [caseDe(l.a), caseDe(l.b)];
+        if (atteint[a] === atteint[b]) continue;
+        const autre = atteint[a] === 1 ? b : a;
+        if (bloque[autre] === 1) continue;
+        marcher(autre);
+        gagne = true;
+      }
     }
     for (const [k, n] of Object.entries(plan.noeuds))
       if (!vus.has(k) && atteint[Math.trunc(n.y) * W + Math.trunc(n.x)] === 1)

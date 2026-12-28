@@ -50,6 +50,8 @@ const PlanSchema = v.looseObject({
       trottoir: v.optional(Num),
     }),
   ),
+  /** Liaisons entre deux arrêts (tram): hors du graphe, lues par le seul contrôle d'accès. */
+  liaisons: v.optional(v.array(v.looseObject({ a: v.string(), b: v.string(), verrou: Name }))),
   habillages_rendus: v.optional(v.array(v.string())),
   bordures: v.optional(
     v.record(
@@ -838,10 +840,10 @@ export function planToMap(
   // Mur entre le dehors et l'annexe des intérieurs.
   if (options.annex > 0) blocked.push({ x: 0, y: H, w: W, h: 1 });
 
-  // Contrôles par remplissage depuis le quai: fuites (verrous fermés) et nœuds coupés (verrous ouverts).
+  // Contrôles par remplissage depuis le quai, à pied et par les liaisons: fuites (verrous fermés) et
+  // nœuds coupés (verrous ouverts).
   const cellOf = (x: number, y: number): number => Math.floor(y) * W + Math.floor(x);
-  const flood = (start: number, closed: boolean): Uint8Array => {
-    const seen = new Uint8Array(n);
+  const fill = (seen: Uint8Array, start: number, closed: boolean): void => {
     const queue = [start];
     seen[start] = 1;
     while (queue.length > 0) {
@@ -852,6 +854,26 @@ export function planToMap(
           continue;
         seen[j] = 1;
         queue.push(j);
+      }
+    }
+  };
+  const stops = (plan.liaisons ?? []).map((l) => {
+    const [ax, ay] = nodeAt(l.a);
+    const [bx, by] = nodeAt(l.b);
+    return { a: cellOf(ax, ay), b: cellOf(bx, by), locked: l.verrou !== null };
+  });
+  const flood = (start: number, closed: boolean): Uint8Array => {
+    const seen = new Uint8Array(n);
+    fill(seen, start, closed);
+    // Une liaison dont un bout est atteint ouvre l'autre, jusqu'à stabilité (une ligne en chaîne).
+    for (let grown = true; grown;) {
+      grown = false;
+      for (const { a, b, locked } of stops) {
+        if ((closed && locked) || seen[a] === seen[b]) continue;
+        const other = seen[a] === 1 ? b : a;
+        if (solidAt(other) || (closed && inLock[other] === 1)) continue;
+        fill(seen, other, closed);
+        grown = true;
       }
     }
     return seen;

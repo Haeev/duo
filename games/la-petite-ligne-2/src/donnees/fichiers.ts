@@ -1,15 +1,10 @@
 /**
- * Les fichiers de données empaquetés avec le jeu, par chemin relatif à `donnees/`
- * (`commun/objets.json`, `lieux/essai-gare/lieu.json`). Seul fichier lié à Vite: `charger.ts`
- * reçoit une simple table, ce qui le rend testable avec des données fabriquées.
+ * Les fichiers de données du démarrage, par chemin relatif à `donnees/` (`commun/objets.json`,
+ * `lieux/essai-gare/lieu.json`). Un lieu qui a ses lots (`outils/lots-lieux.ts`) n'y a que sa fiche
+ * `lieu.json`; le reste se charge à l'arrivée (`lots.ts`). `charger.ts` reçoit une simple table, ce
+ * qui le rend testable avec des données fabriquées.
  */
-const modules = import.meta.glob<unknown>('../../donnees/**/*.json', {
-  eager: true,
-  import: 'default',
-});
+import files from 'virtual:lots/fiches';
+import { dataTable } from './lots';
 
-const PREFIX = '../../donnees/';
-
-export const DATA_FILES: Readonly<Record<string, unknown>> = Object.fromEntries(
-  Object.entries(modules).map(([path, value]) => [path.slice(PREFIX.length), value]),
-);
+export const DATA_FILES: Readonly<Record<string, unknown>> = dataTable(files);

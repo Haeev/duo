@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "id": "la-caisse-512-d",
+  "kind": "main",
+  "title": "La caisse 512/D",
+  "giver": null,
+  "requires": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.escalier",
+      "equals": "fait"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "deux-papiers",
+      "title": "Deux papiers",
+      "steps": [
+        {
+          "id": "paie",
+          "objective": "Passe prendre ta paie au guichet des badges (siège, 8 h 30 à 18 h, samedi 9 h à 12 h). Pas besoin d'attendre lundi.",
+          "target": {
+            "villager": "prudence"
+          },
+          "done": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.acte1.prudence-paie",
+              "equals": "fait"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.paie",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.paie",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "fiche-de-paie",
+          "objective": "Compare ta fiche de paie et ta lettre d'embauche avec ta moitié, sur la table du bureau 503 (siège, cinquième étage).",
+          "target": {
+            "point": "palier-cinquieme"
+          },
+          "done": [
+            {
+              "type": "remembered",
+              "key": "archives.la-signature",
+              "equals": "fait"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.fiche-de-paie",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte1.fiche-de-paie",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inventaire",
+      "title": "Inventaire",
+      "steps": [
+        {
+          "id": "consigne",
+          "objective": "Corbière a reçu un pneumatique du directeur: va le voir au bureau 511 (siège, cinquième étage, de 7 h 20 à 19 h, pas le dimanche).",
+          "target": {
+            "villager": "corbiere"
+          },
+          "done": [
+            {
+              "type": "remembered",
+              "key": "hautefonte.acte2.corbiere-consigne",
+              "equals": "fait"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte2.inventaire",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": []
+        },
+        {
+          "id": "inventaire",
+          "objective": "Trouvez une raison de garder la cote 17: un pupitre au bureau 511, l'autre au 503, et vos deux voix.",
+          "target": {
+            "point": "couloir-511"
+          },
+          "done": [
+            {
+              "type": "remembered",
+              "key": "archives.la-cote-17",
+              "equals": "fait"
+            }
+          ],
+          "together": false,
+          "onStart": [],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "hautefonte.acte2.inventaire",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

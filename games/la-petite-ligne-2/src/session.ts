@@ -5,6 +5,7 @@
 import type { DuoContext, SaveStatus } from '@duo/sdk';
 import type { GameAction } from './actions';
 import type { Content } from './donnees/charger';
+import type { PlaceLoader } from './donnees/lieux-a-la-demande';
 import type { PlayerIndex } from './donnees/schemas/communs';
 import type { ReadonlyWorld, WorldState } from './etat/monde';
 import {
@@ -29,6 +30,7 @@ import type { GameEvent } from './simulation/noyau/evenements';
 import { createWorld, type Member } from './simulation/noyau/monde';
 import { createSim, step, type Sim } from './simulation/noyau/pas';
 import { createPredictor } from './simulation/noyau/prediction';
+import { foreseenPlaces } from './simulation/voyage/index';
 
 /** Ce que le rendu, l'interface, le son et les entrées voient du jeu, sur les deux machines. */
 export interface GameView {
@@ -57,6 +59,8 @@ export interface GameView {
 export interface SessionOptions {
   readonly duo: DuoContext<GameAction>;
   readonly content: Content;
+  /** Chargement des lieux à lots (ADR 0029); absent si `content` est entier (tests). */
+  readonly places?: PlaceLoader;
   /** Horloge locale en millisecondes (`performance.now` par défaut; les tests donnent la leur). */
   readonly now?: () => number;
   /** Carte d'identité de ce jeu (tests: simuler un autre jeu en face). */
@@ -98,7 +102,7 @@ export interface Session {
 }
 
 export function createSession(options: SessionOptions): Session {
-  const { duo, content } = options;
+  const { duo, content, places } = options;
   const listeners = new Set<(event: GameEvent) => void>();
   /** Horloge locale: la même pour l'arrivée des instantanés et pour l'image affichée. */
   const now = options.now ?? ((): number => performance.now());
@@ -196,6 +200,9 @@ export function createSession(options: SessionOptions): Session {
     const g = createGuest(content, net, duo.localPlayer.id, {
       predictor: createPredictor(content),
       now,
+      onPlacesNeeded: (needed) => {
+        places?.request(needed);
+      },
     });
     guest = g;
     g.onEvent((event) => {
@@ -270,6 +277,11 @@ export function createSession(options: SessionOptions): Session {
     step(input) {
       compat.step();
       if (blocked()) return;
+      if (places !== undefined) {
+        places.check();
+        const world = view.world();
+        if (world !== null) places.request(foreseenPlaces(content, world));
+      }
       if (host !== null) {
         const events = host.step(input);
         saves?.notify(events);
@@ -278,6 +290,7 @@ export function createSession(options: SessionOptions): Session {
     },
     ready() {
       if (blocked()) return false;
+      places?.check();
       return guest === null ? true : guest.ready();
     },
     notice,

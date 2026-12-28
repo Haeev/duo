@@ -391,6 +391,7 @@ export function composer(src: PlanSource, ctx: Contexte): PlanCompose {
     rails: src.eauRail.rails,
     noeuds,
     aretes,
+    ...(src.chemins.liaisons === undefined ? {} : { liaisons: src.chemins.liaisons }),
     verrous,
     ouvrages: src.eauRail.ouvrages,
     batiments,

@@ -4,7 +4,7 @@ import type { HousingDef, HousingFunction } from '../../donnees/schemas/logement
 import { initialBrickStates } from '../../etat/briques';
 import type { PlayerState } from '../../etat/joueur';
 import type { HousingState } from '../../etat/logement';
-import type { PlaceState } from '../../etat/lieu';
+import { PLACED_MAX, type PlaceState } from '../../etat/lieu';
 import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import type { ReadPlace } from '../noyau/obstacles';
 import { isObjectPresent } from '../lieux/presents';
@@ -50,11 +50,19 @@ function addMissingRooms(def: HousingDef, hstate: HousingState): boolean {
   return changed;
 }
 
-/** Pose les meubles de départ (`furnished`) d'un logement neuf, comme une pose du mode déco. */
+/**
+ * Pose les meubles de départ (`furnished`) d'un logement neuf, comme une pose du mode déco: lieu
+ * plein (`PLACED_MAX`), ils attendent dans l'inventaire du logement.
+ */
 function placeStarters(content: Content, def: HousingDef, state: PlaceState): void {
   for (const piece of def.furnished ?? []) {
     const prop = content.props[piece.prop];
     if (prop === undefined) continue;
+    if (state.placed.length >= PLACED_MAX) {
+      const stock = state.housing?.[def.id]?.stock;
+      if (stock !== undefined) stock[piece.prop] = (stock[piece.prop] ?? 0) + 1;
+      continue;
+    }
     const id = `pose-${String(state.nextPlacedId)}`;
     state.nextPlacedId += 1;
     state.placed.push({ id, type: piece.prop, x: piece.x, y: piece.y, rotation: piece.rotation });

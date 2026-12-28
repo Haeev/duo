@@ -4,7 +4,7 @@
  * moment montré. Sert aux captures.
  */
 import { loadContent } from '../../../donnees/charger';
-import { DATA_FILES } from '../../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../donnees/fichiers-outils';
 import type { PlayerIndex } from '../../../donnees/schemas/communs';
 import type { WorldState } from '../../../etat/monde';
 import type { GameEvent } from '../../../simulation/noyau/evenements';
@@ -18,7 +18,7 @@ import '../../interface.css';
 if (new URLSearchParams(location.search).get('interface') !== 'ancien')
   document.documentElement.dataset.lplStyle = 'encre';
 
-const content = loadContent(DATA_FILES);
+const content = loadContent(ALL_DATA_FILES);
 const world: WorldState = createWorld(content, 7, [
   { id: 'a', name: 'Camille' },
   { id: 'b', name: 'Sacha' },
