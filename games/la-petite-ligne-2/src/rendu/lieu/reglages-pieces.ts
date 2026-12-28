@@ -111,6 +111,26 @@ const base: RoomStyle = {
 /** Style des pièces d'Aubrune sans champ `style`. */
 export const DEFAULT_ROOM_STYLE = 'aubrune';
 
+const cave: RoomStyle = {
+  ...base,
+  pourquoi:
+    'cave voûtée sous la maison: moellons nus, sol de dalles, aucune fenêtre, une seule lampe',
+  height: 2.1,
+  wall: { color: '#a89c8a', layer: 'slab' },
+  wainscot: null,
+  plinth: { height: 0.16, out: 0.03, color: '#6f665a' },
+  timber: null,
+  floor: {
+    kind: 'dalles',
+    colors: ['#8f8576', '#9a9080', '#84796b'],
+    size: 0.7,
+    joint: 0.022,
+    jointColor: '#3c352e',
+  },
+  windows: { ...base.windows, rule: 'aucune' },
+  lamps: { every: 6, height: 1.7, radius: 3.4 },
+};
+
 export const ROOM_STYLES: Readonly<Record<string, RoomStyle>> = {
   aubrune: base,
   commerce: {
@@ -145,24 +165,12 @@ export const ROOM_STYLES: Readonly<Record<string, RoomStyle>> = {
     },
     windows: { ...base.windows, frameColor: '#6a4a30', curtains: null },
   },
-  cave: {
-    ...base,
+  cave,
+  tunnel: {
+    ...cave,
     pourquoi:
-      'cave voûtée sous la maison: moellons nus, sol de dalles, aucune fenêtre, une seule lampe',
-    height: 2.1,
-    wall: { color: '#a89c8a', layer: 'slab' },
-    wainscot: null,
-    plinth: { height: 0.16, out: 0.03, color: '#6f665a' },
-    timber: null,
-    floor: {
-      kind: 'dalles',
-      colors: ['#8f8576', '#9a9080', '#84796b'],
-      size: 0.7,
-      joint: 0.022,
-      jointColor: '#3c352e',
-    },
-    windows: { ...base.windows, rule: 'aucune' },
-    lamps: { every: 6, height: 1.7, radius: 3.4 },
+      'tunnel de chemin de fer abandonné: la maçonnerie nue de la cave, aucune applique (il y fait noir, les seules lampes sont celles que le plan pose dans les niches)',
+    lamps: null,
   },
   eglise: {
     ...base,

@@ -309,6 +309,11 @@ describe('gabarit: un style de pièce se choisit par un champ', () => {
     expect(shown).toBeLessThan(12_000);
   });
 
+  it('le tunnel est une cave sans applique: ses lampes sont celles que le plan pose', () => {
+    const [tunnel, cave] = [roomStyle('tunnel'), roomStyle('cave')];
+    expect(tunnel).toEqual({ ...cave, pourquoi: tunnel.pourquoi, lamps: null });
+  });
+
   it('les styles cités par les intérieurs livrés existent, le schéma accepte les champs', () => {
     const cited = Object.values(INTERIORS)
       .map((room) => room.style)
