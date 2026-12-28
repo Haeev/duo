@@ -2,6 +2,28 @@
   "schema": 1,
   "pourquoi": "Grande gare de passage (prototype H1): les rames vident leurs voyageurs dans le hall (source et puits de la foule), qui déborde sur la place puis se partage entre la rue des Voyageurs et l'arrêt « Gare » du tram, la Lampisterie, la rue de l'Horloge et le boulevard et le boulevard, la rue de la Compagnie (siège). Flux du plan (plan.md 5.1). Trottoirs lus de la carte.",
   "cap": 60,
+  "terraces": {
+    "opens": 420,
+    "closes": 1380,
+    "keys": [
+      { "minute": 0, "density": 0 },
+      { "minute": 420, "density": 0.3 },
+      { "minute": 510, "density": 0.5 },
+      { "minute": 600, "density": 0.3 },
+      { "minute": 650, "density": 0.5 },
+      { "minute": 680, "density": 1 },
+      { "minute": 810, "density": 1 },
+      { "minute": 870, "density": 0.45 },
+      { "minute": 960, "density": 0.5 },
+      { "minute": 985, "density": 1 },
+      { "minute": 1140, "density": 1 },
+      { "minute": 1200, "density": 0.7 },
+      { "minute": 1290, "density": 0.6 },
+      { "minute": 1365, "density": 0.5 },
+      { "minute": 1380, "density": 0 }
+    ],
+    "pourquoi": "La brasserie ferme à 23 h (commerces/brasserie-du-terminus.json): on s'assoit de 7 h à 23 h, la terrasse reste vivante le soir et se vide dans le dernier quart d'heure; plus personne assis ensuite."
+  },
   "zones": {
     "gare": {
       "keys": [

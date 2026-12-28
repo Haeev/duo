@@ -2418,14 +2418,14 @@ PROTO_NOEUDS = {
     'horloge-e': ((182, 350), 'G', None), 'bd-horloge': ((198, 350), 'G', None),
     'bd-n': ((198, 322), 'G', 'le boulevard bute au nord sur le mur des voies; au-dessus passe le viaduc du tram'),
     'maison-tramways': ((210, 337), 'G', 'la porte de la maison des Tramways (bureaux de la Compagnie)'),
-    'bd-arret': ((198, 375.5), 'G', None), 'arret-gare': ((208.5, 366), 'G', 'le quai du tram, au pied de la rampe'),
-    'arret-tp-o': ((197, 375.5), 'G', None), 'arret-tp-e': ((200, 375.5), 'G', None),
+    'bd-arret': ((198, 379.4), 'G', None), 'arret-gare': ((208.5, 366), 'G', 'le quai du tram, au pied de la rampe'),
+    'arret-tp-o': ((197, 379.4), 'G', None), 'arret-tp-e': ((200, 379.4), 'G', None),
     'bd-voyageurs': ((198, 390), 'G', None),
     'depot-trams': ((210, 386), 'G', 'la porte du dépôt des trams: on y regarde rentrer les voitures'),
     # Passages piétons du boulevard (H0m): on rejoint l'arrêt et le trottoir est d'équerre au boulevard, depuis le
     # terre-plein des tilleuls, sur deux passages peints; plus de traversée en biais sur les rails du tram.
-    'bd-o-arret': ((188.5, 375.5), 'G', None), 'bd-o-396': ((188.5, 396), 'G', None),
-    'bd-e-396': ((210, 396), 'G', None), 'arret-s': ((209.5, 375.5), 'G', None),
+    'bd-o-arret': ((188.5, 379.4), 'G', None), 'bd-o-396': ((188.5, 396), 'G', None),
+    'bd-e-396': ((210, 396), 'G', None), 'arret-s': ((209.5, 379.4), 'G', None),
     'arret-fond': ((209.7, 366), 'G', None),
     'bd-e-s': ((210, 414.5), 'G', "le trottoir est du boulevard au coin de la rue du Terminus, au pied du dépôt"),
     'bd-terminus': ((198, 420), 'G', None),
@@ -3035,17 +3035,17 @@ POSES_DENSITE += [
      "colonne d'affiches au bord du trottoir ouest, au coin de la rue de l'Horloge: elle annonce le cabaret à qui débouche sur le boulevard"),
     # Le terre-plein central (x 197 à 201, 4 m, à bordure: BD_AXE): le marché au nord, le repos au milieu, le chantier au sud,
     # une rangée de tilleuls d'un bout à l'autre (ARBRES_TERRE_PLEIN). Les traversées et la rue du Terminus le coupent.
-    ('marche-candelabre-n', 'candelabre', 200.5, 378.5, 0, "candélabre du terre-plein, entre la place du maraîcher et celle du poissonnier: il porte le marché du terre-plein et l'éclaire l'hiver"),
-    ('marche-cagette-1', 'caisse-de-legumes', 199.5, 363.5, 0, "marché du terre-plein du boulevard, première place: les choux du maraîcher de la plaine"),
-    ('marche-etal-1', 'etal-des-quatre-saisons', 199.5, 365, 3,
+    ('marche-candelabre-n', 'candelabre', 200.5, 381.5, 0, "candélabre du terre-plein, entre la place du maraîcher et celle du poissonnier: il porte le marché du terre-plein et l'éclaire l'hiver"),
+    ('marche-cagette-1', 'caisse-de-legumes', 199.5, 373.5, 0, "marché du terre-plein du boulevard, première place: les choux du maraîcher de la plaine"),
+    ('marche-etal-1', 'etal-des-quatre-saisons', 199.5, 375, 3,
      "marché du terre-plein, étal du maraîcher sur le terre-plein, tourné vers le trottoir des tilleuls (ouest): on choisit en allant au tram"),
-    ('marche-cagette-2', 'caisse-de-legumes', 199.5, 366.5, 0, "marché du terre-plein: les cagettes du maraîcher, de l'autre côté de son étal"),
-    ('marche-cagette-5', 'caisse-de-legumes', 199.5, 362.5, 0, "marché du terre-plein: la réserve du maraîcher, derrière son étal"),
-    ('marche-sacs-1', 'sacs-de-farine', 200.5, 366.5, 0, "marché du terre-plein: les sacs de pommes de terre du maraîcher, derrière son étal"),
-    ('marche-ardoise-1', 'ardoise-de-boutique', 198.5, 367.5, 3, "ardoise du maraîcher: les prix du matin, tournée vers les tilleuls"),
-    ('marche-tonneau', 'tonneau', 199.5, 380.5, 0, "marché du terre-plein, deuxième place: le tonneau de harengs du poissonnier, entre les deux étals"),
-    ('marche-caisse', 'caisse', 199.5, 381.5, 0, "marché du terre-plein: les caisses vides du poissonnier, à côté de son tonneau"),
-    ('marche-ardoise-2', 'ardoise-de-boutique', 198.5, 381, 3, "ardoise du poissonnier: l'arrivage du halage, tournée vers les tilleuls"),
+    ('marche-cagette-2', 'caisse-de-legumes', 199.5, 376.5, 0, "marché du terre-plein: les cagettes du maraîcher, de l'autre côté de son étal"),
+    ('marche-cagette-5', 'caisse-de-legumes', 200.5, 373.5, 0, "marché du terre-plein: la réserve du maraîcher, derrière son étal"),
+    ('marche-sacs-1', 'sacs-de-farine', 200.5, 375.5, 0, "marché du terre-plein: les sacs de pommes de terre du maraîcher, derrière son étal"),
+    ('marche-ardoise-1', 'ardoise-de-boutique', 198.5, 373.5, 3, "ardoise du maraîcher: les prix du matin, tournée vers les tilleuls"),
+    ('marche-tonneau', 'tonneau', 199.5, 382.5, 0, "marché du terre-plein, deuxième place: le tonneau de harengs du poissonnier, entre les deux étals"),
+    ('marche-caisse', 'caisse', 199.5, 383.5, 0, "marché du terre-plein: les caisses vides du poissonnier, à côté de son tonneau"),
+    ('marche-ardoise-2', 'ardoise-de-boutique', 198.5, 383.5, 3, "ardoise du poissonnier: l'arrivage du halage, tournée vers les tilleuls"),
     ('marche-cagette-3', 'caisse-de-legumes', 199.5, 384.5, 0, "marché du terre-plein, troisième place: les pommes d'Aubrune, venues par l'autorail"),
     ('marche-etal-2', 'etal-des-quatre-saisons', 199.5, 386, 3, "marché du terre-plein, étal du fruitier, tourné vers le trottoir des tilleuls"),
     ('marche-cagette-4', 'caisse-de-legumes', 199.5, 387.5, 0, "marché du terre-plein: les cagettes du fruitier"),
@@ -3180,10 +3180,21 @@ POSES_DENSITE += [
 ]
 POSES_DENSITE += [('nuit-' + pid, 'etal-bache', x, y, rot, "%s, bâché du soir au matin, brancards relevés: la rue garde sa place marquée" % quoi, 'etals-fermes')
                   for pid, x, y, rot, quoi in (('etal-marchande', 104, 373.5, 0, "l'étal de la marchande des quatre-saisons"),
-                                               ('marche-etal-1', 199.5, 365, 3, "l'étal du maraîcher"), ('marche-etal-2', 199.5, 386, 3, "l'étal du fruitier"))]
+                                               ('marche-etal-1', 199.5, 375, 3, "l'étal du maraîcher"), ('marche-etal-2', 199.5, 386, 3, "l'étal du fruitier"))]
 POSES_DENSITE += [
     ('portail-tram', 'portail-du-tram', 206, 449.5, 2, "portail de la palissade sur la Ceinture, vantaux calés ouverts côté chantier: Belair a barré le boulevard, la Compagnie a refusé qu'on barre sa ligne (avis 14 bis); la rame y passe jour et nuit"),
     ('arche-porche', 'arche-du-porche', 121, 329.5, 0, "l'arche entre les deux ailes, au nu de la façade, large comme le porche (8 m): « Gare Centrale » et l'horloge se lisent de toute la place"),
+]
+POSES_DENSITE += [
+    ('terrasse-candelabre', 'candelabre', 138.5, 365.5, 0, "candélabre entre la terrasse et le kiosque, au bord de l'allée de la porte: allumé toute la nuit, il tient la place quand la brasserie a éteint"),
+    ('bd-n-avis', 'panneau-d-affichage', 194.5, 318.5, 0, "avis au bout nord du boulevard, sous le mur des voies: la rue s'arrête, le viaduc continue; il évite aux voitures de s'y engager"),
+    ('bd-n-pigeons', 'poste-a-pigeons', 196.5, 320.5, 0, "pigeons au pied du mur des voies, sous le viaduc: le seul coin du boulevard où rien ne roule"),
+    ('buffet-ardoise', 'ardoise-de-boutique', 187.5, 404.5, 3, "ardoise du Buffet, au bord de sa terrasse sous les tilleuls: le plat du jour, tourné vers la contre-allée"),
+    ('aiguilleurs-poteau', 'poteau-indicateur', 51.5, 425.5, 3, "poteau au coin de la rue du Terminus, au bord du trottoir est: la gare au nord, la Cité au sud; le seul repère de ce bout de rue"),
+    ('aiguilleurs-avis', 'panneau-d-affichage', 51.5, 436.5, 3, "avis de Belair au bord du trottoir, dix pas avant la palissade: la rue est barrée, on le sait avant d'y être"),
+    ('loge-poteau', 'poteau-indicateur', 86.5, 371.5, 1, "poteau au bord du passage de la loge: il nomme la cour et ses escaliers, que la façade ne laisse pas deviner"),
+    ('kiosque-ardoise', 'ardoise-de-boutique', 132.5, 364.5, 3, "ardoise du kiosque, au bord du terre-plein: la une du soir, pour qui traverse la place sans passer devant le guichet"),
+    ('horloge-colonne-tour', 'colonne-d-affiches', 148.5, 342.5, 0, "colonne à l'angle de la rue de l'Horloge, contre le pied de la tour: elle se lit de la place, la nuit aussi"),
 ]
 # Présences selon l'heure (dehors/conditions.json): un étal ne reste pas garni quand sa marchande est partie (S39).
 CONDITIONS = {

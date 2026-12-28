@@ -10,6 +10,7 @@ Vrai rendu du jeu par l'Atelier. `avant-apres-*`: 22 m de large, à 12 h 15, 8 h
 | `trottoirs-vus-du-dessus` | S13: chaque chemin menant à une porte repeignait le trottoir en travers; les rues sont maintenant dessinées au cordeau par leurs parcelles |
 | `palissades` | la palissade de chantier aux quatre bouts de rue et le long du bord ouest (prises avant le portail du tram) |
 | `portail-du-tram` | (206; 448), en haut à gauche l'avant (la Ceinture passait au travers d'une grille), puis l'après à 12 h 15, 8 h 15, 22 h 30 et deux vues libres: vantaux calés ouverts, 3,3 m pour une rame de 2,3 m |
+| `reprise-boulevard-terrasse` | reprise du soir, à 12 h 15, 22 h 30 et 23 h 30: arrêt, terrasse (éclairée toute la nuit, vide après 23 h), passage piéton à y 379,4 et marché revenu à sa place, bout nord du boulevard, angle de l'Horloge, Buffet, rue des Aiguilleurs, loge. Les planches `avant-apres-*` montrent encore le premier étal 10 m plus au nord |
 | `cinquieme-avant-apres` | S19: style administration, numéros 501 à 511, plan de l'étage contre le mur est |
 | `dortoir` | S07: 14 rue de la Lampisterie, quatre lits, à midi, 8 h 15 et 22 h 30, et sa porte dans la rue |
 
