@@ -14,7 +14,8 @@ import {
   progressParts,
 } from '../src/reseau/progression';
 import { NET_SETTINGS } from '../src/reseau/reglages';
-import { byteLength, currentPlace } from '../src/reseau/tranches';
+import { byteLength, currentPlace, sliceMessage } from '../src/reseau/tranches';
+import { foreseenPlaces } from '../src/simulation/voyage/index';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import { createPlaceState } from '../src/simulation/noyau/monde';
 import { step, type Sim } from '../src/simulation/noyau/pas';
@@ -327,5 +328,25 @@ describe('message au-dessus de son budget', () => {
     sim.world.players[0].name = name;
     duo.run(5);
     expect(duo.guest.world()?.players[0].money).toBe(77);
+  });
+});
+
+describe('lieu à venir', () => {
+  it('un départ demandé prépare le même lieu chez l’invité que chez l’hôte (AT05)', () => {
+    const sim = newSim(content);
+    const duo = pair(sim, { latencyMs: 0, jitterMs: 0, lossPercent: 0 });
+    duo.run(5);
+    sim.world.common.story = {
+      tracked: [null, null],
+      scene: null,
+      queue: [],
+      departure: { to: 'essai-halte', since: sim.world.tick, ending: 'a-suivre' },
+    };
+    const sent = sliceMessage(sim.world, 'common').common;
+    const seen = duo.guest.world();
+    if (seen === null) throw new Error('invité sans état');
+    expect(foreseenPlaces(content, sim.world)).toEqual(['essai-halte']);
+    expect(foreseenPlaces(content, { ...seen, common: sent })).toEqual(['essai-halte']);
+    expect(sent.story?.departure?.ending).toBeNull();
   });
 });

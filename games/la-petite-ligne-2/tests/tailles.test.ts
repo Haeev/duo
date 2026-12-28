@@ -173,6 +173,8 @@ describe('tailles des messages', () => {
     expect(v.safeParse(WorldSchema, sim.world).success).toBe(true);
     const sizes: Record<string, number> = {};
     for (const slice of SLICES) {
+      // « commun » se mesure plus bas, tel qu'il voyage.
+      if (slice === 'common') continue;
       sizes[slice] = byteLength(sliceMessage(sim.world, slice));
       expect(sizes[slice], slice).toBeLessThanOrEqual(BUDGET_BYTES[slice]);
     }

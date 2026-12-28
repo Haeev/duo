@@ -34,20 +34,24 @@ function sceneForGuest(run: SceneRun): SceneRun {
 
 /**
  * Ce que l'invité lit de l'histoire: la scène qui se joue, la rame et ses heures, les suites
- * suivies, la fin de chapitre. Restent chez l'hôte, seul à s'en servir (et à les sauvegarder): la
- * file, les scènes rangées, le départ demandé, qui a appelé la rame et ce qui la retient. Huit
+ * suivies, la fin de chapitre, et où mène un départ demandé (chaque machine en charge les lots
+ * d'avance, `foreseenPlaces`). Restent chez l'hôte (il les sauvegarde): la file, les scènes rangées,
+ * la fin et l'heure du départ, qui a appelé la rame et ce qui la retient. Huit
  * scènes rangées feraient à elles seules deux fois le budget de la tranche, et une tranche hors
  * budget ne part pas: l'écran de l'invité se figerait.
  */
 function commonForGuest(common: CommonState): CommonState {
   if (common.story === undefined) return common;
-  const { tracked, scene, train, ending } = common.story;
+  const { tracked, scene, train, ending, departure } = common.story;
   const story: StoryState = {
     tracked,
     scene: scene === null ? null : sceneForGuest(scene),
     queue: [],
   };
   if (ending !== undefined) story.ending = ending;
+  // Un voyage déjà commencé dit lui-même où l'on va.
+  if (departure !== undefined && common.travel === null)
+    story.departure = { to: departure.to, since: departure.since, ending: null };
   if (train !== undefined)
     story.train = { event: train.event, place: train.place, from: train.from, to: train.to };
   return { ...common, story };

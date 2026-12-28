@@ -55,10 +55,12 @@ const content = gameContent();
 const LOCAL: Readonly<Record<string, string>> = {
   'world.rng':
     'état du générateur aléatoire de la simulation: il change à chaque pas et ne sert qu’à l’hôte, seul à simuler',
-  'world.common.story.queue': 'file des scènes à jouer: l’hôte seul la lit',
+  'world.common.story.queue':
+    'file des scènes à jouer: l’hôte seul les lance; l’invité, qui y lirait un voyage à venir (`foreseenPlaces`), l’apprend par la scène en cours ou le départ demandé',
   'world.common.story.paused':
     'scènes rangées qui attendent ailleurs: l’hôte seul les reprend, et huit d’entre elles ne tiennent pas dans la tranche « commun »',
-  'world.common.story.departure': 'départ demandé, pris par l’hôte à la fin de la scène',
+  'world.common.story.departure':
+    'départ demandé: hors voyage, l’invité en reçoit le lieu, pour en charger les lots (`reseau-envois.test.ts`); ici le voyage est commencé et dit lui-même où l’on va. La fin de chapitre et l’heure d’arrivée sont posées par l’hôte',
   'world.common.story.train.scene': 'qui a appelé la rame: ne sert qu’à la retenir, chez l’hôte',
   'world.common.story.train.while': 'fait qui retient la rame: jugé par l’hôte',
 };
