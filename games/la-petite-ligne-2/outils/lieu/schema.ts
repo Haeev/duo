@@ -169,7 +169,17 @@ export const CheminsSchema = v.strictObject({
   schema: Version,
   noeuds: v.record(
     Id,
-    v.strictObject({ x: Num, y: Num, zone: Id, impasse: v.exactOptional(Pourquoi) }),
+    v.strictObject({
+      x: Num,
+      y: Num,
+      zone: Id,
+      impasse: v.exactOptional(Pourquoi),
+      /**
+       * Le nœud est sous terre, dans cet intérieur: le plan garde sa vraie place (distances), le
+       * jeu prend celle du point du même nom dans la pièce. Rien ne se dessine ni ne se perce au dehors.
+       */
+      dans: v.exactOptional(Id),
+    }),
   ),
   aretes: v.array(
     v.strictObject({
@@ -522,8 +532,8 @@ export type MeubleInterieur = v.InferOutput<typeof MeubleInterieurSchema>;
 export const InterieurSchema = v.strictObject({
   schema: Version,
   id: Id,
-  /** Le bâtiment du dehors auquel appartient ce niveau. */
-  batiment: Id,
+  /** Le bâtiment du dehors auquel appartient ce niveau (`null`: aucun, un souterrain). */
+  batiment: v.nullable(Id),
   nom: Texte,
   largeur: Positif,
   hauteur: Positif,
@@ -566,6 +576,27 @@ export const InterieurSchema = v.strictObject({
       regard: Rotation,
       jeu: v.exactOptional(Jeu),
     }),
+  ),
+  /**
+   * Passages vers le dehors sans bâtiment (la bouche d'un tunnel, une tête d'escalier): la case de
+   * la pièce et le regard de qui entre, la case du dehors et le regard de qui sort, le nœud des
+   * chemins qui y mène et le verrou qui ferme ce chemin.
+   */
+  passages: v.exactOptional(
+    v.array(
+      v.strictObject({
+        id: Id,
+        x: Num,
+        y: Num,
+        regard: Rotation,
+        dehors: v.strictObject({ x: Num, y: Num, regard: Rotation }),
+        noeud: Id,
+        verrou: v.exactOptional(Id),
+        /** Largeur du passage (m), des deux côtés; absente: celle des réglages du jeu. */
+        largeur: v.exactOptional(v.pipe(Num, v.minValue(0.6), v.maxValue(4))),
+        pourquoi: Pourquoi,
+      }),
+    ),
   ),
   /** Champs du jeu de la pièce (habillage du rendu: `style`, `rugs`, `windows`). */
   jeu: v.exactOptional(Jeu),

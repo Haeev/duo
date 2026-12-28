@@ -62,12 +62,12 @@ import {
 import {
   composeLook,
   defaultPlayerLook,
-  hashString,
   lookKey,
   resolveLook,
   silhouetteLook,
   withoutSlots,
 } from './apparence';
+import { hashString } from './hasard';
 import {
   type AssembledGeometry,
   assemble,
