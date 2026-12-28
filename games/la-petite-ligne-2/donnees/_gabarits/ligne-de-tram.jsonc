@@ -1,0 +1,67 @@
+// GABARIT: une ligne de tramway (la Ceinture). Fiche du dossier `tramway/` du lieu.
+// Créer: pnpm nouveau ligne-de-tram <id> <lieu>
+// Schéma: src/donnees/schemas/tramway.ts; moteur et recette: src/simulation/tramway/README.md
+{
+  "schema": 1,
+  "kind": "ligne-de-tram",
+  "id": "exemple-ligne",
+  "pourquoi": "Dis quels quartiers elle relie, et pourquoi à cette cadence.",
+  // Avec son article, telle qu'on la lit au panneau.
+  "name": "la Navette",
+  "letter": "C",
+  "color": "#5A4E8C",
+  // Un service par sens: ses arrêts dans l'ordre. "leg": le tronçon qui mène à l'arrêt (null au premier).
+  // Un cercle finit où il commence. scenery: rue, boulevard, pont, quai, viaduc, tunnel, jardins, tour.
+  "services": [
+    {
+      "id": "aller",
+      "calls": [
+        { "stop": "gare", "leg": null },
+        {
+          "stop": "arret-factice",
+          "leg": {
+            "minutes": 8,
+            "scenery": ["boulevard", "pont"],
+            "riders": ["On voit mieux la ville quand elle bouge."],
+          },
+        },
+      ],
+      // Premier et dernier départ du rythme, écart, départs hors rythme et supprimés (minutes du jour).
+      "from": 360,
+      "to": 1300,
+      "every": 20,
+      "extra": [],
+      "cancelled": [],
+    },
+  ],
+  // Minutes de jeu: à quai avant l'heure à un arrêt de passage; attente la plus longue au terminus;
+  // mise en place avant un premier départ; descente avant de rentrer.
+  "dwell": 1,
+  "layover": 12,
+  "lead": 2,
+  "rest": 3,
+  // m/s et m/s²: l'allure d'un tram de rue; "depot": dans ses aiguilles.
+  "speed": { "cruise": 7, "accel": 0.9, "depot": 3 },
+  // Les caisses de la tête à la queue (demi-longueurs), et leurs portières depuis le centre (m).
+  "consist": [
+    { "model": "tram-city-motor", "front": 3.3, "back": 3.3, "doors": [1.9, -1.9] },
+    { "model": "tram-city-trailer", "front": 3.3, "back": 3.3, "doors": [1.9, -1.9] },
+  ],
+  // "ticket": l'objet qui vaut un trajet; "free": conditions du libre passage, null si jamais.
+  "fare": { "cents": 50, "ticket": "ticket-de-tramway", "free": null },
+  // Conditions pour monter ([]: toujours), et ce qu'on lit tant qu'elle est fermée.
+  "open": [],
+  "closed": "Cette ligne n'est pas encore ouverte.",
+  // Qui conduit à quelle heure, et ses phrases (110 caractères au plus), par arrêt vers lequel on roule.
+  "crew": [
+    {
+      "from": 0,
+      "to": 1440,
+      "name": "Le conducteur",
+      "villager": null,
+      "punch": ["Clac. Bon voyage."],
+      "towards": { "arret-factice": ["Prochain arrêt, l'arrêt d'exemple."] },
+      "terminus": "Terminus. Tout le monde descend.",
+    },
+  ],
+}

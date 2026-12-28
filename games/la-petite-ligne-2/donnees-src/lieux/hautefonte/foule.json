@@ -338,14 +338,25 @@
         "place-se",
         "voyageurs-e",
         "bd-voyageurs",
-        "bd-arret",
-        "arret-tp-o",
-        "arret-tp-e",
-        "arret-gare"
+        "bd-terminus",
+        "terminus-buffet",
+        "lamp-terminus",
+        "lamp-s"
       ],
       "width": 8,
       "capacity": 24,
-      "sides": ["both", "both", "left", "right", "right", "right", "left", "left", "both", "left"],
+      "sides": [
+        "both",
+        "both",
+        "left",
+        "right",
+        "right",
+        "right",
+        "right",
+        "right",
+        "right",
+        "both"
+      ],
       "kinds": ["presse", "voyageur", "livreur"],
       "stops": [
         {
@@ -354,20 +365,13 @@
           "phase": 3,
           "spread": 4,
           "pourquoi": "Les rames de banlieue du quai 9: les voyageurs sortent du hall par vagues, à chaque arrivée."
-        },
-        {
-          "end": "to",
-          "every": 6,
-          "phase": 1,
-          "spread": 1,
-          "pourquoi": "Arrêt « Gare » de la Ceinture et de la Rapide: on y attend chaque passage, chacun à sa place sur le quai; ceux qui descendent du tram vont prendre leur train."
         }
       ],
       "ends": {
         "from": "Le hall (le porche de la gare): on sort du train, ou on va le prendre.",
-        "to": "Quai de l'arrêt « Gare », au pied de la rampe: on y prend le tram, on en descend."
+        "to": "Le bout sud de la Lampisterie: la Cité des cheminots."
       },
-      "pourquoi": "Les correspondances du train au tram (plan.md 5.1): l'allée du porche, la rue des Voyageurs, le boulevard (côté ouest: l'est porte la voie du dépôt), puis le passage piéton de l'arrêt, sur les rails noyés du tram. En allant vers l'arrêt: le trottoir est de la Lampisterie, le sud de la rue des Voyageurs, on traverse au carrefour du boulevard pour son trottoir ouest."
+      "pourquoi": "Du train à la ville (plan.md 5.1): l'allée du porche, la rue des Voyageurs, le boulevard, trottoir ouest, et le retour vers la Cité par la rue du Terminus. Le passage piéton de l'arrêt n'est plus un flux: la rame à quai le barre huit minutes sur douze, et personne ne la traverse."
     },
     "horloge-boulevard": {
       "zone": "bureaux",
@@ -495,30 +499,20 @@
         "comp-terminus",
         "lamp-terminus",
         "terminus-buffet",
-        "bd-terminus",
-        "bd-voyageurs",
-        "bd-arret",
-        "arret-tp-o",
-        "arret-tp-e",
-        "arret-gare"
+        "buffet-s",
+        "voyageurs-e",
+        "horloge-e",
+        "hotel",
+        "porte-hotel-voyageurs-o"
       ],
       "width": 8,
       "capacity": 12,
       "sides": "left",
-      "stops": [
-        {
-          "end": "to",
-          "every": 6,
-          "phase": 1,
-          "spread": 1,
-          "pourquoi": "Arrêt « Gare »: les gens de la ville basse prennent le tram, ou en descendent pour rentrer."
-        }
-      ],
       "ends": {
         "from": "Palissade à l'ouest de la rue du Terminus: la ville basse.",
-        "to": "Quai de l'arrêt « Gare »."
+        "to": "La porte de l'hôtel des Voyageurs: on y travaille, on y loge."
       },
-      "pourquoi": "La rue du Terminus, la traverse de la ville basse, puis le boulevard jusqu'à l'arrêt: trottoir nord de la rue, ouest du boulevard, et le passage piéton de l'arrêt (on ne traverse la Ceinture que là)."
+      "pourquoi": "La rue du Terminus, la traverse de la ville basse, la rue du Buffet et celle de l'Horloge jusqu'à l'hôtel."
     },
     "cite-gare": {
       "zone": "gare",
@@ -552,6 +546,28 @@
         "to": "Le hall: on va prendre son train."
       },
       "pourquoi": "Les cheminots logés à la Cité remontent la Lampisterie jusqu'à la gare le matin et en redescendent le soir: la rue témoin vit dans les deux sens."
+    },
+    "depot-arret": {
+      "zone": "gare",
+      "nodes": ["depot-halle-2", "bd-e-396", "depot-trams", "arret-s"],
+      "width": 3.8,
+      "capacity": 9,
+      "sides": ["left", "left", "right"],
+      "kinds": ["presse", "voyageur", "livreur"],
+      "stops": [
+        {
+          "end": "to",
+          "every": 6,
+          "phase": 1,
+          "spread": 1,
+          "pourquoi": "Arrêt « Gare »: on attend chaque passage, chacun à sa place au bout sud du quai; ceux qui descendent du tram rentrent par le trottoir du dépôt."
+        }
+      ],
+      "ends": {
+        "from": "La porte de la deuxième halle: les équipes du dépôt et leurs visiteurs.",
+        "to": "Le bout sud du quai de l'arrêt « Gare »: on y attend la porte avant, on en descend."
+      },
+      "pourquoi": "Les voyageurs du tram, tous du côté du quai: le trottoir du dépôt jusqu'à l'arrêt, sans couper la voie de la Ceinture. Depuis l'ouest, le plan n'a pas encore de chemin vers le passage du dépôt."
     }
   }
 }

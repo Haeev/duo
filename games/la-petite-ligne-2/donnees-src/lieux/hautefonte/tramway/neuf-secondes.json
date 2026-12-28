@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "kind": "rendez-vous",
+  "id": "neuf-secondes",
+  "pourquoi": "Le premier rendez-vous, donné par Jo: il tient dans le quartier de la Gare (celui d'Isma demande les Bains, aux Quais) et apprend à monter en rame, à lire l'horaire et à se dire chacun sa moitié.",
+  "title": "Neuf secondes",
+  "when": [
+    {
+      "type": "remembered",
+      "key": "rendez-vous.neuf-secondes.ouvert",
+      "equals": true
+    }
+  ],
+  "spots": [
+    {
+      "type": "aboard",
+      "name": "à bord de la Ceinture",
+      "line": "ceinture",
+      "departure": 1008
+    },
+    {
+      "type": "point",
+      "name": "au pied de la tour de l'Horloge",
+      "point": "horloge-tour",
+      "radius": 4
+    }
+  ],
+  "at": 1008,
+  "tolerance": 1,
+  "halves": [
+    {
+      "title": "Neuf secondes: la moitié des lieux",
+      "lines": [
+        "Il faut deux témoins au même instant. Toi, tu n'as que les lieux.",
+        "L'un est à bord de la Ceinture quand elle quitte l'arrêt « Gare ».",
+        "L'autre est au pied de la tour de l'Horloge, l'œil sur le cadran.",
+        "L'heure ? Pas sur ce billet. Demande à ta moitié. Et répartissez-vous les places."
+      ]
+    },
+    {
+      "title": "Neuf secondes: la moitié de l'heure",
+      "lines": [
+        "Il faut deux témoins au même instant. Toi, tu n'as que l'heure, et encore.",
+        "Le bon départ est le dernier avant dix-sept heures. Pas celui d'avant: le dernier.",
+        "Les minutes manquent exprès: l'horaire du tram les connaît.",
+        "À une minute près. Les lieux ? Pas sur ce billet: demande à ta moitié."
+      ]
+    }
+  ],
+  "met": "Neuf secondes. Pas dix. Isma avait raison, et c'est bien ça le plus grave.",
+  "missed": "Manqué. Demain, même heure: rien n'est perdu, surtout pas les neuf secondes.",
+  "effects": [
+    {
+      "type": "change_bond",
+      "villager": "jo",
+      "points": 20,
+      "to": "duo"
+    },
+    {
+      "type": "give_item",
+      "item": "ticket-de-tramway",
+      "count": 2,
+      "to": "duo"
+    }
+  ]
+}

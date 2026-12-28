@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "kind": "arret",
+  "id": "gare",
+  "pourquoi": "L'arrêt de la gare, au pied de la rampe, en face du dépôt (plan, sections 4.1 et 4.5): la Ceinture longe le quai, la Rapide rebrousse au butoir.",
+  "name": "Gare",
+  "district": "la Gare",
+  "platform": {
+    "point": "arret-gare",
+    "boards": ["arret-horaires", "arret-poteau", "ville-tramways-plan", "ville-avis-rampe"],
+    "shelter": {
+      "object": "ville-abri-arret",
+      "line": "ceinture"
+    },
+    "quays": [
+      {
+        "line": "ceinture",
+        "pourquoi": "Elle descend la rampe, s'arrête au milieu du quai (y 86) et file au sud vers le pont des Tramways. Son flanc gauche est à l'est, contre le quai.",
+        "track": "tram-ceinture",
+        "comesFrom": "start",
+        "leavesTo": "end",
+        "align": {
+          "point": "arret-gare",
+          "vehicle": 0,
+          "shift": 3.3
+        },
+        "approach": 20,
+        "exit": 100,
+        "doors": "left",
+        "depot": {
+          "track": "tram-depot",
+          "run": 32
+        }
+      },
+      {
+        "line": "rapide",
+        "pourquoi": "Elle descend la rampe sur la voie ouest et s'arrête à 50 cm du butoir (y 82,6); on y monte par la porte avant, du terre-plein (à l'ouest: son flanc droit), sans traverser la Ceinture.",
+        "track": "tram-rapide",
+        "comesFrom": "start",
+        "leavesTo": "start",
+        "align": {
+          "point": "arret-gare",
+          "vehicle": 0,
+          "shift": -3.8
+        },
+        "approach": 20,
+        "exit": 20,
+        "doors": "right",
+        "depot": null
+      }
+    ]
+  },
+  "closed": null,
+  "works": {
+    "pourquoi": "Le fil descend sous l'arche de la rampe et remonte à 4,60 m dans la rue. Il tient par des consoles scellées dans les façades de l'est (l'atelier, le dépôt, l'immeuble du 4): aucun poteau sur le trottoir. Une barre rigide porte celui de la Rapide jusqu'au butoir.",
+    "wires": [
+      [
+        [206, 77, 3.7],
+        [206, 83, 4.6],
+        [206, 167.5, 4.6]
+      ],
+      [
+        [206, 101.75, 4.6],
+        [206.24, 103.3, 4.6],
+        [206.95, 104.69, 4.6],
+        [208.06, 105.8, 4.6],
+        [209.45, 106.51, 4.3],
+        [211, 106.75, 4.3],
+        [212, 106.75, 4.3]
+      ],
+      [
+        [202, 77, 3.7],
+        [202, 82.6, 3.7]
+      ]
+    ],
+    "brackets": [
+      [
+        [212, 83, 5.3],
+        [206, 83, 4.6]
+      ],
+      [
+        [212, 96, 5.3],
+        [206, 96, 4.6]
+      ],
+      [
+        [212, 109.5, 5.3],
+        [206, 109.5, 4.6]
+      ],
+      [
+        [212, 121.5, 5.3],
+        [206, 121.5, 4.6]
+      ],
+      [
+        [212, 132, 5.3],
+        [206, 132, 4.6]
+      ],
+      [
+        [208, 148, 5.0],
+        [206, 148, 4.6]
+      ],
+      [
+        [208, 160, 5.0],
+        [206, 160, 4.6]
+      ]
+    ],
+    "portals": [
+      {
+        "model": "tram-portal",
+        "x": 206,
+        "y": 77,
+        "rotation": 0
+      },
+      {
+        "model": "tram-portal",
+        "x": 202,
+        "y": 77,
+        "rotation": 0
+      },
+      {
+        "model": "tram-depot-door",
+        "x": 212,
+        "y": 106.75,
+        "rotation": 3
+      }
+    ]
+  }
+}

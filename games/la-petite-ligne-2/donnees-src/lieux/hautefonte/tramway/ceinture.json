@@ -1,0 +1,198 @@
+{
+  "schema": 1,
+  "kind": "ligne-de-tram",
+  "id": "ceinture",
+  "pourquoi": "Le tour de la ville, à sens unique (03, section 3): dix minutes par quartier, une rame toutes les douze minutes de 6 h à 22 h, puis la dernière à 23 h. Quatre rames tournent; la nuit elles dorment au dépôt, en face de l'arrêt.",
+  "name": "la Ceinture",
+  "letter": "A",
+  "color": "#2F6B4F",
+  "services": [
+    {
+      "id": "tour",
+      "calls": [
+        {
+          "stop": "gare",
+          "leg": null
+        },
+        {
+          "stop": "port",
+          "leg": {
+            "minutes": 10,
+            "scenery": ["boulevard", "pont", "quai"],
+            "riders": [
+              "On dit que des chaussures gauches disparaissent sur les Quais. Les droites sont vexées.",
+              "Le canal fume ce matin. Ou alors c'est le marinier.",
+              "La tour est si haute qu'on peut être en retard de très loin."
+            ]
+          }
+        },
+        {
+          "stop": "arcades",
+          "leg": {
+            "minutes": 10,
+            "scenery": ["quai", "viaduc", "rue"],
+            "riders": [
+              "L'inspectrice cherche une statue qui change de pose. Moi, je change de siège.",
+              "Aux Arcades, même la pluie a l'air d'être en vitrine.",
+              "Il paraît qu'un perroquet a demandé une fromagère en mariage. Elle réfléchit."
+            ]
+          }
+        },
+        {
+          "stop": "hauteurs",
+          "leg": {
+            "minutes": 10,
+            "scenery": ["rue", "tunnel", "jardins"],
+            "riders": [
+              "Il fait frais là-haut. Les gens des Hauteurs disent que c'est de l'air de qualité.",
+              "Ce fameux perroquet ? Il paraît qu'il a une opinion sur tout le monde.",
+              "La tour hertzienne clignote. Elle aussi attend une réponse."
+            ]
+          }
+        },
+        {
+          "stop": "gare",
+          "leg": {
+            "minutes": 10,
+            "scenery": ["tour", "tunnel", "boulevard"],
+            "riders": [
+              "À toute heure, la Gare sent le café et le départ.",
+              "Chaussures gauches, statue, perroquet: l'inspectrice a une semaine chargée.",
+              "Le temps se couvre. La ville, elle, garde son chapeau."
+            ]
+          }
+        }
+      ],
+      "from": 360,
+      "to": 1320,
+      "every": 12,
+      "extra": [1380],
+      "cancelled": [
+        {
+          "at": 1272,
+          "note": "La Ceinture de 21 h 12 est supprimée jusqu'à nouvel ordre (le pont tournant s'ouvre à 21 h 20 pour la péniche de nuit)."
+        }
+      ]
+    }
+  ],
+  "dwell": 1,
+  "layover": 8,
+  "lead": 2,
+  "rest": 3,
+  "speed": {
+    "cruise": 7,
+    "accel": 0.9,
+    "depot": 3
+  },
+  "consist": [
+    {
+      "model": "tram-city-motor",
+      "front": 3.3,
+      "back": 3.3,
+      "doors": [1.9, -1.9]
+    },
+    {
+      "model": "tram-city-trailer",
+      "front": 3.3,
+      "back": 3.3,
+      "doors": [1.9, -1.9]
+    }
+  ],
+  "numbered": {
+    "cycle": 4,
+    "rank": 2
+  },
+  "fare": {
+    "cents": 50,
+    "ticket": "ticket-de-tramway",
+    "free": [
+      {
+        "type": "remembered",
+        "key": "hautefonte.acte1.visas-complets",
+        "equals": "fait"
+      }
+    ]
+  },
+  "open": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.kiosque",
+      "equals": "fait"
+    }
+  ],
+  "closed": "Un tour de ville sans plan ? Demande d'abord ton chemin au kiosque de la place.",
+  "crew": [
+    {
+      "from": 0,
+      "to": 900,
+      "name": "La conductrice du matin",
+      "villager": null,
+      "punch": [
+        "Ticket. Clac. Suivant.",
+        "Un trou, pas deux. Le règlement est formel.",
+        "Poinçonné. Avancez vers le fond, il est derrière vous."
+      ],
+      "towards": {
+        "port": [
+          "Départ. Tenez la barre. La barre ne vous tiendra pas.",
+          "Port en vue. Le canal est mouillé. Je n'ai rien d'autre à signaler.",
+          "Une mouette sur la voie. Elle a priorité. Elle le sait."
+        ],
+        "arcades": [
+          "Virage à droite. Il était là hier. Il est encore là.",
+          "Arcades. Commerces. Gardez vos sous, les portes restent fermées.",
+          "Il pleut ou il a plu. La voie glisse dans les deux cas."
+        ],
+        "hauteurs": [
+          "Côte. Puissance maximale. Ne vous attendez pas à un miracle.",
+          "Hauteurs. Vue dégagée. Je regarde les rails.",
+          "Les glycines empiètent sur le gabarit. J'ai écrit trois fois."
+        ],
+        "gare": [
+          "Descente. Frein vérifié. Une fois. Ça suffit.",
+          "Gare. Douze horloges. Choisissez-en une et tenez-vous-y.",
+          "Arrivée prévue. Arrivée effective. Aucun commentaire."
+        ]
+      },
+      "terminus": "Gare. Terminus. Descendez dans l'ordre où vous êtes montés."
+    },
+    {
+      "from": 900,
+      "to": 1440,
+      "name": "Jo",
+      "villager": "jo",
+      "punch": [
+        "Clac. Voilà un ticket qui a voyagé avant toi.",
+        "Un trou en forme de demi-lune. Gisèle trouve que ça te va bien.",
+        "Poinçonné. Ne le perds pas: un ticket troué n'a plus rien à perdre, toi si."
+      ],
+      "towards": {
+        "port": [
+          "Ding ! Direction le Port. On regarde, on ne descend pas: Gisèle est en tour d'essai.",
+          "À gauche, la tour de l'Horloge. Elle est à l'heure. Elle fait ça pour me vexer.",
+          "Voilà le pont tournant. Il s'ouvre le soir pour une péniche. Elle ne dit jamais merci."
+        ],
+        "arcades": [
+          "Ding ! On longe l'eau. Penchez-vous pour voir, pas pour tomber.",
+          "Les Arcades arrivent: tout y brille, surtout ce qu'on ne peut pas payer.",
+          "Gisèle ralentit toute seule devant les vitrines. Je l'ai prise sur le fait."
+        ],
+        "hauteurs": [
+          "Ding ! Ça monte. Gisèle souffle, c'est son âge. Soyez polis, ne dites rien.",
+          "Les glycines des Hauteurs. Quand la fenêtre est ouverte, on les a gratuitement.",
+          "Là-haut, la radio. Si je parle trop bas, ils me prendront peut-être à l'antenne."
+        ],
+        "gare": [
+          "Ding ! On redescend. Gisèle adore: c'est la seule fois où elle arrive en avance.",
+          "La Gare approche. Vos valises aussi, si vous les avez oubliées à la consigne.",
+          "Tour d'essai terminé. Elle a tenu. Je lui dirai bravo quand elle n'écoutera pas."
+        ]
+      },
+      "terminus": "Gare. Tout le monde descend. Les valises aussi, c'est mieux.",
+      "weekday": {
+        "day": "thursday",
+        "line": "Le 7 est en retard, conformément à ce qu'Isma avait prévu."
+      }
+    }
+  ]
+}
