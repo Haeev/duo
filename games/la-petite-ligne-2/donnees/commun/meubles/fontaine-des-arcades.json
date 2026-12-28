@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "fontaine-des-arcades",
+  "name": "Fontaine des Arcades",
+  "model": "arcade-fountain",
+  "size": {
+    "w": 6,
+    "h": 6
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Le centre de la place des Arcades: on s'y donne rendez-vous, on s'assoit sur sa margelle.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}
