@@ -8,7 +8,7 @@ import { durationRange, fr, t } from '../textes';
 import { ActionList, Chip, Dialog, Icon, PlayerCard, Sky, useCountdown } from '../ui/components';
 import { useEscape, useInitialFocus } from '../ui/keyboard';
 import { FullHistoryDialog, HistoryBlock } from './history-block';
-import { CopiesDialog, NewGameDialog, SaveBlock, saveReason } from './save-block';
+import { CopiesDialog, NewGameDialog, OlderGameDialog, SaveBlock, saveReason } from './save-block';
 import { UpdateBanner, gateFor, gateReason } from '../ui/update-banner';
 
 function versionGapText(gap: NonNullable<SalonView['versionGap']>, peer: string): string {
@@ -121,7 +121,7 @@ export function Salon({
   const host = salon.role === 'host';
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
-  const [saveDialog, setSaveDialog] = useState<'new' | 'copies' | null>(null);
+  const [saveDialog, setSaveDialog] = useState<'new' | 'copies' | 'older' | null>(null);
   const seconds = useCountdown(salon.countdownEndsAt);
   const gap = salon.versionGap;
   const reason = gateReason(gateFor(salon.game, state.updateCheck)) ?? saveReason(salon);
@@ -255,6 +255,9 @@ export function Salon({
               onOpenCopies={() => {
                 setSaveDialog('copies');
               }}
+              onAskOlder={() => {
+                setSaveDialog('older');
+              }}
             />
           </div>
           <NewsBlock
@@ -297,6 +300,15 @@ export function Salon({
       {saveDialog === 'new' && salon.save !== null && seconds === null && (
         <NewGameDialog
           label={salon.save.label}
+          onClose={() => {
+            setSaveDialog(null);
+          }}
+        />
+      )}
+      {saveDialog === 'older' && salon.saveNote?.kind === 'unreceived' && seconds === null && (
+        <OlderGameDialog
+          label={salon.saveNote.label}
+          peerName={peerName}
           onClose={() => {
             setSaveDialog(null);
           }}

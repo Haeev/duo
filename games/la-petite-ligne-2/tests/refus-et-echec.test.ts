@@ -48,10 +48,13 @@ describe('sauvegarde refusée (C17)', () => {
     const duo = await startLocalDuo<GameAction>({ manifest, seed: 5, store });
     try {
       const refuse = vi.spyOn(hostOf(duo).saves, 'refuse');
+      const provide = vi.spyOn(hostOf(duo).saves, 'provide');
       const host = createSession({ duo: duo.hostGame, content });
       expect(refuse).toHaveBeenCalledWith(expect.stringContaining('abîmée'));
       expect(refuse).toHaveReturnedWith(true);
       expect(host.blocked()).toBe(true);
+      // Sans fournisseur, ni la sauvegarde périodique, ni celle de pause ou de sortie ne partent.
+      expect(provide).not.toHaveBeenCalled();
       expect(await host.saveNow()).toBe('refused');
       host.dispose();
     } finally {
@@ -78,6 +81,36 @@ describe('sauvegarde refusée (C17)', () => {
   });
 });
 
+describe('Duo 0.4, séance non enregistrée (HR09)', () => {
+  it('le dit aux deux joueurs, jusqu’à un clic, et le redit à chaque pause', async () => {
+    const duo = await startLocalDuo<GameAction>({
+      manifest,
+      seed: 5,
+      store: await damagedStore(),
+    });
+    try {
+      const host = createSession({ duo: facingOldDuo(hostOf(duo)), content });
+      const guest = createSession({ duo: duo.guestGame, content });
+      const seen: [string[], string[]] = [[], []];
+      host.onAlert((alert) => seen[0].push(`${alert.kind}: ${alert.text}`));
+      guest.onAlert((alert) => seen[1].push(`${alert.kind}: ${alert.text}`));
+      await duo.start();
+      await vi.waitFor(() => {
+        expect(seen.map((alerts) => alerts.length)).toEqual([1, 1]);
+      });
+      for (const [alert] of seen) expect(alert).toMatch(/^save: .*ne s’enregistre pas/);
+      duo.host.pause();
+      await vi.waitFor(() => {
+        expect(seen.map((alerts) => alerts.length)).toEqual([2, 2]);
+      });
+      host.dispose();
+      guest.dispose();
+    } finally {
+      duo.dispose();
+    }
+  });
+});
+
 describe('écriture en échec (C18)', () => {
   async function alertsWith(old: boolean): Promise<SessionAlert[]> {
     const store = createMemoryStore();
@@ -100,6 +133,30 @@ describe('écriture en échec (C18)', () => {
     expect(await alertsWith(true)).toEqual([
       { kind: 'save', text: expect.stringContaining('n’a pas pu être écrite') as unknown },
     ]);
+  });
+
+  it('Duo 0.4: un nouvel échec après une écriture réussie est redit (HR22)', async () => {
+    const store = createMemoryStore();
+    const write = store.write.bind(store);
+    let broken = true;
+    store.write = (...args) =>
+      broken ? Promise.reject(new Error('disque plein')) : write(...args);
+    const duo = await startLocalDuo<GameAction>({ manifest, seed: 5, store });
+    try {
+      const alerts: SessionAlert[] = [];
+      const host = createSession({ duo: facingOldDuo(hostOf(duo)), content });
+      host.onAlert((alert) => alerts.push(alert));
+      expect(await host.saveNow()).toBe('write-error');
+      broken = false;
+      expect(await host.saveNow()).toBe('ok');
+      expect(alerts).toHaveLength(1);
+      broken = true;
+      expect(await host.saveNow()).toBe('write-error');
+      expect(alerts).toHaveLength(2);
+      host.dispose();
+    } finally {
+      duo.dispose();
+    }
   });
 
   it('Duo 1.3: Duo le dit, le jeu ne le répète pas', async () => {

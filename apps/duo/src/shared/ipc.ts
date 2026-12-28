@@ -17,6 +17,10 @@ export interface IntentArgs {
   'salon:restore-save': { id: string };
   /** Ouvre ou ferme la fenêtre de tout l'historique du jeu. */
   'salon:history': { open: boolean };
+  /** Recommence l'échange des sauvegardes avec l'autre ordinateur. */
+  'salon:retry-saves': null;
+  /** Lancer sans la partie plus avancée de l'autre ordinateur, en connaissance de cause. */
+  'salon:accept-older': null;
   'salon:join': null;
   'salon:leave': null;
   'salon:ready': { ready: boolean };
@@ -54,6 +58,8 @@ export const INTENT_CHANNELS = [
   'salon:save-choice',
   'salon:restore-save',
   'salon:history',
+  'salon:retry-saves',
+  'salon:accept-older',
   'salon:join',
   'salon:leave',
   'salon:ready',

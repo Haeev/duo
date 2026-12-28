@@ -3,6 +3,7 @@
 // dépend que de cette interface; `LocalLiaison` en est une implémentation
 // provisoire pour deux instances (sur la même machine, ou à une adresse donnée).
 import type { Profile } from '../../shared/state';
+import type { HistoryMessage } from '../data/history-wire';
 import type { SaveMessage } from '../data/save-wire';
 import type { EndSummary, HostSession, SalonGame } from './session-machine';
 
@@ -45,6 +46,9 @@ export interface LinkQualityView {
   readonly clockOffsetMs: number;
 }
 
+/** Ce que les deux machines s'échangent pour garder les mêmes données (ADR 0030). */
+export type DuoDataMessage = SaveMessage | HistoryMessage;
+
 export type LiaisonEvent =
   /** Présence: `null` quand l'autre n'est pas visible. */
   | { readonly type: 'peer'; readonly peer: PeerInfo | null }
@@ -56,8 +60,8 @@ export type LiaisonEvent =
   | { readonly type: 'game'; readonly message: GameRelayMessage }
   /** Liaison établie ou rétablie avec l'autre Duo: les sauvegardes se comparent (ADR 0030). */
   | { readonly type: 'connected' }
-  /** Sauvegardes: message de l'autre machine. */
-  | { readonly type: 'save'; readonly message: SaveMessage }
+  /** Sauvegardes et historique: message de l'autre machine. */
+  | { readonly type: 'save'; readonly message: DuoDataMessage }
   /** Mesure du lien, chaque seconde tant que l'autre est là, et à chaque perte ou retour. */
   | { readonly type: 'quality'; readonly quality: LinkQualityView };
 
@@ -100,8 +104,8 @@ export interface Liaison {
   /** Relaie un message du jeu vers l'instance de l'autre machine. */
   sendGame(message: GameRelayMessage): void;
 
-  /** Message des sauvegardes vers l'autre machine; `false` sans liaison. */
-  sendSave(message: SaveMessage): boolean;
+  /** Message des sauvegardes ou de l'historique vers l'autre machine; `false` sans liaison. */
+  sendSave(message: DuoDataMessage): boolean;
 
   subscribe(listener: (event: LiaisonEvent) => void): () => void;
 }

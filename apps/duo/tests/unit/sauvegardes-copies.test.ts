@@ -57,7 +57,9 @@ describe('règle d’accord entre deux têtes', () => {
         let current = start;
         for (let step = 0; step < steps; step += 1) {
           const rest = contentOf(head(`${String(round)}-${mark}-${String(step)}`, 1));
-          current = nextHead(current, rest, { replaces: random(4) === 0 });
+          current = nextHead(current, rest, {
+            reason: random(4) === 0 ? 'replaced' : 'previous',
+          });
         }
         return current;
       };
@@ -144,6 +146,7 @@ async function two(
         saves,
         selfId: index === 0 ? A : B,
         games: () => [GAME_ID],
+        maxBytes: () => 33_554_432,
         send: wire.from(index),
         frozen: () => false,
         onChange: () => Promise.resolve(),

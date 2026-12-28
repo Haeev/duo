@@ -182,6 +182,23 @@ describe('sauvegarde que le jeu ne peut pas reprendre (C17)', () => {
     });
     const old = await open(init('host', { bridge: '1.2' }));
     expect(asHost(old.duo).saves.refuse('Format inconnu.')).toBe(false);
+  });
+
+  it('HR07: un contenu qui n’est pas du JSON est refusé, pas pris pour une partie neuve', async () => {
+    const save = {
+      slot: 1,
+      label: 'Jour 3',
+      dataSchema: 1,
+      gameVersion: '1.0.0',
+      data: new Uint8Array(new TextEncoder().encode('{"tronq')).buffer,
+    };
+    const recent = await open(init('host', { save, storage: {} }));
+    await settle();
+    expect(recent.last('saveRefused')?.message).toContain('abîmée');
+    expect(asHost(recent.duo).saves.loaded).toBeNull();
+    const old = await open(init('host', { bridge: '1.2', save }));
+    await settle();
+    expect(old.last('saveRefused')).toBeUndefined();
     await settle();
     expect(old.received.some((m) => m.type === 'saveRefused')).toBe(false);
   });

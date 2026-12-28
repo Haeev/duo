@@ -15,7 +15,7 @@ function Total({ total, session }: { total: ScoreView; session: boolean }): JSX.
   const texts = t.score;
   return (
     <div class="score" data-testid="salon-score">
-      <h2 class="surtitre">{texts.titre}</h2>
+      <h2 class="surtitre">{texts.titre(session)}</h2>
       <p>
         <span class="libelle">{texts.parties(total.sessions, session)}</span>
         {total.sessions > 0 && (
@@ -27,9 +27,6 @@ function Total({ total, session }: { total: ScoreView; session: boolean }): JSX.
           {texts.affrontement(total.versus.won, total.versus.lost, total.versus.draw)}
         </p>
       )}
-      {total.progress !== null && (
-        <p class="petit texte-second">{t.salon.historique.avancement(percent(total.progress))}</p>
-      )}
       {total.stats.length > 0 && (
         <dl class="historique-stats">
           {total.stats.map((stat) => (
@@ -40,8 +37,10 @@ function Total({ total, session }: { total: ScoreView; session: boolean }): JSX.
           ))}
         </dl>
       )}
-      {total.interrupted > 0 && (
-        <p class="petit texte-second">{texts.interrompues(total.interrupted, session)}</p>
+      {total.ignored > 0 && (
+        <p class="petit texte-second" data-testid="score-non-comptees">
+          {texts.nonComptees(total.ignored, session, total.minMinutes)}
+        </p>
       )}
     </div>
   );
@@ -78,7 +77,7 @@ export function HistoryBlock({ salon }: { salon: SalonView }): JSX.Element {
   const session = salon.game.play === 'session';
   const texts = t.salon.historique;
   const { total, history } = salon;
-  const count = total === null ? 0 : total.sessions + total.interrupted;
+  const count = total === null ? 0 : total.sessions + total.ignored;
   return (
     <>
       {total !== null && (

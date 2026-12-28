@@ -102,7 +102,11 @@ test('C16 et C19: copie chez l’autre, score cumulé et historique complet', as
   const page = await open('salon-hote', { width: 1536, height: 1300 });
   await expect(page.getByTestId('sauvegarde-copie')).toContainText('aussi chez Sacha');
   await expect(page.getByTestId('salon-score')).toContainText('12 séances');
-  await expect(page.getByTestId('salon-score')).toContainText('non comptée');
+  await expect(page.getByTestId('salon-score')).toContainText(
+    '1 séance de moins de 5 min, non comptée',
+  );
+  await expect(page.getByTestId('salon-score')).not.toContainText('Avancement');
+  await expect(page.getByTestId('sauvegarde-avancement')).toContainText('35');
   await fits(page);
   await shot(page, '01-salon-copie-et-score');
   await page.close();
@@ -116,14 +120,14 @@ test('C16 et C19: copie chez l’autre, score cumulé et historique complet', as
   await full.close();
 });
 
-test('divergence: dite, et l’autre version se reprend', async () => {
+test('divergence: dite, et l’autre copie se reprend', async () => {
   const page = await open('salon-divergence', { width: 1536, height: 864 });
   await expect(page.getByTestId('sauvegarde-note')).toContainText('deux parties différentes');
   await shot(page, '04-divergence', true);
   await page.getByTestId('sauvegarde-copies').click();
   await expect(page.getByTestId('copie-ligne')).toHaveCount(4);
   await fits(page);
-  await shot(page, '05-reprendre-une-autre-version');
+  await shot(page, '05-reprendre-une-autre-copie');
   await page.getByTestId('copie-reprendre').first().click();
   await expect(page.getByTestId('copies-liste')).toHaveCount(0);
   await page.close();
@@ -139,6 +143,44 @@ test('comparaison en cours: le départ attend', async () => {
   await expect(old.getByTestId('salon-pret')).toBeEnabled();
   await shot(old, '06-autre-duo-plus-ancien');
   await old.close();
+  const guest = await open('salon-duo-ancien-invite');
+  await expect(guest.getByTestId('sauvegarde-copie')).toContainText('que sur son ordinateur');
+  await shot(guest, '14-hote-duo-plus-ancien-vu-de-l-invite');
+  await guest.close();
+});
+
+test('HR01: partie plus avancée pas reçue: dite aux deux, réessayer, ou confirmer', async () => {
+  const page = await open('salon-partie-pas-recue', { width: 1280, height: 900 });
+  await expect(page.getByTestId('sauvegarde-note')).toContainText('sur l’ordinateur de Sacha');
+  await expect(page.getByTestId('sauvegarde-copie')).toHaveCount(0);
+  await expect(page.getByTestId('salon-pret')).toBeDisabled();
+  await fits(page);
+  await shot(page, '15-partie-pas-recue');
+  await page.getByTestId('sauvegarde-reessayer').click();
+  await page.getByTestId('sauvegarde-sans-elle').click();
+  await expect(page.getByTestId('sans-elle-retour')).toBeFocused();
+  await shot(page, '16-jouer-sans-elle');
+  await page.getByTestId('sans-elle-confirmer').click();
+  expect(
+    await page.evaluate(
+      () => (globalThis as { __fauxPontIntentions?: string[] }).__fauxPontIntentions ?? [],
+    ),
+  ).toEqual(expect.arrayContaining(['salon:retry-saves', 'salon:accept-older']));
+  await page.close();
+  const guest = await open('salon-partie-pas-livree', { width: 1280, height: 900 });
+  await expect(guest.getByTestId('sauvegarde-note')).toContainText('est sur cet ordinateur');
+  await expect(guest.getByTestId('sauvegarde-reessayer')).toBeEnabled();
+  await expect(guest.getByTestId('sauvegarde-sans-elle')).toHaveCount(0);
+  await fits(guest);
+  await shot(guest, '17-partie-pas-livree-vue-de-l-invite');
+  await guest.close();
+});
+
+test('HR12: fermeture en cours, dite', async () => {
+  const page = await open('fermeture');
+  await expect(page.getByTestId('ecran-fermeture')).toContainText('enregistre et se ferme');
+  await shot(page, '18-fermeture');
+  await page.close();
 });
 
 test('C18: l’échec se voit en jeu, en pause et à la fin, sans « Progression enregistrée »', async () => {
@@ -163,7 +205,7 @@ test('C18: l’échec se voit en jeu, en pause et à la fin, sans « Progression
   await end.close();
 });
 
-test('sauvegarde refusée par le jeu: retour au salon, rien d’effacé', async () => {
+test('message d’une sauvegarde refusée par le jeu', async () => {
   const page = await open('sauvegarde-refusee');
   await expect(page.getByTestId('sauvegarde-refusee-compris')).toBeFocused();
   await expect(page.getByText('Rien n’a été effacé')).toBeVisible();

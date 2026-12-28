@@ -18,11 +18,12 @@ import {
   type NetworkDriver,
   type PartnerState,
 } from '@duo/liaison';
-import { SaveMessageSchema, type SaveMessage } from '../data/save-wire';
+import { DuoDataMessageSchema } from '../data/duo-data-wire';
 import { ProfileSchema } from '../data/store';
 import type { Journal, LogLevel } from '../journal';
 import type { Profile } from '../../shared/state';
 import type {
+  DuoDataMessage,
   GameRelayMessage,
   Liaison,
   LiaisonEvent,
@@ -316,7 +317,7 @@ export class NetworkLiaison implements Liaison {
     }
   }
 
-  sendSave(message: SaveMessage): boolean {
+  sendSave(message: DuoDataMessage): boolean {
     if (this.link?.sendApp('save', { save: message }) !== true) return false;
     this.counters.appSent += 1;
     return true;
@@ -511,7 +512,7 @@ export class NetworkLiaison implements Liaison {
       return;
     }
     if (type === 'save') {
-      const parsed = v.safeParse(SaveMessageSchema, body.save);
+      const parsed = v.safeParse(DuoDataMessageSchema, body.save);
       if (!parsed.success) {
         this.options.journal.write('warn', 'reseau', 'sauvegarde-invalide');
         return;

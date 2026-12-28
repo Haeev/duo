@@ -345,7 +345,12 @@ async function start(): Promise<void> {
   const platform: Platform = new Platform({
     journal,
     store,
-    saves: new LocalSaves(userData),
+    saves: new LocalSaves(userData, (event, gameId, error) => {
+      journal.write('warn', 'saves', event, {
+        game: gameId,
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }),
     history: new LocalHistory(userData),
     gameStorage: new GameStorageFiles(userData, (gameId, error) => {
       journal.write('error', 'platform', 'game-storage-write-failed', {
@@ -392,7 +397,12 @@ async function start(): Promise<void> {
     requestQuit: () => {
       app.quit();
     },
+    // Version de test: les séances y durent quelques secondes.
+    ...(DUO_TEST && process.env.DUO_TEST_SCORE_MIN_MS !== undefined
+      ? { scoreRules: { minSessionMs: Number(process.env.DUO_TEST_SCORE_MIN_MS) } }
+      : {}),
   });
+  await platform.recoverInterrupted();
   await platform.refreshSaveSummaries();
 
   let appWindow: AppWindow | null = null;
@@ -423,7 +433,7 @@ async function start(): Promise<void> {
       devTools,
       isMac,
       onClose: (event) => {
-        if (platform.interceptClose()) event.preventDefault();
+        if (platform.interceptClose('window')) event.preventDefault();
       },
       onClosed: () => {
         gameHost.destroy();
@@ -482,7 +492,7 @@ async function start(): Promise<void> {
     if (shutdownDone) return;
     event.preventDefault();
     // ⌘Q pendant une partie: même confirmation que la fermeture de la fenêtre (M-15).
-    if (platform.interceptClose()) return;
+    if (platform.interceptClose('quit')) return;
     updater?.stop();
     versionChecker?.stop();
     void platform.shutdown().finally(() => {

@@ -74,6 +74,8 @@ export interface GameHostEvents {
   saveFailed(moment: SaveMoment, status: 'too-large' | 'write-error'): void;
   /** Le jeu ne peut pas reprendre la sauvegarde de `init` (pont 1.3). */
   saveRefused(message: string): void;
+  /** Un jeu d'avant le pont 1.3 a commencé une partie neuve faute de lire la sauvegarde. */
+  saveIgnored(): void;
   /** Réglages que le jeu garde sur cette machine (pont 1.3). */
   storageWrite(entries: StorageEntries): void;
   matchEnd(message: MatchEndMessage): void;
@@ -93,6 +95,18 @@ export interface GameHostDeps {
   readonly notebook?: NotebookStore;
   /** Versions et système joints à chaque note du carnet. */
   readonly notebookDetails?: () => Readonly<Record<string, unknown>>;
+}
+
+/**
+ * Un jeu d'avant le pont 1.3 (La Petite Ligne 0.24, Deux tabliers) ne sait dire qu'au journal
+ * qu'il n'a pas repris la sauvegarde: « sauvegarde non reprise, partie neuve », « sauvegarde
+ * illisible: nouvelle partie ».
+ */
+const IGNORED_SAVE_LOG = /^sauvegarde (non reprise|illisible)\b/;
+
+/** Vrai si ce message du journal d'un jeu dit que la sauvegarde reçue n'a pas été reprise. */
+export function saysSaveIgnored(message: string): boolean {
+  return IGNORED_SAVE_LOG.test(message);
 }
 
 const STOP_SAVE_GRACE_MS = 2000;
@@ -441,6 +455,8 @@ export class GameHost {
           game: gameId,
           message: message.message,
         });
+        if ((this.init?.save ?? null) !== null && saysSaveIgnored(message.message))
+          events.saveIgnored();
         return;
       case 'net':
         events.net(message.channel, message.mode, message.data);

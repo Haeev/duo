@@ -68,21 +68,30 @@ async function head(duo: DuoInstance): Promise<{ label: string; sha256: string }
   return JSON.parse(text) as { label: string; sha256: string };
 }
 
-test('la même partie des deux côtés, quel que soit celui qui héberge', async () => {
-  test.setTimeout(180_000);
-  await mkdir(OUT, { recursive: true });
+async function both(gameQuery?: string): Promise<[DuoInstance, DuoInstance]> {
   const dirs = [await tempDataDir('Camille'), await tempDataDir('Sacha')] as const;
   await seedProfile(dirs[0], 'Camille', 'orb');
   await seedProfile(dirs[1], 'Sacha', 'crescent');
-  const shared = { gamesDir: FIXTURE_GAMES };
-  const [camille, sacha] = await Promise.all([
+  const shared = {
+    gamesDir: FIXTURE_GAMES,
+    env: { DUO_TEST_SCORE_MIN_MS: '0' },
+    ...(gameQuery === undefined ? {} : { gameQuery }),
+  };
+  const pair = await Promise.all([
     launchDuo({ dataDir: dirs[0], port: 41510, peerPort: 41515, ...shared }),
     launchDuo({ dataDir: dirs[1], port: 41515, peerPort: 41510, ...shared }),
   ]);
+  await expect(pair[0].platform.getByTestId('presence-barre')).toContainText('Sacha est là', {
+    timeout: 15_000,
+  });
+  return pair;
+}
+
+test('la même partie des deux côtés, quel que soit celui qui héberge', async () => {
+  test.setTimeout(180_000);
+  await mkdir(OUT, { recursive: true });
+  const [camille, sacha] = await both();
   try {
-    await expect(camille.platform.getByTestId('presence-barre')).toContainText('Sacha est là', {
-      timeout: 15_000,
-    });
     await openSalon(camille, sacha);
     await start(camille, sacha);
     await press(camille, 3);
@@ -140,3 +149,95 @@ test('la même partie des deux côtés, quel que soit celui qui héberge', async
     await Promise.all([closeDuo(sacha), closeDuo(camille)]);
   }
 });
+
+test('HR17: sauvegarde refusée par le jeu: les deux au salon, rien d’écrit, on repart', async () => {
+  test.setTimeout(120_000);
+  const [camille, sacha] = await both('refus=3');
+  try {
+    await openSalon(camille, sacha);
+    await start(camille, sacha);
+    await press(camille, 3);
+    await leave(camille);
+    for (const duo of [camille, sacha]) await duo.platform.getByTestId('fin-retour-salon').click();
+    await expect(camille.platform.getByTestId('sauvegarde-copie')).toHaveAttribute(
+      'data-etat',
+      'up-to-date',
+    );
+    const before = await readFile(path.join(camille.dataDir, SLOT, 'head.json'), 'utf8');
+
+    await sacha.platform.getByTestId('salon-pret').click();
+    await camille.platform.getByTestId('salon-pret').click();
+    await expect(camille.platform.getByText('Essai : cette partie est abîmée.')).toBeVisible({
+      timeout: 15_000,
+    });
+    await camille.platform.screenshot({ path: path.join(OUT, '19-electron-partie-refusee.png') });
+    await camille.platform.getByTestId('sauvegarde-refusee-compris').click();
+    await sacha.platform.getByTestId('arret-jeu-compris').click();
+    await expect(camille.platform.getByTestId('ecran-salon-hote')).toBeVisible();
+    await expect(sacha.platform.getByTestId('ecran-salon-invite')).toBeVisible();
+    expect(await readFile(path.join(camille.dataDir, SLOT, 'head.json'), 'utf8')).toBe(before);
+
+    await camille.platform.getByTestId('sauvegarde-new').click();
+    await camille.platform.getByTestId('nouvelle-partie-confirmer').click();
+    await start(camille, sacha);
+    expect(await count(camille)).toBe(0);
+  } finally {
+    await Promise.all([closeDuo(sacha), closeDuo(camille)]);
+  }
+});
+
+/** Croix de la fenêtre, puis « Quitter Duo »: la voie ordinaire de la fin de soirée. */
+async function quit(duo: DuoInstance): Promise<void> {
+  const closed = duo.app.waitForEvent('close');
+  await duo.app.evaluate(({ BaseWindow }) => {
+    BaseWindow.getAllWindows()[0]?.close();
+  });
+  await duo.platform.getByTestId('quitter-confirmer').click();
+  await closed;
+}
+
+interface Entry {
+  matchId: string;
+  reason: string;
+  durationMs: number;
+  stats: unknown[];
+}
+
+async function history(duo: DuoInstance): Promise<Entry[]> {
+  const dir = path.join(duo.dataDir, 'historique-local', 'essai-pont');
+  const names = await readdir(dir).catch(() => [] as string[]);
+  return Promise.all(
+    names
+      .filter((name) => name.endsWith('.json'))
+      .map(async (name) => JSON.parse(await readFile(path.join(dir, name), 'utf8')) as Entry),
+  );
+}
+
+for (const leaver of ['hôte', 'invité'] as const)
+  test(`HR12: l’${leaver} ferme la fenêtre en jeu: séance inscrite chez les deux, partie enregistrée`, async () => {
+    test.setTimeout(120_000);
+    const [camille, sacha] = await both();
+    const [gone, stays] = leaver === 'hôte' ? [camille, sacha] : [sacha, camille];
+    try {
+      await openSalon(camille, sacha);
+      await start(camille, sacha);
+      await press(camille, 4);
+      await camille.platform.waitForTimeout(1500);
+      await quit(gone);
+      await expect(stays.platform.getByTestId('ecran-fin')).toBeVisible();
+      await expect.poll(async () => (await history(stays))[0]?.stats.length).toBeGreaterThan(0);
+      const [mine, theirs] = [await history(gone), await history(stays)];
+      expect(mine).toHaveLength(1);
+      expect(theirs).toHaveLength(1);
+      for (const [entry] of [mine, theirs]) {
+        expect(entry?.reason).toBe('stopped');
+        expect(entry?.durationMs).toBeGreaterThan(1000);
+      }
+      expect(theirs[0]?.durationMs).toBe(mine[0]?.durationMs);
+      expect(theirs[0]?.stats).toEqual(mine[0]?.stats);
+      for (const duo of [camille, sacha]) expect((await head(duo)).label).toBe('Compteur 4');
+    } finally {
+      await closeDuo(stays);
+      await closeDuo(gone).catch(() => undefined);
+    }
+  });

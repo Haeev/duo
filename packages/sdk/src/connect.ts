@@ -63,14 +63,23 @@ function waitForInit(bridge: GameBridge, timeoutMs: number): Promise<InitMessage
   });
 }
 
-function decodeSave(init: InitMessage, log: Logger): LoadedSave | null {
+/** `refuse`: la plateforme ramène au salon (pont 1.3); un Duo plus ancien joue une partie neuve. */
+function decodeSave(
+  init: InitMessage,
+  log: Logger,
+  refuse: ((message: string) => void) | null,
+): LoadedSave | null {
   if (init.save === null) return null;
   const { data, ...meta } = init.save;
   try {
     const parsed: unknown = JSON.parse(new TextDecoder().decode(data));
     return { ...meta, data: parsed };
   } catch (error) {
-    log.error('sauvegarde illisible: nouvelle partie', String(error));
+    log.error(
+      refuse === null ? 'sauvegarde illisible: nouvelle partie' : 'sauvegarde illisible: refusée',
+      String(error),
+    );
+    refuse?.('Cette sauvegarde est abîmée et ne peut pas être lue.');
     return null;
   }
 }
@@ -578,7 +587,15 @@ function createContext<TAction extends string>(
 
   const saves: HostSaves = {
     slot: init.saveSlot,
-    loaded: decodeSave(init, log),
+    loaded: decodeSave(
+      init,
+      log,
+      guarded
+        ? (message) => {
+            send({ type: 'saveRefused', message });
+          }
+        : null,
+    ),
     provide(provider) {
       saveProvider = provider;
     },

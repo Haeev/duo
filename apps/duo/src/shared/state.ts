@@ -95,15 +95,14 @@ export interface HistoryItemView {
 }
 
 /**
- * Score cumulé d'un jeu, calculé de l'historique de cet ordinateur (F09, ADR 0030). Les séances
- * interrompues ne comptent pas; `interrupted` dit combien il y en a eu.
+ * Score cumulé d'un jeu, calculé de l'historique que les deux ordinateurs partagent (F09,
+ * ADR 0030). Une séance compte dès `minMinutes`; `ignored` dit combien n'ont pas compté.
  */
 export interface ScoreView {
   readonly sessions: number;
-  readonly interrupted: number;
+  readonly ignored: number;
+  readonly minMinutes: number;
   readonly durationMs: number;
-  /** Dernier avancement déclaré par le jeu (0 à 1). */
-  readonly progress: number | null;
   /** Statistiques entières du jeu, additionnées d'une séance à l'autre. */
   readonly stats: readonly { readonly label: string; readonly value: number }[];
   /** Affrontement seulement, vu de cette machine. */
@@ -117,7 +116,7 @@ export interface SaveCopyView {
   readonly label: string;
   /** `null`: date inconnue (copie laissée par Duo 0.4). */
   readonly writtenAt: number | null;
-  readonly reason: 'previous' | 'replaced' | 'conflict';
+  readonly reason: 'previous' | 'replaced' | 'conflict' | 'refused';
 }
 
 /** Ce que Duo a à dire de la sauvegarde à l'ouverture du salon. */
@@ -129,7 +128,18 @@ export type SaveNoteView =
   /** Aucune version lisible ici (M-20). */
   | { readonly kind: 'unreadable' }
   /** Écrite par une version plus récente du jeu: ni lue ni remplacée (M-34). */
-  | { readonly kind: 'newer'; readonly version: string };
+  | { readonly kind: 'newer'; readonly version: string }
+  /** L'autre ordinateur a une partie plus avancée, qui n'a pas pu arriver ici. */
+  | {
+      readonly kind: 'unreceived';
+      readonly label: string;
+      readonly writtenAt: number;
+      readonly cause: SaveTroubleView['cause'] | 'transfer';
+      /** Hôte: il a choisi de lancer malgré tout. */
+      readonly accepted: boolean;
+    }
+  /** Invité: la partie d'ici est plus avancée, et l'hôte n'a pas pu la recevoir. */
+  | { readonly kind: 'undelivered'; readonly label: string };
 
 /** Écriture impossible (M-22): la partie continue, ce qui suit `lastSavedAt` n'est pas gardé. */
 export interface SaveTroubleView {
@@ -155,11 +165,14 @@ export interface SalonView {
   /** Hôte: copies de secours présentes sur cet ordinateur, la plus récente d'abord. */
   readonly setAside: readonly SaveCopyView[];
   readonly saveNote: SaveNoteView | null;
+  /** Avancement de la partie proposée (0 à 1); `null` si le jeu n'en donne pas. */
+  readonly saveProgress: number | null;
   /** Les deux ordinateurs comparent encore leurs sauvegardes de ce jeu. */
   readonly saveSyncing: boolean;
   /**
    * Hôte: la même partie est-elle aussi chez l'autre ? `null`: rien à dire (pas de sauvegarde,
-   * personne en face). `unsupported`: son Duo est trop ancien pour en garder une copie.
+   * personne en face). `unsupported`, dit aussi à l'invité: son Duo est trop ancien pour en
+   * garder une copie.
    */
   readonly peerCopy: 'up-to-date' | 'pending' | 'failed' | 'unsupported' | null;
   readonly selfReady: boolean;
@@ -243,6 +256,8 @@ export type NoticeView =
       /** Texte du jeu; `null`: Duo n'a pas pu la lire. */
       readonly message: string | null;
     }
+  /** Partie plus avancée de l'autre ordinateur pas arrivée à temps: rien n'a commencé. */
+  | { readonly kind: 'save-not-received'; readonly gameName: string }
   | { readonly kind: 'load-failed'; readonly gameName: string; readonly where: 'self' | 'peer' };
 
 /** Notification: le texte est choisi par l'interface (fichier de textes unique, ADR 0012). */
@@ -307,6 +322,8 @@ export interface AppState {
   readonly notice: NoticeView | null;
   readonly toasts: readonly Toast[];
   readonly quitConfirm: boolean;
+  /** Duo enregistre la fin de la partie avant de se fermer. */
+  readonly closing: boolean;
   /** Dernière recherche des mises à jour (patch 0.3.1). */
   readonly updateCheck: UpdateCheckView;
   /** Nouvelle version de Duo publiée (M-35); toujours `null` pendant une partie. */

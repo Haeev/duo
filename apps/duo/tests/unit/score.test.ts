@@ -35,10 +35,10 @@ it('C19: deux séances donnent un score cumulé, le même chez les deux', async 
     const salon = machine.state().salon as { total?: unknown } | null;
     expect(salon?.total).toMatchObject({
       sessions: 2,
-      interrupted: 0,
-      progress: 0.25,
+      ignored: 0,
       stats: [{ label: 'Jours vécus', value: 5 }],
     });
+    expect(machine.state().salon?.saveProgress).toBe(0.25);
   }
   await shutdown(net, a);
   await shutdown(net, b);

@@ -156,6 +156,8 @@ Si les deux machines ont perdu leurs données en même temps, rien ne peut être
 
 Le score cumulé est une fonction pure de l'historique du duo, recalculée à l'affichage: victoires de chaque membre par jeu et au total, égalités, pour les jeux `versus`; nombre de parties et dernière progression déclarée pour les jeux `coop`. Les entrées `interrupted` ne comptent pour rien dans le score (ni victoire, ni égalité, ni nombre de parties, ni progression); l'historique les affiche « interrompue » avec leur durée (CA-PF-062, CA-PF-067).
 
+Amendement proposé (ADR 0030, point 6, à valider par le client): une séance d'un jeu `session` compte dès 5 minutes, quelle que soit sa fin, et l'avancement n'est plus un total.
+
 ### 11. Format du dossier et migrations
 
 `format.json` porte le format du dossier. Plus récent que ce que l'application connaît: elle ne modifie rien et affiche M-29 (CA-PF-093). Plus ancien: les fichiers à migrer sont d'abord copiés dans `backups/migration-<de>-<vers>-<date>/`, puis migrés, et `format.json` est écrit en dernier. Les révisions de sauvegarde ne sont jamais migrées par la plateforme: leurs données appartiennent au jeu (`dataSchema`, migrations du jeu, ADR 0005).

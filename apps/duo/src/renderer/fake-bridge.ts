@@ -45,6 +45,7 @@ const BASE: AppState = {
   notice: null,
   toasts: [],
   quitConfirm: false,
+  closing: false,
   updateCheck: { kind: 'ok' },
   appUpdate: null,
 };
@@ -96,9 +97,9 @@ const SALON: SalonView = {
   ],
   total: {
     sessions: 12,
-    interrupted: 1,
+    ignored: 1,
+    minMinutes: 5,
     durationMs: 14 * 3_600_000 + 20 * 60_000,
-    progress: 0.35,
     stats: [
       { label: 'Jours vécus', value: 41 },
       { label: 'Étapes de quête franchies', value: 63 },
@@ -111,6 +112,7 @@ const SALON: SalonView = {
     { id: 'a'.repeat(64), label: 'Jour 2', writtenAt: Date.now() - 90_000_000, reason: 'previous' },
   ],
   saveNote: null,
+  saveProgress: 0.35,
   saveSyncing: false,
   peerCopy: 'up-to-date',
   saveChoice: 'continue',
@@ -121,6 +123,14 @@ const SALON: SalonView = {
   countdownEndsAt: null,
   versionGap: null,
 };
+
+const UNRECEIVED = {
+  kind: 'unreceived',
+  label: 'Aubrune, jour 40, 21 h 05',
+  writtenAt: Date.now() - 3_600_000,
+  cause: 'locked',
+  accepted: false,
+} as const;
 
 const MATCH: MatchView = {
   role: 'host',
@@ -273,6 +283,32 @@ function scenarioState(name: string | null): AppState {
         ...BASE,
         salon: { ...SALON, saveChoice: 'new', save: null, setAside: [], peerCopy: 'unsupported' },
       };
+    case 'salon-duo-ancien-invite':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          role: 'guest',
+          setAside: [],
+          saveProgress: null,
+          peerCopy: 'unsupported',
+        },
+      };
+    case 'salon-partie-pas-recue':
+      return { ...BASE, salon: { ...SALON, peerCopy: null, saveNote: UNRECEIVED } };
+    case 'salon-partie-pas-livree':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          role: 'guest',
+          setAside: [],
+          peerCopy: null,
+          saveNote: { kind: 'undelivered', label: UNRECEIVED.label },
+        },
+      };
+    case 'fermeture':
+      return { ...BASE, match: MATCH, closing: true };
     case 'salon-historique':
       return {
         ...BASE,
@@ -368,6 +404,15 @@ export function createFakeBridge(scenario: string | null): DuoApi {
             update({
               ...state,
               salon: { ...state.salon, saveChoice: (arg as { choice: 'continue' | 'new' }).choice },
+            });
+          break;
+        case 'salon:retry-saves':
+          break;
+        case 'salon:accept-older':
+          if (state.salon?.saveNote?.kind === 'unreceived')
+            update({
+              ...state,
+              salon: { ...state.salon, saveNote: { ...state.salon.saveNote, accepted: true } },
             });
           break;
         case 'salon:history':

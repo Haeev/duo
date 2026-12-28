@@ -2,7 +2,7 @@
 // salon, décompte, partie, relais des messages de jeu, pause, fermeture propre.
 import { randomUUID } from 'node:crypto';
 import net from 'node:net';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Journal } from '../../src/main/journal';
 import type { LiaisonEvent, PeerInfo, SessionsView } from '../../src/main/liaison/liaison';
 import { LocalLiaison } from '../../src/main/liaison/local/local-liaison';
@@ -196,4 +196,44 @@ describe('liaison provisoire entre deux instances', () => {
     },
     60_000 * CI_FACTOR,
   );
+
+  it('HR21: le décompte finit même quand le minuteur sonne avant l’échéance', async () => {
+    const real = globalThis.setTimeout;
+    const basePort = await freePortPair();
+    // Comme Node au pire: le minuteur du décompte sonne avant l'heure de `Date.now()`.
+    const early = vi
+      .spyOn(globalThis, 'setTimeout')
+      .mockImplementation((run: () => void, ms = 0, ...args: []) =>
+        real(run, ms > 2000 && ms <= 3001 ? ms * 0.5 : ms, ...args),
+      );
+    try {
+      const [camille, sacha] = [probe(basePort), probe(basePort)];
+      started.push(camille.liaison, sacha.liaison);
+      await camille.liaison.start({
+        machineId: randomUUID(),
+        appVersion: '0.4.1',
+        profile: { pseudo: 'Camille', color: 'orb' },
+      });
+      await sacha.liaison.start({
+        machineId: randomUUID(),
+        appVersion: '0.4.1',
+        profile: { pseudo: 'Sacha', color: 'crescent' },
+      });
+      await waitFor('présence', () => camille.peer !== null && sacha.peer !== null);
+      camille.liaison.openSalon({
+        id: 'jeu-essai',
+        version: '1.0.0',
+        saveChoice: 'new',
+        save: null,
+      });
+      await waitFor('salon', () => (sacha.sessions?.peer?.salon ?? null) !== null);
+      sacha.liaison.joinSalon();
+      await waitFor('rejoint', () => camille.sessions?.own.salon?.guestJoined === true);
+      camille.liaison.setReady(true);
+      sacha.liaison.setReady(true);
+      await waitFor('chargement', () => camille.sessions?.own.match?.phase === 'loading');
+    } finally {
+      early.mockRestore();
+    }
+  });
 });

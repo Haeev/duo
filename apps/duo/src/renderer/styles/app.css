@@ -1166,9 +1166,20 @@ html[data-motion='reduced'] *::after {
   color: var(--color-error);
 }
 
+.ligne-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .choix-sauvegarde .lien,
 .carte-historique .lien {
   align-self: flex-start;
+}
+
+.ligne-actions .lien {
+  align-self: center;
 }
 
 .copies-liste {

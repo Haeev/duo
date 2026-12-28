@@ -3,7 +3,7 @@
 // volume ou la qualité graphique d'une machine ne regardent pas l'autre.
 import path from 'node:path';
 import * as v from 'valibot';
-import { StorageEntriesSchema, type StorageEntries } from '@duo/protocol';
+import { StorageEntriesSchema, storageFits, type StorageEntries } from '@duo/protocol';
 import { readJsonSafe, writeJsonSafe } from './safe-write';
 
 const FileSchema = v.object({ schema: v.literal(1), entries: StorageEntriesSchema });
@@ -19,6 +19,8 @@ interface Pending {
 export class GameStorageFiles {
   private readonly pending = new Map<string, Pending>();
   private readonly writing = new Set<Promise<void>>();
+  /** Jeux dont la lecture a échoué: relus avant d'écrire, pour ne rien effacer. */
+  private readonly unread = new Set<string>();
 
   constructor(
     private readonly dir: string,
@@ -33,8 +35,29 @@ export class GameStorageFiles {
   async load(gameId: string): Promise<StorageEntries> {
     const waiting = this.pending.get(gameId);
     if (waiting !== undefined) return waiting.entries;
+    try {
+      const entries = await this.read(gameId);
+      this.unread.delete(gameId);
+      return entries;
+    } catch (error) {
+      this.unread.add(gameId);
+      throw error;
+    }
+  }
+
+  private async read(gameId: string): Promise<StorageEntries> {
     const read = await readJsonSafe(this.file(gameId), FileSchema);
     return read.status === 'ok' ? read.value.entries : {};
+  }
+
+  /** Écrit; si la lecture du lancement avait échoué, complète avec ce qui est sur le disque. */
+  private async store(gameId: string, entries: StorageEntries): Promise<void> {
+    const kept = this.unread.has(gameId) ? await this.read(gameId) : {};
+    const all = { ...kept, ...entries };
+    await writeJsonSafe(this.file(gameId), {
+      schema: 1,
+      entries: storageFits(all) ? all : entries,
+    });
   }
 
   save(gameId: string, entries: StorageEntries): void {
@@ -52,7 +75,7 @@ export class GameStorageFiles {
     const waiting = this.pending.get(gameId);
     if (waiting === undefined) return;
     clearTimeout(waiting.timer);
-    const done = writeJsonSafe(this.file(gameId), { schema: 1, entries: waiting.entries })
+    const done = this.store(gameId, waiting.entries)
       .catch((error: unknown) => {
         this.onFailure(gameId, error);
       })

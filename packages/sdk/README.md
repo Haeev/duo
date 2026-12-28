@@ -133,7 +133,7 @@ duo.platform.leave(); // Quitter la partie: confirmation de Duo, puis retour au 
 ## Sauvegardes et résultats (hôte)
 
 - `saves.provide(fn)`: l'état à enregistrer quand la plateforme le demande (période `auto` du manifeste, pause, sortie). La sauvegarde de sortie est écrite avant l'événement `stop`.
-- `saves.refuse(message)` (pont 1.3): la sauvegarde reçue ne peut pas être reprise. Duo arrête le chargement, montre le message et ramène au salon sans y toucher. Rend `false` face à un Duo plus ancien (`saves.guarded` faux): au jeu de décider, sans écrire par-dessus.
+- `saves.refuse(message)` (pont 1.3): la sauvegarde reçue ne peut pas être reprise. Duo arrête le chargement, montre le message et ramène au salon sans y toucher. Rend `false` face à un Duo plus ancien (`saves.guarded` faux): au jeu de décider, sans écrire par-dessus. Un contenu qui n'est pas du JSON est refusé de la même façon par le SDK.
 - `saves.onFailure(fn)`: chaque écriture en échec. Avec `saves.guarded`, Duo le dit déjà au joueur; sinon, c'est au jeu.
 - `saves.write(moment, instantané)`: écriture immédiate à un moment déclaré (`level-end`, `manual`); renvoie `ok`, `too-large`, `moment-not-declared`, `write-error` ou `refused`.
 - Score cumulé (ADR 0030): Duo additionne d'une séance à l'autre les statistiques de même libellé dont la valeur est un entier (« 3 »). Un nombre qui ne s'additionne pas s'écrit avec son unité (« 3,2 kg »).

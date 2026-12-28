@@ -17,7 +17,7 @@ L'état complet (tous les lieux) en JSON, un seul emplacement, écrit par l'hôt
 - Toutes les 300 s (`autosaveSeconds`), à chaque pause et à la fermeture: le fournisseur `saves.provide` du SDK.
 - Sur demande: `session.saveNow()` (moment `manual`, hôte seulement; chez l'invité: `refused`). Le bouton ou la touche est à brancher par l'interface (L7).
 - Un échec d'écriture n'est jamais fatal, jamais muet: Duo le dit au joueur (pont 1.3, `duo.saves.guarded`); face à un Duo plus ancien, le jeu le dit lui-même (alerte `save` de la séance). La plateforme garde les copies de secours précédentes (ADR 0009).
-- Après un refus, rien ne s'écrit par-dessus la sauvegarde: `duo.saves.refuse` ramène au salon, où l'hôte choisit; face à un Duo plus ancien, une partie neuve commence, annoncée comme non enregistrée.
+- Après un refus, rien ne s'écrit par-dessus la sauvegarde: `duo.saves.refuse` ramène au salon, où l'hôte choisit; face à un Duo plus ancien, une partie neuve commence, annoncée comme non enregistrée aux deux joueurs, au départ et à chaque pause (`avis.ts`). Un échec d'écriture est redit à chaque échec.
 
 ## Fiche du salon
 

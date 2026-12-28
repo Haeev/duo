@@ -116,6 +116,18 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
       </Dialog>
     );
   }
+  if (notice.kind === 'save-not-received') {
+    return (
+      <Dialog
+        title={t.sauvegardes.refusee.titre}
+        message="M-21"
+        back={{ label: t.arretJeu.compris, testId: 'sauvegarde-refusee-compris', onClick: dismiss }}
+      >
+        <p>{t.sauvegardes.refusee.pasRecue}</p>
+        <p class="texte-second">{t.sauvegardes.refusee.pasRecueSuite}</p>
+      </Dialog>
+    );
+  }
   return (
     <Dialog
       title={t.arretJeu.titre}
@@ -172,6 +184,20 @@ function Scene({ state }: { state: AppState }): JSX.Element | null {
   return <Launcher state={state} profile={profile} />;
 }
 
+/** Quelques secondes: la séance s'enregistre et s'inscrit chez les deux avant la fermeture. */
+function ClosingScreen(): JSX.Element {
+  return (
+    <main class="scene scene-ciel">
+      <Sky />
+      <section class="ecran-centre" data-testid="ecran-fermeture">
+        <p class="corps-grand" role="status">
+          {t.quitter.enCours}
+        </p>
+      </section>
+    </main>
+  );
+}
+
 function useRootAttributes(state: AppState | null): void {
   useEffect(() => {
     const root = document.documentElement;
@@ -180,7 +206,10 @@ function useRootAttributes(state: AppState | null): void {
     root.dataset.motion = reduced ? 'reduced' : 'normal';
     root.style.fontSize = `${16 * (state?.settings.uiScale ?? 1)}px`;
     const inMatch =
-      state?.match !== null && state?.match !== undefined && state.match.phase !== 'loading';
+      state?.match !== null &&
+      state?.match !== undefined &&
+      state.match.phase !== 'loading' &&
+      !state.closing;
     root.dataset.scene = inMatch ? 'partie' : 'lanceur';
     root.dataset.platform = state?.platform ?? 'linux';
   }, [state]);
@@ -190,6 +219,7 @@ export function App(): JSX.Element | null {
   const state = appState.value;
   useRootAttributes(state);
   if (state === null) return null;
+  if (state.closing) return <ClosingScreen />;
   return (
     <>
       <IconSprite />

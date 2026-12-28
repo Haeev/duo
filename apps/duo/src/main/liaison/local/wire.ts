@@ -1,7 +1,7 @@
 // Messages de la liaison provisoire, validés à l'arrivée (ADR 0003, point 10).
 // Ce format n'est pas celui de dev-reseau (ADR 0007): il disparaît à la fusion.
 import * as v from 'valibot';
-import { SaveMessageSchema } from '../../data/save-wire';
+import { DuoDataMessageSchema } from '../../data/duo-data-wire';
 import { ProfileSchema } from '../../data/store';
 
 const SeatsSchema = v.object({ host: v.boolean(), guest: v.boolean() });
@@ -110,7 +110,7 @@ export const WireSchema = v.variant('t', [
     // Texte JSON produit par le SDK de l'émetteur, relayé sans être décodé (64 Kio au plus).
     data: v.pipe(v.string(), v.maxLength(65_536)),
   }),
-  v.object({ t: v.literal('save'), save: SaveMessageSchema }),
+  v.object({ t: v.literal('save'), save: DuoDataMessageSchema }),
   v.object({ t: v.literal('bye') }),
 ]);
 

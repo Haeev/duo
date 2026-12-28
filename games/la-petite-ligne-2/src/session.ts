@@ -19,6 +19,7 @@ import { guardNet } from './reseau/garde';
 import { createGuest, type Guest } from './reseau/invite';
 import { createHost, type Host } from './reseau/hote';
 import { createSaveTrigger, type SaveTrigger } from './sauvegarde/declencheur';
+import { createSaveNotice } from './sauvegarde/avis';
 import { restoreWorld, snapshotOf, type ResumeNotice } from './sauvegarde/sauvegarde';
 import { provideSessionSummary } from './sauvegarde/seance';
 import { SAVE_TEXTS } from './sauvegarde/textes';
@@ -85,7 +86,7 @@ export interface Session {
   ready(): boolean;
   /** Remarque de la reprise à montrer aux joueurs (partie neuve après refus, remplaçant), `null` sinon. */
   readonly notice: ResumeNotice | null;
-  /** Alerte réseau à montrer, une seule fois chacune (l'écouteur reçoit aussi celle déjà levée). */
+  /** Alerte à montrer (l'écouteur reçoit aussi celle déjà levée); `save` se répète à chaque échec. */
   onAlert(listener: (alert: SessionAlert) => void): () => void;
   /** Les deux jeux sont incompatibles: plus aucun pas, rien n'est envoyé ni enregistré. */
   blocked(): boolean;
@@ -120,14 +121,22 @@ export function createSession(options: SessionOptions): Session {
   const peerName = duo.remotePlayer.name;
   const alertListeners = new Set<(alert: SessionAlert) => void>();
   let alert: SessionAlert | null = null;
+  let raisedRejected = false;
   const raise = (next: SessionAlert): void => {
-    if (alert?.kind === 'incompatible' || alert?.kind === next.kind) return;
+    if (alert?.kind === 'incompatible') return;
+    // Un message refusé se dit une fois; une sauvegarde en échec, à chaque échec: le bandeau a pu
+    // être fermé depuis, et une écriture réussir entre-temps.
+    if (next.kind === 'rejected' && raisedRejected) return;
+    raisedRejected ||= next.kind === 'rejected';
     alert = next;
     for (const listener of alertListeners) listener(next);
   };
   const net = guardNet(duo.net, (rejection) => {
     if (rejection.count === 1) duo.log.warn('réseau: message refusé par son schéma', rejection);
     raise({ kind: 'rejected', text: COMPAT_TEXTS.rejected.replaceAll('{nom}', peerName) });
+  });
+  const saveNotice = createSaveNotice(net, () => {
+    raise({ kind: 'save', text: SAVE_TEXTS.unsaved });
   });
   const compat = createCompatCheck(
     duo.net,
@@ -253,6 +262,7 @@ export function createSession(options: SessionOptions): Session {
   const offStart = duo.on('start', () => {
     compat.resend();
     host?.resume();
+    if (refusal === 'unsaved') saveNotice.announce();
   });
   const offResume = duo.on('resume', () => {
     paused = false;
@@ -265,6 +275,7 @@ export function createSession(options: SessionOptions): Session {
   const offPause = duo.on('pause', ({ reason }) => {
     paused = true;
     if (blocked()) return;
+    if (refusal === 'unsaved') saveNotice.announce();
     if (host !== null) {
       const events = host.pause(reason);
       saves?.notify(events);
@@ -316,6 +327,7 @@ export function createSession(options: SessionOptions): Session {
       offStart();
       offVerdict();
       compat.dispose();
+      saveNotice.dispose();
       alertListeners.clear();
       saves?.dispose();
       host?.dispose();

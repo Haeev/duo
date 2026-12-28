@@ -5,10 +5,10 @@
 // (battement de 500 ms, perte à 2 s de silence, relance toutes les 250 ms).
 import { randomInt, randomUUID } from 'node:crypto';
 import net from 'node:net';
-import type { SaveMessage } from '../../data/save-wire';
 import type { Journal } from '../../journal';
 import type { Profile } from '../../../shared/state';
 import type {
+  DuoDataMessage,
   GameRelayMessage,
   Liaison,
   LiaisonEvent,
@@ -254,7 +254,7 @@ export class LocalLiaison implements Liaison {
     });
   }
 
-  sendSave(message: SaveMessage): boolean {
+  sendSave(message: DuoDataMessage): boolean {
     if (this.link === null) return false;
     this.link.send({ t: 'save', save: message });
     return true;

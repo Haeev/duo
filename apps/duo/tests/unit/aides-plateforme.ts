@@ -122,6 +122,7 @@ export interface Machine {
   readonly liaison: NetworkLiaison;
   readonly game: FakeGame;
   readonly saves: LocalSaves;
+  readonly history: LocalHistory;
   readonly journal: { level: string; event: string; details?: Record<string, unknown> }[];
   state(): AppState;
 }
@@ -165,13 +166,14 @@ export async function bootMachine(
     displayNow: () => driver.clock.now(),
   });
   const saves = new LocalSaves(dir);
+  const history = new LocalHistory(dir);
   const profile = { pseudo: name, color };
   const game = new FakeGame();
   const platform = new Platform({
     journal,
     store,
     saves,
-    history: new LocalHistory(dir),
+    history,
     gameStorage: new GameStorageFiles(dir, () => undefined),
     liaison,
     machineId: loaded.machineId,
@@ -185,6 +187,8 @@ export async function bootMachine(
     updates: null,
     appUpdate: null,
     requestQuit: () => undefined,
+    now: () => driver.clock.now(),
+    scoreRules: { minSessionMs: 0 },
     ...options.deps,
   });
   game.bind(platform);
@@ -195,6 +199,7 @@ export async function bootMachine(
     setLayer: () => undefined,
     contentBounds: () => ({ x: 0, y: 0, width: 1280, height: 720 }),
   } as unknown as AppWindow);
+  await platform.recoverInterrupted();
   await platform.refreshSaveSummaries();
   await platform.startLiaisonIfAllowed();
   return {
@@ -205,6 +210,7 @@ export async function bootMachine(
     liaison,
     game,
     saves,
+    history,
     journal: lines,
     state: () => platform.snapshot(),
   };

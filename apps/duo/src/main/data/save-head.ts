@@ -4,75 +4,113 @@
 // même résultat, quel que soit l'hôte et sans comparer leurs horloges.
 import * as v from 'valibot';
 
-export const HEAD_LIMITS = { ancestors: 64, previous: 3, setAside: 5 } as const;
+export const HEAD_LIMITS = {
+  ancestors: 64,
+  previous: 3,
+  setAside: 5,
+  refused: 3,
+  /** Très au-dessus de toute partie réelle, très au-dessous des entiers exacts (2^53). */
+  revision: 1_000_000_000,
+} as const;
 
 const Sha = v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/));
-const Count = v.pipe(v.number(), v.integer(), v.minValue(0));
+const Count = v.pipe(v.number(), v.safeInteger(), v.minValue(0));
+const Revision = v.pipe(Count, v.maxValue(HEAD_LIMITS.revision));
 const Label = v.pipe(v.string(), v.maxLength(40));
 const Progress = v.nullable(v.pipe(v.number(), v.minValue(0), v.maxValue(1)));
-const Schema = v.pipe(v.number(), v.integer(), v.minValue(1));
+const Schema = v.pipe(v.number(), v.safeInteger(), v.minValue(1));
 const Version = v.pipe(v.string(), v.maxLength(32));
-const When = v.pipe(v.string(), v.maxLength(32));
+/** Date réelle au format ISO 8601: elle finit dans `Date.parse`, dont un NaN bloquerait le salon. */
+export const DateSchema = v.pipe(
+  v.string(),
+  v.maxLength(32),
+  v.isoTimestamp(),
+  v.check((text) => Number.isFinite(Date.parse(text)), 'date impossible'),
+);
 /** Machines des deux joueurs de la partie; `null`: inconnues (sauvegarde de Duo 0.4). */
 const Members = v.nullable(
   v.pipe(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(64))), v.maxLength(2)),
 );
 
 /**
- * `previous`: version précédente de la même partie; `replaced`: partie remplacée par une partie
- * neuve ou par une copie reprise; `conflict`: partie écartée quand les deux copies avaient divergé.
+ * `previous`: sauvegarde précédente de la même partie; `replaced`: partie remplacée par une partie
+ * neuve ou par une copie reprise; `conflict`: partie écartée quand les deux ordinateurs avaient
+ * deux parties différentes; `refused`: partie qu'un jeu n'a pas su relire et a recouverte de
+ * lui-même (jeux d'avant le pont 1.3): elle a ses propres places, que rien d'autre ne prend.
  */
-export const BACKUP_REASONS = ['previous', 'replaced', 'conflict'] as const;
+export const BACKUP_REASONS = ['previous', 'replaced', 'conflict', 'refused'] as const;
+export type BackupReason = (typeof BACKUP_REASONS)[number];
+
+/** Places de chaque sorte de copie. */
+function placesOf(reason: BackupReason): { readonly pool: string; readonly max: number } {
+  if (reason === 'previous') return { pool: 'previous', max: HEAD_LIMITS.previous };
+  if (reason === 'refused') return { pool: 'refused', max: HEAD_LIMITS.refused };
+  return { pool: 'aside', max: HEAD_LIMITS.setAside };
+}
 
 const BackupSchema = v.object({
   sha256: Sha,
   reason: v.picklist(BACKUP_REASONS),
   /** Révision de la tête au moment où la copie a été mise de côté (ordre des copies). */
-  at: Count,
-  revision: Count,
+  at: Revision,
+  revision: Revision,
   /** `null`: copie d'une version de Duo qui ne gardait que l'empreinte. */
   label: v.nullable(Label),
   progress: Progress,
   dataSchema: Schema,
   gameVersion: Version,
   size: v.nullable(Count),
-  writtenAt: v.nullable(When),
+  writtenAt: v.nullable(DateSchema),
   members: Members,
 });
 export type SaveBackup = v.InferOutput<typeof BackupSchema>;
 
 const coreEntries = {
   schema: v.literal(1),
-  revision: v.pipe(v.number(), v.integer(), v.minValue(1)),
+  revision: v.pipe(Revision, v.minValue(1)),
   sha256: Sha,
   label: Label,
   progress: Progress,
   dataSchema: Schema,
   gameVersion: Version,
   size: Count,
-  writtenAt: When,
+  writtenAt: DateSchema,
 };
+
+/** Date d'une tête dont la sienne est fausse: `LocalSaves` la remplace par celle du fichier. */
+export const UNKNOWN_DATE = '1970-01-01T00:00:00.000Z';
 
 /** Tête complète: celle qu'on écrit et celle qui voyage d'une machine à l'autre. */
 export const SaveHeadSchema = v.object({
   ...coreEntries,
   ancestors: v.pipe(v.array(Sha), v.maxLength(HEAD_LIMITS.ancestors)),
   members: Members,
-  backups: v.pipe(v.array(BackupSchema), v.maxLength(HEAD_LIMITS.previous + HEAD_LIMITS.setAside)),
+  backups: v.pipe(
+    v.array(BackupSchema),
+    v.maxLength(HEAD_LIMITS.previous + HEAD_LIMITS.setAside + HEAD_LIMITS.refused),
+  ),
 });
 export type SaveHead = v.InferOutput<typeof SaveHeadSchema>;
 
 /**
  * Fichier `head.json`: la tête, plus `previous`, que Duo 0.4 exige à la lecture. Les champs
  * ajoutés depuis sont facultatifs: une tête de Duo 0.4 se relit telle quelle, sans migration du
- * dossier, et Duo 0.4 relit une tête d'aujourd'hui en ignorant ce qu'il ne connaît pas.
+ * dossier, et Duo 0.4 relit une tête d'aujourd'hui en ignorant ce qu'il ne connaît pas. Une date
+ * ou un numéro faux n'y rend pas la partie illisible: ils sont remplacés, la révision est là.
  */
 export const HeadFileSchema = v.object({
   ...coreEntries,
+  revision: v.fallback(coreEntries.revision, 1),
+  writtenAt: v.fallback(DateSchema, UNKNOWN_DATE),
   previous: v.array(Sha),
   ancestors: v.optional(SaveHeadSchema.entries.ancestors),
   members: v.optional(Members),
   backups: v.optional(SaveHeadSchema.entries.backups),
+  /**
+   * Des révisions que la tête ne cite pas attendent d'être rangées dans `anciennes/`: aucune ne
+   * s'efface tant que ce marqueur est là.
+   */
+  keepUncited: v.optional(v.boolean()),
 });
 export type HeadFile = v.InferOutput<typeof HeadFileSchema>;
 
@@ -84,7 +122,9 @@ export function headToFile(head: SaveHead): HeadFile {
 }
 
 export function headFromFile(file: HeadFile): SaveHead {
-  const { previous, ancestors, members, backups, ...core } = file;
+  const { previous, ancestors, members, backups, ...rest } = file;
+  const core = { ...rest };
+  delete core.keepUncited;
   return {
     ...core,
     ancestors: ancestors ?? unique(previous).slice(0, HEAD_LIMITS.ancestors),
@@ -120,27 +160,22 @@ function byAge(a: SaveBackup, b: SaveBackup): number {
   return a.sha256 < b.sha256 ? -1 : 1;
 }
 
-/** Les plus récentes de chaque sorte, dans la limite de l'ADR 0009 (trois et cinq). */
+const weight = (reason: BackupReason): number =>
+  reason === 'refused' ? 0 : reason === 'previous' ? 2 : 1;
+
+/** Les plus récentes de chaque sorte, dans la limite de ses places (ADR 0009, point 3; ADR 0030). */
 function capped(copies: readonly SaveBackup[], current: string): SaveBackup[] {
   const seen = new Set<string>([current]);
+  const taken = new Map<string, number>();
   const kept: SaveBackup[] = [];
-  let previous = 0;
-  let setAside = 0;
-  // Une même révision citée deux fois garde la raison la plus parlante: mise de côté avant précédente.
-  const ordered = [...copies].sort(
-    (a, b) => Number(a.reason === 'previous') - Number(b.reason === 'previous') || byAge(a, b),
-  );
+  // Une même révision citée deux fois garde la raison la plus parlante.
+  const ordered = [...copies].sort((a, b) => weight(a.reason) - weight(b.reason) || byAge(a, b));
   for (const copy of ordered) {
-    if (seen.has(copy.sha256)) continue;
-    if (
-      copy.reason === 'previous'
-        ? previous >= HEAD_LIMITS.previous
-        : setAside >= HEAD_LIMITS.setAside
-    )
-      continue;
+    const { pool, max } = placesOf(copy.reason);
+    const used = taken.get(pool) ?? 0;
+    if (seen.has(copy.sha256) || used >= max) continue;
+    taken.set(pool, used + 1);
     seen.add(copy.sha256);
-    if (copy.reason === 'previous') previous += 1;
-    else setAside += 1;
     kept.push(copy);
   }
   return kept.sort(byAge);
@@ -187,9 +222,16 @@ export function contentOf(head: SaveHead): HeadContent {
 export function nextHead(
   current: SaveHead | null,
   content: HeadContent,
-  options: { readonly replaces: boolean; readonly floor?: number },
+  options: {
+    /** Pourquoi l'ancienne courante quitte sa place; `previous` par défaut (même partie). */
+    readonly reason?: BackupReason;
+    readonly floor?: number;
+  },
 ): SaveHead {
-  const revision = Math.max(current?.revision ?? 0, options.floor ?? 0) + 1;
+  const revision = Math.min(
+    HEAD_LIMITS.revision,
+    Math.max(current?.revision ?? 0, options.floor ?? 0) + 1,
+  );
   return {
     schema: 1,
     revision,
@@ -202,10 +244,7 @@ export function nextHead(
       current === null
         ? []
         : capped(
-            [
-              backupOf(current, options.replaces ? 'replaced' : 'previous', revision),
-              ...current.backups,
-            ],
+            [backupOf(current, options.reason ?? 'previous', revision), ...current.backups],
             content.sha256,
           ),
   };
