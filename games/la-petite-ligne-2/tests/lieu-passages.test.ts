@@ -174,7 +174,7 @@ interface PlanEdit {
       batiment: string | null;
       annexe: { x: number; y: number };
       porte: { x: number; y: number; regard: number } | null;
-      escaliers: { x: number; y: number; vers: string; regard: number }[];
+      escaliers: { x: number; y: number; vers: string; regard: number; jeu?: object }[];
       passages: { -readonly [K in keyof Passage]: Passage[K] }[];
       points: { id: string }[];
     }
@@ -330,6 +330,19 @@ describe('la chaîne du plan: le gabarit d’une pièce sans bâtiment', () => {
     });
     expect(await erreurs(sansRetour)).toMatch(
       /« vers »: « grotte » dans interieurs\/grotte-basse\.json/,
+    );
+  });
+
+  it('KV03: une condition sur l’escalier d’une galerie est refusée, le fichier nommé', async () => {
+    const garde = lieuFactice((p) => {
+      vallonClos(p);
+      deuxNiveaux(p);
+      const [escalier] = p.interieurs.grotte?.escaliers ?? [];
+      if (escalier !== undefined)
+        escalier.jeu = { opens: [{ type: 'remembered', key: 'gabarit.cle' }], says: 'Fermé.' };
+    });
+    expect(await erreurs(garde)).toMatch(
+      /interieurs\/grotte\.json: l'escalier vers « grotte-basse ».*« verrou » sur un passage/,
     );
   });
 

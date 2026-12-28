@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "dallage-de-courette",
+  "name": "Marches de pierre",
+  "model": "stair-court-paving",
+  "size": {
+    "w": 3,
+    "h": 2
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Les marches de la courette, entre la porte du belvédère et la bouche de l'escalier du tunnel: on marche dessus.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

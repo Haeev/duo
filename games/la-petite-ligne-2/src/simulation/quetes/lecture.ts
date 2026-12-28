@@ -367,6 +367,8 @@ export interface GlanceTarget {
   readonly target:
     | { readonly kind: 'point'; readonly id: string; readonly x: number; readonly y: number }
     | { readonly kind: 'villager'; readonly id: string; readonly x: number; readonly y: number };
+  /** Où est vraiment le but, sans passer par une porte: ce que montre une carte. */
+  readonly goal: { readonly x: number; readonly y: number };
 }
 
 /**
@@ -416,7 +418,11 @@ export function glanceTarget(
     if ('point' in t) {
       const point = place.map.points[t.point];
       if (point !== undefined)
-        return { ...head, target: { kind: 'point', id: t.point, ...via(point.x, point.y) } };
+        return {
+          ...head,
+          target: { kind: 'point', id: t.point, ...via(point.x, point.y) },
+          goal: { x: point.x, y: point.y },
+        };
     } else {
       const state = world.places[found.place]?.villagers[t.villager];
       // Rentré chez lui (la nuit): le repère montre sa porte, pas le corps rangé hors de la carte.
@@ -428,7 +434,11 @@ export function glanceTarget(
       const step = home === null ? null : doorstepOf(place, home);
       const body = step ?? state?.body;
       if (body !== undefined)
-        return { ...head, target: { kind: 'villager', id: t.villager, ...via(body.x, body.y) } };
+        return {
+          ...head,
+          target: { kind: 'villager', id: t.villager, ...via(body.x, body.y) },
+          goal: { x: body.x, y: body.y },
+        };
     }
   }
   return null;

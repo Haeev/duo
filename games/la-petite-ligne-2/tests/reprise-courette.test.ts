@@ -4,10 +4,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { freePlayer } from '../src/simulation/noyau/deblocage';
-import { isBlockedCell } from '../src/simulation/noyau/grille';
+import { bodyCollides, isBlockedCell } from '../src/simulation/noyau/grille';
 import { currentBlockers } from '../src/simulation/noyau/obstacles';
 import { createSim } from '../src/simulation/noyau/pas';
 import { closedDoorSet } from '../src/simulation/lieux/chemins';
+import { interiorAt } from '../src/simulation/lieux/portes';
 import { newSim } from './aides';
 import { contentWith } from './aides-l3';
 import { send } from './aides-noyau';
@@ -99,6 +100,30 @@ describe('reprise d’une partie enregistrée dans l’ancien tunnel', () => {
         }
     });
 
+  // Aucun fichier d'essai 0.24.0 n'est enregistré dans le tunnel: les places sont celles de sa carte.
+  it('KV01: au fond de l’ancien tunnel, on se réveille dans la galerie, près de sa place', () => {
+    for (const ouverts of [AVANT_LA_SCENE, VERROUS])
+      for (const [x, y, point] of [
+        [363.5, 36, 'tu1'],
+        [364, 30.5, 'tu2'],
+        [364, 18, 'tu3'],
+      ] as const) {
+        const avant = partie(ouverts);
+        poser(avant, x, y);
+        const { body } = createSim(CONTENT, avant.world).world.players[0];
+        expect(interiorAt(PLACE, body.x, body.y), point).toBe('tunnel');
+        const but = map.points[point] ?? QUAI;
+        expect(Math.hypot(body.x - but.x, body.y - but.y), point).toBeLessThan(5);
+      }
+  });
+
+  it('grille de la Compagnie fermée, on ne reparaît pas dans la galerie close', () => {
+    const sim = partie(AVANT_LA_SCENE.filter((id) => id !== 'v8'));
+    poser(sim, 364, 30.5);
+    freePlayer(sim.content, sim.world, 0);
+    expect(versLeQuai(sim).has(caseDe(sim))).toBe(true);
+  });
+
   it('« me débloquer » sort de la courette close, et refuse à qui peut marcher', () => {
     const sim = partie(AVANT_LA_SCENE);
     poser(sim, 358.5, 31.5);
@@ -110,6 +135,15 @@ describe('reprise d’une partie enregistrée dans l’ancien tunnel', () => {
       expect.objectContaining({ type: 'refused', reason: 'not-stuck' }),
     );
   });
+});
+
+it('KU02: V10 levé, un corps passe par la baie de l’édicule, jamais à travers un jambage', () => {
+  const b = currentBlockers(CONTENT, partie(VERROUS).world);
+  if (b === null) throw new Error('obstacles absents');
+  const { radius } = CONTENT.settings.movement;
+  const pris = (y: number): boolean =>
+    [356.1, 356.5, 356.9].some((x) => bodyCollides(b, x, y, radius));
+  expect([29.4, 30.5, 31.6].map(pris)).toEqual([true, false, true]);
 });
 
 describe('balayage: aucune zone close que le déblocage croirait libre', () => {

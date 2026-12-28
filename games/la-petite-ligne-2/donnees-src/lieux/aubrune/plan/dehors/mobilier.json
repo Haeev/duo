@@ -454,6 +454,9 @@
   {"id": "depot-traverses", "type": "traverses-empilees", "x": 309.5, "y": 90, "rotation": 0, "pourquoi": "le long de la voie, à 6,5 m de l'axe: la dernière réparation, posée où le train de travaux l'a laissée", "acte": 3},
   {"id": "fond-rocher", "type": "gros-rocher", "x": 363.5, "y": 69, "rotation": 0, "pourquoi": "un gros bloc de la friche, au dehors de la courbe, à 7 m de la voie: les poseurs l'ont roulé là pour passer", "acte": 3},
   {"id": "signal-carre", "type": "signal-carre", "x": 351.5, "y": 68.5, "rotation": 0, "pourquoi": "à gauche de la voie en allant vers le tunnel, face au sud d'où l'on arrive, à 4,4 m de l'axe: il protège le portail, fermé", "acte": 3},
-  {"id": "escalier-du-tunnel", "type": "tete-d-escalier", "x": 360.5, "y": 30.5, "rotation": 3, "pourquoi": "la sortie de l'escalier de service, prise dans le talus: on monte par ses marches, on débouche dans la courette face à la porte à la chaîne, puis au belvédère", "acte": 3}
+  {"id": "escalier-du-tunnel", "type": "tete-d-escalier", "x": 360.5, "y": 30.5, "rotation": 3, "pourquoi": "la sortie de l'escalier de service, prise dans le talus: on monte par ses marches, on débouche dans la courette face à la porte à la chaîne, puis au belvédère", "acte": 3},
+  {"id": "escalier-courette", "type": "dallage-de-courette", "x": 358, "y": 30.5, "rotation": 3, "pourquoi": "les marches qui vont de la porte à la bouche de l'escalier: entre les barreaux, on voit un escalier et non un bout de chemin", "acte": 3},
+  {"id": "edicule-jambage-n", "type": "coeur-de-jambage", "x": 356.5, "y": 29.5, "rotation": 3, "pourquoi": "la pierre du jambage nord de l'édicule: la porte ouverte, seule la baie du milieu se passe", "acte": 3},
+  {"id": "edicule-jambage-s", "type": "coeur-de-jambage", "x": 356.5, "y": 31.5, "rotation": 3, "pourquoi": "la pierre du jambage sud de l'édicule: la porte ouverte, seule la baie du milieu se passe", "acte": 3}
  ]
 }
