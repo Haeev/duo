@@ -101,7 +101,7 @@
         },
         {
           "id": "trappe",
-          "objective": "À deux dans la chambre: Basile lève le vieux plancher.",
+          "objective": "À deux dans la chambre, sous la fenêtre: Basile lève le vieux plancher.",
           "target": {
             "point": "hd"
           },
