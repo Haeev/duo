@@ -56,7 +56,7 @@
     "b0": {
       "kind": "line",
       "speaker": "nanou",
-      "text": "Hein ? Ah, c'est toi. Parle dans l'autre oreille. Non, l'autre.",
+      "text": "Hein ? Parle dans la bonne oreille. Non, l'autre. Et un à la fois: je n'en ai qu'une qui travaille.",
       "emote": null,
       "next": "t0"
     },

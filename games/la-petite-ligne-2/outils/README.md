@@ -12,6 +12,8 @@
 
 `atelier/`: l'Atelier (`pnpm atelier <commande>`), pour voir le jeu en vrai avant de placer quoi que ce soit: une image du vrai moteur et un diagnostic par commande (caméra du jeu, plan à l'échelle, orbite, hauteur d'œil, calques, personnages témoins, opérations en mémoire). Une session (Vite et Chromium) reste ouverte dans `.atelier/`, ignoré par git. Commandes, exemples et ajout d'un calque: `atelier/README.md`. Essai de bout en bout: `pnpm atelier:essai`.
 
+`mesure-rendu/`: le banc des retouches de coût du rendu (`node outils/mesure-rendu/banc.ts images <dossier>`, `arrivee`, `sortie`, `fuites`; `duo-python outils/mesure-rendu/comparer.py <avant> <apres>`). Images de l'Atelier reproductibles au point près (vent figé), points calculés, triangles et appels du vrai moteur, plus longue image. Vues fixes: `vues.ts`. Prendre les images d'avant dans une copie du dépôt (`git worktree`) avant de retoucher.
+
 `analyser.ts` et `analyse/`: l'analyse statique des quêtes (outil E1 de l'Atelier), sans partie lancée. Recette:
 
 1. `pnpm analyser quetes <lieu> [quête]`: constats par gravité (erreur, alerte, info), chacun avec quoi, pourquoi et comment corriger, puis le bilan par règle.

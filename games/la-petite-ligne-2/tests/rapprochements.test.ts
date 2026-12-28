@@ -188,6 +188,52 @@ describe('chacun ses papiers', () => {
     expect(secrets).toBeGreaterThan(40);
   });
 
+  it('ni un indice, ni un événement ne dit ce que l’autre a sous les yeux', () => {
+    const sim = bothSeated(content);
+    const { pieces } = archivesAt(content, HAUTEFONTE);
+    const heard: GameEvent[] = [];
+    let secrets = 0;
+    for (const link of links()) {
+      wait(sim, 3);
+      for (let level = 1; level <= ARCHIVES.hint.levels; level++) {
+        heard.push(...askHint(sim, 0));
+        const { papers } = stateOf(sim, CASE);
+        for (const p of PLAYERS) {
+          const { hint, desk, open, threads } = viewOf(sim, p);
+          expect(hint.level).toBe(level);
+          expect(hint.text).not.toBeNull();
+          const mine = papers.filter((x) => x.desk === desk).map((x) => pieces[x.id]);
+          for (const title of hint.titles) expect(mine.map((x) => x?.title)).toContain(title);
+          for (const paper of open)
+            expect(paper.def.fields.map((f) => f.id)).toEqual(
+              expect.arrayContaining([...paper.glow]),
+            );
+          // Mes papiers et le Tableau, jamais l'indice lui-même: c'est lui que l'on contrôle.
+          const known = JSON.stringify([mine, threads]);
+          for (const paper of papers.filter((x) => x.desk !== desk)) {
+            const piece = pieces[paper.id];
+            const hidden = (piece?.fields ?? []).flatMap((f) => [f.text, f.value, f.zoom]);
+            for (const secret of [paper.id, piece?.title ?? paper.id, ...hidden])
+              if (secret !== null && !known.includes(secret)) {
+                secrets += 1;
+                expect(JSON.stringify(hint), `${link}, ${paper.id}`).not.toContain(secret);
+              }
+          }
+        }
+        wait(sim, ARCHIVES.hint.wait);
+      }
+      heard.push(...solve(sim, CASE, link));
+    }
+    expect(secrets).toBeGreaterThan(200);
+    const said = heard.filter((e) => e.type.startsWith('archive_'));
+    expect(new Set(said.map((e) => e.type)).size).toBeGreaterThan(3);
+    for (const { piece } of caseDef(content, CASE).pieces) {
+      expect(JSON.stringify(said)).not.toContain(piece);
+      for (const f of pieces[piece]?.fields ?? [])
+        expect(JSON.stringify(said)).not.toContain(`"${f.id}"`);
+    }
+  }, 20_000);
+
   it('de l’autre, on voit qu’il a choisi, jamais quoi; un papier envoyé change de mains', () => {
     const sim = bothSeated(content);
     act(sim, 1, { type: 'archive_move', piece: 'tableau-des-departs', to: 'open' });
@@ -271,6 +317,36 @@ describe('nommer la relation', () => {
     expect(viewOf(sim, 0)).toMatchObject({ naming: null, ready: true });
     act(sim, 0, { type: 'archive_cancel' });
     expect(viewOf(sim, 0).ready).toBe(false);
+  });
+
+  it('quitter le pupitre en nommant la relation: l’autre n’attend plus de mot, rien n’est perdu', () => {
+    const sim = bothSeated(content);
+    const [first] = caseDef(content, CASE).links;
+    if (first === undefined) throw new Error('vide');
+    const sides = sidesOf(caseDef(content, CASE), first);
+    for (const p of PLAYERS) {
+      choose(
+        () => viewOf(sim, p),
+        (intent) => act(sim, p, intent),
+        sides[p],
+      );
+      act(sim, p, { type: 'archive_confirm' });
+    }
+    expect(viewOf(sim, 0).naming).toBe('theirs');
+    act(sim, 1, { type: 'archive_leave' });
+    expect(viewOf(sim, 0)).toMatchObject({ naming: null, ready: true, partner: { player: null } });
+    // Revenu, puis éloigné sans rien dire: pareil.
+    sitAt(sim, 1, DESK_503);
+    act(sim, 1, { type: 'archive_confirm' });
+    expect(viewOf(sim, 0).naming).toBe('theirs');
+    const landing = content.places[HAUTEFONTE]?.map.points['palier-cinquieme'];
+    Object.assign(sim.world.players[1].body, landing);
+    wait(sim, 0.2);
+    expect(viewOf(sim, 0)).toMatchObject({ naming: null, ready: true });
+    sitAt(sim, 1, DESK_503);
+    act(sim, 1, { type: 'archive_confirm' });
+    const named = act(sim, 1, { type: 'archive_relation', relation: first.relation });
+    expect(of(named, 'archive_linked')).toHaveLength(1);
   });
 });
 
@@ -431,6 +507,8 @@ describe('à deux machines, et le lendemain', () => {
       host.send({ type: 'archive_relation', relation: link.relation });
       bench.run(300);
     }
+    // La progression part au plus deux fois par seconde: la fin du dossier y arrive au tour suivant.
+    bench.run(600);
     const world = guest.world();
     if (world === null) throw new Error('invité sans état');
     expect(isCaseClosed(world, CASE)).toBe(true);
@@ -615,6 +693,19 @@ describe('chaque paire juste a sa réponse', () => {
       }
     expect(looked).toBeGreaterThan(30);
     expect(denied).toEqual([]);
+  });
+
+  it('les paires justes hors du chemin ont leur marginale', () => {
+    for (const [a, b] of [
+      [ref('reglage-des-horloges', 'silence-4'), ref('nomenclature-des-trains', 'n4')],
+      [ref('reglage-des-horloges', 'silence-4'), ref('nomenclature-des-trains', 'h4')],
+      [ref('liste-du-directeur', 'premier'), ref('fiche-de-la-cote-17', 'valeur')],
+      [ref('bordereau-du-controleur', 'voyageurs'), ref('tableau-des-departs', null)],
+      [ref('reglage-des-horloges', 'silence-12'), ref('tableau-des-departs', 'premier')],
+      [ref('reclamation-du-cinquieme', 'heure'), ref('reglage-des-horloges', 'silence-12')],
+    ] as const)
+      for (const relation of ['agree', 'contradict', 'lack'] as const)
+        expect(verdict(a, b, relation), `${a.piece} + ${b.piece}`).toMatchObject({ why: 'aside' });
   });
 
   it('la marginale dite est celle de la paire; « exact mais inutile » répond au reste', () => {

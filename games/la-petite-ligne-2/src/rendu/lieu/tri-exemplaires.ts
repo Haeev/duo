@@ -1,0 +1,287 @@
+/**
+ * Tri des exemplaires d'un maillage fusionné (végétation d'une tuile, meubles fixes): le maillage
+ * reste un seul appel de dessin, mais seuls partent les triangles des exemplaires que la vue
+ * montre, ou dont l'ombre y tombe. Sans lui, une tuile de 32 m qui touche le champ d'un coin était
+ * dessinée en entier (audit du 2026-12-28, C70: 80 % des triangles d'une vue de bois pour rien).
+ *
+ * Le choix se fait au moment du dessin (`onBeforeRender`), pour la caméra de la passe: il ne peut
+ * pas être en retard d'une image. Il est refait seulement quand la vue sort de la marge du dernier
+ * (quelques fois par seconde en marchant), et ne renvoie alors que la liste des triangles gardés.
+ * Toute passe que l'on ne reconnaît pas (carte d'abri, lampe) reçoit le maillage entier.
+ */
+import {
+  type Box3,
+  type BufferAttribute,
+  type BufferGeometry,
+  type Camera,
+  type Mesh,
+  type OrthographicCamera,
+  Vector3,
+} from 'three';
+import { SUN_LAYER } from '../encre/ombres';
+import { INK_SETTINGS } from '../encre/reglages';
+
+/** La caméra de la vue du jeu, partagée par tout un lieu; `null`: rien n'est trié. */
+export interface Eye {
+  camera: OrthographicCamera | null;
+}
+
+/** Un exemplaire: sa plage d'index dans le maillage, et sa boîte dans le repère du lieu. */
+export interface FusedPiece {
+  readonly start: number;
+  readonly count: number;
+  readonly box: Box3;
+}
+
+/** Passes où un maillage est dessiné: la vue, l'ombre du soleil, et les autres (en entier). */
+export interface FusedPasses {
+  readonly view: boolean;
+  readonly sun: boolean;
+  readonly others: boolean;
+}
+
+export const TRIM_SETTINGS = {
+  /** Marge autour de la vue (m): le tri reste bon tant qu'elle n'en sort pas. */
+  margin: 3,
+  /** Ce dont le vent peut écarter un sommet de sa boîte (m). */
+  sway: 0.6,
+  /** Plus bas point qui se voit (m): le fond de l'eau. */
+  floor: -1,
+} as const;
+
+/** Rectangle vu par une caméra orthographique, dans son plan: axes et bornes, en mètres. */
+class Screen {
+  readonly right = new Vector3();
+  readonly up = new Vector3();
+  readonly back = new Vector3();
+  u = 0;
+  v = 0;
+  halfWidth = 0;
+  halfHeight = 0;
+
+  read(camera: OrthographicCamera): void {
+    camera.matrixWorld.extractBasis(this.right, this.up, this.back);
+    corner.setFromMatrixPosition(camera.matrixWorld);
+    this.u = corner.dot(this.right) + (camera.left + camera.right) / 2;
+    this.v = corner.dot(this.up) + (camera.top + camera.bottom) / 2;
+    this.halfWidth = (camera.right - camera.left) / 2 / camera.zoom;
+    this.halfHeight = (camera.top - camera.bottom) / 2 / camera.zoom;
+  }
+
+  copy(other: Screen): void {
+    this.right.copy(other.right);
+    this.up.copy(other.up);
+    this.back.copy(other.back);
+    this.u = other.u;
+    this.v = other.v;
+    this.halfWidth = other.halfWidth;
+    this.halfHeight = other.halfHeight;
+  }
+
+  /**
+   * Tout ce que montre `other` entre les hauteurs `low` et `high` tient-il dans ce rectangle élargi
+   * de `margin` ? Les huit coins suffisent: la projection est affine.
+   */
+  holds(other: Screen, low: number, high: number, margin: number): boolean {
+    const slope = other.back.y;
+    if (margin < 0 || slope < 0.05) return false;
+    for (let k = 0; k < 8; k++) {
+      const u = other.u + ((k & 1) === 0 ? -other.halfWidth : other.halfWidth);
+      const v = other.v + ((k & 2) === 0 ? -other.halfHeight : other.halfHeight);
+      const y = (k & 4) === 0 ? low : high;
+      const depth = (y - u * other.right.y - v * other.up.y) / slope;
+      corner
+        .copy(other.right)
+        .multiplyScalar(u)
+        .addScaledVector(other.up, v)
+        .addScaledVector(other.back, depth);
+      if (Math.abs(corner.dot(this.right) - this.u) > this.halfWidth + margin) return false;
+      if (Math.abs(corner.dot(this.up) - this.v) > this.halfHeight + margin) return false;
+    }
+    return true;
+  }
+}
+
+/** Un choix gardé d'une image à l'autre: pour quelle vue et quel soleil, et sa plage d'index. */
+interface Pick {
+  readonly offset: number;
+  readonly screen: Screen;
+  readonly toSun: Vector3;
+  count: number;
+  valid: boolean;
+}
+
+const corner = new Vector3();
+const centre = new Vector3();
+const half = new Vector3();
+const sun = new Vector3();
+const now = new Screen();
+
+export class FusedTrim {
+  /** Triangles gardés à part: la plage de la vue ou de l'ombre est réécrite depuis eux. */
+  private readonly source: Uint16Array | Uint32Array;
+  private readonly index: BufferAttribute;
+  private readonly whole: boolean;
+  private readonly view: Pick | null;
+  private readonly shadow: Pick | null;
+  private readonly top: number;
+
+  constructor(
+    private readonly geometry: BufferGeometry,
+    private readonly pieces: readonly FusedPiece[],
+    private readonly eye: Eye,
+    passes: FusedPasses,
+  ) {
+    const index = geometry.index;
+    if (index === null) throw new Error('tri des exemplaires: géométrie sans index');
+    this.source = index.array as Uint16Array | Uint32Array;
+    this.top = pieces.reduce<number>(
+      (top, piece) => Math.max(top, piece.box.max.y),
+      TRIM_SETTINGS.floor,
+    );
+    // La plage entière ne va au processeur graphique que si une passe la demande.
+    this.whole = passes.others;
+    const size = this.source.length;
+    let slots = this.whole ? 1 : 0;
+    const pick = (wanted: boolean): Pick | null =>
+      wanted
+        ? {
+            offset: size * slots++,
+            screen: new Screen(),
+            toSun: new Vector3(),
+            count: size,
+            valid: false,
+          }
+        : null;
+    this.view = pick(passes.view);
+    this.shadow = pick(passes.sun);
+    const array =
+      this.source instanceof Uint16Array
+        ? new Uint16Array(size * slots)
+        : new Uint32Array(size * slots);
+    for (let slot = 0; slot < slots; slot++) array.set(this.source, size * slot);
+    index.array = array;
+    (index as { count: number }).count = array.length;
+    this.index = index;
+    geometry.setDrawRange(0, size);
+  }
+
+  /** Règle ce que la passe de `camera` va dessiner. À appeler juste avant le dessin. */
+  apply(camera: Camera): void {
+    const eye = this.eye.camera;
+    if (eye !== null && camera === eye && this.view !== null) {
+      now.read(eye);
+      this.draw(this.view, null);
+      return;
+    }
+    if (eye !== null && camera.layers.isEnabled(SUN_LAYER) && this.shadow !== null) {
+      now.read(eye);
+      // La caméra d'ombre regarde depuis le soleil: son axe arrière pointe vers lui.
+      sun.setFromMatrixColumn(camera.matrixWorld, 2);
+      this.draw(this.shadow, sun);
+      return;
+    }
+    this.all();
+  }
+
+  /** Le maillage entier: sa plage à lui, ou une des autres remplie de tout. */
+  private all(): void {
+    const size = this.source.length;
+    if (this.whole) {
+      this.geometry.setDrawRange(0, size);
+      return;
+    }
+    const pick = this.view ?? this.shadow;
+    if (pick === null) return;
+    if (pick.count !== size) {
+      (this.index.array as Uint32Array).set(this.source, pick.offset);
+      this.send(pick, size);
+    }
+    pick.valid = false;
+    this.geometry.setDrawRange(pick.offset, size);
+  }
+
+  private draw(pick: Pick, toSun: Vector3 | null): void {
+    const { margin, floor } = TRIM_SETTINGS;
+    // Un soleil qui tourne déplace le bout des ombres: autant de marge en moins.
+    const drift = toSun === null ? 0 : this.reach(this.top, toSun) * pick.toSun.distanceTo(toSun);
+    if (!pick.valid || !pick.screen.holds(now, floor, this.top, margin - drift)) {
+      pick.screen.copy(now);
+      if (toSun !== null) pick.toSun.copy(toSun);
+      pick.valid = true;
+      this.select(pick, toSun);
+    }
+    this.geometry.setDrawRange(pick.offset, pick.count);
+  }
+
+  /** Longueur du rayon du soleil d'une hauteur `y` jusqu'au plus bas point visible (m). */
+  private reach(y: number, toSun: Vector3): number {
+    const s = INK_SETTINGS.sunShadow;
+    const rise = Math.max(0, y - TRIM_SETTINGS.floor);
+    return Math.min(s.maxRadius * 2, rise / Math.max(toSun.y, s.cullMinSine));
+  }
+
+  private select(pick: Pick, toSun: Vector3 | null): void {
+    const array = this.index.array as Uint32Array;
+    let at = pick.offset;
+    let from = 0;
+    let to = 0;
+    const flush = (): void => {
+      if (to === from) return;
+      array.set(this.source.subarray(from, to), at);
+      at += to - from;
+    };
+    for (const piece of this.pieces) {
+      if (!this.shows(pick.screen, piece.box, toSun)) continue;
+      if (piece.start !== to) {
+        flush();
+        from = piece.start;
+      }
+      to = piece.start + piece.count;
+    }
+    flush();
+    this.send(pick, at - pick.offset);
+  }
+
+  private send(pick: Pick, count: number): void {
+    pick.count = count;
+    if (count === 0) return;
+    this.index.addUpdateRange(pick.offset, count);
+    this.index.needsUpdate = true;
+  }
+
+  /** L'exemplaire (`toSun` nul), ou son ombre, peut-il paraître dans le rectangle et sa marge ? */
+  private shows(screen: Screen, box: Box3, toSun: Vector3 | null): boolean {
+    const { margin, sway } = TRIM_SETTINGS;
+    box.getCenter(centre);
+    box.getSize(half).multiplyScalar(0.5).addScalar(sway);
+    const { right, up } = screen;
+    const spread = (axis: Vector3): number =>
+      half.x * Math.abs(axis.x) + half.y * Math.abs(axis.y) + half.z * Math.abs(axis.z);
+    const u = centre.dot(right) - screen.u;
+    const v = centre.dot(up) - screen.v;
+    const reachU = screen.halfWidth + margin + spread(right);
+    const reachV = screen.halfHeight + margin + spread(up);
+    if (toSun === null) return Math.abs(u) <= reachU && Math.abs(v) <= reachV;
+    // L'ombre: la boîte traînée le long du rayon, donc un segment épais à l'écran.
+    const length = this.reach(box.max.y + sway, toSun);
+    const du = -length * toSun.dot(right);
+    const dv = -length * toSun.dot(up);
+    if (Math.min(u, u + du) > reachU || Math.max(u, u + du) < -reachU) return false;
+    if (Math.min(v, v + dv) > reachV || Math.max(v, v + dv) < -reachV) return false;
+    return Math.abs(u * dv - v * du) <= reachU * Math.abs(dv) + reachV * Math.abs(du);
+  }
+}
+
+/** Branche le tri sur un maillage fusionné. */
+export function trimFused(
+  mesh: Mesh,
+  pieces: readonly FusedPiece[],
+  eye: Eye,
+  passes: FusedPasses,
+): void {
+  const trim = new FusedTrim(mesh.geometry, pieces, eye, passes);
+  mesh.onBeforeRender = (_renderer, _scene, camera): void => {
+    trim.apply(camera);
+  };
+}
