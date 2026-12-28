@@ -28,7 +28,7 @@
           "text": "Un plan, s'il vous plaît.",
           "when": [],
           "effects": [],
-          "next": "n2"
+          "next": "n2-plan"
         },
         {
           "id": "siege",
@@ -36,8 +36,29 @@
           "when": [],
           "effects": [],
           "next": "n2"
+        },
+        {
+          "id": "plus-tard",
+          "text": "Plus tard, les nouvelles.",
+          "when": [],
+          "effects": [],
+          "next": "presse"
         }
       ]
+    },
+    "n2-plan": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Un plan, tout de suite. Et vous cherchez le siège, je parie: dix étages. Au guichet des badges, demandez Prudence.",
+      "emote": null,
+      "next": "n3"
+    },
+    "presse": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Pressés ? Ça se soigne. Tenez, le plan, et gardez votre euro: les gardes ne paient pas le premier.",
+      "emote": null,
+      "next": "note"
     },
     "n2": {
       "kind": "line",
@@ -56,7 +77,7 @@
     "n4": {
       "kind": "line",
       "speaker": "nanou",
-      "text": "Et prenez un ticket de tram, un journal. Mon kiosque, c'est la pharmacie des arrivants.",
+      "text": "La Ceinture est en révision: gardez vos sous pour un journal. Mon kiosque, c'est la pharmacie des arrivants.",
       "emote": null,
       "next": "n5"
     },
