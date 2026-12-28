@@ -1,5 +1,7 @@
 /** Passage de l'état aux messages de tranche, et retour. Pur: testé sans réseau. */
 import type { Content } from '../donnees/charger';
+import type { SceneRun, StoryState } from '../donnees/schemas/scene';
+import type { CommonState } from '../etat/commun';
 import { slowOf } from '../etat/joueur';
 import { slowOfPlace } from '../etat/lieu';
 import type { Slice, WorldState } from '../etat/monde';
@@ -18,12 +20,48 @@ export function currentPlace(world: WorldState): WorldState['places'][string] {
   return place;
 }
 
+/** La scène en cours sans ses deux minuteries d'hôte (lecteur seul, touche relâchée depuis peu). */
+function sceneForGuest(run: SceneRun): SceneRun {
+  const { gestures, ...shown } = run;
+  delete shown.readAt;
+  if (gestures === undefined) return shown;
+  const [a, b] = gestures;
+  return {
+    ...shown,
+    gestures: [
+      { down: a.down, since: a.since },
+      { down: b.down, since: b.since },
+    ],
+  };
+}
+
+/**
+ * Ce que l'invité lit de l'histoire: la scène qui se joue, la rame et ses heures, les suites
+ * suivies, la fin de chapitre. Restent chez l'hôte, seul à s'en servir (et à les sauvegarder): la
+ * file, les scènes rangées, le départ demandé, qui a appelé la rame et ce qui la retient. Huit
+ * scènes rangées feraient à elles seules deux fois le budget de la tranche, et une tranche hors
+ * budget ne part pas: l'écran de l'invité se figerait.
+ */
+function commonForGuest(common: CommonState): CommonState {
+  if (common.story === undefined) return common;
+  const { tracked, scene, train, ending } = common.story;
+  const story: StoryState = {
+    tracked,
+    scene: scene === null ? null : sceneForGuest(scene),
+    queue: [],
+  };
+  if (ending !== undefined) story.ending = ending;
+  if (train !== undefined)
+    story.train = { event: train.event, place: train.place, from: train.from, to: train.to };
+  return { ...common, story };
+}
+
 export function sliceMessage<S extends Slice>(world: WorldState, slice: S): SliceMessage<S>;
 export function sliceMessage(world: WorldState, slice: Slice): SliceMessage<Slice> {
   const tick = world.tick;
   switch (slice) {
     case 'common':
-      return { tick, seed: world.seed, common: world.common };
+      return { tick, seed: world.seed, common: commonForGuest(world.common) };
     case 'players':
       return { tick, players: [slowOf(world.players[0]), slowOf(world.players[1])] };
     case 'progress':

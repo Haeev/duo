@@ -40,6 +40,11 @@ function minutesToStop(sim: SimContext, rame: Rame): number {
   return dwellOf(event) + train.departure.minutes - since + train.arrival.minutes;
 }
 
+/** Au centième de minute (0,02 s): la tranche « commun » est comptée à l'octet. */
+function hundredth(minutes: number): number {
+  return Math.round(minutes * 100) / 100;
+}
+
 /** Appelle la rame d'un événement. Sans effet si elle est déjà là ou en chemin. */
 export function callTrain(
   sim: SimContext,
@@ -56,9 +61,9 @@ export function callTrain(
     event,
     place: run.place,
     scene: run.id,
-    from: gameMinutes(sim) + minutesToStop(sim, rame),
+    from: hundredth(gameMinutes(sim) + minutesToStop(sim, rame)),
     to: null,
-    while: whileFact,
+    ...(whileFact === null ? {} : { while: whileFact }),
   };
   sim.touch('common');
 }
@@ -77,7 +82,7 @@ export function releaseTrain(sim: SimContext): void {
     forget(sim);
     return;
   }
-  called.to = Math.max(gameMinutes(sim), called.from);
+  called.to = Math.max(hundredth(gameMinutes(sim)), called.from);
   sim.touch('common');
 }
 
@@ -91,9 +96,9 @@ export function trainIsStopped(sim: SimContext): boolean {
 function held(sim: SimContext, called: CalledTrain): boolean {
   const story = storyOf(sim.world);
   const same = (run: SceneRun | null): boolean =>
-    run?.id === called.scene && run.place === called.place;
+    run !== null && run.id === called.scene && run.place === called.place;
   if (same(story.scene) || (story.paused ?? []).some(same)) return true;
-  return called.while !== null && sim.world.progress.memory[called.while]?.v === true;
+  return called.while !== undefined && sim.world.progress.memory[called.while]?.v === true;
 }
 
 /** Fait repartir la rame que plus rien ne retient, et l'oublie une fois partie. */

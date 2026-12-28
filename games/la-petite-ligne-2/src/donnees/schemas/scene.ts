@@ -201,16 +201,17 @@ export const StoryStateSchema = v.strictObject({
   /**
    * Rame appelée par une scène (`simulation/monde/trains-appeles.ts`): elle s'arrête à `from` et
    * repart à `to` (`null`: pas encore), en minutes de jeu depuis l'aube du premier jour. Absent:
-   * aucune, et dans toute sauvegarde d'avant la 0.25.
+   * aucune, et dans toute sauvegarde d'avant la 0.25. `scene` et `while` (qui la retient) ne
+   * servent qu'à l'hôte: l'invité ne les reçoit pas.
    */
   train: v.exactOptional(
     v.strictObject({
       event: IdSchema,
       place: IdSchema,
-      scene: IdSchema,
+      scene: v.exactOptional(IdSchema),
       from: v.pipe(FiniteSchema, v.minValue(0)),
       to: v.nullable(v.pipe(FiniteSchema, v.minValue(0))),
-      while: v.nullable(FactKeySchema),
+      while: v.exactOptional(FactKeySchema),
     }),
   ),
   /** Départ demandé par l'effet `travel_to`, pris quand la scène en cours est finie. */

@@ -1,6 +1,8 @@
 // Budgets de taille des messages (ADR 0019): tenus au départ et sur un état fabriqué « au pire ».
 import * as v from 'valibot';
 import { afterAll, describe, expect, it } from 'vitest';
+import type { SceneRun, StoryState } from '../src/donnees/schemas/scene';
+import { SCENE_WAITING } from '../src/simulation/scenes/reglages';
 import { SLICES, WorldSchema } from '../src/etat/monde';
 import type { Stack } from '../src/etat/joueur';
 import { BUDGET_BYTES, FastSchema, SLICE_SCHEMAS } from '../src/reseau/canaux';
@@ -13,6 +15,54 @@ const SDK_LIMIT = 64 * 1024;
 const SAVE_BUDGET = 512 * 1024;
 
 const content = gameContent();
+
+/**
+ * L'histoire au plus chargé: une scène en plein geste à deux, la caméra posée, huit scènes rangées
+ * qui attendent ailleurs, une rame appelée, la file pleine, un départ et une fin de chapitre.
+ * Les noms sont les plus longs d'Aubrune.
+ */
+function worstStory(): StoryState {
+  const tick = 9_999_999;
+  const run = (id: string): SceneRun => ({
+    id,
+    place: 'combe-veilleuse',
+    beat: 19,
+    since: tick,
+    roleA: 1,
+    read: [false, false],
+    parts: [false, false],
+    camera: { focus: { point: 'halte-p-guichet' }, until: tick },
+    fade: 'clear',
+  });
+  return {
+    tracked: ['la-fete-des-barrieres-fleuries', 'la-fete-des-barrieres-fleuries'],
+    scene: {
+      ...run('la-repetition-de-la-fanfare'),
+      readAt: tick,
+      gestures: [
+        { down: true, since: tick, offSince: tick },
+        { down: true, since: tick, offSince: tick },
+      ],
+    },
+    queue: Array.from({ length: 4 }, () => 'la-veillee-du-premier-train'),
+    paused: Array.from({ length: SCENE_WAITING.max }, () => run('le-lumignon-de-la-barriere')),
+    train: {
+      event: 'depart-du-train-du-samedi',
+      place: 'combe-veilleuse',
+      scene: 'la-repetition-de-la-fanfare',
+      from: 123_456.789012345,
+      to: 123_456.789012345,
+      while: 'aubrune.autorail.en-gare',
+    },
+    departure: {
+      to: 'combe-veilleuse',
+      since: tick,
+      ending: 'a-suivre-combe-veilleuse',
+      arrival: { kind: 'night', minute: 480, wakeAt: 85 },
+    },
+    ending: { place: 'combe-veilleuse', id: 'a-suivre-combe-veilleuse', closed: [false, false] },
+  };
+}
 
 /** Le pire que les règles du jalon 1 permettent: sacs pleins, sol jonché, mémoire et collections remplies. */
 function worstCase(): ReturnType<typeof newSim> {
@@ -51,6 +101,12 @@ function worstCase(): ReturnType<typeof newSim> {
       talkingWith: null,
       body: { x: 1, y: 1, facing: 0, speed: 0 },
     };
+  sim.world.common.story = worstStory();
+  sim.world.common.outlook = {
+    weather: 'overcast',
+    events: Array.from({ length: 8 }, (_, i) => `veillee-du-quai-printemps-${String(i)}`),
+  };
+  sim.world.common.chest = 9_999_999;
   const progress = sim.world.progress;
   for (let i = 0; i < 300; i++)
     progress.memory[`essai-gare.sujet-${i}.detail`] = { v: `valeur-${i}`, by: 'duo', day: 999 };
@@ -110,6 +166,18 @@ describe('tailles des messages', () => {
       place: true,
       fast: true,
     });
+    // À l'embarquement, une scène encore en cours et le trajet voyagent ensemble. Annonces: trois
+    // au plus le même jour dans les données (train, fête et première veillée), et non huit.
+    sim.world.common.outlook?.events.splice(3);
+    sim.world.common.phase = 'boarding';
+    sim.world.common.travel = {
+      to: 'combe-veilleuse',
+      boarded: [false, false],
+      loaded: [false, false],
+      since: null,
+    };
+    sizes.commonBoarding = byteLength(sliceMessage(sim.world, 'common'));
+    expect(sizes.commonBoarding).toBeLessThanOrEqual(BUDGET_BYTES.common);
     TAILLES_AU_PIRE = sizes;
   });
 

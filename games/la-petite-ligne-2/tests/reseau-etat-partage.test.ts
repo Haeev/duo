@@ -55,6 +55,12 @@ const content = gameContent();
 const LOCAL: Readonly<Record<string, string>> = {
   'world.rng':
     'état du générateur aléatoire de la simulation: il change à chaque pas et ne sert qu’à l’hôte, seul à simuler',
+  'world.common.story.queue': 'file des scènes à jouer: l’hôte seul la lit',
+  'world.common.story.paused':
+    'scènes rangées qui attendent ailleurs: l’hôte seul les reprend, et huit d’entre elles ne tiennent pas dans la tranche « commun »',
+  'world.common.story.departure': 'départ demandé, pris par l’hôte à la fin de la scène',
+  'world.common.story.train.scene': 'qui a appelé la rame: ne sert qu’à la retenir, chez l’hôte',
+  'world.common.story.train.while': 'fait qui retient la rame: jugé par l’hôte',
 };
 
 // Envois de l'hôte, mesurés à la sortie.
@@ -165,7 +171,14 @@ const centi = (value: number): number => Math.round(value * 100) / 100;
 function sharedView(world: WorldState): unknown {
   const copy = v.parse(WorldSchema, JSON.parse(JSON.stringify(world)));
   const view: Record<string, unknown> = { ...copy };
-  for (const path of Object.keys(LOCAL)) Reflect.deleteProperty(view, path.replace('world.', ''));
+  for (const path of Object.keys(LOCAL)) {
+    const keys = path.split('.').slice(1);
+    const last = keys.pop() ?? '';
+    let at: unknown = view;
+    for (const key of keys)
+      at = typeof at === 'object' && at !== null ? Reflect.get(at, key) : undefined;
+    if (typeof at === 'object' && at !== null) Reflect.deleteProperty(at, last);
+  }
   const place = copy.places[copy.common.place];
   if (place === undefined) throw new Error('lieu courant sans état');
   for (const villager of Object.values(place.villagers)) {
