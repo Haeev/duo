@@ -5,8 +5,15 @@ import type { SceneRun, StoryState } from '../src/donnees/schemas/scene';
 import { SCENE_WAITING } from '../src/simulation/scenes/reglages';
 import { SLICES, WorldSchema } from '../src/etat/monde';
 import type { Stack } from '../src/etat/joueur';
-import { BUDGET_BYTES, FastSchema, SLICE_SCHEMAS } from '../src/reseau/canaux';
-import { byteLength, currentPlace, fastMessage, sliceMessage } from '../src/reseau/tranches';
+import { BUDGET_BYTES, CommonWireSchema, FastSchema, SLICE_SCHEMAS } from '../src/reseau/canaux';
+import {
+  byteLength,
+  currentPlace,
+  fastMessage,
+  packCommon,
+  sliceMessage,
+  unpackCommon,
+} from '../src/reseau/tranches';
 import { snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { gameContent, newSim } from './aides';
 
@@ -15,6 +22,20 @@ const SDK_LIMIT = 64 * 1024;
 const SAVE_BUDGET = 512 * 1024;
 
 const content = gameContent();
+/** Part du budget de « commun » qui reste libre au pire: l'histoire et le calendrier grandissent. */
+const COMMON_FREE = 0.15;
+
+/** Le même contenu, où le lieu de l'état au pire a ses huit annonces, au bout d'un long calendrier. */
+function withCalendar(world: ReturnType<typeof newSim>['world']): typeof content {
+  const model = Object.values(content.time.events)
+    .flat()
+    .find((e) => e.announce);
+  if (model === undefined) throw new Error('aucun événement annoncé');
+  const other = Array.from({ length: 100 }, (_, i) => ({ ...model, id: `autre-${String(i)}` }));
+  const announced = (world.common.outlook?.events ?? []).map((id) => ({ ...model, id }));
+  const events = { ...content.time.events, [world.common.place]: [...other, ...announced] };
+  return { ...content, time: { ...content.time, events } };
+}
 
 /**
  * L'histoire au plus chargé: une scène en plein geste à deux, la caméra posée, huit scènes rangées
@@ -157,6 +178,17 @@ describe('tailles des messages', () => {
     }
     sizes.fast = byteLength(fastMessage(sim.world, content, 123_456));
     expect(sizes.fast).toBeLessThanOrEqual(BUDGET_BYTES.fast);
+    // La scène et la rame sont au lieu courant, le plus long nom des lieux livrés.
+    sim.world.common.place = 'combe-veilleuse';
+    // « commun » voyage avec ses annonces par leur rang: c'est cette taille que l'hôte mesure.
+    const calendar = withCalendar(sim.world);
+    const wire = packCommon(sliceMessage(sim.world, 'common'), calendar);
+    sizes.common = byteLength(wire);
+    expect(sizes.common).toBeLessThanOrEqual(BUDGET_BYTES.common * (1 - COMMON_FREE));
+    const received = v.parse(CommonWireSchema, JSON.parse(JSON.stringify(wire)));
+    expect(unpackCommon(received.common, calendar)).toEqual(
+      sliceMessage(sim.world, 'common').common,
+    );
     // Aucun budget n'approche la limite du SDK: un message refusé n'arrête jamais la partie.
     for (const budget of Object.values(BUDGET_BYTES))
       expect(budget).toBeLessThanOrEqual(SDK_LIMIT / 2);
@@ -167,9 +199,7 @@ describe('tailles des messages', () => {
       place: true,
       fast: true,
     });
-    // À l'embarquement, une scène encore en cours et le trajet voyagent ensemble. Annonces: trois
-    // au plus le même jour dans les données (train, fête et première veillée), et non huit.
-    sim.world.common.outlook?.events.splice(3);
+    // À l'embarquement, une scène encore en cours et le trajet voyagent ensemble.
     sim.world.common.phase = 'boarding';
     sim.world.common.travel = {
       to: 'combe-veilleuse',
@@ -177,8 +207,8 @@ describe('tailles des messages', () => {
       loaded: [false, false],
       since: null,
     };
-    sizes.commonBoarding = byteLength(sliceMessage(sim.world, 'common'));
-    expect(sizes.commonBoarding).toBeLessThanOrEqual(BUDGET_BYTES.common);
+    sizes.commonBoarding = byteLength(packCommon(sliceMessage(sim.world, 'common'), calendar));
+    expect(sizes.commonBoarding).toBeLessThanOrEqual(BUDGET_BYTES.common * (1 - COMMON_FREE));
     TAILLES_AU_PIRE = sizes;
   });
 

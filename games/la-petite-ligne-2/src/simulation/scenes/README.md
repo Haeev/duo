@@ -19,3 +19,7 @@ Une scène (`donnees/lieux/<lieu>/scenes/<id>.json`, schéma `src/donnees/schema
 - Geste `choose` (« choisir »): options, bonne réponse et effets des erreurs dans les données; touches 1 à 4 (`choiceTakesKeys`, intention `scene_choose`). L'autre joueur ne reçoit que l'effet qu'il voit. Test: `tests/scenes-choisir.test.ts`.
 - L'invité ne reçoit pas les scènes rangées, la file ni qui retient la rame (`reseau/tranches.ts`): la tranche « commun » tient son budget au pire (`tests/tailles.test.ts`).
 - Pendant un geste demandé, la touche d'action ne vise rien d'autre (`gestureTakesKey`, lu par `entrees/commandes.ts`).
+
+## Reprise d'une partie 0.24.0 (`reprise.ts`)
+
+Les rames appelées par les scènes n'existaient pas: au premier pas, celle qu'une scène en cours a annoncée, ou que son fait retient, est remise à quai. Cas laissé tel quel (AR04, accepté le 2026-12-28): une partie fermée en plein concert du quai garde Rosalie à quai, au plus jusqu'au samedi suivant, 14 h 40. Rien n'est bloqué; faire repartir la rame demanderait de la recréer, et elle fermerait la voie à la draisine.

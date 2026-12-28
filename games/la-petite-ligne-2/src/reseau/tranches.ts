@@ -5,7 +5,7 @@ import type { CommonState } from '../etat/commun';
 import { slowOf } from '../etat/joueur';
 import { slowOfPlace } from '../etat/lieu';
 import type { Slice, WorldState } from '../etat/monde';
-import type { FastMessage, SliceMessage } from './canaux';
+import type { CommonWire, FastMessage, SliceMessage } from './canaux';
 
 const encoder = new TextEncoder();
 
@@ -66,6 +66,57 @@ export function sliceMessage(world: WorldState, slice: Slice): SliceMessage<Slic
     case 'place':
       return { tick, id: world.common.place, place: slowOfPlace(currentPlace(world)) };
   }
+}
+
+type Wired = CommonWire['common'];
+
+/** Le lieu courant ne se redit pas: seul un autre lieu est écrit. */
+function withoutHere<T extends { place: string }>(
+  item: T,
+  here: string,
+): Omit<T, 'place'> & { place?: string } {
+  const { place, ...rest } = item;
+  return place === here ? rest : { ...rest, place };
+}
+
+/** « commun » prêt à partir, sans redite (`CommonWireSchema`). */
+export function packCommon(message: SliceMessage<'common'>, content: Content): CommonWire {
+  const { outlook, story, ...rest } = message.common;
+  const common: Wired = { ...rest };
+  if (outlook !== undefined) {
+    const calendar = content.time.events[rest.place] ?? [];
+    const events = outlook.events.map((id) => {
+      const rank = calendar.findIndex((event) => event.id === id);
+      return rank === -1 ? id : rank;
+    });
+    common.outlook = { ...outlook, events };
+  }
+  if (story !== undefined) {
+    const { scene, train, ...kept } = story;
+    common.story = { ...kept, scene: scene === null ? null : withoutHere(scene, rest.place) };
+    if (train !== undefined) common.story.train = withoutHere(train, rest.place);
+  }
+  return { ...message, common };
+}
+
+/** L'inverse, chez l'invité, une fois les fiches du lieu chargées. */
+export function unpackCommon(wire: Wired, content: Content): CommonState {
+  const { outlook, story, ...rest } = wire;
+  const common: CommonState = { ...rest };
+  if (outlook !== undefined) {
+    const calendar = content.time.events[rest.place] ?? [];
+    const events = outlook.events.flatMap((at) => {
+      const id = typeof at === 'number' ? calendar[at]?.id : at;
+      return id === undefined ? [] : [id];
+    });
+    common.outlook = { ...outlook, events };
+  }
+  if (story !== undefined) {
+    const { scene, train, ...kept } = story;
+    common.story = { ...kept, scene: scene === null ? null : { place: rest.place, ...scene } };
+    if (train !== undefined) common.story.train = { place: rest.place, ...train };
+  }
+  return common;
 }
 
 /**

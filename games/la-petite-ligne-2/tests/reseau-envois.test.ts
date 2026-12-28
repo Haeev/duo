@@ -256,3 +256,76 @@ describe('reprise de la liaison', () => {
     expect(duo.guest.world()?.players[1].money).toBe(77);
   });
 });
+
+describe('message au-dessus de son budget', () => {
+  /** Des annonces et des suites aux noms démesurés: « commun » passe loin au-dessus de 1 024 octets. */
+  function swell(sim: Sim): void {
+    const long = (i: number): string => `inconnu-${String(i).padStart(2, '0')}-`.padEnd(40, 'x');
+    const tick = 9_999_999;
+    sim.world.common.outlook = {
+      weather: 'rain',
+      events: Array.from({ length: 8 }, (_, i) => long(i)),
+    };
+    sim.world.common.story = {
+      tracked: [long(8), long(9)],
+      scene: {
+        id: long(10),
+        place: 'essai-gare',
+        beat: 1,
+        since: tick,
+        roleA: 0,
+        read: [false, false],
+        parts: [false, false],
+        camera: { focus: { point: long(11) }, until: tick },
+        fade: 'clear',
+        gestures: [
+          { down: true, since: tick },
+          { down: true, since: tick },
+        ],
+      },
+      queue: [],
+      ending: { place: long(12), id: long(13), closed: [false, false] },
+    };
+    sim.world.common.chest = 4242;
+    sim.revisions.common += 1;
+    expect(v.safeParse(WorldSchema, sim.world).success).toBe(true);
+    expect(byteLength(sim.world.common)).toBeGreaterThan(BUDGET_BYTES.common);
+  }
+
+  it('« commun » trop lourd part quand même: l’invité le reçoit, et s’assemble après une reconnexion', () => {
+    const sim = newSim(content);
+    const duo = pair(sim, { latencyMs: 20, jitterMs: 5, lossPercent: 0 });
+    duo.run(20);
+    swell(sim);
+    duo.host.sendAll();
+    duo.run(3);
+    expect(duo.guest.world()?.common).toEqual(sim.world.common);
+    const errors = duo.log.entries.filter((e) => e.level === 'error');
+    expect(errors.length, 'dit une fois, pas à chaque pas').toBe(1);
+
+    // L'invité relance son jeu: il repart de rien, avec le même hôte.
+    duo.guest.dispose();
+    const back = createGuest(content, duo.link.guest, MEMBERS[1].id, { now: () => 0 });
+    expect(back.ready()).toBe(false);
+    duo.host.resume();
+    duo.run(10);
+    expect(back.world()?.common).toEqual(sim.world.common);
+    back.dispose();
+  });
+
+  it('une tranche refusée par la limite du SDK n’est pas tenue pour envoyée: elle part dès qu’elle tient', () => {
+    const sim = newSim(content);
+    const duo = pair(sim, { latencyMs: 0, jitterMs: 0, lossPercent: 0 });
+    duo.run(20);
+    const name = sim.world.players[0].name;
+    sim.world.players[0].name = 'n'.repeat(SDK_LIMIT);
+    sim.world.players[0].money = 77;
+    sim.revisions.players += 1;
+    duo.run(5);
+    expect(duo.guest.world()?.players[0].money).not.toBe(77);
+    // Rien ne dit que l'état a changé: c'est à l'hôte de se souvenir que rien n'est parti.
+    sim.world.players[0].name = name;
+    duo.run(5);
+    expect(duo.guest.world()?.players[0].money).toBe(77);
+  });
+});
