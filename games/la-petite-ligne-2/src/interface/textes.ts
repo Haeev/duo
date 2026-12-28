@@ -99,6 +99,8 @@ export const TEXTS = {
     'missing-materials': 'Il manque des matériaux',
     'instrument-too-simple': 'Instrument trop simple',
     'music-playing': 'Air en cours',
+    'name-empty': 'Il lui faut un nom',
+    'name-taken': 'Ce nom est déjà pris',
     'need-instrument': 'Il faut un instrument',
     'need-tuner': 'Il faut un diapason',
     'need-rod': 'Il faut une canne',
