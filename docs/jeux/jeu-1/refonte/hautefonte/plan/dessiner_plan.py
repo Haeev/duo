@@ -18,6 +18,7 @@ Lancer: python3 -I dessiner_plan.py   (puis rsvg-convert pour les PNG, voir plan
 """
 
 import functools
+import importlib.util
 import heapq
 import json
 import math
@@ -2360,7 +2361,11 @@ VILLE_SUD, VILLE_EST = (0, 448, 256, 64), (224, 316, 32, 132)
 # Les voies vont d'un seul tenant jusqu'au bout de l'emprise élargie (deux morceaux bout à bout laissent une entaille dans le
 # remblai); les trains se repèrent à leur arrêt, une voie plus longue ne change ni leur horaire ni leur place. Ces bandes vont
 # jusqu'aux bords des tuiles de 32 m que l'on charge depuis la Gare: aucune n'y plante le bois du hors-jeu.
-VOIES_EMPRISE = (0, 256, 256, 60)
+# Quartiers bâtis après la Gare, un module chacun dans `quartiers/` (fonction `quartier(m)`). `arcades_lieu` (lot A1) est prêt
+# mais éteint: allumé, le lot de fiches d'Hautefonte passe à 676 234 octets pour un budget de 600 000 (ADR 0029).
+QUARTIERS = ()
+EMPRISE_EST = 448 if 'arcades_lieu' in QUARTIERS else 256      # jusque sous le Rempart des Arcades, qui regarde passer les trains
+VOIES_EMPRISE = (0, 256, EMPRISE_EST, 60)
 QUAIS_AUTOUR = [('nord', (0, 256, 224, 24)), ('est', (224, 256, 32, 60))]
 VILLE_FOND = 478      # y du premier trottoir au sud de la rue des Lampistes: ses îlots ne se voient pas d'ici
 # Le bout d'une rue fermée est au seuil de la ville à venir (zone V): le graphe peint des bandes à bouts ronds, et une arête
@@ -2682,7 +2687,7 @@ COURS_OUVERTES = {
     },
 }
 
-GEN_PREFIXES = ('reverbere-rue-', 'lanterne-quai-9-', 'ville-')
+GEN_PREFIXES = ('reverbere-rue-', 'lanterne-quai-9-', 'ville-', 'arc-')
 # Ressources du dehors (nature.json): ce qu'on fouille ou ramasse, avec sa fiche (donnees/commun/ressources/).
 RESSOURCES = [
     {'id': 'fouille-ballast-heurtoirs', 'nature': 'fouille', 'x': 216.5, 'y': 302.5, 'noeud': 'quai-9-e', 'acte': 1,
@@ -3197,6 +3202,17 @@ def ecrire_mobilier(chemin_f, poses, generes):
         f.write('\n'.join(lignes) + '\n')
 
 
+def modules_de_quartier():
+    """Les modules des quartiers allumés (`QUARTIERS`)."""
+    out = []
+    for nom in QUARTIERS:
+        spec = importlib.util.spec_from_file_location(nom, os.path.join(ICI, 'quartiers', nom + '.py'))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        out.append(module)
+    return out
+
+
 def exporter_prototype(ecrire=True):
     dehors = os.path.join(JEU, 'donnees-src', 'lieux', 'hautefonte', 'plan', 'dehors')
     pn = dict(PROTO_NOEUDS)
@@ -3429,7 +3445,7 @@ def exporter_prototype(ecrire=True):
                   ('rects', rects)]
     zones = {
         'E': {'nom': "L'emprise des voies (hors prototype)", 'acte': 9, 'couleur': '#C9C2B4',
-              'poly': [[0, 224], [96, 224], [96, 256], [256, 256], [256, 316], [218, 316], [218, 301.75], [108, 301.75], [108, 306], [96, 306], [96, 309],
+              'poly': [[0, 224], [96, 224], [96, 256], [EMPRISE_EST, 256], [EMPRISE_EST, 316], [218, 316], [218, 301.75], [108, 301.75], [108, 306], [96, 306], [96, 309],
                        # Le passage de l'autorail dans la grille du quai 9 bis: une bande d'un mètre hors zone, au ras du quai,
                        # devant la voiture à l'arrêt (x 49 à 63). Sans zone, ni grille ni marche: on monte et on descend de
                        # l'autorail, on ne va pas sur la voie.
@@ -3494,13 +3510,31 @@ def exporter_prototype(ecrire=True):
         poses = [m_ for m_ in json.load(f)['meubles'] if not m_['id'].startswith(GEN_PREFIXES)]
     generes = mobilier_genere(bats, noeuds, arbres, poses)
     generes += mobilier_densite(bats, noeuds, [(m_['x'], m_['y']) for m_ in poses + generes + arbres])
+    quartiers = [module.quartier(sys.modules[__name__]) for module in modules_de_quartier()]
     ville = [{'id': 'ville-' + i, 'type': ty, 'x': x, 'y': y, 'rotation': ro, 'pourquoi': pq, 'acte': 9} for i, ty, x, y, ro, pq in POSES_VILLE]
     donnees = {'batiments': bats, 'arbres': arbres, 'poses': poses, 'generes': generes, 'rails': rails, 'parcelles': parcelles,
                'points': points, 'noeuds': noeuds, 'aretes': aretes, 'zones': zones, 'ressources': ressources}
     if not ecrire:
         return donnees
+    # Les quartiers bâtis s'ajoutent à la Gare: chacun est un module de `quartiers/` qui rend ses éléments.
+    bats, noeuds = bats + suites, dict(noeuds)
+    liaisons, conditions = [], {}
+    for q in quartiers:
+        bats, rails, aretes, points = bats + q['batiments'], rails + q['rails'], aretes + q['aretes'], points + q['points']
+        noeuds.update(q['noeuds'])
+        ville, liaisons = ville + q['meubles'], liaisons + q['liaisons']
+        zones.update(q['zones'])
+        bordures['habillages'].update(q['habillages'])
+        bordures['rendus'] += [h for h in q['habillages'] if h not in bordures['rendus']]
+        bordures['regle'].update(q['regle'])
+        bordures['exceptions'] += q['exceptions']
+        dict(sols_suite)['par_zone'].update(q['sols_zones'])
+        dict(sols_suite)['rects'].extend(q['rects'])
+        conditions.update(q['conditions'])
     ecrire_mobilier(J(dehors, 'mobilier.json'), poses, generes + ville)
-    _ecrire_liste(J(dehors, 'batiments.json'), [], 'batiments', bats + suites, [])
+    if conditions:
+        _ecrire_liste(J(dehors, 'conditions.json'), [], 'conditions', dict(sorted(conditions.items())), [])
+    _ecrire_liste(J(dehors, 'batiments.json'), [], 'batiments', bats, [])
     _ecrire_liste(J(dehors, 'eau-et-rail.json'), [' "eaux": []', ' "plans_eau": []'], 'rails', rails, [('ouvrages', [])])
     _ecrire_liste(J(dehors, 'sols.json'), [], 'parcelles', parcelles, sols_suite)
     _ecrire_liste(J(dehors, 'nature.json'), [' "vegetation": []'], 'arbres', arbres,
@@ -3510,9 +3544,9 @@ def exporter_prototype(ecrire=True):
         {'id': 'consigne', 'x': CONSIGNE[0], 'y': CONSIGNE[1] - LIEU_DY, 'role': 'poste', 'qui': None,
          'pourquoi': "devant la malle commune de la consigne, à la tête du quai 9: on y pose les valises en descendant de l'autorail"}])])
     _ecrire_liste(J(dehors, 'zones.json'), [], 'zones', zones, [('bordures', bordures)])
-    _ecrire_liste(J(dehors, 'chemins.json'), [], 'noeuds', noeuds, [('aretes', aretes), ('verrous', {})])
+    _ecrire_liste(J(dehors, 'chemins.json'), [], 'noeuds', noeuds, [('aretes', aretes)] + ([('liaisons', liaisons)] if liaisons else []) + [('verrous', {})])
     print('prototype écrit: %d bâtiments, %d voies, %d parcelles, %d nœuds, %d arêtes, %d meubles posés, %d générés' % (
-        len(bats) + len(suites), len(rails), len(parcelles), len(noeuds), len(aretes), len(poses), len(generes) + len(ville)))
+        len(bats), len(rails), len(parcelles), len(noeuds), len(aretes), len(poses), len(generes) + len(ville)))
     return donnees
 
 
