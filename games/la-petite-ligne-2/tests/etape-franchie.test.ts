@@ -110,6 +110,35 @@ describe('ligne « Étape franchie »', () => {
       expect(other.notice(12)).not.toContain('Étape franchie');
     });
 
+  it('branchée dans l’interface: la recette puis chaque étape se lisent, une par une (CJ02, CJ03)', async () => {
+    const page = installDom();
+    const sim = afterStory(content, []);
+    const guest = screen(page, sim, 1);
+    guest.notice();
+    await vi.dynamicImportSettled();
+    const steps = Object.values(placeOf(content).quests)
+      .flatMap((q) => q.chapters.flatMap((c) => c.steps.map((s) => ({ quest: q.id, s }))))
+      .filter(({ s }) => !s.together && s.done.every((c) => c.type === 'deliver'))
+      .slice(0, 3);
+    const [recipe] = Object.values(content.recipes);
+    if (recipe === undefined || steps.length < 3) throw new Error('recette ou étapes');
+    guest.emit([
+      ...steps.map(({ quest, s }) => doneBy(0, quest, s.id)),
+      { type: 'reward_given', kind: 'recipe', id: recipe.id, by: 0 },
+    ]);
+    const seen: string[] = [];
+    for (let i = 0; i < 450; i++) {
+      const text = guest.notice();
+      if (text !== '' && text !== seen.at(-1)) seen.push(text);
+    }
+    expect(seen[0]).toContain(recipe.name);
+    const objectives = steps.map(({ quest, s }) => stepText(sim.world, content, 1, quest, s.id));
+    expect(seen.slice(1)).toHaveLength(3);
+    objectives.forEach((o, i) => {
+      expect(seen[i + 1]).toContain(`Étape franchie : ${o ?? '?'}`);
+    });
+  });
+
   it('chez l’invité, l’événement précède la progression: la ligne attend l’état et dit tout', async () => {
     const page = installDom();
     const sim = atStep();

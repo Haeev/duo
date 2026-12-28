@@ -1180,8 +1180,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
             }) ??
             (fishing.capturing() ? null : eatPrompt(view.content, world, me, pad.label('act'))));
       const stepped = stepLines.frame(world, me);
-      // Un avis dure depuis l'heure qu'on lui donne: la phrase reste le temps de se lire.
-      if (stepped !== null) hud.notice(now + stepped.extraMs, 'plume', stepped.text);
+      // Une étape attend son tour: après l'avis en cours, une par une, le temps de se lire.
+      if (stepped !== null) hud.queueNotice('plume', stepped.text, stepped.extraMs);
       hud.frame({
         now,
         world,
