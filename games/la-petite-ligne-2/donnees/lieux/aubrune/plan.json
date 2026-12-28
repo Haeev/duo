@@ -210,8 +210,10 @@
         [356, 29],
         [357, 29],
         [357, 28],
-        [360, 28],
-        [360.02, 28],
+        [359, 28],
+        [359, 32],
+        [360, 32],
+        [360.02, 32],
         [360.02, 50],
         [368, 50],
         [368, 52],
@@ -220,7 +222,7 @@
         [384, 100],
         [296, 100]
       ],
-      "surface_m2": 4336
+      "surface_m2": 4332
     }
   },
   "eaux": [
@@ -505,7 +507,7 @@
     "te3": { "x": 344, "y": 84, "zone": "T" },
     "te4": { "x": 356, "y": 70, "zone": "T" },
     "portail": { "x": 362, "y": 52, "zone": "T" },
-    "es": { "x": 358.5, "y": 30.5, "zone": "T" },
+    "es": { "x": 357.5, "y": 30.5, "zone": "T" },
     "tu1": { "x": 363.5, "y": 36, "zone": "T", "dans": "tunnel" },
     "tu2": { "x": 364, "y": 30.5, "zone": "T", "dans": "tunnel" },
     "tu3": {
@@ -670,7 +672,7 @@
     { "a": "portail", "b": "tu1", "classe": "interieur", "nom": "le tunnel", "verrou": null },
     { "a": "tu1", "b": "tu2", "classe": "interieur", "nom": "le tunnel", "verrou": null },
     { "a": "tu2", "b": "tu3", "classe": "interieur", "nom": "le tunnel", "verrou": null },
-    { "a": "tu2", "b": "es", "classe": "interieur", "nom": "escalier de service", "verrou": null },
+    { "a": "tu2", "b": "es", "classe": "interieur", "nom": "escalier de service", "verrou": "V10" },
     {
       "a": "es",
       "b": "bv",
@@ -2542,8 +2544,8 @@
       "nom": "le signal carré, rouillé",
       "type": "histoire",
       "noeud": "te4",
-      "x": 359,
-      "y": 71,
+      "x": 351.5,
+      "y": 68.5,
       "acte": 3
     },
     {
@@ -3221,9 +3223,11 @@
       { "de": [356, 28], "a": [356, 29], "voisin": "hors", "habillage": "talus" },
       { "de": [356, 29], "a": [357, 29], "voisin": "hors", "habillage": "talus" },
       { "de": [357, 29], "a": [357, 28], "voisin": "hors", "habillage": "talus" },
-      { "de": [357, 28], "a": [360, 28], "voisin": "hors", "habillage": "talus" },
-      { "de": [360, 28], "a": [360.02, 28], "voisin": "hors", "habillage": "talus" },
-      { "de": [360.02, 28], "a": [360.02, 50], "voisin": "hors", "habillage": "talus" },
+      { "de": [357, 28], "a": [359, 28], "voisin": "hors", "habillage": "talus" },
+      { "de": [359, 28], "a": [359, 32], "voisin": "hors", "habillage": "talus" },
+      { "de": [359, 32], "a": [360, 32], "voisin": "hors", "habillage": "talus" },
+      { "de": [360, 32], "a": [360.02, 32], "voisin": "hors", "habillage": "talus" },
+      { "de": [360.02, 32], "a": [360.02, 50], "voisin": "hors", "habillage": "talus" },
       { "de": [360.02, 50], "a": [368, 50], "voisin": "hors", "habillage": "talus" },
       { "de": [368, 50], "a": [368, 52], "voisin": "hors", "habillage": "talus" },
       { "de": [368, 52], "a": [376, 60], "voisin": "hors", "habillage": "talus" },
@@ -8715,17 +8719,6 @@
       "acte": 1
     },
     {
-      "id": "escalier-du-tunnel",
-      "type": "tete-d-escalier",
-      "modele": "stair-head",
-      "x": 360.5,
-      "y": 30.5,
-      "rotation": 3,
-      "pourquoi": "la sortie de l'escalier de service, prise dans le talus, face à la porte à la chaîne: on débouche dans la courette, puis au belvédère",
-      "regarde": null,
-      "acte": 3
-    },
-    {
       "id": "fil-1",
       "type": "poteau-du-telegraphe",
       "modele": "telegraph-pole",
@@ -8781,17 +8774,6 @@
       "acte": 3
     },
     {
-      "id": "depot-traverses",
-      "type": "traverses-empilees",
-      "modele": "sleeper-stack",
-      "x": 309.5,
-      "y": 90,
-      "rotation": 0,
-      "pourquoi": "le long de la voie, à 5 m de l'axe: la dernière réparation, posée où le train de travaux l'a laissée",
-      "regarde": null,
-      "acte": 3
-    },
-    {
       "id": "borne-kilometre-5",
       "type": "borne-kilometrique",
       "modele": "kilometre-stone",
@@ -8799,17 +8781,6 @@
       "y": 93.5,
       "rotation": 0,
       "pourquoi": "au bord du fossé: cinq kilomètres depuis l'embranchement",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "signal-carre",
-      "type": "signal-carre",
-      "modele": "square-signal",
-      "x": 351.5,
-      "y": 68.5,
-      "rotation": 0,
-      "pourquoi": "à gauche de la voie en allant vers le tunnel, face au sud d'où l'on arrive, à 5 m de l'axe: il protège le portail, fermé",
       "regarde": null,
       "acte": 3
     },
@@ -8825,17 +8796,6 @@
       "acte": 3
     },
     {
-      "id": "fond-rocher",
-      "type": "gros-rocher",
-      "modele": "boulder",
-      "x": 363.5,
-      "y": 69,
-      "rotation": 0,
-      "pourquoi": "tombé du coteau, dehors de la courbe: la tranchée se referme",
-      "regarde": null,
-      "acte": 3
-    },
-    {
       "id": "fond-ronces",
       "type": "ronces",
       "modele": "bramble",
@@ -8843,17 +8803,6 @@
       "y": 93.5,
       "rotation": 0,
       "pourquoi": "la friche gagne sur le côté sud: mûres de l'été et de l'automne",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "fond-essieu",
-      "type": "essieu-perdu",
-      "modele": "lost-axle",
-      "x": 334.5,
-      "y": 97.5,
-      "rotation": 0,
-      "pourquoi": "un essieu versé dans l'herbe, sous le talus de la courbe",
       "regarde": null,
       "acte": 3
     },
@@ -8931,6 +8880,61 @@
       "y": 23.5,
       "rotation": 0,
       "pourquoi": "l'auge des prés du Haut, au bord du sentier: les bêtes montaient ici l'été",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "fond-essieu",
+      "type": "essieu-perdu",
+      "modele": "lost-axle",
+      "x": 334.5,
+      "y": 97.5,
+      "rotation": 0,
+      "pourquoi": "un essieu laissé dans la friche, à 7 m de la voie: personne n'est revenu le chercher",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "depot-traverses",
+      "type": "traverses-empilees",
+      "modele": "sleeper-stack",
+      "x": 309.5,
+      "y": 90,
+      "rotation": 0,
+      "pourquoi": "le long de la voie, à 6,5 m de l'axe: la dernière réparation, posée où le train de travaux l'a laissée",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "fond-rocher",
+      "type": "gros-rocher",
+      "modele": "boulder",
+      "x": 363.5,
+      "y": 69,
+      "rotation": 0,
+      "pourquoi": "un gros bloc de la friche, au dehors de la courbe, à 7 m de la voie: les poseurs l'ont roulé là pour passer",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "signal-carre",
+      "type": "signal-carre",
+      "modele": "square-signal",
+      "x": 351.5,
+      "y": 68.5,
+      "rotation": 0,
+      "pourquoi": "à gauche de la voie en allant vers le tunnel, face au sud d'où l'on arrive, à 4,4 m de l'axe: il protège le portail, fermé",
+      "regarde": null,
+      "acte": 3
+    },
+    {
+      "id": "escalier-du-tunnel",
+      "type": "tete-d-escalier",
+      "modele": "stair-head",
+      "x": 360.5,
+      "y": 30.5,
+      "rotation": 3,
+      "pourquoi": "la sortie de l'escalier de service, prise dans le talus: on monte par ses marches, on débouche dans la courette face à la porte à la chaîne, puis au belvédère",
       "regarde": null,
       "acte": 3
     }
@@ -13317,6 +13321,15 @@
           "y": 6,
           "rotation": 3,
           "pourquoi": "la dernière niche, au pied de l'éboulis: la boîte d'Émile"
+        },
+        {
+          "id": "tunnel-niche-2",
+          "type": "niche-de-l-escalier",
+          "modele": "tunnel-niche-stairs",
+          "x": 4.5,
+          "y": 14.5,
+          "rotation": 3,
+          "pourquoi": "la deuxième niche, entre la première et la cachette: la porte de l'escalier de service, sa plaque et sa lampe"
         }
       ],
       "points": [
@@ -13339,12 +13352,14 @@
         },
         {
           "id": "escalier",
-          "x": 0.5,
+          "x": 4.5,
           "y": 14.5,
-          "regard": 1,
+          "regard": 3,
           "dehors": { "x": 358.5, "y": 30.5, "regard": 3 },
           "noeud": "es",
-          "pourquoi": "l'escalier de service, dans la deuxième niche, côté belvédère (ouest): il sort dans la courette, derrière la porte à la chaîne"
+          "verrou": "V10",
+          "refus": "La porte de l'escalier de service est fermée. Pas encore: la cachette d'Émile d'abord, au fond, à deux.",
+          "pourquoi": "l'escalier de service, dans la deuxième niche, entre la première et la cachette: sa porte a le verrou de ce côté; il tourne par-dessus la voûte et sort dans la courette du belvédère, à l'ouest"
         }
       ],
       "note": "une galerie de 5 m sur 36, du portail (au sud) à l'éboulis (au nord), aux distances du plan: 16 m jusqu'à la première niche, 5,5 m jusqu'à l'escalier de service, 12,5 m jusqu'à la cachette; il y fait noir, une lampe par niche. Pièce à part, sans bâtiment: le coteau est au-dessus"

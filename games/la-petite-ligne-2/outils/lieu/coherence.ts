@@ -244,6 +244,8 @@ interface Porte {
   readonly x: number;
   readonly y: number;
   readonly regard: Quart;
+  /** Largeur du passage (m), en travers du regard; absente: une case. */
+  readonly largeur?: number;
 }
 
 interface Element {
@@ -504,6 +506,7 @@ function espaceInterieur(it: Interieur, donnees: DonneesPose, c: Complements): E
       x: p.x,
       y: p.y,
       regard: p.regard,
+      ...(p.largeur === undefined ? {} : { largeur: p.largeur }),
     });
   return {
     id: it.id,
@@ -767,7 +770,10 @@ function tourneVers(
 function boitePorte(p: Porte): Boite {
   const cx = Math.floor(p.x);
   const cy = Math.floor(p.y);
-  return { x0: cx, y0: cy, x1: cx + 1, y1: cy + 1 };
+  // Une ouverture plus large qu'une case se garde libre sur toute sa largeur.
+  const plus = Math.max(0, ((p.largeur ?? 1) - 1) / 2);
+  const [dx, dy] = p.regard === 0 || p.regard === 2 ? [plus, 0] : [0, plus];
+  return { x0: cx - dx, y0: cy - dy, x1: cx + 1 + dx, y1: cy + 1 + dy };
 }
 
 /** La case où l'on se tient en arrivant par une porte, et la bande à garder libre devant elle. */
@@ -1862,10 +1868,8 @@ class Controle {
     this.suspendus();
     this.plateaux();
     this.degagements();
-    if (esp.clos) {
-      this.portes();
-      this.marche();
-    }
+    this.portes();
+    if (esp.clos) this.marche();
     this.tournes();
     this.voisinages();
     this.fenetres();
@@ -1966,7 +1970,19 @@ export function controlerDehors(
         fonctions: ['dehors'],
       },
     ],
-    portes: [],
+    // Au dehors, seuls les passages sans bâtiment: une façade garde déjà le devant de sa porte.
+    portes: Object.values(plan.interieurs).flatMap((it) =>
+      (it.passages ?? [])
+        .filter((p) => dansPolygone(def.poly, p.dehors.x, p.dehors.y))
+        .map((p): Porte => ({
+          id: `passage:${it.id}:${p.id}`,
+          dit: `l'ouverture « ${p.id} » de « ${it.id} »`,
+          x: p.dehors.x,
+          y: p.dehors.y,
+          regard: p.dehors.regard,
+          ...(p.largeur === undefined ? {} : { largeur: p.largeur }),
+        })),
+    ),
     passages: [],
     points: [],
     fenetres: [],

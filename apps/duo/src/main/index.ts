@@ -11,6 +11,7 @@ import {
   dialog,
   ipcMain,
   net,
+  powerMonitor,
   session,
   shell,
   type IpcMainInvokeEvent,
@@ -22,8 +23,10 @@ import {
   type IntentChannel,
 } from '../shared/ipc';
 import { parseCommandLine } from './args';
+import { GameStorageFiles } from './data/game-storage';
 import { LocalHistory } from './data/local-history';
 import { LocalSaves } from './data/local-saves';
+import { SCORE_RULES } from './data/score';
 import { MachineStore } from './data/store';
 import { scanGames, type Catalog, type GameEntry, type GameRoot } from './games/catalog';
 import { GameInstaller, type InstallOutcome } from './games/installer';
@@ -344,8 +347,20 @@ async function start(): Promise<void> {
   const platform: Platform = new Platform({
     journal,
     store,
-    saves: new LocalSaves(userData),
+    saves: new LocalSaves(userData, (event, gameId, error) => {
+      journal.write('warn', 'saves', event, {
+        game: gameId,
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }),
     history: new LocalHistory(userData),
+    gameStorage: new GameStorageFiles(userData, (gameId, error) => {
+      journal.write('error', 'platform', 'game-storage-write-failed', {
+        game: gameId,
+        message: error instanceof Error ? error.message : String(error),
+      });
+      platform.announceSettingsFailure(gameId);
+    }),
     liaison,
     machineId: loaded.machineId,
     appVersion: app.getVersion(),
@@ -384,7 +399,12 @@ async function start(): Promise<void> {
     requestQuit: () => {
       app.quit();
     },
+    // Version de test: les séances y durent quelques secondes.
+    ...(DUO_TEST && process.env.DUO_TEST_SCORE_MIN_MS !== undefined
+      ? { scoreRules: { ...SCORE_RULES, minSessionMs: Number(process.env.DUO_TEST_SCORE_MIN_MS) } }
+      : {}),
   });
+  await platform.recoverInterrupted();
   await platform.refreshSaveSummaries();
 
   let appWindow: AppWindow | null = null;
@@ -403,6 +423,7 @@ async function start(): Promise<void> {
   };
   registerIpc(platform, journal, isPlatformSender);
 
+  let onSystemEnd: (event: { preventDefault(): void } | null) => void = () => undefined;
   const createWindow = (): void => {
     if (appWindow?.alive === true) {
       appWindow.window.focus();
@@ -415,7 +436,10 @@ async function start(): Promise<void> {
       devTools,
       isMac,
       onClose: (event) => {
-        if (platform.interceptClose()) event.preventDefault();
+        if (platform.interceptClose('window')) event.preventDefault();
+      },
+      onSystemEnd: (event) => {
+        onSystemEnd(event);
       },
       onClosed: () => {
         gameHost.destroy();
@@ -474,13 +498,41 @@ async function start(): Promise<void> {
     if (shutdownDone) return;
     event.preventDefault();
     // ⌘Q pendant une partie: même confirmation que la fermeture de la fenêtre (M-15).
-    if (platform.interceptClose()) return;
+    if (platform.interceptClose('quit')) return;
     updater?.stop();
     versionChecker?.stop();
     void platform.shutdown().finally(() => {
       shutdownDone = true;
       app.quit();
     });
+  });
+
+  /**
+   * Arrêt, redémarrage ou fermeture de session. Windows n'émet pas `before-quit`: la fenêtre
+   * demande un délai (`query-session-end`) et Duo se ferme lui-même dès que tout est rangé.
+   */
+  const endWithSystem = (event: { preventDefault(): void } | null): void => {
+    if (shutdownDone) return;
+    // Au salon ou à la bibliothèque, rien ne retient le système.
+    if (platform.busy) event?.preventDefault();
+    journal.write('info', 'app', 'system-ending');
+    updater?.stop();
+    versionChecker?.stop();
+    void platform.systemShutdown().finally(() => {
+      shutdownDone = true;
+      app.quit();
+    });
+  };
+  onSystemEnd = endWithSystem;
+  // Mac: l'événement porte `preventDefault`, absent des types d'Electron.
+  powerMonitor.on('shutdown', (event?: Electron.Event) => {
+    endWithSystem(event ?? null);
+  });
+  powerMonitor.on('suspend', () => {
+    platform.suspend();
+  });
+  powerMonitor.on('resume', () => {
+    platform.wake();
   });
 
   if (DUO_TEST) {

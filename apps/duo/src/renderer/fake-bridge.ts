@@ -2,7 +2,7 @@
 // des scénarios nommés pour les tests d'interface et les captures. Il ne contient
 // aucune règle de la plateforme: juste assez pour parcourir les écrans.
 import type { DuoApi, IntentResult } from '../shared/ipc';
-import type { AppState, GameSummary, MatchView, SalonView } from '../shared/state';
+import type { AppState, GameSummary, MatchView, SalonView, SaveTroubleView } from '../shared/state';
 
 const THUMBNAIL =
   'data:image/svg+xml,' +
@@ -45,6 +45,7 @@ const BASE: AppState = {
   notice: null,
   toasts: [],
   quitConfirm: false,
+  closing: false,
   updateCheck: { kind: 'ok' },
   appUpdate: null,
 };
@@ -84,6 +85,7 @@ const SALON: SalonView = {
         { label: 'Étapes de quête franchies', value: '4' },
         { label: 'Entrées de collection ajoutées', value: '3' },
       ],
+      elsewhere: false,
     },
     {
       matchId: 'seance-1',
@@ -92,8 +94,30 @@ const SALON: SalonView = {
       result: 'interrupted',
       progress: 0.2,
       stats: [],
+      elsewhere: false,
     },
   ],
+  total: {
+    sessions: 12,
+    ignored: 1,
+    minMinutes: null,
+    elsewhere: 0,
+    durationMs: 14 * 3_600_000 + 20 * 60_000,
+    stats: [
+      { label: 'Jours vécus', value: 41 },
+      { label: 'Étapes de quête franchies', value: 63 },
+      { label: 'Entrées de collection ajoutées', value: 1204 },
+    ],
+    versus: null,
+  },
+  fullHistory: null,
+  setAside: [
+    { id: 'a'.repeat(64), label: 'Jour 2', writtenAt: Date.now() - 90_000_000, reason: 'previous' },
+  ],
+  saveNote: null,
+  saveProgress: 0.35,
+  saveSyncing: false,
+  peerCopy: 'up-to-date',
   saveChoice: 'continue',
   save: GAME.lastSave,
   selfReady: false,
@@ -102,6 +126,15 @@ const SALON: SalonView = {
   countdownEndsAt: null,
   versionGap: null,
 };
+
+const UNRECEIVED = {
+  kind: 'unreceived',
+  label: 'Aubrune, jour 40, 21 h 05',
+  writtenAt: Date.now() - 3_600_000,
+  cause: 'locked',
+  other: false,
+  accepted: false,
+} as const;
 
 const MATCH: MatchView = {
   role: 'host',
@@ -118,6 +151,14 @@ const MATCH: MatchView = {
   hintUntil: null,
   escapeOwned: false,
   localPanel: null,
+  saveTrouble: null,
+  saveBand: null,
+};
+
+const TROUBLE: SaveTroubleView = {
+  what: 'save',
+  cause: 'disk-full',
+  lastSavedAt: Date.now() - 1_500_000,
 };
 
 function scenarioState(name: string | null): AppState {
@@ -180,6 +221,8 @@ function scenarioState(name: string | null): AppState {
           kind: 'session',
           durationMs: 4_320_000,
           saved: true,
+          saveTrouble: null,
+          lastSavedAt: null,
           outcome: null,
           winner: null,
           stats: [
@@ -187,6 +230,231 @@ function scenarioState(name: string | null): AppState {
             { label: 'Commande remplie', value: '4 sur 4' },
             { label: 'Meubles posés', value: '9' },
           ],
+        },
+      };
+    case 'fin-non-enregistree': {
+      const base = scenarioState('fin');
+      if (base.end === null) return base;
+      return {
+        ...base,
+        end: { ...base.end, saved: false, saveTrouble: TROUBLE, lastSavedAt: TROUBLE.lastSavedAt },
+      };
+    }
+    case 'sauvegarde-echec':
+      return { ...BASE, match: { ...MATCH, saveTrouble: TROUBLE, saveBand: 'failed' } };
+    case 'pause-sauvegarde-echec':
+      return {
+        ...BASE,
+        match: {
+          ...MATCH,
+          phase: 'paused',
+          pausedBy: { self: true, peer: false },
+          saveTrouble: TROUBLE,
+        },
+      };
+    case 'salon-divergence':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          saveNote: {
+            kind: 'conflict',
+            kept: 'Aubrune, jour 40, 21 h 05',
+            other: 'Aubrune, jour 2',
+          },
+          setAside: [
+            {
+              id: 'b'.repeat(64),
+              label: 'Aubrune, jour 2, 9 h 30',
+              writtenAt: Date.now() - 200_000_000,
+              reason: 'conflict',
+            },
+            {
+              id: 'c'.repeat(64),
+              label: 'Aubrune, jour 17, 22 h 10 (Camille et Sacha)',
+              writtenAt: Date.now() - 900_000_000,
+              reason: 'replaced',
+            },
+            ...SALON.setAside,
+            { id: 'd'.repeat(64), label: '', writtenAt: null, reason: 'previous' },
+          ],
+        },
+      };
+    case 'salon-comparaison':
+      return { ...BASE, salon: { ...SALON, saveSyncing: true, peerCopy: 'pending' } };
+    case 'salon-duo-ancien':
+      return {
+        ...BASE,
+        salon: { ...SALON, saveChoice: 'new', save: null, setAside: [], peerCopy: 'unsupported' },
+      };
+    case 'salon-duo-ancien-avec-partie':
+      return { ...BASE, salon: { ...SALON, peerCopy: 'unsupported' } };
+    case 'salon-duo-ancien-invite':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          role: 'guest',
+          setAside: [],
+          saveProgress: null,
+          peerCopy: 'unsupported',
+        },
+      };
+    // La partie manquante arrive deux secondes et demie après l'ouverture (`createFakeBridge`).
+    case 'salon-partie-arrivee-entre-temps':
+    case 'salon-partie-pas-recue':
+      return { ...BASE, salon: { ...SALON, peerCopy: null, saveNote: UNRECEIVED } };
+    case 'salon-partie-illisible-en-face':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          peerCopy: null,
+          saveNote: { ...UNRECEIVED, label: '', writtenAt: null, cause: 'unread' },
+        },
+      };
+    case 'salon-autre-ordinateur':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          total: SALON.total === null ? null : { ...SALON.total, elsewhere: 9 },
+          history: SALON.history.map((item, index) => ({ ...item, elsewhere: index === 1 })),
+        },
+      };
+    case 'salon-partie-pas-livree':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          role: 'guest',
+          setAside: [],
+          peerCopy: null,
+          saveNote: {
+            kind: 'undelivered',
+            label: UNRECEIVED.label,
+            cause: 'locked',
+            without: false,
+          },
+        },
+      };
+    case 'salon-decompte-historique':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          selfReady: true,
+          fullHistory: SALON.history,
+          countdownEndsAt: Date.now() + 60_000,
+        },
+      };
+    case 'salon-choix':
+    case 'salon-choix-invite':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          role: name === 'salon-choix' ? 'host' : 'guest',
+          setAside: [],
+          peerCopy: null,
+          saveNote: {
+            kind: 'choice',
+            here: {
+              label: 'Aubrune, jour 12, 18 h 20',
+              progress: 0.12,
+              writtenAt: Date.now() - 86_400_000,
+              durationMs: 80 * 60_000,
+            },
+            there: {
+              label: 'Aubrune, jour 40, 21 h 05',
+              progress: 0.35,
+              writtenAt: Date.now() - 40 * 86_400_000,
+              durationMs: null,
+            },
+          },
+        },
+      };
+    case 'salon-partie-ailleurs':
+    case 'salon-partie-ailleurs-invite':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          role: name === 'salon-partie-ailleurs' ? 'host' : 'guest',
+          saveChoice: 'new',
+          save: null,
+          setAside: [],
+          peerCopy: null,
+          saveNote: {
+            kind: 'elsewhere',
+            where: name === 'salon-partie-ailleurs' ? 'there' : 'here',
+          },
+        },
+      };
+    case 'salon-divergence-absente':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          setAside: [],
+          saveNote: {
+            kind: 'conflict',
+            kept: 'Aubrune, jour 40, 21 h 05',
+            other: 'Aubrune, jour 2, 9 h 30',
+            absent: true,
+          },
+        },
+      };
+    case 'salon-partie-laissee':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          role: 'guest',
+          setAside: [],
+          peerCopy: null,
+          peerReady: false,
+          saveNote: {
+            kind: 'undelivered',
+            label: UNRECEIVED.label,
+            cause: 'locked',
+            without: true,
+          },
+        },
+      };
+    case 'salon-partie-trop-grosse':
+      return {
+        ...BASE,
+        salon: { ...SALON, peerCopy: null, saveNote: { ...UNRECEIVED, cause: 'too-large' } },
+      };
+    case 'salon-copie-echouee':
+      return { ...BASE, salon: { ...SALON, peerCopy: 'failed' } };
+    case 'partie-refusee-chez-hote':
+      return { ...BASE, notice: { kind: 'peer-save-refused', gameName: GAME.name } };
+    case 'fermeture':
+      return { ...BASE, match: MATCH, closing: true };
+    case 'salon-historique':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          fullHistory: Array.from({ length: 5 }, () => SALON.history)
+            .flat()
+            .map((item, index) => ({
+              ...item,
+              matchId: `seance-${String(index)}`,
+              endedAt: Date.now() - (index + 1) * 86_400_000,
+            })),
+        },
+      };
+    case 'sauvegarde-refusee':
+      return {
+        ...BASE,
+        salon: SALON,
+        notice: {
+          kind: 'save-refused',
+          gameName: GAME.name,
+          message: 'Cette sauvegarde est abîmée et ne peut pas être lue.',
         },
       };
     case 'arret':
@@ -226,6 +494,10 @@ export function createFakeBridge(scenario: string | null): DuoApi {
     for (const listener of listeners) listener(state);
   };
   const ok: IntentResult = { ok: true };
+  if (scenario === 'salon-partie-arrivee-entre-temps')
+    setTimeout(() => {
+      if (state.salon !== null) update({ ...state, salon: { ...state.salon, saveNote: null } });
+    }, 2500);
   return {
     invoke(channel, arg) {
       // Trace lue par les tests d'interface (Chromium seul) pour vérifier les intentions envoyées.
@@ -255,6 +527,50 @@ export function createFakeBridge(scenario: string | null): DuoApi {
             salon: { ...SALON, role: 'guest', selfReady: true, peerReady: false },
           });
           break;
+        case 'salon:save-choice':
+          if (state.salon !== null)
+            update({
+              ...state,
+              salon: { ...state.salon, saveChoice: (arg as { choice: 'continue' | 'new' }).choice },
+            });
+          break;
+        case 'salon:retry-saves':
+          break;
+        case 'salon:choose-save':
+          if (state.salon?.saveNote?.kind === 'choice') {
+            const kept = state.salon.saveNote[(arg as { keep: 'here' | 'there' }).keep];
+            update({
+              ...state,
+              salon: { ...state.salon, save: kept, saveNote: null, peerCopy: 'up-to-date' },
+            });
+          }
+          break;
+        case 'salon:await-older':
+          if (state.salon?.saveNote?.kind === 'unreceived')
+            update({
+              ...state,
+              salon: { ...state.salon, saveNote: { ...state.salon.saveNote, accepted: false } },
+            });
+          break;
+        case 'salon:accept-older':
+          if (state.salon?.saveNote?.kind === 'unreceived')
+            update({
+              ...state,
+              salon: { ...state.salon, saveNote: { ...state.salon.saveNote, accepted: true } },
+            });
+          break;
+        case 'salon:history':
+          if (state.salon !== null)
+            update({
+              ...state,
+              salon: {
+                ...state.salon,
+                fullHistory: (arg as { open: boolean }).open ? state.salon.history : null,
+              },
+            });
+          break;
+        case 'salon:restore-save':
+          break;
         case 'salon:ready':
           if (state.salon !== null)
             update({
@@ -276,7 +592,6 @@ export function createFakeBridge(scenario: string | null): DuoApi {
           update({ ...state, quitConfirm: false });
           break;
         case 'settings:update':
-        case 'salon:save-choice':
         case 'match:pause':
         case 'match:resume':
         case 'match:stop':

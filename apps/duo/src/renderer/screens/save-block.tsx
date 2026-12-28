@@ -1,0 +1,512 @@
+// Sauvegarde dans le salon (E08): partie à continuer ou partie neuve (confirmée, M-33), état de
+// la copie chez l'autre joueur (ADR 0030), ce que Duo a trouvé d'anormal (M-20, M-21, M-34), et
+// les copies de secours que l'hôte peut reprendre.
+import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
+import type { SaveChoiceView, SaveCopyView, SaveNoteView, SalonView } from '../../shared/state';
+import { send } from '../bridge';
+import { percent, playedMinutes, sansEssai, t, when } from '../textes';
+import { Dialog, Icon } from '../ui/components';
+
+/** L'hôte ne peut pas lancer: comparaison en cours, ou partie d'une version plus récente du jeu. */
+export function saveReason(salon: SalonView): string | null {
+  if (salon.role !== 'host') return null;
+  if (salon.saveSyncing) return t.sauvegardes.comparaison;
+  if (salon.saveNote?.kind === 'choice') return t.sauvegardes.choix.court;
+  if (salon.saveChoice === 'continue' && salon.saveNote?.kind === 'newer')
+    return t.sauvegardes.plusRecenteCourt;
+  if (salon.saveNote?.kind === 'unreceived' && !salon.saveNote.accepted)
+    return t.sauvegardes.pasRecue.court(salon.saveNote.cause);
+  return null;
+}
+
+function noteText(note: SaveNoteView, role: SalonView['role'], peerName: string): string {
+  const missing = t.sauvegardes.pasRecue;
+  switch (note.kind) {
+    case 'conflict':
+      if (note.absent === true)
+        return t.sauvegardes.divergenceAbsente(note.kept, note.other, peerName);
+      return note.foreign === true
+        ? t.sauvegardes.divergenceAilleurs(note.kept, note.other)
+        : t.sauvegardes.divergence(note.kept, note.other);
+    case 'elsewhere': {
+      const texts = t.sauvegardes.ailleurs;
+      if (note.where === 'here') return role === 'host' ? texts.ici : texts.iciInvite(peerName);
+      return note.where !== 'there-aside' ? enFace(role, peerName) : texts.enFaceDeCote(peerName);
+    }
+    case 'choice':
+      return role === 'host' ? t.sauvegardes.choix.hote : t.sauvegardes.choix.invite(peerName);
+    case 'fallback':
+      return t.sauvegardes.abimee(note.label);
+    case 'unreadable':
+      return t.sauvegardes.illisible;
+    case 'newer':
+      return t.sauvegardes.plusRecente(note.version);
+    case 'unreceived':
+      return role === 'host'
+        ? missing.hote(note.label, peerName, note.cause, note.other)
+        : missing.invite(note.label, peerName, note.cause);
+    case 'undelivered':
+      return note.without
+        ? missing.laissee(note.label, peerName)
+        : missing.pasLivree(note.label, peerName, note.cause);
+  }
+}
+
+/** Réessayer (les deux places) et, pour l'hôte, lancer sans la partie de l'autre (confirmé). */
+function MissingActions({
+  salon,
+  onAskOlder,
+}: {
+  salon: SalonView;
+  onAskOlder: () => void;
+}): JSX.Element | null {
+  const note = salon.saveNote;
+  const absent = note?.kind === 'conflict' && note.absent === true;
+  if (note?.kind !== 'unreceived' && note?.kind !== 'undelivered' && !absent) return null;
+  const texts = t.sauvegardes.pasRecue;
+  const host = salon.role === 'host' && note.kind === 'unreceived';
+  const retry = note.kind === 'conflict' || !sansEssai(note.cause);
+  return (
+    <div class="ligne-actions">
+      {retry && (
+        <button
+          type="button"
+          class="bouton bouton-secondaire"
+          data-testid="sauvegarde-reessayer"
+          disabled={salon.saveSyncing}
+          onClick={() => {
+            void send('salon:retry-saves', null);
+          }}
+        >
+          {texts.reessayer}
+        </button>
+      )}
+      {host && !note.accepted && (
+        <button
+          type="button"
+          class="lien petit"
+          data-testid="sauvegarde-sans-elle"
+          onClick={onAskOlder}
+        >
+          {texts.lancerQuandMeme}
+        </button>
+      )}
+      {host && note.accepted && (
+        <button
+          type="button"
+          class="lien petit"
+          data-testid="sauvegarde-attendre"
+          onClick={() => {
+            void send('salon:await-older', null);
+          }}
+        >
+          {texts.attendre}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Jouer sans la partie de l'autre se confirme: elle ne sera pas continuée. */
+export function OlderGameDialog({
+  label,
+  peerName,
+  onClose,
+}: {
+  label: string;
+  peerName: string;
+  onClose: () => void;
+}): JSX.Element {
+  const texts = t.sauvegardes.pasRecue.fenetre;
+  return (
+    <Dialog
+      title={texts.titre(peerName)}
+      message="M-21"
+      action={{
+        label: texts.action,
+        testId: 'sans-elle-confirmer',
+        onClick: () => {
+          onClose();
+          void send('salon:accept-older', null);
+        },
+      }}
+      back={{ label: texts.retour, testId: 'sans-elle-retour', onClick: onClose }}
+      focusBack
+    >
+      <p>{texts.texte(label, peerName)}</p>
+    </Dialog>
+  );
+}
+
+function PeerCopyLine({
+  salon,
+  peerName,
+}: {
+  salon: SalonView;
+  peerName: string;
+}): JSX.Element | null {
+  if (salon.saveSyncing)
+    return (
+      <p class="petit texte-second" role="status" data-testid="sauvegarde-copie">
+        {t.sauvegardes.comparaison}
+      </p>
+    );
+  if (salon.peerCopy === null) return null;
+  const texts = t.sauvegardes.copie;
+  // Vu de l'invité, une partie proposée est celle de l'hôte: elle ne se reprend que chez lui.
+  if (salon.role === 'guest')
+    return (
+      <p
+        class="petit ligne-icone texte-second"
+        data-testid="sauvegarde-copie"
+        data-etat="unsupported"
+      >
+        <Icon name="info" size="small" />
+        {texts.ancienInvite(peerName)}
+      </p>
+    );
+  const alone = salon.save === null;
+  const text =
+    salon.peerCopy === 'up-to-date'
+      ? texts.aJour(peerName)
+      : salon.peerCopy === 'pending'
+        ? texts.enCours(peerName)
+        : salon.peerCopy === 'failed'
+          ? texts.echec(peerName)
+          : alone
+            ? texts.ancienSansPartie(peerName)
+            : texts.ancien(peerName);
+  const good = salon.peerCopy === 'up-to-date';
+  const line = (
+    <p
+      class={`petit ligne-icone ${good ? 'texte-succes' : 'texte-second'}`}
+      data-testid="sauvegarde-copie"
+      data-etat={salon.peerCopy}
+    >
+      <Icon name={good ? 'success' : 'info'} size="small" /> {text}
+    </p>
+  );
+  // Une note qui porte déjà « Réessayer » le propose pour les deux sens.
+  if (salon.peerCopy !== 'failed' || salon.saveNote?.kind === 'undelivered') return line;
+  return (
+    <>
+      {line}
+      <div class="ligne-actions">
+        <button
+          type="button"
+          class="bouton bouton-secondaire"
+          data-testid="copie-reessayer"
+          onClick={() => {
+            void send('salon:retry-saves', null);
+          }}
+        >
+          {t.sauvegardes.pasRecue.reessayer}
+        </button>
+      </div>
+    </>
+  );
+}
+
+function ChoiceRow({
+  save,
+  where,
+  onChoose,
+}: {
+  save: SaveChoiceView;
+  where: string;
+  onChoose: (() => void) | null;
+}): JSX.Element {
+  const texts = t.sauvegardes.choix;
+  const details = [
+    where,
+    texts.derniere(when(save.writtenAt)),
+    ...(save.durationMs === null ? [] : [texts.seance(playedMinutes(save.durationMs))]),
+    ...(save.progress === null ? [] : [t.salon.historique.avancement(percent(save.progress))]),
+  ];
+  return (
+    <li class="copie-ligne" data-testid="choix-partie">
+      <span>
+        <span class="libelle">{save.label}</span>
+        {details.map((detail) => (
+          <span class="petit texte-second copie-detail" key={detail}>
+            {detail}
+          </span>
+        ))}
+      </span>
+      {onChoose !== null && (
+        <button
+          type="button"
+          class="bouton bouton-secondaire"
+          aria-label={texts.continuerNom(save.label, where)}
+          data-testid="choix-continuer"
+          onClick={onChoose}
+        >
+          {texts.continuer}
+        </button>
+      )}
+    </li>
+  );
+}
+
+/** Deux parties que rien ne départage: montrées aux deux joueurs, l'hôte choisit. */
+function ChoiceList({
+  note,
+  host,
+  peerName,
+}: {
+  note: Extract<SaveNoteView, { kind: 'choice' }>;
+  host: boolean;
+  peerName: string;
+}): JSX.Element {
+  const [failed, setFailed] = useState(false);
+  const texts = t.sauvegardes.choix;
+  const choose = (keep: 'here' | 'there') => (): void => {
+    void send('salon:choose-save', { keep }).then((result) => {
+      setFailed(!result.ok);
+    });
+  };
+  return (
+    <>
+      {failed && (
+        <p class="petit texte-erreur" role="alert">
+          <Icon name="warning" size="small" /> {texts.echec}
+        </p>
+      )}
+      <ul class="copies-liste" data-testid="choix-parties">
+        <ChoiceRow save={note.here} where={texts.ici} onChoose={host ? choose('here') : null} />
+        <ChoiceRow
+          save={note.there}
+          where={texts.enFace(peerName)}
+          onChoose={host ? choose('there') : null}
+        />
+      </ul>
+    </>
+  );
+}
+
+/** Vu de l'invité, « depuis ici » serait faux: c'est chez l'hôte que l'on joue. */
+function enFace(role: SalonView['role'], peerName: string): string {
+  const texts = t.sauvegardes.ailleurs;
+  return role === 'host' ? texts.enFace(peerName) : texts.enFaceInvite(peerName);
+}
+
+export function SaveBlock({
+  salon,
+  hostName,
+  peerName,
+  onAskNew,
+  onOpenCopies,
+  onAskOlder,
+}: {
+  salon: SalonView;
+  hostName: string;
+  peerName: string;
+  onAskNew: () => void;
+  onOpenCopies: () => void;
+  onAskOlder: () => void;
+}): JSX.Element {
+  const game = salon.game;
+  if (game.saves === null) {
+    return <p class="texte-second">{t.salon.sansSauvegarde}</p>;
+  }
+  const note =
+    salon.saveNote === null ? null : (
+      <>
+        <p
+          class={`petit ligne-icone ${['conflict', 'elsewhere', 'choice'].includes(salon.saveNote.kind) ? '' : 'note-sauvegarde'}`}
+          role="status"
+          data-testid="sauvegarde-note"
+          data-note={salon.saveNote.kind}
+        >
+          <Icon name="warning" size="small" /> {noteText(salon.saveNote, salon.role, peerName)}
+          {salon.saveNote.kind === 'unreceived' &&
+            salon.saveNote.accepted &&
+            ` ${t.sauvegardes.pasRecue.acceptee(peerName)}`}
+        </p>
+        <MissingActions salon={salon} onAskOlder={onAskOlder} />
+      </>
+    );
+  if (salon.saveNote?.kind === 'choice')
+    return (
+      <div class="choix-sauvegarde">
+        {note}
+        <ChoiceList note={salon.saveNote} host={salon.role === 'host'} peerName={peerName} />
+      </div>
+    );
+  const save = salon.save;
+  const progress =
+    salon.saveProgress === null || salon.saveChoice === 'new' ? null : (
+      <p class="petit texte-second" data-testid="sauvegarde-avancement">
+        {t.salon.historique.avancement(percent(salon.saveProgress))}
+      </p>
+    );
+  if (salon.role === 'guest') {
+    const detail =
+      salon.saveChoice === 'continue' && save !== null
+        ? `${save.label}, ${when(save.writtenAt)}`
+        : t.salon.nouvellePartie;
+    return (
+      <>
+        <p data-testid="salon-sauvegarde-invite">{t.salon.choisiePar(hostName, detail)}</p>
+        {progress}
+        {note}
+        <PeerCopyLine salon={salon} peerName={peerName} />
+      </>
+    );
+  }
+  const options: { value: 'continue' | 'new'; label: string }[] = [];
+  if (save !== null)
+    options.push({ value: 'continue', label: t.salon.continuer(save.label, when(save.writtenAt)) });
+  options.push({ value: 'new', label: t.salon.nouvellePartie });
+  return (
+    <div class="choix-sauvegarde">
+      {note}
+      <div class="choix-sauvegarde" role="radiogroup" aria-label={t.salon.sauvegarde}>
+        {options.map((option) => (
+          <label class="option-sauvegarde" key={option.value}>
+            <input
+              type="radio"
+              name="sauvegarde"
+              value={option.value}
+              checked={salon.saveChoice === option.value}
+              data-testid={`sauvegarde-${option.value}`}
+              onChange={(event) => {
+                if (option.value === 'new' && save !== null) {
+                  // Le choix attend la confirmation: le bouton revient sur la partie en cours.
+                  event.currentTarget.checked = false;
+                  const current = event.currentTarget
+                    .closest('[role="radiogroup"]')
+                    ?.querySelector<HTMLInputElement>(`input[value="${salon.saveChoice}"]`);
+                  if (current !== null && current !== undefined) current.checked = true;
+                  onAskNew();
+                  return;
+                }
+                void send('salon:save-choice', { choice: option.value });
+              }}
+            />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </div>
+      {progress}
+      {salon.saveChoice === 'new' && save !== null && (
+        <p class="petit texte-second" data-testid="sauvegarde-mise-de-cote">
+          {t.sauvegardes.miseDeCote(save.label)}
+        </p>
+      )}
+      <PeerCopyLine salon={salon} peerName={peerName} />
+      {salon.setAside.length > 0 && (
+        <button
+          type="button"
+          class="lien petit"
+          data-testid="sauvegarde-copies"
+          onClick={onOpenCopies}
+        >
+          {t.sauvegardes.ouvrirCopies(salon.setAside.length)}
+        </button>
+      )}
+      {game.saves.help !== null && <p class="petit texte-second">{game.saves.help}</p>}
+    </div>
+  );
+}
+
+/** M-33: une partie neuve ne se lance pas d'un clic à côté. */
+export function NewGameDialog({
+  label,
+  onClose,
+}: {
+  label: string;
+  onClose: () => void;
+}): JSX.Element {
+  const texts = t.sauvegardes.fenetreNouvelle;
+  return (
+    <Dialog
+      title={texts.titre}
+      message="M-33"
+      action={{
+        label: texts.action,
+        testId: 'nouvelle-partie-confirmer',
+        onClick: () => {
+          onClose();
+          void send('salon:save-choice', { choice: 'new' });
+        },
+      }}
+      back={{ label: texts.retour, testId: 'nouvelle-partie-retour', onClick: onClose }}
+      focusBack
+    >
+      <p>{texts.texte(label)}</p>
+    </Dialog>
+  );
+}
+
+function CopyRow({
+  copy,
+  onRestore,
+}: {
+  copy: SaveCopyView;
+  onRestore: (copy: SaveCopyView) => void;
+}): JSX.Element {
+  const label = copy.label === '' ? t.sauvegardes.sansNom : copy.label;
+  const at = copy.writtenAt === null ? t.sauvegardes.sansDate : when(copy.writtenAt);
+  return (
+    <li class="copie-ligne" data-testid="copie-ligne" data-raison={copy.reason}>
+      <span>
+        <span class="libelle">{label}</span>
+        <span class="petit texte-second copie-detail">
+          {copy.label === '' ? at : `${at} · ${t.sauvegardes.raison[copy.reason]}`}
+        </span>
+      </span>
+      <button
+        type="button"
+        class="bouton bouton-secondaire"
+        aria-label={t.sauvegardes.reprendreNom(label, at)}
+        data-testid="copie-reprendre"
+        onClick={() => {
+          onRestore(copy);
+        }}
+      >
+        {t.sauvegardes.reprendre}
+      </button>
+    </li>
+  );
+}
+
+/** Copies de secours: reprendre l'une met la partie en cours de côté à son tour. */
+export function CopiesDialog({
+  salon,
+  onClose,
+}: {
+  salon: SalonView;
+  onClose: () => void;
+}): JSX.Element {
+  const [failed, setFailed] = useState(false);
+  const restore = (copy: SaveCopyView): void => {
+    void send('salon:restore-save', { id: copy.id }).then((result) => {
+      if (result.ok) onClose();
+      else setFailed(true);
+    });
+  };
+  return (
+    <Dialog
+      title={t.sauvegardes.fenetreCopies.titre}
+      back={{
+        label: t.sauvegardes.fenetreCopies.fermer,
+        testId: 'copies-fermer',
+        onClick: onClose,
+      }}
+    >
+      <p>{t.sauvegardes.fenetreCopies.texte}</p>
+      {failed && (
+        <p class="texte-erreur" role="alert">
+          <Icon name="warning" /> {t.sauvegardes.fenetreCopies.echec}
+        </p>
+      )}
+      <ul class="copies-liste" data-testid="copies-liste">
+        {salon.setAside.map((copy) => (
+          <CopyRow key={copy.id} copy={copy} onRestore={restore} />
+        ))}
+      </ul>
+    </Dialog>
+  );
+}

@@ -5,6 +5,7 @@
 // Avec `?echap=jeu` (version de test, DUO_TEST_GAME_QUERY), il parle le pont 1.2 et prend
 // Échap (ADR 0025): chaque `escape` ouvre ou ferme son menu; M demande les réglages de
 // Duo, Q la sortie de partie; J le rend muet (plus d'accusé, pour le garde-fou d'1 s).
+// Avec `?refus=3`, il parle le pont 1.3 et refuse de reprendre une sauvegarde au compteur 3.
 'use strict';
 
 (function () {
@@ -29,6 +30,7 @@
     escapes: 0,
     silent: false,
   };
+  var refusedCount = new URLSearchParams(location.search).get('refus');
   window.__essai = state;
 
   var canvas = document.getElementById('scene');
@@ -110,6 +112,14 @@
             state.count = 0;
           }
         }
+        if (
+          refusedCount !== null &&
+          message.save !== null &&
+          state.count === Number(refusedCount)
+        ) {
+          send({ type: 'saveRefused', message: 'Essai : cette partie est abîmée.' });
+          break;
+        }
         send({ type: 'loading', progress: 0.5 });
         setTimeout(function () {
           send({ type: 'ready' });
@@ -186,7 +196,11 @@
     if (state.port !== null || event.ports.length === 0) return;
     state.port = event.ports[0];
     state.port.onmessage = onMessage;
-    send({ type: 'hello', bridge: state.ownsEscape ? '1.2' : '1.0', sdk: 'essai' });
+    send({
+      type: 'hello',
+      bridge: refusedCount !== null ? '1.3' : state.ownsEscape ? '1.2' : '1.0',
+      sdk: 'essai',
+    });
     if (state.ownsEscape) send({ type: 'escapeOwner', owned: true });
     setInterval(function () {
       send({ type: 'heartbeat' });

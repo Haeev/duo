@@ -25,6 +25,7 @@ import type {
   Logger,
   Notebook,
   Player,
+  SaveFailure,
   SaveSnapshot,
   SessionSummary,
   UiSettings,
@@ -38,6 +39,7 @@ import { createLoop } from './loop';
 import { createNet } from './net';
 import { createNotebook, type NotebookInternal } from './notebook';
 import { createRandom, deriveSeed } from './random';
+import { createStorage } from './storage';
 import { boundProgress, boundStats } from './results';
 import { SDK_VERSION } from './version';
 
@@ -61,14 +63,23 @@ function waitForInit(bridge: GameBridge, timeoutMs: number): Promise<InitMessage
   });
 }
 
-function decodeSave(init: InitMessage, log: Logger): LoadedSave | null {
+/** `refuse`: la plateforme ramène au salon (pont 1.3); un Duo plus ancien joue une partie neuve. */
+function decodeSave(
+  init: InitMessage,
+  log: Logger,
+  refuse: ((message: string) => void) | null,
+): LoadedSave | null {
   if (init.save === null) return null;
   const { data, ...meta } = init.save;
   try {
     const parsed: unknown = JSON.parse(new TextDecoder().decode(data));
     return { ...meta, data: parsed };
   } catch (error) {
-    log.error('sauvegarde illisible: nouvelle partie', String(error));
+    log.error(
+      refuse === null ? 'sauvegarde illisible: nouvelle partie' : 'sauvegarde illisible: refusée',
+      String(error),
+    );
+    refuse?.('Cette sauvegarde est abîmée et ne peut pas être lue.');
     return null;
   }
 }
@@ -182,6 +193,9 @@ function createContext<TAction extends string>(
 
   // Pont 1.2 offert par la plateforme: le jeu peut prendre Échap et ouvrir les panneaux de Duo.
   const platformBridge = parseBridgeVersion(init.bridge);
+  /** Pont 1.3 offert: Duo dit les échecs d'écriture et accepte le refus d'une sauvegarde. */
+  const guarded =
+    platformBridge !== null && (platformBridge.major > 1 || platformBridge.minor >= 3);
   const escape = createEscape({
     available: platformBridge !== null && (platformBridge.major > 1 || platformBridge.minor >= 2),
     send,
@@ -292,31 +306,57 @@ function createContext<TAction extends string>(
     }
   };
 
+  const failureListeners = new Set<(failure: SaveFailure) => void>();
+  /** Un échec n'est jamais muet: aux écouteurs du jeu, et à Duo s'il ne l'a pas vu lui-même. */
+  const noteFailure = (moment: SaveMoment, status: SaveFailure['status'], local: boolean): void => {
+    if (local && guarded && (status === 'too-large' || status === 'write-error'))
+      send({ type: 'saveFailed', moment, status });
+    for (const listener of failureListeners) listener({ moment, status });
+  };
+  /** Écriture qui n'est même pas partie. */
+  const failedHere = (moment: SaveMoment, status: SaveFailure['status']): Promise<SaveStatus> => {
+    noteFailure(moment, status, true);
+    return Promise.resolve(status);
+  };
+
   const writeSave = (moment: SaveMoment, snapshot: SaveSnapshot): Promise<SaveStatus> => {
     if (init.role !== 'host') return Promise.resolve('refused');
     if (!manifest.saves?.moments.includes(moment)) {
       log.warn(`sauvegarde: moment ${moment} non déclaré dans le manifeste`);
-      return Promise.resolve('moment-not-declared');
+      return failedHere(moment, 'moment-not-declared');
     }
     let json: string;
     try {
       json = JSON.stringify(snapshot.data);
     } catch (error) {
       log.error('sauvegarde: données non sérialisables', String(error));
-      return Promise.resolve('write-error');
+      return failedHere(moment, 'write-error');
     }
     const bytes = new TextEncoder().encode(json);
     if (bytes.byteLength > manifest.saves.maxBytes) {
       log.error(
         `sauvegarde: ${bytes.byteLength} octets, plus que maxBytes (${manifest.saves.maxBytes})`,
       );
-      return Promise.resolve('too-large');
+      return failedHere(moment, 'too-large');
     }
     const requestId = nextRequestId++;
     const buffer = bytes.buffer;
     if (snapshot.progress !== undefined) lastProgress = snapshot.progress;
     return new Promise((resolve) => {
-      pendingSaves.set(requestId, resolve);
+      pendingSaves.set(requestId, (status) => {
+        if (status !== 'ok') noteFailure(moment, status, false);
+        resolve(status);
+      });
+      // Résumé de la séance à cet instant: ce que cette sauvegarde en garde si le jeu plante ensuite.
+      const summary = guarded && manifest.play === 'session' ? providedSummary() : null;
+      if (summary !== null) {
+        const progress = boundProgress(summary.progress);
+        send({
+          type: 'sessionProgress',
+          stats: boundStats(summary.stats),
+          ...(progress === undefined ? {} : { progress }),
+        });
+      }
       const message: GameMessage = {
         type: 'saveWrite',
         requestId,
@@ -337,6 +377,7 @@ function createContext<TAction extends string>(
       snapshot = saveProvider();
     } catch (error) {
       log.error('sauvegarde: le fournisseur a levé une erreur', String(error));
+      noteFailure(moment, 'write-error', true);
       return;
     }
     if (snapshot === null) return;
@@ -462,6 +503,16 @@ function createContext<TAction extends string>(
     });
   }
 
+  // Pas d'accès direct: `localStorage` lève dans une page au stockage interdit.
+  const pageStorage = (): Storage | null => {
+    try {
+      return typeof localStorage === 'undefined' ? null : localStorage;
+    } catch {
+      return null;
+    }
+  };
+  const storage = createStorage(init.storage, send, pageStorage());
+
   const ui = (): UiSettings => ({ scale: settings.uiScale, reducedMotion: settings.reducedMotion });
 
   const base = {
@@ -525,6 +576,7 @@ function createContext<TAction extends string>(
     net,
     audio,
     assets: { url: resolveUrl },
+    storage,
     log,
     notebook: notebookInternal as Notebook,
     platform: escape.platform,
@@ -545,11 +597,29 @@ function createContext<TAction extends string>(
 
   const saves: HostSaves = {
     slot: init.saveSlot,
-    loaded: decodeSave(init, log),
+    loaded: decodeSave(
+      init,
+      log,
+      guarded
+        ? (message) => {
+            send({ type: 'saveRefused', message });
+          }
+        : null,
+    ),
     provide(provider) {
       saveProvider = provider;
     },
     write: (moment, snapshot) => writeSave(moment, snapshot),
+    guarded,
+    refuse(message) {
+      if (!guarded || state !== 'loading') return false;
+      send({ type: 'saveRefused', message: message.slice(0, 300) || 'Sauvegarde refusée.' });
+      return true;
+    },
+    onFailure(listener) {
+      failureListeners.add(listener);
+      return () => failureListeners.delete(listener);
+    },
   };
   const results: HostResults = {
     endMatch(result) {
