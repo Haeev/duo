@@ -7,6 +7,7 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { BeatDef, GestureDef } from '../../donnees/schemas/scene';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { chapterEndView } from '../../simulation/quetes/lecture';
+import { doorChain } from '../../simulation/lieux/traversee';
 import { STORY } from '../../simulation/quetes/reglages';
 import { lookRevealed } from '../../simulation/regles/apparence';
 import { sceneView } from '../../simulation/scenes/lecture';
@@ -57,7 +58,10 @@ export interface GestureModel {
   readonly down: boolean;
   /** Durée demandée (s) pour `hold` et `stand`, `null` pour `press`. */
   readonly seconds: number | null;
-  /** `stand`: le point à atteindre (m), le rayon et la distance du joueur à ce point. */
+  /**
+   * Le point où faire ce geste (ou la porte à prendre pour y aller), son rayon et la distance du
+   * joueur (m); `null`: il se fait n'importe où.
+   */
   readonly target: {
     readonly x: number;
     readonly y: number;
@@ -93,12 +97,38 @@ export interface SceneCardModel {
   readonly allDone: boolean;
 }
 
+/** Où une consigne envoie son joueur. */
+interface MeetingPoint {
+  readonly point: string;
+  readonly radius: number;
+}
+
+/** Devant une porte à prendre, on y est à moins de cela (m). */
+const DOOR_RADIUS = 0.5;
+
+/** Le chemin vers un rendez-vous: le point même, ou la porte à prendre s'il est dans une autre pièce. */
+function wayTo(
+  content: Content,
+  placeId: string,
+  meeting: MeetingPoint,
+  body: { readonly x: number; readonly y: number },
+): GestureModel['target'] {
+  const place = content.places[placeId];
+  const at = place?.map.points[meeting.point];
+  if (place === undefined || at === undefined) return null;
+  const hop = doorChain(place, body.x, body.y, at.x, at.y)?.[0];
+  const x = hop?.fromX ?? at.x;
+  const y = hop?.fromY ?? at.y;
+  const radius = hop === undefined ? meeting.radius : DOOR_RADIUS;
+  return { x, y, radius, distance: Math.hypot(body.x - x, body.y - y) };
+}
+
 /** Les parties d'une attente qui visent ce joueur, dans l'ordre où `sceneView` les liste. */
 function partsOf(
   world: ReadonlyWorld,
   content: Content,
   player: PlayerIndex,
-): { readonly gesture: GestureDef | null }[] {
+): { readonly gesture: GestureDef | null; readonly reach: MeetingPoint | null }[] {
   const run = world.common.story?.scene ?? null;
   if (run === null) return [];
   const def = content.places[run.place]?.scenes[run.id];
@@ -107,7 +137,16 @@ function partsOf(
   const role = def.roles === null ? null : run.roleA === player ? 'a' : 'b';
   return beat.parts
     .filter((part) => part.role === 'any' || part.role === role)
-    .map((part) => ({ gesture: part.gesture ?? null }));
+    .map((part) => {
+      const gesture = part.gesture ?? null;
+      const reach = part.done.find((c) => c.type === 'reach');
+      const at = gesture?.type === 'stand' ? gesture : reach;
+      return {
+        gesture,
+        reach:
+          at === undefined ? null : { point: at.point, radius: at.radius ?? STORY.reachRadius },
+      };
+    });
 }
 
 function rowsFor(
@@ -126,17 +165,9 @@ function rowsFor(
     let gesture: GestureModel | null = null;
     if (hint.gesture !== null) {
       let target: GestureModel['target'] = null;
-      if (def?.type === 'stand' && run !== null) {
-        const at = content.places[run.place]?.map.points[def.point];
-        const body = world.players[player].body;
-        if (at !== undefined)
-          target = {
-            x: at.x,
-            y: at.y,
-            radius: def.radius ?? STORY.reachRadius,
-            distance: Math.hypot(body.x - at.x, body.y - at.y),
-          };
-      }
+      const reach = defs[i]?.reach ?? null;
+      if (reach !== null && run !== null)
+        target = wayTo(content, run.place, reach, world.players[player].body);
       gesture = {
         type: hint.gesture.type,
         progress: hint.gesture.progress,

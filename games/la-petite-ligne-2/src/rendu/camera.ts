@@ -122,6 +122,9 @@ export function screenToWorld(yaw: number, right: number, up: number): { x: numb
   return { x: right * cos + up * sin, y: right * sin - up * cos };
 }
 
+/** Format d'écran supposé pour borner le regard d'une scène (l'anneau, lui, lit le vrai). */
+const SCENE_ASPECT = 16 / 9;
+
 export class CameraRig {
   private yaw: number;
   private yawRate = 0;
@@ -206,7 +209,7 @@ export class CameraRig {
     this.width += (wanted - this.width) * approach(dt, s.zoomHalfLife);
 
     // Regard d'une scène: la vue glisse du joueur au point proposé, et revient de même.
-    const focus = focusFor(target);
+    const focus = focusFor(target, viewRadius(this.pose(), SCENE_ASPECT));
     if (focus !== null) this.lookAt = { x: focus.x, y: focus.y };
     this.look += ((focus === null ? 0 : 1) - this.look) * approach(dt, SCENE_LOOK.halfLife);
 

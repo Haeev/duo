@@ -383,7 +383,7 @@ function stillHeld(sim: SimContext, g: GestureRun): boolean {
 
 /**
  * Suit le geste d'une partie (touche d'action tenue, position du joueur) et dit s'il est réussi
- * maintenant. Chaque début, arrêt ou expiration part en événement `scene_gesture`.
+ * maintenant; `here`: ses autres conditions sont réunies (il est au rendez-vous). Chaque début, arrêt ou expiration part en événement `scene_gesture`.
  */
 function followGesture(
   sim: SimContext,
@@ -392,6 +392,7 @@ function followGesture(
   gesture: GestureDef,
   player: PlayerIndex,
   window: number | undefined,
+  here: boolean,
 ): boolean {
   run.gestures ??= [
     { down: false, since: null },
@@ -404,7 +405,10 @@ function followGesture(
     sim.emit({ type: 'scene_gesture', scene: run.id, part, player, state });
   };
   let down: boolean;
-  if (gesture.type === 'stand') {
+  if (!here) {
+    down = false;
+    if (gesture.type === 'press') g.since = null;
+  } else if (gesture.type === 'stand') {
     const at = sim.content.places[run.place]?.map.points[gesture.point];
     const body = sim.world.players[player].body;
     down =
@@ -452,7 +456,8 @@ function beatDone(sim: SimContext, run: SceneRun, beat: BeatDef, hooks: StoryHoo
     case 'camera':
       run.camera = {
         focus: beat.focus,
-        until: sim.world.tick + Math.round(beat.seconds / sim.dt),
+        until:
+          sim.world.tick + Math.round((beat.seconds ?? SCENE_STAGING.heldLookSeconds) / sim.dt),
       };
       sim.touch('common');
       return true;
@@ -471,11 +476,13 @@ function beatDone(sim: SimContext, run: SceneRun, beat: BeatDef, hooks: StoryHoo
         const ctx: RuleContext = { world: sim.world, content: sim.content, actor: player };
         // Sans geste, ou acquise hors d'un geste ensemble: la partie ne change plus.
         if (run.parts[i] === true && (part.gesture === undefined || window === undefined)) return;
+        // Les conditions d'abord: hors du rendez-vous, le geste ne compte pas (jauge vide).
+        const here = evaluateStepAll(ctx, part.done);
         const ok =
           (part.gesture === undefined ||
             player === null ||
-            followGesture(sim, run, i, part.gesture, player, window)) &&
-          evaluateStepAll(ctx, part.done);
+            followGesture(sim, run, i, part.gesture, player, window, here)) &&
+          here;
         if (ok === run.parts[i]) return;
         run.parts[i] = ok;
         sim.touch('common');

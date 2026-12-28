@@ -46,7 +46,7 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 20
+      "seconds": null
     },
     {
       "do": "train",
@@ -57,7 +57,7 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 8
+      "seconds": null
     },
     {
       "do": "effects",

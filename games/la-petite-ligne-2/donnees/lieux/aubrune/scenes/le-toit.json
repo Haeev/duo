@@ -23,7 +23,7 @@
       "parts": [
         {
           "role": "a",
-          "hint": "Sur l'échelle: quand la planche ne bouge plus, cloue: appuie.",
+          "hint": "Monte à l'échelle, contre la maison. Quand la planche ne bouge plus, appuie pour clouer.",
           "done": [
             {
               "type": "reach",
@@ -38,7 +38,7 @@
         },
         {
           "role": "b",
-          "hint": "En bas: tiens la planche bien droite: appuie et tiens.",
+          "hint": "Reste au pied de la maison et tiens la planche bien droite: appuie et tiens.",
           "done": [
             {
               "type": "reach",

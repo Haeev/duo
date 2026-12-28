@@ -177,7 +177,7 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 20
+      "seconds": null
     },
     {
       "do": "train",
@@ -188,7 +188,7 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 8
+      "seconds": null
     },
     {
       "do": "effects",
@@ -244,7 +244,7 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 12
+      "seconds": null
     },
     {
       "do": "say",

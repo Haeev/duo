@@ -51,7 +51,7 @@ export interface SceneView {
   readonly roleName: string | null;
   readonly beat: SceneBeatView;
   /** Caméra suggérée tant qu'elle dure, `null`: libre. */
-  readonly camera: { readonly x: number; readonly y: number } | null;
+  readonly camera: { readonly x: number; readonly y: number; readonly key: number } | null;
   readonly fade: 'black' | 'clear';
 }
 
@@ -121,10 +121,10 @@ export function sceneView(
       together: beat.together ?? null,
     };
   }
-  const camera =
-    run.camera !== null && run.camera.until > world.tick
-      ? focusAt(world, content, run.place, run.camera.focus)
-      : null;
+  const wanted = run.camera !== null && run.camera.until > world.tick ? run.camera : null;
+  const at = wanted === null ? null : focusAt(world, content, run.place, wanted.focus);
+  // `until` distingue deux temps `camera`: qui a refusé l'un (il marche) accepte le suivant.
+  const camera = wanted === null || at === null ? null : { x: at.x, y: at.y, key: wanted.until };
   return {
     scene: def.id,
     title: def.title,

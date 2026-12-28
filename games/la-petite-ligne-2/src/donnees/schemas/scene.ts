@@ -89,8 +89,11 @@ export const BeatSchema = v.variant('do', [
     emote: v.nullable(v.picklist(EMOTES)),
     sound: v.nullable(LabelSchema),
   }),
-  /** Caméra suggérée: chaque machine peut s'y tourner pendant `seconds` (la caméra reste libre). */
-  v.strictObject({ do: v.literal('camera'), focus: FocusSchema, seconds: Seconds }),
+  /**
+   * Caméra suggérée: chaque machine s'y tourne pendant `seconds` (la caméra reste libre); `null`:
+   * jusqu'au prochain temps `camera` ou la fin de la scène, si lentement qu'on lise.
+   */
+  v.strictObject({ do: v.literal('camera'), focus: FocusSchema, seconds: v.nullable(Seconds) }),
   /** Fondu au noir (`black`) ou retour à l'image (`clear`), en `seconds`. */
   v.strictObject({ do: v.literal('fade'), to: v.picklist(['black', 'clear']), seconds: Seconds }),
   v.strictObject({ do: v.literal('wait'), seconds: Seconds }),

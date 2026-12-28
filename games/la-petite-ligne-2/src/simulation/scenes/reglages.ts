@@ -20,6 +20,8 @@ export interface SceneStaging {
    * (cinq voyageurs descendus du train ne partent pas avant leur réplique).
    */
   readonly leash: number;
+  /** Durée d'un regard sans durée écrite (s): il tient jusqu'au suivant ou la fin de la scène. */
+  readonly heldLookSeconds: number;
   /** Pas pressé le plus vif (m/s), sous la course franche du rendu (`runTo`). */
   readonly hurrySpeed: number;
 }
@@ -31,6 +33,7 @@ export const SCENE_STAGING: SceneStaging = {
   steps: 12,
   actorClearance: 0.8,
   leash: 6,
+  heldLookSeconds: 36_000,
   walkBudgetSeconds: 4,
   hurrySpeed: 4.5,
 };

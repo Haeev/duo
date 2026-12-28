@@ -110,7 +110,10 @@ export function createSceneOverlay(options: SceneOverlayOptions): SceneOverlay {
     const gesture = row.gesture;
     const mine = row.who === 'me';
     const verb = el('span', { class: 'scene-row__verb' });
-    const away = mine && gesture?.type === 'stand' ? el('span', { class: 'pastille' }) : null;
+    const away =
+      mine && gesture !== null && gesture.target !== null
+        ? el('span', { class: 'pastille' })
+        : null;
     const gauge =
       gesture === null
         ? null
@@ -223,7 +226,11 @@ export function createSceneOverlay(options: SceneOverlayOptions): SceneOverlay {
     const target = mine?.gesture?.target ?? null;
     const zoom = Number.parseFloat(root.style.zoom) || 1;
     const screen =
-      target === null || projectToScreen === undefined || forcedDone || mine?.done === true
+      target === null ||
+      projectToScreen === undefined ||
+      forcedDone ||
+      mine?.done === true ||
+      (mine?.gesture?.type !== 'stand' && target.distance <= target.radius)
         ? null
         : projectToScreen(target.x, target.y, 0);
     pin.hidden = screen === null;

@@ -38,7 +38,7 @@
     {
       "do": "say",
       "who": "narrator",
-      "text": "5 h 12 à la pendule du quai. Au clocher, trois coups: pas un de plus, pas une minute de retard.",
+      "text": "La nuit du 5 h 12. Au clocher, trois coups: pas un de plus, pas un de moins. Marthe est à l'heure, elle.",
       "emote": null,
       "sound": "Dong ! Dong ! Dong !",
       "to": "both",
@@ -110,7 +110,7 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 20
+      "seconds": null
     },
     {
       "do": "train",
@@ -121,7 +121,7 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 8
+      "seconds": null
     },
     {
       "do": "say",
@@ -148,7 +148,7 @@
       "focus": {
         "villager": "anatole"
       },
-      "seconds": 45
+      "seconds": null
     },
     {
       "do": "wait",
@@ -157,7 +157,7 @@
     {
       "do": "say",
       "who": "anatole",
-      "text": "Aubrune. Trente ans et quatre minutes de retard. On va encore dire que c'est ma faute.",
+      "text": "Aubrune. Trente ans de retard, et des minutes. On va encore dire que c'est ma faute.",
       "emote": "anger",
       "sound": null,
       "to": "both",
@@ -245,7 +245,7 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 8
+      "seconds": null
     },
     {
       "do": "wait",

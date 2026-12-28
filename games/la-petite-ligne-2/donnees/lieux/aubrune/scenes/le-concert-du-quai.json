@@ -72,7 +72,7 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 8
+      "seconds": null
     },
     {
       "do": "say",

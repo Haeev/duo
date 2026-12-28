@@ -27,7 +27,7 @@
     "tune": null
   },
   "train": {
-    "pourquoi": "La nuit de la scène « L'autorail crème » (acte 3), l'autorail se montre pour de vrai. C'est la scène qui l'appelle, une fois la barrière baissée et la lanterne levée: il n'arrive jamais avant ses gardes, et ne repart qu'après le dernier mot du Contrôleur (« trente ans et quatre minutes de retard »).",
+    "pourquoi": "La nuit de la scène « L'autorail crème » (acte 3), l'autorail se montre pour de vrai. C'est la scène qui l'appelle, une fois la barrière baissée et la lanterne levée: il n'arrive jamais avant ses gardes, et ne repart qu'après le dernier mot du Contrôleur.",
     "consist": [
       {
         "model": "railcar",
@@ -44,7 +44,7 @@
       "shift": 0
     },
     "arrival": {
-      "minutes": 8,
+      "minutes": 4,
       "distance": 100
     },
     "departure": {
