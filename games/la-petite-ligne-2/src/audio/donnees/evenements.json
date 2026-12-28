@@ -19,6 +19,112 @@
     {
       "on": "gesture_started",
       "where": {
+        "clip": "wash",
+        "target": "brasserie-plonge"
+      },
+      "sound": "rue-service-vaisselle",
+      "audience": "both",
+      "placed": true
+    },
+    {
+      "on": "service_opened",
+      "sound": "rue-service-ouverture",
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "service_ready",
+      "sound": "rue-service-cloche",
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "service_ticket",
+      "sound": "rue-service-ticket",
+      "actor": "to",
+      "audience": "own",
+      "placed": false
+    },
+    {
+      "on": "service_served",
+      "sound": "rue-service-assiette",
+      "actor": "to",
+      "audience": "own",
+      "placed": false,
+      "also": true
+    },
+    {
+      "on": "service_served",
+      "where": {
+        "verdict": "good"
+      },
+      "sound": "rue-service-content",
+      "actor": "to",
+      "audience": "own",
+      "placed": false,
+      "delay": 0.3
+    },
+    {
+      "on": "service_client",
+      "where": {
+        "what": "fidgets"
+      },
+      "sound": "rue-service-impatient",
+      "actor": "to",
+      "audience": "own",
+      "placed": false
+    },
+    {
+      "on": "service_client",
+      "where": {
+        "what": "lost"
+      },
+      "sound": "rue-service-parti",
+      "actor": "to",
+      "audience": "own",
+      "placed": false
+    },
+    {
+      "on": "service_swap",
+      "where": {
+        "what": "asked"
+      },
+      "sound": "rue-service-tablier-appel",
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "service_swap",
+      "where": {
+        "what": "done"
+      },
+      "sound": "rue-service-tablier-fait",
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "service_swap",
+      "where": {
+        "what": "cancelled"
+      },
+      "sound": "rue-service-tablier-annule",
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "service_ended",
+      "where": {
+        "tips": {
+          "gt": 0
+        }
+      },
+      "sound": "rue-service-pieces",
+      "audience": "both",
+      "placed": false
+    },
+    {
+      "on": "gesture_started",
+      "where": {
         "clip": "wash"
       },
       "sound": "eau-pompe",

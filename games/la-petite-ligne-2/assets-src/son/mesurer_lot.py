@@ -2,7 +2,7 @@
 fichier décodé: durée, poids, part de l'énergie sous 300 Hz (haut-parleurs de portable) et
 centroïde spectral (pour prouver que deux sons voisins se distinguent).
 
-Usage: duo-python assets-src/son/mesurer_lot.py [--lot 3|quilles|course|rue] [--sans-rendu]
+Usage: duo-python assets-src/son/mesurer_lot.py [--lot 3|quilles|course|rue|service] [--sans-rendu]
 Ensuite: duo-python assets-src/son/controler.py (sonie, crêtes, raccords; écrit mesures.csv).
 """
 
@@ -23,8 +23,9 @@ import sons_course  # noqa: E402
 import sons_lot3  # noqa: E402
 import sons_quilles  # noqa: E402
 import sons_rue  # noqa: E402
+import sons_service  # noqa: E402
 
-_LOTS = {"3": sons_lot3, "quilles": sons_quilles, "course": sons_course, "rue": sons_rue}
+_LOTS = {"3": sons_lot3, "quilles": sons_quilles, "course": sons_course, "rue": sons_rue, "service": sons_service}
 LOT = _LOTS.get(sys.argv[sys.argv.index("--lot") + 1], sons_aubrune) if "--lot" in sys.argv else sons_aubrune
 
 

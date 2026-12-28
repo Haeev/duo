@@ -21,7 +21,7 @@ import { evaluateAll } from '../regles/conditions';
 import { applyEffects } from '../regles/effets';
 import { bump, recall, remember } from '../regles/memoire';
 import { earn } from '../sac/argent';
-import { admittedTypes, closedReason, patienceLeft, serviceKey } from './lecture';
+import { admittedTypes, closedReason, moodOf, patienceLeft, serviceKey } from './lecture';
 import { offerAt, type Offer } from './offres';
 import { stepSeconds } from '../cuisine/recettes';
 import { dishSeconds, dishStation, knownDishes, MISE } from './plats';
@@ -227,9 +227,15 @@ function enter(
   client.until = tick + span;
 }
 
+/** Le joueur qui tient ce poste (le premier, si le poste est momentanément libre). */
+function holder(run: Running, post: 'salle' | 'cuisine'): PlayerIndex {
+  return run.state.posts[1] === post ? 1 : 0;
+}
+
 function clientEvent(
   sim: SimContext,
-  what: 'seated' | 'calls' | 'lost' | 'leaves',
+  run: Running,
+  what: 'seated' | 'calls' | 'fidgets' | 'lost' | 'leaves',
   client: ServiceClient,
 ): void {
   if (client.table === null) return;
@@ -239,13 +245,14 @@ function clientEvent(
     client: client.id,
     kind: client.type,
     table: client.table,
+    to: holder(run, 'salle'),
   });
 }
 
 /** Il se lève sans avoir mangé: rien n'est puni, son ticket ne sert plus à personne. */
 function lose(sim: SimContext, run: Running, client: ServiceClient): void {
   const { state } = run;
-  clientEvent(sim, 'lost', client);
+  clientEvent(sim, run, 'lost', client);
   // Il n'a rien sali: la table reste dressée.
   if (client.table !== null) setTable(run, client.table, 'set');
   client.state = 'gone';
@@ -269,18 +276,23 @@ function stepClients(sim: SimContext, run: Running): boolean {
       table.state = 'taken';
       client.table = table.id;
       enter(client, 'reading', tick, ticks(SERVICE.client.read));
-      clientEvent(sim, 'seated', client);
+      clientEvent(sim, run, 'seated', client);
       changed = true;
       continue;
     }
-    if (tick < client.until) continue;
+    if (tick < client.until) {
+      // Annoncé au pas où il passe sous le seuil, une fois: rien à garder dans l'état.
+      if (moodOf(client, tick) === 'angry' && moodOf(client, tick - 1) !== 'angry')
+        clientEvent(sim, run, 'fidgets', client);
+      continue;
+    }
     changed = true;
     if (client.state === 'expected') enter(client, 'door', tick, ticks(SERVICE.client.door));
     else if (client.state === 'reading') {
       enter(client, 'calling', tick, patienceTicks(sim, run, client));
-      clientEvent(sim, 'calls', client);
+      clientEvent(sim, run, 'calls', client);
     } else if (client.state === 'eating') {
-      clientEvent(sim, 'leaves', client);
+      clientEvent(sim, run, 'leaves', client);
       if (client.table !== null) setTable(run, client.table, 'dirty');
       client.state = 'gone';
     } else lose(sim, run, client);
@@ -486,7 +498,7 @@ function takeOrder(sim: SimContext, run: Running, client: ServiceClient): void {
     orphan: false,
   });
   enter(client, 'waiting', sim.world.tick, patienceTicks(sim, run, client));
-  sim.emit({ type: 'service_ticket', ticket: id });
+  sim.emit({ type: 'service_ticket', ticket: id, to: holder(run, 'cuisine') });
   shout(sim, run.def, 'order');
 }
 
@@ -556,6 +568,7 @@ function serve(sim: SimContext, run: Running, player: PlayerIndex, offer: Offer)
     table: client.table,
     tip,
     verdict: garnishOk ? (cold ? 'cold' : 'good') : 'garnish',
+    to: player,
   });
 }
 

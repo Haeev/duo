@@ -1104,5 +1104,125 @@
     "priority": 3,
     "maxVoices": 2,
     "minIntervalMs": 300
+  },
+  "rue-service-cloche": {
+    "files": ["effets/rue-service-cloche.ogg"],
+    "category": "effects",
+    "volumeDb": -8,
+    "pitchVariation": 0,
+    "gainVariationDb": 0.5,
+    "priority": 2,
+    "maxVoices": 2,
+    "minIntervalMs": 150
+  },
+  "rue-service-ticket": {
+    "files": ["effets/rue-service-ticket.ogg"],
+    "category": "effects",
+    "volumeDb": -12,
+    "pitchVariation": 0.03,
+    "gainVariationDb": 0.5,
+    "priority": 3,
+    "maxVoices": 2,
+    "minIntervalMs": 150
+  },
+  "rue-service-assiette": {
+    "files": ["effets/rue-service-assiette-1.ogg", "effets/rue-service-assiette-2.ogg"],
+    "category": "effects",
+    "volumeDb": -13,
+    "pitchVariation": 0.04,
+    "gainVariationDb": 0.5,
+    "priority": 3,
+    "maxVoices": 2,
+    "minIntervalMs": 100
+  },
+  "rue-service-content": {
+    "files": ["effets/rue-service-content.ogg"],
+    "category": "effects",
+    "volumeDb": -12,
+    "pitchVariation": 0.02,
+    "gainVariationDb": 0.5,
+    "priority": 3,
+    "maxVoices": 1,
+    "minIntervalMs": 0
+  },
+  "rue-service-impatient": {
+    "files": ["effets/rue-service-impatient.ogg"],
+    "category": "effects",
+    "volumeDb": -13,
+    "pitchVariation": 0.02,
+    "gainVariationDb": 0.5,
+    "priority": 3,
+    "maxVoices": 1,
+    "minIntervalMs": 600
+  },
+  "rue-service-parti": {
+    "files": ["effets/rue-service-parti.ogg"],
+    "category": "effects",
+    "volumeDb": -11,
+    "pitchVariation": 0.02,
+    "gainVariationDb": 0.5,
+    "priority": 3,
+    "maxVoices": 1,
+    "minIntervalMs": 0
+  },
+  "rue-service-tablier-appel": {
+    "files": ["effets/rue-service-tablier-appel.ogg"],
+    "category": "effects",
+    "volumeDb": -10,
+    "pitchVariation": 0,
+    "gainVariationDb": 0.5,
+    "priority": 2,
+    "maxVoices": 1,
+    "minIntervalMs": 0
+  },
+  "rue-service-tablier-fait": {
+    "files": ["effets/rue-service-tablier-fait.ogg"],
+    "category": "effects",
+    "volumeDb": -10,
+    "pitchVariation": 0,
+    "gainVariationDb": 0.5,
+    "priority": 2,
+    "maxVoices": 1,
+    "minIntervalMs": 0
+  },
+  "rue-service-tablier-annule": {
+    "files": ["effets/rue-service-tablier-annule.ogg"],
+    "category": "effects",
+    "volumeDb": -13,
+    "pitchVariation": 0,
+    "gainVariationDb": 0.5,
+    "priority": 3,
+    "maxVoices": 1,
+    "minIntervalMs": 0
+  },
+  "rue-service-ouverture": {
+    "files": ["effets/rue-service-ouverture.ogg"],
+    "category": "effects",
+    "volumeDb": -11,
+    "pitchVariation": 0,
+    "gainVariationDb": 0.5,
+    "priority": 2,
+    "maxVoices": 1,
+    "minIntervalMs": 0
+  },
+  "rue-service-pieces": {
+    "files": ["effets/rue-service-pieces.ogg"],
+    "category": "effects",
+    "volumeDb": -10,
+    "pitchVariation": 0.02,
+    "gainVariationDb": 0.5,
+    "priority": 2,
+    "maxVoices": 1,
+    "minIntervalMs": 0
+  },
+  "rue-service-vaisselle": {
+    "files": ["effets/rue-service-vaisselle-1.ogg", "effets/rue-service-vaisselle-2.ogg"],
+    "category": "effects",
+    "volumeDb": -15,
+    "pitchVariation": 0.03,
+    "gainVariationDb": 0.5,
+    "priority": 3,
+    "maxVoices": 1,
+    "minIntervalMs": 1000
   }
 }

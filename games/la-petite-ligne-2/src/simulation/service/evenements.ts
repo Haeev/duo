@@ -1,6 +1,7 @@
 /**
  * Événements d'un service: les deux machines les reçoivent tous (sons, annonces). L'interface ne
  * montre à chacun que ce qui regarde son poste; ce qu'un poste voit se lit par `serviceView`.
+ * `to`: le joueur du poste concerné, seul à entendre le son (la salle ou la cuisine).
  */
 import * as v from 'valibot';
 import { CentsSchema, IdSchema, IntSchema, PlayerIndexSchema } from '../../donnees/schemas/communs';
@@ -28,16 +29,20 @@ export const SERVICE_EVENTS = [
     moment: v.picklist(SHOUTS),
     line: v.pipe(IntSchema, v.minValue(0), v.maxValue(5)),
   }),
-  /** Un client s'assoit, appelle, ou s'en va sans manger (la salle seule le voit). */
+  /**
+   * Un client s'assoit, appelle, s'impatiente (`fidgets`: il passe au dernier cran de sa
+   * patience), ou s'en va (la salle seule le voit).
+   */
   v.strictObject({
     type: v.literal('service_client'),
-    what: v.picklist(['seated', 'calls', 'lost', 'leaves']),
+    what: v.picklist(['seated', 'calls', 'fidgets', 'lost', 'leaves']),
+    to: PlayerIndexSchema,
     client: Ticket,
     kind: IdSchema,
     table: Ticket,
   }),
   /** Un ticket part en cuisine. */
-  v.strictObject({ type: v.literal('service_ticket'), ticket: Ticket }),
+  v.strictObject({ type: v.literal('service_ticket'), ticket: Ticket, to: PlayerIndexSchema }),
   /** « Ticket 5 prêt ! »: une assiette au passe-plat (cloche). */
   v.strictObject({ type: v.literal('service_ready'), ticket: Ticket }),
   /** Une table servie; `verdict`: ce que le client en dit. */
@@ -47,6 +52,7 @@ export const SERVICE_EVENTS = [
     table: Ticket,
     tip: CentsSchema,
     verdict: v.picklist(['good', 'garnish', 'cold']),
+    to: PlayerIndexSchema,
   }),
   /** L'assiette d'un autre: elle reste en main. */
   v.strictObject({ type: v.literal('service_wrong'), ticket: Ticket, table: Ticket }),
