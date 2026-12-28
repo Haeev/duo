@@ -94,6 +94,17 @@ Sans toucher au moteur (règle des gabarits):
 2. Dans chaque fiche de meuble ou d'élément (gabarit `meuble`, `commerce`, `foule`, `vehicule`, `sujet-photo`, `demande`), un bloc facultatif **`densite`**: `{ "voir": 0|1, "faire": 0|1, "interagir": 0|1 }`, et, pour ceux qui ont un horaire, la référence à cet horaire (celui du commerce, de l'événement ou du véhicule). Valeur par défaut déduite des briques: `shop`, `harvest`, `gather`, `perform`, `skittles`, `repair`, `relieve` donnent FAIRE et INTERAGIR; `sit`, `open`, `store` donnent INTERAGIR; les cinq briques nouvelles donnent INTERAGIR et VOIR; un meuble sans brique donne 0.
 3. Le script calcule, par type et par heure, la part des centres qui tiennent, le plus grand vide et sa cellule, la surface creuse, le plus long trajet sans rencontre et son arête; il écrit un tableau `genere:densite-cadres` dans `plan.md` et dessine une **carte de chaleur des vides** (R(c) en dégradé, cellules au-dessus du seuil en rouge) par-dessus `plan-prototype.png`. Les mêmes contrôles tournent ensuite sur les données du lieu (`pnpm coherence hautefonte`), comme CA-H15.
 
+4. Le script compte les types de meubles du catalogue par sa table `DENSITE_TYPE`. Inscrits le 2026-12-28 (accord de la maître), un VOIR chacun, aucun seuil touché:
+
+| Type | Raison |
+|---|---|
+| `chariot-a-bagages` | chargé de malles, il dit qu'un train arrive ou part: une scène, pas un accessoire |
+| `horloge-sur-pied` | quatre cadrans que l'on lit de loin: on y cherche l'heure du train |
+| `etal-bache` | le marché fermé pour la nuit (19 h à 7 h, compté à ces heures seulement): la place garde sa trace |
+| `palissade-aux-affiches` | affiches et avis collés, lisibles de la rue |
+
+Ne comptent pas: les candélabres, la palissade nue, l'arche du porche et un guéridon seul. Ils éclairent, ferment ou meublent, on ne s'arrête pas pour eux.
+
 ## 2. Le catalogue des éléments de ville
 
 52 éléments, classés par brique. Colonnes: ce que c'est et ce que le joueur fait; ce que cela rapporte; à deux (« oui »: plus riche à deux; « seul »: même chose seul ou à deux); brique (**en gras: à créer**); gabarit sur lequel il s'appuie; coût de production (faible: données et un modèle simple ou déjà fait; moyen: un modèle et une animation; élevé: brique ou mécanique nouvelle); **P1 à P15**: les quinze premiers, pour le prototype H1.

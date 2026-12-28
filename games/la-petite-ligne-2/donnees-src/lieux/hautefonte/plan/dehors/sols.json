@@ -25,9 +25,9 @@
   {"nom": "chaussée du boulevard de la Mirande", "rect": [191, 316, 17, 132], "nature": "route", "couleur": "#BDB3A3"},
   {"nom": "chaussée de la rue du Terminus", "rect": [0, 416, 224, 8], "nature": "route", "couleur": "#CEC5B5"},
   {"nom": "chaussée de la rue des Aiguilleurs", "rect": [45, 331, 6, 117], "nature": "route", "couleur": "#CEC5B5"},
-  {"nom": "entrées des halles du dépôt des trams", "rect": [208, 384, 4, 5], "nature": "route", "couleur": "#CEC5B5"},
-  {"nom": "entrées des halles du dépôt des trams", "rect": [208, 394, 4, 5], "nature": "route", "couleur": "#CEC5B5"},
-  {"nom": "entrées des halles du dépôt des trams", "rect": [208, 405, 4, 5], "nature": "route", "couleur": "#CEC5B5"},
+  {"nom": "entrées des halles du dépôt des trams", "rect": [208, 383, 4, 6], "nature": "route", "couleur": "#CEC5B5"},
+  {"nom": "entrées des halles du dépôt des trams", "rect": [208, 393, 4, 6], "nature": "route", "couleur": "#CEC5B5"},
+  {"nom": "entrées des halles du dépôt des trams", "rect": [208, 404, 4, 6], "nature": "route", "couleur": "#CEC5B5"},
   {"nom": "refuge de la rue du Terminus", "rect": [93, 419, 6, 2], "nature": "trottoir", "couleur": "#DDD3BF"},
   {"nom": "terre-plein du boulevard de la Mirande", "rect": [197, 316, 4, 100], "nature": "trottoir", "couleur": "#DDD3BF"},
   {"nom": "terre-plein du boulevard de la Mirande", "rect": [197, 424, 4, 24], "nature": "trottoir", "couleur": "#DDD3BF"}

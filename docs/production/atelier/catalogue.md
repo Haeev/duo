@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 322 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 324 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -14,6 +14,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `chaise` | Chaise | siege | 0,43 x 0,42 x 0,92 | 1 x 1 | sit | 22 | 0 |
 | `chaise-bistrot` | Chaise de bistrot | siege | 0,41 x 0,43 x 0,91 | 1 x 1 | sit | 0 | 0 |
 | `chaise-essai` | Chaise paillée | siege | sans modèle | 1 x 1 | sit | 0 | 2 |
+| `poste-de-cireur` | Poste du cireur | siege | 1,18 x 0,93 x 1,18 | 2 x 1 | sit | 0 | 0 |
 | `tabouret-de-bar` | Tabouret de bar | siege | 0,38 x 0,4 x 0,6 | 1 x 1 | sit | 0 | 0 |
 | `tabouret-de-ferme` | Tabouret de ferme | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 6 | 0 |
 | `tabouret-miel` | Tabouret miel | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
@@ -240,6 +241,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `cales-de-roue` | Cales de roue | exterieur | 1,07 x 0,46 x 0,2 | 1 x 1 | - | 0 | 0 |
 | `candelabre` | Candélabre | exterieur | 0,97 x 0,55 x 4,04 | 1 x 1 | - | 0 | 1 |
 | `chariot-a-bagages` | Chariot à bagages | exterieur | 1,77 x 1 x 1,13 | 2 x 1 | - | 0 | 0 |
+| `charrette-de-livraison` | Charrette de livraison | exterieur | 2,63 x 1,08 x 1,2 | 3 x 1 | - | 0 | 0 |
 | `cloture` | Clôture | exterieur | 2 x 0,14 x 1,1 | 2 x 1 | - | 38 | 0 |
 | `colonne-d-affiches` | Colonne d'affiches | exterieur | 1,04 x 1,04 x 3,62 | 1 x 1 | read | 0 | 1 |
 | `corde-a-linge` | Corde à linge | exterieur | 3,08 x 0,09 x 1,85 | 4 x 1 | - | 1 | 0 |

@@ -2701,8 +2701,9 @@ CHAUSSEES = [
     ('chaussée du boulevard de la Mirande', [(191, 316, 17, 132)]),
     ('chaussée de la rue du Terminus', [(0, 416, 224, 8)]),
     ('chaussée de la rue des Aiguilleurs', [(45, 331, 6, 117)]),
-    # Le bateau devant chaque porte cochère du dépôt: la bordure s'abaisse, la voie entre de plain-pied.
-    ('entrées des halles du dépôt des trams', [(208, 384, 4, 5), (208, 394, 4, 5), (208, 405, 4, 5)]),
+    # Le bateau devant chaque porte cochère du dépôt: la bordure s'abaisse, la voie entre de plain-pied; l'îlot s'arrête à 1,4 m
+    # de l'axe de la courbe, pour une caisse de 1,15 m de demi-largeur.
+    ('entrées des halles du dépôt des trams', [(208, 383, 4, 6), (208, 393, 4, 6), (208, 404, 4, 6)]),
 ]
 REFUGES = [('refuge de la rue du Terminus', [(93, 419, 6, 2)]),
            ('terre-plein du boulevard de la Mirande', [(197, 316, 4, 100), (197, 424, 4, 24)])]
@@ -3164,10 +3165,6 @@ POSES_DENSITE += [
     ('terminus-refuge-candelabre', 'candelabre', 93.5, 420, 0, "candélabre du refuge, à la tête du passage piéton: les cochers voient le refuge la nuit"),
     ('voiture-terminus-3', 'fiacre', 106, 422.8, 3, "voiture au bord du trottoir sud de la rue du Terminus, vers la ville basse: elle passe au sud du refuge; il reste 5,8 m de chaussée libre"),
     # Carrefour de la Lampisterie (cadre 121; 411): la livraison du matin.
-    ('voiture-lamp-4', 'fiacre', 118, 408, 2, "voiture du livreur, au bord du trottoir ouest, tête au nord vers la place; en face, le trottoir est a la sienne plus haut: il reste 6 m de chaussée libre"),
-    ('lamp-livraison-tonneau', 'tonneau', 114.5, 409.5, 0, "tonneau descendu de la voiture, contre la façade, pour le café du coin: 2 m libres le long de la bordure"),
-    ('lamp-livraison-caisse-1', 'caisse', 114.5, 408.5, 0, "caisse de la livraison, contre le tonneau"),
-    ('lamp-livraison-caisse-2', 'caisse', 114.5, 407.5, 0, "caisse de la livraison, la dernière descendue"),
     # Rue des Aiguilleurs (cadre 48; 398): le rempailleur a son travail autour de lui, le livreur est en face.
     ('rempailleur-paille', 'tas-de-buches', 52.5, 399.5, 3, "bois de rempailleur: barreaux et pieds de rechange, à portée de ses deux chaises"),
     ('voiture-aiguilleurs-5', 'fiacre', 46, 402, 2, "voiture du livreur, au bord du trottoir ouest, tête au nord; elle est à 7 m de celle d'en face, on passe entre les deux"),
@@ -3193,6 +3190,13 @@ POSES_DENSITE += [
     ('aiguilleurs-poteau', 'poteau-indicateur', 51.5, 425.5, 3, "poteau au coin de la rue du Terminus, au bord du trottoir est: la gare au nord, la Cité au sud; le seul repère de ce bout de rue"),
     ('aiguilleurs-avis', 'panneau-d-affichage', 51.5, 436.5, 3, "avis de Belair au bord du trottoir, dix pas avant la palissade: la rue est barrée, on le sait avant d'y être"),
     ('loge-poteau', 'poteau-indicateur', 86.5, 371.5, 1, "poteau au bord du passage de la loge: il nomme la cour et ses escaliers, que la façade ne laisse pas deviner"),
+    # Livraisons, petit métier et étal du soir (demande du client: toujours quelque chose à voir ou à faire).
+    ('lamp-charrette', 'charrette-de-livraison', 124.4, 409.5, 1, "charrette du livreur au carrefour, au bord du trottoir est, celui que la caméra montre: il monte la commande du tabac; il reste 6,8 m de chaussée libre", 'livraisons'),
+    ('buffet-charrette', 'charrette-de-livraison', 184.4, 410, 1, "charrette arrêtée derrière la voiture du Buffet, le long des tilleuls: les tonneaux du soir; la contre-allée garde 4,8 m", 'livraisons'),
+    ('aiguilleurs-charrette', 'charrette-de-livraison', 50.4, 378.5, 1, "charrette du charbonnier et du tonnelier, entre deux voitures à l'arrêt: une rue de logements se fait livrer à la main", 'livraisons'),
+    ('buffet-cireur', 'poste-de-cireur', 187.5, 398.8, 3, "poste du cireur sous les tilleuls, entre le passage du dépôt et le Buffet, tourné vers la contre-allée: on s'y assoit avant de prendre son train", 'boutiques-ouvertes'),
+    ('compagnie-etal-soir', 'etal-de-marche', 85, 321, 0, "étal des invendus des Halles, adossé à la grille du quai 9 bis, sur le chemin des employés qui sortent du siège: de 14 h à 19 h, quand la charrette de la place n'a plus personne", 'etal-du-soir'),
+    ('compagnie-ardoise-soir', 'ardoise-de-boutique', 87.5, 322.5, 0, "ardoise de l'étal du soir, au bord du trottoir: les invendus du jour et leur prix", 'etal-du-soir'),
     ('kiosque-ardoise', 'ardoise-de-boutique', 132.5, 364.5, 3, "ardoise du kiosque, au bord du terre-plein: la une du soir, pour qui traverse la place sans passer devant le guichet"),
     ('horloge-colonne-tour', 'colonne-d-affiches', 148.5, 342.5, 0, "colonne à l'angle de la rue de l'Horloge, contre le pied de la tour: elle se lit de la place, la nuit aussi"),
 ]
@@ -3202,6 +3206,10 @@ CONDITIONS = {
                       'when': [{'type': 'time_is', 'from': 420, 'to': 1140}]},
     'etals-fermes': {'pourquoi': "de 19 h au lendemain 7 h, l'étal est bâché sur place: plus personne n'y passe",
                      'when': [{'type': 'time_is', 'from': 1140, 'to': 420}]},
+    'livraisons': {'pourquoi': "on livre de 6 h à 19 h; la nuit, les charrettes sont remisées et la rue se vide",
+                   'when': [{'type': 'time_is', 'from': 360, 'to': 1140}]},
+    'etal-du-soir': {'pourquoi': "l'étal des invendus s'installe à 14 h et remballe à 19 h: il couvre la sortie des bureaux, l'étal du matin l'a précédé sur la place",
+                     'when': [{'type': 'time_is', 'from': 840, 'to': 1140}]},
     'boutiques-ouvertes': {'pourquoi': "ce qu'un commerçant sort sur le trottoir, il le rentre: de 8 h à 19 h",
                            'when': [{'type': 'time_is', 'from': 480, 'to': 1140}]},
 }
@@ -3782,6 +3790,11 @@ DENSITE_TYPE = {
     # VOIR et INTERAGIR); leurs fiches proposées sont dans plan/fiches-rue/.
     'colonne-d-affiches': (1, 0, 1, 'brique read (fiche proposée: plan/fiches-rue/)', "colonne d'affiches: on lit (E21)"),
     'abri-de-tram': (1, 0, 1, 'brique wait (fiche proposée: plan/fiches-rue/)', "abri du tram: on attend la rame (E23)"),
+    # Mobilier du 2026-12-28 (accord de la maître; raisons dans 12-densite.md, 1.5): des choses à voir, sans action.
+    'chariot-a-bagages': (1, 0, 0, None, 'chariot chargé de malles: une arrivée se prépare'),
+    'horloge-sur-pied': (1, 0, 0, None, "horloge à quatre cadrans: l'heure se lit"),
+    'etal-bache': (1, 0, 0, None, "étal sous sa bâche: le marché reviendra demain"),
+    'palissade-aux-affiches': (1, 0, 0, None, 'affiches de Belair et avis collés: on les lit de la rue'),
     'fiacre': (1, 0, 1, 'brique feed (fiche proposée: plan/fiches-rue/)', "fiacre attelé: le cheval vit, on lui donne une carotte"),
 }
 # Par identifiant (préfixe terminé par « - » ou identifiant entier): ce que la fiche du type ne dit pas.
@@ -3794,7 +3807,8 @@ DENSITE_ID = {
 DENSITE_POINT = {'commerce': (1, 1, 1, 'un commerce de Hautefonte'), 'histoire': (0, 1, 1, "l'étape de quête"),
                  'service': (0, 1, 1, 'la donnée du service')}
 # Heures d'activité (minutes de jeu) des éléments qui en ont une: identifiant ou préfixe d'identifiant.
-HORAIRES_DENSITE = {'kiosque': (330, 1260), 'brasserie': (420, 1380), 'terrasse-': (420, 1380),
+HORAIRES_DENSITE = {**{'ville-' + pid: (420, 1140) for pid in QUAND}, 'ville-nuit-': (1140, 1440), 'ville-compagnie-ardoise-soir': (840, 1140), 'ville-compagnie-etal-soir': (840, 1140),    # conditions.json: étals garnis, puis bâchés
+                    'kiosque': (330, 1260), 'brasserie': (420, 1380), 'terrasse-': (420, 1380),
                     'arret-': (300, 1440)}
 
 

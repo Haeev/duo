@@ -4881,6 +4881,19 @@
     "dead-branches"
    ]
   },
+  "delivery-cart": {
+   "budget": 700,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "le livreur la laisse chargée au bord du trottoir",
+   "size": {
+    "d": 1.08,
+    "h": 1.2,
+    "w": 2.628
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 523
+  },
   "depot-workbench": {
    "bottom": 0.0,
    "budget": 260,
@@ -8838,6 +8851,23 @@
     "etoffe": 26,
     "metal": 105
    }
+  },
+  "shoeshine-stand": {
+   "budget": 420,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "le client s'assoit, le cireur travaille à ses pieds",
+   "seat": {
+    "front": 0.08,
+    "height": 0.47
+   },
+   "size": {
+    "d": 0.93,
+    "h": 1.18,
+    "w": 1.182
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 260
   },
   "shop-slate": {
    "bottom": 0.0,
