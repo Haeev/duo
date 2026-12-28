@@ -77,6 +77,34 @@ describe('potager à deux', () => {
     expect(fieldOf(sim).work).toBeNull();
   });
 
+  it('deux récoltes lancées sur la même plante: une récolte, un refus, la graine reste (DR07)', () => {
+    for (const late of [0, 1] as const) {
+      const sim = duo([0, 0]);
+      fieldOf(sim).cells = Array.from({ length: 24 }, () => null);
+      fieldOf(sim).cells[0] = {
+        crop: 'radis',
+        growth: 99,
+        watered: false,
+        days: 2,
+        wet: 0,
+        day: sim.world.common.day,
+      };
+      for (const p of sim.world.players) p.toolbar[0] = { item: 'graines-radis', count: 3 };
+      const first = late === 0 ? 1 : 0;
+      const events = [
+        ...send(sim, first, { type: 'act' }),
+        ...send(sim, late, { type: 'act' }),
+        ...run(sim, 1.6),
+      ];
+      expect(events.filter((e) => e.type === 'crop_reaped')).toHaveLength(1);
+      expect(events).toContainEqual(
+        expect.objectContaining({ type: 'refused', player: late, reason: 'gone' }),
+      );
+      expect(sim.world.players[late].toolbar[0]).toMatchObject({ count: 3 });
+      expect(fieldOf(sim).cells[0]?.crop).toBeNull();
+    }
+  });
+
   it('l’avance de plusieurs cases survit à l’enregistrement', () => {
     const sim = duo([0, 2]);
     stroke(sim, 0);
