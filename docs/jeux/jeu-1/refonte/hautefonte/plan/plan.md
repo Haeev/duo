@@ -394,16 +394,16 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | place | 6, 2, 4; 12 m; 8 m | 15 h | 8 % / 0 % | 7,1 m (102; 330) | 4 m² | 6 m |
 | place | 6, 2, 4; 12 m; 8 m | 18 h | 8 % / 0 % | 6,7 m (110; 346) | 2 m² | 5 m |
 | place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 23 % / 0 % | 7,8 m (124; 384) | 22 m² | 10 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 10 % / 0 % | 12,5 m (176; 426) | 82 m² | 13 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 10 % / 0 % | 12,5 m (176; 426) | 82 m² | 13 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 8 % / 0 % | 12,5 m (176; 426) | 93 m² | 14 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 10 % / 0 % | 12,5 m (176; 426) | 82 m² | 13 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 18 % / 0 % | 12,5 m (176; 426) | 252 m² | 21 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 4 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 4 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 4 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 4 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 11 % / 0 % | 10,8 m (118; 424) | 149 m² | 13 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 12 % / 0 % | 12,1 m (176; 426) | 82 m² | 13 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 12 % / 0 % | 12,1 m (176; 426) | 82 m² | 13 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 10 % / 0 % | 12,1 m (176; 426) | 93 m² | 14 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 12 % / 0 % | 12,1 m (176; 426) | 82 m² | 13 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 22 % / 0 % | 12,1 m (176; 426) | 249 m² | 21 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 8 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 8 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 8 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 8 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 16 % / 0 % | 10,8 m (118; 424) | 147 m² | 13 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 28 % / 0 % | 14,4 m (224; 358) | 400 m² | 20 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 28 % / 0 % | 14,4 m (224; 358) | 400 m² | 20 m |
 | rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 25 % / 0 % | 14,4 m (224; 358) | 448 m² | 26 m |
@@ -424,9 +424,9 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 <!-- genere:densite-depassements:debut -->
 | Heure | Type | Mesure | Dépassement |
 |---|---|---|---|
-| 8 h 15, 12 h 15, 15 h, 18 h | boulevard | vide | 12,5 m en (176,5; 426,5), seuil 9 m |
+| 8 h 15, 12 h 15, 15 h, 18 h | boulevard | vide | 12,1 m en (176,5; 425,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | boulevard | creux | 82 m² de x 176 à 183, y 394 à 416 |
-| 8 h 15, 12 h 15, 15 h, 18 h | boulevard | cadres | 10 % des centres tiennent (seuil 95 %); il manque surtout voir (633 centres, par ex. (190,5; 394,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | boulevard | cadres | 12 % des centres tiennent (seuil 95 %); il manque surtout voir (618 centres, par ex. (190,5; 394,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | cour d'îlot | cadres | 11 % des centres tiennent (seuil 95 %); il manque surtout voir (160 centres, par ex. (72,5; 402,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h, 22 h | place | creux | 2 m² de x 110 à 112, y 346 à 347 |
 | 8 h 15, 12 h 15, 15 h, 18 h | place | cadres | 8 % des centres tiennent (seuil 95 %); il manque surtout voir (630 centres, par ex. (130,5; 380,5)) |
@@ -434,10 +434,10 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | cadres | 15 % des centres tiennent (seuil 95 %); il manque surtout voir (325 centres, par ex. (168,5; 314,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | vide | 9,9 m en (115,5; 425,5), seuil 6 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | creux | 10 m² de x 114 à 116, y 424 à 429 |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 4 % des centres tiennent (seuil 95 %); il manque surtout voir (192 centres, par ex. (124,5; 416,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 8 % des centres tiennent (seuil 95 %); il manque surtout voir (189 centres, par ex. (124,5; 416,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | vide | 14,4 m en (223,5; 358,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | creux | 400 m² de x 14 à 54, y 326 à 396 |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 28 % des centres tiennent (seuil 95 %); il manque surtout voir (1195 centres, par ex. (32,5; 330,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 28 % des centres tiennent (seuil 95 %); il manque surtout voir (1193 centres, par ex. (32,5; 330,5)) |
 | 15 h | rue secondaire | trajet | 26 m de (95,0; 331,0) à (69,0; 333,5), seuil 20 m |
 <!-- genere:densite-depassements:fin -->
 
@@ -491,6 +491,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-feu-terminus | brasero | 95,5; 420,0 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | caisse-tout-a-un-euro | caisse | 114,5; 391,5 | 1, 1, 1 | une fiche de ressource « caisse tout à 1 € » (brique harvest existante, E45) |
 | ville-aiguilleurs-colonne-53-86 | colonne-d-affiches | 53,5; 366,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
+| ville-bd-colonne-terminus | colonne-d-affiches | 188,5; 426,6 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-colonne-bd | colonne-d-affiches | 187,5; 370,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-colonne-bd-n | colonne-d-affiches | 188,5; 346,0 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-colonne-bd-s | colonne-d-affiches | 188,5; 440,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
@@ -514,6 +515,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | etal-boulangerie-terminus | etal-de-tourte | 70,5; 413,5 | 1, 1, 1 | une fiche d'étal de Hautefonte |
 | ville-buvette-quai-9 | etal-de-tourte | 143,5; 304,5 | 1, 1, 1 | une fiche d'étal de Hautefonte |
 | ville-gateaux-parvis | etal-de-tourte | 127,5; 332,5 | 1, 1, 1 | une fiche d'étal de Hautefonte |
+| ville-lamp-tourtes-soir | etal-de-tourte | 127,5; 409,2 | 1, 1, 1 | une fiche d'étal de Hautefonte |
 | ville-fiacre-1 | fiacre | 108,0; 359,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-fiacre-2 | fiacre | 108,0; 366,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-fiacre-bd-n1 | fiacre | 196,0; 327,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |

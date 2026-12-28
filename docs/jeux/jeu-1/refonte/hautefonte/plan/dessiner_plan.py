@@ -3242,6 +3242,15 @@ FEUX_DE_NUIT = [
     ('quai-9', 162, 304, "brasero du chef de manœuvre, à côté du banc du quai 9: les wagons se trient la nuit"),
 ]
 POSES_DENSITE += [('feu-' + i, 'brasero', x, y, 0, pq, 'veillee') for i, x, y, pq in FEUX_DE_NUIT]
+# Ce qu'une métropole montre encore après 21 h: l'heure éclairée, ses affiches, de quoi manger, et le lait avant l'aube.
+POSES_DENSITE += [
+    ('bd-horloge-terminus', 'horloge-sur-pied', 188.5, 424.5, 0, "horloge lumineuse au coin de la rue du Terminus: on y vérifie, de loin, s'il reste une rame (la dernière part à 23 h)"),
+    ('bd-colonne-terminus', 'colonne-d-affiches', 188.5, 426.6, 0, "colonne d'affiches sous l'horloge, qui l'éclaire la nuit: le programme du cabaret se lit à l'heure où l'on y va"),
+    ('lamp-horloge', 'horloge-sur-pied', 127.5, 425.8, 0, "l'horloge sur pied de l'horlogerie du Terminus, à l'angle de la Cité: son enseigne, réglée chaque matin, éclairée la nuit"),
+    ('lamp-tourtes-soir', 'etal-de-tourte', 127.5, 409.2, 0, "la marchande de tourtes du parvis, le soir: à 20 h elle suit les gens dans la rue de la Lampisterie, près du réverbère du tabac, elle remballe à 23 h", 'soir-des-tourtes'),
+    ('bd-laitier', 'charrette-de-livraison', 184.4, 410, 1, "charrette du laitier devant le Buffet, de 3 h à 6 h: le lait arrive avant les premiers voyageurs, le livreur du jour prend ensuite la place", 'tournee-du-lait'),
+    ('dortoir-parvis', 'avis-du-dortoir', 127, 334.3, 0, "l'avis du dortoir à la sortie de la gare, sous le réverbère du porche, donc lisible la nuit: qui débarque sans lit sait où dormir, et que c'est gratuit"),
+]
 # Présences selon l'heure (dehors/conditions.json): un étal ne reste pas garni quand sa marchande est partie (S39).
 CONDITIONS = {
     'etals-ouverts': {'pourquoi': "les étals du marché du terre-plein et celui des tourtes du parvis sont garnis de 7 h à 19 h, jusqu'à la sortie des bureaux",
@@ -3254,6 +3263,10 @@ CONDITIONS = {
                              'when': [{'type': 'time_is', 'from': 1140, 'to': 405}]},
     'veillee': {'pourquoi': "on allume les feux de rue à 20 h, quand les étals sont rentrés, et on les éteint à 5 h",
                 'when': [{'type': 'time_is', 'from': 1200, 'to': 300}]},
+    'soir-des-tourtes': {'pourquoi': "la marchande de tourtes quitte le parvis à 19 h et vend rue de la Lampisterie de 20 h à 23 h",
+                         'when': [{'type': 'time_is', 'from': 1200, 'to': 1380}]},
+    'tournee-du-lait': {'pourquoi': "le laitier livre de 3 h à 6 h, avant l'ouverture du Buffet",
+                        'when': [{'type': 'time_is', 'from': 180, 'to': 360}]},
     'jour-des-pigeons': {'pourquoi': "les pigeons se posent de 6 h 30 à 20 h; la nuit ils dorment sous le viaduc",
                          'when': [{'type': 'time_is', 'from': 390, 'to': 1200}]},
     'livraisons': {'pourquoi': "on livre de 6 h à 19 h; la nuit, les charrettes sont remisées et la rue se vide",

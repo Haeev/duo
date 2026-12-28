@@ -19,6 +19,7 @@ Vrai rendu du jeu par l'Atelier. `avant-apres-*`: 22 m de large, à 12 h 15, 8 h
 | `releve-dortoir-plan` | le panneau du dortoir au nord de la porte du 14 (en haut), et le plan du cinquième revenu face au palier |
 | `chantier-ouest` | le chantier Belair derrière la palissade ouest, vu du quai 9 bis (en haut à gauche: caché par le siège), de la rue de la Compagnie (deux vues) et de la rue du Terminus |
 | `feux-de-nuit` | à 22 h 30, les dix braseros de la ville (allumés de 20 h à 5 h): parvis, marché, cochers, chantier du boulevard, garde-voie, rempailleur, cour de la loge, refuge du Terminus, Cité, quai 9; puis le quai 9 de jour (banc et liste des objets trouvés) et l'étal de la marchande encore garni à 18 h 30 |
+| `nuit-metropole` | l'avis du dortoir à la sortie de la gare, de jour et à 22 h 30; à 22 h 30, horloges lumineuses et colonnes d'affiches (boulevard, angle de la Cité); étal de tourtes du soir à 21 h; laitier à 4 h |
 
 À voir encore:
 

@@ -9,7 +9,7 @@
   },
   "solid": true,
   "placeable": false,
-  "pourquoi": "Le dortoir de la Cité ressemble à une porte d'immeuble: le panneau le nomme, à deux pas de sa porte.",
+  "pourquoi": "Qui débarque sans lit doit savoir où dormir: l'avis se lit à la sortie de la gare et près de la porte, qui ressemble à une porte d'immeuble.",
   "series": null,
   "bricks": [
     {
@@ -18,7 +18,7 @@
       "title": "Dortoir des cheminots",
       "rotation": "season",
       "texts": [
-        "14, rue de la Lampisterie. Quatre lits, un poêle, une table. Gratuit pour les agents de la Compagnie, de passage ou non. On fait son lit en partant."
+        "14, rue de la Lampisterie: la rue au sud de la place, passé la rue du Terminus. Quatre lits, un poêle, une table. C'est gratuit pour les cheminots et les gardes de ligne. On fait son lit en partant."
       ]
     }
   ],
