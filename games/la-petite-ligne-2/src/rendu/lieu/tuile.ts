@@ -1238,9 +1238,23 @@ function* instancePlantings(
   }
 }
 
-/** Construit la tuile par étapes: chaque `yield` rend la main au moteur (budget par image). */
+/**
+ * Construit la tuile par étapes: chaque `yield` rend la main au moteur (budget par image).
+ * Abandonnée en route (`return`) ou en panne, elle libère ce qu'elle avait déjà fait.
+ */
 export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView> {
   const view = new TileView(tile);
+  let done = false;
+  try {
+    yield* tileSteps(kit, view, tile);
+    done = true;
+    return view;
+  } finally {
+    if (!done) view.dispose();
+  }
+}
+
+function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void, void> {
   const { materials, shapes } = kit;
 
   const relief = kit.relief ?? null;
@@ -1577,7 +1591,6 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
       view.fading.push(fading);
     }
   }
-  return view;
 }
 
 /**
