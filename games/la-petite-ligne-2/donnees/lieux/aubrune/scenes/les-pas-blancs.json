@@ -25,6 +25,11 @@
       "seconds": null
     },
     {
+      "do": "walk",
+      "who": "mado",
+      "to": "gr6"
+    },
+    {
       "do": "say",
       "who": "mado",
       "text": "Qu'est-ce que tu cherches derrière chez moi ? Des pas blancs ? Chez une forgeronne, tout est noir. Ha ! Ha ! ... Ha.",
