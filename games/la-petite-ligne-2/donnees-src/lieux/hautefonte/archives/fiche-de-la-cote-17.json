@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "type": "piece",
+  "id": "fiche-de-la-cote-17",
+  "title": "Fiche de la cote 17",
+  "look": "card",
+  "from": "Archives, fichier des cotes",
+  "date": "Ouverte en 1951",
+  "lines": [
+    "Cote 17: {titre}. Une ligne par nuit.",
+    "Reliure noire, {poids}. Au sous-sol, dans son étui, sous clé.",
+    "Contenu: {valeur}.",
+    "Conservation: {duree}.",
+    "Communication: sur demande polie."
+  ],
+  "fields": [
+    {
+      "id": "titre",
+      "kind": "name",
+      "text": "registre des trains de nuit",
+      "value": "registre-de-nuit",
+      "zoom": null
+    },
+    {
+      "id": "poids",
+      "kind": "amount",
+      "text": "quatre kilos",
+      "value": "4-kg",
+      "zoom": null
+    },
+    {
+      "id": "valeur",
+      "kind": "mention",
+      "text": "seule trace écrite du train de 5 h 12",
+      "value": "seule-trace",
+      "zoom": null
+    },
+    {
+      "id": "duree",
+      "kind": "mention",
+      "text": "sans limite",
+      "value": "sans-limite",
+      "zoom": "« Sans limite », et un point. Le point est très appuyé."
+    }
+  ],
+  "stamp": {
+    "text": "À conserver",
+    "ink": "violet"
+  },
+  "note": "Je l'époussette le mardi. Elle ne dit rien. C'est réciproque.",
+  "onSite": true,
+  "misleading": false
+}

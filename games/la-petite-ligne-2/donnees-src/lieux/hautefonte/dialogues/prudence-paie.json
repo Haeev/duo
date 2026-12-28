@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "id": "prudence-paie",
+  "villager": "prudence",
+  "priority": 60,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.paie",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "time_is",
+        "from": 720,
+        "to": 780
+      }
+    }
+  ],
+  "once": "duo",
+  "start": "jour",
+  "nodes": {
+    "jour": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "weekday_is",
+              "weekdays": ["monday"]
+            }
+          ],
+          "next": "lundi"
+        }
+      ],
+      "otherwise": "avance"
+    },
+    "lundi": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Lundi, jour de paie. Trente euros, par personne, en pièces et en enveloppe. Signez ici. Là. Ici.",
+      "emote": "joy",
+      "next": "paie"
+    },
+    "avance": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Ce n'est pas lundi ? Règlement 22: l'avance est prévue. Trente euros chacun. Signez, on fera semblant.",
+      "emote": "joy",
+      "next": "paie"
+    },
+    "paie": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_money",
+          "amount": 3000,
+          "to": "duo"
+        }
+      ],
+      "next": "n1"
+    },
+    "n1": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Votre fiche de paie. Caisse 512/D. ... Il n'y a pas de caisse 512/D. J'ai vérifié. Deux fois. Trois.",
+      "emote": "question",
+      "next": "c"
+    },
+    "c": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "signature",
+          "text": "Cette signature, on la connaît.",
+          "when": [],
+          "effects": [],
+          "next": "n2"
+        },
+        {
+          "id": "caisse",
+          "text": "Alors qui nous paie ?",
+          "when": [],
+          "effects": [],
+          "next": "n2"
+        }
+      ]
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Je ne spécule pas. Je compare. Prenez aussi votre lettre d'embauche, et mettez les deux papiers côte à côte.",
+      "emote": null,
+      "next": "n3"
+    },
+    "n3": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Au cinquième, le bureau 503 a une table et une lampe. Il est libre depuis 1990. Je vous le réserve jusqu'à ce soir.",
+      "emote": null,
+      "next": "note"
+    },
+    "note": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.acte1.prudence-paie",
+          "value": "fait",
+          "by": "duo"
+        }
+      ],
+      "next": null
+    }
+  }
+}

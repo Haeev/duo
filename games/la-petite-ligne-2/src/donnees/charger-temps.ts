@@ -17,6 +17,7 @@ import {
   type NatureDef,
   type PhotoSubjectDef,
 } from './schemas/collections';
+import { ArchiveFileSchema, type ArchiveContent } from './schemas/rapprochements';
 import {
   CalendarEventSchema,
   ClimateSchema,
@@ -44,6 +45,8 @@ export interface BookContent {
   readonly photos: ById<PhotoSubjectDef>;
   /** Zones de terrain par lieu (lieu sans `nature.json`: aucune zone). */
   readonly nature: ById<NatureDef>;
+  /** Dossiers d'archives et leurs pièces, par lieu (page « Tableau » du duo; vide sans `archives/`). */
+  readonly archives: ById<ArchiveContent>;
 }
 
 function parseAt<T extends v.GenericSchema>(
@@ -95,6 +98,7 @@ export function loadTimeAndBook(
   const climates: Record<string, ClimateDef> = {};
   const events: Record<string, CalendarEventDef[]> = {};
   const nature: Record<string, NatureDef> = {};
+  const archives: Record<string, ArchiveContent> = {};
   for (const path of Object.keys(files).sort()) {
     const place = PLACE_FILE.exec(path)?.[1];
     if (place === undefined) continue;
@@ -107,6 +111,13 @@ export function loadTimeAndBook(
       const zones = parseAt(NatureSchema, files, `${base}/nature.json`, problems);
       if (zones !== null) nature[place] = zones;
     }
+    const sheets = Object.values(
+      parseFolder(ArchiveFileSchema, files, `${base}/archives`, problems),
+    );
+    archives[place] = {
+      cases: Object.fromEntries(sheets.flatMap((s) => (s.type === 'dossier' ? [[s.id, s]] : []))),
+      pieces: Object.fromEntries(sheets.flatMap((s) => (s.type === 'piece' ? [[s.id, s]] : []))),
+    };
     events[place] = Object.values(
       parseFolder(CalendarEventSchema, files, `${base}/evenements`, problems),
     );
@@ -120,6 +131,7 @@ export function loadTimeAndBook(
       insects: parseFolder(InsectSchema, files, 'commun/insectes', problems),
       photos: parseFolder(PhotoSubjectSchema, files, 'commun/photos', problems),
       nature,
+      archives,
     },
   };
 }

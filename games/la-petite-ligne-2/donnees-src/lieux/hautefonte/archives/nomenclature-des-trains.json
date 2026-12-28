@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "type": "piece",
+  "id": "nomenclature-des-trains",
+  "title": "Nomenclature des trains",
+  "look": "printed",
+  "from": "Direction de l'exploitation",
+  "date": "Édition complète, 1987",
+  "lines": [
+    "Tout train de la Compagnie porte un numéro et un titre.",
+    "N° 1: {n1}, 7 h 10.",
+    "N° 4: {n4}, 5 h 21, sans voyageurs.",
+    "N° 9: {n9}, 6 h 55.",
+    "N° 12: {n12}, 22 h 05.",
+    "Fin de la liste. Un train absent de cette liste n'existe pas."
+  ],
+  "fields": [
+    {
+      "id": "n1",
+      "kind": "name",
+      "text": "l'Express des Plages",
+      "value": "express-des-plages",
+      "zoom": null
+    },
+    {
+      "id": "n4",
+      "kind": "name",
+      "text": "la Marée",
+      "value": "la-maree",
+      "zoom": null
+    },
+    {
+      "id": "n9",
+      "kind": "name",
+      "text": "la Banlieue Ouest",
+      "value": "banlieue-ouest",
+      "zoom": null
+    },
+    {
+      "id": "n12",
+      "kind": "name",
+      "text": "le Dernier Raisonnable",
+      "value": "dernier-raisonnable",
+      "zoom": null
+    }
+  ],
+  "stamp": {
+    "text": "Conforme",
+    "ink": "violet"
+  },
+  "note": null,
+  "onSite": false,
+  "misleading": false
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "corbiere-apres-la-cote-17",
+  "villager": "corbiere",
+  "priority": 59,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte2.inventaire",
+      "equals": "fait"
+    }
+  ],
+  "once": "duo",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "La seule trace. Oui. C'est merveilleux. C'est ennuyeux. Je veux dire: c'est noté.",
+      "emote": null,
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Je le dirai demain à M. Valcourt. En attendant, je descends fermer l'étui. À clé. Deux fois.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

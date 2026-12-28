@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "type": "piece",
+  "id": "lettre-d-embauche",
+  "title": "Lettre d'embauche",
+  "look": "letter",
+  "from": "Compagnie de la Petite Ligne, le chef de ligne",
+  "date": "Reçue à Aubrune, un matin",
+  "lines": [
+    "La Compagnie vous engage, tous les deux, comme {poste}.",
+    "{logement}. Sens de l'heure exigé.",
+    "Vous êtes attendus à la halte d'{halte}. Un train vous y mènera.",
+    "Il ne sera pas à l'heure. Vous, si.",
+    "{signature}"
+  ],
+  "fields": [
+    {
+      "id": "poste",
+      "kind": "mention",
+      "text": "gardes de ligne",
+      "value": "gardes-de-ligne",
+      "zoom": null
+    },
+    {
+      "id": "logement",
+      "kind": "mention",
+      "text": "Logement fourni",
+      "value": "logement-fourni",
+      "zoom": null
+    },
+    {
+      "id": "halte",
+      "kind": "address",
+      "text": "Aubrune",
+      "value": "aubrune",
+      "zoom": null
+    },
+    {
+      "id": "signature",
+      "kind": "hand",
+      "text": "É. Lacombe",
+      "value": "main-d-emile",
+      "zoom": "Le L fait une boucle, haute et ronde. Le É est cassé en haut, comme un accent posé trop vite."
+    }
+  ],
+  "stamp": null,
+  "note": null,
+  "onSite": false,
+  "misleading": false
+}

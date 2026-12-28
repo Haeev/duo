@@ -1,0 +1,60 @@
+// GABARIT: un dossier d'enquête à deux pupitres, chacun ses papiers (les Rapprochements).
+// Créer: pnpm nouveau dossier-d-archives <id> <lieu>
+// Schéma: src/donnees/schemas/rapprochements.ts; moteur et recette: src/simulation/rapprochements/README.md
+{
+  "schema": 1,
+  "type": "dossier",
+  "id": "exemple-dossier",
+  "title": "La clé du magasin",
+  "question": "Qui a rendu la clé ?",
+  // L'habitant qui commente en marge et souffle les indices.
+  "keeper": "cheffe-de-gare",
+  // Les deux pupitres: des meubles de la carte (n'importe lesquels). Le même deux fois: une table,
+  // deux côtés. Le premier arrivé à un meuble prend le premier pupitre libre.
+  "desks": [
+    { "object": "exemple-table", "name": "côté fenêtre" },
+    { "object": "exemple-table", "name": "côté porte" },
+  ],
+  // Ce qui l'ouvre (conditions communes, toutes vraies). Conclu, il écrit le fait
+  // "archives.<id>" = "fait", que lisent les quêtes et les dialogues.
+  "when": [],
+  // Vrai: l'écran guide chaque geste (un premier dossier).
+  "lesson": false,
+  // Ce qui porte un papier d'un pupitre à l'autre, et son trajet (1 à 20 s).
+  "carrier": { "name": "tube pneumatique", "seconds": 8 },
+  // "desk": 0 ou 1. "arrives": nombre de rapprochements établis qui fait venir le papier (0: dès
+  // l'ouverture). Le chargement refuse un dossier où l'on pourrait rester bloqué.
+  "pieces": [
+    { "piece": "exemple-piece", "desk": 0, "arrives": 0 },
+    { "piece": "exemple-piece-2", "desk": 1, "arrives": 0 },
+  ],
+  // Un à six rapprochements, dans l'ordre où l'on aide. "a" et "b": un ou plusieurs champs admis
+  // de chaque côté (le premier sert aux indices). "relation": "agree" (même valeur), "contradict"
+  // (valeurs différentes), "lack" (un champ contre un papier entier: "field": null).
+  "links": [
+    {
+      "id": "meme-cle",
+      "a": [{ "piece": "exemple-piece", "field": "cle" }],
+      "b": [{ "piece": "exemple-piece-2", "field": "cle" }],
+      "relation": "agree",
+      "hint": "Une clé a un numéro. Le même numéro revient ailleurs.",
+      "thread": "Clé n° 17",
+      "fact": "La clé sortie du magasin est celle que l'on a rendue.",
+    },
+  ],
+  // Paires sans lien qui méritent leur propre marginale (20 au plus):
+  // { "a": { "piece": "...", "field": "..." }, "b": { "piece": "...", "field": null }, "text": "..." }
+  "asides": [],
+  // Marginales d'un essai pour rien, tirées au sort: rien à voir, mauvais mot, il fallait le papier
+  // entier, exact mais inutile, déjà trouvé.
+  "margins": {
+    "unrelated": ["Rien à signaler. Tentative louable."],
+    "relation": ["Les bons papiers. Pas encore le bon mot."],
+    "whole": ["Montre le papier entier: c'est son silence qui compte."],
+    "idle": ["Exact, mais cela n'avance pas l'affaire."],
+    "known": ["Déjà au Tableau."],
+  },
+  "conclusion": ["La clé est revenue le soir même."],
+  // Récompenses (effets communs) à la conclusion.
+  "effects": [],
+}

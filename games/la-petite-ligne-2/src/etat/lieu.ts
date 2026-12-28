@@ -16,6 +16,7 @@ import { VillagerLifeStateSchema } from './habitants';
 import { BodySchema, StackSchema, withoutFields } from './joueur';
 import { HousingStateSchema } from './logement';
 import { FishingPlaceStateSchema } from './peche';
+import { ArchiveStatesSchema } from './rapprochements';
 import { ServiceStateSchema } from './service';
 import { RailVehiclesSchema } from './vehicules';
 
@@ -89,6 +90,8 @@ const placeSlow = {
   vehicles: v.exactOptional(RailVehiclesSchema),
   /** Service de restaurant en cours (`simulation/service/`), absent hors service. */
   service: v.exactOptional(ServiceStateSchema),
+  /** Dossiers d'archives ouverts (`simulation/rapprochements/`), absent: aucun. */
+  archives: v.exactOptional(ArchiveStatesSchema),
 } as const;
 
 /** Ce qui part dans la tranche « lieu »: tout, sauf les positions des habitants (canal rapide). */
