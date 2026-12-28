@@ -203,7 +203,7 @@
         },
         {
           "id": "pose-longue",
-          "objective": "Veille jusqu'à 5 h 12 à la barrière, avec Lucie et son appareil sur pied: la photo ne se fait que si vous y êtes à deux.",
+          "objective": "À 5 h 12, à la barrière, à deux, avec Lucie et son appareil. Veillez, ou couchez-vous tous les deux: le réveil sonnera à 5 h.",
           "target": {
             "point": "pn-s"
           },
@@ -353,9 +353,9 @@
           },
           "done": [
             {
-              "type": "need_at_least",
-              "need": "sleep",
-              "value": 95
+              "type": "days_since",
+              "key": "aubrune.acte3.nuit-du-train",
+              "atLeast": 1
             }
           ],
           "together": false,
@@ -1252,7 +1252,7 @@
       "steps": [
         {
           "id": "veillee",
-          "objective": "Cette nuit, à 5 h 12, soyez debout au passage à niveau: une personne à la barrière, l'autre à la lanterne, au bout du quai.",
+          "objective": "À 5 h 12, au passage à niveau: l'un à la barrière, l'autre à la lanterne. Veillez, ou couchez-vous tous les deux: réveil à 5 h.",
           "target": {
             "point": "pn-s"
           },
@@ -1358,7 +1358,7 @@
         },
         {
           "id": "depart",
-          "objective": "Quand vous serez prêts: sur le quai, à deux, à 5 h 12. Le train s'arrête pour vous.",
+          "objective": "Quand vous serez prêts: sur le quai, à deux, à 5 h 12, le train s'arrête pour vous. Couchés tous les deux, vous serez réveillés à 5 h.",
           "target": {
             "point": "quai"
           },

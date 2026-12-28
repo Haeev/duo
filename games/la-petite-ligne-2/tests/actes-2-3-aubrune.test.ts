@@ -124,6 +124,7 @@ function visible(sim: Sim, villager: string): boolean {
 function nightThenMorning(sim: Sim, minute = 540): void {
   for (const p of [0, 1] as const) sim.world.players[p].needs.sleep = 100;
   wait(sim, 0.5);
+  sim.world.common.day += 1;
   sim.world.minutes = minute;
 }
 
