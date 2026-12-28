@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "voie-de-tunnel",
+  "name": "Voie ferrée",
+  "model": "tunnel-track",
+  "size": {
+    "w": 3,
+    "h": 4
+  },
+  "solid": false,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Un coupon de voie à fleur de dalle, dans le tunnel.",
+  "bricks": [],
+  "placement": {
+    "family": "tapis"
+  }
+}

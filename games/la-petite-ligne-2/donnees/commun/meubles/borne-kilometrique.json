@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "borne-kilometrique",
+  "name": "Borne kilométrique",
+  "model": "kilometre-stone",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Cinq kilomètres depuis l'embranchement.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}
