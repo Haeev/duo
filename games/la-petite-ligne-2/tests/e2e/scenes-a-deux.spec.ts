@@ -324,7 +324,7 @@ for (const name of ['wagon', 'semaphore', 'maison'])
 test('écrans illisibles une fois chez l’invité: la scène reprend', async ({ browser }) => {
   const duo = await startDuo(browser, 'illisible', { save: 'scene-coulee' });
   let refused = 0;
-  await duo.guest.page.route('**/ecrans-*.js', async (route) => {
+  await duo.guest.page.route(/\/ecrans-(?!lot)[^/]*\.js$/, async (route) => {
     refused += 1;
     if (refused === 1) await route.abort('failed');
     else await route.continue();

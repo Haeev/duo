@@ -177,6 +177,17 @@ describe('gestes des scènes à deux: ce que chaque joueur voit', () => {
     expect(shownProgress(row, 5000)).toBeLessThanOrEqual(HISTOIRE_SETTINGS.echoCap);
     expect(shownState(row, 100)).toBe('active');
     expect(shownState(row, null)).toBe('idle');
+    // Hors du rendez-vous, l'hôte ne compte rien: pas d'écho non plus (AT03).
+    const { gesture } = row;
+    if (gesture === null) throw new Error('geste');
+    const at = (distance: number): typeof row => ({
+      ...row,
+      gesture: { ...gesture, target: { x: 0, y: 0, radius: 3, distance } },
+    });
+    expect(shownProgress(at(8), 5000)).toBe(0);
+    expect(shownState(at(8), 5000)).toBe('idle');
+    expect(shownProgress(at(2), 5000)).toBeGreaterThan(0);
+    expect(shownState(at(2), 5000)).toBe('active');
     // L'autre joueur n'a pas d'écho: on ne voit de lui que ce que l'hôte dit.
     const other = card?.rows[1];
     if (other === undefined) throw new Error('autre');

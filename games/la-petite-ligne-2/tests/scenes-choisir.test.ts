@@ -99,6 +99,13 @@ describe('brique « choisir »', () => {
     );
   });
 
+  it('un choix parti pour un autre temps ne compte pas (AT04)', () => {
+    const sim = started();
+    act(sim, 0, { type: 'scene_choose', option: 1, at: { scene: 'fils', beat: 9 } });
+    expect(sceneNow(sim)).toMatchObject({ id: 'fils', beat: 0 });
+    expect(sceneNow(sim)?.gestures?.[0].tried).toBeUndefined();
+  });
+
   it('les touches 1 à 4 choisissent, sans changer d’outil; hors d’un choix, elles gardent la barre', () => {
     const sim = started();
     const press = (player: PlayerIndex): unknown[] => {
