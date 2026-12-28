@@ -4,7 +4,8 @@
  * inconnu ou en boucle), si une condition est impossible (objet, habitant, point, dialogue ou scène
  * inconnus; plage d'heure vide; fait qu'aucune donnée n'écrit; deux valeurs exigées pour un même
  * fait; scène que rien ne lance; étape attendue qui vient après), ou si un objet à remettre n'a
- * personne à qui parler.
+ * personne à qui parler. Dons répétés ou perdus, fins injouables et répliques masquées:
+ * `valider-dialogues.ts`.
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type {
@@ -24,6 +25,7 @@ import { isStoryCondition } from './conditions';
 import { decisionKey, previousDecisionKey } from './decisions';
 import { OBJECTIVE_TOKENS, objectiveTokens } from './lecture';
 import { prerequisites } from './moteur';
+import { checkDialogues } from './valider-dialogues';
 
 /** Les contrôles de référence des conditions et effets communs (`donnees/valider.ts`). */
 export interface BaseCheckers {
@@ -589,6 +591,7 @@ export function validateStory(content: Content, base: BaseCheckers): string[] {
     }
     for (const scene of Object.values(place.scenes)) checkScene(env, scene);
     checkMapFacts(env);
+    checkDialogues(place, problems);
   }
   checkSagas(content, problems);
   return problems;
