@@ -374,7 +374,10 @@ async function openStars(browser: Browser, save: string): Promise<Duo> {
   return duo;
 }
 
-test('un service à trois étoiles joué en entier aux touches, des tabliers à la carte finale', async ({
+// Ce parcours prouve le déroulé, rien d'autre: tabliers pris, commandes, cuisson, passe-plat, table,
+// postes échangés, carte finale, tout aux touches. La difficulté se garde dans la simulation
+// (`tests/service-tenue.test.ts`): ici, le jeu tourne à quelques images par seconde.
+test('le déroulé complet d’un service aux touches: tabliers, postes échangés, carte finale', async ({
   browser,
 }) => {
   test.setTimeout(900_000);
@@ -412,12 +415,10 @@ test('un service à trois étoiles joué en entier aux touches, des tabliers à 
         .toMatch(/Fin du service.*clients servis sur 20/s);
     const end = await text(host, 'fin');
     journal.log(end);
-    // Chacun a tenu les deux postes, casquettes échangées à la mi-service.
-    for (const acts of done) expect(acts).toEqual(expect.arrayContaining(['serve', 'put-plate']));
-    // Ici le jeu tourne à sept images par seconde: le pilote sert cinq clients sur vingt. Le parcours
-    // prouve que le service se joue de bout en bout; le nombre de servis se mesure dans la simulation
-    // (`tests/service-rythme-etoiles.test.ts`).
-    expect(Number(/(\d+) clients servis/.exec(end)?.[1])).toBeGreaterThanOrEqual(3);
+    // Chacun a tenu les deux postes, casquettes échangées à la mi-service: il a servi une table et
+    // posé une assiette au passe-plat.
+    for (const acts of done)
+      expect(acts).toEqual(expect.arrayContaining(['swap', 'serve', 'put-plate']));
     await shot(host, 'etoiles-service-entier');
     expect(duo.errors).toEqual([]);
   } finally {

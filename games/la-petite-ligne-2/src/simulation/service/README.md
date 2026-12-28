@@ -73,7 +73,16 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 | 5       | 24      | 5      | 5,8                | 89 %, 75 %             | 9,75 €, 12,46 €, 14,40 €          | 0 s, 2 s                              |
 
 - À une étoile, le duo du tutoriel (5 graines) sert aussi tout le monde, pour 3,90 € à 4,55 €.
-- Cinq étoiles: 27 services sur 28 servent au moins 80 % des clients (27 aussi à trois et à quatre étoiles), le pire 75 %; les perdus sont les clients difficiles (critique, pressé, dame au chapeau). Le critique repart content une fois sur deux. Un duo plus lent (1,2 s de réflexion) sert 69 % des clients en moyenne, 58 % au pire: l'aide de patience est faite pour lui.
+- Cinq étoiles: 27 services sur 28 servent au moins 80 % des clients (27 aussi à trois et à quatre étoiles), le pire 75 %; les perdus sont les clients difficiles (critique, pressé, dame au chapeau). Le critique repart content une fois sur deux. L'aide de patience, que les robots n'ont pas, est faite pour les duos plus lents.
+- Duos plus lents, 28 graines, part servie (moyenne, pire) et services réussis (75 % des clients). Le premier service se réussit toujours; les étoiles ne montent qu'avec des services réussis, un duo reste donc au niveau qu'il tient. Gardé par `tests/service-tenue.test.ts` et, sur les 28 graines, par `tests/longues/service-tenue.longue.ts`.
+
+| Étoiles | Soigneux et lent (1,2 s) | Débutants (1,2 s, oublient des garnitures) | Hésitants (2 s, idem) |
+| ------- | ------------------------ | ------------------------------------------ | --------------------- |
+| 1       | 100 %, 88 %, 28 sur 28   | 89 %, 88 %, 28 sur 28                      | 84 %, 75 %, 28 sur 28 |
+| 2       | 90 %, 71 %, 26 sur 28    | 89 %, 71 %, 27 sur 28                      | 64 %, 50 %, 1 sur 28  |
+| 3       | 81 %, 65 %, 25 sur 28    | 52 %, 40 %, 0 sur 28                       | non mesuré            |
+| 5       | 69 %, 58 %, 6 sur 28     | non mesuré                                 | non mesuré            |
+
 - Temps mort: rien d'utile à faire, où que soit le joueur. Il est nul dès deux étoiles parce qu'il reste toujours une serviette à plier ou une assiette à laver.
 - Cinq étoiles pressent plus que quatre à l'ouverture: cinq clients poussent la porte en douze secondes, au lieu de trois.
 - Toucher à `SERVICE.arrivals`, `client.eat`, `tip` ou au rythme d'un niveau demande de relancer `tests/service-rythme.test.ts` et `tests/service-rythme-etoiles.test.ts`.
