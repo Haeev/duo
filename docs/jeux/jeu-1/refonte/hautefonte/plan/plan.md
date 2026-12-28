@@ -309,16 +309,16 @@ Zone: x 288 à 384, y 160 à 256 (3 x 3 tuiles, 96 x 96 m): la place (50 x 40 m)
 
 ### 5.4 Meubler et faire vivre la zone du prototype (H0g, 2026-12-05)
 
-Constat de départ (captures H0d et H0e): la place est belle mais vide, peu de mobilier, la gare n'est pas un bâtiment (le hall était un aplat de dalles). Coordonnées de cette section: celles du lieu (x du plan, y du plan moins 280), sauf mention. Toute ligne de `mobilier.json` porte son « pourquoi »; les tableaux ci-dessous en donnent le résumé.
+Constat de départ (captures H0d et H0e): la place est belle mais vide, peu de mobilier, la gare n'est pas un bâtiment (le hall était un aplat de dalles). Coordonnées de cette section: celles du plan de la ville, qui sont aussi celles du lieu. Toute ligne de `mobilier.json` porte son « pourquoi »; les tableaux ci-dessous en donnent le résumé.
 
-**La Gare Centrale devient un bâtiment.** Le bâtiment des voyageurs est adossé au quai 9 (y 36 à 50): aile ouest de 21 m (salle des bagages, consigne), porche de 8 m dans l'axe de la rue de la Lampisterie, aile est de 31 m (guichets, salle d'attente) que termine la tour de l'Horloge. Ailes de 4 niveaux (13,8 m), pierre grise, rez-de-chaussée « edifice », toit de zinc, portes au sud sur le parvis (vues par la caméra). Devant, un parvis de 14 m (y 50 à 64) prolonge la place.
+**La Gare Centrale devient un bâtiment.** Le bâtiment des voyageurs est adossé au quai 9 (y 316 à 330): aile ouest de 21 m (salle des bagages, consigne), porche de 8 m dans l'axe de la rue de la Lampisterie, aile est de 31 m (guichets, salle d'attente) que termine la tour de l'Horloge. Ailes de 4 niveaux (13,8 m), pierre grise, rez-de-chaussée « edifice », toit de zinc, portes au sud sur le parvis (vues par la caméra). Devant, un parvis de 14 m (y 330 à 344) prolonge la place.
 
 | Choix | Pourquoi |
 |---|---|
-| Adossé au quai, pas au bord de la place | Essayé d'abord au bord de la place (y 50 à 64): la diagonale des employés, de la rue de la Compagnie à la rue de l'Horloge, contournait l'aile ouest; le trajet du siège à l'arrêt passait de 189 à 207 m et Valcourt, le voleur, Corbière et Casimir manquaient leur tram (section 11). Adossé au quai, le parvis garde cette diagonale: 189 m, horaires inchangés |
+| Adossé au quai, pas au bord de la place | Essayé d'abord au bord de la place (y 330 à 344): la diagonale des employés, de la rue de la Compagnie à la rue de l'Horloge, contournait l'aile ouest; le trajet du siège à l'arrêt passait de 189 à 207 m et Valcourt, le voleur, Corbière et Casimir manquaient leur tram (section 11). Adossé au quai, le parvis garde cette diagonale: 189 m, horaires inchangés |
 | Un porche ouvert plutôt qu'une porte | Un intérieur n'a qu'une porte: il ne fait pas un passage. Le porche (sol de dalles) est le vestibule et la salle des pas perdus; la verrière qui le couvrirait attend son modèle (manques) |
 | 4 niveaux | Face sud vue de plein fouet; vers le nord, il cache 8 m du quai 9 (0,59 x 13,8 m), comme la verrière de 22 m qu'il remplace (section 9: porte de la consigne déjà comptée cachée); le jeu estompe le bâtiment devant le joueur |
-| Consigne | Guichet dans le mur nord de l'aile ouest, sur la tête du quai 9 (point `consigne` en 104; 33,5): « derrière la consigne », le quai 9 bis (03) |
+| Consigne | Guichet dans le mur nord de l'aile ouest, sur la tête du quai 9 (point `consigne` en 104; 313,5): « derrière la consigne », le quai 9 bis (03) |
 | Objets trouvés | Au pied de la tour, guichet au nord sur le quai 9: on perd ses parapluies sur le quai. Porte tournée vers le quai, donc dos à la caméra: on la voit depuis le quai, la planche le confirme |
 | Marquise du quai 9 | Une file de poteaux tous les 20 m, chacun avec sa lanterne (`lanterne-quai-9-*`, script), le passage sous les voies (x 150) dégagé; l'auvent attend son modèle |
 
@@ -328,16 +328,16 @@ Distances changées par ce choix (tableaux de la section 6, recalculés): hall (
 
 | Élément | Où (lieu) | Pourquoi |
 |---|---|---|
-| Terre-plein sablé de 20 x 18 m | x 111 à 131, y 74 à 92 | Le square central d'une place de gare. Au milieu parce que la bande sud de la place (10 m) est cachée par les façades de 5 niveaux de l'îlot de la Lampisterie et que la bande nord est le parvis où sort la foule: le milieu est la seule partie vue et libre. Il se traverse: les allées du porche, du kiosque, de la brasserie et de la rue de la Lampisterie y restent pavées |
+| Terre-plein sablé de 20 x 18 m | x 111 à 131, y 354 à 372 | Le square central d'une place de gare. Au milieu parce que la bande sud de la place (10 m) est cachée par les façades de 5 niveaux de l'îlot de la Lampisterie et que la bande nord est le parvis où sort la foule: le milieu est la seule partie vue et libre. Il se traverse: les allées du porche, du kiosque, de la brasserie et de la rue de la Lampisterie y restent pavées |
 | Six tilleuls en grille | angles et milieux des grands côtés (x 112,5 et 129,5) | À 8,5 m de l'axe du porche (x 121), qu'ils laissent libre; au sud-ouest du kiosque et de la terrasse, leur houppier ne les cache pas à la caméra |
-| Borne-fontaine | 118,5; 84,5 | Inchangée: « en son centre une borne-fontaine de fonte verte » (03); elle est au milieu du terre-plein |
-| Quatre bancs | 115 et 127; 77,5 et 90,5 | Tournés vers la borne-fontaine, à 4 m des allées |
-| Station de fiacres | poteau 110,5; 73,5, abreuvoir 111,5; 79,5 | Sur le bord ouest du terre-plein, tête au nord vers le porche d'où viennent les voyageurs; l'abreuvoir pour les chevaux qui attendent. Les voitures attendent leur modèle |
-| Candélabres alignés | parvis y 51,5 (x 97,5, 115,5, 126,5, 154,5); place y 65,5 (97,5, 144,5); y 102,5 (97,5, 113,5, 128,5, 144,5) | Trois rangées: le parvis (angles et piliers du porche), le bord nord et le bord sud de la place (angles et débouché de la rue de la Lampisterie). Hors des deux cases devant chaque porte |
-| Colonnes d'affiches | 131,5; 69,5, 108,5; 92,5, 134,5; 93,5 | À la sortie du porche (le premier regard), à l'angle sud-ouest du terre-plein, au sud du kiosque vers la rue des Voyageurs; chacune tournée vers son flux, à 3 m au moins de lui |
-| Bancs du parvis | 111, 134, 148; 50,5 | Dos aux ailes, tournés vers la place, hors des cases devant les portes des ailes (x 106 et 141) |
+| Borne-fontaine | 118,5; 364,5 | Inchangée: « en son centre une borne-fontaine de fonte verte » (03); elle est au milieu du terre-plein |
+| Quatre bancs | 115 et 127; 357,5 et 370,5 | Tournés vers la borne-fontaine, à 4 m des allées |
+| Station de fiacres | poteau 110,5; 353,5, abreuvoir 111,5; 359,5 | Sur le bord ouest du terre-plein, tête au nord vers le porche d'où viennent les voyageurs; l'abreuvoir pour les chevaux qui attendent. Les voitures attendent leur modèle |
+| Candélabres alignés | parvis y 331,5 (x 97,5, 115,5, 126,5, 154,5); place y 345,5 (97,5, 144,5); y 382,5 (97,5, 113,5, 128,5, 144,5) | Trois rangées: le parvis (angles et piliers du porche), le bord nord et le bord sud de la place (angles et débouché de la rue de la Lampisterie). Hors des deux cases devant chaque porte |
+| Colonnes d'affiches | 131,5; 349,5, 108,5; 372,5, 134,5; 373,5 | À la sortie du porche (le premier regard), à l'angle sud-ouest du terre-plein, au sud du kiosque vers la rue des Voyageurs; chacune tournée vers son flux, à 3 m au moins de lui |
+| Bancs du parvis | 111, 134, 148; 330,5 | Dos aux ailes, tournés vers la place, hors des cases devant les portes des ailes (x 106 et 141) |
 | Kiosque de Nanou, boîte jaune | inchangés | Le kiosque au sud-est du porche, guichet à l'ouest; la boîte du matin à l'angle nord-ouest, sur le chemin du siège |
-| Terrasse de la brasserie | six jardinières en x 138,5; ardoise du menu 144,5; 86,5; deux lanternes de porte 145,5; 88,5 et 92,5 | Les jardinières ferment la terrasse côté place et bordent l'allée de la porte (y 87 à 91) sans la fermer; les lanternes éclairent la terrasse jusqu'à 23 h (vu de nuit) |
+| Terrasse de la brasserie | six jardinières en x 138,5; ardoise du menu 144,5; 366,5; deux lanternes de porte 145,5; 368,5 et 372,5 | Les jardinières ferment la terrasse côté place et bordent l'allée de la porte (y 367 à 371) sans la fermer; les lanternes éclairent la terrasse jusqu'à 23 h (vu de nuit) |
 | Diagonales retirées du graphe | porche à l'angle sud-est, angle nord-ouest à l'angle sud-est, centre à l'angle sud-est | Elles coupaient le terre-plein, le kiosque et la terrasse; on passe par la brasserie ou la rue des Voyageurs |
 
 **Les rues (règles répétées, par le script).**
@@ -347,13 +347,13 @@ Distances changées par ce choix (tableaux de la section 6, recalculés): hall (
 | Réverbères en quinconce tous les 27 m | les deux trottoirs, au bord de la bordure (les 2 m côté façades restent aux passants); hors des carrefours, des portes (3 m), des nœuds, des rails et des arbres | 49 réverbères dans neuf rues. Boulevard: trottoir ouest seulement, tous les 24 m, au milieu d'un intervalle sur deux entre les tilleuls (le pas des arbres est de 12 m); le côté est porte le tram et la rampe. Contre-allée du Buffet et rue de la Compagnie le long de la place: côté ouest seulement (l'autre trottoir a ses tilleuls ou la place ses candélabres) |
 | Arbres du boulevard | inchangés (tilleuls tous les 12 m, trottoir ouest) | La rangée est cède la place au tram |
 | Rails du tram | Ceinture x 206 de la rampe au bord sud, Rapide x 202 jusqu'à l'arrêt (elle rebrousse), aiguillage du dépôt | Dans une bande pavée de 3 m (arête « voie du tram dans la chaussée du boulevard ») entre la chaussée et le quai de l'arrêt: le rail ne se pose plus sur du ballast. Rien sur la rampe, volume plein |
-| Arrêt « Gare » | banc 209,5; 86, poteau 209,5; 79,5, horaires 209,5; 91,5 | Sur le quai du tram, tournés vers la voie (ouest); l'abri attend son modèle |
+| Arrêt « Gare » | abri 210; 363,5, banc 210,5; 367,5, poteau 208,5; 359,5, horaires 210,5; 371,5 | Sur le quai du tram, tournés vers la voie (ouest); abri, banc et horaires au fond du quai, 2,5 m libres au bord |
 | Boîtes aux lettres | la boîte jaune du matin seulement | La seule que l'histoire demande dans la zone (celle du soir est aux Hauteurs) |
 | Vitrines des commerces nommés | brasserie (rez-de-chaussée « commerces », ardoise, lanternes), kiosque | Les autres boutiques de la rue de la Lampisterie (lampisterie, café, tabac, mercerie) ont leurs vitrines anonymes: enseignes et noms attendent (manques) |
 
 **Ce que le moteur ne sait pas encore dessiner** (déclaré dans `histoire.json`, `manques`, avec ce qui le remplace en attendant): verrière, marquise de quai, façade de gare (fronton, horloge de façade, baies sans balcons d'immeuble), colonne d'affiches ronde, candélabre à plusieurs lanternes, abri de tram, fiacres et taxis, horloge publique, bouches d'égout et bornes, grilles d'arbres, enseignes en potence et vitrines nommées, rails de tram noyés sans traverses et rails sur la rampe, passages cloutés, foule.
 
-**Vue témoin F9** (relevé de performances chez le client): le point de la place où la densité d'objets est la plus forte est **devant la porte de la brasserie, x 140, y 88 (lieu)**: 34 objets à moins de 14 m (la terrasse et ses 16 chaises, 4 tables, 6 jardinières, l'ardoise, les deux lanternes, deux colonnes, le kiosque, les tilleuls est du terre-plein, deux candélabres). Relever F9 à la caméra du jeu, cadrée sur ce point, à midi puis à 21 h 30 (lanternes et fenêtres allumées). Compte du dehors du prototype: 138 objets (121 meubles et 17 tilleuls), 54 sur la place.
+**Vue témoin F9** (relevé de performances chez le client): le point de la place où la densité d'objets est la plus forte est **devant la porte de la brasserie, x 140, y 368**: 34 objets à moins de 14 m (la terrasse et ses 16 chaises, 4 tables, 6 jardinières, l'ardoise, les deux lanternes, deux colonnes, le kiosque, les tilleuls est du terre-plein, deux candélabres). Relever F9 à la caméra du jeu, cadrée sur ce point, à midi puis à 21 h 30 (lanternes et fenêtres allumées). Compte du dehors du prototype: 138 objets (121 meubles et 17 tilleuls), 54 sur la place.
 
 **Ce qui se lit comme une grande ville, ce qui manque encore** (captures `captures/2026-12-05-hautefonte-h0g/`). Se lit: la place a une composition (parvis, square planté au milieu, kiosque, terrasse fermée de jardinières, rangées de candélabres), les rues ont un rythme de réverbères, le boulevard ses tilleuls, ses rails et son arrêt meublé; la nuit, les lanternes de la brasserie et du porche dessinent des îlots de lumière. Manque: la foule (le parvis de 14 m et la moitié nord de la place restent un grand vide pavé à 28 m), les véhicules (fiacres, tram à l'arrêt), une façade qui dise « gare » (les ailes ressemblent à des immeubles de rapport), les colonnes qui sont des chevalets de 1,5 m, la nuit où seules les six lampes les plus proches s'allument (`MAX_LAMPS`).
 
@@ -389,26 +389,26 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 <!-- genere:densite-cadres:debut -->
 | Type d'endroit | Seuils (VOIR, FAIRE, INTERAGIR; trajet; vide) | Heure | Centres qui tiennent (plan / moteur) | Plus grand vide | Surface creuse | Plus long trajet sans rencontre |
 |---|---|---|---|---|---|---|
-| place | 6, 2, 4; 12 m; 8 m | 8 h 15 | 5 % / 0 % | 7,1 m (110; 346) | 4 m² | 5 m |
-| place | 6, 2, 4; 12 m; 8 m | 12 h 15 | 5 % / 0 % | 7,1 m (110; 346) | 4 m² | 5 m |
-| place | 6, 2, 4; 12 m; 8 m | 15 h | 5 % / 0 % | 7,1 m (102; 330) | 4 m² | 9 m |
-| place | 6, 2, 4; 12 m; 8 m | 18 h | 5 % / 0 % | 7,1 m (110; 346) | 4 m² | 5 m |
+| place | 6, 2, 4; 12 m; 8 m | 8 h 15 | 5 % / 0 % | 6,9 m (130; 364) | 4 m² | 5 m |
+| place | 6, 2, 4; 12 m; 8 m | 12 h 15 | 5 % / 0 % | 6,9 m (130; 364) | 4 m² | 5 m |
+| place | 6, 2, 4; 12 m; 8 m | 15 h | 5 % / 0 % | 7,1 m (102; 330) | 4 m² | 6 m |
+| place | 6, 2, 4; 12 m; 8 m | 18 h | 5 % / 0 % | 6,9 m (130; 364) | 4 m² | 5 m |
 | place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 19 % / 0 % | 8,1 m (146; 350) | 22 m² | 10 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 6 % / 0 % | 12,5 m (176; 426) | 120 m² | 15 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 6 % / 0 % | 12,5 m (176; 426) | 120 m² | 15 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 4 % / 0 % | 12,5 m (176; 426) | 120 m² | 15 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 6 % / 0 % | 12,5 m (176; 426) | 120 m² | 15 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 12 % / 0 % | 12,5 m (176; 426) | 297 m² | 21 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 0 % / 0 % | 11,0 m (116; 424) | 10 m² | 8 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 0 % / 0 % | 11,0 m (116; 424) | 10 m² | 8 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 0 % / 0 % | 11,0 m (116; 424) | 10 m² | 8 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 0 % / 0 % | 11,0 m (116; 424) | 10 m² | 8 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 0 % / 0 % | 11,2 m (116; 424) | 141 m² | 13 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 18 % / 0 % | 15,8 m (90; 426) | 491 m² | 47 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 18 % / 0 % | 15,8 m (90; 426) | 491 m² | 47 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 14 % / 0 % | 15,8 m (90; 426) | 648 m² | 47 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 18 % / 0 % | 15,8 m (90; 426) | 491 m² | 47 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 38 % / 0 % | 15,8 m (90; 426) | 1801 m² | 47 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 4 % / 0 % | 12,5 m (176; 426) | 120 m² | 15 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 4 % / 0 % | 12,5 m (176; 426) | 120 m² | 15 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 2 % / 0 % | 12,5 m (176; 426) | 120 m² | 15 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 4 % / 0 % | 12,5 m (176; 426) | 120 m² | 15 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 8 % / 0 % | 12,5 m (176; 426) | 300 m² | 21 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 0 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 0 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 0 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 0 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 0 % / 0 % | 10,8 m (118; 424) | 122 m² | 13 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 18 % / 0 % | 14,4 m (224; 358) | 470 m² | 38 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 18 % / 0 % | 14,4 m (224; 358) | 470 m² | 38 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 15 % / 0 % | 14,4 m (224; 358) | 648 m² | 38 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 18 % / 0 % | 14,4 m (224; 358) | 470 m² | 38 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 39 % / 0 % | 14,4 m (224; 358) | 1114 m² | 38 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 8 h 15 | 7 % / 0 % | 6,6 m (74; 404) | 0 m² | 3 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 12 h 15 | 7 % / 0 % | 6,6 m (74; 404) | 0 m² | 3 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 15 h | 7 % / 0 % | 6,6 m (74; 404) | 0 m² | 3 m |
@@ -426,20 +426,20 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 |---|---|---|---|
 | 8 h 15, 12 h 15, 15 h, 18 h | boulevard | vide | 12,5 m en (176,5; 426,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | boulevard | creux | 120 m² de x 188 à 200, y 316 à 338 |
-| 8 h 15, 12 h 15, 15 h, 18 h | boulevard | cadres | 6 % des centres tiennent (seuil 95 %); il manque surtout voir (660 centres, par ex. (190,5; 394,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | boulevard | cadres | 4 % des centres tiennent (seuil 95 %); il manque surtout voir (683 centres, par ex. (190,5; 394,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | cour d'îlot | cadres | 7 % des centres tiennent (seuil 95 %); il manque surtout voir (166 centres, par ex. (72,5; 402,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h, 22 h | place | creux | 4 m² de x 130 à 132, y 363 à 366 |
-| 8 h 15, 12 h 15, 15 h, 18 h | place | cadres | 5 % des centres tiennent (seuil 95 %); il manque surtout voir (644 centres, par ex. (130,5; 380,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | place | cadres | 5 % des centres tiennent (seuil 95 %); il manque surtout voir (645 centres, par ex. (130,5; 380,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | vide | 12,8 m en (153,5; 315,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | creux | 53 m² de x 146 à 174, y 314 à 316 |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | cadres | 9 % des centres tiennent (seuil 95 %); il manque surtout voir (395 centres, par ex. (168,5; 314,5)) |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | vide | 11,0 m en (115,5; 424,5), seuil 6 m |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | vide | 9,9 m en (115,5; 425,5), seuil 6 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | creux | 10 m² de x 114 à 116, y 424 à 429 |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 0 % des centres tiennent (seuil 95 %); il manque surtout faire (218 centres, par ex. (124,5; 416,5)) |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | vide | 15,8 m en (89,5; 426,5), seuil 9 m |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | creux | 491 m² de x 6 à 54, y 326 à 416 |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | trajet | 47 m de (48,0; 397,0) à (42,5; 443,5), seuil 20 m |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 18 % des centres tiennent (seuil 95 %); il manque surtout voir (1494 centres, par ex. (32,5; 330,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 0 % des centres tiennent (seuil 95 %); il manque surtout faire (219 centres, par ex. (124,5; 416,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | vide | 14,4 m en (223,5; 358,5), seuil 9 m |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | creux | 470 m² de x 59 à 93, y 332 à 416 |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | trajet | 38 m de (48,0; 406,0) à (42,5; 443,5), seuil 20 m |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 18 % des centres tiennent (seuil 95 %); il manque surtout voir (1483 centres, par ex. (32,5; 330,5)) |
 | 22 h | place | vide | 8,1 m en (145,5; 349,5), seuil 8 m |
 <!-- genere:densite-depassements:fin -->
 
@@ -456,7 +456,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | Élément | Type | Où (lieu) | VOIR, FAIRE, INTERAGIR | Ce qu'il attend |
 |---|---|---|---|---|
 | 25 devantures (plan 8 bis), faces sud et ouest des rues commerçantes | devanture | une tous les 6,5 m | 1, 0, 0 | vitrine garnie (atlas de vitrines, HF/10 P1); aujourd'hui une vitrine anonyme |
-| ville-abri-arret | abri-de-tram | 209,0; 363,5 | 1, 0, 1 | brique wait (fiche proposée: plan/fiches-rue/) |
+| ville-abri-arret | abri-de-tram | 210,0; 363,5 | 1, 0, 1 | brique wait (fiche proposée: plan/fiches-rue/) |
 | ardoise-brasserie | ardoise-de-boutique | 144,5; 366,5 | 1, 0, 1 | brique read |
 | ardoise-cafe-employes | ardoise-de-boutique | 53,5; 336,5 | 1, 0, 1 | brique read |
 | ardoise-tabac | ardoise-de-boutique | 127,5; 407,5 | 1, 0, 1 | brique read |
@@ -471,11 +471,10 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-compagnie-s-ardoise-95-93 | ardoise-de-boutique | 95,5; 373,5 | 1, 0, 1 | brique read |
 | ville-gateaux-ardoise | ardoise-de-boutique | 129,5; 332,5 | 1, 0, 1 | brique read |
 | ville-horloge-ardoise-168-64 | ardoise-de-boutique | 168,5; 344,5 | 1, 0, 1 | brique read |
-| ville-marche-ardoise-1 | ardoise-de-boutique | 198,5; 377,5 | 1, 0, 1 | brique read |
+| ville-marche-ardoise-1 | ardoise-de-boutique | 198,5; 367,5 | 1, 0, 1 | brique read |
 | ville-marche-ardoise-2 | ardoise-de-boutique | 198,5; 381,0 | 1, 0, 1 | brique read |
 | ville-terminus-ardoise-112-133 | ardoise-de-boutique | 112,5; 413,5 | 1, 0, 1 | brique read |
 | ville-terminus-ardoise-152-133 | ardoise-de-boutique | 152,5; 413,5 | 1, 0, 1 | brique read |
-| ville-terminus-ardoise-222-133 | ardoise-de-boutique | 222,5; 413,5 | 1, 0, 1 | brique read |
 | ville-terminus-ardoise-56-133 | ardoise-de-boutique | 56,5; 413,5 | 1, 0, 1 | brique read |
 | ville-voyageurs-ardoise-172-104 | ardoise-de-boutique | 172,5; 384,5 | 1, 0, 1 | brique read |
 | brasero-marrons | brasero | 104,5; 354,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
@@ -498,6 +497,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-terminus-colonne-168-133 | colonne-d-affiches | 168,5; 413,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-terminus-colonne-32-133 | colonne-d-affiches | 32,5; 413,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-terminus-colonne-80-133 | colonne-d-affiches | 80,5; 413,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
+| ville-terminus-refuge-colonne | colonne-d-affiches | 97,5; 420,0 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-voyageurs-colonne-166-104 | colonne-d-affiches | 166,5; 384,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | etal-boulangerie-terminus | etal-de-tourte | 70,5; 413,5 | 1, 1, 1 | une fiche d'étal de Hautefonte |
 | ville-buvette-quai-9 | etal-de-tourte | 143,5; 304,5 | 1, 1, 1 | une fiche d'étal de Hautefonte |
@@ -512,6 +512,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-voiture-aiguilleurs-2 | fiacre | 50,0; 364,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-aiguilleurs-3 | fiacre | 50,0; 392,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-aiguilleurs-4 | fiacre | 50,0; 435,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
+| ville-voiture-aiguilleurs-5 | fiacre | 46,0; 402,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-buffet-1 | fiacre | 184,0; 362,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-buffet-2 | fiacre | 184,0; 378,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-buffet-3 | fiacre | 184,0; 402,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
@@ -524,15 +525,18 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-voiture-hotel | fiacre | 147,0; 336,5 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-lamp-2 | fiacre | 124,0; 401,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-lamp-3 | fiacre | 124,0; 438,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
+| ville-voiture-lamp-4 | fiacre | 118,0; 408,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-parvis-1 | fiacre | 133,0; 336,5 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
+| ville-voiture-parvis-o | fiacre | 106,0; 341,5 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-terminus-1 | fiacre | 65,0; 417,2 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-terminus-2 | fiacre | 214,0; 417,2 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
+| ville-voiture-terminus-3 | fiacre | 106,0; 422,8 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-voyageurs-1 | fiacre | 142,0; 388,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-voyageurs-2 | fiacre | 159,0; 388,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | affiche-palissade-aiguilleurs | panneau-d-affichage | 52,5; 446,5 | 1, 0, 1 | brique read |
 | affiche-palissade-compagnie | panneau-d-affichage | 1,5; 321,5 | 1, 0, 1 | brique read |
 | affiche-palissade-terminus | panneau-d-affichage | 0,5; 411,5 | 1, 0, 1 | brique read |
-| arret-horaires | panneau-d-affichage | 209,5; 371,5 | 1, 0, 1 | brique read |
+| arret-horaires | panneau-d-affichage | 210,5; 371,5 | 1, 0, 1 | brique read |
 | avis-14bis-compagnie | panneau-d-affichage | 86,5; 315,5 | 1, 0, 1 | brique read |
 | avis-14bis-quai | panneau-d-affichage | 90,5; 313,5 | 1, 0, 1 | brique read |
 | colonne-sortie | panneau-d-affichage | 131,5; 349,5 | 1, 0, 1 | brique read |
@@ -545,13 +549,13 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | sonnettes-loge | panneau-d-affichage | 74,5; 369,5 | 1, 0, 1 | brique read |
 | tableau-departs-e | panneau-d-affichage | 127,5; 315,5 | 1, 0, 1 | brique read |
 | tableau-departs-o | panneau-d-affichage | 114,5; 315,5 | 1, 0, 1 | brique read |
-| ville-affiche-lisiere-104 | panneau-d-affichage | 0,5; 384,5 | 1, 0, 1 | brique read |
-| ville-affiche-lisiere-118 | panneau-d-affichage | 0,5; 398,5 | 1, 0, 1 | brique read |
-| ville-affiche-lisiere-153 | panneau-d-affichage | 0,5; 433,5 | 1, 0, 1 | brique read |
-| ville-affiche-lisiere-164 | panneau-d-affichage | 0,5; 444,5 | 1, 0, 1 | brique read |
-| ville-affiche-lisiere-62 | panneau-d-affichage | 0,5; 342,5 | 1, 0, 1 | brique read |
-| ville-affiche-lisiere-76 | panneau-d-affichage | 0,5; 356,5 | 1, 0, 1 | brique read |
-| ville-affiche-lisiere-90 | panneau-d-affichage | 0,5; 370,5 | 1, 0, 1 | brique read |
+| ville-affiche-lisiere-104 | panneau-d-affichage | 1,5; 384,5 | 1, 0, 1 | brique read |
+| ville-affiche-lisiere-118 | panneau-d-affichage | 1,5; 398,5 | 1, 0, 1 | brique read |
+| ville-affiche-lisiere-153 | panneau-d-affichage | 1,5; 433,5 | 1, 0, 1 | brique read |
+| ville-affiche-lisiere-164 | panneau-d-affichage | 1,5; 444,5 | 1, 0, 1 | brique read |
+| ville-affiche-lisiere-62 | panneau-d-affichage | 1,5; 342,5 | 1, 0, 1 | brique read |
+| ville-affiche-lisiere-76 | panneau-d-affichage | 1,5; 356,5 | 1, 0, 1 | brique read |
+| ville-affiche-lisiere-90 | panneau-d-affichage | 1,5; 370,5 | 1, 0, 1 | brique read |
 | ville-avis-bout-quai | panneau-d-affichage | 216,5; 314,5 | 1, 0, 1 | brique read |
 | ville-avis-objets-trouves | panneau-d-affichage | 155,5; 334,5 | 1, 0, 1 | brique read |
 | ville-avis-palissade-compagnie | panneau-d-affichage | 1,5; 328,5 | 1, 0, 1 | brique read |
@@ -561,7 +565,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-consigne-tarifs | panneau-d-affichage | 96,5; 313,5 | 1, 0, 1 | brique read |
 | ville-departs-guichets | panneau-d-affichage | 138,5; 330,5 | 1, 0, 1 | brique read |
 | ville-departs-porche | panneau-d-affichage | 114,5; 330,5 | 1, 0, 1 | brique read |
-| ville-depot-service | panneau-d-affichage | 211,5; 383,5 | 1, 0, 1 | brique read |
+| ville-depot-service | panneau-d-affichage | 211,5; 382,5 | 1, 0, 1 | brique read |
 | ville-horaires-quai-9 | panneau-d-affichage | 172,5; 304,5 | 1, 0, 1 | brique read |
 | ville-horaires-tete-quai | panneau-d-affichage | 109,5; 304,5 | 1, 0, 1 | brique read |
 | ville-plan-place | panneau-d-affichage | 117,5; 350,5 | 1, 0, 1 | brique read |
@@ -577,7 +581,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | consigne | point-service | 102,0; 309,8 | 0, 1, 1 | la donnée du service |
 | fleuriste-boulevard-1 | pot-de-fleurs | 190,5; 416,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |
 | fleuriste-boulevard-2 | pot-de-fleurs | 190,5; 415,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |
-| arret-poteau | poteau-indicateur | 209,5; 359,5 | 1, 0, 1 | brique read |
+| arret-poteau | poteau-indicateur | 208,5; 359,5 | 1, 0, 1 | brique read |
 | fiacres-poteau | poteau-indicateur | 110,5; 353,5 | 1, 0, 1 | brique read |
 | plan-du-quartier | poteau-indicateur | 97,5; 357,5 | 1, 0, 1 | brique read |
 | ville-direction-lampisterie | poteau-indicateur | 129,5; 378,5 | 1, 0, 1 | brique read |

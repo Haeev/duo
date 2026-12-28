@@ -1,0 +1,172 @@
+# Mobilier des places d'Hautefonte: gabarits (champs décrits en tête de
+# `../mobilier-ville/mobilier-ville.toml`; `numero`: le numéro peint d'une plaque).
+# Construire: bash games/la-petite-ligne-2/assets-src/decors/mobilier-ville-2/construire.sh
+# `pourquoi` part au manifeste, qui pèse dans le code principal: quelques mots suffisent.
+
+[teintes]
+# S'ajoutent au nuancier de `mobilier-ville.toml`, repris tel quel.
+planche = ["#B8935F", "#A98250", "#C6A371", "#9A7648"]
+poteau = ["#6E5236"]
+ciel_affiche = ["#7FA6B4"]
+pierre_claire = ["#F0E6CC"]
+pierre_ombre = ["#D9C9A4"]
+eau_claire = ["#7FB0BC"]
+eau_profonde = ["#6399A8"]
+ecume = ["#CFE4E6"]
+eau_vive = ["#A9CDD4"]
+cagette = ["#B98A55", "#A67845"]
+vert_store = ["#4B7A5C"]
+nappe = ["#3F6453"]
+salade = ["#8FBF5A", "#7DAE4C"]
+prune = ["#6B4A78", "#7D5A8C"]
+poire = ["#C9C25A", "#B8B24A"]
+tomate = ["#D24A35", "#C23D2C"]
+bache = ["#7C8672", "#69735F"]
+email = ["#2C4A7A"]
+
+[[modeles]]
+id = "site-hoarding"
+sorte = "palissade"
+graine = 4001
+cases = [2, 1]
+budget = 160
+pourquoi = "ferme un chantier, bout à bout, finie des deux côtés"
+
+[[modeles]]
+id = "site-hoarding-posters"
+sorte = "palissade-affiches"
+graine = 4001
+cases = [2, 1]
+budget = 220
+pourquoi = "la palissade où la ville colle ses affiches"
+
+[[modeles]]
+id = "arcade-fountain"
+sorte = "fontaine-arcades"
+graine = 4007
+cases = [6, 6]
+budget = 1400
+pourquoi = "centre de la place des Arcades, on s'assoit au bord"
+
+[[modeles]]
+id = "market-stall"
+sorte = "etal-marche"
+graine = 4013
+cases = [3, 2]
+budget = 700
+pourquoi = "étal du marché, marchand au nord"
+
+[[modeles]]
+id = "covered-barrow"
+sorte = "charrette-bachee"
+graine = 4019
+cases = [2, 1]
+budget = 500
+pourquoi = "market-barrow fermée pour la nuit"
+
+[[modeles]]
+id = "station-arch"
+sorte = "arche-porche"
+graine = 4021
+cases = [8, 1]
+budget = 900
+pourquoi = "dit « gare » au-dessus du porche, on passe dessous"
+
+[[modeles]]
+id = "door-plate-501"
+sorte = "plaque"
+numero = "501"
+graine = 501
+cases = [1, 1]
+budget = 60
+pourquoi = "plaque du bureau 501"
+
+[[modeles]]
+id = "door-plate-502"
+sorte = "plaque"
+numero = "502"
+graine = 502
+cases = [1, 1]
+budget = 60
+pourquoi = "plaque du bureau 502"
+
+[[modeles]]
+id = "door-plate-503"
+sorte = "plaque"
+numero = "503"
+graine = 503
+cases = [1, 1]
+budget = 60
+pourquoi = "plaque du bureau 503"
+
+[[modeles]]
+id = "door-plate-504"
+sorte = "plaque"
+numero = "504"
+graine = 504
+cases = [1, 1]
+budget = 60
+pourquoi = "plaque du bureau 504"
+
+[[modeles]]
+id = "door-plate-505"
+sorte = "plaque"
+numero = "505"
+graine = 505
+cases = [1, 1]
+budget = 60
+pourquoi = "plaque du bureau 505"
+
+[[modeles]]
+id = "door-plate-506"
+sorte = "plaque"
+numero = "506"
+graine = 506
+cases = [1, 1]
+budget = 60
+pourquoi = "plaque du bureau 506"
+
+[[modeles]]
+id = "door-plate-507"
+sorte = "plaque"
+numero = "507"
+graine = 507
+cases = [1, 1]
+budget = 60
+pourquoi = "plaque du bureau 507"
+
+[[modeles]]
+id = "door-plate-508"
+sorte = "plaque"
+numero = "508"
+graine = 508
+cases = [1, 1]
+budget = 60
+pourquoi = "plaque du bureau 508"
+
+[[modeles]]
+id = "door-plate-509"
+sorte = "plaque"
+numero = "509"
+graine = 509
+cases = [1, 1]
+budget = 60
+pourquoi = "plaque du bureau 509"
+
+[[modeles]]
+id = "door-plate-510"
+sorte = "plaque"
+numero = "510"
+graine = 510
+cases = [1, 1]
+budget = 60
+pourquoi = "plaque du bureau 510"
+
+[[modeles]]
+id = "door-plate-511"
+sorte = "plaque"
+numero = "511"
+graine = 511
+cases = [1, 1]
+budget = 60
+pourquoi = "plaque du bureau 511"

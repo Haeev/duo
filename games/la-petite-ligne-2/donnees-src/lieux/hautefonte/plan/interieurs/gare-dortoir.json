@@ -1,0 +1,53 @@
+{
+ "schema": 1,
+ "id": "gare-dortoir",
+ "batiment": "cite-o",
+ "nom": "le dortoir des cheminots",
+ "largeur": 12,
+ "hauteur": 8,
+ "niveau": 0,
+ "annexe": {"x": 92, "y": 515},
+ "note": "14 rue de la Lampisterie, au rez-de-chaussée de la Cité (dossier 03, gare-dortoir): la Compagnie y loge ses agents de passage. On entre par l'ouest dans la salle commune (4 x 8 m), la chambrée de quatre lits est derrière la cloison, au calme de la cour",
+ "pieces": [
+  ["salle commune", [0, 0, 4, 8]],
+  ["chambree", [5, 0, 7, 8]]
+ ],
+ "fonctions": {
+  "salle commune": ["salle-commune"],
+  "chambree": ["chambre"]
+ },
+ "cloisons": [
+  [4, 0, 1, 4],
+  [4, 5, 1, 3]
+ ],
+ "meubles": [
+  {"id": "dortoir-lit-1", "type": "lit-simple", "x": 6.5, "y": 1, "rotation": 0, "pourquoi": "premier lit, tête au mur nord, sous la fenêtre: un agent de passage le trouve fait"},
+  {"id": "dortoir-lit-3", "type": "lit-simple", "x": 6.5, "y": 7, "rotation": 2, "pourquoi": "troisième lit, tête au mur sud, en face du premier: 4 m entre les pieds, le tapis au milieu"},
+  {"id": "dortoir-lit-4", "type": "lit-simple", "x": 9.5, "y": 7, "rotation": 2, "pourquoi": "quatrième lit, en face du deuxième"},
+  {"id": "dortoir-chevet-1", "type": "table-de-chevet-sauge", "x": 7.5, "y": 0.5, "rotation": 0, "pourquoi": "chevet du premier lit, à main droite du dormeur"},
+  {"id": "dortoir-chevet-2", "type": "table-de-chevet-sauge", "x": 10.5, "y": 0.5, "rotation": 0, "pourquoi": "chevet du deuxième lit"},
+  {"id": "dortoir-chevet-3", "type": "table-de-chevet-sauge", "x": 7.5, "y": 7.5, "rotation": 2, "pourquoi": "chevet du troisième lit"},
+  {"id": "dortoir-chevet-4", "type": "table-de-chevet-sauge", "x": 10.5, "y": 7.5, "rotation": 2, "pourquoi": "chevet du quatrième lit"},
+  {"id": "dortoir-lampe-1", "type": "lampe-de-table", "x": 7.5, "y": 0.5, "rotation": 0, "on": "dortoir-chevet-1", "pourquoi": "lampe du côté nord: une pour deux lits, la Compagnie compte"},
+  {"id": "dortoir-lampe-2", "type": "lampe-de-table", "x": 10.5, "y": 7.5, "rotation": 2, "on": "dortoir-chevet-4", "pourquoi": "lampe du côté sud, en diagonale de l'autre: aucun lit dans le noir"},
+  {"id": "dortoir-armoire", "type": "armoire", "x": 11.5, "y": 4.5, "rotation": 3, "pourquoi": "l'armoire commune, au mur est, au bout de l'allée: chacun y a une étagère"},
+  {"id": "dortoir-malle", "type": "malle-de-voyage", "x": 5.5, "y": 3.5, "rotation": 1, "pourquoi": "la malle d'un agent parti en tournée, contre la cloison, hors de l'allée de la porte"},
+  {"id": "dortoir-poele", "type": "poele", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "le poêle de la salle commune, au mur nord: la chambrée ouvre sur sa chaleur"},
+  {"id": "dortoir-bois", "type": "tas-de-buches", "x": 1, "y": 0.5, "rotation": 0, "pourquoi": "les bûches du poêle, à portée de main: celui qui se lève le premier recharge"},
+  {"id": "dortoir-table", "type": "table-a-manger", "x": 2, "y": 6.5, "rotation": 0, "pourquoi": "la table de la salle commune, au sud, loin du poêle: on y mange sa gamelle avant ou après le service"},
+  {"id": "dortoir-chaise-1", "type": "chaise", "x": 1.5, "y": 5.5, "rotation": 0, "pourquoi": "chaise de la table, côté nord"},
+  {"id": "dortoir-chaise-2", "type": "chaise", "x": 2.5, "y": 5.5, "rotation": 0, "pourquoi": "chaise de la table, côté nord"},
+  {"id": "dortoir-chaise-3", "type": "chaise", "x": 1.5, "y": 7.5, "rotation": 2, "pourquoi": "chaise de la table, côté sud"},
+  {"id": "dortoir-chaise-4", "type": "chaise", "x": 2.5, "y": 7.5, "rotation": 2, "pourquoi": "chaise de la table, côté sud"},
+  {"id": "dortoir-journal", "type": "journal", "x": 2, "y": 6.5, "rotation": 0, "on": "dortoir-table", "pourquoi": "le Petit Rail de la veille, qui passe de main en main"},
+  {"id": "dortoir-portemanteau", "type": "porte-manteau-perroquet", "x": 3.5, "y": 3.5, "rotation": 0, "pourquoi": "le perroquet au bout de la cloison: on y laisse la casquette avant d entrer dans la chambrée"},
+  {"id": "dortoir-tapis", "type": "tapis-long", "x": 8, "y": 4, "rotation": 0, "pourquoi": "le tapis de l allée, entre les pieds des lits: on se lève à 4 h sur un sol moins froid"},
+  {"id": "dortoir-parapluies", "type": "porte-parapluies", "x": 0.5, "y": 3.5, "rotation": 1, "pourquoi": "porte-parapluies à côté de la porte: on rentre de tournée trempé"},
+  {"id": "dortoir-horloge", "type": "horloge-murale", "x": 3.5, "y": 0.5, "rotation": 0, "pourquoi": "l'horloge au mur nord, vue de la table et du seuil: ici on se lève à l'heure des trains"},
+  {"id": "dortoir-lit-2", "type": "lit-simple", "x": 9.5, "y": 1, "rotation": 0, "pourquoi": "deuxième lit, à 2 m du premier: deux personnes dorment du même côté de la chambrée"}
+ ],
+ "points": [],
+ "porte": {"x": 0.5, "y": 4.5, "regard": 1},
+ "escaliers": [],
+ "jeu": {"style": "commerce"}
+}

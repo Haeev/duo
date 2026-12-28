@@ -185,7 +185,7 @@ Ce qui **n'est pas** une brique (règle de `briques.ts`): parler à un passant (
 
 ## 3. La zone du prototype passée au peigne fin
 
-Zone H1 du plan (x 0 à 224, y 288 à 448; dans le lieu, y du plan moins 280). Les positions ci-dessous sont des **intentions** en coordonnées du plan, pour lire le plan; chaque pose se fera avec l'Atelier, par relation (`--contre-mur`, `--a-cote-de`, `--face-a`), puis `pnpm coherence hautefonte` (CLAUDE.md, l'Atelier). Règle commune: rien sur les couloirs de foule ni sur les allées de porte (hall vers la Lampisterie, x 117 à 125; diagonale du hall à la rue des Voyageurs; le long de la face nord de la place vers l'Horloge et vers le siège; allée de la terrasse, y 87 à 91 du lieu).
+Zone H1 du plan (x 0 à 224, y 288 à 448; le lieu a le repère du plan). Les positions ci-dessous sont des **intentions** en coordonnées du plan, pour lire le plan; chaque pose se fera avec l'Atelier, par relation (`--contre-mur`, `--a-cote-de`, `--face-a`), puis `pnpm coherence hautefonte` (CLAUDE.md, l'Atelier). Règle commune: rien sur les couloirs de foule ni sur les allées de porte (hall vers la Lampisterie, x 117 à 125; diagonale du hall à la rue des Voyageurs; le long de la face nord de la place vers l'Horloge et vers le siège; allée de la terrasse, y 367 à 371).
 
 ### 3.1 Ce qui est creux aujourd'hui
 
