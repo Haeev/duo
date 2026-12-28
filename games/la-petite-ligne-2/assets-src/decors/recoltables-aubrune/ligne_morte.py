@@ -127,24 +127,30 @@ def _borne_km(s, ctx):
 
 def _tete_d_escalier(s, ctx):
     """La sortie de l'escalier de service: une bouche de pierre prise dans le talus, gazonnée
-    dessus. On voit les trois dernières marches, puis le noir."""
+    dessus. On monte par elle: les dernières marches (30 cm de giron) sortent du noir jusqu'au
+    seuil, une main courante de fer de chaque côté."""
     p = ctx.tons("pierre_claire")
     noir = ctx.un("noir")
-    x, z, e, h = 1.35, 1.25, 0.35, 2.05
+    x, z0, z1, e, h = 1.35, -1.25, 1.45, 0.35, 2.05
     for c in (-1, 1):
-        a, b = sorted((c * x, c * 0.62))
-        boite(s, a, b, 0, h, z - e, z, "moellon", p[0], tremble=0.0)
+        a, b = sorted((c * x, c * 0.7))
+        boite(s, a, b, 0, h, z1 - e, z1, "moellon", p[0], tremble=0.0)
         a, b = sorted((c * x, c * (x - e)))
-        prisme(s, "x", a, b, [(-z, 0.0), (z - e, 0.0), (z - e, h), (-z, h - 0.75)], "moellon", p[1])
-    boite(s, -0.8, 0.8, h - 0.24, h, z - e, z + 0.03, "pierre", p[2], tremble=0.0, sans="")
-    # Le dedans: le noir au sol et sur les côtés, trois nez de marche de plus en plus sombres.
-    boite(s, -x + e, x - e, 0, 0.02, -z + 0.02, z - e, "terre", noir, tremble=0.0)
-    for k in range(3):
-        a = z - e - 0.02 - k * 0.34
-        boite(s, -0.95, 0.95, 0.02, 0.05 - 0.01 * k, a - 0.2, a, "pierre", ton(p[1], 0.8 - 0.22 * k), tremble=0.0)
+        prisme(s, "x", a, b, [(z0, 0.0), (z1 - e, 0.0), (z1 - e, h), (z0, h - 0.75)], "moellon", p[1])
+    boite(s, -0.86, 0.86, h - 0.24, h, z1 - e, z1 + 0.03, "pierre", p[2], tremble=0.0, sans="")
+    # Le seuil, usé, puis le noir et cinq nez de marche de plus en plus sombres.
+    boite(s, -0.698, 0.698, 0, 0.05, z1 - e, z1 - 0.01, "pierre", p[2], tremble=0.0)
+    boite(s, -x + e, x - e, 0, 0.012, z0 + 0.02, z1 - e, "terre", noir, tremble=0.0)
+    for k in range(5):
+        a = z1 - e - 0.03 - k * 0.3
+        boite(s, -0.98, 0.98, 0.012, 0.045 - 0.006 * k, a - 0.2, a, "pierre", ton(p[1], 0.86 - 0.16 * k), tremble=0.0)
+    fer = ctx.un("fer")
+    for c in (-1, 1):
+        barre(s, (c * 0.84, 0.92, z1 - e - 0.1), (c * 0.84, 0.35, z1 - e - 1.3), 0.022, 5, "metal", fer)
+        barre(s, (c * 0.84, 0.92, z1 - e - 0.1), (c * 0.84, 0.0, z1 - e - 0.1), 0.02, 5, "metal", fer, bouts=(False, False))
     # Le toit de terre et d'herbe, dans la pente du talus.
     verts = ctx.tons("gazon_berge")
-    prisme(s, "x", -x - 0.06, x + 0.06, [(-z - 0.05, h - 0.74), (z + 0.02, h + 0.01), (z - 0.06, h + 0.2), (-z - 0.05, h - 0.5)], "mousse", verts[1], dessus=verts[0])
+    prisme(s, "x", -x - 0.06, x + 0.06, [(z0 - 0.05, h - 0.74), (z1 + 0.02, h + 0.01), (z1 - 0.06, h + 0.2), (z0 - 0.05, h - 0.5)], "mousse", verts[1], dessus=verts[0])
     for k, (a, b, r) in enumerate(((-0.9, -0.2, 0.3), (0.55, 0.35, 0.24), (0.95, -0.6, 0.28))):
         s.masse(a, h - 0.2 + b * 0.3, b, r, 83 + k * 5, ctx.tons("mousse")[k % 3], mat="mousse", segments=6, rangs=1)
     return {}
@@ -241,6 +247,35 @@ def _niche(s, ctx, boite_d_emile=False):
     return {}
 
 
+def _niche_de_l_escalier(s, ctx):
+    """La deuxième niche: le même arc de pierre, percé d'une porte de service (le jeu la pose dans
+    le mur). Au-dessus, la plaque d'émail aux trois marches; la lampe pend au jambage."""
+    p = ctx.tons("pierre_claire")
+    r, pied, z0, z1 = 0.72, 1.12, -0.48, -0.16
+    n = 6
+
+    def arc(q):
+        return [(-q, 0.0), (-q, pied)] + [(-q * math.cos(math.pi * k / n), pied + q * math.sin(math.pi * k / n)) for k in range(1, n)] + [(q, pied), (q, 0.0)]
+
+    dedans, dehors = arc(r), arc(r + 0.2)
+    for k in range(len(dedans) - 1):
+        prisme(s, "z", z0, z1, [dedans[k], dedans[k + 1], dehors[k + 1], dehors[k]], "pierre", p[k % 3], dessus=p[2])
+    # La plaque, sur la clé de l'arc.
+    y = pied + r + 0.02
+    boite(s, -0.2, 0.2, y - 0.02, y + 0.17, z1, z1 + 0.02, "metal", ctx.un("email"), tremble=0.0, sans="")
+    for k in range(3):
+        x0 = -0.14 + k * 0.095
+        s.morceau([(x0, y + 0.015, z1 + 0.023), (x0 + 0.085, y + 0.015, z1 + 0.023), (x0 + 0.085, y + 0.05 + k * 0.04, z1 + 0.023), (x0, y + 0.05 + k * 0.04, z1 + 0.023)], [(0, 1, 2, 3)], "metal", ctx.un("nuit"), coeur=(0, y, z1 - 1.0))
+    laiton = ctx.un("laiton")
+    x, yl, z = -(r + 0.1), 1.0, z1 + 0.09
+    barre(s, (x, yl + 0.34, z1), (x, yl + 0.34, z), 0.012, 4, "metal", ctx.un("fer"))
+    barre(s, (x, yl + 0.26, z), (x, yl + 0.34, z), 0.008, 3, "metal", ctx.un("fer"))
+    colonne(s, x, z, yl, yl + 0.07, 0.07, 8, "metal", laiton)
+    colonne(s, x, z, yl + 0.07, yl + 0.2, 0.05, 8, "braise", ctx.un("verre_lampe"))
+    colonne(s, x, z, yl + 0.2, yl + 0.26, 0.065, 8, "metal", laiton, r1=0.03)
+    return {}
+
+
 def _eboulis(s, ctx, graine):
     """L'éboulis qui ferme le tunnel (5 x 4 m): des blocs du fond jusqu'à mi-voie. Les rails
     passent dessous; celui de droite brille, comme un rail qui sert."""
@@ -276,5 +311,6 @@ LIGNE_MORTE = {
     "voie-de-tunnel": _voie_de_tunnel,
     "niche": _niche,
     "niche-de-la-boite": lambda s, ctx: _niche(s, ctx, True),
+    "niche-de-l-escalier": _niche_de_l_escalier,
     "eboulis": lambda s, ctx: _eboulis(s, ctx, 7.0),
 }

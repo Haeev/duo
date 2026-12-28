@@ -75,7 +75,7 @@
   {"id": "belvedere", "nom": "le belvédère de l'Éperon (photo)", "type": "activite", "noeud": "bv", "x": 345, "y": 27, "acte": 3},
   {"id": "guerite", "nom": "la guérite du cantonnier", "type": "histoire", "noeud": "te2", "x": 326, "y": 90.5, "acte": 3},
   {"id": "fouille_est", "nom": "fouilles de la courbe (avec Jeanne)", "type": "collecte", "noeud": "te3", "x": 347, "y": 86, "acte": 3},
-  {"id": "signal_est", "nom": "le signal carré, rouillé", "type": "histoire", "noeud": "te4", "x": 359, "y": 71, "acte": 3},
+  {"id": "signal_est", "nom": "le signal carré, rouillé", "type": "histoire", "noeud": "te4", "x": 351.5, "y": 68.5, "acte": 3},
   {"id": "niche", "nom": "la première niche (lampe de mineur)", "type": "histoire", "noeud": "tu1", "x": 365.5, "y": 38, "acte": 3},
   {"id": "cachette", "nom": "la cachette d'Émile (le verre de la lanterne)", "type": "histoire", "noeud": "tu3", "x": 366, "y": 19, "acte": 3},
   {"id": "saule_ile", "nom": "le saule têtard de l'Île (coin de pêche du bief)", "type": "activite", "noeud": "i5", "x": 78, "y": 138.6, "acte": 2},

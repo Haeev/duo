@@ -151,6 +151,7 @@ export async function fabriquer(
         `fuite: ${cases} cases de la zone ${zone} s'atteignent depuis le quai, verrous fermés`,
     ),
     ...report.unreachableNodes.map((id) => `nœud ${id} coupé du quai, verrous ouverts`),
+    ...report.badPassages,
     ...report.blockedNodes.map((id) => `nœud ${id} posé sur une case pleine`),
     ...report.firstActCut.map((id) => `nœud ${id} du premier acte coupé du quai, verrous fermés`),
   ];

@@ -26,7 +26,8 @@
   {"id": "tunnel-voie-7", "type": "voie-de-tunnel", "x": 2.5, "y": 30, "rotation": 0, "pourquoi": "la voie de la ligne, dans l'axe de la galerie, du portail à l'éboulis"},
   {"id": "tunnel-voie-8", "type": "voie-de-tunnel", "x": 2.5, "y": 34, "rotation": 0, "pourquoi": "la voie de la ligne, dans l'axe de la galerie, du portail à l'éboulis"},
   {"id": "tunnel-niche-1", "type": "niche-de-tunnel", "x": 4.5, "y": 20, "rotation": 3, "pourquoi": "la première niche, à 16 m du portail: la lampe de mineur"},
-  {"id": "tunnel-niche-3", "type": "niche-de-la-boite", "x": 4.5, "y": 6, "rotation": 3, "pourquoi": "la dernière niche, au pied de l'éboulis: la boîte d'Émile"}
+  {"id": "tunnel-niche-3", "type": "niche-de-la-boite", "x": 4.5, "y": 6, "rotation": 3, "pourquoi": "la dernière niche, au pied de l'éboulis: la boîte d'Émile"},
+  {"id": "tunnel-niche-2", "type": "niche-de-l-escalier", "x": 4.5, "y": 14.5, "rotation": 3, "pourquoi": "la deuxième niche, entre la première et la cachette: la porte de l'escalier de service, sa plaque et sa lampe"}
  ],
  "points": [
   {"id": "tu1", "x": 2.5, "y": 19.5, "role": "histoire", "qui": null},
@@ -37,11 +38,12 @@
  "escaliers": [],
  "passages": [
   {"id": "bouche", "x": 2.5, "y": 35.5, "regard": 2, "dehors": {"x": 362.5, "y": 50.5, "regard": 0}, "noeud": "portail", "largeur": 3, "pourquoi": "la bouche du tunnel, sous l'arc du portail, dans l'axe des rails"},
-  {"id": "escalier", "x": 0.5, "y": 14.5, "regard": 1, "dehors": {"x": 358.5, "y": 30.5, "regard": 3}, "noeud": "es", "pourquoi": "l'escalier de service, dans la deuxième niche, côté belvédère (ouest): il sort dans la courette, derrière la porte à la chaîne"}
+  {"id": "escalier", "x": 4.5, "y": 14.5, "regard": 3, "dehors": {"x": 358.5, "y": 30.5, "regard": 3}, "noeud": "es", "verrou": "V10", "refus": "Le verrou de l'escalier est grippé. Pas encore: la cachette d'Émile d'abord, au fond, à deux.", "pourquoi": "l'escalier de service, dans la deuxième niche, entre la première et la cachette: sa porte a le verrou de ce côté; il tourne par-dessus la voûte et sort dans la courette du belvédère, à l'ouest"}
  ],
  "jeu": {"style": "cave"},
  "exceptions": [
   {"regle": "porte-encombree", "sujet": "tunnel-voie-8", "raison": "la voie entre par la bouche: elle est à fleur de dalle (9 cm au plus), on marche dessus"},
+  {"regle": "porte-encombree", "sujet": "tunnel-niche-2", "raison": "l'arc encadre la porte de l'escalier: on passe dessous, il ne prend que l'épaisseur du mur"},
   {"regle": "porte-encombree", "sujet": "tunnel-voie-3", "raison": "la voie passe devant l'escalier comme devant tout le tunnel: à fleur de dalle, on marche dessus"}
  ]
 }

@@ -9,7 +9,9 @@ import {
   cheminInterieur,
   ErreurPlan,
   FICHIERS,
+  ID_MAX,
   idJeu,
+  nomsDuPassage,
   type Interieur,
   type PlanSource,
 } from './schema.ts';
@@ -33,6 +35,85 @@ function doublons(ids: readonly string[]): string[] {
     vus.add(id);
   }
   return [...out];
+}
+
+/** Distance la plus grande entre la case d'un passage et son nœud (m), comme pour une porte. */
+const NOEUD_DU_PASSAGE = 10;
+
+/** Ce qui est sous terre (`dans`) ne se rejoint que par les passages de sa pièce. */
+function validerSousTerre(src: PlanSource, dire: (faute: string) => void): void {
+  const chemins = FICHIERS.chemins.chemin;
+  const dansDe = (id: string): string | undefined => src.chemins.noeuds[id]?.dans;
+  const surface = (id: string, fichier: string, quoi: string): void => {
+    if (dansDe(id) !== undefined)
+      dire(`${fichier}: ${quoi}: le nœud « ${id} » est sous terre, il en faut un du dehors`);
+  };
+  for (const b of src.batiments.batiments)
+    surface(b.noeud, FICHIERS.batiments.chemin, `bâtiment « ${b.id} »`);
+  for (const l of src.chemins.liaisons ?? []) {
+    surface(l.a, chemins, `liaison « ${l.id} »`);
+    surface(l.b, chemins, `liaison « ${l.id} »`);
+  }
+  for (const it of Object.values(src.interieurs))
+    for (const p of it.passages ?? [])
+      surface(p.noeud, cheminInterieur(it.id), `passage « ${p.id} »`);
+  for (const a of src.chemins.aretes) {
+    const [da, db] = [dansDe(a.a), dansDe(a.b)];
+    if (da === undefined && db === undefined) continue;
+    const quoi = `${chemins}: arête ${a.a} - ${a.b}`;
+    if (da !== undefined && db !== undefined) {
+      if (da !== db)
+        dire(
+          `${quoi}: ses bouts sont dans deux pièces (« ${da} », « ${db} »): il faut un escalier`,
+        );
+      if (a.verrou !== null)
+        dire(
+          `${quoi}: un verrou sous terre ne ferme rien, mets « ${a.verrou} » sur un passage de la pièce`,
+        );
+      continue;
+    }
+    const dehors = da === undefined ? a.a : a.b;
+    const passages = (src.interieurs[da ?? db ?? '']?.passages ?? []).filter(
+      (p) => p.noeud === dehors,
+    );
+    if (passages.length === 0)
+      dire(`${quoi}: aucun passage de la pièce « ${da ?? db ?? ''} » ne sort à « ${dehors} »`);
+    else if (!passages.some((p) => (p.verrou ?? null) === a.verrou))
+      dire(`${quoi}: l'arête et son passage portent le même verrou, ou aucun`);
+    if (a.verrou !== null) {
+      const v = a.verrou;
+      if (!src.chemins.aretes.some((e) => e.verrou === v && !dansDe(e.a) && !dansDe(e.b)))
+        dire(
+          `${quoi}: le verrou « ${v} » ne ferme aucune arête du dehors: son obstacle n'aurait pas de place`,
+        );
+    }
+  }
+}
+
+/**
+ * Le jeu nomme ses portes et ses nœuds d'après le plan: deux noms qui se confondent une fois mis en
+ * forme, et l'un des deux disparaît. Un nom de passage trop long serait coupé, donc refusé.
+ */
+function validerNomsFabriques(src: PlanSource, dire: (faute: string) => void): void {
+  const fabriques: string[] = Object.entries(src.chemins.noeuds)
+    .filter(([, n]) => n.dans === undefined)
+    .map(([id]) => idJeu(id));
+  for (const it of Object.values(src.interieurs)) {
+    const iid = idJeu(it.id);
+    if (it.porte !== null) fabriques.push(`${iid}-porte`);
+    fabriques.push(...it.escaliers.map((e) => `${iid}-esc-${idJeu(e.vers)}`.slice(0, ID_MAX)));
+    fabriques.push(...it.points.map((p) => p.id));
+    for (const p of it.passages ?? []) {
+      const { ici, dehors } = nomsDuPassage(iid, p.id);
+      fabriques.push(ici, dehors);
+      if (dehors.length > ID_MAX)
+        dire(
+          `${cheminInterieur(it.id)}: le passage « ${p.id} » donne « ${dehors} », plus de ${ID_MAX} caractères: raccourcis-le`,
+        );
+    }
+  }
+  for (const id of doublons(fabriques))
+    dire(`identifiant fabriqué en double « ${id} » (nœuds, portes, escaliers, passages, points)`);
 }
 
 function fautesInterieur(
@@ -110,6 +191,25 @@ function fautesInterieur(
       dire(`${fichier}: le passage « ${p.id} » mène à un nœud inconnu « ${p.noeud} »`);
     if (p.verrou !== undefined && !Object.hasOwn(src.chemins.verrous, p.verrou))
       dire(`${fichier}: le passage « ${p.id} » a un verrou inconnu « ${p.verrou} »`);
+    if (p.refus !== undefined && p.verrou === undefined)
+      dire(`${fichier}: le passage « ${p.id} » a un « refus », mais aucun verrou`);
+    const noeud = src.chemins.noeuds[p.noeud];
+    if (noeud !== undefined && noeud.dans === undefined) {
+      const ecart = Math.hypot(noeud.x - x, noeud.y - y);
+      if (ecart > NOEUD_DU_PASSAGE)
+        dire(
+          `${fichier}: le passage « ${p.id} » sort à ${fr(Math.round(ecart * 10) / 10)} m de son nœud « ${p.noeud} », il en faut ${NOEUD_DU_PASSAGE} au plus`,
+        );
+      const vers = src.chemins.aretes.filter(
+        (a) =>
+          (a.a === p.noeud && src.chemins.noeuds[a.b]?.dans === it.id) ||
+          (a.b === p.noeud && src.chemins.noeuds[a.a]?.dans === it.id),
+      );
+      if (vers.length === 0)
+        dire(
+          `${fichier}: le passage « ${p.id} »: aucune arête de « ${p.noeud} » vers un nœud de cette pièce (dehors/chemins.json)`,
+        );
+    }
   }
   if (it.porte === null && it.escaliers.length === 0 && (it.passages ?? []).length === 0)
     dire(`${fichier}: ni porte, ni escalier, ni passage: on n'y entre pas`);
@@ -454,6 +554,9 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
         dire(
           `${cheminInterieur(a.id)}: « annexe » chevauche celle de ${cheminInterieur(b.id)}: deux pièces ne partagent pas une case`,
         );
+
+  validerSousTerre(src, dire);
+  validerNomsFabriques(src, dire);
 
   // ---- identifiants uniques dans tout le lieu (le jeu réunit le dehors et les pièces)
   const objets = [

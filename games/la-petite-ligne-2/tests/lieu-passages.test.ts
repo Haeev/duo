@@ -1,14 +1,24 @@
 // Passages d'une pièce sans bâtiment (`passages` d'un intérieur, `dans` d'un nœud du plan): le
 // tunnel d'Aubrune, à pied, de la bouche à l'escalier de service, et les refus de la chaîne.
 import { describe, expect, it } from 'vitest';
-import { chargerContexte, dossierPlan, lirePlan } from '../outils/lieu/source';
-import type { PlanSource } from '../outils/lieu/schema';
+import { readFileSync } from 'node:fs';
+import * as v from 'valibot';
+import { fabriquer } from '../outils/lieu/chaine';
+import { controlerDehors, controlerInterieur } from '../outils/lieu/coherence';
+import { CheminsSchema, ErreurPlan, InterieurSchema, type PlanSource } from '../outils/lieu/schema';
+import { chargerContexte, dossierGabarit, dossierPlan, lirePlan } from '../outils/lieu/source';
+import { chargerDonneesPose } from '../outils/lieu/source-pose';
 import { validerPlan } from '../outils/lieu/valider';
+import { DOORS, doorSills } from '../src/donnees/seuils';
 import { playerInterior } from '../src/simulation/lieux/index';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { gameContent, newSim } from './aides';
 import { contentWith } from './aides-l3';
 import { NORTH, put, run } from './aides-noyau';
+
+function never(): never {
+  throw new Error('Aubrune absente');
+}
 
 /** Une partie à Aubrune, scène d'accueil passée, avec ces verrous levés. */
 function aubrune(verrous: readonly string[]): Sim {
@@ -26,7 +36,7 @@ function aubrune(verrous: readonly string[]): Sim {
 }
 
 describe('le tunnel à pied', () => {
-  it('on entre par la bouche, on sort par l’escalier, et la chaîne ferme encore le belvédère', () => {
+  it('on entre par la bouche; l’escalier reste fermé tant que son verrou n’est pas tiré', () => {
     const sim = aubrune(['v8']);
     put(sim, 0, 362.5, 53, NORTH);
     run(sim, 3, { moveY: -1 });
@@ -34,20 +44,27 @@ describe('le tunnel à pied', () => {
     // De la bouche à l'éboulis, la galerie est libre: 28 m à pied.
     run(sim, 24, { moveY: -1 });
     expect(sim.world.players[0].body.y).toBeLessThan(210 + 5);
-    put(sim, 0, 220.5, 224.5, Math.PI);
-    run(sim, 3, { moveX: -1 });
-    const { body } = sim.world.players[0];
-    expect(playerInterior(sim, 0)).toBeNull();
-    // Dans la courette, derrière l'édicule (x 356): V10 fermé, on n'ira pas plus loin.
-    run(sim, 3, { moveX: -1 });
-    expect(body.x).toBeGreaterThan(357);
+    put(sim, 0, 220.5, 224.5, 0);
+    run(sim, 3, { moveX: 1 });
+    expect(playerInterior(sim, 0)).toBe('tunnel');
   });
 
-  it('chaîne ôtée, la courette mène au belvédère', () => {
+  it('verrou tiré, l’escalier de la deuxième niche mène à la courette, puis au belvédère', () => {
     const sim = aubrune(['v8', 'v10']);
-    put(sim, 0, 358, 30.5, Math.PI);
+    put(sim, 0, 220.5, 224.5, 0);
+    run(sim, 1.5, { moveX: 1 });
+    expect(playerInterior(sim, 0)).toBeNull();
+    expect(sim.world.players[0].body.x).toBeGreaterThan(356);
     run(sim, 5, { moveX: -1 });
     expect(sim.world.players[0].body.x).toBeLessThan(354);
+    // Au retour, on redescend par l'escalier: son seuil est dans la bouche de pierre, pas au sol.
+    const sill = doorSills(gameContent().places.aubrune?.map ?? never(), DOORS.width)[
+      'passage-tunnel-escalier'
+    ];
+    expect(sill).toMatchObject({ kind: 'wall', x: 359, y: 30.5 });
+    put(sim, 0, 357.8, 30.5, 0);
+    run(sim, 2, { moveX: 1 });
+    expect(playerInterior(sim, 0)).toBe('tunnel');
   });
 });
 
@@ -65,27 +82,265 @@ describe('les nœuds souterrains', () => {
   });
 });
 
-describe('la chaîne du plan', () => {
-  const plan = lirePlan(dossierPlan('aubrune'));
-  const fautes = (edit: (p: PlanSource) => PlanSource): string => {
-    try {
-      validerPlan(edit(plan), chargerContexte('aubrune'));
-    } catch (e) {
-      return e instanceof Error ? e.message : String(e);
-    }
-    return '';
-  };
-  const tunnel = plan.interieurs.tunnel;
-  if (tunnel === undefined) throw new Error('tunnel absent du plan');
+type Interieur = PlanSource['interieurs'][string];
+type Passage = NonNullable<Interieur['passages']>[number];
+type Arete = PlanSource['chemins']['aretes'][number];
+type Noeuds = PlanSource['chemins']['noeuds'];
 
-  it('accepte le plan livré, refuse un passage vers un nœud inconnu et un nœud souterrain sans point', () => {
-    expect(fautes((p) => p)).toBe('');
-    const passages = (tunnel.passages ?? []).map((p) => ({ ...p, noeud: 'nulle-part' }));
-    expect(
-      fautes((p) => ({ ...p, interieurs: { ...p.interieurs, tunnel: { ...tunnel, passages } } })),
-    ).toContain('mène à un nœud inconnu « nulle-part »');
-    expect(
-      fautes((p) => ({ ...p, interieurs: { ...p.interieurs, tunnel: { ...tunnel, points: [] } } })),
-    ).toContain('nœud « tu1 »');
+/** Le gabarit à copier, lu comme un auteur le lirait: commentaires retirés, schémas du plan. */
+function gabarit(): { noeuds: Noeuds; aretes: readonly Arete[]; interieur: Interieur } {
+  const url = new URL('../donnees-src/_gabarits/plan/passage.jsonc', import.meta.url);
+  const lu = JSON.parse(readFileSync(url, 'utf8').replace(/^\s*\/\/.*$/gm, '')) as {
+    noeuds: unknown;
+    aretes: unknown;
+    interieur: unknown;
+  };
+  const { noeuds, aretes } = v.parse(CheminsSchema, {
+    schema: 1,
+    noeuds: lu.noeuds,
+    aretes: lu.aretes,
+    verrous: {},
+  });
+  return { noeuds, aretes, interieur: v.parse(InterieurSchema, lu.interieur) };
+}
+
+const VERROU: PlanSource['chemins']['verrous'][string] = {
+  acte: 2,
+  x: 40,
+  y: 10,
+  obstacle: 'une barrière',
+  leve: 'à l’acte 2',
+  objet: 'barrière',
+  modele: 'forest-barrier',
+  emprise: { largeur: 3, profondeur: 1 },
+  pas_encore: 'La barrière est fermée. Pas encore.',
+};
+const rect = (x0: number, x1: number): [number, number][] => [
+  [x0, 0],
+  [x1, 0],
+  [x1, 48],
+  [x0, 48],
+];
+
+/** Le plan vide du studio, avec la grotte du gabarit; `edit` retouche une copie. */
+function lieuFactice(edit: (p: PlanEdit) => void = () => undefined): PlanSource {
+  const base = structuredClone(lirePlan(dossierGabarit())) as unknown as PlanEdit;
+  const g = structuredClone(gabarit()) as unknown as {
+    noeuds: PlanEdit['chemins']['noeuds'];
+    aretes: PlanEdit['chemins']['aretes'];
+    interieur: PlanEdit['interieurs'][string];
+  };
+  Object.assign(base.chemins.noeuds, g.noeuds);
+  base.chemins.aretes.push(...g.aretes);
+  base.lieu.interieurs.push('grotte');
+  base.interieurs.grotte = g.interieur;
+  edit(base);
+  for (const id of Object.keys(base.zones.zones)) base.sols.par_zone[id] = 'herbe-rase';
+  return base as unknown as PlanSource;
+}
+
+/** Le même plan, en écriture. */
+interface PlanEdit {
+  sols: { par_zone: Record<string, string> };
+  lieu: { interieurs: string[] };
+  zones: {
+    zones: Record<string, { nom: string; acte: number; couleur: string; poly: [number, number][] }>;
+  };
+  chemins: {
+    noeuds: Record<string, { x: number; y: number; zone: string; dans?: string }>;
+    aretes: { a: string; b: string; classe: string; nom: string | null; verrou: string | null }[];
+    verrous: Record<string, typeof VERROU>;
+  };
+  interieurs: Record<
+    string,
+    { passages: { -readonly [K in keyof Passage]: Passage[K] }[]; points: { id: string }[] }
+  >;
+}
+const passage = (p: PlanEdit, i: number): PlanEdit['interieurs'][string]['passages'][number] => {
+  const found = p.interieurs.grotte?.passages[i];
+  if (found === undefined) throw new Error('passage absent du gabarit');
+  return found;
+};
+/** L'est du lieu devient une zone de l'acte 2, fermée par le verrou V au nord (y 10). */
+const deuxActes = (p: PlanEdit): void => {
+  p.zones.zones = {
+    bourg: { nom: 'Le bourg', acte: 1, couleur: '#E9D9A8', poly: rect(0, 40) },
+    est: { nom: 'L’est', acte: 2, couleur: '#A9C777', poly: rect(40, 64) },
+  };
+  for (const id of ['versant-est', 'grotte-coeur']) {
+    const n = p.chemins.noeuds[id];
+    if (n !== undefined) n.zone = 'est';
+  }
+  p.chemins.noeuds.nord = { x: 36.5, y: 10.5, zone: 'bourg' };
+  p.chemins.noeuds.barre = { x: 46.5, y: 10.5, zone: 'est' };
+  const arete = (a: string, b: string, verrou: string | null): void => {
+    p.chemins.aretes.push({ a, b, classe: 'sentier', nom: null, verrou });
+  };
+  arete('quai', 'descente', null);
+  arete('quai', 'nord', null);
+  arete('nord', 'barre', 'V');
+  arete('barre', 'versant-est', null);
+  p.chemins.verrous.V = structuredClone(VERROU);
+};
+
+/** Fautes de fond du plan, ou erreurs de la fabrication. */
+async function erreurs(plan: PlanSource): Promise<string> {
+  const ctx = chargerContexte('aubrune');
+  try {
+    validerPlan(plan, ctx);
+    return (await fabriquer(plan, ctx)).rapport.erreurs.join('\n');
+  } catch (e) {
+    if (e instanceof ErreurPlan) return e.fautes.join('\n');
+    throw e;
+  }
+}
+
+describe('la chaîne du plan: le gabarit d’une pièce sans bâtiment', () => {
+  it('se fabrique tel quel: deux portes par passage, le nœud souterrain dans la pièce', async () => {
+    const plan = lieuFactice();
+    expect(await erreurs(plan)).toBe('');
+    const { fichiers } = await fabriquer(plan, chargerContexte('aubrune'));
+    const carte = JSON.parse(fichiers.get('carte.json') ?? '{}') as {
+      doors: Record<string, { to: string }>;
+      graph: { nodes: Record<string, { y: number }> };
+    };
+    expect(carte.doors['passage-grotte-ouest']?.to).toBe('grotte-ouest');
+    expect(carte.graph.nodes['grotte-coeur']?.y).toBe(52.5);
+  });
+
+  it('KO01: une galerie vers une zone fermée est une fuite', async () => {
+    expect(await erreurs(lieuFactice(deuxActes))).toMatch(/fuite: \d+ cases de la zone est/);
+  });
+
+  it('KO02: le verrou d’un passage ferme ses deux portes; sous terre, il est refusé', async () => {
+    const ferme = lieuFactice((p) => {
+      deuxActes(p);
+      passage(p, 1).verrou = 'V';
+      const arete = p.chemins.aretes.find((a) => a.a === 'grotte-coeur');
+      if (arete !== undefined) arete.verrou = 'V';
+    });
+    expect(await erreurs(ferme)).toBe('');
+    const { fichiers } = await fabriquer(ferme, chargerContexte('aubrune'));
+    const carte = JSON.parse(fichiers.get('carte.json') ?? '{}') as {
+      doors: Record<string, unknown>;
+      locks: Record<string, { rects: unknown[] }>;
+    };
+    const piece = JSON.parse(fichiers.get('interieurs/grotte.json') ?? '{}') as {
+      doors: Record<string, unknown>;
+    };
+    const clos = {
+      opens: [{ type: 'remembered', key: 'gabarit.verrou.v', equals: true }],
+      says: VERROU.pas_encore,
+    };
+    expect(carte.doors['passage-grotte-est']).toMatchObject(clos);
+    expect(piece.doors['grotte-est']).toMatchObject(clos);
+    expect(carte.locks.v?.rects).toHaveLength(1);
+    const dessous = lieuFactice((p) => {
+      deuxActes(p);
+      p.chemins.noeuds['grotte-fond'] = { x: 42.5, y: 24.5, zone: 'est', dans: 'grotte' };
+      p.interieurs.grotte?.points.push({ ...p.interieurs.grotte.points[0], id: 'grotte-fond' });
+      p.chemins.aretes.push({
+        a: 'grotte-coeur',
+        b: 'grotte-fond',
+        classe: 'interieur',
+        nom: null,
+        verrou: 'V',
+      });
+    });
+    expect(await erreurs(dessous)).toMatch(/grotte-coeur - grotte-fond.*sous terre/);
+  });
+
+  it('KO03: un vallon qu’on ne rejoint que par la grotte n’est pas coupé du quai', async () => {
+    const vallon = lieuFactice((p) => {
+      p.zones.zones = {
+        bourg: { nom: 'Le bourg', acte: 1, couleur: '#E9D9A8', poly: rect(0, 40) },
+        vallon: { nom: 'Le vallon', acte: 1, couleur: '#A9C777', poly: rect(43, 64) },
+      };
+      const n = p.chemins.noeuds['versant-est'];
+      if (n !== undefined) n.zone = 'vallon';
+    });
+    expect(await erreurs(vallon)).toBe('');
+  });
+
+  it('KO04: une arête vers le sous-sol sans passage est refusée, et un passage sans arête aussi', async () => {
+    const sansPassage = lieuFactice((p) => {
+      p.chemins.aretes.push({
+        a: 'quai',
+        b: 'grotte-coeur',
+        classe: 'interieur',
+        nom: null,
+        verrou: null,
+      });
+    });
+    expect(await erreurs(sansPassage)).toMatch(/arête quai - grotte-coeur.*aucun passage/);
+    const sansArete = lieuFactice((p) => {
+      p.chemins.aretes = p.chemins.aretes.filter((a) => a.b !== 'versant-est');
+      p.chemins.aretes.push({
+        a: 'quai',
+        b: 'versant-est',
+        classe: 'sentier',
+        nom: null,
+        verrou: null,
+      });
+    });
+    expect(await erreurs(sansArete)).toMatch(/passage « est ».*aucune arête/);
+    const verrous = lieuFactice((p) => {
+      deuxActes(p);
+      passage(p, 1).verrou = 'V';
+    });
+    expect(await erreurs(verrous)).toMatch(/même verrou/);
+    const sousTerre = lieuFactice((p) => {
+      passage(p, 1).noeud = 'grotte-coeur';
+    });
+    expect(await erreurs(sousTerre)).toMatch(/nœud « grotte-coeur ».*sous terre/);
+  });
+
+  it('KO05: la case du dehors est libre, atteinte, et proche de son nœud', async () => {
+    const mur = lieuFactice((p) => {
+      p.zones.zones.bourg = { nom: 'Le bourg', acte: 1, couleur: '#E9D9A8', poly: rect(0, 50) };
+      passage(p, 1).dehors = { x: 52.5, y: 24.5, regard: 1 };
+    });
+    expect(await erreurs(mur)).toMatch(/passage « est ».*case pleine/);
+    const loin = lieuFactice((p) => {
+      passage(p, 1).dehors = { x: 60.5, y: 40.5, regard: 1 };
+    });
+    expect(await erreurs(loin)).toMatch(/passage « est ».*à 21,\d m de son nœud/);
+  });
+
+  it('KO06: deux passages de même nom, ou un nom trop long, sont refusés', async () => {
+    const double = lieuFactice((p) => {
+      passage(p, 1).id = 'ouest';
+    });
+    expect(await erreurs(double)).toMatch(/identifiant fabriqué en double « grotte-ouest »/);
+    const long = lieuFactice((p) => {
+      passage(p, 1).id = 'un-nom-de-passage-beaucoup-trop-long';
+    });
+    expect(await erreurs(long)).toMatch(/plus de 40 caractères/);
+  });
+});
+
+describe('la chaîne du plan: cohérence', () => {
+  const caisse = { type: 'caisse', rotation: 0 as const, pourquoi: 'caisse factice du test' };
+
+  it('KO07: un meuble plein dans la largeur d’un passage est vu, dedans comme dehors', () => {
+    const plan = lirePlan(dossierPlan('aubrune'));
+    const donnees = chargerDonneesPose();
+    const tunnel = plan.interieurs.tunnel;
+    if (tunnel === undefined) throw new Error('tunnel absent du plan');
+    const dedans = controlerInterieur(
+      { ...tunnel, meubles: [...tunnel.meubles, { ...caisse, id: 'essai', x: 1.5, y: 34.5 }] },
+      donnees,
+    );
+    expect(dedans.diagnostics.map((d) => `${d.regle}:${d.sujet}`)).toContain('portes:essai');
+    const bouche = tunnel.passages?.find((p) => p.id === 'bouche');
+    if (bouche === undefined) throw new Error('bouche absente');
+    const devant = { ...caisse, id: 'essai', x: bouche.dehors.x, y: bouche.dehors.y + 1, acte: 3 };
+    const meubles = [...plan.mobilier.meubles, devant];
+    const dehors = controlerDehors(
+      { ...plan, mobilier: { ...plan.mobilier, meubles } },
+      'T',
+      donnees,
+    );
+    expect(dehors?.diagnostics.map((d) => `${d.regle}:${d.sujet}`)).toContain('portes:essai');
   });
 });

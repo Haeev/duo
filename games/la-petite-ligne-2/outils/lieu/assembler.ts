@@ -8,7 +8,7 @@
 import * as v from 'valibot';
 import { lockPieces } from '../plan-vers-lieu.ts';
 import { dans, debut } from './geometrie.ts';
-import { ErreurPlan, idJeu, type PlanSource } from './schema.ts';
+import { ErreurPlan, ID_MAX, idJeu, nomsDuPassage, type PlanSource } from './schema.ts';
 import type { Contexte } from './source.ts';
 
 const Num = v.number();
@@ -182,8 +182,6 @@ const CODES_DE_BASE = 14;
 const NOTE_MAX = 400;
 /** Fiche de meuble des obstacles de verrou (`donnees/commun/meubles/obstacle-de-verrou.json`). */
 const VERROU_TYPE = 'obstacle-de-verrou';
-/** Longueur maximale d'un identifiant du jeu. */
-const ID_MAX = 40;
 
 /** Ce qu'un meuble du plan donne à l'objet du jeu, quel que soit son fichier. */
 interface Pose {
@@ -551,16 +549,37 @@ export function assembler(
       if (iid < vers) arete(ici, autre, 'porte');
     }
     for (const p of it.passages ?? []) {
-      const ici = `${iid}-${idJeu(p.id)}`.slice(0, ID_MAX);
-      const dehors = `passage-${ici}`.slice(0, ID_MAX);
-      const width = p.largeur === undefined ? {} : { width: p.largeur };
-      portes[dehors] = { x: p.dehors.x, y: p.dehors.y, facing: p.dehors.regard, to: ici, ...width };
-      doors[ici] = { x: p.x, y: p.y, facing: p.regard, to: dehors, ...width };
+      const { ici, dehors } = nomsDuPassage(iid, p.id);
+      const verrou = p.verrou === undefined ? undefined : plan.verrous[p.verrou];
+      const commun = {
+        ...(p.largeur === undefined ? {} : { width: p.largeur }),
+        // Fermé, il l'est des deux côtés: une galerie se prend dans les deux sens.
+        ...(p.verrou === undefined || verrou === undefined
+          ? {}
+          : {
+              opens: [
+                {
+                  type: 'remembered',
+                  key: `${src.lieu.id}.verrou.${idJeu(p.verrou)}`,
+                  equals: true,
+                },
+              ],
+              says: p.refus ?? verrou.pas_encore,
+            }),
+      };
+      portes[dehors] = {
+        x: p.dehors.x,
+        y: p.dehors.y,
+        facing: p.dehors.regard,
+        to: ici,
+        ...commun,
+      };
+      doors[ici] = { x: p.x, y: p.y, facing: p.regard, to: dehors, ...commun };
       noeuds[dehors] = { x: p.dehors.x, y: p.dehors.y };
       noeuds[ici] = { x: at.x + p.x, y: at.y + p.y };
       const lock = p.verrou === undefined ? null : idJeu(p.verrou);
-      aretes.push({ a: idJeu(p.noeud), b: dehors, kind: 'chemin', lock });
-      arete(dehors, ici, 'porte');
+      arete(idJeu(p.noeud), dehors, 'chemin');
+      aretes.push({ a: dehors, b: ici, kind: 'porte', lock });
       if (entree === null) entree = ici;
       else arete(entree, ici, 'interieur');
     }
@@ -664,7 +683,7 @@ export function assembler(
     peche,
     deplaces,
     manquants,
-    erreurs: eprouverVerrous(plan, carte),
+    erreurs: eprouverVerrous(src, plan, carte),
   };
 }
 
@@ -674,6 +693,7 @@ export function assembler(
  * liaisons (le tram) comptent des deux côtés: elles mènent d'un arrêt atteint à l'autre.
  */
 function eprouverVerrous(
+  src: PlanSource,
   plan: v.InferOutput<typeof PlanLu>,
   carte: v.InferOutput<typeof CarteBrute>,
 ): string[] {
@@ -736,6 +756,12 @@ function eprouverVerrous(
       }
     };
     marcher(caseDe('quai'));
+    // Les passages d'une même pièce se rejoignent par elle: en atteindre un mène aux autres.
+    const galeries = Object.values(src.interieurs).map((it) =>
+      (it.passages ?? [])
+        .filter((p) => p.verrou === undefined || !fermes.has(p.verrou))
+        .map((p) => Math.trunc(p.dehors.y) * W + Math.trunc(p.dehors.x)),
+    );
     // Le tram mène d'un arrêt atteint à l'autre: la grille repart de là, jusqu'à stabilité.
     for (let gagne = true; gagne;) {
       gagne = false;
@@ -746,6 +772,14 @@ function eprouverVerrous(
         if (bloque[autre] === 1) continue;
         marcher(autre);
         gagne = true;
+      }
+      for (const cases of galeries) {
+        if (!cases.some((i) => atteint[i] === 1)) continue;
+        for (const i of cases)
+          if (atteint[i] === 0 && bloque[i] === 0) {
+            marcher(i);
+            gagne = true;
+          }
       }
     }
     for (const [k, n] of Object.entries(plan.noeuds))
