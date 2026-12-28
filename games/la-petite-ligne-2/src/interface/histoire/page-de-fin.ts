@@ -13,7 +13,6 @@ import { fill } from '../textes';
 import type { ChapterEndModel } from './modele';
 import { HISTOIRE_SETTINGS } from './reglages';
 import { HISTOIRE_TEXTS } from './textes';
-import './histoire.css';
 
 const T = HISTOIRE_TEXTS.end;
 

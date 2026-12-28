@@ -17,7 +17,6 @@ import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { shownProgress, shownState } from './echo';
 import { HISTOIRE_SETTINGS } from './reglages';
 import { HISTOIRE_TEXTS } from './textes';
-import './histoire.css';
 
 const T = HISTOIRE_TEXTS.scene;
 
