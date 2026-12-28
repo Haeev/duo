@@ -342,9 +342,11 @@
   outline-offset: -0.0625rem;
 }
 .lpl-papier__champ.choisi {
-  border: 0.1875rem solid var(--crayon);
+  border-bottom-color: transparent;
   border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-  outline: none;
+  /* Un contour, pas une bordure: entourer un détail ne doit pas déplacer les lignes. */
+  outline: 0.1875rem solid var(--crayon);
+  outline-offset: -0.0625rem;
 }
 .lpl-papier__champ[data-valide]::after {
   content: attr(data-valide);

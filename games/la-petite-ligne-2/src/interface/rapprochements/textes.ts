@@ -40,7 +40,7 @@ export const ARCHIVE_TEXTS = {
   mine: {
     ready: 'Ton choix est posé. {nom} doit valider le sien.',
     stamped: 'Validé',
-    naming: 'Ton détail et celui de {nom}…',
+    naming: 'Ton détail et celui que {nom} te montre…',
     theirs: '{nom} nomme la relation. Dites-la à voix haute.',
   },
   hint: {

@@ -5,8 +5,15 @@
 import type { ArchiveField } from '../../donnees/schemas/rapprochements';
 import type { ArchiveView, PaperView } from '../../simulation/rapprochements/lecture';
 
+/** Protège le HTML, et garde d'un seul tenant une heure (« 5 h 12 ») ou un signe et son mot. */
 export function escapeHtml(text: string): string {
-  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('"', '&quot;')
+    .replace(/(\d) h (?=\d)/g, '$1\u00a0h\u00a0')
+    .replace(/« /g, '«\u00a0')
+    .replace(/ (?=[»?!])/g, '\u00a0');
 }
 
 /** Trait de plume sous une signature: le même pour une même main, d'un papier à l'autre. */

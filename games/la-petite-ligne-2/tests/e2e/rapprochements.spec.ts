@@ -251,8 +251,8 @@ test('la conclusion, et le Tableau au carnet', async ({ browser }) => {
   try {
     await expect
       .poll(() => text(guest, 'tete'), { timeout: 30_000 })
-      .toContain('attend ton détail');
-    await until(guest, 'KeyC', 'tableau', /Un train sans titre|Quatorze voyageurs/);
+      .toContain('Alix attend ta réponse: Entrée');
+    await until(guest, 'KeyC', 'tableau', /Nomenclature des trains/);
     await shot(guest, 'tableau');
     await until(guest, 'KeyC', 'tableau', /^\s*$/);
     // La fiche est le papier de droite.
@@ -261,10 +261,10 @@ test('la conclusion, et le Tableau au carnet', async ({ browser }) => {
     await expect
       .poll(
         async () => {
-          if ((await aimed(guest)).includes('seule trace')) return true;
+          if ((await aimed(guest)).includes('seul relevé')) return true;
           await guest.press('KeyS');
           await guest.page.waitForTimeout(500);
-          return (await aimed(guest)).includes('seule trace');
+          return (await aimed(guest)).includes('seul relevé');
         },
         { timeout: 60_000, intervals: [200] },
       )
@@ -272,7 +272,7 @@ test('la conclusion, et le Tableau au carnet', async ({ browser }) => {
     await guest.press('Space');
     await expect
       .poll(() => uiText(guest, '.lpl-archives__place .choisi'), { timeout: 20_000 })
-      .toContain('seule trace');
+      .toContain('seul relevé');
     await until(guest, 'Enter', 'mot', /contredit/);
     await until(guest, 'KeyS', 'carte', /Sans objet/);
     for (const side of [host, guest]) await until(side, 'Space', 'carte', /Dossier conclu/);
