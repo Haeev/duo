@@ -96,7 +96,7 @@ describe('le réveil de 5 h', () => {
     });
 
     it(`${step}: l’objectif dit qu’on peut dormir et à quelle heure sonne le réveil`, () => {
-      expect(objective(ACT_3, step)).toMatch(/ouch.*tous les deux.*5 h\./);
+      expect(objective(ACT_3, step)).toMatch(/couche.* à deux.*réveil sonnera à 5 h\./);
     });
   }
 

@@ -203,7 +203,7 @@
         },
         {
           "id": "pose-longue",
-          "objective": "À 5 h 12, à la barrière, à deux, avec Lucie et son appareil. Veillez, ou couchez-vous tous les deux: le réveil sonnera à 5 h.",
+          "objective": "À 5 h 12, à la barrière, à deux, avec Lucie et son appareil. Veillez, ou couchez-vous à deux: le réveil sonnera à 5 h.",
           "target": {
             "point": "pn-s"
           },
@@ -1252,7 +1252,7 @@
       "steps": [
         {
           "id": "veillee",
-          "objective": "À 5 h 12, au passage à niveau: l'un à la barrière, l'autre à la lanterne. Veillez, ou couchez-vous tous les deux: réveil à 5 h.",
+          "objective": "À 5 h 12, une personne à la barrière, l'autre à la lanterne, au bout du quai. Veillez, ou couchez-vous à deux: le réveil sonnera à 5 h.",
           "target": {
             "point": "pn-s"
           },
@@ -1358,7 +1358,7 @@
         },
         {
           "id": "depart",
-          "objective": "Quand vous serez prêts: sur le quai, à deux, à 5 h 12, le train s'arrête pour vous. Couchés tous les deux, vous serez réveillés à 5 h.",
+          "objective": "Quand vous voudrez: sur le quai, à deux, à 5 h 12, le train s'arrête pour vous. Si vous vous couchez à deux, le réveil sonnera à 5 h.",
           "target": {
             "point": "quai"
           },
