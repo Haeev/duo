@@ -64,8 +64,18 @@ export const StoryConditionSchema = v.variant('type', [
 ]);
 export type StoryCondition = v.InferOutput<typeof StoryConditionSchema>;
 
-export const StepConditionSchema = v.union([ConditionSchema, StoryConditionSchema]);
+const STORY_TYPES: ReadonlySet<unknown> = new Set(
+  StoryConditionSchema.options.map((o) => o.entries.type.literal),
+);
 export type StepCondition = Condition | StoryCondition;
+/** Choisi d'après `type`, et non par essais: une faute se dit alors là où elle est. */
+export const StepConditionSchema: v.GenericSchema<StepCondition> = v.lazy((input) =>
+  typeof input === 'object' &&
+  input !== null &&
+  STORY_TYPES.has((input as { readonly type?: unknown }).type)
+    ? StoryConditionSchema
+    : ConditionSchema,
+);
 
 /**
  * Écran de fin de chapitre (effet `travel_to` vers un lieu à venir): un titre et quelques lignes,
@@ -125,6 +135,11 @@ export const QuestStepSchema = v.strictObject({
       v.maxLength(4),
     ),
   ),
+  /**
+   * L'étape une fois faite, pour « Étape franchie » et la relecture; absent: `objective`. À écrire
+   * quand l'objectif donne des consignes de rechange ou change en chemin.
+   */
+  doneText: v.exactOptional(TextSchema),
   /** Où mène le repère affiché 3 secondes à la demande (réponse 68), `null`: aucun. */
   target: v.nullable(
     v.union([v.strictObject({ point: IdSchema }), v.strictObject({ villager: IdSchema })]),

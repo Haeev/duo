@@ -12,6 +12,13 @@
     {
       "type": "remembered",
       "key": "aubrune.acte2.legumes-donnes"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.acte2.oeufs-donnes"
+      }
     }
   ],
   "once": null,

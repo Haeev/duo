@@ -1,6 +1,7 @@
 // Audit du 28 décembre, C03 et C06: Colette ne se tait plus sur les autres suites pendant qu'elle
 // attend le pot-au-feu; « va dormir » veut une nuit, pas une jauge.
 import { describe, expect, it } from 'vitest';
+import { journal } from '../src/simulation/quetes/lecture';
 import { remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
 import type { Sim } from '../src/simulation/noyau/pas';
@@ -41,9 +42,17 @@ describe('Colette attend le pot-au-feu', () => {
 
   it('la marmite prête et la cuisine faite repassent devant tout', () => {
     const sim = waiting();
+    const asked = (): string | undefined =>
+      journal(sim.world, content, 0)
+        .find((q) => q.quest === ACT_3)
+        ?.steps.find((st) => st.id === 'repas')?.objective;
     talk(sim, 0, 'colette');
     talk(sim, 0, 'colette');
+    expect(asked()).toMatch(/chez Basile/);
     remember(contextOf(sim), 'aubrune.maison-du-garde.cuisine', 'restored', 'duo');
+    // La cuisine payée, l'objectif ne demande plus de la payer (BT05).
+    expect(asked()).toMatch(/^La cuisine est prête/);
+    expect(asked()).not.toMatch(/Basile/);
     giveItem(contextOf(sim), 0, 'pot-au-feu', 1);
     expect(talk(sim, 0, 'colette')[0]).toBe('colette-repas#a1');
     expect(passed(sim, ACT_3)).toContain('repas');

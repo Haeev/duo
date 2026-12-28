@@ -779,6 +779,19 @@
         {
           "id": "repas",
           "objective": "La cuisine d'abord: {devis:maison-du-garde.cuisine} chez Basile, 4 planches, 4 pierres (vous avez {caisse}). Puis un pot-au-feu à deux pour Colette.",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.maison-du-garde.cuisine",
+                  "equals": "restored"
+                }
+              ],
+              "text": "La cuisine est prête. Préparez-y un pot-au-feu à deux, et portez la marmite à Colette."
+            }
+          ],
+          "doneText": "La cuisine est refaite et le pot-au-feu est chez Colette.",
           "target": {
             "villager": "colette"
           },

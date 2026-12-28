@@ -837,8 +837,18 @@
                 }
               ],
               "text": "Pour la commande, à Firmin: il ne reste que quatre œufs. Les légumes sont cochés."
+            },
+            {
+              "when": [
+                {
+                  "type": "remembered",
+                  "key": "aubrune.acte2.oeufs-donnes"
+                }
+              ],
+              "text": "Pour la commande, à Firmin: les œufs sont cochés, il reste quatre radis. Hors saison, ou au bout de deux jours: quatre pommes d'Odette."
             }
           ],
+          "doneText": "Les œufs et les légumes de la commande sont remis à Firmin.",
           "target": {
             "villager": "firmin"
           },
@@ -849,10 +859,8 @@
               "key": "aubrune.acte2.legumes-donnes"
             },
             {
-              "type": "deliver",
-              "item": "oeuf",
-              "count": 4,
-              "villager": "firmin"
+              "type": "remembered",
+              "key": "aubrune.acte2.oeufs-donnes"
             }
           ],
           "together": false,

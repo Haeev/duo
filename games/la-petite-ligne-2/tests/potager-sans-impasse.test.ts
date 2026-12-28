@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { restoreWorld } from '../src/sauvegarde/sauvegarde';
 import { calendarOf } from '../src/simulation/monde/calendrier';
 import { createSim, type Sim } from '../src/simulation/noyau/pas';
-import { journal } from '../src/simulation/quetes/lecture';
+import { journal, stepText } from '../src/simulation/quetes/lecture';
 import { countHeld } from '../src/simulation/regles/conditions';
 import { giveItem } from '../src/simulation/sac/actions';
 import { MEMBERS } from './aides';
@@ -223,9 +223,10 @@ describe('la commande n’attend jamais une saison', () => {
   it('printemps, potager plein de vivaces: quatre pommes, deux jours plus tard, suffisent', () => {
     const sim = order(3);
     perennials(sim, 6);
-    // Firmin dit pourquoi il attend, une fois; puis il redit la commande.
+    // Firmin prend les œufs, dit une fois pourquoi les pommes attendent, puis ce qui reste.
+    expect(talk(sim, 0, 'firmin')[0]).toBe('firmin-oeufs-merci#a1');
     expect(talk(sim, 0, 'firmin')[0]).toBe('firmin-pommes-trop-tot#n1');
-    expect(talk(sim, 0, 'firmin')[0]).toBe('firmin-commande#n1');
+    expect(talk(sim, 0, 'firmin')[0]).toBe('firmin-commande-legumes#n1');
     expect(countHeld(sim.world.players[0], 'pomme')).toBe(4);
     sim.world.common.day += 2;
     talk(sim, 0, 'firmin');
@@ -251,8 +252,42 @@ describe('la commande n’attend jamais une saison', () => {
     expect(asked()).not.toMatch(/radis|pommes/);
     for (const p of [0, 1] as const)
       expect(talk(sim, p, 'firmin')[0]).toBe('firmin-commande-oeufs#n1');
+    // Qui apporte les œufs entend qu'ils sont pris, jamais qu'il en manque (BT01).
     giveItem(contextOf(sim), 1, 'oeuf', 4);
-    talk(sim, 1, 'firmin');
+    expect(talk(sim, 1, 'firmin')[0]).toBe('firmin-oeufs-merci#a1');
+    expect(countHeld(sim.world.players[1], 'oeuf')).toBe(0);
+    expect(passed(sim, ACT_2)).toContain('commande-jardin');
+    expect(stepText(sim.world, sim.content, 0, ACT_2, 'commande-jardin')).toBe(
+      'Les œufs et les légumes de la commande sont remis à Firmin.',
+    );
+  });
+
+  it('les œufs d’abord, par J2, puis les radis par J1: chaque remise est prise et dite (BU01)', () => {
+    const sim = order(3);
+    for (const slots of sim.world.players.map((p) => p.toolbar))
+      slots.forEach((s, i) => {
+        if (s?.item === 'oeuf' || s?.item === 'pomme') slots[i] = null;
+      });
+    const asked = (): string | undefined =>
+      journal(sim.world, sim.content, 0)
+        .find((q) => q.quest === ACT_2)
+        ?.steps.find((s) => s.id === 'commande-jardin')?.objective;
+    giveItem(contextOf(sim), 1, 'oeuf', 4);
+    expect(talk(sim, 1, 'firmin')[0]).toBe('firmin-oeufs-merci#a1');
+    expect(countHeld(sim.world.players[1], 'oeuf')).toBe(0);
+    expect(passed(sim, ACT_2)).not.toContain('commande-jardin');
+    expect(asked()).toMatch(/les œufs sont cochés, il reste quatre radis/);
+    for (const p of [0, 1] as const)
+      expect(talk(sim, p, 'firmin')[0]).toBe('firmin-commande-legumes#n1');
+    giveItem(contextOf(sim), 0, 'radis', 4);
+    expect(talk(sim, 0, 'firmin')).toEqual(['firmin-radis-merci#a1']);
+    expect(passed(sim, ACT_2)).toContain('commande-jardin');
+  });
+
+  it('tout ensemble: une seule conversation suffit', () => {
+    const sim = order(3);
+    giveItem(contextOf(sim), 0, 'radis', 4);
+    expect(talk(sim, 0, 'firmin')).toEqual(['firmin-radis-merci#a1', 'firmin-radis-merci#a2']);
     expect(passed(sim, ACT_2)).toContain('commande-jardin');
   });
 
