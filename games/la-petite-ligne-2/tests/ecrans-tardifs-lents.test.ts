@@ -341,7 +341,7 @@ describe('écrans à la demande: lot perdu', () => {
   it('mise des quilles rendue au centime, une fois, et dite aux deux: lot perdu chez l’hôte, puis chez l’invité', async () => {
     const quilles = contentWith((files) => {
       for (const file of plan(TEMPLATE_DIR, 'jeu-de-cafe', 'quilles-essai', 'essai-gare'))
-        files[file.path] = file.value as Record<string, unknown>;
+        files[file.path] = file.value;
       files['commun/meubles/tonneau-essai.json'] = {
         schema: 1,
         id: 'tonneau-essai',
