@@ -9,7 +9,9 @@
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
+import { suggestFocus } from '../../rendu/regard';
 import type { GameEvent } from '../../simulation/noyau/evenements';
+import { sceneView } from '../../simulation/scenes/lecture';
 import { el, setAttr, setText, toggle } from '../dom';
 import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
@@ -259,6 +261,7 @@ export function createSceneOverlay(options: SceneOverlayOptions): SceneOverlay {
   return {
     frame(world, me, now) {
       latest = { world, me, now };
+      suggestFocus(sceneView(world, content, me)?.camera ?? null);
       model = sceneCardModel(world, content, me);
       const holding = model === null && frozen !== null && now < successUntil;
       if (model === null && !holding) {
@@ -329,6 +332,7 @@ export function createSceneOverlay(options: SceneOverlayOptions): SceneOverlay {
       return visible && (model?.hasGesture ?? false);
     },
     dispose() {
+      suggestFocus(null);
       keyTarget.removeEventListener('keydown', onDown);
       keyTarget.removeEventListener('keyup', onUp);
       keyTarget.removeEventListener('blur', onBlur);
