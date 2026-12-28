@@ -43,7 +43,7 @@ export interface RingChange {
 
 type RingSettings = typeof TILE_SETTINGS.ring;
 
-/** Emprise au sol d'un bâtiment et hauteur de ses murs (m). */
+/** Emprise au sol d'un bâtiment et hauteur de son sommet (m). */
 export interface TileExtent {
   readonly height: number;
   readonly x: number;
@@ -54,6 +54,11 @@ export interface TileExtent {
 
 export class TileRing {
   private readonly held = new Set<number>();
+  /** Mètres de sol couverts à l'écran par mètre de hauteur, à la plongée affichée (`tilt`). */
+  private lean: number;
+  /** Direction de la caméra vue de dessus (vecteur unité), pour savoir de quel côté un toit penche. */
+  private towardX = 0;
+  private towardY = 0;
 
   constructor(
     private readonly map: MapSize,
@@ -65,7 +70,47 @@ export class TileRing {
      * planté devant la vue y montre son toit avant son pied: sa hauteur couchée au sol compte.
      */
     private readonly extents: ReadonlyMap<number, readonly TileExtent[]> = new Map(),
-  ) {}
+  ) {
+    this.lean = settings.lean;
+  }
+
+  /** Plongée et cap de la caméra: `toCamera`, direction vers elle (y vers le haut). */
+  tilt(toCamera: { readonly x: number; readonly y: number; readonly z: number }): void {
+    const flat = Math.hypot(toCamera.x, toCamera.z);
+    this.lean = flat / Math.max(0.05, toCamera.y);
+    this.towardX = flat < 1e-6 ? 0 : toCamera.x / flat;
+    this.towardY = flat < 1e-6 ? 0 : toCamera.z / flat;
+  }
+
+  /**
+   * La tuile montre-t-elle quelque chose dans le disque de la vue ? Un toit se dessine plus haut
+   * que son pied, donc à l'opposé de la caméra: seuls les immeubles plantés entre elle et la vue
+   * y entrent par leur hauteur. `distance`, elle, compte la hauteur de tous les côtés: la caméra
+   * tourne, et ce qui est demandé d'avance doit déjà être là.
+   */
+  sees(tile: number, x: number, y: number, radius: number): boolean {
+    if (tileDistance(this.map, tile, x, y) <= radius) return true;
+    return (this.extents.get(tile) ?? []).some((r) => {
+      const gap = (s: number): number => {
+        const px = x + this.towardX * s;
+        const py = y + this.towardY * s;
+        return Math.hypot(
+          Math.max(r.x - px, 0, px - r.x - r.w),
+          Math.max(r.y - py, 0, py - r.y - r.h),
+        );
+      };
+      // Le point le plus proche de l'emprise sur le segment que couvre la hauteur (une seule pente
+      // de part et d'autre): on resserre l'intervalle par tiers.
+      let from = 0;
+      let to = r.height * this.lean;
+      for (let k = 0; k < 16; k++) {
+        const third = (to - from) / 3;
+        if (gap(from + third) <= gap(to - third)) to -= third;
+        else from += third;
+      }
+      return Math.min(gap(0), gap((from + to) / 2)) <= radius;
+    });
+  }
 
   /** Distance (m) du point (x, y) à la tuile et à ce qui est rangé dedans, 0 dedans. */
   distance(tile: number, x: number, y: number): number {
@@ -73,7 +118,7 @@ export class TileRing {
     for (const r of this.extents.get(tile) ?? []) {
       const dx = Math.max(r.x - x, 0, x - r.x - r.w);
       const dy = Math.max(r.y - y, 0, y - r.y - r.h);
-      const lean = r.height * this.settings.lean;
+      const lean = r.height * this.lean;
       gap = Math.min(gap, Math.max(0, Math.hypot(dx, dy) - lean));
     }
     return gap;

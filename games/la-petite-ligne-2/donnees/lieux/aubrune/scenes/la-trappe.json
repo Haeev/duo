@@ -23,29 +23,43 @@
       "parts": [
         {
           "role": "a",
-          "hint": "Glisse le pied-de-biche sous la lame, côté fenêtre.",
+          "hint": "Dans la chambre, sous la fenêtre, glisse le pied-de-biche sous la lame: appuie et tiens.",
           "done": [
             {
               "type": "reach",
-              "point": "hd",
+              "point": "maison-trappe",
               "who": "one",
-              "radius": 4
+              "radius": 2.5
             }
-          ]
+          ],
+          "gesture": {
+            "type": "hold",
+            "seconds": 2
+          }
         },
         {
           "role": "b",
-          "hint": "Éclaire le vieux plancher de la chambre.",
+          "hint": "Dans la chambre, sous la fenêtre, lève la lampe au-dessus du plancher: appuie et tiens.",
           "done": [
             {
               "type": "reach",
-              "point": "hd",
+              "point": "maison-trappe",
               "who": "one",
-              "radius": 4
+              "radius": 2.5
             }
-          ]
+          ],
+          "gesture": {
+            "type": "hold",
+            "seconds": 2
+          }
         }
-      ]
+      ],
+      "together": 0.5
+    },
+    {
+      "do": "walk",
+      "who": "basile",
+      "to": "maison-trappe"
     },
     {
       "do": "say",

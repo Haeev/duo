@@ -82,6 +82,8 @@ interface Batch {
 interface Square {
   mesh: Mesh | null;
   stale: boolean;
+  /** Ses meubles, par identifiant (un meuble fixe ne change jamais de carré). */
+  readonly ids: string[];
 }
 
 /** Même volume décrit (données simples: la comparaison se fait sur leur texte). */
@@ -120,8 +122,10 @@ class VolumeView implements Aimable {
   private glow = 0;
   /** Son exemplaire parmi les meubles réunis de son carré (`meubles-fusionnes.ts`), s'il y est. */
   private range: FusedRange | null = null;
-  /** Une couche tient son objet (barrière, ardoise, geste): il reste à part. */
+  /** Une couche tient son objet (barrière, ardoise): il reste à part. */
   private held = false;
+  /** Un geste s'en sert à cette image: il reste à part tant qu'il est redemandé (`lend`). */
+  private lent = false;
   private inSpace = true;
   private apart = true;
 
@@ -163,13 +167,23 @@ class VolumeView implements Aimable {
     this.settle();
   }
 
+  lend(lent: boolean): void {
+    this.lent = lent;
+    this.settle();
+  }
+
+  /** A-t-il une place dans le maillage de son carré ? */
+  get joined(): boolean {
+    return this.range !== null;
+  }
+
   /** Visé ou en fondu: il a ses propres matériaux le temps que cela dure. */
   get busy(): boolean {
     return this.opacity < 1 || this.glow > 0;
   }
 
   get isHeld(): boolean {
-    return this.held;
+    return this.held || this.lent;
   }
 
   /** Entre dans un maillage réuni (`null`: en sort, son objet le montre de nouveau). */
@@ -181,7 +195,7 @@ class VolumeView implements Aimable {
 
   /** Montré par son objet, ou par son exemplaire: jamais les deux, jamais aucun. */
   private settle(): void {
-    const apart = this.range === null || this.held || this.busy;
+    const apart = this.range === null || this.isHeld || this.busy;
     if (apart !== this.apart && this.range !== null) showFused(this.range, !apart);
     this.apart = apart;
     this.object.visible = this.inSpace && apart;
@@ -212,6 +226,10 @@ export class PlaceScene {
     readonly outdoor: (volume: SceneVolume) => boolean;
   } | null = null;
   private readonly squares = new Map<string, Square>();
+  /** Meubles prêtés à un geste (`lend`): vrai s'ils ont été redemandés depuis le dernier `regroup`. */
+  private readonly lent = new Map<string, boolean>();
+  /** Meubles laissés hors de leur carré refait, visés ou prêtés: ils y rentrent une fois libres. */
+  private readonly waiting = new Set<string>();
   /** Le dehors est l'espace affiché (les carrés réunis se montrent). */
   private outside = true;
   /** Verre des lampes posées (modèles à lumière déclarée), par identifiant de volume. */
@@ -330,32 +348,63 @@ export class PlaceScene {
    */
   groupFixed(eye: Eye, outdoor: (volume: SceneVolume) => boolean): void {
     this.grouping = { eye, outdoor };
-    for (const view of this.fixed.values()) this.staleSquare(view.volume);
+    for (const [id, { volume }] of this.fixed) {
+      if (!outdoor(volume)) continue;
+      const key = squareOf(volume.x, volume.y);
+      const square = this.squares.get(key);
+      if (square === undefined) this.squares.set(key, { mesh: null, stale: true, ids: [id] });
+      else square.ids.push(id);
+    }
   }
 
-  /** Le carré de ce meuble est à refaire (il vient de naître ou de changer d'état). */
+  /** Le carré de ce meuble est à refaire (il a changé d'état, ou redevient libre). */
   private staleSquare(volume: SceneVolume): void {
     if (this.grouping?.outdoor(volume) !== true) return;
-    const key = squareOf(volume.x, volume.y);
-    const square = this.squares.get(key);
-    if (square === undefined) this.squares.set(key, { mesh: null, stale: true });
-    else square.stale = true;
+    const square = this.squares.get(squareOf(volume.x, volume.y));
+    if (square !== undefined) square.stale = true;
+  }
+
+  /** Les gestes finis rendent leur meuble; un meuble libre sans place fait refaire son carré. */
+  private takeBack(): void {
+    for (const [id, asked] of this.lent) {
+      if (asked) this.lent.set(id, false);
+      else {
+        this.lent.delete(id);
+        (this.fixed.get(id) ?? this.dynamic.get(id))?.lend(false);
+      }
+    }
+    for (const id of this.waiting) {
+      const view = this.fixed.get(id);
+      if (view !== undefined && (view.busy || view.isHeld)) continue;
+      // Rentrer refait tout le carré: on attend que plus aucun voisin ne soit visé, effacé ou prêté.
+      // Sinon la visée qui passe d'un meuble à l'autre le referait à chaque fois.
+      if (view !== undefined && !view.joined && this.stirring(view.volume)) continue;
+      this.waiting.delete(id);
+      if (view !== undefined && !view.joined) this.staleSquare(view.volume);
+    }
+  }
+
+  /** Un meuble de son carré sert-il en ce moment ? Une prise permanente (barrière) ne compte pas. */
+  private stirring(volume: SceneVolume): boolean {
+    const square = this.squares.get(squareOf(volume.x, volume.y));
+    return (
+      square?.ids.some((id) => this.lent.has(id) || this.fixed.get(id)?.busy === true) === true
+    );
   }
 
   /**
    * Refait un carré à refaire, s'il y en a: une image en porte un seul, rien ne se fige. D'ici
-   * là, chaque meuble se dessine à part, à la même place: l'image est la même. Un carré dont un
-   * meuble est visé ou à demi effacé attend son retour au repos. Vrai si un carré a été refait.
+   * là, chaque meuble se dessine à part, à la même place: l'image est la même. Un meuble visé, à
+   * demi effacé ou prêté à un geste reste à part et n'empêche pas les autres d'être réunis; il
+   * fait refaire son carré quand plus rien n'y bouge. Vrai si un carré a été refait.
    */
   regroup(): boolean {
     const { grouping, inked } = this;
     if (grouping === null || inked === null) return false;
+    this.takeBack();
     for (const [key, square] of this.squares) {
       if (!square.stale) continue;
-      const views = [...this.fixed.values()].filter(
-        ({ volume }) => squareOf(volume.x, volume.y) === key && grouping.outdoor(volume),
-      );
-      if (views.some((view) => view.busy)) continue;
+      const views = square.ids.flatMap((id) => this.fixed.get(id) ?? []);
       this.fillSquare(key, square, views, inked, grouping.eye);
       return true;
     }
@@ -379,7 +428,11 @@ export class PlaceScene {
     const joined: VolumeView[] = [];
     const shapes: Shape[] = [];
     for (const view of views) {
-      if (view.empty || view.isHeld || view.volume.shape === 'door') continue;
+      if (view.empty || view.volume.shape === 'door') continue;
+      if (view.busy || view.isHeld) {
+        this.waiting.add(view.volume.id);
+        continue;
+      }
       const shape = fusableShape(view.object, material);
       if (shape === null) continue;
       joined.push(view);
@@ -588,6 +641,18 @@ export class PlaceScene {
     const view = this.fixed.get(id) ?? this.dynamic.get(id);
     view?.hold();
     return view?.object ?? null;
+  }
+
+  /**
+   * Comme `objectOf`, le temps d'un geste: redemandé à chaque image, il retourne dans son carré
+   * dès qu'on ne le demande plus (`regroup`).
+   */
+  lend(id: string): Object3D | null {
+    const view = this.fixed.get(id) ?? this.dynamic.get(id);
+    if (view === undefined) return null;
+    this.lent.set(id, true);
+    view.lend(true);
+    return view.object;
   }
 
   /** L'objet de la scène qui porte cet identifiant, s'il peut être visé. */

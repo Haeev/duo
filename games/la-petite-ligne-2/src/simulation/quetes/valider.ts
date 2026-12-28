@@ -594,6 +594,16 @@ function checkScene(env: Env, scene: SceneDef): void {
             continue;
           }
           if (part.role === 'any') problems.push(`${where}: un geste se confie à un rôle (a ou b)`);
+          if (gesture.type === 'choose') {
+            if (beat.together !== undefined)
+              problems.push(`${where}: un choix se fait sans \`together\``);
+            if (gesture.answer >= gesture.options.length)
+              problems.push(`${where}: \`answer\` ne désigne aucune option`);
+            gesture.options.forEach((option, rank) => {
+              if (rank !== gesture.answer && option.says === undefined)
+                problems.push(`${where}: l'option « ${option.label} » ne raconte rien (\`says\`)`);
+            });
+          }
           if (gesture.type === 'stand' && !(gesture.point in place.map.points))
             problems.push(`${where}: point inconnu « ${gesture.point} »`);
         }
@@ -603,6 +613,18 @@ function checkScene(env: Env, scene: SceneDef): void {
       case 'effects':
         checkEffects(env, beat.effects, where);
         return;
+      case 'train': {
+        const calls = beat.move === 'arrive';
+        if (calls !== (beat.event !== undefined) || (!calls && beat.while !== undefined))
+          problems.push(
+            `${where}: \`event\` (et \`while\`) vont avec \`arrive\`, et avec lui seul`,
+          );
+        if (beat.event === undefined) return;
+        const known = env.content.time.events[place.def.id]?.find((e) => e.id === beat.event);
+        if (known?.train === undefined)
+          problems.push(`${where}: l'événement « ${beat.event} » n'amène aucun train`);
+        return;
+      }
       case 'fade':
       case 'wait':
         return;

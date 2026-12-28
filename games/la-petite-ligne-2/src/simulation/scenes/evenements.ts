@@ -15,15 +15,24 @@ export const SCENE_EVENTS = [
   /**
    * Geste d'une partie d'attente (`part`: son indice) par le joueur de son rôle: `start` (touche
    * enfoncée, joueur arrivé au point), `stop` (lâché, parti), `expired` (appui trop tôt pour un
-   * geste ensemble), `done` (réussi), `lost` (geste ensemble défait avant l'autre).
+   * geste ensemble), `done` (réussi), `lost` (geste ensemble défait avant l'autre),
+   * `wrong` (mauvaise option d'un choix).
    */
   v.strictObject({
     type: v.literal('scene_gesture'),
     scene: IdSchema,
     part: v.pipe(IntSchema, v.minValue(0), v.maxValue(1)),
     player: PlayerIndexSchema,
-    state: v.picklist(['start', 'stop', 'expired', 'done', 'lost']),
+    state: v.picklist(['start', 'stop', 'expired', 'done', 'lost', 'wrong']),
   }),
-  /** `completed`: jouée jusqu'au bout (sinon abandonnée, elle reviendra). */
-  v.strictObject({ type: v.literal('scene_ended'), scene: IdSchema, completed: v.boolean() }),
+  /**
+   * `completed`: jouée jusqu'au bout (sinon abandonnée, elle reviendra). `missed`: abandonnée parce
+   * que son heure est passée sans personne; les deux joueurs le lisent.
+   */
+  v.strictObject({
+    type: v.literal('scene_ended'),
+    scene: IdSchema,
+    completed: v.boolean(),
+    missed: v.exactOptional(v.literal(true)),
+  }),
 ] as const;
