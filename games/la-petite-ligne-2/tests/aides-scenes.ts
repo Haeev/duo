@@ -1,0 +1,205 @@
+/**
+ * Aides des tests des scènes d'Aubrune (lot A de l'audit du 28 décembre 2026): une partie neuve
+ * posée à Aubrune, l'histoire écartée, et des joueurs qui jouent une scène comme de vraies mains
+ * (aller au point, tenir, appuyer ensemble, lire).
+ */
+import type { Content } from '../src/donnees/charger';
+import type { PlayerIndex } from '../src/donnees/schemas/communs';
+import type { SceneRun } from '../src/donnees/schemas/scene';
+import { DATA_SCHEMA } from '../src/etat/monde';
+import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
+import { SIM_DT } from '../src/simulation/noyau/constantes';
+import { idleInput } from '../src/simulation/noyau/entrees';
+import { createSim, step, type Sim } from '../src/simulation/noyau/pas';
+import { remember } from '../src/simulation/regles/memoire';
+import { MEMBERS, newSim } from './aides';
+import { contentWith, contextOf, wait } from './aides-l3';
+
+type Json = Record<string, unknown>;
+
+export const AUBRUNE = 'aubrune';
+export const PLAYERS = [0, 1] as const;
+
+export function aubruneContent(edit?: (files: Record<string, Json>) => void): Content {
+  return contentWith((files) => {
+    const settings = files['commun/reglages.json'] as { start: Json };
+    settings.start = { ...settings.start, place: AUBRUNE, minute: 600 };
+    edit?.(files);
+  });
+}
+
+/**
+ * Aubrune sans histoire en cours: toutes les suites tenues pour finies, tous les habitants arrivés.
+ * Une scène ne part alors que si le test l'ouvre (`open`). `extra`: d'autres faits d'Aubrune; `without`: ceux à taire.
+ */
+export function quietAubrune(
+  content: Content,
+  minutes = 600,
+  day = 2,
+  extra: readonly string[] = [],
+  without: readonly string[] = [],
+): Sim {
+  const sim = newSim(content);
+  wait(sim, 0.1);
+  for (const line of Object.values(content.places[AUBRUNE]?.quests ?? {})) {
+    const last = line.chapters[line.chapters.length - 1];
+    sim.world.progress.quests[line.id] = {
+      chapter: last?.id ?? '',
+      step: last?.steps[last.steps.length - 1]?.id ?? '',
+      done: true,
+      passed: line.chapters.flatMap((c) => c.steps.map((s) => s.id)),
+    };
+  }
+  const story = sim.world.common.story;
+  if (story !== undefined) {
+    story.scene = null;
+    story.queue = [];
+  }
+  const facts = ['acte1.fini', 'acte2.train', 'acte2.fini', 'acte3.train2', 'halte.pendule'];
+  facts.push(...extra);
+  for (let n = 1; n <= 11; n++) facts.push(`verrou.v${String(n)}`);
+  for (const key of [...facts, 'verrou.v2b'].filter((k) => !without.includes(k)))
+    remember(contextOf(sim), `aubrune.${key}`, true, 'duo');
+  rest(sim);
+  sim.world.common.day = day;
+  sim.world.minutes = minutes;
+  wait(sim, 0.5);
+  return sim;
+}
+
+export function rest(sim: Sim): void {
+  for (const p of PLAYERS)
+    Object.assign(sim.world.players[p].needs, { hunger: 100, sleep: 100, hygiene: 100 });
+}
+
+export function pointOf(sim: Sim, name: string): { x: number; y: number } {
+  const at = sim.content.places[AUBRUNE]?.map.points[name];
+  if (at === undefined) throw new Error(`point ${name}`);
+  return at;
+}
+
+export function moveTo(sim: Sim, player: PlayerIndex, name: string): void {
+  const at = pointOf(sim, name);
+  sim.world.players[player].body.x = at.x + (player === 0 ? -0.4 : 0.4);
+  sim.world.players[player].body.y = at.y;
+}
+
+export function both(sim: Sim, name: string): void {
+  for (const p of PLAYERS) moveTo(sim, p, name);
+}
+
+export function open(sim: Sim, key: string): void {
+  remember(contextOf(sim), key, 'ouvert', 'duo');
+}
+
+export function sceneNow(sim: Sim): SceneRun | null {
+  return sim.world.common.story?.scene ?? null;
+}
+
+export function seen(sim: Sim, scene: string): boolean {
+  return sim.world.progress.memory[`scenes.${AUBRUNE}.${scene}`] !== undefined;
+}
+
+/** Un pas avec la touche d'action tenue par ces joueurs, et ces répliques lues. */
+export function stepHeld(sim: Sim, held: readonly PlayerIndex[], read = false): void {
+  const input = (p: PlayerIndex) => ({ ...idleInput(sim.world.tick), act: held.includes(p) });
+  step(
+    sim,
+    [input(0), input(1)],
+    read ? PLAYERS.map((player) => ({ player, intent: { type: 'scene_next' as const } })) : [],
+  );
+}
+
+export function roleOf(run: SceneRun, role: 'a' | 'b' | 'any'): PlayerIndex {
+  return role === 'b' ? (run.roleA === 0 ? 1 : 0) : run.roleA;
+}
+
+/**
+ * Joue la scène en cours jusqu'au bout, `lineSeconds` par réplique. `visit` est appelé à l'entrée
+ * de chaque temps. Rend `true` si elle a été vue jusqu'à sa fin.
+ */
+export function playThrough(
+  sim: Sim,
+  id: string,
+  options: {
+    readonly lineSeconds?: number;
+    readonly visit?: (run: SceneRun) => void;
+    /** S'arrête à l'entrée de ce temps. */
+    readonly until?: number;
+  } = {},
+): boolean {
+  const def = sim.content.places[AUBRUNE]?.scenes[id];
+  let beat = -1;
+  let inBeat = 0;
+  for (let i = 0; i < 600 / SIM_DT; i++) {
+    const run = sceneNow(sim);
+    if (run?.id !== id) return seen(sim, id);
+    if (run.beat !== beat) {
+      beat = run.beat;
+      inBeat = 0;
+      options.visit?.(run);
+      if (options.until !== undefined && beat >= options.until) return false;
+    }
+    const now = def?.beats[run.beat];
+    const held: PlayerIndex[] = [];
+    if (now?.do === 'await') {
+      const longest = Math.max(
+        0,
+        ...now.parts.map((p) => (p.gesture?.type === 'hold' ? p.gesture.seconds : 0)),
+      );
+      now.parts.forEach((part) => {
+        const who = roleOf(run, part.role);
+        if (inBeat === 0)
+          for (const c of part.done) if (c.type === 'reach') moveTo(sim, who, c.point);
+        const at = (inBeat * SIM_DT) % (longest + 1.5);
+        if (part.gesture?.type === 'hold' && at > 0.2) held.push(who);
+        if (part.gesture?.type === 'press' && at > longest + 0.4 && at < longest + 0.7)
+          held.push(who);
+      });
+    }
+    inBeat += 1;
+    stepHeld(sim, held, inBeat * SIM_DT > (options.lineSeconds ?? 0.3));
+  }
+  throw new Error(`la scène ${id} ne finit pas (temps ${String(beat)})`);
+}
+
+/** Ferme et rouvre la partie: la sauvegarde passe par son fichier, comme chez les joueurs. */
+export function reopen(sim: Sim): Sim {
+  const saved = JSON.parse(JSON.stringify(snapshotOf(sim.world))) as { data: unknown };
+  const result = restoreWorld(sim.content, { dataSchema: DATA_SCHEMA, data: saved.data }, MEMBERS);
+  if (!result.ok) throw new Error(result.reason);
+  return createSim(sim.content, result.world);
+}
+
+/** Au-delà (m), on ne voit plus celui qui parle dans le cadre de la caméra du jeu. */
+export const IN_SIGHT = 12;
+
+/** Distance (m) d'un habitant au joueur le plus proche. */
+export function gapTo(sim: Sim, villager: string): number {
+  const body = sim.world.places[AUBRUNE]?.villagers[villager]?.body;
+  if (body === undefined) throw new Error(villager);
+  return Math.min(
+    ...sim.world.players.map((p) => Math.hypot(p.body.x - body.x, p.body.y - body.y)),
+  );
+}
+
+/** Joue la scène et relève la distance de chaque habitant qui parle, au début et à la fin de sa réplique. */
+export function speakersOf(sim: Sim, id: string, lineSeconds = 4): string[] {
+  const def = sim.content.places[AUBRUNE]?.scenes[id];
+  const far: string[] = [];
+  const check = (beat: number, when: string): void => {
+    const line = def?.beats[beat];
+    if (line?.do !== 'say' || ['narrator', 'a', 'b'].includes(line.who)) return;
+    const gap = gapTo(sim, line.who);
+    if (gap > IN_SIGHT)
+      far.push(`temps ${String(beat)}, ${line.who} à ${gap.toFixed(1)} m (${when})`);
+  };
+  let last = -1;
+  const visit = (run: SceneRun): void => {
+    if (last >= 0) check(last, 'fin');
+    check(run.beat, 'début');
+    last = run.beat;
+  };
+  if (!playThrough(sim, id, { lineSeconds, visit })) far.push(`${id}: pas vue jusqu'au bout`);
+  return far;
+}

@@ -178,6 +178,11 @@ export const StoryStateSchema = v.strictObject({
   tracked: v.tuple([v.nullable(IdSchema), v.nullable(IdSchema)]),
   scene: v.nullable(SceneRunSchema),
   queue: v.pipe(v.array(IdSchema), v.maxLength(4)),
+  /**
+   * Scènes arrêtées sur une attente qui ont cédé la place à une autre, avec leur temps en cours
+   * (`simulation/scenes/attente.ts`); absent: aucune, et dans toute sauvegarde d'avant la 0.25.
+   */
+  paused: v.exactOptional(v.pipe(v.array(SceneRunSchema), v.maxLength(8))),
   /** Départ demandé par l'effet `travel_to`, pris quand la scène en cours est finie. */
   departure: v.exactOptional(
     v.strictObject({

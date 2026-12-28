@@ -8,7 +8,7 @@ import type { BeatDef, Focus, GestureDef, GestureRun, Role } from '../../donnees
 import { SIM_DT } from '../noyau/constantes';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { agreeFor } from '../dialogues/accords';
-import { audienceOf, playerOfRole } from './lecteur';
+import { audienceOf, playerOfRole } from './roles';
 
 export type SceneBeatView =
   | {
