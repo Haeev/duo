@@ -8,6 +8,7 @@ Vrai rendu du jeu par l'Atelier, 28 m de large, 12 h 15 et 22 h. À gauche le so
 | `sud-*`, `sud-aiguilleurs-jour` | rues de la Lampisterie (121; 443) et des Aiguilleurs (48; 443) | palissade droite; les îlots coupés à y 448 continuent jusqu'à la rue des Lampistes, avec leurs vitrines, leurs réverbères, une voiture |
 | `sud-boulevard-jour` | boulevard (198; 443) | la même palissade, et une grille en travers des rails de la Ceinture: une palissade ne barre pas une ligne qui roule |
 | `nord-siege-*` | cour du siège (46,5; 288) | le faisceau des voies continue, plus de bois |
+| `rame-6h32-et-6h36` | au nord du siège (58; 288) | la rame de 6 h 31 roule sur ses rails jusqu'au bout visible (SR04); à 6 h 36 elle est passée |
 
 Pourquoi ces bâtiments: ce sont ceux du plan de la ville, pas un décor inventé; le quartier bâti les reprendra et la zone reculera. Hors de la Gare, aucune case ne se marche (0, contre 58 avant).
 
