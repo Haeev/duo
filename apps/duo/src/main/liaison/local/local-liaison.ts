@@ -119,6 +119,8 @@ export class LocalLiaison implements Liaison {
   private lastPeerInstance: string | null = null;
   private own: HostSession = EMPTY_SESSION;
   private peerSession: HostSession | null = null;
+  /** Une demande de rejoindre part une fois: perdue avec sa connexion, elle se refait. */
+  private joining = false;
   private linkDown = false;
   private stopped = false;
   private lostSince: number | null = null;
@@ -209,8 +211,8 @@ export class LocalLiaison implements Liaison {
     this.applyOwn({ type: 'close' });
   }
 
-  selectSave(choice: SalonGame['saveChoice'], save: SalonGame['save']): void {
-    this.applyOwn({ type: 'select-save', saveChoice: choice, save });
+  selectSave(choice: SalonGame['saveChoice'], save: SalonGame['save'], picked = false): void {
+    this.applyOwn({ type: 'select-save', saveChoice: choice, save, picked });
   }
 
   joinSalon(): void {
@@ -218,10 +220,12 @@ export class LocalLiaison implements Liaison {
     if (salon === undefined || salon === null || salon.guestJoined || this.link === null) return;
     // Deux salons ouverts: rejoindre celui de l'autre ferme le sien (UX 2.3).
     if (this.own.salon !== null) this.applyOwn({ type: 'close' });
+    this.joining = true;
     this.sendIntent({ type: 'join' });
   }
 
   leaveSalon(): void {
+    this.joining = false;
     if (this.joinedPeer()) this.sendIntent({ type: 'leave' });
   }
 
@@ -469,6 +473,7 @@ export class LocalLiaison implements Liaison {
         return;
       case 'session':
         this.peerSession = fromWire(message.session, Date.now());
+        if (this.peerSession.salon?.guestJoined !== false) this.joining = false;
         this.emitSessions();
         return;
       case 'intent':
@@ -560,6 +565,8 @@ export class LocalLiaison implements Liaison {
       this.emit({ type: 'link', up: true });
     }
     this.link?.send({ t: 'session', session: toWire(this.own, Date.now()) });
+    // Deux connexions croisées: la demande est peut-être partie sur celle que l'autre a fermée.
+    if (this.joining) this.sendIntent({ type: 'join' });
     this.emitSessions();
     this.emit({ type: 'connected' });
   }

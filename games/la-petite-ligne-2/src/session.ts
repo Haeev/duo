@@ -135,8 +135,11 @@ export function createSession(options: SessionOptions): Session {
     if (rejection.count === 1) duo.log.warn('réseau: message refusé par son schéma', rejection);
     raise({ kind: 'rejected', text: COMPAT_TEXTS.rejected.replaceAll('{nom}', peerName) });
   });
-  const saveNotice = createSaveNotice(net, (kind) => {
-    raise({ kind: 'save', text: SAVE_TEXTS[kind] });
+  const saveNotice = createSaveNotice(net, (message) => {
+    raise({
+      kind: 'save',
+      text: message.kind === 'resumed' ? message.text : SAVE_TEXTS[message.kind],
+    });
   });
   const compat = createCompatCheck(
     duo.net,
@@ -265,6 +268,8 @@ export function createSession(options: SessionOptions): Session {
     compat.resend();
     host?.resume();
     if (refusal === 'unsaved') saveNotice.announce('unsaved');
+    // Personnage à recréer: l'invité, souvent le premier concerné, le lit aussi.
+    else if (host !== null && notice?.kind === 'info') saveNotice.tellGuest(notice.message);
   });
   const offResume = duo.on('resume', () => {
     paused = false;

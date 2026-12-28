@@ -33,9 +33,9 @@ import { TIMINGS, type Timings } from './config/delais';
 import { HistorySync } from './data/history-sync';
 import { resultOf, type HistoryEntry, type LocalHistory } from './data/local-history';
 import type { LocalSaves, SaveStatus as SlotStatus } from './data/local-saves';
-import { writeFailureOf } from './data/safe-write';
+import { within, writeFailureOf } from './data/safe-write';
 import type { SaveBackup, SaveHead } from './data/save-head';
-import { SaveSync } from './data/save-sync';
+import { SaveSync, type HostTrouble } from './data/save-sync';
 import { SCORE_RULES, scoreOf, type ScoreRules } from './data/score';
 import { publicSettings, type MachineStore, type SettingsFile } from './data/store';
 import type { GameEntry } from './games/catalog';
@@ -90,6 +90,8 @@ const HISTORY_FULL = 500;
 const SHARES_SAVES_SINCE = '0.4.1';
 /** Une séance et sa sauvegarde de sortie s'écrivent à la suite. */
 const SAME_SESSION_MS = 5 * 60_000;
+/** Écart d'horloge au-delà duquel la date d'une soirée ne départage plus deux parties. */
+const CLOCK_DOUBT_MS = 6 * 3_600_000;
 /** Bandeau d'un échec de sauvegarde par-dessus le jeu. */
 const SAVE_BAND_MS = 10_000;
 
@@ -178,6 +180,9 @@ interface RunningMatch {
   answered: boolean;
   /** Départ sans la partie de l'autre, en connaissance de cause: cette soirée l'emportera. */
   over: Date | null;
+  overUnsure: boolean;
+  /** Courante que personne n'a pu lire ici: la partie jouée n'en est pas la suite. */
+  unreadSha: string | null;
   /** Les deux machines s'étaient comparées avant le départ. */
   compared: boolean;
   /** Partie que le salon montrait au départ, et si l'hôte avait choisi de laisser celle d'en face. */
@@ -217,7 +222,9 @@ export class Platform {
    * Divergences dont la partie écartée n'est pas arrivée ici. Les autres se lisent dans la tête:
    * elles se disent encore après une relance de Duo.
    */
-  private readonly conflicts = new Map<string, { readonly kept: string; readonly other: string }>();
+  private readonly conflicts = new Map<string, ConflictSides>();
+  /** Invité: ce que l'hôte a dit de ses dernières sauvegardes de sortie. */
+  private readonly hostExits = new Map<string, { ok: boolean; trouble: HostTrouble }>();
   /** Jeux dont la dernière partie mise de côté n'est que sur l'autre ordinateur. */
   private readonly asideAbsent = new Set<string>();
   /** Dernière tête écrite ici, à remettre à l'autre machine avant de fermer Duo. */
@@ -311,7 +318,7 @@ export class Platform {
       },
       onConflict: (gameId, kept, other, here) => {
         if (here) this.conflicts.delete(gameId);
-        else this.conflicts.set(gameId, { kept: kept.label, other: other.label });
+        else this.conflicts.set(gameId, sidesOf(kept, other));
       },
       onWithout: (gameId, on) => {
         // L'hôte a changé d'avis sur la partie à jouer: l'invité relit avant de redire oui.
@@ -335,7 +342,16 @@ export class Platform {
         this.publish();
       },
       journal: deps.journal,
+      onHostTrouble: (match, trouble) => {
+        this.hearHostTrouble(match, trouble);
+      },
+      onExit: (match, ok, trouble) => {
+        this.hostExits.set(match, { ok, trouble });
+        for (const key of [...this.hostExits.keys()].slice(0, -8)) this.hostExits.delete(key);
+        this.tellHostExit(match);
+      },
       compareTimeoutMs: this.timings.compareMs,
+      stallMs: this.timings.stallMs,
     });
     this.historySync = new HistorySync({
       history: deps.history,
@@ -399,10 +415,10 @@ export class Platform {
       this.deps.liaison.sendGame({ channel, mode, data });
     },
     saveWrite: (request) => {
-      const write = this.onSaveWrite(request);
+      const write = this.storeSave(request);
       this.saveWrites.add(write);
       void write.finally(() => this.saveWrites.delete(write));
-      return write;
+      return this.onSaveWrite(request, write);
     },
     saveFailed: (moment, status) => {
       const running = this.running ?? this.stopping;
@@ -758,7 +774,7 @@ export class Platform {
         const gameId = this.sessions.own.salon?.game.id;
         const save = gameId === undefined ? null : this.saveSummary(gameId);
         const choice = (arg as IntentArgs['salon:save-choice']).choice;
-        liaison.selectSave(save === null ? 'new' : choice, save);
+        liaison.selectSave(save === null ? 'new' : choice, save, true);
         return { ok: true };
       }
       case 'salon:restore-save':
@@ -1031,7 +1047,7 @@ export class Platform {
   }
 
   /** Relit l'emplacement d'un jeu, et tient le choix du salon d'accord avec lui. */
-  private async refreshSave(gameId: string): Promise<void> {
+  private async refreshSave(gameId: string, picked = false): Promise<void> {
     if ((this.games.get(gameId)?.manifest.saves ?? null) === null) return;
     try {
       this.slots.set(gameId, await this.deps.saves.status(gameId));
@@ -1051,7 +1067,7 @@ export class Platform {
       const same =
         save?.label === salon.game.save?.label && save?.writtenAt === salon.game.save?.writtenAt;
       // La partie a changé depuis le choix: on propose de la continuer, jamais de l'écraser.
-      if (!same) this.deps.liaison.selectSave(save === null ? 'new' : 'continue', save);
+      if (!same) this.deps.liaison.selectSave(save === null ? 'new' : 'continue', save, picked);
     }
     this.publish();
   }
@@ -1064,7 +1080,14 @@ export class Platform {
       this.asideAbsent.delete(gameId);
       return;
     }
-    const data = await this.deps.saves.revision(gameId, newest.sha256).catch(() => null);
+    let data: Uint8Array | null;
+    try {
+      data = await this.deps.saves.revision(gameId, newest.sha256);
+    } catch {
+      // Tenue par un autre programme: elle est ici.
+      this.asideAbsent.delete(gameId);
+      return;
+    }
     if (data === null) this.asideAbsent.add(gameId);
     else {
       this.asideAbsent.delete(gameId);
@@ -1140,8 +1163,7 @@ export class Platform {
     if (aside !== null)
       return {
         kind: 'conflict',
-        kept: slot.head.label,
-        other: aside.label ?? '',
+        ...sidesOf(slot.head, aside),
         ...(this.asideAbsent.has(id) ? { absent: true } : {}),
         ...(aside.reason === 'conflict' ? {} : { foreign: true }),
       };
@@ -1191,14 +1213,14 @@ export class Platform {
     const { salon, match } = this.sessions.own;
     if (salon === null || match !== null) return { ok: false, error: 'pas de salon ouvert ici' };
     const gameId = salon.game.id;
-    const head = await this.sync.choose(gameId, keep);
+    const head = await this.answered(this.sync.choose(gameId, keep));
     if (head === null) return { ok: false, error: 'rien à choisir' };
     this.deps.journal.write('info', 'saves', 'chosen', { game: gameId, keep });
     this.lastWritten = { gameId, head };
     this.markAsideSeen(gameId, head);
-    await this.refreshSave(gameId);
+    await this.refreshSave(gameId, true);
     const save = this.saveSummary(gameId);
-    if (save !== null) this.deps.liaison.selectSave('continue', save);
+    if (save !== null) this.deps.liaison.selectSave('continue', save, true);
     return { ok: true };
   }
 
@@ -1222,7 +1244,8 @@ export class Platform {
                   id: copy.sha256,
                   label: copy.label ?? '',
                   writtenAt: copy.writtenAt === null ? null : Date.parse(copy.writtenAt),
-                  reason: copy.reason,
+                  reason: copy.place === 'cited' ? copy.reason : copy.place,
+                  held: copy.held,
                 }))
                 .filter(
                   (copy) => copy.label !== shown?.label || copy.writtenAt !== shown.writtenAt,
@@ -1251,15 +1274,17 @@ export class Platform {
     const gameId = salon.game.id;
     if (this.sync.isBusy(gameId) || this.sync.choice(gameId) !== null)
       return { ok: false, error: 'comparaison en cours' };
-    const head = await this.deps.saves.restore(gameId, sha256, this.sync.peerRevision(gameId));
+    const head = await this.answered(
+      this.deps.saves.restore(gameId, sha256, this.sync.peerRevision(gameId)),
+    );
     if (head === null) return { ok: false, error: 'copie introuvable' };
     this.deps.journal.write('info', 'saves', 'restored', { game: gameId, revision: head.revision });
     this.lastWritten = { gameId, head };
     await this.sync.announceStored(gameId);
     this.markAsideSeen(gameId, head);
-    await this.refreshSave(gameId);
+    await this.refreshSave(gameId, true);
     const save = this.saveSummary(gameId);
-    if (save !== null) this.deps.liaison.selectSave('continue', save);
+    if (save !== null) this.deps.liaison.selectSave('continue', save, true);
     return { ok: true };
   }
 
@@ -1346,6 +1371,7 @@ export class Platform {
       fullHistory: this.fullHistoryOpen ? history.items : null,
       saveChoice: salon.game.saveChoice,
       save: salon.game.save,
+      localSave: self === 'guest' && known === 'unsupported' ? this.saveSummary(gameId) : null,
       setAside: self === 'host' && hasSaves ? this.copiesFor(gameId) : [],
       saveNote: note,
       saveProgress: this.progressOf(gameId, salon.game.save),
@@ -1369,6 +1395,7 @@ export class Platform {
         : {
             kind: 'undelivered',
             label: this.saveSummary(id)?.label ?? '',
+            writtenAt: this.saveSummary(id)?.writtenAt ?? null,
             cause,
             without: this.sync.playsWithout(id),
           };
@@ -1547,7 +1574,14 @@ export class Platform {
   /** Remet d'accord les sauvegardes, puis les historiques, avec la machine en face. */
   private compareWith(peerId: string): void {
     const version = this.peer?.appVersion ?? SHARES_SAVES_SINCE;
-    this.sync.connect(peerId, compareVersions(version, SHARES_SAVES_SINCE) >= 0);
+    this.sync.connect(
+      peerId,
+      compareVersions(version, SHARES_SAVES_SINCE) >= 0,
+      this.peer?.instanceId,
+    );
+    // Le lien est revenu: l'invité a pu manquer l'avis.
+    const running = this.running;
+    if (running?.role === 'host' && running.saveTrouble !== null) this.tellTrouble(running);
     // En pleine partie, l'historique attend la fin: rien à montrer, et le jeu reprend à peine.
     if (this.canUpdate()) this.historySync.connect(peerId);
     else {
@@ -1573,6 +1607,7 @@ export class Platform {
       case 'have':
       case 'unread':
       case 'busy':
+      case 'trouble':
       case 'elsewhere':
       case 'without':
       case 'exit':
@@ -1618,9 +1653,13 @@ export class Platform {
       this.toast('closed-salon');
     }
     if (peerBefore !== null && peerAfter?.guestJoined === true) {
-      if (peerBefore.game.saveChoice !== peerAfter.game.saveChoice) {
-        this.toast('other-save');
-      }
+      const [was, is] = [peerBefore.game, peerAfter.game];
+      // Un geste de l'hôte, pas un Duo qui suit de lui-même la partie finie ou arrivée. Duo 0.4 ne le
+      // dit pas: on garde alors sa règle.
+      const chosen =
+        is.picked === undefined ? was.saveChoice !== is.saveChoice : is.picked > (was.picked ?? 0);
+      if (chosen)
+        this.toast('other-save', is.saveChoice === 'new' ? null : (is.save?.label ?? null));
       if (
         peerBefore.countdownEndsAt !== null &&
         peerAfter.countdownEndsAt === null &&
@@ -1853,6 +1892,8 @@ export class Platform {
       savedOnce: false,
       answered: false,
       over: null,
+      overUnsure: false,
+      unreadSha: null,
       compared: false,
       shownSha: head?.sha256 ?? null,
       withoutTheirs: this.sync.isAccepted(game.manifest.id),
@@ -1959,7 +2000,7 @@ export class Platform {
       )
         return 'not-received';
       // Ce soir l'emporte sur la partie laissée en face (ADR 0030, point 3).
-      if (missed !== null) running.over = new Date();
+      if (missed !== null) this.dateEvening(running, missed.head);
       running.compared = this.sync.phase === 'ready';
       // L'accord valait pour ce départ: le prochain se redemande si rien n'est arrivé.
       this.sync.withdraw(gameId);
@@ -1970,14 +2011,15 @@ export class Platform {
         });
       });
       running.saveTaken = true;
-      const stored = await this.deps.saves.read(gameId);
-      const head = await this.deps.saves.head(gameId);
+      const stored = await this.answered(this.deps.saves.read(gameId));
+      const head = await this.answered(this.deps.saves.head(gameId));
+      if (stored === null || stored.fallback) running.unreadSha = head?.sha256 ?? null;
       const members = head?.members ?? null;
       // « Nouvelle partie » choisie en connaissance de cause; sinon, une partie arrivée entre-temps
       // de l'autre machine se continue.
       const fresh = salonGame.saveChoice === 'new' && (salonGame.save !== null || stored === null);
       if (fresh) {
-        running.replaces = stored === null ? null : 'replaced';
+        running.replaces = head === null ? null : 'replaced';
         running.loadedSha = stored?.fallback === true ? stored.sha256 : null;
         return { save: null, storage };
       }
@@ -2011,6 +2053,24 @@ export class Platform {
       });
       return 'unreadable';
     }
+  }
+
+  /** Une lecture sans réponse ne laisse pas les joueurs devant un écran figé. */
+  private answered<T>(work: Promise<T>): Promise<T> {
+    return within(work, this.timings.writeGuardMs);
+  }
+
+  /**
+   * Date de la soirée jouée sans l'autre partie, dans l'horloge la plus avancée des deux, et après
+   * toute soirée de cette sorte que l'on connaît. Horloges trop éloignées: la date ne suffira pas.
+   */
+  private dateEvening(running: RunningMatch, theirs: SaveHead | null): void {
+    const ahead = this.deps.liaison.peerClockAheadMs();
+    const known = [this.slotHead(running.game.manifest.id), theirs].map((head) =>
+      head?.over === undefined ? 0 : Date.parse(head.over) + 1,
+    );
+    running.over = new Date(Math.max(Date.now() + Math.max(0, ahead), ...known));
+    running.overUnsure = Math.abs(ahead) > CLOCK_DOUBT_MS;
   }
 
   /** La sauvegarde ne peut pas être reprise: retour au salon, avec la raison; rien n'est écrit. */
@@ -2050,6 +2110,7 @@ export class Platform {
   private showEnd(running: RunningMatch, end: MatchEnd): void {
     this.end = this.endView(running, end);
     this.endMatchId = end.matchId;
+    this.tellHostExit(end.matchId);
   }
 
   // Historique (prototype, ADR 0009 point 8) -----------------------------------
@@ -2350,8 +2411,8 @@ export class Platform {
 
   /** Le jeu n'attend l'écriture que 2 s: l'invité, lui, doit savoir comment elle a fini. */
   private async tellExit(running: RunningMatch): Promise<void> {
-    await Promise.all(this.saveWrites).catch(() => undefined);
-    this.sync.sayExit(running.matchId, running.exitSave === 'ok');
+    await this.atMost(Promise.all(this.saveWrites), this.timings.closingWritesMs);
+    this.sync.sayExit(running.matchId, running.exitSave === 'ok', this.troubleOf(running));
   }
 
   /** Sauvegarde de sortie perdue, sans résumé intermédiaire. */
@@ -2425,7 +2486,7 @@ export class Platform {
     if (this.saveWrites.size > 0)
       await this.atMost(Promise.all(this.saveWrites), this.timings.closingWritesMs);
     // Jeu de l'hôte tombé: aucune sauvegarde de sortie ne viendra.
-    if (running.role === 'host') this.sync.sayExit(running.matchId, false);
+    if (running.role === 'host') this.sync.sayExit(running.matchId, false, this.troubleOf(running));
     this.recordLocal(running, 'crash');
     if (running.role === 'host' && running.summary !== null)
       this.deps.liaison.reportSummary(running.matchId, running.summary);
@@ -2457,6 +2518,41 @@ export class Platform {
     this.reportExitSave(running);
   }
 
+  private troubleOf(running: RunningMatch): HostTrouble {
+    return {
+      cause: running.saveTrouble?.cause ?? null,
+      agoMs: running.lastSavedAt === null ? null : Math.max(0, Date.now() - running.lastSavedAt),
+    };
+  }
+
+  /** L'invité perdrait sa soirée sans l'avoir su: ce que l'hôte lit, il le lit aussi. */
+  private tellTrouble(running: RunningMatch): void {
+    if (running.role === 'host') this.sync.sayTrouble(running.matchId, this.troubleOf(running));
+  }
+
+  private hearHostTrouble(matchId: string, trouble: HostTrouble): void {
+    const running = this.running;
+    if (running?.role !== 'guest' || running.matchId !== matchId) return;
+    running.lastSavedAt = trouble.agoMs === null ? null : Date.now() - trouble.agoMs;
+    if (trouble.cause !== null) this.noteSaveTrouble(running, 'host', trouble.cause);
+    else if (running.saveTrouble?.what === 'host') this.clearSaveTrouble(running);
+  }
+
+  /** Invité: écran de fin, une fois connu le sort de la sauvegarde de sortie. */
+  private tellHostExit(matchId: string): void {
+    const exit = this.hostExits.get(matchId);
+    if (exit === undefined || this.end === null || this.endMatchId !== matchId) return;
+    const { cause, agoMs } = exit.trouble;
+    const lastSavedAt = agoMs === null ? null : Date.now() - agoMs;
+    this.end = {
+      ...this.end,
+      saved: exit.ok,
+      saveTrouble: exit.ok || cause === null ? null : { what: 'host', cause, lastSavedAt },
+      lastSavedAt: exit.ok ? null : lastSavedAt,
+    };
+    this.publish();
+  }
+
   /** M-22: dit une fois par-dessus le jeu, puis rappelé sur l'écran de pause tant que ça dure. */
   private noteSaveTrouble(
     running: RunningMatch,
@@ -2466,12 +2562,14 @@ export class Platform {
     const known = running.saveTrouble !== null;
     running.saveTrouble = { what, cause, lastSavedAt: running.lastSavedAt };
     if (!known) this.showSaveBand(running, 'failed');
+    if (what === 'save') this.tellTrouble(running);
     this.publish();
   }
 
   private clearSaveTrouble(running: RunningMatch): void {
     running.saveTrouble = null;
     this.showSaveBand(running, 'recovered');
+    this.tellTrouble(running);
     this.publish();
   }
 
@@ -2485,7 +2583,26 @@ export class Platform {
     }, SAVE_BAND_MS);
   }
 
-  private async onSaveWrite(request: SaveWriteRequest): Promise<SaveStatus> {
+  /**
+   * Écriture demandée par le jeu. Sans réponse du disque, l'échec est dit sans attendre, et le jeu
+   * peut redemander; l'écriture garde sa place dans la file, et l'avis s'efface si elle aboutit.
+   */
+  private async onSaveWrite(
+    request: SaveWriteRequest,
+    work: Promise<SaveStatus>,
+  ): Promise<SaveStatus> {
+    const running = this.running ?? this.stopping;
+    try {
+      return await this.answered(work);
+    } catch (error) {
+      this.deps.journal.write('error', 'platform', 'save-stuck', { moment: request.moment });
+      if (running?.role === 'host')
+        this.onSaveFailure(running, request.moment, writeFailureOf(error));
+      return 'write-error';
+    }
+  }
+
+  private async storeSave(request: SaveWriteRequest): Promise<SaveStatus> {
     const running = this.running ?? this.stopping;
     const saves = running?.game.manifest.saves ?? null;
     if (running?.role !== 'host') return 'refused';
@@ -2517,6 +2634,7 @@ export class Platform {
             replaced.done = running.replaces !== null;
             running.replaces = null;
             running.loadedSha = null;
+            running.unreadSha = null;
             running.savedOnce = true;
             if (summary !== null) running.summary = summary;
           },
@@ -2524,6 +2642,8 @@ export class Platform {
           // Comparée ce soir, ou jouée exprès sans l'autre: son numéro vaut pour les deux machines.
           alone: !running.compared && running.over === null,
           over: running.over,
+          unsure: running.overUnsure,
+          unread: () => running.unreadSha,
           ...(running.members === null ? {} : { members: running.members }),
         },
       );
@@ -2566,12 +2686,15 @@ export class Platform {
     const game = this.games.get(gameId);
     if (!game?.compatible) return { ok: false, error: 'jeu indisponible' };
     const save = game.manifest.saves === null ? null : this.saveSummary(gameId);
+    // Une copie tenue la dernière fois ne l'est peut-être plus.
+    this.copies.delete(gameId);
     this.end = null;
     this.deps.liaison.openSalon({
       id: gameId,
       version: game.manifest.version,
       saveChoice: save === null ? 'new' : 'continue',
       save,
+      picked: 0,
     });
     this.deps.journal.write('info', 'platform', 'salon-opened', { game: gameId });
     return { ok: true };
@@ -2582,12 +2705,13 @@ export class Platform {
     await this.deps.store.saveSettings(this.settings);
   }
 
-  private toast(kind: ToastKind): void {
+  /** `save`: partie que l'hôte vient de choisir; `null`: partie neuve. */
+  private toast(kind: ToastKind, save?: string | null): void {
     const name = this.peerName();
     if (name === '') return;
     this.toastId += 1;
     const id = this.toastId;
-    const toast: Toast = { id, kind, name };
+    const toast: Toast = { id, kind, name, ...(save === undefined ? {} : { save }) };
     this.toasts = [...this.toasts, toast].slice(-3);
     setTimeout(() => {
       this.toasts = this.toasts.filter((item) => item.id !== id);
@@ -2646,6 +2770,22 @@ export function historyItem(entry: HistoryEntry, elsewhere = false): HistoryItem
     progress: entry.progress,
     stats: entry.stats,
     elsewhere,
+  };
+}
+
+interface ConflictSides {
+  readonly kept: string;
+  readonly keptAt: number | null;
+  readonly other: string;
+  readonly otherAt: number | null;
+}
+
+function sidesOf(kept: SaveHead, other: SaveHead | SaveBackup): ConflictSides {
+  return {
+    kept: kept.label,
+    keptAt: Date.parse(kept.writtenAt),
+    other: other.label ?? '',
+    otherAt: other.writtenAt === null ? null : Date.parse(other.writtenAt),
   };
 }
 

@@ -26,6 +26,30 @@ export const RELEASE_FILES = /** @type {const} */ ({
   windows: 'Duo-Windows.exe',
 });
 
+/** Première version au pont 1.3: sous un numéro plus petit, elle passerait pour une retouche (ADR 0030). */
+const FIRST_VERSION = '0.5.0';
+
+/**
+ * Refuse un numéro antérieur à celui que ce code doit porter.
+ * @param {string} version
+ * @returns {string | null} la raison du refus, `null` si le numéro convient
+ */
+export function versionRefusal(version) {
+  const parts = (/** @type {string} */ text) =>
+    text
+      .split(/[-+]/)[0]
+      ?.split('.')
+      .map((part) => Number(part)) ?? [];
+  const [given, first] = [parts(version), parts(FIRST_VERSION)];
+  for (let index = 0; index < 3; index += 1) {
+    const difference = (given[index] ?? 0) - (first[index] ?? 0);
+    if (difference > 0) return null;
+    if (difference < 0 || Number.isNaN(difference))
+      return `ce code ne se publie pas sous le numéro ${version}: il porte le pont 1.3 et doit sortir en ${FIRST_VERSION} ou plus (ADR 0030, point 11)`;
+  }
+  return null;
+}
+
 /** Systèmes minimaux d'Electron 45. */
 const REQUIRES = { darwin: '13.0', win32: '10.0' };
 
@@ -209,6 +233,9 @@ async function main() {
       `le tag ${args.tag} ne correspond pas à la version de l'application (v${version})`,
     );
   }
+
+  const refusal = versionRefusal(version);
+  if (refusal !== null) throw new Error(refusal);
 
   const changelogFile = path.join(root, 'apps', 'duo', 'CHANGELOG.md');
   const section = extractChangelogSection(readFileSync(changelogFile, 'utf8'), version);

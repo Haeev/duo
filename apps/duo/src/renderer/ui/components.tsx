@@ -285,7 +285,7 @@ export function Toasts({ toasts }: { toasts: readonly Toast[] }): JSX.Element {
           <span>
             {'game' in toast
               ? gameToastText(toast.kind, toast.game, toast.version)
-              : toastText(toast.kind, toast.name)}
+              : toastText(toast.kind, toast.name, toast.save)}
           </span>
         </div>
       ))}

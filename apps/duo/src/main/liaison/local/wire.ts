@@ -36,6 +36,7 @@ const SalonGameSchema = v.object({
   version: v.pipe(v.string(), v.maxLength(32)),
   saveChoice: v.picklist(['continue', 'new']),
   save: v.nullable(v.object({ label: v.pipe(v.string(), v.maxLength(80)), writtenAt: v.number() })),
+  picked: v.fallback(v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))), undefined),
 });
 
 export const HostSessionSchema = v.object({

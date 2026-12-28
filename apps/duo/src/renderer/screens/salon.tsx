@@ -143,6 +143,12 @@ export function Salon({
     if (saveWindow === null) setSaveDialog(null);
   }, [saveWindow]);
 
+  // Le bouton qui avait le focus a disparu avec sa note (partie choisie, partie arrivée).
+  const noteKind = salon.saveNote?.kind ?? null;
+  useEffect(() => {
+    if (document.activeElement === document.body) main.current?.focus();
+  }, [noteKind, saveWindow, salon.saveSyncing]);
+
   const leave = (): void => {
     if (host) void send('salon:close', null);
     else void send('salon:leave', null);
@@ -232,9 +238,10 @@ export function Salon({
             class={`bouton bouton-grand ${salon.selfReady ? 'bouton-secondaire' : 'bouton-principal'}`}
             ref={main}
             aria-pressed={salon.selfReady}
-            disabled={blocked && !salon.selfReady}
+            aria-disabled={blocked && !salon.selfReady}
             data-testid="salon-pret"
             onClick={() => {
+              if (blocked && !salon.selfReady) return;
               void send('salon:ready', { ready: !salon.selfReady });
             }}
           >
@@ -262,6 +269,7 @@ export function Salon({
             <h2 class="surtitre">{t.salon.sauvegarde}</h2>
             <SaveBlock
               salon={salon}
+              selfName={profile.pseudo}
               hostName={host ? profile.pseudo : peerName}
               peerName={peerName}
               onAskNew={() => {
@@ -323,6 +331,8 @@ export function Salon({
       {saveWindow === 'older' && salon.saveNote?.kind === 'unreceived' && (
         <OlderGameDialog
           label={salon.saveNote.label}
+          writtenAt={salon.saveNote.writtenAt}
+          playing={salon.saveChoice === 'new' ? null : salon.save}
           peerName={peerName}
           onClose={() => {
             setSaveDialog(null);
