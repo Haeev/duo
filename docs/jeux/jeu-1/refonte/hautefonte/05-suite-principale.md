@@ -282,7 +282,7 @@ Chaque visa est un **tutoriel** d'une mécanique de la ville, dans l'ordre qu'on
 
 **28. `tournee`: La boîte jaune** [M: La Tournée, mécanique à repenser: l'étape se joue en variante scène tant qu'elle n'est pas reprise] (20 min) [à deux]
 - *Déclencheur:* `trois-guichets`; se joue entre 6 h et 8 h (hors créneau, Clovis dit « Demain, six heures, au garage des triporteurs »).
-- *Objectif:* « Fais la tournée du matin avec Clovis, au départ de l'imprimerie des Quais (6 h à 8 h): elle passe par le chemin de halage et la boîte jaune de la place de la Gare. » (413 m du garage à la boîte; à pied 2 h 12 de jeu, impossible dans le créneau; en triporteur à trois fois la marche, 92 s réelles, 44 minutes de jeu: départ du garage vers 6 h 10 pour être à la boîte à 6 h 55.)
+- *Objectif:* « Fais la tournée du matin avec Clovis, au départ de l'imprimerie des Quais (6 h à 8 h): elle passe par le chemin de halage et la boîte jaune de la place de la Gare. » (395 m du garage à la boîte; à pied 2 h 06 de jeu, impossible dans le créneau; en triporteur à trois fois la marche, 88 s réelles, 42 minutes de jeu: départ du garage vers 6 h 13 pour être à la boîte à 6 h 55.)
 - *Faire:* **La Tournée**: l'un pilote le triporteur, l'autre lit les adresses et lance les journaux, sur la tournée de la Gare qui part des Quais par le chemin de halage. À 6 h 55, la boîte jaune de la place de la Gare (levée de 8 h): un homme en manteau gris y glisse une enveloppe et repart à pied. C'est le lanceur qui le voit (il tourne le regard), le pilote voit la route: ils doivent se le dire. L'homme porte des lunettes à une branche. Il ne les voit pas.
 - *Objets:* les journaux sont fournis. *Récompense:* 6 € de la Gazette, amitié de Clovis (+30), conclusion « Un homme poste des lettres chaque matin ». *Débloque:* la suite secondaire « Le dernier numéro » (fichier 06).
 - *Rattrapage:* **variante scène** (la version jouée pour l'instant): Clovis emmène les deux sur le triporteur; l'un regarde à droite, l'autre à gauche, et seul celui qui regarde du côté de la boîte voit l'homme poster: il doit le dire.
@@ -471,3 +471,11 @@ Aucune n'a de mauvaise réponse; chacune se retrouve en réplique d'écho au con
 
 - Écrit ici: tout le déroulé, les phrases d'objectif, les documents, les rattrapages. Écrit au fichier 07: les dialogues d'étape, les scènes clés.
 - Reste: les petites répliques de souvenirs (douze par habitant, dont quatre sur l'autre joueur, cahier 4.9), les bonjours en tournante, les scènes secondaires de tram, à écrire en données selon les gabarits d'Aubrune (`ecriture-habitants.md` 1): non écrites ici faute de place, mais leur conception est fixée en 04 et 08.
+
+## Corrections du 2026-12-28
+
+La Tournée de Clovis alignée sur le plan (section 6.3).
+
+| Objet | Avant | Après |
+|---|---|---|
+| Tournée | 413 m, à pied 2 h 12, triporteur 44 min (92 s), départ vers 6 h 10 | 395 m, à pied 2 h 06, triporteur 42 min (88 s), départ vers 6 h 13 (calcul du graphe du plan) |

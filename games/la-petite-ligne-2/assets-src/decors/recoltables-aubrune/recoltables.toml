@@ -1793,6 +1793,14 @@ graine = 1433
 pourquoi = "lisse de passage à niveau relevable (5 x 1 cases, fiche lisse-de-passage-a-niveau): poteau à l'ouest et sa lanterne, lisse rayée rouge et blanc de 4 m dans le nœud `lisse` (axe z au pivot, 0 baissée en travers de la route, 80 degrés levée), contrepoids, fourche d'appui à l'est"
 
 [[modeles]]
+id = "crossing-sign"
+famille = "mobilier"
+sorte = "croix-saint-andre"
+graine = 2509
+budget = 200
+pourquoi = "croix de Saint-André du passage à niveau non gardé (2,75 m): deux planches blanches à bouts rouges croisées à 2,20 m, au-dessus des têtes, tournées vers qui arrive par la route et lisibles des deux côtés"
+
+[[modeles]]
 id = "music-stand"
 famille = "mobilier"
 sorte = "pupitre"

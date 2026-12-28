@@ -253,6 +253,29 @@ def _poteau_quai(s, ctx):
         s.morceau(v, [(0, 1, 2, 3)], "metal", ctx.un("ardoise"), coeur=(0, 2.4, z - sgn))
 
 
+def _croix_saint_andre(s, ctx):
+    """Croix de Saint-André d'un passage à niveau non gardé (2,75 m): poteau de bois blanchi sur
+    son dé de pierre, deux planches de 1,30 m croisées à 2,20 m, blanches à bouts rouges, au-dessus
+    des têtes. Les bouts rouges et le croisement se lisent des deux côtés de la route. Un X vu de
+    face (+z): la croix se tourne vers qui arrive par la route."""
+    blanc, rouge, fer = ctx.un("creme"), ctx.un("feu_rouge"), ctx.un("fer")
+    boite(s, -0.15, 0.15, 0, 0.14, -0.15, 0.15, "pierre", ctx.un("pierre", 1), tremble=0.004, dessus=ctx.un("pierre_dessus"))
+    boite(s, -0.055, 0.055, 0.141, 2.75, -0.055, 0.055, "bois", ctx.un("peint_creme"), tremble=0.002)
+    # Pied goudronné: le bois qui touche la pierre mouillée.
+    boite(s, -0.062, 0.062, 0.141, 0.42, -0.062, 0.062, "bois", fer, tremble=0.0)
+    y, demi, bout = 2.2, 0.65, 0.24
+    # Une planche devant le poteau, l'autre derrière: elles ne se traversent pas.
+    for angle, z in ((math.radians(38), 0.0725), (-math.radians(38), -0.0725)):
+        with s.groupe(at(0, y, z, 0, 0, angle)):
+            boite(s, -demi + bout, demi - bout, -0.07, 0.07, -0.0165, 0.0165, "bois", blanc, tremble=0.0, sans="x-x+")
+            for c in (-1, 1):
+                x0, x1 = sorted((c * (demi - bout), c * demi))
+                boite(s, x0, x1, -0.07, 0.07, -0.0165, 0.0165, "bois", rouge, tremble=0.0, sans="x-" if c > 0 else "x+")
+        # Le boulon qui la tient au poteau.
+        sens = 1 if z > 0 else -1
+        barre(s, (0, y, z + sens * 0.017), (0, y, z + sens * 0.03), 0.025, 6, "metal", fer)
+
+
 def _pompe(s, ctx):
     pierre = ctx.tons("pierre")
     fonte = ctx.un("fer")
@@ -1535,6 +1558,8 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
             _galets_veines(s, ctx)
     elif sorte == "lisse":
         _lisse(s, ctx)
+    elif sorte == "croix-saint-andre":
+        _croix_saint_andre(s, ctx)
     elif sorte == "pupitre":
         _pupitre(s, ctx)
     elif sorte == "tableau-noir":

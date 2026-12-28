@@ -9,7 +9,7 @@ Règles communes (cahier 4.7): une touche; une prise nouvelle est fêtée; une p
 | Activité | Où et quand | S'ouvre quand | Règles en bref | Ce que fait chacun | Gain |
 |---|---|---|---|---|---|
 | **Midi pile** (service du midi) | brasserie, 12 h à 14 h; soir 19 h à 21 h en semaine | étape `visa-brasserie`, puis jeu libre | fichier 02, section 3 | salle et cuisine | 6 à 14 € par service pour un duo |
-| **La Tournée** (lâcher de journaux), **mécanique à repenser** | garage des triporteurs de l'imprimerie des Quais, 6 h à 8 h (créneau unique) | fin de l'étape `tournee`; en attendant, l'étape se joue en variante scène | fichier 02, section 8 (vues et cibles à reprendre avant tout prototype) | pilote et lanceur | 5 à 9 € (valeur de départ, à confirmer avec la mécanique repensée); parcours de 413 m du garage à la boîte jaune de la place de la Gare, tenable seulement en triporteur (à trois fois la marche: 44 minutes de jeu; à pied, 2 h 12) |
+| **La Tournée** (lâcher de journaux), **mécanique à repenser** | garage des triporteurs de l'imprimerie des Quais, 6 h à 8 h (créneau unique) | fin de l'étape `tournee`; en attendant, l'étape se joue en variante scène | fichier 02, section 8 (vues et cibles à reprendre avant tout prototype) | pilote et lanceur | 5 à 9 € (valeur de départ, à confirmer avec la mécanique repensée); parcours de 395 m du garage à la boîte jaune de la place de la Gare, tenable seulement en triporteur (à trois fois la marche: 42 minutes de jeu; à pied, 2 h 06) |
 | **Course de triporteurs** | Circuit des Tanneurs, samedi 16 h (et entraînement libre) | s'ouvre quand la Tournée repensée est livrée (fichier 02, section 8); en attendant, pas de course | un tour de 274 m (circuit des Tanneurs, plan), trois tours; l'un pédale en alternant Q et D en rythme (Maj pour le sprint), l'autre dirige (Q, D), freine (S) et sonne (Espace); contre le temps de Clovis | pédale et guide | 4 à 12 € selon le temps, un fanion |
 | **Tir à la ficelle** | esplanade de la foire, 14 h à 22 h | `visas-complets` (les fêtes sont alors annoncées) | une baraque de lots suspendus à des ficelles: on tire avec une arbalète à bouchon pour couper la bonne ficelle; trois manches de six bouchons; **à deux**: l'un tire, l'autre manœuvre le tourniquet qui présente les lots (Z, S) et souffle la bonne ficelle | tireur et tourniquet | 1 € la partie; lots: fanions, badges, entrées de collection de cartes postales |
 | **Pêche du canal et du port** | canal (écluse, pont tournant), port; la nuit surtout pour le sandre et le silure | dès l'arrivée (la canne d'Aubrune suffit) | mini-jeu d'Aubrune (`peche.md`): ombres, ferrage, tension. **À deux**: l'autre tend l'épuisette (prise de qualité supérieure) | chacun sa ligne | table 3.1 |
@@ -112,7 +112,7 @@ Dernier jour de l'année: la ville allume ses vitrines. Concours des plus belles
 | Journée | **Concours des vitrines**: les gardes décorent la vitrine d'un commerce (celui qu'ils ont relancé, ou le Bazar à défaut), jugée par trois passants | La Vitrine en mode concours |
 | 17 h | **Le Tram des Lumières**: Jo emmène les deux joueurs avec les habitants dans un tram illuminé; chaque arrêt, un tableau vivant (le tour de la Ceinture se joue en scène de voyage sautable: 40 minutes de jeu, 84 s réelles; sauter raccourcit la scène, l'heure ne change pas) | l'un regarde à gauche, l'autre à droite; ils se disent ce qu'ils voient |
 | Décision (Valcourt) | **la devise de la Compagnie sous la tour**: « À l'heure, ou presque. » ou « On a de la place. » (la même devise qu'à Aubrune a un cousin ici) | à deux |
-| 22 h à 2 h, clôture | scène `le-toast-de-minuit`: au belvédère (à 120 m de l'arrêt « Hauteurs », 1 min 20 s réelles, 38 minutes de jeu), on trinque au premier coup du carillon de la tour de l'Horloge; à l'heure qui sonne, on lance des lumignons; la dernière rame est passée, on dort au studio de la radio (retour de nuit) | l'un lève le verre, l'autre tient le lumignon |
+| 22 h à 2 h, clôture | scène `le-toast-de-minuit`: on prend la Ceinture de 22 h 00 à la Gare; au belvédère (à 143 m de l'arrêt « Hauteurs », 1 min 35 s réelles, 46 minutes de jeu), on trinque au premier coup du carillon de la tour de l'Horloge; à l'heure qui sonne, on lance des lumignons; la dernière rame est passée, on dort au studio de la radio (retour de nuit) | l'un lève le verre, l'autre tient le lumignon |
 
 - **Chaque année**: une guirlande de lumignons (décor), un gâteau de la nouvelle année (Hortense), un billet de quai poinçonné (échangeable à Aubrune contre un souvenir).
 - **La première fois**: la recette du **chocolat de Hortense**, une écharpe de lumières (tenue).
@@ -353,3 +353,13 @@ Un rendez-vous par jour, jamais une obligation (01, section 3). Valeurs de dépa
 | Vendredi | service du soir de Midi pile, 19 h à 21 h, avec une grande table | pourboires doublés sur la grande table (jusqu'à 14 €) |
 | Samedi | le bain de minuit des Bains du Port, 22 h à 23 h 30 (la course de triporteurs, samedi 16 h, s'y ajoutera quand la Tournée repensée sera livrée) | un savon parfumé offert par Mamadou et l'hygiène à 100 au réveil (bonus Soigné) |
 | Dimanche | les Puces, 8 h à 18 h (les fêtes tombent le dimanche 14) | une caisse neuve et ses trouvailles, 1 à 9 € |
+
+## Corrections du 2026-12-28
+
+Report des incohérences de `plan/quartiers/README.md` (section 7), variante la plus proche retenue par le manager.
+
+| N° | Avant | Après |
+|---|---|---|
+| H2 | belvédère à 120 m, 1 min 20 s, 38 min | 143 m, 1 min 35 s, 46 min |
+| H5 | aucune rame dite (celle de 23 h 30 arrive à 0 h 16) | Ceinture de 22 h 00 à la Gare |
+| Tournée | 413 m, à pied 2 h 12, triporteur 44 min | 395 m, à pied 2 h 06, triporteur 42 min (calcul du graphe du plan) |
