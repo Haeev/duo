@@ -6,7 +6,7 @@ import type { PlanSource } from '../outils/lieu/schema';
 import { validerPlan } from '../outils/lieu/valider';
 import { playerInterior } from '../src/simulation/lieux/index';
 import type { Sim } from '../src/simulation/noyau/pas';
-import { newSim } from './aides';
+import { gameContent, newSim } from './aides';
 import { contentWith } from './aides-l3';
 import { NORTH, put, run } from './aides-noyau';
 
@@ -48,6 +48,20 @@ describe('le tunnel à pied', () => {
     put(sim, 0, 358, 30.5, Math.PI);
     run(sim, 5, { moveX: -1 });
     expect(sim.world.players[0].body.x).toBeLessThan(354);
+  });
+});
+
+describe('les nœuds souterrains', () => {
+  it('sont dans la carte livrée, à leur place dans la pièce, reliés aux deux passages', () => {
+    const map = gameContent().places.aubrune?.map;
+    const { nodes = {}, edges = [] } = map?.graph ?? {};
+    for (const id of ['tu1', 'tu2', 'tu3']) {
+      expect(nodes[id]?.y, id).toBeGreaterThan(210);
+      expect(edges.some((e) => e.a === 'tunnel-bouche' && e.b === id)).toBe(true);
+    }
+    expect(edges).toContainEqual({ a: 'es', b: 'bv', kind: 'sentier', lock: 'v10' });
+    expect([map?.interests?.niche?.node, map?.interests?.cachette?.node]).toEqual(['tu1', 'tu3']);
+    expect(Object.keys(map?.interests ?? {})).toHaveLength(68);
   });
 });
 
