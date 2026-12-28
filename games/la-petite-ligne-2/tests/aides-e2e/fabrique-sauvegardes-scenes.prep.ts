@@ -64,6 +64,8 @@ it.each(STARTS)('fabrique « $save »', ({ save, minutes, fact, at, without, pla
   };
   const world = JSON.parse(raw.data) as WorldState;
   const first = createSim(content, world);
+  // La recette les avait déjà: ceux que ce fait amène ne sont pas encore descendus du train.
+  for (const key of without ?? []) delete world.progress.memory[`aubrune.${key}`];
   quiet(first, minutes, 3, [], without);
   open(first, `aubrune.${fact}`);
   for (const p of [0, 1] as const) moveTo(first, p, at[p]);
