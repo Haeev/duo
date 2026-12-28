@@ -4,13 +4,15 @@
  */
 import type { Brick } from '../../donnees/schemas/briques';
 import { freeSeat, nearestFreeSeat, settle } from './postures';
+import { heldInDeco } from './tenu';
 import type { BrickBehaviour } from './types';
 
 type SitBrick = Extract<Brick, { brick: 'sit' }>;
 
 export const sitBehaviour: BrickBehaviour<SitBrick> = {
   verb: 'S’asseoir',
-  refuse(_look, _player, target) {
+  refuse(look, _player, target) {
+    if (heldInDeco(look, target.id)) return 'deco-held-by-other';
     return freeSeat(target.states.sit) < 0 ? 'seat-taken' : null;
   },
   use(sim, player, target) {

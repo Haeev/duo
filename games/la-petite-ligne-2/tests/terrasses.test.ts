@@ -90,9 +90,9 @@ describe('terrasses: reconnues à leurs meubles', () => {
   it('gabarit: une table et deux chaises ajoutées devant une boutique font une terrasse, sans rien d’autre', () => {
     const place = placeOf(content);
     const added = [
-      { id: 'essai-table', type: 'table-a-manger', x: 118, y: 103, rotation: 0 },
-      { id: 'essai-chaise-n', type: 'chaise', x: 118, y: 102, rotation: 0 },
-      { id: 'essai-chaise-s', type: 'chaise', x: 118, y: 104, rotation: 2 },
+      { id: 'essai-table', type: 'table-a-manger', x: 118, y: 383, rotation: 0 },
+      { id: 'essai-chaise-n', type: 'chaise', x: 118, y: 382, rotation: 0 },
+      { id: 'essai-chaise-s', type: 'chaise', x: 118, y: 384, rotation: 2 },
     ];
     const map = { ...place.map, objects: [...place.map.objects, ...added] } as MapDef;
     const crowd = prepareCrowd(place, SEED, content.settings.clock.secondsPerHour);

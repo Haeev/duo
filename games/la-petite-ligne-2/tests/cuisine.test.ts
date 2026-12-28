@@ -182,14 +182,15 @@ describe('cuisine', () => {
     }
   });
 
-  it('borne les notes: une part finie trop vite est refusée, quitter ne coûte rien', () => {
+  it('borne les notes: une part finie trop vite donne un plat simple, quitter ne coûte rien', () => {
     const sim = kitchenSim();
     give(sim, 1, 'oeuf', 2);
     sim.world.progress.memory['cuisine.recette.omelette-aux-herbes'] = { v: 0, by: 'duo', day: 1 };
     act(sim, 1, { type: 'cook_start', target: 'cuisiniere-1', recipe: 'omelette-aux-herbes' });
     const fast = [1, 2, 3].flatMap(() => act(sim, 1, { type: 'cook_step', grade: 3 }));
-    expect(fast).toContainEqual(expect.objectContaining({ type: 'refused', reason: 'too-fast' }));
-    expect(countItem(sim.world.players[1], 'oeuf')).toBe(2);
+    expect(fast).toContainEqual(expect.objectContaining({ type: 'dish_cooked', quality: 1 }));
+    expect(countItem(sim.world.players[1], 'oeuf')).toBe(0);
+    give(sim, 1, 'oeuf', 2);
     act(sim, 1, { type: 'cook_start', target: 'cuisiniere-1', recipe: 'omelette-aux-herbes' });
     expect(act(sim, 1, { type: 'cook_cancel' })).toContainEqual({
       type: 'cook_cancelled',
