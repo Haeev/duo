@@ -163,9 +163,75 @@ describe('C45: une fête passée ne demande plus rien au carnet', () => {
       expect(model.detail).toMatchObject({ canFollow: false, followed: false, together: false });
 
       // L'an suivant, le jour dit, l'étape revient telle quelle.
+      // d'abord le rendez-vous d'ouverture, sans lequel le vote reste fermé ce jour-là.
       dayAt(sim, day + YEAR, 660);
+      const opening = placeOf(content).quests[quest]?.chapters[0]?.steps[0]?.objective ?? '?';
+      expect(objective().startsWith(opening)).toBe(true);
+      expect(during).not.toContain(opening);
+      remember(contextOf(sim), `scenes.aubrune.${scene}`, day + YEAR, 'duo');
       expect(objective()).toBe(during);
     });
+
+  /** Ce que le carnet demande pour cette suite, au joueur 0. */
+  const asked = (sim: Sim, quest: string): string =>
+    journal(sim.world, content, 0)
+      .find((e) => e.quest === quest)
+      ?.steps.map((s) => s.objective)
+      .join(' ') ?? '';
+
+  for (const [i, [quest, day, scene]] of FEASTS.entries())
+    it(`${quest}: l’heure du rendez-vous est dite, et passée elle ne se demande plus (CJ06)`, () => {
+      const limit = [1020, 1230, 1020, 1140][i] ?? 0;
+      const sim = afterStory(content, QUESTS);
+      dayAt(sim, day, 640);
+      const spoken = ['17 h', '20 h 30', '17 h', '19 h'][i] ?? '?';
+      expect(asked(sim, quest).replaceAll('\u00a0', ' ')).toContain(`avant ${spoken}`);
+      sim.world.minutes = limit - 1;
+      expect(asked(sim, quest)).not.toContain(DATES[i]);
+      sim.world.minutes = limit;
+      expect(asked(sim, quest)).toContain(DATES[i]);
+      // Ouverture vue, la suite se joue jusqu'à la fin de la fête, puis se repose le soir même.
+      const played = opened(quest, day, scene);
+      played.world.minutes = limit;
+      expect(asked(played, quest)).not.toContain(DATES[i]);
+      played.world.minutes = i === 1 ? 121 : 1321;
+      expect(asked(played, quest)).toContain(DATES[i]);
+    });
+
+  it('l’an suivant, le carnet mène au rendez-vous puis au vote, et le vote se prend (CJ07)', () => {
+    const [quest, day, scene, judge, option, step] = FEASTS[0];
+    const sim = opened(quest, day, scene);
+    dayAt(sim, day + YEAR, 660);
+    expect(asked(sim, quest)).toContain('avant 17');
+    expect(asked(sim, quest)).not.toContain('Décidez à deux');
+    both(sim, 'pn-s');
+    wait(sim, 1);
+    playScene(sim, scene);
+    expect(asked(sim, quest)).toContain('Décidez à deux');
+    talk(sim, 0, judge, option);
+    talk(sim, 1, judge, option);
+    expect(passed(sim, quest)).toContain(step);
+  });
+
+  it('lue d’un autre lieu, une fête en cours n’est pas dite finie (CJ08)', () => {
+    const [quest, day] = FEASTS[0];
+    const sim = afterStory(content, QUESTS);
+    dayAt(sim, day, 640);
+    const here = asked(sim, quest);
+    sim.world.common.place = 'essai-halte';
+    expect(asked(sim, quest)).toBe(here);
+    // Le duo était déjà parti quand elle a commencé: aucun fait du jour ne le dit.
+    Reflect.deleteProperty(
+      sim.world.progress.memory,
+      `agenda.aubrune.fete-des-barrieres-fleuries`,
+    );
+    expect(asked(sim, quest)).toBe(here);
+    sim.world.minutes = 590;
+    expect(asked(sim, quest)).toContain(DATES[0]);
+    sim.world.common.day = day + 1;
+    sim.world.minutes = 640;
+    expect(asked(sim, quest)).toContain(DATES[0]);
+  });
 
   it('un vote resté en attente n’est plus rappelé après la fête', () => {
     const [quest, day, scene, judge, option] = FEASTS[0];
