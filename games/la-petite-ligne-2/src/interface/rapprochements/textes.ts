@@ -16,6 +16,8 @@ export const ARCHIVE_TEXTS = {
   leaving: { one: '1 papier attend chez {nom}', many: '{n} papiers attendent chez {nom}' },
   board: 'Au Tableau',
   boardEmpty: 'Aucune ficelle encore.',
+  /** Côté « papier entier » d'un « manque ». */
+  absent: 'n’en dit rien',
   boardTitle: 'Le Tableau',
   slot: 'Place libre',
   slotHint: 'Prends un papier dans ta chemise',

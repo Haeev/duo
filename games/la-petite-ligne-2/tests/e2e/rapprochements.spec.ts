@@ -249,6 +249,9 @@ test('la conclusion, et le Tableau au carnet', async ({ browser }) => {
     await until(guest, 'KeyC', 'tableau', /Un train sans titre|Quatorze voyageurs/);
     await shot(guest, 'tableau');
     await until(guest, 'KeyC', 'tableau', /^\s*$/);
+    // La fiche est le papier de droite.
+    await guest.press('KeyD');
+    await guest.page.waitForTimeout(800);
     await expect
       .poll(
         async () => {

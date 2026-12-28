@@ -8,7 +8,8 @@ import { escapeHtml } from './papier';
 import './tableau.css';
 
 function endHtml(end: ThreadEnd): string {
-  const text = end.text === null ? '<em>…</em>' : `<b>${escapeHtml(end.text)}</b>`;
+  const text =
+    end.text === null ? `<em>${escapeHtml(T.absent)}</em>` : `<b>${escapeHtml(end.text)}</b>`;
   return `<span class="lpl-fil__papier ${end.look}"><small>${escapeHtml(end.title)}</small>${text}</span>`;
 }
 

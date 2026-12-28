@@ -63,6 +63,8 @@ const SIDE_KEY = 'KeyX';
 /** Durée d'une marginale (s), et garde avant qu'une carte se ferme (s): un appui de trop n'y touche pas. */
 const NOTE_S = 6;
 const CARD_GUARD_S = 0.5;
+/** Chez l'invité, l'état d'un dossier conclu arrive avant ses événements: on l'attend encore (s). */
+const LATE_S = 3;
 interface Card {
   readonly html: string;
   age: number;
@@ -102,6 +104,8 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
   let note: { readonly html: string; left: number } | null = null;
   let cards: Card[] = [];
   let view: ArchiveView | null = null;
+  /** Le dernier dossier lu ici, et depuis combien de temps il n'est plus sous les yeux (s). */
+  let last: { readonly id: string; age: number } | null = null;
   /** Papiers sur le pupitre à l'image d'avant: un papier qui vient d'y être mis prend le curseur. */
   let shown: readonly string[] = [];
 
@@ -450,7 +454,7 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
     if (def === undefined) return;
     const keeper = keeperName(def.keeper);
     // Seul qui a le dossier sous les yeux en lit les cartes; l'autre les retrouvera au Tableau.
-    const reading = view?.def.id === def.id;
+    const reading = view?.def.id === def.id || (last?.id === def.id && last.age < LATE_S);
     if (event.type === 'archive_linked') {
       const thread = threadsOf(archives, def, [event.link])[0];
       if (!reading || thread === undefined) return;
@@ -498,6 +502,8 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
       const me = options.local();
       if (world === null || me === null) return;
       view = archiveView({ content, world }, me);
+      if (view !== null) last = { id: view.def.id, age: 0 };
+      else if (last !== null) last.age += dt;
       if (note !== null) {
         note.left -= dt;
         if (note.left <= 0) note = null;
