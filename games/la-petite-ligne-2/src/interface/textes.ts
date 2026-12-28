@@ -207,6 +207,11 @@ export const TEXTS = {
   } as Readonly<Record<string, string>>,
   refusalDefault: 'Pas possible',
   notices: {
+    /** Un écran demandé dont le code n'est pas encore chargé (`a-la-demande.ts`). */
+    screen: {
+      retry: 'Ça tarde à s’ouvrir : nouvel essai',
+      lost: 'Impossible d’ouvrir ça pour l’instant. Réessaie dans un moment',
+    },
     pocketsFull: 'Poches pleines',
     chestIn: 'Coffre : {montant}',
     otherLoading: '{nom} charge encore',

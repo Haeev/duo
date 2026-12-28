@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "pierre-levee",
+  "name": "La Pierre Levée",
+  "model": "standing-stone",
+  "size": {
+    "w": 2,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Le repère du haut de la Côte: on fouille à son pied.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

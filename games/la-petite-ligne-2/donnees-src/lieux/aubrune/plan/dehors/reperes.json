@@ -82,6 +82,7 @@
   {"id": "aiguille", "nom": "l'aiguille et la lanterne de la voie de garage", "type": "histoire", "noeud": "tw3", "x": 56, "y": 95.5, "acte": 2}
  ],
  "points_nommes": [
+  {"id": "wagon-vue", "x": 69.5, "y": 99, "role": "histoire", "qui": null, "pourquoi": "d'où l'on découvre le wagon oublié en venant du quai: au sud de la ligne, hors du passage du train, à 4,1 m de sa porte"},
   {"id": "firmin-quai", "x": 203, "y": 101.5, "role": "poste", "qui": "Firmin", "pourquoi": "Firmin attend le train au milieu du quai"},
   {"id": "firmin-barriere", "x": 184.5, "y": 100.5, "role": "poste", "qui": "Firmin", "pourquoi": "Firmin à la barrière, en l'absence du garde"},
   {"id": "odette-vitrine", "x": 195, "y": 116, "role": "poste", "qui": "Odette", "pourquoi": "Odette balaie devant sa porte"},

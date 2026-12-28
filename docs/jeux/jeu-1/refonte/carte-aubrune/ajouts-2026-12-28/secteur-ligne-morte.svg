@@ -951,7 +951,6 @@
 <rect x="92" y="92.5" width="1" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.135"/><path d="M92,93.5 L90.65,93.5 M91.25,94.025 L90.65,93.5 L91.25,92.975" fill="none" stroke="#2E2A26" stroke-width="0.195"/>
 <rect x="83" y="88.5" width="3" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.135"/>
 <rect x="76.2" y="88.5" width="1.6" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.135"/>
-<ellipse cx="61.5" cy="89.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.135"/>
 <ellipse cx="73.5" cy="86.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.135"/>
 <rect x="283.7" y="72.25" width="2.6" height="2" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.135"/><path d="M283.7,73.25 L282.35,73.25 M282.95,73.775 L282.35,73.25 L282.95,72.725" fill="none" stroke="#2E2A26" stroke-width="0.195"/>
 <rect x="283.9" y="68" width="2" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.135"/><path d="M283.9,68.5 L282.55,68.5 M283.15,69.025 L282.55,68.5 L283.15,67.975" fill="none" stroke="#2E2A26" stroke-width="0.195"/>
@@ -1000,7 +999,6 @@
 <ellipse cx="353.5" cy="60" rx="0.4" ry="0.4" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.135"/>
 <rect x="307.5" y="88.5" width="3" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.135"/>
 <rect x="306.2" y="93.3" width="0.6" height="0.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.135"/>
-<ellipse cx="313.5" cy="86.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.135"/>
 <rect x="350.9" y="67.5" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.135"/><path d="M351.4,68.5 L351.4,69.85 M350.875,69.25 L351.4,69.85 L351.925,69.25" fill="none" stroke="#2E2A26" stroke-width="0.195"/>
 <rect x="355.5" y="80" width="2" height="3" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.135"/>
 <rect x="362.5" y="68" width="2" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.135"/>
@@ -1074,7 +1072,6 @@
 <text x="309.65" y="91.95" font-family="DejaVu Sans" font-size="1.275" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.357" stroke-linejoin="round" opacity="0.9">poteau télégraphique</text><text x="309.65" y="91.95" font-family="DejaVu Sans" font-size="1.275" text-anchor="middle" fill="#2E2A26">poteau télégraphique</text>
 <text x="309" y="95.9" font-family="DejaVu Sans" font-size="1.275" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.357" stroke-linejoin="round" opacity="0.9">pile de traverses</text><text x="309" y="95.9" font-family="DejaVu Sans" font-size="1.275" text-anchor="middle" fill="#2E2A26">pile de traverses</text>
 <text x="306.5" y="95.7" font-family="DejaVu Sans" font-size="1.275" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.357" stroke-linejoin="round" opacity="0.9">borne de pierre gravée</text><text x="306.5" y="95.7" font-family="DejaVu Sans" font-size="1.275" text-anchor="middle" fill="#2E2A26">borne de pierre gravée</text>
-<text x="313.5" y="83.45" font-family="DejaVu Sans" font-size="1.275" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.357" stroke-linejoin="round" opacity="0.9">point de fouille</text><text x="313.5" y="83.45" font-family="DejaVu Sans" font-size="1.275" text-anchor="middle" fill="#2E2A26">point de fouille</text>
 <text x="351.4" y="70.3" font-family="DejaVu Sans" font-size="1.275" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.357" stroke-linejoin="round" opacity="0.9">le signal carré rouillé</text><text x="351.4" y="70.3" font-family="DejaVu Sans" font-size="1.275" text-anchor="middle" fill="#2E2A26">le signal carré rouillé</text>
 <text x="356.5" y="84.8" font-family="DejaVu Sans" font-size="1.275" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.357" stroke-linejoin="round" opacity="0.9">pile de traverses</text><text x="356.5" y="84.8" font-family="DejaVu Sans" font-size="1.275" text-anchor="middle" fill="#2E2A26">pile de traverses</text>
 <text x="363.5" y="67.25" font-family="DejaVu Sans" font-size="1.275" text-anchor="middle" fill="none" stroke="#FFFDF5" stroke-width="0.357" stroke-linejoin="round" opacity="0.9">gros rocher</text><text x="363.5" y="67.25" font-family="DejaVu Sans" font-size="1.275" text-anchor="middle" fill="#2E2A26">gros rocher</text>
@@ -1107,28 +1104,27 @@
 <text x="1284" y="407.44" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: une ligne de chemin de fer a son fil, du côté du coteau, tous les 15 à 20 m</text>
 <text x="1258" y="433.6" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">3. Le dépôt de voie</text>
 <text x="1284" y="449.44" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: des traverses empilées, une borne kilométrique « 5 »</text>
-<text x="1284" y="465.28" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: fouiller le talus</text>
-<text x="1284" y="481.12" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À ramasser: pièce, clou daté, bouton, jeton (fiche fouille-ballast, à porter par ce point)</text>
-<text x="1284" y="496.96" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: Ceux qui partent: premiers pas derrière la grille, avec Jeanne</text>
-<text x="1284" y="512.8" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: le matériel de la dernière réparation, posé où le train de travaux l'a laissé</text>
-<text x="1258" y="538.96" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">4. Le signal carré</text>
-<text x="1284" y="554.8" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: une cocarde à damier rouge et blanc mangée de rouille, fermée: « on ne passe pas »</text>
-<text x="1284" y="570.64" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: rien de plus: un repère</text>
-<text x="1284" y="586.48" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: repère « le signal carré, rouillé » du plan (te4), aujourd'hui sans objet</text>
-<text x="1284" y="602.32" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: un carré protège l'entrée d'un tunnel: à gauche de la voie pour qui roule vers lui,</text>
-<text x="1284" y="618.16" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">face à lui; c'est aussi la face que montre la caméra du jeu (le point du plan, à droite de la</text>
-<text x="1284" y="634" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">voie, l'aurait montré de dos)</text>
-<text x="1258" y="660.16" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">5. Les derniers mètres</text>
-<text x="1284" y="676" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: des traverses, un essieu versé, un rocher tombé, des ronces; la bouche noire au bout</text>
-<text x="1284" y="691.84" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: cueillir les mûres</text>
-<text x="1284" y="707.68" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À ramasser: mûres (été, automne)</text>
-<text x="1284" y="723.52" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: Ceux qui partent, vers le portail; arrêt de la draisine (Les lettres en retard)</text>
-<text x="1284" y="739.36" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: la tranchée se referme, la friche gagne: on sent que plus personne ne vient</text>
-<text x="1258" y="765.52" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">Lisières</text>
-<text x="1284" y="781.36" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">le talus du nord (talus): la courbe est entaillée dans le coteau: le talus suit la voie à une</text>
-<text x="1284" y="797.2" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">douzaine de mètres, le cadre du jeu garde toujours les rails</text>
-<text x="1284" y="813.04" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">le talus du sud (talus): l'autre flanc de la même entaille, à une dizaine de mètres de la voie;</text>
-<text x="1284" y="828.88" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">au-delà, rien ne menait nulle part</text>
+<text x="1284" y="465.28" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: lire la borne (pas de fouille: même raison qu'au bout du garage)</text>
+<text x="1284" y="481.12" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: Ceux qui partent: premiers pas derrière la grille, avec Jeanne</text>
+<text x="1284" y="496.96" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: le matériel de la dernière réparation, posé où le train de travaux l'a laissé</text>
+<text x="1258" y="523.12" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">4. Le signal carré</text>
+<text x="1284" y="538.96" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: une cocarde à damier rouge et blanc mangée de rouille, fermée: « on ne passe pas »</text>
+<text x="1284" y="554.8" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: rien de plus: un repère</text>
+<text x="1284" y="570.64" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: repère « le signal carré, rouillé » du plan (te4), aujourd'hui sans objet</text>
+<text x="1284" y="586.48" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: un carré protège l'entrée d'un tunnel: à gauche de la voie pour qui roule vers lui,</text>
+<text x="1284" y="602.32" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">face à lui; c'est aussi la face que montre la caméra du jeu (le point du plan, à droite de la</text>
+<text x="1284" y="618.16" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">voie, l'aurait montré de dos)</text>
+<text x="1258" y="644.32" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">5. Les derniers mètres</text>
+<text x="1284" y="660.16" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À voir: des traverses, un essieu versé, un rocher tombé, des ronces; la bouche noire au bout</text>
+<text x="1284" y="676" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À faire: cueillir les mûres</text>
+<text x="1284" y="691.84" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">À ramasser: mûres (été, automne)</text>
+<text x="1284" y="707.68" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Quête ou texte: Ceux qui partent, vers le portail; arrêt de la draisine (Les lettres en retard)</text>
+<text x="1284" y="723.52" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">Pourquoi là: la tranchée se referme, la friche gagne: on sent que plus personne ne vient</text>
+<text x="1258" y="749.68" font-family="DejaVu Sans" font-size="13" fill="#2E2A26" font-weight="bold">Lisières</text>
+<text x="1284" y="765.52" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">le talus du nord (talus): la courbe est entaillée dans le coteau: le talus suit la voie à une</text>
+<text x="1284" y="781.36" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">douzaine de mètres, le cadre du jeu garde toujours les rails</text>
+<text x="1284" y="797.2" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">le talus du sud (talus): l'autre flanc de la même entaille, à une dizaine de mètres de la voie;</text>
+<text x="1284" y="813.04" font-family="DejaVu Sans" font-size="12" fill="#2E2A26">au-delà, rien ne menait nulle part</text>
 <text x="4" y="832.556" font-family="DejaVu Sans" font-size="13" font-weight="bold" fill="#2E2A26">Avant: en rouge, les endroits d'où l'écran ne montre rien (2977 m²)</text>
 <svg x="0" y="841.556" width="608" height="378.311" viewBox="294 48 90 56">
 <rect x="0" y="0" width="384" height="208" fill="#B7CC8E"/>
@@ -2981,7 +2977,6 @@
 <circle cx="92.5" cy="93.5" r="0.75" fill="#2F7F86"/>
 <circle cx="84.5" cy="89.5" r="0.75" fill="#2F7F86"/>
 <circle cx="77" cy="89" r="0.75" fill="#D9622B"/>
-<circle cx="61.5" cy="89.5" r="0.75" fill="#2F7F86"/>
 <circle cx="73.5" cy="86.5" r="0.75" fill="#2F7F86"/>
 <circle cx="285" cy="73.25" r="0.75" fill="#D9622B"/>
 <circle cx="284.9" cy="68.5" r="0.75" fill="#D9622B"/>
@@ -3030,7 +3025,6 @@
 <circle cx="353.5" cy="60" r="0.75" fill="#D9622B"/>
 <circle cx="309" cy="89.5" r="0.75" fill="#2F7F86"/>
 <circle cx="306.5" cy="93.6" r="0.75" fill="#D9622B"/>
-<circle cx="313.5" cy="86.5" r="0.75" fill="#2F7F86"/>
 <circle cx="351.4" cy="68" r="0.75" fill="#D9622B"/>
 <circle cx="356.5" cy="81.5" r="0.75" fill="#2F7F86"/>
 <circle cx="363.5" cy="69" r="0.75" fill="#2F7F86"/>

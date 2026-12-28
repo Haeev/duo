@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "poteau-du-telegraphe",
+  "name": "Poteau du télégraphe",
+  "model": "telegraph-pole",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Le fil de la ligne: de poteau en poteau, il mène au tunnel.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

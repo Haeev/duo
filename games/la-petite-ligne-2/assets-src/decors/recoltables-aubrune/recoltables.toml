@@ -1883,6 +1883,94 @@ budget = 60
 pourquoi = "angle de deux pans de muret, dans une case de 1 m"
 
 [[modeles]]
+id = "lineman-hut"
+famille = "mobilier"
+sorte = "guerite"
+graine = 2591
+budget = 500
+pourquoi = "la guérite du cantonnier: abri de moellons de 2,5 x 2 m, baie d'1,2 m, étagère, gamelle, sifflet, calendrier; la consigne émaillée dehors"
+
+[[modeles]]
+id = "square-signal"
+famille = "mobilier"
+sorte = "signal-carre"
+graine = 2593
+budget = 420
+pourquoi = "signal carré mécanique (4,5 m), cocarde à damier rouge et blanc rouillée, fermée"
+
+[[modeles]]
+id = "telegraph-pole"
+famille = "mobilier"
+sorte = "poteau-telegraphique"
+graine = 2609
+budget = 160
+pourquoi = "poteau du télégraphe (6 m) un peu penché, quatre isolateurs, deux bouts de fil cassés"
+
+[[modeles]]
+id = "kilometre-stone"
+famille = "mobilier"
+sorte = "borne-kilometrique"
+graine = 2617
+budget = 60
+pourquoi = "borne kilométrique 5, pierre blanchie"
+
+[[modeles]]
+id = "stair-head"
+famille = "mobilier"
+sorte = "tete-d-escalier"
+graine = 2621
+budget = 260
+pourquoi = "tête de l'escalier de service du tunnel, prise dans le talus: trois marches, puis le noir"
+
+[[modeles]]
+id = "tunnel-track"
+famille = "mobilier"
+sorte = "voie-de-tunnel"
+graine = 2633
+budget = 140
+pourquoi = "coupon de voie de 4 m posé sur la dalle du tunnel: on marche dessus (9 cm au plus)"
+
+[[modeles]]
+id = "tunnel-niche"
+famille = "mobilier"
+sorte = "niche"
+graine = 2647
+budget = 260
+pourquoi = "niche de cheminot: arc de pierre, creux noir, assise, lampe de mineur au clou"
+
+[[modeles]]
+id = "tunnel-niche-box"
+famille = "mobilier"
+sorte = "niche-de-la-boite"
+graine = 2657
+budget = 300
+pourquoi = "la dernière niche: la même, avec la boîte en fer d'Émile sur l'assise"
+
+[[modeles]]
+id = "tunnel-rubble"
+famille = "mobilier"
+sorte = "eboulis"
+graine = 2659
+budget = 900
+pourquoi = "éboulis qui ferme le tunnel (5 x 4 m); le rail de droite brille au pied"
+
+[[modeles]]
+id = "standing-stone"
+famille = "mobilier"
+sorte = "pierre-levee"
+graine = 2663
+budget = 160
+pourquoi = "la Pierre Levée de la Côte: un bloc dressé de 2,6 m"
+
+[[modeles]]
+id = "spring-shrine"
+famille = "mobilier"
+sorte = "oratoire"
+graine = 2671
+budget = 260
+pourquoi = "l'oratoire de la source: niche de pierre, bassin au pied, un bouquet"
+
+[[modeles]]
 id = "music-stand"
 famille = "mobilier"
 sorte = "pupitre"

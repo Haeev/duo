@@ -40,6 +40,7 @@ const CarteBrute = v.looseObject({
       }),
     }),
   ),
+  interests: v.record(v.string(), v.unknown()),
   graph: v.looseObject({
     nodes: v.record(v.string(), Xy),
     edges: v.array(v.looseObject({ a: v.string(), b: v.string() })),
@@ -51,7 +52,10 @@ const CarteBrute = v.looseObject({
 const PlanLu = v.looseObject({
   taille: v.looseObject({ hauteur: Num }),
   zones: v.record(v.string(), v.looseObject({ poly: v.array(v.tuple([Num, Num])) })),
-  noeuds: v.record(v.string(), v.looseObject({ x: Num, y: Num, zone: v.string() })),
+  noeuds: v.record(
+    v.string(),
+    v.looseObject({ x: Num, y: Num, zone: v.string(), dans: v.optional(v.string()) }),
+  ),
   aretes: v.array(v.looseObject({ a: v.string(), b: v.string(), verrou: v.nullable(v.string()) })),
   liaisons: v.optional(
     v.array(v.looseObject({ a: v.string(), b: v.string(), verrou: v.nullable(v.string()) })),
@@ -106,6 +110,16 @@ const PlanLu = v.looseObject({
     }),
   ),
   points_nommes: v.array(v.looseObject({ id: v.string(), x: Num, y: Num })),
+  points_interet: v.array(
+    v.looseObject({
+      id: v.string(),
+      nom: v.string(),
+      type: v.string(),
+      noeud: v.string(),
+      x: Num,
+      y: Num,
+    }),
+  ),
 });
 
 const MeubleCompose = v.looseObject({
@@ -536,6 +550,20 @@ export function assembler(
       // Chaque escalier relie deux niveaux: l'arête s'écrit une fois, depuis le premier des deux.
       if (iid < vers) arete(ici, autre, 'porte');
     }
+    for (const p of it.passages ?? []) {
+      const ici = `${iid}-${idJeu(p.id)}`.slice(0, ID_MAX);
+      const dehors = `passage-${ici}`.slice(0, ID_MAX);
+      const width = p.largeur === undefined ? {} : { width: p.largeur };
+      portes[dehors] = { x: p.dehors.x, y: p.dehors.y, facing: p.dehors.regard, to: ici, ...width };
+      doors[ici] = { x: p.x, y: p.y, facing: p.regard, to: dehors, ...width };
+      noeuds[dehors] = { x: p.dehors.x, y: p.dehors.y };
+      noeuds[ici] = { x: at.x + p.x, y: at.y + p.y };
+      const lock = p.verrou === undefined ? null : idJeu(p.verrou);
+      aretes.push({ a: idJeu(p.noeud), b: dehors, kind: 'chemin', lock });
+      arete(dehors, ici, 'porte');
+      if (entree === null) entree = ici;
+      else arete(entree, ici, 'interieur');
+    }
     for (const p of it.points) {
       room.points[p.id] = { x: p.x, y: p.y };
       noeuds[p.id] = { x: at.x + p.x, y: at.y + p.y };
@@ -545,9 +573,19 @@ export function assembler(
   }
   if (oublies.length > 0) throw new ErreurPlan(oublies);
   carte.doors = portes;
+  // Les points d'intérêt des nœuds souterrains: leur place sur la colline, leur nœud dans la pièce.
+  for (const p of plan.points_interet)
+    if (plan.noeuds[p.noeud]?.dans !== undefined)
+      carte.interests[idJeu(p.id)] = {
+        name: p.nom,
+        kind: idJeu(p.type),
+        node: idJeu(p.noeud),
+        x: p.x,
+        y: p.y,
+      };
   // Le bâtiment nomme son intérieur de plain-pied.
   for (const it of Object.values(src.interieurs))
-    if (it.niveau === 0) {
+    if (it.niveau === 0 && it.batiment !== null) {
       const building = carte.buildings[idJeu(it.batiment)];
       if (building !== undefined) building.interior = idJeu(it.id);
     }
@@ -711,7 +749,11 @@ function eprouverVerrous(
       }
     }
     for (const [k, n] of Object.entries(plan.noeuds))
-      if (!vus.has(k) && atteint[Math.trunc(n.y) * W + Math.trunc(n.x)] === 1)
+      if (
+        n.dans === undefined &&
+        !vus.has(k) &&
+        atteint[Math.trunc(n.y) * W + Math.trunc(n.x)] === 1
+      )
         erreurs.push(
           `verrou ${id} fermé: le nœud ${k} (zone ${n.zone}) est atteint à pied par la grille, le verrou se contourne`,
         );
