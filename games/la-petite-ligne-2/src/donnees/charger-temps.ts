@@ -102,7 +102,12 @@ function loadTrams(files: Files, base: string, problems: string[]): TramNetwork 
   if (!Object.keys(files).some((path) => path.startsWith(`${base}/tramway/`))) return null;
   const engine = tram.now();
   if (engine === null) {
-    problems.push(`${base}/tramway: le lieu doit déclarer \`"systems": ["tramway"]\` (lieu.json)`);
+    const { systems } = (files[`${base}/lieu.json`] ?? {}) as { readonly systems?: unknown };
+    problems.push(
+      Array.isArray(systems) && systems.includes(tram.id)
+        ? `${base}/tramway: système « ${tram.id} » déclaré, mais pas chargé avant la lecture (ADR 0031)`
+        : `${base}/tramway: le lieu doit déclarer \`"systems": ["${tram.id}"]\` (lieu.json)`,
+    );
     return null;
   }
   const sheets = parseFolder(engine.TramSheetSchema, files, `${base}/tramway`, problems);
