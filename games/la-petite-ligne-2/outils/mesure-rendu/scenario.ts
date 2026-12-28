@@ -17,6 +17,8 @@ export interface Blocage {
   readonly tuiles: number;
   /** Plus longue image pendant l'attente (trajet, pièce): la préparation ne doit pas s'y voir. */
   readonly attente: number;
+  /** La même, sans les images au noir. */
+  readonly attenteVue: number;
   readonly tuilesAttente: number;
   /** Les images les plus longues: leur rang, leur durée, les programmes compilés pendant elles. */
   readonly pires: readonly Lente[];
@@ -27,6 +29,8 @@ interface Lente {
   readonly rang: number;
   readonly ms: number;
   readonly programmes: number;
+  /** Exposition de cette image (0: au noir, on ne la voit pas). */
+  readonly lumiere: number;
 }
 
 export interface Fuite {
@@ -103,10 +107,11 @@ async function jouer(
   r: GameRenderer,
   images: number,
   avant: () => void = () => undefined,
-): Promise<{ image: number; tuiles: number; pires: readonly Lente[] }> {
+): Promise<{ image: number; vue: number; tuiles: number; pires: readonly Lente[] }> {
   const lentes: Lente[] = [];
   let programmes = r.stats().programs;
   let image = 0;
+  let vue = 0;
   let tuiles = 0;
   for (let i = 0; i < images; i++) {
     avant();
@@ -116,12 +121,18 @@ async function jouer(
     pas = Math.max(DT, ms / 1000);
     image = Math.max(image, ms);
     const stats = r.stats();
+    if (stats.fade > 0) vue = Math.max(vue, ms);
     tuiles = Math.max(tuiles, stats.tiles?.buildMs ?? 0);
-    lentes.push({ rang: i, ms: Math.round(ms), programmes: stats.programs - programmes });
+    lentes.push({
+      rang: i,
+      ms: Math.round(ms),
+      programmes: stats.programs - programmes,
+      lumiere: Math.round(stats.fade * 100) / 100,
+    });
     programmes = stats.programs;
     await pause();
   }
-  return { image, tuiles, pires: lentes.sort((a, b) => b.ms - a.ms).slice(0, 6) };
+  return { image, vue, tuiles, pires: lentes.sort((a, b) => b.ms - a.ms).slice(0, 6) };
 }
 
 window.scenarios = {
@@ -144,6 +155,7 @@ window.scenarios = {
     return {
       ...apres,
       attente: attente.image,
+      attenteVue: attente.vue,
       tuilesAttente: attente.tuiles,
       piresAttente: attente.pires,
     };
@@ -166,6 +178,7 @@ window.scenarios = {
     return {
       ...apres,
       attente: attente.image,
+      attenteVue: attente.vue,
       tuilesAttente: attente.tuiles,
       piresAttente: attente.pires,
     };
