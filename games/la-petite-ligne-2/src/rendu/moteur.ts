@@ -83,8 +83,10 @@ import {
   fadeStep,
   gameLightSheets,
   isRoomUnlit,
+  lampHosts,
   roomHearth,
   type LitSpot,
+  tradingHouses,
 } from './lieu/eclairage';
 import { type TileStats, TiledPlace } from './lieu/grand-lieu';
 import { type ModelSource, PlaceScene } from './lieu/lieu';
@@ -837,8 +839,7 @@ class Engine implements GameRenderer {
     this.trip.fade(dt, frame.players, this.toCamera);
     // Le bourg se construit derrière, autour du quai où l'on descendra: rien ne fige à l'arrivée.
     const landing = world.players[this.options.view.localIndex() ?? 0].body;
-    this.prepareOutside([landing]);
-    this.place?.regroup();
+    if (!this.prepareOutside([landing])) this.place?.regroup();
     this.highlight.update(dt, null, this.resolveAim);
     this.daylight.update(world.minutes, pose.x, pose.y, viewRadius(pose, this.aspect));
     this.background.copy(this.daylight.tableColor);
@@ -851,9 +852,10 @@ class Engine implements GameRenderer {
     return true;
   }
 
-  /** Construit d'avance, un peu par image, les tuiles de la première image dehors. */
-  private prepareOutside(spots: readonly Spot[]): void {
-    if (spots.length > 0) this.tiled?.prepare(spots, viewRadius(this.rig.pose(), this.aspect));
+  /** Construit d'avance, un peu par image, les tuiles de la première image dehors; vrai si occupé. */
+  private prepareOutside(spots: readonly Spot[]): boolean {
+    if (spots.length === 0 || this.tiled === null) return false;
+    return this.tiled.prepare(spots, viewRadius(this.rig.pose(), this.aspect));
   }
 
   /** Arrivée: le train disparaît, le lieu revient, les personnages se posent au quai d'arrivée. */
@@ -952,7 +954,7 @@ class Engine implements GameRenderer {
     }
     tiled.lightBuildings(this.litBuildings, step);
     for (const lamp of this.lights?.lamps ?? [])
-      if (lamp.follows !== undefined) lamp.share = tiled.buildingShare(lamp.follows);
+      if (lamp.follows !== undefined) lamp.share = tiled.buildingShare(lamp.follows, world.minutes);
   }
 
   /**
@@ -1090,9 +1092,7 @@ class Engine implements GameRenderer {
     this.litMinute = Number.NaN;
     this.litFinder = null;
     this.litBuildings = new Map();
-    this.lampHosts = Object.entries(this.options.view.content.places[id]?.map.buildings ?? {}).map(
-      ([host, building]) => ({ id: host, ...building.rect }),
-    );
+    this.lampHosts = lampHosts(this.options.view.content, id);
     this.spaces = null;
     this.room = undefined;
     this.exits = [];
@@ -1147,6 +1147,10 @@ class Engine implements GameRenderer {
         this.options.allFaces === true
           ? { ...HARVEST_LOOK, semis: { ...HARVEST_LOOK.semis, minPitchDeg: null } }
           : HARVEST_LOOK,
+        {
+          crowd: CrowdLayer.wanted(place),
+          houses: tradingHouses(this.options.view.content, place),
+        },
       );
       this.tiled.eye.camera = this.camera;
       this.scene.add(this.tiled.root);
@@ -1534,7 +1538,6 @@ class Engine implements GameRenderer {
       subject.z = feet.y;
     }
     place.applyOcclusion(place.occlusion.update(dt, subjects, this.toCamera));
-    place.regroup();
     const radius = imposed?.reach ?? viewRadius(pose, this.aspect);
     this.held.x = pose.x;
     this.held.y = pose.y;
@@ -1545,7 +1548,7 @@ class Engine implements GameRenderer {
       this.tiled?.viewRoom(this.toCamera);
       if (this.tiled !== null) place.cutDoors(this.toCamera, ROOM_SETTINGS.frontDot);
       this.lightRoom(room, world, placeContent);
-      this.prepareOutside(this.exits);
+      if (!this.prepareOutside(this.exits)) place.regroup();
     } else {
       this.tiled?.update(
         dt,
@@ -1556,6 +1559,7 @@ class Engine implements GameRenderer {
         subjects,
         this.toCamera,
       );
+      place.regroup();
       this.lightBuildings(dt, world, placeContent);
     }
     if (this.trains !== null) {

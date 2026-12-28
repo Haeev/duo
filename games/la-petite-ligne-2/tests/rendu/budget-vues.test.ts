@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { SUN_LAYER } from '../../src/rendu/encre/ombres';
 import { INK_SETTINGS } from '../../src/rendu/encre/reglages';
 import { type Eye, type FusedPiece, trimFused } from '../../src/rendu/lieu/tri-exemplaires';
-import { type AubruneView, buildAubruneView } from './vue-aubrune';
+import { type PlaceView, buildAubruneView } from './vue-aubrune';
 
 /** Les vues les plus chargées des 138 points du graphe de la carte (nom, x, y). */
 const HOT = [
@@ -25,7 +25,7 @@ const HOT = [
   ['quai', 204, 102.5],
 ] as const;
 
-let aubrune: AubruneView;
+let aubrune: PlaceView;
 
 beforeAll(async () => {
   aubrune = await buildAubruneView();
