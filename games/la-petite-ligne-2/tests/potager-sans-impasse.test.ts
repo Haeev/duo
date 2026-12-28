@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { restoreWorld } from '../src/sauvegarde/sauvegarde';
 import { calendarOf } from '../src/simulation/monde/calendrier';
 import { createSim, type Sim } from '../src/simulation/noyau/pas';
+import { journal } from '../src/simulation/quetes/lecture';
 import { countHeld } from '../src/simulation/regles/conditions';
 import { giveItem } from '../src/simulation/sac/actions';
 import { MEMBERS } from './aides';
@@ -234,6 +235,11 @@ describe('la commande n’attend jamais une saison', () => {
 
   it('les radis remis sans les œufs: Firmin ne réclame plus que les œufs', () => {
     const sim = order(3);
+    const asked = (): string | undefined =>
+      journal(sim.world, sim.content, 1)
+        .find((q) => q.quest === ACT_2)
+        ?.steps.find((s) => s.id === 'commande-jardin')?.objective;
+    expect(asked()).toMatch(/quatre œufs, et quatre radis/);
     for (const slots of sim.world.players.map((p) => p.toolbar))
       slots.forEach((s, i) => {
         if (s?.item === 'oeuf' || s?.item === 'pomme') slots[i] = null;
@@ -241,6 +247,8 @@ describe('la commande n’attend jamais une saison', () => {
     giveItem(contextOf(sim), 0, 'radis', 4);
     expect(talk(sim, 0, 'firmin')).toContain('firmin-radis-merci#a1');
     expect(passed(sim, ACT_2)).not.toContain('commande-jardin');
+    expect(asked()).toMatch(/que quatre œufs/);
+    expect(asked()).not.toMatch(/radis|pommes/);
     for (const p of [0, 1] as const)
       expect(talk(sim, p, 'firmin')[0]).toBe('firmin-commande-oeufs#n1');
     giveItem(contextOf(sim), 1, 'oeuf', 4);

@@ -109,6 +109,22 @@ export const QuestStepSchema = v.strictObject({
   id: IdSchema,
   /** Ligne du carnet: ce qu'il faut faire, en une phrase (R70). */
   objective: TextSchema,
+  /**
+   * L'étape à moitié faite: la première ligne dont tout le `when` est vrai remplace `objective`, pour
+   * ne plus demander ce qui est déjà remis.
+   */
+  objectives: v.exactOptional(
+    v.pipe(
+      v.array(
+        v.strictObject({
+          when: v.pipe(v.array(StepConditionSchema), v.minLength(1)),
+          text: TextSchema,
+        }),
+      ),
+      v.minLength(1),
+      v.maxLength(4),
+    ),
+  ),
   /** Où mène le repère affiché 3 secondes à la demande (réponse 68), `null`: aucun. */
   target: v.nullable(
     v.union([v.strictObject({ point: IdSchema }), v.strictObject({ villager: IdSchema })]),

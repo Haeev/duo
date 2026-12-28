@@ -512,14 +512,17 @@ function checkQuest(env: Env, line: QuestLineDef): void {
       checkEffects(env, [...step.onStart, ...step.onDone], where);
       if (step.decision !== undefined) checkDecisionStep(env, step, where);
       if (step.alarm !== undefined) checkAlarmStep(env, step, where);
-      for (const problem of checkAgreementTags(step.objective))
-        problems.push(`${where}: ${problem}`);
-      for (const { raw, name, arg } of objectiveTokens(step.objective)) {
-        const token = Object.hasOwn(OBJECTIVE_TOKENS, name) ? OBJECTIVE_TOKENS[name] : undefined;
-        if (token === undefined)
-          problems.push(`${where}: mot à remplacer inconnu « ${raw} » dans l'objectif`);
-        else if (!token.check(place, arg))
-          problems.push(`${where}: « ${raw} » ne désigne rien dans ce lieu`);
+      for (const { when, text } of step.objectives ?? [])
+        checkConditions(env, when, `${where}, objectif « ${text} »`, null);
+      for (const text of [step.objective, ...(step.objectives ?? []).map((o) => o.text)]) {
+        for (const problem of checkAgreementTags(text)) problems.push(`${where}: ${problem}`);
+        for (const { raw, name, arg } of objectiveTokens(text)) {
+          const token = Object.hasOwn(OBJECTIVE_TOKENS, name) ? OBJECTIVE_TOKENS[name] : undefined;
+          if (token === undefined)
+            problems.push(`${where}: mot à remplacer inconnu « ${raw} » dans l'objectif`);
+          else if (!token.check(place, arg))
+            problems.push(`${where}: « ${raw} » ne désigne rien dans ce lieu`);
+        }
       }
     });
     for (const id of ids) earlier.add(id);
