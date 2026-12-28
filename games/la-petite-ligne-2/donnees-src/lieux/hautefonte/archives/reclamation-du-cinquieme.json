@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "type": "piece",
+  "id": "reclamation-du-cinquieme",
+  "title": "Réclamation d'un voisin",
+  "look": "letter",
+  "from": "Un locataire du cinquième",
+  "date": "Février 1987",
+  "lines": [
+    "Monsieur le chef de gare,",
+    "Chaque nuit à {heure}, votre train de marée me réveille.",
+    "C'est faux: neuf minutes plus tôt, c'est une horloge qui me réveille, en ne sonnant pas.",
+    "On ne dort pas, avec un silence pareil.",
+    "Je demande {demande}.",
+    "{nom}, {adresse}"
+  ],
+  "fields": [
+    {
+      "id": "heure",
+      "kind": "hour",
+      "text": "5 h 21",
+      "value": "05:21",
+      "zoom": null
+    },
+    {
+      "id": "demande",
+      "kind": "mention",
+      "text": "une paire de pantoufles",
+      "value": "pantoufles",
+      "zoom": null
+    },
+    {
+      "id": "nom",
+      "kind": "name",
+      "text": "Ernest Traversin",
+      "value": "ernest-traversin",
+      "zoom": null
+    },
+    {
+      "id": "adresse",
+      "kind": "address",
+      "text": "14, rue de la Lampisterie",
+      "value": "14-lampisterie",
+      "zoom": null
+    }
+  ],
+  "stamp": {
+    "text": "Classé sans suite",
+    "ink": "violet"
+  },
+  "note": "Je lui ai répondu. Il a répondu à ma réponse. Nous nous écrivîmes six ans.",
+  "onSite": false,
+  "misleading": false
+}

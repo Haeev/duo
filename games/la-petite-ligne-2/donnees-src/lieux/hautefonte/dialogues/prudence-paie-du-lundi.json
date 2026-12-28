@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "prudence-paie-du-lundi",
+  "villager": "prudence",
+  "priority": 57,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.paie",
+      "equals": "fait"
+    },
+    {
+      "type": "weekday_is",
+      "weekdays": ["monday"]
+    },
+    {
+      "type": "days_since",
+      "key": "hautefonte.paie.versee",
+      "atLeast": 7
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "time_is",
+        "from": 720,
+        "to": 780
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Lundi. Trente euros par personne, en pièces et en enveloppe. Signez ici. Là. Vous signez de mieux en mieux.",
+      "emote": "joy",
+      "next": "paie"
+    },
+    "paie": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_money",
+          "amount": 3000,
+          "to": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "hautefonte.paie.versee",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "prudence",
+      "text": "Caisse 512/D, toujours. Elle n'existe toujours pas. Elle est d'une ponctualité remarquable.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

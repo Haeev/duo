@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "corbiere-inventaire-rappel",
+  "villager": "corbiere",
+  "priority": 58,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte2.corbiere-consigne",
+      "equals": "fait"
+    },
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte2.inventaire",
+      "equals": "ouvert"
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Les papiers vous attendent, là où vous les avez laissés. Un bureau ici, l'autre au 503. Je n'ai touché à rien. Presque.",
+      "emote": null,
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "corbiere",
+      "text": "Si vous séchez, demandez un indice en marge. Au bout de trois, je m'en charge moi-même. Il n'y a aucune honte. J'en vis.",
+      "emote": null,
+      "next": null
+    }
+  }
+}
