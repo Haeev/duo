@@ -67,6 +67,12 @@ function castMember(c: Content): { villager: string; scene: string } {
   throw new Error('aucune scène avec un habitant');
 }
 
+/** L'habitant de la demande est au bourg dès le début: un absent ne demande rien. */
+function present(files: Record<string, Json>, villager: string): void {
+  const def = files[`lieux/aubrune/habitants/${villager}.json`] as { life: Json };
+  def.life = { ...def.life, arrives: null };
+}
+
 /** Contenu où une seule demande factice existe, chance 1, dès le jour 1, pour cet habitant. */
 function onlyFake(villager: string, extra: Partial<Json> = {}): Content {
   return contentWith((files) => {
@@ -75,6 +81,7 @@ function onlyFake(villager: string, extra: Partial<Json> = {}): Content {
       if (path.startsWith('lieux/aubrune/demandes/')) Reflect.deleteProperty(files, path);
     const rules = files['lieux/aubrune/demandes.json'] as Json;
     files['lieux/aubrune/demandes.json'] = { ...rules, chance: 1, firstDay: 1 };
+    present(files, villager);
     files['lieux/aubrune/demandes/factice.json'] = {
       schema: 1,
       id: 'factice',
@@ -262,6 +269,7 @@ describe("une scène jouée une fois n'escamote pas la demande", () => {
         if (path.startsWith('lieux/aubrune/demandes/')) Reflect.deleteProperty(files, path);
       const rules = files['lieux/aubrune/demandes.json'] as Json;
       files['lieux/aubrune/demandes.json'] = { ...rules, chance: 1, firstDay: 1 };
+      present(files, 'colette');
       files['lieux/aubrune/demandes/factice.json'] = {
         schema: 1,
         id: 'factice',

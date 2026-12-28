@@ -20,8 +20,6 @@ export const DIALOGUE_EXCEPTIONS: Readonly<Record<string, string>> = {
   'fin-injouable:marthe-pour-qui': 'C01, Nuit des lumignons (lot C)',
   'fin-injouable:honorine-louche': 'C01, Concours de la soupe (lot C)',
   'fin-injouable:firmin-devise': 'C01, Veillée du premier train (lot C)',
-  'don-repetable:margot-legumes': 'C52, panier de la guerre de la soupe (lot F)',
-  'don-repetable:margot-panier': 'C52, panier du concours (lot F)',
   'don-repetable:controleur-chariot':
     'voulu: le seul repas du prologue, sans limite pour que l’étape « manger » ne se bloque jamais',
   'don-repetable:potager': 'lieu d’essai (essai-halte), hors du jeu',
@@ -133,8 +131,16 @@ function checkGifts(
   if (dialogue.once !== null) return;
   const gifts = blocksOf(dialogue).filter((b) => givesSomething(b.effects));
   if (gifts.length === 0) return;
+  // Le fait écrit avec le don ferme le dialogue (`when`), ou l'aiguille ailleurs (`branch`).
+  const turned = Object.values(dialogue.nodes).flatMap((node) =>
+    node.kind === 'branch'
+      ? node.cases.flatMap((c) =>
+          c.when.map((condition): Condition => ({ type: 'not', condition })),
+        )
+      : [],
+  );
   const kept = gifts.every((b) =>
-    dialogue.when.some((c) => b.effects.some((e) => guardsAgainst(c, e))),
+    [...dialogue.when, ...turned].some((c) => b.effects.some((e) => guardsAgainst(c, e))),
   );
   if (!kept)
     report(

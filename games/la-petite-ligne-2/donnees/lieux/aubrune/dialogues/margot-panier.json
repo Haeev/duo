@@ -29,6 +29,15 @@
         "item": "soupe-de-legumes",
         "count": 1
       }
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "days_since",
+        "key": "aubrune.concours.panier",
+        "of": "actor",
+        "atMost": 0
+      }
     }
   ],
   "once": null,
@@ -65,6 +74,13 @@
           "type": "give_item",
           "item": "pomme-de-terre",
           "count": 1
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.concours.panier",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
         }
       ],
       "next": "a1",

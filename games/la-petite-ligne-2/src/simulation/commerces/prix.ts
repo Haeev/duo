@@ -250,10 +250,19 @@ export function knownPrices(world: ReadonlyWorld, item: string): { shop: string;
     .sort((a, b) => b.cents - a.cents || a.shop.localeCompare(b.shop));
 }
 
-/** Tous les commerces du jeu, par identifiant (pour retrouver le tenancier d'un prix retenu). */
-export function allShops(content: Content): Map<string, ShopDef> {
+/** Par table de lieux: un lieu qui arrive (ADR 0029) la remplace, et la liste se refait. */
+const shopLists = new WeakMap<Content['places'], ReadonlyMap<string, ShopDef>>();
+
+/**
+ * Tous les commerces du jeu présents, par identifiant (tenancier d'un prix retenu, répliques). À
+ * redemander à chaque usage, sans en garder copie.
+ */
+export function allShops(content: Content): ReadonlyMap<string, ShopDef> {
+  const known = shopLists.get(content.places);
+  if (known !== undefined) return known;
   const out = new Map<string, ShopDef>();
   for (const place of Object.values(content.places))
     for (const shop of Object.values(place.shops)) out.set(shop.id, shop);
+  shopLists.set(content.places, out);
   return out;
 }

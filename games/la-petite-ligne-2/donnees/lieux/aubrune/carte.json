@@ -454,6 +454,22 @@
       "pourquoi": "là où l'on monte à deux: le point du quai"
     },
     {
+      "id": "caisse-commande",
+      "type": "caisse",
+      "x": 206.5,
+      "y": 102.5,
+      "rotation": 0,
+      "pourquoi": "la caisse de la commande du samedi, au pied du poteau et contre l'ardoise de la commande: on lit la liste, on remplit la caisse; troisième rangée, hors du bord du quai"
+    },
+    {
+      "id": "panneau-gare",
+      "type": "panneau-de-gare",
+      "x": 192.5,
+      "y": 102.5,
+      "rotation": 2,
+      "pourquoi": "le nom de la halte se lit depuis le train, donc tourné vers la voie; au dos du quai (troisième rangée, hors du bord où l'on monte), entre les deux bancs, à l'ouest: le poteau où l'on monte le porte déjà à l'est"
+    },
+    {
       "id": "reverbere-quai-1",
       "type": "lanterne-de-quai",
       "x": 188,
@@ -620,6 +636,14 @@
         }
       ],
       "pourquoi": "en travers de la route du Gué au sud de la voie, socle au bord est de la chaussée, à droite de qui monte vers le nord, côté maison de Firmin (qui se tient contre lui); absente quand la lisse fleurie est baissée"
+    },
+    {
+      "id": "croix-pn-eglise",
+      "type": "croix-de-saint-andre",
+      "x": 256.5,
+      "y": 94.5,
+      "rotation": 0,
+      "pourquoi": "passage à niveau non gardé de la rue de l'Église: la croix de Saint-André au bord de la chaussée, hors des pavés et du ballast, en travers du regard de qui prend la rue (elle barre la route des yeux, jamais la voie); la croix se lit des deux côtés, du bourg comme de l'église"
     },
     {
       "id": "pompe-de-la-place",

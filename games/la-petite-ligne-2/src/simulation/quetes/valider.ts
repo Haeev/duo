@@ -8,6 +8,8 @@
  * `valider-dialogues.ts`.
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
+import type { Steps } from '../../donnees/etapes';
+import { placeIsKnown } from '../../donnees/lieux';
 import type {
   QuestLineDef,
   QuestStepDef,
@@ -326,7 +328,7 @@ function checkEffects(env: Env, effects: readonly StepEffect[], at: string): voi
         break;
       case 'travel_to':
         if (e.place === place.def.id) problems.push(`${at}: départ vers le lieu même`);
-        if (!(e.place in env.content.places) && e.ending === undefined)
+        if (!placeIsKnown(env.content, e.place) && e.ending === undefined)
           problems.push(
             `${at}: lieu « ${e.place} » absent du jeu et pas d'écran de fin (\`ending\`)`,
           );
@@ -566,10 +568,12 @@ function checkSagas(content: Content, problems: string[]): void {
     }
 }
 
-export function validateStory(content: Content, base: BaseCheckers): string[] {
+/** Cède la main entre deux suites et deux scènes (contrôle d'un lieu qui arrive, ADR 0029). */
+export function* storyChecks(content: Content, base: BaseCheckers): Steps<string[]> {
   const problems: string[] = [];
   const facts = collectFacts(content);
   const heads = checkedHeads(content);
+  yield;
   const owner = new Map<string, string>();
   for (const place of Object.values(content.places)) {
     const env: Env = {
@@ -588,10 +592,14 @@ export function validateStory(content: Content, base: BaseCheckers): string[] {
         problems.push(`lieu ${place.def.id}, quête ${line.id}: identifiant déjà pris à ${first}`);
       owner.set(line.id, place.def.id);
       checkQuest(env, line);
+      yield;
     }
     for (const scene of Object.values(place.scenes)) checkScene(env, scene);
+    yield;
     checkMapFacts(env);
+    yield;
     checkDialogues(place, problems);
+    yield;
   }
   checkSagas(content, problems);
   return problems;

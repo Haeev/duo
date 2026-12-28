@@ -1237,8 +1237,8 @@
     },
     "halte": {
       "boite": [
-        [-7.384, -0.018, -3.693],
-        [5.639, 6.872, 3.695]
+        [-7.392, -0.018, -3.699],
+        [5.639, 6.872, 3.693]
       ],
       "budget": 6000,
       "economie": 0,
@@ -1316,23 +1316,23 @@
           "z": 3.0
         }
       ],
-      "morceaux": 809,
+      "morceaux": 846,
       "noeud": "halte",
       "nom": "la halte",
-      "octets": 510316,
+      "octets": 537540,
       "porte": {
         "facade": "sud",
         "position": 0.5,
         "x": 0.0,
         "z": 3.0
       },
-      "triangles": 5384,
+      "triangles": 5675,
       "trianglesParMateriau": {
         "bois": 448,
         "metal": 914,
-        "moellon": 106,
-        "pierre": 1626,
-        "tuile": 2054,
+        "moellon": 113,
+        "pierre": 1778,
+        "tuile": 2186,
         "vitre": 14,
         "volet": 222
       }

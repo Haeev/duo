@@ -5,11 +5,11 @@
     "corpulence": "mince | moyenne | ronde | enfant (silhouette adult-*-slim, -medium, -round, child-*)",
     "age": "adulte | mur | age (rides)",
     "peau": "0 à 7, `skin` de la fiche",
-    "cheveux": { "coupe": "court | raie | chignon | chignon-bas | carre | aucun", "couleur": "nom du nuancier, cheveux (pièce hair-*)" },
+    "cheveux": { "coupe": "court | toupet | raie | chignon | chignon-bas | carre | aucun", "couleur": "nom du nuancier, cheveux (pièce hair-*)" },
     "sourcils": { "couleur": "nom du nuancier, cheveux (zone sourcils de head-*)", "epais": false },
     "iris": "noisette | brun | gris | bleu | vert | ambre",
     "nez": "rond | pointu | fort",
-    "haut": { "type": "pull | col-roule | tee | debardeur | robe", "couleur": "nom du nuancier, tissus", "col": "robe seulement: couleur du col" },
+    "haut": { "type": "pull | col-roule | tee | debardeur | robe | veste", "couleur": "nom du nuancier, tissus", "col": "robe: couleur du col; veste: couleur de la chemise" },
     "gilet": "couleur de accessory-vest, ou null",
     "bonnet": "null, ou { couleur, bas } (hat-beanie-pompom; bas: le bonnet cache les yeux)",
     "bouche": "sourire | coin | plat (humeur au repos)",
@@ -378,6 +378,41 @@
     "joues": false,
     "accessoires": [
       "etiquette"
+    ]
+  },
+  "leonce": {
+    "note": "Léonce Bardet, 56 ans, patron de la brasserie du Terminus: tonnant et généreux, tête carrée, joues rougies par les fourneaux, cheveux châtains en boucles relevées, veste de travail bleue sur chemise craie et tablier de lin de sa fiche, la louche brandie comme un bâton de chef. Peau pêche.",
+    "tete": "carre",
+    "corpulence": "ronde",
+    "age": "mur",
+    "peau": 1,
+    "cheveux": {
+      "coupe": "toupet",
+      "couleur": "chatain"
+    },
+    "sourcils": {
+      "couleur": "chatain",
+      "epais": true
+    },
+    "iris": "brun",
+    "nez": "fort",
+    "haut": {
+      "type": "veste",
+      "couleur": "bleu_de_travail",
+      "col": "craie"
+    },
+    "gilet": null,
+    "bonnet": null,
+    "bouche": "sourire",
+    "yeux": "ouverts",
+    "content": "rire",
+    "pilosite": null,
+    "lunettes": null,
+    "compact": true,
+    "joues": true,
+    "accessoires": [
+      "tablier",
+      "louche"
     ]
   }
 }

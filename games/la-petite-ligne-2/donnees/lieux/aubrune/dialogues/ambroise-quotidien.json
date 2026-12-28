@@ -46,6 +46,20 @@
               "type": "remembered",
               "key": "aubrune.tour.ambroise",
               "equals": 4
+            },
+            {
+              "type": "remembered",
+              "key": "aubrune.halte.pendule"
+            }
+          ],
+          "next": "b4-apres"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.tour.ambroise",
+              "equals": 4
             }
           ],
           "next": "b4"
@@ -244,6 +258,20 @@
               "type": "time_is",
               "from": 360,
               "to": 720
+            },
+            {
+              "type": "remembered",
+              "key": "aubrune.halte.pendule"
+            }
+          ],
+          "next": "matin-apres"
+        },
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 360,
+              "to": 720
             }
           ],
           "next": "matin"
@@ -310,6 +338,20 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Brume. Les horloges s'entendent de plus loin.",
+      "emote": null,
+      "next": null
+    },
+    "b4-apres": {
+      "kind": "line",
+      "speaker": "ambroise",
+      "text": "Bonjour. Si tu vois Firmin, dis-lui bonjour de ma part. Oui, bonjour. N'en fais pas toute une histoire.",
+      "emote": null,
+      "next": "t4"
+    },
+    "matin-apres": {
+      "kind": "line",
+      "speaker": "ambroise",
+      "text": "Le matin, je remonte les horloges. Toutes, maintenant. Celle du quai, j'ai trente ans à me faire pardonner.",
       "emote": null,
       "next": null
     }

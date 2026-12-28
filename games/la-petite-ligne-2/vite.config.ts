@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
+import { placeLots } from './outils/lots-lieux.ts';
 
 /**
  * Empreinte de la fabrication: sources, données et manifeste du jeu. Deux fabrications différentes
@@ -33,13 +34,16 @@ function buildFingerprint(root: string, entries: readonly string[]): string {
  * Budget du code fabriqué par lot (octets après minification): relevé plus environ 15 %. Les
  * fiches de données (`donnees/**`, plan d'Aubrune compris) ont leur lot « fichiers », lu en entier
  * au chargement avant le contenu (`src/main.ts`, découpage du 2026-12-04); les portraits dessinés
- * ont le leur. Dépasser arrête la fabrication: on décide (découper, charger à la demande) ou on
+ * ont le leur. Un lieu qui a un `lot.json` a les siens (`outils/lots-lieux.ts`). Dépasser arrête la fabrication: on décide (découper, charger à la demande) ou on
  * relève le budget en le disant. Les autres familles: `tests/poids-paquet.test.ts`.
  */
 const CODE_BUDGET: Readonly<Record<string, number>> = {
   index: 2_700_000, // relevé: 2 316 342 (2026-12-04), plafond = relevé + 15 %, arrondi aux 50 000
   fichiers: 1_840_000, // relevé: 1 599 660 (2026-12-04)
   'portraits-dessins': 2_650_000, // relevé: 2 308 720
+  // Lots d'un lieu, chargés à l'arrivée (ADR 0029): relevés lieu monté, même règle.
+  'fiches-hautefonte': 600_000, // relevé: 514 811 (2026-12-28)
+  'portraits-hautefonte': 450_000, // relevé: 350 537 (2026-12-28)
 };
 /**
  * Tout autre lot (sonde d'essai, mémoire, fiches partagées entre le lot principal et « fichiers »,
@@ -77,7 +81,7 @@ export default defineConfig({
       ]),
     ),
   },
-  plugins: [codeBudget()],
+  plugins: [placeLots(), codeBudget()],
   server: { port: 5173 },
   build: { target: 'es2024' },
 });

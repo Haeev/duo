@@ -352,6 +352,31 @@ describe('économie d’Aubrune: aucune boucle d’argent', () => {
       }
     expect(offers).toBeGreaterThanOrEqual(7);
   });
+
+  it('un don répétable d’objet rachetable retient un fait qui le referme', () => {
+    const open: string[] = [];
+    for (const dialogue of aubrune().dialogues) {
+      if (dialogue.once !== null) continue;
+      const reads = JSON.stringify([
+        dialogue.when,
+        Object.values(dialogue.nodes).map((n) => (n.kind === 'branch' ? n.cases : [])),
+      ]);
+      for (const node of Object.values(dialogue.nodes)) {
+        const effects =
+          node.kind === 'effects'
+            ? node.effects
+            : node.kind === 'choice'
+              ? node.options.flatMap((o) => o.effects)
+              : [];
+        // Payé en argent ou en objets: c'est un échange, pas un don.
+        if (effects.some((e) => e.type === 'take_money' || e.type === 'take_item')) continue;
+        if (!effects.some((e) => e.type === 'give_item' && bestResale(e.item) > 0)) continue;
+        const closes = effects.some((e) => e.type === 'remember' && reads.includes(`"${e.key}"`));
+        if (!closes) open.push(dialogue.id);
+      }
+    }
+    expect(open).toEqual([]);
+  });
 });
 
 describe('maison du garde-barrière', () => {

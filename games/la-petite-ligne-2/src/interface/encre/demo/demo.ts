@@ -14,7 +14,7 @@
  * `document.body.dataset.ready` passe à `oui` quand l'état demandé est installé.
  */
 import { loadContent } from '../../../donnees/charger';
-import { DATA_FILES } from '../../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../donnees/fichiers-outils';
 import type { PlayerIndex } from '../../../donnees/schemas/communs';
 import type { Aim } from '../../../simulation/briques/types';
 import { idleInput, type Intent } from '../../../simulation/noyau/entrees';
@@ -98,7 +98,7 @@ if (screen === 'planche') {
   document.getElementById('monde')?.setAttribute('hidden', '');
   ready();
 } else {
-  const content = loadContent(DATA_FILES);
+  const content = loadContent(ALL_DATA_FILES);
   const world = createWorld(content, 7, [
     { id: 'a', name: 'Camille' },
     { id: 'b', name: 'Sacha' },

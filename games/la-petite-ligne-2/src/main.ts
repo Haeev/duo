@@ -7,16 +7,19 @@ import { connect } from '@duo/sdk';
 import manifest from '../duo-game.json';
 import type { GameAction } from './actions';
 import { loadContent } from './donnees/charger';
+import { createPlaceLoader } from './donnees/lieux-a-la-demande';
+import { lotPlaces, placeFiles } from './donnees/lots';
 import { createControls } from './entrees/commandes';
 import { drawTestMarkers } from './entrees/repere-essai';
 import { showNetAlert } from './plateforme/alerte-reseau';
 import { drawBaseScreen } from './plateforme/ecran-socle';
 import { createInterface } from './interface/index';
-import { loadPortraits } from './interface/portrait';
+import { loadPlacePortraits, loadStartPortraits } from './interface/portrait';
 import { createRenderer, gameDecorModels } from './rendu/index';
 import { createCharacterPreview } from './rendu/personnages/apercu';
 import { createGameObjectViewer } from './rendu/objets/index';
 import { createSession } from './session';
+import { savedPlaces } from './sauvegarde/sauvegarde';
 import { createGameAudio } from './audio/index';
 import { createSurfaceLookup } from './audio/sol';
 import { createGameMusic, createGameStage } from './audio/musique/index';
@@ -39,12 +42,31 @@ if (!(canvas instanceof HTMLCanvasElement)) throw new Error('canvas #scene absen
 
 const duo = await connect<GameAction>({ manifest });
 // Portraits dessinés: lot à part, chargé pendant la lecture des données et des modèles.
-const portraitsLoaded = loadPortraits();
+const portraitsLoaded = loadStartPortraits();
 duo.reportLoading(0.2);
 // Fiches de données: lot à part (`vite.config.ts`), embarqué, lu en entier avant le contenu.
 const { DATA_FILES } = await import('./donnees/fichiers');
-const content = loadContent(DATA_FILES);
-const session = createSession({ duo, content });
+const content = loadContent(DATA_FILES, lotPlaces);
+// Plans des lieux pour la carte du carnet; ceux des lieux à lots s'ajoutent à leur arrivée.
+const plans = plansOf(DATA_FILES);
+// Lieux à lots (ADR 0029): lus quand on y va, portraits compris, jamais au démarrage sans raison.
+const places = createPlaceLoader({
+  content,
+  read: async (place) => {
+    const [files] = await Promise.all([placeFiles(place), loadPlacePortraits(place)]);
+    return files;
+  },
+  onLoaded: (_place, files) => {
+    Object.assign(plans, plansOf(files));
+  },
+});
+// Partie reprise (ou neuve) dans un lieu à lots: ils sont là avant la séance, donc avant l'image.
+if (duo.role === 'host') {
+  const saved = duo.saves.loaded;
+  await places.load(saved === null ? [] : savedPlaces(saved));
+  await places.load([content.settings.start.place]);
+}
+const session = createSession({ duo, content, places });
 // Jeux incompatibles ou message refusé: dit au joueur, au-dessus de tout (ADR 0006).
 const offNetAlert = session.onAlert((alert) => {
   showNetAlert(document.body, alert);
@@ -53,7 +75,8 @@ duo.reportLoading(0.9);
 
 if (duo.role === 'guest') {
   const deadline = performance.now() + GUEST_WORLD_WAIT_MS;
-  while (!session.ready() && !session.blocked() && performance.now() < deadline)
+  // Un lieu en cours de lecture se laisse finir: la partie ne s'ouvre pas sur une attente.
+  while (!session.ready() && !session.blocked() && (places.busy() || performance.now() < deadline))
     await new Promise((resolve) => setTimeout(resolve, POLL_MS));
 }
 duo.reportLoading(1);
@@ -108,7 +131,6 @@ const stageSound = createGameStage({
 // (les lieux d'essai n'en ont pas: l'onglet Carte le dit).
 // Vignettes 3D des objets dans les menus (sac, barre, boutique).
 const objectViewer = createGameObjectViewer(content.items, { reducedMotion: duo.ui.reducedMotion });
-const plans = plansOf(DATA_FILES);
 if (plans.aubrune === undefined) duo.log.warn('plan d’Aubrune illisible: onglet Carte vide');
 const storage = typeof localStorage === 'undefined' ? null : localStorage;
 const settings = memorySettings(
