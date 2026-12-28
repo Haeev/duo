@@ -70,7 +70,7 @@ function sayAtCounter(sim: Sim, player: PlayerIndex, option: string): string[] {
 describe('décision à deux au comptoir tenu', () => {
   it('waiting, split, agreed: depuis le côté client, sans boutique derrière, avec un rappel durable', () => {
     const sim = atDecision();
-    const [zoe, sacha] = [sim.world.players[0].name, sim.world.players[1].name];
+    const [noa, sacha] = [sim.world.players[0].name, sim.world.players[1].name];
     expect(decisionReminderTexts(sim.world, sim.content, 0)).toEqual([]);
 
     // L'invité choisit seul: « Une voix », puis la conversation se clôt (pas d'offre de boutique).
@@ -83,7 +83,7 @@ describe('décision à deux au comptoir tenu', () => {
       `${sacha} a choisi « On l'offre au café ». À toi : dis ton choix à Achille Pradel.`,
     );
     expect(decisionReminderTexts(sim.world, sim.content, 1)[0]?.body).toContain(
-      `${zoe} n’a pas encore dit le sien`,
+      `${noa} n’a pas encore dit le sien`,
     );
     // Celui qui a choisi, entendu ce jour: le comptoir lui ouvre la boutique.
     put(sim, 1, CLIENT[1].x, CLIENT[1].y, NORTH);

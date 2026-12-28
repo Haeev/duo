@@ -31,7 +31,7 @@ export const EDITOR_TEXTS = {
   genderNote: 'Règle les accords des textes. Toutes les pièces restent à toi.',
   /**
    * À la première photo, rien n'est coché: le prénom ne dit pas le genre, et une case cochée
-   * d'office se trompe une fois sur deux (« Loïc » en « Femme »).
+   * d'office se trompe une fois sur deux (« Alix » en « Femme »).
    */
   genderAsk: 'Choisis l’un des deux : les textes s’accorderont. Toutes les pièces restent à toi.',
   genderMissing: 'Choisis d’abord femme ou homme, juste ici.',
