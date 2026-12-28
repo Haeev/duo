@@ -30,7 +30,7 @@ import { Fadable } from '../fondu';
 import type { HeightProfile, OccluderBox } from '../occultation';
 import { ResourceTracker } from '../ressources';
 import { FadingMesh, GeometryBuilder } from './geometrie';
-import { drain, joinSteps } from './etapes';
+import { drain, joinSteps, spanSteps } from './etapes';
 import { CITY_SETTINGS, PAINTED_KIND } from './reglages-immeubles';
 import {
   DECOR_MANIFEST,
@@ -1257,6 +1257,18 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
   }
 }
 
+/**
+ * Dallages et ballast: seuls partent les morceaux que la vue montre, ou dont l'ombre y tombe
+ * (`sun`), comme pour les arbres. Le maillage reste un seul appel et garde son ordre.
+ */
+function* trimGround(kit: TileKit, mesh: Mesh, sun: boolean): Generator<void, void> {
+  if (kit.eye === undefined) return;
+  yield;
+  const pieces = yield* spanSteps(mesh.geometry);
+  mesh.userData.fused = true;
+  trimFused(mesh, pieces, kit.eye, { view: true, sun, others: true });
+}
+
 function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void, void> {
   const { materials, shapes } = kit;
 
@@ -1285,6 +1297,7 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
         mesh.receiveShadow = true;
         mesh.userData.ground = true;
         view.add(mesh);
+        yield* trimGround(kit, mesh, false);
       }
   }
   yield;
@@ -1372,6 +1385,7 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
       mesh.name = 'lit-de-voie';
       mesh.receiveShadow = true;
       view.add(mesh);
+      yield* trimGround(kit, mesh, true);
       yield;
     }
   }

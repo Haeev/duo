@@ -4,10 +4,12 @@
  * l'horloge qu'entre deux étapes: aucune ne doit donc dépasser cette limite à elle seule.
  */
 import { Box3, BufferAttribute, type BufferGeometry, Sphere, Vector3 } from 'three';
+import type { FusedPiece } from './tri-exemplaires';
 
 /** Blocs de nombres recopiés, et sommets parcourus, entre deux pauses (moins d'une milliseconde ici). */
 const BLOCKS_PER_STEP = 8;
 const VERTICES_PER_STEP = 8_000;
+const SPANS_PER_STEP = 24;
 
 const point = new Vector3();
 
@@ -118,4 +120,28 @@ export function* joinSteps(
     into.setAttribute(name, new BufferAttribute(array, itemSize));
   into.setIndex(new BufferAttribute(index, 1));
   yield* boundsSteps(into);
+}
+
+/** Triangles d'un morceau de sol: une dizaine de pavés, ou quelques mètres de ballast. */
+const TRIANGLES_PER_SPAN = 128;
+
+/**
+ * Coupe un maillage déjà fait en morceaux de triangles voisins dans son index, avec la boîte de
+ * chacun: de quoi n'en dessiner que ce que la vue montre (`trimFused`), en un seul appel.
+ */
+export function* spanSteps(geometry: BufferGeometry): Generator<void, FusedPiece[]> {
+  const { index } = geometry;
+  if (index === null) return [];
+  const at = geometry.getAttribute('position');
+  const pieces: FusedPiece[] = [];
+  const step = TRIANGLES_PER_SPAN * 3;
+  for (let start = 0; start < index.count; start += step) {
+    const count = Math.min(step, index.count - start);
+    const box = new Box3();
+    for (let i = start; i < start + count; i++)
+      box.expandByPoint(point.fromBufferAttribute(at, index.getX(i)));
+    pieces.push({ start, count, box });
+    if (pieces.length % SPANS_PER_STEP === 0) yield;
+  }
+  return pieces;
 }

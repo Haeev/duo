@@ -1339,6 +1339,9 @@ export class TiledPlace {
       this.build((tile) => seen.has(tile));
     }
     if (this.farDirty) this.regroupFar();
+    // Le sol lointain bouche les trous des tuiles qui se construisent; toutes prêtes, elles couvrent
+    // plus que la vue, et lui n'est plus nulle part à l'écran.
+    if (this.far !== null) this.far.visible = this.queue.length > 0;
     for (const [tile, view] of this.views) {
       const cast = this.ring.distance(tile, x, y) <= viewRadius + this.settings.ring.shadowMargin;
       if (this.shadowed.get(tile) !== cast) {
