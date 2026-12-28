@@ -140,7 +140,6 @@ describe('ligne « Étape franchie »', () => {
     lines.onEvent(doneBy(0, QUEST, STEP));
     const frame = async (): Promise<string | null> => {
       const line = lines.frame(sim.world, 1);
-      for (const s of screens) s.notice();
       await vi.dynamicImportSettled();
       return line?.text ?? null;
     };
