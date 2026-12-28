@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "solange-voisinage",
+  "villager": "solange",
+  "priority": 45,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.solange",
+      "equals": "ouvert"
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "solange",
+      "text": "Il me faut deux silhouettes pour la vitrine: les voyageurs du banc. Vous deux, exactement comme ça.",
+      "emote": null,
+      "next": "dit"
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.solange-dit",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "solange",
+      "text": "Le banc de la place, à deux, et on ne bouge plus. Je dessine d'ici: j'ai l'œil, et la fenêtre.",
+      "emote": "joy",
+      "next": null
+    }
+  }
+}

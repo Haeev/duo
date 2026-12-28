@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "colette-repas-attente",
+  "villager": "colette",
+  "priority": 52,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.acte3.repas",
+      "equals": "ouvert"
+    },
+    {
+      "type": "remembered",
+      "key": "aubrune.repas.recette-dite"
+    }
+  ],
+  "once": null,
+  "start": "tri",
+  "nodes": {
+    "tri": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "item_in_bag",
+              "item": "pot-au-feu",
+              "count": 1
+            }
+          ],
+          "next": "s1"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.maison-du-garde.cuisine"
+            }
+          ],
+          "next": "n2"
+        }
+      ],
+      "otherwise": "c2"
+    },
+    "s1": {
+      "kind": "line",
+      "speaker": "colette",
+      "text": "Garde-la au chaud, ta marmite. Il manque la cuisine, à la maison du garde: cent cinquante euros, quatre planches, quatre pierres, chez Basile.",
+      "emote": null,
+      "next": null
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "colette",
+      "text": "Apporte la marmite: mes légumes, le jarret d'Honorine, et vos quatre mains. Je m'occupe du plan de table.",
+      "emote": null,
+      "next": null
+    },
+    "c2": {
+      "kind": "line",
+      "speaker": "colette",
+      "text": "La cuisine d'abord, chez Basile. Ensuite la marmite: mes légumes, et le jarret d'Honorine. Je m'occupe du plan de table.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

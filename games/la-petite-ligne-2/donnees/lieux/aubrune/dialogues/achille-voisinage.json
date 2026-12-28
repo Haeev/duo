@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "achille-voisinage",
+  "villager": "achille",
+  "priority": 45,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.achille",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.achille-dit",
+        "of": "actor"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Bonjour... Le four s'est rendormi. Moi aussi. Un bout de bois flotté, ça le réveille: ça brûle bleu.",
+      "emote": null,
+      "next": "dit"
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.achille-dit",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
+        }
+      ],
+      "next": null
+    }
+  }
+}

@@ -8,6 +8,13 @@
       "type": "remembered",
       "key": "aubrune.acte1.souper",
       "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.acte1.soupe-servie"
+      }
     }
   ],
   "once": null,
@@ -32,6 +39,12 @@
               "type": "give_item",
               "item": "soupe-aux-herbes",
               "count": 2
+            },
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.soupe-servie",
+              "value": true,
+              "by": "duo"
             }
           ],
           "next": "fin"
@@ -64,6 +77,12 @@
               "type": "give_item",
               "item": "soupe-aux-herbes",
               "count": 2
+            },
+            {
+              "type": "remember",
+              "key": "aubrune.acte1.soupe-servie",
+              "value": true,
+              "by": "duo"
             }
           ],
           "next": "fin"

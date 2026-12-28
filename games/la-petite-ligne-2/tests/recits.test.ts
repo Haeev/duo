@@ -90,7 +90,10 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
         .quests[quest]?.chapters.flatMap((c) => c.steps)
         .flatMap((s) => s.done.flatMap((c) => (c.type === 'talked' ? [c.dialogue] : [])));
       const told = toldStories(sim.world, content, quest).map((s) => s.id);
-      expect(talks?.length).toBeGreaterThan(5);
+      // L'acte 1 attend des faits plutôt que des répliques depuis C46: trois conversations y restent.
+      if (quest === 'le-train-de-5h12')
+        expect(talks).toEqual(['firmin-lettre', 'odette-pension', 'firmin-matin']);
+      else expect(talks?.length).toBeGreaterThan(5);
       for (const id of talks ?? []) expect(told).toContain(id);
     }
   });
@@ -159,6 +162,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
       'basile-coupe',
       'basile-cuisine',
       'colette-repas',
+      'colette-repas-attente',
       'mado-bras',
       'mado-forge',
       'marthe-oeuf',

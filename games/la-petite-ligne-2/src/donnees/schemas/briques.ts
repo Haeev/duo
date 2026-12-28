@@ -26,6 +26,7 @@ export const STATIONS = ['stove', 'kitchen', 'workbench', 'oven', 'counter'] as 
 
 /** Verbe de la bulle d'action (« Cueillir »), deux mots au plus. */
 const Verb = v.pipe(v.string(), v.minLength(2), v.maxLength(20));
+const AlarmText = v.pipe(v.string(), v.minLength(2), v.maxLength(60));
 const GestureSeconds = v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(1.5));
 
 export const BRICK_SCHEMAS = [
@@ -89,6 +90,17 @@ export const BRICK_SCHEMAS = [
         spacing: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(2)),
       }),
     ),
+  }),
+  /**
+   * Mettre le réveil, couché dans ce meuble: offert quand une étape ouverte attend une scène d'avant
+   * l'aube et la laisse au choix (`alarm: "asked"` de l'étape). `says`: ce que lisent les deux joueurs
+   * (`{nom}`: qui l'a réglé, `{heure}`: quand il sonne).
+   */
+  v.strictObject({
+    brick: v.literal('alarm'),
+    verb: Verb,
+    stopVerb: Verb,
+    says: v.strictObject({ set: AlarmText, off: AlarmText }),
   }),
   /** Ranger: des cases comme celles du sac, partagées par les deux joueurs. */
   v.strictObject({

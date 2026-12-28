@@ -31,7 +31,7 @@
     "n1": {
       "kind": "line",
       "speaker": "firmin",
-      "text": "La première commande du dépôt: six radis, quatre œufs, trois goujons, cinq bûches. Sur le quai, étiquetés, alignés.",
+      "text": "La première commande du dépôt: quatre radis, quatre œufs, trois goujons, cinq bûches. Sur le quai, étiquetés, alignés.",
       "emote": null,
       "next": "n2"
     },

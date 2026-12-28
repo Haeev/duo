@@ -265,6 +265,9 @@ describe('course: gabarit', () => {
     const factice = aubrune((all) => {
       // La course du jeu est retirée: la factice part du même arrêt.
       Reflect.deleteProperty(all, `lieux/aubrune/courses/${RACE}.json`);
+      // Et les deux répliques de Firmin sur son record, qui n'ont plus rien à lire.
+      for (const id of ['firmin-record-battu', 'firmin-record-draisine'])
+        Reflect.deleteProperty(all, `lieux/aubrune/dialogues/${id}.json`);
       for (const file of files) all[file.path] = file.value;
     });
     expect(factice.places.aubrune?.races['course-factice']?.via).toEqual(['eglise', 'halte']);

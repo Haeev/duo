@@ -7,12 +7,16 @@
  * Règle du client: quand une étape résiste, le robot consigne pourquoi (ce que le jeu a refusé,
  * mot pour mot), et seulement alors se donne le strict nécessaire, compté comme une triche.
  */
+import { fieldView } from '../../src/simulation/cultures/potager';
+import { EARLY_WAKE_KEY } from '../../src/simulation/noyau/horloge';
 import type { PlayerIndex } from '../../src/donnees/schemas/communs';
 import type { DialogueDef } from '../../src/donnees/schemas/dialogue';
 import type { QuestStepDef, StepCondition } from '../../src/donnees/schemas/quete';
 import type { BeatDef, SceneRun } from '../../src/donnees/schemas/scene';
 import type { Stack } from '../../src/etat/joueur';
 import { postureOf } from '../../src/simulation/briques/postures';
+import { aimOf } from '../../src/simulation/briques/visee';
+import { alarmIsSet } from '../../src/simulation/scenes/reveil';
 import { isOpen } from '../../src/simulation/commerces/prix';
 import { playableDialogues } from '../../src/simulation/dialogues/conversation';
 import { DIALOGUES } from '../../src/simulation/dialogues/reglages';
@@ -25,7 +29,15 @@ import { activeSteps, findQuest } from '../../src/simulation/quetes/moteur';
 import { evaluate } from '../../src/simulation/regles/conditions';
 import type { SlotRef } from '../../src/simulation/sac/cases';
 
-import { BOTH, other, type Held, type P, type Robot, type Spot, type TalkGoal } from './aides-robot';
+import {
+  BOTH,
+  other,
+  type Held,
+  type P,
+  type Robot,
+  type Spot,
+  type TalkGoal,
+} from './aides-robot';
 
 /** `ok`: fait; `demain`: possible, mais pas aujourd'hui (repousse, stock, heure); sinon la raison. */
 export type Outcome = string;
@@ -127,6 +139,14 @@ export class Story {
    * ce qui manquait est fait (la pièce est payée), l'étape se retente le jour même.
    */
   idle: (() => boolean) | null = null;
+  /** Qui va voir l'habitant d'une étape: un seul dans une suite facultative (à deux, le robot se gêne dans une porte étroite). */
+  private visitors: readonly P[] = BOTH;
+  /** Une suite facultative à avancer quand l'histoire attend le lit (`null`: rien). */
+  spare: (() => void) | null = null;
+  /** Temps sans rien à faire avant l'heure du lit, en minutes de jeu. */
+  readonly gaps: { readonly day: number; readonly from: string; readonly minutes: number }[] = [];
+  /** Le tour de potager du matin, arrosoir en main (`null`: ce duo n'arrose jamais). */
+  water: (() => void) | null = null;
 
   constructor(
     readonly robot: Robot,
@@ -210,10 +230,13 @@ export class Story {
         else where.push(`habitant ${d.villager}`);
       }
     }
-    const said = t === null ? 'aucun' : 'point' in t ? `point ${t.point}` : `habitant ${t.villager}`;
+    const said =
+      t === null ? 'aucun' : 'point' in t ? `point ${t.point}` : `habitant ${t.villager}`;
     if (t === null) remarks.push('aucun repère');
     else if (where.length > 0 && !where.includes(said))
-      remarks.push(`le repère mène à « ${said} », les conditions demandent « ${where.join(', ')} »`);
+      remarks.push(
+        `le repère mène à « ${said} », les conditions demandent « ${where.join(', ')} »`,
+      );
     if (t !== null && 'villager' in t && r.state.villagers[t.villager] === undefined)
       remarks.push(`le repère vise ${t.villager}, absent du lieu à cette heure`);
     const objective = objectiveText(r.world, r.content, 0, step.objective);
@@ -256,7 +279,9 @@ export class Story {
       if (beat?.do === 'await') this.driveAwait(run, beat);
       else r.step();
     }
-    r.note(`le calme ne revient pas après ${String(maxSeconds)} s (scène ${r.world.common.story?.scene?.id ?? 'aucune'}, phase ${r.world.common.phase})`);
+    r.note(
+      `le calme ne revient pas après ${String(maxSeconds)} s (scène ${r.world.common.story?.scene?.id ?? 'aucune'}, phase ${r.world.common.phase})`,
+    );
   }
 
   /** Une attente de scène: chacun va où sa consigne l'envoie et fait son geste. */
@@ -265,8 +290,7 @@ export class Story {
     const key = `${run.id}#${String(run.beat)}`;
     const tries = (this.awaitTries.get(key) ?? 0) + 1;
     this.awaitTries.set(key, tries);
-    const playerOf = (role: 'a' | 'b' | 'any'): P =>
-      role === 'b' ? other(run.roleA) : run.roleA;
+    const playerOf = (role: 'a' | 'b' | 'any'): P => (role === 'b' ? other(run.roleA) : run.roleA);
     const goals: Partial<Record<P, Spot & { radius: number }>> = {};
     beat.parts.forEach((part, index) => {
       if (run.parts[index] === true) return;
@@ -282,7 +306,8 @@ export class Story {
     });
     if (Object.keys(goals).length > 0) {
       const walked = r.walk(goals, 400);
-      for (const p of BOTH) if (walked[p] !== null) r.note(`scène ${key}: j${String(p)} ${walked[p]}`);
+      for (const p of BOTH)
+        if (walked[p] !== null) r.note(`scène ${key}: j${String(p)} ${walked[p]}`);
     }
     const gestures = beat.parts
       .map((part, index) => ({ part, index, player: playerOf(part.role) }))
@@ -343,7 +368,9 @@ export class Story {
         const food = this.foodIn(p);
         if (food === null || r.world.players[p].needs.hunger >= 30) continue;
         if (!r.eat(p, food.item))
-          r.note(`j${String(p)} ne mange pas ${food.item} en attendant (${r.lastRefusal(p) ?? 'sans raison dite'})`);
+          r.note(
+            `j${String(p)} ne mange pas ${food.item} en attendant (${r.lastRefusal(p) ?? 'sans raison dite'})`,
+          );
       }
     }
     this.settle();
@@ -373,7 +400,14 @@ export class Story {
         const bed = pair[p];
         const used = r.use(p, bed);
         r.wait(0.4);
-        if (!this.lying(p)) failure = `j${String(p)} ne peut pas se coucher dans ${bed}: ${used.failure ?? 'aucune posture'}`;
+        // Le train attend et le réveil se choisit: le premier couché le met, comme le dit l'objectif.
+        if (aimOf(r.sim, p)?.action === 'alarm' && !alarmIsSet(r.sim)) {
+          r.send(p, { type: 'act' });
+          r.wait(0.2);
+          r.note(`j${String(p)} met le réveil pour le train`);
+        }
+        if (!this.lying(p))
+          failure = `j${String(p)} ne peut pas se coucher dans ${bed}: ${used.failure ?? 'aucune posture'}`;
       }
       if (failure === OK) return OK;
       r.note(failure);
@@ -386,15 +420,22 @@ export class Story {
     const r = this.robot;
     const from = r.content.settings.clock.sleepFrom;
     if (r.world.common.place === 'aubrune') {
-      // Une journée d'attente se vit: à l'ouverture des commerces on mange et on se lave, puis on
-      // attend l'heure du lit (sinon le duo se couche le ventre vide, levé avant les boutiques).
       const start = r.content.settings.clock.dayStart;
-      if (r.world.minutes >= start && r.world.minutes < 9 * 60) this.waitUntilMinute(9 * 60 + 5);
-      for (const p of BOTH) {
-        if (r.world.players[p].needs.hunger < 55) this.feed(p, 75);
-        if (r.world.minutes < from && r.world.players[p].needs.hygiene < 50) this.wash(p);
+      // Le carnet se finit d'abord, lavé (un joueur sale n'entend parler que de l'odeur); ce qui
+      // reste jusqu'à l'heure du lit est compté comme temps mort.
+      for (const p of BOTH)
+        if (r.world.minutes >= start && r.world.players[p].needs.hygiene < 50) this.wash(p);
+      if (r.world.minutes >= start && r.world.minutes < from) this.spare?.();
+      // Le repas est un geste; l'attente de l'ouverture des commerces, elle, est un temps mort.
+      const idle = Math.max(0, r.world.minutes >= start ? 9 * 60 + 5 - r.world.minutes : 0);
+      if (idle > 0) this.waitUntilMinute(9 * 60 + 5);
+      for (const p of BOTH) if (r.world.players[p].needs.hunger < 55) this.feed(p, 75);
+      if (r.world.minutes >= start && r.world.minutes < from) {
+        const minutes = Math.round(idle + from - r.world.minutes);
+        this.gaps.push({ day: r.world.common.day, from: r.clock(), minutes });
+        r.note(`TEMPS MORT: ${String(minutes)} min de jeu avant le lit`);
+        this.waitUntilMinute(from + 3);
       }
-      if (r.world.minutes >= start && r.world.minutes < from) this.waitUntilMinute(from + 3);
     }
     const day = r.world.common.day;
     const awake = r.world.minutes < r.content.settings.clock.dayStart;
@@ -406,7 +447,13 @@ export class Story {
       this.settle();
       return;
     }
-    const slept = lain === OK && r.waitUntil(() => r.world.common.day !== day, 40);
+    // Le réveil d'une scène de 5 h 12 sonne avant l'aube: nuit dormie, le jour change plus tard.
+    const slept =
+      lain === OK &&
+      r.waitUntil(
+        () => r.world.common.day !== day || r.world.progress.memory[EARLY_WAKE_KEY]?.day === day,
+        40,
+      );
     if (!slept) {
       r.block('quotidien.dormir', `la nuit ne passe pas en se couchant (${lain})`);
       r.waitUntil(() => r.world.common.day !== day, r.secondsUntil(360) + 30);
@@ -445,7 +492,9 @@ export class Story {
       const food = this.foodIn(player);
       if (food !== null) {
         if (!r.eat(player, food.item)) {
-          r.note(`j${String(player)} n'arrive pas à manger ${food.item} (${r.lastRefusal(player) ?? 'sans raison dite'})`);
+          r.note(
+            `j${String(player)} n'arrive pas à manger ${food.item} (${r.lastRefusal(player) ?? 'sans raison dite'})`,
+          );
           return;
         }
         continue;
@@ -469,7 +518,9 @@ export class Story {
       }
       if (bought !== OK) {
         if (r.world.players[player].needs.hunger < 15 || !bought.startsWith('aucun commerce'))
-          r.note(`j${String(player)} a faim (${String(Math.round(r.world.players[player].needs.hunger))}) et ne trouve rien: ${bought}`);
+          r.note(
+            `j${String(player)} a faim (${String(Math.round(r.world.players[player].needs.hunger))}) et ne trouve rien: ${bought}`,
+          );
         if (r.world.players[player].needs.hunger < 8 && bought.startsWith('argent')) {
           r.block('quotidien.argent', `plus de quoi acheter à manger: ${bought}`);
           r.cheatMoney(player, 1000, 'quotidien.argent');
@@ -491,7 +542,9 @@ export class Story {
     const passed = r.world.players[taker].money - before;
     if (passed > 0) {
       this.ledger.shared += passed;
-      r.note(`j${String(giver)} passe ${String(passed)} c à j${String(taker)} par le coffre commun`);
+      r.note(
+        `j${String(giver)} passe ${String(passed)} c à j${String(taker)} par le coffre commun`,
+      );
     }
     return passed > 0;
   }
@@ -565,7 +618,8 @@ export class Story {
       r.wantShop = true;
       let failure: Outcome = OK;
       const pages: string[] = [];
-      const opened = (): boolean => r.lastShop !== null && r.lastShop.tick >= since && r.lastShop.player === player;
+      const opened = (): boolean =>
+        r.lastShop !== null && r.lastShop.tick >= since && r.lastShop.player === player;
       for (let i = 0; i < SHOP_TALKS && !opened(); i++) {
         const talked = r.talk(player, keeper, null, false);
         if (talked.failure !== null) failure = talked.failure;
@@ -583,7 +637,9 @@ export class Story {
         // Chaque réplique en attente (souvenir, histoire) passe avant l'offre: on compte les détours.
         if (pages.length > 1) {
           this.ledger.shopDetours.push({ at: r.clock(), shop, keeper, talks: pages.length });
-          r.note(`étal de ${keeper} (${shop}) ouvert à la ${String(pages.length)}e conversation: ${pages.join(' | ')}`);
+          r.note(
+            `étal de ${keeper} (${shop}) ouvert à la ${String(pages.length)}e conversation: ${pages.join(' | ')}`,
+          );
         }
         return OK;
       }
@@ -598,7 +654,8 @@ export class Story {
       const events = r.press(player);
       if (events.some((e) => e.type === 'shop_opened' && e.player === player)) return OK;
       if (r.talking(player)) r.converse(player, null);
-      else return `la boutique ${shop} ne s'ouvre pas (${r.lastRefusal(player) ?? 'sans raison dite'})`;
+      else
+        return `la boutique ${shop} ne s'ouvre pas (${r.lastRefusal(player) ?? 'sans raison dite'})`;
     }
     return `la boutique ${shop} ne s'ouvre pas: le commerçant parle à chaque appui`;
   }
@@ -649,7 +706,9 @@ export class Story {
           (b) => b.brick === 'relieve' && b.need === 'hygiene',
         ),
       )
-      .sort((a, b) => Math.hypot(a.x - body.x, a.y - body.y) - Math.hypot(b.x - body.x, b.y - body.y));
+      .sort(
+        (a, b) => Math.hypot(a.x - body.x, a.y - body.y) - Math.hypot(b.x - body.x, b.y - body.y),
+      );
     let failure: Outcome = 'aucune pompe dans le lieu';
     for (const pump of pumps.slice(0, 2)) {
       const used = r.use(player, pump.id);
@@ -703,7 +762,11 @@ export class Story {
     }
     const sold = this.sell(player, buyer.id, WOOD, r.count(player, WOOD));
     const gained = r.world.players[player].money - before;
-    r.note(gained > 0 ? `bourses vides: j${String(player)} vend du bois chez ${buyer.id} (+${String(gained)} c)` : `vente de bois chez ${buyer.id}: ${sold}`);
+    r.note(
+      gained > 0
+        ? `bourses vides: j${String(player)} vend du bois chez ${buyer.id} (+${String(gained)} c)`
+        : `vente de bois chez ${buyer.id}: ${sold}`,
+    );
     return gained > 0;
   }
 
@@ -768,7 +831,8 @@ export class Story {
           if (held !== null) return held;
           continue;
         }
-        if (aim.refusal === 'not-yet-back' || aim.refusal === 'nothing-now') return i > 0 ? OK : TOMORROW;
+        if (aim.refusal === 'not-yet-back' || aim.refusal === 'nothing-now')
+          return i > 0 ? OK : TOMORROW;
         return `${id}: « ${aim.verb} » refusé (${aim.refusal})`;
       }
       const events = r.press(player);
@@ -801,7 +865,12 @@ export class Story {
           if (!entries.some((l) => lootAvailable(r.content, r.world, l)))
             note = `${object.id} (${brick.resource}) ne donne pas ${item} maintenant: saisons ${JSON.stringify(entries.map((l) => l.seasons))}, heures ${JSON.stringify(entries.map((l) => l.hours))}`;
         } else continue;
-        out.push({ id: object.id, d: Math.hypot(object.x - body.x, object.y - body.y), odds, note });
+        out.push({
+          id: object.id,
+          d: Math.hypot(object.x - body.x, object.y - body.y),
+          odds,
+          note,
+        });
       }
     }
     // Un joueur va d'abord là où l'objet sort souvent (une fouille avant un chêne), puis au plus près.
@@ -824,13 +893,18 @@ export class Story {
       if (line === undefined) continue;
       const missing = count - r.count(player, item);
       const cost = missing * line.price;
-      if (line.unlock !== undefined && !evaluate({ world: r.world, content: r.content, actor: player }, line.unlock)) {
+      if (
+        line.unlock !== undefined &&
+        !evaluate({ world: r.world, content: r.content, actor: player }, line.unlock)
+      ) {
         reasons.push(`${id} ne vend pas encore ${item} (condition ${JSON.stringify(line.unlock)})`);
         continue;
       }
       const duo = r.world.players[0].money + r.world.players[1].money + r.world.common.chest;
       if (duo < cost) {
-        reasons.push(`${id} vend ${item} à ${String(line.price)} c: il en faut ${String(missing)}, le duo a ${String(duo)} c`);
+        reasons.push(
+          `${id} vend ${item} à ${String(line.price)} c: il en faut ${String(missing)}, le duo a ${String(duo)} c`,
+        );
         continue;
       }
       if (!isOpen(shop, r.world.minutes)) {
@@ -853,7 +927,10 @@ export class Story {
     const purse = (): number => r.world.players[player].money;
     if (purse() >= cost) return;
     const before = purse();
-    const fromOther = Math.min(r.world.players[other(player)].money, cost - purse() - r.world.common.chest);
+    const fromOther = Math.min(
+      r.world.players[other(player)].money,
+      cost - purse() - r.world.common.chest,
+    );
     if (fromOther > 0) r.send(other(player), { type: 'chest_deposit', amount: fromOther });
     const fromChest = Math.min(r.world.common.chest, cost - purse());
     if (fromChest > 0) r.send(player, { type: 'chest_withdraw', amount: fromChest });
@@ -887,11 +964,15 @@ export class Story {
   private freeUp(player: P, wanted: number): boolean {
     const r = this.robot;
     const spare = (): { ref: SlotRef; stack: Stack }[] =>
-      r.slots(player).flatMap((slot) =>
-        slot.stack === null || this.kept.has(slot.stack.item) || (r.content.items[slot.stack.item]?.tool ?? null) !== null
-          ? []
-          : [{ ref: slot.ref, stack: slot.stack }],
-      );
+      r
+        .slots(player)
+        .flatMap((slot) =>
+          slot.stack === null ||
+          this.kept.has(slot.stack.item) ||
+          (r.content.items[slot.stack.item]?.tool ?? null) !== null
+            ? []
+            : [{ ref: slot.ref, stack: slot.stack }],
+        );
     for (let round = 0; round < 6 && r.freeSlots(player) < wanted; round++) {
       const before = r.freeSlots(player);
       // D'abord vendre le surplus à qui l'achète (un commerce ouvert).
@@ -902,7 +983,9 @@ export class Story {
         if (buyer === undefined) continue;
         const count = stack.count;
         const sold = this.sell(player, buyer[0], stack.item, count);
-        r.note(`poches pleines: j${String(player)} vend ${String(count)} ${stack.item} chez ${buyer[0]} (${sold})`);
+        r.note(
+          `poches pleines: j${String(player)} vend ${String(count)} ${stack.item} chez ${buyer[0]} (${sold})`,
+        );
         if (r.freeSlots(player) > before) break;
       }
       if (r.freeSlots(player) > before) continue;
@@ -911,7 +994,11 @@ export class Story {
       const body = r.world.players[partner].body;
       const given = spare()[0];
       // Jamais sa dernière case: l'autre peut attendre un cadeau lui aussi (et rendrait la pile).
-      if (given !== undefined && r.freeSlots(partner) > 1 && r.walkTo(player, { x: body.x, y: body.y }, 1) === null) {
+      if (
+        given !== undefined &&
+        r.freeSlots(partner) > 1 &&
+        r.walkTo(player, { x: body.x, y: body.y }, 1) === null
+      ) {
         r.face(player, body);
         r.send(player, { type: 'give_stack', from: given.ref });
         r.wait(0.3);
@@ -923,17 +1010,24 @@ export class Story {
       // Dernier recours d'un joueur: poser au sol ce qui sert le moins (un souvenir avant un repas).
       // Un objet d'histoire ne se pose pas (refus « story-item »): il reste en poche.
       const loose = spare().filter((x) => r.content.items[x.stack.item]?.story !== true);
-      const put = loose.find((x) => (r.content.items[x.stack.item]?.food ?? null) === null) ?? loose[0];
+      const put =
+        loose.find((x) => (r.content.items[x.stack.item]?.food ?? null) === null) ?? loose[0];
       if (put !== undefined) {
         r.send(player, { type: 'drop', from: put.ref });
         r.wait(0.2);
         if (r.freeSlots(player) > before) {
-          this.ledger.dropped.push(`${r.clock()}: j${String(player)} pose ${String(put.stack.count)} ${put.stack.item} au sol`);
-          r.note(`poches pleines: j${String(player)} pose ${String(put.stack.count)} ${put.stack.item} au sol (rien ne se vend ni ne se passe à sa moitié)`);
+          this.ledger.dropped.push(
+            `${r.clock()}: j${String(player)} pose ${String(put.stack.count)} ${put.stack.item} au sol`,
+          );
+          r.note(
+            `poches pleines: j${String(player)} pose ${String(put.stack.count)} ${put.stack.item} au sol (rien ne se vend ni ne se passe à sa moitié)`,
+          );
           continue;
         }
       }
-      r.note(`poches pleines chez j${String(player)}: rien ne se vend, ne se passe ni ne se pose (${r.lastRefusal(player) ?? 'sans refus dit'})`);
+      r.note(
+        `poches pleines chez j${String(player)}: rien ne se vend, ne se passe ni ne se pose (${r.lastRefusal(player) ?? 'sans refus dit'})`,
+      );
       break;
     }
     return r.freeSlots(player) >= wanted;
@@ -957,7 +1051,8 @@ export class Story {
       if (found === null) continue;
       for (const step of activeSteps(found.line, state.passed ?? []))
         for (const c of step.done)
-          if ((c.type === 'deliver' || c.type === 'item_in_bag') && c.item === item) count += c.count;
+          if ((c.type === 'deliver' || c.type === 'item_in_bag') && c.item === item)
+            count += c.count;
     }
     return count;
   }
@@ -990,7 +1085,9 @@ export class Story {
       const worked = this.work(player, source.id, enough);
       if (worked === TOMORROW) tomorrow = true;
       else if (worked !== OK) reasons.push(worked);
-      tried.push(`${source.id}: ${worked === TOMORROW ? 'vide, pas encore revenu' : worked === OK ? `${String(r.count(player, item) - before)} ${item}` : worked}`);
+      tried.push(
+        `${source.id}: ${worked === TOMORROW ? 'vide, pas encore revenu' : worked === OK ? `${String(r.count(player, item) - before)} ${item}` : worked}`,
+      );
     }
     if (enough()) return OK;
     if (this.buyFromShops(player, item, count, reasons) === TOMORROW) tomorrow = true;
@@ -1012,7 +1109,12 @@ export class Story {
    * `give_item` dans le même nœud, comme le pot de confiture de Rosalie). Absent du lieu ce jour:
    * `demain`. `null`: personne ne le vend ainsi.
    */
-  private buyFromDialogues(player: P, item: string, count: number, reasons: string[]): Outcome | null {
+  private buyFromDialogues(
+    player: P,
+    item: string,
+    count: number,
+    reasons: string[],
+  ): Outcome | null {
     const r = this.robot;
     const offers = r.place.dialogues.filter((d) =>
       Object.values(d.nodes).some(
@@ -1031,22 +1133,36 @@ export class Story {
           return here === undefined || here.life?.presence === 'away';
         };
         // Un marchand de passage (Rosalie, les jours de train) arrive dans la matinée: on l'attend.
-        if (away() && r.world.minutes >= r.content.settings.clock.dayStart && r.world.minutes < PASSING_UNTIL) {
+        if (
+          away() &&
+          r.world.minutes >= r.content.settings.clock.dayStart &&
+          r.world.minutes < PASSING_UNTIL
+        ) {
           this.waitUntilMinute(PASSING_UNTIL);
           this.settle();
         }
         if (away()) {
-          reasons.push(`${dialogue.villager} vend ${item} en conversation, mais n'est pas au bourg aujourd'hui`);
+          reasons.push(
+            `${dialogue.villager} vend ${item} en conversation, mais n'est pas au bourg aujourd'hui`,
+          );
           return TOMORROW;
         }
         const before = r.count(player, item);
-        const said = this.say(dialogue, { effect: (e) => loose(e).type === 'give_item' && loose(e).item === item }, false, [player]);
+        const said = this.say(
+          dialogue,
+          { effect: (e) => loose(e).type === 'give_item' && loose(e).item === item },
+          false,
+          [player],
+        );
         this.settle();
         if (r.count(player, item) > before) {
-          r.note(`j${String(player)} achète ${item} à ${dialogue.villager} en conversation (« ${dialogue.id} »)`);
+          r.note(
+            `j${String(player)} achète ${item} à ${dialogue.villager} en conversation (« ${dialogue.id} »)`,
+          );
           continue;
         }
-        outcome = said === OK ? `${dialogue.villager} n'a pas donné ${item} (« ${dialogue.id} »)` : said;
+        outcome =
+          said === OK ? `${dialogue.villager} n'a pas donné ${item} (« ${dialogue.id} »)` : said;
         reasons.push(outcome);
         break;
       }
@@ -1075,10 +1191,16 @@ export class Story {
       if (reached !== null) return reached;
       const aim = r.aim(player);
       const refusal = aim?.refusal ?? null;
-      if (refusal === 'needs-seed' || refusal === 'already-tilled' || refusal === 'needs-spade' || refusal === 'needs-tilling') {
+      if (
+        refusal === 'needs-seed' ||
+        refusal === 'already-tilled' ||
+        refusal === 'needs-spade' ||
+        refusal === 'needs-tilling'
+      ) {
         const want = refusal === 'needs-seed' || refusal === 'already-tilled' ? seed : spade;
         same = want === holding ? same + 1 : 0;
-        if (same > 2) return `${field}: « ${aim?.verb ?? ''} » refusé (${refusal}) avec ${holding} en main`;
+        if (same > 2)
+          return `${field}: « ${aim?.verb ?? ''} » refusé (${refusal}) avec ${holding} en main`;
         holding = want;
         const held = r.hold(player, holding);
         if (held !== null) return held;
@@ -1098,13 +1220,17 @@ export class Story {
         r.hold(player, seed);
       }
     }
-    return done() ? OK : `${field}: après 80 gestes, rien de semé (${r.lastRefusal(player) ?? 'aucun refus dit'})`;
+    return done()
+      ? OK
+      : `${field}: après 80 gestes, rien de semé (${r.lastRefusal(player) ?? 'aucun refus dit'})`;
   }
 
   // ------------------------------------------------------------------ parler
 
   /** Dialogues du lieu qui portent un effet donné, avec le but à viser. */
-  private dialoguesWith(match: (effect: Loose) => boolean): { dialogue: DialogueDef; needs: { item: string; count: number }[] }[] {
+  private dialoguesWith(
+    match: (effect: Loose) => boolean,
+  ): { dialogue: DialogueDef; needs: { item: string; count: number }[] }[] {
     const out: { dialogue: DialogueDef; needs: { item: string; count: number }[] }[] = [];
     for (const dialogue of this.robot.place.dialogues) {
       let found = false;
@@ -1118,7 +1244,11 @@ export class Story {
           found = true;
           for (const e of list) {
             const fx = loose(e);
-            if (fx.type === 'take_item' && typeof fx.item === 'string' && typeof fx.count === 'number')
+            if (
+              fx.type === 'take_item' &&
+              typeof fx.item === 'string' &&
+              typeof fx.count === 'number'
+            )
               needs.push({ item: fx.item, count: fx.count });
           }
         }
@@ -1150,8 +1280,12 @@ export class Story {
     const gifts = GIFTS;
     for (const node of Object.values(dialogue.nodes)) {
       if (node.kind === 'line' && node.opens !== undefined) return true;
-      if (node.kind === 'effects' && node.effects.some((e) => gifts.has(loose(e).type))) return true;
-      if (node.kind === 'choice' && node.options.some((o) => o.effects.some((e) => gifts.has(loose(e).type))))
+      if (node.kind === 'effects' && node.effects.some((e) => gifts.has(loose(e).type)))
+        return true;
+      if (
+        node.kind === 'choice' &&
+        node.options.some((o) => o.effects.some((e) => gifts.has(loose(e).type)))
+      )
         return true;
     }
     return false;
@@ -1161,7 +1295,10 @@ export class Story {
   private talkWithHours(player: P, villager: string, goal: TalkGoal): ReturnType<Robot['talk']> {
     const r = this.robot;
     let result = r.talk(player, villager, goal);
-    if (result.seen.some((page) => page.endsWith(`#${DIALOGUES.giftRefused.node}`)) && this.makeRoom(player, GIFT_ROOM)) {
+    if (
+      result.seen.some((page) => page.endsWith(`#${DIALOGUES.giftRefused.node}`)) &&
+      this.makeRoom(player, GIFT_ROOM)
+    ) {
       // Le don n'a pas tenu dans les poches: une fois la place faite, l'habitant le redonne.
       result = r.talk(player, villager, goal);
     }
@@ -1199,7 +1336,12 @@ export class Story {
    * Fait venir un dialogue précis: parle à son habitant jusqu'à ce qu'il vienne (un autre, plus
    * prioritaire, peut passer d'abord), par le joueur pour qui il est jouable.
    */
-  private say(dialogue: DialogueDef, goal: TalkGoal, together: boolean, players: readonly P[] = BOTH): Outcome {
+  private say(
+    dialogue: DialogueDef,
+    goal: TalkGoal,
+    together: boolean,
+    players: readonly P[] = BOTH,
+  ): Outcome {
     const r = this.robot;
     let reason: Outcome = '';
     for (const player of players) {
@@ -1217,10 +1359,14 @@ export class Story {
         seen.push(...result.seen);
         if (result.seen.some((page) => page.startsWith(`${dialogue.id}#`))) {
           const reached =
-            goal === null || !('node' in goal) || result.seen.includes(`${dialogue.id}#${goal.node}`);
+            goal === null ||
+            !('node' in goal) ||
+            result.seen.includes(`${dialogue.id}#${goal.node}`);
           if (reached) return OK;
           // Le dialogue est venu, pas la réplique attendue: une option demande un objet en poche.
-          const wanted = this.wantedItems(dialogue).filter((w) => r.count(player, w.item) < w.count);
+          const wanted = this.wantedItems(dialogue).filter(
+            (w) => r.count(player, w.item) < w.count,
+          );
           if (wanted.length === 0 || i > 0) return OK;
           for (const w of wanted) {
             const got = this.acquire(player, w.item, w.count);
@@ -1290,12 +1436,17 @@ export class Story {
         const got = this.acquire(0, need.item, need.count);
         if (got !== OK) return got;
       }
-      return this.say(source.dialogue, { effect: (e) => loose(e).type === 'play_scene' && loose(e).scene === sceneId }, def.together);
+      return this.say(
+        source.dialogue,
+        { effect: (e) => loose(e).type === 'play_scene' && loose(e).scene === sceneId },
+        def.together,
+      );
     }
     let point: (Spot & { radius: number }) | null = null;
     let window: { from: number; to: number } | null = null;
     for (const c of trigger.when) {
-      if (c.type === 'reach') point = { ...r.point(c.point), radius: Math.max(1, (c.radius ?? 2.5) - 2) };
+      if (c.type === 'reach')
+        point = { ...r.point(c.point), radius: Math.max(1, (c.radius ?? 2.5) - 2) };
       else if (c.type === 'time_is') window = { from: c.from, to: c.to };
       else if (!this.holds(c)) {
         if (c.type === 'event_is')
@@ -1328,8 +1479,13 @@ export class Story {
       this.waitUntilMinute(trigger.at + 2);
       this.settle();
       if (!this.holds({ type: 'scene_seen', scene: sceneId })) {
-        const where = BOTH.map((p) => `j${String(p)} à ${r.distance(p, spot).toFixed(1)} m (posture ${postureOf(r.state, p)?.kind ?? 'debout'}, besoins ${JSON.stringify(Object.values(r.world.players[p].needs).map(Math.round))})`);
-        r.note(`la scène « ${sceneId} » n'est pas partie à l'heure dite: ${where.join(', ')}; scène en cours ${r.world.common.story?.scene?.id ?? 'aucune'}; file ${JSON.stringify(r.world.common.story?.queue ?? [])}; conditions ${JSON.stringify(trigger.when.map((c) => this.holds(c)))}`);
+        const where = BOTH.map(
+          (p) =>
+            `j${String(p)} à ${r.distance(p, spot).toFixed(1)} m (posture ${postureOf(r.state, p)?.kind ?? 'debout'}, besoins ${JSON.stringify(Object.values(r.world.players[p].needs).map(Math.round))})`,
+        );
+        r.note(
+          `la scène « ${sceneId} » n'est pas partie à l'heure dite: ${where.join(', ')}; scène en cours ${r.world.common.story?.scene?.id ?? 'aucune'}; file ${JSON.stringify(r.world.common.story?.queue ?? [])}; conditions ${JSON.stringify(trigger.when.map((c) => this.holds(c)))}`,
+        );
       }
       return walked[0] ?? walked[1] ?? OK;
     }
@@ -1362,7 +1518,8 @@ export class Story {
         // Ce qui se donne ou se règle par joueur (outils, sac, apparence): l'autre moitié y passe aussi.
         if (dialogue.once === 'player' || this.isPersonal(dialogue)) {
           const second = this.talkWithHours(1, dialogue.villager, goal);
-          if (second.failure !== null) r.note(`l'autre moitié ne peut pas parler à ${dialogue.villager}: ${second.failure}`);
+          if (second.failure !== null)
+            r.note(`l'autre moitié ne peut pas parler à ${dialogue.villager}: ${second.failure}`);
           this.settle();
         }
         return OK;
@@ -1395,12 +1552,20 @@ export class Story {
         return this.provokeScene(c.scene, step, done);
       case 'remembered': {
         const sources = this.dialoguesWith(
-          (e) => e.type === 'remember' && e.key === c.key && (c.equals === undefined || e.value === c.equals),
+          (e) =>
+            e.type === 'remember' &&
+            e.key === c.key &&
+            (c.equals === undefined || e.value === c.equals),
         );
         if (sources.length === 0) {
           // Un fait de chantier (`<lieu>.<logement>.<pièce>`): la pièce se restaure.
           const [, housing, room] = c.key.split('.');
-          if (housing !== undefined && room !== undefined && r.place.housings[housing] !== undefined && this.build !== null)
+          if (
+            housing !== undefined &&
+            room !== undefined &&
+            r.place.housings[housing] !== undefined &&
+            this.build !== null
+          )
             return this.build(housing, room);
           // Un fait d'arrivée de véhicule (« allez jusqu'au passage »): on y mène la draisine.
           const ridden = this.ride?.(c.key) ?? null;
@@ -1411,7 +1576,16 @@ export class Story {
           return this.followTarget(step, done);
         }
         let reason: Outcome = OK;
-        for (const source of sources) {
+        // Une autre façon de payer (des pommes pour des radis) peut n'être pas encore admise: on revient.
+        let tomorrow = false;
+        // On ne réunit rien pour un échange qui n'est pas ouvert (heure, saison, délai): objets mis à part.
+        const open = sources.filter((x) =>
+          x.dialogue.when.every(
+            (w) => JSON.stringify(w).includes('"item_in_bag"') || this.holds(w),
+          ),
+        );
+        for (const source of open.length > 0 ? open : sources) {
+          if (done()) break;
           for (const p of BOTH) {
             if (done() && p === 1 && c.of !== 'actor') break;
             let short: Outcome = OK;
@@ -1421,6 +1595,7 @@ export class Story {
             }
             if (short !== OK) {
               reason = short;
+              if (short === TOMORROW) tomorrow = true;
               continue;
             }
             const said = this.say(
@@ -1436,6 +1611,7 @@ export class Story {
           }
           if (done()) return OK;
         }
+        if (tomorrow && !done()) return TOMORROW;
         return reason;
       }
       case 'need_at_least': {
@@ -1447,9 +1623,14 @@ export class Story {
             if (washed !== OK) return washed;
           }
         }
-        if (c.need === 'sleep' && BOTH.some((p) => r.world.players[p].needs.sleep < c.value)) this.sleepNight();
+        if (c.need === 'sleep' && BOTH.some((p) => r.world.players[p].needs.sleep < c.value))
+          this.sleepNight();
         return OK;
       }
+      case 'days_since':
+        // « Va dormir »: une nuit doit passer depuis l'ouverture de l'étape.
+        this.sleepNight();
+        return OK;
       case 'harvested': {
         for (const id of c.objects) {
           const worked = this.work(0, id);
@@ -1457,10 +1638,13 @@ export class Story {
         }
         return OK;
       }
-      case 'sown':
-      {
+      case 'sown': {
         const field = c.objects[0] ?? 'potager';
-        const sown = this.sow(0, field, c.crop ?? 'radis', done);
+        // La première case ici, les suivantes par `onSown` (le carré entier).
+        const cells = (): number =>
+          (fieldView(r.sim, field) ?? []).filter((x) => x.crop !== null).length;
+        const before = cells();
+        const sown = this.sow(0, field, c.crop ?? 'radis', () => done() || cells() > before);
         if (sown === OK) this.onSown?.(field, `graines-${c.crop ?? 'radis'}`);
         return sown;
       }
@@ -1475,7 +1659,12 @@ export class Story {
         for (const p of BOTH) {
           const said = this.say(
             source.dialogue,
-            { effect: (e) => loose(e).type === 'choose' && loose(e).decision === c.decision && loose(e).option === option },
+            {
+              effect: (e) =>
+                loose(e).type === 'choose' &&
+                loose(e).decision === c.decision &&
+                loose(e).option === option,
+            },
             step.together,
             [p],
           );
@@ -1488,8 +1677,25 @@ export class Story {
         return this.followTarget(step, done, true);
       case 'event_is':
         return `l'étape attend la fête ${JSON.stringify(c.events)}; on est ${r.clock()}, ${r.season()}`;
-      case 'posture':
-        return this.lieDown();
+      case 'posture': {
+        if (c.posture === 'sleep') return this.lieDown();
+        // S'asseoir: le banc le plus proche du repère de l'étape.
+        const at =
+          step.target !== null && 'point' in step.target
+            ? r.point(step.target.point)
+            : r.world.players[0].body;
+        const seats = r.place.map.objects
+          .filter((o) => r.content.props[o.type]?.bricks.some((b) => b.brick === 'sit') === true)
+          .sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y));
+        const seat = seats[0];
+        if (seat === undefined) return 'aucun siège dans le lieu';
+        for (const p of c.who === 'both' ? BOTH : ([0] as const)) {
+          const used = r.use(p, seat.id);
+          r.wait(1);
+          if (used.failure !== null) return used.failure;
+        }
+        return OK;
+      }
       default:
         return this.followTarget(step, done);
     }
@@ -1508,15 +1714,35 @@ export class Story {
     if (this.keptFor !== quest) {
       this.kept.clear();
       this.keptFor = quest;
+      // Ce qu'une vente de l'histoire reprendra (les œufs d'Odette) ne se mange pas avant elle.
+      const line = r.place.quests[quest];
+      const sold = new Set(
+        Object.values(r.place.shops).flatMap((shop) => shop.sells.map((l) => l.item)),
+      );
+      for (const s of line?.chapters.flatMap((ch) => ch.steps) ?? [])
+        for (const c of s.done)
+          if (c.type === 'remembered')
+            for (const source of this.dialoguesWith(
+              (e) => e.type === 'remember' && e.key === c.key,
+            ))
+              // Ce qui se rachète (les pommes) reste de la nourriture comme une autre.
+              for (const need of source.needs) if (!sold.has(need.item)) this.kept.add(need.item);
     }
-    for (const c of step.done) if (c.type === 'deliver' || c.type === 'item_in_bag') this.kept.add(c.item);
+    for (const c of step.done)
+      if (c.type === 'deliver' || c.type === 'item_in_bag') this.kept.add(c.item);
     const target = step.target;
-    if (!this.visited.has(id) && target !== null && 'villager' in target && step.done.some((c) => c.type !== 'talked')) {
+    if (
+      !this.visited.has(id) &&
+      target !== null &&
+      'villager' in target &&
+      step.done.some((c) => c.type !== 'talked')
+    ) {
       this.visited.add(id);
       // Chacun sa conversation: ce qui se donne là (outils, sac, recette) se donne par joueur.
-      for (const p of BOTH) {
+      for (const p of this.visitors) {
         const seen = this.talkWithHours(p, target.villager, null);
-        if (seen.failure !== null) r.note(`repère ${target.villager} (joueur ${String(p)}): ${seen.failure}`);
+        if (seen.failure !== null)
+          r.note(`repère ${target.villager} (joueur ${String(p)}): ${seen.failure}`);
         this.settle();
       }
     }
@@ -1585,7 +1811,8 @@ export class Story {
         }
         r.talk(0, c.villager, null);
       } else if (c.type === 'item_in_bag') r.cheatItem(0, c.item, c.count, id);
-      else if (c.type === 'need_at_least') for (const p of BOTH) r.cheatNeed(p, c.need, c.value + 1, id);
+      else if (c.type === 'need_at_least')
+        for (const p of BOTH) r.cheatNeed(p, c.need, c.value + 1, id);
       else if (c.type === 'remembered') r.cheatFact(c.key, c.equals ?? true, id);
     }
     r.wait(1);
@@ -1593,6 +1820,35 @@ export class Story {
     if (!done()) r.cheatPass(quest, step.id, id);
     r.wait(1);
     this.settle();
+  }
+
+  /** Fait ce qui peut l'être maintenant dans une suite facultative, sans passer de nuit. */
+  playOpenSteps(quest: string): void {
+    const r = this.robot;
+    const line = r.place.quests[quest];
+    const [kept, keptFor] = [[...this.kept], this.keptFor];
+    const tried = new Set<string>();
+    this.visitors = [0];
+    while (line !== undefined) {
+      const state = r.world.progress.quests[quest];
+      if (state === undefined || state.done) break;
+      const waits = (s: QuestStepDef): boolean =>
+        s.done.some((c) => c.type === 'quest_step' || c.type === 'days_since');
+      const step = activeSteps(line, state.passed ?? []).find((s) => !tried.has(s.id) && !waits(s));
+      if (step === undefined) break;
+      tried.add(step.id);
+      r.context = `${quest}.${step.id}`;
+      this.readStep(quest, step);
+      const outcome = this.solve(quest, step);
+      if (!this.isPassed(quest, step.id))
+        r.note(
+          `${quest}.${step.id}: laissé (${outcome}${this.waitWhy === '' ? '' : `, ${this.waitWhy}`})`,
+        );
+    }
+    this.kept.clear();
+    for (const item of kept) this.kept.add(item);
+    this.keptFor = keptFor;
+    this.visitors = BOTH;
   }
 
   /** Joue une suite jusqu'au bout. Rend vrai si elle est finie. */
@@ -1622,12 +1878,18 @@ export class Story {
       for (const name of this.pendingMoments.splice(0)) this.moment(name);
       const state = r.world.progress.quests[quest];
       if (state === undefined) {
-        r.block(`${quest}.ouverture`, `la suite ne s'ouvre pas: conditions ${JSON.stringify(found.line.requires)}`);
+        r.block(
+          `${quest}.ouverture`,
+          `la suite ne s'ouvre pas: conditions ${JSON.stringify(found.line.requires)}`,
+        );
         return false;
       }
       if (state.done) return true;
       if (r.world.common.place !== found.place) {
-        r.block(`${quest}.lieu`, `la suite se joue à ${found.place}, le duo est à ${r.world.common.place}`);
+        r.block(
+          `${quest}.lieu`,
+          `la suite se joue à ${found.place}, le duo est à ${r.world.common.place}`,
+        );
         return false;
       }
       if (r.world.common.day - startDay > maxDays) {
@@ -1637,6 +1899,7 @@ export class Story {
       for (const p of BOTH)
         if (r.world.common.story?.tracked[p] !== quest) r.send(p, { type: 'quest_track', quest });
       this.upkeep();
+      this.water?.();
       const steps = activeSteps(found.line, state.passed ?? []);
       if (steps.length === 0) {
         r.wait(2);
@@ -1667,7 +1930,9 @@ export class Story {
       if (progressed) continue;
       if (tomorrow !== null && (waits.get(tomorrow) ?? 0) < 6) {
         waits.set(tomorrow, (waits.get(tomorrow) ?? 0) + 1);
-        r.note(`${quest}.${tomorrow}: pas possible aujourd'hui, on y revient demain${waited === '' ? '' : ` (${waited})`}`);
+        r.note(
+          `${quest}.${tomorrow}: pas possible aujourd'hui, on y revient demain${waited === '' ? '' : ` (${waited})`}`,
+        );
         // Un jour de fête ou de commande se relève le jour même, pas au lendemain de l'attente.
         for (const name of this.pendingMoments.splice(0)) this.moment(name);
         const day = r.world.common.day;
@@ -1684,7 +1949,11 @@ export class Story {
       const tries = (failures.get(step.id) ?? 0) + 1;
       failures.set(step.id, tries);
       if (tries === 1) continue;
-      this.force(quest, step, reasons.find((x) => x.startsWith(`${step.id}:`)) ?? reasons.join(' | '));
+      this.force(
+        quest,
+        step,
+        reasons.find((x) => x.startsWith(`${step.id}:`)) ?? reasons.join(' | '),
+      );
     }
     r.block(`${quest}.boucle`, 'la suite tourne en rond');
     return false;
@@ -1699,7 +1968,13 @@ function buyPrice(shop: { buys: readonly object[] }, item: string): number | nul
 }
 
 /** Les effets qui mettent quelque chose dans les mains d'un joueur. */
-const GIFTS: ReadonlySet<string> = new Set(['give_item', 'give_bag', 'give_recipe', 'give_plan', 'give_piece']);
+const GIFTS: ReadonlySet<string> = new Set([
+  'give_item',
+  'give_bag',
+  'give_recipe',
+  'give_plan',
+  'give_piece',
+]);
 
 /** Cases libérées quand un don n'a pas tenu dans les poches (un panier de trois légumes). */
 const GIFT_ROOM = 3;

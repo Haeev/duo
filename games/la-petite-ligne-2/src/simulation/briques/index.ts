@@ -224,8 +224,13 @@ export const brickSystem: GameSystem = {
     if (intent.type === 'act') {
       // À bord, la visée ne garde que le poteau du quai (pour redescendre): `aimOf` filtre.
       const aboard = sim.world.common.travel?.boarded[player] === true;
-      if (!aboard && !canAct(sim, player)) return;
       const aim = aimOf(sim, player);
+      // Couché, une seule action: le réveil de son lit, sans se relever ni se tourner.
+      if (aim?.action === 'alarm') {
+        perform(sim, player, aim.kind, aim.id, aim.action, null);
+        return;
+      }
+      if (!aboard && !canAct(sim, player)) return;
       // Sans cible: un plat en main se mange (cahier 5, CA-09). Le reste (filet, appareil) revient
       // aux autres systèmes.
       if (aim === null) {

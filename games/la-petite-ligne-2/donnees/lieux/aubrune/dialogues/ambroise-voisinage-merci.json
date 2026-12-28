@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "ambroise-voisinage-merci",
+  "villager": "ambroise",
+  "priority": 46,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.ambroise",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.ambroise-remis"
+      }
+    },
+    {
+      "type": "item_in_bag",
+      "item": "galet-veine",
+      "count": 1
+    }
+  ],
+  "once": null,
+  "start": "prise",
+  "nodes": {
+    "prise": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_item",
+          "item": "galet-veine",
+          "count": 1
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.ambroise-remis",
+          "value": true,
+          "by": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.ambroise-livre",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
+        }
+      ],
+      "next": "a1"
+    },
+    "a1": {
+      "kind": "line",
+      "speaker": "ambroise",
+      "text": "Quarante-deux grammes. C'est le bon. Tu ne l'as pas pesé ? Je préfère ne pas le savoir.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

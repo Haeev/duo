@@ -15,7 +15,20 @@
       "brick": "sleep",
       "places": 2,
       "wakeAt": 100,
-      "lie": { "height": 0.52, "pillow": 0.7, "spacing": 0.72 }
+      "lie": {
+        "height": 0.52,
+        "pillow": 0.7,
+        "spacing": 0.72
+      }
+    },
+    {
+      "brick": "alarm",
+      "verb": "Réveil pour le train",
+      "stopVerb": "Couper le réveil",
+      "says": {
+        "set": "{nom} met le réveil: {heure}",
+        "off": "{nom} coupe le réveil"
+      }
     }
   ],
   "deco": {

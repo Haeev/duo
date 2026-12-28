@@ -15,6 +15,11 @@ export interface StorySettings {
   /** Retard permis d'un déclencheur à heure fixe (minutes de jeu): au-delà, il attend le lendemain. */
   readonly triggerLateMinutes: number;
   /**
+   * Coucher à deux quand une scène attend le duo avant l'aube: le réveil sonne ces minutes de jeu
+   * avant elle (12 avant 5 h 12: 5 h, 25 s réelles pour rejoindre la barrière ou le quai).
+   */
+  readonly wakeBeforeMinutes: number;
+  /**
    * Une réplique lue par un seul joueur passe d'elle-même ce délai (s) après sa lecture: filet de
    * sécurité si l'autre s'est absenté, assez long pour qu'il finisse de lire à son rythme.
    */
@@ -44,6 +49,7 @@ export const STORY: StorySettings = {
   reachRadius: 2.5,
   glanceSeconds: 3,
   triggerLateMinutes: 60,
+  wakeBeforeMinutes: 12,
   soloReadSeconds: 8,
   maxLineSeconds: 20,
   villagerWalkSpeed: 1.4,

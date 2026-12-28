@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "firmin-pommes-trop-tot",
+  "villager": "firmin",
+  "priority": 59,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.acte2.commande-jardin",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.acte2.legumes-donnes"
+      }
+    },
+    {
+      "type": "item_in_bag",
+      "item": "pomme",
+      "count": 4
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "item_in_bag",
+        "item": "radis",
+        "count": 4
+      }
+    },
+    {
+      "type": "season_is",
+      "seasons": ["spring", "autumn"]
+    },
+    {
+      "type": "days_since",
+      "key": "aubrune.acte2.commande-jardin",
+      "atMost": 1
+    }
+  ],
+  "once": "player",
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Des pommes ? Le bon dit « radis », et c'est la saison. Si dans deux jours rien n'a poussé, je fermerai un œil. Le gauche.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

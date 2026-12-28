@@ -16,4 +16,12 @@ export const BRICK_EVENTS = [
   v.strictObject({ type: v.literal('mirror_opened'), player: PlayerIndexSchema, target: IdSchema }),
   /** Ce joueur s'est couché à l'heure de dormir, l'autre veille encore: une ligne le lui dit. */
   v.strictObject({ type: v.literal('sleep_waiting'), player: PlayerIndexSchema }),
+  /** Brique `alarm`: ce joueur met (`on`) ou coupe le réveil de `minutes`; les deux le lisent. */
+  v.strictObject({
+    type: v.literal('alarm_set'),
+    player: PlayerIndexSchema,
+    target: IdSchema,
+    on: v.boolean(),
+    minutes: v.number(),
+  }),
 ] as const;
