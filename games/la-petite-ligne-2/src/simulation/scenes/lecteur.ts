@@ -37,6 +37,7 @@ import {
   returningScene,
 } from './attente';
 import { SCENE_STAGING, SCENE_WAITING } from './reglages';
+import { mendTrains } from './reprise';
 import { audienceOf, playerOfRole } from './roles';
 import { callTrain, releaseTrain, stepCalledTrain, trainIsStopped } from './trains';
 
@@ -604,6 +605,7 @@ export function stepScenes(sim: SimContext, hooks: StoryHooks, checkNow: boolean
   const story = sim.world.common.story;
   if (story !== undefined && story.queue.length > 0 && stageFree(sim)) takeFromQueue(sim, hooks);
   if (checkNow) {
+    mendTrains(sim);
     stepCalledTrain(sim);
     dropMissed(sim);
     if (stageFree(sim)) checkTriggers(sim, hooks);

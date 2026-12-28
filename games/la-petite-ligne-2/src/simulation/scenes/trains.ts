@@ -68,6 +68,26 @@ export function callTrain(
   sim.touch('common');
 }
 
+/** Remet à quai, maintenant, une rame qu'une ancienne sauvegarde ne connaissait pas (`reprise.ts`). */
+export function restoreTrain(
+  sim: SimContext,
+  place: string,
+  scene: string,
+  event: string,
+  whileFact: string | null,
+): void {
+  if (rameOf(sim, event) === null) return;
+  storyOf(sim.world).train = {
+    event,
+    place,
+    scene,
+    from: hundredth(gameMinutes(sim)),
+    to: null,
+    ...(whileFact === null ? {} : { while: whileFact }),
+  };
+  sim.touch('common');
+}
+
 function forget(sim: SimContext): void {
   delete storyOf(sim.world).train;
   sim.touch('common');
