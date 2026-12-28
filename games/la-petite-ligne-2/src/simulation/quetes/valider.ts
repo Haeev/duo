@@ -142,7 +142,10 @@ function checkedHeads(content: Content): Set<string> {
   return heads;
 }
 
-/** Premiers mots des faits que le moteur écrit lui-même, en plus des lieux et des familles contrôlées. */
+/**
+ * Premiers mots des faits que le moteur écrit lui-même, en plus des lieux et des familles contrôlées.
+ * « essai »: réservé aux faits factices des tests, qu'aucune donnée n'écrit.
+ */
 const ENGINE_HEADS: ReadonlySet<string> = new Set([
   ...[
     'agenda',
@@ -166,7 +169,7 @@ const ENGINE_HEADS: ReadonlySet<string> = new Set([
     'sommeil',
     'souvenirs',
   ],
-  ...['zones'],
+  ...['essai', 'zones'],
 ]);
 
 /** Un fait contrôlé ? Un premier mot inconnu (« aubrnue ») est refusé: rien ne l'écrirait jamais. */
