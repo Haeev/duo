@@ -399,6 +399,15 @@ export function createKitchen(
       case 'service_swap':
       case 'service_ticket':
       case 'service_wrong':
+      case 'tram_moved':
+      case 'tram_boarded':
+      case 'tram_punched':
+      case 'tram_alighted':
+      case 'tram_board_read':
+      case 'tram_hurry':
+      case 'rendezvous_opened':
+      case 'rendezvous_met':
+      case 'rendezvous_missed':
       case 'ate':
       case 'bag_changed':
       case 'brick_used':

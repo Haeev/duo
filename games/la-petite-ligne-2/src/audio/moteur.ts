@@ -25,7 +25,7 @@ import {
   saveSettings,
   type AudioSettings,
 } from './reglages';
-import { soundsForEvent, type HeardEvent } from './regles';
+import { soundsForEvent, type EventSound, type HeardEvent } from './regles';
 import { heldPick, heldValue, JointTracker, type JointHit } from './tenus';
 import { CATEGORIES, type Category, type SoundDef } from './schemas';
 import type { AudioTables } from './table';
@@ -267,15 +267,32 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
   }
 
   // --- Événements de la simulation -----------------------------------------------------------
+  /** Son d'un objet de la carte (une rame à son quai): selon la distance, muet au loin ou d'une pièce. */
+  function playFrom(id: string, target: string): void {
+    const world = view.world();
+    const listener = listenerPose();
+    const map = view.content.places[world?.common.place ?? '']?.map;
+    const source = map?.objects.find((o) => o.id === target);
+    if (listener === null || source === undefined) return;
+    const area = map?.outdoor;
+    const outside =
+      area === undefined || (listener.x < area.x + area.w && listener.y < area.y + area.h);
+    if (outside) play(id, place(tables.tuning.space, listener, source, options.cameraYaw()), 0);
+  }
+
   /** Un événement (de la simulation, ou que le moteur se donne): chaque règle qui convient joue. */
+  function sound(hit: EventSound): void {
+    if (hit.placed && hit.target !== null) playFrom(hit.sound, hit.target);
+    else playAt(hit.sound, hit.actor, hit.placed, hit.own);
+  }
   function hear(event: HeardEvent): void {
     for (const hit of soundsForEvent(tables.events, event, view.localIndex())) {
       if (hit.stop) silence(hit.sound);
       else if (hit.delay > 0)
         setTimeout(() => {
-          if (!disposed) playAt(hit.sound, hit.actor, hit.placed, hit.own);
+          if (!disposed) sound(hit);
         }, hit.delay * 1000);
-      else playAt(hit.sound, hit.actor, hit.placed, hit.own);
+      else sound(hit);
     }
   }
   const unsubscribe = view.onEvent((event: GameEvent) => {
@@ -328,7 +345,9 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     const t = ctx.currentTime;
     tables.tuning.held.forEach((def, index) => {
       const pick =
-        world?.common.phase === 'day' ? heldPick(def, heldValue(world, def.source)) : null;
+        world?.common.phase === 'day'
+          ? heldPick(def, heldValue(world, def.source, view.content, view.localIndex()))
+          : null;
       const voice = heldVoices[index] ?? null;
       if (voice !== null && voice.sound === pick?.sound) {
         voice.source.playbackRate.setTargetAtTime(pick.rate, t, 0.1);

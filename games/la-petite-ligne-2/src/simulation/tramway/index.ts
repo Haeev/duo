@@ -1,0 +1,348 @@
+/**
+ * Système « tramway »: monter, payer, voyager, descendre, et les rendez-vous. Les rames roulent
+ * toutes seules (`rames.ts`, fonction de l'heure); ici, ce que font les joueurs. L'hôte fait foi.
+ *
+ * Une seule horloge: un trajet dure les minutes de l'horaire. Quand personne n'a plus rien à
+ * faire d'autre (les deux à bord, ou l'un à bord et l'autre assis à attendre un passage) et que
+ * les voyageurs le demandent, l'heure file, comme aux abris (`rue/`): la scène raccourcit, l'heure
+ * d'arrivée ne change pas.
+ */
+import type { PlaceContent } from '../../donnees/charger';
+import type { PlayerIndex } from '../../donnees/schemas/communs';
+import { freshTramState, type TramRide } from '../../etat/tramway';
+import { MINUTES_PER_DAY } from '../noyau/constantes';
+import { bodyCollides, nearestFreeCell } from '../noyau/grille';
+import { addMinutes } from '../noyau/horloge';
+import { currentBlockers } from '../noyau/obstacles';
+import type { GameSystem, SimContext } from '../noyau/systemes';
+import { ramesNow } from '../monde/trains';
+import { minutesUntil } from '../rue/lecture';
+import { earn, pay } from '../sac/argent';
+import { addItem, removeItem } from '../sac/inventaire';
+import { boardStop, fareOf, parseRameAim, rameAt, refuseRame } from './cible';
+import type { RameMoment } from './evenements';
+import { absoluteMinutes, networkOf, rideView, stopOpen, type RideView } from './lecture';
+import { rideOf } from './places';
+import {
+  eachDoor,
+  secondsPerMinute,
+  serves,
+  visibleAround,
+  type DoorSpot,
+  type RamePose,
+} from './rames';
+import { TRAMWAY } from './reglages';
+import { stepMeetings } from './rendez-vous';
+
+const PLAYERS: readonly PlayerIndex[] = [0, 1];
+
+function here(sim: SimContext): PlaceContent | undefined {
+  return sim.content.places[sim.world.common.place];
+}
+
+/** La rame en vue qui fait cette course, `null` si elle est entre deux quartiers. */
+function rameOf(sim: SimContext, place: PlaceContent, ride: TramRide): RamePose | null {
+  return (
+    ramesNow(sim, place).find(
+      (r) =>
+        r.line === ride.line &&
+        (serves(r.visit.leaving, ride.service, ride.departure) ||
+          serves(r.visit.arriving, ride.service, ride.departure)),
+    ) ?? null
+  );
+}
+
+// ---- Monter, descendre
+
+/** La touche d'action sur une cible du tramway (portière ou panneau). */
+export function useTram(sim: SimContext, player: PlayerIndex, id: string): void {
+  const line = parseRameAim(sim, id);
+  if (line === null) {
+    const stop = boardStop(sim, id);
+    if (stop !== null) sim.emit({ type: 'tram_board_read', player, stop });
+    return;
+  }
+  const place = here(sim);
+  const state = sim.world.places[sim.world.common.place];
+  const rame = place === undefined ? null : rameAt(sim, place, line.id);
+  const refusal = rame === null ? 'gone' : refuseRame(sim, player, line, rame);
+  const paid = fareOf(sim, player, line);
+  const call = rame?.visit.leaving ?? null;
+  if (refusal !== null || rame === null || call === null || paid === null || state === undefined) {
+    sim.emit({ type: 'refused', player, reason: refusal ?? 'gone', target: id });
+    return;
+  }
+  const { cents, ticket } = line.fare;
+  if (paid === 'cash' && cents > 0 && pay(sim, player, cents) !== null) return;
+  if (paid === 'ticket' && ticket !== null) {
+    removeItem(sim.world.players[player], ticket, 1);
+    sim.touch('players');
+  }
+  // Une rame du petit matin attend avant l'aube un départ qui est déjà celui du lendemain.
+  const { day } = sim.world.common;
+  const now = absoluteMinutes(sim.content, day, sim.world.minutes);
+  const today = absoluteMinutes(sim.content, day, rame.visit.depart) >= now;
+  const tram = (state.tramway ??= freshTramState());
+  tram.rides[player] = {
+    line: line.id,
+    service: call.service.id,
+    departure: call.departure,
+    day: today ? day : day + 1,
+    from: call.rank,
+    paid,
+    hurry: false,
+  };
+  sim.touch('place');
+  sim.emit({ type: 'tram_boarded', player, line: line.id, stop: rame.stop });
+  sim.emit({ type: 'tram_punched', player, paid });
+}
+
+/** Rend le prix d'un trajet qui n'a pas commencé. */
+function refund(sim: SimContext, player: PlayerIndex, ride: TramRide): void {
+  const fare = networkOf(sim)?.lines[ride.line]?.fare;
+  if (fare === undefined || ride.paid === 'badge') return;
+  if (ride.paid === 'ticket' && fare.ticket !== null) {
+    if (addItem(sim.content, sim.world.players[player], fare.ticket, 1) === 0) {
+      sim.touch('players');
+      return;
+    }
+  }
+  earn(sim, player, fare.cents);
+}
+
+/** Pose ce joueur sur le quai, devant la portière la plus libre; sinon au point de l'arrêt. */
+function setDown(sim: SimContext, player: PlayerIndex, ride: TramRide, stopId: string): void {
+  const place = here(sim);
+  const state = sim.world.places[sim.world.common.place];
+  const network = networkOf(sim);
+  if (place === undefined || state?.tramway === undefined) return;
+  const rame = rameOf(sim, place, ride);
+  state.tramway.rides[player] = null;
+  sim.touch('place');
+  sim.emit({ type: 'tram_alighted', player, stop: stopId });
+  const blockers = currentBlockers(sim.content, sim.world);
+  const { body } = sim.world.players[player];
+  body.speed = 0;
+  if (blockers === null) return;
+  const radius = sim.content.settings.movement.radius;
+  const line = network?.lines[ride.line];
+  const doors: DoorSpot[] = [];
+  if (rame?.phase === 'stopped' && line !== undefined)
+    eachDoor(line, rame, TRAMWAY.exitSide, (door, index) => {
+      // Chacun sa portière: on ne descend pas l'un dans l'autre.
+      if (index % 2 === player && !bodyCollides(blockers, door.x, door.y, radius)) doors.push(door);
+    });
+  const [door] = doors;
+  if (door !== undefined) {
+    body.x = door.x;
+    body.y = door.y;
+    body.facing = Math.atan2(door.ny, door.nx);
+    return;
+  }
+  const stop = network?.stops[stopId];
+  const open = stopOpen(stop)
+    ? stop
+    : Object.values(network?.stops ?? {}).find((candidate) => stopOpen(candidate));
+  const point = place.map.points[open?.platform?.point ?? ''];
+  const spot = { x: 0, y: 0 };
+  if (point === undefined || !nearestFreeCell(blockers, point.x, point.y, spot)) return;
+  body.x = spot.x;
+  body.y = spot.y;
+}
+
+/** Touche d'action à bord: descendre si l'on est à un arrêt ouvert, sinon laisser filer l'heure. */
+function actAboard(sim: SimContext, player: PlayerIndex, ride: TramRide, view: RideView): void {
+  if (view.phase === 'rolling') {
+    ride.hurry = !ride.hurry;
+    sim.touch('place');
+    sim.emit({ type: 'tram_hurry', player, on: ride.hurry });
+    return;
+  }
+  if (!stopOpen(view.stop)) {
+    sim.emit({ type: 'refused', player, reason: 'tram-stop-closed', target: view.stop.id });
+    return;
+  }
+  const place = here(sim);
+  const rame = place === undefined ? null : rameOf(sim, place, ride);
+  if (rame !== null && rame.open < 1) {
+    sim.emit({ type: 'refused', player, reason: 'tram-doors', target: view.stop.id });
+    return;
+  }
+  if (view.phase === 'waiting') refund(sim, player, ride);
+  setDown(sim, player, ride, view.stop.id);
+}
+
+// ---- À chaque pas
+
+/** Installe le voyageur dans la rame en vue; entre deux quartiers, il reste où on l'a perdue de vue. */
+function seat(sim: SimContext, place: PlaceContent, player: PlayerIndex, ride: TramRide): void {
+  const rame = rameOf(sim, place, ride);
+  const car = rame?.vehicles[0];
+  const line = networkOf(sim)?.lines[ride.line];
+  if (rame === null || car === undefined || line === undefined) return;
+  const { body } = sim.world.players[player];
+  const area = place.map.outdoor ?? { x: 0, y: 0, w: place.map.width, h: place.map.height };
+  eachDoor(line, rame, TRAMWAY.seat.side, (door, index) => {
+    if (index !== 0) return;
+    const along = (player === 0 ? 1 : -1) * TRAMWAY.seat.spread;
+    const x = door.x + Math.sin(car.yaw) * along;
+    const y = door.y + Math.cos(car.yaw) * along;
+    // Jamais hors du dehors de la carte: au-delà, la grille est celle des intérieurs.
+    body.x = Math.min(area.x + area.w - 1, Math.max(area.x + 1, x));
+    body.y = Math.min(area.y + area.h - 1, Math.max(area.y + 1, y));
+    body.facing = Math.atan2(door.ny, door.nx);
+    body.speed = 0;
+  });
+}
+
+/** Minutes que l'heure peut encore sauter pour ce joueur; `null`: il ne le veut pas. */
+function hurryRoom(sim: SimContext, player: PlayerIndex): number | null {
+  const state = sim.world.places[sim.world.common.place];
+  const ride = rideOf(state, player);
+  if (ride !== null) {
+    const view = rideView(sim, ride);
+    if (view === null || !ride.hurry) return null;
+    // Jusqu'au prochain arrêt où l'on descend; les autres défilent.
+    const { calls } = view.service;
+    let rank = view.rank;
+    const network = networkOf(sim);
+    while (rank < calls.length - 1 && !stopOpen(network?.stops[calls[rank]?.stop ?? ''])) rank++;
+    const quay = network?.stops[calls[rank]?.stop ?? '']?.platform?.quays.find(
+      (q) => q.line === ride.line,
+    );
+    const legs = calls.slice(0, rank + 1).reduce((sum, call) => sum + (call.leg?.minutes ?? 0), 0);
+    const start = absoluteMinutes(sim.content, ride.day, ride.departure);
+    const now = absoluteMinutes(sim.content, sim.world.common.day, sim.world.minutes);
+    // On garde l'entrée en gare: la rame arrive à l'écran, comme pour qui est à quai.
+    const seen =
+      quay === undefined
+        ? 0
+        : visibleAround(
+            view.line,
+            quay,
+            { arrive: 0, depart: 0, arriving: null, leaving: null, from: 'line', to: 'line' },
+            secondsPerMinute(sim.content),
+          ).before;
+    const dwell = rank === calls.length - 1 ? 0 : view.line.dwell;
+    return start + legs - dwell - seen - TRAMWAY.hurryStop - now;
+  }
+  for (const target in state?.objects) {
+    const at = state.objects[target]?.wait?.[player];
+    if (at !== null && at !== undefined) return minutesUntil(sim.world.minutes, at);
+  }
+  return null;
+}
+
+/** L'heure file quand les deux n'attendent plus que le tram, l'un au moins à bord. */
+function hurryClock(sim: SimContext): void {
+  const state = sim.world.places[sim.world.common.place];
+  if (rideOf(state, 0)?.hurry !== true && rideOf(state, 1)?.hurry !== true) return;
+  const rooms = PLAYERS.map((p) => hurryRoom(sim, p));
+  const room = Math.min(...rooms.map((r) => r ?? 0));
+  if (room > 0) {
+    const rate = (sim.dt * 60) / sim.content.settings.clock.secondsPerHour;
+    addMinutes(sim, Math.min(rate * (TRAMWAY.hurry - 1), room));
+    return;
+  }
+  // Arrivé en vue: le souhait est épuisé, il se redemande au tronçon suivant.
+  PLAYERS.forEach((p, i) => {
+    const ride = state?.tramway?.rides[p];
+    const left = rooms[i];
+    if (ride?.hurry !== true || left === null || left === undefined || left > 0) return;
+    ride.hurry = false;
+    sim.touch('place');
+  });
+}
+
+function stepRides(sim: SimContext, place: PlaceContent): void {
+  const state = sim.world.places[sim.world.common.place];
+  if (state?.tramway === undefined) return;
+  hurryClock(sim);
+  for (const player of PLAYERS) {
+    const ride = state.tramway.rides[player];
+    if (ride === null) continue;
+    const view = rideView(sim, ride);
+    if (view === null) {
+      // La fiche a changé depuis la sauvegarde: on se retrouve à un arrêt ouvert.
+      setDown(
+        sim,
+        player,
+        ride,
+        networkOf(sim)?.lines[ride.line]?.services[0]?.calls[0]?.stop ?? ride.line,
+      );
+      continue;
+    }
+    if (view.phase === 'terminus' && view.over >= TRAMWAY.terminusMinutes) {
+      setDown(sim, player, ride, view.stop.id);
+      continue;
+    }
+    seat(sim, place, player, ride);
+  }
+}
+
+/** Heure du pas précédent, par monde: un bruit de rame part quand l'heure franchit son moment. */
+const lastMinutes = new WeakMap<object, number>();
+
+/** Moments d'un séjour, dans l'ordre (minutes du jour). */
+function momentsOf(rame: RamePose, before: number): [RameMoment, number][] {
+  const { visit } = rame;
+  const { openAfter, closeBefore, moveMinutes } = TRAMWAY.doors;
+  const out: [RameMoment, number][] = [
+    ['approach', visit.arrive - before],
+    ['stopped', visit.arrive],
+    ['doors-open', visit.arrive + openAfter],
+    ['bell', visit.depart - TRAMWAY.bellBefore],
+    ['doors-close', visit.depart - closeBefore - moveMinutes],
+    ['leaves', visit.depart],
+  ];
+  return out;
+}
+
+/** Freins, portes, sonnette, départ, courbe du dépôt: un événement chacun, chez les deux joueurs. */
+function announce(sim: SimContext, place: PlaceContent): void {
+  const { minutes } = sim.world;
+  const previous = lastMinutes.get(sim.world);
+  lastMinutes.set(sim.world, minutes);
+  // Reprise, nuit sautée ou minuit: rien à rattraper.
+  if (previous === undefined || minutes <= previous || minutes - previous > 1) return;
+  const network = networkOf(sim);
+  const spm = secondsPerMinute(sim.content);
+  for (const rame of ramesNow(sim, place)) {
+    const line = network?.lines[rame.line];
+    const stop = network?.stops[rame.stop];
+    if (line === undefined || stop === undefined) continue;
+    const target = stop.platform?.shelter?.object ?? stop.platform?.boards[0] ?? null;
+    const emit = (what: RameMoment): void => {
+      sim.emit({ type: 'tram_moved', what, line: line.id, stop: stop.id, target });
+    };
+    const { before } = visibleAround(line, rame.quay, rame.visit, spm);
+    for (const [what, at] of momentsOf(rame, before))
+      if (at > previous && at <= minutes) emit(what);
+    // La caisse entre dans l'aiguille du dépôt: les bandages grincent.
+    if (rame.visit.to === 'depot' && rame.phase === 'leaving') {
+      const past = rame.run - rame.speed * (minutes - previous) * spm;
+      if (past <= TRAMWAY.curveAt && rame.run > TRAMWAY.curveAt) emit('curve');
+    }
+  }
+}
+
+export const tramSystem: GameSystem = {
+  id: 'tramway',
+  intent(sim, player, intent) {
+    if (intent.type !== 'act' || sim.world.common.phase !== 'day') return;
+    const ride = sim.world.places[sim.world.common.place]?.tramway?.rides[player] ?? null;
+    const view = ride === null ? null : rideView(sim, ride);
+    if (ride !== null && view !== null) actAboard(sim, player, ride, view);
+  },
+  step(sim) {
+    const place = here(sim);
+    if (place === undefined || networkOf(sim) === null) return;
+    if (sim.world.common.phase !== 'day') return;
+    announce(sim, place);
+    stepRides(sim, place);
+    stepMeetings(sim);
+  },
+};
+
+/** Minutes d'une journée (bornes des tests et des contrôles). */
+export { MINUTES_PER_DAY };

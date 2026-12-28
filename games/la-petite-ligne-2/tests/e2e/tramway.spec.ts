@@ -1,0 +1,217 @@
+// Le tramway d'Hautefonte (hautefonte/02, section 4) à deux navigateurs, aux vraies touches: lire le
+// panneau, ouvrir l'Indicateur, monter, voyager, laisser filer l'heure, descendre; l'un à bord et
+// l'autre à quai. Mêmes conditions que `midi-pile.spec.ts`: le parcours ne tourne que si le lieu est
+// monté dans `donnees/lieux/hautefonte/`, servi par le serveur de développement de Vite.
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, type Browser } from '@playwright/test';
+import { createServer, type ViteDevServer } from 'vite';
+import { startDuo, type Duo, type ProbeWorld, type Side } from '../aides-e2e/duo';
+import { settle, uiText } from '../aides-e2e/contenu';
+
+const ROOT = join(import.meta.dirname, '../..');
+const SMALL = { width: 320, height: 180 } as const;
+/** Écran de la machine de référence (points CSS). */
+const REFERENCE = { width: 1536, height: 864 } as const;
+
+test.use({ viewport: SMALL });
+test.skip(
+  !existsSync(join(ROOT, 'donnees/lieux/hautefonte/lieu.json')),
+  'Hautefonte n’est pas montée dans donnees/ (lieu pas encore livré)',
+);
+
+let vite: ViteDevServer | undefined;
+let viteUrl = '';
+
+test.beforeAll(async () => {
+  test.setTimeout(120_000);
+  const made = spawnSync(
+    'pnpm',
+    [
+      'exec',
+      'vitest',
+      'run',
+      '--config',
+      'tests/aides-e2e/vitest.prep.config.ts',
+      'tests/aides-e2e/fabrique-sauvegardes-tram.prep.ts',
+    ],
+    { cwd: ROOT, encoding: 'utf8' },
+  );
+  if (made.status !== 0) throw new Error(`sauvegardes en échec:\n${made.stdout}\n${made.stderr}`);
+  vite = await createServer({
+    root: ROOT,
+    base: '/jeu/',
+    logLevel: 'error',
+    // Le cadre du jeu est isolé (origine nulle): ses modules passent par CORS.
+    server: { cors: true, port: 0, hmr: false, watch: null },
+  });
+  await vite.listen();
+  const address = vite.httpServer?.address();
+  if (typeof address !== 'object' || address === null) throw new Error('Vite ne répond pas');
+  viteUrl = `http://localhost:${String(address.port)}`;
+});
+
+test.afterAll(async () => {
+  await vite?.close();
+});
+
+/** Le navigateur, dont le cadre du jeu vient du serveur de développement. */
+function onDevServer(browser: Browser): Browser {
+  return new Proxy(browser, {
+    get(target, key) {
+      if (key !== 'newContext') {
+        const value: unknown = Reflect.get(target, key, target);
+        return typeof value === 'function' ? (value.bind(target) as unknown) : value;
+      }
+      return async (...args: Parameters<Browser['newContext']>) => {
+        const context = await target.newContext(...args);
+        const route = context.route.bind(context);
+        // Le cadre du jeu part chez Vite, sonde comprise; `startDuo` pose sa propre redirection vers
+        // `dist/` après celle-ci: elle est ignorée.
+        await route(
+          (url) => url.pathname === '/jeu/' && url.search === '',
+          (r) => r.fulfill({ status: 302, headers: { location: `${viteUrl}/jeu/?sonde=1` } }),
+        );
+        context.route = () => Promise.resolve(undefined as never);
+        return context;
+      };
+    },
+  });
+}
+
+async function open(browser: Browser, save: string): Promise<Duo> {
+  const duo = await startDuo(onDevServer(browser), save, { save });
+  await settle(duo, 'hautefonte', 18);
+  return duo;
+}
+
+/** Capture à la taille de la machine de référence, le temps de l'image. */
+async function shot(side: Side, name: string): Promise<void> {
+  await side.page.setViewportSize(REFERENCE);
+  await side.page.waitForTimeout(2500);
+  await side.shot(name);
+  await side.page.setViewportSize(SMALL);
+}
+
+interface RideProbe {
+  readonly line: string;
+  readonly departure: number;
+  readonly hurry: boolean;
+}
+const ridesOf = (w: ProbeWorld): readonly (RideProbe | null)[] =>
+  (
+    w.places.hautefonte as unknown as
+      { tramway?: { rides: readonly (RideProbe | null)[] } } | undefined
+  )?.tramway?.rides ?? [null, null];
+const strip = (side: Side): Promise<string> => uiText(side, '.lpl-tram-strip');
+
+/** Un appui de `code`, répété jusqu'à ce que l'écran réponde (un appui entre deux images se perd). */
+async function pressUntil(side: Side, code: string, done: () => Promise<boolean>): Promise<void> {
+  await expect
+    .poll(
+      async () => {
+        if (await done()) return true;
+        await side.press(code);
+        await side.page.waitForTimeout(600);
+        return done();
+      },
+      { timeout: 40_000, intervals: [300] },
+    )
+    .toBe(true);
+}
+
+test('monter à deux, le ticket poinçonné, la rame part', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const duo = await open(browser, 'tram-quai');
+  const { host, guest } = duo;
+  try {
+    // L'invité monte le premier, seul: l'hôte le voit dans la rame.
+    await pressUntil(guest, 'Space', async () => (await strip(guest)).includes('Départ'));
+    const world = await host.world();
+    expect(world === null ? null : ridesOf(world).filter((r) => r !== null)).toHaveLength(1);
+    await shot(guest, 'tram-montee');
+    await shot(host, 'tram-montee-vue-du-quai');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});
+
+test('le voyage à deux: la ville défile, l’heure file, on descend à la Gare', async ({
+  browser,
+}) => {
+  test.setTimeout(400_000);
+  const duo = await open(browser, 'tram-voyage');
+  const { host, guest } = duo;
+  try {
+    await expect.poll(() => strip(host), { timeout: 30_000 }).toContain('Port');
+    await shot(host, 'tram-voyage');
+    for (const side of [host, guest])
+      await pressUntil(side, 'Space', async () => {
+        const text = await strip(side);
+        return !text.includes('Port') || text.includes('regarder la ville');
+      });
+    // Au terminus, chacun est reposé sur le quai.
+    await duo.until(host, 'descendus', (w) => ridesOf(w).every((r) => r === null), 200_000);
+    await shot(guest, 'tram-retour');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});
+
+test('l’un en tram, l’autre à quai: chacun sa vue, une seule heure', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const duo = await open(browser, 'tram-seul');
+  const { host, guest } = duo;
+  try {
+    await expect.poll(() => strip(guest), { timeout: 30_000 }).toContain('Port');
+    expect(await host.page.frames().at(-1)?.locator('.lpl-tram-strip').isVisible()).toBe(false);
+    await shot(guest, 'tram-seul-a-bord');
+    await shot(host, 'tram-seul-a-quai');
+    const [a, b] = [await host.world(), await guest.world()];
+    expect(Math.abs((a?.minutes ?? 0) - (b?.minutes ?? 99))).toBeLessThan(2);
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});
+
+test('la nuit, à bord', async ({ browser }) => {
+  test.setTimeout(200_000);
+  const duo = await open(browser, 'tram-nuit');
+  try {
+    await expect.poll(() => strip(duo.host), { timeout: 30_000 }).toContain('Hauteurs');
+    await shot(duo.host, 'tram-voyage-nuit');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});
+
+test('le panneau de l’arrêt et l’Indicateur: chacun sa moitié de billet', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const duo = await open(browser, 'tram-horaires');
+  const { host, guest } = duo;
+  try {
+    await pressUntil(host, 'Space', async () =>
+      (await uiText(host, '.lpl-tram-card')).includes('Prochains départs'),
+    );
+    await shot(host, 'tram-panneau');
+    await pressUntil(host, 'Backspace', async () => (await uiText(host, '.lpl-tram-card')) === '');
+    const halves: string[] = [];
+    for (const side of [host, guest]) {
+      await pressUntil(side, 'KeyC', async () => (await uiText(side, '.carnet-layer')) !== '');
+      await pressUntil(side, 'KeyE', async () => (await uiText(side, '.carte__horaires')) !== '');
+      await pressUntil(side, 'KeyH', async () => (await uiText(side, '.lpl-tram-half')) !== '');
+      halves.push(await uiText(side, '.lpl-tram-half'));
+      await shot(side, `tram-indicateur-${side === host ? 'hote' : 'invite'}`);
+    }
+    expect(halves.filter((t) => t.includes('tour de l'))).toHaveLength(1);
+    expect(halves.filter((t) => t.includes('dix-sept heures'))).toHaveLength(1);
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});

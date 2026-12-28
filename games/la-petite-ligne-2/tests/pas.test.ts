@@ -73,6 +73,7 @@ describe('pas de simulation vide', () => {
       'lieux',
       'vehicules',
       'courses',
+      'tramway',
       'briques',
       'sac',
       'commerces',

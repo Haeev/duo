@@ -13,6 +13,7 @@ import { activeEvents, announcedFor } from './agenda';
 import { eventDayKey } from './calendrier';
 import { freePlayer } from '../noyau/deblocage';
 import { stopPlayer } from '../noyau/deplacement';
+import { rideOf } from '../tramway/places';
 import { stepBell } from './cloche';
 import { morningWeather, weatherAt } from './meteo';
 import { crossingBellRinging, touchesTrain, trainsPresent } from './trains';
@@ -30,6 +31,8 @@ function clearTrainPath(sim: SimContext): void {
   const radius = content.settings.movement.radius;
   for (const player of PLAYERS) {
     const body = world.players[player].body;
+    // À bord d'une rame, il est dessus, pas devant.
+    if (rideOf(world.places[world.common.place], player) !== null) continue;
     if (!touchesTrain(sim, place, body.x, body.y, radius)) continue;
     if (!freePlayer(content, world, player)) continue;
     stopPlayer(sim, player);

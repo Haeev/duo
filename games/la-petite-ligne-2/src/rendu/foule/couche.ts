@@ -47,6 +47,19 @@ export interface CrowdStats {
 }
 
 /** Vue courante, en coordonnées de la carte: milieu et rayon (m). */
+export interface CrowdHold {
+  /** De combien (m) un passant recule le long de sa marche: il laisse passer une rame. */
+  lagOf(
+    id: number,
+    x: number,
+    y: number,
+    fx: number,
+    fy: number,
+    speed: number,
+    dt: number,
+  ): number;
+}
+
 export interface CrowdView {
   readonly x: number;
   readonly y: number;
@@ -240,7 +253,13 @@ export class CrowdLayer {
    * Une image: les passants de la vue à l'heure de `world` (lissée), écartés des personnages
    * affichés (`players`: pieds des deux joueurs, `null` s'ils ne sont pas posés).
    */
-  update(dt: number, world: ReadonlyWorld, view: CrowdView, players: readonly Point[]): void {
+  update(
+    dt: number,
+    world: ReadonlyWorld,
+    view: CrowdView,
+    players: readonly Point[],
+    hold: CrowdHold | null = null,
+  ): void {
     if (this.plan?.seed !== world.seed) {
       this.plan = prepareCrowd(this.place, world.seed, this.content.settings.clock.secondsPerHour);
       this.terraces =
@@ -295,8 +314,10 @@ export class CrowdLayer {
       const target = sidestep(w, this.obstacles, obstacles, avoid, spacing);
       const side = approach(this.memory.previous(w.id), target, avoid.sideSpeed * dt);
       this.memory.keep(w.id, side);
-      const x = w.x + w.nx * side;
-      const y = w.y + w.ny * side;
+      const pace = (w.moving ?? 1) * w.speed;
+      const lag = hold === null ? 0 : hold.lagOf(w.id, w.x, w.y, w.fx, w.fy, pace, dt);
+      const x = w.x + w.nx * side - w.fx * lag;
+      const y = w.y + w.ny * side - w.fy * lag;
       const shape = mixHash(w.look ^ 0x5bd1e995);
       const wide = build.width[0] + ((shape & 255) / 255) * (build.width[1] - build.width[0]);
       const tall =

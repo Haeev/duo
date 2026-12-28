@@ -1,0 +1,265 @@
+/**
+ * Où est chaque rame visible à une heure donnée: fonction pure de l'heure et des fiches, comme les
+ * trains des événements (`monde/trains.ts`, dont elle reprend la pose sur la voie). L'hôte et
+ * l'invité voient la même rame au même endroit; rien n'est transmis ni sauvegardé.
+ *
+ * Une rame ne se voit qu'autour d'un arrêt dont le quai est sur la carte: elle arrive en freinant,
+ * reste à quai, repart, à l'allure d'un tram de rue; entre deux quartiers, elle est à l'horaire
+ * seulement (03, section 3). Ces poses rejoignent celles des trains: obstacles, joueurs surpris
+ * sur la voie, habitants qui attendent au bord valent pour elles sans code de plus.
+ */
+import type { Content, PlaceContent } from '../../donnees/charger';
+import type { TramLineDef, TramQuay, TramStopDef } from '../../donnees/schemas/tramway';
+import { poseOnTrack, project, trackOf, type TrainPose } from '../monde/trains';
+import { visitsAt, type TripCall, type Visit } from './horaires';
+import { TRAMWAY } from './reglages';
+
+export interface RamePose extends TrainPose {
+  line: string;
+  stop: string;
+  visit: Visit;
+  quay: TramQuay;
+  /** Portières du quai: 0 fermées, 1 ouvertes. */
+  open: number;
+  /** Vitesse au sol (m/s). */
+  speed: number;
+  /** Mètres depuis (ou avant) l'arrêt. */
+  run: number;
+}
+
+/** Durée (s) pour faire `distance` en partant de l'arrêt: accélérer, puis tenir l'allure. */
+export function runSeconds(distance: number, cruise: number, accel: number): number {
+  const ramp = (cruise * cruise) / (2 * accel);
+  return distance <= ramp
+    ? Math.sqrt((2 * distance) / accel)
+    : cruise / accel + (distance - ramp) / cruise;
+}
+
+/** Mètres faits `seconds` secondes après l'arrêt. */
+export function runDistance(seconds: number, cruise: number, accel: number): number {
+  const ramp = cruise / accel;
+  if (seconds <= ramp) return (accel * seconds * seconds) / 2;
+  return (cruise * cruise) / (2 * accel) + (seconds - ramp) * cruise;
+}
+
+interface Stretch {
+  readonly distance: number;
+  readonly cruise: number;
+  /** Minutes de jeu que dure le parcours. */
+  readonly minutes: number;
+}
+
+/** Secondes réelles d'une minute de jeu. */
+export function secondsPerMinute(content: Content): number {
+  return content.settings.clock.secondsPerHour / 60;
+}
+
+function stretch(
+  line: TramLineDef,
+  quay: TramQuay,
+  way: 'line' | 'depot',
+  side: 'in' | 'out',
+  spm: number,
+): Stretch {
+  const depot = way === 'depot' ? quay.depot : null;
+  const distance = depot === null ? (side === 'in' ? quay.approach : quay.exit) : depot.run;
+  const cruise = depot === null ? line.speed.cruise : line.speed.depot;
+  return { distance, cruise, minutes: runSeconds(distance, cruise, line.speed.accel) / spm };
+}
+
+/** Minutes pendant lesquelles cette rame se voit avant d'être à quai, puis après son départ. */
+export function visibleAround(
+  line: TramLineDef,
+  quay: TramQuay,
+  visit: Visit,
+  spm: number,
+): { readonly before: number; readonly after: number } {
+  return {
+    before: stretch(line, quay, visit.from, 'in', spm).minutes,
+    after: stretch(line, quay, visit.to, 'out', spm).minutes,
+  };
+}
+
+function clamp01(x: number): number {
+  return Math.min(1, Math.max(0, x));
+}
+
+/** Ouverture des portières (0 à 1) d'une rame à quai à l'heure `minutes`. */
+export function doorsOf(visit: Visit, minutes: number): number {
+  const { openAfter, closeBefore, moveMinutes } = TRAMWAY.doors;
+  return Math.min(
+    clamp01((minutes - visit.arrive - openAfter) / moveMinutes),
+    clamp01((visit.depart - closeBefore - minutes) / moveMinutes),
+  );
+}
+
+/** Pose la rame de ce séjour à l'heure `minutes`; faux si elle n'est pas en vue. */
+export function poseRame(
+  place: PlaceContent,
+  line: TramLineDef,
+  stop: TramStopDef,
+  quay: TramQuay,
+  visit: Visit,
+  minutes: number,
+  spm: number,
+  out: RamePose,
+): boolean {
+  const arriving = minutes < visit.arrive;
+  const leaving = minutes >= visit.depart;
+  const way = arriving ? visit.from : visit.to;
+  const leg = stretch(line, quay, way, arriving ? 'in' : 'out', spm);
+  const since = arriving ? visit.arrive - minutes : leaving ? minutes - visit.depart : 0;
+  if (since > leg.minutes) return false;
+  const depot = way === 'depot' && (arriving || leaving) ? quay.depot : null;
+  const trackId = depot === null ? quay.track : `${quay.track}+${depot.track}`;
+  const track = trackOf(place, trackId);
+  const point = place.map.points[quay.align.point];
+  if (track === null || point === undefined) return false;
+  // Le sens où elle regarde: celui de son arrivée en ligne (+1: vers la fin de la voie).
+  const facing: 1 | -1 = quay.comesFrom === 'start' ? 1 : -1;
+  const outward: 1 | -1 = quay.leavesTo === 'end' ? 1 : -1;
+  const run = runDistance(since * spm, leg.cruise, line.speed.accel);
+  let length = 0;
+  let toAligned = 0;
+  line.consist.forEach((car, i) => {
+    const lead = car.reversed === true ? car.back : car.front;
+    if (i === quay.align.vehicle) toAligned = length + lead;
+    length += car.front + car.back;
+  });
+  const base = trackOf(place, quay.track);
+  if (base === null) return false;
+  const stopHead = project(base, point.x, point.y) + facing * quay.align.shift + facing * toAligned;
+  // Le dépôt est en aval: elle y rentre tête la première, et en ressort à reculons.
+  const direction = depot !== null ? facing : arriving ? -facing : outward;
+  const head = stopHead + direction * run;
+  const goal = leaving ? stopHead + direction * leg.distance : stopHead;
+  const tail = facing * length;
+  out.event = `tram-${line.id}`;
+  out.phase = arriving ? 'arriving' : leaving ? 'leaving' : 'stopped';
+  out.moving = arriving || leaving;
+  out.head = head;
+  out.track = trackId;
+  out.reachFrom = Math.min(head, head - tail, goal, goal - tail);
+  out.reachTo = Math.max(head, head - tail, goal, goal - tail);
+  out.line = line.id;
+  out.stop = stop.id;
+  out.visit = visit;
+  out.quay = quay;
+  out.run = run;
+  out.speed = out.moving ? Math.min(leg.cruise, line.speed.accel * since * spm) : 0;
+  out.open = out.moving ? 0 : doorsOf(visit, minutes);
+  out.vehicles.length = line.consist.length;
+  let behind = 0;
+  line.consist.forEach((car, i) => {
+    const center = head - facing * (behind + (car.reversed === true ? car.back : car.front));
+    behind += car.front + car.back;
+    const pose = (out.vehicles[i] ??= { model: '', x: 0, y: 0, yaw: 0, front: 0, back: 0 });
+    pose.model = car.model;
+    pose.front = car.front;
+    pose.back = car.back;
+    poseOnTrack(track, center, facing, car.reversed === true, pose);
+  });
+  return true;
+}
+
+/** Une rame vide, à remplir par `poseRame`. */
+function freshRame(quay: TramQuay, visit: Visit): RamePose {
+  return {
+    event: '',
+    phase: 'stopped',
+    moving: false,
+    head: 0,
+    track: '',
+    reachFrom: 0,
+    reachTo: 0,
+    vehicles: [],
+    line: '',
+    stop: '',
+    visit,
+    quay,
+    open: 0,
+    speed: 0,
+    run: 0,
+  };
+}
+
+/** Chaque quai ouvert du lieu, avec sa ligne. */
+export function eachQuay(
+  content: Content,
+  placeId: string,
+  visit: (line: TramLineDef, stop: TramStopDef, quay: TramQuay) => void,
+): void {
+  const network = content.time.trams[placeId];
+  if (network === undefined) return;
+  for (const id in network.stops) {
+    const stop = network.stops[id];
+    for (const quay of stop?.platform?.quays ?? []) {
+      const line = network.lines[quay.line];
+      if (stop !== undefined && line !== undefined) visit(line, stop, quay);
+    }
+  }
+}
+
+/** Les rames en vue du lieu à l'heure `minutes`, écrites dans `pool` (réutilisé); rend leur nombre. */
+export function ramePoses(
+  content: Content,
+  placeId: string,
+  minutes: number,
+  pool: RamePose[],
+): number {
+  const place = content.places[placeId];
+  if (place === undefined || content.time.trams[placeId] === undefined) return 0;
+  const spm = secondsPerMinute(content);
+  let count = 0;
+  eachQuay(content, placeId, (line, stop, quay) => {
+    for (const visit of visitsAt(line, stop.id)) {
+      // Aucun parcours en vue ne dure une demi-heure: les autres séjours du jour sont loin.
+      if (visit.arrive - 30 > minutes) break;
+      if (visit.depart + 30 < minutes) continue;
+      const out = (pool[count] ??= freshRame(quay, visit));
+      if (poseRame(place, line, stop, quay, visit, minutes, spm, out)) count += 1;
+    }
+  });
+  return count;
+}
+
+/** Cette rame fait-elle cette course (elle y arrive, ou en repart) ? */
+export function serves(call: TripCall | null, service: string, departure: number): boolean {
+  return call !== null && call.service.id === service && call.departure === departure;
+}
+
+/** Une portière du quai: au bord de la marche, à `side` m de l'axe de la voie. */
+export interface DoorSpot {
+  x: number;
+  y: number;
+  /** Vers le quai (vecteur unité). */
+  nx: number;
+  ny: number;
+}
+
+/** Présente chaque portière du côté du quai, à `side` m de l'axe. */
+export function eachDoor(
+  line: TramLineDef,
+  rame: RamePose,
+  side: number,
+  visit: (door: DoorSpot, index: number) => void,
+): void {
+  let index = 0;
+  rame.vehicles.forEach((pose, i) => {
+    const car = line.consist[i];
+    if (car === undefined) return;
+    // Une caisse retournée bout pour bout montre son autre flanc au quai.
+    const left = (rame.quay.doors === 'left') !== (car.reversed === true);
+    const sin = Math.sin(pose.yaw);
+    const cos = Math.cos(pose.yaw);
+    const nx = left ? cos : -cos;
+    const ny = left ? -sin : sin;
+    for (const along of car.doors) {
+      visit(
+        { x: pose.x + sin * along + nx * side, y: pose.y + cos * along + ny * side, nx, ny },
+        index,
+      );
+      index += 1;
+    }
+  });
+}

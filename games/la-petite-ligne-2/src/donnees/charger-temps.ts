@@ -26,6 +26,13 @@ import {
   type TimeFile,
 } from './schemas/temps';
 
+import {
+  TramSheetSchema,
+  type RendezvousDef,
+  type TramLineDef,
+  type TramStopDef,
+} from './schemas/tramway';
+
 type ById<T> = Readonly<Record<string, T>>;
 type Files = Readonly<Record<string, unknown>>;
 
@@ -35,6 +42,15 @@ export interface TimeContent {
   readonly climates: ById<ClimateDef>;
   /** Événements du calendrier de chaque lieu, dans l'ordre des noms de fichiers. */
   readonly events: ById<readonly CalendarEventDef[]>;
+  /** Tramway de chaque lieu qui en a un (`tramway/`): lignes, arrêts, rendez-vous. */
+  readonly trams: ById<TramNetwork>;
+}
+
+/** Le réseau d'un lieu, fiches rangées par type, dans l'ordre des noms de fichiers. */
+export interface TramNetwork {
+  readonly lines: ById<TramLineDef>;
+  readonly stops: ById<TramStopDef>;
+  readonly meetings: ById<RendezvousDef>;
 }
 
 export interface BookContent {
@@ -81,6 +97,21 @@ function parseFolder<T extends v.GenericSchema<unknown, { id: string }>>(
   return out;
 }
 
+/** Les fiches `tramway/` d'un lieu, `null` s'il n'en a pas. */
+function loadTrams(files: Files, base: string, problems: string[]): TramNetwork | null {
+  const sheets = Object.values(parseFolder(TramSheetSchema, files, `${base}/tramway`, problems));
+  if (sheets.length === 0) return null;
+  const lines: Record<string, TramLineDef> = {};
+  const stops: Record<string, TramStopDef> = {};
+  const meetings: Record<string, RendezvousDef> = {};
+  for (const sheet of sheets) {
+    if (sheet.kind === 'ligne-de-tram') lines[sheet.id] = sheet;
+    else if (sheet.kind === 'arret') stops[sheet.id] = sheet;
+    else meetings[sheet.id] = sheet;
+  }
+  return { lines, stops, meetings };
+}
+
 const PLACE_FILE = /^lieux\/([^/]+)\/lieu\.json$/;
 
 /** `null` si `commun/temps.json` ou `commun/collections.json` manque ou est faux (problème noté). */
@@ -95,6 +126,7 @@ export function loadTimeAndBook(
   const climates: Record<string, ClimateDef> = {};
   const events: Record<string, CalendarEventDef[]> = {};
   const nature: Record<string, NatureDef> = {};
+  const trams: Record<string, TramNetwork> = {};
   for (const path of Object.keys(files).sort()) {
     const place = PLACE_FILE.exec(path)?.[1];
     if (place === undefined) continue;
@@ -107,13 +139,15 @@ export function loadTimeAndBook(
       const zones = parseAt(NatureSchema, files, `${base}/nature.json`, problems);
       if (zones !== null) nature[place] = zones;
     }
+    const network = loadTrams(files, base, problems);
+    if (network !== null) trams[place] = network;
     events[place] = Object.values(
       parseFolder(CalendarEventSchema, files, `${base}/evenements`, problems),
     );
   }
   if (file === null || categories === null) return null;
   return {
-    time: { file, climates, events },
+    time: { file, climates, events, trams },
     book: {
       categories: categories.categories,
       entries: parseFolder(CollectionEntrySchema, files, 'commun/carnet', problems),

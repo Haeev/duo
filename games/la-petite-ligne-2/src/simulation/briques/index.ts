@@ -13,7 +13,8 @@ import { startGesture } from '../noyau/gestes';
 import { findProp, footprintOf, type PropInstance } from '../noyau/obstacles';
 import { useService } from '../service/index';
 import { refuseVehicle, useVehicle } from '../vehicules/cible';
-import { riddenBy } from '../vehicules/places';
+import { useTram } from '../tramway/index';
+import { isAboard } from '../tramway/places';
 import type { GameSystem, SimContext } from '../noyau/systemes';
 import { sleepThroughNight } from './dormir';
 import { gestureOf, gestureTicks } from './geste';
@@ -86,7 +87,11 @@ function perform(
   let use: (() => void) | null = null;
   if (kind === 'prop') {
     const found =
-      action === 'pickup' || action === 'talk' || action === 'vehicle' || action === 'service'
+      action === 'pickup' ||
+      action === 'talk' ||
+      action === 'vehicle' ||
+      action === 'service' ||
+      action === 'tram'
         ? null
         : propBrick(sim, id, action);
     const behaviour =
@@ -143,6 +148,10 @@ function begin(
     useService(sim, player, id);
     return;
   }
+  if (action === 'tram') {
+    useTram(sim, player, id);
+    return;
+  }
   const spec = gestureOf(sim, player, kind, id, action);
   if (spec === null) {
     perform(sim, player, kind, id, action, null);
@@ -161,7 +170,7 @@ function canAct(sim: SimContext, player: PlayerIndex): boolean {
   if (actor.gesture !== null || actor.talk !== null) return false;
   if (world.common.travel?.boarded[player] === true) return false;
   const place = world.places[world.common.place];
-  if (place === undefined || riddenBy(place, player) !== null) return false;
+  if (place === undefined || isAboard(place, player)) return false;
   return postureOf(place, player) === null;
 }
 

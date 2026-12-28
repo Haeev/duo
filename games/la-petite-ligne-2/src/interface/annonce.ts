@@ -10,6 +10,7 @@ import type { Content } from '../donnees/charger';
 import type { CalendarEventDef } from '../donnees/schemas/temps';
 import type { ReadonlyWorld } from '../etat/monde';
 import { eventsOn } from '../simulation/monde/agenda';
+import { nextTram } from '../simulation/tramway/lecture';
 import { el, setAttr, setText, show } from './dom';
 import { fill } from './textes';
 import './annonce.css';
@@ -37,6 +38,7 @@ export const AGENDA_TEXTS = {
   whereUntil: '{ou}, jusqu’à {heure}',
   until: 'jusqu’à {heure}',
   label: 'Annonce',
+  nextTram: 'Prochain tram',
 } as const;
 
 export type AgendaWhen = 'tomorrow' | 'today' | 'now';
@@ -175,6 +177,24 @@ export function agendaLineNode(line: AgendaLine, variant: 'coup-d-oeil' | 'carne
   );
 }
 
+/** Le prochain tram de chaque ligne ouverte, au coup d'œil: « La Ceinture, 14 h 24, dans 7 min ». */
+function tramLines(content: Content, world: ReadonlyWorld): AgendaLine[] {
+  return (nextTram({ content, world }, 0)?.lines ?? []).map((line) => {
+    const left = Math.max(1, Math.ceil(line.at - world.minutes));
+    const detail = `${formatHour(line.at)}, dans ${String(left)}${NBSP}min`;
+    const name = capitalize(line.name);
+    return {
+      id: `tram-${line.name}`,
+      when: 'today',
+      lead: AGENDA_TEXTS.nextTram,
+      name,
+      detail,
+      sentence: `${AGENDA_TEXTS.nextTram}${NBSP}: ${name}, ${detail}.`,
+      day: world.common.day,
+    };
+  });
+}
+
 export interface AgendaHud {
   /** `menu`: un menu couvre l'écran (l'avis attend); `glancing`: coup d'œil ouvert. */
   frame(now: number, world: ReadonlyWorld, menu: boolean, glancing: boolean): void;
@@ -228,7 +248,10 @@ export function createAgendaHud(root: HTMLElement, content: Content): AgendaHud 
       if (current !== null && now >= current.until) current = null;
       show(card, current !== null && !menu);
 
-      const top = glancing && !menu ? lines.slice(0, AGENDA_UI.maxLines) : [];
+      const top =
+        glancing && !menu
+          ? [...tramLines(content, world), ...lines.slice(0, AGENDA_UI.maxLines)]
+          : [];
       const signature = top.map((l) => l.sentence).join('|');
       if (signature !== glanceDrawn) {
         glanceDrawn = signature;

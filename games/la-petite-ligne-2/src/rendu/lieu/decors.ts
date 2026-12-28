@@ -236,6 +236,12 @@ export class DecorModels implements ModelSource {
       decorFiles(manifest).map(async (file) => {
         const gltf = await load(file);
         floatAttributes(gltf.scene);
+        // Deux modèles d'un même fichier peuvent nommer pareil leurs parties (les portières des deux
+        // caisses d'une rame): le chargeur renomme la seconde, on lui rend son nom du manifeste.
+        gltf.scene.traverse((node) => {
+          const { name } = node.userData as { name?: unknown };
+          if (typeof name === 'string') node.name = name;
+        });
         for (const node of gltf.scene.children) {
           const sheet = manifest.models[node.name];
           if (sheet === undefined) continue;

@@ -372,6 +372,22 @@ function fillEverything(sim: Sim): void {
       },
     ],
   };
+  // Tramway: l'un à bord et pressé d'arriver, un rendez-vous reporté.
+  place.tramway = {
+    rides: [
+      null,
+      {
+        line: 'ligne-essai',
+        service: 'tour',
+        departure: 612,
+        day: 3,
+        from: 0,
+        paid: 'ticket',
+        hurry: true,
+      },
+    ],
+    meetings: { 'rendez-vous-essai': { day: 4, late: true } },
+  };
   // Véhicule de voie sorti, les deux à bord.
   // Service de restaurant en plein coup de feu: une assiette au passe, une autre en main, un plat
   // sur le feu, et la cuisine qui demande l'échange.

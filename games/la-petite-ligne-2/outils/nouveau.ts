@@ -165,6 +165,22 @@ export const TEMPLATES: Readonly<Record<string, Template>> = {
     folder: 'lieux/<lieu>/clients',
     inPlace: true,
   },
+  // Tramway et rendez-vous (src/simulation/tramway/): trois types de fiches, un seul dossier.
+  'ligne-de-tram': {
+    files: [{ from: 'ligne-de-tram.jsonc', to: '<id>.json' }],
+    folder: 'lieux/<lieu>/tramway',
+    inPlace: true,
+  },
+  arret: {
+    files: [{ from: 'arret.jsonc', to: '<id>.json' }],
+    folder: 'lieux/<lieu>/tramway',
+    inPlace: true,
+  },
+  'rendez-vous': {
+    files: [{ from: 'rendez-vous.jsonc', to: '<id>.json' }],
+    folder: 'lieux/<lieu>/tramway',
+    inPlace: true,
+  },
   logement: {
     files: [{ from: 'logement.jsonc', to: '<id>.json' }],
     folder: 'lieux/<lieu>/logements',

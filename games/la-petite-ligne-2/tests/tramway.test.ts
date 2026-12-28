@@ -1,0 +1,575 @@
+// Le tramway d'Hautefonte (02-gameplay-exclusif.md, section 4): horaire, rames, trajets.
+import { readFileSync } from 'node:fs';
+import { beforeAll, describe, expect, it } from 'vitest';
+import type { Content, PlaceContent } from '../src/donnees/charger';
+import { aimOf } from '../src/simulation/briques/visee';
+import { ramesNow } from '../src/simulation/monde/trains';
+import type { Sim } from '../src/simulation/noyau/pas';
+import {
+  boardOf,
+  meetingsOf,
+  nextTram,
+  rideNow,
+  shelterPassage,
+} from '../src/simulation/tramway/lecture';
+import { hourBands, passagesAt, visitsAt } from '../src/simulation/tramway/horaires';
+import { ramePoses, type RamePose } from '../src/simulation/tramway/rames';
+import type { TramLineDef } from '../src/donnees/schemas/tramway';
+import { remember } from '../src/simulation/regles/memoire';
+import { stripComments } from '../outils/nouveau';
+import { crowdAtTime, prepareCrowd, type CrowdWalker } from '../src/simulation/foule';
+import { CrowdYield } from '../src/rendu/tramway/passants';
+import type { WorldState } from '../src/etat/monde';
+import { createGuest } from '../src/reseau/invite';
+import { createHost } from '../src/reseau/hote';
+import { idleInput } from '../src/simulation/noyau/entrees';
+import { step } from '../src/simulation/noyau/pas';
+import { createPredictor } from '../src/simulation/noyau/prediction';
+import { MEMBERS } from './aides';
+import { createVirtualLink, memoryLog } from './aides-reseau';
+import { act, contextOf, wait } from './aides-l3';
+import { put } from './aides-noyau';
+import { HAUTEFONTE, owned, recall, resumed } from './aides-hautefonte';
+import { atDoor, inTown, tramContent, until } from './aides-tram';
+
+let content: Content;
+let place: PlaceContent;
+const line = (id: string): TramLineDef => {
+  const def = content.time.trams[HAUTEFONTE]?.lines[id];
+  if (def === undefined) throw new Error(id);
+  return def;
+};
+const h = (hours: number, minutes = 0): number => hours * 60 + minutes;
+
+beforeAll(async () => {
+  content = await tramContent();
+  const found = content.places[HAUTEFONTE];
+  if (found === undefined) throw new Error('lieu');
+  place = found;
+}, 60_000);
+
+describe('l’horaire', () => {
+  it('la Ceinture part de la Gare à la grille du cahier, sans la rame de 21 h 12, et finit à 23 h', () => {
+    const times = passagesAt(line('ceinture'), 'gare').map((p) => p.at);
+    const grid: number[] = [];
+    for (let at = h(6); at <= h(22); at += 12) if (at !== h(21, 12)) grid.push(at);
+    expect(times).toEqual([...grid, h(23)]);
+    const at = (stop: string): number[] => passagesAt(line('ceinture'), stop).map((p) => p.at);
+    expect(at('port')).not.toContain(h(21, 22));
+    expect(at('arcades')).not.toContain(h(21, 32));
+    expect(at('hauteurs')).not.toContain(h(21, 42));
+    expect(at('arcades')).toContain(h(21, 44));
+    expect(at('hauteurs')).toContain(h(21, 54));
+    expect(at('hauteurs')).toContain(h(22, 18));
+    expect(at('hauteurs').at(-1)).toBe(h(23, 30));
+  });
+
+  it('la Rapide va et vient toutes les vingt minutes, de 6 h à 21 h 40', () => {
+    for (const stop of ['gare', 'arcades']) {
+      const times = passagesAt(line('rapide'), stop).map((p) => p.at);
+      expect(times[0]).toBe(h(6));
+      expect(times.at(-1)).toBe(h(21, 40));
+      expect(times).toHaveLength(48);
+    }
+  });
+
+  it('le panneau réunit les heures semblables', () => {
+    expect(hourBands([360, 372, 420, 432, 480])).toEqual([
+      { from: 6, to: 7, minutes: [0, 12] },
+      { from: 8, to: 8, minutes: [0] },
+    ]);
+  });
+});
+
+/** Toutes les rames vues dans la journée, par pas de `step` minutes. */
+function eachMoment(
+  step: number,
+  visit: (rames: readonly RamePose[], minutes: number) => void,
+): void {
+  const pool: RamePose[] = [];
+  for (let minutes = 0; minutes < 1440; minutes += step) {
+    const count = ramePoses(content, HAUTEFONTE, minutes, pool);
+    visit(pool.slice(0, count), minutes);
+  }
+}
+
+describe('les rames visibles', () => {
+  it('une journée entière: chaque heure affichée a sa rame, portes ouvertes puis partie; aucune rame de trop', () => {
+    const step = 0.1;
+    const seen = new Map<string, number[]>();
+    let previous = new Set<string>();
+    eachMoment(step, (rames, minutes) => {
+      const stopped = new Set(rames.filter((r) => r.phase === 'stopped').map((r) => r.line));
+      for (const rame of rames)
+        if (rame.phase === 'leaving' && rame.visit.leaving !== null && previous.has(rame.line)) {
+          // Elle vient de partir: c'est l'heure dite, à un pas près.
+          const list = seen.get(rame.line) ?? [];
+          if (list.at(-1) !== rame.visit.depart) list.push(rame.visit.depart);
+          seen.set(rame.line, list);
+          if (minutes - rame.visit.depart < step) expect(rame.run).toBeLessThan(0.1);
+        }
+      previous = stopped;
+    });
+    for (const id of ['ceinture', 'rapide']) {
+      const printed = boardOf({ content, world: inTown(content, 0).world }, 'gare')
+        .filter((b) => b.line === id)
+        .flatMap((b) =>
+          b.bands.flatMap((band) => {
+            const out: number[] = [];
+            for (let hour = band.from; hour <= band.to; hour++)
+              out.push(...band.minutes.map((m) => hour * 60 + m));
+            return out;
+          }),
+        );
+      expect(seen.get(id)).toEqual(printed);
+      expect(printed).toEqual(passagesAt(line(id), 'gare').map((p) => p.at));
+    }
+  });
+
+  it('rien ne roule la nuit', () => {
+    eachMoment(0.5, (rames, minutes) => {
+      if (minutes > h(23, 55) || minutes < h(5, 45)) expect(rames).toHaveLength(0);
+    });
+  });
+
+  it('s’arrête portières au quai: chaque porte de la Ceinture entre les deux bouts du quai', () => {
+    const quay = place.map.buildings?.['arret-gare']?.rect;
+    if (quay === undefined) throw new Error('quai');
+    const pool: RamePose[] = [];
+    ramePoses(content, HAUTEFONTE, h(10, 6), pool);
+    const rame = pool.find((r) => r.line === 'ceinture' && r.phase === 'stopped');
+    expect(rame?.phase).toBe('stopped');
+    expect(rame?.open).toBe(1);
+    for (const [i, car] of (rame?.vehicles ?? []).entries()) {
+      expect(Math.abs(Math.cos(car.yaw) - 1)).toBeLessThan(1e-9);
+      for (const along of line('ceinture').consist[i]?.doors ?? []) {
+        expect(car.y + along).toBeGreaterThan(quay.y + 0.5);
+        expect(car.y + along).toBeLessThan(quay.y + quay.h - 0.5);
+      }
+    }
+  });
+
+  it('ne traverse rien: ni meuble, ni bâtiment (hors des portails), ni une autre rame', () => {
+    const half = 1.15;
+    const solids = place.map.objects.flatMap((o) => {
+      const prop = content.props[o.type];
+      if (prop === undefined) return [];
+      // Un meuble non solide (abri, bidon) compte aussi: on le voit.
+      const quarter = o.rotation % 2 === 1;
+      const w = quarter ? prop.size.h : prop.size.w;
+      const d = quarter ? prop.size.w : prop.size.h;
+      return [{ id: o.id, x0: o.x - w / 2, x1: o.x + w / 2, y0: o.y - d / 2, y1: o.y + d / 2 }];
+    });
+    const portals = new Set(['rampe-tram', 'depot-trams']);
+    for (const [id, b] of Object.entries(place.map.buildings ?? {}))
+      if (!portals.has(id))
+        solids.push({
+          id,
+          x0: b.rect.x,
+          x1: b.rect.x + b.rect.w,
+          y0: b.rect.y,
+          y1: b.rect.y + b.rect.h,
+        });
+    const hits = new Set<string>();
+    const inside = (
+      car: RamePose['vehicles'][number],
+      x: number,
+      y: number,
+      margin: number,
+    ): boolean => {
+      const dx = x - car.x;
+      const dy = y - car.y;
+      const along = dx * Math.sin(car.yaw) + dy * Math.cos(car.yaw);
+      const side = dx * Math.cos(car.yaw) - dy * Math.sin(car.yaw);
+      return (
+        Math.abs(side) < half + margin && along < car.front + margin && along > -car.back - margin
+      );
+    };
+    eachMoment(0.25, (rames, minutes) => {
+      const cars = rames.flatMap((r, i) => r.vehicles.map((car) => ({ car, i })));
+      for (const { car, i } of cars) {
+        for (let a = -car.back; a <= car.front; a += 0.55)
+          for (const b of [-half, 0, half]) {
+            const x = car.x + Math.sin(car.yaw) * a + Math.cos(car.yaw) * b;
+            const y = car.y + Math.cos(car.yaw) * a - Math.sin(car.yaw) * b;
+            for (const s of solids)
+              if (x > s.x0 && x < s.x1 && y > s.y0 && y < s.y1) hits.add(s.id);
+            for (const other of cars)
+              if (other.i !== i && inside(other.car, x, y, 0.2))
+                hits.add(`rame ${String(minutes)}`);
+          }
+      }
+    });
+    expect([...hits]).toEqual([]);
+  });
+});
+
+describe('la foule et les rames', () => {
+  it('aucun passant affiché n’est dans une rame, à quai ou en marche, aux heures de pointe', () => {
+    const plan = prepareCrowd(place, 7, content.settings.clock.secondsPerHour);
+    if (plan === null) throw new Error('foule absente');
+    const hold = new CrowdYield(place);
+    const rames: RamePose[] = [];
+    const walkers: CrowdWalker[] = [];
+    const rect = { minX: 198, minY: 77.6, maxX: 212, maxY: 168 };
+    const dt = 1 / 20;
+    const perStep = (dt * 60) / content.settings.clock.secondsPerHour;
+    const hits: string[] = [];
+    let waited = 0;
+    // Deux tours de grille: huit heures, puis dix-huit heures et la rentrée d'une rame au dépôt.
+    for (const [from, to] of [
+      [h(7, 58), h(8, 26)],
+      [h(17, 58), h(18, 14)],
+      [h(22, 0), h(22, 12)],
+    ] as const) {
+      for (let minutes = from; minutes < to; minutes += perStep) {
+        const count = ramePoses(content, HAUTEFONTE, minutes, rames);
+        const now = rames.slice(0, count);
+        hold.begin(now);
+        const n = crowdAtTime(plan, 5 * 1440 + minutes, rect, walkers);
+        for (const w of walkers.slice(0, n)) {
+          const lag = hold.lagOf(w.id, w.x, w.y, w.fx, w.fy, (w.moving ?? 1) * w.speed, dt);
+          if (lag > 0.3) waited += 1;
+          const x = w.x - w.fx * lag;
+          const y = w.y - w.fy * lag;
+          for (const rame of now)
+            for (const car of rame.vehicles) {
+              const dx = x - car.x;
+              const dy = y - car.y;
+              const along = dx * Math.sin(car.yaw) + dy * Math.cos(car.yaw);
+              const side = dx * Math.cos(car.yaw) - dy * Math.sin(car.yaw);
+              if (Math.abs(side) < 1.3 && along < car.front && along > -car.back)
+                hits.push(
+                  `${String(w.corridor)}:${plan.corridors[w.corridor]?.id ?? ''} ${String(w.moving)} ${w.fx.toFixed(1)},${w.fy.toFixed(1)} ${w.along.toFixed(0)}/${w.length.toFixed(0)} ${rame.phase} ${minutes.toFixed(1)} (${x.toFixed(1)}, ${y.toFixed(1)})`,
+                );
+            }
+        }
+      }
+    }
+    expect(hits.slice(0, 5)).toEqual([]);
+    expect(waited).toBeGreaterThan(0);
+  });
+});
+
+/** Fait monter ce joueur dans la Ceinture à quai. */
+function board(sim: Sim, player: 0 | 1, door = 0): void {
+  atDoor(sim, player, door);
+  wait(sim, 0.1);
+  expect(aimOf(sim, player)).toMatchObject({ id: 'tram-ceinture', verb: 'Monter', refusal: null });
+  const events = act(sim, player, { type: 'act' });
+  expect(events).toContainEqual(expect.objectContaining({ type: 'tram_boarded', player }));
+  expect(events).toContainEqual(expect.objectContaining({ type: 'tram_punched', player }));
+}
+
+describe('un trajet', () => {
+  it('à deux: monter à l’heure dite, le tour, l’heure qui passe, descendre au terminus', () => {
+    const sim = inTown(content, h(10, 5));
+    board(sim, 0, 0);
+    board(sim, 1, 1);
+    expect(sim.world.players[0].money).toBe(450);
+    expect(rideNow(sim, 0)?.view.phase).toBe('waiting');
+    until(sim, h(10, 13));
+    expect(rideNow(sim, 0)?.view).toMatchObject({ phase: 'rolling', rank: 1 });
+    until(sim, h(10, 21.5));
+    // Au Port, les portes restent fermées et on dit pourquoi.
+    expect(rideNow(sim, 1)?.view).toMatchObject({ phase: 'stopped', rank: 1 });
+    expect(act(sim, 1, { type: 'act' })).toContainEqual({
+      type: 'refused',
+      player: 1,
+      reason: 'tram-stop-closed',
+      target: 'port',
+    });
+    until(sim, h(10, 52));
+    expect(rideNow(sim, 0)?.view.phase).toBe('terminus');
+    const phases = ramesNow(sim, place)
+      .filter((r) => r.line === 'ceinture')
+      .map((r) => r.phase);
+    expect(phases).toContain('stopped');
+    wait(sim, 2);
+    expect(act(sim, 0, { type: 'act' })).toContainEqual({
+      type: 'tram_alighted',
+      player: 0,
+      stop: 'gare',
+    });
+    // L'autre ne bouge pas: tout le monde descend.
+    until(sim, h(10, 54));
+    expect(rideNow(sim, 1)).toBeNull();
+    for (const p of [0, 1] as const) {
+      const { x, y } = sim.world.players[p].body;
+      expect(x).toBeGreaterThan(208);
+      expect(x).toBeLessThan(211);
+      expect(y).toBeGreaterThan(78);
+      expect(y).toBeLessThan(94);
+    }
+  });
+
+  it('un joueur à bord, l’autre à quai: le premier s’éloigne et revient, le second marche et l’heure est la même', () => {
+    const sim = inTown(content, h(10, 5));
+    board(sim, 1);
+    atDoor(sim, 0, 3);
+    until(sim, h(10, 14));
+    const before = { ...sim.world.players[0].body };
+    expect(rideNow(sim, 0)).toBeNull();
+    expect(sim.world.players[1].body.y).toBeGreaterThan(95);
+    const started = sim.world.minutes;
+    wait(sim, 125 / 60);
+    // Seul à le vouloir, l'heure ne file pas pour l'autre.
+    act(sim, 1, { type: 'act' });
+    wait(sim, 125 / 60);
+    expect(sim.world.minutes - started).toBeCloseTo(2, 0);
+    expect(sim.world.players[0].body.x).toBeCloseTo(before.x, 1);
+    until(sim, h(10, 54));
+    expect(rideNow(sim, 1)).toBeNull();
+  });
+
+  it('à deux qui le veulent, l’heure file: la scène raccourcit, l’heure d’arrivée ne change pas', () => {
+    const sim = inTown(content, h(10, 5));
+    board(sim, 0, 0);
+    board(sim, 1, 1);
+    until(sim, h(10, 14));
+    const tick = sim.world.tick;
+    for (const p of [0, 1] as const) act(sim, p, { type: 'act' });
+    const events = until(sim, h(10, 52));
+    const seconds = (sim.world.tick - tick) / 30;
+    expect(seconds).toBeLessThan(25);
+    expect(sim.world.minutes).toBeLessThan(h(10, 53));
+    // L'entrée en gare se voit à l'allure ordinaire, avec ses freins.
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: 'tram_moved', what: 'approach' }),
+    );
+  });
+
+  it('l’invité monte seul, par le réseau: il voit son trajet, l’hôte resté à quai a la même heure', () => {
+    const sim = inTown(content, h(10, 5));
+    atDoor(sim, 1, 1);
+    const clock = { now: 0 };
+    const link = createVirtualLink(
+      { latencyMs: 30, jitterMs: 10, lossPercent: 1 },
+      7,
+      () => clock.now,
+    );
+    const log = memoryLog();
+    const host = createHost(sim, link.host, log, 0, { advance: step });
+    const guest = createGuest(content, link.guest, MEMBERS[1].id, {
+      now: () => clock.now,
+      predictor: createPredictor(content),
+    });
+    const seen: string[] = [];
+    guest.onEvent((event) => seen.push(event.type));
+    let seq = 0;
+    const run = (seconds: number): void => {
+      for (let i = 0; i < seconds * 30; i += 1) {
+        clock.now += 1000 / 30;
+        link.deliver(clock.now);
+        host.step(idleInput(0));
+        guest.step(idleInput((seq += 1)));
+      }
+    };
+    const world = (): WorldState => {
+      const known = guest.world();
+      if (known === null) throw new Error('invité sans état');
+      return known;
+    };
+    const view = () => rideNow({ content, world: world() }, 1)?.view;
+    host.sendAll();
+    run(1);
+    expect(guest.localIndex()).toBe(1);
+    guest.queueIntent({ type: 'act' });
+    run(1);
+    expect(seen).toContain('tram_boarded');
+    expect(seen).toContain('tram_punched');
+    expect(world().players[1].money).toBe(450);
+    expect(view()?.phase).toBe('waiting');
+    expect(rideNow(sim, 0)).toBeNull();
+    // En route: chacun son écran, une seule horloge.
+    while (sim.world.minutes < h(10, 14)) run(1);
+    expect(view()).toMatchObject({ phase: 'rolling', rank: 1 });
+    expect(rideNow(sim, 1)?.view.phase).toBe('rolling');
+    expect(Math.abs(world().minutes - sim.world.minutes)).toBeLessThan(0.5);
+    while (sim.world.minutes < h(10, 52)) run(1);
+    run(2);
+    expect(view()?.phase).toBe('terminus');
+    guest.queueIntent({ type: 'act' });
+    run(1);
+    expect(seen).toContain('tram_alighted');
+    expect(rideNow({ content, world: world() }, 1)).toBeNull();
+    expect(world().players[1].body.x).toBeGreaterThan(208);
+    expect(log.entries.filter((e) => e.level === 'error')).toEqual([]);
+  });
+
+  it('le ticket d’abord; rendu à qui redescend avant le départ; refusé sans un sou', () => {
+    const sim = inTown(content, h(10, 5));
+    const me = sim.world.players[0];
+    me.toolbar[0] = { item: 'ticket-de-tramway', count: 1 };
+    board(sim, 0);
+    expect(owned(sim, 0, 'ticket-de-tramway')).toBe(0);
+    expect(me.money).toBe(500);
+    expect(act(sim, 0, { type: 'act' })).toContainEqual({
+      type: 'tram_alighted',
+      player: 0,
+      stop: 'gare',
+    });
+    expect(owned(sim, 0, 'ticket-de-tramway')).toBe(1);
+    sim.world.players[1].money = 10;
+    atDoor(sim, 1);
+    wait(sim, 0.1);
+    expect(aimOf(sim, 1)?.refusal).toBe('tram-no-fare');
+  });
+
+  it('fermée avant le kiosque; la Rapide avant le badge de service', () => {
+    const sim = inTown(content, h(10, 5), false);
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    expect(aimOf(sim, 0)).toMatchObject({ id: 'tram-ceinture', refusal: 'tram-line-closed' });
+    sim.world.minutes = h(10, 10);
+    put(sim, 0, 200, 80.7, 0);
+    wait(sim, 0.1);
+    expect(aimOf(sim, 0)).toMatchObject({ id: 'tram-rapide', refusal: 'tram-line-closed' });
+  });
+
+  it('reprise d’une sauvegarde faite à bord: le trajet continue, puis finit', () => {
+    const sim = inTown(content, h(10, 5));
+    board(sim, 0);
+    until(sim, h(10, 30));
+    const again = resumed(sim);
+    wait(again, 0.2);
+    expect(rideNow(again, 0)?.view).toMatchObject({ phase: 'rolling', rank: 2 });
+    until(again, h(10, 54));
+    expect(rideNow(again, 0)).toBeNull();
+  });
+
+  it('la première rame du matin se prend avant l’aube; la dernière rentre au dépôt', () => {
+    const sim = inTown(content, h(5, 59));
+    board(sim, 0);
+    until(sim, h(6, 3));
+    expect(rideNow(sim, 0)?.view).toMatchObject({ phase: 'rolling', rank: 1 });
+    const last = visitsAt(line('ceinture'), 'gare').at(-1);
+    expect(last).toMatchObject({ arrive: h(23, 40), leaving: null, to: 'depot' });
+    const late = inTown(content, h(23, 41));
+    atDoor(late, 0);
+    wait(late, 0.1);
+    expect(aimOf(late, 0)?.refusal).toBe('tram-to-depot');
+  });
+
+  it('un joueur surpris sur la voie est écarté, jamais traversé', () => {
+    const sim = inTown(content, h(10, 11.9));
+    put(sim, 0, 206, 120, 0);
+    for (let t = 0; t < 12; t += 0.1) {
+      wait(sim, 0.1);
+      const { x, y } = sim.world.players[0].body;
+      for (const rame of ramesNow(sim, place))
+        for (const car of rame.vehicles)
+          expect(Math.abs(x - car.x) > 1.15 || Math.abs(y - car.y) > 3.3).toBe(true);
+    }
+  });
+});
+
+describe('les rendez-vous', () => {
+  /** Donné à 14 h: les deux ont leur billet. */
+  function given(minutes = h(16, 30)): Sim {
+    const sim = inTown(content, minutes);
+    remember(contextOf(sim), 'rendez-vous.neuf-secondes.ouvert', true, 'duo');
+    expect(wait(sim, 0.1)).toContainEqual({ type: 'rendezvous_opened', id: 'neuf-secondes' });
+    return sim;
+  }
+  const done = (sim: Sim): unknown => recall(sim.world, 'rendez-vous.neuf-secondes');
+
+  it('chaque joueur ne reçoit que sa moitié: aucune ne dit l’heure et les lieux', () => {
+    const sim = given();
+    const halves = ([0, 1] as const).map((p) => meetingsOf(sim, p)[0]);
+    expect(halves[0]?.half.title).not.toBe(halves[1]?.half.title);
+    const texts = halves.map((m) => JSON.stringify(m));
+    const places = texts.map((t) => t.includes('tour de l'));
+    const hours = texts.map((t) => t.includes('dix-sept heures'));
+    expect(places.filter(Boolean)).toHaveLength(1);
+    expect(hours.filter(Boolean)).toHaveLength(1);
+    expect(places.indexOf(true)).not.toBe(hours.indexOf(true));
+    // Rien d'autre dans ce que l'interface lit: ni les lieux, ni l'heure de la fiche.
+    for (const view of halves)
+      expect(Object.keys(view ?? {}).sort()).toEqual(['half', 'id', 'inDays', 'late', 'title']);
+  });
+
+  it.each([0, 1] as const)(
+    'joué à deux, le joueur %i dans la rame de 16 h 48, l’autre sous l’horloge',
+    (rider) => {
+      const sim = given(h(16, 41));
+      const other = rider === 0 ? 1 : 0;
+      board(sim, rider);
+      put(sim, other, 161, 71.5, -Math.PI / 2);
+      const early = until(sim, h(16, 46.8));
+      expect(early.some((e) => e.type === 'rendezvous_met')).toBe(false);
+      const events = until(sim, h(16, 47.5));
+      expect(events).toContainEqual({ type: 'rendezvous_met', id: 'neuf-secondes' });
+      expect(done(sim)).toBe('fait');
+      expect(meetingsOf(sim, 0)).toEqual([]);
+      for (const p of [0, 1] as const) expect(owned(sim, p, 'ticket-de-tramway')).toBe(1);
+    },
+  );
+
+  it('un seul à sa place: manqué, « demain, même heure », rien n’est perdu', () => {
+    const sim = given(h(16, 41));
+    board(sim, 0);
+    const events = until(sim, h(16, 50));
+    expect(events).toContainEqual({ type: 'rendezvous_missed', id: 'neuf-secondes' });
+    expect(done(sim)).toBeUndefined();
+    expect(meetingsOf(sim, 1)[0]).toMatchObject({ inDays: 1, late: true });
+  });
+
+  it('un gabarit suffit: une ligne, un arrêt et un rendez-vous factices, sans rien d’autre', async () => {
+    const template = (name: string, edit: Record<string, unknown>): Record<string, unknown> => ({
+      ...(JSON.parse(
+        stripComments(
+          readFileSync(new URL(`../donnees/_gabarits/${name}.jsonc`, import.meta.url), 'utf8'),
+        ),
+      ) as Record<string, unknown>),
+      ...edit,
+    });
+    const extra = await tramContent((files) => {
+      const at = `lieux/${HAUTEFONTE}/tramway`;
+      const rapide = files[`${at}/rapide.json`];
+      // La ligne d'essai prend la voie de la Rapide, le temps du test.
+      if (rapide !== undefined) Reflect.deleteProperty(files, `${at}/rapide.json`);
+      const gare = files[`${at}/gare.json`] as { platform: { quays: { line: string }[] } };
+      gare.platform.quays = gare.platform.quays.map((q) =>
+        q.line === 'rapide' ? { ...q, line: 'ligne-factice' } : q,
+      );
+      files[`${at}/ligne-factice.json`] = template('ligne-de-tram', { id: 'ligne-factice' });
+      files[`${at}/arret-factice.json`] = template('arret', { id: 'arret-factice' });
+      files[`${at}/rendez-vous-factice.json`] = template('rendez-vous', {
+        id: 'rendez-vous-factice',
+      });
+    });
+    const sim = inTown(extra, h(10, 8));
+    const board10 = boardOf(sim, 'gare').find((b) => b.line === 'ligne-factice');
+    expect(board10?.towards).toContain(extra.time.trams[HAUTEFONTE]?.stops['arret-factice']?.name);
+    const found = extra.places[HAUTEFONTE];
+    if (found === undefined) throw new Error('lieu');
+    let seen = false;
+    for (let t = 0; t < 45 && !seen; t += 0.5) {
+      wait(sim, 0.5);
+      seen = ramesNow(sim, found).some((r) => r.line === 'ligne-factice' && r.phase === 'stopped');
+    }
+    expect(seen).toBe(true);
+    expect(meetingsOf(sim, 0).map((m) => m.id)).toContain('rendez-vous-factice');
+  });
+});
+
+describe('ce qui se lit', () => {
+  it('le panneau, le coup d’œil et l’abri donnent la même rame', () => {
+    const sim = inTown(content, h(10, 14));
+    const panel = boardOf(sim, 'gare').find((b) => b.line === 'ceinture');
+    expect(panel?.next).toEqual([h(10, 24), h(10, 36), h(10, 48)]);
+    expect(panel?.towards).toEqual(['Port', 'Arcades', 'Hauteurs', 'Gare']);
+    expect(nextTram(sim, 0)?.lines).toEqual([{ name: 'la Ceinture', at: h(10, 24) }]);
+    // Sous l'abri, on attend la rame qui se présente: elle repart à l'heure dite.
+    expect(shelterPassage(sim, 'ville-abri-arret')).toBe(h(10, 16));
+    put(sim, 0, 208.6, 91.5, 0);
+    wait(sim, 0.1);
+    expect(aimOf(sim, 0)).toMatchObject({ id: 'arret-horaires', verb: 'Lire l’horaire' });
+    expect(act(sim, 0, { type: 'act' })).toContainEqual({
+      type: 'tram_board_read',
+      player: 0,
+      stop: 'gare',
+    });
+  });
+});

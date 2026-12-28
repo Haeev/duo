@@ -108,6 +108,14 @@ export function createCarnetTabs(options: CarnetTabsOptions): CarnetTabs {
     ),
     strolls: createStrollsTab(deps, options.content, (i, w) => w.players[i].name),
     map: createMapTab(deps, {
+      timetable: (w) =>
+        options.content.time.trams[w.common.place] === undefined
+          ? null
+          : async () =>
+              (await import('../tramway/indicateur')).createIndicator(
+                options.content,
+                options.invalidate,
+              ),
       read: (w, l) => sources.map(w, l),
       hint: (w) => sources.mapHint?.(w) ?? null,
       follow,

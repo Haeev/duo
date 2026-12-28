@@ -22,6 +22,7 @@ export function gestureOf(
 ): GestureSpec | null {
   if (kind === 'ground') return ENTITY_BEHAVIOURS.pickup.gesture?.(look, player, id) ?? null;
   if (kind === 'villager') return ENTITY_BEHAVIOURS.talk.gesture?.(look, player, id) ?? null;
+  if (action === 'tram') return null;
   if (action === 'service') return serviceGesture(look, player, id);
   if (kind === 'vehicle' || action === 'pickup' || action === 'talk' || action === 'vehicle')
     return null;

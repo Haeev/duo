@@ -18,6 +18,7 @@ import type { CalendarEventDef, TrainDef } from '../../donnees/schemas/temps';
 import type { Look } from '../briques/types';
 import { decodeTerrain } from '../../donnees/carte';
 import { MINUTES_PER_DAY } from '../noyau/constantes';
+import { ramePoses, type RamePose } from '../tramway/rames';
 import { eventsOn } from './agenda';
 import { TRAINS, type TrainSettings } from './reglages-trains';
 
@@ -67,22 +68,56 @@ export interface Track {
 
 const tracks = new WeakMap<RailTrack, Track>();
 
-/** La voie `id` de la carte du lieu, prête à parcourir (gardée d'un appel à l'autre); `null`: inconnue. */
+/** Voies aboutées (`a+b`), par lieu: la première jusqu'à l'aiguille, puis la seconde. */
+const joined = new WeakMap<PlaceContent, Map<string, Track | null>>();
+
+function joinTracks(place: PlaceContent, id: string): Track | null {
+  let known = joined.get(place);
+  if (known === undefined) joined.set(place, (known = new Map<string, Track | null>()));
+  let track = known.get(id);
+  if (track === undefined) {
+    const [first = '', second = ''] = id.split('+');
+    const main = trackOf(place, first);
+    const branch = trackOf(place, second);
+    track = null;
+    if (main !== null && branch !== null) {
+      const at = project(main, branch.xs[0] ?? 0, branch.ys[0] ?? 0);
+      const points: [number, number][] = [];
+      main.at.forEach((s, i) => {
+        if (s < at - 1e-6) points.push([main.xs[i] ?? 0, main.ys[i] ?? 0]);
+      });
+      branch.xs.forEach((x, i) => points.push([x, branch.ys[i] ?? 0]));
+      track = trackFrom(points);
+    }
+    known.set(id, track);
+  }
+  return track;
+}
+
+function trackFrom(points: readonly (readonly [number, number])[]): Track {
+  const n = points.length;
+  const xs = new Float64Array(n);
+  const ys = new Float64Array(n);
+  const at = new Float64Array(n);
+  points.forEach(([x, y], i) => {
+    xs[i] = x;
+    ys[i] = y;
+    if (i > 0) at[i] = (at[i - 1] ?? 0) + Math.hypot(x - (xs[i - 1] ?? 0), y - (ys[i - 1] ?? 0));
+  });
+  return { xs, ys, at, length: at[n - 1] ?? 0 };
+}
+
+/**
+ * La voie `id` de la carte du lieu, prête à parcourir (gardée d'un appel à l'autre); `null`:
+ * inconnue. `a+b`: la voie `a` jusqu'à l'aiguille d'où part `b`, puis `b` (la rentrée au dépôt).
+ */
 export function trackOf(place: PlaceContent, id: string): Track | null {
+  if (id.includes('+')) return joinTracks(place, id);
   const rail = place.map.rails?.find((r) => r.id === id);
   if (rail === undefined) return null;
   let track = tracks.get(rail);
   if (track === undefined) {
-    const n = rail.points.length;
-    const xs = new Float64Array(n);
-    const ys = new Float64Array(n);
-    const at = new Float64Array(n);
-    rail.points.forEach(([x, y], i) => {
-      xs[i] = x;
-      ys[i] = y;
-      if (i > 0) at[i] = (at[i - 1] ?? 0) + Math.hypot(x - (xs[i - 1] ?? 0), y - (ys[i - 1] ?? 0));
-    });
-    track = { xs, ys, at, length: at[n - 1] ?? 0 };
+    track = trackFrom(rail.points);
     tracks.set(rail, track);
   }
   return track;
@@ -300,14 +335,17 @@ interface Seen {
   minutes: number;
   day: number;
   count: number;
+  /** Trains des événements, puis rames du tramway (chacun son tableau réutilisé). */
   readonly pool: TrainPose[];
+  readonly trains: TrainPose[];
+  readonly rames: RamePose[];
 }
 const seen = new WeakMap<PlaceContent, Seen>();
 
 function current(look: Look, place: PlaceContent): Seen {
   let memo = seen.get(place);
   if (memo === undefined) {
-    memo = { world: null, minutes: Number.NaN, day: 0, count: 0, pool: [] };
+    memo = { world: null, minutes: Number.NaN, day: 0, count: 0, pool: [], trains: [], rames: [] };
     seen.set(place, memo);
   }
   const { world } = look;
@@ -315,7 +353,11 @@ function current(look: Look, place: PlaceContent): Seen {
     memo.world = world;
     memo.minutes = world.minutes;
     memo.day = world.common.day;
-    memo.count = trainPoses(look, place.def.id, world.minutes, memo.pool);
+    const trains = trainPoses(look, place.def.id, world.minutes, memo.trains);
+    const rames = ramePoses(look.content, place.def.id, world.minutes, memo.rames);
+    memo.pool.length = 0;
+    memo.pool.push(...memo.trains.slice(0, trains), ...memo.rames.slice(0, rames));
+    memo.count = memo.pool.length;
   }
   return memo;
 }
@@ -432,6 +474,12 @@ export function minutesToTrain(look: Look, placeId: string, track: string): numb
   return soonest;
 }
 
+/** Les rames du tramway en vue du lieu à l'heure de l'état (à lire tout de suite: réécrites au pas suivant). */
+export function ramesNow(look: Look, place: PlaceContent): readonly RamePose[] {
+  const memo = current(look, place);
+  return memo.pool.slice(0, memo.count).filter((pose): pose is RamePose => 'visit' in pose);
+}
+
 /** Un train est-il là (arrivée, quai ou départ) dans ce lieu, à l'heure de l'état ? */
 export function trainsPresent(look: Look, place: PlaceContent): boolean {
   return current(look, place).count > 0;
@@ -471,7 +519,8 @@ export function levelCrossings(
     );
     const at = { x: 0, y: 0 };
     for (const rail of map.rails ?? []) {
-      if (rail.tunnel === true) continue;
+      // Une voie noyée est la chaussée elle-même: on y roule au pas de la rue, sans sonnerie.
+      if (rail.tunnel === true || rail.embedded === true) continue;
       const track = trackOf(place, rail.id);
       if (track === null || cells === null) continue;
       let start = -1;

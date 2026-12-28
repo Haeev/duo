@@ -34,6 +34,7 @@ import { skittlesSystem } from '../quilles/index';
 import { serviceSystem } from '../service/index';
 import { raceSystem } from '../courses/index';
 import { streetSystem } from '../rue/index';
+import { tramSystem } from '../tramway/index';
 import type { Intent, StepInput } from './entrees';
 import type { GameEvent } from './evenements';
 
@@ -89,6 +90,8 @@ export const SYSTEMS: readonly GameSystem[] = [
   vehicleSystem,
   // Juste après: il lit la position et les passagers que le véhicule vient de prendre au pas.
   raceSystem,
+  // Avant les briques aussi: à bord, la touche d'action fait descendre ou filer l'heure.
+  tramSystem,
   brickSystem,
   bagSystem,
   shopSystem,

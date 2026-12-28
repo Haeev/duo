@@ -21,6 +21,10 @@ const DecorNodeSchema = v.object({
   baissee: v.optional(v.number()),
   levee: v.optional(v.number()),
   rayon: v.optional(v.pipe(v.number(), v.minValue(0.01))),
+  /** Glissement le long de `axe` (m, signé): portière ou marchepied d'une rame. */
+  course: v.optional(v.number()),
+  /** Hauteur déployée au-dessus du pivot (m): pantographe, mis à l'échelle jusqu'au fil. */
+  hauteur: v.optional(v.pipe(v.number(), v.minValue(0.01))),
   /** La partie garde ses coordonnées de texture: le jeu y plaque une image (face d'une ardoise). */
   uv: v.optional(v.boolean()),
 });
