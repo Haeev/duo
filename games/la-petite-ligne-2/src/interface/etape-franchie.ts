@@ -16,9 +16,6 @@ import { fill, TEXTS } from './textes';
 
 type StepDone = Extract<GameEvent, { type: 'quest_step_done' }>;
 
-/** Temps de lecture (ms): un objectif est une phrase entière, plus longue qu'un avis ordinaire. */
-const READING = { baseMs: 2000, perCharMs: 60, maxMs: 9000 } as const;
-
 export interface StepLine {
   readonly text: string;
   /** Durée à ajouter à celle d'un avis ordinaire (`UI_TUNING.noticeMs`). */
@@ -49,6 +46,7 @@ export function stepLine(
   if (missed !== undefined) announceStory(missed);
   const { done, doneMissed } = TEXTS.notices.step;
   const text = fill(missed !== undefined ? doneMissed : done, { etape: objective });
-  const ms = Math.min(READING.maxMs, READING.baseMs + text.length * READING.perCharMs);
+  const { baseMs, perCharMs, maxMs } = UI_TUNING.stepLine;
+  const ms = Math.min(maxMs, baseMs + text.length * perCharMs);
   return { text, extraMs: Math.max(0, ms - UI_TUNING.noticeMs) };
 }
