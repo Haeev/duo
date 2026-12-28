@@ -40,6 +40,7 @@ describe('Hautefonte: budget par vue', () => {
     for (const [name, x, y] of SPOTS)
       for (const [width, minutes] of [
         [18, 735],
+        [28, 450],
         [28, 735],
         [28, 1080],
       ] as const) {
@@ -80,7 +81,7 @@ describe('Hautefonte: rien ne fige à l’arrivée ni aux portes', () => {
     const primers = (named('amorces')?.children ?? []) as Mesh[];
     const family = (mesh: Mesh): string => {
       const [material] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-      return `${material?.name ?? ''}:${mesh instanceof InstancedMesh ? 'i' : ''}`;
+      return `${material?.name ?? ''}:${mesh instanceof InstancedMesh ? 'i' : ''}${material?.transparent === true ? 't' : ''}`;
     };
     const ready = new Set(primers.map(family));
     const needed = new Set<string>();
@@ -91,6 +92,8 @@ describe('Hautefonte: rien ne fige à l’arrivée ni aux portes', () => {
     needed.delete('volume:');
     expect(needed).toContain('facade:');
     needed.add('crowd:i');
+    // Un immeuble effacé devant le joueur: le même matériau, transparent, un autre programme.
+    needed.add('facade:t');
     expect([...needed].filter((name) => !ready.has(name))).toEqual([]);
   });
 });

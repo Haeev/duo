@@ -75,6 +75,7 @@ interface Keyed {
   type?: string;
   side?: number;
   vertexColors?: boolean;
+  transparent?: boolean;
   defines?: Record<string, unknown>;
   fragmentShader?: string;
 }
@@ -143,7 +144,7 @@ export class StageSort {
           shape,
           key: `${material?.type ?? ''}:${String(material?.fragmentShader?.length ?? 0)}:${JSON.stringify(
             material?.defines ?? {},
-          )}:${String(material?.side ?? 0)}:${material?.vertexColors === true ? 'v' : ''}:${shape}`,
+          )}:${String(material?.side ?? 0)}:${material?.vertexColors === true ? 'v' : ''}${material?.transparent === true ? 't' : ''}:${shape}`,
         };
         this.keys.set(mesh, entry);
       }

@@ -1553,7 +1553,7 @@ class Engine implements GameRenderer {
       this.lightRoom(room, world, placeContent);
       if (!this.prepareOutside(this.exits)) place.regroup();
     } else {
-      this.tiled?.update(
+      const busy = this.tiled?.update(
         dt,
         shown.x,
         shown.y,
@@ -1562,7 +1562,7 @@ class Engine implements GameRenderer {
         subjects,
         this.toCamera,
       );
-      place.regroup();
+      if (busy !== true) place.regroup();
       this.lightBuildings(dt, world, placeContent);
     }
     if (this.trains !== null) {
