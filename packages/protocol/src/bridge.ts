@@ -1,4 +1,4 @@
-// Messages du pont (1.0, complété en 1.1 et 1.2) entre un jeu et la plateforme, sur un unique MessagePort (ADR 0005, point 3).
+// Messages du pont (1.0, complété en 1.1, 1.2 et 1.3) entre un jeu et la plateforme, sur un unique MessagePort (ADR 0005, point 3).
 // La plateforme valide ce qui vient du jeu, le SDK valide ce qui vient de la plateforme.
 import * as v from 'valibot';
 import { ActionIdSchema, GameIdSchema, KeyCodeSchema, SAVE_MOMENTS } from './manifest';
@@ -59,6 +59,31 @@ export type GameSettings = v.InferOutput<typeof GameSettingsSchema>;
 
 export const SaveMomentSchema = v.picklist(SAVE_MOMENTS);
 
+/** Réglages gardés par un jeu sur une machine (pont 1.3): textes nommés, 64 Kio en tout. */
+export const STORAGE_LIMITS = { entries: 32, key: 64, bytes: 65_536 } as const;
+
+export const StorageEntriesSchema = v.pipe(
+  v.record(
+    v.pipe(v.string(), v.minLength(1), v.maxLength(STORAGE_LIMITS.key)),
+    v.pipe(v.string(), v.maxLength(STORAGE_LIMITS.bytes)),
+  ),
+  v.check((entries) => storageFits(entries), 'réglages du jeu trop gros'),
+);
+export type StorageEntries = Readonly<Record<string, string>>;
+
+/** Vrai si ces réglages tiennent dans les limites du pont. */
+export function storageFits(entries: StorageEntries): boolean {
+  const list = Object.entries(entries);
+  if (list.length > STORAGE_LIMITS.entries) return false;
+  const encoder = new TextEncoder();
+  let bytes = 0;
+  for (const [key, value] of list) {
+    if (key.length === 0 || key.length > STORAGE_LIMITS.key) return false;
+    bytes += encoder.encode(key).byteLength + encoder.encode(value).byteLength;
+  }
+  return bytes <= STORAGE_LIMITS.bytes;
+}
+
 /** Sauvegarde choisie au salon, remise au jeu de l'hôte seulement. */
 export const LoadedSaveSchema = v.strictObject({
   slot: v.pipe(Int, v.minValue(1), v.maxValue(10)),
@@ -105,6 +130,11 @@ export const InitMessageSchema = v.strictObject({
    * `hello`: un SDK 1.0 refuserait ce champ inconnu.
    */
   notebook: v.exactOptional(v.strictObject({ enabled: v.boolean() })),
+  /**
+   * Pont 1.3: réglages que ce jeu a gardés sur cette machine (`storageWrite`), vides la première
+   * fois. N'est envoyé qu'à un jeu qui annonce le pont 1.3 dans `hello`.
+   */
+  storage: v.exactOptional(StorageEntriesSchema),
 });
 export type InitMessage = v.InferOutput<typeof InitMessageSchema>;
 
@@ -274,6 +304,25 @@ export const GameMessageSchema = v.variant('type', [
         'notebookWrite trop gros',
       ),
     ),
+  }),
+  /** Pont 1.3: tous les réglages que le jeu garde sur cette machine, à la place des précédents. */
+  v.strictObject({ type: v.literal('storageWrite'), entries: StorageEntriesSchema }),
+  /**
+   * Pont 1.3: une sauvegarde n'est même pas partie (trop grosse, données non sérialisables): la
+   * plateforme le dit au joueur comme un échec d'écriture.
+   */
+  v.strictObject({
+    type: v.literal('saveFailed'),
+    moment: SaveMomentSchema,
+    status: v.picklist(['too-large', 'write-error']),
+  }),
+  /**
+   * Pont 1.3: le jeu ne peut pas reprendre la sauvegarde reçue dans `init`. La plateforme arrête
+   * le chargement, dit pourquoi et ramène au salon; la sauvegarde n'est pas touchée.
+   */
+  v.strictObject({
+    type: v.literal('saveRefused'),
+    message: v.pipe(v.string(), v.minLength(1), v.maxLength(300)),
   }),
   v.strictObject({
     type: v.literal('fatal'),
