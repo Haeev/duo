@@ -26,7 +26,7 @@ import { rideOf } from './places';
 import {
   eachDoor,
   secondsPerMinute,
-  serves,
+  rameOfTrip,
   visibleAround,
   type DoorSpot,
   type RamePose,
@@ -42,14 +42,7 @@ function here(sim: SimContext): PlaceContent | undefined {
 
 /** La rame en vue qui fait cette course, `null` si elle est entre deux quartiers. */
 function rameOf(sim: SimContext, place: PlaceContent, ride: TramRide): RamePose | null {
-  return (
-    ramesNow(sim, place).find(
-      (r) =>
-        r.line === ride.line &&
-        (serves(r.visit.leaving, ride.service, ride.departure) ||
-          serves(r.visit.arriving, ride.service, ride.departure)),
-    ) ?? null
-  );
+  return rameOfTrip(ramesNow(sim, place), ride);
 }
 
 // ---- Monter, descendre

@@ -232,6 +232,29 @@ export function serves(call: TripCall | null, service: string, departure: number
   return call !== null && call.service.id === service && call.departure === departure;
 }
 
+/**
+ * Parmi `rames`, celle de cette course. Une rame longue à s'éloigner se voit encore à un arrêt
+ * quand elle est déjà à quai au suivant: celle qui arrive ou attend l'emporte.
+ */
+export function rameOfTrip(
+  rames: readonly RamePose[],
+  trip: { readonly line: string; readonly service: string; readonly departure: number },
+): RamePose | null {
+  let gone: RamePose | null = null;
+  for (const rame of rames) {
+    const { arriving, leaving } = rame.visit;
+    if (
+      rame.line !== trip.line ||
+      (!serves(arriving, trip.service, trip.departure) &&
+        !serves(leaving, trip.service, trip.departure))
+    )
+      continue;
+    if (rame.phase !== 'leaving') return rame;
+    gone ??= rame;
+  }
+  return gone;
+}
+
 /** Une portière du quai: au bord de la marche, à `side` m de l'axe de la voie. */
 export interface DoorSpot {
   x: number;

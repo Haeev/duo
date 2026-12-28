@@ -21,6 +21,7 @@ import type { TramLineDef } from '../src/donnees/schemas/tramway';
 import { remember } from '../src/simulation/regles/memoire';
 import { stripComments } from '../outils/nouveau';
 import { crowdAtTime, prepareCrowd, type CrowdWalker } from '../src/simulation/foule';
+import { RENDER_SETTINGS } from '../src/rendu/reglages';
 import { CrowdYield } from '../src/rendu/tramway/passants';
 import type { WorldState } from '../src/etat/monde';
 import { createGuest } from '../src/reseau/invite';
@@ -219,6 +220,27 @@ describe('les rames visibles', () => {
       }
     });
     expect([...hits]).toEqual([]);
+  });
+});
+
+describe('la rame qui s’en va', () => {
+  it('au sud, ne disparaît qu’une fois hors de vue de qui se tient au portail', () => {
+    // La caméra du jeu au plus large, tournée comme on veut: le coin de l'image au sol, plus ce
+    // qu'une caisse de 3,05 m y ajoute, l'élan de la vue et la hauteur du point suivi.
+    const { camera } = RENDER_SETTINGS;
+    const width = camera.maxWidth * (1 + camera.zoomOvershoot);
+    const tilt = (camera.pitchFarDeg * Math.PI) / 180;
+    const deep =
+      (width * 9) / 16 / 2 / Math.sin(tilt) + (3.05 + camera.focusHeight) / Math.tan(tilt);
+    const reach = Math.hypot(width / 2, deep) + camera.lookAheadMax;
+    let last = 0;
+    eachMoment(0.05, (rames) => {
+      for (const r of rames)
+        if (r.line === 'ceinture' && r.phase === 'leaving' && r.visit.to === 'line')
+          last = Math.max(last, Math.min(...r.vehicles.map((v) => v.y - v.back)));
+    });
+    // Le joueur s'arrête à la palissade (y 448).
+    expect(last - 448).toBeGreaterThan(reach);
   });
 });
 

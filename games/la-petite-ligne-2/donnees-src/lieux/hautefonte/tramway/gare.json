@@ -15,7 +15,7 @@
     "quays": [
       {
         "line": "ceinture",
-        "pourquoi": "Elle descend la rampe, s'arrête au milieu du quai (y 86) et file au sud vers le pont des Tramways. Son flanc gauche est à l'est, contre le quai.",
+        "pourquoi": "Elle descend la rampe, s'arrête au milieu du quai (y 86) et file au sud vers le pont des Tramways, jusqu'à être hors de vue du portail. Son flanc gauche est à l'est, contre le quai.",
         "track": "tram-ceinture",
         "comesFrom": "start",
         "leavesTo": "end",
@@ -25,7 +25,7 @@
           "shift": 3.3
         },
         "approach": 20,
-        "exit": 100,
+        "exit": 120,
         "doors": "left",
         "depot": {
           "track": "tram-depot",
@@ -58,7 +58,7 @@
       [
         [-2.5, -9, 3.7],
         [-2.5, -3, 4.6],
-        [-2.5, 120, 4.6]
+        [-2.5, 146, 4.6]
       ],
       [
         [-2.5, 14.75, 4.6],
@@ -112,8 +112,8 @@
         [-2.5, 98, 4.6]
       ],
       [
-        [-0.5, 110, 5.0],
-        [-2.5, 110, 4.6]
+        [-0.5, 104, 5.0],
+        [-2.5, 104, 4.6]
       ]
     ],
     "portals": [

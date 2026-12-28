@@ -9,7 +9,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import { rideNow } from '../../simulation/tramway/lecture';
 import { stopOpen } from '../../simulation/tramway/liaisons';
 import { rideOf } from '../../simulation/tramway/places';
-import { secondsPerMinute, serves } from '../../simulation/tramway/rames';
+import { rameOfTrip, secondsPerMinute } from '../../simulation/tramway/rames';
 import { TRAMWAY } from '../../simulation/tramway/reglages';
 import type { TramLayer } from './rames';
 import type { RideMoment } from './voyage-scene';
@@ -31,15 +31,8 @@ export function rideMoment(
   const now = rideNow({ content, world }, local);
   if (now === null || now.view.phase === 'waiting' || now.view.phase === 'terminus') return null;
   const { ride, view } = now;
-  const rame = layer
-    .current()
-    .find(
-      (r) =>
-        r.line === ride.line &&
-        (serves(r.visit.arriving, ride.service, ride.departure) ||
-          serves(r.visit.leaving, ride.service, ride.departure)),
-    );
-  if (rame !== undefined) {
+  const rame = rameOfTrip(layer.current(), ride);
+  if (rame !== null) {
     const gone = rame.phase === 'leaving' ? world.minutes - rame.visit.depart : -1;
     if (gone < TRAMWAY.followMinutes) return null;
   }
