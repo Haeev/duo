@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "croix-de-saint-andre",
+  "name": "Croix de Saint-André",
+  "model": "crossing-sign",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "gare",
+  "pourquoi": "Elle signale la voie à la route, là où aucune lisse ne la ferme: plantée au bord de la chaussée, tournée vers qui arrive par la route.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}
