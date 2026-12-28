@@ -9099,10 +9099,10 @@
    "states": {
     "open": "stair-door-chained-open"
    },
-   "triangles": 250,
+   "triangles": 244,
    "trianglesParMateriau": {
     "metal": 152,
-    "moellon": 86,
+    "moellon": 80,
     "tuile": 12
    }
   },
@@ -9122,10 +9122,10 @@
     "model": "stair-door-chained",
     "state": "open"
    },
-   "triangles": 238,
+   "triangles": 232,
    "trianglesParMateriau": {
     "metal": 140,
-    "moellon": 86,
+    "moellon": 80,
     "tuile": 12
    }
   },
@@ -9141,13 +9141,13 @@
     "w": 2.82
    },
    "source": "recoltables-aubrune",
-   "triangles": 262,
+   "triangles": 276,
    "trianglesParMateriau": {
-    "metal": 52,
+    "metal": 64,
     "moellon": 44,
     "mousse": 84,
     "pierre": 72,
-    "terre": 10
+    "terre": 12
    }
   },
   "standing-clock": {

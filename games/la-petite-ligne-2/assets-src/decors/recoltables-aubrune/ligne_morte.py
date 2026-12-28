@@ -128,7 +128,9 @@ def _borne_km(s, ctx):
 def _tete_d_escalier(s, ctx):
     """La sortie de l'escalier de service: une bouche de pierre prise dans le talus, gazonnée
     dessus. On monte par elle: les dernières marches (30 cm de giron) sortent du noir jusqu'au
-    seuil, une main courante de fer de chaque côté."""
+    seuil, de plus en plus sombres, un nez clair à chacune (rien ne passe sous le sol du lieu, le
+    relief le cacherait: elles ne descendent que de 8 cm, le reste se lit à la valeur). De chaque côté, dans l'ouverture, une main
+    courante à 90 cm, de niveau comme ce qu'on voit des marches, scellée au piédroit."""
     p = ctx.tons("pierre_claire")
     noir = ctx.un("noir")
     x, z0, z1, e, h = 1.35, -1.25, 1.45, 0.35, 2.05
@@ -139,15 +141,18 @@ def _tete_d_escalier(s, ctx):
         prisme(s, "x", a, b, [(z0, 0.0), (z1 - e, 0.0), (z1 - e, h), (z0, h - 0.75)], "moellon", p[1])
     boite(s, -0.86, 0.86, h - 0.24, h, z1 - e, z1 + 0.03, "pierre", p[2], tremble=0.0, sans="")
     # Le seuil, usé, puis le noir et cinq nez de marche de plus en plus sombres.
-    boite(s, -0.698, 0.698, 0, 0.05, z1 - e, z1 - 0.01, "pierre", p[2], tremble=0.0)
-    boite(s, -x + e, x - e, 0, 0.012, z0 + 0.02, z1 - e, "terre", noir, tremble=0.0)
+    boite(s, -0.698, 0.698, 0, 0.12, z1 - e, z1 - 0.01, "pierre", p[2], tremble=0.0)
+    prisme(s, "x", -x + e, x - e, [(z0 + 0.02, 0.0), (z1 - e, 0.0), (z1 - e, 0.095), (z0 + 0.02, 0.012)], "terre", noir)
     for k in range(5):
         a = z1 - e - 0.03 - k * 0.3
-        boite(s, -0.98, 0.98, 0.012, 0.045 - 0.006 * k, a - 0.2, a, "pierre", ton(p[1], 0.86 - 0.16 * k), tremble=0.0)
+        y = 0.108 - 0.018 * k
+        boite(s, -0.98, 0.98, y - 0.03, y, a - 0.24, a, "pierre", ton(p[1], 0.7 - 0.13 * k), tremble=0.0, sans="y- x- x+ z-")
+        boite(s, -0.98, 0.98, y, y + 0.006, a - 0.24, a - 0.18, "pierre", ton(p[2], 1.0 - 0.15 * k), tremble=0.0, sans="y- x- x+")
     fer = ctx.un("fer")
     for c in (-1, 1):
-        barre(s, (c * 0.84, 0.92, z1 - e - 0.1), (c * 0.84, 0.35, z1 - e - 1.3), 0.022, 5, "metal", fer)
-        barre(s, (c * 0.84, 0.92, z1 - e - 0.1), (c * 0.84, 0.0, z1 - e - 0.1), 0.02, 5, "metal", fer, bouts=(False, False))
+        barre(s, (c * 0.62, 0.9, z1 - 0.02), (c * 0.62, 0.9, z0 + 0.2), 0.024, 5, "metal", fer)
+        barre(s, (c * 0.62, 0.89, z1 - 0.12), (c * 0.72, 0.8, z1 - 0.12), 0.02, 4, "metal", fer, bouts=(False, False))
+        barre(s, (c * 0.62, 0.9, z1 - e - 0.75), (c * 0.62, 0.079, z1 - e - 0.75), 0.02, 4, "metal", fer, bouts=(False, False))
     # Le toit de terre et d'herbe, dans la pente du talus.
     verts = ctx.tons("gazon_berge")
     prisme(s, "x", -x - 0.06, x + 0.06, [(z0 - 0.05, h - 0.74), (z1 + 0.02, h + 0.01), (z1 - 0.06, h + 0.2), (z0 - 0.05, h - 0.5)], "mousse", verts[1], dessus=verts[0])

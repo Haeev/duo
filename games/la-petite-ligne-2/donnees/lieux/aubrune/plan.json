@@ -13358,7 +13358,7 @@
           "dehors": { "x": 358.5, "y": 30.5, "regard": 3 },
           "noeud": "es",
           "verrou": "V10",
-          "refus": "Le verrou de l'escalier est grippé. Pas encore: la cachette d'Émile d'abord, au fond, à deux.",
+          "refus": "La porte de l'escalier de service est fermée. Pas encore: la cachette d'Émile d'abord, au fond, à deux.",
           "pourquoi": "l'escalier de service, dans la deuxième niche, entre la première et la cachette: sa porte a le verrou de ce côté; il tourne par-dessus la voûte et sort dans la courette du belvédère, à l'ouest"
         }
       ],

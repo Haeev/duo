@@ -38,7 +38,7 @@
  "escaliers": [],
  "passages": [
   {"id": "bouche", "x": 2.5, "y": 35.5, "regard": 2, "dehors": {"x": 362.5, "y": 50.5, "regard": 0}, "noeud": "portail", "largeur": 3, "pourquoi": "la bouche du tunnel, sous l'arc du portail, dans l'axe des rails"},
-  {"id": "escalier", "x": 4.5, "y": 14.5, "regard": 3, "dehors": {"x": 358.5, "y": 30.5, "regard": 3}, "noeud": "es", "verrou": "V10", "refus": "Le verrou de l'escalier est grippé. Pas encore: la cachette d'Émile d'abord, au fond, à deux.", "pourquoi": "l'escalier de service, dans la deuxième niche, entre la première et la cachette: sa porte a le verrou de ce côté; il tourne par-dessus la voûte et sort dans la courette du belvédère, à l'ouest"}
+  {"id": "escalier", "x": 4.5, "y": 14.5, "regard": 3, "dehors": {"x": 358.5, "y": 30.5, "regard": 3}, "noeud": "es", "verrou": "V10", "refus": "La porte de l'escalier de service est fermée. Pas encore: la cachette d'Émile d'abord, au fond, à deux.", "pourquoi": "l'escalier de service, dans la deuxième niche, entre la première et la cachette: sa porte a le verrou de ce côté; il tourne par-dessus la voûte et sort dans la courette du belvédère, à l'ouest"}
  ],
  "jeu": {"style": "cave"},
  "exceptions": [

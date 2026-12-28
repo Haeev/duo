@@ -7150,7 +7150,7 @@
       "facing": 3,
       "to": "tunnel-escalier",
       "opens": [{ "type": "remembered", "key": "aubrune.verrou.v10", "equals": true }],
-      "says": "Le verrou de l'escalier est grippé. Pas encore: la cachette d'Émile d'abord, au fond, à deux."
+      "says": "La porte de l'escalier de service est fermée. Pas encore: la cachette d'Émile d'abord, au fond, à deux."
     }
   }
 }
