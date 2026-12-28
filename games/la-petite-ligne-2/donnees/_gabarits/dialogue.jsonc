@@ -37,7 +37,15 @@
   //   "commerces.<commerce>.premier-achat" / "premiere-vente" (l'objet), totaux vendus
   //   "ventes.<commerce>.<objet>", "souvenirs.premiere-prise", "souvenirs.nuit-blanche" (avec
   //   "of"), "souvenirs.pluie-ensemble" (le duo, daté du dernier jour de pluie passé dehors).
-  "when": [],
+  // Un don se donne une fois: il écrit un fait (option « oui ») et ce "when" l'exclut. Sans cela, on
+  // fermerait et rouvrirait la conversation pour le recevoir encore: le chargement le refuse
+  // (src/simulation/quetes/valider-dialogues.ts). Retire les deux si l'habitant ne donne rien.
+  "when": [
+    {
+      "type": "not",
+      "condition": { "type": "remembered", "key": "essai-gare.pomme-offerte", "of": "actor" },
+    },
+  ],
   // "duo": une seule fois pour les deux; "player": une fois chacun; null: à volonté.
   "once": null,
   "start": "bonjour",
@@ -75,7 +83,16 @@
           "id": "oui",
           "text": "Volontiers !",
           "when": [],
-          "effects": [{ "type": "give_item", "item": "pomme", "count": 1 }],
+          "effects": [
+            { "type": "give_item", "item": "pomme", "count": 1 },
+            {
+              "type": "remember",
+              "key": "essai-gare.pomme-offerte",
+              "value": true,
+              "by": "actor",
+              "of": "actor",
+            },
+          ],
           "next": "merci",
         },
         { "id": "non", "text": "Non merci.", "when": [], "effects": [], "next": null },
