@@ -157,6 +157,25 @@ describe('vraie fabrication', () => {
     expect(NOTES.flatMap((entry) => entry.fields)).not.toContain('triangles');
   });
 
+  it('ce qui ne sert pas au départ est hors des lots du démarrage', () => {
+    const folder = path.join(out, 'assets');
+    const read = (name: string): string => readFileSync(path.join(folder, name), 'utf8');
+    const html = readFileSync(path.join(out, 'index.html'), 'utf8');
+    const startup = new Set([/assets\/(index-[^"]+\.js)/.exec(html)?.[1] ?? '']);
+    for (const name of startup)
+      for (const match of read(name).matchAll(/(?:from|import)\s*["`]\.\/([^"`]+\.js)["`]/g))
+        startup.add(match[1] ?? '');
+    expect(startup.size).toBeGreaterThan(1);
+    // Plan de repli sans WebGL2, écran du service.
+    for (const late of ['ecran-socle', 'repere-essai', 'service'])
+      expect(
+        readdirSync(folder).filter((n) => n.startsWith(`${late}-`) && n.endsWith('.js')).length,
+        `lot « ${late} »`,
+      ).toBeGreaterThan(0);
+    for (const name of startup)
+      expect(name).not.toMatch(/^(ecran-socle|repere-essai|service|fiches|portraits)-/);
+  });
+
   it.skipIf(!available)(
     'chaque petit son est servi, se décode et sonne, sans Internet',
     async () => {
