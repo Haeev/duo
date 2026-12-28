@@ -13,7 +13,9 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 6
 
 État: `etat/rapprochements.ts`, dans le lieu (`place.archives`). Il ne porte que des identifiants, jamais un texte. Les pupitres appartiennent au dossier, pas aux joueurs: qui s'en va, recharge ou joue seul retrouve tout en place. La séparation se fait à la lecture: l'interface passe par `archiveView`, jamais par l'état.
 
-Aides: trois indices à la demande (une phrase, puis les papiers à regarder, puis les champs qui clignotent), et au-delà l'habitant fait le rapprochement lui-même, sans rien retirer. L'aide réglable du joueur (25 %, 50 %) fait venir le clignotement puis la phrase après 20 s d'hésitation, à son pupitre seulement.
+Aides: trois indices à la demande (une phrase, puis les papiers à regarder, puis les champs qui clignotent), et au-delà, après une minute, l'habitant fait le rapprochement lui-même, sans rien retirer: si les deux sont aux pupitres, les deux doivent le vouloir. L'aide réglable du joueur (25 %, 50 %) fait venir le clignotement puis la phrase après 20 s d'hésitation, à son pupitre seulement.
+
+L'horloge du jeu tourne pendant la lecture: l'écran montre l'heure et annonce le prochain service du lieu encore à prendre (`nextMeeting`).
 
 Écran: `src/interface/rapprochements/`. Tests: `tests/rapprochements.test.ts`, `tests/e2e/rapprochements.spec.ts`.
 
@@ -22,8 +24,8 @@ Aides: trois indices à la demande (une phrase, puis les papiers à regarder, pu
 1. Écris la question et sa réponse en deux phrases, puis 2 à 6 rapprochements qui y mènent.
 2. `pnpm nouveau piece-d-archives <id> <lieu>` pour chaque papier (lieu pas encore livré, comme Hautefonte: copie le gabarit dans `donnees-src/lieux/<lieu>/archives/`, sans ses commentaires). Un papier peut resservir dans plusieurs dossiers.
 3. Remplis ses lignes et ses champs; deux champs qui concordent ont la même `value`.
-4. `pnpm nouveau dossier-d-archives <id> <lieu>`: pupitres (deux meubles de la carte), papiers, rapprochements.
+4. `pnpm nouveau dossier-d-archives <id> <lieu>`: pupitres (deux meubles toujours présents du même intérieur, ou deux fois la même table), papiers, rapprochements.
 5. Partage: les deux papiers d'un rapprochement à deux pupitres différents, quatre papiers à l'ouverture, les autres par vagues (`arrives`).
-6. Relis chaque paire « juste mais pas attendue »: ajoute-la comme façon admise, ou donne-lui sa marginale (`asides`).
+6. Relis chaque paire « juste mais pas attendue »: ajoute-la comme façon admise (`ways`), ou donne-lui sa marginale (`asides`), qui reconnaît la trouvaille et ne renvoie à aucun papier pas encore arrivé.
 7. Ouvre-le par `when`, et attends `archives.<id>` = « fait » dans l'étape de quête.
 8. `pnpm test`: le chargement nomme toute faute, impasse comprise.

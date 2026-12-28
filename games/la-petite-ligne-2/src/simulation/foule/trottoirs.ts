@@ -16,6 +16,7 @@
  * Au bout d'un arrêt, il gagne sa place d'attente, donnée par son numéro de départ. Le tracé se
  * calcule pour chaque passant dans des tableaux préparés: aucune allocation.
  */
+import { drain, type Steps } from '../../donnees/etapes';
 import type { CrowdCorridorDef, CrowdDef } from '../../donnees/schemas/foule';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { GROUND, GROUND_STEP, groundAt, railGap, type CrowdGround } from './carte';
@@ -380,7 +381,7 @@ export function mapBand(
  * fichier s'il impose une chaussée (`roadway`), sinon d'après la carte si elle a un terrain, sinon
  * la largeur déclarée (une place d'essai).
  */
-function fillBands(
+function* fillBands(
   def: CrowdCorridorDef,
   ground: CrowdGround | null,
   legOf: readonly number[],
@@ -392,7 +393,7 @@ function fillBands(
     'dx' | 'dy' | 'len' | 'innerP' | 'outerP' | 'innerN' | 'outerN' | 'closed' | 'crossing'
   >,
   settings: CrowdSettings,
-): void {
+): Steps<void> {
   const walk = settings.walk;
   const half = def.width / 2;
   const wall = half - settings.lane.edge;
@@ -400,6 +401,7 @@ function fillBands(
   // Côtés d'un tronçon qui longent le débouché d'une rue (1 côté normale, 2 l'autre).
   const mouths = new Uint8Array(segments);
   for (let i = 0; i < segments; i++) {
+    yield;
     const leg = legOf[i] ?? i;
     const sidewalkOverride =
       def.sidewalk === undefined ? undefined : perSegment(def.sidewalk, leg, walk.sidewalk);
@@ -485,7 +487,7 @@ function fillBands(
  * des murs, des meubles et à l'écart de tout rail, jointes au nœud en ligne droite libre, rangées
  * de la plus proche à la plus lointaine.
  */
-function waitingSpots(
+function* waitingSpots(
   ground: CrowdGround | null,
   x: number,
   y: number,
@@ -493,7 +495,7 @@ function waitingSpots(
   ny: number,
   out: number,
   settings: CrowdSettings,
-): Float64Array {
+): Steps<Float64Array> {
   if (ground?.terrain !== true) return new Float64Array(0);
   const q = settings.walk.queue;
   const body = 0.35;
@@ -545,7 +547,8 @@ function waitingSpots(
   };
   const found: { x: number; y: number; d: number }[] = [];
   const cells = Math.ceil(q.radius / q.gap);
-  for (let j = -cells; j <= cells; j++)
+  for (let j = -cells; j <= cells; j++) {
+    yield;
     for (let i = -cells; i <= cells; i++) {
       const px = x + i * q.gap;
       const py = y + j * q.gap;
@@ -553,6 +556,7 @@ function waitingSpots(
       if (d > q.radius || !free(px, py) || !reach(px, py)) continue;
       found.push({ x: px, y: py, d });
     }
+  }
   found.sort((a, b) => a.d - b.d || a.y - b.y || a.x - b.x);
   const kept = found.slice(0, q.count);
   const spots = new Float64Array(kept.length * 2);
@@ -580,6 +584,22 @@ export function prepareLanes(
   cum: Float64Array,
   settings: CrowdSettings,
 ): LaneCorridor {
+  return drain(laneSteps(def, crowd, map, ground, legOf, edgeKinds, xs, ys, cum, settings));
+}
+
+/** La même préparation, qui cède la main en route (contrôle d'un lieu qui arrive, ADR 0029). */
+export function* laneSteps(
+  def: CrowdCorridorDef,
+  crowd: CrowdDef,
+  map: MapDef,
+  ground: CrowdGround | null,
+  legOf: readonly number[],
+  edgeKinds: readonly (string | null)[],
+  xs: Float64Array,
+  ys: Float64Array,
+  cum: Float64Array,
+  settings: CrowdSettings,
+): Steps<LaneCorridor> {
   const n = xs.length;
   const segments = n - 1;
   const walk = settings.walk;
@@ -609,7 +629,7 @@ export function prepareLanes(
     closed: new Uint8Array(segments),
     crossing: new Uint8Array(segments),
   };
-  fillBands(def, ground, legOf, edgeKinds, xs, ys, bands, settings);
+  yield* fillBands(def, ground, legOf, edgeKinds, xs, ys, bands, settings);
   let maxOut = 0;
   for (let i = 0; i < segments; i++)
     maxOut = Math.max(maxOut, bands.outerP[i] ?? 0, bands.outerN[i] ?? 0);
@@ -663,13 +683,13 @@ export function prepareLanes(
   const doorStart = nearDoor(map, xs[0] ?? 0, ys[0] ?? 0, walk.doorReach);
   const doorEnd = nearDoor(map, xs[n - 1] ?? 0, ys[n - 1] ?? 0, walk.doorReach);
   // Un bout sans porte (arrêt, hall, bord de carte) étale ceux qui y finissent ou en partent.
-  const endAt = (k: number, door: LaneDoor | null): LaneEnd => {
+  function* endAt(k: number, door: LaneDoor | null): Steps<LaneEnd> {
     const segment = k === 0 ? 0 : segments - 1;
     const out = Math.max(bands.outerP[segment] ?? 0, bands.outerN[segment] ?? 0);
     return {
       spots:
         door === null
-          ? waitingSpots(
+          ? yield* waitingSpots(
               ground,
               xs[k] ?? 0,
               ys[k] ?? 0,
@@ -682,7 +702,8 @@ export function prepareLanes(
       rank: 0,
       share: 1,
     };
-  };
+  }
+  const ends = [yield* endAt(0, doorStart), yield* endAt(n - 1, doorEnd)] as const;
   const vertices = 2 * n + 6;
   return {
     segments,
@@ -714,7 +735,7 @@ export function prepareLanes(
     windowMax: Float64Array.from(windows.map((w) => w.max)),
     maxPause: windows.reduce((sum, w) => sum + w.max, 0),
     stops: [stopAt('from'), stopAt('to')],
-    ends: [endAt(0, doorStart), endAt(n - 1, doorEnd)],
+    ends: [ends[0], ends[1]],
     maxOut,
     vx: new Float64Array(vertices),
     vy: new Float64Array(vertices),

@@ -9,6 +9,7 @@ import type {
   ArchiveCaseDef,
   ArchiveContent,
   ArchiveLinkDef,
+  ArchiveWay,
   ArchivePieceDef,
   ArchiveRef,
   Relation,
@@ -20,6 +21,7 @@ import { SIM_HZ } from '../noyau/constantes';
 import { evaluateAll } from '../regles/conditions';
 import { recall } from '../regles/memoire';
 import type { ArchiveMiss } from './evenements';
+import { closedReason } from '../service/lecture';
 import { ARCHIVES } from './reglages';
 
 export interface ArchiveLook {
@@ -40,6 +42,32 @@ export function caseKey(id: string): string {
 
 export function isCaseClosed(world: ReadonlyWorld, id: string): boolean {
   return recall(world, caseKey(id))?.v === ARCHIVES.memory.done;
+}
+
+type Found = ReadonlyArchive['links'][number];
+
+/** Souvenir d'un dossier conclu: son rang de conclusion, et la paire de chaque rapprochement. */
+export function threadMemo(rank: number, def: ArchiveCaseDef, found: readonly Found[]): string {
+  const way = (id: string): number => found.find((f) => f.id === id)?.way ?? 0;
+  return `${String(rank)}:${def.links.map((l) => String(way(l.id))).join('')}`;
+}
+
+function readMemo(
+  world: ReadonlyWorld,
+  def: ArchiveCaseDef,
+): { readonly rank: number; readonly found: readonly Found[] } {
+  const value = recall(world, `${caseKey(def.id)}.${ARCHIVES.memory.threads}`)?.v;
+  const [rank, ways] = typeof value === 'string' ? value.split(':') : [];
+  return {
+    rank: Number(rank ?? 0) || 0,
+    found: def.links.map((l, i) => ({ id: l.id, way: Number(ways?.[i] ?? 0) || 0 })),
+  };
+}
+
+/** Rang de la prochaine conclusion: après toutes celles déjà retenues, dans tous les lieux. */
+export function nextRank(look: ArchiveLook): number {
+  const defs = Object.values(look.content.book.archives).flatMap((a) => Object.values(a.cases));
+  return 1 + Math.max(0, ...defs.map((def) => readMemo(look.world, def).rank));
 }
 
 /** Dossiers du lieu courant que l'on peut ouvrir ou reprendre. */
@@ -77,8 +105,8 @@ export function pendingLinks(
   state: Pick<ReadonlyArchive, 'links' | 'papers'>,
 ): readonly ArchiveLinkDef[] {
   const here = new Set(state.papers.map((p) => p.id));
-  const reachable = (side: readonly ArchiveRef[]): boolean => side.some((r) => here.has(r.piece));
-  return def.links.filter((l) => !state.links.includes(l.id) && reachable(l.a) && reachable(l.b));
+  const reachable = (way: ArchiveWay): boolean => here.has(way.a.piece) && here.has(way.b.piece);
+  return def.links.filter((l) => !state.links.some((f) => f.id === l.id) && l.ways.some(reachable));
 }
 
 const same = (a: ArchiveRef, b: ArchiveRef): boolean => a.piece === b.piece && a.field === b.field;
@@ -86,7 +114,8 @@ const onSide = (side: readonly ArchiveRef[], ref: ArchiveRef): boolean =>
   side.some((r) => same(r, ref));
 
 export type Verdict =
-  { readonly link: ArchiveLinkDef } | { readonly why: ArchiveMiss; readonly aside?: number };
+  | { readonly link: ArchiveLinkDef; readonly way: number }
+  | { readonly why: ArchiveMiss; readonly aside?: number };
 
 /** Compare deux choix et la relation nommée. L'ordre des pupitres ne compte pas. */
 export function judge(
@@ -101,28 +130,28 @@ export function judge(
     [one, two],
     [two, one],
   ] as const;
-  const matching = def.links.filter((l) =>
-    pairs.some(([a, b]) => onSide(l.a, a) && onSide(l.b, b)),
-  );
+  const wayOf = (link: ArchiveLinkDef): number =>
+    link.ways.findIndex((w) => pairs.some(([a, b]) => same(w.a, a) && same(w.b, b)));
+  const matching = def.links.filter((l) => wayOf(l) >= 0);
   const fresh = matching.filter((l) => !found.includes(l.id));
   const exact = fresh.find((l) => l.relation === relation);
-  if (exact !== undefined) return { link: exact };
+  if (exact !== undefined) return { link: exact, way: wayOf(exact) };
   if (fresh.length > 0) return { why: 'relation' };
   if (matching.length > 0) return { why: 'known' };
+  const aside = def.asides.findIndex((s) =>
+    pairs.some(([a, b]) => onSide(s.a, a) && onSide(s.b, b)),
+  );
+  if (aside >= 0) return { why: 'aside', aside };
   // Le bon papier, montré par un champ alors que c'est son silence entier qui parle.
-  const whole = (ref: ArchiveRef): ArchiveRef => ({ piece: ref.piece, field: null });
+  const shows = (want: ArchiveRef, ref: ArchiveRef): boolean =>
+    want.field === null ? want.piece === ref.piece : same(want, ref);
   const nearly = def.links.some(
     (l) =>
       !found.includes(l.id) &&
       l.relation === 'lack' &&
-      pairs.some(
-        ([a, b]) =>
-          (onSide(l.a, a) && onSide(l.b, whole(b))) || (onSide(l.a, whole(a)) && onSide(l.b, b)),
-      ),
+      l.ways.some((w) => pairs.some(([a, b]) => shows(w.a, a) && shows(w.b, b))),
   );
   if (nearly) return { why: 'whole' };
-  const aside = def.asides.findIndex((s) => pairs.some(([a, b]) => same(s.a, a) && same(s.b, b)));
-  if (aside >= 0) return { why: 'aside', aside };
   const field = (ref: ArchiveRef): ArchivePieceDef['fields'][number] | undefined =>
     pieces[ref.piece]?.fields.find((f) => f.id === ref.field);
   const [f, g] = [field(one), field(two)];
@@ -185,6 +214,8 @@ export interface HintView {
   readonly wait: number;
   /** La prochaine demande fait faire le rapprochement par l'archiviste. */
   readonly rescue: boolean;
+  /** Qui a proposé de laisser faire l'archiviste, l'autre devant accepter; `null`: personne. */
+  readonly asked: 'mine' | 'theirs' | null;
 }
 
 export interface ArchiveView {
@@ -222,27 +253,32 @@ export interface ArchiveView {
 export function threadsOf(
   archives: ArchiveContent,
   def: ArchiveCaseDef,
-  found: readonly string[],
+  found: readonly Found[],
 ): readonly ThreadView[] {
-  const end = (side: readonly ArchiveRef[]): ThreadEnd => {
-    const ref = side[0];
-    const piece = ref === undefined ? undefined : archives.pieces[ref.piece];
+  const end = (ref: ArchiveRef): ThreadEnd => {
+    const piece = archives.pieces[ref.piece];
     return {
       title: piece?.title ?? '',
       look: piece?.look ?? 'card',
-      text: piece?.fields.find((f) => f.id === ref?.field)?.text ?? null,
+      text: piece?.fields.find((f) => f.id === ref.field)?.text ?? null,
     };
   };
-  return found.flatMap((id) => {
+  return found.flatMap(({ id, way: rank }) => {
     const link = def.links.find((l) => l.id === id);
-    if (link === undefined) return [];
+    const way = link?.ways[rank] ?? link?.ways[0];
+    if (link === undefined || way === undefined) return [];
     const { relation, thread, fact } = link;
-    return [{ id, relation, thread, fact, ends: [end(link.a), end(link.b)] as const }];
+    return [{ id, relation, thread, fact, ends: [end(way.a), end(way.b)] as const }];
   });
 }
 
 const secondsUntil = (tick: number, until: number): number =>
   Math.max(0, Math.ceil((until - tick) / SIM_HZ));
+
+/** Secondes à attendre après l'indice de ce niveau. */
+export function hintWait(level: number): number {
+  return level >= ARCHIVES.hint.levels ? ARCHIVES.hint.rescueWait : ARCHIVES.hint.wait;
+}
 
 function hintView(
   look: ArchiveLook,
@@ -260,7 +296,7 @@ function hintView(
   const written = level >= 1 || (hesitates && factor >= ARCHIVES.assist.write);
   const glowing = level >= ARCHIVES.hint.levels || (hesitates && factor >= ARCHIVES.assist.blink);
   const mine = new Set(state.papers.filter((p) => p.desk === desk).map((p) => p.id));
-  const refs = [next?.a[0], next?.b[0]].filter(
+  const refs = [next?.ways[0]?.a, next?.ways[0]?.b].filter(
     (r): r is ArchiveRef => r !== undefined && mine.has(r.piece),
   );
   const { pieces } = archivesAt(look.content, look.world.common.place);
@@ -268,8 +304,9 @@ function hintView(
     level,
     text: written ? (next?.hint ?? null) : null,
     titles: level >= 2 ? [...new Set(refs.map((r) => pieces[r.piece]?.title ?? ''))] : [],
-    wait: level === 0 ? 0 : secondsUntil(tick, since + ARCHIVES.hint.wait * SIM_HZ),
+    wait: level === 0 ? 0 : secondsUntil(tick, since + hintWait(level) * SIM_HZ),
     rescue: level >= ARCHIVES.hint.levels,
+    asked: state.hint.rescue === null ? null : state.hint.rescue === desk ? 'mine' : 'theirs',
     refs: glowing ? refs : [],
   };
 }
@@ -341,25 +378,60 @@ export interface BoardPage {
   readonly conclusion: readonly string[];
 }
 
-/** Le Tableau du lieu courant: les dossiers entamés puis conclus, dans l'ordre des fiches. */
+/**
+ * Le Tableau, tous lieux connus de la séance: les dossiers entamés, puis les conclus, du plus récent
+ * au plus ancien.
+ */
 export function boardPages(look: ArchiveLook): readonly BoardPage[] {
-  const placeId = look.world.common.place;
-  const archives = archivesAt(look.content, placeId);
-  return Object.values(archives.cases).flatMap((def) => {
-    const closed = isCaseClosed(look.world, def.id);
-    const state = look.world.places[placeId]?.archives?.[def.id];
-    if (!closed && state === undefined) return [];
-    const found = closed ? def.links.map((l) => l.id) : (state?.links ?? []);
-    return [
-      {
-        id: def.id,
-        title: def.title,
-        question: def.question,
-        closed,
-        total: def.links.length,
-        threads: threadsOf(archives, def, found),
-        conclusion: closed ? def.conclusion : [],
-      },
-    ];
-  });
+  const pages = Object.entries(look.content.book.archives).flatMap(([placeId, archives]) =>
+    Object.values(archives.cases).flatMap((def): (BoardPage & { readonly rank: number })[] => {
+      const closed = isCaseClosed(look.world, def.id);
+      const state = look.world.places[placeId]?.archives?.[def.id];
+      if (!closed && state === undefined) return [];
+      const memo = readMemo(look.world, def);
+      const found = closed ? memo.found : (state?.links ?? []);
+      return [
+        {
+          rank: closed ? memo.rank : Number.POSITIVE_INFINITY,
+          id: def.id,
+          title: def.title,
+          question: def.question,
+          closed,
+          total: def.links.length,
+          threads: threadsOf(archives, def, found),
+          conclusion: closed ? def.conclusion : [],
+        },
+      ];
+    }),
+  );
+  return pages.sort((a, b) => b.rank - a.rank || 0);
+}
+
+/** Un service du lieu que le duo peut encore prendre aujourd'hui, et dans combien de minutes de jeu. */
+export interface Meeting {
+  readonly name: string;
+  readonly from: number;
+  readonly lastStart: number;
+  /** 0: c'est l'heure, jusqu'à `lastStart`. */
+  readonly inMinutes: number;
+}
+
+/**
+ * Le prochain rendez-vous à ne pas laisser filer pendant la lecture: l'horloge du jeu tourne aux
+ * pupitres. `null`: rien dans `ARCHIVES.meetingNotice` minutes.
+ */
+export function nextMeeting(look: ArchiveLook): Meeting | null {
+  const { minutes, common } = look.world;
+  const services = Object.values(look.content.places[common.place]?.services ?? {});
+  let next: Meeting | null = null;
+  for (const def of services) {
+    const inMinutes = Math.max(0, def.from - minutes);
+    if (minutes > def.lastStart || inMinutes > ARCHIVES.meetingNotice) continue;
+    // Seule l'heure manque: conditions vraies, et pas déjà servi aujourd'hui.
+    const reason = closedReason(look, def);
+    if (reason !== null && reason !== 'service-hours') continue;
+    if (next === null || inMinutes < next.inMinutes)
+      next = { name: def.name, from: def.from, lastStart: def.lastStart, inMinutes };
+  }
+  return next;
 }

@@ -35,14 +35,19 @@ export type ArchivePaper = v.InferOutput<typeof ArchivePaperSchema>;
 export const ArchiveStateSchema = v.strictObject({
   desks: v.strictTuple([ArchiveDeskSchema, ArchiveDeskSchema]),
   papers: v.pipe(v.array(ArchivePaperSchema), v.maxLength(16)),
-  /** Rapprochements établis, dans l'ordre. */
-  links: v.pipe(v.array(IdSchema), v.maxLength(6)),
+  /** Rapprochements établis, dans l'ordre, et la paire qui l'a fait (rang dans `ways`). */
+  links: v.pipe(
+    v.array(v.strictObject({ id: IdSchema, way: v.pipe(IntSchema, v.minValue(0), v.maxValue(9)) })),
+    v.maxLength(6),
+  ),
   /** Pupitre qui doit nommer la relation. */
   naming: v.nullable(Desk),
   /** Indice en cours sur le prochain rapprochement: niveau donné, et pas où il l'a été. */
   hint: v.strictObject({
     level: v.pipe(IntSchema, v.minValue(0), v.maxValue(3)),
     since: TickSchema,
+    /** Pupitre qui veut laisser faire l'archiviste, et attend l'accord de l'autre. */
+    rescue: v.nullable(Desk),
   }),
 });
 export type ArchiveState = v.InferOutput<typeof ArchiveStateSchema>;

@@ -1,7 +1,7 @@
 /**
- * Aides des tests des Rapprochements: une partie posée devant les pupitres, et deux robots qui ne
- * lisent que `archiveView`, chacun la sienne. Ce qu'ils se diraient à voix haute, ce sont les
- * champs qu'ils ont sous les yeux.
+ * Aides des tests des Rapprochements: une partie posée devant les pupitres, et de quoi y jouer par les
+ * seules intentions. `solve` connaît la réponse (elle est dans la fiche): ces parties prouvent que
+ * tout se joue, pas que l'énigme se comprend (cela se juge à l'aveugle, puis en séance).
  */
 import { expect } from 'vitest';
 import type { Content } from '../src/donnees/charger';
@@ -148,8 +148,12 @@ export function attempt(
 }
 
 /** Les deux côtés d'un rapprochement, rangés par pupitre. */
-export function sidesOf(def: ArchiveCaseDef, link: ArchiveLinkDef): [ArchiveRef, ArchiveRef] {
-  const [a, b] = [link.a[0], link.b[0]];
+export function sidesOf(
+  def: ArchiveCaseDef,
+  link: ArchiveLinkDef,
+  way = 0,
+): [ArchiveRef, ArchiveRef] {
+  const [a, b] = [link.ways[way]?.a, link.ways[way]?.b];
   if (a === undefined || b === undefined) throw new Error('rapprochement vide');
   return def.pieces.find((p) => p.piece === a.piece)?.desk === 0 ? [a, b] : [b, a];
 }
@@ -161,6 +165,12 @@ export function solve(sim: Sim, id: string, link: string, leader: PlayerIndex = 
   if (found === undefined) throw new Error(`rapprochement ${link}`);
   wait(sim, 3);
   const events = attempt(sim, sidesOf(def, found), found.relation, leader);
-  expect(events).toContainEqual({ type: 'archive_linked', case: id, link, helped: false });
+  expect(events).toContainEqual({ type: 'archive_linked', case: id, link, way: 0, helped: false });
   return events;
+}
+
+/** Demande un indice, comme l'écran: avec ce qu'il montre. */
+export function askHint(sim: Sim, player: PlayerIndex): GameEvent[] {
+  const { threads, hint } = viewOf(sim, player);
+  return act(sim, player, { type: 'archive_hint', links: threads.length, level: hint.level });
 }

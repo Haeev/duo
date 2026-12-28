@@ -5,7 +5,7 @@
  * Servie par `pnpm --filter @duo/la-petite-ligne-2 dev` à `/src/interface/peche/demo/index.html`.
  */
 import { loadContent } from '../../../donnees/charger';
-import { DATA_FILES } from '../../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../donnees/fichiers-outils';
 import type { PlayerIndex } from '../../../donnees/schemas/communs';
 import type { AuthoredIntent } from '../../../simulation/noyau/pas';
 import { createSim, step } from '../../../simulation/noyau/pas';
@@ -27,9 +27,9 @@ if (new URLSearchParams(location.search).get('interface') !== 'ancien')
 await loadPortraits();
 
 // La partie commence à la gare d'essai, au bord de son étang.
-const settings = DATA_FILES['commun/reglages.json'] as { start: Record<string, unknown> };
+const settings = ALL_DATA_FILES['commun/reglages.json'] as { start: Record<string, unknown> };
 const content = loadContent({
-  ...DATA_FILES,
+  ...ALL_DATA_FILES,
   'commun/reglages.json': { ...settings, start: { ...settings.start, place: 'essai-gare' } },
 });
 const world = createWorld(content, 11, [

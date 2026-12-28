@@ -1,6 +1,6 @@
 /**
- * Onglet Enquête: le Tableau des dossiers d'archives du lieu courant (`simulation/rapprochements/`),
- * une page par dossier, le plus récent d'abord. Le signet ne paraît qu'au premier dossier entamé.
+ * Onglet Enquête: le Tableau des dossiers d'archives (`simulation/rapprochements/`), une page par
+ * dossier, le plus récent d'abord. Un lieu pas encore chargé dans cette séance n'y paraît pas. Le signet ne paraît qu'au premier dossier entamé.
  */
 import type { Content } from '../../donnees/charger';
 import type { ReadonlyWorld } from '../../etat/monde';
@@ -17,10 +17,7 @@ export function createBoardTab(content: Content): Tab {
   return {
     render(world) {
       const pages = boardPages({ content, world });
-      // Le dossier en cours à gauche, sinon le dernier conclu; les autres en face.
-      const open = pages.findIndex((p) => !p.closed);
-      const first = open >= 0 ? open : pages.length - 1;
-      const page = pages[first];
+      const page = pages[0];
       const node = (html: string): HTMLElement => {
         const box = el('div', { class: 'enquete' });
         box.innerHTML = html;

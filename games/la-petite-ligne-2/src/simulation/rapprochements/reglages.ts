@@ -9,10 +9,14 @@ export const ARCHIVES = {
   hint: {
     /** Dernier niveau; au-delà, l'archiviste fait le rapprochement lui-même. */
     levels: 3,
-    /** Secondes entre deux indices, et avant l'issue de secours. */
+    /** Secondes entre deux indices. */
     wait: 15,
+    /** Secondes entre le dernier indice et l'issue de secours. */
+    rescueWait: 60,
   },
   /** Aide réglable du joueur: hésitation (s), puis crans qui font clignoter et qui écrivent l'indice. */
   assist: { hesitation: 20, blink: 1.25, write: 1.5 },
-  memory: { head: 'archives', done: 'fait' },
+  /** Un service du lieu s'annonce au pupitre à partir de là (minutes de jeu avant son ouverture). */
+  meetingNotice: 90,
+  memory: { head: 'archives', done: 'fait', threads: 'ficelles' },
 } as const;

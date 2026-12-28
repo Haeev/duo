@@ -8,14 +8,19 @@ import { stripComments } from '../outils/nouveau';
 import { loadContent, type Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import type { ArchiveRef } from '../src/donnees/schemas/rapprochements';
+import { createReadingMemory, LATE_S } from '../src/interface/rapprochements/lecture-en-cours';
 import {
   lessonStep,
   moveCursor,
   paperRows,
+  SEND,
   settleCursor,
 } from '../src/interface/rapprochements/curseur';
+import { bondKey } from '../src/etat/progression';
 import { hasBoard } from '../src/interface/carnet/enquete';
+import { modifiersOf } from '../src/simulation/besoins/jauges';
 import { aimOf } from '../src/simulation/briques/visee';
+import type { Sim } from '../src/simulation/noyau/pas';
 import type { Intent } from '../src/simulation/noyau/entrees';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import {
@@ -23,6 +28,8 @@ import {
   archiveView,
   boardPages,
   isCaseClosed,
+  judge,
+  nextMeeting,
 } from '../src/simulation/rapprochements/lecture';
 import { ARCHIVES } from '../src/simulation/rapprochements/reglages';
 import {
@@ -36,6 +43,7 @@ import {
 import { act, wait } from './aides-l3';
 import { createBench, FAST } from './aides-machine-lente';
 import {
+  askHint,
   attempt,
   bothSeated,
   CASE,
@@ -65,6 +73,14 @@ beforeAll(async () => {
   content = loadContent(files);
 }, 30_000);
 
+/** Points d'amitié de ce joueur avec Corbière. */
+const bondOf = (sim: Sim, p: PlayerIndex): number =>
+  sim.world.progress.bonds[bondKey('corbiere', p)] ?? 0;
+/** Les vingt points du dossier, un peu plus pour qui sent bon. */
+const rewardOf = (sim: Sim, p: PlayerIndex): number =>
+  Math.round(20 * modifiersOf(content, sim.world, p).bond);
+const shownIds = (sim: Sim): readonly string[] =>
+  isCaseClosed(sim.world, CASE) ? links() : stateOf(sim, CASE).links.map((l) => l.id);
 const links = (): string[] => caseDef(content, CASE).links.map((l) => l.id);
 const of = <T extends GameEvent['type']>(
   events: readonly GameEvent[],
@@ -106,14 +122,21 @@ describe('la suite, de la paie à la conclusion', () => {
 
     sitAt(sim, 0, DESK_511);
     sitAt(sim, 1, DESK_503);
-    for (const id of links()) solve(sim, CASE, id);
+    for (const id of links().slice(0, 5)) solve(sim, CASE, id);
+    wait(sim, 3);
+    const bonds = PLAYERS.map((p) => bondOf(sim, p));
+    solve(sim, CASE, links().at(-1) ?? '');
     expect(isCaseClosed(sim.world, CASE)).toBe(true);
+    PLAYERS.forEach((p) => {
+      expect(bondOf(sim, p) - (bonds[p] ?? 0)).toBeGreaterThanOrEqual(rewardOf(sim, p));
+    });
     expect(sim.world.places[HAUTEFONTE]?.archives).toBeUndefined();
     wait(sim, 0.5);
     expect(sim.world.progress.quests['la-caisse-512-d']?.done).toBe(true);
     expect(recall(sim.world, 'hautefonte.acte2.inventaire')).toBe('fait');
     // Le Tableau garde les deux dossiers, conclusion comprise, chez l'un comme chez l'autre.
     const pages = boardPages(sim);
+    // Le plus récent d'abord.
     expect(pages.map((p) => [p.id, p.closed, p.threads.length])).toEqual([
       [CASE, true, 6],
       [LESSON, true, 1],
@@ -127,6 +150,7 @@ describe('chacun ses papiers', () => {
     const sim = bothSeated(content);
     const { pieces } = archivesAt(content, HAUTEFONTE);
     let checked = 0;
+    let secrets = 0;
     for (const link of [null, ...links()]) {
       if (link !== null) solve(sim, CASE, link);
       if (isCaseClosed(sim.world, CASE)) break;
@@ -145,10 +169,23 @@ describe('chacun ses papiers', () => {
           for (const line of [...piece.lines, piece.title, piece.note ?? piece.title])
             expect(seen).not.toContain(line);
         }
+        // Les champs soulignés sont le secret: texte, valeur et loupe de ceux que je n'ai pas.
+        const mine = papers.filter((x) => x.desk === view.desk).map((x) => pieces[x.id]);
+        const known = JSON.stringify([mine, view.def, view.hint, view.deskNames]);
+        for (const paper of papers.filter((x) => x.desk !== view.desk)) {
+          expect(seen).not.toContain(`"${paper.id}"`);
+          for (const field of pieces[paper.id]?.fields ?? [])
+            for (const secret of [field.text, field.value, field.zoom])
+              if (secret !== null && !known.includes(secret)) {
+                secrets += 1;
+                expect(seen, `${paper.id}.${field.id}`).not.toContain(secret);
+              }
+        }
         expect(view.partner).not.toHaveProperty('pick');
       }
     }
     expect(checked).toBeGreaterThan(20);
+    expect(secrets).toBeGreaterThan(40);
   });
 
   it('de l’autre, on voit qu’il a choisi, jamais quoi; un papier envoyé change de mains', () => {
@@ -209,7 +246,7 @@ describe('nommer la relation', () => {
     for (const id of links().slice(0, 2)) solve(sim, CASE, id);
     wait(sim, 3);
     const train = ref('bordereau-du-controleur', 'train');
-    const miss = attempt(sim, [train, ref('nomenclature-des-trains', 'n9')], 'lack');
+    const miss = attempt(sim, [train, ref('nomenclature-des-trains', 'h9')], 'lack');
     expect(of(miss, 'archive_missed')[0]?.why).toBe('whole');
     const hit = attempt(sim, [train, ref('nomenclature-des-trains', null)], 'lack');
     expect(of(hit, 'archive_linked')[0]?.link).toBe('sans-titre');
@@ -240,7 +277,9 @@ describe('nommer la relation', () => {
 describe('aucune impasse', () => {
   it('trois indices gradués, puis l’archiviste s’en charge, jusqu’à la conclusion', () => {
     const sim = bothSeated(content);
-    const ask = (p: PlayerIndex): GameEvent[] => act(sim, p, { type: 'archive_hint' });
+    const ask = (p: PlayerIndex): GameEvent[] => askHint(sim, p);
+    // Juste avant la conclusion: la compagnie de Corbière en donne aussi, un peu, au fil du temps.
+    let bonds: number[] = [];
     expect(viewOf(sim, 0).hint).toMatchObject({ level: 0, text: null, titles: [] });
     ask(0);
     // 1: une phrase, la même des deux côtés, sans nom de papier.
@@ -260,16 +299,28 @@ describe('aucune impasse', () => {
     expect(viewOf(sim, 0).open[0]?.glow).toEqual(['premier']);
     expect(viewOf(sim, 0).hint.rescue).toBe(true);
     wait(sim, ARCHIVES.hint.wait);
-    const rescued = of(ask(0), 'archive_linked');
+    expect(of(ask(0), 'refused')[0]?.reason).toBe('archive-hint-later');
+    wait(sim, ARCHIVES.hint.rescueWait - ARCHIVES.hint.wait);
+    // L'archiviste ne s'en charge que si les deux le veulent; insister seul n'y change rien.
+    expect(of(ask(0), 'archive_rescue')).toHaveLength(1);
+    expect(viewOf(sim, 0).hint.asked).toBe('mine');
+    expect(viewOf(sim, 1).hint.asked).toBe('theirs');
+    expect(of(ask(0), 'archive_linked')).toEqual([]);
+    const rescued = of(ask(1), 'archive_linked');
     expect(rescued).toEqual([
-      { type: 'archive_linked', case: CASE, link: 'premier-depart', helped: true },
+      { type: 'archive_linked', case: CASE, link: 'premier-depart', way: 0, helped: true },
     ]);
     // Rien que des indices, joueur 1: le dossier entier se conclut, récompense comprise.
     for (let i = 0; i < 40 && !isCaseClosed(sim.world, CASE); i++) {
+      bonds = PLAYERS.map((p) => bondOf(sim, p));
       ask(1);
-      wait(sim, ARCHIVES.hint.wait);
+      if (viewOf(sim, 0).hint.asked === 'theirs') ask(0);
+      else wait(sim, ARCHIVES.hint.wait * (viewOf(sim, 1).hint.level === 3 ? 4 : 1));
     }
     expect(isCaseClosed(sim.world, CASE)).toBe(true);
+    expect(PLAYERS.map((p) => bondOf(sim, p))).toEqual(
+      bonds.map((b, i) => b + rewardOf(sim, i === 0 ? 0 : 1)),
+    );
   }, 20_000);
 
   it('un robot qui essaie tout, sans rien comprendre, finit le dossier', () => {
@@ -391,13 +442,29 @@ describe('à deux machines, et le lendemain', () => {
   it('une sauvegarde au milieu reprend papiers, choix, ficelles et indice', () => {
     const sim = bothSeated(content);
     for (const id of links().slice(0, 3)) solve(sim, CASE, id);
-    act(sim, 0, { type: 'archive_hint' });
+    askHint(sim, 0);
     act(sim, 1, { type: 'archive_move', piece: 'nomenclature-des-trains', to: 'open' });
     wait(sim, 1);
+    // Au pire moment: un choix validé d'un côté, l'autre en train de nommer la relation.
+    choose(
+      () => viewOf(sim, 0),
+      (intent) => act(sim, 0, intent),
+      ref('bordereau-du-controleur', 'train'),
+    );
+    act(sim, 0, { type: 'archive_confirm' });
+    choose(
+      () => viewOf(sim, 1),
+      (intent) => act(sim, 1, intent),
+      ref('nomenclature-des-trains', null),
+    );
+    act(sim, 1, { type: 'archive_confirm' });
+    expect(stateOf(sim, CASE).naming).toBe(1);
     const back = resumed(sim);
     expect(stateOf(back, CASE)).toEqual(stateOf(sim, CASE));
     wait(back, 1);
-    for (const id of links().slice(3)) solve(back, CASE, id);
+    const named = act(back, 1, { type: 'archive_relation', relation: 'lack' });
+    expect(of(named, 'archive_linked')[0]?.link).toBe('sans-titre');
+    for (const id of links().slice(4)) solve(back, CASE, id);
     expect(isCaseClosed(back.world, CASE)).toBe(true);
   });
 
@@ -427,6 +494,249 @@ describe('aide réglable, à son pupitre seulement', () => {
     expect(viewOf(sim, 0).open[0]?.glow).toEqual(['premier']);
     expect(viewOf(sim, 1).open[0]?.glow).toEqual([]);
     expect(viewOf(sim, 1).hint.text).toBeNull();
+  });
+});
+
+describe('aide réglable, le grand coup de pouce', () => {
+  it('à 50 % la phrase vient après 20 s, à ce pupitre seul, et s’efface au premier geste', () => {
+    const sim = bothSeated(content);
+    act(sim, 0, { type: 'set_assist', level: 'big' });
+    wait(sim, 21);
+    expect(viewOf(sim, 0).hint.text).toBe(caseDef(content, CASE).links[0]?.hint);
+    expect(viewOf(sim, 1).hint.text).toBeNull();
+    act(sim, 0, { type: 'archive_move', piece: 'liste-du-directeur', to: 'open' });
+    expect(viewOf(sim, 0).hint.text).toBeNull();
+  });
+});
+
+describe('les papiers voyagent', () => {
+  it('envoyé, renvoyé, puis relié pupitres inversés; un choix posé tombe avec son papier', () => {
+    const sim = bothSeated(content);
+    const move = (p: PlayerIndex, piece: string, to: 'open' | 'tube'): GameEvent[] =>
+      act(sim, p, { type: 'archive_move', piece, to });
+    move(1, 'reglage-des-horloges', 'tube');
+    wait(sim, 9);
+    move(0, 'reglage-des-horloges', 'tube');
+    wait(sim, 9);
+    expect(viewOf(sim, 1).inbox.map((p) => [p.id, p.seconds])).toEqual([
+      ['reglage-des-horloges', 0],
+    ]);
+    // Le tableau rejoint la liste, qui ne part pas: les deux papiers utiles au même pupitre.
+    move(1, 'tableau-des-departs', 'tube');
+    wait(sim, 9);
+    askHint(sim, 0);
+    wait(sim, ARCHIVES.hint.wait);
+    askHint(sim, 0);
+    expect(viewOf(sim, 0).hint.titles).toEqual(['Liste du directeur', 'Tableau des départs']);
+    expect(viewOf(sim, 1).hint.titles).toEqual([]);
+    // Pupitres inversés: le carnet va au 503, l'horloge vient au 511.
+    move(0, 'carnet-du-lampiste', 'tube');
+    move(1, 'reglage-des-horloges', 'tube');
+    wait(sim, 9);
+    const refs = [ref('reglage-des-horloges', 'silence-12'), ref('carnet-du-lampiste', 'passage')];
+    const [mine, theirs] = refs;
+    if (mine === undefined || theirs === undefined) throw new Error('vide');
+    choose(
+      () => viewOf(sim, 0),
+      (intent) => act(sim, 0, intent),
+      mine,
+    );
+    choose(
+      () => viewOf(sim, 1),
+      (intent) => act(sim, 1, intent),
+      theirs,
+    );
+    act(sim, 0, { type: 'archive_confirm' });
+    act(sim, 1, { type: 'archive_confirm' });
+    expect(viewOf(sim, 1).naming).toBe('mine');
+    // Son papier s'en va pendant que l'autre cherche le mot: plus rien à nommer.
+    move(0, 'reglage-des-horloges', 'tube');
+    expect(viewOf(sim, 1).naming).toBeNull();
+    expect(viewOf(sim, 0).pick).toBeNull();
+    const late = act(sim, 1, { type: 'archive_relation', relation: 'agree' });
+    expect(late.filter((e) => e.type.startsWith('archive_'))).toEqual([]);
+    wait(sim, 9);
+    move(1, 'reglage-des-horloges', 'tube');
+    wait(sim, 9);
+    expect(of(attempt(sim, [mine, theirs], 'agree'), 'archive_linked')[0]?.link).toBe(
+      'cinq-heures-douze',
+    );
+  });
+});
+
+describe('chaque paire juste a sa réponse', () => {
+  const def = (): ReturnType<typeof caseDef> => caseDef(content, CASE);
+  const verdict = (
+    a: ArchiveRef,
+    b: ArchiveRef,
+    relation: 'agree' | 'contradict' | 'lack',
+  ): ReturnType<typeof judge> =>
+    judge(def(), archivesAt(content, HAUTEFONTE).pieces, [], a, b, relation);
+
+  it('quatorze voyageurs avant le premier départ: la contradiction la plus directe est admise', () => {
+    for (const field of ['train', 'voyageurs'])
+      for (const other of [
+        ref('tableau-des-departs', 'voie-9-bis'),
+        ref('tableau-des-departs', 'premier'),
+        ref('liste-du-directeur', 'premier'),
+      ])
+        expect(verdict(other, ref('bordereau-du-controleur', field), 'contradict')).toMatchObject({
+          link: { id: 'tableau-muet' },
+        });
+  });
+
+  it('aucune paire de même valeur, ni de la voie 9 bis, n’est dite « sans rapport »', () => {
+    const { pieces } = archivesAt(content, HAUTEFONTE);
+    const fields = def().pieces.flatMap(({ piece }) =>
+      (pieces[piece]?.fields ?? []).map((f) => ({ ref: ref(piece, f.id), value: f.value })),
+    );
+    // Ce qui parle de la voie 9 bis ou du train de 5 h 12: chaque fiche nouvelle s'ajoute ici.
+    const same = [
+      'carnet-du-lampiste.passage',
+      'reglage-des-horloges.silence-12',
+      'visite-de-la-voie.rail',
+      'visite-de-la-voie.usure',
+      'objets-trouves.gant',
+      'bordereau-du-controleur.train',
+      'bordereau-du-controleur.voyageurs',
+      'tableau-des-departs.voie-9-bis',
+      'fiche-de-la-cote-17.valeur',
+    ];
+    const denied: string[] = [];
+    let looked = 0;
+    for (const a of fields)
+      for (const b of fields) {
+        if (a.ref.piece >= b.ref.piece) continue;
+        const names = [a, b].map((f) => `${f.ref.piece}.${String(f.ref.field)}`);
+        if (a.value !== b.value && !names.every((n) => same.includes(n))) continue;
+        looked += 1;
+        const got = verdict(a.ref, b.ref, a.value === b.value ? 'agree' : 'contradict');
+        if ('why' in got && got.why === 'unrelated') denied.push(names.join(' + '));
+      }
+    expect(looked).toBeGreaterThan(30);
+    expect(denied).toEqual([]);
+  });
+
+  it('la marginale dite est celle de la paire; « exact mais inutile » répond au reste', () => {
+    const sim = bothSeated(content);
+    const [miss] = of(
+      attempt(
+        sim,
+        [ref('liste-du-directeur', 'premier'), ref('reglage-des-horloges', 'silence-4')],
+        'contradict',
+      ),
+      'archive_missed',
+    );
+    expect(miss?.why).toBe('aside');
+    expect(def().asides[miss?.line ?? -1]?.text).toContain('harengs');
+    for (const id of links().slice(0, 2)) solve(sim, CASE, id);
+    wait(sim, 3);
+    const idle = attempt(
+      sim,
+      [ref('liste-du-directeur', 'premier'), ref('nomenclature-des-trains', 'h9')],
+      'agree',
+    );
+    expect(of(idle, 'archive_missed')[0]?.why).toBe('idle');
+  });
+
+  it('le Tableau montre la paire que les joueurs ont reliée, avant et après la conclusion', () => {
+    const sim = bothSeated(content);
+    for (const id of links().slice(0, 2)) solve(sim, CASE, id);
+    wait(sim, 3);
+    const pair = [
+      ref('carnet-du-lampiste', 'passage'),
+      ref('nomenclature-des-trains', null),
+    ] as const;
+    expect(of(attempt(sim, pair, 'lack'), 'archive_linked')[0]).toMatchObject({
+      link: 'sans-titre',
+      way: 1,
+    });
+    const shown = (): readonly (string | null)[] =>
+      boardPages(sim)[0]
+        ?.threads.find((t) => t.id === 'sans-titre')
+        ?.ends.map((e) => e.title) ?? [];
+    expect(shown()).toEqual(['Carnet du lampiste', 'Nomenclature des trains']);
+    for (const id of links()) if (!shownIds(sim).includes(id)) solve(sim, CASE, id);
+    expect(isCaseClosed(sim.world, CASE)).toBe(true);
+    expect(shown()).toEqual(['Carnet du lampiste', 'Nomenclature des trains']);
+  });
+});
+
+describe('à l’écran', () => {
+  it('chez l’invité, la fin d’un dossier se lit encore quand l’état l’a déjà retiré', () => {
+    const memory = createReadingMemory();
+    expect(memory.reads(CASE)).toBe(false);
+    memory.see(CASE, 0.1);
+    memory.see(null, 0.4);
+    expect(memory.reads(CASE)).toBe(true);
+    expect(memory.reads(LESSON)).toBe(false);
+    memory.see(null, LATE_S);
+    expect(memory.reads(CASE)).toBe(false);
+  });
+
+  it('dans la loupe, le curseur reste sur les détails: Espace n’envoie jamais le papier', () => {
+    const sim = bothSeated(content);
+    act(sim, 0, { type: 'archive_move', piece: 'carnet-du-lampiste', to: 'open' });
+    const view = viewOf(sim, 0);
+    let cursor = settleCursor(view, { zone: 'paper', piece: 'carnet-du-lampiste', row: '' });
+    for (let i = 0; i < 9; i++) cursor = moveCursor(view, cursor, 'down', true);
+    expect(cursor).toMatchObject({ row: 'huile' });
+    // Ouverte depuis « Envoyer », elle revient au premier détail.
+    expect(
+      settleCursor(view, { zone: 'paper', piece: 'carnet-du-lampiste', row: SEND }, true),
+    ).toMatchObject({ row: 'allumee' });
+  });
+
+  it('un rendez-vous du jour s’annonce au pupitre, et se tait une fois passé', () => {
+    const sim = bothSeated(content);
+    expect(nextMeeting(sim)).toBeNull();
+    sim.world.minutes = 640;
+    expect(nextMeeting(sim)).toMatchObject({ name: 'Midi pile', from: 720, inMinutes: 80 });
+    sim.world.minutes = 725;
+    expect(nextMeeting(sim)).toMatchObject({ inMinutes: 0, lastStart: 750 });
+    sim.world.minutes = 751;
+    expect(nextMeeting(sim)).toBeNull();
+  });
+});
+
+describe('deux appuis à la fois', () => {
+  it('la seconde demande d’aide n’entame pas l’indice du rapprochement suivant', () => {
+    const sim = bothSeated(content);
+    for (const seconds of [ARCHIVES.hint.wait, ARCHIVES.hint.wait, ARCHIVES.hint.rescueWait]) {
+      askHint(sim, 0);
+      wait(sim, seconds);
+    }
+    askHint(sim, 0);
+    const stale = { type: 'archive_hint', links: 0, level: 3 } as const;
+    const events = act(sim, 1, stale, stale);
+    expect(of(events, 'archive_linked')).toHaveLength(1);
+    expect(of(events, 'archive_hinted')).toEqual([]);
+    expect(viewOf(sim, 0).hint.level).toBe(0);
+  });
+});
+
+describe('la paie du lundi', () => {
+  it('revient chaque lundi, pas deux fois la même semaine', () => {
+    const sim = siegeWith(content, {
+      'hautefonte.acte1.prudence-paie': 'fait',
+      'hautefonte.acte1.paie': 'fait',
+      'hautefonte.paie.versee': 'fait',
+    });
+    const paid = (): boolean => {
+      const before = sim.world.players.map((p) => p.money);
+      visitObject(sim, 1, 'siege-guichet-2');
+      standAtCounter(sim, 1, 'siege-guichet-2');
+      converse(sim, 1, '');
+      const gain = sim.world.players.map((p, i) => p.money - (before[i] ?? 0));
+      expect(gain[0]).toBe(gain[1]);
+      return gain[0] === 3000;
+    };
+    // Mardi 9: payé ce jour-là. Lundi 15 est six jours après, lundi 22 treize.
+    sim.world.common.day = 15;
+    expect(paid()).toBe(false);
+    sim.world.common.day = 22;
+    expect(paid()).toBe(true);
+    expect(paid()).toBe(false);
   });
 });
 
@@ -504,7 +814,12 @@ describe('gabarits et contrôles', () => {
         (f.links as Json[]).push({
           ...(f.links as Json[])[0],
           id: 'autre',
-          a: [{ piece: 'bon-d-huile', field: 'caisse' }],
+          ways: [
+            {
+              a: { piece: 'bon-d-huile', field: 'caisse' },
+              b: { piece: 'exemple-piece-2', field: 'cle' },
+            },
+          ],
         });
       }),
     ).toThrow(/valeurs ne disent pas/);
@@ -513,7 +828,12 @@ describe('gabarits et contrôles', () => {
         (f.pieces as Json[]).push({ piece: 'fiche-de-paie', desk: 0, arrives: 2 });
         (f.links as Json[])[0] = {
           ...(f.links as Json[])[0],
-          a: [{ piece: 'fiche-de-paie', field: 'caisse' }],
+          ways: [
+            {
+              a: { piece: 'fiche-de-paie', field: 'caisse' },
+              b: { piece: 'exemple-piece-2', field: 'cle' },
+            },
+          ],
           relation: 'contradict',
         };
       }),
@@ -523,6 +843,19 @@ describe('gabarits et contrôles', () => {
         (f.pieces as Json[])[0] = { piece: 'nulle-part', desk: 0, arrives: 0 };
       }),
     ).toThrow(/pièce inconnue/);
+    // Deux rapprochements du même nom: le second ne s'établirait jamais.
+    expect(
+      edited((f) => {
+        const [first] = f.links as Json[];
+        (f.links as Json[]).push({ ...first });
+      }),
+    ).toThrow(/« meme-cle » en double/);
+    // Un fait que rien n'écrit fermerait le dossier, et la quête qui l'attend, à jamais.
+    expect(
+      edited((f) => {
+        f.when = [{ type: 'remembered', key: 'hautefonte.acte2.corbiere-consignes' }];
+      }),
+    ).toThrow(/factice\.json: condition impossible/);
   });
 });
 

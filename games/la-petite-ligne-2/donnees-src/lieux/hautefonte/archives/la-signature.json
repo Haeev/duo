@@ -41,16 +41,16 @@
   "links": [
     {
       "id": "meme-main",
-      "a": [
+      "ways": [
         {
-          "piece": "fiche-de-paie",
-          "field": "signature"
-        }
-      ],
-      "b": [
-        {
-          "piece": "lettre-d-embauche",
-          "field": "signature"
+          "a": {
+            "piece": "fiche-de-paie",
+            "field": "signature"
+          },
+          "b": {
+            "piece": "lettre-d-embauche",
+            "field": "signature"
+          }
         }
       ],
       "relation": "agree",
@@ -61,36 +61,48 @@
   ],
   "asides": [
     {
-      "a": {
-        "piece": "fiche-de-paie",
-        "field": "badge"
-      },
-      "b": {
-        "piece": "lettre-d-embauche",
-        "field": "poste"
-      },
+      "a": [
+        {
+          "piece": "fiche-de-paie",
+          "field": "badge"
+        }
+      ],
+      "b": [
+        {
+          "piece": "lettre-d-embauche",
+          "field": "poste"
+        }
+      ],
       "text": "Un garde a un badge, un badge a un garde. Le règlement est satisfait. L'enquête, non."
     },
     {
-      "a": {
-        "piece": "fiche-de-paie",
-        "field": "montant"
-      },
-      "b": {
-        "piece": "lettre-d-embauche",
-        "field": "logement"
-      },
+      "a": [
+        {
+          "piece": "fiche-de-paie",
+          "field": "montant"
+        }
+      ],
+      "b": [
+        {
+          "piece": "lettre-d-embauche",
+          "field": "logement"
+        }
+      ],
       "text": "Payé et logé. C'est un emploi, ce n'est pas encore un indice."
     },
     {
-      "a": {
-        "piece": "fiche-de-paie",
-        "field": "caisse"
-      },
-      "b": {
-        "piece": "lettre-d-embauche",
-        "field": "signature"
-      },
+      "a": [
+        {
+          "piece": "fiche-de-paie",
+          "field": "caisse"
+        }
+      ],
+      "b": [
+        {
+          "piece": "lettre-d-embauche",
+          "field": "signature"
+        }
+      ],
       "text": "La caisse et le signataire: nous y viendrons. D'abord, qui signe quoi ?"
     }
   ],

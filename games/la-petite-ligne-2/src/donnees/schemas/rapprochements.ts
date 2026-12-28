@@ -77,13 +77,17 @@ export type ArchivePieceDef = v.InferOutput<typeof ArchivePieceSchema>;
 export const ArchiveRefSchema = v.strictObject({ piece: IdSchema, field: v.nullable(IdSchema) });
 export type ArchiveRef = v.InferOutput<typeof ArchiveRefSchema>;
 
-/** Les façons admises de désigner ce côté du rapprochement (la première est celle des indices). */
-const Side = v.pipe(v.array(ArchiveRefSchema), v.minLength(1), v.maxLength(4));
+/** Une paire qui établit le rapprochement. */
+const WaySchema = v.strictObject({ a: ArchiveRefSchema, b: ArchiveRefSchema });
+export type ArchiveWay = v.InferOutput<typeof WaySchema>;
+
+/** Un côté d'une marginale: n'importe lequel de ces champs ou papiers. */
+const Side = v.pipe(v.array(ArchiveRefSchema), v.minLength(1), v.maxLength(16));
 
 export const ArchiveLinkSchema = v.strictObject({
   id: IdSchema,
-  a: Side,
-  b: Side,
+  /** Les paires admises: toute paire qui prouve la même chose. La première est celle des indices. */
+  ways: v.pipe(v.array(WaySchema), v.minLength(1), v.maxLength(10)),
   relation: v.picklist(RELATIONS),
   /** Premier indice: dans quelle direction chercher, sans nommer de papier. */
   hint: text(200),
@@ -133,11 +137,11 @@ export const ArchiveCaseSchema = v.strictObject({
     v.maxLength(16),
   ),
   links: v.pipe(v.array(ArchiveLinkSchema), v.minLength(1), v.maxLength(6)),
-  /** Paires sans lien qui méritent leur propre marginale. */
-  asides: v.pipe(
-    v.array(v.strictObject({ a: ArchiveRefSchema, b: ArchiveRefSchema, text: text(150) })),
-    v.maxLength(20),
-  ),
+  /**
+   * Paires justes mais pas attendues: chacune sa marginale, qui reconnaît la trouvaille. La première
+   * qui convient l'emporte, quelle que soit la relation nommée: une paire précise avant un groupe.
+   */
+  asides: v.pipe(v.array(v.strictObject({ a: Side, b: Side, text: text(160) })), v.maxLength(48)),
   /**
    * Marginales d'un essai pour rien: `unrelated` rien à voir, `relation` bons papiers mais mauvais
    * mot, `whole` il fallait montrer le papier entier, `idle` exact mais inutile, `known` déjà fait.

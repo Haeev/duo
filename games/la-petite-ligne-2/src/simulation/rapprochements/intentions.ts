@@ -1,6 +1,6 @@
 /** Intentions d'un joueur installé à un pupitre d'archives. S'installer passe par la touche d'action. */
 import * as v from 'valibot';
-import { IdSchema } from '../../donnees/schemas/communs';
+import { IdSchema, IntSchema } from '../../donnees/schemas/communs';
 import { RELATIONS } from '../../donnees/schemas/rapprochements';
 
 export const ARCHIVE_INTENTS = [
@@ -21,8 +21,15 @@ export const ARCHIVE_INTENTS = [
   v.strictObject({ type: v.literal('archive_relation'), relation: v.picklist(RELATIONS) }),
   /** Reprendre son choix validé, ou renoncer à nommer. */
   v.strictObject({ type: v.literal('archive_cancel') }),
-  /** Demander l'indice suivant, puis l'aide de l'archiviste. */
-  v.strictObject({ type: v.literal('archive_hint') }),
+  /**
+   * Demander l'indice suivant, puis l'aide de l'archiviste. `links`, `level`: ce que l'écran
+   * montrait; une demande périmée (deux appuis à la fois) est ignorée.
+   */
+  v.strictObject({
+    type: v.literal('archive_hint'),
+    links: v.pipe(IntSchema, v.minValue(0), v.maxValue(6)),
+    level: v.pipe(IntSchema, v.minValue(0), v.maxValue(3)),
+  }),
   /** Passer de l'autre côté de la même table, s'il est libre (joueur seul). */
   v.strictObject({ type: v.literal('archive_side') }),
   v.strictObject({ type: v.literal('archive_leave') }),

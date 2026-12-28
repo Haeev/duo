@@ -92,104 +92,192 @@
   "links": [
     {
       "id": "premier-depart",
-      "a": [
+      "ways": [
         {
-          "piece": "liste-du-directeur",
-          "field": "premier"
-        }
-      ],
-      "b": [
-        {
-          "piece": "tableau-des-departs",
-          "field": "premier"
+          "a": {
+            "piece": "liste-du-directeur",
+            "field": "premier"
+          },
+          "b": {
+            "piece": "tableau-des-departs",
+            "field": "premier"
+          }
         }
       ],
       "relation": "agree",
       "hint": "Le directeur donne un motif, avec une heure. Le tableau de l'époque dit-il la même chose ?",
       "thread": "Premier départ: 6 h 55",
-      "fact": "Le directeur dit vrai: au tableau de 1987, rien ne part avant 6 h 55. À première vue, la cote 17 ne sert à rien."
+      "fact": "Le directeur dit vrai: au tableau de 1987, personne ne part avant 6 h 55. À première vue, la cote 17 ne sert à rien."
     },
     {
       "id": "cinq-heures-douze",
-      "a": [
+      "ways": [
         {
-          "piece": "carnet-du-lampiste",
-          "field": "passage"
+          "a": {
+            "piece": "carnet-du-lampiste",
+            "field": "passage"
+          },
+          "b": {
+            "piece": "reglage-des-horloges",
+            "field": "silence-12"
+          }
         },
         {
-          "piece": "bordereau-du-controleur",
-          "field": "train"
-        }
-      ],
-      "b": [
-        {
-          "piece": "reglage-des-horloges",
-          "field": "silence-12"
+          "a": {
+            "piece": "bordereau-du-controleur",
+            "field": "train"
+          },
+          "b": {
+            "piece": "reglage-des-horloges",
+            "field": "silence-12"
+          }
         }
       ],
       "relation": "agree",
-      "hint": "Voie 9 bis, deux métiers ont travaillé pour la même minute: l'un allume, l'autre fait taire.",
+      "hint": "Avant l'aube, deux métiers ont noté la même minute: l'un voit passer, l'autre fait taire.",
       "thread": "5 h 12",
-      "fact": "À 5 h 12, voie 9 bis, on allumait une lanterne et on faisait taire une horloge. Pour quelqu'un."
+      "fact": "À 5 h 12, voie 9 bis, une lanterne attendait et une horloge se taisait. Pour quelqu'un."
     },
     {
-      "id": "rail-poli",
-      "a": [
+      "id": "tableau-muet",
+      "ways": [
         {
-          "piece": "visite-de-la-voie",
-          "field": "rail"
+          "a": {
+            "piece": "visite-de-la-voie",
+            "field": "rail"
+          },
+          "b": {
+            "piece": "tableau-des-departs",
+            "field": "voie-9-bis"
+          }
         },
         {
-          "piece": "visite-de-la-voie",
-          "field": "usure"
-        }
-      ],
-      "b": [
+          "a": {
+            "piece": "visite-de-la-voie",
+            "field": "usure"
+          },
+          "b": {
+            "piece": "tableau-des-departs",
+            "field": "voie-9-bis"
+          }
+        },
         {
-          "piece": "tableau-des-departs",
-          "field": "voie-9-bis"
+          "a": {
+            "piece": "bordereau-du-controleur",
+            "field": "train"
+          },
+          "b": {
+            "piece": "tableau-des-departs",
+            "field": "voie-9-bis"
+          }
+        },
+        {
+          "a": {
+            "piece": "bordereau-du-controleur",
+            "field": "voyageurs"
+          },
+          "b": {
+            "piece": "tableau-des-departs",
+            "field": "voie-9-bis"
+          }
+        },
+        {
+          "a": {
+            "piece": "bordereau-du-controleur",
+            "field": "train"
+          },
+          "b": {
+            "piece": "tableau-des-departs",
+            "field": "premier"
+          }
+        },
+        {
+          "a": {
+            "piece": "bordereau-du-controleur",
+            "field": "voyageurs"
+          },
+          "b": {
+            "piece": "tableau-des-departs",
+            "field": "premier"
+          }
+        },
+        {
+          "a": {
+            "piece": "bordereau-du-controleur",
+            "field": "train"
+          },
+          "b": {
+            "piece": "liste-du-directeur",
+            "field": "premier"
+          }
+        },
+        {
+          "a": {
+            "piece": "bordereau-du-controleur",
+            "field": "voyageurs"
+          },
+          "b": {
+            "piece": "liste-du-directeur",
+            "field": "premier"
+          }
         }
       ],
       "relation": "contradict",
       "hint": "Le tableau est catégorique sur la voie 9 bis. Le fer, lui, n'est pas d'accord.",
-      "thread": "Un rail qui brille",
-      "fact": "Au tableau, aucun train voie 9 bis. Sur le rail, un passage par nuit. Le tableau se tait: il ne dit pas tout."
+      "thread": "Le tableau se tait",
+      "fact": "Voie 9 bis, dit le tableau: aucun train, et personne avant 6 h 55. Un autre papier prouve le contraire. Le tableau ne ment pas: il se tait."
     },
     {
       "id": "sans-titre",
-      "a": [
+      "ways": [
         {
-          "piece": "bordereau-du-controleur",
-          "field": "train"
+          "a": {
+            "piece": "bordereau-du-controleur",
+            "field": "train"
+          },
+          "b": {
+            "piece": "nomenclature-des-trains",
+            "field": null
+          }
         },
         {
-          "piece": "carnet-du-lampiste",
-          "field": "passage"
-        }
-      ],
-      "b": [
+          "a": {
+            "piece": "carnet-du-lampiste",
+            "field": "passage"
+          },
+          "b": {
+            "piece": "nomenclature-des-trains",
+            "field": null
+          }
+        },
         {
-          "piece": "nomenclature-des-trains",
-          "field": null
+          "a": {
+            "piece": "bordereau-du-controleur",
+            "field": "voyageurs"
+          },
+          "b": {
+            "piece": "nomenclature-des-trains",
+            "field": null
+          }
         }
       ],
       "relation": "lack",
       "hint": "Un train a toujours un nom, dit la liste officielle. Cherche dedans celui de 5 h 12: ce qui n'y est pas compte aussi (montre le papier entier).",
       "thread": "Un train sans titre",
-      "fact": "Quatorze voyageurs sont montés dans un train que la liste officielle ne connaît pas: ni numéro, ni titre."
+      "fact": "Des voyageurs montaient, avant l'aube, dans un train que la liste officielle ne connaît pas: ni numéro, ni titre."
     },
     {
       "id": "caisse-512",
-      "a": [
+      "ways": [
         {
-          "piece": "fiche-de-paie",
-          "field": "caisse"
-        }
-      ],
-      "b": [
-        {
-          "piece": "bon-d-huile",
-          "field": "caisse"
+          "a": {
+            "piece": "fiche-de-paie",
+            "field": "caisse"
+          },
+          "b": {
+            "piece": "bon-d-huile",
+            "field": "caisse"
+          }
         }
       ],
       "relation": "agree",
@@ -198,11 +286,381 @@
       "fact": "La caisse qui payait l'huile de la lanterne en 1987 est celle qui verse votre paie. Elle n'existe toujours pas."
     },
     {
-      "id": "seule-trace",
+      "id": "seul-releve",
+      "ways": [
+        {
+          "a": {
+            "piece": "liste-du-directeur",
+            "field": "cote-17"
+          },
+          "b": {
+            "piece": "fiche-de-la-cote-17",
+            "field": "valeur"
+          }
+        },
+        {
+          "a": {
+            "piece": "liste-du-directeur",
+            "field": "cote-17"
+          },
+          "b": {
+            "piece": "fiche-de-la-cote-17",
+            "field": "duree"
+          }
+        }
+      ],
+      "relation": "contradict",
+      "hint": "Reviens au début: ce que le directeur écrit de la cote 17, et ce que sa fiche en dit.",
+      "thread": "Sans objet ? Si.",
+      "fact": "« Sans objet », dit la liste. La fiche répond: c'est le seul relevé du train de 5 h 12, nuit par nuit. Les autres l'ont aperçu. Lui l'a compté."
+    }
+  ],
+  "asides": [
+    {
+      "a": [
+        {
+          "piece": "carnet-du-lampiste",
+          "field": "passage"
+        }
+      ],
+      "b": [
+        {
+          "piece": "tableau-des-departs",
+          "field": "voie-9-bis"
+        }
+      ],
+      "text": "« Il est passé »: le carnet ne dit pas sur quelle voie. Un tableau ne se laisse pas démentir pour si peu."
+    },
+    {
+      "a": [
+        {
+          "piece": "carnet-du-lampiste",
+          "field": "passage"
+        }
+      ],
+      "b": [
+        {
+          "piece": "tableau-des-departs",
+          "field": null
+        }
+      ],
+      "text": "Il n'y est pas, c'est juste. Mais un tableau s'abrège. Une liste officielle les nomme tous: elle viendra, si elle n'est pas déjà là."
+    },
+    {
+      "a": [
+        {
+          "piece": "bordereau-du-controleur",
+          "field": "train"
+        }
+      ],
+      "b": [
+        {
+          "piece": "tableau-des-departs",
+          "field": null
+        }
+      ],
+      "text": "Il n'y est pas, c'est juste. Mais un tableau s'abrège. Voyez la liste officielle, qui prétend les nommer tous."
+    },
+    {
       "a": [
         {
           "piece": "liste-du-directeur",
+          "field": "premier"
+        }
+      ],
+      "b": [
+        {
+          "piece": "reglage-des-horloges",
+          "field": "silence-12"
+        }
+      ],
+      "text": "Bien vu. Mais une horloge qui se tait n'est pas un départ. Quelqu'un d'autre a noté cette minute."
+    },
+    {
+      "a": [
+        {
+          "piece": "carnet-du-lampiste",
+          "field": "passage"
+        }
+      ],
+      "b": [
+        {
+          "piece": "tableau-des-departs",
+          "field": "premier"
+        },
+        {
+          "piece": "liste-du-directeur",
+          "field": "premier"
+        }
+      ],
+      "text": "Un passage n'est pas un départ de voyageurs, me dirait-on. On chicane beaucoup, au neuvième."
+    },
+    {
+      "a": [
+        {
+          "piece": "carnet-du-lampiste",
+          "field": "passage"
+        }
+      ],
+      "b": [
+        {
+          "piece": "bordereau-du-controleur",
+          "field": "train"
+        }
+      ],
+      "text": "Le lampiste et le contrôleur ont vu le même. Voilà deux témoins. Il manque encore celui qui n'a rien vu."
+    },
+    {
+      "a": [
+        {
+          "piece": "liste-du-directeur",
+          "field": "premier"
+        }
+      ],
+      "b": [
+        {
+          "piece": "reglage-des-horloges",
+          "field": "silence-4"
+        },
+        {
+          "piece": "nomenclature-des-trains",
+          "field": "n4"
+        },
+        {
+          "piece": "nomenclature-des-trains",
+          "field": "h4"
+        }
+      ],
+      "text": "Le train de marée ? Il ne prend pas de voyageurs. Seulement des harengs. Ils ne se plaignent pas."
+    },
+    {
+      "a": [
+        {
+          "piece": "reclamation-du-cinquieme",
+          "field": "heure"
+        }
+      ],
+      "b": [
+        {
+          "piece": "reglage-des-horloges",
+          "field": "silence-4"
+        }
+      ],
+      "text": "La marée passe, le voisin râle, l'horloge se tait. Tout concorde. C'est la vie, ce n'est pas l'affaire."
+    },
+    {
+      "a": [
+        {
+          "piece": "reclamation-du-cinquieme",
+          "field": "heure"
+        }
+      ],
+      "b": [
+        {
+          "piece": "nomenclature-des-trains",
+          "field": "n4"
+        },
+        {
+          "piece": "nomenclature-des-trains",
+          "field": "h4"
+        }
+      ],
+      "text": "C'est bien la Marée qu'il entend. Ce n'est pas elle qui le réveille. Relisez-le, il écrit bien."
+    },
+    {
+      "a": [
+        {
+          "piece": "reclamation-du-cinquieme",
+          "field": "heure"
+        }
+      ],
+      "b": [
+        {
+          "piece": "reglage-des-horloges",
+          "field": "silence-12"
+        },
+        {
+          "piece": "carnet-du-lampiste",
+          "field": "passage"
+        },
+        {
+          "piece": "bordereau-du-controleur",
+          "field": "train"
+        }
+      ],
+      "text": "Neuf minutes avant 5 h 21: 5 h 12. Il a l'oreille, et vous aussi. L'heure est bonne. Reste à savoir qui passe."
+    },
+    {
+      "a": [
+        {
+          "piece": "reclamation-du-cinquieme",
+          "field": "demande"
+        }
+      ],
+      "b": [
+        {
+          "piece": "objets-trouves",
+          "field": "pantoufles"
+        }
+      ],
+      "text": "Ne cherchez plus: il était descendu se plaindre en personne."
+    },
+    {
+      "a": [
+        {
+          "piece": "fiche-de-paie",
+          "field": "caisse"
+        }
+      ],
+      "b": [
+        {
+          "piece": "objets-trouves",
+          "field": "parapluie"
+        }
+      ],
+      "text": "Un parapluie n'est pas une caisse. Mais je comprends l'espoir."
+    },
+    {
+      "a": [
+        {
+          "piece": "carnet-du-lampiste",
+          "field": "huile"
+        }
+      ],
+      "b": [
+        {
+          "piece": "bon-d-huile",
+          "field": "huile"
+        }
+      ],
+      "text": "Le compte est bon, à la goutte près. Mais qui règle la note ?"
+    },
+    {
+      "a": [
+        {
+          "piece": "visite-de-la-voie",
+          "field": "usure"
+        },
+        {
+          "piece": "visite-de-la-voie",
+          "field": "rail"
+        }
+      ],
+      "b": [
+        {
+          "piece": "objets-trouves",
+          "field": "gant"
+        }
+      ],
+      "text": "Il perd ses gants, il use les rails. Je commence à le connaître. Je veux dire: vous commencez."
+    },
+    {
+      "a": [
+        {
+          "piece": "objets-trouves",
+          "field": "gant"
+        }
+      ],
+      "b": [
+        {
+          "piece": "carnet-du-lampiste",
+          "field": "passage"
+        },
+        {
+          "piece": "bordereau-du-controleur",
+          "field": "train"
+        },
+        {
+          "piece": "bordereau-du-controleur",
+          "field": "voyageurs"
+        }
+      ],
+      "text": "Un mécanicien, un gant, la même voie. Je parierais sur le même homme. Je ne parie pas, je classe."
+    },
+    {
+      "a": [
+        {
+          "piece": "bordereau-du-controleur",
+          "field": "voyageurs"
+        }
+      ],
+      "b": [
+        {
+          "piece": "reglage-des-horloges",
+          "field": "silence-12"
+        }
+      ],
+      "text": "« Ils montent à moitié endormis. » Quatorze, donc. On a fait taire une horloge pour eux. C'est joli, et c'est exact."
+    },
+    {
+      "a": [
+        {
+          "piece": "reglage-des-horloges",
+          "field": "silence-12"
+        }
+      ],
+      "b": [
+        {
+          "piece": "tableau-des-departs",
+          "field": "voie-9-bis"
+        }
+      ],
+      "text": "Faire taire une horloge là où rien ne passe. Étrange, n'est-ce pas ? Étrange n'est pas encore une preuve."
+    },
+    {
+      "a": [
+        {
+          "piece": "reglage-des-horloges",
+          "field": "silence-12"
+        }
+      ],
+      "b": [
+        {
+          "piece": "nomenclature-des-trains",
+          "field": null
+        }
+      ],
+      "text": "Une horloge n'est pas un train. Cherchez dans cette liste celui pour qui elle se tait."
+    },
+    {
+      "a": [
+        {
+          "piece": "bordereau-du-controleur",
+          "field": null
+        }
+      ],
+      "b": [
+        {
+          "piece": "nomenclature-des-trains",
+          "field": null
+        }
+      ],
+      "text": "Toute la page contre toute la page: vous y êtes presque. Une ligne du bordereau suffit, la liste reste entière."
+    },
+    {
+      "a": [
+        {
+          "piece": "liste-du-directeur",
+          "field": null
+        },
+        {
+          "piece": "liste-du-directeur",
           "field": "cote-17"
+        }
+      ],
+      "b": [
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": null
+        }
+      ],
+      "text": "« À détruire », dit l'un. « À conserver », dit l'autre. C'est bien la dispute. Montrez la ligne qui la tranche."
+    },
+    {
+      "a": [
+        {
+          "piece": "liste-du-directeur",
+          "field": null
         }
       ],
       "b": [
@@ -213,190 +671,233 @@
         {
           "piece": "fiche-de-la-cote-17",
           "field": "duree"
+        },
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "titre"
         }
       ],
-      "relation": "contradict",
-      "hint": "Reviens au début: ce que le directeur écrit de la cote 17, et ce que sa fiche en dit.",
-      "thread": "Sans objet ? Si.",
-      "fact": "« Sans objet », dit la liste. « Seule trace écrite du train de 5 h 12 », dit la fiche. On ne jette pas une seule trace."
-    }
-  ],
-  "asides": [
-    {
-      "a": {
-        "piece": "carnet-du-lampiste",
-        "field": "passage"
-      },
-      "b": {
-        "piece": "tableau-des-departs",
-        "field": "voie-9-bis"
-      },
-      "text": "Parole contre parole: un carnet, un tableau. Le fer, lui, ne prend pas parti. Voyez le Service de la voie."
+      "text": "C'est bien la dispute. Mais il a trois cotes sur sa liste: laquelle ?"
     },
     {
-      "a": {
-        "piece": "bordereau-du-controleur",
-        "field": "train"
-      },
-      "b": {
-        "piece": "tableau-des-departs",
-        "field": "voie-9-bis"
-      },
-      "text": "Un contrôleur contre un tableau: on croira le tableau. Le fer, en revanche, on le croit toujours."
-    },
-    {
-      "a": {
-        "piece": "liste-du-directeur",
-        "field": "premier"
-      },
-      "b": {
-        "piece": "reglage-des-horloges",
-        "field": "silence-12"
-      },
-      "text": "Bien vu. Mais une horloge qui se tait n'est pas un départ. Qui d'autre a noté cette minute ?"
-    },
-    {
-      "a": {
-        "piece": "carnet-du-lampiste",
-        "field": "passage"
-      },
-      "b": {
-        "piece": "tableau-des-departs",
-        "field": "premier"
-      },
-      "text": "Un passage n'est pas un départ, me dirait-on. Cherchez plutôt qui d'autre a noté 5 h 12."
-    },
-    {
-      "a": {
-        "piece": "liste-du-directeur",
-        "field": "premier"
-      },
-      "b": {
-        "piece": "reglage-des-horloges",
-        "field": "silence-4"
-      },
-      "text": "Le train de marée ? Il ne prend pas de voyageurs. Seulement des harengs. Ils ne se plaignent pas."
-    },
-    {
-      "a": {
-        "piece": "reclamation-du-cinquieme",
-        "field": "heure"
-      },
-      "b": {
-        "piece": "reglage-des-horloges",
-        "field": "silence-4"
-      },
-      "text": "La marée passe, le voisin râle, l'horloge se tait. Tout concorde. C'est la vie, ce n'est pas l'affaire."
-    },
-    {
-      "a": {
-        "piece": "reclamation-du-cinquieme",
-        "field": "demande"
-      },
-      "b": {
-        "piece": "objets-trouves",
-        "field": "pantoufles"
-      },
-      "text": "Ne cherchez plus: il était descendu se plaindre en personne."
-    },
-    {
-      "a": {
-        "piece": "fiche-de-paie",
-        "field": "caisse"
-      },
-      "b": {
-        "piece": "objets-trouves",
-        "field": "parapluie"
-      },
-      "text": "Un parapluie n'est pas une caisse. Mais je comprends l'espoir."
-    },
-    {
-      "a": {
-        "piece": "carnet-du-lampiste",
-        "field": "huile"
-      },
-      "b": {
-        "piece": "bon-d-huile",
-        "field": "huile"
-      },
-      "text": "Le compte est bon, à la goutte près. Mais qui règle la note ?"
-    },
-    {
-      "a": {
-        "piece": "visite-de-la-voie",
-        "field": "usure"
-      },
-      "b": {
-        "piece": "objets-trouves",
-        "field": "gant"
-      },
-      "text": "Il perd ses gants, il use les rails. Je commence à le connaître. Je veux dire: vous commencez."
-    },
-    {
-      "a": {
-        "piece": "bordereau-du-controleur",
-        "field": "train"
-      },
-      "b": {
-        "piece": "fiche-de-la-cote-17",
-        "field": "valeur"
-      },
-      "text": "Oui, c'est bien lui. Il reste à l'opposer à celui qui n'a pas ouvert le volume."
-    },
-    {
-      "a": {
-        "piece": "carnet-du-lampiste",
-        "field": "passage"
-      },
-      "b": {
-        "piece": "tableau-des-departs",
-        "field": null
-      },
-      "text": "Il n'y est pas, c'est juste. Mais un tableau s'abrège. Il existe une liste officielle qui les nomme tous."
-    },
-    {
-      "a": {
-        "piece": "bordereau-du-controleur",
-        "field": "train"
-      },
-      "b": {
-        "piece": "tableau-des-departs",
-        "field": null
-      },
-      "text": "Il n'y est pas, c'est juste. Mais un tableau s'abrège. Voyez la liste officielle, qui les nomme tous."
-    },
-    {
-      "a": {
-        "piece": "liste-du-directeur",
-        "field": "premier"
-      },
-      "b": {
-        "piece": "nomenclature-des-trains",
-        "field": "n4"
-      },
-      "text": "La Marée part plus tôt, c'est vrai. Sans voyageurs: des harengs. M. Valcourt vous répondra cela."
-    },
-    {
-      "a": {
-        "piece": "reclamation-du-cinquieme",
-        "field": "heure"
-      },
-      "b": {
-        "piece": "nomenclature-des-trains",
-        "field": "n4"
-      },
-      "text": "C'est bien la Marée qu'il entend. Ce n'est pas elle qui le réveille. Relisez-le, il écrit bien."
-    },
-    {
-      "a": {
-        "piece": "liste-du-directeur",
-        "field": "cote-17"
-      },
-      "b": {
-        "piece": "fiche-de-la-cote-17",
-        "field": "titre"
-      },
+      "a": [
+        {
+          "piece": "liste-du-directeur",
+          "field": "cote-17"
+        }
+      ],
+      "b": [
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "titre"
+        }
+      ],
       "text": "Il connaît son titre. Il ignore ce qu'elle contient. Lisez-lui la suite de la fiche."
+    },
+    {
+      "a": [
+        {
+          "piece": "bordereau-du-controleur",
+          "field": "train"
+        }
+      ],
+      "b": [
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "valeur"
+        },
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "titre"
+        },
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "duree"
+        }
+      ],
+      "text": "C'est bien lui. Le contrôleur l'a noté une nuit. La fiche parle de toutes les autres."
+    },
+    {
+      "a": [
+        {
+          "piece": "carnet-du-lampiste",
+          "field": "passage"
+        },
+        {
+          "piece": "bordereau-du-controleur",
+          "field": "voyageurs"
+        }
+      ],
+      "b": [
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "valeur"
+        },
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "titre"
+        },
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "duree"
+        }
+      ],
+      "text": "C'est bien le même train. Eux l'ont vu passer. Le registre l'a compté, trente-six ans de suite."
+    },
+    {
+      "a": [
+        {
+          "piece": "reglage-des-horloges",
+          "field": "silence-12"
+        }
+      ],
+      "b": [
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "valeur"
+        }
+      ],
+      "text": "5 h 12, encore lui. Une horloge s'en souvient une minute par nuit. Le registre, tout le temps."
+    },
+    {
+      "a": [
+        {
+          "piece": "visite-de-la-voie",
+          "field": "rail"
+        },
+        {
+          "piece": "visite-de-la-voie",
+          "field": "usure"
+        },
+        {
+          "piece": "objets-trouves",
+          "field": "gant"
+        }
+      ],
+      "b": [
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "valeur"
+        },
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "titre"
+        },
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "duree"
+        }
+      ],
+      "text": "Il laisse des traces, c'est vrai. Mais du fer et un gant ne savent pas écrire. Le registre, si."
+    },
+    {
+      "a": [
+        {
+          "piece": "objets-trouves",
+          "field": "gant"
+        }
+      ],
+      "b": [
+        {
+          "piece": "tableau-des-departs",
+          "field": "voie-9-bis"
+        }
+      ],
+      "text": "Un gant de mécanicien là où aucun train ne passe. On l'aura jeté d'un nuage. Ou pas. Un gant ne prouve rien, hélas."
+    },
+    {
+      "a": [
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "valeur"
+        },
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "titre"
+        },
+        {
+          "piece": "fiche-de-la-cote-17",
+          "field": "duree"
+        }
+      ],
+      "b": [
+        {
+          "piece": "tableau-des-departs",
+          "field": "voie-9-bis"
+        },
+        {
+          "piece": "tableau-des-departs",
+          "field": "premier"
+        },
+        {
+          "piece": "nomenclature-des-trains",
+          "field": null
+        }
+      ],
+      "text": "Vrai. Le tableau et la liste se taisent, le registre parle. Mais c'est au directeur qu'il faut montrer cette fiche."
+    },
+    {
+      "a": [
+        {
+          "piece": "carnet-du-lampiste",
+          "field": "passage"
+        },
+        {
+          "piece": "reglage-des-horloges",
+          "field": "silence-12"
+        },
+        {
+          "piece": "visite-de-la-voie",
+          "field": "rail"
+        },
+        {
+          "piece": "visite-de-la-voie",
+          "field": "usure"
+        },
+        {
+          "piece": "objets-trouves",
+          "field": "gant"
+        },
+        {
+          "piece": "bordereau-du-controleur",
+          "field": "train"
+        },
+        {
+          "piece": "bordereau-du-controleur",
+          "field": "voyageurs"
+        }
+      ],
+      "b": [
+        {
+          "piece": "carnet-du-lampiste",
+          "field": "passage"
+        },
+        {
+          "piece": "reglage-des-horloges",
+          "field": "silence-12"
+        },
+        {
+          "piece": "visite-de-la-voie",
+          "field": "rail"
+        },
+        {
+          "piece": "visite-de-la-voie",
+          "field": "usure"
+        },
+        {
+          "piece": "objets-trouves",
+          "field": "gant"
+        },
+        {
+          "piece": "bordereau-du-controleur",
+          "field": "train"
+        },
+        {
+          "piece": "bordereau-du-controleur",
+          "field": "voyageurs"
+        }
+      ],
+      "text": "C'est juste, et ils sont tous d'accord entre eux. Cherchez plutôt le papier qui n'est pas d'accord."
     }
   ],
   "margins": {
@@ -423,8 +924,8 @@
   },
   "conclusion": [
     "Non, on ne jette pas la cote 17.",
-    "Avant la fermeture, un train sans titre passait voie 9 bis à 5 h 12, chaque nuit. Aucun papier officiel ne l'avoue.",
-    "Il n'est écrit nulle part ailleurs que dans ce registre, au sous-sol, dans son étui, sous clé."
+    "Avant la fermeture, un train sans titre passait voie 9 bis à 5 h 12, chaque nuit. Ni le tableau ni la liste officielle ne l'avouent.",
+    "Quelques papiers l'ont aperçu. Seul ce registre l'a compté, nuit après nuit. Il est au sous-sol, dans son étui, sous clé."
   ],
   "effects": [
     {

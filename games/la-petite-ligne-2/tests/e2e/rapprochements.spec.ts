@@ -4,13 +4,12 @@
 // sauvegarde (`tests/aides-e2e/fabrique-sauvegardes-papiers.prep.ts`).
 //
 // Comme `midi-pile.spec.ts`: Hautefonte n'est pas livrée, le parcours ne tourne que si le lieu est
-// monté et ouvert dans `donnees/lieux/hautefonte/`, servi par Vite; `dist/` vient d'un `pnpm build`
-// fait avant de monter le lieu.
+// monté et ouvert dans `donnees/lieux/hautefonte/`, puis le jeu fabriqué (`pnpm build`): c'est la vraie
+// fabrication qui se joue, le lieu arrivant par ses lots (ADR 0029). À lancer avant d'ouvrir le lieu.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Browser } from '@playwright/test';
-import { createServer, type ViteDevServer } from 'vite';
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { startDuo, type Duo, type Side } from '../aides-e2e/duo';
 import { settle, uiText } from '../aides-e2e/contenu';
 
@@ -25,10 +24,7 @@ test.skip(
   'Hautefonte n’est pas montée dans donnees/ (lieu pas encore livré)',
 );
 
-let vite: ViteDevServer | undefined;
-let viteUrl = '';
-
-test.beforeAll(async () => {
+test.beforeAll(() => {
   test.setTimeout(120_000);
   const made = spawnSync(
     'pnpm',
@@ -43,47 +39,49 @@ test.beforeAll(async () => {
     { cwd: ROOT, encoding: 'utf8' },
   );
   if (made.status !== 0) throw new Error(`sauvegardes en échec:\n${made.stdout}\n${made.stderr}`);
-  vite = await createServer({
-    root: ROOT,
-    base: '/jeu/',
-    logLevel: 'error',
-    // Le cadre du jeu est isolé (origine nulle): ses modules passent par CORS.
-    server: { cors: true, port: 0, hmr: false, watch: null },
+});
+
+/** Prénoms d'essai de ce parcours (ses images sont versionnées), à la place de ceux des aides. */
+const NAMES = ['Alix', 'Noa'] as const;
+
+/** L'objet tel quel, sauf ces méthodes. */
+function withMethods<T extends object>(target: T, methods: Partial<T>): T {
+  return new Proxy(target, {
+    get(object, key) {
+      const own: unknown = Reflect.get(methods, key);
+      if (own !== undefined) return own;
+      const value: unknown = Reflect.get(object, key, object);
+      return typeof value === 'function' ? (value.bind(object) as unknown) : value;
+    },
   });
-  await vite.listen();
-  const address = vite.httpServer?.address();
-  if (typeof address !== 'object' || address === null) throw new Error('Vite ne répond pas');
-  viteUrl = `http://localhost:${String(address.port)}`;
-});
+}
 
-test.afterAll(async () => {
-  await vite?.close();
-});
-
-/** Le navigateur, dont le cadre du jeu vient du serveur de développement. */
-function onDevServer(browser: Browser): Browser {
-  return new Proxy(browser, {
-    get(target, key) {
-      if (key !== 'newContext') {
-        const value: unknown = Reflect.get(target, key, target);
-        return typeof value === 'function' ? (value.bind(target) as unknown) : value;
-      }
-      return async (...args: Parameters<Browser['newContext']>) => {
-        const context = await target.newContext(...args);
-        const route = context.route.bind(context);
-        await route(
-          (url) => url.pathname === '/jeu/' && url.search === '',
-          (r) => r.fulfill({ status: 302, headers: { location: `${viteUrl}/jeu/?sonde=1` } }),
-        );
-        context.route = () => Promise.resolve(undefined as never);
-        return context;
-      };
+/** Le navigateur, où le pseudo saisi par `startDuo` devient celui de ce parcours. */
+function renamed(browser: Browser): Browser {
+  let count = 0;
+  return withMethods(browser, {
+    newContext: async (options): Promise<BrowserContext> => {
+      const name = NAMES[count++ % 2] ?? NAMES[0];
+      const context = await browser.newContext(options);
+      return withMethods(context, {
+        newPage: async (): Promise<Page> => {
+          const page = await context.newPage();
+          return withMethods(page, {
+            getByLabel: (label, how) => {
+              const field = page.getByLabel(label, how);
+              return label === 'Ton pseudo'
+                ? withMethods(field, { fill: () => field.fill(name) })
+                : field;
+            },
+          });
+        },
+      });
     },
   });
 }
 
 async function open(browser: Browser, save: string): Promise<Duo> {
-  const duo = await startDuo(onDevServer(browser), save, { save });
+  const duo = await startDuo(renamed(browser), save, { save });
   await settle(duo, 'hautefonte', 18);
   return duo;
 }
@@ -205,6 +203,8 @@ test('le premier dossier: chacun ses papiers, la loupe, une marginale, une ficel
     await until(host, 'KeyE', 'loupe', /Souligné à la règle/);
     await shot(host, 'loupe');
     await until(host, 'KeyE', 'loupe', /^\s*$/);
+    // L'heure du jeu se lit au pupitre.
+    expect(await text(host, 'tete')).toMatch(/\d+ h/);
     await aim(guest, '6 h 31');
     // Un essai pour rien d'abord: une marginale, aucune perte.
     await until(host, 'Space', 'pied', /valider/);
@@ -230,8 +230,14 @@ test('le premier dossier: chacun ses papiers, la loupe, une marginale, une ficel
       .poll(() => text(guest, 'billet'), { timeout: 20_000 })
       .toContain('Le directeur donne un motif');
     await shot(host, 'indice');
-    // Échap quitte le pupitre sans rien perdre; l'autre le voit.
-    await until(host, 'Backspace', 'cote', /Liste|Carnet/);
+    // Échap quitte le pupitre sans rien perdre; l'autre le voit; Espace y ramène.
+    await host.press('Escape');
+    await expect.poll(() => uiText(host, '.lpl-archives'), { timeout: 20_000 }).toBe('');
+    await expect
+      .poll(() => text(guest, 'tete'), { timeout: 20_000 })
+      .toContain('Alix n’est pas à son pupitre');
+    await until(host, 'Space', 'place', /Inventaire avant vente|Lanterne allumée/);
+    expect(await uiText(host, '.lpl-archives')).toContain('5 h 12');
     expect(duo.errors).toEqual([]);
   } finally {
     await duo.close();
@@ -245,7 +251,7 @@ test('la conclusion, et le Tableau au carnet', async ({ browser }) => {
   try {
     await expect
       .poll(() => text(guest, 'tete'), { timeout: 30_000 })
-      .toContain('attend ta réponse');
+      .toContain('attend ton détail');
     await until(guest, 'KeyC', 'tableau', /Un train sans titre|Quatorze voyageurs/);
     await shot(guest, 'tableau');
     await until(guest, 'KeyC', 'tableau', /^\s*$/);

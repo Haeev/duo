@@ -728,6 +728,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'archive_missed':
       case 'archive_hinted':
       case 'archive_closed':
+      case 'archive_rescue':
         break;
     }
   }
@@ -983,9 +984,10 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       layer.style.zoom = String(
         fitScale(
           UI_SCALE_FACTOR[settingsUi().scale],
-          notebook.isOpen(),
+          notebook.isOpen() || archives.isOpen(),
           window.innerWidth,
           window.innerHeight,
+          archives.isOpen() ? UI_TUNING.archiveDeskPx : undefined,
         ),
       );
       const world = view.world();

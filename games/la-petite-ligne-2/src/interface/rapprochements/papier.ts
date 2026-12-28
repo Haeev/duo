@@ -22,6 +22,8 @@ export interface PaperState {
   /** Champ sous le curseur, `null`: aucun (ou le bas du papier). */
   readonly focus: string | null;
   readonly pick: ArchiveView['pick'];
+  /** Mot posé sur le choix une fois validé, `null`: pas encore. */
+  readonly stamped: string | null;
 }
 
 function fieldHtml(field: ArchiveField, paper: PaperView, state: PaperState): string {
@@ -34,7 +36,9 @@ function fieldHtml(field: ArchiveField, paper: PaperView, state: PaperState): st
     paper.glow.includes(field.id) ? 'luit' : '',
   ];
   const inner = escapeHtml(field.text) + (field.kind === 'hand' ? flourish(field.value) : '');
-  return `<button type="button" tabindex="-1" class="${cls.filter((c) => c !== '').join(' ')}" data-champ="${field.id}">${inner}</button>`;
+  const stamped =
+    picked && state.stamped !== null ? ` data-valide="${escapeHtml(state.stamped)}"` : '';
+  return `<button type="button" tabindex="-1"${stamped} class="${cls.filter((c) => c !== '').join(' ')}" data-champ="${field.id}">${inner}</button>`;
 }
 
 /** Une ligne, ses `{champs}` remplacés; une ligne « titre: valeur » d'un tableau s'aligne. */

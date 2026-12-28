@@ -404,6 +404,7 @@ export function createKitchen(
       case 'archive_linked':
       case 'archive_missed':
       case 'archive_ready':
+      case 'archive_rescue':
       case 'archive_seated':
       case 'archive_sent':
       case 'ate':

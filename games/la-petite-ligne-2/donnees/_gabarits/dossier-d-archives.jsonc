@@ -9,8 +9,10 @@
   "question": "Qui a rendu la clé ?",
   // L'habitant qui commente en marge et souffle les indices.
   "keeper": "cheffe-de-gare",
-  // Les deux pupitres: des meubles de la carte (n'importe lesquels). Le même deux fois: une table,
-  // deux côtés. Le premier arrivé à un meuble prend le premier pupitre libre.
+  // Les deux pupitres: deux meubles du même intérieur, toujours présents (pas de meuble à "when").
+  // Le même deux fois: une table, deux côtés. Le premier arrivé prend le premier côté libre. Un
+  // meuble peut servir à plusieurs dossiers; si deux sont ouverts en même temps, il offre d'abord
+  // celui dont le fichier vient en premier, puis l'autre dès que le premier n'a plus de place.
   "desks": [
     { "object": "exemple-table", "name": "côté fenêtre" },
     { "object": "exemple-table", "name": "côté porte" },
@@ -28,22 +30,27 @@
     { "piece": "exemple-piece", "desk": 0, "arrives": 0 },
     { "piece": "exemple-piece-2", "desk": 1, "arrives": 0 },
   ],
-  // Un à six rapprochements, dans l'ordre où l'on aide. "a" et "b": un ou plusieurs champs admis
-  // de chaque côté (le premier sert aux indices). "relation": "agree" (même valeur), "contradict"
+  // Un à six rapprochements, dans l'ordre où l'on aide; chacun son "id". "ways": les paires admises,
+  // toutes celles qui prouvent la même chose; la première sert aux indices et arrive en premier. "relation": "agree" (même valeur), "contradict"
   // (valeurs différentes), "lack" (un champ contre un papier entier: "field": null).
   "links": [
     {
       "id": "meme-cle",
-      "a": [{ "piece": "exemple-piece", "field": "cle" }],
-      "b": [{ "piece": "exemple-piece-2", "field": "cle" }],
+      "ways": [
+        {
+          "a": { "piece": "exemple-piece", "field": "cle" },
+          "b": { "piece": "exemple-piece-2", "field": "cle" },
+        },
+      ],
       "relation": "agree",
       "hint": "Une clé a un numéro. Le même numéro revient ailleurs.",
       "thread": "Clé n° 17",
       "fact": "La clé sortie du magasin est celle que l'on a rendue.",
     },
   ],
-  // Paires sans lien qui méritent leur propre marginale (20 au plus):
-  // { "a": { "piece": "...", "field": "..." }, "b": { "piece": "...", "field": null }, "text": "..." }
+  // Paires justes mais pas attendues, chacune sa marginale qui reconnaît la trouvaille (48 au plus).
+  // De chaque côté, un ou plusieurs champs; la première qui convient l'emporte:
+  // { "a": [{ "piece": "...", "field": "..." }], "b": [{ "piece": "...", "field": null }], "text": "..." }
   "asides": [],
   // Marginales d'un essai pour rien, tirées au sort: rien à voir, mauvais mot, il fallait le papier
   // entier, exact mais inutile, déjà trouvé.

@@ -615,6 +615,8 @@ export function createNotebook(
     open(now, target) {
       const wanted = TABS.findIndex(([id]) => id === target);
       if (wanted >= 0) tab = wanted;
+      // L'onglet laissé ouvert n'existe peut-être plus (autre partie, aucun dossier): retour au Sac.
+      if (last !== null && hiddenTab(tab, last.world)) tab = 0;
       entering = true;
       mode = { kind: 'notebook' };
       side = 'mine';

@@ -9,7 +9,7 @@ import { IdSchema, IntSchema, PlayerIndexSchema } from '../../donnees/schemas/co
 export const MISSES = ['unrelated', 'relation', 'whole', 'idle', 'known', 'aside'] as const;
 export type ArchiveMiss = (typeof MISSES)[number];
 
-const Line = v.pipe(IntSchema, v.minValue(0), v.maxValue(20));
+const Line = v.pipe(IntSchema, v.minValue(0), v.maxValue(47));
 
 export const ARCHIVE_EVENTS = [
   v.strictObject({ type: v.literal('archive_seated'), case: IdSchema, player: PlayerIndexSchema }),
@@ -22,6 +22,8 @@ export const ARCHIVE_EVENTS = [
     type: v.literal('archive_linked'),
     case: IdSchema,
     link: IdSchema,
+    /** La paire qui l'a établi: rang dans `ways`. */
+    way: v.pipe(IntSchema, v.minValue(0), v.maxValue(9)),
     helped: v.boolean(),
   }),
   /** Essai pour rien: `line`, l'indice de la marginale dans sa liste. */
@@ -36,6 +38,8 @@ export const ARCHIVE_EVENTS = [
     case: IdSchema,
     level: v.pipe(IntSchema, v.minValue(1), v.maxValue(3)),
   }),
+  /** Ce joueur veut laisser faire l'archiviste: l'autre doit être d'accord. */
+  v.strictObject({ type: v.literal('archive_rescue'), case: IdSchema, player: PlayerIndexSchema }),
   /** Dossier conclu: chacun lit la conclusion. */
   v.strictObject({ type: v.literal('archive_closed'), case: IdSchema }),
 ] as const;

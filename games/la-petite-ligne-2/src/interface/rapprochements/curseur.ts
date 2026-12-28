@@ -20,17 +20,18 @@ export const sideIds = (view: ArchiveView): string[] => [
 ];
 
 /** Lignes d'un papier ouvert: ses champs dans l'ordre du texte, puis « envoyer » s'il peut partir. */
-export function paperRows(view: ArchiveView, piece: string): string[] {
+export function paperRows(view: ArchiveView, piece: string, zoomed = false): string[] {
   const def = view.open.find((p) => p.def.id === piece)?.def;
   if (def === undefined) return [];
   const order = def.lines.flatMap((l) => [...l.matchAll(/\{([^}]*)\}/g)].map((m) => m[1] ?? ''));
-  return def.onSite ? order : [...order, SEND];
+  // La loupe ne montre que le papier: rien à envoyer de là.
+  return def.onSite || zoomed ? order : [...order, SEND];
 }
 
 /** Ramène le curseur sur quelque chose qui existe (un papier parti, une chemise vidée). */
-export function settleCursor(view: ArchiveView, cursor: Cursor): Cursor {
+export function settleCursor(view: ArchiveView, cursor: Cursor, zoomed = false): Cursor {
   if (cursor.zone === 'paper') {
-    const rows = paperRows(view, cursor.piece);
+    const rows = paperRows(view, cursor.piece, zoomed);
     if (rows.includes(cursor.row)) return cursor;
     const first = view.open[0]?.def.id;
     const piece = rows.length > 0 ? cursor.piece : first;
@@ -45,11 +46,11 @@ export function settleCursor(view: ArchiveView, cursor: Cursor): Cursor {
 }
 
 /** Q et D changent de colonne (chemise, papier de gauche, papier de droite), Z et S de ligne. */
-export function moveCursor(view: ArchiveView, cursor: Cursor, move: Move): Cursor {
+export function moveCursor(view: ArchiveView, cursor: Cursor, move: Move, zoomed = false): Cursor {
   if (move === 'up' || move === 'down') {
     const step = move === 'up' ? -1 : 1;
     if (cursor.zone === 'side') return settleCursor(view, { zone: 'side', row: cursor.row + step });
-    const rows = paperRows(view, cursor.piece);
+    const rows = paperRows(view, cursor.piece, zoomed);
     const at = Math.max(0, Math.min(rows.length - 1, rows.indexOf(cursor.row) + step));
     return { ...cursor, row: rows[at] ?? cursor.row };
   }
@@ -69,5 +70,6 @@ export function lessonStep(view: ArchiveView): LessonStep {
   if (view.ready) return 'ready';
   if (view.pick !== null) return 'picked';
   if (view.open.length === 0) return 'open';
-  return view.partner.player === null ? 'alone' : 'read';
+  if (view.partner.player !== null) return 'read';
+  return view.sameTable ? 'alone' : 'aloneAway';
 }

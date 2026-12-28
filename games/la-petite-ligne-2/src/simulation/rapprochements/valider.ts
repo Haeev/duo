@@ -1,7 +1,9 @@
 /**
  * Contrôles croisés des dossiers d'archives, appelés par `donnees/valider.ts`: une fiche fausse
  * arrête le chargement avec son nom. Surtout, aucun dossier ne peut se bloquer: à tout moment, il
- * reste un rapprochement faisable, et ses deux papiers peuvent être à deux pupitres différents.
+ * reste un rapprochement faisable, et ses deux papiers peuvent être à deux pupitres différents. Ses
+ * conditions (`when`) se contrôlent avec celles des quêtes (`quetes/valider.ts`): un fait que rien
+ * n'écrit fermerait le dossier à jamais.
  */
 import type { Content } from '../../donnees/charger';
 import type {
@@ -11,11 +13,10 @@ import type {
   ArchivePieceDef,
   ArchiveRef,
 } from '../../donnees/schemas/rapprochements';
-import type { Condition, Effect } from '../../donnees/schemas/regles';
+import type { Effect } from '../../donnees/schemas/regles';
 import { interiorAt } from '../lieux/portes';
 
 export interface ArchiveCheckers {
-  condition(content: Content, c: Condition, at: string, problems: string[]): void;
   effect(content: Content, e: Effect, at: string, problems: string[]): void;
 }
 
@@ -42,40 +43,48 @@ function linkProblems(archives: ArchiveContent, def: ArchiveCaseDef, at: string)
     else if (ref.field !== null && fieldOf(ref) === undefined)
       problems.push(`${where}: champ « ${ref.field} » inconnu dans « ${ref.piece} »`);
   };
+  const ids = def.links.map((l) => l.id);
+  for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i)))
+    problems.push(`${at}: rapprochement « ${id} » en double`);
   for (const link of def.links) {
     const where = `${at}, rapprochement « ${link.id} »`;
-    for (const ref of [...link.a, ...link.b]) check(ref, where);
-    for (const a of link.a)
-      for (const b of link.b) {
-        const [f, g] = [fieldOf(a), fieldOf(b)];
-        if (a.piece === b.piece) problems.push(`${where}: relie « ${a.piece} » à elle-même`);
-        const [pa, pb] = [entry.get(a.piece), entry.get(b.piece)];
-        const stuck =
-          archives.pieces[a.piece]?.onSite === true &&
-          archives.pieces[b.piece]?.onSite === true &&
-          pa?.desk === pb?.desk;
-        if (stuck) problems.push(`${where}: deux papiers « sur place » au même pupitre`);
-        if (link.relation === 'lack') {
-          if ((a.field === null) === (b.field === null))
-            problems.push(`${where}: « manque » oppose un champ à un papier entier`);
-        } else if (f === undefined || g === undefined)
-          problems.push(`${where}: « ${link.relation} » relie deux champs`);
-        else if ((link.relation === 'agree') !== (f.value === g.value))
-          problems.push(`${where}: les valeurs ne disent pas « ${link.relation} »`);
-      }
+    for (const { a, b } of link.ways) {
+      check(a, where);
+      check(b, where);
+      const [f, g] = [fieldOf(a), fieldOf(b)];
+      if (a.piece === b.piece) problems.push(`${where}: relie « ${a.piece} » à elle-même`);
+      const stuck =
+        archives.pieces[a.piece]?.onSite === true &&
+        archives.pieces[b.piece]?.onSite === true &&
+        entry.get(a.piece)?.desk === entry.get(b.piece)?.desk;
+      if (stuck) problems.push(`${where}: deux papiers « sur place » au même pupitre`);
+      if (link.relation === 'lack') {
+        if ((a.field === null) === (b.field === null))
+          problems.push(`${where}: « manque » oppose un champ à un papier entier`);
+      } else if (f === undefined || g === undefined)
+        problems.push(`${where}: « ${link.relation} » relie deux champs`);
+      else if ((link.relation === 'agree') !== (f.value === g.value))
+        problems.push(`${where}: les valeurs ne disent pas « ${link.relation} »`);
+    }
   }
-  for (const s of def.asides) for (const ref of [s.a, s.b]) check(ref, `${at}, asides`);
-  // À `k` rapprochements établis, plus de `k` doivent être faisables: il en reste donc un.
+  for (const s of def.asides) for (const ref of [...s.a, ...s.b]) check(ref, `${at}, asides`);
+  // À `k` rapprochements établis, plus de `k` doivent être faisables: il en reste donc un. Et sa
+  // première paire doit être là: c'est elle que montrent les indices.
   for (let k = 0; k < def.links.length; k++) {
-    const here = (side: readonly ArchiveRef[]): boolean =>
-      side.some((r) => (entry.get(r.piece)?.arrives ?? Infinity) <= k);
-    if (def.links.filter((l) => here(l.a) && here(l.b)).length <= k)
+    const here = (ref: ArchiveRef): boolean => (entry.get(ref.piece)?.arrives ?? Infinity) <= k;
+    const ready = def.links.filter((l) => l.ways.some((w) => here(w.a) && here(w.b)));
+    if (ready.length <= k)
       problems.push(`${at}: impasse possible après ${String(k)} rapprochement(s)`);
+    for (const { id, ways } of ready)
+      if (ways[0] !== undefined && !(here(ways[0].a) && here(ways[0].b)))
+        problems.push(`${at}, rapprochement « ${id} »: la première façon arrive après une autre`);
   }
   for (const { piece } of def.pieces) {
     if (archives.pieces[piece]?.misleading !== true) continue;
     const unmasked = def.links.some(
-      (l) => l.relation === 'contradict' && [...l.a, ...l.b].some((r) => r.piece === piece),
+      (l) =>
+        l.relation === 'contradict' &&
+        l.ways.some((w) => w.a.piece === piece || w.b.piece === piece),
     );
     if (!unmasked) problems.push(`${at}: rien ne démasque le papier trompeur « ${piece} »`);
   }
@@ -84,6 +93,7 @@ function linkProblems(archives: ArchiveContent, def: ArchiveCaseDef, at: string)
 
 export function validateArchives(content: Content, checks: ArchiveCheckers): string[] {
   const problems: string[] = [];
+  const owner = new Map<string, string>();
   for (const [placeId, archives] of Object.entries(content.book.archives)) {
     const place = content.places[placeId];
     if (place === undefined) continue;
@@ -92,10 +102,15 @@ export function validateArchives(content: Content, checks: ArchiveCheckers): str
       problems.push(...pieceProblems(piece, `${base}/${piece.id}.json`));
     for (const def of Object.values(archives.cases)) {
       const at = `${base}/${def.id}.json`;
+      const first = owner.get(def.id);
+      if (first !== undefined) problems.push(`${at}: identifiant de dossier déjà pris à ${first}`);
+      owner.set(def.id, placeId);
       if (!place.villagers.some((v) => v.id === def.keeper))
         problems.push(`${at}: habitant inconnu « ${def.keeper} »`);
       const rooms = def.desks.map(({ object }) => {
         const found = place.map.objects.find((o) => o.id === object);
+        if (found?.when !== undefined)
+          problems.push(`${at}: le pupitre « ${object} » est un meuble conditionné`);
         if (found === undefined) problems.push(`${at}: meuble « ${object} » absent de la carte`);
         return found === undefined ? null : interiorAt(place, found.x, found.y);
       });
@@ -111,7 +126,6 @@ export function validateArchives(content: Content, checks: ArchiveCheckers): str
         if (!def.pieces.some((p) => p.desk === desk && p.arrives === 0))
           problems.push(`${at}: le pupitre ${String(desk)} n'a aucun papier à l'ouverture`);
       problems.push(...linkProblems(archives, def, at));
-      for (const c of def.when) checks.condition(content, c, at, problems);
       for (const e of def.effects) checks.effect(content, e, at, problems);
     }
   }

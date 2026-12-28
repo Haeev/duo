@@ -479,9 +479,9 @@ function fillEverything(sim: Sim): void {
         { id: 'liste-essai', desk: 1, at: 'open', until: 4000 },
         { id: 'carnet-essai', desk: 1, at: 'tube', until: 5400 },
       ],
-      links: ['premier-essai'],
+      links: [{ id: 'premier-essai', way: 1 }],
       naming: 1,
-      hint: { level: 2, since: 4900 },
+      hint: { level: 3, since: 4900, rescue: 0 },
     },
   };
   place.vehicles = {

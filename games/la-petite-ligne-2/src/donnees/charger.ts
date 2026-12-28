@@ -55,7 +55,8 @@ import { SceneSchema, type SceneDef } from './schemas/scene';
 import { RailVehicleSchema, type RailVehicleDef } from './schemas/vehicule';
 import { RailRaceSchema, type RailRaceDef } from './schemas/course';
 import { CrowdSchema, type CrowdDef } from './schemas/foule';
-import { crowdProblems } from './valider-foule';
+import { crowdChecks } from './valider-foule';
+import { drain, type Steps } from './etapes';
 import { crowdSolids, type CrowdBox, type CrowdPropSize } from '../simulation/foule/carte';
 import {
   CafeGameSchema,
@@ -77,16 +78,16 @@ import { GestureDefSchema, type GestureDef } from './schemas/geste';
 import { GestureFeedbackSchema, type GestureFeedbackDef } from './schemas/retour-geste';
 import {
   loadTimeAndBook,
+  readPlaceTime,
   validateTimeAndBook,
   type BookContent,
   type TimeContent,
 } from './charger-temps';
-import { validateContent } from './valider';
+import { contentChecks } from './valider';
 import { validateGestures } from './valider-gestes';
 
 type ById<T> = Readonly<Record<string, T>>;
 
-/** Un lieu: un dossier autonome branché sur le socle commun. */
 /** Taille et solidité d'un meuble, pour la foule. */
 function propSize(props: ById<PropDef>): (type: string) => CrowdPropSize | undefined {
   return (type) => {
@@ -95,6 +96,7 @@ function propSize(props: ById<PropDef>): (type: string) => CrowdPropSize | undef
   };
 }
 
+/** Un lieu: un dossier autonome branché sur le socle commun. */
 export interface PlaceContent {
   readonly def: PlaceDef;
   /** La carte, intérieurs fusionnés (`withInteriors`): une seule grille pour tout le moteur. */
@@ -146,7 +148,11 @@ export interface OrderContent {
   readonly letters: ById<LetterDef>;
 }
 
-/** Tout le contenu du jeu, lu et contrôlé. Il ne change jamais pendant une partie. */
+/**
+ * Tout le contenu du jeu, lu et contrôlé. Rien de ce qui y est ne change pendant une partie; un lieu
+ * qui attendait dans ses lots s'y ajoute quand on y va (`placeSteps`, ADR 0029). `props`, `places`,
+ * `awaited`, `time` et `book` sont alors remplacés: les relire sur `Content`, sans en garder copie.
+ */
 export interface Content {
   readonly settings: Settings;
   readonly needs: NeedsFile;
@@ -175,6 +181,8 @@ export interface Content {
   readonly gestureFeedback: ById<GestureFeedbackDef>;
   readonly pieces: ById<PieceDef>;
   readonly places: ById<PlaceContent>;
+  /** Fiches des lieux dont le contenu attend dans leurs lots, chargés à l'arrivée (`lieux.ts`). */
+  readonly awaited: ById<PlaceDef>;
   /** Calendrier, climats et événements des lieux (`charger-temps.ts`). */
   readonly time: TimeContent;
   /** Collections, insectes, sujets de photo, zones de terrain (`charger-temps.ts`). */
@@ -235,8 +243,112 @@ function parseFolder<TSchema extends v.GenericSchema<unknown, { id: string }>>(
 
 const PLACE_FILE = /^lieux\/([^/]+)\/lieu\.json$/;
 
-/** Lit la table des fichiers (`DATA_FILES`) et lève `ContentError` avec tous les problèmes trouvés. */
-export function loadContent(files: Files): Content {
+/** Le contenu d'un lieu, `null` si sa fiche ou sa carte est fausse (problème noté). */
+function* readPlace(
+  files: Files,
+  folder: string,
+  props: ById<PropDef>,
+  problems: string[],
+): Steps<PlaceContent | null> {
+  const base = `lieux/${folder}`;
+  const def = parse(PlaceSchema, files, `${base}/lieu.json`, problems);
+  const map = parse(MapSchema, files, `${base}/carte.json`, problems);
+  yield;
+  const villagers = Object.values(
+    parseFolder(VillagerSchema, files, `${base}/habitants`, problems),
+  );
+  const dialogues = Object.values(
+    parseFolder(DialogueSchema, files, `${base}/dialogues`, problems),
+  );
+  const shops = parseFolder(ShopSchema, files, `${base}/commerces`, problems);
+  const quests = parseFolder(QuestLineSchema, files, `${base}/quetes`, problems);
+  yield;
+  const interiors = Object.values(
+    parseFolder(InteriorSchema, files, `${base}/interieurs`, problems),
+  );
+  const scenes = parseFolder(SceneSchema, files, `${base}/scenes`, problems);
+  const housings = parseFolder(HousingSchema, files, `${base}/logements`, problems);
+  const vehicles = parseFolder(RailVehicleSchema, files, `${base}/vehicules`, problems);
+  const races = parseFolder(RailRaceSchema, files, `${base}/courses`, problems);
+  const games = parseFolder(CafeGameSchema, files, `${base}/jeux`, problems);
+  const gameLines = parseFolder(CafeLinesSchema, files, `${base}/jeux/repliques`, problems);
+  const services = parseFolder(ServiceSchema, files, `${base}/services`, problems);
+  const clients = parseFolder(ClientTypeSchema, files, `${base}/clients`, problems);
+  yield;
+  const deskPath = `${base}/commande.json`;
+  const desk = deskPath in files ? parse(OrderDeskSchema, files, deskPath, problems) : null;
+  const tables = Object.values(parseFolder(OrderTableSchema, files, `${base}/commandes`, problems));
+  const letters = parseFolder(LetterSchema, files, `${base}/lettres`, problems);
+  const requestsPath = `${base}/demandes.json`;
+  const requestSettings =
+    requestsPath in files ? parse(RequestSettingsSchema, files, requestsPath, problems) : null;
+  const requestList = Object.values(
+    parseFolder(RequestSchema, files, `${base}/demandes`, problems),
+  );
+  if (requestSettings === null && requestList.length > 0 && !(requestsPath in files))
+    problems.push(`${base}: demandes sans règles de tirage (demandes.json)`);
+  if (requestSettings !== null)
+    for (const request of requestList)
+      dialogues.push(requestDialogue(folder, request, requestSettings));
+  if (desk === null && (tables.length > 0 || Object.keys(letters).length > 0))
+    problems.push(`${base}: tables de commande ou lettres sans guichet (commande.json)`);
+  const crowdPath = `${base}/foule.json`;
+  const crowd = crowdPath in files ? parse(CrowdSchema, files, crowdPath, problems) : null;
+  if (crowd !== null && map !== null && def === null)
+    problems.push(
+      ...(yield* crowdChecks(crowdPath, map, crowd, crowdSolids(map, propSize(props)))),
+    );
+  if (def === null || map === null) return null;
+  // Un point ou une porte d'intérieur qui porterait le nom d'un autre l'écraserait à la fusion.
+  const seen = new Set([...Object.keys(map.points), ...Object.keys(map.doors ?? {})]);
+  for (const room of interiors) {
+    for (const id of [...Object.keys(room.points), ...Object.keys(room.doors ?? {})]) {
+      if (seen.has(id))
+        problems.push(`${base}/interieurs/${room.id}.json: « ${id} » déjà pris dans ce lieu`);
+      seen.add(id);
+    }
+  }
+  if (def.id !== folder)
+    problems.push(
+      `${base}/lieu.json: l'identifiant « ${def.id} » doit être le nom du dossier « ${folder} »`,
+    );
+  const placeMap = withInheritedPresence(
+    withSillObjects(withInteriors(map, interiors), props, DOORS.prop, DOORS.width),
+  );
+  // Les meubles solides que la foule contourne, lus une fois (contrôle et passants).
+  const solids = crowd === null ? [] : crowdSolids(placeMap, propSize(props));
+  if (crowd !== null) problems.push(...(yield* crowdChecks(crowdPath, placeMap, crowd, solids)));
+  return {
+    def,
+    map: placeMap,
+    interiors,
+    villagers,
+    dialogues,
+    shops,
+    quests,
+    scenes,
+    housings,
+    vehicles,
+    races,
+    games,
+    gameLines,
+    services,
+    clients,
+    orders: desk === null ? null : { desk, tables, letters },
+    requests: requestSettings === null ? null : { settings: requestSettings, list: requestList },
+    crowd,
+    crowdSolids: solids,
+  };
+}
+
+const NO_LOTS: ReadonlySet<string> = new Set();
+
+/**
+ * Lit la table des fichiers (`DATA_FILES`) et lève `ContentError` avec tous les problèmes trouvés.
+ * `apart`: les lieux dont seule la fiche `lieu.json` est dans la table; leur contenu viendra de
+ * leurs lots (`placeSteps`).
+ */
+export function loadContent(files: Files, apart: ReadonlySet<string> = NO_LOTS): Content {
   const problems: string[] = [];
   const settings = parse(SettingsSchema, files, 'commun/reglages.json', problems);
   const needs = parse(NeedsFileSchema, files, 'commun/besoins.json', problems);
@@ -266,98 +378,20 @@ export function loadContent(files: Files): Content {
   );
 
   const places = Object.create(null) as Record<string, PlaceContent>;
+  const awaited = Object.create(null) as Record<string, PlaceDef>;
   for (const path of Object.keys(files).sort()) {
     const folder = PLACE_FILE.exec(path)?.[1];
     if (folder === undefined) continue;
-    const base = `lieux/${folder}`;
-    const def = parse(PlaceSchema, files, path, problems);
-    const map = parse(MapSchema, files, `${base}/carte.json`, problems);
-    const villagers = Object.values(
-      parseFolder(VillagerSchema, files, `${base}/habitants`, problems),
-    );
-    const dialogues = Object.values(
-      parseFolder(DialogueSchema, files, `${base}/dialogues`, problems),
-    );
-    const shops = parseFolder(ShopSchema, files, `${base}/commerces`, problems);
-    const quests = parseFolder(QuestLineSchema, files, `${base}/quetes`, problems);
-    const interiors = Object.values(
-      parseFolder(InteriorSchema, files, `${base}/interieurs`, problems),
-    );
-    const scenes = parseFolder(SceneSchema, files, `${base}/scenes`, problems);
-    const housings = parseFolder(HousingSchema, files, `${base}/logements`, problems);
-    const vehicles = parseFolder(RailVehicleSchema, files, `${base}/vehicules`, problems);
-    const races = parseFolder(RailRaceSchema, files, `${base}/courses`, problems);
-    const games = parseFolder(CafeGameSchema, files, `${base}/jeux`, problems);
-    const gameLines = parseFolder(CafeLinesSchema, files, `${base}/jeux/repliques`, problems);
-    const services = parseFolder(ServiceSchema, files, `${base}/services`, problems);
-    const clients = parseFolder(ClientTypeSchema, files, `${base}/clients`, problems);
-    const deskPath = `${base}/commande.json`;
-    const desk = deskPath in files ? parse(OrderDeskSchema, files, deskPath, problems) : null;
-    const tables = Object.values(
-      parseFolder(OrderTableSchema, files, `${base}/commandes`, problems),
-    );
-    const letters = parseFolder(LetterSchema, files, `${base}/lettres`, problems);
-    const requestsPath = `${base}/demandes.json`;
-    const requestSettings =
-      requestsPath in files ? parse(RequestSettingsSchema, files, requestsPath, problems) : null;
-    const requestList = Object.values(
-      parseFolder(RequestSchema, files, `${base}/demandes`, problems),
-    );
-    if (requestSettings === null && requestList.length > 0 && !(requestsPath in files))
-      problems.push(`${base}: demandes sans règles de tirage (demandes.json)`);
-    if (requestSettings !== null)
-      for (const request of requestList)
-        dialogues.push(requestDialogue(folder, request, requestSettings));
-    if (desk === null && (tables.length > 0 || Object.keys(letters).length > 0))
-      problems.push(`${base}: tables de commande ou lettres sans guichet (commande.json)`);
-    const crowdPath = `${base}/foule.json`;
-    const crowd = crowdPath in files ? parse(CrowdSchema, files, crowdPath, problems) : null;
-    if (crowd !== null && map !== null && def === null)
-      problems.push(...crowdProblems(crowdPath, map, crowd, crowdSolids(map, propSize(props))));
-    if (def === null || map === null) continue;
-    // Un point ou une porte d'intérieur qui porterait le nom d'un autre l'écraserait à la fusion.
-    const seen = new Set([...Object.keys(map.points), ...Object.keys(map.doors ?? {})]);
-    for (const room of interiors) {
-      for (const id of [...Object.keys(room.points), ...Object.keys(room.doors ?? {})]) {
-        if (seen.has(id))
-          problems.push(`${base}/interieurs/${room.id}.json: « ${id} » déjà pris dans ce lieu`);
-        seen.add(id);
-      }
+    if (apart.has(folder)) {
+      const def = parse(PlaceSchema, files, path, problems);
+      if (def !== null) awaited[folder] = def;
+      continue;
     }
-    if (def.id !== folder)
-      problems.push(
-        `${path}: l'identifiant « ${def.id} » doit être le nom du dossier « ${folder} »`,
-      );
-    const placeMap = withInheritedPresence(
-      withSillObjects(withInteriors(map, interiors), props, DOORS.prop, DOORS.width),
-    );
-    // Les meubles solides que la foule contourne, lus une fois (contrôle et passants).
-    const solids = crowd === null ? [] : crowdSolids(placeMap, propSize(props));
-    if (crowd !== null) problems.push(...crowdProblems(crowdPath, placeMap, crowd, solids));
-    places[def.id] = {
-      def,
-      map: placeMap,
-      interiors,
-      villagers,
-      dialogues,
-      shops,
-      quests,
-      scenes,
-      housings,
-      vehicles,
-      races,
-      games,
-      gameLines,
-      services,
-      clients,
-      orders: desk === null ? null : { desk, tables, letters },
-      requests: requestSettings === null ? null : { settings: requestSettings, list: requestList },
-      crowd,
-      crowdSolids: solids,
-    };
+    const place = drain(readPlace(files, folder, props, problems));
+    if (place !== null) places[place.def.id] = place;
   }
 
-  const timeAndBook = loadTimeAndBook(files, problems);
+  const timeAndBook = loadTimeAndBook(files, problems, apart);
   if (
     timeAndBook === null ||
     settings === null ||
@@ -392,13 +426,78 @@ export function loadContent(files: Files): Content {
     gestureFeedback,
     pieces,
     places,
+    awaited,
     ...timeAndBook,
   };
-  problems.push(
-    ...validateContent(content),
-    ...validateTimeAndBook(content),
-    ...validateGestures(content),
-  );
+  problems.push(...drain(allChecks(content)));
   if (problems.length > 0) throw new ContentError(problems);
   return content;
+}
+
+function* allChecks(content: Content): Steps<string[]> {
+  const problems = yield* contentChecks(content);
+  problems.push(...validateTimeAndBook(content));
+  yield;
+  problems.push(...validateGestures(content));
+  return problems;
+}
+
+/** Deux tables réunies, dans l'ordre des noms de fichiers: le même quel que soit l'ordre des voyages. */
+function joined<T>(a: ById<T>, b: ById<T>): ById<T> {
+  const out = Object.create(null) as Record<string, T>;
+  const byFile = Object.entries({ ...a, ...b }).sort(([x], [y]) => (`${x}.` < `${y}.` ? -1 : 1));
+  for (const [id, value] of byFile) out[id] = value;
+  return out;
+}
+
+/**
+ * Lit et contrôle le contenu d'un lieu qui attendait (`content.awaited`), depuis les fiches de son
+ * lot: son dossier et les meubles communs qui ne servent qu'à lui. Mêmes contrôles et même
+ * `ContentError` qu'au démarrage, le jeu entier compris. `content` n'est pas touché: la fonction
+ * rendue y pose le lieu d'un coup.
+ */
+export function* placeSteps(content: Content, id: string, lot: Files): Steps<() => void> {
+  const def = content.awaited[id];
+  if (def === undefined) throw new Error(`lieu qui n'attend pas: ${id}`);
+  const problems: string[] = [];
+  const props = joined(content.props, parseFolder(PropSchema, lot, 'commun/meubles', problems));
+  for (const path of Object.keys(lot))
+    if (!path.startsWith(`lieux/${id}/`) && !path.startsWith('commun/meubles/'))
+      problems.push(`${path}: hors du lot de « ${id} »`);
+  yield;
+  const files = { ...lot, [`lieux/${id}/lieu.json`]: def };
+  const place = yield* readPlace(files, id, props, problems);
+  const time = readPlaceTime(files, id, content.time.file.defaultClimate, problems);
+  yield;
+  if (place === null) throw new ContentError(problems);
+  const awaited = Object.fromEntries(
+    Object.entries(content.awaited).filter(([other]) => other !== id),
+  );
+  const next: Content = {
+    ...content,
+    props,
+    places: joined(content.places, { [id]: place }),
+    awaited,
+    time: {
+      ...content.time,
+      climates:
+        time.climate === null
+          ? content.time.climates
+          : joined(content.time.climates, { [id]: time.climate }),
+      events: joined(content.time.events, { [id]: time.events }),
+    },
+    book: {
+      ...content.book,
+      nature:
+        time.nature === null
+          ? content.book.nature
+          : joined(content.book.nature, { [id]: time.nature }),
+      archives: joined(content.book.archives, { [id]: time.archives }),
+    },
+  };
+  problems.push(...(yield* allChecks(next)));
+  if (problems.length > 0) throw new ContentError(problems);
+  return () => {
+    Object.assign(content, next);
+  };
 }

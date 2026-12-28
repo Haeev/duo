@@ -8,18 +8,18 @@
   "date": "Édition complète, 1987",
   "lines": [
     "Tout train de la Compagnie porte un numéro et un titre.",
-    "N° 1: {n1}, 7 h 10.",
-    "N° 4: {n4}, 5 h 21, sans voyageurs.",
-    "N° 9: {n9}, 6 h 55.",
-    "N° 12: {n12}, 22 h 05.",
-    "Fin de la liste. Un train absent de cette liste n'existe pas."
+    "N° 1: l'Express des Plages, {h1}.",
+    "N° 4: {n4}, {h4}, sans voyageurs.",
+    "N° 9: la Banlieue Ouest, {h9}.",
+    "N° 12: le Dernier Raisonnable, {h12}.",
+    "Fin de la liste. Relue deux fois. Personne ne s'est plaint."
   ],
   "fields": [
     {
-      "id": "n1",
-      "kind": "name",
-      "text": "l'Express des Plages",
-      "value": "express-des-plages",
+      "id": "h1",
+      "kind": "hour",
+      "text": "7 h 10",
+      "value": "07:10",
       "zoom": null
     },
     {
@@ -30,17 +30,24 @@
       "zoom": null
     },
     {
-      "id": "n9",
-      "kind": "name",
-      "text": "la Banlieue Ouest",
-      "value": "banlieue-ouest",
+      "id": "h4",
+      "kind": "hour",
+      "text": "5 h 21",
+      "value": "05:21",
       "zoom": null
     },
     {
-      "id": "n12",
-      "kind": "name",
-      "text": "le Dernier Raisonnable",
-      "value": "dernier-raisonnable",
+      "id": "h9",
+      "kind": "hour",
+      "text": "6 h 55",
+      "value": "06:55",
+      "zoom": null
+    },
+    {
+      "id": "h12",
+      "kind": "hour",
+      "text": "22 h 05",
+      "value": "22:05",
       "zoom": null
     }
   ],

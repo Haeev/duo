@@ -7,7 +7,7 @@
  * `data-lpl-style="encre"` sur la racine, comme `main.ts`. Sert aux captures.
  */
 import { loadContent } from '../../../donnees/charger';
-import { DATA_FILES } from '../../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../donnees/fichiers-outils';
 import type { PlayerIndex } from '../../../donnees/schemas/communs';
 import { obtainedKey, orderView } from '../../../simulation/commandes/lecture';
 import { calendarOf } from '../../../simulation/monde/calendrier';
@@ -21,7 +21,7 @@ import { loadPortraits } from '../../portrait';
 
 await loadPortraits();
 
-const files: Record<string, unknown> = { ...DATA_FILES };
+const files: Record<string, unknown> = { ...ALL_DATA_FILES };
 const settings = files['commun/reglages.json'] as { start: Record<string, unknown> };
 settings.start = { ...settings.start, place: 'aubrune', minute: 600 };
 const content = loadContent(files);

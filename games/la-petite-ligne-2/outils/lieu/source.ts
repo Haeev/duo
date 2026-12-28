@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import type * as v from 'valibot';
 import { EnsembleSchema, type Ensemble } from './ensembles.ts';
 import { mettreEnForme } from './format.ts';
+import { retoucher } from './retouche.ts';
 import {
   cheminInterieur,
   ErreurPlan,
@@ -102,20 +103,51 @@ export function textesDuPlan(plan: PlanSource): Map<string, string> {
   return textes;
 }
 
+/** Le texte de chaque fichier du plan tel qu'il se lit aujourd'hui; vide si `dossier` est neuf. */
+function textesLus(dossier: string): Map<string, string> {
+  if (!existsSync(path.join(dossier, FICHIERS.lieu.chemin))) return new Map();
+  return textesDuPlan(lirePlan(dossier));
+}
+
 /**
- * Écrit les fichiers du plan dont le texte a changé et rend leurs chemins (relatifs au dossier).
+ * Les fichiers du plan à réécrire, avec leur texte: ceux dont le contenu (une fois lu) change, et
+ * eux seuls. Un fichier qui a la mise en forme de la chaîne la garde; un autre est retouché sur
+ * place, pour que le diff ne montre que ce qui change.
+ */
+export function textesAEcrire(dossier: string, plan: PlanSource): Map<string, string> {
+  const anciens = textesLus(dossier);
+  const textes = new Map<string, string>();
+  for (const [chemin, neuf] of textesDuPlan(plan)) {
+    const ancien = anciens.get(chemin);
+    if (ancien === neuf) continue;
+    const file = path.join(dossier, chemin);
+    const disque = existsSync(file) ? readFileSync(file, 'utf8') : null;
+    if (disque === neuf) continue;
+    textes.set(
+      chemin,
+      disque === null || ancien === undefined || disque === ancien
+        ? neuf
+        : retoucher(disque, JSON.parse(ancien), JSON.parse(neuf)),
+    );
+  }
+  return textes;
+}
+
+/**
+ * Écrit les fichiers du plan dont le contenu a changé et rend leurs chemins (relatifs au dossier).
  * Un fichier intact n'est pas réécrit: sa date ne bouge pas, le diff ne montre que l'objet touché.
  */
-export function ecrirePlan(dossier: string, plan: PlanSource): string[] {
-  const ecrits: string[] = [];
-  for (const [chemin, texte] of textesDuPlan(plan)) {
+export function ecrirePlan(
+  dossier: string,
+  plan: PlanSource,
+  textes: ReadonlyMap<string, string> = textesAEcrire(dossier, plan),
+): string[] {
+  for (const [chemin, texte] of textes) {
     const file = path.join(dossier, chemin);
-    if (existsSync(file) && readFileSync(file, 'utf8') === texte) continue;
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, texte);
-    ecrits.push(chemin);
   }
-  return ecrits;
+  return [...textes.keys()];
 }
 
 /** Dossier du gabarit: un plan vide et valide (une zone, un quai), le départ de tout lieu neuf. */

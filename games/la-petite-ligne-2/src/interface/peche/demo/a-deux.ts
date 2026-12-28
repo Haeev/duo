@@ -7,7 +7,7 @@
  * `/src/interface/peche/demo/a-deux.html`.
  */
 import { loadContent } from '../../../donnees/charger';
-import { DATA_FILES } from '../../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../donnees/fichiers-outils';
 import type { PlayerIndex } from '../../../donnees/schemas/communs';
 import type { AuthoredIntent } from '../../../simulation/noyau/pas';
 import { createSim, step } from '../../../simulation/noyau/pas';
@@ -24,9 +24,9 @@ import { createInterface } from '../../index';
 if (new URLSearchParams(location.search).get('interface') !== 'ancien')
   document.documentElement.dataset.lplStyle = 'encre';
 
-const files: Record<string, unknown> = { ...DATA_FILES };
+const files: Record<string, unknown> = { ...ALL_DATA_FILES };
 // La partie commence à la gare d'essai, au bord de son étang.
-const settings = DATA_FILES['commun/reglages.json'] as { start: Record<string, unknown> };
+const settings = ALL_DATA_FILES['commun/reglages.json'] as { start: Record<string, unknown> };
 files['commun/reglages.json'] = { ...settings, start: { ...settings.start, place: 'essai-gare' } };
 files['commun/prises/vieille-carpe.json'] = {
   schema: 1,

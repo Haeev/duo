@@ -17,14 +17,16 @@ import type { ArchiveMiss } from './evenements';
 import {
   archivesAt,
   caseKey,
+  hintWait,
   judge,
   moveRefusal,
-  openCases,
+  nextRank,
   pendingLinks,
   seatOf,
+  threadMemo,
 } from './lecture';
 import { ARCHIVES } from './reglages';
-import { freeDesk, nearestPoint } from './visee';
+import { caseAtDesk, freeDesk, nearestPoint } from './visee';
 
 const ticks = (seconds: number): number => Math.round(seconds * SIM_HZ);
 const otherDesk = (desk: DeskIndex): DeskIndex => (desk === 0 ? 1 : 0);
@@ -56,15 +58,15 @@ function newState(def: ArchiveCaseDef, tick: number): ArchiveState {
       .map((p) => ({ id: p.piece, desk: p.desk, at: 'pile', until: tick })),
     links: [],
     naming: null,
-    hint: { level: 0, since: tick },
+    hint: { level: 0, since: tick, rescue: null },
   };
 }
 
 /** S'installer à ce meuble (touche d'action); le dossier s'ouvre au premier arrivé. */
 export function takeDesk(sim: SimContext, player: PlayerIndex, object: string): void {
   const place = sim.world.places[sim.world.common.place];
-  const def = openCases(sim).find((c) => c.desks.some((d) => d.object === object));
-  if (place === undefined || def === undefined) {
+  const def = caseAtDesk(sim, object);
+  if (place === undefined || def === null) {
     refuse(sim, player, 'gone');
     return;
   }
@@ -152,14 +154,15 @@ function establish(
   actor: PlayerIndex,
   { def, state }: Pick<Seated, 'def' | 'state'>,
   link: ArchiveLinkDef,
+  way: number,
   helped: boolean,
 ): void {
   const { tick } = sim.world;
-  state.links.push(link.id);
+  state.links.push({ id: link.id, way });
   clearPicks(state);
-  state.hint = { level: 0, since: tick };
+  state.hint = { level: 0, since: tick, rescue: null };
   for (const desk of state.desks) desk.since = tick;
-  sim.emit({ type: 'archive_linked', case: def.id, link: link.id, helped });
+  sim.emit({ type: 'archive_linked', case: def.id, link: link.id, way, helped });
   if (state.links.length < def.links.length) {
     for (const p of def.pieces)
       if (p.arrives <= state.links.length && !state.papers.some((x) => x.id === p.piece))
@@ -176,26 +179,42 @@ function establish(
     Reflect.deleteProperty(place.archives, def.id);
     if (Object.keys(place.archives).length === 0) delete place.archives;
   }
+  const memo = threadMemo(nextRank(sim), def, state.links);
+  remember(sim, `${caseKey(def.id)}.${ARCHIVES.memory.threads}`, memo, 'duo');
   remember(sim, caseKey(def.id), ARCHIVES.memory.done, 'duo');
   applyEffects(sim, actor, def.effects);
   sim.emit({ type: 'archive_closed', case: def.id });
 }
 
-function askHint(sim: SimContext, player: PlayerIndex, seat: Seated): void {
-  const { def, state } = seat;
+/** L'indice suivant; au-delà du dernier, l'archiviste s'en charge si les deux présents le veulent. */
+function askHint(
+  sim: SimContext,
+  player: PlayerIndex,
+  seat: Seated,
+  shown: { readonly links: number; readonly level: number },
+): void {
+  const { def, state, desk } = seat;
   const link = pendingLinks(def, state)[0];
-  if (link === undefined) return;
-  const { level, since } = state.hint;
-  if (level > 0 && sim.world.tick < since + ticks(ARCHIVES.hint.wait)) {
+  const { level, since, rescue } = state.hint;
+  // Demande périmée: l'écran montrait un autre rapprochement ou un autre niveau.
+  if (link === undefined || shown.links !== state.links.length || shown.level !== level) return;
+  if (level > 0 && sim.world.tick < since + ticks(hintWait(level))) {
     refuse(sim, player, 'archive-hint-later');
     return;
   }
-  if (level >= ARCHIVES.hint.levels) {
-    establish(sim, player, seat, link, true);
+  if (level < ARCHIVES.hint.levels) {
+    state.hint = { level: level + 1, since: sim.world.tick, rescue: null };
+    sim.emit({ type: 'archive_hinted', case: def.id, level: level + 1 });
     return;
   }
-  state.hint = { level: level + 1, since: sim.world.tick };
-  sim.emit({ type: 'archive_hinted', case: def.id, level: level + 1 });
+  const other = otherDesk(desk);
+  if (state.desks[other].player === null || rescue === other) {
+    establish(sim, player, seat, link, 0, true);
+    return;
+  }
+  if (rescue === desk) return;
+  state.hint.rescue = desk;
+  sim.emit({ type: 'archive_rescue', case: def.id, player });
 }
 
 /** Passe de l'autre côté de la même table (joueur seul). */
@@ -208,6 +227,7 @@ function changeSide(sim: SimContext, player: PlayerIndex, seat: Seated): void {
   }
   state.desks[seat.desk].player = null;
   Object.assign(state.desks[other], { player, since: sim.world.tick });
+  state.hint.rescue = null;
 }
 
 /** Le joueur s'éloigne, parle ou prend le train: sa place se libère, ses papiers restent. */
@@ -230,6 +250,7 @@ function stepSeats(sim: SimContext): void {
         at.distance <= ARCHIVES.leaveDistance;
       if (there) continue;
       state.desks[desk].player = null;
+      state.hint.rescue = null;
       sim.touch('place');
     }
   }
@@ -272,9 +293,16 @@ export const archiveSystem: GameSystem = {
         const theirs = state.desks[otherDesk(desk)].pick;
         if (state.naming !== desk || mine.pick === null || theirs === null) return;
         const { pieces } = archivesAt(sim.content, sim.world.common.place);
-        const verdict = judge(def, pieces, state.links, mine.pick, theirs, intent.relation);
+        const verdict = judge(
+          def,
+          pieces,
+          state.links.map((l) => l.id),
+          mine.pick,
+          theirs,
+          intent.relation,
+        );
         if ('link' in verdict) {
-          establish(sim, player, seat, verdict.link, false);
+          establish(sim, player, seat, verdict.link, verdict.way, false);
           return;
         }
         // Les choix restent posés. Bons papiers, mauvais mot: il n'y a que le mot à reprendre. Sinon
@@ -291,13 +319,14 @@ export const archiveSystem: GameSystem = {
         else unready(state, desk);
         return;
       case 'archive_hint':
-        askHint(sim, player, seat);
+        askHint(sim, player, seat, intent);
         return;
       case 'archive_side':
         changeSide(sim, player, seat);
         return;
       case 'archive_leave':
         mine.player = null;
+        state.hint.rescue = null;
     }
   },
 };

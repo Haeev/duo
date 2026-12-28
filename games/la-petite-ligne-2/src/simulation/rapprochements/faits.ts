@@ -1,4 +1,7 @@
-/** Fait écrit par un dossier conclu (`archives.<id>` = « fait »): lu par les quêtes et les dialogues. */
+/**
+ * Fait écrit par un dossier conclu (`archives.<id>` = « fait »): lu par les quêtes et les dialogues.
+ * `archives.<id>.ficelles` ne sert qu'au Tableau (`threadMemo`).
+ */
 import type { ArchiveContent } from '../../donnees/schemas/rapprochements';
 import type { FactValue } from '../../donnees/schemas/regles';
 import { caseKey } from './lecture';

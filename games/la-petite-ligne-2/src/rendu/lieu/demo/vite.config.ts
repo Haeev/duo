@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { placeLots } from '../../../../outils/lots-lieux.ts';
 
 /**
  * Page de démonstration des grands lieux: elle fabrique Aubrune depuis le plan dans la page, avec
@@ -13,6 +14,7 @@ const stub = fileURLToPath(new URL('./node-vide.ts', import.meta.url));
 export default defineConfig({
   root: fileURLToPath(new URL('../../../..', import.meta.url)),
   base: './',
+  plugins: [placeLots()],
   server: { port: 5174 },
   resolve: { alias: { 'node:fs': stub, 'node:url': stub } },
   define: { 'process.argv': '[]' },

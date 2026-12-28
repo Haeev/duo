@@ -20,7 +20,10 @@ export const ARCHIVE_TEXTS = {
   absent: 'n’en dit rien',
   boardTitle: 'Le Tableau',
   slot: 'Place libre',
-  slotHint: 'Prends un papier dans ta chemise',
+  slotHint: {
+    pile: 'Prends un papier dans ta chemise',
+    inbox: 'Un papier du courrier peut venir ici',
+  },
   onSite: 'Consultation sur place',
   send: 'Envoyer à {nom}',
   whole: 'Papier entier choisi',
@@ -28,10 +31,15 @@ export const ARCHIVE_TEXTS = {
     away: '{nom} n’est pas à son pupitre',
     reading: '{nom} lit',
     picked: '{nom} a choisi un détail',
-    ready: '{nom} attend ta réponse: Entrée',
+    /** Selon où j'en suis: rien de choisi, un détail choisi, le mot à nommer. */
+    ready: '{nom} attend ton détail',
+    confirm: '{nom} attend ta réponse: {touche}',
+    word: '{nom} attend ton mot',
+    theirWord: '{nom} choisit le mot',
   },
   mine: {
     ready: 'Ton choix est posé. {nom} doit valider le sien.',
+    stamped: 'Validé',
     naming: 'Ton détail et celui de {nom}…',
     theirs: '{nom} nomme la relation. Dites-la à voix haute.',
   },
@@ -41,6 +49,8 @@ export const ARCHIVE_TEXTS = {
     elsewhere: 'Le papier utile est chez {nom}.',
     both: 'Les deux papiers sont chez toi: envoies-en un.',
     glow: 'Le détail clignote sur le papier.',
+    asked: 'Tu proposes de laisser faire {nom}. {autre} doit accepter.',
+    offered: '{autre} veut laisser faire {nom}. {touche} pour accepter, ou continuez à chercher.',
     ask: 'indice',
     more: 'un autre indice',
     rescue: 'laisser faire {nom}',
@@ -49,6 +59,13 @@ export const ARCHIVE_TEXTS = {
   found: 'Rapprochement établi',
   helped: '{nom} l’a fait pour vous',
   closed: 'Dossier conclu',
+  /** L'horloge du jeu tourne pendant qu'on lit. */
+  meeting: {
+    soon: '{quoi} à {heure}: les papiers t’attendront ici.',
+    now: '{quoi}: c’est l’heure, jusqu’à {heure}. Les papiers t’attendront ici.',
+  },
+  deskFull: 'Ton pupitre est plein. Va sur un papier ({droite}) et pose-le ({retour}).',
+  signed: '{nom}, en marge',
   keys: {
     move: 'détail',
     paper: 'papier',
@@ -71,6 +88,7 @@ export const ARCHIVE_TEXTS = {
   lesson: {
     open: 'Sors ton papier de la chemise.',
     alone: 'Lis-le. {nom} peut prendre place de l’autre côté de la table.',
+    aloneAway: 'Lis-le. {nom} peut prendre place à l’autre pupitre.',
     read: 'Lis ton papier à voix haute. Un détail se retrouve-t-il chez {nom} ? Choisis-le.',
     picked: 'Dis à {nom} ce que tu as choisi. Même détail en face ? Alors valide.',
     ready: 'C’est posé. {nom} choisit son détail, puis valide à son tour.',

@@ -109,6 +109,12 @@
           "key": "hautefonte.acte1.prudence-paie",
           "value": "fait",
           "by": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "hautefonte.paie.versee",
+          "value": true,
+          "by": "duo"
         }
       ],
       "next": null

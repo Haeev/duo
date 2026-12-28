@@ -14,11 +14,13 @@ import {
   archivesAt,
   archiveView,
   boardPages,
+  nextMeeting,
   threadsOf,
   type ArchiveView,
 } from '../../simulation/rapprochements/lecture';
 import { ARCHIVES } from '../../simulation/rapprochements/reglages';
 import type { GameAction } from '../../actions';
+import { formatHour } from '../annonce';
 import { el, show } from '../dom';
 import { fill, refusalText } from '../textes';
 import { createKeyReader, MENU_ESCAPE, type KeysOf } from '../touches';
@@ -31,6 +33,7 @@ import {
   type Cursor,
   type Move,
 } from './curseur';
+import { createReadingMemory } from './lecture-en-cours';
 import { escapeHtml, paperHtml } from './papier';
 import { boardPageHtml, threadHtml } from './tableau';
 import { ARCHIVE_TEXTS as T } from './textes';
@@ -63,8 +66,6 @@ const SIDE_KEY = 'KeyX';
 /** Durée d'une marginale (s), et garde avant qu'une carte se ferme (s): un appui de trop n'y touche pas. */
 const NOTE_S = 6;
 const CARD_GUARD_S = 0.5;
-/** Chez l'invité, l'état d'un dossier conclu arrive avant ses événements: on l'attend encore (s). */
-const LATE_S = 3;
 interface Card {
   readonly html: string;
   age: number;
@@ -91,6 +92,7 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
   const slots = [part('place'), part('place')] as const;
   const strings = part('fils');
   const slip = part('billet');
+  const meeting = part('rendez-vous');
   const naming = part('mot');
   const foot = part('pied');
   const loupe = part('loupe');
@@ -104,10 +106,10 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
   let note: { readonly html: string; left: number } | null = null;
   let cards: Card[] = [];
   let view: ArchiveView | null = null;
-  /** Le dernier dossier lu ici, et depuis combien de temps il n'est plus sous les yeux (s). */
-  let last: { readonly id: string; age: number } | null = null;
+  const reading = createReadingMemory();
   /** Papiers sur le pupitre à l'image d'avant: un papier qui vient d'y être mis prend le curseur. */
   let shown: readonly string[] = [];
+  let wasNaming = false;
 
   const cue = (name: string): void => options.onCue?.(name);
   const kbd = (code: string): string =>
@@ -131,14 +133,18 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
 
   // ---------- Dessin
 
-  function headHtml(v: ArchiveView): string {
+  function headHtml(v: ArchiveView, minutes: number): string {
     const nom = otherName();
     const { partner } = v;
     const state =
       partner.player === null && !partner.ready
         ? 'away'
         : partner.ready
-          ? 'ready'
+          ? v.naming === 'mine'
+            ? 'word'
+            : v.pick === null
+              ? 'ready'
+              : 'confirm'
           : partner.picked
             ? 'picked'
             : 'reading';
@@ -148,7 +154,8 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
     ).join('');
     return `<div class="titre"><small>${escapeHtml(v.def.title)} · ${escapeHtml(v.deskNames[v.desk])}</small><h2>${escapeHtml(v.def.question)}</h2></div>
       <div class="perles" aria-label="${say(T.progress, { n: v.threads.length, max: v.total })}">${pearls}</div>
-      <div class="voyant ${state}"><i></i><span>${say(T.partner[state], { nom })}</span></div>`;
+      <div class="voyant ${partner.ready ? 'ready' : state}"><i></i><span>${say(T.partner[state], { nom, touche: pad.label('confirm') })}</span></div>
+      <div class="heure">${escapeHtml(formatHour(Math.floor(minutes)))}</div>`;
   }
 
   function sideHtml(v: ArchiveView): string {
@@ -177,15 +184,31 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
 
   function slotHtml(v: ArchiveView, index: number): string {
     const paper = v.open[index];
+    const hint =
+      v.pile.length > 0
+        ? T.slotHint.pile
+        : v.inbox.some((p) => p.seconds === 0)
+          ? T.slotHint.inbox
+          : null;
     if (paper === undefined)
-      return `<div class="libre"><b>${say(T.slot)}</b><span>${say(T.slotHint)}</span></div>`;
+      return `<div class="libre"><b>${say(T.slot)}</b>${hint === null ? '' : `<span>${say(hint)}</span>`}</div>`;
     const here = cursor.zone === 'paper' && cursor.piece === paper.def.id;
     const row = here && cursor.zone === 'paper' ? cursor.row : null;
     const whole = v.pick?.piece === paper.def.id && v.pick.field === null;
     const send_ = paper.def.onSite
       ? `<span class="sur-place">${say(T.onSite)}</span>`
       : `<button type="button" tabindex="-1" class="envoyer${row === SEND ? ' vise' : ''}" data-envoyer="${paper.def.id}">${say(T.send, { nom: otherName() })}</button>`;
-    return `<div class="feuille${here ? ' active' : ''}">${paperHtml(paper, { focus: row, pick: v.pick })}<div class="bas">${send_}${whole ? `<b>${say(T.whole)}</b>` : ''}</div></div>`;
+    return `<div class="feuille${here ? ' active' : ''}">${paperHtml(paper, { focus: row, pick: v.pick, stamped: v.ready ? T.mine.stamped : null })}<div class="bas">${send_}${whole ? `<b>${say(T.whole)}${v.ready ? ` · ${say(T.mine.stamped)}` : ''}</b>` : ''}</div></div>`;
+  }
+
+  function meetingHtml(world: ReadonlyWorld): string {
+    const next = nextMeeting({ content, world });
+    if (next === null) return '';
+    const now = next.inMinutes === 0;
+    return say(now ? T.meeting.now : T.meeting.soon, {
+      quoi: next.name,
+      heure: formatHour(now ? next.lastStart : next.from),
+    });
   }
 
   function stringsHtml(v: ArchiveView): string {
@@ -197,6 +220,11 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
 
   function hintHtml(v: ArchiveView): string {
     const { hint } = v;
+    const keeper = keeperName(v.def.keeper);
+    const accord =
+      hint.asked === null
+        ? ''
+        : `<p class="accord">${say(T.hint[hint.asked === 'mine' ? 'asked' : 'offered'], { nom: keeper, autre: otherName(), touche: keyLabel(HINT_KEY) })}</p>`;
     if (hint.text === null) return '';
     const nom = otherName();
     const where =
@@ -206,7 +234,7 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
           ? `<p>${say(T.hint.elsewhere, { nom })}</p>`
           : `<p>${say(T.hint.look)} <b>${hint.titles.map(escapeHtml).join(', ')}</b>${hint.titles.length > 1 ? `. ${say(T.hint.both)}` : ''}</p>`;
     const glow = hint.level >= 3 && hint.titles.length > 0 ? `<p>${say(T.hint.glow)}</p>` : '';
-    return `<div class="indice"><h4>${say(T.hint.title)}</h4><p>${escapeHtml(hint.text)}</p>${where}${glow}</div>`;
+    return `<div class="indice"><h4>${say(T.hint.title)}</h4><p>${escapeHtml(hint.text)}</p>${where}${glow}${accord}</div>`;
   }
 
   /** Le billet sous les papiers: une marginale, sinon la leçon, sinon l'indice demandé. */
@@ -215,9 +243,12 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
     const nom = otherName();
     const hint = hintHtml(v);
     if (v.naming === 'theirs') return `<p class="attente">${say(T.mine.theirs, { nom })}</p>`;
-    if (hint !== '') return hint;
-    if (v.def.lesson) return `<p class="lecon">${say(T.lesson[lessonStep(v)], { nom })}</p>`;
-    return v.ready ? `<p class="attente">${say(T.mine.ready, { nom })}</p>` : '';
+    const lesson = v.def.lesson
+      ? `<p class="lecon">${say(T.lesson[lessonStep(v)], { nom })}</p>`
+      : '';
+    // Un choix validé se dit toujours, même quand un indice est à l'écran.
+    const waiting = v.ready ? `<p class="attente">${say(T.mine.ready, { nom })}</p>` : '';
+    return hint === '' ? lesson || waiting : waiting + hint;
   }
 
   const RELATION_KEYS: Readonly<Record<Relation, GameAction>> = {
@@ -243,6 +274,9 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
     };
     if (v.naming === 'mine') {
       add(key('back'), k.cancel);
+      add(key('notebook'), k.board);
+      add(kbd(MENU_ESCAPE), k.leave);
+      return out.join('');
     } else {
       add(key('up') + key('down'), k.move);
       add(key('left') + key('right'), k.paper);
@@ -277,10 +311,11 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
     const { piece, row } = cursor;
     const paper = v.open.find((p) => p.def.id === piece);
     if (paper === undefined) return '';
+    const picked = v.pick?.piece === piece && v.pick.field === row;
     const detail = paper.def.fields.find((f) => f.id === row)?.zoom ?? null;
-    return `${paperHtml(paper, { focus: row, pick: v.pick })}
+    return `${paperHtml(paper, { focus: row, pick: v.pick, stamped: v.ready ? T.mine.stamped : null })}
       ${detail === null ? '' : `<p class="detail">${escapeHtml(detail)}</p>`}
-      <p class="touches">${key('up')}${key('down')} ${say(T.keys.move)} ${key('act')} ${say(T.keys.pick)} ${key('camera-right')} ${say(T.keys.close)}</p>`;
+      <p class="touches"><span>${key('up')}${key('down')} ${say(T.keys.move)}</span><span>${key('act')} ${say(picked ? T.keys.unpick : T.keys.pick)}</span><span>${key('confirm')} ${say(T.keys.confirm)}</span><span>${key('camera-right')} ${say(T.keys.close)}</span></p>`;
   }
 
   function boardHtml(world: ReadonlyWorld): string {
@@ -296,7 +331,7 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
     const parts = [head, side, ...slots, strings, slip, naming, foot];
     for (const node of parts) show(node, v !== null);
     if (v !== null) {
-      setHtml(head, headHtml(v));
+      setHtml(head, headHtml(v, world.minutes));
       setHtml(side, sideHtml(v));
       slots.forEach((slot, i) => {
         setHtml(slot, slotHtml(v, i));
@@ -305,6 +340,9 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
       const billet = slipHtml(v);
       setHtml(slip, billet);
       show(slip, billet !== '' && v.naming !== 'mine');
+      const rendezvous = meetingHtml(world);
+      setHtml(meeting, rendezvous);
+      show(meeting, rendezvous !== '');
       setHtml(naming, namingHtml(v));
       show(naming, v.naming === 'mine');
       setHtml(foot, footHtml(v));
@@ -322,7 +360,11 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
   // ---------- Gestes
 
   function take(v: ArchiveView, piece: string): void {
-    if (v.open.length >= ARCHIVES.capacity) tell(`<p>${say(refusalText('archive-desk-full'))}</p>`);
+    if (v.open.length >= ARCHIVES.capacity) {
+      tell(`<p>${say(T.deskFull, { droite: pad.label('right'), retour: pad.label('back') })}</p>`);
+      cue('refus');
+      return;
+    }
     send({ type: 'archive_move', piece, to: 'open' });
     cue('poser');
   }
@@ -348,8 +390,9 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
     if (zoomed || boardOpen) {
       zoomed = false;
       boardOpen = false;
-    } else if (v.naming === 'mine') send({ type: 'archive_cancel' });
-    else if (escape || (cursor.zone === 'side' && !v.ready)) send({ type: 'archive_leave' });
+    } else if (escape) send({ type: 'archive_leave' });
+    else if (v.naming === 'mine') send({ type: 'archive_cancel' });
+    else if (cursor.zone === 'side' && !v.ready) send({ type: 'archive_leave' });
     else if (v.ready) send({ type: 'archive_cancel' });
     else if (cursor.zone === 'paper') {
       send({ type: 'archive_move', piece: cursor.piece, to: 'pile' });
@@ -395,14 +438,19 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
           : { left: 'agree', down: 'contradict', right: 'lack', up: null }[move];
       if (raw.repeat || word === undefined || word === null) return;
       name(word as Relation);
-    } else if (code === HINT_KEY) send({ type: 'archive_hint' });
-    else if (move !== null) cursor = moveCursor(v, cursor, move);
+    } else if (code === HINT_KEY)
+      send({ type: 'archive_hint', links: v.threads.length, level: v.hint.level });
+    else if (move !== null) cursor = moveCursor(v, cursor, move, zoomed);
     else if (pad.is('act', code)) act(v);
-    else if (pad.is('confirm', code)) send({ type: 'archive_confirm' });
-    else if (pad.is('slot-next', code)) {
+    else if (pad.is('confirm', code)) {
+      zoomed = false;
+      send({ type: 'archive_confirm' });
+    } else if (pad.is('slot-next', code)) {
       if (cursor.zone === 'paper') pick(cursor.piece, null);
-    } else if (pad.is('camera-right', code)) zoomed = !zoomed && cursor.zone === 'paper';
-    else if (code === SIDE_KEY && v.sameTable) send({ type: 'archive_side' });
+    } else if (pad.is('camera-right', code)) {
+      zoomed = !zoomed && cursor.zone === 'paper';
+      cursor = settleCursor(v, cursor, zoomed);
+    } else if (code === SIDE_KEY && v.sameTable) send({ type: 'archive_side' });
     const world = options.world();
     if (world !== null) draw(world);
   }
@@ -454,10 +502,10 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
     if (def === undefined) return;
     const keeper = keeperName(def.keeper);
     // Seul qui a le dossier sous les yeux en lit les cartes; l'autre les retrouvera au Tableau.
-    const reading = view?.def.id === def.id || (last?.id === def.id && last.age < LATE_S);
+    const mine = view?.def.id === def.id || reading.reads(def.id);
     if (event.type === 'archive_linked') {
-      const thread = threadsOf(archives, def, [event.link])[0];
-      if (!reading || thread === undefined) return;
+      const thread = threadsOf(archives, def, [{ id: event.link, way: event.way }])[0];
+      if (!mine || thread === undefined) return;
       note = null;
       zoomed = false;
       boardOpen = false;
@@ -468,23 +516,23 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
       });
       cue('carnet-ouvre');
     } else if (event.type === 'archive_closed') {
-      if (!reading) return;
+      if (!mine) return;
       const lines = def.conclusion.map((c) => `<p>${escapeHtml(c)}</p>`).join('');
       cards.push({
         age: 0,
         html: `<div class="conclu"><h2>${escapeHtml(def.question)}</h2><ol>${def.links.map((l) => `<li>${escapeHtml(l.thread)}</li>`).join('')}</ol>${lines}<span class="lpl-papier__tampon red">${say(T.closed)}</span><p class="touches">${key('act')} ${say(T.keys.next)}</p></div>`,
       });
-    } else if (event.type === 'archive_missed' && reading) {
+    } else if (event.type === 'archive_missed' && mine) {
       const text =
         event.why === 'aside' ? def.asides[event.line]?.text : def.margins[event.why][event.line];
       if (text === undefined) return;
       tell(
-        `<p class="marginale">${escapeHtml(text)}</p><small>${escapeHtml(keeper)}, en marge</small>`,
+        `<p class="marginale">${escapeHtml(text)}</p><small>${say(T.signed, { nom: keeper })}</small>`,
       );
       cue('poser');
-    } else if (event.type === 'archive_ready' && event.player !== me && reading) cue('choix');
-    else if (event.type === 'archive_sent' && event.player !== me && reading) cue('poser');
-    else if (event.type === 'archive_hinted' && reading) {
+    } else if (event.type === 'archive_ready' && event.player !== me && mine) cue('choix');
+    else if (event.type === 'archive_sent' && event.player !== me && mine) cue('poser');
+    else if (event.type === 'archive_hinted' && mine) {
       note = null;
       cue('choix');
     }
@@ -502,8 +550,7 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
       const me = options.local();
       if (world === null || me === null) return;
       view = archiveView({ content, world }, me);
-      if (view !== null) last = { id: view.def.id, age: 0 };
-      else if (last !== null) last.age += dt;
+      reading.see(view?.def.id ?? null, dt);
       if (note !== null) {
         note.left -= dt;
         if (note.left <= 0) note = null;
@@ -521,7 +568,11 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
         const fresh = ids.find((id) => !shown.includes(id));
         if (fresh !== undefined) cursor = { zone: 'paper', piece: fresh, row: '' };
         shown = ids;
-        cursor = settleCursor(view, cursor);
+        // Le mot à nommer passe devant tout: la loupe et le Tableau se referment.
+        if (view.naming !== null) zoomed = false;
+        if (view.naming !== null && !wasNaming) boardOpen = false;
+        wasNaming = view.naming !== null;
+        cursor = settleCursor(view, cursor, zoomed);
         if (cursor.zone !== 'paper') zoomed = false;
       }
       if (!open) return;
