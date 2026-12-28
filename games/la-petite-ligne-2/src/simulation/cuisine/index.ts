@@ -148,18 +148,21 @@ function storeParts(
 
 /**
  * La part que ce poste peut lancer: la première si personne ne l'a prise, sinon la seconde. Une
- * première part finie se refait à son poste tant que rien n'est en cours.
+ * première part finie se refait à son poste, par son auteur, tant que rien n'est en cours: l'autre
+ * qui s'y trompe de poste doit le lire, pas l'effacer.
  */
 function partToCook(
   kitchen: Kitchen,
   recipe: RecipeDef,
   done: DoneParts,
   station: Station['station'],
+  player: PlayerIndex,
 ): Part | null {
   const taken = (part: Part): boolean =>
     done[part] !== null || sessionOf(kitchen, recipe.id, part) !== null;
   if (!taken(0)) return 0;
   if (
+    done[0]?.player === player &&
     done[1] === null &&
     sessionOf(kitchen, recipe.id) === null &&
     station === recipe.station &&
@@ -229,7 +232,7 @@ function start(sim: SimContext, player: PlayerIndex, target: string, id: string)
     else serveDone(sim, player, target, recipe, [first, second]);
     return;
   }
-  const part = partToCook(kitchen, recipe, done, station.station);
+  const part = partToCook(kitchen, recipe, done, station.station, player);
   if (part === null) {
     refuse(sim, player, 'meal-busy', target);
     return;
@@ -287,6 +290,25 @@ function firstStepDone(kitchen: Kitchen, recipe: string, after: number): boolean
   return (session?.grades.length ?? 0) > after;
 }
 
+/** Sert le plat; faute d'ingrédients, ferme l'écran de qui le reçoit et dit pourquoi aux deux. */
+function serve(
+  sim: SimContext,
+  recipe: RecipeDef,
+  parts: readonly PartDone[],
+  player: PlayerIndex,
+): boolean {
+  const target = parts[0]?.target ?? '';
+  if (finishDish(sim, recipe, parts, player, target)) return true;
+  sim.emit({ type: 'cook_cancelled', player, recipe: recipe.id });
+  // L'autre attend ce plat: il lit aussi pourquoi, de son côté (à lui, ou à l'autre).
+  const mate: PlayerIndex = player === 0 ? 1 : 0;
+  const short = parts.some((part) => part.player === mate)
+    ? shortage(sim, recipe, madeOf(parts), mate)
+    : null;
+  if (short !== null) refuse(sim, mate, short, target);
+  return false;
+}
+
 function stepDone(sim: SimContext, player: PlayerIndex, grade: number): void {
   const kitchen = kitchenOf(sim.world);
   const session = kitchen.cooks[player];
@@ -325,22 +347,8 @@ function stepDone(sim: SimContext, player: PlayerIndex, grade: number): void {
     grades,
     day: sim.world.common.day,
   };
-  // Plat refusé faute d'ingrédients: l'écran du mini-jeu fini se ferme.
-  const serve = (parts: readonly PartDone[]): boolean => {
-    const served = finishDish(sim, recipe, parts, player, parts[0]?.target ?? session.target);
-    if (!served) {
-      sim.emit({ type: 'cook_cancelled', player, recipe: recipe.id });
-      // L'autre attend ce plat: il lit aussi pourquoi, de son côté (à lui, ou à l'autre).
-      const mate: PlayerIndex = player === 0 ? 1 : 0;
-      const short = parts.some((part) => part.player === mate)
-        ? shortage(sim, recipe, madeOf(parts), mate)
-        : null;
-      if (short !== null) refuse(sim, mate, short, parts[0]?.target ?? session.target);
-    }
-    return served;
-  };
   if (recipe.second === undefined) {
-    serve([finished]);
+    serve(sim, recipe, [finished], player);
     return;
   }
   const done = kitchen.done.get(recipe.id) ?? NOTHING_DONE;
@@ -352,7 +360,7 @@ function stepDone(sim: SimContext, player: PlayerIndex, grade: number): void {
     sim.emit({ type: 'cook_part_done', player, recipe: recipe.id, part: session.part });
     return;
   }
-  if (serve([first, second])) kitchen.done.delete(recipe.id);
+  if (serve(sim, recipe, [first, second], player)) kitchen.done.delete(recipe.id);
 }
 
 /** Qui a fait quelle part, dans l'ordre des parts. */
@@ -411,6 +419,13 @@ function cancel(sim: SimContext, player: PlayerIndex): void {
   if (session === null) return;
   kitchen.cooks[player] = null;
   sim.emit({ type: 'cook_cancelled', player, recipe: session.recipe });
+  // Première part relancée puis laissée, l'autre finie entre-temps: l'ancienne vaut toujours, et le
+  // plat que l'autre attend est complet.
+  const recipe = sim.content.recipes[session.recipe];
+  const [first, second] = kitchen.done.get(session.recipe) ?? NOTHING_DONE;
+  if (recipe === undefined || first === null || second === null) return;
+  if (sessionOf(kitchen, recipe.id) !== null) return;
+  if (serve(sim, recipe, [first, second], second.player)) kitchen.done.delete(recipe.id);
 }
 
 function read(
