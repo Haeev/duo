@@ -481,6 +481,10 @@
   border-bottom-width: 0;
   box-shadow: inset 0 -0.3125rem 0 -0.1875rem currentcolor;
 }
+/* Entouré au crayon: le trait du dessous dépasserait des coins arrondis. */
+.lpl-papier--notebook .lpl-papier__champ.choisi {
+  box-shadow: none;
+}
 /* Fiche cartonnée: coin percé, filet rouge. */
 .lpl-papier--card {
   background: #efdcb0;

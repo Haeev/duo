@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "muret-de-3-m",
+  "name": "Muret de pierre, 3 m",
+  "model": "stone-wall-3",
+  "size": {
+    "w": 3,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Pan de mur bas (cimetière d'Aubrune): trois murets d'un seul tenant.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

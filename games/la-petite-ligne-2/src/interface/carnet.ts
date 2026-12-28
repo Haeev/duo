@@ -133,7 +133,7 @@ export function createNotebook(
       redraw();
     },
   });
-  /** L'onglet Enquête n'existe qu'une fois un dossier d'archives entamé dans ce lieu. */
+  /** L'onglet Enquête n'existe qu'une fois un dossier d'archives entamé. */
   const hiddenTab = (at: number, world: ReadonlyWorld): boolean =>
     TABS[at]?.[0] === 'board' && !hasBoard(content, world);
   const tabId = (): TabId | null => {

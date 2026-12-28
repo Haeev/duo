@@ -130,19 +130,32 @@ def _sacs(s, ctx):
 
 
 # ---------------------------------------------------------------------- muret de moellons
-def _muret(s, ctx):
-    """Module de muret de 1 m (revue 8, N21, 2026-12-05): même appareil que l'édicule de l'escalier
+def muret(s, ctx, longueur=1.0):
+    """Module de muret de 1 m, ou pan de `longueur` d'un seul tenant (un seul appel de dessin) (revue 8, N21, 2026-12-05): même appareil que l'édicule de l'escalier
     du tunnel et que les murets du portillon de la berge (matériau `moellon`, teintes
     `pierre_claire`), 0,4 m d'épaisseur, 1 m de haut sous une couvertine de 5 cm qui déborde de
     3 cm. Les modules se posent bout à bout; les bouts sont fermés, car celui d'un muret qui bute
     sur des arbres ou un talus reste visible."""
     pierre = ctx.tons("pierre_claire")
-    boite(s, -0.5, 0.5, 0.0, 0.95, -0.2, 0.2, "moellon", pierre[0], tremble=0.0, sans="y-")
-    boite(s, -0.5, 0.5, 0.95, 1.0, -0.23, 0.23, "moellon", pierre[2], tremble=0.0, sans="y-", dessus=ctx.un("pierre_dessus"))
+    d = longueur / 2
+    boite(s, -d, d, 0.0, 0.95, -0.2, 0.2, "moellon", pierre[0], tremble=0.0, sans="y-")
+    boite(s, -d, d, 0.95, 1.0, -0.23, 0.23, "moellon", pierre[2], tremble=0.0, sans="y-", dessus=ctx.un("pierre_dessus"))
+
+
+def _muret_d_angle(s, ctx):
+    """L'angle de deux pans de muret, dans sa case de 1 m: une branche vers +x, une vers +z, chacune
+    jusqu'au bord de la case où le pan voisin commence. Sans lui, deux pans laissent 30 cm de jour."""
+    pierre = ctx.tons("pierre_claire")
+    boite(s, -0.2, 0.5, 0.0, 0.95, -0.2, 0.2, "moellon", pierre[0], tremble=0.0, sans="y-")
+    boite(s, -0.2, 0.2, 0.0, 0.95, 0.2, 0.5, "moellon", pierre[0], tremble=0.0, sans="y-z-")
+    dessus = ctx.un("pierre_dessus")
+    boite(s, -0.23, 0.5, 0.95, 1.0, -0.23, 0.23, "moellon", pierre[2], tremble=0.0, sans="y-", dessus=dessus)
+    boite(s, -0.23, 0.23, 0.95, 1.0, 0.23, 0.5, "moellon", pierre[2], tremble=0.0, sans="y-z-", dessus=dessus)
 
 
 DECOR_BOURG = {
-    "muret": _muret,
+    "muret": muret,
+    "muret-d-angle": _muret_d_angle,
     "pot-de-fleurs": _pot,
     "jardiniere-de-fenetre": _jardiniere,
     "corde-a-linge": _corde,

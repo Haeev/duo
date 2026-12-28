@@ -154,6 +154,13 @@ export function createSkittlesTable(
       if (event.type === 'skittles_invited') {
         if (event.by !== localIndex())
           invite = { by: event.by, game: event.game, left: event.seconds };
+      } else if (event.type === 'refused') {
+        // Invitation tombée avant la partie (inviteur parti, bourses vides).
+        const over = event.reason === 'gone' || event.reason === 'not-enough-money';
+        if (invite !== null && event.player === localIndex() && over) {
+          const start = findGame(invite.game)?.place.start ?? null;
+          if (event.target === null || event.target === start) invite = null;
+        }
       } else if (event.type === 'skittles_started') {
         invite = null;
         game = findGame(event.game);

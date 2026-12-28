@@ -26,7 +26,7 @@ import type { GameEvent } from '../../simulation/noyau/evenements';
 import { itemThumb } from '../pictos';
 import { isBack, type KeysOf } from '../touches';
 import { cookPicto as picto, gaugeHtml, PICTOS } from './jauge';
-import { waitAfter } from './attente';
+import { dishTakesScreen, waitAfter } from './attente';
 import { COOK_TEXTS } from './textes';
 import './cuisine.css';
 
@@ -350,13 +350,14 @@ export function createKitchen(
         break;
       case 'dish_cooked':
         if (event.player === me) {
-          screen = {
-            kind: 'result',
-            item: event.item,
-            quality: event.quality,
-            first: event.first,
-            age: 0,
-          };
+          if (dishTakesScreen(screen.kind === 'play' ? screen.recipe.id : null, event.recipe))
+            screen = {
+              kind: 'result',
+              item: event.item,
+              quality: event.quality,
+              first: event.first,
+              age: 0,
+            };
           partner = null;
           options.onCue?.({ type: 'dish', first: event.first, quality: event.quality });
         }

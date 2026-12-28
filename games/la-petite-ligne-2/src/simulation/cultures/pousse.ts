@@ -1,15 +1,21 @@
 /**
  * Pousse du potager, jour par jour (cahier 4.7, R30): un jour sec compte 1, un jour arrosé ou de
  * pluie compte double et monte la qualité. Hors saison, la plante attend; rien ne meurt. Les
- * jours passés loin du lieu se rattrapent au retour (comptés secs: on n'était pas là pour arroser).
+ * jours passés loin du lieu et les soirées sautées en dormant se rattrapent: la pluie y a arrosé
+ * comme si on l'avait vue, un jour sans pluie est sec.
  */
 import type { CropDef } from '../../donnees/schemas/recolte';
 import type { Plot } from '../../donnees/schemas/recolte-briques';
-import { weatherAt } from '../monde/meteo';
+import { wateredOn, weatherAt } from '../monde/meteo';
 import type { SimContext } from '../noyau/systemes';
 import { HARVEST_TUNING } from '../outils/reglages';
 import { allows, seasonOf } from '../outils/saison';
 import { isRipe } from './potager';
+
+/** Il a plu dans ce lieu ce jour-là, à une heure ou une autre. */
+function rained(sim: SimContext, day: number): boolean {
+  return wateredOn(sim.content, sim.world.seed, sim.world.common.place, day);
+}
 
 /** Avance une parcelle jusqu'au jour `today`; `true` si elle a changé. */
 export function growPlot(
@@ -22,7 +28,7 @@ export function growPlot(
   let changed = false;
   if (plot.day < today) {
     for (let day = plot.day; day < today; day++) {
-      const watered = day === plot.day && plot.watered;
+      const watered = (day === plot.day && plot.watered) || rained(sim, day);
       const season = seasonOf(sim.content.settings.clock, day);
       if (crop === undefined || isRipe(crop, plot.growth) || !allows(crop.seasons, season))
         continue;

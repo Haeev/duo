@@ -271,21 +271,10 @@ function begin(sim: SimContext, match: Match, game: CafeGameDef): void {
   const honor = till <= 0;
   const stakes = collectStakes(sim, game, match, honor);
   if (stakes === null) {
+    // Rien n'a commencé: pas de `skittles_ended`, sa carte de fin prendrait le clavier.
     matches.delete(sim.world);
     refuse(sim, match.order[0], 'not-enough-money', game.place.start);
     if (match.order[1] !== null) refuse(sim, match.order[1], 'not-enough-money', game.place.start);
-    sim.emit(
-      endEvent(match, game, {
-        prize: 0,
-        shares: [0, 0],
-        record: null,
-        recordScore: 0,
-        till,
-        refund: true,
-        offerHelp: false,
-        reward: null,
-      }),
-    );
     return;
   }
   const paid = stakes[0] + stakes[1];
@@ -322,6 +311,16 @@ function inviterGone(sim: SimContext, match: Match, game: CafeGameDef): boolean 
   );
 }
 
+/**
+ * L'invitation tombe avant toute partie: aucune mise à rendre, et pas de `skittles_ended`, dont la
+ * carte de fin prendrait le clavier de l'inviteur en pleine marche ou conversation. L'invité, lui,
+ * lit « plus là » et son invitation se ferme (`table.ts`).
+ */
+function cancelInvite(sim: SimContext, match: Match, game: CafeGameDef): void {
+  matches.delete(sim.world);
+  refuse(sim, other(match.order[0]), 'gone', game.place.start);
+}
+
 /** Lancer une partie à ce jeu (brique du tonneau, ou intention). */
 export function startSkittles(
   sim: SimContext,
@@ -339,6 +338,10 @@ export function startSkittles(
     if (current.phase === 'inviting' && current.game === gameId && current.order[0] !== player)
       join(sim, player);
     else if (!current.present[player]) refuse(sim, player, 'skittles-busy', game.place.start);
+    return;
+  }
+  if (sim.world.players[player].talk !== null) {
+    refuse(sim, player, 'busy', game.place.start);
     return;
   }
   const closed = closedReason(sim.content, sim.world, game);
@@ -404,8 +407,7 @@ function join(sim: SimContext, player: PlayerIndex): void {
   const game = gameOf(sim.content, sim.world, match.game);
   if (game === null) return;
   if (inviterGone(sim, match, game)) {
-    refund(sim, match, game);
-    refuse(sim, player, 'gone', game.place.start);
+    cancelInvite(sim, match, game);
     return;
   }
   const start = startObject(sim.content, sim.world, game);
@@ -674,7 +676,11 @@ export function quitSkittles(sim: SimContext, player: PlayerIndex): void {
     matches.delete(sim.world);
     return;
   }
-  if (match.phase === 'inviting' || match.ball === 0) {
+  if (match.phase === 'inviting') {
+    cancelInvite(sim, match, game);
+    return;
+  }
+  if (match.ball === 0) {
     refund(sim, match, game);
     return;
   }
@@ -720,14 +726,15 @@ function step(sim: SimContext): void {
     match.place !== sim.world.common.place ||
     sim.world.common.phase === 'travel'
   ) {
-    if (game !== null && match.ball === 0) refund(sim, match, game);
+    if (game !== null && match.phase === 'inviting') cancelInvite(sim, match, game);
+    else if (game !== null && match.ball === 0) refund(sim, match, game);
     else if (game !== null) finish(sim, match, game);
     else matches.delete(sim.world);
     return;
   }
   if (match.phase === 'inviting') {
     if (inviterGone(sim, match, game)) {
-      refund(sim, match, game);
+      cancelInvite(sim, match, game);
       return;
     }
     // Délai de grâce: une acceptation reçue pendant ce temps reste prise comme normale (join).

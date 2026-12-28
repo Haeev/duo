@@ -103,6 +103,11 @@ function perform(
         clip !== null && behaviour.recheckAtEnd === false
           ? null
           : behaviour.refuse(sim, player, found.target);
+      // L'autre a pu changer la cible pendant le geste (plante récoltée): la touche ferait alors autre
+      // chose que ce que le joueur a demandé (semer). Un geste qui n'est plus le même ne fait rien.
+      const now =
+        behaviour.recheckAtEnd === false ? null : behaviour.gesture?.(sim, player, found.target);
+      if (clip !== null && refusal === null && now && now.clip !== clip) refusal = 'gone';
       const place = sim.world.places[sim.world.common.place];
       // L'état des briques du meuble, modifiable: créé s'il manquait (meuble sans mémoire).
       const states = place === undefined ? {} : (place.objects[id] ??= {});
