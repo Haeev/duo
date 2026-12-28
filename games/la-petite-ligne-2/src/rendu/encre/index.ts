@@ -322,6 +322,7 @@ export class InkKit {
    * petit canevas (aperçu de l'éditeur) donne celle de la fenêtre pour tracer le trait du jeu.
    */
   strokeHeight: number | null = null;
+  private mustDraw = false;
   private software: boolean | null = null;
   /** Nom du processeur graphique, et plafond de l'échelle interne qui en découle (1: aucun). */
   private gpu = '';
@@ -548,6 +549,16 @@ export class InkKit {
     return !this.stages.pending;
   }
 
+  /**
+   * Une scène neuve arrive au noir: `warm` attend qu'elle ait été triée (il répondait pour la
+   * précédente), et l'image du chargement, longue, se dessine quand même: sinon l'ancienne
+   * resterait à l'écran en pleine lumière.
+   */
+  expectScene(): void {
+    this.stages.pending = true;
+    this.mustDraw = true;
+  }
+
   /** Ambiance de la dernière image (mesure, tests). */
   ambiance(): Readonly<Ambiance> | null {
     return this.current;
@@ -736,7 +747,7 @@ export class InkKit {
     if (this.software !== true || !s.resolution.softwareFixed) {
       if (this.scaler.sample(gap)) this.meter.log.noteScale(this.scaler.scale());
     }
-    if (frame.steady === true) this.toSkip = 0;
+    if (frame.steady === true || this.mustDraw) this.toSkip = 0;
     else if (slow && this.toSkip === 0 && !this.resting)
       this.toSkip = Math.min(s.breath.maxSkip, Math.floor(gap / s.breath.slowMs));
     if (this.toSkip > 0) {
@@ -745,6 +756,7 @@ export class InkKit {
       return;
     }
     this.resting = false;
+    this.mustDraw = false;
     u.uViewDir.value.set(frame.toCamera.x, frame.toCamera.y, frame.toCamera.z);
     // Plafond de départ sur un processeur graphique intégré (adaptative seulement): les paliers
     // de l'échelle s'appliquent à partir de lui.

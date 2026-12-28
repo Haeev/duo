@@ -97,6 +97,7 @@ import { ShopSlateLayer } from './lieu/ardoises-dessin';
 import { buildingStates, mapSignature, mapStates } from './lieu/presents';
 import { outdoorExits, type Spot } from './lieu/sorties';
 import { openGroundLocks } from './lieu/verrous';
+import { cityCodeReady } from './lieu/atlas-facades';
 import { LockTransitions } from './lieu/verrous-transition';
 import {
   fenceVolumes,
@@ -774,6 +775,7 @@ class Engine implements GameRenderer {
   /** Passe au noir dès cette image, même si son exposition est déjà calculée. */
   private startCut(): void {
     this.cut.start();
+    this.ink?.expectScene();
     this.fade = 0;
     this.renderer.toneMappingExposure = 0;
   }
@@ -1356,7 +1358,8 @@ class Engine implements GameRenderer {
     this.fade = this.fadeExposure(dt) * this.cut.step(dt, this.ink?.warm() ?? true);
     this.renderer.toneMappingExposure = RENDER_SETTINGS.renderer.exposure * this.fade;
     const placeId = world?.common.place ?? null;
-    if (placeId !== (this.place?.description.id ?? null)) {
+    const placeMap = this.options.view.content.places[placeId ?? '']?.map;
+    if (placeId !== (this.place?.description.id ?? null) && cityCodeReady(placeMap)) {
       if (placeId === null) {
         this.gestureFx.release();
         this.street.release();
@@ -1390,7 +1393,8 @@ class Engine implements GameRenderer {
       world?.common.phase === 'travel' && (world.common.travel?.since ?? null) !== null;
     if (world !== null && travelling && this.drawTrip(dt, alpha, world)) return;
     this.endTrip();
-    const place = this.place;
+    // Le lieu voulu attend encore son code (`cityCodeReady`): l'ancien ne se montre pas à sa place.
+    const place = this.place?.description.id === placeId ? this.place : null;
     const state = world === null || placeId === null ? undefined : world.places[placeId];
     if (world === null || place === null || state === undefined) {
       this.background.set(RENDER_SETTINGS.lightKeys[0]?.tableColor ?? '#000000');
@@ -1566,6 +1570,7 @@ class Engine implements GameRenderer {
       this.lightRoom(room, world, placeContent);
       if (!this.prepareOutside(this.exits)) place.regroup();
     } else {
+      if (this.tiled !== null) this.tiled.dark = this.cut.dark;
       const busy = this.tiled?.update(
         dt,
         shown.x,
