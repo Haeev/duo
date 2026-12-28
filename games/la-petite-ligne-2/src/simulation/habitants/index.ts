@@ -647,7 +647,9 @@ function liveOne(
     snap || (tick + index) % VILLAGERS.planEveryTicks < (near ? 1 : VILLAGERS.farEveryTicks);
   // Une scène le retient: son planning attend la fin; menée par elle, sa marche d'avant s'oublie.
   const onStage = state.presence === 'here' || state.presence === 'arriving';
-  const called = snap || !onStage ? 'free' : sceneHold(sim, def.id);
+  // Partie rouverte en pleine scène: qui elle avait mené à sa place y reste.
+  const cast = onStage ? sceneHold(sim, def.id) : 'free';
+  const called = snap && cast !== 'placed' ? 'free' : cast;
   // Attendu mais encore loin (la scène part à la minute où son planning l'y envoie): qu'il vienne.
   const hold =
     called === 'cast' && playerGap(sim, body.x, body.y) > SCENE_STAGING.sight ? 'free' : called;
