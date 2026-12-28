@@ -123,7 +123,15 @@ export function createHud(
   const promptKey = el('span', { class: 'key' });
   const promptVerb = el('span', { class: 'prompt__verb' });
   const promptWhy = el('span', { class: 'prompt__why' });
-  const prompt = el('div', { class: 'prompt', role: 'status' }, [promptKey, promptVerb, promptWhy]);
+  const secondKey = el('span', { class: 'key' });
+  const secondVerb = el('span', { class: 'prompt__verb' });
+  const prompt = el('div', { class: 'prompt', role: 'status' }, [
+    promptKey,
+    promptVerb,
+    secondKey,
+    secondVerb,
+    promptWhy,
+  ]);
   prompt.hidden = true;
 
   // Avis (haut droite, un seul à la fois) et coup d'œil.
@@ -284,6 +292,11 @@ export function createHud(
         setText(promptKey, model?.key ?? keyLabel('Space'));
         setText(promptVerb, model?.verb ?? '');
         show(promptVerb, model !== null);
+        const second = model?.kind === 'act' ? model.second : undefined;
+        setText(secondKey, second?.key ?? '');
+        setText(secondVerb, second?.verb ?? '');
+        show(secondKey, second !== undefined);
+        show(secondVerb, second !== undefined);
         const why = refusing
           ? refusalText
           : (model?.refusal ?? (model?.kind === 'board' ? model.waiting : null));
