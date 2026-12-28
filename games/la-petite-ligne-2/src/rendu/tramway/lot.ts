@@ -7,6 +7,7 @@ import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { rideNow } from '../../simulation/tramway/lecture';
+import { stopOpen } from '../../simulation/tramway/liaisons';
 import { rideOf } from '../../simulation/tramway/places';
 import { secondsPerMinute, serves } from '../../simulation/tramway/rames';
 import { TRAMWAY } from '../../simulation/tramway/reglages';
@@ -60,4 +61,25 @@ export function rideMoment(
     seed: world.seed,
     aboard: [local === 0 || together, local === 1 || together],
   };
+}
+
+/**
+ * Où ce voyageur reparaîtra dans la rue: le quai du prochain arrêt ouvert. La ville s'y construit
+ * pendant la scène du voyage, qui cache le chargement; à défaut, là où il est.
+ */
+export function rideAhead(
+  content: Content,
+  world: ReadonlyWorld,
+  local: PlayerIndex,
+): { readonly x: number; readonly y: number } {
+  const id = world.common.place;
+  const now = rideNow({ content, world }, local);
+  const network = content.time.trams[id];
+  const calls = now?.view.service.calls.slice(now.view.rank) ?? [];
+  for (const call of calls) {
+    const stop = network?.stops[call.stop];
+    const point = content.places[id]?.map.points[stop?.platform?.point ?? ''];
+    if (stopOpen(stop) && point !== undefined) return point;
+  }
+  return world.players[local].body;
 }

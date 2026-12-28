@@ -118,8 +118,12 @@ async function pressUntil(side: Side, code: string, done: () => Promise<boolean>
       async () => {
         if (await done()) return true;
         await side.press(code);
-        await side.page.waitForTimeout(600);
-        return done();
+        // Le rendu logiciel répond tard: un second appui trop tôt déferait le premier (redescendre).
+        for (let i = 0; i < 12; i += 1) {
+          await side.page.waitForTimeout(400);
+          if (await done()) return true;
+        }
+        return false;
       },
       { timeout: 40_000, intervals: [300] },
     )

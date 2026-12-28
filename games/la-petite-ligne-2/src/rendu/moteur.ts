@@ -993,6 +993,9 @@ class Engine implements GameRenderer {
     this.background.copy(this.daylight.tableColor);
     this.indoor = false;
     this.forgetPassage();
+    // La ville continue de se bâtir, cachée, là où il descendra.
+    const ahead = kit.rideAhead(content, world, local);
+    this.tiled?.update(dt, ahead.x, ahead.y, radius, 0, [], this.toCamera);
     this.tripLights.lamps = this.ride.lamps;
     this.draw(dt, world, pose.x, pose.y, radius, this.tripLights);
     this.measure(dt);
