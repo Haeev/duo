@@ -68,6 +68,65 @@ function stageOf(def: SceneDef, beat: number): readonly string[] {
   return points(def.trigger?.when ?? []);
 }
 
+/**
+ * Là où ce rôle fait un geste sans lieu: son dernier rendez-vous (la porte du moulin où il vient
+ * d'aller), sinon les points de la scène. Vide: la scène n'a pas de lieu, le geste se fait partout.
+ */
+function gestureSpots(def: SceneDef, beat: number, role: Part['role']): readonly string[] {
+  for (let i = Math.min(beat, def.beats.length - 1); i >= 0; i--) {
+    const at = def.beats[i];
+    if (at?.do !== 'await') continue;
+    const own = at.parts.filter((part) => part.role === role).flatMap(placesOf);
+    const points = own.flatMap((c) => (c.type === 'reach' ? [c.point] : []));
+    if (points.length > 0) return points;
+  }
+  return stageOf(def, beat);
+}
+
+/** Le point d'un geste sans lieu le plus proche de ce joueur, `null`: il se fait partout. */
+export function gestureSpot(
+  look: Place,
+  run: Pick<SceneRun, 'id' | 'place' | 'beat'>,
+  role: Part['role'],
+  player: PlayerIndex,
+): { readonly point: string; readonly radius: number; readonly distance: number } | null {
+  const place = look.content.places[run.place];
+  const def = place?.scenes[run.id];
+  const { x, y } = look.world.players[player].body;
+  let best: { point: string; radius: number; distance: number } | null = null;
+  for (const point of def === undefined ? [] : gestureSpots(def, run.beat, role)) {
+    const at = place?.map.points[point];
+    if (at === undefined) continue;
+    const distance = Math.hypot(at.x - x, at.y - y);
+    if (best === null || distance < best.distance)
+      best = { point, radius: SCENE_WAITING.stageRadius, distance };
+  }
+  return best;
+}
+
+/** Ce joueur est-il là où se fait son geste sans lieu (`hold`, `press`) ? */
+export function atGesture(
+  look: Place,
+  run: Pick<SceneRun, 'id' | 'place' | 'beat'>,
+  role: Part['role'],
+  player: PlayerIndex,
+): boolean {
+  const spot = gestureSpot(look, run, role, player);
+  return spot === null || spot.distance <= spot.radius;
+}
+
+/**
+ * Ce joueur est-il encore là où la scène l'a pris ? Le final part à 25 m de la barrière: un couple
+ * devant sa maison lit la consigne, il n'est pas parti.
+ */
+function whereItBegan(look: Place, def: SceneDef, player: PlayerIndex): boolean {
+  const places = (def.trigger?.when ?? []).flatMap((c) =>
+    c.type === 'reach' ? [{ ...c, who: 'one' as const }] : [],
+  );
+  if (places.length === 0) return false;
+  return evaluateStepAll({ world: look.world, content: look.content, actor: player }, places);
+}
+
 /** Ce joueur est-il là où la scène se joue ? */
 function onStage(
   look: Place,
@@ -93,8 +152,7 @@ export function notePresence(look: Look, def: SceneDef, run: SceneRun): void {
   const present =
     run.gestures?.some((g) => g.down) === true ||
     peopleThere(look, run, beat) > 0 ||
-    onStage(look, def, run, 0) ||
-    onStage(look, def, run, 1);
+    ([0, 1] as const).some((p) => onStage(look, def, run, p) || whereItBegan(look, def, p));
   if (present) lastPresence.set(run, look.world.tick);
 }
 
@@ -126,8 +184,8 @@ export function inWindow(minutes: number, at: number): boolean {
 /**
  * L'heure de la scène est-elle passée pendant qu'elle attendait une venue ? Alors on l'abandonne:
  * son déclencheur la rejouera à son heure (pas d'autorail en plein midi). Jamais après des effets
- * (ils ne se rejouent pas), ni quand une partie est acquise, ni tant que quelqu'un est là: le délai
- * `idleSeconds` court depuis la dernière présence.
+ * (ils ne se rejouent pas), ni tant que quelqu'un est là: le délai `idleSeconds` court depuis la
+ * dernière présence. Une partie acquise n'y change rien: sinon le guet de 23 h reprendrait à midi.
  */
 export function missedItsHour(look: Look, def: SceneDef, run: SceneRun): boolean {
   const beat = awaitOf(def, run);
@@ -135,7 +193,7 @@ export function missedItsHour(look: Look, def: SceneDef, run: SceneRun): boolean
   if (beat === null || trigger === null) return false;
   if (!beat.parts.some((part) => placesOf(part).length > 0)) return false;
   if (def.beats.slice(0, run.beat).some((b) => b.do === 'effects')) return false;
-  if (run.parts.some(Boolean) || idleFor(look, run) < SCENE_WAITING.idleSeconds) return false;
+  if (idleFor(look, run) < SCENE_WAITING.idleSeconds) return false;
   if (trigger.at !== null && !inWindow(look.world.minutes, trigger.at)) return true;
   const hours = trigger.when.filter((c) => c.type === 'time_is');
   return !evaluateStepAll({ world: look.world, content: look.content, actor: null }, hours);
@@ -198,20 +256,24 @@ export function choiceTakesKeys(look: Place, player: PlayerIndex): boolean {
 }
 
 /**
- * La touche d'action de ce joueur sert-elle au geste que la scène lui demande ? Alors elle ne vise
- * plus rien d'autre (parler à l'habitant d'en face couperait le geste). Loin du rendez-vous, elle
+ * Le geste de touche que la scène demande à ce joueur, là où il est; `null`: aucun. La touche
+ * d'action ne vise alors plus rien d'autre (parler à l'habitant d'en face couperait le geste). Loin du rendez-vous, elle
  * reste la touche de tous les jours. Vaut chez l'hôte et l'invité.
  */
-export function gestureTakesKey(look: Place, player: PlayerIndex): boolean {
+export function gestureAsked(look: Place, player: PlayerIndex): 'hold' | 'press' | null {
   const run = look.world.common.story?.scene ?? null;
-  if (run === null) return false;
-  const def = look.content.places[run.place]?.scenes[run.id];
-  const beat = def?.beats[run.beat];
-  if (def === undefined || beat?.do !== 'await') return false;
-  return beat.parts.some((part) => {
+  if (run === null) return null;
+  const beat = look.content.places[run.place]?.scenes[run.id]?.beats[run.beat];
+  if (beat?.do !== 'await') return null;
+  const asked = beat.parts.find((part) => {
     const type = part.gesture?.type;
     if (type !== 'hold' && type !== 'press') return false;
     if (playerOfRole(run, part.role) !== player) return false;
-    return isThere(look, run, part) ?? onStage(look, def, run, player);
-  });
+    return isThere(look, run, part) ?? atGesture(look, run, part.role, player);
+  })?.gesture?.type;
+  return asked === 'hold' || asked === 'press' ? asked : null;
+}
+
+export function gestureTakesKey(look: Place, player: PlayerIndex): boolean {
+  return gestureAsked(look, player) !== null;
 }

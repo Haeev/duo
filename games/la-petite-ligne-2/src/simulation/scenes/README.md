@@ -20,6 +20,14 @@ Une scène (`donnees/lieux/<lieu>/scenes/<id>.json`, schéma `src/donnees/schema
 - L'invité ne reçoit pas les scènes rangées, la file ni qui retient la rame (`reseau/tranches.ts`): la tranche « commun » tient son budget au pire (`tests/tailles.test.ts`).
 - Pendant un geste demandé, la touche d'action ne vise rien d'autre (`gestureTakesKey`, lu par `entrees/commandes.ts`).
 
+## Attendre, abandonner, revenir
+
+- Présent: à son rendez-vous, à moins de `stageRadius` d'un point de la scène, encore là où le déclencheur l'a pris (son propre rayon), ou en plein geste.
+- Une scène à heure s'abandonne quand son heure est passée et que personne n'est présent depuis `idleSeconds`, partie acquise ou non. Elle le dit aux deux (`scene_ended` avec `missed`; texte: `interface/histoire/manquee.ts`), et son déclencheur la rejoue.
+- Un geste sans lieu (`done` vide) se fait au dernier rendez-vous de son rôle; ailleurs il ne compte pas et la consigne montre où revenir.
+- `scene_next` et `scene_choose` disent quel temps montrait l'écran (`at`): l'hôte écarte celles d'un temps passé.
+- Partie rouverte: les acteurs que la scène avait menés à leur place y restent.
+
 ## Reprise d'une partie 0.24.0 (`reprise.ts`)
 
 Les rames appelées par les scènes n'existaient pas: au premier pas, celle qu'une scène en cours a annoncée, ou que son fait retient, est remise à quai. Cas laissé tel quel (AR04, accepté le 2026-12-28): une partie fermée en plein concert du quai garde Rosalie à quai, au plus jusqu'au samedi suivant, 14 h 40. Rien n'est bloqué; faire repartir la rame demanderait de la recréer, et elle fermerait la voie à la draisine.

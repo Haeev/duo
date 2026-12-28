@@ -29,6 +29,7 @@ import { sceneKey, sceneSeenOn, storyOf } from '../quetes/faits';
 import { STORY } from '../quetes/reglages';
 import type { Spot } from '../voyage/arrivee';
 import {
+  atGesture,
   canYield,
   choicePart,
   inWindow,
@@ -144,12 +145,17 @@ export function queueScene(
   return true;
 }
 
-function finish(sim: SimContext, run: SceneRun, completed: boolean): void {
+function finish(sim: SimContext, run: SceneRun, completed: boolean, missed = false): void {
   const story = storyOf(sim.world);
   story.scene = null;
   sim.touch('common');
   if (completed) remember(sim, sceneKey(run.place, run.id), sim.world.common.day, 'duo');
-  sim.emit({ type: 'scene_ended', scene: run.id, completed });
+  sim.emit({
+    type: 'scene_ended',
+    scene: run.id,
+    completed,
+    ...(missed ? { missed: true as const } : {}),
+  });
 }
 
 function nextBeat(sim: SimContext, run: SceneRun): void {
@@ -479,8 +485,14 @@ function beatDone(sim: SimContext, run: SceneRun, beat: BeatDef, hooks: StoryHoo
         const ctx: RuleContext = { world: sim.world, content: sim.content, actor: player };
         // Sans geste, ou acquise hors d'un geste ensemble: la partie ne change plus.
         if (run.parts[i] === true && (part.gesture === undefined || window === undefined)) return;
-        // Les conditions d'abord: hors du rendez-vous, le geste ne compte pas (jauge vide).
-        const here = evaluateStepAll(ctx, part.done);
+        // Les conditions d'abord: hors du rendez-vous, le geste ne compte pas (jauge vide). Un
+        // geste sans lieu se fait là où se joue la scène, pas à l'autre bout du bourg.
+        const placeless =
+          (part.gesture?.type === 'hold' || part.gesture?.type === 'press') &&
+          !part.done.some((c) => c.type === 'reach');
+        const here =
+          evaluateStepAll(ctx, part.done) &&
+          (!placeless || player === null || atGesture(sim, run, part.role, player));
         const ok =
           (part.gesture === undefined ||
             player === null ||
@@ -583,7 +595,7 @@ function takeFromQueue(sim: SimContext, hooks: StoryHooks): void {
   }
 }
 
-/** Les attentes dont l'heure est passée s'effacent: leur déclencheur les rejouera à l'heure. */
+/** Les attentes dont l'heure est passée s'effacent, et le disent; leur déclencheur les rejouera. */
 function dropMissed(sim: SimContext): void {
   const story = sim.world.common.story;
   if (story === undefined) return;
@@ -594,9 +606,13 @@ function dropMissed(sim: SimContext): void {
   };
   for (let i = (story.paused?.length ?? 0) - 1; i >= 0; i--) {
     const run = story.paused?.[i];
-    if (run !== undefined && missed(run)) forget(sim, i);
+    if (run === undefined || !missed(run)) continue;
+    forget(sim, i);
+    if (sceneDef(sim, run) !== null)
+      sim.emit({ type: 'scene_ended', scene: run.id, completed: false, missed: true });
   }
-  if (story.scene !== null && missed(story.scene)) finish(sim, story.scene, false);
+  if (story.scene !== null && missed(story.scene))
+    finish(sim, story.scene, false, sceneDef(sim, story.scene) !== null);
 }
 
 /**
@@ -605,7 +621,12 @@ function dropMissed(sim: SimContext): void {
  */
 export function stepScenes(sim: SimContext, hooks: StoryHooks, checkNow: boolean): void {
   const story = sim.world.common.story;
-  if (story !== undefined && story.queue.length > 0 && stageFree(sim)) takeFromQueue(sim, hooks);
+  if (story !== undefined && story.queue.length > 0) {
+    // Partie rouverte: qui est à son poste compte avant que la file ne prenne la place.
+    const def = story.scene === null ? null : sceneDef(sim, story.scene);
+    if (story.scene !== null && def !== null) notePresence(sim, def, story.scene);
+    if (stageFree(sim)) takeFromQueue(sim, hooks);
+  }
   if (checkNow) {
     mendTrains(sim);
     stepCalledTrain(sim);
@@ -620,14 +641,27 @@ export function stepScenes(sim: SimContext, hooks: StoryHooks, checkNow: boolean
   if ((sim.world.common.story?.scene ?? null) !== null) runBeats(sim, hooks);
 }
 
+/** Le temps que montrait l'écran du joueur quand il a appuyé. */
+interface BeatMark {
+  readonly scene: string;
+  readonly beat: number;
+}
+
+/** L'intention vise-t-elle encore le temps en cours ? Sans repère, elle vise toujours celui-ci. */
+function stillAt(run: SceneRun | null, at: BeatMark | undefined): boolean {
+  return at === undefined || (run?.id === at.scene && run.beat === at.beat);
+}
+
 /** Intention « j'ai choisi cette option » d'un joueur: la bonne finit sa partie, une autre se note. */
 export function sceneChoose(
   sim: SimContext,
   player: PlayerIndex,
   option: number,
   hooks: StoryHooks,
+  at?: BeatMark,
 ): void {
   const run = sim.world.common.story?.scene ?? null;
+  if (!stillAt(run, at)) return;
   const beat = run === null ? undefined : sceneDef(sim, run)?.beats[run.beat];
   if (run === null || beat?.do !== 'await') return;
   const part = choicePart({ world: sim.world, content: sim.content }, run, beat, player);
@@ -646,9 +680,14 @@ export function sceneChoose(
 }
 
 /** Intention « réplique lue » d'un joueur. */
-export function sceneNext(sim: SimContext, player: PlayerIndex, hooks: StoryHooks): void {
+export function sceneNext(
+  sim: SimContext,
+  player: PlayerIndex,
+  hooks: StoryHooks,
+  at?: BeatMark,
+): void {
   const run = sim.world.common.story?.scene ?? null;
-  if (run === null || run.read[player]) return;
+  if (run === null || run.read[player] || !stillAt(run, at)) return;
   const beat = sceneDef(sim, run)?.beats[run.beat];
   if (beat?.do !== 'say' || !audienceOf(run, beat.to).includes(player)) return;
   if (!run.read.some(Boolean)) run.readAt = sim.world.tick;

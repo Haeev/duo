@@ -9,6 +9,7 @@ import type {
   Focus,
   GestureDef,
   GestureRun,
+  SceneDef,
   Role,
   SceneRun,
 } from '../../donnees/schemas/scene';
@@ -73,6 +74,15 @@ function focusAt(
   if ('point' in focus) return content.places[place]?.map.points[focus.point] ?? null;
   const body = world.places[place]?.villagers[focus.villager]?.body;
   return body === undefined ? null : { x: body.x, y: body.y };
+}
+
+/** Le décalage écrit au dernier temps `camera` joué: il se lit dans les données, pas dans l'état. */
+function offsetOf(def: SceneDef, beat: number): { readonly x: number; readonly y: number } {
+  for (let i = Math.min(beat, def.beats.length - 1); i >= 0; i--) {
+    const at = def.beats[i];
+    if (at?.do === 'camera') return at.offset ?? { x: 0, y: 0 };
+  }
+  return { x: 0, y: 0 };
 }
 
 function gestureView(
@@ -152,7 +162,9 @@ export function sceneView(
   const wanted = run.camera !== null && run.camera.until > world.tick ? run.camera : null;
   const at = wanted === null ? null : focusAt(world, content, run.place, wanted.focus);
   // `until` distingue deux temps `camera`: qui a refusé l'un (il marche) accepte le suivant.
-  const camera = wanted === null || at === null ? null : { x: at.x, y: at.y, key: wanted.until };
+  const off = offsetOf(def, run.beat);
+  const camera =
+    wanted === null || at === null ? null : { x: at.x + off.x, y: at.y + off.y, key: wanted.until };
   return {
     scene: def.id,
     title: def.title,

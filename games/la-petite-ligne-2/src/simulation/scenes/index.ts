@@ -11,8 +11,8 @@ import { STORY } from '../quetes/reglages';
 import { sceneChoose, sceneNext, stepScenes } from './lecteur';
 
 function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
-  if (intent.type === 'scene_next') sceneNext(sim, player, HOOKS);
-  if (intent.type === 'scene_choose') sceneChoose(sim, player, intent.option, HOOKS);
+  if (intent.type === 'scene_next') sceneNext(sim, player, HOOKS, intent.at);
+  if (intent.type === 'scene_choose') sceneChoose(sim, player, intent.option, HOOKS, intent.at);
 }
 
 export const sceneSystem: GameSystem = {

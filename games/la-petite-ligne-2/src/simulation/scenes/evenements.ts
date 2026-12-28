@@ -25,6 +25,14 @@ export const SCENE_EVENTS = [
     player: PlayerIndexSchema,
     state: v.picklist(['start', 'stop', 'expired', 'done', 'lost', 'wrong']),
   }),
-  /** `completed`: jouée jusqu'au bout (sinon abandonnée, elle reviendra). */
-  v.strictObject({ type: v.literal('scene_ended'), scene: IdSchema, completed: v.boolean() }),
+  /**
+   * `completed`: jouée jusqu'au bout (sinon abandonnée, elle reviendra). `missed`: abandonnée parce
+   * que son heure est passée sans personne; les deux joueurs le lisent.
+   */
+  v.strictObject({
+    type: v.literal('scene_ended'),
+    scene: IdSchema,
+    completed: v.boolean(),
+    missed: v.exactOptional(v.literal(true)),
+  }),
 ] as const;
