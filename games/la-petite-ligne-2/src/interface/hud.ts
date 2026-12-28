@@ -303,8 +303,9 @@ export function createHud(
         setText(promptWhy, why ?? '');
         show(promptWhy, why !== null && why !== '');
         toggle(prompt, 'prompt--no', model?.refusal !== null && model?.refusal !== undefined);
+        // Deux réponses font une bulle large: au milieu, en bas, elle ne passe jamais sous l'horloge.
         const at =
-          model?.kind === 'act' && project !== undefined
+          model?.kind === 'act' && second === undefined && project !== undefined
             ? project(model.x, model.y, PROMPT_HEIGHT)
             : null;
         toggle(prompt, 'prompt--anchored', at !== null);
