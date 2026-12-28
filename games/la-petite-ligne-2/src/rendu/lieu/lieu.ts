@@ -41,7 +41,10 @@ import { DOOR_CUT_COUNT, DOOR_CUT_START, groundGeometry, standInGeometry } from 
 import { SKITTLES_STAND_INS } from '../quilles/formes';
 import { MAP_STATES } from './presents';
 import { HARVEST_LOOK } from './reglages-recoltes';
+import { type FusedRange, showFused } from './fusion';
+import { fusableShape, fuseShapes, type Shape, squareOf } from './meubles-fusionnes';
 import { floorGeometry } from './sol';
+import type { Eye } from './tri-exemplaires';
 
 /**
  * D'où viennent les modèles livrés. `instantiate` rend un objet neuf pour ce nom de modèle, ou
@@ -73,6 +76,12 @@ function glassOf(model: string | null): { glass: boolean } {
 interface Batch {
   readonly mesh: InstancedMesh;
   readonly volumes: readonly SceneVolume[];
+}
+
+/** Meubles fixes réunis d'un carré de la carte; `stale`: à refaire au prochain `showWhere`. */
+interface Square {
+  mesh: Mesh | null;
+  stale: boolean;
 }
 
 /** Même volume décrit (données simples: la comparaison se fait sur leur texte). */
@@ -109,6 +118,12 @@ class VolumeView implements Aimable {
   cut = false;
   private opacity = 1;
   private glow = 0;
+  /** Son exemplaire parmi les meubles réunis de son carré (`meubles-fusionnes.ts`), s'il y est. */
+  private range: FusedRange | null = null;
+  /** Une couche tient son objet (barrière, ardoise, geste): il reste à part. */
+  private held = false;
+  private inSpace = true;
+  private apart = true;
 
   constructor(
     readonly volume: SceneVolume,
@@ -127,11 +142,44 @@ class VolumeView implements Aimable {
   setOpacity(opacity: number): void {
     this.opacity = opacity;
     this.fadable.apply(this.opacity, this.glow);
+    this.settle();
   }
 
   setGlow(glow: number): void {
     this.glow = glow;
     this.fadable.apply(this.opacity, this.glow);
+    this.settle();
+  }
+
+  /** L'espace affiché est le sien ou non. */
+  setInSpace(inSpace: boolean): void {
+    this.inSpace = inSpace;
+    this.settle();
+  }
+
+  /** Son objet est pris par une couche qui le fait bouger: il ne rentre plus dans son carré. */
+  hold(): void {
+    this.held = true;
+    this.settle();
+  }
+
+  get isHeld(): boolean {
+    return this.held;
+  }
+
+  /** Entre dans un maillage réuni (`null`: en sort, son objet le montre de nouveau). */
+  join(range: FusedRange | null): void {
+    this.range = range;
+    this.apart = false;
+    this.settle();
+  }
+
+  /** Montré par son objet, ou par son exemplaire: jamais les deux, jamais aucun. */
+  private settle(): void {
+    const apart = this.range === null || this.held || this.opacity < 1 || this.glow > 0;
+    if (apart !== this.apart && this.range !== null) showFused(this.range, !apart);
+    this.apart = apart;
+    this.object.visible = this.inSpace && apart;
   }
 }
 
@@ -153,6 +201,12 @@ export class PlaceScene {
   private bundle: BufferGeometry | null = null;
   /** Volumes dynamiques groupés par modèle (`batch`): un appel de dessin par modèle. */
   private batches: Batch[] = [];
+  /** Meubles fixes réunis par carré du dehors (`groupFixed`); `null`: chacun son appel de dessin. */
+  private grouping: {
+    readonly eye: Eye;
+    readonly outdoor: (volume: SceneVolume) => boolean;
+  } | null = null;
+  private readonly squares = new Map<string, Square>();
   /** Verre des lampes posées (modèles à lumière déclarée), par identifiant de volume. */
   private readonly glasses = new Map<string, InkInner>();
 
@@ -259,8 +313,69 @@ export class PlaceScene {
     );
     if (volume.occludes && !gone)
       this.occlusion.add(model === null ? boxOf(volume) : modelBox(volume, object));
-    object.visible = this.shown?.(volume) ?? true;
+    view.setInSpace(this.shown?.(volume) ?? true);
     return view;
+  }
+
+  /**
+   * Réunit les meubles fixes du dehors par carré de la carte, au prochain `showWhere`: un appel de
+   * dessin par carré. `eye`: caméra de la vue; `outdoor`: ce volume est-il dehors ?
+   */
+  groupFixed(eye: Eye, outdoor: (volume: SceneVolume) => boolean): void {
+    this.grouping = { eye, outdoor };
+    for (const view of this.fixed.values()) this.staleSquare(view.volume);
+  }
+
+  /** Le carré de ce meuble est à refaire (il vient de naître ou de changer d'état). */
+  private staleSquare(volume: SceneVolume): void {
+    if (this.grouping?.outdoor(volume) !== true) return;
+    const key = squareOf(volume.x, volume.y);
+    const square = this.squares.get(key);
+    if (square === undefined) this.squares.set(key, { mesh: null, stale: true });
+    else square.stale = true;
+  }
+
+  /**
+   * Refait les carrés à refaire. Appelé quand l'espace affiché change (arrivée, porte): entre deux,
+   * un meuble qui a changé d'état se dessine à part, rien ne se reconstruit en pleine promenade.
+   */
+  private regroup(): void {
+    const { grouping, inked } = this;
+    if (grouping === null || inked === null) return;
+    const members = new Map<string, { views: VolumeView[]; shapes: Shape[] }>();
+    for (const view of this.fixed.values()) {
+      if (!grouping.outdoor(view.volume)) continue;
+      const key = squareOf(view.volume.x, view.volume.y);
+      if (this.squares.get(key)?.stale !== true) continue;
+      view.join(null);
+      const shape =
+        view.empty || view.isHeld || view.volume.shape === 'door'
+          ? null
+          : fusableShape(view.object, inked);
+      if (shape === null) continue;
+      const list = members.get(key) ?? { views: [], shapes: [] };
+      list.views.push(view);
+      list.shapes.push(shape);
+      members.set(key, list);
+    }
+    for (const [key, square] of this.squares) {
+      if (!square.stale) continue;
+      square.stale = false;
+      if (square.mesh !== null) {
+        square.mesh.removeFromParent();
+        this.tracker.release(square.mesh.geometry);
+        square.mesh = null;
+      }
+      const list = members.get(key);
+      if (list === undefined || list.views.length < 2) continue;
+      const { mesh, ranges } = fuseShapes(list.shapes, inked, grouping.eye, this.tracker);
+      mesh.name = `meubles-${key}`;
+      this.root.add(mesh);
+      square.mesh = mesh;
+      list.views.forEach((view, i) => {
+        view.join(ranges[i] ?? null);
+      });
+    }
   }
 
   /**
@@ -274,10 +389,12 @@ export class PlaceScene {
         if (view.state === (states.get(id) ?? null)) continue;
         this.drop(view);
         map.set(id, this.build(view.volume));
+        if (map === this.fixed) this.staleSquare(view.volume);
       }
   }
 
   private drop(view: VolumeView): void {
+    view.hold();
     view.fadable.dispose();
     view.object.removeFromParent();
     this.occlusion.remove(view.volume.id);
@@ -388,7 +505,14 @@ export class PlaceScene {
   showWhere(test: ((volume: SceneVolume) => boolean) | null): void {
     this.shown = test;
     for (const map of [this.fixed, this.dynamic])
-      for (const view of map.values()) view.object.visible = test?.(view.volume) ?? true;
+      for (const view of map.values()) view.setInSpace(test?.(view.volume) ?? true);
+    const { grouping } = this;
+    const outside =
+      grouping !== null &&
+      (test === null || this.description.volumes.some((v) => grouping.outdoor(v) && test(v)));
+    if (outside) this.regroup();
+    for (const square of this.squares.values())
+      if (square.mesh !== null) square.mesh.visible = outside;
     for (const batch of this.batches)
       batch.mesh.visible = test === null || batch.volumes.some(test);
   }
@@ -439,9 +563,14 @@ export class PlaceScene {
     return this.glasses.get(volume);
   }
 
-  /** L'objet posé pour cet identifiant (carte ou meuble posé), `null` s'il n'y en a pas. */
+  /**
+   * L'objet posé pour cet identifiant (carte ou meuble posé), `null` s'il n'y en a pas. Qui le
+   * demande peut le faire bouger: il sort des meubles réunis.
+   */
   objectOf(id: string): Object3D | null {
-    return (this.fixed.get(id) ?? this.dynamic.get(id))?.object ?? null;
+    const view = this.fixed.get(id) ?? this.dynamic.get(id);
+    view?.hold();
+    return view?.object ?? null;
   }
 
   /** L'objet de la scène qui porte cet identifiant, s'il peut être visé. */
@@ -479,6 +608,7 @@ export class PlaceScene {
     for (const view of this.dynamic.values()) view.fadable.dispose();
     this.fixed.clear();
     this.dynamic.clear();
+    this.squares.clear();
     this.occlusion.clear();
     this.root.removeFromParent();
     this.root.clear();

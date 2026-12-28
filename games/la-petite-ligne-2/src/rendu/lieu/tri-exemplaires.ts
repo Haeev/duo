@@ -135,7 +135,10 @@ export class FusedTrim {
     const index = geometry.index;
     if (index === null) throw new Error('tri des exemplaires: géométrie sans index');
     this.source = index.array as Uint16Array | Uint32Array;
-    this.top = pieces.reduce<number>((top, piece) => Math.max(top, piece.box.max.y), TRIM_SETTINGS.floor);
+    this.top = pieces.reduce<number>(
+      (top, piece) => Math.max(top, piece.box.max.y),
+      TRIM_SETTINGS.floor,
+    );
     // La plage entière ne va au processeur graphique que si une passe la demande.
     this.whole = passes.others;
     const size = this.source.length;

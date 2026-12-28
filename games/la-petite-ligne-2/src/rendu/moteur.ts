@@ -4,13 +4,14 @@
  * construit depuis ses données (ADR 0018). Le moteur ne nomme aucun contenu: tout vient des
  * données et des réglages.
  */
+import type {
+  Mesh} from 'three';
 import {
   ACESFilmicToneMapping,
   AgXToneMapping,
   Color,
   Fog,
   type Material,
-  Mesh,
   MeshStandardMaterial,
   NeutralToneMapping,
   OrthographicCamera,
@@ -1149,6 +1150,10 @@ class Engine implements GameRenderer {
       this.tiled === null ? null : this.waterAt,
     );
     this.scene.add(this.place.root);
+    if (this.ink !== null && this.tiled !== null) {
+      const { spaces } = this;
+      this.place.groupFixed(this.tiled.eye, (v) => spaces?.shows(null, v.x, v.y) ?? true);
+    }
     if (this.ink !== null) {
       const slates = new ShopSlateLayer(content, id, this.ink.uniforms);
       this.slates = slates.size > 0 ? slates : null;

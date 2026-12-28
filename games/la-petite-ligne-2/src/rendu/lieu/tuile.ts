@@ -10,11 +10,9 @@
  */
 import {
   BatchedMesh,
-  Box3,
   BufferAttribute,
   BufferGeometry,
   Color,
-  DynamicDrawUsage,
   Group,
   InstancedMesh,
   type InterleavedBufferAttribute,
@@ -27,7 +25,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { KIND, LAYER, SWAP } from '../encre/couches';
-import { FUSED_TURN, INK_HEARTH, INK_INNER, type InkHearth, type InkInner } from '../encre/matiere';
+import { INK_HEARTH, INK_INNER, type InkHearth, type InkInner } from '../encre/matiere';
 import { SHADOW_ONLY } from '../encre/ombres';
 import { Fadable } from '../fondu';
 import type { HeightProfile, OccluderBox } from '../occultation';
@@ -68,7 +66,8 @@ import {
   type TreeItem,
 } from './terrain-rendu';
 import { GROUND_ORDER } from '../table';
-import { type Eye, type FusedPiece, trimFused } from './tri-exemplaires';
+import { FusedBuilder, type FusedRange, showFused } from './fusion';
+import { type Eye, trimFused } from './tri-exemplaires';
 import { tileRect } from './tuiles';
 
 export interface TileMaterials {
@@ -240,24 +239,21 @@ class BatchSlot extends PlantSlot {
  * au processeur graphique (quelques centaines de nombres).
  */
 class FusedSlot extends PlantSlot {
-  constructor(
-    readonly flags: BufferAttribute,
-    readonly start: number,
-    readonly count: number,
-    private readonly scale: number,
-  ) {
+  readonly start: number;
+  readonly count: number;
+
+  constructor(private readonly range: FusedRange) {
     super();
+    this.start = range.start;
+    this.count = range.count;
   }
 
   get shown(): boolean {
-    return this.flags.getX(this.start) > 0;
+    return this.range.flags.getX(this.start) > 0;
   }
 
   protected apply(shown: boolean): void {
-    const array = this.flags.array as Float32Array;
-    array.fill(shown ? this.scale : -this.scale, this.start, this.start + this.count);
-    this.flags.addUpdateRange(this.start, this.count);
-    this.flags.needsUpdate = true;
+    showFused(this.range, shown);
   }
 }
 
@@ -1009,7 +1005,6 @@ function* fusePlantings(kit: TileKit, view: TileView, planted: Plantings): Gener
   });
 }
 
-const TAU = Math.PI * 2;
 /** Exemplaires recopiés entre deux pauses de la construction. */
 const FUSED_PER_STEP = 32;
 
@@ -1029,86 +1024,24 @@ function* fuse(
   each: (slot: FusedSlot, entry: PlantEntry) => void,
 ): Generator<void, Mesh | null> {
   if (entries.length === 0) return null;
-  let vertices = 0;
-  let indices = 0;
-  for (const { geometry } of entries) {
-    vertices += geometry.getAttribute('position').count;
-    indices += geometry.index?.count ?? 0;
-  }
-  const positions = new Float32Array(vertices * 3);
-  const normals = new Float32Array(vertices * 3);
-  const colors = new Float32Array(vertices * 3);
-  const inks = new Float32Array(vertices * 4);
-  const poses = new Float32Array(vertices * 4);
-  const scales = new Float32Array(vertices);
-  const faces = vertices > 65_535 ? new Uint32Array(indices) : new Uint16Array(indices);
-  const flags = new BufferAttribute(scales, 1).setUsage(DynamicDrawUsage);
-  let v = 0;
-  let f = 0;
-  let triangles = 0;
-  const pieces: FusedPiece[] = [];
+  const builder = new FusedBuilder(entries.map((entry) => entry.geometry));
   for (const [n, entry] of entries.entries()) {
-    const { geometry, item } = entry;
-    const box = new Box3();
-    const p = geometry.getAttribute('position').array as Float32Array;
-    const q = geometry.getAttribute('normal').array as Float32Array;
-    const count = p.length / 3;
-    const c = Math.cos(item.yaw);
-    const s = Math.sin(item.yaw);
-    const k = item.scale;
-    const turn = (((item.yaw % TAU) + TAU) % TAU) + FUSED_TURN;
-    // Même rotation que l'instance (`setFromAxisAngle` autour de y): x' = x c + z s, z' = z c - x s.
-    for (let i = 0; i < count; i++) {
-      const a = i * 3;
-      const o = (v + i) * 3;
-      const lx = p[a] ?? 0;
-      const ly = p[a + 1] ?? 0;
-      const lz = p[a + 2] ?? 0;
-      positions[o] = item.x + k * (lx * c + lz * s);
-      positions[o + 1] = item.y + k * ly;
-      positions[o + 2] = item.z + k * (lz * c - lx * s);
-      box.expandByPoint(position.fromArray(positions, o));
-      const nx = q[a] ?? 0;
-      const nz = q[a + 2] ?? 0;
-      normals[o] = nx * c + nz * s;
-      normals[o + 1] = q[a + 1] ?? 0;
-      normals[o + 2] = nz * c - nx * s;
-      const w = (v + i) * 4;
-      poses[w] = item.x;
-      poses[w + 1] = item.y;
-      poses[w + 2] = item.z;
-      poses[w + 3] = turn;
-    }
-    colors.set(geometry.getAttribute('color').array, v * 3);
-    inks.set(geometry.getAttribute('aInk').array, v * 4);
-    scales.fill(k, v, v + count);
-    const index = geometry.index?.array ?? [];
-    for (let j = 0; j < index.length; j++) faces[f + j] = (index[j] ?? 0) + v;
-    each(new FusedSlot(flags, v, count, k), entry);
-    pieces.push({ start: f, count: index.length, box });
-    v += count;
-    f += index.length;
-    triangles += index.length / 3;
+    each(new FusedSlot(builder.add(entry.geometry, entry.item)), entry);
     if ((n + 1) % FUSED_PER_STEP === 0) yield;
   }
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(positions, 3));
-  geometry.setAttribute('normal', new BufferAttribute(normals, 3));
-  geometry.setAttribute('color', new BufferAttribute(colors, 3));
-  geometry.setAttribute('aInk', new BufferAttribute(inks, 4));
-  geometry.setAttribute('aPose', new BufferAttribute(poses, 4));
-  geometry.setAttribute('aPoseScale', flags);
-  geometry.setIndex(new BufferAttribute(faces, 1));
-  geometry.computeBoundingBox();
-  geometry.computeBoundingSphere();
+  const geometry = builder.build();
   const mesh = new Mesh(view.tracker.track(geometry), material);
   mesh.name = name;
   mesh.userData.fused = true;
   mesh.receiveShadow = true;
   // L'ombre des arbres sert aussi à la carte d'abri, qui la veut entière.
   if (eye !== undefined)
-    trimFused(mesh, pieces, eye, { view: !shadowOnly, sun: shadowOnly, others: shadowOnly });
-  view.count(mesh, triangles, shadowOnly);
+    trimFused(mesh, builder.pieces, eye, {
+      view: !shadowOnly,
+      sun: shadowOnly,
+      others: shadowOnly,
+    });
+  view.count(mesh, builder.triangles, shadowOnly);
   return mesh;
 }
 
