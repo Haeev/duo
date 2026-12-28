@@ -41,6 +41,7 @@ import {
   slotKey,
   tableObject,
 } from './lecture';
+import { approach } from './approche';
 import { offerAt, type Offer } from './offres';
 import { stepSeconds } from '../cuisine/recettes';
 import { dishSeconds, dishStation, cookSeconds, gestureAim, knownDishes, MISE } from './plats';
@@ -1098,6 +1099,7 @@ export function step(sim: SimContext): void {
     if (tick >= current.until) finishWork(sim, run, p);
     // Geste levé sous ses pieds: il est parti en marchant, ou la partie vient d'être reprise.
     else if (sim.world.players[p].gesture === null) abandonWork(sim, run, p);
+    else approach(sim, p, current.target);
   }
   if (stepClients(sim, run)) sim.touch('place');
   if (state.swap !== null && tick >= state.swap.until) {

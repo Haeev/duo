@@ -23,6 +23,7 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 - **Heures**: on prend son tablier de 12 h à 13 h (`lastStart`), le soir de 19 h à 20 h. Pris tard, il reste moins de clients, donc le service ne compte pas toujours comme réussi: la part se compte sur les clients du niveau.
 - **Besoins**: un joueur à bout (faim, sommeil) ne peut pas prendre un tablier, mais un service commencé va au bout. La visée du service passe avant le contrôle des besoins, exprès: personne ne reste bloqué en plein coup de feu.
 - **Un client perdu** rend 5 s de patience à tous ceux qui attendent (`client.solace`): un coup de feu mal parti ne vide pas la salle.
+- **Face au meuble** (`approche.ts`): pendant un geste, l'hôte tourne le joueur vers le meuble et l'avance d'un petit pas jusqu'à la place libre la plus proche (`SERVICE.stand`). La visée, elle, accepte toujours un meuble pris de biais.
 - **Gestes et sons**: `servir`, `dresser` et `laver-assiette` sont des clips à lui (`assets-src/personnages/gestes.py`), et la cuisson prend `cook-stir`, cuillère en main (`commun/gestes/au-piano.json`). Le système n'émet pas `gesture_done`: il hériterait des sons et des feuilles de la cueillette.
 
 ## Ajouter un type de client
@@ -83,6 +84,7 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 | 3       | 81 %, 65 %, 25 sur 28    | 52 %, 40 %, 0 sur 28                       | non mesuré            |
 | 5       | 69 %, 58 %, 6 sur 28     | non mesuré                                 | non mesuré            |
 
+- **La marche mesurée**: les hésitants butent à deux étoiles (1 service réussi sur 28), les débutants à trois (0 sur 28). Décision du 2026-12-28: rien ne change avant une vraie partie. Si elle bloque là, premier levier: la patience des clients à trois étoiles, avant les arrivées ou le nombre de clients; relancer ensuite le test long.
 - Temps mort: rien d'utile à faire, où que soit le joueur. Il est nul dès deux étoiles parce qu'il reste toujours une serviette à plier ou une assiette à laver.
 - Cinq étoiles pressent plus que quatre à l'ouverture: cinq clients poussent la porte en douze secondes, au lieu de trois.
 - Toucher à `SERVICE.arrivals`, `client.eat`, `tip` ou au rythme d'un niveau demande de relancer `tests/service-rythme.test.ts` et `tests/service-rythme-etoiles.test.ts`.

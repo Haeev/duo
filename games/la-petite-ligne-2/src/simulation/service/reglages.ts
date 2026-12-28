@@ -62,6 +62,8 @@ export const SERVICE = {
     /** Humeur: content au-dessus de `calm` de sa patience, inquiet au-dessus de `uneasy`, puis fâché. */
     mood: { calm: 0.5, uneasy: 0.2 },
   },
+  /** Pendant un geste: à `gap` m du bord du meuble, et `inset` m en dedans de ses coins. */
+  stand: { gap: 0.32, inset: 0.15 },
   /**
    * Travaux: chacun sa durée et son geste. Les clips sont ceux du service (`gestes.py`), jamais
    * ceux de la récolte ou de la toilette, dont ils prendraient les sons et les feuilles. La vaisselle

@@ -215,20 +215,20 @@ GESTES = {
     "servir": [
         {"t": 0, **REPOS},
         {"t": 5, "rot": {"Spine02": (2, 0, -3)}, "W": {"R": V(-0.20, -0.14, 0.98)}, "P": {"R": V(-1, 0.7, -0.4)}, "ease": True},
-        {"t": 11, "rot": {"Spine02": (28, 0, 8)},
-         "W": {"R": V(-0.12, -0.60, 0.92)}, "P": {"R": V(-1, 0.4, -0.5)}, "H": {"R": V(0.1, -1, -0.1)}},
-        {"t": 17, "rot": {"Spine02": (28, 0, 3)},
-         "W": {"R": V(-0.02, -0.58, 0.91)}, "P": {"R": V(-1, 0.4, -0.5)}, "H": {"R": V(0.1, -1, -0.1)}, "ease": True},
+        {"t": 11, "rot": {"Spine02": (35, 0, 10)},
+         "W": {"R": V(-0.12, -0.75, 0.90)}, "P": {"R": V(-1, 0.4, -0.5)}, "H": {"R": V(0.1, -1, -0.1)}},
+        {"t": 17, "rot": {"Spine02": (35, 0, 5)},
+         "W": {"R": V(-0.02, -0.73, 0.89)}, "P": {"R": V(-1, 0.4, -0.5)}, "H": {"R": V(0.1, -1, -0.1)}, "ease": True},
         {"t": 25, **REPOS},
     ],
     # Dresser ou débarrasser une table, garnir une assiette: les deux mains posent à plat, puis s'écartent.
     "dresser": [
         {"t": 0, **REPOS},
         {"t": 5, "rot": {"Spine02": (3, 0, 0)}, "W": both(V(0.13, -0.22, 1.04)), "P": pole(1, 0.5, -0.5), "ease": True},
-        {"t": 11, "rot": {"Spine02": (29, 0, 0)},
-         "W": both(V(0.11, -0.57, 0.91)), "P": pole(1, 0.4, -0.4), "H": both(V(0.1, -1, -0.1))},
-        {"t": 17, "rot": {"Spine02": (28, 0, 0)},
-         "W": both(V(0.21, -0.54, 0.92)), "P": pole(1, 0.4, -0.4), "H": both(V(0.1, -1, -0.1)), "ease": True},
+        {"t": 11, "rot": {"Spine02": (35, 0, 0)},
+         "W": both(V(0.11, -0.72, 0.89)), "P": pole(1, 0.4, -0.4), "H": both(V(0.1, -1, -0.1))},
+        {"t": 17, "rot": {"Spine02": (34, 0, 0)},
+         "W": both(V(0.21, -0.69, 0.90)), "P": pole(1, 0.4, -0.4), "H": both(V(0.1, -1, -0.1)), "ease": True},
         {"t": 25, **REPOS},
     ],
     # Laver une assiette à la plonge: la gauche la tient dans le bac, la droite frotte en rond. Rien ne
