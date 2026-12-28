@@ -10,6 +10,8 @@
 | Contrôle | `python3 -I dessiner_plan.py`: 0 erreur, 0 chevauchement. Contrôles: pose (eau, voies, rues, places, nœuds, passages interdits), chaussée visible rue par rue (B1), voies raccordées et dépôts sur un rail (B2), tram contre bâti, eau, voies et pente (B3, I5), corps de 14 m au plus (I1). Chacun a été éprouvé sur un plan cassé exprès (îlot sur le tram, heurtoir retiré, rue du Terminus à 12 m, gabarit haut sur les faces nord, corps de 28 m): les cinq défauts sont signalés |
 | Règle suivie | « le plan avant le volume » (CLAUDE.md): la carte 3D est générée à partir de ce plan, jamais l'inverse |
 
+Plans détaillés des Arcades, des Quais et des Hauteurs (2026-12-28): `quartiers/README.md`.
+
 Images: `plan-ensemble.png` (la ville, 2 px par mètre) et `plan-prototype.png` (zone H1 à 5 px par mètre, intérieur de la brasserie, zone H1b des Arcades à 3 px par mètre). SVG de même nom à côté. Fabrication:
 
 ```sh

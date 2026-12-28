@@ -1,0 +1,482 @@
+{
+ "cases_marchables": 15697,
+ "heures": {
+  "8 h 15": {
+   "cadres": 3894,
+   "cadres_vides": 0,
+   "cadres_vides_en_jeu": 0,
+   "elements_vus_mediane": 5,
+   "ou_vides": [],
+   "ou_vides_en_jeu": [],
+   "cadres_plus_de_12_voir": 0,
+   "cadres_plus_de_3_animes": 50,
+   "types": {
+    "boulevard": {
+     "seuils": {
+      "voir": 5,
+      "faire": 1,
+      "interagir": 3,
+      "trajet_m": 15,
+      "vide_m": 9
+     },
+     "plus_grand_vide_m": 8.8,
+     "ou": [
+      470.5,
+      112.5
+     ],
+     "surface_creuse_m2": 41,
+     "trajet_sans_rencontre_m": 8,
+     "centres": 941,
+     "centres_qui_tiennent": 127,
+     "manque": {
+      "faire": 611,
+      "voir": 486,
+      "interagir": 437
+     }
+    },
+    "parc": {
+     "seuils": {
+      "voir": 3,
+      "faire": 1,
+      "interagir": 2,
+      "trajet_m": 30,
+      "vide_m": 15
+     },
+     "plus_grand_vide_m": 8.1,
+     "ou": [
+      477.5,
+      34.5
+     ],
+     "surface_creuse_m2": 7,
+     "trajet_sans_rencontre_m": 2,
+     "centres": 2616,
+     "centres_qui_tiennent": 1877,
+     "manque": {
+      "voir": 686,
+      "interagir": 112
+     }
+    },
+    "rue-secondaire": {
+     "seuils": {
+      "voir": 3,
+      "faire": 1,
+      "interagir": 2,
+      "trajet_m": 20,
+      "vide_m": 9
+     },
+     "plus_grand_vide_m": 6.4,
+     "ou": [
+      251.5,
+      116.5
+     ],
+     "surface_creuse_m2": 0,
+     "trajet_sans_rencontre_m": 0,
+     "centres": 337,
+     "centres_qui_tiennent": 288,
+     "manque": {
+      "interagir": 10,
+      "faire": 29,
+      "voir": 15
+     }
+    }
+   }
+  },
+  "12 h 15": {
+   "cadres": 3894,
+   "cadres_vides": 0,
+   "cadres_vides_en_jeu": 0,
+   "elements_vus_mediane": 5,
+   "ou_vides": [],
+   "ou_vides_en_jeu": [],
+   "cadres_plus_de_12_voir": 0,
+   "cadres_plus_de_3_animes": 166,
+   "types": {
+    "boulevard": {
+     "seuils": {
+      "voir": 5,
+      "faire": 1,
+      "interagir": 3,
+      "trajet_m": 15,
+      "vide_m": 9
+     },
+     "plus_grand_vide_m": 7.2,
+     "ou": [
+      475.5,
+      106.5
+     ],
+     "surface_creuse_m2": 4,
+     "trajet_sans_rencontre_m": 0,
+     "centres": 941,
+     "centres_qui_tiennent": 474,
+     "manque": {
+      "faire": 352,
+      "voir": 171,
+      "interagir": 141
+     }
+    },
+    "parc": {
+     "seuils": {
+      "voir": 3,
+      "faire": 1,
+      "interagir": 2,
+      "trajet_m": 30,
+      "vide_m": 15
+     },
+     "plus_grand_vide_m": 7.5,
+     "ou": [
+      257.5,
+      120.5
+     ],
+     "surface_creuse_m2": 2,
+     "trajet_sans_rencontre_m": 0,
+     "centres": 2616,
+     "centres_qui_tiennent": 2121,
+     "manque": {
+      "voir": 442,
+      "interagir": 97
+     }
+    },
+    "rue-secondaire": {
+     "seuils": {
+      "voir": 3,
+      "faire": 1,
+      "interagir": 2,
+      "trajet_m": 20,
+      "vide_m": 9
+     },
+     "plus_grand_vide_m": 6.4,
+     "ou": [
+      251.5,
+      116.5
+     ],
+     "surface_creuse_m2": 0,
+     "trajet_sans_rencontre_m": 0,
+     "centres": 337,
+     "centres_qui_tiennent": 288,
+     "manque": {
+      "interagir": 10,
+      "faire": 29,
+      "voir": 14
+     }
+    }
+   }
+  },
+  "15 h": {
+   "cadres": 3894,
+   "cadres_vides": 0,
+   "cadres_vides_en_jeu": 0,
+   "elements_vus_mediane": 5,
+   "ou_vides": [],
+   "ou_vides_en_jeu": [],
+   "cadres_plus_de_12_voir": 0,
+   "cadres_plus_de_3_animes": 181,
+   "types": {
+    "boulevard": {
+     "seuils": {
+      "voir": 5,
+      "faire": 1,
+      "interagir": 3,
+      "trajet_m": 15,
+      "vide_m": 9
+     },
+     "plus_grand_vide_m": 7.2,
+     "ou": [
+      475.5,
+      106.5
+     ],
+     "surface_creuse_m2": 4,
+     "trajet_sans_rencontre_m": 0,
+     "centres": 941,
+     "centres_qui_tiennent": 478,
+     "manque": {
+      "faire": 352,
+      "voir": 168,
+      "interagir": 136
+     }
+    },
+    "parc": {
+     "seuils": {
+      "voir": 3,
+      "faire": 1,
+      "interagir": 2,
+      "trajet_m": 30,
+      "vide_m": 15
+     },
+     "plus_grand_vide_m": 7.5,
+     "ou": [
+      257.5,
+      120.5
+     ],
+     "surface_creuse_m2": 2,
+     "trajet_sans_rencontre_m": 0,
+     "centres": 2616,
+     "centres_qui_tiennent": 2130,
+     "manque": {
+      "voir": 434,
+      "interagir": 96
+     }
+    },
+    "rue-secondaire": {
+     "seuils": {
+      "voir": 3,
+      "faire": 1,
+      "interagir": 2,
+      "trajet_m": 20,
+      "vide_m": 9
+     },
+     "plus_grand_vide_m": 6.4,
+     "ou": [
+      251.5,
+      116.5
+     ],
+     "surface_creuse_m2": 0,
+     "trajet_sans_rencontre_m": 0,
+     "centres": 337,
+     "centres_qui_tiennent": 288,
+     "manque": {
+      "interagir": 10,
+      "faire": 29,
+      "voir": 14
+     }
+    }
+   }
+  },
+  "18 h": {
+   "cadres": 3894,
+   "cadres_vides": 0,
+   "cadres_vides_en_jeu": 0,
+   "elements_vus_mediane": 5,
+   "ou_vides": [],
+   "ou_vides_en_jeu": [],
+   "cadres_plus_de_12_voir": 0,
+   "cadres_plus_de_3_animes": 172,
+   "types": {
+    "boulevard": {
+     "seuils": {
+      "voir": 5,
+      "faire": 1,
+      "interagir": 3,
+      "trajet_m": 15,
+      "vide_m": 9
+     },
+     "plus_grand_vide_m": 7.2,
+     "ou": [
+      475.5,
+      106.5
+     ],
+     "surface_creuse_m2": 4,
+     "trajet_sans_rencontre_m": 2,
+     "centres": 941,
+     "centres_qui_tiennent": 437,
+     "manque": {
+      "voir": 239,
+      "faire": 357,
+      "interagir": 203
+     }
+    },
+    "parc": {
+     "seuils": {
+      "voir": 3,
+      "faire": 1,
+      "interagir": 2,
+      "trajet_m": 30,
+      "vide_m": 15
+     },
+     "plus_grand_vide_m": 7.5,
+     "ou": [
+      257.5,
+      120.5
+     ],
+     "surface_creuse_m2": 2,
+     "trajet_sans_rencontre_m": 0,
+     "centres": 2616,
+     "centres_qui_tiennent": 2081,
+     "manque": {
+      "voir": 483,
+      "interagir": 102
+     }
+    },
+    "rue-secondaire": {
+     "seuils": {
+      "voir": 3,
+      "faire": 1,
+      "interagir": 2,
+      "trajet_m": 20,
+      "vide_m": 9
+     },
+     "plus_grand_vide_m": 7.8,
+     "ou": [
+      162.5,
+      115.5
+     ],
+     "surface_creuse_m2": 8,
+     "trajet_sans_rencontre_m": 0,
+     "centres": 337,
+     "centres_qui_tiennent": 280,
+     "manque": {
+      "faire": 35,
+      "voir": 27,
+      "interagir": 10
+     }
+    }
+   }
+  },
+  "22 h": {
+   "cadres": 3894,
+   "cadres_vides": 0,
+   "cadres_vides_en_jeu": 0,
+   "elements_vus_mediane": 4,
+   "ou_vides": [],
+   "ou_vides_en_jeu": [],
+   "cadres_plus_de_12_voir": 0,
+   "cadres_plus_de_3_animes": 36,
+   "types": {
+    "boulevard": {
+     "seuils": {
+      "voir": 5,
+      "faire": 1,
+      "interagir": 3,
+      "trajet_m": 15,
+      "vide_m": 9
+     },
+     "plus_grand_vide_m": 8.8,
+     "ou": [
+      466.5,
+      111.5
+     ],
+     "surface_creuse_m2": 53,
+     "trajet_sans_rencontre_m": 10,
+     "centres": 941,
+     "centres_qui_tiennent": 398,
+     "manque": {
+      "voir": 535,
+      "interagir": 23
+     }
+    },
+    "parc": {
+     "seuils": {
+      "voir": 3,
+      "faire": 1,
+      "interagir": 2,
+      "trajet_m": 30,
+      "vide_m": 15
+     },
+     "plus_grand_vide_m": 8.4,
+     "ou": [
+      157.5,
+      72.5
+     ],
+     "surface_creuse_m2": 13,
+     "trajet_sans_rencontre_m": 7,
+     "centres": 2616,
+     "centres_qui_tiennent": 2394,
+     "manque": {
+      "voir": 217,
+      "interagir": 10
+     }
+    },
+    "rue-secondaire": {
+     "seuils": {
+      "voir": 3,
+      "faire": 1,
+      "interagir": 2,
+      "trajet_m": 20,
+      "vide_m": 9
+     },
+     "plus_grand_vide_m": 7.8,
+     "ou": [
+      162.5,
+      115.5
+     ],
+     "surface_creuse_m2": 8,
+     "trajet_sans_rencontre_m": 1,
+     "centres": 337,
+     "centres_qui_tiennent": 306,
+     "manque": {
+      "interagir": 17,
+      "voir": 19
+     }
+    }
+   }
+  }
+ },
+ "poids": {
+  "tuiles": 60,
+  "corps": 10,
+  "poses": 767,
+  "triangles_objets": 337358,
+  "pire_tuile_objets": [
+   "(15, 2)",
+   {
+    "objets": 34,
+    "triangles_objets": 19121,
+    "corps": 0,
+    "arbres": 9
+   }
+  ],
+  "pire_tuile_triangles": [
+   "(15, 2)",
+   {
+    "objets": 34,
+    "triangles_objets": 19121,
+    "corps": 0,
+    "arbres": 9
+   }
+  ],
+  "pire_cadre_18": [
+   "13",
+   [
+    478.0,
+    115.8
+   ]
+  ],
+  "pire_cadre_28": [
+   "24",
+   [
+    446.8,
+    101.6
+   ]
+  ]
+ },
+ "depassements": [
+  [
+   [
+    "8 h 15, 12 h 15, 15 h, 18 h",
+    "boulevard",
+    "creux",
+    "41 m² de x 463 à 476, y 106 à 113"
+   ],
+   [
+    "8 h 15, 12 h 15, 15 h, 18 h",
+    "boulevard",
+    "cadres",
+    "13 % des centres tiennent (seuil 95 %); il manque surtout faire (611 centres, par ex. (312,5; 104,5))"
+   ],
+   [
+    "8 h 15, 12 h 15, 15 h, 18 h",
+    "parc",
+    "creux",
+    "7 m² de x 474 à 478, y 34 à 36"
+   ],
+   [
+    "8 h 15, 12 h 15, 15 h, 18 h",
+    "parc",
+    "cadres",
+    "72 % des centres tiennent (seuil 95 %); il manque surtout voir (686 centres, par ex. (434,5; 94,5))"
+   ],
+   [
+    "8 h 15, 12 h 15, 15 h, 18 h",
+    "rue-secondaire",
+    "cadres",
+    "85 % des centres tiennent (seuil 95 %); il manque surtout faire (29 centres, par ex. (216,5; 108,5))"
+   ],
+   [
+    "18 h",
+    "rue-secondaire",
+    "creux",
+    "8 m² de x 161 à 164, y 114 à 117"
+   ]
+  ],
+  []
+ ]
+}
