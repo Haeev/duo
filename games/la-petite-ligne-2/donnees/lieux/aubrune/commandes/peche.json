@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "peche",
   "name": "Pêche",
-  "pourquoi": "Les poissons du ruisseau, du bief et de l'étang. Prix: 1,25 fois le rachat du café, arrondi aux 10 centimes. La commande ne passe pas par le plafond du café (85 euros par jour): c'est là qu'elle aide le plus un duo qui pêche beaucoup. Peu d'exemplaires des gros poissons, pour que la ligne reste faisable en une semaine de pêche tranquille.",
+  "pourquoi": "Les poissons du ruisseau, du bief et de l'étang. Chaque ligne attend la saison où son poisson mord. Prix: 1,25 fois le rachat du café, arrondi aux 10 centimes. La commande ne passe pas par le plafond du café (85 euros par jour): c'est là qu'elle aide le plus un duo qui pêche beaucoup. Peu d'exemplaires des gros poissons, pour que la ligne reste faisable en une semaine de pêche tranquille.",
   "lines": [
     {
       "id": "goujon",
@@ -32,7 +32,7 @@
         "max": 8
       },
       "price": 250,
-      "when": []
+      "when": [{ "type": "season_is", "seasons": ["spring", "summer", "autumn"] }]
     },
     {
       "id": "gardon",
@@ -62,7 +62,7 @@
         "max": 4
       },
       "price": 550,
-      "when": []
+      "when": [{ "type": "season_is", "seasons": ["spring", "summer"] }]
     },
     {
       "id": "breme",
@@ -82,7 +82,7 @@
         "max": 3
       },
       "price": 750,
-      "when": []
+      "when": [{ "type": "season_is", "seasons": ["summer", "autumn"] }]
     },
     {
       "id": "truite",
@@ -92,7 +92,7 @@
         "max": 3
       },
       "price": 900,
-      "when": []
+      "when": [{ "type": "season_is", "seasons": ["spring", "summer", "autumn"] }]
     },
     {
       "id": "brochet",
@@ -102,7 +102,7 @@
         "max": 2
       },
       "price": 1500,
-      "when": []
+      "when": [{ "type": "season_is", "seasons": ["summer", "autumn", "winter"] }]
     }
   ]
 }
