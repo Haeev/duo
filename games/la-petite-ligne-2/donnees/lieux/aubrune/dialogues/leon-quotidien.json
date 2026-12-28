@@ -16,6 +16,24 @@
               "type": "remembered",
               "key": "aubrune.tour.leon",
               "equals": 1
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "remembered",
+                "key": "aubrune.acte3.pari",
+                "equals": "fait"
+              }
+            }
+          ],
+          "next": "b1-avant"
+        },
+        {
+          "when": [
+            {
+              "type": "remembered",
+              "key": "aubrune.tour.leon",
+              "equals": 1
             }
           ],
           "next": "b1"
@@ -246,6 +264,13 @@
       "text": "Je dors pas, je me repose les yeux. À la ferme, on se couche avec les poules. Enfin, pas avec. En même temps.",
       "emote": null,
       "next": null
+    },
+    "b1-avant": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Salut ! Lire l'heure, c'est facile. Enfin, la petite aiguille. Enfin, je sais où elle est. Me demande pas.",
+      "emote": null,
+      "next": "t1"
     }
   }
 }

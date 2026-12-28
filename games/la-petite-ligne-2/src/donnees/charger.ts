@@ -492,6 +492,7 @@ export function* placeSteps(content: Content, id: string, lot: Files): Steps<() 
         time.nature === null
           ? content.book.nature
           : joined(content.book.nature, { [id]: time.nature }),
+      archives: joined(content.book.archives, { [id]: time.archives }),
     },
   };
   problems.push(...(yield* allChecks(next)));

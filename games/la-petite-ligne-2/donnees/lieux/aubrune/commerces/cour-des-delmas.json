@@ -108,7 +108,7 @@
         "item": "graines-giroflee",
         "price": 50,
         "dailyStock": 5,
-        "seasons": ["autumn", "winter"]
+        "seasons": ["spring"]
       },
       {
         "item": "seau",

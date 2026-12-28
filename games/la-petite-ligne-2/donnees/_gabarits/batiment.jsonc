@@ -63,6 +63,7 @@
   //   { "piece": "auvent", "facade": "est", "position": 0.5, "largeur": 3, "profondeur": 1.6, "accroche": 2.9 }
   //   { "piece": "pendule" | "drapeau", "facade": "sud", "position": 0.5, "hauteur": 3.9 }   horloge murale
   //   { "piece": "pendule", "forme": "fronton", "facade": "sud", "position": 0.5, "diametre": 0.7 }   dans un fronton, côté égout
+  //     horloge arrêtée: "heure": "5:12" (absente: une heure de jour tirée au sort)
   //   { "piece": "bucher", "facade": "est", "position": 0.5, "longueur": 2.2, "hauteur": 1.5 }   contre un mur aveugle
   //   { "piece": "roue", "facade": "sud", "position": 0.5, "diametre": 5 }     roue de moulin
   //   { "piece": "bassin", "x": 0, "y": 0, "longueur": 3.2, "largeur": 1.8, "rotation": 90 }

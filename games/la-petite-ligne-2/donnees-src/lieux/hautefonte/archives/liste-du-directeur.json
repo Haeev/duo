@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "type": "piece",
+  "id": "liste-du-directeur",
+  "title": "Liste du directeur",
+  "look": "typed",
+  "from": "Direction générale, neuvième étage",
+  "date": "Pour demain, première heure",
+  "lines": [
+    "Inventaire avant vente. Cotes à détruire:",
+    "cote 9, affiches de bains de mer: {cote-9}.",
+    "cote 14, menus du wagon-restaurant: {cote-14}.",
+    "cote 17, registre des trains de nuit: {cote-17}.",
+    "Motif: au tableau de 1987, aucun voyageur ne part avant {premier}.",
+    "Pour être tout à fait transparent, je n'ai ouvert aucun de ces volumes.",
+    "Le directeur général, {signature}"
+  ],
+  "fields": [
+    {
+      "id": "cote-9",
+      "kind": "mention",
+      "text": "invendues",
+      "value": "invendues",
+      "zoom": null
+    },
+    {
+      "id": "cote-14",
+      "kind": "mention",
+      "text": "tachés",
+      "value": "taches",
+      "zoom": null
+    },
+    {
+      "id": "cote-17",
+      "kind": "mention",
+      "text": "sans objet",
+      "value": "sans-objet",
+      "zoom": "« Sans objet », tapé deux fois. La seconde pour s'en convaincre."
+    },
+    {
+      "id": "premier",
+      "kind": "hour",
+      "text": "6 h 55",
+      "value": "06:55",
+      "zoom": null
+    },
+    {
+      "id": "signature",
+      "kind": "hand",
+      "text": "M. Valcourt",
+      "value": "main-de-valcourt",
+      "zoom": "Une signature pressée, qui s'excuse à la fin."
+    }
+  ],
+  "stamp": {
+    "text": "À détruire",
+    "ink": "red"
+  },
+  "note": "Il écrit bien. C'est ce qui m'inquiète.",
+  "onSite": true,
+  "misleading": true
+}

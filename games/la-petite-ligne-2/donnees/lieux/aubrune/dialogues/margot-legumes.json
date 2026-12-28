@@ -50,6 +50,17 @@
             }
           ],
           "next": "a1"
+        },
+        {
+          "when": [
+            {
+              "type": "days_since",
+              "key": "aubrune.soupe.panier",
+              "of": "actor",
+              "atMost": 0
+            }
+          ],
+          "next": "deja"
         }
       ],
       "otherwise": "n1"
@@ -78,6 +89,13 @@
           "type": "give_item",
           "item": "pomme-de-terre",
           "count": 1
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.soupe.panier",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
         }
       ],
       "next": "n3"
@@ -93,6 +111,13 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Paulin dit que la soupe ne réconcilie personne. Il dit ça la bouche pleine.",
+      "emote": null,
+      "next": null
+    },
+    "deja": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Ton panier du jour est parti, et les poireaux ne repoussent pas à la minute. Repasse demain: je t'en refais un.",
       "emote": null,
       "next": null
     },

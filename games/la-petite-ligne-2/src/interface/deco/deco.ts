@@ -860,7 +860,11 @@ export function createDecoMode(options: DecoOptions): DecoMode {
     if (note !== null) {
       kind = note.kind;
       html = bubbleHtml(note.kind, note.title, note.advice);
-      anchor = localBox !== null ? anchorOf(localBox) : hoveredAt;
+      // Sans meuble en main ni pointé (vignette de l'inventaire), l'avis se lit au milieu de l'écran.
+      anchor = (localBox !== null ? anchorOf(localBox) : hoveredAt) ?? {
+        x: window.innerWidth / 2,
+        y: window.innerHeight / 2,
+      };
     } else if (local !== null && localBox !== null) {
       const name = localDef?.name ?? local.type;
       if (verdict === null) {
@@ -1069,6 +1073,19 @@ export function createDecoMode(options: DecoOptions): DecoMode {
           kind: 'no',
           until: performance.now() + DECO_UI.noteMs,
         };
+      else if (event.reason === 'deco-house-full') {
+        note = {
+          title: DECO_TEXTS.houseFull,
+          advice: DECO_TEXTS.houseFullAdvice,
+          kind: 'no',
+          until: performance.now() + DECO_UI.noteMs,
+        };
+        // Refusé dès la sortie de l'inventaire: le fantôme n'a rien derrière lui, il s'efface.
+        if (myHold() === null) {
+          local = null;
+          pendingUntil = 0;
+        }
+      }
       return true;
     },
     frame() {
