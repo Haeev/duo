@@ -1,13 +1,16 @@
 // La maison pleine (C14): la limite de meubles posés se dit à la sortie de l'inventaire et à la
-// pose; ni la sauvegarde ni le réseau ne refusent un lieu entier pour un nombre de meubles.
+// pose; une partie de la 0.24.0 qui la dépasse se charge, le surplus rangé à l'inventaire.
 import * as v from 'valibot';
 import { describe, expect, it, vi } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { PLACED_MAX } from '../src/etat/lieu';
+import { WorldSchema } from '../src/etat/monde';
 import { createHost } from '../src/reseau/hote';
 import { createGuest } from '../src/reseau/invite';
 import { createKeyedAssembler, keyedParts } from '../src/reseau/par-cles';
+import { readSave } from '../src/sauvegarde/format';
 import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
+import { ensureHousings } from '../src/simulation/logement/etat';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { createSim } from '../src/simulation/noyau/pas';
@@ -111,10 +114,48 @@ describe('maison pleine', () => {
     expect(saveAndShare(sim)).toEqual({ host: 200, guest: 200 });
   });
 
-  it('une partie qui en contient déjà 205 se charge entière et passe chez l’invité', () => {
+  it('une partie de la 0.24.0 à 205 meubles se charge: les cinq de trop vont à l’inventaire', () => {
     const sim = decoSim();
+    act(sim, 0, { type: 'deco_mode', housing: HOUSE, on: false });
+    act(sim, 1, { type: 'deco_mode', housing: HOUSE, on: false });
     fill(sim, 205);
-    expect(saveAndShare(sim)).toEqual({ host: 205, guest: 205 });
+    // Le tout dernier est un coffre plein: il reste posé avec ce qu'il contient.
+    const place = placeOf(sim);
+    const last = place.placed.at(-1);
+    if (last === undefined) throw new Error('meuble');
+    place.objects[last.id] = { store: [{ item: 'planche', count: 3 }] };
+    expect(v.safeParse(WorldSchema, sim.world).success).toBe(false);
+    const snapshot = snapshotOf(sim.world);
+    const read = readSave({ dataSchema: snapshot.dataSchema, data: snapshot.data });
+    if (!read.ok) throw new Error(read.reason);
+    const after = read.world.places[PLACE];
+    expect(after?.placed).toHaveLength(PLACED_MAX);
+    const before = housing(sim).stock['cadre-essai'] ?? 0;
+    expect(after?.housing?.[HOUSE]?.stock['cadre-essai']).toBe(before + 5);
+    expect(after?.objects[last.id]?.store).toEqual([{ item: 'planche', count: 3 }]);
+    expect(Object.keys(after?.objects ?? {})).toHaveLength(Object.keys(place.objects).length - 5);
+    // Les données lues ne sont pas modifiées, et l'invité reçoit le lieu entier.
+    expect(place.placed).toHaveLength(205);
+    expect(saveAndShare(sim)).toEqual({ host: 200, guest: 200 });
+  });
+
+  it('un logement neuf dans un lieu plein garde ses meubles de départ à l’inventaire', () => {
+    const base = content.places[PLACE];
+    const def = base?.housings[HOUSE];
+    if (base === undefined || def === undefined) throw new Error('maison');
+    const sim = newSim(content);
+    const state = placeOf(sim);
+    delete state.housing;
+    state.placed = [];
+    fill(sim, PLACED_MAX - 1);
+    const furnished = [
+      { prop: 'chaise-essai', x: 29.5, y: 9.5, rotation: 0 as const },
+      { prop: 'chaise-essai', x: 30.5, y: 9.5, rotation: 0 as const },
+    ];
+    const place = { ...base, housings: { [HOUSE]: { ...def, furnished } } };
+    ensureHousings(content, sim.world.players, place, state, 1);
+    expect(state.placed).toHaveLength(PLACED_MAX);
+    expect(housing(sim).stock['chaise-essai']).toBe((def.stock['chaise-essai'] ?? 0) + 1);
   });
 
   it('le 201e est refusé à la sortie de l’inventaire, rien n’est perdu', () => {

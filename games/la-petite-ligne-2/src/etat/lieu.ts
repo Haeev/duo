@@ -20,9 +20,9 @@ import { ServiceStateSchema } from './service';
 import { RailVehiclesSchema } from './vehicules';
 
 /**
- * Meubles posés au plus par lieu, tous logements confondus. C'est une règle de jeu, tenue par le
- * mode déco avant la pose, et non une borne du schéma: une partie qui en contient davantage doit
- * se charger et passer chez l'invité entière, jamais être refusée pour un nombre de meubles.
+ * Meubles posés au plus par lieu, tous logements confondus. Tenue avant la pose par le mode déco et
+ * les meubles de départ (`simulation/logement/`): le schéma refuserait le lieu entier au-delà. Une
+ * partie de la 0.24.0, sans cette règle, peut la dépasser: `sauvegarde/format.ts` range le surplus.
  */
 export const PLACED_MAX = 200;
 
@@ -75,7 +75,7 @@ const placeSlow = {
   /** Jour du départ des joueurs, pour le rattrapage au retour; `null`: ils y sont. */
   leftOn: v.nullable(v.pipe(IntSchema, v.minValue(1))),
   /** Meubles posés par les joueurs. */
-  placed: v.array(PlacedPropSchema),
+  placed: v.pipe(v.array(PlacedPropSchema), v.maxLength(PLACED_MAX)),
   nextPlacedId: v.pipe(IntSchema, v.minValue(0)),
   /** État des briques de chaque meuble (carte et joueurs), par identifiant d'instance. */
   objects: v.record(IdSchema, BrickStatesSchema),
