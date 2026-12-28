@@ -1,0 +1,147 @@
+/**
+ * Lots de chargement par lieu (ADR 0029): un lieu qui a un `donnees-src/lieux/<lieu>/lot.json` sort
+ * du démarrage du jeu. Ses fiches et ses portraits vivent dans deux lots à lui, `fiches-<lieu>` et
+ * `portraits-<lieu>`, chargés quand on y va (`src/donnees/lieux-a-la-demande.ts`). Un lieu sans
+ * `lot.json` (Aubrune, les lieux d'essai) reste au démarrage. Le module partage les fichiers entre
+ * les lots et n'en connaît aucun par son nom: ajouter un lieu ne touche ni à lui ni au moteur.
+ *
+ * Modules fournis au jeu (types: `src/donnees/modules-lots.d.ts`):
+ *   virtual:lots/fiches              fiches du démarrage, par chemin depuis la racine du paquet
+ *   virtual:lots/portraits           portraits du démarrage (texte SVG)
+ *   virtual:lots/lieux               pour chaque lieu à lots, de quoi charger ses deux lots
+ *   virtual:lots/fiches-<lieu>, virtual:lots/portraits-<lieu>
+ */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import * as v from 'valibot';
+import type { Plugin } from 'vite';
+
+const PREFIX = 'virtual:lots/';
+const PORTRAITS = '/assets/commun/interface/portraits';
+const PROPS = '/donnees/commun/meubles';
+
+const Id = v.pipe(v.string(), v.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/));
+
+/** `lot.json` d'un lieu: ce qui, hors de son dossier, ne sert qu'à lui. */
+const LotSchema = v.strictObject({
+  schema: v.literal(1),
+  /** Séries de meubles (`series` de `commun/meubles/*.json`) propres au lieu. */
+  series: v.array(Id),
+  /** Portraits des personnages qu'on ne rencontre que là. */
+  portraits: v.array(Id),
+  pourquoi: v.string(),
+});
+
+export interface PlaceLot {
+  readonly place: string;
+  /** Meubles communs propres au lieu, en chemins depuis la racine du paquet. */
+  readonly props: readonly string[];
+  readonly portraits: readonly string[];
+}
+
+function readJson(file: string): unknown {
+  return JSON.parse(readFileSync(file, 'utf8')) as unknown;
+}
+
+/** Les lots déclarés dans ce paquet, dans l'ordre des lieux. Lève si une déclaration est fausse. */
+export function readLots(root: string): PlaceLot[] {
+  const base = path.join(root, 'donnees-src', 'lieux');
+  if (!existsSync(base)) return [];
+  const seriesOf = new Map<string, string[]>();
+  const props = path.join(root, PROPS);
+  for (const name of existsSync(props) ? readdirSync(props).sort() : []) {
+    if (!name.endsWith('.json')) continue;
+    const { series } = readJson(path.join(props, name)) as { series?: unknown };
+    if (typeof series === 'string')
+      seriesOf.set(series, [...(seriesOf.get(series) ?? []), `${PROPS}/${name}`]);
+  }
+  const lots: PlaceLot[] = [];
+  const owners = new Map<string, string>();
+  for (const place of readdirSync(base).sort()) {
+    const file = path.join(base, place, 'lot.json');
+    if (!existsSync(file)) continue;
+    const read = v.safeParse(LotSchema, readJson(file));
+    if (!read.success)
+      throw new Error(`${file}: ${read.issues.map((issue) => issue.message).join('; ')}`);
+    const { series, portraits } = read.output;
+    for (const claim of [
+      ...series.map((id) => `série « ${id} »`),
+      ...portraits.map((id) => `portrait « ${id} »`),
+    ]) {
+      const other = owners.get(claim);
+      if (other !== undefined) throw new Error(`${file}: ${claim} déjà dans le lot de ${other}`);
+      owners.set(claim, place);
+    }
+    lots.push({ place, props: series.flatMap((id) => seriesOf.get(id) ?? []), portraits });
+  }
+  return lots;
+}
+
+const glob = (patterns: readonly string[], options: string): string =>
+  `import.meta.glob(${JSON.stringify(patterns)}, { eager: true, import: 'default'${options} })`;
+const filesGlob = (patterns: readonly string[]): string =>
+  `export default ${glob(patterns, '')};\n`;
+const drawingsGlob = (patterns: readonly string[]): string =>
+  `export default ${glob(patterns, ", query: '?raw'")};\n`;
+
+const drawing = (id: string): string => `${PORTRAITS}/${id}.svg`;
+/** La fiche `lieu.json` reste au démarrage: le quai doit savoir si le lieu existe et s'il est ouvert. */
+const cardOf = (place: string): string => `/donnees/lieux/${place}/lieu.json`;
+
+/** Le code d'un module `virtual:lots/<name>`, `null` si ce nom n'existe pas. */
+function moduleCode(name: string, lots: readonly PlaceLot[]): string | null {
+  if (name === 'fiches') {
+    const apart = lots.flatMap((lot) => [
+      `!/donnees/lieux/${lot.place}/**`,
+      ...lot.props.map((file) => `!${file}`),
+    ]);
+    const cards = lots.map((lot) => cardOf(lot.place));
+    return `export default { ...${glob(['/donnees/**/*.json', ...apart], '')}, ...${
+      cards.length === 0 ? '{}' : glob(cards, '')
+    } };\n`;
+  }
+  if (name === 'portraits')
+    return drawingsGlob([
+      drawing('*'),
+      ...lots.flatMap((lot) => lot.portraits.map((id) => `!${drawing(id)}`)),
+    ]);
+  if (name === 'lieux') {
+    const entries = lots.map(({ place }) => {
+      const load = (kind: string): string =>
+        `() => import(${JSON.stringify(`${PREFIX}${kind}-${place}`)}).then((m) => m.default)`;
+      return `${JSON.stringify(place)}: { files: ${load('fiches')}, portraits: ${load('portraits')} }`;
+    });
+    return `export default { ${entries.join(', ')} };\n`;
+  }
+  for (const lot of lots) {
+    if (name === `fiches-${lot.place}`)
+      return filesGlob([
+        `/donnees/lieux/${lot.place}/**/*.json`,
+        `!${cardOf(lot.place)}`,
+        ...lot.props,
+      ]);
+    if (name === `portraits-${lot.place}`)
+      return lot.portraits.length === 0
+        ? 'export default {};\n'
+        : drawingsGlob(lot.portraits.map(drawing));
+  }
+  return null;
+}
+
+/** Le greffon de Vite et de Vitest qui fournit les modules `virtual:lots/...`. */
+export function placeLots(): Plugin {
+  let root = '';
+  return {
+    name: 'lpl-lots-lieux',
+    configResolved(config) {
+      root = config.root;
+    },
+    resolveId(id) {
+      return id.startsWith(PREFIX) ? `\0${id}` : null;
+    },
+    load(id) {
+      if (!id.startsWith(`\0${PREFIX}`)) return null;
+      return moduleCode(id.slice(PREFIX.length + 1), readLots(root));
+    },
+  };
+}

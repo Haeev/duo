@@ -5,6 +5,8 @@
  */
 import { terrainProblem } from './carte';
 import type { Content, PlaceContent } from './charger';
+import { drain, type Steps } from './etapes';
+import { placeCard, placeIsKnown } from './lieux';
 import type { ShopDef } from './schemas/commerce';
 import { objectsById, poseHeight } from './poses';
 import { shopProblems } from '../simulation/commerces/validation';
@@ -119,7 +121,7 @@ export function checkCondition(
       }
       return;
     case 'place_is':
-      if (!(c.place in content.places)) problems.push(`${at}: lieu inconnu « ${c.place} »`);
+      if (!placeIsKnown(content, c.place)) problems.push(`${at}: lieu inconnu « ${c.place} »`);
       return;
     case 'bond_at_least':
       if (!Object.values(content.places).some((p) => p.villagers.some((v) => v.id === c.villager)))
@@ -497,9 +499,9 @@ function checkPlace(content: Content, place: PlaceContent, problems: string[]): 
     else if (blockedAt(p.x, p.y)) problems.push(`${at}: point « ${id} » dans une zone bloquée`);
   }
   for (const link of def.links) {
-    const other = content.places[link];
+    const other = placeCard(content, link);
     if (other === undefined) problems.push(`${at}: lieu relié inconnu « ${link} »`);
-    else if (!other.def.links.includes(def.id))
+    else if (!other.links.includes(def.id))
       problems.push(`${at}: le lien vers « ${link} » n'est pas écrit dans l'autre sens`);
   }
   const objectIds = new Set<string>();
@@ -743,6 +745,11 @@ function checkEvents(content: Content, problems: string[]): void {
 }
 
 export function validateContent(content: Content): string[] {
+  return drain(contentChecks(content));
+}
+
+/** Les mêmes contrôles, qui cèdent la main entre deux familles (chargement d'un lieu en jeu). */
+export function* contentChecks(content: Content): Steps<string[]> {
   const problems: string[] = [];
   const { settings, needs, bags } = content;
   const { catalogue, morphologies } = content;
@@ -783,7 +790,7 @@ export function validateContent(content: Content): string[] {
     else if (!morphs.includes(gender))
       problems.push(`commun/reglages.json: « ${id} » n'est pas une silhouette « ${gender} »`);
   }
-  if (!(settings.start.place in content.places))
+  if (!placeIsKnown(content, settings.start.place))
     problems.push(`commun/reglages.json: lieu de départ inconnu « ${settings.start.place} »`);
   if (settings.movement.runSpeed < settings.movement.walkSpeed)
     problems.push('commun/reglages.json: la course est plus lente que la marche');
@@ -835,6 +842,7 @@ export function validateContent(content: Content): string[] {
     }
   }
   for (const prop of Object.values(content.props)) checkBricks(content, prop, problems);
+  yield;
   problems.push(...checkRecipes(content));
   problems.push(...checkPlans(content));
   // Coins de pêche: chaque poisson de la table est une prise connue avec son bloc `fish`.
@@ -855,7 +863,7 @@ export function validateContent(content: Content): string[] {
     const at = `commun/prises/${entry.id}.json`;
     if (!(entry.item in content.items)) problems.push(`${at}: objet inconnu « ${entry.item} »`);
     for (const place of entry.places)
-      if (!(place in content.places)) problems.push(`${at}: lieu inconnu « ${place} »`);
+      if (!placeIsKnown(content, place)) problems.push(`${at}: lieu inconnu « ${place} »`);
     for (const bait of entry.baits ?? [])
       if (!(bait.item in content.items)) problems.push(`${at}: appât inconnu « ${bait.item} »`);
     const unique = entry.unique;
@@ -873,21 +881,37 @@ export function validateContent(content: Content): string[] {
     if (spots.some((s) => s.table.some((row) => row.catch === entry.id)))
       problems.push(`${at}: une prise unique ne va dans aucune table de coin de pêche`);
   }
-  for (const place of Object.values(content.places)) checkPlace(content, place, problems);
+  yield;
+  for (const place of Object.values(content.places)) {
+    checkPlace(content, place, problems);
+    yield;
+  }
   checkEvents(content, problems);
   // Accords de genre des répliques (cahier 1.5): balise complète, aucun accord au joueur hors balise.
   problems.push(...validateDialogueTexts(content));
+  yield;
   problems.push(...validateHarvestContent(content));
+  yield;
   problems.push(...validateFarmContent(content));
+  yield;
   problems.push(...validateVillagerLives(content, checkCondition));
+  yield;
   // Suites de quêtes et scènes: références, et aucune suite qui puisse se bloquer.
   problems.push(...validateStory(content, { condition: checkCondition, effect: checkEffect }));
+  yield;
   problems.push(...validateHousings(content));
+  yield;
   problems.push(...validateOrders(content, { condition: checkCondition, effect: checkEffect }));
+  yield;
   problems.push(...validateRequests(content, { condition: checkCondition }));
+  yield;
   problems.push(...validatePassages(content));
+  yield;
   problems.push(...validateMusic(content));
+  yield;
   problems.push(...validateStreet(content));
+  yield;
   problems.push(...validateServices(content, { condition: checkCondition, effect: checkEffect }));
+  yield;
   return problems;
 }

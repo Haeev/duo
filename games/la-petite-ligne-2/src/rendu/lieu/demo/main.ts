@@ -13,7 +13,7 @@
 import plan from '../../../../donnees/lieux/aubrune/plan.json';
 import { planToMap } from '../../../../outils/plan-vers-lieu';
 import { loadContent } from '../../../donnees/charger';
-import { DATA_FILES } from '../../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../donnees/fichiers-outils';
 import type { WorldState } from '../../../etat/monde';
 import type { GameView } from '../../../session';
 import { createPlaceState, createWorld } from '../../../simulation/noyau/monde';
@@ -80,7 +80,7 @@ const numberParam = (name: string): number | null => {
 };
 
 const { map } = planToMap(plan, { place: PLACE, annex: 48 });
-const files: Record<string, unknown> = { ...DATA_FILES };
+const files: Record<string, unknown> = { ...ALL_DATA_FILES };
 files[`lieux/${PLACE}/carte.json`] = JSON.parse(JSON.stringify(map)) as unknown;
 files[`lieux/${PLACE}/lieu.json`] = {
   schema: 1,

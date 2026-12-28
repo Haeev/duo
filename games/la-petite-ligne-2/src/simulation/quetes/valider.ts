@@ -7,6 +7,7 @@
  * personne à qui parler.
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
+import { placeIsKnown } from '../../donnees/lieux';
 import type {
   QuestLineDef,
   QuestStepDef,
@@ -324,7 +325,7 @@ function checkEffects(env: Env, effects: readonly StepEffect[], at: string): voi
         break;
       case 'travel_to':
         if (e.place === place.def.id) problems.push(`${at}: départ vers le lieu même`);
-        if (!(e.place in env.content.places) && e.ending === undefined)
+        if (!placeIsKnown(env.content, e.place) && e.ending === undefined)
           problems.push(
             `${at}: lieu « ${e.place} » absent du jeu et pas d'écran de fin (\`ending\`)`,
           );

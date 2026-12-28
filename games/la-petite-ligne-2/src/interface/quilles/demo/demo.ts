@@ -11,7 +11,7 @@
 import manifest from '../../../../duo-game.json';
 import type { GameAction } from '../../../actions';
 import { loadContent } from '../../../donnees/charger';
-import { DATA_FILES } from '../../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../donnees/fichiers-outils';
 import type { PlayerIndex } from '../../../donnees/schemas/communs';
 import { createRenderer, gameDecorModels } from '../../../rendu/index';
 import type { GameView } from '../../../session';
@@ -42,7 +42,7 @@ const screen = params.get('ecran') ?? 'piste';
 const local: PlayerIndex = screen === 'guetteur' ? 1 : 0;
 const other: PlayerIndex = local === 0 ? 1 : 0;
 
-const content = loadContent(DATA_FILES);
+const content = loadContent(ALL_DATA_FILES);
 const world = createWorld(content, 7, [
   { id: 'a', name: 'Camille' },
   { id: 'b', name: 'Sacha' },

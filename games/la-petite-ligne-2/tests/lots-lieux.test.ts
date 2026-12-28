@@ -1,0 +1,350 @@
+// Lots par lieu (ADR 0029): un lieu qui a un `lot.json` ne pèse pas au démarrage, arrive d'un bloc
+// chez chacun des deux joueurs avant de s'afficher, et se reprend depuis une sauvegarde. Hautefonte
+// est assemblée en mémoire, comme dans ses autres tests; un lieu factice prouve que le suivant se
+// branche sans toucher au moteur.
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { startLocalDuo, type LocalDuo } from '@duo/sdk-dev';
+import { build } from 'vite';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import manifest from '../duo-game.json';
+import { dossierGabarit, PAQUET } from '../outils/lieu/source';
+import { placeLots, readLots } from '../outils/lots-lieux';
+import { plan } from '../outils/nouveau';
+import type { GameAction } from '../src/actions';
+import { ContentError, loadContent, type Content } from '../src/donnees/charger';
+import { createPlaceLoader, type PlaceLoader } from '../src/donnees/lieux-a-la-demande';
+import {
+  hasDrawnPortrait,
+  loadPlacePortraits,
+  loadStartPortraits,
+} from '../src/interface/portrait';
+import { restoreWorld, savedPlaces, snapshotOf } from '../src/sauvegarde/sauvegarde';
+import { createSession, type Session } from '../src/session';
+import { idleInput } from '../src/simulation/noyau/entrees';
+import { HOOKS } from '../src/simulation/quetes/crochets';
+import { storyOf } from '../src/simulation/quetes/faits';
+import type { Sim } from '../src/simulation/noyau/pas';
+import { queueScene } from '../src/simulation/scenes/lecteur';
+import { foreseenPlaces } from '../src/simulation/voyage';
+import { dataFiles, newSim } from './aides';
+import { contextOf, wait } from './aides-l3';
+import { HAUTEFONTE, hautefonteFiles, storyFiles } from './aides-hautefonte';
+
+type Files = Record<string, unknown>;
+
+/** Les fiches du démarrage et le lot du lieu, partagés comme le fait la fabrication. */
+function share(
+  files: Files,
+  place: string,
+  props: readonly string[],
+): { start: Files; lot: Files } {
+  const start: Files = {};
+  const lot: Files = {};
+  for (const [file, value] of Object.entries(files)) {
+    const own = file.startsWith(`lieux/${place}/`) && file !== `lieux/${place}/lieu.json`;
+    (own || props.includes(`/donnees/${file}`) ? lot : start)[file] = value;
+  }
+  return { start, lot };
+}
+
+const declared = readLots(PAQUET).find((l) => l.place === HAUTEFONTE);
+if (declared === undefined) throw new Error('Hautefonte sans lot.json');
+
+/** Une machine: son contenu de démarrage, son chargeur, et le journal de ce qu'il a lu. */
+function machine(
+  start: Files,
+  lot: Files,
+): { content: Content; places: PlaceLoader; read: string[] } {
+  const read: string[] = [];
+  const content = loadContent(start, new Set([HAUTEFONTE]));
+  const places = createPlaceLoader({
+    content,
+    read: async (place) => {
+      read.push(place);
+      await loadPlacePortraits(place);
+      return lot;
+    },
+  });
+  return { content, places, read };
+}
+
+/** L'histoire demande le départ, sans attendre la fin des scènes du premier matin. */
+function askToLeave(sim: Sim, ending: string | null): void {
+  wait(sim, 0.2);
+  const story = storyOf(sim.world);
+  story.scene = null;
+  story.queue = [];
+  story.departure = { to: HAUTEFONTE, since: sim.world.tick, ending };
+}
+
+describe('lots de Hautefonte', () => {
+  let files: Files;
+  let start: Files;
+  let lot: Files;
+
+  beforeAll(async () => {
+    files = await hautefonteFiles();
+    ({ start, lot } = share(files, HAUTEFONTE, declared.props));
+    // La foule n'a rien à voir avec les lots et son contrôle est long: un seul test la garde.
+    lot = Object.fromEntries(Object.entries(lot).filter(([file]) => !file.endsWith('/foule.json')));
+    await loadStartPortraits();
+  });
+
+  it('fermé: connu du jeu, mais aucun lot lu, même au départ de l’autorail', () => {
+    const place = `lieux/${HAUTEFONTE}/lieu.json`;
+    const closed = { ...start, [place]: { ...(start[place] as object), open: false } };
+    const { content, places, read } = machine(closed, lot);
+    expect(content.places[HAUTEFONTE]).toBeUndefined();
+    expect(content.awaited[HAUTEFONTE]?.name).toBe('Hautefonte');
+    const sim = newSim(content);
+    askToLeave(sim, 'a-suivre-hautefonte');
+    places.request(foreseenPlaces(content, sim.world));
+    const events = wait(sim, 3);
+    expect(events.map((e) => e.type)).toContain('chapter_ended');
+    expect(places.busy()).toBe(false);
+    expect(read).toEqual([]);
+    expect(hasDrawnPortrait('nanou')).toBe(false);
+  });
+
+  it('ouvert: la scène du départ suffit à faire venir les lots, et le départ les attend', () => {
+    const { content } = machine(start, lot);
+    const sim = newSim(content);
+    expect(foreseenPlaces(content, sim.world)).toEqual([]);
+    const story = storyOf(sim.world);
+    story.scene = null;
+    story.queue = [];
+    expect(queueScene(contextOf(sim), 'en-voiture', 0, HOOKS)).toBe(true);
+    expect(foreseenPlaces(content, sim.world)).toEqual([HAUTEFONTE]);
+    story.scene = null;
+    story.departure = { to: HAUTEFONTE, since: sim.world.tick, ending: null };
+    wait(sim, 4);
+    // Lots jamais venus: on reste à quai, le départ n'est pas perdu.
+    expect(sim.world.common).toMatchObject({ phase: 'day', place: 'aubrune' });
+    expect(story.departure).toBeDefined();
+  });
+
+  /** Fait tourner les deux séances jusqu'à `until`, un pas après l'autre. */
+  async function play(host: Session, guest: Session, until: () => boolean): Promise<void> {
+    for (let i = 1; i < 6000 && !until(); i++) {
+      host.step(idleInput(i));
+      guest.step(idleInput(i));
+      await new Promise((resolve) => setTimeout(resolve, 1));
+    }
+    expect(until()).toBe(true);
+  }
+
+  async function together(run: (duo: LocalDuo<GameAction>) => Promise<void>): Promise<void> {
+    const duo = await startLocalDuo<GameAction>({
+      manifest,
+      conditions: { latencyMs: 2, jitterMs: 0, spikeProbability: 0 },
+      seed: 5,
+    });
+    try {
+      await duo.start();
+      await run(duo);
+      expect(duo.logs.filter((entry) => entry.level === 'error')).toEqual([]);
+    } finally {
+      duo.dispose();
+    }
+  }
+
+  it('à l’arrivée, chacun lit ses lots avant de voir le lieu', async () => {
+    const mine = machine(start, lot);
+    const theirs = machine(start, lot);
+    await together(async (duo) => {
+      const host = createSession({ duo: duo.hostGame, ...mine });
+      const guest = createSession({ duo: duo.guestGame, ...theirs });
+      const sim = host.hostSim();
+      if (sim === null) throw new Error('hôte sans simulation');
+      await play(host, guest, () => guest.view.world() !== null);
+      expect([mine.read, theirs.read]).toEqual([[], []]);
+      askToLeave(sim, null);
+      sim.revisions.common += 1;
+      await play(host, guest, () => {
+        // Ce que chaque écran lirait à cet instant: jamais le lieu sans ses fiches ni ses portraits.
+        for (const { view } of [host, guest]) {
+          if (view.world()?.common.place !== HAUTEFONTE) continue;
+          expect(view.content.places[HAUTEFONTE]).toBeDefined();
+          expect(hasDrawnPortrait('nanou')).toBe(true);
+        }
+        return guest.view.world()?.common.place === HAUTEFONTE;
+      });
+      expect([mine.read, theirs.read]).toEqual([[HAUTEFONTE], [HAUTEFONTE]]);
+      expect(Object.keys(guest.view.world()?.places[HAUTEFONTE]?.villagers ?? {})).toContain(
+        'nanou',
+      );
+      host.dispose();
+      guest.dispose();
+    });
+  });
+
+  it('une partie enregistrée à Hautefonte se reprend avec ses fiches, chez les deux', async () => {
+    const before = machine(start, lot);
+    await before.places.load([HAUTEFONTE]);
+    const sim = newSim(before.content);
+    askToLeave(sim, null);
+    wait(sim, 2);
+    const snapshot = snapshotOf(sim.world, before.content);
+    const saved = {
+      slot: 1,
+      label: snapshot.label,
+      gameVersion: manifest.version,
+      dataSchema: snapshot.dataSchema,
+      data: JSON.parse(JSON.stringify(snapshot.data)) as { players: { member: string }[] },
+    };
+    expect(savedPlaces(saved)).toContain(HAUTEFONTE);
+
+    const mine = machine(start, lot);
+    const theirs = machine(start, lot);
+    await together(async (duo) => {
+      const ids = [duo.hostGame.host.id, duo.hostGame.guest.id];
+      saved.data.players.forEach((p, i) => (p.member = ids[i] ?? ''));
+      if (duo.hostGame.role !== 'host') throw new Error('rôle inattendu');
+      const hostGame = { ...duo.hostGame, saves: { ...duo.hostGame.saves, loaded: saved } };
+      // Une reprise sans les lots est une faute du jeu, jamais une partie refusée.
+      expect(() =>
+        restoreWorld(mine.content, saved, [duo.hostGame.host, duo.hostGame.guest]),
+      ).toThrow(/avant les lots/);
+      await mine.places.load(savedPlaces(saved));
+      const host = createSession({ duo: hostGame, ...mine });
+      const guest = createSession({ duo: duo.guestGame, ...theirs });
+      expect(host.notice).toBeNull();
+      expect(host.view.world()?.common.place).toBe(HAUTEFONTE);
+      await play(host, guest, () => guest.ready());
+      expect(guest.view.world()?.common.place).toBe(HAUTEFONTE);
+      expect(theirs.content.places[HAUTEFONTE]?.villagers.length).toBeGreaterThan(5);
+      host.dispose();
+      guest.dispose();
+    });
+  });
+
+  it('le lieu arrivé après coup est le même que lu au démarrage, foule comprise', async () => {
+    const { content, places } = machine(start, share(files, HAUTEFONTE, declared.props).lot);
+    await places.load([HAUTEFONTE]);
+    const whole = loadContent(files);
+    expect(content).toEqual(whole);
+    for (const table of ['props', 'places'] as const)
+      expect(Object.keys(content[table])).toEqual(Object.keys(whole[table]));
+  });
+
+  it('une fiche fausse dans un lot arrête le jeu en nommant le fichier', async () => {
+    const file = `lieux/${HAUTEFONTE}/habitants/nanou.json`;
+    const { places } = machine(start, { ...lot, [file]: { schema: 1 } });
+    places.request([HAUTEFONTE]);
+    await vi.waitFor(() => {
+      expect(places.busy()).toBe(false);
+    });
+    expect(() => {
+      places.check();
+    }).toThrow(ContentError);
+    expect(() => {
+      places.check();
+    }).toThrow(/habitants\/nanou\.json/);
+  });
+
+  it('chaque visage est dans le lot du lieu, ou au démarrage s’il se montre ailleurs', () => {
+    const elsewhere = new Set(
+      Object.keys(dataFiles())
+        .filter((f) => f.includes('/habitants/') && !f.startsWith(`lieux/${HAUTEFONTE}/`))
+        .map((f) => path.basename(f, '.json')),
+    );
+    for (const file of Object.keys(storyFiles()).filter((f) => f.includes('/habitants/'))) {
+      const id = path.basename(file, '.json');
+      expect(declared.portraits.includes(id), id).toBe(!elsewhere.has(id));
+    }
+  });
+});
+
+describe('gabarit: un lieu de plus', () => {
+  const ID = 'lieu-factice';
+  let paquet: string;
+
+  beforeAll(() => {
+    paquet = mkdtempSync(path.join(tmpdir(), 'duo-lots-'));
+  });
+  afterAll(() => {
+    rmSync(paquet, { recursive: true, force: true });
+  });
+
+  const write = (file: string, text: string): void => {
+    mkdirSync(path.dirname(path.join(paquet, file)), { recursive: true });
+    writeFileSync(path.join(paquet, file), text);
+  };
+
+  it('un lot.json, un portrait et une fiche suffisent: deux lots à lui, rien au démarrage', async () => {
+    cpSync(path.join(dossierGabarit(), '..', 'lot.jsonc'), path.join(paquet, 'gabarit.jsonc'));
+    const lot = readFileSync(path.join(paquet, 'gabarit.jsonc'), 'utf8')
+      .replace(/^\s*\/\/.*$/gm, '')
+      .replace('"serie-du-lieu"', '"factice"')
+      .replace('"habitant-du-lieu"', '"visage-factice"');
+    write(`donnees-src/lieux/${ID}/lot.json`, lot);
+    write(`donnees/lieux/${ID}/lieu.json`, '{"marque":"fiche-lieu"}');
+    write(`donnees/lieux/${ID}/habitants/visage-factice.json`, '{"marque":"fiche-habitant"}');
+    write('donnees/commun/meubles/banc-factice.json', '{"series":"factice","marque":"banc-a-lui"}');
+    write('donnees/commun/meubles/banc.json', '{"series":null,"marque":"banc-commun"}');
+    const portraits = 'assets/commun/interface/portraits';
+    write(`${portraits}/visage-factice.svg`, '<svg id="portrait-a-lui"/>');
+    write(`${portraits}/firmin.svg`, '<svg id="portrait-commun"/>');
+    write(
+      'entree.js',
+      `import lots from 'virtual:lots/lieux';
+       globalThis.jeu = [lots, () => import('virtual:lots/fiches'), () => import('virtual:lots/portraits')];`,
+    );
+    await build({
+      root: paquet,
+      configFile: false,
+      logLevel: 'silent',
+      plugins: [placeLots()],
+      build: { rolldownOptions: { input: path.join(paquet, 'entree.js') } },
+    });
+    const out = path.join(paquet, 'dist', 'assets');
+    const chunk = (name: string): string => {
+      const file = readdirSync(out).find((f) => f.startsWith(`${name}-`));
+      if (file === undefined) throw new Error(`lot ${name} absent: ${readdirSync(out).join(', ')}`);
+      return readFileSync(path.join(out, file), 'utf8');
+    };
+    const marks = [
+      'fiche-lieu',
+      'fiche-habitant',
+      'banc-a-lui',
+      'banc-commun',
+      'portrait-a-lui',
+      'portrait-commun',
+    ];
+    const inside = (name: string): string[] => marks.filter((mark) => chunk(name).includes(mark));
+    expect(inside(`fiches-${ID}`)).toEqual(['fiche-habitant', 'banc-a-lui']);
+    expect(inside(`portraits-${ID}`)).toEqual(['portrait-a-lui']);
+    const rest = readdirSync(out)
+      .filter((f) => !f.includes(ID))
+      .map((f) => readFileSync(path.join(out, f), 'utf8'))
+      .join('\n');
+    expect(marks.filter((mark) => rest.includes(mark))).toEqual([
+      'fiche-lieu',
+      'banc-commun',
+      'portrait-commun',
+    ]);
+  });
+
+  it('le lieu du gabarit, arrivé par son lot, est jouable comme les autres', async () => {
+    const files = dataFiles();
+    for (const file of plan(path.join(PAQUET, 'donnees', '_gabarits'), 'lieu', ID, null))
+      files[file.path] = file.value;
+    const { start, lot } = share(files, ID, []);
+    const content = loadContent(start, new Set([ID]));
+    expect(content.places[ID]).toBeUndefined();
+    const places = createPlaceLoader({ content, read: () => Promise.resolve(lot) });
+    await places.load([ID]);
+    expect(content.places[ID]?.map.points.descente).toBeDefined();
+    expect(content.awaited[ID]).toBeUndefined();
+  });
+});

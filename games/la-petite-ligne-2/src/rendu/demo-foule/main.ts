@@ -10,7 +10,7 @@
  * mesure ouvert: appels par passe dans `demoFoule.passes()`), `panneau=0`.
  */
 import { loadContent } from '../../donnees/charger';
-import { DATA_FILES } from '../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../donnees/fichiers-outils';
 import type { WorldState } from '../../etat/monde';
 import type { GameView } from '../../session';
 import { createPlaceState, createWorld } from '../../simulation/noyau/monde';
@@ -69,7 +69,7 @@ const withCrowd = params.get('foule') !== '0';
  * par sens: 40 à la fois.
  */
 function streetFiles(): Record<string, unknown> {
-  const files: Record<string, unknown> = { ...DATA_FILES };
+  const files: Record<string, unknown> = { ...ALL_DATA_FILES };
   files[`lieux/${PLACE}/lieu.json`] = {
     schema: 1,
     id: PLACE,

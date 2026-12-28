@@ -8,6 +8,7 @@
  */
 import type { Net, PauseReason } from '@duo/sdk';
 import type { Content } from '../donnees/charger';
+import { awaitedAmong } from '../donnees/lieux';
 import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { PlayerSlow } from '../etat/joueur';
 import type { PlaceSlow, PlaceState } from '../etat/lieu';
@@ -90,6 +91,8 @@ export interface GuestOptions {
   /** Horloge locale en millisecondes (arrivée des instantanés), la même que celle de `render`. */
   readonly now?: () => number;
   readonly settings?: NetSettings;
+  /** Des lieux où la partie se joue ou est passée attendent dans leurs lots: à charger (ADR 0029). */
+  readonly onPlacesNeeded?: (places: readonly string[]) => void;
 }
 
 function placeFrom(content: Content, id: string, slow: PlaceSlow, fast: FastMessage): PlaceState {
@@ -157,6 +160,8 @@ export function createGuest(
   /** Copie assemblée, refaite seulement quand un message est arrivé depuis. */
   let assembled: WorldState | null = null;
   let stale = true;
+  /** L'état est complet mais un lieu manque au contenu: on réessaie à la prochaine lecture. */
+  let waitsForPlaces = false;
   let status: PlaceStatus = { kind: 'waiting' };
   /** Premier pas de l'hôte dans le lieu courant: un instantané plus ancien décrit l'ancien lieu. */
   let placeSince = 0;
@@ -178,11 +183,19 @@ export function createGuest(
     for (const listener of listeners) listener(event);
   }
 
+  /** Demande ceux de ces lieux qui ne sont pas là; vrai s'il en manque. */
+  function needPlaces(places: readonly string[]): boolean {
+    const missing = awaitedAmong(content, places);
+    if (missing.length > 0) options.onPlacesNeeded?.(missing);
+    return missing.length > 0;
+  }
+
   function onCommon(message: SliceMessage<'common'>): void {
     const before = common?.common.place ?? null;
     common = message;
     stale = true;
     const to = message.common.place;
+    needPlaces([to]);
     if (before === null || before === to) return;
     // Bascule: rien de l'ancien lieu ne s'applique au nouveau (instantanés, prédiction, geste).
     placeSince = message.tick;
@@ -264,6 +277,11 @@ export function createGuest(
     // Pendant une bascule, on garde l'ancien état entier tant que le nouveau lieu n'est pas complet.
     if (place.id !== common.common.place || fast.place !== place.id || fast.tick < placeSince)
       return assembled;
+    // Ses fiches arrivent encore: rien ne s'affiche à moitié (ni habitant, ni portrait manquant).
+    if (needPlaces([place.id, ...known.opened])) {
+      waitsForPlaces = true;
+      return assembled;
+    }
     if (status.kind !== 'settled' || status.place !== place.id)
       status = { kind: 'settled', place: place.id };
     return {
@@ -283,8 +301,9 @@ export function createGuest(
 
   function world(): WorldState | null {
     if (stale) {
+      waitsForPlaces = false;
       assembled = assemble();
-      stale = false;
+      stale = waitsForPlaces;
       if (assembled !== null && me === null) me = assembled.players[0].member === member ? 0 : 1;
     }
     return assembled;

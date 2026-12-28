@@ -5,6 +5,7 @@
  */
 import * as v from 'valibot';
 import type { Content } from './charger';
+import { placeIsKnown } from './lieux';
 import {
   CollectionEntrySchema,
   CollectionsFileSchema,
@@ -83,33 +84,57 @@ function parseFolder<T extends v.GenericSchema<unknown, { id: string }>>(
 
 const PLACE_FILE = /^lieux\/([^/]+)\/lieu\.json$/;
 
-/** `null` si `commun/temps.json` ou `commun/collections.json` manque ou est faux (problème noté). */
+/** Le temps d'un lieu et ses zones de terrain. */
+interface PlaceTime {
+  readonly climate: ClimateDef | null;
+  readonly events: readonly CalendarEventDef[];
+  /** Absent: aucune zone (lieu sans `nature.json`). */
+  readonly nature: NatureDef | null;
+}
+
+export function readPlaceTime(
+  files: Files,
+  place: string,
+  defaultClimate: ClimateDef | null,
+  problems: string[],
+): PlaceTime {
+  const base = `lieux/${place}`;
+  return {
+    climate:
+      `${base}/climat.json` in files
+        ? parseAt(ClimateSchema, files, `${base}/climat.json`, problems)
+        : defaultClimate,
+    nature:
+      `${base}/nature.json` in files
+        ? parseAt(NatureSchema, files, `${base}/nature.json`, problems)
+        : null,
+    events: Object.values(parseFolder(CalendarEventSchema, files, `${base}/evenements`, problems)),
+  };
+}
+
+/**
+ * `null` si `commun/temps.json` ou `commun/collections.json` manque ou est faux (problème noté).
+ * `apart`: les lieux dont le contenu se charge à l'arrivée, laissés de côté.
+ */
 export function loadTimeAndBook(
   files: Files,
   problems: string[],
+  apart: ReadonlySet<string>,
 ): { time: TimeContent; book: BookContent } | null {
   for (const path of ['commun/temps.json', 'commun/collections.json'])
     if (!(path in files)) problems.push(`${path}: fichier absent`);
   const file = parseAt(TimeFileSchema, files, 'commun/temps.json', problems);
   const categories = parseAt(CollectionsFileSchema, files, 'commun/collections.json', problems);
   const climates: Record<string, ClimateDef> = {};
-  const events: Record<string, CalendarEventDef[]> = {};
+  const events: Record<string, readonly CalendarEventDef[]> = {};
   const nature: Record<string, NatureDef> = {};
   for (const path of Object.keys(files).sort()) {
     const place = PLACE_FILE.exec(path)?.[1];
-    if (place === undefined) continue;
-    const base = `lieux/${place}`;
-    if (`${base}/climat.json` in files) {
-      const climate = parseAt(ClimateSchema, files, `${base}/climat.json`, problems);
-      if (climate !== null) climates[place] = climate;
-    } else if (file !== null) climates[place] = file.defaultClimate;
-    if (`${base}/nature.json` in files) {
-      const zones = parseAt(NatureSchema, files, `${base}/nature.json`, problems);
-      if (zones !== null) nature[place] = zones;
-    }
-    events[place] = Object.values(
-      parseFolder(CalendarEventSchema, files, `${base}/evenements`, problems),
-    );
+    if (place === undefined || apart.has(place)) continue;
+    const time = readPlaceTime(files, place, file?.defaultClimate ?? null, problems);
+    if (time.climate !== null) climates[place] = time.climate;
+    if (time.nature !== null) nature[place] = time.nature;
+    events[place] = time.events;
   }
   if (file === null || categories === null) return null;
   return {
@@ -147,7 +172,8 @@ export function validateTimeAndBook(content: Content): string[] {
     const at = `commun/carnet/${entry.id}.json`;
     if (!categories.has(entry.category))
       problems.push(`${at}: catégorie inconnue « ${entry.category} »`);
-    if (!(entry.place in content.places)) problems.push(`${at}: lieu inconnu « ${entry.place} »`);
+    if (!placeIsKnown(content, entry.place))
+      problems.push(`${at}: lieu inconnu « ${entry.place} »`);
     if (entry.source.type === 'item') {
       if (!(entry.source.item in content.items))
         problems.push(`${at}: objet inconnu « ${entry.source.item} »`);
@@ -176,7 +202,7 @@ export function validateTimeAndBook(content: Content): string[] {
     if (insect.item !== null && !(insect.item in content.items))
       problems.push(`${at}: objet inconnu « ${insect.item} »`);
     for (const place of insect.places)
-      if (!(place in content.places)) problems.push(`${at}: lieu inconnu « ${place} »`);
+      if (!placeIsKnown(content, place)) problems.push(`${at}: lieu inconnu « ${place} »`);
   }
   for (const photo of Object.values(book.photos)) {
     const at = `commun/photos/${photo.id}.json`;

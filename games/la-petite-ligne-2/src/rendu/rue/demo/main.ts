@@ -9,7 +9,7 @@
  * page n'avance que par `demoRue.advance`), `panneau=0`.
  */
 import { loadContent } from '../../../donnees/charger';
-import { DATA_FILES } from '../../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../donnees/fichiers-outils';
 import type { PlayerIndex } from '../../../donnees/schemas/communs';
 import type { GameView } from '../../../session';
 import { aimOf } from '../../../simulation/briques/visee';
@@ -87,7 +87,7 @@ const PROPS: Record<string, { x: number; model: string; w: number; bricks: Json[
   },
 };
 
-const files: Record<string, unknown> = { ...DATA_FILES };
+const files: Record<string, unknown> = { ...ALL_DATA_FILES };
 const settings = files['commun/reglages.json'] as { start: Json };
 files['commun/reglages.json'] = {
   ...settings,

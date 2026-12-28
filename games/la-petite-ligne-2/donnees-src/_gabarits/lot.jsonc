@@ -1,0 +1,15 @@
+// GABARIT: les lots d'un lieu (ADR 0029). Un lieu qui a ce fichier ne pèse plus au démarrage du jeu:
+// ses fiches et ses portraits se chargent quand on y va, dans deux lots à lui.
+// Ajouter: copier en donnees-src/lieux/<lieu>/lot.json, retirer les commentaires, remplir.
+// Recette: ADR 0029 (« Ajouter un lieu »). Schéma: outils/lots-lieux.ts.
+{
+  "schema": 1,
+  // Séries de meubles (champ "series" de donnees/commun/meubles/*.json) qui ne servent qu'ici.
+  // Un meuble de la série cité par un autre lieu arrête le démarrage: « meuble inconnu ».
+  "series": ["serie-du-lieu"],
+  // Portraits des personnages qu'on ne rencontre qu'ici. Un habitant qui se montre aussi dans un
+  // autre lieu (Anatole) n'y va pas: son portrait reste au démarrage.
+  "portraits": ["habitant-du-lieu"],
+  // Pourquoi ces séries et ces visages, et pas d'autres.
+  "pourquoi": "ce qu'on ne voit que dans ce lieu"
+}

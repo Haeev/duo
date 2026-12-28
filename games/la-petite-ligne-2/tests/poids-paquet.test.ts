@@ -3,11 +3,12 @@
 // 2026-11-11, avec la place du contenu d'Aubrune encore attendu (tenues, modèles repris,
 // vignettes); les dépasser demande une décision (compresser, charger à la demande, ou relever
 // le budget en le disant). Le code fabriqué a son propre
-// garde-fou dans `vite.config.ts` (`codeBudget`). Les sons et les décors se comptent par lieu
-// (ADR 0029).
+// garde-fou dans `vite.config.ts` (`codeBudget`). Les sons, les décors, les fiches et les
+// portraits se comptent par lieu (ADR 0029).
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
+import { readLots } from '../outils/lots-lieux';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const MO = 1024 * 1024;
@@ -25,21 +26,38 @@ interface Family {
   readonly maxFiles: number;
 }
 
-interface Budget {
-  /** Débuts de chemin des fichiers propres au lieu, relatifs au paquet. */
-  readonly prefixes: readonly string[];
+interface Limits {
   readonly maxBytes: number;
   readonly maxFiles: number;
+}
+
+interface Budget extends Limits {
+  /** Débuts de chemin des fichiers propres au lieu, relatifs au paquet. */
+  readonly prefixes: readonly string[];
 }
 
 interface Place {
   readonly id: string;
   readonly sons: Budget;
   readonly décors: Budget;
+  /** Sources de ses deux lots (`lot.json` du lieu): les fichiers viennent de la déclaration. */
+  readonly fiches: Limits;
+  readonly portraits: Limits;
 }
 
+/** Ce que les lots déclarés réclament, en débuts de chemin relatifs au paquet. */
+const LOTS = new Map(
+  readLots(ROOT).map(({ place, props, portraits }) => [
+    place,
+    {
+      fiches: [`donnees/lieux/${place}/`, ...props.map((file) => file.slice(1))],
+      portraits: portraits.map((id) => `assets/commun/interface/portraits/${id}.svg`),
+    },
+  ]),
+);
+
 /**
- * Lieux qui ont leurs propres budgets de sons et de décors (ADR 0029). Aubrune n'y figure pas:
+ * Lieux qui ont leurs propres budgets (ADR 0029). Aubrune n'y figure pas:
  * tout ce qu'aucun lieu ne réclame compte dans les familles « sons » et « décors ». Un nouveau
  * lieu (Combe-Veilleuse) ajoute son entrée quand il livre ses premiers fichiers.
  */
@@ -49,6 +67,10 @@ const PLACES: readonly Place[] = [
     id: 'hautefonte',
     sons: { prefixes: ['assets/commun/son/effets/rue-'], maxBytes: 0.8 * MO, maxFiles: 40 },
     décors: { prefixes: ['assets/commun/decors/ville-'], maxBytes: 2.5 * MO, maxFiles: 6 },
+    // Relevé du 2026-12-28, lieu monté: fiches 729 473 octets et 134 fichiers
+    // (plus 15 %), portraits 0,33 Mo et 6 fichiers (quatre fois, comme les sons).
+    fiches: { maxBytes: 850_000, maxFiles: 160 },
+    portraits: { maxBytes: 1.4 * MO, maxFiles: 24 },
   },
 ];
 
@@ -56,12 +78,20 @@ const PLACES: readonly Place[] = [
 const FAMILIES: readonly Family[] = [
   // (2,28 Mo, 1 383): fiches de données (lot « fichiers », `src/donnees/fichiers.ts`) et
   // manifestes (lot principal), tous embarqués.
-  { id: 'données', dirs: ['donnees', 'assets'], ext: '.json', maxBytes: 3.2 * MO, maxFiles: 2000 },
+  {
+    id: 'données',
+    dirs: ['donnees', 'assets'],
+    ext: '.json',
+    skip: [...LOTS.values()].flatMap((lot) => lot.fiches),
+    maxBytes: 3.2 * MO,
+    maxFiles: 2000,
+  },
   // (2,20 Mo, 26): lot à part (`src/interface/portraits-dessins.ts`).
   {
     id: 'portraits',
     dirs: ['assets/commun/interface/portraits'],
     ext: '.svg',
+    skip: [...LOTS.values()].flatMap((lot) => lot.portraits),
     maxBytes: 2.7 * MO,
     maxFiles: 32,
   },
@@ -116,7 +146,21 @@ const FAMILIES: readonly Family[] = [
     // ajoutent des effets courts; le poids, lui, garde son plafond.
     maxFiles: 150,
   },
-  ...PLACES.flatMap(({ id, sons, décors }): Family[] => [
+  ...PLACES.flatMap(({ id, sons, décors, fiches, portraits }): Family[] => [
+    {
+      id: `fiches ${id}`,
+      dirs: ['donnees'],
+      ext: '.json',
+      only: LOTS.get(id)?.fiches ?? [],
+      ...fiches,
+    },
+    {
+      id: `portraits ${id}`,
+      dirs: ['assets/commun/interface/portraits'],
+      ext: '.svg',
+      only: LOTS.get(id)?.portraits ?? [],
+      ...portraits,
+    },
     {
       id: `sons ${id}`,
       dirs: ['assets/commun/son'],
