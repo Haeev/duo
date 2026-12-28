@@ -51,7 +51,8 @@ interface Kitchen {
   readonly cooks: [Session | null, Session | null];
   /**
    * Parts finies d'un repas à deux, par recette, en attente de l'autre (ou des ingrédients). Une
-   * part abandonnée n'est oubliée qu'au moment où un nouvel essai réussit à partir sans elle.
+   * part abandonnée est oubliée le lendemain, quand son poste disparaît, ou quand un nouvel essai
+   * réussit à partir sans elle.
    */
   readonly done: Map<string, DoneParts>;
 }
@@ -123,7 +124,24 @@ function keptParts(sim: SimContext, kitchen: Kitchen, recipe: string, at: Statio
   return [keep(done[0]), keep(done[1])];
 }
 
-function storeParts(kitchen: Kitchen, recipe: string, parts: DoneParts): void {
+/**
+ * Garde ces parts et oublie les autres. L'auteur d'une part oubliée qui l'attend devant l'écran
+ * (il ne cuisine rien d'autre) l'apprend; `starter`, celui qui relance la recette, le sait déjà.
+ */
+function storeParts(
+  sim: SimContext,
+  kitchen: Kitchen,
+  recipe: string,
+  parts: DoneParts,
+  starter: PlayerIndex | null,
+): void {
+  const before = kitchen.done.get(recipe) ?? NOTHING_DONE;
+  const forgotten = new Set(
+    before.flatMap((part) => (part === null || parts.includes(part) ? [] : [part.player])),
+  );
+  for (const player of forgotten)
+    if (player !== starter && kitchen.cooks[player] === null)
+      sim.emit({ type: 'cook_cancelled', player, recipe });
   if (parts[0] === null && parts[1] === null) kitchen.done.delete(recipe);
   else kitchen.done.set(recipe, parts);
 }
@@ -245,7 +263,7 @@ function start(sim: SimContext, player: PlayerIndex, target: string, id: string)
     refuse(sim, player, short, target);
     return;
   }
-  storeParts(kitchen, recipe.id, done);
+  storeParts(sim, kitchen, recipe.id, done, player);
   if (def.steps.length === 0) {
     finishDish(sim, recipe, [{ player, target, grades: [] }], player, target);
     return;
@@ -310,7 +328,15 @@ function stepDone(sim: SimContext, player: PlayerIndex, grade: number): void {
   // Plat refusé faute d'ingrédients: l'écran du mini-jeu fini se ferme.
   const serve = (parts: readonly PartDone[]): boolean => {
     const served = finishDish(sim, recipe, parts, player, parts[0]?.target ?? session.target);
-    if (!served) sim.emit({ type: 'cook_cancelled', player, recipe: recipe.id });
+    if (!served) {
+      sim.emit({ type: 'cook_cancelled', player, recipe: recipe.id });
+      // L'autre attend ce plat: il lit aussi pourquoi, de son côté (à lui, ou à l'autre).
+      const mate: PlayerIndex = player === 0 ? 1 : 0;
+      const short = parts.some((part) => part.player === mate)
+        ? shortage(sim, recipe, madeOf(parts), mate)
+        : null;
+      if (short !== null) refuse(sim, mate, short, parts[0]?.target ?? session.target);
+    }
     return served;
   };
   if (recipe.second === undefined) {
@@ -329,6 +355,11 @@ function stepDone(sim: SimContext, player: PlayerIndex, grade: number): void {
   if (serve([first, second])) kitchen.done.delete(recipe.id);
 }
 
+/** Qui a fait quelle part, dans l'ordre des parts. */
+function madeOf(parts: readonly Pick<PartDone, 'player'>[]): { player: PlayerIndex; part: Part }[] {
+  return parts.map((done, index) => ({ player: done.player, part: index === 0 ? 0 : 1 }));
+}
+
 /**
  * Retire les ingrédients de chaque part chez qui l'a faite, donne le plat à `receiver`. `false` s'il
  * en manque: rien n'est retiré.
@@ -340,10 +371,7 @@ function finishDish(
   receiver: PlayerIndex,
   target: string,
 ): boolean {
-  const made = parts.map((done, index) => ({
-    player: done.player,
-    part: index === 0 ? (0 as const) : (1 as const),
-  }));
+  const made = madeOf(parts);
   const short = shortage(sim, recipe, made, receiver);
   if (short !== null) {
     refuse(sim, receiver, short, target);
@@ -408,10 +436,22 @@ function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
   else if (intent.type === 'cook_read') read(sim, player, intent);
 }
 
+/** Parts finies d'un autre jour ou d'un poste disparu, sans préparation en cours: oubliées. */
+function forgetStale(sim: SimContext, kitchen: Kitchen): void {
+  for (const [recipe, done] of [...kitchen.done]) {
+    if (sessionOf(kitchen, recipe) !== null) continue;
+    const keep = (part: PartDone | null): PartDone | null =>
+      part?.day === sim.world.common.day && stationAt(sim, part.target) !== null ? part : null;
+    const kept: DoneParts = [keep(done[0]), keep(done[1])];
+    if (kept[0] !== done[0] || kept[1] !== done[1]) storeParts(sim, kitchen, recipe, kept, null);
+  }
+}
+
 /** S'éloigner du poste arrête la préparation (rien n'est perdu). */
 function stepKitchen(sim: SimContext): void {
   const kitchen = kitchens.get(sim.world);
   if (kitchen === undefined) return;
+  forgetStale(sim, kitchen);
   for (const player of [0, 1] as const) {
     const session = kitchen.cooks[player];
     if (session === null) continue;

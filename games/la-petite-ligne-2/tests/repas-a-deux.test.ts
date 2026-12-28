@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
+import { waitAfter, type WaitState } from '../src/interface/cuisine/attente';
 import { cookingOf } from '../src/simulation/cuisine/index';
 import { botAct, createMinigame } from '../src/simulation/cuisine/minijeu';
 import { partOf } from '../src/simulation/cuisine/recettes';
@@ -207,7 +208,7 @@ describe('repas à deux: les ingrédients des deux (C55)', () => {
     start(sim, 1, CAFE.stove);
     take(sim, 0, 'carotte', 1);
     const failed = play(sim, 1);
-    expect(refusals(failed)).toEqual(['other-missing-item']);
+    expect(refusals(failed)).toEqual(['other-missing-item', 'missing-ingredients']);
     expect(failed).toContainEqual(expect.objectContaining({ type: 'cook_cancelled', player: 1 }));
     expect(dishes(failed)).toEqual([]);
     expect(stock(sim)).toEqual([1, 1, 1, 2]);
@@ -250,6 +251,81 @@ describe('repas à deux: les ingrédients des deux (C55)', () => {
     const failed = play(sim, 0);
     expect(refusals(failed)).toEqual(['missing-ingredients']);
     expect(countItem(sim.world.players[0], 'oeuf')).toBe(1);
+  });
+});
+
+describe('repas à deux: celui qui attend est prévenu', () => {
+  /** L'écran d'attente d'un joueur, nourri de tous les événements comme en jeu. */
+  function waiting(me: PlayerIndex) {
+    let state: WaitState = 'wait';
+    return {
+      hear(events: readonly GameEvent[]): void {
+        for (const event of events) if (state === 'wait') state = waitAfter(event, me, MEAL);
+      },
+      state: () => state,
+    };
+  }
+
+  it('l’autre recommence dans une autre cuisine: la part oubliée se dit à qui attend', () => {
+    const sim = kitchenSim();
+    cookPart(sim, 0, CAFE.plan);
+    const screen = waiting(0);
+    give(sim, 1, 'carotte', 2);
+    give(sim, 1, 'poireau', 1);
+    screen.hear(start(sim, 1, HOME.plan));
+    expect(screen.state()).toBe('lost');
+  });
+
+  it('le lendemain, ou son poste retiré: la part oubliée se dit sans que personne ne touche rien', () => {
+    const sim = kitchenSim();
+    cookPart(sim, 0, CAFE.plan);
+    const screen = waiting(0);
+    screen.hear(wait(sim, 1));
+    expect(screen.state()).toBe('wait');
+    sim.world.common.day += 1;
+    const events = wait(sim, 1);
+    screen.hear(events);
+    expect(screen.state()).toBe('lost');
+    expect(events.filter((e) => e.type === 'cook_cancelled')).toHaveLength(1);
+  });
+
+  it('service raté faute d’ingrédients: les deux lisent pourquoi, chacun de son côté', () => {
+    const sim = kitchenSim();
+    cookPart(sim, 0, CAFE.plan);
+    const screen = waiting(0);
+    start(sim, 1, CAFE.stove);
+    take(sim, 0, 'carotte', 1);
+    const failed = play(sim, 1);
+    screen.hear(failed);
+    expect(screen.state()).toBe('closed');
+    const told = failed.flatMap((e) => (e.type === 'refused' ? [[e.player, e.reason]] : []));
+    expect(told).toEqual([
+      [1, 'other-missing-item'],
+      [0, 'missing-ingredients'],
+    ]);
+  });
+
+  it('l’autre quitte seulement sa part, ou cuisine autre chose: on attend toujours', () => {
+    const sim = kitchenSim();
+    sim.world.progress.memory['cuisine.recette.omelette-aux-herbes'] = { v: 0, by: 'duo', day: 1 };
+    give(sim, 1, 'oeuf', 2);
+    cookPart(sim, 0, CAFE.plan);
+    const screen = waiting(0);
+    screen.hear(start(sim, 1, CAFE.stove));
+    screen.hear(act(sim, 1, { type: 'cook_cancel' }));
+    screen.hear(start(sim, 1, CAFE.stove, 'omelette-aux-herbes'));
+    expect(screen.state()).toBe('wait');
+  });
+
+  it('occupé à une autre recette, l’auteur d’une part oubliée garde son mini-jeu', () => {
+    const sim = kitchenSim();
+    sim.world.progress.memory['cuisine.recette.omelette-aux-herbes'] = { v: 0, by: 'duo', day: 1 };
+    give(sim, 0, 'oeuf', 2);
+    cookPart(sim, 0, CAFE.plan);
+    start(sim, 0, CAFE.stove, 'omelette-aux-herbes');
+    sim.world.common.day += 1;
+    expect(wait(sim, 1).filter((e) => e.type === 'cook_cancelled')).toEqual([]);
+    expect(cookingOf(sim.world, 0)?.recipe).toBe('omelette-aux-herbes');
   });
 });
 
