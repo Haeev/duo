@@ -10,56 +10,23 @@
       "equals": "ouvert"
     },
     {
-      "type": "any",
-      "conditions": [
-        {
-          "type": "not",
-          "condition": {
-            "type": "remembered",
-            "key": "aubrune.voisins.achille-dit",
-            "of": "actor"
-          }
-        },
-        {
-          "type": "item_in_bag",
-          "item": "buche",
-          "count": 2
-        }
-      ]
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.achille-dit",
+        "of": "actor"
+      }
     }
   ],
   "once": null,
-  "start": "tri",
+  "start": "n1",
   "nodes": {
-    "tri": {
-      "kind": "branch",
-      "cases": [
-        {
-          "when": [
-            {
-              "type": "item_in_bag",
-              "item": "buche",
-              "count": 2
-            }
-          ],
-          "next": "a1"
-        }
-      ],
-      "otherwise": "n1"
-    },
     "n1": {
       "kind": "line",
       "speaker": "achille",
-      "text": "Bonjour... Le four a faim. Deux bûches, si tu en croises. Le tas de la maison n'est à personne. Enfin, à toi.",
+      "text": "Bonjour... Le four s'est rendormi. Moi aussi. Un bout de bois flotté, ça le réveille: ça brûle bleu.",
       "emote": null,
       "next": "dit"
-    },
-    "a1": {
-      "kind": "line",
-      "speaker": "achille",
-      "text": "Mmh, merci. Tu entends ? Il ronronne. Demain, le pain te dira bonjour par ton nom.",
-      "emote": "joy",
-      "next": null
     },
     "dit": {
       "kind": "effects",

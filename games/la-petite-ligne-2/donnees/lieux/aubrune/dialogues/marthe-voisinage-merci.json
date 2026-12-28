@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "marthe-voisinage-merci",
+  "villager": "marthe",
+  "priority": 46,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.marthe",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.marthe-remis"
+      }
+    },
+    {
+      "type": "item_in_bag",
+      "item": "tesson-de-faience",
+      "count": 1
+    }
+  ],
+  "once": null,
+  "start": "prise",
+  "nodes": {
+    "prise": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "take_item",
+          "item": "tesson-de-faience",
+          "count": 1
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.marthe-remis",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "a1"
+    },
+    "a1": {
+      "kind": "line",
+      "speaker": "marthe",
+      "text": "C'est le bleu de notre mère. ... Je n'ai rien cassé. Il est tombé. Merci. C'est dit.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

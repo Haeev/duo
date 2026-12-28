@@ -1,82 +1,234 @@
-// « Faire connaissance », la suite facultative des premiers jours (BR13): elle s'ouvre le jour
-// d'arrivée, se joue de bout en bout, ne retient jamais l'histoire et ne cache aucune réplique.
+// « Faire connaissance », la suite facultative des premiers jours (BR13, BS08 à BS17): elle s'ouvre
+// le jour d'arrivée, se joue de bout en bout, ne prend jamais ce que l'histoire attend, ne retient
+// ni ne cache rien.
 import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { countHeld } from '../src/simulation/regles/conditions';
+import { remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { faceObject } from './aides-geste';
 import { act, contextOf, wait } from './aides-l3';
-import { ACT_1, aubruneAt, aubruneContent, passed, talk } from './aides-suites-aubrune';
+import {
+  ACT_1,
+  ACT_2,
+  aubruneAt,
+  aubruneContent,
+  moveTo,
+  openStep,
+  passed,
+  readOn,
+  talk,
+} from './aides-suites-aubrune';
+import { visit, visitObject } from './aides-visite';
 
 const content = aubruneContent();
 const QUEST = 'faire-connaissance';
-const line = content.places.aubrune?.quests[QUEST];
+const stepsOf = (quest: string): string[] =>
+  content.places.aubrune?.quests[quest]?.chapters.flatMap((c) => c.steps.map((s) => s.id)) ?? [];
+const VISITS = content.places.aubrune?.quests[QUEST]?.chapters[0]?.steps.map((s) => s.id) ?? [];
 
-function arrival(night = false): Sim {
-  const steps = ['quai', 'lettre', 'maison', 'pension', 'pompe'];
-  const sim = aubruneAt(content, {
-    [ACT_1]: night ? [...steps, 'souper', 'nuit-pension'] : steps,
-    [QUEST]: [],
-  });
-  // Rien d'autre n'a encore eu lieu: ni les actes suivants, ni les autres suites.
+/** Oublie ce que `aubruneAt` a tenu pour vécu: ni actes suivants, ni autres suites. */
+function clean(sim: Sim, kept: readonly string[]): void {
   const { memory, quests } = sim.world.progress;
   for (const key of Object.keys(memory))
     if (/^aubrune\.(?!acte1\.)/.test(key) || key === 'aubrune.acte1.fini')
       Reflect.deleteProperty(memory, key);
   for (const quest of Object.keys(quests))
-    if (quest !== ACT_1 && quest !== QUEST) Reflect.deleteProperty(quests, quest);
-  wait(sim, 0.4);
+    if (!kept.includes(quest)) Reflect.deleteProperty(quests, quest);
+}
+
+function arrival(extra: readonly string[] = []): Sim {
+  const steps = ['quai', 'lettre', 'maison', 'pension', 'pompe', ...extra];
+  const sim = aubruneAt(content, { [ACT_1]: steps });
+  clean(sim, [ACT_1]);
+  wait(sim, 0.5);
   return sim;
 }
 
-function bring(sim: Sim, player: PlayerIndex, item: string, count: number, villager: string): void {
-  giveItem(contextOf(sim), player, item, count);
-  expect(talk(sim, player, villager)[0]).toBe(`${villager}-voisinage#a1`);
+function sitBoth(sim: Sim, bench: string): void {
+  for (const p of [0, 1] as const) {
+    faceObject(sim, p, bench);
+    act(sim, p, { type: 'act' });
+    wait(sim, 0.4);
+  }
 }
 
 describe('faire connaissance', () => {
-  it('s’ouvre dès la toilette du premier matin, pas dans une partie déjà avancée', () => {
-    expect(line?.requires).toEqual([
-      { type: 'quest_step', quest: ACT_1, step: 'pompe' },
-      { type: 'not', condition: { type: 'remembered', key: 'aubrune.acte1.fini' } },
-    ]);
-    expect(line?.kind).toBe('side');
-    for (const quest of Object.values(content.places.aubrune?.quests ?? {}))
-      if (quest.id !== QUEST) expect(JSON.stringify(quest)).not.toContain(QUEST);
-  });
-
-  it('se joue de bout en bout: chacun a quelque chose à faire, puis Jeanne paie son pari', () => {
+  it('s’ouvre à la toilette du premier matin, toutes les visites d’un coup; jamais après l’acte 1', () => {
     const sim = arrival();
-    bring(sim, 0, 'coquille-de-riviere', 2, 'jeanne');
-    bring(sim, 1, 'buche', 2, 'achille');
-    wait(sim, 0.4);
-    // Le reste du bourg attend la nuit à la pension.
-    expect(passed(sim, QUEST)).toEqual(['jeanne', 'achille']);
-    sim.world.progress.quests[ACT_1]?.passed?.push('souper', 'nuit-pension');
-    wait(sim, 0.4);
-    bring(sim, 0, 'pierre', 3, 'mado');
-    bring(sim, 1, 'bois-flotte', 2, 'solange');
-    bring(sim, 0, 'galet-veine', 1, 'ambroise');
-    bring(sim, 1, 'tesson-de-faience', 1, 'marthe');
-    expect(talk(sim, 0, 'honorine')).toContain('honorine-voisine#fin');
-    // Debout devant le banc, rien; assis, elle écoute.
-    faceObject(sim, 0, 'banc-berge');
-    wait(sim, 0.4);
-    expect(passed(sim, QUEST)).not.toContain('banc');
-    act(sim, 0, { type: 'act' });
-    wait(sim, 0.6);
-    expect(passed(sim, QUEST)).toContain('banc');
-    expect(talk(sim, 0, 'honorine', 'rien')).toContain('honorine-riviere#rien');
-    expect(talk(sim, 1, 'jeanne')).toContain('jeanne-pari-perdu#fin');
-    expect(sim.world.progress.quests[QUEST]?.done).toBe(true);
-    for (const p of [0, 1] as const)
-      expect(countHeld(sim.world.players[p], 'savon-parfume')).toBe(1);
+    expect(sim.world.progress.quests[QUEST]?.done).toBe(false);
+    const open = VISITS.filter((id) => sim.world.progress.memory[`aubrune.voisins.${id}`]);
+    expect(open).toEqual([
+      'jeanne',
+      'achille',
+      'mado',
+      'solange',
+      'ambroise',
+      'marthe',
+      'honorine',
+    ]);
+
+    const late = aubruneAt(content, { [ACT_1]: true });
+    clean(late, [ACT_1]);
+    remember(contextOf(late), 'aubrune.acte1.fini', true, 'duo');
+    wait(late, 0.5);
+    expect(late.world.progress.quests[QUEST]).toBeUndefined();
   });
 
-  it('la demande se dit une fois à chacun: négligée, elle ne cache plus rien', () => {
-    const sim = arrival(true);
-    for (const villager of ['jeanne', 'achille']) {
+  it('au comptoir d’Achille, par la touche: demande, retour le même jour, merci, puis la boutique', () => {
+    const sim = arrival();
+    const press = (): string | null => {
+      visitObject(sim, 0, 'fournil-comptoir');
+      act(sim, 0, { type: 'act' });
+      wait(sim, 0.3);
+      const said = sim.world.players[0].talk?.dialogue ?? null;
+      readOn(sim, 0);
+      if (sim.world.players[0].talk !== null) act(sim, 0, { type: 'talk_close' });
+      wait(sim, 0.3);
+      return said;
+    };
+    expect(press()).toBe('achille-voisinage');
+    giveItem(contextOf(sim), 0, 'bois-flotte', 1);
+    expect(press()).toBe('achille-voisinage-merci');
+    expect(countHeld(sim.world.players[0], 'bois-flotte')).toBe(0);
+    expect(passed(sim, QUEST)).toContain('achille');
+    expect(press()).toBeNull();
+  });
+
+  it('chaque remise se dit: demande puis merci, et rien ne part sans le merci', () => {
+    const sim = arrival();
+    for (const [villager, item] of [
+      ['jeanne', 'coquille-de-riviere'],
+      ['ambroise', 'galet-veine'],
+      ['marthe', 'tesson-de-faience'],
+    ] as const) {
+      expect(talk(sim, 0, villager)[0]).toBe(`${villager}-voisinage#n1`);
+      giveItem(contextOf(sim), 0, item, 1);
+      expect(talk(sim, 0, villager)).toEqual([`${villager}-voisinage-merci#a1`]);
+      expect(passed(sim, QUEST)).toContain(villager);
+    }
+  });
+
+  it('ouverte en même temps que l’histoire, elle ne prend rien de ce que l’histoire attend', () => {
+    const sim = aubruneAt(content, {
+      [ACT_1]: true,
+      [ACT_2]: stepsOf(ACT_2).slice(0, stepsOf(ACT_2).indexOf('hache-forgee')),
+    });
+    clean(sim, [ACT_1, ACT_2]);
+    sim.world.progress.quests[QUEST] = {
+      chapter: 'les-voisins',
+      step: 'jeanne',
+      done: false,
+      passed: [],
+    };
+    openStep(sim, 'aubrune.acte2.hache-forgee');
+    wait(sim, 0.4);
+    const ctx = contextOf(sim);
+    for (const [item, count] of [
+      ['hache', 1],
+      ['pierre', 3],
+      ['buche', 2],
+    ] as const)
+      giveItem(ctx, 0, item, count);
+    expect(talk(sim, 0, 'mado')[0]).toMatch(/^mado-(forge|hache)/);
+    expect(passed(sim, ACT_2)).toContain('hache-forgee');
+    expect(countHeld(sim.world.players[0], 'hache-forgee')).toBe(1);
+
+    // Aucune remise de la suite ne demande un objet qu'une autre étape livre au même habitant.
+    const place = content.places.aubrune;
+    const mine = new Map<string, string>();
+    for (const d of place?.dialogues ?? [])
+      for (const n of Object.values(d.nodes))
+        if (d.id.endsWith('-voisinage-merci') && n.kind === 'effects')
+          for (const e of n.effects) if (e.type === 'take_item') mine.set(d.villager, e.item);
+    expect(mine.size).toBe(4);
+    for (const quest of Object.values(place?.quests ?? {}))
+      for (const step of quest.chapters.flatMap((c) => c.steps))
+        for (const c of step.done)
+          if (c.type === 'deliver') {
+            expect(quest.id).not.toBe(QUEST);
+            expect(c.item, `${quest.id}/${step.id}`).not.toBe(mine.get(c.villager));
+          }
+  });
+
+  it('se joue à deux jusqu’au savon: soufflet, pose, moitiés d’histoire, bruit du bourg', () => {
+    const sim = arrival();
+    const bring = (p: PlayerIndex, villager: string, item: string): void => {
+      giveItem(contextOf(sim), p, item, 1);
+      talk(sim, p, villager);
+    };
+    bring(0, 'jeanne', 'coquille-de-riviere');
+    bring(1, 'achille', 'bois-flotte');
+    bring(0, 'ambroise', 'galet-veine');
+    bring(1, 'marthe', 'tesson-de-faience');
+    // Le soufflet: un seul à la forge ne suffit pas.
+    visit(sim, 0, 'mado');
+    talk(sim, 0, 'mado');
+    moveTo(sim, 1, 'pl');
+    moveTo(sim, 0, 'mado-foyer');
+    wait(sim, 0.4);
+    expect(passed(sim, QUEST)).not.toContain('soufflet');
+    moveTo(sim, 1, 'mado-foyer');
+    wait(sim, 0.4);
+    expect(passed(sim, QUEST)).toContain('soufflet');
+    talk(sim, 1, 'solange');
+    sitBoth(sim, 'banc-place');
+    expect(passed(sim, QUEST)).toContain('pose');
+    // Honorine: une moitié chacun, jamais les deux au même.
+    for (const p of [0, 1] as const) visit(sim, p, 'honorine');
+    expect(talk(sim, 1, 'honorine')[0]).toBe('honorine-debut#n1');
+    expect(talk(sim, 1, 'honorine')[0]).toBe('honorine-attend#n1');
+    expect(talk(sim, 0, 'honorine')[0]).toBe('honorine-suite#n1');
+    sitBoth(sim, 'banc-berge');
+    expect(passed(sim, QUEST)).toContain('banc');
+    expect(talk(sim, 0, 'honorine', 'toi')).toContain('honorine-recolle#toi');
+    expect(passed(sim, QUEST)).toEqual(expect.arrayContaining(VISITS));
+
+    // Le second pari attend la nuit à la pension.
+    expect(talk(sim, 0, 'jeanne')[0]).not.toContain('bruit');
+    sim.world.progress.quests[ACT_1]?.passed?.push(
+      'outils',
+      'besaces',
+      'souper',
+      'nuit-pension',
+      'abattre',
+      'toit',
+    );
+    wait(sim, 0.4);
+    const round = ['jeanne', 'marthe', 'basile', 'honorine', 'firmin', 'mado', 'ambroise'].concat([
+      'solange',
+      'odette',
+      'achille',
+      'firmin',
+      'firmin',
+      'jeanne',
+    ]);
+    round.forEach((villager, i) => {
+      // Le constat du képi: Firmin veut les deux témoins sur le quai, un seul ne suffit pas.
+      if (villager === 'firmin' && round[i - 1] === 'firmin') {
+        moveTo(sim, 1, 'pl');
+        moveTo(sim, 0, 'quai');
+        wait(sim, 0.4);
+        expect(passed(sim, QUEST)).not.toContain('bruit-temoins');
+        moveTo(sim, 1, 'quai');
+        wait(sim, 0.4);
+        expect(passed(sim, QUEST)).toContain('bruit-temoins');
+      }
+      const player: PlayerIndex = i % 2 === 0 ? 0 : 1;
+      let first = '';
+      // L'histoire principale passe devant: on reparle au besoin.
+      for (let n = 0; n < 4 && !first.startsWith('bruit-'); n++)
+        first = talk(sim, player, villager, 'merci')[0] ?? '';
+      expect(first).toMatch(new RegExp(`^bruit-${villager}`));
+    });
+    expect(sim.world.progress.quests[QUEST]?.done).toBe(true);
+    for (const p of sim.world.players) expect(countHeld(p, 'savon-parfume')).toBe(1);
+  });
+
+  it('négligée, chaque demande se dit une fois à chacun et ne cache plus rien', () => {
+    const sim = arrival();
+    for (const villager of ['jeanne', 'achille', 'ambroise', 'marthe']) {
       for (const p of [0, 1] as const)
         expect(talk(sim, p, villager)[0]).toBe(`${villager}-voisinage#n1`);
       expect(talk(sim, 0, villager)[0]).not.toContain('voisinage');

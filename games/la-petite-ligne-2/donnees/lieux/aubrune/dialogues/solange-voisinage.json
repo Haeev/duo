@@ -8,58 +8,17 @@
       "type": "remembered",
       "key": "aubrune.voisins.solange",
       "equals": "ouvert"
-    },
-    {
-      "type": "any",
-      "conditions": [
-        {
-          "type": "not",
-          "condition": {
-            "type": "remembered",
-            "key": "aubrune.voisins.solange-dit",
-            "of": "actor"
-          }
-        },
-        {
-          "type": "item_in_bag",
-          "item": "bois-flotte",
-          "count": 2
-        }
-      ]
     }
   ],
   "once": null,
-  "start": "tri",
+  "start": "n1",
   "nodes": {
-    "tri": {
-      "kind": "branch",
-      "cases": [
-        {
-          "when": [
-            {
-              "type": "item_in_bag",
-              "item": "bois-flotte",
-              "count": 2
-            }
-          ],
-          "next": "a1"
-        }
-      ],
-      "otherwise": "n1"
-    },
     "n1": {
       "kind": "line",
       "speaker": "solange",
-      "text": "Il me faut une forêt pour la vitrine. Deux bois flottés, et je te fais un acte entier.",
+      "text": "Il me faut deux silhouettes pour la vitrine: les voyageurs du banc. Vous deux, exactement comme ça.",
       "emote": null,
       "next": "dit"
-    },
-    "a1": {
-      "kind": "line",
-      "speaker": "solange",
-      "text": "Magnifique ! Celui-ci fera le chêne. L'autre jouera le vent. Tu as le sens du décor.",
-      "emote": "joy",
-      "next": null
     },
     "dit": {
       "kind": "effects",
@@ -68,10 +27,16 @@
           "type": "remember",
           "key": "aubrune.voisins.solange-dit",
           "value": true,
-          "by": "actor",
-          "of": "actor"
+          "by": "duo"
         }
       ],
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "solange",
+      "text": "Le banc de la place, à deux, et on ne bouge plus. Je dessine d'ici: j'ai l'œil, et la fenêtre.",
+      "emote": "joy",
       "next": null
     }
   }

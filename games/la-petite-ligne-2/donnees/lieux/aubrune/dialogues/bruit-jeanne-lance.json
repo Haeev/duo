@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "bruit-jeanne-lance",
+  "villager": "jeanne",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.bruit.jeanne-lance",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.bruit.jeanne-lance-dit"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "jeanne",
+      "text": "Je parie qu'une phrase ne fait pas le tour du bourg entière. Dites: « Le chat d'Achille a volé un croissant. »",
+      "emote": "joy",
+      "next": "dit"
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.bruit.jeanne-lance-dit",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "jeanne",
+      "text": "Marthe d'abord ! Et vous répétez juste ce qu'on vous dit. Moi, je compte les morceaux.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

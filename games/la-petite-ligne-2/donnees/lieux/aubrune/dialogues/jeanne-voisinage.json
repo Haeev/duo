@@ -10,56 +10,23 @@
       "equals": "ouvert"
     },
     {
-      "type": "any",
-      "conditions": [
-        {
-          "type": "not",
-          "condition": {
-            "type": "remembered",
-            "key": "aubrune.voisins.jeanne-dit",
-            "of": "actor"
-          }
-        },
-        {
-          "type": "item_in_bag",
-          "item": "coquille-de-riviere",
-          "count": 2
-        }
-      ]
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.jeanne-dit",
+        "of": "actor"
+      }
     }
   ],
   "once": null,
-  "start": "tri",
+  "start": "n1",
   "nodes": {
-    "tri": {
-      "kind": "branch",
-      "cases": [
-        {
-          "when": [
-            {
-              "type": "item_in_bag",
-              "item": "coquille-de-riviere",
-              "count": 2
-            }
-          ],
-          "next": "a1"
-        }
-      ],
-      "otherwise": "n1"
-    },
     "n1": {
       "kind": "line",
       "speaker": "jeanne",
-      "text": "Je parie que vous ne connaîtrez personne avant dimanche ! Deux coquilles de la grève, et je note votre nom pour de vrai.",
+      "text": "Je parie que vous ne connaîtrez personne ici ! Une coquille de la grève, et je note votre nom pour de vrai.",
       "emote": null,
       "next": "dit"
-    },
-    "a1": {
-      "kind": "line",
-      "speaker": "jeanne",
-      "text": "Deux ! Une pour mon trésor, une pour tenir la page. Voilà: vous êtes dans le carnet. Au stylo.",
-      "emote": "joy",
-      "next": null
     },
     "dit": {
       "kind": "effects",

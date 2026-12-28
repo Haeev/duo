@@ -10,56 +10,23 @@
       "equals": "ouvert"
     },
     {
-      "type": "any",
-      "conditions": [
-        {
-          "type": "not",
-          "condition": {
-            "type": "remembered",
-            "key": "aubrune.voisins.marthe-dit",
-            "of": "actor"
-          }
-        },
-        {
-          "type": "item_in_bag",
-          "item": "tesson-de-faience",
-          "count": 1
-        }
-      ]
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.marthe-dit",
+        "of": "actor"
+      }
     }
   ],
   "once": null,
-  "start": "tri",
+  "start": "n1",
   "nodes": {
-    "tri": {
-      "kind": "branch",
-      "cases": [
-        {
-          "when": [
-            {
-              "type": "item_in_bag",
-              "item": "tesson-de-faience",
-              "count": 1
-            }
-          ],
-          "next": "a1"
-        }
-      ],
-      "otherwise": "n1"
-    },
     "n1": {
       "kind": "line",
       "speaker": "marthe",
       "text": "Un bol ? Quel bol ? ... S'il en reste un morceau au lavoir, le bleu, je veux bien le regarder. De loin.",
       "emote": null,
       "next": "dit"
-    },
-    "a1": {
-      "kind": "line",
-      "speaker": "marthe",
-      "text": "C'est le bleu de notre mère. ... Je n'ai rien cassé. Il est tombé. Merci. C'est dit.",
-      "emote": null,
-      "next": null
     },
     "dit": {
       "kind": "effects",

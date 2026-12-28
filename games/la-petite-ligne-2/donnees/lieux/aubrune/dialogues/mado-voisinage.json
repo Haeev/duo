@@ -10,56 +10,22 @@
       "equals": "ouvert"
     },
     {
-      "type": "any",
-      "conditions": [
-        {
-          "type": "not",
-          "condition": {
-            "type": "remembered",
-            "key": "aubrune.voisins.mado-dit",
-            "of": "actor"
-          }
-        },
-        {
-          "type": "item_in_bag",
-          "item": "pierre",
-          "count": 3
-        }
-      ]
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.voisins.mado-dit"
+      }
     }
   ],
   "once": null,
-  "start": "tri",
+  "start": "n1",
   "nodes": {
-    "tri": {
-      "kind": "branch",
-      "cases": [
-        {
-          "when": [
-            {
-              "type": "item_in_bag",
-              "item": "pierre",
-              "count": 3
-            }
-          ],
-          "next": "a1"
-        }
-      ],
-      "otherwise": "n1"
-    },
     "n1": {
       "kind": "line",
       "speaker": "mado",
-      "text": "Ha ! Les gardes ! Mon enclume boite. Trois pierres plates de la grève, et elle marche droit.",
+      "text": "Ha ! Les gardes ! Mon soufflet a deux poignées et je n'ai que deux bras, déjà pris. Une poignée chacun, approchez !",
       "emote": null,
       "next": "dit"
-    },
-    "a1": {
-      "kind": "line",
-      "speaker": "mado",
-      "text": "Une, deux, trois, tiens-la... Ha ! Droite comme Firmin. En moins raide.",
-      "emote": "joy",
-      "next": null
     },
     "dit": {
       "kind": "effects",
@@ -68,10 +34,16 @@
           "type": "remember",
           "key": "aubrune.voisins.mado-dit",
           "value": true,
-          "by": "actor",
-          "of": "actor"
+          "by": "duo"
         }
       ],
+      "next": "fin"
+    },
+    "fin": {
+      "kind": "line",
+      "speaker": "mado",
+      "text": "À deux, hein ! Seul, il tousse. Ho... hisse ! Ho... hisse ! Tant que je ne ris pas, vous soufflez.",
+      "emote": "joy",
       "next": null
     }
   }
