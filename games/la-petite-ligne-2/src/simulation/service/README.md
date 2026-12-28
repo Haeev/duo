@@ -9,7 +9,7 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 | `offres.ts`, `visee.ts` | purs: ce que la touche d'action offre à ce poste devant chaque meuble, et le meuble visé                 |
 | `plats.ts`              | purs: poste, geste raccourci (celui de `cuisine/minijeu.ts`), ticket et vignette d'une recette `service` |
 | `briques.ts`            | brique `apron`: le crochet où l'on prend son poste                                                       |
-| `faits.ts`              | faits écrits: `services.<id>.faits`, `.jour`, `.servis`, `.record`, `.don-<don>` (lus par les quêtes)    |
+| `faits.ts`              | faits écrits: `services.<id>.faits`, `.jour`, `.servis`, `.record`, `.reussis`, `.cloche`, `.don-<don>`  |
 | `reglages.ts`           | toutes les durées et les parts, communes aux services                                                    |
 | `valider.ts`            | contrôles au chargement: meubles, plats, clients, créneau, assez de types pour les couverts              |
 
@@ -22,6 +22,7 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 1. `pnpm nouveau client-type <id> <lieu>` crée `lieux/<lieu>/clients/<id>.json`. Lieu pas encore livré (Hautefonte): copie le gabarit dans `donnees-src/lieux/<lieu>/clients/`, sans ses commentaires.
 2. Remplis ses huit champs (nom avec article, patience, tic, plats aimés et détestés, arrivée, départ, apparence).
 3. C'est tout: il vient à tous les niveaux dont `minPatience` ne dépasse pas sa patience.
+4. Facultatif: `served`, `lost` (répliques), `stars` (de quelle étoile à quelle étoile), `quirks` (ses manies), `companion` (qui s'assoit en face), `review` (ce qu'il écrit). Le gabarit les montre tous.
 
 ## Ajouter un plat à l'ardoise
 
@@ -38,6 +39,33 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 
 Deux commandes ouvertes en même temps diffèrent par le plat ou par la variante (`SERVICE.client.distinctOrders`), tant que l'ardoise et les goûts du client le permettent: se dire quel numéro va à quelle table est tout le jeu. Le choix se fait quand la commande part en cuisine. Deux recettes marquées `service` n'ont jamais la même vignette (contrôle au chargement).
 
-## Rythme mesuré (2026-12-27)
+## Étoiles, créneaux et surprises
 
-Service d'une étoile, deux robots raisonnables (0,7 s de réflexion entre deux gestes, marche et gestes vrais), 28 graines: 1,9 ticket par minute (8 en 4 min 10), 8 clients servis sur 8, pourboires de 4,10 € à 6,15 €. Plus long temps mort: 9,0 s en salle (les deux premiers clients lisent et attendent leur plat), aucun en cuisine. En tout, la salle a 24 à 58 s de creux par service: le temps de se parler. Ce qui tient la cuisine occupée entre deux tickets: les garnitures d'avance et la vaisselle du matin. Toucher à `SERVICE.arrivals`, `client.eat` ou `plates` demande de relancer `tests/service-rythme.test.ts`.
+Un niveau (`levels`) est une ligne de champs: conditions, clients, tables ouvertes, rythme, coups de main. Un créneau (`sessions`: le soir, la fête du 14) rejoue les mêmes niveaux à d'autres heures, avec ses répliques, ses invités et ses propres faits (`faits-soir`, `jour-soir`).
+
+- **Ce qui ouvre une étoile**: le nombre de services réussis (`reussis`: au moins 75 % des clients attendus servis), tous créneaux ensemble. Un service raté ne compte pas et ne coûte rien. Quand l'acte 2 et la première suite secondaire seront en données, leurs faits s'ajoutent au `when` du niveau (`any`).
+- **Plat imposé** (`imposed`, `impose`): un quatrième plat, connu du duo ou non. On le commande et on le paie comme un plat aimé.
+- **Coups de main** (`help`): les « deux serveurs de trop » refont une table, lavent une assiette, notent la commande de qui appelle depuis longtemps; Léonce coupe une garniture. Chacun à son allure, donc les joueurs gagnent à les devancer.
+- **Cuisine chargée**: `batch`, deux tickets du même plat partent d'un geste; `rush`, la salle relance un ticket qui passe en tête.
+- **Manies** (`quirks`): `whim` corrige un ticket en cours, `copies` commande comme un voisin à la garniture près, `strict` paie tout ou rien, `loud` passe en tête d'office, `read` et `eat` changent ses durées.
+- **L'assiette oubliée**: ce qui reste au passe-plat à la fermeture ressort deux services plus tard sous une cloche. La salle la sert à qui n'a pas encore commandé. Lâchée, elle retourne au passe-plat.
+- **Tablier**: `rendu/service/tablier.ts` le pose sur la tenue des deux joueurs, d'après leur poste, sans rien écrire dans leur apparence.
+- **Entre deux tables**, la salle plie des serviettes (3 s de patience pour le prochain client); entre deux tickets, la cuisine lave et coupe.
+
+## Rythme mesuré (2026-12-28)
+
+Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, marche et gestes vrais. `ATTENTIVE` (`tests/aides-service.ts`) coupe les coins, court dès deux mètres et coupe des garnitures avant d'en manquer; `REASONABLE`, le duo du tutoriel, suit les cases et oublie des garnitures. Aucun des deux n'a l'aide de patience.
+
+| Étoiles | Clients | Tables | Tickets par minute | Servis (moyenne, pire) | Pourboires (moins, moyenne, plus) | Plus long temps mort (salle, cuisine) |
+| ------- | ------- | ------ | ------------------ | ---------------------- | --------------------------------- | ------------------------------------- |
+| 1       | 8       | 3      | 1,9                | 100 %, 100 %           | 5,15 €, 5,52 €, 5,95 €            | 8 s, 0 s                              |
+| 2       | 14      | 4      | 3,4                | 98 %, 86 %             | 6,05 €, 8,07 €, 8,85 €            | 0 s, 0 s                              |
+| 3       | 20      | 5      | 4,8                | 92 %, 75 %             | 8,55 €, 10,58 €, 13,05 €          | 0 s, 0 s                              |
+| 4       | 24      | 5      | 5,8                | 89 %, 75 %             | 10,85 €, 12,65 €, 14,50 €         | 0 s, 0 s                              |
+| 5       | 24      | 5      | 5,8                | 88 %, 67 %             | 9,30 €, 12,17 €, 14,40 €          | 0 s, 2 s                              |
+
+- À une étoile, le duo du tutoriel (5 graines) sert aussi tout le monde, pour 3,90 € à 4,55 €.
+- Cinq étoiles: 26 services sur 28 servent au moins 80 % des clients (25 à quatre étoiles); les perdus sont les clients difficiles (pressé, critique, dame au chapeau). Le critique repart content plus d'une fois sur deux.
+- Temps mort: rien d'utile à faire, où que soit le joueur. Il est nul dès deux étoiles parce qu'il reste toujours une serviette à plier ou une assiette à laver.
+- Cinq étoiles pressent plus que quatre à l'ouverture: cinq clients poussent la porte en douze secondes, au lieu de trois.
+- Toucher à `SERVICE.arrivals`, `client.eat`, `tip` ou au rythme d'un niveau demande de relancer `tests/service-rythme.test.ts` et `tests/service-rythme-etoiles.test.ts`.

@@ -20,8 +20,7 @@ export const SERVICE_TEXTS = {
   },
   /** À partir de trois étoiles, ce qui est nouveau à chaque poste. */
   tricks: {
-    salle:
-      'Un client s’impatiente ? Relance la cuisine depuis sa table. Et dis tout haut qui a changé d’avis.',
+    salle: 'Un client s’impatiente ? Relance la cuisine depuis sa table.',
     cuisine: 'Deux tickets du même plat partent ensemble sur un feu. Les tickets pressés d’abord !',
   },
   /** Taille unique: elle ne va jamais aux deux. */
@@ -102,6 +101,7 @@ export const SERVICE_TEXTS = {
     stopped: 'Service interrompu',
     served: '{n} clients servis sur {max}',
     lost: '{n} partis sans manger',
+    lostOne: '1 parti sans manger',
     tips: 'Pourboires',
     bonus: 'dont {sous} de bonus: personne n’a attendu',
     share: 'Ta part',

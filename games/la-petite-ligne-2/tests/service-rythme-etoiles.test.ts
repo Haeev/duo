@@ -22,29 +22,41 @@ beforeAll(async () => {
   content = await openHautefonte();
 }, 30_000);
 
-it.each([2, 3, 4, 5] as const)(
-  '%i étoiles: tendu, jamais vide, et tenable à deux',
-  (stars) => {
-    const shares: number[] = [];
-    for (const [salle, seed] of [
-      [0, 4],
-      [1, 11],
-    ] as const) {
-      const sim = brasserieAt(content, 720, { seed, wins: STARS_AT[stars] });
-      takeAprons(sim, salle);
-      const { events, rhythm } = playService(sim, ATTENTIVE);
-      const end = events.find((e) => e.type === 'service_ended');
-      if (end?.type !== 'service_ended') throw new Error('service sans fin');
-      expect(end).toMatchObject({ stars, finished: true });
-      expect(rhythm.longest.salle, 'temps mort de la salle').toBeLessThanOrEqual(MAX_IDLE);
-      expect(rhythm.longest.cuisine, 'temps mort de la cuisine').toBeLessThanOrEqual(MAX_IDLE);
-      expect((rhythm.tickets * 60) / rhythm.seconds).toBeGreaterThan(
-        EXPECTED[stars].tickets - 0.25,
-      );
-      expect(end.tips).toBeGreaterThanOrEqual(600);
-      shares.push(end.served / end.expected);
-    }
-    expect((shares[0] ?? 0) + (shares[1] ?? 0)).toBeGreaterThanOrEqual(2 * EXPECTED[stars].share);
+const shares = new Map<Stars, number[]>();
+
+// Un service par test: chacun tient dans le garde-temps de la suite rapide, machine chargée.
+it.each([
+  [2, 0, 4],
+  [2, 1, 11],
+  [3, 0, 4],
+  [3, 1, 11],
+  [4, 0, 4],
+  [4, 1, 11],
+  [5, 0, 4],
+  [5, 1, 11],
+] as const)(
+  '%i étoiles, joueur %i en salle, graine %i: tendu, jamais vide, et tenable à deux',
+  (stars, salle, seed) => {
+    const sim = brasserieAt(content, 720, { seed, wins: STARS_AT[stars] });
+    takeAprons(sim, salle);
+    const { events, rhythm } = playService(sim, ATTENTIVE);
+    const end = events.find((e) => e.type === 'service_ended');
+    if (end?.type !== 'service_ended') throw new Error('service sans fin');
+    expect(end).toMatchObject({ stars, finished: true });
+    expect(rhythm.longest.salle, 'temps mort de la salle').toBeLessThanOrEqual(MAX_IDLE);
+    expect(rhythm.longest.cuisine, 'temps mort de la cuisine').toBeLessThanOrEqual(MAX_IDLE);
+    expect((rhythm.tickets * 60) / rhythm.seconds).toBeGreaterThan(EXPECTED[stars].tickets - 0.25);
+    expect(end.tips).toBeGreaterThanOrEqual(600);
+    shares.set(stars, [...(shares.get(stars) ?? []), end.served / end.expected]);
   },
   20_000,
 );
+
+it('la part servie, en moyenne, tient la promesse de chaque étoile', () => {
+  expect(shares.size).toBe(4);
+  for (const stars of [2, 3, 4, 5] as const) {
+    const all = shares.get(stars) ?? [];
+    const mean = all.reduce((sum, share) => sum + share, 0) / Math.max(1, all.length);
+    expect(mean, `${String(stars)} étoiles`).toBeGreaterThanOrEqual(EXPECTED[stars].share);
+  }
+});

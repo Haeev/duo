@@ -908,33 +908,11 @@
       "zones": [
         {
           "id": "toile",
-          "colors": ["#d9caae", "#f3ede0", "#a9c7d9", "#44618a", "#b8a17e"]
+          "colors": ["#d9caae", "#f3ede0", "#a9c7d9", "#44618a", "#b8a17e", "#8f3b34"]
         },
         {
           "id": "liens",
-          "colors": ["#b8a17e", "#f3ede0", "#c5443d", "#2c3b57"]
-        }
-      ],
-      "tags": ["a-gagner", "travail"],
-      "triangles": 888
-    },
-    {
-      "id": "accessory-apron-terminus",
-      "name": "Tablier du Terminus",
-      "description": "Le tablier de la Brasserie du Terminus, lie-de-vin en salle, crème en cuisine. Taille unique: celle de Léonce.",
-      "slot": "accessory",
-      "file": "accessory.glb",
-      "node": "accessory-apron",
-      "covers": [],
-      "hair": null,
-      "zones": [
-        {
-          "id": "toile",
-          "colors": ["#8f3b34", "#f3ede0", "#26282e"]
-        },
-        {
-          "id": "liens",
-          "colors": ["#f3ede0", "#8f3b34", "#d4a33e"]
+          "colors": ["#b8a17e", "#f3ede0", "#c5443d", "#2c3b57", "#8f3b34"]
         }
       ],
       "tags": ["a-gagner", "travail"],

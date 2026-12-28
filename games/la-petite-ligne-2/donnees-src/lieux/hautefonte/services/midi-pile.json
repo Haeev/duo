@@ -249,7 +249,7 @@
       "effects": [
         {
           "type": "give_piece",
-          "piece": "accessory-apron-terminus",
+          "piece": "accessory-apron",
           "to": "duo"
         }
       ]

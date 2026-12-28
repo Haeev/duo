@@ -1559,8 +1559,6 @@ objects = {}  # id -> (objet, spec, variante à plat)
 b0, morphs = with_builds(lambda body: body.body())
 objects["body-base"] = (b0.to_object("body-base", rig, morphs), {"id": "body-base", "slot": "body", "base": "corps", "zones": [], "tags": []}, None)
 for spec in G["pieces"]:
-    if "comme" in spec:  # le volume d'une autre pièce, d'autres couleurs: rien à construire
-        continue
     base = spec["base"]
     if base in BODY_BASES:
         b0, morphs = with_builds(lambda body, spec=spec, base=base: getattr(body, base)(spec))
@@ -1657,13 +1655,6 @@ for pid, (o, spec, flat) in objects.items():
     catalogue["pieces"].append({**entry, "slot": spec["slot"], "file": f"{spec['slot']}.glb", "node": pid, "covers": covers_of(spec),
                                 "hair": spec.get("cheveux"), "zones": zones, "tags": spec.get("tags", []), "triangles": triangles(o)})
     details["defaults"][pid] = [zone_colors(z).index(color_of(z).lower()) for z in spec["zones"]]
-for spec in G["pieces"]:
-    if "comme" not in spec:
-        continue
-    model = next(p for p in catalogue["pieces"] if p["id"] == spec["comme"])
-    zones = [{"id": z["id"], "colors": zone_colors(z)} for z in spec["zones"]]
-    catalogue["pieces"].append({**model, "id": spec["id"], "name": spec["nom"], "description": spec["description"], "zones": zones, "tags": spec.get("tags", [])})
-    details["defaults"][spec["id"]] = [zone_colors(z).index(color_of(z).lower()) for z in spec["zones"]]
 with open(os.path.join(OUT_DATA, "catalogue.json"), "w", encoding="utf-8") as fh:
     json.dump(catalogue, fh, ensure_ascii=False, indent=1)
     fh.write("\n")

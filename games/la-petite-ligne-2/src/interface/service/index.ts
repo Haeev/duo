@@ -76,8 +76,41 @@ function stars(count: number): string {
   return '★'.repeat(count) + '☆'.repeat(5 - count);
 }
 
-/** Bas de l'en-tête et de sa consigne, plus la hauteur d'une bulle (px de l'interface). */
-const UNDER_HEAD = 200;
+/** Bas de l'en-tête et de sa consigne (px de l'interface). */
+const UNDER_HEAD = 116;
+/**
+ * Bulles des clients (px de l'interface): largeur d'une réplique, d'une lettre du mot, hauteurs du
+ * mot, d'une ligne et des bords, lettres par ligne, décalage d'une bulle à côté de son client, et ce
+ * qui dépasse du client sous sa bulle.
+ */
+const BUBBLE = {
+  width: 224,
+  letter: 12,
+  word: 26,
+  line: 22,
+  edge: 14,
+  perLine: 25,
+  aside: 76,
+  gap: 6,
+  body: 45,
+} as const;
+
+/** Ce que dit un client, avant de savoir où sa bulle tient. */
+interface Speech {
+  readonly seat: string;
+  readonly cls: string;
+  readonly word: string;
+  readonly says: string | null;
+  /** Le plus pressant d'abord: c'est sa bulle qui garde sa place. */
+  readonly rank: number;
+}
+
+interface Box {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -167,6 +200,8 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
   let game: { readonly key: string; readonly title: string; readonly play: Minigame } | null = null;
   let ended: { readonly event: Ended; age: number } | null = null;
   let showing = false;
+  /** Bas et bord droit des papiers du poste, relevés quand ils changent. */
+  let papers = { bottom: 0, right: 0 };
 
   /** Une scène ou un dialogue se joue: le compte des pourboires attend son tour. */
   const waiting = (): boolean => options.busy?.() ?? false;
@@ -254,13 +289,52 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     const o = objectAt(object);
     const at = o === null ? null : project(o.x, o.y + dy, height);
     if (at === null) return '';
-    // Client assis au fond: sa bulle passerait sous l'en-tête, elle se met à côté de lui.
-    const aside = cls.startsWith('client') && at.y < UNDER_HEAD;
-    return `<div class="lpl-service__etiquette ${cls}${aside ? ' a-cote' : ''}" style="left:${at.x.toFixed(0)}px;top:${(aside ? UNDER_HEAD : at.y).toFixed(0)}px">${html}</div>`;
+    return `<div class="lpl-service__etiquette ${cls}" style="left:${at.x.toFixed(0)}px;top:${at.y.toFixed(0)}px">${html}</div>`;
+  }
+
+  /**
+   * Les bulles, sans qu'aucune en cache une autre ni passe sous les papiers du poste: la plus
+   * pressante d'abord; à l'étroit, un client garde son mot, puis se tait (les papiers disent son
+   * humeur).
+   */
+  function bubbles(speeches: readonly Speech[]): string {
+    const taken: Box[] = [];
+    let html = '';
+    for (const s of [...speeches].sort((a, b) => b.rank - a.rank)) {
+      const chair = objectAt(s.seat);
+      const at = chair === null ? null : project(chair.x, chair.y, HEIGHT.client);
+      // Caché par les papiers: sa bulle flotterait au-dessus d'un autre.
+      if (at === null || (at.x < papers.right && at.y + BUBBLE.body < papers.bottom)) continue;
+      for (const says of s.says === null ? [null] : [s.says, null]) {
+        if (s.word === '' && says === null) continue;
+        const b = BUBBLE;
+        const width = says === null ? s.word.length * b.letter + b.edge : b.width;
+        const lines = says === null ? 0 : Math.ceil(says.length / b.perLine);
+        const height = (s.word === '' ? 0 : b.word) + lines * b.line + b.edge;
+        // Client assis au fond: sa bulle passerait sous l'en-tête, elle se met à côté de lui.
+        const aside = at.y - height < UNDER_HEAD;
+        const bottom = aside ? UNDER_HEAD + height : at.y;
+        let left = aside ? at.x + b.aside : at.x - width / 2;
+        if (bottom - height < papers.bottom) left = Math.max(left, papers.right + b.gap);
+        const box: Box = { left, top: bottom - height, right: left + width, bottom };
+        const covered = taken.some(
+          (o) =>
+            box.left < o.right && o.left < box.right && box.top < o.bottom && o.top < box.bottom,
+        );
+        if (covered) continue;
+        taken.push(box);
+        const word = s.word === '' ? '' : `<em>${escape(s.word)}</em>`;
+        const text = says === null ? '' : `<span>${escape(says)}</span>`;
+        html += `<div class="lpl-service__etiquette ${s.cls}" style="left:${(left + width / 2).toFixed(0)}px;top:${bottom.toFixed(0)}px">${word}${text}</div>`;
+        break;
+      }
+    }
+    return html;
   }
 
   function salleTags(view: SalleView, def: ServiceDef): string {
     let html = '';
+    const speeches: Speech[] = [];
     for (const t of view.tables) {
       const seat = def.room.tables[t.number - 1]?.seat ?? t.object;
       const c = t.client;
@@ -281,16 +355,16 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
             : c.state === 'eating'
               ? T.over.eating
               : '';
-      const says = c.says === null ? '' : `<span>${escape(c.says)}</span>`;
-      if (word !== '' || says !== '')
-        html += tag(
-          seat,
-          HEIGHT.client,
-          `client ${c.state} ${c.mood}`,
-          `${word === '' ? '' : `<em>${escape(word)}</em>`}${says}`,
-        );
+      const mood = { calm: 0, uneasy: 2, angry: 4 }[c.mood];
+      speeches.push({
+        seat,
+        cls: `client ${c.state} ${c.mood}`,
+        word,
+        says: c.says,
+        rank: mood + (c.state === 'calling' ? 1.5 : c.says === null ? 0 : 1),
+      });
     }
-    return html + passTags(view, def);
+    return html + bubbles(speeches) + passTags(view, def);
   }
 
   function passTags(view: ServiceView, def: ServiceDef): string {
@@ -384,12 +458,15 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
 
   function sideHtml(view: ServiceView): string {
     if (view.post === 'salle') {
+      // Qui appelle a sa ligne aussi: sa table peut être hors de l'écran.
       const orders = view.tables.flatMap((t) =>
-        t.client?.state === 'waiting' ? [{ ...t.client, n: t.number }] : [],
+        t.client?.state === 'waiting' || t.client?.state === 'calling'
+          ? [{ ...t.client, n: t.number }]
+          : [],
       );
       const rows = orders.map(
         (o) =>
-          `<li class="${o.mood}"><small>${fill(T.table, { n: o.n })}</small><span>${escape(o.order ?? '')}</span></li>`,
+          `<li class="${o.mood}${o.order === null ? ' appel' : ''}"><small>${fill(T.table, { n: o.n })}</small><span>${escape(o.order ?? T.over.calling)}</span></li>`,
       );
       return `<h3>${T.orders}</h3><ul>${rows.length === 0 ? `<li class="rien">${T.noOrder}</li>` : rows.join('')}</ul>${boardHtml(view)}`;
     }
@@ -483,7 +560,7 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
     return `<h2>${event.finished ? e.title : e.stopped}</h2>
       <p class="etoiles">${stars(event.stars)}</p>
       <p>${fill(e.served, { n: event.served, max: event.expected })}</p>
-      ${event.lost > 0 ? `<p>${fill(e.lost, { n: event.lost })}</p>` : ''}
+      ${event.lost > 0 ? `<p>${event.lost === 1 ? e.lostOne : fill(e.lost, { n: event.lost })}</p>` : ''}
       <p class="sous">${e.tips} <b>${formatEuros(event.tips)}</b></p>
       ${event.bonus > 0 ? `<p><small>${fill(e.bonus, { sous: formatEuros(event.bonus) })}</small></p>` : ''}
       <p>${e.share} <b>${formatEuros(event.shares[me])}</b></p>
@@ -643,7 +720,15 @@ export function createServiceScreen(options: ServiceScreenOptions): ServiceScree
       setHtml(tags, view.post === 'salle' ? salleTags(view, def) : cuisineTags(view, def));
       show(tags, true);
       say(head, headHtml(view));
-      say(side, sideHtml(view));
+      const list = sideHtml(view);
+      if (side.dataset.html !== list) {
+        say(side, list);
+        papers = {
+          bottom: side.offsetTop + side.offsetHeight,
+          right: side.offsetLeft + side.offsetWidth,
+        };
+      }
+      show(side, true);
       say(foot, footHtml(view));
       say(hand, handHtml(view));
       say(banner, bannerHtml(view));

@@ -992,62 +992,64 @@ function gather(sim: SimContext, run: Running): void {
   }
 }
 
-/** Les serveurs de trop du patron: une table refaite, une assiette lavée, chacun à son allure. */
-function stepHelp(sim: SimContext, run: Running): boolean {
+/**
+ * Un coup de main avance: l'horloge part quand il y a de quoi faire (0: il attend), sonne au bout de
+ * `seconds`, et ne bouge pas entre les deux, donc rien ne part à l'invité à chaque pas.
+ */
+function helpDue(
+  sim: SimContext,
+  state: ServiceState,
+  kind: keyof ServiceState['help'],
+  seconds: number,
+  busy: boolean,
+): boolean {
+  const at = state.help[kind];
+  const due = busy && at !== 0 && sim.world.tick >= at;
+  const next = !busy || due ? 0 : at === 0 ? sim.world.tick + ticks(seconds) : at;
+  if (next !== at) {
+    state.help[kind] = next;
+    sim.touch('place');
+  }
+  return due;
+}
+
+/** Les serveurs de trop du patron, et lui: chacun à son allure, jamais là où un joueur s'active. */
+function stepHelp(sim: SimContext, run: Running): void {
   const { state, def } = run;
-  const { tick } = sim.world;
   const pace = def.levels.find((l) => l.stars === state.stars)?.help;
-  if (pace === undefined) return false;
-  let changed = false;
+  if (pace === undefined) return;
+  const taken = (table: number | null): boolean =>
+    table === null || state.work.some((w) => w?.target === tableObject(def, table));
   if (pace.tables !== undefined) {
-    // Jamais la table dont un joueur s'occupe.
     const table = state.tables.find(
-      (t) =>
-        (t.state === 'dirty' || t.state === 'bare') &&
-        !state.work.some((w) => w?.target === def.room.tables[t.id - 1]?.table),
+      (t) => (t.state === 'dirty' || t.state === 'bare') && !taken(t.id),
     );
-    if (table === undefined) state.help.tables = tick + ticks(pace.tables);
-    else if (tick >= state.help.tables) {
+    if (helpDue(sim, state, 'tables', pace.tables, table !== undefined) && table !== undefined) {
       if (table.state === 'dirty') state.plates.dirty += 1;
       table.state = 'set';
-      state.help.tables = tick + ticks(pace.tables);
-      changed = true;
     }
   }
   if (pace.dishes !== undefined) {
     // La dernière assiette est au joueur qui la tient dans l'eau.
     const free = state.plates.dirty - state.work.filter((w) => w?.kind === 'wash').length;
-    if (free <= 0) state.help.dishes = tick + ticks(pace.dishes);
-    else if (tick >= state.help.dishes) {
+    if (helpDue(sim, state, 'dishes', pace.dishes, free > 0)) {
       state.plates.dirty -= 1;
       state.plates.clean += 1;
-      state.help.dishes = tick + ticks(pace.dishes);
-      changed = true;
     }
   }
-  if (pace.orders !== undefined) {
-    const late = state.clients.find(
-      (c) =>
-        c.state === 'calling' &&
-        c.table !== null &&
-        tick >= c.since + ticks(pace.orders ?? 0) &&
-        !state.work.some((w) => w?.target === tableObject(def, c.table ?? 0)),
-    );
-    if (late !== undefined) {
-      takeOrder(sim, run, late);
-      changed = true;
-    }
-  }
-  if (pace.garnishes !== undefined) {
-    if (state.garnishes >= SERVICE.garnish.helped)
-      state.help.garnishes = tick + ticks(pace.garnishes);
-    else if (tick >= state.help.garnishes) {
-      state.garnishes += 1;
-      state.help.garnishes = tick + ticks(pace.garnishes);
-      changed = true;
-    }
-  }
-  return changed;
+  if (
+    pace.garnishes !== undefined &&
+    helpDue(sim, state, 'garnishes', pace.garnishes, state.garnishes < SERVICE.garnish.helped)
+  )
+    state.garnishes += 1;
+  if (pace.orders === undefined) return;
+  const patient = ticks(pace.orders);
+  const late = state.clients.find(
+    (c) => c.state === 'calling' && sim.world.tick >= c.since + patient && !taken(c.table),
+  );
+  if (late === undefined) return;
+  takeOrder(sim, run, late);
+  sim.touch('place');
 }
 
 /** Ce qui arrive une fois par service: l'annonce du plat imposé, la cloche, le toast. */
@@ -1096,7 +1098,7 @@ function step(sim: SimContext): void {
     state.swap = null;
     sim.touch('place');
   }
-  if (stepHelp(sim, run)) sim.touch('place');
+  stepHelp(sim, run);
   if (stepSurprises(sim, run)) sim.touch('place');
   if (!state.halfTold && tick >= (state.start + state.end) / 2) {
     state.halfTold = true;

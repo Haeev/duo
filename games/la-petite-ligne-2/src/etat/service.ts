@@ -164,7 +164,7 @@ export const ServiceStateSchema = v.strictObject({
   }),
   /** L'assiette oubliée qui ressort aujourd'hui. */
   bell: v.nullable(v.strictObject({ dish: IdSchema, state: v.picklist(BELL_STATES) })),
-  /** Pas où chaque coup de main (serveurs de trop, patron) finit ce qu'il fait. */
+  /** Pas où chaque coup de main (serveurs de trop, patron) finit ce qu'il fait, 0: rien à faire. */
   help: v.strictObject({ tables: TickSchema, dishes: TickSchema, garnishes: TickSchema }),
   /** Le client qui écrit sur le service a été servi, et tout était parfait ou non. */
   review: v.nullable(v.strictObject({ type: IdSchema, good: v.boolean() })),

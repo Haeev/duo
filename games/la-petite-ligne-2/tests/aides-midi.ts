@@ -49,6 +49,13 @@ export function brasserieAt(
     ...(options.briefed === false ? {} : { 'hautefonte.acte1.leonce-consigne': 'fait' }),
   };
   const passed = ['arrivee', 'kiosque', 'guichet', 'visas'];
+  // Des services déjà faits: le visa est donné depuis longtemps, sa scène ne vient plus.
+  const licensed = (options.wins ?? 0) > 0;
+  if (licensed) {
+    facts['hautefonte.acte1.visa-brasserie'] = 'fait';
+    facts['hautefonte.acte1.leonce-visa'] = 'fait';
+    passed.push('visa-brasserie');
+  }
   if (options.climbed === false) facts['hautefonte.acte1.escalier'] = 'ouvert';
   else passed.push('escalier');
   for (const step of passed) facts[`hautefonte.acte1.${step}`] = 'fait';
@@ -59,7 +66,7 @@ export function brasserieAt(
   world.progress.quests = {
     [QUEST]: {
       chapter: 'quatre-visas',
-      step: options.climbed === false ? 'escalier' : 'visa-brasserie',
+      step: options.climbed === false ? 'escalier' : licensed ? 'visas-restants' : 'visa-brasserie',
       done: false,
       passed,
     },

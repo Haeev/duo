@@ -89,7 +89,7 @@ export const SERVICE = {
    * Ce que fait la salle entre deux tables, au passe-plat: une serviette pliée d'avance (`max` au
    * plus) donne `patience` secondes au prochain client qui appelle.
    */
-  napkin: { max: 8, patience: 3 },
+  napkin: { max: 14, patience: 3 },
   dish: {
     /** Sur le feu après le geste; trop cuit au-delà de `over` (un cran de moins). */
     cook: 6,

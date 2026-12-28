@@ -395,11 +395,40 @@ test('après le guichet, le carnet montre les deux buts ouverts et les quatre vi
 
 // ---- Trois étoiles et au-delà (`etoiles-*`): les six types de clients, à deux navigateurs.
 
+/** Le voile dit le pseudo de l'autre joueur: il n'a rien à faire sur une image versionnée. */
+async function anonymous(side: Side): Promise<void> {
+  for (const frame of side.page.frames())
+    await frame.evaluate(() => {
+      const style = document.createElement('style');
+      style.textContent = '.lpl-service__voile-mot { visibility: hidden }';
+      document.head.append(style);
+    });
+}
+
+async function openStars(browser: Browser, save: string): Promise<Duo> {
+  const duo = await open(browser, save);
+  await anonymous(duo.host);
+  await anonymous(duo.guest);
+  return duo;
+}
+
+test('pendant le service, chacun porte le tablier de son poste', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const duo = await openStars(browser, 'etoiles-tabliers');
+  try {
+    await shot(duo.host, 'etoiles-tablier-salle');
+    await shot(duo.guest, 'etoiles-tablier-cuisine');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});
+
 test('trois étoiles, salle et cuisine: la dame, son copieur, le couple; puis le pressé et le critique', async ({
   browser,
 }) => {
   test.setTimeout(400_000);
-  const first = await open(browser, 'etoiles-couple');
+  const first = await openStars(browser, 'etoiles-couple');
   try {
     await expect.poll(() => text(first.host, 'tete'), { timeout: 20_000 }).toContain('★★★☆☆');
     await expect
@@ -411,7 +440,7 @@ test('trois étoiles, salle et cuisine: la dame, son copieur, le couple; puis le
   } finally {
     await first.close();
   }
-  const second = await open(browser, 'etoiles-presse');
+  const second = await openStars(browser, 'etoiles-presse');
   try {
     await expect
       .poll(() => text(second.guest, 'cote'), { timeout: 20_000 })
@@ -428,19 +457,19 @@ test('l’assiette oubliée se prend au passe-plat, deux tickets du même plat p
   browser,
 }) => {
   test.setTimeout(400_000);
-  const bell = await open(browser, 'etoiles-cloche');
+  const bell = await openStars(browser, 'etoiles-cloche');
   try {
     await expect.poll(() => text(bell.host, 'pied'), { timeout: 20_000 }).toContain('cloche');
-    await shot(bell.host, 'etoiles-cloche');
     await bell.host.press('Space');
     await expect
       .poll(() => text(bell.host, 'main'), { timeout: 20_000 })
       .toContain('assiette oubliée');
+    await shot(bell.host, 'etoiles-cloche');
     expect(bell.errors).toEqual([]);
   } finally {
     await bell.close();
   }
-  const double = await open(browser, 'etoiles-double');
+  const double = await openStars(browser, 'etoiles-double');
   try {
     await double.guest.press('Space');
     await expect
@@ -457,7 +486,7 @@ test('la fin d’un service à trois étoiles: la Gazette, et la quatrième éto
   browser,
 }) => {
   test.setTimeout(240_000);
-  const duo = await open(browser, 'etoiles-fin');
+  const duo = await openStars(browser, 'etoiles-fin');
   try {
     for (const side of [duo.host, duo.guest])
       await expect.poll(() => text(side, 'fin'), { timeout: 90_000 }).toMatch(/Gazette/);
@@ -471,16 +500,18 @@ test('la fin d’un service à trois étoiles: la Gazette, et la quatrième éto
 
 test('la soirée spéciale: le toast de Léonce', async ({ browser }) => {
   test.setTimeout(240_000);
-  const duo = await open(browser, 'etoiles-fete');
+  const duo = await openStars(browser, 'etoiles-fete');
   try {
     const toast = duo.until(
       duo.host,
       'toast porté',
       (w) => (serviceOf(w) as { readonly toasted?: boolean } | undefined)?.toasted === true,
     );
-    await duo.host.page.setViewportSize(REFERENCE);
+    // Après l'échange de mi-service: c'est l'invité qui voit la salle.
+    await duo.guest.page.setViewportSize(REFERENCE);
     await toast;
-    await duo.host.shot('etoiles-fete');
+    await expect.poll(() => text(duo.guest, 'cri'), { timeout: 10_000 }).toMatch(/toast|verres/);
+    await duo.guest.shot('etoiles-fete');
     expect(duo.errors).toEqual([]);
   } finally {
     await duo.close();

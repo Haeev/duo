@@ -10,10 +10,10 @@ import type { Post } from '../../donnees/schemas/service';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { serviceOf } from '../../simulation/service/lecture';
 
-/** Pièce du catalogue et couleurs (toile, liens) de chaque poste. */
+/** Pièce du catalogue (le tablier de toile) et couleurs de chaque poste (toile, liens). */
 export const APRON = {
-  piece: 'accessory-apron-terminus',
-  colors: { salle: [0, 0], cuisine: [1, 1] },
+  piece: 'accessory-apron',
+  colors: { salle: [5, 1], cuisine: [1, 4] },
 } as const satisfies { piece: string; colors: Record<Post, readonly number[]> };
 
 /** Le poste dont ce joueur porte le tablier, dès qu'il l'a décroché; `null`: aucun. */

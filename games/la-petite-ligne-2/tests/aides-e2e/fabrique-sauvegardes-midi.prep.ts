@@ -110,16 +110,19 @@ function threeStars(
   options: Parameters<typeof brasserieAt>[2] = {},
   minutes = 720,
 ): void {
+  const late = options.wins !== undefined;
   for (let seed = 1; seed <= 12; seed++) {
     const sim = brasserieAt(content, minutes, { wins: STARS_AT[3], ...options, seed });
     // Une assiette oubliée deux services plus tôt.
     remember(contextOf(sim), 'services.midi-pile.cloche', 'soupe-de-legumes', 'duo');
     remember(contextOf(sim), 'services.midi-pile.cloche-au', 1, 'duo');
     takeAprons(sim);
-    let found = false;
+    let found = false as boolean;
     playService(sim, ATTENTIVE, (s) => {
       const state = serviceOf(s)?.state;
-      return state !== undefined && (found = until(state, s.world.tick));
+      // L'hôte est en salle: avant l'échange de mi-service, sauf pour les moments de la fin.
+      const post = late || state?.posts[0] === 'salle';
+      return state !== undefined && post && (found = until(state, s.world.tick));
     });
     if (!found) continue;
     then(sim);
@@ -129,6 +132,22 @@ function threeStars(
   throw new Error(`${name}: moment introuvable`);
 }
 
+/** L'hôte vient à la table de ce client: elle est au milieu de son écran. */
+const beside =
+  (type: string, hold = 0) =>
+  (sim: ReturnType<typeof brasserieAt>): void => {
+    const found = serviceOf(sim);
+    const at = found?.state.clients.find(
+      (c) => c.type === type && c.table !== null && c.state !== 'gone',
+    );
+    const table = found?.def.room.tables[(at?.table ?? 0) - 1]?.table;
+    if (table === undefined) throw new Error(`${type} n'est pas à table`);
+    standAt(sim, 0, table);
+    // Le chargement en rendu logiciel dure: les clients à table patientent d'autant (s).
+    for (const c of sim.world.places.hautefonte?.service?.clients ?? [])
+      if (c.table !== null && c.state !== 'gone') c.until += hold * SIM_HZ;
+  };
+
 type Seen = Parameters<Parameters<typeof threeStars>[1]>[0];
 const seated = (state: Seen, type: string): boolean =>
   state.clients.some((c) => c.type === type && c.state === 'waiting');
@@ -137,9 +156,13 @@ it('fabrique « etoiles-couple »: la dame, le petit garçon qui la copie, les d
   threeStars(
     'etoiles-couple',
     (s) =>
-      s.clients.some((c) => c.copies !== null && c.state === 'waiting') &&
-      seated(s, 'dame-au-chapeau') &&
-      s.clients.some((c) => c.type === 'amoureux' && c.table !== null && c.state !== 'gone'),
+      s.clients.some((c) => c.type === 'amoureux' && c.table !== null && c.state !== 'gone') &&
+      s.clients.some(
+        (c) =>
+          c.state === 'waiting' &&
+          s.clients.some((m) => m.id === c.copies && m.table !== null && m.state !== 'gone'),
+      ),
+    beside('amoureux', 40),
   );
 }, 60_000);
 
@@ -149,8 +172,27 @@ it('fabrique « etoiles-presse »: le pressé et le critique à table, un ticket
     (s) =>
       seated(s, 'presse') &&
       s.clients.some((c) => c.type === 'critique' && c.table !== null && c.state !== 'gone') &&
-      s.tickets.some((t) => t.changed) &&
+      s.tickets.some((t) => t.changed && t.state === 'todo') &&
       s.tickets.length >= 3,
+    beside('presse', 10),
+  );
+}, 60_000);
+
+it('fabrique « etoiles-tabliers »: chacun dans son tablier, face à nous', () => {
+  threeStars(
+    'etoiles-tabliers',
+    (s) => s.tally.served >= 1 && s.work.every((w) => w === null) && s.carry.every((c) => !c),
+    (sim) => {
+      const [salle, cuisine] = sim.world.players;
+      const hook = (id: string): { x: number; y: number } => {
+        const found = content.places.hautefonte?.map.objects.find((o) => o.id === id);
+        if (found === undefined) throw new Error(id);
+        return found;
+      };
+      const at = [hook(HOOKS.salle), hook(HOOKS.cuisine)] as const;
+      Object.assign(salle.body, { x: at[0].x - 1, y: at[0].y + 2.5, facing: Math.PI / 2 });
+      Object.assign(cuisine.body, { x: at[1].x - 2, y: at[1].y + 4, facing: Math.PI / 2 });
+    },
   );
 }, 60_000);
 
