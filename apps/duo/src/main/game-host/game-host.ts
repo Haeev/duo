@@ -49,6 +49,7 @@ export interface SaveWriteRequest {
 }
 
 export type MatchEndMessage = Extract<GameMessage, { type: 'matchEnd' }>;
+export type SessionProgressMessage = Extract<GameMessage, { type: 'sessionProgress' }>;
 export type SessionEndMessage = Extract<GameMessage, { type: 'sessionEnd' }>;
 
 export interface GameHostEvents {
@@ -78,6 +79,8 @@ export interface GameHostEvents {
   saveIgnored(): void;
   /** Réglages que le jeu garde sur cette machine (pont 1.3). */
   storageWrite(entries: StorageEntries): void;
+  /** Résumé de la séance à cette sauvegarde, qui suit aussitôt (pont 1.3). */
+  sessionProgress(message: SessionProgressMessage): void;
   matchEnd(message: MatchEndMessage): void;
   sessionEnd(message: SessionEndMessage): void;
 }
@@ -130,6 +133,8 @@ export class GameHost {
   private notebookShotFromKey = false;
   /** Le jeu en cours a reçu l'offre du carnet (pont 1.1). */
   private notebookOffered = false;
+  /** Le jeu en cours sait rendre une sauvegarde qu'il ne peut pas reprendre (pont 1.3). */
+  private refusesSaves = false;
   private readonly watchdog: Watchdog;
   /** Échap au jeu qui l'a prise, et ses garde-fous (pont 1.2). */
   private readonly escapeGuard: EscapeGuard;
@@ -159,6 +164,7 @@ export class GameHost {
     this.notebookTyping = false;
     this.notebookShot = null;
     this.notebookOffered = false;
+    this.refusesSaves = false;
     this.escapeGuard.reset();
     this.init = init;
     const { journal } = this.deps;
@@ -373,6 +379,7 @@ export class GameHost {
           sdk: message.sdk,
         });
         this.escapeGuard.setGameBridge(message.bridge);
+        this.refusesSaves = atLeast13(message.bridge);
         if (this.init !== null) {
           this.send(this.withNotebook(forBridge(this.init, message.bridge), message.bridge));
         }
@@ -440,6 +447,9 @@ export class GameHost {
       case 'storageWrite':
         events.storageWrite(message.entries);
         return;
+      case 'sessionProgress':
+        events.sessionProgress(message);
+        return;
       case 'matchEnd':
         events.matchEnd(message);
         return;
@@ -455,7 +465,12 @@ export class GameHost {
           game: gameId,
           message: message.message,
         });
-        if ((this.init?.save ?? null) !== null && saysSaveIgnored(message.message))
+        // Un jeu du pont 1.3 le dit par `saveRefused`.
+        if (
+          !this.refusesSaves &&
+          (this.init?.save ?? null) !== null &&
+          saysSaveIgnored(message.message)
+        )
           events.saveIgnored();
         return;
       case 'net':
@@ -565,9 +580,13 @@ export class GameHost {
 
 /** `init` sans les champs que le schéma strict d'un jeu plus ancien refuserait (pont 1.3: `storage`). */
 export function forBridge(init: InitMessage, gameBridge: string): InitMessage {
-  const version = parseBridgeVersion(gameBridge);
-  if (version !== null && (version.major > 1 || version.minor >= 3)) return init;
+  if (atLeast13(gameBridge)) return init;
   const older: InitMessage = { ...init };
   delete older.storage;
   return older;
+}
+
+function atLeast13(bridge: string): boolean {
+  const version = parseBridgeVersion(bridge);
+  return version !== null && (version.major > 1 || version.minor >= 3);
 }

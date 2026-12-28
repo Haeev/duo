@@ -11,6 +11,7 @@ import {
   dialog,
   ipcMain,
   net,
+  powerMonitor,
   session,
   shell,
   type IpcMainInvokeEvent,
@@ -25,6 +26,7 @@ import { parseCommandLine } from './args';
 import { GameStorageFiles } from './data/game-storage';
 import { LocalHistory } from './data/local-history';
 import { LocalSaves } from './data/local-saves';
+import { SCORE_RULES } from './data/score';
 import { MachineStore } from './data/store';
 import { scanGames, type Catalog, type GameEntry, type GameRoot } from './games/catalog';
 import { GameInstaller, type InstallOutcome } from './games/installer';
@@ -399,7 +401,7 @@ async function start(): Promise<void> {
     },
     // Version de test: les séances y durent quelques secondes.
     ...(DUO_TEST && process.env.DUO_TEST_SCORE_MIN_MS !== undefined
-      ? { scoreRules: { minSessionMs: Number(process.env.DUO_TEST_SCORE_MIN_MS) } }
+      ? { scoreRules: { ...SCORE_RULES, minSessionMs: Number(process.env.DUO_TEST_SCORE_MIN_MS) } }
       : {}),
   });
   await platform.recoverInterrupted();
@@ -421,6 +423,7 @@ async function start(): Promise<void> {
   };
   registerIpc(platform, journal, isPlatformSender);
 
+  let onSystemEnd: (event: { preventDefault(): void } | null) => void = () => undefined;
   const createWindow = (): void => {
     if (appWindow?.alive === true) {
       appWindow.window.focus();
@@ -434,6 +437,9 @@ async function start(): Promise<void> {
       isMac,
       onClose: (event) => {
         if (platform.interceptClose('window')) event.preventDefault();
+      },
+      onSystemEnd: (event) => {
+        onSystemEnd(event);
       },
       onClosed: () => {
         gameHost.destroy();
@@ -499,6 +505,33 @@ async function start(): Promise<void> {
       shutdownDone = true;
       app.quit();
     });
+  });
+
+  /**
+   * Arrêt, redémarrage ou fermeture de session. Windows n'émet pas `before-quit`: la fenêtre
+   * demande un délai (`query-session-end`) et Duo se ferme lui-même dès que tout est rangé.
+   */
+  const endWithSystem = (event: { preventDefault(): void } | null): void => {
+    if (shutdownDone) return;
+    event?.preventDefault();
+    journal.write('info', 'app', 'system-ending');
+    updater?.stop();
+    versionChecker?.stop();
+    void platform.systemShutdown().finally(() => {
+      shutdownDone = true;
+      app.quit();
+    });
+  };
+  onSystemEnd = endWithSystem;
+  // Mac: l'événement porte `preventDefault`, absent des types d'Electron.
+  powerMonitor.on('shutdown', (event?: Electron.Event) => {
+    endWithSystem(event ?? null);
+  });
+  powerMonitor.on('suspend', () => {
+    platform.suspend();
+  });
+  powerMonitor.on('resume', () => {
+    platform.wake();
   });
 
   if (DUO_TEST) {

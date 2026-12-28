@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Journal } from '../../src/main/journal';
 import type { LiaisonEvent, PeerInfo, SessionsView } from '../../src/main/liaison/liaison';
 import { LocalLiaison } from '../../src/main/liaison/local/local-liaison';
+import { COUNTDOWN_MS, type SessionInput } from '../../src/main/liaison/session-machine';
 
 /** Événements « listen-failed »: une liaison sans port d'écoute ne trouvera jamais l'autre. */
 const listenFailures: unknown[] = [];
@@ -125,6 +126,28 @@ afterEach(async () => {
   await Promise.all(started.splice(0).map((liaison) => liaison.stop()));
 });
 
+/** Une liaison sans réseau, l'invité déjà assis: seul le décompte y vit. */
+function lone(): {
+  liaison: LocalLiaison & { apply(input: SessionInput): void };
+  sessions: () => SessionsView;
+} {
+  const state = probe(0);
+  const liaison = Object.assign(state.liaison, {
+    apply: (input: SessionInput) => {
+      (state.liaison as unknown as { applyOwn(input: SessionInput): void }).applyOwn(input);
+    },
+  });
+  liaison.openSalon({ id: 'jeu-essai', version: '1.0.0', saveChoice: 'new', save: null });
+  liaison.apply({ type: 'join' });
+  return {
+    liaison,
+    sessions: () => {
+      if (state.sessions === null) throw new Error('salon attendu');
+      return state.sessions;
+    },
+  };
+}
+
 describe('liaison provisoire entre deux instances', () => {
   it(
     'se trouve, ouvre un salon, lance la partie, relaie le jeu, met en pause, se quitte proprement',
@@ -197,43 +220,28 @@ describe('liaison provisoire entre deux instances', () => {
     60_000 * CI_FACTOR,
   );
 
-  it('HR21: le décompte finit même quand le minuteur sonne avant l’échéance', async () => {
-    const real = globalThis.setTimeout;
-    const basePort = await freePortPair();
-    // Comme Node au pire: le minuteur du décompte sonne avant l'heure de `Date.now()`.
-    const early = vi
-      .spyOn(globalThis, 'setTimeout')
-      .mockImplementation((run: () => void, ms = 0, ...args: []) =>
-        real(run, ms > 2000 && ms <= 3001 ? ms * 0.5 : ms, ...args),
-      );
+  it('HR21: le décompte finit même quand le minuteur sonne avant l’échéance', () => {
+    // Ni réseau ni temps réel: les minuteurs avancent à la demande, et l'heure de `Date.now()`
+    // retarde sur eux, comme Node le fait parfois d'une fraction de milliseconde.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    let wall = 1_000_000;
+    const date = vi.spyOn(Date, 'now').mockImplementation(() => wall);
     try {
-      const [camille, sacha] = [probe(basePort), probe(basePort)];
-      started.push(camille.liaison, sacha.liaison);
-      await camille.liaison.start({
-        machineId: randomUUID(),
-        appVersion: '0.4.1',
-        profile: { pseudo: 'Camille', color: 'orb' },
-      });
-      await sacha.liaison.start({
-        machineId: randomUUID(),
-        appVersion: '0.4.1',
-        profile: { pseudo: 'Sacha', color: 'crescent' },
-      });
-      await waitFor('présence', () => camille.peer !== null && sacha.peer !== null);
-      camille.liaison.openSalon({
-        id: 'jeu-essai',
-        version: '1.0.0',
-        saveChoice: 'new',
-        save: null,
-      });
-      await waitFor('salon', () => (sacha.sessions?.peer?.salon ?? null) !== null);
-      sacha.liaison.joinSalon();
-      await waitFor('rejoint', () => camille.sessions?.own.salon?.guestJoined === true);
-      camille.liaison.setReady(true);
-      sacha.liaison.setReady(true);
-      await waitFor('chargement', () => camille.sessions?.own.match?.phase === 'loading');
+      const { liaison, sessions } = lone();
+      liaison.setReady(true);
+      liaison.apply({ type: 'ready', seat: 'guest', ready: true });
+      expect(sessions().own.salon?.countdownEndsAt).toBe(wall + COUNTDOWN_MS);
+      wall += COUNTDOWN_MS - 1;
+      vi.advanceTimersByTime(COUNTDOWN_MS + 1);
+      // Sonné trop tôt: rien n'est lancé, mais un minuteur attend le reste.
+      expect(sessions().own.match).toBeNull();
+      expect(vi.getTimerCount()).toBe(1);
+      wall += 1;
+      vi.advanceTimersByTime(5);
+      expect(sessions().own.match?.phase).toBe('loading');
     } finally {
-      early.mockRestore();
+      date.mockRestore();
+      vi.useRealTimers();
     }
   });
 });

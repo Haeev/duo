@@ -435,6 +435,7 @@ export function createFakePlatform(options: FakePlatformOptions): FakePlatform {
         return;
       // Pont 1.3: sans `init.storage`, le SDK garde les réglages dans le stockage de la page.
       case 'storageWrite':
+      case 'sessionProgress':
         return;
       case 'saveFailed':
         log('error', `sauvegarde ${message.moment} non écrite: ${message.status}`);

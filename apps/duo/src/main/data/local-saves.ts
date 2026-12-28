@@ -3,7 +3,8 @@
 // l'autre machine est tenue à jour par `save-sync.ts`; ici, on ne connaît que le disque.
 // Tout ce qui touche un emplacement passe par sa file: jamais deux lectures-écritures mêlées.
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, rename, stat } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { copyFile, mkdir, readdir, readFile, rename, stat } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
 import type { SaveSummary } from '../../shared/state';
@@ -34,8 +35,10 @@ export const PLATFORM_MAX_SAVE_BYTES = 33_554_432;
 
 const GameIdSchema = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]{1,31}$/));
 const REVISION_FILE = /^([0-9a-f]{64})\.json$/;
-/** Révisions qu'aucune tête ne cite plus, venues de Duo 0.4: gardées à part, jamais effacées. */
+/** Révisions de Duo 0.4 et parties refusées: gardées à part, jamais effacées. */
 const UNCITED_DIR = 'anciennes';
+/** Taille d'`anciennes/`, par jeu, au-delà de laquelle le journal le signale. */
+const ARCHIVE_WARN_BYTES = 500_000_000;
 
 export interface StoredSave {
   readonly summary: SaveSummary;
@@ -43,6 +46,8 @@ export interface StoredSave {
   readonly gameVersion: string;
   readonly dataSchema: number;
   readonly data: Uint8Array;
+  /** Révision rendue. */
+  readonly sha256: string;
   /** La révision courante était illisible: c'est la copie précédente qui est rendue. */
   readonly fallback: boolean;
 }
@@ -55,12 +60,21 @@ export interface SaveWrite {
   readonly data: Uint8Array;
 }
 
+type Replaced = Exclude<BackupReason, 'previous'>;
+
 export interface WriteOptions {
   readonly now?: Date;
   /** Machines des deux joueurs; `undefined`: comme la révision précédente. */
   readonly members?: readonly string[];
-  /** Première écriture d'une autre partie: l'ancienne est mise de côté, avec cette raison. */
-  readonly replaces?: Exclude<BackupReason, 'previous'> | null;
+  /**
+   * Première écriture d'une autre partie: l'ancienne est mise de côté, avec cette raison. Une
+   * fonction est lue au moment d'écrire, après les écritures demandées avant celle-ci.
+   */
+  readonly replaces?: Replaced | null | (() => Replaced | null);
+  /** Révision que le jeu avait chargée, si ce n'est pas la courante (abîmée). */
+  readonly loaded?: string | null;
+  /** Appelé une fois la tête écrite, avant l'écriture suivante. */
+  readonly onWritten?: () => void;
   /** Plus haute révision connue chez l'autre machine. */
   readonly floor?: number;
 }
@@ -84,6 +98,8 @@ interface OpenHead {
   readonly head: SaveHead | null;
   /** Tête absente, abîmée, ou écrite par Duo 0.4: les révisions non citées ne s'effacent pas. */
   readonly keepUncited: boolean;
+  /** Révisions, citées ou non, à mettre dans `anciennes/` à la prochaine écriture. */
+  readonly toArchive: readonly string[];
   readonly unreadable: boolean;
 }
 
@@ -121,21 +137,31 @@ export class LocalSaves {
 
   private async openHead(gameId: string): Promise<OpenHead> {
     const file = path.join(this.slotDir(gameId), 'head.json');
-    const read = await readJsonSafe(file, HeadFileSchema);
-    if (read.status !== 'ok')
-      return { head: null, keepUncited: true, unreadable: read.status === 'invalid' };
-    const head = headFromFile(read.value);
     // Tête revenue de sa copie `.bak`: la dernière révision est peut-être saine et non citée. La
-    // lecture suivante ne le saurait plus, donc c'est écrit dans la tête.
-    if (read.from === 'backup' && read.value.keepUncited !== true)
-      await writeJsonSafe(file, { ...read.value, keepUncited: true });
+    // lecture suivante ne le saurait plus, donc c'est écrit avec la réparation.
+    const read = await readJsonSafe(file, HeadFileSchema, new Date(), (value) => ({
+      ...value,
+      keepUncited: true,
+    }));
+    if (read.status !== 'ok')
+      return {
+        head: null,
+        keepUncited: true,
+        toArchive: [],
+        unreadable: read.status === 'invalid',
+      };
+    const head = headFromFile(read.value);
     if (head.writtenAt === UNKNOWN_DATE) head.writtenAt = await this.fileDate(gameId, head.sha256);
+    // Tête de Duo 0.4, qui n'effaçait rien: une partie recouverte par erreur (C17) peut être sa
+    // courante ou l'une de ses précédentes, qui sortiraient des places en quelques écritures.
+    const legacy = read.value.backups === undefined;
     return {
       head,
-      keepUncited:
-        read.from === 'backup' ||
-        read.value.backups === undefined ||
-        read.value.keepUncited === true,
+      keepUncited: legacy || read.value.keepUncited === true,
+      toArchive: [
+        ...(read.value.toArchive ?? []),
+        ...(legacy ? [head.sha256, ...read.value.previous] : []),
+      ],
       unreadable: false,
     };
   }
@@ -150,31 +176,27 @@ export class LocalSaves {
   }
 
   /**
-   * Écrit la tête, puis fait le ménage. Les révisions à garder se rangent AVANT que la tête neuve
-   * ne soit écrite: un rangement en échec ou interrompu laisse le marqueur, donc rien d'effacé.
+   * Écrit la tête, puis fait le ménage. Ce qui ne doit jamais s'effacer se range AVANT que la tête
+   * neuve ne soit écrite: un rangement en échec ou interrompu reste noté dans la tête, et aucun
+   * ménage n'a lieu. Trois sortes: toute révision écrite par Duo 0.4, celles d'une tête perdue, et
+   * une partie refusée par le jeu qui n'a plus de place.
    */
-  /**
-   * `before`: tête remplacée. Une partie refusée par le jeu qui n'y a plus de place est rangée
-   * avec les anciennes, jamais effacée.
-   */
-  private async writeHead(
-    gameId: string,
-    head: SaveHead,
-    keepUncited: boolean,
-    before: SaveHead | null,
-  ): Promise<void> {
+  private async writeHead(gameId: string, head: SaveHead, open: OpenHead): Promise<void> {
     const cited = new Set([head.sha256, ...head.backups.map((copy) => copy.sha256)]);
-    const refused = (before?.backups ?? [])
+    const refused = (open.head?.backups ?? [])
       .filter((copy) => copy.reason === 'refused' && !cited.has(copy.sha256))
-      .map((copy) => `${copy.sha256}.json`);
-    const archived =
-      (!keepUncited && refused.length === 0) ||
-      (await this.archiveUncited(gameId, head, keepUncited ? null : refused));
+      .map((copy) => copy.sha256);
+    const wanted = [...new Set([...open.toArchive, ...refused])];
+    const kept = await this.archiveCopies(gameId, wanted, cited);
+    const complete = !open.keepUncited || (await this.archiveUncited(gameId, head));
+    const archived = kept.length === 0 && complete;
     await writeJsonSafe(path.join(this.slotDir(gameId), 'head.json'), {
       ...headToFile(head),
       ...(archived ? {} : { keepUncited: true }),
+      ...(kept.length === 0 ? {} : { toArchive: kept }),
     });
-    if (!keepUncited && archived) await this.sweep(gameId, head);
+    if (!open.keepUncited && archived) await this.sweep(gameId, head);
+    if (open.keepUncited || wanted.length > 0) await this.measureArchive(gameId);
   }
 
   private async uncited(gameId: string, head: SaveHead): Promise<string[]> {
@@ -186,34 +208,63 @@ export class LocalSaves {
   }
 
   /**
-   * Range dans `anciennes/` les révisions non citées (seulement celles de `only` s'il est donné);
-   * vrai seulement si toutes y sont.
+   * Met ces révisions dans `anciennes/`: copiées si la tête les cite encore, déplacées sinon. Rend
+   * celles qui n'ont pas pu l'être.
    */
-  private async archiveUncited(
+  private async archiveCopies(
     gameId: string,
-    head: SaveHead,
-    only: readonly string[] | null,
-  ): Promise<boolean> {
+    shas: readonly string[],
+    cited: ReadonlySet<string>,
+  ): Promise<string[]> {
+    if (shas.length === 0) return [];
     const dir = this.slotDir(gameId);
-    try {
-      const names = (await this.uncited(gameId, head)).filter(
-        (name) => only === null || only.includes(name),
-      );
-      if (names.length === 0) return true;
-      await mkdir(path.join(dir, UNCITED_DIR), { recursive: true });
-      let complete = true;
-      for (const name of names) {
-        try {
-          await withRetries(() => rename(path.join(dir, name), path.join(dir, UNCITED_DIR, name)));
-        } catch (error) {
-          complete = false;
-          this.onProblem('uncited-not-moved', gameId, error);
-        }
+    const missing: string[] = [];
+    for (const sha256 of shas) {
+      const name = `${sha256}.json`;
+      const [from, to] = [path.join(dir, name), path.join(dir, UNCITED_DIR, name)];
+      try {
+        await mkdir(path.join(dir, UNCITED_DIR), { recursive: true });
+        if (cited.has(sha256)) {
+          // Copie puis renommage: une copie coupée en route ne passe pas pour la bonne.
+          await withRetries(() => copyFile(from, `${to}.tmp`, constants.COPYFILE_FICLONE));
+          await withRetries(() => rename(`${to}.tmp`, to));
+        } else await withRetries(() => rename(from, to));
+      } catch (error) {
+        // Fichier absent ou déjà rangé: rien à protéger de plus.
+        if (errorCode(error) === 'ENOENT') continue;
+        missing.push(sha256);
+        this.onProblem('uncited-not-moved', gameId, error);
       }
-      return complete;
+    }
+    return missing;
+  }
+
+  /** Range dans `anciennes/` les révisions non citées; vrai seulement si toutes y sont. */
+  private async archiveUncited(gameId: string, head: SaveHead): Promise<boolean> {
+    try {
+      const names = await this.uncited(gameId, head);
+      const shas = names.map((name) => name.replace(/\.json$/, ''));
+      return (await this.archiveCopies(gameId, shas, new Set())).length === 0;
     } catch (error) {
       this.onProblem('uncited-not-moved', gameId, error);
       return false;
+    }
+  }
+
+  /**
+   * Rien ne s'efface d'`anciennes/` sans l'accord des joueurs (ADR 0030, point 1): au-delà de la
+   * borne, c'est dit au journal.
+   */
+  private async measureArchive(gameId: string): Promise<void> {
+    try {
+      const dir = path.join(this.slotDir(gameId), UNCITED_DIR);
+      const names = await readdir(dir).catch(() => [] as string[]);
+      let bytes = 0;
+      for (const name of names) bytes += (await stat(path.join(dir, name))).size;
+      if (bytes > ARCHIVE_WARN_BYTES)
+        this.onProblem('archive-large', gameId, new Error(`${String(bytes)} octets`));
+    } catch (error) {
+      this.onProblem('archive-not-measured', gameId, error);
     }
   }
 
@@ -311,6 +362,7 @@ export class LocalSaves {
         gameVersion: found.copy.gameVersion,
         dataSchema: found.copy.dataSchema,
         data: found.data,
+        sha256: found.copy.sha256,
         fallback: found.fallback,
       };
     });
@@ -318,9 +370,11 @@ export class LocalSaves {
 
   write(gameId: string, save: SaveWrite, options: WriteOptions = {}): Promise<SaveHead> {
     return this.exclusive(gameId, async () => {
-      const { head: current, keepUncited } = await this.openHead(gameId);
+      const open = await this.openHead(gameId);
+      const current = open.head;
       const sha256 = sha256Of(save.data);
-      const replaces = options.replaces ?? null;
+      const replaces =
+        (typeof options.replaces === 'function' ? options.replaces() : options.replaces) ?? null;
       if (current?.sha256 === sha256 && replaces === null) {
         // Rien de neuf à écrire, sauf si le fichier s'est abîmé entre-temps.
         if ((await this.loadRevision(gameId, sha256)) !== null) return current;
@@ -337,10 +391,11 @@ export class LocalSaves {
         members: options.members === undefined ? (current?.members ?? null) : [...options.members],
       };
       const head = nextHead(current, content, {
-        ...(replaces === null ? {} : { reason: replaces }),
+        ...(replaces === null ? {} : { reason: replaces, loaded: options.loaded ?? null }),
         ...(options.floor === undefined ? {} : { floor: options.floor }),
       });
-      await this.writeHead(gameId, head, keepUncited, current);
+      await this.writeHead(gameId, head, open);
+      options.onWritten?.();
       return head;
     });
   }
@@ -361,7 +416,8 @@ export class LocalSaves {
   /** Reprend une copie de secours: elle devient la courante, la courante est mise de côté. */
   restore(gameId: string, sha256: string, floor = 0): Promise<SaveHead | null> {
     return this.exclusive(gameId, async () => {
-      const { head, keepUncited } = await this.openHead(gameId);
+      const open = await this.openHead(gameId);
+      const { head } = open;
       const copy = head?.backups.find((candidate) => candidate.sha256 === sha256);
       if (head === null || copy === undefined) return null;
       const data = await this.loadRevision(gameId, sha256);
@@ -376,12 +432,13 @@ export class LocalSaves {
           gameVersion: copy.gameVersion,
           size: data.byteLength,
           writtenAt: copy.writtenAt ?? head.writtenAt,
-          // Duo 0.4 ne disait pas à qui étaient ses copies: à ceux de la partie dont elles viennent.
-          members: copy.members ?? head.members,
+          // Inconnus pour une copie de Duo 0.4, qui empilait aussi les parties d'un autre duo: ses
+          // octets le diront avant qu'elle ne sorte d'ici (`membersOf`).
+          members: copy.members,
         },
         { reason: 'replaced', floor },
       );
-      await this.writeHead(gameId, restored, keepUncited, head);
+      await this.writeHead(gameId, restored, open);
       return restored;
     });
   }
@@ -403,12 +460,13 @@ export class LocalSaves {
     change: (current: SaveHead | null) => SaveHead | null,
   ): Promise<SaveHead | null> {
     return this.exclusive(gameId, async () => {
-      const { head: current, keepUncited } = await this.openHead(gameId);
+      const open = await this.openHead(gameId);
+      const current = open.head;
       const next = change(current);
       if (next === null) return current;
       if (current !== null && sameHead(current, next)) return current;
       if ((await this.loadRevision(gameId, next.sha256)) === null) return null;
-      await this.writeHead(gameId, next, keepUncited, current);
+      await this.writeHead(gameId, next, open);
       return next;
     });
   }

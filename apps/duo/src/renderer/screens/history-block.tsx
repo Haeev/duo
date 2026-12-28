@@ -37,6 +37,11 @@ function Total({ total, session }: { total: ScoreView; session: boolean }): JSX.
           ))}
         </dl>
       )}
+      {total.elsewhere > 0 && (
+        <p class="petit texte-second" data-testid="score-ailleurs">
+          {texts.ailleurs(total.elsewhere, session)}
+        </p>
+      )}
       {total.ignored > 0 && (
         <p class="petit texte-second" data-testid="score-non-comptees">
           {texts.nonComptees(total.ignored, session, total.minMinutes)}
@@ -55,6 +60,7 @@ function Entry({ item }: { item: HistoryItemView }): JSX.Element {
         <span class="libelle">{capitalized(when(item.endedAt))}</span>
         <span class="texte-second"> · {playedMinutes(item.durationMs)}</span>
         {result !== '' && <span class="texte-second"> · {result}</span>}
+        {item.elsewhere && <span class="texte-second"> · {texts.ailleurs}</span>}
       </p>
       {item.progress !== null && (
         <p class="petit texte-second">{texts.avancement(percent(item.progress))}</p>

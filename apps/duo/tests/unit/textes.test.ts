@@ -19,7 +19,7 @@ const NNBSP = String.fromCharCode(0x202f);
 const FORBIDDEN_DASHES = [String.fromCharCode(0x2014), String.fromCharCode(0x2013)];
 
 /** Tous les textes produits par le fichier, avec des noms d'exemple. */
-function allTexts(): string[] {
+function textsOf(root: unknown): string[] {
   const out: string[] = [];
   const visit = (value: unknown): void => {
     if (typeof value === 'string') out.push(value);
@@ -30,7 +30,12 @@ function allTexts(): string[] {
     } else if (Array.isArray(value)) value.forEach(visit);
     else if (typeof value === 'object' && value !== null) Object.values(value).forEach(visit);
   };
-  visit(t);
+  visit(root);
+  return out;
+}
+
+function allTexts(): string[] {
+  const out = textsOf(t);
   const kinds: ToastKind[] = [
     'joined',
     'left-salon',
@@ -77,6 +82,15 @@ describe('typographie du fichier de textes (UX 0.3)', () => {
     }
     const straight = texts.filter((text) => text.includes("'"));
     expect(straight).toEqual([]);
+  });
+
+  it('HR16: « version » ne désigne jamais une sauvegarde, ni « copie » une ancienne', () => {
+    const own = textsOf(t.sauvegardes);
+    const naming = own.filter((text) => /version/i.test(text));
+    expect(naming.length).toBeGreaterThan(0);
+    for (const text of naming) expect(text).toContain('version plus récente du jeu');
+    for (const text of own.filter((item) => /copie/i.test(item)))
+      expect(text, text).toMatch(/copie de (la|votre) partie/i);
   });
 
   it('ne retouche pas les pseudos', () => {

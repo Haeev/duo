@@ -10,16 +10,17 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 
 - Votre partie est gardée sur les deux ordinateurs: l'un ou l'autre peut héberger, vous la retrouvez là où vous l'aviez laissée. Il faut cette version de Duo des deux côtés.
 - Si la partie la plus avancée n'arrive pas d'un ordinateur à l'autre, le salon le dit aux deux, propose « Réessayer » et demande confirmation avant de jouer sans elle.
-- Dans le salon, « Reprendre une autre copie »: les copies précédentes et les parties mises de côté.
+- Dans le salon, « Reprendre une autre sauvegarde »: les précédentes et les parties mises de côté.
 - Dans le salon, « Toutes vos séances réunies »: vos séances de 5 minutes ou plus, votre temps de jeu ensemble et le total de ce que vous avez fait. « Voir les séances » ouvre tout l'historique, le même sur les deux ordinateurs.
 - Les jeux peuvent garder tes réglages (volume, qualité graphique) d'une séance à l'autre.
 
 ### Corrigé
 
-- Quitter Duo en pleine partie (croix ou Cmd+Q) inscrit la séance chez les deux joueurs, comme « Retour au salon ». Après une coupure de courant, elle apparaît au lancement suivant.
+- Quitter Duo en pleine partie (croix ou Cmd+Q) inscrit la séance chez les deux joueurs, comme « Retour au salon ». Éteindre l'ordinateur fait de même, et après une coupure de courant elle apparaît au lancement suivant.
+- La mise en veille de l'ordinateur ne compte plus comme du temps de jeu.
 - « Nouvelle partie » demande confirmation, et l'ancienne partie est mise de côté au lieu d'être recouverte.
 - Si une sauvegarde ne peut pas s'écrire (disque plein, dossier bloqué), Duo le dit pendant la partie, et l'écran de fin n'annonce plus un enregistrement qui n'a pas eu lieu.
-- Une sauvegarde abîmée ne fait plus repartir de zéro sans explication: Duo reprend la copie précédente ou celle de l'autre ordinateur.
+- Une sauvegarde abîmée ne fait plus repartir de zéro sans explication: Duo reprend la sauvegarde précédente ou celle de l'autre ordinateur.
 
 ## [0.4.1] - 2026-12-05
 

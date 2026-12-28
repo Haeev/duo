@@ -101,6 +101,7 @@ test('C17: une partie neuve demande confirmation; « Garder » ne change rien', 
 test('C16 et C19: copie chez l’autre, score cumulé et historique complet', async () => {
   const page = await open('salon-hote', { width: 1536, height: 1300 });
   await expect(page.getByTestId('sauvegarde-copie')).toContainText('aussi chez Sacha');
+  await expect(page.getByTestId('salon-score')).toContainText('Toutes vos séances réunies');
   await expect(page.getByTestId('salon-score')).toContainText('12 séances');
   await expect(page.getByTestId('salon-score')).toContainText(
     '1 séance de moins de 5 min, non comptée',
@@ -120,14 +121,14 @@ test('C16 et C19: copie chez l’autre, score cumulé et historique complet', as
   await full.close();
 });
 
-test('divergence: dite, et l’autre copie se reprend', async () => {
+test('divergence: dite, et l’autre sauvegarde se reprend', async () => {
   const page = await open('salon-divergence', { width: 1536, height: 864 });
   await expect(page.getByTestId('sauvegarde-note')).toContainText('deux parties différentes');
   await shot(page, '04-divergence', true);
   await page.getByTestId('sauvegarde-copies').click();
   await expect(page.getByTestId('copie-ligne')).toHaveCount(4);
   await fits(page);
-  await shot(page, '05-reprendre-une-autre-copie');
+  await shot(page, '05-reprendre-une-autre-sauvegarde');
   await page.getByTestId('copie-reprendre').first().click();
   await expect(page.getByTestId('copies-liste')).toHaveCount(0);
   await page.close();
@@ -141,6 +142,9 @@ test('comparaison en cours: le départ attend', async () => {
   const old = await open('salon-duo-ancien');
   await expect(old.getByTestId('sauvegarde-copie')).toContainText('plus ancien');
   await expect(old.getByTestId('salon-pret')).toBeEnabled();
+  const alone = await open('salon-duo-ancien-avec-partie');
+  await expect(alone.getByTestId('sauvegarde-copie')).toContainText('c’est à Sacha d’héberger');
+  await alone.close();
   await shot(old, '06-autre-duo-plus-ancien');
   await old.close();
   const guest = await open('salon-duo-ancien-invite');
@@ -179,6 +183,7 @@ test('HR01: partie plus avancée pas reçue: dite aux deux, réessayer, ou confi
 test('HR12: fermeture en cours, dite', async () => {
   const page = await open('fermeture');
   await expect(page.getByTestId('ecran-fermeture')).toContainText('enregistre et se ferme');
+  await expect(page.getByTestId('ecran-fermeture')).toContainText('20 secondes au plus');
   await shot(page, '18-fermeture');
   await page.close();
 });
@@ -211,4 +216,24 @@ test('message d’une sauvegarde refusée par le jeu', async () => {
   await expect(page.getByText('Rien n’a été effacé')).toBeVisible();
   await shot(page, '10-sauvegarde-refusee');
   await page.close();
+});
+
+test('ordinateur d’en face remplacé, ou sauvegarde illisible chez lui', async () => {
+  const page = await open('salon-autre-ordinateur', { width: 1536, height: 1300 });
+  await expect(page.getByTestId('score-ailleurs')).toContainText(
+    'dont 9 séances avec un autre ordinateur',
+  );
+  await expect(page.getByTestId('historique-entree').nth(1)).toContainText(
+    'Avec un autre ordinateur',
+  );
+  await fits(page);
+  await shot(page, '20-seances-avec-un-autre-ordinateur');
+  await page.close();
+  const unread = await open('salon-partie-illisible-en-face', { width: 1280, height: 900 });
+  await expect(unread.getByTestId('sauvegarde-note')).toContainText('n’arrive pas à lire');
+  await unread.getByTestId('sauvegarde-sans-elle').click();
+  await expect(unread.getByText('Duo ne sait pas ce que contient')).toBeVisible();
+  await fits(unread);
+  await shot(unread, '21-sauvegarde-illisible-en-face');
+  await unread.close();
 });

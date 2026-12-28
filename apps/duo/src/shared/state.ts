@@ -92,6 +92,8 @@ export interface HistoryItemView {
   readonly progress: number | null;
   /** Trois nombres au plus, avec leur libellé, fournis par le jeu. */
   readonly stats: readonly { readonly label: string; readonly value: string }[];
+  /** Jouée avec un autre ordinateur que celui d'en face (ordinateur remplacé, autre joueur). */
+  readonly elsewhere: boolean;
 }
 
 /**
@@ -101,7 +103,10 @@ export interface HistoryItemView {
 export interface ScoreView {
   readonly sessions: number;
   readonly ignored: number;
-  readonly minMinutes: number;
+  /** Durée minimale; `null` si ce sont les séances interrompues qui ne comptent pas. */
+  readonly minMinutes: number | null;
+  /** Séances comptées, jouées avec un autre ordinateur que celui d'en face. */
+  readonly elsewhere: number;
   readonly durationMs: number;
   /** Statistiques entières du jeu, additionnées d'une séance à l'autre. */
   readonly stats: readonly { readonly label: string; readonly value: number }[];
@@ -132,9 +137,10 @@ export type SaveNoteView =
   /** L'autre ordinateur a une partie plus avancée, qui n'a pas pu arriver ici. */
   | {
       readonly kind: 'unreceived';
+      /** Vides (`unread`): l'autre ordinateur n'arrive pas à lire la sienne. */
       readonly label: string;
-      readonly writtenAt: number;
-      readonly cause: SaveTroubleView['cause'] | 'transfer';
+      readonly writtenAt: number | null;
+      readonly cause: SaveTroubleView['cause'] | 'transfer' | 'unread';
       /** Hôte: il a choisi de lancer malgré tout. */
       readonly accepted: boolean;
     }

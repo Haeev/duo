@@ -6,11 +6,12 @@ import path from 'node:path';
 import { SimNetwork } from '@duo/liaison/sim';
 import * as v from 'valibot';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { PlatformDeps } from '../../src/main/platform';
 import { GameStorageFiles } from '../../src/main/data/game-storage';
 import type { HistoryEntry } from '../../src/main/data/local-history';
 import { LocalSaves, type SaveWrite } from '../../src/main/data/local-saves';
 import { SaveMessageSchema } from '../../src/main/data/save-wire';
-import { scoreOf } from '../../src/main/data/score';
+import { SCORE_RULES, scoreOf } from '../../src/main/data/score';
 import {
   GAME_ID,
   backToSalon,
@@ -34,10 +35,12 @@ afterEach(async () => {
   running = null;
 });
 
-async function pair(): Promise<{ net: SimNetwork; a: Machine; b: Machine }> {
+async function pair(
+  deps: Partial<PlatformDeps> = {},
+): Promise<{ net: SimNetwork; a: Machine; b: Machine }> {
   const net = new SimNetwork({ seed: 9 });
-  const a = await bootMachine(net, 'Camille', await tempDir('A'));
-  const b = await bootMachine(net, 'Sacha', await tempDir('B'));
+  const a = await bootMachine(net, 'Camille', await tempDir('A'), { deps });
+  const b = await bootMachine(net, 'Sacha', await tempDir('B'), { deps });
   running = { net, machines: [a, b] };
   await together(net, a, b);
   return { net, a, b };
@@ -88,12 +91,16 @@ describe('HR12: quitter Duo est une façon ordinaire de finir la soirée', () =>
   }
 
   it('arrêt brutal: la séance est inscrite au lancement suivant, avec sa durée', async () => {
-    const { net, a, b } = await pair();
+    const { net, a, b } = await pair({ timings: { beatMs: 30 } });
     await openSalon(net, a, b);
     await play(net, a, b);
     await settle(net, 3000);
-    // Le courant coupe chez l'hôte: on rallume sur ce que le disque porte à cet instant.
-    await a.platform.keepLive();
+    // Le courant coupe chez l'hôte: on rallume sur ce que le disque porte à cet instant, écrit par
+    // le seul battement (HS08).
+    await eventually(net, 'marqueur à jour', async () => {
+      const text = await readFile(path.join(a.dir, 'historique-local', 'en-cours.json'), 'utf8');
+      return (JSON.parse(text) as HistoryEntry).durationMs >= 3000;
+    });
     const again = new SimNetwork({ seed: 10 });
     const reborn = await bootMachine(again, 'Camille', a.dir);
     const entries = await reborn.history.all(GAME_ID);
@@ -346,7 +353,7 @@ describe('HR13 et HR15: ce qui compte dans le score', () => {
     stats: [{ label: 'Jours vécus', value: '2' }],
     ...more,
   });
-  const rules = { minSessionMs: 5 * 60_000 };
+  const rules = SCORE_RULES;
 
   it('une séance compte dès 5 minutes, quelle que soit sa fin', () => {
     const total = scoreOf(
@@ -440,11 +447,17 @@ describe('HR14: le même historique sur les deux écrans', () => {
     await openSalon(net, a, b);
     await until(net, 'mêmes écrans', () => {
       const [mine, other] = [a.state().salon, b.state().salon];
-      return mine?.total?.sessions === 3 && other?.total?.sessions === 3;
+      return mine?.total?.sessions === 4 && other?.total?.sessions === 3;
     });
     const [mine, other] = [a.state().salon, b.state().salon];
-    expect(mine?.total).toEqual(other?.total);
-    expect(mine?.history).toEqual(other?.history);
+    // La séance avec un tiers ne sort pas de chez A, qui la montre avec sa mention.
+    expect([mine?.total?.elsewhere, other?.total?.elsewhere]).toEqual([1, 0]);
+    for (const machine of [a, b])
+      await machine.platform.handleIntent('salon:history', { open: true });
+    const common = (machine: Machine): unknown =>
+      machine.state().salon?.fullHistory?.filter((item) => !item.elsewhere);
+    expect(common(a)).toEqual(common(b));
+    expect(other?.history).toHaveLength(3);
   });
 
   it('une entrée reçue hors limites est refusée', async () => {
@@ -549,8 +562,8 @@ describe('mineurs', () => {
     a.game.count = 40;
     await backToSalon(net, a, b);
     await a.platform.handleIntent('end:dismiss', null);
+    a.game.ignoresSave = true;
     await play(net, a, b);
-    a.platform.gameEvents.saveIgnored();
     for (let count = 1; count <= 12; count += 1) {
       a.game.count = count;
       await a.game.save('auto');

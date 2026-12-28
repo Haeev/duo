@@ -182,6 +182,8 @@ describe('sauvegarde que le jeu ne peut pas reprendre (C17)', () => {
     });
     const old = await open(init('host', { bridge: '1.2' }));
     expect(asHost(old.duo).saves.refuse('Format inconnu.')).toBe(false);
+    await settle();
+    expect(old.received.some((m) => m.type === 'saveRefused')).toBe(false);
   });
 
   it('HR07: un contenu qui n’est pas du JSON est refusé, pas pris pour une partie neuve', async () => {
@@ -199,7 +201,30 @@ describe('sauvegarde que le jeu ne peut pas reprendre (C17)', () => {
     const old = await open(init('host', { bridge: '1.2', save }));
     await settle();
     expect(old.last('saveRefused')).toBeUndefined();
-    await settle();
-    expect(old.received.some((m) => m.type === 'saveRefused')).toBe(false);
+  });
+});
+
+describe('résumé de la séance avec chaque sauvegarde (HR13)', () => {
+  it('pont 1.3: part juste avant elle; pont 1.2: jamais, son schéma le refuserait', async () => {
+    const snapshot = { label: 'Jour 3', dataSchema: 1, data: { jour: 3 } };
+    for (const bridge of ['1.3', '1.2']) {
+      const { duo, received } = await open(init('host', { bridge }));
+      asHost(duo).results.provideSummary(() => ({
+        progress: 0.4,
+        stats: [{ label: 'Jours vécus', value: '3' }],
+      }));
+      void asHost(duo).saves.write('auto', snapshot);
+      await settle();
+      const kinds = received
+        .map((m) => m.type)
+        .filter((type) => type === 'sessionProgress' || type === 'saveWrite');
+      expect(kinds).toEqual(bridge === '1.3' ? ['sessionProgress', 'saveWrite'] : ['saveWrite']);
+      if (bridge === '1.3')
+        expect(received.find((m) => m.type === 'sessionProgress')).toEqual({
+          type: 'sessionProgress',
+          progress: 0.4,
+          stats: [{ label: 'Jours vécus', value: '3' }],
+        });
+    }
   });
 });

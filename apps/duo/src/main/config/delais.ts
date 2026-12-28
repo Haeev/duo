@@ -1,0 +1,45 @@
+// Délais de la plateforme autour d'une partie: chargement, durée jouée, fermeture de Duo.
+
+import { CLOSING_MAX_SECONDS } from '../../shared/closing';
+
+/** Durée jouée: un battement régulier prouve que la machine était éveillée. */
+export const PLAY_CLOCK = {
+  /** Période du battement et du marqueur de partie en cours: ce qu'un arrêt brutal fait perdre. */
+  beatMs: 30_000,
+  /** Au-delà, entre deux battements, la machine dormait: ce temps n'est pas du jeu. */
+  maxGapMs: 90_000,
+} as const;
+
+export interface Timings {
+  /**
+   * Attente au plus de la sauvegarde de l'autre machine, avant de charger la partie. Large: une
+   * sauvegarde qui n'avance plus abandonne d'elle-même bien avant (`SaveSync`).
+   */
+  readonly syncWaitMs: number;
+  /** Fermeture en pleine partie: fin décidée par l'hôte, puis résumé du jeu. */
+  readonly closingEndMs: number;
+  readonly closingSummaryMs: number;
+  /** Écritures encore en cours: le jeu ne les attend que 2 s, un antivirus les tient parfois plus. */
+  readonly closingWritesMs: number;
+  /** Dernière sauvegarde reçue par l'autre machine. */
+  readonly deliveryMs: number;
+  /** Tout compris: passé ce délai, Duo se ferme quoi qu'il arrive. Annoncé à l'écran. */
+  readonly closingTotalMs: number;
+  /**
+   * Même plafond quand c'est le système qui s'arrête: Windows propose de tuer une application qui
+   * le retient plus de 5 s.
+   */
+  readonly systemClosingMs: number;
+  readonly beatMs: number;
+}
+
+export const TIMINGS: Timings = {
+  syncWaitMs: 60_000,
+  closingEndMs: 2500,
+  closingSummaryMs: 2500,
+  closingWritesMs: 10_000,
+  deliveryMs: 3000,
+  closingTotalMs: CLOSING_MAX_SECONDS * 1000,
+  systemClosingMs: 4500,
+  beatMs: PLAY_CLOCK.beatMs,
+};

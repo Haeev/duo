@@ -137,6 +137,8 @@ export async function readJsonSafe<T>(
   file: string,
   schema: v.GenericSchema<unknown, T>,
   now: Date = new Date(),
+  /** Retouche la copie `.bak` reprise, dans la même écriture que la réparation. */
+  onRepair: (value: T) => T = (value) => value,
 ): Promise<JsonRead<T>> {
   const main = await tryRead(file, schema);
   if (main.kind === 'ok') return { status: 'ok', value: main.value, from: 'file' };
@@ -147,8 +149,9 @@ export async function readJsonSafe<T>(
     await withRetries(() => rename(file, quarantined ?? file));
   }
   if (backup.kind === 'ok') {
-    await writeJsonSafe(file, backup.value);
-    return { status: 'ok', value: backup.value, from: 'backup' };
+    const value = onRepair(backup.value);
+    await writeJsonSafe(file, value);
+    return { status: 'ok', value, from: 'backup' };
   }
   if (main.kind === 'missing' && backup.kind === 'missing') return { status: 'missing' };
   return { status: 'invalid', quarantined };

@@ -1,6 +1,7 @@
 // Choix de l'écran (ADR 0012, point 2): l'état du principal décide, sans routeur.
 import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
+import { CLOSING_MAX_SECONDS } from '../shared/closing';
 import type { AppState, EndView, NoticeView, Profile } from '../shared/state';
 import { appState, send } from './bridge';
 import { FirstLaunch } from './screens/first-launch';
@@ -193,6 +194,7 @@ function ClosingScreen(): JSX.Element {
         <p class="corps-grand" role="status">
           {t.quitter.enCours}
         </p>
+        <p class="texte-second">{t.quitter.auPlus(CLOSING_MAX_SECONDS)}</p>
       </section>
     </main>
   );

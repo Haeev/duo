@@ -287,6 +287,7 @@ export const t = {
           ? fr`Pas encore de séance sur cet ordinateur : la première s'inscrira ici.`
           : fr`Pas encore de partie sur cet ordinateur : la première s'inscrira ici.`,
       avancement: (value: string): string => fr`Avancement : ${value}`,
+      ailleurs: 'Avec un autre ordinateur',
       resultat: {
         session: '',
         interrupted: 'Interrompue',
@@ -326,7 +327,7 @@ export const t = {
       echec: (name: string): string =>
         fr`La copie de la partie n'a pas pu s'enregistrer sur l'ordinateur ${de(name)}. Pour la reprendre, héberge depuis ici.`,
       ancien: (name: string): string =>
-        fr`Le Duo ${de(name)} est plus ancien : la partie ne se reprend que sur cet ordinateur. Mettez Duo à jour sur les deux.`,
+        fr`Le Duo ${de(name)} est plus ancien : les ordinateurs ne partagent pas la partie. Si votre dernière séance était chez ${name}, c'est à ${name} d'héberger. Mettez Duo à jour sur les deux.`,
       ancienInvite: (name: string): string =>
         fr`Le Duo ${de(name)} est plus ancien : la partie ne s'enregistre que sur son ordinateur. Mettez Duo à jour sur les deux.`,
       ancienSansPartie: (name: string): string =>
@@ -335,20 +336,26 @@ export const t = {
     divergence: (kept: string, other: string): string =>
       fr`Vos deux ordinateurs avaient deux parties différentes. Duo garde la plus avancée (${kept}). L'autre (${other}) est mise de côté, pas effacée.`,
     abimee: (label: string): string =>
-      fr`La dernière sauvegarde est abîmée. Duo reprendra la copie précédente : ${label}.`,
+      fr`La dernière sauvegarde est abîmée. Duo reprendra la sauvegarde précédente : ${label}.`,
     illisible: fr`La sauvegarde de cet ordinateur est abîmée et ne peut pas être lue. Rien n'a été effacé.`,
     plusRecente: (version: string): string =>
       fr`Cette partie vient d'une version plus récente du jeu (${version}). Mets le jeu à jour pour la reprendre.`,
     plusRecenteCourt: fr`Mets le jeu à jour pour reprendre cette partie.`,
-    ouvrirCopies: (count: number): string => `Reprendre une autre copie (${count})`,
+    ouvrirCopies: (count: number): string => `Reprendre une autre sauvegarde (${count})`,
     /** L'autre ordinateur a une partie plus avancée, pas arrivée ici (HR01). */
     pasRecue: {
       hote: (label: string, name: string, cause: PasRecueCause): string =>
-        fr`Une partie plus avancée (${label}) est sur l'ordinateur ${de(name)}, mais elle n'a pas pu arriver ici : ${causePasRecue(cause)}.`,
+        cause === 'unread'
+          ? fr`L'ordinateur ${de(name)} n'arrive pas à lire sa sauvegarde. Elle est peut-être plus avancée que celle d'ici.`
+          : fr`Une partie plus avancée (${label}) est sur l'ordinateur ${de(name)}, mais elle n'a pas pu arriver ici : ${causePasRecue(cause)}.`,
       invite: (label: string, name: string, cause: PasRecueCause): string =>
-        fr`La copie de votre partie (${label}) n'a pas pu arriver sur cet ordinateur : ${causePasRecue(cause)}. Elle est bien sur l'ordinateur ${de(name)}.`,
+        cause === 'unread'
+          ? fr`L'ordinateur ${de(name)} n'arrive pas à lire sa sauvegarde.`
+          : fr`La copie de votre partie (${label}) n'a pas pu arriver sur cet ordinateur : ${causePasRecue(cause)}. Elle est bien sur l'ordinateur ${de(name)}.`,
       pasLivree: (label: string, name: string): string =>
-        fr`Votre partie la plus avancée (${label}) est sur cet ordinateur, mais elle n'a pas pu arriver chez ${name}. Réessayez avant de jouer, ou héberge depuis ici.`,
+        label === ''
+          ? fr`La sauvegarde de cet ordinateur n'a pas pu être envoyée à ${name}. Réessayez avant de jouer.`
+          : fr`Votre partie la plus avancée (${label}) est sur cet ordinateur, mais elle n'a pas pu arriver chez ${name}. Réessayez avant de jouer, ou héberge depuis ici.`,
       reessayer: 'Réessayer',
       lancerQuandMeme: 'Jouer sans elle',
       acceptee: (name: string): string =>
@@ -357,17 +364,19 @@ export const t = {
       fenetre: {
         titre: fr`Jouer sans la partie la plus avancée ?`,
         texte: (label: string, name: string): string =>
-          fr`« ${label} » restera sur l'ordinateur ${de(name)}, mise de côté : ce que vous jouerez maintenant ne la continuera pas.`,
+          label === ''
+            ? fr`Duo ne sait pas ce que contient la sauvegarde ${de(name)}. Elle restera sur son ordinateur : ce que vous jouerez maintenant ne la continuera pas.`
+            : fr`« ${label} » restera sur l'ordinateur ${de(name)}, mise de côté : ce que vous jouerez maintenant ne la continuera pas.`,
         action: 'Jouer sans elle',
         retour: 'Retour au salon',
       },
     },
     reprendre: 'Reprendre',
     reprendreNom: (label: string, at: string): string => `Reprendre ${label}, ${at}`,
-    sansNom: 'Copie précédente',
+    sansNom: 'Sauvegarde précédente',
     sansDate: 'date inconnue',
     raison: {
-      previous: 'copie précédente',
+      previous: 'sauvegarde précédente',
       replaced: 'partie mise de côté',
       conflict: 'partie différente, mise de côté',
       refused: fr`partie que le jeu n'a pas su reprendre`,
@@ -375,14 +384,14 @@ export const t = {
     fenetreNouvelle: {
       titre: fr`Commencer une nouvelle partie ?`,
       texte: (label: string): string =>
-        fr`Votre partie « ${label} » sera mise de côté, pas effacée. Tu pourras la reprendre depuis ce salon, avec « Reprendre une autre copie ».`,
+        fr`Votre partie « ${label} » sera mise de côté, pas effacée. Tu pourras la reprendre depuis ce salon, avec « Reprendre une autre sauvegarde ».`,
       action: 'Nouvelle partie',
       retour: 'Garder notre partie',
     },
     fenetreCopies: {
-      titre: 'Reprendre une autre copie',
+      titre: 'Reprendre une autre sauvegarde',
       texte: fr`La partie en cours sera mise de côté à son tour : rien n'est effacé.`,
-      echec: fr`Cette copie n'a pas pu être reprise. La partie en cours n'a pas changé.`,
+      echec: fr`Cette sauvegarde n'a pas pu être reprise. La partie en cours n'a pas changé.`,
       fermer: 'Fermer',
     },
     cause: {
@@ -403,7 +412,7 @@ export const t = {
     refusee: {
       titre: 'Cette partie ne peut pas être reprise',
       illisible: fr`Duo n'arrive pas à lire la sauvegarde sur cet ordinateur.`,
-      suite: fr`Rien n'a été effacé. Dans le salon, tu peux reprendre une autre copie ou commencer une nouvelle partie.`,
+      suite: fr`Rien n'a été effacé. Dans le salon, tu peux reprendre une autre sauvegarde ou commencer une nouvelle partie.`,
       pasRecue: fr`La partie la plus avancée est sur l'autre ordinateur et n'a pas pu arriver ici à temps.`,
       pasRecueSuite: fr`Rien n'a commencé et rien n'a été effacé. Le salon propose de réessayer.`,
     },
@@ -421,11 +430,19 @@ export const t = {
       fr`Gagnées : ${won} · Perdues : ${lost} · Égalités : ${draw}`,
     nombre: (value: number): string => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, NNBSP),
     /** Séances trop courtes, ou parties interrompues avant leur issue. */
-    nonComptees: (count: number, session: boolean, minMinutes: number): string => {
+    nonComptees: (count: number, session: boolean, minMinutes: number | null): string => {
       const plural = count > 1 ? 's' : '';
-      return session
-        ? fr`${count} séance${plural} de moins de ${minMinutes} min, non comptée${plural}`
-        : fr`${count} partie${plural} interrompue${plural}, non comptée${plural}`;
+      if (session && minMinutes !== null)
+        return fr`${count} séance${plural} de moins de ${minMinutes} min, non comptée${plural}`;
+      const word = session ? 'séance' : 'partie';
+      return fr`${count} ${word}${plural} interrompue${plural}, non comptée${plural}`;
+    },
+    /** Ordinateur remplacé, dossier de Duo refait, ou autre joueur. */
+    ailleurs: (count: number, session: boolean): string => {
+      const word = session ? 'séance' : 'partie';
+      return count > 1
+        ? fr`dont ${count} ${word}s avec un autre ordinateur`
+        : fr`dont ${count} ${word} avec un autre ordinateur`;
     },
     tout: (count: number, session: boolean): string =>
       session ? `Voir les ${count} séances` : `Voir les ${count} parties`,
@@ -516,6 +533,7 @@ export const t = {
     action: 'Quitter Duo',
     continuer: 'Continuer à jouer',
     enCours: fr`Duo enregistre et se ferme…`,
+    auPlus: (seconds: number): string => fr`${seconds} secondes au plus.`,
   },
   notifications: {
     fermer: 'Fermer la notification',
@@ -525,7 +543,8 @@ export const t = {
 type PasRecueCause = Extract<SaveNoteView, { kind: 'unreceived' }>['cause'];
 
 function causePasRecue(cause: PasRecueCause): string {
-  return cause === 'transfer' ? fr`le transfert s'est arrêté` : t.sauvegardes.cause[cause];
+  if (cause === 'transfer' || cause === 'unread') return fr`le transfert s'est arrêté`;
+  return t.sauvegardes.cause[cause];
 }
 
 function saveFailureText(cause: SaveTroubleView['cause']): string {

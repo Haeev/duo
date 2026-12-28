@@ -163,7 +163,9 @@ test('HR17: sauvegarde refusée par le jeu: les deux au salon, rien d’écrit, 
       'data-etat',
       'up-to-date',
     );
-    const before = await readFile(path.join(camille.dataDir, SLOT, 'head.json'), 'utf8');
+    const headText = (duo: DuoInstance): Promise<string> =>
+      readFile(path.join(duo.dataDir, SLOT, 'head.json'), 'utf8');
+    const before = [await headText(camille), await headText(sacha)];
 
     await sacha.platform.getByTestId('salon-pret').click();
     await camille.platform.getByTestId('salon-pret').click();
@@ -175,7 +177,7 @@ test('HR17: sauvegarde refusée par le jeu: les deux au salon, rien d’écrit, 
     await sacha.platform.getByTestId('arret-jeu-compris').click();
     await expect(camille.platform.getByTestId('ecran-salon-hote')).toBeVisible();
     await expect(sacha.platform.getByTestId('ecran-salon-invite')).toBeVisible();
-    expect(await readFile(path.join(camille.dataDir, SLOT, 'head.json'), 'utf8')).toBe(before);
+    expect([await headText(camille), await headText(sacha)]).toEqual(before);
 
     await camille.platform.getByTestId('sauvegarde-new').click();
     await camille.platform.getByTestId('nouvelle-partie-confirmer').click();
@@ -241,3 +243,66 @@ for (const leaver of ['hôte', 'invité'] as const)
       await closeDuo(gone).catch(() => undefined);
     }
   });
+
+/** Séance de quelques secondes, puis `end` chez l'hôte; rend quand son Duo est fermé. */
+async function playThenEnd(
+  end: (host: DuoInstance) => Promise<void>,
+): Promise<{ camille: DuoInstance; sacha: DuoInstance }> {
+  const [camille, sacha] = await both();
+  await openSalon(camille, sacha);
+  await start(camille, sacha);
+  await press(camille, 4);
+  await camille.platform.waitForTimeout(1500);
+  const closed = camille.app.waitForEvent('close');
+  await end(camille);
+  await closed;
+  await expect.poll(async () => (await history(sacha))[0]?.stats.length).toBeGreaterThan(0);
+  return { camille, sacha };
+}
+
+async function savedOnBoth(camille: DuoInstance, sacha: DuoInstance): Promise<void> {
+  for (const duo of [camille, sacha]) {
+    expect((await head(duo)).label).toBe('Compteur 4');
+    expect(await history(duo)).toMatchObject([{ reason: 'stopped' }]);
+  }
+}
+
+test('HR18: croix et Cmd+Q coup sur coup pendant la fermeture: rien n’est perdu', async () => {
+  test.setTimeout(120_000);
+  const { camille, sacha } = await playThenEnd(async (host) => {
+    await host.app.evaluate(({ app }) => {
+      app.quit();
+    });
+    await host.platform.getByTestId('quitter-confirmer').click();
+    // Dans le même tour: deux croix et deux demandes de quitter, la fermeture à peine commencée.
+    await host.app
+      .evaluate(({ app, BaseWindow }) => {
+        for (let times = 0; times < 2; times += 1) {
+          BaseWindow.getAllWindows()[0]?.close();
+          app.quit();
+        }
+      })
+      .catch(() => undefined);
+  });
+  await savedOnBoth(camille, sacha);
+  await closeDuo(sacha);
+});
+
+test('HS09: fin de session du système en jeu: séance et sauvegarde chez les deux', async () => {
+  test.setTimeout(120_000);
+  // Windows seul émet cet événement: joué ici à la main sur la vraie fenêtre.
+  const { camille, sacha } = await playThenEnd(async (host) => {
+    const delayed = await host.app.evaluate(({ BaseWindow }) => {
+      let prevented = false;
+      BaseWindow.getAllWindows()[0]?.emit('query-session-end', {
+        preventDefault: () => {
+          prevented = true;
+        },
+      });
+      return prevented;
+    });
+    expect(delayed).toBe(true);
+  });
+  await savedOnBoth(camille, sacha);
+  await closeDuo(sacha);
+});

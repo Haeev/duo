@@ -347,6 +347,16 @@ function createContext<TAction extends string>(
         if (status !== 'ok') noteFailure(moment, status, false);
         resolve(status);
       });
+      // Résumé de la séance à cet instant: ce que cette sauvegarde en garde si le jeu plante ensuite.
+      const summary = guarded && manifest.play === 'session' ? providedSummary() : null;
+      if (summary !== null) {
+        const progress = boundProgress(summary.progress);
+        send({
+          type: 'sessionProgress',
+          stats: boundStats(summary.stats),
+          ...(progress === undefined ? {} : { progress }),
+        });
+      }
       const message: GameMessage = {
         type: 'saveWrite',
         requestId,

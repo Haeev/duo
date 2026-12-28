@@ -25,7 +25,7 @@ export const SAVE_TEXTS = {
     'Une partie neuve commence, mais elle ne sera pas enregistrée : ta sauvegarde reste intacte.',
   /** Rappel de `refusedAnyway` aux deux joueurs, au départ et à chaque pause. */
   unsaved:
-    'Cette partie ne s’enregistre pas : la sauvegarde n’a pas pu être reprise, et elle reste intacte. Pour garder la suite, mettez Duo à jour, ou revenez au salon et choisissez « Nouvelle partie ».',
+    'Cette partie ne s’enregistre pas : la sauvegarde n’a pas pu être reprise, et elle reste intacte. Pour garder la suite, quittez et mettez Duo à jour. « Nouvelle partie », dans le salon, s’enregistre aussi, mais remplace l’ancienne.',
   /** Échec d'écriture, dit par le jeu quand Duo ne sait pas le dire lui-même. */
   failed:
     'La sauvegarde n’a pas pu être écrite sur cet ordinateur. La partie continue, mais vérifie la place libre sur le disque.',

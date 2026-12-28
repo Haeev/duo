@@ -279,6 +279,12 @@ export class NetworkLiaison implements Liaison {
     this.route({ type: 'loaded', seat: 'host' }, { type: 'loaded' });
   }
 
+  beat(): void {
+    // Mesure locale: ni nouveau numéro d'état, ni envoi.
+    const next = reduceSession(this.own, { type: 'beat' }, this.now(), this.tools);
+    this.own = { ...next, rev: this.own.rev };
+  }
+
   requestPause(): void {
     this.route({ type: 'pause', seat: 'host' }, { type: 'pause' });
   }

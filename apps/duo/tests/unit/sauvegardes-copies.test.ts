@@ -152,6 +152,7 @@ async function two(
         onChange: () => Promise.resolve(),
         onConflict: (_game, kept, other) => conflicts.push(`${kept.label} > ${other.label}`),
         onCopyFailure: (_game, error) => failures.push(error),
+        onClaim: () => Promise.resolve(),
         onCopies: () => undefined,
         onProgress: () => undefined,
         journal: { write: () => undefined, flush: () => Promise.resolve() },
@@ -379,12 +380,8 @@ describe('dossier de Duo 0.4', () => {
     // Révisions que la tête 0.4 ne citait plus: mises à part, jamais effacées.
     await a.saves.write(GAME_ID, content('jour 7'), BOTH);
     const kept = await readdir(path.join(slot(a), 'anciennes'));
-    expect(kept.sort()).toEqual(
-      shas
-        .slice(4)
-        .map((sha) => `${sha}.json`)
-        .sort(),
-    );
+    // La courante et les trois précédentes de 0.4 aussi (HS10): elles sortiront de la tête.
+    expect(kept.sort()).toEqual(shas.map((sha) => `${sha}.json`).sort());
   });
 
   it('une tête écrite aujourd’hui se relit par Duo 0.4', async () => {

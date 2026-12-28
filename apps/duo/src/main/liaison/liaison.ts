@@ -92,6 +92,8 @@ export interface Liaison {
 
   /** Le jeu est prêt sur cette machine. */
   reportLoaded(): void;
+  /** Hôte, en jeu: cette machine est éveillée. Sans effet chez l'invité. */
+  beat(): void;
   requestPause(): void;
   requestResume(): void;
   /** Arrête la partie; `summary`: résumé du jeu de l'hôte (fin de partie ou de séance). */

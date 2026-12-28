@@ -11,6 +11,11 @@ export const HEAD_LIMITS = {
   refused: 3,
   /** Très au-dessus de toute partie réelle, très au-dessous des entiers exacts (2^53). */
   revision: 1_000_000_000,
+  /**
+   * Avance qu'une tête reçue peut avoir sur la nôtre: des années de sauvegardes. Au-delà, elle est
+   * fausse, et la suivre épuiserait les numéros.
+   */
+  jump: 1_000_000,
 } as const;
 
 const Sha = v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/));
@@ -20,11 +25,14 @@ const Label = v.pipe(v.string(), v.maxLength(40));
 const Progress = v.nullable(v.pipe(v.number(), v.minValue(0), v.maxValue(1)));
 const Schema = v.pipe(v.number(), v.safeInteger(), v.minValue(1));
 const Version = v.pipe(v.string(), v.maxLength(32));
-/** Date réelle au format ISO 8601: elle finit dans `Date.parse`, dont un NaN bloquerait le salon. */
+/**
+ * Date réelle, sous la seule forme que Duo écrit (`toISOString`): elle finit dans `Date.parse`, dont
+ * un NaN bloquerait le salon, dans des noms de fichiers et dans des tris de textes.
+ */
 export const DateSchema = v.pipe(
   v.string(),
   v.maxLength(32),
-  v.isoTimestamp(),
+  v.regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/),
   v.check((text) => Number.isFinite(Date.parse(text)), 'date impossible'),
 );
 /** Machines des deux joueurs de la partie; `null`: inconnues (sauvegarde de Duo 0.4). */
@@ -80,17 +88,28 @@ const coreEntries = {
 /** Date d'une tête dont la sienne est fausse: `LocalSaves` la remplace par celle du fichier. */
 export const UNKNOWN_DATE = '1970-01-01T00:00:00.000Z';
 
+const BACKUP_PLACES = HEAD_LIMITS.previous + HEAD_LIMITS.setAside + HEAD_LIMITS.refused;
+
 /** Tête complète: celle qu'on écrit et celle qui voyage d'une machine à l'autre. */
 export const SaveHeadSchema = v.object({
   ...coreEntries,
   ancestors: v.pipe(v.array(Sha), v.maxLength(HEAD_LIMITS.ancestors)),
   members: Members,
-  backups: v.pipe(
-    v.array(BackupSchema),
-    v.maxLength(HEAD_LIMITS.previous + HEAD_LIMITS.setAside + HEAD_LIMITS.refused),
-  ),
+  backups: v.pipe(v.array(BackupSchema), v.maxLength(BACKUP_PLACES)),
 });
 export type SaveHead = v.InferOutput<typeof SaveHeadSchema>;
+
+/** Copie de secours relue du disque: ce qui se remplace n'y rend pas toute la tête illisible. */
+const StoredBackupSchema = v.object({
+  ...BackupSchema.entries,
+  at: v.fallback(v.nullable(Revision), null),
+  revision: v.fallback(v.nullable(Revision), null),
+  label: v.fallback(BackupSchema.entries.label, null),
+  progress: v.fallback(Progress, null),
+  size: v.fallback(BackupSchema.entries.size, null),
+  writtenAt: v.fallback(BackupSchema.entries.writtenAt, null),
+  members: v.fallback(Members, null),
+});
 
 /**
  * Fichier `head.json`: la tête, plus `previous`, que Duo 0.4 exige à la lecture. Les champs
@@ -98,20 +117,53 @@ export type SaveHead = v.InferOutput<typeof SaveHeadSchema>;
  * dossier, et Duo 0.4 relit une tête d'aujourd'hui en ignorant ce qu'il ne connaît pas. Une date
  * ou un numéro faux n'y rend pas la partie illisible: ils sont remplacés, la révision est là.
  */
-export const HeadFileSchema = v.object({
+const StoredHeadSchema = v.object({
   ...coreEntries,
-  revision: v.fallback(coreEntries.revision, 1),
+  revision: v.fallback(v.nullable(coreEntries.revision), null),
   writtenAt: v.fallback(DateSchema, UNKNOWN_DATE),
   previous: v.array(Sha),
   ancestors: v.optional(SaveHeadSchema.entries.ancestors),
   members: v.optional(Members),
-  backups: v.optional(SaveHeadSchema.entries.backups),
+  backups: v.optional(v.array(v.unknown())),
   /**
    * Des révisions que la tête ne cite pas attendent d'être rangées dans `anciennes/`: aucune ne
    * s'efface tant que ce marqueur est là.
    */
   keepUncited: v.optional(v.boolean()),
+  /** Révisions qui ne doivent jamais s'effacer et ne sont pas encore dans `anciennes/`. */
+  toArchive: v.optional(v.array(Sha)),
 });
+
+/**
+ * Numéro faux: on repart du plus grand que le fichier connaît, jamais de 1, sinon la partie en
+ * cours passerait pour la plus vieille des copies. Copie irrécupérable: retirée de la liste, et
+ * les révisions que plus rien ne cite sont alors gardées.
+ */
+export const HeadFileSchema = v.pipe(
+  StoredHeadSchema,
+  v.transform((stored) => {
+    const { backups: raw, revision, ...rest } = stored;
+    const read = raw?.map((item) => v.safeParse(StoredBackupSchema, item));
+    const copies = read?.flatMap((item) => (item.success ? [item.output] : []));
+    const known = Math.max(
+      1,
+      revision ?? 0,
+      ...(copies ?? []).flatMap((copy) => [copy.at ?? 0, copy.revision ?? 0]),
+    );
+    const backups = copies?.slice(0, BACKUP_PLACES).map((copy): SaveBackup => ({
+      ...copy,
+      at: copy.at ?? known,
+      revision: copy.revision ?? copy.at ?? known,
+    }));
+    const lost = backups !== undefined && backups.length !== raw?.length;
+    return {
+      ...rest,
+      revision: revision ?? known,
+      ...(backups === undefined ? {} : { backups }),
+      ...(lost ? { keepUncited: true } : {}),
+    };
+  }),
+);
 export type HeadFile = v.InferOutput<typeof HeadFileSchema>;
 
 export function headToFile(head: SaveHead): HeadFile {
@@ -125,6 +177,7 @@ export function headFromFile(file: HeadFile): SaveHead {
   const { previous, ancestors, members, backups, ...rest } = file;
   const core = { ...rest };
   delete core.keepUncited;
+  delete core.toArchive;
   return {
     ...core,
     ancestors: ancestors ?? unique(previous).slice(0, HEAD_LIMITS.ancestors),
@@ -164,12 +217,22 @@ const weight = (reason: BackupReason): number =>
   reason === 'refused' ? 0 : reason === 'previous' ? 2 : 1;
 
 /** Les plus récentes de chaque sorte, dans la limite de ses places (ADR 0009, point 3; ADR 0030). */
-function capped(copies: readonly SaveBackup[], current: string): SaveBackup[] {
+function capped(
+  copies: readonly SaveBackup[],
+  current: string,
+  /** Copies mises de côté à l'instant: servies d'abord, quel que soit leur numéro. */
+  fresh: ReadonlySet<string> = new Set(),
+): SaveBackup[] {
   const seen = new Set<string>([current]);
   const taken = new Map<string, number>();
   const kept: SaveBackup[] = [];
   // Une même révision citée deux fois garde la raison la plus parlante.
-  const ordered = [...copies].sort((a, b) => weight(a.reason) - weight(b.reason) || byAge(a, b));
+  const ordered = [...copies].sort(
+    (a, b) =>
+      weight(a.reason) - weight(b.reason) ||
+      Number(fresh.has(b.sha256)) - Number(fresh.has(a.sha256)) ||
+      byAge(a, b),
+  );
   for (const copy of ordered) {
     const { pool, max } = placesOf(copy.reason);
     const used = taken.get(pool) ?? 0;
@@ -225,9 +288,15 @@ export function nextHead(
   options: {
     /** Pourquoi l'ancienne courante quitte sa place; `previous` par défaut (même partie). */
     readonly reason?: BackupReason;
+    /**
+     * Copie de secours que le jeu avait vraiment chargée (la courante était abîmée): c'est elle, la
+     * partie remplacée, donc elle prend la même raison.
+     */
+    readonly loaded?: string | null;
     readonly floor?: number;
   },
 ): SaveHead {
+  const reason = options.reason ?? 'previous';
   const revision = Math.min(
     HEAD_LIMITS.revision,
     Math.max(current?.revision ?? 0, options.floor ?? 0) + 1,
@@ -244,8 +313,17 @@ export function nextHead(
       current === null
         ? []
         : capped(
-            [backupOf(current, options.reason ?? 'previous', revision), ...current.backups],
+            [
+              backupOf(current, reason, revision),
+              ...current.backups.map((copy) =>
+                copy.sha256 === options.loaded ? { ...copy, reason, at: revision } : copy,
+              ),
+            ],
             content.sha256,
+            new Set([
+              current.sha256,
+              ...((options.loaded ?? null) === null ? [] : [options.loaded ?? '']),
+            ]),
           ),
   };
 }

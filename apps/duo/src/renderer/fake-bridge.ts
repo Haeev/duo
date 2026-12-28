@@ -85,6 +85,7 @@ const SALON: SalonView = {
         { label: 'Étapes de quête franchies', value: '4' },
         { label: 'Entrées de collection ajoutées', value: '3' },
       ],
+      elsewhere: false,
     },
     {
       matchId: 'seance-1',
@@ -93,12 +94,14 @@ const SALON: SalonView = {
       result: 'interrupted',
       progress: 0.2,
       stats: [],
+      elsewhere: false,
     },
   ],
   total: {
     sessions: 12,
     ignored: 1,
     minMinutes: 5,
+    elsewhere: 0,
     durationMs: 14 * 3_600_000 + 20 * 60_000,
     stats: [
       { label: 'Jours vécus', value: 41 },
@@ -283,6 +286,8 @@ function scenarioState(name: string | null): AppState {
         ...BASE,
         salon: { ...SALON, saveChoice: 'new', save: null, setAside: [], peerCopy: 'unsupported' },
       };
+    case 'salon-duo-ancien-avec-partie':
+      return { ...BASE, salon: { ...SALON, peerCopy: 'unsupported' } };
     case 'salon-duo-ancien-invite':
       return {
         ...BASE,
@@ -296,6 +301,24 @@ function scenarioState(name: string | null): AppState {
       };
     case 'salon-partie-pas-recue':
       return { ...BASE, salon: { ...SALON, peerCopy: null, saveNote: UNRECEIVED } };
+    case 'salon-partie-illisible-en-face':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          peerCopy: null,
+          saveNote: { ...UNRECEIVED, label: '', writtenAt: null, cause: 'unread' },
+        },
+      };
+    case 'salon-autre-ordinateur':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          total: SALON.total === null ? null : { ...SALON.total, elsewhere: 9 },
+          history: SALON.history.map((item, index) => ({ ...item, elsewhere: index === 1 })),
+        },
+      };
     case 'salon-partie-pas-livree':
       return {
         ...BASE,

@@ -1,7 +1,12 @@
 // Échap au jeu (pont 1.2, ADR 0025, partie A), côté principal: garde-fous G1 (accusé en 1 s) et
 // G2 (Échap tenue 1 s) en horloge simulée, puis l'hébergement du jeu avec un faux Electron.
 import { EventEmitter } from 'node:events';
-import type { GameMessage, InitMessage, PlatformMessage } from '@duo/protocol';
+import {
+  InitMessageSchema,
+  type GameMessage,
+  type InitMessage,
+  type PlatformMessage,
+} from '@duo/protocol';
 import * as v from 'valibot';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -13,6 +18,7 @@ import {
 
 /** Schéma strict de `init` tel que le jeu 0.24.0 l'embarque (pont 1.2), recopié: figé. */
 const Whole = v.pipe(v.number(), v.integer());
+const Slot12 = v.pipe(Whole, v.minValue(1), v.maxValue(10));
 const Id12 = v.pipe(v.string(), v.minLength(1), v.maxLength(64));
 const Part12 = v.pipe(v.number(), v.minValue(0), v.maxValue(1));
 const Player12 = v.strictObject({
@@ -31,7 +37,10 @@ const InitSchema12 = v.strictObject({
   localPlayerId: Id12,
   players: v.tuple([Player12, Player12]),
   seed: v.pipe(Whole, v.minValue(0), v.maxValue(0xffff_ffff)),
-  game: v.strictObject({ id: v.string(), version: v.string() }),
+  game: v.strictObject({
+    id: v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]{1,31}$/)),
+    version: v.string(),
+  }),
   settings: v.strictObject({
     volumes: v.strictObject({
       master: Part12,
@@ -41,15 +50,15 @@ const InitSchema12 = v.strictObject({
     }),
     uiScale: v.picklist([1, 1.25, 1.5]),
     reducedMotion: v.boolean(),
-    bindings: v.record(v.string(), v.array(v.string())),
+    bindings: v.record(v.string(), v.pipe(v.array(v.string()), v.maxLength(4))),
   }),
-  saveSlot: v.nullable(Whole),
+  saveSlot: v.nullable(Slot12),
   save: v.nullable(
     v.strictObject({
-      slot: Whole,
+      slot: Slot12,
       label: v.pipe(v.string(), v.maxLength(40)),
       progress: v.exactOptional(Part12),
-      dataSchema: Whole,
+      dataSchema: v.pipe(Whole, v.minValue(1)),
       gameVersion: v.string(),
       data: v.instance(ArrayBuffer),
     }),
@@ -253,6 +262,7 @@ describe('hébergement du jeu: Échap au jeu (faux Electron)', () => {
       escapeOwner: ReturnType<typeof vi.fn>;
       menuRequest: ReturnType<typeof vi.fn>;
       saveIgnored: ReturnType<typeof vi.fn>;
+      saveRefused: ReturnType<typeof vi.fn>;
     };
     routable: { value: boolean };
     fromGame(message: GameMessage): void;
@@ -301,6 +311,7 @@ describe('hébergement du jeu: Échap au jeu (faux Electron)', () => {
       escapeOwner: vi.fn(),
       menuRequest: vi.fn(),
       saveIgnored: vi.fn(),
+      saveRefused: vi.fn(),
     };
     const host = new GameHost({
       window: { contentView: { addChildView: vi.fn(), removeChildView: vi.fn() } } as never,
@@ -324,7 +335,7 @@ describe('hébergement du jeu: Échap au jeu (faux Electron)', () => {
         net: vi.fn(),
         saveWrite: () => Promise.resolve('ok'),
         saveFailed: vi.fn(),
-        saveRefused: vi.fn(),
+        sessionProgress: vi.fn(),
         storageWrite: vi.fn(),
         matchEnd: vi.fn(),
         sessionEnd: vi.fn(),
@@ -399,6 +410,48 @@ describe('hébergement du jeu: Échap au jeu (faux Electron)', () => {
     const fresh = launch('1.2');
     say(fresh, 'sauvegarde illisible: nouvelle partie');
     expect(fresh.events.saveIgnored).not.toHaveBeenCalled();
+  });
+
+  it('HS14: une seule ligne de journal ne vaut pas refus pour un jeu qui a `saveRefused`', () => {
+    const save = {
+      slot: 1,
+      label: 'Jour 40',
+      dataSchema: 2,
+      gameVersion: '0.25.0',
+      data: new ArrayBuffer(2),
+    };
+    const h = launch('1.3', save);
+    h.fromGame({ type: 'log', level: 'warn', message: 'sauvegarde illisible: refusée' });
+    expect(h.events.saveIgnored).not.toHaveBeenCalled();
+    h.fromGame({ type: 'saveRefused', message: 'Format inconnu.' });
+    expect(h.events.saveRefused).toHaveBeenCalledWith('Format inconnu.');
+  });
+
+  it('HR11: chaque champ de `init` est connu du pont 1.2, ou retiré par `forBridge`', () => {
+    const added = Object.keys(InitMessageSchema.entries).filter(
+      (key) => !(key in InitSchema12.entries),
+    );
+    // Un champ neuf doit être ajouté ici ET retiré par `forBridge`: le jeu 0.24.0 le refuserait.
+    expect(added).toEqual(['storage']);
+    const full = Object.fromEntries(added.map((key) => [key, {}]));
+    const sent = forBridge({ ...fullInit(null), ...full }, '1.2');
+    for (const key of added) expect(sent).not.toHaveProperty(key);
+  });
+
+  it('HR11: l’`init` vraiment envoyé à un jeu 1.2, sauvegarde et carnet compris, tient dans son schéma', () => {
+    const save = {
+      slot: 1,
+      label: 'Jour 40',
+      progress: 0.4,
+      dataSchema: 2,
+      gameVersion: '0.24.0',
+      data: new ArrayBuffer(2),
+    };
+    const h = launch('1.2', save);
+    const sent = h.port.sent.find((message) => message.type === 'init');
+    expect(sent).toHaveProperty('notebook');
+    expect(sent).toHaveProperty('save.label', 'Jour 40');
+    expect(v.is(InitSchema12, sent)).toBe(true);
   });
 
   it('HR11: un `init` complet, passé par `forBridge`, tient dans le schéma strict du pont 1.2', () => {

@@ -57,6 +57,8 @@ export class FakeGame {
   exitSave = true;
   /** Le jeu refuse la sauvegarde reçue, avec ce texte. */
   refuses: string | null = null;
+  /** Vieux jeu (pont 1.2): commence une partie neuve et ne le dit qu'au journal. */
+  ignoresSave = false;
   stats: { label: string; value: string }[] = [];
   progress = 0.25;
   private platform: Platform | null = null;
@@ -68,6 +70,12 @@ export class FakeGame {
   save(moment: SaveMoment, extra = ''): Promise<string> {
     const platform = this.platform;
     if (platform === null) throw new Error('jeu non branché');
+    // Comme @duo/sdk: le résumé de la séance part avec chaque sauvegarde.
+    platform.gameEvents.sessionProgress({
+      type: 'sessionProgress',
+      stats: this.stats,
+      progress: this.progress,
+    });
     return platform.gameEvents.saveWrite({
       moment,
       label: `Compteur ${String(this.count)}`,
@@ -87,7 +95,10 @@ export class FakeGame {
       queueMicrotask(() => {
         if (init.save !== null && this.refuses !== null)
           this.platform?.gameEvents.saveRefused(this.refuses);
-        else this.platform?.gameEvents.ready();
+        else {
+          if (init.save !== null && this.ignoresSave) this.platform?.gameEvents.saveIgnored();
+          this.platform?.gameEvents.ready();
+        }
       });
     },
     send: (message: PlatformMessage): void => {
@@ -188,7 +199,7 @@ export async function bootMachine(
     appUpdate: null,
     requestQuit: () => undefined,
     now: () => driver.clock.now(),
-    scoreRules: { minSessionMs: 0 },
+    scoreRules: { sessions: 'played', minSessionMs: 0 },
     ...options.deps,
   });
   game.bind(platform);

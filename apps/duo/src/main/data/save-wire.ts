@@ -17,6 +17,8 @@ export const SaveMessageSchema = v.variant('k', [
   v.object({ k: v.literal('head'), game: Game, head: SaveHeadSchema }),
   /** Fin de la réponse à `compare`. */
   v.object({ k: v.literal('compared') }),
+  /** Cette machine a une sauvegarde de ce jeu, mais n'arrive pas à la lire (fichier tenu). */
+  v.object({ k: v.literal('unread'), game: Game }),
   /** Demande un morceau d'une révision: c'est toujours celui qui reçoit qui mène le transfert. */
   v.object({ k: v.literal('want'), game: Game, sha: Sha, offset: Offset }),
   v.object({

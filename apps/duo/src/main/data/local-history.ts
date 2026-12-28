@@ -9,7 +9,7 @@ import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
 import type { HistoryItemView } from '../../shared/state';
-import { readJsonSafe, removeFile, writeFileSafe } from './safe-write';
+import { errorCode, readJsonSafe, removeFile, writeFileSafe } from './safe-write';
 import { DateSchema } from './save-head';
 
 /** Limites du pont (ADR 0005): trois statistiques, libellé de 32 caractères, valeur de 16. */
@@ -113,11 +113,18 @@ const compareText = (a: string, b: string): number => (a === b ? 0 : a < b ? -1 
 /**
  * Deux inscriptions d'une même séance: la fin de la mieux placée, le résumé de la plus complète.
  * Même résultat dans les deux sens, donc les deux machines finissent avec la même. La place, les
- * joueurs et l'identifiant restent ceux de `mine`.
+ * joueurs et l'identifiant restent ceux de `mine`. `from`: `peer` quand `theirs` vient de l'autre
+ * machine; à fin égale, celle de l'hôte l'emporte alors (son horloge, et une durée qu'une veille
+ * de l'invité n'a pas faussée).
  */
-export function mergeEntries(mine: HistoryEntry, theirs: HistoryEntry): HistoryEntry {
+export function mergeEntries(
+  mine: HistoryEntry,
+  theirs: HistoryEntry,
+  from: 'here' | 'peer' = 'here',
+): HistoryEntry {
   const byEnd = first(
     () => REASON_RANK[mine.reason] - REASON_RANK[theirs.reason],
+    () => (from === 'here' ? 0 : mine.role === 'host' ? -1 : 1),
     () => theirs.durationMs - mine.durationMs,
     () => compareText(mine.endedAt, theirs.endedAt),
     () => compareText(mine.gameVersion, theirs.gameVersion),
@@ -147,6 +154,10 @@ export function mergeEntries(mine: HistoryEntry, theirs: HistoryEntry): HistoryE
   };
 }
 
+function sameEntry(a: HistoryEntry, b: HistoryEntry): boolean {
+  return content(a) === content(b) && String(a.members) === String(b.members);
+}
+
 function newestFirst(a: HistoryEntry, b: HistoryEntry): number {
   return compareText(b.endedAt, a.endedAt) || compareText(a.matchId, b.matchId);
 }
@@ -161,9 +172,18 @@ function compactTime(iso: string): string {
   return iso.replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
 }
 
+/** Une séance et le fichier qui la porte. */
+interface Known {
+  entry: HistoryEntry;
+  readonly file: string;
+}
+
 export class LocalHistory {
-  /** Fichier de chaque entrée connue, pour la compléter au même endroit. */
-  private readonly files = new Map<string, string>();
+  /**
+   * Séances de chaque jeu, lues du disque une seule fois: Duo est seul à écrire ce dossier, et le
+   * relire à chaque retour du lien coûterait de plus en plus cher, en pleine partie.
+   */
+  private readonly loaded = new Map<string, Map<string, Known>>();
   private queue: Promise<unknown> = Promise.resolve();
 
   constructor(private readonly dir: string) {}
@@ -182,45 +202,100 @@ export class LocalHistory {
   async record(entry: HistoryEntry): Promise<HistoryEntry> {
     const checked = v.parse(HistoryEntrySchema, entry);
     return this.exclusive(async () => {
-      const key = `${checked.gameId}/${checked.matchId}`;
-      const known = this.files.get(key);
-      const file =
-        known ??
-        path.join(
-          this.gameDir(checked.gameId),
-          `${compactTime(checked.endedAt)}-${checked.matchId}.json`,
-        );
-      const before = known === undefined ? null : await this.readEntry(known, checked.gameId);
-      const merged = before === null ? checked : mergeEntries(checked, before);
-      this.files.set(key, file);
-      if (before === null || content(before) !== content(merged) || before.members === undefined)
-        await writeFileSafe(file, `${JSON.stringify(merged, null, 2)}\n`, { backup: false });
-      return merged;
+      const known = (await this.load(checked.gameId)).get(checked.matchId);
+      return this.store(
+        known === undefined ? checked : mergeEntries(checked, known.entry),
+        known ?? null,
+      );
     });
   }
 
-  /** Entrées d'un jeu venues de l'autre machine: complètent les nôtres. Rend le nombre de changées. */
-  async absorb(gameId: string, theirs: readonly HistoryEntry[]): Promise<number> {
-    const known = new Map((await this.all(gameId)).map((entry) => [entry.matchId, entry]));
-    let changed = 0;
-    for (const entry of theirs) {
-      const mine = known.get(entry.matchId);
-      if (mine === undefined && known.size >= HISTORY_LIMITS.entries) continue;
-      const merged = mine === undefined ? entry : mergeEntries(mine, entry);
-      if (mine !== undefined && content(merged) === content(mine)) continue;
-      known.set(entry.matchId, await this.record(merged));
-      changed += 1;
-    }
-    return changed;
+  private async store(entry: HistoryEntry, known: Known | null): Promise<HistoryEntry> {
+    if (known !== null && JSON.stringify(known.entry) === JSON.stringify(entry)) return entry;
+    const file =
+      known?.file ??
+      path.join(this.gameDir(entry.gameId), `${compactTime(entry.endedAt)}-${entry.matchId}.json`);
+    await writeFileSafe(file, `${JSON.stringify(entry, null, 2)}\n`, { backup: false });
+    (await this.load(entry.gameId)).set(entry.matchId, { entry, file });
+    return entry;
   }
 
-  private async readEntry(file: string, gameId: string): Promise<HistoryEntry | null> {
+  /**
+   * Entrées d'un jeu venues de l'autre machine, vues d'ici: complètent les nôtres. Rend le nombre
+   * de changées. Une séance connue ici sous l'ancien identifiant de cette machine est rattachée à
+   * elle: seule la bonne machine connaît son numéro.
+   */
+  absorb(gameId: string, theirs: readonly HistoryEntry[]): Promise<number> {
+    return this.exclusive(async () => {
+      const entries = await this.load(gameId);
+      let changed = 0;
+      for (const entry of theirs) {
+        const mine = entries.get(entry.matchId);
+        if (mine === undefined && entries.size >= HISTORY_LIMITS.entries) continue;
+        const merged =
+          mine === undefined
+            ? entry
+            : { ...mergeEntries(mine.entry, entry, 'peer'), members: entry.members };
+        if (mine !== undefined && sameEntry(mine.entry, merged)) continue;
+        await this.store(v.parse(HistoryEntrySchema, merged), mine ?? null);
+        changed += 1;
+      }
+      return changed;
+    });
+  }
+
+  /** Donne des joueurs à des séances: celles de `ids`, ou celles de Duo 0.4, qui n'en disent pas. */
+  assign(
+    gameId: string,
+    members: readonly string[],
+    ids: ReadonlySet<string> | 'unknown',
+  ): Promise<number> {
+    return this.exclusive(async () => {
+      const chosen = [...(await this.load(gameId)).values()].filter(({ entry }) =>
+        ids === 'unknown' ? entry.members === undefined : ids.has(entry.matchId),
+      );
+      for (const known of chosen)
+        await this.store({ ...known.entry, members: [...members] }, known);
+      return chosen.length;
+    });
+  }
+
+  private async load(gameId: string): Promise<Map<string, Known>> {
+    const ready = this.loaded.get(gameId);
+    if (ready !== undefined) return ready;
+    const found = new Map<string, Known>();
+    let names: string[] = [];
+    let whole = true;
     try {
-      const read = await readJsonSafe(file, HistoryEntrySchema);
-      return read.status === 'ok' && read.value.gameId === gameId ? read.value : null;
-    } catch {
-      return null;
+      names = await readdir(this.gameDir(gameId));
+    } catch (error) {
+      whole = errorCode(error) === 'ENOENT';
     }
+    const files = names.filter((name) => FILE_PATTERN.test(name)).sort();
+    for (let from = 0; from < files.length; from += READ_BATCH) {
+      const batch = files.slice(from, from + READ_BATCH);
+      const reads = await Promise.all(
+        batch.map(async (name) => {
+          const file = path.join(this.gameDir(gameId), name);
+          try {
+            const read = await readJsonSafe(file, HistoryEntrySchema);
+            return read.status === 'ok' ? { entry: read.value, file } : null;
+          } catch {
+            // Fichier tenu par un autre programme: la prochaine lecture recommencera.
+            whole = false;
+            return null;
+          }
+        }),
+      );
+      for (const read of reads) {
+        if (read?.entry.gameId !== gameId) continue;
+        const same = found.get(read.entry.matchId);
+        if (same === undefined) found.set(read.entry.matchId, read);
+        else same.entry = mergeEntries(same.entry, read.entry);
+      }
+    }
+    if (whole) this.loaded.set(gameId, found);
+    return found;
   }
 
   private liveFile(): string {
@@ -242,7 +317,6 @@ export class LocalHistory {
   async recoverLive(): Promise<HistoryEntry | null> {
     const read = await readJsonSafe(this.liveFile(), HistoryEntrySchema);
     if (read.status !== 'ok') return null;
-    await this.all(read.value.gameId);
     const entry = await this.record(read.value);
     await this.keepLive(null);
     return entry;
@@ -280,22 +354,7 @@ export class LocalHistory {
   /** Toutes les entrées d'un jeu, la plus récente d'abord, une par séance. */
   async all(gameId: string): Promise<HistoryEntry[]> {
     if (!v.is(GameIdSchema, gameId)) return [];
-    const names = await readdir(this.gameDir(gameId)).catch(() => [] as string[]);
-    const found = new Map<string, HistoryEntry>();
-    const files = names.filter((name) => FILE_PATTERN.test(name)).sort();
-    for (let from = 0; from < files.length; from += READ_BATCH) {
-      const batch = files
-        .slice(from, from + READ_BATCH)
-        .map((n) => path.join(this.gameDir(gameId), n));
-      const entries = await Promise.all(batch.map((file) => this.readEntry(file, gameId)));
-      entries.forEach((entry, index) => {
-        const file = batch[index];
-        if (entry === null || file === undefined) return;
-        const same = found.get(entry.matchId);
-        found.set(entry.matchId, same === undefined ? entry : mergeEntries(same, entry));
-        if (same === undefined) this.files.set(`${gameId}/${entry.matchId}`, file);
-      });
-    }
-    return [...found.values()].sort(newestFirst);
+    const entries = await this.exclusive(() => this.load(gameId));
+    return [...entries.values()].map(({ entry }) => entry).sort(newestFirst);
   }
 }

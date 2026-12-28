@@ -4,12 +4,20 @@ import type { ScoreView } from '../../shared/state';
 import { resultOf, type HistoryEntry } from './local-history';
 
 export interface ScoreRules {
-  /** Durée à partir de laquelle une séance compte, quelle que soit sa fin. */
+  /**
+   * Séances qui comptent. `played`: toutes celles qui ont duré `minSessionMs`, quelle que soit leur
+   * fin; `finished`: toutes sauf les interrompues, comme le dit le cahier validé (F08, Q5).
+   */
+  readonly sessions: 'played' | 'finished';
+  /** Sert à `played` seulement. */
   readonly minSessionMs: number;
 }
 
-/** Proposé par le manager, à valider par le client (ADR 0030). */
-export const SCORE_RULES: ScoreRules = { minSessionMs: 5 * 60_000 };
+/**
+ * Le seul réglage à changer selon la réponse du client (ADR 0030, point 6): `played` est la
+ * proposition du manager, `finished` la règle du cahier.
+ */
+export const SCORE_RULES: ScoreRules = { sessions: 'played', minSessionMs: 5 * 60_000 };
 
 /** Lignes de statistiques additionnées montrées au plus. */
 const MAX_STATS = 6;
@@ -22,12 +30,18 @@ const WHOLE_NUMBER = /^\d{1,9}$/;
  * pas (ADR 0009, point 10).
  */
 function counts(entry: HistoryEntry, rules: ScoreRules): boolean {
-  if (entry.play === 'session') return entry.durationMs >= rules.minSessionMs;
+  if (entry.play === 'session' && rules.sessions === 'played')
+    return entry.durationMs >= rules.minSessionMs;
   return resultOf(entry) !== 'interrupted';
 }
 
 /** `entries`: la plus récente d'abord. */
-export function scoreOf(entries: readonly HistoryEntry[], rules: ScoreRules): ScoreView | null {
+export function scoreOf(
+  entries: readonly HistoryEntry[],
+  rules: ScoreRules,
+  /** Séance jouée avec un autre ordinateur que celui d'en face: comptée, et dite. */
+  elsewhere: (entry: HistoryEntry) => boolean = () => false,
+): ScoreView | null {
   if (entries.length === 0) return null;
   const counted = entries.filter((entry) => counts(entry, rules));
   const totals = new Map<string, number>();
@@ -46,7 +60,8 @@ export function scoreOf(entries: readonly HistoryEntry[], rules: ScoreRules): Sc
   return {
     sessions: counted.length,
     ignored: entries.length - counted.length,
-    minMinutes: Math.round(rules.minSessionMs / 60_000),
+    minMinutes: rules.sessions === 'played' ? Math.round(rules.minSessionMs / 60_000) : null,
+    elsewhere: counted.filter(elsewhere).length,
     durationMs,
     stats: [...totals].slice(0, MAX_STATS).map(([label, value]) => ({ label, value })),
     versus: versus.won + versus.lost + versus.draw === 0 ? null : versus,

@@ -229,6 +229,11 @@ export class LocalLiaison implements Liaison {
     this.route({ type: 'loaded', seat: 'host' }, { type: 'loaded' });
   }
 
+  beat(): void {
+    const next = reduceSession(this.own, { type: 'beat' }, Date.now(), this.tools);
+    this.own = { ...next, rev: this.own.rev };
+  }
+
   requestPause(): void {
     this.route({ type: 'pause', seat: 'host' }, { type: 'pause' });
   }

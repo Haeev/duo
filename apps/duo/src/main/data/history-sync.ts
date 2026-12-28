@@ -38,6 +38,12 @@ export class HistorySync {
 
   constructor(private readonly deps: HistorySyncDeps) {}
 
+  /** L'autre machine est là: ses messages sont suivis, sans rien comparer (en pleine partie). */
+  attach(peerId: string): void {
+    this.peerId = peerId;
+  }
+
+  /** Réunit les deux historiques, après les sauvegardes. */
   connect(peerId: string): void {
     this.peerId = peerId;
     this.later(peerId, async () => {
@@ -101,8 +107,10 @@ export class HistorySync {
         }
         return;
       case 'h-refs': {
+        if (!this.deps.games().includes(message.game)) return;
+        await this.reclaim(message.game, new Set(message.refs.map((ref) => ref.id)), peerId);
         const known = new Map(
-          (await this.own(message.game, peerId)).map((entry) => [
+          (await this.deps.history.all(message.game)).map((entry) => [
             entry.matchId,
             historyFingerprint(entry),
           ]),
@@ -124,6 +132,19 @@ export class HistorySync {
         await this.absorb(message.entries, peerId);
         return;
     }
+  }
+
+  /**
+   * L'autre connaît le numéro de séances que cette machine croyait jouées avec un autre ordinateur:
+   * c'est le même, dont l'identifiant a changé (dossier de données refait). Elles lui reviennent.
+   */
+  private async reclaim(gameId: string, ids: ReadonlySet<string>, peerId: string): Promise<void> {
+    const strayed = (await this.deps.history.all(gameId))
+      .filter((entry) => ids.has(entry.matchId) && !this.shared(entry, peerId))
+      .map((entry) => entry.matchId);
+    if (strayed.length === 0) return;
+    await this.deps.history.assign(gameId, [this.deps.selfId, peerId], new Set(strayed));
+    this.deps.onChange(gameId);
   }
 
   private async absorb(entries: readonly HistoryEntry[], peerId: string): Promise<void> {

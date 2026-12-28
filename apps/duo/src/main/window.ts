@@ -22,6 +22,8 @@ export interface AppWindowOptions {
   readonly devTools: boolean;
   readonly isMac: boolean;
   readonly onClose: (event: Electron.Event) => void;
+  /** Windows s'arrête ou ferme la session (`null`: trop tard pour demander un délai). */
+  readonly onSystemEnd: (event: Electron.Event | null) => void;
   readonly onClosed: () => void;
   readonly onLauncherLoaded: () => void;
   readonly onFullscreenChange: (fullscreen: boolean) => void;
@@ -98,6 +100,12 @@ export class AppWindow {
     });
     this.window.on('close', (event) => {
       options.onClose(event);
+    });
+    this.window.on('query-session-end', (event) => {
+      options.onSystemEnd(event);
+    });
+    this.window.on('session-end', () => {
+      options.onSystemEnd(null);
     });
     this.window.on('closed', () => {
       options.onClosed();

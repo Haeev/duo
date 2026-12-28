@@ -305,6 +305,15 @@ export const GameMessageSchema = v.variant('type', [
       ),
     ),
   }),
+  /**
+   * Pont 1.3, hôte d'un jeu `session`: résumé de la séance à l'instant d'une sauvegarde, envoyé
+   * juste avant elle. Si le jeu plante, c'est ce que la partie enregistrée contient de la séance.
+   */
+  v.strictObject({
+    type: v.literal('sessionProgress'),
+    progress: v.exactOptional(Fraction),
+    stats: StatsSchema,
+  }),
   /** Pont 1.3: tous les réglages que le jeu garde sur cette machine, à la place des précédents. */
   v.strictObject({ type: v.literal('storageWrite'), entries: StorageEntriesSchema }),
   /**
