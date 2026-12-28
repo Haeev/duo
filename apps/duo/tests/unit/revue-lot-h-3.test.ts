@@ -652,3 +652,112 @@ describe('HR10', () => {
     );
   });
 });
+
+describe('relecture de la troisième tranche', () => {
+  const days = (value: string): { label: string; value: string }[] => [
+    { label: 'Jours vécus', value },
+  ];
+  const counted = async (machine: Machine): Promise<string | undefined> =>
+    (await machine.history.all(GAME_ID))[0]?.stats[0]?.value;
+
+  it('le jeu de l’invité plante: celui de l’hôte, sain, enregistre ce que la séance compte', async () => {
+    const { net, a, b } = await pair();
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await play(net, a, b);
+    a.game.count = 9;
+    a.game.stats = days('4');
+    b.platform.gameEvents.failure({ reason: 'crashed', detail: '' });
+    await eventually(net, 'comptée', async () => (await counted(a)) === '4');
+    expect((await a.saves.summary(GAME_ID))?.label).toBe('Compteur 9');
+  });
+
+  it('sauvegarde de sortie en échec: la séance ne compte que ce qui est enregistré', async () => {
+    const { net, a, b } = await pair();
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await play(net, a, b);
+    a.game.stats = days('2');
+    await a.game.save('auto');
+    a.game.stats = days('3');
+    a.saves.write = () => Promise.reject(locked());
+    await backToSalon(net, a, b);
+    for (const machine of [a, b])
+      await eventually(net, 'comptée', async () => (await counted(machine)) === '2');
+  });
+
+  it('plantage pendant une écriture: ses jours comptent', async () => {
+    const { net, a, b } = await pair();
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await play(net, a, b);
+    a.game.stats = days('5');
+    const saved = a.game.save('auto');
+    a.platform.gameEvents.failure({ reason: 'crashed', detail: '' });
+    expect(await saved).toBe('ok');
+    for (const machine of [a, b])
+      await eventually(net, 'comptée', async () => (await counted(machine)) === '5');
+  });
+
+  it('le marqueur de partie en cours suit chaque sauvegarde', async () => {
+    const { net, a, b } = await pair();
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await play(net, a, b);
+    a.game.stats = days('6');
+    await a.game.save('auto');
+    await eventually(net, 'à jour', async () => {
+      const file = path.join(a.dir, 'historique-local', 'en-cours.json');
+      return (JSON.parse(await readFile(file, 'utf8')) as HistoryEntry).stats[0]?.value === '6';
+    });
+  });
+
+  it('courante abîmée: une copie plus vieille de l’autre ne passe pas devant celle d’ici', async () => {
+    const { net, a, b } = await pair();
+    const members = { members: [a.machineId, b.machineId] };
+    for (const count of [1, 2, 3]) await b.saves.write(GAME_ID, save(count), members);
+    const head = await b.saves.head(GAME_ID);
+    const data = await b.saves.revision(GAME_ID, head?.sha256 ?? '');
+    if (head === null || data === null) throw new Error('partie attendue');
+    await a.saves.storeRevision(GAME_ID, head.sha256, data);
+    await a.saves.updateHead(GAME_ID, () => head);
+    for (const count of [4, 5]) await a.saves.write(GAME_ID, save(count), members);
+    const last = await a.saves.write(GAME_ID, save(6), members);
+    await writeFile(path.join(slot(a.dir), `${last.sha256}.json`), 'abîmé');
+    for (const machine of [a, b]) await machine.platform.refreshSaveSummaries();
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await settle(net, 1500);
+    expect(a.state().salon).toMatchObject({
+      save: { label: 'Compteur 5' },
+      saveNote: { kind: 'fallback' },
+    });
+  });
+
+  it('jouer sans la partie illisible en face s’accepte à chaque fois', async () => {
+    const { net, a, b } = await pair();
+    await b.saves.write(GAME_ID, save(40), { members: [a.machineId, b.machineId] });
+    b.saves.head = () => Promise.reject(locked());
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await until(net, 'dit', () => a.state().salon?.saveNote?.kind === 'unreceived');
+    await a.platform.handleIntent('salon:accept-older', null);
+    await play(net, a, b);
+    await backToSalon(net, a, b);
+    await eventually(net, 'redit', () =>
+      Promise.resolve(a.state().salon?.saveNote?.kind === 'unreceived'),
+    );
+    expect(a.state().salon?.saveNote).toMatchObject({ accepted: false });
+  });
+
+  it('une tête abîmée reste dite après la première lecture', async () => {
+    const dir = await tempDir('tete');
+    const saves = new LocalSaves(dir);
+    await saves.write(GAME_ID, save(1));
+    await writeFile(headFile(dir), '{"tronq');
+    for (let times = 0; times < 3; times += 1)
+      expect((await saves.status(GAME_ID)).kind).toBe('unreadable');
+    await saves.write(GAME_ID, save(2));
+    expect((await saves.status(GAME_ID)).kind).toBe('ok');
+  });
+});

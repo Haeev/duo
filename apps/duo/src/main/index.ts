@@ -513,7 +513,8 @@ async function start(): Promise<void> {
    */
   const endWithSystem = (event: { preventDefault(): void } | null): void => {
     if (shutdownDone) return;
-    event?.preventDefault();
+    // Au salon ou à la bibliothèque, rien ne retient le système.
+    if (platform.busy) event?.preventDefault();
     journal.write('info', 'app', 'system-ending');
     updater?.stop();
     versionChecker?.stop();

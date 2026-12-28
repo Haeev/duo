@@ -107,7 +107,7 @@ L'historique est **répliqué**: union des identifiants de séance (`h-list`, `h
 **Quitter Duo est une façon ordinaire de finir la soirée.** La croix et Cmd+Q, chez l'hôte comme chez l'invité, passent par la même fin que « Retour au salon » (sauvegarde de sortie, résumé, inscription chez les deux) avant de couper la liaison; Duo affiche « Duo enregistre et se ferme » pendant ces quelques secondes, et une seconde fermeture attend la même fin. Pour un arrêt brutal, un marqueur local de partie en cours (`historique-local/en-cours.json`, réécrit au départ, à chaque pause et toutes les 30 s) devient une séance interrompue au lancement suivant.
 
 - **Plafond.** La fermeture dure 20 s au plus, quoi que fasse le disque; l'écran l'annonce. Les délais sont dans `config/delais.ts`.
-- **Arrêt du système.** Windows prévient la fenêtre (`query-session-end`), macOS l'application (`shutdown`): Duo demande un délai et tente la même fin, sans question, en 4,5 s au plus. Windows propose de forcer l'arrêt d'une application qui le retient plus de 5 s.
+- **Arrêt du système.** Windows prévient la fenêtre (`query-session-end`), macOS l'application (`shutdown`): s'il reste quelque chose à ranger, Duo demande un délai et tente la même fin, sans question, en 4,5 s au plus. Windows propose de forcer l'arrêt d'une application qui le retient plus de 5 s.
 - **Veille.** Le capot fermé n'est pas du jeu: le compteur s'arrête et la partie se met en pause à la mise en veille. En filet, un battement toutes les 30 s: un écart de plus de 90 s entre deux battements ne compte pas, chez l'hôte comme chez l'invité.
 
 ### 8. Réglages gardés par un jeu

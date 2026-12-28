@@ -428,7 +428,11 @@ export class Platform {
       // décidée, ici et chez l'autre (historique, écran de fin).
       const target = this.running ?? this.stopping;
       if (!message.finished && target?.role === 'host') {
-        this.deps.liaison.reportSummary(target.matchId, summary);
+        // Sauvegarde de sortie en échec: la suite repartira de la précédente, le résumé aussi.
+        this.deps.liaison.reportSummary(
+          target.matchId,
+          target.exitSave === 'failed' ? (target.summary ?? { outcome: null, stats: [] }) : summary,
+        );
       }
     },
   };
@@ -514,6 +518,11 @@ export class Platform {
         clearTimeout(timer);
       });
     });
+  }
+
+  /** Quelque chose reste à ranger: le système peut attendre un peu. */
+  get busy(): boolean {
+    return !this.closed && (this.quitting || this.unfinished());
   }
 
   /** Le système s'arrête ou ferme la session: même fin, sans question, dans le délai qu'il laisse. */
@@ -1753,6 +1762,8 @@ export class Platform {
         (missed !== null && this.acceptedOlder.get(gameId) !== acceptanceKey(missed))
       )
         return 'not-received';
+      // L'accord valait pour ce départ: le prochain se redemande si rien n'est arrivé.
+      this.acceptedOlder.delete(gameId);
       running.saveTaken = true;
       const stored = await this.deps.saves.read(gameId);
       const members = (await this.deps.saves.head(gameId))?.members ?? null;
@@ -2063,7 +2074,7 @@ export class Platform {
     const saveOnStop =
       running.role === 'host' &&
       running.game.manifest.saves !== null &&
-      end?.reason !== 'crash' &&
+      // Un plantage d'ici passe par `onGameFailure`: ce jeu-ci est sain, ce qu'il a compté s'enregistre.
       running.started;
     const reason =
       end?.reason === 'crash' ? 'peer-crash' : end?.reason === 'end' ? 'end' : 'stopped';
@@ -2114,15 +2125,23 @@ export class Platform {
     this.deps.journal.write('error', 'platform', 'game-stopped-by-failure', {
       reason: failure.reason,
     });
-    this.recordLocal(running, 'crash');
-    const lastSummary = running.role === 'host' ? running.summary : null;
+    this.holdClock(running);
     this.running = null;
     this.stopTimers();
     this.gameHost?.destroy();
-    if (lastSummary === null) this.deps.liaison.stopMatch(reason);
-    else this.deps.liaison.stopMatch(reason, lastSummary);
-    void Promise.all(this.saveWrites).then(() => this.offerSave(running));
+    this.deps.liaison.stopMatch(reason);
+    void this.settleFailure(running);
     this.publish();
+  }
+
+  /** Après un plantage: ce que la séance laisse, une fois écrite la sauvegarde encore en route. */
+  private async settleFailure(running: RunningMatch): Promise<void> {
+    if (this.saveWrites.size > 0)
+      await this.atMost(Promise.all(this.saveWrites), this.timings.closingWritesMs);
+    this.recordLocal(running, 'crash');
+    if (running.role === 'host' && running.summary !== null)
+      this.deps.liaison.reportSummary(running.matchId, running.summary);
+    await this.offerSave(running);
   }
 
   /** Écran de fin de l'hôte: ce qui est vraiment arrivé à la sauvegarde de sortie. */
@@ -2215,6 +2234,7 @@ export class Platform {
         },
       );
       running.lastSavedAt = Date.now();
+      void this.keepLive();
       if (running.saveTrouble !== null) this.clearSaveTrouble(running);
       this.lastWritten = { gameId: id, head };
       this.slots.set(id, {

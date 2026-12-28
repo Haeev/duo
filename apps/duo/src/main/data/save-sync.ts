@@ -403,8 +403,12 @@ export class SaveSync {
     if (found !== 'here') {
       if (this.epoch !== epoch) return;
       // La copie d'ici est abîmée et l'autre n'a pas la même: la sienne vaut mieux que rien.
-      if (goal.sha256 === mine?.sha256) await this.adoptOver(gameId, theirs, 'previous', epoch);
-      else this.notReceived(gameId, theirs, found, mine);
+      // Sauf si une copie d'ici, lisible, est plus récente: le salon la propose déjà, et le dit.
+      if (goal.sha256 === mine?.sha256) {
+        const ours = (await saves.backups(gameId)).find((copy) => copy.reason === 'previous');
+        if (ours === undefined || ours.revision <= theirs.revision)
+          await this.adoptOver(gameId, theirs, 'previous', epoch);
+      } else this.notReceived(gameId, theirs, found, mine);
       return;
     }
     if (merge?.relation === 'diverged')
@@ -540,7 +544,8 @@ export class SaveSync {
       finish: (data) => {
         if (fetch.timer !== null) clearTimeout(fetch.timer);
         fetch.timer = null;
-        this.fetches.delete(sha);
+        // Une demande plus récente de la même révision a pu prendre sa place (reconnexion).
+        if (this.fetches.get(sha) === fetch) this.fetches.delete(sha);
         resolve(data);
       },
       parts: [],

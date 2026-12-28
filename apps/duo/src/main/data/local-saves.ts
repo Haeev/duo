@@ -148,7 +148,7 @@ export class LocalSaves {
         head: null,
         keepUncited: true,
         toArchive: [],
-        unreadable: read.status === 'invalid',
+        unreadable: read.status === 'invalid' || (await this.hadHead(gameId)),
       };
     const head = headFromFile(read.value);
     if (head.writtenAt === UNKNOWN_DATE) head.writtenAt = await this.fileDate(gameId, head.sha256);
@@ -164,6 +164,12 @@ export class LocalSaves {
       ],
       unreadable: false,
     };
+  }
+
+  /** Une tête abîmée a été mise à part, et aucune autre n'a été écrite depuis. */
+  private async hadHead(gameId: string): Promise<boolean> {
+    const names = await readdir(this.slotDir(gameId)).catch(() => [] as string[]);
+    return names.some((name) => name.startsWith('head.json.abime-'));
   }
 
   /** Date du fichier d'une révision, quand sa tête en porte une fausse. */
