@@ -3192,7 +3192,7 @@ POSES_DENSITE += [
     ('depot-caisse-1', 'caisse', 211.5, 379.8, 0, "caisse de sabots de frein neufs, entre l'atelier et le bidon d'huile: elle attend d'être rentrée"),
     ('depot-candelabre', 'candelabre', 209.5, 391.5, 0, "candélabre du trottoir du dépôt, entre les deux premières portes, au bord de la voie: les manœuvres se font avant l'aube et après 22 h"),
 ]
-POSES_DENSITE += [('nuit-etal-marchande', 'etal-bache', 104, 373.5, 0, "l'étal de la marchande des quatre-saisons, plié et bâché de 14 h au lendemain matin, brancards relevés: la rue garde sa place marquée", 'quatre-saisons-pliee')]
+POSES_DENSITE += [('nuit-etal-marchande', 'etal-bache', 104, 373.5, 0, "l'étal de la marchande des quatre-saisons, plié et bâché de 19 h au lendemain matin, brancards relevés: la rue garde sa place marquée", 'quatre-saisons-pliee')]
 POSES_DENSITE += [('nuit-' + pid, 'etal-bache', x, y, rot, "%s, bâché du soir au matin, brancards relevés: la rue garde sa place marquée" % quoi, 'etals-fermes')
                   for pid, x, y, rot, quoi in (('marche-etal-1', 199.5, 375, 3, "l'étal du maraîcher"), ('marche-etal-2', 199.5, 386, 3, "l'étal du fruitier"))]
 POSES_DENSITE += [
@@ -3218,33 +3218,54 @@ POSES_DENSITE += [
     ('buffet-charrette', 'charrette-de-livraison', 184.4, 410, 1, "charrette arrêtée derrière la voiture du Buffet, le long des tilleuls: les tonneaux du soir; la contre-allée garde 4,8 m", 'livraisons'),
     ('aiguilleurs-charrette', 'charrette-de-livraison', 50.4, 378.5, 1, "charrette du charbonnier et du tonnelier, entre deux voitures à l'arrêt: une rue de logements se fait livrer à la main", 'livraisons'),
     ('buffet-cireur', 'poste-de-cireur', 187.5, 398.8, 3, "poste du cireur sous les tilleuls, entre le passage du dépôt et le Buffet, tourné vers la contre-allée: on s'y assoit avant de prendre son train", 'boutiques-ouvertes'),
-    ('compagnie-etal-soir', 'etal-de-marche', 85, 321, 0, "étal des invendus des Halles, adossé à la grille du quai 9 bis, sur le chemin des employés qui sortent du siège: de 14 h à 19 h, quand la charrette de la place n'a plus personne", 'etal-du-soir'),
+    ('compagnie-etal-soir', 'etal-de-marche', 85, 321, 0, "étal des invendus des Halles, adossé à la grille du quai 9 bis, sur le chemin des employés qui sortent du siège: de 14 h à 19 h, pour la sortie des bureaux; les Halles ne donnent leurs invendus qu'après midi", 'etal-du-soir'),
     ('compagnie-ardoise-soir', 'ardoise-de-boutique', 87.5, 322.5, 0, "ardoise de l'étal du soir, au bord du trottoir: les invendus du jour et leur prix", 'etal-du-soir'),
     ('kiosque-ardoise', 'ardoise-de-boutique', 132.5, 364.5, 3, "ardoise du kiosque, au bord du terre-plein: la une du soir, pour qui traverse la place sans passer devant le guichet"),
     ('horloge-colonne-tour', 'colonne-d-affiches', 148.5, 342.5, 0, "colonne à l'angle de la rue de l'Horloge, contre le pied de la tour: elle se lit de la place, la nuit aussi"),
 ]
+# Quai 9, devant les objets trouvés: de quoi s'arrêter entre la tour et l'hôtel des Voyageurs (21 m sans rencontre).
+POSES_DENSITE += [
+    ('objets-trouves-banc', 'banc-de-quai', 164.5, 312.5, 0, "banc à trois pas du guichet des objets trouvés, au bord du passage: on y attend que l'on retrouve son parapluie"),
+    ('objets-trouves-liste', 'panneau-d-affichage', 157.5, 311.5, 0, "la liste des objets trouvés de la semaine, à trois pas du guichet, hors de l'ombre du bâtiment: on la lit avant de déranger"),
+]
+# La ville la nuit: un feu là où quelqu'un veille, à côté d'un banc ou d'une voiture; le jour, la place est à un autre.
+FEUX_DE_NUIT = [
+    ('parvis', 128.5, 332.5, "brasero des porteurs, à la place de l'étal de tourtes: ils attendent les derniers trains devant le porche"),
+    ('marche', 199.5, 383.5, "brasero du veilleur du marché, entre les deux étals bâchés: il garde la marchandise jusqu'à l'aube"),
+    ('cochers', 199.5, 338.5, "brasero des cochers, à côté de l'abreuvoir et de leurs voitures: après le dernier tram, on rentre en fiacre"),
+    ('boulevard-s', 199.5, 434, "brasero du gardien du chantier, à côté du banc et de ses sacs: Belair a peur pour ses planches"),
+    ('compagnie', 85.5, 321.5, "brasero du garde-voie, contre la grille du quai 9 bis, à la place de l'étal du soir: il attend le premier autorail"),
+    ('rempailleur', 52.5, 401.5, "le rempailleur brûle ses chutes de bois dans un brasero, le soir venu, à côté de ses chaises: la rue s'y chauffe"),
+    ('cour-loge', 71.5, 393.5, "brasero de la cour, au bout de la table: on y finit la soirée entre voisins, les fenêtres au-dessus"),
+    ('terminus', 95.5, 420, "brasero des balayeurs de nuit, sur le refuge, entre le candélabre et la colonne: leur pause au milieu du carrefour, hors des roues"),
+    ('cite', 127.5, 439.7, "brasero des cheminots devant la Cité, à deux pas de la porte du dortoir: on s'y réchauffe en rentrant de service"),
+    ('quai-9', 162, 304, "brasero du chef de manœuvre, à côté du banc du quai 9: les wagons se trient la nuit"),
+]
+POSES_DENSITE += [('feu-' + i, 'brasero', x, y, 0, pq, 'veillee') for i, x, y, pq in FEUX_DE_NUIT]
 # Présences selon l'heure (dehors/conditions.json): un étal ne reste pas garni quand sa marchande est partie (S39).
 CONDITIONS = {
-    'etals-ouverts': {'pourquoi': "les étals du marché du terre-plein restent garnis de 7 h à 19 h, jusqu'à la sortie des bureaux",
+    'etals-ouverts': {'pourquoi': "les étals du marché du terre-plein et celui des tourtes du parvis sont garnis de 7 h à 19 h, jusqu'à la sortie des bureaux",
                       'when': [{'type': 'time_is', 'from': 420, 'to': 1140}]},
     'etals-fermes': {'pourquoi': "de 19 h au lendemain 7 h, l'étal est bâché sur place: plus personne n'y passe",
                      'when': [{'type': 'time_is', 'from': 1140, 'to': 420}]},
-    'quatre-saisons-garnie': {'pourquoi': "la marchande des quatre-saisons vend de 7 h à midi, puis elle plie: ce qui reste à l'étal se regarde jusqu'à 14 h",
-                              'when': [{'type': 'time_is', 'from': 420, 'to': 840}]},
-    'quatre-saisons-pliee': {'pourquoi': "à 14 h la marchande a tout rentré: sa charrette reste bâchée jusqu'au lendemain 7 h",
-                             'when': [{'type': 'time_is', 'from': 840, 'to': 420}]},
+    'quatre-saisons-garnie': {'pourquoi': "les porteurs des Halles laissent la charrette garnie à 6 h 45; la marchande des quatre-saisons y vend de 7 h à 19 h",
+                              'when': [{'type': 'time_is', 'from': 405, 'to': 1140}]},
+    'quatre-saisons-pliee': {'pourquoi': "à 19 h la marchande a tout rentré: sa charrette reste bâchée jusqu'à la livraison des Halles, à 6 h 45",
+                             'when': [{'type': 'time_is', 'from': 1140, 'to': 405}]},
+    'veillee': {'pourquoi': "on allume les feux de rue à 20 h, quand les étals sont rentrés, et on les éteint à 5 h",
+                'when': [{'type': 'time_is', 'from': 1200, 'to': 300}]},
     'jour-des-pigeons': {'pourquoi': "les pigeons se posent de 6 h 30 à 20 h; la nuit ils dorment sous le viaduc",
                          'when': [{'type': 'time_is', 'from': 390, 'to': 1200}]},
     'livraisons': {'pourquoi': "on livre de 6 h à 19 h; la nuit, les charrettes sont remisées et la rue se vide",
                    'when': [{'type': 'time_is', 'from': 360, 'to': 1140}]},
-    'etal-du-soir': {'pourquoi': "l'étal des invendus s'installe à 14 h et remballe à 19 h: il couvre la sortie des bureaux, l'étal du matin l'a précédé sur la place",
+    'etal-du-soir': {'pourquoi': "l'étal des invendus s'installe à 14 h et remballe à 19 h: il couvre la sortie des bureaux, sur le chemin de ceux qui ne passent pas par la place",
                      'when': [{'type': 'time_is', 'from': 840, 'to': 1140}]},
     'boutiques-ouvertes': {'pourquoi': "ce qu'un commerçant sort sur le trottoir, il le rentre: de 8 h à 19 h",
                            'when': [{'type': 'time_is', 'from': 480, 'to': 1140}]},
 }
 QUAND = {pid: 'jour-des-pigeons' for pid in ('pigeons-parvis-e', 'pigeons-place', 'marche-pigeons', 'pigeons-quai-9', 'bd-n-pigeons')}
 QUAND |= {pid: 'etals-ouverts' for pid in (
-    'marche-tonneau', 'marche-caisse', 'marche-etal-1', 'marche-cagette-1', 'marche-cagette-2', 'marche-cagette-5',
+    'gateaux-parvis', 'gateaux-cagette', 'gateaux-ardoise', 'marche-tonneau', 'marche-caisse', 'marche-etal-1', 'marche-cagette-1', 'marche-cagette-2', 'marche-cagette-5',
     'marche-sacs-1', 'marche-ardoise-1', 'marche-cagette-3', 'marche-etal-2', 'marche-cagette-4', 'marche-cagette-6', 'marche-ardoise-2')}
 QUAND |= {pid: 'quatre-saisons-garnie' for pid in ('etal-marchande', 'marchande-1', 'marchande-2', 'ardoise-marchande')}
 COMMERCES_PRETS = {f[:-5] for f in os.listdir(os.path.join(JEU, 'donnees-src', 'lieux', 'hautefonte', 'commerces')) if f.endswith('.json')}

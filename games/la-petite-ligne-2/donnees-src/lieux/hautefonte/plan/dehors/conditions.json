@@ -2,12 +2,13 @@
  "schema": 1,
  "conditions": {
   "boutiques-ouvertes": {"pourquoi": "ce qu'un commerçant sort sur le trottoir, il le rentre: de 8 h à 19 h", "when": [{"type": "time_is", "from": 480, "to": 1140}]},
-  "etal-du-soir": {"pourquoi": "l'étal des invendus s'installe à 14 h et remballe à 19 h: il couvre la sortie des bureaux, l'étal du matin l'a précédé sur la place", "when": [{"type": "time_is", "from": 840, "to": 1140}]},
+  "etal-du-soir": {"pourquoi": "l'étal des invendus s'installe à 14 h et remballe à 19 h: il couvre la sortie des bureaux, sur le chemin de ceux qui ne passent pas par la place", "when": [{"type": "time_is", "from": 840, "to": 1140}]},
   "etals-fermes": {"pourquoi": "de 19 h au lendemain 7 h, l'étal est bâché sur place: plus personne n'y passe", "when": [{"type": "time_is", "from": 1140, "to": 420}]},
-  "etals-ouverts": {"pourquoi": "les étals du marché du terre-plein restent garnis de 7 h à 19 h, jusqu'à la sortie des bureaux", "when": [{"type": "time_is", "from": 420, "to": 1140}]},
+  "etals-ouverts": {"pourquoi": "les étals du marché du terre-plein et celui des tourtes du parvis sont garnis de 7 h à 19 h, jusqu'à la sortie des bureaux", "when": [{"type": "time_is", "from": 420, "to": 1140}]},
   "jour-des-pigeons": {"pourquoi": "les pigeons se posent de 6 h 30 à 20 h; la nuit ils dorment sous le viaduc", "when": [{"type": "time_is", "from": 390, "to": 1200}]},
   "livraisons": {"pourquoi": "on livre de 6 h à 19 h; la nuit, les charrettes sont remisées et la rue se vide", "when": [{"type": "time_is", "from": 360, "to": 1140}]},
-  "quatre-saisons-garnie": {"pourquoi": "la marchande des quatre-saisons vend de 7 h à midi, puis elle plie: ce qui reste à l'étal se regarde jusqu'à 14 h", "when": [{"type": "time_is", "from": 420, "to": 840}]},
-  "quatre-saisons-pliee": {"pourquoi": "à 14 h la marchande a tout rentré: sa charrette reste bâchée jusqu'au lendemain 7 h", "when": [{"type": "time_is", "from": 840, "to": 420}]}
+  "quatre-saisons-garnie": {"pourquoi": "les porteurs des Halles laissent la charrette garnie à 6 h 45; la marchande des quatre-saisons y vend de 7 h à 19 h", "when": [{"type": "time_is", "from": 405, "to": 1140}]},
+  "quatre-saisons-pliee": {"pourquoi": "à 19 h la marchande a tout rentré: sa charrette reste bâchée jusqu'à la livraison des Halles, à 6 h 45", "when": [{"type": "time_is", "from": 1140, "to": 405}]},
+  "veillee": {"pourquoi": "on allume les feux de rue à 20 h, quand les étals sont rentrés, et on les éteint à 5 h", "when": [{"type": "time_is", "from": 1200, "to": 300}]}
  }
 }
