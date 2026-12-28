@@ -426,6 +426,22 @@ function checkDecisionStep(env: Env, step: QuestStepDef, where: string): void {
     problems.push(
       `${where}: l'étape déclare la décision « ${decision.id} » sans attendre l'accord (\`decision_is\`, \`agreed\`)`,
     );
+  for (const c of step.done) {
+    if (c.type !== 'talked') continue;
+    const closed = place.dialogues
+      .find((d) => d.id === c.dialogue)
+      ?.when.some(
+        (w) =>
+          w.type === 'not' &&
+          w.condition.type === 'decision_is' &&
+          w.condition.decision === decision.id &&
+          w.condition.state === 'agreed',
+      );
+    if (closed === true)
+      problems.push(
+        `${where}: l'étape attend « ${c.dialogue} » par \`talked\`, que l'accord sur « ${decision.id} » rend injouable`,
+      );
+  }
 }
 
 /** Étape annoncée (`coming`): la dernière de sa suite, et bien impossible à franchir aujourd'hui. */

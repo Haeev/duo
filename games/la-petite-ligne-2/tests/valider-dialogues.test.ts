@@ -82,6 +82,19 @@ describe('contrôle des dialogues au chargement', () => {
     ).toContain('armand-secret-redactions (don-repetable)');
   });
 
+  it('refuse une étape qui attend un dialogue que sa propre décision rend injouable (CR01)', () => {
+    const load = (): unknown =>
+      contentWith((files: Record<string, Json>) => {
+        const line = files['lieux/aubrune/quetes/la-nuit-des-lumignons.json'] as unknown as {
+          chapters: { steps: { decision?: unknown; done: unknown[] }[] }[];
+        };
+        for (const step of line.chapters.flatMap((c) => c.steps))
+          if (step.decision !== undefined)
+            step.done.push({ type: 'talked', dialogue: 'marthe-pour-qui', node: 'fin' });
+      });
+    expect(load).toThrow(/attend « marthe-pour-qui » par `talked`, que l'accord/);
+  });
+
   it('refuse un réveil au choix sans scène d’avant l’aube', () => {
     const load = (): unknown =>
       contentWith((files: Record<string, Json>) => {
