@@ -13,7 +13,12 @@ import {
   type Rectangle,
   type Session,
 } from 'electron';
-import { parseBridgeVersion, type MenuPanel, type NotebookStatus } from '@duo/protocol';
+import {
+  parseBridgeVersion,
+  type MenuPanel,
+  type NotebookStatus,
+  type StorageEntries,
+} from '@duo/protocol';
 import type { Journal } from '../journal';
 import type { NotebookFile, NotebookStore } from '../notebook';
 import type {
@@ -65,6 +70,12 @@ export interface GameHostEvents {
   /** Message pour l'instance du jeu sur l'autre machine: texte JSON relayé tel quel. */
   net(channel: number, mode: 'reliable' | 'latest', data: string): void;
   saveWrite(request: SaveWriteRequest): Promise<SaveStatus>;
+  /** Sauvegarde qui n'est pas arrivée jusqu'ici: trop grosse, ou jeu en faute (pont 1.3). */
+  saveFailed(moment: SaveMoment, status: 'too-large' | 'write-error'): void;
+  /** Le jeu ne peut pas reprendre la sauvegarde de `init` (pont 1.3). */
+  saveRefused(message: string): void;
+  /** Réglages que le jeu garde sur cette machine (pont 1.3). */
+  storageWrite(entries: StorageEntries): void;
   matchEnd(message: MatchEndMessage): void;
   sessionEnd(message: SessionEndMessage): void;
 }
@@ -348,7 +359,9 @@ export class GameHost {
           sdk: message.sdk,
         });
         this.escapeGuard.setGameBridge(message.bridge);
-        if (this.init !== null) this.send(this.withNotebook(this.init, message.bridge));
+        if (this.init !== null) {
+          this.send(this.withNotebook(forBridge(this.init, message.bridge), message.bridge));
+        }
         return;
       case 'loading':
         this.watchdog.heartbeat();
@@ -403,6 +416,15 @@ export class GameHost {
               this.stopWaiter?.();
             }
           });
+        return;
+      case 'saveFailed':
+        events.saveFailed(message.moment, message.status);
+        return;
+      case 'saveRefused':
+        events.saveRefused(message.message);
+        return;
+      case 'storageWrite':
+        events.storageWrite(message.entries);
         return;
       case 'matchEnd':
         events.matchEnd(message);
@@ -523,4 +545,13 @@ export class GameHost {
     this.notebookOffered = true;
     return { ...init, notebook: { enabled: store.enabled() } };
   }
+}
+
+/** `init` sans les champs que le schéma strict d'un jeu plus ancien refuserait (pont 1.3: `storage`). */
+export function forBridge(init: InitMessage, gameBridge: string): InitMessage {
+  const version = parseBridgeVersion(gameBridge);
+  if (version !== null && (version.major > 1 || version.minor >= 3)) return init;
+  const older: InitMessage = { ...init };
+  delete older.storage;
+  return older;
 }

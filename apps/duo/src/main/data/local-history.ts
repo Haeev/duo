@@ -7,6 +7,7 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
+import type { HistoryItemView } from '../../shared/state';
 import { readJsonSafe, writeFileSafe } from './safe-write';
 
 /** Limites du pont (ADR 0005): trois statistiques, libellé de 32 caractères, valeur de 16. */
@@ -39,6 +40,34 @@ export const HistoryEntrySchema = v.object({
 });
 
 export type HistoryEntry = v.InferOutput<typeof HistoryEntrySchema>;
+
+/** Issue d'une entrée, vue de cette machine. */
+export function resultOf(entry: HistoryEntry): HistoryItemView['result'] {
+  switch (entry.reason) {
+    case 'crash':
+    case 'guest-gone':
+    case 'disconnect-stop':
+      return 'interrupted';
+    case 'stopped':
+      return entry.play === 'session' ? 'session' : 'interrupted';
+    case 'end':
+      break;
+  }
+  switch (entry.outcome) {
+    case 'win-host':
+    case 'win-guest':
+      return (entry.outcome === 'win-host') === (entry.role === 'host') ? 'won' : 'lost';
+    case 'draw':
+    case 'success':
+    case 'failure':
+      return entry.outcome;
+    case null:
+      return 'session';
+  }
+}
+
+/** Fichiers lus en même temps au plus. */
+const READ_BATCH = 32;
 
 const FILE_PATTERN = /^\d{8}T\d{6}Z-[A-Za-z0-9-]{1,64}\.json$/;
 
@@ -85,11 +114,23 @@ export class LocalHistory {
       .sort()
       .reverse();
     const entries: HistoryEntry[] = [];
-    for (const name of files) {
-      if (entries.length >= limit) break;
-      const read = await readJsonSafe(path.join(this.gameDir(gameId), name), HistoryEntrySchema);
-      if (read.status === 'ok' && read.value.gameId === gameId) entries.push(read.value);
+    // Un seul fichier illisible ne cache pas les autres: on lit jusqu'à en avoir assez de bons.
+    for (let from = 0; from < files.length && entries.length < limit;) {
+      const batch = files.slice(from, from + Math.min(READ_BATCH, limit - entries.length));
+      from += batch.length;
+      const reads = await Promise.all(
+        batch.map((name) =>
+          readJsonSafe(path.join(this.gameDir(gameId), name), HistoryEntrySchema).catch(() => null),
+        ),
+      );
+      for (const read of reads)
+        if (read?.status === 'ok' && read.value.gameId === gameId) entries.push(read.value);
     }
     return entries;
+  }
+
+  /** Toutes les entrées d'un jeu, la plus récente d'abord. */
+  all(gameId: string): Promise<HistoryEntry[]> {
+    return this.recent(gameId, Number.MAX_SAFE_INTEGER);
   }
 }

@@ -44,7 +44,7 @@ src/
     protocols.ts duo://app/ et duo-game://<id>/ (CSP, chemins contrôlés, requêtes partielles)
     game-host/   vue jeu, pont, battement de cœur
     liaison/     interface Liaison, machine du salon et de la partie, adaptateur réseau (network-liaison.ts), liaison provisoire (local/, tests)
-    data/        écriture sûre, machine.json, profile.json, settings.json, sauvegardes du prototype
+    data/        écriture sûre, machine.json, profile.json, settings.json, sauvegardes et leur copie entre machines (ADR 0030), historique, score, réglages des jeux
     games/       catalogue et manifeste
     protocol/    copie à l'identique de packages/protocol/src (provisoire)
   renderer/      interface Preact: textes.ts (fichier de textes unique), écrans, faux pont
@@ -58,5 +58,5 @@ tests/
 
 - `src/main/protocol/`: copie de `packages/protocol/src`; remplacer les imports `../protocol` par `@duo/protocol` (dépendance `workspace:*`) et supprimer le dossier.
 - `src/main/liaison/local/`: liaison TCP provisoire, gardée pour ses tests unitaires. `index.ts` branche `NetworkLiaison` (`network-liaison.ts`), l'adaptateur sur `@duo/liaison` (dev-reseau): découverte, liaison authentifiée par la clé du duo (`<userData>/reseau.json`), vivacité, reprise numérotée, heure de session et relais; le salon et la partie restent ceux de `session-machine.ts`. Les schémas des messages du salon viennent encore de `local/wire.ts`.
-- Sauvegardes: un emplacement par jeu chez l'hôte, sans réplication (`data/local-saves.ts`); le lot L9 apporte celles de l'ADR 0009.
+- Sauvegardes: un emplacement par jeu, le même sur les deux machines (`data/local-saves.ts`, `data/save-sync.ts`, ADR 0030). Restent de l'ADR 0009: l'identité du duo, le rattachement d'une machine remplacée, l'historique répliqué.
 - Heure de session: celle de l'hôte, sur la base `performance.timeOrigin + performance.now()` du SDK; écart fourni par `liaison.sessionOffsetMs()` dans `init` et tenu à jour chaque seconde par les messages `link` (qualité du lien). Le départ reste « tout de suite » à la réception de la phase `playing`: un départ fixé à une heure commune un peu plus tard (reseau.md, section 10.1) est la prochaine étape.

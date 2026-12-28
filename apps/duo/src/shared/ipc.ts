@@ -13,6 +13,10 @@ export interface IntentArgs {
   'salon:open': { gameId: string };
   'salon:close': null;
   'salon:save-choice': { choice: SaveChoice };
+  /** Hôte: reprend une copie de secours; la partie en cours est mise de côté. */
+  'salon:restore-save': { id: string };
+  /** Ouvre ou ferme la fenêtre de tout l'historique du jeu. */
+  'salon:history': { open: boolean };
   'salon:join': null;
   'salon:leave': null;
   'salon:ready': { ready: boolean };
@@ -48,6 +52,8 @@ export const INTENT_CHANNELS = [
   'salon:open',
   'salon:close',
   'salon:save-choice',
+  'salon:restore-save',
+  'salon:history',
   'salon:join',
   'salon:leave',
   'salon:ready',

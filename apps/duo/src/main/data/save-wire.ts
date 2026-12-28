@@ -1,0 +1,36 @@
+// Messages qui tiennent les sauvegardes des deux machines d'accord (ADR 0030). Ils voyagent par
+// les messages fiables de la liaison, type `save`: un Duo plus ancien ignore ce type sans erreur.
+import * as v from 'valibot';
+import { SaveHeadSchema } from './save-head';
+
+/** Octets bruts par morceau: 64 Kio une fois en base64, sous la trame de 128 Kio de la liaison. */
+export const PART_BYTES = 48 * 1024;
+
+const Game = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]{1,31}$/));
+const Sha = v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/));
+const Offset = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(64 * 1024 * 1024));
+
+export const SaveMessageSchema = v.variant('k', [
+  /** Demande à l'autre toutes ses têtes (à chaque connexion). */
+  v.object({ k: v.literal('compare') }),
+  /** Tête d'un emplacement: réponse à `compare`, ou écriture qui vient d'avoir lieu. */
+  v.object({ k: v.literal('head'), game: Game, head: SaveHeadSchema }),
+  /** Fin de la réponse à `compare`. */
+  v.object({ k: v.literal('compared') }),
+  /** Demande un morceau d'une révision: c'est toujours celui qui reçoit qui mène le transfert. */
+  v.object({ k: v.literal('want'), game: Game, sha: Sha, offset: Offset }),
+  v.object({
+    k: v.literal('part'),
+    game: Game,
+    sha: Sha,
+    offset: Offset,
+    /** Taille totale compressée (gzip). */
+    total: Offset,
+    data: v.pipe(v.string(), v.maxLength(Math.ceil(PART_BYTES / 3) * 4), v.base64()),
+  }),
+  /** La révision demandée n'est plus lisible ici. */
+  v.object({ k: v.literal('missing'), game: Game, sha: Sha }),
+  /** Tête en vigueur après traitement: `ok` faux si cette machine n'a pas pu l'écrire. */
+  v.object({ k: v.literal('have'), game: Game, sha: v.nullable(Sha), ok: v.boolean() }),
+]);
+export type SaveMessage = v.InferOutput<typeof SaveMessageSchema>;

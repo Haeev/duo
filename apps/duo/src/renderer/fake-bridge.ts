@@ -2,7 +2,7 @@
 // des scénarios nommés pour les tests d'interface et les captures. Il ne contient
 // aucune règle de la plateforme: juste assez pour parcourir les écrans.
 import type { DuoApi, IntentResult } from '../shared/ipc';
-import type { AppState, GameSummary, MatchView, SalonView } from '../shared/state';
+import type { AppState, GameSummary, MatchView, SalonView, SaveTroubleView } from '../shared/state';
 
 const THUMBNAIL =
   'data:image/svg+xml,' +
@@ -94,6 +94,25 @@ const SALON: SalonView = {
       stats: [],
     },
   ],
+  total: {
+    sessions: 12,
+    interrupted: 1,
+    durationMs: 14 * 3_600_000 + 20 * 60_000,
+    progress: 0.35,
+    stats: [
+      { label: 'Jours vécus', value: 41 },
+      { label: 'Étapes de quête franchies', value: 63 },
+      { label: 'Entrées de collection ajoutées', value: 1204 },
+    ],
+    versus: null,
+  },
+  fullHistory: null,
+  setAside: [
+    { id: 'a'.repeat(64), label: 'Jour 2', writtenAt: Date.now() - 90_000_000, reason: 'previous' },
+  ],
+  saveNote: null,
+  saveSyncing: false,
+  peerCopy: 'up-to-date',
   saveChoice: 'continue',
   save: GAME.lastSave,
   selfReady: false,
@@ -118,6 +137,14 @@ const MATCH: MatchView = {
   hintUntil: null,
   escapeOwned: false,
   localPanel: null,
+  saveTrouble: null,
+  saveBand: null,
+};
+
+const TROUBLE: SaveTroubleView = {
+  what: 'save',
+  cause: 'disk-full',
+  lastSavedAt: Date.now() - 1_500_000,
 };
 
 function scenarioState(name: string | null): AppState {
@@ -180,6 +207,8 @@ function scenarioState(name: string | null): AppState {
           kind: 'session',
           durationMs: 4_320_000,
           saved: true,
+          saveTrouble: null,
+          lastSavedAt: null,
           outcome: null,
           winner: null,
           stats: [
@@ -187,6 +216,85 @@ function scenarioState(name: string | null): AppState {
             { label: 'Commande remplie', value: '4 sur 4' },
             { label: 'Meubles posés', value: '9' },
           ],
+        },
+      };
+    case 'fin-non-enregistree': {
+      const base = scenarioState('fin');
+      if (base.end === null) return base;
+      return {
+        ...base,
+        end: { ...base.end, saved: false, saveTrouble: TROUBLE, lastSavedAt: TROUBLE.lastSavedAt },
+      };
+    }
+    case 'sauvegarde-echec':
+      return { ...BASE, match: { ...MATCH, saveTrouble: TROUBLE, saveBand: 'failed' } };
+    case 'pause-sauvegarde-echec':
+      return {
+        ...BASE,
+        match: {
+          ...MATCH,
+          phase: 'paused',
+          pausedBy: { self: true, peer: false },
+          saveTrouble: TROUBLE,
+        },
+      };
+    case 'salon-divergence':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          saveNote: {
+            kind: 'conflict',
+            kept: 'Aubrune, jour 40, 21 h 05',
+            other: 'Aubrune, jour 2',
+          },
+          setAside: [
+            {
+              id: 'b'.repeat(64),
+              label: 'Aubrune, jour 2, 9 h 30',
+              writtenAt: Date.now() - 200_000_000,
+              reason: 'conflict',
+            },
+            {
+              id: 'c'.repeat(64),
+              label: 'Aubrune, jour 17, 22 h 10 (Camille et Sacha)',
+              writtenAt: Date.now() - 900_000_000,
+              reason: 'replaced',
+            },
+            ...SALON.setAside,
+            { id: 'd'.repeat(64), label: '', writtenAt: null, reason: 'previous' },
+          ],
+        },
+      };
+    case 'salon-comparaison':
+      return { ...BASE, salon: { ...SALON, saveSyncing: true, peerCopy: 'pending' } };
+    case 'salon-duo-ancien':
+      return {
+        ...BASE,
+        salon: { ...SALON, saveChoice: 'new', save: null, setAside: [], peerCopy: 'unsupported' },
+      };
+    case 'salon-historique':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          fullHistory: Array.from({ length: 5 }, () => SALON.history)
+            .flat()
+            .map((item, index) => ({
+              ...item,
+              matchId: `seance-${String(index)}`,
+              endedAt: Date.now() - (index + 1) * 86_400_000,
+            })),
+        },
+      };
+    case 'sauvegarde-refusee':
+      return {
+        ...BASE,
+        salon: SALON,
+        notice: {
+          kind: 'save-refused',
+          gameName: GAME.name,
+          message: 'Cette sauvegarde est abîmée et ne peut pas être lue.',
         },
       };
     case 'arret':
@@ -255,6 +363,25 @@ export function createFakeBridge(scenario: string | null): DuoApi {
             salon: { ...SALON, role: 'guest', selfReady: true, peerReady: false },
           });
           break;
+        case 'salon:save-choice':
+          if (state.salon !== null)
+            update({
+              ...state,
+              salon: { ...state.salon, saveChoice: (arg as { choice: 'continue' | 'new' }).choice },
+            });
+          break;
+        case 'salon:history':
+          if (state.salon !== null)
+            update({
+              ...state,
+              salon: {
+                ...state.salon,
+                fullHistory: (arg as { open: boolean }).open ? state.salon.history : null,
+              },
+            });
+          break;
+        case 'salon:restore-save':
+          break;
         case 'salon:ready':
           if (state.salon !== null)
             update({
@@ -276,7 +403,6 @@ export function createFakeBridge(scenario: string | null): DuoApi {
           update({ ...state, quitConfirm: false });
           break;
         case 'settings:update':
-        case 'salon:save-choice':
         case 'match:pause':
         case 'match:resume':
         case 'match:stop':

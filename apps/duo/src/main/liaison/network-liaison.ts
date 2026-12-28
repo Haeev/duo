@@ -18,6 +18,7 @@ import {
   type NetworkDriver,
   type PartnerState,
 } from '@duo/liaison';
+import { SaveMessageSchema, type SaveMessage } from '../data/save-wire';
 import { ProfileSchema } from '../data/store';
 import type { Journal, LogLevel } from '../journal';
 import type { Profile } from '../../shared/state';
@@ -315,6 +316,12 @@ export class NetworkLiaison implements Liaison {
     }
   }
 
+  sendSave(message: SaveMessage): boolean {
+    if (this.link?.sendApp('save', { save: message }) !== true) return false;
+    this.counters.appSent += 1;
+    return true;
+  }
+
   // Salon et partie ----------------------------------------------------------
 
   private joinedPeer(): boolean {
@@ -438,6 +445,7 @@ export class NetworkLiaison implements Liaison {
     }
     this.emitQuality();
     this.emitSessions();
+    if (state.link === 'connected' && !wasConnected) this.emit({ type: 'connected' });
   }
 
   private onLost(): void {
@@ -500,6 +508,15 @@ export class NetworkLiaison implements Liaison {
         return;
       }
       this.applyOwn(this.guestInput(parsed.output.intent));
+      return;
+    }
+    if (type === 'save') {
+      const parsed = v.safeParse(SaveMessageSchema, body.save);
+      if (!parsed.success) {
+        this.options.journal.write('warn', 'reseau', 'sauvegarde-invalide');
+        return;
+      }
+      this.emit({ type: 'save', message: parsed.output });
     }
   }
 

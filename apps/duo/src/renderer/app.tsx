@@ -7,8 +7,8 @@ import { FirstLaunch } from './screens/first-launch';
 import { Launcher } from './screens/home';
 import { MatchLayer } from './screens/match';
 import { Salon } from './screens/salon';
-import { playedDuration, t } from './textes';
-import { Dialog, IconSprite, PlayerCard, Sky, Toasts } from './ui/components';
+import { playedDuration, t, when } from './textes';
+import { Dialog, Icon, IconSprite, PlayerCard, Sky, Toasts } from './ui/components';
 import { installKeyboardGuards, useEscape, useInitialFocus } from './ui/keyboard';
 
 installKeyboardGuards();
@@ -67,7 +67,24 @@ function EndScreen({
             ))}
           </dl>
         )}
-        {end.saved && <p class="texte-succes">{t.fin.progression}</p>}
+        {end.saved && (
+          <p class="texte-succes" data-testid="fin-enregistree">
+            {t.fin.progression}
+          </p>
+        )}
+        {end.saveTrouble !== null && (
+          <p class="ligne-icone note-sauvegarde" role="alert" data-testid="fin-non-enregistree">
+            <Icon name="warning" size="small" /> {t.sauvegardes.finEchec(end.saveTrouble.cause)}{' '}
+            {end.lastSavedAt === null
+              ? t.sauvegardes.finRien
+              : t.sauvegardes.finDerniere(when(end.lastSavedAt))}
+          </p>
+        )}
+        {!end.saved && end.saveTrouble === null && end.lastSavedAt !== null && (
+          <p class="texte-second" data-testid="fin-derniere">
+            {t.sauvegardes.finDerniere(when(end.lastSavedAt))}
+          </p>
+        )}
         <button
           type="button"
           class="bouton bouton-principal bouton-grand"
@@ -87,6 +104,18 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
   const dismiss = (): void => {
     void send('notice:dismiss', null);
   };
+  if (notice.kind === 'save-refused') {
+    return (
+      <Dialog
+        title={t.sauvegardes.refusee.titre}
+        message="M-20"
+        back={{ label: t.arretJeu.compris, testId: 'sauvegarde-refusee-compris', onClick: dismiss }}
+      >
+        <p>{notice.message ?? t.sauvegardes.refusee.illisible}</p>
+        <p class="texte-second">{t.sauvegardes.refusee.suite}</p>
+      </Dialog>
+    );
+  }
   return (
     <Dialog
       title={t.arretJeu.titre}

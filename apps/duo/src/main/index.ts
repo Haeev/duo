@@ -22,6 +22,7 @@ import {
   type IntentChannel,
 } from '../shared/ipc';
 import { parseCommandLine } from './args';
+import { GameStorageFiles } from './data/game-storage';
 import { LocalHistory } from './data/local-history';
 import { LocalSaves } from './data/local-saves';
 import { MachineStore } from './data/store';
@@ -346,6 +347,13 @@ async function start(): Promise<void> {
     store,
     saves: new LocalSaves(userData),
     history: new LocalHistory(userData),
+    gameStorage: new GameStorageFiles(userData, (gameId, error) => {
+      journal.write('error', 'platform', 'game-storage-write-failed', {
+        game: gameId,
+        message: error instanceof Error ? error.message : String(error),
+      });
+      platform.announceSettingsFailure(gameId);
+    }),
     liaison,
     machineId: loaded.machineId,
     appVersion: app.getVersion(),

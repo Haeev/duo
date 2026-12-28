@@ -151,7 +151,7 @@ Heures: `localTimes` et `now()` sont sur l'horloge du principal, `performance.ti
 L'application Duo garde sa propre machine à états du salon et de la partie (`apps/duo/src/main/liaison/session-machine.ts`); son adaptateur (`network-liaison.ts`) crée la liaison avec `externalSession: true`:
 
 - le salon intégré reste inutilisé; `match.send` et l'événement `game` passent à tout moment;
-- l'état du salon et les intentions de l'invité voyagent par `sendApp` et l'événement `app` (types `session` et `intent`), avec les garanties de la liaison: une fois, dans l'ordre, à travers une coupure;
+- l'état du salon et les intentions de l'invité voyagent par `sendApp` et l'événement `app` (types `session` et `intent`, et `save` pour les sauvegardes, ADR 0030), avec les garanties de la liaison: une fois, dans l'ordre, à travers une coupure;
 - l'application règle le régime par `setActive(true)` dès qu'un salon est ouvert d'un côté ou de l'autre;
 - les heures de l'hôte se convertissent par `quality().clockOffsetMs` (horloge de l'autre moins la nôtre), juste même pour un message réémis après une coupure.
 
@@ -198,7 +198,7 @@ L'adresse qui a marché est retenue (avec le port) et sondée toutes les 5 s qua
 
 ## Pas encore fait (suite du lot)
 
-- Connexion de **transfert** (`/duo/transfert`) pour les contenus de plus de 64 Kio (sauvegardes, paquets de jeux, état complet d'une partie): à faire avec L9 et L11. En attendant, un jeu découpe lui-même un gros état en messages de 64 Kio au plus.
+- Connexion de **transfert** (`/duo/transfert`) pour les contenus de plus de 64 Kio (paquets de jeux, état complet d'une partie): à faire avec L11. Les sauvegardes passent par `sendApp`, en morceaux de 48 Kio demandés un par un (ADR 0030). En attendant, un jeu découpe lui-même un gros état en messages de 64 Kio au plus.
 - Diagnostic (L12): sondes croisées `/duo/sonde`, verdicts, lectures du pare-feu de Windows et de l'autorisation « Réseau local » de macOS; rattachement d'une machine réinstallée (M-23); `match.rejoin` d'un invité relancé.
 - Politique de formation du duo: `any` par défaut pour que la démo ne bute jamais sur un ancien appairage; la recommandation de `reseau.md` (`first-partner-only`) attend la décision du manager (ADR 0009, point 2).
 

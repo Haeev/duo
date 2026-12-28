@@ -15,6 +15,8 @@ export const INTENT_SCHEMAS: {
   'salon:open': v.object({ gameId: v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]{1,31}$/)) }),
   'salon:close': NoArgument,
   'salon:save-choice': v.object({ choice: v.picklist(['continue', 'new']) }),
+  'salon:restore-save': v.object({ id: v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)) }),
+  'salon:history': v.object({ open: v.boolean() }),
   'salon:join': NoArgument,
   'salon:leave': NoArgument,
   'salon:ready': v.object({ ready: v.boolean() }),

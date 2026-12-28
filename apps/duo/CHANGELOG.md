@@ -6,6 +6,19 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 
 ## [Non publié]
 
+### Ajouté
+
+- Votre partie est gardée sur les deux ordinateurs: l'un ou l'autre peut héberger, vous la retrouvez là où vous l'aviez laissée. Il faut cette version de Duo des deux côtés.
+- Dans le salon, « Reprendre une autre version »: les versions précédentes et les parties mises de côté.
+- Dans le salon, « Depuis le début »: vos séances, votre temps de jeu ensemble et le total de ce que vous avez fait. « Voir les séances » ouvre tout l'historique.
+- Les jeux peuvent garder tes réglages (volume, qualité graphique) d'une séance à l'autre.
+
+### Corrigé
+
+- « Nouvelle partie » demande confirmation, et l'ancienne partie est mise de côté au lieu d'être recouverte.
+- Si une sauvegarde ne peut pas s'écrire (disque plein, dossier bloqué), Duo le dit pendant la partie, et l'écran de fin n'annonce plus un enregistrement qui n'a pas eu lieu.
+- Une sauvegarde abîmée ne fait plus repartir de zéro sans explication: Duo reprend la version précédente ou celle de l'autre ordinateur.
+
 ## [0.4.1] - 2026-12-05
 
 Petite mise à jour de confort, facultative: la vignette d'un jeu se rafraîchit après sa mise à jour, et une séance arrêtée par une coupure est bien classée.

@@ -1,0 +1,172 @@
+// Écrans des sauvegardes, du score et des échecs d'écriture (ADR 0030), dans Chromium seul avec le
+// faux pont: rien ne dépasse à 1280x720, la partie neuve se confirme, le bandeau tient dans sa bande.
+import { existsSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import { mkdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { chromium, expect, test, type Browser, type Page } from '@playwright/test';
+import { APP_DIR, SCREENSHOTS } from './duo';
+
+const RENDERER = path.join(APP_DIR, 'out', 'renderer');
+const OUT = process.env.DUO_CAPTURES_DIR ?? SCREENSHOTS;
+const CLOUD_CHROMIUM = '/opt/pw-browsers/chromium';
+const TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+};
+let server: Server;
+let origin = '';
+let browser: Browser;
+
+test.beforeAll(async () => {
+  await mkdir(OUT, { recursive: true });
+  server = createServer((request, response) => {
+    const pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
+    const file = path.join(RENDERER, pathname === '/' ? 'index.html' : pathname);
+    readFile(file).then(
+      (body) => {
+        response.writeHead(200, {
+          'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream',
+        });
+        response.end(body);
+      },
+      () => {
+        response.writeHead(404).end();
+      },
+    );
+  });
+  await new Promise<void>((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      resolve();
+    });
+  });
+  const address = server.address();
+  if (typeof address === 'object' && address !== null)
+    origin = `http://127.0.0.1:${String(address.port)}`;
+  // Navigateur de Playwright s'il est installé, sinon celui de l'environnement cloud.
+  browser = await chromium.launch(
+    existsSync(chromium.executablePath()) ? {} : { executablePath: CLOUD_CHROMIUM },
+  );
+});
+
+test.afterAll(async () => {
+  await browser.close();
+  server.close();
+});
+
+async function open(scenario: string, size = { width: 1280, height: 720 }): Promise<Page> {
+  const page = await browser.newPage({ viewport: size, deviceScaleFactor: 2 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${origin}/?scenario=${scenario}`);
+  await page.evaluate(() => document.fonts.ready);
+  return page;
+}
+
+/** Aucun texte coupé ni défilement horizontal. */
+async function fits(page: Page): Promise<void> {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(
+    false,
+  );
+}
+
+const shot = (page: Page, name: string, fullPage = false): Promise<Buffer> =>
+  page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage });
+
+test('C17: une partie neuve demande confirmation; « Garder » ne change rien', async () => {
+  const page = await open('salon-hote');
+  await expect(page.getByTestId('sauvegarde-continue')).toBeChecked();
+  await page.getByTestId('sauvegarde-new').click();
+  await expect(page.getByTestId('nouvelle-partie-confirmer')).toBeVisible();
+  await expect(page.getByTestId('nouvelle-partie-retour')).toBeFocused();
+  await fits(page);
+  await shot(page, '02-partie-neuve-confirmation');
+  await page.getByTestId('nouvelle-partie-retour').click();
+  await expect(page.getByTestId('sauvegarde-continue')).toBeChecked();
+  const sent = (): Promise<string[]> =>
+    page.evaluate(
+      () => (globalThis as { __fauxPontIntentions?: string[] }).__fauxPontIntentions ?? [],
+    );
+  expect(await sent()).not.toContain('salon:save-choice');
+  await page.getByTestId('sauvegarde-new').click();
+  await page.getByTestId('nouvelle-partie-confirmer').click();
+  await expect(page.getByTestId('sauvegarde-new')).toBeChecked();
+  await expect(page.getByTestId('sauvegarde-mise-de-cote')).toContainText('pas effacée');
+  expect(await sent()).toContain('salon:save-choice');
+  await page.close();
+});
+
+test('C16 et C19: copie chez l’autre, score cumulé et historique complet', async () => {
+  const page = await open('salon-hote', { width: 1536, height: 1300 });
+  await expect(page.getByTestId('sauvegarde-copie')).toContainText('aussi chez Sacha');
+  await expect(page.getByTestId('salon-score')).toContainText('12 séances');
+  await expect(page.getByTestId('salon-score')).toContainText('non comptée');
+  await fits(page);
+  await shot(page, '01-salon-copie-et-score');
+  await page.close();
+
+  const full = await open('salon-historique');
+  await expect(full.getByTestId('historique-complet')).toBeVisible();
+  await fits(full);
+  await shot(full, '03-historique-complet');
+  await full.getByTestId('historique-fermer').click();
+  await expect(full.getByTestId('historique-complet')).toHaveCount(0);
+  await full.close();
+});
+
+test('divergence: dite, et l’autre version se reprend', async () => {
+  const page = await open('salon-divergence', { width: 1536, height: 864 });
+  await expect(page.getByTestId('sauvegarde-note')).toContainText('deux parties différentes');
+  await shot(page, '04-divergence', true);
+  await page.getByTestId('sauvegarde-copies').click();
+  await expect(page.getByTestId('copie-ligne')).toHaveCount(4);
+  await fits(page);
+  await shot(page, '05-reprendre-une-autre-version');
+  await page.getByTestId('copie-reprendre').first().click();
+  await expect(page.getByTestId('copies-liste')).toHaveCount(0);
+  await page.close();
+});
+
+test('comparaison en cours: le départ attend', async () => {
+  const page = await open('salon-comparaison');
+  await expect(page.getByTestId('salon-pret')).toBeDisabled();
+  await expect(page.getByTestId('salon-aide')).toContainText('compare les sauvegardes');
+  await page.close();
+  const old = await open('salon-duo-ancien');
+  await expect(old.getByTestId('sauvegarde-copie')).toContainText('plus ancien');
+  await expect(old.getByTestId('salon-pret')).toBeEnabled();
+  await shot(old, '06-autre-duo-plus-ancien');
+  await old.close();
+});
+
+test('C18: l’échec se voit en jeu, en pause et à la fin, sans « Progression enregistrée »', async () => {
+  // Bande de la vue plateforme par-dessus le jeu (`BAND_WIDTH` et `BAND_HEIGHT` de window.ts).
+  const band = await open('sauvegarde-echec', { width: 720, height: 120 });
+  await expect(band.getByTestId('bandeau-sauvegarde')).toContainText('disque');
+  const box = await band.locator('.bandeau-sauvegarde').boundingBox();
+  expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
+  expect((box?.y ?? 0) + (box?.height ?? 999)).toBeLessThanOrEqual(120);
+  await shot(band, '07-bandeau-echec-en-jeu');
+  await band.close();
+  const pause = await open('pause-sauvegarde-echec');
+  await expect(pause.getByTestId('pause-sauvegarde')).toContainText('Sauvegarde impossible');
+  await expect(pause.getByTestId('pause-reprendre')).toBeVisible();
+  await shot(pause, '08-pause-echec');
+  await pause.close();
+  const end = await open('fin-non-enregistree');
+  await expect(end.getByTestId('fin-non-enregistree')).toContainText('Dernière sauvegarde');
+  await expect(end.getByText('Progression enregistrée')).toHaveCount(0);
+  await fits(end);
+  await shot(end, '09-fin-non-enregistree');
+  await end.close();
+});
+
+test('sauvegarde refusée par le jeu: retour au salon, rien d’effacé', async () => {
+  const page = await open('sauvegarde-refusee');
+  await expect(page.getByTestId('sauvegarde-refusee-compris')).toBeFocused();
+  await expect(page.getByText('Rien n’a été effacé')).toBeVisible();
+  await shot(page, '10-sauvegarde-refusee');
+  await page.close();
+});

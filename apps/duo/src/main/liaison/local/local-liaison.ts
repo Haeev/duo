@@ -5,6 +5,7 @@
 // (battement de 500 ms, perte à 2 s de silence, relance toutes les 250 ms).
 import { randomInt, randomUUID } from 'node:crypto';
 import net from 'node:net';
+import type { SaveMessage } from '../../data/save-wire';
 import type { Journal } from '../../journal';
 import type { Profile } from '../../../shared/state';
 import type {
@@ -253,6 +254,12 @@ export class LocalLiaison implements Liaison {
     });
   }
 
+  sendSave(message: SaveMessage): boolean {
+    if (this.link === null) return false;
+    this.link.send({ t: 'save', save: message });
+    return true;
+  }
+
   private joinedPeer(): boolean {
     return this.peerSession?.salon?.guestJoined === true;
   }
@@ -461,6 +468,9 @@ export class LocalLiaison implements Liaison {
           message: { channel: message.channel, mode: message.mode, data: message.data },
         });
         return;
+      case 'save':
+        this.emit({ type: 'save', message: message.save });
+        return;
       case 'bye':
         this.onBye();
         return;
@@ -539,6 +549,7 @@ export class LocalLiaison implements Liaison {
     }
     this.link?.send({ t: 'session', session: toWire(this.own, Date.now()) });
     this.emitSessions();
+    this.emit({ type: 'connected' });
   }
 
   private onClosed(link: Link): void {

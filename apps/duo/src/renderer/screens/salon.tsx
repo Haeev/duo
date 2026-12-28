@@ -2,11 +2,13 @@
 // quand c'est dit des deux côtés, puis le compte à rebours (UX section 2).
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import type { AppState, HistoryItemView, Profile, SalonNews, SalonView } from '../../shared/state';
+import type { AppState, Profile, SalonNews, SalonView } from '../../shared/state';
 import { send } from '../bridge';
-import { durationRange, fr, percent, playedMinutes, t, when } from '../textes';
+import { durationRange, fr, t } from '../textes';
 import { ActionList, Chip, Dialog, Icon, PlayerCard, Sky, useCountdown } from '../ui/components';
 import { useEscape, useInitialFocus } from '../ui/keyboard';
+import { FullHistoryDialog, HistoryBlock } from './history-block';
+import { CopiesDialog, NewGameDialog, SaveBlock, saveReason } from './save-block';
 import { UpdateBanner, gateFor, gateReason } from '../ui/update-banner';
 
 function versionGapText(gap: NonNullable<SalonView['versionGap']>, peer: string): string {
@@ -37,98 +39,6 @@ function peerChip(salon: SalonView): JSX.Element {
     case 'joined':
       return readyChip(salon.peerReady);
   }
-}
-
-function SaveBlock({ salon, hostName }: { salon: SalonView; hostName: string }): JSX.Element {
-  const game = salon.game;
-  if (game.saves === null) {
-    return <p class="texte-second">{t.salon.sansSauvegarde}</p>;
-  }
-  const save = salon.save;
-  if (salon.role === 'guest') {
-    const detail =
-      salon.saveChoice === 'continue' && save !== null
-        ? `${save.label}, ${when(save.writtenAt)}`
-        : t.salon.nouvellePartie;
-    return <p data-testid="salon-sauvegarde-invite">{t.salon.choisiePar(hostName, detail)}</p>;
-  }
-  const options: { value: 'continue' | 'new'; label: string }[] = [];
-  if (save !== null)
-    options.push({ value: 'continue', label: t.salon.continuer(save.label, when(save.writtenAt)) });
-  options.push({ value: 'new', label: t.salon.nouvellePartie });
-  return (
-    <div class="choix-sauvegarde" role="radiogroup" aria-label={t.salon.sauvegarde}>
-      {options.map((option) => (
-        <label class="option-sauvegarde" key={option.value}>
-          <input
-            type="radio"
-            name="sauvegarde"
-            value={option.value}
-            checked={salon.saveChoice === option.value}
-            data-testid={`sauvegarde-${option.value}`}
-            onChange={() => {
-              void send('salon:save-choice', { choice: option.value });
-            }}
-          />
-          <span>{option.label}</span>
-        </label>
-      ))}
-      {game.saves.help !== null && <p class="petit texte-second">{game.saves.help}</p>}
-    </div>
-  );
-}
-
-// Dernières séances de ce jeu sur cet ordinateur: date, durée, avancement, et les
-// trois nombres que le jeu donne avec leur libellé (résumé de séance, SDK 1.2).
-/** « Aujourd'hui à 21 h 40 » en début de ligne (UX 5.4). */
-function capitalized(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-function HistoryBlock({
-  items,
-  session,
-}: {
-  items: readonly HistoryItemView[];
-  session: boolean;
-}): JSX.Element {
-  const texts = t.salon.historique;
-  return (
-    <div class="carte carte-historique" data-testid="salon-historique">
-      <h2 class="surtitre">{texts.titre(session)}</h2>
-      {items.length === 0 ? (
-        <p class="petit texte-second">{texts.vide(session)}</p>
-      ) : (
-        <ol class="historique-liste">
-          {items.map((item) => {
-            const result = texts.resultat[item.result];
-            return (
-              <li key={item.matchId} class="historique-entree" data-testid="historique-entree">
-                <p class="petit">
-                  <span class="libelle">{capitalized(when(item.endedAt))}</span>
-                  <span class="texte-second"> · {playedMinutes(item.durationMs)}</span>
-                  {result !== '' && <span class="texte-second"> · {result}</span>}
-                </p>
-                {item.progress !== null && (
-                  <p class="petit texte-second">{texts.avancement(percent(item.progress))}</p>
-                )}
-                {item.stats.length > 0 && (
-                  <dl class="historique-stats">
-                    {item.stats.map((stat) => (
-                      <div key={stat.label} class="historique-stat">
-                        <dt class="petit texte-second">{stat.label}</dt>
-                        <dd class="libelle">{stat.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      )}
-    </div>
-  );
 }
 
 // Encadré discret sous la sauvegarde: la version installée ici, le `whatsNew` du
@@ -211,9 +121,10 @@ export function Salon({
   const host = salon.role === 'host';
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
+  const [saveDialog, setSaveDialog] = useState<'new' | 'copies' | null>(null);
   const seconds = useCountdown(salon.countdownEndsAt);
   const gap = salon.versionGap;
-  const reason = gateReason(gateFor(salon.game, state.updateCheck));
+  const reason = gateReason(gateFor(salon.game, state.updateCheck)) ?? saveReason(salon);
   const blocked = reason !== null || gap !== null;
   const main = useInitialFocus<HTMLButtonElement>(
     `${salon.game.id}:${seconds === null ? 'salon' : 'decompte'}`,
@@ -228,7 +139,7 @@ export function Salon({
     else setConfirmLeave(true);
   };
   useEscape(
-    confirmLeave || notesOpen
+    confirmLeave || notesOpen || saveDialog !== null || salon.fullHistory !== null
       ? null
       : seconds !== null
         ? () => {
@@ -334,7 +245,17 @@ export function Salon({
           </div>
           <div class="carte">
             <h2 class="surtitre">{t.salon.sauvegarde}</h2>
-            <SaveBlock salon={salon} hostName={host ? profile.pseudo : peerName} />
+            <SaveBlock
+              salon={salon}
+              hostName={host ? profile.pseudo : peerName}
+              peerName={peerName}
+              onAskNew={() => {
+                setSaveDialog('new');
+              }}
+              onOpenCopies={() => {
+                setSaveDialog('copies');
+              }}
+            />
           </div>
           <NewsBlock
             news={salon.news}
@@ -342,7 +263,7 @@ export function Salon({
               setNotesOpen(true);
             }}
           />
-          <HistoryBlock items={salon.history} session={salon.game.play === 'session'} />
+          <HistoryBlock salon={salon} />
         </aside>
       </main>
       {seconds !== null && (
@@ -372,6 +293,25 @@ export function Salon({
             setNotesOpen(false);
           }}
         />
+      )}
+      {saveDialog === 'new' && salon.save !== null && seconds === null && (
+        <NewGameDialog
+          label={salon.save.label}
+          onClose={() => {
+            setSaveDialog(null);
+          }}
+        />
+      )}
+      {saveDialog === 'copies' && seconds === null && (
+        <CopiesDialog
+          salon={salon}
+          onClose={() => {
+            setSaveDialog(null);
+          }}
+        />
+      )}
+      {salon.fullHistory !== null && seconds === null && (
+        <FullHistoryDialog items={salon.fullHistory} salon={salon} />
       )}
       {confirmLeave && (
         <Dialog
