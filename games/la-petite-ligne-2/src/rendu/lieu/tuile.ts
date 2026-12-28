@@ -22,7 +22,6 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { KIND, LAYER, SWAP } from '../encre/couches';
 import { INK_HEARTH, INK_INNER, type InkHearth, type InkInner } from '../encre/matiere';
@@ -31,6 +30,7 @@ import { Fadable } from '../fondu';
 import type { HeightProfile, OccluderBox } from '../occultation';
 import { ResourceTracker } from '../ressources';
 import { FadingMesh, GeometryBuilder } from './geometrie';
+import { drain, joinSteps } from './etapes';
 import { CITY_SETTINGS, PAINTED_KIND } from './reglages-immeubles';
 import {
   DECOR_MANIFEST,
@@ -41,7 +41,7 @@ import {
 } from './decors-manifeste';
 import type { KeepOut } from './emprises';
 import type { RunCell, RunLayout } from './files';
-import { builtRunGeometry } from './files-construites';
+import { builtRunSteps } from './files-construites';
 import { type TrackBedLayout, trackBedSteps } from './lits-de-voie';
 import type { RunSort } from './reglages-files';
 import {
@@ -947,11 +947,11 @@ interface PlantEntry {
  * cachées retirées, aucune ombre portée), et tout ce qui porte les ombres sans se dessiner (les
  * versions allégées des arbres, et les souches et buissons dans leur forme entière).
  */
-function plantEntries(
+function* plantEntries(
   kit: TileKit,
   planted: Plantings,
   compact: boolean,
-): { shown: PlantEntry[]; cast: PlantEntry[] } {
+): Generator<void, { shown: PlantEntry[]; cast: PlantEntry[] }> {
   const pitch = (kit.look ?? HARVEST_LOOK).semis.minPitchDeg ?? null;
   const shown: PlantEntry[] = [];
   const cast: PlantEntry[] = [];
@@ -961,6 +961,8 @@ function plantEntries(
     const whole = plantForm(source, model);
     const faces = visibleFaces(whole, pitch);
     const geometry = compact ? compactForm(faces) : faces;
+    // La première fois, retirer les faces cachées d'un modèle prend du temps.
+    yield;
     for (const item of list) {
       shown.push({ geometry, model, item });
       // Sans version allégée pour la porter, la forme entière porte son ombre elle-même.
@@ -983,7 +985,7 @@ function plantEntries(
  */
 function* fusePlantings(kit: TileKit, view: TileView, planted: Plantings): Generator<void, void> {
   const manifest = kit.manifest ?? DECOR_MANIFEST;
-  const { shown, cast } = plantEntries(kit, planted, true);
+  const { shown, cast } = yield* plantEntries(kit, planted, true);
   const material = kit.materials.instanced;
   const { eye } = kit;
   const visible = yield* fuse(view, shown, material, 'vegetation', false, eye, (slot, entry) => {
@@ -1029,7 +1031,8 @@ function* fuse(
     each(new FusedSlot(builder.add(entry.geometry, entry.item)), entry);
     if ((n + 1) % FUSED_PER_STEP === 0) yield;
   }
-  const geometry = builder.build();
+  yield;
+  const geometry = yield* builder.steps();
   const mesh = new Mesh(view.tracker.track(geometry), material);
   mesh.name = name;
   mesh.userData.fused = true;
@@ -1053,7 +1056,7 @@ function* fuse(
 function batchPlantings(kit: TileKit, view: TileView, planted: Plantings): void {
   const manifest = kit.manifest ?? DECOR_MANIFEST;
   const material = kit.materials.batched ?? kit.materials.instanced;
-  const { shown, cast } = plantEntries(kit, planted, false);
+  const { shown, cast } = drain(plantEntries(kit, planted, false));
   const visible = batchOf(view, shown, material, 'vegetation', false, (mesh, id, entry) => {
     const tree = entry.item.tree;
     if (tree === null) return;
@@ -1343,8 +1346,8 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
       const built = runs.sorts[sort]?.built;
       const geometry =
         built === undefined
-          ? runGeometry(cells, kit.plants, relief, runs.sorts[sort])
-          : builtRunGeometry(cells, runs, built, relief);
+          ? yield* runSteps(cells, kit.plants, relief, runs.sorts[sort])
+          : yield* builtRunSteps(cells, runs, built, relief);
       if (geometry === null) continue;
       const mesh = new Mesh(view.tracker.track(geometry), materials.ground);
       mesh.name = `file-${sort}`;
@@ -1582,7 +1585,7 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
       parts.push([painted, materials.facade, 'facades']);
     for (const [builder, material, name] of parts) {
       yield;
-      const geometry = builder.build();
+      const geometry = yield* builder.steps();
       if (geometry === null) continue;
       const fading = new FadingMesh(view.tracker.track(geometry), material, builder.ranges);
       fading.mesh.name = name;
@@ -1593,6 +1596,9 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
   }
 }
 
+/** Modules de file posés entre deux pauses. */
+const MODULES_PER_STEP = 8;
+
 /**
  * Modules d'une sorte de file dans une tuile, fusionnés en un maillage posé à l'origine du lieu:
  * le contour encré tire le numéro de pièce de l'origine du maillage, la même pour toutes les
@@ -1600,12 +1606,12 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
  * modules ni d'une tuile à l'autre. Chaque sommet suit le relief du sol sous lui (hauteur
  * continue: deux modules voisins se rejoignent exactement); le pied s'enfonce de `bury`.
  */
-function runGeometry(
+function* runSteps(
   cells: readonly RunCell[],
   plants: TilePlants,
   relief: Relief | null,
   sort?: RunSort,
-): BufferGeometry | null {
+): Generator<void, BufferGeometry | null> {
   const parts: BufferGeometry[] = [];
   const bury = relief?.settings.mesh.bury ?? 0;
   const across = sort?.scale?.across ?? 1;
@@ -1648,12 +1654,11 @@ function runGeometry(
       ink.setY(i, size * 64 + cell.piece);
     }
     parts.push(part);
+    if (parts.length % MODULES_PER_STEP === 0) yield;
   }
   if (parts.length === 0) return null;
-  const merged = mergeGeometries(parts);
-  for (const part of parts) part.dispose();
-  merged.computeBoundingBox();
-  merged.computeBoundingSphere();
+  const merged = new BufferGeometry();
+  yield* joinSteps(parts, merged);
   return merged;
 }
 

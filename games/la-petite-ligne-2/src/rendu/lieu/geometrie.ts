@@ -4,17 +4,11 @@
  * pleines se dessinent par groupes, la partie effacée par une copie transparente qui partage la
  * géométrie. Un appel de dessin tant que rien ne s'efface.
  */
-import {
-  BufferGeometry,
-  Color,
-  Float32BufferAttribute,
-  Mesh,
-  type Material,
-  Uint32BufferAttribute,
-} from 'three';
+import { BufferAttribute, BufferGeometry, Color, Mesh, type Material } from 'three';
 import { inkCode, KIND, LAYER } from '../encre/couches';
 import { packBays } from './devantures';
 import type { BoxItem, FacadeQuad } from './terrain-rendu';
+import { boundsSteps, copySteps, drain } from './etapes';
 import {
   CITY_SETTINGS,
   EDIFICE_SHIFT,
@@ -648,19 +642,28 @@ export class GeometryBuilder {
 
   /** Géométrie finale, `null` si vide. L'appelant la suit et la libère. */
   build(): BufferGeometry | null {
+    return drain(this.steps());
+  }
+
+  /** La géométrie finie, par étapes (`etapes.ts`): une tuile de ville en a des dizaines de milliers. */
+  *steps(): Generator<void, BufferGeometry | null> {
     if (this.indices.length === 0) return null;
     const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new Float32BufferAttribute(this.positions, 3));
-    geometry.setAttribute('normal', new Float32BufferAttribute(this.normals, 3));
-    geometry.setAttribute('color', new Float32BufferAttribute(this.colors, 3));
-    geometry.setAttribute('aInk', new Float32BufferAttribute(this.inks, 4));
-    if (this.facadeData !== null && this.spanData !== null) {
-      geometry.setAttribute('aFacade', new Float32BufferAttribute(this.facadeData, 4));
-      geometry.setAttribute('aSpan', new Float32BufferAttribute(this.spanData, 4));
+    for (const [name, list, size] of [
+      ['position', this.positions, 3],
+      ['normal', this.normals, 3],
+      ['color', this.colors, 3],
+      ['aInk', this.inks, 4],
+      ['aFacade', this.facadeData, 4],
+      ['aSpan', this.spanData, 4],
+    ] as const) {
+      if (list === null) continue;
+      const array = yield* copySteps(list, new Float32Array(list.length));
+      geometry.setAttribute(name, new BufferAttribute(array, size));
     }
-    geometry.setIndex(new Uint32BufferAttribute(this.indices, 1));
-    geometry.computeBoundingSphere();
-    geometry.computeBoundingBox();
+    const faces = yield* copySteps(this.indices, new Uint32Array(this.indices.length));
+    geometry.setIndex(new BufferAttribute(faces, 1));
+    yield* boundsSteps(geometry);
     return geometry;
   }
 }

@@ -6,8 +6,8 @@
  * barreaux et les piliers sont comptés sur la place (x ou z), jamais sur la case: aucun doublon
  * au raccord de deux cases ou de deux tuiles, et l'hôte et l'invité voient la même grille.
  */
-import type { BufferGeometry } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { BufferGeometry } from 'three';
+import { drain, joinSteps } from './etapes';
 import { LAYER, type LayerName } from '../encre/couches';
 import type { RunCell, RunLayout } from './files';
 import { GeometryBuilder } from './geometrie';
@@ -216,6 +216,9 @@ function wallCell(
   }
 }
 
+/** Cases construites entre deux pauses. */
+const CELLS_PER_STEP = 8;
+
 /**
  * Géométrie des cases d'une file construite dans une tuile, posée à l'origine du lieu. Chaque
  * case est une partie à elle, puis prend le numéro de pièce de sa file (`RunCell.piece`): aucun
@@ -227,6 +230,16 @@ export function builtRunGeometry(
   built: BuiltRun,
   relief: Relief | null,
 ): BufferGeometry | null {
+  return drain(builtRunSteps(cells, layout, built, relief));
+}
+
+/** La même géométrie, par étapes (`etapes.ts`). */
+export function* builtRunSteps(
+  cells: readonly RunCell[],
+  layout: RunLayout,
+  built: BuiltRun,
+  relief: Relief | null,
+): Generator<void, BufferGeometry | null> {
   const parts: BufferGeometry[] = [];
   for (const cell of cells) {
     const b = new GeometryBuilder();
@@ -245,12 +258,10 @@ export function builtRunGeometry(
       ink.setY(i, size * 64 + cell.piece);
     }
     parts.push(geometry);
+    if (parts.length % CELLS_PER_STEP === 0) yield;
   }
   if (parts.length === 0) return null;
-  const merged = parts.length === 1 ? (parts[0] ?? null) : mergeGeometries(parts);
-  if (parts.length > 1) for (const part of parts) part.dispose();
-  if (merged === null) return null;
-  merged.computeBoundingBox();
-  merged.computeBoundingSphere();
+  const merged = new BufferGeometry();
+  yield* joinSteps(parts, merged);
   return merged;
 }
