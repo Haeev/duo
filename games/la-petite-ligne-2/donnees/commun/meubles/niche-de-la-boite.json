@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "niche-de-la-boite",
+  "name": "Niche",
+  "model": "tunnel-niche-box",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "La dernière niche: la boîte d'Émile y est.",
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
+}

@@ -497,6 +497,14 @@ function espaceInterieur(it: Interieur, donnees: DonneesPose, c: Complements): E
       y: e.y,
       regard: e.regard,
     });
+  for (const p of it.passages ?? [])
+    portes.push({
+      id: `passage:${p.id}`,
+      dit: `l'ouverture « ${p.id} »`,
+      x: p.x,
+      y: p.y,
+      regard: p.regard,
+    });
   return {
     id: it.id,
     nom: it.nom,
