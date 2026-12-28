@@ -9476,6 +9476,14 @@
   "type_ressource": { "fouille": "point-de-fouille", "bois": "branches" },
   "points_nommes": [
     {
+      "id": "wagon-vue",
+      "x": 69.5,
+      "y": 99,
+      "role": "histoire",
+      "qui": null,
+      "pourquoi": "d'où l'on découvre le wagon oublié en venant du quai: au sud de la ligne, hors du passage du train, à 4,1 m de sa porte"
+    },
+    {
       "id": "firmin-quai",
       "x": 203,
       "y": 101.5,
@@ -10130,6 +10138,7 @@
       "points": [
         { "id": "maison-lit-g", "x": 8.5, "y": 2.5, "role": "lit", "qui": null },
         { "id": "maison-lit-d", "x": 8.5, "y": 5.5, "role": "lit", "qui": null },
+        { "id": "maison-trappe", "x": 1.5, "y": 2.5, "role": "histoire", "qui": null },
         { "id": "maison-cuisine", "x": 7.5, "y": 5.5, "role": "poste", "qui": null }
       ],
       "porte": [9.5, 1.5, 3],

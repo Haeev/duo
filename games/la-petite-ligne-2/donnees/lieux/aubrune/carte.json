@@ -381,6 +381,7 @@
     "i5": { "x": 78, "y": 141 },
     "mp": { "x": 143.5, "y": 126.5 },
     "jo": { "x": 165.2, "y": 119.4 },
+    "wagon-vue": { "x": 69.5, "y": 99 },
     "firmin-quai": { "x": 203, "y": 101.5 },
     "firmin-barriere": { "x": 184.5, "y": 100.5 },
     "odette-vitrine": { "x": 195, "y": 116 },
@@ -5964,6 +5965,7 @@
       "maison-rdc-esc-maison-cave": { "x": 14.5, "y": 213.5 },
       "maison-lit-g": { "x": 22.5, "y": 212.5 },
       "maison-lit-d": { "x": 22.5, "y": 215.5 },
+      "maison-trappe": { "x": 15.5, "y": 212.5 },
       "maison-cuisine": { "x": 21.5, "y": 215.5 },
       "maison-etage-esc-maison-rdc": { "x": 32.5, "y": 214.5 },
       "maison-etage-milieu": { "x": 32, "y": 213.5 },
@@ -6202,6 +6204,7 @@
       },
       { "a": "maison-rdc-porte", "b": "maison-lit-g", "kind": "interieur", "lock": null },
       { "a": "maison-rdc-porte", "b": "maison-lit-d", "kind": "interieur", "lock": null },
+      { "a": "maison-rdc-porte", "b": "maison-trappe", "kind": "interieur", "lock": null },
       { "a": "maison-rdc-porte", "b": "maison-cuisine", "kind": "interieur", "lock": null },
       {
         "a": "maison-etage-esc-maison-rdc",
