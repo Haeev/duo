@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "oratoire-de-la-source",
+  "name": "Oratoire de la source",
+  "model": "spring-shrine",
+  "size": {
+    "w": 2,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "pourquoi": "Là où naît le ru: une niche, un bassin, un bouquet frais.",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

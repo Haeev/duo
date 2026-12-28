@@ -5,7 +5,9 @@
  * (ADR 0029). N'entre dans `NOTES` qu'un champ absent du schéma que lit le jeu;
  * `tests/notes-de-production.test.ts` vérifie qu'il voit le même manifeste avec et sans.
  */
+import * as v from 'valibot';
 import type { Plugin } from 'vite';
+import { PlanSchema } from '../src/interface/carnet/plan.ts';
 
 interface Notes {
   readonly file: RegExp;
@@ -29,8 +31,14 @@ export const NOTES: readonly Notes[] = [
   },
 ];
 
-/** Plan, carte et intérieurs d'un lieu: le « pourquoi » de chaque élément, à toute profondeur. */
-const PLACE_MAP = /\/donnees\/lieux\/[^/]+\/(plan|carte|interieurs\/[^/]+)\.json$/;
+/** Carte et intérieurs d'un lieu: le « pourquoi » de chaque élément, à toute profondeur. */
+const PLACE_MAP = /\/donnees\/lieux\/[^/]+\/(carte|interieurs\/[^/]+)\.json$/;
+
+/**
+ * Plan d'un lieu: le jeu n'en tire que la carte du carnet. On garde ce que lit son schéma, donc rien à
+ * tenir à jour ici si le carnet lit un champ de plus.
+ */
+const PLACE_PLAN = /\/donnees\/lieux\/[^/]+\/plan\.json$/;
 
 function withoutReasons(node: unknown): unknown {
   if (Array.isArray(node)) return node.map(withoutReasons);
@@ -44,6 +52,7 @@ function withoutReasons(node: unknown): unknown {
 
 /** Le fichier sans ses notes, `null` si ce fichier n'en a pas à ôter. */
 export function stripNotes(file: string, text: string): unknown {
+  if (PLACE_PLAN.test(file)) return v.parse(PlanSchema, JSON.parse(text));
   if (PLACE_MAP.test(file)) return withoutReasons(JSON.parse(text));
   const notes = NOTES.find((entry) => entry.file.test(file));
   if (notes === undefined) return null;

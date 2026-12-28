@@ -1,0 +1,22 @@
+# La Gare corrigée d'après la revue du 28 décembre (2026-12-28)
+
+Vrai rendu du jeu par l'Atelier. `avant-apres-*`: 22 m de large, à 12 h 15, 8 h 15 et 22 h 30, à gauche l'avant (1eaaa2cc), à droite l'après, dans cet ordre de lecture:
+
+1. (planches `-1`) arrêt du tram, place, terrasse, étal de la lampisterie, étal de la marchande (garni de 7 h à 19 h, bâché la nuit), coin (115; 397), coin (125; 431), coin (176; 389), devant le siège, quai 9 bis;
+2. (planches `-2`) aiguillage du dépôt, porche, rue du Terminus (90; 420), quai 9 (125; 309), parvis ouest (104; 338), carrefour (121; 411), devant le dépôt (208; 388), rue des Aiguilleurs (48; 398), bout ouest de la Compagnie, bout ouest du Terminus.
+
+| Image | Ce qu'elle montre |
+| --- | --- |
+| `trottoirs-vus-du-dessus` | S13: chaque chemin menant à une porte repeignait le trottoir en travers; les rues sont maintenant dessinées au cordeau par leurs parcelles |
+| `palissades` | la palissade de chantier aux quatre bouts de rue et le long du bord ouest (prises avant le portail du tram) |
+| `portail-du-tram` | (206; 448), en haut à gauche l'avant (la Ceinture passait au travers d'une grille), puis l'après à 12 h 15, 8 h 15, 22 h 30 et deux vues libres: vantaux calés ouverts, 3,3 m pour une rame de 2,3 m |
+| `cinquieme-avant-apres` | S19: style administration, numéros 501 à 511, plan de l'étage contre le mur est |
+| `dortoir` | S07: 14 rue de la Lampisterie, quatre lits, à midi, 8 h 15 et 22 h 30, et sa porte dans la rue |
+
+À voir encore:
+
+- vue de l'intérieur du porche, l'arche s'efface comme tout ce qui cache le joueur: on lit « Gare Centrale » depuis la place;
+- l'arche n'est pas un obstacle: on peut traverser le demi-mètre de ses piles, contre les ailes;
+- le cadran de l'arche est peint à 10 h 10, il ne tourne pas;
+- à l'aiguillage du dépôt, la courbe est continue; les petits bouts de rail parallèles qui restent sont les contre-rails dessinés par le moteur;
+- la rampe du tram est toujours un volume plein: il lui faut un modèle.

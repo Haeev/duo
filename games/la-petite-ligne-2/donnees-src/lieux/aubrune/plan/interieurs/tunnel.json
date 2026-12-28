@@ -1,0 +1,47 @@
+{
+ "schema": 1,
+ "id": "tunnel",
+ "batiment": null,
+ "nom": "le tunnel",
+ "largeur": 5,
+ "hauteur": 36,
+ "niveau": 0,
+ "annexe": {"x": 218, "y": 210},
+ "note": "une galerie de 5 m sur 36, du portail (au sud) à l'éboulis (au nord), aux distances du plan: 16 m jusqu'à la première niche, 5,5 m jusqu'à l'escalier de service, 12,5 m jusqu'à la cachette; il y fait noir, une lampe par niche. Pièce à part, sans bâtiment: le coteau est au-dessus",
+ "pieces": [
+  ["galerie", [0, 0, 5, 36]]
+ ],
+ "fonctions": {
+  "galerie": ["local-technique"]
+ },
+ "cloisons": [],
+ "meubles": [
+  {"id": "tunnel-eboulis", "type": "eboulis-du-tunnel", "x": 2.5, "y": 2, "rotation": 0, "pourquoi": "l'éboulis qui ferme la galerie: la voie passe dessous, le rail de droite brille"},
+  {"id": "tunnel-voie-1", "type": "voie-de-tunnel", "x": 2.5, "y": 6, "rotation": 0, "pourquoi": "la voie de la ligne, dans l'axe de la galerie, du portail à l'éboulis"},
+  {"id": "tunnel-voie-2", "type": "voie-de-tunnel", "x": 2.5, "y": 10, "rotation": 0, "pourquoi": "la voie de la ligne, dans l'axe de la galerie, du portail à l'éboulis"},
+  {"id": "tunnel-voie-3", "type": "voie-de-tunnel", "x": 2.5, "y": 14, "rotation": 0, "pourquoi": "la voie de la ligne, dans l'axe de la galerie, du portail à l'éboulis"},
+  {"id": "tunnel-voie-4", "type": "voie-de-tunnel", "x": 2.5, "y": 18, "rotation": 0, "pourquoi": "la voie de la ligne, dans l'axe de la galerie, du portail à l'éboulis"},
+  {"id": "tunnel-voie-5", "type": "voie-de-tunnel", "x": 2.5, "y": 22, "rotation": 0, "pourquoi": "la voie de la ligne, dans l'axe de la galerie, du portail à l'éboulis"},
+  {"id": "tunnel-voie-6", "type": "voie-de-tunnel", "x": 2.5, "y": 26, "rotation": 0, "pourquoi": "la voie de la ligne, dans l'axe de la galerie, du portail à l'éboulis"},
+  {"id": "tunnel-voie-7", "type": "voie-de-tunnel", "x": 2.5, "y": 30, "rotation": 0, "pourquoi": "la voie de la ligne, dans l'axe de la galerie, du portail à l'éboulis"},
+  {"id": "tunnel-voie-8", "type": "voie-de-tunnel", "x": 2.5, "y": 34, "rotation": 0, "pourquoi": "la voie de la ligne, dans l'axe de la galerie, du portail à l'éboulis"},
+  {"id": "tunnel-niche-1", "type": "niche-de-tunnel", "x": 4.5, "y": 20, "rotation": 3, "pourquoi": "la première niche, à 16 m du portail: la lampe de mineur"},
+  {"id": "tunnel-niche-3", "type": "niche-de-la-boite", "x": 4.5, "y": 6, "rotation": 3, "pourquoi": "la dernière niche, au pied de l'éboulis: la boîte d'Émile"}
+ ],
+ "points": [
+  {"id": "tu1", "x": 2.5, "y": 19.5, "role": "histoire", "qui": null},
+  {"id": "tu2", "x": 2.5, "y": 14.5, "role": "poste", "qui": "Jeanne"},
+  {"id": "tu3", "x": 2.5, "y": 5.5, "role": "histoire", "qui": null}
+ ],
+ "porte": null,
+ "escaliers": [],
+ "passages": [
+  {"id": "bouche", "x": 2.5, "y": 35.5, "regard": 2, "dehors": {"x": 362.5, "y": 50.5, "regard": 0}, "noeud": "portail", "largeur": 3, "pourquoi": "la bouche du tunnel, sous l'arc du portail, dans l'axe des rails"},
+  {"id": "escalier", "x": 0.5, "y": 14.5, "regard": 1, "dehors": {"x": 358.5, "y": 30.5, "regard": 3}, "noeud": "es", "pourquoi": "l'escalier de service, dans la deuxième niche, côté belvédère (ouest): il sort dans la courette, derrière la porte à la chaîne"}
+ ],
+ "jeu": {"style": "cave"},
+ "exceptions": [
+  {"regle": "porte-encombree", "sujet": "tunnel-voie-8", "raison": "la voie entre par la bouche: elle est à fleur de dalle (9 cm au plus), on marche dessus"},
+  {"regle": "porte-encombree", "sujet": "tunnel-voie-3", "raison": "la voie passe devant l'escalier comme devant tout le tunnel: à fleur de dalle, on marche dessus"}
+ ]
+}

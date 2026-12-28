@@ -952,7 +952,6 @@
 <rect x="92" y="92.5" width="1" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M92,93.5 L91.19,93.5 M91.55,93.815 L91.19,93.5 L91.55,93.185" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="83" y="88.5" width="3" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="76.2" y="88.5" width="1.6" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
-<ellipse cx="61.5" cy="89.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <ellipse cx="73.5" cy="86.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="283.7" y="72.25" width="2.6" height="2" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M283.7,73.25 L282.89,73.25 M283.25,73.565 L282.89,73.25 L283.25,72.935" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="283.9" y="68" width="2" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M283.9,68.5 L283.09,68.5 M283.45,68.815 L283.09,68.5 L283.45,68.185" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
@@ -1001,7 +1000,6 @@
 <ellipse cx="353.5" cy="60" rx="0.4" ry="0.4" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="307.5" y="88.5" width="3" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="306.2" y="93.3" width="0.6" height="0.6" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
-<ellipse cx="313.5" cy="86.5" rx="0.5" ry="0.5" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="350.9" y="67.5" width="1" height="1" fill="#D9622B" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/><path d="M351.4,68.5 L351.4,69.31 M351.085,68.95 L351.4,69.31 L351.715,68.95" fill="none" stroke="#2E2A26" stroke-width="0.117"/>
 <rect x="355.5" y="80" width="2" height="3" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
 <rect x="362.5" y="68" width="2" height="2" fill="#2F7F86" fill-opacity="0.85" stroke="#2E2A26" stroke-width="0.081"/>
@@ -2945,7 +2943,6 @@
 <circle cx="92.5" cy="93.5" r="0.45" fill="#2F7F86"/>
 <circle cx="84.5" cy="89.5" r="0.45" fill="#2F7F86"/>
 <circle cx="77" cy="89" r="0.45" fill="#D9622B"/>
-<circle cx="61.5" cy="89.5" r="0.45" fill="#2F7F86"/>
 <circle cx="73.5" cy="86.5" r="0.45" fill="#2F7F86"/>
 <circle cx="285" cy="73.25" r="0.45" fill="#D9622B"/>
 <circle cx="284.9" cy="68.5" r="0.45" fill="#D9622B"/>
@@ -2994,7 +2991,6 @@
 <circle cx="353.5" cy="60" r="0.45" fill="#D9622B"/>
 <circle cx="309" cy="89.5" r="0.45" fill="#2F7F86"/>
 <circle cx="306.5" cy="93.6" r="0.45" fill="#D9622B"/>
-<circle cx="313.5" cy="86.5" r="0.45" fill="#2F7F86"/>
 <circle cx="351.4" cy="68" r="0.45" fill="#D9622B"/>
 <circle cx="356.5" cy="81.5" r="0.45" fill="#2F7F86"/>
 <circle cx="363.5" cy="69" r="0.45" fill="#2F7F86"/>

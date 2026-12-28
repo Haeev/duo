@@ -10,7 +10,7 @@ Le plan est la source de `donnees/lieux/<lieu>/plan.json` (plan composé), `cart
 
 1. Un meuble dans une pièce: une ligne dans `meubles` de `interieurs/<piece>.json`: `{"id": "cafe-tonneau", "type": "tonneau", "x": 2.5, "y": 0.5, "rotation": 0, "pourquoi": "contre le mur nord, hors du passage, à portée du comptoir"}`. `type`: une fiche de `donnees/commun/meubles/`. Posé sur un autre meuble: ajouter `"on": "<id du porteur>"`.
 2. Un meuble dehors: une ligne dans `meubles` de `dehors/mobilier.json`, avec en plus `"acte"` (l'acte où sa zone s'ouvre). Décor d'une fête: `"quand": "<nom>"`, une condition de `dehors/conditions.json`.
-3. Un intérieur: copier un fichier de `interieurs/`, changer `id`, `batiment`, `nom`, taille, `note`, pièces, meubles, `porte` (ou `escaliers`, chacun avec son retour dans l'autre pièce); choisir `annexe`, une place libre sous le dehors; ajouter son `id` à `interieurs` de `lieu.json`. Une cloison s'écrit `[x, y, l, h]` (mur de refend, dessiné aminci et coupé bas); un conduit de cheminée ou une pile maçonnée, `[x, y, l, h, "massif"]`: plein pour la marche comme une cloison, dessiné en pierre sur toute sa case et monté jusqu'au plafond quand il touche un mur du fond (exemple: `interieurs/forge-etage.json`). Rien d'autre à toucher.
+3. Un intérieur: copier un fichier de `interieurs/`, changer `id`, `batiment`, `nom`, taille, `note`, pièces, meubles, `porte` (ou `escaliers`, chacun avec son retour dans l'autre pièce); choisir `annexe`, une place libre sous le dehors; ajouter son `id` à `interieurs` de `lieu.json`. Une cloison s'écrit `[x, y, l, h]` (mur de refend, dessiné aminci et coupé bas); un conduit de cheminée ou une pile maçonnée, `[x, y, l, h, "massif"]`: plein pour la marche comme une cloison, dessiné en pierre sur toute sa case et monté jusqu'au plafond quand il touche un mur du fond (exemple: `interieurs/forge-etage.json`). Une pièce sans bâtiment (un tunnel, une grotte): `batiment` et `porte` à `null`, et des `passages`, chacun avec sa case dedans, sa case dehors et le nœud des chemins qui y mène; un nœud qui passe sous terre prend `"dans": "<id de la pièce>"` et un point du même nom dans la pièce (exemple: `interieurs/tunnel.json`). Rien d'autre à toucher.
 4. Un bâtiment: une ligne dans `dehors/batiments.json` (`rect`, `porte` sur un côté de l'emprise, `noeud` du chemin qui la dessert, `raison`, `gabarit`). Avec sa fiche (`pnpm nouveau batiment <id> <lieu>`): `"gabarit": {"base": "fiche"}`. Si la porte n'a pas de nœud à moins de 10 m: un nœud et une arête dans `dehors/chemins.json`.
 5. Un champ du jeu sur l'objet fabriqué (`when`, `group`, `opens`, `says`, `style`): sous `"jeu": {...}` du meuble, de la porte, de l'escalier ou de la pièce; il est recopié tel quel.
 6. `pnpm lieu <lieu>`: valide, fabrique, contrôle. Une faute dit le fichier, l'élément et ce qui cloche; rien n'est écrit tant qu'elle reste.
@@ -53,10 +53,12 @@ Le « pourquoi » est obligatoire (`pourquoi`, `raison` ou `note` selon l'élém
 
 ### Recette: la largeur d'une rue, l'habillage d'une lisière
 
-1. Largeur: dans `dehors/chemins.json`, l'arête reçoit `"largeur": 20` (chaussée en m, 1 à 40; boulevard 20, rue 12 à 14, ruelle 4 à 6) et, au choix, `"trottoir": 3` (m de chaque côté, nature `trottoir`). Sans `largeur`, la classe décide (route 5, rue 4, chemin 3).
+1. Largeur: dans `dehors/chemins.json`, l'arête reçoit `"largeur": 20` (chaussée en m, 1 à 40; boulevard 20, rue 12 à 14, ruelle 4 à 6) et, au choix, `"trottoir": 3` (m de chaque côté, nature `trottoir`). Sans `largeur`, la classe décide (route 5, rue 4, chemin 3). Avec `"peint": false`, l'arête se marche sans rien peindre: le sol des parcelles reste entier (une porte de l'autre côté du trottoir, une rue dessinée au cordeau par ses parcelles).
 2. Habillage: dans `dehors/zones.json`, `bordures.rendus` liste les habillages que la carte dessine en volumes parmi `grille`, `mur`, `cloture`; ils doivent aussi être dans `habillages`, déclarés dans `regle` ou `exceptions`.
 3. Sans `rendus` (Aubrune), toute lisière reste une haie. Les formes sont des modules livrés relevés (`RUN_SORTS`, `src/rendu/lieu/reglages-files.ts`), en attendant des modèles à eux.
 4. `pnpm lieu <lieu>`, puis regarde: `pnpm atelier planche <lieu>`.
+
+Rien ne se pose sur une voie: `pnpm lieu` refuse un meuble ou un arbre du dehors sur l'emprise d'un rail de train ou de tram. Les largeurs et ce qui fait partie de la voie (butoir, portail), avec sa raison, sont dans `donnees-src/pose/voies.json`.
 
 ### Les fichiers
 

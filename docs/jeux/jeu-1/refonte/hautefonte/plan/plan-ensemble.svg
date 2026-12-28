@@ -523,7 +523,7 @@
 <line x1="568.0" y1="494.0" x2="643.0" y2="494.0" stroke="#2F6E9E" stroke-width="2.4" stroke-linecap="round"/>
 <line x1="643.0" y1="494.0" x2="643.0" y2="400.0" stroke="#2F6E9E" stroke-width="2.4" stroke-linecap="round"/>
 <polyline points="412.0,756.0 424.0,772.0 472.0,772.0" fill="none" stroke="#B5452F" stroke-width="1.6"/>
-<rect x="416.0" y="716.0" width="6.0" height="32.0" fill="#F4EFE3" stroke="#2E2A26" stroke-width="1"/>
+<rect x="414.8" y="716.0" width="7.2" height="32.0" fill="#F4EFE3" stroke="#2E2A26" stroke-width="1"/>
 <rect x="646.0" y="384.0" width="8.0" height="32.0" fill="#F4EFE3" stroke="#2E2A26" stroke-width="1"/>
 <rect x="739.0" y="820.0" width="6.0" height="32.0" fill="#F4EFE3" stroke="#2E2A26" stroke-width="1"/>
 <rect x="632.0" y="209.0" width="32.0" height="6.0" fill="#F4EFE3" stroke="#2E2A26" stroke-width="1"/>
