@@ -2,7 +2,7 @@
 // se dessinent après ce qui les cache. Compte par un tampon de profondeur logiciel, dans l'ordre de
 // dessin de Three.js, sur la vraie Aubrune.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { type AubruneView, buildAubruneView } from './vue-aubrune';
+import { type PlaceView, buildAubruneView } from './vue-aubrune';
 
 /** Points de vue: x, y, largeur (m). Place, quai, bois serré, rivière, centre du bourg, voie. */
 const VIEWS = [
@@ -14,7 +14,7 @@ const VIEWS = [
   [44, 97.5, 28],
 ] as const;
 
-let aubrune: AubruneView;
+let aubrune: PlaceView;
 
 beforeAll(async () => {
   aubrune = await buildAubruneView();

@@ -30,6 +30,8 @@ DOM sans bibliothèque (socle repris de l'ancien jeu). Elle lit l'état par `Gam
 
 Carnet en petite fenêtre: chaque page a une zone `.page__zone` qui défile (molette, Page préc. et Page suiv., et le focus que le carnet garde visible); le pied de page et le coffre restent en bas. Le livre se décale vers la gauche pour que le signet ouvert reste à l'écran, et la taille d'interface est ramenée (`fitScale`) quand elle le ferait sortir de la fenêtre. Un nouvel onglet n'a rien à faire: ses `left` et `right` sont mis en zone par `carnet.ts`. Banc: `pnpm verifier-carnet` (1366x768 et 1280x720, chaque onglet, contenus `-long`, Équiper).
 
+Limite connue de « Déjà raconté » (`carnet/recits.ts`): les scènes `la-veillee-du-quai` et `le-banc-du-samedi` ne tiennent à aucune quête, elles ne se relisent donc pas au carnet.
+
 Touches (manifeste): G coup d'œil, C carnet; dans le carnet A et E onglets, Z Q S D ou flèches, Espace prendre puis poser, Entrée manger, P poser, T donner, V verser et R retirer au coffre (Maj: par 10 €), Retour fermer.
 
 ## Onglets du carnet: se brancher

@@ -3,6 +3,7 @@
  * (`facades-peintes.ts`, `devantures-peintes.ts`, `lettres-peintes.ts`) est un lot à part, embarqué,
  * chargé seulement quand un lieu a des immeubles de ville: il ne pèse pas sur le lot principal.
  */
+import type { PaintedSign } from './terrain-rendu';
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat } from 'three';
 import type * as FacadePainter from './facades-peintes';
 import { atlasRows, SHOP_KINDS } from './devantures';
@@ -25,7 +26,7 @@ export function loadFacadePainter(): Promise<void> {
  * La texture de l'atlas, filtrée et mipmappée; l'appelant la libère. Peinte tout de suite si le
  * pinceau est là (le jeu l'attend avant le premier lieu); sinon un mur uni, repeint à son arrivée.
  */
-export function createFacadeAtlas(signs: readonly string[] = []): DataTexture {
+export function createFacadeAtlas(signs: readonly PaintedSign[] = []): DataTexture {
   const texture = new DataTexture(new Uint8Array([216, 205, 180, 0]), 1, 1, RGBAFormat);
   texture.minFilter = LinearMipmapLinearFilter;
   texture.magFilter = LinearFilter;

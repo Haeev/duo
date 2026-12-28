@@ -17,7 +17,8 @@
  * joueurs. Logique pure: le rendu (`grand-lieu.ts`) fond les fenêtres vers ces cibles.
  */
 import * as v from 'valibot';
-import type { PlaceContent } from '../../donnees/charger';
+import type { Content, PlaceContent } from '../../donnees/charger';
+import { SIGN_TEXT } from '../../donnees/schemas/immeubles';
 import type { DoorDef } from '../../donnees/schemas/lieu';
 import type { HearthPool, LIT_BY_ACTIVITY, LIT_LEVELS } from '../../donnees/schemas/batiment';
 import {
@@ -30,6 +31,7 @@ import { currentEntry, goalOf, inRange, type Look } from '../../simulation/habit
 import { roomAt, roomState } from '../../simulation/logement/pose';
 import { doorRefusal } from '../../simulation/lieux/portes';
 import { firePhase, hex } from '../encre/couches';
+import type { LampHost } from '../encre/lumieres';
 import type { Lamp, WindowLight } from '../encre/matiere';
 import { INK_SETTINGS } from '../encre/reglages';
 import { keyDraw } from './decors-manifeste';
@@ -149,6 +151,58 @@ export function roomBuildings(place: PlaceContent): Map<string, string> {
 export interface LitSpot {
   readonly building: string;
   readonly room: string | null;
+}
+
+/** Un commerce tenu dans un immeuble de ville: nom peint et heures de sa fiche (minutes). */
+export interface TradingHouse {
+  readonly name: string;
+  readonly from: number;
+  readonly to: number;
+}
+
+/**
+ * Les immeubles de ville où un commerçant tient boutique (son poste est dans l'immeuble): leur
+ * devanture porte le nom de la fiche, et s'éteint à son heure.
+ */
+export function tradingHouses(
+  content: Content,
+  place: PlaceContent,
+): ReadonlyMap<string, TradingHouse> {
+  const out = new Map<string, TradingHouse>();
+  const find = buildingFinder(place);
+  for (const shop of Object.values(place.shops)) {
+    const life = place.villagers.find((villager) => villager.id === shop.keeper)?.life;
+    const post = life?.schedule.find((entry) => entry.shop === shop.id);
+    const goal = post === undefined ? null : goalOf(content, place, post.at, () => false);
+    const spot = goal === null ? null : find(goal.x, goal.y);
+    if (spot === null || place.map.buildings?.[spot.building]?.form === undefined) continue;
+    const name = shop.name.toUpperCase();
+    out.set(spot.building, {
+      name: SIGN_TEXT.pattern.test(name) ? name : '',
+      ...shop.hours,
+    });
+  }
+  return out;
+}
+
+/** Lanterne de porte d'un commerce tenu: posée au milieu de la case devant le mur (m). */
+const HOUSE_LAMP_REACH = 0.25;
+
+/** Les bâtiments d'un lieu qui portent des lampes (`hostOf`), ceux d'un commerce tenu élargis. */
+export function lampHosts(content: Content, id: string): LampHost[] {
+  const place = content.places[id];
+  if (place === undefined) return [];
+  const houses = tradingHouses(content, place);
+  return Object.entries(place.map.buildings ?? {}).map(([host, { rect }]) => {
+    const grow = houses.has(host) ? HOUSE_LAMP_REACH : 0;
+    return {
+      id: host,
+      x: rect.x - grow,
+      y: rect.y - grow,
+      w: rect.w + grow * 2,
+      h: rect.h + grow * 2,
+    };
+  });
 }
 
 /** Recherche du bâtiment d'un point: dans une de ses pièces, sinon devant sa porte. */

@@ -31,7 +31,7 @@ Auteur: game-designer, 2026-12-04. Développe la section 6.5 du cahier (« Le bu
 
 1. **Un joueur absent ou en retard**: l'étape se franchit par l'autre; la scène attend le retour des deux quand elle est marquée « à deux obligatoire ». Une ligne au bas de l'écran dit à celui qui arrive ce qu'il a manqué (cahier 4.10).
 2. **Un joueur rate une mécanique** (rythme, service, tournée): après deux essais, une main amicale offre une variante simple (« Coup de pouce »: l'habitant fait le geste, la suite se déroule sans perte). Jamais d'objet rare perdu.
-3. **Un joueur refuse** (« Plus tard »): chaque dialogue d'étape propose « Plus tard », qui garde l'étape ouverte et ne change rien. Le carnet dit toujours quoi faire ensuite, en une phrase (R70).
+3. **Un joueur refuse** (« Plus tard »): chaque dialogue d'étape propose « Plus tard », qui abrège: l'habitant dit l'essentiel en une réplique et l'étape avance, sans rien perdre. Un seul comportement dans tout le jeu. Le carnet dit toujours quoi faire ensuite, en une phrase (R70).
 4. **Mécanique non développée**: chaque étape marquée [M] a une **variante scène**: une scène écrite (fichier 07) qui remplace le jeu en une minute, sans perte de récompense.
 5. **Seul**: toutes les étapes sont faisables par un joueur seul (CA-31), sauf **le dénouement**, marqué **[À DEUX OBLIGATOIRE]**: le conseil (`conseil`) et le classeur (`classeur`), qui comptent pour un seul dénouement. Le voyage en train garde sa règle (les deux sur le marchepied).
 6. **Étapes marquées [à deux]**: scènes asymétriques où chacun voit la moitié de l'information; faisables seul, la moitié manquante est lue par un habitant ou par la scène.

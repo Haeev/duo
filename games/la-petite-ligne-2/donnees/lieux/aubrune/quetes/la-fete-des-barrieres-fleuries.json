@@ -89,11 +89,6 @@
               "type": "decision_is",
               "decision": "premier-passage",
               "state": "agreed"
-            },
-            {
-              "type": "talked",
-              "dialogue": "honorine-premier-passage",
-              "node": "fin"
             }
           ],
           "decision": {
