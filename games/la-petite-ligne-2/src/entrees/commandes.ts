@@ -9,7 +9,7 @@ import type { GameAction } from '../actions';
 import type { CameraInput } from '../rendu/camera';
 import type { GameView } from '../session';
 import type { StepInput } from '../simulation/noyau/entrees';
-import { choiceTakesKeys, gestureTakesKey } from '../simulation/scenes/attente';
+import { choiceTakesKeys, gestureAsked } from '../simulation/scenes/attente';
 import { riddenBy } from '../simulation/vehicules/places';
 import { INPUT_TUNING, type InputTuning } from './reglages';
 
@@ -126,6 +126,14 @@ export function createControls(options: ControlsOptions): Controls {
 
       // Les appuis sont toujours lus (ils ne restent pas en attente), mais ignorés sous capture.
       let act = input.wasPressed('act');
+      // Un geste demandé par une scène prend la touche: elle ne vise plus rien d'autre, le verrou
+      // n'a plus de raison d'être. Tenue depuis la réplique, elle commence le maintien; un appui
+      // demandé (`press`), lui, doit être neuf.
+      const asked =
+        captured || world === null || local === null
+          ? null
+          : gestureAsked({ world, content: view.content }, local);
+      if (asked === 'hold' || (asked === 'press' && act)) actLocked = false;
       if (actLocked) {
         if (!input.isDown('act') && now() >= unlockAt) actLocked = false;
         else act = false;
@@ -136,12 +144,8 @@ export function createControls(options: ControlsOptions): Controls {
       const picked = SLOTS.map((action) => input.wasPressed(action));
       if (!captured) {
         // Daté du pas que l'écran montre: l'hôte juge un geste minuté (balancier) sur ce pas.
-        // Un geste demandé par une scène prend la touche: tenue, elle part avec les commandes du pas.
-        const taken =
-          world !== null &&
-          local !== null &&
-          gestureTakesKey({ world, content: view.content }, local);
-        if (act && !taken)
+        // Prise par un geste de scène, la touche part avec les commandes du pas, sans intention.
+        if (act && asked === null)
           view.send(world === null ? { type: 'act' } : { type: 'act', tick: world.tick });
         // Un choix de scène prend les touches 1 à 4, le temps de choisir.
         const choosing =
@@ -152,7 +156,11 @@ export function createControls(options: ControlsOptions): Controls {
         picked.forEach((pressed, slot) => {
           if (!pressed) return;
           if (!choosing) view.send({ type: 'select_slot', slot });
-          else if (slot < 4) view.send({ type: 'scene_choose', option: slot });
+          else if (slot < 4) {
+            const run = world.common.story?.scene ?? null;
+            const at = run === null ? {} : { at: { scene: run.id, beat: run.beat } };
+            view.send({ type: 'scene_choose', option: slot, ...at });
+          }
         });
         if (next && me !== null && me.toolbar.length > 0)
           view.send({ type: 'select_slot', slot: ((me.selected ?? -1) + 1) % me.toolbar.length });

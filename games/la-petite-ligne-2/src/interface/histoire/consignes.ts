@@ -15,6 +15,7 @@ import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { shownProgress, shownState } from './echo';
+import { missedText } from './manquee';
 import { HISTOIRE_SETTINGS } from './reglages';
 import { HISTOIRE_TEXTS } from './textes';
 
@@ -85,7 +86,9 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   ]);
   const layer = el('div', { class: 'scene-layer' }, [pin, card]);
   layer.hidden = true;
-  root.append(layer);
+  const missed = el('p', { class: 'scene-missed', role: 'status', 'aria-live': 'polite' });
+  missed.hidden = true;
+  root.append(layer, missed);
 
   let nodes: RowNodes[] = [];
   let signature = '';
@@ -97,6 +100,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   let frozen: SceneCardModel | null = null;
   let successUntil = 0;
   let messageUntil = 0;
+  let missedUntil = 0;
   const doneBy = new Set<PlayerIndex>();
   let visible = false;
 
@@ -280,6 +284,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   return {
     frame(world, me, now) {
       latest = { world, me, now };
+      if (!missed.hidden && now >= missedUntil) missed.hidden = true;
       model = read(world, me);
       const holding = model === null && frozen !== null && now < successUntil;
       if (model === null && !holding) {
@@ -308,6 +313,10 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
           beatKey = key;
           doneBy.clear();
           messageUntil = 0;
+          // Touche déjà tenue quand le geste s'ouvre: le maintien commence maintenant, comme chez
+          // l'hôte; un appui, lui, est à refaire.
+          const mine = model.rows.find((r) => r.who === 'me')?.gesture;
+          if (heldAt !== null) heldAt = mine?.type === 'hold' ? performance.now() : null;
         }
         frozen = model;
       }
@@ -321,8 +330,13 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       placePin(shown, model === null);
     },
     onEvent(event, me, now) {
-      if (event.type !== 'scene_gesture') return;
       const world = latest?.world;
+      if (event.type === 'scene_ended' && event.missed === true && world !== undefined) {
+        setText(missed, missedText(options.content, world.common.place, event.scene));
+        missed.hidden = missed.textContent === '';
+        missedUntil = now + HISTOIRE_SETTINGS.missedMs;
+      }
+      if (event.type !== 'scene_gesture') return;
       const name = world?.players[event.player].name ?? '';
       if (event.state === 'done') {
         doneBy.add(event.player);
@@ -332,6 +346,13 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
           const last = model ?? frozen;
           if (last !== null) frozen = last;
         }
+      } else if (event.state === 'wrong') {
+        // La même erreur deux fois récrit le même état: c'est l'événement qui la montre.
+        note.dataset.flash = note.dataset.flash === 'a' ? 'b' : 'a';
+        const mine = event.player === me;
+        message.textContent = fill(mine ? T.events.wrongMe : T.events.wrongOther, { nom: name });
+        message.hidden = false;
+        messageUntil = now + HISTOIRE_SETTINGS.gestureMessageMs;
       } else if (event.state === 'lost' || event.state === 'expired') {
         doneBy.delete(event.player);
         successUntil = 0;
@@ -354,6 +375,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       keyTarget.removeEventListener('keyup', onUp);
       keyTarget.removeEventListener('blur', onBlur);
       layer.remove();
+      missed.remove();
     },
   };
 }

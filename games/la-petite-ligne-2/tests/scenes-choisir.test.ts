@@ -118,7 +118,7 @@ describe('brique « choisir »', () => {
       }).step();
       return sent;
     };
-    expect(press(0)).toEqual([{ type: 'scene_choose', option: 1 }]);
+    expect(press(0)).toEqual([{ type: 'scene_choose', option: 1, at: { scene: 'fils', beat: 0 } }]);
     expect(press(1)).toEqual([{ type: 'select_slot', slot: 1 }]);
   });
 });

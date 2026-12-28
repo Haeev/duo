@@ -1,42 +1,47 @@
 /**
- * Les consignes des scènes (`consignes.ts`) sont un lot à part, comme l'écran du service: il se
- * charge dès qu'une scène commence, avant son premier geste. La caméra, elle, suit la scène sans
- * l'attendre. Les événements reçus pendant le chargement attendent et sont rejoués.
+ * Les consignes des scènes (`consignes.ts`) sont dans un lot à part (`charge.ts`): il se charge dès
+ * qu'une scène commence, avant son premier geste. La caméra, elle, suit la scène sans l'attendre.
+ * Les événements reçus d'ici là attendent et sont rejoués.
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { suggestFocus } from '../../rendu/regard';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import { sceneView } from '../../simulation/scenes/lecture';
+import { screensLot, type ScreensLot } from './charge';
 import type { SceneOverlay, SceneOverlayOptions } from './consignes';
 import { sceneCardModel } from './modele';
 
-export function createSceneOverlay(options: SceneOverlayOptions): SceneOverlay {
+export function createSceneOverlay(
+  options: SceneOverlayOptions,
+  lot: ScreensLot = screensLot,
+): SceneOverlay {
   let overlay: SceneOverlay | null = null;
-  let loading = false;
-  let disposed = false;
-  const early: (readonly [event: GameEvent, me: PlayerIndex, now: number])[] = [];
-
-  async function load(): Promise<void> {
-    loading = true;
-    const { createSceneCards } = await import('./ecrans');
-    if (disposed) return;
-    overlay = createSceneCards(options, (world, me) => sceneCardModel(world, options.content, me));
-    for (const args of early.splice(0)) overlay.onEvent(...args);
-  }
+  const early: (readonly [event: GameEvent, me: PlayerIndex])[] = [];
 
   return {
     frame(world, me, now) {
       suggestFocus(sceneView(world, options.content, me)?.camera ?? null);
-      if (overlay !== null) overlay.frame(world, me, now);
-      else if (!loading && (world.common.story?.scene ?? null) !== null) void load();
+      if (overlay === null) {
+        if ((world.common.story?.scene ?? null) === null && early.length === 0) return;
+        lot.load();
+        overlay =
+          lot
+            .get()
+            ?.createSceneCards(options, (w, player) =>
+              sceneCardModel(w, options.content, player),
+            ) ?? null;
+      }
+      overlay?.frame(world, me, now);
+      if (overlay !== null)
+        for (const [event, who] of early.splice(0)) overlay.onEvent(event, who, now);
     },
     onEvent(event, me, now) {
       if (overlay !== null) overlay.onEvent(event, me, now);
-      else if (loading && event.type === 'scene_gesture') early.push([event, me, now]);
+      else if (event.type === 'scene_gesture' || (event.type === 'scene_ended' && event.missed))
+        early.push([event, me]);
     },
     active: () => overlay?.active() ?? false,
     dispose() {
-      disposed = true;
       suggestFocus(null);
       overlay?.dispose();
     },

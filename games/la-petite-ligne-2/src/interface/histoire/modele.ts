@@ -10,6 +10,7 @@ import { chapterEndView } from '../../simulation/quetes/lecture';
 import { doorChain } from '../../simulation/lieux/traversee';
 import { STORY } from '../../simulation/quetes/reglages';
 import { lookRevealed } from '../../simulation/regles/apparence';
+import { gestureSpot } from '../../simulation/scenes/attente';
 import { sceneView } from '../../simulation/scenes/lecture';
 import { moodOfEmote, type PortraitMood } from '../portrait';
 
@@ -143,7 +144,14 @@ function partsOf(
     .map((part) => {
       const gesture = part.gesture ?? null;
       const reach = part.done.find((c) => c.type === 'reach');
-      const at = gesture?.type === 'stand' ? gesture : reach;
+      const at =
+        gesture?.type === 'stand'
+          ? gesture
+          : (reach ??
+            // Un geste sans lieu se fait là où se joue la scène: qui s'en éloigne voit où revenir.
+            (gesture?.type === 'hold' || gesture?.type === 'press'
+              ? (gestureSpot({ world, content }, run, part.role, player) ?? undefined)
+              : undefined));
       return {
         gesture,
         reach:

@@ -85,6 +85,16 @@ describe('gestes à deux de l’histoire principale', () => {
       for (let i = 0; i < 120; i++) stepHeld(sim, [0, 1]);
       expect(sceneNow(sim)?.beat, 'postes échangés').toBe(beat);
     }
+    // Au même point, les gestes échangés: celui qui doit tenir appuie, l'autre tient. Rien.
+    const types = parts.parts.map((p) => p.gesture?.type);
+    if (spots[0] === spots[1] && types.includes('hold') && types.includes('press')) {
+      const holder = roleOf(run, parts.parts[types.indexOf('press')]?.role ?? 'a');
+      const presser: PlayerIndex = holder === 0 ? 1 : 0;
+      for (let i = 0; i < 150; i++)
+        stepHeld(sim, i > 100 && i < 110 ? [holder, presser] : [holder]);
+      for (let i = 0; i < 20; i++) stepHeld(sim, []);
+      expect(sceneNow(sim)?.beat, 'gestes échangés').toBe(beat);
+    }
     // Chacun à sa place, ensemble: la scène avance.
     expect(playThrough(sim, id)).toBe(true);
   });
@@ -124,7 +134,7 @@ describe('geste tenu par l’invité à travers le réseau', () => {
     const at = (): Sim => {
       const sim = begin('la-trappe', 'hd');
       playThrough(sim, 'la-trappe', { until: gestureBeat('la-trappe') });
-      both(sim, 'maison-lit-g');
+      both(sim, 'maison-trappe');
       return sim;
     };
     const jittery = at();
@@ -169,8 +179,48 @@ describe('touche d’action pendant un geste de scène', () => {
   it('fait le geste demandé, sans ouvrir la conversation d’en face', () => {
     const sim = begin('la-trappe', 'hd');
     playThrough(sim, 'la-trappe', { until: gestureBeat('la-trappe') });
-    both(sim, 'maison-lit-g');
+    both(sim, 'maison-trappe');
     for (const p of [0, 1] as const) expect(press(sim, p)).toEqual([]);
+  });
+
+  it('Espace gardé depuis la réplique commence le maintien; un appui demandé doit être neuf (AT02)', () => {
+    const cases = [
+      ['la-draisine', 'n2', 'hold'],
+      ['la-repetition-de-la-fanfare', 'gr5', 'press'],
+    ] as const;
+    for (const [id, at, type] of cases) {
+      const sim = begin(id, at);
+      const beat = (scenes[id]?.beats ?? []).findIndex(
+        (b) => b.do === 'await' && b.parts.some((p) => p.gesture?.type === type),
+      );
+      playThrough(sim, id, { until: beat });
+      const now = scenes[id]?.beats[beat];
+      const run = sceneNow(sim);
+      if (now?.do !== 'await' || run === null) throw new Error(id);
+      const me = roleOf(run, now.parts.find((p) => p.gesture?.type === type)?.role ?? 'a');
+      const state = { captured: true, pressed: false };
+      const controls = createControls({
+        input: {
+          isDown: (action: GameAction) => action === 'act',
+          wasPressed: (action: GameAction) => action === 'act' && state.pressed,
+          pointer: { right: false, movementX: 0, wheel: 0 },
+        } as never,
+        view: {
+          content,
+          world: () => sim.world,
+          localIndex: () => me,
+          send: () => undefined,
+        } as unknown as GameView,
+        captured: () => state.captured,
+        now: () => 0,
+      });
+      controls.step();
+      state.captured = false;
+      controls.step();
+      expect(controls.step().act, id).toBe(type === 'hold');
+      state.pressed = true;
+      expect(controls.step().act, `${id}, appui neuf`).toBe(true);
+    }
   });
 
   it('reste la touche de tous les jours loin du rendez-vous, et hors d’un geste', () => {

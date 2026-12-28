@@ -363,6 +363,45 @@
   margin: 0;
   font-style: italic;
 }
+.lpl-ui .scene-card__note[data-flash='a'] {
+  animation: scene-note-a 500ms ease-out;
+}
+.lpl-ui .scene-card__note[data-flash='b'] {
+  animation: scene-note-b 500ms ease-out;
+}
+@keyframes scene-note-a {
+  from {
+    transform: translateX(-0.5rem);
+    opacity: 0.2;
+  }
+}
+@keyframes scene-note-b {
+  from {
+    transform: translateX(-0.5rem);
+    opacity: 0.2;
+  }
+}
+/* Annonces brèves de l'histoire: scène abandonnée, écrans illisibles. Au centre haut, sans rien retenir. */
+.lpl-ui :is(.scene-missed, .scene-lost) {
+  position: absolute;
+  left: 50%;
+  top: 6rem;
+  z-index: 38;
+  width: min(34rem, 80%);
+  margin: 0;
+  padding: 0.75rem 1rem;
+  transform: translateX(-50%);
+  background: var(--paper-raised);
+  color: var(--ink);
+  border: 0.125rem solid var(--ink);
+  border-radius: 0.5rem;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+.lpl-ui .scene-missed[hidden] {
+  display: none;
+}
 .lpl-ui .scene-card__msg {
   margin: 0;
   padding: 0.125rem 0.625rem;

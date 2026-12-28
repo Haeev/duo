@@ -235,7 +235,8 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
       startPage();
     } else if (!readByMe(line)) {
       sent = true;
-      send({ type: 'scene_next' });
+      const at = model === null ? {} : { at: { scene: model.scene, beat: model.beat } };
+      send({ type: 'scene_next', ...at });
     }
     if (model !== null) drawReads(line, model.otherName);
   }

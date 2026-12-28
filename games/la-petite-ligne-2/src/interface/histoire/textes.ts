@@ -43,9 +43,17 @@ export const HISTOIRE_TEXTS = {
       lost: 'Pas en même temps : on reprend',
       expiredMe: 'Trop tôt : attends {nom}',
       expiredOther: '{nom} a appuyé trop tôt',
+      wrongMe: 'Pas celle-là. Parlez-en à deux.',
+      wrongOther: '{nom} vient d’essayer : regarde ce que ça fait',
     },
     gauge: 'Avancement de {nom}',
     pin: 'Point à atteindre',
+  },
+  /** Une scène à heure s'est abandonnée: l'heure est passée et plus personne n'y était. */
+  missed: {
+    hour: '« {titre} » : l’heure est passée et vous n’étiez plus là. Reviens avec ta moitié à {heure}, tout recommencera.',
+    feast:
+      '« {titre} » : l’heure est passée et vous n’étiez plus là. Ça recommencera à la prochaine fête ({fete}), à {heure}.',
   },
   /** Répliques des scènes (bandeau bas, même habillage que le dialogue). */
   line: {
