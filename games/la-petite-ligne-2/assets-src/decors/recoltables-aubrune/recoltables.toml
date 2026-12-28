@@ -248,8 +248,8 @@ soupe = ["#C98A43"]
 feu_rouge = ["#D2452F"]
 verre_lampe = ["#EFE2B4"]
 feu_vert = ["#6FAE6A"]
-# Trains: livrées de la petite ligne (autorail bleu canard et crème, voitures de teck, fourgon brun).
-livree_autorail = ["#3F6F7A"]
+# Trains: livrées de la petite ligne (autorail crème, voitures de teck, fourgon brun).
+livree_autorail = ["#E6D6B2"]
 livree_creme = ["#E9DDBE"]
 livree_teck = ["#8E5B3A", "#A36C47"]
 livree_fourgon = ["#6E4A36"]
