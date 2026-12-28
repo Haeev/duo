@@ -129,6 +129,7 @@ export function createNotebook(
   const tabs = createCarnetTabs({
     ...extras,
     content,
+    send,
     keyLabel,
     invalidate: () => {
       redraw();

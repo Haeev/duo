@@ -7,6 +7,7 @@ import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { startTalk, talkView } from '../src/simulation/dialogues/conversation';
 import { idleInput, type StepInput } from '../src/simulation/noyau/entrees';
+import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { remember } from '../src/simulation/regles/memoire';
 import { equipBag } from '../src/simulation/sac/actions';
@@ -84,6 +85,8 @@ export function talk(
   villager: string,
   option?: string,
   closeAt?: string,
+  /** Reçoit les événements nés pendant la conversation. */
+  events: GameEvent[] = [],
 ): string[] {
   visit(sim, player, villager);
   expect(startTalk(contextOf(sim), player, villager), `parler à ${villager}`).toBe(true);
@@ -96,11 +99,12 @@ export function talk(
     const options = talkView(sim.content, sim.world, player)?.options ?? [];
     if (options.length > 0) {
       const pick = options.find((o) => o.id === option) ?? options[0];
-      act(sim, player, { type: 'talk_choose', option: pick?.id ?? '' });
-    } else act(sim, player, { type: 'talk_next' });
+      events.push(...act(sim, player, { type: 'talk_choose', option: pick?.id ?? '' }));
+    } else events.push(...act(sim, player, { type: 'talk_next' }));
   }
-  if (sim.world.players[player].talk !== null) act(sim, player, { type: 'talk_close' });
-  wait(sim, 0.4);
+  if (sim.world.players[player].talk !== null)
+    events.push(...act(sim, player, { type: 'talk_close' }));
+  events.push(...wait(sim, 0.4));
   return seen;
 }
 
