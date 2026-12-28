@@ -9492,6 +9492,14 @@
       "pourquoi": "Firmin attend le train au milieu du quai"
     },
     {
+      "id": "anatole-quai",
+      "x": 209,
+      "y": 99.8,
+      "role": "poste",
+      "qui": "Le Contrôleur",
+      "pourquoi": "au bord du quai, face à la voie, devant la porte est de l'autorail (à 5 m du milieu de la rame): le contrôleur tient sa porte, à plus de 5 m de Firmin et hors du banc et de la caisse"
+    },
+    {
       "id": "firmin-barriere",
       "x": 184.5,
       "y": 100.5,

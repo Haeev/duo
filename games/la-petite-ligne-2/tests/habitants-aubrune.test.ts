@@ -580,7 +580,7 @@ describe("vie quotidienne des habitants d'Aubrune", () => {
       expect(fact('aubrune.autorail.en-gare')).toBe(true);
       expect(present('anatole')).toBe(true);
       sim.world.minutes = 347;
-      wait(sim, 2);
+      wait(sim, 8); // Le Contrôleur revient de sa porte (5 m) au point d'embarquement avant de partir.
       expect(fact('aubrune.autorail.en-gare')).toBe(false);
     }
   });
