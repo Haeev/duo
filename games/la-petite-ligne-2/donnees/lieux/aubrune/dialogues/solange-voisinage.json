@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "solange-voisinage",
+  "villager": "solange",
+  "priority": 45,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.solange",
+      "equals": "ouvert"
+    },
+    {
+      "type": "any",
+      "conditions": [
+        {
+          "type": "not",
+          "condition": {
+            "type": "remembered",
+            "key": "aubrune.voisins.solange-dit",
+            "of": "actor"
+          }
+        },
+        {
+          "type": "item_in_bag",
+          "item": "bois-flotte",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "once": null,
+  "start": "tri",
+  "nodes": {
+    "tri": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "item_in_bag",
+              "item": "bois-flotte",
+              "count": 2
+            }
+          ],
+          "next": "a1"
+        }
+      ],
+      "otherwise": "n1"
+    },
+    "n1": {
+      "kind": "line",
+      "speaker": "solange",
+      "text": "Il me faut une forêt pour la vitrine. Deux bois flottés, et je te fais un acte entier.",
+      "emote": null,
+      "next": "dit"
+    },
+    "a1": {
+      "kind": "line",
+      "speaker": "solange",
+      "text": "Magnifique ! Celui-ci fera le chêne. L'autre jouera le vent. Tu as le sens du décor.",
+      "emote": "joy",
+      "next": null
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.solange-dit",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
+        }
+      ],
+      "next": null
+    }
+  }
+}

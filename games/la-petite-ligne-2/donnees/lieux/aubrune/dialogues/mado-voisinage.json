@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "mado-voisinage",
+  "villager": "mado",
+  "priority": 45,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.mado",
+      "equals": "ouvert"
+    },
+    {
+      "type": "any",
+      "conditions": [
+        {
+          "type": "not",
+          "condition": {
+            "type": "remembered",
+            "key": "aubrune.voisins.mado-dit",
+            "of": "actor"
+          }
+        },
+        {
+          "type": "item_in_bag",
+          "item": "pierre",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "once": null,
+  "start": "tri",
+  "nodes": {
+    "tri": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "item_in_bag",
+              "item": "pierre",
+              "count": 3
+            }
+          ],
+          "next": "a1"
+        }
+      ],
+      "otherwise": "n1"
+    },
+    "n1": {
+      "kind": "line",
+      "speaker": "mado",
+      "text": "Ha ! Les gardes ! Mon enclume boite. Trois pierres plates de la grève, et elle marche droit.",
+      "emote": null,
+      "next": "dit"
+    },
+    "a1": {
+      "kind": "line",
+      "speaker": "mado",
+      "text": "Une, deux, trois, tiens-la... Ha ! Droite comme Firmin. En moins raide.",
+      "emote": "joy",
+      "next": null
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.mado-dit",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
+        }
+      ],
+      "next": null
+    }
+  }
+}

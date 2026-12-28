@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "ambroise-voisinage",
+  "villager": "ambroise",
+  "priority": 45,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.voisins.ambroise",
+      "equals": "ouvert"
+    },
+    {
+      "type": "any",
+      "conditions": [
+        {
+          "type": "not",
+          "condition": {
+            "type": "remembered",
+            "key": "aubrune.voisins.ambroise-dit",
+            "of": "actor"
+          }
+        },
+        {
+          "type": "item_in_bag",
+          "item": "galet-veine",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "once": null,
+  "start": "tri",
+  "nodes": {
+    "tri": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "item_in_bag",
+              "item": "galet-veine",
+              "count": 1
+            }
+          ],
+          "next": "a1"
+        }
+      ],
+      "otherwise": "n1"
+    },
+    "n1": {
+      "kind": "line",
+      "speaker": "ambroise",
+      "text": "Hm. Une horloge sans contrepoids est une armoire. Un galet veiné. Un seul. Le bon.",
+      "emote": null,
+      "next": "dit"
+    },
+    "a1": {
+      "kind": "line",
+      "speaker": "ambroise",
+      "text": "Quarante-deux grammes. C'est le bon. Tu ne l'as pas pesé ? Je préfère ne pas le savoir.",
+      "emote": null,
+      "next": null
+    },
+    "dit": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.voisins.ambroise-dit",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
+        }
+      ],
+      "next": null
+    }
+  }
+}

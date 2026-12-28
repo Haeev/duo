@@ -1,0 +1,452 @@
+{
+  "schema": 1,
+  "id": "faire-connaissance",
+  "kind": "side",
+  "title": "Faire connaissance",
+  "giver": "jeanne",
+  "requires": [
+    {
+      "type": "quest_step",
+      "quest": "le-train-de-5h12",
+      "step": "pompe"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.acte1.fini"
+      }
+    }
+  ],
+  "chapters": [
+    {
+      "id": "la-place",
+      "title": "La place",
+      "steps": [
+        {
+          "id": "jeanne",
+          "objective": "Jeanne parie que vous ne connaîtrez personne avant dimanche. Apporte-lui deux coquilles de la grève, sous le ponton.",
+          "target": {
+            "villager": "jeanne"
+          },
+          "after": [],
+          "done": [
+            {
+              "type": "deliver",
+              "item": "coquille-de-riviere",
+              "count": 2,
+              "villager": "jeanne"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.jeanne",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.jeanne",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "jeanne",
+              "points": 10,
+              "to": "duo"
+            }
+          ]
+        },
+        {
+          "id": "achille",
+          "objective": "Le four d'Achille a faim avant lui: porte-lui deux bûches au fournil. Le tas de bois de la maison en a.",
+          "target": {
+            "villager": "achille"
+          },
+          "after": [],
+          "done": [
+            {
+              "type": "deliver",
+              "item": "buche",
+              "count": 2,
+              "villager": "achille"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.achille",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.achille",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "achille",
+              "points": 10,
+              "to": "duo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "la-grand-route",
+      "title": "La Grand-Route",
+      "steps": [
+        {
+          "id": "lendemain",
+          "objective": "Le reste du bourg attendra demain: il ouvre ses volets une fois votre nuit à la pension passée.",
+          "target": {
+            "point": "pension-lit-a"
+          },
+          "done": [
+            {
+              "type": "quest_step",
+              "quest": "le-train-de-5h12",
+              "step": "nuit-pension"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.lendemain",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.lendemain",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "mado",
+          "objective": "Mado, à la forge, cale son enclume avec ce qu'elle trouve: porte-lui trois pierres de la grève.",
+          "target": {
+            "villager": "mado"
+          },
+          "after": ["lendemain"],
+          "done": [
+            {
+              "type": "deliver",
+              "item": "pierre",
+              "count": 3,
+              "villager": "mado"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.mado",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.mado",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "mado",
+              "points": 10,
+              "to": "duo"
+            }
+          ]
+        },
+        {
+          "id": "solange",
+          "objective": "Solange veut du bois flotté pour son décor: deux morceaux, à la grève ou en aval, à porter à la mercerie.",
+          "target": {
+            "villager": "solange"
+          },
+          "after": ["lendemain"],
+          "done": [
+            {
+              "type": "deliver",
+              "item": "bois-flotte",
+              "count": 2,
+              "villager": "solange"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.solange",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.solange",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "solange",
+              "points": 10,
+              "to": "duo"
+            }
+          ]
+        },
+        {
+          "id": "ambroise",
+          "objective": "À Ambroise, au bout de la Grand-Route, il manque un contrepoids: trouve-lui un galet veiné sur la grève.",
+          "target": {
+            "villager": "ambroise"
+          },
+          "after": ["lendemain"],
+          "done": [
+            {
+              "type": "deliver",
+              "item": "galet-veine",
+              "count": 1,
+              "villager": "ambroise"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.ambroise",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.ambroise",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "ambroise",
+              "points": 10,
+              "to": "duo"
+            }
+          ]
+        },
+        {
+          "id": "marthe",
+          "objective": "Marthe a cassé un bol au lavoir et ne le dira pas: rapporte-lui un tesson de faïence, sur le parvis.",
+          "target": {
+            "villager": "marthe"
+          },
+          "after": ["lendemain"],
+          "done": [
+            {
+              "type": "deliver",
+              "item": "tesson-de-faience",
+              "count": 1,
+              "villager": "marthe"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.marthe",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.marthe",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "marthe",
+              "points": 10,
+              "to": "duo"
+            }
+          ]
+        },
+        {
+          "id": "honorine",
+          "objective": "Honorine tricote devant sa porte, Grand-Route. Elle a une question pour toi, et déjà la réponse.",
+          "target": {
+            "villager": "honorine"
+          },
+          "after": ["lendemain"],
+          "done": [
+            {
+              "type": "talked",
+              "dialogue": "honorine-voisine",
+              "node": "fin"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.honorine",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.honorine",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "banc",
+          "objective": "Assieds-toi au banc de la berge et écoute la rivière, pour Honorine.",
+          "target": {
+            "point": "siege-banc-berge"
+          },
+          "after": ["honorine"],
+          "done": [
+            {
+              "type": "reach",
+              "point": "siege-banc-berge",
+              "radius": 3,
+              "who": "one"
+            },
+            {
+              "type": "posture",
+              "posture": "sit",
+              "who": "one"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.banc",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.banc",
+              "value": "fait",
+              "by": "duo"
+            }
+          ]
+        },
+        {
+          "id": "honorine-retour",
+          "objective": "Raconte à Honorine ce que dit la rivière.",
+          "target": {
+            "villager": "honorine"
+          },
+          "after": ["banc"],
+          "done": [
+            {
+              "type": "talked",
+              "dialogue": "honorine-riviere",
+              "node": "fin"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.honorine-retour",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.honorine-retour",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "honorine",
+              "points": 10,
+              "to": "duo"
+            }
+          ]
+        },
+        {
+          "id": "pari",
+          "objective": "Tout le monde sait ton nom, maintenant. Va réclamer ton pari à Jeanne.",
+          "target": {
+            "villager": "jeanne"
+          },
+          "after": ["mado", "solange", "ambroise", "marthe", "honorine-retour"],
+          "done": [
+            {
+              "type": "talked",
+              "dialogue": "jeanne-pari-perdu",
+              "node": "fin"
+            }
+          ],
+          "together": false,
+          "onStart": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.pari",
+              "value": "ouvert",
+              "by": "duo"
+            }
+          ],
+          "onDone": [
+            {
+              "type": "remember",
+              "key": "aubrune.voisins.pari",
+              "value": "fait",
+              "by": "duo"
+            },
+            {
+              "type": "change_bond",
+              "villager": "jeanne",
+              "points": 10,
+              "to": "duo"
+            },
+            {
+              "type": "give_item",
+              "item": "savon-parfume",
+              "count": 1,
+              "to": "duo"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
