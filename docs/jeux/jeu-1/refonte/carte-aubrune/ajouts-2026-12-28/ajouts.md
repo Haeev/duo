@@ -22,6 +22,8 @@ Proposition au client. **La voie de garage et le cimetière sont posés dans le 
 
 Mesuré sur la carte du jeu, meubles solides fermés au pas. Le plus grand vide de la voie est au sud des rails, vers (83 ; 101): le talus de la ligne, sans raison d'y aller.
 
+**Pas posé: le point de fouille du ballast** (61,5 ; 89,5). Un septième point ajoute 1 € par jour au revenu calculé par `simulations/economie_aubrune.py`: la troisième pièce de la maison tombe au jour 20, le cahier validé dit 21 (test CA-13). À décider avec l'économie.
+
 Écarts avec le plan: positions ajustées de moins de 1,5 m; le mur fait 1 m de haut (le `muret` livré) et non 80 cm; quatre pièces d'angle ajoutées, car deux pans droits laissaient 25 cm de jour à chaque coin; le mur de l'est et celui de l'ouest font 5 + 5 + 3 m. Les planches montrent le plan, le jeu fait foi: `../../captures/2026-12-28-aubrune-lot-k/`.
 
 | Vue (1536x864, sans habitants) | Appels avant | après | Triangles avant | après |

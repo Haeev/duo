@@ -4007,15 +4007,6 @@
       "pourquoi": "les ronces reprennent la plaine du garage par la lisière nord: mûres de l'été et de l'automne, comme dans la tranchée"
     },
     {
-      "id": "garage-fouille",
-      "type": "point-de-fouille",
-      "x": 61.5,
-      "y": 89.5,
-      "rotation": 0,
-      "pourquoi": "l'ancien ballast de la plaine, entre l'aiguille et le wagon: ce que les cheminots ont perdu",
-      "resource": "fouille-ballast"
-    },
-    {
       "id": "dalle-des-lacombe",
       "type": "dalle-des-lacombe",
       "x": 285.5,

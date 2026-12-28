@@ -8235,17 +8235,6 @@
       "acte": 2
     },
     {
-      "id": "garage-fouille",
-      "type": "point-de-fouille",
-      "modele": "dig-spot",
-      "x": 61.5,
-      "y": 89.5,
-      "rotation": 0,
-      "pourquoi": "l'ancien ballast de la plaine, entre l'aiguille et le wagon: ce que les cheminots ont perdu",
-      "regarde": null,
-      "acte": 2
-    },
-    {
       "id": "dalle-des-lacombe",
       "type": "dalle-des-lacombe",
       "modele": "grave-lacombe",

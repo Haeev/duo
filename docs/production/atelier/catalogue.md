@@ -304,7 +304,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `nenuphars-larges` | Tache de nénuphars | nature | 1,85 x 1,85 x 0,08 | 2 x 2 | - | 2 | 0 |
 | `nenuphars-petits` | Nénuphars épars | nature | 0,88 x 0,82 x 0,03 | 1 x 1 | - | 2 | 0 |
 | `plumes-de-heron` | Plumes au bord de l'eau | nature | 0,88 x 0,82 x 0,35 | 1 x 1 | harvest | 3 | 0 |
-| `point-de-fouille` | Sol qui scintille | nature | 0,72 x 0,78 x 0,21 | 1 x 1 | harvest | 7 | 0 |
+| `point-de-fouille` | Sol qui scintille | nature | 0,72 x 0,78 x 0,21 | 1 x 1 | harvest | 6 | 0 |
 | `pommier` | Pommier | nature | 4,26 x 4,3 x 3,17 | 1 x 1 | gather | 0 | 0 |
 | `pommier-d-automne` | Pommier | nature | 4,26 x 4,3 x 3,17 | 1 x 1 | harvest | 1 | 0 |
 | `rocher` | Rocher | nature | 0,93 x 0,7 x 0,48 | 1 x 1 | - | 6 | 0 |

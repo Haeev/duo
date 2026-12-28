@@ -54,7 +54,7 @@
    },
    "construit": {
     "praticable": 1349,
-    "vide_total": 196,
+    "vide_total": 221,
     "plus_grand_vide": 73,
     "ou": [
      83,
@@ -72,9 +72,9 @@
       99
      ],
      [
-      20,
-      63,
-      102
+      25,
+      60,
+      86
      ]
     ]
    }
