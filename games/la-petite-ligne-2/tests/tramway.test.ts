@@ -163,7 +163,8 @@ describe('les rames visibles', () => {
       const d = quarter ? prop.size.w : prop.size.h;
       return [{ id: o.id, x0: o.x - w / 2, x1: o.x + w / 2, y0: o.y - d / 2, y1: o.y + d / 2 }];
     });
-    const portals = new Set(['rampe-tram', 'depot-trams']);
+    // La halle du dépôt continue vers l'est sous un second bâtiment: la rame y dort en entier.
+    const portals = new Set(['rampe-tram', 'depot-trams', 'suite-depot-trams-e']);
     for (const [id, b] of Object.entries(place.map.buildings ?? {}))
       if (!portals.has(id))
         solids.push({

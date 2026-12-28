@@ -18,7 +18,8 @@ Coordonnées d'avant le décalage de la Gare: ajouter 280 à chaque y.
 - Bord du quai de l'arrêt: le passer de x 208 à x 207,4 (axe de la voie: x 206). Les 85 cm d'écart sont comblés aujourd'hui par le marchepied des rames, à 13 cm près.
 - Passage piéton de l'arrêt (y 86): la rame à quai le barre 8 minutes sur 12. Le mettre au sud du quai (y 94 ou plus) et relier `bd-arret` à `bd-o-arret` dans le graphe des piétons.
 - `rampe-tram`: un bâtiment fermé à toit plat. Il faut une vraie rampe; les portails posés par le rendu en masquent la tête. Pour la Rapide, seule la porte avant dépasse.
-- Bout sud de la voie (206, 168): la ville s'arrête sur du noir et la rame y disparaît à la vue de qui s'y tient. Fermer la vue (porche, palissade, pont).
+- Grille du tram (x 204 à 208, y 448): le plan dit qu'elle s'ouvre devant la rame, le rendu en fait une grille fixe avec son muret de pierre. La rame de la Ceinture passe au travers à chaque départ. Il faut un portail à deux vantaux, sans muret sur les rails. `tests/tramway.test.ts` ne voit pas les lisières: il n'en dit rien.
+- `ville-suite-bd-caisse` (206,5; 470,5): posée sur la voie `tram-ceinture-sud`. La déplacer, puis allonger `exit` dans `gare.json`: la rame disparaît aujourd'hui quelques mètres derrière la grille, à la vue de qui s'y tient.
 - Poteaux ou consoles du fil: absents du plan, dessinés par le rendu sur les façades.
 - `ville-depot-lanterne-1`: devant le vantail de la halle 1 du dépôt, à déplacer.
 
