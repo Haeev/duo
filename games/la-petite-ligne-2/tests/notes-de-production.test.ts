@@ -11,7 +11,9 @@ import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NOTES, stripNotes } from '../outils/notes-de-production';
 import { BuildingManifestSchema } from '../src/donnees/schemas/batiment';
+import { loadContent } from '../src/donnees/charger';
 import { DecorManifestSchema } from '../src/rendu/lieu/decors-manifeste';
+import { hautefonteFiles } from './aides-hautefonte';
 
 const PKG = path.join(import.meta.dirname, '..');
 const DECORS = path.join(PKG, 'assets', 'commun', 'decors', 'decors.json');
@@ -45,6 +47,37 @@ describe('notes de production', () => {
         JSON.stringify(JSON.parse(text)).length,
       );
       expect(v.parse(schema, light), file).toEqual(v.parse(schema, JSON.parse(text)));
+    }
+  });
+
+  it('sans les « pourquoi » des cartes, le jeu lit exactement les mêmes lieux', async () => {
+    // Hautefonte assemblée en mémoire, tous les autres lieux du paquet.
+    const files = await hautefonteFiles();
+    const light = Object.fromEntries(
+      Object.entries(files).map(([file, data]) => [
+        file,
+        stripNotes(`/donnees/${file}`, JSON.stringify(data)) ?? data,
+      ]),
+    );
+    const maps = Object.keys(files).filter((f) => /^lieux\/[^/]+\/(carte|interieurs\/)/.test(f));
+    expect(maps.some((f) => f.includes('/hautefonte/interieurs/'))).toBe(true);
+    for (const file of maps) expect(JSON.stringify(light[file]), file).not.toContain('"pourquoi":');
+    const whole = loadContent(files);
+    const played = loadContent(light);
+    const bare = (map: unknown): unknown =>
+      JSON.parse(
+        JSON.stringify(map, (key, value: unknown) => (key === 'pourquoi' ? undefined : value)),
+      );
+    for (const [id, place] of Object.entries(whole.places)) {
+      const { map, interiors, ...rest } = place;
+      const other = played.places[id];
+      expect(bare(other?.map), id).toEqual(bare(map));
+      expect(bare(other?.interiors), id).toEqual(bare(interiors));
+      expect({ ...other, map: undefined, interiors: undefined }, id).toEqual({
+        ...rest,
+        map: undefined,
+        interiors: undefined,
+      });
     }
   });
 
@@ -98,6 +131,15 @@ describe('vraie fabrication', () => {
     ).models['advertising-column']?.pourquoi;
     expect(note?.length).toBeGreaterThan(20);
     expect(code).not.toContain(note);
+    const aubrune = readFileSync(
+      path.join(PKG, 'donnees', 'lieux', 'aubrune', 'carte.json'),
+      'utf8',
+    );
+    const reason = (JSON.parse(aubrune) as { objects: { pourquoi?: string }[] }).objects
+      .map((object) => object.pourquoi ?? '')
+      .find((text) => /^[a-z ]{20,}/.test(text));
+    expect(reason).toBeDefined();
+    expect(code).not.toContain(reason);
     expect(NOTES.flatMap((entry) => entry.fields)).not.toContain('triangles');
   });
 
