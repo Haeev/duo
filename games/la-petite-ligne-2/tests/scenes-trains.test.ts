@@ -125,6 +125,28 @@ describe('trains de l’histoire', () => {
     },
   );
 
+  it.each([590, 597, 600])(
+    'un samedi, la scène finie à %d ne fait pas repartir le train qui arrive (AR03)',
+    (minute) => {
+      const sim = quietAubrune(content, 540, SATURDAY, [], ['acte3.train2']);
+      open(sim, 'aubrune.acte3.train-des-cinq');
+      both(sim, 'quai');
+      wait(sim, 0.5);
+      const beats = content.places[AUBRUNE]?.scenes['le-train-des-cinq']?.beats ?? [];
+      playThrough(sim, 'le-train-des-cinq', { until: beats.length - 1 });
+      sim.world.minutes = minute;
+      playThrough(sim, 'le-train-des-cinq');
+      const states = new Set<string>();
+      for (let i = 0; i < 40 * 30; i++) {
+        stepHeld(sim, []);
+        states.add(onTrack(sim));
+      }
+      expect(sim.world.minutes).toBeGreaterThan(604);
+      expect([...states]).toEqual(['train-du-samedi:stopped']);
+      expect(sim.world.common.story?.train).toBeUndefined();
+    },
+  );
+
   it('la fanfare joue face à la locomotive, puis le train repart (C04)', () => {
     const sim = quietAubrune(content, 900, WEDNESDAY);
     open(sim, 'aubrune.fanfare.concert');

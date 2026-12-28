@@ -73,6 +73,14 @@ function forget(sim: SimContext): void {
   sim.touch('common');
 }
 
+/** Le calendrier amène-t-il cette rame dans moins de temps qu'il n'en faut pour repartir et revenir ? */
+function dueSoon(sim: SimContext, { event, train }: Rame): boolean {
+  const { place, day } = sim.world.common;
+  if (!trainEvents(sim, place, day).includes(event)) return false;
+  const wait = (event.hours.from - sim.world.minutes + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+  return wait > 0 && wait <= train.departure.minutes + train.arrival.minutes;
+}
+
 /** La rame appelée repart; celle que le calendrier tient à quai y reste. */
 export function releaseTrain(sim: SimContext): void {
   const called = calledTrain(sim, sim.world.common.place);
@@ -82,6 +90,8 @@ export function releaseTrain(sim: SimContext): void {
     forget(sim);
     return;
   }
+  // La même rame est attendue avant d'avoir fini de repartir: elle reste à quai jusque-là.
+  if (dueSoon(sim, rame)) return;
   called.to = Math.max(hundredth(gameMinutes(sim)), called.from);
   sim.touch('common');
 }

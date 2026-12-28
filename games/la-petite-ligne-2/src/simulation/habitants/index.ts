@@ -304,6 +304,9 @@ function head(
   state.pose = 'walk';
 }
 
+/** Largeur du quai (m): en deçà, rien ne sépare un habitant du marchepied de son train. */
+const BOARDING_REACH = 6;
+
 /** Présence: absent jusqu'à son arrivée par le train, reparti quand l'histoire le veut. */
 function updatePresence(
   sim: SimContext,
@@ -354,9 +357,12 @@ function updatePresence(
   }
   if (gone && state.presence !== 'leaving') {
     // Son train est à quai: il y remonte; sinon il s'en va par le quai.
-    const platform =
-      footboardNear(sim, content, body.x, body.y) ??
-      content.map.points[content.def.station.platform];
+    const footboard = footboardNear(sim, content, body.x, body.y);
+    const platform = footboard ?? content.map.points[content.def.station.platform];
+    // Déjà sur le quai: droit au marchepied, sans repasser par le chemin du graphe.
+    const straight =
+      footboard !== null &&
+      Math.hypot(footboard.x - body.x, footboard.y - body.y) <= BOARDING_REACH;
     state.presence = 'leaving';
     state.entry = -1;
     leaveSeat(sim, state);
@@ -367,18 +373,20 @@ function updatePresence(
     rt.route =
       platform === undefined
         ? null
-        : findRoute(
-            sim.content,
-            content,
-            place,
-            body.x,
-            body.y,
-            platform.x,
-            platform.y,
-            closedLockSet(sim),
-            NO_DOORS,
-            trainAvoid(sim, content),
-          );
+        : straight
+          ? { points: [{ x: platform.x, y: platform.y }], doors: [] }
+          : findRoute(
+              sim.content,
+              content,
+              place,
+              body.x,
+              body.y,
+              platform.x,
+              platform.y,
+              closedLockSet(sim),
+              NO_DOORS,
+              trainAvoid(sim, content),
+            );
     rt.next = 0;
     rt.trainWait = 0;
     sim.touch('place');
