@@ -78,6 +78,12 @@
       ],
       "together": 0.5,
     },
+    // Un train entre en gare pour la scène: la rame d'un événement du lieu qui a un `train`.
+    //   { "do": "train", "move": "arrive", "event": "train-du-samedi" }   elle approche, la scène continue
+    //   { "do": "train", "move": "wait" }                                 attend qu'elle soit arrêtée
+    //   { "do": "train", "move": "leave" }                                elle repart
+    // Sans "leave", elle part à la fin de la scène; "while": "<fait>" (avec "arrive") la garde à
+    // quai tant que ce fait est vrai.
     { "do": "fade", "to": "black", "seconds": 1 },
     // Effets: ceux des étapes de quête. Départ en train à la fin de la scène:
     //   { "type": "travel_to", "place": "<lieu>" }
