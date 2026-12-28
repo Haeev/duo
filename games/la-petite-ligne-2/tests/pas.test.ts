@@ -165,7 +165,7 @@ describe('sauvegarde', () => {
     ).toMatchObject({ ok: false, reason: expect.stringMatching(/^minutes/) as unknown });
     expect(
       restoreWorld(content, { dataSchema: DATA_SCHEMA, data }, [
-        { id: 'autre', name: 'Zoé' },
+        { id: 'autre', name: 'Noa' },
         { id: 'encore', name: 'Léo' },
       ]),
     ).toMatchObject({ ok: false, reason: 'sauvegarde d’un autre duo' });

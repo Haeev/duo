@@ -12,9 +12,9 @@ async function press(target: Locator): Promise<void> {
   });
 }
 
-const HOST = 'Loïc';
+const HOST = 'Alix';
 /** Pseudo accentué, avec trait d'union, à la limite des 16 caractères. */
-const GUEST = 'Zoé-Hélène Ærøy';
+const GUEST = 'Noé-Hélène Ærøy';
 
 test('séquence à deux: création, arrivée, déplacement, potager, pause et reprise', async ({ browser }, testInfo) => {
   const duo = await startDuo(browser, { hostName: HOST, guestName: GUEST });
