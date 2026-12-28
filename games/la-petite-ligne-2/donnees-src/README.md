@@ -53,12 +53,12 @@ Le « pourquoi » est obligatoire (`pourquoi`, `raison` ou `note` selon l'élém
 
 ### Recette: la largeur d'une rue, l'habillage d'une lisière
 
-1. Largeur: dans `dehors/chemins.json`, l'arête reçoit `"largeur": 20` (chaussée en m, 1 à 40; boulevard 20, rue 12 à 14, ruelle 4 à 6) et, au choix, `"trottoir": 3` (m de chaque côté, nature `trottoir`). Sans `largeur`, la classe décide (route 5, rue 4, chemin 3). Avec `"peint": false`, l'arête se marche sans rien peindre: le sol des parcelles reste entier (une porte de l'autre côté du trottoir, une rue dessinée au cordeau par ses parcelles).
+1. Largeur: dans `dehors/chemins.json`, l'arête reçoit `"largeur": 20` (chaussée en m, 1 à 40; boulevard 20, rue 12 à 14, ruelle 4 à 6) et, au choix, `"trottoir": 3` (m de chaque côté, nature `trottoir`). Sans `largeur`, la classe décide (route 5, rue 4, chemin 3). Avec `"peint": false`, l'arête se marche sans rien peindre: le sol des parcelles reste entier (une porte de l'autre côté du trottoir, une rue dessinée au cordeau par ses parcelles); `largeur` et `trottoir` sont alors refusés, la rue s'élargit dans ses parcelles.
 2. Habillage: dans `dehors/zones.json`, `bordures.rendus` liste les habillages que la carte dessine en volumes parmi `grille`, `mur`, `cloture`; ils doivent aussi être dans `habillages`, déclarés dans `regle` ou `exceptions`.
 3. Sans `rendus` (Aubrune), toute lisière reste une haie. Les formes sont des modules livrés relevés (`RUN_SORTS`, `src/rendu/lieu/reglages-files.ts`), en attendant des modèles à eux.
 4. `pnpm lieu <lieu>`, puis regarde: `pnpm atelier planche <lieu>`.
 
-Rien ne se pose sur une voie: `pnpm lieu` refuse un meuble ou un arbre du dehors sur l'emprise d'un rail de train ou de tram. Les largeurs et ce qui fait partie de la voie (butoir, portail), avec sa raison, sont dans `donnees-src/pose/voies.json`.
+Rien ne se pose sur une voie: `pnpm lieu` refuse un meuble ou un arbre du dehors sur l'emprise d'un rail de train ou de tram, et un trottoir qu'une rame survolerait. Les largeurs et ce qui fait partie de la voie (butoir, portail), avec sa raison, sont dans `donnees-src/pose/voies.json`.
 
 ### Les fichiers
 

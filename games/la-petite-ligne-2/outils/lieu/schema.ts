@@ -172,19 +172,25 @@ export const CheminsSchema = v.strictObject({
     v.strictObject({ x: Num, y: Num, zone: Id, impasse: v.exactOptional(Pourquoi) }),
   ),
   aretes: v.array(
-    v.strictObject({
-      a: Id,
-      b: Id,
-      classe: Texte,
-      nom: v.nullable(Texte),
-      verrou: v.nullable(Id),
-      /** Largeur de la chaussée (m, 1 à 40); absente: celle de la classe (`PATH_WIDTH`). */
-      largeur: v.exactOptional(v.pipe(Num, v.minValue(1), v.maxValue(40))),
-      /** Trottoir de chaque côté de la chaussée (m, 0,5 à 6); absent: pas de trottoir. */
-      trottoir: v.exactOptional(v.pipe(Num, v.minValue(0.5), v.maxValue(6))),
-      /** `false`: l'arête se marche mais ne peint aucun sol; ce que les parcelles ont posé dessous reste (un trottoir devant une porte). */
-      peint: v.exactOptional(v.literal(false)),
-    }),
+    v.pipe(
+      v.strictObject({
+        a: Id,
+        b: Id,
+        classe: Texte,
+        nom: v.nullable(Texte),
+        verrou: v.nullable(Id),
+        /** Largeur de la chaussée (m, 1 à 40); absente: celle de la classe (`PATH_WIDTH`). */
+        largeur: v.exactOptional(v.pipe(Num, v.minValue(1), v.maxValue(40))),
+        /** Trottoir de chaque côté de la chaussée (m, 0,5 à 6); absent: pas de trottoir. */
+        trottoir: v.exactOptional(v.pipe(Num, v.minValue(0.5), v.maxValue(6))),
+        /** `false`: l'arête se marche mais ne peint aucun sol; ce que les parcelles ont posé dessous reste (un trottoir devant une porte). */
+        peint: v.exactOptional(v.boolean()),
+      }),
+      v.check(
+        (e) => e.peint !== false || (e.largeur === undefined && e.trottoir === undefined),
+        'une arête non peinte ("peint": false) n’a ni largeur ni trottoir: ce sont les parcelles de sols.json qui dessinent la rue',
+      ),
+    ),
   ),
   /**
    * Liaisons entre deux arrêts qu'aucun chemin à pied ne relie (le tram d'un quartier à l'autre).

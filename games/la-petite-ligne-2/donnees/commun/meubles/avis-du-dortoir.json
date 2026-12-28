@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "avis-du-dortoir",
+  "name": "Avis du dortoir",
+  "model": "chalk-board",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "pourquoi": "Le dortoir de la Cité ressemble à une porte d'immeuble: le panneau le nomme, à deux pas de sa porte.",
+  "series": null,
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'avis",
+      "title": "Dortoir des cheminots",
+      "rotation": "season",
+      "texts": [
+        "14, rue de la Lampisterie. Quatre lits, un poêle, une table. Gratuit pour les agents de la Compagnie, de passage ou non. On fait son lit en partant."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "panneau"
+  }
+}

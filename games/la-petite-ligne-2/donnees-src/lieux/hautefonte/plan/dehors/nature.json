@@ -25,7 +25,7 @@
   {"id": "tilleul-bd-tp-155", "type": "tilleul", "x": 199.5, "y": 435.5, "pourquoi": "tilleul du terre-plein du boulevard, en quinconce avec la rangée du trottoir ouest: l'allée double d'un boulevard de gare"}
  ],
  "ressources": [
-  {"id": "fouille-ballast-heurtoirs", "nature": "fouille", "x": 216.5, "y": 302.5, "noeud": "quai-9-e", "acte": 1, "fiche": "fouille-ballast", "pourquoi": "au bout est du quai 9, au pied des heurtoirs des voies 10 et 11: le ballast déborde sur la dalle et garde ce qui tombe des rames (clou de voie daté, bouton de livrée, jeton de cantine: la fiche du ballast d'Aubrune). Le seul FAIRE du bout du quai, où le plan mesurait le plus grand vide du hall et des quais (39 m)"}
+  {"id": "fouille-ballast-heurtoirs", "nature": "fouille", "x": 216.5, "y": 304, "noeud": "quai-9-e", "acte": 1, "fiche": "fouille-ballast", "pourquoi": "au bout est du quai 9, au pied des heurtoirs des voies 10 et 11: le ballast déborde sur la dalle et garde ce qui tombe des rames (clou de voie daté, bouton de livrée, jeton de cantine: la fiche du ballast d'Aubrune). Le seul FAIRE du bout du quai, où le plan mesurait le plus grand vide du hall et des quais (39 m)"}
  ],
  "type_ressource": {"fouille": "point-de-fouille", "bois": "branches"},
  "peche_lieu": []

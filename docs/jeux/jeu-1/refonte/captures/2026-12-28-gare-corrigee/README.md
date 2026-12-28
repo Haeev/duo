@@ -2,7 +2,7 @@
 
 Vrai rendu du jeu par l'Atelier. `avant-apres-*`: 22 m de large, à 12 h 15, 8 h 15 et 22 h 30, à gauche l'avant (1eaaa2cc), à droite l'après, dans cet ordre de lecture:
 
-1. (planches `-1`) arrêt du tram, place, terrasse, étal de la lampisterie, étal de la marchande (garni de 7 h à 19 h, bâché la nuit), coin (115; 397), coin (125; 431), coin (176; 389), devant le siège, quai 9 bis;
+1. (planches `-1`) arrêt du tram, place, terrasse, étal de la lampisterie, étal de la marchande (garni jusqu'à 19 h sur ces planches, jusqu'à 14 h depuis), coin (115; 397), coin (125; 431), coin (176; 389), devant le siège, quai 9 bis;
 2. (planches `-2`) aiguillage du dépôt, porche, rue du Terminus (90; 420), quai 9 (125; 309), parvis ouest (104; 338), carrefour (121; 411), devant le dépôt (208; 388), rue des Aiguilleurs (48; 398), bout ouest de la Compagnie, bout ouest du Terminus.
 
 | Image | Ce qu'elle montre |
@@ -14,11 +14,13 @@ Vrai rendu du jeu par l'Atelier. `avant-apres-*`: 22 m de large, à 12 h 15, 8 h
 | `livraisons-cireur-etal` | à 12 h 15: charrettes du livreur (carrefour, Buffet, Aiguilleurs) et poste du cireur; à 15 h 30: étal du soir, rue de la Compagnie; îlots du dépôt reculés pour la courbe du tram, de jour, à 22 h 30 et du dessus |
 | `cinquieme-avant-apres` | S19: style administration, numéros 501 à 511, plan de l'étage contre le mur est |
 | `dortoir` | S07: 14 rue de la Lampisterie, quatre lits, à midi, 8 h 15 et 22 h 30, et sa porte dans la rue |
+| `releve-six-points-avant-apres` | relecture de 21 h 25, à gauche 7c723454, à droite l'après: portail de jour et à 22 h 30 (2 m de trottoir à l'est), terrasse à 22 h 30, chantier derrière la palissade ouest, traverses du dépôt remontées hors du passage piéton, place sans pigeons la nuit |
+| `releve-monde-avant-apres` | arche (piles pleines, roue de la Compagnie à la place du cadran figé), étal de la marchande à 15 h (bâché dès 14 h), marché du terre-plein à 22 h 30 (tonneau et caisses rentrés) |
+| `releve-dortoir-plan` | le panneau du dortoir au nord de la porte du 14 (en haut), et le plan du cinquième revenu face au palier |
 
 À voir encore:
 
 - vue de l'intérieur du porche, l'arche s'efface comme tout ce qui cache le joueur: on lit « Gare Centrale » depuis la place;
-- l'arche n'est pas un obstacle: on peut traverser le demi-mètre de ses piles, contre les ailes;
-- le cadran de l'arche est peint à 10 h 10, il ne tourne pas;
 - à l'aiguillage du dépôt, la courbe est continue; les petits bouts de rail parallèles qui restent sont les contre-rails dessinés par le moteur;
+- hors de la carte, à l'ouest de la palissade, le sol reste un damier sans rien (moteur);
 - la rampe du tram est toujours un volume plein: il lui faut un modèle.

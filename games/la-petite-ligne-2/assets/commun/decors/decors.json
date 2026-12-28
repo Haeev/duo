@@ -9112,12 +9112,25 @@
    "file": "ville-places.glb",
    "pourquoi": "dit « gare » au-dessus du porche, on passe dessous",
    "size": {
-    "d": 0.9,
-    "h": 6.66,
-    "w": 8.0
+    "d": 0.317,
+    "h": 6.617,
+    "w": 7.16
    },
    "source": "mobilier-ville-2",
-   "triangles": 656
+   "triangles": 644
+  },
+  "station-arch-pier": {
+   "budget": 120,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "pile de l'arche, pleine: on la contourne",
+   "size": {
+    "d": 0.9,
+    "h": 6.66,
+    "w": 0.5
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 50
   },
   "station-bench": {
    "bottom": 0.0,

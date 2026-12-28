@@ -19,6 +19,7 @@ import {
   type Interieur,
   type PlanSource,
 } from './schema.ts';
+import type { ReglesVoies } from './voies.ts';
 
 /** Le paquet du jeu (`games/la-petite-ligne-2`). */
 export const PAQUET = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -188,15 +189,6 @@ export interface HabillageBatiment {
   readonly fumee: boolean;
 }
 
-/** L'emprise des voies ferrées et du tram, et ce qui a le droit d'y être (`donnees-src/pose/voies.json`). */
-export interface ReglesVoies {
-  /** Demi-largeur depuis l'axe (m). */
-  readonly train: number;
-  readonly tram: number;
-  /** Types de meubles admis sur une voie. */
-  readonly permis: ReadonlySet<string>;
-}
-
 /** Les données du jeu dont dépend la fabrication d'un lieu. */
 export interface Contexte {
   readonly meubles: ReadonlyMap<string, FicheMeuble>;
@@ -277,11 +269,27 @@ function fichiersJson(dossier: string): string[] {
     : [];
 }
 
+const CaisseSchema = v.strictObject({
+  longueur: v.number(),
+  largeur: v.number(),
+  marge: v.number(),
+});
+const Raison = v.pipe(v.string(), v.minLength(10));
 const VoiesSchema = v.strictObject({
   schema: v.literal(1),
   dit: v.string(),
-  demi_largeur: v.strictObject({ train: v.number(), tram: v.number() }),
-  permis: v.record(v.string(), v.pipe(v.string(), v.minLength(10))),
+  caisses: v.strictObject({ train: CaisseSchema, tram: CaisseSchema }),
+  bogies: v.number(),
+  permis: v.record(
+    v.string(),
+    v.variant('place', [
+      v.strictObject({ place: v.literal('bout'), raison: Raison }),
+      v.strictObject({ place: v.literal('travers'), raison: Raison }),
+      v.strictObject({ place: v.literal('voie'), voies: v.array(v.string()), raison: Raison }),
+    ]),
+  ),
+  objets: v.record(v.string(), v.strictObject({ voie: v.string(), raison: Raison })),
+  batiments: v.record(v.string(), Raison),
 });
 
 /** Les règles d'emprise des voies; un paquet sans ce fichier n'en a pas. Lève `ErreurPlan`. */
@@ -291,7 +299,14 @@ function chargerVoies(paquet: string): ReglesVoies | undefined {
   const lu = v.safeParse(VoiesSchema, lireJson(file, 'donnees-src/pose/voies.json'));
   if (!lu.success)
     throw new ErreurPlan(lu.issues.map((i) => `donnees-src/pose/voies.json: ${i.message}`));
-  return { ...lu.output.demi_largeur, permis: new Set(Object.keys(lu.output.permis)) };
+  const { caisses, bogies, permis, objets, batiments } = lu.output;
+  return {
+    caisses,
+    bogies,
+    permis: new Map(Object.entries(permis)),
+    objets: new Map(Object.entries(objets).map(([id, { voie }]) => [id, voie])),
+    batiments: new Set(Object.keys(batiments)),
+  };
 }
 
 export function chargerContexte(lieu: string, paquet: string = PAQUET): Contexte {

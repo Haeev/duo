@@ -404,21 +404,21 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 0 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 0 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 0 % / 0 % | 10,8 m (118; 424) | 149 m² | 13 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 21 % / 0 % | 14,4 m (224; 358) | 422 m² | 20 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 21 % / 0 % | 14,4 m (224; 358) | 422 m² | 20 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 18 % / 0 % | 14,4 m (224; 358) | 470 m² | 29 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 21 % / 0 % | 14,4 m (224; 358) | 422 m² | 20 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 43 % / 0 % | 14,4 m (224; 358) | 470 m² | 29 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 23 % / 0 % | 14,4 m (224; 358) | 400 m² | 20 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 23 % / 0 % | 14,4 m (224; 358) | 400 m² | 20 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 20 % / 0 % | 14,4 m (224; 358) | 448 m² | 29 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 23 % / 0 % | 14,4 m (224; 358) | 400 m² | 20 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 47 % / 0 % | 14,4 m (224; 358) | 448 m² | 29 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 8 h 15 | 7 % / 0 % | 6,6 m (74; 404) | 0 m² | 3 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 12 h 15 | 7 % / 0 % | 6,6 m (74; 404) | 0 m² | 3 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 15 h | 7 % / 0 % | 6,6 m (74; 404) | 0 m² | 3 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 18 h | 7 % / 0 % | 6,6 m (74; 404) | 0 m² | 3 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 22 h (nuit) | 43 % / 6 % | 6,6 m (74; 404) | 0 m² | 3 m |
-| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 8 h 15 | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 16 m |
-| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 12 h 15 | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 16 m |
-| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 15 h | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 16 m |
-| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 18 h | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 16 m |
-| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 22 h (nuit) | 11 % / 0 % | 12,8 m (154; 316) | 177 m² | 62 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 8 h 15 | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 21 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 12 h 15 | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 21 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 15 h | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 21 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 18 h | 9 % / 0 % | 12,8 m (154; 316) | 53 m² | 21 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 22 h (nuit) | 11 % / 0 % | 12,8 m (154; 316) | 175 m² | 62 m |
 <!-- genere:densite-cadres:fin -->
 
 <!-- genere:densite-depassements:debut -->
@@ -432,13 +432,14 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | 8 h 15, 12 h 15, 15 h, 18 h | place | cadres | 6 % des centres tiennent (seuil 95 %); il manque surtout voir (631 centres, par ex. (130,5; 380,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | vide | 12,8 m en (153,5; 315,5), seuil 9 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | creux | 53 m² de x 146 à 174, y 314 à 316 |
-| 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | cadres | 9 % des centres tiennent (seuil 95 %); il manque surtout voir (395 centres, par ex. (168,5; 314,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | trajet | 21 m de (171,5; 315,5) à (151,8; 309,9), seuil 20 m |
+| 8 h 15, 12 h 15, 15 h, 18 h | hall et quai de gare | cadres | 9 % des centres tiennent (seuil 95 %); il manque surtout voir (347 centres, par ex. (168,5; 314,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | vide | 9,9 m en (115,5; 425,5), seuil 6 m |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | creux | 10 m² de x 114 à 116, y 424 à 429 |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 0 % des centres tiennent (seuil 95 %); il manque surtout faire (219 centres, par ex. (124,5; 416,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 0 % des centres tiennent (seuil 95 %); il manque surtout voir (200 centres, par ex. (124,5; 416,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | vide | 14,4 m en (223,5; 358,5), seuil 9 m |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | creux | 422 m² de x 6 à 54, y 326 à 396 |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 21 % des centres tiennent (seuil 95 %); il manque surtout voir (1426 centres, par ex. (32,5; 330,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | creux | 400 m² de x 14 à 54, y 326 à 396 |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 23 % des centres tiennent (seuil 95 %); il manque surtout voir (1244 centres, par ex. (32,5; 330,5)) |
 | 15 h | rue secondaire | trajet | 29 m de (86,0; 327,0) à (69,0; 333,5), seuil 20 m |
 <!-- genere:densite-depassements:fin -->
 
@@ -536,8 +537,8 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-voiture-voyageurs-1 | fiacre | 142,0; 388,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-voyageurs-2 | fiacre | 159,0; 388,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | affiche-palissade-aiguilleurs | panneau-d-affichage | 52,5; 446,5 | 1, 0, 1 | brique read |
-| affiche-palissade-compagnie | panneau-d-affichage | 1,5; 321,5 | 1, 0, 1 | brique read |
-| affiche-palissade-terminus | panneau-d-affichage | 0,5; 411,5 | 1, 0, 1 | brique read |
+| affiche-palissade-compagnie | panneau-d-affichage | 6,5; 321,5 | 1, 0, 1 | brique read |
+| affiche-palissade-terminus | panneau-d-affichage | 6,5; 414,5 | 1, 0, 1 | brique read |
 | arret-horaires | panneau-d-affichage | 210,5; 371,5 | 1, 0, 1 | brique read |
 | avis-14bis-compagnie | panneau-d-affichage | 86,5; 315,5 | 1, 0, 1 | brique read |
 | avis-14bis-quai | panneau-d-affichage | 90,5; 313,5 | 1, 0, 1 | brique read |
@@ -551,17 +552,10 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | sonnettes-loge | panneau-d-affichage | 74,5; 369,5 | 1, 0, 1 | brique read |
 | tableau-departs-e | panneau-d-affichage | 127,5; 315,5 | 1, 0, 1 | brique read |
 | tableau-departs-o | panneau-d-affichage | 114,5; 315,5 | 1, 0, 1 | brique read |
-| ville-affiche-lisiere-104 | panneau-d-affichage | 1,5; 384,5 | 1, 0, 1 | brique read |
-| ville-affiche-lisiere-118 | panneau-d-affichage | 1,5; 398,5 | 1, 0, 1 | brique read |
-| ville-affiche-lisiere-153 | panneau-d-affichage | 1,5; 433,5 | 1, 0, 1 | brique read |
-| ville-affiche-lisiere-164 | panneau-d-affichage | 1,5; 444,5 | 1, 0, 1 | brique read |
-| ville-affiche-lisiere-62 | panneau-d-affichage | 1,5; 342,5 | 1, 0, 1 | brique read |
-| ville-affiche-lisiere-76 | panneau-d-affichage | 1,5; 356,5 | 1, 0, 1 | brique read |
-| ville-affiche-lisiere-90 | panneau-d-affichage | 1,5; 370,5 | 1, 0, 1 | brique read |
 | ville-aiguilleurs-avis | panneau-d-affichage | 51,5; 436,5 | 1, 0, 1 | brique read |
 | ville-avis-bout-quai | panneau-d-affichage | 215,5; 314,5 | 1, 0, 1 | brique read |
 | ville-avis-objets-trouves | panneau-d-affichage | 155,5; 334,5 | 1, 0, 1 | brique read |
-| ville-avis-palissade-compagnie | panneau-d-affichage | 1,5; 328,5 | 1, 0, 1 | brique read |
+| ville-avis-palissade-compagnie | panneau-d-affichage | 7,0; 332,5 | 1, 0, 1 | brique read |
 | ville-avis-rampe | panneau-d-affichage | 199,5; 348,5 | 1, 0, 1 | brique read |
 | ville-avis-remise | panneau-d-affichage | 74,5; 344,5 | 1, 0, 1 | brique read |
 | ville-bd-n-avis | panneau-d-affichage | 194,5; 318,5 | 1, 0, 1 | brique read |
@@ -583,6 +577,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | guichet-badges | point-histoire | 40,0; 322,0 | 0, 1, 1 | l'étape de quête |
 | arret-gare | point-service | 208,5; 366,0 | 0, 1, 1 | la donnée du service |
 | consigne | point-service | 102,0; 309,8 | 0, 1, 1 | la donnée du service |
+| dortoir | point-service | 127,0; 437,5 | 0, 1, 1 | la donnée du service |
 | fleuriste-boulevard-1 | pot-de-fleurs | 190,5; 416,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |
 | fleuriste-boulevard-2 | pot-de-fleurs | 190,5; 415,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |
 | arret-poteau | poteau-indicateur | 208,5; 359,5 | 1, 0, 1 | brique read |
@@ -754,7 +749,7 @@ Variante proposée (relecture I4):
 <!-- genere:densite:debut -->
 | Quartier | Surface | Bâti (corps) | Part bâtie | Cours | Rues et places | Niveaux | Niveau moyen pondéré |
 |---|---|---|---|---|---|---|---|
-| La Gare | 48804 m² | 17989 m² | 37 % | 4524 m² | 20240 m² | 4 à 6 | 4,5 |
+| La Gare | 48804 m² | 17875 m² | 37 % | 4548 m² | 20240 m² | 4 à 6 | 4,5 |
 | Les Quais | 50652 m² | 16058 m² | 32 % | 6661 m² | 15416 m² | 3 à 5 | 3,7 |
 | Les Arcades | 25752 m² | 11895 m² | 46 % | 2428 m² | 11136 m² | 2 à 6 | 4,5 |
 | Les Hauteurs | 48978 m² | 3080 m² | 6 % | 0 m² | 3444 m² | 2 à 3 | 2,1 |
@@ -766,7 +761,7 @@ Variante proposée (relecture I4):
 <!-- genere:continuite:debut -->
 | Quartier | Bords de rue bordés de façades |
 |---|---|
-| La Gare | 92 % |
+| La Gare | 90 % |
 | Les Quais | 85 % |
 | Les Arcades | 78 % |
 <!-- genere:continuite:fin -->
@@ -826,7 +821,7 @@ Chaque îlot: niveaux de ses faces nord, est, sud, ouest (règle de la section 2
 | g-terminus-2 | 54, 427, 60, 45 | 4 / 4 / 5 / 5 | 36 x 21 m | rue des Aiguilleurs | 10 | 16 |
 | Cité des cheminots | 128, 427, 40, 45 | 4 / 4 / 6 / 6 | 16 x 21 m | rue des Lampistes | 6 | 6 |
 | g-terminus-3 | 168, 427, 20, 45 | - / 4 / - / 4 | îlot mince entre la Cité et le boulevard: deux corps adossés de 4 niveaux, chacun sur sa rue |  | 4 | 10 |
-| g-terminus-4 | 208, 427, 29, 45 | 4 / 4 / 5 / 6 | 12 x 28 m | quai de la Mirande | 8 | 5 |
+| g-terminus-4 | 210, 427, 27, 45 | 4 / 4 / 5 / 6 | 12 x 30 m | quai de la Mirande | 8 | 5 |
 | g-lampistes-1 | 6, 484, 36, 28 | 4 / 4 / 5 / 5 | 20 x 12 m | rue des Aiguilleurs | 4 | 0 |
 | g-lampistes-2 | 54, 484, 60, 28 | 4 / 4 / 5 / 5 | 44 x 12 m | rue des Lampistes | 7 | 2 |
 | g-lampistes-3 | 128, 484, 60, 28 | 4 / 4 / 5 / 5 | 44 x 12 m | rue des Lampistes | 7 | 8 |
@@ -871,7 +866,7 @@ Chaque îlot: niveaux de ses faces nord, est, sud, ouest (règle de la section 2
 | rue des Voyageurs | secondaire | 12 m | 4,0 m | 33 % | 4,0 m | 30 % | 23 |
 | rue du Buffet (contre-allée du boulevard) | secondaire | 12 m | 4,0 m | 33 % | 0,2 m | 30 % | 19 |
 | boulevard de la Mirande | boulevard | 20 m | 12,0 m | 60 % | 12,0 m | 40 % | 47 |
-| rue du Terminus | rue | 14 m | 6,0 m | 43 % | 2,2 m | 40 % | 85 |
+| rue du Terminus | rue | 14 m | 6,0 m | 43 % | 2,2 m | 40 % | 84 |
 | rue des Lampistes | secondaire | 12 m | 4,0 m | 33 % | 4,0 m | 30 % | 89 |
 | rue des Aiguilleurs | secondaire | 12 m | 4,0 m | 33 % | 4,0 m | 30 % | 72 |
 | quai de la Mirande | quai | 12 m | 4,0 m | 33 % | 4,0 m | 30 % | 78 |

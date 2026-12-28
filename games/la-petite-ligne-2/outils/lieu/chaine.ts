@@ -26,6 +26,7 @@ import {
 } from './source.ts';
 import { formeVille } from './immeubles.ts';
 import { validerPlan } from './valider.ts';
+import { fautesCarteVoies, type ReglesVoies } from './voies.ts';
 
 export interface Fabrication {
   /** Texte de chaque fichier fabriqué, par chemin relatif au dossier du lieu (`donnees/lieux/<lieu>/`). */
@@ -96,6 +97,31 @@ async function fabriquerFoule(
   };
 }
 
+const CarteDesVoies = v.object({
+  width: v.number(),
+  terrain: v.object({ legend: v.array(v.string()), runs: v.array(v.number()) }),
+  locks: v.optional(
+    v.record(
+      v.string(),
+      v.object({
+        rects: v.array(v.object({ x: v.number(), y: v.number(), w: v.number(), h: v.number() })),
+      }),
+    ),
+  ),
+});
+
+/** Les clôtures de lisière et les verrous de la carte, contrôlés contre l'emprise des voies. */
+function voiesDeLaCarte(src: PlanSource, carte: unknown, regles: ReglesVoies): string[] {
+  const { width, terrain, locks } = v.parse(CarteDesVoies, carte);
+  const sols: (string | undefined)[] = [];
+  for (let i = 0; i + 1 < terrain.runs.length; i += 2) {
+    const sol = terrain.legend[terrain.runs[i] ?? 0];
+    for (let k = terrain.runs[i + 1] ?? 0; k > 0; k--) sols.push(sol);
+  }
+  const verrous = new Map(Object.entries(locks ?? {}).map(([id, lock]) => [id, lock.rects]));
+  return fautesCarteVoies(src, { largeur: width, sols, verrous }, regles);
+}
+
 /** Fabrique en mémoire les fichiers du lieu à partir de son plan. Lève `ErreurPlan` si le plan est fautif. */
 export async function fabriquer(
   src: PlanSource,
@@ -145,6 +171,7 @@ export async function fabriquer(
 
   const erreurs = [
     ...assemblage.erreurs,
+    ...(ctx.voies === undefined ? [] : voiesDeLaCarte(src, assemblage.carte, ctx.voies)),
     ...(foule?.erreurs ?? []),
     ...Object.entries(report.leaks).map(
       ([zone, cases]) =>
@@ -152,6 +179,7 @@ export async function fabriquer(
     ),
     ...report.unreachableNodes.map((id) => `nœud ${id} coupé du quai, verrous ouverts`),
     ...report.blockedNodes.map((id) => `nœud ${id} posé sur une case pleine`),
+    ...report.blockedEdges.map((trajet) => `arête ${trajet}: elle ne se marche pas`),
     ...report.firstActCut.map((id) => `nœud ${id} du premier acte coupé du quai, verrous fermés`),
   ];
   const peche = `${JSON.stringify(

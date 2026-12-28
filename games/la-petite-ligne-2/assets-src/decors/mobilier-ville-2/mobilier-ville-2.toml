@@ -73,6 +73,14 @@ budget = 900
 pourquoi = "dit « gare » au-dessus du porche, on passe dessous"
 
 [[modeles]]
+id = "station-arch-pier"
+sorte = "arche-pile"
+graine = 4022
+cases = [1, 1]
+budget = 120
+pourquoi = "pile de l'arche, pleine: on la contourne"
+
+[[modeles]]
 id = "door-plate-501"
 sorte = "plaque"
 numero = "501"

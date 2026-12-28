@@ -15,11 +15,10 @@ import {
 } from './schema.ts';
 import { fautesImmeuble } from './immeubles.ts';
 import type { Contexte } from './source.ts';
+import { fautesVoies } from './voies.ts';
 
 /** Tolérance des comparaisons de longueurs (m). */
 const EPSILON = 1e-6;
-/** Pas auquel le contrôle des voies suit un rail (m). */
-const PAS_VOIE = 0.1;
 
 function fr(n: number): string {
   return String(n).replace('.', ',');
@@ -171,54 +170,6 @@ function validerModelesVerrous(
       );
     if (!cites.has(modele))
       dire(`${chemins}: « modeles_attendus »: « ${modele} » n'est le modèle d'aucun verrou`);
-  }
-}
-
-/**
- * Rien sur les rails: aucun meuble ni arbre du dehors n'empiète sur l'emprise d'une voie de train ou
- * de tram, sauf ce qui en fait partie (`donnees-src/pose/voies.json`). Une voie en tunnel passe dessous.
- */
-function validerVoies(src: PlanSource, ctx: Contexte, dire: (faute: string) => void): void {
-  const regles = ctx.voies;
-  if (regles === undefined) return;
-  const poses = [
-    ...src.mobilier.meubles.map((m) => ({ ...m, fichier: FICHIERS.mobilier.chemin })),
-    ...src.nature.arbres.map((a) => ({ ...a, rotation: 0, fichier: FICHIERS.nature.chemin })),
-  ];
-  for (const pose of poses) {
-    if (pose.type !== null && regles.permis.has(pose.type)) continue;
-    const fiche = pose.type === null ? undefined : ctx.meubles.get(pose.type);
-    const [l, h] = [fiche?.w ?? 1, fiche?.h ?? 1];
-    const demiX = (pose.rotation % 2 === 1 ? h : l) / 2;
-    const demiY = (pose.rotation % 2 === 1 ? l : h) / 2;
-    for (const voie of src.eauRail.rails) {
-      if (voie.tunnel === true) continue;
-      const demi = voie.noyee === true ? regles.tram : regles.train;
-      let ecart = Number.POSITIVE_INFINITY;
-      for (const [i, b] of voie.pts.entries()) {
-        const a = voie.pts[i - 1];
-        if (
-          a === undefined ||
-          Math.min(a[0], b[0]) - pose.x > demiX + demi ||
-          pose.x - Math.max(a[0], b[0]) > demiX + demi ||
-          Math.min(a[1], b[1]) - pose.y > demiY + demi ||
-          pose.y - Math.max(a[1], b[1]) > demiY + demi
-        )
-          continue; // loin de ce tronçon: rien à mesurer
-        const pas = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / PAS_VOIE));
-        for (let k = 0; k <= pas; k++) {
-          const x = a[0] + ((b[0] - a[0]) * k) / pas;
-          const y = a[1] + ((b[1] - a[1]) * k) / pas;
-          const dx = Math.max(0, Math.abs(x - pose.x) - demiX);
-          const dy = Math.max(0, Math.abs(y - pose.y) - demiY);
-          ecart = Math.min(ecart, Math.hypot(dx, dy));
-        }
-      }
-      if (ecart < demi - EPSILON)
-        dire(
-          `${pose.fichier}: « ${pose.id} » (${fr(pose.x)}; ${fr(pose.y)}) est sur l'emprise de la voie « ${voie.id} »: ${fr(Math.round(ecart * 100) / 100)} m de l'axe, il en faut ${fr(demi)}`,
-        );
-    }
   }
 }
 
@@ -417,7 +368,8 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
       );
   }
 
-  validerVoies(src, ctx, dire);
+  if (ctx.voies !== undefined)
+    for (const faute of fautesVoies(src, ctx.meubles, ctx.voies)) dire(faute);
 
   // ---- intérieurs
   if (src.lieu.interieurs.includes('dehors'))

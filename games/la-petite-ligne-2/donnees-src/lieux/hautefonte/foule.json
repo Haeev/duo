@@ -224,7 +224,15 @@
       "keys": [
         {
           "minute": 0,
-          "density": 0.02
+          "density": 0
+        },
+        {
+          "minute": 420,
+          "density": 0
+        },
+        {
+          "minute": 450,
+          "density": 0.05
         },
         {
           "minute": 600,
@@ -260,10 +268,10 @@
         },
         {
           "minute": 1380,
-          "density": 0.05
+          "density": 0
         }
       ],
-      "pourquoi": "La brasserie du Terminus: le coup de feu de midi (Midi pile tombe sur la pointe), le dîner de 20 h."
+      "pourquoi": "La brasserie du Terminus: le coup de feu de midi (Midi pile tombe sur la pointe), le dîner de 20 h. Personne de 23 h à 7 h: la porte est fermée; quelques cafés du matin à la reprise."
     }
   },
   "kinds": {

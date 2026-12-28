@@ -291,7 +291,7 @@
   {
    "id": "c5-501",
    "type": "chaise",
-   "x": 0.5,
+   "x": 1.5,
    "y": 0.5,
    "rotation": 0,
    "pourquoi": "bureau 501: on a emporté le bureau, pas la chaise; elle regarde la porte, comme si l'on allait revenir"
@@ -511,10 +511,10 @@
   {
    "id": "c5-plan",
    "type": "plan-du-cinquieme",
-   "x": 32.5,
-   "y": 5.5,
-   "rotation": 3,
-   "pourquoi": "le plan de l'étage, au mur est, au bout du couloir, à côté de l'horloge: on a compté les portes en venant, on compare; l'ancien mur était coupé par la caméra et le plan flottait"
+   "x": 0.5,
+   "y": 0.5,
+   "rotation": 0,
+   "pourquoi": "le plan de l'étage, au mur nord, face au palier: c'est le premier mur que l'on voit en sortant de l'escalier; l'un lit le plan pendant que l'autre compte les portes"
   },
   {
    "id": "c5-plaque-501",
@@ -602,7 +602,7 @@
    "x": 32.5,
    "y": 3.5,
    "rotation": 3,
-   "pourquoi": "le numéro 511 peint au mur du fond du bureau, lu du couloir par la porte ouverte: les portes se comptent"
+   "pourquoi": "le numéro 511 au mur est de son bureau: le mur du fond est pris par les registres de Corbière; on le lit de biais depuis le couloir, en arrivant au bout"
   },
   {
    "id": "c5-502",
