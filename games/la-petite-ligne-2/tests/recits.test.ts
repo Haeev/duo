@@ -1,6 +1,8 @@
 // C43 de l'audit du 28 décembre 2026 (cahier 4.10, CA-32): une conversation d'histoire entendue par
 // un seul joueur se relit chez l'autre au carnet, comme les scènes; rien n'est imposé aux deux.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createStoryReader } from '../src/interface/carnet/recits';
+import { stepLine } from '../src/interface/etape-franchie';
 import { createNotebook } from '../src/interface/carnet';
 import { azertyLabel } from '../src/interface/index';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
@@ -52,6 +54,7 @@ function confidence(player: PlayerIndex): Sim {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('C43: ce qui a été raconté se relit au carnet', () => {
@@ -278,6 +281,46 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     }
   });
 
+  it('plusieurs conversations manquées: D ouvre celle qu’on vient d’annoncer, puis les autres', () => {
+    installDom();
+    const sim = afterStory(content, []);
+    const quest = 'la-minute-d-ecart';
+    for (const id of ['firmin-occupation', 'honorine-confidence', 'firmin-farce'])
+      remember(contextOf(sim), `entendu.aubrune.${id}.j0`, 1, 0);
+    let clock = 0;
+    const reader = createStoryReader(
+      { invalidate: () => undefined, goto: () => undefined, keyLabel: azertyLabel },
+      content,
+      () => clock,
+    );
+    const missed = (): number => reader.counts(sim.world, 1, quest).missed;
+    /** Le récit ouvert, lu `ms`; rend son identifiant, puis revient aux quêtes. */
+    const open = (ms: number): string => {
+      reader.open(sim.world, 1, quest);
+      const page = reader.render(sim.world, 1, '').right?.[0];
+      clock += ms;
+      reader.signature(sim.world);
+      reader.key('KeyA', sim.world);
+      return page?.dataset.page ?? '';
+    };
+    expect(missed()).toBe(3);
+    const told = stepLine(sim.world, content, 1, {
+      type: 'quest_step_done',
+      quest,
+      step: 'confidence',
+      by: 0,
+    });
+    expect(told?.text).toContain('À relire');
+    // À peine ouvert, il n'est pas compté comme relu.
+    expect(open(200)).toBe('talk:honorine-confidence');
+    expect(missed()).toBe(3);
+    expect(open(3000)).toBe('talk:honorine-confidence');
+    expect(missed()).toBe(2);
+    expect(open(3000)).toBe('talk:firmin-occupation');
+    expect(open(3000)).toBe('talk:firmin-farce');
+    expect(missed()).toBe(0);
+  });
+
   it('au carnet de l’autre joueur: compté comme manqué, ouvert par D, refermé par Q', async () => {
     const sim = confidence(0);
     if (sim.world.common.story) sim.world.common.story.tracked = [null, 'la-minute-d-ecart'];
@@ -296,6 +339,10 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     expect(shown()).toContain('1 conversation entendue sans toi');
     expect(shown()).toContain('relire');
     expect(book.key('KeyD', false, 1000)).toBe(true);
+    // Le temps de la lire: ouverte puis quittée aussitôt, elle resterait comptée.
+    const later = performance.now() + 5000;
+    vi.spyOn(performance, 'now').mockReturnValue(later);
+    book.frame(sim.world, 1);
     // La conversation manquée est choisie d'office, avec qui l'a entendue.
     expect(shown()).toContain('Déjà raconté');
     expect(shown()).toContain('Entendu par Ada');

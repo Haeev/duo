@@ -35,7 +35,22 @@ export interface StoryReader {
   hints(): readonly TabHint[];
 }
 
-export function createStoryReader(deps: TabDeps, content: Content): StoryReader {
+/** Temps passé sur un récit pour qu'il compte comme relu (ms): passer dessus ne suffit pas. */
+const READ_MS = 1500;
+
+/** Le dernier récit qu'un avis « À relire au carnet » a annoncé, par suite: D l'ouvre d'abord. */
+const announced = new Map<string, string>();
+const keyOf = (s: ToldStory): string => `${s.place}/${s.kind}/${s.id}`;
+
+export function announceStory(story: ToldStory): void {
+  announced.set(story.quest, keyOf(story));
+}
+
+export function createStoryReader(
+  deps: TabDeps,
+  content: Content,
+  now: () => number = () => performance.now(),
+): StoryReader {
   let quest: string | null = null;
   let index = 0;
   /**
@@ -43,7 +58,7 @@ export function createStoryReader(deps: TabDeps, content: Content): StoryReader 
    * navigateur ne survit pas à la partie (Duo l'efface).
    */
   const read = new Set<string>();
-  const keyOf = (s: ToldStory): string => `${s.place}/${s.kind}/${s.id}`;
+  let shown: { readonly key: string; readonly at: number } | null = null;
   const unread = (s: ToldStory, local: PlayerIndex): boolean =>
     missedBy(s, local) && !read.has(keyOf(s));
 
@@ -104,18 +119,21 @@ export function createStoryReader(deps: TabDeps, content: Content): StoryReader 
       if (all.length === 0) return;
       quest = id;
       // D'abord ce qu'on a manqué et pas encore relu, sinon le dernier récit.
-      const missed = all.findIndex((s) => unread(s, local));
+      const fresh = all.findIndex((s) => unread(s, local) && announced.get(id) === keyOf(s));
+      const missed = fresh >= 0 ? fresh : all.findIndex((s) => unread(s, local));
       index = missed >= 0 ? missed : all.length - 1;
       deps.invalidate();
     },
     close() {
       quest = null;
+      shown = null;
     },
     render(world, local, title) {
       const all = list(world);
       index = Math.max(0, Math.min(all.length - 1, index));
       const story = all[index];
-      if (story !== undefined) read.add(keyOf(story));
+      if (story !== undefined && shown?.key !== keyOf(story))
+        shown = { key: keyOf(story), at: now() };
       const rows = all.map((story, i) => {
         const missed = unread(story, local);
         const row = el(
@@ -165,12 +183,18 @@ export function createStoryReader(deps: TabDeps, content: Content): StoryReader 
         full: false,
       };
     },
-    signature: (world) => JSON.stringify([quest, index, list(world)]),
+    signature(world) {
+      // Appelée à chaque image, carnet ouvert: c'est elle qui voit le temps passer.
+      if (shown !== null && now() - shown.at >= READ_MS) read.add(shown.key);
+      return JSON.stringify([quest, index, list(world), read.size]);
+    },
     key(code, world) {
       const dir = DIRECTION_KEYS[code];
       if (dir === undefined) return false;
-      if (dir === 'left') quest = null;
-      else if (dir !== 'right') {
+      if (dir === 'left') {
+        quest = null;
+        shown = null;
+      } else if (dir !== 'right') {
         const count = list(world).length;
         index = Math.max(0, Math.min(count - 1, index + (dir === 'down' ? 1 : -1)));
       }
