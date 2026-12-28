@@ -163,12 +163,12 @@ describe('liaisons entre quartiers', () => {
 });
 
 describe('Hautefonte au repère du plan de la ville', () => {
-  it('dehors de 512 x 512 m, annexe de 48 m, la Gare de x 0 à 224 et y 280 à 448', () => {
+  it('dehors de 512 x 512 m, annexe de 48 m, la Gare où le plan de la ville la dessine', () => {
     const { lieu, zones } = lirePlan(dossierPlan('hautefonte'));
     expect([lieu.taille, lieu.annexe]).toEqual([VILLE, 48]);
-    const points = Object.values(zones.zones).flatMap((z) => z.poly);
+    const points = zones.zones.G?.poly ?? [];
     const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
     expect([Math.min(...xs), Math.max(...xs)]).toEqual([0, 224]);
-    expect([Math.min(...ys), Math.max(...ys)]).toEqual([280, 448]);
+    expect([Math.min(...ys), Math.max(...ys)]).toEqual([314, 448]);
   });
 });

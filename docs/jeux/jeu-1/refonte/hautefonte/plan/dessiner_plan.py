@@ -2303,8 +2303,8 @@ def _lieu(p):
     return [round(p[0], 2), round(p[1] - LIEU_DY, 2)]
 
 
-def _clip_rect(r):
-    x0, y0, w0, h0 = LIEU_CADRE
+def _clip_rect(r, cadre=LIEU_CADRE):
+    x0, y0, w0, h0 = cadre
     x1, y1 = max(r[0], x0), max(r[1], y0)
     x2, y2 = min(r[0] + r[2], x0 + w0), min(r[1] + r[3], y0 + h0)
     if x2 - x1 < 0.5 or y2 - y1 < 0.5:
@@ -2312,9 +2312,9 @@ def _clip_rect(r):
     return [round(x1, 2), round(y1 - LIEU_DY, 2), round(x2 - x1, 2), round(y2 - y1, 2)]
 
 
-def _clip_ligne(pts_):
-    """Polyligne coupée au cadre du lieu (Liang-Barsky par segment), en coordonnées du lieu."""
-    x0, y0, w0, h0 = LIEU_CADRE
+def _clip_ligne(pts_, cadre=LIEU_CADRE):
+    """Polyligne coupée à un cadre (Liang-Barsky par segment), en coordonnées du lieu."""
+    x0, y0, w0, h0 = cadre
     out = []
     for a, b in zip(pts_, pts_[1:]):
         dx, dy = b[0] - a[0], b[1] - a[1]
@@ -2350,6 +2350,40 @@ def _gabarit_txt(nv, note, style=None):
     g['note'] = note
     return g
 
+
+# La ville à venir: ce qui entoure la Gare tant que les quartiers voisins ne sont pas bâtis (décision du 2026-12-28).
+# Ce n'est pas un décor à part mais la suite du plan, coupée assez loin pour qu'aucun bord ne se voie d'un endroit où l'on
+# marche (à 28 m de large, le cadre porte à 17 m vers chaque point cardinal): les îlots entiers au lieu de leur moitié, la chaussée, les
+# trottoirs et les rails qui continuent, l'emprise des voies au nord du siège et à l'est. Personne n'y va (acte 9). Elle recule
+# à chaque quartier bâti: on retire de ces rectangles ce que le quartier prend.
+VILLE_SUD, VILLE_EST = (0, 448, 256, 64), (224, 316, 32, 132)
+# Les voies vont d'un seul tenant jusqu'au bout de l'emprise élargie (deux morceaux bout à bout laissent une entaille dans le
+# remblai); les trains se repèrent à leur arrêt, une voie plus longue ne change ni leur horaire ni leur place. Ces bandes vont
+# jusqu'aux bords des tuiles de 32 m que l'on charge depuis la Gare: aucune n'y plante le bois du hors-jeu.
+VOIES_EMPRISE = (0, 256, 256, 60)
+QUAIS_AUTOUR = [('nord', (0, 256, 224, 24)), ('est', (224, 256, 32, 60))]
+VILLE_FOND = 478      # y du premier trottoir au sud de la rue des Lampistes: ses îlots ne se voient pas d'ici
+# Le bout d'une rue fermée est au seuil de la ville à venir (zone V): le graphe peint des bandes à bouts ronds, et une arête
+# entre deux nœuds de la Gare lui donnait ses 3 à 7 m d'arrondi, où l'on marchait. Ainsi la limite des zones coupe la rue
+# d'équerre, au ras du bord, et la palissade tombe droite, en travers.
+BOUTS_DE_RUE = ('aig-s', 'lamp-s', 'bd-s', 'bd-est-s', 'terminus-e')
+_RAISON_SUITE = ("la ville continue derrière la palissade de Belair: la moitié de l'îlot que le bord de la Gare coupait, telle que "
+                 "le plan de la ville la dessine; on ne va pas jusque-là, le quartier bâti la reprendra")
+# Ce qui vit derrière la palissade, vu entre ses planches; rien à y faire (aucune brique), puisqu'on n'y va pas: (identifiant, type, x, y, rotation, pourquoi).
+POSES_VILLE = [
+    ('suite-aig-reverbere', 'reverbere', 53.5, 456.5, 0, "premier réverbère de la rue des Aiguilleurs après la palissade: la nuit, la rue s'éclaire plus loin qu'on ne va"),
+    ('suite-aig-voiture', 'fiacre', 50, 461, 0, "voiture à l'arrêt au bord du trottoir est, derrière la palissade: on habite et on livre de ce côté aussi"),
+    ('suite-lamp-reverbere-o', 'reverbere', 115.5, 455.5, 0, "réverbère de la rue de la Lampisterie, trottoir ouest, à la suite de la rangée de la Gare"),
+    ('suite-lamp-reverbere-e', 'reverbere', 126.5, 466.5, 0, "réverbère de la rue de la Lampisterie, trottoir est, en quinconce avec l'autre"),
+    ('suite-lamp-voiture', 'fiacre', 124, 460, 0, "voiture arrêtée devant la Cité des cheminots, dans le sens de la rue: la rue commerçante ne finit pas à la palissade"),
+    ('suite-lamp-cagette', 'caisse-de-legumes', 127.5, 455.5, 0, "cagettes sorties devant une boutique de la Cité: le commerce continue après la palissade"),
+    ('suite-bd-reverbere', 'reverbere', 189.5, 457.5, 0, "réverbère du boulevard, trottoir ouest, à la suite de la rangée (24 m)"),
+    ('suite-bd-voiture', 'fiacre', 193, 462, 0, "voiture sur la file ouest du boulevard, vers le pont des Tramways"),
+    ('suite-bd-caisse', 'caisse', 206.5, 470.5, 0, "caisse d'un livreur sur le trottoir est du boulevard, contre l'îlot"),
+    ('suite-terminus-reverbere-n', 'reverbere', 231.5, 415.5, 0, "réverbère de la rue du Terminus, trottoir nord, avant le quai de la Mirande"),
+    ('suite-terminus-voiture', 'fiacre', 233, 417.2, 1, "voiture qui monte du halage par la rue du Terminus, au bord du trottoir nord"),
+    ('suite-quai-reverbere', 'reverbere', 238.5, 432.5, 0, "réverbère du quai de la Mirande, au coin de la rue du Terminus"),
+]
 
 # Graphe à pied du prototype, plus fin que celui de la ville: (x, y du plan), zone du lieu, impasse.
 PROTO_NOEUDS = {
@@ -3175,12 +3209,33 @@ def exporter_prototype(ecrire=True):
     pa += [('bd-est-n', 'bd-est-t', 'route', NOM_FILE_EST), ('bd-est-t', 'bd-est-s', 'route', NOM_FILE_EST),
            ('bd-est-t', 'bd-terminus', 'rue', 'traversée du boulevard par la rue du Terminus')]
     rue_noeuds = [k for k, v in pn.items() if v[1] == 'G' and v[2] is None]
-    bats = []
+    bats, suites = [], []
 
     def plus_proche(p):
         return min(rue_noeuds, key=lambda k: dist(pn[k][0], p))
 
+    def ajouter_suite(bid, nom, r, gab):
+        """Ce que le bord de la Gare coupe d'un bâtiment du plan: la part est, la part sud, ou le corps entier."""
+        x1, y1 = LIEU_CADRE[0] + LIEU_CADRE[2], LIEU_CADRE[1] + LIEU_CADRE[3]
+        xe, ye = r[0] + r[2], r[1] + r[3]
+        if _clip_rect(r) is None:
+            parts = [('', r)] if r[1] < VILLE_FOND and (_clip_rect(r, VILLE_SUD) or _clip_rect(r, VILLE_EST)) else []
+        else:
+            parts = ([('-e', (x1, r[1], xe - x1, r[3]))] if xe - x1 > 0.5 else []) + (
+                [('-s', (r[0], y1, min(xe, x1) - r[0], ye - y1))] if ye - y1 > 0.5 else [])
+        for suffixe, (x, y, w, h) in parts:
+            milieux = {'s': (x + w / 2, y + h), 'o': (x, y + h / 2), 'e': (x + w, y + h / 2), 'n': (x + w / 2, y)}
+            dehors_ = {'n': (0, -1.5), 's': (0, 1.5), 'o': (-1.5, 0), 'e': (1.5, 0)}
+            face = next((f for f in 'soen' if sur_rue((milieux[f][0] + dehors_[f][0], milieux[f][1] + dehors_[f][1]))), 's')
+            porte = milieux[face]
+            suites.append({'id': 'suite-%s%s' % (bid, suffixe), 'nom': '%s (suite)' % nom,
+                           'rect': [round(v, 2) for v in _lieu((x, y)) + [w, h]], 'porte': _lieu(porte), 'noeud': plus_proche(porte),
+                           'qui': 'la ville à venir', 'raison': _RAISON_SUITE, 'acte': 9, 'ancien': None, 'interieur': None,
+                           'sur_rail': None, 'gabarit': dict(gab, note='la suite du bâtiment du plan, derrière le bord de la Gare')})
+
     def ajouter(bid, nom, r, porte, noeud, qui, raison, gab, interieur=None):
+        if gab.get('base') == 'immeuble':
+            ajouter_suite(bid, nom, r, gab)
         rr = _clip_rect(r)
         if rr is None:
             return
@@ -3256,6 +3311,8 @@ def exporter_prototype(ecrire=True):
             liste_corps.append((r, nv, f, r, ''))
         for r, nv, f, r_style, suffixe in liste_corps:
             if _clip_rect(r) is None:
+                ajouter_suite('%s-%s%s' % (il['id'], f, suffixe), 'îlot ' + il['id'].split('-', 1)[-1].replace('-', ' '), r,
+                              _gabarit_txt(nv, '', STYLES[(il['id'], tuple(r_style))]))
                 continue
             porte = None
             if pc and not (il['id'] in COURS_OUVERTES):
@@ -3311,8 +3368,8 @@ def exporter_prototype(ecrire=True):
         pa.extend(co['aretes'])
     rails = []
     for v in VOIES:
-        lp = _clip_ligne(v['pts'])
-        if len(lp) >= 2 and max(q[1] for q in lp) > LIEU_CADRE[1] + 0.5:     # une voie posée sur le bord nord du cadre reste dehors
+        lp = _clip_ligne(v['pts'], VOIES_EMPRISE)
+        if len(lp) >= 2 and v['id'] != 'marchandises':
             rails.append({'id': 'voie-' + v['id'].replace(' ', ''), 'nom': v['nom'], 'pts': lp,
                           'raison': RAISON_VOIE.get(v['id'], 'voie du faisceau de la Gare Centrale (relecture B2: voies par paires à 4,5 m, quai en îlot de 7,5 m entre deux paires)')})
     # Tram (H0g): les rails dans la chaussée du boulevard, au pied de la rampe et jusqu'au bord sud; sur la rampe,
@@ -3320,8 +3377,20 @@ def exporter_prototype(ecrire=True):
     for rid, nom, pts_, raison in RAILS_TRAM:
         # noyée: rails à fleur du pavé, sans traverses ni ballast (le tram en ville); on les traverse sur un passage
         rails.append({'id': rid, 'nom': nom, 'noyee': True, 'pts': [_lieu(q) for q in pts_], 'raison': raison})
+    for cote, cadre in QUAIS_AUTOUR:
+        for q in QUAIS_GARE:
+            rr = _clip_rect(q['rect'], cadre)
+            if rr:
+                suites.append({'id': 'suite-%s-%s' % (q['id'], cote), 'nom': 'le %s (suite)' % q['nom'], 'rect': rr, 'porte': None,
+                               'noeud': 'quai-9-e', 'qui': 'la ville à venir', 'raison': "le quai continue avec ses voies, hors de la Gare bâtie",
+                               'acte': 9, 'ancien': None, 'interieur': None, 'sur_rail': None,
+                               'gabarit': {'base': 'quai', 'hauteur': 0.55, 'note': 'plate-forme de 0,55 m, bordure de pierre côté voie'}})
+    rails.append({'id': 'tram-ceinture-sud', 'nom': 'voie du tram, Ceinture (A) (suite)', 'noyee': True, 'pts': [_lieu((206, 449)), _lieu((206, 512))],
+                  'raison': "la Ceinture continue vers le pont des Tramways, derrière la grille du tram"})
     pn.update({k: (p, 'G', imp) for k, (p, imp) in NOEUDS_TRAM.items()})
     pa.extend(ARETES_TRAM)
+    for bout in BOUTS_DE_RUE:
+        pn[bout] = (pn[bout][0], 'V', pn[bout][2])
     parcelles = [{'nom': 'place de la Gare', 'rect': _clip_rect((96, 344, 50, 40)), 'couleur': '#D9CCAF', 'nature': NATURE_SOL_D_UN_TENANT},
                  {'nom': 'parvis de la Gare', 'rect': _clip_rect(GARE_PARVIS), 'couleur': '#D9CCAF', 'nature': NATURE_SOL_D_UN_TENANT},
                  {'nom': 'porche de la Gare', 'rect': _clip_rect(GARE_PORCHE), 'couleur': '#C9D3D6', 'nature': NATURE_SOL_D_UN_TENANT},
@@ -3340,16 +3409,27 @@ def exporter_prototype(ecrire=True):
             if rr:
                 parcelles.append({'nom': 'chaussée ' + ('de la ' if r['nom'].startswith('rue') else 'du ') + r['nom'],
                                   'rect': rr, 'couleur': '#BDB3A3' if r['c'] == 'boulevard' else '#CEC5B5', 'nature': 'route'})
-    sols_suite = [('par_zone', {'E': 'voie', 'Q': 'cour', 'G': 'place'}),
+    # De l'autre côté de la palissade, la rue continue droit: chaussée et trottoirs, par-dessus l'arrondi du graphe
+    # (1 m plus loin: la première rangée est celle de la palissade).
+    rects = []
+    for rid in ('aiguilleurs', 'lampisterie', 'boulevard', 'terminus'):
+        r = RUE_PAR_ID[rid]
+        ch, sud = r['l'] - 6, rid != 'terminus'
+        axe, debut, fin = (r['pts'][0][0], VILLE_SUD[1] + 1, VILLE_SUD[1] + VILLE_SUD[3]) if sud else (r['pts'][0][1], VILLE_EST[0] + 1, 237)
+        for sol, dec, lg in (('trottoir', -ch / 2 - 3, 3), ('route', -ch / 2, ch), ('trottoir', ch / 2, 3)):
+            rect = (axe + dec, debut, lg, fin - debut) if sud else (debut, axe + dec, fin - debut, lg)
+            rects.append({'sol': sol, 'rect': [round(v, 2) for v in rect],
+                          'pourquoi': '%s: la rue continue après la palissade, à la même largeur' % r['nom']})
+    sols_suite = [('par_zone', {'E': 'voie', 'Q': 'cour', 'G': 'place', 'V': 'place'}),
                   ('par_chemin', {'route': 'paves', 'rue': 'paves', 'chemin': 'dalles', 'sentier': 'dalles', 'voie': 'ballast', 'interieur': 'pierre'}),
                   ('par_parcelle', {p_['nom']: ('paves' if p_['nom'] in ('place de la Gare', 'parvis de la Gare')
                                                 else 'dalles' if p_['nom'] == 'porche de la Gare'
                                                 else 'sable' if p_['nom'] == 'terre-plein de la place' else 'paves-gris')
                                     for p_ in parcelles}),
-                  ('rects', [])]
+                  ('rects', rects)]
     zones = {
         'E': {'nom': "L'emprise des voies (hors prototype)", 'acte': 9, 'couleur': '#C9C2B4',
-              'poly': [[0, 280], [224, 280], [224, 316], [218, 316], [218, 301.75], [108, 301.75], [108, 306], [96, 306], [96, 309],
+              'poly': [[0, 224], [96, 224], [96, 256], [256, 256], [256, 316], [218, 316], [218, 301.75], [108, 301.75], [108, 306], [96, 306], [96, 309],
                        # Le passage de l'autorail dans la grille du quai 9 bis: une bande d'un mètre hors zone, au ras du quai,
                        # devant la voiture à l'arrêt (x 49 à 63). Sans zone, ni grille ni marche: on monte et on descend de
                        # l'autorail, on ne va pas sur la voie.
@@ -3359,13 +3439,21 @@ def exporter_prototype(ecrire=True):
               'poly': [[45, 281], [48.5, 281], [48.5, 309], [96, 309], [96, 306], [108, 306], [108, 301.75], [218, 301.75], [218, 316],
                        [96, 316], [96, 314], [48.5, 314], [48.5, 319], [45, 319]]},
         'G': {'nom': 'La Gare: le hall, la place, les rues', 'acte': 1, 'couleur': '#E8D9B5',
-              'poly': [[0, 320], [45, 320], [45, 319], [48.5, 319], [48.5, 314], [96, 314], [96, 316], [224, 316], [224, 448], [0, 448]]}}
+              'poly': [[0, 320], [45, 320], [45, 319], [48.5, 319], [48.5, 314], [96, 314], [96, 316], [224, 316], [224, 448], [0, 448]]},
+        'V': {'nom': 'La ville à venir (la suite du plan, hors jeu)', 'acte': 9, 'couleur': '#D9D3C5',
+              'poly': [[224, 316], [256, 316], [256, 512], [0, 512], [0, 448], [224, 448]]}}
     bordures = {'habillages': {
         'grille': "grille de fer de la Compagnie: quai 9 bis, quai 9, cour du siège et emprise des voies; on voit au travers, on ne passe pas",
         'cloture': "palissade de chantier de Belair Promotion au bout des rues (la ville continue derrière): on voit au travers, on ne passe pas"},
                 'rendus': ['grille', 'cloture'],
                 'defaut': 'cloture', 'regle': {'E|Q': 'grille', 'E|G': 'grille', 'E|bord': 'grille', 'E|hors': 'grille', 'Q|E': 'grille', 'G|E': 'grille',
-                                               'Q|hors': 'cloture', 'Q|bord': 'cloture', 'G|hors': 'cloture', 'G|bord': 'cloture'}, 'exceptions': []}
+                                               'Q|hors': 'cloture', 'Q|bord': 'cloture', 'G|hors': 'cloture', 'G|bord': 'cloture',
+                                               'G|V': 'cloture', 'V|G': 'cloture', 'Q|V': 'grille', 'V|Q': 'grille',
+                                               'V|E': 'grille', 'E|V': 'grille', 'V|hors': 'cloture', 'V|bord': 'cloture'},
+                 'exceptions': [{'zone': z_, 'voisin': v_, 'x_min': 204, 'x_max': 208, 'habillage': 'grille',
+                                 'pourquoi': "la grille du tram en travers de la Ceinture: une palissade ne barre pas une ligne qui roule, "
+                                             "la grille s'ouvre devant la rame (avis 14 bis de la Compagnie)"}
+                                for z_, v_ in (('G', 'V'), ('V', 'G'))]}
     arbres = [{'id': 'tilleul-bd-o-%d' % y_du_nom(y), 'type': 'tilleul', 'x': 190.5, 'y': y - LIEU_DY,
                'pourquoi': "arbre d'alignement du boulevard de la Mirande, tous les 12 m sur le trottoir ouest, entre le boulevard et la contre-allée du Buffet, au bord de la chaussée (2 m de trottoir libre derrière la rangée, où passe la foule); la rangée est cède la place au tram et à sa rampe (plan v2)"}
               for y in ARBRES_BD if LIEU_CADRE[1] < y < LIEU_CADRE[1] + LIEU_CADRE[3]]
@@ -3406,12 +3494,13 @@ def exporter_prototype(ecrire=True):
         poses = [m_ for m_ in json.load(f)['meubles'] if not m_['id'].startswith(GEN_PREFIXES)]
     generes = mobilier_genere(bats, noeuds, arbres, poses)
     generes += mobilier_densite(bats, noeuds, [(m_['x'], m_['y']) for m_ in poses + generes + arbres])
+    ville = [{'id': 'ville-' + i, 'type': ty, 'x': x, 'y': y, 'rotation': ro, 'pourquoi': pq, 'acte': 9} for i, ty, x, y, ro, pq in POSES_VILLE]
     donnees = {'batiments': bats, 'arbres': arbres, 'poses': poses, 'generes': generes, 'rails': rails, 'parcelles': parcelles,
                'points': points, 'noeuds': noeuds, 'aretes': aretes, 'zones': zones, 'ressources': ressources}
     if not ecrire:
         return donnees
-    ecrire_mobilier(J(dehors, 'mobilier.json'), poses, generes)
-    _ecrire_liste(J(dehors, 'batiments.json'), [], 'batiments', bats, [])
+    ecrire_mobilier(J(dehors, 'mobilier.json'), poses, generes + ville)
+    _ecrire_liste(J(dehors, 'batiments.json'), [], 'batiments', bats + suites, [])
     _ecrire_liste(J(dehors, 'eau-et-rail.json'), [' "eaux": []', ' "plans_eau": []'], 'rails', rails, [('ouvrages', [])])
     _ecrire_liste(J(dehors, 'sols.json'), [], 'parcelles', parcelles, sols_suite)
     _ecrire_liste(J(dehors, 'nature.json'), [' "vegetation": []'], 'arbres', arbres,
@@ -3423,7 +3512,7 @@ def exporter_prototype(ecrire=True):
     _ecrire_liste(J(dehors, 'zones.json'), [], 'zones', zones, [('bordures', bordures)])
     _ecrire_liste(J(dehors, 'chemins.json'), [], 'noeuds', noeuds, [('aretes', aretes), ('verrous', {})])
     print('prototype écrit: %d bâtiments, %d voies, %d parcelles, %d nœuds, %d arêtes, %d meubles posés, %d générés' % (
-        len(bats), len(rails), len(parcelles), len(noeuds), len(aretes), len(poses), len(generes)))
+        len(bats) + len(suites), len(rails), len(parcelles), len(noeuds), len(aretes), len(poses), len(generes) + len(ville)))
     return donnees
 
 
