@@ -122,8 +122,8 @@ export function* joinSteps(
   yield* boundsSteps(into);
 }
 
-/** Triangles d'un morceau de sol: une dizaine de pavés, ou quelques mètres de ballast. */
-const TRIANGLES_PER_SPAN = 128;
+/** Triangles d'un morceau de sol: moins d’une dizaine de pavés, ou quelques mètres de ballast. */
+const TRIANGLES_PER_SPAN = 96;
 
 /**
  * Coupe un maillage déjà fait en morceaux de triangles voisins dans son index, avec la boîte de

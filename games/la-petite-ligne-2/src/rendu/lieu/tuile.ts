@@ -1258,7 +1258,7 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
 }
 
 /**
- * Dallages et ballast: seuls partent les morceaux que la vue montre, ou dont l'ombre y tombe
+ * Dallages, ballast et files (haies, murs, grilles): seuls partent les morceaux que la vue montre, ou dont l'ombre y tombe
  * (`sun`), comme pour les arbres. Le maillage reste un seul appel et garde son ordre.
  */
 function* trimGround(kit: TileKit, mesh: Mesh, sun: boolean): Generator<void, void> {
@@ -1366,6 +1366,7 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
       mesh.name = `file-${sort}`;
       mesh.receiveShadow = true;
       view.add(mesh);
+      yield* trimGround(kit, mesh, true);
       yield;
     }
 

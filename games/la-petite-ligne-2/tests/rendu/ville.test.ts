@@ -41,6 +41,7 @@ describe('Hautefonte: budget par vue', () => {
       for (const [width, minutes] of [
         [18, 735],
         [28, 450],
+        [28, 1350],
         [28, 735],
         [28, 1080],
       ] as const) {

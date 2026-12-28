@@ -572,6 +572,13 @@ export function sleepersOf(
         path.point(s, point);
         path.dir(s, dir);
         if (point.x < x0 || point.x >= x1 || point.y < y0 || point.y >= y1) continue;
+        // À un branchement, une file de l'autre voie passerait sur la plaque.
+        if (
+          paths.some(
+            (other) => other !== path && other.within(point, rail.halfGauge * 2 + plate.w / 2),
+          )
+        )
+          continue;
         out.push({
           x: point.x,
           z: point.y,

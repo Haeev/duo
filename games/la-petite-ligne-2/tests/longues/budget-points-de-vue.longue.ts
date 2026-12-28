@@ -20,7 +20,7 @@ describe.each(['aubrune', 'hautefonte'])('%s: tous les points du graphe, vue de 
     const view = await buildPlaceView(content, id);
     const rows: { point: string; minutes: number; triangles: number; appels: number }[] = [];
     for (const [point, { x, y }] of nodes)
-      for (const minutes of [450, 720, 1080]) {
+      for (const minutes of [450, 720, 1080, 1350]) {
         view.look(x, y, 28, minutes);
         const { triangles, calls } = view.count();
         rows.push({ point, minutes, triangles: Math.round(triangles), appels: calls });

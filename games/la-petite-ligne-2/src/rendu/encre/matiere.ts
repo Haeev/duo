@@ -1792,6 +1792,11 @@ void main() {
       code = mod(code, 32.0);
       float grassy = step(15.5, code);
       layer = mod(code, 16.0);
+      // Au-delà de la carte, la case du bord se prolonge sans fin: un dallage y répéterait le même
+      // carreau de texture à perte de vue. Il ne garde que sa teinte.
+      vec2 past = abs(g * uGroundRect.zw + uGroundRect.xy - 0.5);
+      if (uGroundRect.z > 0.0 && max(past.x, past.y) > 0.5 && abs(layer - ${LAYER.slab.toFixed(1)}) < 0.5)
+        layer = ${LAYER.plain.toFixed(1)};
       base = cell.rgb;
       // Berge: à moins de 80 cm environ de l'eau, l'herbe laisse voir la terre (bord tremblé, l'ourlet
       // d'herbe reste en haut de la pente); plus bas la terre est mouillée, et au ras de l'eau un

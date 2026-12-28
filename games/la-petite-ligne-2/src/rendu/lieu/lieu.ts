@@ -376,16 +376,27 @@ export class PlaceScene {
     for (const id of this.waiting) {
       const view = this.fixed.get(id);
       if (view !== undefined && (view.busy || view.isHeld)) continue;
+      // Rentrer refait tout le carré: on attend que plus aucun voisin ne soit visé, effacé ou prêté.
+      // Sinon la visée qui passe d'un meuble à l'autre le referait à chaque fois.
+      if (view !== undefined && !view.joined && this.stirring(view.volume)) continue;
       this.waiting.delete(id);
       if (view !== undefined && !view.joined) this.staleSquare(view.volume);
     }
+  }
+
+  /** Un meuble de son carré sert-il en ce moment ? Une prise permanente (barrière) ne compte pas. */
+  private stirring(volume: SceneVolume): boolean {
+    const square = this.squares.get(squareOf(volume.x, volume.y));
+    return (
+      square?.ids.some((id) => this.lent.has(id) || this.fixed.get(id)?.busy === true) === true
+    );
   }
 
   /**
    * Refait un carré à refaire, s'il y en a: une image en porte un seul, rien ne se fige. D'ici
    * là, chaque meuble se dessine à part, à la même place: l'image est la même. Un meuble visé, à
    * demi effacé ou prêté à un geste reste à part et n'empêche pas les autres d'être réunis; il
-   * fait refaire son carré quand il redevient libre. Vrai si un carré a été refait.
+   * fait refaire son carré quand plus rien n'y bouge. Vrai si un carré a été refait.
    */
   regroup(): boolean {
     const { grouping, inked } = this;

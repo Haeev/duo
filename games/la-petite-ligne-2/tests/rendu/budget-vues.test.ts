@@ -30,6 +30,7 @@ const HOT = [
   ['n1', 208.5, 92],
   ['porte-ecole', 247.5, 106.5],
   ['gr0', 182.5, 108],
+  ['porte-forge', 266.5, 106.5],
 ] as const;
 
 /** Points de vue: x, y, largeur (m). Place, quai, bois serré, rivière, centre du bourg, voie. */
@@ -63,6 +64,19 @@ describe('budget par vue d’Aubrune', () => {
         }
       expect(over).toEqual([]);
     });
+
+  it('compte la même chose quel que soit le chemin suivi', () => {
+    const measure = (x: number, y: number, minutes: number): number => {
+      aubrune.look(x, y, 28, minutes);
+      return aubrune.count().triangles;
+    };
+    const first = measure(208.5, 92, 450);
+    measure(210, 93, 1080);
+    measure(259.5, 108, 720);
+    expect(measure(208.5, 92, 450)).toBe(first);
+    measure(208.5, 92, 1080);
+    expect(measure(208.5, 92, 450)).toBe(first);
+  });
 
   it('ne perd aucun point de l’image en écartant les exemplaires hors du champ', () => {
     for (const [, x, y] of HOT.slice(0, 8)) {

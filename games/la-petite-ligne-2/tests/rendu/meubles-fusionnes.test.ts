@@ -218,6 +218,35 @@ describe('meubles fixes réunis par carré', () => {
       expect(shown(s, id, x), id).toEqual(JOINED);
   });
 
+  it('ne refait pas le carré à chaque meuble visé, l’un après l’autre', () => {
+    const s = scene();
+    s.setStates(new Map([['a', 'chipped']]));
+    s.aimable('b')?.setGlow(0.1);
+    expect(s.regroup()).toBe(true);
+    // La visée passe de « b » à « c », puis à « a », et revient: rien n'est refait.
+    for (const [from, to] of [
+      ['b', 'c'],
+      ['c', 'a'],
+      ['a', 'c'],
+    ] as const) {
+      s.aimable(from)?.setGlow(0);
+      s.aimable(to)?.setGlow(0.1);
+      for (let i = 0; i < 3; i++) expect(s.regroup(), `${from} puis ${to}`).toBe(false);
+    }
+    expect(shown(s, 'a', 2)).toEqual(JOINED);
+    expect(shown(s, 'b', 4)).toEqual(APART);
+    // Plus rien n'est visé: une seule réfection rend « b » à son carré.
+    s.aimable('c')?.setGlow(0);
+    expect(s.regroup()).toBe(true);
+    expect(s.regroup()).toBe(false);
+    for (const [id, x] of [
+      ['a', 2],
+      ['b', 4],
+      ['c', 6],
+    ] as const)
+      expect(shown(s, id, x), id).toEqual(JOINED);
+  });
+
   it('ne montre pas dans une pièce un carré refait pendant qu’on y est', () => {
     const s = scene();
     s.showWhere((v) => !outdoor(v));
