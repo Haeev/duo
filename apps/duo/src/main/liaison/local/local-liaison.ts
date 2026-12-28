@@ -293,9 +293,12 @@ export class LocalLiaison implements Liaison {
     if (deadline === null) return;
     this.deadlineTimer = setTimeout(
       () => {
+        this.deadlineTimer = null;
         this.applyOwn({ type: 'tick' });
+        // Minuteur sonné une fraction trop tôt: le tick n'a rien changé, on réarme.
+        this.armDeadline();
       },
-      Math.max(0, deadline - Date.now()),
+      Math.max(0, deadline - Date.now()) + 1,
     );
   }
 
