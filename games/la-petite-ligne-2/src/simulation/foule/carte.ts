@@ -10,6 +10,7 @@
  * posée sur la chaussée, là où le plan trace une traversée).
  */
 import { decodeTerrain } from '../../donnees/carte';
+import { drain, type Steps } from '../../donnees/etapes';
 import type { MapDef } from '../../donnees/schemas/lieu';
 
 /** Emprise au sol d'un meuble solide (m). */
@@ -73,6 +74,8 @@ export interface CrowdGround {
   readonly rails: readonly CrowdRail[];
 }
 
+const ROWS_PER_STEP = 16;
+
 const CACHE = new WeakMap<MapDef, WeakMap<readonly CrowdBox[], CrowdGround>>();
 
 function mark(cells: Uint8Array, cols: number, rows: number, r: CrowdBox, bit: number): void {
@@ -90,6 +93,11 @@ function mark(cells: Uint8Array, cols: number, rows: number, r: CrowdBox, bit: n
  * les passants la demandent plusieurs fois).
  */
 export function crowdGround(map: MapDef, solids: readonly CrowdBox[]): CrowdGround {
+  return drain(groundSteps(map, solids));
+}
+
+/** La même grille, qui cède la main toutes les `ROWS_PER_STEP` rangées (un lieu qui arrive). */
+export function* groundSteps(map: MapDef, solids: readonly CrowdBox[]): Steps<CrowdGround> {
   let bySolids = CACHE.get(map);
   const known = bySolids?.get(solids);
   if (known !== undefined) return known;
@@ -102,7 +110,8 @@ export function crowdGround(map: MapDef, solids: readonly CrowdBox[]): CrowdGrou
   const road = legend.indexOf(ROAD_NATURE);
   const ballast = legend.map((name) => BALLAST_NATURES.has(name));
   if (terrain !== null)
-    for (let y = 0; y < map.height; y++)
+    for (let y = 0; y < map.height; y++) {
+      if (y % ROWS_PER_STEP === 0) yield;
       for (let x = 0; x < map.width; x++) {
         const code = terrain[y * map.width + x] ?? 0;
         const bit = code === road ? GROUND.road : ballast[code] === true ? GROUND.ballast : 0;
@@ -110,9 +119,12 @@ export function crowdGround(map: MapDef, solids: readonly CrowdBox[]): CrowdGrou
         for (let sy = 0; sy < SUB; sy++)
           for (let sx = 0; sx < SUB; sx++) cells[(y * SUB + sy) * cols + x * SUB + sx] = bit;
       }
+    }
+  yield;
   for (const r of map.blocked) mark(cells, cols, rows, r, GROUND.wall);
   // Hors du dehors (les intérieurs, l'annexe): mur.
-  for (let y = 0; y < rows; y++)
+  for (let y = 0; y < rows; y++) {
+    if (y % ROWS_PER_STEP === 0) yield;
     for (let x = 0; x < cols; x++) {
       const mx = (x + 0.5) / SUB;
       const my = (y + 0.5) / SUB;
@@ -124,6 +136,7 @@ export function crowdGround(map: MapDef, solids: readonly CrowdBox[]): CrowdGrou
       )
         cells[y * cols + x] = (cells[y * cols + x] ?? 0) | GROUND.wall;
     }
+  }
   for (const s of solids) mark(cells, cols, rows, s, GROUND.solid);
   const at = (x: number, y: number): number => {
     const cx = Math.floor(x * SUB);

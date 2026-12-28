@@ -17,7 +17,7 @@ import { createStageAudio } from '../../../audio/musique/scene';
 import { loadMusicTable } from '../../../audio/musique/table';
 import { loadTimbres } from '../../../audio/musique/timbres';
 import { loadContent } from '../../../donnees/charger';
-import { DATA_FILES } from '../../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../donnees/fichiers-outils';
 import type { AirNote, AirScore } from '../../../donnees/schemas/air';
 import type { PlayerIndex } from '../../../donnees/schemas/communs';
 import type { WorldState } from '../../../etat/monde';
@@ -36,7 +36,7 @@ import '../../encre/cadres.css';
 import '../../encre/encre.css';
 
 const params = new URLSearchParams(location.search);
-const content = loadContent(DATA_FILES);
+const content = loadContent(ALL_DATA_FILES);
 const airId = params.get('air') ?? 'air-marche-de-la-halte';
 const score: AirScore | undefined = content.airs[airId]?.score;
 if (score === undefined) throw new Error(`air sans partition: ${airId}`);

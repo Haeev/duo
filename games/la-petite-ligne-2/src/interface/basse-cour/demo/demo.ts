@@ -6,7 +6,7 @@
  * `data-envois`; l'événement de fenêtre `demo-autre-caresse` fait agir l'autre joueur.
  */
 import { loadContent } from '../../../donnees/charger';
-import { DATA_FILES } from '../../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../donnees/fichiers-outils';
 import type { PlayerIndex } from '../../../donnees/schemas/communs';
 import type { Intent } from '../../../simulation/noyau/entrees';
 import type { GameEvent } from '../../../simulation/noyau/evenements';
@@ -23,10 +23,10 @@ if (new URLSearchParams(location.search).get('interface') !== 'ancien')
 
 // Le poulailler d'essai vit à la halte d'essai: la démonstration le pose au lieu de départ.
 const COOP = 'poulailler';
-const gare = DATA_FILES['lieux/essai-gare/carte.json'] as { objects: unknown[] };
-const settings = DATA_FILES['commun/reglages.json'] as { start: Record<string, unknown> };
+const gare = ALL_DATA_FILES['lieux/essai-gare/carte.json'] as { objects: unknown[] };
+const settings = ALL_DATA_FILES['commun/reglages.json'] as { start: Record<string, unknown> };
 const content = loadContent({
-  ...DATA_FILES,
+  ...ALL_DATA_FILES,
   // La partie commence à la gare d'essai (le jeu, lui, part désormais du wagon).
   'commun/reglages.json': { ...settings, start: { ...settings.start, place: 'essai-gare' } },
   'lieux/essai-gare/carte.json': {

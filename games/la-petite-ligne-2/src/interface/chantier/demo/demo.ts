@@ -8,7 +8,7 @@
  * `?joueur=1` montre l'écran de l'invité; `?interface=ancien` le thème clair.
  */
 import { loadContent } from '../../../donnees/charger';
-import { DATA_FILES } from '../../../donnees/fichiers';
+import { ALL_DATA_FILES } from '../../../donnees/fichiers-outils';
 import type { PlayerIndex } from '../../../donnees/schemas/communs';
 import { aimOf } from '../../../simulation/briques/visee';
 import { idleInput, type Intent } from '../../../simulation/noyau/entrees';
@@ -27,7 +27,7 @@ const local: PlayerIndex = params.get('joueur') === '1' ? 1 : 0;
 const state = location.hash.slice(1) || 'devis';
 
 const HOUSE = 'maison-du-garde';
-const files: Record<string, unknown> = { ...DATA_FILES };
+const files: Record<string, unknown> = { ...ALL_DATA_FILES };
 const settings = files['commun/reglages.json'] as { start: Record<string, unknown> };
 files['commun/reglages.json'] = {
   ...settings,

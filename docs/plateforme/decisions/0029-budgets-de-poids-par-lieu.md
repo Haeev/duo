@@ -1,11 +1,11 @@
-# ADR 0029: Budgets de poids par lieu pour les sons et les décors (La Petite Ligne)
+# ADR 0029: Budgets de poids par lieu (La Petite Ligne)
 
 | Champ | Valeur |
 |---|---|
-| Statut | acceptée (décision du client du 2026-12-27: « Budget par lieu ») |
+| Statut | acceptée (décision du client du 2026-12-27: « Budget par lieu »); étendue aux portraits et aux fiches de données, chargés à l'arrivée (décision du client du 2026-12-28) |
 | Date | 2026-12-27 |
 | Rédacteur | session « Petites tâches » |
-| Jeu | `games/la-petite-ligne-2`; garde-fou `tests/poids-paquet.test.ts` |
+| Jeu | `games/la-petite-ligne-2`; garde-fous `tests/poids-paquet.test.ts` et `vite.config.ts` (`CODE_BUDGET`) |
 
 ## Contexte
 
@@ -41,3 +41,57 @@ Marge: seuls la place de la gare et ses cinq briques de rue sont livrés. Les so
 
 - Aubrune n'a plus que 5 Ko de marge sur les sons (1 881 875 octets sur 1 887 436): son prochain effet sonore demandera une décision.
 - Les bâtiments d'Hautefonte, quand ils arriveront dans `assets/lieux`, compteront dans la famille commune « bâtiments » (33 fichiers sur 34): hors de cette décision.
+
+## Amendement du 2026-12-28: portraits et fiches chargés à l'arrivée
+
+### Contexte
+
+Les portraits et les fiches de tous les lieux étaient dans deux lots lus au démarrage, presque pleins sans Hautefonte (`portraits-dessins` 2 598 285 octets sur 2 650 000, `fichiers` 1 806 716 sur 1 840 000). Hautefonte montée portait `fichiers` à 2 284 758 et faisait refuser la fabrication.
+
+### Options
+
+1. Relever les plafonds: le démarrage s'alourdit à chaque lieu, visité ou non.
+2. Déclarer chaque lieu à la main dans le code (une liste de motifs par lieu): simple, mais le moteur change à chaque lieu.
+3. Une déclaration par lieu (`lot.json`), que la fabrication lit pour partager les fichiers entre les lots.
+
+### Décision
+
+Option 3. Les trois plafonds du démarrage ne changent pas.
+
+- `donnees-src/lieux/<lieu>/lot.json` nomme les séries de meubles et les portraits qui ne servent qu'à ce lieu. Le greffon `outils/lots-lieux.ts` en fait deux lots, `fiches-<lieu>` et `portraits-<lieu>`. Un lieu sans `lot.json` (Aubrune, les lieux d'essai) reste au démarrage.
+- La fiche `lieu.json` reste au démarrage: le jeu sait que le lieu existe et s'il est ouvert (`content.awaited`). Un lieu fermé ne charge rien d'autre.
+- Chaque machine lit ses lots d'avance, dès qu'un départ se prépare: montée à bord, départ demandé, scène en cours qui en demande un (`foreseenPlaces`). Si le lieu n'est pas prêt à l'heure du départ, le départ attend. L'invité garde l'ancien lieu à l'écran tant que le nouveau n'est pas entier.
+- Reprise: l'hôte charge, avant d'ouvrir la séance, le lieu de la sauvegarde et tous ceux où l'on est allé; l'invité fait de même avant d'afficher quoi que ce soit.
+- Les contrôles du démarrage s'appliquent au lieu qui arrive, par tranches de 5 ms entre deux images: celui de la foule demande à lui seul environ 1,6 s dans l'environnement de production.
+
+Budgets ajoutés (lieu monté; règle: relevé plus 15 %, arrondi aux 50 000 octets supérieurs; pour les sources des portraits, quatre fois le relevé, comme les sons):
+
+| Lot ou famille | Relevé du 2026-12-28 | Budget |
+|---|---|---|
+| lot `fiches-hautefonte` | 514 811 octets | 600 000 |
+| lot `portraits-hautefonte` | 350 537 octets | 450 000 |
+| sources, fiches hautefonte | 729 473 octets, 134 fichiers | 850 000, 160 fichiers |
+| sources, portraits hautefonte | 0,33 Mo, 6 fichiers | 1,4 Mo, 24 fichiers |
+
+Démarrage après le changement, lieu fermé: `fichiers` 1 760 181 octets (79 819 de marge, contre 33 284), `portraits-dessins` 2 308 518 (341 482, contre 51 715), `index` 2 650 434 (49 566, contre 52 504: le chargeur y ajoute 2 938 octets).
+
+### Conséquences
+
+- `content.props`, `places`, `awaited`, `time` et `book` sont remplacés quand un lieu arrive: le code les relit sur `content` et n'en garde pas de copie; une table qu'on en tire se garde sous la table d'origine (`WeakMap`, exemple: `allShops`).
+- Un lieu à lots ne cite que le démarrage et lui-même: chacun se charge seul. Aubrune et le socle commun ne citent d'un lieu à lots que son nom, ses points et ses objets de photo.
+- Un meuble d'une série réservée à un lieu ne se cite pas ailleurs. En jeu, la faute arrête le démarrage si elle est dans un lieu sans lot ou dans le socle, mais seulement le voyage si elle est dans un autre lieu à lots: `tests/lots-lieux.test.ts` la refuse avant, partout. Un personnage qui se montre dans deux lieux garde son portrait au démarrage (Anatole).
+- L'avancement de l'histoire (`storyProgress`) compte les suites des lieux présents: celle d'un lieu à lots n'y entre qu'à l'arrivée, si elle a une `saga` (Hautefonte n'en a pas aujourd'hui).
+- L'Atelier et les pages de démonstration lisent tout d'un coup (`src/donnees/fichiers-outils.ts`).
+- Le code propre à Hautefonte reste dans `index`: environ 110 000 octets (foule 54 000, service 28 000, rue 27 000, immeubles 3 000). Les façades, les devantures et l'écran du service sont déjà des lots à part. En sortir le reste demande d'enregistrer après coup les systèmes de simulation, les briques et les contrôles de données, aujourd'hui importés d'office: gain de 4 % au plus, sur le code qui fait autorité chez l'hôte. Non fait.
+
+### Recette: ajouter un lieu
+
+1. `pnpm nouveau lieu <lieu>`, puis `pnpm lieu <lieu> --creer`: son dossier et son plan.
+2. Copier `donnees-src/_gabarits/lot.jsonc` en `donnees-src/lieux/<lieu>/lot.json`, sans les commentaires.
+3. `series`: les séries de meubles qui ne servent qu'à lui (champ `series` des fiches de `commun/meubles/`).
+4. `portraits`: les habitants qu'on ne rencontre que là.
+5. Monter le lieu dans `donnees/lieux/<lieu>/`, puis `pnpm build`: les lots `fiches-<lieu>` et `portraits-<lieu>` apparaissent.
+6. Au-delà de 256 Ko, la fabrication refuse un lot sans budget: ajouter sa ligne à `CODE_BUDGET` (`vite.config.ts`), relevé plus 15 %, en le disant.
+7. Ajouter l'entrée du lieu dans `PLACES` (`tests/poids-paquet.test.ts`): `fiches`, et ce qu'il a de `sons`, `décors` et `portraits`. Un lieu à lots sans entrée fait échouer le test.
+8. `pnpm vitest run tests/lots-lieux.test.ts tests/poids-paquet.test.ts`.
+9. Aucun fichier de `src/` à toucher: s'il en faut un, c'est le moteur qui est à corriger.

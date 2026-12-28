@@ -12,10 +12,10 @@
  * - `comme`: id d'une autre fiche dont on reprend tout (même personne sous deux ids);
  * - `tete` (rond, carre, long, enfant), `corpulence` (mince, moyenne, ronde, enfant),
  *   `age` (adulte, mur, age), `peau` (0 à 7, indice du catalogue de personnages);
- * - `cheveux`: { `coupe` (court, raie, chignon, chignon-bas, carre, aucun), `couleur` };
+ * - `cheveux`: { `coupe` (court, toupet, raie, chignon, chignon-bas, carre, aucun), `couleur` };
  *   `sourcils`: { `couleur`, `epais` }; `iris`; `nez` (rond, pointu, fort);
- * - `haut`: { `type` (pull, col-roule, tee, debardeur, robe), `couleur`, `col` (robe: couleur du
- *   col claudine) }; `gilet`: couleur ou null; `bonnet`: { `couleur`, `bas` (cache les yeux) };
+ * - `haut`: { `type` (pull, col-roule, tee, debardeur, robe, veste), `couleur`, `col` (robe: couleur
+ *   du col claudine; veste: couleur de la chemise) }; `gilet`: couleur ou null; `bonnet`: { `couleur`, `bas` (cache les yeux) };
  * - `bouche`: humeur de repos (sourire, coin, plat); `yeux`: ouverts, mi-clos (endormi), caches;
  *   `content`: rire ou clin (clin d'oeil); `pilosite`: moustache, barbe, trois-jours;
  *   `lunettes`: rondes; `joues`: rougeur au repos; `accessoires`: noms de `PROPS` (le métier);
@@ -465,6 +465,21 @@ const PROPS = {
     front: `<path d="${P`M${g.ears[1] - 6} ${g.ears[2] + 4} Q${g.ears[1] + 6} ${g.ears[2] - 44} ${g.ears[1] + 30} ${g.ears[2] - 52} Q${g.ears[1] + 26} ${g.ears[2] - 28} ${g.ears[1] + 2} ${g.ears[2] + 6} Z`}" fill="#E9E5DC" data-w="0.6"/>
   <path data-w="0.5" fill="none" stroke="${INK}" d="${P`M${g.ears[1] - 4} ${g.ears[2] + 4} Q${g.ears[1] + 10} ${g.ears[2] - 30} ${g.ears[1] + 28} ${g.ears[2] - 48}`}"/>`,
   }),
+  // Patron de brasserie: bavette de toile entre les revers de la veste.
+  tablier: (g, b) => ({
+    front: `<path id="bavette" d="${P`M${C - 35} 201 Q${C} 204 ${C + 35} 201 L${C + 38} 232 L${C - 38} 232 Z`}" fill="#D9CAAE"/>
+  <path data-clip="bavette" data-w="0" d="${P`M${C + 18} 198 L${C + 44} 198 L${C + 44} 234 L${C + 22} 234 Z`}" fill="#B8A17E"/>
+  <path data-w="0.35" fill="none" stroke="${INK}" d="${P`M${C - 30} 208 Q${C} 211 ${C + 30} 208`}"/>`,
+  }),
+  // La louche qu'il brandit comme un bâton de chef de gare.
+  louche: (g, b, { skin }) => ({
+    front: `<path d="${P`M${C - 73} 212 L${C - 78} 146 L${C - 72} 145 L${C - 65} 211 Z`}" fill="${STEEL}" data-w="0.55"/>
+  <path id="cuilleron" d="${P`M${C - 91} 127 Q${C - 91} 151 ${C - 75} 151 Q${C - 59} 151 ${C - 59} 127 Z`}" fill="${STEEL}" data-w="0.7"/>
+  <path data-clip="cuilleron" data-w="0" d="${P`M${C - 87} 130 L${C - 81} 132 Q${C - 81} 142 ${C - 75} 148 Q${C - 87} 146 ${C - 87} 130 Z`}" fill="#DED3BC"/>
+  <ellipse cx="${n(C - 75)}" cy="127" rx="16" ry="6.5" fill="#4A4D52" data-w="0.6"/>
+  <path d="${P`M${C - 84} 232 Q${C - 90} 212 ${C - 78} 203 L${C - 60} 202 Q${C - 48} 212 ${C - 56} 232 Z`}" fill="${skin}"/>
+  <path d="${P`M${C - 76} 212 Q${C - 68} 208 ${C - 60} 212 M${C - 77} 221 Q${C - 68} 217 ${C - 59} 221`}" fill="none" stroke="${INK}" data-w="0.5"/>`,
+  }),
   // Agent de consigne: l'étiquette numérotée d'un bagage, au bout de sa ficelle.
   etiquette: (g, b) => ({
     front: `<path data-w="0.5" fill="none" stroke="${INK}" d="${P`M${C + 18} ${b.ty + 12} Q${C + 34} ${b.ty + 20} ${C + 36} ${b.ty + 32}`}"/>
@@ -496,6 +511,18 @@ function hair(g, h) {
         clipShadow('cheveux'),
         shine('cheveux'),
         `<path data-w="0.4" fill="none" stroke="${INK}" d="${P`M${L + 14} ${T + 10} Q${L + 22} ${T + 4} ${L + 32} ${T + 4} M${C + 20} ${T + 2} Q${C + 30} ${T + 4} ${C + 36} ${T + 12}`}"/>`,
+      );
+      break;
+    // Boucles roulées sur le front et houppe relevée (hair-short vu de face, comme en jeu).
+    case 'toupet':
+      front.push(
+        `<path id="houppe" d="${P`M${C - 38} ${T + 4} Q${C - 50} ${T - 12} ${C - 30} ${T - 17} Q${C - 16} ${T - 27} ${C} ${T - 21} Q${C + 18} ${T - 27} ${C + 31} ${T - 17} Q${C + 50} ${T - 11} ${C + 38} ${T + 4} Z`}" fill="${c}"/>`,
+        `<path data-clip="houppe" data-w="0" d="${P`M${C + 12} ${T - 30} Q${C + 36} ${T - 14} ${C + 22} ${T + 6} L${C + 60} ${T + 6} L${C + 60} ${T - 30} Z`}" fill="${sh}"/>`,
+        `<path data-clip="houppe" data-w="0" d="${P`M${C - 36} ${T - 6} Q${C - 26} ${T - 17} ${C - 6} ${T - 16} Q${C - 24} ${T - 12} ${C - 32} ${T - 1} Z`}" fill="${hi}"/>`,
+        `<path id="cheveux" d="${P`M${L - 1} ${T + 52} Q${L - 5} ${T + 6} ${L + 16} ${T + 1} Q${C - 24} ${T - 9} ${C - 13} ${T - 2} Q${C} ${T - 10} ${C + 13} ${T - 2} Q${C + 26} ${T - 9} ${R - 16} ${T + 1} Q${R + 5} ${T + 6} ${R + 1} ${T + 52} Q${R - 3} ${T + 34} ${R - 13} ${T + 26} Q${C} ${T + 16} ${L + 13} ${T + 26} Q${L + 3} ${T + 34} ${L - 1} ${T + 52} Z`}" fill="${c}"/>`,
+        clipShadow('cheveux'),
+        `<path data-w="0.5" fill="none" stroke="${INK}" d="${P`M${C - 27} ${T - 1} Q${C - 42} ${T + 12} ${C - 24} ${T + 19} Q${C - 6} ${T + 21} ${C} ${T + 11} Q${C + 6} ${T + 21} ${C + 24} ${T + 19} Q${C + 42} ${T + 12} ${C + 27} ${T - 1} M${C} ${T + 11} Q${C + 4} ${T + 3} ${C - 3} ${T - 2}`}"/>`,
+        `<path data-w="0" d="${P`M${C - 27} ${T + 9} Q${C - 22} ${T + 1} ${C - 9} ${T + 3} Q${C - 20} ${T + 6} ${C - 24} ${T + 13} Z`}" fill="${hi}"/>`,
       );
       break;
     case 'raie':
@@ -643,6 +670,18 @@ function bust(f, g, b, skin, skinSh) {
         `<path data-clip="col" data-w="0" d="${P`M${C + 6} ${ty - 20} L${C + 40} ${ty - 20} L${C + 40} ${ty + 30} L${C + 12} ${ty + 30} Z`}" fill="${sh}"/>`,
         `<path data-w="0.4" fill="none" stroke="${INK}" d="${P`M${C - nw - 6} ${ty - 4} Q${C} ${ty + 4} ${C + nw + 6} ${ty - 4}`}"/>`,
       );
+    if (top.type === 'veste') {
+      const k = tissu(top.col ?? 'craie');
+      const lapel = (i) =>
+        P`M${C + i * (nw + 5)} ${ty - 5} Q${C + i * 34} ${ty - 2} ${C + i * 44} ${ty + 13} L${C + i * 34} ${ty + 20} L${C + i * 39} ${ty + 27} Q${C + i * 28} ${ty + 40} ${C + i * 17} ${ty + 52} Q${C + i * 21} ${ty + 24} ${C + i * (nw + 2)} ${ty + 6} Z`;
+      out.push(
+        `<path id="chemise" d="${P`M${C - nw - 6} ${ty + 2} Q${C} ${ty + 22} ${C + nw + 6} ${ty + 2} L${C + 18} 232 L${C - 18} 232 Z`}" fill="${k}" data-w="0"/>`,
+        `<path data-clip="chemise" data-w="0" d="${P`M${C + 8} ${ty} L${C + 40} ${ty} L${C + 40} 232 L${C + 5} 232 Z`}" fill="${shade(k)}"/>`,
+        `<path data-w="0.6" fill="none" stroke="${INK}" d="${P`M${C - nw - 6} ${ty + 2} Q${C} ${ty + 22} ${C + nw + 6} ${ty + 2}`}"/>`,
+        `<path d="${lapel(-1)}" fill="${c}" data-w="0.65"/>`,
+        `<path d="${lapel(1)}" fill="${sh}" data-w="0.65"/>`,
+      );
+    }
     if (top.type === 'robe') {
       const k = tissu(top.col ?? 'craie');
       out.push(

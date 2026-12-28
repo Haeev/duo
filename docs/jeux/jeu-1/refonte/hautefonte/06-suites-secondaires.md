@@ -59,7 +59,7 @@ Total: 75 + 90 + 75 + 75 + 75 + 75 = **465 minutes, soit 7 h 45**.
 | Étape | Objectif affiché | Où et activité | Chacun | Objets et saison | Rattrapage | Durée |
 |---|---|---|---|---|---|---|
 | `plaintes` | « Lis les sept plaintes pour chaussures gauches, chacun trois, et dis ce qu'elles ont en commun. » | commissariat (8 h à 20 h); **Rapprochements** (sept plaintes: adresse, heure, taille) | chacun lit sa pile | documents de la suite | variante scène | 7 min |
-| `l-aube` | « Photographie les perrons des Quais à l'aube (4 h 30 à 6 h): l'un guette le pont, l'autre le quai aux Ormes. » | Quais; **photo** (deux postes) | chacun cadre une rive sans voir l'autre | appareil du carnet, toute saison | on peut rejouer chaque aube; la photo rate sans pénalité | 7 min |
+| `l-aube` | « Photographie les perrons des Quais à l'aube (4 h 30 à 6 h): l'un guette le pont, l'autre le quai aux Ormes. » | Quais; **photo** (deux postes) | chacun cadre une rive sans voir l'autre | appareil du carnet, toute saison | on peut rejouer chaque aube; la photo rate sans pénalité; on vient par le halage (1 h 31 de jeu: partir vers 3 h) ou l'on dort aux Quais (aucun lieu de sommeil n'y est prévu) | 7 min |
 | `la-cache` | « Cherche ce qui brille sous la péniche d'Éloi. » | `quais-ecluse`; **fouilles** (la bêche, sans pelle) | l'un fouille, l'autre lit le plan d'Éloi et guide | la bêche (fournie) | variante scène | 6 min |
 | `pirate` | « Demande à Éloi pourquoi son chat a l'air coupable. » | `quais-ecluse` | dialogue: Pirate est **gaucher** et « ne sait prendre que les gauches »; sous la *Marguerite*: dix-neuf chaussures gauches et une vieille chaussure de bal (à la droite introuvable) | | | 4 min |
 | `les-rendre` | « Rends les chaussures gauches à leurs propriétaires: dix-neuf sur les Quais. » | Quais; trois petites scènes à deux (un cordonnier, une dame, un facteur) | l'un trouve la bonne personne, l'autre la bonne pointure | chaussures (fournies) | si on en oublie, Pirate les rapporte | 7 min |
@@ -72,9 +72,9 @@ Total: 75 + 90 + 75 + 75 + 75 + 75 = **465 minutes, soit 7 h 45**.
 | Étape | Objectif | Où et activité | Chacun | Objets | Rattrapage | Durée |
 |---|---|---|---|---|---|---|
 | `la-gantiere` | « Va voir la statue du square du Chardon: les habitants jurent qu'elle bouge. » | `arcades-square`; observation de jour | l'un regarde le visage, l'autre le dos | | variante scène | 5 min |
-| `trois-poses` | « Photographie la statue à 22 h 30, à 23 h 30 et à minuit et demi: l'un du toit plat des Halles (échelle de service), l'autre du banc. » | nuit jouable (10 min réelles, avant 1 h); **photo** | chacun a sa vue; il faut se dire « elle a changé » | appareil du carnet | si on n'est pas là à ces heures, une reconstitution à toute heure | 10 min |
+| `trois-poses` | « Photographie la statue à 22 h 30, à 23 h 30 et à minuit et demi: l'un du toit plat de la remise des jardiniers, au coin sud-est du square (échelle de service), l'autre du banc. » | nuit jouable (10 min réelles, avant 1 h); **photo** | chacun a sa vue; il faut se dire « elle a changé » | appareil du carnet | si on n'est pas là à ces heures, une reconstitution à toute heure; après la pose de 0 h 30, Zita laisse la porte de la cave ouverte et la lampe de la venelle allumée | 10 min |
 | `la-filature` | « Un habitué jure avoir vu un homme au grand sac monter aux Quais: suis-le. L'un monte dans la Ceinture de 21 h 48 (Gare), l'autre guette l'arrêt des Arcades. » | **filature** (correspondances): l'homme monte à l'arrêt des Quais à 21 h 58 et descend aux Arcades à 22 h 08 | l'un est dans le tram, l'autre sur le quai des Arcades; ils déduisent où il va avant qu'il y arrive | | aucun échec: si l'homme s'éloigne, on reprend sa trace à l'arrêt suivant; **conclusion au carnet**: « Il traverse vers le square avec un coussin, une thermos et des plis de tissu » (la même chose que l'ancienne fouille du socle) | 8 min |
-| `philibert-avoue` | « Demande à Philibert à quoi il joue la nuit (square, dès 23 h). » | square | dialogue: **la Gantière est une enseigne articulée en bois**; Philibert, étalagiste retraité, change sa pose chaque nuit pour la **dernière rame de la Ceinture** (23 h): Jo ralentit pour la voir. C'est sa seule vitrine. | | si Philibert n'est pas là, Jo l'avoue | 4 min |
+| `philibert-avoue` | « Demande à Philibert à quoi il joue la nuit (square, dès 23 h). » | square | dialogue: **la Gantière est une enseigne articulée en bois**; Philibert, étalagiste retraité, change sa pose chaque nuit pour la **dernière rame de la Ceinture** (23 h). La Gantière est au bord nord du square, dans l'axe de la rue Basse: Jo la voit 135 m plus loin en traversant la rue, juste avant le tunnel. C'est sa seule vitrine. | | si Philibert n'est pas là, Jo l'avoue | 4 min |
 
 - **Fin.** Aubier ne classe pas: elle **inscrit la statue au registre des curiosités de la ville**, avec Philibert comme gardien; la statue ne change plus de pose en cachette: Philibert la pose ouvertement trois fois par semaine, et la radio l'annonce.
 - **Récompense.** la Gantière comme meuble décoratif (articulée); amitié de Philibert (+30), de Jo; un thème de vitrine « Poses ».
@@ -165,7 +165,7 @@ Durées: ouverture 5, enquête 1 31, enquête 2 27, enquête 3 22, clôture 5: *
 |---|---|---|---|---|---|---|
 | `l-imprimerie` | « Passe à l'imprimerie avant 6 h: Hector veut te dire quelque chose. » | `quais-imprimerie` | dialogue `hector-fermeture`: le dernier numéro, « quand la dernière bobine sera usée » (aucune date) | | | 6 min |
 | `la-tournee` | « Fais la tournée du matin avec Clovis (6 h à 8 h, départ du garage des triporteurs de l'imprimerie): douze adresses, une histoire chacune. » Hors créneau, Clovis: « Demain, six heures, au garage des triporteurs. » | Quais et Gare (chemin de halage); **La Tournée**, variante scène (mécanique à repenser) | Clovis pédale, l'un regarde à droite, l'autre à gauche, en scène; chaque adresse a une micro-histoire (une dame qui lit la dernière page d'abord, un facteur qui aime le sport) | journaux (fournis) | c'est déjà la variante scène | 12 min |
-| `edith` | « Après sa tournée, Clovis monte par la Ceinture de 8 h 10 au Port porter la Gazette à une abonnée qui n'est pas abonnée: rejoins-le chez Édith Sauvage, sous les glycines (Hauteurs, vers 8 h 30; Édith reçoit de 8 h à 20 h). » | `hauteurs-maison-edith` | scène `edith`: elle est sourde, lit à voix haute, a été la voix de Mme Valentine | | | 8 min |
+| `edith` | « Après sa tournée, Clovis monte par la Ceinture de 8 h 10 au Port porter la Gazette à une abonnée qui n'est pas abonnée: rejoins-le chez Édith Sauvage, sous les glycines (Hauteurs, vers 9 h; Édith reçoit de 8 h à 20 h). » | `hauteurs-maison-edith` | scène `edith`: elle est sourde, lit à voix haute, a été la voix de Mme Valentine | | | 8 min |
 | `la-une` | « Compose la une du dernier numéro: chacun choisit trois titres parmi ce qu'il a vécu. » **[à deux]** | imprimerie, table de composition | l'un compose le texte, l'autre choisit les photos | les « faits » du duo: photos prises, enquêtes closes, fêtes vécues, suites finies | un seul titre minimal (« La Gazette: dernier jour ») si rien n'est joué | 14 min |
 | `la-presse` | « Fais marcher la vieille presse: l'un encre, l'autre feuille. » **[à deux]** | imprimerie | rythme à deux (encre, feuille) | | variante scène | 10 min |
 | `la-tournee-speciale` | « Porte le dernier numéro à toutes les portes: chaque adresse va réagir à tes titres (6 h à 8 h, départ du garage des triporteurs; puis Ceinture de 8 h 10 au Port pour les Arcades et les Hauteurs). » | Quais et Gare au triporteur (chemin de halage); les paquets des Arcades et des Hauteurs montent avec Clovis et les gardes dans la Ceinture de 8 h 10 au Port (scène de tram: la conductrice du matin attend à chaque arrêt le temps d'un paquet); **La Tournée**, variante scène (mécanique à repenser) | Clovis pédale, l'un regarde à droite, l'autre à gauche; dans le tram, l'un tient les paquets, l'autre lit les adresses | | c'est déjà la variante scène | 15 min |
@@ -187,3 +187,15 @@ Durées: ouverture 5, enquête 1 31, enquête 2 27, enquête 3 22, clôture 5: *
 | l'enquête 3 (perroquet) est faite | Colonel dit la demande de Marcel au conseil, une fois, en galerie |
 | « Au Bazar » est faite | les deux sœurs sont côte à côte au conseil |
 | tout est fait | la galerie du conseil est pleine: chaque suite a mis une figure |
+
+## Corrections du 2026-12-28
+
+Report des incohérences de `plan/quartiers/README.md` (section 7), variante la plus proche retenue par le manager.
+
+| N° | Avant | Après |
+|---|---|---|
+| A1 | toit plat des Halles | toit plat de la remise des jardiniers (3 m), à 25 m de la statue |
+| A2 | Jo ralentit pour la voir (le tram ne passe pas au square) | Gantière dans l'axe de la rue Basse, vue à 135 m |
+| A3 | cabaret fermé avant l'arrivée des joueurs | porte de la cave ouverte, lampe allumée |
+| H4 | chez Édith vers 8 h 30 | vers 9 h |
+| Q2 | aube de 4 h 30 à 6 h, première Ceinture au Port à 6 h 10 | venir par le halage, partir vers 3 h |
