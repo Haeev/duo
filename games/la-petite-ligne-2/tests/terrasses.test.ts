@@ -133,7 +133,7 @@ describe('terrasses: les clients', () => {
   it('chacun sur sa chaise, tourné vers la table; jamais deux au même endroit ni un corps dans un meuble', () => {
     const place = placeOf(content);
     const solids = place.crowdSolids;
-    const chairs = place.map.objects.filter((o) => o.type === 'chaise');
+    const chairs = place.map.objects.filter((o) => ['chaise', 'chaise-bistrot'].includes(o.type));
     let sat = 0;
     let walking = 0;
     for (let day = 1; day <= 3; day++)

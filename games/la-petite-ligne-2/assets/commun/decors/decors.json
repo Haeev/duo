@@ -553,6 +553,19 @@
     "metal": 46
    }
   },
+  "arcade-fountain": {
+   "budget": 1400,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "centre de la place des Arcades, on s'assoit au bord",
+   "size": {
+    "d": 5.335,
+    "h": 2.94,
+    "w": 5.335
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 918
+  },
   "archive-boxes": {
    "bottom": 0.0,
    "budget": 280,
@@ -2700,6 +2713,19 @@
     "etoffe": 16,
     "metal": 8
    }
+  },
+  "covered-barrow": {
+   "budget": 500,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "market-barrow fermée pour la nuit",
+   "size": {
+    "d": 1.04,
+    "h": 1.117,
+    "w": 1.824
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 458
   },
   "crate": {
    "bottom": 0.0,
@@ -4915,6 +4941,149 @@
     "metal": 12
    }
   },
+  "door-plate-501": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 501",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 34
+  },
+  "door-plate-502": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 502",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 40
+  },
+  "door-plate-503": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 503",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 38
+  },
+  "door-plate-504": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 504",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 36
+  },
+  "door-plate-505": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 505",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 40
+  },
+  "door-plate-506": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 506",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 40
+  },
+  "door-plate-507": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 507",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 34
+  },
+  "door-plate-508": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 508",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 40
+  },
+  "door-plate-509": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 509",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 40
+  },
+  "door-plate-510": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 510",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 34
+  },
+  "door-plate-511": {
+   "budget": 60,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "plaque du bureau 511",
+   "size": {
+    "d": 0.031,
+    "h": 1.9,
+    "w": 0.62
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 30
+  },
   "douche": {
    "bottom": 0.0,
    "budget": 600,
@@ -6970,6 +7139,19 @@
     "metal": 144
    }
   },
+  "market-stall": {
+   "budget": 700,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "étal du marché, marchand au nord",
+   "size": {
+    "d": 1.801,
+    "h": 2.42,
+    "w": 2.92
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 650
+  },
   "marmite": {
    "bottom": 0.0,
    "budget": 600,
@@ -8723,6 +8905,32 @@
     "vitre": 26
    }
   },
+  "site-hoarding": {
+   "budget": 160,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "ferme un chantier, bout à bout, finie des deux côtés",
+   "size": {
+    "d": 0.23,
+    "h": 1.9,
+    "w": 2.0
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 122
+  },
+  "site-hoarding-posters": {
+   "budget": 220,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "la palissade où la ville colle ses affiches",
+   "size": {
+    "d": 0.23,
+    "h": 1.9,
+    "w": 2.0
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 192
+  },
   "sleeper-stack": {
    "bottom": 0.0,
    "budget": 180,
@@ -8867,6 +9075,19 @@
     "metal": 482,
     "vitre": 10
    }
+  },
+  "station-arch": {
+   "budget": 900,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "dit « gare » au-dessus du porche, on passe dessous",
+   "size": {
+    "d": 0.9,
+    "h": 6.66,
+    "w": 8.0
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 656
   },
   "station-bench": {
    "bottom": 0.0,
@@ -9523,6 +9744,19 @@
     "etoffe": 64,
     "vitre": 4
    }
+  },
+  "tram-gate": {
+   "budget": 520,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "la voie du tram passe entre ses vantaux ouverts",
+   "size": {
+    "d": 2.17,
+    "h": 2.16,
+    "w": 4.0
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 288
   },
   "tram-motor-car": {
    "bottom": 0.02,

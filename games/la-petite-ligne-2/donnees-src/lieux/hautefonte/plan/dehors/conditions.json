@@ -1,4 +1,8 @@
 {
  "schema": 1,
- "conditions": {}
+ "conditions": {
+  "boutiques-ouvertes": {"pourquoi": "ce qu'un commerçant sort sur le trottoir, il le rentre: de 8 h à 19 h", "when": [{"type": "time_is", "from": 480, "to": 1140}]},
+  "etals-fermes": {"pourquoi": "de 19 h au lendemain 7 h, l'étal est bâché sur place: plus personne n'y passe", "when": [{"type": "time_is", "from": 1140, "to": 420}]},
+  "etals-ouverts": {"pourquoi": "les étals de la rue sont garnis de 7 h à 19 h: on y vend jusqu'à midi (commerces/quatre-saisons.json), on les regarde encore l'après-midi", "when": [{"type": "time_is", "from": 420, "to": 1140}]}
+ }
 }

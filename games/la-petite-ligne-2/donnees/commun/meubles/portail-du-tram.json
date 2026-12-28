@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "portail-du-tram",
+  "name": "Portail du tram",
+  "model": "tram-gate",
+  "size": {
+    "w": 4,
+    "h": 3
+  },
+  "solid": false,
+  "placeable": false,
+  "pourquoi": "Portail de fer en travers d'une voie de tram, vantaux calés ouverts le long des rails: la rame passe entre eux sans rien toucher (3,3 m libres pour 2,3 m de caisse, rien au-dessus).",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "structure"
+  }
+}

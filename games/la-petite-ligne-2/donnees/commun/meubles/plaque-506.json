@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "plaque-506",
+  "name": "Plaque du bureau 506",
+  "model": "door-plate-506",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "pourquoi": "Le numéro du bureau 506, au mur près de sa porte: les portes du cinquième se comptent.",
+  "series": "ville",
+  "bricks": [],
+  "placement": {
+    "family": "mural"
+  }
+}
