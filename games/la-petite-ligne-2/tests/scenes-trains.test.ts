@@ -15,6 +15,7 @@ import {
   moveTo,
   open,
   playThrough,
+  pointOf,
   quietAubrune,
   reopen,
   sceneNow,
@@ -72,6 +73,22 @@ describe('trains de l’histoire', () => {
     wait(later, 25);
     expect(onTrack(later)).toBe('');
     expect(later.world.common.story?.train).toBeUndefined();
+  });
+
+  it('les trois voyageurs descendent quand on le dit, sous les yeux des joueurs', () => {
+    const sim = quietAubrune(content, 540, WEDNESDAY, [], ['acte2.fini', 'acte2.train']);
+    open(sim, 'aubrune.acte2.le-train');
+    both(sim, 'quai-e');
+    wait(sim, 0.5);
+    const beats = content.places[AUBRUNE]?.scenes['la-pendule-repart']?.beats ?? [];
+    const last = beats.findIndex((b) => b.do === 'say' && b.text.startsWith('Trois voyageurs'));
+    playThrough(sim, 'la-pendule-repart', { lineSeconds: 6, until: last });
+    for (let i = 0; i < 90; i++) stepHeld(sim, []);
+    const platform = pointOf(sim, 'quai');
+    for (const id of ['lucie', 'colette', 'armand']) {
+      const body = sim.world.places[AUBRUNE]?.villagers[id]?.body ?? { x: 0, y: 0 };
+      expect(Math.hypot(body.x - platform.x, body.y - platform.y), id).toBeLessThan(6);
+    }
   });
 
   it('il arrive en roulant, à la même place chez les deux joueurs', () => {
