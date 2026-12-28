@@ -56,7 +56,7 @@ import {
   type WindowLight,
 } from './matiere';
 import type { PaintedSign } from '../lieu/terrain-rendu';
-import { createFacadeAtlas, facadeAtlasUniform } from '../lieu/atlas-facades';
+import { ATLAS_UNIFORM, createFacadeAtlas } from '../lieu/atlas-facades';
 import type { RenderSnapshot } from './mesure';
 import { InkMeter } from './panneau-mesure';
 import { createMotes, type Motes } from './particules';
@@ -265,6 +265,8 @@ export class InkKit {
   private facadeSigns = '';
   /** Heure du jeu pour les cadrans peints (x: minutes depuis minuit), partagée par les façades. */
   private readonly clock = new Vector4();
+  /** Part allumée (0 à 1) des commerces tenus en ville, par rang (`TradingHouse.slot`). */
+  readonly houses = new Vector4();
   private readonly pass: InkPass;
   private readonly sun = new SunShadow();
   private readonly lamp = new LampShadow();
@@ -452,7 +454,8 @@ export class InkKit {
       { variant: 'facade' },
       {
         uFacades: { value: this.facades },
-        uFacadeAtlas: { value: new Vector4(...facadeAtlasUniform()) },
+        uFacadeAtlas: { value: ATLAS_UNIFORM },
+        uHouses: { value: this.houses },
         uClock: { value: this.clock },
       },
     );

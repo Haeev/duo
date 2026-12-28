@@ -4,21 +4,31 @@
  * chargé seulement quand un lieu a des immeubles de ville: il ne pèse pas sur le lot principal.
  */
 import type { PaintedSign } from './terrain-rendu';
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat } from 'three';
+import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGBAFormat, Vector4 } from 'three';
 import type * as FacadePainter from './facades-peintes';
-import { atlasRows, SHOP_KINDS } from './devantures';
-import { CITY_SETTINGS, FACADE_ORDER } from './reglages-immeubles';
+import { CITY_SETTINGS, FACADE_ORDER, FACADE_ROW_COUNT } from './reglages-immeubles';
 
 type Painter = typeof FacadePainter;
+
+/** Pour le nuanceur: colonnes, rangées (connues avec le pinceau), marge d'une case, part allumée. */
+export const ATLAS_UNIFORM = new Vector4(
+  FACADE_ORDER.length,
+  FACADE_ROW_COUNT,
+  1.5 / CITY_SETTINGS.atlas.cell,
+  CITY_SETTINGS.litShare,
+);
 
 let painter: Painter | null = null;
 let loading: Promise<void> | null = null;
 
-/** Charge le pinceau (une fois); la même promesse ensuite. */
-export function loadFacadePainter(): Promise<void> {
-  loading ??= import('./facades-peintes').then((m) => {
-    painter = m;
-  });
+/** Charge le code de ville (pinceau et formes des immeubles), une fois; la même promesse ensuite. */
+export function loadCityCode(): Promise<void> {
+  loading ??= Promise.all([import('./facades-peintes'), import('./immeubles-ville')]).then(
+    ([m]) => {
+      painter = m;
+      ATLAS_UNIFORM.y = m.ATLAS_ROWS;
+    },
+  );
   return loading;
 }
 
@@ -48,19 +58,9 @@ export function createFacadeAtlas(signs: readonly PaintedSign[] = []): DataTextu
   if (painter !== null) paint(painter);
   else {
     texture.needsUpdate = true;
-    void loadFacadePainter().then(() => {
+    void loadCityCode().then(() => {
       if (!freed && painter !== null) paint(painter);
     });
   }
   return texture;
-}
-
-/** Uniformes de l'atlas pour le nuanceur: colonnes, rangées, marge d'une case, part allumée. */
-export function facadeAtlasUniform(): [number, number, number, number] {
-  return [
-    FACADE_ORDER.length,
-    atlasRows(SHOP_KINDS.length),
-    1.5 / CITY_SETTINGS.atlas.cell,
-    CITY_SETTINGS.litShare,
-  ];
 }

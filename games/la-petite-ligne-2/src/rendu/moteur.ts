@@ -86,6 +86,8 @@ import {
   lampHosts,
   roomHearth,
   type LitSpot,
+  openHouses,
+  type TradingHouse,
   tradingHouses,
 } from './lieu/eclairage';
 import { type TileStats, TiledPlace } from './lieu/grand-lieu';
@@ -456,6 +458,8 @@ class Engine implements GameRenderer {
   private roomLitLamps: readonly Lamp[] | null = null;
   private litFinder: ((x: number, y: number) => LitSpot | null) | null = null;
   private lampHosts: readonly LampHost[] = [];
+  private houses: ReadonlyMap<string, TradingHouse> = new Map();
+  private openHouses: ReadonlySet<string> = new Set();
   private indoor = false;
   private readonly daylight: Daylight;
   private readonly highlight: TargetHighlight;
@@ -954,10 +958,15 @@ class Engine implements GameRenderer {
         undefined,
         this.litFinder,
       );
+      this.openHouses = openHouses(
+        { content: this.options.view.content, world },
+        place,
+        this.houses,
+      );
     }
-    tiled.lightBuildings(this.litBuildings, step);
+    tiled.lightBuildings(this.litBuildings, step, this.openHouses);
     for (const lamp of this.lights?.lamps ?? [])
-      if (lamp.follows !== undefined) lamp.share = tiled.buildingShare(lamp.follows, world.minutes);
+      if (lamp.follows !== undefined) lamp.share = tiled.buildingShare(lamp.follows);
   }
 
   /**
@@ -1127,6 +1136,7 @@ class Engine implements GameRenderer {
     // Le grand lieu d'abord: son relief donne la hauteur du sol à ce qui se pose dessus.
     if (tiled) {
       const buildings = this.options.buildings;
+      this.houses = tradingHouses(this.options.view.content, place);
       this.tiled = new TiledPlace(
         place.map,
         TILE_SETTINGS,
@@ -1152,7 +1162,7 @@ class Engine implements GameRenderer {
           : HARVEST_LOOK,
         {
           crowd: CrowdLayer.wanted(place),
-          houses: tradingHouses(this.options.view.content, place),
+          houses: this.houses,
         },
       );
       this.tiled.eye.camera = this.camera;

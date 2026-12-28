@@ -12,13 +12,8 @@ import { RELIEF_SETTINGS } from '../../src/rendu/lieu/reglages-relief';
 import { CITY_SETTINGS, FACADE_LOOKS } from '../../src/rendu/lieu/reglages-immeubles';
 import { TILE_SETTINGS, type GroundLook } from '../../src/rendu/lieu/reglages-tuiles';
 import { laidTracks } from '../../src/rendu/lieu/aiguillages';
-import {
-  type BoxItem,
-  cityShape,
-  placeSigns,
-  railPieces,
-  sleepersOf,
-} from '../../src/rendu/lieu/terrain-rendu';
+import { cityShape, placeSigns } from '../../src/rendu/lieu/immeubles-ville';
+import { type BoxItem, railPieces, sleepersOf } from '../../src/rendu/lieu/terrain-rendu';
 import { fautesImmeuble, formeVille } from '../../outils/lieu/immeubles';
 
 const PAQUET = fileURLToPath(new URL('../../', import.meta.url));

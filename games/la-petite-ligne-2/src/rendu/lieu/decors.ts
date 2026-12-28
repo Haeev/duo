@@ -10,7 +10,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inkTag } from '../encre/conversion';
 import { inkCode, KIND, LAYER } from '../encre/couches';
-import { loadFacadePainter } from './atlas-facades';
+import { loadCityCode } from './atlas-facades';
 import { gamePlaceBuildings } from './batiments';
 import type { ModelSource } from './lieu';
 import {
@@ -323,11 +323,11 @@ let shared: DecorModels | null = null;
 export function gameDecorModels(): DecorModels {
   // Le jeu attend `ready` avant d'entrer dans le premier lieu: les bâtiments livrés des lieux
   // (rendu encré) se chargent dans la même attente, sinon ils resteraient en volumes provisoires.
-  // Le pinceau des façades peintes aussi (lot à part): sinon la première vue serait un mur uni.
+  // Le code de ville aussi (lot à part): sinon la première vue serait un mur uni.
   shared ??= new DecorModels(
     DECOR_MANIFEST,
     loadFromAssets,
-    Promise.all([gamePlaceBuildings().ready, loadFacadePainter()]).then(() => undefined),
+    Promise.all([gamePlaceBuildings().ready, loadCityCode()]).then(() => undefined),
   );
   return shared;
 }

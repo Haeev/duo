@@ -6,14 +6,15 @@
  */
 import { BufferAttribute, BufferGeometry, Color, Mesh, type Material } from 'three';
 import { inkCode, KIND, LAYER } from '../encre/couches';
-import { packBays } from './devantures';
+import { packBays } from './codes-de-travee';
 import type { BoxItem, FacadeQuad } from './terrain-rendu';
 import { boundsSteps, copySteps, drain } from './etapes';
 import {
   CITY_SETTINGS,
   EDIFICE_SHIFT,
+  HOUSE_SHIFT,
+  NEVER_LIT,
   PAINTED_KIND,
-  SHOP_SETTINGS,
   STATION_SHIFT,
 } from './reglages-immeubles';
 
@@ -268,10 +269,9 @@ export class GeometryBuilder {
         [u, u, u + to - from, u + to - from],
       );
     };
-    const [opens, closes] = quad.hours ?? [SHOP_SETTINGS.night.opens, SHOP_SETTINGS.night.closes];
-    // Heures par dizaines de minutes dans la partie entière, tirage du lot sur 8 bits: 24 bits,
-    // un flottant exact.
-    const hours = Math.round(closes / 10) * 256 + Math.round(opens / 10);
+    // Rang du commerce tenu dans la partie entière (0: boutique anonyme, `NEVER_LIT`: jamais), tirage
+    // du lot sur 8 bits dans l'autre: un flottant exact.
+    const slot = quad.slot === undefined ? 0 : quad.slot < 0 ? NEVER_LIT : quad.slot + 1;
     if (quad.dial !== undefined) {
       // Face de tour: cadran (hauteur du centre, rayon), largeur de la face, tirage.
       this.facadeNow = [PAINTED_KIND.tower, quad.dial.y, quad.dial.radius, quad.seed];
@@ -282,11 +282,12 @@ export class GeometryBuilder {
       const { margin, inset } = CITY_SETTINGS.station.fronton.band;
       const high = quad.top - bottom + inset * 2;
       this.facadeNow = [PAINTED_KIND.plaque, bottom - inset, high, quad.plaque.sign];
-      this.spanNow = [0, length + margin * 2, hours, 0];
+      this.spanNow = [0, length + margin * 2, slot, 0];
       strip(0, length, margin);
     } else {
       const shift =
-        quad.station === true ? STATION_SHIFT : quad.edifice === true ? EDIFICE_SHIFT : 0;
+        (quad.station === true ? STATION_SHIFT : quad.edifice === true ? EDIFICE_SHIFT : 0) +
+        (quad.slot === undefined ? 0 : HOUSE_SHIFT);
       const codes = quad.bays ?? [];
       let from = 0;
       let first = 0;
@@ -298,7 +299,7 @@ export class GeometryBuilder {
         this.spanNow = [
           0,
           run.door && quad.door >= 0 ? quad.door - from : -1,
-          hours + draw,
+          slot + draw,
           packBays(codes.slice(first, first + run.bays)),
         ];
         strip(from, to);

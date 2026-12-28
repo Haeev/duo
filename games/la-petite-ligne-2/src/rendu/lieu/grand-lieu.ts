@@ -81,7 +81,7 @@ import {
   buildingsByTile,
   type GroundField,
   placeGroundField,
-  placeSigns,
+  signsOf,
   kindAt,
   surfaceAt,
 } from './terrain-rendu';
@@ -226,6 +226,8 @@ export interface PlaceLife {
 /** Marge (m) du disque de la vue pour ce qui se construit d'un bloc: le coin d’un volume haut dépasse un peu du disque. */
 const SEEN_MARGIN = 1.5;
 
+const NONE: ReadonlySet<string> = new Set();
+
 const QUIET: PlaceLife = { crowd: false, houses: new Map() };
 
 const NO_LIGHTS: PlaceLights = { lamps: [], windows: [] };
@@ -333,6 +335,8 @@ export class TiledPlace {
   /** Bâtiments livrés, par identifiant: leur éclairage se fond vers ce que dit la vie du bourg. */
   private readonly lit = new Map<string, LitBuilding>();
   private litOnce = false;
+  /** Part allumée de chaque commerce tenu en ville, en fondu (`lightBuildings`). */
+  private readonly houseShares = new Map<string, number>();
   private readonly probe = { x: 0, y: 0, z: 0 };
   private buildMs = 0;
   private maxStepMs = 0;
@@ -601,7 +605,7 @@ export class TiledPlace {
         // Façades peintes (ADR 0027): un programme et un atlas de plus, seulement si le lieu a
         // des immeubles de ville.
         ...(ink !== null && Object.values(map.buildings ?? {}).some((b) => b.form !== undefined)
-          ? { facade: t.track(ink.facadeMaterial(placeSigns(map, life.houses))) }
+          ? { facade: t.track(ink.facadeMaterial(signsOf(map, life.houses))) }
           : {}),
       },
       shapes: {
@@ -1064,13 +1068,23 @@ export class TiledPlace {
    * Éclaire les bâtiments livrés selon `targets` (`eclairage.ts`; absent de la table: éteint):
    * vitres et rectangles de lumière se fondent en `fadeSeconds`, d'un coup à la première image.
    */
-  lightBuildings(targets: ReadonlyMap<string, BuildingLight>, dt: number): void {
+  lightBuildings(
+    targets: ReadonlyMap<string, BuildingLight>,
+    dt: number,
+    open: ReadonlySet<string> = NONE,
+  ): void {
     const step = this.litOnce
       ? dt / Math.max(0.01, INK_SETTINGS.buildingLights.fadeSeconds)
       : Number.POSITIVE_INFINITY;
     this.litOnce = true;
     const toward = (from: number, to: number): number =>
       to > from ? Math.min(to, from + step) : Math.max(to, from - step);
+    // Commerces tenus en ville: vitrines, enseigne et lanternes suivent la même part, en fondu.
+    for (const [id, { slot }] of this.life.houses) {
+      const share = toward(this.houseShares.get(id) ?? 0, open.has(id) ? 1 : 0);
+      this.houseShares.set(id, share);
+      if (slot >= 0) this.ink?.houses.setComponent(slot, share);
+    }
     for (const [id, entry] of this.lit) {
       const goal = entry.dark ? DARK : (targets.get(id) ?? DARK);
       const { inner } = entry;
@@ -1203,14 +1217,9 @@ export class TiledPlace {
     if (view !== undefined) view.inner.y = share;
   }
 
-  /**
-   * Part éclairée du rez-de-chaussée d'un bâtiment (lanterne de sa porte) à cette minute: un
-   * commerce tenu en ville suit les heures de sa fiche, comme ses vitrines; inconnu: 1.
-   */
-  buildingShare(id: string, minutes: number): number {
-    const house = this.life.houses.get(id);
-    if (house !== undefined) return minutes >= house.from && minutes < house.to ? 1 : 0;
-    return this.lit.get(id)?.inner.y ?? 1;
+  /** Part éclairée du rez-de-chaussée d'un bâtiment (lanterne de sa porte); inconnu: 1. */
+  buildingShare(id: string): number {
+    return this.houseShares.get(id) ?? this.lit.get(id)?.inner.y ?? 1;
   }
 
   /** La pièce affichée n'a aucune fenêtre: le jour n'y entre pas. */

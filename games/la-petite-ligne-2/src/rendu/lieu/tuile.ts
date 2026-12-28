@@ -1571,10 +1571,36 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
       backing.paintAs([PAINTED_KIND.plain, 0, 0, 0]);
       const t = foot.thickness;
       const wall = { base: 0, h: foot.height, yaw: 0, color: foot.color };
-      for (const side of [-1, 1]) {
-        backing.box({ ...wall, x, z: z + (side * (d - t)) / 2, w, d: t });
-        backing.box({ ...wall, x: x + (side * (w - t)) / 2, z, w: t, d: d - t * 2 });
-      }
+      for (const side of [-1, 1])
+        for (const [along, isX] of [
+          [w, true],
+          [d - t * 2, false],
+        ] as const) {
+          // Un mur, d'un bout à l'autre, ou en deux morceaux de part et d'autre de la porte.
+          const [cx, cz] = isX ? [x, z + (side * (d - t)) / 2] : [x + (side * (w - t)) / 2, z];
+          const at = b.entrance;
+          const facing = isX ? (side > 0 ? 'south' : 'north') : side > 0 ? 'east' : 'west';
+          const gap =
+            at === undefined || b.doorSide !== facing ? null : isX ? at.x - cx : at.y - cz;
+          const spans =
+            gap === null
+              ? [[-along / 2, along / 2] as const]
+              : [
+                  [-along / 2, gap - foot.door / 2] as const,
+                  [gap + foot.door / 2, along / 2] as const,
+                ];
+          for (const [from, to] of spans) {
+            if (to - from < 0.05) continue;
+            const mid = (from + to) / 2;
+            backing.box({
+              ...wall,
+              x: isX ? cx + mid : cx,
+              z: isX ? cz : cz + mid,
+              w: isX ? to - from : t,
+              d: isX ? t : to - from,
+            });
+          }
+        }
     }
     const parts: [GeometryBuilder, Material, string][] = [
       [walls, materials.ground, 'murs'],
