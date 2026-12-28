@@ -1,14 +1,15 @@
 // Choix de l'écran (ADR 0012, point 2): l'état du principal décide, sans routeur.
 import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
+import { CLOSING_MAX_SECONDS } from '../shared/closing';
 import type { AppState, EndView, NoticeView, Profile } from '../shared/state';
 import { appState, send } from './bridge';
 import { FirstLaunch } from './screens/first-launch';
 import { Launcher } from './screens/home';
 import { MatchLayer } from './screens/match';
 import { Salon } from './screens/salon';
-import { playedDuration, t } from './textes';
-import { Dialog, IconSprite, PlayerCard, Sky, Toasts } from './ui/components';
+import { playedDuration, t, when } from './textes';
+import { Dialog, Icon, IconSprite, PlayerCard, Sky, Toasts } from './ui/components';
 import { installKeyboardGuards, useEscape, useInitialFocus } from './ui/keyboard';
 
 installKeyboardGuards();
@@ -67,7 +68,24 @@ function EndScreen({
             ))}
           </dl>
         )}
-        {end.saved && <p class="texte-succes">{t.fin.progression}</p>}
+        {end.saved && (
+          <p class="texte-succes" data-testid="fin-enregistree">
+            {t.fin.progression}
+          </p>
+        )}
+        {end.saveTrouble !== null && (
+          <p class="ligne-icone note-sauvegarde" role="alert" data-testid="fin-non-enregistree">
+            <Icon name="warning" size="small" /> {t.sauvegardes.finEchec(end.saveTrouble.cause)}{' '}
+            {end.lastSavedAt === null
+              ? t.sauvegardes.finRien
+              : t.sauvegardes.finDerniere(when(end.lastSavedAt))}
+          </p>
+        )}
+        {!end.saved && end.saveTrouble === null && end.lastSavedAt !== null && (
+          <p class="texte-second" data-testid="fin-derniere">
+            {t.sauvegardes.finDerniere(when(end.lastSavedAt))}
+          </p>
+        )}
         <button
           type="button"
           class="bouton bouton-principal bouton-grand"
@@ -87,6 +105,41 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
   const dismiss = (): void => {
     void send('notice:dismiss', null);
   };
+  if (notice.kind === 'save-refused') {
+    return (
+      <Dialog
+        title={t.sauvegardes.refusee.titre}
+        message="M-20"
+        back={{ label: t.arretJeu.compris, testId: 'sauvegarde-refusee-compris', onClick: dismiss }}
+      >
+        <p>{notice.message ?? t.sauvegardes.refusee.illisible}</p>
+        <p class="texte-second">{t.sauvegardes.refusee.suite}</p>
+      </Dialog>
+    );
+  }
+  if (notice.kind === 'save-not-received') {
+    return (
+      <Dialog
+        title={t.sauvegardes.refusee.titre}
+        message="M-21"
+        back={{ label: t.arretJeu.compris, testId: 'sauvegarde-refusee-compris', onClick: dismiss }}
+      >
+        <p>{t.sauvegardes.refusee.pasRecue(notice.cause)}</p>
+        <p class="texte-second">{t.sauvegardes.refusee.pasRecueSuite(notice.cause)}</p>
+      </Dialog>
+    );
+  }
+  if (notice.kind === 'peer-save-refused') {
+    return (
+      <Dialog
+        title={t.sauvegardes.refusee.titre}
+        message="M-20"
+        back={{ label: t.arretJeu.compris, testId: 'sauvegarde-refusee-compris', onClick: dismiss }}
+      >
+        <p>{t.sauvegardes.refusee.chezHote(peerName ?? '')}</p>
+      </Dialog>
+    );
+  }
   return (
     <Dialog
       title={t.arretJeu.titre}
@@ -143,6 +196,21 @@ function Scene({ state }: { state: AppState }): JSX.Element | null {
   return <Launcher state={state} profile={profile} />;
 }
 
+/** Quelques secondes: la séance s'enregistre et s'inscrit chez les deux avant la fermeture. */
+function ClosingScreen(): JSX.Element {
+  return (
+    <main class="scene scene-ciel">
+      <Sky />
+      <section class="ecran-centre" data-testid="ecran-fermeture">
+        <p class="corps-grand" role="status">
+          {t.quitter.enCours}
+        </p>
+        <p class="texte-second">{t.quitter.auPlus(CLOSING_MAX_SECONDS)}</p>
+      </section>
+    </main>
+  );
+}
+
 function useRootAttributes(state: AppState | null): void {
   useEffect(() => {
     const root = document.documentElement;
@@ -151,7 +219,10 @@ function useRootAttributes(state: AppState | null): void {
     root.dataset.motion = reduced ? 'reduced' : 'normal';
     root.style.fontSize = `${16 * (state?.settings.uiScale ?? 1)}px`;
     const inMatch =
-      state?.match !== null && state?.match !== undefined && state.match.phase !== 'loading';
+      state?.match !== null &&
+      state?.match !== undefined &&
+      state.match.phase !== 'loading' &&
+      !state.closing;
     root.dataset.scene = inMatch ? 'partie' : 'lanceur';
     root.dataset.platform = state?.platform ?? 'linux';
   }, [state]);
@@ -161,6 +232,7 @@ export function App(): JSX.Element | null {
   const state = appState.value;
   useRootAttributes(state);
   if (state === null) return null;
+  if (state.closing) return <ClosingScreen />;
   return (
     <>
       <IconSprite />

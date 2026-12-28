@@ -268,6 +268,9 @@ export const TEXTS = {
     step: {
       done: 'Étape franchie : {etape}',
       doneMissed: 'Étape franchie : {etape} À relire au carnet.',
+      /** Trop de lignes en attente: une seule pour toutes. */
+      several: '{n} étapes franchies, tout est au carnet.',
+      severalMissed: '{n} étapes franchies, à relire au carnet.',
     },
     /** Rappel de la course, une fois (`astuce-course.ts`); `{touche}` selon le clavier réel. */
     runHint: 'Maintiens {touche} pour courir (ça creuse un peu l’appétit)',

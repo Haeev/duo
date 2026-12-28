@@ -10,7 +10,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inkTag } from '../encre/conversion';
 import { inkCode, KIND, LAYER } from '../encre/couches';
-import { loadFacadePainter } from './atlas-facades';
+import { loadCityCode } from './atlas-facades';
 import { gamePlaceBuildings } from './batiments';
 import type { ModelSource } from './lieu';
 import {
@@ -18,6 +18,7 @@ import {
   type DecorManifest,
   type DecorMaterial,
   decorFiles,
+  firstPiece,
   jitterOf,
   shownModel,
 } from './decors-manifeste';
@@ -234,24 +235,7 @@ export class DecorModels implements ModelSource {
   ) {
     this.ready = Promise.all(
       decorFiles(manifest).map(async (file) => {
-        const gltf = await load(file);
-        floatAttributes(gltf.scene);
-        for (const node of gltf.scene.children) {
-          const sheet = manifest.models[node.name];
-          if (sheet === undefined) continue;
-          const parts = Object.entries(sheet.nodes ?? {});
-          const merged =
-            manifest.materials === undefined
-              ? null
-              : mergeNamed(
-                  node,
-                  this.prototypes.size,
-                  manifest.materials,
-                  parts.map(([name]) => name),
-                  parts.filter(([, part]) => part.uv === true).map(([name]) => name),
-                );
-          this.prototypes.set(node.name, merged ?? node);
-        }
+        this.store(file, await load(file));
       }),
     )
       .then(
@@ -260,6 +244,29 @@ export class DecorModels implements ModelSource {
         () => undefined,
       )
       .then(() => also);
+  }
+
+  /** Range les modèles d'un fichier; leur numéro de pièce ne dépend ni de son arrivée ni des autres. */
+  private store(file: string, gltf: GLTF): void {
+    const { manifest } = this;
+    let piece = firstPiece(file);
+    floatAttributes(gltf.scene);
+    for (const node of gltf.scene.children) {
+      const sheet = manifest.models[node.name];
+      if (sheet === undefined) continue;
+      const parts = Object.entries(sheet.nodes ?? {});
+      const merged =
+        manifest.materials === undefined
+          ? null
+          : mergeNamed(
+              node,
+              piece++,
+              manifest.materials,
+              parts.map(([name]) => name),
+              parts.filter(([, part]) => part.uv === true).map(([name]) => name),
+            );
+      this.prototypes.set(node.name, merged ?? node);
+    }
   }
 
   /**
@@ -316,11 +323,11 @@ let shared: DecorModels | null = null;
 export function gameDecorModels(): DecorModels {
   // Le jeu attend `ready` avant d'entrer dans le premier lieu: les bâtiments livrés des lieux
   // (rendu encré) se chargent dans la même attente, sinon ils resteraient en volumes provisoires.
-  // Le pinceau des façades peintes aussi (lot à part): sinon la première vue serait un mur uni.
+  // Le code de ville aussi (lot à part): sinon la première vue serait un mur uni.
   shared ??= new DecorModels(
     DECOR_MANIFEST,
     loadFromAssets,
-    Promise.all([gamePlaceBuildings().ready, loadFacadePainter()]).then(() => undefined),
+    Promise.all([gamePlaceBuildings().ready, loadCityCode()]).then(() => undefined),
   );
   return shared;
 }

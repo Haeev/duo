@@ -1,6 +1,6 @@
 /**
  * Système « quêtes »: ouvre les suites, franchit les étapes faites (tous les `checkEveryTicks`
- * pas), et reçoit l'intention `quest_track`.
+ * pas), et reçoit les intentions des quêtes.
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { Intent } from '../noyau/entrees';

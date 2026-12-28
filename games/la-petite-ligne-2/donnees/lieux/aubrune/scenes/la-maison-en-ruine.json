@@ -11,6 +11,10 @@
       "focus": {
         "point": "hd"
       },
+      "offset": {
+        "x": -9.5,
+        "y": 5
+      },
       "seconds": 3
     },
     {

@@ -42,7 +42,7 @@ test('réseau local: deux navigateurs, l’un héberge, l’autre rejoint', asyn
   await hostPage.getByRole('button', { name: 'Héberger', exact: true }).click();
   await expect(hostPage.locator('.vue')).toHaveAttribute('data-statut', 'waiting-peer');
 
-  await chooseProfile(guestPage, 'Noa', 'Comète jade');
+  await chooseProfile(guestPage, 'Noé', 'Comète jade');
   await guestPage.getByRole('button', { name: 'Rejoindre' }).click();
 
   await expect(hostPage.locator('.vue')).toHaveAttribute('data-statut', 'running', {
@@ -51,9 +51,9 @@ test('réseau local: deux navigateurs, l’un héberge, l’autre rejoint', asyn
   await expect(guestPage.locator('.vue')).toHaveAttribute('data-statut', 'running');
   const host = hostPage.frameLocator('iframe');
   const guest = guestPage.frameLocator('iframe');
-  await expect(guest.locator('#joueurs')).toHaveText('Noa avec Alix');
+  await expect(guest.locator('#joueurs')).toHaveText('Noé avec Alix');
   await guest.locator('#envoyer').click();
-  await expect(host.locator('#recu')).toHaveText('Reçu de Noa: 1');
+  await expect(host.locator('#recu')).toHaveText('Reçu de Noé: 1');
   await expect(guest.locator('#reponse')).toHaveText('Réponse de Alix: 2');
 
   // Quitter depuis la pause: l'invité demande, l'hôte arrête les deux et inscrit l'historique.

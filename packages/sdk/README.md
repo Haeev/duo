@@ -133,10 +133,27 @@ duo.platform.leave(); // Quitter la partie: confirmation de Duo, puis retour au 
 ## Sauvegardes et résultats (hôte)
 
 - `saves.provide(fn)`: l'état à enregistrer quand la plateforme le demande (période `auto` du manifeste, pause, sortie). La sauvegarde de sortie est écrite avant l'événement `stop`.
+- `saves.refuse(message)` (pont 1.3): la sauvegarde reçue ne peut pas être reprise. Duo arrête le chargement, montre le message et ramène au salon sans y toucher. Rend `false` face à un Duo plus ancien (`saves.guarded` faux): au jeu de décider, sans écrire par-dessus. Un contenu qui n'est pas du JSON est refusé de la même façon par le SDK.
+- `saves.onFailure(fn)`: chaque écriture en échec. Avec `saves.guarded`, Duo le dit déjà au joueur; sinon, c'est au jeu.
 - `saves.write(moment, instantané)`: écriture immédiate à un moment déclaré (`level-end`, `manual`); renvoie `ok`, `too-large`, `moment-not-declared`, `write-error` ou `refused`.
+- Score cumulé (ADR 0030): Duo additionne d'une séance à l'autre les statistiques de même libellé dont la valeur est un entier (« 3 »). Un nombre qui ne s'additionne pas s'écrit avec son unité (« 3,2 kg »).
 - `results.endMatch({ outcome, scores, stats, replayLabel })` pour un jeu `match`.
 - `results.endSession({ progress, stats })` pour un jeu `session` qui finit de lui-même (fin de la démo). Si c'est la plateforme qui arrête la séance, le SDK répond seul.
-- `results.provideSummary(() => ({ progress, stats }))` (SDK 1.2), jeu `session`: le résumé de la séance, lu quand la plateforme l'arrête (« Retour au salon ») et par `endSession()` sans argument. Duo le range dans l'historique et le montre à l'écran de fin et dans le salon (« Dernières séances »). Trois statistiques au plus, libellé de 32 caractères, valeur de 16, progression de 0 à 1: le SDK coupe ce qui dépasse. Pas de changement du pont: un jeu qui s'en sert tourne aussi dans une application plus ancienne, qui ne range simplement pas le résumé.
+- `results.provideSummary(() => ({ progress, stats }))` (SDK 1.2), jeu `session`: le résumé de la séance, lu quand la plateforme l'arrête (« Retour au salon ») et par `endSession()` sans argument. Face au pont 1.3, il part aussi avec chaque sauvegarde, pour qu'un plantage ne perde pas la séance: le fournisseur est donc appelé plusieurs fois et ne doit rien modifier. Duo le range dans l'historique et le montre à l'écran de fin et dans le salon (« Dernières séances »). Trois statistiques au plus, libellé de 32 caractères, valeur de 16, progression de 0 à 1: le SDK coupe ce qui dépasse. Pas de changement du pont: un jeu qui s'en sert tourne aussi dans une application plus ancienne, qui ne range simplement pas le résumé.
+
+## Réglages gardés sur la machine (pont 1.3)
+
+`localStorage` est effacé par Duo à la fin de chaque partie (ADR 0004). `duo.storage` a les mêmes méthodes et survit, chez l'hôte comme chez l'invité, chacun les siens:
+
+```ts
+const texte = duo.storage.getItem('mon-jeu.reglages'); // null la première fois
+duo.storage.setItem('mon-jeu.reglages', JSON.stringify(reglages)); // écrit par Duo, sans attendre
+```
+
+- À lire dès le retour de `connect`: tout est déjà là. Valider ce qu'on relit (schéma, valeurs par défaut).
+- 32 clés, 64 Kio en tout: au-delà, `setItem` lève une `RangeError` et ne change rien.
+- `duo.storage.durable` est faux face à un Duo plus ancien ou au faux hôte: le stockage de la page prend le relais, sans autre changement dans le jeu.
+- Pour les réglages de cette machine (volume, qualité graphique, taille), pas pour la partie: rien n'est copié chez l'autre joueur.
 
 ## Audio
 

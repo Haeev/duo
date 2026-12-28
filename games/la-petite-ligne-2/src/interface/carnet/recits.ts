@@ -17,6 +17,7 @@ import {
   type ToldStory,
 } from '../../simulation/quetes/recits';
 import { el, icon } from '../dom';
+import { UI_TUNING } from '../reglages';
 import { fill, TEXTS } from '../textes';
 import { DIRECTION_KEYS, type TabDeps, type TabHint, type TabPages } from './onglet';
 import './recits.css';
@@ -36,9 +37,6 @@ export interface StoryReader {
   key(code: string, world: ReadonlyWorld): boolean;
   hints(): readonly TabHint[];
 }
-
-/** Temps passé sur un récit pour qu'il compte comme relu (ms): passer dessus ne suffit pas. */
-const READ_MS = 1500;
 
 /** Le dernier récit qu'un avis « À relire au carnet » a annoncé, par suite: D l'ouvre d'abord. */
 const announced = new Map<string, string>();
@@ -64,7 +62,7 @@ export function createStoryReader(
   let shown: { readonly key: string; readonly at: number; readonly mark: Intent | null } | null =
     null;
   const unread = (world: ReadonlyWorld, s: ToldStory, local: PlayerIndex): boolean =>
-    missedBy(s, local) && !read.has(keyOf(s)) && !readBy(world, content, s, local);
+    missedBy(s, local) && !read.has(keyOf(s)) && !readBy(world, s, local);
 
   const list = (world: ReadonlyWorld): readonly ToldStory[] =>
     quest === null ? [] : toldStories(world, content, quest);
@@ -195,7 +193,7 @@ export function createStoryReader(
     },
     signature(world) {
       // Appelée à chaque image, carnet ouvert: c'est elle qui voit le temps passer.
-      if (shown !== null && now() - shown.at >= READ_MS && !read.has(shown.key)) {
+      if (shown !== null && now() - shown.at >= UI_TUNING.storyReadMs && !read.has(shown.key)) {
         read.add(shown.key);
         if (shown.mark !== null) send(shown.mark);
       }

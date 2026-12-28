@@ -19,6 +19,8 @@ export interface SaveTriggerOptions {
   readonly target: SaveTarget;
   readonly snapshot: () => SaveSnapshot;
   readonly warn: (message: string, details?: unknown) => void;
+  /** L'instantané n'a pas pu être fabriqué: l'écriture n'est jamais arrivée jusqu'au SDK. */
+  readonly failed?: () => void;
   /** Reporte l'écriture hors du pas en cours (`setTimeout` 0 par défaut; les tests donnent le leur). */
   readonly defer?: (run: () => void) => void;
 }
@@ -52,6 +54,7 @@ export function createSaveTrigger(options: SaveTriggerOptions): SaveTrigger {
       return status;
     } catch (error) {
       options.warn(`sauvegarde ${moment} impossible`, { error: String(error) });
+      options.failed?.();
       return 'write-error';
     }
   };

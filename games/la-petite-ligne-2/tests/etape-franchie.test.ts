@@ -139,6 +139,48 @@ describe('ligne « Étape franchie »', () => {
     });
   });
 
+  it('recette et trophée: lus après le carnet, et rien ne les efface (CK02, CK03)', () => {
+    const page = installDom();
+    const sim = afterStory(content, []);
+    const guest = screen(page, sim, 1);
+    guest.notice();
+    const [recipe] = Object.values(content.recipes);
+    const [prop] = Object.values(content.props);
+    if (recipe === undefined || prop === undefined) throw new Error('recette ou meuble');
+    page.key('keydown', 'KeyC');
+    guest.emit([
+      { type: 'reward_given', kind: 'recipe', id: recipe.id, by: 0 },
+      { type: 'trophy_granted', prop: prop.id },
+    ] as unknown as GameEvent[]);
+    expect(guest.notice(15)).toBe('');
+    page.key('keydown', 'KeyC');
+    expect(guest.notice(1)).toContain(recipe.name);
+    guest.emit([{ type: 'pockets_full', player: 1 }] as unknown as GameEvent[]);
+    const seen: string[] = [];
+    for (let i = 0; i < 200; i++) {
+      const text = guest.notice();
+      if (text !== '' && text !== seen.at(-1)) seen.push(text);
+    }
+    expect(seen).toHaveLength(3);
+    expect(seen[0]).not.toContain(recipe.name);
+    expect(seen[1]).toContain(recipe.name);
+    expect(seen[2]).toContain(prop.name);
+  });
+
+  it('après une remise en deux fois, l’avis dit l’objectif courant (BU07)', () => {
+    const sim = afterStory(content, []);
+    const step = placeOf(content)
+      .quests[QUEST]?.chapters.flatMap((c) => c.steps)
+      .find((s) => s.objectives !== undefined);
+    const [part] = step?.objectives ?? [];
+    if (step === undefined || part === undefined) throw new Error('étape en deux fois');
+    for (const c of part.when)
+      if (c.type === 'remembered') remember(contextOf(sim), c.key, true, 1);
+    const line = stepLine(sim.world, content, 1, doneBy(0, QUEST, step.id));
+    expect(line?.text).toContain(part.text);
+    expect(line?.text).not.toContain(step.objective);
+  });
+
   it('chez l’invité, l’événement précède la progression: la ligne attend l’état et dit tout', async () => {
     const page = installDom();
     const sim = atStep();
@@ -170,7 +212,7 @@ describe('ligne « Étape franchie »', () => {
     const frame = async (): Promise<string | null> => {
       const line = lines.frame(sim.world, 1);
       await vi.dynamicImportSettled();
-      return line?.text ?? null;
+      return line?.text() ?? null;
     };
     expect(await frame()).toBeNull();
     // Échec: pas de nouvel essai à chaque image, un seul plus tard.

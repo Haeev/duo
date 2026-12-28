@@ -724,6 +724,7 @@ Triés par gravité, puis par dimension. La remarque du contrôleur prime sur la
 
 - **Effet pour le joueur**: Le long de la voie et sur l'île à l'ouest, le PC traite jusqu'à deux fois les triangles prévus, à l'endroit où le surdessin est aussi le plus fort. L'effet sur la fluidité n'est pas mesuré: sur cette machine, les points pèsent plus que les triangles.
 - **Preuve**: Budget: encre/reglages.ts l.591, ombres comprises, repris par le cahier des charges l.832. Compte fait avec le vrai tri du jeu (`StageSort`) sur 167 points de la carte, scène et ombre du soleil, sans personnages, une seule orientation et un seul soleil: 65 vues sur 167 dépassent le budget à 28 m, 18 sur 167 à 14 m. Pires cas: point `tw5` (44 ; 97,5) à 28 m, 453 557 + 262 436 = 715 993 triangles, dont 332 046 de végétation dans la scène; point `tw3` (63 ; 97,5) à 14 m, 612 563. Les tests de budget-tuiles.test.ts ne comptent que par tuile (`it` l.31 à 76). Le dépassement par tuile est déjà déclaré; celui par vue ne l'est pas dans les documents consultés. Détail: /tmp/claude-0/s/262238632332/scratchpad/audit/rendu/vue.txt.
+- **Note du 2026-12-28 (JR08)**: comptes pris à 35 et 30 degrés de plongée au lieu de 50, avec toutes les tuiles porteuses d'ombre: ils sont surestimés. Relevé refait: `lot-j-rendu-2026-12-28.md`.
 - **Fichiers à corriger**: `src/rendu/lieu/reglages-recoltes.ts`, `tests/rendu/budget-tuiles.test.ts`
 - **Correction proposée**: Relever d'abord F9 en `tw3` et `tw5`. Si le coût se confirme, alléger la végétation à l'ouest: arbres allégés plus près du couloir (`semis.light.beyond`), ombres simplifiées pour davantage d'arbres. Ajouter un test par vue sur ces quelques points, avec un plafond qui ne peut que descendre.
 - **Taille**: vrai morceau. **Lot**: J
@@ -737,6 +738,7 @@ Triés par gravité, puis par dimension. La remarque du contrôleur prime sur la
 - **Correction proposée**: Fusionner par tuile les meubles fixes sans état, sans interaction et trop bas pour s'effacer devant le joueur, comme la végétation. Garder à part ceux que l'on vise ou qui changent. Commencer par les plus répétés autour de la place.
 - **Taille**: vrai morceau. **Lot**: J
 - **Remarque du contrôleur**: Vérifié. J'ai cherché un faux positif: l'essai ne masquait pas les meubles des pièces. Relancé avec showWhere et Spaces comme dans le jeu, le résultat est identique: 5 vues sur 167 au-dessus de 200 à 28 m, gr6 à 124 + 104 = 228 appels, avant les personnages. Aucun dépassement à 14 m, la vue par défaut. Le budget de 200 appels par vue est au cahier (l.832). Dépassement faible (14 % au pire), limité au zoom le plus large, sans gêne mesurée: mineur, à traiter après les constats sur les pixels.
+- **Note du 2026-12-28 (JR08)**: comptes pris à 35 et 30 degrés de plongée au lieu de 50, avec toutes les tuiles porteuses d'ombre: ils sont surestimés. Relevé refait: `lot-j-rendu-2026-12-28.md`.
 
 #### Audio
 

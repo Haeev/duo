@@ -1,7 +1,7 @@
 /**
  * Sauvegarde: l'état complet (tous les lieux) en JSON, contrôlé et migré à la lecture.
- * Pendant la refonte, une sauvegarde d'une étape précédente est refusée poliment et la partie
- * repart de zéro (décision du client du 2026-11-10, ADR 0017); l'écriture continue normalement.
+ * Pendant la refonte, une sauvegarde d'une étape précédente est refusée poliment (décision du
+ * client du 2026-11-10, ADR 0017), sans jamais être remplacée (ADR 0030).
  */
 import type { LoadedSave, SaveSnapshot } from '@duo/sdk';
 import type { Content } from '../donnees/charger';

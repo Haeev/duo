@@ -94,7 +94,7 @@ describe('manifeste duo-game.json (ADR 0005, point 2)', () => {
 
   it('compare la version du pont exigée à celle de l’application', () => {
     expect(bridgeCovers('1.0')).toBe(true);
-    expect(bridgeCovers('1.3')).toBe(false);
+    expect(bridgeCovers('1.4')).toBe(false);
     expect(bridgeCovers('2.0')).toBe(false);
   });
 });
