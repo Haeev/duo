@@ -88,6 +88,7 @@ describe('volume effacé devant le joueur (défaut 6)', () => {
   it('un poteau indicateur ne s’efface jamais, une armoire si', () => {
     expect(slenderModel('fingerpost')).toBe(true);
     expect(slenderModel('platform-sign')).toBe(true);
+    expect(slenderModel('crossing-sign')).toBe(true);
     expect(slenderModel('wardrobe')).toBe(false);
   });
 });

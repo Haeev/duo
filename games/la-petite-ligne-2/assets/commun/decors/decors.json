@@ -7851,16 +7851,16 @@
    "budget": 900,
    "family": "mobilier",
    "file": "aubrune-mobilier.glb",
-   "pourquoi": "poteau de quai: deux colonnettes de fonte et la plaque émaillée du nom de la halte, à 2,2 m (on la lit du train)",
+   "pourquoi": "poteau de quai: deux colonnettes de fonte et la plaque émaillée du nom de la halte (`texte`, une autre gare copie l'entrée et change le nom), à 2,2 m (on la lit du train)",
    "size": {
-    "d": 0.17,
+    "d": 0.171,
     "h": 2.79,
     "w": 0.98
    },
    "source": "recoltables-aubrune",
-   "triangles": 122,
+   "triangles": 234,
    "trianglesParMateriau": {
-    "metal": 122
+    "metal": 234
    }
   },
   "pneumatic-post": {

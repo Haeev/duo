@@ -31,6 +31,7 @@ import numpy as np
 from amenagements import _modele, _table, barre, boite, colonne, glace_reflet, orientees, prisme
 from formes import Atelier, at, entre, penche, ton
 from decor_bourg import DECOR_BOURG
+from lettres import GLYPHES
 from ligne_oubliee import LIGNE_OUBLIEE
 from decors_revue2 import DECORS_REVUE2
 from decors_revue2b import DECORS_REVUE2B
@@ -235,7 +236,7 @@ def _barriere(s, ctx):
         boite(s, -1.0, 1.0, y, y + 0.1, 0.05, 0.085, "bois", bois[(k + 1) % len(bois)], tremble=0.0)
 
 
-def _poteau_quai(s, ctx):
+def _poteau_quai(s, ctx, entree):
     fonte = ctx.un("peint_vert")
     for sx in (-1, 1):
         x = sx * 0.4
@@ -249,9 +250,16 @@ def _poteau_quai(s, ctx):
         sgn = 1 if z > 0 else -1
         v = [(-0.44, 2.27, z + sgn * 0.002), (0.44, 2.27, z + sgn * 0.002), (0.44, 2.57, z + sgn * 0.002), (-0.44, 2.57, z + sgn * 0.002)]
         s.morceau(v, [(0, 1, 2, 3)], "metal", ctx.un("email"), coeur=(0, 2.4, z - sgn))
-        v = [(-0.36, 2.38, z + sgn * 0.003), (0.36, 2.38, z + sgn * 0.003), (0.36, 2.46, z + sgn * 0.003), (-0.36, 2.46, z + sgn * 0.003)]
-
-        s.morceau(v, [(0, 1, 2, 3)], "metal", ctx.un("ardoise"), coeur=(0, 2.4, z - sgn))
+        # Le nom (`texte` du modèle), lisible des deux côtés: au dos, x va dans l'autre sens.
+        nom = entree["texte"]
+        pas = min(0.12, 0.84 / len(nom))
+        l = pas * 0.72
+        for k, lettre in enumerate(nom):
+            x0 = (k - len(nom) / 2) * pas + (pas - l) / 2
+            for a, b, c, d in GLYPHES[lettre]:
+                xs = [sgn * (x0 + a * l), sgn * (x0 + c * l)]
+                y0, y1 = 2.42 + (b / 1.6 - 0.5) * 0.19, 2.42 + (d / 1.6 - 0.5) * 0.19
+                s.morceau([(xs[0], y0, z + sgn * 0.004), (xs[1], y0, z + sgn * 0.004), (xs[1], y1, z + sgn * 0.004), (xs[0], y1, z + sgn * 0.004)], [(0, 1, 2, 3)], "metal", ctx.un("ardoise"), coeur=(0, 2.4, z - sgn))
 
 
 def _croix_saint_andre(s, ctx):
@@ -1487,7 +1495,7 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
     elif sorte == "barriere":
         _barriere(s, ctx)
     elif sorte == "poteau-quai":
-        _poteau_quai(s, ctx)
+        _poteau_quai(s, ctx, entree)
     elif sorte == "pompe":
         _pompe(s, ctx)
         notice["top"] = 0.34

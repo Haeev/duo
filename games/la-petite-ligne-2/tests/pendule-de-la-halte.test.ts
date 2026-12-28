@@ -33,6 +33,11 @@ describe('pendule de la halte', () => {
     expect(quaiX + quaiL).toBeLessThanOrEqual(rect('halte')[0] ?? 0);
     expect(pendules).toHaveLength(1);
     expect(pendules[0]).toMatchObject({ facade: 'ouest', forme: 'fronton', heure: '5:12' });
+    // Au-dessus de l'auvent: même façade, même axe.
+    const auvents = (fiche.options ?? []).filter((o) => o.piece === 'auvent');
+    expect(auvents.map((o) => [o.facade, o.position])).toEqual([
+      [pendules[0]?.facade, pendules[0]?.position],
+    ]);
   });
 
   it('l’heure d’une horloge est facultative et refusée si elle ne se lit pas', () => {
