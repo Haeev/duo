@@ -177,11 +177,18 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 14
+      "seconds": 20
     },
     {
       "do": "train",
       "move": "wait"
+    },
+    {
+      "do": "camera",
+      "focus": {
+        "point": "quai"
+      },
+      "seconds": 8
     },
     {
       "do": "effects",

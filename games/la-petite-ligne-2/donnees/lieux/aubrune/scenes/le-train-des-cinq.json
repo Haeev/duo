@@ -46,11 +46,18 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 14
+      "seconds": 20
     },
     {
       "do": "train",
       "move": "wait"
+    },
+    {
+      "do": "camera",
+      "focus": {
+        "point": "quai"
+      },
+      "seconds": 8
     },
     {
       "do": "effects",
@@ -83,6 +90,11 @@
       "seconds": null
     },
     {
+      "do": "walk",
+      "who": "paulin",
+      "to": "quai"
+    },
+    {
       "do": "say",
       "who": "paulin",
       "text": "Delmas. Paulin. La ferme, c'est par où ? Non, ne me dis pas: je trouverai.",
@@ -90,6 +102,11 @@
       "sound": null,
       "to": "both",
       "seconds": null
+    },
+    {
+      "do": "walk",
+      "who": "margot",
+      "to": "quai"
     },
     {
       "do": "say",
@@ -101,6 +118,11 @@
       "seconds": null
     },
     {
+      "do": "walk",
+      "who": "leon",
+      "to": "quai"
+    },
+    {
       "do": "say",
       "who": "leon",
       "text": "Moi, c'est Léon. J'ai déjà conduit un train. Enfin, presque. J'ai touché une manette.",
@@ -108,6 +130,11 @@
       "sound": null,
       "to": "both",
       "seconds": null
+    },
+    {
+      "do": "walk",
+      "who": "berthe",
+      "to": "quai"
     },
     {
       "do": "say",
@@ -126,6 +153,11 @@
       "sound": null,
       "to": "both",
       "seconds": null
+    },
+    {
+      "do": "walk",
+      "who": "barnabe",
+      "to": "quai"
     },
     {
       "do": "say",

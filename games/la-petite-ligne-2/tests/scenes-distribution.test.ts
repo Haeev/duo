@@ -94,6 +94,17 @@ describe('distribution des scènes', () => {
       expect(speakersOf(sim, scene)).toEqual([]);
     });
 
+  // Le bandeau des répliques couvre le bas de l'écran: qui parle se tient devant les joueurs.
+  it('les sœurs et les cinq voyageurs sont à l’image quand ils parlent (C23, C04)', () => {
+    const forge = ready(900, 'aubrune.robe.coulee', 'mado-enclume');
+    expect(speakersOf(forge, 'la-coulee', 4, 3)).toEqual([]);
+    const platform = quietAubrune(content, 600, 3, [], ['acte3.train2']);
+    open(platform, 'aubrune.acte3.train-des-cinq');
+    both(platform, 'quai');
+    wait(platform, 0.3);
+    expect(speakersOf(platform, 'le-train-des-cinq', 4, 3)).toEqual([]);
+  });
+
   it('la scène finie, Berthe retourne se coucher (C23)', () => {
     const sim = ready(1390, 'aubrune.fantome.premier-guet', 'guet-moulin');
     playThrough(sim, 'le-geant-pale');

@@ -68,6 +68,13 @@
       "move": "wait"
     },
     {
+      "do": "camera",
+      "focus": {
+        "point": "quai"
+      },
+      "seconds": 8
+    },
+    {
       "do": "say",
       "who": "narrator",
       "text": "Triangle sur le temps fort. Cette fois, tu vois la baguette. Ta moitié ne voit que le dos d'Armand: fais-lui signe du menton.",

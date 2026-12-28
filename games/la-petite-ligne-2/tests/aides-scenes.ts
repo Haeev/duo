@@ -41,7 +41,19 @@ export function quietAubrune(
 ): Sim {
   const sim = newSim(content);
   wait(sim, 0.1);
-  for (const line of Object.values(content.places[AUBRUNE]?.quests ?? {})) {
+  quiet(sim, minutes, day, extra, without);
+  return sim;
+}
+
+/** Écarte l'histoire d'une partie posée à Aubrune (voir `quietAubrune`). */
+export function quiet(
+  sim: Sim,
+  minutes: number,
+  day: number,
+  extra: readonly string[] = [],
+  without: readonly string[] = [],
+): void {
+  for (const line of Object.values(sim.content.places[AUBRUNE]?.quests ?? {})) {
     const last = line.chapters[line.chapters.length - 1];
     sim.world.progress.quests[line.id] = {
       chapter: last?.id ?? '',
@@ -64,7 +76,6 @@ export function quietAubrune(
   sim.world.common.day = day;
   sim.world.minutes = minutes;
   wait(sim, 0.5);
-  return sim;
 }
 
 export function rest(sim: Sim): void {
@@ -184,14 +195,19 @@ export function gapTo(sim: Sim, villager: string): number {
 }
 
 /** Joue la scène et relève la distance de chaque habitant qui parle, au début et à la fin de sa réplique. */
-export function speakersOf(sim: Sim, id: string, lineSeconds = 4): string[] {
+export function speakersOf(
+  sim: Sim,
+  id: string,
+  lineSeconds = 4,
+  within: number = IN_SIGHT,
+): string[] {
   const def = sim.content.places[AUBRUNE]?.scenes[id];
   const far: string[] = [];
   const check = (beat: number, when: string): void => {
     const line = def?.beats[beat];
     if (line?.do !== 'say' || ['narrator', 'a', 'b'].includes(line.who)) return;
     const gap = gapTo(sim, line.who);
-    if (gap > IN_SIGHT)
+    if (gap > within)
       far.push(`temps ${String(beat)}, ${line.who} à ${gap.toFixed(1)} m (${when})`);
   };
   let last = -1;

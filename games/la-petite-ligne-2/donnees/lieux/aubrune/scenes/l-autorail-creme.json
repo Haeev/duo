@@ -110,11 +110,18 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 14
+      "seconds": 20
     },
     {
       "do": "train",
       "move": "wait"
+    },
+    {
+      "do": "camera",
+      "focus": {
+        "point": "quai"
+      },
+      "seconds": 8
     },
     {
       "do": "say",
@@ -135,6 +142,13 @@
           "by": "duo"
         }
       ]
+    },
+    {
+      "do": "camera",
+      "focus": {
+        "villager": "anatole"
+      },
+      "seconds": 45
     },
     {
       "do": "wait",
@@ -225,6 +239,17 @@
           "by": "duo"
         }
       ]
+    },
+    {
+      "do": "camera",
+      "focus": {
+        "point": "quai"
+      },
+      "seconds": 8
+    },
+    {
+      "do": "wait",
+      "seconds": 2
     },
     {
       "do": "train",
