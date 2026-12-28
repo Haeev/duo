@@ -7,6 +7,7 @@ import type { LoadedSave, SaveSnapshot } from '@duo/sdk';
 import type { Content } from '../donnees/charger';
 import { DATA_SCHEMA, type WorldState } from '../etat/monde';
 import type { Member } from '../simulation/noyau/monde';
+import { bearsOthers } from './support';
 import { readSave, type ReadFailure } from './format';
 import { matchMembers, seatMembers, settleForResume } from './reprise';
 import { storyProgress } from './seance';
@@ -112,7 +113,9 @@ export function restoreWorld(
   loaded: Pick<LoadedSave, 'dataSchema' | 'data'>,
   members: readonly [Member, Member],
 ): RestoreResult {
-  const read = readSave(loaded);
+  const read = readSave(loaded, undefined, undefined, undefined, (prop, placed) =>
+    bearsOthers(content, prop, placed),
+  );
   if (!read.ok) return refusal(read.kind, read.reason);
   const world = read.world;
   const match = matchMembers(world, members);

@@ -152,12 +152,16 @@ const UNTAGGED = new RegExp(
 // ceux-qui-partent.json (« Quand vous serez prêts »); aubrune/scenes/firmin-en-pantoufles.json
 // (venus) et en-voiture.json (voyageurs); aubrune/dialogues/barnabe-souvenir-ami.json (je t'ai mis); train-de-nuit/quetes/terminus.json (tous les deux,
 // chacun); essai-gare et essai-halte (tous les deux, voyageurs).
+/** Complément « t' » avant le verbe: « je t'ai mis » s'accorde aussi (« mise »). */
+const OBJECT_FIRST = /je t'ai mis(?! une?\p{Zs})(?!\p{L})[^.!?]*(?:chanson|liste|photo)/giu;
+
 /**
  * Restes connus, hors des fichiers du lot G (à retirer d'ici quand ils seront balisés), écrits
  * « fichier: tournure ».
  */
 const KNOWN: readonly string[] = [
   'lieux/aubrune/scenes/firmin-en-pantoufles.json: Vous êtes venus',
+  "lieux/aubrune/dialogues/barnabe-souvenir-ami.json: Je t'ai mis dans ma chanson",
 ];
 
 describe('accords au joueur (C08)', () => {
@@ -180,7 +184,8 @@ describe('accords au joueur (C08)', () => {
     for (const [path, file] of Object.entries(dataFiles() as Json)) {
       if (!path.startsWith('lieux/aubrune/')) continue;
       for (const text of strings(file))
-        for (const match of text.matchAll(UNTAGGED)) found.push(`${path}: ${match[0]}`);
+        for (const match of [...text.matchAll(UNTAGGED), ...text.matchAll(OBJECT_FIRST)])
+          found.push(`${path}: ${match[0]}`);
     }
     expect(found.filter((f) => !KNOWN.includes(f))).toEqual([]);
   });

@@ -1,0 +1,165 @@
+// Budget par vue d'Aubrune (cahier des charges, `INK_SETTINGS.budget`; audit du 2026-12-28, C70 et
+// C71): triangles et appels de dessin de la scène et de l'ombre du soleil, sans personnages, aux
+// endroits les plus chargés de la carte. S'ajoute au budget par tuile (`budget-tuiles.test.ts`).
+import { Box3, BufferAttribute, BufferGeometry, Mesh, OrthographicCamera, Vector3 } from 'three';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { SUN_LAYER } from '../../src/rendu/encre/ombres';
+import { INK_SETTINGS } from '../../src/rendu/encre/reglages';
+import { type Eye, type FusedPiece, trimFused } from '../../src/rendu/lieu/tri-exemplaires';
+import { type AubruneView, buildAubruneView } from './vue-aubrune';
+
+/** Les vues les plus chargées des 138 points du graphe de la carte (nom, x, y). */
+const HOT = [
+  ['v1', 32.5, 139.5],
+  ['vn', 26, 142.5],
+  ['tw5', 44, 97.5],
+  ['tw6', 80, 97.5],
+  ['pg0', 34, 100],
+  ['tw3', 63, 97.5],
+  ['d1', 35, 124],
+  ['bois hors jeu', 60, 60],
+  ['gr6', 259.5, 108],
+  ['porte-cafe', 254.5, 106.5],
+  ['gr5', 246.5, 108],
+  ['bj', 259.5, 126.8],
+  ['quai', 204, 102.5],
+] as const;
+
+let aubrune: AubruneView;
+
+beforeAll(async () => {
+  aubrune = await buildAubruneView();
+}, 20_000);
+
+describe('budget par vue d’Aubrune', () => {
+  for (const width of [14, 28])
+    it(`tient 350 000 triangles, ombres comprises, en vue de ${String(width)} m`, () => {
+      const over: string[] = [];
+      for (const [name, x, y] of HOT)
+        for (const minutes of [450, 720, 1080]) {
+          aubrune.look(x, y, width, minutes);
+          const { triangles } = aubrune.count();
+          if (triangles > INK_SETTINGS.budget.triangles)
+            over.push(`${name} à ${String(minutes)}: ${String(triangles)}`);
+        }
+      expect(over).toEqual([]);
+    });
+
+  it('ne perd aucun point de l’image en écartant les exemplaires hors du champ', () => {
+    for (const [, x, y] of HOT.slice(0, 8)) {
+      aubrune.look(x, y, 28);
+      const trimmed = aubrune.shaded().depth;
+      aubrune.tiled.eye.camera = null;
+      const whole = aubrune.shaded().depth;
+      aubrune.tiled.eye.camera = aubrune.camera;
+      expect(trimmed).toEqual(whole);
+    }
+  });
+});
+
+describe('tri des exemplaires d’un maillage fusionné', () => {
+  /** Un exemplaire tous les 2 m sur 60 m de côté: un triangle dressé de 1 à 7 m. */
+  function field(eye: Eye): { mesh: Mesh; pieces: FusedPiece[] } {
+    const pieces: FusedPiece[] = [];
+    const positions: number[] = [];
+    for (let i = 0; i < 900; i++) {
+      const x = (i % 30) * 2;
+      const z = Math.floor(i / 30) * 2;
+      const height = 1 + ((i * 7) % 13) / 2;
+      positions.push(x, 0, z, x + 1, 0, z, x, height, z + 0.5);
+      const box = new Box3(new Vector3(x, 0, z), new Vector3(x + 1, height, z + 0.5));
+      pieces.push({ start: i * 3, count: 3, box });
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+    geometry.setIndex(
+      new BufferAttribute(
+        Uint32Array.from({ length: 2700 }, (_, i) => i),
+        1,
+      ),
+    );
+    const mesh = new Mesh(geometry);
+    trimFused(mesh, pieces, eye, { view: true, sun: true, others: true });
+    return { mesh, pieces };
+  }
+
+  function camera(
+    x: number,
+    z: number,
+    yaw: number,
+    pitch: number,
+    width: number,
+  ): OrthographicCamera {
+    const cam = new OrthographicCamera(-width / 2, width / 2, width / 4, -width / 4, 1, 400);
+    aim(cam, x, z, yaw, pitch);
+    return cam;
+  }
+
+  function aim(cam: OrthographicCamera, x: number, z: number, yaw: number, pitch: number): void {
+    const flat = Math.cos(pitch);
+    cam.position.set(
+      x - Math.sin(yaw) * flat * 90,
+      Math.sin(pitch) * 90,
+      z + Math.cos(yaw) * flat * 90,
+    );
+    cam.lookAt(x, 0, z);
+    cam.updateMatrixWorld();
+  }
+
+  function drawn(mesh: Mesh, cam: OrthographicCamera): Set<number> {
+    (mesh.onBeforeRender as (...args: unknown[]) => void)(null, null, cam);
+    const { start, count } = mesh.geometry.drawRange;
+    const out = new Set<number>();
+    for (let i = start; i < start + count; i += 3) out.add((mesh.geometry.index?.getX(i) ?? 0) / 3);
+    return out;
+  }
+
+  const seen = (cam: OrthographicCamera, p: Vector3): boolean => {
+    const at = p.clone().project(cam);
+    return Math.abs(at.x) <= 1 && Math.abs(at.y) <= 1;
+  };
+
+  it('garde tout ce qui se voit et toute ombre visible, à chaque pas d’une vue qui bouge', () => {
+    const eye: Eye = { camera: camera(30, 30, 0.8, 0.8, 20) };
+    const { mesh, pieces } = field(eye);
+    const cam = eye.camera;
+    if (cam === null) throw new Error('caméra absente');
+    const sun = camera(30, 30, 2, 0.5, 60);
+    sun.layers.set(SUN_LAYER);
+    let refreshed = 0;
+    let last = -1;
+    for (let step = 0; step < 240; step++) {
+      // La vue avance, tourne et change de plongée; le soleil baisse.
+      aim(cam, 20 + step * 0.09, 25 + step * 0.05, 0.8 + step * 0.01, 0.8 - step * 0.001);
+      aim(sun, 30, 30, 2 + step * 0.004, 0.6 - step * 0.002);
+      const toSun = new Vector3().setFromMatrixColumn(sun.matrixWorld, 2);
+      const view = drawn(mesh, cam);
+      const version = mesh.geometry.index?.version ?? 0;
+      if (version !== last) refreshed += 1;
+      const shadow = drawn(mesh, sun);
+      last = mesh.geometry.index?.version ?? 0;
+      pieces.forEach(({ box }, i) => {
+        const tip = new Vector3(box.min.x, box.max.y, box.max.z);
+        const foot = new Vector3(box.min.x, 0, box.min.z);
+        if (seen(cam, tip) || seen(cam, foot)) expect(view.has(i)).toBe(true);
+        for (let y = tip.y; y >= 0; y -= 0.5)
+          if (seen(cam, tip.clone().addScaledVector(toSun, -(tip.y - y) / toSun.y)))
+            expect(shadow.has(i)).toBe(true);
+      });
+      expect(view.size).toBeLessThan(pieces.length / 2);
+    }
+    // Le tri tient plusieurs images: il n'est pas refait à chacune.
+    expect(refreshed).toBeLessThan(120);
+  });
+
+  it('laisse le maillage entier à une passe inconnue, et sans caméra de vue', () => {
+    const eye: Eye = { camera: camera(30, 30, 0.8, 0.8, 20) };
+    const { mesh, pieces } = field(eye);
+    if (eye.camera === null) throw new Error('caméra absente');
+    expect(drawn(mesh, eye.camera).size).toBeLessThan(pieces.length);
+    expect(drawn(mesh, camera(0, 0, 0, 1.5, 10)).size).toBe(pieces.length);
+    const view = eye.camera;
+    eye.camera = null;
+    expect(drawn(mesh, view).size).toBe(pieces.length);
+  });
+});

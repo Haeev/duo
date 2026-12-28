@@ -20,3 +20,11 @@ export function waitAfter(event: GameEvent, me: PlayerIndex, recipe: string): Wa
     return 'closed';
   return 'wait';
 }
+
+/**
+ * Le plat servi prend-il l'écran ? Pas à celui qui prépare déjà autre chose (`playing`): son
+ * mini-jeu disparaîtrait alors que l'hôte le croit toujours en cuisine.
+ */
+export function dishTakesScreen(playing: string | null, recipe: string): boolean {
+  return playing === null || playing === recipe;
+}

@@ -36,13 +36,13 @@ describe('meubles du plan écartés à la fabrication', () => {
     expect(poses.get('croix-pn-eglise')).toBe('croix-de-saint-andre');
   });
 
-  it('tout autre meuble du dehors est fabriqué: seuls manquent ceux dont le modèle reste à créer', () => {
+  it('tout autre meuble du dehors est fabriqué: plus aucun ne manque', () => {
     const poses = objets(fabrication);
     const absents = plan.mobilier.meubles.filter((m) => !poses.has(m.id)).map((m) => m.id);
     const annonces = [...fabrication.rapport.manquants.values()].flat();
     expect(absents.sort()).toEqual([...annonces].sort());
-    // La liste ne fait que se vider: un meuble de plus ici est un meuble perdu.
-    expect(absents.sort()).toEqual(['wagon-oublie']);
+    // Le dernier, le wagon oublié, est posé: un meuble ici est un meuble perdu.
+    expect(absents).toEqual([]);
   });
 
   it('un meuble sans type dont le modèle est livré arrête la fabrication, en le nommant', async () => {
