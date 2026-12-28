@@ -128,7 +128,7 @@
  "aretes": [
   {"a": "comp-terminus", "b": "passage-comp-n", "classe": "rue", "nom": "trottoir nord de la rue du Terminus", "verrou": null, "peint": false},
   {"a": "passage-comp-n", "b": "passage-comp-s", "classe": "rue", "nom": "passage piéton du refuge de la rue du Terminus", "verrou": null, "peint": false},
-  {"a": "lamp-terminus", "b": "passage-lamp-n", "classe": "rue", "nom": "trottoir nord de la rue du Terminus", "verrou": null, "peint": false},
+  {"a": "lamp-404", "b": "passage-lamp-n", "classe": "rue", "nom": "trottoir nord de la rue du Terminus", "verrou": null, "peint": false},
   {"a": "passage-lamp-n", "b": "passage-lamp-s", "classe": "rue", "nom": "passage piéton de la rue du Terminus, à la Lampisterie", "verrou": null, "peint": false},
   {"a": "descente", "b": "quai", "classe": "chemin", "nom": "quai 9 bis", "verrou": null},
   {"a": "quai", "b": "quai-9bis-e", "classe": "chemin", "nom": "quai 9 bis", "verrou": null},

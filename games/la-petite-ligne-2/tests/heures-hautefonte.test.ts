@@ -105,6 +105,19 @@ describe('ce que la rue rentre et sort', () => {
     expect(present(SUNDAY, 16, stall)).toEqual([]);
   });
 
+  it('le marché du terre-plein ferme à 13 h le dimanche; le cireur se repose', () => {
+    const [stall, folded] = ['ville-marche-etal-1', 'ville-nuit-marche-etal-1'];
+    for (const day of [TUESDAY, SATURDAY, SUNDAY])
+      for (let hour = 0; hour < 24; hour += 0.5) {
+        const open = hour >= 7 && hour < (day === SUNDAY ? 13 : 19);
+        expect(present(day, hour, [stall, folded]), `${String(day)}, ${String(hour)} h`).toEqual([
+          open ? stall : folded,
+        ]);
+      }
+    expect(present(SATURDAY, 10, ['ville-buffet-cireur'])).toHaveLength(1);
+    expect(present(SUNDAY, 10, ['ville-buffet-cireur'])).toEqual([]);
+  });
+
   it('au parvis, les tourtes le jour, le feu des porteurs le soir, à la même place', () => {
     const spot = ['ville-gateaux-parvis', 'ville-feu-parvis'];
     expect(present(TUESDAY, 12, spot)).toEqual(['ville-gateaux-parvis']);

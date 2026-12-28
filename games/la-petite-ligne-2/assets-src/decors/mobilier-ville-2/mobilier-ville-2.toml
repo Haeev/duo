@@ -188,6 +188,14 @@ budget = 520
 pourquoi = "la voie du tram passe entre ses vantaux ouverts"
 
 [[modeles]]
+id = "track-guard-grid"
+sorte = "grille-de-voie"
+graine = 4032
+cases = [4, 1]
+budget = 120
+pourquoi = "la rame roule dessus, les piétons s'arrêtent"
+
+[[modeles]]
 id = "delivery-cart"
 sorte = "charrette-livraison"
 graine = 4037

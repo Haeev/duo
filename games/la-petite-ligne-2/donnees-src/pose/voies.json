@@ -13,6 +13,10 @@
       "place": "travers",
       "raison": "centré sur la voie et d'équerre: ses vantaux ouverts laissent 3,3 m, la rame passe au milieu"
     },
+    "grille-anti-pietons": {
+      "place": "travers",
+      "raison": "elle est au ras du sol, sous les rails: la rame roule dessus"
+    },
     "levier-d-aiguille": {
       "place": "voie",
       "voies": ["garage"],

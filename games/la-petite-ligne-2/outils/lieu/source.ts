@@ -19,6 +19,7 @@ import {
   type Interieur,
   type PlanSource,
 } from './schema.ts';
+import type { ReglesRues } from './rues.ts';
 import type { ReglesVoies } from './voies.ts';
 
 /** Le paquet du jeu (`games/la-petite-ligne-2`). */
@@ -201,6 +202,8 @@ export interface Contexte {
   readonly habillages?: ReadonlyMap<string, HabillageBatiment>;
   /** Absent (contexte de test): l'emprise des voies ne se contrôle pas. */
   readonly voies?: ReglesVoies;
+  /** Absent (contexte de test): trottoirs et passages piétons ne se contrôlent pas. */
+  readonly rues?: ReglesRues;
   /** Ensembles de meubles (`donnees-src/ensembles/<id>.json`), pour l'opération `poser-ensemble`. */
   readonly ensembles?: ReadonlyMap<string, Ensemble>;
   /**
@@ -292,6 +295,35 @@ const VoiesSchema = v.strictObject({
   batiments: v.record(v.string(), Raison),
 });
 
+const Exceptions = v.record(
+  v.string(),
+  v.array(v.strictObject({ meubles: v.pipe(v.array(v.string()), v.minLength(1)), raison: Raison })),
+);
+const RuesSchema = v.strictObject({
+  schema: v.literal(1),
+  dit: v.string(),
+  libre: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(6)),
+  passage: v.strictObject({ largeur: v.number(), chaussee: v.number() }),
+  exceptions: v.strictObject({ trottoir: Exceptions, passage: Exceptions }),
+});
+
+/** Les règles des trottoirs et passages piétons; un paquet sans ce fichier n'en a pas. */
+function chargerRues(paquet: string): ReglesRues | undefined {
+  const nom = 'donnees-src/pose/rues.json';
+  const file = path.join(paquet, nom);
+  if (!existsSync(file)) return undefined;
+  const lu = v.safeParse(RuesSchema, lireJson(file, nom));
+  if (!lu.success) throw new ErreurPlan(lu.issues.map((i) => `${nom}: ${i.message}`));
+  const { libre, passage, exceptions } = lu.output;
+  const table = (e: v.InferOutput<typeof Exceptions>): ReadonlyMap<string, readonly string[]> =>
+    new Map(Object.entries(e).map(([lieu, liste]) => [lieu, liste.flatMap((x) => x.meubles)]));
+  return {
+    libre,
+    passage,
+    exceptions: { trottoir: table(exceptions.trottoir), passage: table(exceptions.passage) },
+  };
+}
+
 /** Les règles d'emprise des voies; un paquet sans ce fichier n'en a pas. Lève `ErreurPlan`. */
 function chargerVoies(paquet: string): ReglesVoies | undefined {
   const file = path.join(paquet, 'donnees-src', 'pose', 'voies.json');
@@ -343,8 +375,10 @@ export function chargerContexte(lieu: string, paquet: string = PAQUET): Contexte
   }
   const fichesBatiments = new Set(habillages.keys());
   const voies = chargerVoies(paquet);
+  const rues = chargerRues(paquet);
   return {
     ...(voies === undefined ? {} : { voies }),
+    ...(rues === undefined ? {} : { rues }),
     meubles,
     fichesBatiments,
     habillages,

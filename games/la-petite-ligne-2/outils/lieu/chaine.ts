@@ -26,6 +26,7 @@ import {
 } from './source.ts';
 import { formeVille } from './immeubles.ts';
 import { validerPlan } from './valider.ts';
+import { fautesRues, type ReglesRues } from './rues.ts';
 import { fautesCarteVoies, type ReglesVoies } from './voies.ts';
 
 export interface Fabrication {
@@ -97,6 +98,7 @@ async function fabriquerFoule(
   };
 }
 
+const Case = v.object({ x: v.number(), y: v.number(), w: v.number(), h: v.number() });
 const CarteDesVoies = v.object({
   width: v.number(),
   terrain: v.object({ legend: v.array(v.string()), runs: v.array(v.number()) }),
@@ -104,20 +106,69 @@ const CarteDesVoies = v.object({
     v.record(
       v.string(),
       v.object({
-        rects: v.array(v.object({ x: v.number(), y: v.number(), w: v.number(), h: v.number() })),
+        rects: v.array(Case),
       }),
     ),
   ),
 });
 
-/** Les clôtures de lisière et les verrous de la carte, contrôlés contre l'emprise des voies. */
-function voiesDeLaCarte(src: PlanSource, carte: unknown, regles: ReglesVoies): string[] {
-  const { width, terrain, locks } = v.parse(CarteDesVoies, carte);
+/** La nature de chaque case de la carte, dépliée de ses suites. */
+function solsDe(terrain: {
+  readonly legend: readonly string[];
+  readonly runs: readonly number[];
+}): (string | undefined)[] {
   const sols: (string | undefined)[] = [];
   for (let i = 0; i + 1 < terrain.runs.length; i += 2) {
     const sol = terrain.legend[terrain.runs[i] ?? 0];
     for (let k = terrain.runs[i + 1] ?? 0; k > 0; k--) sols.push(sol);
   }
+  return sols;
+}
+
+const CarteDesRuesSchema = v.object({
+  width: v.number(),
+  blocked: v.array(Case),
+  terrain: v.object({ legend: v.array(v.string()), runs: v.array(v.number()) }),
+  graph: v.object({
+    nodes: v.record(v.string(), v.object({ x: v.number(), y: v.number() })),
+    edges: v.array(v.object({ a: v.string(), b: v.string() })),
+  }),
+});
+
+/** Trottoirs et passages piétons de la carte: ce qui y est posé laisse passer. */
+function ruesDeLaCarte(
+  src: PlanSource,
+  carte: unknown,
+  meubles: Contexte['meubles'],
+  regles: ReglesRues,
+): string[] {
+  const { width, blocked, terrain, graph } = v.parse(CarteDesRuesSchema, carte);
+  const pleines = new Set<number>();
+  for (const r of blocked)
+    for (let y = Math.floor(r.y); y < r.y + r.h; y++)
+      for (let x = Math.floor(r.x); x < r.x + r.w; x++) pleines.add(y * width + x);
+  const aretes = graph.edges.flatMap((e): [number, number, number, number][] => {
+    const [a, b] = [graph.nodes[e.a], graph.nodes[e.b]];
+    return a === undefined || b === undefined ? [] : [[a.x, a.y, b.x, b.y]];
+  });
+  return fautesRues(
+    src.lieu.id,
+    src,
+    meubles,
+    {
+      largeur: width,
+      sols: solsDe(terrain),
+      plein: (x, y) => pleines.has(y * width + x),
+      aretes,
+    },
+    regles,
+  );
+}
+
+/** Les clôtures de lisière et les verrous de la carte, contrôlés contre l'emprise des voies. */
+function voiesDeLaCarte(src: PlanSource, carte: unknown, regles: ReglesVoies): string[] {
+  const { width, terrain, locks } = v.parse(CarteDesVoies, carte);
+  const sols = solsDe(terrain);
   const verrous = new Map(Object.entries(locks ?? {}).map(([id, lock]) => [id, lock.rects]));
   return fautesCarteVoies(src, { largeur: width, sols, verrous }, regles);
 }
@@ -172,6 +223,7 @@ export async function fabriquer(
   const erreurs = [
     ...assemblage.erreurs,
     ...(ctx.voies === undefined ? [] : voiesDeLaCarte(src, assemblage.carte, ctx.voies)),
+    ...(ctx.rues === undefined ? [] : ruesDeLaCarte(src, assemblage.carte, ctx.meubles, ctx.rues)),
     ...(foule?.erreurs ?? []),
     ...Object.entries(report.leaks).map(
       ([zone, cases]) =>

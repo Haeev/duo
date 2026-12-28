@@ -432,7 +432,22 @@ def plaque(e, t: Teintes):
     return s, {}
 
 
+# --------------------------------------------------------------------------------- grille de voie
+def grille_de_voie(e, t: Teintes):
+    """Grille à claire-voie entre les piliers du portail (4 x 1): une fosse sombre au ras du pavé, des
+    lames en travers des rails, un cadre clair. Rien ne dépasse de 6 cm: la rame passe dessus."""
+    s = Atelier(e["graine"])
+    fonte = t.tons("fonte")
+    boite(s, -1.62, 1.62, 0.0, 0.012, -0.46, 0.46, "metal", t.un("ardoise"), tremble=0.0, sans="y- x- x+ z- z+")
+    for z in np.linspace(-0.34, 0.34, 4):
+        boite(s, -1.58, 1.58, 0.012, 0.05, z - 0.045, z + 0.045, "metal", fonte[1], tremble=0.0, sans="y- x- x+ z-")
+    for z in (-0.47, 0.47):
+        boite(s, -1.66, 1.66, 0.0, 0.055, z - 0.03, z + 0.03, "metal", t.un("moutarde"), tremble=0.0, sans="y- x- x+")
+    return s, {}
+
+
 SORTES = {
+    "grille-de-voie": grille_de_voie,
     "palissade": palissade,
     "palissade-affiches": palissade_affiches,
     "fontaine-arcades": fontaine_arcades,

@@ -9720,6 +9720,19 @@
     "vitre": 10
    }
   },
+  "track-guard-grid": {
+   "budget": 120,
+   "family": "mobilier",
+   "file": "ville-places.glb",
+   "pourquoi": "la rame roule dessus, les piétons s'arrêtent",
+   "size": {
+    "d": 1.0,
+    "h": 0.055,
+    "w": 3.32
+   },
+   "source": "mobilier-ville-2",
+   "triangles": 30
+  },
   "train-berth": {
    "bed": {
     "height": 0.48,

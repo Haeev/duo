@@ -2459,7 +2459,7 @@ PROTO_NOEUDS = {
 }
 PROTO_ARETES = [
     ('comp-terminus', 'passage-comp-n', 'rue', 'trottoir nord de la rue du Terminus'), ('passage-comp-n', 'passage-comp-s', 'rue', 'passage piéton du refuge de la rue du Terminus'),
-    ('lamp-terminus', 'passage-lamp-n', 'rue', 'trottoir nord de la rue du Terminus'), ('passage-lamp-n', 'passage-lamp-s', 'rue', 'passage piéton de la rue du Terminus, à la Lampisterie'),
+    ('lamp-404', 'passage-lamp-n', 'rue', 'trottoir nord de la rue du Terminus'), ('passage-lamp-n', 'passage-lamp-s', 'rue', 'passage piéton de la rue du Terminus, à la Lampisterie'),
     ('descente', 'quai', 'chemin', 'quai 9 bis'), ('quai', 'quai-9bis-e', 'chemin', 'quai 9 bis'),
     ('descente', 'cour-n', 'sentier', "tête du quai 9 bis, pied de l'escalier de secours"),
     ('cour-n', 'cour', 'sentier', 'cour du siège'), ('quai-9bis-e', 'tete-quais', 'chemin', 'tête du quai 9'),
@@ -2729,6 +2729,7 @@ CHAUSSEES = [
     ('entrées des halles du dépôt des trams', [(208, 382, 4, 7), (208, 392, 4, 7), (208, 403, 4, 7)]),
 ]
 REFUGES = [('refuge de la rue du Terminus', [(93, 419, 6, 2)]),
+           ('refuge du carrefour de la Lampisterie', [(120, 419, 2, 2)]),
            ('terre-plein du boulevard de la Mirande', [(197, 316, 3, 48), (197, 364, 4, 52), (197, 424, 4, 24)])]
 LARGEUR_ARETES = {('porche-n', 'hall'): 8, ('hall', 'porche-s'): 8, ('loge-passage', 'loge-cour'): 4,
                   ('rampe-pied', 'bd-arret'): 5}      # 5 m: sinon une seule case de terre-plein reste isolée au pied du butoir de la Rapide
@@ -2889,7 +2890,7 @@ RUES_DENSITE = {
                   "de la place à l'arrêt, sous la brasserie et ses voisines"),
     'terminus': (-1, ['banc', 'colonne-d-affiches', 'caisse-de-legumes', 'ardoise-de-boutique'], 10,
                  "la traverse de la ville basse, vers le halage"),
-    'aiguilleurs': (1, ['banc', 'ardoise-de-boutique', 'colonne-d-affiches', 'caisse-de-legumes', 'banc', 'fontaine-de-ville'], 8,
+    'aiguilleurs': (1, ['banc', 'ardoise-de-boutique', 'colonne-d-affiches', 'caisse-de-legumes', 'banc', 'colonne-d-affiches'], 8,
                     "rue de logements, le long de l'îlot de la loge"),
     'lampisterie': (1, ['banc', 'ardoise-de-boutique', 'colonne-d-affiches', 'caisse-de-legumes'], 26,
                     "la rue commerçante, trottoir est (vu), dans la file des tables du café; le trottoir ouest, caché, garde ses étals"),
@@ -3121,7 +3122,7 @@ POSES_DENSITE += [
     ('voiture-compagnie-2', 'fiacre', 29, 324.5, 1, _VOITURE % ('nord de la rue de la Compagnie', "elle attend un visiteur du guichet des badges", '6 m')),
     ('voiture-compagnie-3', 'fiacre', 60, 324.5, 3, _VOITURE % ('nord de la rue de la Compagnie', "elle repart vers la gare", '6 m')),
     ('voiture-compagnie-4', 'fiacre', 77, 324.5, 3, _VOITURE % ('nord de la rue de la Compagnie', "elle livre les bagages de l'aile ouest", '6 m')),
-    ('avis-palissade-compagnie', 'panneau-d-affichage', 7, 332.5, 1, "permis de bâtir de Belair au bout ouest de la rue de la Compagnie, devant la palissade, tourné vers la rue (est)"),
+    ('avis-palissade-compagnie', 'panneau-d-affichage', 7, 333.5, 1, "permis de bâtir de Belair au bout ouest de la rue de la Compagnie, devant la palissade, tourné vers la rue (est)"),
     ('voiture-compagnie-s-1', 'fiacre', 92, 338, 0, _VOITURE % ('est de la rue de la Compagnie', "un voyageur de l'aile des bagages y charge sa malle", '4 m')),
     ('voiture-compagnie-s-2', 'fiacre', 92, 402, 0, _VOITURE % ('est de la rue de la Compagnie', "elle livre l'arrière-boutique de la Lampisterie", '4 m')),
     ('voiture-aiguilleurs-1', 'fiacre', 50, 348, 0, _VOITURE % ('est de la rue des Aiguilleurs', "le café des Employés reçoit sa livraison", '4 m')),
@@ -3183,17 +3184,17 @@ POSES_DENSITE += [
     ('voiture-terminus-3', 'fiacre', 106, 422.8, 3, "voiture au bord du trottoir sud de la rue du Terminus, vers la ville basse: elle passe au sud du refuge; il reste 5,8 m de chaussée libre"),
     # Carrefour de la Lampisterie (cadre 121; 411): la livraison du matin.
     # Rue des Aiguilleurs (cadre 48; 398): le rempailleur a son travail autour de lui, le livreur est en face.
-    ('rempailleur-paille', 'tas-de-buches', 52.5, 399.5, 3, "bois de rempailleur: barreaux et pieds de rechange, à portée de ses deux chaises"),
+    ('rempailleur-paille', 'tas-de-buches', 53.5, 399.5, 3, "bois de rempailleur: barreaux et pieds de rechange, à portée de ses deux chaises"),
     ('voiture-aiguilleurs-5', 'fiacre', 46, 402, 2, "voiture du livreur, au bord du trottoir ouest, tête au nord; elle est à 7 m de celle d'en face, on passe entre les deux"),
-    ('aiguilleurs-livraison-1', 'tonneau', 43.5, 399.5, 0, "tonneau de vin que les locataires de l'îlot ouest se partagent, à côté de la voiture qui l'a apporté"),
-    ('aiguilleurs-livraison-2', 'caisse', 43.5, 400.5, 0, "caisse de la même livraison"),
+    ('aiguilleurs-livraison-1', 'tonneau', 42.5, 399.5, 0, "tonneau de vin que les locataires de l'îlot ouest se partagent, à côté de la voiture qui l'a apporté"),
+    ('aiguilleurs-livraison-2', 'caisse', 42.5, 400.5, 0, "caisse de la même livraison"),
     # Devant le dépôt (cadre 208; 388): les pièces d'une voiture en réparation.
     ('depot-caisse-2', 'caisse', 211.5, 389.7, 0, "caisse de balais de cuivre, à côté des cales: ce qu'on change sur une voiture qui rentre"),
     ('depot-caisse-1', 'caisse', 211.5, 379.8, 0, "caisse de sabots de frein neufs, entre l'atelier et le bidon d'huile: elle attend d'être rentrée"),
     ('depot-candelabre', 'candelabre', 209.5, 391.5, 0, "candélabre du trottoir du dépôt, entre les deux premières portes, au bord de la voie: les manœuvres se font avant l'aube et après 22 h"),
 ]
 POSES_DENSITE += [('nuit-etal-marchande', 'etal-bache', 104, 373.5, 0, "l'étal de la marchande des quatre-saisons, plié et bâché de 19 h au lendemain matin, brancards relevés: la rue garde sa place marquée", 'quatre-saisons-pliee')]
-POSES_DENSITE += [('nuit-' + pid, 'etal-bache', x, y, rot, "%s, bâché du soir au matin, brancards relevés: la rue garde sa place marquée" % quoi, 'etals-fermes')
+POSES_DENSITE += [('nuit-' + pid, 'etal-bache', x, y, rot, "%s, bâché du soir au matin, brancards relevés: la rue garde sa place marquée" % quoi, 'marche-ferme')
                   for pid, x, y, rot, quoi in (('marche-etal-1', 199.5, 375, 3, "l'étal du maraîcher"), ('marche-etal-2', 199.5, 386, 3, "l'étal du fruitier"))]
 POSES_DENSITE += [
     ('portail-tram', 'portail-du-tram', 206, 449.5, 2, "portail de la palissade sur la Ceinture, vantaux calés ouverts côté chantier: Belair a barré le boulevard, la Compagnie a refusé qu'on barre sa ligne (avis 14 bis); la rame y passe jour et nuit"),
@@ -3217,7 +3218,7 @@ POSES_DENSITE += [
     ('lamp-charrette', 'charrette-de-livraison', 124.4, 409.5, 1, "charrette du livreur au carrefour, au bord du trottoir est, celui que la caméra montre: il monte la commande du tabac; il reste 6,8 m de chaussée libre", 'livraisons'),
     ('buffet-charrette', 'charrette-de-livraison', 184.4, 410, 1, "charrette arrêtée derrière la voiture du Buffet, le long des tilleuls: les tonneaux du soir; la contre-allée garde 4,8 m", 'livraisons'),
     ('aiguilleurs-charrette', 'charrette-de-livraison', 50.4, 378.5, 1, "charrette du charbonnier et du tonnelier, entre deux voitures à l'arrêt: une rue de logements se fait livrer à la main", 'livraisons'),
-    ('buffet-cireur', 'poste-de-cireur', 187.5, 398.8, 3, "poste du cireur sous les tilleuls, entre le passage du dépôt et le Buffet, tourné vers la contre-allée: on s'y assoit avant de prendre son train", 'boutiques-ouvertes'),
+    ('buffet-cireur', 'poste-de-cireur', 187.5, 398.8, 3, "poste du cireur sous les tilleuls, entre le passage du dépôt et le Buffet, tourné vers la contre-allée: on s'y assoit avant de prendre son train", 'cireur-installe'),
     ('compagnie-etal-soir', 'etal-de-marche', 85, 321, 0, "étal des invendus des Halles, adossé à la grille du quai 9 bis, sur le chemin des employés qui sortent du siège: de 14 h à 19 h, pour la sortie des bureaux; les Halles ne donnent leurs invendus qu'après midi", 'etal-du-soir'),
     ('compagnie-ardoise-soir', 'ardoise-de-boutique', 87.5, 322.5, 0, "ardoise de l'étal du soir, au bord du trottoir: les invendus du jour et leur prix", 'etal-du-soir'),
     ('kiosque-ardoise', 'ardoise-de-boutique', 132.5, 364.5, 3, "ardoise du kiosque, au bord du terre-plein: la une du soir, pour qui traverse la place sans passer devant le guichet"),
@@ -3236,10 +3237,10 @@ FEUX_DE_NUIT = [
     ('marche', 199.5, 383.5, 'feu-de-garde', "brasero du veilleur du marché, entre les deux étals bâchés: il garde la marchandise jusqu'à l'aube"),
     ('cochers', 199.5, 338.5, 'feu-des-cochers', "brasero des cochers, à côté de l'abreuvoir et de leurs voitures: après le dernier tram, on rentre en fiacre"),
     ('boulevard-s', 199.5, 434, 'feu-de-garde', "brasero du gardien du chantier, à côté du banc et de ses sacs: Belair a peur pour ses planches"),
-    ('compagnie', 36.5, 321.5, 'feu-de-garde', "brasero du veilleur du siège, à trois pas de la porte: dix étages de dossiers, un seul homme la nuit"),
-    ('rempailleur', 52.5, 401.5, 'feu-du-rempailleur', "le rempailleur brûle ses chutes de bois dans un brasero, le soir venu, à côté de ses chaises: la rue s'y chauffe"),
+    ('compagnie', 36.5, 320.5, 'feu-de-garde', "brasero du veilleur du siège, à trois pas de la porte: dix étages de dossiers, un seul homme la nuit"),
+    ('rempailleur', 53.5, 401.5, 'feu-du-rempailleur', "le rempailleur brûle ses chutes de bois dans un brasero, le soir venu, à côté de ses chaises: la rue s'y chauffe"),
     ('cour-loge', 71.5, 393.5, 'feu-de-la-cour', "brasero de la cour, au bout de la table: on y finit la soirée entre voisins, les fenêtres au-dessus"),
-    ('terminus', 98.5, 425.5, 'feu-des-balayeurs', "brasero des balayeurs de nuit, sur le trottoir sud, à côté du passage et hors de son axe: leur pause au carrefour"),
+    ('terminus', 98.5, 426.5, 'feu-des-balayeurs', "brasero des balayeurs de nuit, sur le trottoir sud, à côté du passage et hors de son axe: leur pause au carrefour"),
     ('cite', 127.5, 439.7, 'feu-des-services', "brasero des cheminots devant la Cité, à deux pas de la porte du dortoir: on s'y réchauffe en rentrant de service"),
     ('quai-9', 162, 304, 'feu-des-services', "brasero du chef de manœuvre, à côté du banc du quai 9: les wagons se trient la nuit"),
 ]
@@ -3253,12 +3254,22 @@ POSES_DENSITE += [
     ('lamp-tourtes-soir', 'etal-de-tourtes-du-soir', 127.5, 409.5, 3, "la marchande de tourtes du parvis, le soir: à 20 h elle suit les gens rue de la Lampisterie, près du réverbère du tabac; elle se tient au sud de sa table, et remballe à 23 h", 'soir-des-tourtes'),
     ('dortoir-parvis', 'avis-du-dortoir', 127.5, 333.5, 0, "l'avis du dortoir à la sortie de la gare, à côté du réverbère du porche, donc lisible la nuit: qui débarque sans lit sait où dormir, et que c'est gratuit"),
 ]
+# Le milieu des grands cadres (relecture PS08): l'eau et la lumière au débouché de la place, un refuge au carrefour.
+POSES_DENSITE += [
+    ('place-s-fontaine', 'fontaine-de-ville', 127, 381, 0, "fontaine au débouché de la place sur la Lampisterie, à l'est du flot: on y boit en attendant de traverser, elle s'entend quand la place se tait"),
+    ('place-s-candelabre', 'candelabre', 125.5, 382.5, 0, "candélabre de la fontaine: le bas de la place, noir la nuit, a son point de lumière"),
+    ('refuge-lamp-candelabre', 'candelabre', 121, 420, 0, "candélabre à trois lanternes au milieu du carrefour, sur son refuge: les voitures tournent autour, il reste 3 m de chaque côté"),
+    ('palissade-est-316', 'palissade-de-chantier', 224.5, 317, 1, "palissade au bout du trottoir nord de la maison des Tramways: sans elle, on butait sur rien"),
+    ('palissade-est-358', 'palissade-de-chantier', 224.5, 359, 1, "palissade au fond du passage entre la maison des Tramways et l'atelier du dépôt: Belair l'a fermé"),
+    ('palissade-est-360', 'palissade-de-chantier', 224.5, 361, 1, "seconde travée de la palissade du passage, jusqu'au mur de l'atelier"),
+    ('portail-grille', 'grille-anti-pietons', 206, 448.5, 0, "grille à claire-voie sous les rails, entre les piliers du portail: la rame roule dessus, un piéton n'y met pas le pied; elle montre où l'on s'arrête"),
+]
 # Présences selon l'heure (dehors/conditions.json): un étal ne reste pas garni quand sa marchande est partie (S39).
+_MARCHE = {'type': 'any', 'conditions': [{'type': 'all', 'conditions': [{'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']}, {'type': 'time_is', 'from': 420, 'to': 1140}]},
+                                          {'type': 'all', 'conditions': [{'type': 'weekday_is', 'weekdays': ['sunday']}, {'type': 'time_is', 'from': 420, 'to': 780}]}]}
 CONDITIONS = {
-    'etals-ouverts': {'pourquoi': "les étals du marché du terre-plein et celui des tourtes du parvis sont garnis de 7 h à 19 h, jusqu'à la sortie des bureaux",
+    'etals-ouverts': {'pourquoi': "l'étal de tourtes du parvis est garni de 7 h à 19 h, dimanche compris: une gare a toujours des voyageurs",
                       'when': [{'type': 'time_is', 'from': 420, 'to': 1140}]},
-    'etals-fermes': {'pourquoi': "de 19 h au lendemain 7 h, l'étal est bâché sur place: plus personne n'y passe",
-                     'when': [{'type': 'time_is', 'from': 1140, 'to': 420}]},
     'quatre-saisons-garnie': {'pourquoi': "les porteurs des Halles laissent la charrette garnie à 6 h 45; la marchande des quatre-saisons y vend de 7 h à 19 h",
                               'when': [{'type': 'time_is', 'from': 405, 'to': 1140}]},
     'quatre-saisons-pliee': {'pourquoi': "à 19 h la marchande a tout rentré: sa charrette reste bâchée jusqu'à la livraison des Halles, à 6 h 45",
@@ -3279,6 +3290,12 @@ CONDITIONS = {
         'when': [{'type': 'time_is', 'from': 1260, 'to': 300}]},
     'soir-des-tourtes': {'pourquoi': "la marchande de tourtes quitte le parvis à 19 h et vend rue de la Lampisterie de 20 h à 23 h",
                          'when': [{'type': 'time_is', 'from': 1200, 'to': 1380}]},
+    'marche-ouvert': {'pourquoi': "le marché du terre-plein vend de 7 h à 19 h; le dimanche il ferme à 13 h, comme les Halles: on fait son marché avant le déjeuner, puis la ville se repose",
+                      'when': [_MARCHE]},
+    'marche-ferme': {'pourquoi': "hors des heures du marché, les étals du terre-plein sont bâchés sur place",
+                     'when': [{'type': 'not', 'condition': _MARCHE}]},
+    'cireur-installe': {'pourquoi': "le cireur travaille de 8 h à 19 h, pas le dimanche: ses clients vont au bureau",
+                        'when': [{'type': 'time_is', 'from': 480, 'to': 1140}, {'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']}]},
     'jour-des-pigeons': {'pourquoi': "les pigeons se posent de 6 h 30 à 20 h; la nuit ils dorment sous le viaduc",
                          'when': [{'type': 'time_is', 'from': 390, 'to': 1200}]},
     'livraisons': {'pourquoi': "on livre de 6 h à 19 h, sauf le dimanche; la nuit, les charrettes sont remisées et la rue se vide",
@@ -3290,7 +3307,9 @@ CONDITIONS = {
 }
 QUAND = {pid: 'jour-des-pigeons' for pid in ('pigeons-parvis-e', 'pigeons-place', 'marche-pigeons', 'pigeons-quai-9', 'bd-n-pigeons')}
 QUAND |= {pid: 'etals-ouverts' for pid in (
-    'gateaux-parvis', 'gateaux-cagette', 'gateaux-ardoise', 'marche-tonneau', 'marche-caisse', 'marche-etal-1', 'marche-cagette-1', 'marche-cagette-2', 'marche-cagette-5',
+    'gateaux-parvis', 'gateaux-cagette', 'gateaux-ardoise')}
+QUAND |= {pid: 'marche-ouvert' for pid in (
+    'marche-tonneau', 'marche-caisse', 'marche-etal-1', 'marche-cagette-1', 'marche-cagette-2', 'marche-cagette-5',
     'marche-sacs-1', 'marche-ardoise-1', 'marche-cagette-3', 'marche-etal-2', 'marche-cagette-4', 'marche-cagette-6', 'marche-ardoise-2')}
 QUAND |= {pid: 'quatre-saisons-garnie' for pid in ('etal-marchande', 'marchande-1', 'marchande-2', 'ardoise-marchande')}
 COMMERCES_PRETS = {f[:-5] for f in os.listdir(os.path.join(JEU, 'donnees-src', 'lieux', 'hautefonte', 'commerces')) if f.endswith('.json')}

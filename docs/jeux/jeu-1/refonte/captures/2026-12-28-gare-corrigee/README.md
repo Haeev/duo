@@ -20,6 +20,7 @@ Vrai rendu du jeu par l'Atelier. `avant-apres-*`: 22 m de large, à 12 h 15, 8 h
 | `chantier-ouest` | le chantier Belair derrière la palissade ouest, vu du quai 9 bis (en haut à gauche: caché par le siège), de la rue de la Compagnie (deux vues) et de la rue du Terminus |
 | `feux-de-nuit` | à 22 h 30, les dix braseros de la ville (avant relecture: depuis, chacun a ses heures, celui du Terminus est sur le trottoir, celui de la Compagnie devant le siège): parvis, marché, cochers, chantier du boulevard, garde-voie, rempailleur, cour de la loge, refuge du Terminus, Cité, quai 9; puis le quai 9 de jour (banc et liste des objets trouvés) et l'étal de la marchande encore garni à 18 h 30 |
 | `nuit-metropole` | parvis de jour et à 22 h 15 (étal de tourtes ou feu des porteurs, avis du dortoir à côté du réverbère); à 22 h 30, candélabre et colonne d'affiches au coin du boulevard, angle de la Cité; étal de tourtes du soir à 21 h; feu des balayeurs à 23 h 30, hors du passage; feu du veilleur du siège; quai 9 de jour (bancs, liste des objets trouvés) |
+| `carrefours-et-trottoirs` | carrefour de la Lampisterie (refuge et candélabre) et bas de la place (fontaine), à midi et à 22 h 30; portail du tram avec sa grille de voie; passage de la maison des Tramways fermé par une palissade; chaises et bois du rempailleur rangés contre la façade; feu des balayeurs hors du passage |
 
 À voir encore:
 

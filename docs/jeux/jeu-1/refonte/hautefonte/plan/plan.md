@@ -393,7 +393,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | place | 6, 2, 4; 12 m; 8 m | 12 h 15 | 9 % / 0 % | 6,7 m (110; 346) | 2 m² | 5 m |
 | place | 6, 2, 4; 12 m; 8 m | 15 h | 9 % / 0 % | 7,1 m (102; 330) | 4 m² | 6 m |
 | place | 6, 2, 4; 12 m; 8 m | 18 h | 9 % / 0 % | 6,7 m (110; 346) | 2 m² | 5 m |
-| place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 23 % / 0 % | 7,8 m (124; 384) | 22 m² | 10 m |
+| place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 23 % / 0 % | 7,8 m (122; 344) | 22 m² | 10 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 14 % / 0 % | 12,5 m (176; 426) | 82 m² | 13 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 14 % / 0 % | 12,5 m (176; 426) | 82 m² | 13 m |
 | boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 11 % / 0 % | 12,5 m (176; 426) | 93 m² | 14 m |
@@ -404,11 +404,11 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 4 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 4 % / 0 % | 9,9 m (116; 426) | 10 m² | 8 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 11 % / 0 % | 10,8 m (118; 424) | 149 m² | 13 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 27 % / 0 % | 14,4 m (224; 358) | 399 m² | 20 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 27 % / 0 % | 14,4 m (224; 358) | 399 m² | 20 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 24 % / 0 % | 14,4 m (224; 358) | 447 m² | 29 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 27 % / 0 % | 14,4 m (224; 358) | 399 m² | 20 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 50 % / 0 % | 14,4 m (224; 358) | 447 m² | 29 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 27 % / 0 % | 14,4 m (224; 358) | 413 m² | 20 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 27 % / 0 % | 14,4 m (224; 358) | 413 m² | 20 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 24 % / 0 % | 14,4 m (224; 358) | 461 m² | 29 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 27 % / 0 % | 14,4 m (224; 358) | 413 m² | 20 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 50 % / 0 % | 14,4 m (224; 358) | 461 m² | 29 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 8 h 15 | 11 % / 0 % | 6,6 m (74; 404) | 0 m² | 3 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 12 h 15 | 11 % / 0 % | 6,6 m (74; 404) | 0 m² | 3 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 15 h | 11 % / 0 % | 6,6 m (74; 404) | 0 m² | 3 m |
@@ -436,8 +436,8 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | creux | 10 m² de x 114 à 116, y 424 à 429 |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue commerçante | cadres | 4 % des centres tiennent (seuil 95 %); il manque surtout voir (192 centres, par ex. (124,5; 416,5)) |
 | 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | vide | 14,4 m en (223,5; 358,5), seuil 9 m |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | creux | 399 m² de x 14 à 54, y 326 à 396 |
-| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 27 % des centres tiennent (seuil 95 %); il manque surtout voir (1207 centres, par ex. (32,5; 330,5)) |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | creux | 413 m² de x 13 à 54, y 326 à 396 |
+| 8 h 15, 12 h 15, 15 h, 18 h | rue secondaire | cadres | 27 % des centres tiennent (seuil 95 %); il manque surtout voir (1202 centres, par ex. (32,5; 330,5)) |
 | 15 h | rue secondaire | trajet | 29 m de (86,0; 327,0) à (69,0; 333,5), seuil 20 m |
 <!-- genere:densite-depassements:fin -->
 
@@ -482,14 +482,15 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-feu-boulevard-s | brasero | 199,5; 434,0 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | ville-feu-cite | brasero | 127,5; 439,7 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | ville-feu-cochers | brasero | 199,5; 338,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
-| ville-feu-compagnie | brasero | 36,5; 321,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
+| ville-feu-compagnie | brasero | 36,5; 320,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | ville-feu-cour-loge | brasero | 71,5; 393,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | ville-feu-marche | brasero | 199,5; 383,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | ville-feu-parvis | brasero | 129,5; 332,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | ville-feu-quai-9 | brasero | 162,0; 304,0 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
-| ville-feu-rempailleur | brasero | 52,5; 401,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
-| ville-feu-terminus | brasero | 98,5; 425,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
+| ville-feu-rempailleur | brasero | 53,5; 401,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
+| ville-feu-terminus | brasero | 98,5; 426,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | caisse-tout-a-un-euro | caisse | 114,5; 391,5 | 1, 1, 1 | une fiche de ressource « caisse tout à 1 € » (brique harvest existante, E45) |
+| ville-aiguilleurs-colonne-53-133 | colonne-d-affiches | 53,5; 413,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-aiguilleurs-colonne-53-86 | colonne-d-affiches | 53,5; 366,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-bd-colonne-terminus | colonne-d-affiches | 190,5; 424,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-colonne-bd | colonne-d-affiches | 187,5; 370,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
@@ -545,9 +546,9 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-voiture-terminus-3 | fiacre | 106,0; 422,8 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-voyageurs-1 | fiacre | 142,0; 388,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
 | ville-voiture-voyageurs-2 | fiacre | 159,0; 388,0 | 1, 0, 1 | brique feed (fiche proposée: plan/fiches-rue/) |
-| affiche-palissade-aiguilleurs | panneau-d-affichage | 52,5; 446,5 | 1, 0, 1 | brique read |
-| affiche-palissade-compagnie | panneau-d-affichage | 6,5; 321,5 | 1, 0, 1 | brique read |
-| affiche-palissade-terminus | panneau-d-affichage | 6,5; 414,5 | 1, 0, 1 | brique read |
+| affiche-palissade-aiguilleurs | panneau-d-affichage | 53,5; 446,5 | 1, 0, 1 | brique read |
+| affiche-palissade-compagnie | panneau-d-affichage | 6,5; 320,5 | 1, 0, 1 | brique read |
+| affiche-palissade-terminus | panneau-d-affichage | 6,5; 413,5 | 1, 0, 1 | brique read |
 | arret-horaires | panneau-d-affichage | 210,5; 371,5 | 1, 0, 1 | brique read |
 | avis-14bis-compagnie | panneau-d-affichage | 86,5; 315,5 | 1, 0, 1 | brique read |
 | avis-14bis-quai | panneau-d-affichage | 90,5; 313,5 | 1, 0, 1 | brique read |
@@ -564,7 +565,7 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | ville-aiguilleurs-avis | panneau-d-affichage | 51,5; 436,5 | 1, 0, 1 | brique read |
 | ville-avis-bout-quai | panneau-d-affichage | 215,5; 314,5 | 1, 0, 1 | brique read |
 | ville-avis-objets-trouves | panneau-d-affichage | 155,5; 334,5 | 1, 0, 1 | brique read |
-| ville-avis-palissade-compagnie | panneau-d-affichage | 7,0; 332,5 | 1, 0, 1 | brique read |
+| ville-avis-palissade-compagnie | panneau-d-affichage | 7,0; 333,5 | 1, 0, 1 | brique read |
 | ville-avis-rampe | panneau-d-affichage | 199,5; 348,5 | 1, 0, 1 | brique read |
 | ville-avis-remise | panneau-d-affichage | 74,5; 344,5 | 1, 0, 1 | brique read |
 | ville-bd-n-avis | panneau-d-affichage | 194,5; 318,5 | 1, 0, 1 | brique read |

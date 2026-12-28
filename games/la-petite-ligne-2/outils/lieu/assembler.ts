@@ -283,6 +283,9 @@ export function assembler(
       .filter((sol) => !natures.has(sol))
       .map((sol) => legende.indexOf(sol)),
   ]);
+  // Une lisière repeinte reste un mur: il lui faut quelque chose à voir (palissade, portail, grille).
+  const effacees = new Set<number>();
+  const occupees = new Set<number>();
   for (const { sol, rect } of plan.sols.rects) {
     const [rx, ry, rw, rh] = rect;
     for (let y = Math.max(0, Math.trunc(ry)); y < Math.min(H, Math.trunc(ry + rh + 0.999)); y++)
@@ -293,9 +296,51 @@ export function assembler(
           ry <= y + 0.5 &&
           y + 0.5 < ry + rh &&
           modifiables.has(codes[y * W + x] ?? -1)
-        )
+        ) {
+          if (legende[codes[y * W + x] ?? -1]?.startsWith('lisiere-') === true)
+            effacees.add(y * W + x);
           codes[y * W + x] = code(sol);
+        }
   }
+  for (const m of src.mobilier.meubles) {
+    const fiche = m.type === null ? undefined : ctx.meubles.get(m.type);
+    // Un meuble qui part à certaines heures laisse le mur nu.
+    if (fiche?.solid !== true || m.quand !== undefined) continue;
+    const [w, h] = m.rotation % 2 === 1 ? [fiche.h, fiche.w] : [fiche.w, fiche.h];
+    for (let y = Math.floor(m.y - h / 2 + 0.5); y + 0.5 <= m.y + h / 2; y++)
+      for (let x = Math.floor(m.x - w / 2 + 0.5); x + 0.5 <= m.x + w / 2; x++)
+        occupees.add(y * W + x);
+  }
+  // Seules comptent celles que l'on touche à pied: pas le fond d'une cour fermée.
+  if (effacees.size > 0) {
+    const pleines = new Set(occupees);
+    for (const r of carte.blocked)
+      for (let y = r.y; y < r.y + r.h; y++)
+        for (let x = r.x; x < r.x + r.w; x++) pleines.add(y * W + x);
+    const atteintes = new Set<number>();
+    const pile = Object.values(plan.noeuds)
+      .filter((n) => n.dans === undefined)
+      .map((n) => Math.floor(n.y) * W + Math.floor(n.x))
+      .filter((i) => !pleines.has(i));
+    const touchees = new Set<number>();
+    for (let i = pile.pop(); i !== undefined; i = pile.pop()) {
+      if (atteintes.has(i)) continue;
+      atteintes.add(i);
+      const x = i % W;
+      for (const k of [x > 0 ? i - 1 : i, x < W - 1 ? i + 1 : i, i - W, i + W]) {
+        if (effacees.has(k)) touchees.add(k);
+        if (k >= 0 && k < W * H && !pleines.has(k) && !atteintes.has(k)) pile.push(k);
+      }
+    }
+    for (const i of effacees) if (occupees.has(i) || !touchees.has(i)) effacees.delete(i);
+  }
+  const nues = [...effacees].map((i) => `(${String(i % W)}; ${String(Math.floor(i / W))})`);
+  const lisieresNues =
+    nues.length === 0
+      ? []
+      : [
+          `dehors/sols.json: ${String(nues.length)} case(s) de lisière repeintes par « rects » sans rien de posé dessus: un mur que l'on ne voit pas, dont ${nues.slice(0, 4).join(', ')}`,
+        ];
   // Tablier des ouvrages (`tablier` du plan): leurs cases d'eau franchissables, que l'outil du
   // plan peint en `ouvrage` (des planches), prennent la nature choisie (le gué de dalles). Seule
   // la nature du sol change: la marche et les collisions restent celles de l'outil.
@@ -664,7 +709,7 @@ export function assembler(
     peche,
     deplaces,
     manquants,
-    erreurs: eprouverVerrous(plan, carte),
+    erreurs: [...lisieresNues, ...eprouverVerrous(plan, carte)],
   };
 }
 
