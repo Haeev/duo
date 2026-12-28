@@ -9,6 +9,7 @@ import { MeshStandardMaterial } from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import type { Content } from '../../src/donnees/charger';
 import type { InkKit } from '../../src/rendu/encre/index';
+import { tradingHouses } from '../../src/rendu/lieu/eclairage';
 import { PlaceBuildings } from '../../src/rendu/lieu/batiments';
 import { DecorModels } from '../../src/rendu/lieu/decors';
 import { DECOR_MANIFEST } from '../../src/rendu/lieu/decors-manifeste';
@@ -108,7 +109,7 @@ export async function buildPlace(
     { geometryOf: (model) => models.geometryOf(model) },
     fences.length > 0,
     undefined,
-    { crowd: place.crowd !== null },
+    { crowd: place.crowd !== null, houses: tradingHouses(content, place) },
   );
   return { place: tiled, models };
 }

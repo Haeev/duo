@@ -83,8 +83,10 @@ import {
   fadeStep,
   gameLightSheets,
   isRoomUnlit,
+  lampHosts,
   roomHearth,
   type LitSpot,
+  tradingHouses,
 } from './lieu/eclairage';
 import { type TileStats, TiledPlace } from './lieu/grand-lieu';
 import { type ModelSource, PlaceScene } from './lieu/lieu';
@@ -952,7 +954,7 @@ class Engine implements GameRenderer {
     }
     tiled.lightBuildings(this.litBuildings, step);
     for (const lamp of this.lights?.lamps ?? [])
-      if (lamp.follows !== undefined) lamp.share = tiled.buildingShare(lamp.follows);
+      if (lamp.follows !== undefined) lamp.share = tiled.buildingShare(lamp.follows, world.minutes);
   }
 
   /**
@@ -1090,9 +1092,7 @@ class Engine implements GameRenderer {
     this.litMinute = Number.NaN;
     this.litFinder = null;
     this.litBuildings = new Map();
-    this.lampHosts = Object.entries(this.options.view.content.places[id]?.map.buildings ?? {}).map(
-      ([host, building]) => ({ id: host, ...building.rect }),
-    );
+    this.lampHosts = lampHosts(this.options.view.content, id);
     this.spaces = null;
     this.room = undefined;
     this.exits = [];
@@ -1147,7 +1147,10 @@ class Engine implements GameRenderer {
         this.options.allFaces === true
           ? { ...HARVEST_LOOK, semis: { ...HARVEST_LOOK.semis, minPitchDeg: null } }
           : HARVEST_LOOK,
-        { crowd: CrowdLayer.wanted(place) },
+        {
+          crowd: CrowdLayer.wanted(place),
+          houses: tradingHouses(this.options.view.content, place),
+        },
       );
       this.tiled.eye.camera = this.camera;
       this.scene.add(this.tiled.root);

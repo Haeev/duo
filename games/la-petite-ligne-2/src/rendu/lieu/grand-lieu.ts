@@ -63,6 +63,7 @@ import {
   hearthLamp,
   hearthPoolLook,
   type LightSheet,
+  type TradingHouse,
 } from './eclairage';
 import { type Footprint, KeepOut } from './emprises';
 import { type LandmarkPose, landmarkPoses, layRuns, sortAvailable } from './files';
@@ -218,9 +219,11 @@ function landmarkProfile(mesh: Mesh, cell: number): HeightProfile {
 export interface PlaceLife {
   /** Le lieu a une foule d'ambiance (`foule.json`). */
   readonly crowd: boolean;
+  /** Immeubles où un commerce est tenu (`tradingHouses`). */
+  readonly houses: ReadonlyMap<string, TradingHouse>;
 }
 
-const QUIET: PlaceLife = { crowd: false };
+const QUIET: PlaceLife = { crowd: false, houses: new Map() };
 
 const NO_LIGHTS: PlaceLights = { lamps: [], windows: [] };
 const DARK: BuildingLight = { ground: 0, upper: 0 };
@@ -358,7 +361,7 @@ export class TiledPlace {
     /** Ce que le rendu montre de la végétation semée (par défaut celui du jeu). */
     look: HarvestLookSettings = HARVEST_LOOK,
     /** Ce que la vie du lieu change à ses bâtiments (rendu encré). */
-    life: PlaceLife = QUIET,
+    private readonly life: PlaceLife = QUIET,
   ) {
     this.ink = ink;
     this.delivered = delivered;
@@ -418,7 +421,7 @@ export class TiledPlace {
               this.relief.edges.rows,
             ),
           );
-    const buildings = buildingsByTile(map, settings);
+    const buildings = buildingsByTile(map, settings, life.houses);
     // Sol en relief: une plateforme (le quai, et le quai de ville déclaré, monté à sa hauteur par
     // le relief) est faite de dalles et de bordures, plus d'une boîte.
     if (this.relief !== null)
@@ -587,7 +590,7 @@ export class TiledPlace {
         // Façades peintes (ADR 0027): un programme et un atlas de plus, seulement si le lieu a
         // des immeubles de ville.
         ...(ink !== null && Object.values(map.buildings ?? {}).some((b) => b.form !== undefined)
-          ? { facade: t.track(ink.facadeMaterial(placeSigns(map))) }
+          ? { facade: t.track(ink.facadeMaterial(placeSigns(map, life.houses))) }
           : {}),
       },
       shapes: {
@@ -1176,14 +1179,19 @@ export class TiledPlace {
     return entry === undefined ? 1 : this.occlusion.opacity(entry.wall);
   }
 
-  /** Part éclairée du rez-de-chaussée d'un bâtiment (lanterne de sa porte); inconnu: 1. */
   /** Part d'allumage des appliques de la pièce `room` (0: éteintes), portée par leurs globes. */
   lightRoomWalls(room: string, share: number): void {
     const view = this.roomViews.get(room);
     if (view !== undefined) view.inner.y = share;
   }
 
-  buildingShare(id: string): number {
+  /**
+   * Part éclairée du rez-de-chaussée d'un bâtiment (lanterne de sa porte) à cette minute: un
+   * commerce tenu en ville suit les heures de sa fiche, comme ses vitrines; inconnu: 1.
+   */
+  buildingShare(id: string, minutes: number): number {
+    const house = this.life.houses.get(id);
+    if (house !== undefined) return minutes >= house.from && minutes < house.to ? 1 : 0;
     return this.lit.get(id)?.inner.y ?? 1;
   }
 

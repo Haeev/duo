@@ -1450,12 +1450,12 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
       walls.begin(wallId);
       for (const box of b.walls) walls.box(box);
       // Sans atlas (ancien rendu), un lot de façade est un pan de mur d'une teinte.
-      if (painted === null)
-        for (const quad of b.facades ?? []) walls.facade(quad, tint.set(quad.color));
+      const quads = [...(b.facades ?? []), ...(b.plates ?? [])];
+      if (painted === null) for (const quad of quads) walls.facade(quad, tint.set(quad.color));
       walls.end();
       if (painted !== null && b.facades !== undefined) {
         painted.begin(wallId);
-        for (const quad of b.facades) painted.facade(quad, tint.set(quad.color));
+        for (const quad of quads) painted.facade(quad, tint.set(quad.color));
         painted.end();
       }
       glass.begin(wallId);
@@ -1537,26 +1537,28 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
         );
       }
     }
-    // Fond d'un immeuble effacé (ADR 0027): une dalle sombre pleine à l'aplomb de chaque emprise
-    // de ville, hors de toute partie effaçable. Dessinée en dernier dans le dernier appel des
-    // bâtiments: le volume plein, déjà dessiné, la cache au test de profondeur (aucun point de
-    // plus à colorer); effacé, il la laisse voir au lieu du dallage de la rue.
+    // Fond d'un immeuble effacé (ADR 0027): son emprise en pierre hachurée et le pied de ses murs,
+    // en retrait derrière les façades, hors de toute partie effaçable. Dessinés en dernier dans le
+    // dernier appel des bâtiments: le volume plein, déjà dessiné, les cache au test de profondeur
+    // (aucun point de plus à colorer); effacé, il les laisse voir au lieu du dallage de la rue.
     const backing = painted ?? walls;
-    const hollow = CITY_SETTINGS.hollow;
+    const { color: stone, top, foot } = CITY_SETTINGS.hollow;
     backing.setInk(LAYER.plain);
-    backing.paintAs([PAINTED_KIND.plain, 0, 0, 0]);
-    for (const b of buildings)
-      if (b.facades !== undefined)
-        backing.box({
-          x: b.rect.x + b.rect.w / 2,
-          z: b.rect.y + b.rect.h / 2,
-          base: hollow.top - 0.3,
-          w: Math.max(0.1, b.rect.w - 0.1),
-          h: 0.3,
-          d: Math.max(0.1, b.rect.h - 0.1),
-          yaw: 0,
-          color: hollow.color,
-        });
+    for (const b of buildings) {
+      if (b.facades === undefined) continue;
+      const x = b.rect.x + b.rect.w / 2;
+      const z = b.rect.y + b.rect.h / 2;
+      const [w, d] = [b.rect.w - foot.inset * 2, b.rect.h - foot.inset * 2];
+      backing.paintAs([PAINTED_KIND.hollow, 0, 0, 0]);
+      backing.box({ x, z, base: top - 0.3, w, h: 0.3, d, yaw: 0, color: stone });
+      backing.paintAs([PAINTED_KIND.plain, 0, 0, 0]);
+      const t = foot.thickness;
+      const wall = { base: 0, h: foot.height, yaw: 0, color: foot.color };
+      for (const side of [-1, 1]) {
+        backing.box({ ...wall, x, z: z + (side * (d - t)) / 2, w, d: t });
+        backing.box({ ...wall, x: x + (side * (w - t)) / 2, z, w: t, d: d - t * 2 });
+      }
+    }
     const parts: [GeometryBuilder, Material, string][] = [
       [walls, materials.ground, 'murs'],
       [glass, materials.glass, 'vitres'],
