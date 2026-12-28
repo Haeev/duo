@@ -275,7 +275,7 @@ ILOTS = [
     {'id': 'galtier', 'z': 'arcades', 'r': (332, 212, 50, 30), 'rdc': 'commerces', 'nom': 'Grands Magasins Galtier',
      'niv': {'n': 5, 's': 6},
      'cour': 'grand magasin: la cour est couverte d\'une verrière (le hall des rayons), jour zénithal'},
-    {'id': 'a-belair', 'z': 'arcades', 'r': (382, 172, 42, 14), 'rdc': 'commerces', 'niv': {'o': 6}},
+    {'id': 'a-belair', 'z': 'arcades', 'r': (382, 172, 42, 14), 'rdc': 'commerces', 'niv': {'o': 5}},
     {'id': 'a-fontaine', 'z': 'arcades', 'r': (382, 198, 42, 44), 'rdc': 'commerces'},
     {'id': 'a-chardon-o', 'z': 'arcades', 'r': (436, 146, 16, 44), 'rdc': 'commerces'},
     {'id': 'a-chardon-e', 'z': 'arcades', 'r': (477, 146, 35, 44), 'rdc': 'logements'},
@@ -319,7 +319,7 @@ REPERES = [
     ('halles', 'Halles couvertes', (292, 172, 26, 40), 4, (318, 194), 'arcades', None),
     ('bazar', 'Bazar Pivoine', (332, 156, 18, 16), 5, (341, 172), 'arcades', None),
     ('galtier', 'Grands Magasins Galtier', (332, 212, 50, 30), 6, (357, 212), 'arcades', None),
-    ('belair', 'Belair Promotion (1er étage)', (382, 172, 22, 14), 6, (382, 180), 'arcades', None),
+    ('belair', 'Belair Promotion (1er étage)', (382, 172, 22, 14), 5, (382, 180), 'arcades', None),
     ('cabaret', 'cabaret Le Moineau Gris', (292, 150, 14, 20), 4, (306, 160), 'arcades', None),
     ('puces', 'cour des Anciens Abattoirs (Puces)', (448, 214, 52, 16), 1, (436, 222), 'arcades',
      'les Puces sont dans la cour; porte cochère sur la rue des Abattoirs'),
@@ -587,7 +587,7 @@ A = [
 ]
 LONGUEURS_FIXEES = {('esc-bas', 'esc-haut'): 150.0, ('gloriette', 'radio'): 70.0,
                     ('jardin', 'pigeonnier'): 50.0,    # lacets: la pente du parc ne se monte pas en ligne droite
-                    ('jardin', 'belvedere-pied'): 45.0, ('belvedere-pied', 'belvedere'): 32.0}  # chemin du belvédère
+                    ('jardin', 'belvedere-pied'): 60.0, ('belvedere-pied', 'belvedere'): 43.5}  # chemin du belvédère (102 m dessinés)
 # Le passage sous les voies descend et remonte (deux volées de 3 m): 12 m de plus que sa longueur au plan.
 ALLONGEMENTS = {('passage-s', 'passage-n'): 12.0}
 

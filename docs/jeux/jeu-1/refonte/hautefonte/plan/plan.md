@@ -271,7 +271,7 @@ Coordonnées en mètres (x, y), coin nord-ouest ou centre. Les numéros renvoien
 | Rampe du boulevard et viaduc de la Mirande | 41 m de rampe dans la moitié est du boulevard (0 à 3,8 m), puis le viaduc enjambe le faisceau et le coude de la Mirande et arrive **de plain-pied** sur la rue Neuve (les Arcades sont à + 6 m). Hauteur libre de 5,5 m au-dessus de chaque voie; pente 9,3 % au plus. Les voies 10 et 11 commencent à l'est du viaduc (heurtoirs en x 218) pour qu'il n'ait à franchir d'abord que la voie 9 |
 | Pont des Tramways, place de la Tête-de-Pont | La Ceinture franchit la Mirande au sud (rue des Lampistes), tourne dans la place en courbe de 20 m et longe le quai des Tanneurs |
 | Pont du Port | La Ceinture monte la rue du Port en rampe de 70 m (8 %) et passe sur les deux voies d'Aubrune |
-| Tunnel de la Colline et seconde galerie | Montée de 24 m des Arcades aux Hauteurs en boucle de 30 m de rayon (323 m, 9,1 %); la descente par une seconde galerie sous les Glycines (8,8 %), qui débouche au-dessus de la rue Neuve, à l'ouest des Halles. Les tracés en surface ne touchent aucune maison (B3). Corrections P1 et P2 (section 11.5, `plan-ensemble.png` non refait): h-glycines-ne2 devient la « Maison du Tunnel » (le tram traverse son rez-de-chaussée) et la pension est posée sur un soubassement de 2 m; à la montée, tranchée de 22 m (x 324 à 346), bouche sous une butte de 2,5 m qui ferme le trottoir nord de x 346 à 357, herboristerie sur un perron de 1,6 m |
+| Tunnel de la Colline et seconde galerie | Montée de 24 m des Arcades aux Hauteurs en boucle de 30 m de rayon (323 m, 9,1 %); la descente par une seconde galerie sous les Glycines (8,8 %), qui débouche au-dessus de la rue Neuve, à l'ouest des Halles. Deux ouvrages touchent des maisons (B3 revu): la « Maison du Tunnel » et la tranchée devant l'herboristerie (corrections P1 et P2, section 11.5; `plan-ensemble.png` non refait): h-glycines-ne2 devient la « Maison du Tunnel » (le tram traverse son rez-de-chaussée) et la pension est posée sur un soubassement de 2 m; à la montée, tranchée de 22 m (x 324 à 346), bouche sous une butte de 2,5 m qui ferme le trottoir nord de x 346 à 357, herboristerie sur un perron de 1,6 m |
 | Pas de piéton sur ces ouvrages | Ils appartiennent à la Compagnie: grille à chaque tête, « règlement 14 bis ». C'est ce qui rend vraie la règle « pas de passage à pied » (03) |
 | Chemin de halage et passerelle | Seul passage à pied entre la Gare et les Quais: rue du Terminus, quai de la Mirande, passerelle de 28 m, quai aux Ormes |
 
@@ -1030,7 +1030,7 @@ Les 15 incohérences du plan (section 10) sont toutes traitées: 1 (ligne 17), 2
 
 ### 11.5 Corrections du 2026-12-28
 
-Report des incohérences de `quartiers/README.md` (section 7), variante la plus proche retenue par le manager. `plan-ensemble.png` et `dessiner_plan.py` ne sont pas refaits: le dessin n'est plus à jour pour le pont tournant (P8), l'écluse (P9) et les tunnels (P1, P2); les tableaux des sections 6 et 8 bis sont engendrés par le script, qui écraserait les corrections H2 et P6 à sa prochaine exécution.
+Report des incohérences de `quartiers/README.md` (section 7), variante la plus proche retenue par le manager. `plan-ensemble.png` n'est pas refait: le dessin n'est plus à jour pour le pont tournant (P8), l'écluse (P9) et les tunnels (P1, P2); les tableaux des sections 6 et 8 bis sont engendrés par `dessiner_plan.py`, dont les données portent H2 et P6 (tâche 15, même jour).
 
 | N° | Avant | Après |
 |---|---|---|
