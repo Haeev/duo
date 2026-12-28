@@ -13,11 +13,13 @@ import {
   CASE,
   caseDef,
   caseOpen,
+  choose,
   DESK_503,
   DESK_511,
   goToDesk,
   siegeWith,
   solve,
+  viewOf,
 } from '../aides-rapprochements';
 import { FIXTURES } from './serveur';
 
@@ -65,9 +67,16 @@ it('fabrique « papiers-fin »: cinq rapprochements sur six, le dernier choisi e
   const sim = bothSeated(content);
   for (const link of caseDef(content, CASE).links.slice(0, 5)) solve(sim, CASE, link.id);
   wait(sim, 3);
-  act(sim, 0, { type: 'archive_move', piece: 'liste-du-directeur', to: 'open' });
-  act(sim, 0, { type: 'archive_pick', piece: 'liste-du-directeur', field: 'cote-17' });
+  const pick = (player: 0 | 1, piece: string, field: string): void => {
+    choose(
+      () => viewOf(sim, player),
+      (intent) => act(sim, player, intent),
+      { piece, field },
+    );
+  };
+  pick(0, 'liste-du-directeur', 'cote-17');
   act(sim, 0, { type: 'archive_confirm' });
-  act(sim, 1, { type: 'archive_move', piece: 'fiche-de-la-cote-17', to: 'open' });
+  // L'invité a la fiche sous les yeux; il lui reste à choisir son détail.
+  pick(1, 'fiche-de-la-cote-17', 'titre');
   write('papiers-fin', sim.world);
 });

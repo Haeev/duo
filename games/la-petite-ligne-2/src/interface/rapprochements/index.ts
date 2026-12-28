@@ -106,7 +106,8 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
   let shown: readonly string[] = [];
 
   const cue = (name: string): void => options.onCue?.(name);
-  const kbd = (code: string): string => `<kbd>${escapeHtml(keyLabel(code))}</kbd>`;
+  const kbd = (code: string): string =>
+    `<kbd>${escapeHtml(code === MENU_ESCAPE ? T.escape : keyLabel(code))}</kbd>`;
   const key = (action: GameAction): string => `<kbd>${escapeHtml(pad.label(action))}</kbd>`;
   const say = (text: string, values: Readonly<Record<string, string | number>> = {}): string =>
     escapeHtml(fill(text, values));
@@ -117,9 +118,9 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
   }
   function keeperName(id: string): string {
     const place = content.places[options.world()?.common.place ?? ''];
-    return place?.villagers.find((v) => v.id === id)?.name.split(' ')[0] ?? '';
+    return place?.villagers.find((v) => v.id === id)?.name ?? '';
   }
-  /** On signe d'une initiale et d'un nom, comme en marge d'un papier. */
+  /** Un billet au bas du pupitre, le temps de le lire. */
   function tell(html: string): void {
     note = { html, left: NOTE_S };
   }
@@ -352,7 +353,10 @@ export function createArchiveScreen(options: ArchiveScreenOptions): ArchiveScree
     }
   }
   function closeCard(): void {
-    if ((cards[0]?.age ?? 0) > CARD_GUARD_S) cards = cards.slice(1);
+    if ((cards[0]?.age ?? 0) <= CARD_GUARD_S) return;
+    cards = cards.slice(1);
+    const world = options.world();
+    if (world !== null) draw(world);
   }
 
   function directionOf(code: string): Move | null {

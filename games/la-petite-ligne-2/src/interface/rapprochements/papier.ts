@@ -52,7 +52,7 @@ function lineHtml(line: string, paper: PaperView, state: PaperState): string {
 export function paperHtml(paper: PaperView, state: PaperState): string {
   const { def } = paper;
   const whole = state.pick?.piece === def.id && state.pick.field === null;
-  const cls = `lpl-papier lpl-papier--${def.look}${whole ? ' entier' : ''}${paper.glowWhole ? ' luit' : ''}`;
+  const cls = `lpl-papier lpl-papier--${def.look}${whole ? ' entier' : ''}${def.stamp === null ? '' : ' tamponne'}${paper.glowWhole ? ' luit' : ''}`;
   const stamp =
     def.stamp === null
       ? ''

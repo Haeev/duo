@@ -260,7 +260,10 @@ test('la conclusion, et le Tableau au carnet', async ({ browser }) => {
         { timeout: 60_000, intervals: [200] },
       )
       .toBe(true);
-    await until(guest, 'Space', 'pied', /valider/);
+    await guest.press('Space');
+    await expect
+      .poll(() => uiText(guest, '.lpl-archives__place .choisi'), { timeout: 20_000 })
+      .toContain('seule trace');
     await until(guest, 'Enter', 'mot', /contredit/);
     await until(guest, 'KeyS', 'carte', /Sans objet/);
     for (const side of [host, guest]) await until(side, 'Space', 'carte', /Dossier conclu/);

@@ -5,7 +5,7 @@ export const ARCHIVE_TEXTS = {
     contradict: { verb: 'contredit', means: 'ils ne peuvent pas être vrais tous les deux' },
     lack: { verb: 'manque', means: 'l’un cite ce que l’autre ne contient pas' },
   },
-  desk: 'Pupitre: {nom}',
+  escape: 'Échap',
   progress: '{n} sur {max}',
   pile: 'Ta chemise',
   pileEmpty: 'Vide: tout est sorti.',

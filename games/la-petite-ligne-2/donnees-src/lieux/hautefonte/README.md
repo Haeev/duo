@@ -1,9 +1,13 @@
 # Hautefonte: l'histoire en attente du lieu
 
-Le lieu n'est pas livré: ses fichiers de jeu attendent ici, un sous-dossier par type de contenu (`habitants/`, `dialogues/`, `quetes/`, `scenes/`, `commerces/`, `evenements/`), aux mêmes formats et mêmes gabarits que dans `donnees/lieux/<lieu>/` (recettes: `donnees/README.md`).
+Le lieu n'est pas livré: ses fichiers de jeu attendent ici, un sous-dossier par type de contenu (`habitants/`, `dialogues/`, `quetes/`, `scenes/`, `commerces/`, `evenements/`, `archives/` pour les dossiers d'enquête), aux mêmes formats et mêmes gabarits que dans `donnees/lieux/<lieu>/` (recettes: `donnees/README.md`).
 
 1. Ajouter un contenu: copier le gabarit de `donnees/_gabarits/` dans le bon sous-dossier, sans ses commentaires; le nom du fichier est l'identifiant.
 2. Faits de la suite principale: `hautefonte.acte<n>.<étape>`, « ouvert » puis « fait ».
 3. Tester: `pnpm vitest run tests/arrivee-hautefonte.test.ts tests/siege-hautefonte.test.ts`. `tests/aides-hautefonte.ts` assemble le lieu en mémoire (plan fabriqué, histoire, lieu ouvert) et sait jouer le début de la suite: rien à écrire dans `donnees/`.
 4. Regarder: `pnpm lieu hautefonte`, puis copier ici vers `donnees/lieux/hautefonte/` les sous-dossiers et `lieu-du-jeu.json` (en `lieu.json`). Effacer ce dossier avant de committer.
 5. Ouvrir le lieu: les mêmes copies, `open` retiré.
+
+## La caisse 512/D: une suite à part, pour l'instant
+
+`quetes/la-caisse-512-d.json` porte les étapes 13 (`paie`), 14 (`fiche-de-paie`) et 16 (`inventaire`) du dossier 05, avec leurs faits définitifs. Elles s'ouvrent après la visite à Corbière, sans attendre les trois visas pas encore jouables; le jour où l'acte 1 se finit, elles rejoignent les actes 1 et 2 de `le-bureau-512`. Lieux provisoires: la table du bureau 503 remplace celle de l'appartement, et les bureaux 511 et 503, reliés par le tube, remplacent les deux salles des archives du sous-sol (changer `desks` des deux dossiers suffira).
