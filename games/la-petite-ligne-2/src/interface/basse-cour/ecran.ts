@@ -230,7 +230,7 @@ export function createCoopScreen(
       if (!raw.repeat && now >= quietUntil) act();
     } else if (isBack(raw.code, keysOf)) {
       if (raw.code === MENU_ESCAPE || now >= quietUntil) close();
-    } else if (raw.code === COOP_TUNING.renameKey && !raw.ctrlKey && !raw.metaKey && !raw.altKey) {
+    } else if (raw.code === COOP_TUNING.renameKey && !raw.ctrlKey && !raw.metaKey) {
       const m = raw.repeat ? null : model();
       if (m !== null) startNaming(m);
     } else return;
