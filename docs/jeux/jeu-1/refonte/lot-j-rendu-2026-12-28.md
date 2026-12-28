@@ -30,7 +30,18 @@ Constats C27, C67, C68, C70 et C71 de `audit-aubrune-2026-12-28.md`. Aucun chang
 
 Quelques milliers de triangles de plus sur la place, la rivière et le centre du bourg: le tri garde une marge de 3 m et l'ombre d'un carré de meubles s'écarte moins finement que celle de chaque meuble.
 
-Sur les 138 points du graphe de la carte (trois heures, sans personnages, compte dans Node): pire vue de 502 056 à 279 669 triangles, et de 198 à 102 appels. Le budget par vue (350 000 triangles, 200 appels) est tenu, sans exception. Les comptes de l'audit (715 993 triangles, 228 appels) étaient plus hauts que ceux du moteur; l'écart n'a pas été expliqué (l'essai de l'audit n'est pas versionné).
+Sur les 138 points du graphe de la carte (trois heures, vue de 28 m, compte dans Node), le lot faisait passer la pire vue de 502 056 à 279 669 triangles et de 198 à 102 appels. Ce compte oubliait des ombres: une seule mise à jour par vue laissait des tuiles en attente (JR09). Relevé refait avec toutes les tuiles (`pnpm test:longues budget-points-de-vue`, versionné):
+
+| Lieu | Points | Pire vue, triangles | Pire vue, appels | Points au-dessus de 200 000 triangles |
+|---|---|---|---|---|
+| Aubrune | 138 | 297 057 (n1, 7 h 30) | 103 | 69 |
+| Hautefonte | 120 | 242 598 (bout du quai 9) | 73 | 23 |
+
+Le total de 350 000 triangles est tenu par le décor seul, hors personnages. La part réservée au décor (200 000, technique 3.10) ne l'est pas: à la moitié des points d'Aubrune, elle est dépassée. Avec les 120 000 triangles réservés aux personnages, la pire vue irait jusqu'à 417 000. Les tests bornent maintenant le décor à 300 000 triangles à Aubrune et 245 000 à Hautefonte (`tests/rendu/plafonds.ts`), des plafonds qui ne peuvent que descendre. À un même point, le compte varie de quelques pour cent selon le chemin suivi (tuiles gardées, marge du tri).
+
+Une part de la hausse est attribuée à S01 (par comparaison avec le code d'avant, sans l'isoler): un immeuble se charge dès que son emprise approche, donc plus de tuiles portent leur ombre (point porte-ecole à 18 h: 255 754 puis 277 786).
+
+L'audit comptait 715 993 triangles et 228 appels. Son essai prenait une caméra à 35 et 30 degrés de plongée, celle de l'ancien rendu, au lieu de 50 (27,5 m de sol en profondeur au lieu de 20,6 à 28 m de large), gardait les 96 tuiles porteuses d'ombre, et parcourait 167 points au lieu des 138 du graphe. Ces écarts vont tous vers un compte trop haut; leur part exacte n'a pas été mesurée.
 
 | Plus longue image (deux essais) | Avant | Après |
 |---|---|---|
@@ -39,11 +50,13 @@ Sur les 138 points du graphe de la carte (trois heures, sans personnages, compte
 | Pendant le trajet | 98 et 166 ms | 168 et 159 ms |
 | Dans la pièce, avant de sortir | 59 et 45 ms | 163 et 45 ms |
 
-La compilation du programme du dehors n'a pas disparu: elle a lieu dans les dix premières images du trajet (sous le fondu au noir de 0,35 s) ou du chargement dans la pièce.
+La compilation des programmes du dehors n'a pas disparu, ni été étalée: elle est déplacée dans l'attente, d'un bloc par programme. Mesurée avec la vraie durée des images (le banc imposait 1/30 s), la plus longue image tombe à la onzième du trajet (172 ms, premier essai; 37 ms au second), quand le fondu de 0,35 s finit: elle n'est donc pas toujours cachée. Une partie reprise dans une pièce n'a pas de fondu (194 puis 42 ms). La première image du trajet, dessinée à pleine lumière avant le fondu, est maintenant noire.
+
+Géométries et textures du moteur après huit tours entre Aubrune et un autre lieu, pièces comprises (`banc.ts fuites 8`): 51, 65, 63, 63, 66, 63, 67, 63 géométries, 13 puis 17 textures. Rien ne monte.
 
 ## Reste
 
-- Une étape de construction dépasse la limite de 4 ms: 11 à 22 ms ici, le lit de voie d'une tuile, fait d'un bloc. Le découper touche `lits-de-voie.ts` (lot K).
+- Une étape de construction dépasse encore la limite de 4 ms: le lit de voie d'une tuile, découpé depuis par module, garde une fusion finale (32,9 puis 13,5 ms au pire en ville, dans Node).
 - Une partie reprise dehors construit toujours ses tuiles en vue d'un bloc, au chargement: rien n'y laisse le temps de les préparer.
 - Sortir d'une pièce dans la seconde qui suit un chargement peut trouver la préparation inachevée: les tuiles en vue manquantes se finissent alors d'un bloc, comme avant (pas de trou à l'écran).
 - Le dallage se recouvre lui-même (fond des joints sous les dalles): 1,3 écran de sol calculé sur la place et le quai.
