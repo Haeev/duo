@@ -12,12 +12,14 @@
     "when": [
       {
         "type": "event_is",
-        "events": ["veillee-du-premier-train"],
+        "events": [
+          "veillee-du-premier-train"
+        ],
         "when": "begun"
       },
       {
         "type": "time_is",
-        "from": 600,
+        "from": 645,
         "to": 1140
       },
       {
@@ -38,6 +40,11 @@
       "sound": null,
       "to": "both",
       "seconds": null
+    },
+    {
+      "do": "walk",
+      "who": "ambroise",
+      "to": "quai"
     },
     {
       "do": "say",
