@@ -10,6 +10,8 @@ Ne comptent pas: les décors de fête ou d'histoire (conditionnels), les arbres 
 d'habillage, les rails, les lisières, les repères de quête sans objet. La mesure est donc sévère.
 Deux nombres par secteur: la plus grande surface d'un seul tenant de cases au cadre vide (m²), et le
 total de ces cases. Le calcul lit la carte fabriquée; « après » y ajoute `ajouts.json`.
+Les secteurs déjà posés (CONSTRUITS) gardent leurs deux mesures d'avant la pose, relues de mesures.json,
+et en reçoivent une troisième, « construit »: la carte seule, ses meubles solides fermés au pas.
 """
 import json
 import math
@@ -21,6 +23,7 @@ import numpy as np
 ICI = os.path.dirname(os.path.abspath(__file__))
 JEU = os.path.join(ICI, '..', '..', '..', '..', '..', '..', 'games', 'la-petite-ligne-2')
 LARGE, PROFOND = 18.0, 18.0 * 9 / 16 / math.sin(math.radians(50))
+CONSTRUITS = ('voie', 'cimetiere')
 PLEINS = ('hors-jeu', 'eau', 'batiment', 'lisiere')
 
 
@@ -57,6 +60,21 @@ def sols():
     legende, suite = CARTE['terrain']['legend'], CARTE['terrain']['runs']
     codes = np.repeat(np.array(suite[0::2]), np.array(suite[1::2]))[:L * H].reshape(H, L)
     return legende, codes
+
+
+def solides():
+    """Cases prises par les meubles solides de la carte (emprise de leur fiche, tournée)."""
+    fiches, out = os.path.join(JEU, 'donnees', 'commun', 'meubles'), []
+    for o in CARTE['objects']:
+        if o.get('when') or o['type'] == 'obstacle-de-verrou':
+            continue
+        f = lire(fiches, o['type'] + '.json')
+        if f['solid']:
+            w, h = f['size']['w'], f['size']['h']
+            if o['rotation'] % 2:
+                w, h = h, w
+            out.append((o['x'] - w / 2 + 0.01, o['y'] - h / 2 + 0.01, w - 0.02, h - 0.02))
+    return rectangles(out)
 
 
 def atteintes(plein, depart=(204, 102)):
@@ -124,7 +142,7 @@ def morceaux(m):
 
 def calculer():
     legende, codes = sols()
-    # Les solides de la carte (meubles compris dans `blocked`), verrous levés.
+    # Les solides de la carte (murs et bâtiments, sans les meubles), verrous levés.
     plein = np.isin(codes, [legende.index(n) for n in PLEINS if n in legende])
     plein |= rectangles([(r['x'], r['y'], r['w'], r['h']) for r in CARTE['blocked'] if r['y'] < H])
     avant_libre = atteintes(plein)
@@ -133,24 +151,27 @@ def calculer():
     for c in AJOUTS['contours']:
         ferme |= polygone(c['poly'])
     for m in AJOUTS['meubles']:
-        if m.get('dans') is None and m['solide']:
+        if m.get('dans') is None and m['solide'] and m['secteur'] not in CONSTRUITS:
             ferme |= rectangles([(m['x'] - m['w'] / 2 + 0.01, m['y'] - m['h'] / 2 + 0.01, m['w'] - 0.02, m['h'] - 0.02)])
     apres_libre = atteintes(plein | ferme)
-    plus = [(m['x'], m['y']) for m in AJOUTS['meubles'] if m.get('dans') is None and not m.get('quand')]
+    plus = [(m['x'], m['y']) for m in AJOUTS['meubles'] if m.get('dans') is None and not m.get('quand') and m['secteur'] not in CONSTRUITS]
+    construit_libre = atteintes(plein | solides())
     av, ap = cadre_vide(avant_libre, pts), cadre_vide(apres_libre, pts + plus)
-    return dict(avant_libre=avant_libre, apres_libre=apres_libre, avant=av, apres=ap, ferme=ferme)
+    return dict(avant_libre=avant_libre, apres_libre=apres_libre, construit_libre=construit_libre,
+                avant=av, apres=ap, construit=cadre_vide(construit_libre, pts), ferme=ferme)
 
 
 def resume(r):
-    out = {}
+    out, releve = {}, lire(ICI, 'mesures.json')['secteurs']
     for s in AJOUTS['secteurs']:
         x0, y0, w, h = s['mesure']
         m = np.zeros((H, L), bool)
         m[y0:y0 + h, x0:x0 + w] = True
         if 'hors_zone' in s:
             m &= ~polygone(PLAN['zones'][s['hors_zone']]['poly'])
-        ligne = {}
-        for quand in ('avant', 'apres'):
+        pose = s['id'] in CONSTRUITS
+        ligne = {q: releve[s['id']][q] for q in ('avant', 'apres')} if pose else {}
+        for quand in ('construit',) if pose else ('avant', 'apres'):
             v = r[quand] & m
             mor = morceaux(v)
             ligne[quand] = {'praticable': int((r[quand + '_libre'] & m).sum()), 'vide_total': int(v.sum()),
@@ -167,9 +188,13 @@ if __name__ == '__main__':
         print('%-10s avant: praticable %5d, plus grand vide %5d m² %s, total %5d | après: praticable %5d, plus grand vide %4d m² %s, total %4d %s' % (
             k, v['avant']['praticable'], v['avant']['plus_grand_vide'], v['avant']['ou'], v['avant']['vide_total'],
             v['apres']['praticable'], v['apres']['plus_grand_vide'], v['apres']['ou'], v['apres']['vide_total'], v['apres']['suivants']))
+        if 'construit' in v:
+            c = v['construit']
+            print('%-10s construit: praticable %5d, plus grand vide %4d m² %s, total %4d %s' % (
+                k, c['praticable'], c['plus_grand_vide'], c['ou'], c['vide_total'], c['suivants']))
     # Rien ne doit être coupé: les nœuds et les points du plan atteints avant le restent.
     perdus = [n for n, p in CARTE['points'].items() if p['y'] < H and res['avant_libre'][int(p['y']), int(p['x'])]
-              and not res['apres_libre'][int(p['y']), int(p['x'])]]
+              and not (res['apres_libre'] & res['construit_libre'])[int(p['y']), int(p['x'])]]
     print('points du plan coupés par les ajouts:', perdus or 'aucun')
     if '--json' in sys.argv:
         with open(os.path.join(ICI, 'mesures.json'), 'w', encoding='utf-8', newline='\n') as f:

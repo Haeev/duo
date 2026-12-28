@@ -219,7 +219,23 @@ def _tombe(s, ctx, forme):
     return {}
 
 
+def _essieu_perdu(s, ctx):
+    """Un essieu de wagon dételé, posé dans l'herbe: l'arbre et ses deux roues à boudin, à
+    l'écartement de la voie (1,44 m), rouillés; un éclat de bois cale celle de droite."""
+    rouille = ctx.un("rouille_wagon")
+    clair = ton(rouille, 1.2)
+    r, y = 0.36, 0.4
+    s.tube([(-0.62, y, 0, 0.055), (0.62, y, 0, 0.055)], 6, "metal", ton(rouille, 0.85), bouts=(False, False))
+    for c in (-1, 1):
+        # Table de roulement dehors, boudin dedans: un seul fût à deux rayons.
+        s.tube([(c * 0.62, y, 0, 0.4), (c * 0.66, y, 0, 0.4), (c * 0.67, y, 0, r), (c * 0.78, y, 0, r)], 12, "metal", rouille, bouts=(True, True), coupe=clair)
+        s.tube([(c * 0.78, y, 0, 0.12), (c * 0.8, y, 0, 0.1)], 8, "metal", ton(rouille, 0.8), bouts=(False, True))
+    boite(s, 0.62, 0.8, 0, 0.1, 0.24, 0.42, "bois", ctx.un("bois_grise"), tremble=0.004)
+    return {}
+
+
 LIGNE_OUBLIEE = {
+    "essieu-perdu": _essieu_perdu,
     "wagon-oublie": _wagon_oublie,
     "dalle-des-lacombe": _dalle_des_lacombe,
     "tombe-droite": lambda s, ctx: _tombe(s, ctx, "droite"),
