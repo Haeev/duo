@@ -15,7 +15,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** Le HUD du joueur 1, branché sur les lignes d'étape comme `interface/index.ts` doit l'être. */
+/** Le HUD du joueur 1, branché sur les lignes d'étape comme dans `interface/index.ts`. */
 function hudOf() {
   const page = installDom();
   const root = document.createElement('div') as unknown as FakeElement;
