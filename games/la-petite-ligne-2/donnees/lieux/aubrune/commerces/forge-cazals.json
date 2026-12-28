@@ -22,6 +22,12 @@
       "restockDays": 7
     },
     {
+      "item": "arrosoir",
+      "price": 800,
+      "dailyStock": 1,
+      "restockDays": 7
+    },
+    {
       "item": "lampe-a-petrole",
       "price": 1600,
       "dailyStock": 1,

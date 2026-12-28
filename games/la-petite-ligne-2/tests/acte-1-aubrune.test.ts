@@ -300,6 +300,9 @@ describe('écriture du prologue et de l’acte 1', () => {
     wait(sim, 0.5);
     both(sim, 'jd');
     wait(sim, 0.5);
+    // Sous les ronces parties, les arrosoirs d'Émile: un chacun.
+    playScene(sim);
+    for (const p of [0, 1] as const) expect(countHeld(sim.world.players[p], 'arrosoir')).toBe(1);
     // Passer au jardin ne suffit plus: une case bêchée, puis semée de radis (le vrai geste).
     expect(passed(sim, 'le-train-de-5h12')).not.toContain('potager');
     holdFromToolbar(sim, 0, 'beche');
@@ -328,6 +331,17 @@ describe('écriture du prologue et de l’acte 1', () => {
     holdFromToolbar(sim, 0, 'graines-radis');
     send(sim, 0, { type: 'act' });
     run(sim, 1.6);
+    wait(sim, 0.5);
+    // Une case ne suffit pas: les six graines d'Odette. Les cinq autres, semées pareil.
+    expect(passed(sim, 'le-train-de-5h12')).not.toContain('potager');
+    const cells = sim.world.places[AUBRUNE]?.objects.potager?.field?.cells ?? [];
+    const sown = cells.find((c) => c?.crop === 'radis');
+    if (sown === null || sown === undefined) throw new Error('case semée');
+    for (let left = 5, i = 0; left > 0; i++)
+      if ((cells[i] ?? null) === null) {
+        cells[i] = { ...sown };
+        left -= 1;
+      }
     wait(sim, 0.5);
     expect(passed(sim, 'le-train-de-5h12')).toContain('potager');
     talk(sim, 0, 'odette', 'oui');

@@ -827,7 +827,7 @@
         },
         {
           "id": "commande-jardin",
-          "objective": "Pour la commande: six radis du potager et quatre œufs, à porter à Firmin sur le quai.",
+          "objective": "Pour la commande: quatre radis du potager (les croquants comptent) et quatre œufs, à porter à Firmin sur le quai.",
           "target": {
             "villager": "firmin"
           },
@@ -836,7 +836,7 @@
             {
               "type": "deliver",
               "item": "radis",
-              "count": 6,
+              "count": 4,
               "villager": "firmin"
             },
             {
