@@ -17,6 +17,7 @@ Vrai rendu du jeu par l'Atelier. `avant-apres-*`: 22 m de large, à 12 h 15, 8 h
 | `releve-six-points-avant-apres` | relecture de 21 h 25, à gauche 7c723454, à droite l'après: portail de jour et à 22 h 30 (2 m de trottoir à l'est), terrasse à 22 h 30, chantier derrière la palissade ouest, traverses du dépôt remontées hors du passage piéton, place sans pigeons la nuit |
 | `releve-monde-avant-apres` | arche (piles pleines, roue de la Compagnie à la place du cadran figé), étal de la marchande à 15 h (bâché dès 14 h), marché du terre-plein à 22 h 30 (tonneau et caisses rentrés) |
 | `releve-dortoir-plan` | le panneau du dortoir au nord de la porte du 14 (en haut), et le plan du cinquième revenu face au palier |
+| `chantier-ouest` | le chantier Belair derrière la palissade ouest, vu du quai 9 bis (en haut à gauche: caché par le siège), de la rue de la Compagnie (deux vues) et de la rue du Terminus |
 
 À voir encore:
 
