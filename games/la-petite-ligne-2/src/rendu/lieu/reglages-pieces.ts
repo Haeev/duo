@@ -169,7 +169,7 @@ export const ROOM_STYLES: Readonly<Record<string, RoomStyle>> = {
   tunnel: {
     ...cave,
     pourquoi:
-      'tunnel de chemin de fer abandonné: la maçonnerie nue de la cave, aucune applique (il y fait noir, les seules lampes sont celles que le plan pose dans les niches)',
+      'tunnel de chemin de fer: moellons nus, sol de dalles, aucune applique, seules les lampes des niches éclairent',
     lamps: null,
   },
   eglise: {
