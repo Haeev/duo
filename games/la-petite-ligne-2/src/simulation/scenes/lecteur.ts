@@ -22,9 +22,10 @@ import { applyStepEffects, type StoryHooks } from '../quetes/effets';
 import { sceneKey, sceneSeenOn, storyOf } from '../quetes/faits';
 import { STORY } from '../quetes/reglages';
 import type { Spot } from '../voyage/arrivee';
-import { canYield, inWindow, missedItsHour, returningScene } from './attente';
+import { canYield, inWindow, missedItsHour, peopleThere, returningScene } from './attente';
 import { SCENE_STAGING, SCENE_WAITING } from './reglages';
 import { audienceOf, playerOfRole } from './roles';
+import { callTrain, releaseTrain, stepCalledTrain, trainIsStopped } from './trains';
 
 /** Au-delà, une suite de temps instantanés est une faute de données: on reprend au pas suivant. */
 const MAX_INSTANT_BEATS = 64;
@@ -466,6 +467,11 @@ function beatDone(sim: SimContext, run: SceneRun, beat: BeatDef, hooks: StoryHoo
       });
       return beat.parts.every((_, i) => run.parts[i] === true);
     }
+    case 'train':
+      if (beat.move === 'arrive' && beat.event !== undefined)
+        callTrain(sim, run, beat.event, beat.while ?? null);
+      if (beat.move === 'leave') releaseTrain(sim);
+      return beat.move !== 'wait' || trainIsStopped(sim);
     case 'effects':
       // Les dons ne tombent jamais au sol: poches pleines, ils attendent la place (`quetes/dons.ts`).
       applyWithGifts(
@@ -501,6 +507,18 @@ function runBeats(sim: SimContext, hooks: StoryHooks): void {
   }
 }
 
+/**
+ * À qui revient le rôle `a` d'une scène que le monde déclenche: au joueur 1 s'il est déjà au
+ * rendez-vous de la première attente (la barrière) ou l'autre au sien (la lanterne), sinon au
+ * joueur 0. Personne n'a à échanger sa place.
+ */
+function fittingRoleA(sim: SimContext, scene: SceneDef): PlayerIndex {
+  const beat = scene.beats.find((b) => b.do === 'await');
+  if (scene.roles === null || beat?.do !== 'await') return 0;
+  const score = (roleA: PlayerIndex): number => peopleThere(sim, { roleA }, beat);
+  return score(1) > score(0) ? 1 : 0;
+}
+
 /** Déclencheurs de monde des scènes du lieu: heure, histoire, présence des deux. */
 function checkTriggers(sim: SimContext, hooks: StoryHooks): void {
   const place = sim.content.places[sim.world.common.place];
@@ -514,7 +532,7 @@ function checkTriggers(sim: SimContext, hooks: StoryHooks): void {
     if (trigger.at !== null && !inWindow(sim.world.minutes, trigger.at)) continue;
     if (scene.together && !playersTogether(sim.world)) continue;
     if (!evaluateStepAll(either, trigger.when)) continue;
-    queueScene(sim, scene.id, 0, hooks);
+    queueScene(sim, scene.id, fittingRoleA(sim, scene), hooks);
   }
 }
 
@@ -555,6 +573,7 @@ export function stepScenes(sim: SimContext, hooks: StoryHooks, checkNow: boolean
   const story = sim.world.common.story;
   if (story !== undefined && story.queue.length > 0 && stageFree(sim)) takeFromQueue(sim, hooks);
   if (checkNow) {
+    stepCalledTrain(sim);
     dropMissed(sim);
     if (stageFree(sim)) checkTriggers(sim, hooks);
     // Un départ demandé passe d'abord: une scène rangée le retiendrait jusqu'à ce qu'on y aille.

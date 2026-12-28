@@ -538,6 +538,18 @@ function checkScene(env: Env, scene: SceneDef): void {
       case 'effects':
         checkEffects(env, beat.effects, where);
         return;
+      case 'train': {
+        const calls = beat.move === 'arrive';
+        if (calls !== (beat.event !== undefined) || (!calls && beat.while !== undefined))
+          problems.push(
+            `${where}: \`event\` (et \`while\`) vont avec \`arrive\`, et avec lui seul`,
+          );
+        if (beat.event === undefined) return;
+        const known = env.content.time.events[place.def.id]?.find((e) => e.id === beat.event);
+        if (known?.train === undefined)
+          problems.push(`${where}: l'événement « ${beat.event} » n'amène aucun train`);
+        return;
+      }
       case 'fade':
       case 'wait':
         return;

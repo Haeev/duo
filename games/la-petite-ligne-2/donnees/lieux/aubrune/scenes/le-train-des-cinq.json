@@ -28,6 +28,11 @@
   },
   "beats": [
     {
+      "do": "train",
+      "move": "arrive",
+      "event": "train-du-samedi"
+    },
+    {
       "do": "say",
       "who": "narrator",
       "text": "10 h 04 à la pendule. 10 h 04 au sifflet. Sur le quai, Ambroise range sa montre d'un air de propriétaire.",
@@ -35,6 +40,17 @@
       "sound": "Tchou !",
       "to": "both",
       "seconds": null
+    },
+    {
+      "do": "camera",
+      "focus": {
+        "point": "quai"
+      },
+      "seconds": 14
+    },
+    {
+      "do": "train",
+      "move": "wait"
     },
     {
       "do": "effects",

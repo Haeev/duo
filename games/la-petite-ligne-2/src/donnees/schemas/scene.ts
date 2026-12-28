@@ -18,6 +18,7 @@ import {
 } from './communs';
 import { EMOTES } from './dialogue';
 import { StepConditionSchema, StepEffectSchema } from './quete';
+import { FactKeySchema } from './regles';
 import { TripArrivalSchema } from './trajet';
 
 const Seconds = v.pipe(FiniteSchema, v.minValue(0), v.maxValue(60));
@@ -118,6 +119,18 @@ export const BeatSchema = v.variant('do', [
      */
     together: v.exactOptional(Seconds),
   }),
+  /**
+   * Une rame entre en gare pour la scène, à l'heure où elle se joue: `arrive` l'appelle (`event`:
+   * l'événement du lieu dont le champ `train` la décrit) et la scène continue pendant qu'elle
+   * approche; `wait` attend qu'elle soit arrêtée; `leave` la fait repartir. Sans `leave`, elle part
+   * à la fin de la scène, ou quand le fait `while` n'est plus vrai (Rosalie reste à quai).
+   */
+  v.strictObject({
+    do: v.literal('train'),
+    move: v.picklist(['arrive', 'wait', 'leave']),
+    event: v.exactOptional(IdSchema),
+    while: v.exactOptional(FactKeySchema),
+  }),
   v.strictObject({ do: v.literal('effects'), effects: v.array(StepEffectSchema) }),
 ]);
 export type BeatDef = v.InferOutput<typeof BeatSchema>;
@@ -183,6 +196,21 @@ export const StoryStateSchema = v.strictObject({
    * (`simulation/scenes/attente.ts`); absent: aucune, et dans toute sauvegarde d'avant la 0.25.
    */
   paused: v.exactOptional(v.pipe(v.array(SceneRunSchema), v.maxLength(8))),
+  /**
+   * Rame appelée par une scène (`simulation/monde/trains-appeles.ts`): elle s'arrête à `from` et
+   * repart à `to` (`null`: pas encore), en minutes de jeu depuis l'aube du premier jour. Absent:
+   * aucune, et dans toute sauvegarde d'avant la 0.25.
+   */
+  train: v.exactOptional(
+    v.strictObject({
+      event: IdSchema,
+      place: IdSchema,
+      scene: IdSchema,
+      from: v.pipe(FiniteSchema, v.minValue(0)),
+      to: v.nullable(v.pipe(FiniteSchema, v.minValue(0))),
+      while: v.nullable(FactKeySchema),
+    }),
+  ),
   /** Départ demandé par l'effet `travel_to`, pris quand la scène en cours est finie. */
   departure: v.exactOptional(
     v.strictObject({

@@ -10,7 +10,7 @@ import { evaluateStepAll } from '../quetes/conditions';
 import { STORY } from '../quetes/reglages';
 import type { SimContext } from '../noyau/systemes';
 import { SCENE_WAITING } from './reglages';
-import { playerOfRole } from './roles';
+import { playerOfRole, type RoleHolder } from './roles';
 
 type AwaitBeat = Extract<BeatDef, { do: 'await' }>;
 type Part = AwaitBeat['parts'][number];
@@ -37,16 +37,16 @@ function placesOf(part: Part): Part['done'] {
 }
 
 /** Le joueur de cette partie est-il à son rendez-vous ? `null`: elle n'en donne pas. */
-function isThere(look: Look, run: SceneRun, part: Part): boolean | null {
+function isThere(look: Look, run: RoleHolder, part: Part): boolean | null {
   const places = placesOf(part);
   if (places.length === 0) return null;
   const actor = playerOfRole(run, part.role);
   return evaluateStepAll({ world: look.world, content: look.content, actor }, places);
 }
 
-/** Un joueur au moins est-il à son rendez-vous de cette attente ? */
-export function someoneThere(look: Look, run: SceneRun, beat: AwaitBeat): boolean {
-  return beat.parts.some((part) => isThere(look, run, part) === true);
+/** Parties de cette attente dont le joueur est déjà à son rendez-vous. */
+export function peopleThere(look: Look, run: RoleHolder, beat: AwaitBeat): number {
+  return beat.parts.filter((part) => isThere(look, run, part) === true).length;
 }
 
 function idleFor(look: Look, run: SceneRun): number {
@@ -108,7 +108,7 @@ export function returningScene(
   const here = (run: SceneRun): boolean => {
     const def = defOf(run);
     const beat = def === null ? null : awaitOf(def, run);
-    return beat !== null && someoneThere(look, run, beat);
+    return beat !== null && peopleThere(look, run, beat) > 0;
   };
   if (current !== null) {
     const def = defOf(current);

@@ -150,8 +150,10 @@
       ]
     },
     {
-      "do": "wait",
-      "seconds": 1
+      "do": "train",
+      "move": "arrive",
+      "event": "train-du-samedi",
+      "while": "aubrune.train.en-gare"
     },
     {
       "do": "say",
@@ -167,7 +169,11 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 4
+      "seconds": 14
+    },
+    {
+      "do": "train",
+      "move": "wait"
     },
     {
       "do": "effects",

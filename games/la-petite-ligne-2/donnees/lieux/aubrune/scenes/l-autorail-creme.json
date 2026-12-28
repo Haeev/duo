@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "l-autorail-creme",
   "title": "L'autorail crème",
-  "together": true,
+  "together": false,
   "roles": {
     "a": "À la barrière",
     "b": "À la lanterne"
@@ -14,6 +14,11 @@
         "type": "remembered",
         "key": "aubrune.acte3.veillee",
         "equals": "ouvert"
+      },
+      {
+        "type": "time_is",
+        "from": 312,
+        "to": 340
       },
       {
         "type": "reach",
@@ -69,6 +74,11 @@
       ]
     },
     {
+      "do": "train",
+      "move": "arrive",
+      "event": "autorail-de-la-veillee"
+    },
+    {
       "do": "say",
       "who": "narrator",
       "text": "« Voie gardée ! » La barrière descend. Dans la brume, les rails se mettent à chanter.",
@@ -91,7 +101,11 @@
       "focus": {
         "point": "quai"
       },
-      "seconds": 4
+      "seconds": 14
+    },
+    {
+      "do": "train",
+      "move": "wait"
     },
     {
       "do": "say",
@@ -202,6 +216,10 @@
           "by": "duo"
         }
       ]
+    },
+    {
+      "do": "train",
+      "move": "leave"
     },
     {
       "do": "say",
