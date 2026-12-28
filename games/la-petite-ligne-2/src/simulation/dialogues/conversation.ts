@@ -12,6 +12,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import type { Content } from '../../donnees/charger';
 import type { SimContext } from '../noyau/systemes';
 import { evaluateAll, type RuleContext } from '../regles/conditions';
+import { noteSpoken } from '../quetes/auteurs';
 import { applyEffects } from '../regles/effets';
 import { recall, remember } from '../regles/memoire';
 import { RULES } from '../regles/reglages';
@@ -362,6 +363,7 @@ function enter(
           continue;
         }
         applyEffects(sim, player, node.effects);
+        noteSpoken(sim, player, node.effects);
         id = node.next;
         continue;
       }
@@ -508,6 +510,7 @@ export function talkChoose(sim: SimContext, player: PlayerIndex, optionId: strin
     return;
   }
   applyEffects(sim, player, option.effects);
+  noteSpoken(sim, player, option.effects);
   enter(sim, player, dialogue, option.next);
 }
 

@@ -14,11 +14,12 @@ import type { PlayerState } from '../../etat/joueur';
 import { exchangeRefusal, type ExchangeRefusal } from '../dialogues/echanges';
 import { removeAccepted } from '../regles/belle-qualite';
 import type { RuleContext } from '../regles/conditions';
-import { recall } from '../regles/memoire';
+import { recall, remember } from '../regles/memoire';
 import { STORY } from './reglages';
 import { evaluateStepAll, playersTogether } from './conditions';
+import { authorOf } from './auteurs';
 import { applyStepEffects, type StoryHooks } from './effets';
-import { storyOf } from './faits';
+import { deliveryKey, storyOf } from './faits';
 
 type Chapter = QuestLineDef['chapters'][number];
 
@@ -176,9 +177,10 @@ export function passStep(
   sim: SimContext,
   line: QuestLineDef,
   step: QuestStepDef,
-  actor: PlayerIndex,
+  by: PlayerIndex | null,
   hooks: StoryHooks,
 ): void {
+  const actor = by ?? 0;
   const state = sim.world.progress.quests[line.id];
   if (state === undefined || state.done) return;
   const before = activeSteps(line, state.passed ?? []).map((s) => s.id);
@@ -186,7 +188,10 @@ export function passStep(
   handOver(sim, step, actor);
   state.passed = [...(state.passed ?? []), step.id];
   sim.touch('progress');
-  sim.emit({ type: 'quest_step_done', quest: line.id, step: step.id, by: actor });
+  sim.emit({ type: 'quest_step_done', quest: line.id, step: step.id, by });
+  // Qui a remis: le carnet le lit, même quand l'autre avait ouvert la demande.
+  if (by !== null && step.done.some((c) => c.type === 'deliver'))
+    remember(sim, deliveryKey(line.id, step.id), true, by);
   applyStepEffects(sim, actor, step.onDone, hooks);
   const after = activeSteps(line, state.passed);
   if (after.length === 0) {
@@ -206,16 +211,17 @@ export function passStep(
   );
 }
 
-/** Le joueur au nom de qui l'étape passe, `null`: pas encore. */
-function stepActor(sim: SimContext, step: QuestStepDef): PlayerIndex | null {
+/** Qui a franchi l'étape (`by`, `null`: personne en particulier); `null`: pas encore faite. */
+function stepDoer(sim: SimContext, step: QuestStepDef): { readonly by: PlayerIndex | null } | null {
   if (step.together && !playersTogether(sim.world)) return null;
-  for (const actor of [0, 1] as const) {
-    const ctx: RuleContext = { world: sim.world, content: sim.content, actor };
-    if (evaluateStepAll(ctx, step.done)) return actor;
-  }
+  const done = (actor: PlayerIndex | null): boolean =>
+    evaluateStepAll({ world: sim.world, content: sim.content, actor }, step.done);
+  const [first, second] = [done(0), done(1)];
+  // Vraie pour un seul: c'est lui. Pour les deux: une condition commune, à l'auteur du geste.
+  if (first !== second) return { by: first ? 0 : 1 };
+  if (first) return { by: authorOf(sim, step) };
   // Conditions partagées entre les deux (l'un apporte, l'autre est au rendez-vous).
-  const either: RuleContext = { world: sim.world, content: sim.content, actor: null };
-  return evaluateStepAll(either, step.done) ? 0 : null;
+  return done(null) ? { by: authorOf(sim, step) } : null;
 }
 
 /**
@@ -244,11 +250,12 @@ export function checkQuests(sim: SimContext, hooks: StoryHooks): void {
     if (state === undefined || state.done) continue;
     for (const step of activeSteps(line, passedOf(sim.world, line.id))) {
       healOpening(sim, step, hooks);
-      const actor = stepActor(sim, step);
-      if (actor === null) continue;
+      const doer = stepDoer(sim, step);
+      if (doer === null) continue;
+      const actor = doer.by ?? 0;
       // Un don d'étape ne tombe jamais au sol: l'étape attend qu'il y ait de la place.
       const refused = stepGiftRefusal(sim, step, actor);
-      if (refused === null) passStep(sim, line, step, actor, hooks);
+      if (refused === null) passStep(sim, line, step, doer.by, hooks);
       else if (sim.world.tick % STORY.giftReminderTicks < STORY.checkEveryTicks) {
         const target = sim.world.players[actor].talk?.villager ?? null;
         sim.emit({ type: 'refused', player: actor, reason: refused, target });

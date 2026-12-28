@@ -3,6 +3,7 @@
  * moteur: zones ouvertes, habitants arrivés, scènes vues. Les autres lots lisent ces fonctions,
  * jamais les clés elles-mêmes. Aussi: l'état de l'histoire dans la tranche « commun ».
  */
+import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { DeepReadonly, ReadonlyWorld, WorldState } from '../../etat/monde';
 import type { StoryState } from '../../donnees/schemas/scene';
 
@@ -17,6 +18,17 @@ export function arrivalKey(place: string, villager: string): string {
 /** Valeur retenue: le jour où la scène a été vue jusqu'au bout pour la dernière fois. */
 export function sceneKey(place: string, scene: string): string {
   return `scenes.${place}.${scene}`;
+}
+
+/** Écrit au nom du joueur qui a remis les objets d'une étape `deliver`. */
+export function deliveryKey(quest: string, step: string): string {
+  return `remises.${quest}.${step}`;
+}
+
+/** Qui a remis les objets de cette étape, `null`: pas une remise, ou franchie avant que ce soit retenu. */
+export function deliveredBy(world: ReadonlyWorld, quest: string, step: string): PlayerIndex | null {
+  const by = world.progress.memory[deliveryKey(quest, step)]?.by;
+  return by === undefined || by === 'duo' ? null : by;
 }
 
 /** Zone ouverte par l'histoire (effet `unlock_zone`), pour le déplacement et le rendu. */
