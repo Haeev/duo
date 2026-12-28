@@ -370,7 +370,12 @@ describe('potager', () => {
   });
 
   it('sans arrosage: rien ne meurt, 4 jours secs, qualité simple; la pluie arrose; hors saison, la plante attend', () => {
-    const sim = newSim(content);
+    // Un printemps sans pluie: la pluie d'une absence arrose (audit, DR09).
+    const dry = dataFiles() as Record<string, { seasons: Record<string, { weights: object }> }>;
+    const drySpring = dry['lieux/essai-gare/climat.json']?.seasons.spring;
+    if (drySpring === undefined) throw new Error('climat absent');
+    drySpring.weights = { clear: 1 };
+    const sim = newSim(loadContent(dry));
     atField(sim);
     hold(sim, 'beche');
     stroke(sim);

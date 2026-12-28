@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "type": "piece",
+  "id": "bordereau-du-controleur",
+  "title": "Bordereau du contrôleur",
+  "look": "form",
+  "from": "Contrôle de route",
+  "date": "Nuit du 3 au 4 février 1987",
+  "lines": [
+    "Bordereau du {train}, voie 9 bis.",
+    "Numéro du train: néant. Titre du train: néant.",
+    "Voyageurs montés: {voyageurs}. Billets présentés: {billets}.",
+    "Retard: {retard}. On va encore dire que c'est ma faute.",
+    "Pour le détail, voir le registre, à sa cote."
+  ],
+  "fields": [
+    {
+      "id": "train",
+      "kind": "hour",
+      "text": "train de 5 h 12",
+      "value": "05:12",
+      "zoom": null
+    },
+    {
+      "id": "voyageurs",
+      "kind": "amount",
+      "text": "quatorze",
+      "value": "14",
+      "zoom": null
+    },
+    {
+      "id": "billets",
+      "kind": "amount",
+      "text": "aucun",
+      "value": "0",
+      "zoom": null
+    },
+    {
+      "id": "retard",
+      "kind": "amount",
+      "text": "quatre minutes",
+      "value": "4-minutes",
+      "zoom": null
+    }
+  ],
+  "stamp": {
+    "text": "Contrôlé",
+    "ink": "blue"
+  },
+  "note": null,
+  "onSite": false,
+  "misleading": false
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "type": "piece",
+  "id": "visite-de-la-voie",
+  "title": "Visite de la voie",
+  "look": "form",
+  "from": "Service de la voie, brigade de la gare",
+  "date": "Janvier 1987",
+  "lines": [
+    "Voie 8, hors service: rail {voie-8}. Normal.",
+    "Voie 9 bis: rail {rail}.",
+    "Usure relevée, voie 9 bis: {usure}.",
+    "Un rail où rien ne roule rouille. Celui-ci ne rouille pas.",
+    "Vu et mesuré par {chef}, chef de brigade."
+  ],
+  "fields": [
+    {
+      "id": "voie-8",
+      "kind": "mention",
+      "text": "piqué de rouille",
+      "value": "rouille",
+      "zoom": null
+    },
+    {
+      "id": "rail",
+      "kind": "mention",
+      "text": "poli comme une cuillère",
+      "value": "poli",
+      "zoom": "On s'y verrait. Quelqu'un s'y est vu: il y a une trace de nez."
+    },
+    {
+      "id": "usure",
+      "kind": "mention",
+      "text": "un passage par nuit",
+      "value": "un-passage",
+      "zoom": null
+    },
+    {
+      "id": "chef",
+      "kind": "name",
+      "text": "Octave Tirefond",
+      "value": "octave-tirefond",
+      "zoom": null
+    }
+  ],
+  "stamp": {
+    "text": "Vu, mesuré",
+    "ink": "blue"
+  },
+  "note": null,
+  "onSite": false,
+  "misleading": false
+}

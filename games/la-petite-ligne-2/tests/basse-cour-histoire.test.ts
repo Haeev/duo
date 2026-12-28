@@ -49,7 +49,7 @@ describe('poules promises par l’histoire', () => {
     const sim = start();
     send(sim, 0, { type: 'animal_buy', target: COOP });
     expect(rename(sim, 0, ' Capucine ')).toContainEqual(
-      expect.objectContaining({ type: 'refused', reason: 'name-taken' }),
+      expect.objectContaining({ type: 'refused', reason: 'name-promised' }),
     );
     gift(sim, 0);
     expect(names(sim)).toEqual(['Bichette', 'Pimprenelle', 'Capucine']);
@@ -65,6 +65,16 @@ describe('poules promises par l’histoire', () => {
     rename(sim, 1, 'Pimprenelle');
     gift(sim, 1);
     expect(names(sim)).toEqual(['Duchesse', 'Pimprenelle']);
+  });
+
+  it('un nom déjà porté par une autre poule du poulailler est refusé, le sien ne l’est pas', () => {
+    const sim = start();
+    gift(sim, 0);
+    expect(rename(sim, 0, 'Capucine')).toContainEqual(
+      expect.objectContaining({ type: 'refused', reason: 'name-taken' }),
+    );
+    expect(rename(sim, 0, 'Pimprenelle').filter((e) => e.type === 'refused')).toEqual([]);
+    expect(names(sim)).toEqual(['Pimprenelle', 'Capucine']);
   });
 
   it('la mémoire du cadeau tient dans la sauvegarde', () => {

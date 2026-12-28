@@ -69,6 +69,22 @@ describe('C21: la touche d’action mange le plat en main', () => {
     expect(act(sim, 0, { type: 'act' }).some((e) => e.type === 'ate')).toBe(false);
   });
 
+  it('manger est immédiat: ni geste à revérifier, ni plat perdu pendant celui d’une brique', () => {
+    const sim = holding('pain', 20);
+    const events = act(sim, 0, { type: 'act' });
+    expect(events.map((e) => e.type)).toContain('ate');
+    expect(events.some((e) => e.type === 'refused' || e.type === 'gesture_started')).toBe(false);
+    // Un geste en cours (dont le clip peut être refusé à sa fin): la touche ne mange pas.
+    sim.world.players[0].gesture = {
+      clip: 'sow',
+      target: 'potager',
+      until: sim.world.tick + 30,
+      long: false,
+    };
+    expect(act(sim, 0, { type: 'act' }).some((e) => e.type === 'ate')).toBe(false);
+    expect(sim.world.players[0].toolbar[0]?.count).toBe(1);
+  });
+
   it('un geste de scène garde la touche; une attente de lieu ne prive pas de manger', () => {
     const place = Object.values(content.places).find((p) =>
       Object.values(p.scenes).some((s) =>

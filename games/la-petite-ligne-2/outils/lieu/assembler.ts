@@ -212,12 +212,20 @@ export function assembler(
   // Un meuble écarté ne l'est que si son modèle reste à créer: livré au catalogue, il ne lui
   // manque qu'un type, et l'écarter en silence viderait le lieu (constat C76).
   const oublies: string[] = [];
-  const manque = (modele: string, id: string): void => {
-    if (ctx.decors?.has(modele) === true)
-      oublies.push(
-        `meuble « ${id} »: son modèle « ${modele} » est livré au catalogue des décors, mais son type n'a pas de fiche; donne-lui le type d'une fiche de donnees/commun/meubles/`,
-      );
-    else manquants.set(modele, [...(manquants.get(modele) ?? []), id]);
+  const manque = (ou: string, type: string | null, modele: string, id: string): void => {
+    if (ctx.decors?.has(modele) !== true) {
+      manquants.set(modele, [...(manquants.get(modele) ?? []), id]);
+      return;
+    }
+    const fiches = [...ctx.meubles].filter(([, f]) => f.model === modele).map(([nom]) => nom);
+    const ecrit = type === null ? 'sans type' : `type « ${type} » sans fiche`;
+    const remede =
+      fiches.length === 0
+        ? 'aucune fiche ne l’emploie, crée-la dans donnees/commun/meubles/'
+        : `donne-lui l’un de ces types: ${fiches.map((nom) => `« ${nom} »`).join(', ')}`;
+    oublies.push(
+      `${ou}: « ${id} »: ${ecrit}, alors que son modèle « ${modele} » est livré au catalogue des décors; ${remede}`,
+    );
   };
   const typeConnu = (type: string | null): type is string => type !== null && ctx.meubles.has(type);
 
@@ -341,7 +349,7 @@ export function assembler(
           ...jeuDehors.get(m.id),
         }),
       );
-    else manque(m.modele, m.id);
+    else manque('dehors/mobilier.json', m.type, m.modele, m.id);
   }
   for (const a of plan.arbres) {
     if (typeConnu(a.type))
@@ -353,7 +361,7 @@ export function assembler(
         rotation: 0,
         pourquoi: debut(a.pourquoi, NOTE_MAX),
       });
-    else manque(a.type, a.id);
+    else manque('dehors/nature.json', a.type, a.type, a.id);
   }
   for (const r of plan.ressources) {
     const type = plan.type_ressource[r.nature];
@@ -480,7 +488,7 @@ export function assembler(
       // Comme au dehors, l'objet fabriqué garde sa note de placement (le moteur l'ignore, `pnpm pourquoi` la lit).
       if (typeConnu(m.type))
         room.objects.push(objet(m, m.type, { pourquoi: debut(m.pourquoi, NOTE_MAX), ...m.jeu }));
-      else manque(m.modele ?? String(m.type), m.id);
+      else manque(`interieurs/${it.id}.json`, m.type, m.modele ?? String(m.type), m.id);
     }
     let entree: string | null = null;
     if (it.porte !== null) {

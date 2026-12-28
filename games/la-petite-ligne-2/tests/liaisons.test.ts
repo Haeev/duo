@@ -1,13 +1,19 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as v from 'valibot';
 import { MAP_MAX_SIDE, MapSchema } from '../src/donnees/schemas/lieu';
+import { stripComments } from '../outils/nouveau';
 import { fabriquer } from '../outils/lieu/chaine';
 import { ErreurPlan, type PlanSource } from '../outils/lieu/schema';
 import {
   chargerContexte,
   dossierGabarit,
   dossierPlan,
+  ecrirePlan,
   lirePlan,
+  PAQUET,
   type Contexte,
 } from '../outils/lieu/source';
 
@@ -141,6 +147,40 @@ describe('liaisons entre quartiers', () => {
     expect((await erreurs(plan)).some((e) => e.startsWith('fuite') && e.includes(PORT))).toBe(true);
   });
 
+  it('un verrou au-delà d’une liaison est éprouvé: contourné par l’herbe, il est dit', async () => {
+    const plan = ville([liaison()]);
+    // Dans le port, atteint par le seul tram, l'arête est barrée mais l'herbe la longe.
+    plan.chemins.verrous.V1 = { ...VERROU, x: 475, y: 470 };
+    plan.chemins.modeles_attendus = { 'barriere-du-test': 'modèle factice du test' };
+    const arete = { classe: 'chemin', nom: null };
+    plan.chemins.aretes.push(
+      { ...arete, a: 'quai', b: 'descente', verrou: null },
+      { ...arete, a: 'arret-port', b: 'quai-port', verrou: 'V1' },
+    );
+    expect(await erreurs(plan)).toEqual([
+      'verrou V1 fermé: le nœud quai-port (zone port) est atteint à pied par la grille, le verrou se contourne',
+    ]);
+  });
+
+  it('le gabarit commenté se copie tel quel: relu par la chaîne, il relie le quartier', async () => {
+    const commente = readFileSync(
+      path.join(PAQUET, 'donnees-src', '_gabarits', 'plan', 'liaison.jsonc'),
+      'utf8',
+    );
+    const gabarit = JSON.parse(stripComments(commente)) as Record<string, unknown>;
+    const dossier = mkdtempSync(path.join(tmpdir(), 'liaison-'));
+    try {
+      ecrirePlan(dossier, ville());
+      const fichier = path.join(dossier, 'dehors', 'chemins.json');
+      const chemins = JSON.parse(readFileSync(fichier, 'utf8')) as Record<string, unknown>;
+      chemins.liaisons = [{ ...gabarit, a: 'quai', b: 'arret-port' }];
+      writeFileSync(fichier, JSON.stringify(chemins));
+      expect(await erreurs(lirePlan(dossier))).toEqual([]);
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  });
+
   it('une liaison fautive est refusée en clair', async () => {
     const plan = ville([
       liaison({ b: 'nulle-part' }),
@@ -148,6 +188,9 @@ describe('liaisons entre quartiers', () => {
       liaison({ id: 'fermee', verrou: 'V9' }),
       liaison({ id: 'fermee' }),
     ]);
+    // Un arrêt au bord sud exact n'a pas de case; un x au-delà du bord lirait celle d'une autre ligne.
+    plan.chemins.noeuds['arret-bord'] = { x: 470, y: 512, zone: PORT };
+    plan.chemins.noeuds['arret-loin'] = { x: 600, y: 470, zone: PORT };
     const refus = await fabriquer(plan, ctx).then(
       () => '',
       (error: unknown) => {
@@ -159,16 +202,18 @@ describe('liaisons entre quartiers', () => {
     expect(refus).toContain('liaison « boucle »: ses deux bouts sont le même nœud');
     expect(refus).toContain('liaison « fermee »: verrou inconnu « V9 »');
     expect(refus).toContain('identifiant en double « fermee »');
+    expect(refus).toContain('nœud « arret-bord » hors de la carte (470; 512) pour 512 x 512 m');
+    expect(refus).toContain('nœud « arret-loin » hors de la carte (600; 470) pour 512 x 512 m');
   });
 });
 
 describe('Hautefonte au repère du plan de la ville', () => {
-  it('dehors de 512 x 512 m, annexe de 48 m, la Gare de x 0 à 224 et y 280 à 448', () => {
+  it('dehors de 512 x 512 m, annexe de 48 m, la Gare où le plan de la ville la dessine', () => {
     const { lieu, zones } = lirePlan(dossierPlan('hautefonte'));
     expect([lieu.taille, lieu.annexe]).toEqual([VILLE, 48]);
-    const points = Object.values(zones.zones).flatMap((z) => z.poly);
+    const points = zones.zones.G?.poly ?? [];
     const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
     expect([Math.min(...xs), Math.max(...xs)]).toEqual([0, 224]);
-    expect([Math.min(...ys), Math.max(...ys)]).toEqual([280, 448]);
+    expect([Math.min(...ys), Math.max(...ys)]).toEqual([314, 448]);
   });
 });

@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "type": "piece",
+  "id": "reglage-des-horloges",
+  "title": "Réglage des horloges",
+  "look": "form",
+  "from": "Atelier des horloges, gare de Hautefonte",
+  "date": "Hiver 1987",
+  "lines": [
+    "Sonneries à faire taire la nuit, par ordre écrit:",
+    "Horloge n° 4: silence à {silence-4}, pour le train de marée.",
+    "Horloge n° 9: silence à {silence-9}, pour la rame qui arrive.",
+    "Horloge n° 12, voie 9 bis: silence à {silence-12}.",
+    "Motif, au crayon: « ils montent à moitié endormis ».",
+    "Exécuté sans comprendre: {horloger}, horloger."
+  ],
+  "fields": [
+    {
+      "id": "silence-4",
+      "kind": "hour",
+      "text": "5 h 21",
+      "value": "05:21",
+      "zoom": null
+    },
+    {
+      "id": "silence-9",
+      "kind": "hour",
+      "text": "6 h 31",
+      "value": "06:31",
+      "zoom": null
+    },
+    {
+      "id": "silence-12",
+      "kind": "hour",
+      "text": "5 h 12",
+      "value": "05:12",
+      "zoom": "Le 2 a été corrigé trois fois. On tenait à la minute."
+    },
+    {
+      "id": "horloger",
+      "kind": "name",
+      "text": "Basile Remontoir",
+      "value": "basile-remontoir",
+      "zoom": null
+    }
+  ],
+  "stamp": null,
+  "note": null,
+  "onSite": false,
+  "misleading": false
+}

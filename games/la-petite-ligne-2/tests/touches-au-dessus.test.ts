@@ -7,6 +7,7 @@ import manifest from '../duo-game.json';
 import type { GameAction } from '../src/actions';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { createControls } from '../src/entrees/commandes';
+import { COOP_TEXTS } from '../src/interface/basse-cour/textes';
 import { createInterface, type GameInterface } from '../src/interface/index';
 import { notebookCue } from '../src/interface/sons-carnet';
 import type { GameView } from '../src/session';
@@ -649,6 +650,18 @@ describe('cuisine et mode déco: aucun autre écran, aucun geste du monde', () =
       b.escape();
       expect(b.menuOpen()).toBe(false);
     });
+});
+
+describe('refus de l’hôte sur le nom d’une poule', () => {
+  it('la bulle dit la phrase de la basse-cour, pas « Pas possible »', () => {
+    const b = bench();
+    for (const [reason, text] of Object.entries(COOP_TEXTS.refusals)) {
+      b.emit({ type: 'refused', player: ME, reason, target: null });
+      b.ui.frame(FRAME);
+      expect(b.page.body.querySelector('.prompt__why')?.textContent, reason).toBe(text);
+    }
+    expect(COOP_TEXTS.refusals['name-promised']).toBe('Ce nom est réservé');
+  });
 });
 
 describe('C73: sons du carnet et du rangement', () => {

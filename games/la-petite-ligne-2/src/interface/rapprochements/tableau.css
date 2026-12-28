@@ -1,0 +1,125 @@
+/* Le Tableau: deux papiers épinglés, une ficelle, un mot. Écran des pupitres et carnet. */
+.lpl-tableau__page {
+  color: #2a2522;
+}
+.lpl-tableau__page h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+.lpl-tableau__page h2 small {
+  font-size: 1rem;
+  font-weight: 600;
+  opacity: 0.7;
+}
+.lpl-tableau__page .lpl-tableau__question {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  font-style: italic;
+}
+.lpl-tableau__fils {
+  display: grid;
+  gap: 0.75rem;
+}
+.lpl-fil {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem minmax(0, 1fr);
+  align-items: center;
+}
+.lpl-fil__papier {
+  position: relative;
+  display: block;
+  padding: 0.625rem 0.625rem 0.5rem;
+  background: #f7efdb;
+  box-shadow: 0.125rem 0.1875rem 0 rgb(30 20 10 / 0.35);
+  line-height: 1.2;
+  transform: rotate(-0.8deg);
+}
+.lpl-fil__papier:last-of-type {
+  transform: rotate(0.9deg);
+}
+.lpl-fil__papier.notebook {
+  background: #eef1e6;
+}
+.lpl-fil__papier.card {
+  background: #ead9b4;
+}
+.lpl-fil__papier.form {
+  background: #e6ecdc;
+}
+.lpl-fil__papier.printed {
+  background: #f4f1ea;
+}
+.lpl-fil__papier::before {
+  content: '';
+  position: absolute;
+  top: -0.25rem;
+  left: 50%;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: #b3322a;
+  box-shadow: inset -0.125rem -0.125rem 0 rgb(0 0 0 / 0.25);
+}
+.lpl-fil__papier small {
+  display: block;
+  font-size: 0.875rem;
+  color: #5b4d40;
+}
+.lpl-fil__papier b,
+.lpl-fil__papier em {
+  font-size: 1.0625rem;
+}
+.lpl-fil__ficelle {
+  position: relative;
+  height: 2.5rem;
+  text-align: center;
+}
+.lpl-fil__ficelle svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 1.5rem;
+  overflow: visible;
+}
+.lpl-fil__ficelle path {
+  fill: none;
+  stroke: #b3322a;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+.lpl-fil.contradict path {
+  stroke-dasharray: 7 4;
+}
+.lpl-fil.lack path {
+  stroke-dasharray: 2 5;
+}
+.lpl-fil__ficelle i {
+  position: relative;
+  top: 1.25rem;
+  padding: 0 0.375rem;
+  background: #b3322a;
+  color: #fff8ea;
+  font-size: 0.9375rem;
+  font-style: normal;
+  font-weight: 750;
+}
+.lpl-fil .lpl-fil__fait {
+  grid-column: 1 / -1;
+  margin: 0.75rem 0 0;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.lpl-tableau__conclusion {
+  margin-top: 0.875rem;
+  padding-top: 0.625rem;
+  border-top: 0.125rem solid #b3322a;
+  font-weight: 700;
+}
+.lpl-tableau__page .lpl-tableau__conclusion p {
+  margin: 0 0 0.375rem;
+}
+/* Deux dossiers face à face dans le carnet: chaque page défile si elle déborde. */
+.carnet .enquete + .enquete {
+  margin-top: 1.25rem;
+}

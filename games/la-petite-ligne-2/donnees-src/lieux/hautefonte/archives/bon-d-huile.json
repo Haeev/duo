@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "type": "piece",
+  "id": "bon-d-huile",
+  "title": "Bon d'huile",
+  "look": "form",
+  "from": "Économat de la gare",
+  "date": "Février 1987",
+  "lines": [
+    "Fourni à la lampisterie, voie 9 bis:",
+    "huile de lanterne, {huile} par nuit; mèches, {meches}.",
+    "À régler par la {caisse}.",
+    "L'économe ne connaît pas cette caisse. Elle paie toujours d'avance.",
+    "Reçu: {econome}, économe."
+  ],
+  "fields": [
+    {
+      "id": "huile",
+      "kind": "amount",
+      "text": "deux décilitres",
+      "value": "2-dl",
+      "zoom": null
+    },
+    {
+      "id": "meches",
+      "kind": "amount",
+      "text": "six",
+      "value": "6-meches",
+      "zoom": null
+    },
+    {
+      "id": "caisse",
+      "kind": "number",
+      "text": "caisse 512/D",
+      "value": "caisse-512-d",
+      "zoom": "512, barre, D. Le même D, avec le même ventre."
+    },
+    {
+      "id": "econome",
+      "kind": "name",
+      "text": "Honoré Pénurie",
+      "value": "honore-penurie",
+      "zoom": null
+    }
+  ],
+  "stamp": {
+    "text": "Payé",
+    "ink": "red"
+  },
+  "note": null,
+  "onSite": false,
+  "misleading": false
+}

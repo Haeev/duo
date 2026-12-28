@@ -15,6 +15,8 @@ import {
   Float32BufferAttribute,
   Group,
   IcosahedronGeometry,
+  InstancedMesh,
+  Matrix4,
   Mesh,
   type Material,
   MeshStandardMaterial,
@@ -24,7 +26,7 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { tileGrid } from '../../donnees/carte';
+import { tileGrid, tilesAround } from '../../donnees/carte';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { DOORS, doorSills } from '../../donnees/seuils';
 import type { InkKit } from '../encre/index';
@@ -91,6 +93,8 @@ import {
   type TilePlants,
   TileView,
 } from './tuile';
+import type { Spot } from './sorties';
+import type { Eye } from './tri-exemplaires';
 import { TileRing, tileDistance, tileRect } from './tuiles';
 
 /** Compteurs du rendu par tuiles (construits, pas dessinés: la vue n'en montre qu'une partie). */
@@ -269,6 +273,16 @@ export class TiledPlace {
   private readonly views = new Map<number, TileView>();
   private readonly pending = new Map<number, Generator<void, TileView>>();
   private queue: number[] = [];
+  /**
+   * Amorce: une boîte instanciée de taille nulle, en scène pendant `prepare`. Le programme des
+   * volumes instanciés du dehors (décor, semis) se compile ainsi pendant le trajet ou au chargement
+   * dans une pièce, et non d'un bloc au premier pas dehors. Elle ne couvre aucun point.
+   */
+  private readonly primer: InstancedMesh;
+  /** Tuiles construites d'avance (`prepare`), cachées jusqu'à la prochaine image dehors. */
+  private readonly prepared = new Set<number>();
+  /** Ce qui a fini d'être préparé (`prepare`): rien à recalculer tant que rien n'a changé. */
+  private readyFor: { readonly spots: readonly Spot[]; readonly viewRadius: number } | null = null;
   /** Tuile de chaque partie effaçable (murs, toit) pour appliquer l'occultation. */
   private readonly partTile = new Map<string, number>();
   private readonly far: Mesh | null;
@@ -309,6 +323,8 @@ export class TiledPlace {
   private maxStepMs = 0;
   /** Bascule du chemin de la végétation vue à la dernière image (`vegetationRevision`). */
   private pathSeen = vegetationRevision();
+  /** Caméra de la vue, posée par le moteur: les maillages fusionnés ne dessinent que ce qu'elle voit. */
+  readonly eye: Eye = { camera: null };
   /**
    * Version du décor dessiné: elle change quand une tuile arrive ou part, ou qu'une pièce se
    * montre (la carte d'abri du rendu encré se redessine alors).
@@ -519,6 +535,7 @@ export class TiledPlace {
       fences: !(ink !== null && modelledFences),
       runs,
       beds,
+      eye: this.eye,
       // Rien ne se sème dans un meuble (un potager en est un), un repère ou un bâtiment.
       keepOut:
         ink === null
@@ -569,6 +586,15 @@ export class TiledPlace {
             }),
       },
     };
+    this.primer = new InstancedMesh(this.kit.shapes.box, this.kit.materials.instanced, 1);
+    this.primer.name = 'amorce';
+    this.primer.setMatrixAt(0, new Matrix4().makeScale(0, 0, 0));
+    this.primer.setColorAt(0, new Color('#ffffff'));
+    this.primer.frustumCulled = false;
+    this.primer.castShadow = true;
+    this.primer.receiveShadow = true;
+    this.primer.visible = false;
+    this.root.add(this.primer);
     this.far = this.buildFar();
     this.buildLandmarks();
   }
@@ -1156,6 +1182,47 @@ export class TiledPlace {
   }
 
   /**
+   * Construit d'avance, dans la limite de temps par image, les tuiles autour de `spots` (le quai
+   * d'arrivée pendant le trajet, les sorties de la pièce où l'on est): la première image dehors
+   * n'a plus à les construire d'un bloc. Rien n'en est montré avant `update`.
+   */
+  prepare(spots: readonly Spot[], viewRadius: number): void {
+    this.primer.visible = true;
+    const ready = this.readyFor;
+    if (this.queue.length === 0 && ready?.spots === spots && ready.viewRadius === viewRadius)
+      return;
+    this.readyFor = { spots, viewRadius };
+    const near = (tile: number): number =>
+      Math.min(...spots.map(({ x, y }) => tileDistance(this.map, tile, x, y)));
+    const reach = viewRadius + this.settings.ring.loadMargin;
+    const wanted = new Set(spots.flatMap(({ x, y }) => tilesAround(this.map, x, y, reach)));
+    for (const tile of this.prepared)
+      if (!wanted.has(tile)) {
+        this.prepared.delete(tile);
+        this.unload(tile);
+      }
+    for (const tile of wanted) {
+      if (this.views.has(tile) || this.pending.has(tile)) continue;
+      this.prepared.add(tile);
+      this.pending.set(tile, buildTile(this.kit, tile));
+      this.queue.push(tile);
+    }
+    if (this.queue.length === 0) return;
+    this.queue.sort((a, b) => near(a) - near(b));
+    this.build(() => false);
+  }
+
+  /** Retour dehors: ce qui a été préparé et sert se montre, le reste est rendu. */
+  private takePrepared(): void {
+    for (const tile of this.prepared) {
+      const view = this.views.get(tile);
+      if (!this.ring.has(tile)) this.unload(tile);
+      else if (view !== undefined) view.group.visible = true;
+    }
+    this.prepared.clear();
+  }
+
+  /**
    * Une image: position du joueur local (m), rayon de vue, part de nuit (0 à 1), personnages à
    * garder visibles et direction vers la caméra.
    */
@@ -1168,19 +1235,23 @@ export class TiledPlace {
     subjects: readonly Vec3[],
     toCamera: Vec3,
   ): void {
+    this.primer.visible = false;
+    this.readyFor = null;
     const change = this.ring.update(x, y, viewRadius);
     for (const tile of change.unload) this.unload(tile);
     if (this.pathSeen !== vegetationRevision()) {
       this.pathSeen = vegetationRevision();
       this.rebuildPlants();
     }
+    if (this.prepared.size > 0) this.takePrepared();
     for (const tile of change.load) {
+      if (this.views.has(tile) || this.pending.has(tile)) continue;
       this.pending.set(tile, buildTile(this.kit, tile));
       this.queue.push(tile);
     }
     if (this.queue.length > 1)
       this.queue.sort((a, b) => tileDistance(this.map, a, x, y) - tileDistance(this.map, b, x, y));
-    this.build(x, y, viewRadius);
+    this.build((tile) => tileDistance(this.map, tile, x, y) <= viewRadius);
     if (this.farDirty) this.regroupFar();
     for (const [tile, view] of this.views) {
       const cast =
@@ -1219,12 +1290,12 @@ export class TiledPlace {
     this.updateCrowns(dt, subjects, toCamera);
   }
 
-  private build(x: number, y: number, viewRadius: number): void {
+  /** `urgent`: une tuile déjà dans la vue passe la limite de temps (un trou à l'écran sinon). */
+  private build(urgent: (tile: number) => boolean): void {
     const started = performance.now();
     while (this.queue.length > 0) {
       const tile = this.queue[0] ?? -1;
-      const urgent = tileDistance(this.map, tile, x, y) <= viewRadius;
-      if (!urgent && performance.now() - started > this.settings.ring.buildMsPerFrame) break;
+      if (!urgent(tile) && performance.now() - started > this.settings.ring.buildMsPerFrame) break;
       const work = this.pending.get(tile);
       if (work === undefined) {
         this.queue.shift();
@@ -1268,6 +1339,7 @@ export class TiledPlace {
     // Tuile refaite (bascule de la végétation): l'ancienne part au moment où la nouvelle arrive.
     if (this.views.has(view.tile)) this.detach(view.tile);
     this.views.set(view.tile, view);
+    if (this.prepared.has(view.tile)) view.group.visible = false;
     this.outside.add(view.group);
     for (const box of view.occluders) {
       if (this.occlusion.add(box)) this.partTile.set(box.id, view.tile);
@@ -1492,6 +1564,7 @@ export class TiledPlace {
   }
 
   dispose(): void {
+    this.primer.dispose();
     for (const fade of this.landmarkFades.values()) fade.dispose();
     this.landmarkFades.clear();
     for (const tile of [...this.views.keys()]) this.unload(tile);
