@@ -114,7 +114,13 @@ export const BeatSchema = v.variant('do', [
    * Caméra suggérée: chaque machine s'y tourne pendant `seconds` (la caméra reste libre); `null`:
    * jusqu'au prochain temps `camera` ou la fin de la scène, si lentement qu'on lise.
    */
-  v.strictObject({ do: v.literal('camera'), focus: FocusSchema, seconds: v.nullable(Seconds) }),
+  v.strictObject({
+    do: v.literal('camera'),
+    focus: FocusSchema,
+    /** Décalage du centre de l'image (m, est et sud): un sujet haut se cadre au-dessus du point. */
+    offset: v.exactOptional(v.strictObject({ x: FiniteSchema, y: FiniteSchema })),
+    seconds: v.nullable(Seconds),
+  }),
   /** Fondu au noir (`black`) ou retour à l'image (`clear`), en `seconds`. */
   v.strictObject({ do: v.literal('fade'), to: v.picklist(['black', 'clear']), seconds: Seconds }),
   v.strictObject({ do: v.literal('wait'), seconds: Seconds }),

@@ -20,7 +20,8 @@
   // Les temps, dans l'ordre. "who": un habitant, "a" ou "b" (personnage d'un joueur), "narrator".
   "beats": [
     // Caméra suggérée (la caméra reste libre): { "point": ... } ou { "villager": ... }, en secondes
-    // (null: jusqu'au prochain temps « camera » ou la fin de la scène).
+    // (null: jusqu'au prochain temps « camera » ou la fin de la scène). "offset": { "x", "y" } en
+    // mètres (est, sud), facultatif: décale le centre pour cadrer un sujet haut ou à côté du point.
     { "do": "camera", "focus": { "villager": "cheffe-de-gare" }, "seconds": 3 },
     // Un habitant marche jusqu'à un point de la carte; le temps suivant attend son arrivée.
     { "do": "walk", "who": "cheffe-de-gare", "to": "guichet" },

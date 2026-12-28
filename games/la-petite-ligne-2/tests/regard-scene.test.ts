@@ -11,11 +11,11 @@ import { queueScene } from '../src/simulation/scenes/lecteur';
 import { sceneView } from '../src/simulation/scenes/lecture';
 import { contextOf, wait } from './aides-l3';
 import {
+  AUBRUNE,
   aubruneContent,
   both,
   open,
   playThrough,
-  pointOf,
   quietAubrune,
   sceneNow,
 } from './aides-scenes';
@@ -105,11 +105,27 @@ describe('temps `camera` d’une scène (AR10, AR12)', () => {
     both(sim, 'pg0');
     queueScene(contextOf(sim), 'le-semaphore-manchot', 0, HOOKS);
     wait(sim, 0.1);
-    for (const p of [0, 1] as const)
-      expect(sceneView(sim.world, content, p)?.camera).toMatchObject(pointOf(sim, 'pg0'));
+    const mast = content.places[AUBRUNE]?.map.landmarks?.semaphore ?? { x: 0, y: 0 };
+    for (const p of [0, 1] as const) {
+      const camera = sceneView(sim.world, content, p)?.camera ?? { x: 0, y: 0 };
+      // Le mât fait dix mètres: l'image se centre derrière son pied, en gardant son axe au milieu.
+      expect(Math.abs(camera.x - mast.x + (camera.y - mast.y)) / Math.SQRT2).toBeLessThan(2);
+      expect((camera.x - mast.x - (camera.y - mast.y)) / Math.SQRT2).toBeGreaterThan(3);
+    }
     wait(sim, 5);
     for (const p of [0, 1] as const)
       expect(sceneView(sim.world, content, p)?.camera ?? null).toBeNull();
+  });
+
+  it('le wagon oublié est au milieu de l’image (AR08)', () => {
+    const sim = quietAubrune(content, 700);
+    both(sim, 'wagon-vue');
+    queueScene(contextOf(sim), 'le-wagon-oublie', 0, HOOKS);
+    wait(sim, 0.1);
+    const wagon = content.places[AUBRUNE]?.map.objects.find((o) => o.id === 'wagon-oublie');
+    const camera = sceneView(sim.world, content, 0)?.camera;
+    expect(camera).toMatchObject({ x: 69.5, y: 96.5 });
+    expect(Math.hypot(69.5 - (wagon?.x ?? 0), 96.5 - (wagon?.y ?? 0))).toBeLessThan(3.5);
   });
 
   it('le final: la vue tient le quai et le Contrôleur tant qu’on lit, sans aller-retour', () => {

@@ -23,13 +23,13 @@
       "parts": [
         {
           "role": "a",
-          "hint": "Dans la chambre, glisse le pied-de-biche sous la lame: appuie et tiens.",
+          "hint": "Dans la chambre, sous la fenêtre, glisse le pied-de-biche sous la lame: appuie et tiens.",
           "done": [
             {
               "type": "reach",
-              "point": "maison-lit-g",
+              "point": "maison-trappe",
               "who": "one",
-              "radius": 8
+              "radius": 2.5
             }
           ],
           "gesture": {
@@ -39,13 +39,13 @@
         },
         {
           "role": "b",
-          "hint": "Dans la chambre, lève la lampe au-dessus du plancher: appuie et tiens.",
+          "hint": "Dans la chambre, sous la fenêtre, lève la lampe au-dessus du plancher: appuie et tiens.",
           "done": [
             {
               "type": "reach",
-              "point": "maison-lit-g",
+              "point": "maison-trappe",
               "who": "one",
-              "radius": 8
+              "radius": 2.5
             }
           ],
           "gesture": {
@@ -59,7 +59,7 @@
     {
       "do": "walk",
       "who": "basile",
-      "to": "maison-lit-g"
+      "to": "maison-trappe"
     },
     {
       "do": "say",

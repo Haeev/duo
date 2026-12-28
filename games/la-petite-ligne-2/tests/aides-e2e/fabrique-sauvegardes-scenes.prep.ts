@@ -26,6 +26,8 @@ interface Start {
   readonly without?: readonly string[];
   /** Scène lancée par une étape: déjà ouverte dans la sauvegarde, par le joueur 1. */
   readonly play?: string;
+  /** Scène en file: elle part dès l'ouverture (ses premiers temps se voient). */
+  readonly next?: string;
 }
 
 const STARTS: readonly Start[] = [
@@ -55,10 +57,31 @@ const STARTS: readonly Start[] = [
     play: 'les-leviers',
   },
   { save: 'scene-trappe', minutes: 700, fact: 'essai', at: ['hd', 'hd'], play: 'la-trappe' },
+  {
+    save: 'cadre-wagon',
+    minutes: 700,
+    fact: 'essai',
+    at: ['wagon-vue', 'wagon-vue'],
+    next: 'le-wagon-oublie',
+  },
+  {
+    save: 'cadre-semaphore',
+    minutes: 700,
+    fact: 'essai',
+    at: ['pg0', 'pg0'],
+    next: 'le-semaphore-manchot',
+  },
+  {
+    save: 'cadre-maison',
+    minutes: 700,
+    fact: 'essai',
+    at: ['hd', 'hd'],
+    next: 'la-maison-en-ruine',
+  },
   { save: 'scene-geant', minutes: 1395, fact: 'fantome.premier-guet', at: ['me', 'me'] },
 ];
 
-it.each(STARTS)('fabrique « $save »', ({ save, minutes, fact, at, without, play }) => {
+it.each(STARTS)('fabrique « $save »', ({ save, minutes, fact, at, without, play, next }) => {
   const raw = JSON.parse(readFileSync(join(FIXTURES, 'aubrune-recette.json'), 'utf8')) as {
     data: string;
   };
@@ -76,6 +99,7 @@ it.each(STARTS)('fabrique « $save »', ({ save, minutes, fact, at, without, pla
   const sim = reopen(first);
   if (play !== undefined) queueScene(contextOf(sim), play, 1, HOOKS);
   expect(sceneNow(sim)?.id).toBe(play);
+  if (next !== undefined) sim.world.common.story?.queue.push(next);
   for (const p of [0, 1] as const) markLookRevealed(sim.world, p);
   mkdirSync(FIXTURES, { recursive: true });
   writeFileSync(

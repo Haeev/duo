@@ -6,6 +6,7 @@ import { sceneCardModel } from '../src/interface/histoire/modele';
 import { areaAt } from '../src/simulation/lieux/traversee';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { HOOKS } from '../src/simulation/quetes/crochets';
+import { gestureTakesKey } from '../src/simulation/scenes/attente';
 import { queueScene } from '../src/simulation/scenes/lecteur';
 import { contextOf, wait } from './aides-l3';
 import {
@@ -28,6 +29,7 @@ const ROOMS: readonly (readonly [words: RegExp, area: string])[] = [
   [/dans la chambre|plancher|sous la lame/i, 'maison-rdc'],
   [/dans la cabine|levier/i, 'poste-cabine'],
   [/dans la halte|au guichet|casier/i, 'halte'],
+  [/tunnel|dernière niche/i, 'tunnel'],
 ];
 
 function trappe(): Sim {
@@ -47,7 +49,7 @@ function trappe(): Sim {
 function inBedroom(sim: Sim, player: PlayerIndex): void {
   const at = place?.interiors.find((i) => i.id === 'maison-rdc')?.at;
   if (at === undefined) throw new Error('maison-rdc');
-  sim.world.players[player].body.x = at.x + 2 + player;
+  sim.world.players[player].body.x = at.x + 1.5 + player;
   sim.world.players[player].body.y = at.y + 2.5;
 }
 
@@ -78,6 +80,23 @@ describe('lieu des gestes de scène', () => {
         }
       }
     expect(wrong).toEqual([]);
+  });
+
+  it('les rendez-vous de la cachette d’Émile sont dans le tunnel, à portée l’un de l’autre', () => {
+    for (const name of ['tu1', 'tu2', 'tu3']) {
+      const at = place.map.points[name] ?? { x: 0, y: 0 };
+      expect(areaAt(place, at.x, at.y), name).toBe('tunnel');
+    }
+  });
+
+  it('près du lit et de la cuisine, la touche d’action reste celle de tous les jours (AS03)', () => {
+    const sim = trappe();
+    for (const name of ['maison-lit-g', 'maison-lit-d', 'maison-cuisine']) {
+      both(sim, name);
+      for (const p of [0, 1] as const) expect(gestureTakesKey(sim, p), name).toBe(false);
+    }
+    both(sim, 'maison-trappe');
+    for (const p of [0, 1] as const) expect(gestureTakesKey(sim, p)).toBe(true);
   });
 
   it('la trappe se lève dans la chambre, à deux', () => {
