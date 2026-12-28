@@ -9,6 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
+import { bouchesParGroupe } from './lieu/bouches.ts';
 
 // ---- Le plan (format `plan-de-lieu`, version 1, composé par `outils/lieu/composer.ts`) ----
 
@@ -66,11 +67,14 @@ const PlanSchema = v.looseObject({
       ),
     ),
   ),
-  /** Les pièces: seuls leurs passages vers le dehors comptent ici. */
+  /** Les pièces: seul compte ici ce qui les relie au dehors et entre elles. */
   interieurs: v.optional(
     v.array(
       v.looseObject({
         id: v.string(),
+        batiment: v.optional(v.nullable(v.string())),
+        porte: v.optional(v.unknown()),
+        escaliers: v.optional(v.array(v.looseObject({ vers: v.string() }))),
         passages: v.optional(
           v.array(
             v.looseObject({
@@ -117,7 +121,12 @@ const PlanSchema = v.looseObject({
       noeud: v.string(),
       interieur: Name,
       /** Immeuble de ville: la forme posée par le composeur (`ville`), validée par la carte du jeu. */
-      gabarit: v.optional(v.looseObject({ ville: v.optional(v.looseObject({})) })),
+      gabarit: v.optional(
+        v.looseObject({
+          facade_porte: v.optional(v.string()),
+          ville: v.optional(v.looseObject({})),
+        }),
+      ),
       /** États du modèle, condition déjà résolue par le composeur (`when`). */
       etats: v.optional(v.array(v.looseObject({ etat: v.string(), when: v.array(v.unknown()) }))),
       fumee: v.optional(
@@ -893,12 +902,9 @@ export function planToMap(
     const [bx, by] = nodeAt(l.b);
     return { a: cellOf(ax, ay), b: cellOf(bx, by), locked: l.verrou !== null };
   });
-  // Passages d'une même pièce sans bâtiment: en atteindre un mène aux autres, par la galerie.
-  const galleries = (plan.interieurs ?? []).map((it) =>
-    (it.passages ?? []).map((p) => ({
-      cell: cellOf(p.dehors.x, p.dehors.y),
-      locked: p.verrou !== undefined,
-    })),
+  // Bouches d'un même groupe de pièces: en atteindre une mène aux autres, par la galerie.
+  const galleries = bouchesParGroupe(plan.interieurs ?? [], plan.batiments).map((mouths) =>
+    mouths.map((m) => ({ cell: cellOf(m.x, m.y), locked: m.verrou !== null })),
   );
   const flood = (start: number, closed: boolean): Uint8Array => {
     const seen = new Uint8Array(n);

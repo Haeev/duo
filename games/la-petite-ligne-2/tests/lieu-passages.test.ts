@@ -115,6 +115,21 @@ const VERROU: PlanSource['chemins']['verrous'][string] = {
   emprise: { largeur: 3, profondeur: 1 },
   pas_encore: 'La barrière est fermée. Pas encore.',
 };
+/** Une maison au nord de la bouche ouest, sa porte au sud: le nœud de la bouche la dessert. */
+const MAISON = {
+  id: 'maison',
+  nom: 'la maison',
+  rect: [30, 16, 6, 5],
+  porte: [33, 21],
+  noeud: 'versant-ouest',
+  qui: 'personne',
+  raison: 'sa cave donne sur l’autre versant',
+  acte: 1,
+  ancien: null,
+  interieur: 'la cave',
+  sur_rail: null,
+  gabarit: { base: 'immeuble', niveaux: 2, corniche: 8 },
+};
 const rect = (x0: number, x1: number): [number, number][] => [
   [x0, 0],
   [x1, 0],
@@ -151,9 +166,18 @@ interface PlanEdit {
     aretes: { a: string; b: string; classe: string; nom: string | null; verrou: string | null }[];
     verrous: Record<string, typeof VERROU>;
   };
+  batiments: { batiments: Record<string, unknown>[] };
   interieurs: Record<
     string,
-    { passages: { -readonly [K in keyof Passage]: Passage[K] }[]; points: { id: string }[] }
+    {
+      id: string;
+      batiment: string | null;
+      annexe: { x: number; y: number };
+      porte: { x: number; y: number; regard: number } | null;
+      escaliers: { x: number; y: number; vers: string; regard: number }[];
+      passages: { -readonly [K in keyof Passage]: Passage[K] }[];
+      points: { id: string }[];
+    }
   >;
 }
 const passage = (p: PlanEdit, i: number): PlanEdit['interieurs'][string]['passages'][number] => {
@@ -181,6 +205,42 @@ const deuxActes = (p: PlanEdit): void => {
   arete('nord', 'barre', 'V');
   arete('barre', 'versant-est', null);
   p.chemins.verrous.V = structuredClone(VERROU);
+};
+
+/** La grotte devient deux pièces: la bouche ouest en haut, la bouche est en bas, un escalier. */
+const deuxNiveaux = (p: PlanEdit): void => {
+  const haut = p.interieurs.grotte;
+  if (haut === undefined) throw new Error('grotte absente');
+  const bas = structuredClone(haut);
+  bas.id = 'grotte-basse';
+  bas.annexe = { x: 14, y: 50 };
+  bas.points = [{ ...bas.points[0], id: 'basse-coeur' }];
+  bas.passages = bas.passages.slice(1);
+  haut.passages = haut.passages.slice(0, 1);
+  haut.escaliers = [{ x: 4.5, y: 0.5, vers: 'grotte-basse', regard: 0 }];
+  bas.escaliers = [{ x: 4.5, y: 0.5, vers: 'grotte', regard: 0 }];
+  p.lieu.interieurs.push('grotte-basse');
+  p.interieurs['grotte-basse'] = bas;
+  const zone = p.chemins.noeuds['versant-est']?.zone ?? 'bourg';
+  p.chemins.noeuds['basse-coeur'] = { x: 43.5, y: 24.5, zone, dans: 'grotte-basse' };
+  for (const a of p.chemins.aretes)
+    if (a.a === 'grotte-coeur' && a.b === 'versant-est') a.a = 'basse-coeur';
+  p.chemins.aretes.push({
+    a: 'grotte-coeur',
+    b: 'basse-coeur',
+    classe: 'interieur',
+    nom: null,
+    verrou: null,
+  });
+};
+/** Un vallon de l'acte 1 que rien ne relie au bourg, sauf la galerie. */
+const vallonClos = (p: PlanEdit): void => {
+  p.zones.zones = {
+    bourg: { nom: 'Le bourg', acte: 1, couleur: '#E9D9A8', poly: rect(0, 40) },
+    vallon: { nom: 'Le vallon', acte: 1, couleur: '#A9C777', poly: rect(43, 64) },
+  };
+  const n = p.chemins.noeuds['versant-est'];
+  if (n !== undefined) n.zone = 'vallon';
 };
 
 /** Fautes de fond du plan, ou erreurs de la fabrication. */
@@ -251,15 +311,41 @@ describe('la chaîne du plan: le gabarit d’une pièce sans bâtiment', () => {
   });
 
   it('KO03: un vallon qu’on ne rejoint que par la grotte n’est pas coupé du quai', async () => {
-    const vallon = lieuFactice((p) => {
-      p.zones.zones = {
-        bourg: { nom: 'Le bourg', acte: 1, couleur: '#E9D9A8', poly: rect(0, 40) },
-        vallon: { nom: 'Le vallon', acte: 1, couleur: '#A9C777', poly: rect(43, 64) },
-      };
-      const n = p.chemins.noeuds['versant-est'];
-      if (n !== undefined) n.zone = 'vallon';
+    expect(await erreurs(lieuFactice(vallonClos))).toBe('');
+  });
+
+  it('KT03, KT04: une grotte à deux niveaux se traverse par son escalier, et fuit de même', async () => {
+    const deux = (zones: (p: PlanEdit) => void): PlanSource =>
+      lieuFactice((p) => {
+        zones(p);
+        deuxNiveaux(p);
+      });
+    expect(await erreurs(deux(vallonClos))).toBe('');
+    expect(await erreurs(deux(deuxActes))).toMatch(/fuite: \d+ cases de la zone est/);
+    const sansRetour = lieuFactice((p) => {
+      vallonClos(p);
+      deuxNiveaux(p);
+      const bas = p.interieurs['grotte-basse'];
+      if (bas !== undefined) bas.escaliers = [];
     });
-    expect(await erreurs(vallon)).toBe('');
+    expect(await erreurs(sansRetour)).toMatch(
+      /« vers »: « grotte » dans interieurs\/grotte-basse\.json/,
+    );
+  });
+
+  it('KT03: une cave qui a une porte sur la rue et un passage est une galerie', async () => {
+    const cave = (zones: (p: PlanEdit) => void): PlanSource =>
+      lieuFactice((p) => {
+        zones(p);
+        p.batiments.batiments.push({ ...MAISON });
+        const piece = p.interieurs.grotte;
+        if (piece === undefined) return;
+        piece.batiment = 'maison';
+        piece.porte = { x: 0.5, y: 2.5, regard: 1 };
+        piece.passages = piece.passages.slice(1);
+      });
+    expect(await erreurs(cave(vallonClos))).toBe('');
+    expect(await erreurs(cave(deuxActes))).toMatch(/fuite: \d+ cases de la zone est/);
   });
 
   it('KO04: une arête vers le sous-sol sans passage est refusée, et un passage sans arête aussi', async () => {
@@ -295,6 +381,18 @@ describe('la chaîne du plan: le gabarit d’une pièce sans bâtiment', () => {
     expect(await erreurs(sousTerre)).toMatch(/nœud « grotte-coeur ».*sous terre/);
   });
 
+  it('un passage vers un nœud inconnu, un nœud souterrain sans point sont refusés', async () => {
+    const inconnu = lieuFactice((p) => {
+      passage(p, 1).noeud = 'nulle-part';
+    });
+    expect(await erreurs(inconnu)).toContain('mène à un nœud inconnu « nulle-part »');
+    const sansPoint = lieuFactice((p) => {
+      const piece = p.interieurs.grotte;
+      if (piece !== undefined) piece.points = [];
+    });
+    expect(await erreurs(sansPoint)).toMatch(/grotte-coeur.*point/);
+  });
+
   it('KO05: la case du dehors est libre, atteinte, et proche de son nœud', async () => {
     const mur = lieuFactice((p) => {
       p.zones.zones.bourg = { nom: 'Le bourg', acte: 1, couleur: '#E9D9A8', poly: rect(0, 50) };
@@ -312,6 +410,13 @@ describe('la chaîne du plan: le gabarit d’une pièce sans bâtiment', () => {
       passage(p, 1).id = 'ouest';
     });
     expect(await erreurs(double)).toMatch(/identifiant fabriqué en double « grotte-ouest »/);
+    // KT07: la faute dit d'où vient chacun des deux noms.
+    const point = lieuFactice((p) => {
+      p.interieurs.grotte?.points.push({ ...p.interieurs.grotte.points[0], id: 'grotte-est' });
+    });
+    expect(await erreurs(point)).toMatch(
+      /« grotte-est »: interieurs\/grotte\.json, point « grotte-est »; interieurs\/grotte\.json, passage « est »/,
+    );
     const long = lieuFactice((p) => {
       passage(p, 1).id = 'un-nom-de-passage-beaucoup-trop-long';
     });

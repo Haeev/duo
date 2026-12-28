@@ -787,10 +787,27 @@ class Grille:
         from collections import deque
         self.deque = deque
         self.c = carte
-        # Passages d'une même pièce sans bâtiment (la bouche d'un tunnel, son escalier): par nom de pièce, les cases
-        # du dehors. En atteindre une mène aux autres.
-        self.passages = {it['id']: [(int(p['dehors']['y']) * carte['width'] + int(p['dehors']['x']), gid(p.get('verrou') or '')) for p in it['passages']]
-                         for it in interieurs if it.get('passages')}
+        # Bouches d'un même groupe de pièces reliées par des escaliers (outils/lieu/bouches.ts): les cases du dehors
+        # de leurs passages et de leur porte. En atteindre une mène aux autres. Par nom de pièce, son groupe.
+        self.passages, self.groupes = {}, []
+        par_id = {it['id']: it for it in interieurs}
+        seuils = {p['to']: p for p in carte.get('doors', {}).values()}
+        for nom in par_id:
+            if nom in self.passages:
+                continue
+            groupe, pile = [], [nom]
+            while pile:
+                it = par_id.get(pile.pop())
+                if it is None or it['id'] in self.passages:
+                    continue
+                self.passages[it['id']] = groupe
+                groupe += [(int(p['dehors']['y']) * carte['width'] + int(p['dehors']['x']), gid(p.get('verrou') or '')) for p in it.get('passages', [])]
+                seuil = seuils.get(gid(it['id']) + '-porte')
+                if seuil:
+                    groupe.append((int(seuil['y']) * carte['width'] + int(seuil['x']), ''))
+                pile += [e['vers'] for e in it.get('escaliers', [])]
+            if len(groupe) > 1:
+                self.groupes.append(groupe)
         self.W, self.H = carte['width'], carte['height']
         W, H = self.W, self.H
         self.base = bytearray(W * H)
@@ -829,7 +846,7 @@ class Grille:
         file = self.deque([s])
         while file:
             i = file.popleft(); x = i % W
-            for passages in self.passages.values():
+            for passages in self.groupes:
                 cases = [j for j, lk in passages if not lk or lk in ouverts]
                 if i in cases:
                     for j in cases:

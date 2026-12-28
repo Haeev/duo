@@ -62,9 +62,14 @@ function validerSousTerre(src: PlanSource, dire: (faute: string) => void): void 
     if (da === undefined && db === undefined) continue;
     const quoi = `${chemins}: arête ${a.a} - ${a.b}`;
     if (da !== undefined && db !== undefined) {
-      if (da !== db)
+      const versB = src.interieurs[da]?.escaliers.some((e) => e.vers === db) === true;
+      const versA = src.interieurs[db]?.escaliers.some((e) => e.vers === da) === true;
+      if (da !== db && !(versA && versB))
         dire(
-          `${quoi}: ses bouts sont dans deux pièces (« ${da} », « ${db} »): il faut un escalier`,
+          `${quoi}: ses bouts sont dans deux pièces sans escalier aller et retour: ajoute ${[
+            ...(versB ? [] : [`« vers »: « ${db} » dans ${cheminInterieur(da)}`]),
+            ...(versA ? [] : [`« vers »: « ${da} » dans ${cheminInterieur(db)}`]),
+          ].join(' et ')}`,
         );
       if (a.verrou !== null)
         dire(
@@ -73,9 +78,13 @@ function validerSousTerre(src: PlanSource, dire: (faute: string) => void): void 
       continue;
     }
     const dehors = da === undefined ? a.a : a.b;
-    const passages = (src.interieurs[da ?? db ?? '']?.passages ?? []).filter(
-      (p) => p.noeud === dehors,
-    );
+    const piece = src.interieurs[da ?? db ?? ''];
+    const passages = (piece?.passages ?? []).filter((p) => p.noeud === dehors);
+    // La cave d'une maison: on y entre aussi du nœud qui dessert la porte de son bâtiment.
+    const parLaPorte =
+      (piece?.porte ?? null) !== null &&
+      src.batiments.batiments.some((b) => b.id === piece?.batiment && b.noeud === dehors);
+    if (parLaPorte && a.verrou === null) continue;
     if (passages.length === 0)
       dire(`${quoi}: aucun passage de la pièce « ${da ?? db ?? ''} » ne sort à « ${dehors} »`);
     else if (!passages.some((p) => (p.verrou ?? null) === a.verrou))
@@ -95,25 +104,34 @@ function validerSousTerre(src: PlanSource, dire: (faute: string) => void): void 
  * forme, et l'un des deux disparaît. Un nom de passage trop long serait coupé, donc refusé.
  */
 function validerNomsFabriques(src: PlanSource, dire: (faute: string) => void): void {
-  const fabriques: string[] = Object.entries(src.chemins.noeuds)
-    .filter(([, n]) => n.dans === undefined)
-    .map(([id]) => idJeu(id));
+  const origines = new Map<string, string[]>();
+  const noter = (id: string, origine: string): void => {
+    origines.set(id, [...(origines.get(id) ?? []), origine]);
+  };
+  for (const [id, n] of Object.entries(src.chemins.noeuds))
+    if (n.dans === undefined) noter(idJeu(id), `${FICHIERS.chemins.chemin}, nœud « ${id} »`);
   for (const it of Object.values(src.interieurs)) {
     const iid = idJeu(it.id);
-    if (it.porte !== null) fabriques.push(`${iid}-porte`);
-    fabriques.push(...it.escaliers.map((e) => `${iid}-esc-${idJeu(e.vers)}`.slice(0, ID_MAX)));
-    fabriques.push(...it.points.map((p) => p.id));
+    const fichier = cheminInterieur(it.id);
+    if (it.porte !== null) noter(`${iid}-porte`, `${fichier}, porte`);
+    for (const e of it.escaliers)
+      noter(
+        `${iid}-esc-${idJeu(e.vers)}`.slice(0, ID_MAX),
+        `${fichier}, escalier vers « ${e.vers} »`,
+      );
+    for (const p of it.points) noter(p.id, `${fichier}, point « ${p.id} »`);
     for (const p of it.passages ?? []) {
       const { ici, dehors } = nomsDuPassage(iid, p.id);
-      fabriques.push(ici, dehors);
+      for (const nom of [ici, dehors]) noter(nom, `${fichier}, passage « ${p.id} »`);
       if (dehors.length > ID_MAX)
         dire(
-          `${cheminInterieur(it.id)}: le passage « ${p.id} » donne « ${dehors} », plus de ${ID_MAX} caractères: raccourcis-le`,
+          `${fichier}: le passage « ${p.id} » donne « ${dehors} », plus de ${ID_MAX} caractères: raccourcis-le`,
         );
     }
   }
-  for (const id of doublons(fabriques))
-    dire(`identifiant fabriqué en double « ${id} » (nœuds, portes, escaliers, passages, points)`);
+  for (const [id, liste] of origines)
+    if (liste.length > 1)
+      dire(`identifiant fabriqué en double « ${id} »: ${liste.join('; ')}: renomme l'un des deux`);
 }
 
 function fautesInterieur(

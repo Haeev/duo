@@ -7,6 +7,7 @@
  */
 import * as v from 'valibot';
 import { lockPieces } from '../plan-vers-lieu.ts';
+import { bouchesParGroupe, PAS_DE_PORTE } from './bouches.ts';
 import { dans, debut } from './geometrie.ts';
 import { ErreurPlan, ID_MAX, idJeu, nomsDuPassage, type PlanSource } from './schema.ts';
 import type { Contexte } from './source.ts';
@@ -170,12 +171,6 @@ export interface Assemblage {
 }
 
 const SENS_DEHORS: Readonly<Record<string, number>> = { sud: 0, est: 1, nord: 2, ouest: 3 };
-const PAS_DE_PORTE: Readonly<Record<string, readonly [number, number]>> = {
-  sud: [0, 0.5],
-  nord: [0, -0.5],
-  est: [0.5, 0],
-  ouest: [-0.5, 0],
-};
 /** Les premiers codes de la légende sont ceux de `plan-vers-lieu.ts`; les sols s'ajoutent après. */
 const CODES_DE_BASE = 14;
 /** Longueur maximale d'une note `pourquoi` dans les fichiers du jeu. */
@@ -706,6 +701,7 @@ function eprouverVerrous(
     for (let y = r.y; y < Math.min(H, r.y + r.h); y++)
       for (let x = r.x; x < r.x + r.w; x++) plein[y * W + x] = 1;
   const erreurs: string[] = [];
+  const groupes = bouchesParGroupe(Object.values(src.interieurs), plan.batiments);
   for (const [id, verrou] of Object.entries(plan.verrous)) {
     const fermes = new Set(
       Object.entries(plan.verrous)
@@ -756,11 +752,11 @@ function eprouverVerrous(
       }
     };
     marcher(caseDe('quai'));
-    // Les passages d'une même pièce se rejoignent par elle: en atteindre un mène aux autres.
-    const galeries = Object.values(src.interieurs).map((it) =>
-      (it.passages ?? [])
-        .filter((p) => p.verrou === undefined || !fermes.has(p.verrou))
-        .map((p) => Math.trunc(p.dehors.y) * W + Math.trunc(p.dehors.x)),
+    // Les bouches d'un même groupe de pièces se rejoignent: en atteindre une mène aux autres.
+    const galeries = groupes.map((bouches) =>
+      bouches
+        .filter((b) => b.verrou === null || !fermes.has(b.verrou))
+        .map((b) => Math.trunc(b.y) * W + Math.trunc(b.x)),
     );
     // Le tram mène d'un arrêt atteint à l'autre: la grille repart de là, jusqu'à stabilité.
     for (let gagne = true; gagne;) {

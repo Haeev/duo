@@ -21,7 +21,7 @@ Le plan est la source de `donnees/lieux/<lieu>/plan.json` (plan composé), `cart
 1. Copier `_gabarits/plan/passage.jsonc`, sans les commentaires: `interieur` dans `interieurs/<id>.json`, son `id` dans `interieurs` de `lieu.json`, `noeuds` et `aretes` dans `dehors/chemins.json`.
 2. La pièce: `batiment` et `porte` à `null`, une `annexe` libre, au moins un point qui porte le nom d'un nœud `"dans": "<id>"` (sous terre: sa vraie place dans le plan, celle du point dans le jeu).
 3. Chaque passage: sa case dedans et le `regard` de qui entre; sa case `dehors`, libre, et le regard de qui sort; un `noeud` du dehors à 10 m au plus. Une case dont le dos est un mur donne une porte dans ce mur; en plein sol, une trappe.
-4. Une arête par passage, de son nœud vers un nœud de la pièce. Sans elle, ou sans passage pour elle, le plan est refusé.
+4. Une arête par passage, de son nœud vers un nœud de la pièce. Sans elle, ou sans passage pour elle, le plan est refusé. Plusieurs pièces (une grotte à deux niveaux): un escalier dans chacune vers l'autre, et une arête entre leurs nœuds. La cave d'une maison: une arête du nœud de sa porte vers celui de la pièce.
 5. Passage fermé par l'histoire: `verrou` sur le passage et sur son arête, et sur une arête du dehors où se dresse l'obstacle; `refus`, la phrase dite devant la porte. Jamais de verrou entre deux nœuds souterrains.
 6. `pnpm lieu <lieu>`, puis regarder: `pnpm atelier voir <lieu>/<id>`, et chaque bouche au dehors. Test court: `tests/lieu-passages.test.ts`.
 

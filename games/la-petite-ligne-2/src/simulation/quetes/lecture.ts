@@ -16,7 +16,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import { agreeFor } from '../dialogues/accords';
 import { doorstepOf } from '../habitants/planning';
 import { indoorsOf } from '../habitants/rentrer';
-import { doorChain } from '../lieux/traversee';
+import { closedWays, doorChain } from '../lieux/traversee';
 import { eventsOn } from '../monde/agenda';
 import { eventDayKey, minutesSinceDawn } from '../monde/calendrier';
 import { recall } from '../regles/memoire';
@@ -389,7 +389,10 @@ export function glanceTarget(
     // porte à prendre, pas à travers les murs.
     const me = world.players[player].body;
     const via = (x: number, y: number): { x: number; y: number } => {
-      const hop = doorChain(place, me.x, me.y, x, y)?.[0];
+      // Par une porte qui s'ouvre; à défaut, devant celle qui est fermée.
+      const shut = closedWays({ world, content }, place);
+      const hop = (doorChain(place, me.x, me.y, x, y, shut) ??
+        doorChain(place, me.x, me.y, x, y))?.[0];
       return hop === undefined ? { x, y } : { x: hop.fromX, y: hop.fromY };
     };
     if ('point' in t) {
