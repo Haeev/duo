@@ -80,6 +80,12 @@ test('l’autre joueur relit au carnet la conversation qu’il a manquée', asyn
   const book = guest.game().locator('.lpl-ui .carnet');
   await expect(book).toBeVisible();
   await guest.press('KeyE');
+  // Le carnet s'ouvre sur la suite suivie: on remonte à celle dont l'avis a parlé.
+  await expect(book.locator('.signet[aria-selected=true]')).toHaveAttribute('title', 'Quêtes');
+  for (let i = 0; i < 4 && (await book.locator('.relire__manque').count()) === 0; i++) {
+    await guest.press('KeyW');
+    await guest.page.waitForTimeout(500);
+  }
   await expect(book.locator('.relire__manque')).toContainText('sans toi');
   await wide(guest, '1-quete-relire');
   await guest.press('KeyD');
